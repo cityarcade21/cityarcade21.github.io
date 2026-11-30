@@ -1,0 +1,17 @@
+# 맨해튼 나이트 드라이브 (Manhattan Night Drive)
+
+해 질 녘 맨해튼을 달리고 걷는 오픈월드 배달·추격 게임 프로토타입입니다. 설치 없이 브라우저에서 실행됩니다.
+
+- 실행: https://trimarrai.github.io/nightdrive/
+- 조작: W/S 가속·브레이크(후진), A/D 핸들, SPACE 드리프트, SHIFT 부스트, F 내리기·타기. 휴대폰은 화면의 터치 버튼.
+
+## 구성
+
+- `index.html`: 게임 전체 (화면, 도시, 차량, 미션)
+- `crew/`: 인물 모델과 동작, 그림 파일
+- `lib/`: three.js r128과 GLTFLoader
+
+## 라이선스 표시
+
+- 인물 모델과 동작: Microsoft Rocketbox Avatar Library, MIT License, © 2020 Microsoft (`crew/ROCKETBOX-LICENSE.md`). 얼굴과 옷 그림은 수정했습니다.
+- three.js: MIT License (`lib/THREE-LICENSE`)
