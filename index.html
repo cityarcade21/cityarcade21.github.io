@@ -2017,9 +2017,7 @@ function startGame(){
   toast('맨해튼에 오신 걸 환영합니다','미니맵의 점으로 가면 일이 시작됩니다');
 }
 $('#start').addEventListener('click',startGame);
-try{window.claude?.hot?.snapshot?.(()=>({cash,running}))}catch(e){}
-const hot=window.claude?.hot;
-if(hot&&hot.ready)hot.ready(boot);else boot(hot?.data??{});
+boot({});
 })();
 </script>
 
