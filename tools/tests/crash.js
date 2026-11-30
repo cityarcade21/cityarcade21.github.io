@@ -1,0 +1,17 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const p=await b.newPage({viewport:{width:900,height:520}});const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.route(/fonts\./,r=>r.abort());
+await p.route(/\/nd\/$/,async r=>{const res=await r.fetch();let t=await res.text();t=t.replace('function updatePickups(dt){','window.__TF=()=>({player,traffic,police,update,keys,spawnPolice,roadAt,HALF,set stars(v){stars=v}});function updatePickups(dt){');r.fulfill({response:res,body:t})});
+await p.goto('http://127.0.0.1:8770/nd/');await p.waitForTimeout(5000);await p.click('#start');await p.waitForTimeout(500);
+const out=await p.evaluate(()=>{const T=__TF(),P=T.player,res={};
+ const run=(name,setup,n)=>{setup();let mn=1e9,mx=0;const s0=Math.hypot(P.vx,P.vz);for(let i=0;i<n;i++){T.update(1/60);const s=Math.hypot(P.vx,P.vz);mn=Math.min(mn,s);mx=Math.max(mx,s)}res[name]={start:+s0.toFixed(1),min:+mn.toFixed(1),end:+Math.hypot(P.vx,P.vz).toFixed(1)}};
+ const set=(x,z,h,sp)=>{P.x=x;P.z=z;P.h=h;P.vx=Math.sin(h)*sp;P.vz=Math.cos(h)*sp;P.steer=0;P.fwd=sp};
+ for(const k in T.keys)T.keys[k]=false;T.keys.KeyW=true;
+ const X=T.roadAt(4);
+ run('비스듬히 벽',()=>set(X+3,100,Math.PI+.5,40),90);
+ run('정면으로 벽',()=>set(X,100,Math.PI/2,40),90);
+ run('도시 경계',()=>set(T.roadAt(0)+3,100,-Math.PI/2,40),90);
+ run('앞차 추돌',()=>{set(X-3.5,60,Math.PI,40);const t=T.traffic[0];t.i=4;t.j=4;t.d=3;t.s=10;t.v=5;t.x=t.lx=X-3.5;t.z=t.lz=T.roadAt(4)-10+60;t.x=X-3.5;t.z=50},60);
+ run('경찰에 받힘',()=>{set(X-3.5,-60,Math.PI,30);T.stars=3;T.spawnPolice();const c=T.police[T.police.length-1];c.h=Math.PI/2;c.x=X-9;c.z=-66;c.vx=25;c.vz=0},40);
+ return res});
+console.log(JSON.stringify(out),errs);await b.close()})();

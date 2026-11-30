@@ -10,6 +10,8 @@
 - `index.html`: 게임 전체 (화면, 도시, 차량, 미션)
 - `crew/`: 인물 모델과 동작, 그림 파일
 - `lib/`: three.js r128과 GLTFLoader
+- `docs/HANDOFF.md`: 현재 상태와 남은 할 일
+- `tools/`: 영상, 인물, 시험용 스크립트 (게임 실행에는 쓰이지 않음)
 
 ## 라이선스 표시
 
