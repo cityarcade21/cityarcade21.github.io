@@ -1509,21 +1509,30 @@ function stepVehicle(b,inp,dt,P){
   b.x+=b.vx*dt;b.z+=b.vz*dt;
   fx=Math.sin(b.h);fz=Math.cos(b.h);
   b.fwd=b.vx*fx+b.vz*fz;b.lat=b.vx*-fz+b.vz*fx;
-  return collideWorld(b);
+  curDt=dt;return collideWorld(b);
 }
 const RAD=1.35;
 // 내가 모는 차: 벽이나 나무에 정면으로(면에서 45도보다 가파르게) 박으면 그 자리에 서고, 가스를 누르는 동안 엔진만 공회전한다.
-// 비스듬히 스치면 부딪힌 면을 따라 방향만 틀고 빠르기는 그대로 유지한다. 차끼리 부딪칠 때(wall 없음)는 늘 속도를 유지한다
+// 비스듬히 닿으면 튕기지 않고 면에 붙은 채 끈적하게 미끄러진다: 면을 파고드는 성분만 없애고(남은 속도는 그대로, 조금씩 긁혀 줄어듦),
+// 차 머리는 한 번에 꺾지 않고 면 방향으로 천천히 돌아간다. 차끼리 부딪칠 때(wall 없음)는 예전처럼 방향만 틀고 속도를 유지한다
+let curDt=1/60;
 function deflect(b,nx,nz,wall){
   const vn=b.vx*nx+b.vz*nz;if(vn>=0)return 0;
   const sp=Math.hypot(b.vx,b.vz);
   if(wall&&-vn>sp*.707){b.vx=b.vz=0;b.blocked=.15;return -vn}
   b.vx-=vn*nx;b.vz-=vn*nz;let L=Math.hypot(b.vx,b.vz);
-  if(L<sp*.12){ // 정면으로 박았을 때: 차 머리가 더 향한 쪽(같으면 핸들 쪽)으로 흘려보낸다
+  const f=b.fwd<0?-1:1;
+  if(wall){
+    if(L>.01){const k=Math.max(0,L-.2*-vn)/L;b.vx*=k;b.vz*=k}   // 긁히는 만큼만 조금 느려진다(세게 닿을수록 더)
+    const tgt=Math.atan2(b.vx*f,b.vz*f);let d=tgt-b.h;d=Math.atan2(Math.sin(d),Math.cos(d));
+    b.h=Math.abs(d)<.01?tgt:wrapA(b.h+d*Math.min(1,curDt*7));             // 약 0.3초에 걸쳐 면 방향으로 돈다
+    return -vn*.5;                                     // 스칠 때는 화면 흔들림을 약하게
+  }
+  if(L<sp*.12){ // 차에 정면으로 박았을 때: 차 머리가 더 향한 쪽(같으면 핸들 쪽)으로 흘려보낸다
     let tx=-nz,tz=nx,d=Math.sin(b.h)*tx+Math.cos(b.h)*tz;if(b.fwd<0)d=-d;if(Math.abs(d)<.05)d=-(b.steer||0)||1;
     const sg=d>=0?1:-1;b.vx=tx*sg*sp;b.vz=tz*sg*sp}
   else{b.vx*=sp/L;b.vz*=sp/L}
-  const f=b.fwd<0?-1:1;b.h=Math.atan2(b.vx*f,b.vz*f);   // 차 방향도 새 진행 방향에 맞춘다 (안 맞추면 옆 미끄럼으로 속도가 깎인다)
+  b.h=Math.atan2(b.vx*f,b.vz*f);   // 차 방향도 새 진행 방향에 맞춘다 (안 맞추면 옆 미끄럼으로 속도가 깎인다)
   return -vn;
 }
 function collideWorld(b){
