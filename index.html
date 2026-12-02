@@ -192,6 +192,18 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 #t-gear.r #gknob{top:66px;background:radial-gradient(circle at 40% 35%,#ffe0e4,#ff7a8a 70%)}
 #t-gear.drag #gknob{transition:none}
 #touch.foot #t-gear{visibility:hidden}
+/* 가스 = 가속 페달 모양(글자 없음), 그 아래 같은 크기의 BOOSTER(검은 바탕 흰 글씨), 기어봉은 왼쪽 아래 (0.22) */
+.rpad{grid-template-columns:auto auto;grid-template-rows:auto auto;align-items:end}
+#t-gas{grid-column:2!important;grid-row:1!important;width:78px!important;height:104px!important;border-radius:12px 12px 18px 18px!important;
+  background:repeating-linear-gradient(180deg,#4a4458 0 7px,#26212f 7px 13px)!important;border:2px solid #6a6280!important;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.18),0 5px 10px rgba(0,0,0,.55);transform:perspective(220px) rotateX(14deg);transition:transform .06s}
+#t-gas.on{transform:perspective(220px) rotateX(26deg) translateY(3px);background:repeating-linear-gradient(180deg,#7a5a78 0 7px,#3a2638 7px 13px)!important}
+#t-gas span,#t-gas kbd{display:none!important}
+#t-boost{grid-column:2!important;grid-row:2!important;width:78px!important;height:104px!important;border-radius:12px!important;background:#0a080e!important;border:1px solid rgba(255,255,255,.28)!important;
+  color:#fff;font:800 12px var(--f-body)!important;letter-spacing:.08em}
+#t-boost.on{background:#2a1f3a!important}
+#t-gear{grid-column:1!important;grid-row:2!important;align-self:end;margin-bottom:-4px}
+@media (max-height:430px){#t-gas,#t-boost{width:66px!important;height:84px!important}}
 
 @media (prefers-reduced-motion:reduce){#stars.flash span.on{animation:none}#toast{transition:none}}
 </style>
@@ -233,7 +245,7 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
     <button id="t-gas" type="button"><span>Gas</span><kbd>W</kbd></button>
     <button id="t-brake" type="button"><span>Brake<br>Reverse</span><kbd>S</kbd></button>
     <div id="t-gear" class="d"><span class="gl gD">D</span><span class="gl gR">R</span><div id="gknob">D</div></div>
-    <button id="t-boost" type="button"><span>Boost</span><kbd>SHIFT</kbd></button>
+    <button id="t-boost" type="button"><span>BOOSTER</span><kbd>SHIFT</kbd></button>
   </div>
 </div>
 
