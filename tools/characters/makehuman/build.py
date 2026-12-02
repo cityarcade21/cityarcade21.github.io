@@ -53,14 +53,15 @@ def mhclo(p):
     return head,refs,dele
 
 meshes=[]; deleted=set()
+SRC=[]
 def uvsplit(Vp,VTp,Fp,skip=set()):
-    key={};pos=[];uv=[];idx=[]
+    key={};pos=[];uv=[];idx=[];SRC.clear()
     for f in Fp:
         if any(c[0] in skip for c in f): continue
         ids=[]
         for vi,ti in f:
             k=(vi,ti)
-            if k not in key: key[k]=len(pos); pos.append(Vp[vi].tolist()); uv.append(VTp[ti].tolist() if ti>=0 else [0,0])
+            if k not in key: key[k]=len(pos); pos.append(Vp[vi].tolist()); uv.append(VTp[ti].tolist() if ti>=0 else [0,0]); SRC.append(vi)
             ids.append(key[k])
         for j in range(1,len(ids)-1): idx+= [ids[0],ids[j],ids[j+1]]
     return pos,uv,idx
@@ -86,10 +87,27 @@ for part in cfg["parts"]:
     for n,(r,w,o) in enumerate(refs): out[n]=w[0]*base[r[0]]+w[1]*base[r[1]]+w[2]*base[r[2]]+np.array(o)*sc
     out+=np.array(part.get("push",[0,0,0]))
     if "cut_y" in part: PF=[f for f in PF if min(out[c[0]][1] for c in f)<part["cut_y"]]
+    if "shorts_only" in part:
+        def isshorts(f):
+            u=sum(PVT[c[1]][0] for c in f)/len(f); v=sum(PVT[c[1]][1] for c in f)/len(f)
+            return v<0.58 and not (u>0.72 and 0.10<v<0.44)
+        PF=[f for f in PF if isshorts(f)]
+        top=max(out[c[0]][1] for f in PF for c in f)
+        deleted-= {v for v in dele if base[v][1]>top-0.35}
+    if part.get("no_delete"): deleted-=dele
+    if part.get("inflate"):
+        nrm=np.zeros_like(out)
+        for f in PF:
+            a,b,c=out[f[0][0]],out[f[1][0]],out[f[2][0]]; fn=np.cross(b-a,c-a)
+            for cc in f: nrm[cc[0]]+=fn
+        nrm/=np.linalg.norm(nrm,axis=1,keepdims=True)+1e-9
+        out=out+nrm*part["inflate"]
     pos,uv,idx=uvsplit(out,PVT,PF)
-    meshes.append(dict(name=part["name"],pos=pos,uv=uv,idx=idx,tex=part["tex"],alpha=part.get("alpha",False),order=part.get("order",0)))
+    srcref=[[refs[v][0],refs[v][1]] for v in SRC]
+    meshes.append(dict(src=srcref,name=part["name"],pos=pos,uv=uv,idx=idx,tex=part["tex"],alpha=part.get("alpha",False),order=part.get("order",0)))
 
 pos,uv,idx=uvsplit(base,VT,BF,deleted)
-meshes.insert(0,dict(name="body",pos=pos,uv=uv,idx=idx,tex="skin.jpg",alpha=False,order=0))
+meshes.insert(0,dict(src=[[[v,v,v],[1,0,0]] for v in SRC],name="body",pos=pos,uv=uv,idx=idx,tex="skin.jpg",alpha=False,order=0))
 json.dump(meshes,open(os.path.join(OUT,"model.json"),"w"))
+np.save(os.path.join(OUT,"base.npy"),base)
 print("verts",sum(len(m["pos"]) for m in meshes),"tris",sum(len(m["idx"])//3 for m in meshes))
