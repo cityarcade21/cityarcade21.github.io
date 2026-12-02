@@ -1674,20 +1674,29 @@ function loadCrewModels(inner,parts){
 const TOON={
   hero:{skin:0xf3c9a8,shirt:0xff6fa8,pants:0xf4f1ea,shoe:0xffffff,hair:0xe9c56f,lip:0xd86a7a,female:true,h:1.0},
   man:{skin:0xdba27c,shirt:0x3f6fb0,pants:0x283044,shoe:0x2a2a30,hair:0x4a2e1c,lip:0xa8605a,female:false,h:1.06}};
+const LV=+(new URLSearchParams(location.search).get('lego')||0);   // 시안 미리보기 ?lego=1,2,3
 function makeToon(kind){   // 레고 피규어 비율: 큰 원통 머리(얼굴 없음), 씌우는 머리카락, 위가 좁은 몸통, 붙어 있는 네모 다리, 앞으로 굽은 팔, C자 손
-  const C=TOON[kind],S=C.h,L=(c,e)=>new THREE.MeshPhongMaterial({color:c,emissive:c,emissiveIntensity:e||.1,specular:0x555555,shininess:70});
+  const C=Object.assign({},TOON[kind]),S=C.h,L=(c,e)=>new THREE.MeshPhongMaterial({color:c,emissive:c,emissiveIntensity:e||.1,specular:0x555555,shininess:LV===1?110:70});
+  if(LV===1)C.skin=0xffd21a;   // 시안 1: 고전 레고 노란 피부, 더 반짝이게
+  const HS=LV===3?1.3:1,LS=LV===3?.78:1;   // 시안 3: 머리 크게, 다리 짧게
   const skin=L(C.skin),shirt=L(C.shirt),pants=L(C.pants,.14),hair=L(C.hair,.16),belt=L(new THREE.Color(C.pants).multiplyScalar(.75).getHex(),.1);
   const hairD=Object.assign(hair.clone(),{side:THREE.DoubleSide});
   const G=()=>new THREE.Group(),M=(geo,m,par,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x||0,y||0,z||0);par.add(o);return o};
   const trap=(wt,wb,h,dt,db)=>{const g=new THREE.BoxGeometry(1,h,1),p=g.attributes.position;for(let i=0;i<p.count;i++){const top=p.getY(i)>0;p.setX(i,p.getX(i)*(top?wt:wb));p.setZ(i,p.getZ(i)*(top?dt:db))}g.computeVertexNormals();return g};
-  const root=G(),hips=G();hips.position.y=.62*S;root.add(hips);
+  const root=G(),hips=G();hips.position.y=.62*S*LS;root.add(hips);
   M(new THREE.BoxGeometry(.46*S,.08*S,.24*S),belt,hips,0,.04*S,0);                         // 허리띠
   M(new THREE.BoxGeometry(.46*S,.1*S,.24*S),pants,hips,0,-.05*S,0);                         // 엉덩이 블록
   const torso=G();torso.position.y=.08*S;hips.add(torso);
   M(trap(.36*S,.46*S,.5*S,.2*S,.23*S).translate(0,.25*S,0),shirt,torso);                  // 사다리꼴 몸통
+  if(LV===2){   // 시안 2: 몸통 무늬. 여주인공은 흰 칼라와 단추, 남자는 열린 재킷 속 흰 티셔츠
+    const pr=(c)=>new THREE.MeshBasicMaterial({color:c});
+    if(C.female){for(const sx of [-1,1]){const cl=M(new THREE.BoxGeometry(.1*S,.06*S,.01*S),pr(0xffffff),torso,sx*.05*S,.46*S,.103*S);cl.rotation.z=sx*.5}
+      for(let k=0;k<3;k++)M(new THREE.CircleGeometry(.012*S,10),pr(0xffffff),torso,0,(.36-k*.11)*S,.112*S+k*.006*S)}
+    else{M(new THREE.PlaneGeometry(.14*S,.44*S),pr(0xf4f4f0),torso,0,.24*S,.111*S);
+      M(new THREE.PlaneGeometry(.012*S,.42*S),pr(0x1f3f70),torso,-.075*S,.24*S,.113*S);M(new THREE.PlaneGeometry(.012*S,.42*S),pr(0x1f3f70),torso,.075*S,.24*S,.113*S)}}
   const neck=G();neck.position.y=.5*S;torso.add(neck);M(new THREE.CylinderGeometry(.08*S,.08*S,.04*S,18).translate(0,.02*S,0),skin,neck);
   const head=G();head.position.y=.04*S;neck.add(head);
-  const HR=.155*S,HH=.28*S;
+  const HR=.155*S*HS,HH=.28*S*HS;
   M(new THREE.CylinderGeometry(HR,HR,HH,28).translate(0,HH/2,0),skin,head);                // 원통 머리 (얼굴 없음)
   M(new THREE.CylinderGeometry(HR*.98,HR,.03*S,28).translate(0,HH+.015*S,0),skin,head);
   M(new THREE.CylinderGeometry(.07*S,.07*S,.05*S,18).translate(0,HH+.05*S,0),skin,head);  // 머리 위 돌기
@@ -1713,12 +1722,12 @@ function makeToon(kind){   // 레고 피규어 비율: 큰 원통 머리(얼굴 
   const la=arm(1),ra=arm(-1);
   // 다리: 엉덩이에서만 돈다. 두 다리가 붙어 있고, 발끝이 앞으로 나온다
   const leg=sx=>{const th=G();th.position.set(sx*.115*S,-.1*S,0);hips.add(th);
-    M(new THREE.BoxGeometry(.22*S,.44*S,.23*S).translate(0,-.22*S,0),pants,th);
-    M(new THREE.BoxGeometry(.22*S,.08*S,.3*S).translate(0,-.48*S,.035*S),pants,th);
+    M(new THREE.BoxGeometry(.22*S,.44*S*LS,.23*S).translate(0,-.22*S*LS,0),pants,th);
+    M(new THREE.BoxGeometry(.22*S,.08*S,.3*S).translate(0,-(.44*LS+.04)*S,.035*S),LV===2?L(C.female?0xffffff:0x1c1c22,.15):pants,th);   // 시안 2: 운동화 색
     const kn=G();kn.position.y=-.25*S;th.add(kn);return {th,kn}};
   const ll=leg(1),rl=leg(-1);
   root.traverse(o=>{if(o.isMesh)o.frustumCulled=false});
-  return {root,hips,torso,neck,head,la,ra,ll,rl,S,toon:true,lego:true,ph:0,B:{},hipY:.62};
+  return {root,hips,torso,neck,head,la,ra,ll,rl,S,toon:true,lego:true,ph:0,B:{},hipY:.62,LS};
 }
 // 두 마디 팔을 목표 지점까지 뻗는다 (어깨 기준 좌표에서 계산)
 const _ia=new THREE.Vector3(),_ib=new THREE.Vector3(),_ic=new THREE.Vector3(),_iq=new THREE.Quaternion(),_down=new THREE.Vector3(0,-1,0),_im=new THREE.Matrix4();
@@ -1739,9 +1748,9 @@ function toonWalk(T,dt,speed){
   if(!T.lego){T.ll.kn.rotation.x=Math.max(0,-Math.sin(p-.9))*(.5+.9*run)*walk;T.rl.kn.rotation.x=Math.max(0,Math.sin(p-.9))*(.5+.9*run)*walk}
   T.la.sh.rotation.set(-sw*(.35*walk+.55*run),0,.08);T.ra.sh.rotation.set(sw*(.35*walk+.55*run),0,-.08);
   if(!T.lego){T.la.el.rotation.x=-(.15+.9*run);T.ra.el.rotation.x=-(.15+.9*run)}
-  T.hips.position.y=(T.hipY||.92)*T.S+Math.abs(Math.cos(p))*.035*(walk+run)-.03*run;T.torso.rotation.x=.12*run;T.torso.rotation.y=sw*.08*walk;
+  T.hips.position.y=(T.hipY||.92)*T.S*(T.LS||1)+Math.abs(Math.cos(p))*.035*(walk+run)-.03*run;T.torso.rotation.x=.12*run;T.torso.rotation.y=sw*.08*walk;
   T.head.rotation.set(-.08*run,0,0);
-  if(speed<.1){const b=Math.sin(elapsed*1.6)*.01;T.torso.rotation.x=b;T.hips.position.y=(T.hipY||.92)*T.S;T.la.sh.rotation.set(0,0,.06);T.ra.sh.rotation.set(0,0,-.06);T.la.el.rotation.x=-.1;T.ra.el.rotation.x=-.1}
+  if(speed<.1){const b=Math.sin(elapsed*1.6)*.01;T.torso.rotation.x=b;T.hips.position.y=(T.hipY||.92)*T.S*(T.LS||1);T.la.sh.rotation.set(0,0,.06);T.ra.sh.rotation.set(0,0,-.06);T.la.el.rotation.x=-.1;T.ra.el.rotation.x=-.1}
 }
 // 차에 앉은 자세
 function toonSit(T){
@@ -1753,7 +1762,7 @@ function toonSit(T){
 function toonCrew(inner,parts){
   parts.models=[];
   for(const d of [{k:'man',x:-.42,z:-.55},{k:'hero',x:.42,z:-.5,drive:true}]){const T=makeToon(d.k);toonSit(T);
-    T.root.position.set(d.x,.74-.62*T.S,d.z);inner.add(T.root);parts.models.push({P:{root:T.root},T,drive:!!d.drive,yaw:0})}
+    T.root.position.set(d.x,.74-.62*T.S*T.LS,d.z);inner.add(T.root);parts.models.push({P:{root:T.root},T,drive:!!d.drive,yaw:0})}
   loadWalker();
 }
 function addCrew(inner,parts){
