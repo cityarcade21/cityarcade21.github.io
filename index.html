@@ -528,7 +528,7 @@ const rr=(a,b)=>a+(b-a)*R();
 const rf=(a,b)=>a+(b-a)*Math.random();
 const pick=(arr,f=R)=>arr[Math.floor(f()*arr.length)];
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
-const wrapA=a=>{while(a>Math.PI)a-=Math.PI*2;while(a<-Math.PI)a+=Math.PI*2;return a};
+const wrapA=a=>{if(!isFinite(a))return 0;if(a>Math.PI||a<-Math.PI)a-=Math.PI*2*Math.round(a/(Math.PI*2));return a};   // 값이 엉뚱해도 끝없이 돌지 않게
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 
 /* ---------- 도시 규격: 실제 맨해튼 미드타운 (midtown.js, NYC Open Data) ----------
@@ -568,6 +568,7 @@ function capHash(segs,cell,margin){
   return (x,z)=>H.get(K(Math.floor(x/cell),Math.floor(z/cell)))||EMPTY;
 }
 const segsOf=(list,hwf)=>{const o=[];for(const e of list)for(let i=1;i<e.pts.length;i++)o.push({ax:e.pts[i-1][0],az:e.pts[i-1][1],bx:e.pts[i][0],bz:e.pts[i][1],hw:hwf?hwf(e):e.hw,e});return o};
+const EDGE_Q=capHash(segsOf(DEDGES),20,4);   // 도로 그래프에서 길 찾기용(광장 제외)
 const DRIVE_Q=capHash(segsOf(DEDGES).concat(segsOf(PLAZAS.filter(p=>p.name==='BROADWAY'),p=>p.w/2)),20,4);   // 차가 달릴 수 있는 곳 (타임스스퀘어 광장 포함)
 const ROAD_Q=capHash(segsOf(EDGES).concat(segsOf(PLAZAS,p=>p.w/2)),20,10);   // 길처럼 트인 곳 (그리기 판단용)
 function roadDepth(Q,x,z,out){ // 가장 깊이 들어가 있는 도로 띠 기준: d>0 이면 도로 안, (nx,nz)는 그 도로 가운데 쪽
@@ -2053,7 +2054,7 @@ function policeAI(p,dt){
     p.wpT-=dt;
     if(!p.wp||p.wpT<=0||Math.hypot(p.wp[0]-p.x,p.wp[1]-p.z)<9){
       p.wpT=.4;if(!pdist||elapsed-pdistT>.5){pdist=distField();pdistT=elapsed}
-      roadDepth(DRIVE_Q,p.x,p.z,_pq);const e=_pq.e;let bc=null,bs=1e18;
+      roadDepth(EDGE_Q,p.x,p.z,_pq);const e=_pq.e;let bc=null,bs=1e18;
       if(e){const s=projS(e,p.x,p.z);
         for(const [n,dd] of [[e.a,s],[e.b,e.len-s]]){
           if(dd<10){for(const e2 of NODES[n].de){const m=e2.a===n?e2.b:e2.a,sc=e2.len+pdist[m];if(sc<bs){bs=sc;bc=NODES[m]}}}
@@ -2498,7 +2499,7 @@ $('#view').addEventListener('webglcontextrestored',()=>setTimeout(reloadKeep,200
 /* ---------- 네비게이션: 목적지까지 가는 길(일방통행 지킴), 다음에 꺾을 곳 ---------- */
 const NAV={pts:null,t:0,txt:'',key:''};
 function navRoute(tx,tz){
-  const q0=roadDepth(DRIVE_Q,act.x,act.z,{}),q1=roadDepth(DRIVE_Q,tx,tz,{});if(!q0.e||!q1.e)return null;
+  const q0=roadDepth(EDGE_Q,act.x,act.z,{}),q1=roadDepth(EDGE_Q,tx,tz,{});if(!q0.e||!q1.e)return null;
   const e0=q0.e,s0=projS(e0,act.x,act.z),e1=q1.e,s1=projS(e1,tx,tz);
   if(e0===e1)return [[act.x,act.z],[tx,tz]];
   const N=NODES.length,D=new Float64Array(N).fill(1e18),prev=new Int32Array(N).fill(-1),pe=new Array(N),done=new Uint8Array(N);
@@ -2523,7 +2524,7 @@ function navInstruction(r){
   let din=null;for(let i=1;i<P.length;i++){const dx=P[i][0]-P[i-1][0],dz=P[i][1]-P[i-1][1],L=Math.hypot(dx,dz);if(L<.5)continue;
     const d=[dx/L,dz/L];if(din&&i>2){const cr=din[0]*d[1]-din[1]*d[0],dot=din[0]*d[0]+din[1]*d[1];
       if(dot<Math.cos(35*Math.PI/180)){let name='';for(const [e,u] of r.chain){const nd=NODES[u];if(Math.hypot(nd.x-P[i-1][0],nd.z-P[i-1][1])<3){name=ST_NAME(e.name);break}}
-        if(!name){const q=roadDepth(DRIVE_Q,P[i][0]+d[0]*8,P[i][1]+d[1]*8,{});if(q.e)name=ST_NAME(q.e.name)}
+        if(!name){const q=roadDepth(EDGE_Q,P[i][0]+d[0]*8,P[i][1]+d[1]*8,{});if(q.e)name=ST_NAME(q.e.name)}
         if(dist>3)return {arrow:dot<-.7?'⤴':cr>0?'↱':'↰',txt:name,m:dist}}}
     din=d;dist+=L}
   return {arrow:'↑',txt:'Destination',m:dist};
@@ -2571,6 +2572,7 @@ function updateHUD(dt){
   NAV.t-=.1;if(NAV.t<=0){NAV.t=.5;const r=marker.g.visible?navRoute(mission.x,mission.z):null;NAV.pts=r&&r.pts;const ins=r&&navInstruction(r);   // 네비 안내
     const key=ins?ins.arrow+ins.txt+Math.round(ins.m/10):'';if(key!==NAV.key){NAV.key=key;$('#nav').hidden=!ins;if(ins){$('#navA').textContent=ins.arrow;$('#navT').textContent=ins.txt;$('#navM').textContent=ins.m<1?'':ins.m<1000?Math.round(ins.m/10)*10+' m':(ins.m/1000).toFixed(1)+' km'}}}
   locT-=.1;if(locT<=0){locT=.4;const q=roadDepth(ROAD_Q,act.x,act.z,_lq);let main=q.e&&q.d>-6?q.e:null,cross=null,ld=1e9,ln=null;   // 지금 있는 거리와 가까운 명소
+    if(main&&!main.cum)main=null;   // 광장 위에서는 거리 이름 대신 근처 명소만
     if(main){const s=projS(main,act.x,act.z);for(const [n,dd] of [[main.a,s],[main.b,main.len-s]])if(dd<30)for(const o of NODES[n].e)if(o.name!==main.name&&(!cross||dd<cross[1]))cross=[o,dd]}
     for(const lm of LANDMARKS){const d=Math.hypot(lm.x-act.x,lm.z-act.z);if(d<ld&&d<(lm.big?260:140)){ld=d;ln=lm}}
     const t=(main?ST_NAME(main.name):'')+(cross?' & '+ST_NAME(cross[0].name):''),key=t+'|'+(ln?ln.n:'');
@@ -2693,12 +2695,12 @@ function frame(now){
   requestAnimationFrame(frame);
   let dt=Math.min(.05,(now-last)/1000);last=now;
   applyEnv(dt);
-  if(running&&!paused){const steps=dt>.025?2:1;for(let s=0;s<steps;s++)update(dt/steps)}
+  if(running&&!paused){const steps=dt>.025?2:1;try{for(let s=0;s<steps;s++)update(dt/steps)}catch(err){console.error(err)}}   // 한 곳에서 오류가 나도 화면은 계속 그린다
   else if(!running){ // 타이틀 화면: 천천히 도는 카메라
     elapsed+=dt;const a=elapsed*.06;camera.position.set(TSQ.x+Math.sin(a)*150,70,TSQ.z+Math.cos(a)*150);camera.lookAt(TSQ.x,10,TSQ.z);window.__sky.position.copy(camera.position);
     for(const t of traffic){updateTraffic(t,dt);syncMesh(t,false)}
   }
-  if(running)updateHUD(dt),drawMini();
+  if(running){try{updateHUD(dt);drawMini()}catch(err){console.error(err)}}
   camera.updateMatrixWorld();cullFar(camera);
   renderer.render(scene,camera);
 }
