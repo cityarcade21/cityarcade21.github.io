@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="An open world driving game: cruise, deliver, race and escape the police through Manhattan at sunset">
-<title>Manhattan Night Drive</title>
+<meta name="description" content="An open world driving game: cruise, deliver, race and escape the police through real Midtown Manhattan in live New York time and weather">
+<title>Manhattan Drive</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Chakra+Petch:ital,wght@0,500;0,700;1,700&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
 <style>
@@ -37,6 +37,7 @@ button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 #navT{font:700 12px var(--f-body);color:#fff;line-height:1.2;flex:1}
 #navM{font:700 12px var(--f-num);font-style:normal;color:#9dffc8;white-space:nowrap}
 #loc{font:700 11px var(--f-body);color:#f1e8ff;text-shadow:0 1px 3px #000,0 0 8px #000;max-width:170px;letter-spacing:.04em;line-height:1.35;margin-top:-2px}
+#wx{font:600 11px var(--f-body);color:#c8d8ff;text-shadow:0 1px 3px #000,0 0 8px #000;letter-spacing:.03em;margin-top:-4px}
 #loc small{display:block;font-weight:600;color:#ffd23f}
 #cash{font:700 22px var(--f-num);color:#9dffc8;font-variant-numeric:tabular-nums;text-shadow:0 0 12px rgba(80,255,170,.45)}
 #mini{width:150px;height:150px;border-radius:50%;border:2px solid rgba(255,79,163,.55);box-shadow:0 0 18px rgba(255,79,163,.25);background:#120d1f}
@@ -177,6 +178,7 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
     <canvas id="mini" width="300" height="300"></canvas>
     <div id="nav" hidden><b id="navA">↑</b><span id="navT"></span><i id="navM"></i></div>
     <div id="loc"></div>
+    <div id="wx"></div>
   </div>
   <div id="mission">
     <div class="mtop"><span id="mtag">PICK UP</span><span id="mtimer"></span></div>
@@ -206,9 +208,9 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 
 <div id="title" class="over">
   <div class="card">
-    <div class="eyebrow">MANHATTAN NIGHT DRIVE · PROTOTYPE 0.18</div>
-    <h1>Manhattan Night Drive</h1>
-    <p class="tag">Manhattan at sunset. Drive to the dot on the minimap to start a job. Deliveries, door drop-offs, street races and police escapes take turns. Lose the cops and your wanted stars drop one by one.</p>
+    <div class="eyebrow">MANHATTAN DRIVE · PROTOTYPE 0.19</div>
+    <h1>Manhattan Drive</h1>
+    <p class="tag">Real Midtown streets, live New York time and weather. Drive to the dot on the minimap to start a job. Deliveries, door drop-offs, street races and police escapes take turns. Lose the cops and your wanted stars drop one by one.</p>
     <dl class="ctrl">
       <dt class="kb">W / ↑</dt><dd class="kb">Accelerate</dd>
       <dt class="kb">S / ↓</dt><dd class="kb">Brake · Reverse</dd>
@@ -553,7 +555,8 @@ scene.background=new THREE.Color(0x2a1a4a);
 scene.fog=new THREE.Fog(0x4a2f62,70,330);
 const camera=new THREE.PerspectiveCamera(62,1,0.5,1600);
 
-scene.add(new THREE.HemisphereLight(0xb9a0ff,0x2b1c35,0.95));
+const hemi=new THREE.HemisphereLight(0xb9a0ff,0x2b1c35,0.95);scene.add(hemi);
+const LAMPS={},GROUND={};   // 시간·날씨에 따라 바꿀 재질
 const sun=new THREE.DirectionalLight(0xff9f8c,0.6); sun.position.set(-220,110,-60); scene.add(sun);
 
 /* ---------- 캔버스 텍스처들 ---------- */
@@ -574,25 +577,24 @@ const texColumn=(()=>{const [c,x]=cnv(8,128);const g=x.createLinearGradient(0,0,
   g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.7,'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(255,255,255,.9)');x.fillStyle=g;x.fillRect(0,0,8,128);
   return new THREE.CanvasTexture(c);})();
 
-/* 하늘 */
-(function sky(){
-  const [c,x]=cnv(1024,512);
-  const g=x.createLinearGradient(0,0,0,512);
-  g.addColorStop(0,'#0d0a25');g.addColorStop(.26,'#26185a');g.addColorStop(.40,'#64307a');g.addColorStop(.47,'#c9557e');
-  g.addColorStop(.5,'#ffb27c');g.addColorStop(.515,'#6a3e66');g.addColorStop(1,'#150e20');
-  x.fillStyle=g;x.fillRect(0,0,1024,512);
-  for(let i=0;i<300;i++){x.fillStyle=`rgba(255,240,255,${Math.random()*.8})`;x.fillRect(Math.random()*1024,Math.random()*160,1,1)}
-  for(let i=0;i<22;i++){const cy=150+Math.random()*95,cx=Math.random()*1024,w=80+Math.random()*300;
-    x.fillStyle=`rgba(255,${150+Math.random()*60|0},190,${.05+Math.random()*.12})`;x.fillRect(cx,cy,w,2+Math.random()*5)}
-  const sx=760,sy=247,sg=x.createRadialGradient(sx,sy,0,sx,sy,190);
-  sg.addColorStop(0,'rgba(255,220,160,1)');sg.addColorStop(.1,'rgba(255,160,120,.7)');sg.addColorStop(1,'rgba(255,90,150,0)');
-  x.fillStyle=sg;x.fillRect(0,0,1024,512);x.fillStyle='#fff0c8';x.beginPath();x.arc(sx,sy,12,0,7);x.fill();
-  // 먼 스카이라인 실루엣
-  x.fillStyle='#24173a';
-  for(let px=0;px<1024;){const w=6+Math.random()*18,h=4+Math.random()*(Math.random()<.15?34:14);x.fillRect(px,256-h,w,h+4);px+=w}
-  const t=new THREE.CanvasTexture(c);
+/* 하늘: 시간과 날씨에 따라 다시 칠한다 */
+const SKY=(()=>{
+  const [c,x]=cnv(1024,512),t=new THREE.CanvasTexture(c);
+  const stars=[...Array(300)].map(()=>[Math.random()*1024,Math.random()*170,Math.random()*.8]);
+  const clouds=[...Array(22)].map(()=>[Math.random()*1024,150+Math.random()*95,80+Math.random()*300,2+Math.random()*5,.05+Math.random()*.12]);
+  const sil=[];for(let px=0;px<1024;){const w=6+Math.random()*18,h=4+Math.random()*(Math.random()<.15?34:14);sil.push([px,w,h]);px+=w}
+  function paint(k){
+    const g=x.createLinearGradient(0,0,0,512);[0,.26,.40,.47,.5,.515].forEach((p,i)=>g.addColorStop(p,k.s[i]));g.addColorStop(1,'#150e20');x.fillStyle=g;x.fillRect(0,0,1024,512);
+    if(k.starA>.02)for(const [sx,sy,a] of stars){x.fillStyle=`rgba(255,240,255,${a*k.starA})`;x.fillRect(sx,sy,1,1)}
+    for(const [cx,cy,w,h,a] of clouds){x.fillStyle=k.cloud.replace('A',(a*k.cloudA).toFixed(3));x.fillRect(cx,cy-k.cloudUp,w,h*(1+k.cloudThick))}
+    if(k.sunA>.02){const sx=760,sy=k.sunY,sg=x.createRadialGradient(sx,sy,0,sx,sy,190);sg.addColorStop(0,`rgba(${k.glow},${k.sunA})`);sg.addColorStop(.1,`rgba(${k.glow},${.6*k.sunA})`);sg.addColorStop(1,`rgba(${k.glow},0)`);
+      x.fillStyle=sg;x.fillRect(0,0,1024,512);x.fillStyle=`rgba(255,246,220,${k.sunA})`;x.beginPath();x.arc(sx,sy,12,0,7);x.fill()}
+    if(k.moonA>.02){x.fillStyle=`rgba(235,235,255,${k.moonA})`;x.beginPath();x.arc(300,90,9,0,7);x.fill();x.fillStyle=`rgba(200,200,255,${k.moonA*.15})`;x.beginPath();x.arc(300,90,26,0,7);x.fill()}
+    x.fillStyle=k.sil;for(const [px,w,h] of sil)x.fillRect(px,256-h,w,h+4);
+    t.needsUpdate=true}
   const m=new THREE.Mesh(new THREE.SphereGeometry(1100,32,16),new THREE.MeshBasicMaterial({map:t,side:THREE.BackSide,fog:false,depthWrite:false}));
-  m.renderOrder=-1; scene.add(m); window.__sky=m;
+  m.renderOrder=-1;scene.add(m);window.__sky=m;
+  return {paint};
 })();
 
 /* ---------- 바닥: 보도, 차도, 차선, 횡단보도, 보행 광장, 센트럴 파크 ---------- */
@@ -630,15 +632,15 @@ const cumOf=pts=>{const c=[0];for(let i=1;i<pts.length;i++)c.push(c[i-1]+Math.hy
 const groundMat=(map,col,em,less)=>new THREE.MeshLambertMaterial({map,color:col||0xffffff,emissive:em||0,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,depthFunc:less?THREE.LessDepth:THREE.LessEqualDepth});
 {
   // 보도 (그리는 범위 전체)
-  const W=flatBuf();flatQuad(W,[VIEW.x0,VIEW.z0],[VIEW.x1,VIEW.z0],[VIEW.x1,VIEW.z1],[VIEW.x0,VIEW.z1],0,6);flatMesh(W,new THREE.MeshLambertMaterial({map:walkTex,side:THREE.DoubleSide}),3);
+  const W=flatBuf();flatQuad(W,[VIEW.x0,VIEW.z0],[VIEW.x1,VIEW.z0],[VIEW.x1,VIEW.z1],[VIEW.x0,VIEW.z1],0,6);flatMesh(W,GROUND.walk=new THREE.MeshLambertMaterial({map:walkTex,side:THREE.DoubleSide}),3);
   // 공원 잔디
-  const G=flatBuf();flatQuad(G,[PARK.x0,PARK.z0],[PARK.x1,PARK.z0],[PARK.x1,PARK.z1],[PARK.x0,PARK.z1],.01,10);flatMesh(G,groundMat(grassTex,0xffffff,0x061008),2);
+  const G=flatBuf();flatQuad(G,[PARK.x0,PARK.z0],[PARK.x1,PARK.z0],[PARK.x1,PARK.z1],[PARK.x0,PARK.z1],.01,10);flatMesh(G,GROUND.grass=groundMat(grassTex,0xffffff,0x061008),2);
   const PP=flatBuf();for(const p of PARKP){const c=cumOf(p.pts);stripAlong(PP,p.pts,c,0,c[c.length-1],-p.w/2,p.w/2,.02,6);for(const q of p.pts)disc(PP,q[0],q[1],p.w/2,.02,6,10)}
   flatMesh(PP,groundMat(walkTex,0xb8a8a0,0,true),1);
   // 차도
   const R=flatBuf();
   for(const e of EDGES){stripAlong(R,e.pts,e.cum,0,e.len,-e.hw,e.hw,.02,12);for(const q of e.pts)disc(R,q[0],q[1],e.hw,.02,12)}
-  flatMesh(R,groundMat(asphaltTex,0,0,true),1);
+  flatMesh(R,GROUND.road=groundMat(asphaltTex,0,0,true),1);
   // 보행 광장 (타임스스퀘어 등): 교차하는 차도 아래에 깔린다
   const PZ=flatBuf();for(const p of PLAZAS){const c=cumOf(p.pts);stripAlong(PZ,p.pts,c,0,c[c.length-1],-p.w/2,p.w/2,.015,8);for(const q of p.pts)disc(PZ,q[0],q[1],p.w/2,.015,8,12)}
   flatMesh(PZ,new THREE.MeshLambertMaterial({map:plazaTex,emissive:0x2a1022,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-.5,polygonOffsetUnits:-.5,depthFunc:THREE.LessDepth}),2);
@@ -1049,6 +1051,7 @@ let neonLeft=70;
   const poolG=new THREE.PlaneGeometry(12,12).rotateX(-Math.PI/2);
   const poleM=new THREE.MeshLambertMaterial({color:0x2c2635}),headM=new THREE.MeshBasicMaterial({color:0xffe2b8}),
     poolM=new THREE.MeshBasicMaterial({map:texGlow,color:0xff9a5c,transparent:true,opacity:.42,blending:THREE.AdditiveBlending,depthWrite:false});
+  LAMPS.pool=poolM;LAMPS.head=headM;
   const d=new THREE.Object3D(),tiles=new Map();
   for(const sp of spots){const k=farTile(sp[0],sp[1],240);let t=tiles.get(k);if(!t)tiles.set(k,t=[]);t.push(sp)}
   for(const list of tiles.values()){
@@ -1132,6 +1135,86 @@ const steams=[];
     if(FARM.has(b.m)){const c=g.boundingSphere.center;addFar(mesh,c.x,c.z,Math.min(g.boundingSphere.radius,150))}}
   window.__baked=[gone.length,groups.size];
 })();
+
+/* ---------- 맨해튼 현지 시간과 날씨 ---------- */
+// 시간: 뉴욕 시간대로 아침·낮·저녁·밤이 바뀐다. 날씨: Open-Meteo(무료, 키 없음)에서 미드타운의 지금 날씨를 15분마다 받는다
+// 시험용: 주소 뒤에 ?hour=8 (시간 고정), ?wx=rain|snow|fog|cloudy|storm|clear (날씨 고정)
+const QS=new URLSearchParams(location.search);
+const ENV={wx:'clear',temp:null,fixedHour:QS.has('hour')?+QS.get('hour'):null,forced:QS.has('wx'),key:'',flash:0,last:null};
+if(ENV.forced)ENV.wx=QS.get('wx');
+function nyHour(){if(ENV.fixedHour!==null)return ENV.fixedHour;
+  try{const p=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour12:false,hour:'2-digit',minute:'2-digit'}).formatToParts(new Date());return (+p.find(x=>x.type==='hour').value%24)+(+p.find(x=>x.type==='minute').value)/60}catch(e){return 19}}
+async function fetchWeather(){if(ENV.forced)return;
+  try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=40.7614&longitude=-73.9776&current=weather_code,temperature_2m&timezone=America%2FNew_York');const j=await r.json(),c=j.current.weather_code;
+    ENV.temp=j.current.temperature_2m;ENV.wx=c>=95?'storm':(c>=71&&c<=77)||c===85||c===86?'snow':(c>=51&&c<=67)||(c>=80&&c<=82)?'rain':c===45||c===48?'fog':c>=2?'cloudy':'clear'}catch(e){}}
+fetchWeather();setInterval(fetchWeather,15*60*1000);
+// 시간별 모습 (h: 시각). s: 하늘 위→지평선 아래 색 6개
+const TOD=[
+  {h:0,  s:['#05051a','#0c0c2a','#1a1640','#2a1f4a','#3a2852','#1a1428'],sil:'#0e0a1a',sunY:300,sunA:0,moonA:.95,starA:1,glow:'255,160,190',fog:0x161228,hs:0x5a50a0,hg:0x140e1c,hi:.72,sc:0x8a9aff,si:.22,el:.5,win:1,lamp:1,far:330},
+  {h:5,  s:['#05051a','#0c0c2a','#1a1640','#2a1f4a','#3a2852','#1a1428'],sil:'#0e0a1a',sunY:300,sunA:0,moonA:.8,starA:.9,glow:'255,160,190',fog:0x161228,hs:0x5a50a0,hg:0x140e1c,hi:.72,sc:0x8a9aff,si:.22,el:.5,win:1,lamp:1,far:330},
+  {h:6.2,s:['#141a48','#3a2f6a','#8a5a8a','#e08a8a','#ffc48a','#5a3e5e'],sil:'#2a1f3a',sunY:262,sunA:.8,moonA:0,starA:.2,glow:'255,190,140',fog:0x5a4a6e,hs:0xc0a8e0,hg:0x2b2235,hi:.85,sc:0xffa070,si:.45,el:.08,win:.75,lamp:.7,far:340},
+  {h:7.6,s:['#2f5fb0','#5a8fd8','#9cc4ec','#d8e6f2','#f2ecdc','#8a90a8'],sil:'#5a6680',sunY:200,sunA:1,moonA:0,starA:0,glow:'255,240,210',fog:0x9aaec8,hs:0xdfe8ff,hg:0x5a5662,hi:1.6,sc:0xfff0dc,si:1.05,el:.3,win:.18,lamp:0,far:430},
+  {h:12, s:['#2a62c0','#4f8ee0','#8cc0f0','#cfe4f6','#e8f0f6','#8a96b0'],sil:'#6a7690',sunY:120,sunA:1,moonA:0,starA:0,glow:'255,250,235',fog:0xa8bcd4,hs:0xe8f0ff,hg:0x65606a,hi:1.85,sc:0xffffff,si:1.25,el:.75,win:.12,lamp:0,far:450},
+  {h:16, s:['#2f5cb0','#5a88d0','#a0c0e4','#e6dcc8','#f6d8a8','#8a7e90'],sil:'#5a5a78',sunY:200,sunA:1,moonA:0,starA:0,glow:'255,225,180',fog:0xa8a8c0,hs:0xe8e0f0,hg:0x605660,hi:1.6,sc:0xfff0d0,si:1.05,el:.35,win:.2,lamp:0,far:430},
+  {h:18, s:['#0d0a25','#26185a','#64307a','#c9557e','#ffb27c','#6a3e66'],sil:'#24173a',sunY:247,sunA:1,moonA:0,starA:.6,glow:'255,160,120',fog:0x4a2f62,hs:0xb9a0ff,hg:0x2b1c35,hi:.95,sc:0xff9f8c,si:.6,el:.1,win:1,lamp:1,far:330},
+  {h:19.5,s:['#070720','#16124a','#2e2060','#4a2a6a','#7a3e70','#2a1c3a'],sil:'#140e24',sunY:300,sunA:0,moonA:.5,starA:.9,glow:'255,140,160',fog:0x241a40,hs:0x8a78d0,hg:0x1c1428,hi:.8,sc:0xa090ff,si:.3,el:.4,win:1,lamp:1,far:330},
+  {h:21, s:['#05051a','#0c0c2a','#1a1640','#2a1f4a','#3a2852','#1a1428'],sil:'#0e0a1a',sunY:300,sunA:0,moonA:.95,starA:1,glow:'255,160,190',fog:0x161228,hs:0x5a50a0,hg:0x140e1c,hi:.72,sc:0x8a9aff,si:.22,el:.5,win:1,lamp:1,far:330},
+  {h:24, s:['#05051a','#0c0c2a','#1a1640','#2a1f4a','#3a2852','#1a1428'],sil:'#0e0a1a',sunY:300,sunA:0,moonA:.95,starA:1,glow:'255,160,190',fog:0x161228,hs:0x5a50a0,hg:0x140e1c,hi:.72,sc:0x8a9aff,si:.22,el:.5,win:1,lamp:1,far:330}];
+const _ca=new THREE.Color(),_cb=new THREE.Color();
+const mixHex=(a,b,t)=>'#'+_ca.set(a).lerp(_cb.set(b),t).getHexString();
+const mixNum=(a,b,t)=>_ca.set(a).lerp(_cb.set(b),t).getHex();
+function envAt(h,wx){
+  let i=0;while(i<TOD.length-2&&TOD[i+1].h<=h)i++;const A=TOD[i],B=TOD[i+1],t=clamp((h-A.h)/(B.h-A.h),0,1),L=(a,b)=>a+(b-a)*t;
+  const k={s:A.s.map((c,j)=>mixHex(c,B.s[j],t)),sil:mixHex(A.sil,B.sil,t),glow:t<.5?A.glow:B.glow};
+  for(const n of ['sunY','sunA','moonA','starA','hi','si','el','win','lamp','far'])k[n]=L(A[n],B[n]);
+  for(const n of ['fog','hs','hg','sc'])k[n]=mixNum(A[n],B[n],t);
+  const day=clamp((k.hi-.75)/.8,0,1);   // 0 밤 ~ 1 낮
+  k.cloud='rgba(255,180,200,A)';k.cloudA=1;k.cloudUp=0;k.cloudThick=0;
+  if(day>.5)k.cloud='rgba(255,255,255,A)';
+  const grey=(amt,col)=>{k.s=k.s.map(c=>mixHex(c,col,amt));k.fog=mixNum(k.fog,col,amt*.8);k.sil=mixHex(k.sil,col,amt*.5)};
+  if(wx==='cloudy'){grey(.35,day>.5?'#9aa2b4':'#2a2836');k.sunA*=.4;k.moonA*=.3;k.starA*=.3;k.si*=.65;k.cloudA=3;k.cloudThick=1.5}
+  if(wx==='rain'||wx==='storm'){grey(.6,day>.5?'#5c6272':'#1e1e2a');k.sunA=0;k.moonA=0;k.starA=0;k.si*=.35;k.hi*=.82;k.far=Math.min(k.far,230);k.cloudA=4;k.cloudThick=3;k.win=Math.max(k.win,.5);k.lamp=Math.max(k.lamp,.5)}
+  if(wx==='snow'){grey(.55,day>.5?'#b8bcc8':'#2e3040');k.sunA*=.2;k.moonA=0;k.starA=0;k.si*=.5;k.far=Math.min(k.far,200);k.cloudA=4;k.cloudThick=3;k.fog=mixNum(k.fog,day>.5?0xd0d4e0:0x3a3c50,.5)}
+  if(wx==='fog'){grey(.5,day>.5?'#b0b4c0':'#2a2a36');k.sunA*=.3;k.starA=0;k.far=Math.min(k.far,140)}
+  k.day=day;return k;
+}
+// 비와 눈: 카메라 둘레에서만 내리게 한다
+const PRECIP=(()=>{const N=1500;
+  const rp=new Float32Array(N*6),rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.BufferAttribute(rp,3));
+  const rain=new THREE.LineSegments(rg,new THREE.LineBasicMaterial({color:0xd4def6,transparent:true,opacity:.7,depthWrite:false}));
+  const sp=new Float32Array(N*3),sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(sp,3));
+  const snow=new THREE.Points(sg,new THREE.PointsMaterial({color:0xffffff,size:.22,map:texGlow,transparent:true,opacity:.95,depthWrite:false}));
+  for(const m of [rain,snow]){m.frustumCulled=false;m.visible=false;m.renderOrder=3;scene.add(m)}
+  const P=[];for(let i=0;i<N;i++)P.push([Math.random()*70-35,Math.random()*32,Math.random()*70-35,Math.random()*6]);
+  return {step(dt,cam,wx){const isR=wx==='rain'||wx==='storm',isS=wx==='snow';rain.visible=isR;snow.visible=isS;if(!isR&&!isS)return;
+    const n=wx==='storm'?N:Math.floor(N*.75);
+    for(let i=0;i<N;i++){const p=P[i];if(i>=n){p[1]=-99;continue}
+      if(isR){p[1]-=dt*24}else{p[1]-=dt*1.4;p[0]+=Math.sin(elapsed*.9+p[3])*dt*.5;p[2]+=Math.cos(elapsed*.7+p[3])*dt*.4}
+      if(p[1]<0){p[1]+=32;p[0]=Math.random()*70-35;p[2]=Math.random()*70-35}
+      // 카메라를 따라 상자가 움직이게 (가까운 곳에 몰리게)
+      let x=p[0]+cam.x,z=p[2]+cam.z;x=cam.x+(((x-cam.x)%70+105)%70-35);z=cam.z+(((z-cam.z)%70+105)%70-35);
+      if(isR){rp[i*6]=x;rp[i*6+1]=p[1];rp[i*6+2]=z;rp[i*6+3]=x+.15;rp[i*6+4]=p[1]+1.3;rp[i*6+5]=z}else{sp[i*3]=x;sp[i*3+1]=p[1];sp[i*3+2]=z}}
+    if(isR)rg.attributes.position.needsUpdate=true;else sg.attributes.position.needsUpdate=true}};
+})();
+const WX_ICON={clear:'☀',cloudy:'☁',rain:'🌧',storm:'⛈',snow:'❄',fog:'🌫'};
+let envT=0;
+function applyEnv(dt){
+  envT-=dt;if(ENV.flash>0){ENV.flash-=dt;hemi.intensity=ENV.last?ENV.last.hi+(ENV.flash>.1?2.2:0):hemi.intensity}
+  if(ENV.last&&ENV.wx==='storm'&&Math.random()<dt*.06)ENV.flash=.22;   // 번개
+  PRECIP.step(dt,camera.position,ENV.wx);
+  if(envT>0)return;envT=2;
+  const h=nyHour(),k=envAt(h,ENV.wx),key=Math.round(h*30)+ENV.wx;ENV.last=k;
+  scene.fog.color.setHex(k.fog);scene.background.setHex(k.fog);scene.fog.far=k.far;
+  hemi.color.setHex(k.hs);hemi.groundColor.setHex(k.hg);hemi.intensity=k.hi;sun.color.setHex(k.sc);sun.intensity=k.si;
+  sun.position.set(-220,40+k.el*260,-60);
+  for(const m of [...cityMats,...brickMats,...glassMats])m.emissiveIntensity=.12+k.win*.88;
+  if(LAMPS.pool){LAMPS.pool.opacity=.42*k.lamp;LAMPS.head.color.setHex(k.lamp>.3?0xffe2b8:0x8a8490)}
+  const wet=ENV.wx==='rain'||ENV.wx==='storm',sn=ENV.wx==='snow';
+  if(GROUND.road){GROUND.road.color.setHex(wet?0x8a8ca0:0xffffff);GROUND.road.emissive.setHex(sn?0x55586a:0);GROUND.walk.color.setHex(wet?0xa8a8bc:0xffffff);GROUND.walk.emissive.setHex(sn?0x70748a:0);GROUND.grass.emissive.setHex(sn?0x8a909c:0x061008)}   // 젖은 길은 어둡게, 눈 오면 하얗게
+  if(key!==ENV.key){ENV.key=key;SKY.paint(k)}
+  const hh=Math.floor(h),mm=Math.floor((h-hh)*60),ap=hh<12?'AM':'PM',h12=hh%12||12;
+  $('#wx').textContent=`${WX_ICON[ENV.wx]||''} ${h12}:${String(mm).padStart(2,'0')} ${ap} NYC${ENV.temp!==null?' · '+Math.round(ENV.temp)+'°C':''}`;
+}
 
 /* ---------- 자동차 ---------- */
 /* ===== 정교한 차체: 길이 방향으로 단면을 이어 붙인 곡면 + 같은 곡면 위에 붙인 창·등·선 ===== */
@@ -2525,6 +2608,7 @@ let last=performance.now(),revK=0;
 function frame(now){
   requestAnimationFrame(frame);
   let dt=Math.min(.05,(now-last)/1000);last=now;
+  applyEnv(dt);
   if(running&&!paused){const steps=dt>.025?2:1;for(let s=0;s<steps;s++)update(dt/steps)}
   else if(!running){ // 타이틀 화면: 천천히 도는 카메라
     elapsed+=dt;const a=elapsed*.06;camera.position.set(TSQ.x+Math.sin(a)*150,70,TSQ.z+Math.cos(a)*150);camera.lookAt(TSQ.x,10,TSQ.z);window.__sky.position.copy(camera.position);
