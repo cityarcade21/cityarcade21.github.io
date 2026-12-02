@@ -552,7 +552,9 @@ scene.add(new THREE.HemisphereLight(0xb9a0ff,0x2b1c35,0.95));
 const sun=new THREE.DirectionalLight(0xff9f8c,0.6); sun.position.set(-220,110,-60); scene.add(sun);
 
 /* ---------- 캔버스 텍스처들 ---------- */
-function cnv(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return [c,c.getContext('2d')]}
+// 그림 재료용 캔버스는 CPU 메모리에 둔다(willReadFrequently). 휴대폰에서 그래픽 처리 장치가 재시작되면
+// 가속 캔버스는 내용이 지워져, 다시 올린 무늬가 검게 나오고 미니맵이 비는 일이 생긴다
+function cnv(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return [c,c.getContext('2d',{willReadFrequently:true})]}
 function radialTex(inner='rgba(255,255,255,1)',outer='rgba(255,255,255,0)'){
   const [c,x]=cnv(128,128);const g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,inner);g.addColorStop(1,outer);x.fillStyle=g;x.fillRect(0,0,128,128);
   return new THREE.CanvasTexture(c);
@@ -2321,6 +2323,8 @@ const el={cash:$('#cash'),kmh:$('#kmh'),boost:$('#boost i'),drift:$('#drift'),st
 let toastT=0;
 function toast(a,b){el.toast.innerHTML='';el.toast.append(a);if(b){const s=document.createElement('small');s.textContent=b;el.toast.append(s)}el.toast.classList.add('show');toastT=2.4}
 const mini=$('#mini').getContext('2d');
+// 그래픽이 다시 살아났는데 무늬 재료가 비어 있으면(드문 경우) 페이지를 다시 불러온다
+$('#view').addEventListener('webglcontextrestored',()=>{setTimeout(()=>{try{const d=walkTex.image.getContext('2d').getImageData(0,0,1,1).data;if(d[3]===0)location.reload()}catch(e){}},300)});
 function drawMini(){
   const S=300,C=S/2,scale=1.25*(S/300)*1.0;
   mini.clearRect(0,0,S,S);mini.save();mini.beginPath();mini.arc(C,C,C,0,7);mini.clip();
