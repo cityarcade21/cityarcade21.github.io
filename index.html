@@ -1681,6 +1681,9 @@ function makePedHero(kind){
   const root=G(),hips=G();hips.position.y=.86;root.add(hips);
   const torso=G();hips.add(torso);M(new THREE.BoxGeometry(.44,.62,.26).translate(0,.31,0),L(C.shirt),torso);
   const neck=G();neck.position.y=.62;torso.add(neck);const head=G();head.position.y=.14;neck.add(head);M(new THREE.SphereGeometry(.13,10,8),L(C.skin),head);
+  {const hm=L(C.hair);   // 주인공만 단순한 머리카락: 여주인공 금발 단발, 남자 갈색 짧은 머리
+   M(new THREE.SphereGeometry(.142,12,8,0,Math.PI*2,0,Math.PI*(C.female?.5:.44)),hm,head,0,.006,-.006);
+   M(new THREE.SphereGeometry(.146,12,8,Math.PI*.9,Math.PI*1.2,0,Math.PI*(C.female?.8:.6)),Object.assign(hm.clone(),{side:THREE.DoubleSide}),head,0,0,-.008)}
   const arm=sx=>{const sh=G();sh.position.set(sx*.29,.58,0);torso.add(sh);M(new THREE.BoxGeometry(.11,.6,.11).translate(0,-.3,0),L(C.shirt),sh);const el=G();el.position.y=-.6;sh.add(el);return {sh,el}};
   const leg=sx=>{const th=G();th.position.set(sx*.1,0,0);hips.add(th);M(new THREE.BoxGeometry(.15,.84,.17).translate(0,-.42,0),L(C.pants),th);const kn=G();kn.position.y=-.42;th.add(kn);return {th,kn}};
   const T={root,hips,torso,neck,head,la:arm(1),ra:arm(-1),ll:leg(1),rl:leg(-1),S:1,toon:true,lego:true,ph:0,B:{},hipY:.86,LS:1};
