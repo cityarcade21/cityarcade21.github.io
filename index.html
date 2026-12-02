@@ -1674,8 +1674,21 @@ function loadCrewModels(inner,parts){
 const TOON={
   hero:{skin:0xf3c9a8,shirt:0xff6fa8,pants:0xf4f1ea,shoe:0xffffff,hair:0xe9c56f,lip:0xd86a7a,female:true,h:1.0},
   man:{skin:0xdba27c,shirt:0x3f6fb0,pants:0x283044,shoe:0x2a2a30,hair:0x4a2e1c,lip:0xa8605a,female:false,h:1.06}};
+const PED_STYLE=true;   // 주인공도 행인과 같은 모양(상자 몸통·둥근 머리)으로. 옷 색만 다르다
+function makePedHero(kind){
+  const C=TOON[kind],L=c=>new THREE.MeshLambertMaterial({color:c,emissive:c,emissiveIntensity:.12});
+  const G=()=>new THREE.Group(),M=(geo,m,par,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x||0,y||0,z||0);par.add(o);return o};
+  const root=G(),hips=G();hips.position.y=.86;root.add(hips);
+  const torso=G();hips.add(torso);M(new THREE.BoxGeometry(.44,.62,.26).translate(0,.31,0),L(C.shirt),torso);
+  const neck=G();neck.position.y=.62;torso.add(neck);const head=G();head.position.y=.14;neck.add(head);M(new THREE.SphereGeometry(.13,10,8),L(C.skin),head);
+  const arm=sx=>{const sh=G();sh.position.set(sx*.29,.58,0);torso.add(sh);M(new THREE.BoxGeometry(.11,.6,.11).translate(0,-.3,0),L(C.shirt),sh);const el=G();el.position.y=-.6;sh.add(el);return {sh,el}};
+  const leg=sx=>{const th=G();th.position.set(sx*.1,0,0);hips.add(th);M(new THREE.BoxGeometry(.15,.84,.17).translate(0,-.42,0),L(C.pants),th);const kn=G();kn.position.y=-.42;th.add(kn);return {th,kn}};
+  const T={root,hips,torso,neck,head,la:arm(1),ra:arm(-1),ll:leg(1),rl:leg(-1),S:1,toon:true,lego:true,ph:0,B:{},hipY:.86,LS:1};
+  root.traverse(o=>{if(o.isMesh)o.frustumCulled=false});return T;
+}
 const LV=2;   // 레고 인물 시안 2(옷 무늬)로 정함. 1: 노란 피부, 3: 큰 머리·짧은 다리는 쓰지 않음
 function makeToon(kind){   // 레고 피규어 비율: 큰 원통 머리(얼굴 없음), 씌우는 머리카락, 위가 좁은 몸통, 붙어 있는 네모 다리, 앞으로 굽은 팔, C자 손
+  if(PED_STYLE)return makePedHero(kind);
   const C=Object.assign({},TOON[kind]),S=C.h,L=(c,e)=>new THREE.MeshPhongMaterial({color:c,emissive:c,emissiveIntensity:e||.1,specular:0x555555,shininess:LV===1?110:70});
   if(LV===1)C.skin=0xffd21a;   // 시안 1: 고전 레고 노란 피부, 더 반짝이게
   const HS=LV===3?1.3:1,LS=LV===3?.78:1;   // 시안 3: 머리 크게, 다리 짧게
@@ -1764,7 +1777,7 @@ function toonSit(T){
 function toonCrew(inner,parts){
   parts.models=[];
   for(const d of [{k:'man',x:-.42,z:-.55},{k:'hero',x:.42,z:-.5,drive:true}]){const T=makeToon(d.k);toonSit(T);
-    T.root.position.set(d.x,.74-.62*T.S*T.LS,d.z);inner.add(T.root);parts.models.push({P:{root:T.root},T,drive:!!d.drive,yaw:0})}
+    T.root.position.set(d.x,.74-T.hipY*T.S*T.LS,d.z);inner.add(T.root);parts.models.push({P:{root:T.root},T,drive:!!d.drive,yaw:0})}
   loadWalker();
 }
 function addCrew(inner,parts){
