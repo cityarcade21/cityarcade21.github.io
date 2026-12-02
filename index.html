@@ -819,7 +819,7 @@ const _road={d:0,nx:0,nz:0,e:null};
 const facesRoad=(x,z,nx,nz,dist)=>roadDepth(ROAD_Q,x+nx*dist,z+nz*dist,_road).d>0;
 const nearTS=(x,z)=>{if(z<TSQ.z0-25||z>TSQ.z1+12)return false;for(const p of PLAZAS){if(p.name!=='BROADWAY')continue;for(let i=1;i<p.pts.length;i++){const a=p.pts[i-1],b=p.pts[i],dx=b[0]-a[0],dz=b[1]-a[1],L2=dx*dx+dz*dz||1;let t=((x-a[0])*dx+(z-a[1])*dz)/L2;t=t<0?0:t>1?1:t;if(Math.hypot(a[0]+dx*t-x,a[1]+dz*t-z)<48)return true}}return false};
 const placeOnFace=(o,mx,mz,nx,nz,out,y)=>{o.position.set(mx+nx*out,y,mz+nz*out);o.rotation.y=Math.atan2(nx,nz);scene.add(o);return o};
-let neonLeft=150;
+let neonLeft=70;
 {
   const bufs=new Map(),buf=m=>{let b=bufs.get(m);if(!b)bufs.set(m,b={p:[],n:[],u:[]});return b};
   const tip=new THREE.MeshBasicMaterial({color:0xff3344});
@@ -878,31 +878,35 @@ let neonLeft=150;
 /* 나무: 센트럴 파크 숲과 옆길 가로수 */
 {
   const nearPath=(x,z)=>{for(const p of PARKP)for(let i=1;i<p.pts.length;i++){const a=p.pts[i-1],b=p.pts[i],dx=b[0]-a[0],dz=b[1]-a[1],L2=dx*dx+dz*dz||1;let t=((x-a[0])*dx+(z-a[1])*dz)/L2;t=t<0?0:t>1?1:t;if(Math.hypot(a[0]+dx*t-x,a[1]+dz*t-z)<p.w/2+2.5)return true}return false};
-  for(let k=0;k<1100;k++){const x=rr(PARK.x0+3,PARK.x1-3),z=rr(PARK.z0,PARK.z1-3);if(nearPath(x,z)||inBuilding(x,z,2))continue;palms.push({x,z,h:rr(3.6,6.5),y:0,big:1})}
+  for(let k=0;k<700;k++){const x=rr(PARK.x0+3,PARK.x1-3),z=rr(PARK.z0,PARK.z1-3);if(nearPath(x,z)||inBuilding(x,z,2))continue;palms.push({x,z,h:rr(3.6,6.5),y:0,big:1})}
   for(const e of EDGES){if(e.cls!==2)continue;
-    for(const sd of [-1,1])for(let s=14;s<e.len-14;s+=rr(8,12)){if(R()<.5)continue;const p=edgeAt(e,s),o=sd*(e.hw+1.6),x=p.x-p.dz*o,z=p.z+p.dx*o;
+    for(const sd of [-1,1])for(let s=14;s<e.len-14;s+=rr(9,13)){if(R()<.68)continue;const p=edgeAt(e,s),o=sd*(e.hw+1.6),x=p.x-p.dz*o,z=p.z+p.dx*o;
       if(inBuilding(x,z,1.4)||x<VIEW.x0||x>VIEW.x1)continue;palms.push({x,z,h:rr(2.8,4),y:0})}}
 }
 
 /* 가로수·공원 나무 */
 {
   const trunkG=new THREE.CylinderGeometry(.16,.24,1,6).translate(0,.5,0);
-  const leafG=new THREE.IcosahedronGeometry(1,1);
+  // 공원 숲은 멀리서 보이므로 잎을 더 단순한 모양으로 (그리는 양 줄이기)
+  const near=palms.filter(p=>!p.big),far=palms.filter(p=>p.big);
   const trunk=new THREE.InstancedMesh(trunkG,new THREE.MeshLambertMaterial({color:0x3e322c}),palms.length);
-  const leaves=new THREE.InstancedMesh(leafG,new THREE.MeshLambertMaterial({color:0x245a3c,emissive:0x06160d}),palms.length*2);
-  const d=new THREE.Object3D();let li=0;
-  palms.forEach((p,i)=>{
-    d.position.set(p.x,p.y,p.z);d.rotation.set(0,0,0);d.scale.set(1,p.h,1);d.updateMatrix();trunk.setMatrixAt(i,d.matrix);
-    const r=rr(1.6,2.4);d.rotation.set(0,rr(0,6),0);
-    d.position.set(p.x,p.y+p.h+r*.55,p.z);d.scale.set(r,r*.85,r);d.updateMatrix();leaves.setMatrixAt(li++,d.matrix);
-    d.position.set(p.x+rr(-.8,.8),p.y+p.h+r*1.15,p.z+rr(-.8,.8));d.scale.set(r*.7,r*.6,r*.7);d.updateMatrix();leaves.setMatrixAt(li++,d.matrix);
-  });
-  scene.add(trunk,leaves);
+  const leafM=new THREE.MeshLambertMaterial({color:0x245a3c,emissive:0x06160d});
+  const leavesN=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),leafM,near.length),leavesF=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),leafM,far.length*2);
+  const d=new THREE.Object3D();let ti=0;
+  for(const [list,L] of [[near,leavesN],[far,leavesF]]){let li=0;
+    for(const p of list){
+      d.position.set(p.x,p.y,p.z);d.rotation.set(0,0,0);d.scale.set(1,p.h,1);d.updateMatrix();trunk.setMatrixAt(ti++,d.matrix);
+      const r=rr(1.6,2.4)*(p.big?1.25:1.15);d.rotation.set(0,rr(0,6),0);
+      d.position.set(p.x,p.y+p.h+r*.55,p.z);d.scale.set(r,r*.85,r);d.updateMatrix();L.setMatrixAt(li++,d.matrix);
+      if(p.big){d.position.set(p.x+rr(-.8,.8),p.y+p.h+r*1.15,p.z+rr(-.8,.8));d.scale.set(r*.7,r*.6,r*.7);d.updateMatrix();L.setMatrixAt(li++,d.matrix)}
+    }}
+  for(const m of [trunk,leavesN,leavesF])m.frustumCulled=false;
+  scene.add(trunk,leavesN,leavesF);
 }
-/* 가로등 인스턴싱: 길을 따라 32m마다 양쪽 번갈아 */
+/* 가로등 인스턴싱: 길을 따라 40m마다 양쪽 번갈아 */
 {
   const spots=[];
-  for(const e of EDGES){let sd=R()<.5?1:-1;for(let s=10;s<e.len-6;s+=32){const p=edgeAt(e,s),o=sd*(e.hw+.9),x=p.x-p.dz*o,z=p.z+p.dx*o;
+  for(const e of EDGES){let sd=R()<.5?1:-1;for(let s=10;s<e.len-6;s+=40){const p=edgeAt(e,s),o=sd*(e.hw+.9),x=p.x-p.dz*o,z=p.z+p.dx*o;
     if(x>VIEW.x0&&x<VIEW.x1&&z>VIEW.z0&&z<VIEW.z1&&!inBuilding(x,z,.4))spots.push([x,z,-p.dz*sd,p.dx*sd]);sd=-sd}}
   const poleG=new THREE.CylinderGeometry(.1,.14,7.5,6).translate(0,3.75,0);
   const headG=new THREE.BoxGeometry(.7,.16,.4);
@@ -922,10 +926,14 @@ let neonLeft=150;
 /* 맨해튼 거리 소품: 실제 거리 이름 표지판, 신호등, 소화전, 맨홀 증기, 지하철 입구 */
 const steams=[];
 {
-  const signCacheN={};
-  const signM=name=>signCacheN[name]||(signCacheN[name]=(()=>{const [c,x]=cnv(256,64);x.fillStyle='#0b6b3a';x.fillRect(0,0,256,64);x.strokeStyle='#fff';x.lineWidth=4;x.strokeRect(4,4,248,56);
-    x.fillStyle='#fff';x.font='bold 34px Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(ST_NAME(name),128,34,232);
-    return new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),side:THREE.DoubleSide})})());
+  // 거리 이름 표지판: 모든 이름을 그림 한 장에 모아 재질 하나로 (그리는 횟수 줄이기)
+  const SN=[...new Set(DEDGES.map(e=>e.name))],cols=4,rows=Math.ceil(SN.length/cols),AH=Math.pow(2,Math.ceil(Math.log2(rows*64)));
+  const [ac,ax]=cnv(1024,AH);SN.forEach((name,i)=>{const ox=(i%cols)*256,oy=Math.floor(i/cols)*64;
+    ax.fillStyle='#0b6b3a';ax.fillRect(ox,oy,256,64);ax.strokeStyle='#fff';ax.lineWidth=4;ax.strokeRect(ox+4,oy+4,248,56);
+    ax.fillStyle='#fff';ax.font='bold 34px Arial,sans-serif';ax.textAlign='center';ax.textBaseline='middle';ax.fillText(ST_NAME(name),ox+128,oy+34,232)});
+  const signAtlas=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(ac),side:THREE.DoubleSide});
+  const signG=name=>{const i=Math.max(0,SN.indexOf(name)),g=new THREE.PlaneGeometry(2.3,.58),uv=g.attributes.uv,u0=(i%cols)/cols,v1=1-Math.floor(i/cols)*64/AH,v0=v1-64/AH;
+    for(let k=0;k<uv.count;k++)uv.setXY(k,u0+uv.getX(k)/cols,v0+uv.getY(k)*(v1-v0));return g};
   const B=c=>new THREE.MeshBasicMaterial({color:c}),L=(c,e)=>new THREE.MeshLambertMaterial({color:c,emissive:e||0});
   const pole=L(0x2c2635),dark=L(0x111016),lit={r:B(0xff3b30),g:B(0x38e07b),a:B(0xffb020)},dim={r:B(0x3a1512),g:B(0x123a22),a:B(0x3a2a10)};
   const hyd=L(0xc8281e,0x3a0a08),sub=L(0x1f6b45,0x06180f),globe=B(0xa8ffc0),hole=L(0x0c0a10);
@@ -940,7 +948,7 @@ const steams=[];
       ok=roadDepth(ROAD_Q,px,pz,_road).d<-.2&&!inBuilding(px,pz,.3)&&px>VIEW.x0&&pz>VIEW.z0}
     if(!ok)continue;
     add(new THREE.CylinderGeometry(.09,.11,5.6,8),pole,px,2.8,pz);
-    add(sg,signM(eh.name),px,5.05,pz,0);add(sg,signM(ev.name),px,4.42,pz,Math.PI/2);
+    add(signG(eh.name),signAtlas,px,5.05,pz,0);add(signG(ev.name),signAtlas,px,4.42,pz,Math.PI/2);
     const ax=px-sx*2.6;add(new THREE.BoxGeometry(2.6,.1,.1),pole,px-sx*1.3,5.45,pz);add(new THREE.BoxGeometry(.36,1.05,.36),dark,ax,5,pz);
     const go=q%2===0;for(const f of [-1,1]){add(bulb,go?dim.r:lit.r,ax,5.32,pz+f*.19);add(bulb,dim.a,ax,5,pz+f*.19);add(bulb,go?lit.g:dim.g,ax,4.68,pz+f*.19)}
     const hx=px-sx*0,hz=pz-sz*3.2;if(!inBuilding(hx,hz,.3)&&roadDepth(ROAD_Q,hx,hz,_road).d<-.2){add(new THREE.CylinderGeometry(.15,.19,.62,8),hyd,hx,.31,hz);add(new THREE.SphereGeometry(.16,8,6),hyd,hx,.66,hz)}
@@ -960,7 +968,7 @@ const steams=[];
 
 /* 도시의 움직이지 않는 물체를 재질별로 한 덩어리로 합쳐 그리는 횟수를 줄인다 */
 (function bakeStatics(){
-  const groups=new Map(),gone=[];
+  const groups=new Map(),gone=[],TILED=new Set([...cityMats,...brickMats,...glassMats,roofMat]);   // 건물 벽·지붕만 구역으로 나눈다
   for(const o of scene.children){
     if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||o.renderOrder!==0||o.children.length)continue;
     const mats=Array.isArray(o.material)?o.material:[o.material];
@@ -968,15 +976,19 @@ const steams=[];
     const g=o.geometry;if(!g.attributes.position||!g.attributes.normal||!g.attributes.uv)continue;
     o.updateMatrix();const nm=new THREE.Matrix3().getNormalMatrix(o.matrix),idx=g.index,P=g.attributes.position,N=g.attributes.normal,U=g.attributes.uv,v=new THREE.Vector3();
     const parts=g.groups.length?g.groups:[{start:0,count:idx?idx.count:P.count,materialIndex:0}];
-    for(const gr of parts){const m=mats[Math.min(gr.materialIndex||0,mats.length-1)];let b=groups.get(m);if(!b){b={pos:[],nor:[],uv:[]};groups.set(m,b)}
-      for(let k=gr.start;k<gr.start+gr.count;k++){const i=idx?idx.getX(k):k;
-        v.fromBufferAttribute(P,i).applyMatrix4(o.matrix);b.pos.push(v.x,v.y,v.z);
-        v.fromBufferAttribute(N,i).applyMatrix3(nm).normalize();b.nor.push(v.x,v.y,v.z);b.uv.push(U.getX(i),U.getY(i))}}
+    for(const gr of parts){const m=mats[Math.min(gr.materialIndex||0,mats.length-1)];
+      for(let k=gr.start;k+2<gr.start+gr.count;k+=3){
+        // 건물은 삼각형마다 260m 칸으로 나눠 담아, 화면 밖 칸은 통째로 그리지 않게 한다
+        v.fromBufferAttribute(P,idx?idx.getX(k):k).applyMatrix4(o.matrix);const key=TILED.has(m)?m.uuid+':'+Math.floor(v.x/260)+':'+Math.floor(v.z/260):m.uuid;
+        let b=groups.get(key);if(!b){b={m,pos:[],nor:[],uv:[]};groups.set(key,b)}
+        for(let q=k;q<k+3;q++){const i=idx?idx.getX(q):q;
+          v.fromBufferAttribute(P,i).applyMatrix4(o.matrix);b.pos.push(v.x,v.y,v.z);
+          v.fromBufferAttribute(N,i).applyMatrix3(nm).normalize();b.nor.push(v.x,v.y,v.z);b.uv.push(U.getX(i),U.getY(i))}}}
     gone.push(o);
   }
   for(const o of gone)scene.remove(o);
-  for(const [m,b] of groups){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(b.pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(b.nor,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(b.uv,2));
-    const mesh=new THREE.Mesh(g,m);mesh.frustumCulled=false;scene.add(mesh)}
+  for(const b of groups.values()){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(b.pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(b.nor,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(b.uv,2));
+    g.computeBoundingSphere();scene.add(new THREE.Mesh(g,b.m))}
   window.__baked=[gone.length,groups.size];
 })();
 
