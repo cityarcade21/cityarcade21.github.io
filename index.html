@@ -1850,12 +1850,12 @@ function trafficLogical(t){const e=t.e,p=edgeAt(e,t.dir>0?t.s:e.len-t.s),fx=p.dx
   t.lx=p.x-fz*o;t.lz=p.z+fx*o;t.lh=Math.atan2(fx,fz);t.fx=fx;t.fz=fz}
 function updateTraffic(t,dt){
   const Dx=t.fx,Dz=t.fz,racer=t.kind==='racer';let target=t.cruise,block=false;
-  const check=o=>{const dx=o.x-t.x,dz=o.z-t.z,ah=dx*Dx+dz*Dz,side=Math.abs(dx*-Dz+dz*Dx);if(ah>0&&ah<(racer?28:11)&&side<2.6){if(racer)block=true;else target=Math.min(target,Math.max(0,(ah-5)*1.5))}};
+  const check=(o,ped)=>{const dx=o.x-t.x,dz=o.z-t.z,ah=dx*Dx+dz*Dz,side=Math.abs(dx*-Dz+dz*Dx),far=racer?(ped?34:28):ped?15:11;if(ah>0&&ah<far&&side<2.6){if(racer&&!ped)block=true;else target=Math.min(target,Math.max(0,(ah-(racer?8:5))*(racer?1.2:1.5)))}};
   check(player);if(onFoot)check(walker);for(const p of police)check(p);for(const c of parked)check(c);for(const o of traffic)if(o!==t)check(o);
-  for(const q of peds)if(q.state!=='dead'&&(q.transit||q.attn&&(!racer||q.i%2)&&(q.state==='cross'||Math.abs(q.off)<t.e.hw+.3)))check(q);   // 사람 앞에서는 멈춘다(가끔 못 보는 운전자도 있다)
+  for(const q of peds)if(q.state!=='dead'&&(q.transit||(q.attn||racer)&&(q.state==='cross'||Math.abs(q.off)<t.e.hw+.3)))check(q,true);   // 폭주차도 사람은 보고 선다   // 사람 앞에서는 멈춘다(가끔 못 보는 운전자도 있다)
   if(racer){t.lc=(t.lc||0)-dt;if(block){if(t.lc<=0){t.k++;t.lc=.7}else target=Math.min(target,16)}}   // 폭주차: 막히면 차선을 바꾼다
   if(t.stop>0){t.stop-=dt;target=0}
-  t.v+=clamp(target-t.v,-14*dt,6*dt);
+  t.v+=clamp(target-t.v,(racer?-26:-14)*dt,6*dt);
   t.s+=t.v*dt;
   while(t.s>=t.e.len){t.s-=t.e.len;const n=t.dir>0?t.e.b:t.e.a,opts=[];
     if(t.goal&&t.D){let best=null,bs=1e18;for(const e of NODES[n].de){if(e===t.e&&NODES[n].de.length>1)continue;const d=e.a===n?1:-1,m=d>0?e.b:e.a,sc=e.len+t.D[m];if(sc<bs){bs=sc;best=[e,d]}}   // 출동: 목적지로 가장 가까운 길
@@ -2029,10 +2029,10 @@ function updatePeds(dt){
         if(opts.length){const ne=pick(opts,Math.random);q.e=ne;q.dir=ne.a===n?1:-1;q.s=ne.a===n?ne.pa+.01:ne.len-ne.pb-.01;   // 다음 길로: 지금 서 있는 쪽 보도를 고른다(건너야 하면 횡단보도로 걸어서)
           const p0=edgeAt(ne,q.s),oa=pedOffset(ne,1),ob=pedOffset(ne,-1),da=Math.hypot(p0.x-p0.dz*oa-q.x,p0.z+p0.dx*oa-q.z),db=Math.hypot(p0.x-p0.dz*ob-q.x,p0.z+p0.dx*ob-q.z);q.toff=q.off=da<db?oa:ob}else{q.dir=-q.dir;q.s=clamp(q.s,e.pa+.01,e.len-e.pb-.01)}}
       else if(e.drive&&e.len>30&&q.s>10&&q.s<e.len-10&&Math.random()<dt*.012){q.state='cross';q.toff=-q.off;q.csp=rf(1.5,2.4)}}
-    else if(q.state==='cross'){q.hold=Math.abs(q.off)>e.hw-.2&&Math.abs(q.toff-q.off)>e.hw&&q.i%9&&cars.some(([c])=>{const dx=c.x-q.x,dz=c.z-q.z;return Math.hypot(dx,dz)<14&&Math.hypot(c.vx,c.vz)>2&&(c.vx*-dx+c.vz*-dz)>0});const d=q.toff-q.off,st=(q.hold?0:q.csp)*dt;if(Math.abs(d)<=st){q.off=q.toff;q.state='walk'}else q.off+=Math.sign(d)*st}
+    else if(q.state==='cross'){q.hold=Math.abs(q.off)>e.hw-.2&&Math.abs(q.toff-q.off)>e.hw&&q.i%15&&cars.some(([c])=>{const dx=c.x-q.x,dz=c.z-q.z;return Math.hypot(dx,dz)<14&&Math.hypot(c.vx,c.vz)>2&&(c.vx*-dx+c.vz*-dz)>0});const d=q.toff-q.off,st=(q.hold?0:q.csp)*dt;if(Math.abs(d)<=st){q.off=q.toff;q.state='walk'}else q.off+=Math.sign(d)*st}
     const p=edgeAt(q.e,q.s),tx=p.x-p.dz*q.off,tz=p.z+p.dx*q.off,ox=q.x,oz=q.z,gx=tx-q.x,gz=tz-q.z,gl=Math.hypot(gx,gz),mv=(q.state==='cross'?q.csp:q.sp)*dt*1.3;
     const carNear=()=>{for(const [c] of cars){const dx=c.x-q.x,dz=c.z-q.z,d=Math.hypot(dx,dz);if(d<12&&Math.hypot(c.vx,c.vz)>2&&(c.vx*-dx+c.vz*-dz)>0)return true}return false};
-    const wait=gl>1&&!q.transit&&q.i%9&&carNear();   // 모퉁이에서 건너기 전에 차가 오면 기다린다(가끔 그냥 건너는 사람도)
+    const wait=gl>1&&!q.transit&&q.i%15&&carNear();   // 모퉁이에서 건너기 전에 차가 오면 기다린다(가끔 그냥 건너는 사람도)
     if(!wait){if(gl>mv){q.x+=gx/gl*mv;q.z+=gz/gl*mv;q.transit=gl>1}else{q.x=tx;q.z=tz;q.transit=false}}const mx=q.x-ox,mz=q.z-oz;if(mx*mx+mz*mz>1e-6)q.h=wrapA(q.h+wrapA(Math.atan2(mx,mz)-q.h)*Math.min(1,dt*8));
     q.ph+=dt*(q.state==='cross'?q.csp:q.sp)*4.2;
     if(Math.hypot(q.x-act.x,q.z-act.z)>125){placePed(q,false);continue}
