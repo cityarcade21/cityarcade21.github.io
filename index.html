@@ -2337,7 +2337,8 @@ function navRoute(tx,tz){
   const e0=q0.e,s0=projS(e0,act.x,act.z),e1=q1.e,s1=projS(e1,tx,tz);
   if(e0===e1)return [[act.x,act.z],[tx,tz]];
   const N=NODES.length,D=new Float64Array(N).fill(1e18),prev=new Int32Array(N).fill(-1),pe=new Array(N),done=new Uint8Array(N);
-  D[e0.a]=Math.min(D[e0.a],s0);D[e0.b]=Math.min(D[e0.b],e0.len-s0);   // 지금 길에서는 어느 쪽으로든 출발
+  {const p=edgeAt(e0,s0),hx=Math.sin(act.h),hz=Math.cos(act.h),fwdB=p.dx*hx+p.dz*hz>=0;   // 지금 길: 보는 방향이 우선(돌아서 가면 벌점), 일방통행 역주행은 안내하지 않음
+   D[e0.b]=e0.len-s0+(fwdB?0:60);D[e0.a]=e0.ow?1e18:s0+(fwdB?60:0)}
   for(;;){let u=-1,ud=1e18;for(const n of DNODES)if(!done[n.id]&&D[n.id]<ud){ud=D[n.id];u=n.id}if(u<0)break;done[u]=1;
     for(const e of NODES[u].de){if(e.b===u&&e.ow&&e.a!==u)continue;const v=e.a===u?e.b:e.a,nd=ud+e.len;if(nd<D[v]){D[v]=nd;prev[v]=u;pe[v]=e}}}
   const ca=D[e1.a]+s1,cb=e1.ow?1e18:D[e1.b]+(e1.len-s1),end=ca<=cb?e1.a:e1.b;if(Math.min(ca,cb)>=1e17)return null;
@@ -2351,6 +2352,8 @@ function navRoute(tx,tz){
 }
 function navInstruction(r){
   if(!r)return '';let dist=0,px=act.x,pz=act.z;const P=r.pts;
+  {let j=1,L0=0;while(j<P.length-1&&Math.hypot(P[j][0]-P[0][0],P[j][1]-P[0][1])<4)j++;const dx=P[j][0]-P[0][0],dz=P[j][1]-P[0][1],L=Math.hypot(dx,dz)||1;
+   if((dx*Math.sin(act.h)+dz*Math.cos(act.h))/L<-.3)return {arrow:'⟲',txt:'Turn around',m:0}}   // 길이 뒤쪽이면 먼저 돌아서라고
   // 꺾는 지점: 연속한 길 방향이 35도 넘게 바뀌는 교차로
   let din=null;for(let i=1;i<P.length;i++){const dx=P[i][0]-P[i-1][0],dz=P[i][1]-P[i-1][1],L=Math.hypot(dx,dz);if(L<.5)continue;
     const d=[dx/L,dz/L];if(din&&i>2){const cr=din[0]*d[1]-din[1]*d[0],dot=din[0]*d[0]+din[1]*d[1];
@@ -2401,7 +2404,7 @@ function updateHUD(dt){
   if(hudT>0)return;hudT=.1;
   el.cash.textContent=fmt(cash);
   NAV.t-=.1;if(NAV.t<=0){NAV.t=.5;const r=marker.g.visible?navRoute(mission.x,mission.z):null;NAV.pts=r&&r.pts;const ins=r&&navInstruction(r);   // 네비 안내
-    const key=ins?ins.arrow+ins.txt+Math.round(ins.m/10):'';if(key!==NAV.key){NAV.key=key;$('#nav').hidden=!ins;if(ins){$('#navA').textContent=ins.arrow;$('#navT').textContent=ins.txt;$('#navM').textContent=ins.m<1000?Math.round(ins.m/10)*10+' m':(ins.m/1000).toFixed(1)+' km'}}}
+    const key=ins?ins.arrow+ins.txt+Math.round(ins.m/10):'';if(key!==NAV.key){NAV.key=key;$('#nav').hidden=!ins;if(ins){$('#navA').textContent=ins.arrow;$('#navT').textContent=ins.txt;$('#navM').textContent=ins.m<1?'':ins.m<1000?Math.round(ins.m/10)*10+' m':(ins.m/1000).toFixed(1)+' km'}}}
   locT-=.1;if(locT<=0){locT=.4;const q=roadDepth(ROAD_Q,act.x,act.z,_lq);let main=q.e&&q.d>-6?q.e:null,cross=null,ld=1e9,ln=null;   // 지금 있는 거리와 가까운 명소
     if(main){const s=projS(main,act.x,act.z);for(const [n,dd] of [[main.a,s],[main.b,main.len-s]])if(dd<30)for(const o of NODES[n].e)if(o.name!==main.name&&(!cross||dd<cross[1]))cross=[o,dd]}
     for(const lm of LANDMARKS){const d=Math.hypot(lm.x-act.x,lm.z-act.z);if(d<ld&&d<(lm.big?260:140)){ld=d;ln=lm}}
