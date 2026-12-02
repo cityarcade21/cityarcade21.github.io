@@ -1943,10 +1943,15 @@ function collidePair(a,b,bKinematic){
   if(best<=0)return 0;
   const rvx=a.vx-(bKinematic?b.vx:b.vx),rvz=a.vz-(bKinematic?b.vz:b.vz),vn=rvx*bnx+rvz*bnz;
   const me=a===player,sp0=me?Math.hypot(a.vx,a.vz):0;
-  if(bKinematic){a.x+=bnx*best;a.z+=bnz*best;if(me)deflect(a,bnx,bnz);else if(vn<0){a.vx-=1.12*vn*bnx;a.vz-=1.12*vn*bnz}b.stop=2.2}
-  else{a.x+=bnx*best/2;a.z+=bnz*best/2;b.x-=bnx*best/2;b.z-=bnz*best/2;
-    if(vn<0){const j=-.65*vn;a.vx+=j*bnx;a.vz+=j*bnz;b.vx-=j*bnx;b.vz-=j*bnz}
-    if(me&&sp0>1){const L=Math.hypot(a.vx,a.vz);if(L>.5){a.vx*=sp0/L;a.vz*=sp0/L}}}   // 경찰차에 받혀도 내 속도는 그대로
+  // 차끼리는 튕기지 않고 부드럽게 뭉개진다: 겹친 만큼 조금씩 밀어내고, 서로 파고드는 속도만 없앤다(되튀김 없음)
+  if(bKinematic){a.x+=bnx*best*.35;a.z+=bnz*best*.35;
+    if(me){if(vn<0){a.vx-=.4*vn*bnx;a.vz-=.4*vn*bnz;a.vx*=.97;a.vz*=.97}   // 내 차: 파고드는 속도를 몇 프레임에 걸쳐 줄인다(쿵 하고 뭉개지듯 서서히 선다)
+      const L=Math.hypot(a.vx,a.vz);if(L>1){const f=a.fwd<0?-1:1,tg=Math.atan2(a.vx*f,a.vz*f);a.h=wrapA(a.h+wrapA(tg-a.h)*Math.min(1,curDt*5))}}
+    else if(vn<0){a.vx-=vn*bnx;a.vz-=vn*bnz;a.vx*=.85;a.vz*=.85}
+    b.stop=2.2}
+  else{a.x+=bnx*best*.25;a.z+=bnz*best*.25;b.x-=bnx*best*.25;b.z-=bnz*best*.25;
+    if(vn<0){const j=-.5*vn;a.vx+=j*bnx;a.vz+=j*bnz;b.vx-=j*bnx;b.vz-=j*bnz}   // 두 차가 같은 속도로 맞붙는다
+    if(me&&vn<0){const f=b.fwd<0?-1:1,L=Math.hypot(a.vx,a.vz);if(L>1){const tg=Math.atan2(a.vx*(a.fwd<0?-1:1),a.vz*(a.fwd<0?-1:1));let d=wrapA(tg-a.h);a.h=wrapA(a.h+d*Math.min(1,curDt*5))}}}   // 받혀도 차 머리는 천천히 돈다
   return vn<0?-vn:0;
 }
 
@@ -2636,11 +2641,11 @@ function update(dt){
   updateSpecials(dt);updatePeds(dt);
 
   // 충돌
-  for(const p of police){const v=collidePair(player,p,false);if(v>7){shake=Math.min(1,v/20);sfx('crash')}}
+  for(const p of police){const v=collidePair(player,p,false);if(v>7){shake=Math.max(shake,Math.min(.5,v/40));sfx('crash')}}
   for(let a=0;a<police.length;a++)for(let b=a+1;b<police.length;b++)collidePair(police[a],police[b],false);
   for(const c of parked){collidePair(player,c,true);for(const p of police)collidePair(p,c,true)}
   for(const c of stalls){const v=collidePair(player,c,true);if(v>6){shake=Math.min(1,v/22);sfx('crash')}for(const p of police)collidePair(p,c,true)}
-  for(const t of traffic){const v=collidePair(player,t,true);if(v>6){shake=Math.min(1,v/22);sfx('crash')}for(const p of police)collidePair(p,t,true)}
+  for(const t of traffic){const v=collidePair(player,t,true);if(v>6){shake=Math.max(shake,Math.min(.5,v/44));sfx('crash')}for(const p of police)collidePair(p,t,true)}
 
   // 드리프트 점수
   if(Math.abs(player.lat)>3.6&&Math.abs(player.fwd)>9){driftScore+=Math.abs(player.lat)*dt*28;driftIdle=0;boost=Math.min(1,boost+dt*.05)}
