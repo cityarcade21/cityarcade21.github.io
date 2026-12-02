@@ -66,13 +66,6 @@
    "inflate": 0.04
   },
   {
-   "name": "top",
-   "dir": "comm/c2709",
-   "tex": "bk_solid.jpg",
-   "no_delete": true,
-   "inflate": 0.03
-  },
-  {
    "name": "shoes",
    "dir": "clothes/shoes05",
    "tex": "shoes.jpg",
