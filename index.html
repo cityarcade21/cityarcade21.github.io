@@ -1672,7 +1672,7 @@ function loadCrewModels(inner,parts){
 }
 /* ---------- 단순한 주인공 (0.26): 외부 인물 모델 대신 둥근 도형으로 만든 사람. 가볍고 그림체가 거리와 맞는다 ---------- */
 const TOON={
-  hero:{skin:0xf3c9a8,shirt:0xff6fa8,pants:0xf4f1ea,shoe:0xffffff,hair:0xe9c56f,lip:0xd86a7a,female:true,h:1.0},
+  hero:{skin:0xf3c9a8,shirt:0xff6fa8,pants:0xf4f1ea,shoe:0xffffff,hair:0xf5c842,lip:0xd86a7a,female:true,h:1.0},
   man:{skin:0xdba27c,shirt:0x3f6fb0,pants:0x283044,shoe:0x2a2a30,hair:0x4a2e1c,lip:0xa8605a,female:false,h:1.06}};
 const PED_STYLE=true;   // 주인공도 행인과 같은 모양(상자 몸통·둥근 머리)으로. 옷 색만 다르다
 function makePedHero(kind){
@@ -1683,7 +1683,12 @@ function makePedHero(kind){
   const neck=G();neck.position.y=.62;torso.add(neck);const head=G();head.position.y=.14;neck.add(head);M(new THREE.SphereGeometry(.13,10,8),L(C.skin),head);
   {const hm=L(C.hair);   // 주인공만 단순한 머리카락: 여주인공 금발 단발, 남자 갈색 짧은 머리
    M(new THREE.SphereGeometry(.142,12,8,0,Math.PI*2,0,Math.PI*(C.female?.5:.44)),hm,head,0,.006,-.006);
-   M(new THREE.SphereGeometry(.146,12,8,Math.PI*.9,Math.PI*1.2,0,Math.PI*(C.female?.8:.6)),Object.assign(hm.clone(),{side:THREE.DoubleSide}),head,0,0,-.008)}
+   M(new THREE.SphereGeometry(.146,12,8,Math.PI*.9,Math.PI*1.2,0,Math.PI*(C.female?.8:.6)),Object.assign(hm.clone(),{side:THREE.DoubleSide}),head,0,0,-.008);
+   if(C.female){   // 금발 긴 머리: 등 가운데까지 내려오는 뒷머리 + 어깨 앞으로 늘어지는 옆머리
+     const back=M(new THREE.BoxGeometry(.29,.5,.07).translate(0,-.25,0),hm,head,0,-.02,-.115);back.rotation.x=.12;
+     M(new THREE.CylinderGeometry(.145,.12,.08,12,1,true,Math.PI*.55,Math.PI*.9),Object.assign(hm.clone(),{side:THREE.DoubleSide}),head,0,-.1,0);
+     for(const sx of [-1,1]){const sd=M(new THREE.BoxGeometry(.06,.42,.08).translate(0,-.21,0),hm,head,sx*.135,-.02,-.02);sd.rotation.z=sx*.08}
+     const fr=M(new THREE.BoxGeometry(.24,.05,.05),hm,head,0,.085,.11);fr.rotation.x=-.5}}
   const arm=sx=>{const sh=G();sh.position.set(sx*.29,.58,0);torso.add(sh);M(new THREE.BoxGeometry(.11,.6,.11).translate(0,-.3,0),L(C.shirt),sh);const el=G();el.position.y=-.6;sh.add(el);return {sh,el}};
   const leg=sx=>{const th=G();th.position.set(sx*.1,0,0);hips.add(th);M(new THREE.BoxGeometry(.15,.84,.17).translate(0,-.42,0),L(C.pants),th);const kn=G();kn.position.y=-.42;th.add(kn);return {th,kn}};
   const T={root,hips,torso,neck,head,la:arm(1),ra:arm(-1),ll:leg(1),rl:leg(-1),S:1,toon:true,lego:true,ph:0,B:{},hipY:.86,LS:1};
