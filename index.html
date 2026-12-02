@@ -2146,15 +2146,14 @@ function updateSpecials(dt){
   if(raceT<=0){raceT=rf(45,80);const n=2+(Math.random()<.4?1:0),lead=spawnSpecial('racer');
     for(let i=1;i<n;i++){const r=spawnSpecial('racer');r.e=lead.e;r.dir=lead.dir;r.s=Math.max(0,lead.s-8*i);r.k=lead.k+i;trafficLogical(r);r.x=r.lx;r.z=r.lz;r.h=r.lh}
     toast('Street racers!','Somebody is tearing through Midtown')}
-  if(!traffic.some(t=>t.kind==='icecream'))spawnSpecial('icecream');
   const fl=((elapsed*6)|0)%2;
   for(const t of traffic){if(!t.special)continue;t.life+=dt;if(t.parts.flash)for(const f of t.parts.flash)f.m.material=(f.i%2)===fl?f.on:f.off}
   for(let k=traffic.length-1;k>=0;k--){const t=traffic[k];if(t.gone){scene.remove(t.mesh);traffic.splice(k,1)}}
 }
 function setupStalls(){
   const aves=DEDGES.filter(e=>e.ow&&(e.cls===0||e.cls===1)&&e.len>60);
-  for(let k=0;k<3;k++){const e=aves[(k*7+3)%aves.length],s=e.len*rr(.3,.7),p=edgeAt(e,s),o=e.hw-.6,c=makeTruck('kebab'),t=body(c.g,c.parts);
-    t.x=p.x-p.dz*o;t.z=p.z+p.dx*o;t.h=Math.atan2(p.dx,p.dz);t.half=2.3;syncMesh(t,false,0);stalls.push(t)}
+  for(let k=0;k<5;k++){const kind=k<3?'kebab':'icecream',e=aves[(k*7+3)%aves.length],s=e.len*(k<3?rr(.3,.7):rr(.15,.3)),p=edgeAt(e,s),o=e.hw-.6,c=makeTruck(kind),t=body(c.g,c.parts);   // 케밥 3대, 아이스크림 2대 길가에 정차
+    t.x=p.x-p.dz*o;t.z=p.z+p.dx*o;t.h=Math.atan2(p.dx,p.dz);t.half=kind==='kebab'?2.3:2.1;syncMesh(t,false,0);stalls.push(t)}
 }
 
 /* ---------- 거리의 사람들: 보도를 걷고, 가끔 무단횡단하고, 차에 치이면 쓰러진다 ---------- */
@@ -2181,9 +2180,43 @@ function pedHitBy(q,c,me){ // 차에 치였다
   if(me){stars=Math.min(5,stars+1);escapeT=0;toast('You hit a pedestrian','An ambulance is on the way · wanted +1');sfx('crash');shake=Math.max(shake,.35)}
   if(!traffic.some(t=>t.kind==='ambulance'&&t.goal))spawnSpecial('ambulance',[q.x,q.z]);
 }
+let fightT=25,fightA=-1;
+function sfxNear(type,q){const d=Math.hypot(q.x-act.x,q.z-act.z);if(d<45&&(!q.snd||elapsed-q.snd>1.2)){q.snd=elapsed;sfx(type)}}
+// 차가 빠르게 다가오면 위험: 차 진행 방향 앞 14m, 옆 3m 안
+const _dq={d:0,nx:0,nz:0,e:null};
+function dangerFor(q,cars){if(roadDepth(DRIVE_Q,q.x,q.z,_dq).d<-.4)return false;   // 보도 위 사람은 차에 치일 일이 없다
+  for(const [c] of cars){const sp=Math.hypot(c.vx,c.vz);if(sp<7)continue;const fx=c.vx/sp,fz=c.vz/sp,dx=q.x-c.x,dz=q.z-c.z,al=dx*fx+dz*fz,la=-dx*fz+dz*fx;
+  if(al>1&&al<Math.min(26,4+sp*.9)&&Math.abs(la)<3.2){q.dc=c;q.dla=la;return true}}return false}
+function flee(q,cars){const c=q.dc,sp=Math.hypot(c.vx,c.vz)||1,fx=c.vx/sp,fz=c.vz/sp,side=q.dla>=0?1:-1;   // 차 길에서 옆으로 비켜 뛴다
+  q.fx=-fz*side*.92+fx*.38;q.fz=fx*side*.92+fz*.38;const L=Math.hypot(q.fx,q.fz);q.fx/=L;q.fz/=L;
+  if(q.state!=='flee'){q.state='flee';q.t=0;q.foe=null;sfxNear('scream',q)}else q.t=Math.min(q.t,.6)}
+function hitCheck(q,cars){
+  for(const [c,me] of cars){const sp=Math.hypot(c.vx,c.vz);if(sp<3.5)continue;const fx=Math.sin(c.h),fz=Math.cos(c.h),dx=q.x-c.x,dz=q.z-c.z,al=dx*fx+dz*fz,la=Math.abs(-dx*fz+dz*fx),hl=(c.half||1.15)+1.1;
+    if(Math.abs(al)<hl+.3&&la<1.35){
+      if(c.special&&c.kind!=='racer'||(!me&&police.indexOf(c)<0&&sp<6)){const sd=(-dx*fz+dz*fx)>0?1:-1;q.x+=-fz*sd*.6;q.z+=fx*sd*.6;continue}   // 구급차·소방차·천천히 가는 차는 사람을 비켜 간다
+      pedHitBy(q,c,me);c.vx*=.88;c.vz*=.88;return}}}
+// 길거리 싸움: 내 주변 보도에서 두 사람이 붙고, 근처 사람들이 멈춰 구경한다
+function startFight(){
+  const cand=peds.filter(q=>q.state==='walk'&&!q.transit&&Math.hypot(q.x-act.x,q.z-act.z)<70&&Math.hypot(q.x-act.x,q.z-act.z)>12);if(!cand.length)return;
+  const a=pick(cand,Math.random),b=peds.filter(q=>q!==a&&q.state==='walk')[0];if(!b)return;
+  const ang=Math.random()*6.28;b.x=a.x+Math.sin(ang)*1.2;b.z=a.z+Math.cos(ang)*1.2;if(inBuilding(b.x,b.z,.3)){b.x=a.x;b.z=a.z+1.2}
+  const dur=rf(9,14);for(const [p,o] of [[a,b],[b,a]])Object.assign(p,{state:'fight',foe:o,t:0,dur,ph:Math.random()*3});fightA=a.i;
+  for(const w of peds){if(w===a||w===b||w.state!=='walk')continue;const d=Math.hypot(w.x-a.x,w.z-a.z);if(d<9)Object.assign(w,{state:'watch',foe:a,t:0,dur:dur+rf(0,2)})}
+  toast('Street fight!','Two people are going at it on the sidewalk')}
 function updatePeds(dt){
   const cars=[];if(!onFoot)cars.push([player,true]);for(const t of traffic)cars.push([t,false]);for(const p of police)cars.push([p,false]);
+  fightT-=dt;if(fightT<=0){fightT=rf(35,65);startFight()}
   for(const q of peds){
+    if(q.state==='flee'){q.t+=dt;const k=Math.min(1,q.t/.25),sp=5.2*(q.t<1.6?1:Math.max(0,1-(q.t-1.6)*2));   // 비명 지르며 옆으로 뛰어 도망
+      const nx=q.x+q.fx*sp*dt,nz=q.z+q.fz*sp*dt;if(!inBuilding(nx,nz,.35)){q.x=nx;q.z=nz}q.h=wrapA(q.h+wrapA(Math.atan2(q.fx,q.fz)-q.h)*Math.min(1,dt*14));q.ph+=dt*sp*3.2;
+      if(q.t>2.2){q.state='walk';q.s=clamp(projS(q.e,q.x,q.z),q.e.pa+.01,q.e.len-q.e.pb-.01);const p=edgeAt(q.e,q.s),o=(q.x-p.x)*-p.dz+(q.z-p.z)*p.dx;q.toff=q.off=Math.abs(o)<q.e.hw+.8?pedOffset(q.e,o>=0?1:-1):o}
+      hitCheck(q,cars);continue}
+    if(q.state==='fight'||q.state==='watch'){q.t+=dt;const o=q.foe;if(o)q.h=wrapA(q.h+wrapA(Math.atan2(o.x-q.x,o.z-q.z)-q.h)*Math.min(1,dt*8));
+      if(q.state==='fight'){q.ph+=dt*9;if(o&&Math.hypot(o.x-q.x,o.z-q.z)>1.25){const d=Math.hypot(o.x-q.x,o.z-q.z);q.x+=(o.x-q.x)/d*dt*.8;q.z+=(o.z-q.z)/d*dt*.8}
+        if(q.i===fightA&&Math.random()<dt*1.4)sfxNear('shout',q)}
+      if(q.t>q.dur||(q.foe&&q.foe.state==='dead')){q.state='walk';q.foe=null}
+      if(dangerFor(q,cars))flee(q,cars);hitCheck(q,cars);continue}
+    if(q.state!=='dead'&&dangerFor(q,cars)){flee(q,cars);continue}
     if(q.state==='dead'){q.t+=dt;q.fall=Math.min(1,q.fall+dt*4);q.x+=q.vx*dt;q.z+=q.vz*dt;const f=Math.exp(-dt*3);q.vx*=f;q.vz*=f;
       const amb=traffic.find(t=>t.kind==='ambulance'&&t.stop>0&&Math.hypot(t.x-q.x,t.z-q.z)<22);
       if(q.t>28||(amb&&q.t>4))placePed(q,false);continue}
@@ -2200,16 +2233,14 @@ function updatePeds(dt){
     if(!wait){if(gl>mv){q.x+=gx/gl*mv;q.z+=gz/gl*mv;q.transit=gl>1}else{q.x=tx;q.z=tz;q.transit=false}}const mx=q.x-ox,mz=q.z-oz;if(mx*mx+mz*mz>1e-6)q.h=wrapA(q.h+wrapA(Math.atan2(mx,mz)-q.h)*Math.min(1,dt*8));
     q.ph+=dt*(q.state==='cross'?q.csp:q.sp)*4.2;
     if(Math.hypot(q.x-act.x,q.z-act.z)>125){placePed(q,false);continue}
-    for(const [c,me] of cars){const sp=Math.hypot(c.vx,c.vz);if(sp<3.5)continue;const fx=Math.sin(c.h),fz=Math.cos(c.h),dx=q.x-c.x,dz=q.z-c.z,al=dx*fx+dz*fz,la=Math.abs(-dx*fz+dz*fx),hl=(c.half||1.15)+1.1;
-      if(Math.abs(al)<hl+.3&&la<1.35){
-        if(c.special&&c.kind!=='racer'||(!me&&police.indexOf(c)<0&&sp<6)){const sd=(-dx*fz+dz*fx)>0?1:-1;q.x+=-fz*sd*.6;q.z+=fx*sd*.6;continue}   // 구급차·소방차·천천히 가는 차는 사람을 비켜 간다
-        pedHitBy(q,c,me);c.vx*=.88;c.vz*=.88;break}}
+    hitCheck(q,cars);
   }
   // 그리기
-  for(const q of peds){const dead=q.state==='dead',sw=dead?0:Math.sin(q.ph)*.55;
+  for(const q of peds){const dead=q.state==='dead',fl=q.state==='flee',fi=q.state==='fight',sw=dead||q.state==='watch'?0:Math.sin(q.ph)*(fl?.95:fi?.12:.55);
     _po.position.set(q.x,dead?.16:0,q.z);_po.rotation.set(0,q.h,0);_po.rotation.order='YXZ';_po.rotation.x=dead?-Math.PI/2*q.fall:0;_po.updateMatrix();
     const part=(m,x,y,z,rx)=>{_pc.position.set(x,y,z);_pc.rotation.set(rx,0,0);_pc.updateMatrix();_pm.multiplyMatrices(_po.matrix,_pc.matrix);m.setMatrixAt(q.i,_pm)};
-    part(PED.torso,0,.86,0,0);part(PED.head,0,1.62,0,0);part(PED.legL,-.1,.86,0,sw);part(PED.legR,.1,.86,0,-sw);part(PED.armL,-.29,1.44,0,-sw*.8);part(PED.armR,.29,1.44,0,sw*.8)}
+    part(PED.torso,0,.86,0,0);part(PED.head,0,1.62,0,0);part(PED.legL,-.1,.86,0,sw);part(PED.legR,.1,.86,0,-sw);const jab=fi?Math.max(0,Math.sin(q.ph*1.3)):0,jab2=fi?Math.max(0,-Math.sin(q.ph*1.3)):0;
+    part(PED.armL,-.29,1.44,0,fl?2.6:fi?-.6-jab*1.4:-sw*.8);part(PED.armR,.29,1.44,0,fl?2.8:fi?-.6-jab2*1.4:sw*.8)}   // 도망칠 땐 팔을 머리 위로, 싸울 땐 주먹을 번갈아
   for(const m of Object.values(PED))m.instanceMatrix.needsUpdate=true;
 }
 /* 미션 */
@@ -2479,6 +2510,13 @@ function initAudio(){
 function toggleSound(){muted=!muted;$('#b-sound span').textContent=muted?'Sound on':'Sound off';if(master)master.gain.setTargetAtTime(muted?0:.55,AC.currentTime,.05)}
 function sfx(type){
   if(!AC)return;const t=AC.currentTime;
+  if(type==='scream'||type==='shout'){   // 사람 소리: 비명(높게 떨며 내려감), 고함(낮고 짧게)
+    const o=AC.createOscillator(),o2=AC.createOscillator(),f=AC.createBiquadFilter(),gn=AC.createGain(),lfo=AC.createOscillator(),lg=AC.createGain();
+    const sc=type==='scream',f0=sc?rf(900,1250):rf(220,320),len=sc?rf(.55,.8):.28;o.type='sawtooth';o2.type='square';f.type='bandpass';f.frequency.value=sc?1900:900;f.Q.value=2.2;
+    o.frequency.setValueAtTime(f0,t);o.frequency.linearRampToValueAtTime(f0*(sc?1.18:1.1),t+.08);o.frequency.exponentialRampToValueAtTime(f0*(sc?.62:.8),t+len);o2.frequency.value=f0*1.5;
+    lfo.frequency.value=sc?11:6;lg.gain.value=f0*.04;lfo.connect(lg);lg.connect(o.frequency);
+    gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(sc?.06:.05,t+.03);gn.gain.exponentialRampToValueAtTime(.001,t+len);
+    o.connect(f);o2.connect(f);f.connect(gn);gn.connect(master);for(const x of [o,o2,lfo]){x.start(t);x.stop(t+len+.05)}return}
   if(type==='crash'){const len=.25,buf=AC.createBuffer(1,AC.sampleRate*len,AC.sampleRate),d=buf.getChannelData(0);
     for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2);
     const s=AC.createBufferSource(),gn=AC.createGain();s.buffer=buf;gn.gain.value=.5;s.connect(gn);gn.connect(master);s.start();return}
@@ -2717,7 +2755,7 @@ function boot(data){
   {const e7=DEDGES.filter(e=>e.name==='7 AVE').sort((a,b)=>Math.abs(edgeAt(a,a.len/2).z-(TSQ.z0-120))-Math.abs(edgeAt(b,b.len/2).z-(TSQ.z0-120)))[0];   // 타임스스퀘어 북쪽 7번가, 남쪽(타임스스퀘어)을 보고
    const p=edgeAt(e7,e7.len/2);placeOnEdge(player,e7,p.dz>0?1:-1,e7.len/2);player.vx=player.vz=0}
   syncMesh(player,true);
-  for(let k=0;k<30;k++)spawnTraffic();
+  for(let k=0;k<44;k++)spawnTraffic();
   setupStalls();initPeds();
   for(let k=0;k<14;k++)spawnPickup(true);
   for(const sx of [-.55,.55]){const f=new THREE.Sprite(new THREE.SpriteMaterial({map:texGlow,color:0x66d8ff,transparent:true,opacity:.95,depthWrite:false,blending:THREE.AdditiveBlending}));f.position.set(sx,.42,-2.75);f.visible=false;player.parts.inner.add(f);(player.parts.flames=player.parts.flames||[]).push(f)}
