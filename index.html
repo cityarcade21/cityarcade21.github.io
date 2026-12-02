@@ -525,6 +525,12 @@ function inBuilding(x,z,pad){
       if(Math.hypot(a[0]+dx*t-x,a[1]+dz*t-z)<pad)return b}}
   return null;
 }
+// 먼 곳 숨기기: 안개(330m) 너머의 작은 물체(나무, 가로등, 상점 장식)는 아예 그리지 않는다
+const FAR_CULL=[],FAR_D=360,_fr=new THREE.Frustum(),_fm=new THREE.Matrix4(),_fs=new THREE.Sphere();
+function farTile(x,z,size){return Math.floor(x/size)+':'+Math.floor(z/size)}
+function addFar(obj,cx,cz,r){FAR_CULL.push({obj,cx,cz,r});obj.frustumCulled=false}
+function cullFar(cam){_fm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);_fr.setFromProjectionMatrix(_fm);
+  for(const c of FAR_CULL){const d=Math.hypot(cam.position.x-c.cx,cam.position.z-c.cz)-c.r;c.obj.visible=d<FAR_D&&_fr.intersectsSphere(_fs.set(_fs.center.set(c.cx,20,c.cz),c.r+30))}}
 const ST_NAME=n=>n==='AVE OF THE AMERICAS'?'6 Av':n.split(' ').map(w=>w==='AVE'?'Av':w==='ST'?'St':/^[0-9]/.test(w)||w.length===1?w:w[0]+w.slice(1).toLowerCase()).join(' ');
 
 /* ---------- 렌더러 ---------- */
@@ -888,20 +894,23 @@ let neonLeft=70;
 {
   const trunkG=new THREE.CylinderGeometry(.16,.24,1,6).translate(0,.5,0);
   // 공원 숲은 멀리서 보이므로 잎을 더 단순한 모양으로 (그리는 양 줄이기)
-  const near=palms.filter(p=>!p.big),far=palms.filter(p=>p.big);
-  const trunk=new THREE.InstancedMesh(trunkG,new THREE.MeshLambertMaterial({color:0x3e322c}),palms.length);
-  const leafM=new THREE.MeshLambertMaterial({color:0x245a3c,emissive:0x06160d});
-  const leavesN=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),leafM,near.length),leavesF=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),leafM,far.length*2);
-  const d=new THREE.Object3D();let ti=0;
-  for(const [list,L] of [[near,leavesN],[far,leavesF]]){let li=0;
-    for(const p of list){
-      d.position.set(p.x,p.y,p.z);d.rotation.set(0,0,0);d.scale.set(1,p.h,1);d.updateMatrix();trunk.setMatrixAt(ti++,d.matrix);
-      const r=rr(1.6,2.4)*(p.big?1.25:1.15);d.rotation.set(0,rr(0,6),0);
-      d.position.set(p.x,p.y+p.h+r*.55,p.z);d.scale.set(r,r*.85,r);d.updateMatrix();L.setMatrixAt(li++,d.matrix);
-      if(p.big){d.position.set(p.x+rr(-.8,.8),p.y+p.h+r*1.15,p.z+rr(-.8,.8));d.scale.set(r*.7,r*.6,r*.7);d.updateMatrix();L.setMatrixAt(li++,d.matrix)}
-    }}
-  for(const m of [trunk,leavesN,leavesF])m.frustumCulled=false;
-  scene.add(trunk,leavesN,leavesF);
+  const trunkM=new THREE.MeshLambertMaterial({color:0x3e322c}),leafM=new THREE.MeshLambertMaterial({color:0x245a3c,emissive:0x06160d});
+  const leafN=new THREE.IcosahedronGeometry(1,1),leafF=new THREE.IcosahedronGeometry(1,0),d=new THREE.Object3D(),tiles=new Map();
+  for(const p of palms){const k=farTile(p.x,p.z,240);let t=tiles.get(k);if(!t)tiles.set(k,t=[]);t.push(p)}
+  for(const list of tiles.values()){   // 칸마다 따로 만들어, 먼 칸은 통째로 숨긴다
+    const near=list.filter(p=>!p.big),far=list.filter(p=>p.big);
+    const trunk=new THREE.InstancedMesh(trunkG,trunkM,list.length),LN=new THREE.InstancedMesh(leafN,leafM,Math.max(1,near.length)),LF=new THREE.InstancedMesh(leafF,leafM,Math.max(1,far.length*2));
+    LN.count=near.length;LF.count=far.length*2;let ti=0,cx=0,cz=0;
+    for(const [ls,L] of [[near,LN],[far,LF]]){let li=0;
+      for(const p of ls){cx+=p.x;cz+=p.z;
+        d.position.set(p.x,p.y,p.z);d.rotation.set(0,0,0);d.scale.set(1,p.h,1);d.updateMatrix();trunk.setMatrixAt(ti++,d.matrix);
+        const r=rr(1.6,2.4)*(p.big?1.25:1.15);d.rotation.set(0,rr(0,6),0);
+        d.position.set(p.x,p.y+p.h+r*.55,p.z);d.scale.set(r,r*.85,r);d.updateMatrix();L.setMatrixAt(li++,d.matrix);
+        if(p.big){d.position.set(p.x+rr(-.8,.8),p.y+p.h+r*1.15,p.z+rr(-.8,.8));d.scale.set(r*.7,r*.6,r*.7);d.updateMatrix();L.setMatrixAt(li++,d.matrix)}
+      }}
+    cx/=list.length;cz/=list.length;
+    for(const m of [trunk,LN,LF])if(m.count){addFar(m,cx,cz,180);scene.add(m)}
+  }
 }
 /* 가로등 인스턴싱: 길을 따라 40m마다 양쪽 번갈아 */
 {
@@ -911,16 +920,20 @@ let neonLeft=70;
   const poleG=new THREE.CylinderGeometry(.1,.14,7.5,6).translate(0,3.75,0);
   const headG=new THREE.BoxGeometry(.7,.16,.4);
   const poolG=new THREE.PlaneGeometry(16,16).rotateX(-Math.PI/2);
-  const pole=new THREE.InstancedMesh(poleG,new THREE.MeshLambertMaterial({color:0x2c2635}),spots.length);
-  const head=new THREE.InstancedMesh(headG,new THREE.MeshBasicMaterial({color:0xffe2b8}),spots.length);
-  const pool=new THREE.InstancedMesh(poolG,new THREE.MeshBasicMaterial({map:texGlow,color:0xff9a5c,transparent:true,opacity:.42,blending:THREE.AdditiveBlending,depthWrite:false}),spots.length);
-  const d=new THREE.Object3D();
-  spots.forEach(([px,pz,ox,oz],k)=>{   // (ox,oz): 길 가운데에서 가로등 쪽 방향
-    d.rotation.set(0,0,0);d.scale.set(1,1,1);d.position.set(px,0,pz);d.updateMatrix();pole.setMatrixAt(k,d.matrix);
-    d.position.set(px-ox*1.2,7.4,pz-oz*1.2);d.rotation.y=Math.atan2(-ox,-oz);d.updateMatrix();head.setMatrixAt(k,d.matrix);
-    d.rotation.set(0,0,0);d.position.set(px-ox*4,.06,pz-oz*4);d.updateMatrix();pool.setMatrixAt(k,d.matrix);
-  });
-  scene.add(pole,head,pool);
+  const poleM=new THREE.MeshLambertMaterial({color:0x2c2635}),headM=new THREE.MeshBasicMaterial({color:0xffe2b8}),
+    poolM=new THREE.MeshBasicMaterial({map:texGlow,color:0xff9a5c,transparent:true,opacity:.42,blending:THREE.AdditiveBlending,depthWrite:false});
+  const d=new THREE.Object3D(),tiles=new Map();
+  for(const sp of spots){const k=farTile(sp[0],sp[1],240);let t=tiles.get(k);if(!t)tiles.set(k,t=[]);t.push(sp)}
+  for(const list of tiles.values()){
+    const pole=new THREE.InstancedMesh(poleG,poleM,list.length),head=new THREE.InstancedMesh(headG,headM,list.length),pool=new THREE.InstancedMesh(poolG,poolM,list.length);let cx=0,cz=0;
+    list.forEach(([px,pz,ox,oz],k)=>{   // (ox,oz): 길 가운데에서 가로등 쪽 방향
+      cx+=px;cz+=pz;
+      d.rotation.set(0,0,0);d.scale.set(1,1,1);d.position.set(px,0,pz);d.updateMatrix();pole.setMatrixAt(k,d.matrix);
+      d.position.set(px-ox*1.2,7.4,pz-oz*1.2);d.rotation.y=Math.atan2(-ox,-oz);d.updateMatrix();head.setMatrixAt(k,d.matrix);
+      d.rotation.set(0,0,0);d.position.set(px-ox*4,.06,pz-oz*4);d.updateMatrix();pool.setMatrixAt(k,d.matrix);
+    });
+    cx/=list.length;cz/=list.length;for(const m of [pole,head,pool]){addFar(m,cx,cz,180);scene.add(m)}
+  }
 }
 
 /* 맨해튼 거리 소품: 실제 거리 이름 표지판, 신호등, 소화전, 맨홀 증기, 지하철 입구 */
@@ -968,7 +981,7 @@ const steams=[];
 
 /* 도시의 움직이지 않는 물체를 재질별로 한 덩어리로 합쳐 그리는 횟수를 줄인다 */
 (function bakeStatics(){
-  const groups=new Map(),gone=[],TILED=new Set([...cityMats,...brickMats,...glassMats,roofMat]);   // 건물 벽·지붕만 구역으로 나눈다
+  const groups=new Map(),gone=[],TILED=new Set([...cityMats,...brickMats,...glassMats,roofMat]),FARM=new Set([...shopMats,...awnMats,tankMat,tankRoofMat,ironMat]);   // 건물 벽·지붕만 구역으로 나눈다
   for(const o of scene.children){
     if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||o.renderOrder!==0||o.children.length)continue;
     const mats=Array.isArray(o.material)?o.material:[o.material];
@@ -979,7 +992,7 @@ const steams=[];
     for(const gr of parts){const m=mats[Math.min(gr.materialIndex||0,mats.length-1)];
       for(let k=gr.start;k+2<gr.start+gr.count;k+=3){
         // 건물은 삼각형마다 260m 칸으로 나눠 담아, 화면 밖 칸은 통째로 그리지 않게 한다
-        v.fromBufferAttribute(P,idx?idx.getX(k):k).applyMatrix4(o.matrix);const key=TILED.has(m)?m.uuid+':'+Math.floor(v.x/260)+':'+Math.floor(v.z/260):m.uuid;
+        v.fromBufferAttribute(P,idx?idx.getX(k):k).applyMatrix4(o.matrix);const key=TILED.has(m)?m.uuid+':'+Math.floor(v.x/260)+':'+Math.floor(v.z/260):FARM.has(m)?'f'+m.uuid+':'+farTile(v.x,v.z,240):m.uuid;
         let b=groups.get(key);if(!b){b={m,pos:[],nor:[],uv:[]};groups.set(key,b)}
         for(let q=k;q<k+3;q++){const i=idx?idx.getX(q):q;
           v.fromBufferAttribute(P,i).applyMatrix4(o.matrix);b.pos.push(v.x,v.y,v.z);
@@ -988,7 +1001,8 @@ const steams=[];
   }
   for(const o of gone)scene.remove(o);
   for(const b of groups.values()){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(b.pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(b.nor,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(b.uv,2));
-    g.computeBoundingSphere();scene.add(new THREE.Mesh(g,b.m))}
+    g.computeBoundingSphere();const mesh=new THREE.Mesh(g,b.m);scene.add(mesh);
+    if(FARM.has(b.m)){const c=g.boundingSphere.center;addFar(mesh,c.x,c.z,Math.min(g.boundingSphere.radius,150))}}
   window.__baked=[gone.length,groups.size];
 })();
 
@@ -2188,6 +2202,7 @@ function frame(now){
     for(const t of traffic){updateTraffic(t,dt);syncMesh(t,false)}
   }
   if(running)updateHUD(dt),drawMini();
+  camera.updateMatrixWorld();cullFar(camera);
   renderer.render(scene,camera);
 }
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
