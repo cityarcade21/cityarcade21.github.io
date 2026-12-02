@@ -538,7 +538,7 @@ const BOX={x0:MT.box[0]/10,z0:MT.box[1]/10,x1:MT.box[2]/10,z1:MT.box[3]/10};    
 const CURB={x0:MT.curb[0]/10,z0:MT.curb[1]/10,x1:MT.curb[2]/10,z1:MT.curb[3]/10};   // 경계 도로 바깥쪽 연석
 const XMIN=CURB.x0+1.35, XMAX=CURB.x1-1.35, ZMIN=CURB.z0+1.35, ZMAX=CURB.z1-1.35;
 const WALK={x0:CURB.x0-4.6,z0:CURB.z0-4.2,x1:CURB.x1+4.6,z1:CURB.z1+4.6};          // 걸어서 갈 수 있는 곳 (경계 도로 건너편 보도까지)
-const VIEW={x0:BOX.x0-110,z0:BOX.z0-370,x1:BOX.x1+110,z1:BOX.z1+110};               // 그리는 범위
+const VIEW={x0:BOX.x0-110,z0:BOX.z0-110,x1:BOX.x1+110,z1:BOX.z1+110};               // 그리는 범위
 const NAMES=MT.names;
 const NODES=[];for(let i=0;i<MT.nodes.length;i+=2)NODES.push({id:i/2,x:MT.nodes[i]/10,z:MT.nodes[i+1]/10,e:[],de:[]});
 const EDGES=MT.edges.map((r,k)=>{const A=NODES[r[0]],B=NODES[r[1]],pts=[[A.x,A.z]];for(let i=7;i<r.length;i+=2)pts.push([r[i]/10,r[i+1]/10]);pts.push([B.x,B.z]);
@@ -594,9 +594,13 @@ function inBuilding(x,z,pad){
 // 먼 곳 숨기기: 안개(330m) 너머의 작은 물체(나무, 가로등, 상점 장식)는 아예 그리지 않는다
 const FAR_CULL=[],FAR_D=360,_fr=new THREE.Frustum(),_fm=new THREE.Matrix4(),_fs=new THREE.Sphere();
 function farTile(x,z,size){return Math.floor(x/size)+':'+Math.floor(z/size)}
-function addFar(obj,cx,cz,r){FAR_CULL.push({obj,cx,cz,r});obj.frustumCulled=false}
+const _plain=new Map();
+function plainOf(m){let p=_plain.get(m);if(p)return p;   // 창문 그림의 평균 색으로 만든 단색 재질(먼 건물용)
+  const avg=t=>{try{const c=t.image,x=c.getContext('2d'),d=x.getImageData(0,0,c.width,c.height).data;let r=0,g=0,b=0,n=0;for(let i=0;i<d.length;i+=64){r+=d[i];g+=d[i+1];b+=d[i+2];n++}return new THREE.Color(r/n/255,g/n/255,b/n/255)}catch(e){return new THREE.Color(.4,.35,.45)}};
+  p=new THREE.MeshLambertMaterial({color:avg(m.map),emissive:m.emissiveMap?avg(m.emissiveMap):0x000000});p.userData.src=m;_plain.set(m,p);return p}
+function addFar(obj,cx,cz,r,fog){FAR_CULL.push({obj,cx,cz,r,fog});obj.frustumCulled=false}
 function cullFar(cam){_fm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);_fr.setFromProjectionMatrix(_fm);
-  for(const c of FAR_CULL){const d=Math.hypot(cam.position.x-c.cx,cam.position.z-c.cz)-c.r;c.obj.visible=d<FAR_D&&_fr.intersectsSphere(_fs.set(_fs.center.set(c.cx,20,c.cz),c.r+30))}}
+  for(const c of FAR_CULL){const d0=Math.hypot(cam.position.x-c.cx,cam.position.z-c.cz),d=d0-c.r;c.obj.visible=(c.lod===1?d0<c.r+140:c.lod===2?d0>=c.r+140:true)&&d<(c.fog?scene.fog.far+30:FAR_D)&&_fr.intersectsSphere(_fs.set(_fs.center.set(c.cx,20,c.cz),c.r+30))}}
 const ST_NAME=n=>n==='AVE OF THE AMERICAS'?'6 Av':n.split(' ').map(w=>w==='AVE'?'Av':w==='ST'?'St':/^[0-9]/.test(w)||w.length===1?w:w[0]+w.slice(1).toLowerCase()).join(' ');
 
 /* ---------- 렌더러 ---------- */
@@ -612,7 +616,7 @@ scene.fog=new THREE.Fog(0x4a2f62,70,330);
 const camera=new THREE.PerspectiveCamera(62,1,0.5,1600);
 
 const hemi=new THREE.HemisphereLight(0xb9a0ff,0x2b1c35,0.95);scene.add(hemi);
-const LAMPS={},GROUND={};   // 시간·날씨에 따라 바꿀 재질
+const LAMPS={},GROUND={},PARKWALL=[];   // 시간·날씨에 따라 바꿀 재질
 const sun=new THREE.DirectionalLight(0xff9f8c,0.6); sun.position.set(-220,110,-60); scene.add(sun);
 
 /* ---------- 캔버스 텍스처들 ---------- */
@@ -654,7 +658,11 @@ const SKY=(()=>{
 })();
 
 /* ---------- 바닥: 보도, 차도, 차선, 횡단보도, 보행 광장, 센트럴 파크 ---------- */
-const PARK={x0:BOX.x0+10.65+5,x1:BOX.x1-8.25-5,z0:VIEW.z0,z1:CURB.z0-5};   // 센트럴 파크 (센트럴 파크 웨스트와 5번가 사이, 사우스 위쪽)
+// 센트럴 파크: 실제 공원 경계(OSM), 연못. 차는 횡단도로로만 지나가고, 공원 안은 걸어서
+const PARKPOLY=polyOf(MT.parkPoly),WATERS=MT.water.map(polyOf);
+const PARK=(()=>{let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const p of PARKPOLY){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1])}return {x0,x1,z0:Math.max(z0,VIEW.z0),z1}})();
+const inPark=(x,z)=>inPoly(PARKPOLY,x,z),inWater=(x,z)=>WATERS.some(w=>inPoly(w,x,z));
+const fillPoly=(B,pts,y,ts)=>{const c=pts.map(q=>new THREE.Vector2(q[0],q[1]));for(const t of THREE.ShapeUtils.triangulateShape(c,[]))flatTri(B,pts[t[0]],pts[t[1]],pts[t[2]],y,ts)};
 function tileTex(draw,rep){const [c,x]=cnv(256,256);draw(x);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=aniso;return t}
 const asphaltTex=tileTex(x=>{x.fillStyle='#2b2633';x.fillRect(0,0,256,256);
   for(let i=0;i<5000;i++){x.fillStyle=Math.random()<.55?'rgba(0,0,0,.22)':'rgba(255,255,255,.06)';x.fillRect(Math.random()*256,Math.random()*256,1.5,1.5)}
@@ -672,9 +680,14 @@ function flatBuf(){return {p:[],u:[]}}
 function flatTri(B,a,b,c,y,ts){if((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])>0){const t=b;b=c;c=t}   // 위에서 볼 때 앞면이 되게
   for(const q of [a,b,c]){B.p.push(q[0],y,q[1]);B.u.push(q[0]/ts,-q[1]/ts)}}
 function flatQuad(B,p0,p1,p2,p3,y,ts){flatTri(B,p0,p1,p2,y,ts);flatTri(B,p0,p2,p3,y,ts)}
-function flatMesh(B,mat,ro){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(B.p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(B.u,2));
-  const n=new Float32Array(B.p.length);for(let i=1;i<n.length;i+=3)n[i]=1;g.setAttribute('normal',new THREE.BufferAttribute(n,3));
-  const m=new THREE.Mesh(g,mat);m.renderOrder=ro||0;scene.add(m);return m}
+const FLAT_TILES=[];   // 바닥 조각: 300m 칸으로 나눠, 안개 너머 칸은 그리지 않는다(나중에 먼 곳 숨기기 목록에 넣는다)
+function flatMesh(B,mat,ro){const T=new Map();
+  for(let i=0;i<B.p.length;i+=9){const cx=(B.p[i]+B.p[i+3]+B.p[i+6])/3,cz=(B.p[i+2]+B.p[i+5]+B.p[i+8])/3,k=Math.floor(cx/300)+':'+Math.floor(cz/300);let t=T.get(k);if(!t)T.set(k,t={p:[],u:[]});
+    for(let j=0;j<9;j++)t.p.push(B.p[i+j]);for(let j=0;j<6;j++)t.u.push(B.u[i/3*2+j])}
+  let last=null;for(const t of T.values()){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(t.p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(t.u,2));
+    const n=new Float32Array(t.p.length);for(let i=1;i<n.length;i+=3)n[i]=1;g.setAttribute('normal',new THREE.BufferAttribute(n,3));g.computeBoundingBox();
+    const m=new THREE.Mesh(g,mat);m.renderOrder=ro||0;scene.add(m);const bb=g.boundingBox;addFar(m,(bb.min.x+bb.max.x)/2,(bb.min.z+bb.max.z)/2,Math.hypot(bb.max.x-bb.min.x,bb.max.z-bb.min.z)/2,true);last=m}
+  return last}
 // 선분 띠: 폴리라인을 따라 [s0,s1] 구간, 가로 [o0,o1] 오프셋(진행 방향 오른쪽 +)
 function stripAlong(B,pts,cum,s0,s1,o0,o1,y,ts){
   for(let i=1;i<pts.length;i++){const a=Math.max(s0,cum[i-1]),b=Math.min(s1,cum[i]);if(b-a<.01)continue;
@@ -690,8 +703,10 @@ const groundMat=(map,col,em,less)=>new THREE.MeshLambertMaterial({map,color:col|
   // 보도 (그리는 범위 전체)
   const W=flatBuf();flatQuad(W,[VIEW.x0,VIEW.z0],[VIEW.x1,VIEW.z0],[VIEW.x1,VIEW.z1],[VIEW.x0,VIEW.z1],0,6);flatMesh(W,GROUND.walk=new THREE.MeshLambertMaterial({map:walkTex,side:THREE.DoubleSide}),3);
   // 공원 잔디
-  const G=flatBuf();flatQuad(G,[PARK.x0,PARK.z0],[PARK.x1,PARK.z0],[PARK.x1,PARK.z1],[PARK.x0,PARK.z1],.01,10);flatMesh(G,GROUND.grass=groundMat(grassTex,0xffffff,0x061008),2);
-  const PP=flatBuf();for(const p of PARKP){const c=cumOf(p.pts);stripAlong(PP,p.pts,c,0,c[c.length-1],-p.w/2,p.w/2,.02,6);for(const q of p.pts)disc(PP,q[0],q[1],p.w/2,.02,6,10)}
+  const G=flatBuf();fillPoly(G,PARKPOLY,.01,10);
+  {const Wt=flatBuf();for(const w of WATERS)fillPoly(Wt,w,.03,20);flatMesh(Wt,new THREE.MeshPhongMaterial({color:0x2c5a9a,emissive:0x0a1a38,specular:0xbfd8ff,shininess:80,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1.5,polygonOffsetUnits:-1.5}),2)}   // 연못
+  flatMesh(G,GROUND.grass=groundMat(grassTex,0xffffff,0x061008),2);
+  const PP=flatBuf();for(const p of PARKP){const c=cumOf(p.pts);stripAlong(PP,p.pts,c,0,c[c.length-1],-p.w/2,p.w/2,.02,6);for(const q of [p.pts[0],p.pts[p.pts.length-1]])disc(PP,q[0],q[1],p.w/2,.02,6,8)}
   flatMesh(PP,groundMat(walkTex,0xb8a8a0,0,true),1);
   // 차도
   const R=flatBuf();
@@ -719,13 +734,13 @@ const groundMat=(map,col,em,less)=>new THREE.MeshLambertMaterial({map,color:col|
 {const m=new THREE.Mesh(new THREE.PlaneGeometry(6000,6000).rotateX(-Math.PI/2),new THREE.MeshLambertMaterial({color:0x1a1421}));m.position.y=-.08;m.renderOrder=3;scene.add(m);}
 
 // 미니맵 원본 (1m = MPX 픽셀)
-const MPX=.8,MX0=VIEW.x0,MZ0=VIEW.z0,MW=VIEW.x1-VIEW.x0,MH=VIEW.z1-VIEW.z0;
+const MPX=.6,MX0=VIEW.x0,MZ0=VIEW.z0,MW=VIEW.x1-VIEW.x0,MH=VIEW.z1-VIEW.z0;
 const [mcan,mg]=cnv(Math.ceil(MW*MPX),Math.ceil(MH*MPX));
 {
   const P=(x,z)=>[(x-MX0)*MPX,(z-MZ0)*MPX];
   mg.fillStyle='#16111f';mg.fillRect(0,0,mcan.width,mcan.height);
   mg.fillStyle='#2a2238';mg.fillRect(...P(VIEW.x0,VIEW.z0),MW*MPX,MH*MPX);
-  mg.fillStyle='#244a3a';mg.fillRect(...P(PARK.x0,PARK.z0),(PARK.x1-PARK.x0)*MPX,(PARK.z1-PARK.z0)*MPX);
+  const fp=(pts,c)=>{mg.fillStyle=c;mg.beginPath();pts.forEach((q,i)=>{const [x,y]=P(q[0],q[1]);i?mg.lineTo(x,y):mg.moveTo(x,y)});mg.closePath();mg.fill()};fp(PARKPOLY,'#244a3a');for(const w of WATERS)fp(w,'#2a4a8a');
   const line=(pts,w,col)=>{mg.strokeStyle=col;mg.lineWidth=w*MPX;mg.lineCap='round';mg.lineJoin='round';mg.beginPath();pts.forEach((q,i)=>{const [x,y]=P(q[0],q[1]);i?mg.lineTo(x,y):mg.moveTo(x,y)});mg.stroke()};
   for(const p of PARKP)line(p.pts,p.w,'#35604c');
   for(const p of PLAZAS)line(p.pts,p.w,'#6a4a62');
@@ -936,7 +951,14 @@ const LANDMARKS=[
   {n:'HEARST TOWER',x:-488,z:-483},
   {n:'ED SULLIVAN',x:-268,z:-228,sign:'ED SULLIVAN THEATER',st:'marquee'},
   {n:'COLUMBUS CIRCLE',x:-432,z:-688},
-  {n:'CENTRAL PARK',x:(PARK.x0+PARK.x1)/2,z:PARK.z1-80,big:1,park:1}];
+  {n:'CENTRAL PARK',x:-60,z:-1240,big:1,park:1},
+  {n:'LINCOLN CENTER',x:-786,z:-1055,sign:'LINCOLN CENTER',st:'plaza'},
+  {n:'THE DAKOTA',x:-457,z:-1732},
+  {n:'CENTRAL PARK ZOO',x:330,z:-1074,mm:'ZOO',park:1},
+  {n:'WOLLMAN RINK',x:32,z:-1126,park:1},
+  {n:'SHEEP MEADOW',x:-122,z:-1333,park:1},
+  {n:'BETHESDA FOUNTAIN',x:70,z:-1718,mm:'BETHESDA',park:1},
+  {n:'THE FRICK',x:501,z:-1601}];
 for(const lm of LANDMARKS){if(lm.big&&!lm.ball)continue;let best=null,bd=40;
   for(const b of BLD_Q(lm.x,lm.z).concat(BLDS.length<3000?[]:[]))if(inPoly(b.pts,lm.x,lm.z)){best=b;bd=0;break}
   if(!best)for(const b of BLDS){let cx=0,cz=0;for(const p of b.pts){cx+=p[0];cz+=p[1]}cx/=b.pts.length;cz/=b.pts.length;const d=Math.hypot(cx-lm.x,cz-lm.z);if(d<bd){bd=d;best=b}}
@@ -1060,16 +1082,23 @@ let neonLeft=70;
       for(const [k,c,out] of [[0,CURB.x0,-1],[0,CURB.x1,1],[1,CURB.z1,1],[1,CURB.z0,-1]]){
         if((p[k]-c)*(q[k]-c)>0||p[k]===q[k])continue;const t=(c-p[k])/(q[k]-p[k]),o=1-k,cx=p[0]+(q[0]-p[0])*t,cz=p[1]+(q[1]-p[1])*t,along=k?cx:cz;
         if(along<(k?CURB.x0:CURB.z0)-2||along>(k?CURB.x1:CURB.z1)+2)continue;          // 상자 옆을 지나는 길은 제외
-        if(k===1&&out<0&&cx>PARK.x0&&cx<PARK.x1)continue;                             // 센트럴 파크 쪽은 돌담
+        if(inPark(cx+(k?0:-out*3),cz+(k?-out*3:0)))continue;                          // 센트럴 파크 안으로 이어지는 길은 돌담과 입구로
         if(k===0)barricade(c+out*1.05,cz,e.w+1,false,out);else barricade(cx,c+out*1.05,e.w+1,true,out)}}}
   const stone=new THREE.MeshLambertMaterial({color:0x6e6470,emissive:0x110d14});
-  const pw=new THREE.Mesh(new THREE.BoxGeometry(PARK.x1-PARK.x0,1.1,.8),stone);pw.position.set((PARK.x0+PARK.x1)/2,.55,PARK.z1);scene.add(pw);
-  for(const x of [PARK.x0,PARK.x1]){const m=new THREE.Mesh(new THREE.BoxGeometry(.8,1.1,PARK.z1-PARK.z0),stone);m.position.set(x,.55,(PARK.z0+PARK.z1)/2);scene.add(m)}
+  // 공원 돌담: 경계를 따라, 산책로와 횡단도로가 지나는 자리는 입구로 비운다
+  const gates=[];for(const p of PARKP)for(const q of [p.pts[0],p.pts[p.pts.length-1]])gates.push([q[0],q[1],Math.max(3,p.w/2+1.2)]);
+  for(const e of DEDGES)for(let i=1;i<e.pts.length;i++){const a=e.pts[i-1],b=e.pts[i];if(inPark(a[0],a[1])!==inPark(b[0],b[1]))gates.push([(a[0]+b[0])/2,(a[1]+b[1])/2,e.hw+2])}
+  PARKWALL.length=0;
+  for(let i=0;i<PARKPOLY.length;i++){const a=PARKPOLY[i],b=PARKPOLY[(i+1)%PARKPOLY.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.5)continue;
+    if(Math.max(a[1],b[1])<VIEW.z0||Math.min(a[1],b[1])<PARK.z0-1)continue;
+    const n=Math.ceil(L/2);for(let k=0;k<n;k++){const t0=k/n,t1=(k+1)/n,x0=a[0]+(b[0]-a[0])*t0,z0=a[1]+(b[1]-a[1])*t0,x1=a[0]+(b[0]-a[0])*t1,z1=a[1]+(b[1]-a[1])*t1,mx=(x0+x1)/2,mz=(z0+z1)/2;
+      if(gates.some(g=>Math.hypot(g[0]-mx,g[1]-mz)<g[2]))continue;
+      const m=new THREE.Mesh(new THREE.BoxGeometry(Math.hypot(x1-x0,z1-z0)+.05,1.1,.7),stone);m.position.set(mx,.55,mz);m.rotation.y=-Math.atan2(z1-z0,x1-x0);scene.add(m);PARKWALL.push([x0,z0,x1,z1])}}
 }
 /* 나무: 센트럴 파크 숲과 옆길 가로수 */
 {
   const nearPath=(x,z)=>{for(const p of PARKP)for(let i=1;i<p.pts.length;i++){const a=p.pts[i-1],b=p.pts[i],dx=b[0]-a[0],dz=b[1]-a[1],L2=dx*dx+dz*dz||1;let t=((x-a[0])*dx+(z-a[1])*dz)/L2;t=t<0?0:t>1?1:t;if(Math.hypot(a[0]+dx*t-x,a[1]+dz*t-z)<p.w/2+2.5)return true}return false};
-  for(let k=0;k<700;k++){const x=rr(PARK.x0+3,PARK.x1-3),z=rr(PARK.z0,PARK.z1-3);if(nearPath(x,z)||inBuilding(x,z,2))continue;palms.push({x,z,h:rr(3.6,6.5),y:0,big:1})}
+  for(let k=0;k<4500;k++){const x=rr(PARK.x0,PARK.x1),z=rr(PARK.z0,PARK.z1);if(!inPark(x,z)||inWater(x,z)||nearPath(x,z)||inBuilding(x,z,2))continue;palms.push({x,z,h:rr(3.6,6.5),y:0,big:1})}
   for(const e of EDGES){if(e.cls!==2)continue;
     for(const sd of [-1,1])for(let s=14;s<e.len-14;s+=rr(9,13)){if(R()<.68)continue;const p=edgeAt(e,s),o=sd*(e.hw+1.6),x=p.x-p.dz*o,z=p.z+p.dx*o;
       if(inBuilding(x,z,1.4)||x<VIEW.x0||x>VIEW.x1)continue;palms.push({x,z,h:rr(2.8,4),y:0})}}
@@ -1178,7 +1207,7 @@ const steams=[];
     for(const gr of parts){const m=mats[Math.min(gr.materialIndex||0,mats.length-1)];
       for(let k=gr.start;k+2<gr.start+gr.count;k+=3){
         // 건물은 삼각형마다 400m 칸으로 나눠 담아, 화면 밖 칸은 통째로 그리지 않게 한다
-        v.fromBufferAttribute(P,idx?idx.getX(k):k).applyMatrix4(o.matrix);const key=TILED.has(m)?m.uuid+':'+Math.floor(v.x/400)+':'+Math.floor(v.z/400):FARM.has(m)?'f'+m.uuid+':'+farTile(v.x,v.z,240):m.uuid;
+        v.fromBufferAttribute(P,idx?idx.getX(k):k).applyMatrix4(o.matrix);const key=TILED.has(m)?m.uuid+':'+Math.floor(v.x/220)+':'+Math.floor(v.z/220):'f'+m.uuid+':'+farTile(v.x,v.z,240);   // 나머지 소품(신호등 전구, 소화전, 간판 등)도 칸으로 나눠 먼 곳은 숨긴다
         let b=groups.get(key);if(!b){b={m,pos:[],nor:[],uv:[]};groups.set(key,b)}
         for(let q=k;q<k+3;q++){const i=idx?idx.getX(q):q;
           v.fromBufferAttribute(P,i).applyMatrix4(o.matrix);b.pos.push(v.x,v.y,v.z);
@@ -1188,7 +1217,10 @@ const steams=[];
   for(const o of gone)scene.remove(o);
   for(const b of groups.values()){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(b.pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(b.nor,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(b.uv,2));
     g.computeBoundingSphere();const mesh=new THREE.Mesh(g,b.m);scene.add(mesh);
-    if(FARM.has(b.m)){const c=g.boundingSphere.center;addFar(mesh,c.x,c.z,Math.min(g.boundingSphere.radius,150))}}
+    if(!TILED.has(b.m)){const c=g.boundingSphere.center;addFar(mesh,c.x,c.z,Math.min(g.boundingSphere.radius,170),!FARM.has(b.m))}
+    else if(TILED.has(b.m)){g.computeBoundingBox();const bb=g.boundingBox,cx=(bb.min.x+bb.max.x)/2,cz=(bb.min.z+bb.max.z)/2,r=Math.hypot(bb.max.x-bb.min.x,bb.max.z-bb.min.z)/2;
+      if(b.m.map&&b.m!==roofMat){const far=new THREE.Mesh(g,plainOf(b.m));scene.add(far);addFar(far,cx,cz,r,true);FAR_CULL[FAR_CULL.length-1].lod=2;addFar(mesh,cx,cz,r,true);FAR_CULL[FAR_CULL.length-1].lod=1}   // 먼 건물은 창문 무늬 없는 단색으로
+      else addFar(mesh,cx,cz,r,true)}}   // 건물 구역: 안개 너머면 그리지 않는다
   window.__baked=[gone.length,groups.size];
 })();
 
@@ -1264,6 +1296,7 @@ function applyEnv(dt){
   hemi.color.setHex(k.hs);hemi.groundColor.setHex(k.hg);hemi.intensity=k.hi;sun.color.setHex(k.sc);sun.intensity=k.si;
   sun.position.set(-220,40+k.el*260,-60);
   for(const m of [...cityMats,...brickMats,...glassMats])m.emissiveIntensity=.12+k.win*.88;
+  for(const p of _plain.values())p.emissiveIntensity=.12+k.win*.88;
   {const n=1-k.day;   // 낮에는 차 밑 불빛·전조등 빛을 줄이고, 차 칠이 햇빛에 하얗게 뜨지 않게 밝기와 광택을 낮춘다
     M.beam.opacity=.32*(.12+.88*n);if(myParts&&myParts.underglow)myParts.underglow.material.opacity=.8*(.1+.9*n);
     for(const c in paintCache){const m=paintCache[c];m.color.setHex(+c).multiplyScalar(1-.55*k.day);m.specular.setScalar(1-.8*k.day)}}
@@ -1967,6 +2000,8 @@ const G={
 };
 const paintCache={};
 const paint=c=>paintCache[c]||(paintCache[c]=new THREE.MeshPhongMaterial({color:c,specular:0xffffff,shininess:90}));
+const LOWCAR={body:new THREE.BoxGeometry(1.86,.62,4.4),cab:new THREE.BoxGeometry(1.6,.46,2.0),wheel:new THREE.CylinderGeometry(.36,.36,1.9,8).rotateZ(Math.PI/2)};
+function carLOD(list,cam){for(const c of list){const P=c.parts;if(!P||!P.proxy)continue;const far=Math.hypot(c.x-cam.x,c.z-cam.z)>55;if(P.lodFar!==far){P.lodFar=far;P.inner.visible=!far;P.proxy.visible=far}}}
 function makeCar(color,kind,type){
   type=type||(kind==='player'?'roadster':'coupe');const TT=TYPES[type];
   const g=new THREE.Group(), inner=new THREE.Group(); g.add(inner);
@@ -1982,6 +2017,11 @@ function makeCar(color,kind,type){
     addCrew(inner,parts);
     parts.cargo=add(G.cargo,M.cargo,0,1.16,-1.78);parts.cargo.scale.set(.8,.7,.6);parts.cargo.visible=false;
   }
+  if(kind!=='player'){   // 멀리 있을 때 쓰는 단순한 상자 차(정교한 차체는 삼각형이 많아 휴대폰에 무겁다)
+    const pm=paint(kind==='police'?0xeef0f5:color),px=new THREE.Group();px.visible=false;g.add(px);
+    const b1=new THREE.Mesh(LOWCAR.body,pm);b1.position.y=.62*TT.wheel;px.add(b1);const b2=new THREE.Mesh(LOWCAR.cab,M.glass||pm);b2.position.set(0,1.05*TT.wheel+(TT.roofH-1.39)*.6,-.25);px.add(b2);
+    for(const z of [ZF,ZR]){const w=new THREE.Mesh(LOWCAR.wheel,M.detail);w.position.set(0,.36*TT.wheel,z);px.add(w)}
+    parts.proxy=px}
   if(kind==='police'){
     parts.r=add(G.bar,M.red,-.3,1.6,.35);parts.b=add(G.bar,M.blue,.3,1.6,.35);
     parts.glow=add(new THREE.PlaneGeometry(12,12).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:texGlow,color:0xff2440,transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false}),0,.07,0,g);
@@ -2498,6 +2538,10 @@ function stepWalker(dt){
   const cars=[player].concat(traffic,police,parked);
   for(const c of cars){const dx=w.x-c.x,dz=w.z-c.z,d=Math.hypot(dx,dz);if(d<1.5&&d>.001){w.x=c.x+dx/d*1.5;w.z=c.z+dz/d*1.5}}
   w.x=clamp(w.x,WALK.x0,WALK.x1);w.z=clamp(w.z,WALK.z0,WALK.z1);
+  if(inWater(w.x,w.z)){w.x=w.px??w.x;w.z=w.pz??w.z}   // 연못에는 못 들어간다
+  for(const s of PARKWALL){const dx=s[2]-s[0],dz=s[3]-s[1],L2=dx*dx+dz*dz||1;let t=((w.x-s[0])*dx+(w.z-s[1])*dz)/L2;if(t<0||t>1)continue;const cx=s[0]+dx*t,cz=s[1]+dz*t,d=Math.hypot(w.x-cx,w.z-cz);
+    if(d<.7){const pdx=(w.px??w.x)-cx,pdz=(w.pz??w.z)-cz,pd=Math.hypot(pdx,pdz)||1;w.x=cx+pdx/pd*.71;w.z=cz+pdz/pd*.71}}   // 돌담은 입구로만
+  w.px=w.x;w.pz=w.z;
   w.y+=(0-w.y)*Math.min(1,dt*12);
 
 }
@@ -2861,7 +2905,7 @@ function frame(now){
     for(const t of traffic){updateTraffic(t,dt);syncMesh(t,false)}
   }
   if(running){try{updateHUD(dt);drawMini()}catch(err){console.error(err)}}
-  camera.updateMatrixWorld();cullFar(camera);
+  camera.updateMatrixWorld();cullFar(camera);carLOD(traffic,camera.position);carLOD(police,camera.position);carLOD(parked,camera.position);
   renderer.render(scene,camera);
 }
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
