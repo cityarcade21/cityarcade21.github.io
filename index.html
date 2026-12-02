@@ -170,7 +170,7 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 #mpill{display:none!important}
 #b-foot{width:44px;height:44px;padding:0!important;justify-content:center;border-radius:50%!important;background:var(--glass)!important;font-size:0!important}
 #b-foot span{font-size:0}
-#b-foot span::before{content:'🚪';font-size:20px;line-height:1}
+#b-foot span::before{content:'🏃';font-size:20px;line-height:1}
 #b-foot.walk span::before{content:'🚗'}
 #b-foot kbd{display:none}
 #topbar{display:none}
@@ -184,24 +184,6 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 #t-gear.r #gknob{top:66px;background:radial-gradient(circle at 40% 35%,#ffe0e4,#ff7a8a 70%)}
 #t-gear.drag #gknob{transition:none}
 #touch.foot #t-gear{visibility:hidden}
-/* 시안 G2: 진짜 변속기처럼 홈이 파인 판과 공 모양 손잡이 */
-body[data-g="2"] #t-gear{width:70px;height:132px;border-radius:14px;background:linear-gradient(180deg,#2a2236,#161020);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 2px 6px rgba(0,0,0,.6)}
-body[data-g="2"] #t-gear::before{content:'';position:absolute;left:50%;top:16px;bottom:16px;width:8px;margin-left:-4px;border-radius:4px;background:#07050c;box-shadow:inset 0 1px 3px #000}
-body[data-g="2"] #t-gear .gl{left:auto;right:6px;font-size:14px}
-body[data-g="2"] #t-gear .gD{top:12px;color:#9dffc8}body[data-g="2"] #t-gear .gR{bottom:12px;color:#ff8a98}
-body[data-g="2"] #gknob{left:12px;right:auto;width:42px;height:42px;border-radius:50%;font-size:0;background:radial-gradient(circle at 35% 30%,#fff,#9a8cb8 55%,#3a3048);box-shadow:0 4px 10px rgba(0,0,0,.7)}
-body[data-g="2"] #t-gear.r #gknob{top:80px}
-body[data-g="2"] #b-foot{width:auto!important;padding:0 12px!important;border-radius:18px!important;height:36px}
-body[data-g="2"] #b-foot span{font-size:12px!important;display:inline-flex;align-items:center;gap:5px}
-body[data-g="2"] #b-foot span::before{font-size:16px}
-/* 시안 G3: 화면 오른쪽 끝에 붙은 얇은 레버, 내리기 아이콘은 오른쪽 위 모서리에 작게 */
-body[data-g="3"] .rpad{grid-template-columns:auto auto}
-body[data-g="3"] #t-gas{grid-column:1!important}
-body[data-g="3"] #t-gear{grid-column:2;grid-row:1/2;width:46px;height:150px;border-radius:23px}
-body[data-g="3"] #gknob{left:4px;right:4px;height:46px;font-size:17px}
-body[data-g="3"] #t-gear.r #gknob{top:98px}
-body[data-g="3"] #b-foot{width:38px;height:38px}
-body[data-g="3"] #b-foot span::before{font-size:17px}
 
 @media (prefers-reduced-motion:reduce){#stars.flash span.on{animation:none}#toast{transition:none}}
 </style>
@@ -2466,7 +2448,7 @@ const el={cash:$('#cash'),kmh:$('#kmh'),boost:$('#boost i'),drift:$('#drift'),st
 let toastT=0;
 function toast(a,b){el.toast.innerHTML='';el.toast.append(a);if(b){const s=document.createElement('small');s.textContent=b;el.toast.append(s)}el.toast.classList.add('show');toastT=2.4}
 $('.tr').prepend($('#b-foot'));   // 오른쪽 위: 내리기 아이콘
-const UI=1,GV=+(new URLSearchParams(location.search).get('g')||1);if(GV>1)document.body.dataset.g=GV;   // 시안 미리보기 ?g=2,3
+const UI=1;
 const mini=$('#mini').getContext('2d');
 // 그래픽이 다시 살아났는데 무늬 재료가 비어 있으면(드문 경우) 페이지를 다시 불러온다
 $('#view').addEventListener('webglcontextrestored',()=>{setTimeout(()=>{try{const d=walkTex.image.getContext('2d').getImageData(0,0,1,1).data;if(d[3]===0)location.reload()}catch(e){}},300)});
