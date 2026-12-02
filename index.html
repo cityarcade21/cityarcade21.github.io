@@ -2005,7 +2005,9 @@ function updateTraffic(t,dt){
   if(t.stop>0){t.stop-=dt;target=0}
   t.v+=clamp(target-t.v,(racer?-26:-14)*dt,6*dt);
   t.s+=t.v*dt;
-  while(t.s>=t.e.len){t.s-=t.e.len;const n=t.dir>0?t.e.b:t.e.a,opts=[];
+  let guard=0;
+  while(t.s>=t.e.len){if(++guard>20){t.s=0;break}   // 혹시라도 끝없이 돌지 않게
+    t.s-=t.e.len;const n=t.dir>0?t.e.b:t.e.a,opts=[];
     if(t.goal&&t.D){let best=null,bs=1e18;for(const e of NODES[n].de){if(e===t.e&&NODES[n].de.length>1)continue;const d=e.a===n?1:-1,m=d>0?e.b:e.a,sc=e.len+t.D[m];if(sc<bs){bs=sc;best=[e,d]}}   // 출동: 목적지로 가장 가까운 길
       if(best){t.e=best[0];t.dir=best[1];continue}}
     for(const e of NODES[n].de){if(e===t.e)continue;const d=canEnter(e,n);if(d)opts.push([e,d])}
@@ -2041,7 +2043,7 @@ function spawnPolice(){
   p.x=cand[0];p.z=cand[1];p.h=Math.atan2(act.x-p.x,act.z-p.z);p.wp=null;p.wpT=0;p.stuck=0;p.rev=0;p.phase=Math.random()*6;
   police.push(p);
 }
-function removePolice(p){scene.remove(p.mesh);police.splice(police.indexOf(p),1)}
+function removePolice(p){scene.remove(p.mesh);if(p.parts.glow){p.parts.glow.geometry.dispose();p.parts.glow.material.dispose()}police.splice(police.indexOf(p),1)}   // 경찰차 바닥 불빛은 차마다 따로라 지운다
 function policeAI(p,dt){
   const dx=act.x-p.x,dz=act.z-p.z,dist=Math.hypot(dx,dz);
   if(stars===0){return {throttle:0,brake:p.speed>1,steer:0,hand:false,boost:false}}
@@ -2080,7 +2082,15 @@ function decalTex(kind){const [c,x]=cnv(512,128);
       x.fillStyle='#e8b070';x.beginPath();x.moveTo(52,40);x.lineTo(84,40);x.lineTo(68,96);x.fill();x.fillStyle='#ff8fc4';x.beginPath();x.arc(68,34,18,0,7);x.fill()}};
   T[kind]();return new THREE.CanvasTexture(c)}
 const VAN={ambulance:{len:6.2,w:2.3,h:2.7,col:0xf2f2f4,cab:1.9},fire:{len:9,w:2.5,h:2.9,col:0xc8141e,cab:2.4},kebab:{len:6.4,w:2.4,h:2.9,col:0xf0b21c,cab:1.9},icecream:{len:5.8,w:2.3,h:2.8,col:0xfbe3ef,cab:1.8}};
+// 특수 차량은 종류마다 한 번만 만들고, 나올 때마다 복사해 쓴다(같은 모양·재질을 나눠 써서 그래픽 메모리가 쌓이지 않게)
+const TRUCK_TPL={};
 function makeTruck(kind){
+  if(!TRUCK_TPL[kind]){const t=buildTruck(kind);scene.remove(t.g);TRUCK_TPL[kind]=t}
+  const T=TRUCK_TPL[kind],g=T.g.clone(true),A=[],B=[];T.g.traverse(o=>A.push(o));g.traverse(o=>B.push(o));const M=o=>B[A.indexOf(o)];
+  const parts={inner:M(T.parts.inner),wf:M(T.parts.wf),wr:M(T.parts.wr),kind,flash:T.parts.flash.map(f=>({m:M(f.m),on:f.on,off:f.off,i:f.i}))};
+  scene.add(g);return {g,parts};
+}
+function buildTruck(kind){
   const S=VAN[kind],g=new THREE.Group(),inner=new THREE.Group();g.add(inner);
   const L=(c,e)=>new THREE.MeshLambertMaterial({color:c,emissive:e===undefined?((c>>2)&0x3f3f3f):e});
   const add=(geo,m,x,y,z,par)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);(par||inner).add(o);return o};
@@ -2487,7 +2497,10 @@ $('.tr').prepend($('#b-foot'),$('#wx'));$('#hud').append($('#mpill'));   // 오�
 const UI=1;
 const mini=$('#mini').getContext('2d');
 // 그래픽이 다시 살아났는데 무늬 재료가 비어 있으면(드문 경우) 페이지를 다시 불러온다
-$('#view').addEventListener('webglcontextrestored',()=>{setTimeout(()=>{try{const d=walkTex.image.getContext('2d').getImageData(0,0,1,1).data;if(d[3]===0)location.reload()}catch(e){}},300)});
+// 휴대폰이 그래픽을 끊으면(메모리 부족 등) 화면이 굳는다. 돈을 저장해 두고 다시 불러와 이어서 하게 한다
+const reloadKeep=()=>{try{sessionStorage.setItem('md-resume',JSON.stringify({cash,t:Date.now()}))}catch(e){}location.reload()};
+$('#view').addEventListener('webglcontextlost',e=>{e.preventDefault();toast('Graphics reset','Reloading…');setTimeout(reloadKeep,2500)});
+$('#view').addEventListener('webglcontextrestored',()=>setTimeout(reloadKeep,200));
 /* ---------- 네비게이션: 목적지까지 가는 길(일방통행 지킴), 다음에 꺾을 곳 ---------- */
 const NAV={pts:null,t:0,txt:'',key:''};
 function navRoute(tx,tz){
@@ -2719,7 +2732,8 @@ function startGame(){
   toast('Welcome to Manhattan','Drive to the dot on the minimap to start a job');
 }
 $('#start').addEventListener('click',startGame);
-boot({});
+{let r=null;try{r=JSON.parse(sessionStorage.getItem('md-resume')||'null');sessionStorage.removeItem('md-resume')}catch(e){}
+ boot(r&&Date.now()-r.t<60000?{cash:r.cash,running:true}:{})}
 })();
 </script>
 
