@@ -203,7 +203,11 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
   color:#fff;font:800 12px var(--f-body)!important;letter-spacing:.08em}
 #t-boost.on{background:#2a1f3a!important}
 #t-gear{grid-column:1!important;grid-row:2!important;align-self:end;margin-bottom:-4px}
-@media (max-height:430px){#t-gas,#t-boost{width:66px!important;height:84px!important}}
+#t-gas,#t-boost{height:62px!important}   /* 페달·부스터 높이 60% */
+@media (max-height:430px){#t-gas,#t-boost{width:66px!important;height:50px!important}}
+/* 핸들 패드: 더 길게, 조금 오른쪽으로 */
+#touch:not(.foot) #steer{width:min(300px,46vw);margin-left:18px}
+@media (max-aspect-ratio:1/1){#touch:not(.foot) #steer{width:52vw;margin-left:3vw}}   /* 걸을 때는 둥근 패드 그대로 */
 
 @media (prefers-reduced-motion:reduce){#stars.flash span.on{animation:none}#toast{transition:none}}
 </style>
