@@ -1208,6 +1208,9 @@ function applyEnv(dt){
   hemi.color.setHex(k.hs);hemi.groundColor.setHex(k.hg);hemi.intensity=k.hi;sun.color.setHex(k.sc);sun.intensity=k.si;
   sun.position.set(-220,40+k.el*260,-60);
   for(const m of [...cityMats,...brickMats,...glassMats])m.emissiveIntensity=.12+k.win*.88;
+  {const n=1-k.day;   // 낮에는 차 밑 불빛·전조등 빛을 줄이고, 차 칠이 번쩍이지 않게
+    M.beam.opacity=.32*(.12+.88*n);if(myParts&&myParts.underglow)myParts.underglow.material.opacity=.8*(.1+.9*n);
+    for(const c in paintCache){const m=paintCache[c];m.color.setHex(+c).multiplyScalar(1-.55*k.day);m.specular.setScalar(1-.8*k.day)}}
   if(LAMPS.pool){LAMPS.pool.opacity=.42*k.lamp;LAMPS.head.color.setHex(k.lamp>.3?0xffe2b8:0x8a8490)}
   const wet=ENV.wx==='rain'||ENV.wx==='storm',sn=ENV.wx==='snow';
   if(GROUND.road){GROUND.road.color.setHex(wet?0x8a8ca0:0xffffff);GROUND.road.emissive.setHex(sn?0x55586a:0);GROUND.walk.color.setHex(wet?0xa8a8bc:0xffffff);GROUND.walk.emissive.setHex(sn?0x70748a:0);GROUND.grass.emissive.setHex(sn?0x8a909c:0x061008)}   // 젖은 길은 어둡게, 눈 오면 하얗게
@@ -1796,7 +1799,7 @@ function makeCar(color,kind,type){
   for(const a of [parts.wf,parts.wr])a.scale.set(1,TT.wheel,TT.wheel);
   const beam=add(G.beam,M.beam,0,.06,2.2+8.5,g);beam.renderOrder=2;
   if(kind==='player'){
-    const glow=add(G.glow,new THREE.MeshBasicMaterial({map:texGlow,color:0x3ff0ff,transparent:true,opacity:.8,blending:THREE.AdditiveBlending,depthWrite:false}),0,.05,0,g);glow.renderOrder=2;
+    const glow=add(G.glow,new THREE.MeshBasicMaterial({map:texGlow,color:0x3ff0ff,transparent:true,opacity:.8,blending:THREE.AdditiveBlending,depthWrite:false}),0,.05,0,g);glow.renderOrder=2;parts.underglow=glow;
     addCrew(inner,parts);
     parts.cargo=add(G.cargo,M.cargo,0,1.16,-1.78);parts.cargo.scale.set(.8,.7,.6);parts.cargo.visible=false;
   }
