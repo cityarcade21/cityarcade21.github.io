@@ -164,6 +164,78 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
   .rpad button{width:56px;height:56px}
   #t-gas{width:80px!important;height:80px!important}
 }
+
+/* ===== HUD 시안 (미리보기용, ?ui=1~5) : 공통 = 위 미션 상자, 미니맵 아래 안내 없애고 날씨는 오른쪽 위 ===== */
+body[data-ui] #mission,body[data-ui] #nav,body[data-ui] #loc{display:none!important}
+#mpill{display:none}
+body[data-ui] #mpill{display:flex;align-items:center;gap:6px;font:700 12px var(--f-body);color:#fff;white-space:nowrap}
+#mpill b{font:800 11px var(--f-body);letter-spacing:.08em;color:var(--amber)}
+#mpill i{font-style:normal;color:#9dffc8;font-family:var(--f-num)}
+#mpill em{font-style:normal;color:#ffd0e8;font-family:var(--f-num)}
+body[data-ui] #wx{margin:0;font-size:11px;white-space:nowrap}
+body[data-ui] .btns button kbd{display:none}
+body[data-ui] .ico .btns button span{font-size:0}
+body[data-ui] .ico .btns button span::before{font-size:15px;line-height:1}
+body[data-ui] .ico #b-foot span::before{content:'🚗'}
+body[data-ui] .ico #b-reset span::before{content:'↺'}
+body[data-ui] .ico #b-sound span::before{content:'🔊'}
+body[data-ui] .ico #b-pause span::before{content:'⏸'}
+body[data-ui] .ico .btns button{width:34px;height:34px;padding:0;justify-content:center;border-radius:50%}
+#b-menu{display:none}
+/* 1: 얇은 윗줄 하나 */
+body[data-ui="1"] #topbar{display:flex}
+#topbar{display:none;position:absolute;top:calc(var(--st) + 6px);left:8px;right:8px;height:34px;align-items:center;gap:10px;padding:0 10px;border-radius:17px;background:rgba(14,10,24,.55);border:1px solid rgba(255,255,255,.12)}
+body[data-ui="1"] #topbar .cash{background:none;border:0;padding:0}
+body[data-ui="1"] #topbar #cash{font-size:16px}
+body[data-ui="1"] #topbar .lbl{display:none}
+body[data-ui="1"] #mpill{flex:1;justify-content:center;overflow:hidden}
+body[data-ui="1"] .tl{top:calc(var(--st) + 48px)!important}
+body[data-ui="1"] .tr{top:calc(var(--st) + 48px)!important}
+body[data-ui="1"] #mini{width:104px!important;height:104px!important}
+body[data-ui="1"] #stars{font-size:18px}
+/* 2: 미니맵 아래 작은 칩, 버튼은 메뉴 하나로 */
+body[data-ui="2"] .tl,body[data-ui="2"] .tr{top:calc(var(--st) + 10px)!important}
+body[data-ui="2"] #mini{width:112px!important;height:112px!important}
+body[data-ui="2"] .tl .cash{padding:3px 8px;align-self:flex-start}
+body[data-ui="2"] #cash{font-size:16px}
+body[data-ui="2"] #mpill{padding:4px 9px;border-radius:12px;background:rgba(14,10,24,.6);border:1px solid rgba(255,195,77,.45);align-self:flex-start}
+body[data-ui="2"] #stars{font-size:18px}
+body[data-ui="2"] #b-menu{display:inline-flex;pointer-events:auto;width:34px;height:34px;border-radius:50%;align-items:center;justify-content:center;background:var(--glass);border:1px solid var(--line);font-size:17px}
+body[data-ui="2"] .btns{display:none;flex-direction:column}
+body[data-ui="2"] .btns.open{display:flex}
+/* 3: 미니맵 오른쪽 위, 정보는 왼쪽 위 한 덩어리 */
+body[data-ui="3"] .tl,body[data-ui="3"] .tr{top:calc(var(--st) + 10px)!important}
+body[data-ui="3"] .tl{align-items:flex-start}
+body[data-ui="3"] .tl #mini{display:none}
+body[data-ui="3"] #mini3{display:block}
+#mini3{display:none}
+body[data-ui="3"] .tl .cash{padding:3px 8px}
+body[data-ui="3"] #cash{font-size:16px}
+body[data-ui="3"] #mpill{flex-direction:column;align-items:flex-start;gap:1px;padding:5px 9px;border-radius:8px;background:rgba(14,10,24,.55);border-left:3px solid var(--amber)}
+body[data-ui="3"] #stars{font-size:16px}
+body[data-ui="3"] .tr .btns{flex-direction:column;flex-wrap:nowrap}
+/* 4: 배경 없는 투명형 */
+body[data-ui="4"] .tl,body[data-ui="4"] .tr{top:calc(var(--st) + 10px)!important}
+body[data-ui="4"] #mini{width:100px!important;height:100px!important;opacity:.92}
+body[data-ui="4"] .cash,body[data-ui="4"] .btns button{background:none!important;border:0!important;box-shadow:none}
+body[data-ui="4"] .cash{padding:0}
+body[data-ui="4"] #cash{font-size:17px}
+body[data-ui="4"] .lbl{display:none}
+body[data-ui="4"] #mpill,body[data-ui="4"] #wx,body[data-ui="4"] .btns button{text-shadow:0 1px 3px #000,0 0 6px #000}
+body[data-ui="4"] #stars{font-size:16px}
+body[data-ui="4"] .btns{gap:2px}
+/* 5: 몰입형. 미니맵 하나, 나머지는 일시정지 안으로 */
+body[data-ui="5"] .tl,body[data-ui="5"] .tr{top:calc(var(--st) + 10px)!important}
+body[data-ui="5"] #mini{width:108px!important;height:108px!important}
+body[data-ui="5"] .tl{gap:4px}
+body[data-ui="5"] .tl .cash{position:absolute;top:2px;left:0;width:108px;justify-content:center;background:none;border:0;padding:0;z-index:2}
+body[data-ui="5"] .tl .lbl{display:none}
+body[data-ui="5"] #cash{font-size:13px;text-shadow:0 1px 3px #000}
+body[data-ui="5"] .tl{padding-top:0}
+body[data-ui="5"] #mpill{position:absolute;top:96px;left:0;width:108px;justify-content:center;font-size:11px;padding:2px 0;border-radius:10px;background:rgba(14,10,24,.75);border:1px solid rgba(255,195,77,.4)}
+body[data-ui="5"] #stars{font-size:15px}
+body[data-ui="5"] .btns button:not(#b-pause):not(#b-foot){display:none}
+
 @media (prefers-reduced-motion:reduce){#stars.flash span.on{animation:none}#toast{transition:none}}
 </style>
 </head>
@@ -173,12 +245,14 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 <div id="vignette"></div>
 
 <div id="hud" hidden>
+  <div id="topbar"></div>
   <div class="tl">
     <div class="cash"><span class="lbl">CASH</span><b id="cash">$0</b></div>
     <canvas id="mini" width="300" height="300"></canvas>
     <div id="nav" hidden><b id="navA">↑</b><span id="navT"></span><i id="navM"></i></div>
     <div id="loc"></div>
     <div id="wx"></div>
+    <div id="mpill"><b id="mpT"></b><span id="mpX"></span><i id="mpD"></i><em id="mpC"></em></div>
   </div>
   <div id="mission">
     <div class="mtop"><span id="mtag">PICK UP</span><span id="mtimer"></span></div>
@@ -189,7 +263,7 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
     <div id="stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
     <div id="heatlbl"></div>
     <div id="heat"><i></i></div>
-    <div class="btns"><button id="b-foot" type="button"><span>Get out</span><kbd>F</kbd></button><button id="b-reset" type="button"><span>Reset</span><kbd>R</kbd></button><button id="b-sound" type="button"><span>Sound off</span><kbd>M</kbd></button><button id="b-pause" type="button"><span>Pause</span><kbd>P</kbd></button></div>
+    <button id="b-menu" type="button">☰</button><canvas id="mini3" width="300" height="300" style="width:108px;height:108px;border-radius:50%;border:2px solid rgba(255,79,163,.55);background:#120d1f"></canvas><div class="btns"><button id="b-foot" type="button"><span>Get out</span><kbd>F</kbd></button><button id="b-reset" type="button"><span>Reset</span><kbd>R</kbd></button><button id="b-sound" type="button"><span>Sound off</span><kbd>M</kbd></button><button id="b-pause" type="button"><span>Pause</span><kbd>P</kbd></button></div>
   </div>
   <div id="speedo"><div id="drift"></div><b id="kmh">0</b><span class="unit">KM/H</span> <span id="gear">N</span><div id="boostrow"><button id="b-boost" type="button"><span>Boost</span><kbd>SHIFT</kbd></button><div id="boost"><i></i></div><b id="nitro">×0</b></div></div>
   <div id="bust" hidden><b>Getting busted. Keep moving</b><div><i></i></div></div>
@@ -2413,7 +2487,13 @@ const el={cash:$('#cash'),kmh:$('#kmh'),boost:$('#boost i'),drift:$('#drift'),st
   heat:$('#heat i'),heatlbl:$('#heatlbl'),mission:$('#mission'),mtag:$('#mtag'),mtext:$('#mtext'),mdist:$('#mdist'),mtimer:$('#mtimer'),gear:$('#gear'),bust:$('#bust'),bustI:$('#bust i'),toast:$('#toast')};
 let toastT=0;
 function toast(a,b){el.toast.innerHTML='';el.toast.append(a);if(b){const s=document.createElement('small');s.textContent=b;el.toast.append(s)}el.toast.classList.add('show');toastT=2.4}
-const mini=$('#mini').getContext('2d');
+// HUD 시안 미리보기: ?ui=1~5
+const UI=+(new URLSearchParams(location.search).get('ui')||0);
+if(UI){document.body.dataset.ui=UI;const tr=$('.tr');tr.prepend($('#wx'));if(UI===1){const tb=$('#topbar');tb.append($('.tl .cash'),$('#mpill'),$('#wx'))}
+  if(UI!==2)tr.classList.add('ico');if(UI===2){tr.classList.add('ico');$('#b-menu').onclick=()=>$('.btns').classList.toggle('open')}
+  if(UI===3){const t=$('.tr');t.insertBefore($('#mini3'),t.querySelector('.btns'));$('.tl').append($('#stars'))}
+  if(UI===5){$('.tl').append($('.tl .cash'))}}
+const mini=(UI===3?$('#mini3'):$('#mini')).getContext('2d');
 // 그래픽이 다시 살아났는데 무늬 재료가 비어 있으면(드문 경우) 페이지를 다시 불러온다
 $('#view').addEventListener('webglcontextrestored',()=>{setTimeout(()=>{try{const d=walkTex.image.getContext('2d').getImageData(0,0,1,1).data;if(d[3]===0)location.reload()}catch(e){}},300)});
 /* ---------- 네비게이션: 목적지까지 가는 길(일방통행 지킴), 다음에 꺾을 곳 ---------- */
@@ -2513,6 +2593,8 @@ function updateHUD(dt){
   else if(m.type==='walk'){el.mtag.textContent='DOOR DROP-OFF';el.mtext.textContent=onFoot?'Walk to the marker at '+m.place:'Park near '+m.place+' and get out';tm();el.mdist.textContent=Math.round(dist)+' m · orange dot on the minimap'}
   else if(m.type==='race'){el.mtag.textContent='STREET RACE';el.mtext.textContent=`Checkpoint ${m.idx+1} / ${m.cps.length}`;tm();el.mdist.textContent=Math.round(dist)+' m · pink dot on the minimap'}
   else{el.mtag.textContent='Police escape';el.mtext.textContent='Run until every star is gone';tm();el.mdist.textContent='Stay more than 60 m from the police to drop stars'}
+  if(UI){const S={delivery:'DELIVERY',walk:'DROP-OFF',race:'RACE',escape:'ESCAPE'}[m.type];$('#mpT').textContent=(active?'':'JOB · ')+S;$('#mpX').textContent=m.type==='race'&&active?` ${m.idx+1}/${m.cps.length}`:'';
+    $('#mpD').textContent=m.type==='escape'&&active?'':Math.round(dist)+' m';$('#mpC').textContent=active?el.mtimer.textContent:''}
   el.bust.hidden=bustT<=0.05;el.bustI.style.width=(bustT/3*100).toFixed(0)+'%';
 }
 function nearestPolice(){let m=1e9;for(const p of police){const d=Math.hypot(p.x-act.x,p.z-act.z);if(d<m)m=d}return m}
