@@ -94,6 +94,12 @@ kbd{font:700 10px var(--f-num);letter-spacing:.04em;padding:1px 5px;border:1px s
   opacity:0;transition:opacity .25s;white-space:nowrap}
 #toast.show{opacity:1}
 #toast small{display:block;font:600 14px var(--f-body);color:var(--dim);margin-top:4px}
+#toast q{display:block;font:italic 600 14px var(--f-body);color:#ffe08a;margin-top:6px;quotes:none}
+#toast q b{font-style:normal;color:#ffd23f;margin-right:5px}
+#goal{width:150px;font:700 10px var(--f-num);letter-spacing:.14em;color:var(--dim);text-shadow:0 1px 3px #000}
+#goal div{height:4px;margin-top:3px;background:rgba(255,255,255,.14);border-radius:2px;overflow:hidden}
+#goal i{display:block;height:100%;width:0;background:#9dffc8;box-shadow:0 0 8px rgba(80,255,170,.6);transition:width .4s}
+#goal.done{color:#9dffc8}
 
 /* 터치 조작 */
 #touch{position:fixed;left:0;right:0;bottom:0;padding:0 calc(var(--sr) + 14px) calc(var(--sb) + 14px) calc(var(--sl) + 14px);
@@ -229,6 +235,7 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 <div id="hud" hidden>
   <div class="tl">
     <div class="cash"><span class="lbl">CASH</span><b id="cash">$0</b></div>
+    <div id="goal"><span id="goalT">NEXT CITY 0%</span><div><i id="goalI"></i></div></div>
     <canvas id="mini" width="300" height="300"></canvas>
     <div id="nav" hidden><b id="navA">↑</b><span id="navT"></span><i id="navM"></i></div>
     <div id="loc"></div>
@@ -264,10 +271,10 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 
 <div id="title" class="over">
   <div class="card">
-    <div class="eyebrow">MANHATTAN · PROTOTYPE 0.27</div>
+    <div class="eyebrow">MANHATTAN · PROTOTYPE 0.28</div>
     <h1>City Arcade</h1>
     <div class="sub">Drive the real city</div>
-    <p class="tag">Real Midtown streets, live New York time and weather. Drive to the dot on the minimap to start a job. Deliveries, door drop-offs, street races and police escapes take turns. Lose the cops and your wanted stars drop one by one.</p>
+    <p class="tag">Kay and Jake are driving one old blue convertible around the world's cities. Every city pays for the next one: earn $20,000 here to move on. Real Midtown streets, live New York time and weather. Drive to the dot on the minimap to start a job. Deliveries, door drop-offs, street races and police escapes take turns. Lose the cops and your wanted stars drop one by one.</p>
     <dl class="ctrl">
       <dt class="kb">W / ↑</dt><dd class="kb">Accelerate</dd>
       <dt class="kb">S / ↓</dt><dd class="kb">Brake · Reverse</dd>
@@ -2415,18 +2422,18 @@ function startMission(){
     m.x=x;m.z=z;m.time=Math.round(d/15+(walk?32:14));setMarkerColor(walk?0xff9a5c:0x3ff0ff);
     if(walk)marker.g.scale.set(.45,1,.45);
     setCargo(true);stars=Math.min(5,stars+1);escapeT=0;
-    toast('Cargo picked up',walk?`Walk it to the door at ${m.place}`:`${m.cargo} · the police picked it up on the radio`);sfx('pick');
+    toast('Cargo picked up',walk?`Walk it to the door at ${m.place}`:`${m.cargo} · the police picked it up on the radio`,line(walk?'door':'cargo'));sfx('pick');
   }else if(m.type==='race'){
     m.cps=[];let px=m.x,pz=m.z,total=0;
     for(let k=0;k<6;k++){const [x,z]=roadPoint(110,210,px,pz);total+=Math.hypot(x-px,z-pz);m.cps.push([x,z]);px=x;pz=z}
     m.idx=0;m.x=m.cps[0][0];m.z=m.cps[0][1];m.time=Math.round(total/13+10);setMarkerColor(0xff4fa3);
-    toast('Race started','Pass 6 checkpoints before time runs out');sfx('pick');
+    toast('Race started','Pass 6 checkpoints before time runs out',line('race'));sfx('pick');
   }else{ // escape
     stars=Math.max(stars,3);escapeT=0;spawnCD=0;marker.g.visible=false;m.time=0;
-    toast('The police are onto you','Lose them until every star is gone');sfx('down');
+    toast('The police are onto you','Lose them until every star is gone',line('escape'));sfx('down');
   }
 }
-function finishMission(reward,title,sub){cash+=reward;toast(title+' +'+fmt(reward),sub||'');sfx('cash');newMission()}
+function finishMission(reward,title,sub){cash+=reward;toast(title+' +'+fmt(reward),sub||'',line('done'));sfx('cash');newMission()}
 function updateMission(dt){
   const m=mission,md=Math.hypot(m.x-act.x,m.z-act.z);
   if(m.phase==='start'){if(md<6&&!onFoot)startMission();return}
@@ -2441,7 +2448,7 @@ function updateMission(dt){
       if(m.idx>=m.cps.length){finishMission(Math.round(900+Math.max(0,m.time)*30),'Race finished');return}
       m.x=m.cps[m.idx][0];m.z=m.cps[m.idx][1];m.time+=3;sfx('pick');toast(`Checkpoint ${m.idx}/${m.cps.length}`)}
   }
-  if(m.time<=0&&m.phase==='active'&&m.type!=='escape'){toast('Out of time',m.type==='race'?'Try again in the next race':'The client called another driver');sfx('down');newMission()}
+  if(m.time<=0&&m.phase==='active'&&m.type!=='escape'){toast('Out of time',m.type==='race'?'Try again in the next race':'The client called another driver',line('late'));sfx('down');newMission()}
 }
 
 /* ---------- 걸어 다니기 ---------- */
@@ -2625,7 +2632,22 @@ function sfx(type){
 const el={cash:$('#cash'),kmh:$('#kmh'),boost:$('#boost i'),drift:$('#drift'),stars:$('#stars'),starS:[...document.querySelectorAll('#stars span')],
   heat:$('#heat i'),heatlbl:$('#heatlbl'),mission:$('#mission'),mtag:$('#mtag'),mtext:$('#mtext'),mdist:$('#mdist'),mtimer:$('#mtimer'),gear:$('#gear'),bust:$('#bust'),bustI:$('#bust i'),toast:$('#toast')};
 let toastT=0;
-function toast(a,b){el.toast.innerHTML='';el.toast.append(a);if(b){const s=document.createElement('small');s.textContent=b;el.toast.append(s)}el.toast.classList.add('show');toastT=2.4}
+function toast(a,b,c){el.toast.innerHTML='';el.toast.append(a);if(b){const s=document.createElement('small');s.textContent=b;el.toast.append(s)}
+  if(c){const i=c.indexOf(': '),q=document.createElement('q'),w=document.createElement('b');w.textContent=c.slice(0,i)+':';q.append(w,c.slice(i+2));el.toast.append(q)}
+  el.toast.classList.add('show');toastT=c?3.4:2.4}
+/* ---------- 케이와 제이크 (세계관: 세계 도시 로드트립). 미션 알림에 한 줄씩 ---------- */
+const LINES={
+  welcome:['Jake: $20,000 gets us to the next city. Drive nice.','Kay: New city, new jobs. Buckle up, Jake.'],
+  cargo:['Jake: It says FRAGILE, Kay. In capital letters.','Kay: Hold on to something.','Jake: Speed limit is a suggestion to you, right?'],
+  door:['Jake: I\'ll watch the car. Don\'t take a new one.','Kay: Back in a minute. Don\'t touch the radio.'],
+  race:['Kay: Finally, something fun.','Jake: This was not in the plan.','Kay: Count the checkpoints for me.'],
+  escape:['Jake: You ran that red light, didn\'t you?','Kay: What red light?','Jake: Please lose them before Mom calls.'],
+  done:['Jake: That\'s gas money.','Kay: Easy.','Jake: Okay. That was actually good.'],
+  late:['Jake: I told you to take the avenue.','Kay: Next one. We\'re fine.'],
+  lost:['Kay: Told you. No red lights.','Jake: My heart can\'t do this every day.'],
+  goal:['Kay: Pack your bag, Jake.']};
+const line=k=>pick(LINES[k],Math.random);
+const GOAL=20000;let goalDone=false;
 $('.tr').prepend($('#b-foot'),$('#wx'));$('#hud').append($('#mpill'));   // 오른쪽 위: 내리기 아이콘, 날씨 / 맨 위 가운데: 미션 한 줄
 const UI=1;
 const mini=$('#mini').getContext('2d');
@@ -2707,6 +2729,9 @@ function updateHUD(dt){
   const emp=boost<=.02&&nitro===0;if(el.emp!==emp){el.emp=emp;$('#b-boost').classList.toggle('empty',emp);$('#t-boost').classList.toggle('empty',emp)}
   if(hudT>0)return;hudT=.1;
   el.cash.textContent=fmt(cash);
+  if(!goalDone&&cash>=GOAL){goalDone=true;$('#goal').classList.add('done');toast('Trip fund complete','Next city coming soon',line('goal'));sfx('cash')}
+  $('#goalI').style.width=(goalDone?100:clamp(cash/GOAL*100,0,100))+'%';
+  $('#goalT').textContent=goalDone?'NEXT CITY READY':`NEXT CITY ${Math.floor(clamp(cash/GOAL*100,0,99))}%`;
   NAV.t-=.1;if(NAV.t<=0){NAV.t=.5;const r=marker.g.visible?navRoute(mission.x,mission.z):null;NAV.pts=r&&r.pts;const ins=r&&navInstruction(r);   // 네비 안내
     const key=ins?ins.arrow+ins.txt+Math.round(ins.m/10):'';if(key!==NAV.key){NAV.key=key;$('#nav').hidden=!ins;if(ins){$('#navA').textContent=ins.arrow;$('#navT').textContent=ins.txt;$('#navM').textContent=ins.m<1?'':ins.m<1000?Math.round(ins.m/10)*10+' m':(ins.m/1000).toFixed(1)+' km'}}}
   locT-=.1;if(locT<=0){locT=.4;const q=roadDepth(ROAD_Q,act.x,act.z,_lq);let main=q.e&&q.d>-6?q.e:null,cross=null,ld=1e9,ln=null;   // 지금 있는 거리와 가까운 명소
@@ -2788,7 +2813,7 @@ function update(dt){
   const near=nearestPolice();
   if(stars>0){
     if(near>60)escapeT+=dt;else escapeT=Math.max(0,escapeT-dt*2);
-    if(escapeT>=9){stars--;escapeT=0;sfx('down');toast(stars?'Wanted level down':'You lost the police',stars?`${stars} star${stars>1?'s':''} left`:'')}
+    if(escapeT>=9){stars--;escapeT=0;sfx('down');toast(stars?'Wanted level down':'You lost the police',stars?`${stars} star${stars>1?'s':''} left`:'',stars?'':line('lost'))}
     let closeCop=false;for(const p of police)if(Math.hypot(p.x-act.x,p.z-act.z)<6.5)closeCop=true;
     if(closeCop&&(onFoot||player.speed<4))bustT+=dt;else bustT=Math.max(0,bustT-dt*1.5);
     if(bustT>=3){busted();return}
@@ -2863,7 +2888,7 @@ function startGame(){
   if(running)return;running=true;$('#title').hidden=true;$('#hud').hidden=false;$('#touch').hidden=!isTouch;
   if(!AC)initAudio();else AC.resume();
   camPos.set(player.x,6,player.z+10);
-  toast('Welcome to Manhattan','Drive to the dot on the minimap to start a job');
+  toast('Welcome to Manhattan','Drive to the dot on the minimap to start a job',line('welcome'));
 }
 $('#start').addEventListener('click',startGame);
 {let r=null;try{r=JSON.parse(sessionStorage.getItem('md-resume')||'null');sessionStorage.removeItem('md-resume')}catch(e){}
