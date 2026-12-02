@@ -1674,45 +1674,51 @@ function loadCrewModels(inner,parts){
 const TOON={
   hero:{skin:0xf3c9a8,shirt:0xff6fa8,pants:0xf4f1ea,shoe:0xffffff,hair:0xe9c56f,lip:0xd86a7a,female:true,h:1.0},
   man:{skin:0xdba27c,shirt:0x3f6fb0,pants:0x283044,shoe:0x2a2a30,hair:0x4a2e1c,lip:0xa8605a,female:false,h:1.06}};
-function makeToon(kind){   // 레고 느낌: 원통 머리(얼굴 없음), 씌우는 머리카락, 사다리꼴 몸통, 네모 다리, C자 손
-  const C=TOON[kind],S=C.h,L=(c,e)=>new THREE.MeshPhongMaterial({color:c,emissive:c,emissiveIntensity:e||.1,specular:0x444444,shininess:60,flatShading:false});
-  const skin=L(C.skin),shirt=L(C.shirt),pants=L(C.pants,.14),hair=L(C.hair,.16),stud=L(C.skin);
+function makeToon(kind){   // 레고 피규어 비율: 큰 원통 머리(얼굴 없음), 씌우는 머리카락, 위가 좁은 몸통, 붙어 있는 네모 다리, 앞으로 굽은 팔, C자 손
+  const C=TOON[kind],S=C.h,L=(c,e)=>new THREE.MeshPhongMaterial({color:c,emissive:c,emissiveIntensity:e||.1,specular:0x555555,shininess:70});
+  const skin=L(C.skin),shirt=L(C.shirt),pants=L(C.pants,.14),hair=L(C.hair,.16),belt=L(new THREE.Color(C.pants).multiplyScalar(.75).getHex(),.1);
+  const hairD=Object.assign(hair.clone(),{side:THREE.DoubleSide});
   const G=()=>new THREE.Group(),M=(geo,m,par,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x||0,y||0,z||0);par.add(o);return o};
-  const rbox=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
-  const root=G(),hips=G();hips.position.y=.7*S;root.add(hips);
-  M(rbox(.36*S,.1*S,.2*S),pants,hips,0,.0,0);                                              // 엉덩이 블록
-  const torso=G();torso.position.y=.05*S;hips.add(torso);
-  const tg=new THREE.CylinderGeometry(.19*S,.25*S,.46*S,4,1).rotateY(Math.PI/4).translate(0,.23*S,0);tg.scale(1,1,.55);M(tg,shirt,torso);   // 사다리꼴 몸통
-  const neck=G();neck.position.y=.46*S;torso.add(neck);M(new THREE.CylinderGeometry(.07*S,.07*S,.04*S,16).translate(0,.02*S,0),skin,neck);
+  const trap=(wt,wb,h,dt,db)=>{const g=new THREE.BoxGeometry(1,h,1),p=g.attributes.position;for(let i=0;i<p.count;i++){const top=p.getY(i)>0;p.setX(i,p.getX(i)*(top?wt:wb));p.setZ(i,p.getZ(i)*(top?dt:db))}g.computeVertexNormals();return g};
+  const root=G(),hips=G();hips.position.y=.62*S;root.add(hips);
+  M(new THREE.BoxGeometry(.46*S,.08*S,.24*S),belt,hips,0,.04*S,0);                         // 허리띠
+  M(new THREE.BoxGeometry(.46*S,.1*S,.24*S),pants,hips,0,-.05*S,0);                         // 엉덩이 블록
+  const torso=G();torso.position.y=.08*S;hips.add(torso);
+  M(trap(.36*S,.46*S,.5*S,.2*S,.23*S).translate(0,.25*S,0),shirt,torso);                  // 사다리꼴 몸통
+  const neck=G();neck.position.y=.5*S;torso.add(neck);M(new THREE.CylinderGeometry(.08*S,.08*S,.04*S,18).translate(0,.02*S,0),skin,neck);
   const head=G();head.position.y=.04*S;neck.add(head);
-  M(new THREE.CylinderGeometry(.135*S,.135*S,.24*S,24).translate(0,.12*S,0),skin,head);   // 원통 머리 (얼굴 없음)
-  M(new THREE.CylinderGeometry(.06*S,.06*S,.04*S,16).translate(0,.26*S,0),stud,head);     // 머리 위 돌기
-  if(C.female){   // 금발 단발: 머리 위를 덮고 뒤·옆으로 턱선까지 내려오는 한 덩어리
-    M(new THREE.CylinderGeometry(.155*S,.16*S,.06*S,24).translate(0,.26*S,0),hair,head);
-    M(new THREE.SphereGeometry(.158*S,24,10,0,Math.PI*2,0,Math.PI/2).scale(1,.55,1).translate(0,.28*S,0),hair,head);
-    M(new THREE.CylinderGeometry(.162*S,.17*S,.22*S,24,1,true,Math.PI*.62,Math.PI*1.76).translate(0,.16*S,0),hair,head).material=Object.assign(hair.clone(),{side:THREE.DoubleSide});
-    const fr=M(rbox(.26*S,.05*S,.05*S),hair,head,0,.23*S,.135*S);fr.rotation.x=-.25;      // 앞머리
-  }else{
-    M(new THREE.SphereGeometry(.15*S,24,10,0,Math.PI*2,0,Math.PI/2).scale(1,.5,1.05).translate(0,.25*S,-.005*S),hair,head);
-    M(new THREE.CylinderGeometry(.152*S,.152*S,.1*S,24,1,true,Math.PI*.7,Math.PI*1.6).translate(0,.21*S,0),hair,head).material=Object.assign(hair.clone(),{side:THREE.DoubleSide});
+  const HR=.155*S,HH=.28*S;
+  M(new THREE.CylinderGeometry(HR,HR,HH,28).translate(0,HH/2,0),skin,head);                // 원통 머리 (얼굴 없음)
+  M(new THREE.CylinderGeometry(HR*.98,HR,.03*S,28).translate(0,HH+.015*S,0),skin,head);
+  M(new THREE.CylinderGeometry(.07*S,.07*S,.05*S,18).translate(0,HH+.05*S,0),skin,head);  // 머리 위 돌기
+  if(C.female){   // 금발 단발: 둥근 윗머리 + 뒤·옆으로 턱선까지 + 비스듬한 앞머리
+    M(new THREE.SphereGeometry(HR*1.16,28,12,0,Math.PI*2,0,Math.PI/2).scale(1,.62,1.04).translate(0,HH*.9,0),hair,head);
+    M(new THREE.CylinderGeometry(HR*1.16,HR*1.22,HH*.95,28,1,true,Math.PI*.66,Math.PI*1.68).translate(0,HH*.45+.005,0),hairD,head);
+    M(new THREE.CylinderGeometry(HR*1.22,HR*1.22,.015*S,28,1,false,Math.PI*.66,Math.PI*1.68).translate(0,-.005*S,0),hair,head);   // 끝단
+    const fr=M(new THREE.BoxGeometry(.24*S,.07*S,.06*S),hair,head,-.02*S,HH*.86,HR*.93);fr.rotation.set(-.3,0,.18);
+  }else{   // 짧은 머리: 둥근 윗머리 + 뒤통수
+    M(new THREE.SphereGeometry(HR*1.1,28,12,0,Math.PI*2,0,Math.PI/2).scale(1,.55,1.06).translate(0,HH*.9,-.004*S),hair,head);
+    M(new THREE.CylinderGeometry(HR*1.1,HR*1.1,HH*.5,28,1,true,Math.PI*.72,Math.PI*1.56).translate(0,HH*.68,0),hairD,head);
+    const fr=M(new THREE.BoxGeometry(.26*S,.05*S,.05*S),hair,head,0,HH*.92,HR*.98);fr.rotation.x=-.4;
   }
-  // 팔: 어깨에서만 도는 짧은 원통 + C자 손
-  const arm=sx=>{const sh=G();sh.position.set(sx*.22*S,.4*S,0);torso.add(sh);
-    M(new THREE.SphereGeometry(.06*S,12,8),shirt,sh);
-    const a=M(new THREE.CylinderGeometry(.055*S,.06*S,.3*S,12).translate(0,-.15*S,0),shirt,sh);a.rotation.z=sx*.08;
-    const el=G();el.position.set(sx*.025*S,-.3*S,.02*S);sh.add(el);
-    M(new THREE.CylinderGeometry(.03*S,.03*S,.05*S,10).translate(0,-.02*S,0),skin,el);
-    const hand=M(new THREE.TorusGeometry(.045*S,.02*S,8,14,Math.PI*1.5),skin,el,0,-.08*S,0);hand.rotation.set(Math.PI/2,0,Math.PI*.25);
-    return {sh,el}};
+  // 팔: 어깨에서 바깥·앞으로 비스듬히, 팔꿈치 자리에서 앞으로 굽음
+  const arm=sx=>{const sh=G();sh.position.set(sx*.2*S,.42*S,0);torso.add(sh);
+    M(new THREE.SphereGeometry(.07*S,14,10),shirt,sh);
+    const up=G();up.rotation.z=sx*.18;sh.add(up);M(new THREE.CylinderGeometry(.062*S,.068*S,.2*S,14).translate(0,-.1*S,0),shirt,up);
+    const el=G();el.position.set(0,-.19*S,0);up.add(el);el.rotation.x=-.55;
+    M(new THREE.SphereGeometry(.062*S,14,10),shirt,el);M(new THREE.CylinderGeometry(.06*S,.062*S,.14*S,14).translate(0,-.07*S,0),shirt,el);
+    M(new THREE.CylinderGeometry(.032*S,.032*S,.06*S,12).translate(0,-.16*S,0),skin,el);
+    const hand=M(new THREE.TorusGeometry(.05*S,.022*S,8,16,Math.PI*1.45),skin,el,0,-.22*S,.005*S);hand.rotation.set(Math.PI/2,0,Math.PI*.27);
+    return {sh,el,up}};
   const la=arm(1),ra=arm(-1);
-  // 다리: 엉덩이에서만 도는 네모 블록 (무릎 없음)
-  const leg=sx=>{const th=G();th.position.set(sx*.09*S,-.05*S,0);hips.add(th);
-    M(rbox(.16*S,.58*S,.2*S).translate(0,-.29*S,0),pants,th);
-    M(rbox(.16*S,.07*S,.26*S).translate(0,-.62*S,.03*S),pants,th);                        // 발
-    const kn=G();kn.position.y=-.3*S;th.add(kn);return {th,kn}};
+  // 다리: 엉덩이에서만 돈다. 두 다리가 붙어 있고, 발끝이 앞으로 나온다
+  const leg=sx=>{const th=G();th.position.set(sx*.115*S,-.1*S,0);hips.add(th);
+    M(new THREE.BoxGeometry(.22*S,.44*S,.23*S).translate(0,-.22*S,0),pants,th);
+    M(new THREE.BoxGeometry(.22*S,.08*S,.3*S).translate(0,-.48*S,.035*S),pants,th);
+    const kn=G();kn.position.y=-.25*S;th.add(kn);return {th,kn}};
   const ll=leg(1),rl=leg(-1);
   root.traverse(o=>{if(o.isMesh)o.frustumCulled=false});
-  return {root,hips,torso,neck,head,la,ra,ll,rl,S,toon:true,lego:true,ph:0,B:{}};
+  return {root,hips,torso,neck,head,la,ra,ll,rl,S,toon:true,lego:true,ph:0,B:{},hipY:.62};
 }
 // 두 마디 팔을 목표 지점까지 뻗는다 (어깨 기준 좌표에서 계산)
 const _ia=new THREE.Vector3(),_ib=new THREE.Vector3(),_ic=new THREE.Vector3(),_iq=new THREE.Quaternion(),_down=new THREE.Vector3(0,-1,0),_im=new THREE.Matrix4();
@@ -1733,13 +1739,13 @@ function toonWalk(T,dt,speed){
   if(!T.lego){T.ll.kn.rotation.x=Math.max(0,-Math.sin(p-.9))*(.5+.9*run)*walk;T.rl.kn.rotation.x=Math.max(0,Math.sin(p-.9))*(.5+.9*run)*walk}
   T.la.sh.rotation.set(-sw*(.35*walk+.55*run),0,.08);T.ra.sh.rotation.set(sw*(.35*walk+.55*run),0,-.08);
   if(!T.lego){T.la.el.rotation.x=-(.15+.9*run);T.ra.el.rotation.x=-(.15+.9*run)}
-  T.hips.position.y=(T.lego?.7:.92)*T.S+Math.abs(Math.cos(p))*.035*(walk+run)-.03*run;T.torso.rotation.x=.12*run;T.torso.rotation.y=sw*.08*walk;
+  T.hips.position.y=(T.hipY||.92)*T.S+Math.abs(Math.cos(p))*.035*(walk+run)-.03*run;T.torso.rotation.x=.12*run;T.torso.rotation.y=sw*.08*walk;
   T.head.rotation.set(-.08*run,0,0);
-  if(speed<.1){const b=Math.sin(elapsed*1.6)*.01;T.torso.rotation.x=b;T.hips.position.y=(T.lego?.7:.92)*T.S;T.la.sh.rotation.set(0,0,.06);T.ra.sh.rotation.set(0,0,-.06);T.la.el.rotation.x=-.1;T.ra.el.rotation.x=-.1}
+  if(speed<.1){const b=Math.sin(elapsed*1.6)*.01;T.torso.rotation.x=b;T.hips.position.y=(T.hipY||.92)*T.S;T.la.sh.rotation.set(0,0,.06);T.ra.sh.rotation.set(0,0,-.06);T.la.el.rotation.x=-.1;T.ra.el.rotation.x=-.1}
 }
 // 차에 앉은 자세
 function toonSit(T){
-  if(T.lego){for(const l of [T.ll,T.rl])l.th.rotation.set(-1.57,0,0);T.torso.rotation.x=-.08;T.la.sh.rotation.set(-.5,0,.1);T.ra.sh.rotation.set(-.5,0,-.1);return}
+  if(T.lego){for(const l of [T.ll,T.rl])l.th.rotation.set(-1.57,0,0);T.torso.rotation.x=-.06;T.la.sh.rotation.set(-.35,0,0);T.ra.sh.rotation.set(-.35,0,0);return}
   for(const l of [T.ll,T.rl]){l.th.rotation.set(-1.45,0,0);l.kn.rotation.x=1.35}
   T.ll.th.rotation.z=.06;T.rl.th.rotation.z=-.06;T.torso.rotation.x=-.12;
   T.la.sh.rotation.set(-.35,0,.12);T.la.el.rotation.x=-1.1;T.ra.sh.rotation.set(-.35,0,-.12);T.ra.el.rotation.x=-1.1;
@@ -1747,7 +1753,7 @@ function toonSit(T){
 function toonCrew(inner,parts){
   parts.models=[];
   for(const d of [{k:'man',x:-.42,z:-.55},{k:'hero',x:.42,z:-.5,drive:true}]){const T=makeToon(d.k);toonSit(T);
-    T.root.position.set(d.x,.74-.7*T.S,d.z);inner.add(T.root);parts.models.push({P:{root:T.root},T,drive:!!d.drive,yaw:0})}
+    T.root.position.set(d.x,.74-.62*T.S,d.z);inner.add(T.root);parts.models.push({P:{root:T.root},T,drive:!!d.drive,yaw:0})}
   loadWalker();
 }
 function addCrew(inner,parts){
