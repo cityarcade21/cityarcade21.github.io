@@ -167,11 +167,19 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 
 /* ===== 버튼 정리 (0.21): 초기화·소리·일시정지·드리프트 버튼 없음(PC는 R·M·P·SPACE 키), 내리기는 오른쪽 위 아이콘, 브레이크 대신 기어봉 ===== */
 #b-reset,#b-sound,#b-pause{display:none!important}
-#mpill{display:none!important}
+/* 위 미션 상자 대신 맨 위 가운데 한 줄 글씨만, 미니맵 아래 보조 안내 없음, 날씨는 오른쪽 위 (0.22) */
+#mission,#nav,#loc{display:none!important}
+.tl,.tr{top:calc(var(--st) + 10px)!important}
+#mpill{position:absolute;top:calc(var(--st) + 12px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;white-space:nowrap;font:700 12px var(--f-body);color:#fff;text-shadow:0 1px 3px #000,0 0 8px #000}
+#mpill b{font:800 11px var(--f-body);letter-spacing:.08em;color:var(--amber)}
+#mpill i{font-style:normal;color:#9dffc8;font-family:var(--f-num)}
+#mpill em{font-style:normal;color:#ffd0e8;font-family:var(--f-num)}
+#wx{margin:0;white-space:nowrap}
+@media (max-aspect-ratio:1/1){.tl .cash .lbl{display:none}.tl .cash{padding:3px 9px}#cash{font-size:18px}#mpill{top:calc(var(--st) + 16px)}}   /* 세로 화면: 돈 상자를 줄여 미션 한 줄과 겹치지 않게 */
 #b-foot{width:44px;height:44px;padding:0!important;justify-content:center;border-radius:50%!important;background:var(--glass)!important;font-size:0!important}
 #b-foot span{font-size:0}
-#b-foot span::before{content:'🏃';font-size:20px;line-height:1}
-#b-foot.walk span::before{content:'🚗'}
+#b-foot span::before{content:'';display:block;width:24px;height:24px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2215%22%20cy%3D%224%22%20r%3D%222.2%22%20fill%3D%22%23fff%22%20stroke%3D%22none%22/%3E%3Cpath%20d%3D%22M13.5%207.5%2011%2013l3.5%202.5-1.5%205.5%22/%3E%3Cpath%20d%3D%22M11%2013l-3%203H4.5%22/%3E%3Cpath%20d%3D%22M12.5%208.5%209%2010l-2%202.5%22/%3E%3Cpath%20d%3D%22M13.5%208%2016%2011l3%20.5%22/%3E%3C/svg%3E") center/contain no-repeat}
+#b-foot.walk span::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%2015.5v-3l2-4.5h14l2%204.5v3z%22%20fill%3D%22%23fff%22%20fill-opacity%3D%22.25%22/%3E%3Cpath%20d%3D%22M6.5%208l1.5-3h8l1.5%203%22/%3E%3Ccircle%20cx%3D%227%22%20cy%3D%2216.5%22%20r%3D%221.8%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2217%22%20cy%3D%2216.5%22%20r%3D%221.8%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E")}
 #b-foot kbd{display:none}
 #topbar{display:none}
 /* 기어봉: 위로 올리면 D(앞으로), 아래로 내리면 R(브레이크, 멈추면 후진) */
@@ -2447,7 +2455,7 @@ const el={cash:$('#cash'),kmh:$('#kmh'),boost:$('#boost i'),drift:$('#drift'),st
   heat:$('#heat i'),heatlbl:$('#heatlbl'),mission:$('#mission'),mtag:$('#mtag'),mtext:$('#mtext'),mdist:$('#mdist'),mtimer:$('#mtimer'),gear:$('#gear'),bust:$('#bust'),bustI:$('#bust i'),toast:$('#toast')};
 let toastT=0;
 function toast(a,b){el.toast.innerHTML='';el.toast.append(a);if(b){const s=document.createElement('small');s.textContent=b;el.toast.append(s)}el.toast.classList.add('show');toastT=2.4}
-$('.tr').prepend($('#b-foot'));   // 오른쪽 위: 내리기 아이콘
+$('.tr').prepend($('#b-foot'),$('#wx'));$('#hud').append($('#mpill'));   // 오른쪽 위: 내리기 아이콘, 날씨 / 맨 위 가운데: 미션 한 줄
 const UI=1;
 const mini=$('#mini').getContext('2d');
 // 그래픽이 다시 살아났는데 무늬 재료가 비어 있으면(드문 경우) 페이지를 다시 불러온다
@@ -2549,7 +2557,7 @@ function updateHUD(dt){
   else if(m.type==='walk'){el.mtag.textContent='DOOR DROP-OFF';el.mtext.textContent=onFoot?'Walk to the marker at '+m.place:'Park near '+m.place+' and get out';tm();el.mdist.textContent=Math.round(dist)+' m · orange dot on the minimap'}
   else if(m.type==='race'){el.mtag.textContent='STREET RACE';el.mtext.textContent=`Checkpoint ${m.idx+1} / ${m.cps.length}`;tm();el.mdist.textContent=Math.round(dist)+' m · pink dot on the minimap'}
   else{el.mtag.textContent='Police escape';el.mtext.textContent='Run until every star is gone';tm();el.mdist.textContent='Stay more than 60 m from the police to drop stars'}
-  {const S={delivery:'DELIVERY',walk:'DROP-OFF',race:'RACE',escape:'ESCAPE'}[m.type];$('#mpT').textContent=(active?'':'JOB · ')+S;$('#mpX').textContent=m.type==='race'&&active?` ${m.idx+1}/${m.cps.length}`:'';
+  {const S={delivery:'DELIVERY',walk:'DROP-OFF',race:'RACE',escape:'ESCAPE'}[m.type];$('#mpT').textContent=(active?'':'NEW JOB · ')+S;$('#mpX').textContent=m.type==='race'&&active?` ${m.idx+1}/${m.cps.length}`:'';
     $('#mpD').textContent=m.type==='escape'&&active?'':Math.round(dist)+' m';$('#mpC').textContent=active?el.mtimer.textContent:''}
   el.bust.hidden=bustT<=0.05;el.bustI.style.width=(bustT/3*100).toFixed(0)+'%';
 }
