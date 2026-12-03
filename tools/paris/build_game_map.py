@@ -8,25 +8,49 @@ RAW,OUT=sys.argv[1],sys.argv[2]
 lat0=48.8640; lon0=2.3205
 kx=111320*math.cos(math.radians(lat0)); ky=110574
 def P(c): return (round((c[0]-lon0)*kx*10), round(-(c[1]-lat0)*ky*10))
-# 경계: 자료 범위(위도 48.851~48.877, 경도 2.286~2.355)에서 40m 안쪽
-BX0,BX1=round((2.2860-lon0)*kx*10)+400, round((2.3550-lon0)*kx*10)-400
-BZ0,BZ1=round(-(48.8770-lat0)*ky*10)+400, round(-(48.8510-lat0)*ky*10)-400
-inside=lambda p: BX0<=p[0]<=BX1 and BZ0<=p[1]<=BZ1
+import numpy as np
+# 경계: commune.json(파리 시 경계선)이 있으면 그 안쪽 40m, 없으면 받은 범위(위도 48.851~48.877, 경도 2.286~2.355)에서 40m 안쪽
+CELL=100   # 0.1m 단위 -> 10m 칸으로 경계 안팎을 그림처럼 미리 칠해 둔다
+if os.path.exists(RAW+'/commune.json'):
+  g=json.load(open(RAW+'/commune.json'))['features'][0]['geometry']
+  RINGS=[[P(c) for c in r] for poly in (g['coordinates'] if g['type']=='MultiPolygon' else [g['coordinates']]) for r in poly]
+else:
+  x0,x1=round((2.2860-lon0)*kx*10),round((2.3550-lon0)*kx*10);z0,z1=round(-(48.8770-lat0)*ky*10),round(-(48.8510-lat0)*ky*10)
+  RINGS=[[(x0,z0),(x1,z0),(x1,z1),(x0,z1),(x0,z0)]]
+GX0=min(q[0] for r in RINGS for q in r)-2000;GZ0=min(q[1] for r in RINGS for q in r)-2000
+GW=(max(q[0] for r in RINGS for q in r)+2000-GX0)//CELL+1;GH=(max(q[1] for r in RINGS for q in r)+2000-GZ0)//CELL+1
+RAWM=np.zeros((GH,GW),bool)
+for j in range(GH):   # 줄마다 경계선과 만나는 점을 찾아 짝수-홀수로 칠한다
+  z=GZ0+(j+.5)*CELL;xs=[]
+  for r in RINGS:
+    for a,c in zip(r,r[1:]):
+      if (a[1]<=z)!=(c[1]<=z): xs.append(a[0]+(z-a[1])*(c[0]-a[0])/(c[1]-a[1]))
+  xs.sort()
+  for u,v in zip(xs[0::2],xs[1::2]): RAWM[j,max(0,int((u-GX0)/CELL)):max(0,int((v-GX0)/CELL))+1]=True
+M=RAWM.copy()
+for _ in range(4):   # 40m 안쪽으로 줄인다
+  M[1:,:]&=M[:-1,:].copy();M[:-1,:]&=M[1:,:].copy();M[:,1:]&=M[:,:-1].copy();M[:,:-1]&=M[:,1:].copy()
+def _in(m,p):
+  i=int((p[0]-GX0)//CELL);j=int((p[1]-GZ0)//CELL)
+  return 0<=i<GW and 0<=j<GH and bool(m[j,i])
+inside=lambda p:_in(M,p)
+in_city=lambda p:_in(RAWM,p)
+ys,xs_=np.nonzero(M)
+BX0,BX1=int(GX0+xs_.min()*CELL),int(GX0+(xs_.max()+1)*CELL);BZ0,BZ1=int(GZ0+ys.min()*CELL),int(GZ0+(ys.max()+1)*CELL)
+CLIP=set()   # 경계에서 잘린 점(바리케이드 자리)
 names=[];NI={}
 def name_id(n):
     n=n or ''
     if n not in NI: NI[n]=len(names); names.append(n)
     return NI[n]
 def clip_seg(a,b):
-    """a->b 선분이 상자를 넘는 지점 t (0~1). 여러 면을 넘으면 처음 것"""
-    best=None
-    for k,c in ((0,BX0),(0,BX1),(1,BZ0),(1,BZ1)):
-        if (a[k]-c)*(b[k]-c)<0:
-            t=(c-a[k])/(b[k]-a[k]); q=(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t)
-            o=1-k
-            lo,hi=(BZ0,BZ1) if k==0 else (BX0,BX1)
-            if lo-1<=q[o]<=hi+1 and (best is None or t<best[0]): best=(t,(round(q[0]),round(q[1])))
-    return best
+    """a->b 선분이 경계를 넘는 지점 (이분법)"""
+    ia=inside(a);lo,hi=0.0,1.0
+    for _ in range(14):
+        m=(lo+hi)/2;q=(a[0]+(b[0]-a[0])*m,a[1]+(b[1]-a[1])*m)
+        if inside(q)==ia: lo=m
+        else: hi=m
+    q=(round(a[0]+(b[0]-a[0])*hi),round(a[1]+(b[1]-a[1])*hi));CLIP.add(q);return (hi,q)
 def split_inside(pts):
     """폴리라인을 상자 안/밖 조각으로 나눈다 -> [(inside?, pts)]"""
     out=[];cur=[pts[0]];ins=inside(pts[0])
@@ -77,12 +101,11 @@ for fn in sorted(glob.glob(RAW+'/troncon_de_route_*.json')):
         for ins,seg in split_inside(pts):
             if not ins:
                 # 밖으로 나가는 길: 경계에서 30m만 남겨 바리케이드 자리로 (차는 못 감)
-                if seg and inside(seg[0]) or (seg and clip_seg(seg[0],seg[-1]) is None and not any(inside(q) for q in seg)):
-                    pass
                 if len(seg)>=2:
                     # 경계에 닿은 쪽 끝부터 30m
-                    a_on=any(abs(seg[0][0]-c)<2 for c in(BX0,BX1)) or any(abs(seg[0][1]-c)<2 for c in(BZ0,BZ1))
-                    b_on=any(abs(seg[-1][0]-c)<2 for c in(BX0,BX1)) or any(abs(seg[-1][1]-c)<2 for c in(BZ0,BZ1))
+                    a_on=tuple(seg[0]) in CLIP
+                    b_on=tuple(seg[-1]) in CLIP
+                    if a_on and b_on: continue   # 경계를 따라 들락날락하는 길: 바리케이드 안 만듦
                     if a_on: stub=trim(seg,300)
                     elif b_on: stub=trim(seg[::-1],300)[::-1]
                     else: continue
@@ -114,7 +137,7 @@ for fn in sorted(glob.glob(RAW+'/batiment_*.json')):
         if abs(q[0]-rr[-1][0])+abs(q[1]-rr[-1][1])>4: rr.append(q)
       if len(rr)<3: continue
       cx=sum(q[0] for q in rr)/len(rr);cz=sum(q[1] for q in rr)/len(rr)
-      if not (BX0-1100<=cx<=BX1+1100 and BZ0-1100<=cz<=BZ1+1100): continue
+      if not in_city((cx,cz)): continue
       nat=p['nature'];h=p['hauteur'] or (p['nombre_d_etages'] or 0)*3.2 or 9
       code={'Eglise':1,'Chapelle':1,'Monument':2,'Arc de triomphe':3,'Tour, donjon':4}.get(nat,0)
       if code==4 and abs(cx-E0[0])<1500 and abs(cz-E0[1])<1500: continue
@@ -127,11 +150,13 @@ for fn in sorted(glob.glob(RAW+'/zone_de_vegetation_*.json')):
       ring=[P(c) for c in poly[0]][:-1]
       if len(ring)<3: continue
       cx=sum(q[0] for q in ring)/len(ring);cz=sum(q[1] for q in ring)/len(ring)
+      if not in_city((cx,cz)): continue
       tiles[key(cx,cz)]['v'].append([v for q in ring for v in q])
 water=[]
 for f in json.load(open(RAW+'/surface_hydrographique_0.json'))['features']:
   g=f['geometry'];polys=g['coordinates'] if g['type']=='MultiPolygon' else [g['coordinates']]
-  for poly in polys: water.append([[v for c in r for v in P(c)] for r in poly])
+  for poly in polys:
+    if any(in_city(P(c)) for c in poly[0]): water.append([[v for c in r for v in P(c)] for r in poly])
 os.makedirs(OUT+'/tiles',exist_ok=True)
 for fn in glob.glob(OUT+'/tiles/*.json'): os.remove(fn)
 idx={}
@@ -140,7 +165,7 @@ for (i,j),t in tiles.items():
 D={'origin':[lon0,lat0],'rot':0,'box':[BX0,BZ0,BX1,BZ1],'curb':[BX0-60,BZ0-60,BX1+60,BZ1+60],'names':names,
    'nodes':[v for q in nodes for v in q],'edges':edges,'plaza':plaza,'park':park,'bld':[],
    'water':water,'tile':T,'tiles':idx,'eiffel':list(E0)}
-js='/* 파리 중심부 실제 지도 (개선문·에펠탑 ~ 루브르·노트르담). 출처: IGN BD TOPO (Etalab 2.0). 좌표 단위 0.1m, 북쪽이 -z. 건물은 tiles/ 칸 파일 */\nwindow.CITY_MAP='+json.dumps(D,separators=(',',':'),ensure_ascii=False)+';\n'
+js='/* 파리 실제 지도 (받은 범위, commune.json이 있으면 파리 시 경계 안). 출처: IGN BD TOPO (Etalab 2.0). 좌표 단위 0.1m, 북쪽이 -z. 건물은 tiles/ 칸 파일 */\nwindow.CITY_MAP='+json.dumps(D,separators=(',',':'),ensure_ascii=False)+';\n'
 open(OUT+'/map.js','w').write(js)
 de=[e for e in edges if e[6]]
 print('nodes',len(nodes),'edges',len(edges),'drive',len(de),'park paths',len(park),'names',len(names),'tiles',len(idx),'map.js KB',len(js)//1024)

@@ -127,6 +127,9 @@
   - `stream_test_phone.html`: 휴대폰 시험판(칸 파일은 `tiles/`에 두고 함께 올린다), `stream_test_view.html` + `stream_test_run.js`: 스크린샷·측정용
 - 파리판 게임(2026-12-03, 작업 브랜치에만 있음. 사이트에 올리는 것은 사용자 승인 전):
   - `paris/index.html`은 손으로 고치지 않는다. `python3 tools/paris/make_paris_game.py`가 맨해튼 `index.html`을 읽어 만든다. 맨해튼 쪽에서 차·버튼·인물을 고친 뒤 다시 돌리면 파리판에 반영된다. 맞출 곳을 못 찾으면 어느 줄인지 알려 주고 멈춘다
+  - 범위(2026-12-03): 파리 시내 전체(시 경계선 안, 약 105km², 불로뉴·뱅센 숲 포함). 받기: `BOX=48.8150,2.2240,48.9030,2.4700 bash tools/paris/fetch_bdtopo.sh 받을폴더`(약 530MB, 시 경계선 commune.json도 받음). 지도 만들기는 경계선 안쪽 40m까지만 쓰고, 경계 밖으로 나가는 길은 30m만 남겨 바리케이드 자리로(292곳)
+  - 크기: map.js 2.1MB(gzip 0.8MB), 차도 21,483구간, 교차로 16,522개, 칸 472개(21MB). 같은 PC에서 첫 화면까지 파리 1.6초(맨해튼 4.9초), 3~6km 길 찾기 8~22ms, 한 장면 83ms(중심부만일 때와 같음)
+  - 파리 소품 시안(사용자 승인 전): `PARIS_PROPS=1 OUT=paris/props.html python3 tools/paris/make_paris_game.py`로 `paris/props.html`을 따로 만든다. 파란 법랑 거리 이름판(모퉁이 건물 벽), 짙은 초록 낮은 신호등, 갈색 말뚝, 기마르 메트로 입구, 모리스 기둥, 프랑스어 상점 간판(OUVERT). 승인되면 기본을 켜고 props.html은 지운다
   - 도시 자료는 맨해튼과 같은 꼴로 `cities/paris/`에 있다: `city.js`(window.CITY: 이름·시간대·날씨 좌표·소개 문구·저장 키 id 등, 손으로 씀), `map.js`(window.CITY_MAP, 도로 그래프 전체 271KB, 교차로 2,930개, 차도 3,744구간, 거리 이름 897개), `tiles/`(500m 칸 74개, 건물·녹지). 지도는 `python3 tools/paris/build_game_map.py 받은폴더 cities/paris`로 만든다. 게임 화면은 그대로 `paris/index.html`(주소 /nightdrive/paris/)
   - 칸 단위로 만들고 지우는 것: 도로 바닥·차선, 건물(상점 포함), 가로수, 가로등, 거리 소품. 차 주변 560m 안을 만들고 720m 밖은 지운다. 칸 자료는 1000m 안을 받고 1300m 밖은 버린다. 칸 하나를 여러 장면에 나눠 만든다(한 장면에 7ms까지)
   - 미니맵은 차 주변 1.4km만 그리고 300m 넘게 움직이면 다시 그린다. 다른 차·행인·미션 자리는 차 주변 450m 안의 도로에서 고른다
