@@ -642,7 +642,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const wrapA=a=>{if(!isFinite(a))return 0;if(a>Math.PI||a<-Math.PI)a-=Math.PI*2*Math.round(a/(Math.PI*2));return a};   // 값이 엉뚱해도 끝없이 돌지 않게
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 /* 도시 설정(cities/<도시>/city.js)으로 시작 화면 글자 채우기 */
-const VERSION='0.53';
+const VERSION='0.54';
 document.title='City Arcade: '+CITY.name;
 $('#ver').textContent=CITY.label+' · PROTOTYPE '+VERSION;$('#eyebrow').textContent=CITY.name+' stage';$('#goalTxt').textContent=$('#goalTop').textContent=fmt(CITY.goal);$('#blurb').textContent=CITY.blurb;$('#credit').textContent=CITY.credit;
 if(window.CITY_NOTE){const n=document.createElement('p');n.className='note';n.id='cityNote';n.textContent=window.CITY_NOTE;$('#start').before(n)}
@@ -3429,11 +3429,17 @@ $('#howClose').addEventListener('click',()=>{$('#howPanel').hidden=true});
  $('#tapStart').addEventListener('click',open);
  $('#cpBack').addEventListener('click',()=>{$('#cityPanel').hidden=true});
  $('#title').addEventListener('click',ev=>{if(ev.target.closest('button,a,#howPanel,#cityPanel,#saved'))return;open()});   // 오락실처럼 화면 아무 데나 눌러도
- $('#start').addEventListener('click',ev=>{if(sel===CITY.id)return;ev.stopImmediatePropagation();const c=L.find(x=>x.id===sel);if(c)location.href=c.url},true);   // 다른 도시면 출발 대신 그 주소로
+ $('#start').addEventListener('click',ev=>{if(sel===CITY.id)return;ev.stopImmediatePropagation();const c=L.find(x=>x.id===sel);if(c)location.href=c.url+(c.url.includes('?')?'&':'?')+'go=1'},true);   // 다른 도시면 출발 대신 그 주소로(go=1: 가서 바로 출발)
 }
 $('#start').addEventListener('click',()=>{if(running)return;goFullscreen();if(!AC)initAudio();$('#title').hidden=true;showLoading(startGame)});
 {let r=null;try{r=JSON.parse(sessionStorage.getItem(CITY.resumeKey||'md-resume')||'null');sessionStorage.removeItem(CITY.resumeKey||'md-resume')}catch(e){}
  boot(r&&Date.now()-r.t<60000?{cash:r.cash,running:true}:{})}
+// 도시 고르기에서 넘어온 경우(?go=1): 첫 화면과 고르기 창을 건너뛰고 바로 출발. 새로 고침하면 첫 화면이 나오게 주소에서 go를 지운다
+if(QS.get('go')==='1'&&!running){try{const u=new URL(location.href);u.searchParams.delete('go');history.replaceState(null,'',u.pathname+u.search+u.hash)}catch(e){}
+  $('#title').hidden=true;showLoading(startGame);
+  // 누르지 않고 시작해서 소리·전체화면은 브라우저가 막는다. 첫 터치에서 켠다
+  const wake=()=>{removeEventListener('pointerdown',wake,true);removeEventListener('keydown',wake,true);goFullscreen();if(AC)AC.resume()};
+  addEventListener('pointerdown',wake,true);addEventListener('keydown',wake,true)}
 })();
 </script>
 
