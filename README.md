@@ -1,4 +1,6 @@
-# 맨해튼 드라이브 (Manhattan Drive)
+# 시티 아케이드 (City Arcade)
+
+실제 도시 거리를 현지 시간과 날씨 그대로 달리는 게임입니다. 첫 도시는 맨해튼이고, 다른 도시로 넓혀 갈 예정입니다.
 
 실제 맨해튼 미드타운 거리를 뉴욕 현지 시간과 날씨 그대로 달리고 걷는 오픈월드 배달·추격 게임 프로토타입입니다. 설치 없이 브라우저에서 실행됩니다.
 
@@ -8,12 +10,10 @@
 ## 구성
 
 - `index.html`: 게임 전체 (화면, 도시, 차량, 미션)
-- `crew/`: 인물 모델과 동작, 그림 파일
 - `lib/`: three.js r128과 GLTFLoader
 - `docs/HANDOFF.md`: 현재 상태와 남은 할 일
 - `tools/`: 영상, 인물, 시험용 스크립트 (게임 실행에는 쓰이지 않음)
 
 ## 라이선스 표시
 
-- 인물 모델과 동작: Microsoft Rocketbox Avatar Library, MIT License, © 2020 Microsoft (`crew/ROCKETBOX-LICENSE.md`). 얼굴과 옷 그림은 수정했습니다.
 - three.js: MIT License (`lib/THREE-LICENSE`)

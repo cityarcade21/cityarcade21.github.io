@@ -1,11 +1,11 @@
-# 인수인계 문서 (맨해튼 드라이브)
+# 인수인계 문서 (시티 아케이드)
 
 새 대화에서 이 프로젝트를 이어 갈 때 먼저 읽는 문서입니다. 작업 규칙은 저장소 맨 위의 `CLAUDE.md`에 있습니다.
 
 ## 지금 상태
 
 - 실행 주소: https://trimarrai.github.io/nightdrive/
-- 버전 표기: PROTOTYPE 0.27 (시작 화면 맨 위 작은 글씨)
+- 버전 표기: MANHATTAN · PROTOTYPE 0.28 (시작 화면 맨 위 작은 글씨. 앞의 MANHATTAN은 지금 도시 이름)
 - 배포 방식: GitHub Pages, `main` 브랜치의 `/(root)`. `main`에 올리면 1분쯤 뒤 사이트에 반영된다.
 - 게임 글자는 모두 영어다. 이 문서, `README.md`, `CLAUDE.md`는 한글이다.
 
@@ -74,11 +74,19 @@
 - 문서 고치기(사용자 선택): 인수인계 문서는 큰 변화가 있을 때만 몰아서 고친다. 작은 조정은 개선 기록(docs/CHANGELOG.md)에 한 줄만 쌓는다
 - 미리보기는 스크린샷으로만 보여 준다. 영상은 만들지 않는다(사용자 요청)
 
-- 게임 이름은 "맨해튼 드라이브 / Manhattan Drive"(0.19부터, 사용자 요청). 예전 이름(솔마레 나이트 런, 맨해튼 나이트 런, 맨해튼 나이트 드라이브)은 쓰지 않는다. 저장소와 주소(nightdrive)는 그대로
+- 게임 이름은 "시티 아케이드 / City Arcade"(0.27부터, 사용자 요청). 맨해튼 말고 다른 도시로도 넓힐 예정이라 도시 이름을 뺐다. 도시는 부제로 붙인다(시작 화면 맨 위 MANHATTAN, 탭 이름 City Arcade: Manhattan). 제목 아래 한 줄은 DRIVE THE REAL CITY(분홍)
+  - 예전 이름(솔마레 나이트 런, 맨해튼 나이트 런, 맨해튼 나이트 드라이브, 맨해튼 드라이브)은 쓰지 않는다
+  - 찾아본 것(2026-12-02): "City Arcade"라는 게임은 안 보였다(비슷한 것: 오락실 운영 게임 City Of Arcade). "City Drive"는 같은 이름의 운전 게임이 여럿이라 뺐다
 - 안경과 선글라스는 쓰지 않는다
 - 영상 자막은 영어. 음악은 직접 만든 전자음(사용자가 괜찮다고 함)
 
 ## 남은 할 일 (사용자가 아직 고르지 않은 것)
+
+- 주소 옮기기 (사용자가 정함, 아직 안 함): GitHub 조직 cityarcade21을 만들어 저장소를 넘기고, 저장소 이름을 cityarcade21.github.io로 바꿔 https://cityarcade21.github.io/ 로 연다. 새 계정이 아니라 조직이다(무료 계정은 한 사람에 하나라는 GitHub 약관 때문). 나중에 새 계정으로 옮길 수도 있다: 조직 이름을 바꿔 cityarcade21을 비우고, 그 이름으로 계정을 만들어 저장소를 넘기면 주소가 같다(이름이 바로 풀리는지는 확실하지 않음)
+  - 순서: 조직 만들기 → nightdrive 저장소를 조직으로 Transfer → 이름을 cityarcade21.github.io로 → Settings → Pages에서 main, /(root) → 조직에 Claude GitHub 앱 설치 → 새 세션은 새 저장소를 골라 연다
+  - 옮긴 뒤 할 일: trimarrai 계정에 nightdrive 저장소를 새로 만들어 새 주소로 넘겨 주는 한 장짜리 페이지 올리기, CLAUDE.md·이 문서·README·tools/tests/live4.js의 주소 바꾸기
+  - 옮기면 예전 주소에 저장된 돈은 넘어가지 않는다(주소 앞부분이 바뀌면 브라우저가 다른 사이트로 봄)
+  - cityarcade 계정 이름은 이미 다른 사람이 쓰고 있어서 cityarcade.github.io는 못 쓴다
 
 - 릴스 영상 끝 문구가 "COMING SOON"이다. 게임은 이미 열려 있으므로 "PLAY NOW"로 바꾸면 캡션과 맞는다
 - `gh-pages` 브랜치가 남아 있다. 쓰이지 않으며 지워도 사이트에 영향이 없다
