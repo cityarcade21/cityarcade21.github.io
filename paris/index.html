@@ -305,7 +305,7 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 </div>
 <div id="title" class="over">
   <div class="card">
-    <div class="eyebrow" id="eyebrow">MANHATTAN · PROTOTYPE 0.40</div>
+    <div class="eyebrow" id="eyebrow">MANHATTAN · PROTOTYPE 0.45</div>
     <h1>City Arcade</h1>
     <div class="sub">Drive the real city</div>
     <p class="tag">Kay and Jake are driving one old blue convertible around the world's cities. Every city pays for the next one: earn <span id="goalTxt">$20,000</span> here to move on. <span id="blurb">Real Midtown streets, live New York time and weather.</span> Drive to the dot on the minimap to start a job. Deliveries, door drop-offs, street races and police escapes take turns. Lose the cops and your wanted stars drop one by one.</p>
@@ -576,7 +576,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const wrapA=a=>{if(!isFinite(a))return 0;if(a>Math.PI||a<-Math.PI)a-=Math.PI*2*Math.round(a/(Math.PI*2));return a};   // 값이 엉뚱해도 끝없이 돌지 않게
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 /* 도시 설정(cities/<도시>/city.js)으로 시작 화면 글자 채우기 */
-const VERSION='0.40';
+const VERSION='0.45';
 document.title='City Arcade: '+CITY.name;
 $('#eyebrow').textContent=CITY.label+' · TEST BUILD · BASED ON '+VERSION;$('#goalTxt').textContent=fmt(CITY.goal);$('#blurb').textContent=CITY.blurb;$('#credit').textContent=CITY.credit;
 if(window.CITY_NOTE){const n=document.createElement('p');n.className='note';n.id='cityNote';n.textContent=window.CITY_NOTE;$('#start').before(n)}
@@ -584,11 +584,20 @@ if(window.CITY_NOTE){const n=document.createElement('p');n.className='note';n.id
 /* ---------- 도시 규격: 실제 맨해튼 미드타운 (cities/manhattan/map.js, NYC Open Data) ----------
    8번가~5번가, 42번가~센트럴 파크 사우스. 애비뉴가 화면 세로(z)로 서도록 28.9도 돌렸다. 북쪽이 -z */
 const MT=window.CITY_MAP;
-const LL=(lon,lat)=>[(lon-MT.origin[0])*111320*Math.cos(MT.origin[1]*Math.PI/180),-(lat-MT.origin[1])*110574];
-// 도시마다 켜고 끄는 기능(city.js의 features). 적지 않은 것은 켜진 것으로 본다. map.js에 없는 항목(plaza, park, parkPoly, water)은 비어 있는 것으로 본다
-//  plaza: 타임스스퀘어(브로드웨이 보행 광장 가운데, 전광판, 행인 몰림)  park: 센트럴 파크(경계 잔디, 돌담, 숲)  landmarks: 명소 목록(미니맵 이름, 특별한 건물 모양)
+/* 도시마다 켜고 끄는 기능 (cities/<도시>/city.js의 features). 꺼진 기능은 자료를 비워 두면 관련 코드가 아무것도 하지 않는다.
+   plaza: 보행 광장(타임스스퀘어: 분홍 바닥, 전광판, 붐빔)  park: 공원(경계, 돌담과 입구, 산책로, 나무)  landmarks: 명소 모양·간판·이름표
+   시험용: 주소에 ?nofeat=park,plaza,landmarks */
 const FEAT=Object.assign({plaza:true,park:true,landmarks:true},CITY.features||{});
-for(const k of ['plaza','park','parkPoly','water'])if(!MT[k])MT[k]=[];
+try{for(const k of (new URLSearchParams(location.search).get('nofeat')||'').split(','))if(k in FEAT)FEAT[k]=false}catch(e){}
+if(!FEAT.plaza||!MT.plaza)MT.plaza=[];
+if(!FEAT.park||!MT.park||!MT.parkPoly){MT.park=[];MT.parkPoly=[]}
+if(!MT.water)MT.water=[];
+/* 경위도 → 게임 좌표(m, 북쪽 -z). LL(lon,lat)은 [x,z]를 돌려준다 (ENGINE_PLAN 4단계)
+   기준은 city.js의 geo{lon,lat,rot,off}. 없으면 map.js의 origin(경위도)과 rot를 쓰고 옮김은 0 (파리)
+   맨해튼은 map.js origin이 [0,0]이라 city.js에 geo를 적는다(28.91도 돌리고 x-67, z+72 옮긴 지도) */
+const GEO=CITY.geo||{lon:MT.origin[0],lat:MT.origin[1],rot:MT.rot||0,off:[0,0]};
+const LL=(()=>{const kx=111320*Math.cos(GEO.lat*Math.PI/180),ky=110574,t=-(GEO.rot||0)*Math.PI/180,c=Math.cos(t),sn=Math.sin(t),o=GEO.off||[0,0];
+  return (lon,lat)=>{const x=(lon-GEO.lon)*kx,z=-(lat-GEO.lat)*ky;return [x*c-z*sn+o[0],x*sn+z*c+o[1]]}})();
 const BOX={x0:MT.box[0]/10,z0:MT.box[1]/10,x1:MT.box[2]/10,z1:MT.box[3]/10};       // 경계 도로 중심선
 const CURB={x0:MT.curb[0]/10,z0:MT.curb[1]/10,x1:MT.curb[2]/10,z1:MT.curb[3]/10};   // 경계 도로 바깥쪽 연석
 const XMIN=CURB.x0+1.35, XMAX=CURB.x1-1.35, ZMIN=CURB.z0+1.35, ZMAX=CURB.z1-1.35;
@@ -601,7 +610,8 @@ const EDGES=MT.edges.map((r,k)=>{const A=NODES[r[0]],B=NODES[r[1]],pts=[[A.x,A.z
   const e={id:k,a:r[0],b:r[1],w:r[2]/10,hw:r[2]/20,ow:!!r[3],name:NAMES[r[4]],cls:r[5],drive:!!r[6],pts,cum,len:cum[cum.length-1]};
   A.e.push(e);B.e.push(e);if(e.drive){A.de.push(e);B.de.push(e)}return e});
 const DEDGES=EDGES.filter(e=>e.drive), DNODES=NODES.filter(n=>n.de.length);
-const TSZ=MT.tile/10,TKEY=(x,z)=>Math.floor(x/TSZ)+','+Math.floor(z/TSZ);
+// 칸 열쇠: map.js에 tile(칸 크기, 0.1m)이 있으면 길·교차로·공원 길에 칸 열쇠를 단다. 없으면(맨해튼) 모두 'all'
+const TSZ=MT.tile?MT.tile/10:0,TKEY=(x,z)=>TSZ?Math.floor(x/TSZ)+','+Math.floor(z/TSZ):'all';
 for(const e of EDGES){const m=edgeAt(e,e.len/2);e.mid=m;e.tk=TKEY(m.x,m.z)}for(const n of NODES)n.tk=TKEY(n.x,n.z);
 const DLEN=DEDGES.reduce((a,e)=>a+e.len,0);
 const polyOf=r=>{const o=[];for(let i=0;i<r.length;i+=2)o.push([r[i]/10,r[i+1]/10]);return o};
@@ -611,7 +621,8 @@ const PARKP=MT.park.map(r=>({w:r[0]/10,name:NAMES[r[1]],pts:polyOf(r.slice(2))})
 for(const p of PARKP){const q=p.pts[p.pts.length>>1];p.tk=TKEY(q[0],q[1])}
 const BLDS=MT.bld.map(r=>({h:r[0]/10,pts:polyOf(r.slice(1))}));
 // 타임스스퀘어: 브로드웨이 보행 광장의 가운데
-const TSQ=(()=>{if(!FEAT.plaza)return null;let x=0,z=0,n=0,z0=1e9,z1=-1e9;for(const p of PLAZAS)if(p.name==='BROADWAY')for(const q of p.pts){x+=q[0];z+=q[1];n++;z0=Math.min(z0,q[1]);z1=Math.max(z1,q[1])}return n?{x:x/n,z:z/n,z0,z1}:null})();   // 없으면 null
+const TSQ=(()=>{let x=0,z=0,n=0,z0=1e9,z1=-1e9;for(const p of PLAZAS)if(p.name==='BROADWAY')for(const q of p.pts){x+=q[0];z+=q[1];n++;z0=Math.min(z0,q[1]);z1=Math.max(z1,q[1])}return n?{x:x/n,z:z/n,z0,z1}:{x:1e6,z:1e6,z0:1e6,z1:1e6}})();
+if(!(TSQ.x===TSQ.x))Object.assign(TSQ,{x:1e6,z:1e6,z0:1e6,z1:1e6,none:true});   // 광장이 없는 도시: 멀리 치워 관련 기능(붐빔, 전광판)이 모두 꺼짐
 function edgeAt(e,s){ // a→b 방향으로 s만큼 간 지점과 그 방향
   s=s<0?0:s>e.len?e.len:s;let i=1;while(i<e.pts.length-1&&e.cum[i]<s)i++;
   const p=e.pts[i-1],q=e.pts[i],L=(e.cum[i]-e.cum[i-1])||1,t=(s-e.cum[i-1])/L;
@@ -637,6 +648,7 @@ function roadDepth(Q,x,z,out){ // 가장 깊이 들어가 있는 도로 띠 기�
   out.d=best;out.nx=bx;out.nz=bz;out.e=be;return out;
 }
 // 건물 윤곽: 걷는 사람 충돌과 배치 판단용
+/* 건물 찾기 표(30m 칸). 칸 불러오기를 하는 도시는 칸이 들어오고 나갈 때 bldAdd·bldRemove로 더하고 뺀다(ENGINE_PLAN 5단계) */
 const BLD_H=new Map(),BLD_K=(i,j)=>(i+4000)*8000+(j+4000),BLD_E=[];
 function bldCells(b,f){const cell=30;for(let i=Math.floor((b.bb[0]-1)/cell);i<=Math.floor((b.bb[2]+1)/cell);i++)for(let j=Math.floor((b.bb[1]-1)/cell);j<=Math.floor((b.bb[3]+1)/cell);j++)f(BLD_K(i,j))}
 function bldAdd(b){let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(const p of b.pts){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1])}b.bb=[x0,z0,x1,z1];
@@ -672,7 +684,7 @@ const DPR=Math.min(window.devicePixelRatio||1,1.5);
 renderer.setPixelRatio(DPR);
 const aniso=Math.min(8,renderer.capabilities.getMaxAnisotropy());
 const scene=new THREE.Scene();
-let CUR=scene,CURK=null;
+let CUR=scene,CURK=null;   // 물체를 붙일 곳과 그 칸 열쇠. 칸 불러오기를 하는 도시는 칸을 만드는 동안 칸 그룹을 가리킨다. 아니면 늘 scene
 scene.background=new THREE.Color(0x2a1a4a);
 scene.fog=new THREE.Fog(0x4a2f62,70,330);
 const camera=new THREE.PerspectiveCamera(62,1,0.5,1600);
@@ -968,11 +980,10 @@ function landmark(kind,cx,cz,bx0,bz0,bx1,bz1){
   }
 }
 /* ---------- 주요 건물(실제 위치). 미니맵 이름표, 건물 간판, 특별한 모양 ---------- */
-const LANDMARKS=[
-  ['ARC DE TRIOMPHE',2.29502,48.87378,{big:1}],['EIFFEL TOWER',2.29452,48.85826,{big:1}],['LOUVRE',2.3376,48.8606,{big:1}],['NOTRE-DAME',2.3499,48.8530,{big:1}],
-  ['PLACE DE LA CONCORDE',2.3212,48.8656,{mm:'CONCORDE'}],['GRAND PALAIS',2.3125,48.8661,{}],['LES INVALIDES',2.3125,48.8556,{mm:'INVALIDES'}],['MADELEINE',2.3245,48.8700,{}],
-  ["OPÉRA GARNIER",2.3317,48.8720,{mm:'OPÉRA'}],['TUILERIES',2.3270,48.8635,{park:1,big:1}],['CHAMPS-ÉLYSÉES',2.3070,48.8698,{}],["MUSÉE D'ORSAY",2.3266,48.8600,{mm:'ORSAY'}],
-  ['TROCADÉRO',2.2890,48.8620,{}],['PONT NEUF',2.3413,48.8571,{}],['PALAIS ROYAL',2.3372,48.8637,{}]].map(([n,lo,la,o])=>{const [x,z]=LL(lo,la);return Object.assign({n,x,z},o)});
+/* 명소 목록은 city.js의 landmarks (ENGINE_PLAN 6단계 일부). 자리는 lon·lat(경위도) 또는 x·z(게임 좌표, m), plaza:1이면 광장 가운데.
+   나머지 값: big(큰 이름표, 건물에 안 붙임) mm(미니맵 짧은 이름) park(공원 안) sign·sub·st·blade·mat(간판과 모양) cathedral·dakota·fountain·ball(특별한 모양) */
+const LANDMARKS=(FEAT.landmarks&&CITY.landmarks||[]).map(o=>{const l=Object.assign({},o);
+  if(l.plaza){if(TSQ.none)return null;l.x=TSQ.x;l.z=TSQ.z;delete l.plaza}else if(l.lon!=null){[l.x,l.z]=LL(l.lon,l.lat)}return l}).filter(Boolean);
 for(const lm of LANDMARKS){if(lm.big&&!lm.ball)continue;let best=null;for(const r of [0,6,14,26,40]){best=inBuilding(lm.x,lm.z,r);if(best)break}   // 가장 가까운 건물(윤곽 기준)
   if(best){lm.b=best;best.lm=lm}}
 // 성당 돌벽: 회색 돌 블록과 뾰족한 아치 창 (창은 안쪽 불빛으로 은은하게)
@@ -989,7 +1000,7 @@ const spireMat=new THREE.MeshLambertMaterial({color:0x6a6470,emissive:0x141018})
 /* ---------- 실제 건물: 윤곽을 높이만큼 세우고, 도로 쪽 면에 상점·간판·전광판 ---------- */
 const _road={d:0,nx:0,nz:0,e:null};
 const facesRoad=(x,z,nx,nz,dist)=>roadDepth(ROAD_Q,x+nx*dist,z+nz*dist,_road).d>0;
-const nearTS=(x,z)=>{if(!TSQ||z<TSQ.z0-25||z>TSQ.z1+12)return false;for(const p of PLAZAS){if(p.name!=='BROADWAY')continue;for(let i=1;i<p.pts.length;i++){const a=p.pts[i-1],b=p.pts[i],dx=b[0]-a[0],dz=b[1]-a[1],L2=dx*dx+dz*dz||1;let t=((x-a[0])*dx+(z-a[1])*dz)/L2;t=t<0?0:t>1?1:t;if(Math.hypot(a[0]+dx*t-x,a[1]+dz*t-z)<48)return true}}return false};
+const nearTS=(x,z)=>{if(z<TSQ.z0-25||z>TSQ.z1+12)return false;for(const p of PLAZAS){if(p.name!=='BROADWAY')continue;for(let i=1;i<p.pts.length;i++){const a=p.pts[i-1],b=p.pts[i],dx=b[0]-a[0],dz=b[1]-a[1],L2=dx*dx+dz*dz||1;let t=((x-a[0])*dx+(z-a[1])*dz)/L2;t=t<0?0:t>1?1:t;if(Math.hypot(a[0]+dx*t-x,a[1]+dz*t-z)<48)return true}}return false};
 const placeOnFace=(o,mx,mz,nx,nz,out,y)=>{o.position.set(mx+nx*out,y,mz+nz*out);o.rotation.y=Math.atan2(nx,nz);CUR.add(o);return o};
 const SPILL=[];
 // 주요 건물 간판: 도로를 향한 가장 긴 벽에 붙인다
@@ -2337,9 +2348,7 @@ const police=[],traffic=[];
 /* 도로 그래프 도우미 */
 // 차가 많은 곳과 적은 곳: 180m 칸마다 붐비는 정도를 정하고, 애비뉴와 타임스스퀘어 근처는 더 붐빈다
 const WSUM=(()=>{const rnd=mulberry32(77),cell=new Map(),cd=(x,z)=>{const k=Math.floor(x/180)+':'+Math.floor(z/180);if(!cell.has(k))cell.set(k,.2+rnd()*1.8);return cell.get(k)};let s=0;
-  for(const e of DEDGES){const m=edgeAt(e,e.len/2);e.wt=e.len*cd(m.x,m.z)*(e.cls<=1?1.5:1)*(TSQ&&Math.hypot(m.x-TSQ.x,m.z-TSQ.z)<220?1.7:1);s+=e.wt}return s})();
-const START_EDGE=(()=>{let b=null,bd=1e18;for(const e of DEDGES){if(e.cls>1||e.len<60)continue;const m=edgeAt(e,e.len/2),d=m.x*m.x+m.z*m.z;if(d<bd){bd=d;b=e}}return b||DEDGES[0]})();   // 타임스스퀘어가 없는 도시: 지도 원점에서 가장 가까운 큰길
-const TITLE_AT=(()=>{const m=edgeAt(START_EDGE,START_EDGE.len/2);return {x:m.x,z:m.z}})();
+  for(const e of DEDGES){const m=edgeAt(e,e.len/2);e.wt=e.len*cd(m.x,m.z)*(e.cls<=1?1.5:1)*(Math.hypot(m.x-TSQ.x,m.z-TSQ.z)<220?1.7:1);s+=e.wt}return s})();
 let NEAR_E=null,NEAR_T=-1e9,NEAR_S=0;
 function randEdge(){const now=performance.now();if(!NEAR_E||now-NEAR_T>1500){NEAR_T=now;const c=(typeof act!=='undefined'&&act)||player,cx=c.x,cz=c.z;
   NEAR_E=DEDGES.filter(e=>Math.abs(e.mid.x-cx)<450&&Math.abs(e.mid.z-cz)<450);if(NEAR_E.length<5)NEAR_E=DEDGES;NEAR_S=NEAR_E.reduce((a,e)=>a+e.wt,0)}
@@ -2533,7 +2542,7 @@ function setupStalls(){
 }
 
 /* ---------- 거리의 사람들: 보도를 걷고, 가끔 무단횡단하고, 차에 치이면 쓰러진다 ---------- */
-const PED_N=90,peds=[],TS_EDGES=!TSQ?[]:EDGES.filter(e=>{const m=edgeAt(e,e.len/2);return Math.hypot(m.x-TSQ.x,m.z-TSQ.z)<230});
+const PED_N=90,peds=[],TS_EDGES=EDGES.filter(e=>{const m=edgeAt(e,e.len/2);return Math.hypot(m.x-TSQ.x,m.z-TSQ.z)<230});
 // 밤에 사람이 어둠에 묻히지 않게: 옷 색 그대로 은은하게 스스로 밝힌다(밤일수록 세게)
 const PED_GLOW={value:0};const pedMat=new THREE.MeshLambertMaterial({color:0xffffff});
 pedMat.onBeforeCompile=sh=>{sh.uniforms.uGlow=PED_GLOW;sh.fragmentShader='uniform float uGlow;\n'+sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += diffuseColor.rgb * uGlow;')};
@@ -2622,6 +2631,152 @@ function updatePeds(dt){
     part(PED.armL,-.29,1.44,0,fl&&q.up?2.6:fi?-.6-jab*1.4:-sw*.8);part(PED.armR,.29,1.44,0,fl&&q.up?2.8:fi?-.6-jab2*1.4:sw*.8)}   // 도망칠 땐 팔을 머리 위로, 싸울 땐 주먹을 번갈아
   for(const m of Object.values(PED))m.instanceMatrix.needsUpdate=true;
 }
+/* ---------- 센트럴 파크 사람들: 산책, 조깅, 개 산책, 벤치, 마차, 노점(솜사탕·핫도그·풍선), 거리 공연(바이올린·저글링·화가) ---------- */
+const PARKLIFE=(()=>{
+  const lane=p=>{const c=cumOf(p.pts);return {p,c,L:c[c.length-1]}};
+  const at=(l,s)=>{const c=l.c,pts=l.p.pts;s=clamp(s,0,l.L);let i=1;while(i<c.length-1&&c[i]<s)i++;const a=pts[i-1],b=pts[i],seg=(c[i]-c[i-1])||1,t=(s-c[i-1])/seg,dx=(b[0]-a[0])/seg,dz=(b[1]-a[1])/seg;return {x:a[0]+(b[0]-a[0])*t,z:a[1]+(b[1]-a[1])*t,dx,dz}};
+  const ok=(x,z,pad)=>inPark(x,z)&&!inWater(x,z)&&!inBuilding(x,z,pad||.5)&&z>VIEW.z0+4;
+  const WALKS=PARKP.filter(p=>!/DR|EXIT/.test(p.name)).map(lane).filter(l=>l.L>4),DRIVES=PARKP.filter(p=>/ DR$/.test(p.name)).map(lane).filter(l=>l.L>4);
+  if(!WALKS.length)return {update(){},carts:[],live:[],stats:()=>({})};   // 공원이 없는 도시(features.park 끔): 아무것도 만들지 않는다
+  // 길 끝이 맞닿은 다른 길 찾기(끝점 2m 안)
+  const link=list=>{for(const l of list){l.nx=[[],[]];for(const [k,q] of [[0,l.p.pts[0]],[1,l.p.pts[l.p.pts.length-1]]])for(const o of list){if(o===l)continue;const a=o.p.pts[0],b=o.p.pts[o.p.pts.length-1];
+    if(Math.hypot(a[0]-q[0],a[1]-q[1])<2)l.nx[k].push([o,0]);else if(Math.hypot(b[0]-q[0],b[1]-q[1])<2)l.nx[k].push([o,1])}}};link(WALKS);link(DRIVES);
+  const nextLane=(m)=>{const k=m.dir>0?1:0,opts=m.l.nx[k];if(!opts.length){m.dir=-m.dir;return}const [o,end]=pick(opts,Math.random);m.l=o;m.dir=end===0?1:-1;m.s=end===0?0:o.L};
+  // 재료: 밤에도 보이게 옷 색 그대로 살짝 스스로 밝힘(주인공과 같은 방식)
+  const MC={},L=(c,e)=>{const k=c+'_'+(e||0);if(MC[k])return MC[k];const m=new THREE.MeshLambertMaterial({color:c,emissive:c,emissiveIntensity:.12});if(!e)HERO_MATS.push(m);else m.emissiveIntensity=e;return MC[k]=m};
+  const G=()=>new THREE.Group(),M=(geo,m,par,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x||0,y||0,z||0);par.add(o);return o};
+  const gTorso=new THREE.BoxGeometry(.44,.62,.26).translate(0,.31,0),gHead=new THREE.SphereGeometry(.13,10,8),gLeg=new THREE.BoxGeometry(.15,.84,.17).translate(0,-.42,0),gArm=new THREE.BoxGeometry(.11,.6,.11).translate(0,-.3,0);
+  // 행인과 같은 모양의 사람 한 명(팔다리를 따로 움직일 수 있게)
+  function person(o){const root=G(),hips=G();hips.position.y=o.sit?.47:.86;root.add(hips);
+    M(gTorso,L(o.shirt),hips);const head=M(gHead,L(o.skin),hips,0,.76,0);
+    if(o.hat==='top'){M(new THREE.CylinderGeometry(.11,.11,.2,10),L(0x15151a),head,0,.17,0);M(new THREE.CylinderGeometry(.18,.18,.02,12),L(0x15151a),head,0,.08,0)}
+    else if(o.hat==='cap')M(new THREE.SphereGeometry(.14,10,6,0,Math.PI*2,0,Math.PI*.5),L(o.capC||0xd8323c),head,0,.02,0);
+    else if(o.hat==='beret')M(new THREE.CylinderGeometry(.15,.13,.06,12),L(0x2a2a36),head,.02,.11,0);
+    const legL=G(),legR=G();legL.position.set(-.1,0,0);legR.position.set(.1,0,0);hips.add(legL,legR);
+    if(o.sit){for(const lg of [legL,legR]){M(new THREE.BoxGeometry(.15,.15,.46).translate(0,-.06,.2),L(o.pants),lg);M(new THREE.BoxGeometry(.15,.46,.16).translate(0,-.29,.42),L(o.pants),lg)}}
+    else{M(gLeg,L(o.pants),legL);M(gLeg,L(o.pants),legR)}
+    const armL=G(),armR=G();armL.position.set(-.29,.58,0);armR.position.set(.29,.58,0);hips.add(armL,armR);M(gArm,L(o.shirt),armL);M(gArm,L(o.shirt),armR);
+    return {root,hips,head,legL,legR,armL,armR}}
+  const rc=a=>pick(a,Math.random),outfit=()=>({shirt:rc(CLOTH),pants:rc(PANTS),skin:rc(SKIN)});
+  const ALL=[],live=[];   // ALL: 멀면 숨기는 대상, live: 매 프레임 움직이는 것
+  const put=(obj,x,z,h)=>{obj.position.set(x,0,z);obj.rotation.y=h;scene.add(obj);ALL.push(obj);return obj};
+  // 자리 고르기: 산책로 옆, 다른 자리와 떨어지게
+  const spots=[];const spotOn=(lanes,minW,gap,side)=>{for(let k=0;k<60;k++){const l=rc(lanes);if(l.p.w<minW)continue;const s=rf(2,l.L-2),p=at(l,s),sd=side||(Math.random()<.5?-1:1),o=sd*(l.p.w/2+.9),x=p.x-p.dz*o,z=p.z+p.dx*o;
+    if(!ok(x,z,1)||spots.some(q=>Math.hypot(q[0]-x,q[1]-z)<gap))continue;spots.push([x,z]);return {x,z,fx:p.dz*sd,fz:-p.dx*sd,l,s}}return null};
+  // fx,fz: 자리에서 길 쪽을 보는 방향
+  const face=(fx,fz)=>Math.atan2(fx,fz);
+  // 여러 상자를 한 모양으로 합치기(그리는 횟수를 줄이려고)
+  const merge=parts=>{const pos=[],nor=[];for(const [geo,x,y,z,rx] of parts){const gg=geo.toNonIndexed();if(rx)gg.rotateX(rx);gg.translate(x,y,z);pos.push(...gg.attributes.position.array);nor.push(...gg.attributes.normal.array)}
+    const out=new THREE.BufferGeometry();out.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));out.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));return out};
+  const inst=(geo,mat,n,col)=>{const m=new THREE.InstancedMesh(geo,mat,Math.max(1,n));m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.frustumCulled=false;
+    if(col)m.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(Math.max(1,n)*3).fill(1),3);m.count=0;scene.add(m);return m};   // 색 버퍼는 개수를 0으로 줄이기 전에 만든다
+  const _o=new THREE.Object3D(),_c=new THREE.Object3D(),_m=new THREE.Matrix4();
+  // 벤치: 나무 판자 + 검은 쇠 다리 (벤치 전체가 두 번에 그려진다)
+  const B=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
+  const benchWood=merge([[B(1.7,.04,.12),0,.46,-.16],[B(1.7,.04,.12),0,.46,-.02],[B(1.7,.04,.12),0,.46,.12],[B(1.7,.1,.04),0,.66,-.26,-.12],[B(1.7,.1,.04),0,.82,-.28,-.12]]),
+        benchIron=merge([[B(.06,.46,.5),-.75,.23,-.03],[B(.06,.46,.5),.75,.23,-.03],[B(.06,.5,.05),-.75,.7,-.28],[B(.06,.5,.05),.75,.7,-.28]]);
+  const benches=[];for(let n=0;n<70;n++){const sp=spotOn(WALKS,1.5,9);if(!sp)continue;benches.push({x:sp.x,z:sp.z,h:face(sp.fx,sp.fz)})}
+  {const bw=inst(benchWood,L(0x8a5a32),benches.length),bi=inst(benchIron,L(0x1c1f22),benches.length);benches.forEach((b,i)=>{_o.position.set(b.x,0,b.z);_o.rotation.set(0,b.h,0);_o.updateMatrix();bw.setMatrixAt(i,_o.matrix);bi.setMatrixAt(i,_o.matrix)});bw.count=bi.count=benches.length}
+  // 무리 사람(산책·조깅·개 산책·구경꾼·벤치에 앉은 사람): 행인처럼 부위별 인스턴스. 서 있는 사람과 앉은 사람 두 벌
+  const pedMesh=(n,sit)=>({torso:inst(gTorso,pedMat,n,1),head:inst(gHead,pedMat,n,1),legL:inst(sit?merge([[B(.15,.15,.46),0,-.06,.2],[B(.15,.46,.16),0,-.29,.42]]):gLeg,pedMat,n,1),legR:inst(sit?merge([[B(.15,.15,.46),0,-.06,.2],[B(.15,.46,.16),0,-.29,.42]]):gLeg,pedMat,n,1),armL:inst(gArm,pedMat,n,1),armR:inst(gArm,pedMat,n,1),extra:sit?inst(B(.5,.36,.02),L(0xe8e4d8),n):null,n:0});
+  const STAND=pedMesh(140,false),SIT=pedMesh(80,true);
+  const addCrowd=(set,o)=>{const i=set.n++;const col=(m,c)=>m.setColorAt(i,new THREE.Color(c));const sh=rc(CLOTH),pa=rc(PANTS);col(set.torso,sh);col(set.armL,sh);col(set.armR,sh);col(set.legL,pa);col(set.legR,pa);col(set.head,rc(SKIN));
+    for(const k of ['torso','head','legL','legR','armL','armR'])set[k].count=set.n;return Object.assign({set,i,ph:Math.random()*6,pose:{}},o)};
+  // 한 사람 그리기: 몸 위치·방향과 팔다리 각도
+  const drawCrowd=(q,x,y,z,h,P)=>{const S=q.set,i=q.i,hy=S===SIT?.47:.86;_o.position.set(x,y,z);_o.rotation.set(0,h,0);_o.updateMatrix();
+    const part=(m,px,py,pz,rx,rz)=>{_c.position.set(px,py,pz);_c.rotation.set(rx||0,0,rz||0);_c.updateMatrix();_m.multiplyMatrices(_o.matrix,_c.matrix);m.setMatrixAt(i,_m)};
+    part(S.torso,0,hy,0);part(S.head,0,hy+.76,0,0,P.tilt||0);part(S.legL,-.1,hy,0,P.lL||0);part(S.legR,.1,hy,0,P.lR||0);part(S.armL,-.29,hy+.58,0,P.aL||0,P.zL||0);part(S.armR,.29,hy+.58,0,P.aR||0,P.zR||0);
+    if(S.extra){if(P.paper)part(S.extra,0,hy+.62,.4);else{_m.makeScale(0,0,0);S.extra.setMatrixAt(i,_m)}}};
+  const benchSit=[];for(const bn of benches){if(Math.random()<.42)continue;const n=Math.random()<.3?2:1;for(let i=0;i<n;i++){if(SIT.n>=80)break;const ox=n===2?(i?.4:-.4):rf(-.4,.4),c=Math.cos(bn.h),s2=Math.sin(bn.h);
+    const r=Math.random(),q=addCrowd(SIT,{kind:'sit',x:bn.x+c*ox-s2*.05,z:bn.z-s2*ox-c*.05,h:bn.h,paper:r<.3});q.pose=r<.3?{aL:-1.1,aR:-1.1,zL:-.25,zR:.25,paper:1}:{aL:-.5,aR:-.5};drawCrowd(q,q.x,0,q.z,q.h,q.pose);benchSit.push(q);live.push(q)}}
+  // 산책하는 사람(조깅, 개 산책 섞어서)
+  const DOGS=inst(merge([[B(.22,.22,.55),0,.32,0],[B(.18,.18,.22),0,.46,.33],[B(.06,.22,.06),-.08,.11,.2],[B(.06,.22,.06),.08,.11,.2],[B(.06,.22,.06),-.08,.11,-.2],[B(.06,.22,.06),.08,.11,-.2],[B(.04,.04,.22),0,.45,-.36,-.6]]),pedMat,30,1);let nDog=0;
+  const walkers=[];for(let n=0;n<70;n++){const l=rc(WALKS),s=rf(0,l.L),p=at(l,s);if(!ok(p.x,p.z,.2))continue;const r=Math.random(),jog=r<.18,dog=!jog&&r<.36&&nDog<30;
+    const m=addCrowd(STAND,{kind:'walk',l,s,dir:Math.random()<.5?1:-1,sp:jog?rf(2.6,3.2):rf(.9,1.4),jog,off:rf(-.45,.45)*Math.min(1,l.p.w/3),x:p.x,z:p.z,h:0});
+    if(dog){m.dog=nDog++;DOGS.setColorAt(m.dog,new THREE.Color(rc([0x8a5a32,0xe8dcc0,0x2a2420,0xc89a5a])));DOGS.count=nDog;m.sp=rf(.8,1.1)}walkers.push(m);live.push(m)}
+  // 노점: 솜사탕 수레, 핫도그 수레, 풍선 파는 사람 / 공연: 바이올린, 저글링, 화가 / 구경꾼
+  const sign=(txt,bg,fg)=>{const cv=document.createElement('canvas');cv.width=256;cv.height=64;const x=cv.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,256,64);x.fillStyle=fg;x.font='bold 34px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,128,34);
+    const t=new THREE.CanvasTexture(cv);return new THREE.MeshLambertMaterial({map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.35})};
+  const wheel=(par,x,y,z,r,c)=>{const w=M(new THREE.CylinderGeometry(r,r,.05,14),L(c||0x222222),par,x,y,z);w.rotation.z=Math.PI/2;return w};
+  const fluff=c=>new THREE.Mesh(new THREE.IcosahedronGeometry(.16,1),L(c,.45));
+  function vendor(kind,sp){const g=G(),h=face(sp.fx,sp.fz);g.position.set(sp.x,0,sp.z);g.rotation.y=h;scene.add(g);ALL.push(g);
+    const P=person({...outfit(),shirt:kind==='candy'?0xff8ac8:kind==='hotdog'?0xf4f1ea:kind==='violin'?0x7a1a2a:rc(CLOTH),hat:kind==='hotdog'?'cap':kind==='violin'?null:kind==='paint'?'beret':Math.random()<.4?'cap':null,capC:0x2c5aa0});g.add(P.root);
+    const m={kind,P,g,ph:Math.random()*6,x:sp.x,z:sp.z,h};
+    if(kind==='candy'){const c=G();c.position.set(.9,0,.2);g.add(c);M(new THREE.BoxGeometry(1.1,.75,.6).translate(0,.75,0),L(0xffffff),c);M(new THREE.BoxGeometry(1.12,.08,.62),L(0xff6fb5),c,0,1.12,0);
+      wheel(c,-.45,.2,.32,.2);wheel(c,.45,.2,.32,.2);const sg=M(new THREE.BoxGeometry(1.05,.26,.02),sign('COTTON CANDY','#ff6fb5','#fff'),c,0,.75,.31);
+      M(new THREE.CylinderGeometry(.6,.6,.04,12),L(0xff9bd0),c,0,1.95,0);M(new THREE.CylinderGeometry(.02,.02,.85,6),L(0xcccccc),c,0,1.55,0);   // 작은 차양
+      for(let i=0;i<7;i++){const st=M(new THREE.CylinderGeometry(.012,.012,.5,5),L(0xf4f1ea),c,-.4+i*.13,1.4,-.15+(i%2)*.1);const f=fluff(i%3?0xffa8dc:0x9fd8ff);f.position.y=.3;f.scale.set(1,1.25,1);st.add(f)}
+      P.armR.rotation.x=-1.3;const st=M(new THREE.CylinderGeometry(.012,.012,.45,5),L(0xf4f1ea),P.armR,0,-.6,0);const f=fluff(0xffa8dc);f.position.y=-.3;f.scale.set(1.2,1.4,1.2);st.add(f)}
+    if(kind==='hotdog'){const c=G();c.position.set(-.95,0,.15);g.add(c);M(new THREE.BoxGeometry(1.3,.8,.7).translate(0,.8,0),L(0xc8ccd2),c);M(new THREE.BoxGeometry(1.32,.06,.72),L(0x8a9098),c,0,1.22,0);
+      wheel(c,-.5,.25,.37,.25);wheel(c,.5,.25,.37,.25);M(new THREE.BoxGeometry(1.2,.26,.02),sign('HOT DOGS','#1f4fa8','#ffd23f'),c,0,.85,.36);
+      M(new THREE.CylinderGeometry(.03,.03,1.3,6),L(0xcccccc),c,0,1.85,0);const um=M(new THREE.ConeGeometry(1.05,.45,8,1,true),L(0xffd23f),c,0,2.55,0);um.material=um.material.clone();um.material.side=THREE.DoubleSide;
+      const um2=M(new THREE.ConeGeometry(1.06,.45,8,1,true,0,Math.PI/4),L(0x1f4fa8),c,0,2.55,0);for(let i=1;i<4;i++){const u=um2.clone();u.rotation.y=i*Math.PI/2;c.add(u)}
+      P.armL.rotation.x=-.6;P.armR.rotation.x=-.6}
+    if(kind==='balloon'){const cols=[0xff3b5c,0xffd23f,0x3bb4ff,0x7dff7a,0xff8ac8,0xb07aff,0xff9a3b,0xffffff];P.armR.rotation.x=-2.6;const hand=G();hand.position.y=-.6;P.armR.add(hand);
+      m.balls=[];cols.forEach((c,i)=>{const a=i/cols.length*6.28,r=.25+(i%3)*.12,bx=Math.cos(a)*r,bz=Math.sin(a)*r,by=1.2+(i%2)*.25;const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0),new THREE.Vector3(bx,-by,bz)]),new THREE.LineBasicMaterial({color:0xdddddd}));
+        hand.add(line);const b=new THREE.Mesh(new THREE.SphereGeometry(.2,10,8),L(c,.4));b.scale.y=1.2;b.position.set(bx,-by,bz);hand.add(b);m.balls.push([b,line,bx,by,bz,Math.random()*6])});m.hand=hand}
+    if(kind==='violin'){P.armL.rotation.x=-1.45;P.armL.rotation.z=-.55;const v=M(new THREE.BoxGeometry(.14,.05,.42),L(0x9a4a1c),P.armL,0,-.42,-.12);v.rotation.x=Math.PI/2;
+      P.armR.rotation.x=-1.2;M(new THREE.CylinderGeometry(.006,.006,.7,4),L(0xd8c8a0),P.armR,0,-.6,0).rotation.z=Math.PI/2;
+      const cs=M(new THREE.BoxGeometry(.75,.08,.28),L(0x1a1a1a),g,.2,.04,.75);M(new THREE.BoxGeometry(.68,.02,.22),L(0x7a1a2a),g,.2,.09,.75);m.crowd=3}
+    if(kind==='juggle'){m.balls=[0xff3b5c,0xffd23f,0x3bb4ff].map(c=>{const b=new THREE.Mesh(new THREE.SphereGeometry(.1,8,6),L(c,.5));g.add(b);return b});m.crowd=3}
+    if(kind==='paint'){const e=G();e.position.set(.7,0,.25);e.rotation.y=-2.3;g.add(e);for(const [x,rz] of [[-.25,.12],[.25,-.12]]){M(new THREE.CylinderGeometry(.02,.02,1.6,5),L(0x7a5a3a),e,x,.8,0).rotation.z=rz}
+      M(new THREE.CylinderGeometry(.02,.02,1.5,5),L(0x7a5a3a),e,0,.75,-.3).rotation.x=-.25;const cv=document.createElement('canvas');cv.width=cv.height=64;const x=cv.getContext('2d');
+      x.fillStyle='#8fd3ff';x.fillRect(0,0,64,40);x.fillStyle='#3a8a4a';x.fillRect(0,34,64,30);x.fillStyle='#2a6a3a';for(let i=0;i<5;i++){x.beginPath();x.arc(8+i*12,32,7,0,7);x.fill()}x.fillStyle='#ffd23f';x.beginPath();x.arc(48,12,6,0,7);x.fill();
+      const t=new THREE.CanvasTexture(cv);M(new THREE.BoxGeometry(.7,.55,.03),new THREE.MeshLambertMaterial({map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.25}),e,0,1.25,.04);
+      P.armR.rotation.x=-1.1;P.armR.rotation.z=-.5}
+    if(m.crowd){const c=Math.cos(h),s2=Math.sin(h);for(let i=0;i<m.crowd;i++){const a=(i-(m.crowd-1)/2)*.55,d=rf(2.6,3.4),lx=Math.sin(a)*d,lz=Math.cos(a)*d,wx=sp.x+c*lx+s2*lz,wz=sp.z-s2*lx+c*lz;
+      const q=addCrowd(STAND,{kind:'watch',x:wx,z:wz,h:Math.atan2(sp.x-wx,sp.z-wz),clap:Math.random()<.45});live.push(q)}}
+    live.push(m);return m}
+  const VEND=['candy','violin','balloon','hotdog','juggle','paint','candy','balloon','violin','hotdog'];
+  // 남쪽 입구(59번가) 가까운 곳부터 채운다: 사람들이 많이 오는 곳
+  const near59=WALKS.filter(l=>l.p.w>=2.4&&at(l,l.L/2).z>PARK.z1-260);
+  for(const k of VEND){const sp=spotOn(near59.length>8?near59:WALKS,2.4,45)||spotOn(WALKS,2,35);if(sp)vendor(k,sp)}
+  // 마차: 공원 차도를 따라 천천히. 말(다리 움직임), 바퀴, 접이식 지붕, 실크햇 마부, 손님
+  function carriage(){const g=G(),body=G();g.add(body);const red=L(0x8a1a22),blk=L(0x17171c),wht=L(0xf4f1ea),gold=L(0xc8a040,.3);
+    M(new THREE.BoxGeometry(1.3,.6,1.7).translate(0,.95,0),Math.random()<.5?red:L(0x1f3a6a),body);M(new THREE.BoxGeometry(1.36,.08,1.76),gold,body,0,1.26,0);
+    M(new THREE.BoxGeometry(1.2,.5,.5).translate(0,1.45,0),blk,body,0,0,-.55);const hood=M(new THREE.CylinderGeometry(.68,.68,.7,12,1,true,0,Math.PI),blk,body,0,1.55,-.55);hood.rotation.z=Math.PI/2;hood.rotation.y=Math.PI/2;hood.material=blk.clone();hood.material.side=THREE.DoubleSide;
+    M(new THREE.BoxGeometry(1.1,.12,.5),blk,body,0,1.35,.95);const wh=[];for(const [x,z,r] of [[-.72,-.55,.55],[.72,-.55,.55],[-.72,.65,.4],[.72,.65,.4]]){const w=wheel(body,x,r,z,r,0x8a1a22);w.material=L(0xc8a040,.2);wh.push([w,r]);
+      M(new THREE.TorusGeometry(r,.035,6,16),blk,body,x,r,z).rotation.y=Math.PI/2}
+    for(const x of [-.4,.4])M(new THREE.BoxGeometry(.05,.05,2.2),L(0x3a2a1a),g,x,.85,2.1);
+    const D=person({shirt:0x17171c,pants:0x17171c,skin:rc(SKIN),hat:'top',sit:true});D.root.position.set(0,.9,.95);D.root.rotation.y=0;body.add(D.root);D.armL.rotation.x=D.armR.rotation.x=-.9;
+    if(Math.random()<.7)for(const x of [-.3,.3]){const Q=person({...outfit(),sit:true});Q.root.position.set(x,.72,-.45);body.add(Q.root);Q.armL.rotation.x=Q.armR.rotation.x=-.3}
+    const horse=G();horse.position.set(0,0,2.45);g.add(horse);const hc=L(rc([0xf4f1ea,0x6a4430,0x2a2420,0x9a7a5a]));
+    M(new THREE.BoxGeometry(.55,.62,1.5).translate(0,1.25,0),hc,horse);const neck=M(new THREE.BoxGeometry(.3,.75,.32),hc,horse,0,1.7,.75);neck.rotation.x=.55;
+    const hd=M(new THREE.BoxGeometry(.26,.26,.62),hc,horse,0,2.02,1.12);hd.rotation.x=.35;M(new THREE.BoxGeometry(.06,.5,.5),L(0x2a2420),horse,0,1.82,.68).rotation.x=.55;   // 갈기
+    M(new THREE.BoxGeometry(.6,.14,.6),L(0x8a1a22),horse,0,1.6,.05);const tail=M(new THREE.BoxGeometry(.1,.6,.1).translate(0,-.3,0),L(0x2a2420),horse,0,1.45,-.75);tail.rotation.x=.3;
+    const legs=[];for(const [x,z] of [[-.18,.58],[.18,.58],[-.18,-.58],[.18,-.58]]){const lg=G();lg.position.set(x,.95,z);horse.add(lg);M(new THREE.BoxGeometry(.12,.95,.12).translate(0,-.475,0),hc,lg);M(new THREE.BoxGeometry(.14,.1,.16),blk,lg,0,-.92,0);legs.push(lg)}
+    scene.add(g);return {g,legs,wh,tail}}
+  const carts=[];for(let n=0;n<5;n++){const l=rc(DRIVES),s=rf(0,l.L),p=at(l,s);if(!inPark(p.x,p.z))continue;const c=carriage();const m={kind:'cart',...c,l,s,dir:Math.random()<.5?1:-1,sp:rf(2.4,3.2),ph:0,x:p.x,z:p.z,h:0};carts.push(m);live.push(m)}
+  for(const o of ALL)o.updateMatrixWorld(true);
+  let farT=0;
+  function update(dt){
+    if(!act)return;const ax=act.x,az=act.z,fogF=scene.fog?scene.fog.far+20:300;
+    farT-=dt;if(farT<=0){farT=.5;for(const o of ALL)o.visible=Math.hypot(o.position.x-ax,o.position.z-az)<Math.min(fogF,140)}   // 안개 너머는 숨김
+    for(const m of live){
+      if(m.kind==='walk'||m.kind==='cart'){
+        m.s+=m.dir*m.sp*dt;if(m.s<0||m.s>m.l.L){m.s=clamp(m.s,0,m.l.L);nextLane(m)}
+        const p=at(m.l,m.s),o=m.kind==='cart'?m.dir*Math.min(2,m.l.p.w/4):m.off*m.dir,x=p.x-p.dz*o,z=p.z+p.dx*o,mx=x-m.x,mz=z-m.z;
+        if(mx*mx+mz*mz>1e-6)m.h=wrapA(m.h+wrapA(Math.atan2(mx,mz)-m.h)*Math.min(1,dt*(m.kind==='cart'?3:8)));m.x=x;m.z=z;
+        const far=Math.hypot(x-ax,z-az)>fogF;if(m.kind==='cart')m.g.visible=!far;if(far&&m.kind==='cart')continue;m.ph+=dt*m.sp*(m.kind==='cart'?3.2:m.jog?3.4:4.2);
+        if(m.kind==='cart'){m.g.position.set(x,0,z);m.g.rotation.y=m.h;m.legs.forEach((lg,i)=>lg.rotation.x=Math.sin(m.ph+(i===0||i===3?0:Math.PI))*.45);for(const [w,r] of m.wh)w.rotation.x+=m.sp*dt/r;m.tail.rotation.x=.3+Math.sin(m.ph*.5)*.1;continue}
+        const sw=Math.sin(m.ph)*(m.jog?.9:.55);drawCrowd(m,x,m.jog?Math.abs(Math.sin(m.ph))*.06:0,z,m.h,{lL:sw,lR:-sw,aL:m.jog?-.9-sw*.6:-sw*.8,aR:m.jog?-.9+sw*.6:sw*.8});
+        if(m.dog!==undefined){const fx=Math.sin(m.h),fz=Math.cos(m.h);_o.position.set(x+fx*1.3+fz*.5,Math.abs(Math.sin(m.ph*1.6))*.04,z+fz*1.3-fx*.5);_o.rotation.set(0,m.h,0);_o.updateMatrix();DOGS.setMatrixAt(m.dog,_o.matrix)}
+        continue}
+      if(m.kind==='watch'){const t=elapsed+m.ph,cl=m.clap&&Math.sin(t*.4)>.5?Math.max(0,Math.sin(t*12))*.3:0;drawCrowd(m,m.x,0,m.z,m.h+Math.sin(t*.7)*.08,m.clap?{aL:-.9-cl,aR:-.9-cl,zL:-.3+cl,zR:.3-cl}:{});continue}   // 가끔 박수
+      if(m.kind==='sit'){if(Math.hypot(m.x-ax,m.z-az)<90){const t=elapsed+m.ph;m.pose.tilt=Math.sin(t*.3)*.15;drawCrowd(m,m.x,0,m.z,m.h,m.pose)}continue}
+      if(Math.hypot(m.x-ax,m.z-az)>90)continue;m.ph+=dt;const P=m.P,t=elapsed+m.ph;
+      if(m.kind==='violin'){P.armR.rotation.z=.15+Math.sin(t*5)*.35;P.hips.rotation.z=Math.sin(t*1.3)*.05;P.head.rotation.z=-.25}
+      else if(m.kind==='juggle'){m.balls.forEach((b,i)=>{const u=((t*1.6+i/3)%1),side=Math.floor(t*1.6+i/3)%2?1:-1;b.position.set(side*(.35-.7*u),1.25+Math.sin(u*Math.PI)*.9,.35)});P.armL.rotation.x=-.9+Math.sin(t*10)*.25;P.armR.rotation.x=-.9-Math.sin(t*10)*.25}
+      else if(m.kind==='balloon'){m.balls.forEach(([b,line,bx,by,bz,ph])=>{const sx=Math.sin(t*1.2+ph)*.08,sz=Math.cos(t*.9+ph)*.08;b.position.set(bx+sx,-by,bz+sz);const a=line.geometry.attributes.position;a.setXYZ(1,bx+sx,-by,bz+sz);a.needsUpdate=true})}
+      else if(m.kind==='paint'){P.armR.rotation.z=-.5+Math.sin(t*3)*.15;P.armR.rotation.x=-1.1+Math.cos(t*3)*.12}
+      else if(m.kind==='candy'||m.kind==='hotdog'){P.hips.rotation.y=Math.sin(t*.5)*.25}}
+    for(const S of [STAND,SIT])for(const k of ['torso','head','legL','legR','armL','armR','extra'])if(S[k])S[k].instanceMatrix.needsUpdate=true;DOGS.instanceMatrix.needsUpdate=true;
+  }
+    for(const S of [STAND,SIT])for(const k of ['torso','head','legL','legR','armL','armR'])if(S[k].instanceColor)S[k].instanceColor.needsUpdate=true;if(DOGS.instanceColor)DOGS.instanceColor.needsUpdate=true;
+  // 처음 한 번 그려 두기(멀리 있는 사람도 제자리에 보이게)
+  for(const m of live)if(m.set&&m.kind!=='sit')drawCrowd(m,m.x,0,m.z,m.h||0,{});
+  return {update,carts,live,stats:()=>({benches:benches.length,stand:STAND.n,sit:SIT.n,dogs:nDog,carts:carts.length,spots:spots.length})};
+})();
 /* 미션 */
 const CARGO=['a box of car parts','a mystery briefcase','limited edition sneakers','undeveloped film','DJ gear','50 bouquets','used cassette tapes'];
 const PLACES=CITY.places;
@@ -3080,7 +3235,7 @@ function update(dt){
     if(stars===0&&Math.hypot(p.x-act.x,p.z-act.z)>40){removePolice(p);continue}
     stepVehicle(p,policeAI(p,dt),dt,{acc:21,brake:30,max:39+stars*1.8,rev:10,turn:2.05,boostMul:1})}
   for(const t of traffic)updateTraffic(t,dt);
-  updateSpecials(dt);updatePeds(dt);
+  updateSpecials(dt);updatePeds(dt);PARKLIFE.update(dt);
 
   // 충돌
   for(const p of police){const v=collidePair(player,p,false);if(v>7){shake=Math.max(shake,Math.min(.5,v/40));sfx('crash')}}
@@ -3139,13 +3294,15 @@ function update(dt){
       esiren.eg.gain.setTargetAtTime(em&&em.stop<=0?clamp(1-ed/180,0,1)**1.5*.045:0,t,.12)}}
 }
 let last=performance.now(),revK=0;
+/* 시작 화면 카메라가 도는 중심 (ENGINE_PLAN 7단계 일부). city.js titleCam:[경도,위도]. 없으면 광장 가운데, 광장도 없으면 지도 가운데 */
+const TITLE_C=CITY.titleCam?LL(CITY.titleCam[0],CITY.titleCam[1]):!TSQ.none?[TSQ.x,TSQ.z]:[(BOX.x0+BOX.x1)/2,(BOX.z0+BOX.z1)/2];
 function frame(now){
   requestAnimationFrame(frame);
   let dt=Math.min(.05,(now-last)/1000);last=now;
   applyEnv(dt);
   if(running&&!paused){const steps=dt>.025?2:1;try{for(let s=0;s<steps;s++)update(dt/steps)}catch(err){console.error(err)}}   // 한 곳에서 오류가 나도 화면은 계속 그린다
   else if(!running){ // 타이틀 화면: 천천히 도는 카메라
-    elapsed+=dt;const a=elapsed*.06;const [ox,oz]=LL(2.29502,48.87378);camera.position.set(ox+Math.sin(a)*150,70,oz+Math.cos(a)*150);camera.lookAt(ox,10,oz);window.__sky.position.copy(camera.position);
+    elapsed+=dt;const a=elapsed*.06;camera.position.set(TITLE_C[0]+Math.sin(a)*150,70,TITLE_C[1]+Math.cos(a)*150);camera.lookAt(TITLE_C[0],10,TITLE_C[1]);window.__sky.position.copy(camera.position);
     for(const t of traffic){updateTraffic(t,dt);syncMesh(t,false)}
   }
   if(running){try{updateHUD(dt);drawMini()}catch(err){console.error(err)}}
@@ -3166,7 +3323,10 @@ if(goalDone)$('#goal').classList.add('done');
   clearTimeout(armT);nb.classList.remove('arm');nb.textContent='New trip';cash=0;goalDone=false;$('#goal').classList.remove('done');saveTrip();showSaved()})}
 function boot(data){
   if(data&&typeof data.cash==='number')cash=data.cash;
-  {const AT=(new URLSearchParams(location.search).get('at')||'').split(',').map(Number),[sx,sz]=AT.length===2&&AT.every(isFinite)?LL(AT[0],AT[1]):LL(2.2990,48.8724),e7=DEDGES.filter(e=>(AT.length===2||e.name==='Avenue des Champs Élysées')&&e.len>30).sort((a,b)=>Math.hypot(a.mid.x-sx,a.mid.z-sz)-Math.hypot(b.mid.x-sx,b.mid.z-sz))[0]||DEDGES[0];
+  {/* 시작 자리 (ENGINE_PLAN 7단계 일부): 주소 ?at=경도,위도 > city.js start{lon,lat,street} > 맨해튼 기본(타임스스퀘어 북쪽 7번가). 고른 길에서 남쪽(+z)을 본다 */
+   const AT=(new URLSearchParams(location.search).get('at')||'').split(',').map(Number),hasAT=AT.length===2&&AT.every(isFinite),SP=hasAT?{lon:AT[0],lat:AT[1]}:CITY.start;let e7=null;
+   if(SP){const [sx,sz]=LL(SP.lon,SP.lat);let best=1e18;for(const e of DEDGES){if(e.len<=30||(!hasAT&&SP.street&&e.name!==SP.street))continue;const q=edgeAt(e,e.len/2),d=Math.hypot(q.x-sx,q.z-sz);if(d<best){best=d;e7=e}}}
+   if(!e7)e7=DEDGES.filter(e=>e.name==='7 AVE').sort((a,b)=>Math.abs(edgeAt(a,a.len/2).z-(TSQ.z0-120))-Math.abs(edgeAt(b,b.len/2).z-(TSQ.z0-120)))[0]||DEDGES[0];   // 타임스스퀘어 북쪽 7번가, 남쪽(타임스스퀘어)을 보고
    const p=edgeAt(e7,e7.len/2);placeOnEdge(player,e7,p.dz>0?1:-1,e7.len/2);player.vx=player.vz=0}
   syncMesh(player,true);
   for(let k=0;k<44;k++)spawnTraffic();

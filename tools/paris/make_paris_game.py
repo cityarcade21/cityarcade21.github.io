@@ -75,40 +75,17 @@ rep("'md-resume'", "'pd-resume'", 0)
 
 # ---------- 도시 규격 ----------
 # VIEW 여백: 0.27부터 본판도 -110이라 바꿀 것 없음
-# 타임스스퀘어: 엔진이 브로드웨이 광장이 없으면 TSQ를 null로 두고 관련 기능을 건너뛴다(엔진 3단계, features)
-# 경위도 -> 게임 좌표(m)
-rep("const MT=window.CITY_MAP;",
-    "const MT=window.CITY_MAP;\nconst LL=(lon,lat)=>[(lon-MT.origin[0])*111320*Math.cos(MT.origin[1]*Math.PI/180),-(lat-MT.origin[1])*110574];")
-# 칸 열쇠
-rep("const DEDGES=EDGES.filter(e=>e.drive), DNODES=NODES.filter(n=>n.de.length);",
-    "const DEDGES=EDGES.filter(e=>e.drive), DNODES=NODES.filter(n=>n.de.length);\n"
-    "const TSZ=MT.tile/10,TKEY=(x,z)=>Math.floor(x/TSZ)+','+Math.floor(z/TSZ);\n"
-    "for(const e of EDGES){const m=edgeAt(e,e.len/2);e.mid=m;e.tk=TKEY(m.x,m.z)}for(const n of NODES)n.tk=TKEY(n.x,n.z);")
-rep("const PARKP=MT.park.map(r=>({w:r[0]/10,name:NAMES[r[1]],pts:polyOf(r.slice(2))}));",
-    "const PARKP=MT.park.map(r=>({w:r[0]/10,name:NAMES[r[1]],pts:polyOf(r.slice(2))}));\n"
-    "for(const p of PARKP){const q=p.pts[p.pts.length>>1];p.tk=TKEY(q[0],q[1])}")
+# 타임스스퀘어가 없으므로 멀리 치워 둔다(관련 기능이 모두 꺼진다)
+rep("return {x:x/n,z:z/n,z0,z1}})();", "return n?{x:x/n,z:z/n,z0,z1}:{x:1e6,z:1e6,z0:1e6,z1:1e6}})();")
+# 경위도 -> 게임 좌표(m): 엔진의 LL을 그대로 쓴다(ENGINE_PLAN 4단계, 파리는 map.js origin·rot 0이라 city.js에 geo가 없어도 됨)
+if "const LL=(()=>" not in s: sys.exit("엔진에 LL 함수가 없습니다(index.html). 엔진 4단계가 들어간 index.html로 돌리세요")
+# 칸 열쇠(e.tk, e.mid, n.tk, PARKP tk)는 엔진에 있다(ENGINE_PLAN 5단계 준비)
 # 거리 이름 줄임: Avenue -> Av., Boulevard -> Bd, Place -> Pl.
 rep("const ST_NAME=n=>n==='AVE OF THE AMERICAS'?'6 Av':n.split(' ').map(w=>w==='AVE'?'Av':w==='ST'?'St':/^[0-9]/.test(w)||w.length===1?w:w[0]+w.slice(1).toLowerCase()).join(' ');",
     "const ST_NAME=n=>(n||'').replace(/^Avenue /,'Av. ').replace(/^Boulevard /,'Bd ').replace(/^Place /,'Pl. ').replace(/^Quai /,'Q. ');")
 
-# ---------- 건물 찾기: 칸이 들어오고 나갈 때 더하고 빼는 표 ----------
-old_bq = s[s.index("const BLD_Q=(()=>{"):s.index("function inPoly(")]
-s = s.replace(old_bq,
-"""const BLD_H=new Map(),BLD_K=(i,j)=>(i+4000)*8000+(j+4000),BLD_E=[];
-function bldCells(b,f){const cell=30;for(let i=Math.floor((b.bb[0]-1)/cell);i<=Math.floor((b.bb[2]+1)/cell);i++)for(let j=Math.floor((b.bb[1]-1)/cell);j<=Math.floor((b.bb[3]+1)/cell);j++)f(BLD_K(i,j))}
-function bldAdd(b){let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(const p of b.pts){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1])}b.bb=[x0,z0,x1,z1];
-  bldCells(b,k=>{let a=BLD_H.get(k);if(!a)BLD_H.set(k,a=[]);a.push(b)})}
-function bldRemove(b){bldCells(b,k=>{const a=BLD_H.get(k);if(!a)return;const i=a.indexOf(b);if(i>=0)a.splice(i,1);if(!a.length)BLD_H.delete(k)})}
-for(const b of BLDS)bldAdd(b);
-const BLD_Q=(x,z)=>BLD_H.get(BLD_K(Math.floor(x/30),Math.floor(z/30)))||BLD_E;
-""")
-
-# 칸에 넣을 물체가 장면 대신 지금 만드는 칸에 붙게
-rep("const scene=new THREE.Scene();", "const scene=new THREE.Scene();\nlet CUR=scene,CURK=null;")
-rep("function addFar(obj,cx,cz,r,fog){FAR_CULL.push({obj,cx,cz,r,fog});", "function addFar(obj,cx,cz,r,fog){FAR_CULL.push({obj,cx,cz,r,fog,tk:CURK});")
-rep("const m=new THREE.Mesh(g,mat);m.renderOrder=ro||0;scene.add(m);const bb=g.boundingBox;", "const m=new THREE.Mesh(g,mat);m.renderOrder=ro||0;CUR.add(m);const bb=g.boundingBox;")
-rep("const placeOnFace=(o,mx,mz,nx,nz,out,y)=>{o.position.set(mx+nx*out,y,mz+nz*out);o.rotation.y=Math.atan2(nx,nz);scene.add(o);return o};",
-    "const placeOnFace=(o,mx,mz,nx,nz,out,y)=>{o.position.set(mx+nx*out,y,mz+nz*out);o.rotation.y=Math.atan2(nx,nz);CUR.add(o);return o};")
+# ---------- 건물 찾기 표(bldAdd·bldRemove)와 붙일 곳(CUR, CURK, addFar의 tk)은 엔진에 있다(ENGINE_PLAN 5단계 준비) ----------
+if 'function bldRemove(' not in s or 'let CUR=scene,CURK=null;' not in s: sys.exit('엔진에 칸 준비 코드(bldRemove, CUR)가 없습니다. 최신 index.html로 돌리세요')
 
 # ---------- 칸으로 옮길 코드 잘라 내기 ----------
 ground = cut("{\n  // 보도 (그리는 범위 전체)", "{const m=new THREE.Mesh(new THREE.PlaneGeometry(6000,6000)")
@@ -118,7 +95,7 @@ building = cut("let neonLeft=70;\n{", "// 주요 건물 간판: 도로를 향한
 rest = cut("/* 나무: 센트럴 파크 숲과 옆길 가로수 */", "/* ---------- 맨해튼 현지 시간과 날씨 ---------- */")
 # 센트럴 파크 돌담은 없앤다
 rep("  const gates=[];for(const p of PARKP)for(const q of [p.pts[0],p.pts[p.pts.length-1]])gates.push([q[0],q[1],Math.max(3,p.w/2+1.2)]);\n  for(const e of DEDGES)for(let i=1;", "  const gates=[];if(PARKPOLY.length)for(const e of DEDGES)for(let i=1;")
-rep("const PARKPOLY=FEAT.park?polyOf(MT.parkPoly):[],WATERS=MT.water.map(polyOf);",
+rep("const PARKPOLY=polyOf(MT.parkPoly),WATERS=MT.water.map(polyOf);",
     "const PARKPOLY=[],WATERS=MT.water.map(w=>{const q=polyOf(w[0]);let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(const p of q){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1])}q.bb=[x0,z0,x1,z1];q.holes=w.slice(1).map(polyOf);return q});   // 파리판: 센트럴 파크 없음, 물은 센강")
 rep("const inPark=(x,z)=>inPoly(PARKPOLY,x,z),inWater=(x,z)=>WATERS.some(w=>inPoly(w,x,z));",
     "const inPark=(x,z)=>false,inWater=(x,z)=>WATERS.some(w=>x>w.bb[0]&&x<w.bb[2]&&z>w.bb[1]&&z<w.bb[3]&&inPoly(w,x,z)&&!w.holes.some(h=>inPoly(h,x,z)));")
@@ -129,7 +106,7 @@ ground = sub(ground, "flatQuad(W,[VIEW.x0,VIEW.z0],[VIEW.x1,VIEW.z0],[VIEW.x1,VI
 ground = sub(ground, "flatMesh(W,GROUND.walk=new THREE.MeshLambertMaterial({map:walkTex,side:THREE.DoubleSide}),3);",
              "flatMesh(W,GROUND.walk||(GROUND.walk=new THREE.MeshLambertMaterial({map:walkTex,side:THREE.DoubleSide})),3);")
 _w = ground.index("  {const Wt=flatBuf();for(const w of WATERS)"); ground = ground[:_w] + ground[ground.index("\n", _w)+1:]   # 연못 대신 센강은 따로
-ground = sub(ground, "const G=flatBuf();if(PARKPOLY.length>2)fillPoly(G,PARKPOLY,.01,10);\n  flatMesh(G,GROUND.grass=groundMat(grassTex,0xffffff,0x061008),2);",
+ground = sub(ground, "const G=flatBuf();fillPoly(G,PARKPOLY,.01,10);\n  flatMesh(G,GROUND.grass=groundMat(grassTex,0xffffff,0x061008),2);",
              "const G=flatBuf();for(const f of TV){const P=[];for(let i=0;i<f.length;i+=2)P.push([f[i]/10,f[i+1]/10]);let tri;try{tri=THREE.ShapeUtils.triangulateShape(P.map(q=>new THREE.Vector2(q[0],q[1])),[])}catch(e){continue}for(const t of tri)flatTri(G,P[t[0]],P[t[1]],P[t[2]],.01,10)}\n"
              "  if(G.p.length)flatMesh(G,GROUND.grass||(GROUND.grass=groundMat(grassTex,0xffffff,0x061008)),2);")
 ground = sub(ground, "for(const p of PARKP){", "for(const p of TP){")
@@ -152,7 +129,7 @@ building = sub(building, "if(h<=45&&h>=10&&R()<.35&&inPoly(P,cx,cz)){", "if(fals
 building = sub(building, "scene.add(new THREE.Mesh(g,m))}", "CUR.add(new THREE.Mesh(g,m))}")
 
 # 가로수·가로등·거리 소품·묶기: 칸 안의 것만
-rest = sub(rest, "  for(let k=0;k<(PARKPOLY.length>2?4500:0);k++){const x=rr(PARK.x0,PARK.x1)", "  for(let k=0;k<0;k++){const x=rr(PARK.x0,PARK.x1)")
+rest = sub(rest, "  for(let k=0;k<4500;k++){const x=rr(PARK.x0,PARK.x1)", "  for(let k=0;k<0;k++){const x=rr(PARK.x0,PARK.x1)")
 rest = sub(rest, "for(const p of PARKP)for(let i=1;", "for(const p of TP)for(let i=1;")
 rest = sub(rest, "  for(const e of EDGES){if(e.cls!==2)continue;", "  for(const e of TDE){if(e.w<14)continue;")
 rest = sub(rest, "  for(const e of EDGES){let sd=R()<.5?1:-1;", "  for(const e of TDE){let sd=R()<.5?1:-1;")
@@ -361,13 +338,7 @@ rx(r"'Get out with the button at the top right and walk into Central Park'", "'G
 rep("for(const e of DEDGES){const s0=projS(e,act.x,act.z)", "for(const e of DEDGES){if(Math.abs(e.mid.x-act.x)>e.len/2+140||Math.abs(e.mid.z-act.z)>e.len/2+140)continue;const s0=projS(e,act.x,act.z)")
 
 # ---------- 명소 ----------
-lm_old = s[s.index("const LANDMARKS="):s.index("for(const lm of LANDMARKS){if(lm.big&&!lm.ball)continue;")]
-s = s.replace(lm_old, """const LANDMARKS=[
-  ['ARC DE TRIOMPHE',2.29502,48.87378,{big:1}],['EIFFEL TOWER',2.29452,48.85826,{big:1}],['LOUVRE',2.3376,48.8606,{big:1}],['NOTRE-DAME',2.3499,48.8530,{big:1}],
-  ['PLACE DE LA CONCORDE',2.3212,48.8656,{mm:'CONCORDE'}],['GRAND PALAIS',2.3125,48.8661,{}],['LES INVALIDES',2.3125,48.8556,{mm:'INVALIDES'}],['MADELEINE',2.3245,48.8700,{}],
-  ["OPÉRA GARNIER",2.3317,48.8720,{mm:'OPÉRA'}],['TUILERIES',2.3270,48.8635,{park:1,big:1}],['CHAMPS-ÉLYSÉES',2.3070,48.8698,{}],["MUSÉE D'ORSAY",2.3266,48.8600,{mm:'ORSAY'}],
-  ['TROCADÉRO',2.2890,48.8620,{}],['PONT NEUF',2.3413,48.8571,{}],['PALAIS ROYAL',2.3372,48.8637,{}]].map(([n,lo,la,o])=>{const [x,z]=LL(lo,la);return Object.assign({n,x,z},o)});
-""")
+# 명소 목록은 엔진이 cities/paris/city.js의 landmarks를 읽는다(ENGINE_PLAN 6단계 일부)
 rep("$('#loc').innerHTML=(t||CITY.area)+(ln?'<small>near '+(ln.n==='MoMA'?'MoMA':ln.n.replace(/\\b([A-Z])([A-Z\\.']+)/g,(m,a,b)=>a+b.toLowerCase()))+'</small>':'')",
     "$('#loc').innerHTML=(t||CITY.area)+(ln?'<small>near '+ln.n.toLowerCase().replace(/(^|[\\s\\-'])(\\S)/g,(m,a,b)=>a+b.toUpperCase())+'</small>':'')")
 
@@ -377,7 +348,10 @@ rep("function randEdge(){let r=Math.random()*WSUM;for(const e of DEDGES){r-=e.wt
     "function randEdge(){const now=performance.now();if(!NEAR_E||now-NEAR_T>1500){NEAR_T=now;const c=(typeof act!=='undefined'&&act)||player,cx=c.x,cz=c.z;\n"
     "  NEAR_E=DEDGES.filter(e=>Math.abs(e.mid.x-cx)<450&&Math.abs(e.mid.z-cz)<450);if(NEAR_E.length<5)NEAR_E=DEDGES;NEAR_S=NEAR_E.reduce((a,e)=>a+e.wt,0)}\n"
     "  let r=Math.random()*NEAR_S;for(const e of NEAR_E){r-=e.wt;if(r<=0)return e}return NEAR_E[0]}")
-rep("const e=TS_EDGES.length&&Math.random()<.35?pick(TS_EDGES,Math.random):randEdge(),", "const e=randEdge(),")
+if "const e=TS_EDGES.length&&Math.random()" in s:   # 본판이 광장 없는 도시를 견디게 바뀐 뒤(Dev 세션, features)
+    rep("const e=TS_EDGES.length&&Math.random()<.35?pick(TS_EDGES,Math.random):randEdge(),", "const e=randEdge(),")
+else:
+    rep("const e=Math.random()<.35?pick(TS_EDGES,Math.random):randEdge(),", "const e=randEdge(),")
 rep("function nearestDNode(x,z){let b=DNODES[0],bd=1e18;for(const n of DNODES){", "function nearestDNode(x,z){let b=DNODES[0],bd=1e18;for(const n of DNODES){if(Math.abs(n.x-x)>400||Math.abs(n.z-z)>400)continue;")
 
 
@@ -396,12 +370,7 @@ if "class MinHeap" not in s:   # 본판(맨해튼 index.html)에 우선순위 �
 if "if(e0===e1)return [[act.x,act.z],[tx,tz]];" in s:   # 맨해튼판에서 고쳐지면(Dev 세션 5c3c309) 건너뛴다
     rep("if(e0===e1)return [[act.x,act.z],[tx,tz]];", "if(e0===e1)return {pts:[[act.x,act.z],[tx,tz]],chain:[]};")
 
-# ---------- 시작 자리: 샹젤리제, 개선문 쪽 ----------
-e7 = s[s.index("{const e7=TSQ?DEDGES.filter(e=>e.name==='7 AVE')"):]
-e7 = e7[:e7.index("\n")]
-s = s.replace(e7, "{const AT=(new URLSearchParams(location.search).get('at')||'').split(',').map(Number),[sx,sz]=AT.length===2&&AT.every(isFinite)?LL(AT[0],AT[1]):LL(2.2990,48.8724),e7=DEDGES.filter(e=>(AT.length===2||e.name==='Avenue des Champs Élysées')&&e.len>30).sort((a,b)=>Math.hypot(a.mid.x-sx,a.mid.z-sz)-Math.hypot(b.mid.x-sx,b.mid.z-sz))[0]||DEDGES[0];")
-rep("const C=TSQ||TITLE_AT;camera.position.set(C.x+Math.sin(a)*150,70,C.z+Math.cos(a)*150);camera.lookAt(C.x,10,C.z);",
-    "const [ox,oz]=LL(2.29502,48.87378);camera.position.set(ox+Math.sin(a)*150,70,oz+Math.cos(a)*150);camera.lookAt(ox,10,oz);")
+# ---------- 시작 자리와 시작 화면 카메라: 엔진이 cities/paris/city.js의 start, titleCam을 읽는다(ENGINE_PLAN 7단계 일부). ?at=경도,위도도 엔진에 있음 ----------
 
 # 미니맵 거리 이름: 이미 쓴 이름과 가까우면 건너뛴다(개선문처럼 길이 한 점에 모이는 곳에서 겹치지 않게)
 rep("(isTouch&&!major(e)))continue;seen.add(e.name);n++;", "(isTouch&&!major(e)))continue;")
