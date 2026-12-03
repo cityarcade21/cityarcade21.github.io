@@ -16,7 +16,7 @@
 
 ## 2026-11-30
 
-- 06:08 게임을 저장소에 올리고 GitHub Pages로 공개했습니다. 주소는 https://trimarrai.github.io/nightdrive/ 입니다.
+- 06:08 게임을 저장소에 올리고 GitHub Pages로 공개했습니다. 주소는 https://cityarcade21.github.io/ 입니다(처음 공개했을 때는 trimarrai.github.io/nightdrive였고, 2026-12-03에 옮겼습니다).
 - 06:15 독립 사이트에서 쓰이지 않는 미리보기 전용 코드를 뺐습니다.
 - 09:19 작업 규칙(CLAUDE.md)을 정했습니다. 답은 한국어로 하고, 질문은 번호를 고르는 객관식으로 합니다.
 - 11:53 세 가지를 고쳤습니다.

@@ -97,7 +97,7 @@
 
 - 주소 옮기기 (2026-12-03 끝남): GitHub 조직 cityarcade21을 만들어 저장소를 넘기고, 저장소 이름을 cityarcade21.github.io로 바꿔 https://cityarcade21.github.io/ 로 연다. 새 계정이 아니라 조직이다(무료 계정은 한 사람에 하나라는 GitHub 약관 때문). 나중에 새 계정으로 옮길 수도 있다: 조직 이름을 바꿔 cityarcade21을 비우고, 그 이름으로 계정을 만들어 저장소를 넘기면 주소가 같다(이름이 바로 풀리는지는 확실하지 않음)
   - 순서: 조직 만들기 → nightdrive 저장소를 조직으로 Transfer → 이름을 cityarcade21.github.io로 → Settings → Pages에서 main, /(root) → 조직에 Claude GitHub 앱 설치 → 새 세션은 새 저장소를 골라 연다
-  - 옮긴 뒤 할 일: trimarrai 계정에 nightdrive 저장소를 새로 만들어 새 주소로 넘겨 주는 한 장짜리 페이지 올리기, CLAUDE.md·이 문서·README·tools/tests/live4.js의 주소 바꾸기
+  - 옮긴 뒤 할 일(끝남): 예전 주소에서 새 주소 https://cityarcade21.github.io/ 로 넘겨 주는 한 장짜리 페이지 올리기(위치는 맨 위 '지금 상태' 참고), CLAUDE.md·이 문서·README·tools/tests/live4.js의 주소를 새 주소로 바꾸기
   - 옮기면 예전 주소에 저장된 돈은 넘어가지 않는다(주소 앞부분이 바뀌면 브라우저가 다른 사이트로 봄)
   - cityarcade 계정 이름은 이미 다른 사람이 쓰고 있어서 cityarcade.github.io는 못 쓴다
 
