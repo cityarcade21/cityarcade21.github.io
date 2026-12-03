@@ -642,7 +642,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const wrapA=a=>{if(!isFinite(a))return 0;if(a>Math.PI||a<-Math.PI)a-=Math.PI*2*Math.round(a/(Math.PI*2));return a};   // 값이 엉뚱해도 끝없이 돌지 않게
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 /* 도시 설정(cities/<도시>/city.js)으로 시작 화면 글자 채우기 */
-const VERSION='0.58';
+const VERSION='0.59';
 document.title='City Arcade: '+CITY.name;
 $('#ver').textContent=CITY.label+' · PROTOTYPE '+VERSION;$('#eyebrow').textContent=CITY.name+' stage';$('#goalTxt').textContent=$('#goalTop').textContent=fmt(CITY.goal);$('#blurb').textContent=CITY.blurb;$('#credit').textContent=CITY.credit;
 if(window.CITY_NOTE){const n=document.createElement('p');n.className='note';n.id='cityNote';n.textContent=window.CITY_NOTE;$('#start').before(n)}
@@ -1510,9 +1510,10 @@ const WX_KEY='ca-wx-'+CITY.id,WX_AGE=6*3600*1000;   // 날씨는 6시간에 한 
 function wxCache(){try{const o=JSON.parse(localStorage.getItem(WX_KEY)||'null');return o&&o.wx?o:null}catch(e){return null}}
 async function fetchWeather(){if(ENV.forced)return;
   const o=wxCache();if(o){ENV.wx=o.wx;ENV.temp=o.temp??null;if(Date.now()-o.t<WX_AGE)return}   // 저장된 날씨가 6시간 안이면 요청하지 않는다
-  try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${CITY.lat}&longitude=${CITY.lon}&current=weather_code,temperature_2m&timezone=${encodeURIComponent(CITY.tz)}`);if(!r.ok)return;const j=await r.json(),c=j.current.weather_code;
+  const fail=()=>{try{localStorage.setItem(WX_KEY,JSON.stringify({t:Date.now()-WX_AGE+3600*1000,wx:ENV.wx,temp:ENV.temp}))}catch(e){}};   // 실패(429 등)하면 1시간 뒤에 다시 받는다(새로고침마다 다시 요청하지 않게)
+  try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${CITY.lat}&longitude=${CITY.lon}&current=weather_code,temperature_2m&timezone=${encodeURIComponent(CITY.tz)}`);if(!r.ok)return fail();const j=await r.json(),c=j.current.weather_code;
     ENV.temp=j.current.temperature_2m;ENV.wx=c>=95?'storm':(c>=71&&c<=77)||c===85||c===86?'snow':(c>=51&&c<=67)||(c>=80&&c<=82)?'rain':c===45||c===48?'fog':c>=2?'cloudy':'clear';
-    try{localStorage.setItem(WX_KEY,JSON.stringify({t:Date.now(),wx:ENV.wx,temp:ENV.temp}))}catch(e){}}catch(e){}}
+    try{localStorage.setItem(WX_KEY,JSON.stringify({t:Date.now(),wx:ENV.wx,temp:ENV.temp}))}catch(e){}}catch(e){fail()}}
 fetchWeather();setInterval(fetchWeather,15*60*1000);   // 15분마다 저장 시각만 보고, 6시간이 지났을 때만 새로 받는다
 // 시간별 모습 (h: 시각). s: 하늘 위→지평선 아래 색 6개
 const TOD=[
