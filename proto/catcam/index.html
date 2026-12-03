@@ -406,7 +406,8 @@ function measureTextures() { // 그래픽 메모리에 올라간 질감 크기 �
 let last = 0, autoT = 0, autoYaw = 0;
 function frame(now) {
   requestAnimationFrame(frame);
-  const dt = Math.min(0.1, (now - (last || now)) / 1000 || 0.016); last = now;
+  const raw = last ? now - last : 16; last = now;
+  const dt = Math.min(0.1, raw / 1000 || 0.016); // 움직임은 0.1초로 자르지만 기록은 실제 값
   if (AUTO) {
     autoYaw += dt; yaw = Math.sin(autoYaw * 0.5) * 0.7; pitch = -0.42 + Math.sin(autoYaw * 0.37) * 0.12;
     autoT += dt; if (autoT > 1.3) { autoT = 0; autoSwipe(); }
@@ -418,8 +419,8 @@ function frame(now) {
   } else renderer.render(scene, camera);
   if (stats.firstFrameMs === null) {
     stats.firstFrameMs = performance.now(); loadEl.remove();
-  } else { stats.frames.push(dt * 1000); if (stats.frames.length > 4000) stats.frames.shift(); }
-  hud(now, dt);
+  } else { stats.frames.push(raw); if (stats.frames.length > 4000) stats.frames.shift(); }
+  hud(now, raw / 1000);
 }
 (async () => {
   buildRoom(); buildPaws(); if (CFG.post) buildPost();

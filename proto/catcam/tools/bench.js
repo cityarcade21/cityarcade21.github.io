@@ -42,7 +42,7 @@ const NET = { offline: false, latency: 150, downloadThroughput: 9e6 / 8, uploadT
     });
     const m = Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(x => [x.name, x.value]));
     const f = r.frames.filter(x => x > 0), sorted = f.slice().sort((a, b) => b - a);
-    const avgFps = 1000 / (f.reduce((a, b) => a + b, 0) / f.length);
+    const avgFps = 1000 / (f.reduce((a, b) => a + b, 0) / f.length); // = 그린 프레임 수 / 걸린 시간
     const low1 = 1000 / (sorted[Math.floor(sorted.length * 0.01)] || sorted[0]);
     const minFps = 1000 / sorted[0];
     await page.screenshot({ path: `${OUT}/shot_${q}.png` });

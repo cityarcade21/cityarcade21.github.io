@@ -1,0 +1,70 @@
+[
+ {
+  "q": "A",
+  "cpu": 4,
+  "firstFrameS": 38,
+  "downloadMB": 36.6,
+  "requests": 60,
+  "avgFps": 10,
+  "low1Fps": 10,
+  "minFps": 10,
+  "frames": 18,
+  "jsHeapMB": 5,
+  "texGpuMB": 787,
+  "canvas": [
+   780,
+   1688
+  ]
+ },
+ {
+  "q": "B",
+  "cpu": 4,
+  "firstFrameS": 37.9,
+  "downloadMB": 36.6,
+  "requests": 60,
+  "avgFps": 10.2,
+  "low1Fps": 10,
+  "minFps": 10,
+  "frames": 100,
+  "jsHeapMB": 4,
+  "texGpuMB": 787,
+  "canvas": [
+   390,
+   844
+  ]
+ },
+ {
+  "q": "C",
+  "cpu": 4,
+  "firstFrameS": 6,
+  "downloadMB": 3.6,
+  "requests": 51,
+  "avgFps": 10.2,
+  "low1Fps": 10,
+  "minFps": 10,
+  "frames": 111,
+  "jsHeapMB": 5,
+  "texGpuMB": 43,
+  "canvas": [
+   390,
+   844
+  ]
+ },
+ {
+  "q": "D",
+  "cpu": 4,
+  "firstFrameS": 6.4,
+  "downloadMB": 3.6,
+  "requests": 51,
+  "avgFps": 27.5,
+  "low1Fps": 20,
+  "minFps": 15,
+  "frames": 331,
+  "jsHeapMB": 6,
+  "texGpuMB": 43,
+  "canvas": [
+   390,
+   844
+  ]
+ }
+]
