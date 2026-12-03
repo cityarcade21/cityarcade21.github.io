@@ -1,0 +1,149 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>밸리 로드 시안 2</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Chakra+Petch:wght@500;700&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<style>
+:root{--num:'Chakra Petch',ui-monospace,monospace;--body:'IBM Plex Sans KR',system-ui,sans-serif}
+body{margin:0;background:#1b1b1f;color:#eee;font:14px/1.6 var(--body);padding:20px 16px 40px}
+h1{font:600 20px var(--body);text-align:center;margin:0 0 4px}.lead{text-align:center;color:#aaa;margin:0 0 20px}
+.row{display:flex;gap:28px;justify-content:center;flex-wrap:wrap}.ph{width:390px;max-width:100%}
+.fr{position:relative;width:390px;height:844px;max-width:100%;border-radius:28px;overflow:hidden;border:2px solid #555;background:#000}
+.fr svg.sc{position:absolute;inset:0;width:100%;height:100%}
+.hud{position:absolute;font:700 12px/1.4 var(--num);color:#fff;text-shadow:0 1px 3px #000}
+.cash{left:14px;top:14px;background:rgba(10,8,20,.6);padding:4px 10px;border-radius:8px}
+.tr{right:14px;top:14px;text-align:right}
+.lbl{left:50%;top:14px;transform:translateX(-50%);font:12px 'Bungee',var(--num);letter-spacing:.06em;color:#ffcf6e}
+.spd{left:16px;bottom:120px;text-shadow:0 0 10px rgba(54,226,255,.6)}.spd b{font-size:44px;line-height:1;display:block}.spd span{color:#36e2ff}
+.fuel{right:16px;bottom:126px;text-align:right;color:#ffcf6e;font-size:10px}.fuel i{display:block;width:92px;height:8px;border:1px solid #ffcf6e;margin-top:3px}.fuel u{display:block;height:100%}
+.odo{left:50%;bottom:64px;transform:translateX(-50%);white-space:nowrap;background:rgba(10,8,20,.7);border:1px solid rgba(255,207,110,.5);padding:5px 10px;border-radius:12px;color:#ffcf6e;font-size:11px}
+.radio{left:50%;bottom:64px;transform:translateX(-50%);white-space:nowrap;background:rgba(10,8,20,.7);border:1px solid rgba(157,255,200,.45);padding:5px 10px;border-radius:12px;color:#9dffc8;font-size:11px}
+.say{left:50%;top:150px;transform:translateX(-50%);width:300px;text-align:center;font:italic 600 13px var(--body);color:#ffe27a}
+.mis{position:absolute;left:50%;top:150px;transform:translateX(-50%);width:280px;text-align:center;background:rgba(12,8,22,.85);border:2px solid #ff4fa3;border-radius:12px;padding:10px 12px}
+.mis .h{font:700 10px var(--num);color:#ff4fa3;letter-spacing:.08em}.mis .b{font:19px 'Bungee',var(--num);color:#fff;margin:3px 0}.mis .t{font:700 12px var(--num);color:#cfc6e6}.mis .t b{color:#ffcf6e}
+.weed{animation:roll 3.2s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes roll{from{transform:translateX(0) rotate(0)}to{transform:translateX(-150px) rotate(-540deg)}}
+h2{font:600 16px var(--body);margin:12px 0 2px}.ph p{margin:0;color:#bbb;font-size:13px}
+.note{max-width:850px;margin:30px auto 0;color:#bbb;font-size:13px}.note h3{color:#eee;font:600 15px var(--body);margin:18px 0 6px}.note li{margin:2px 0}
+</style></head><body>
+<h1>밸리 로드(모뉴먼트 밸리) 시안 2 · 지루함 끊기</h1>
+<p class="lead">앞 시안 세 장면을 고친 판. 한 코스에서 시간이 흐르며 이어지는 장면입니다. 게임 안 이름은 VALLEY ROAD</p>
+<div class="row">
+
+<!-- 1안: 해 질 녘 -->
+<div class="ph"><div class="fr">
+<svg class="sc" viewBox="0 0 390 844" preserveAspectRatio="none">
+<defs><linearGradient id="s1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2060"/><stop offset=".45" stop-color="#c9557e"/><stop offset=".8" stop-color="#ffb27c"/><stop offset="1" stop-color="#ffd8a0"/></linearGradient>
+<linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8644a"/><stop offset="1" stop-color="#6a3424"/></linearGradient></defs>
+<rect width="390" height="400" fill="url(#s1)"/>
+<circle cx="70" cy="372" r="26" fill="#ffe2a8" opacity=".9"/>
+<!-- 바위산(과장 약 3배): 장갑 둘 + 넓은 뷰트 -->
+<g fill="#7a2e22">
+<path d="M150 400 L152 330 Q160 318 170 322 L172 300 Q176 292 180 300 L182 322 Q196 318 200 330 L202 400Z"/>
+<path d="M222 400 L224 334 Q236 324 246 330 L248 312 Q252 306 255 312 L257 330 Q268 326 274 336 L276 400Z"/>
+<path d="M300 400 L304 350 Q330 338 356 350 L360 400Z"/>
+<path d="M0 400 L0 380 Q40 372 80 382 L120 386 L120 400Z" opacity=".7"/></g>
+<rect y="398" width="390" height="446" fill="url(#g1)"/>
+<!-- 곧은 길 -->
+<path d="M188 400 L202 400 L330 844 L60 844Z" fill="#3a3238"/>
+<path d="M194.5 400 L195.5 400 L197 844 L193 844Z" fill="#e9c46a"/>
+<path d="M190 400 L189 400 L100 844 L96 844Z" fill="#d8d2d8" opacity=".6"/><path d="M200 400 L201 400 L290 844 L294 844Z" fill="#d8d2d8" opacity=".6"/>
+<!-- 맞은편 대형 트럭 -->
+<g transform="translate(200,440)"><rect x="0" y="-22" width="26" height="24" fill="#d9d4cc"/><rect x="3" y="-16" width="20" height="8" fill="#5a6a80"/><rect x="-2" y="-30" width="30" height="9" fill="#c0392b"/>
+<circle cx="4" cy="-2" r="3" fill="#fff6c0"/><circle cx="22" cy="-2" r="3" fill="#fff6c0"/></g>
+<!-- 녹색 거리 표지판 -->
+<g transform="translate(286,470)"><rect x="-1" y="0" width="3" height="80" fill="#888"/><rect x="40" y="0" width="3" height="80" fill="#888"/>
+<rect x="-12" y="-46" width="66" height="48" rx="4" fill="#1d6b3a" stroke="#fff" stroke-width="1.5"/>
+<text x="21" y="-30" font-family="Chakra Petch" font-weight="700" font-size="9" fill="#fff" text-anchor="middle">MEXICAN HAT 22</text>
+<text x="21" y="-17" font-family="Chakra Petch" font-weight="700" font-size="9" fill="#fff" text-anchor="middle">KAYENTA 46</text>
+<text x="21" y="-4" font-family="Chakra Petch" font-weight="700" font-size="9" fill="#ffcf6e" text-anchor="middle">GAS 60 →</text></g>
+<!-- 회전초(굴러감) -->
+<g class="weed"><circle cx="330" cy="560" r="16" fill="none" stroke="#c8a070" stroke-width="2" stroke-dasharray="3 3"/><circle cx="330" cy="560" r="9" fill="none" stroke="#a88050" stroke-width="2"/></g>
+<!-- 내 차 -->
+<g transform="translate(195,720)"><rect x="-62" y="-30" width="124" height="56" rx="18" fill="#2a8fd8"/><rect x="-46" y="-48" width="92" height="26" rx="10" fill="#1d6fb0"/><rect x="-56" y="0" width="22" height="7" fill="#ff3b55"/><rect x="34" y="0" width="22" height="7" fill="#ff3b55"/><circle cx="-8" cy="-52" r="9" fill="#f2c94c"/></g>
+</svg>
+<div class="hud cash">$4,280</div><div class="hud lbl">VALLEY ROAD</div><div class="hud tr">6:42 PM<br>☀ 14°C</div>
+<div class="hud say">"Nobody out here but me and that truck."</div>
+<div class="hud spd"><b>96</b><span>KM/H</span></div>
+<div class="hud fuel">FUEL<i><u style="width:46%;background:#ffcf6e"></u></i></div>
+<div class="hud odo">NEXT GAS 60 MI · TRUCK PASSED +$40</div>
+</div><h2>1안 · 해 질 녘 곧은 길 (고침)</h2><p>바위산은 실제보다 약 3배 크게. 길가 녹색 표지판이 남은 거리를 알려 주고, 마주 오는 트럭 옆을 스쳐 가면 작은 보너스. 회전초가 길을 가로질러 굴러갑니다.</p></div>
+
+<!-- 2안: 별밤 -->
+<div class="ph"><div class="fr">
+<svg class="sc" viewBox="0 0 390 844" preserveAspectRatio="none">
+<defs><linearGradient id="s2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#03031a"/><stop offset=".8" stop-color="#16124a"/><stop offset="1" stop-color="#2e2060"/></linearGradient>
+<linearGradient id="mw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#cfd8ff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<radialGradient id="hl" cx=".5" cy="1" r="1"><stop offset="0" stop-color="#fff2c0" stop-opacity=".55"/><stop offset="1" stop-color="#fff2c0" stop-opacity="0"/></radialGradient></defs>
+<rect width="390" height="400" fill="url(#s2)"/>
+<path d="M-20 300 Q150 120 420 20 L420 90 Q170 190 -20 360Z" fill="url(#mw)"/>
+<g fill="#fff"><circle cx="30" cy="60" r="1.2"/><circle cx="90" cy="110" r="1"/><circle cx="140" cy="40" r="1.4"/><circle cx="210" cy="90" r="1"/><circle cx="260" cy="150" r="1.3"/><circle cx="320" cy="70" r="1"/><circle cx="360" cy="200" r="1.2"/><circle cx="60" cy="220" r="1"/><circle cx="180" cy="200" r="1.1"/><circle cx="300" cy="260" r="1"/><circle cx="110" cy="290" r="1"/><circle cx="240" cy="40" r="1.6"/></g>
+<g fill="#120c22"><path d="M150 400 L152 330 Q160 318 170 322 L172 300 Q176 292 180 300 L182 322 Q196 318 200 330 L202 400Z"/><path d="M222 400 L224 334 Q236 324 246 330 L248 312 Q252 306 255 312 L257 330 Q268 326 274 336 L276 400Z"/><path d="M300 400 L304 350 Q330 338 356 350 L360 400Z"/></g>
+<rect y="398" width="390" height="446" fill="#0d0a14"/>
+<path d="M188 400 L202 400 L330 844 L60 844Z" fill="#1a171e"/>
+<path d="M110 844 L180 470 L215 470 L285 844Z" fill="url(#hl)"/>
+<path d="M194.5 470 L195.5 470 L197 844 L193 844Z" fill="#e9c46a" opacity=".8"/>
+<circle cx="193" cy="404" r="2" fill="#fff6c0"/><circle cx="198" cy="404" r="2" fill="#fff6c0"/>
+<!-- OPEN RANGE 표지판 + 길가 말 두 마리 -->
+<g transform="translate(92,520)"><rect x="-1" y="0" width="3" height="60" fill="#555"/><rect x="-24" y="-48" width="48" height="48" fill="#f2c230" transform="rotate(45 0 -24)"/>
+<text x="0" y="-27" font-family="Chakra Petch" font-weight="700" font-size="8" text-anchor="middle" fill="#111">OPEN</text><text x="0" y="-17" font-family="Chakra Petch" font-weight="700" font-size="8" text-anchor="middle" fill="#111">RANGE</text></g>
+<g fill="#3a2a22" transform="translate(250,520)"><rect x="0" y="0" width="22" height="10" rx="4"/><rect x="18" y="-8" width="6" height="12" rx="2"/><rect x="2" y="9" width="2" height="10"/><rect x="17" y="9" width="2" height="10"/>
+<g transform="translate(34,4)"><rect x="0" y="0" width="20" height="9" rx="4"/><rect x="16" y="-7" width="5" height="11" rx="2"/><rect x="2" y="8" width="2" height="9"/><rect x="15" y="8" width="2" height="9"/></g></g>
+<g transform="translate(195,720)"><rect x="-62" y="-30" width="124" height="56" rx="18" fill="#1d5f9a"/><rect x="-46" y="-48" width="92" height="26" rx="10" fill="#164a78"/><rect x="-56" y="0" width="22" height="7" fill="#ff3b55"/><rect x="34" y="0" width="22" height="7" fill="#ff3b55"/><circle cx="-8" cy="-52" r="9" fill="#d8b040"/></g>
+</svg>
+<div class="hud cash">$4,920</div><div class="hud lbl">VALLEY ROAD</div><div class="hud tr">9:15 PM<br>✦ 6°C</div>
+<div class="hud say">"Slow down. Horses on the road at night."</div>
+<div class="hud spd"><b>72</b><span>KM/H</span></div>
+<div class="hud fuel">FUEL<i><u style="width:28%;background:#ffcf6e"></u></i></div>
+<div class="hud radio">♪ FM 88.1 · DESERT NIGHT</div>
+</div><h2>2안 · 별밤 (고침)</h2><p>네온 대신 별과 은하수. 가로등이 없어 전조등만 길을 비춥니다. OPEN RANGE 표지판 뒤로 말이 길가에 나타나 속도를 줄이게 만듭니다. 라디오 이름은 실제 방송국 호출 부호와 겹치지 않게 바꿨습니다.</p></div>
+
+<!-- 3안: 외딴 휴게소 -->
+<div class="ph"><div class="fr">
+<svg class="sc" viewBox="0 0 390 844" preserveAspectRatio="none">
+<defs><linearGradient id="s3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d0a25"/><stop offset=".7" stop-color="#4a2a6a"/><stop offset="1" stop-color="#c9557e"/></linearGradient></defs>
+<rect width="390" height="420" fill="url(#s3)"/>
+<rect y="418" width="390" height="426" fill="#2a1c24"/>
+<!-- 휴게소 건물 -->
+<rect x="40" y="330" width="200" height="90" fill="#5a4038"/><rect x="40" y="320" width="200" height="12" fill="#3a2a28"/>
+<rect x="60" y="360" width="40" height="40" fill="#ffd890" opacity=".8"/><rect x="120" y="360" width="60" height="40" fill="#ffd890" opacity=".8"/>
+<text x="96" y="312" font-family="Bungee" font-size="28" fill="#ff5a4a" style="filter:drop-shadow(0 0 6px #ff5a4a)">GAS</text>
+<text x="176" y="312" font-family="Bungee" font-size="22" fill="#3af0ff" style="filter:drop-shadow(0 0 6px #3af0ff)">EAT</text>
+<!-- 주유기 지붕 -->
+<rect x="230" y="372" width="150" height="10" fill="#d9d4cc"/><rect x="250" y="382" width="6" height="40" fill="#aaa"/><rect x="350" y="382" width="6" height="40" fill="#aaa"/>
+<rect x="290" y="396" width="16" height="26" fill="#c0392b"/><rect x="316" y="396" width="16" height="26" fill="#c0392b"/>
+<!-- 높은 기둥 간판 -->
+<rect x="34" y="250" width="4" height="170" fill="#888"/><rect x="8" y="230" width="58" height="26" fill="#f2c230"/><text x="37" y="248" font-family="Chakra Petch" font-weight="700" font-size="10" text-anchor="middle" fill="#111">MESA STOP</text>
+<path d="M150 844 L210 430 L250 430 L390 844Z" fill="#3a3238"/>
+<!-- 빛기둥(목적지) -->
+<rect x="300" y="250" width="14" height="170" fill="#ff4fa3" opacity=".35"/>
+<g transform="translate(250,720)"><rect x="-62" y="-30" width="124" height="56" rx="18" fill="#2a8fd8"/><rect x="-46" y="-48" width="92" height="26" rx="10" fill="#1d6fb0"/><rect x="-56" y="0" width="22" height="7" fill="#ff3b55"/><rect x="34" y="0" width="22" height="7" fill="#ff3b55"/><circle cx="-8" cy="-52" r="9" fill="#f2c94c"/></g>
+</svg>
+<div class="hud cash">$5,140</div><div class="hud lbl">VALLEY ROAD</div><div class="hud tr">7:58 PM<br>☾ 9°C</div>
+<div class="mis"><div class="h">LAST STOP · 60 MI TO NEXT GAS</div><div class="b">FILL UP</div><div class="t">Gas <b>$38</b> · Water ×3 <b>$6</b><br>Skip it and you may walk.</div></div>
+<div class="hud spd"><b>12</b><span>KM/H</span></div>
+<div class="hud fuel">FUEL<i><u style="width:12%;background:#ff5a4a"></u></i></div>
+<div class="hud odo">PULL IN AT THE PINK LIGHT</div>
+</div><h2>3안 · 외딴 휴게소 (고침)</h2><p>휴게소 이름은 지어낸 "MESA STOP"(실제 사업체 이름을 쓰지 않음). 다음 주유소까지 60마일이라는 긴장. 기름을 넣고 물을 사는 건 고르는 일이고, 안 넣으면 사막에서 차가 서는 위험을 집니다.</p></div>
+</div>
+
+<div class="note">
+<h3>앞 시안에서 바꾼 것</h3>
+<ul>
+<li>게임 안 이름 MONUMENT VALLEY → <b>VALLEY ROAD</b>: "Monument Valley"는 같은 이름의 유명 모바일 게임이 미국 상표로 등록해 두었습니다(게임 분류). 문서와 대화에서는 그대로 모뉴먼트 밸리라고 부릅니다.</li>
+<li>라디오 KDST → FM 88.1 · DESERT NIGHT (실제 방송국 호출 부호와 겹칠 수 있어서)</li>
+<li>휴게소 이름을 지어낸 MESA STOP으로. 실제 사업체 이름(Goulding's, The View 등)은 쓰지 않습니다.</li>
+</ul>
+<h3>지루함을 끊는 장치 (긴 직선에서 30~60초마다 하나)</h3>
+<ul>
+<li>마주 오는 대형 트럭: 바람이 훅 밀고 지나감. 가까이 스치면 작은 보너스</li>
+<li>회전초: 길을 가로질러 굴러감. 부딪혀도 부서지기만 함</li>
+<li>녹색 거리 표지판: 남은 거리 숫자가 줄어드는 게 보임(진행감)</li>
+<li>OPEN RANGE 표지판 뒤 길가의 말·소: 밤에 속도를 줄이게 만듦</li>
+<li>먼지 회오리(더스트 데빌): 낮에 멀리서 솟았다 사라짐</li>
+<li>라디오: 노래 한 곡 끝날 때마다 Kay 혼잣말 한 줄</li>
+</ul>
+<h3>좋은 점과 걸리는 점</h3>
+<ul>
+<li>좋은 점: 장면마다 "할 일"이 하나씩 있어 직선만 달리는 지루함이 줄어듭니다. 트럭, 말, 표지판은 모두 그리기 가벼운 소품입니다.</li>
+<li>걸리는 점: 트럭 바람·연료·노면은 공통 엔진 기능(Dev아키텍트 세션 담당)이라, 실제 게임에 넣는 건 그 정리가 끝난 뒤입니다. 말이 길에 나오는 장면은 너무 잦으면 성가시니 밤에만 드물게 두는 편이 낫습니다.</li>
+</ul>
+</div>
+</body></html>

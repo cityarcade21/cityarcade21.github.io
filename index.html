@@ -468,7 +468,8 @@ html.go1 #loading{display:flex!important}html.go1 #title{display:none!important}
   const ALL=[
     {id:'manhattan',name:'Manhattan',country:'New York',goal:20000,extras:1},
     {id:'paris',name:'Paris',country:'France',goal:20000,test:1,extras:1},
-    {id:'seoul',name:'Seoul',country:'Korea',goal:20000,test:1,extras:1}];
+    {id:'seoul',name:'Seoul',country:'Korea',goal:20000,test:1,extras:1},
+    {id:'valley',name:'Valley Road',country:'Utah · Arizona',goal:20000,test:1}];   // 모뉴먼트 밸리 시험판(2026-12-03). 배포 전에는 작업 브랜치 monument-valley에만
   ALL.forEach(c=>{c.url=c.id==='manhattan'?'/':'/?city='+c.id});
   window.CITY_LIST=ALL.filter(c=>!c.soon);
   let C=ALL[0];
