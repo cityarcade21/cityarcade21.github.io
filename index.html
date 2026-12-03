@@ -400,7 +400,7 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
     if(q&&READY.includes(q))id=q;
     else if(SOON.includes(q))window.CITY_NOTE=q.charAt(0).toUpperCase()+q.slice(1)+' is coming soon. Opening Manhattan for now.'}catch(e){}
   window.CITY_ID=id;window.CITY_DIR='cities/'+id+'/';
-  document.write('<script src="cities/'+id+'/city.js?v=32"><\/script><script src="cities/'+id+'/map.js?v=32"><\/script>'+(EXTRAS.includes(id)?'<script src="cities/'+id+'/extras.js?v=1"><\/script>':''));   // extras.js: 도시 전용 모양·소품(ENGINE_PLAN 6단계)
+  document.write('<script src="cities/'+id+'/city.js?v=32"><\/script><script src="cities/'+id+'/map.js?v=32"><\/script>'+(EXTRAS.includes(id)?'<script src="cities/'+id+'/extras.js?v=2"><\/script>':''));   // extras.js: 도시 전용 모양·소품(ENGINE_PLAN 6단계)
 })();
 </script>
 <!--/CITY-LOAD-->
@@ -3252,6 +3252,7 @@ function drawMini(){
   const blink=(elapsed*4|0)%2;
   for(const p of police)dot(p.x,p.z,blink?'#ff3b55':'#4a7dff',6,false);
   for(const pk of pickups)dot(pk.x,pk.z,'rgba(63,240,255,.9)',4,false);
+  if(CX.mini)CX.mini(mini,P2,C,act);   // 도시 전용 미니맵 표시(파리 메트로 M)
   mini.font='700 19px Arial,sans-serif';mini.textAlign='center';mini.textBaseline='middle';mini.lineJoin='round';   // 주요 건물 이름 (지도는 돌아도 글자는 똑바로)
   for(const lm of LANDMARKS){const dx=(lm.x-act.x)*scale,dz=(lm.z-act.z)*scale,x=dx*ct-dz*st,y=dx*st+dz*ct;if(Math.hypot(x,y)>C-18)continue;
     const t=lm.mm||lm.n;mini.font=lm.big?'800 22px Arial,sans-serif':'700 18px Arial,sans-serif';mini.lineWidth=5;mini.strokeStyle='rgba(10,6,18,.9)';mini.strokeText(t,C+x,C+y);mini.fillStyle=lm.park?'#9dffc8':lm.big?'#ffd23f':'#ffffff';mini.fillText(t,C+x,C+y)}
@@ -3277,7 +3278,7 @@ function updateHUD(dt){
     if(main&&!main.cum)main=null;   // 광장 위에서는 거리 이름 대신 근처 명소만
     if(main){const s=projS(main,act.x,act.z);for(const [n,dd] of [[main.a,s],[main.b,main.len-s]])if(dd<30)for(const o of NODES[n].e)if(o.name!==main.name&&(!cross||dd<cross[1]))cross=[o,dd]}
     for(const lm of LANDMARKS){const d=Math.hypot(lm.x-act.x,lm.z-act.z);if(d<ld&&d<(lm.big?260:140)){ld=d;ln=lm}}
-    const t=(main?ST_NAME(main.name):'')+(cross?' & '+ST_NAME(cross[0].name):''),key=t+'|'+(ln?ln.n:'');
+    const t=(main?ST_NAME(main.name):'')+(cross?' & '+ST_NAME(cross[0].name):'')+(main&&CX.locExtra?CX.locExtra(act.x,act.z):''),key=t+'|'+(ln?ln.n:'');   // locExtra: 도시 전용 덧붙임(파리 메트로 역 이름)
     if(key!==el.locK){el.locK=key;$('#loc').innerHTML=(t||CITY.area)+(ln?'<small>near '+(ln.n==='MoMA'?'MoMA':(STY.titleCase?ln.n.toLowerCase().replace(/(^|[\s\-'])(\S)/g,(m,a,b)=>a+b.toUpperCase()):ln.n.replace(/\b([A-Z])([A-Z\.']+)/g,(m,a,b)=>a+b.toLowerCase())))+'</small>':'')}}
   el.kmh.textContent=Math.round((onFoot?walker.speed:player.speed)*3.6);
   {const gr=onFoot?'WALK':player.fwd<-.5?'R':player.speed<.5?'N':'D';el.gear.textContent=gr;el.gear.classList.toggle('rev',gr==='R')}
