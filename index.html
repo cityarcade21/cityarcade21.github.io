@@ -991,6 +991,7 @@ const _road={d:0,nx:0,nz:0,e:null};
 const facesRoad=(x,z,nx,nz,dist)=>roadDepth(ROAD_Q,x+nx*dist,z+nz*dist,_road).d>0;
 const nearTS=(x,z)=>{if(z<TSQ.z0-25||z>TSQ.z1+12)return false;for(const p of PLAZAS){if(p.name!=='BROADWAY')continue;for(let i=1;i<p.pts.length;i++){const a=p.pts[i-1],b=p.pts[i],dx=b[0]-a[0],dz=b[1]-a[1],L2=dx*dx+dz*dz||1;let t=((x-a[0])*dx+(z-a[1])*dz)/L2;t=t<0?0:t>1?1:t;if(Math.hypot(a[0]+dx*t-x,a[1]+dz*t-z)<48)return true}}return false};
 const placeOnFace=(o,mx,mz,nx,nz,out,y)=>{o.position.set(mx+nx*out,y,mz+nz*out);o.rotation.y=Math.atan2(nx,nz);scene.add(o);return o};
+const SPILL=[];
 let neonLeft=70;
 {
   const bufs=new Map(),buf=m=>{let b=bufs.get(m);if(!b)bufs.set(m,b={p:[],n:[],u:[]});return b};
@@ -1009,7 +1010,7 @@ let neonLeft=70;
       // 도로 쪽 면이면 1층 상점과 차양
       if(L>=5&&h>=6){const mx=(a[0]+c[0])/2,mz=(a[1]+c[1])/2;
         if(facesRoad(mx,mz,nx,nz,7)){
-          const fw=L*.96,ns=Math.max(1,Math.round(fw/8.5)),sw=fw/ns,k0=Math.floor(R()*SHOP_N);
+          const fw=L*.96,ns=Math.max(1,Math.round(fw/8.5)),sw=fw/ns,k0=Math.floor(R()*SHOP_N);SPILL.push([mx,mz,nx,nz,fw]);   // 밤에 상점 불빛이 보도에 번지는 자리
           for(let q=0;q<ns;q++){const k=R()<.25?k0:Math.floor(R()*SHOP_N),off=-fw/2+sw*(q+.5);placeOnFace(new THREE.Mesh(shopGeo(sw,k),shopAtlas),mx+nz*off,mz-nx*off,nx,nz,.07,1.85)}
           const aw=placeOnFace(new THREE.Mesh(palGeo(new THREE.BoxGeometry(fw*.94,.1,1.15),Math.floor(R()*6)),palMat),mx,mz,nx,nz,.55,3.85);aw.rotation.order='YXZ';aw.rotation.x=.3;
           if(nearTS(mx,mz)){   // 타임스스퀘어: 벽을 덮는 전광판
@@ -1161,6 +1162,17 @@ for(const lm of LANDMARKS){
     for(const m of [trunk,LN,LF])if(m.count){addFar(m,cx,cz,180);scene.add(m)}
   }
 }
+/* 상점 불빛이 보도에 번진다: 벽 쪽이 밝고 길 쪽으로 옅어지는 따뜻한 빛 */
+{
+  const [c,x]=cnv(4,64),g=x.createLinearGradient(0,0,0,64);g.addColorStop(0,'rgba(255,214,150,1)');g.addColorStop(.35,'rgba(255,190,120,.55)');g.addColorStop(1,'rgba(255,170,110,0)');x.fillStyle=g;x.fillRect(0,0,4,64);
+  const mat=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,opacity:.6,blending:THREE.AdditiveBlending,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});LAMPS.spill=mat;
+  const T=new Map();
+  for(const [mx,mz,nx,nz,fw] of SPILL){const tx=nz,tz=-nx,D=6.5,hw=fw/2+.8,k=Math.floor(mx/300)+':'+Math.floor(mz/300);let t=T.get(k);if(!t)T.set(k,t={p:[],u:[]});
+    const P=(a,o)=>[mx+tx*a+nx*o,.07,mz+tz*a+nz*o],q=[P(-hw,.05),P(hw,.05),P(hw,D),P(-hw,.05),P(hw,D),P(-hw,D)],uv=[[0,1],[1,1],[1,0],[0,1],[1,0],[0,0]];
+    for(let i=0;i<6;i++){t.p.push(...q[i]);t.u.push(...uv[i])}}
+  for(const t of T.values()){const g2=new THREE.BufferGeometry();g2.setAttribute('position',new THREE.Float32BufferAttribute(t.p,3));g2.setAttribute('uv',new THREE.Float32BufferAttribute(t.u,2));g2.computeBoundingBox();
+    const m=new THREE.Mesh(g2,mat);m.renderOrder=5;scene.add(m);const bb=g2.boundingBox;addFar(m,(bb.min.x+bb.max.x)/2,(bb.min.z+bb.max.z)/2,Math.hypot(bb.max.x-bb.min.x,bb.max.z-bb.min.z)/2,true)}
+}
 /* 가로등 인스턴싱: 길을 따라 40m마다 양쪽 번갈아 */
 {
   const spots=[];
@@ -1168,7 +1180,7 @@ for(const lm of LANDMARKS){
     if(x>VIEW.x0&&x<VIEW.x1&&z>VIEW.z0&&z<VIEW.z1&&!inBuilding(x,z,.4))spots.push([x,z,-p.dz*sd,p.dx*sd]);sd=-sd}}
   const poleG=new THREE.CylinderGeometry(.1,.14,7.5,6).translate(0,3.75,0);
   const headG=new THREE.BoxGeometry(.7,.16,.4);
-  const poolG=new THREE.PlaneGeometry(12,12).rotateX(-Math.PI/2);
+  const poolG=new THREE.PlaneGeometry(22,22).rotateX(-Math.PI/2);   // 가로등 빛 웅덩이를 넓게(밤에 지나는 사람이 보이게)
   const poleM=new THREE.MeshLambertMaterial({color:0x2c2635}),headM=new THREE.MeshBasicMaterial({color:0xffe2b8}),
     poolM=new THREE.MeshBasicMaterial({map:texGlow,color:0xff9a5c,transparent:true,opacity:.42,blending:THREE.AdditiveBlending,depthWrite:false});
   LAMPS.pool=poolM;LAMPS.head=headM;
@@ -1180,7 +1192,7 @@ for(const lm of LANDMARKS){
       cx+=px;cz+=pz;
       d.rotation.set(0,0,0);d.scale.set(1,1,1);d.position.set(px,0,pz);d.updateMatrix();pole.setMatrixAt(k,d.matrix);
       d.position.set(px-ox*1.2,7.4,pz-oz*1.2);d.rotation.y=Math.atan2(-ox,-oz);d.updateMatrix();head.setMatrixAt(k,d.matrix);
-      d.rotation.set(0,0,0);d.position.set(px-ox*3.2,.06,pz-oz*3.2);d.updateMatrix();pool.setMatrixAt(k,d.matrix);
+      d.rotation.set(0,0,0);d.position.set(px-ox*2.4,.06,pz-oz*2.4);d.updateMatrix();pool.setMatrixAt(k,d.matrix);
     });
     cx/=list.length;cz/=list.length;for(const m of [pole,head,pool]){addFar(m,cx,cz,180);scene.add(m)}
   }
@@ -1335,7 +1347,8 @@ function applyEnv(dt){
   {const n=1-k.day;   // 낮에는 차 밑 불빛·전조등 빛을 줄이고, 차 칠이 햇빛에 하얗게 뜨지 않게 밝기와 광택을 낮춘다
     M.beam.opacity=.32*(.12+.88*n);if(myParts&&myParts.underglow)myParts.underglow.material.opacity=.8*(.1+.9*n);
     for(const c in paintCache){const m=paintCache[c];m.color.setHex(+c).multiplyScalar(1-.55*k.day);m.specular.setScalar(1-.8*k.day)}}
-  if(LAMPS.pool){LAMPS.pool.opacity=.42*k.lamp;LAMPS.head.color.setHex(k.lamp>.3?0xffe2b8:0x8a8490)}
+  if(LAMPS.spill)LAMPS.spill.opacity=.62*k.lamp;
+  if(LAMPS.pool){LAMPS.pool.opacity=.6*k.lamp;LAMPS.head.color.setHex(k.lamp>.3?0xffe2b8:0x8a8490)}
   const wet=ENV.wx==='rain'||ENV.wx==='storm',sn=ENV.wx==='snow';
   if(GROUND.road){GROUND.road.color.setHex(wet?0x8a8ca0:0xffffff);GROUND.road.emissive.setHex(sn?0x55586a:0);GROUND.walk.color.setHex(wet?0xa8a8bc:0xffffff);GROUND.walk.emissive.setHex(sn?0x70748a:0);GROUND.grass.emissive.setHex(sn?0x8a909c:0x061008)}   // 젖은 길은 어둡게, 눈 오면 하얗게
   if(key!==ENV.key){ENV.key=key;SKY.paint(k)}
