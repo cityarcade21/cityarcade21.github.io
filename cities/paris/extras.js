@@ -164,6 +164,14 @@ function almaBuild(X){const THREE=X.THREE,M=almaM=almaMouths(X);
 /* 랜드마크 3곳(2026-12-03 사용자 승인 시안): 루브르 유리 피라미드, 그랑 팔레 유리 둥근 지붕, 앵발리드 황금 돔.
    지도의 건물을 자리(경위도)와 넓이로 알아본다. 피라미드·돔은 원래 건물 대신 세우고(true), 그랑 팔레는 건물은 그대로 두고 지붕만 얹는다(false) */
 let LM=null;
+// 앵발리드 기단 벽: 하얀 돌기둥 한 칸(기둥 + 사이 창)을 n번 둘러 붙인다. k=0 아래 큰 기둥 줄, k=1 위 작은 기둥 줄(둥근 창)
+function colMat(X,n,k){const THREE=X.THREE,[a,x]=X.cnv(64,256),[b,y]=X.cnv(64,256);x.fillStyle='#b4a68a';x.fillRect(0,0,64,256);y.fillStyle='#000';y.fillRect(0,0,64,256);
+  x.fillStyle='#e8e0cc';x.fillRect(0,0,64,14);x.fillRect(0,242,64,14);x.fillStyle='rgba(0,0,0,.18)';x.fillRect(0,14,64,3);
+  x.fillStyle='#3d4458';const wy=k?60:90,wh=k?120:110;x.fillRect(38,wy,18,wh);x.beginPath();x.arc(47,wy,9,Math.PI,0);x.fill();y.fillStyle='#ffd59a';y.globalAlpha=.7;y.fillRect(38,wy,18,wh);y.globalAlpha=1;
+  x.fillStyle='#efe8d6';x.fillRect(6,17,22,225);x.fillStyle='rgba(255,255,255,.55)';x.fillRect(10,17,6,225);x.fillStyle='rgba(0,0,0,.15)';x.fillRect(24,17,4,225);
+  x.fillStyle='#e8e0cc';x.fillRect(2,17,30,8);x.fillRect(2,232,30,10);
+  const t1=new THREE.CanvasTexture(a),t2=new THREE.CanvasTexture(b);for(const t of [t1,t2]){t.wrapS=THREE.RepeatWrapping;t.repeat.set(n,1)}
+  return new THREE.MeshLambertMaterial({map:t1,emissive:0xffffff,emissiveMap:t2})}
 const bCen=b=>{const P=b.pts;let x=0,z=0;for(const p of P){x+=p[0];z+=p[1]}return [x/P.length,z/P.length]};
 const bAng=b=>{const P=b.pts;let best=0,ang=0;for(let i=0;i<P.length;i++){const a=P[i],c=P[(i+1)%P.length],l=Math.hypot(c[0]-a[0],c[1]-a[1]);if(l>best){best=l;ang=Math.atan2(c[1]-a[1],c[0]-a[0])}}return ang};
 function lmInit(X){const THREE=X.THREE;
@@ -177,10 +185,11 @@ function lmInit(X){const THREE=X.THREE;
   const [fc,fx]=X.cnv(48,32);for(const [i,c] of ['#1f4fa0','#ffffff','#d0202e'].entries()){fx.fillStyle=c;fx.fillRect(i*16,0,16,32)}
   LM={pyr:X.LL(2.33585,48.86100),gp:X.LL(2.3125,48.8661),inv:X.LL(2.31255,48.85485),
     pyrM:glass(pyrT,0x9cb6cc,0x1c3a52),frameM:new THREE.MeshLambertMaterial({color:0x3a4656}),
-    gpM:glass(gpT,0xa8bcc0,0x142420),gdM:glass(gdT,0xa8bcc0,0x142420),
+    gpM:glass(gpT,0xa8bcc0,0xd8a050),gdM:glass(gdT,0xa8bcc0,0xd8a050),drA:colMat(X,24,0),drB:colMat(X,16,1),
     goldM:new THREE.MeshLambertMaterial({map:ribT,emissive:0x3a2804}),goldS:new THREE.MeshLambertMaterial({color:0xe0b040,emissive:0x4a3408}),
     flagM:new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(fc),side:THREE.DoubleSide}),pole:new THREE.MeshLambertMaterial({color:0x333338})};
-  for(const k in LM)if(LM[k]&&LM[k].isMaterial)LM[k].userData.shared=1}
+  for(const k in LM)if(LM[k]&&LM[k].isMaterial)LM[k].userData.shared=1;
+  CX.tiledMats.push(LM.gpM,LM.gdM,LM.drA,LM.drB)}   // 밤에만 밝아지게(엔진이 emissiveIntensity를 낮 .12 ~ 밤 1로 바꾼다): 그랑 팔레 유리는 안쪽 금빛, 앵발리드 기단은 창 불빛
 const near=(c,p,r)=>Math.hypot(c[0]-p[0],c[1]-p[1])<r;
 const isGP=b=>b.code===0&&bArea(b)>25000&&LM&&near(bCen(b),LM.gp,90);
 function lmBuild(b,X){if(!LM)return false;const THREE=X.THREE,c=bCen(b),A=bArea(b),G=new THREE.Group(),add=(g,m,x,y,z)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);G.add(o);return o};
@@ -190,9 +199,9 @@ function lmBuild(b,X){if(!LM)return false;const THREE=X.THREE,c=bCen(b),A=bArea(
     const e=new THREE.LineSegments(new THREE.EdgesGeometry(g),new THREE.LineBasicMaterial({color:0x2a3442}));e.position.copy(m.position);e.rotation.copy(m.rotation);G.add(e);
     X.CUR.add(G);return true}
   if(b.code===1&&A>500&&A<1300&&near(c,LM.inv,35)){   // 앵발리드 돔: 둥근 기단 → 기둥 북 → 황금 돔 → 등탑 → 첨탑(꼭대기 107m)
-    const r=Math.sqrt(A/Math.PI),wm=hausMats?palMats[0]:X.stoneMat;
-    add(new THREE.CylinderGeometry(r,r,44,28),wm,c[0],22,c[1]);
-    add(new THREE.CylinderGeometry(r*.8,r*.8,14,28),wm,c[0],51,c[1]);
+    const r=Math.sqrt(A/Math.PI);
+    add(new THREE.CylinderGeometry(r,r,44,32,1,true),LM.drA,c[0],22,c[1]);add(new THREE.CircleGeometry(r,32).rotateX(-Math.PI/2),X.stoneMat,c[0],44,c[1]);
+    add(new THREE.CylinderGeometry(r*.8,r*.8,14,32,1,true),LM.drB,c[0],51,c[1]);
     add(new THREE.CylinderGeometry(r*.86,r*.86,1.2,28),X.stoneMat,c[0],58.6,c[1]);
     const d=add(new THREE.SphereGeometry(r*.8,28,12,0,Math.PI*2,0,Math.PI/2),LM.goldM,c[0],58,c[1]);d.scale.y=28/(r*.8);
     add(new THREE.CylinderGeometry(r*.16,r*.18,9,12),LM.goldS,c[0],90,c[1]);
