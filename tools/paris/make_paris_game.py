@@ -181,8 +181,8 @@ rest = sub(rest, "/* 가로수·공원 나무 */", """// 파리판: 녹지 안�
     const n=Math.min(60,Math.floor((x1-x0)*(z1-z0)/260));for(let k=0;k<n;k++){const x=rr(x0,x1),z=rr(z0,z1);if(!inPoly(P,x,z)||inBuilding(x,z,1.5)||roadDepth(ROAD_Q,x,z,_road).d>-1.5)continue;palms.push({x,z,h:rr(3.2,5.5),y:0,big:1})}}
 /* 가로수·공원 나무 */""")
 
-# 파리 소품은 시안 단계: PARIS_PROPS=1 이면 넣는다 (사용자 승인 전에는 paris/props.html 로만 만든다)
-PROPS = os.environ.get('PARIS_PROPS','0')=='1'
+# 파리 소품(2026-12-03 승인): 기본으로 넣는다. PARIS_PROPS=0 이면 뺀다
+PROPS = os.environ.get('PARIS_PROPS','1')=='1'
 if PROPS:
     # ---------- 파리 거리 소품: 파란 법랑 거리 이름판(건물 벽), 짙은 초록 신호등, 갈색 말뚝, 기마르 메트로 입구, 모리스 기둥, 프랑스어 상점 간판 ----------
     rep("const names=['DELI & GROCERY','PIZZA','COFFEE','BAGELS','BOOKS','FLOWERS','JAZZ BAR','LAUNDROMAT','PHARMACY','NAIL SALON','RAMEN','THAI KITCHEN','DINER','BARBER','HARDWARE','WINE & LIQUOR',\n    'SUSHI','TACOS','BAKERY','DRY CLEANING','SHOES','ELECTRONICS','HALAL GRILL','JEWELRY','FITNESS','SAVINGS BANK','HOTEL','THEATER TICKETS','SOUVENIRS','DONUTS','STEAKHOUSE','OPTICAL'];",
@@ -403,6 +403,17 @@ e7 = e7[:e7.index("\n")]
 s = s.replace(e7, "{const AT=(new URLSearchParams(location.search).get('at')||'').split(',').map(Number),[sx,sz]=AT.length===2&&AT.every(isFinite)?LL(AT[0],AT[1]):LL(2.2990,48.8724),e7=DEDGES.filter(e=>(AT.length===2||e.name==='Avenue des Champs Élysées')&&e.len>30).sort((a,b)=>Math.hypot(a.mid.x-sx,a.mid.z-sz)-Math.hypot(b.mid.x-sx,b.mid.z-sz))[0]||DEDGES[0];")
 rep("camera.position.set(TSQ.x+Math.sin(a)*150,70,TSQ.z+Math.cos(a)*150);camera.lookAt(TSQ.x,10,TSQ.z);",
     "const [ox,oz]=LL(2.29502,48.87378);camera.position.set(ox+Math.sin(a)*150,70,oz+Math.cos(a)*150);camera.lookAt(ox,10,oz);")
+
+# 미니맵 거리 이름: 이미 쓴 이름과 가까우면 건너뛴다(개선문처럼 길이 한 점에 모이는 곳에서 겹치지 않게)
+rep("(isTouch&&!major(e)))continue;seen.add(e.name);n++;", "(isTouch&&!major(e)))continue;")
+rep("if(Math.hypot(x-C,y-C)>C-24)continue;mini.save();mini.translate(x,y);mini.rotate(ang);",
+    "const tw=mini.measureText(ST_NAME(e.name)).width;if(Math.hypot(x-C,y-C)>C-24||MM_PL.some(q=>Math.hypot(q[0]-x,q[1]-y)<(q[2]+tw)*.5+14))continue;MM_PL.push([x,y,tw]);seen.add(e.name);n++;mini.save();mini.translate(x,y);mini.rotate(ang);")
+rep("{const seen=new Set(),cand=[];for(const e of DEDGES){", "{const seen=new Set(),cand=[];MM_PL.length=0;for(const e of DEDGES){")
+rep("function navRoute(tx,tz){", "const MM_PL=[];\nfunction navRoute(tx,tz){")
+
+# 미션 빛기둥: 파리 건물은 낮아서(약 20m) 맨해튼 기둥(높이 60m, 지름 5.6m)이 너무 크게 보인다
+rep("const beam=new THREE.Mesh(new THREE.CylinderGeometry(2.8,2.8,60,24,1,true),col);beam.position.y=30;",
+    "const beam=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,34,24,1,true),col);beam.position.y=17;")
 
 # 시험용: 경위도로 길 찾기 (자동 테스트가 쓴다)
 rep("function navRoute(tx,tz){", "window.__nav=(lo,la)=>{const [x,z]=LL(lo,la);return navRoute(x,z)};\nfunction navRoute(tx,tz){")

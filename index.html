@@ -192,7 +192,10 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 #mpill b{font:800 11px var(--f-body);letter-spacing:.08em;color:var(--amber)}
 #mpill i{font-style:normal;color:#9dffc8;font-family:var(--f-num)}
 #mpill em{font-style:normal;color:#ffd0e8;font-family:var(--f-num)}
-#wx{margin:0;white-space:nowrap}
+#wx{margin:0 0 6px;white-space:nowrap;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+#wx .w{display:flex;align-items:center;gap:5px;font:800 17px var(--f-num);color:#fff;text-shadow:0 1px 3px #000,0 0 10px #000}   /* 시간 아래 줄: 날씨 아이콘과 온도를 크게 */
+#wx .w em{font-style:normal;font-size:22px;line-height:1;filter:drop-shadow(0 1px 3px #000)}
+#goal{display:none!important}   /* 왼쪽 위 NEXT CITY 막대 숨김 (사용자 요청) */
 @media (max-aspect-ratio:1/1){.tl .cash .lbl{display:none}.tl .cash{padding:3px 9px}#cash{font-size:18px}#mpill{top:calc(var(--st) + 16px)}}   /* 세로 화면: 돈 상자를 줄여 미션 한 줄과 겹치지 않게 */
 #b-foot{width:44px;height:44px;padding:0!important;justify-content:center;border-radius:50%!important;background:var(--glass)!important;font-size:0!important}
 #b-foot span{font-size:0}
@@ -302,7 +305,7 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 </div>
 <div id="title" class="over">
   <div class="card">
-    <div class="eyebrow" id="eyebrow">MANHATTAN · PROTOTYPE 0.37</div>
+    <div class="eyebrow" id="eyebrow">MANHATTAN · PROTOTYPE 0.38</div>
     <h1>City Arcade</h1>
     <div class="sub">Drive the real city</div>
     <p class="tag">Kay and Jake are driving one old blue convertible around the world's cities. Every city pays for the next one: earn <span id="goalTxt">$20,000</span> here to move on. <span id="blurb">Real Midtown streets, live New York time and weather.</span> Drive to the dot on the minimap to start a job. Deliveries, door drop-offs, street races and police escapes take turns. Lose the cops and your wanted stars drop one by one.</p>
@@ -587,7 +590,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const wrapA=a=>{if(!isFinite(a))return 0;if(a>Math.PI||a<-Math.PI)a-=Math.PI*2*Math.round(a/(Math.PI*2));return a};   // 값이 엉뚱해도 끝없이 돌지 않게
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 /* 도시 설정(cities/<도시>/city.js)으로 시작 화면 글자 채우기 */
-const VERSION='0.37';
+const VERSION='0.38';
 document.title='City Arcade: '+CITY.name;
 $('#eyebrow').textContent=CITY.label+' · PROTOTYPE '+VERSION;$('#goalTxt').textContent=fmt(CITY.goal);$('#blurb').textContent=CITY.blurb;$('#credit').textContent=CITY.credit;
 if(window.CITY_NOTE){const n=document.createElement('p');n.className='note';n.id='cityNote';n.textContent=window.CITY_NOTE;$('#start').before(n)}
@@ -1319,17 +1322,21 @@ const steams=[];
 })();
 
 /* ---------- 맨해튼 현지 시간과 날씨 ---------- */
-// 시간: 뉴욕 시간대로 아침·낮·저녁·밤이 바뀐다. 날씨: Open-Meteo(무료, 키 없음)에서 미드타운의 지금 날씨를 15분마다 받는다
+// 시간: 뉴욕 시간대로 아침·낮·저녁·밤이 바뀐다. 날씨: Open-Meteo(무료, 키 없음)에서 지금 날씨를 6시간에 한 번 받아 브라우저에 저장한다
 // 시험용: 주소 뒤에 ?hour=8 (시간 고정), ?wx=rain|snow|fog|cloudy|storm|clear (날씨 고정)
 const QS=new URLSearchParams(location.search);
 const ENV={wx:'clear',temp:null,fixedHour:QS.has('hour')?+QS.get('hour'):null,forced:QS.has('wx'),key:'',flash:0,last:null};
 if(ENV.forced)ENV.wx=QS.get('wx');
 function localHour(){if(ENV.fixedHour!==null)return ENV.fixedHour;
   try{const p=new Intl.DateTimeFormat('en-US',{timeZone:CITY.tz,hour12:false,hour:'2-digit',minute:'2-digit'}).formatToParts(new Date());return (+p.find(x=>x.type==='hour').value%24)+(+p.find(x=>x.type==='minute').value)/60}catch(e){return 19}}
+const WX_KEY='ca-wx-'+CITY.id,WX_AGE=6*3600*1000;   // 날씨는 6시간에 한 번만 받고 브라우저에 저장해 둔다
+function wxCache(){try{const o=JSON.parse(localStorage.getItem(WX_KEY)||'null');return o&&o.wx?o:null}catch(e){return null}}
 async function fetchWeather(){if(ENV.forced)return;
-  try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${CITY.lat}&longitude=${CITY.lon}&current=weather_code,temperature_2m&timezone=${encodeURIComponent(CITY.tz)}`);const j=await r.json(),c=j.current.weather_code;
-    ENV.temp=j.current.temperature_2m;ENV.wx=c>=95?'storm':(c>=71&&c<=77)||c===85||c===86?'snow':(c>=51&&c<=67)||(c>=80&&c<=82)?'rain':c===45||c===48?'fog':c>=2?'cloudy':'clear'}catch(e){}}
-fetchWeather();setInterval(fetchWeather,15*60*1000);
+  const o=wxCache();if(o){ENV.wx=o.wx;ENV.temp=o.temp??null;if(Date.now()-o.t<WX_AGE)return}   // 저장된 날씨가 6시간 안이면 요청하지 않는다
+  try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${CITY.lat}&longitude=${CITY.lon}&current=weather_code,temperature_2m&timezone=${encodeURIComponent(CITY.tz)}`);if(!r.ok)return;const j=await r.json(),c=j.current.weather_code;
+    ENV.temp=j.current.temperature_2m;ENV.wx=c>=95?'storm':(c>=71&&c<=77)||c===85||c===86?'snow':(c>=51&&c<=67)||(c>=80&&c<=82)?'rain':c===45||c===48?'fog':c>=2?'cloudy':'clear';
+    try{localStorage.setItem(WX_KEY,JSON.stringify({t:Date.now(),wx:ENV.wx,temp:ENV.temp}))}catch(e){}}catch(e){}}
+fetchWeather();setInterval(fetchWeather,15*60*1000);   // 15분마다 저장 시각만 보고, 6시간이 지났을 때만 새로 받는다
 // 시간별 모습 (h: 시각). s: 하늘 위→지평선 아래 색 6개
 const TOD=[
   {h:0,  s:['#05051a','#0c0c2a','#1a1640','#2a1f4a','#3a2852','#1a1428'],sil:'#0e0a1a',sunY:300,sunA:0,moonA:.95,starA:1,glow:'255,160,190',fog:0x161228,hs:0x5a50a0,hg:0x140e1c,hi:.72,sc:0x8a9aff,si:.22,el:.5,win:1,lamp:1,far:330},
@@ -1401,7 +1408,8 @@ function applyEnv(dt){
   if(GROUND.road){GROUND.road.color.setHex(wet?0x8a8ca0:0xffffff);GROUND.road.emissive.setHex(sn?0x55586a:0);GROUND.walk.color.setHex(wet?0xa8a8bc:0xffffff);GROUND.walk.emissive.setHex(sn?0x70748a:0);GROUND.grass.emissive.setHex(sn?0x8a909c:0x061008)}   // 젖은 길은 어둡게, 눈 오면 하얗게
   if(key!==ENV.key){ENV.key=key;SKY.paint(k)}
   const hh=Math.floor(h),mm=Math.floor((h-hh)*60),ap=hh<12?'AM':'PM',h12=hh%12||12;
-  $('#wx').textContent=`${WX_ICON[ENV.wx]||''} ${h12}:${String(mm).padStart(2,'0')} ${ap} ${CITY.clock}${ENV.temp!==null?' · '+Math.round(ENV.temp)+'°C':''}`;
+  {const t=`${h12}:${String(mm).padStart(2,'0')} ${ap} ${CITY.clock}`,w=`<em>${WX_ICON[ENV.wx]||''}</em>${ENV.temp!==null?Math.round(ENV.temp)+'°C':''}`,html=`<span>${t}</span><span class="w">${w}</span>`;
+   if(html!==ENV.html){ENV.html=html;$('#wx').innerHTML=html}}   // 첫 줄 시간, 둘째 줄 날씨 아이콘과 온도
 }
 
 /* ---------- 자동차 ---------- */
@@ -2457,10 +2465,10 @@ function sfxNear(type,q){const d=Math.hypot(q.x-act.x,q.z-act.z);if(d<45&&(!q.sn
 const _dq={d:0,nx:0,nz:0,e:null};
 function dangerFor(q,cars){if(roadDepth(DRIVE_Q,q.x,q.z,_dq).d<-.4)return false;   // 보도 위 사람은 차에 치일 일이 없다
   for(const [c] of cars){const sp=Math.hypot(c.vx,c.vz);if(sp<7)continue;const fx=c.vx/sp,fz=c.vz/sp,dx=q.x-c.x,dz=q.z-c.z,al=dx*fx+dz*fz,la=-dx*fz+dz*fx;
-  if(al>1&&al<Math.min(26,4+sp*.9)&&Math.abs(la)<3.2){q.dc=c;q.dla=la;return true}}return false}
+  if(al>1&&al<Math.min(13,2.5+sp*.45)&&Math.abs(la)<2.6){q.dc=c;q.dla=la;return true}}return false}
 function flee(q,cars){const c=q.dc,sp=Math.hypot(c.vx,c.vz)||1,fx=c.vx/sp,fz=c.vz/sp,side=q.dla>=0?1:-1;   // 차 길에서 옆으로 비켜 뛴다
   q.fx=-fz*side*.92+fx*.38;q.fz=fx*side*.92+fz*.38;const L=Math.hypot(q.fx,q.fz);q.fx/=L;q.fz/=L;
-  if(q.state!=='flee'){q.state='flee';q.t=0;q.foe=null;sfxNear('scream',q)}else q.t=Math.min(q.t,.6)}
+  if(q.state!=='flee'){q.state='flee';q.t=0;q.foe=null;q.up=Math.random()<.5;sfxNear('scream',q)}else q.t=Math.min(q.t,.6)}   // 절반은 손을 들고, 절반은 팔을 흔들며 뛴다
 function hitCheck(q,cars){
   for(const [c,me] of cars){const sp=Math.hypot(c.vx,c.vz);if(sp<3.5)continue;const fx=Math.sin(c.h),fz=Math.cos(c.h),dx=q.x-c.x,dz=q.z-c.z,al=dx*fx+dz*fz,la=Math.abs(-dx*fz+dz*fx),hl=(c.half||1.15)+1.1;
     if(Math.abs(al)<hl+.3&&la<1.35){
@@ -2511,7 +2519,7 @@ function updatePeds(dt){
     _po.position.set(q.x,dead?.16:0,q.z);_po.rotation.set(0,q.h,0);_po.rotation.order='YXZ';_po.rotation.x=dead?-Math.PI/2*q.fall:0;_po.updateMatrix();
     const part=(m,x,y,z,rx)=>{_pc.position.set(x,y,z);_pc.rotation.set(rx,0,0);_pc.updateMatrix();_pm.multiplyMatrices(_po.matrix,_pc.matrix);m.setMatrixAt(q.i,_pm)};
     part(PED.torso,0,.86,0,0);part(PED.head,0,1.62,0,0);part(PED.legL,-.1,.86,0,sw);part(PED.legR,.1,.86,0,-sw);const jab=fi?Math.max(0,Math.sin(q.ph*1.3)):0,jab2=fi?Math.max(0,-Math.sin(q.ph*1.3)):0;
-    part(PED.armL,-.29,1.44,0,fl?2.6:fi?-.6-jab*1.4:-sw*.8);part(PED.armR,.29,1.44,0,fl?2.8:fi?-.6-jab2*1.4:sw*.8)}   // 도망칠 땐 팔을 머리 위로, 싸울 땐 주먹을 번갈아
+    part(PED.armL,-.29,1.44,0,fl&&q.up?2.6:fi?-.6-jab*1.4:-sw*.8);part(PED.armR,.29,1.44,0,fl&&q.up?2.8:fi?-.6-jab2*1.4:sw*.8)}   // 도망칠 땐 팔을 머리 위로, 싸울 땐 주먹을 번갈아
   for(const m of Object.values(PED))m.instanceMatrix.needsUpdate=true;
 }
 /* 미션 */
