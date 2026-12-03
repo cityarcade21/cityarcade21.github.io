@@ -1,0 +1,53 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>엘 찰텐 시작 화면 시안</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Bungee&family=Chakra+Petch:wght@500;700&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<style>
+:root{--f-display:'Black Han Sans','IBM Plex Sans KR',system-ui,sans-serif;--f-body:'IBM Plex Sans KR',system-ui,sans-serif;--f-num:'Chakra Petch',ui-monospace,monospace;--hot:#ff4fa3;--amber:#ffcf6e;--cyan:#36e2ff}
+body{margin:0;background:#1b1b1f;color:#eee;font:14px/1.6 var(--f-body);padding:20px 16px 40px}
+h1.t{font:22px var(--f-display);margin:0 0 6px;text-align:center}.lead{text-align:center;color:#aaa;margin:0 0 20px}
+.row{display:flex;gap:28px;justify-content:center;flex-wrap:wrap}.ph{width:390px;max-width:100%}
+.fr{position:relative;width:390px;height:844px;max-width:100%;border-radius:28px;overflow:hidden;border:2px solid #555;background:#000;font-family:var(--f-body)}
+.sc{position:absolute;inset:0;width:100%;height:100%}
+.dim{position:absolute;inset:0;background:rgba(14,8,34,.55)}
+.top{position:absolute;left:16px;right:16px;top:14px;display:flex;justify-content:space-between;font:700 13px var(--f-num);color:var(--amber)}
+.ttl{position:absolute;left:0;right:0;text-align:center;font:64px/.95 'Bungee',var(--f-display);color:#fff;text-transform:uppercase;text-shadow:4px 4px 0 var(--hot),8px 8px 0 #3a1c6e}
+.tap{position:absolute;left:0;right:0;text-align:center;font:22px 'Bungee',var(--f-display);color:var(--amber)}
+.how{position:absolute;left:0;right:0;bottom:62px;text-align:center;color:#d8d0ee;text-decoration:underline;font-size:14px}
+.foot{position:absolute;left:0;right:0;bottom:14px;text-align:center;color:#a89cc8;font-size:10px;line-height:1.4}
+.city{position:absolute;left:0;right:0;text-align:center;font:700 13px var(--f-num);letter-spacing:.12em;color:var(--cyan)}
+.card{position:absolute;left:24px;right:24px;background:rgba(10,8,24,.72);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:12px 14px;color:#e8e2f6}
+.card p{margin:0 0 8px;font-size:12.5px;line-height:1.45}
+.it{display:flex;align-items:center;gap:10px;font:700 12px var(--f-num);color:#fff;margin:6px 0}.it svg{flex:none}
+.chips{position:absolute;left:0;right:0;display:flex;justify-content:center;gap:8px}
+.chip{display:flex;align-items:center;gap:5px;background:rgba(10,8,24,.7);border:1px solid rgba(255,255,255,.22);border-radius:16px;padding:4px 10px;font:700 11px var(--f-num);color:#fff}
+.one{position:absolute;left:30px;right:30px;text-align:center;font-size:12.5px;line-height:1.45;color:#e8e2f6;text-shadow:0 1px 3px #000}
+h2{font:17px var(--f-display);margin:12px 0 4px}.ph p.d{margin:0;color:#bbb;font-size:13px}
+</style></head><body>
+<h1 class="t">EL CHALTÉN · 시작 화면 소개 시안</h1><p class="lead">휴대폰 세로 390×844 · 그림 시안 · 지금(0.81) 시작 화면은 소개가 "How to play" 안에만 있다</p>
+<div class="row" id="row"></div>
+<script>
+// 배경: 시작 화면 카메라처럼 위에서 본 마을과 산(그림)
+const BG=()=>{let g=`<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a6a7e"/><stop offset="1" stop-color="#9a8f9a"/></linearGradient></defs><rect width="390" height="844" fill="#6b604c"/><rect width="390" height="200" fill="url(#s)"/>
+<path d="M0,200 L0,130 L30,120 L60,140 L90,110 L130,128 L160,96 L180,60 L196,40 L212,70 L230,100 L260,120 L300,104 L340,126 L390,110 L390,200Z" fill="#3f3a36"/><path d="M160,96 L180,60 L196,40 L212,70 L200,80 L186,72Z" fill="#cfd6e2"/>
+<rect y="200" width="390" height="70" fill="#5f5a60"/>`;
+ let s=3;const r=()=>(s=(s*16807)%2147483647)/2147483647;const roofs=['#c0392b','#2e7d6b','#1f4e79','#d35400','#27632a','#b08a2a'];
+ g+=`<path d="M-20,560 L410,380" stroke="#4a4a52" stroke-width="22"/><path d="M120,844 L250,260" stroke="#4a4a52" stroke-width="18"/>`;
+ for(let i=0;i<34;i++){const x=r()*400-10,y=270+r()*560,w=30+r()*40,h=w*.55,c=roofs[i%6];g+=`<g transform="translate(${x.toFixed(0)},${y.toFixed(0)})"><rect x="0" y="${h*.4}" width="${w}" height="${h*.7}" fill="#d6cdbb"/><path d="M-3,${h*.45} L${w/2},0 L${w+3},${h*.45}Z" fill="${c}"/></g>`}
+ return `<svg class="sc" viewBox="0 0 390 844">${g}</svg><div class="dim"></div><div class="top"><span>Credit $0</span><span>Goal $20,000</span></div><div class="how">How to play</div><div class="foot">Map data: © OpenStreetMap contributors (ODbL) · EL CHALTÉN ·<br>PROTOTYPE 0.81</div>`};
+const I={wind:`<svg width="22" height="22" viewBox="-11 -11 22 22"><circle r="10" fill="none" stroke="#9dd8ff" stroke-width="1.5"/><path d="M-6,-1 L4,-1 L1,-4 M4,-1 L1,2 M-6,3 L2,3" stroke="#cfe9ff" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>`,
+ fuel:`<svg width="22" height="22" viewBox="-11 -11 22 22"><circle r="10" fill="#ffb347"/><rect x="-5" y="-6" width="7" height="12" fill="#1a1a1a"/><rect x="-3.8" y="-4.5" width="4.6" height="3.4" fill="#fff"/><path d="M2,-3 L5,-1 L5,4" stroke="#1a1a1a" stroke-width="1.6" fill="none"/></svg>`,
+ gua:`<svg width="22" height="22" viewBox="-11 -11 22 22"><circle r="10" fill="#b7773c"/><path d="M-5,4 L-5,-1 Q-5,-3 -2,-3 L3,-3 L3,-8 L6,-8 L5,-2 Q5,1 2,1 L2,4 M-2,1 L-2,4" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>`,
+ star:`<svg width="22" height="22" viewBox="-11 -11 22 22"><circle r="10" fill="#1b2140"/><g fill="#fff"><circle cx="0" cy="-6" r="1.6"/><circle cx="0" cy="6" r="1.4"/><circle cx="-5" cy="0" r="1.3"/><circle cx="5" cy="-1" r="1.2"/></g></svg>`};
+const A=()=>BG()+`<div class="ttl" style="top:150px">City<br>Arcade</div><div class="city" style="top:300px">EL CHALTÉN · PATAGONIA</div>
+<div class="card" style="top:332px"><p>Real roads under Fitz Roy, at the end of the world.</p>
+<div class="it">${I.wind}<span>Live wind pushes your car</span></div><div class="it">${I.fuel}<span>One gas station, out on RP 41</span></div><div class="it">${I.gua}<span>Guanacos cross the gravel</span></div><div class="it">${I.star}<span>Clear nights: the Southern Cross</span></div></div>
+<div class="tap" style="top:560px">Tap to start</div>`;
+const B=()=>BG()+`<div class="ttl" style="top:210px">City<br>Arcade</div><div class="city" style="top:360px">EL CHALTÉN · PATAGONIA</div>
+<div class="chips" style="top:392px"><span class="chip">${I.wind}LIVE WIND</span><span class="chip">${I.fuel}1 STATION</span><span class="chip">${I.gua}GUANACOS</span></div>
+<div class="one" style="top:438px">Real roads under Fitz Roy. Hold the wheel, watch your fuel.</div>
+<div class="tap" style="top:540px">Tap to start</div>`;
+const C=()=>BG()+`<div class="ttl" style="top:210px">City<br>Arcade</div><div class="tap" style="top:430px">Tap to start</div>`;
+const S=[[C,'지금 (0.81)','도시 이름과 소개가 시작 화면에 없다. 소개는 How to play를 눌러야 보인다.'],
+ [A,'A안 · 소개 카드','제목을 조금 올리고, 아래에 반투명 카드: 한 줄 소개 + 아이콘 네 줄(바람, 주유소, 과나코, 남십자성). 무엇이 다른 도시인지 가장 잘 보인다. 대신 화면이 꽉 차고, 마을 그림이 가려진다.'],
+ [B,'B안 · 작은 표시 세 개','제목 자리는 그대로, 아래에 도시 이름 + 작은 표시 세 개(LIVE WIND, 1 STATION, GUANACOS) + 한 줄. 지금 화면 느낌을 거의 안 바꾼다. 대신 설명이 짧다.']];
+document.getElementById('row').innerHTML=S.map(([f,t,d])=>`<div class="ph"><div class="fr">${f()}</div><h2>${t}</h2><p class="d">${d}</p></div>`).join('');
+</script></body></html>

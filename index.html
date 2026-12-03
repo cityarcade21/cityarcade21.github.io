@@ -3509,7 +3509,8 @@ function afterBusted(){
   resetPlayer();newMission();
 }
 // 도시 전용 코드가 매 프레임 쓰는 도구(CX.tick). warp: 내 차를 다른 자리로 옮기고 그 방향으로 같은 속도로 달리게 한다(파리 알마 지하차도)
-const TICK={get player(){return player},get onFoot(){return onFoot},ENV,toast:(a,b,c)=>toast(a,b,c),sfx:t=>sfx(t),get cash(){return cash},set cash(v){cash=v},get running(){return running},get boosting(){return !!inp.boost&&!onFoot},kay(k,idx){const L=LINES[k];if(!L)return '';const ok=(idx||[...L.keys()]).filter(j=>j<L.length),i=ok[Math.floor(Math.random()*ok.length)];lastKey=k+'_'+i;return lastLine=L[i]},   // 케이 대사 고르기(도시 전용 상황 pg_* 등). toast에 넘기면 35%는 목소리
+const TICK={get player(){return player},get onFoot(){return onFoot},ENV,toast:(a,b,c)=>toast(a,b,c),sfx:t=>sfx(t),get cash(){return cash},set cash(v){cash=v},get running(){return running},get boosting(){return !!inp.boost&&!onFoot},get audio(){return AC&&master?{AC,master}:null},   // 도시 전용 소리(엘 찰텐 바람·과나코). master에 이으면 소리 끄기(M)를 따른다
+  kay(k,idx){const L=LINES[k];if(!L)return '';const ok=(idx||[...L.keys()]).filter(j=>j<L.length),i=ok[Math.floor(Math.random()*ok.length)];lastKey=k+'_'+i;return lastLine=L[i]},   // 케이 대사 고르기(도시 전용 상황 pg_* 등). toast에 넘기면 35%는 목소리
   set shake(v){shake=Math.max(shake,v)},
   warp(x,z,h){const sp=Math.hypot(player.vx,player.vz);player.x=x;player.z=z;player.h=h;player.vx=Math.sin(h)*sp;player.vz=Math.cos(h)*sp;player.steer=0;
     camPos.set(x-Math.sin(h)*8.6,3.5,z-Math.cos(h)*8.6);syncMesh(player,true)}};
