@@ -1,0 +1,132 @@
+<title>Catcam Controls</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE occasion, quiet: a game control sketch
+   IDEA three pet-cam monitors side by side, each showing one way to steer the cat
+   PICTURE the phone screens themselves, drawn (not captured), controls on top
+   COLOUR near-black monitor housing, grey-green cam image, one red REC, white control marks
+   TYPE ui-monospace for the cam overlay, system sans for notes
+   LAYOUT laptop: three phones in a row with notes under each; phone: stacked, one screen each */
+:root{color-scheme:dark;--bg:#111312;--ink:#eceee9;--mute:#a6aba3;--line:#2c302d;--rec:#ff3b30;--ctl:#ffffffe6;--ctlbg:#ffffff26}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:28px 48px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1320px;margin:0 auto}
+h1{font-size:34px;line-height:1.1;letter-spacing:-.02em;margin:0 0 8px}
+.lead{color:var(--mute);margin:0 0 28px;max-width:62ch}
+.grid{display:grid;gap:32px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}
+.opt h2{font-size:21px;margin:14px 0 6px}
+.opt h2 b{display:inline-block;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);text-align:center;line-height:30px;margin-right:8px;font-size:17px}
+.opt ul{margin:6px 0 0;padding-left:20px}
+.opt li{margin:3px 0}
+.good::marker{content:"+ ";color:#7fd18b}
+.bad::marker{content:"− ";color:#ff8a80}
+.phone{position:relative;width:100%;max-width:390px;aspect-ratio:390/844;margin:0 auto;border-radius:34px;overflow:hidden;border:8px solid #000;box-shadow:0 0 0 1px var(--line);background:#000}
+.phone svg{position:absolute;inset:0;width:100%;height:100%}
+.osd{font-family:ui-monospace,Menlo,Consolas,monospace;fill:#f4f4ee;font-size:14px;paint-order:stroke;stroke:#000;stroke-width:3px}
+.lab{font-family:system-ui,sans-serif;font-size:13px;fill:#fff;paint-order:stroke;stroke:#000a;stroke-width:3px}
+</style>
+
+<div class="band">
+  <h1>고양이 조작 방식 시안</h1>
+  <p class="lead">휴대폰 세로 화면에서 고양이를 걷게 하는 방법 세 가지입니다. 화면은 실제 게임을 찍은 게 아니라 그린 그림이고, 흰 표시가 손가락으로 쓰는 곳입니다.</p>
+  <div class="grid" id="grid"></div>
+</div>
+
+<script>
+{
+const OPTS = [
+  { n:1, name:'조이스틱 + 끌어서 둘러보기',
+    good:['3D 게임에서 익숙한 방식이라 설명이 거의 필요 없음','걷기와 둘러보기를 동시에 할 수 있음'],
+    bad:['두 손이 필요함','왼쪽 아래 조이스틱이 앞발과 바닥을 가림','버튼이 늘어나 펫캠 화면 느낌이 줄어듦'],
+    ctl:'joy' },
+  { n:2, name:'가고 싶은 곳을 탭하기',
+    good:['한 손으로 가능하고 화면이 가장 깨끗함','물건을 탭하면 다가가서 치고, 가구를 탭하면 뛰어오름 (동작 하나로 다 됨)','"주인이 볼 때 얌전한 척"할 때 손을 떼기만 하면 멈춰서 규칙과 잘 맞음'],
+    bad:['길 찾기를 만들어야 함','세밀하게 움직이기 어려움(살금살금 다가가는 맛이 줄 수 있음)'],
+    ctl:'tap' },
+  { n:3, name:'아래쪽 반 끌기로 걷기',
+    good:['한 손으로 가능하고 버튼이 없음','끄는 거리만큼 천천히/빠르게 걸어서 살금살금 다가가는 느낌이 좋음'],
+    bad:['처음에 알려 줘야 함(눈에 보이는 단추가 없음)','둘러보기(위아래)와 이동이 한 손에 섞여 헷갈릴 수 있음'],
+    ctl:'half' },
+];
+
+// 펫캠 화면 그림(모두 같은 배경)
+function scene(){
+  let noise='';
+  let s=7;
+  for(let i=0;i<260;i++){ s=s*16807%2147483647; const x=s%390; s=s*16807%2147483647; const y=s%844; noise+=`<rect x="${x}" y="${y}" width="2" height="1" fill="#fff" opacity=".18"/>`; }
+  return `
+  <defs>
+    <radialGradient id="vig" cx="50%" cy="45%" r="75%"><stop offset="55%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity=".75"/></radialGradient>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8d918a"/><stop offset="1" stop-color="#a7aa9f"/></linearGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d5a50"/><stop offset="1" stop-color="#36352f"/></linearGradient>
+    <pattern id="planks" width="390" height="40" patternUnits="userSpaceOnUse"><path d="M0 39.5H390" stroke="#2a2925" stroke-width="1.5"/></pattern>
+    <pattern id="scan" width="4" height="3" patternUnits="userSpaceOnUse"><rect width="4" height="1" fill="#000" opacity=".12"/></pattern>
+  </defs>
+  <rect width="390" height="420" fill="url(#wall)"/>
+  <rect x="268" y="120" width="96" height="150" fill="#d9dccf" opacity=".85"/><rect x="268" y="120" width="96" height="150" fill="none" stroke="#6d7068" stroke-width="5"/>
+  <path d="M0 420H390V844H0Z" fill="url(#floor)"/>
+  <path d="M0 420H390V844H0Z" fill="url(#planks)" opacity=".6"/>
+  <!-- 소파 -->
+  <path d="M40 300q0-40 40-40h210q40 0 40 40v120H40Z" fill="#c9c7bc"/>
+  <path d="M40 300q0-40 40-40h210q40 0 40 40" fill="none" stroke="#3a3430" stroke-width="6"/>
+  <rect x="58" y="340" width="274" height="60" rx="10" fill="#b5b3a8"/>
+  <!-- 안락의자 -->
+  <path d="M330 360h60v120h-60q-10-60 0-120Z" fill="#7b6f63"/>
+  <!-- 탁자 -->
+  <path d="M30 520L360 520L390 600L0 600Z" fill="#3b3a35"/>
+  <rect x="0" y="600" width="390" height="26" fill="#22221f"/>
+  <rect x="14" y="626" width="16" height="110" fill="#22221f"/><rect x="360" y="626" width="16" height="110" fill="#22221f"/>
+  <!-- 탁자 위 물건 -->
+  <path d="M96 470q-6 30 -26 40q-10 20 6 40h42q16-20 6-40q-20-10 -26-40Z" fill="#e7e9e2"/>
+  <path d="M182 490h50q8 0 6 14l-6 50h-44l-8-50q-2-14 2-14Z" fill="#f0f1ec"/><circle cx="206" cy="525" r="9" fill="#c28f9a" opacity=".7"/>
+  <path d="M296 420q14 20 6 40q-12 30 0 50l-10 30h32l-10-30q12-20 0-50q-8-20 6-40Z" fill="#b9ad7f"/>
+  <!-- 앞발 -->
+  <ellipse cx="70" cy="800" rx="62" ry="48" fill="#9a8f7c"/><ellipse cx="60" cy="770" rx="16" ry="12" fill="#b3a891"/><ellipse cx="90" cy="766" rx="16" ry="12" fill="#b3a891"/>
+  <ellipse cx="320" cy="800" rx="62" ry="48" fill="#9a8f7c"/><ellipse cx="300" cy="766" rx="16" ry="12" fill="#b3a891"/><ellipse cx="330" cy="770" rx="16" ry="12" fill="#b3a891"/>
+  <rect width="390" height="844" fill="url(#scan)"/>
+  ${noise}
+  <rect width="390" height="844" fill="url(#vig)"/>
+  <circle cx="26" cy="44" r="6" fill="var(--rec)"/><text class="osd" x="38" y="49">REC</text>
+  <text class="osd" x="372" y="49" text-anchor="end">2026-12-03 14:22:07</text>
+  <text class="osd" x="18" y="74">CAM 01 · LIVING ROOM</text>`;
+}
+function finger(x,y){ return `<circle cx="${x}" cy="${y}" r="20" fill="#fff" opacity=".25"/><circle cx="${x}" cy="${y}" r="11" fill="#fff" opacity=".9"/>`; }
+function arrow(x1,y1,x2,y2){ const a=Math.atan2(y2-y1,x2-x1), h=12;
+  return `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M${x2} ${y2}L${x2-h*Math.cos(a-.5)} ${y2-h*Math.sin(a-.5)}M${x2} ${y2}L${x2-h*Math.cos(a+.5)} ${y2-h*Math.sin(a+.5)}" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`; }
+
+const CTL = {
+  joy: `
+    <circle cx="92" cy="690" r="62" fill="var(--ctlbg)" stroke="var(--ctl)" stroke-width="2"/>
+    <circle cx="104" cy="672" r="26" fill="var(--ctl)" opacity=".85"/>
+    <text class="lab" x="92" y="772" text-anchor="middle">왼손: 걷기</text>
+    ${arrow(230,640,300,640)}${finger(230,640)}
+    <text class="lab" x="265" y="618" text-anchor="middle">오른손 끌기: 둘러보기</text>
+    <circle cx="330" cy="560" r="30" fill="var(--ctlbg)" stroke="var(--ctl)" stroke-width="2"/><text class="lab" x="330" y="565" text-anchor="middle">점프</text>
+    <circle cx="330" cy="480" r="30" fill="var(--ctlbg)" stroke="var(--ctl)" stroke-width="2"/><text class="lab" x="330" y="485" text-anchor="middle">앞발</text>`,
+  tap: `
+    <ellipse cx="200" cy="700" rx="40" ry="12" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="6 5"/>
+    ${finger(200,700)}<text class="lab" x="200" y="740" text-anchor="middle">바닥 탭: 거기로 걸어감</text>
+    <rect x="170" y="482" width="72" height="82" rx="8" fill="none" stroke="#fff" stroke-width="3"/>
+    ${finger(222,470)}<text class="lab" x="206" y="460" text-anchor="middle">물건 탭: 다가가서 툭</text>
+    <path d="M48 270q150-40 290 0" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="6 5"/>
+    ${finger(150,300)}<text class="lab" x="195" y="240" text-anchor="middle">가구 탭: 뛰어오름</text>
+    <text class="lab" x="195" y="800" text-anchor="middle">빈 곳 끌기: 둘러보기</text>`,
+  half: `
+    <rect x="0" y="470" width="390" height="374" fill="#fff" opacity=".07"/>
+    <path d="M0 470H390" stroke="#fff" stroke-width="2" stroke-dasharray="8 6" opacity=".8"/>
+    ${arrow(195,700,195,600)}${finger(195,700)}
+    <text class="lab" x="195" y="740" text-anchor="middle">아래쪽 끌기: 앞으로·좌우로 돌며 걷기</text>
+    <text class="lab" x="195" y="760" text-anchor="middle">많이 끌수록 빠르게</text>
+    ${finger(206,520)}<text class="lab" x="206" y="500" text-anchor="middle">위쪽 탭: 앞발</text>
+    ${arrow(120,380,120,300)}${finger(120,380)}<text class="lab" x="120" y="285" text-anchor="middle">위쪽 위로 쓸기: 점프</text>`,
+};
+
+document.getElementById('grid').innerHTML = OPTS.map(o => `
+  <section class="opt">
+    <div class="phone"><svg viewBox="0 0 390 844" role="img" aria-label="${o.name} 시안">${scene()}${CTL[o.ctl]}</svg></div>
+    <h2><b>${o.n}</b>${o.name}</h2>
+    <ul>${o.good.map(t=>`<li class="good">${t}</li>`).join('')}${o.bad.map(t=>`<li class="bad">${t}</li>`).join('')}</ul>
+  </section>`).join('');
+}
+</script>
