@@ -53,3 +53,44 @@ Blender 실행이 작업 환경의 자동 안전 검사에 막혀서, MakeHuman 
 - Curled Under Bob 머리: CC0 (자료 파일 안에 `license CC0`, 작가 MRT/MargaretToigo)
 - 비키니 탑: 직접 만듦(CC0 기본 몸 모양을 바탕으로 한 띠)
 - 뼈대와 무게(MPFB `rigs/standard/*.game_engine.json`): MPFB 자료, CC0
+
+## 2차: 운동복 + 모자 버전 (2026-12-03, 게임에는 넣지 않음)
+
+사용자와 하나씩 고르며 다시 만든 최종본입니다. 1차(비키니 탑)는 위 기록과 `preview/`에 그대로 둡니다.
+
+### 결과 보기
+
+- `preview_v2/hero_v2.json`: 최종 모델(뼈대, 무게, 표정 34개 포함). 그림 파일은 같은 폴더에 있다
+- `preview_v2/full_views.jpg`: 전신 정면, 3/4, 옆 (위: 챙 줄이기 전 / 아래: 최종)
+- `preview_v2/cap_views.jpg`: 모자 가까이, `preview_v2/dance_frames.jpg`: 6초 춤 영상의 0.5초 간격 장면
+- 춤 영상 파일(mp4)은 저장하지 않았다(사용자 선택). `dance.js`로 다시 만들 수 있다
+
+### 사용자가 고른 모습 (`hero_v2.json` + 아래 옵션)
+
+- 얼굴: 이마 좁게, 광대 들어가게, 눈매 부드럽게(눈꼬리 살짝 내림, 눈썹 각도 낮춤), 입을 뒤로 넣고 입술 도톰함 줄임(셋 중 r18을 고름)
+- 화장: 연한 갈색 속눈썹(`lash_soft.py`), 눈두덩 그림자 옅게(`LID=0.2`), 입술과 볼은 `makeup.py`
+- 몸: 키 약 165cm(전체 0.913배), 다리 길게, 가슴은 처음보다 10%만 줄임, 골반 살짝 줄임, 어깨 좁게
+- 머리: Curled Under Bob(1677)을 짧게(`hairlen.py 8.3 0.72`), 옆을 얇게(`hairslim.py 0.65 8.9`)
+- 옷: 흰 티(`tex_tee.py`, 크롭보다 길게) + 핑크 요가 반바지(`tex_sport.py`, 옆 줄무늬는 지운 `sport_ns.jpg`), 흰 운동화
+- 이와 혀: 입을 벌릴 때를 위해 넣음
+- 모자(`cap.py`, 직접 만듦): 네이비 야구모자, 앞판 각지게, 챙 휘게·짧게, 필기체 흰 글씨 두 줄 "City / Arcade"(얇게)
+  - 양키스 로고는 상표라 쓰지 않았다
+  - 글꼴: Yellowtail(Google Fonts, Apache 2.0). 저장소에는 없으므로 fonts.googleapis.com에서 받는다
+
+### 만드는 순서
+
+1. 1차와 같이 재료를 받고 그림을 만든다(`tex.py`, `hairtex_any.py`, `tex_sport.py`, `tex_tee.py`, `tint.py`, `lash_soft.py`)
+2. 조립: `LID=0.2 MK=1 HS="8.3 0.72" HT="0.65 8.9" SC=0.913 bash pipe7.sh <작업폴더> <작업폴더>/hero_v2.json r18`
+   - 작업폴더 아래에 `scripts/`(이 폴더의 스크립트), `sys/`(기본 재료), `out/`(결과)가 있어야 한다. `pipe7.sh` 안의 `M=`은 mpfb/data 경로
+   - 순서: 몸과 옷 조립(`build.py`) → 화장(`makeup.py`) → 머리 길이·폭 → 머리 그림자 → 뼈대(`rig.py`) → 표정(`expr.py`) → 크기(`scale.py`)
+3. 모자: `CAPBRIM=0.62 CAPBOLD=-3 CAPTY=0.45 CAPFONT=Yellowtail.ttf CAPSQ=0.6 CAPTALL=0.12 CAPNAR=0.9 CAPCURL=0.32 python3 cap.py out/r18.json out/r18j.json out "City/Arcade"`
+   - 그 뒤 반바지 그림을 `sport_ns.jpg`로 바꿨다(운동복 그림 아래쪽 절반에 중간값 필터 17)
+4. 사진: `walk.js <저장소> <out> <이름> <모델> idle '<장면>'`(EXPR=표정 JSON, HIDE_RB=1, NIGHT=1)
+5. 춤: `dance.js <저장소> <out> <프레임이름> <모델> '<shot(t,...) 목록>'`. 120BPM 12박자 안무를 직접 짰다(실제 곡 안무 아님). 음악은 numpy로 만든 비트, 합치기는 ffmpeg
+
+### 알려진 한계
+
+- 웃을 때 아랫니만 보이고 윗니는 거의 안 보인다(입 안쪽 몸 면에 가려짐, 입 모양 바꾸기 전부터 있던 문제)
+- 머리 옆 가장자리가 살짝 들쭉날쭉하다. 밤 네온 조명에서 머리가 주황빛으로 보인다
+- 춤은 관절 각도를 손으로 계산해 딱딱하고, 손가락은 움직이지 않는다
+- 키를 줄였으므로 게임에 넣으면 차·문 위치와 크기를 다시 맞춰야 한다
