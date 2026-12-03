@@ -16,6 +16,7 @@
 
    - 만드는 것: `cities/<id>/map.js`, `cities/<id>/tiles/t_i_j.json`(건물·녹지). `--no-tiles`면 서울처럼 한 파일
    - `--city-js 이름`: `city.js`가 없을 때만 시작용 `city.js`를 만든다. 시간대 `tz`, 시작 자리 `start`(거리 이름 `street`도), 명소 `landmarks`, 모양 `style`은 손으로 채운다
+   - `--max-levels N`: 높이를 모르는 건물을 1~N층으로 (작은 마을. 엘 찰텐은 2)
    - `--names`: 거리 이름으로 볼 OSM 태그 순서(기본 `name:en,name`). 게임 글자는 영어라 영어를 안 쓰는 나라는 `name:en`만
    - 끝에 길·건물 수, 높이를 짐작한 건물 수, 칸 수를 알려 준다
 

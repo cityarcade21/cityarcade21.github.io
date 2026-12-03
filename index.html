@@ -164,17 +164,23 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 #cityPanel[hidden]{display:none}
 .cpIn{max-width:460px;width:100%;margin:0 auto;display:flex;flex-direction:column;min-height:100%}
 .cpBack{align-self:flex-start;background:none;border:0;padding:8px 0;font:700 14px var(--f-num);color:var(--dim);text-transform:uppercase}
-#cityPanel h2{font:30px 'Bungee',var(--f-display);margin:14px 0 4px;text-align:center;text-transform:uppercase;color:#fff;text-shadow:3px 3px 0 var(--hot)}
-.cpSub{margin:0 0 20px;text-align:center;font:700 12px var(--f-num);letter-spacing:.25em;text-transform:uppercase;color:var(--dim)}
-#cpList{display:flex;flex-direction:column;gap:12px}
-.cp{box-sizing:border-box;position:relative;display:flex;align-items:center;gap:16px;width:100%;padding:14px 16px;text-align:left;background:rgba(14,8,34,.75);border:2px solid rgba(255,255,255,.14);border-radius:10px;color:var(--text)}
-.cp.on{border-color:var(--cyan);box-shadow:0 0 18px rgba(63,240,255,.35)}
-.cpN{font:28px 'Bungee',var(--f-display);color:rgba(255,255,255,.35);width:24px;text-align:center}.cp.on .cpN{color:var(--cyan)}
-.cpT{flex:1;min-width:0}.cpT b{display:block;font:22px 'Bungee',var(--f-display);text-transform:uppercase;color:#fff}
-.cpT small{display:block;margin-top:2px;font:700 11px var(--f-num);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
-.cpT i{display:block;height:5px;margin-top:8px;background:rgba(255,255,255,.12);border-radius:3px;overflow:hidden}.cpT u{display:block;height:100%;background:var(--cyan)}
-.cp em{position:absolute;top:10px;right:12px;font:700 10px var(--f-num);font-style:normal;letter-spacing:.12em;text-transform:uppercase;padding:2px 7px;border-radius:3px;background:var(--amber);color:#1a0716}
-.cp.soon{border-style:dashed;opacity:.45}
+#cityPanel h2{font:16px 'Bungee',var(--f-display);margin:0;letter-spacing:.06em;text-align:center;text-transform:uppercase;color:#fff;text-shadow:2px 2px 0 var(--hot)}
+.cpHd{position:relative;display:flex;align-items:center;justify-content:center;min-height:40px;margin-bottom:10px}.cpHd .cpBack{position:absolute;left:0;top:50%;transform:translateY(-50%);font-size:12px}
+.cpSub{display:none}
+#cpList{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.cp{box-sizing:border-box;position:relative;display:block;width:100%;padding:0;text-align:left;background:#1b1235;border:0;border-radius:10px;overflow:hidden;color:var(--text);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.cp.on{box-shadow:inset 0 0 0 2px var(--cyan),0 0 16px rgba(63,240,255,.45)}
+.cpP{display:block;height:96px;background:linear-gradient(180deg,#3a1d5c,#ff8a5c) center/cover no-repeat}
+.cp.on .cpP{box-shadow:inset 0 0 0 2px var(--cyan)}
+.cpT{display:flex;align-items:center;gap:7px;padding:6px 8px 8px;min-width:0}.cpT>span{min-width:0}
+.cpT b{display:block;font:15px 'Bungee',var(--f-display);letter-spacing:.02em;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cpT small{display:block;font:700 10px var(--f-num);letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.cpT small u{text-decoration:none;color:#9dffc8}
+.cpF{flex:none;width:22px;height:15px;border-radius:2px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.35)}.cpF svg{display:block;width:100%;height:100%}
+.cp em{position:absolute;top:6px;right:6px;font:700 8px var(--f-num);font-style:normal;letter-spacing:.1em;text-transform:uppercase;padding:1px 4px;border-radius:2px;background:var(--amber);color:#1a0716}
+.cp.soon .cpP{display:grid;place-items:center;background:repeating-linear-gradient(135deg,#1b1235 0 10px,#221842 10px 20px);font:30px 'Bungee',var(--f-display);color:rgba(255,255,255,.25)}
+.cp.soon{opacity:.6;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+@media (orientation:landscape) and (max-height:500px){#cityPanel .cpIn{max-width:720px}#cpList{grid-template-columns:repeat(4,1fr);gap:8px}.cpP{height:64px}.cpHd{min-height:30px;margin-bottom:6px}#cityPanel #start{padding:10px;font-size:20px}}
 #cityPanel #start{margin-top:auto;padding:16px;width:100%;font:24px 'Bungee',var(--f-display);text-transform:uppercase;position:sticky;bottom:0}
 
 #title #saved{justify-content:center;color:var(--dim);margin-top:14px}
@@ -421,8 +427,7 @@ html.go1 #loading{display:flex!important}html.go1 #title{display:none!important}
   </div>
   <p class="arcFoot"><span id="credit"></span> · <span id="ver"></span></p>
   <div id="cityPanel" hidden><div class="cpIn">
-    <button class="cpBack" id="cpBack" type="button">◀ Back</button>
-    <h2>Select city</h2><p class="cpSub">Where to, Kay?</p>
+    <div class="cpHd"><button class="cpBack" id="cpBack" type="button">‹ Back</button><h2>Select city</h2></div>
     <div id="cpList" role="radiogroup" aria-label="Cities"></div>
     <button class="go" id="start" type="button">Go</button>
   </div></div>
@@ -461,14 +466,15 @@ html.go1 #loading{display:flex!important}html.go1 #title{display:none!important}
 <!--CITY-LOAD-->
 <script>
 /* 도시 목록은 여기 한 곳(window.CITY_LIST). 새 도시는 cities/<id>/에 city.js·map.js(·extras.js)를 두고 아래에 한 줄만 넣으면 된다.
-   id: 폴더 이름, name·country: 도시 고르기 화면 글자, goal: 목표 금액, test:1 시험판 표시, extras:1 cities/<id>/extras.js도 읽기,
+   id: 폴더 이름, name·country: 도시 고르기 화면 글자, flag: 국기(US·FR·KR·JP·GB·IT·AU·BR·AR, 엔진 FLAGS에 그림), 사진은 img/cities/<id>.jpg(가로 480×270), goal: 목표 금액, test:1 시험판 표시(카드에 BETA), extras:1 cities/<id>/extras.js도 읽기,
    soon:1 만드는 중(목록에 안 보이고, 주소로 오면 맨해튼을 열고 안내). 여는 주소 url은 맨해튼 '/', 나머지 '/?city=<id>'로 저절로 붙는다
    주소 끝 ?city=<도시>로 그 도시의 파일을 불러온다(없으면 맨해튼). document.write로 넣어야 아래 엔진 스크립트보다 먼저, 순서대로 읽힌다 */
 (function(){
   const ALL=[
-    {id:'manhattan',name:'Manhattan',country:'New York',goal:20000,extras:1},
-    {id:'paris',name:'Paris',country:'France',goal:20000,test:1,extras:1},
-    {id:'seoul',name:'Seoul',country:'Korea',goal:20000,test:1,extras:1}];
+    {id:'manhattan',name:'Manhattan',country:'USA',flag:'US',goal:20000,extras:1},
+    {id:'paris',name:'Paris',country:'France',flag:'FR',goal:20000,test:1,extras:1},
+    {id:'seoul',name:'Seoul',country:'Korea',flag:'KR',goal:20000,test:1,extras:1},
+    {id:'patagonia',name:'El Chaltén',country:'Argentina',flag:'AR',goal:20000,test:1,extras:1}];
   ALL.forEach(c=>{c.url=c.id==='manhattan'?'/':'/?city='+c.id});
   window.CITY_LIST=ALL.filter(c=>!c.soon);
   let C=ALL[0];
@@ -719,7 +725,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const wrapA=a=>{if(!isFinite(a))return 0;if(a>Math.PI||a<-Math.PI)a-=Math.PI*2*Math.round(a/(Math.PI*2));return a};   // 값이 엉뚱해도 끝없이 돌지 않게
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 /* 도시 설정(cities/<도시>/city.js)으로 시작 화면 글자 채우기 */
-const VERSION='0.75';
+const VERSION='0.77';
 document.title='City Arcade: '+CITY.name;
 $('#ver').textContent=CITY.label+' · PROTOTYPE '+VERSION;$('#eyebrow').textContent=CITY.name+' stage';$('#goalTxt').textContent=$('#goalTop').textContent=fmt(CITY.goal);$('#blurb').textContent=CITY.blurb;$('#credit').textContent=CITY.credit;
 if(window.CITY_NOTE){const n=document.createElement('p');n.className='note';n.id='cityNote';n.textContent=window.CITY_NOTE;$('#start').before(n)}
@@ -868,7 +874,7 @@ const SKY=(()=>{
     if(k.sunA>.02){const sx=760,sy=k.sunY,sg=x.createRadialGradient(sx,sy,0,sx,sy,190);sg.addColorStop(0,`rgba(${k.glow},${k.sunA})`);sg.addColorStop(.1,`rgba(${k.glow},${.6*k.sunA})`);sg.addColorStop(1,`rgba(${k.glow},0)`);
       x.fillStyle=sg;x.fillRect(0,0,1024,512);x.fillStyle=`rgba(255,246,220,${k.sunA})`;x.beginPath();x.arc(sx,sy,12,0,7);x.fill()}
     if(k.moonA>.02){x.fillStyle=`rgba(235,235,255,${k.moonA})`;x.beginPath();x.arc(300,90,9,0,7);x.fill();x.fillStyle=`rgba(200,200,255,${k.moonA*.15})`;x.beginPath();x.arc(300,90,26,0,7);x.fill()}
-    x.fillStyle=k.sil;for(const [px,w,h] of sil)x.fillRect(px,256-h,w,h+4);
+    if(STY.skyline!==false){x.fillStyle=k.sil;for(const [px,w,h] of sil)x.fillRect(px,256-h,w,h+4)}   // 먼 빌딩 실루엣. style.skyline:false면 없음(엘 찰텐은 산 배경)
     t.needsUpdate=true}
   const m=new THREE.Mesh(new THREE.SphereGeometry(1100,32,16),new THREE.MeshBasicMaterial({map:t,side:THREE.BackSide,fog:false,depthWrite:false}));
   m.renderOrder=-1;scene.add(m);window.__sky=m;
@@ -883,16 +889,17 @@ const PARK=(()=>{let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const p of PARKPOLY){x0=M
 const inPark=(x,z)=>PARKPOLY.length>2&&inPoly(PARKPOLY,x,z),inWater=(x,z)=>WATERS.some(w=>x>=w.bb[0]&&x<=w.bb[2]&&z>=w.bb[1]&&z<=w.bb[3]&&inPoly(w,x,z)&&!w.holes.some(h=>inPoly(h,x,z)));
 const fillPoly=(B,pts,y,ts)=>{const c=pts.map(q=>new THREE.Vector2(q[0],q[1]));for(const t of THREE.ShapeUtils.triangulateShape(c,[]))flatTri(B,pts[t[0]],pts[t[1]],pts[t[2]],y,ts)};
 function tileTex(draw,rep){const [c,x]=cnv(256,256);draw(x);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=aniso;return t}
-const asphaltTex=tileTex(x=>{x.fillStyle='#2b2633';x.fillRect(0,0,256,256);
+const XT=window.CITY_X||{};   // 도시 전용 바닥 무늬: extras.js의 asphaltTex(tileTex)·walkTex(tileTex) (엘 찰텐 흙·자갈)
+const asphaltTex=XT.asphaltTex?XT.asphaltTex(tileTex):tileTex(x=>{x.fillStyle='#2b2633';x.fillRect(0,0,256,256);
   for(let i=0;i<5000;i++){x.fillStyle=Math.random()<.55?'rgba(0,0,0,.22)':'rgba(255,255,255,.06)';x.fillRect(Math.random()*256,Math.random()*256,1.5,1.5)}
   for(let i=0;i<6;i++){x.strokeStyle='rgba(0,0,0,.25)';x.lineWidth=1.5;x.beginPath();const a=Math.random()*256,b=Math.random()*256;x.moveTo(a,b);x.quadraticCurveTo(a+rf(-30,30),b+rf(-30,30),a+rf(-50,50),b+rf(-50,50));x.stroke()}});
-const walkTex=tileTex(x=>{x.fillStyle='#4a4457';x.fillRect(0,0,256,256);
+const walkTex=XT.walkTex?XT.walkTex(tileTex):tileTex(x=>{x.fillStyle='#4a4457';x.fillRect(0,0,256,256);
   for(let i=0;i<3000;i++){x.fillStyle=Math.random()<.5?'rgba(0,0,0,.12)':'rgba(255,255,255,.05)';x.fillRect(Math.random()*256,Math.random()*256,1.5,1.5)}
   x.fillStyle='rgba(20,16,28,.55)';for(let k=0;k<4;k++){x.fillRect(k*64,0,2,256);x.fillRect(0,k*64,256,2)}});
 const plazaTex=tileTex(x=>{x.fillStyle='#5b4a5e';x.fillRect(0,0,256,256);
   for(let i=0;i<2500;i++){x.fillStyle=Math.random()<.5?'rgba(0,0,0,.12)':'rgba(255,220,240,.06)';x.fillRect(Math.random()*256,Math.random()*256,1.5,1.5)}
   x.fillStyle='rgba(220,220,240,.35)';for(let a=0;a<4;a++)for(let b=0;b<4;b++){x.beginPath();x.arc(32+a*64,32+b*64,7,0,7);x.fill()}});
-const grassTex=tileTex(x=>{x.fillStyle='#1f3a2b';x.fillRect(0,0,256,256);
+const grassTex=XT.grassTex?XT.grassTex(tileTex):tileTex(x=>{x.fillStyle='#1f3a2b';x.fillRect(0,0,256,256);
   for(let i=0;i<6000;i++){x.fillStyle=Math.random()<.5?'rgba(0,0,0,.16)':'rgba(140,220,160,.07)';x.fillRect(Math.random()*256,Math.random()*256,1.5,2.5)}});
 // 바닥용 평면 도형을 모아 한 덩어리로 (x,z를 그대로 무늬 좌표로 써서 이음매가 안 보이게)
 function flatBuf(){return {p:[],u:[]}}
@@ -1618,18 +1625,20 @@ if(CX.init)CX.init(XAPI);   // 도시 전용 큰 물체(파리 에펠탑 등)
 // 시간: 뉴욕 시간대로 아침·낮·저녁·밤이 바뀐다. 날씨: Open-Meteo(무료, 키 없음)에서 지금 날씨를 6시간에 한 번 받아 브라우저에 저장한다
 // 시험용: 주소 뒤에 ?hour=8 (시간 고정), ?wx=rain|snow|fog|cloudy|storm|clear (날씨 고정)
 const QS=new URLSearchParams(location.search);
-const ENV={wx:'clear',temp:null,fixedHour:QS.has('hour')?+QS.get('hour'):null,forced:QS.has('wx'),key:'',flash:0,last:null};
+const ENV={wx:'clear',temp:null,wind:null,fixedHour:QS.has('hour')?+QS.get('hour'):null,forced:QS.has('wx'),key:'',flash:0,last:null};
+// 바람 {s:km/h, d:불어오는 방위(도), g:돌풍 km/h}. Open-Meteo에서 날씨와 함께 받는다(엘 찰텐 extras.js가 차를 민다). 시험용: ?wind=속도,방위,돌풍
+if(QS.has('wind')){const [s,d,g]=QS.get('wind').split(',').map(Number);ENV.wind={s:s||0,d:d||0,g:g||s||0};ENV.windForced=1}
 if(ENV.forced)ENV.wx=QS.get('wx');
 function localHour(){if(ENV.fixedHour!==null)return ENV.fixedHour;
   try{const p=new Intl.DateTimeFormat('en-US',{timeZone:CITY.tz,hour12:false,hour:'2-digit',minute:'2-digit'}).formatToParts(new Date());return (+p.find(x=>x.type==='hour').value%24)+(+p.find(x=>x.type==='minute').value)/60}catch(e){return 19}}
 const WX_KEY='ca-wx-'+CITY.id,WX_AGE=6*3600*1000;   // 날씨는 6시간에 한 번만 받고 브라우저에 저장해 둔다
 function wxCache(){try{const o=JSON.parse(localStorage.getItem(WX_KEY)||'null');return o&&o.wx?o:null}catch(e){return null}}
 async function fetchWeather(){if(ENV.forced)return;
-  const o=wxCache();if(o){ENV.wx=o.wx;ENV.temp=o.temp??null;if(Date.now()-o.t<WX_AGE)return}   // 저장된 날씨가 6시간 안이면 요청하지 않는다
-  const fail=()=>{try{localStorage.setItem(WX_KEY,JSON.stringify({t:Date.now()-WX_AGE+3600*1000,wx:ENV.wx,temp:ENV.temp}))}catch(e){}};   // 실패(429 등)하면 1시간 뒤에 다시 받는다(새로고침마다 다시 요청하지 않게)
-  try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${CITY.lat}&longitude=${CITY.lon}&current=weather_code,temperature_2m&timezone=${encodeURIComponent(CITY.tz)}`);if(!r.ok)return fail();const j=await r.json(),c=j.current.weather_code;
-    ENV.temp=j.current.temperature_2m;ENV.wx=c>=95?'storm':(c>=71&&c<=77)||c===85||c===86?'snow':(c>=51&&c<=67)||(c>=80&&c<=82)?'rain':c===45||c===48?'fog':c>=2?'cloudy':'clear';
-    try{localStorage.setItem(WX_KEY,JSON.stringify({t:Date.now(),wx:ENV.wx,temp:ENV.temp}))}catch(e){}}catch(e){fail()}}
+  const o=wxCache();if(o){ENV.wx=o.wx;ENV.temp=o.temp??null;if(!ENV.windForced&&o.wind)ENV.wind=o.wind;if(Date.now()-o.t<WX_AGE)return}   // 저장된 날씨가 6시간 안이면 요청하지 않는다
+  const fail=()=>{try{localStorage.setItem(WX_KEY,JSON.stringify({t:Date.now()-WX_AGE+3600*1000,wx:ENV.wx,temp:ENV.temp,wind:ENV.wind}))}catch(e){}};   // 실패(429 등)하면 1시간 뒤에 다시 받는다(새로고침마다 다시 요청하지 않게)
+  try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${CITY.lat}&longitude=${CITY.lon}&current=weather_code,temperature_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m&timezone=${encodeURIComponent(CITY.tz)}`);if(!r.ok)return fail();const j=await r.json(),c=j.current.weather_code;
+    ENV.temp=j.current.temperature_2m;const cu=j.current;if(!ENV.windForced&&cu.wind_speed_10m!=null)ENV.wind={s:cu.wind_speed_10m,d:cu.wind_direction_10m||0,g:cu.wind_gusts_10m??cu.wind_speed_10m};ENV.wx=c>=95?'storm':(c>=71&&c<=77)||c===85||c===86?'snow':(c>=51&&c<=67)||(c>=80&&c<=82)?'rain':c===45||c===48?'fog':c>=2?'cloudy':'clear';
+    try{localStorage.setItem(WX_KEY,JSON.stringify({t:Date.now(),wx:ENV.wx,temp:ENV.temp,wind:ENV.wind}))}catch(e){}}catch(e){fail()}}
 fetchWeather();setInterval(fetchWeather,15*60*1000);   // 15분마다 저장 시각만 보고, 6시간이 지났을 때만 새로 받는다
 // 시간별 모습 (h: 시각). s: 하늘 위→지평선 아래 색 6개
 const TOD=[
@@ -1686,7 +1695,7 @@ function applyEnv(dt){
   if(ENV.last&&ENV.wx==='storm'&&Math.random()<dt*.06)ENV.flash=.22;   // 번개
   PRECIP.step(dt,camera.position,ENV.wx);
   if(envT>0)return;envT=2;
-  const h=localHour(),k=envAt(h,ENV.wx),key=Math.round(h*30)+ENV.wx;ENV.last=k;
+  const h=localHour(),hs=CX.skyHour?CX.skyHour(h):h,k=envAt(hs,ENV.wx),key=Math.round(hs*30)+ENV.wx;if(CX.env)CX.env(k);ENV.last=k;   // skyHour: 하늘에 쓸 시각(엘 찰텐: 실제 해 뜨고 지는 시각에 맞춤), env: 색 손질
   scene.fog.color.setHex(k.fog);scene.background.setHex(k.fog);scene.fog.far=k.far;
   hemi.color.setHex(k.hs);hemi.groundColor.setHex(k.hg);hemi.intensity=k.hi;sun.color.setHex(k.sc);sun.intensity=k.si;
   sun.position.set(-220,40+k.el*260,-60);
@@ -1702,7 +1711,7 @@ function applyEnv(dt){
   if(GROUND.road){GROUND.road.color.setHex(wet?0x8a8ca0:0xffffff);GROUND.road.emissive.setHex(sn?0x55586a:0);GROUND.walk.color.setHex(wet?0xa8a8bc:0xffffff);GROUND.walk.emissive.setHex(sn?0x70748a:0);GROUND.grass.emissive.setHex(sn?0x8a909c:0x061008)}   // 젖은 길은 어둡게, 눈 오면 하얗게
   if(key!==ENV.key){ENV.key=key;SKY.paint(k)}
   const hh=Math.floor(h),mm=Math.floor((h-hh)*60),ap=hh<12?'AM':'PM',h12=hh%12||12;
-  {const t=`${h12}:${String(mm).padStart(2,'0')} ${ap} ${CITY.clock}`,w=`<em>${ENV.wx==='clear'&&(hh>=19||hh<6)?'☾':WX_ICON[ENV.wx]||''}</em>${ENV.temp!==null?Math.round(ENV.temp)+'°C':''}`,html=`<span>${t}</span><span class="w">${w}</span>`;
+  {const t=`${h12}:${String(mm).padStart(2,'0')} ${ap} ${CITY.clock}`,w=`<em>${ENV.wx==='clear'&&(hs>=19||hs<6)?'☾':WX_ICON[ENV.wx]||''}</em>${ENV.temp!==null?Math.round(ENV.temp)+'°C':''}`,html=`<span>${t}</span><span class="w">${w}</span>`;
    if(html!==ENV.html){ENV.html=html;$('#wx').innerHTML=html}}   // 첫 줄 시간, 둘째 줄 날씨 아이콘과 온도
 }
 
@@ -2718,6 +2727,7 @@ let fireT=45,raceT=30;
 function updateSpecials(dt){
   fireT-=dt;raceT-=dt;
   if(fireT<=0){fireT=rf(60,95);const [x,z]=roadPoint(40,140);spawnSpecial('fire',[x,z])}
+  if(raceT<=0&&STY.racers===false)raceT=1e9;   // style.racers:false 폭주차 없음(엘 찰텐)
   if(raceT<=0){raceT=rf(45,80);const n=2+(Math.random()<.4?1:0),lead=spawnSpecial('racer');
     for(let i=1;i<n;i++){const r=spawnSpecial('racer');r.e=lead.e;r.dir=lead.dir;r.s=Math.max(0,lead.s-8*i);r.k=lead.k+i;trafficLogical(r);r.x=r.lx;r.z=r.lz;r.h=r.lh}
     toast('Street racers!','Somebody is tearing through '+CITY.area)}
@@ -2727,13 +2737,13 @@ function updateSpecials(dt){
 }
 function setupStalls(){
   const aves=DEDGES.filter(e=>e.ow&&(e.cls===0||e.cls===1)&&e.len>60);
-  for(let k=0;k<5;k++){const kind=k<3?'kebab':'icecream',e=aves[(k*7+3)%aves.length],s=e.len*(k<3?rr(.3,.7):rr(.15,.3)),p=edgeAt(e,s),o=e.hw-.6,c=makeTruck(kind),t=body(c.g,c.parts);   // 케밥 3대, 아이스크림 2대 길가에 정차
+  for(let k=0;k<(STY.stalls===false?0:5);k++){const kind=k<3?'kebab':'icecream',e=aves[(k*7+3)%aves.length],s=e.len*(k<3?rr(.3,.7):rr(.15,.3)),p=edgeAt(e,s),o=e.hw-.6,c=makeTruck(kind),t=body(c.g,c.parts);   // 케밥 3대, 아이스크림 2대 길가에 정차
     t.x=p.x-p.dz*o;t.z=p.z+p.dx*o;t.h=Math.atan2(p.dx,p.dz);t.half=kind==='kebab'?2.3:2.1;syncMesh(t,false,0);stalls.push(t)}
 }
 
 /* ---------- 거리의 사람들: 보도를 걷고, 가끔 무단횡단하고, 차에 치이면 쓰러진다 ---------- */
 const CROWD=STY.crowd?(([x,z])=>({x,z,r:STY.crowd.r||230}))(LL(STY.crowd.lon,STY.crowd.lat)):{x:TSQ.x,z:TSQ.z,r:230};   // 사람이 몰리는 곳: 타임스스퀘어, 또는 style.crowd{lon,lat,r}(서울 강남역)
-const PED_N=90,peds=[],TS_EDGES=EDGES.filter(e=>{const m=edgeAt(e,e.len/2);return Math.hypot(m.x-CROWD.x,m.z-CROWD.z)<CROWD.r});
+const PED_N=STY.peds||90,peds=[],TS_EDGES=EDGES.filter(e=>{const m=edgeAt(e,e.len/2);return Math.hypot(m.x-CROWD.x,m.z-CROWD.z)<CROWD.r});
 // 밤에 사람이 어둠에 묻히지 않게: 옷 색 그대로 은은하게 스스로 밝힌다(밤일수록 세게)
 const PED_GLOW={value:0};const pedMat=new THREE.MeshLambertMaterial({color:0xffffff});
 pedMat.onBeforeCompile=sh=>{sh.uniforms.uGlow=PED_GLOW;sh.fragmentShader='uniform float uGlow;\n'+sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += diffuseColor.rgb * uGlow;')};
@@ -2745,7 +2755,8 @@ const CLOTH=[0xd8d2c8,0x2a2a32,0xb02a3a,0x24418f,0x1f6b4a,0xd08a1f,0x7a2a8a,0xe8
 for(const e of EDGES){const m=n=>{let w=0;for(const o of NODES[n].e)if(o!==e)w=Math.max(w,o.hw);return w?w+1.6:0};e.pa=Math.min(e.len*.45,m(e.a));e.pb=Math.min(e.len*.45,m(e.b))}
 function pedOffset(e,side){for(const extra of [2.4,1.6,3.2,1.1]){const o=side*(e.hw+extra),p=edgeAt(e,e.len/2);if(!inBuilding(p.x-p.dz*o,p.z+p.dx*o,.35))return o}return side*(e.hw+1.1)}
 function placePed(q,near){
-  for(let k=0;k<40;k++){const e=TS_EDGES.length&&Math.random()<.35?pick(TS_EDGES,Math.random):randEdge(),s=e.pa+Math.random()*Math.max(0,e.len-e.pa-e.pb),side=Math.random()<.5?-1:1,o=pedOffset(e,side),p=edgeAt(e,s),x=p.x-p.dz*o,z=p.z+p.dx*o,d=Math.hypot(x-act.x,z-act.z);
+  for(let k=0;k<40;k++){const e=TS_EDGES.length&&(STY.crowdOnly||Math.random()<.35)?pick(TS_EDGES,Math.random):randEdge(),   // style.crowdOnly: 사람은 crowd 둘레 길에만(엘 찰텐 마을)
+s=e.pa+Math.random()*Math.max(0,e.len-e.pa-e.pb),side=Math.random()<.5?-1:1,o=pedOffset(e,side),p=edgeAt(e,s),x=p.x-p.dz*o,z=p.z+p.dx*o,d=Math.hypot(x-act.x,z-act.z);
     if((near?d<95:(d>40&&d<105))&&!inBuilding(x,z,.3)||k===39){Object.assign(q,{e,s,dir:Math.random()<.5?-1:1,off:o,toff:o,x,z,state:'walk',t:0,fall:0,vx:0,vz:0});return}}
 }
 function initPeds(){for(let i=0;i<PED_N;i++){const q={i,sp:rf(1.1,1.7),ph:Math.random()*6,attn:Math.random()<.94,h:0};placePed(q,true);peds.push(q);
@@ -3489,7 +3500,7 @@ function afterBusted(){
   resetPlayer();newMission();
 }
 // 도시 전용 코드가 매 프레임 쓰는 도구(CX.tick). warp: 내 차를 다른 자리로 옮기고 그 방향으로 같은 속도로 달리게 한다(파리 알마 지하차도)
-const TICK={get player(){return player},get onFoot(){return onFoot},
+const TICK={get player(){return player},get onFoot(){return onFoot},ENV,toast:(a,b,c)=>toast(a,b,c),sfx:t=>sfx(t),get cash(){return cash},set cash(v){cash=v},get running(){return running},get boosting(){return !!inp.boost&&!onFoot},set shake(v){shake=Math.max(shake,v)},
   warp(x,z,h){const sp=Math.hypot(player.vx,player.vz);player.x=x;player.z=z;player.h=h;player.vx=Math.sin(h)*sp;player.vz=Math.cos(h)*sp;player.steer=0;
     camPos.set(x-Math.sin(h)*8.6,3.5,z-Math.cos(h)*8.6);syncMesh(player,true)}};
 function update(dt){
@@ -3615,7 +3626,7 @@ function boot(data){
    if(!e7)e7=DEDGES.filter(e=>e.name==='7 AVE').sort((a,b)=>Math.abs(edgeAt(a,a.len/2).z-(TSQ.z0-120))-Math.abs(edgeAt(b,b.len/2).z-(TSQ.z0-120)))[0]||DEDGES[0];   // 타임스스퀘어 북쪽 7번가, 남쪽(타임스스퀘어)을 보고
    const p=edgeAt(e7,e7.len/2);placeOnEdge(player,e7,p.dz>0?1:-1,e7.len/2);player.vx=player.vz=0}
   syncMesh(player,true);
-  for(let k=0;k<44;k++)spawnTraffic();
+  for(let k=0;k<(STY.cars||44);k++)spawnTraffic();   // 다른 차 수: style.cars (엘 찰텐처럼 작은 마을은 적게)
   setupStalls();initPeds();
   for(let k=0;k<14;k++)spawnPickup(true);
   for(const sx of [-.55,.55]){const f=new THREE.Sprite(new THREE.SpriteMaterial({map:texGlow,color:0x66d8ff,transparent:true,opacity:.95,depthWrite:false,blending:THREE.AdditiveBlending}));f.position.set(sx,.42,-2.75);f.visible=false;player.parts.inner.add(f);(player.parts.flames=player.parts.flames||[]).push(f)}
@@ -3647,12 +3658,23 @@ $('#howClose').addEventListener('click',()=>{$('#howPanel').hidden=true});
 // 도시 고르기: 시작 화면 아무 데나(또는 TAP TO START) 누르면 열린다. 지금 도시를 고르고 GO면 바로 출발, 다른 도시면 그 주소로 간다
 {let sel=CITY.id;const L=window.CITY_LIST||[{id:CITY.id,name:CITY.name,country:'',url:location.pathname+location.search,goal:GOAL}];
  const cashOf=c=>{if(c.id===CITY.id)return cash;try{const t=JSON.parse(localStorage.getItem('ca-trip-'+c.id)||'null');return t&&typeof t.cash==='number'?t.cash:0}catch(e){return 0}};
+ // 도시 카드(2026-12-03 사용자 선택: 시안 1, 길거리 사진): 위에 도시 사진(img/cities/<id>.jpg), 아래 국기·이름·나라·번 돈. 2줄씩이라 8개쯤 한 화면에 들어간다
+ const FLAGS={US:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#fff"/>'+[0,2,4,6,8,10,12].map(i=>`<rect y="${i*1.54}" width="30" height="1.54" fill="#c8102e"/>`).join('')+'<rect width="13" height="10.8" fill="#1f3a7a"/></svg>',
+  FR:'<svg viewBox="0 0 3 2"><rect width="1" height="2" fill="#0a3d91"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#e1251b"/></svg>',
+  KR:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#fff"/><path d="M10 10a5 5 0 0 1 10 0z" fill="#cd2e3a"/><path d="M10 10a5 5 0 0 0 10 0z" fill="#0047a0"/><g stroke="#000" stroke-width="1.2"><path d="M4 4l3 2M23 4l3-2M4 16l3-2M23 16l3 2"/></g></svg>',
+  JP:'<svg viewBox="0 0 3 2"><rect width="3" height="2" fill="#fff"/><circle cx="1.5" cy="1" r=".6" fill="#bc002d"/></svg>',
+  GB:'<svg viewBox="0 0 60 30"><rect width="60" height="30" fill="#012169"/><path d="M0 0l60 30M60 0L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30M60 0L0 30" stroke="#c8102e" stroke-width="2"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#c8102e" stroke-width="6"/></svg>',
+  IT:'<svg viewBox="0 0 3 2"><rect width="1" height="2" fill="#009246"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ce2b37"/></svg>',
+  AU:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#012169"/><circle cx="7" cy="15" r="1.6" fill="#fff"/><circle cx="22" cy="5" r="1" fill="#fff"/><circle cx="25" cy="10" r="1" fill="#fff"/><circle cx="21" cy="15" r="1" fill="#fff"/></svg>',
+  AR:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#74acdf"/><rect y="6.67" width="30" height="6.67" fill="#fff"/><circle cx="15" cy="10" r="2" fill="#f6b40e"/></svg>',
+  BR:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#009c3b"/><path d="M15 2l12 8-12 8-12-8z" fill="#ffdf00"/><circle cx="15" cy="10" r="4" fill="#002776"/></svg>'};
  const draw=()=>{const box=$('#cpList');box.textContent='';
-   L.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.className='cp'+(c.id===sel?' on':'');b.setAttribute('role','radio');b.setAttribute('aria-checked',c.id===sel);
+   L.forEach(c=>{const b=document.createElement('button');b.type='button';b.className='cp'+(c.id===sel?' on':'');b.setAttribute('role','radio');b.setAttribute('aria-checked',c.id===sel);
      const m=cashOf(c),g=c.goal||GOAL;
-     b.innerHTML=`<span class="cpN">${i+1}</span><span class="cpT"><b>${c.name}</b><small>${c.country} · ${fmt(m)} / ${fmt(g)}</small><i><u style="width:${Math.min(100,m/g*100)}%"></u></i></span>`+(c.test?'<em>Test</em>':'');
+     b.innerHTML=`<span class="cpP" style="background-image:url(img/cities/${c.id}.jpg?v=2),linear-gradient(180deg,#3a1d5c,#ff8a5c)"></span><span class="cpT">${FLAGS[c.flag]?`<span class="cpF">${FLAGS[c.flag]}</span>`:''}<span><b>${c.name}</b><small>${c.country} · <u>${fmt(m)}</u></small></span></span>`+(c.test?'<em>Beta</em>':'');
+     b.setAttribute('aria-label',c.name+', '+c.country+', '+fmt(m)+' of '+fmt(g));
      b.addEventListener('click',()=>{sel=c.id;draw()});box.appendChild(b)});
-   const n=document.createElement('div');n.className='cp soon';n.innerHTML=`<span class="cpN">${L.length+1}</span><span class="cpT"><b>???</b><small>Next city · Coming soon</small></span>`;box.appendChild(n)};
+   const n=document.createElement('div');n.className='cp soon';n.innerHTML='<span class="cpP">?</span><span class="cpT"><span><b>???</b><small>Coming soon</small></span></span>';box.appendChild(n)};
  const last=(()=>{try{return localStorage.getItem('ca-last-city')}catch(e){return null}})();   // 마지막에 출발한 도시(ca-last-city). 목록에 있으면 그 칸을 골라 둔다
  const open=()=>{sel=L.some(c=>c.id===last)?last:CITY.id;draw();$('#cityPanel').hidden=false};
  $('#tapStart').addEventListener('click',open);
