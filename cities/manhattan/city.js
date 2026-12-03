@@ -12,7 +12,7 @@ window.CITY={
   // 지도 기준(경위도 → 게임 좌표 LL). map.js를 만들 때 쓴 원점, 회전(도), 옮김(m). 지도를 다시 만들지 않으면 바꾸지 않는다
   geo:{lon:-73.9825,lat:40.7605,rot:28.91,off:[-67,72]},
   // 켜고 끄는 기능(엔진 ENGINE_PLAN 3단계). 끄면 그 자료와 관련 물체를 쓰지 않는다
-  features:{plaza:true,park:true,landmarks:true},
+  features:{plaza:true,park:true,landmarks:true,curb:true},
   goal:20000,                     // 다음 도시로 가는 여행 경비 목표
   // 시작 화면 소개 문구에서 도시마다 다른 한 문장
   blurb:'Real Midtown streets, live New York time and weather.',
