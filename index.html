@@ -275,7 +275,7 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 
 <div id="title" class="over">
   <div class="card">
-    <div class="eyebrow" id="eyebrow">MANHATTAN · PROTOTYPE 0.32</div>
+    <div class="eyebrow" id="eyebrow">MANHATTAN · PROTOTYPE 0.33</div>
     <h1>City Arcade</h1>
     <div class="sub">Drive the real city</div>
     <p class="tag">Kay and Jake are driving one old blue convertible around the world's cities. Every city pays for the next one: earn <span id="goalTxt">$20,000</span> here to move on. <span id="blurb">Real Midtown streets, live New York time and weather.</span> Drive to the dot on the minimap to start a job. Deliveries, door drop-offs, street races and police escapes take turns. Lose the cops and your wanted stars drop one by one.</p>
@@ -546,7 +546,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const wrapA=a=>{if(!isFinite(a))return 0;if(a>Math.PI||a<-Math.PI)a-=Math.PI*2*Math.round(a/(Math.PI*2));return a};   // 값이 엉뚱해도 끝없이 돌지 않게
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 /* 도시 설정(cities/<도시>/city.js)으로 시작 화면 글자 채우기 */
-const VERSION='0.32';
+const VERSION='0.33';
 document.title='City Arcade: '+CITY.name;
 $('#eyebrow').textContent=CITY.label+' · PROTOTYPE '+VERSION;$('#goalTxt').textContent=fmt(CITY.goal);$('#blurb').textContent=CITY.blurb;$('#credit').textContent=CITY.credit;
 
