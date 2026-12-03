@@ -18,6 +18,18 @@ OUT = os.environ.get('OUT','paris/index.html')
 s = open(SRC, encoding='utf-8').read()
 
 
+# 엔진(맨해튼)이 2026-12-03 서울 작업에서 바뀐 두 곳을 예전 모양으로 되돌린 뒤 아래 바꾸기를 한다
+# (파리판은 칸마다 표지판을 만들어서 이름표 그림을 처음에 한 번에 그리는 예전 방식이 맞다. ST_NAME은 아래에서 파리 것으로 바뀜)
+ENGINE_BACK = [
+    ("const ST_NAME=n=>!n?'':n==='AVE OF THE AMERICAS'?", "const ST_NAME=n=>n==='AVE OF THE AMERICAS'?"),
+    ("  // 표지판에 실제로 쓰인 이름만 담는다(길 이름이 많은 도시에서 그림이 휴대폰 한도 4096px을 넘지 않게). 그림과 uv는 표지판을 다 세운 뒤 채운다\n  const SN=[],SNI=new Map(),SGS=[],cols=4;\n  const signAtlas=new THREE.MeshBasicMaterial({side:THREE.DoubleSide});\n  const signG=name=>{let i=SNI.get(name);if(i===undefined){i=SN.length;SN.push(name);SNI.set(name,i)}const g=new THREE.PlaneGeometry(2.3,.58);SGS.push([g,i]);return g};\n  const signDraw=()=>{const rows=Math.max(1,Math.ceil(SN.length/cols)),AH=Math.pow(2,Math.ceil(Math.log2(rows*64)));\n    const [ac,ax]=cnv(1024,AH);SN.forEach((name,i)=>{const ox=(i%cols)*256,oy=Math.floor(i/cols)*64;\n      ax.fillStyle=STY.street==='blue'?'#1b4f9c':'#0b6b3a';ax.fillRect(ox,oy,256,64);ax.strokeStyle='#fff';ax.lineWidth=STY.street==='blue'?2.5:4;ax.strokeRect(ox+4,oy+4,248,56);\n      ax.fillStyle='#fff';ax.font='bold 34px Arial,sans-serif';ax.textAlign='center';ax.textBaseline='middle';ax.fillText(ST_NAME(name),ox+128,oy+34,232)});\n    signAtlas.map=new THREE.CanvasTexture(ac);signAtlas.needsUpdate=true;\n    for(const [g,i] of SGS){const uv=g.attributes.uv,u0=(i%cols)/cols,v1=1-Math.floor(i/cols)*64/AH,v0=v1-64/AH;\n      for(let k=0;k<uv.count;k++)uv.setXY(k,u0+uv.getX(k)/cols,v0+uv.getY(k)*(v1-v0));uv.needsUpdate=true}};\n", "  const SN=[...new Set(DEDGES.map(e=>e.name))],cols=4,rows=Math.ceil(SN.length/cols),AH=Math.pow(2,Math.ceil(Math.log2(rows*64)));\n  const [ac,ax]=cnv(1024,AH);SN.forEach((name,i)=>{const ox=(i%cols)*256,oy=Math.floor(i/cols)*64;\n    ax.fillStyle='#0b6b3a';ax.fillRect(ox,oy,256,64);ax.strokeStyle='#fff';ax.lineWidth=4;ax.strokeRect(ox+4,oy+4,248,56);\n    ax.fillStyle='#fff';ax.font='bold 34px Arial,sans-serif';ax.textAlign='center';ax.textBaseline='middle';ax.fillText(ST_NAME(name),ox+128,oy+34,232)});\n  const signAtlas=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(ac),side:THREE.DoubleSide});\n  const signG=name=>{const i=Math.max(0,SN.indexOf(name)),g=new THREE.PlaneGeometry(2.3,.58),uv=g.attributes.uv,u0=(i%cols)/cols,v1=1-Math.floor(i/cols)*64/AH,v0=v1-64/AH;\n    for(let k=0;k<uv.count;k++)uv.setXY(k,u0+uv.getX(k)/cols,v0+uv.getY(k)*(v1-v0));return g};\n"),
+    ("  signDraw();\n", ""),
+    ("for(const [d,e,p] of cand){if(!e.name||seen.has(e.name)", "for(const [d,e,p] of cand){if(seen.has(e.name)"),   # 아래 rx가 다시 같은 모양으로 고친다
+]
+for _o, _n in ENGINE_BACK:
+    if s.count(_o) != 1: sys.exit(f'되돌릴 곳을 못 찾음: {_o[:90]!r}')
+    s = s.replace(_o, _n)
+
 def rep(old, new, count=1):
     global s
     n = s.count(old)
@@ -373,11 +385,12 @@ if "if(e0===e1)return [[act.x,act.z],[tx,tz]];" in s:   # 맨해튼판에서 고
 # ---------- 시작 자리와 시작 화면 카메라: 엔진이 cities/paris/city.js의 start, titleCam을 읽는다(ENGINE_PLAN 7단계 일부). ?at=경도,위도도 엔진에 있음 ----------
 
 # 미니맵 거리 이름: 이미 쓴 이름과 가까우면 건너뛴다(개선문처럼 길이 한 점에 모이는 곳에서 겹치지 않게)
-rep("(isTouch&&!major(e)))continue;seen.add(e.name);n++;", "(isTouch&&!major(e)))continue;")
-rep("if(Math.hypot(x-C,y-C)>C-24)continue;mini.save();mini.translate(x,y);mini.rotate(ang);",
-    "const tw=mini.measureText(ST_NAME(e.name)).width;if(Math.hypot(x-C,y-C)>C-24||MM_PL.some(q=>Math.hypot(q[0]-x,q[1]-y)<(q[2]+tw)*.5+14))continue;MM_PL.push([x,y,tw]);seen.add(e.name);n++;mini.save();mini.translate(x,y);mini.rotate(ang);")
-rep("{const seen=new Set(),cand=[];for(const e of DEDGES){", "{const seen=new Set(),cand=[];MM_PL.length=0;for(const e of DEDGES){")
-rep("function navRoute(tx,tz){", "const MM_PL=[];\nfunction navRoute(tx,tz){")
+if 'MM_PL' not in s:   # 2026-12-03부터 엔진(맨해튼)에 같은 겹침 방지가 들어 있다
+  rep("(isTouch&&!major(e)))continue;seen.add(e.name);n++;", "(isTouch&&!major(e)))continue;")
+  rep("if(Math.hypot(x-C,y-C)>C-24)continue;mini.save();mini.translate(x,y);mini.rotate(ang);",
+      "const tw=mini.measureText(ST_NAME(e.name)).width;if(Math.hypot(x-C,y-C)>C-24||MM_PL.some(q=>Math.hypot(q[0]-x,q[1]-y)<(q[2]+tw)*.5+14))continue;MM_PL.push([x,y,tw]);seen.add(e.name);n++;mini.save();mini.translate(x,y);mini.rotate(ang);")
+  rep("{const seen=new Set(),cand=[];for(const e of DEDGES){", "{const seen=new Set(),cand=[];MM_PL.length=0;for(const e of DEDGES){")
+  rep("function navRoute(tx,tz){", "const MM_PL=[];\nfunction navRoute(tx,tz){")
 
 # 미션 빛기둥: 파리 건물은 낮아서(약 20m) 맨해튼 기둥(높이 60m, 지름 5.6m)이 너무 크게 보인다
 rep("const beam=new THREE.Mesh(new THREE.CylinderGeometry(2.8,2.8,60,24,1,true),col);beam.position.y=30;",
