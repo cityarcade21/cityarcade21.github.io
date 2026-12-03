@@ -26,7 +26,7 @@ const SHORT=!!process.env.SHORT,NF=SHORT?450:900,b64=f=>fs.readFileSync(f).toStr
 #tr-title i{font:italic 500 ${Math.round(W*.046)}px 'CG',serif;letter-spacing:.3em;margin-top:${W*.035}px;color:#fff;opacity:0}
 #tr-title u{text-decoration:none;font:600 ${Math.round(W*.04)}px 'CG',serif;letter-spacing:.5em;text-indent:.5em;margin-top:${W*.06}px;padding:.5em 1.2em;border:1px solid rgba(255,255,255,.8);opacity:0}
 </style>`;
- const overlay=`<div id="tr"><div id="tr-vig"></div><div id="tr-tint"></div><div id="tr-cap"><div id="tr-tag"></div><div id="tr-word"></div></div><div id="tr-title"><small>NEW YORK CITY</small><hr><b>Manhattan<br>Night Drive</b><i>the city never sleeps</i><u>COMING SOON</u></div><div id="tr-fade"></div></div>`;
+ const overlay=`<div id="tr"><div id="tr-vig"></div><div id="tr-tint"></div><div id="tr-cap"><div id="tr-tag"></div><div id="tr-word"></div></div><div id="tr-title"><small>NEW YORK CITY</small><hr><b>Manhattan<br>Night Drive</b><i>the city never sleeps</i><u>PLAY NOW</u></div><div id="tr-fade"></div></div>`;
  const name='game/_r30_'+process.pid+'.html';
  fs.writeFileSync(name,'<!doctype html><html><head><meta charset="utf-8">'+css+'</head><body>'+src+overlay+'</body></html>');
  const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
