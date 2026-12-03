@@ -1,5 +1,5 @@
 /* 도시 설정: 맨해튼. 도시마다 다른 "값"만 여기에 둔다. 엔진(index.html)은 window.CITY를 읽는다.
-   새 도시를 만들 때는 이 파일을 복사해 값을 바꾸고, index.html의 city.js·지도 데이터 경로를 바꾼다.
+   지도 데이터는 같은 폴더의 map.js(window.CITY_MAP). 새 도시는 cities/<도시>/에 city.js와 map.js를 만들고 index.html의 두 경로를 바꾼다.
    게임에 보이는 글자는 모두 영어. */
 window.CITY={
   id:'manhattan',                 // 저장 키(ca-trip-<id>)에 쓰인다. 바꾸면 저장된 돈이 안 보인다

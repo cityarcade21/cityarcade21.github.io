@@ -305,7 +305,7 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 <script src="lib/three.min.js"></script>
 <script src="lib/GLTFLoader.js"></script>
 <script src="cities/manhattan/city.js?v=31"></script>
-<script src="midtown.js?v=27"></script>
+<script src="cities/manhattan/map.js?v=31"></script>
 <script>
 /* 관절이 있는 사람 모델을 좌석에 앉히는 공용 코드 */
 (function(){
@@ -549,9 +549,9 @@ const VERSION='0.31';
 document.title='City Arcade: '+CITY.name;
 $('#eyebrow').textContent=CITY.label+' · PROTOTYPE '+VERSION;$('#goalTxt').textContent=fmt(CITY.goal);$('#blurb').textContent=CITY.blurb;$('#credit').textContent=CITY.credit;
 
-/* ---------- 도시 규격: 실제 맨해튼 미드타운 (midtown.js, NYC Open Data) ----------
+/* ---------- 도시 규격: 실제 맨해튼 미드타운 (cities/manhattan/map.js, NYC Open Data) ----------
    8번가~5번가, 42번가~센트럴 파크 사우스. 애비뉴가 화면 세로(z)로 서도록 28.9도 돌렸다. 북쪽이 -z */
-const MT=window.MIDTOWN;
+const MT=window.CITY_MAP;
 const BOX={x0:MT.box[0]/10,z0:MT.box[1]/10,x1:MT.box[2]/10,z1:MT.box[3]/10};       // 경계 도로 중심선
 const CURB={x0:MT.curb[0]/10,z0:MT.curb[1]/10,x1:MT.curb[2]/10,z1:MT.curb[3]/10};   // 경계 도로 바깥쪽 연석
 const XMIN=CURB.x0+1.35, XMAX=CURB.x1-1.35, ZMIN=CURB.z0+1.35, ZMAX=CURB.z1-1.35;
