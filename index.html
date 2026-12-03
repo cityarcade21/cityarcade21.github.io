@@ -305,7 +305,7 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 </div>
 <div id="title" class="over">
   <div class="card">
-    <div class="eyebrow" id="eyebrow">MANHATTAN · PROTOTYPE 0.44</div>
+    <div class="eyebrow" id="eyebrow">MANHATTAN · PROTOTYPE 0.45</div>
     <h1>City Arcade</h1>
     <div class="sub">Drive the real city</div>
     <p class="tag">Kay and Jake are driving one old blue convertible around the world's cities. Every city pays for the next one: earn <span id="goalTxt">$20,000</span> here to move on. <span id="blurb">Real Midtown streets, live New York time and weather.</span> Drive to the dot on the minimap to start a job. Deliveries, door drop-offs, street races and police escapes take turns. Lose the cops and your wanted stars drop one by one.</p>
@@ -590,7 +590,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const wrapA=a=>{if(!isFinite(a))return 0;if(a>Math.PI||a<-Math.PI)a-=Math.PI*2*Math.round(a/(Math.PI*2));return a};   // 값이 엉뚱해도 끝없이 돌지 않게
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 /* 도시 설정(cities/<도시>/city.js)으로 시작 화면 글자 채우기 */
-const VERSION='0.44';
+const VERSION='0.45';
 document.title='City Arcade: '+CITY.name;
 $('#eyebrow').textContent=CITY.label+' · PROTOTYPE '+VERSION;$('#goalTxt').textContent=fmt(CITY.goal);$('#blurb').textContent=CITY.blurb;$('#credit').textContent=CITY.credit;
 if(window.CITY_NOTE){const n=document.createElement('p');n.className='note';n.id='cityNote';n.textContent=window.CITY_NOTE;$('#start').before(n)}
@@ -624,11 +624,15 @@ const EDGES=MT.edges.map((r,k)=>{const A=NODES[r[0]],B=NODES[r[1]],pts=[[A.x,A.z
   const e={id:k,a:r[0],b:r[1],w:r[2]/10,hw:r[2]/20,ow:!!r[3],name:NAMES[r[4]],cls:r[5],drive:!!r[6],pts,cum,len:cum[cum.length-1]};
   A.e.push(e);B.e.push(e);if(e.drive){A.de.push(e);B.de.push(e)}return e});
 const DEDGES=EDGES.filter(e=>e.drive), DNODES=NODES.filter(n=>n.de.length);
+// 칸 열쇠: map.js에 tile(칸 크기, 0.1m)이 있으면 길·교차로·공원 길에 칸 열쇠를 단다. 없으면(맨해튼) 모두 'all'
+const TSZ=MT.tile?MT.tile/10:0,TKEY=(x,z)=>TSZ?Math.floor(x/TSZ)+','+Math.floor(z/TSZ):'all';
+for(const e of EDGES){const m=edgeAt(e,e.len/2);e.mid=m;e.tk=TKEY(m.x,m.z)}for(const n of NODES)n.tk=TKEY(n.x,n.z);
 const DLEN=DEDGES.reduce((a,e)=>a+e.len,0);
 const polyOf=r=>{const o=[];for(let i=0;i<r.length;i+=2)o.push([r[i]/10,r[i+1]/10]);return o};
 const PLAZAS=MT.plaza.map(r=>({w:r[0]/10,name:NAMES[r[1]],pts:polyOf(r.slice(2))}));
 for(const p of PLAZAS)if(p.name==='BROADWAY')p.w=18;     // 타임스스퀘어 보행 광장은 예전 차도 폭 전체
 const PARKP=MT.park.map(r=>({w:r[0]/10,name:NAMES[r[1]],pts:polyOf(r.slice(2))}));
+for(const p of PARKP){const q=p.pts[p.pts.length>>1];p.tk=TKEY(q[0],q[1])}
 const BLDS=MT.bld.map(r=>({h:r[0]/10,pts:polyOf(r.slice(1))}));
 // 타임스스퀘어: 브로드웨이 보행 광장의 가운데
 const TSQ=(()=>{let x=0,z=0,n=0,z0=1e9,z1=-1e9;for(const p of PLAZAS)if(p.name==='BROADWAY')for(const q of p.pts){x+=q[0];z+=q[1];n++;z0=Math.min(z0,q[1]);z1=Math.max(z1,q[1])}return {x:x/n,z:z/n,z0,z1}})();
@@ -658,10 +662,14 @@ function roadDepth(Q,x,z,out){ // 가장 깊이 들어가 있는 도로 띠 기�
   out.d=best;out.nx=bx;out.nz=bz;out.e=be;return out;
 }
 // 건물 윤곽: 걷는 사람 충돌과 배치 판단용
-const BLD_Q=(()=>{const cell=30,H=new Map(),K=(i,j)=>(i+4000)*8000+(j+4000);
-  for(const b of BLDS){let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(const p of b.pts){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1])}b.bb=[x0,z0,x1,z1];
-    for(let i=Math.floor((x0-1)/cell);i<=Math.floor((x1+1)/cell);i++)for(let j=Math.floor((z0-1)/cell);j<=Math.floor((z1+1)/cell);j++){const k=K(i,j);let a=H.get(k);if(!a)H.set(k,a=[]);a.push(b)}}
-  const E=[];return (x,z)=>H.get(K(Math.floor(x/cell),Math.floor(z/cell)))||E})();
+/* 건물 찾기 표(30m 칸). 칸 불러오기를 하는 도시는 칸이 들어오고 나갈 때 bldAdd·bldRemove로 더하고 뺀다(ENGINE_PLAN 5단계) */
+const BLD_H=new Map(),BLD_K=(i,j)=>(i+4000)*8000+(j+4000),BLD_E=[];
+function bldCells(b,f){const cell=30;for(let i=Math.floor((b.bb[0]-1)/cell);i<=Math.floor((b.bb[2]+1)/cell);i++)for(let j=Math.floor((b.bb[1]-1)/cell);j<=Math.floor((b.bb[3]+1)/cell);j++)f(BLD_K(i,j))}
+function bldAdd(b){let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(const p of b.pts){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1])}b.bb=[x0,z0,x1,z1];
+  bldCells(b,k=>{let a=BLD_H.get(k);if(!a)BLD_H.set(k,a=[]);a.push(b)})}
+function bldRemove(b){bldCells(b,k=>{const a=BLD_H.get(k);if(!a)return;const i=a.indexOf(b);if(i>=0)a.splice(i,1);if(!a.length)BLD_H.delete(k)})}
+for(const b of BLDS)bldAdd(b);
+const BLD_Q=(x,z)=>BLD_H.get(BLD_K(Math.floor(x/30),Math.floor(z/30)))||BLD_E;
 function inPoly(pts,x,z){let c=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const a=pts[i],b=pts[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
 function inBuilding(x,z,pad){
   for(const b of BLD_Q(x,z)){if(x<b.bb[0]-pad||x>b.bb[2]+pad||z<b.bb[1]-pad||z>b.bb[3]+pad)continue;
@@ -677,7 +685,7 @@ const _plain=new Map();
 function plainOf(m){let p=_plain.get(m);if(p)return p;   // 창문 그림의 평균 색으로 만든 단색 재질(먼 건물용)
   const avg=t=>{try{const c=t.image,x=c.getContext('2d'),d=x.getImageData(0,0,c.width,c.height).data;let r=0,g=0,b=0,n=0;for(let i=0;i<d.length;i+=64){r+=d[i];g+=d[i+1];b+=d[i+2];n++}return new THREE.Color(r/n/255,g/n/255,b/n/255)}catch(e){return new THREE.Color(.4,.35,.45)}};
   p=new THREE.MeshLambertMaterial({color:avg(m.map),emissive:m.emissiveMap?avg(m.emissiveMap):0x000000});p.userData.src=m;_plain.set(m,p);return p}
-function addFar(obj,cx,cz,r,fog){FAR_CULL.push({obj,cx,cz,r,fog});obj.frustumCulled=false}
+function addFar(obj,cx,cz,r,fog){FAR_CULL.push({obj,cx,cz,r,fog,tk:CURK});obj.frustumCulled=false}
 function cullFar(cam){_fm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);_fr.setFromProjectionMatrix(_fm);
   for(const c of FAR_CULL){const d0=Math.hypot(cam.position.x-c.cx,cam.position.z-c.cz),d=d0-c.r;c.obj.visible=(c.lod===1?d0<c.r+140:c.lod===2?d0>=c.r+140:true)&&d<(c.fog?scene.fog.far+30:FAR_D)&&_fr.intersectsSphere(_fs.set(_fs.center.set(c.cx,20,c.cz),c.r+30))}}
 const ST_NAME=n=>n==='AVE OF THE AMERICAS'?'6 Av':n.split(' ').map(w=>w==='AVE'?'Av':w==='ST'?'St':/^[0-9]/.test(w)||w.length===1?w:w[0]+w.slice(1).toLowerCase()).join(' ');
@@ -690,6 +698,7 @@ const DPR=Math.min(window.devicePixelRatio||1,1.5);
 renderer.setPixelRatio(DPR);
 const aniso=Math.min(8,renderer.capabilities.getMaxAnisotropy());
 const scene=new THREE.Scene();
+let CUR=scene,CURK=null;   // 물체를 붙일 곳과 그 칸 열쇠. 칸 불러오기를 하는 도시는 칸을 만드는 동안 칸 그룹을 가리킨다. 아니면 늘 scene
 scene.background=new THREE.Color(0x2a1a4a);
 scene.fog=new THREE.Fog(0x4a2f62,70,330);
 const camera=new THREE.PerspectiveCamera(62,1,0.5,1600);
@@ -765,7 +774,7 @@ function flatMesh(B,mat,ro){const T=new Map();
     for(let j=0;j<9;j++)t.p.push(B.p[i+j]);for(let j=0;j<6;j++)t.u.push(B.u[i/3*2+j])}
   let last=null;for(const t of T.values()){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(t.p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(t.u,2));
     const n=new Float32Array(t.p.length);for(let i=1;i<n.length;i+=3)n[i]=1;g.setAttribute('normal',new THREE.BufferAttribute(n,3));g.computeBoundingBox();
-    const m=new THREE.Mesh(g,mat);m.renderOrder=ro||0;scene.add(m);const bb=g.boundingBox;addFar(m,(bb.min.x+bb.max.x)/2,(bb.min.z+bb.max.z)/2,Math.hypot(bb.max.x-bb.min.x,bb.max.z-bb.min.z)/2,true);last=m}
+    const m=new THREE.Mesh(g,mat);m.renderOrder=ro||0;CUR.add(m);const bb=g.boundingBox;addFar(m,(bb.min.x+bb.max.x)/2,(bb.min.z+bb.max.z)/2,Math.hypot(bb.max.x-bb.min.x,bb.max.z-bb.min.z)/2,true);last=m}
   return last}
 // 선분 띠: 폴리라인을 따라 [s0,s1] 구간, 가로 [o0,o1] 오프셋(진행 방향 오른쪽 +)
 function stripAlong(B,pts,cum,s0,s1,o0,o1,y,ts){
@@ -1036,7 +1045,7 @@ const spireMat=new THREE.MeshLambertMaterial({color:0x6a6470,emissive:0x141018})
 const _road={d:0,nx:0,nz:0,e:null};
 const facesRoad=(x,z,nx,nz,dist)=>roadDepth(ROAD_Q,x+nx*dist,z+nz*dist,_road).d>0;
 const nearTS=(x,z)=>{if(z<TSQ.z0-25||z>TSQ.z1+12)return false;for(const p of PLAZAS){if(p.name!=='BROADWAY')continue;for(let i=1;i<p.pts.length;i++){const a=p.pts[i-1],b=p.pts[i],dx=b[0]-a[0],dz=b[1]-a[1],L2=dx*dx+dz*dz||1;let t=((x-a[0])*dx+(z-a[1])*dz)/L2;t=t<0?0:t>1?1:t;if(Math.hypot(a[0]+dx*t-x,a[1]+dz*t-z)<48)return true}}return false};
-const placeOnFace=(o,mx,mz,nx,nz,out,y)=>{o.position.set(mx+nx*out,y,mz+nz*out);o.rotation.y=Math.atan2(nx,nz);scene.add(o);return o};
+const placeOnFace=(o,mx,mz,nx,nz,out,y)=>{o.position.set(mx+nx*out,y,mz+nz*out);o.rotation.y=Math.atan2(nx,nz);CUR.add(o);return o};
 const SPILL=[];
 let neonLeft=70;
 {

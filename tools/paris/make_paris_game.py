@@ -79,36 +79,13 @@ rep("'md-resume'", "'pd-resume'", 0)
 rep("return {x:x/n,z:z/n,z0,z1}})();", "return n?{x:x/n,z:z/n,z0,z1}:{x:1e6,z:1e6,z0:1e6,z1:1e6}})();")
 # 경위도 -> 게임 좌표(m): 엔진의 LL을 그대로 쓴다(ENGINE_PLAN 4단계, 파리는 map.js origin·rot 0이라 city.js에 geo가 없어도 됨)
 if "const LL=(()=>" not in s: sys.exit("엔진에 LL 함수가 없습니다(index.html). 엔진 4단계가 들어간 index.html로 돌리세요")
-# 칸 열쇠
-rep("const DEDGES=EDGES.filter(e=>e.drive), DNODES=NODES.filter(n=>n.de.length);",
-    "const DEDGES=EDGES.filter(e=>e.drive), DNODES=NODES.filter(n=>n.de.length);\n"
-    "const TSZ=MT.tile/10,TKEY=(x,z)=>Math.floor(x/TSZ)+','+Math.floor(z/TSZ);\n"
-    "for(const e of EDGES){const m=edgeAt(e,e.len/2);e.mid=m;e.tk=TKEY(m.x,m.z)}for(const n of NODES)n.tk=TKEY(n.x,n.z);")
-rep("const PARKP=MT.park.map(r=>({w:r[0]/10,name:NAMES[r[1]],pts:polyOf(r.slice(2))}));",
-    "const PARKP=MT.park.map(r=>({w:r[0]/10,name:NAMES[r[1]],pts:polyOf(r.slice(2))}));\n"
-    "for(const p of PARKP){const q=p.pts[p.pts.length>>1];p.tk=TKEY(q[0],q[1])}")
+# 칸 열쇠(e.tk, e.mid, n.tk, PARKP tk)는 엔진에 있다(ENGINE_PLAN 5단계 준비)
 # 거리 이름 줄임: Avenue -> Av., Boulevard -> Bd, Place -> Pl.
 rep("const ST_NAME=n=>n==='AVE OF THE AMERICAS'?'6 Av':n.split(' ').map(w=>w==='AVE'?'Av':w==='ST'?'St':/^[0-9]/.test(w)||w.length===1?w:w[0]+w.slice(1).toLowerCase()).join(' ');",
     "const ST_NAME=n=>(n||'').replace(/^Avenue /,'Av. ').replace(/^Boulevard /,'Bd ').replace(/^Place /,'Pl. ').replace(/^Quai /,'Q. ');")
 
-# ---------- 건물 찾기: 칸이 들어오고 나갈 때 더하고 빼는 표 ----------
-old_bq = s[s.index("const BLD_Q=(()=>{"):s.index("function inPoly(")]
-s = s.replace(old_bq,
-"""const BLD_H=new Map(),BLD_K=(i,j)=>(i+4000)*8000+(j+4000),BLD_E=[];
-function bldCells(b,f){const cell=30;for(let i=Math.floor((b.bb[0]-1)/cell);i<=Math.floor((b.bb[2]+1)/cell);i++)for(let j=Math.floor((b.bb[1]-1)/cell);j<=Math.floor((b.bb[3]+1)/cell);j++)f(BLD_K(i,j))}
-function bldAdd(b){let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(const p of b.pts){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1])}b.bb=[x0,z0,x1,z1];
-  bldCells(b,k=>{let a=BLD_H.get(k);if(!a)BLD_H.set(k,a=[]);a.push(b)})}
-function bldRemove(b){bldCells(b,k=>{const a=BLD_H.get(k);if(!a)return;const i=a.indexOf(b);if(i>=0)a.splice(i,1);if(!a.length)BLD_H.delete(k)})}
-for(const b of BLDS)bldAdd(b);
-const BLD_Q=(x,z)=>BLD_H.get(BLD_K(Math.floor(x/30),Math.floor(z/30)))||BLD_E;
-""")
-
-# 칸에 넣을 물체가 장면 대신 지금 만드는 칸에 붙게
-rep("const scene=new THREE.Scene();", "const scene=new THREE.Scene();\nlet CUR=scene,CURK=null;")
-rep("function addFar(obj,cx,cz,r,fog){FAR_CULL.push({obj,cx,cz,r,fog});", "function addFar(obj,cx,cz,r,fog){FAR_CULL.push({obj,cx,cz,r,fog,tk:CURK});")
-rep("const m=new THREE.Mesh(g,mat);m.renderOrder=ro||0;scene.add(m);const bb=g.boundingBox;", "const m=new THREE.Mesh(g,mat);m.renderOrder=ro||0;CUR.add(m);const bb=g.boundingBox;")
-rep("const placeOnFace=(o,mx,mz,nx,nz,out,y)=>{o.position.set(mx+nx*out,y,mz+nz*out);o.rotation.y=Math.atan2(nx,nz);scene.add(o);return o};",
-    "const placeOnFace=(o,mx,mz,nx,nz,out,y)=>{o.position.set(mx+nx*out,y,mz+nz*out);o.rotation.y=Math.atan2(nx,nz);CUR.add(o);return o};")
+# ---------- 건물 찾기 표(bldAdd·bldRemove)와 붙일 곳(CUR, CURK, addFar의 tk)은 엔진에 있다(ENGINE_PLAN 5단계 준비) ----------
+if 'function bldRemove(' not in s or 'let CUR=scene,CURK=null;' not in s: sys.exit('엔진에 칸 준비 코드(bldRemove, CUR)가 없습니다. 최신 index.html로 돌리세요')
 
 # ---------- 칸으로 옮길 코드 잘라 내기 ----------
 ground = cut("{\n  // 보도 (그리는 범위 전체)", "{const m=new THREE.Mesh(new THREE.PlaneGeometry(6000,6000)")
