@@ -466,14 +466,15 @@ html.go1 #loading{display:flex!important}html.go1 #title{display:none!important}
 <!--CITY-LOAD-->
 <script>
 /* 도시 목록은 여기 한 곳(window.CITY_LIST). 새 도시는 cities/<id>/에 city.js·map.js(·extras.js)를 두고 아래에 한 줄만 넣으면 된다.
-   id: 폴더 이름, name·country: 도시 고르기 화면 글자, flag: 국기(US·FR·KR·JP·GB·IT·AU·BR, 엔진 FLAGS에 그림), 사진은 img/cities/<id>.jpg(가로 480×270), goal: 목표 금액, test:1 시험판 표시(카드에 BETA), extras:1 cities/<id>/extras.js도 읽기,
+   id: 폴더 이름, name·country: 도시 고르기 화면 글자, flag: 국기(US·FR·KR·JP·GB·IT·AU·BR·AR, 엔진 FLAGS에 그림), 사진은 img/cities/<id>.jpg(가로 480×270), goal: 목표 금액, test:1 시험판 표시(카드에 BETA), extras:1 cities/<id>/extras.js도 읽기,
    soon:1 만드는 중(목록에 안 보이고, 주소로 오면 맨해튼을 열고 안내). 여는 주소 url은 맨해튼 '/', 나머지 '/?city=<id>'로 저절로 붙는다
    주소 끝 ?city=<도시>로 그 도시의 파일을 불러온다(없으면 맨해튼). document.write로 넣어야 아래 엔진 스크립트보다 먼저, 순서대로 읽힌다 */
 (function(){
   const ALL=[
     {id:'manhattan',name:'Manhattan',country:'USA',flag:'US',goal:20000,extras:1},
     {id:'paris',name:'Paris',country:'France',flag:'FR',goal:20000,test:1,extras:1},
-    {id:'seoul',name:'Seoul',country:'Korea',flag:'KR',goal:20000,test:1,extras:1}];
+    {id:'seoul',name:'Seoul',country:'Korea',flag:'KR',goal:20000,test:1,extras:1},
+    {id:'patagonia',name:'El Chaltén',country:'Argentina',flag:'AR',goal:20000,test:1,extras:1}];
   ALL.forEach(c=>{c.url=c.id==='manhattan'?'/':'/?city='+c.id});
   window.CITY_LIST=ALL.filter(c=>!c.soon);
   let C=ALL[0];
@@ -481,7 +482,7 @@ html.go1 #loading{display:flex!important}html.go1 #title{display:none!important}
     if(f&&!f.soon)C=f;
     else if(f)window.CITY_NOTE=f.name+' is coming soon. Opening Manhattan for now.'}catch(e){}
   const id=C.id;window.CITY_ID=id;window.CITY_DIR='cities/'+id+'/';
-  document.write('<script src="cities/'+id+'/city.js?v=32"><\/script><script src="cities/'+id+'/map.js?v=32"><\/script>'+(C.extras?'<script src="cities/'+id+'/extras.js?v=3"><\/script>':''));   // extras.js: 도시 전용 모양·소품(ENGINE_PLAN 6단계)
+  document.write('<script src="cities/'+id+'/city.js?v=32"><\/script><script src="cities/'+id+'/map.js?v=32"><\/script>'+(C.extras?'<script src="cities/'+id+'/extras.js?v=4"><\/script>':''));   // extras.js: 도시 전용 모양·소품(ENGINE_PLAN 6단계)
 })();
 </script>
 <!--/CITY-LOAD-->
@@ -724,7 +725,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const wrapA=a=>{if(!isFinite(a))return 0;if(a>Math.PI||a<-Math.PI)a-=Math.PI*2*Math.round(a/(Math.PI*2));return a};   // 값이 엉뚱해도 끝없이 돌지 않게
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 /* 도시 설정(cities/<도시>/city.js)으로 시작 화면 글자 채우기 */
-const VERSION='0.74';
+const VERSION='0.76';
 document.title='City Arcade: '+CITY.name;
 $('#ver').textContent=CITY.label+' · PROTOTYPE '+VERSION;$('#eyebrow').textContent=CITY.name+' stage';$('#goalTxt').textContent=$('#goalTop').textContent=fmt(CITY.goal);$('#blurb').textContent=CITY.blurb;$('#credit').textContent=CITY.credit;
 if(window.CITY_NOTE){const n=document.createElement('p');n.className='note';n.id='cityNote';n.textContent=window.CITY_NOTE;$('#start').before(n)}
@@ -873,7 +874,7 @@ const SKY=(()=>{
     if(k.sunA>.02){const sx=760,sy=k.sunY,sg=x.createRadialGradient(sx,sy,0,sx,sy,190);sg.addColorStop(0,`rgba(${k.glow},${k.sunA})`);sg.addColorStop(.1,`rgba(${k.glow},${.6*k.sunA})`);sg.addColorStop(1,`rgba(${k.glow},0)`);
       x.fillStyle=sg;x.fillRect(0,0,1024,512);x.fillStyle=`rgba(255,246,220,${k.sunA})`;x.beginPath();x.arc(sx,sy,12,0,7);x.fill()}
     if(k.moonA>.02){x.fillStyle=`rgba(235,235,255,${k.moonA})`;x.beginPath();x.arc(300,90,9,0,7);x.fill();x.fillStyle=`rgba(200,200,255,${k.moonA*.15})`;x.beginPath();x.arc(300,90,26,0,7);x.fill()}
-    x.fillStyle=k.sil;for(const [px,w,h] of sil)x.fillRect(px,256-h,w,h+4);
+    if(STY.skyline!==false){x.fillStyle=k.sil;for(const [px,w,h] of sil)x.fillRect(px,256-h,w,h+4)}   // 먼 빌딩 실루엣. style.skyline:false면 없음(엘 찰텐은 산 배경)
     t.needsUpdate=true}
   const m=new THREE.Mesh(new THREE.SphereGeometry(1100,32,16),new THREE.MeshBasicMaterial({map:t,side:THREE.BackSide,fog:false,depthWrite:false}));
   m.renderOrder=-1;scene.add(m);window.__sky=m;
@@ -888,16 +889,17 @@ const PARK=(()=>{let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const p of PARKPOLY){x0=M
 const inPark=(x,z)=>PARKPOLY.length>2&&inPoly(PARKPOLY,x,z),inWater=(x,z)=>WATERS.some(w=>x>=w.bb[0]&&x<=w.bb[2]&&z>=w.bb[1]&&z<=w.bb[3]&&inPoly(w,x,z)&&!w.holes.some(h=>inPoly(h,x,z)));
 const fillPoly=(B,pts,y,ts)=>{const c=pts.map(q=>new THREE.Vector2(q[0],q[1]));for(const t of THREE.ShapeUtils.triangulateShape(c,[]))flatTri(B,pts[t[0]],pts[t[1]],pts[t[2]],y,ts)};
 function tileTex(draw,rep){const [c,x]=cnv(256,256);draw(x);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=aniso;return t}
-const asphaltTex=tileTex(x=>{x.fillStyle='#2b2633';x.fillRect(0,0,256,256);
+const XT=window.CITY_X||{};   // 도시 전용 바닥 무늬: extras.js의 asphaltTex(tileTex)·walkTex(tileTex) (엘 찰텐 흙·자갈)
+const asphaltTex=XT.asphaltTex?XT.asphaltTex(tileTex):tileTex(x=>{x.fillStyle='#2b2633';x.fillRect(0,0,256,256);
   for(let i=0;i<5000;i++){x.fillStyle=Math.random()<.55?'rgba(0,0,0,.22)':'rgba(255,255,255,.06)';x.fillRect(Math.random()*256,Math.random()*256,1.5,1.5)}
   for(let i=0;i<6;i++){x.strokeStyle='rgba(0,0,0,.25)';x.lineWidth=1.5;x.beginPath();const a=Math.random()*256,b=Math.random()*256;x.moveTo(a,b);x.quadraticCurveTo(a+rf(-30,30),b+rf(-30,30),a+rf(-50,50),b+rf(-50,50));x.stroke()}});
-const walkTex=tileTex(x=>{x.fillStyle='#4a4457';x.fillRect(0,0,256,256);
+const walkTex=XT.walkTex?XT.walkTex(tileTex):tileTex(x=>{x.fillStyle='#4a4457';x.fillRect(0,0,256,256);
   for(let i=0;i<3000;i++){x.fillStyle=Math.random()<.5?'rgba(0,0,0,.12)':'rgba(255,255,255,.05)';x.fillRect(Math.random()*256,Math.random()*256,1.5,1.5)}
   x.fillStyle='rgba(20,16,28,.55)';for(let k=0;k<4;k++){x.fillRect(k*64,0,2,256);x.fillRect(0,k*64,256,2)}});
 const plazaTex=tileTex(x=>{x.fillStyle='#5b4a5e';x.fillRect(0,0,256,256);
   for(let i=0;i<2500;i++){x.fillStyle=Math.random()<.5?'rgba(0,0,0,.12)':'rgba(255,220,240,.06)';x.fillRect(Math.random()*256,Math.random()*256,1.5,1.5)}
   x.fillStyle='rgba(220,220,240,.35)';for(let a=0;a<4;a++)for(let b=0;b<4;b++){x.beginPath();x.arc(32+a*64,32+b*64,7,0,7);x.fill()}});
-const grassTex=tileTex(x=>{x.fillStyle='#1f3a2b';x.fillRect(0,0,256,256);
+const grassTex=XT.grassTex?XT.grassTex(tileTex):tileTex(x=>{x.fillStyle='#1f3a2b';x.fillRect(0,0,256,256);
   for(let i=0;i<6000;i++){x.fillStyle=Math.random()<.5?'rgba(0,0,0,.16)':'rgba(140,220,160,.07)';x.fillRect(Math.random()*256,Math.random()*256,1.5,2.5)}});
 // 바닥용 평면 도형을 모아 한 덩어리로 (x,z를 그대로 무늬 좌표로 써서 이음매가 안 보이게)
 function flatBuf(){return {p:[],u:[]}}
@@ -1253,6 +1255,42 @@ const FLOOR_SIGN=STY.floorSigns&&(()=>{const L=STY.floorSigns.slice(0,32),[c,x]=
       for(let q=0;q<n;q++){const off=n===1?rr(-1,1)*(fw/2-w/2)*.6:(q?1:-1)*fw/4;placeOnFace(new THREE.Mesh(geo(w,Math.floor(R()*N)),m),mx+nz*off,mz-nx*off,nx,nz,.12,y)}}}}})();
 const SPILL=[];
 const XAPI={THREE,get CUR(){return CUR},scene,windowMat,WARM,MIX,COOL,stoneMat,spireMat,roofMat,cnv,pick:a=>pick(a),R,rr,LL,MT,STY,aniso,ironMat,buildingGeo,texGlow,inBuilding,roadD:(x,z)=>roadDepth(ROAD_Q,x,z,_road).d,get LANDMARKS(){return LANDMARKS}};   // extras.js가 쓰는 엔진 도구
+/* 망사르 지붕 도우미 (도시 전용 CX.mansard(b,h,X) → {mh:지붕 높이, ins:안쪽으로 들어가는 폭, dormer:지붕창 벽 재질, win:지붕창 유리 재질, chim:굴뚝 재질, gap:지붕창 간격} 또는 null) */
+function mansardPlan(P,sg,MS){let Q=P.slice(),ch=true;const tol=1;   // 거의 일직선인 점과 아주 짧은 변을 지워 1m 안쪽으로 다듬는다
+  while(ch&&Q.length>3){ch=false;for(let i=0;i<Q.length&&Q.length>3;i++){const a=Q[(i+Q.length-1)%Q.length],b=Q[i],c=Q[(i+1)%Q.length],L=Math.hypot(c[0]-a[0],c[1]-a[1])||1;
+    if(Math.abs((c[0]-a[0])*(a[1]-b[1])-(a[0]-b[0])*(c[1]-a[1]))/L<tol||Math.hypot(b[0]-a[0],b[1]-a[1])<tol*1.5){Q.splice(i,1);i--;ch=true}}}
+  for(const d of [MS.ins,1.6,1]){if(d>MS.ins)continue;const IP=insetPoly(Q,sg,d);if(IP)return {P:Q,IP,MS:d===MS.ins?MS:Object.assign({},MS,{ins:d})}}   // 좁은 곳이 있으면 덜 들여서 다시
+  return null}
+function insetPoly(P,sg,d){const n=P.length;if(n<3||n>400)return null;const Q=[];
+  for(let i=0;i<n;i++){const a=P[(i+n-1)%n],b=P[i],c=P[(i+1)%n];
+    const l1=Math.hypot(b[0]-a[0],b[1]-a[1])||1,l2=Math.hypot(c[0]-b[0],c[1]-b[1])||1;
+    const n1x=-sg*(b[1]-a[1])/l1,n1z=sg*(b[0]-a[0])/l1,n2x=-sg*(c[1]-b[1])/l2,n2z=sg*(c[0]-b[0])/l2;   // 안쪽 법선
+    const k=Math.max(.35,1+n1x*n2x+n1z*n2z);   // 뾰족한 모서리는 덜 뻗게(꼬이면 아래에서 걸러진다)
+    Q.push([b[0]+d*(n1x+n2x)/k,b[1]+d*(n1z+n2z)/k])}
+  let A0=0,A1=0;for(let i=0;i<n;i++){const j=(i+1)%n;A0+=P[i][0]*P[j][1]-P[j][0]*P[i][1];A1+=Q[i][0]*Q[j][1]-Q[j][0]*Q[i][1]}
+  if(Math.sign(A0)!==Math.sign(A1)||Math.abs(A1)<Math.abs(A0)*.25)return null;
+  const X=(p,q,r,s)=>{const d1=(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]),d2=(q[0]-p[0])*(s[1]-p[1])-(q[1]-p[1])*(s[0]-p[0]),d3=(s[0]-r[0])*(p[1]-r[1])-(s[1]-r[1])*(p[0]-r[0]),d4=(s[0]-r[0])*(q[1]-r[1])-(s[1]-r[1])*(q[0]-r[0]);return d1*d2<0&&d3*d4<0};
+  for(let i=0;i<n;i++)for(let j=i+2;j<n;j++){if(i===0&&j===n-1)continue;if(X(Q[i],Q[(i+1)%n],Q[j],Q[(j+1)%n]))return null}   // 안쪽 윤곽이 꼬이면 포기
+  return Q}
+function mansardRoof(P,IP,sg,hw,h,MS,RF,buf){const n=P.length,D=MS.dormer&&buf(MS.dormer),WN=MS.win&&buf(MS.win),CH=MS.chim&&buf(MS.chim);
+  const tri=(B,a,b,c,uv,o)=>{const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const L=Math.hypot(nx,ny,nz)||1;nx/=L;ny/=L;nz/=L;
+    let V=[[a,uv[0]],[b,uv[1]],[c,uv[2]]];if(nx*o[0]+ny*o[1]+nz*o[2]<0){V=[V[0],V[2],V[1]];nx=-nx;ny=-ny;nz=-nz}   // o: 바깥 방향. 앞면이 바깥을 보게
+    for(const [q,t] of V){B.p.push(q[0],q[1],q[2]);B.n.push(nx,ny,nz);B.u.push(t[0],t[1])}};
+  const quad=(B,a,b,c,d,w,hh,o)=>{tri(B,a,b,c,[[0,0],[w,0],[w,hh]],o);tri(B,a,c,d,[[0,0],[w,hh],[0,hh]],o)};
+  const box=(B,cx,y0,cz,dx,dz,w,hh,dp)=>{const rx=dz,rz=-dx,P8=[];   // dx,dz: 바깥 방향. 앞면 + 양옆 + 윗면 (뒤는 지붕에 묻힘)
+    for(const [s,f,y] of [[-1,0,0],[1,0,0],[1,0,1],[-1,0,1],[-1,-1,0],[1,-1,0],[1,-1,1],[-1,-1,1]])P8.push([cx+rx*s*w/2+dx*f*dp,y0+y*hh,cz+rz*s*w/2+dz*f*dp]);
+    const [a,b,c,d,e,f,g,k]=P8;quad(B,a,b,c,d,w/3,hh/3,[dx,0,dz]);quad(B,a,e,k,d,dp/3,hh/3,[-rx,0,-rz]);quad(B,b,f,g,c,dp/3,hh/3,[rx,0,rz]);quad(B,d,c,g,k,w/3,dp/3,[0,1,0])};
+  let seed=Math.abs(Math.round(P[0][0]*7+P[0][1]*13))%9973;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  for(let i=0;i<n;i++){const j=(i+1)%n,a=P[i],c=P[j],a2=IP[i],c2=IP[j],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<.05)continue;
+    const A=[a[0],hw,a[1]],C=[c[0],hw,c[1]],C2=[c2[0],h,c2[1]],A2=[a2[0],h,a2[1]];
+    const dx=sg*(c[1]-a[1])/L,dz=-sg*(c[0]-a[0])/L;quad(RF,A,C,C2,A2,L/32,MS.mh/32,[dx,1,dz]);
+    if(!D||L<5||!facesRoadUpTo((a[0]+c[0])/2,(a[1]+c[1])/2,dx,dz,14))continue;   // 지붕창은 길 쪽 면에만(안뜰 쪽은 안 보여서 물체 수만 늘린다)
+    const ux=(c[0]-a[0])/L,uz=(c[1]-a[1])/L,gap=MS.gap||4.2,m=Math.floor((L-2)/gap);
+    for(let k=0;k<m;k++){const t=(L-(m-1)*gap)/2+k*gap,f=.42,px=a[0]+ux*t-dx*MS.ins*f,pz=a[1]+uz*t-dz*MS.ins*f;
+      box(D,px,hw+MS.mh*.12,pz,dx,dz,1.25,MS.mh*.55,MS.ins*.55);
+      if(WN){const wx=px+dx*.03,wz=pz+dz*.03,rx=dz,rz=-dx,y0=hw+MS.mh*.18,y1=hw+MS.mh*.6;quad(WN,[wx-rx*.35,y0,wz-rz*.35],[wx+rx*.35,y0,wz+rz*.35],[wx+rx*.35,y1,wz+rz*.35],[wx-rx*.35,y1,wz-rz*.35],1,1,[dx,0,dz])}}}
+  if(CH){let cx=0,cz=0;for(const q of IP){cx+=q[0];cz+=q[1]}cx/=n;cz/=n;
+    for(let k=0;k<Math.min(5,Math.max(1,Math.round(n/3)));k++){const q=IP[Math.floor(rnd()*n)],t=.25+rnd()*.15,x=q[0]+(cx-q[0])*t,z=q[1]+(cz-q[1])*t;if(!inPoly(IP,x,z))continue;box(CH,x,h,z,1,0,.9,1.6,1.8)}}}
 function* genBld(TC){const scene=TC.G;CUR=TC.G;CURK=TC.K;try{
 let neonLeft=STY.neonCount!=null?STY.neonCount:70;   // 네온 간판 수 style.neonCount (칸 도시는 칸마다)
 {
@@ -1260,14 +1298,16 @@ let neonLeft=STY.neonCount!=null?STY.neonCount:70;   // 네온 간판 수 style.
   const tip=new THREE.MeshBasicMaterial({color:0xff3344});
   for(const b of TC.B){if(TC.K&&++TC.YN%40===0){CUR=SCN;yield 'bld';CUR=TC.G;CURK=TC.K}
     if(CX.building&&CX.building(b,XAPI))continue;   // 도시 전용 모양(파리 개선문 등)
-    const P=b.pts,n=P.length;let A=0;for(let i=0;i<n;i++){const a=P[i],c=P[(i+1)%n];A+=a[0]*c[1]-c[0]*a[1]}
+    let P=b.pts,n=P.length;let A=0;for(let i=0;i<n;i++){const a=P[i],c=P[(i+1)%n];A+=a[0]*c[1]-c[0]*a[1]}
     const sg=A>0?1:-1,h=b.h;
     const mat=CX.wallMat?CX.wallMat(b,h,XAPI):(b.lm&&CX.lmWall&&CX.lmWall(b.lm,XAPI))||(b.lm&&b.lm.cathedral?stoneMat:b.lm&&b.lm.mat==='brick'?brickMats[0]:h<25?pick(brickMats):h>110&&R()<.6?pick(glassMats):pick(cityMats));
     const W=buf(mat),RF=buf(CX.roofMat?CX.roofMat(b,XAPI):roofMat);let u0=R()*8;
+    // 망사르 지붕(도시 전용 CX.mansard: 파리 큰 건물): 벽은 hw까지, 위 mh는 안쪽으로 ins만큼 기운 지붕. 안쪽 윤곽을 못 만들면(꼬임) 예전처럼 평평한 지붕
+    const MS0=CX.mansard?CX.mansard(b,h,XAPI):null,PL=MS0?mansardPlan(P,sg,MS0):null,MS=PL&&PL.MS,IP=PL&&PL.IP,hw=IP?h-MS.mh:h;if(PL){P=PL.P;n=P.length}   // 윤곽을 다듬은 모양으로 벽도 세운다
     for(let i=0;i<n;i++){const a=P[i],c=P[(i+1)%n],dx=c[0]-a[0],dz=c[1]-a[1],L=Math.hypot(dx,dz);if(L<.05)continue;
       const nx=sg*dz/L,nz=-sg*dx/L,u1=u0+L/32;
       // 바깥에서 볼 때 앞면이 되게: (a,0) (c,h) (c,0) / (a,0) (a,h) (c,h)  (A<0이면 반대)
-      const v=[[a,0,u0],[c,h,u1],[c,0,u1],[a,0,u0],[a,h,u0],[c,h,u1]];if(sg<0){[v[1],v[2]]=[v[2],v[1]];[v[4],v[5]]=[v[5],v[4]]}
+      const v=[[a,0,u0],[c,hw,u1],[c,0,u1],[a,0,u0],[a,hw,u0],[c,hw,u1]];if(sg<0){[v[1],v[2]]=[v[2],v[1]];[v[4],v[5]]=[v[5],v[4]]}
       for(const [q,y,uu] of v){W.p.push(q[0],y,q[1]);W.n.push(nx,0,nz);W.u.push(uu,y/48)}
       u0=u1;
       // 도로 쪽 면이면 1층 상점과 차양
@@ -1284,9 +1324,10 @@ let neonLeft=STY.neonCount!=null?STY.neonCount:70;   // 네온 간판 수 style.
         }}
     }
     // 지붕
-    const c2=P.map(q=>new THREE.Vector2(q[0],q[1])),tri=THREE.ShapeUtils.triangulateShape(c2,[]);
-    for(const t of tri){let [i0,i1,i2]=t;const a=P[i0],bq=P[i1],c=P[i2];if((bq[0]-a[0])*(c[1]-a[1])-(bq[1]-a[1])*(c[0]-a[0])>0)[i1,i2]=[i2,i1];
-      for(const k of [i0,i1,i2]){RF.p.push(P[k][0],h,P[k][1]);RF.n.push(0,1,0);RF.u.push(P[k][0]/32,P[k][1]/32)}}
+    if(IP)mansardRoof(P,IP,sg,hw,h,MS,RF,buf);
+    const TP=IP||P,c2=TP.map(q=>new THREE.Vector2(q[0],q[1])),tri=THREE.ShapeUtils.triangulateShape(c2,[]);
+    for(const t of tri){let [i0,i1,i2]=t;const a=TP[i0],bq=TP[i1],c=TP[i2];if((bq[0]-a[0])*(c[1]-a[1])-(bq[1]-a[1])*(c[0]-a[0])>0)[i1,i2]=[i2,i1];
+      for(const k of [i0,i1,i2]){RF.p.push(TP[k][0],h,TP[k][1]);RF.n.push(0,1,0);RF.u.push(TP[k][0]/32,TP[k][1]/32)}}
     // 옥상 물탱크(낮은 건물), 높은 건물 꼭대기 항공 경고등
     let cx=0,cz=0;for(const q of P){cx+=q[0];cz+=q[1]}cx/=n;cz/=n;
     if(STY.tanks!==false&&h<=45&&h>=10&&R()<.35&&inPoly(P,cx,cz)){
@@ -1584,18 +1625,20 @@ if(CX.init)CX.init(XAPI);   // 도시 전용 큰 물체(파리 에펠탑 등)
 // 시간: 뉴욕 시간대로 아침·낮·저녁·밤이 바뀐다. 날씨: Open-Meteo(무료, 키 없음)에서 지금 날씨를 6시간에 한 번 받아 브라우저에 저장한다
 // 시험용: 주소 뒤에 ?hour=8 (시간 고정), ?wx=rain|snow|fog|cloudy|storm|clear (날씨 고정)
 const QS=new URLSearchParams(location.search);
-const ENV={wx:'clear',temp:null,fixedHour:QS.has('hour')?+QS.get('hour'):null,forced:QS.has('wx'),key:'',flash:0,last:null};
+const ENV={wx:'clear',temp:null,wind:null,fixedHour:QS.has('hour')?+QS.get('hour'):null,forced:QS.has('wx'),key:'',flash:0,last:null};
+// 바람 {s:km/h, d:불어오는 방위(도), g:돌풍 km/h}. Open-Meteo에서 날씨와 함께 받는다(엘 찰텐 extras.js가 차를 민다). 시험용: ?wind=속도,방위,돌풍
+if(QS.has('wind')){const [s,d,g]=QS.get('wind').split(',').map(Number);ENV.wind={s:s||0,d:d||0,g:g||s||0};ENV.windForced=1}
 if(ENV.forced)ENV.wx=QS.get('wx');
 function localHour(){if(ENV.fixedHour!==null)return ENV.fixedHour;
   try{const p=new Intl.DateTimeFormat('en-US',{timeZone:CITY.tz,hour12:false,hour:'2-digit',minute:'2-digit'}).formatToParts(new Date());return (+p.find(x=>x.type==='hour').value%24)+(+p.find(x=>x.type==='minute').value)/60}catch(e){return 19}}
 const WX_KEY='ca-wx-'+CITY.id,WX_AGE=6*3600*1000;   // 날씨는 6시간에 한 번만 받고 브라우저에 저장해 둔다
 function wxCache(){try{const o=JSON.parse(localStorage.getItem(WX_KEY)||'null');return o&&o.wx?o:null}catch(e){return null}}
 async function fetchWeather(){if(ENV.forced)return;
-  const o=wxCache();if(o){ENV.wx=o.wx;ENV.temp=o.temp??null;if(Date.now()-o.t<WX_AGE)return}   // 저장된 날씨가 6시간 안이면 요청하지 않는다
-  const fail=()=>{try{localStorage.setItem(WX_KEY,JSON.stringify({t:Date.now()-WX_AGE+3600*1000,wx:ENV.wx,temp:ENV.temp}))}catch(e){}};   // 실패(429 등)하면 1시간 뒤에 다시 받는다(새로고침마다 다시 요청하지 않게)
-  try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${CITY.lat}&longitude=${CITY.lon}&current=weather_code,temperature_2m&timezone=${encodeURIComponent(CITY.tz)}`);if(!r.ok)return fail();const j=await r.json(),c=j.current.weather_code;
-    ENV.temp=j.current.temperature_2m;ENV.wx=c>=95?'storm':(c>=71&&c<=77)||c===85||c===86?'snow':(c>=51&&c<=67)||(c>=80&&c<=82)?'rain':c===45||c===48?'fog':c>=2?'cloudy':'clear';
-    try{localStorage.setItem(WX_KEY,JSON.stringify({t:Date.now(),wx:ENV.wx,temp:ENV.temp}))}catch(e){}}catch(e){fail()}}
+  const o=wxCache();if(o){ENV.wx=o.wx;ENV.temp=o.temp??null;if(!ENV.windForced&&o.wind)ENV.wind=o.wind;if(Date.now()-o.t<WX_AGE)return}   // 저장된 날씨가 6시간 안이면 요청하지 않는다
+  const fail=()=>{try{localStorage.setItem(WX_KEY,JSON.stringify({t:Date.now()-WX_AGE+3600*1000,wx:ENV.wx,temp:ENV.temp,wind:ENV.wind}))}catch(e){}};   // 실패(429 등)하면 1시간 뒤에 다시 받는다(새로고침마다 다시 요청하지 않게)
+  try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${CITY.lat}&longitude=${CITY.lon}&current=weather_code,temperature_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m&timezone=${encodeURIComponent(CITY.tz)}`);if(!r.ok)return fail();const j=await r.json(),c=j.current.weather_code;
+    ENV.temp=j.current.temperature_2m;const cu=j.current;if(!ENV.windForced&&cu.wind_speed_10m!=null)ENV.wind={s:cu.wind_speed_10m,d:cu.wind_direction_10m||0,g:cu.wind_gusts_10m??cu.wind_speed_10m};ENV.wx=c>=95?'storm':(c>=71&&c<=77)||c===85||c===86?'snow':(c>=51&&c<=67)||(c>=80&&c<=82)?'rain':c===45||c===48?'fog':c>=2?'cloudy':'clear';
+    try{localStorage.setItem(WX_KEY,JSON.stringify({t:Date.now(),wx:ENV.wx,temp:ENV.temp,wind:ENV.wind}))}catch(e){}}catch(e){fail()}}
 fetchWeather();setInterval(fetchWeather,15*60*1000);   // 15분마다 저장 시각만 보고, 6시간이 지났을 때만 새로 받는다
 // 시간별 모습 (h: 시각). s: 하늘 위→지평선 아래 색 6개
 const TOD=[
@@ -1652,7 +1695,7 @@ function applyEnv(dt){
   if(ENV.last&&ENV.wx==='storm'&&Math.random()<dt*.06)ENV.flash=.22;   // 번개
   PRECIP.step(dt,camera.position,ENV.wx);
   if(envT>0)return;envT=2;
-  const h=localHour(),k=envAt(h,ENV.wx),key=Math.round(h*30)+ENV.wx;ENV.last=k;
+  const h=localHour(),hs=CX.skyHour?CX.skyHour(h):h,k=envAt(hs,ENV.wx),key=Math.round(hs*30)+ENV.wx;if(CX.env)CX.env(k);ENV.last=k;   // skyHour: 하늘에 쓸 시각(엘 찰텐: 실제 해 뜨고 지는 시각에 맞춤), env: 색 손질
   scene.fog.color.setHex(k.fog);scene.background.setHex(k.fog);scene.fog.far=k.far;
   hemi.color.setHex(k.hs);hemi.groundColor.setHex(k.hg);hemi.intensity=k.hi;sun.color.setHex(k.sc);sun.intensity=k.si;
   sun.position.set(-220,40+k.el*260,-60);
@@ -1668,7 +1711,7 @@ function applyEnv(dt){
   if(GROUND.road){GROUND.road.color.setHex(wet?0x8a8ca0:0xffffff);GROUND.road.emissive.setHex(sn?0x55586a:0);GROUND.walk.color.setHex(wet?0xa8a8bc:0xffffff);GROUND.walk.emissive.setHex(sn?0x70748a:0);GROUND.grass.emissive.setHex(sn?0x8a909c:0x061008)}   // 젖은 길은 어둡게, 눈 오면 하얗게
   if(key!==ENV.key){ENV.key=key;SKY.paint(k)}
   const hh=Math.floor(h),mm=Math.floor((h-hh)*60),ap=hh<12?'AM':'PM',h12=hh%12||12;
-  {const t=`${h12}:${String(mm).padStart(2,'0')} ${ap} ${CITY.clock}`,w=`<em>${ENV.wx==='clear'&&(hh>=19||hh<6)?'☾':WX_ICON[ENV.wx]||''}</em>${ENV.temp!==null?Math.round(ENV.temp)+'°C':''}`,html=`<span>${t}</span><span class="w">${w}</span>`;
+  {const t=`${h12}:${String(mm).padStart(2,'0')} ${ap} ${CITY.clock}`,w=`<em>${ENV.wx==='clear'&&(hs>=19||hs<6)?'☾':WX_ICON[ENV.wx]||''}</em>${ENV.temp!==null?Math.round(ENV.temp)+'°C':''}`,html=`<span>${t}</span><span class="w">${w}</span>`;
    if(html!==ENV.html){ENV.html=html;$('#wx').innerHTML=html}}   // 첫 줄 시간, 둘째 줄 날씨 아이콘과 온도
 }
 
@@ -2684,6 +2727,7 @@ let fireT=45,raceT=30;
 function updateSpecials(dt){
   fireT-=dt;raceT-=dt;
   if(fireT<=0){fireT=rf(60,95);const [x,z]=roadPoint(40,140);spawnSpecial('fire',[x,z])}
+  if(raceT<=0&&STY.racers===false)raceT=1e9;   // style.racers:false 폭주차 없음(엘 찰텐)
   if(raceT<=0){raceT=rf(45,80);const n=2+(Math.random()<.4?1:0),lead=spawnSpecial('racer');
     for(let i=1;i<n;i++){const r=spawnSpecial('racer');r.e=lead.e;r.dir=lead.dir;r.s=Math.max(0,lead.s-8*i);r.k=lead.k+i;trafficLogical(r);r.x=r.lx;r.z=r.lz;r.h=r.lh}
     toast('Street racers!','Somebody is tearing through '+CITY.area)}
@@ -2693,13 +2737,13 @@ function updateSpecials(dt){
 }
 function setupStalls(){
   const aves=DEDGES.filter(e=>e.ow&&(e.cls===0||e.cls===1)&&e.len>60);
-  for(let k=0;k<5;k++){const kind=k<3?'kebab':'icecream',e=aves[(k*7+3)%aves.length],s=e.len*(k<3?rr(.3,.7):rr(.15,.3)),p=edgeAt(e,s),o=e.hw-.6,c=makeTruck(kind),t=body(c.g,c.parts);   // 케밥 3대, 아이스크림 2대 길가에 정차
+  for(let k=0;k<(STY.stalls===false?0:5);k++){const kind=k<3?'kebab':'icecream',e=aves[(k*7+3)%aves.length],s=e.len*(k<3?rr(.3,.7):rr(.15,.3)),p=edgeAt(e,s),o=e.hw-.6,c=makeTruck(kind),t=body(c.g,c.parts);   // 케밥 3대, 아이스크림 2대 길가에 정차
     t.x=p.x-p.dz*o;t.z=p.z+p.dx*o;t.h=Math.atan2(p.dx,p.dz);t.half=kind==='kebab'?2.3:2.1;syncMesh(t,false,0);stalls.push(t)}
 }
 
 /* ---------- 거리의 사람들: 보도를 걷고, 가끔 무단횡단하고, 차에 치이면 쓰러진다 ---------- */
 const CROWD=STY.crowd?(([x,z])=>({x,z,r:STY.crowd.r||230}))(LL(STY.crowd.lon,STY.crowd.lat)):{x:TSQ.x,z:TSQ.z,r:230};   // 사람이 몰리는 곳: 타임스스퀘어, 또는 style.crowd{lon,lat,r}(서울 강남역)
-const PED_N=90,peds=[],TS_EDGES=EDGES.filter(e=>{const m=edgeAt(e,e.len/2);return Math.hypot(m.x-CROWD.x,m.z-CROWD.z)<CROWD.r});
+const PED_N=STY.peds||90,peds=[],TS_EDGES=EDGES.filter(e=>{const m=edgeAt(e,e.len/2);return Math.hypot(m.x-CROWD.x,m.z-CROWD.z)<CROWD.r});
 // 밤에 사람이 어둠에 묻히지 않게: 옷 색 그대로 은은하게 스스로 밝힌다(밤일수록 세게)
 const PED_GLOW={value:0};const pedMat=new THREE.MeshLambertMaterial({color:0xffffff});
 pedMat.onBeforeCompile=sh=>{sh.uniforms.uGlow=PED_GLOW;sh.fragmentShader='uniform float uGlow;\n'+sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += diffuseColor.rgb * uGlow;')};
@@ -2711,7 +2755,8 @@ const CLOTH=[0xd8d2c8,0x2a2a32,0xb02a3a,0x24418f,0x1f6b4a,0xd08a1f,0x7a2a8a,0xe8
 for(const e of EDGES){const m=n=>{let w=0;for(const o of NODES[n].e)if(o!==e)w=Math.max(w,o.hw);return w?w+1.6:0};e.pa=Math.min(e.len*.45,m(e.a));e.pb=Math.min(e.len*.45,m(e.b))}
 function pedOffset(e,side){for(const extra of [2.4,1.6,3.2,1.1]){const o=side*(e.hw+extra),p=edgeAt(e,e.len/2);if(!inBuilding(p.x-p.dz*o,p.z+p.dx*o,.35))return o}return side*(e.hw+1.1)}
 function placePed(q,near){
-  for(let k=0;k<40;k++){const e=TS_EDGES.length&&Math.random()<.35?pick(TS_EDGES,Math.random):randEdge(),s=e.pa+Math.random()*Math.max(0,e.len-e.pa-e.pb),side=Math.random()<.5?-1:1,o=pedOffset(e,side),p=edgeAt(e,s),x=p.x-p.dz*o,z=p.z+p.dx*o,d=Math.hypot(x-act.x,z-act.z);
+  for(let k=0;k<40;k++){const e=TS_EDGES.length&&(STY.crowdOnly||Math.random()<.35)?pick(TS_EDGES,Math.random):randEdge(),   // style.crowdOnly: 사람은 crowd 둘레 길에만(엘 찰텐 마을)
+s=e.pa+Math.random()*Math.max(0,e.len-e.pa-e.pb),side=Math.random()<.5?-1:1,o=pedOffset(e,side),p=edgeAt(e,s),x=p.x-p.dz*o,z=p.z+p.dx*o,d=Math.hypot(x-act.x,z-act.z);
     if((near?d<95:(d>40&&d<105))&&!inBuilding(x,z,.3)||k===39){Object.assign(q,{e,s,dir:Math.random()<.5?-1:1,off:o,toff:o,x,z,state:'walk',t:0,fall:0,vx:0,vz:0});return}}
 }
 function initPeds(){for(let i=0;i<PED_N;i++){const q={i,sp:rf(1.1,1.7),ph:Math.random()*6,attn:Math.random()<.94,h:0};placePed(q,true);peds.push(q);
@@ -3455,7 +3500,7 @@ function afterBusted(){
   resetPlayer();newMission();
 }
 // 도시 전용 코드가 매 프레임 쓰는 도구(CX.tick). warp: 내 차를 다른 자리로 옮기고 그 방향으로 같은 속도로 달리게 한다(파리 알마 지하차도)
-const TICK={get player(){return player},get onFoot(){return onFoot},
+const TICK={get player(){return player},get onFoot(){return onFoot},ENV,toast:(a,b,c)=>toast(a,b,c),sfx:t=>sfx(t),get cash(){return cash},set cash(v){cash=v},get running(){return running},get boosting(){return !!inp.boost&&!onFoot},set shake(v){shake=Math.max(shake,v)},
   warp(x,z,h){const sp=Math.hypot(player.vx,player.vz);player.x=x;player.z=z;player.h=h;player.vx=Math.sin(h)*sp;player.vz=Math.cos(h)*sp;player.steer=0;
     camPos.set(x-Math.sin(h)*8.6,3.5,z-Math.cos(h)*8.6);syncMesh(player,true)}};
 function update(dt){
@@ -3581,7 +3626,7 @@ function boot(data){
    if(!e7)e7=DEDGES.filter(e=>e.name==='7 AVE').sort((a,b)=>Math.abs(edgeAt(a,a.len/2).z-(TSQ.z0-120))-Math.abs(edgeAt(b,b.len/2).z-(TSQ.z0-120)))[0]||DEDGES[0];   // 타임스스퀘어 북쪽 7번가, 남쪽(타임스스퀘어)을 보고
    const p=edgeAt(e7,e7.len/2);placeOnEdge(player,e7,p.dz>0?1:-1,e7.len/2);player.vx=player.vz=0}
   syncMesh(player,true);
-  for(let k=0;k<44;k++)spawnTraffic();
+  for(let k=0;k<(STY.cars||44);k++)spawnTraffic();   // 다른 차 수: style.cars (엘 찰텐처럼 작은 마을은 적게)
   setupStalls();initPeds();
   for(let k=0;k<14;k++)spawnPickup(true);
   for(const sx of [-.55,.55]){const f=new THREE.Sprite(new THREE.SpriteMaterial({map:texGlow,color:0x66d8ff,transparent:true,opacity:.95,depthWrite:false,blending:THREE.AdditiveBlending}));f.position.set(sx,.42,-2.75);f.visible=false;player.parts.inner.add(f);(player.parts.flames=player.parts.flames||[]).push(f)}
@@ -3621,6 +3666,7 @@ $('#howClose').addEventListener('click',()=>{$('#howPanel').hidden=true});
   GB:'<svg viewBox="0 0 60 30"><rect width="60" height="30" fill="#012169"/><path d="M0 0l60 30M60 0L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30M60 0L0 30" stroke="#c8102e" stroke-width="2"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#c8102e" stroke-width="6"/></svg>',
   IT:'<svg viewBox="0 0 3 2"><rect width="1" height="2" fill="#009246"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ce2b37"/></svg>',
   AU:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#012169"/><circle cx="7" cy="15" r="1.6" fill="#fff"/><circle cx="22" cy="5" r="1" fill="#fff"/><circle cx="25" cy="10" r="1" fill="#fff"/><circle cx="21" cy="15" r="1" fill="#fff"/></svg>',
+  AR:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#74acdf"/><rect y="6.67" width="30" height="6.67" fill="#fff"/><circle cx="15" cy="10" r="2" fill="#f6b40e"/></svg>',
   BR:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#009c3b"/><path d="M15 2l12 8-12 8-12-8z" fill="#ffdf00"/><circle cx="15" cy="10" r="4" fill="#002776"/></svg>'};
  const draw=()=>{const box=$('#cpList');box.textContent='';
    L.forEach(c=>{const b=document.createElement('button');b.type='button';b.className='cp'+(c.id===sel?' on':'');b.setAttribute('role','radio');b.setAttribute('aria-checked',c.id===sel);
