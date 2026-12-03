@@ -133,11 +133,12 @@
 - 상점 붙이는 거리 고침: `shopReach`가 있으면 3m부터 그 거리까지 차례로 본다(엔진 facesRoadUpTo). 예전엔 14m 한 점만 봐서 좁은 골목은 길 건너 건물에 닿아 상점·간판이 하나도 안 붙었다. 맨해튼은 그대로(7m 한 점)
 - 지하철 출구(2026-12-03 승인, 시안 B안): `cities/seoul/extras.js` init. OSM railway=subway_entrance 29곳(강남 12, 신논현 9, 역삼 8)에 번호대로. 회색 낮은 벽의 열린 계단 + 뒤쪽에 세운 표지판(노선 동그라미 2호선 초록·9호선 금색, 역 이름, 노란 EXIT 번호). 보도 위 1.4m 떨어진 자리로 옮기고 계단은 가까운 차도와 나란히. 시험용 window.__exits(자리와 이름), window.__scene
 - 공원·광장·명소(2026-12-03 승인, 시안 docs/mockups/seoul_park_landmarks.html, 사용자가 "전부 다" 고름): 모두 `cities/seoul/extras.js`
-  - 공원 14곳: OSM leisure=park(넓이 1000㎡ 이상, `python3 tools/seoul/park_list.py 받은파일.json`로 목록을 만들어 PARKS에 붙임). 잔디, 나무(인스턴스), 작은 공원엔 벤치·미끄럼틀·운동기구. 국기원 170m 안의 역삼공원 조각들은 빽빽한 숲 + 차도 쪽 돌담(30m마다 입구 기둥) + 가로등. 엔진 공원 기능(features.park)은 그대로 끔. 언덕(높낮이)은 차가 뚫고 지나가서 안 넣음. 나무·담은 부딪힘 없음. 미니맵 이름 YEOKSAM PARK(city.js landmarks, big·park)
-  - 강남역 미디어폴: 강남대로 보도, 역에서 260m 안, 22m마다 양쪽(57개). 화면 광고는 3.5초마다 바뀐다(setInterval). 사람 몰림: city.js style `crowd:{lon,lat,r}`(엔진 TS_EDGES 중심, 없으면 예전처럼 타임스스퀘어)
+  - 공원 14곳: OSM leisure=park(넓이 1000㎡ 이상, `python3 tools/seoul/park_list.py 받은파일.json`로 목록을 만들어 PARKS에 붙임). 잔디, 나무(인스턴스), 작은 공원엔 벤치·미끄럼틀·운동기구. 국기원 170m 안의 역삼공원 조각들은 빽빽한 숲 + 차도 쪽 돌담(30m마다 입구 기둥) + 가로등. 엔진 공원 기능(features.park)은 그대로 끔. 언덕(높낮이)은 차가 뚫고 지나가서 안 넣음. 돌담은 부딪힘 없음. 미니맵 이름 YEOKSAM PARK(city.js landmarks, big·park)
+  - 강남역 미디어폴: 강남대로 보도, 역에서 260m 안, 40m마다 양쪽, 서로 20m 넘게 떨어뜨림(25개). 화면 광고는 3.5초마다 바뀐다(setInterval). 사람 몰림: city.js style `crowd:{lon,lat,r}`(엔진 TS_EDGES 중심, 없으면 예전처럼 타임스스퀘어)
   - 명소 모양: city.js landmarks의 `shape`. kuk 국기원(돌 기단, 붉은 기둥, 두 겹 기와지붕, CX.building), wave 물결 탑(층마다 긴 쪽으로 밀린 유리 층, CX.building), hive 흰 벽 동그란 구멍(CX.lmWall), dark 검은 유리 + 꼭대기 흰 띠(CX.lmWall + CX.landmark). wave·kuk은 엔진 1층 상점이 안 붙는다
   - 이름 바꿈(회사 이름 피하기): GT TOWER→WAVE TOWER, URBAN HIVE→HIVE BUILDING, MERITZ TOWER→STEP TOWER, GANGNAM FINANCE CENTER→FINANCE CENTER
-- 남은 문제: 출구를 미션 목적지로 쓰기(아직 안 함), 출구·나무·미디어폴은 부딪힘 없음, 건물 높이 대부분 짐작, 휴대폰 실기기 미확인
+- 부딪힘: 나무 줄기와 미디어폴은 걸을 때 막힌다(extras.js `CX.solids` [x,z,반지름] → 엔진 걷기 충돌 한 줄). 차는 원래 차도 밖으로 못 나가서 따로 안 넣음
+- 남은 문제: 출구를 미션 목적지로 쓰기(아직 안 함), 출구·공원 돌담은 걸어서 통과, 건물 높이 대부분 짐작, 휴대폰 실기기 미확인
 
 ## 다른 도시 탐색: 파리 (2026-12-02~03, 진행 중)
 
