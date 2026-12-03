@@ -43,7 +43,7 @@ paris/index.html      ../index.html?city=paris 로 넘겨 주는 한 줄짜리 (
      - 이름 겹침: 칸 관리 객체는 `TILES`(`CITY`와 겹치지 않게)
 6. **(했음, 2026-12-03 Dev 세션. `cities/<도시>/extras.js`가 `window.CITY_X`를 만들고 엔진은 그 자리만 부른다: `init`, `building`, `wallMat`, `roofMat`, `lmWall`, `landmark`, `afterLandmarks`, `props`, `drawSign`, `stName`, `tiledMats`. 엔진 도구는 `XAPI`로 넘긴다. 파리: 개선문·에펠탑·오스만 벽·아연 지붕·파리 거리 소품·법랑 이름판. 맨해튼: 새해 공·다코타·성당·링컨센터 분수. 불러올 도시는 CITY-LOAD의 `EXTRAS`. 타임스스퀘어 전광판·공원 돌담은 기능(features plaza·park)이라 엔진에 둠) 도시 전용 물체를 extras.js로**: 엔진은 자리만 마련하고, 명소 모양·에펠탑은 각 도시 파일이 만든다
 7. **(거의 했음, 2026-12-03 Dev 세션: city.js `start{lon,lat,street}`, `titleCam:[lon,lat]`, 주소 `?at=경도,위도`, 거리 이름 줄이기는 extras.js `stName`, 저장 키 `bestKey`·`resumeKey`, 걷기 안내 `walkTip`, style의 `pathColor`·`centerLine`·`neonCount`·`tanks`·`beam`·`titleCase`·`open`. 미니맵 방식은 map.js tile 여부로 정함) 남은 값**: 거리 이름 줄이는 규칙(`ST_NAME`), 시작 자리, 제목 화면 카메라, 미니맵 방식을 city.js로
-8. **(반쯤 했음, 2026-12-03 Dev 세션: `make_paris_game.py`는 이제 경로만 바꾼다(paris/ 폴더용 ../ 경로, 시험판 표시). 파리 전용 코드는 모두 도시 파일에 있음) 파리 생성 스크립트 은퇴**: `paris/index.html`을 넘겨 주기 페이지(`/?city=paris`)로 바꾸고 `make_paris_game.py`는 지운다(기록은 git에 남음). 같은 사이트 주소 안이라 저장된 여행 경비는 그대로 유지된다(파리 세션 확인). 저장 키도 city.js `bestKey`·`resumeKey`로 예전 파리판과 같다
+8. **(했음, 2026-12-03 Dev 세션: `paris/index.html`은 `/?city=paris`로 넘겨 주는 페이지, `make_paris_game.py` 지움) 파리 생성 스크립트 은퇴**: `paris/index.html`을 넘겨 주기 페이지(`/?city=paris`)로 바꾸고 `make_paris_game.py`는 지운다(기록은 git에 남음). 같은 사이트 주소 안이라 저장된 여행 경비는 그대로 유지된다. 저장 키도 city.js `bestKey`·`resumeKey`로 예전 파리판과 같다
 9. **소품 모양**: 상점 간판, 표지판, 신호등, 소화전처럼 도시마다 다른 소품. 파리 세션이 파리 간판·신호등을 `CITY.style` 값(예: `signs:'paris'`, `lights:'paris'`)으로 고르는 모양으로 만들고 있어서, 그 방식을 엔진 쪽 기준으로 삼는다
 
 ## 누가 무엇을
