@@ -477,7 +477,7 @@ html.go1 #loading{display:flex!important}html.go1 #title{display:none!important}
     if(f&&!f.soon)C=f;
     else if(f)window.CITY_NOTE=f.name+' is coming soon. Opening Manhattan for now.'}catch(e){}
   const id=C.id;window.CITY_ID=id;window.CITY_DIR='cities/'+id+'/';
-  document.write('<script src="cities/'+id+'/city.js?v=32"><\/script><script src="cities/'+id+'/map.js?v=32"><\/script>'+(C.extras?'<script src="cities/'+id+'/extras.js?v=3"><\/script>':''));   // extras.js: 도시 전용 모양·소품(ENGINE_PLAN 6단계)
+  document.write('<script src="cities/'+id+'/city.js?v=32"><\/script><script src="cities/'+id+'/map.js?v=32"><\/script>'+(C.extras?'<script src="cities/'+id+'/extras.js?v=4"><\/script>':''));   // extras.js: 도시 전용 모양·소품(ENGINE_PLAN 6단계)
 })();
 </script>
 <!--/CITY-LOAD-->
@@ -720,7 +720,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const wrapA=a=>{if(!isFinite(a))return 0;if(a>Math.PI||a<-Math.PI)a-=Math.PI*2*Math.round(a/(Math.PI*2));return a};   // 값이 엉뚱해도 끝없이 돌지 않게
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 /* 도시 설정(cities/<도시>/city.js)으로 시작 화면 글자 채우기 */
-const VERSION='0.74';
+const VERSION='0.75';
 document.title='City Arcade: '+CITY.name;
 $('#ver').textContent=CITY.label+' · PROTOTYPE '+VERSION;$('#eyebrow').textContent=CITY.name+' stage';$('#goalTxt').textContent=$('#goalTop').textContent=fmt(CITY.goal);$('#blurb').textContent=CITY.blurb;$('#credit').textContent=CITY.credit;
 if(window.CITY_NOTE){const n=document.createElement('p');n.className='note';n.id='cityNote';n.textContent=window.CITY_NOTE;$('#start').before(n)}
@@ -1250,6 +1250,42 @@ const FLOOR_SIGN=STY.floorSigns&&(()=>{const L=STY.floorSigns.slice(0,32),[c,x]=
       for(let q=0;q<n;q++){const off=n===1?rr(-1,1)*(fw/2-w/2)*.6:(q?1:-1)*fw/4;placeOnFace(new THREE.Mesh(geo(w,Math.floor(R()*N)),m),mx+nz*off,mz-nx*off,nx,nz,.12,y)}}}}})();
 const SPILL=[];
 const XAPI={THREE,get CUR(){return CUR},scene,windowMat,WARM,MIX,COOL,stoneMat,spireMat,roofMat,cnv,pick:a=>pick(a),R,rr,LL,MT,STY,aniso,ironMat,buildingGeo,texGlow,inBuilding,roadD:(x,z)=>roadDepth(ROAD_Q,x,z,_road).d,get LANDMARKS(){return LANDMARKS}};   // extras.js가 쓰는 엔진 도구
+/* 망사르 지붕 도우미 (도시 전용 CX.mansard(b,h,X) → {mh:지붕 높이, ins:안쪽으로 들어가는 폭, dormer:지붕창 벽 재질, win:지붕창 유리 재질, chim:굴뚝 재질, gap:지붕창 간격} 또는 null) */
+function mansardPlan(P,sg,MS){let Q=P.slice(),ch=true;const tol=1;   // 거의 일직선인 점과 아주 짧은 변을 지워 1m 안쪽으로 다듬는다
+  while(ch&&Q.length>3){ch=false;for(let i=0;i<Q.length&&Q.length>3;i++){const a=Q[(i+Q.length-1)%Q.length],b=Q[i],c=Q[(i+1)%Q.length],L=Math.hypot(c[0]-a[0],c[1]-a[1])||1;
+    if(Math.abs((c[0]-a[0])*(a[1]-b[1])-(a[0]-b[0])*(c[1]-a[1]))/L<tol||Math.hypot(b[0]-a[0],b[1]-a[1])<tol*1.5){Q.splice(i,1);i--;ch=true}}}
+  for(const d of [MS.ins,1.6,1]){if(d>MS.ins)continue;const IP=insetPoly(Q,sg,d);if(IP)return {P:Q,IP,MS:d===MS.ins?MS:Object.assign({},MS,{ins:d})}}   // 좁은 곳이 있으면 덜 들여서 다시
+  return null}
+function insetPoly(P,sg,d){const n=P.length;if(n<3||n>400)return null;const Q=[];
+  for(let i=0;i<n;i++){const a=P[(i+n-1)%n],b=P[i],c=P[(i+1)%n];
+    const l1=Math.hypot(b[0]-a[0],b[1]-a[1])||1,l2=Math.hypot(c[0]-b[0],c[1]-b[1])||1;
+    const n1x=-sg*(b[1]-a[1])/l1,n1z=sg*(b[0]-a[0])/l1,n2x=-sg*(c[1]-b[1])/l2,n2z=sg*(c[0]-b[0])/l2;   // 안쪽 법선
+    const k=Math.max(.35,1+n1x*n2x+n1z*n2z);   // 뾰족한 모서리는 덜 뻗게(꼬이면 아래에서 걸러진다)
+    Q.push([b[0]+d*(n1x+n2x)/k,b[1]+d*(n1z+n2z)/k])}
+  let A0=0,A1=0;for(let i=0;i<n;i++){const j=(i+1)%n;A0+=P[i][0]*P[j][1]-P[j][0]*P[i][1];A1+=Q[i][0]*Q[j][1]-Q[j][0]*Q[i][1]}
+  if(Math.sign(A0)!==Math.sign(A1)||Math.abs(A1)<Math.abs(A0)*.25)return null;
+  const X=(p,q,r,s)=>{const d1=(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]),d2=(q[0]-p[0])*(s[1]-p[1])-(q[1]-p[1])*(s[0]-p[0]),d3=(s[0]-r[0])*(p[1]-r[1])-(s[1]-r[1])*(p[0]-r[0]),d4=(s[0]-r[0])*(q[1]-r[1])-(s[1]-r[1])*(q[0]-r[0]);return d1*d2<0&&d3*d4<0};
+  for(let i=0;i<n;i++)for(let j=i+2;j<n;j++){if(i===0&&j===n-1)continue;if(X(Q[i],Q[(i+1)%n],Q[j],Q[(j+1)%n]))return null}   // 안쪽 윤곽이 꼬이면 포기
+  return Q}
+function mansardRoof(P,IP,sg,hw,h,MS,RF,buf){const n=P.length,D=MS.dormer&&buf(MS.dormer),WN=MS.win&&buf(MS.win),CH=MS.chim&&buf(MS.chim);
+  const tri=(B,a,b,c,uv,o)=>{const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const L=Math.hypot(nx,ny,nz)||1;nx/=L;ny/=L;nz/=L;
+    let V=[[a,uv[0]],[b,uv[1]],[c,uv[2]]];if(nx*o[0]+ny*o[1]+nz*o[2]<0){V=[V[0],V[2],V[1]];nx=-nx;ny=-ny;nz=-nz}   // o: 바깥 방향. 앞면이 바깥을 보게
+    for(const [q,t] of V){B.p.push(q[0],q[1],q[2]);B.n.push(nx,ny,nz);B.u.push(t[0],t[1])}};
+  const quad=(B,a,b,c,d,w,hh,o)=>{tri(B,a,b,c,[[0,0],[w,0],[w,hh]],o);tri(B,a,c,d,[[0,0],[w,hh],[0,hh]],o)};
+  const box=(B,cx,y0,cz,dx,dz,w,hh,dp)=>{const rx=dz,rz=-dx,P8=[];   // dx,dz: 바깥 방향. 앞면 + 양옆 + 윗면 (뒤는 지붕에 묻힘)
+    for(const [s,f,y] of [[-1,0,0],[1,0,0],[1,0,1],[-1,0,1],[-1,-1,0],[1,-1,0],[1,-1,1],[-1,-1,1]])P8.push([cx+rx*s*w/2+dx*f*dp,y0+y*hh,cz+rz*s*w/2+dz*f*dp]);
+    const [a,b,c,d,e,f,g,k]=P8;quad(B,a,b,c,d,w/3,hh/3,[dx,0,dz]);quad(B,a,e,k,d,dp/3,hh/3,[-rx,0,-rz]);quad(B,b,f,g,c,dp/3,hh/3,[rx,0,rz]);quad(B,d,c,g,k,w/3,dp/3,[0,1,0])};
+  let seed=Math.abs(Math.round(P[0][0]*7+P[0][1]*13))%9973;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  for(let i=0;i<n;i++){const j=(i+1)%n,a=P[i],c=P[j],a2=IP[i],c2=IP[j],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<.05)continue;
+    const A=[a[0],hw,a[1]],C=[c[0],hw,c[1]],C2=[c2[0],h,c2[1]],A2=[a2[0],h,a2[1]];
+    const dx=sg*(c[1]-a[1])/L,dz=-sg*(c[0]-a[0])/L;quad(RF,A,C,C2,A2,L/32,MS.mh/32,[dx,1,dz]);
+    if(!D||L<5||!facesRoadUpTo((a[0]+c[0])/2,(a[1]+c[1])/2,dx,dz,14))continue;   // 지붕창은 길 쪽 면에만(안뜰 쪽은 안 보여서 물체 수만 늘린다)
+    const ux=(c[0]-a[0])/L,uz=(c[1]-a[1])/L,gap=MS.gap||4.2,m=Math.floor((L-2)/gap);
+    for(let k=0;k<m;k++){const t=(L-(m-1)*gap)/2+k*gap,f=.42,px=a[0]+ux*t-dx*MS.ins*f,pz=a[1]+uz*t-dz*MS.ins*f;
+      box(D,px,hw+MS.mh*.12,pz,dx,dz,1.25,MS.mh*.55,MS.ins*.55);
+      if(WN){const wx=px+dx*.03,wz=pz+dz*.03,rx=dz,rz=-dx,y0=hw+MS.mh*.18,y1=hw+MS.mh*.6;quad(WN,[wx-rx*.35,y0,wz-rz*.35],[wx+rx*.35,y0,wz+rz*.35],[wx+rx*.35,y1,wz+rz*.35],[wx-rx*.35,y1,wz-rz*.35],1,1,[dx,0,dz])}}}
+  if(CH){let cx=0,cz=0;for(const q of IP){cx+=q[0];cz+=q[1]}cx/=n;cz/=n;
+    for(let k=0;k<Math.min(5,Math.max(1,Math.round(n/3)));k++){const q=IP[Math.floor(rnd()*n)],t=.25+rnd()*.15,x=q[0]+(cx-q[0])*t,z=q[1]+(cz-q[1])*t;if(!inPoly(IP,x,z))continue;box(CH,x,h,z,1,0,.9,1.6,1.8)}}}
 function* genBld(TC){const scene=TC.G;CUR=TC.G;CURK=TC.K;try{
 let neonLeft=STY.neonCount!=null?STY.neonCount:70;   // 네온 간판 수 style.neonCount (칸 도시는 칸마다)
 {
@@ -1257,14 +1293,16 @@ let neonLeft=STY.neonCount!=null?STY.neonCount:70;   // 네온 간판 수 style.
   const tip=new THREE.MeshBasicMaterial({color:0xff3344});
   for(const b of TC.B){if(TC.K&&++TC.YN%40===0){CUR=SCN;yield 'bld';CUR=TC.G;CURK=TC.K}
     if(CX.building&&CX.building(b,XAPI))continue;   // 도시 전용 모양(파리 개선문 등)
-    const P=b.pts,n=P.length;let A=0;for(let i=0;i<n;i++){const a=P[i],c=P[(i+1)%n];A+=a[0]*c[1]-c[0]*a[1]}
+    let P=b.pts,n=P.length;let A=0;for(let i=0;i<n;i++){const a=P[i],c=P[(i+1)%n];A+=a[0]*c[1]-c[0]*a[1]}
     const sg=A>0?1:-1,h=b.h;
     const mat=CX.wallMat?CX.wallMat(b,h,XAPI):(b.lm&&CX.lmWall&&CX.lmWall(b.lm,XAPI))||(b.lm&&b.lm.cathedral?stoneMat:b.lm&&b.lm.mat==='brick'?brickMats[0]:h<25?pick(brickMats):h>110&&R()<.6?pick(glassMats):pick(cityMats));
     const W=buf(mat),RF=buf(CX.roofMat?CX.roofMat(b,XAPI):roofMat);let u0=R()*8;
+    // 망사르 지붕(도시 전용 CX.mansard: 파리 큰 건물): 벽은 hw까지, 위 mh는 안쪽으로 ins만큼 기운 지붕. 안쪽 윤곽을 못 만들면(꼬임) 예전처럼 평평한 지붕
+    const MS0=CX.mansard?CX.mansard(b,h,XAPI):null,PL=MS0?mansardPlan(P,sg,MS0):null,MS=PL&&PL.MS,IP=PL&&PL.IP,hw=IP?h-MS.mh:h;if(PL){P=PL.P;n=P.length}   // 윤곽을 다듬은 모양으로 벽도 세운다
     for(let i=0;i<n;i++){const a=P[i],c=P[(i+1)%n],dx=c[0]-a[0],dz=c[1]-a[1],L=Math.hypot(dx,dz);if(L<.05)continue;
       const nx=sg*dz/L,nz=-sg*dx/L,u1=u0+L/32;
       // 바깥에서 볼 때 앞면이 되게: (a,0) (c,h) (c,0) / (a,0) (a,h) (c,h)  (A<0이면 반대)
-      const v=[[a,0,u0],[c,h,u1],[c,0,u1],[a,0,u0],[a,h,u0],[c,h,u1]];if(sg<0){[v[1],v[2]]=[v[2],v[1]];[v[4],v[5]]=[v[5],v[4]]}
+      const v=[[a,0,u0],[c,hw,u1],[c,0,u1],[a,0,u0],[a,hw,u0],[c,hw,u1]];if(sg<0){[v[1],v[2]]=[v[2],v[1]];[v[4],v[5]]=[v[5],v[4]]}
       for(const [q,y,uu] of v){W.p.push(q[0],y,q[1]);W.n.push(nx,0,nz);W.u.push(uu,y/48)}
       u0=u1;
       // 도로 쪽 면이면 1층 상점과 차양
@@ -1281,9 +1319,10 @@ let neonLeft=STY.neonCount!=null?STY.neonCount:70;   // 네온 간판 수 style.
         }}
     }
     // 지붕
-    const c2=P.map(q=>new THREE.Vector2(q[0],q[1])),tri=THREE.ShapeUtils.triangulateShape(c2,[]);
-    for(const t of tri){let [i0,i1,i2]=t;const a=P[i0],bq=P[i1],c=P[i2];if((bq[0]-a[0])*(c[1]-a[1])-(bq[1]-a[1])*(c[0]-a[0])>0)[i1,i2]=[i2,i1];
-      for(const k of [i0,i1,i2]){RF.p.push(P[k][0],h,P[k][1]);RF.n.push(0,1,0);RF.u.push(P[k][0]/32,P[k][1]/32)}}
+    if(IP)mansardRoof(P,IP,sg,hw,h,MS,RF,buf);
+    const TP=IP||P,c2=TP.map(q=>new THREE.Vector2(q[0],q[1])),tri=THREE.ShapeUtils.triangulateShape(c2,[]);
+    for(const t of tri){let [i0,i1,i2]=t;const a=TP[i0],bq=TP[i1],c=TP[i2];if((bq[0]-a[0])*(c[1]-a[1])-(bq[1]-a[1])*(c[0]-a[0])>0)[i1,i2]=[i2,i1];
+      for(const k of [i0,i1,i2]){RF.p.push(TP[k][0],h,TP[k][1]);RF.n.push(0,1,0);RF.u.push(TP[k][0]/32,TP[k][1]/32)}}
     // 옥상 물탱크(낮은 건물), 높은 건물 꼭대기 항공 경고등
     let cx=0,cz=0;for(const q of P){cx+=q[0];cz+=q[1]}cx/=n;cz/=n;
     if(STY.tanks!==false&&h<=45&&h>=10&&R()<.35&&inPoly(P,cx,cz)){
