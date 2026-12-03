@@ -5,7 +5,7 @@
 ## 지금 상태
 
 - 실행 주소: https://cityarcade21.github.io/ (2026-12-03에 trimarrai/nightdrive에서 옮김. 저장소 cityarcade21/cityarcade21.github.io. 예전 주소 trimarrai.github.io/nightdrive/와 /nightdrive/paris/는 새 주소로 넘겨 준다. 넘겨 주는 페이지는 새 저장소를 만들지 않고 사용자의 기존 사이트 저장소 trimarrai/trimarrai.github.io의 nightdrive/ 폴더에 두었다(새 저장소는 비공개로만 만들 수 있어 무료 Pages가 안 되므로). 예전 주소에 저장된 돈은 넘어가지 않는다)
-- 버전 표기: MANHATTAN · PROTOTYPE 0.60 (숫자는 index.html의 `VERSION`, 앞의 도시 이름은 city.js의 `label`) (시작 화면 맨 아래 작은 글씨 `#ver`, 지도 출처 옆. 앞의 MANHATTAN은 지금 도시 이름)
+- 버전 표기: MANHATTAN · PROTOTYPE 0.61 (숫자는 index.html의 `VERSION`, 앞의 도시 이름은 city.js의 `label`) (시작 화면 맨 아래 작은 글씨 `#ver`, 지도 출처 옆. 앞의 MANHATTAN은 지금 도시 이름)
 - 배포는 "배포" 세션이 전담한다(2026-12-03, 사용자 요청. 처음엔 맨해튼 세션이었으나 바꿈. 여러 세션이 동시에 main에 올려 부딪치지 않게). 다른 세션은 작업 브랜치에 올리고 배포 세션에 넘긴다. 맨해튼 세션도 이제 main에 올리지 않는다. 다른 세션에서 배포 요청이 오면 사용자 승인 없이 배포한다(2026-12-03, 사용자 요청). 여러 요청이 겹치면 충돌 없게 합쳐서 올리고, 문제가 생길 때만 사용자에게 말한다. 저장소를 옮긴 뒤 새 배포 세션은 제목 "배포"인 세션이다(session_01CejgdBMB12DMDaFzW4JBMx). 작업 브랜치에 올린 뒤 그 세션에 브랜치 이름, 커밋 번호, 확인할 항목을 보낸다
 - 버전 번호는 배포 세션만 붙인다(2026-12-03, 사용자 요청. 세션마다 따로 올리다 0.31이 겹친 일이 있었음). 다른 세션은 작업 브랜치에서 버전 표기(index.html의 `VERSION`과 시작 화면 eyebrow)를 바꾸지 않고, 개선 기록에도 번호 없이 적어 넘긴다. 배포 세션이 main에 올릴 때 다음 번호를 붙인다
 - 배포 요청 전에 main을 먼저 합친다(2026-12-03, 사용자 요청. 이미 배포된 커밋을 다시 요청하는 일이 있었음). 요청 직전에 `git fetch origin main`으로 최신 main을 작업 브랜치에 합치고, 합친 커밋 번호를 보낸다. 배포 세션은 요청 커밋과 main의 차이가 버전 표기뿐이면 다시 배포하지 않고 "이미 배포됨"으로 답한다
@@ -133,7 +133,12 @@
 - 위층 간판 다듬기(2026-12-03 사용자 승인, 시안 docs/mockups/seoul_signs_exits.html): city.js style `floorSignMaxH:35`(이보다 높은 건물과 유리 재질 건물엔 안 붙임), `floorSignChance:.85`, `floorSignSkip:.08`(층 건너뛰기), `floorSignVertical:.3`(면 끝 세로 간판). 엔진 FLOOR_SIGN
 - 상점 붙이는 거리 고침: `shopReach`가 있으면 3m부터 그 거리까지 차례로 본다(엔진 facesRoadUpTo). 예전엔 14m 한 점만 봐서 좁은 골목은 길 건너 건물에 닿아 상점·간판이 하나도 안 붙었다. 맨해튼은 그대로(7m 한 점)
 - 지하철 출구(2026-12-03 승인, 시안 B안): `cities/seoul/extras.js` init. OSM railway=subway_entrance 29곳(강남 12, 신논현 9, 역삼 8)에 번호대로. 회색 낮은 벽의 열린 계단 + 뒤쪽에 세운 표지판(노선 동그라미 2호선 초록·9호선 금색, 역 이름, 노란 EXIT 번호). 보도 위 1.4m 떨어진 자리로 옮기고 계단은 가까운 차도와 나란히. 시험용 window.__exits(자리와 이름), window.__scene
-- 남은 문제: 출구를 미션 목적지로 쓰기(아직 안 함), 출구는 부딪힘 없음(걸어서 통과), 건물 높이 대부분 짐작, 휴대폰 실기기 미확인
+- 공원·광장·명소(2026-12-03 승인, 시안 docs/mockups/seoul_park_landmarks.html, 사용자가 "전부 다" 고름): 모두 `cities/seoul/extras.js`
+  - 공원 14곳: OSM leisure=park(넓이 1000㎡ 이상, `python3 tools/seoul/park_list.py 받은파일.json`로 목록을 만들어 PARKS에 붙임). 잔디, 나무(인스턴스), 작은 공원엔 벤치·미끄럼틀·운동기구. 국기원 170m 안의 역삼공원 조각들은 빽빽한 숲 + 차도 쪽 돌담(30m마다 입구 기둥) + 가로등. 엔진 공원 기능(features.park)은 그대로 끔. 언덕(높낮이)은 차가 뚫고 지나가서 안 넣음. 나무·담은 부딪힘 없음. 미니맵 이름 YEOKSAM PARK(city.js landmarks, big·park)
+  - 강남역 미디어폴: 강남대로 보도, 역에서 260m 안, 22m마다 양쪽(57개). 화면 광고는 3.5초마다 바뀐다(setInterval). 사람 몰림: city.js style `crowd:{lon,lat,r}`(엔진 TS_EDGES 중심, 없으면 예전처럼 타임스스퀘어)
+  - 명소 모양: city.js landmarks의 `shape`. kuk 국기원(돌 기단, 붉은 기둥, 두 겹 기와지붕, CX.building), wave 물결 탑(층마다 긴 쪽으로 밀린 유리 층, CX.building), hive 흰 벽 동그란 구멍(CX.lmWall), dark 검은 유리 + 꼭대기 흰 띠(CX.lmWall + CX.landmark). wave·kuk은 엔진 1층 상점이 안 붙는다
+  - 이름 바꿈(회사 이름 피하기): GT TOWER→WAVE TOWER, URBAN HIVE→HIVE BUILDING, MERITZ TOWER→STEP TOWER, GANGNAM FINANCE CENTER→FINANCE CENTER
+- 남은 문제: 출구를 미션 목적지로 쓰기(아직 안 함), 출구·나무·미디어폴은 부딪힘 없음, 건물 높이 대부분 짐작, 휴대폰 실기기 미확인
 
 ## 다른 도시 탐색: 파리 (2026-12-02~03, 진행 중)
 
