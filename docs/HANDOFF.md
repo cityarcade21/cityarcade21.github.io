@@ -124,6 +124,15 @@
 - 더 가볍게 할 여지: 건물 창문 표현 단순화(밤 풍경이 조금 밋밋해질 수 있음)
 - 달리기 다리 움직임이 빨라진 속도와 맞는지 화면으로 확인하지 못했다
 
+## 자연 코스 공통 엔진 (2026-12-03, Dev 세션, docs/NATURE_PLAN.md)
+
+자연 도시(엘 찰텐·비크·로포텐·모뉴먼트 밸리)가 같이 쓰는 엔진 기능. 공통 12개를 모두 엔진에 넣었다(사용자가 "전부 다 하기"를 고름). 도시 세션은 도시 파일만 고치고, 엔진 기능은 이 담당에게 요청한다. 자세한 꼴은 NATURE_PLAN의 공통 기능 목록
+- city.js: `sky:'sun'`(실제 해 높이 하늘), `viewpoints`(전망 지점 카메라, `CX.viewpoint(vp,T)`), `fuel`(연료·휴게소), `tunnels`(순간 이동 터널), `stars:true`(별·은하수), `aurora:true`(오로라, NOAA Kp, `?kp=5`)
+- style: `peds`·`cars`·`lamps:false`·`windPush`(바람이 차를 밈)·`dirt`·`gravelSay`, 그 밖에 main에 있던 키 그대로
+- map.js `gravel`(자갈길), terrain.js `CITY_TERRAIN`(땅 그물, `hz` 하늘 먼 산). 도구 tools/nature/build_nature.py
+- 하늘 연결은 `CX.env(k,h)` 하나(`CX.skyTweak`은 없앰). 도시 쪽: `XAPI.sunAt`·`skyHour`·`ground`·`fuel`·`tunnels`, `TICK.ENV.gust`·`kp`·`aurora`
+- 옮긴 것(화면 전후 비교로 같음 확인): 엘 찰텐 해·바람·자갈·연료·별, 비크 해·오로라·땅, 파리 알마 터널, 로포텐 skyTweak. 로포텐의 자기 오로라·map.js terrain은 아직 로포텐 코드(로포텐 세션이 옮기면 됨)
+
 ## 다른 도시 탐색: 로포텐 레이네·함뇌위 (2026-12-03, 시험판, 작업 브랜치 claude/lofoten-mockup)
 
 - "자연의 도시" 후보(엘 찰텐·비크와 함께). 시안 `docs/mockups/lofoten.html`(극야 한낮·오로라 밤·백야 자정) 뒤 사용자가 "전부 다 하기"를 두 번 고름(1차: 시험판·다리터널 방법·시간 연동, 2차: 다리·터널·시골다움·배포 준비·비교)

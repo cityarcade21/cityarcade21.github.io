@@ -11,7 +11,6 @@ window.CITY_X=(()=>{
 const CX={};
 const QS=new URLSearchParams(location.search);
 const D2R=Math.PI/180,LAT=63.4188,LON=-19.0055;
-const T=window.CITY_TERRAIN;
 const ss=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
 let XA=null;   // 엔진 도구(init에서 받음)
 
@@ -50,33 +49,8 @@ CX.skyPaint=skyPaint;
 const AUR={get kp(){return XA?XA.ENV.kp:null},get level(){return XA?XA.ENV.aurora:0}};
 
 // ---------- 땅 ----------
-let TH=null,TC=null;
-function tH(x,z){if(!TH)return 0;const fx=(x-T.x0)/T.step,fz=(z-T.z0)/T.step,i=Math.floor(fx),j=Math.floor(fz);if(i<0||j<0||i>=T.nx-1||j>=T.nz-1)return 0;
-  const a=fx-i,b=fz-j,k=j*T.nx+i;return ((TH[k]*(1-a)+TH[k+1]*a)*(1-b)+(TH[k+T.nx]*(1-a)+TH[k+T.nx+1]*a)*b)/8}
-function terrainInit(X){const THREE=X.THREE;if(!T)return;
-  const b64=s=>{const r=atob(s),u=new Uint8Array(r.length);for(let i=0;i<r.length;i++)u[i]=r.charCodeAt(i);return u};
-  TH=new Int16Array(b64(T.h).buffer);TC=b64(T.c);
-  const mon=new Date().getUTCMonth(),snowLine=[150,200,280,400,9e9,9e9,9e9,9e9,9e9,400,250,150][mon];   // 겨울엔 높은 곳에 눈
-  const [cv,cx]=X.cnv(128,128);cx.fillStyle='#fff';cx.fillRect(0,0,128,128);let sd=5;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
-  for(let i=0;i<5000;i++){const v=Math.floor(150+rnd()*105);cx.fillStyle=`rgb(${v},${v},${v})`;cx.fillRect(rnd()*128,rnd()*128,1+rnd()*2,1+rnd()*2)}
-  const tex=new THREE.CanvasTexture(cv);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.anisotropy=X.aniso;
-  const mat=new THREE.MeshLambertMaterial({map:tex,vertexColors:true});
-  const COL=[new THREE.Color('#5e6a3c'),new THREE.Color('#5b5852'),new THREE.Color('#1a1a1c'),new THREE.Color('#1a1a1c')],moss=new THREE.Color('#47603a'),cliff=new THREE.Color('#2f2d2b'),snow=new THREE.Color('#d6dce2'),c=new THREE.Color();
-  const nx=T.nx,nz=T.nz,S=T.step,H=(i,j)=>TH[j*nx+i]/8,CH=36;
-  for(let J=0;J<nz-1;J+=CH)for(let I=0;I<nx-1;I+=CH){
-    const i1=Math.min(nx-1,I+CH),j1=Math.min(nz-1,J+CH),w=i1-I+1,pos=[],col=[],uv=[],idx=[];
-    for(let j=J;j<=j1;j++)for(let i=I;i<=i1;i++){const h=H(i,j),x=T.x0+i*S,z=T.z0+j*S;pos.push(x,h-.03,z);uv.push(x/7,z/7);
-      const sl=Math.hypot(H(Math.min(nx-1,i+1),j)-H(Math.max(0,i-1),j),H(i,Math.min(nz-1,j+1))-H(i,Math.max(0,j-1)))/(2*S);   // 기울기
-      const k=TC[j*nx+i];c.copy(COL[k]);if(k===0)c.lerp(moss,.5*Math.sin(x*.013+z*.017)*.5+.25);
-      if(k<2)c.lerp(cliff,ss(.55,1.1,sl));if(h>snowLine-80)c.lerp(snow,ss(snowLine-80,snowLine+60,h)*(1-ss(.9,1.4,sl)*.6));
-      col.push(c.r,c.g,c.b)}
-    for(let j=0;j<j1-J;j++)for(let i=0;i<i1-I;i++){const a=j*w+i,b=a+1,d=a+w,e=d+1,gi=J+j,gk=I+i;
-      if(TC[gi*nx+gk]===3&&TC[gi*nx+gk+1]===3&&TC[(gi+1)*nx+gk]===3&&TC[(gi+1)*nx+gk+1]===3)continue;   // 바다 칸은 빼기
-      idx.push(a,d,b,b,d,e)}
-    if(!idx.length)continue;
-    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
-    g.setIndex(idx);g.computeVertexNormals();g.computeBoundingSphere();const m=new THREE.Mesh(g,mat);m.renderOrder=2;X.scene.add(m)}
-  CX.terrainMat=mat}
+// 땅 그물·높이는 엔진 표준(terrain.js CITY_TERRAIN, NATURE_PLAN 5). 비크 색이 엔진 기본값
+const tH=(x,z)=>XA?XA.ground.h(x,z):0;
 
 // ---------- 바다·파도·기둥 바위 ----------
 function seaInit(X){const THREE=X.THREE,N=X.MT.nat;if(!N||!N.sea||!N.sea.length)return;
@@ -205,8 +179,8 @@ function sheepInit(X){const THREE=X.THREE,g=sheepGeo(THREE),m=new THREE.MeshLamb
   // 들판의 양: 마을 밖 길에서 20~120m, 풀밭·평평한 곳
   const pts=[];let sd=77;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
   for(let k=0;k<4000&&pts.length<140;k++){const s=SAMPLES[Math.floor(r()*SAMPLES.length)];if(Math.hypot(s[0],s[1])<TOWN_R+100)continue;
-    const sd2=r()<.5?-1:1,d=s[4]+20+r()*100,x=s[0]-s[3]*sd2*d,z=s[1]+s[2]*sd2*d;if(!TC||X.roadD(x,z)>-8||X.inBuilding(x,z,4))continue;
-    const fx=Math.round((x-T.x0)/T.step),fz=Math.round((z-T.z0)/T.step);if(TC[fz*T.nx+fx]!==0||tH(x,z)>25)continue;
+    const sd2=r()<.5?-1:1,d=s[4]+20+r()*100,x=s[0]-s[3]*sd2*d,z=s[1]+s[2]*sd2*d;if(!X.ground.ok||X.roadD(x,z)>-8||X.inBuilding(x,z,4))continue;
+    if(XA.ground.kind(x,z)!==0||tH(x,z)>25)continue;
     const n=2+Math.floor(r()*5);for(let i=0;i<n;i++)pts.push([x+(r()-.5)*14,z+(r()-.5)*14,r()*6.28,Math.floor(r()*WOOL.length)])}
   const f=new THREE.InstancedMesh(g,m,pts.length),o=new THREE.Object3D(),c=new THREE.Color();
   pts.forEach((p,i)=>{o.position.set(p[0],tH(p[0],p[1]),p[1]);o.rotation.set(0,p[2],0);o.scale.setScalar(.9+((i*37)%10)/40);o.updateMatrix();f.setMatrixAt(i,o.matrix);f.setColorAt(i,c.set(WOOL[p[3]]))});
@@ -278,7 +252,7 @@ function bannerStep(dt){if(!BN||BN.t<=0)return;BN.t-=dt;if(BN.t<=0)BN.style.opac
 // ---------- 엔진이 부르는 자리 ----------
 CX.init=X=>{XA=X;const THREE=X.THREE;
   if(X.GROUND.walk)X.GROUND.walk.visible=false;   // 보도 바닥 대신 땅 그물
-  terrainInit(X);seaInit(X);SAMPLES=roadSamples(X);polesInit(X);signsInit(X);sheepInit(X);bannerInit();
+  CX.terrainMat=X.ground.mat;seaInit(X);SAMPLES=roadSamples(X);polesInit(X);signsInit(X);sheepInit(X);bannerInit();
   // 교회 둔덕: 가운데는 평평하고 가장자리로 부드럽게 내려간다(길 쪽은 길 2m 앞에서 끝)
   for(const c of CX.churches){const M=c.mound,pos=[],col=[],idx=[],NR=8,NA=40,cc=new THREE.Color('#4f6338');
     for(let r=0;r<=NR;r++)for(let a=0;a<NA;a++){const an=a/NA*Math.PI*2,dx=Math.cos(an),dz=Math.sin(an);let R=M.r+r/NR*9;
@@ -295,8 +269,7 @@ CX.init=X=>{XA=X;const THREE=X.THREE;
 // 집 재질은 건물보다 먼저 있어야 한다: 엔진은 건물을 init보다 먼저 만든다 → 첫 building 호출 때 만든다
 const _b=CX.building;CX.building=(b,X)=>{if(!HB){XA=XA||X;const m=houseMats(X);HB={w:{p:[],n:[],c:[],u:[]},r:{p:[],n:[],c:[],u:[]},m};CX.tiledMats=[m.wall];
   CX.bigMats=[X.windowMat('#d8d8d2',X.WARM,.35,41),X.windowMat('#b9bdbf',X.WARM,.3,42),X.windowMat('#e8e4da',X.MIX,.32,43)];CX.flatRoof=new X.THREE.MeshLambertMaterial({color:0x3a3e44});CX.tiledMats.push(...CX.bigMats)}
-  if(!TH&&T)terrainDecode();return _b(b,X)};
-function terrainDecode(){const b64=s=>{const r=atob(s),u=new Uint8Array(r.length);for(let i=0;i<r.length;i++)u[i]=r.charCodeAt(i);return u};TH=new Int16Array(b64(T.h).buffer);TC=b64(T.c)}
+  return _b(b,X)};
 CX.afterLandmarks=X=>{if(!HB)return;const THREE=X.THREE;
   for(const [B,m] of [[HB.w,HB.m.wall],[HB.r,HB.m.roof]]){if(!B.p.length)continue;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(B.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(B.n,3));g.setAttribute('color',new THREE.Float32BufferAttribute(B.c,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(B.u,2));
     g.computeBoundingSphere();const hm=new THREE.Mesh(g,m);hm.renderOrder=1;X.scene.add(hm)}   // renderOrder 1: 엔진 묶기(색 정보를 버림)에서 빼기
