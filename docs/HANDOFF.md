@@ -77,7 +77,8 @@
 - 세계관(2026-12-02, 사용자가 안 B로 정함. 2026-12-03에 Jake를 빼서 Kay 혼자로 바꿈, 사용자 승인): 세계 도시 로드트립. Kay(케이, 여주인공, 운전. 즉흥적이고 운전을 좋아함)가 오래된 파란 컨버터블로 혼자 세계 도시를 돈다. 예전에는 Jake(제이크, 남자, 조수석, 계획을 세우는 쪽)가 함께 탔다. 조수석 인물, 소개 문구의 Jake, Jake 대사는 모두 없다. 대사는 Kay 혼잣말. 도시마다 일(배달, 문 앞 전달, 레이스)을 해서 다음 도시로 갈 기름값과 배삯을 번다. 경찰 추격은 Kay가 신호를 조금 무시해서 생기는 일. 게임 안(0.29, 사용자 승인):
   - 시작 화면 소개 문구 맨 앞에 Kay 이야기(Kay is driving her old blue convertible around the world's cities, on her own.)와 "earn $20,000 here to move on"
   - 미션 알림 아래 노란 기울임 글씨 대사 한 줄(상황마다 2~3개 중 무작위, 코드의 `LINES`). 대사가 있으면 알림이 3.4초 떠 있다. toast(제목, 설명, 대사)
-  - 케이 목소리(2026-12-03, 사용자가 8개 후보 중 Bella를 고름, 배포 전): 대사가 나올 때 35%만 소리로 말한다(`KAY_VOICE_P`). 파일은 `sfx/kay/<상황>_<번호>.mp3` 21개(약 240KB), 처음 말할 때 받는다. 만든 도구: Kokoro-82M(Apache 2.0) 목소리 af_bella, `tools/voice/kay_lines.py`. 대사를 고치면 소리 파일도 다시 만든다. 소리 끄기(M)로 같이 꺼진다
+  - 케이 목소리(2026-12-03, 사용자가 8개 후보 중 Bella를 고름, 배포 전): 대사가 나올 때 35%만 소리로 말한다(`KAY_VOICE_P`). 파일은 `sfx/kay/<상황>_<번호>.mp3`, 처음 말할 때 받는다. 만든 도구: Kokoro-82M(Apache 2.0) 목소리 af_bella, `tools/voice/kay_lines.py`. 대사를 고치면 소리 파일도 다시 만든다. 소리 끄기(M)로 같이 꺼진다
+  - 대사 1단계(2026-12-03, 사용자 승인): 197개로 늘림. 목록과 뜻, 말하는 규칙은 `docs/KAY_LINES.md`. 새 상황 10가지(비, 눈, 깊은 밤, 부딪침, 드리프트, 부스터, 행인 피함, 싸움, 구급차·소방차, 그냥 달리기)와 도시 도착 대사(출발 때 40%)는 글자 없이 목소리로만 한다(`kayMurmur`, 화면을 바꾸지 않으려고). 같은 대사는 한 바퀴 돌기 전엔 다시 안 나온다(`lineBag`). 파일 197개 약 2.1MB. 대사 원본은 index.html `LINES` 하나, 목소리는 `tools/voice/kay_lines.py index.html 모델폴더 출력폴더`로 만든다
   - 돈 상자 아래 NEXT CITY 00% 막대(목표 `GOAL` = $20,000, Claude가 정한 값). 채우면 Trip fund complete / Next city coming soon, 막대는 NEXT CITY READY. 다음 도시는 아직 없다
   - 여행 경비 저장(0.30, 사용자 승인): 돈과 목표 달성 여부를 이 기기 브라우저에 저장한다(localStorage `ca-trip-manhattan`, 도시마다 따로). 2초마다, 화면을 닫거나 숨길 때 저장. 시작 화면 버튼 아래 Trip fund saved: $… · …% to the next city와 New trip 버튼. New trip은 한 번 누르면 빨간 Tap to erase(0.31부터 버튼 자리·폭 고정, 사용자 승인), 3초 안에 한 번 더 눌러야 지운다. 벌금 15%는 저장된 돈에서도 빠진다 다른 안: A 배달 앱 기사, C 생방송 게임쇼(쓰지 않음)
 
