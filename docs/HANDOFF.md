@@ -93,7 +93,7 @@
 - `gh-pages` 브랜치는 지웠다(2026-12-03, 사용자가 GitHub Branches 화면에서 직접. 11-30 첫 공개 그대로의 브랜치였고 사이트와 상관없음. 세션은 자기 작업 브랜치 말고는 지울 권한이 없다)
 
 - 시작 화면(2026-12-03, 사용자가 시안 10종 중 4번 "오락실"을 고름): 큰 CITY ARCADE(글꼴 Bungee), `#eyebrow`는 "<도시> stage", 깜빡이는 TAP TO START(`#start`), 위쪽 `#arcCredit`(모은 돈)·`#goalTop`, 소개 문단과 조작법은 How to play 창(`#howPanel`). 화면 아무 데나 눌러도 시작. 버전 표기는 맨 아래 `#ver`(live4.js도 여기를 봄)
-- 도시 고르기 화면(2026-12-03, 사용자가 Dev 세션에서 1안을 골라 공통작업 세션이 만듦): 시작 화면 아무 데나(또는 TAP TO START `#tapStart`) 누르면 `#cityPanel`이 열린다. 실제 출발 버튼 `#start`는 이 창의 GO. 지금 도시를 고르고 GO면 바로 출발, 다른 도시면 `CITY_LIST`의 url로 간다. 목록 `window.CITY_LIST`는 index.html의 `<!--/CITY-LOAD-->` 바로 아래(파리 생성판에도 들어가게 CITY-LOAD 밖에 둠). 모은 돈은 localStorage `ca-trip-<id>`. 파리는 엔진에서 열 수 있게 되면 url을 '/?city=paris'로. 시작 화면 도시 이름 줄 `#eyebrow`는 숨김. 마지막에 고른 도시 기억하기는 사용자가 고르지 않아 넣지 않음
+- 도시 고르기 화면(2026-12-03, 사용자가 Dev 세션에서 1안을 골라 공통작업 세션이 만듦): 시작 화면 아무 데나(또는 TAP TO START `#tapStart`) 누르면 `#cityPanel`이 열린다. 실제 출발 버튼 `#start`는 이 창의 GO. 지금 도시를 고르고 GO면 바로 출발, 다른 도시면 `CITY_LIST`의 url에 `go=1`을 붙여 간다(넘어간 도시는 첫 화면을 건너뛰고 바로 출발, 주소에서 go는 지움. 누르지 않고 시작해 소리·전체화면은 첫 터치에서 켬). 목록 `window.CITY_LIST`는 index.html의 `<!--/CITY-LOAD-->` 바로 아래(파리 생성판에도 들어가게 CITY-LOAD 밖에 둠). 모은 돈은 localStorage `ca-trip-<id>`. 파리는 엔진에서 열 수 있게 되면 url을 '/?city=paris'로. 시작 화면 도시 이름 줄 `#eyebrow`는 숨김. 마지막에 고른 도시 기억하기는 사용자가 고르지 않아 넣지 않음
 - 창문 불빛(2026-12-03 사용자 요청): 노란 불(WARM)과 흰 불(WHITE) 위주. 하늘색·분홍(COOL) 건물은 cityMats 6종 중 1종만, 섞인 색(MIX)은 8칸 중 하늘색 1칸
 
 ## 남은 할 일 (사용자가 아직 고르지 않은 것)
