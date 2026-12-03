@@ -105,3 +105,10 @@ Blender 실행이 작업 환경의 자동 안전 검사에 막혀서, MakeHuman 
   - 다리를 움직이는 걷기·달리기는 옵션 `post`에 관절 회전을 직접 적는다
 - 알려진 한계: 천 결 무늬는 무작위라 찍을 때마다 아주 조금 다르다. 화난 얼굴은 이를 드러내는 쪽이라 세게 보일 수 있다. 손가락은 각 손가락을 같은 비율로 굽히는 단순한 방식이다
 
+## 게임 적용 시안 (2026-12-03, 게임 파일은 그대로)
+
+- `gallery/ingame.js`: 게임을 열어 차에서 내린 뒤, 상자 모양 Kay를 숨기고 `hero_v2.json`을 그 자리에 세워 찍는다. index.html은 읽어 들일 때만 두 군데 고친다(`window.__G` 노출, 그리기 직전 훅)
+  - 예: `node tools/characters/makehuman/gallery/ingame.js . 출력/접두어 '[{"hour":14,"mh":true,"view":"close","at":"tsq","heading":3.14}]'`. `view`는 game(실제 게임 카메라) 또는 close(가까이), `at`은 'tsq'(타임스스퀘어) 또는 [x,z]
+- 결과: `preview_v3/ingame_street.jpg`(길가, 낮: 상자 Kay / MakeHuman 가까이 / 게임 카메라), `preview_v3/ingame_tsq.jpg`(타임스스퀘어 낮·밤 같은 순서)
+- 본 것: 상자 Kay가 MakeHuman보다 커 보인다(게임 인물 크기에 맞추려면 키를 키워야 함). 밤에는 MakeHuman이 어둡다(게임 인물은 스스로 빛나는 재질이라 밝음). 움직임은 없다(서 있는 자세만)
+
