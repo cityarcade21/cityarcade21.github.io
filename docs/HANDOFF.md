@@ -135,7 +135,7 @@
   - 저장은 주소별이라 새 주소에서는 여행 경비(`ca-trip-paris`)·날씨 저장(`ca-wx-paris`)이 처음부터 시작한다
   - 사이트의 파리판(2026-12-03, 배포 세션이 main 0.52와 함께 다시 만듦)은 0.52 기준, 시작 화면 `PARIS · TEST BUILD · BASED ON 0.52`. 맨해튼 엔진이 바뀌어 main에 올라가면 배포 세션이 tools/paris/make_paris_game.py로 다시 만들어 함께 올린다
   - 들어 있는 것: 파리 시내 전체 지도(시 경계선 안, 차도 21,483구간, 칸 472개), 파리 소품(파란 거리 이름판, 초록 신호등, 메트로 입구, 모리스 기둥, 프랑스어 간판), 미니맵 이름 겹침 방지, 미션 빛기둥 34m, 시간·날씨 두 줄
-  - 다시 만들기: main을 합친 뒤 `python3 tools/paris/make_paris_game.py`. 변환이 멈추면 맨해튼 쪽 바뀐 줄에 맞춰 스크립트를 고친다. 지도를 다시 만들 땐 원자료(약 530MB)부터: `BOX=48.8150,2.2240,48.9030,2.4700 bash tools/paris/fetch_bdtopo.sh 받을폴더` → `python3 tools/paris/build_game_map.py 받을폴더 cities/paris`
+  - 다시 만들기: main을 합친 뒤 `python3 tools/paris/make_paris_game.py`. (0.52부터 스크립트는 경로만 바꾼다. 파리 모양은 `cities/paris/extras.js`·`city.js`를 고친다. 맨해튼 엔진으로 직접 여는 `/?city=paris`도 있다). 지도를 다시 만들 땐 원자료(약 530MB)부터: `BOX=48.8150,2.2240,48.9030,2.4700 bash tools/paris/fetch_bdtopo.sh 받을폴더` → `python3 tools/paris/build_game_map.py 받을폴더 cities/paris`
   - 배포(main에 올리기)와 버전 번호는 배포 세션만 한다. 파리 세션은 작업 브랜치에 올리고 배포 세션에 넘긴다
 - 엔진 합치기와의 관계(Dev 세션 담당, `docs/ENGINE_PLAN.md`):
   - city.js `features`로 광장·공원·명소를 켜고 끄는 단계(Dev 4ae309e)가 main 0.41(5a72ff3)에 들어갔다
