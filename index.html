@@ -3196,6 +3196,7 @@ const el={cash:$('#cash'),kmh:$('#kmh'),boost:$('#boost i'),drift:$('#drift'),st
 let toastT=0;
 function toast(a,b,c){el.toast.innerHTML='';el.toast.append(a);if(b){const s=document.createElement('small');s.textContent=b;el.toast.append(s)}
   if(c){const i=c.indexOf(': '),q=document.createElement('q'),w=document.createElement('b');w.textContent=c.slice(0,i)+':';q.append(w,c.slice(i+2));el.toast.append(q)}
+  if(c&&c===lastLine&&Math.random()<KAY_VOICE_P)kaySay(lastKey);
   el.toast.classList.add('show');toastT=c?3.4:2.4}
 /* ---------- 케이 (세계관: 혼자 떠난 세계 도시 로드트립. 제이크는 2026-12-03에 뺐다). 미션 알림에 한 줄씩 ---------- */
 const LINES={
@@ -3208,7 +3209,17 @@ const LINES={
   late:['Kay: Should have taken the avenue.','Kay: Next one. I\'m fine.'],
   lost:['Kay: Told you. No red lights.','Kay: My heart can\'t do this every day.'],
   goal:['Kay: Bags packed. Next city.']};
-const line=k=>pick(LINES[k],Math.random);
+let lastLine='',lastKey='';
+const line=k=>{const i=Math.floor(Math.random()*LINES[k].length);lastKey=k+'_'+i;return lastLine=LINES[k][i]};
+/* 케이 목소리(사용자 선택: Kokoro af_bella, Apache 2.0). 대사마다 미리 만든 sfx/kay/<상황>_<번호>.mp3. 대사가 나올 때 3번에 1번쯤만 말한다.
+   처음 말할 때 파일을 받아 두고, 아직 못 받았으면 이번엔 건너뛴다. 소리 끄기(M)는 master로 같이 꺼진다 */
+const KAY_VOICE_P=.35,kayBuf={};let kaySrc=null;
+function kaySay(key){
+  if(!AC||muted)return;
+  const b=kayBuf[key];
+  if(!b){if(b!==null){kayBuf[key]=null;fetch('sfx/kay/'+key+'.mp3').then(r=>r.arrayBuffer()).then(x=>AC.decodeAudioData(x)).then(x=>{kayBuf[key]=x;if(running&&lastKey===key&&toastT>2.6)kaySay(key)}).catch(()=>{delete kayBuf[key]})}return}
+  try{if(kaySrc)kaySrc.stop()}catch(e){}
+  const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;g.gain.value=1.1;s.connect(g);g.connect(master);s.start();kaySrc=s}
 const GOAL=CITY.goal;let goalDone=!!(trip&&trip.goal);
 {const r=document.createElement('div');r.className='trRow';const f=$('#b-foot');f.insertAdjacentHTML('afterbegin','<i class="knob"></i><i class="ic car"></i><i class="ic ped"></i>');f.setAttribute('aria-label','Get out / Get in');
  const c=document.createElement('button');c.id='b-shot';c.type='button';c.setAttribute('aria-label','Screenshot');c.innerHTML='<i></i>';r.append(f,c);$('.tr').prepend(r,$('#wx'));c.addEventListener('click',takeShot)}$('#hud').append($('#mpill'));   // 오른쪽 위: 내리기 아이콘, 날씨 / 맨 위 가운데: 미션 한 줄
