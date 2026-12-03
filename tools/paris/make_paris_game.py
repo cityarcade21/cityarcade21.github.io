@@ -64,8 +64,11 @@ rx(r'<title>[^<]*</title>', '<title>City Arcade: Paris</title>')
 rep("CITY.label+' · PROTOTYPE '+VERSION", "CITY.label+' · TEST BUILD · BASED ON '+VERSION")
 rep('<script src="lib/three.min.js"></script>', '<script src="../lib/three.min.js"></script>')
 rep('<script src="lib/GLTFLoader.js"></script>', '<script src="../lib/GLTFLoader.js"></script>')
-rx(r'<script src="cities/manhattan/city\.js(\?v=[0-9]+)?"></script>', '<script src="../cities/paris/city.js?v=1"></script>')
-rx(r'<script src="cities/manhattan/map\.js(\?v=[0-9]+)?"></script>', '<script src="../cities/paris/map.js?v=1"></script>')
+if '<!--CITY-LOAD-->' in s:   # 본판이 ?city= 로 도시를 고르게 바뀐 뒤(Dev 세션): 고르는 부분을 통째로 파리 파일로
+    rx(r'<!--CITY-LOAD-->.*?<!--/CITY-LOAD-->', '<script src="../cities/paris/city.js?v=1"></script>\n<script src="../cities/paris/map.js?v=1"></script>', re.S)
+else:
+    rx(r'<script src="cities/manhattan/city\.js(\?v=[0-9]+)?"></script>', '<script src="../cities/paris/city.js?v=1"></script>')
+    rx(r'<script src="cities/manhattan/map\.js(\?v=[0-9]+)?"></script>', '<script src="../cities/paris/map.js?v=1"></script>')
 rep("'sfx/", "'../sfx/", 0)
 rep("'solmare-best'", "'paris-best'", 0)
 rep("'md-resume'", "'pd-resume'", 0)
