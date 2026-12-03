@@ -9,7 +9,7 @@ window.CITY={
   tz:'America/Argentina/Rio_Gallegos',
   clock:'EL CHALTÉN',
   lat:-49.3305,lon:-72.8878,
-  sky:'sun',                      // 하늘을 실제 해 높이·방위로(엔진 sunAt)
+  sky:'sun',stars:true,             // stars: 남십자성·은하수 밤하늘(엔진 하늘 층)                      // 하늘을 실제 해 높이·방위로(엔진 sunAt)
   features:{plaza:false,park:false,landmarks:true},
   bestKey:'patagonia-best',resumeKey:'pg-resume',
   goal:20000,

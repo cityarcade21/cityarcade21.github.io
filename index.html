@@ -492,7 +492,7 @@ html.go1 #loading{display:flex!important}html.go1 #title{display:none!important}
     if(f&&!f.soon)C=f;
     else if(f)window.CITY_NOTE=f.name+' is coming soon. Opening Manhattan for now.'}catch(e){}
   const id=C.id;window.CITY_ID=id;window.CITY_DIR='cities/'+id+'/';
-  document.write('<script src="cities/'+id+'/city.js?v=34"><\/script><script src="cities/'+id+'/map.js?v=33"><\/script>'+(C.terrain?'<script src="cities/'+id+'/terrain.js?v=1"><\/script>':'')+(C.extras?'<script src="cities/'+id+'/extras.js?v=11"><\/script>':''));   // extras.js: 도시 전용 모양·소품(ENGINE_PLAN 6단계)
+  document.write('<script src="cities/'+id+'/city.js?v=35"><\/script><script src="cities/'+id+'/map.js?v=33"><\/script>'+(C.terrain?'<script src="cities/'+id+'/terrain.js?v=1"><\/script>':'')+(C.extras?'<script src="cities/'+id+'/extras.js?v=12"><\/script>':''));   // extras.js: 도시 전용 모양·소품(ENGINE_PLAN 6단계)
 })();
 </script>
 <!--/CITY-LOAD-->
@@ -735,7 +735,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const wrapA=a=>{if(!isFinite(a))return 0;if(a>Math.PI||a<-Math.PI)a-=Math.PI*2*Math.round(a/(Math.PI*2));return a};   // 값이 엉뚱해도 끝없이 돌지 않게
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 /* 도시 설정(cities/<도시>/city.js)으로 시작 화면 글자 채우기 */
-const VERSION='0.87';
+const VERSION='0.88';
 document.title='City Arcade: '+CITY.name;
 if(CITY.intro){const I=CITY.intro,b=$('#cityIntro'),e=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));   // 도시 소개 카드(city.js intro{name,line,items:[{svg,text}]})
   b.innerHTML=`<div class="ciName">${e(I.name||CITY.label)}</div><div class="ciCard">${I.line?`<p>${e(I.line)}</p>`:''}${(I.items||[]).map(it=>`<div class="ciIt">${it.svg||''}<span>${e(it.text)}</span></div>`).join('')}</div>`;b.hidden=false;$('#title').classList.add('hasIntro')}
@@ -894,6 +894,18 @@ const texColumn=(()=>{const [c,x]=cnv(8,128);const g=x.createLinearGradient(0,0,
   return new THREE.CanvasTexture(c);})();
 
 /* 하늘: 시간과 날씨에 따라 다시 칠한다 */
+/* 먼 산 1층: 하늘 그림 지평선(NATURE_PLAN 4). terrain.js CITY_TERRAIN.hz = {step:방위 간격(도), el:[높이각(1/20도) 정수...]} (북 0, 동 90, 시계 방향).
+   tools/nature/build_nature.py가 Copernicus 높이 자료로 원점에서 3~60km 산의 높이각을 잰다(지구 곡률 포함). 가까운 산(2층)은 지형 그물(CITY_TERRAIN.h)
+   하늘 그림: x=768 북, 512 동, 지평선 y=256, 1도=2.84px(해 자리와 같은 식). CX.skyPaint가 있으면 도시 것을 쓴다 */
+const HZ=(()=>{const T=window.CITY_TERRAIN,H=T&&T.hz;if(!H||!H.el||!H.el.length)return null;const n=H.el.length,st=H.step||360/n,pts=[];
+  for(let px=0;px<1024;px+=2){const az=((768-px)/1024*360+720)%360,f=az/st,i=Math.floor(f)%n,j=(i+1)%n,u=f-Math.floor(f);pts.push([px,(H.el[i]*(1-u)+H.el[j]*u)/20*2.84])}
+  return {pts,snow:H.snow??null}})();
+function hzPaint(x,k){const C=new THREE.Color(),mix=(a,b,t)=>'#'+C.set(a).lerp(new THREE.Color(b),t).getHexString();
+  const day=k.day??.5,far=mix(k.s[4],k.s[5],.5),near=mix(k.s[5],'#05070a',.45-day*.15);   // 먼 능선은 하늘빛에 묻히게(공기 원근), 아래는 진하게
+  const g=x.createLinearGradient(0,200,0,262);g.addColorStop(0,mix(far,near,.35));g.addColorStop(1,near);x.fillStyle=g;
+  x.beginPath();x.moveTo(0,262);for(const [px,e] of HZ.pts)x.lineTo(px,256-Math.max(0,e));x.lineTo(1024,262);x.closePath();x.fill();
+  if(HZ.snow!=null){x.save();x.clip();x.fillStyle=mix(k.s[3],'#f4f8fc',.25+day*.6);x.globalAlpha=.85;   // 눈: 높이각 snow(1/20도)보다 높은 봉우리 끝
+    const sy=256-HZ.snow/20*2.84;x.fillRect(0,0,1024,sy);x.restore()}}
 const SKY=(()=>{
   const [c,x]=cnv(1024,512),t=new THREE.CanvasTexture(c);
   const stars=[...Array(300)].map(()=>[Math.random()*1024,Math.random()*170,Math.random()*.8]);
@@ -906,7 +918,7 @@ const SKY=(()=>{
     if(k.sunA>.02){const sx=k.sunX??760,sy=k.sunY,sg=x.createRadialGradient(sx,sy,0,sx,sy,190);sg.addColorStop(0,`rgba(${k.glow},${k.sunA})`);sg.addColorStop(.1,`rgba(${k.glow},${.6*k.sunA})`);sg.addColorStop(1,`rgba(${k.glow},0)`);
       x.fillStyle=sg;x.fillRect(0,0,1024,512);x.fillStyle=`rgba(255,246,220,${k.sunA})`;x.beginPath();x.arc(sx,sy,12,0,7);x.fill()}
     if(k.moonA>.02){x.fillStyle=`rgba(235,235,255,${k.moonA})`;x.beginPath();x.arc(300,90,9,0,7);x.fill();x.fillStyle=`rgba(200,200,255,${k.moonA*.15})`;x.beginPath();x.arc(300,90,26,0,7);x.fill()}
-    if(window.CITY_X&&CITY_X.skyPaint)CITY_X.skyPaint(x,k);else if(STY.skyline!==false){x.fillStyle=k.sil;for(const [px,w,h] of sil)x.fillRect(px,256-h,w,h+4)}   // skyPaint: 도시 전용 지평선(비크: 산과 빙하). style.skyline:false면 실루엣 없음(엘 찰텐은 산 배경)
+    if(window.CITY_X&&CITY_X.skyPaint)CITY_X.skyPaint(x,k);else if(HZ)hzPaint(x,k);else if(STY.skyline!==false){x.fillStyle=k.sil;for(const [px,w,h] of sil)x.fillRect(px,256-h,w,h+4)}   // skyPaint: 도시 전용 지평선(비크: 산과 빙하). style.skyline:false면 실루엣 없음(엘 찰텐은 산 배경)
     t.needsUpdate=true}
   const m=new THREE.Mesh(new THREE.SphereGeometry(1100,32,16),new THREE.MeshBasicMaterial({map:t,side:THREE.BackSide,fog:false,depthWrite:false}));
   m.renderOrder=-1;scene.add(m);window.__sky=m;
@@ -1287,7 +1299,42 @@ const FLOOR_SIGN=STY.floorSigns&&(()=>{const L=STY.floorSigns.slice(0,32),[c,x]=
     for(let y=5.4;y<=top;y+=3.4){if(R()<skip)continue;const n=fw>14&&R()<.6?2:1,w=Math.min(fw/n*.86,rr(5,9));
       for(let q=0;q<n;q++){const off=n===1?rr(-1,1)*(fw/2-w/2)*.6:(q?1:-1)*fw/4;placeOnFace(new THREE.Mesh(geo(w,Math.floor(R()*N)),m),mx+nz*off,mz-nx*off,nx,nz,.12,y)}}}}})();
 const SPILL=[];
-const XAPI={sunAt,skyHour:skyHourOf,get tunnels(){return TUNS},get fuel(){return FUEL&&(fuelStations(),FUEL)},THREE,get CUR(){return CUR},scene,windowMat,WARM,MIX,COOL,stoneMat,spireMat,roofMat,cnv,pick:a=>pick(a),R,rr,LL,MT,STY,aniso,ironMat,buildingGeo,texGlow,inBuilding,roadD:(x,z)=>roadDepth(ROAD_Q,x,z,_road).d,get LANDMARKS(){return LANDMARKS},get ENV(){return ENV},get GROUND(){return GROUND},get camera(){return camera},localHour:()=>localHour()};   // extras.js가 쓰는 엔진 도구
+/* 땅 높이(NATURE_PLAN 5, 2026-12-03 Dev 세션). 달리는 길은 평평하게(높이 0) 두고, 길이 아닌 땅·산만 높이를 준다(엔진 전체가 높이 0 전제).
+   형식(비크 것이 표준): cities/<id>/terrain.js의 window.CITY_TERRAIN = {x0,z0(첫 점 m),step(간격 m),nx,nz,h:Int16(높이×8, 길=0) base64,c:Uint8 땅 종류 base64,
+     pal?:{kinds:[0 풀,1 바위,2 모래,3 바다 색], moss, cliff, snow, snowLine:[1~12월 눈 높이 m]}, hz?:먼 산 하늘 지평선, mesh?:false(그물은 도시가 만든다)}
+   땅 종류 3(바다)만 둘러싼 칸은 그물에서 뺀다. 도시 목록 ALL에 terrain:1이면 엔진이 terrain.js를 읽는다. 만드는 도구: tools/nature/build_nature.py
+   도시 코드: XAPI.ground.h(x,z) 높이, .kind(x,z) 땅 종류, .mat 재질 */
+const GND=(()=>{const T=window.CITY_TERRAIN;if(!T||!T.h)return {ok:false,h:()=>0,kind:()=>0,mat:null};
+  const b64=s=>{const r=atob(s),u=new Uint8Array(r.length);for(let i=0;i<r.length;i++)u[i]=r.charCodeAt(i);return u};
+  const TH=new Int16Array(b64(T.h).buffer),TC=T.c?b64(T.c):new Uint8Array(T.nx*T.nz);
+  const h=(x,z)=>{const fx=(x-T.x0)/T.step,fz=(z-T.z0)/T.step,i=Math.floor(fx),j=Math.floor(fz);if(i<0||j<0||i>=T.nx-1||j>=T.nz-1)return 0;
+    const a=fx-i,b=fz-j,k=j*T.nx+i;return ((TH[k]*(1-a)+TH[k+1]*a)*(1-b)+(TH[k+T.nx]*(1-a)+TH[k+T.nx+1]*a)*b)/8};
+  const kind=(x,z)=>{const i=Math.round((x-T.x0)/T.step),j=Math.round((z-T.z0)/T.step);return i<0||j<0||i>=T.nx||j>=T.nz?0:TC[j*T.nx+i]};
+  return {ok:true,T,TH,TC,h,kind,mat:null}})();
+function groundBuild(){const T=GND.T;if(!GND.ok||T.mesh===false)return;const TH=GND.TH,TC=GND.TC,P=T.pal||{};
+  const ss=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
+  const mon=new Date().getUTCMonth(),snowLine=(P.snowLine||[150,200,280,400,9e9,9e9,9e9,9e9,9e9,400,250,150])[mon];   // 겨울엔 높은 곳에 눈
+  const [cv,cx]=cnv(128,128);cx.fillStyle='#fff';cx.fillRect(0,0,128,128);let sd=5;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  for(let i=0;i<5000;i++){const v=Math.floor(150+rnd()*105);cx.fillStyle=`rgb(${v},${v},${v})`;cx.fillRect(rnd()*128,rnd()*128,1+rnd()*2,1+rnd()*2)}
+  const tex=new THREE.CanvasTexture(cv);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.anisotropy=aniso;
+  const mat=GND.mat=new THREE.MeshLambertMaterial({map:tex,vertexColors:true});
+  const COL=(P.kinds||['#5e6a3c','#5b5852','#1a1a1c','#1a1a1c']).map(c=>new THREE.Color(c)),moss=new THREE.Color(P.moss||'#47603a'),cliff=new THREE.Color(P.cliff||'#2f2d2b'),snow=new THREE.Color(P.snow||'#d6dce2'),c=new THREE.Color();
+  const nx=T.nx,nz=T.nz,S=T.step,H=(i,j)=>TH[j*nx+i]/8,CH=36;
+  for(let J=0;J<nz-1;J+=CH)for(let I=0;I<nx-1;I+=CH){
+    const i1=Math.min(nx-1,I+CH),j1=Math.min(nz-1,J+CH),w=i1-I+1,pos=[],col=[],uv=[],idx=[];
+    for(let j=J;j<=j1;j++)for(let i=I;i<=i1;i++){const h=H(i,j),x=T.x0+i*S,z=T.z0+j*S;pos.push(x,h-.03,z);uv.push(x/7,z/7);
+      const sl=Math.hypot(H(Math.min(nx-1,i+1),j)-H(Math.max(0,i-1),j),H(i,Math.min(nz-1,j+1))-H(i,Math.max(0,j-1)))/(2*S);   // 기울기
+      const k=TC[j*nx+i];c.copy(COL[k]||COL[0]);if(k===0)c.lerp(moss,.5*Math.sin(x*.013+z*.017)*.5+.25);
+      if(k<2)c.lerp(cliff,ss(.55,1.1,sl));if(h>snowLine-80)c.lerp(snow,ss(snowLine-80,snowLine+60,h)*(1-ss(.9,1.4,sl)*.6));
+      col.push(c.r,c.g,c.b)}
+    for(let j=0;j<j1-J;j++)for(let i=0;i<i1-I;i++){const a=j*w+i,b=a+1,d=a+w,e=d+1,gi=J+j,gk=I+i;
+      if(TC[gi*nx+gk]===3&&TC[gi*nx+gk+1]===3&&TC[(gi+1)*nx+gk]===3&&TC[(gi+1)*nx+gk+1]===3)continue;   // 바다 칸은 빼기
+      idx.push(a,d,b,b,d,e)}
+    if(!idx.length)continue;
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+    g.setIndex(idx);g.computeVertexNormals();g.computeBoundingSphere();const m=new THREE.Mesh(g,mat);m.renderOrder=2;scene.add(m)}}
+window.__gnd=GND;
+const XAPI={ground:GND,sunAt,skyHour:skyHourOf,get tunnels(){return TUNS},get fuel(){return FUEL&&(fuelStations(),FUEL)},THREE,get CUR(){return CUR},scene,windowMat,WARM,MIX,COOL,stoneMat,spireMat,roofMat,cnv,pick:a=>pick(a),R,rr,LL,MT,STY,aniso,ironMat,buildingGeo,texGlow,inBuilding,roadD:(x,z)=>roadDepth(ROAD_Q,x,z,_road).d,get LANDMARKS(){return LANDMARKS},get ENV(){return ENV},get GROUND(){return GROUND},get camera(){return camera},localHour:()=>localHour()};   // extras.js가 쓰는 엔진 도구
 /* 망사르 지붕 도우미 (도시 전용 CX.mansard(b,h,X) → {mh:지붕 높이, ins:안쪽으로 들어가는 폭, dormer:지붕창 벽 재질, win:지붕창 유리 재질, chim:굴뚝 재질, gap:지붕창 간격} 또는 null) */
 function mansardPlan(P,sg,MS){let Q=P.slice(),ch=true;const tol=1;   // 거의 일직선인 점과 아주 짧은 변을 지워 1m 안쪽으로 다듬는다
   while(ch&&Q.length>3){ch=false;for(let i=0;i<Q.length&&Q.length>3;i++){const a=Q[(i+Q.length-1)%Q.length],b=Q[i],c=Q[(i+1)%Q.length],L=Math.hypot(c[0]-a[0],c[1]-a[1])||1;
@@ -1712,12 +1759,62 @@ function stepTunnel(dt){const P=player;
   if(onFoot||!running)return;
   for(const m of TUNS){const ex=P.x-m.x,ez=P.z-m.z,d=ex*m.dx+ez*m.dz,lat=Math.abs(-ex*m.dz+ez*m.dx);
     if(d>.5&&d<8&&lat<5&&P.vx*m.dx+P.vz*m.dz>2){const o=TUNS[m.to];TUN.go={x:o.x-o.dx*4,z:o.z-o.dz*4,h:Math.atan2(-o.dx,-o.dz)};TUN.T=TUN_FX;window.__tunN=(window.__tunN||0)+1;break}}}
+groundBuild();   // 땅 그물(terrain.js), 도시 init 전에
 if(CX.init)CX.init(XAPI);   // 도시 전용 큰 물체(파리 에펠탑 등)
 /* ---------- 맨해튼 현지 시간과 날씨 ---------- */
 // 시간: 뉴욕 시간대로 아침·낮·저녁·밤이 바뀐다. 날씨: Open-Meteo(무료, 키 없음)에서 지금 날씨를 6시간에 한 번 받아 브라우저에 저장한다
 // 시험용: 주소 뒤에 ?hour=8 (시간 고정), ?wx=rain|snow|fog|cloudy|storm|clear (날씨 고정)
 const QS=new URLSearchParams(location.search);
 const ENV={wx:'clear',temp:null,wind:null,fixedHour:QS.has('hour')?+QS.get('hour'):null,forced:QS.has('wx'),key:'',flash:0,last:null};
+/* 밤하늘 층(NATURE_PLAN 3, 2026-12-03 Dev 세션. 엘 찰텐 별밤·비크 오로라를 엔진으로): city.js stars:true면 별·은하수 층, aurora:true면 오로라(NOAA 실시간 Kp)
+   별: 남반구(위도 < 0)면 남쪽 낮은 하늘에 남십자성과 지시별, 북반구면 북쪽 하늘에 북극성과 북두칠성. 은하수는 그 둘레에서 하늘을 가로지른다. 밤에만(하늘 starA), 흐리면 옅게
+   오로라: 극 쪽(북반구 북쪽, 남반구 남쪽) 지평선 위 커튼. 밝기는 Kp(위도 63도에서 Kp 2쯤부터, 높을수록 낮은 Kp에도), 어두울수록·맑을수록 밝다. ENV.kp·ENV.aurora(0~1). 시험: ?kp=5 */
+const SKYL={stars:null,aur:null,au:null,kp:QS.has('kp')?+QS.get('kp'):null,level:0};ENV.kp=SKYL.kp;ENV.aurora=0;
+if(CITY.stars){const Wd=2048,Hd=1024,[c,x]=cnv(Wd,Hd);x.clearRect(0,0,Wd,Hd);const S=CITY.lat<0;
+  const D=Math.PI/180,dir=(az,alt)=>[Math.sin(az*D)*Math.cos(alt*D),Math.sin(alt*D),-Math.cos(az*D)*Math.cos(alt*D)];
+  const px=v=>{const phi=Math.atan2(v[2],-v[0]),th=Math.acos(Math.max(-1,Math.min(1,v[1])));return [((phi/(2*Math.PI))%1+1)%1*Wd,th/Math.PI*Hd]};
+  const A=S?dir(140,4):dir(40,4),B=S?dir(330,4):dir(220,4),ang=Math.acos(A[0]*B[0]+A[1]*B[1]+A[2]*B[2]);   // 은하수 큰 원
+  const sl=t=>{const sn=Math.sin(ang),a=Math.sin((1-t)*ang)/sn,b=Math.sin(t*ang)/sn;let v=[A[0]*a+B[0]*b,A[1]*a+B[1]*b,A[2]*a+B[2]*b];if(v[1]<.3&&t>.15&&t<.85)v=[v[0],.3+v[1]*.2,v[2]];const n=Math.hypot(...v);return v.map(q=>q/n)};
+  for(let t=-.08;t<=1.08;t+=.004){const v=sl(Math.max(0,Math.min(1,t))),[u,w]=px(v),wide=60+40*Math.sin(t*9);
+    const g=x.createRadialGradient(u,w,0,u,w,wide);g.addColorStop(0,'rgba(220,215,255,.05)');g.addColorStop(1,'rgba(220,215,255,0)');x.fillStyle=g;x.fillRect(u-wide,w-wide,wide*2,wide*2);
+    for(let k=0;k<26;k++){x.fillStyle=`rgba(255,250,240,${(.25+Math.random()*.6).toFixed(2)})`;const r=Math.random()*wide*.8,a=Math.random()*6.28;x.fillRect(u+Math.cos(a)*r,w+Math.sin(a)*r*.7,1.3,1.3)}
+    if(Math.random()<.25){x.fillStyle='rgba(10,8,20,.35)';x.beginPath();x.ellipse(u+(Math.random()-.5)*20,w+(Math.random()-.5)*12,14,5,Math.random(),0,7);x.fill()}}   // 어두운 먼지 띠
+  // 남십자성(Acrux, Gacrux, Mimosa, Delta, Epsilon) + 지시별(알파·베타 켄타우리). 북반구: 북극성 + 북두칠성(게임 카메라에 보이게 고도 7~16도로 내려 그림)
+  const C=S?[172,7]:[2,9],ST=S?[[0,-4.2,4.2],[0,4.2,3.6],[3.2,.8,3.4],[-3,1.6,2.8],[-1.4,-1.8,1.8],[11,-1,4.4],[8,-.4,3.6]]
+    :[[0,0,3.6],[-14,2,3.4],[-10,4.5,3.4],[-6,5,3],[-3,3.5,2.8],[-1.5,6.5,3],[3,7.5,3.2],[6.5,7,3.4]];
+  for(const [da,dh,r] of ST){const [u,w]=px(dir(C[0]+da,C[1]+dh));const g=x.createRadialGradient(u,w,0,u,w,r*1.6);g.addColorStop(0,'rgba(235,240,255,.95)');g.addColorStop(.35,'rgba(200,215,255,.25)');g.addColorStop(1,'rgba(200,215,255,0)');
+    x.fillStyle=g;x.fillRect(u-r*1.6,w-r*1.6,r*3.2,r*3.2);x.fillStyle='#fff';x.beginPath();x.arc(u,w,r*.45,0,7);x.fill()}
+  const m=SKYL.stars=new THREE.Mesh(new THREE.SphereGeometry(1050,48,24),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,opacity:0,side:THREE.BackSide,fog:false,depthWrite:false}));
+  m.renderOrder=-.9;m.frustumCulled=false;m.visible=false;scene.add(m);window.__skyx=m}
+if(CITY.aurora){
+  const fetchKp=async()=>{if(QS.has('kp'))return;
+    try{const o=JSON.parse(localStorage.getItem('ca-kp')||'null');if(o&&Date.now()-o.t<20*60e3){SKYL.kp=ENV.kp=o.kp;return}}catch(e){}
+    for(const [url,get] of [['https://services.swpc.noaa.gov/json/planetary_k_index_1m.json',a=>a[a.length-1].estimated_kp??a[a.length-1].kp_index],
+                            ['https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json',a=>{const l=a[a.length-1];return Array.isArray(l)?+l[1]:+l.Kp}]]){
+      try{const r=await fetch(url);if(!r.ok)continue;const v=+get(await r.json());if(isFinite(v)){SKYL.kp=ENV.kp=v;try{localStorage.setItem('ca-kp',JSON.stringify({t:Date.now(),kp:v}))}catch(e){}return}}catch(e){}}};
+  fetchKp();setInterval(fetchKp,10*60e3);
+  const u=SKYL.au={t:{value:0},a:{value:0}};
+  const g=new THREE.CylinderGeometry(900,900,380,120,1,true,Math.PI-1.9,3.8);g.translate(0,200,0);if(CITY.lat<0)g.rotateY(Math.PI);   // 극 쪽 반원, 지평선 위 1~23도(휴대폰 세로 화면 위쪽에 들어오게)
+  const m=new THREE.ShaderMaterial({uniforms:u,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,
+    vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:`uniform float t,a;varying vec2 vU;
+      float n(float x){return sin(x)*.5+.5;}
+      void main(){float x=vU.x*24.,y=vU.y;
+        float wav=.06*sin(x*.7+t*.11)+.04*sin(x*1.9-t*.23)+.02*sin(x*5.3+t*.5);
+        float base=.12+wav;
+        float curt=pow(n(x*3.1+t*.3+sin(x*.9+t*.07)*3.),3.)*.7+pow(n(x*7.7-t*.45),4.)*.5+.25;
+        float edge=smoothstep(base-.015,base+.02,y)*(1.-smoothstep(base+.05,base+.75,y));
+        float band=smoothstep(0.,.18,vU.x)*(1.-smoothstep(.82,1.,vU.x))*(.55+.45*n(x*.35+t*.05));
+        vec3 green=vec3(.25,1.,.55),pink=vec3(.75,.35,1.);
+        vec3 col=mix(green,pink,smoothstep(base+.18,base+.6,y))+vec3(.5,1.,.7)*smoothstep(base+.03,base,y)*.6;
+        gl_FragColor=vec4(col*curt*edge*band*a,1.);}`});
+  const mesh=SKYL.aur=new THREE.Mesh(g,m);mesh.renderOrder=-.5;mesh.frustumCulled=false;
+  mesh.onBeforeRender=()=>{u.t.value=performance.now()/1000};window.__sky.add(mesh)}
+const kpLevel=kp=>{if(kp==null)return 0;const k=kp+(Math.abs(CITY.lat)-63.4)/2.5;return lerpPts(k,[[1,0],[2,.3],[3,.6],[4,.85],[5,1]])};   // 위도 63.4도(비크) 기준, 극에 가까울수록 낮은 Kp에도
+function stepSkyLayers(){const k=ENV.last,w=ENV.wx;if(!k)return;
+  if(SKYL.stars){const m=SKYL.stars;if(window.__sky)m.position.copy(window.__sky.position);const cl=w==='clear'?1:w==='cloudy'?.25:0;m.material.opacity=Math.max(0,(k.starA-.5)*2)*cl;m.visible=m.material.opacity>.01}
+  if(SKYL.aur){const cl=w==='clear'?1:w==='cloudy'?.3:w==='fog'?.15:0,dark=1-k.day,sm=Math.min(1,Math.max(0,(dark-.55)/.35)),target=kpLevel(SKYL.kp)*sm*sm*(3-2*sm)*cl;
+    SKYL.level+=(target-SKYL.level)*.02;ENV.aurora=SKYL.level;SKYL.au.a.value=SKYL.level*.85}}
 // 바람 {s:km/h, d:불어오는 방위(도), g:돌풍 km/h}. Open-Meteo에서 날씨와 함께 받는다(엘 찰텐 extras.js가 차를 민다). 시험용: ?wind=속도,방위,돌풍
 if(QS.has('wind')){const [s,d,g]=QS.get('wind').split(',').map(Number);ENV.wind={s:s||0,d:d||0,g:g||s||0};ENV.windForced=1}
 if(ENV.forced)ENV.wx=QS.get('wx');
@@ -3774,6 +3871,7 @@ function update(dt){
   if(GRV.ok)stepGravel(dt);
   if(FUEL)stepFuel(dt);
   if(TUNS.length)stepTunnel(dt);
+  if(SKYL.stars||SKYL.aur)stepSkyLayers();
   if(hit>6){shake=Math.min(1,hit/25);sfx('crash');if(hit>10)kayMurmur('crash',60)}
 
   // 경찰
