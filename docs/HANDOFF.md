@@ -5,8 +5,8 @@
 ## 지금 상태
 
 - 실행 주소: https://cityarcade21.github.io/ (2026-12-03에 trimarrai/nightdrive에서 옮김. 저장소 cityarcade21/cityarcade21.github.io. 예전 주소 trimarrai.github.io/nightdrive/와 /nightdrive/paris/는 새 주소로 넘겨 준다. 넘겨 주는 페이지는 새 저장소를 만들지 않고 사용자의 기존 사이트 저장소 trimarrai/trimarrai.github.io의 nightdrive/ 폴더에 두었다(새 저장소는 비공개로만 만들 수 있어 무료 Pages가 안 되므로). 예전 주소에 저장된 돈은 넘어가지 않는다)
-- 버전 표기: MANHATTAN · PROTOTYPE 0.41 (숫자는 index.html의 `VERSION`, 앞의 도시 이름은 city.js의 `label`) (시작 화면 맨 위 작은 글씨. 앞의 MANHATTAN은 지금 도시 이름)
-- 배포는 "배포" 세션이 전담한다(2026-12-03, 사용자 요청. 처음엔 맨해튼 세션이었으나 바꿈. 여러 세션이 동시에 main에 올려 부딪치지 않게). 다른 세션은 작업 브랜치에 올리고 배포 세션에 넘긴다. 맨해튼 세션도 이제 main에 올리지 않는다. 다른 세션에서 배포 요청이 오면 사용자 승인 없이 배포한다(2026-12-03, 사용자 요청). 여러 요청이 겹치면 충돌 없게 합쳐서 올리고, 문제가 생길 때만 사용자에게 말한다
+- 버전 표기: MANHATTAN · PROTOTYPE 0.42 (숫자는 index.html의 `VERSION`, 앞의 도시 이름은 city.js의 `label`) (시작 화면 맨 위 작은 글씨. 앞의 MANHATTAN은 지금 도시 이름)
+- 배포는 "배포" 세션이 전담한다(2026-12-03, 사용자 요청. 처음엔 맨해튼 세션이었으나 바꿈. 여러 세션이 동시에 main에 올려 부딪치지 않게). 다른 세션은 작업 브랜치에 올리고 배포 세션에 넘긴다. 맨해튼 세션도 이제 main에 올리지 않는다. 다른 세션에서 배포 요청이 오면 사용자 승인 없이 배포한다(2026-12-03, 사용자 요청). 여러 요청이 겹치면 충돌 없게 합쳐서 올리고, 문제가 생길 때만 사용자에게 말한다. 저장소를 옮긴 뒤 새 배포 세션은 제목 "배포"인 세션이다(session_01CejgdBMB12DMDaFzW4JBMx). 작업 브랜치에 올린 뒤 그 세션에 브랜치 이름, 커밋 번호, 확인할 항목을 보낸다
 - 버전 번호는 배포 세션만 붙인다(2026-12-03, 사용자 요청. 세션마다 따로 올리다 0.31이 겹친 일이 있었음). 다른 세션은 작업 브랜치에서 버전 표기(index.html의 `VERSION`과 시작 화면 eyebrow)를 바꾸지 않고, 개선 기록에도 번호 없이 적어 넘긴다. 배포 세션이 main에 올릴 때 다음 번호를 붙인다
 - 배포 방식: GitHub Pages, `main` 브랜치의 `/(root)`. `main`에 올리면 1분쯤 뒤 사이트에 반영된다.
 - 게임 글자는 모두 영어다. 이 문서, `README.md`, `CLAUDE.md`는 한글이다.
@@ -96,7 +96,7 @@
 
 - 주소 옮기기 (2026-12-03 끝남): GitHub 조직 cityarcade21을 만들어 저장소를 넘기고, 저장소 이름을 cityarcade21.github.io로 바꿔 https://cityarcade21.github.io/ 로 연다. 새 계정이 아니라 조직이다(무료 계정은 한 사람에 하나라는 GitHub 약관 때문). 나중에 새 계정으로 옮길 수도 있다: 조직 이름을 바꿔 cityarcade21을 비우고, 그 이름으로 계정을 만들어 저장소를 넘기면 주소가 같다(이름이 바로 풀리는지는 확실하지 않음)
   - 순서: 조직 만들기 → nightdrive 저장소를 조직으로 Transfer → 이름을 cityarcade21.github.io로 → Settings → Pages에서 main, /(root) → 조직에 Claude GitHub 앱 설치 → 새 세션은 새 저장소를 골라 연다
-  - 옮긴 뒤 할 일: trimarrai 계정에 nightdrive 저장소를 새로 만들어 새 주소로 넘겨 주는 한 장짜리 페이지 올리기, CLAUDE.md·이 문서·README·tools/tests/live4.js의 주소 바꾸기
+  - 옮긴 뒤 할 일(끝남): 예전 주소를 넘겨 주는 페이지 올리기(trimarrai/trimarrai.github.io의 nightdrive/ 폴더), CLAUDE.md·이 문서·README·tools/tests/live4.js의 주소 바꾸기
   - 옮기면 예전 주소에 저장된 돈은 넘어가지 않는다(주소 앞부분이 바뀌면 브라우저가 다른 사이트로 봄)
   - cityarcade 계정 이름은 이미 다른 사람이 쓰고 있어서 cityarcade.github.io는 못 쓴다
 
