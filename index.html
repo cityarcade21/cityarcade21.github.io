@@ -468,7 +468,8 @@ html.go1 #loading{display:flex!important}html.go1 #title{display:none!important}
   const ALL=[
     {id:'manhattan',name:'Manhattan',country:'New York',goal:20000,extras:1},
     {id:'paris',name:'Paris',country:'France',goal:20000,test:1,extras:1},
-    {id:'seoul',name:'Seoul',country:'Korea',goal:20000,test:1,extras:1}];
+    {id:'seoul',name:'Seoul',country:'Korea',goal:20000,test:1,extras:1},
+    {id:'lofoten',name:'Lofoten',country:'Norway',goal:20000,test:1,extras:1}];
   ALL.forEach(c=>{c.url=c.id==='manhattan'?'/':'/?city='+c.id});
   window.CITY_LIST=ALL.filter(c=>!c.soon);
   let C=ALL[0];
@@ -936,7 +937,8 @@ function* genGround(TC){const scene=TC.G;CUR=TC.G;CURK=TC.K;try{
   // 공원 잔디, 칸 녹지(TC.V: 0.1m 좌표 다각형)
   const G=flatBuf();if(!TC.K)fillPoly(G,PARKPOLY,.01,10);
   for(const f of TC.V){const P=[];for(let i=0;i<f.length;i+=2)P.push([f[i]/10,f[i+1]/10]);let tri;try{tri=THREE.ShapeUtils.triangulateShape(P.map(q=>new THREE.Vector2(q[0],q[1])),[])}catch(e){continue}for(const t of tri)flatTri(G,P[t[0]],P[t[1]],P[t[2]],.01,10)}
-  if(!TC.K){const Wt=flatBuf();for(const w of WATERS)fillPoly(Wt,w,.03,20);flatMesh(Wt,new THREE.MeshPhongMaterial({color:0x2c5a9a,emissive:0x0a1a38,specular:0xbfd8ff,shininess:80,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1.5,polygonOffsetUnits:-1.5}),2)}   // 연못
+  if(!TC.K){const Wt=flatBuf();for(const w of WATERS){if(!w.holes.length){fillPoly(Wt,w,.03,20);continue}const all=w.concat(...w.holes);let tri;try{tri=THREE.ShapeUtils.triangulateShape(w.map(q=>new THREE.Vector2(q[0],q[1])),w.holes.map(h=>h.map(q=>new THREE.Vector2(q[0],q[1]))))}catch(e){continue}for(const t of tri)flatTri(Wt,all[t[0]],all[t[1]],all[t[2]],.03,20)}   // 구멍(섬) 있는 물은 구멍을 빼고(로포텐 바다)
+  flatMesh(Wt,new THREE.MeshPhongMaterial({color:0x2c5a9a,emissive:0x0a1a38,specular:0xbfd8ff,shininess:80,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1.5,polygonOffsetUnits:-1.5}),2)}   // 연못
   if(!TC.K||G.p.length)flatMesh(G,GROUND.grass=shared(TC,'grass',()=>groundMat(grassTex,0xffffff,0x061008)),2);
   const PP=flatBuf();for(const p of TC.P){const c=cumOf(p.pts);stripAlong(PP,p.pts,c,0,c[c.length-1],-p.w/2,p.w/2,.02,6);for(const q of [p.pts[0],p.pts[p.pts.length-1]])disc(PP,q[0],q[1],p.w/2,.02,6,8)}
   if(!TC.K||PP.p.length)flatMesh(PP,shared(TC,'path',()=>groundMat(walkTex,STY.pathColor||0xb8a8a0,0,true)),1);
@@ -1008,7 +1010,7 @@ if(!STREAM){
   const P=(x,z)=>[(x-MX0)*MPX,(z-MZ0)*MPX];
   mg.fillStyle='#16111f';mg.fillRect(0,0,mcan.width,mcan.height);
   mg.fillStyle='#2a2238';mg.fillRect(...P(VIEW.x0,VIEW.z0),MW*MPX,MH*MPX);
-  const fp=(pts,c)=>{mg.fillStyle=c;mg.beginPath();pts.forEach((q,i)=>{const [x,y]=P(q[0],q[1]);i?mg.lineTo(x,y):mg.moveTo(x,y)});mg.closePath();mg.fill()};fp(PARKPOLY,'#244a3a');for(const w of WATERS)fp(w,'#2a4a8a');
+  const fp=(pts,c)=>{mg.fillStyle=c;mg.beginPath();pts.forEach((q,i)=>{const [x,y]=P(q[0],q[1]);i?mg.lineTo(x,y):mg.moveTo(x,y)});mg.closePath();mg.fill()};fp(PARKPOLY,'#244a3a');for(const w of WATERS){mg.fillStyle='#2a4a8a';mg.beginPath();for(const r of [w,...w.holes])r.forEach((q,i)=>{const [x,y]=P(q[0],q[1]);i?mg.lineTo(x,y):mg.moveTo(x,y)}),mg.closePath();mg.fill('evenodd')}   // 구멍(섬)은 비워 둔다
   const line=(pts,w,col)=>{mg.strokeStyle=col;mg.lineWidth=w*MPX;mg.lineCap='round';mg.lineJoin='round';mg.beginPath();pts.forEach((q,i)=>{const [x,y]=P(q[0],q[1]);i?mg.lineTo(x,y):mg.moveTo(x,y)});mg.stroke()};
   for(const p of PARKP)line(p.pts,p.w,'#35604c');
   for(const p of PLAZAS)line(p.pts,p.w,'#6a4a62');
@@ -1247,7 +1249,7 @@ const FLOOR_SIGN=STY.floorSigns&&(()=>{const L=STY.floorSigns.slice(0,32),[c,x]=
     for(let y=5.4;y<=top;y+=3.4){if(R()<skip)continue;const n=fw>14&&R()<.6?2:1,w=Math.min(fw/n*.86,rr(5,9));
       for(let q=0;q<n;q++){const off=n===1?rr(-1,1)*(fw/2-w/2)*.6:(q?1:-1)*fw/4;placeOnFace(new THREE.Mesh(geo(w,Math.floor(R()*N)),m),mx+nz*off,mz-nx*off,nx,nz,.12,y)}}}}})();
 const SPILL=[];
-const XAPI={THREE,get CUR(){return CUR},scene,windowMat,WARM,MIX,COOL,stoneMat,spireMat,roofMat,cnv,pick:a=>pick(a),R,rr,LL,MT,STY,aniso,ironMat,buildingGeo,texGlow,inBuilding,roadD:(x,z)=>roadDepth(ROAD_Q,x,z,_road).d,get LANDMARKS(){return LANDMARKS}};   // extras.js가 쓰는 엔진 도구
+const XAPI={THREE,get CUR(){return CUR},scene,windowMat,WARM,MIX,COOL,stoneMat,spireMat,roofMat,cnv,pick:a=>pick(a),R,rr,LL,MT,STY,aniso,ironMat,buildingGeo,texGlow,inBuilding,roadD:(x,z)=>roadDepth(ROAD_Q,x,z,_road).d,get LANDMARKS(){return LANDMARKS},get camera(){return camera},get GROUND(){return GROUND},get ENV(){return ENV}};   // extras.js가 쓰는 엔진 도구
 function* genBld(TC){const scene=TC.G;CUR=TC.G;CURK=TC.K;try{
 let neonLeft=STY.neonCount!=null?STY.neonCount:70;   // 네온 간판 수 style.neonCount (칸 도시는 칸마다)
 {
@@ -1647,7 +1649,7 @@ function applyEnv(dt){
   if(ENV.last&&ENV.wx==='storm'&&Math.random()<dt*.06)ENV.flash=.22;   // 번개
   PRECIP.step(dt,camera.position,ENV.wx);
   if(envT>0)return;envT=2;
-  const h=localHour(),k=envAt(h,ENV.wx),key=Math.round(h*30)+ENV.wx;ENV.last=k;
+  const h=localHour(),sh=CX.skyHour?CX.skyHour(h):h,k=envAt(sh,ENV.wx),key=Math.round(sh*30)+ENV.wx;ENV.last=k;if(CX.env)CX.env(k,h);   // skyHour: 하늘에 쓸 시각(로포텐: 해 높이로), env: 도시 전용 하늘 일(오로라)
   scene.fog.color.setHex(k.fog);scene.background.setHex(k.fog);scene.fog.far=k.far;
   hemi.color.setHex(k.hs);hemi.groundColor.setHex(k.hg);hemi.intensity=k.hi;sun.color.setHex(k.sc);sun.intensity=k.si;
   sun.position.set(-220,40+k.el*260,-60);
@@ -1663,7 +1665,7 @@ function applyEnv(dt){
   if(GROUND.road){GROUND.road.color.setHex(wet?0x8a8ca0:0xffffff);GROUND.road.emissive.setHex(sn?0x55586a:0);GROUND.walk.color.setHex(wet?0xa8a8bc:0xffffff);GROUND.walk.emissive.setHex(sn?0x70748a:0);GROUND.grass.emissive.setHex(sn?0x8a909c:0x061008)}   // 젖은 길은 어둡게, 눈 오면 하얗게
   if(key!==ENV.key){ENV.key=key;SKY.paint(k)}
   const hh=Math.floor(h),mm=Math.floor((h-hh)*60),ap=hh<12?'AM':'PM',h12=hh%12||12;
-  {const t=`${h12}:${String(mm).padStart(2,'0')} ${ap} ${CITY.clock}`,w=`<em>${ENV.wx==='clear'&&(hh>=19||hh<6)?'☾':WX_ICON[ENV.wx]||''}</em>${ENV.temp!==null?Math.round(ENV.temp)+'°C':''}`,html=`<span>${t}</span><span class="w">${w}</span>`;
+  {const t=`${h12}:${String(mm).padStart(2,'0')} ${ap} ${CITY.clock}`,w=`<em>${ENV.wx==='clear'&&(CX.isNight?CX.isNight():(hh>=19||hh<6))?'☾':WX_ICON[ENV.wx]||''}</em>${ENV.temp!==null?Math.round(ENV.temp)+'°C':''}`,html=`<span>${t}</span><span class="w">${w}</span>`;
    if(html!==ENV.html){ENV.html=html;$('#wx').innerHTML=html}}   // 첫 줄 시간, 둘째 줄 날씨 아이콘과 온도
 }
 
@@ -2687,14 +2689,14 @@ function updateSpecials(dt){
   for(let k=traffic.length-1;k>=0;k--){const t=traffic[k];if(t.gone){scene.remove(t.mesh);traffic.splice(k,1)}}
 }
 function setupStalls(){
-  const aves=DEDGES.filter(e=>e.ow&&(e.cls===0||e.cls===1)&&e.len>60);
+  let aves=DEDGES.filter(e=>e.ow&&(e.cls===0||e.cls===1)&&e.len>60);if(!aves.length)aves=DEDGES.filter(e=>e.len>60);if(!aves.length)return;   // 일방통행 큰길이 없는 도시(로포텐)는 아무 긴 길에
   for(let k=0;k<5;k++){const kind=k<3?'kebab':'icecream',e=aves[(k*7+3)%aves.length],s=e.len*(k<3?rr(.3,.7):rr(.15,.3)),p=edgeAt(e,s),o=e.hw-.6,c=makeTruck(kind),t=body(c.g,c.parts);   // 케밥 3대, 아이스크림 2대 길가에 정차
     t.x=p.x-p.dz*o;t.z=p.z+p.dx*o;t.h=Math.atan2(p.dx,p.dz);t.half=kind==='kebab'?2.3:2.1;syncMesh(t,false,0);stalls.push(t)}
 }
 
 /* ---------- 거리의 사람들: 보도를 걷고, 가끔 무단횡단하고, 차에 치이면 쓰러진다 ---------- */
 const CROWD=STY.crowd?(([x,z])=>({x,z,r:STY.crowd.r||230}))(LL(STY.crowd.lon,STY.crowd.lat)):{x:TSQ.x,z:TSQ.z,r:230};   // 사람이 몰리는 곳: 타임스스퀘어, 또는 style.crowd{lon,lat,r}(서울 강남역)
-const PED_N=90,peds=[],TS_EDGES=EDGES.filter(e=>{const m=edgeAt(e,e.len/2);return Math.hypot(m.x-CROWD.x,m.z-CROWD.z)<CROWD.r});
+const PED_N=STY.peds||90,peds=[],TS_EDGES=EDGES.filter(e=>{const m=edgeAt(e,e.len/2);return Math.hypot(m.x-CROWD.x,m.z-CROWD.z)<CROWD.r});
 // 밤에 사람이 어둠에 묻히지 않게: 옷 색 그대로 은은하게 스스로 밝힌다(밤일수록 세게)
 const PED_GLOW={value:0};const pedMat=new THREE.MeshLambertMaterial({color:0xffffff});
 pedMat.onBeforeCompile=sh=>{sh.uniforms.uGlow=PED_GLOW;sh.fragmentShader='uniform float uGlow;\n'+sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += diffuseColor.rgb * uGlow;')};
@@ -3576,7 +3578,7 @@ function boot(data){
    if(!e7)e7=DEDGES.filter(e=>e.name==='7 AVE').sort((a,b)=>Math.abs(edgeAt(a,a.len/2).z-(TSQ.z0-120))-Math.abs(edgeAt(b,b.len/2).z-(TSQ.z0-120)))[0]||DEDGES[0];   // 타임스스퀘어 북쪽 7번가, 남쪽(타임스스퀘어)을 보고
    const p=edgeAt(e7,e7.len/2);placeOnEdge(player,e7,p.dz>0?1:-1,e7.len/2);player.vx=player.vz=0}
   syncMesh(player,true);
-  for(let k=0;k<44;k++)spawnTraffic();
+  for(let k=0,KN=STY.cars||44;k<KN;k++)spawnTraffic();   // style.peds·cars: 작은 마을은 적게(로포텐)
   setupStalls();initPeds();
   for(let k=0;k<14;k++)spawnPickup(true);
   for(const sx of [-.55,.55]){const f=new THREE.Sprite(new THREE.SpriteMaterial({map:texGlow,color:0x66d8ff,transparent:true,opacity:.95,depthWrite:false,blending:THREE.AdditiveBlending}));f.position.set(sx,.42,-2.75);f.visible=false;player.parts.inner.add(f);(player.parts.flames=player.parts.flames||[]).push(f)}
