@@ -1,0 +1,16 @@
+/* 도시 설정: 파리. 맨해튼과 같은 꼴(cities/manhattan/city.js). 지도는 같은 폴더의 map.js(window.CITY_MAP)와 tiles/(500m 칸: 건물·녹지).
+   파리판 게임 paris/index.html은 tools/paris/make_paris_game.py가 맨해튼 index.html에서 만든다. 게임에 보이는 글자는 모두 영어. */
+window.CITY={
+  id:'paris',                     // 저장 키 ca-trip-paris
+  name:'Paris',
+  label:'PARIS',
+  area:'Paris',
+  tz:'Europe/Paris',
+  clock:'PARIS',
+  lat:48.8640,lon:2.3205,
+  goal:20000,
+  blurb:'Real streets of central Paris, from the Arc de Triomphe to Notre-Dame, live Paris time and weather.',
+  credit:'Map data: IGN BD TOPO (roads, buildings, water), Etalab Open Licence 2.0',
+  billboards:['PARIS','CAFÉ','LIVE','CINÉMA','JAZZ','TAXI','24H','MÉTRO'],
+  places:['the Marais','a Saint-Germain café','the Left Bank','Rue de Rivoli','Les Halles','a Montmartre studio','the Latin Quarter','Place Vendôme']
+};
