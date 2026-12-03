@@ -159,6 +159,13 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 #title .eyebrow{font:700 14px var(--f-num);letter-spacing:.04em;color:var(--cyan);margin:18px 0 40px}
 #title .tap{margin-top:40px;background:none;box-shadow:none;padding:10px 20px;font:22px 'Bungee',var(--f-display);color:var(--amber);text-transform:uppercase;animation:arcbl 1s steps(1) infinite}
 @keyframes arcbl{50%{opacity:0}}
+/* 도시 소개 카드(city.js intro, 2026-12-03 엘 찰텐 A안 승인): 제목 아래 도시 이름 + 한 줄 + 특징 줄. intro가 없는 도시는 안 보임 */
+#cityIntro{max-width:340px;margin:18px auto 0;text-align:left}#cityIntro[hidden]{display:none}
+#cityIntro .ciName{text-align:center;font:700 13px var(--f-num);letter-spacing:.12em;color:var(--cyan);margin-bottom:10px;text-transform:uppercase}
+#cityIntro .ciCard{background:rgba(10,8,24,.72);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:12px 14px;color:#e8e2f6}
+#cityIntro p{margin:0 0 8px;font-size:12.5px;line-height:1.45}
+#cityIntro .ciIt{display:flex;align-items:center;gap:10px;font:700 12px var(--f-num);color:#fff;margin:6px 0}#cityIntro .ciIt svg{flex:none;width:22px;height:22px}
+#title.hasIntro .tap{margin-top:22px}
 @media (prefers-reduced-motion:reduce){#title .tap{animation:none}}
 #cityPanel{position:fixed;inset:0;display:flex;overflow-y:auto;padding:calc(var(--st) + 12px) max(16px,var(--sr)) calc(var(--sb) + 16px) max(16px,var(--sl));background:linear-gradient(180deg,#1c1036,#0c0618)}
 #cityPanel[hidden]{display:none}
@@ -192,7 +199,8 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 #howPanel[hidden]{display:none}
 #howPanel .howCard{max-width:560px;width:100%;margin:auto;text-align:left}
 #howPanel .go{display:block;margin:16px auto 0}
-@media (max-height:430px){#title h1 br{display:none}#title .eyebrow{margin:10px 0 18px}.how{margin-top:10px}#howPanel .tag{display:block}}
+@media (max-height:430px){#title h1 br{display:none}#title .eyebrow{margin:10px 0 18px}.how{margin-top:10px}#howPanel .tag{display:block}#cityIntro .ciCard{display:none}#cityIntro{margin-top:8px}}
+@media (max-height:700px) and (min-height:431px){#cityIntro .ciIt{margin:3px 0}#cityIntro{margin-top:10px}}
 #busted h2,#paused h2{font:clamp(44px,10vw,80px)/1 var(--f-display);margin:0;color:var(--red);text-shadow:0 0 24px rgba(255,59,85,.6);text-align:center}
 #paused h2{color:var(--text);text-shadow:0 0 24px rgba(63,240,255,.5)}
 #busted p,#paused p{text-align:center;color:var(--dim)}
@@ -421,6 +429,7 @@ html.go1 #loading{display:flex!important}html.go1 #title{display:none!important}
   <div class="card">
     <h1>City <br>Arcade</h1>
     <div class="eyebrow" id="eyebrow" hidden>Manhattan stage</div>
+    <div id="cityIntro" hidden></div>
     <button class="go tap" id="tapStart" type="button">Tap to start</button>
     <p class="note" id="saved" hidden><span id="savedT"></span><button id="newtrip" type="button">New trip</button></p>
     <button class="how" id="howBtn" type="button">How to play</button>
@@ -729,6 +738,8 @@ const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 /* 도시 설정(cities/<도시>/city.js)으로 시작 화면 글자 채우기 */
 const VERSION='0.83';
 document.title='City Arcade: '+CITY.name;
+if(CITY.intro){const I=CITY.intro,b=$('#cityIntro'),e=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));   // 도시 소개 카드(city.js intro{name,line,items:[{svg,text}]})
+  b.innerHTML=`<div class="ciName">${e(I.name||CITY.label)}</div><div class="ciCard">${I.line?`<p>${e(I.line)}</p>`:''}${(I.items||[]).map(it=>`<div class="ciIt">${it.svg||''}<span>${e(it.text)}</span></div>`).join('')}</div>`;b.hidden=false;$('#title').classList.add('hasIntro')}
 $('#ver').textContent=CITY.label+' · PROTOTYPE '+VERSION;$('#eyebrow').textContent=CITY.name+' stage';$('#goalTxt').textContent=$('#goalTop').textContent=fmt(CITY.goal);$('#blurb').textContent=CITY.blurb;$('#credit').textContent=CITY.credit;
 if(window.CITY_NOTE){const n=document.createElement('p');n.className='note';n.id='cityNote';n.textContent=window.CITY_NOTE;$('#start').before(n)}
 
