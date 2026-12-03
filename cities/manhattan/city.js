@@ -9,6 +9,8 @@ window.CITY={
   tz:'America/New_York',          // 하늘·빛을 맞추는 현지 시간대
   clock:'NYC',                    // 오른쪽 위 시각 옆 도시 약자
   lat:40.7614,lon:-73.9776,       // 날씨(Open-Meteo)를 받는 좌표
+  // 켜고 끄는 기능(엔진 ENGINE_PLAN 3단계). 끄면 그 자료와 관련 물체를 쓰지 않는다
+  features:{plaza:true,park:true,landmarks:true},
   goal:20000,                     // 다음 도시로 가는 여행 경비 목표
   // 시작 화면 소개 문구에서 도시마다 다른 한 문장
   blurb:'Real Midtown streets, live New York time and weather.',
