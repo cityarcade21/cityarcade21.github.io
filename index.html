@@ -45,7 +45,7 @@ button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 #compass i{position:absolute;inset:0;display:block}
 #compass i::before{content:'';position:absolute;left:50%;top:3px;margin-left:-4px;border:4px solid transparent;border-bottom:9px solid #ff3b55;border-top:0}
 #compass i::after{content:'';position:absolute;left:50%;bottom:3px;margin-left:-4px;border:4px solid transparent;border-top:9px solid #e8e2f2;border-bottom:0}
-#compass b{position:absolute;left:0;right:0;top:-13px;text-align:center;font:800 9px var(--f-num);color:#ff8a98;text-shadow:0 1px 2px #000}
+#compass b{position:absolute;left:50%;top:-14px;width:12px;margin-left:-6px;line-height:12px;text-align:center;font:800 9px var(--f-num);color:#ff8a98;text-shadow:0 1px 2px #000}
 @media (pointer:fine){#mini{width:200px!important;height:200px!important}#compass{width:32px;height:32px;right:-2px}}   /* PC: 미니맵 크게 */
 #mini{width:150px;height:150px;border-radius:50%;border:2px solid rgba(255,79,163,.55);box-shadow:0 0 18px rgba(255,79,163,.25);background:#120d1f}
 
@@ -2847,7 +2847,7 @@ function drawMini(){
   mini.clearRect(0,0,S,S);mini.save();mini.beginPath();mini.arc(C,C,C,0,7);mini.clip();
   mini.fillStyle='#120d1f';mini.fillRect(0,0,S,S);
   const th=(onFoot?walker.camYaw:player.h)-Math.PI;
-  if(!drawMini.cp)drawMini.cp=$('#compass i');drawMini.cp.style.transform='rotate('+th.toFixed(3)+'rad)';   // 나침반: 빨간 바늘이 북쪽
+  if(!drawMini.cp){drawMini.cp=$('#compass i');drawMini.cn=$('#compass b')}drawMini.cp.style.transform='rotate('+th.toFixed(3)+'rad)';drawMini.cn.style.transform='rotate('+(-th).toFixed(3)+'rad)';   // N 글자는 늘 똑바로   // 나침반: 빨간 바늘이 북쪽
   mini.translate(C,C);mini.rotate(th);mini.scale(scale,scale);
   mini.drawImage(mcan,MX0-act.x,MZ0-act.z,MW,MH);
   mini.restore();
