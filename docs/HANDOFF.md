@@ -5,7 +5,7 @@
 ## 지금 상태
 
 - 실행 주소: https://cityarcade21.github.io/ (2026-12-03에 trimarrai/nightdrive에서 옮김. 저장소 cityarcade21/cityarcade21.github.io. 예전 주소 trimarrai.github.io/nightdrive/와 /nightdrive/paris/는 새 주소로 넘겨 준다. 넘겨 주는 페이지는 새 저장소를 만들지 않고 사용자의 기존 사이트 저장소 trimarrai/trimarrai.github.io의 nightdrive/ 폴더에 두었다(새 저장소는 비공개로만 만들 수 있어 무료 Pages가 안 되므로). 예전 주소에 저장된 돈은 넘어가지 않는다)
-- 버전 표기: MANHATTAN · PROTOTYPE 0.54 (숫자는 index.html의 `VERSION`, 앞의 도시 이름은 city.js의 `label`) (시작 화면 맨 아래 작은 글씨 `#ver`, 지도 출처 옆. 앞의 MANHATTAN은 지금 도시 이름)
+- 버전 표기: MANHATTAN · PROTOTYPE 0.57 (숫자는 index.html의 `VERSION`, 앞의 도시 이름은 city.js의 `label`) (시작 화면 맨 아래 작은 글씨 `#ver`, 지도 출처 옆. 앞의 MANHATTAN은 지금 도시 이름)
 - 배포는 "배포" 세션이 전담한다(2026-12-03, 사용자 요청. 처음엔 맨해튼 세션이었으나 바꿈. 여러 세션이 동시에 main에 올려 부딪치지 않게). 다른 세션은 작업 브랜치에 올리고 배포 세션에 넘긴다. 맨해튼 세션도 이제 main에 올리지 않는다. 다른 세션에서 배포 요청이 오면 사용자 승인 없이 배포한다(2026-12-03, 사용자 요청). 여러 요청이 겹치면 충돌 없게 합쳐서 올리고, 문제가 생길 때만 사용자에게 말한다. 저장소를 옮긴 뒤 새 배포 세션은 제목 "배포"인 세션이다(session_01CejgdBMB12DMDaFzW4JBMx). 작업 브랜치에 올린 뒤 그 세션에 브랜치 이름, 커밋 번호, 확인할 항목을 보낸다
 - 버전 번호는 배포 세션만 붙인다(2026-12-03, 사용자 요청. 세션마다 따로 올리다 0.31이 겹친 일이 있었음). 다른 세션은 작업 브랜치에서 버전 표기(index.html의 `VERSION`과 시작 화면 eyebrow)를 바꾸지 않고, 개선 기록에도 번호 없이 적어 넘긴다. 배포 세션이 main에 올릴 때 다음 번호를 붙인다
 - 배포 방식: GitHub Pages, `main` 브랜치의 `/(root)`. `main`에 올리면 1분쯤 뒤 사이트에 반영된다.
@@ -93,7 +93,9 @@
 - `gh-pages` 브랜치는 지웠다(2026-12-03, 사용자가 GitHub Branches 화면에서 직접. 11-30 첫 공개 그대로의 브랜치였고 사이트와 상관없음. 세션은 자기 작업 브랜치 말고는 지울 권한이 없다)
 
 - 시작 화면(2026-12-03, 사용자가 시안 10종 중 4번 "오락실"을 고름): 큰 CITY ARCADE(글꼴 Bungee), `#eyebrow`는 "<도시> stage", 깜빡이는 TAP TO START(`#start`), 위쪽 `#arcCredit`(모은 돈)·`#goalTop`, 소개 문단과 조작법은 How to play 창(`#howPanel`). 화면 아무 데나 눌러도 시작. 버전 표기는 맨 아래 `#ver`(live4.js도 여기를 봄)
-- 도시 고르기 화면(2026-12-03, 사용자가 Dev 세션에서 1안을 골라 공통작업 세션이 만듦): 시작 화면 아무 데나(또는 TAP TO START `#tapStart`) 누르면 `#cityPanel`이 열린다. 실제 출발 버튼 `#start`는 이 창의 GO. 지금 도시를 고르고 GO면 바로 출발, 다른 도시면 `CITY_LIST`의 url에 `go=1`을 붙여 간다(넘어간 도시는 첫 화면을 건너뛰고 바로 출발, 주소에서 go는 지움. 누르지 않고 시작해 소리·전체화면은 첫 터치에서 켬). 목록 `window.CITY_LIST`는 index.html의 `<!--/CITY-LOAD-->` 바로 아래(파리 생성판에도 들어가게 CITY-LOAD 밖에 둠). 모은 돈은 localStorage `ca-trip-<id>`. 파리는 엔진에서 열 수 있게 되면 url을 '/?city=paris'로. 시작 화면 도시 이름 줄 `#eyebrow`는 숨김. 마지막에 고른 도시 기억하기는 사용자가 고르지 않아 넣지 않음
+- 도시 고르기 화면(2026-12-03, 사용자가 Dev 세션에서 1안을 골라 공통작업 세션이 만듦): 시작 화면 아무 데나(또는 TAP TO START `#tapStart`) 누르면 `#cityPanel`이 열린다. 실제 출발 버튼 `#start`는 이 창의 GO. 지금 도시를 고르고 GO면 바로 출발, 다른 도시면 `CITY_LIST`의 url에 `go=1`을 붙여 간다(넘어간 도시는 첫 화면을 건너뛰고 바로 출발, 주소에서 go는 지움. 누르지 않고 시작해 소리·전체화면은 첫 터치에서 켬). 목록 `window.CITY_LIST`는 index.html의 `<!--/CITY-LOAD-->` 바로 아래(파리 생성판에도 들어가게 CITY-LOAD 밖에 둠). 모은 돈은 localStorage `ca-trip-<id>`. 파리는 엔진에서 열 수 있게 되면 url을 '/?city=paris'로. 시작 화면 도시 이름 줄 `#eyebrow`는 숨김. 마지막에 출발한 도시는 localStorage `ca-last-city`에 저장하고(startGame), 고르기 창을 열면 그 칸이 골라져 있다(2026-12-03 사용자 선택)
+- 엔진 소리(2026-12-03 사용자 요청): 운전 중 가장 작을 때 0.02(가스·공회전에 따라 커짐), 걸을 때 등 그 밖에는 무음
+- 행인 비명(2026-12-03 사용자 요청): 도망치기 시작할 때 30% 확률로만
 - 창문 불빛(2026-12-03 사용자 요청): 노란 불(WARM)과 흰 불(WHITE) 위주. 하늘색·분홍(COOL) 건물은 cityMats 6종 중 1종만, 섞인 색(MIX)은 8칸 중 하늘색 1칸
 
 ## 남은 할 일 (사용자가 아직 고르지 않은 것)
@@ -131,16 +133,16 @@
 ## 다른 도시 탐색: 파리 (2026-12-02~03, 진행 중)
 
 - 지금 상태(2026-12-03, 새 파리 세션이 이어받음):
-  - 주소: https://cityarcade21.github.io/paris/ (맨해튼은 https://cityarcade21.github.io/). 저장소 cityarcade21/cityarcade21.github.io(trimarrai/nightdrive에서 옮김). 예전 주소 trimarrai.github.io/nightdrive는 404
+  - 주소: https://cityarcade21.github.io/?city=paris (엔진판, 도시 고르기 화면의 PARIS 칸도 여기로). 예전 주소 /paris/는 2026-12-03부터 이 주소로 넘겨 주는 작은 페이지(주소 뒤 ?at= 등 값도 넘김). 저장소 cityarcade21/cityarcade21.github.io
   - 저장은 주소별이라 새 주소에서는 여행 경비(`ca-trip-paris`)·날씨 저장(`ca-wx-paris`)이 처음부터 시작한다
-  - 사이트의 파리판(2026-12-03, 배포 세션이 main 0.54와 함께 다시 만듦)은 0.54 기준, 시작 화면 `PARIS · TEST BUILD · BASED ON 0.54`. 맨해튼 엔진이 바뀌어 main에 올라가면 배포 세션이 tools/paris/make_paris_game.py로 다시 만들어 함께 올린다
+  - 파리 생성판은 없어졌다(2026-12-03, ENGINE_PLAN 8단계, Dev 세션). `tools/paris/make_paris_game.py`를 지웠고(기록은 git에), `paris/index.html`은 넘겨 주기 페이지라 배포 때 다시 만들 것이 없다. 파리는 엔진 버전 그대로(시작 화면 `PARIS · PROTOTYPE <버전>`)
   - 들어 있는 것: 파리 시내 전체 지도(시 경계선 안, 차도 21,483구간, 칸 472개), 파리 소품(파란 거리 이름판, 초록 신호등, 메트로 입구, 모리스 기둥, 프랑스어 간판), 미니맵 이름 겹침 방지, 미션 빛기둥 34m, 시간·날씨 두 줄
-  - 다시 만들기: main을 합친 뒤 `python3 tools/paris/make_paris_game.py`. (0.52부터 스크립트는 경로만 바꾼다. 파리 모양은 `cities/paris/extras.js`·`city.js`를 고친다. 맨해튼 엔진으로 직접 여는 `/?city=paris`도 있다). 지도를 다시 만들 땐 원자료(약 530MB)부터: `BOX=48.8150,2.2240,48.9030,2.4700 bash tools/paris/fetch_bdtopo.sh 받을폴더` → `python3 tools/paris/build_game_map.py 받을폴더 cities/paris`
+  - 파리를 고치려면 `cities/paris/city.js`(값)와 `cities/paris/extras.js`(파리 전용 모양·소품)를 고친다. 지도를 다시 만들 땐 원자료(약 530MB)부터: `BOX=48.8150,2.2240,48.9030,2.4700 bash tools/paris/fetch_bdtopo.sh 받을폴더` → `python3 tools/paris/build_game_map.py 받은폴더 cities/paris`
   - 배포(main에 올리기)와 버전 번호는 배포 세션만 한다. 파리 세션은 작업 브랜치에 올리고 배포 세션에 넘긴다
 - 엔진 합치기와의 관계(Dev 세션 담당, `docs/ENGINE_PLAN.md`):
   - city.js `features`로 광장·공원·명소를 켜고 끄는 단계(Dev 4ae309e)가 main 0.41(5a72ff3)에 들어갔다
   - 파리 `cities/paris/city.js`에 `features:{plaza:false,park:false,landmarks:true}`를 적어 두었다(2026-12-03). 명소를 끄면 파리 명소 15곳(개선문·에펠탑·루브르 등)도 사라진다
-  - 명소 15곳은 0.44부터 `cities/paris/city.js`의 `landmarks`에 있다(Dev 세션이 엔진으로 옮김). 명소를 고치려면 이 목록을 고친다. 생성 스크립트는 더 이상 명소를 바꾸지 않는다. 시작 자리·시작 화면 카메라도 city.js의 `start`·`titleCam`(0.42)
+  - 명소 15곳은 0.44부터 `cities/paris/city.js`의 `landmarks`에 있다(Dev 세션이 엔진으로 옮김). 명소를 고치려면 이 목록을 고친다. (파리 생성판은 0.57에서 없어짐) 시작 자리·시작 화면 카메라도 city.js의 `start`·`titleCam`(0.42)
   - 0.43(엔진 4단계: LL, 시작 자리·시작 화면 카메라를 city.js의 start·titleCam으로, ?at=. 0.43의 센트럴 파크 사람들 PARKLIFE는 공원이 꺼져 파리에선 안 만듦)까지 작업 브랜치에 합쳐 파리판을 다시 만들었다(시작 화면 `BASED ON 0.43`, 명소 15곳, 8초 주행 오류 없음). 배포 세션에 넘기는 것은 다음 파리 작업과 함께(사용자 선택)
 - 남은 할 일(사용자가 고르기 전): 알마 지하차도부터 땅 아래 길 만들기(스크린샷 먼저), 개선문 근처 미니맵 이름을 1~2개 더 보이게, 휴대폰 실기기에서 시작 시간·속도 확인
 
@@ -163,7 +165,7 @@
   - `stream_test_phone.html`: 휴대폰 시험판(칸 파일은 `tiles/`에 두고 함께 올린다), `stream_test_view.html` + `stream_test_run.js`: 스크린샷·측정용
 - 파리판 게임(2026-12-03, 지금은 사이트에 있음):
   - 2026-12-03(엔진 5·6단계, Dev 세션): 엔진이 파리를 직접 연다. 주소 `/?city=paris`. 칸 불러오기·미니맵·차 주변 도로 고르기는 엔진에(map.js에 tile·tiles가 있으면 켜짐), 파리 전용 모양(개선문, 에펠탑, 오스만 벽·아연 지붕, 파리 거리 소품, 파란 법랑 이름판, 거리 이름 줄임)은 `cities/paris/extras.js`, 상점 이름·OUVERT·흰 중앙선·모래색 산책로·작은 빛기둥·칸마다 네온 3개·옥상 물탱크 없음·저장 키는 `cities/paris/city.js`의 `style` 등. 파리를 고치려면 이 두 파일을 고친다
-  - `paris/index.html`은 손으로 고치지 않는다. `python3 tools/paris/make_paris_game.py`가 엔진 `index.html`의 경로만 paris/ 폴더에 맞게 바꿔 만든다(crew/ 인물 파일 경로도 ../로. 예전 파리판은 이 경로가 빠져 있었다)
+  - `paris/index.html`은 /?city=paris로 넘겨 주는 페이지다(2026-12-03 생성 스크립트 은퇴). 시험용 길 찾기 `window.__nav(경도,위도)`는 엔진에 있다. 출발·순간이동 직후 차가 선 칸은 그 장면에 다 만든다(빈 바닥 막기, 시작 화면에서 출발 칸 자료를 미리 받음)
   - 범위(2026-12-03): 파리 시내 전체(시 경계선 안, 약 105km², 불로뉴·뱅센 숲 포함). 받기: `BOX=48.8150,2.2240,48.9030,2.4700 bash tools/paris/fetch_bdtopo.sh 받을폴더`(약 530MB, 시 경계선 commune.json도 받음). 지도 만들기는 경계선 안쪽 40m까지만 쓰고, 경계 밖으로 나가는 길은 30m만 남겨 바리케이드 자리로(292곳)
   - 크기: map.js 2.1MB(gzip 0.8MB), 차도 21,483구간, 교차로 16,522개, 칸 472개(21MB). 같은 PC에서 첫 화면까지 파리 1.6초(맨해튼 4.9초), 3~6km 길 찾기 8~22ms, 한 장면 83ms(중심부만일 때와 같음)
   - 파리 소품(2026-12-03 승인, 기본으로 들어감): 파란 법랑 거리 이름판(모퉁이 건물 벽), 짙은 초록 낮은 신호등, 갈색 말뚝, 기마르 메트로 입구, 모리스 기둥, 프랑스어 상점 간판(OUVERT). (2026-12-03부터 `cities/paris/extras.js`의 `props`. 빼려면 그 부분을 지운다)
