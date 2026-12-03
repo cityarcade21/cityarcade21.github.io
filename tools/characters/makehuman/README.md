@@ -4,11 +4,9 @@ Rocketbox 대신 MakeHuman 재료로 여주인공을 만들어 본 기록입니�
 
 ## 결과 보기
 
+- 1차 3D 모델(`preview/model.json`, `rigged.json`)과 그 그림, 보기 페이지 `view.html`은 저장소를 가볍게 하려고 지웠다(2026-12-03). 필요하면 이 브랜치의 git 기록(커밋 004a915)에서 꺼낸다
 - `preview/compare_rocketbox.jpg`: 지금 게임의 Rocketbox 여주인공과 나란히 찍은 사진
-- `preview/view.html`: 완성 모델을 three.js로 보는 페이지. 저장소 맨 위에서 간단한 웹 서버를 띄우고 `tools/characters/makehuman/preview/view.html`을 연다. 콘솔에서 `shot(각도, 높이, 거리, 시야각)`으로 카메라를 옮긴다(단위는 MakeHuman의 0.1m)
-- `preview/rigged.json`: 뼈대와 무게를 붙인 최종 모델(직접 만든 비키니 탑)
 - `preview/top_own_views.jpg`, `preview/walk_strut.jpg`: 탑 모습, 걷는 모습
-- `preview/model.json`: 앞 단계(분홍 셔츠) 메시 묶음(몸, 눈, 눈썹, 속눈썹, 옷, 신발, 머리). 뼈대와 동작은 아직 없다. 팔을 벌린 기본 자세다
 
 ## 정한 모습 (`hero.json`)
 
@@ -56,7 +54,7 @@ Blender 실행이 작업 환경의 자동 안전 검사에 막혀서, MakeHuman 
 
 ## 2차: 운동복 + 모자 버전 (2026-12-03, 게임에는 넣지 않음)
 
-사용자와 하나씩 고르며 다시 만든 최종본입니다. 1차(비키니 탑)는 위 기록과 `preview/`에 그대로 둡니다.
+사용자와 하나씩 고르며 다시 만든 최종본입니다. 1차(비키니 탑)는 위 기록과 `preview/`의 사진만 남깁니다.
 
 ### 결과 보기
 
