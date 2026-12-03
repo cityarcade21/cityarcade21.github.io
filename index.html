@@ -466,7 +466,7 @@ html.go1 #loading{display:flex!important}html.go1 #title{display:none!important}
 <!--CITY-LOAD-->
 <script>
 /* 도시 목록은 여기 한 곳(window.CITY_LIST). 새 도시는 cities/<id>/에 city.js·map.js(·extras.js)를 두고 아래에 한 줄만 넣으면 된다.
-   id: 폴더 이름, name·country: 도시 고르기 화면 글자, flag: 국기(US·FR·KR·JP·GB·IT·AU·BR·AR, 엔진 FLAGS에 그림), 사진은 img/cities/<id>.jpg(가로 480×270), goal: 목표 금액, test:1 시험판 표시(카드에 BETA), extras:1 cities/<id>/extras.js도 읽기, terrain:1 cities/<id>/terrain.js(땅 높이, window.CITY_TERRAIN)도 읽기,
+   id: 폴더 이름, name·country: 도시 고르기 화면 글자, flag: 국기(US·FR·KR·JP·GB·IT·AU·BR·AR·IS, 엔진 FLAGS에 그림), 사진은 img/cities/<id>.jpg(가로 480×270), goal: 목표 금액, test:1 시험판 표시(카드에 BETA), extras:1 cities/<id>/extras.js도 읽기, terrain:1 cities/<id>/terrain.js(땅 높이, window.CITY_TERRAIN)도 읽기,
    soon:1 만드는 중(목록에 안 보이고, 주소로 오면 맨해튼을 열고 안내). 여는 주소 url은 맨해튼 '/', 나머지 '/?city=<id>'로 저절로 붙는다
    주소 끝 ?city=<도시>로 그 도시의 파일을 불러온다(없으면 맨해튼). document.write로 넣어야 아래 엔진 스크립트보다 먼저, 순서대로 읽힌다 */
 (function(){
@@ -475,7 +475,7 @@ html.go1 #loading{display:flex!important}html.go1 #title{display:none!important}
     {id:'paris',name:'Paris',country:'France',flag:'FR',goal:20000,test:1,extras:1},
     {id:'seoul',name:'Seoul',country:'Korea',flag:'KR',goal:20000,test:1,extras:1},
     {id:'patagonia',name:'El Chaltén',country:'Argentina',flag:'AR',goal:20000,test:1,extras:1},
-    {id:'vik',name:'Vík',country:'Iceland',goal:20000,test:1,extras:1,terrain:1}];
+    {id:'vik',name:'Vík',country:'Iceland',flag:'IS',goal:20000,test:1,extras:1,terrain:1}];
   ALL.forEach(c=>{c.url=c.id==='manhattan'?'/':'/?city='+c.id});
   window.CITY_LIST=ALL.filter(c=>!c.soon);
   let C=ALL[0];
@@ -483,7 +483,7 @@ html.go1 #loading{display:flex!important}html.go1 #title{display:none!important}
     if(f&&!f.soon)C=f;
     else if(f)window.CITY_NOTE=f.name+' is coming soon. Opening Manhattan for now.'}catch(e){}
   const id=C.id;window.CITY_ID=id;window.CITY_DIR='cities/'+id+'/';
-  document.write('<script src="cities/'+id+'/city.js?v=32"><\/script><script src="cities/'+id+'/map.js?v=32"><\/script>'+(C.terrain?'<script src="cities/'+id+'/terrain.js?v=1"><\/script>':'')+(C.extras?'<script src="cities/'+id+'/extras.js?v=5"><\/script>':''));   // extras.js: 도시 전용 모양·소품(ENGINE_PLAN 6단계)
+  document.write('<script src="cities/'+id+'/city.js?v=32"><\/script><script src="cities/'+id+'/map.js?v=32"><\/script>'+(C.terrain?'<script src="cities/'+id+'/terrain.js?v=1"><\/script>':'')+(C.extras?'<script src="cities/'+id+'/extras.js?v=7"><\/script>':''));   // extras.js: 도시 전용 모양·소품(ENGINE_PLAN 6단계)
 })();
 </script>
 <!--/CITY-LOAD-->
@@ -726,7 +726,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const wrapA=a=>{if(!isFinite(a))return 0;if(a>Math.PI||a<-Math.PI)a-=Math.PI*2*Math.round(a/(Math.PI*2));return a};   // 값이 엉뚱해도 끝없이 돌지 않게
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 /* 도시 설정(cities/<도시>/city.js)으로 시작 화면 글자 채우기 */
-const VERSION='0.78';
+const VERSION='0.81';
 document.title='City Arcade: '+CITY.name;
 $('#ver').textContent=CITY.label+' · PROTOTYPE '+VERSION;$('#eyebrow').textContent=CITY.name+' stage';$('#goalTxt').textContent=$('#goalTop').textContent=fmt(CITY.goal);$('#blurb').textContent=CITY.blurb;$('#credit').textContent=CITY.credit;
 if(window.CITY_NOTE){const n=document.createElement('p');n.className='note';n.id='cityNote';n.textContent=window.CITY_NOTE;$('#start').before(n)}
@@ -2983,7 +2983,7 @@ const PARKLIFE=(()=>{
   return {update,carts,live,stats:()=>({benches:benches.length,stand:STAND.n,sit:SIT.n,dogs:nDog,carts:carts.length,spots:spots.length})};
 })();
 /* 미션 */
-const CARGO=['a box of car parts','a mystery briefcase','limited edition sneakers','undeveloped film','DJ gear','50 bouquets','used cassette tapes'];
+const CARGO=CITY.cargo||['a box of car parts','a mystery briefcase','limited edition sneakers','undeveloped film','DJ gear','50 bouquets','used cassette tapes'];   // 화물 이름: city.js cargo(엘 찰텐: 등산 장비 등)
 const PLACES=CITY.places;
 const mission={type:'delivery',phase:'start',x:0,z:0,cargo:'',place:'',time:0,cps:null,idx:0};
 let lastType='';
@@ -3313,7 +3313,13 @@ const LINES={
   cruise:["Kay: Just me and the road.", "Kay: I could drive forever.", "Kay: Where to next?", "Kay: This city's not bad.", "Kay: Radio's broken. I'll hum.", "Kay: Wish I had a camera. Oh wait.", "Kay: Left or right? Left. Always left.", "Kay: Feels good to just drive.", "Kay: Okay, find a job, Kay.", "Kay: Nice day for a drive. Or night. Whatever."],
   city_manhattan:["Kay: New York. Act like you belong.", "Kay: Yellow cabs everywhere. I'm the blue one.", "Kay: So many avenues, so little time.", "Kay: Times Square, here I come.", "Kay: The city that never sleeps. Let's not either."],
   city_paris:["Kay: Bonjour, Paris.", "Kay: Okay, Paris. Be nice.", "Kay: Round and round the Arc.", "Kay: Paris by night. Or day. Both good.", "Kay: Croissants later. Driving now."],
-  city_seoul:["Kay: Annyeong, Seoul.", "Kay: Gangnam. Fancy.", "Kay: So many lights.", "Kay: Seoul traffic. Here we go.", "Kay: Busy city. I like it."]};
+  city_seoul:["Kay: Annyeong, Seoul.", "Kay: Gangnam. Fancy.", "Kay: So many lights.", "Kay: Seoul traffic. Here we go.", "Kay: Busy city. I like it."],
+  city_patagonia:["Kay: Hola, Patagonia.", "Kay: That's Fitz Roy. Wow.", "Kay: No skyscrapers. Just mountains.", "Kay: End of the world. Literally.", "Kay: Wind, gravel, and me. Let's go."],
+  pg_wind:["Kay: Hold the wheel, Kay. Hold it.", "Kay: Whoa! This wind wants my car.", "Kay: Patagonia says hello.", "Kay: The wind is driving now.", "Kay: Keep it on the road. Keep it."],
+  pg_gravel:["Kay: Gravel. The real Patagonia starts here.", "Kay: Easy, Kay. Easy on the ripio.", "Kay: Rattle, rattle, rattle.", "Kay: My poor tires.", "Kay: Dust everywhere. Love it."],
+  pg_guanaco:["Kay: Hey, it's a guanaco! Hi, buddy.", "Kay: Llama? No, guanaco. Wild one.", "Kay: After you, guanaco.", "Kay: Sorry! Sorry, buddy!", "Kay: Okay, that was close."],
+  pg_fuel:["Kay: Fuel light. Of course. Out here.", "Kay: Gas. I need gas.", "Kay: Running on fumes. Great.", "Kay: Full tank. Now where?", "Kay: Okay, Patagonia. Round two."],
+  pg_stars:["Kay: Look at that sky.", "Kay: Wrong side of the world, right stars.", "Kay: The Southern Cross. Hello.", "Kay: So many stars. No city lights.", "Kay: I'm stopping. Just for a minute."]};
 let lastLine='',lastKey='';
 /* 같은 상황 대사는 한 바퀴 다 나오기 전엔 다시 안 나온다(섞은 순서대로 꺼냄). 새로 섞을 때 방금 한 말이 맨 앞에 오지 않게 한다 */
 const lineBag={},lineLast={};
@@ -3503,7 +3509,8 @@ function afterBusted(){
   resetPlayer();newMission();
 }
 // 도시 전용 코드가 매 프레임 쓰는 도구(CX.tick). warp: 내 차를 다른 자리로 옮기고 그 방향으로 같은 속도로 달리게 한다(파리 알마 지하차도)
-const TICK={get player(){return player},get onFoot(){return onFoot},ENV,toast:(a,b,c)=>toast(a,b,c),sfx:t=>sfx(t),get cash(){return cash},set cash(v){cash=v},get running(){return running},get boosting(){return !!inp.boost&&!onFoot},set shake(v){shake=Math.max(shake,v)},
+const TICK={get player(){return player},get onFoot(){return onFoot},ENV,toast:(a,b,c)=>toast(a,b,c),sfx:t=>sfx(t),get cash(){return cash},set cash(v){cash=v},get running(){return running},get boosting(){return !!inp.boost&&!onFoot},kay(k,idx){const L=LINES[k];if(!L)return '';const ok=(idx||[...L.keys()]).filter(j=>j<L.length),i=ok[Math.floor(Math.random()*ok.length)];lastKey=k+'_'+i;return lastLine=L[i]},   // 케이 대사 고르기(도시 전용 상황 pg_* 등). toast에 넘기면 35%는 목소리
+  set shake(v){shake=Math.max(shake,v)},
   warp(x,z,h){const sp=Math.hypot(player.vx,player.vz);player.x=x;player.z=z;player.h=h;player.vx=Math.sin(h)*sp;player.vz=Math.cos(h)*sp;player.steer=0;
     camPos.set(x-Math.sin(h)*8.6,3.5,z-Math.cos(h)*8.6);syncMesh(player,true)}};
 function update(dt){
@@ -3670,6 +3677,7 @@ $('#howClose').addEventListener('click',()=>{$('#howPanel').hidden=true});
   IT:'<svg viewBox="0 0 3 2"><rect width="1" height="2" fill="#009246"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ce2b37"/></svg>',
   AU:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#012169"/><circle cx="7" cy="15" r="1.6" fill="#fff"/><circle cx="22" cy="5" r="1" fill="#fff"/><circle cx="25" cy="10" r="1" fill="#fff"/><circle cx="21" cy="15" r="1" fill="#fff"/></svg>',
   AR:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#74acdf"/><rect y="6.67" width="30" height="6.67" fill="#fff"/><circle cx="15" cy="10" r="2" fill="#f6b40e"/></svg>',
+  IS:'<svg viewBox="0 0 25 18"><rect width="25" height="18" fill="#02529c"/><path d="M0 9h25M9 0v18" stroke="#fff" stroke-width="4"/><path d="M0 9h25M9 0v18" stroke="#dc1e35" stroke-width="2"/></svg>',
   BR:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#009c3b"/><path d="M15 2l12 8-12 8-12-8z" fill="#ffdf00"/><circle cx="15" cy="10" r="4" fill="#002776"/></svg>'};
  const draw=()=>{const box=$('#cpList');box.textContent='';
    L.forEach(c=>{const b=document.createElement('button');b.type='button';b.className='cp'+(c.id===sel?' on':'');b.setAttribute('role','radio');b.setAttribute('aria-checked',c.id===sel);

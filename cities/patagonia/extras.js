@@ -111,7 +111,13 @@ CX.init=X=>{houseMats(X);try{stationInit(X)}catch(e){console.warn('station',e)}t
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));geo.setIndex(idx);
   band=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({map:tex,transparent:true,alphaTest:.5,side:THREE.DoubleSide,fog:false,depthWrite:false}));
   band.renderOrder=-.5;band.frustumCulled=false;X.scene.add(band);window.__mountains=band;
-  const follow=()=>{if(window.__sky){band.position.x=window.__sky.position.x;band.position.z=window.__sky.position.z}requestAnimationFrame(follow)};follow();   // 시작 화면에서도 따라가게
+  // 노을빛(알펜글로): 해 뜰 무렵·질 무렵(하늘 시각 5.6~7.4, 17.6~19.6) 산이 붉게 물든다. 하늘 시각은 CX.skyHour(실제 일출·일몰 기준)
+  const QH=new URLSearchParams(location.search).get('hour'),mat=band.material,gcol=new THREE.Color(),warm=new THREE.Color(0xffa08a);let glT=0;
+  const realHour=()=>{if(QH!==null)return +QH;try{const p=new Intl.DateTimeFormat('en-US',{timeZone:CITY.tz,hour12:false,hour:'2-digit',minute:'2-digit'}).formatToParts(new Date());return (+p.find(v=>v.type==='hour').value%24)+(+p.find(v=>v.type==='minute').value)/60}catch(e){return 12}};
+  const glow=()=>{const h=CX.skyHour(realHour()),f=(a,b,c)=>h<a||h>c?0:h<b?(h-a)/(b-a):(c-h)/(c-b);return Math.max(f(17.6,18.7,19.6),f(5.6,6.5,7.4))};
+  const follow=()=>{if(window.__sky){band.position.x=window.__sky.position.x;band.position.z=window.__sky.position.z}
+    if((glT-=1)<=0){glT=60;const g=glow();gcol.setRGB(1,1,1).lerp(warm,g*.85);mat.color.copy(gcol);mat.emissive.setRGB(.22*g,.06*g,.05*g);CX.glow=g}   // 1초쯤마다
+    requestAnimationFrame(follow)};follow();   // 시작 화면에서도 따라가게
 };
 /* ================= 하늘: 실제 해 뜨고 지는 시각에 맞추기 =================
    엔진 하늘(TOD)은 해가 약 6.4시에 뜨고 18.8시에 진다고 그린다. 엘 찰텐 12월은 5시 반쯤 뜨고 밤 10시쯤 지므로,
@@ -149,7 +155,7 @@ function windTick(dt,T){const P=T.player,wd=T.ENV.wind;W.gT-=dt;
   let g=0;if(W.gLeft>0){W.gLeft-=dt;g=Math.sin(Math.PI*(1-W.gLeft/1.6))*W.gAmp}
   const sp=Math.hypot(P.vx,P.vz),kmh=wd?wd.s+g:0,b=((wd?wd.d:0)+180)*Math.PI/180,wx=Math.sin(b),wz=-Math.cos(b);   // 바람이 불어 가는 쪽(동쪽 +x, 북쪽 -z)
   if(wd&&!T.onFoot&&sp>2){const ms=kmh/3.6,k=(.05+.14*(g/(kmh||1)))*Math.min(1,sp/12);   // 2026-12-03 사용자 선택으로 절반(예전 .1+.28)P.vx+=wx*ms*k*dt;P.vz+=wz*ms*k*dt;
-    if(g>30&&W.gLeft>1.2&&W.toastT<=0&&sp>10){W.toastT=50;T.shake=.25;T.toast('Gust! Crosswind',`The wind pushes the car · ${Math.round(kmh)} km/h`,pick(['Hold the wheel, Kay. Hold it.','Whoa! This wind wants my car.','Patagonia says hello.']))}}
+    if(g>30&&W.gLeft>1.2&&W.toastT<=0&&sp>10){W.toastT=50;T.shake=.25;T.toast('Gust! Crosswind',`The wind pushes the car · ${Math.round(kmh)} km/h`,say('pg_wind',[0,1,2,3,4]))}}
   W.toastT-=dt;
   const d=hud();if(!d)return;
   if(!wd){W.txt.innerHTML='WIND <b>--</b>';return}
@@ -158,6 +164,8 @@ function windTick(dt,T){const P=T.player,wd=T.ENV.wind;W.gT-=dt;
   W.arrow.setAttribute('transform',`rotate(${ang.toFixed(0)})`);W.path.setAttribute('fill',g>8?'#ff9a6a':'#cfe9ff');
   const t=`WIND <b>${Math.round(wd.s)}</b> km/h${g>8?` <i>GUST ${Math.round(kmh)}</i>`:wd.g>wd.s+5?` · gust ${Math.round(wd.g)}`:''}`;if(t!==W.t){W.t=t;W.txt.innerHTML=t}}
 const pick=a=>a[Math.floor(Math.random()*a.length)];
+// 케이 대사: 엔진 LINES의 엘 찰텐 줄(pg_wind 등). 엔진 TICK.kay가 고르고, toast에 넘기면 35%는 목소리(sfx/kay/pg_*_번호.mp3)
+const say=(k,idx)=>CX.T&&CX.T.kay?CX.T.kay(k,idx):'';
 
 /* ================= 연료와 주유소 (시안 1·3안) =================
    마을에 주유소가 하나뿐(실제 자리: OSM amenity=fuel, RP 41가). 한 통으로 약 7km, 부스터는 두 배로 먹는다.
@@ -189,14 +197,14 @@ function stationInit(X){const THREE=X.THREE;let [nx,nz]=X.LL(FUEL_LL[0],FUEL_LL[
   X.scene.add(g);CX.solids=(CX.solids||[]).concat([[cx,cz,1.2]])}
 function fuelTick(dt,T){const P=T.player,sp=Math.hypot(P.vx,P.vz),d=hud();
   if(!T.onFoot&&T.running){F.v=Math.max(0,F.v-sp*dt/7000*100*(T.boosting?2:1));
-    if(F.v<=0){const m=7;if(sp>m){P.vx*=m/sp;P.vz*=m/sp}if(!F.out){F.out=true;T.toast('Out of fuel','Crawl to the station · minimap ⛽','Running on fumes. Great.')}}
+    if(F.v<=0){const m=7;if(sp>m){P.vx*=m/sp;P.vz*=m/sp}if(!F.out){F.out=true;T.toast('Out of fuel','Crawl to the station · minimap ⛽',say('pg_fuel',[2]))}}
     else F.out=false;
-    if(F.v<20&&!F.low){F.low=true;T.toast('Low fuel','Next station: the minimap ⛽',pick(['Fuel light. Of course. Out here.','Gas. I need gas.']))}
+    if(F.v<20&&!F.low){F.low=true;T.toast('Low fuel','Next station: the minimap ⛽',say('pg_fuel',[0,1]))}
     if(F.v>30)F.low=false}
   if(F.st&&!T.onFoot&&sp<1.5&&F.v<99.5&&(Math.hypot(P.x-F.st.x,P.z-F.st.z)<24||Math.hypot(P.x-F.st.nx,P.z-F.st.nz)<16)){
     const add=Math.min(100-F.v,30*dt),cost=add*.8;
     if(T.cash>=cost){T.cash=T.cash-cost;F.v+=add;F.fill=1}else if(F.v<30){F.v+=add;F.fill=1}
-    if(F.v>=99.5){F.v=100;T.toast('Tank full','Back on the road',pick(['Full tank. Now where?','Okay, Patagonia. Round two.']));T.sfx('cash')}}
+    if(F.v>=99.5){F.v=100;T.toast('Tank full','Back on the road',say('pg_fuel',[3,4]));T.sfx('cash')}}
   else F.fill=0;
   if((F.saveT-=dt)<=0){F.saveT=3;try{localStorage.setItem(FUEL_KEY,JSON.stringify({v:F.v}))}catch(e){}}
   if(d){const w=F.v.toFixed(0)+'%';if(w!==F.last){F.last=w;W.fu.style.width=w;d.classList.toggle('low',F.v<20)}const s=F.fill?'FUELING':F.v<20?'LOW':'';if(s!==W.fsT){W.fsT=s;W.fs.textContent=s}}}
@@ -207,15 +215,16 @@ function fuelTick(dt,T){const P=T.player,sp=Math.hypot(P.vx,P.vz),d=hud();
 const G=[],GN=36;let GM=null,GX=null,crossT=20;
 function guanacoInit(X){const THREE=X.THREE;GX=X;
   const fur=new THREE.MeshLambertMaterial({color:0xb7773c}),belly=new THREE.MeshLambertMaterial({color:0xeee4d2}),face=new THREE.MeshLambertMaterial({color:0x5e5048});
+  const ell=(a,b,c,ox=0,oy=0,oz=0)=>new THREE.SphereGeometry(1,12,8).scale(a,b,c).translate(ox,oy,oz);   // 둥근 몸(타원체)
   const part=(geo,m)=>{const im=new THREE.InstancedMesh(geo,m,GN);im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);im.frustumCulled=false;X.scene.add(im);return im};
   // 뼈대(보이지 않는 틀): 몸 → 목 → 머리, 다리 넷
   const root=new THREE.Object3D(),body=new THREE.Object3D(),bel=new THREE.Object3D(),neck=new THREE.Object3D(),neckM=new THREE.Object3D(),head=new THREE.Object3D(),tail=new THREE.Object3D();
-  body.position.set(0,1.3,0);bel.position.set(0,-.36,0);root.add(body);body.add(bel);
+  body.position.set(0,1.3,0);bel.position.set(0,-.2,0);root.add(body);body.add(bel);
   neck.position.set(0,.2,.66);body.add(neck);neckM.position.set(0,.5,0);neck.add(neckM);head.position.set(0,1.02,.1);neck.add(head);tail.position.set(0,.12,-.72);body.add(tail);
   const legs=[[-.22,.55],[.22,.55],[-.22,-.55],[.22,-.55]].map(([x,z])=>{const hip=new THREE.Object3D();hip.position.set(x,-.3,z);body.add(hip);const m=new THREE.Object3D();m.position.y=-.5;hip.add(m);return {hip,m}});
   GM={root,body,bel,neck,neckM,head,tail,legs,
-    im:{body:part(new THREE.BoxGeometry(.62,.72,1.55),fur),bel:part(new THREE.BoxGeometry(.56,.12,1.3),belly),neck:part(new THREE.BoxGeometry(.24,1.05,.28),fur),
-      head:part(new THREE.BoxGeometry(.22,.26,.46),face),tail:part(new THREE.BoxGeometry(.14,.32,.14),fur),legs:[0,1,2,3].map(()=>part(new THREE.BoxGeometry(.14,1.0,.14),fur))}};
+    im:{body:part(ell(.34,.38,.82),fur),bel:part(ell(.27,.1,.62,0,-.16),belly),neck:part(new THREE.CylinderGeometry(.09,.13,1.1,8),fur),
+      head:part(ell(.12,.13,.25,0,0,.06),face),tail:part(ell(.07,.16,.07,0,-.05),fur),legs:[0,1,2,3].map(()=>part(new THREE.CylinderGeometry(.055,.075,1.0,6),fur)),ears:part(new THREE.ConeGeometry(.04,.16,4).translate(0,.17,-.06),face)}};
   // 자리: 지도 범위 안, 마을(원점) 450m 밖, 차도 4m 밖
   const MT=window.CITY_MAP,bx=MT.box.map(v=>v/10);let s=5;const r=()=>(s=(s*16807)%2147483647)/2147483647;
   for(let tries=0;G.length<GN&&tries<4000;tries++){const x=bx[0]+r()*(bx[2]-bx[0]),z=bx[1]+r()*(bx[3]-bx[1]);if(Math.hypot(x,z)<450||X.roadD(x,z)>-4)continue;
@@ -228,7 +237,7 @@ function guanacoTick(dt,T){if(!GM)return;const P=T.player,X=GX,spP=Math.hypot(P.
     const fx=Math.sin(P.h),fz=Math.cos(P.h),ax=P.x+fx*70,az=P.z+fz*70;
     if(X.roadD(ax,az)>0){let b=null,bd=-1;for(const q of G){if(q.st==='cross')continue;const d=Math.hypot(q.x-P.x,q.z-P.z);if(d>bd&&d>150){bd=d;b=q}}   // 화면 밖 먼 놈을 데려온다
       if(b){const sd=Math.random()<.5?1:-1;b.x=ax+fz*14*sd;b.z=az-fx*14*sd;b.h=Math.atan2(-fz*sd,fx*sd);b.st='cross';b.t=18;b.sp=1.7;
-        T.toast('Guanaco crossing','Slow down',pick(["Hey, it's a guanaco! Hi, buddy.",'Llama? No, guanaco. Wild one.']))}}}
+        T.toast('Guanaco crossing','Slow down',say('pg_guanaco',[0,1,2]))}}}
   const {root,body,neck,head,tail,legs,im}=GM;
   for(let i=0;i<G.length;i++){const q=G[i];q.t-=dt;
     if(q.st==='graze'&&q.t<=0){q.st='walk';q.t=3+Math.random()*5;q.h+=(Math.random()-.5)*1.6;q.sp=.9}
@@ -239,7 +248,7 @@ function guanacoTick(dt,T){if(!GM)return;const P=T.player,X=GX,spP=Math.hypot(P.
     // 차와 부딪침
     const d=Math.hypot(q.x-P.x,q.z-P.z);
     if(!T.onFoot&&d<2.4&&spP>4&&q.st!=='flee'){q.st='flee';q.t=4;q.sp=9;q.h=Math.atan2(q.x-P.x,q.z-P.z);P.vx*=.45;P.vz*=.45;T.shake=.5;T.sfx('crash');
-      T.toast('Whoa, guanaco!','It ran off, unhurt · you lost speed',pick(['Sorry! Sorry, buddy!','Okay, that was close.']))}
+      T.toast('Whoa, guanaco!','It ran off, unhurt · you lost speed',say('pg_guanaco',[3,4]))}
     else if(q.st!=='flee'&&d<9&&spP>6&&q.st!=='cross'){q.st='flee';q.t=3;q.sp=7;q.h=Math.atan2(q.x-P.x,q.z-P.z)}   // 가까이 오면 놀라서 뜀
     root.position.set(q.x,0,q.z);root.rotation.y=q.h;
     const sw=q.sp>0?Math.sin(q.ph)*Math.min(.6,q.sp*.12):0,graze=q.st==='graze'?1:0;
@@ -247,9 +256,9 @@ function guanacoTick(dt,T){if(!GM)return;const P=T.player,X=GX,spP=Math.hypot(P.
     body.position.y=1.3+Math.abs(sw)*.06;
     legs[0].hip.rotation.x=sw;legs[3].hip.rotation.x=sw;legs[1].hip.rotation.x=-sw;legs[2].hip.rotation.x=-sw;
     root.updateMatrixWorld(true);
-    im.body.setMatrixAt(i,body.matrixWorld);im.bel.setMatrixAt(i,GM.bel.matrixWorld);im.neck.setMatrixAt(i,GM.neckM.matrixWorld);im.head.setMatrixAt(i,head.matrixWorld);im.tail.setMatrixAt(i,tail.matrixWorld);
+    im.body.setMatrixAt(i,body.matrixWorld);im.bel.setMatrixAt(i,GM.bel.matrixWorld);im.neck.setMatrixAt(i,GM.neckM.matrixWorld);im.head.setMatrixAt(i,head.matrixWorld);im.ears.setMatrixAt(i,head.matrixWorld);im.tail.setMatrixAt(i,tail.matrixWorld);
     legs.forEach((l,k)=>im.legs[k].setMatrixAt(i,l.m.matrixWorld))}
-  for(const k of ['body','bel','neck','head','tail'])im[k].instanceMatrix.needsUpdate=true;for(const l of im.legs)l.instanceMatrix.needsUpdate=true}
+  for(const k of ['body','bel','neck','head','tail','ears'])im[k].instanceMatrix.needsUpdate=true;for(const l of im.legs)l.instanceMatrix.needsUpdate=true}
 
 /* ================= 자갈길 (시안 1안 RIPIO) =================
    OSM에서 surface가 자갈·흙·다짐인 차도(tools/patagonia/gravel.py가 아래 목록을 채움): [반폭(0.1m), x0,z0,x1,z1,...]
@@ -285,7 +294,7 @@ function gravelTick(dt,T){const P=T.player,sp=Math.hypot(P.vx,P.vz);
     const st=P.steer||0,slide=st*sp*.32*dt+(Math.random()-.5)*sp*.05*dt*6;P.vx-=rx*slide;P.vz-=rz*slide;
     const drag=sp>20?.35:.12;P.vx-=P.vx*drag*dt;P.vz-=P.vz*drag*dt;
     if(sp>9&&Math.random()<dt*6)T.shake=.05;
-    if(gv&&!GV.told&&sp>8){GV.told=true;T.toast('Ripio · gravel road','Loose stones: brake earlier, steer gently',pick(['Gravel. The real Patagonia starts here.','Easy, Kay. Easy on the ripio.']))}
+    if(gv&&!GV.told&&sp>8){GV.told=true;T.toast('Ripio · gravel road','Loose stones: brake earlier, steer gently',say('pg_gravel',[0,1,2,3,4]))}
     GV.emit+=dt*Math.min(14,sp*.6)}
   // 먼지: 차 뒤에서 생겨 바람 따라 흐르고 커지며 옅어진다
   const wd=T.ENV.wind,wb=((wd?wd.d:270)+180)*Math.PI/180,ws=(wd?wd.s:15)/3.6*.5;
@@ -296,22 +305,22 @@ function gravelTick(dt,T){const P=T.player,sp=Math.hypot(P.vx,P.vz);
 
 /* ================= 별밤 (시안 3안): 남십자성과 은하수 =================
    엔진 하늘 안쪽에 투명한 큰 공을 하나 더 씌워 그린다. 밤에만(하늘 별 밝기 starA), 흐리면 옅게. 방향은 실제와 비슷하게:
-   12월 밤 엘 찰텐에서 남십자성은 남쪽 낮은 하늘(실제 가장 낮을 때 고도 약 20도. 게임 카메라는 고도 20도 위가 화면 밖이라 11도로 내려 그림), 은하수는 그 둘레에서 북서 지평선 쪽으로 하늘을 가로지른다 */
+   12월 밤 엘 찰텐에서 남십자성은 남쪽 낮은 하늘(실제 가장 낮을 때 고도 약 20도. 게임 카메라는 고도 20도 위가 화면 밖이고, 휴대폰 세로에선 오른쪽 위 버튼에 가려서 7도로 내려 그림), 은하수는 그 둘레에서 북서 지평선 쪽으로 하늘을 가로지른다 */
 let SKYX=null;
 function starsInit(X){const THREE=X.THREE,Wd=2048,Hd=1024,[c,x]=X.cnv(Wd,Hd);x.clearRect(0,0,Wd,Hd);
   const R=Math.PI/180,dir=(az,alt)=>[Math.sin(az*R)*Math.cos(alt*R),Math.sin(alt*R),-Math.cos(az*R)*Math.cos(alt*R)];
   const px=v=>{const phi=Math.atan2(v[2],-v[0]),th=Math.acos(Math.max(-1,Math.min(1,v[1])));return [((phi/(2*Math.PI))%1+1)%1*Wd,th/Math.PI*Hd]};
   // 은하수: 남십자성 근처(남남동)에서 하늘을 넘어 북서 지평선까지 큰 원
-  const A=dir(140,7),B=dir(330,6),ang=Math.acos(A[0]*B[0]+A[1]*B[1]+A[2]*B[2]);
+  const A=dir(140,4),B=dir(330,4),ang=Math.acos(A[0]*B[0]+A[1]*B[1]+A[2]*B[2]);
   const sl=t=>{const s=Math.sin(ang),a=Math.sin((1-t)*ang)/s,b=Math.sin(t*ang)/s;let v=[A[0]*a+B[0]*b,A[1]*a+B[1]*b,A[2]*a+B[2]*b];if(v[1]<.3&&t>.15&&t<.85)v=[v[0],.3+v[1]*.2,v[2]];const n=Math.hypot(...v);return v.map(q=>q/n)};
   for(let t=-.08;t<=1.08;t+=.004){const v=sl(Math.max(0,Math.min(1,t))),[u,w]=px(v),wide=60+40*Math.sin(t*9);
     const g=x.createRadialGradient(u,w,0,u,w,wide);g.addColorStop(0,'rgba(220,215,255,.05)');g.addColorStop(1,'rgba(220,215,255,0)');x.fillStyle=g;x.fillRect(u-wide,w-wide,wide*2,wide*2);
     for(let k=0;k<26;k++){x.fillStyle=`rgba(255,250,240,${(.25+Math.random()*.6).toFixed(2)})`;const r=Math.random()*wide*.8,a=Math.random()*6.28;x.fillRect(u+Math.cos(a)*r,w+Math.sin(a)*r*.7,1.3,1.3)}
     if(Math.random()<.25){x.fillStyle='rgba(10,8,20,.35)';x.beginPath();x.ellipse(u+(Math.random()-.5)*20,w+(Math.random()-.5)*12,14,5,Math.random(),0,7);x.fill()}}   // 어두운 먼지 띠
   // 남십자성(Acrux, Gacrux, Mimosa, Delta, Epsilon) + 지시별(알파·베타 켄타우리)
-  const C=[172,11],ST=[[0,-4.2,4.2],[0,4.2,3.6],[3.2,.8,3.4],[-3,1.6,2.8],[-1.4,-1.8,1.8],[11,-1,4.4],[8,-.4,3.6]];
-  for(const [da,dh,r] of ST){const [u,w]=px(dir(C[0]+da,C[1]+dh));const g=x.createRadialGradient(u,w,0,u,w,r*2.2);g.addColorStop(0,'rgba(235,240,255,.9)');g.addColorStop(.3,'rgba(200,215,255,.3)');g.addColorStop(1,'rgba(200,215,255,0)');
-    x.fillStyle=g;x.fillRect(u-r*2.2,w-r*2.2,r*4.4,r*4.4);x.fillStyle='#fff';x.beginPath();x.arc(u,w,r*.55,0,7);x.fill()}
+  const C=[172,7],ST=[[0,-4.2,4.2],[0,4.2,3.6],[3.2,.8,3.4],[-3,1.6,2.8],[-1.4,-1.8,1.8],[11,-1,4.4],[8,-.4,3.6]];
+  for(const [da,dh,r] of ST){const [u,w]=px(dir(C[0]+da,C[1]+dh));const g=x.createRadialGradient(u,w,0,u,w,r*1.6);g.addColorStop(0,'rgba(235,240,255,.95)');g.addColorStop(.35,'rgba(200,215,255,.25)');g.addColorStop(1,'rgba(200,215,255,0)');
+    x.fillStyle=g;x.fillRect(u-r*1.6,w-r*1.6,r*3.2,r*3.2);x.fillStyle='#fff';x.beginPath();x.arc(u,w,r*.45,0,7);x.fill()}
   const tex=new THREE.CanvasTexture(c);
   SKYX=new THREE.Mesh(new THREE.SphereGeometry(1050,48,24),new THREE.MeshBasicMaterial({map:tex,transparent:true,opacity:0,side:THREE.BackSide,fog:false,depthWrite:false}));
   SKYX.renderOrder=-.9;SKYX.frustumCulled=false;X.scene.add(SKYX);window.__skyx=SKYX}
@@ -325,6 +334,6 @@ CX.mini=(ctx,P2,C,act)=>{if(!F.st)return;let [x,y]=P2(F.st.x,F.st.z);const dx=x-
   ctx.fillStyle='#1a1a1a';ctx.fillRect(x-4.5,y-5.5,6,11);ctx.fillStyle='#fff';ctx.fillRect(x-3.3,y-4,3.6,3);ctx.strokeStyle='#1a1a1a';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(x+1.5,y-3);ctx.lineTo(x+4.5,y-1);ctx.lineTo(x+4.5,y+4);ctx.stroke()};
 CX.locExtra=(x,z)=>F.st&&Math.hypot(x-F.st.x,z-F.st.z)<40?' · ⛽ Fuel':'';
 
-CX.tick=(dt,T)=>{CX.me=T.player;windTick(dt,T);fuelTick(dt,T);guanacoTick(dt,T);gravelTick(dt,T);starsTick(T)};
+CX.tick=(dt,T)=>{CX.me=T.player;CX.T=T;windTick(dt,T);fuelTick(dt,T);guanacoTick(dt,T);gravelTick(dt,T);starsTick(T)};
 return CX;
 })();
