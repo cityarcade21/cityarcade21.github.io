@@ -10,6 +10,15 @@ window.CITY={
   lat:48.8640,lon:2.3205,
   // 켜고 끄는 기능(엔진 ENGINE_PLAN 3단계). 파리는 보행 광장·센트럴 파크가 없다. 명소는 파리 것 15곳(개선문·에펠탑·루브르 등)을 켠다
   features:{plaza:false,park:false,landmarks:true},
+  // 모양 (엔진 index.html의 STY). 산책로 모래색, 흰 중앙선, 칸마다 네온 3개, 옥상 물탱크 없음, 미션 빛기둥 작게(건물이 약 20m), 명소 이름 첫 글자만 대문자
+  style:{pathColor:0xc8b898,centerLine:0xe9e4d8,neonCount:3,tanks:false,beam:[1.6,34],titleCase:true,open:'OUVERT',
+    shops:{names:['BOULANGERIE','CAFÉ','BRASSERIE','PHARMACIE','LIBRAIRIE','FLEURISTE','BISTROT','TABAC','FROMAGERIE','PÂTISSERIE','CRÊPERIE','BOUCHERIE','CAVE À VINS','CHOCOLATIER','PARFUMERIE','BIJOUTERIE',
+        'HÔTEL','RESTAURANT','COIFFEUR','OPTICIEN','PRESSING','ÉPICERIE','BOUTIQUE','GALERIE','CAFÉ-BAR','TRAITEUR','CHAUSSURES','PAPETERIE','MAROQUINERIE','BANQUE','SALON DE THÉ','CINÉMA'],
+      bands:['#6b1a24','#1d3d2c','#1c2a4f','#2a2a2e','#4a1d2e','#123a30','#5a1a1a','#0f1a33','#7a5a1f','#1a3a2a','#3a2016','#e8e0c8','#101014','#4b0f1f','#203a5a','#2f2418'],
+      fonts:['bold 21px Georgia,"Times New Roman",serif','italic bold 22px Georgia,serif','600 19px "Didot",Georgia,serif','bold 18px "Gill Sans","Trebuchet MS",sans-serif','italic 22px Georgia,serif','bold 20px "Times New Roman",serif']}},
+  // 파리 전용 코드는 같은 폴더의 extras.js(개선문, 에펠탑, 파리 거리 소품, 거리 이름판)
+  bestKey:'paris-best',resumeKey:'pd-resume',   // 저장 키(예전 파리판 paris/과 같게)
+  walkTip:'Get out with the button at the top right and walk along the Seine',
   goal:20000,
   blurb:'Real streets of central Paris, from the Arc de Triomphe to Notre-Dame, live Paris time and weather.',
   credit:'Map data: IGN BD TOPO (roads, buildings, water), Etalab Open Licence 2.0',
