@@ -2807,7 +2807,7 @@ const NAV={pts:null,t:0,txt:'',key:''};
 function navRoute(tx,tz){
   const q0=roadDepth(EDGE_Q,act.x,act.z,{}),q1=roadDepth(EDGE_Q,tx,tz,{});if(!q0.e||!q1.e)return null;
   const e0=q0.e,s0=projS(e0,act.x,act.z),e1=q1.e,s1=projS(e1,tx,tz);
-  if(e0===e1)return [[act.x,act.z],[tx,tz]];
+  if(e0===e1)return {pts:[[act.x,act.z],[tx,tz]],chain:[]};   // 같은 길 위: 곧장 (예전엔 배열을 돌려줘 navInstruction이 오류)
   const N=NODES.length,D=new Float64Array(N).fill(1e18),prev=new Int32Array(N).fill(-1),pe=new Array(N),done=new Uint8Array(N);
   {const p=edgeAt(e0,s0),hx=Math.sin(act.h),hz=Math.cos(act.h),fwdB=p.dx*hx+p.dz*hz>=0;   // 지금 길: 보는 방향이 우선(돌아서 가면 벌점), 일방통행 역주행은 안내하지 않음
    D[e0.b]=e0.len-s0+(fwdB?0:60);D[e0.a]=e0.ow?1e18:s0+(fwdB?60:0)}
