@@ -230,12 +230,21 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 #wx .w{display:flex;align-items:center;gap:5px;font:800 17px var(--f-num);color:#fff;text-shadow:0 1px 3px #000,0 0 10px #000}   /* 시간 아래 줄: 날씨 아이콘과 온도를 크게 */
 #wx .w em{font-style:normal;font-size:22px;line-height:1;filter:drop-shadow(0 1px 3px #000)}
 #goal{display:none!important}   /* 왼쪽 위 NEXT CITY 막대 숨김 (사용자 요청) */
-@media (max-aspect-ratio:1/1){.tl .cash .lbl{display:none}.tl .cash{padding:3px 9px}#cash{font-size:18px}#mpill{top:calc(var(--st) + 16px)}}   /* 세로 화면: 돈 상자를 줄여 미션 한 줄과 겹치지 않게 */
-#b-foot{width:44px;height:44px;padding:0!important;justify-content:center;border-radius:50%!important;background:var(--glass)!important;font-size:0!important}
-#b-foot span{font-size:0}
-#b-foot span::before{content:'';display:block;width:24px;height:24px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2215%22%20cy%3D%224%22%20r%3D%222.2%22%20fill%3D%22%23fff%22%20stroke%3D%22none%22/%3E%3Cpath%20d%3D%22M13.5%207.5%2011%2013l3.5%202.5-1.5%205.5%22/%3E%3Cpath%20d%3D%22M11%2013l-3%203H4.5%22/%3E%3Cpath%20d%3D%22M12.5%208.5%209%2010l-2%202.5%22/%3E%3Cpath%20d%3D%22M13.5%208%2016%2011l3%20.5%22/%3E%3C/svg%3E") center/contain no-repeat}
-#b-foot.walk span::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%2015.5v-3l2-4.5h14l2%204.5v3z%22%20fill%3D%22%23fff%22%20fill-opacity%3D%22.25%22/%3E%3Cpath%20d%3D%22M6.5%208l1.5-3h8l1.5%203%22/%3E%3Ccircle%20cx%3D%227%22%20cy%3D%2216.5%22%20r%3D%221.8%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2217%22%20cy%3D%2216.5%22%20r%3D%221.8%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E")}
-#b-foot kbd{display:none}
+@media (max-aspect-ratio:1/1){.tl .cash .lbl{display:none}.tl .cash{padding:3px 9px}#cash{font-size:18px}#mpill{top:calc(var(--st) + 62px);left:auto;right:calc(var(--sr) + 12px);transform:none}.trRow{margin-bottom:24px}}   /* 세로 화면: 미션 한 줄은 토글 버튼 바로 아래 오른쪽 */   /* 세로 화면: 돈 상자를 줄여 미션 한 줄과 겹치지 않게 */
+/* 오른쪽 위: 차·사람 토글(지금 상태 쪽이 노랗게 켜짐) + 오른쪽에 화면 캡처 버튼 (시안 10, 2026-12-03) */
+.trRow{display:flex;align-items:center;gap:8px}
+#b-foot{position:relative;width:96px;height:44px;padding:0!important;display:flex;align-items:center;justify-content:space-around;border-radius:22px!important;background:var(--glass)!important;border:1px solid var(--line)!important;font-size:0!important}
+#b-foot span,#b-foot kbd{display:none}
+#b-foot .knob{position:absolute;top:3px;left:3px;width:44px;height:36px;border-radius:18px;background:var(--amber);transition:left .18s}
+#b-foot.walk .knob{left:47px}
+#b-foot .ic{position:relative;width:24px;height:24px;background:#fff;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;transition:background .18s}
+#b-foot .ic.car{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%2015.5v-3l2-4.5h14l2%204.5v3z%22%20fill%3D%22%23000%22%20fill-opacity%3D%22.25%22/%3E%3Cpath%20d%3D%22M6.5%208l1.5-3h8l1.5%203%22/%3E%3Ccircle%20cx%3D%227%22%20cy%3D%2216.5%22%20r%3D%221.8%22%20fill%3D%22%23000%22/%3E%3Ccircle%20cx%3D%2217%22%20cy%3D%2216.5%22%20r%3D%221.8%22%20fill%3D%22%23000%22/%3E%3C/svg%3E");background:#1a0716}
+#b-foot .ic.ped{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2215%22%20cy%3D%224%22%20r%3D%222.2%22%20fill%3D%22%23000%22%20stroke%3D%22none%22/%3E%3Cpath%20d%3D%22M13.5%207.5%2011%2013l3.5%202.5-1.5%205.5%22/%3E%3Cpath%20d%3D%22M11%2013l-3%203H4.5%22/%3E%3Cpath%20d%3D%22M12.5%208.5%209%2010l-2%202.5%22/%3E%3Cpath%20d%3D%22M13.5%208%2016%2011l3%20.5%22/%3E%3C/svg%3E")}
+#b-foot.walk .ic.car{background:#fff}#b-foot.walk .ic.ped{background:#1a0716}
+#b-shot{width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:50%;background:var(--glass);border:1px solid var(--line)}
+#b-shot i{width:22px;height:22px;background:#fff;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%208.5h4l1.6-2.5h6.8L17%208.5h4v11H3z%22/%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2213.5%22%20r%3D%223.6%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%208.5h4l1.6-2.5h6.8L17%208.5h4v11H3z%22/%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2213.5%22%20r%3D%223.6%22/%3E%3C/svg%3E") center/contain no-repeat}
+#shotFlash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:60}
+#shotFlash.on{animation:shotF .35s ease-out}@keyframes shotF{0%{opacity:.85}100%{opacity:0}}
 #topbar{display:none}
 /* 기어봉: 위로 올리면 D(앞으로), 아래로 내리면 R(브레이크, 멈추면 후진) */
 #t-hand,#t-brake{display:none!important}
@@ -642,7 +651,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const wrapA=a=>{if(!isFinite(a))return 0;if(a>Math.PI||a<-Math.PI)a-=Math.PI*2*Math.round(a/(Math.PI*2));return a};   // 값이 엉뚱해도 끝없이 돌지 않게
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 /* 도시 설정(cities/<도시>/city.js)으로 시작 화면 글자 채우기 */
-const VERSION='0.59';
+const VERSION='0.60';
 document.title='City Arcade: '+CITY.name;
 $('#ver').textContent=CITY.label+' · PROTOTYPE '+VERSION;$('#eyebrow').textContent=CITY.name+' stage';$('#goalTxt').textContent=$('#goalTop').textContent=fmt(CITY.goal);$('#blurb').textContent=CITY.blurb;$('#credit').textContent=CITY.credit;
 if(window.CITY_NOTE){const n=document.createElement('p');n.className='note';n.id='cityNote';n.textContent=window.CITY_NOTE;$('#start').before(n)}
@@ -3052,6 +3061,7 @@ addEventListener('keydown',e=>{
   if(e.code==='KeyM')toggleSound();
   if(e.code==='KeyR'&&running&&!onFoot)resetPlayer();
   if((e.code==='KeyF'||e.code==='KeyE'||e.code==='Enter')&&!e.repeat)toggleFoot();
+  if(e.code==='KeyC'&&!e.repeat&&running)takeShot();
 });
 addEventListener('keyup',e=>{keys[e.code]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
@@ -3157,7 +3167,22 @@ const LINES={
   goal:['Kay: Bags packed. Next city.']};
 const line=k=>pick(LINES[k],Math.random);
 const GOAL=CITY.goal;let goalDone=!!(trip&&trip.goal);
-$('.tr').prepend($('#b-foot'),$('#wx'));$('#hud').append($('#mpill'));   // 오른쪽 위: 내리기 아이콘, 날씨 / 맨 위 가운데: 미션 한 줄
+{const r=document.createElement('div');r.className='trRow';const f=$('#b-foot');f.insertAdjacentHTML('afterbegin','<i class="knob"></i><i class="ic car"></i><i class="ic ped"></i>');f.setAttribute('aria-label','Get out / Get in');
+ const c=document.createElement('button');c.id='b-shot';c.type='button';c.setAttribute('aria-label','Screenshot');c.innerHTML='<i></i>';r.append(f,c);$('.tr').prepend(r,$('#wx'));c.addEventListener('click',takeShot)}$('#hud').append($('#mpill'));   // 오른쪽 위: 내리기 아이콘, 날씨 / 맨 위 가운데: 미션 한 줄
+// 화면 캡처: 누르는 순간 한 번 더 그려서 바로 읽는다(버퍼 보존 옵션 없이). 안드로이드·PC는 PNG를 바로 내려받아 저장(안드로이드는 사진첩에 보임), 아이폰만 공유 창.
+function takeShot(){
+  try{renderer.render(scene,camera);const v=renderer.domElement,W=v.width,H=v.height;
+   const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(v,0,0);
+   const k=Math.min(W,H)/390,p=Math.round(14*k);g.font=`700 ${Math.round(13*k)}px Bungee, sans-serif`;g.textBaseline='bottom';g.shadowColor='rgba(0,0,0,.8)';g.shadowBlur=6*k;g.fillStyle='#fff';
+   g.fillText('CITY ARCADE · '+String(CITY.name).toUpperCase(),p,H-p);
+   const url=c.toDataURL('image/png'),bin=atob(url.split(',')[1]),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+   const name='city-arcade-'+CITY.id+'-'+new Date().toISOString().slice(0,19).replace(/[:T]/g,'')+'.png';
+   let fl=$('#shotFlash');if(!fl){fl=document.createElement('div');fl.id='shotFlash';document.body.append(fl)}fl.classList.remove('on');void fl.offsetWidth;fl.classList.add('on');
+   const file=typeof File==='function'?new File([u8],name,{type:'image/png'}):null;
+   const iOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);   // 아이폰은 웹에서 사진첩에 바로 넣을 길이 공유 창의 '이미지 저장'뿐
+   if(iOS&&file&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file]}).catch(()=>{});return}
+   const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();toast('Screenshot saved',name);
+  }catch(err){console.error(err);toast('Screenshot failed',String(err&&err.message||err).slice(0,60))}}
 const UI=1;
 const mini=$('#mini').getContext('2d');
 // 그래픽이 다시 살아났는데 무늬 재료가 비어 있으면(드문 경우) 페이지를 다시 불러온다
