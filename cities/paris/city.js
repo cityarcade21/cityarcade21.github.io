@@ -14,5 +14,9 @@ window.CITY={
   blurb:'Real streets of central Paris, from the Arc de Triomphe to Notre-Dame, live Paris time and weather.',
   credit:'Map data: IGN BD TOPO (roads, buildings, water), Etalab Open Licence 2.0',
   billboards:['PARIS','CAFÉ','LIVE','CINÉMA','JAZZ','TAXI','24H','MÉTRO'],
-  places:['the Marais','a Saint-Germain café','the Left Bank','Rue de Rivoli','Les Halles','a Montmartre studio','the Latin Quarter','Place Vendôme']
+  places:['the Marais','a Saint-Germain café','the Left Bank','Rue de Rivoli','Les Halles','a Montmartre studio','the Latin Quarter','Place Vendôme'],
+  // 시작 자리: 이 경위도에서 가장 가까운 이 이름의 차도(샹젤리제, 개선문 쪽). 시험용 주소 ?at=경도,위도로 바꿀 수 있다
+  start:{lon:2.2990,lat:48.8724,street:'Avenue des Champs Élysées'},
+  // 시작 화면 카메라가 도는 중심 [경도, 위도] (개선문)
+  titleCam:[2.29502,48.87378]
 };

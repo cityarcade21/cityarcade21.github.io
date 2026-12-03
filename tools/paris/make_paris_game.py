@@ -77,9 +77,8 @@ rep("'md-resume'", "'pd-resume'", 0)
 # VIEW 여백: 0.27부터 본판도 -110이라 바꿀 것 없음
 # 타임스스퀘어가 없으므로 멀리 치워 둔다(관련 기능이 모두 꺼진다)
 rep("return {x:x/n,z:z/n,z0,z1}})();", "return n?{x:x/n,z:z/n,z0,z1}:{x:1e6,z:1e6,z0:1e6,z1:1e6}})();")
-# 경위도 -> 게임 좌표(m)
-rep("const MT=window.CITY_MAP;",
-    "const MT=window.CITY_MAP;\nconst LL=(lon,lat)=>[(lon-MT.origin[0])*111320*Math.cos(MT.origin[1]*Math.PI/180),-(lat-MT.origin[1])*110574];")
+# 경위도 -> 게임 좌표(m): 엔진의 LL을 그대로 쓴다(ENGINE_PLAN 4단계, 파리는 map.js origin·rot 0이라 city.js에 geo가 없어도 됨)
+if "const LL=(()=>" not in s: sys.exit("엔진에 LL 함수가 없습니다(index.html). 엔진 4단계가 들어간 index.html로 돌리세요")
 # 칸 열쇠
 rep("const DEDGES=EDGES.filter(e=>e.drive), DNODES=NODES.filter(n=>n.de.length);",
     "const DEDGES=EDGES.filter(e=>e.drive), DNODES=NODES.filter(n=>n.de.length);\n"
@@ -400,12 +399,7 @@ if "class MinHeap" not in s:   # 본판(맨해튼 index.html)에 우선순위 �
 if "if(e0===e1)return [[act.x,act.z],[tx,tz]];" in s:   # 맨해튼판에서 고쳐지면(Dev 세션 5c3c309) 건너뛴다
     rep("if(e0===e1)return [[act.x,act.z],[tx,tz]];", "if(e0===e1)return {pts:[[act.x,act.z],[tx,tz]],chain:[]};")
 
-# ---------- 시작 자리: 샹젤리제, 개선문 쪽 ----------
-e7 = s[s.index("{const e7=DEDGES.filter(e=>e.name==='7 AVE')"):]
-e7 = e7[:e7.index("\n")]
-s = s.replace(e7, "{const AT=(new URLSearchParams(location.search).get('at')||'').split(',').map(Number),[sx,sz]=AT.length===2&&AT.every(isFinite)?LL(AT[0],AT[1]):LL(2.2990,48.8724),e7=DEDGES.filter(e=>(AT.length===2||e.name==='Avenue des Champs Élysées')&&e.len>30).sort((a,b)=>Math.hypot(a.mid.x-sx,a.mid.z-sz)-Math.hypot(b.mid.x-sx,b.mid.z-sz))[0]||DEDGES[0];")
-rep("camera.position.set(TSQ.x+Math.sin(a)*150,70,TSQ.z+Math.cos(a)*150);camera.lookAt(TSQ.x,10,TSQ.z);",
-    "const [ox,oz]=LL(2.29502,48.87378);camera.position.set(ox+Math.sin(a)*150,70,oz+Math.cos(a)*150);camera.lookAt(ox,10,oz);")
+# ---------- 시작 자리와 시작 화면 카메라: 엔진이 cities/paris/city.js의 start, titleCam을 읽는다(ENGINE_PLAN 7단계 일부). ?at=경도,위도도 엔진에 있음 ----------
 
 # 미니맵 거리 이름: 이미 쓴 이름과 가까우면 건너뛴다(개선문처럼 길이 한 점에 모이는 곳에서 겹치지 않게)
 rep("(isTouch&&!major(e)))continue;seen.add(e.name);n++;", "(isTouch&&!major(e)))continue;")
