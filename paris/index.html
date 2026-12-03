@@ -305,7 +305,7 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 </div>
 <div id="title" class="over">
   <div class="card">
-    <div class="eyebrow" id="eyebrow">MANHATTAN · PROTOTYPE 0.44</div>
+    <div class="eyebrow" id="eyebrow">MANHATTAN · PROTOTYPE 0.45</div>
     <h1>City Arcade</h1>
     <div class="sub">Drive the real city</div>
     <p class="tag">Kay and Jake are driving one old blue convertible around the world's cities. Every city pays for the next one: earn <span id="goalTxt">$20,000</span> here to move on. <span id="blurb">Real Midtown streets, live New York time and weather.</span> Drive to the dot on the minimap to start a job. Deliveries, door drop-offs, street races and police escapes take turns. Lose the cops and your wanted stars drop one by one.</p>
@@ -576,7 +576,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const wrapA=a=>{if(!isFinite(a))return 0;if(a>Math.PI||a<-Math.PI)a-=Math.PI*2*Math.round(a/(Math.PI*2));return a};   // 값이 엉뚱해도 끝없이 돌지 않게
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 /* 도시 설정(cities/<도시>/city.js)으로 시작 화면 글자 채우기 */
-const VERSION='0.44';
+const VERSION='0.45';
 document.title='City Arcade: '+CITY.name;
 $('#eyebrow').textContent=CITY.label+' · TEST BUILD · BASED ON '+VERSION;$('#goalTxt').textContent=fmt(CITY.goal);$('#blurb').textContent=CITY.blurb;$('#credit').textContent=CITY.credit;
 if(window.CITY_NOTE){const n=document.createElement('p');n.className='note';n.id='cityNote';n.textContent=window.CITY_NOTE;$('#start').before(n)}
@@ -610,7 +610,8 @@ const EDGES=MT.edges.map((r,k)=>{const A=NODES[r[0]],B=NODES[r[1]],pts=[[A.x,A.z
   const e={id:k,a:r[0],b:r[1],w:r[2]/10,hw:r[2]/20,ow:!!r[3],name:NAMES[r[4]],cls:r[5],drive:!!r[6],pts,cum,len:cum[cum.length-1]};
   A.e.push(e);B.e.push(e);if(e.drive){A.de.push(e);B.de.push(e)}return e});
 const DEDGES=EDGES.filter(e=>e.drive), DNODES=NODES.filter(n=>n.de.length);
-const TSZ=MT.tile/10,TKEY=(x,z)=>Math.floor(x/TSZ)+','+Math.floor(z/TSZ);
+// 칸 열쇠: map.js에 tile(칸 크기, 0.1m)이 있으면 길·교차로·공원 길에 칸 열쇠를 단다. 없으면(맨해튼) 모두 'all'
+const TSZ=MT.tile?MT.tile/10:0,TKEY=(x,z)=>TSZ?Math.floor(x/TSZ)+','+Math.floor(z/TSZ):'all';
 for(const e of EDGES){const m=edgeAt(e,e.len/2);e.mid=m;e.tk=TKEY(m.x,m.z)}for(const n of NODES)n.tk=TKEY(n.x,n.z);
 const DLEN=DEDGES.reduce((a,e)=>a+e.len,0);
 const polyOf=r=>{const o=[];for(let i=0;i<r.length;i+=2)o.push([r[i]/10,r[i+1]/10]);return o};
@@ -647,6 +648,7 @@ function roadDepth(Q,x,z,out){ // 가장 깊이 들어가 있는 도로 띠 기�
   out.d=best;out.nx=bx;out.nz=bz;out.e=be;return out;
 }
 // 건물 윤곽: 걷는 사람 충돌과 배치 판단용
+/* 건물 찾기 표(30m 칸). 칸 불러오기를 하는 도시는 칸이 들어오고 나갈 때 bldAdd·bldRemove로 더하고 뺀다(ENGINE_PLAN 5단계) */
 const BLD_H=new Map(),BLD_K=(i,j)=>(i+4000)*8000+(j+4000),BLD_E=[];
 function bldCells(b,f){const cell=30;for(let i=Math.floor((b.bb[0]-1)/cell);i<=Math.floor((b.bb[2]+1)/cell);i++)for(let j=Math.floor((b.bb[1]-1)/cell);j<=Math.floor((b.bb[3]+1)/cell);j++)f(BLD_K(i,j))}
 function bldAdd(b){let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(const p of b.pts){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1])}b.bb=[x0,z0,x1,z1];
@@ -682,7 +684,7 @@ const DPR=Math.min(window.devicePixelRatio||1,1.5);
 renderer.setPixelRatio(DPR);
 const aniso=Math.min(8,renderer.capabilities.getMaxAnisotropy());
 const scene=new THREE.Scene();
-let CUR=scene,CURK=null;
+let CUR=scene,CURK=null;   // 물체를 붙일 곳과 그 칸 열쇠. 칸 불러오기를 하는 도시는 칸을 만드는 동안 칸 그룹을 가리킨다. 아니면 늘 scene
 scene.background=new THREE.Color(0x2a1a4a);
 scene.fog=new THREE.Fog(0x4a2f62,70,330);
 const camera=new THREE.PerspectiveCamera(62,1,0.5,1600);
