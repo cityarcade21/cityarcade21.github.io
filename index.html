@@ -341,7 +341,7 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
    READY에 있는 도시만 연다. 아직 엔진이 못 여는 도시(파리 등)는 맨해튼을 열고 시작 화면에 안내를 띄운다.
    document.write로 넣어야 아래 엔진 스크립트보다 먼저, 순서대로 읽힌다 */
 (function(){
-  const READY=['manhattan'],SOON=['paris'];   // SOON: 만드는 중인 도시. 그 밖의 이름은 말없이 맨해튼
+  const READY=['manhattan','seoul'],SOON=['paris'];   // SOON: 만드는 중인 도시. 그 밖의 이름은 말없이 맨해튼
   let id='manhattan';
   try{const q=(new URLSearchParams(location.search).get('city')||'').toLowerCase().replace(/[^a-z0-9-]/g,'');
     if(q&&READY.includes(q))id=q;
@@ -680,7 +680,7 @@ function plainOf(m){let p=_plain.get(m);if(p)return p;   // 창문 그림의 평
 function addFar(obj,cx,cz,r,fog){FAR_CULL.push({obj,cx,cz,r,fog});obj.frustumCulled=false}
 function cullFar(cam){_fm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);_fr.setFromProjectionMatrix(_fm);
   for(const c of FAR_CULL){const d0=Math.hypot(cam.position.x-c.cx,cam.position.z-c.cz),d=d0-c.r;c.obj.visible=(c.lod===1?d0<c.r+140:c.lod===2?d0>=c.r+140:true)&&d<(c.fog?scene.fog.far+30:FAR_D)&&_fr.intersectsSphere(_fs.set(_fs.center.set(c.cx,20,c.cz),c.r+30))}}
-const ST_NAME=n=>n==='AVE OF THE AMERICAS'?'6 Av':n.split(' ').map(w=>w==='AVE'?'Av':w==='ST'?'St':/^[0-9]/.test(w)||w.length===1?w:w[0]+w.slice(1).toLowerCase()).join(' ');
+const ST_NAME=n=>!n?'':n==='AVE OF THE AMERICAS'?'6 Av':n.split(' ').map(w=>w==='AVE'?'Av':w==='ST'?'St':/^[0-9]/.test(w)||w.length===1?w:w[0]+w.slice(1).toLowerCase()).join(' ');
 
 /* ---------- 렌더러 ---------- */
 let renderer;
@@ -1248,13 +1248,17 @@ for(const lm of LANDMARKS){
 const steams=[];
 {
   // 거리 이름 표지판: 모든 이름을 그림 한 장에 모아 재질 하나로 (그리는 횟수 줄이기)
-  const SN=[...new Set(DEDGES.map(e=>e.name))],cols=4,rows=Math.ceil(SN.length/cols),AH=Math.pow(2,Math.ceil(Math.log2(rows*64)));
-  const [ac,ax]=cnv(1024,AH);SN.forEach((name,i)=>{const ox=(i%cols)*256,oy=Math.floor(i/cols)*64;
-    ax.fillStyle='#0b6b3a';ax.fillRect(ox,oy,256,64);ax.strokeStyle='#fff';ax.lineWidth=4;ax.strokeRect(ox+4,oy+4,248,56);
-    ax.fillStyle='#fff';ax.font='bold 34px Arial,sans-serif';ax.textAlign='center';ax.textBaseline='middle';ax.fillText(ST_NAME(name),ox+128,oy+34,232)});
-  const signAtlas=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(ac),side:THREE.DoubleSide});
-  const signG=name=>{const i=Math.max(0,SN.indexOf(name)),g=new THREE.PlaneGeometry(2.3,.58),uv=g.attributes.uv,u0=(i%cols)/cols,v1=1-Math.floor(i/cols)*64/AH,v0=v1-64/AH;
-    for(let k=0;k<uv.count;k++)uv.setXY(k,u0+uv.getX(k)/cols,v0+uv.getY(k)*(v1-v0));return g};
+  // 표지판에 실제로 쓰인 이름만 담는다(길 이름이 많은 도시에서 그림이 휴대폰 한도 4096px을 넘지 않게). 그림과 uv는 표지판을 다 세운 뒤 채운다
+  const SN=[],SNI=new Map(),SGS=[],cols=4;
+  const signAtlas=new THREE.MeshBasicMaterial({side:THREE.DoubleSide});
+  const signG=name=>{let i=SNI.get(name);if(i===undefined){i=SN.length;SN.push(name);SNI.set(name,i)}const g=new THREE.PlaneGeometry(2.3,.58);SGS.push([g,i]);return g};
+  const signDraw=()=>{const rows=Math.max(1,Math.ceil(SN.length/cols)),AH=Math.pow(2,Math.ceil(Math.log2(rows*64)));
+    const [ac,ax]=cnv(1024,AH);SN.forEach((name,i)=>{const ox=(i%cols)*256,oy=Math.floor(i/cols)*64;
+      ax.fillStyle='#0b6b3a';ax.fillRect(ox,oy,256,64);ax.strokeStyle='#fff';ax.lineWidth=4;ax.strokeRect(ox+4,oy+4,248,56);
+      ax.fillStyle='#fff';ax.font='bold 34px Arial,sans-serif';ax.textAlign='center';ax.textBaseline='middle';ax.fillText(ST_NAME(name),ox+128,oy+34,232)});
+    signAtlas.map=new THREE.CanvasTexture(ac);signAtlas.needsUpdate=true;
+    for(const [g,i] of SGS){const uv=g.attributes.uv,u0=(i%cols)/cols,v1=1-Math.floor(i/cols)*64/AH,v0=v1-64/AH;
+      for(let k=0;k<uv.count;k++)uv.setXY(k,u0+uv.getX(k)/cols,v0+uv.getY(k)*(v1-v0));uv.needsUpdate=true}};
   const B=c=>new THREE.MeshBasicMaterial({color:c}),L=(c,e)=>new THREE.MeshLambertMaterial({color:c,emissive:e||0});
   const pole=L(0x2c2635),dark=L(0x111016),lit={r:B(0xff3b30),g:B(0x38e07b),a:B(0xffb020)},dim={r:B(0x3a1512),g:B(0x123a22),a:B(0x3a2a10)};
   const hyd=L(0xc8281e,0x3a0a08),sub=L(0x1f6b45,0x06180f),globe=B(0xa8ffc0),hole=L(0x0c0a10);
@@ -1269,7 +1273,7 @@ const steams=[];
       ok=roadDepth(ROAD_Q,px,pz,_road).d<-.2&&!inBuilding(px,pz,.3)&&px>VIEW.x0&&pz>VIEW.z0}
     if(!ok)continue;
     add(new THREE.CylinderGeometry(.09,.11,5.6,8),pole,px,2.8,pz);
-    add(signG(eh.name),signAtlas,px,5.05,pz,0);add(signG(ev.name),signAtlas,px,4.42,pz,Math.PI/2);
+    if(eh.name)add(signG(eh.name),signAtlas,px,5.05,pz,0);if(ev.name)add(signG(ev.name),signAtlas,px,4.42,pz,Math.PI/2);   // 이름 없는 길은 표지판 없이
     const ax=px-sx*2.6;add(new THREE.BoxGeometry(2.6,.1,.1),pole,px-sx*1.3,5.45,pz);add(new THREE.BoxGeometry(.36,1.05,.36),dark,ax,5,pz);
     const go=q%2===0;for(const f of [-1,1]){add(bulb,go?dim.r:lit.r,ax,5.32,pz+f*.19);add(bulb,dim.a,ax,5,pz+f*.19);add(bulb,go?lit.g:dim.g,ax,4.68,pz+f*.19)}
     const hx=px-sx*0,hz=pz-sz*3.2;if(!inBuilding(hx,hz,.3)&&roadDepth(ROAD_Q,hx,hz,_road).d<-.2){add(new THREE.CylinderGeometry(.15,.19,.62,8),hyd,hx,.31,hz);add(new THREE.SphereGeometry(.16,8,6),hyd,hx,.66,hz)}
@@ -1280,6 +1284,7 @@ const steams=[];
         add(new THREE.BoxGeometry(1.82,1.05,.12),sub,ux,.52,uz+sz*1.7);add(new THREE.BoxGeometry(1.6,.02,3.2),hole,ux,.03,uz);
         for(const e of [-.85,.85]){add(new THREE.CylinderGeometry(.04,.04,1.5,6),sub,ux+e,1.45,uz-sz*1.7);add(new THREE.SphereGeometry(.2,10,8),globe,ux+e,2.3,uz-sz*1.7)}}}
   }
+  signDraw();
   for(let k=0;k<26;k++){   // 맨홀과 증기
     const e=pick(DEDGES);if(e.len<40)continue;const p=edgeAt(e,rr(15,e.len-15)),o=rr(-e.hw*.5,e.hw*.5),mx=p.x-p.dz*o,mz=p.z+p.dx*o;
     add(new THREE.CylinderGeometry(.55,.55,.02,14),hole,mx,.05,mz);
@@ -3029,7 +3034,7 @@ function drawMini(){
   {const seen=new Set(),cand=[];for(const e of DEDGES){const s0=projS(e,act.x,act.z),p=edgeAt(e,clamp(s0,0,e.len)),d=Math.hypot(p.x-act.x,p.z-act.z);if(d<130)cand.push([d,e,p])}
    cand.sort((a,b)=>a[0]-b[0]);mini.font=isTouch?'700 18px Arial,sans-serif':'700 21px Arial,sans-serif';mini.textAlign='center';mini.textBaseline='middle';let n=0;   // PC는 크게, 휴대폰은 주요 도로만
    const major=e=>e.cls<=1||/^(W|E) (42|57|59|65|72) ST$|CENTRAL PARK|TRANSVERSE/.test(e.name);
-   for(const [d,e,p] of cand){if(seen.has(e.name)||n>=(isTouch?4:6)||(isTouch&&!major(e)))continue;seen.add(e.name);n++;
+   for(const [d,e,p] of cand){if(!e.name||seen.has(e.name)||n>=(isTouch?4:6)||(isTouch&&!major(e)))continue;seen.add(e.name);n++;
      const off=Math.min(45,e.len/2),s1=clamp(projS(e,act.x,act.z)+(d<8?off:0),0,e.len),q=edgeAt(e,s1),[x,y]=P2(q.x,q.z),[x2,y2]=P2(q.x+q.dx,q.z+q.dz);let ang=Math.atan2(y2-y,x2-x);if(ang>Math.PI/2)ang-=Math.PI;if(ang<-Math.PI/2)ang+=Math.PI;
      if(Math.hypot(x-C,y-C)>C-24)continue;mini.save();mini.translate(x,y);mini.rotate(ang);mini.lineWidth=5;mini.strokeStyle='rgba(10,6,18,.9)';const t=ST_NAME(e.name);mini.strokeText(t,0,0);mini.fillStyle='#d8d0e8';mini.fillText(t,0,0);mini.restore()}}
   mini.restore();
