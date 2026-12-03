@@ -15,6 +15,19 @@ window.CITY={
   credit:'Map data: © OpenStreetMap contributors (ODbL)',
   billboards:['SEOUL','K-POP','LIVE','CAFE','24H','KARAOKE','TAXI','NOODLES'],
   places:['Hongdae','a Seongsu cafe','Itaewon','Myeongdong','COEX','a Sinsa-dong boutique','Yeouido','Bukchon'],
+  // 거리 모양(엔진 STY). 상점 이름은 32개, 게임 글자는 영어
+  style:{
+    street:'blue',lights:'bar',subway:false,shopReach:14,
+    neon:['NORAEBANG','PC BANG','24H','HOF','SOJU','K-BBQ','CAFE','KARAOKE','CHICKEN','LIVE'],
+    shops:{
+      names:['CONVENIENCE 24','CHICKEN & BEER','TTEOKBOKKI','KIMBAP','K-BBQ','BAKERY','CAFE','PHARMACY','PHONE SHOP','COSMETICS','HAIR SALON','OPTICAL','BUNSIK','NOODLE HOUSE','DUMPLINGS','BUBBLE TEA',
+             'PC BANG','NORAEBANG','SOJU BAR','BANK','DENTAL CLINIC','BOOKSTORE','SNEAKERS','ICE CREAM','BINGSU','PHOTO BOOTH','GIMBAP CAFE','DONKATSU','HOTTEOK','FRIED CHICKEN','STATIONERY','MART'],
+      bands:['#f4f1ea','#d7262e','#1f5fbf','#f2c230','#14945a','#ff7a1a','#101014','#e83e8c','#0aa5b8','#7b2fbf','#ffffff','#c2185b','#2a6fb0','#e8e2d0','#ff5a1f','#1a8f3c'],
+      fonts:['900 22px Arial,sans-serif','bold 23px "Helvetica Neue",Arial,sans-serif','900 21px "Arial Black",Arial,sans-serif','bold 22px Arial,sans-serif']
+    },
+    floorSigns:['DENTAL CLINIC','ENGLISH ACADEMY','PILATES','KARAOKE','PC BANG','HOF & PUB','DERMATOLOGY','MATH ACADEMY','CAFE','SCREEN GOLF','EYE CLINIC','LAW OFFICE','HAIR SHOP','BILLIARDS','YOGA','REAL ESTATE',
+                'KOREAN MEDICINE','STUDY CAFE','NAIL ART','PLASTIC SURGERY','BOXING GYM','PIANO SCHOOL','TAX OFFICE','INTERNAL MED','DANCE STUDIO','SPA','OPTICAL','BBQ','SOJU HOUSE','HOSTEL','PHOTO STUDIO','COIN KARAOKE']
+  },
   // 시작 자리: 강남역 북쪽 강남대로. 시험용 주소 ?at=경도,위도
   start:{lon:127.0272,lat:37.5000,street:'Gangnam-daero'},
   titleCam:[127.0276,37.4979],

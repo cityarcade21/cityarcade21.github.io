@@ -858,6 +858,11 @@ const grassMat=new THREE.MeshLambertMaterial({color:0x22402f,emissive:0x061008})
 const NEON=[0xff3ea5,0x3ff0ff,0xb26bff,0xffcf3f,0xff6a3d,0x4dff9a];
 const neonMats=NEON.map(c=>new THREE.MeshBasicMaterial({color:c}));
 const SIGNS=['DELI','PIZZA','OPEN 24','BAGELS','JAZZ','SUBWAY','DINER','BROADWAY','HOTEL','THEATER','BAR','NY SLICE','COFFEE','BODEGA'];
+/* 도시마다 다른 거리 모양(ENGINE_PLAN 9단계): city.js의 style. 없으면 맨해튼 모양
+   neon: 네온 간판 글자  shops{names(32개),bands,fonts}: 1층 상점 간판  shopReach: 상점을 붙일 건물 면과 차도 사이 최대 거리(m, 기본 7)
+   floorSigns: 위층 간판 이름(서울 상가 건물처럼 층마다 불 켜진 간판)  street:'blue': 파란 거리 이름판  lights:'bar': 길 위로 뻗은 가로형 신호등  subway:false: 지하철 입구 없음 */
+const STY=CITY.style||{};
+if(STY.neon)SIGNS.splice(0,SIGNS.length,...STY.neon);
 const signCache={};
 function signMat(text,color){
   const k=text+color;if(signCache[k])return signCache[k];
@@ -888,6 +893,7 @@ const SHOP_N=32,shopAtlas=(()=>{
     'SUSHI','TACOS','BAKERY','DRY CLEANING','SHOES','ELECTRONICS','HALAL GRILL','JEWELRY','FITNESS','SAVINGS BANK','HOTEL','THEATER TICKETS','SOUVENIRS','DONUTS','STEAKHOUSE','OPTICAL'];
   const bands=['#7a1f2b','#1f4d3a','#22366b','#6b4a1f','#3d2a66','#7a3a1f','#1f5560','#4a4a52','#b8202e','#0f7a4a','#d8a21c','#e8e2d0','#101014','#c2185b','#2a6fb0','#5d2a12'];
   const fonts=['900 19px "Arial Black",Impact,sans-serif','bold 21px Georgia,serif','bold 20px "Courier New",monospace','22px Impact,"Arial Black",sans-serif','italic bold 21px Georgia,serif','bold 19px Arial,sans-serif'];
+  if(STY.shops){const o=STY.shops;if(o.names)names.splice(0,o.names.length,...o.names);if(o.bands)bands.splice(0,bands.length,...o.bands);if(o.fonts)fonts.splice(0,fonts.length,...o.fonts)}
   const [c,x]=cnv(1024,1024);
   for(let k=0;k<SHOP_N;k++){const ox=(k%4)*256,oy=Math.floor(k/4)*128;x.save();x.translate(ox,oy);x.beginPath();x.rect(0,0,256,128);x.clip();
     const style=k%8===2?2:k%4===3?3:k%2,band=bands[(k*7+3)%bands.length],light=band==='#e8e2d0'||band==='#d8a21c',bh=[30,26,34,28][(k>>2)%4];
@@ -1037,6 +1043,17 @@ const _road={d:0,nx:0,nz:0,e:null};
 const facesRoad=(x,z,nx,nz,dist)=>roadDepth(ROAD_Q,x+nx*dist,z+nz*dist,_road).d>0;
 const nearTS=(x,z)=>{if(z<TSQ.z0-25||z>TSQ.z1+12)return false;for(const p of PLAZAS){if(p.name!=='BROADWAY')continue;for(let i=1;i<p.pts.length;i++){const a=p.pts[i-1],b=p.pts[i],dx=b[0]-a[0],dz=b[1]-a[1],L2=dx*dx+dz*dz||1;let t=((x-a[0])*dx+(z-a[1])*dz)/L2;t=t<0?0:t>1?1:t;if(Math.hypot(a[0]+dx*t-x,a[1]+dz*t-z)<48)return true}}return false};
 const placeOnFace=(o,mx,mz,nx,nz,out,y)=>{o.position.set(mx+nx*out,y,mz+nz*out);o.rotation.y=Math.atan2(nx,nz);scene.add(o);return o};
+// 위층 간판(style.floorSigns): 층마다 가로로 긴 불 켜진 간판을 한두 개씩. 그림 한 장(4×8칸)에 모은다
+const FLOOR_SIGN=STY.floorSigns&&(()=>{const L=STY.floorSigns.slice(0,32),[c,x]=cnv(1024,512);
+  const bg=['#f4f1ea','#d7262e','#1f5fbf','#f2c230','#14945a','#ff7a1a','#101014','#7b2fbf','#0aa5b8','#e83e8c'];
+  L.forEach((t,k)=>{const ox=(k%4)*256,oy=Math.floor(k/4)*64,b=bg[(k*3+1)%bg.length],lt=b==='#f4f1ea'||b==='#f2c230';
+    x.fillStyle=b;x.fillRect(ox,oy,256,64);x.fillStyle=lt?'rgba(0,0,0,.12)':'rgba(255,255,255,.16)';x.fillRect(ox,oy+56,256,8);
+    x.fillStyle=lt?(k%2?'#d7262e':'#16161c'):'#fff';x.font=(k%3?'900 36px':'bold 38px')+' Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(t,ox+128,oy+30,236)});
+  const m=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}),N=L.length;
+  const geo=(w,k)=>{const g=new THREE.PlaneGeometry(w,1.25),uv=g.attributes.uv,u0=(k%4)/4,v1=1-Math.floor(k/4)/8;for(let i=0;i<uv.count;i++)uv.setXY(i,u0+.001+uv.getX(i)*.248,v1-.125+.002+uv.getY(i)*.121);return g};
+  return {put(mx,mz,nx,nz,fw,h){const top=Math.min(h-1.6,5.4+3.4*4);
+    for(let y=5.4;y<=top;y+=3.4){if(R()<.18)continue;const n=fw>14&&R()<.6?2:1,w=Math.min(fw/n*.86,rr(5,9));
+      for(let q=0;q<n;q++){const off=n===1?rr(-1,1)*(fw/2-w/2)*.6:(q?1:-1)*fw/4;placeOnFace(new THREE.Mesh(geo(w,Math.floor(R()*N)),m),mx+nz*off,mz-nx*off,nx,nz,.12,y)}}}}})();
 const SPILL=[];
 let neonLeft=70;
 {
@@ -1055,9 +1072,10 @@ let neonLeft=70;
       u0=u1;
       // 도로 쪽 면이면 1층 상점과 차양
       if(L>=5&&h>=6){const mx=(a[0]+c[0])/2,mz=(a[1]+c[1])/2;
-        if(facesRoad(mx,mz,nx,nz,7)){
+        if(facesRoad(mx,mz,nx,nz,STY.shopReach||7)){
           const fw=L*.96,ns=Math.max(1,Math.round(fw/8.5)),sw=fw/ns,k0=Math.floor(R()*SHOP_N);SPILL.push([mx,mz,nx,nz,fw]);   // 밤에 상점 불빛이 보도에 번지는 자리
           for(let q=0;q<ns;q++){const k=R()<.25?k0:Math.floor(R()*SHOP_N),off=-fw/2+sw*(q+.5);placeOnFace(new THREE.Mesh(shopGeo(sw,k),shopAtlas),mx+nz*off,mz-nx*off,nx,nz,.07,1.85)}
+          if(FLOOR_SIGN&&h>=9&&fw>=6&&R()<.75)FLOOR_SIGN.put(mx,mz,nx,nz,fw,h);
           const aw=placeOnFace(new THREE.Mesh(palGeo(new THREE.BoxGeometry(fw*.94,.1,1.15),Math.floor(R()*6)),palMat),mx,mz,nx,nz,.55,3.85);aw.rotation.order='YXZ';aw.rotation.x=.3;
           if(nearTS(mx,mz)){   // 타임스스퀘어: 벽을 덮는 전광판
             let y=5;const top=Math.min(h-1,72);while(y+5<top){const bh=rr(6,13),bw=Math.min(fw*rr(.7,1),34);placeOnFace(new THREE.Mesh(new THREE.PlaneGeometry(bw,Math.min(bh,top-y)),pick(adMats)),mx,mz,nx,nz,.15,y+Math.min(bh,top-y)/2);y+=bh+rr(.4,1.8)}
@@ -1254,7 +1272,7 @@ const steams=[];
   const signG=name=>{let i=SNI.get(name);if(i===undefined){i=SN.length;SN.push(name);SNI.set(name,i)}const g=new THREE.PlaneGeometry(2.3,.58);SGS.push([g,i]);return g};
   const signDraw=()=>{const rows=Math.max(1,Math.ceil(SN.length/cols)),AH=Math.pow(2,Math.ceil(Math.log2(rows*64)));
     const [ac,ax]=cnv(1024,AH);SN.forEach((name,i)=>{const ox=(i%cols)*256,oy=Math.floor(i/cols)*64;
-      ax.fillStyle='#0b6b3a';ax.fillRect(ox,oy,256,64);ax.strokeStyle='#fff';ax.lineWidth=4;ax.strokeRect(ox+4,oy+4,248,56);
+      ax.fillStyle=STY.street==='blue'?'#1b4f9c':'#0b6b3a';ax.fillRect(ox,oy,256,64);ax.strokeStyle='#fff';ax.lineWidth=STY.street==='blue'?2.5:4;ax.strokeRect(ox+4,oy+4,248,56);
       ax.fillStyle='#fff';ax.font='bold 34px Arial,sans-serif';ax.textAlign='center';ax.textBaseline='middle';ax.fillText(ST_NAME(name),ox+128,oy+34,232)});
     signAtlas.map=new THREE.CanvasTexture(ac);signAtlas.needsUpdate=true;
     for(const [g,i] of SGS){const uv=g.attributes.uv,u0=(i%cols)/cols,v1=1-Math.floor(i/cols)*64/AH,v0=v1-64/AH;
@@ -1274,10 +1292,15 @@ const steams=[];
     if(!ok)continue;
     add(new THREE.CylinderGeometry(.09,.11,5.6,8),pole,px,2.8,pz);
     if(eh.name)add(signG(eh.name),signAtlas,px,5.05,pz,0);if(ev.name)add(signG(ev.name),signAtlas,px,4.42,pz,Math.PI/2);   // 이름 없는 길은 표지판 없이
+    if(STY.lights==='bar'){   // 길 위로 뻗은 팔 끝에 가로로 긴 신호등(빨강, 노랑, 좌회전 화살표, 초록)
+      const go=q%2===0,al=Math.min(7,ev.hw*.75+1.1),ax=px-sx*al;add(new THREE.BoxGeometry(al,.14,.14),pole,px-sx*al/2,5.55,pz);add(new THREE.BoxGeometry(1.5,.4,.36),dark,ax,5.3,pz);
+      for(const f of [-1,1])[[go?dim.r:lit.r,-.54],[dim.a,-.18],[go?lit.g:dim.g,.18],[go?lit.g:dim.g,.54]].forEach(([m,o],i)=>{const b=add(bulb,m,ax+o*sx,5.3,pz+f*.19);if(i===2)b.scale.set(.75,.75,.75)})
+    }else{
     const ax=px-sx*2.6;add(new THREE.BoxGeometry(2.6,.1,.1),pole,px-sx*1.3,5.45,pz);add(new THREE.BoxGeometry(.36,1.05,.36),dark,ax,5,pz);
     const go=q%2===0;for(const f of [-1,1]){add(bulb,go?dim.r:lit.r,ax,5.32,pz+f*.19);add(bulb,dim.a,ax,5,pz+f*.19);add(bulb,go?lit.g:dim.g,ax,4.68,pz+f*.19)}
+    }
     const hx=px-sx*0,hz=pz-sz*3.2;if(!inBuilding(hx,hz,.3)&&roadDepth(ROAD_Q,hx,hz,_road).d<-.2){add(new THREE.CylinderGeometry(.15,.19,.62,8),hyd,hx,.31,hz);add(new THREE.SphereGeometry(.16,8,6),hyd,hx,.66,hz)}
-    if(q%4===0){   // 지하철 입구 (애비뉴 보도)
+    if(q%4===0&&STY.subway!==false){   // 지하철 입구 (애비뉴 보도)
       const ux=N0.x+sx*(ev.hw+2.6),uz=N0.z+sz*(eh.hw+9);
       if(!inBuilding(ux,uz,2)&&roadDepth(ROAD_Q,ux,uz,_road).d<-1.2){
         for(const e of [-.85,.85])add(new THREE.BoxGeometry(.12,1.05,3.4),sub,ux+e,.52,uz);
@@ -2984,6 +3007,7 @@ $('#view').addEventListener('webglcontextlost',e=>{e.preventDefault();toast('Gra
 $('#view').addEventListener('webglcontextrestored',()=>setTimeout(reloadKeep,200));
 /* ---------- 네비게이션: 목적지까지 가는 길(일방통행 지킴), 다음에 꺾을 곳 ---------- */
 const NAV={pts:null,t:0,txt:'',key:''};
+const MM_PL=[];   // 미니맵 거리 이름: 이미 쓴 이름 자리(겹치지 않게, 파리판에서 가져옴)
 function navRoute(tx,tz){
   const q0=roadDepth(EDGE_Q,act.x,act.z,{}),q1=roadDepth(EDGE_Q,tx,tz,{});if(!q0.e||!q1.e)return null;
   const e0=q0.e,s0=projS(e0,act.x,act.z),e1=q1.e,s1=projS(e1,tx,tz);
@@ -3031,12 +3055,12 @@ function drawMini(){
   mini.save();mini.beginPath();mini.arc(C,C,C-2,0,7);mini.clip();
   if(NAV.pts){mini.lineJoin='round';mini.lineCap='round';for(const [w,c] of [[13,'rgba(63,240,255,.25)'],[7,'#3ff0ff']]){mini.strokeStyle=c;mini.lineWidth=w;mini.beginPath();NAV.pts.forEach((q,i)=>{const [x,y]=P2(q[0],q[1]);i?mini.lineTo(x,y):mini.moveTo(x,y)});mini.stroke()}}   // 가는 길
   // 길 이름: 가까운 길부터, 같은 이름은 한 번만, 길 방향을 따라 (거꾸로 서지 않게)
-  {const seen=new Set(),cand=[];for(const e of DEDGES){const s0=projS(e,act.x,act.z),p=edgeAt(e,clamp(s0,0,e.len)),d=Math.hypot(p.x-act.x,p.z-act.z);if(d<130)cand.push([d,e,p])}
+  {const seen=new Set(),cand=[];MM_PL.length=0;for(const e of DEDGES){const s0=projS(e,act.x,act.z),p=edgeAt(e,clamp(s0,0,e.len)),d=Math.hypot(p.x-act.x,p.z-act.z);if(d<130)cand.push([d,e,p])}
    cand.sort((a,b)=>a[0]-b[0]);mini.font=isTouch?'700 18px Arial,sans-serif':'700 21px Arial,sans-serif';mini.textAlign='center';mini.textBaseline='middle';let n=0;   // PC는 크게, 휴대폰은 주요 도로만
    const major=e=>e.cls<=1||/^(W|E) (42|57|59|65|72) ST$|CENTRAL PARK|TRANSVERSE/.test(e.name);
-   for(const [d,e,p] of cand){if(!e.name||seen.has(e.name)||n>=(isTouch?4:6)||(isTouch&&!major(e)))continue;seen.add(e.name);n++;
+   for(const [d,e,p] of cand){if(!e.name||seen.has(e.name)||n>=(isTouch?4:6)||(isTouch&&!major(e)))continue;
      const off=Math.min(45,e.len/2),s1=clamp(projS(e,act.x,act.z)+(d<8?off:0),0,e.len),q=edgeAt(e,s1),[x,y]=P2(q.x,q.z),[x2,y2]=P2(q.x+q.dx,q.z+q.dz);let ang=Math.atan2(y2-y,x2-x);if(ang>Math.PI/2)ang-=Math.PI;if(ang<-Math.PI/2)ang+=Math.PI;
-     if(Math.hypot(x-C,y-C)>C-24)continue;mini.save();mini.translate(x,y);mini.rotate(ang);mini.lineWidth=5;mini.strokeStyle='rgba(10,6,18,.9)';const t=ST_NAME(e.name);mini.strokeText(t,0,0);mini.fillStyle='#d8d0e8';mini.fillText(t,0,0);mini.restore()}}
+     const tw=mini.measureText(ST_NAME(e.name)).width;if(Math.hypot(x-C,y-C)>C-24||MM_PL.some(q=>Math.hypot(q[0]-x,q[1]-y)<(q[2]+tw)*.5+14))continue;MM_PL.push([x,y,tw]);seen.add(e.name);n++;mini.save();mini.translate(x,y);mini.rotate(ang);mini.lineWidth=5;mini.strokeStyle='rgba(10,6,18,.9)';const t=ST_NAME(e.name);mini.strokeText(t,0,0);mini.fillStyle='#d8d0e8';mini.fillText(t,0,0);mini.restore()}}
   mini.restore();
   const blink=(elapsed*4|0)%2;
   for(const p of police)dot(p.x,p.z,blink?'#ff3b55':'#4a7dff',6,false);
