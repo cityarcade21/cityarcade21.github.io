@@ -319,9 +319,18 @@ function bannerInit(){const st=document.createElement('style');st.textContent=`
 function bannerShow(a,b,t,cls){if(!BN)return;const html=a+(b?'<small>'+b+'</small>':'');if(BN.html!==html){BN.html=html;BN.innerHTML=html}BN.className=cls||'';BN.t=Math.max(BN.t,t);BN.style.opacity=1}
 function bannerStep(dt){if(!BN||BN.t<=0)return;BN.t-=dt;if(BN.t<=0)BN.style.opacity=0}
 
+// ---------- 시골길 가로등 끄기: 엔진 가로등(기둥·등·빛 웅덩이 InstancedMesh) 가운데 마을 밖 것은 크기 0으로 (엔진은 그대로) ----------
+function ruralLamps(X){const THREE=X.THREE,M=new THREE.Matrix4(),P=new THREE.Vector3(),Z=new THREE.Matrix4().makeScale(0,0,0);let off=0,keep=0;
+  const isLamp=m=>{const c=m.material&&m.material.color&&m.material.color.getHex();return c===0x2c2635&&m.geometry.type==='CylinderGeometry'||c===0xffe2b8||c===0xff9a5c&&m.material.blending===THREE.AdditiveBlending};
+  X.scene.traverse(m=>{if(!m.isInstancedMesh||!isLamp(m))return;
+    for(let i=0;i<m.count;i++){m.getMatrixAt(i,M);P.setFromMatrixPosition(M);if(Math.hypot(P.x,P.z)>TOWN_R+60){m.setMatrixAt(i,Z);off++}else keep++}
+    m.instanceMatrix.needsUpdate=true});
+  CX.lamps={off,keep}}
+
 // ---------- 엔진이 부르는 자리 ----------
 CX.init=X=>{XA=X;const THREE=X.THREE;
   if(X.GROUND.walk)X.GROUND.walk.visible=false;   // 보도 바닥 대신 땅 그물
+  ruralLamps(X);
   terrainInit(X);seaInit(X);auroraInit(THREE);SAMPLES=roadSamples(X);polesInit(X);signsInit(X);sheepInit(X);bannerInit();
   // 교회 둔덕: 가운데는 평평하고 가장자리로 부드럽게 내려간다(길 쪽은 길 2m 앞에서 끝)
   for(const c of CX.churches){const M=c.mound,pos=[],col=[],idx=[],NR=8,NA=40,cc=new THREE.Color('#4f6338');
@@ -335,7 +344,7 @@ CX.init=X=>{XA=X;const THREE=X.THREE;
   // 교회 밤 불빛
   for(const c of CX.churches){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:X.texGlow,color:0xffd9a0,transparent:true,opacity:.35,depthWrite:false}));sp.position.set(c.x,c.y+5,c.z);sp.scale.set(22,16,1);X.scene.add(sp);c.glow=sp}
   window.__vik={get kp(){return AUR.kp},get aurora(){return AUR.level},get sheep(){return {state:SH.state,n:SH.flock?SH.flock.count:0,hit:SH.hit,field:CX.fieldSheep,at:SH.state==='cross'?[Math.round(SH.cx),Math.round(SH.cz)]:null}},get wind(){return {w:windMS(),dir:X.ENV.wind&&X.ENV.wind.d,push:WD.push||0}},
-    poles:()=>CX.poles,signs:()=>CX.signs,stacks:()=>CX.stacks,churches:()=>CX.churches.map(c=>({id:c.id,x:Math.round(c.x),z:Math.round(c.z),y:+c.y.toFixed(1)})),sun:h=>sunAt(h??X.localHour()),skyHour:h=>CX.skyHour(h),tH,spawnSheep:()=>{SH.cd=0;SH.state='wait'},seeSign:i=>{const g=CX.signs[i];WARP=[g.rx-g.fx*30,g.rz-g.fz*30,Math.PI-Math.atan2(g.fx,g.fz)]},warp:(lo,la,deg)=>{const [x,z]=X.LL(lo,la);WARP=[x,z,(deg||0)*D2R]}}};   // warp: 시험용(차를 경위도로 옮김, 방향 도: 0 북 90 동)
+    poles:()=>CX.poles,signs:()=>CX.signs,lamps:()=>CX.lamps,stacks:()=>CX.stacks,churches:()=>CX.churches.map(c=>({id:c.id,x:Math.round(c.x),z:Math.round(c.z),y:+c.y.toFixed(1)})),sun:h=>sunAt(h??X.localHour()),skyHour:h=>CX.skyHour(h),tH,spawnSheep:()=>{SH.cd=0;SH.state='wait'},seeSign:i=>{const g=CX.signs[i];WARP=[g.rx-g.fx*30,g.rz-g.fz*30,Math.PI-Math.atan2(g.fx,g.fz)]},warp:(lo,la,deg)=>{const [x,z]=X.LL(lo,la);WARP=[x,z,(deg||0)*D2R]}}};   // warp: 시험용(차를 경위도로 옮김, 방향 도: 0 북 90 동)
 // 집 재질은 건물보다 먼저 있어야 한다: 엔진은 건물을 init보다 먼저 만든다 → 첫 building 호출 때 만든다
 const _b=CX.building;CX.building=(b,X)=>{if(!HB){XA=XA||X;const m=houseMats(X);HB={w:{p:[],n:[],c:[],u:[]},r:{p:[],n:[],c:[],u:[]},m};CX.tiledMats=[m.wall];
   CX.bigMats=[X.windowMat('#d8d8d2',X.WARM,.35,41),X.windowMat('#b9bdbf',X.WARM,.3,42),X.windowMat('#e8e4da',X.MIX,.32,43)];CX.flatRoof=new X.THREE.MeshLambertMaterial({color:0x3a3e44});CX.tiledMats.push(...CX.bigMats)}
