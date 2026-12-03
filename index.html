@@ -1515,7 +1515,8 @@ if(TC.K){CUR=SCN;yield 'props';CUR=TC.G;CURK=TC.K}
     if(!ok)continue;
     add(new THREE.CylinderGeometry(.09,.11,5.6,8),pole,px,2.8,pz);
     if(eh.name)add(signG(eh.name),signAtlas,px,5.05,pz,0);if(ev.name)add(signG(ev.name),signAtlas,px,4.42,pz,Math.PI/2);   // 이름 없는 길은 표지판 없이
-    if(STY.lights==='bar'){   // 길 위로 뻗은 팔 끝에 가로로 긴 신호등(빨강, 노랑, 좌회전 화살표, 초록)
+    if(STY.lights==='none'){}   // 신호등 없음: 거리 이름판 기둥만(엘 찰텐 마을)
+    else if(STY.lights==='bar'){   // 길 위로 뻗은 팔 끝에 가로로 긴 신호등(빨강, 노랑, 좌회전 화살표, 초록)
       const go=q%2===0,al=Math.min(7,ev.hw*.75+1.1),ax=px-sx*al;add(new THREE.BoxGeometry(al,.14,.14),pole,px-sx*al/2,5.55,pz);add(new THREE.BoxGeometry(1.5,.4,.36),dark,ax,5.3,pz);
       for(const f of [-1,1])[[go?dim.r:lit.r,-.54],[dim.a,-.18],[go?lit.g:dim.g,.18],[go?lit.g:dim.g,.54]].forEach(([m,o],i)=>{const b=add(bulb,m,ax+o*sx,5.3,pz+f*.19);if(i===2)b.scale.set(.75,.75,.75)})
     }else{
