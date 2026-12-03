@@ -186,6 +186,9 @@ function* metroProps(TC,A,X){if(!MM||!X)return;const THREE=X.THREE,TR=TC.TR,plat
 CX.mini=(ctx,P2,C,act)=>{ctx.font='900 15px Arial,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
   for(const m of MET_MM){if(Math.abs(m.x-act.x)>200||Math.abs(m.z-act.z)>200)continue;const [x,y]=P2(m.x,m.z);if(Math.hypot(x-C,y-C)>C-14)continue;
     ctx.fillStyle='#1b2f6b';ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x,y,11,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#fff';ctx.fillText('M',x,y+.5)}};
-CX.locExtra=(x,z)=>{let b=null,bd=60;for(const m of MET){const d=Math.hypot(m.x-x,m.z-z);if(d<bd){bd=d;b=m}}return b?' · Ⓜ '+b.n:''};
+// 위치 표시용 역 이름 줄이기(2026-12-03 사용자 선택): 18자 넘고 ' - '로 나뉘면 앞부분만 (Palais Royal - Musée du Louvre → Palais Royal). 이름판은 그대로 전체
+const MSH=n=>n.length>18&&/ [-–—] /.test(n)?n.split(/ [-–—] /)[0]:n,MSHN={};for(const n of new Set(METRO.n)){const k=MSH(n);MSHN[k]=(MSHN[k]||0)+1}
+const MSHORT=n=>{const k=MSH(n);return MSHN[k]>1&&k!==n?n:k};   // 줄인 이름이 다른 역과 겹치면(Boulogne, Michel-Ange) 전체 이름
+CX.locExtra=(x,z)=>{let b=null,bd=60;for(const m of MET){const d=Math.hypot(m.x-x,m.z-z);if(d<bd){bd=d;b=m}}return b?' · Ⓜ '+MSHORT(b.n):''};
 {const p0=CX.props;let XX=null;const i0=CX.init;CX.init=X=>{i0(X);XX=X;metroInit(X)};CX.props=function*(TC,A){yield* p0(TC,A);yield* metroProps(TC,A,XX)}}
 return CX})();
