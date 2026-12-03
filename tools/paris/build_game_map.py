@@ -1,6 +1,6 @@
-"""파리 중심부 BD TOPO -> 게임 지도 (paris/paris.js + paris/tiles/*.json)
-사용: python3 build_game_map.py 받은폴더 저장소/paris
-- paris.js: 맨해튼 midtown.js와 같은 꼴(names, nodes, edges, plaza, park, box, curb)에 water, tiles, eiffel을 더한다. 좌표 0.1m 정수, x 동쪽, z 남쪽(북쪽이 -z), 돌리지 않음
+"""파리 중심부 BD TOPO -> 게임 지도 (cities/paris/map.js + cities/paris/tiles/*.json). 사용: build_game_map.py 받은폴더 cities/paris
+- 지도 파일은 map.js(window.CITY_MAP), 도시 설정은 손으로 쓴 city.js
+- map.js: 맨해튼 cities/manhattan/map.js와 같은 꼴(names, nodes, edges, plaza, park, box, curb)에 water, tiles, eiffel을 더한다. 좌표 0.1m 정수, x 동쪽, z 남쪽(북쪽이 -z), 돌리지 않음
 - tiles/t_i_j.json: 500m 칸마다 건물 [높이(0.1m), 종류, x0,z0,x1,z1,...] 과 녹지 [x0,z0,...]
 """
 import json,glob,math,collections,os,sys
@@ -140,7 +140,7 @@ for (i,j),t in tiles.items():
 D={'origin':[lon0,lat0],'rot':0,'box':[BX0,BZ0,BX1,BZ1],'curb':[BX0-60,BZ0-60,BX1+60,BZ1+60],'names':names,
    'nodes':[v for q in nodes for v in q],'edges':edges,'plaza':plaza,'park':park,'bld':[],
    'water':water,'tile':T,'tiles':idx,'eiffel':list(E0)}
-js='/* 파리 중심부 실제 지도 (개선문·에펠탑 ~ 루브르·노트르담). 출처: IGN BD TOPO (Etalab 2.0). 좌표 단위 0.1m, 북쪽이 -z. 건물은 tiles/ 칸 파일 */\nwindow.MIDTOWN='+json.dumps(D,separators=(',',':'),ensure_ascii=False)+';\n'
-open(OUT+'/paris.js','w').write(js)
+js='/* 파리 중심부 실제 지도 (개선문·에펠탑 ~ 루브르·노트르담). 출처: IGN BD TOPO (Etalab 2.0). 좌표 단위 0.1m, 북쪽이 -z. 건물은 tiles/ 칸 파일 */\nwindow.CITY_MAP='+json.dumps(D,separators=(',',':'),ensure_ascii=False)+';\n'
+open(OUT+'/map.js','w').write(js)
 de=[e for e in edges if e[6]]
-print('nodes',len(nodes),'edges',len(edges),'drive',len(de),'park paths',len(park),'names',len(names),'tiles',len(idx),'paris.js KB',len(js)//1024)
+print('nodes',len(nodes),'edges',len(edges),'drive',len(de),'park paths',len(park),'names',len(names),'tiles',len(idx),'map.js KB',len(js)//1024)

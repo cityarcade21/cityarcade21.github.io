@@ -5,7 +5,7 @@
 바꿀 곳을 못 찾으면 멈추고 어느 부분인지 알려 준다(맨해튼 코드가 바뀌어 맞춰야 할 때).
 
 파리판에서 달라지는 것
-- 지도: paris/paris.js(도로 그래프 전체) + paris/tiles/(500m 칸마다 건물·녹지)
+- 지도: cities/paris/map.js(도로 그래프 전체) + cities/paris/tiles/(500m 칸마다 건물·녹지), 도시 설정 cities/paris/city.js
 - 도로 바닥, 건물, 가로수, 가로등, 거리 소품을 칸 단위로 만들고, 멀어지면 지운다
 - 미니맵: 차 주변 1.4km만 그림 한 장에 그리고, 300m 넘게 움직이면 다시 그린다
 - 다른 차·행인·미션 자리는 차 주변 450m 안의 도로에서 고른다
@@ -47,9 +47,6 @@ def sub(text, old, new, count=1):
     return text.replace(old, new)
 
 
-# ---------- 머리말, 파일 경로, 글자 ----------
-rep('content="An open world driving game: cruise, deliver, race and escape the police through real Midtown Manhattan in live New York time and weather"',
-    'content="An open world driving game through real central Paris, from the Arc de Triomphe to Notre-Dame, in live Paris time and weather"')
 def rx(pat, new, flags=0):
     """정규식으로 바꾼다(버전 숫자처럼 자주 바뀌는 곳)"""
     global s
@@ -59,32 +56,27 @@ def rx(pat, new, flags=0):
     s = s2
 
 
+# ---------- 머리말, 파일 경로, 글자 ----------
+# 도시마다 다른 글자·시간대·날씨 좌표·저장 키는 cities/paris/city.js(window.CITY)에 있다. 여기서는 경로만 바꾼다
+rx(r'content="An open world driving game[^"]*"', 'content="An open world driving game through real central Paris, from the Arc de Triomphe to Notre-Dame, in live Paris time and weather"')
 rx(r'<title>[^<]*</title>', '<title>City Arcade: Paris</title>')
-rx(r'<div class="eyebrow">MANHATTAN · PROTOTYPE ([0-9.]+)</div>', r'<div class="eyebrow">PARIS · TEST BUILD 0.2 · BASED ON \1</div>')
-rep('Real Midtown streets, live New York time and weather.', 'Real streets of central Paris, from the Arc de Triomphe to Notre-Dame, live Paris time and weather.')
-rx(r'Map data: NYC Open Data[^<]*', 'Map data: IGN BD TOPO (roads, buildings, water), Etalab Open Licence 2.0')
+# 버전 번호는 배포 세션만 붙인다: 번호는 건드리지 않고 '시험판'이라고만 표시
+rep("CITY.label+' · PROTOTYPE '+VERSION", "CITY.label+' · TEST BUILD · BASED ON '+VERSION")
 rep('<script src="lib/three.min.js"></script>', '<script src="../lib/three.min.js"></script>')
 rep('<script src="lib/GLTFLoader.js"></script>', '<script src="../lib/GLTFLoader.js"></script>')
-rx(r'<script src="midtown\.js(\?v=[0-9]+)?"></script>', '<script src="paris.js?v=2"></script>')
+rx(r'<script src="cities/manhattan/city\.js(\?v=[0-9]+)?"></script>', '<script src="../cities/paris/city.js?v=1"></script>')
+rx(r'<script src="cities/manhattan/map\.js(\?v=[0-9]+)?"></script>', '<script src="../cities/paris/map.js?v=1"></script>')
+rep("'sfx/", "'../sfx/", 0)
 rep("'solmare-best'", "'paris-best'", 0)
-rep("const TRIP_KEY='ca-trip-manhattan';", "const TRIP_KEY='ca-trip-paris';")
 rep("'md-resume'", "'pd-resume'", 0)
-rep("toast('Welcome to Manhattan',", "toast('Welcome to Paris',")
-rep("'Somebody is tearing through Midtown'", "'Somebody is tearing through the city'")
-rep("${ap} NYC${", "${ap} Paris${")
-
-# ---------- 파리 시간과 날씨 ----------
-rep("timeZone:'America/New_York'", "timeZone:'Europe/Paris'", 0)
-rep('latitude=40.7614&longitude=-73.9776', 'latitude=48.8640&longitude=2.3205')
-rep('timezone=America%2FNew_York', 'timezone=Europe%2FParis')
 
 # ---------- 도시 규격 ----------
 # VIEW 여백: 0.27부터 본판도 -110이라 바꿀 것 없음
 # 타임스스퀘어가 없으므로 멀리 치워 둔다(관련 기능이 모두 꺼진다)
 rep("return {x:x/n,z:z/n,z0,z1}})();", "return n?{x:x/n,z:z/n,z0,z1}:{x:1e6,z:1e6,z0:1e6,z1:1e6}})();")
 # 경위도 -> 게임 좌표(m)
-rep("const MT=window.MIDTOWN;",
-    "const MT=window.MIDTOWN;\nconst LL=(lon,lat)=>[(lon-MT.origin[0])*111320*Math.cos(MT.origin[1]*Math.PI/180),-(lat-MT.origin[1])*110574];")
+rep("const MT=window.CITY_MAP;",
+    "const MT=window.CITY_MAP;\nconst LL=(lon,lat)=>[(lon-MT.origin[0])*111320*Math.cos(MT.origin[1]*Math.PI/180),-(lat-MT.origin[1])*110574];")
 # 칸 열쇠
 rep("const DEDGES=EDGES.filter(e=>e.drive), DNODES=NODES.filter(n=>n.de.length);",
     "const DEDGES=EDGES.filter(e=>e.drive), DNODES=NODES.filter(n=>n.de.length);\n"
@@ -151,7 +143,7 @@ ground = sub(ground, "flatMesh(Y,lm(0xe9c46a),4);flatMesh(Wt,lm(0xd8d2d8),4);fla
 # 건물: 칸의 건물만, 파리 돌 벽과 아연 지붕, 옥상 물탱크 없음, 개선문
 building = sub(building, "let neonLeft=70;", "let neonLeft=3;")
 building = sub(building, "for(const b of BLDS){", "for(const b of TB){if(++YN%40===0){CUR=window.__scene;yield 'bld';CUR=G;CURK=K}if(b.code===3&&b.h>40){parisArch(b);continue}")
-building = sub(building, "const mat=b.lm&&b.lm.cathedral?stoneMat:b.lm&&b.lm.mat==='brick'?brickMats[0]:h<25?pick(brickMats):h>110&&R()<.6?pick(glassMats):pick(cityMats);",
+building = sub(building, "const mat=b.lm&&b.lm.dakota?dakotaMat:b.lm&&b.lm.cathedral?stoneMat:b.lm&&b.lm.mat==='brick'?brickMats[0]:h<25?pick(brickMats):h>110&&R()<.6?pick(glassMats):pick(cityMats);",
                "const mat=b.code===1||b.code===2?stoneMat:pick(parisMats);")
 building = sub(building, "const W=buf(mat),RF=buf(roofMat);", "const W=buf(mat),RF=buf(b.code===1?spireMat:zincMat);")
 building = sub(building, "if(h<=45&&h>=10&&R()<.35&&inPoly(P,cx,cz)){", "if(false){")
@@ -173,6 +165,9 @@ rest = sub(rest, "  for(const b of groups.values()){", "  for(const b of groups.
 _i = rest.rindex("})();"); rest = rest[:_i] + "}" + rest[_i+5:]
 rest = sub(rest, "for(const N0 of TN){", "for(const N0 of TN){if(++YN%25===0){CUR=window.__scene;yield 'props';CUR=G;CURK=K}")
 rest = sub(rest, "for(let k=0;k<26;k++){   // 맨홀과 증기", "for(let k=0;k<0;k++){   // 맨홀과 증기 (파리판 없음)")
+# 상점 불빛 번짐: 칸마다 그 칸 상점만, 재질은 모든 칸이 같이 쓴다(시간대에 따라 밝기가 바뀜)
+rest = sub(rest, "  const mat=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,opacity:.6,blending:THREE.AdditiveBlending,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});LAMPS.spill=mat;",
+               "  const mat=LAMPS.spill||(LAMPS.spill=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,opacity:.6,blending:THREE.AdditiveBlending,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}));")
 rest = sub(rest, "TILED=new Set([...cityMats,", "TILED=new Set([...parisMats,zincMat,...cityMats,")
 # 가로등 재질은 한 번만 만들어 모든 칸이 같이 쓴다(시간대에 따라 밝기가 바뀌는 재질)
 rest = sub(rest, "const poleM=new THREE.MeshLambertMaterial({color:0x2c2635}),headM=new THREE.MeshBasicMaterial({color:0xffe2b8}),\n    poolM=new THREE.MeshBasicMaterial({map:texGlow,color:0xff9a5c,transparent:true,opacity:.42,blending:THREE.AdditiveBlending,depthWrite:false});",
@@ -203,7 +198,7 @@ function* buildCityTile(K,TB,TV){
   const [ti,tj]=K.split(',').map(Number),TR={x0:ti*TSZ,z0:tj*TSZ,x1:(ti+1)*TSZ,z1:(tj+1)*TSZ};
   const G=new THREE.Group(),scene=G;CUR=G;CURK=K;
   const TE=EDGES.filter(e=>e.tk===K),TDE=TE.filter(e=>e.drive),TN=DNODES.filter(n=>n.tk===K),TP=PARKP.filter(p=>p.tk===K),palms=[];
-  let YN=0;
+  let YN=0;SPILL.length=0;
   try{
 """ + ground + "\n  CUR=window.__scene;yield 'ground';CUR=G;CURK=K;\n" + building + "\n  CUR=window.__scene;yield 'bld';CUR=G;CURK=K;\n" + rest + """
   }finally{CUR=window.__scene;CURK=null}
@@ -211,37 +206,37 @@ function* buildCityTile(K,TB,TV){
 window.__bct=buildCityTile;
 window.__scene=scene;
 const steams=[];
-const CITY={data:new Map(),built:new Map(),pend:new Set(),queue:[],t:0,max:0,last:0,mmDirty:false};
+const TILES={data:new Map(),built:new Map(),pend:new Set(),queue:[],t:0,max:0,last:0,mmDirty:false};
 function cityNear(x,z,r){const out=[];const i0=Math.floor((x-r)/TSZ),i1=Math.floor((x+r)/TSZ),j0=Math.floor((z-r)/TSZ),j1=Math.floor((z+r)/TSZ);
   for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const k=i+','+j;if(MT.tiles[k]===undefined)continue;
     const mx=clamp(x,i*TSZ,(i+1)*TSZ),mz=clamp(z,j*TSZ,(j+1)*TSZ);if(Math.hypot(mx-x,mz-z)<r)out.push(k)}return out}
-function cityDispose(K){const G=CITY.built.get(K);if(!G)return;scene.remove(G);
+function cityDispose(K){const G=TILES.built.get(K);if(!G)return;scene.remove(G);
   G.traverse(o=>{if(o.geometry&&o.geometry.dispose)o.geometry.dispose();if(o.isInstancedMesh&&o.dispose)o.dispose();
     const ms=o.material?Array.isArray(o.material)?o.material:[o.material]:[];for(const m of ms)if(m.userData.tile===K){if(m.map)m.map.dispose();m.dispose()}});
   for(let i=FAR_CULL.length-1;i>=0;i--)if(FAR_CULL[i].tk===K)FAR_CULL.splice(i,1);
-  CITY.built.delete(K)}
+  TILES.built.delete(K)}
 function streamCity(x,z){
   const want=new Set(cityNear(x,z,1000)),build=new Set(cityNear(x,z,560));
-  for(const k of want)if(!CITY.data.has(k)&&!CITY.pend.has(k)){CITY.pend.add(k);
-    fetch('tiles/t_'+k.replace(',','_')+'.json').then(r=>r.json()).then(t=>{CITY.pend.delete(k);
-      const B=t.b.map(r=>({h:r[0]/10,code:r[1],pts:polyOf(r.slice(2))}));for(const b of B)bldAdd(b);CITY.data.set(k,{B,V:t.v});CITY.mmDirty=true})
-      .catch(()=>{CITY.pend.delete(k);setTimeout(()=>{},0)})}
-  for(const [k,d] of CITY.data)if(!cityNear(x,z,1300).includes(k)){cityDispose(k);for(const b of d.B)bldRemove(b);CITY.data.delete(k)}
-  for(const k of [...CITY.built.keys()])if(!cityNear(x,z,720).includes(k))cityDispose(k);
-  CITY.queue=[...build].filter(k=>!CITY.built.has(k)&&CITY.data.has(k)&&!(CITY.job&&CITY.job.k===k)).sort((a,b)=>{const c=k=>{const [i,j]=k.split(',').map(Number);return Math.hypot((i+.5)*TSZ-x,(j+.5)*TSZ-z)};return c(a)-c(b)});
+  for(const k of want)if(!TILES.data.has(k)&&!TILES.pend.has(k)){TILES.pend.add(k);
+    fetch('../cities/paris/tiles/t_'+k.replace(',','_')+'.json').then(r=>r.json()).then(t=>{TILES.pend.delete(k);
+      const B=t.b.map(r=>({h:r[0]/10,code:r[1],pts:polyOf(r.slice(2))}));for(const b of B)bldAdd(b);TILES.data.set(k,{B,V:t.v});TILES.mmDirty=true})
+      .catch(()=>{TILES.pend.delete(k);setTimeout(()=>{},0)})}
+  for(const [k,d] of TILES.data)if(!cityNear(x,z,1300).includes(k)){cityDispose(k);for(const b of d.B)bldRemove(b);TILES.data.delete(k)}
+  for(const k of [...TILES.built.keys()])if(!cityNear(x,z,720).includes(k))cityDispose(k);
+  TILES.queue=[...build].filter(k=>!TILES.built.has(k)&&TILES.data.has(k)&&!(TILES.job&&TILES.job.k===k)).sort((a,b)=>{const c=k=>{const [i,j]=k.split(',').map(Number);return Math.hypot((i+.5)*TSZ-x,(j+.5)*TSZ-z)};return c(a)-c(b)});
 }
 function pumpCity(){const t0=performance.now();
   while(performance.now()-t0<7){
-    if(!CITY.job){const k=CITY.queue.shift();if(!k)return;if(CITY.built.has(k)||!CITY.data.has(k))continue;const d=CITY.data.get(k);
-      CITY.job={k,m0:new THREE.MeshBasicMaterial().id,gen:buildCityTile(k,d.B,d.V),tt:0}}
-    const J=CITY.job,s0=performance.now();let r;
-    try{r=J.gen.next()}catch(e){console.error(e);CITY.job=null;continue}
-    const sl=performance.now()-s0;J.tt+=sl;CITY.slice=Math.max(CITY.slice||0,sl);const lb=J.lab||'start';CITY.sl=CITY.sl||{};CITY.sl[lb]=Math.max(CITY.sl[lb]||0,sl);J.lab=r&&r.value;
-    if(r.done){const G=r.value;CITY.job=null;
-      G.traverse(o=>{const ms=o.material?Array.isArray(o.material)?o.material:[o.material]:[];for(const m of ms)if(m.id>J.m0&&!m.userData.src)m.userData.tile=J.k});
-      if(!CITY.data.has(J.k)){CURK=null;CITY.built.set(J.k,G);cityDispose(J.k);continue}
-      scene.add(G);CITY.built.set(J.k,G);CITY.last=J.tt;CITY.max=Math.max(CITY.max,J.tt)}}}
-window.__city=CITY;
+    if(!TILES.job){const k=TILES.queue.shift();if(!k)return;if(TILES.built.has(k)||!TILES.data.has(k))continue;const d=TILES.data.get(k);
+      TILES.job={k,m0:new THREE.MeshBasicMaterial().id,gen:buildCityTile(k,d.B,d.V),tt:0}}
+    const J=TILES.job,s0=performance.now();let r;
+    try{r=J.gen.next()}catch(e){console.error(e);TILES.job=null;continue}
+    const sl=performance.now()-s0;J.tt+=sl;TILES.slice=Math.max(TILES.slice||0,sl);const lb=J.lab||'start';TILES.sl=TILES.sl||{};TILES.sl[lb]=Math.max(TILES.sl[lb]||0,sl);J.lab=r&&r.value;
+    if(r.done){const G=r.value;TILES.job=null;
+      G.traverse(o=>{const ms=o.material?Array.isArray(o.material)?o.material:[o.material]:[];for(const m of ms)if(m.id>J.m0&&!m.userData.src&&m!==LAMPS.spill)m.userData.tile=J.k});
+      if(!TILES.data.has(J.k)){CURK=null;TILES.built.set(J.k,G);cityDispose(J.k);continue}
+      scene.add(G);TILES.built.set(J.k,G);TILES.last=J.tt;TILES.max=Math.max(TILES.max,J.tt)}}}
+window.__city=TILES;
 // 센강과 연못 (지도 전체, 몇 개 안 됨)
 {const wm=new THREE.MeshLambertMaterial({color:0x2c4a63,emissive:0x0a1420,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-.8,polygonOffsetUnits:-.8,depthFunc:THREE.LessDepth});
   const open=r=>{const q=polyOf(r);if(q.length>1&&q[0][0]===q[q.length-1][0]&&q[0][1]===q[q.length-1][1])q.pop();return q};
@@ -281,16 +276,16 @@ function mmRedraw(cx,cz){MX0=cx-MW/2;MZ0=cz-MH/2;MMC.x=cx;MMC.z=cz;
   mg.fillStyle='#2a2238';mg.fillRect(...P(VIEW.x0,VIEW.z0),(VIEW.x1-VIEW.x0)*MPX,(VIEW.z1-VIEW.z0)*MPX);
   const poly=(pts,col)=>{mg.fillStyle=col;mg.beginPath();pts.forEach((q,i)=>{const [x,y]=P(q[0],q[1]);i?mg.lineTo(x,y):mg.moveTo(x,y)});mg.closePath();mg.fill()};
   for(const w of MT.water){mg.fillStyle='#22405a';mg.beginPath();for(const r of w){const pts=polyOf(r);pts.forEach((q,i)=>{const [x,y]=P(q[0],q[1]);i?mg.lineTo(x,y):mg.moveTo(x,y)});mg.closePath()}mg.fill('evenodd')}
-  for(const [k,d] of CITY.data)for(const f of d.V){const pts=[];for(let i=0;i<f.length;i+=2)pts.push([f[i]/10,f[i+1]/10]);if(inW(pts[0][0],pts[0][1],300))poly(pts,'#244a3a')}
+  for(const [k,d] of TILES.data)for(const f of d.V){const pts=[];for(let i=0;i<f.length;i+=2)pts.push([f[i]/10,f[i+1]/10]);if(inW(pts[0][0],pts[0][1],300))poly(pts,'#244a3a')}
   const line=(pts,w,col)=>{mg.strokeStyle=col;mg.lineWidth=w*MPX;mg.lineCap='round';mg.lineJoin='round';mg.beginPath();pts.forEach((q,i)=>{const [x,y]=P(q[0],q[1]);i?mg.lineTo(x,y):mg.moveTo(x,y)});mg.stroke()};
   for(const p of PARKP)if(inW(p.pts[0][0],p.pts[0][1],200))line(p.pts,p.w,'#35604c');
   for(const e of EDGES)if(inW(e.mid.x,e.mid.z,e.len))line(e.pts,e.w,e.drive?'#5a5270':'#3c3550');
-  for(const [k,d] of CITY.data)for(const b of d.B)if(inW(b.bb[0],b.bb[1],50))poly(b.pts,'#1d1729');
+  for(const [k,d] of TILES.data)for(const b of d.B)if(inW(b.bb[0],b.bb[1],50))poly(b.pts,'#1d1729');
 }
 
 /* ---------- 건물 ---------- */""")
 rep("  mini.drawImage(mcan,MX0-act.x,MZ0-act.z,MW,MH);",
-    "  if(Math.hypot(act.x-MMC.x,act.z-MMC.z)>300||(CITY.mmDirty&&performance.now()-MMC.t>1500)){CITY.mmDirty=false;MMC.t=performance.now();mmRedraw(act.x,act.z)}\n"
+    "  if(Math.hypot(act.x-MMC.x,act.z-MMC.z)>300||(TILES.mmDirty&&performance.now()-MMC.t>1500)){TILES.mmDirty=false;MMC.t=performance.now();mmRedraw(act.x,act.z)}\n"
     "  mini.drawImage(mcan,MX0-act.x,MZ0-act.z,MW,MH);")
 rep("for(const [d,e,p] of cand){if(seen.has(e.name)||n>=5)continue;", "for(const [d,e,p] of cand){if(!e.name||seen.has(e.name)||n>=5)continue;")
 rep("for(const e of DEDGES){const s0=projS(e,act.x,act.z)", "for(const e of DEDGES){if(Math.abs(e.mid.x-act.x)>e.len/2+140||Math.abs(e.mid.z-act.z)>e.len/2+140)continue;const s0=projS(e,act.x,act.z)")
@@ -303,8 +298,8 @@ s = s.replace(lm_old, """const LANDMARKS=[
   ["OPÉRA GARNIER",2.3317,48.8720,{mm:'OPÉRA'}],['TUILERIES',2.3270,48.8635,{park:1,big:1}],['CHAMPS-ÉLYSÉES',2.3070,48.8698,{}],["MUSÉE D'ORSAY",2.3266,48.8600,{mm:'ORSAY'}],
   ['TROCADÉRO',2.2890,48.8620,{}],['PONT NEUF',2.3413,48.8571,{}],['PALAIS ROYAL',2.3372,48.8637,{}]].map(([n,lo,la,o])=>{const [x,z]=LL(lo,la);return Object.assign({n,x,z},o)});
 """)
-rep("$('#loc').innerHTML=(t||'Midtown')+(ln?'<small>near '+(ln.n==='MoMA'?'MoMA':ln.n.replace(/\\b([A-Z])([A-Z\\.']+)/g,(m,a,b)=>a+b.toLowerCase()))+'</small>':'')",
-    "$('#loc').innerHTML=(t||'Paris')+(ln?'<small>near '+ln.n.toLowerCase().replace(/(^|[\\s\\-'])(\\S)/g,(m,a,b)=>a+b.toUpperCase())+'</small>':'')")
+rep("$('#loc').innerHTML=(t||CITY.area)+(ln?'<small>near '+(ln.n==='MoMA'?'MoMA':ln.n.replace(/\\b([A-Z])([A-Z\\.']+)/g,(m,a,b)=>a+b.toLowerCase()))+'</small>':'')",
+    "$('#loc').innerHTML=(t||CITY.area)+(ln?'<small>near '+ln.n.toLowerCase().replace(/(^|[\\s\\-'])(\\S)/g,(m,a,b)=>a+b.toUpperCase())+'</small>':'')")
 
 # ---------- 차·행인·미션: 차 주변 도로에서 고른다 ----------
 rep("function randEdge(){let r=Math.random()*WSUM;for(const e of DEDGES){r-=e.wt;if(r<=0)return e}return DEDGES[0]}",
@@ -336,12 +331,9 @@ s = s.replace(e7, "{const AT=(new URLSearchParams(location.search).get('at')||''
 rep("camera.position.set(TSQ.x+Math.sin(a)*150,70,TSQ.z+Math.cos(a)*150);camera.lookAt(TSQ.x,10,TSQ.z);",
     "const [ox,oz]=LL(2.29502,48.87378);camera.position.set(ox+Math.sin(a)*150,70,oz+Math.cos(a)*150);camera.lookAt(ox,10,oz);")
 
-# 미션 손님 자리 이름: 파리 동네로
-rx(r"const PLACES=\[[^\]]*\];", "const PLACES=['the Marais','a Saint-Germain café','the Left Bank','Rue de Rivoli','Les Halles','a Montmartre studio','the Latin Quarter','Place Vendôme'];")
-
 # ---------- 매 장면: 주변 칸 불러오기 ----------
 rep("  camera.updateMatrixWorld();cullFar(camera);",
-    "  CITY.t-=dt;if(CITY.t<=0){CITY.t=.25;const c=running?act:camera.position;streamCity(c.x,c.z)}pumpCity();\n"
+    "  TILES.t-=dt;if(TILES.t<=0){TILES.t=.25;const c=running?act:camera.position;streamCity(c.x,c.z)}pumpCity();\n"
     "  camera.updateMatrixWorld();cullFar(camera);")
 
 os.makedirs('paris', exist_ok=True)
