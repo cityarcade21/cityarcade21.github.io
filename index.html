@@ -308,7 +308,7 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 #splash:after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.55) 0 2px,transparent 2px 4px),radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.75) 100%)}
 #splash.out{animation:spOut .45s steps(5) forwards}
 @keyframes spOut{to{opacity:0;visibility:hidden}}
-.spW,.spP{display:flex;filter:drop-shadow(0 0 6px rgba(157,255,200,.75))}
+.spW,.spP{display:flex;filter:drop-shadow(0 0 6px rgba(157,255,200,.75));zoom:.5}   /* 글자 크기 절반(2026-12-03 사용자 승인, 시안 docs/mockups/splash_logo_size.html) */
 .spW{gap:var(--g)}.spP{gap:var(--g)}
 .spC{display:grid;grid-template-columns:repeat(5,var(--c));grid-auto-rows:var(--c);gap:var(--gp);transform:scale(0)}
 .spC i{background:#9dffc8}.spC u{background:transparent}
@@ -320,7 +320,7 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 @keyframes spBl{50%{opacity:0}0%{opacity:1}}
 .spL{display:flex;align-items:center;gap:10px;margin-top:60px;font:700 12px/1 monospace;color:#5d8f75;letter-spacing:.15em}
 #spBar{position:relative;width:117px;height:9px;background:repeating-linear-gradient(90deg,#1b3a2b 0 9px,transparent 9px 12px)}
-#spBar:after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,#9dffc8 0 9px,transparent 9px 12px);filter:drop-shadow(0 0 4px #9dffc8);transform-origin:left;transform:scaleX(0);animation:spFill 4s steps(7) forwards}
+#spBar:after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,#9dffc8 0 9px,transparent 9px 12px);filter:drop-shadow(0 0 4px #9dffc8);transform-origin:left;transform:scaleX(0);animation:spFill 8s steps(7) forwards}
 #splash.full #spBar:after{animation:none;transform:scaleX(1)}
 @keyframes spFill{to{transform:scaleX(.72)}}   /* 메인 작업이 바빠도 돌도록 CSS로(장면이 준비되면 .full로 다 채움) */
 #spPct{animation:spBl 1s steps(1) infinite}
@@ -339,7 +339,7 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
  var t0=performance.now(),frames=-1,done=false;
  function tick(now){if(done)return;var ready=window.__cityReady;if(ready)frames++;
   var el=(now-t0)/1000;
-  if((ready&&frames>=20&&el>=3.1)||el>12){done=true;S.classList.add('full');
+  if((ready&&frames>=20&&el>=4)||el>24){done=true;S.classList.add('full');
    setTimeout(function(){S.classList.add('out');setTimeout(function(){S.remove()},500)},250);return}
   requestAnimationFrame(tick)}
  requestAnimationFrame(tick)})();
@@ -693,7 +693,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const wrapA=a=>{if(!isFinite(a))return 0;if(a>Math.PI||a<-Math.PI)a-=Math.PI*2*Math.round(a/(Math.PI*2));return a};   // 값이 엉뚱해도 끝없이 돌지 않게
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 /* 도시 설정(cities/<도시>/city.js)으로 시작 화면 글자 채우기 */
-const VERSION='0.64';
+const VERSION='0.65';
 document.title='City Arcade: '+CITY.name;
 $('#ver').textContent=CITY.label+' · PROTOTYPE '+VERSION;$('#eyebrow').textContent=CITY.name+' stage';$('#goalTxt').textContent=$('#goalTop').textContent=fmt(CITY.goal);$('#blurb').textContent=CITY.blurb;$('#credit').textContent=CITY.credit;
 if(window.CITY_NOTE){const n=document.createElement('p');n.className='note';n.id='cityNote';n.textContent=window.CITY_NOTE;$('#start').before(n)}
