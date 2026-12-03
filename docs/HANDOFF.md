@@ -5,7 +5,7 @@
 ## 지금 상태
 
 - 실행 주소: https://trimarrai.github.io/nightdrive/
-- 버전 표기: MANHATTAN · PROTOTYPE 0.31 (숫자는 index.html의 `VERSION`, 앞의 도시 이름은 city.js의 `label`) (시작 화면 맨 위 작은 글씨. 앞의 MANHATTAN은 지금 도시 이름)
+- 버전 표기: MANHATTAN · PROTOTYPE 0.32 (숫자는 index.html의 `VERSION`, 앞의 도시 이름은 city.js의 `label`) (시작 화면 맨 위 작은 글씨. 앞의 MANHATTAN은 지금 도시 이름)
 - 배포는 "배포" 세션이 전담한다(2026-12-03, 사용자 요청. 처음엔 맨해튼 세션이었으나 바꿈. 여러 세션이 동시에 main에 올려 부딪치지 않게). 다른 세션은 작업 브랜치에 올리고 배포 세션에 넘긴다. 맨해튼 세션도 이제 main에 올리지 않는다
 - 배포 방식: GitHub Pages, `main` 브랜치의 `/(root)`. `main`에 올리면 1분쯤 뒤 사이트에 반영된다.
 - 게임 글자는 모두 영어다. 이 문서, `README.md`, `CLAUDE.md`는 한글이다.
@@ -15,8 +15,8 @@
 | 경로 | 내용 |
 |---|---|
 | `index.html` | 게임 전체. 화면, 도시 생성, 차량, 인물, 미션이 한 파일에 있다 |
-| `cities/manhattan/city.js` | 도시 설정(0.31). 도시마다 다른 값만 모음: 이름, 시간대, 날씨 좌표, 목표 금액, 저장 키 id, 소개 문장, 지도 출처, 전광판 글자, 배달 장소 이름. 엔진은 `window.CITY`를 읽는다 |
-| `cities/manhattan/map.js` | (0.31에서 midtown.js를 옮기고, 담는 이름을 `window.CITY_MAP`으로 바꿈) 실제 맨해튼 지도 데이터(공원 경계·연못 포함, 도로 그래프, 보행 광장, 공원 산책로, 건물 윤곽과 높이). 0.1m 단위 정수 |
+| `cities/manhattan/city.js` | 도시 설정(0.32). 도시마다 다른 값만 모음: 이름, 시간대, 날씨 좌표, 목표 금액, 저장 키 id, 소개 문장, 지도 출처, 전광판 글자, 배달 장소 이름. 엔진은 `window.CITY`를 읽는다 |
+| `cities/manhattan/map.js` | (0.32에서 midtown.js를 옮기고, 담는 이름을 `window.CITY_MAP`으로 바꿈) 실제 맨해튼 지도 데이터(공원 경계·연못 포함, 도로 그래프, 보행 광장, 공원 산책로, 건물 윤곽과 높이). 0.1m 단위 정수 |
 | `lib/` | three.js r128, GLTFLoader |
 | `tools/` | 영상, 인물, 시험용 스크립트 (아래 주의 사항 참고) |
 | `docs/reels_cover.jpg` | 인스타 릴스 커버 (1080×1920) |
@@ -75,7 +75,7 @@
   - 시작 화면 소개 문구 맨 앞에 두 사람 이야기와 "earn $20,000 here to move on"
   - 미션 알림 아래 노란 기울임 글씨 대사 한 줄(상황마다 2~3개 중 무작위, 코드의 `LINES`). 대사가 있으면 알림이 3.4초 떠 있다. toast(제목, 설명, 대사)
   - 돈 상자 아래 NEXT CITY 00% 막대(목표 `GOAL` = $20,000, Claude가 정한 값). 채우면 Trip fund complete / Next city coming soon, 막대는 NEXT CITY READY. 다음 도시는 아직 없다
-  - 여행 경비 저장(0.30, 사용자 승인): 돈과 목표 달성 여부를 이 기기 브라우저에 저장한다(localStorage `ca-trip-manhattan`, 도시마다 따로). 2초마다, 화면을 닫거나 숨길 때 저장. 시작 화면 버튼 아래 Trip fund saved: $… · …% to the next city와 New trip 버튼. New trip은 한 번 누르면 빨간 Erase savings? Tap again, 3초 안에 한 번 더 눌러야 지운다. 벌금 15%는 저장된 돈에서도 빠진다 다른 안: A 배달 앱 기사, C 생방송 게임쇼(쓰지 않음)
+  - 여행 경비 저장(0.30, 사용자 승인): 돈과 목표 달성 여부를 이 기기 브라우저에 저장한다(localStorage `ca-trip-manhattan`, 도시마다 따로). 2초마다, 화면을 닫거나 숨길 때 저장. 시작 화면 버튼 아래 Trip fund saved: $… · …% to the next city와 New trip 버튼. New trip은 한 번 누르면 빨간 Tap to erase(0.31부터 버튼 자리·폭 고정, 사용자 승인), 3초 안에 한 번 더 눌러야 지운다. 벌금 15%는 저장된 돈에서도 빠진다 다른 안: A 배달 앱 기사, C 생방송 게임쇼(쓰지 않음)
 
 - 예전 여주인공(Rocketbox 모델, 도도한 표정 등)에 대해 정했던 것들은 0.26에서 레고 인물로 바꾸면서 더 이상 해당하지 않는다. 릴스 영상·커버 속 주인공은 예전 모델이다
 
@@ -90,7 +90,7 @@
 
 ## 남은 할 일 (사용자가 아직 고르지 않은 것)
 
-- 여러 도시 구조(2026-12-03 사용자와 정함): 값은 0.31에서 city.js로 뺐다. 구조(타임스스퀘어 광장 `TSQ`, 센트럴 파크 `PARK`, 명소 목록과 특별한 건물 모양 `LANDMARKS`, 네비·길 찾기)는 맨해튼 전용으로 섞여 있고, 두 번째 도시를 정할 때 그 도시를 보고 공통 부분을 정해 나눈다(미리 나누면 틀이 안 맞아 다시 뜯게 되므로). 다른 도시 지도는 NYC Open Data가 없으니 OSM → 게임 지도 변환 도구를 새로 만들어야 한다(map.js를 만든 스크립트는 없음). 대사 `LINES`와 화물 이름 `CARGO`는 공통으로 엔진에 두었다
+- 여러 도시 구조(2026-12-03 사용자와 정함): 값은 0.32에서 city.js로 뺐다. 구조(타임스스퀘어 광장 `TSQ`, 센트럴 파크 `PARK`, 명소 목록과 특별한 건물 모양 `LANDMARKS`, 네비·길 찾기)는 맨해튼 전용으로 섞여 있고, 두 번째 도시를 정할 때 그 도시를 보고 공통 부분을 정해 나눈다(미리 나누면 틀이 안 맞아 다시 뜯게 되므로). 다른 도시 지도는 NYC Open Data가 없으니 OSM → 게임 지도 변환 도구를 새로 만들어야 한다(map.js를 만든 스크립트는 없음). 대사 `LINES`와 화물 이름 `CARGO`는 공통으로 엔진에 두었다
 
 - 주소 옮기기 (사용자가 정함, 아직 안 함): GitHub 조직 cityarcade21을 만들어 저장소를 넘기고, 저장소 이름을 cityarcade21.github.io로 바꿔 https://cityarcade21.github.io/ 로 연다. 새 계정이 아니라 조직이다(무료 계정은 한 사람에 하나라는 GitHub 약관 때문). 나중에 새 계정으로 옮길 수도 있다: 조직 이름을 바꿔 cityarcade21을 비우고, 그 이름으로 계정을 만들어 저장소를 넘기면 주소가 같다(이름이 바로 풀리는지는 확실하지 않음)
   - 순서: 조직 만들기 → nightdrive 저장소를 조직으로 Transfer → 이름을 cityarcade21.github.io로 → Settings → Pages에서 main, /(root) → 조직에 Claude GitHub 앱 설치 → 새 세션은 새 저장소를 골라 연다
