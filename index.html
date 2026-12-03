@@ -192,7 +192,10 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 #mpill b{font:800 11px var(--f-body);letter-spacing:.08em;color:var(--amber)}
 #mpill i{font-style:normal;color:#9dffc8;font-family:var(--f-num)}
 #mpill em{font-style:normal;color:#ffd0e8;font-family:var(--f-num)}
-#wx{margin:0;white-space:nowrap}
+#wx{margin:0 0 6px;white-space:nowrap;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+#wx .w{display:flex;align-items:center;gap:5px;font:800 17px var(--f-num);color:#fff;text-shadow:0 1px 3px #000,0 0 10px #000}   /* 시간 아래 줄: 날씨 아이콘과 온도를 크게 */
+#wx .w em{font-style:normal;font-size:22px;line-height:1;filter:drop-shadow(0 1px 3px #000)}
+#goal{display:none!important}   /* 왼쪽 위 NEXT CITY 막대 숨김 (사용자 요청) */
 @media (max-aspect-ratio:1/1){.tl .cash .lbl{display:none}.tl .cash{padding:3px 9px}#cash{font-size:18px}#mpill{top:calc(var(--st) + 16px)}}   /* 세로 화면: 돈 상자를 줄여 미션 한 줄과 겹치지 않게 */
 #b-foot{width:44px;height:44px;padding:0!important;justify-content:center;border-radius:50%!important;background:var(--glass)!important;font-size:0!important}
 #b-foot span{font-size:0}
@@ -1390,7 +1393,8 @@ function applyEnv(dt){
   if(GROUND.road){GROUND.road.color.setHex(wet?0x8a8ca0:0xffffff);GROUND.road.emissive.setHex(sn?0x55586a:0);GROUND.walk.color.setHex(wet?0xa8a8bc:0xffffff);GROUND.walk.emissive.setHex(sn?0x70748a:0);GROUND.grass.emissive.setHex(sn?0x8a909c:0x061008)}   // 젖은 길은 어둡게, 눈 오면 하얗게
   if(key!==ENV.key){ENV.key=key;SKY.paint(k)}
   const hh=Math.floor(h),mm=Math.floor((h-hh)*60),ap=hh<12?'AM':'PM',h12=hh%12||12;
-  $('#wx').textContent=`${WX_ICON[ENV.wx]||''} ${h12}:${String(mm).padStart(2,'0')} ${ap} ${CITY.clock}${ENV.temp!==null?' · '+Math.round(ENV.temp)+'°C':''}`;
+  {const t=`${h12}:${String(mm).padStart(2,'0')} ${ap} ${CITY.clock}`,w=`<em>${WX_ICON[ENV.wx]||''}</em>${ENV.temp!==null?Math.round(ENV.temp)+'°C':''}`,html=`<span>${t}</span><span class="w">${w}</span>`;
+   if(html!==ENV.html){ENV.html=html;$('#wx').innerHTML=html}}   // 첫 줄 시간, 둘째 줄 날씨 아이콘과 온도
 }
 
 /* ---------- 자동차 ---------- */
