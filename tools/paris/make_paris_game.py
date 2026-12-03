@@ -378,7 +378,10 @@ rep("function randEdge(){let r=Math.random()*WSUM;for(const e of DEDGES){r-=e.wt
     "function randEdge(){const now=performance.now();if(!NEAR_E||now-NEAR_T>1500){NEAR_T=now;const c=(typeof act!=='undefined'&&act)||player,cx=c.x,cz=c.z;\n"
     "  NEAR_E=DEDGES.filter(e=>Math.abs(e.mid.x-cx)<450&&Math.abs(e.mid.z-cz)<450);if(NEAR_E.length<5)NEAR_E=DEDGES;NEAR_S=NEAR_E.reduce((a,e)=>a+e.wt,0)}\n"
     "  let r=Math.random()*NEAR_S;for(const e of NEAR_E){r-=e.wt;if(r<=0)return e}return NEAR_E[0]}")
-rep("const e=Math.random()<.35?pick(TS_EDGES,Math.random):randEdge(),", "const e=randEdge(),")
+if "const e=TS_EDGES.length&&Math.random()" in s:   # 본판이 광장 없는 도시를 견디게 바뀐 뒤(Dev 세션, features)
+    rep("const e=TS_EDGES.length&&Math.random()<.35?pick(TS_EDGES,Math.random):randEdge(),", "const e=randEdge(),")
+else:
+    rep("const e=Math.random()<.35?pick(TS_EDGES,Math.random):randEdge(),", "const e=randEdge(),")
 rep("function nearestDNode(x,z){let b=DNODES[0],bd=1e18;for(const n of DNODES){", "function nearestDNode(x,z){let b=DNODES[0],bd=1e18;for(const n of DNODES){if(Math.abs(n.x-x)>400||Math.abs(n.z-z)>400)continue;")
 
 
