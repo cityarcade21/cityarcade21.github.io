@@ -275,10 +275,10 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 
 <div id="title" class="over">
   <div class="card">
-    <div class="eyebrow">MANHATTAN · PROTOTYPE 0.32</div>
+    <div class="eyebrow" id="eyebrow">MANHATTAN · PROTOTYPE 0.32</div>
     <h1>City Arcade</h1>
     <div class="sub">Drive the real city</div>
-    <p class="tag">Kay and Jake are driving one old blue convertible around the world's cities. Every city pays for the next one: earn $20,000 here to move on. Real Midtown streets, live New York time and weather. Drive to the dot on the minimap to start a job. Deliveries, door drop-offs, street races and police escapes take turns. Lose the cops and your wanted stars drop one by one.</p>
+    <p class="tag">Kay and Jake are driving one old blue convertible around the world's cities. Every city pays for the next one: earn <span id="goalTxt">$20,000</span> here to move on. <span id="blurb">Real Midtown streets, live New York time and weather.</span> Drive to the dot on the minimap to start a job. Deliveries, door drop-offs, street races and police escapes take turns. Lose the cops and your wanted stars drop one by one.</p>
     <dl class="ctrl">
       <dt class="kb">W / ↑</dt><dd class="kb">Accelerate</dd>
       <dt class="kb">S / ↓</dt><dd class="kb">Brake · Reverse</dd>
@@ -296,7 +296,7 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
     <button class="go" id="start" type="button">Start the engine</button>
     <p class="note" id="saved" hidden><span id="savedT"></span><button id="newtrip" type="button">New trip</button></p>
     <p class="note">Turn your phone sideways for a wider view.</p>
-    <p class="note">Map data: NYC Open Data (street centerlines, building footprints) · © OpenStreetMap contributors (Central Park)</p>
+    <p class="note" id="credit">Map data: NYC Open Data (street centerlines, building footprints) · © OpenStreetMap contributors (Central Park)</p>
   </div>
 </div>
 <div id="paused" class="over" hidden><div class="card"><h2>Pause</h2><p>The city will wait.</p><button class="go" id="resume" type="button">Keep driving</button></div></div>
@@ -305,7 +305,8 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 
 <script src="lib/three.min.js"></script>
 <script src="lib/GLTFLoader.js"></script>
-<script src="midtown.js?v=27"></script>
+<script src="cities/manhattan/city.js?v=32"></script>
+<script src="cities/manhattan/map.js?v=32"></script>
 <script>
 /* 관절이 있는 사람 모델을 좌석에 앉히는 공용 코드 */
 (function(){
@@ -544,10 +545,14 @@ const pick=(arr,f=R)=>arr[Math.floor(f()*arr.length)];
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const wrapA=a=>{if(!isFinite(a))return 0;if(a>Math.PI||a<-Math.PI)a-=Math.PI*2*Math.round(a/(Math.PI*2));return a};   // 값이 엉뚱해도 끝없이 돌지 않게
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
+/* 도시 설정(cities/<도시>/city.js)으로 시작 화면 글자 채우기 */
+const VERSION='0.32';
+document.title='City Arcade: '+CITY.name;
+$('#eyebrow').textContent=CITY.label+' · PROTOTYPE '+VERSION;$('#goalTxt').textContent=fmt(CITY.goal);$('#blurb').textContent=CITY.blurb;$('#credit').textContent=CITY.credit;
 
-/* ---------- 도시 규격: 실제 맨해튼 미드타운 (midtown.js, NYC Open Data) ----------
+/* ---------- 도시 규격: 실제 맨해튼 미드타운 (cities/manhattan/map.js, NYC Open Data) ----------
    8번가~5번가, 42번가~센트럴 파크 사우스. 애비뉴가 화면 세로(z)로 서도록 28.9도 돌렸다. 북쪽이 -z */
-const MT=window.MIDTOWN;
+const MT=window.CITY_MAP;
 const BOX={x0:MT.box[0]/10,z0:MT.box[1]/10,x1:MT.box[2]/10,z1:MT.box[3]/10};       // 경계 도로 중심선
 const CURB={x0:MT.curb[0]/10,z0:MT.curb[1]/10,x1:MT.curb[2]/10,z1:MT.curb[3]/10};   // 경계 도로 바깥쪽 연석
 const XMIN=CURB.x0+1.35, XMAX=CURB.x1-1.35, ZMIN=CURB.z0+1.35, ZMAX=CURB.z1-1.35;
@@ -913,7 +918,7 @@ function addBuilding(cx,cz,w,d,h,mat,bx0,bz0,bx1,bz1){
 }
 // 전광판 (전광판 거리의 건물 벽에 붙는 밝은 광고판)
 const adMats=[];
-{const words=['BROADWAY','NYC','LIVE','NEWS','SHOW','JAZZ','TAXI','24H'],cols=[['#ff2f6d','#ffd23f'],['#00d1ff','#0a1a5c'],['#ffe14a','#ff5a1f'],['#b04dff','#1a0b3a'],['#00e08a','#053b2a'],['#ffffff','#e0002a']];
+{const words=CITY.billboards,cols=[['#ff2f6d','#ffd23f'],['#00d1ff','#0a1a5c'],['#ffe14a','#ff5a1f'],['#b04dff','#1a0b3a'],['#00e08a','#053b2a'],['#ffffff','#e0002a']];
  for(let k=0;k<8;k++){const [c,x]=cnv(256,160),cc=cols[k%cols.length];const gr=x.createLinearGradient(0,0,256,160);gr.addColorStop(0,cc[0]);gr.addColorStop(1,cc[1]);x.fillStyle=gr;x.fillRect(0,0,256,160);
   for(let q=0;q<5;q++){x.fillStyle=`rgba(255,255,255,${.12+R()*.2})`;x.beginPath();x.arc(R()*256,R()*160,20+R()*50,0,7);x.fill()}
   x.fillStyle='#fff';x.font='900 '+(words[k].length>5?44:64)+'px "Arial Black",Impact,sans-serif';x.textAlign='center';x.textBaseline='middle';x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=8;x.fillText(words[k],128,84,236);
@@ -1277,10 +1282,10 @@ const steams=[];
 const QS=new URLSearchParams(location.search);
 const ENV={wx:'clear',temp:null,fixedHour:QS.has('hour')?+QS.get('hour'):null,forced:QS.has('wx'),key:'',flash:0,last:null};
 if(ENV.forced)ENV.wx=QS.get('wx');
-function nyHour(){if(ENV.fixedHour!==null)return ENV.fixedHour;
-  try{const p=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour12:false,hour:'2-digit',minute:'2-digit'}).formatToParts(new Date());return (+p.find(x=>x.type==='hour').value%24)+(+p.find(x=>x.type==='minute').value)/60}catch(e){return 19}}
+function localHour(){if(ENV.fixedHour!==null)return ENV.fixedHour;
+  try{const p=new Intl.DateTimeFormat('en-US',{timeZone:CITY.tz,hour12:false,hour:'2-digit',minute:'2-digit'}).formatToParts(new Date());return (+p.find(x=>x.type==='hour').value%24)+(+p.find(x=>x.type==='minute').value)/60}catch(e){return 19}}
 async function fetchWeather(){if(ENV.forced)return;
-  try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=40.7614&longitude=-73.9776&current=weather_code,temperature_2m&timezone=America%2FNew_York');const j=await r.json(),c=j.current.weather_code;
+  try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${CITY.lat}&longitude=${CITY.lon}&current=weather_code,temperature_2m&timezone=${encodeURIComponent(CITY.tz)}`);const j=await r.json(),c=j.current.weather_code;
     ENV.temp=j.current.temperature_2m;ENV.wx=c>=95?'storm':(c>=71&&c<=77)||c===85||c===86?'snow':(c>=51&&c<=67)||(c>=80&&c<=82)?'rain':c===45||c===48?'fog':c>=2?'cloudy':'clear'}catch(e){}}
 fetchWeather();setInterval(fetchWeather,15*60*1000);
 // 시간별 모습 (h: 시각). s: 하늘 위→지평선 아래 색 6개
@@ -1338,7 +1343,7 @@ function applyEnv(dt){
   if(ENV.last&&ENV.wx==='storm'&&Math.random()<dt*.06)ENV.flash=.22;   // 번개
   PRECIP.step(dt,camera.position,ENV.wx);
   if(envT>0)return;envT=2;
-  const h=nyHour(),k=envAt(h,ENV.wx),key=Math.round(h*30)+ENV.wx;ENV.last=k;
+  const h=localHour(),k=envAt(h,ENV.wx),key=Math.round(h*30)+ENV.wx;ENV.last=k;
   scene.fog.color.setHex(k.fog);scene.background.setHex(k.fog);scene.fog.far=k.far;
   hemi.color.setHex(k.hs);hemi.groundColor.setHex(k.hg);hemi.intensity=k.hi;sun.color.setHex(k.sc);sun.intensity=k.si;
   sun.position.set(-220,40+k.el*260,-60);
@@ -1353,7 +1358,7 @@ function applyEnv(dt){
   if(GROUND.road){GROUND.road.color.setHex(wet?0x8a8ca0:0xffffff);GROUND.road.emissive.setHex(sn?0x55586a:0);GROUND.walk.color.setHex(wet?0xa8a8bc:0xffffff);GROUND.walk.emissive.setHex(sn?0x70748a:0);GROUND.grass.emissive.setHex(sn?0x8a909c:0x061008)}   // 젖은 길은 어둡게, 눈 오면 하얗게
   if(key!==ENV.key){ENV.key=key;SKY.paint(k)}
   const hh=Math.floor(h),mm=Math.floor((h-hh)*60),ap=hh<12?'AM':'PM',h12=hh%12||12;
-  $('#wx').textContent=`${WX_ICON[ENV.wx]||''} ${h12}:${String(mm).padStart(2,'0')} ${ap} NYC${ENV.temp!==null?' · '+Math.round(ENV.temp)+'°C':''}`;
+  $('#wx').textContent=`${WX_ICON[ENV.wx]||''} ${h12}:${String(mm).padStart(2,'0')} ${ap} ${CITY.clock}${ENV.temp!==null?' · '+Math.round(ENV.temp)+'°C':''}`;
 }
 
 /* ---------- 자동차 ---------- */
@@ -2175,7 +2180,7 @@ act=player;myParts=player.parts;
 let cash=0,best=0;
 try{best=+localStorage.getItem('solmare-best')||0}catch(e){}
 /* 여행 경비 저장 (0.30): 도시마다 모은 돈과 목표 달성 여부를 이 기기에 저장해 나눠서 모을 수 있게 */
-const TRIP_KEY='ca-trip-manhattan';let trip=null,saveT=0;
+const TRIP_KEY='ca-trip-'+CITY.id;let trip=null,saveT=0;
 try{trip=JSON.parse(localStorage.getItem(TRIP_KEY)||'null')}catch(e){}
 if(trip&&typeof trip.cash==='number')cash=Math.max(0,trip.cash);
 function saveTrip(){try{localStorage.setItem(TRIP_KEY,JSON.stringify({cash:Math.round(cash),goal:!!goalDone,t:Date.now()}))}catch(e){}}
@@ -2361,7 +2366,7 @@ function updateSpecials(dt){
   if(fireT<=0){fireT=rf(60,95);const [x,z]=roadPoint(40,140);spawnSpecial('fire',[x,z])}
   if(raceT<=0){raceT=rf(45,80);const n=2+(Math.random()<.4?1:0),lead=spawnSpecial('racer');
     for(let i=1;i<n;i++){const r=spawnSpecial('racer');r.e=lead.e;r.dir=lead.dir;r.s=Math.max(0,lead.s-8*i);r.k=lead.k+i;trafficLogical(r);r.x=r.lx;r.z=r.lz;r.h=r.lh}
-    toast('Street racers!','Somebody is tearing through Midtown')}
+    toast('Street racers!','Somebody is tearing through '+CITY.area)}
   const fl=((elapsed*6)|0)%2;
   for(const t of traffic){if(!t.special)continue;t.life+=dt;if(t.parts.flash)for(const f of t.parts.flash)f.m.material=(f.i%2)===fl?f.on:f.off}
   for(let k=traffic.length-1;k>=0;k--){const t=traffic[k];if(t.gone){scene.remove(t.mesh);traffic.splice(k,1)}}
@@ -2461,7 +2466,7 @@ function updatePeds(dt){
 }
 /* 미션 */
 const CARGO=['a box of car parts','a mystery briefcase','limited edition sneakers','undeveloped film','DJ gear','50 bouquets','used cassette tapes'];
-const PLACES=['Times Square','a SoHo loft','Chelsea Market','Central Park West','Wall Street','a Harlem jazz club','the East Village','the Brooklyn Bridge'];
+const PLACES=CITY.places;
 const mission={type:'delivery',phase:'start',x:0,z:0,cargo:'',place:'',time:0,cps:null,idx:0};
 let lastType='';
 const marker=(()=>{
@@ -2749,7 +2754,7 @@ function toast(a,b,c){el.toast.innerHTML='';el.toast.append(a);if(b){const s=doc
   el.toast.classList.add('show');toastT=c?3.4:2.4}
 /* ---------- 케이와 제이크 (세계관: 세계 도시 로드트립). 미션 알림에 한 줄씩 ---------- */
 const LINES={
-  welcome:['Jake: $20,000 gets us to the next city. Drive nice.','Kay: New city, new jobs. Buckle up, Jake.'],
+  welcome:[`Jake: ${fmt(CITY.goal)} gets us to the next city. Drive nice.`,'Kay: New city, new jobs. Buckle up, Jake.'],
   cargo:['Jake: It says FRAGILE, Kay. In capital letters.','Kay: Hold on to something.','Jake: Speed limit is a suggestion to you, right?'],
   door:['Jake: I\'ll watch the car. Don\'t take a new one.','Kay: Back in a minute. Don\'t touch the radio.'],
   race:['Kay: Finally, something fun.','Jake: This was not in the plan.','Kay: Count the checkpoints for me.'],
@@ -2759,7 +2764,7 @@ const LINES={
   lost:['Kay: Told you. No red lights.','Jake: My heart can\'t do this every day.'],
   goal:['Kay: Pack your bag, Jake.']};
 const line=k=>pick(LINES[k],Math.random);
-const GOAL=20000;let goalDone=!!(trip&&trip.goal);
+const GOAL=CITY.goal;let goalDone=!!(trip&&trip.goal);
 $('.tr').prepend($('#b-foot'),$('#wx'));$('#hud').append($('#mpill'));   // 오른쪽 위: 내리기 아이콘, 날씨 / 맨 위 가운데: 미션 한 줄
 const UI=1;
 const mini=$('#mini').getContext('2d');
@@ -2851,7 +2856,7 @@ function updateHUD(dt){
     if(main){const s=projS(main,act.x,act.z);for(const [n,dd] of [[main.a,s],[main.b,main.len-s]])if(dd<30)for(const o of NODES[n].e)if(o.name!==main.name&&(!cross||dd<cross[1]))cross=[o,dd]}
     for(const lm of LANDMARKS){const d=Math.hypot(lm.x-act.x,lm.z-act.z);if(d<ld&&d<(lm.big?260:140)){ld=d;ln=lm}}
     const t=(main?ST_NAME(main.name):'')+(cross?' & '+ST_NAME(cross[0].name):''),key=t+'|'+(ln?ln.n:'');
-    if(key!==el.locK){el.locK=key;$('#loc').innerHTML=(t||'Midtown')+(ln?'<small>near '+(ln.n==='MoMA'?'MoMA':ln.n.replace(/\b([A-Z])([A-Z\.']+)/g,(m,a,b)=>a+b.toLowerCase()))+'</small>':'')}}
+    if(key!==el.locK){el.locK=key;$('#loc').innerHTML=(t||CITY.area)+(ln?'<small>near '+(ln.n==='MoMA'?'MoMA':ln.n.replace(/\b([A-Z])([A-Z\.']+)/g,(m,a,b)=>a+b.toLowerCase()))+'</small>':'')}}
   el.kmh.textContent=Math.round((onFoot?walker.speed:player.speed)*3.6);
   {const gr=onFoot?'WALK':player.fwd<-.5?'R':player.speed<.5?'N':'D';el.gear.textContent=gr;el.gear.classList.toggle('rev',gr==='R')}
   el.drift.textContent=driftScore>20?'Drift '+Math.round(driftScore):'';
@@ -3009,7 +3014,7 @@ function startGame(){
   if(running)return;running=true;$('#title').hidden=true;$('#hud').hidden=false;$('#touch').hidden=!isTouch;
   if(!AC)initAudio();else AC.resume();
   camPos.set(player.x,6,player.z+10);
-  toast('Welcome to Manhattan','Drive to the dot on the minimap to start a job',line('welcome'));
+  toast('Welcome to '+CITY.name,'Drive to the dot on the minimap to start a job',line('welcome'));
 }
 $('#start').addEventListener('click',startGame);
 {let r=null;try{r=JSON.parse(sessionStorage.getItem('md-resume')||'null');sessionStorage.removeItem('md-resume')}catch(e){}
