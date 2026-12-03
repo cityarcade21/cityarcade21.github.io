@@ -298,6 +298,7 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 #touch:not(.foot) #steer span,#touch:not(.foot) #knob{display:none}
 #touch.foot #yoke{display:none}
 @media (max-aspect-ratio:1/1){#touch:not(.foot) #steer{width:57vw;margin-left:2vw}}   /* 걸을 때는 둥근 패드 그대로 */
+@media (max-aspect-ratio:1/1){#touch:not(.foot) #steer{height:150px;margin-left:calc(2vw - 16px)}#speedo{bottom:calc(var(--sb) + 166px)}}   /* 세로 화면 핸들 20% 크게, 16px 왼쪽으로. 속도계는 그만큼 위로 (2026-12-03 사용자 승인) */
 
 /* 로딩 화면: 노을 하늘, 맨해튼 실루엣, 길 위를 달리는 차가 채우는 막대 */
 #loading{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#0d0a25;transition:opacity .45s}
