@@ -2435,6 +2435,7 @@ function carCircles(b,out){const L=b.half||1.15,fx=Math.sin(b.h)*L,fz=Math.cos(b
 const ca4=[0,0,0,0],cb4=[0,0,0,0];
 function collidePair(a,b,bKinematic){
   const dx0=a.x-b.x,dz0=a.z-b.z;if(dx0*dx0+dz0*dz0>36)return 0;
+  if(a===player&&b.ghost>0)return 0;   // 끼여서 못 빠져나올 때 잠깐 그 차를 통과한다(아래 jamT)
   carCircles(a,ca4);carCircles(b,cb4);let best=0,bnx=0,bnz=0;
   for(let p=0;p<4;p+=2)for(let q=0;q<4;q+=2){const dx=ca4[p]-cb4[q],dz=ca4[p+1]-cb4[q+1],d=Math.hypot(dx,dz),pen=2.25-d;
     if(pen>best){best=pen;bnx=dx/(d||1);bnz=dz/(d||1)}}
@@ -3385,6 +3386,9 @@ function update(dt){
   for(let a=0;a<police.length;a++)for(let b=a+1;b<police.length;b++)collidePair(police[a],police[b],false);
   for(const c of parked){collidePair(player,c,true);for(const p of police)collidePair(p,c,true)}
   for(const c of stalls){const v=collidePair(player,c,true);if(v>6){shake=Math.min(1,v/22);sfx('crash')}for(const p of police)collidePair(p,c,true)}
+  // 끼임 풀기(2026-12-03 사용자 요청): 가스·후진을 누르는데 1.2초 넘게 거의 못 움직이면, 맞닿은 일반 차를 1.5초 동안 통과해 빠져나간다
+  if(!onFoot&&(inp.throttle>0||inp.brake)&&player.speed<1.5)player.jamT=(player.jamT||0)+dt;else player.jamT=0;
+  for(const t of traffic.concat(parked)){if(t.ghost>0)t.ghost-=dt;if(player.jamT>1.2&&!(t.ghost>0)&&(t.x-player.x)**2+(t.z-player.z)**2<30)t.ghost=1.5}
   for(const t of traffic){const v=collidePair(player,t,true);if(v>6){shake=Math.max(shake,Math.min(.5,v/44));sfx('crash')}for(const p of police)collidePair(p,t,true)}
 
   // 드리프트 점수
