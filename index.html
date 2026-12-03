@@ -1148,10 +1148,10 @@ function addBuilding(cx,cz,w,d,h,mat,bx0,bz0,bx1,bz1){
 }
 // 전광판 (전광판 거리의 건물 벽에 붙는 밝은 광고판)
 const adMats=[];
-{const words=CITY.billboards,cols=[['#ff2f6d','#ffd23f'],['#00d1ff','#0a1a5c'],['#ffe14a','#ff5a1f'],['#b04dff','#1a0b3a'],['#00e08a','#053b2a'],['#ffffff','#e0002a']];
+{const words=(CITY.billboards||[]).length?CITY.billboards:['LIVE'],cols=[['#ff2f6d','#ffd23f'],['#00d1ff','#0a1a5c'],['#ffe14a','#ff5a1f'],['#b04dff','#1a0b3a'],['#00e08a','#053b2a'],['#ffffff','#e0002a']];
  for(let k=0;k<8;k++){const [c,x]=cnv(256,160),cc=cols[k%cols.length];const gr=x.createLinearGradient(0,0,256,160);gr.addColorStop(0,cc[0]);gr.addColorStop(1,cc[1]);x.fillStyle=gr;x.fillRect(0,0,256,160);
   for(let q=0;q<5;q++){x.fillStyle=`rgba(255,255,255,${.12+R()*.2})`;x.beginPath();x.arc(R()*256,R()*160,20+R()*50,0,7);x.fill()}
-  x.fillStyle='#fff';x.font='900 '+(words[k].length>5?44:64)+'px "Arial Black",Impact,sans-serif';x.textAlign='center';x.textBaseline='middle';x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=8;x.fillText(words[k],128,84,236);
+  x.fillStyle='#fff';x.font='900 '+(words[k%words.length].length>5?44:64)+'px "Arial Black",Impact,sans-serif';x.textAlign='center';x.textBaseline='middle';x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=8;x.fillText(words[k%words.length],128,84,236);
   adMats.push(new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}))}}
 function addBillboards(cx,cz,w,d,h,bx0,bz0,bx1,bz1){
   const dist=[bz1-(cz+d/2),bx1-(cx+w/2),(cz-d/2)-bz0,(cx-w/2)-bx0];

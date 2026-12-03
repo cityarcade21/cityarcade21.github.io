@@ -94,7 +94,7 @@
 - `gh-pages` 브랜치는 지웠다(2026-12-03, 사용자가 GitHub Branches 화면에서 직접. 11-30 첫 공개 그대로의 브랜치였고 사이트와 상관없음. 세션은 자기 작업 브랜치 말고는 지울 권한이 없다)
 
 - 시작 화면(2026-12-03, 사용자가 시안 10종 중 4번 "오락실"을 고름): 큰 CITY ARCADE(글꼴 Bungee), `#eyebrow`는 "<도시> stage", 깜빡이는 TAP TO START(`#start`), 위쪽 `#arcCredit`(모은 돈)·`#goalTop`, 소개 문단과 조작법은 How to play 창(`#howPanel`). 화면 아무 데나 눌러도 시작. 버전 표기는 맨 아래 `#ver`(live4.js도 여기를 봄)
-- 도시 고르기 화면(2026-12-03, 사용자가 Dev 세션에서 1안을 골라 공통작업 세션이 만듦): 시작 화면 아무 데나(또는 TAP TO START `#tapStart`) 누르면 `#cityPanel`이 열린다. 실제 출발 버튼 `#start`는 이 창의 GO. 지금 도시를 고르고 GO면 바로 출발, 다른 도시면 `CITY_LIST`의 url에 `go=1`을 붙여 간다(넘어간 도시는 첫 화면을 건너뛰고 바로 출발, 주소에서 go는 지움. 누르지 않고 시작해 소리·전체화면은 첫 터치에서 켬). 목록 `window.CITY_LIST`는 index.html의 `<!--/CITY-LOAD-->` 바로 아래(파리 생성판에도 들어가게 CITY-LOAD 밖에 둠). 모은 돈은 localStorage `ca-trip-<id>`. 파리는 엔진에서 열 수 있게 되면 url을 '/?city=paris'로. 시작 화면 도시 이름 줄 `#eyebrow`는 숨김. 마지막에 출발한 도시는 localStorage `ca-last-city`에 저장하고(startGame), 고르기 창을 열면 그 칸이 골라져 있다(2026-12-03 사용자 선택)
+- 도시 고르기 화면(2026-12-03, 사용자가 Dev 세션에서 1안을 골라 공통작업 세션이 만듦): 시작 화면 아무 데나(또는 TAP TO START `#tapStart`) 누르면 `#cityPanel`이 열린다. 실제 출발 버튼 `#start`는 이 창의 GO. 지금 도시를 고르고 GO면 바로 출발, 다른 도시면 `CITY_LIST`의 url에 `go=1`을 붙여 간다(넘어간 도시는 첫 화면을 건너뛰고 바로 출발, 주소에서 go는 지움. 누르지 않고 시작해 소리·전체화면은 첫 터치에서 켬). 목록 `window.CITY_LIST`는 index.html의 `<!--CITY-LOAD-->` 안 `ALL`(2026-12-03부터 도시 목록은 이 한 곳, url은 저절로 붙음). 모은 돈은 localStorage `ca-trip-<id>`. 파리는 엔진에서 열 수 있게 되면 url을 '/?city=paris'로. 시작 화면 도시 이름 줄 `#eyebrow`는 숨김. 마지막에 출발한 도시는 localStorage `ca-last-city`에 저장하고(startGame), 고르기 창을 열면 그 칸이 골라져 있다(2026-12-03 사용자 선택)
 - 엔진 소리(2026-12-03 사용자 요청): 운전 중 가장 작을 때 0.02(가스·공회전에 따라 커짐), 걸을 때 등 그 밖에는 무음
 - 행인 비명(2026-12-03 사용자 요청): 도망치기 시작할 때 30% 확률로만
 - 오른쪽 위 버튼(2026-12-03 사용자 승인, 시안 10): 차·사람 토글(지금 상태 쪽이 노랗게 켜짐, 누르면 내리기/타기, F키 그대로)과 오른쪽에 카메라 모양 화면 캡처 버튼(PC는 C키). 캡처는 3D 화면만 찍고 왼쪽 아래에 "CITY ARCADE · 도시이름"을 넣는다. 안드로이드·PC는 바로 PNG 저장(안드로이드는 사진첩에 보임), 아이폰은 웹에서 사진첩에 바로 넣을 수 없어 공유 창의 "이미지 저장"을 쓴다. 세로 화면에서 미션 한 줄은 토글 아래 오른쪽
@@ -205,6 +205,8 @@
 ## 확인 방법
 
 - 배포 후에는 실제 주소를 직접 열어 확인한다. `tools/tests/live4.js`가 그 예다(버전 표기, 화면에 남은 한글, 벽에 부딪칠 때의 속도, 오류를 본다)
+- 모든 도시 한 번에: `node tools/tests/cities_smoke.js [주소]`(기본 로컬 http://127.0.0.1:8802/, 저장소 맨 위에서 `python3 -m http.server 8802 --bind 127.0.0.1`). 도시 목록을 index.html에서 읽어 도시마다 오류·404·출발 뒤 차가 움직이는지·거리 이름을 보고, 하나라도 틀리면 FAIL(2026-12-03 Dev 세션). 배포 전후에 돌린다
+- 새 도시 추가: `tools/city/README.md`(OSM 공통 도구 `fetch_osm.sh`·`build_osm_city.py` → `cities/<id>/map.js`·`tiles/`, 시작용 city.js). 도시 목록은 index.html `<!--CITY-LOAD-->` 안 `ALL` 한 곳(이것이 `window.CITY_LIST`가 되고 extras.js를 읽을지도 `extras:1`로 정함). 저장 칸은 도시마다 city.js `bestKey`·`resumeKey`(맨해튼 기본값 solmare-best·md-resume, 파리 paris-best·pd-resume, 서울 seoul-best·sd-resume)
 - 작업 환경의 네트워크는 전부 허용 상태다. 막히면 환경 설정의 허용 목록을 본다
 - 저장소에 올리는 명령이 자동 안전 검사에 막힌 적이 있다. 사용자에게 번호 선택지로 승인을 받은 뒤 올리면 통과했다
 
