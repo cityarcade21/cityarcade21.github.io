@@ -228,6 +228,21 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 #touch.foot #yoke{display:none}
 @media (max-aspect-ratio:1/1){#touch:not(.foot) #steer{width:57vw;margin-left:2vw}}   /* 걸을 때는 둥근 패드 그대로 */
 
+/* 로딩 화면: 노을 하늘, 맨해튼 실루엣, 길 위를 달리는 차가 채우는 막대 */
+#loading{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#0d0a25;transition:opacity .45s}
+#loading.out{opacity:0}
+#loading .ldsky{position:absolute;inset:0;background:linear-gradient(180deg,#0d0a25 0%,#26185a 30%,#64307a 50%,#c9557e 64%,#ffb27c 72%,#2a1c3a 73%,#150e20 100%)}
+#loading .ldsky::after{content:'';position:absolute;left:62%;top:60%;width:90px;height:90px;margin:-45px;border-radius:50%;background:radial-gradient(circle,#fff0c8 0 18%,rgba(255,170,120,.6) 30%,rgba(255,90,150,0) 70%)}
+#loading .ldcity{position:absolute;left:0;right:0;bottom:27%;height:min(34%,150px);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 100' preserveAspectRatio='none'%3E%3Cpath fill='%23170f26' d='M0 100V62h14V40h10v22h8V50h12V28h6V14h4v14h6v34h10V44h16v56h6V36h8V20h3V8h2v12h3v16h8v64h6V54h14V30h10v30h8V46h18v54h8V24h5V4h2v20h5v76h6V58h12V40h14v18h10V48h16v52h8V34h10v66h6V52h16V30h8v70h8V60h14V44h12v56h10V54h18v46z'/%3E%3C/svg%3E") bottom/100% 100% repeat-x}
+#loading .ldbox{position:relative;text-align:center;padding:0 20px;width:min(520px,90vw)}
+#loading .ldname{font:clamp(40px,9vw,72px)/1 var(--f-display);background:linear-gradient(180deg,#fff 10%,#ffc3e2 55%,#ff4fa3 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(255,79,163,.55))}
+#loading .ldsub{font:700 13px var(--f-num);letter-spacing:.4em;color:#3ff0ff;margin:8px 0 34px;text-shadow:0 0 10px rgba(63,240,255,.6)}
+#loading .ldroad{position:relative;height:6px;border-radius:3px;background:rgba(255,255,255,.14);margin:0 auto 18px}
+#loading .ldbar{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:3px;background:linear-gradient(90deg,#ff4fa3,#3ff0ff);box-shadow:0 0 12px rgba(63,240,255,.6)}
+#loading .ldcar{position:absolute;top:-17px;left:0;width:34px;height:14px;margin-left:-17px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 14'%3E%3Cpath fill='%2329d6ff' d='M2 10V7l5-1 5-4h9l6 4 5 1v3z'/%3E%3Ccircle cx='9' cy='11' r='3' fill='%23111'/%3E%3Ccircle cx='26' cy='11' r='3' fill='%23111'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 0 6px rgba(63,240,255,.8))}
+#loading.go .ldbar{animation:ldfill 1.5s cubic-bezier(.4,.1,.3,1) forwards}#loading.go .ldcar{animation:ldcar 1.5s cubic-bezier(.4,.1,.3,1) forwards}
+@keyframes ldfill{to{width:100%}}@keyframes ldcar{to{left:100%}}
+#loading .ldtip{font:600 13px var(--f-body);color:#d8d0e8;min-height:18px}
 @media (prefers-reduced-motion:reduce){#stars.flash span.on{animation:none}#toast{transition:none}}
 </style>
 </head>
@@ -273,6 +288,11 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
   </div>
 </div>
 
+<div id="loading" hidden>
+  <div class="ldsky"></div><div class="ldcity"></div>
+  <div class="ldbox"><div class="ldname">City Arcade</div><div class="ldsub" id="ldCity">MANHATTAN</div>
+    <div class="ldroad"><div class="ldbar"></div><div class="ldcar"></div></div><div class="ldtip" id="ldTip"></div></div>
+</div>
 <div id="title" class="over">
   <div class="card">
     <div class="eyebrow" id="eyebrow">MANHATTAN · PROTOTYPE 0.33</div>
@@ -3025,7 +3045,13 @@ function startGame(){
   camPos.set(player.x,6,player.z+10);
   toast('Welcome to '+CITY.name,'Drive to the dot on the minimap to start a job',line('welcome'));
 }
-$('#start').addEventListener('click',startGame);
+// 시작 버튼: 전체화면으로 바꾸고, 잠깐 로딩 화면을 보여 준 뒤 시작한다
+const TIPS=['Tap the gear stick to switch between D and R','Tap BOOSTER once for 3 seconds of speed','Get out with the button at the top right and walk into Central Park','Lose the police to drop your wanted stars','Earn $20,000 to move on to the next city'];
+function goFullscreen(){const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(f&&!document.fullscreenElement){try{const r=f.call(d,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{})}catch(e){}}
+  try{if(isTouch&&screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}
+function showLoading(then){const L=$('#loading');$('#ldCity').textContent=String(CITY.name||'').toUpperCase();$('#ldTip').textContent='Tip: '+pick(TIPS,Math.random);L.hidden=false;L.classList.remove('go');void L.offsetWidth;L.classList.add('go');
+  setTimeout(()=>{then&&then();L.classList.add('out');setTimeout(()=>{L.hidden=true;L.classList.remove('out','go')},450)},1600)}
+$('#start').addEventListener('click',()=>{if(running)return;goFullscreen();if(!AC)initAudio();$('#title').hidden=true;showLoading(startGame)});
 {let r=null;try{r=JSON.parse(sessionStorage.getItem('md-resume')||'null');sessionStorage.removeItem('md-resume')}catch(e){}
  boot(r&&Date.now()-r.t<60000?{cash:r.cash,running:true}:{})}
 })();
