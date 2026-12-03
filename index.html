@@ -3226,7 +3226,7 @@ function takeShot(){
    const file=typeof File==='function'?new File([u8],name,{type:'image/png'}):null;
    const iOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);   // 아이폰은 웹에서 사진첩에 바로 넣을 길이 공유 창의 '이미지 저장'뿐
    if(iOS&&file&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file]}).catch(()=>{});return}
-   const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();toast('Screenshot saved',name);
+   const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();   // 안내 문구 없이 번쩍임만(2026-12-03 사용자 요청. 크롬 다운로드 알림은 브라우저가 띄워 끌 수 없음)
   }catch(err){console.error(err);toast('Screenshot failed',String(err&&err.message||err).slice(0,60))}}
 const UI=1;
 const mini=$('#mini').getContext('2d');
