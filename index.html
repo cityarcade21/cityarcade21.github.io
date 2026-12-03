@@ -2224,6 +2224,9 @@ function randEdge(){let r=Math.random()*WSUM;for(const e of DEDGES){r-=e.wt;if(r
 function lanePoint(e,s,off){const p=edgeAt(e,s);return [p.x-p.dz*off,p.z+p.dx*off]}
 function projS(e,x,z){let best=1e18,bs=0;for(let i=1;i<e.pts.length;i++){const a=e.pts[i-1],b=e.pts[i],dx=b[0]-a[0],dz=b[1]-a[1],L2=dx*dx+dz*dz||1;let t=((x-a[0])*dx+(z-a[1])*dz)/L2;t=t<0?0:t>1?1:t;
   const d=(a[0]+dx*t-x)**2+(a[1]+dz*t-z)**2;if(d<best){best=d;bs=e.cum[i-1]+t*Math.sqrt(L2)}}return bs}
+/* 길 찾기용 우선순위 큐 (파리판에서 가져옴. 예전엔 매번 교차로 전체를 훑어 교차로가 많은 도시에서 느렸다) */
+class MinHeap{constructor(){this.i=[];this.v=[];this.n=0}push(id,val){const I=this.i,V=this.v;let k=this.n++;I[k]=id;V[k]=val;while(k>0){const p=(k-1)>>1;if(V[p]<=V[k])break;[I[p],I[k]]=[I[k],I[p]];[V[p],V[k]]=[V[k],V[p]];k=p}}
+  pop(){const I=this.i,V=this.v,r=[I[0],V[0]];this.n--;if(this.n>0){I[0]=I[this.n];V[0]=V[this.n];let k=0;for(;;){const l=2*k+1,q=l+1;let m=k;if(l<this.n&&V[l]<V[m])m=l;if(q<this.n&&V[q]<V[m])m=q;if(m===k)break;[I[m],I[k]]=[I[k],I[m]];[V[m],V[k]]=[V[k],V[m]];k=m}}return r}}
 function nearestDNode(x,z){let b=DNODES[0],bd=1e18;for(const n of DNODES){const d=(n.x-x)**2+(n.z-z)**2;if(d<bd){bd=d;b=n}}return b}
 function placeOnEdge(b,e,dir,s){const p=edgeAt(e,dir>0?s:e.len-s),fx=p.dx*dir,fz=p.dz*dir,o=e.ow?0:Math.max(1.6,e.hw*.5);
   b.x=p.x-fz*o;b.z=p.z+fx*o;b.h=Math.atan2(fx,fz);b.vx=b.vz=0;b.steer=0}
@@ -2283,8 +2286,8 @@ function updateTraffic(t,dt){
 let pdist=null,pdistT=-9;
 function distField(){ // 내 위치에서 각 교차로까지 도로를 따라 잰 거리 (경찰은 일방통행 무시)
   const tgt=nearestDNode(act.x,act.z),D=new Float32Array(NODES.length).fill(1e9),done=new Uint8Array(NODES.length);D[tgt.id]=Math.hypot(tgt.x-act.x,tgt.z-act.z);
-  for(;;){let u=-1,ud=1e9;for(const n of DNODES)if(!done[n.id]&&D[n.id]<ud){ud=D[n.id];u=n.id}if(u<0)break;done[u]=1;
-    for(const e of NODES[u].de){const v=e.a===u?e.b:e.a,nd=ud+e.len;if(nd<D[v])D[v]=nd}}
+  const H=new MinHeap();for(let i=0;i<D.length;i++)if(D[i]<1e8)H.push(i,D[i]);for(;;){let u=-1,ud=1e9;while(H.n){const [id,dv]=H.pop();if(!done[id]&&dv<=D[id]+1e-3){u=id;ud=dv;break}}if(u<0)break;done[u]=1;
+    for(const e of NODES[u].de){const v=e.a===u?e.b:e.a,nd=ud+e.len;if(nd<D[v]){D[v]=nd;H.push(v,nd)}}}
   return D;
 }
 const _pq={d:0,nx:0,nz:0,e:null};
@@ -2385,8 +2388,8 @@ function spawnSpecial(kind,goal){
 }
 function distFrom(x,z){ // (x,z)에서 각 교차로까지 도로를 따라 잰 거리 (일방통행 무시)
   const tgt=nearestDNode(x,z),D=new Float32Array(NODES.length).fill(1e9),done=new Uint8Array(NODES.length);D[tgt.id]=Math.hypot(tgt.x-x,tgt.z-z);
-  for(;;){let u=-1,ud=1e9;for(const n of DNODES)if(!done[n.id]&&D[n.id]<ud){ud=D[n.id];u=n.id}if(u<0)break;done[u]=1;
-    for(const e of NODES[u].de){const v=e.a===u?e.b:e.a,nd=ud+e.len;if(nd<D[v])D[v]=nd}}
+  const H=new MinHeap();for(let i=0;i<D.length;i++)if(D[i]<1e8)H.push(i,D[i]);for(;;){let u=-1,ud=1e9;while(H.n){const [id,dv]=H.pop();if(!done[id]&&dv<=D[id]+1e-3){u=id;ud=dv;break}}if(u<0)break;done[u]=1;
+    for(const e of NODES[u].de){const v=e.a===u?e.b:e.a,nd=ud+e.len;if(nd<D[v]){D[v]=nd;H.push(v,nd)}}}
   return D;
 }
 let fireT=45,raceT=30;
@@ -2818,8 +2821,8 @@ function navRoute(tx,tz){
   const N=NODES.length,D=new Float64Array(N).fill(1e18),prev=new Int32Array(N).fill(-1),pe=new Array(N),done=new Uint8Array(N);
   {const p=edgeAt(e0,s0),hx=Math.sin(act.h),hz=Math.cos(act.h),fwdB=p.dx*hx+p.dz*hz>=0;   // 지금 길: 보는 방향이 우선(돌아서 가면 벌점), 일방통행 역주행은 안내하지 않음
    D[e0.b]=e0.len-s0+(fwdB?0:60);D[e0.a]=e0.ow?1e18:s0+(fwdB?60:0)}
-  for(;;){let u=-1,ud=1e18;for(const n of DNODES)if(!done[n.id]&&D[n.id]<ud){ud=D[n.id];u=n.id}if(u<0)break;done[u]=1;
-    for(const e of NODES[u].de){if(e.b===u&&e.ow&&e.a!==u)continue;const v=e.a===u?e.b:e.a,nd=ud+e.len;if(nd<D[v]){D[v]=nd;prev[v]=u;pe[v]=e}}}
+  const H=new MinHeap();for(let i=0;i<N;i++)if(D[i]<1e17)H.push(i,D[i]);for(;;){let u=-1,ud=1e18;while(H.n){const [id,dv]=H.pop();if(!done[id]&&dv<=D[id]){u=id;ud=dv;break}}if(u<0)break;done[u]=1;
+    for(const e of NODES[u].de){if(e.b===u&&e.ow&&e.a!==u)continue;const v=e.a===u?e.b:e.a,nd=ud+e.len;if(nd<D[v]){D[v]=nd;prev[v]=u;pe[v]=e;H.push(v,nd)}}}
   const ca=D[e1.a]+s1,cb=e1.ow?1e18:D[e1.b]+(e1.len-s1),end=ca<=cb?e1.a:e1.b;if(Math.min(ca,cb)>=1e17)return null;
   const chain=[];for(let v=end;v>=0&&prev[v]>=0;v=prev[v])chain.push([pe[v],prev[v],v]);chain.reverse();
   const pts=[[act.x,act.z]],seg=(e,from,to)=>{const p=from<to?e.pts:e.pts.slice().reverse();for(const q of p)pts.push(q)};

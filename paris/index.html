@@ -2326,6 +2326,7 @@ function randEdge(){const now=performance.now();if(!NEAR_E||now-NEAR_T>1500){NEA
 function lanePoint(e,s,off){const p=edgeAt(e,s);return [p.x-p.dz*off,p.z+p.dx*off]}
 function projS(e,x,z){let best=1e18,bs=0;for(let i=1;i<e.pts.length;i++){const a=e.pts[i-1],b=e.pts[i],dx=b[0]-a[0],dz=b[1]-a[1],L2=dx*dx+dz*dz||1;let t=((x-a[0])*dx+(z-a[1])*dz)/L2;t=t<0?0:t>1?1:t;
   const d=(a[0]+dx*t-x)**2+(a[1]+dz*t-z)**2;if(d<best){best=d;bs=e.cum[i-1]+t*Math.sqrt(L2)}}return bs}
+/* 길 찾기용 우선순위 큐 (파리판에서 가져옴. 예전엔 매번 교차로 전체를 훑어 교차로가 많은 도시에서 느렸다) */
 class MinHeap{constructor(){this.i=[];this.v=[];this.n=0}push(id,val){const I=this.i,V=this.v;let k=this.n++;I[k]=id;V[k]=val;while(k>0){const p=(k-1)>>1;if(V[p]<=V[k])break;[I[p],I[k]]=[I[k],I[p]];[V[p],V[k]]=[V[k],V[p]];k=p}}
   pop(){const I=this.i,V=this.v,r=[I[0],V[0]];this.n--;if(this.n>0){I[0]=I[this.n];V[0]=V[this.n];let k=0;for(;;){const l=2*k+1,q=l+1;let m=k;if(l<this.n&&V[l]<V[m])m=l;if(q<this.n&&V[q]<V[m])m=q;if(m===k)break;[I[m],I[k]]=[I[k],I[m]];[V[m],V[k]]=[V[k],V[m]];k=m}}return r}}
 function nearestDNode(x,z){let b=DNODES[0],bd=1e18;for(const n of DNODES){if(Math.abs(n.x-x)>400||Math.abs(n.z-z)>400)continue;const d=(n.x-x)**2+(n.z-z)**2;if(d<bd){bd=d;b=n}}return b}
