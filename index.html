@@ -468,7 +468,8 @@ html.go1 #loading{display:flex!important}html.go1 #title{display:none!important}
   const ALL=[
     {id:'manhattan',name:'Manhattan',country:'New York',goal:20000,extras:1},
     {id:'paris',name:'Paris',country:'France',goal:20000,test:1,extras:1},
-    {id:'seoul',name:'Seoul',country:'Korea',goal:20000,test:1,extras:1}];
+    {id:'seoul',name:'Seoul',country:'Korea',goal:20000,test:1,extras:1},
+    {id:'patagonia',name:'El Chaltén',country:'Patagonia',goal:20000,test:1,extras:1}];
   ALL.forEach(c=>{c.url=c.id==='manhattan'?'/':'/?city='+c.id});
   window.CITY_LIST=ALL.filter(c=>!c.soon);
   let C=ALL[0];
@@ -868,7 +869,7 @@ const SKY=(()=>{
     if(k.sunA>.02){const sx=760,sy=k.sunY,sg=x.createRadialGradient(sx,sy,0,sx,sy,190);sg.addColorStop(0,`rgba(${k.glow},${k.sunA})`);sg.addColorStop(.1,`rgba(${k.glow},${.6*k.sunA})`);sg.addColorStop(1,`rgba(${k.glow},0)`);
       x.fillStyle=sg;x.fillRect(0,0,1024,512);x.fillStyle=`rgba(255,246,220,${k.sunA})`;x.beginPath();x.arc(sx,sy,12,0,7);x.fill()}
     if(k.moonA>.02){x.fillStyle=`rgba(235,235,255,${k.moonA})`;x.beginPath();x.arc(300,90,9,0,7);x.fill();x.fillStyle=`rgba(200,200,255,${k.moonA*.15})`;x.beginPath();x.arc(300,90,26,0,7);x.fill()}
-    x.fillStyle=k.sil;for(const [px,w,h] of sil)x.fillRect(px,256-h,w,h+4);
+    if(STY.skyline!==false){x.fillStyle=k.sil;for(const [px,w,h] of sil)x.fillRect(px,256-h,w,h+4)}   // 먼 빌딩 실루엣. style.skyline:false면 없음(엘 찰텐은 산 배경)
     t.needsUpdate=true}
   const m=new THREE.Mesh(new THREE.SphereGeometry(1100,32,16),new THREE.MeshBasicMaterial({map:t,side:THREE.BackSide,fog:false,depthWrite:false}));
   m.renderOrder=-1;scene.add(m);window.__sky=m;
@@ -883,10 +884,11 @@ const PARK=(()=>{let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const p of PARKPOLY){x0=M
 const inPark=(x,z)=>PARKPOLY.length>2&&inPoly(PARKPOLY,x,z),inWater=(x,z)=>WATERS.some(w=>x>=w.bb[0]&&x<=w.bb[2]&&z>=w.bb[1]&&z<=w.bb[3]&&inPoly(w,x,z)&&!w.holes.some(h=>inPoly(h,x,z)));
 const fillPoly=(B,pts,y,ts)=>{const c=pts.map(q=>new THREE.Vector2(q[0],q[1]));for(const t of THREE.ShapeUtils.triangulateShape(c,[]))flatTri(B,pts[t[0]],pts[t[1]],pts[t[2]],y,ts)};
 function tileTex(draw,rep){const [c,x]=cnv(256,256);draw(x);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=aniso;return t}
-const asphaltTex=tileTex(x=>{x.fillStyle='#2b2633';x.fillRect(0,0,256,256);
+const XT=window.CITY_X||{};   // 도시 전용 바닥 무늬: extras.js의 asphaltTex(tileTex)·walkTex(tileTex) (엘 찰텐 흙·자갈)
+const asphaltTex=XT.asphaltTex?XT.asphaltTex(tileTex):tileTex(x=>{x.fillStyle='#2b2633';x.fillRect(0,0,256,256);
   for(let i=0;i<5000;i++){x.fillStyle=Math.random()<.55?'rgba(0,0,0,.22)':'rgba(255,255,255,.06)';x.fillRect(Math.random()*256,Math.random()*256,1.5,1.5)}
   for(let i=0;i<6;i++){x.strokeStyle='rgba(0,0,0,.25)';x.lineWidth=1.5;x.beginPath();const a=Math.random()*256,b=Math.random()*256;x.moveTo(a,b);x.quadraticCurveTo(a+rf(-30,30),b+rf(-30,30),a+rf(-50,50),b+rf(-50,50));x.stroke()}});
-const walkTex=tileTex(x=>{x.fillStyle='#4a4457';x.fillRect(0,0,256,256);
+const walkTex=XT.walkTex?XT.walkTex(tileTex):tileTex(x=>{x.fillStyle='#4a4457';x.fillRect(0,0,256,256);
   for(let i=0;i<3000;i++){x.fillStyle=Math.random()<.5?'rgba(0,0,0,.12)':'rgba(255,255,255,.05)';x.fillRect(Math.random()*256,Math.random()*256,1.5,1.5)}
   x.fillStyle='rgba(20,16,28,.55)';for(let k=0;k<4;k++){x.fillRect(k*64,0,2,256);x.fillRect(0,k*64,256,2)}});
 const plazaTex=tileTex(x=>{x.fillStyle='#5b4a5e';x.fillRect(0,0,256,256);
@@ -2679,6 +2681,7 @@ let fireT=45,raceT=30;
 function updateSpecials(dt){
   fireT-=dt;raceT-=dt;
   if(fireT<=0){fireT=rf(60,95);const [x,z]=roadPoint(40,140);spawnSpecial('fire',[x,z])}
+  if(raceT<=0&&STY.racers===false)raceT=1e9;   // style.racers:false 폭주차 없음(엘 찰텐)
   if(raceT<=0){raceT=rf(45,80);const n=2+(Math.random()<.4?1:0),lead=spawnSpecial('racer');
     for(let i=1;i<n;i++){const r=spawnSpecial('racer');r.e=lead.e;r.dir=lead.dir;r.s=Math.max(0,lead.s-8*i);r.k=lead.k+i;trafficLogical(r);r.x=r.lx;r.z=r.lz;r.h=r.lh}
     toast('Street racers!','Somebody is tearing through '+CITY.area)}
@@ -2688,13 +2691,13 @@ function updateSpecials(dt){
 }
 function setupStalls(){
   const aves=DEDGES.filter(e=>e.ow&&(e.cls===0||e.cls===1)&&e.len>60);
-  for(let k=0;k<5;k++){const kind=k<3?'kebab':'icecream',e=aves[(k*7+3)%aves.length],s=e.len*(k<3?rr(.3,.7):rr(.15,.3)),p=edgeAt(e,s),o=e.hw-.6,c=makeTruck(kind),t=body(c.g,c.parts);   // 케밥 3대, 아이스크림 2대 길가에 정차
+  for(let k=0;k<(STY.stalls===false?0:5);k++){const kind=k<3?'kebab':'icecream',e=aves[(k*7+3)%aves.length],s=e.len*(k<3?rr(.3,.7):rr(.15,.3)),p=edgeAt(e,s),o=e.hw-.6,c=makeTruck(kind),t=body(c.g,c.parts);   // 케밥 3대, 아이스크림 2대 길가에 정차
     t.x=p.x-p.dz*o;t.z=p.z+p.dx*o;t.h=Math.atan2(p.dx,p.dz);t.half=kind==='kebab'?2.3:2.1;syncMesh(t,false,0);stalls.push(t)}
 }
 
 /* ---------- 거리의 사람들: 보도를 걷고, 가끔 무단횡단하고, 차에 치이면 쓰러진다 ---------- */
 const CROWD=STY.crowd?(([x,z])=>({x,z,r:STY.crowd.r||230}))(LL(STY.crowd.lon,STY.crowd.lat)):{x:TSQ.x,z:TSQ.z,r:230};   // 사람이 몰리는 곳: 타임스스퀘어, 또는 style.crowd{lon,lat,r}(서울 강남역)
-const PED_N=90,peds=[],TS_EDGES=EDGES.filter(e=>{const m=edgeAt(e,e.len/2);return Math.hypot(m.x-CROWD.x,m.z-CROWD.z)<CROWD.r});
+const PED_N=STY.peds||90,peds=[],TS_EDGES=EDGES.filter(e=>{const m=edgeAt(e,e.len/2);return Math.hypot(m.x-CROWD.x,m.z-CROWD.z)<CROWD.r});
 // 밤에 사람이 어둠에 묻히지 않게: 옷 색 그대로 은은하게 스스로 밝힌다(밤일수록 세게)
 const PED_GLOW={value:0};const pedMat=new THREE.MeshLambertMaterial({color:0xffffff});
 pedMat.onBeforeCompile=sh=>{sh.uniforms.uGlow=PED_GLOW;sh.fragmentShader='uniform float uGlow;\n'+sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += diffuseColor.rgb * uGlow;')};
@@ -3576,7 +3579,7 @@ function boot(data){
    if(!e7)e7=DEDGES.filter(e=>e.name==='7 AVE').sort((a,b)=>Math.abs(edgeAt(a,a.len/2).z-(TSQ.z0-120))-Math.abs(edgeAt(b,b.len/2).z-(TSQ.z0-120)))[0]||DEDGES[0];   // 타임스스퀘어 북쪽 7번가, 남쪽(타임스스퀘어)을 보고
    const p=edgeAt(e7,e7.len/2);placeOnEdge(player,e7,p.dz>0?1:-1,e7.len/2);player.vx=player.vz=0}
   syncMesh(player,true);
-  for(let k=0;k<44;k++)spawnTraffic();
+  for(let k=0;k<(STY.cars||44);k++)spawnTraffic();   // 다른 차 수: style.cars (엘 찰텐처럼 작은 마을은 적게)
   setupStalls();initPeds();
   for(let k=0;k<14;k++)spawnPickup(true);
   for(const sx of [-.55,.55]){const f=new THREE.Sprite(new THREE.SpriteMaterial({map:texGlow,color:0x66d8ff,transparent:true,opacity:.95,depthWrite:false,blending:THREE.AdditiveBlending}));f.position.set(sx,.42,-2.75);f.visible=false;player.parts.inner.add(f);(player.parts.flames=player.parts.flames||[]).push(f)}

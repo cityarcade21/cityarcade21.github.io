@@ -1,0 +1,36 @@
+/* 도시 설정: 엘 찰텐(아르헨티나 파타고니아) 시험판. 맨해튼과 같은 꼴(cities/manhattan/city.js 설명 참고)
+   지도는 같은 폴더의 map.js와 tiles/(tools/city/build_osm_city.py가 OSM 자료로 만듦). 피츠로이 배경·거리 이름 줄임은 extras.js
+   승인 시안: docs/mockups/patagonia.html (2026-12-03). 게임에 보이는 글자는 모두 영어 */
+window.CITY={
+  id:'patagonia',                 // 저장 키 ca-trip-patagonia
+  name:'El Chaltén',
+  label:'EL CHALTÉN',
+  area:'El Chaltén',
+  tz:'America/Argentina/Rio_Gallegos',
+  clock:'EL CHALTÉN',
+  lat:-49.3305,lon:-72.8878,
+  features:{plaza:false,park:false,landmarks:true},
+  bestKey:'patagonia-best',resumeKey:'pg-resume',
+  goal:20000,
+  blurb:'Real streets of El Chaltén under Fitz Roy, live Patagonian time, weather and wind.',
+  credit:'Map data: © OpenStreetMap contributors (ODbL)',
+  billboards:['EL CHALTÉN','HOSTEL','TREKKING','CAFÉ','PARRILLA'],
+  places:['a trekking hostel','the bakery','the bus terminal','a mountain refugio','the ranger station','a parrilla','the brewery','the campsite'],
+  // 거리 모양(엔진 STY): 낮은 마을이라 네온·옥상 물탱크 없음, 미션 빛기둥 작게, 흙빛 산책로, 이름 첫 글자만 대문자
+  style:{pathColor:0xb8a27a,peds:22,cars:10,racers:false,stalls:false,skyline:false,crowd:{lon:-72.8860,lat:-49.3318,r:220},   // 작은 마을: 행인 22명, 차 10대, 폭주차·케밥 트럭 없음
+    neonCount:0,tanks:false,beam:[1.4,28],titleCase:true,open:'ABIERTO',
+    shops:{names:['PANADERÍA','HOSTEL','PARRILLA','CERVECERÍA','TREKKING GEAR','CAFÉ','ALMACÉN','EMPANADAS','HELADERÍA','FARMACIA','KIOSCO','CHOCOLATES','RENT A BIKE','LAVANDERÍA','HOSTERÍA','PIZZERÍA',
+        'CABAÑAS','TOURS','MATE & CO','RESTAURANTE','ROTISERÍA','CAMPING','OUTDOOR','ARTESANÍAS','LIBRERÍA','VERDULERÍA','CARNICERÍA','BAR','TÉ & TORTAS','HOSPEDAJE','REFUGIO','MERCADO'],
+      bands:['#c0392b','#1f4e79','#2e7d6b','#d35400','#5d4a3a','#8e44ad','#27632a','#c27c0e','#f2e3c4','#1a1a1a','#b03a2e','#e6dcc6','#2c3e50','#7a4a2a','#3c6e8f','#a0522d'],
+      fonts:['bold 21px Georgia,serif','900 21px "Arial Black",Arial,sans-serif','bold 22px "Trebuchet MS",Arial,sans-serif','italic bold 22px Georgia,serif']}},
+  // 시작 자리: 마을 남쪽 입구, 루타 41(옛 루타 23)이 마을로 들어오는 Güemes 거리
+  start:{lon:-72.8850,lat:-49.3330,street:'Avenida Martín Miguel de Güemes'},
+  titleCam:[-72.8878,-49.3290],
+  // 명소(미니맵 이름표). 자리는 OSM 건물(2026-12-03 받은 자료)
+  landmarks:[
+    {n:'BUS TERMINAL',lon:-72.88291,lat:-49.33360,mm:'TERMINAL'},
+    {n:'VISITOR CENTER',lon:-72.88134,lat:-49.33753,mm:'VISITORS'},
+    {n:"CLIMBERS' CHAPEL",lon:-72.88201,lat:-49.33055,mm:'CHAPEL'},
+    {n:'FITZ ROY TRAIL',lon:-72.89400,lat:-49.32230,mm:'TRAILHEAD'}
+  ]
+};

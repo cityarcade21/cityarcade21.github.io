@@ -23,6 +23,7 @@ ap.add_argument('--no-tiles',action='store_true')
 ap.add_argument('--names',default='name:en,name')
 ap.add_argument('--title',default='')
 ap.add_argument('--city-js',dest='cityjs')
+ap.add_argument('--max-levels',type=int,default=0,help='짐작한 건물 높이를 1~N층으로 (작은 마을)')
 A=ap.parse_args()
 W,S,E,N=map(float,A.box.split(','))
 lon0,lat0=map(float,A.origin.split(',')) if A.origin else ((W+E)/2,(S+N)/2)
@@ -188,6 +189,7 @@ for e in els:
             elif a<300: h=(3+round(x*3))*3.3
             elif a<900: h=(4+round(x*4))*3.4
             else: h=(5+round(x*5))*3.6
+            if A.max_levels: h=min(h,(1+round(x*(A.max_levels-1)))*3.2+0.6)   # 작은 마을: 짐작 높이를 1~N층으로(엘 찰텐 2층)
         if a<12 and h<5: continue
         code=1 if t['building'] in('church','cathedral','chapel') or t.get('amenity')=='place_of_worship' and t.get('religion')=='christian' else 2 if t.get('historic') in('monument','memorial') else 0
         bld.append((c,round(h*10),code,r))
