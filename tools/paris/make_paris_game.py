@@ -380,15 +380,16 @@ rep("function nearestDNode(x,z){let b=DNODES[0],bd=1e18;for(const n of DNODES){"
 
 
 # ---------- 길 찾기: 교차로가 많아(약 3천) 우선순위 큐로 ----------
-rep("function nearestDNode(x,z){", "class MinHeap{constructor(){this.i=[];this.v=[];this.n=0}push(id,val){const I=this.i,V=this.v;let k=this.n++;I[k]=id;V[k]=val;while(k>0){const p=(k-1)>>1;if(V[p]<=V[k])break;[I[p],I[k]]=[I[k],I[p]];[V[p],V[k]]=[V[k],V[p]];k=p}}\n"
-    "  pop(){const I=this.i,V=this.v,r=[I[0],V[0]];this.n--;if(this.n>0){I[0]=I[this.n];V[0]=V[this.n];let k=0;for(;;){const l=2*k+1,q=l+1;let m=k;if(l<this.n&&V[l]<V[m])m=l;if(q<this.n&&V[q]<V[m])m=q;if(m===k)break;[I[m],I[k]]=[I[k],I[m]];[V[m],V[k]]=[V[k],V[m]];k=m}}return r}}\n"
-    "function nearestDNode(x,z){")
-rep("for(;;){let u=-1,ud=1e9;for(const n of DNODES)if(!done[n.id]&&D[n.id]<ud){ud=D[n.id];u=n.id}if(u<0)break;done[u]=1;",
-    "const H=new MinHeap();for(let i=0;i<D.length;i++)if(D[i]<1e8)H.push(i,D[i]);for(;;){let u=-1,ud=1e9;while(H.n){const [id,dv]=H.pop();if(!done[id]&&dv<=D[id]+1e-3){u=id;ud=dv;break}}if(u<0)break;done[u]=1;", 2)
-rep("if(nd<D[v])D[v]=nd}}", "if(nd<D[v]){D[v]=nd;H.push(v,nd)}}}", 2)
-rep("for(;;){let u=-1,ud=1e18;for(const n of DNODES)if(!done[n.id]&&D[n.id]<ud){ud=D[n.id];u=n.id}if(u<0)break;done[u]=1;",
-    "const H=new MinHeap();for(let i=0;i<N;i++)if(D[i]<1e17)H.push(i,D[i]);for(;;){let u=-1,ud=1e18;while(H.n){const [id,dv]=H.pop();if(!done[id]&&dv<=D[id]){u=id;ud=dv;break}}if(u<0)break;done[u]=1;")
-rep("if(nd<D[v]){D[v]=nd;prev[v]=u;pe[v]=e}}}", "if(nd<D[v]){D[v]=nd;prev[v]=u;pe[v]=e;H.push(v,nd)}}}")
+if "class MinHeap" not in s:   # 본판(맨해튼 index.html)에 우선순위 큐가 들어가면(Dev 세션) 건너뛴다
+    rep("function nearestDNode(x,z){", "class MinHeap{constructor(){this.i=[];this.v=[];this.n=0}push(id,val){const I=this.i,V=this.v;let k=this.n++;I[k]=id;V[k]=val;while(k>0){const p=(k-1)>>1;if(V[p]<=V[k])break;[I[p],I[k]]=[I[k],I[p]];[V[p],V[k]]=[V[k],V[p]];k=p}}\n"
+        "  pop(){const I=this.i,V=this.v,r=[I[0],V[0]];this.n--;if(this.n>0){I[0]=I[this.n];V[0]=V[this.n];let k=0;for(;;){const l=2*k+1,q=l+1;let m=k;if(l<this.n&&V[l]<V[m])m=l;if(q<this.n&&V[q]<V[m])m=q;if(m===k)break;[I[m],I[k]]=[I[k],I[m]];[V[m],V[k]]=[V[k],V[m]];k=m}}return r}}\n"
+        "function nearestDNode(x,z){")
+    rep("for(;;){let u=-1,ud=1e9;for(const n of DNODES)if(!done[n.id]&&D[n.id]<ud){ud=D[n.id];u=n.id}if(u<0)break;done[u]=1;",
+        "const H=new MinHeap();for(let i=0;i<D.length;i++)if(D[i]<1e8)H.push(i,D[i]);for(;;){let u=-1,ud=1e9;while(H.n){const [id,dv]=H.pop();if(!done[id]&&dv<=D[id]+1e-3){u=id;ud=dv;break}}if(u<0)break;done[u]=1;", 2)
+    rep("if(nd<D[v])D[v]=nd}}", "if(nd<D[v]){D[v]=nd;H.push(v,nd)}}}", 2)
+    rep("for(;;){let u=-1,ud=1e18;for(const n of DNODES)if(!done[n.id]&&D[n.id]<ud){ud=D[n.id];u=n.id}if(u<0)break;done[u]=1;",
+        "const H=new MinHeap();for(let i=0;i<N;i++)if(D[i]<1e17)H.push(i,D[i]);for(;;){let u=-1,ud=1e18;while(H.n){const [id,dv]=H.pop();if(!done[id]&&dv<=D[id]){u=id;ud=dv;break}}if(u<0)break;done[u]=1;")
+    rep("if(nd<D[v]){D[v]=nd;prev[v]=u;pe[v]=e}}}", "if(nd<D[v]){D[v]=nd;prev[v]=u;pe[v]=e;H.push(v,nd)}}}")
 # 같은 길 위에 목적지가 있을 때 네비가 오류를 내던 것 (맨해튼판에도 있는 문제)
 if "if(e0===e1)return [[act.x,act.z],[tx,tz]];" in s:   # 맨해튼판에서 고쳐지면(Dev 세션 5c3c309) 건너뛴다
     rep("if(e0===e1)return [[act.x,act.z],[tx,tz]];", "if(e0===e1)return {pts:[[act.x,act.z],[tx,tz]],chain:[]};")
