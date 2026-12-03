@@ -5,7 +5,7 @@
 ## 지금 상태
 
 - 실행 주소: https://cityarcade21.github.io/ (2026-12-03에 trimarrai/nightdrive에서 옮김. 저장소 cityarcade21/cityarcade21.github.io. 예전 주소 trimarrai.github.io/nightdrive/와 /nightdrive/paris/는 새 주소로 넘겨 준다. 넘겨 주는 페이지는 새 저장소를 만들지 않고 사용자의 기존 사이트 저장소 trimarrai/trimarrai.github.io의 nightdrive/ 폴더에 두었다(새 저장소는 비공개로만 만들 수 있어 무료 Pages가 안 되므로). 예전 주소에 저장된 돈은 넘어가지 않는다)
-- 버전 표기: MANHATTAN · PROTOTYPE 0.59 (숫자는 index.html의 `VERSION`, 앞의 도시 이름은 city.js의 `label`) (시작 화면 맨 아래 작은 글씨 `#ver`, 지도 출처 옆. 앞의 MANHATTAN은 지금 도시 이름)
+- 버전 표기: MANHATTAN · PROTOTYPE 0.68 (숫자는 index.html의 `VERSION`, 앞의 도시 이름은 city.js의 `label`) (시작 화면 맨 아래 작은 글씨 `#ver`, 지도 출처 옆. 앞의 MANHATTAN은 지금 도시 이름)
 - 배포는 "배포" 세션이 전담한다(2026-12-03, 사용자 요청. 처음엔 맨해튼 세션이었으나 바꿈. 여러 세션이 동시에 main에 올려 부딪치지 않게). 다른 세션은 작업 브랜치에 올리고 배포 세션에 넘긴다. 맨해튼 세션도 이제 main에 올리지 않는다. 다른 세션에서 배포 요청이 오면 사용자 승인 없이 배포한다(2026-12-03, 사용자 요청). 여러 요청이 겹치면 충돌 없게 합쳐서 올리고, 문제가 생길 때만 사용자에게 말한다. 저장소를 옮긴 뒤 새 배포 세션은 제목 "배포"인 세션이다(session_01CejgdBMB12DMDaFzW4JBMx). 작업 브랜치에 올린 뒤 그 세션에 브랜치 이름, 커밋 번호, 확인할 항목을 보낸다
 - 버전 번호는 배포 세션만 붙인다(2026-12-03, 사용자 요청. 세션마다 따로 올리다 0.31이 겹친 일이 있었음). 다른 세션은 작업 브랜치에서 버전 표기(index.html의 `VERSION`과 시작 화면 eyebrow)를 바꾸지 않고, 개선 기록에도 번호 없이 적어 넘긴다. 배포 세션이 main에 올릴 때 다음 번호를 붙인다
 - 배포 요청 전에 main을 먼저 합친다(2026-12-03, 사용자 요청. 이미 배포된 커밋을 다시 요청하는 일이 있었음). 요청 직전에 `git fetch origin main`으로 최신 main을 작업 브랜치에 합치고, 합친 커밋 번호를 보낸다. 배포 세션은 요청 커밋과 main의 차이가 버전 표기뿐이면 다시 배포하지 않고 "이미 배포됨"으로 답한다
@@ -77,6 +77,7 @@
 - 세계관(2026-12-02, 사용자가 안 B로 정함. 2026-12-03에 Jake를 빼서 Kay 혼자로 바꿈, 사용자 승인): 세계 도시 로드트립. Kay(케이, 여주인공, 운전. 즉흥적이고 운전을 좋아함)가 오래된 파란 컨버터블로 혼자 세계 도시를 돈다. 예전에는 Jake(제이크, 남자, 조수석, 계획을 세우는 쪽)가 함께 탔다. 조수석 인물, 소개 문구의 Jake, Jake 대사는 모두 없다. 대사는 Kay 혼잣말. 도시마다 일(배달, 문 앞 전달, 레이스)을 해서 다음 도시로 갈 기름값과 배삯을 번다. 경찰 추격은 Kay가 신호를 조금 무시해서 생기는 일. 게임 안(0.29, 사용자 승인):
   - 시작 화면 소개 문구 맨 앞에 Kay 이야기(Kay is driving her old blue convertible around the world's cities, on her own.)와 "earn $20,000 here to move on"
   - 미션 알림 아래 노란 기울임 글씨 대사 한 줄(상황마다 2~3개 중 무작위, 코드의 `LINES`). 대사가 있으면 알림이 3.4초 떠 있다. toast(제목, 설명, 대사)
+  - 케이 목소리(2026-12-03, 사용자가 8개 후보 중 Bella를 고름, 배포 전): 대사가 나올 때 35%만 소리로 말한다(`KAY_VOICE_P`). 파일은 `sfx/kay/<상황>_<번호>.mp3` 21개(약 240KB), 처음 말할 때 받는다. 만든 도구: Kokoro-82M(Apache 2.0) 목소리 af_bella, `tools/voice/kay_lines.py`. 대사를 고치면 소리 파일도 다시 만든다. 소리 끄기(M)로 같이 꺼진다
   - 돈 상자 아래 NEXT CITY 00% 막대(목표 `GOAL` = $20,000, Claude가 정한 값). 채우면 Trip fund complete / Next city coming soon, 막대는 NEXT CITY READY. 다음 도시는 아직 없다
   - 여행 경비 저장(0.30, 사용자 승인): 돈과 목표 달성 여부를 이 기기 브라우저에 저장한다(localStorage `ca-trip-manhattan`, 도시마다 따로). 2초마다, 화면을 닫거나 숨길 때 저장. 시작 화면 버튼 아래 Trip fund saved: $… · …% to the next city와 New trip 버튼. New trip은 한 번 누르면 빨간 Tap to erase(0.31부터 버튼 자리·폭 고정, 사용자 승인), 3초 안에 한 번 더 눌러야 지운다. 벌금 15%는 저장된 돈에서도 빠진다 다른 안: A 배달 앱 기사, C 생방송 게임쇼(쓰지 않음)
 
@@ -94,9 +95,12 @@
 - `gh-pages` 브랜치는 지웠다(2026-12-03, 사용자가 GitHub Branches 화면에서 직접. 11-30 첫 공개 그대로의 브랜치였고 사이트와 상관없음. 세션은 자기 작업 브랜치 말고는 지울 권한이 없다)
 
 - 시작 화면(2026-12-03, 사용자가 시안 10종 중 4번 "오락실"을 고름): 큰 CITY ARCADE(글꼴 Bungee), `#eyebrow`는 "<도시> stage", 깜빡이는 TAP TO START(`#start`), 위쪽 `#arcCredit`(모은 돈)·`#goalTop`, 소개 문단과 조작법은 How to play 창(`#howPanel`). 화면 아무 데나 눌러도 시작. 버전 표기는 맨 아래 `#ver`(live4.js도 여기를 봄)
-- 도시 고르기 화면(2026-12-03, 사용자가 Dev 세션에서 1안을 골라 공통작업 세션이 만듦): 시작 화면 아무 데나(또는 TAP TO START `#tapStart`) 누르면 `#cityPanel`이 열린다. 실제 출발 버튼 `#start`는 이 창의 GO. 지금 도시를 고르고 GO면 바로 출발, 다른 도시면 `CITY_LIST`의 url에 `go=1`을 붙여 간다(넘어간 도시는 첫 화면을 건너뛰고 바로 출발, 주소에서 go는 지움. 누르지 않고 시작해 소리·전체화면은 첫 터치에서 켬). 목록 `window.CITY_LIST`는 index.html의 `<!--/CITY-LOAD-->` 바로 아래(파리 생성판에도 들어가게 CITY-LOAD 밖에 둠). 모은 돈은 localStorage `ca-trip-<id>`. 파리는 엔진에서 열 수 있게 되면 url을 '/?city=paris'로. 시작 화면 도시 이름 줄 `#eyebrow`는 숨김. 마지막에 출발한 도시는 localStorage `ca-last-city`에 저장하고(startGame), 고르기 창을 열면 그 칸이 골라져 있다(2026-12-03 사용자 선택)
-- 엔진 소리(2026-12-03 사용자 요청): 운전 중 가장 작을 때 0.02(가스·공회전에 따라 커짐), 걸을 때 등 그 밖에는 무음
+- 도시 고르기 화면(2026-12-03, 사용자가 Dev 세션에서 1안을 골라 공통작업 세션이 만듦): 시작 화면 아무 데나(또는 TAP TO START `#tapStart`) 누르면 `#cityPanel`이 열린다. 실제 출발 버튼 `#start`는 이 창의 GO. 지금 도시를 고르고 GO면 바로 출발, 다른 도시면 `CITY_LIST`의 url에 `go=1`을 붙여 간다(넘어간 도시는 첫 화면을 건너뛰고 바로 출발, 주소에서 go는 지움. 누르지 않고 시작해 소리·전체화면은 첫 터치에서 켬). 목록 `window.CITY_LIST`는 index.html의 `<!--CITY-LOAD-->` 안 `ALL`(2026-12-03부터 도시 목록은 이 한 곳, url은 저절로 붙음). 모은 돈은 localStorage `ca-trip-<id>`. 파리는 엔진에서 열 수 있게 되면 url을 '/?city=paris'로. 시작 화면 도시 이름 줄 `#eyebrow`는 숨김. 마지막에 출발한 도시는 localStorage `ca-last-city`에 저장하고(startGame), 고르기 창을 열면 그 칸이 골라져 있다(2026-12-03 사용자 선택)
+- 엔진 소리(2026-12-03 사용자 요청): 운전 중 가장 작을 때 0.01, 가스 0.015·공회전 0.0125만큼 커짐(처음 0.035 → 0.02 → 다시 절반). 걸을 때 등 그 밖에는 무음
 - 행인 비명(2026-12-03 사용자 요청): 도망치기 시작할 때 30% 확률로만
+- 오른쪽 위 버튼(2026-12-03 사용자 승인, 시안 10): 차·사람 토글(지금 상태 쪽이 노랗게 켜짐, 누르면 내리기/타기, F키 그대로)과 오른쪽에 카메라 모양 화면 캡처 버튼(PC는 C키). 캡처는 3D 화면만 찍고 왼쪽 아래에 "CITY ARCADE · 도시이름"을 넣는다. 안드로이드·PC는 바로 PNG 저장(안드로이드는 사진첩에 보임, 저장 안내 문구는 없이 번쩍임만), 아이폰은 웹에서 사진첩에 바로 넣을 수 없어 공유 창의 "이미지 저장"을 쓴다. 세로 화면에서 미션 한 줄은 토글 아래 오른쪽
+- 회사 로고 화면(2026-12-03 사용자 요청, 시안 3 변형): 처음 열 때 #splash에 굵은 도트 글자 ECONOPOLE이 한 글자씩 튀어나오고 PRESENTS가 찍힌다. 장면 준비(window.__cityReady) 뒤 20장면 그리고 최소 4초 지나면 사라진다(최대 24초). 0.65에서 글자를 절반 크기로(CSS zoom:.5), 로딩 막대를 8초로(사용자 승인, 시안 docs/mockups/splash_logo_size.html). 글자·로딩 막대는 CSS 애니메이션이라 무거운 로딩 중에도 움직인다. ?go=1(도시 바꾸기)에는 안 띄운다
+- 끼임 풀기(2026-12-03 사용자 요청): 가스·후진을 누르는데 1.2초 넘게 속도 1.5 아래면, 5.5m 안 일반 차·주차 차를 1.5초 동안 통과(ghost)해 빠져나간다. 경찰차는 그대로 부딪힌다
 - 창문 불빛(2026-12-03 사용자 요청): 노란 불(WARM)과 흰 불(WHITE) 위주. 하늘색·분홍(COOL) 건물은 cityMats 6종 중 1종만, 섞인 색(MIX)은 8칸 중 하늘색 1칸
 
 ## 남은 할 일 (사용자가 아직 고르지 않은 것)
@@ -132,7 +136,13 @@
 - 위층 간판 다듬기(2026-12-03 사용자 승인, 시안 docs/mockups/seoul_signs_exits.html): city.js style `floorSignMaxH:35`(이보다 높은 건물과 유리 재질 건물엔 안 붙임), `floorSignChance:.85`, `floorSignSkip:.08`(층 건너뛰기), `floorSignVertical:.3`(면 끝 세로 간판). 엔진 FLOOR_SIGN
 - 상점 붙이는 거리 고침: `shopReach`가 있으면 3m부터 그 거리까지 차례로 본다(엔진 facesRoadUpTo). 예전엔 14m 한 점만 봐서 좁은 골목은 길 건너 건물에 닿아 상점·간판이 하나도 안 붙었다. 맨해튼은 그대로(7m 한 점)
 - 지하철 출구(2026-12-03 승인, 시안 B안): `cities/seoul/extras.js` init. OSM railway=subway_entrance 29곳(강남 12, 신논현 9, 역삼 8)에 번호대로. 회색 낮은 벽의 열린 계단 + 뒤쪽에 세운 표지판(노선 동그라미 2호선 초록·9호선 금색, 역 이름, 노란 EXIT 번호). 보도 위 1.4m 떨어진 자리로 옮기고 계단은 가까운 차도와 나란히. 시험용 window.__exits(자리와 이름), window.__scene
-- 남은 문제: 출구를 미션 목적지로 쓰기(아직 안 함), 출구는 부딪힘 없음(걸어서 통과), 건물 높이 대부분 짐작, 휴대폰 실기기 미확인
+- 공원·광장·명소(2026-12-03 승인, 시안 docs/mockups/seoul_park_landmarks.html, 사용자가 "전부 다" 고름): 모두 `cities/seoul/extras.js`
+  - 공원 14곳: OSM leisure=park(넓이 1000㎡ 이상, `python3 tools/seoul/park_list.py 받은파일.json`로 목록을 만들어 PARKS에 붙임). 잔디, 나무(인스턴스), 작은 공원엔 벤치·미끄럼틀·운동기구. 국기원 170m 안의 역삼공원 조각들은 빽빽한 숲 + 차도 쪽 돌담(30m마다 입구 기둥) + 가로등. 엔진 공원 기능(features.park)은 그대로 끔. 언덕(높낮이)은 차가 뚫고 지나가서 안 넣음. 돌담은 부딪힘 없음. 미니맵 이름 YEOKSAM PARK(city.js landmarks, big·park)
+  - 강남역 미디어폴: 강남대로 보도, 역에서 260m 안, 40m마다 양쪽, 서로 20m 넘게 떨어뜨림(25개). 화면 광고는 3.5초마다 바뀐다(setInterval). 사람 몰림: city.js style `crowd:{lon,lat,r}`(엔진 TS_EDGES 중심, 없으면 예전처럼 타임스스퀘어)
+  - 명소 모양: city.js landmarks의 `shape`. kuk 국기원(돌 기단, 붉은 기둥, 두 겹 기와지붕, CX.building), wave 물결 탑(층마다 긴 쪽으로 밀린 유리 층, CX.building), hive 흰 벽 동그란 구멍(CX.lmWall), dark 검은 유리 + 꼭대기 흰 띠(CX.lmWall + CX.landmark). wave·kuk은 엔진 1층 상점이 안 붙는다
+  - 이름 바꿈(회사 이름 피하기): GT TOWER→WAVE TOWER, URBAN HIVE→HIVE BUILDING, MERITZ TOWER→STEP TOWER, GANGNAM FINANCE CENTER→FINANCE CENTER
+- 부딪힘: 나무 줄기와 미디어폴은 걸을 때 막힌다(extras.js `CX.solids` [x,z,반지름] → 엔진 걷기 충돌 한 줄). 차는 원래 차도 밖으로 못 나가서 따로 안 넣음
+- 남은 문제: 출구를 미션 목적지로 쓰기(아직 안 함), 출구·공원 돌담은 걸어서 통과, 건물 높이 대부분 짐작, 휴대폰 실기기 미확인
 
 ## 다른 도시 탐색: 파리 (2026-12-02~03, 진행 중)
 
@@ -142,13 +152,15 @@
   - 파리 생성판은 없어졌다(2026-12-03, ENGINE_PLAN 8단계, Dev 세션). `tools/paris/make_paris_game.py`를 지웠고(기록은 git에), `paris/index.html`은 넘겨 주기 페이지라 배포 때 다시 만들 것이 없다. 파리는 엔진 버전 그대로(시작 화면 `PARIS · PROTOTYPE <버전>`)
   - 들어 있는 것: 파리 시내 전체 지도(시 경계선 안, 차도 21,483구간, 칸 472개), 파리 소품(파란 거리 이름판, 초록 신호등, 메트로 입구, 모리스 기둥, 프랑스어 간판), 미니맵 이름 겹침 방지, 미션 빛기둥 34m, 시간·날씨 두 줄
   - 파리를 고치려면 `cities/paris/city.js`(값)와 `cities/paris/extras.js`(파리 전용 모양·소품)를 고친다. 지도를 다시 만들 땐 원자료(약 530MB)부터: `BOX=48.8150,2.2240,48.9030,2.4700 bash tools/paris/fetch_bdtopo.sh 받을폴더` → `python3 tools/paris/build_game_map.py 받은폴더 cities/paris`
+  - 이름 빈 차도 채우기(2026-12-03): `tools/paris/fill_names.py`. 이름 없는 차도 조각이 양 끝에서 곧게(35도 이하) 이어지는 길 이름이 같으면 그 이름을 붙인다(36조각, 개선문 원형 광장 7조각 → Pl. Charles de Gaulle). `build_game_map.py`가 map.js를 쓰기 전에 부른다. 시작 화면 소개 문구(How to play 안 "central Paris…")는 사용자가 바꾸지 않기로 함
   - 배포(main에 올리기)와 버전 번호는 배포 세션만 한다. 파리 세션은 작업 브랜치에 올리고 배포 세션에 넘긴다
 - 엔진 합치기와의 관계(Dev 세션 담당, `docs/ENGINE_PLAN.md`):
   - city.js `features`로 광장·공원·명소를 켜고 끄는 단계(Dev 4ae309e)가 main 0.41(5a72ff3)에 들어갔다
   - 파리 `cities/paris/city.js`에 `features:{plaza:false,park:false,landmarks:true}`를 적어 두었다(2026-12-03). 명소를 끄면 파리 명소 15곳(개선문·에펠탑·루브르 등)도 사라진다
-  - 생성 스크립트는 맨해튼 `LANDMARKS` 목록을 통째로 파리 15곳으로 바꾼다. 그때 본판의 명소 끄기 줄(`if(!FEAT.landmarks)…`)까지 지워지던 것을 고쳐, 파리 목록 뒤에 다시 붙인다(2026-12-03). Dev 변경+main+이 수정을 합쳐 시험: 명소 15곳, `?nofeat=landmarks`면 0곳, 8초 주행 오류 없음
+  - 명소 15곳은 0.44부터 `cities/paris/city.js`의 `landmarks`에 있다(Dev 세션이 엔진으로 옮김). 명소를 고치려면 이 목록을 고친다. (파리 생성판은 0.57에서 없어짐) 시작 자리·시작 화면 카메라도 city.js의 `start`·`titleCam`(0.42)
   - 0.43(엔진 4단계: LL, 시작 자리·시작 화면 카메라를 city.js의 start·titleCam으로, ?at=. 0.43의 센트럴 파크 사람들 PARKLIFE는 공원이 꺼져 파리에선 안 만듦)까지 작업 브랜치에 합쳐 파리판을 다시 만들었다(시작 화면 `BASED ON 0.43`, 명소 15곳, 8초 주행 오류 없음). 배포 세션에 넘기는 것은 다음 파리 작업과 함께(사용자 선택)
-- 남은 할 일(사용자가 고르기 전): 알마 지하차도부터 땅 아래 길 만들기(스크린샷 먼저), 개선문 근처 미니맵 이름을 1~2개 더 보이게, 휴대폰 실기기에서 시작 시간·속도 확인
+- 알마 지하차도(2026-12-03 사용자 선택: 입구·출구 모양 + 순간 이동): 실제 지하 길은 알마 광장 밑으로 지상 차도 5조각과 겹쳐 평평하게 이으면 광장 고리가 끊긴다. 그래서 막다른 비탈 4곳(동 2, 서 2)에 터널 입구(어두운 속, 상판, 기둥, 주황 등, "⬇ SOUTERRAIN" 표지, 낮은 옹벽)를 세우고, 내 차가 입구 선을 넘어 안쪽으로 달리면 1.3초 어두운 화면(지나가는 주황 등)을 보여 주며 짝 출구(동남↔서남, 동북↔서북) 4m 바깥으로 같은 속도로 옮긴다. 다른 차·경찰은 쓰지 않는다. 코드는 cities/paris/extras.js 끝(almaBuild, CX.tick). 엔진에는 도시 전용 매 프레임 자리 CX.tick(dt,TICK)과 TICK.warp(x,z,h)만 더했다(다른 도시는 tick이 없어 영향 없음)
+- 남은 할 일(사용자가 고르기 전): 개선문 근처 미니맵 이름을 1~2개 더 보이게, 휴대폰 실기기에서 시작 시간·속도 확인
 
 - 사용자가 "맨해튼처럼 지도가 열린 도시"로 라스베이거스, 샌프란시스코, 파리, 서울 강남역을 놓고 고른 끝에 파리를 탐색했다
   - 샌프란시스코: DataSF 건물 윤곽(`ynuv-fyni`, 레이저 측량 높이), 도로 중심선(`3psu-pn9h`) 바로 받아짐. 지금 방식과 가장 비슷하다
@@ -194,6 +206,8 @@
 ## 확인 방법
 
 - 배포 후에는 실제 주소를 직접 열어 확인한다. `tools/tests/live4.js`가 그 예다(버전 표기, 화면에 남은 한글, 벽에 부딪칠 때의 속도, 오류를 본다)
+- 모든 도시 한 번에: `node tools/tests/cities_smoke.js [주소]`(기본 로컬 http://127.0.0.1:8802/, 저장소 맨 위에서 `python3 -m http.server 8802 --bind 127.0.0.1`). 도시 목록을 index.html에서 읽어 도시마다 오류·404·출발 뒤 차가 움직이는지·거리 이름을 보고, 하나라도 틀리면 FAIL(2026-12-03 Dev 세션). 배포 전후에 돌린다
+- 새 도시 추가: `tools/city/README.md`(OSM 공통 도구 `fetch_osm.sh`·`build_osm_city.py` → `cities/<id>/map.js`·`tiles/`, 시작용 city.js). 도시 목록은 index.html `<!--CITY-LOAD-->` 안 `ALL` 한 곳(이것이 `window.CITY_LIST`가 되고 extras.js를 읽을지도 `extras:1`로 정함). 저장 칸은 도시마다 city.js `bestKey`·`resumeKey`(맨해튼 기본값 solmare-best·md-resume, 파리 paris-best·pd-resume, 서울 seoul-best·sd-resume)
 - 작업 환경의 네트워크는 전부 허용 상태다. 막히면 환경 설정의 허용 목록을 본다
 - 저장소에 올리는 명령이 자동 안전 검사에 막힌 적이 있다. 사용자에게 번호 선택지로 승인을 받은 뒤 올리면 통과했다
 

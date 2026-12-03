@@ -165,6 +165,7 @@ for (i,j),t in tiles.items():
 D={'origin':[lon0,lat0],'rot':0,'box':[BX0,BZ0,BX1,BZ1],'curb':[BX0-60,BZ0-60,BX1+60,BZ1+60],'names':names,
    'nodes':[v for q in nodes for v in q],'edges':edges,'plaza':plaza,'park':park,'bld':[],
    'water':water,'tile':T,'tiles':idx,'eiffel':list(E0)}
+import fill_names; print('이름 채운 차도', fill_names.fill(D))   # 원형 교차로 등 이름 빈 조각 (tools/paris/fill_names.py)
 js='/* 파리 실제 지도 (받은 범위, commune.json이 있으면 파리 시 경계 안). 출처: IGN BD TOPO (Etalab 2.0). 좌표 단위 0.1m, 북쪽이 -z. 건물은 tiles/ 칸 파일 */\nwindow.CITY_MAP='+json.dumps(D,separators=(',',':'),ensure_ascii=False)+';\n'
 open(OUT+'/map.js','w').write(js)
 de=[e for e in edges if e[6]]
