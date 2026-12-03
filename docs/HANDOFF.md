@@ -4,7 +4,7 @@
 
 ## 지금 상태
 
-- 저장소 이동 예정: 사용자가 이 저장소를 GitHub 조직 cityarcade21로 옮기기로 했다(저장소 이름 cityarcade21.github.io, 주소 https://cityarcade21.github.io/). 날짜는 미정, 옮기는 작업은 사용자가 직접 한다. 옮긴 뒤에는 이 문서의 주소들을 새 주소로 고친다
+- 저장소 이동: 이 저장소는 GitHub 조직 cityarcade21의 cityarcade21.github.io로 옮겨졌다(2026-12-03 올릴 때 GitHub가 새 위치를 알려 줌, 사이트 주소는 https://cityarcade21.github.io/ 예정). 아래 문서의 예전 주소(trimarrai.github.io/nightdrive)와 CLAUDE.md의 확인 주소는 아직 고치지 않았다. 새 세션은 새 저장소로 열고, 실제 사이트 주소를 확인한 뒤 고친다
 
 - 실행 주소: https://trimarrai.github.io/nightdrive/
 - 버전 표기: PROTOTYPE 0.18 (시작 화면 맨 위 작은 글씨)
