@@ -105,6 +105,7 @@
 - 설정 메뉴(2026-12-03 사용자 승인, 시안 2 + 확인): 온도 아래 톱니(#b-set)나 P·ESC로 일시정지 메뉴(#paused): Resume / Sound / How to play / Game off. Game off는 'Turn off the game?' 확인 뒤 저장하고 소리 닫고 전체화면 풀고 window.close()를 시도, 안 닫히면(대부분 브라우저) 그리기를 멈춘 검은 GAME OFF 화면(누르면 다시 켜짐=새로 고침). 첫 화면으로 가는 게 아니라 '끄기'(사용자 요청)
 - 핸들(2026-12-03 사용자 승인): 세로 화면 #steer 높이 150px(핸들 지름 176px, 전보다 20% 큼), margin-left calc(2vw - 16px). 속도계 bottom sb+166px
 - 도시 바꾸기 로딩(2026-12-03 사용자 요청): 다른 도시 GO → 현재 페이지에서 #loading을 먼저 띄우고 이동. 새 페이지(?go=1)는 #splash 스크립트가 html.go1을 붙여 #title을 숨기고 #loading을 처음부터 보인다(#ldCity는 ?city=로). go=1 처리에서 showLoading 뒤 go1을 뗀다
+- 도시 고르기 화면(2026-12-03 사용자 선택: 시안 1, 길거리 사진): 위 SELECT CITY 글자를 작게, 도시는 2줄 카드(위 사진 img/cities/<id>.jpg, 아래 국기·이름·나라·번 돈). 가로 화면은 4줄. 도시 목록(CITY-LOAD)에 flag(US·FR·KR·JP·GB·IT·AU·BR)를 적고, 사진 출처는 img/cities/CREDITS.md에 적는다
 - 창문 불빛(2026-12-03 사용자 요청): 노란 불(WARM)과 흰 불(WHITE) 위주. 하늘색·분홍(COOL) 건물은 cityMats 6종 중 1종만, 섞인 색(MIX)은 8칸 중 하늘색 1칸
 
 ## 남은 할 일 (사용자가 아직 고르지 않은 것)
