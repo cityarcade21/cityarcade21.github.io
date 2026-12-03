@@ -2631,7 +2631,7 @@ function dangerFor(q,cars){if(roadDepth(DRIVE_Q,q.x,q.z,_dq).d<-.4)return false;
   if(al>1&&al<Math.min(13,2.5+sp*.45)&&Math.abs(la)<2.6){q.dc=c;q.dla=la;return true}}return false}
 function flee(q,cars){const c=q.dc,sp=Math.hypot(c.vx,c.vz)||1,fx=c.vx/sp,fz=c.vz/sp,side=q.dla>=0?1:-1;   // 차 길에서 옆으로 비켜 뛴다
   q.fx=-fz*side*.92+fx*.38;q.fz=fx*side*.92+fz*.38;const L=Math.hypot(q.fx,q.fz);q.fx/=L;q.fz/=L;
-  if(q.state!=='flee'){q.state='flee';q.t=0;q.foe=null;q.up=Math.random()<.5;sfxNear('scream',q)}else q.t=Math.min(q.t,.6)}   // 절반은 손을 들고, 절반은 팔을 흔들며 뛴다
+  if(q.state!=='flee'){q.state='flee';q.t=0;q.foe=null;q.up=Math.random()<.5;if(Math.random()<.3)sfxNear('scream',q)}else q.t=Math.min(q.t,.6)}   // 절반은 손을 들고, 절반은 팔을 흔들며 뛴다. 비명은 30%만(2026-12-03 사용자 요청)
 function hitCheck(q,cars){
   for(const [c,me] of cars){const sp=Math.hypot(c.vx,c.vz);if(sp<3.5)continue;const fx=Math.sin(c.h),fz=Math.cos(c.h),dx=q.x-c.x,dz=q.z-c.z,al=dx*fx+dz*fz,la=Math.abs(-dx*fz+dz*fx),hl=(c.half||1.15)+1.1;
     if(Math.abs(al)<hl+.3&&la<1.35){
