@@ -13,6 +13,12 @@ window.CITY={
   bestKey:'patagonia-best',resumeKey:'pg-resume',
   goal:20000,
   blurb:'Real roads of El Chaltén under Fitz Roy. The live Patagonian wind pushes your car, the only gas station is out on RP 41, and guanacos cross the gravel.',
+  // 시작 화면 소개 카드(2026-12-03 사용자 승인 시안 A안, docs/mockups/patagonia_title.html). svg는 아이콘(22×22)
+  intro:{name:'El Chaltén · Patagonia',line:'Real roads under Fitz Roy, at the end of the world.',items:[
+    {text:'Live wind pushes your car',svg:'<svg viewBox="-11 -11 22 22"><circle r="10" fill="none" stroke="#9dd8ff" stroke-width="1.5"/><path d="M-6,-1 L4,-1 L1,-4 M4,-1 L1,2 M-6,3 L2,3" stroke="#cfe9ff" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>'},
+    {text:'One gas station, out on RP 41',svg:'<svg viewBox="-11 -11 22 22"><circle r="10" fill="#ffb347"/><rect x="-5" y="-6" width="7" height="12" fill="#1a1a1a"/><rect x="-3.8" y="-4.5" width="4.6" height="3.4" fill="#fff"/><path d="M2,-3 L5,-1 L5,4" stroke="#1a1a1a" stroke-width="1.6" fill="none"/></svg>'},
+    {text:'Guanacos cross the gravel',svg:'<svg viewBox="-11 -11 22 22"><circle r="10" fill="#b7773c"/><path d="M-5,4 L-5,-1 Q-5,-3 -2,-3 L3,-3 L3,-8 L6,-8 L5,-2 Q5,1 2,1 L2,4 M-2,1 L-2,4" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>'},
+    {text:'Clear nights: the Southern Cross',svg:'<svg viewBox="-11 -11 22 22"><circle r="10" fill="#1b2140"/><g fill="#fff"><circle cx="0" cy="-6" r="1.6"/><circle cx="0" cy="6" r="1.4"/><circle cx="-5" cy="0" r="1.3"/><circle cx="5" cy="-1" r="1.2"/></g></svg>'}]},
   walkTip:'Get out with the button at the top right and walk to the Fitz Roy trailhead',
   // 화물 이름(엔진 CARGO 대신): 마을·등산 살림
   cargo:['a hiker\'s backpack','climbing ropes','a crate of empanadas','camping gas cans','a lost trekking pole','fresh bread for the hostel','a thermos of mate','trail maps for the ranger station'],
