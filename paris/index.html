@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="An open world driving game through real central Paris, from the Arc de Triomphe to Notre-Dame, in live Paris time and weather">
-<title>Paris Drive</title>
+<title>City Arcade: Paris</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Chakra+Petch:ital,wght@0,500;0,700;1,700&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
 <style>
@@ -94,6 +94,12 @@ kbd{font:700 10px var(--f-num);letter-spacing:.04em;padding:1px 5px;border:1px s
   opacity:0;transition:opacity .25s;white-space:nowrap}
 #toast.show{opacity:1}
 #toast small{display:block;font:600 14px var(--f-body);color:var(--dim);margin-top:4px}
+#toast q{display:block;font:italic 600 14px var(--f-body);color:#ffe08a;margin-top:6px;quotes:none}
+#toast q b{font-style:normal;color:#ffd23f;margin-right:5px}
+#goal{width:150px;font:700 10px var(--f-num);letter-spacing:.14em;color:var(--dim);text-shadow:0 1px 3px #000}
+#goal div{height:4px;margin-top:3px;background:rgba(255,255,255,.14);border-radius:2px;overflow:hidden}
+#goal i{display:block;height:100%;width:0;background:#9dffc8;box-shadow:0 0 8px rgba(80,255,170,.6);transition:width .4s}
+#goal.done{color:#9dffc8}
 
 /* 터치 조작 */
 #touch{position:fixed;left:0;right:0;bottom:0;padding:0 calc(var(--sr) + 14px) calc(var(--sb) + 14px) calc(var(--sl) + 14px);
@@ -128,12 +134,17 @@ kbd{font:700 10px var(--f-num);letter-spacing:.04em;padding:1px 5px;border:1px s
 h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:balance;word-break:keep-all;
   background:linear-gradient(180deg,#fff 10%,#ffc3e2 55%,#ff4fa3 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 0 18px rgba(255,79,163,.45))}
+.sub{font:700 13px var(--f-num);letter-spacing:.25em;text-transform:uppercase;color:var(--hot);margin:-4px 0 14px}
 .tag{font-size:15px;color:var(--dim);line-height:1.6;margin:0 0 18px}
 .ctrl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px;line-height:1.5;margin:0 0 22px;padding:12px 14px;background:var(--glass);border:1px solid var(--line);border-radius:4px}
 .ctrl dt{font:700 12px var(--f-num);color:var(--amber);white-space:nowrap}
 .ctrl dd{margin:0;color:var(--text)}
 .go{display:inline-block;padding:14px 30px;font:20px var(--f-display);background:var(--hot);color:#1a0716;border:0;border-radius:4px;box-shadow:0 0 24px rgba(255,79,163,.5)}
 .note{font-size:12px;color:var(--dim);margin-top:12px}
+#saved{color:#9dffc8}
+#saved{display:flex;align-items:center;gap:8px}#saved[hidden]{display:none}
+#saved button{flex:none;min-width:84px;white-space:nowrap;padding:2px 8px;font:600 11px var(--f-body);background:none;border:1px solid var(--line);border-radius:3px;color:var(--dim)}
+#saved button.arm{color:#fff;background:var(--red);border-color:var(--red)}
 #busted h2,#paused h2{font:clamp(44px,10vw,80px)/1 var(--f-display);margin:0;color:var(--red);text-shadow:0 0 24px rgba(255,59,85,.6);text-align:center}
 #paused h2{color:var(--text);text-shadow:0 0 24px rgba(63,240,255,.5)}
 #busted p,#paused p{text-align:center;color:var(--dim)}
@@ -228,6 +239,7 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 <div id="hud" hidden>
   <div class="tl">
     <div class="cash"><span class="lbl">CASH</span><b id="cash">$0</b></div>
+    <div id="goal"><span id="goalT">NEXT CITY 0%</span><div><i id="goalI"></i></div></div>
     <canvas id="mini" width="300" height="300"></canvas>
     <div id="nav" hidden><b id="navA">↑</b><span id="navT"></span><i id="navM"></i></div>
     <div id="loc"></div>
@@ -263,9 +275,10 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 
 <div id="title" class="over">
   <div class="card">
-    <div class="eyebrow">PARIS DRIVE · TEST BUILD 0.1</div>
-    <h1>Paris Drive</h1>
-    <p class="tag">Real streets of central Paris, live Paris time and weather. Drive to the dot on the minimap to start a job. Deliveries, door drop-offs, street races and police escapes take turns. Lose the cops and your wanted stars drop one by one.</p>
+    <div class="eyebrow">PARIS · TEST BUILD 0.2 · BASED ON 0.31</div>
+    <h1>City Arcade</h1>
+    <div class="sub">Drive the real city</div>
+    <p class="tag">Kay and Jake are driving one old blue convertible around the world's cities. Every city pays for the next one: earn $20,000 here to move on. Real streets of central Paris, from the Arc de Triomphe to Notre-Dame, live Paris time and weather. Drive to the dot on the minimap to start a job. Deliveries, door drop-offs, street races and police escapes take turns. Lose the cops and your wanted stars drop one by one.</p>
     <dl class="ctrl">
       <dt class="kb">W / ↑</dt><dd class="kb">Accelerate</dd>
       <dt class="kb">S / ↓</dt><dd class="kb">Brake · Reverse</dd>
@@ -281,6 +294,7 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
       <dt class="tc">Get out · Get in</dt><dd class="tc">Top right button. On foot, move with the left pad</dd>
     </dl>
     <button class="go" id="start" type="button">Start the engine</button>
+    <p class="note" id="saved" hidden><span id="savedT"></span><button id="newtrip" type="button">New trip</button></p>
     <p class="note">Turn your phone sideways for a wider view.</p>
     <p class="note">Map data: IGN BD TOPO (roads, buildings, water), Etalab Open Licence 2.0</p>
   </div>
@@ -291,7 +305,7 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 
 <script src="../lib/three.min.js"></script>
 <script src="../lib/GLTFLoader.js"></script>
-<script src="paris.js"></script>
+<script src="paris.js?v=2"></script>
 <script>
 /* 관절이 있는 사람 모델을 좌석에 앉히는 공용 코드 */
 (function(){
@@ -601,9 +615,13 @@ function inBuilding(x,z,pad){
 // 먼 곳 숨기기: 안개(330m) 너머의 작은 물체(나무, 가로등, 상점 장식)는 아예 그리지 않는다
 const FAR_CULL=[],FAR_D=360,_fr=new THREE.Frustum(),_fm=new THREE.Matrix4(),_fs=new THREE.Sphere();
 function farTile(x,z,size){return Math.floor(x/size)+':'+Math.floor(z/size)}
-function addFar(obj,cx,cz,r){FAR_CULL.push({obj,cx,cz,r,tk:CURK});obj.frustumCulled=false}
+const _plain=new Map();
+function plainOf(m){let p=_plain.get(m);if(p)return p;   // 창문 그림의 평균 색으로 만든 단색 재질(먼 건물용)
+  const avg=t=>{try{const c=t.image,x=c.getContext('2d'),d=x.getImageData(0,0,c.width,c.height).data;let r=0,g=0,b=0,n=0;for(let i=0;i<d.length;i+=64){r+=d[i];g+=d[i+1];b+=d[i+2];n++}return new THREE.Color(r/n/255,g/n/255,b/n/255)}catch(e){return new THREE.Color(.4,.35,.45)}};
+  p=new THREE.MeshLambertMaterial({color:avg(m.map),emissive:m.emissiveMap?avg(m.emissiveMap):0x000000});p.userData.src=m;_plain.set(m,p);return p}
+function addFar(obj,cx,cz,r,fog){FAR_CULL.push({obj,cx,cz,r,fog,tk:CURK});obj.frustumCulled=false}
 function cullFar(cam){_fm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);_fr.setFromProjectionMatrix(_fm);
-  for(const c of FAR_CULL){const d=Math.hypot(cam.position.x-c.cx,cam.position.z-c.cz)-c.r;c.obj.visible=d<FAR_D&&_fr.intersectsSphere(_fs.set(_fs.center.set(c.cx,20,c.cz),c.r+30))}}
+  for(const c of FAR_CULL){const d0=Math.hypot(cam.position.x-c.cx,cam.position.z-c.cz),d=d0-c.r;c.obj.visible=(c.lod===1?d0<c.r+140:c.lod===2?d0>=c.r+140:true)&&d<(c.fog?scene.fog.far+30:FAR_D)&&_fr.intersectsSphere(_fs.set(_fs.center.set(c.cx,20,c.cz),c.r+30))}}
 const ST_NAME=n=>(n||'').replace(/^Avenue /,'Av. ').replace(/^Boulevard /,'Bd ').replace(/^Place /,'Pl. ').replace(/^Quai /,'Q. ');
 
 /* ---------- 렌더러 ---------- */
@@ -620,7 +638,7 @@ scene.fog=new THREE.Fog(0x4a2f62,70,330);
 const camera=new THREE.PerspectiveCamera(62,1,0.5,1600);
 
 const hemi=new THREE.HemisphereLight(0xb9a0ff,0x2b1c35,0.95);scene.add(hemi);
-const LAMPS={},GROUND={};   // 시간·날씨에 따라 바꿀 재질
+const LAMPS={},GROUND={},PARKWALL=[];   // 시간·날씨에 따라 바꿀 재질
 const sun=new THREE.DirectionalLight(0xff9f8c,0.6); sun.position.set(-220,110,-60); scene.add(sun);
 
 /* ---------- 캔버스 텍스처들 ---------- */
@@ -662,7 +680,11 @@ const SKY=(()=>{
 })();
 
 /* ---------- 바닥: 보도, 차도, 차선, 횡단보도, 보행 광장, 센트럴 파크 ---------- */
-const PARK={x0:1e6,x1:1e6+1,z0:1e6,z1:1e6+1};   // 파리판: 센트럴 파크 없음   // 센트럴 파크 (센트럴 파크 웨스트와 5번가 사이, 사우스 위쪽)
+// 센트럴 파크: 실제 공원 경계(OSM), 연못. 차는 횡단도로로만 지나가고, 공원 안은 걸어서
+const PARKPOLY=[],WATERS=MT.water.map(w=>{const q=polyOf(w[0]);let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(const p of q){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1])}q.bb=[x0,z0,x1,z1];q.holes=w.slice(1).map(polyOf);return q});   // 파리판: 센트럴 파크 없음, 물은 센강
+const PARK=(()=>{let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const p of PARKPOLY){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1])}return {x0,x1,z0:Math.max(z0,VIEW.z0),z1}})();
+const inPark=(x,z)=>false,inWater=(x,z)=>WATERS.some(w=>x>w.bb[0]&&x<w.bb[2]&&z>w.bb[1]&&z<w.bb[3]&&inPoly(w,x,z)&&!w.holes.some(h=>inPoly(h,x,z)));
+const fillPoly=(B,pts,y,ts)=>{const c=pts.map(q=>new THREE.Vector2(q[0],q[1]));for(const t of THREE.ShapeUtils.triangulateShape(c,[]))flatTri(B,pts[t[0]],pts[t[1]],pts[t[2]],y,ts)};
 function tileTex(draw,rep){const [c,x]=cnv(256,256);draw(x);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=aniso;return t}
 const asphaltTex=tileTex(x=>{x.fillStyle='#2b2633';x.fillRect(0,0,256,256);
   for(let i=0;i<5000;i++){x.fillStyle=Math.random()<.55?'rgba(0,0,0,.22)':'rgba(255,255,255,.06)';x.fillRect(Math.random()*256,Math.random()*256,1.5,1.5)}
@@ -680,9 +702,14 @@ function flatBuf(){return {p:[],u:[]}}
 function flatTri(B,a,b,c,y,ts){if((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])>0){const t=b;b=c;c=t}   // 위에서 볼 때 앞면이 되게
   for(const q of [a,b,c]){B.p.push(q[0],y,q[1]);B.u.push(q[0]/ts,-q[1]/ts)}}
 function flatQuad(B,p0,p1,p2,p3,y,ts){flatTri(B,p0,p1,p2,y,ts);flatTri(B,p0,p2,p3,y,ts)}
-function flatMesh(B,mat,ro){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(B.p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(B.u,2));
-  const n=new Float32Array(B.p.length);for(let i=1;i<n.length;i+=3)n[i]=1;g.setAttribute('normal',new THREE.BufferAttribute(n,3));
-  const m=new THREE.Mesh(g,mat);m.renderOrder=ro||0;CUR.add(m);return m}
+const FLAT_TILES=[];   // 바닥 조각: 300m 칸으로 나눠, 안개 너머 칸은 그리지 않는다(나중에 먼 곳 숨기기 목록에 넣는다)
+function flatMesh(B,mat,ro){const T=new Map();
+  for(let i=0;i<B.p.length;i+=9){const cx=(B.p[i]+B.p[i+3]+B.p[i+6])/3,cz=(B.p[i+2]+B.p[i+5]+B.p[i+8])/3,k=Math.floor(cx/300)+':'+Math.floor(cz/300);let t=T.get(k);if(!t)T.set(k,t={p:[],u:[]});
+    for(let j=0;j<9;j++)t.p.push(B.p[i+j]);for(let j=0;j<6;j++)t.u.push(B.u[i/3*2+j])}
+  let last=null;for(const t of T.values()){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(t.p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(t.u,2));
+    const n=new Float32Array(t.p.length);for(let i=1;i<n.length;i+=3)n[i]=1;g.setAttribute('normal',new THREE.BufferAttribute(n,3));g.computeBoundingBox();
+    const m=new THREE.Mesh(g,mat);m.renderOrder=ro||0;CUR.add(m);const bb=g.boundingBox;addFar(m,(bb.min.x+bb.max.x)/2,(bb.min.z+bb.max.z)/2,Math.hypot(bb.max.x-bb.min.x,bb.max.z-bb.min.z)/2,true);last=m}
+  return last}
 // 선분 띠: 폴리라인을 따라 [s0,s1] 구간, 가로 [o0,o1] 오프셋(진행 방향 오른쪽 +)
 function stripAlong(B,pts,cum,s0,s1,o0,o1,y,ts){
   for(let i=1;i<pts.length;i++){const a=Math.max(s0,cum[i-1]),b=Math.min(s1,cum[i]);if(b-a<.01)continue;
@@ -988,9 +1015,17 @@ const placeOnFace=(o,mx,mz,nx,nz,out,y)=>{o.position.set(mx+nx*out,y,mz+nz*out);
       for(const [k,c,out] of [[0,CURB.x0,-1],[0,CURB.x1,1],[1,CURB.z1,1],[1,CURB.z0,-1]]){
         if((p[k]-c)*(q[k]-c)>0||p[k]===q[k])continue;const t=(c-p[k])/(q[k]-p[k]),o=1-k,cx=p[0]+(q[0]-p[0])*t,cz=p[1]+(q[1]-p[1])*t,along=k?cx:cz;
         if(along<(k?CURB.x0:CURB.z0)-2||along>(k?CURB.x1:CURB.z1)+2)continue;          // 상자 옆을 지나는 길은 제외
-        if(k===1&&out<0&&cx>PARK.x0&&cx<PARK.x1)continue;                             // 센트럴 파크 쪽은 돌담
+        if(inPark(cx+(k?0:-out*3),cz+(k?-out*3:0)))continue;                          // 센트럴 파크 안으로 이어지는 길은 돌담과 입구로
         if(k===0)barricade(c+out*1.05,cz,e.w+1,false,out);else barricade(cx,c+out*1.05,e.w+1,true,out)}}}
   const stone=new THREE.MeshLambertMaterial({color:0x6e6470,emissive:0x110d14});
+  // 공원 돌담: 경계를 따라, 산책로와 횡단도로가 지나는 자리는 입구로 비운다
+  const gates=[];if(PARKPOLY.length)for(const e of DEDGES)for(let i=1;i<e.pts.length;i++){const a=e.pts[i-1],b=e.pts[i];if(inPark(a[0],a[1])!==inPark(b[0],b[1]))gates.push([(a[0]+b[0])/2,(a[1]+b[1])/2,e.hw+2])}
+  PARKWALL.length=0;
+  for(let i=0;i<PARKPOLY.length;i++){const a=PARKPOLY[i],b=PARKPOLY[(i+1)%PARKPOLY.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.5)continue;
+    if(Math.max(a[1],b[1])<VIEW.z0||Math.min(a[1],b[1])<PARK.z0-1)continue;
+    const n=Math.ceil(L/2);for(let k=0;k<n;k++){const t0=k/n,t1=(k+1)/n,x0=a[0]+(b[0]-a[0])*t0,z0=a[1]+(b[1]-a[1])*t0,x1=a[0]+(b[0]-a[0])*t1,z1=a[1]+(b[1]-a[1])*t1,mx=(x0+x1)/2,mz=(z0+z1)/2;
+      if(gates.some(g=>Math.hypot(g[0]-mx,g[1]-mz)<g[2]))continue;
+      const m=new THREE.Mesh(new THREE.BoxGeometry(Math.hypot(x1-x0,z1-z0)+.05,1.1,.7),stone);m.position.set(mx,.55,mz);m.rotation.y=-Math.atan2(z1-z0,x1-x0);scene.add(m);PARKWALL.push([x0,z0,x1,z1])}}
 }
 
 /* ---------- 파리판: 칸(500m) 단위로 도시를 만들고 지운다 ---------- */
@@ -1020,7 +1055,7 @@ function* buildCityTile(K,TB,TV){
   // 공원 잔디
   const G=flatBuf();for(const f of TV){const P=[];for(let i=0;i<f.length;i+=2)P.push([f[i]/10,f[i+1]/10]);let tri;try{tri=THREE.ShapeUtils.triangulateShape(P.map(q=>new THREE.Vector2(q[0],q[1])),[])}catch(e){continue}for(const t of tri)flatTri(G,P[t[0]],P[t[1]],P[t[2]],.01,10)}
   if(G.p.length)flatMesh(G,GROUND.grass||(GROUND.grass=groundMat(grassTex,0xffffff,0x061008)),2);
-  const PP=flatBuf();for(const p of TP){const c=cumOf(p.pts);stripAlong(PP,p.pts,c,0,c[c.length-1],-p.w/2,p.w/2,.02,6);for(const q of p.pts)disc(PP,q[0],q[1],p.w/2,.02,6,10)}
+  const PP=flatBuf();for(const p of TP){const c=cumOf(p.pts);stripAlong(PP,p.pts,c,0,c[c.length-1],-p.w/2,p.w/2,.02,6);for(const q of [p.pts[0],p.pts[p.pts.length-1]])disc(PP,q[0],q[1],p.w/2,.02,6,8)}
   if(PP.p.length)flatMesh(PP,MAT_PATH,1);
   // 차도
   const R=flatBuf();
@@ -1093,7 +1128,7 @@ let neonLeft=3;
 /* 나무: 센트럴 파크 숲과 옆길 가로수 */
 {
   const nearPath=(x,z)=>{for(const p of TP)for(let i=1;i<p.pts.length;i++){const a=p.pts[i-1],b=p.pts[i],dx=b[0]-a[0],dz=b[1]-a[1],L2=dx*dx+dz*dz||1;let t=((x-a[0])*dx+(z-a[1])*dz)/L2;t=t<0?0:t>1?1:t;if(Math.hypot(a[0]+dx*t-x,a[1]+dz*t-z)<p.w/2+2.5)return true}return false};
-  for(let k=0;k<0;k++){const x=rr(PARK.x0+3,PARK.x1-3),z=rr(PARK.z0,PARK.z1-3);if(nearPath(x,z)||inBuilding(x,z,2))continue;palms.push({x,z,h:rr(3.6,6.5),y:0,big:1})}
+  for(let k=0;k<0;k++){const x=rr(PARK.x0,PARK.x1),z=rr(PARK.z0,PARK.z1);if(!inPark(x,z)||inWater(x,z)||nearPath(x,z)||inBuilding(x,z,2))continue;palms.push({x,z,h:rr(3.6,6.5),y:0,big:1})}
   for(const e of TDE){if(e.w<14)continue;
     for(const sd of [-1,1])for(let s=14;s<e.len-14;s+=rr(9,13)){if(R()<.68)continue;const p=edgeAt(e,s),o=sd*(e.hw+1.6),x=p.x-p.dz*o,z=p.z+p.dx*o;
       if(inBuilding(x,z,1.4)||x<VIEW.x0||x>VIEW.x1)continue;palms.push({x,z,h:rr(2.8,4),y:0})}}
@@ -1209,7 +1244,7 @@ CUR=window.__scene;yield 'bake';CUR=G;CURK=K;
     for(const gr of parts){const m=mats[Math.min(gr.materialIndex||0,mats.length-1)];
       for(let k=gr.start;k+2<gr.start+gr.count;k+=3){
         // 건물은 삼각형마다 400m 칸으로 나눠 담아, 화면 밖 칸은 통째로 그리지 않게 한다
-        v.fromBufferAttribute(P,idx?idx.getX(k):k).applyMatrix4(o.matrix);const key=TILED.has(m)?m.uuid+':'+Math.floor(v.x/400)+':'+Math.floor(v.z/400):FARM.has(m)?'f'+m.uuid+':'+farTile(v.x,v.z,240):m.uuid;
+        v.fromBufferAttribute(P,idx?idx.getX(k):k).applyMatrix4(o.matrix);const key=TILED.has(m)?m.uuid+':'+Math.floor(v.x/220)+':'+Math.floor(v.z/220):'f'+m.uuid+':'+farTile(v.x,v.z,240);   // 나머지 소품(신호등 전구, 소화전, 간판 등)도 칸으로 나눠 먼 곳은 숨긴다
         let b=groups.get(key);if(!b){b={m,pos:[],nor:[],uv:[]};groups.set(key,b)}
         for(let q=k;q<k+3;q++){const i=idx?idx.getX(q):q;
           v.fromBufferAttribute(P,i).applyMatrix4(o.matrix);b.pos.push(v.x,v.y,v.z);
@@ -1219,7 +1254,10 @@ CUR=window.__scene;yield 'bake';CUR=G;CURK=K;
   for(const o of gone)scene.remove(o);
   for(const b of groups.values()){if(++YN%12===0){CUR=window.__scene;yield 'bake2';CUR=G;CURK=K}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(b.pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(b.nor,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(b.uv,2));
     g.computeBoundingSphere();const mesh=new THREE.Mesh(g,b.m);scene.add(mesh);
-    if(FARM.has(b.m)){const c=g.boundingSphere.center;addFar(mesh,c.x,c.z,Math.min(g.boundingSphere.radius,150))}}
+    if(!TILED.has(b.m)){const c=g.boundingSphere.center;addFar(mesh,c.x,c.z,Math.min(g.boundingSphere.radius,170),!FARM.has(b.m))}
+    else if(TILED.has(b.m)){g.computeBoundingBox();const bb=g.boundingBox,cx=(bb.min.x+bb.max.x)/2,cz=(bb.min.z+bb.max.z)/2,r=Math.hypot(bb.max.x-bb.min.x,bb.max.z-bb.min.z)/2;
+      if(b.m.map&&b.m!==roofMat){const far=new THREE.Mesh(g,plainOf(b.m));scene.add(far);addFar(far,cx,cz,r,true);FAR_CULL[FAR_CULL.length-1].lod=2;addFar(mesh,cx,cz,r,true);FAR_CULL[FAR_CULL.length-1].lod=1}   // 먼 건물은 창문 무늬 없는 단색으로
+      else addFar(mesh,cx,cz,r,true)}}   // 건물 구역: 안개 너머면 그리지 않는다
   window.__baked=[gone.length,groups.size];
 }
 
@@ -1256,7 +1294,7 @@ function pumpCity(){const t0=performance.now();
     try{r=J.gen.next()}catch(e){console.error(e);CITY.job=null;continue}
     const sl=performance.now()-s0;J.tt+=sl;CITY.slice=Math.max(CITY.slice||0,sl);const lb=J.lab||'start';CITY.sl=CITY.sl||{};CITY.sl[lb]=Math.max(CITY.sl[lb]||0,sl);J.lab=r&&r.value;
     if(r.done){const G=r.value;CITY.job=null;
-      G.traverse(o=>{const ms=o.material?Array.isArray(o.material)?o.material:[o.material]:[];for(const m of ms)if(m.id>J.m0)m.userData.tile=J.k});
+      G.traverse(o=>{const ms=o.material?Array.isArray(o.material)?o.material:[o.material]:[];for(const m of ms)if(m.id>J.m0&&!m.userData.src)m.userData.tile=J.k});
       if(!CITY.data.has(J.k)){CURK=null;CITY.built.set(J.k,G);cityDispose(J.k);continue}
       scene.add(G);CITY.built.set(J.k,G);CITY.last=J.tt;CITY.max=Math.max(CITY.max,J.tt)}}}
 window.__city=CITY;
@@ -1355,6 +1393,7 @@ function applyEnv(dt){
   hemi.color.setHex(k.hs);hemi.groundColor.setHex(k.hg);hemi.intensity=k.hi;sun.color.setHex(k.sc);sun.intensity=k.si;
   sun.position.set(-220,40+k.el*260,-60);
   for(const m of [...parisMats,...cityMats,...brickMats,...glassMats])m.emissiveIntensity=.12+k.win*.88;
+  for(const p of _plain.values())p.emissiveIntensity=.12+k.win*.88;
   {const n=1-k.day;   // 낮에는 차 밑 불빛·전조등 빛을 줄이고, 차 칠이 햇빛에 하얗게 뜨지 않게 밝기와 광택을 낮춘다
     M.beam.opacity=.32*(.12+.88*n);if(myParts&&myParts.underglow)myParts.underglow.material.opacity=.8*(.1+.9*n);
     for(const c in paintCache){const m=paintCache[c];m.color.setHex(+c).multiplyScalar(1-.55*k.day);m.specular.setScalar(1-.8*k.day)}}
@@ -1763,14 +1802,36 @@ function loadCrewModels(inner,parts){
 }
 /* ---------- 단순한 주인공 (0.26): 외부 인물 모델 대신 둥근 도형으로 만든 사람. 가볍고 그림체가 거리와 맞는다 ---------- */
 const TOON={
-  hero:{skin:0xf3c9a8,shirt:0xff6fa8,pants:0xf4f1ea,shoe:0xffffff,hair:0xe9c56f,lip:0xd86a7a,female:true,h:1.0},
+  hero:{skin:0xf3c9a8,shirt:0xff6fa8,pants:0xf4f1ea,shoe:0xffffff,hair:0xf5c842,lip:0xd86a7a,female:true,h:1.0},
   man:{skin:0xdba27c,shirt:0x3f6fb0,pants:0x283044,shoe:0x2a2a30,hair:0x4a2e1c,lip:0xa8605a,female:false,h:1.06}};
+const PED_STYLE=true;   // 주인공도 행인과 같은 모양(상자 몸통·둥근 머리)으로. 옷 색만 다르다
+function makePedHero(kind){
+  const C=TOON[kind],L=c=>new THREE.MeshLambertMaterial({color:c,emissive:c,emissiveIntensity:.12});
+  const G=()=>new THREE.Group(),M=(geo,m,par,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x||0,y||0,z||0);par.add(o);return o};
+  const root=G(),hips=G();hips.position.y=.86;root.add(hips);
+  const torso=G();hips.add(torso);M(new THREE.BoxGeometry(.44,.62,.26).translate(0,.31,0),L(C.shirt),torso);
+  const neck=G();neck.position.y=.62;torso.add(neck);const head=G();head.position.y=.14;neck.add(head);M(new THREE.SphereGeometry(.13,10,8),L(C.skin),head);
+  {const hm=L(C.hair);   // 주인공만 단순한 머리카락: 여주인공 금발 단발, 남자 갈색 짧은 머리
+   M(new THREE.SphereGeometry(.142,12,8,0,Math.PI*2,0,Math.PI*(C.female?.5:.44)),hm,head,0,.006,-.006);
+   M(new THREE.SphereGeometry(.146,12,8,Math.PI*.9,Math.PI*1.2,0,Math.PI*(C.female?.8:.6)),Object.assign(hm.clone(),{side:THREE.DoubleSide}),head,0,0,-.008);
+   if(C.female){   // 금발 긴 머리: 머리 모양을 따라 둥글게 감싸며 등으로 흘러내리는 한 겹, 끝은 살짝 벌어진다. 이마에는 둥근 앞머리
+     const ds=Object.assign(hm.clone(),{side:THREE.DoubleSide});
+     const back=new THREE.CylinderGeometry(.148,.175,.56,16,4,true,Math.PI*.32,Math.PI*1.36).translate(0,-.28,0),bp=back.attributes.position;
+     for(let i=0;i<bp.count;i++){const y=bp.getY(i),z=bp.getZ(i);if(z<0)bp.setZ(i,z-Math.max(0,-y-.16)*.12)}   // 어깨 아래로는 등 뒤로 살짝 떨어지게
+     back.computeVertexNormals();M(back,ds,head,0,.02,-.01);
+     M(new THREE.SphereGeometry(.15,16,6,Math.PI*.12,Math.PI*.76,Math.PI*.18,Math.PI*.24),ds,head,0,.008,.004)}}
+  const arm=sx=>{const sh=G();sh.position.set(sx*.29,.58,0);torso.add(sh);M(new THREE.BoxGeometry(.11,.6,.11).translate(0,-.3,0),L(C.shirt),sh);const el=G();el.position.y=-.6;sh.add(el);return {sh,el}};
+  const leg=sx=>{const th=G();th.position.set(sx*.1,0,0);hips.add(th);M(new THREE.BoxGeometry(.15,.84,.17).translate(0,-.42,0),L(C.pants),th);const kn=G();kn.position.y=-.42;th.add(kn);return {th,kn}};
+  const T={root,hips,torso,neck,head,la:arm(1),ra:arm(-1),ll:leg(1),rl:leg(-1),S:1,toon:true,lego:true,ph:0,B:{},hipY:.86,LS:1};
+  root.traverse(o=>{if(o.isMesh)o.frustumCulled=false});return T;
+}
 const LV=2;   // 레고 인물 시안 2(옷 무늬)로 정함. 1: 노란 피부, 3: 큰 머리·짧은 다리는 쓰지 않음
 function makeToon(kind){   // 레고 피규어 비율: 큰 원통 머리(얼굴 없음), 씌우는 머리카락, 위가 좁은 몸통, 붙어 있는 네모 다리, 앞으로 굽은 팔, C자 손
+  if(PED_STYLE)return makePedHero(kind);
   const C=Object.assign({},TOON[kind]),S=C.h,L=(c,e)=>new THREE.MeshPhongMaterial({color:c,emissive:c,emissiveIntensity:e||.1,specular:0x555555,shininess:LV===1?110:70});
   if(LV===1)C.skin=0xffd21a;   // 시안 1: 고전 레고 노란 피부, 더 반짝이게
   const HS=LV===3?1.3:1,LS=LV===3?.78:1;   // 시안 3: 머리 크게, 다리 짧게
-  const skin=L(C.skin),shirt=L(C.shirt),pants=L(C.pants,.14),hair=L(C.hair,.16),belt=L(new THREE.Color(C.pants).multiplyScalar(.75).getHex(),.1);
+  const skin=L(C.skin),shirt=L(C.shirt),pants=L(C.pants,.14),hair=Object.assign(L(C.hair,.16),{specular:new THREE.Color(0x181410),shininess:18}),belt=L(new THREE.Color(C.pants).multiplyScalar(.75).getHex(),.1);
   const hairD=Object.assign(hair.clone(),{side:THREE.DoubleSide});
   const G=()=>new THREE.Group(),M=(geo,m,par,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x||0,y||0,z||0);par.add(o);return o};
   const trap=(wt,wb,h,dt,db)=>{const g=new THREE.BoxGeometry(1,h,1),p=g.attributes.position;for(let i=0;i<p.count;i++){const top=p.getY(i)>0;p.setX(i,p.getX(i)*(top?wt:wb));p.setZ(i,p.getZ(i)*(top?dt:db))}g.computeVertexNormals();return g};
@@ -1797,9 +1858,11 @@ function makeToon(kind){   // 레고 피규어 비율: 큰 원통 머리(얼굴 
     M(new THREE.CylinderGeometry(HR*1.22,HR*1.22,.015*S,28,1,false,Math.PI*.16,Math.PI*1.68).translate(0,-.005*S,0),hair,head);   // 끝단
     const fr=M(new THREE.BoxGeometry(.24*S,.07*S,.06*S),hair,head,-.02*S,HH*.86,HR*.93);fr.rotation.set(-.3,0,.18);
   }else{   // 짧은 머리: 둥근 윗머리 + 뒤통수
-    M(new THREE.SphereGeometry(HR*1.1,28,12,0,Math.PI*2,0,Math.PI/2).scale(1,.55,1.06).translate(0,HH*.9,-.004*S),hair,head);
-    M(new THREE.CylinderGeometry(HR*1.1,HR*1.1,HH*.5,28,1,true,Math.PI*.22,Math.PI*1.56).translate(0,HH*.68,0),hairD,head);
-    const fr=M(new THREE.BoxGeometry(.26*S,.05*S,.05*S),hair,head,0,HH*.92,HR*.98);fr.rotation.x=-.4;
+    // 레고 기본 남자 머리처럼: 머리 윗부분을 통째로 덮는 둥근 캡. 앞은 이마 위에서 끝나고, 옆·뒤는 귀 높이까지
+    M(new THREE.SphereGeometry(HR*1.1,32,14,0,Math.PI*2,0,Math.PI/2).scale(1,.62,1.05).translate(0,HH*.84,0),hair,head);   // 정수리 돌기까지 덮는다
+    const band=new THREE.CylinderGeometry(HR*1.09,HR*1.1,HH*.34,32,1,true).translate(0,HH*.69,0),bp=band.attributes.position;
+    for(let i=0;i<bp.count;i++){const x=bp.getX(i),z=bp.getZ(i),y=bp.getY(i);if(z>0&&y<HH*.8){const k=Math.min(1,z/(HR*1.09));bp.setY(i,y+(HH*.8-y)*Math.pow(k,1.6))}}   // 앞쪽은 이마 위로 짧게
+    band.computeVertexNormals();M(band,hairD,head);
   }
   // 팔: 어깨에서 바깥·앞으로 비스듬히, 팔꿈치 자리에서 앞으로 굽음
   const arm=sx=>{const sh=G();sh.position.set(sx*.2*S,.42*S,0);torso.add(sh);
@@ -1853,7 +1916,7 @@ function toonSit(T){
 function toonCrew(inner,parts){
   parts.models=[];
   for(const d of [{k:'man',x:-.42,z:-.55},{k:'hero',x:.42,z:-.5,drive:true}]){const T=makeToon(d.k);toonSit(T);
-    T.root.position.set(d.x,.74-.62*T.S*T.LS,d.z);inner.add(T.root);parts.models.push({P:{root:T.root},T,drive:!!d.drive,yaw:0})}
+    T.root.position.set(d.x,.74-T.hipY*T.S*T.LS,d.z);inner.add(T.root);parts.models.push({P:{root:T.root},T,drive:!!d.drive,yaw:0})}
   loadWalker();
 }
 function addCrew(inner,parts){
@@ -2034,6 +2097,8 @@ const G={
 };
 const paintCache={};
 const paint=c=>paintCache[c]||(paintCache[c]=new THREE.MeshPhongMaterial({color:c,specular:0xffffff,shininess:90}));
+const LOWCAR={body:new THREE.BoxGeometry(1.86,.62,4.4),cab:new THREE.BoxGeometry(1.6,.46,2.0),wheel:new THREE.CylinderGeometry(.36,.36,1.9,8).rotateZ(Math.PI/2)};
+function carLOD(list,cam){for(const c of list){const P=c.parts;if(!P||!P.proxy)continue;const far=Math.hypot(c.x-cam.x,c.z-cam.z)>55;if(P.lodFar!==far){P.lodFar=far;P.inner.visible=!far;P.proxy.visible=far}}}
 function makeCar(color,kind,type){
   type=type||(kind==='player'?'roadster':'coupe');const TT=TYPES[type];
   const g=new THREE.Group(), inner=new THREE.Group(); g.add(inner);
@@ -2049,6 +2114,11 @@ function makeCar(color,kind,type){
     addCrew(inner,parts);
     parts.cargo=add(G.cargo,M.cargo,0,1.16,-1.78);parts.cargo.scale.set(.8,.7,.6);parts.cargo.visible=false;
   }
+  if(kind!=='player'){   // 멀리 있을 때 쓰는 단순한 상자 차(정교한 차체는 삼각형이 많아 휴대폰에 무겁다)
+    const pm=paint(kind==='police'?0xeef0f5:color),px=new THREE.Group();px.visible=false;g.add(px);
+    const b1=new THREE.Mesh(LOWCAR.body,pm);b1.position.y=.62*TT.wheel;px.add(b1);const b2=new THREE.Mesh(LOWCAR.cab,M.glass||pm);b2.position.set(0,1.05*TT.wheel+(TT.roofH-1.39)*.6,-.25);px.add(b2);
+    for(const z of [ZF,ZR]){const w=new THREE.Mesh(LOWCAR.wheel,M.detail);w.position.set(0,.36*TT.wheel,z);px.add(w)}
+    parts.proxy=px}
   if(kind==='police'){
     parts.r=add(G.bar,M.red,-.3,1.6,.35);parts.b=add(G.bar,M.blue,.3,1.6,.35);
     parts.glow=add(new THREE.PlaneGeometry(12,12).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:texGlow,color:0xff2440,transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false}),0,.07,0,g);
@@ -2153,6 +2223,11 @@ const player=(()=>{const c=makeCar(0x29d6ff,'player');return body(c.g,c.parts)})
 act=player;myParts=player.parts;
 let cash=0,best=0;
 try{best=+localStorage.getItem('paris-best')||0}catch(e){}
+/* 여행 경비 저장 (0.30): 도시마다 모은 돈과 목표 달성 여부를 이 기기에 저장해 나눠서 모을 수 있게 */
+const TRIP_KEY='ca-trip-paris';let trip=null,saveT=0;
+try{trip=JSON.parse(localStorage.getItem(TRIP_KEY)||'null')}catch(e){}
+if(trip&&typeof trip.cash==='number')cash=Math.max(0,trip.cash);
+function saveTrip(){try{localStorage.setItem(TRIP_KEY,JSON.stringify({cash:Math.round(cash),goal:!!goalDone,t:Date.now()}))}catch(e){}}
 let stars=0,escapeT=0,bustT=0,spawnCD=0,boost=1,driftScore=0,driftIdle=0,shake=0,running=false,paused=false,bustedT=0,elapsed=0;
 const police=[],traffic=[];
 
@@ -2440,7 +2515,7 @@ function updatePeds(dt){
 }
 /* 미션 */
 const CARGO=['a box of car parts','a mystery briefcase','limited edition sneakers','undeveloped film','DJ gear','50 bouquets','used cassette tapes'];
-const PLACES=['Times Square','a SoHo loft','Chelsea Market','Central Park West','Wall Street','a Harlem jazz club','the East Village','the Brooklyn Bridge'];
+const PLACES=['the Marais','a Saint-Germain café','the Left Bank','Rue de Rivoli','Les Halles','a Montmartre studio','the Latin Quarter','Place Vendôme'];
 const mission={type:'delivery',phase:'start',x:0,z:0,cargo:'',place:'',time:0,cps:null,idx:0};
 let lastType='';
 const marker=(()=>{
@@ -2509,18 +2584,18 @@ function startMission(){
     m.x=x;m.z=z;m.time=Math.round(d/15+(walk?32:14));setMarkerColor(walk?0xff9a5c:0x3ff0ff);
     if(walk)marker.g.scale.set(.45,1,.45);
     setCargo(true);stars=Math.min(5,stars+1);escapeT=0;
-    toast('Cargo picked up',walk?`Walk it to the door at ${m.place}`:`${m.cargo} · the police picked it up on the radio`);sfx('pick');
+    toast('Cargo picked up',walk?`Walk it to the door at ${m.place}`:`${m.cargo} · the police picked it up on the radio`,line(walk?'door':'cargo'));sfx('pick');
   }else if(m.type==='race'){
     m.cps=[];let px=m.x,pz=m.z,total=0;
     for(let k=0;k<6;k++){const [x,z]=roadPoint(110,210,px,pz);total+=Math.hypot(x-px,z-pz);m.cps.push([x,z]);px=x;pz=z}
     m.idx=0;m.x=m.cps[0][0];m.z=m.cps[0][1];m.time=Math.round(total/13+10);setMarkerColor(0xff4fa3);
-    toast('Race started','Pass 6 checkpoints before time runs out');sfx('pick');
+    toast('Race started','Pass 6 checkpoints before time runs out',line('race'));sfx('pick');
   }else{ // escape
     stars=Math.max(stars,3);escapeT=0;spawnCD=0;marker.g.visible=false;m.time=0;
-    toast('The police are onto you','Lose them until every star is gone');sfx('down');
+    toast('The police are onto you','Lose them until every star is gone',line('escape'));sfx('down');
   }
 }
-function finishMission(reward,title,sub){cash+=reward;toast(title+' +'+fmt(reward),sub||'');sfx('cash');newMission()}
+function finishMission(reward,title,sub){cash+=reward;toast(title+' +'+fmt(reward),sub||'',line('done'));sfx('cash');newMission()}
 function updateMission(dt){
   const m=mission,md=Math.hypot(m.x-act.x,m.z-act.z);
   if(m.phase==='start'){if(md<6&&!onFoot)startMission();return}
@@ -2535,7 +2610,7 @@ function updateMission(dt){
       if(m.idx>=m.cps.length){finishMission(Math.round(900+Math.max(0,m.time)*30),'Race finished');return}
       m.x=m.cps[m.idx][0];m.z=m.cps[m.idx][1];m.time+=3;sfx('pick');toast(`Checkpoint ${m.idx}/${m.cps.length}`)}
   }
-  if(m.time<=0&&m.phase==='active'&&m.type!=='escape'){toast('Out of time',m.type==='race'?'Try again in the next race':'The client called another driver');sfx('down');newMission()}
+  if(m.time<=0&&m.phase==='active'&&m.type!=='escape'){toast('Out of time',m.type==='race'?'Try again in the next race':'The client called another driver',line('late'));sfx('down');newMission()}
 }
 
 /* ---------- 걸어 다니기 ---------- */
@@ -2570,6 +2645,10 @@ function stepWalker(dt){
   const cars=[player].concat(traffic,police,parked);
   for(const c of cars){const dx=w.x-c.x,dz=w.z-c.z,d=Math.hypot(dx,dz);if(d<1.5&&d>.001){w.x=c.x+dx/d*1.5;w.z=c.z+dz/d*1.5}}
   w.x=clamp(w.x,WALK.x0,WALK.x1);w.z=clamp(w.z,WALK.z0,WALK.z1);
+  if(inWater(w.x,w.z)){w.x=w.px??w.x;w.z=w.pz??w.z}   // 연못에는 못 들어간다
+  for(const s of PARKWALL){const dx=s[2]-s[0],dz=s[3]-s[1],L2=dx*dx+dz*dz||1;let t=((w.x-s[0])*dx+(w.z-s[1])*dz)/L2;if(t<0||t>1)continue;const cx=s[0]+dx*t,cz=s[1]+dz*t,d=Math.hypot(w.x-cx,w.z-cz);
+    if(d<.7){const pdx=(w.px??w.x)-cx,pdz=(w.pz??w.z)-cz,pd=Math.hypot(pdx,pdz)||1;w.x=cx+pdx/pd*.71;w.z=cz+pdz/pd*.71}}   // 돌담은 입구로만
+  w.px=w.x;w.pz=w.z;
   w.y+=(0-w.y)*Math.min(1,dt*12);
 
 }
@@ -2719,7 +2798,22 @@ function sfx(type){
 const el={cash:$('#cash'),kmh:$('#kmh'),boost:$('#boost i'),drift:$('#drift'),stars:$('#stars'),starS:[...document.querySelectorAll('#stars span')],
   heat:$('#heat i'),heatlbl:$('#heatlbl'),mission:$('#mission'),mtag:$('#mtag'),mtext:$('#mtext'),mdist:$('#mdist'),mtimer:$('#mtimer'),gear:$('#gear'),bust:$('#bust'),bustI:$('#bust i'),toast:$('#toast')};
 let toastT=0;
-function toast(a,b){el.toast.innerHTML='';el.toast.append(a);if(b){const s=document.createElement('small');s.textContent=b;el.toast.append(s)}el.toast.classList.add('show');toastT=2.4}
+function toast(a,b,c){el.toast.innerHTML='';el.toast.append(a);if(b){const s=document.createElement('small');s.textContent=b;el.toast.append(s)}
+  if(c){const i=c.indexOf(': '),q=document.createElement('q'),w=document.createElement('b');w.textContent=c.slice(0,i)+':';q.append(w,c.slice(i+2));el.toast.append(q)}
+  el.toast.classList.add('show');toastT=c?3.4:2.4}
+/* ---------- 케이와 제이크 (세계관: 세계 도시 로드트립). 미션 알림에 한 줄씩 ---------- */
+const LINES={
+  welcome:['Jake: $20,000 gets us to the next city. Drive nice.','Kay: New city, new jobs. Buckle up, Jake.'],
+  cargo:['Jake: It says FRAGILE, Kay. In capital letters.','Kay: Hold on to something.','Jake: Speed limit is a suggestion to you, right?'],
+  door:['Jake: I\'ll watch the car. Don\'t take a new one.','Kay: Back in a minute. Don\'t touch the radio.'],
+  race:['Kay: Finally, something fun.','Jake: This was not in the plan.','Kay: Count the checkpoints for me.'],
+  escape:['Jake: You ran that red light, didn\'t you?','Kay: What red light?','Jake: Please lose them before Mom calls.'],
+  done:['Jake: That\'s gas money.','Kay: Easy.','Jake: Okay. That was actually good.'],
+  late:['Jake: I told you to take the avenue.','Kay: Next one. We\'re fine.'],
+  lost:['Kay: Told you. No red lights.','Jake: My heart can\'t do this every day.'],
+  goal:['Kay: Pack your bag, Jake.']};
+const line=k=>pick(LINES[k],Math.random);
+const GOAL=20000;let goalDone=!!(trip&&trip.goal);
 $('.tr').prepend($('#b-foot'),$('#wx'));$('#hud').append($('#mpill'));   // 오른쪽 위: 내리기 아이콘, 날씨 / 맨 위 가운데: 미션 한 줄
 const UI=1;
 const mini=$('#mini').getContext('2d');
@@ -2802,6 +2896,9 @@ function updateHUD(dt){
   const emp=boost<=.02&&nitro===0;if(el.emp!==emp){el.emp=emp;$('#b-boost').classList.toggle('empty',emp);$('#t-boost').classList.toggle('empty',emp)}
   if(hudT>0)return;hudT=.1;
   el.cash.textContent=fmt(cash);
+  if(!goalDone&&cash>=GOAL){goalDone=true;$('#goal').classList.add('done');toast('Trip fund complete','Next city coming soon',line('goal'));sfx('cash')}
+  $('#goalI').style.width=(goalDone?100:clamp(cash/GOAL*100,0,100))+'%';
+  $('#goalT').textContent=goalDone?'NEXT CITY READY':`NEXT CITY ${Math.floor(clamp(cash/GOAL*100,0,99))}%`;
   NAV.t-=.1;if(NAV.t<=0){NAV.t=.5;const r=marker.g.visible?navRoute(mission.x,mission.z):null;NAV.pts=r&&r.pts;const ins=r&&navInstruction(r);   // 네비 안내
     const key=ins?ins.arrow+ins.txt+Math.round(ins.m/10):'';if(key!==NAV.key){NAV.key=key;$('#nav').hidden=!ins;if(ins){$('#navA').textContent=ins.arrow;$('#navT').textContent=ins.txt;$('#navM').textContent=ins.m<1?'':ins.m<1000?Math.round(ins.m/10)*10+' m':(ins.m/1000).toFixed(1)+' km'}}}
   locT-=.1;if(locT<=0){locT=.4;const q=roadDepth(ROAD_Q,act.x,act.z,_lq);let main=q.e&&q.d>-6?q.e:null,cross=null,ld=1e9,ln=null;   // 지금 있는 거리와 가까운 명소
@@ -2883,7 +2980,7 @@ function update(dt){
   const near=nearestPolice();
   if(stars>0){
     if(near>60)escapeT+=dt;else escapeT=Math.max(0,escapeT-dt*2);
-    if(escapeT>=9){stars--;escapeT=0;sfx('down');toast(stars?'Wanted level down':'You lost the police',stars?`${stars} star${stars>1?'s':''} left`:'')}
+    if(escapeT>=9){stars--;escapeT=0;sfx('down');toast(stars?'Wanted level down':'You lost the police',stars?`${stars} star${stars>1?'s':''} left`:'',stars?'':line('lost'))}
     let closeCop=false;for(const p of police)if(Math.hypot(p.x-act.x,p.z-act.z)<6.5)closeCop=true;
     if(closeCop&&(onFoot||player.speed<4))bustT+=dt;else bustT=Math.max(0,bustT-dt*1.5);
     if(bustT>=3){busted();return}
@@ -2892,6 +2989,7 @@ function update(dt){
   // 미션
   updateMission(dt);
   if(cash>best){best=cash;try{localStorage.setItem('paris-best',String(best))}catch(e){}}
+  if(running){saveT-=dt;if(saveT<=0){saveT=2;saveTrip()}}
 
   // 메쉬 동기화
   syncMesh(player,true,dt);animCrew(player,dt,elapsed);animWalker(dt);for(const p of police){syncMesh(p,true,dt);
@@ -2935,12 +3033,20 @@ function frame(now){
   }
   if(running){try{updateHUD(dt);drawMini()}catch(err){console.error(err)}}
   CITY.t-=dt;if(CITY.t<=0){CITY.t=.25;const c=running?act:camera.position;streamCity(c.x,c.z)}pumpCity();
-  camera.updateMatrixWorld();cullFar(camera);
+  camera.updateMatrixWorld();cullFar(camera);carLOD(traffic,camera.position);carLOD(police,camera.position);carLOD(parked,camera.position);
   renderer.render(scene,camera);
 }
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 
+addEventListener('pagehide',()=>{if(running)saveTrip()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)saveTrip()});
+if(goalDone)$('#goal').classList.add('done');
+{const showSaved=()=>{const on=cash>0||goalDone;$('#saved').hidden=!on;if(on)$('#savedT').textContent=goalDone?`Trip fund saved: ${fmt(cash)} · next city ready`:`Trip fund saved: ${fmt(cash)} · ${Math.floor(clamp(cash/GOAL*100,0,99))}% to the next city`};
+ showSaved();let armT=0;const nb=$('#newtrip');
+ nb.addEventListener('click',()=>{   // 한 번 더 눌러야 지운다(실수 방지). 3초 지나면 원래대로
+  if(!nb.classList.contains('arm')){nb.classList.add('arm');nb.textContent='Tap to erase';clearTimeout(armT);armT=setTimeout(()=>{nb.classList.remove('arm');nb.textContent='New trip'},3000);return}
+  clearTimeout(armT);nb.classList.remove('arm');nb.textContent='New trip';cash=0;goalDone=false;$('#goal').classList.remove('done');saveTrip();showSaved()})}
 function boot(data){
   if(data&&typeof data.cash==='number')cash=data.cash;
   {const AT=(new URLSearchParams(location.search).get('at')||'').split(',').map(Number),[sx,sz]=AT.length===2&&AT.every(isFinite)?LL(AT[0],AT[1]):LL(2.2990,48.8724),e7=DEDGES.filter(e=>(AT.length===2||e.name==='Avenue des Champs Élysées')&&e.len>30).sort((a,b)=>Math.hypot(a.mid.x-sx,a.mid.z-sz)-Math.hypot(b.mid.x-sx,b.mid.z-sz))[0]||DEDGES[0];
@@ -2959,7 +3065,7 @@ function startGame(){
   if(running)return;running=true;$('#title').hidden=true;$('#hud').hidden=false;$('#touch').hidden=!isTouch;
   if(!AC)initAudio();else AC.resume();
   camPos.set(player.x,6,player.z+10);
-  toast('Welcome to Paris','Drive to the dot on the minimap to start a job');
+  toast('Welcome to Paris','Drive to the dot on the minimap to start a job',line('welcome'));
 }
 $('#start').addEventListener('click',startGame);
 {let r=null;try{r=JSON.parse(sessionStorage.getItem('pd-resume')||'null');sessionStorage.removeItem('pd-resume')}catch(e){}

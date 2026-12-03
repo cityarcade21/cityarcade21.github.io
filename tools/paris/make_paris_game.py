@@ -50,15 +50,24 @@ def sub(text, old, new, count=1):
 # ---------- 머리말, 파일 경로, 글자 ----------
 rep('content="An open world driving game: cruise, deliver, race and escape the police through real Midtown Manhattan in live New York time and weather"',
     'content="An open world driving game through real central Paris, from the Arc de Triomphe to Notre-Dame, in live Paris time and weather"')
-rep('<title>Manhattan Drive</title>', '<title>Paris Drive</title>')
-rep('MANHATTAN DRIVE · PROTOTYPE 0.26', 'PARIS DRIVE · TEST BUILD 0.1')
-rep('<h1>Manhattan Drive</h1>', '<h1>Paris Drive</h1>')
-rep('Real Midtown streets, live New York time and weather.', 'Real streets of central Paris, live Paris time and weather.')
-rep('Map data: NYC Open Data (street centerlines, building footprints)', 'Map data: IGN BD TOPO (roads, buildings, water), Etalab Open Licence 2.0')
+def rx(pat, new, flags=0):
+    """정규식으로 바꾼다(버전 숫자처럼 자주 바뀌는 곳)"""
+    global s
+    s2, n = re.subn(pat, new, s, count=1, flags=flags)
+    if n != 1:
+        sys.exit(f'바꿀 곳을 못 찾음(정규식): {pat[:90]!r}')
+    s = s2
+
+
+rx(r'<title>[^<]*</title>', '<title>City Arcade: Paris</title>')
+rx(r'<div class="eyebrow">MANHATTAN · PROTOTYPE ([0-9.]+)</div>', r'<div class="eyebrow">PARIS · TEST BUILD 0.2 · BASED ON \1</div>')
+rep('Real Midtown streets, live New York time and weather.', 'Real streets of central Paris, from the Arc de Triomphe to Notre-Dame, live Paris time and weather.')
+rx(r'Map data: NYC Open Data[^<]*', 'Map data: IGN BD TOPO (roads, buildings, water), Etalab Open Licence 2.0')
 rep('<script src="lib/three.min.js"></script>', '<script src="../lib/three.min.js"></script>')
 rep('<script src="lib/GLTFLoader.js"></script>', '<script src="../lib/GLTFLoader.js"></script>')
-rep('<script src="midtown.js"></script>', '<script src="paris.js"></script>')
+rx(r'<script src="midtown\.js(\?v=[0-9]+)?"></script>', '<script src="paris.js?v=2"></script>')
 rep("'solmare-best'", "'paris-best'", 0)
+rep("const TRIP_KEY='ca-trip-manhattan';", "const TRIP_KEY='ca-trip-paris';")
 rep("'md-resume'", "'pd-resume'", 0)
 rep("toast('Welcome to Manhattan',", "toast('Welcome to Paris',")
 rep("'Somebody is tearing through Midtown'", "'Somebody is tearing through the city'")
@@ -70,8 +79,7 @@ rep('latitude=40.7614&longitude=-73.9776', 'latitude=48.8640&longitude=2.3205')
 rep('timezone=America%2FNew_York', 'timezone=Europe%2FParis')
 
 # ---------- 도시 규격 ----------
-rep('const VIEW={x0:BOX.x0-110,z0:BOX.z0-370,x1:BOX.x1+110,z1:BOX.z1+110};',
-    'const VIEW={x0:BOX.x0-110,z0:BOX.z0-110,x1:BOX.x1+110,z1:BOX.z1+110};')
+# VIEW 여백: 0.27부터 본판도 -110이라 바꿀 것 없음
 # 타임스스퀘어가 없으므로 멀리 치워 둔다(관련 기능이 모두 꺼진다)
 rep("return {x:x/n,z:z/n,z0,z1}})();", "return n?{x:x/n,z:z/n,z0,z1}:{x:1e6,z:1e6,z0:1e6,z1:1e6}})();")
 # 경위도 -> 게임 좌표(m)
@@ -103,8 +111,8 @@ const BLD_Q=(x,z)=>BLD_H.get(BLD_K(Math.floor(x/30),Math.floor(z/30)))||BLD_E;
 
 # 칸에 넣을 물체가 장면 대신 지금 만드는 칸에 붙게
 rep("const scene=new THREE.Scene();", "const scene=new THREE.Scene();\nlet CUR=scene,CURK=null;")
-rep("function addFar(obj,cx,cz,r){FAR_CULL.push({obj,cx,cz,r});", "function addFar(obj,cx,cz,r){FAR_CULL.push({obj,cx,cz,r,tk:CURK});")
-rep("const m=new THREE.Mesh(g,mat);m.renderOrder=ro||0;scene.add(m);return m}", "const m=new THREE.Mesh(g,mat);m.renderOrder=ro||0;CUR.add(m);return m}")
+rep("function addFar(obj,cx,cz,r,fog){FAR_CULL.push({obj,cx,cz,r,fog});", "function addFar(obj,cx,cz,r,fog){FAR_CULL.push({obj,cx,cz,r,fog,tk:CURK});")
+rep("const m=new THREE.Mesh(g,mat);m.renderOrder=ro||0;scene.add(m);const bb=g.boundingBox;", "const m=new THREE.Mesh(g,mat);m.renderOrder=ro||0;CUR.add(m);const bb=g.boundingBox;")
 rep("const placeOnFace=(o,mx,mz,nx,nz,out,y)=>{o.position.set(mx+nx*out,y,mz+nz*out);o.rotation.y=Math.atan2(nx,nz);scene.add(o);return o};",
     "const placeOnFace=(o,mx,mz,nx,nz,out,y)=>{o.position.set(mx+nx*out,y,mz+nz*out);o.rotation.y=Math.atan2(nx,nz);CUR.add(o);return o};")
 
@@ -115,16 +123,19 @@ minimap_old = cut("// 미니맵 원본 (1m = MPX 픽셀)", "\n/* ---------- 건�
 building = cut("let neonLeft=70;\n{", "// 주요 건물 간판: 도로를 향한 가장 긴 벽에 붙인다")
 rest = cut("/* 나무: 센트럴 파크 숲과 옆길 가로수 */", "/* ---------- 맨해튼 현지 시간과 날씨 ---------- */")
 # 센트럴 파크 돌담은 없앤다
-rep("  const pw=new THREE.Mesh(new THREE.BoxGeometry(PARK.x1-PARK.x0,1.1,.8),stone);pw.position.set((PARK.x0+PARK.x1)/2,.55,PARK.z1);scene.add(pw);\n", "")
-rep("  for(const x of [PARK.x0,PARK.x1]){const m=new THREE.Mesh(new THREE.BoxGeometry(.8,1.1,PARK.z1-PARK.z0),stone);m.position.set(x,.55,(PARK.z0+PARK.z1)/2);scene.add(m)}\n", "")
-rep("const PARK={x0:BOX.x0+10.65+5,x1:BOX.x1-8.25-5,z0:VIEW.z0,z1:CURB.z0-5};", "const PARK={x0:1e6,x1:1e6+1,z0:1e6,z1:1e6+1};   // 파리판: 센트럴 파크 없음")
+rep("  const gates=[];for(const p of PARKP)for(const q of [p.pts[0],p.pts[p.pts.length-1]])gates.push([q[0],q[1],Math.max(3,p.w/2+1.2)]);\n  for(const e of DEDGES)for(let i=1;", "  const gates=[];if(PARKPOLY.length)for(const e of DEDGES)for(let i=1;")
+rep("const PARKPOLY=polyOf(MT.parkPoly),WATERS=MT.water.map(polyOf);",
+    "const PARKPOLY=[],WATERS=MT.water.map(w=>{const q=polyOf(w[0]);let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(const p of q){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1])}q.bb=[x0,z0,x1,z1];q.holes=w.slice(1).map(polyOf);return q});   // 파리판: 센트럴 파크 없음, 물은 센강")
+rep("const inPark=(x,z)=>inPoly(PARKPOLY,x,z),inWater=(x,z)=>WATERS.some(w=>inPoly(w,x,z));",
+    "const inPark=(x,z)=>false,inWater=(x,z)=>WATERS.some(w=>x>w.bb[0]&&x<w.bb[2]&&z>w.bb[1]&&z<w.bb[3]&&inPoly(w,x,z)&&!w.holes.some(h=>inPoly(h,x,z)));")
 
 # 바닥: 칸 범위만, 공원 잔디 대신 녹지
 ground = sub(ground, "flatQuad(W,[VIEW.x0,VIEW.z0],[VIEW.x1,VIEW.z0],[VIEW.x1,VIEW.z1],[VIEW.x0,VIEW.z1],0,6)",
              "flatQuad(W,[TR.x0,TR.z0],[TR.x1,TR.z0],[TR.x1,TR.z1],[TR.x0,TR.z1],0,6)")
 ground = sub(ground, "flatMesh(W,GROUND.walk=new THREE.MeshLambertMaterial({map:walkTex,side:THREE.DoubleSide}),3);",
              "flatMesh(W,GROUND.walk||(GROUND.walk=new THREE.MeshLambertMaterial({map:walkTex,side:THREE.DoubleSide})),3);")
-ground = sub(ground, "const G=flatBuf();flatQuad(G,[PARK.x0,PARK.z0],[PARK.x1,PARK.z0],[PARK.x1,PARK.z1],[PARK.x0,PARK.z1],.01,10);flatMesh(G,GROUND.grass=groundMat(grassTex,0xffffff,0x061008),2);",
+_w = ground.index("  {const Wt=flatBuf();for(const w of WATERS)"); ground = ground[:_w] + ground[ground.index("\n", _w)+1:]   # 연못 대신 센강은 따로
+ground = sub(ground, "const G=flatBuf();fillPoly(G,PARKPOLY,.01,10);\n  flatMesh(G,GROUND.grass=groundMat(grassTex,0xffffff,0x061008),2);",
              "const G=flatBuf();for(const f of TV){const P=[];for(let i=0;i<f.length;i+=2)P.push([f[i]/10,f[i+1]/10]);let tri;try{tri=THREE.ShapeUtils.triangulateShape(P.map(q=>new THREE.Vector2(q[0],q[1])),[])}catch(e){continue}for(const t of tri)flatTri(G,P[t[0]],P[t[1]],P[t[2]],.01,10)}\n"
              "  if(G.p.length)flatMesh(G,GROUND.grass||(GROUND.grass=groundMat(grassTex,0xffffff,0x061008)),2);")
 ground = sub(ground, "for(const p of PARKP){", "for(const p of TP){")
@@ -147,7 +158,7 @@ building = sub(building, "if(h<=45&&h>=10&&R()<.35&&inPoly(P,cx,cz)){", "if(fals
 building = sub(building, "scene.add(new THREE.Mesh(g,m))}", "CUR.add(new THREE.Mesh(g,m))}")
 
 # 가로수·가로등·거리 소품·묶기: 칸 안의 것만
-rest = sub(rest, "  for(let k=0;k<700;k++){const x=rr(PARK.x0+3,PARK.x1-3)", "  for(let k=0;k<0;k++){const x=rr(PARK.x0+3,PARK.x1-3)")
+rest = sub(rest, "  for(let k=0;k<4500;k++){const x=rr(PARK.x0,PARK.x1)", "  for(let k=0;k<0;k++){const x=rr(PARK.x0,PARK.x1)")
 rest = sub(rest, "for(const p of PARKP)for(let i=1;", "for(const p of TP)for(let i=1;")
 rest = sub(rest, "  for(const e of EDGES){if(e.cls!==2)continue;", "  for(const e of TDE){if(e.w<14)continue;")
 rest = sub(rest, "  for(const e of EDGES){let sd=R()<.5?1:-1;", "  for(const e of TDE){let sd=R()<.5?1:-1;")
@@ -227,7 +238,7 @@ function pumpCity(){const t0=performance.now();
     try{r=J.gen.next()}catch(e){console.error(e);CITY.job=null;continue}
     const sl=performance.now()-s0;J.tt+=sl;CITY.slice=Math.max(CITY.slice||0,sl);const lb=J.lab||'start';CITY.sl=CITY.sl||{};CITY.sl[lb]=Math.max(CITY.sl[lb]||0,sl);J.lab=r&&r.value;
     if(r.done){const G=r.value;CITY.job=null;
-      G.traverse(o=>{const ms=o.material?Array.isArray(o.material)?o.material:[o.material]:[];for(const m of ms)if(m.id>J.m0)m.userData.tile=J.k});
+      G.traverse(o=>{const ms=o.material?Array.isArray(o.material)?o.material:[o.material]:[];for(const m of ms)if(m.id>J.m0&&!m.userData.src)m.userData.tile=J.k});
       if(!CITY.data.has(J.k)){CURK=null;CITY.built.set(J.k,G);cityDispose(J.k);continue}
       scene.add(G);CITY.built.set(J.k,G);CITY.last=J.tt;CITY.max=Math.max(CITY.max,J.tt)}}}
 window.__city=CITY;
@@ -324,6 +335,9 @@ e7 = e7[:e7.index("\n")]
 s = s.replace(e7, "{const AT=(new URLSearchParams(location.search).get('at')||'').split(',').map(Number),[sx,sz]=AT.length===2&&AT.every(isFinite)?LL(AT[0],AT[1]):LL(2.2990,48.8724),e7=DEDGES.filter(e=>(AT.length===2||e.name==='Avenue des Champs Élysées')&&e.len>30).sort((a,b)=>Math.hypot(a.mid.x-sx,a.mid.z-sz)-Math.hypot(b.mid.x-sx,b.mid.z-sz))[0]||DEDGES[0];")
 rep("camera.position.set(TSQ.x+Math.sin(a)*150,70,TSQ.z+Math.cos(a)*150);camera.lookAt(TSQ.x,10,TSQ.z);",
     "const [ox,oz]=LL(2.29502,48.87378);camera.position.set(ox+Math.sin(a)*150,70,oz+Math.cos(a)*150);camera.lookAt(ox,10,oz);")
+
+# 미션 손님 자리 이름: 파리 동네로
+rx(r"const PLACES=\[[^\]]*\];", "const PLACES=['the Marais','a Saint-Germain café','the Left Bank','Rue de Rivoli','Les Halles','a Montmartre studio','the Latin Quarter','Place Vendôme'];")
 
 # ---------- 매 장면: 주변 칸 불러오기 ----------
 rep("  camera.updateMatrixWorld();cullFar(camera);",
