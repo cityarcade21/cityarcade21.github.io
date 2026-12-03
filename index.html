@@ -466,7 +466,7 @@ html.go1 #loading{display:flex!important}html.go1 #title{display:none!important}
 <!--CITY-LOAD-->
 <script>
 /* 도시 목록은 여기 한 곳(window.CITY_LIST). 새 도시는 cities/<id>/에 city.js·map.js(·extras.js)를 두고 아래에 한 줄만 넣으면 된다.
-   id: 폴더 이름, name·country: 도시 고르기 화면 글자, flag: 국기(US·FR·KR·JP·GB·IT·AU·BR·AR·IS, 엔진 FLAGS에 그림), 사진은 img/cities/<id>.jpg(가로 480×270), goal: 목표 금액, test:1 시험판 표시(카드에 BETA), extras:1 cities/<id>/extras.js도 읽기, terrain:1 cities/<id>/terrain.js(땅 높이, window.CITY_TERRAIN)도 읽기,
+   id: 폴더 이름, name·country: 도시 고르기 화면 글자, flag: 국기(US·FR·KR·JP·GB·IT·AU·BR·AR·IS·NO, 엔진 FLAGS에 그림), 사진은 img/cities/<id>.jpg(가로 480×270), goal: 목표 금액, test:1 시험판 표시(카드에 BETA), extras:1 cities/<id>/extras.js도 읽기, terrain:1 cities/<id>/terrain.js(땅 높이, window.CITY_TERRAIN)도 읽기,
    soon:1 만드는 중(목록에 안 보이고, 주소로 오면 맨해튼을 열고 안내). 여는 주소 url은 맨해튼 '/', 나머지 '/?city=<id>'로 저절로 붙는다
    주소 끝 ?city=<도시>로 그 도시의 파일을 불러온다(없으면 맨해튼). document.write로 넣어야 아래 엔진 스크립트보다 먼저, 순서대로 읽힌다 */
 (function(){
@@ -475,7 +475,8 @@ html.go1 #loading{display:flex!important}html.go1 #title{display:none!important}
     {id:'paris',name:'Paris',country:'France',flag:'FR',goal:20000,test:1,extras:1},
     {id:'seoul',name:'Seoul',country:'Korea',flag:'KR',goal:20000,test:1,extras:1},
     {id:'patagonia',name:'El Chaltén',country:'Argentina',flag:'AR',goal:20000,test:1,extras:1},
-    {id:'vik',name:'Vík',country:'Iceland',flag:'IS',goal:20000,test:1,extras:1,terrain:1}];
+    {id:'vik',name:'Vík',country:'Iceland',flag:'IS',goal:20000,test:1,extras:1,terrain:1},
+    {id:'lofoten',name:'Lofoten',country:'Norway',flag:'NO',goal:20000,test:1,extras:1}];
   ALL.forEach(c=>{c.url=c.id==='manhattan'?'/':'/?city='+c.id});
   window.CITY_LIST=ALL.filter(c=>!c.soon);
   let C=ALL[0];
@@ -483,7 +484,7 @@ html.go1 #loading{display:flex!important}html.go1 #title{display:none!important}
     if(f&&!f.soon)C=f;
     else if(f)window.CITY_NOTE=f.name+' is coming soon. Opening Manhattan for now.'}catch(e){}
   const id=C.id;window.CITY_ID=id;window.CITY_DIR='cities/'+id+'/';
-  document.write('<script src="cities/'+id+'/city.js?v=32"><\/script><script src="cities/'+id+'/map.js?v=32"><\/script>'+(C.terrain?'<script src="cities/'+id+'/terrain.js?v=1"><\/script>':'')+(C.extras?'<script src="cities/'+id+'/extras.js?v=7"><\/script>':''));   // extras.js: 도시 전용 모양·소품(ENGINE_PLAN 6단계)
+  document.write('<script src="cities/'+id+'/city.js?v=32"><\/script><script src="cities/'+id+'/map.js?v=32"><\/script>'+(C.terrain?'<script src="cities/'+id+'/terrain.js?v=1"><\/script>':'')+(C.extras?'<script src="cities/'+id+'/extras.js?v=9"><\/script>':''));   // extras.js: 도시 전용 모양·소품(ENGINE_PLAN 6단계)
 })();
 </script>
 <!--/CITY-LOAD-->
@@ -726,7 +727,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const wrapA=a=>{if(!isFinite(a))return 0;if(a>Math.PI||a<-Math.PI)a-=Math.PI*2*Math.round(a/(Math.PI*2));return a};   // 값이 엉뚱해도 끝없이 돌지 않게
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 /* 도시 설정(cities/<도시>/city.js)으로 시작 화면 글자 채우기 */
-const VERSION='0.81';
+const VERSION='0.83';
 document.title='City Arcade: '+CITY.name;
 $('#ver').textContent=CITY.label+' · PROTOTYPE '+VERSION;$('#eyebrow').textContent=CITY.name+' stage';$('#goalTxt').textContent=$('#goalTop').textContent=fmt(CITY.goal);$('#blurb').textContent=CITY.blurb;$('#credit').textContent=CITY.credit;
 if(window.CITY_NOTE){const n=document.createElement('p');n.className='note';n.id='cityNote';n.textContent=window.CITY_NOTE;$('#start').before(n)}
@@ -944,7 +945,8 @@ function* genGround(TC){const scene=TC.G;CUR=TC.G;CURK=TC.K;try{
   // 공원 잔디, 칸 녹지(TC.V: 0.1m 좌표 다각형)
   const G=flatBuf();if(!TC.K)fillPoly(G,PARKPOLY,.01,10);
   for(const f of TC.V){const P=[];for(let i=0;i<f.length;i+=2)P.push([f[i]/10,f[i+1]/10]);let tri;try{tri=THREE.ShapeUtils.triangulateShape(P.map(q=>new THREE.Vector2(q[0],q[1])),[])}catch(e){continue}for(const t of tri)flatTri(G,P[t[0]],P[t[1]],P[t[2]],.01,10)}
-  if(!TC.K){const Wt=flatBuf();for(const w of WATERS)fillPoly(Wt,w,.03,20);flatMesh(Wt,new THREE.MeshPhongMaterial({color:0x2c5a9a,emissive:0x0a1a38,specular:0xbfd8ff,shininess:80,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1.5,polygonOffsetUnits:-1.5}),2)}   // 연못
+  if(!TC.K){const Wt=flatBuf();for(const w of WATERS){if(!w.holes.length){fillPoly(Wt,w,.03,20);continue}const all=w.concat(...w.holes);let tri;try{tri=THREE.ShapeUtils.triangulateShape(w.map(q=>new THREE.Vector2(q[0],q[1])),w.holes.map(h=>h.map(q=>new THREE.Vector2(q[0],q[1]))))}catch(e){continue}for(const t of tri)flatTri(Wt,all[t[0]],all[t[1]],all[t[2]],.03,20)}   // 구멍(섬) 있는 물은 구멍을 빼고(로포텐 바다)
+  flatMesh(Wt,new THREE.MeshPhongMaterial({color:0x2c5a9a,emissive:0x0a1a38,specular:0xbfd8ff,shininess:80,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1.5,polygonOffsetUnits:-1.5}),2)}   // 연못
   if(!TC.K||G.p.length)flatMesh(G,GROUND.grass=shared(TC,'grass',()=>groundMat(grassTex,0xffffff,0x061008)),2);
   const PP=flatBuf();for(const p of TC.P){const c=cumOf(p.pts);stripAlong(PP,p.pts,c,0,c[c.length-1],-p.w/2,p.w/2,.02,6);for(const q of [p.pts[0],p.pts[p.pts.length-1]])disc(PP,q[0],q[1],p.w/2,.02,6,8)}
   if(!TC.K||PP.p.length)flatMesh(PP,shared(TC,'path',()=>groundMat(walkTex,STY.pathColor||0xb8a8a0,0,true)),1);
@@ -1016,7 +1018,7 @@ if(!STREAM){
   const P=(x,z)=>[(x-MX0)*MPX,(z-MZ0)*MPX];
   mg.fillStyle='#16111f';mg.fillRect(0,0,mcan.width,mcan.height);
   mg.fillStyle='#2a2238';mg.fillRect(...P(VIEW.x0,VIEW.z0),MW*MPX,MH*MPX);
-  const fp=(pts,c)=>{mg.fillStyle=c;mg.beginPath();pts.forEach((q,i)=>{const [x,y]=P(q[0],q[1]);i?mg.lineTo(x,y):mg.moveTo(x,y)});mg.closePath();mg.fill()};fp(PARKPOLY,'#244a3a');for(const w of WATERS)fp(w,'#2a4a8a');
+  const fp=(pts,c)=>{mg.fillStyle=c;mg.beginPath();pts.forEach((q,i)=>{const [x,y]=P(q[0],q[1]);i?mg.lineTo(x,y):mg.moveTo(x,y)});mg.closePath();mg.fill()};fp(PARKPOLY,'#244a3a');for(const w of WATERS){mg.fillStyle='#2a4a8a';mg.beginPath();for(const r of [w,...w.holes])r.forEach((q,i)=>{const [x,y]=P(q[0],q[1]);i?mg.lineTo(x,y):mg.moveTo(x,y)}),mg.closePath();mg.fill('evenodd')}   // 구멍(섬)은 비워 둔다
   const line=(pts,w,col)=>{mg.strokeStyle=col;mg.lineWidth=w*MPX;mg.lineCap='round';mg.lineJoin='round';mg.beginPath();pts.forEach((q,i)=>{const [x,y]=P(q[0],q[1]);i?mg.lineTo(x,y):mg.moveTo(x,y)});mg.stroke()};
   for(const p of PARKP)line(p.pts,p.w,'#35604c');
   for(const p of PLAZAS)line(p.pts,p.w,'#6a4a62');
@@ -2592,7 +2594,8 @@ function trafficLogical(t){const e=t.e,p=edgeAt(e,t.dir>0?t.s:e.len-t.s),fx=p.dx
 function updateTraffic(t,dt){
   const Dx=t.fx,Dz=t.fz,racer=t.kind==='racer';let target=t.cruise,block=false;
   const check=(o,ped,gap)=>{const dx=o.x-t.x,dz=o.z-t.z,ah=dx*Dx+dz*Dz,side=Math.abs(dx*-Dz+dz*Dx),far=racer?(ped?34:28):ped?15:(gap?gap+6:11);if(ah>0&&ah<far&&side<2.6){if(racer&&!ped)block=true;else target=Math.min(target,Math.max(0,(ah-(racer?8:gap||5))*(racer?1.2:1.5)))}};
-  check(player,false,onFoot?0:13);   // 내 차 뒤에서는 13m 떨어져 선다(카메라가 8.6m 뒤에 있어 5m에 서면 화면 아래를 가린다)if(onFoot)check(walker);for(const p of police)check(p);for(const c of parked)check(c);for(const o of traffic)if(o!==t)check(o);
+  check(player,false,onFoot?0:13);   // 내 차 뒤에서는 13m 떨어져 선다(카메라가 8.6m 뒤에 있어 5m에 서면 화면 아래를 가린다)
+  if(onFoot)check(walker);for(const p of police)check(p);for(const c of parked)check(c);for(const o of traffic)if(o!==t)check(o);
   for(const q of peds)if(q.state!=='dead'&&(q.transit||(q.attn||racer)&&(q.state==='cross'||Math.abs(q.off)<t.e.hw+.3)))check(q,true);   // 폭주차도 사람은 보고 선다   // 사람 앞에서는 멈춘다(가끔 못 보는 운전자도 있다)
   if(racer){t.lc=(t.lc||0)-dt;if(block){if(t.lc<=0){t.k++;t.lc=.7}else target=Math.min(target,16)}}   // 폭주차: 막히면 차선을 바꾼다
   if(t.stop>0){t.stop-=dt;target=0}
@@ -3509,7 +3512,8 @@ function afterBusted(){
   resetPlayer();newMission();
 }
 // 도시 전용 코드가 매 프레임 쓰는 도구(CX.tick). warp: 내 차를 다른 자리로 옮기고 그 방향으로 같은 속도로 달리게 한다(파리 알마 지하차도)
-const TICK={get player(){return player},get onFoot(){return onFoot},ENV,toast:(a,b,c)=>toast(a,b,c),sfx:t=>sfx(t),get cash(){return cash},set cash(v){cash=v},get running(){return running},get boosting(){return !!inp.boost&&!onFoot},kay(k,idx){const L=LINES[k];if(!L)return '';const ok=(idx||[...L.keys()]).filter(j=>j<L.length),i=ok[Math.floor(Math.random()*ok.length)];lastKey=k+'_'+i;return lastLine=L[i]},   // 케이 대사 고르기(도시 전용 상황 pg_* 등). toast에 넘기면 35%는 목소리
+const TICK={get player(){return player},get onFoot(){return onFoot},ENV,toast:(a,b,c)=>toast(a,b,c),sfx:t=>sfx(t),get cash(){return cash},set cash(v){cash=v},get running(){return running},get boosting(){return !!inp.boost&&!onFoot},get audio(){return AC&&master?{AC,master}:null},   // 도시 전용 소리(엘 찰텐 바람·과나코). master에 이으면 소리 끄기(M)를 따른다
+  kay(k,idx){const L=LINES[k];if(!L)return '';const ok=(idx||[...L.keys()]).filter(j=>j<L.length),i=ok[Math.floor(Math.random()*ok.length)];lastKey=k+'_'+i;return lastLine=L[i]},   // 케이 대사 고르기(도시 전용 상황 pg_* 등). toast에 넘기면 35%는 목소리
   set shake(v){shake=Math.max(shake,v)},
   warp(x,z,h){const sp=Math.hypot(player.vx,player.vz);player.x=x;player.z=z;player.h=h;player.vx=Math.sin(h)*sp;player.vz=Math.cos(h)*sp;player.steer=0;
     camPos.set(x-Math.sin(h)*8.6,3.5,z-Math.cos(h)*8.6);syncMesh(player,true)}};
@@ -3678,6 +3682,7 @@ $('#howClose').addEventListener('click',()=>{$('#howPanel').hidden=true});
   AU:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#012169"/><circle cx="7" cy="15" r="1.6" fill="#fff"/><circle cx="22" cy="5" r="1" fill="#fff"/><circle cx="25" cy="10" r="1" fill="#fff"/><circle cx="21" cy="15" r="1" fill="#fff"/></svg>',
   AR:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#74acdf"/><rect y="6.67" width="30" height="6.67" fill="#fff"/><circle cx="15" cy="10" r="2" fill="#f6b40e"/></svg>',
   IS:'<svg viewBox="0 0 25 18"><rect width="25" height="18" fill="#02529c"/><path d="M0 9h25M9 0v18" stroke="#fff" stroke-width="4"/><path d="M0 9h25M9 0v18" stroke="#dc1e35" stroke-width="2"/></svg>',
+  NO:'<svg viewBox="0 0 22 16"><rect width="22" height="16" fill="#ba0c2f"/><path d="M0 8h22M8 0v16" stroke="#fff" stroke-width="4"/><path d="M0 8h22M8 0v16" stroke="#00205b" stroke-width="2"/></svg>',   // 노르웨이(로포텐)
   BR:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#009c3b"/><path d="M15 2l12 8-12 8-12-8z" fill="#ffdf00"/><circle cx="15" cy="10" r="4" fill="#002776"/></svg>'};
  const draw=()=>{const box=$('#cpList');box.textContent='';
    L.forEach(c=>{const b=document.createElement('button');b.type='button';b.className='cp'+(c.id===sel?' on':'');b.setAttribute('role','radio');b.setAttribute('aria-checked',c.id===sel);
