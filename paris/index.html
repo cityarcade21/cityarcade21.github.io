@@ -630,7 +630,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const wrapA=a=>{if(!isFinite(a))return 0;if(a>Math.PI||a<-Math.PI)a-=Math.PI*2*Math.round(a/(Math.PI*2));return a};   // 값이 엉뚱해도 끝없이 돌지 않게
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 /* 도시 설정(cities/<도시>/city.js)으로 시작 화면 글자 채우기 */
-const VERSION='0.55';
+const VERSION='0.56';
 document.title='City Arcade: '+CITY.name;
 $('#ver').textContent=CITY.label+' · TEST BUILD · BASED ON '+VERSION;$('#eyebrow').textContent=CITY.name+' stage';$('#goalTxt').textContent=$('#goalTop').textContent=fmt(CITY.goal);$('#blurb').textContent=CITY.blurb;$('#credit').textContent=CITY.credit;
 if(window.CITY_NOTE){const n=document.createElement('p');n.className='note';n.id='cityNote';n.textContent=window.CITY_NOTE;$('#start').before(n)}
@@ -2631,7 +2631,7 @@ function dangerFor(q,cars){if(roadDepth(DRIVE_Q,q.x,q.z,_dq).d<-.4)return false;
   if(al>1&&al<Math.min(13,2.5+sp*.45)&&Math.abs(la)<2.6){q.dc=c;q.dla=la;return true}}return false}
 function flee(q,cars){const c=q.dc,sp=Math.hypot(c.vx,c.vz)||1,fx=c.vx/sp,fz=c.vz/sp,side=q.dla>=0?1:-1;   // 차 길에서 옆으로 비켜 뛴다
   q.fx=-fz*side*.92+fx*.38;q.fz=fx*side*.92+fz*.38;const L=Math.hypot(q.fx,q.fz);q.fx/=L;q.fz/=L;
-  if(q.state!=='flee'){q.state='flee';q.t=0;q.foe=null;q.up=Math.random()<.5;sfxNear('scream',q)}else q.t=Math.min(q.t,.6)}   // 절반은 손을 들고, 절반은 팔을 흔들며 뛴다
+  if(q.state!=='flee'){q.state='flee';q.t=0;q.foe=null;q.up=Math.random()<.5;if(Math.random()<.3)sfxNear('scream',q)}else q.t=Math.min(q.t,.6)}   // 절반은 손을 들고, 절반은 팔을 흔들며 뛴다. 비명은 30%만(2026-12-03 사용자 요청)
 function hitCheck(q,cars){
   for(const [c,me] of cars){const sp=Math.hypot(c.vx,c.vz);if(sp<3.5)continue;const fx=Math.sin(c.h),fz=Math.cos(c.h),dx=q.x-c.x,dz=q.z-c.z,al=dx*fx+dz*fz,la=Math.abs(-dx*fz+dz*fx),hl=(c.half||1.15)+1.1;
     if(Math.abs(al)<hl+.3&&la<1.35){
@@ -3339,9 +3339,9 @@ function update(dt){
   revK+=((!onFoot&&player.blocked>0&&inp.throttle>0?1:0)-revK)*Math.min(1,dt*(revK<.5?2.5:4));
   if(AC&&eng){const t=AC.currentTime,gear=sp%13,f=48+gear*7+sp*1.3+inp.throttle*12+revK*(78+6*Math.sin(elapsed*31));
     eng.o1.frequency.setTargetAtTime(f,t,.05);eng.o2.frequency.setTargetAtTime(f*.5,t,.05);eng.f.frequency.setTargetAtTime(380+sp*22+inp.throttle*300+revK*1100,t,.08);
-    // 걸을 때: 세워 둔 차의 작은 공회전 소리만, 차에서 멀어질수록 줄어 25m 밖에서는 들리지 않는다
-    const egn=onFoot?.012*clamp(1-Math.hypot(walker.x-player.x,walker.z-player.z)/25,0,1):.035+inp.throttle*.03+revK*.025;
-    eng.gn.gain.setTargetAtTime(egn,t,onFoot?.3:.1);
+    // 운전 중: 가장 작을 때 0.02(가스를 밟으면 커짐). 그 밖(걸을 때 등)에는 무음 (2026-12-03 사용자 요청)
+    const egn=onFoot?0:.02+inp.throttle*.03+revK*.025;
+    eng.gn.gain.setTargetAtTime(egn,t,onFoot?.15:.1);
     siren.so.frequency.setTargetAtTime(720+260*Math.sin(elapsed*5),t,.02);siren.sg.gain.setTargetAtTime(stars>0?clamp(1-near/130,0,1)*.05:0,t,.1);
     if(esiren){let em=null,ed=1e9;for(const v of traffic)if(v.kind==='ambulance'||v.kind==='fire'){const d=Math.hypot(v.x-act.x,v.z-act.z);if(d<ed){ed=d;em=v}}
       // 구급차: 높낮이 두 음을 번갈아(하이로), 소방차: 길게 오르내리는 소리(웨일). 가까울수록 크게
