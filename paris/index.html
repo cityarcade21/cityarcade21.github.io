@@ -585,6 +585,10 @@ if(window.CITY_NOTE){const n=document.createElement('p');n.className='note';n.id
    8번가~5번가, 42번가~센트럴 파크 사우스. 애비뉴가 화면 세로(z)로 서도록 28.9도 돌렸다. 북쪽이 -z */
 const MT=window.CITY_MAP;
 const LL=(lon,lat)=>[(lon-MT.origin[0])*111320*Math.cos(MT.origin[1]*Math.PI/180),-(lat-MT.origin[1])*110574];
+// 도시마다 켜고 끄는 기능(city.js의 features). 적지 않은 것은 켜진 것으로 본다. map.js에 없는 항목(plaza, park, parkPoly, water)은 비어 있는 것으로 본다
+//  plaza: 타임스스퀘어(브로드웨이 보행 광장 가운데, 전광판, 행인 몰림)  park: 센트럴 파크(경계 잔디, 돌담, 숲)  landmarks: 명소 목록(미니맵 이름, 특별한 건물 모양)
+const FEAT=Object.assign({plaza:true,park:true,landmarks:true},CITY.features||{});
+for(const k of ['plaza','park','parkPoly','water'])if(!MT[k])MT[k]=[];
 const BOX={x0:MT.box[0]/10,z0:MT.box[1]/10,x1:MT.box[2]/10,z1:MT.box[3]/10};       // 경계 도로 중심선
 const CURB={x0:MT.curb[0]/10,z0:MT.curb[1]/10,x1:MT.curb[2]/10,z1:MT.curb[3]/10};   // 경계 도로 바깥쪽 연석
 const XMIN=CURB.x0+1.35, XMAX=CURB.x1-1.35, ZMIN=CURB.z0+1.35, ZMAX=CURB.z1-1.35;
@@ -607,7 +611,7 @@ const PARKP=MT.park.map(r=>({w:r[0]/10,name:NAMES[r[1]],pts:polyOf(r.slice(2))})
 for(const p of PARKP){const q=p.pts[p.pts.length>>1];p.tk=TKEY(q[0],q[1])}
 const BLDS=MT.bld.map(r=>({h:r[0]/10,pts:polyOf(r.slice(1))}));
 // 타임스스퀘어: 브로드웨이 보행 광장의 가운데
-const TSQ=(()=>{let x=0,z=0,n=0,z0=1e9,z1=-1e9;for(const p of PLAZAS)if(p.name==='BROADWAY')for(const q of p.pts){x+=q[0];z+=q[1];n++;z0=Math.min(z0,q[1]);z1=Math.max(z1,q[1])}return n?{x:x/n,z:z/n,z0,z1}:{x:1e6,z:1e6,z0:1e6,z1:1e6}})();
+const TSQ=(()=>{if(!FEAT.plaza)return null;let x=0,z=0,n=0,z0=1e9,z1=-1e9;for(const p of PLAZAS)if(p.name==='BROADWAY')for(const q of p.pts){x+=q[0];z+=q[1];n++;z0=Math.min(z0,q[1]);z1=Math.max(z1,q[1])}return n?{x:x/n,z:z/n,z0,z1}:null})();   // 없으면 null
 function edgeAt(e,s){ // a→b 방향으로 s만큼 간 지점과 그 방향
   s=s<0?0:s>e.len?e.len:s;let i=1;while(i<e.pts.length-1&&e.cum[i]<s)i++;
   const p=e.pts[i-1],q=e.pts[i],L=(e.cum[i]-e.cum[i-1])||1,t=(s-e.cum[i-1])/L;
@@ -985,7 +989,7 @@ const spireMat=new THREE.MeshLambertMaterial({color:0x6a6470,emissive:0x141018})
 /* ---------- 실제 건물: 윤곽을 높이만큼 세우고, 도로 쪽 면에 상점·간판·전광판 ---------- */
 const _road={d:0,nx:0,nz:0,e:null};
 const facesRoad=(x,z,nx,nz,dist)=>roadDepth(ROAD_Q,x+nx*dist,z+nz*dist,_road).d>0;
-const nearTS=(x,z)=>{if(z<TSQ.z0-25||z>TSQ.z1+12)return false;for(const p of PLAZAS){if(p.name!=='BROADWAY')continue;for(let i=1;i<p.pts.length;i++){const a=p.pts[i-1],b=p.pts[i],dx=b[0]-a[0],dz=b[1]-a[1],L2=dx*dx+dz*dz||1;let t=((x-a[0])*dx+(z-a[1])*dz)/L2;t=t<0?0:t>1?1:t;if(Math.hypot(a[0]+dx*t-x,a[1]+dz*t-z)<48)return true}}return false};
+const nearTS=(x,z)=>{if(!TSQ||z<TSQ.z0-25||z>TSQ.z1+12)return false;for(const p of PLAZAS){if(p.name!=='BROADWAY')continue;for(let i=1;i<p.pts.length;i++){const a=p.pts[i-1],b=p.pts[i],dx=b[0]-a[0],dz=b[1]-a[1],L2=dx*dx+dz*dz||1;let t=((x-a[0])*dx+(z-a[1])*dz)/L2;t=t<0?0:t>1?1:t;if(Math.hypot(a[0]+dx*t-x,a[1]+dz*t-z)<48)return true}}return false};
 const placeOnFace=(o,mx,mz,nx,nz,out,y)=>{o.position.set(mx+nx*out,y,mz+nz*out);o.rotation.y=Math.atan2(nx,nz);CUR.add(o);return o};
 const SPILL=[];
 // 주요 건물 간판: 도로를 향한 가장 긴 벽에 붙인다
@@ -2333,7 +2337,9 @@ const police=[],traffic=[];
 /* 도로 그래프 도우미 */
 // 차가 많은 곳과 적은 곳: 180m 칸마다 붐비는 정도를 정하고, 애비뉴와 타임스스퀘어 근처는 더 붐빈다
 const WSUM=(()=>{const rnd=mulberry32(77),cell=new Map(),cd=(x,z)=>{const k=Math.floor(x/180)+':'+Math.floor(z/180);if(!cell.has(k))cell.set(k,.2+rnd()*1.8);return cell.get(k)};let s=0;
-  for(const e of DEDGES){const m=edgeAt(e,e.len/2);e.wt=e.len*cd(m.x,m.z)*(e.cls<=1?1.5:1)*(Math.hypot(m.x-TSQ.x,m.z-TSQ.z)<220?1.7:1);s+=e.wt}return s})();
+  for(const e of DEDGES){const m=edgeAt(e,e.len/2);e.wt=e.len*cd(m.x,m.z)*(e.cls<=1?1.5:1)*(TSQ&&Math.hypot(m.x-TSQ.x,m.z-TSQ.z)<220?1.7:1);s+=e.wt}return s})();
+const START_EDGE=(()=>{let b=null,bd=1e18;for(const e of DEDGES){if(e.cls>1||e.len<60)continue;const m=edgeAt(e,e.len/2),d=m.x*m.x+m.z*m.z;if(d<bd){bd=d;b=e}}return b||DEDGES[0]})();   // 타임스스퀘어가 없는 도시: 지도 원점에서 가장 가까운 큰길
+const TITLE_AT=(()=>{const m=edgeAt(START_EDGE,START_EDGE.len/2);return {x:m.x,z:m.z}})();
 let NEAR_E=null,NEAR_T=-1e9,NEAR_S=0;
 function randEdge(){const now=performance.now();if(!NEAR_E||now-NEAR_T>1500){NEAR_T=now;const c=(typeof act!=='undefined'&&act)||player,cx=c.x,cz=c.z;
   NEAR_E=DEDGES.filter(e=>Math.abs(e.mid.x-cx)<450&&Math.abs(e.mid.z-cz)<450);if(NEAR_E.length<5)NEAR_E=DEDGES;NEAR_S=NEAR_E.reduce((a,e)=>a+e.wt,0)}
@@ -2527,7 +2533,7 @@ function setupStalls(){
 }
 
 /* ---------- 거리의 사람들: 보도를 걷고, 가끔 무단횡단하고, 차에 치이면 쓰러진다 ---------- */
-const PED_N=90,peds=[],TS_EDGES=EDGES.filter(e=>{const m=edgeAt(e,e.len/2);return Math.hypot(m.x-TSQ.x,m.z-TSQ.z)<230});
+const PED_N=90,peds=[],TS_EDGES=!TSQ?[]:EDGES.filter(e=>{const m=edgeAt(e,e.len/2);return Math.hypot(m.x-TSQ.x,m.z-TSQ.z)<230});
 // 밤에 사람이 어둠에 묻히지 않게: 옷 색 그대로 은은하게 스스로 밝힌다(밤일수록 세게)
 const PED_GLOW={value:0};const pedMat=new THREE.MeshLambertMaterial({color:0xffffff});
 pedMat.onBeforeCompile=sh=>{sh.uniforms.uGlow=PED_GLOW;sh.fragmentShader='uniform float uGlow;\n'+sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += diffuseColor.rgb * uGlow;')};

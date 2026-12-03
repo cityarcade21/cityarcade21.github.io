@@ -598,6 +598,10 @@ if(window.CITY_NOTE){const n=document.createElement('p');n.className='note';n.id
 /* ---------- 도시 규격: 실제 맨해튼 미드타운 (cities/manhattan/map.js, NYC Open Data) ----------
    8번가~5번가, 42번가~센트럴 파크 사우스. 애비뉴가 화면 세로(z)로 서도록 28.9도 돌렸다. 북쪽이 -z */
 const MT=window.CITY_MAP;
+// 도시마다 켜고 끄는 기능(city.js의 features). 적지 않은 것은 켜진 것으로 본다. map.js에 없는 항목(plaza, park, parkPoly, water)은 비어 있는 것으로 본다
+//  plaza: 타임스스퀘어(브로드웨이 보행 광장 가운데, 전광판, 행인 몰림)  park: 센트럴 파크(경계 잔디, 돌담, 숲)  landmarks: 명소 목록(미니맵 이름, 특별한 건물 모양)
+const FEAT=Object.assign({plaza:true,park:true,landmarks:true},CITY.features||{});
+for(const k of ['plaza','park','parkPoly','water'])if(!MT[k])MT[k]=[];
 const BOX={x0:MT.box[0]/10,z0:MT.box[1]/10,x1:MT.box[2]/10,z1:MT.box[3]/10};       // 경계 도로 중심선
 const CURB={x0:MT.curb[0]/10,z0:MT.curb[1]/10,x1:MT.curb[2]/10,z1:MT.curb[3]/10};   // 경계 도로 바깥쪽 연석
 const XMIN=CURB.x0+1.35, XMAX=CURB.x1-1.35, ZMIN=CURB.z0+1.35, ZMAX=CURB.z1-1.35;
@@ -617,7 +621,7 @@ for(const p of PLAZAS)if(p.name==='BROADWAY')p.w=18;     // 타임스스퀘어 �
 const PARKP=MT.park.map(r=>({w:r[0]/10,name:NAMES[r[1]],pts:polyOf(r.slice(2))}));
 const BLDS=MT.bld.map(r=>({h:r[0]/10,pts:polyOf(r.slice(1))}));
 // 타임스스퀘어: 브로드웨이 보행 광장의 가운데
-const TSQ=(()=>{let x=0,z=0,n=0,z0=1e9,z1=-1e9;for(const p of PLAZAS)if(p.name==='BROADWAY')for(const q of p.pts){x+=q[0];z+=q[1];n++;z0=Math.min(z0,q[1]);z1=Math.max(z1,q[1])}return {x:x/n,z:z/n,z0,z1}})();
+const TSQ=(()=>{if(!FEAT.plaza)return null;let x=0,z=0,n=0,z0=1e9,z1=-1e9;for(const p of PLAZAS)if(p.name==='BROADWAY')for(const q of p.pts){x+=q[0];z+=q[1];n++;z0=Math.min(z0,q[1]);z1=Math.max(z1,q[1])}return n?{x:x/n,z:z/n,z0,z1}:null})();   // 없으면 null
 function edgeAt(e,s){ // a→b 방향으로 s만큼 간 지점과 그 방향
   s=s<0?0:s>e.len?e.len:s;let i=1;while(i<e.pts.length-1&&e.cum[i]<s)i++;
   const p=e.pts[i-1],q=e.pts[i],L=(e.cum[i]-e.cum[i-1])||1,t=(s-e.cum[i-1])/L;
@@ -723,7 +727,7 @@ const SKY=(()=>{
 
 /* ---------- 바닥: 보도, 차도, 차선, 횡단보도, 보행 광장, 센트럴 파크 ---------- */
 // 센트럴 파크: 실제 공원 경계(OSM), 연못. 차는 횡단도로로만 지나가고, 공원 안은 걸어서
-const PARKPOLY=polyOf(MT.parkPoly),WATERS=MT.water.map(polyOf);
+const PARKPOLY=FEAT.park?polyOf(MT.parkPoly):[],WATERS=MT.water.map(polyOf);
 const PARK=(()=>{let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const p of PARKPOLY){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1])}return {x0,x1,z0:Math.max(z0,VIEW.z0),z1}})();
 const inPark=(x,z)=>inPoly(PARKPOLY,x,z),inWater=(x,z)=>WATERS.some(w=>inPoly(w,x,z));
 const fillPoly=(B,pts,y,ts)=>{const c=pts.map(q=>new THREE.Vector2(q[0],q[1]));for(const t of THREE.ShapeUtils.triangulateShape(c,[]))flatTri(B,pts[t[0]],pts[t[1]],pts[t[2]],y,ts)};
@@ -767,7 +771,7 @@ const groundMat=(map,col,em,less)=>new THREE.MeshLambertMaterial({map,color:col|
   // 보도 (그리는 범위 전체)
   const W=flatBuf();flatQuad(W,[VIEW.x0,VIEW.z0],[VIEW.x1,VIEW.z0],[VIEW.x1,VIEW.z1],[VIEW.x0,VIEW.z1],0,6);flatMesh(W,GROUND.walk=new THREE.MeshLambertMaterial({map:walkTex,side:THREE.DoubleSide}),3);
   // 공원 잔디
-  const G=flatBuf();fillPoly(G,PARKPOLY,.01,10);
+  const G=flatBuf();if(PARKPOLY.length>2)fillPoly(G,PARKPOLY,.01,10);
   {const Wt=flatBuf();for(const w of WATERS)fillPoly(Wt,w,.03,20);flatMesh(Wt,new THREE.MeshPhongMaterial({color:0x2c5a9a,emissive:0x0a1a38,specular:0xbfd8ff,shininess:80,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1.5,polygonOffsetUnits:-1.5}),2)}   // 연못
   flatMesh(G,GROUND.grass=groundMat(grassTex,0xffffff,0x061008),2);
   const PP=flatBuf();for(const p of PARKP){const c=cumOf(p.pts);stripAlong(PP,p.pts,c,0,c[c.length-1],-p.w/2,p.w/2,.02,6);for(const q of [p.pts[0],p.pts[p.pts.length-1]])disc(PP,q[0],q[1],p.w/2,.02,6,8)}
@@ -1000,8 +1004,8 @@ function landmark(kind,cx,cz,bx0,bz0,bx1,bz1){
   }
 }
 /* ---------- 주요 건물(실제 위치). 미니맵 이름표, 건물 간판, 특별한 모양 ---------- */
-const LANDMARKS=[
-  {n:'TIMES SQ',x:TSQ.x,z:TSQ.z,big:1},
+const LANDMARKS=!FEAT.landmarks?[]:[
+  ...(TSQ?[{n:'TIMES SQ',x:TSQ.x,z:TSQ.z,big:1}]:[]),
   {n:'ONE TIMES SQ',x:-139,z:628,ball:1},
   {n:'CARNEGIE HALL',x:-121,z:-477,sign:'CARNEGIE HALL',st:'carnegie',mat:'brick'},
   {n:'RADIO CITY',x:148,z:20,sign:'RADIO CITY MUSIC HALL',st:'radio',blade:'RADIO CITY'},
@@ -1039,7 +1043,7 @@ const spireMat=new THREE.MeshLambertMaterial({color:0x6a6470,emissive:0x141018})
 /* ---------- 실제 건물: 윤곽을 높이만큼 세우고, 도로 쪽 면에 상점·간판·전광판 ---------- */
 const _road={d:0,nx:0,nz:0,e:null};
 const facesRoad=(x,z,nx,nz,dist)=>roadDepth(ROAD_Q,x+nx*dist,z+nz*dist,_road).d>0;
-const nearTS=(x,z)=>{if(z<TSQ.z0-25||z>TSQ.z1+12)return false;for(const p of PLAZAS){if(p.name!=='BROADWAY')continue;for(let i=1;i<p.pts.length;i++){const a=p.pts[i-1],b=p.pts[i],dx=b[0]-a[0],dz=b[1]-a[1],L2=dx*dx+dz*dz||1;let t=((x-a[0])*dx+(z-a[1])*dz)/L2;t=t<0?0:t>1?1:t;if(Math.hypot(a[0]+dx*t-x,a[1]+dz*t-z)<48)return true}}return false};
+const nearTS=(x,z)=>{if(!TSQ||z<TSQ.z0-25||z>TSQ.z1+12)return false;for(const p of PLAZAS){if(p.name!=='BROADWAY')continue;for(let i=1;i<p.pts.length;i++){const a=p.pts[i-1],b=p.pts[i],dx=b[0]-a[0],dz=b[1]-a[1],L2=dx*dx+dz*dz||1;let t=((x-a[0])*dx+(z-a[1])*dz)/L2;t=t<0?0:t>1?1:t;if(Math.hypot(a[0]+dx*t-x,a[1]+dz*t-z)<48)return true}}return false};
 const placeOnFace=(o,mx,mz,nx,nz,out,y)=>{o.position.set(mx+nx*out,y,mz+nz*out);o.rotation.y=Math.atan2(nx,nz);scene.add(o);return o};
 const SPILL=[];
 let neonLeft=70;
@@ -1184,7 +1188,7 @@ for(const lm of LANDMARKS){
 /* 나무: 센트럴 파크 숲과 옆길 가로수 */
 {
   const nearPath=(x,z)=>{for(const p of PARKP)for(let i=1;i<p.pts.length;i++){const a=p.pts[i-1],b=p.pts[i],dx=b[0]-a[0],dz=b[1]-a[1],L2=dx*dx+dz*dz||1;let t=((x-a[0])*dx+(z-a[1])*dz)/L2;t=t<0?0:t>1?1:t;if(Math.hypot(a[0]+dx*t-x,a[1]+dz*t-z)<p.w/2+2.5)return true}return false};
-  for(let k=0;k<4500;k++){const x=rr(PARK.x0,PARK.x1),z=rr(PARK.z0,PARK.z1);if(!inPark(x,z)||inWater(x,z)||nearPath(x,z)||inBuilding(x,z,2))continue;palms.push({x,z,h:rr(3.6,6.5),y:0,big:1})}
+  for(let k=0;k<(PARKPOLY.length>2?4500:0);k++){const x=rr(PARK.x0,PARK.x1),z=rr(PARK.z0,PARK.z1);if(!inPark(x,z)||inWater(x,z)||nearPath(x,z)||inBuilding(x,z,2))continue;palms.push({x,z,h:rr(3.6,6.5),y:0,big:1})}
   for(const e of EDGES){if(e.cls!==2)continue;
     for(const sd of [-1,1])for(let s=14;s<e.len-14;s+=rr(9,13)){if(R()<.68)continue;const p=edgeAt(e,s),o=sd*(e.hw+1.6),x=p.x-p.dz*o,z=p.z+p.dx*o;
       if(inBuilding(x,z,1.4)||x<VIEW.x0||x>VIEW.x1)continue;palms.push({x,z,h:rr(2.8,4),y:0})}}
@@ -2242,7 +2246,9 @@ const police=[],traffic=[];
 /* 도로 그래프 도우미 */
 // 차가 많은 곳과 적은 곳: 180m 칸마다 붐비는 정도를 정하고, 애비뉴와 타임스스퀘어 근처는 더 붐빈다
 const WSUM=(()=>{const rnd=mulberry32(77),cell=new Map(),cd=(x,z)=>{const k=Math.floor(x/180)+':'+Math.floor(z/180);if(!cell.has(k))cell.set(k,.2+rnd()*1.8);return cell.get(k)};let s=0;
-  for(const e of DEDGES){const m=edgeAt(e,e.len/2);e.wt=e.len*cd(m.x,m.z)*(e.cls<=1?1.5:1)*(Math.hypot(m.x-TSQ.x,m.z-TSQ.z)<220?1.7:1);s+=e.wt}return s})();
+  for(const e of DEDGES){const m=edgeAt(e,e.len/2);e.wt=e.len*cd(m.x,m.z)*(e.cls<=1?1.5:1)*(TSQ&&Math.hypot(m.x-TSQ.x,m.z-TSQ.z)<220?1.7:1);s+=e.wt}return s})();
+const START_EDGE=(()=>{let b=null,bd=1e18;for(const e of DEDGES){if(e.cls>1||e.len<60)continue;const m=edgeAt(e,e.len/2),d=m.x*m.x+m.z*m.z;if(d<bd){bd=d;b=e}}return b||DEDGES[0]})();   // 타임스스퀘어가 없는 도시: 지도 원점에서 가장 가까운 큰길
+const TITLE_AT=(()=>{const m=edgeAt(START_EDGE,START_EDGE.len/2);return {x:m.x,z:m.z}})();
 function randEdge(){let r=Math.random()*WSUM;for(const e of DEDGES){r-=e.wt;if(r<=0)return e}return DEDGES[0]}
 function lanePoint(e,s,off){const p=edgeAt(e,s);return [p.x-p.dz*off,p.z+p.dx*off]}
 function projS(e,x,z){let best=1e18,bs=0;for(let i=1;i<e.pts.length;i++){const a=e.pts[i-1],b=e.pts[i],dx=b[0]-a[0],dz=b[1]-a[1],L2=dx*dx+dz*dz||1;let t=((x-a[0])*dx+(z-a[1])*dz)/L2;t=t<0?0:t>1?1:t;
@@ -2433,7 +2439,7 @@ function setupStalls(){
 }
 
 /* ---------- 거리의 사람들: 보도를 걷고, 가끔 무단횡단하고, 차에 치이면 쓰러진다 ---------- */
-const PED_N=90,peds=[],TS_EDGES=EDGES.filter(e=>{const m=edgeAt(e,e.len/2);return Math.hypot(m.x-TSQ.x,m.z-TSQ.z)<230});
+const PED_N=90,peds=[],TS_EDGES=!TSQ?[]:EDGES.filter(e=>{const m=edgeAt(e,e.len/2);return Math.hypot(m.x-TSQ.x,m.z-TSQ.z)<230});
 // 밤에 사람이 어둠에 묻히지 않게: 옷 색 그대로 은은하게 스스로 밝힌다(밤일수록 세게)
 const PED_GLOW={value:0};const pedMat=new THREE.MeshLambertMaterial({color:0xffffff});
 pedMat.onBeforeCompile=sh=>{sh.uniforms.uGlow=PED_GLOW;sh.fragmentShader='uniform float uGlow;\n'+sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += diffuseColor.rgb * uGlow;')};
@@ -2445,7 +2451,7 @@ const CLOTH=[0xd8d2c8,0x2a2a32,0xb02a3a,0x24418f,0x1f6b4a,0xd08a1f,0x7a2a8a,0xe8
 for(const e of EDGES){const m=n=>{let w=0;for(const o of NODES[n].e)if(o!==e)w=Math.max(w,o.hw);return w?w+1.6:0};e.pa=Math.min(e.len*.45,m(e.a));e.pb=Math.min(e.len*.45,m(e.b))}
 function pedOffset(e,side){for(const extra of [2.4,1.6,3.2,1.1]){const o=side*(e.hw+extra),p=edgeAt(e,e.len/2);if(!inBuilding(p.x-p.dz*o,p.z+p.dx*o,.35))return o}return side*(e.hw+1.1)}
 function placePed(q,near){
-  for(let k=0;k<40;k++){const e=Math.random()<.35?pick(TS_EDGES,Math.random):randEdge(),s=e.pa+Math.random()*Math.max(0,e.len-e.pa-e.pb),side=Math.random()<.5?-1:1,o=pedOffset(e,side),p=edgeAt(e,s),x=p.x-p.dz*o,z=p.z+p.dx*o,d=Math.hypot(x-act.x,z-act.z);
+  for(let k=0;k<40;k++){const e=TS_EDGES.length&&Math.random()<.35?pick(TS_EDGES,Math.random):randEdge(),s=e.pa+Math.random()*Math.max(0,e.len-e.pa-e.pb),side=Math.random()<.5?-1:1,o=pedOffset(e,side),p=edgeAt(e,s),x=p.x-p.dz*o,z=p.z+p.dx*o,d=Math.hypot(x-act.x,z-act.z);
     if((near?d<95:(d>40&&d<105))&&!inBuilding(x,z,.3)||k===39){Object.assign(q,{e,s,dir:Math.random()<.5?-1:1,off:o,toff:o,x,z,state:'walk',t:0,fall:0,vx:0,vz:0});return}}
 }
 function initPeds(){for(let i=0;i<PED_N;i++){const q={i,sp:rf(1.1,1.7),ph:Math.random()*6,attn:Math.random()<.94,h:0};placePed(q,true);peds.push(q);
@@ -3042,7 +3048,7 @@ function frame(now){
   applyEnv(dt);
   if(running&&!paused){const steps=dt>.025?2:1;try{for(let s=0;s<steps;s++)update(dt/steps)}catch(err){console.error(err)}}   // 한 곳에서 오류가 나도 화면은 계속 그린다
   else if(!running){ // 타이틀 화면: 천천히 도는 카메라
-    elapsed+=dt;const a=elapsed*.06;camera.position.set(TSQ.x+Math.sin(a)*150,70,TSQ.z+Math.cos(a)*150);camera.lookAt(TSQ.x,10,TSQ.z);window.__sky.position.copy(camera.position);
+    elapsed+=dt;const a=elapsed*.06;const C=TSQ||TITLE_AT;camera.position.set(C.x+Math.sin(a)*150,70,C.z+Math.cos(a)*150);camera.lookAt(C.x,10,C.z);window.__sky.position.copy(camera.position);
     for(const t of traffic){updateTraffic(t,dt);syncMesh(t,false)}
   }
   if(running){try{updateHUD(dt);drawMini()}catch(err){console.error(err)}}
@@ -3062,7 +3068,7 @@ if(goalDone)$('#goal').classList.add('done');
   clearTimeout(armT);nb.classList.remove('arm');nb.textContent='New trip';cash=0;goalDone=false;$('#goal').classList.remove('done');saveTrip();showSaved()})}
 function boot(data){
   if(data&&typeof data.cash==='number')cash=data.cash;
-  {const e7=DEDGES.filter(e=>e.name==='7 AVE').sort((a,b)=>Math.abs(edgeAt(a,a.len/2).z-(TSQ.z0-120))-Math.abs(edgeAt(b,b.len/2).z-(TSQ.z0-120)))[0];   // 타임스스퀘어 북쪽 7번가, 남쪽(타임스스퀘어)을 보고
+  {const e7=TSQ?DEDGES.filter(e=>e.name==='7 AVE').sort((a,b)=>Math.abs(edgeAt(a,a.len/2).z-(TSQ.z0-120))-Math.abs(edgeAt(b,b.len/2).z-(TSQ.z0-120)))[0]:START_EDGE;   // 타임스스퀘어 북쪽 7번가, 남쪽(타임스스퀘어)을 보고
    const p=edgeAt(e7,e7.len/2);placeOnEdge(player,e7,p.dz>0?1:-1,e7.len/2);player.vx=player.vz=0}
   syncMesh(player,true);
   for(let k=0;k<44;k++)spawnTraffic();

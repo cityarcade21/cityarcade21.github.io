@@ -9,7 +9,9 @@ window.CITY={
   tz:'America/New_York',          // 하늘·빛을 맞추는 현지 시간대
   clock:'NYC',                    // 오른쪽 위 시각 옆 도시 약자
   lat:40.7614,lon:-73.9776,       // 날씨(Open-Meteo)를 받는 좌표
-  goal:20000,                     // 다음 도시로 가는 여행 경비 목표
+  goal:20000,
+  // 켜고 끄는 기능(적지 않으면 켜짐). plaza: 타임스스퀘어, park: 센트럴 파크, landmarks: 명소 목록
+  features:{plaza:true,park:true,landmarks:true},                     // 다음 도시로 가는 여행 경비 목표
   // 시작 화면 소개 문구에서 도시마다 다른 한 문장
   blurb:'Real Midtown streets, live New York time and weather.',
   credit:'Map data: NYC Open Data (street centerlines, building footprints) · © OpenStreetMap contributors (Central Park)',
