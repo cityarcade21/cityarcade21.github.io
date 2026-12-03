@@ -22,6 +22,23 @@ here=os.path.dirname(os.path.abspath(__file__))
 subprocess.run([sys.executable,os.path.join(here,'..','city','build_osm_city.py'),RAW,OUT,'--box',','.join(map(str,BOX)),'--origin',','.join(map(str,ORIGIN)),
                 '--names','name','--no-tiles','--max-levels','2','--title','로포텐 레이네·함뇌위','--city-js','Lofoten'],check=True)
 js=open(OUT+'/map.js').read();head,body=js.split('window.CITY_MAP=',1);D=json.loads(body.rstrip().rstrip(';'))
+# 길 폭: OSM에 차로 수가 없으면 공통 도구가 큰길을 20m로 잡는데, 실제 E10은 6~7m라 길가 집이 아스팔트 위에 올라온다(차가 집에 걸려 멈춤).
+# 실제에 가깝게 큰길 8m, 중간 7m, 골목 5.5m를 넘지 않게 줄인다(e[2]는 폭×10, e[5]는 종류)
+WMAX={0:80,1:70,3:55}
+for e in D['edges']: e[2]=min(e[2],WMAX.get(e[5],60))
+# 차도 위에 걸친 건물(OSM에서 길과 살짝 겹친 창고 등)은 차를 막으므로 뺀다
+_N=[(D['nodes'][i]/10,D['nodes'][i+1]/10) for i in range(0,len(D['nodes']),2)];_S=[]
+for e in D['edges']:
+    _p=[_N[e[0]]]+[(e[k]/10,e[k+1]/10) for k in range(7,len(e),2)]+[_N[e[1]]];_S+=[(a,b,e[2]/20) for a,b in zip(_p,_p[1:])]
+def _onroad(b):
+    P=[(b[i]/10,b[i+1]/10) for i in range(1,len(b),2)]
+    for (ax,az),(bx,bz),hw in _S:
+        dx,dz=bx-ax,bz-az;L2=dx*dx+dz*dz or 1e-9
+        for x,z in P:
+            u=max(0,min(1,((x-ax)*dx+(z-az)*dz)/L2))
+            if math.hypot(x-ax-u*dx,z-az-u*dz)<hw-.5: return True
+    return False
+_n0=len(D['bld']);D['bld']=[b for b in D['bld'] if not _onroad(b)];print('차도에 걸친 건물 뺌',_n0-len(D['bld']))
 lon0,lat0=ORIGIN;kx=111320*math.cos(math.radians(lat0));ky=110574
 def P(lon,lat): return ((lon-lon0)*kx,-(lat-lat0)*ky)          # 게임 좌표 m (x 동, z 남)
 def LL(x,z): return (lon0+x/kx,lat0-z/ky)
