@@ -56,7 +56,42 @@ CX.init=X=>{const THREE=X.THREE;
 };
 
 // 벽: 큰 기념 건물(code 1, 2)은 돌, 나머지는 오스만 크림색. 지붕: 성당(code 1)은 첨탑 회색, 나머지는 아연
-CX.wallMat=(b,h,X)=>b.code===1||b.code===2?X.stoneMat:X.pick(parisMats);
+/* 큰 건물(2026-12-03 사용자 승인 시안 A안+B안): 면적 2,000㎡ 넘고 높이 12~40m인 보통 건물은 오스만 벽(키 큰 창, 2·5층 쇠 발코니 줄, 1층 돌 띠와 아치),
+   5,000㎡ 넘으면 궁전 벽(밝은 돌, 둥근 아치 창, 세로 기둥 줄). 둘 다 위에 망사르 지붕(엔진 CX.mansard): 회색 아연 비탈 + 지붕창 + 굴뚝 */
+let hausMats=null,palMats=null,MSA=null,MSB=null;
+const bArea=b=>{if(b._A!==undefined)return b._A;const P=b.pts;let A=0;for(let i=0;i<P.length;i++){const a=P[i],c=P[(i+1)%P.length];A+=a[0]*c[1]-c[0]*a[1]}return b._A=Math.abs(A)/2};
+const bigKind=b=>b.code!==0||b.h<12||b.h>40?0:bArea(b)>5000?2:bArea(b)>2000?1:0;
+function facadeMat(X,kind,seed){const THREE=X.THREE;let r=seed*9301+49297;const R=()=>((r=(r*16807)%2147483647)/2147483647);const W=256,H=384,[a,x]=X.cnv(W,H),[b,y]=X.cnv(W,H);
+  const wall=kind===2?['#b0a084','#a8987c'][seed%2]:['#b9a58a','#ae9b7f','#b4a286'][seed%3],line=kind===2?'#a39780':'#9e8b6f';   // 기존 파리 벽(parisMats)과 비슷한 밝기
+  x.fillStyle=wall;x.fillRect(0,0,W,H);y.fillStyle='#000';y.fillRect(0,0,W,H);
+  for(let i=0;i<1200;i++){x.fillStyle=R()<.5?'rgba(0,0,0,.05)':'rgba(255,255,255,.05)';x.fillRect(R()*W,R()*H,2,2)}
+  for(let row=0;row<16;row++){const top=H-(row+1)*24;   // 아래에서 row층(한 칸 = 폭 2m, 높이 3m)
+    x.fillStyle=line;x.fillRect(0,top+23,W,1);
+    if(row===0){   // 1층: 돌 띠(가로 줄눈) + 아치 문
+      x.fillStyle='rgba(0,0,0,.12)';for(let k=0;k<3;k++)x.fillRect(0,top+6+k*7,W,1);
+      for(let col=0;col<16;col+=2){const wx=col*16+6;x.fillStyle='#2b3346';x.fillRect(wx,top+7,20,17);x.beginPath();x.arc(wx+10,top+7,10,Math.PI,0);x.fill();
+        if(R()<.5){y.fillStyle='#ffcf80';y.globalAlpha=.6;y.fillRect(wx,top+7,20,17);y.globalAlpha=1}}
+      continue}
+    if(kind===2){for(let col=0;col<16;col+=2){x.fillStyle='rgba(255,255,255,.22)';x.fillRect(col*16,top,4,24)}}   // 궁전: 세로 기둥 줄
+    for(let col=0;col<16;col++){if(kind===2&&col%2===0)continue;const ww=kind===2?10:8,wh=kind===2?18:17,wx=col*16+(16-ww)/2+(kind===2?2:0),wy=top+3;
+      const lit=R()<(row===1?.25:.38);x.fillStyle=lit?['#ffd59a','#ffe7c2','#fff1d6'][Math.floor(R()*3)]:'#3d4458';
+      if(kind===2){x.fillRect(wx,wy+5,ww,wh-5);x.beginPath();x.arc(wx+ww/2,wy+5,ww/2,Math.PI,0);x.fill()}else x.fillRect(wx,wy,ww,wh);
+      if(!lit){x.fillStyle='rgba(150,160,230,.12)';x.fillRect(wx,wy,ww,3)}else{y.globalAlpha=.5+R()*.5;y.fillStyle='#ffd59a';y.fillRect(wx,wy,ww,wh);y.globalAlpha=1}
+      x.fillStyle='rgba(255,250,235,.55)';x.fillRect(wx-1,wy-2,ww+2,2);   // 창 위 돌 처마
+      x.fillStyle='rgba(0,0,0,.25)';x.fillRect(wx+ww/2-.5,wy,1,wh)}   // 창 가운데 살
+    if(kind===1&&(row===2||row===5)){x.fillStyle='#1d1f26';x.fillRect(0,top+19,W,3);for(let k=0;k<W;k+=4)x.fillRect(k,top+14,1,6);x.fillRect(0,top+13,W,1)}   // 2·5층 쇠 발코니 줄
+    else if(kind===1&&row>2){for(let col=0;col<16;col++){x.fillStyle='#1d1f26';x.fillRect(col*16+4,top+18,8,1);for(let k=0;k<8;k+=2)x.fillRect(col*16+4+k,top+18,1,3)}}   // 다른 층: 창마다 작은 난간
+  }
+  const t1=new THREE.CanvasTexture(a),t2=new THREE.CanvasTexture(b);for(const t of [t1,t2]){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=X.aniso}
+  return new THREE.MeshLambertMaterial({map:t1,emissive:0xffffff,emissiveMap:t2})}
+function bigInit(X){const THREE=X.THREE;hausMats=[0,1,2].map(i=>facadeMat(X,1,41+i));palMats=[0,1].map(i=>facadeMat(X,2,51+i));
+  CX.tiledMats.push(...hausMats,...palMats);
+  const dormer=new THREE.MeshLambertMaterial({color:0xbfae92}),win=new THREE.MeshLambertMaterial({color:0x2b3346,emissive:0x1a1408}),chim=new THREE.MeshLambertMaterial({color:0xb3866a});
+  for(const m of [dormer,win,chim])m.userData.shared=1;
+  MSA={mh:4.2,ins:2.4,dormer,win,chim,gap:4.2};MSB={mh:3.6,ins:2.6,dormer,win,chim,gap:6}}
+CX.mansard=b=>{const k=bigKind(b);return k===1?MSA:k===2?MSB:null};
+CX.wallMat=(b,h,X)=>{const k=bigKind(b);if(k&&hausMats){let s=Math.abs(Math.round(b.pts[0][0]*3+b.pts[0][1]*7));return k===2?palMats[s%2]:hausMats[s%3]}
+  return b.code===1||b.code===2?X.stoneMat:X.pick(parisMats)};
 CX.roofMat=(b,X)=>b.code===1?X.spireMat:zincMat;
 
 // 개선문(code 3, 높이 40m 넘음): 네 기둥, 위 덩어리, 처마
@@ -139,7 +174,7 @@ CX.tick=(dt,T)=>{if(!almaM)return;const P=T.player;
   for(let i=0;i<4;i++){const m=almaM[i],ex=P.x-m.x,ez=P.z-m.z,d=ex*m.dx+ez*m.dz,lat=Math.abs(-ex*m.dz+ez*m.dx);
     if(d>.5&&d<8&&lat<5&&P.vx*m.dx+P.vz*m.dz>2){   // 입구 선을 넘어 안쪽으로 달리는 중
       const o=almaM[ALMA_PAIR[i]];almaGo={x:o.x-o.dx*4,z:o.z-o.dz*4,h:Math.atan2(-o.dx,-o.dz)};almaT=ALMA_FX;window.__almaN=(window.__almaN||0)+1;break}}};
-{const init0=CX.init;CX.init=X=>{init0(X);almaBuild(X)}}
+{const init0=CX.init;CX.init=X=>{init0(X);almaBuild(X);bigInit(X)}}
 
 /* 메트로 출구 (2026-12-03 사용자 승인, 역마다 2개씩): 실제 자리(OSM, tools/paris/metro.py가 아래 METRO를 채운다)
    문화재 출구는 기마르 아치(초록 쇠 난간·기둥, 빨간 등, METROPOLITAIN 판), 나머지는 돌 난간 + 파란 MÉTRO 판 + 노란 테두리 M 기둥.

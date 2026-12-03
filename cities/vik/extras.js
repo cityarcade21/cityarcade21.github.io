@@ -6,7 +6,7 @@
    - 하늘: 실제 해 높이로 하늘 시각을 맞춘다(12월엔 낮에도 해가 지평선 위 3도 남짓이라 하루 종일 분홍빛). 북쪽 지평선에 산과 빙하(미르달스요쿨)
    - 오로라: NOAA SWPC 실시간 Kp 지수. 어둡고 맑을 때만 보인다. 날씨 칸에 해 지는 시각·바람·오로라 지수
    - 길가 노란 반사봉, 들판의 양 떼 + 가끔 길을 건너는 양 떼, 센 바람(실시간 풍속)에 차가 옆으로 밀림 + 주의 칸
-   시험용 주소: ?kp=5 (오로라 지수 고정), ?wind=21&wdir=270 (엔진: 바람 고정), ?sheep=1 (양 떼 바로 나옴), ?hour=23 (엔진: 시각 고정) */
+   시험용 주소: ?kp=5 (오로라 지수 고정), ?wind=76,270,100 (엔진: 바람 km/h, 불어오는 방위, 돌풍 km/h), ?sheep=1 (양 떼 바로 나옴), ?hour=23 (엔진: 시각 고정) */
 window.CITY_X=(()=>{
 const CX={};
 const QS=new URLSearchParams(location.search);
@@ -37,7 +37,7 @@ const hm=t=>{t=((t%24)+24)%24;const H=Math.floor(t),M=Math.floor((t-H)*60);retur
 // 날씨 칸 덧붙임: 해 뜨는/지는 시각, 바람, (어두울 때) 오로라 지수
 CX.wxExtra=(h,k)=>{const s=sunAt(h),E=XA&&XA.ENV;let o='';
   if(s.rise!=null)o+=`<span class="vx">${h>=s.rise&&h<s.set?'SUNSET '+hm(s.set):'SUNRISE '+hm(s.rise)}</span>`;
-  if(E&&E.wind!=null)o+=`<span class="vx${E.wind>=15?' warn':''}">WIND ${Math.round(E.wind)} m/s</span>`;
+  const wm=windMS();if(wm!=null)o+=`<span class="vx${wm>=15?' warn':''}">WIND ${Math.round(wm)} m/s</span>`;
   if(k.day<.4)o+=`<span class="vx aur">AURORA KP ${AUR.kp==null?'…':AUR.kp.toFixed(1)}</span>`;
   return o};
 CX.stName=n=>n||'';   // 아이슬란드 이름 그대로(Austurvegur, Víkurbraut ...)
@@ -280,10 +280,11 @@ function sheepStep(dt,TK){const p=TK.player;if(!SH.flock)return;const sp=Math.hy
 
 // ---------- 바람: 센 바람이면 차가 옆으로 밀린다 ----------
 const WD={t:0,warnCD:4};
-function windStep(dt,TK){const E=XA.ENV,p=TK.player;WD.t+=dt;if(E.wind==null||TK.onFoot)return;const w=E.wind;
+const windMS=()=>{const w=XA&&XA.ENV.wind;return w?w.s/3.6:null};   // 엔진 바람은 km/h 객체 {s,d,g}(엘 찰텐 세션과 같은 꼴). 비크는 m/s로 보여 준다
+function windStep(dt,TK){const E=XA.ENV,p=TK.player;WD.t+=dt;const w=windMS();if(w==null||TK.onFoot)return;
   if(w>=15){WD.warnCD-=dt;if(WD.warnCD<=0){WD.warnCD=90;bannerShow('STRONG WIND '+Math.round(w)+' m/s','The car drifts sideways · hold the wheel',6,'warn')}}
   if(w<12)return;const sp=Math.hypot(p.vx,p.vz);if(sp<3)return;
-  const wa=(E.windDir||0)*D2R,tx=-Math.sin(wa),tz=Math.cos(wa),g=.65+.35*Math.sin(WD.t*.9)+.25*Math.sin(WD.t*2.3+1);   // 돌풍
+  const wa=(E.wind.d||0)*D2R,tx=-Math.sin(wa),tz=Math.cos(wa),g=.65+.35*Math.sin(WD.t*.9)+.25*Math.sin(WD.t*2.3+1);   // 돌풍
   const fx=Math.sin(p.h),fz=Math.cos(p.h),dot=tx*fx+tz*fz,lx=tx-dot*fx,lz=tz-dot*fz,acc=Math.min(1.6,(w-11)*.11)*Math.max(0,g)*Math.min(1,sp/12);
   p.vx+=lx*acc*dt;p.vz+=lz*acc*dt;WD.push=+(Math.hypot(lx,lz)*acc).toFixed(2)}
 
@@ -307,7 +308,6 @@ function signsInit(X){const THREE=X.THREE;
     const grp=new THREE.Group();grp.add(board,back);const pg=new THREE.CylinderGeometry(.05,.05,2.2+h,8),pm=new THREE.MeshLambertMaterial({color:0x8a8e92});
     for(const px of [-w*.35,w*.35]){const po=new THREE.Mesh(pg,pm);po.position.set(px,-(2.2+h)/2+h/2,-.05);grp.add(po)}
     board.position.y=0;grp.position.set(x,2.2+h/2,z);grp.rotation.y=Math.atan2(-fx,-fz);X.scene.add(grp);CX.signs.push({x:Math.round(x),z:Math.round(z),text:lines.join(' / '),rx:best[0],rz:best[1],fx,fz})}}
-CX.pedOK=(x,z)=>Math.hypot(x,z)<TOWN_R+40;   // 걷는 사람은 마을 안에만
 
 // ---------- 화면 위 알림 칸(양 떼, 센 바람) ----------
 let BN=null;
@@ -334,7 +334,7 @@ CX.init=X=>{XA=X;const THREE=X.THREE;
     g.setIndex(idx);g.computeVertexNormals();const mm=(CX.terrainMat||new THREE.MeshLambertMaterial({vertexColors:true})).clone();mm.side=THREE.DoubleSide;X.scene.add(new THREE.Mesh(g,mm))}
   // 교회 밤 불빛
   for(const c of CX.churches){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:X.texGlow,color:0xffd9a0,transparent:true,opacity:.35,depthWrite:false}));sp.position.set(c.x,c.y+5,c.z);sp.scale.set(22,16,1);X.scene.add(sp);c.glow=sp}
-  window.__vik={get kp(){return AUR.kp},get aurora(){return AUR.level},get sheep(){return {state:SH.state,n:SH.flock?SH.flock.count:0,hit:SH.hit,field:CX.fieldSheep,at:SH.state==='cross'?[Math.round(SH.cx),Math.round(SH.cz)]:null}},get wind(){return {w:X.ENV.wind,dir:X.ENV.windDir,push:WD.push||0}},
+  window.__vik={get kp(){return AUR.kp},get aurora(){return AUR.level},get sheep(){return {state:SH.state,n:SH.flock?SH.flock.count:0,hit:SH.hit,field:CX.fieldSheep,at:SH.state==='cross'?[Math.round(SH.cx),Math.round(SH.cz)]:null}},get wind(){return {w:windMS(),dir:X.ENV.wind&&X.ENV.wind.d,push:WD.push||0}},
     poles:()=>CX.poles,signs:()=>CX.signs,stacks:()=>CX.stacks,churches:()=>CX.churches.map(c=>({id:c.id,x:Math.round(c.x),z:Math.round(c.z),y:+c.y.toFixed(1)})),sun:h=>sunAt(h??X.localHour()),skyHour:h=>CX.skyHour(h),tH,spawnSheep:()=>{SH.cd=0;SH.state='wait'},seeSign:i=>{const g=CX.signs[i];WARP=[g.rx-g.fx*30,g.rz-g.fz*30,Math.PI-Math.atan2(g.fx,g.fz)]},warp:(lo,la,deg)=>{const [x,z]=X.LL(lo,la);WARP=[x,z,(deg||0)*D2R]}}};   // warp: 시험용(차를 경위도로 옮김, 방향 도: 0 북 90 동)
 // 집 재질은 건물보다 먼저 있어야 한다: 엔진은 건물을 init보다 먼저 만든다 → 첫 building 호출 때 만든다
 const _b=CX.building;CX.building=(b,X)=>{if(!HB){XA=XA||X;const m=houseMats(X);HB={w:{p:[],n:[],c:[],u:[]},r:{p:[],n:[],c:[],u:[]},m};CX.tiledMats=[m.wall];
