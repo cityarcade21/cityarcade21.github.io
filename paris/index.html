@@ -6,7 +6,7 @@
 <meta name="description" content="An open world driving game through real central Paris, from the Arc de Triomphe to Notre-Dame, in live Paris time and weather">
 <title>City Arcade: Paris</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Chakra+Petch:ital,wght@0,500;0,700;1,700&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Bungee&family=Chakra+Petch:ital,wght@0,500;0,700;1,700&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
 <style>
 /* 레이아웃: 화면 전체가 3D 도시, 네 모서리에 얇은 HUD, 터치 기기는 아래쪽에 조작 패드 */
 :root{
@@ -152,6 +152,23 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 #saved{display:flex;align-items:center;gap:8px}#saved[hidden]{display:none}
 #saved button{flex:none;min-width:84px;white-space:nowrap;padding:2px 8px;font:600 11px var(--f-body);background:none;border:1px solid var(--line);border-radius:3px;color:var(--dim)}
 #saved button.arm{color:#fff;background:var(--red);border-color:var(--red)}
+/* 시작 화면: 오락실 (시안 4) */
+#title{flex-direction:column;background:rgba(14,8,34,.6)}
+#title .card{text-align:center;max-width:none}
+#title h1{font:clamp(44px,15vw,72px)/.95 'Bungee',var(--f-display);margin:0;color:#fff;background:none;filter:none;-webkit-text-fill-color:#fff;text-transform:uppercase;text-shadow:4px 4px 0 var(--hot),8px 8px 0 #3a1c6e}
+#title .eyebrow{font:700 14px var(--f-num);letter-spacing:.04em;color:var(--cyan);margin:18px 0 40px}
+#title #start{background:none;box-shadow:none;padding:10px 20px;font:22px 'Bungee',var(--f-display);color:var(--amber);text-transform:uppercase;animation:arcbl 1s steps(1) infinite}
+@keyframes arcbl{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){#title #start{animation:none}}
+#title #saved{justify-content:center;color:var(--dim);margin-top:14px}
+.how{display:block;margin:22px auto 0;background:none;border:0;padding:8px 4px;font:14px var(--f-body);color:var(--dim);text-decoration:underline;text-underline-offset:4px}
+.arcTop{position:absolute;top:calc(var(--st) + 14px);left:max(16px,var(--sl));right:max(16px,var(--sr));display:flex;justify-content:space-between;font:700 13px var(--f-num);color:var(--amber)}
+.arcFoot{position:absolute;left:0;right:0;bottom:calc(var(--sb) + 8px);margin:0;padding:0 16px;text-align:center;font-size:10px;color:rgba(255,255,255,.5)}
+#howPanel{position:fixed;inset:0;display:flex;overflow-y:auto;padding:calc(var(--st) + 16px) max(16px,var(--sr)) calc(var(--sb) + 16px) max(16px,var(--sl));background:rgba(14,8,34,.94)}
+#howPanel[hidden]{display:none}
+#howPanel .howCard{max-width:560px;width:100%;margin:auto;text-align:left}
+#howPanel .go{display:block;margin:16px auto 0}
+@media (max-height:430px){#title h1 br{display:none}#title .eyebrow{margin:10px 0 18px}.how{margin-top:10px}#howPanel .tag{display:block}}
 #busted h2,#paused h2{font:clamp(44px,10vw,80px)/1 var(--f-display);margin:0;color:var(--red);text-shadow:0 0 24px rgba(255,59,85,.6);text-align:center}
 #paused h2{color:var(--text);text-shadow:0 0 24px rgba(63,240,255,.5)}
 #busted p,#paused p{text-align:center;color:var(--dim)}
@@ -304,10 +321,16 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
     <div class="ldroad"><div class="ldbar"></div><div class="ldcar"></div></div><div class="ldtip" id="ldTip"></div></div>
 </div>
 <div id="title" class="over">
+  <div class="arcTop"><span id="arcCredit">Credit $0</span><span>Goal <span id="goalTop">$20,000</span></span></div>
   <div class="card">
-    <div class="eyebrow" id="eyebrow">MANHATTAN · PROTOTYPE 0.48</div>
-    <h1>City Arcade</h1>
-    <div class="sub">Drive the real city</div>
+    <h1>City <br>Arcade</h1>
+    <div class="eyebrow" id="eyebrow">Manhattan stage</div>
+    <button class="go" id="start" type="button">Tap to start</button>
+    <p class="note" id="saved" hidden><span id="savedT"></span><button id="newtrip" type="button">New trip</button></p>
+    <button class="how" id="howBtn" type="button">How to play</button>
+  </div>
+  <p class="arcFoot"><span id="credit"></span> · <span id="ver"></span></p>
+  <div id="howPanel" hidden><div class="howCard">
     <p class="tag">Kay and Jake are driving one old blue convertible around the world's cities. Every city pays for the next one: earn <span id="goalTxt">$20,000</span> here to move on. <span id="blurb">Real Midtown streets, live New York time and weather.</span> Drive to the dot on the minimap to start a job. Deliveries, door drop-offs, street races and police escapes take turns. Lose the cops and your wanted stars drop one by one.</p>
     <dl class="ctrl">
       <dt class="kb">W / ↑</dt><dd class="kb">Accelerate</dd>
@@ -323,11 +346,9 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
       <dt class="tc">Booster</dt><dd class="tc">Tap once for 3 seconds of boost while on the pedal. Pick up blue canisters to store spares</dd>
       <dt class="tc">Get out · Get in</dt><dd class="tc">Top right button. On foot, move with the left pad</dd>
     </dl>
-    <button class="go" id="start" type="button">Start the engine</button>
-    <p class="note" id="saved" hidden><span id="savedT"></span><button id="newtrip" type="button">New trip</button></p>
     <p class="note">Turn your phone sideways for a wider view.</p>
-    <p class="note" id="credit">Map data: NYC Open Data (street centerlines, building footprints) · © OpenStreetMap contributors (Central Park)</p>
-  </div>
+    <button class="go" id="howClose" type="button">Got it</button>
+  </div></div>
 </div>
 <div id="paused" class="over" hidden><div class="card"><h2>Pause</h2><p>The city will wait.</p><button class="go" id="resume" type="button">Keep driving</button></div></div>
 <div id="busted" class="over" hidden><div class="card"><h2>BUSTED</h2><p id="bustmsg">You paid a fine.</p></div></div>
@@ -576,9 +597,9 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const wrapA=a=>{if(!isFinite(a))return 0;if(a>Math.PI||a<-Math.PI)a-=Math.PI*2*Math.round(a/(Math.PI*2));return a};   // 값이 엉뚱해도 끝없이 돌지 않게
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 /* 도시 설정(cities/<도시>/city.js)으로 시작 화면 글자 채우기 */
-const VERSION='0.48';
+const VERSION='0.49';
 document.title='City Arcade: '+CITY.name;
-$('#eyebrow').textContent=CITY.label+' · TEST BUILD · BASED ON '+VERSION;$('#goalTxt').textContent=fmt(CITY.goal);$('#blurb').textContent=CITY.blurb;$('#credit').textContent=CITY.credit;
+$('#ver').textContent=CITY.label+' · TEST BUILD · BASED ON '+VERSION;$('#eyebrow').textContent=CITY.name+' stage';$('#goalTxt').textContent=$('#goalTop').textContent=fmt(CITY.goal);$('#blurb').textContent=CITY.blurb;$('#credit').textContent=CITY.credit;
 if(window.CITY_NOTE){const n=document.createElement('p');n.className='note';n.id='cityNote';n.textContent=window.CITY_NOTE;$('#start').before(n)}
 
 /* ---------- 도시 규격: 실제 맨해튼 미드타운 (cities/manhattan/map.js, NYC Open Data) ----------
@@ -810,12 +831,14 @@ function windowMat(wall,lit,dens,seed){
   for(const t of [t1,t2]){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=aniso}
   return new THREE.MeshLambertMaterial({map:t1,emissive:0xffffff,emissiveMap:t2});
 }
-const WARM=['#ffd59a','#ffe7c2','#ffc078'], COOL=['#a6ecff','#d6f6ff','#ffc0e4'], MIX=['#ffd59a','#a6ecff','#ff9ad1','#ffe7c2'];
+// 창문 불빛: 실제 밤 도시처럼 노란 불(전등)과 흰 불(형광등)이 대부분. 하늘색·분홍 건물은 보통 건물 6종 중 1종만, 섞인 건물에도 가끔 한두 창만
+const WARM=['#ffd59a','#ffe7c2','#ffc078','#ffcf80'], WHITE=['#fff8ec','#f2f4ff','#ffeacc','#fff1d6'], COOL=['#a6ecff','#d6f6ff','#ffc0e4'],
+  MIX=['#ffd59a','#fff8ec','#ffe7c2','#f2f4ff','#ffc078','#ffeacc','#ffd59a','#a6ecff'];
 const cityMats=[
-  windowMat('#5f506f',WARM,.42,1),windowMat('#3e4b63',COOL,.5,2),windowMat('#6f5a52',WARM,.35,3),
-  windowMat('#28324c',COOL,.55,4),windowMat('#7b6f86',MIX,.4,5),windowMat('#4a3a5e',MIX,.45,6)];
+  windowMat('#5f506f',WARM,.42,1),windowMat('#3e4b63',WHITE,.5,2),windowMat('#6f5a52',WARM,.35,3),
+  windowMat('#28324c',COOL,.55,4),windowMat('#7b6f86',MIX,.4,5),windowMat('#4a3a5e',WARM,.45,6)];
 const brickMats=[windowMat('#6b463a',WARM,.42,11),windowMat('#5a4038',WARM,.38,12),windowMat('#74584a',MIX,.4,13)];
-const glassMats=[windowMat('#1c2a44',COOL,.62,14),windowMat('#22324c',MIX,.58,15)];
+const glassMats=[windowMat('#1c2a44',WHITE,.62,14),windowMat('#22324c',MIX,.58,15)];
 const beachMats=[windowMat('#c98aa4',WARM,.5,7),windowMat('#7fbab4',WARM,.45,8),windowMat('#d5b183',WARM,.5,9)];
 const roofMat=new THREE.MeshLambertMaterial({color:0x2a2337});
 const walkMat=new THREE.MeshLambertMaterial({color:0x4b4459});
@@ -3355,7 +3378,7 @@ addEventListener('resize',resize);resize();
 addEventListener('pagehide',()=>{if(running)saveTrip()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)saveTrip()});
 if(goalDone)$('#goal').classList.add('done');
-{const showSaved=()=>{const on=cash>0||goalDone;$('#saved').hidden=!on;if(on)$('#savedT').textContent=goalDone?`Trip fund saved: ${fmt(cash)} · next city ready`:`Trip fund saved: ${fmt(cash)} · ${Math.floor(clamp(cash/GOAL*100,0,99))}% to the next city`};
+{const showSaved=()=>{const on=cash>0||goalDone;$('#saved').hidden=!on;if(on)$('#savedT').textContent=goalDone?'Next city ready':`${Math.floor(clamp(cash/GOAL*100,0,99))}% to the next city`;$('#arcCredit').textContent='Credit '+fmt(cash)};
  showSaved();let armT=0;const nb=$('#newtrip');
  nb.addEventListener('click',()=>{   // 한 번 더 눌러야 지운다(실수 방지). 3초 지나면 원래대로
   if(!nb.classList.contains('arm')){nb.classList.add('arm');nb.textContent='Tap to erase';clearTimeout(armT);armT=setTimeout(()=>{nb.classList.remove('arm');nb.textContent='New trip'},3000);return}
@@ -3388,6 +3411,9 @@ const TIPS=['Tap the gear stick to switch between D and R','Tap BOOSTER once for
 function goFullscreen(){const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(f&&!document.fullscreenElement){try{const r=f.call(d,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{})}catch(e){}}}   // 화면 방향은 고정하지 않는다(사용자가 든 방향 그대로)
 function showLoading(then){const L=$('#loading');$('#ldCity').textContent=String(CITY.name||'').toUpperCase();$('#ldTip').textContent='Tip: '+pick(TIPS,Math.random);L.hidden=false;L.classList.remove('go');void L.offsetWidth;L.classList.add('go');
   setTimeout(()=>{then&&then();L.classList.add('out');setTimeout(()=>{L.hidden=true;L.classList.remove('out','go')},450)},1600)}
+$('#howBtn').addEventListener('click',()=>{$('#howPanel').hidden=false});
+$('#howClose').addEventListener('click',()=>{$('#howPanel').hidden=true});
+$('#title').addEventListener('click',ev=>{if(ev.target.closest('button,a,#howPanel,#saved'))return;$('#start').click()});   // 오락실처럼 화면 아무 데나 눌러도 시작
 $('#start').addEventListener('click',()=>{if(running)return;goFullscreen();if(!AC)initAudio();$('#title').hidden=true;showLoading(startGame)});
 {let r=null;try{r=JSON.parse(sessionStorage.getItem('pd-resume')||'null');sessionStorage.removeItem('pd-resume')}catch(e){}
  boot(r&&Date.now()-r.t<60000?{cash:r.cash,running:true}:{})}
