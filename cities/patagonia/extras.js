@@ -155,7 +155,7 @@ function windTick(dt,T){const P=T.player,wd=T.ENV.wind;W.gT-=dt;
   let g=0;if(W.gLeft>0){W.gLeft-=dt;g=Math.sin(Math.PI*(1-W.gLeft/1.6))*W.gAmp}
   const sp=Math.hypot(P.vx,P.vz),kmh=wd?wd.s+g:0,b=((wd?wd.d:0)+180)*Math.PI/180,wx=Math.sin(b),wz=-Math.cos(b);   // 바람이 불어 가는 쪽(동쪽 +x, 북쪽 -z)
   if(wd&&!T.onFoot&&sp>2){const ms=kmh/3.6,k=(.05+.14*(g/(kmh||1)))*Math.min(1,sp/12);   // 2026-12-03 사용자 선택으로 절반(예전 .1+.28)P.vx+=wx*ms*k*dt;P.vz+=wz*ms*k*dt;
-    if(g>30&&W.gLeft>1.2&&W.toastT<=0&&sp>10){W.toastT=50;T.shake=.25;T.toast('Gust! Crosswind',`The wind pushes the car · ${Math.round(kmh)} km/h`,pick(['Hold the wheel, Kay. Hold it.','Whoa! This wind wants my car.','Patagonia says hello.']))}}
+    if(g>30&&W.gLeft>1.2&&W.toastT<=0&&sp>10){W.toastT=50;T.shake=.25;T.toast('Gust! Crosswind',`The wind pushes the car · ${Math.round(kmh)} km/h`,say('pg_wind',[0,1,2,3,4]))}}
   W.toastT-=dt;
   const d=hud();if(!d)return;
   if(!wd){W.txt.innerHTML='WIND <b>--</b>';return}
@@ -164,6 +164,8 @@ function windTick(dt,T){const P=T.player,wd=T.ENV.wind;W.gT-=dt;
   W.arrow.setAttribute('transform',`rotate(${ang.toFixed(0)})`);W.path.setAttribute('fill',g>8?'#ff9a6a':'#cfe9ff');
   const t=`WIND <b>${Math.round(wd.s)}</b> km/h${g>8?` <i>GUST ${Math.round(kmh)}</i>`:wd.g>wd.s+5?` · gust ${Math.round(wd.g)}`:''}`;if(t!==W.t){W.t=t;W.txt.innerHTML=t}}
 const pick=a=>a[Math.floor(Math.random()*a.length)];
+// 케이 대사: 엔진 LINES의 엘 찰텐 줄(pg_wind 등). 엔진 TICK.kay가 고르고, toast에 넘기면 35%는 목소리(sfx/kay/pg_*_번호.mp3)
+const say=(k,idx)=>CX.T&&CX.T.kay?CX.T.kay(k,idx):'';
 
 /* ================= 연료와 주유소 (시안 1·3안) =================
    마을에 주유소가 하나뿐(실제 자리: OSM amenity=fuel, RP 41가). 한 통으로 약 7km, 부스터는 두 배로 먹는다.
@@ -195,14 +197,14 @@ function stationInit(X){const THREE=X.THREE;let [nx,nz]=X.LL(FUEL_LL[0],FUEL_LL[
   X.scene.add(g);CX.solids=(CX.solids||[]).concat([[cx,cz,1.2]])}
 function fuelTick(dt,T){const P=T.player,sp=Math.hypot(P.vx,P.vz),d=hud();
   if(!T.onFoot&&T.running){F.v=Math.max(0,F.v-sp*dt/7000*100*(T.boosting?2:1));
-    if(F.v<=0){const m=7;if(sp>m){P.vx*=m/sp;P.vz*=m/sp}if(!F.out){F.out=true;T.toast('Out of fuel','Crawl to the station · minimap ⛽','Running on fumes. Great.')}}
+    if(F.v<=0){const m=7;if(sp>m){P.vx*=m/sp;P.vz*=m/sp}if(!F.out){F.out=true;T.toast('Out of fuel','Crawl to the station · minimap ⛽',say('pg_fuel',[2]))}}
     else F.out=false;
-    if(F.v<20&&!F.low){F.low=true;T.toast('Low fuel','Next station: the minimap ⛽',pick(['Fuel light. Of course. Out here.','Gas. I need gas.']))}
+    if(F.v<20&&!F.low){F.low=true;T.toast('Low fuel','Next station: the minimap ⛽',say('pg_fuel',[0,1]))}
     if(F.v>30)F.low=false}
   if(F.st&&!T.onFoot&&sp<1.5&&F.v<99.5&&(Math.hypot(P.x-F.st.x,P.z-F.st.z)<24||Math.hypot(P.x-F.st.nx,P.z-F.st.nz)<16)){
     const add=Math.min(100-F.v,30*dt),cost=add*.8;
     if(T.cash>=cost){T.cash=T.cash-cost;F.v+=add;F.fill=1}else if(F.v<30){F.v+=add;F.fill=1}
-    if(F.v>=99.5){F.v=100;T.toast('Tank full','Back on the road',pick(['Full tank. Now where?','Okay, Patagonia. Round two.']));T.sfx('cash')}}
+    if(F.v>=99.5){F.v=100;T.toast('Tank full','Back on the road',say('pg_fuel',[3,4]));T.sfx('cash')}}
   else F.fill=0;
   if((F.saveT-=dt)<=0){F.saveT=3;try{localStorage.setItem(FUEL_KEY,JSON.stringify({v:F.v}))}catch(e){}}
   if(d){const w=F.v.toFixed(0)+'%';if(w!==F.last){F.last=w;W.fu.style.width=w;d.classList.toggle('low',F.v<20)}const s=F.fill?'FUELING':F.v<20?'LOW':'';if(s!==W.fsT){W.fsT=s;W.fs.textContent=s}}}
@@ -235,7 +237,7 @@ function guanacoTick(dt,T){if(!GM)return;const P=T.player,X=GX,spP=Math.hypot(P.
     const fx=Math.sin(P.h),fz=Math.cos(P.h),ax=P.x+fx*70,az=P.z+fz*70;
     if(X.roadD(ax,az)>0){let b=null,bd=-1;for(const q of G){if(q.st==='cross')continue;const d=Math.hypot(q.x-P.x,q.z-P.z);if(d>bd&&d>150){bd=d;b=q}}   // 화면 밖 먼 놈을 데려온다
       if(b){const sd=Math.random()<.5?1:-1;b.x=ax+fz*14*sd;b.z=az-fx*14*sd;b.h=Math.atan2(-fz*sd,fx*sd);b.st='cross';b.t=18;b.sp=1.7;
-        T.toast('Guanaco crossing','Slow down',pick(["Hey, it's a guanaco! Hi, buddy.",'Llama? No, guanaco. Wild one.']))}}}
+        T.toast('Guanaco crossing','Slow down',say('pg_guanaco',[0,1,2]))}}}
   const {root,body,neck,head,tail,legs,im}=GM;
   for(let i=0;i<G.length;i++){const q=G[i];q.t-=dt;
     if(q.st==='graze'&&q.t<=0){q.st='walk';q.t=3+Math.random()*5;q.h+=(Math.random()-.5)*1.6;q.sp=.9}
@@ -246,7 +248,7 @@ function guanacoTick(dt,T){if(!GM)return;const P=T.player,X=GX,spP=Math.hypot(P.
     // 차와 부딪침
     const d=Math.hypot(q.x-P.x,q.z-P.z);
     if(!T.onFoot&&d<2.4&&spP>4&&q.st!=='flee'){q.st='flee';q.t=4;q.sp=9;q.h=Math.atan2(q.x-P.x,q.z-P.z);P.vx*=.45;P.vz*=.45;T.shake=.5;T.sfx('crash');
-      T.toast('Whoa, guanaco!','It ran off, unhurt · you lost speed',pick(['Sorry! Sorry, buddy!','Okay, that was close.']))}
+      T.toast('Whoa, guanaco!','It ran off, unhurt · you lost speed',say('pg_guanaco',[3,4]))}
     else if(q.st!=='flee'&&d<9&&spP>6&&q.st!=='cross'){q.st='flee';q.t=3;q.sp=7;q.h=Math.atan2(q.x-P.x,q.z-P.z)}   // 가까이 오면 놀라서 뜀
     root.position.set(q.x,0,q.z);root.rotation.y=q.h;
     const sw=q.sp>0?Math.sin(q.ph)*Math.min(.6,q.sp*.12):0,graze=q.st==='graze'?1:0;
@@ -292,7 +294,7 @@ function gravelTick(dt,T){const P=T.player,sp=Math.hypot(P.vx,P.vz);
     const st=P.steer||0,slide=st*sp*.32*dt+(Math.random()-.5)*sp*.05*dt*6;P.vx-=rx*slide;P.vz-=rz*slide;
     const drag=sp>20?.35:.12;P.vx-=P.vx*drag*dt;P.vz-=P.vz*drag*dt;
     if(sp>9&&Math.random()<dt*6)T.shake=.05;
-    if(gv&&!GV.told&&sp>8){GV.told=true;T.toast('Ripio · gravel road','Loose stones: brake earlier, steer gently',pick(['Gravel. The real Patagonia starts here.','Easy, Kay. Easy on the ripio.']))}
+    if(gv&&!GV.told&&sp>8){GV.told=true;T.toast('Ripio · gravel road','Loose stones: brake earlier, steer gently',say('pg_gravel',[0,1,2,3,4]))}
     GV.emit+=dt*Math.min(14,sp*.6)}
   // 먼지: 차 뒤에서 생겨 바람 따라 흐르고 커지며 옅어진다
   const wd=T.ENV.wind,wb=((wd?wd.d:270)+180)*Math.PI/180,ws=(wd?wd.s:15)/3.6*.5;
@@ -332,6 +334,6 @@ CX.mini=(ctx,P2,C,act)=>{if(!F.st)return;let [x,y]=P2(F.st.x,F.st.z);const dx=x-
   ctx.fillStyle='#1a1a1a';ctx.fillRect(x-4.5,y-5.5,6,11);ctx.fillStyle='#fff';ctx.fillRect(x-3.3,y-4,3.6,3);ctx.strokeStyle='#1a1a1a';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(x+1.5,y-3);ctx.lineTo(x+4.5,y-1);ctx.lineTo(x+4.5,y+4);ctx.stroke()};
 CX.locExtra=(x,z)=>F.st&&Math.hypot(x-F.st.x,z-F.st.z)<40?' · ⛽ Fuel':'';
 
-CX.tick=(dt,T)=>{CX.me=T.player;windTick(dt,T);fuelTick(dt,T);guanacoTick(dt,T);gravelTick(dt,T);starsTick(T)};
+CX.tick=(dt,T)=>{CX.me=T.player;CX.T=T;windTick(dt,T);fuelTick(dt,T);guanacoTick(dt,T);gravelTick(dt,T);starsTick(T)};
 return CX;
 })();

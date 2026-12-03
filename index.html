@@ -2983,7 +2983,7 @@ const PARKLIFE=(()=>{
   return {update,carts,live,stats:()=>({benches:benches.length,stand:STAND.n,sit:SIT.n,dogs:nDog,carts:carts.length,spots:spots.length})};
 })();
 /* 미션 */
-const CARGO=['a box of car parts','a mystery briefcase','limited edition sneakers','undeveloped film','DJ gear','50 bouquets','used cassette tapes'];
+const CARGO=CITY.cargo||['a box of car parts','a mystery briefcase','limited edition sneakers','undeveloped film','DJ gear','50 bouquets','used cassette tapes'];   // 화물 이름: city.js cargo(엘 찰텐: 등산 장비 등)
 const PLACES=CITY.places;
 const mission={type:'delivery',phase:'start',x:0,z:0,cargo:'',place:'',time:0,cps:null,idx:0};
 let lastType='';
@@ -3313,7 +3313,13 @@ const LINES={
   cruise:["Kay: Just me and the road.", "Kay: I could drive forever.", "Kay: Where to next?", "Kay: This city's not bad.", "Kay: Radio's broken. I'll hum.", "Kay: Wish I had a camera. Oh wait.", "Kay: Left or right? Left. Always left.", "Kay: Feels good to just drive.", "Kay: Okay, find a job, Kay.", "Kay: Nice day for a drive. Or night. Whatever."],
   city_manhattan:["Kay: New York. Act like you belong.", "Kay: Yellow cabs everywhere. I'm the blue one.", "Kay: So many avenues, so little time.", "Kay: Times Square, here I come.", "Kay: The city that never sleeps. Let's not either."],
   city_paris:["Kay: Bonjour, Paris.", "Kay: Okay, Paris. Be nice.", "Kay: Round and round the Arc.", "Kay: Paris by night. Or day. Both good.", "Kay: Croissants later. Driving now."],
-  city_seoul:["Kay: Annyeong, Seoul.", "Kay: Gangnam. Fancy.", "Kay: So many lights.", "Kay: Seoul traffic. Here we go.", "Kay: Busy city. I like it."]};
+  city_seoul:["Kay: Annyeong, Seoul.", "Kay: Gangnam. Fancy.", "Kay: So many lights.", "Kay: Seoul traffic. Here we go.", "Kay: Busy city. I like it."],
+  city_patagonia:["Kay: Hola, Patagonia.", "Kay: That's Fitz Roy. Wow.", "Kay: No skyscrapers. Just mountains.", "Kay: End of the world. Literally.", "Kay: Wind, gravel, and me. Let's go."],
+  pg_wind:["Kay: Hold the wheel, Kay. Hold it.", "Kay: Whoa! This wind wants my car.", "Kay: Patagonia says hello.", "Kay: The wind is driving now.", "Kay: Keep it on the road. Keep it."],
+  pg_gravel:["Kay: Gravel. The real Patagonia starts here.", "Kay: Easy, Kay. Easy on the ripio.", "Kay: Rattle, rattle, rattle.", "Kay: My poor tires.", "Kay: Dust everywhere. Love it."],
+  pg_guanaco:["Kay: Hey, it's a guanaco! Hi, buddy.", "Kay: Llama? No, guanaco. Wild one.", "Kay: After you, guanaco.", "Kay: Sorry! Sorry, buddy!", "Kay: Okay, that was close."],
+  pg_fuel:["Kay: Fuel light. Of course. Out here.", "Kay: Gas. I need gas.", "Kay: Running on fumes. Great.", "Kay: Full tank. Now where?", "Kay: Okay, Patagonia. Round two."],
+  pg_stars:["Kay: Look at that sky.", "Kay: Wrong side of the world, right stars.", "Kay: The Southern Cross. Hello.", "Kay: So many stars. No city lights.", "Kay: I'm stopping. Just for a minute."]};
 let lastLine='',lastKey='';
 /* 같은 상황 대사는 한 바퀴 다 나오기 전엔 다시 안 나온다(섞은 순서대로 꺼냄). 새로 섞을 때 방금 한 말이 맨 앞에 오지 않게 한다 */
 const lineBag={},lineLast={};
@@ -3503,7 +3509,8 @@ function afterBusted(){
   resetPlayer();newMission();
 }
 // 도시 전용 코드가 매 프레임 쓰는 도구(CX.tick). warp: 내 차를 다른 자리로 옮기고 그 방향으로 같은 속도로 달리게 한다(파리 알마 지하차도)
-const TICK={get player(){return player},get onFoot(){return onFoot},ENV,toast:(a,b,c)=>toast(a,b,c),sfx:t=>sfx(t),get cash(){return cash},set cash(v){cash=v},get running(){return running},get boosting(){return !!inp.boost&&!onFoot},set shake(v){shake=Math.max(shake,v)},
+const TICK={get player(){return player},get onFoot(){return onFoot},ENV,toast:(a,b,c)=>toast(a,b,c),sfx:t=>sfx(t),get cash(){return cash},set cash(v){cash=v},get running(){return running},get boosting(){return !!inp.boost&&!onFoot},kay(k,idx){const L=LINES[k];if(!L)return '';const ok=(idx||[...L.keys()]).filter(j=>j<L.length),i=ok[Math.floor(Math.random()*ok.length)];lastKey=k+'_'+i;return lastLine=L[i]},   // 케이 대사 고르기(도시 전용 상황 pg_* 등). toast에 넘기면 35%는 목소리
+  set shake(v){shake=Math.max(shake,v)},
   warp(x,z,h){const sp=Math.hypot(player.vx,player.vz);player.x=x;player.z=z;player.h=h;player.vx=Math.sin(h)*sp;player.vz=Math.cos(h)*sp;player.steer=0;
     camPos.set(x-Math.sin(h)*8.6,3.5,z-Math.cos(h)*8.6);syncMesh(player,true)}};
 function update(dt){

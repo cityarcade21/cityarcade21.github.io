@@ -12,10 +12,13 @@ window.CITY={
   features:{plaza:false,park:false,landmarks:true},
   bestKey:'patagonia-best',resumeKey:'pg-resume',
   goal:20000,
-  blurb:'Real streets of El Chaltén under Fitz Roy, live Patagonian time, weather and wind.',
+  blurb:'Real roads of El Chaltén under Fitz Roy. The live Patagonian wind pushes your car, the only gas station is out on RP 41, and guanacos cross the gravel.',
+  walkTip:'Get out with the button at the top right and walk to the Fitz Roy trailhead',
+  // 화물 이름(엔진 CARGO 대신): 마을·등산 살림
+  cargo:['a hiker\'s backpack','climbing ropes','a crate of empanadas','camping gas cans','a lost trekking pole','fresh bread for the hostel','a thermos of mate','trail maps for the ranger station'],
   credit:'Map data: © OpenStreetMap contributors (ODbL)',
   billboards:['EL CHALTÉN','HOSTEL','TREKKING','CAFÉ','PARRILLA'],
-  places:['a trekking hostel','the bakery','the bus terminal','a mountain refugio','the ranger station','a parrilla','the brewery','the campsite'],
+  places:['a trekking hostel','the bakery on San Martín','the bus terminal','the Fitz Roy trailhead','the visitor center','a parrilla','the brewery','the campsite by the river','the climbers\' chapel'],
   // 거리 모양(엔진 STY): 낮은 마을이라 네온·옥상 물탱크 없음, 미션 빛기둥 작게, 흙빛 산책로, 이름 첫 글자만 대문자
   style:{pathColor:0xb8a27a,peds:22,cars:10,racers:false,stalls:false,skyline:false,lights:'none',crowd:{lon:-72.8865,lat:-49.3300,r:480},crowdOnly:true,   // 작은 마을: 행인 22명, 차 10대, 폭주차·케밥 트럭 없음
     neonCount:0,tanks:false,beam:[1.4,28],titleCase:true,open:'ABIERTO',
