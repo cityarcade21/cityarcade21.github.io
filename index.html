@@ -606,6 +606,12 @@ try{for(const k of (new URLSearchParams(location.search).get('nofeat')||'').spli
 if(!FEAT.plaza||!MT.plaza)MT.plaza=[];
 if(!FEAT.park||!MT.park||!MT.parkPoly){MT.park=[];MT.parkPoly=[]}
 if(!MT.water)MT.water=[];
+/* 경위도 → 게임 좌표(m, 북쪽 -z). LL(lon,lat)은 [x,z]를 돌려준다 (ENGINE_PLAN 4단계)
+   기준은 city.js의 geo{lon,lat,rot,off}. 없으면 map.js의 origin(경위도)과 rot를 쓰고 옮김은 0 (파리)
+   맨해튼은 map.js origin이 [0,0]이라 city.js에 geo를 적는다(28.91도 돌리고 x-67, z+72 옮긴 지도) */
+const GEO=CITY.geo||{lon:MT.origin[0],lat:MT.origin[1],rot:MT.rot||0,off:[0,0]};
+const LL=(()=>{const kx=111320*Math.cos(GEO.lat*Math.PI/180),ky=110574,t=-(GEO.rot||0)*Math.PI/180,c=Math.cos(t),sn=Math.sin(t),o=GEO.off||[0,0];
+  return (lon,lat)=>{const x=(lon-GEO.lon)*kx,z=-(lat-GEO.lat)*ky;return [x*c-z*sn+o[0],x*sn+z*c+o[1]]}})();
 const BOX={x0:MT.box[0]/10,z0:MT.box[1]/10,x1:MT.box[2]/10,z1:MT.box[3]/10};       // 경계 도로 중심선
 const CURB={x0:MT.curb[0]/10,z0:MT.curb[1]/10,x1:MT.curb[2]/10,z1:MT.curb[3]/10};   // 경계 도로 바깥쪽 연석
 const XMIN=CURB.x0+1.35, XMAX=CURB.x1-1.35, ZMIN=CURB.z0+1.35, ZMAX=CURB.z1-1.35;
@@ -3046,13 +3052,15 @@ function update(dt){
       esiren.eg.gain.setTargetAtTime(em&&em.stop<=0?clamp(1-ed/180,0,1)**1.5*.045:0,t,.12)}}
 }
 let last=performance.now(),revK=0;
+/* 시작 화면 카메라가 도는 중심 (ENGINE_PLAN 7단계 일부). city.js titleCam:[경도,위도]. 없으면 광장 가운데, 광장도 없으면 지도 가운데 */
+const TITLE_C=CITY.titleCam?LL(CITY.titleCam[0],CITY.titleCam[1]):!TSQ.none?[TSQ.x,TSQ.z]:[(BOX.x0+BOX.x1)/2,(BOX.z0+BOX.z1)/2];
 function frame(now){
   requestAnimationFrame(frame);
   let dt=Math.min(.05,(now-last)/1000);last=now;
   applyEnv(dt);
   if(running&&!paused){const steps=dt>.025?2:1;try{for(let s=0;s<steps;s++)update(dt/steps)}catch(err){console.error(err)}}   // 한 곳에서 오류가 나도 화면은 계속 그린다
   else if(!running){ // 타이틀 화면: 천천히 도는 카메라
-    elapsed+=dt;const a=elapsed*.06;camera.position.set(TSQ.x+Math.sin(a)*150,70,TSQ.z+Math.cos(a)*150);camera.lookAt(TSQ.x,10,TSQ.z);window.__sky.position.copy(camera.position);
+    elapsed+=dt;const a=elapsed*.06;camera.position.set(TITLE_C[0]+Math.sin(a)*150,70,TITLE_C[1]+Math.cos(a)*150);camera.lookAt(TITLE_C[0],10,TITLE_C[1]);window.__sky.position.copy(camera.position);
     for(const t of traffic){updateTraffic(t,dt);syncMesh(t,false)}
   }
   if(running){try{updateHUD(dt);drawMini()}catch(err){console.error(err)}}
@@ -3072,7 +3080,10 @@ if(goalDone)$('#goal').classList.add('done');
   clearTimeout(armT);nb.classList.remove('arm');nb.textContent='New trip';cash=0;goalDone=false;$('#goal').classList.remove('done');saveTrip();showSaved()})}
 function boot(data){
   if(data&&typeof data.cash==='number')cash=data.cash;
-  {const e7=DEDGES.filter(e=>e.name==='7 AVE').sort((a,b)=>Math.abs(edgeAt(a,a.len/2).z-(TSQ.z0-120))-Math.abs(edgeAt(b,b.len/2).z-(TSQ.z0-120)))[0];   // 타임스스퀘어 북쪽 7번가, 남쪽(타임스스퀘어)을 보고
+  {/* 시작 자리 (ENGINE_PLAN 7단계 일부): 주소 ?at=경도,위도 > city.js start{lon,lat,street} > 맨해튼 기본(타임스스퀘어 북쪽 7번가). 고른 길에서 남쪽(+z)을 본다 */
+   const AT=(new URLSearchParams(location.search).get('at')||'').split(',').map(Number),hasAT=AT.length===2&&AT.every(isFinite),SP=hasAT?{lon:AT[0],lat:AT[1]}:CITY.start;let e7=null;
+   if(SP){const [sx,sz]=LL(SP.lon,SP.lat);let best=1e18;for(const e of DEDGES){if(e.len<=30||(!hasAT&&SP.street&&e.name!==SP.street))continue;const q=edgeAt(e,e.len/2),d=Math.hypot(q.x-sx,q.z-sz);if(d<best){best=d;e7=e}}}
+   if(!e7)e7=DEDGES.filter(e=>e.name==='7 AVE').sort((a,b)=>Math.abs(edgeAt(a,a.len/2).z-(TSQ.z0-120))-Math.abs(edgeAt(b,b.len/2).z-(TSQ.z0-120)))[0]||DEDGES[0];   // 타임스스퀘어 북쪽 7번가, 남쪽(타임스스퀘어)을 보고
    const p=edgeAt(e7,e7.len/2);placeOnEdge(player,e7,p.dz>0?1:-1,e7.len/2);player.vx=player.vz=0}
   syncMesh(player,true);
   for(let k=0;k<44;k++)spawnTraffic();

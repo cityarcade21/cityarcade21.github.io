@@ -9,6 +9,8 @@ window.CITY={
   tz:'America/New_York',          // 하늘·빛을 맞추는 현지 시간대
   clock:'NYC',                    // 오른쪽 위 시각 옆 도시 약자
   lat:40.7614,lon:-73.9776,       // 날씨(Open-Meteo)를 받는 좌표
+  // 지도 기준(경위도 → 게임 좌표 LL). map.js를 만들 때 쓴 원점, 회전(도), 옮김(m). 지도를 다시 만들지 않으면 바꾸지 않는다
+  geo:{lon:-73.9825,lat:40.7605,rot:28.91,off:[-67,72]},
   // 켜고 끄는 기능(엔진 ENGINE_PLAN 3단계). 끄면 그 자료와 관련 물체를 쓰지 않는다
   features:{plaza:true,park:true,landmarks:true},
   goal:20000,                     // 다음 도시로 가는 여행 경비 목표
