@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Catcam Bench</title>
+<style>
+  :root { --fg:#f2f2f2; --bg:#000; --rec:#ff2a2a; --ui:#ffffffcc; --uibg:#00000080; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--fg); overflow:hidden;
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; touch-action:none;
+    -webkit-user-select:none; user-select:none; }
+  canvas { display:block; width:100vw; height:100vh; }
+  #osd { position:fixed; inset:0; pointer-events:none; display:none; }
+  #osd .t { position:absolute; font-size:15px; letter-spacing:1px; color:#f4f4ee;
+    text-shadow: 0 0 2px #000, 1px 1px 0 #000; }
+  #rec { top:14px; left:16px; } #rec b { color:var(--rec); }
+  #clock { top:14px; right:16px; text-align:right; }
+  #cam { bottom:96px; left:16px; }
+  #hud { position:fixed; left:12px; right:12px; bottom:12px; display:flex; gap:8px; align-items:flex-end;
+    justify-content:space-between; pointer-events:none; }
+  #fps { background:var(--uibg); color:#7CFC9A; font-size:13px; line-height:1.35; padding:6px 8px; border-radius:6px;
+    white-space:pre; }
+  #modes { display:flex; gap:6px; pointer-events:auto; }
+  #modes a { display:block; min-width:40px; padding:10px 0; text-align:center; border-radius:6px; font-size:15px;
+    background:var(--uibg); color:var(--ui); text-decoration:none; border:1px solid #ffffff40; }
+  #modes a.on { background:#ffffffe0; color:#000; }
+  #load { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; font-size:14px;
+    color:#aaa; background:#000; }
+  #help { position:fixed; top:44px; left:16px; font-size:12px; color:#ffffffa0; text-shadow:0 0 2px #000; }
+</style>
+</head>
+<body>
+<div id="load">LOADING 0%</div>
+<div id="osd">
+  <div class="t" id="rec"><b>●</b> REC</div>
+  <div class="t" id="clock"></div>
+  <div class="t" id="cam">CAM 01 · LIVING ROOM</div>
+</div>
+<div id="help">끌기: 둘러보기 · 탭: 앞발</div>
+<div id="hud">
+  <div id="fps">FPS --</div>
+  <div id="modes">
+    <a href="?q=A" data-q="A">A</a><a href="?q=B" data-q="B">B</a><a href="?q=C" data-q="C">C</a><a href="?q=D" data-q="D">D</a>
+  </div>
+</div>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/GLTFLoader.js"></script>
+<script src="vendor/RGBELoader.js"></script>
+<script src="vendor/RoomEnvironment.js"></script>
+<script>
+'use strict';
+// ── 조건 ──────────────────────────────────────────────────────────────
+// A: 실사 재료 그대로(2K 질감, HDRI 조명, 그림자, 화분 포함, 기기 해상도)
+// B: A + 펫캠 후처리(렌더 해상도 50%, 노이즈·색 빠짐·비네트)
+// C: 가벼운 설정(512 질감, HDRI 없음, 그림자 끔, 화분 뺌, 해상도 1배, 안티에일리어싱 끔)
+// D: C + 펫캠 후처리(렌더 해상도 35%)
+const P = new URLSearchParams(location.search);
+const Q = (P.get('q') || 'A').toUpperCase();
+const CFG = {
+  A: { tex:'2k',  hdri:true,  shadows:true,  plant:true,  dpr:2, aa:true,  post:false, scale:1 },
+  B: { tex:'2k',  hdri:true,  shadows:true,  plant:true,  dpr:1, aa:false, post:true,  scale:0.5 },
+  C: { tex:'512', hdri:false, shadows:false, plant:false, dpr:1, aa:false, post:false, scale:1 },
+  D: { tex:'512', hdri:false, shadows:false, plant:false, dpr:1, aa:false, post:true,  scale:0.35 },
+}[Q] || null;
+if (P.get('scale')) CFG.scale = +P.get('scale');
+const AUTO = P.get('auto') === '1';
+document.querySelectorAll('#modes a').forEach(a => {
+  if (a.dataset.q === Q) a.classList.add('on');
+  if (AUTO) a.href += '&auto=1';
+});
+if (CFG.post) document.getElementById('osd').style.display = 'block';
+
+const T0 = performance.now();
+const stats = window.__stats = { q:Q, cfg:CFG, loadMs:null, firstFrameMs:null, frames:[], texBytes:0 };
+
+// ── 렌더러 ─────────────────────────────────────────────────────────────
+const renderer = new THREE.WebGLRenderer({ antialias: CFG.aa, powerPreference:'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, CFG.dpr));
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.physicallyCorrectLights = true;
+renderer.info.autoReset = false;
+renderer.shadowMap.enabled = CFG.shadows;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x222222);
+const camera = new THREE.PerspectiveCamera(80, innerWidth / innerHeight, 0.03, 30);
+scene.add(camera);
+
+// ── 불러오기 ───────────────────────────────────────────────────────────
+const manager = new THREE.LoadingManager();
+const loadEl = document.getElementById('load');
+manager.onProgress = (u, n, total) => { loadEl.textContent = 'LOADING ' + Math.round(n / total * 100) + '%'; };
+const gltfL = new THREE.GLTFLoader(manager);
+const texL = new THREE.TextureLoader(manager);
+const base = 'assets/' + CFG.tex + '/';
+const sfx = CFG.tex === '2k' ? '' : '';
+
+function loadModel(name) {
+  return new Promise((res, rej) => gltfL.load(base + 'models/' + name + '/' + name + '.gltf', g => res(g.scene), undefined, rej));
+}
+function loadTexSet(name, rep) {
+  const mk = (s, srgb) => {
+    const t = texL.load(base + 'tex/' + name + '_' + s + '.jpg');
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]);
+    t.anisotropy = CFG.tex === '2k' ? 4 : 1;
+    if (srgb) t.encoding = THREE.sRGBEncoding;
+    return t;
+  };
+  const arm = mk('arm');
+  return new THREE.MeshStandardMaterial({ map: mk('diff', true), normalMap: mk('nor'), roughnessMap: arm, metalnessMap: arm, metalness: 1 });
+}
+
+// ── 방 ────────────────────────────────────────────────────────────────
+const W = 4.6, D = 4.6, H = 2.6;
+function buildRoom() {
+  const floorM = loadTexSet('wood_floor', [3, 3]);
+  const wallM = loadTexSet('beige_wall_001', [2.5, 1.4]);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, D), floorM);
+  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(W, D), new THREE.MeshStandardMaterial({ color: 0xeeeae2, roughness: 0.9 }));
+  ceil.rotation.x = Math.PI / 2; ceil.position.y = H; scene.add(ceil);
+  const walls = [[0, -D / 2, 0], [0, D / 2, Math.PI], [-W / 2, 0, Math.PI / 2], [W / 2, 0, -Math.PI / 2]];
+  for (const [x, z, ry] of walls) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(W, H), wallM);
+    m.position.set(x, H / 2, z); m.rotation.y = ry; m.receiveShadow = true; scene.add(m);
+  }
+  // 창문(오른쪽 벽의 밝은 면)
+  const win = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.3), new THREE.MeshBasicMaterial({ color: 0xfff6e6 }));
+  win.position.set(W / 2 - 0.01, 1.45, -0.6); win.rotation.y = -Math.PI / 2; scene.add(win);
+  // 걸레받이
+  const skM = new THREE.MeshStandardMaterial({ color: 0xf3efe6, roughness: 0.6 });
+  for (const [x, z, ry] of walls) {
+    const s = new THREE.Mesh(new THREE.BoxGeometry(W, 0.09, 0.015), skM);
+    s.position.set(x, 0.045, z); s.rotation.y = ry; s.translateZ(0.008); scene.add(s);
+  }
+}
+
+// ── 조명 ──────────────────────────────────────────────────────────────
+function buildLights() {
+  const sun = new THREE.DirectionalLight(0xfff1dc, CFG.hdri ? 2.2 : 2.8);
+  sun.position.set(3.5, 3.2, -0.3); sun.target.position.set(-0.3, 0, -0.4);
+  scene.add(sun, sun.target);
+  if (CFG.shadows) {
+    sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+    const c = sun.shadow.camera; c.left = -3; c.right = 3; c.top = 3; c.bottom = -3; c.near = 0.5; c.far = 9;
+    sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
+  }
+  if (CFG.hdri) {
+    return new Promise(res => new THREE.RGBELoader(manager).setDataType(THREE.UnsignedByteType)
+      .load('assets/hdri/lythwood_room_1k.hdr', t => {
+        const pm = new THREE.PMREMGenerator(renderer);
+        scene.environment = pm.fromEquirectangular(t).texture;
+        t.dispose(); pm.dispose(); res();
+      }));
+  }
+  // HDRI 대신 코드로 만든 간단한 방 반사(내려받기 0, 처음 한 번만 계산)
+  const pm = new THREE.PMREMGenerator(renderer);
+  renderer.physicallyCorrectLights = false; // RoomEnvironment는 예전 빛 단위에 맞춰져 있다
+  scene.environment = pm.fromScene(new THREE.RoomEnvironment(), 0.04).texture; pm.dispose();
+  renderer.physicallyCorrectLights = true;
+  scene.add(new THREE.HemisphereLight(0xfff0dc, 0x7a6048, 1.4));
+  return Promise.resolve();
+}
+
+// ── 가구와 물건 ────────────────────────────────────────────────────────
+const supports = []; // {minX,maxX,minZ,maxZ,top}
+const props = [];
+function place(obj, x, z, ry = 0, y = 0) {
+  obj.position.set(x, y, z); obj.rotation.y = ry;
+  obj.traverse(o => { if (o.isMesh) { o.castShadow = CFG.shadows; o.receiveShadow = CFG.shadows; } });
+  scene.add(obj); obj.updateMatrixWorld(true);
+  return new THREE.Box3().setFromObject(obj);
+}
+function addSupport(box, inset = 0.03) {
+  const s = { minX: box.min.x + inset, maxX: box.max.x - inset, minZ: box.min.z + inset, maxZ: box.max.z - inset, top: box.max.y };
+  supports.push(s); return s;
+}
+function addProp(obj, x, z, sup) {
+  const wrap = new THREE.Group(); wrap.add(obj);
+  const b0 = new THREE.Box3().setFromObject(obj);
+  obj.position.y -= b0.min.y; // 바닥을 0에
+  const box = place(wrap, x, z, Math.random() * 6, sup.top);
+  const size = box.getSize(new THREE.Vector3());
+  props.push({ obj: wrap, home: new THREE.Vector3(x, sup.top, z), vel: new THREE.Vector3(), spin: new THREE.Vector3(),
+    r: Math.max(size.x, size.z) / 2, h: size.y, state: 'rest', tilt: 0 });
+}
+
+async function buildFurniture() {
+  const names = ['Sofa_01', 'CoffeeTable_01', 'ClassicConsole_01', 'ArmChair_01', 'ceramic_vase_01', 'jug_01', 'brass_vase_01', 'ceramic_vase_03'];
+  if (CFG.plant) names.push('potted_plant_01');
+  const m = Object.fromEntries(await Promise.all(names.map(async n => [n, await loadModel(n)])));
+  place(m.Sofa_01, 0, -D / 2 + 0.5, 0);
+  const tb = place(m.CoffeeTable_01, 0, -0.55, 0);
+  const cb = place(m.ClassicConsole_01, -W / 2 + 0.25, -0.4, Math.PI / 2);
+  place(m.ArmChair_01, 1.45, 0.2, -Math.PI / 2 - 0.35);
+  if (m.potted_plant_01) place(m.potted_plant_01, 1.7, -1.75, 0.4);
+  const table = addSupport(tb), console_ = addSupport(cb);
+  const cx = (table.minX + table.maxX) / 2, cz = (table.minZ + table.maxZ) / 2;
+  addProp(m.ceramic_vase_01, cx - 0.22, cz - 0.08, table);
+  addProp(m.jug_01, cx + 0.05, cz + 0.04, table);
+  addProp(m.brass_vase_01, cx + 0.28, cz - 0.1, table);
+  addProp(m.ceramic_vase_03, (console_.minX + console_.maxX) / 2, (console_.minZ + console_.maxZ) / 2 + 0.25, console_);
+  stats.table = table;
+}
+
+// ── 고양이 앞발 ────────────────────────────────────────────────────────
+function furTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const g = c.getContext('2d'); g.fillStyle = '#b9824a'; g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 5000; i++) {
+    const v = Math.random(); g.strokeStyle = v < 0.5 ? 'rgba(120,70,30,0.35)' : 'rgba(240,200,150,0.35)';
+    const x = Math.random() * 256, y = Math.random() * 256; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (Math.random() - 0.5) * 3, y + 4 + Math.random() * 6); g.stroke();
+  }
+  for (let y = 0; y < 256; y += 42) { g.fillStyle = 'rgba(110,60,25,0.35)'; g.fillRect(0, y, 256, 14); } // 줄무늬
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+}
+const paws = [];
+function buildPaws() {
+  const fur = new THREE.MeshStandardMaterial({ map: furTexture(), roughness: 0.95 });
+  const bean = new THREE.MeshStandardMaterial({ color: 0xc98a86, roughness: 0.6 });
+  for (const side of [-1, 1]) {
+    const g = new THREE.Group();
+    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 0.3, 12), fur);
+    arm.rotation.x = -Math.PI / 2; arm.position.z = 0.11; g.add(arm);
+    const paw = new THREE.Mesh(new THREE.SphereGeometry(0.046, 16, 12), fur); paw.scale.set(1, 0.62, 1.1); g.add(paw);
+    for (let i = 0; i < 4; i++) {
+      const toe = new THREE.Mesh(new THREE.SphereGeometry(0.019, 10, 8), fur);
+      toe.position.set((i - 1.5) * 0.022, 0.004, -0.04 + Math.abs(i - 1.5) * 0.008); g.add(toe);
+    }
+    const pad = new THREE.Mesh(new THREE.SphereGeometry(0.02, 10, 8), bean); pad.scale.set(1.2, 0.4, 1); pad.position.set(0, -0.026, 0.005); g.add(pad);
+    g.userData = { side, rest: new THREE.Vector3(side * 0.085, -0.15, -0.2), t: 1, target: null };
+    g.position.copy(g.userData.rest); camera.add(g); paws.push(g);
+  }
+}
+
+// ── 시점과 입력 ────────────────────────────────────────────────────────
+let yaw = 0, pitch = -0.42;
+const eye = new THREE.Vector3();
+function placeCamera() {
+  const t = stats.table;
+  eye.set((t.minX + t.maxX) / 2, t.top + 0.38, t.maxZ + 0.45); // 탁자 앞쪽 가장자리에 앉은 고양이 눈높이
+  camera.position.copy(eye);
+}
+function applyView() { camera.rotation.set(pitch, yaw, 0, 'YXZ'); }
+let drag = null, moved = 0;
+addEventListener('pointerdown', e => { if (e.target.closest('#modes')) return; drag = { x: e.clientX, y: e.clientY }; moved = 0; });
+addEventListener('pointermove', e => {
+  if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; moved += Math.abs(dx) + Math.abs(dy);
+  yaw -= dx * 0.005; pitch = Math.max(-1.2, Math.min(0.6, pitch - dy * 0.005)); drag = { x: e.clientX, y: e.clientY };
+});
+addEventListener('pointerup', e => { if (drag && moved < 8) swipe(e.clientX, e.clientY); drag = null; });
+
+const ray = new THREE.Raycaster();
+function swipe(sx, sy) {
+  const ndc = new THREE.Vector2(sx / innerWidth * 2 - 1, -(sy / innerHeight) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const paw = ndc.x < 0 ? paws[0] : paws[1];
+  if (paw.userData.t < 1) return;
+  paw.userData.t = 0;
+  // 화면에서 가리킨 곳 근처의 물건을 찾는다
+  let best = null, bd = 0.2;
+  for (const p of props) {
+    if (p.state !== 'rest') continue;
+    const c = p.obj.position.clone(); c.y += p.h * 0.5;
+    const d = ray.ray.distanceToPoint(c);
+    if (d < bd + p.r && c.distanceTo(camera.position) < 1.35) { bd = d; best = p; }
+  }
+  paw.userData.target = best;
+}
+function autoSwipe() { // 측정용: 남은 물건을 차례로 친다
+  const p = props.find(p => p.state === 'rest' && p.obj.position.distanceTo(camera.position) < 1.35);
+  if (!p) return;
+  const v = p.obj.position.clone(); v.y += p.h * 0.5; v.project(camera);
+  swipe((v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight);
+}
+
+// ── 간단한 물리 ────────────────────────────────────────────────────────
+const G = 9.8, fwd = new THREE.Vector3();
+function hit(p, side) {
+  camera.getWorldDirection(fwd); fwd.y = 0; fwd.normalize();
+  const right = new THREE.Vector3(-fwd.z, 0, fwd.x);
+  p.vel.copy(fwd).multiplyScalar(1.1 + Math.random() * 0.4).addScaledVector(right, -side * 0.5);
+  p.vel.y = 0.4; p.spin.set((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 6, (Math.random() - 0.5) * 8);
+  p.state = 'move';
+}
+function supportAt(x, z) { return supports.find(s => x > s.minX && x < s.maxX && z > s.minZ && z < s.maxZ); }
+function stepProps(dt) {
+  for (const p of props) {
+    if (p.state === 'rest' || p.state === 'floor') continue;
+    const o = p.obj.position;
+    p.vel.y -= G * dt; o.addScaledVector(p.vel, dt);
+    const s = supportAt(o.x, o.z);
+    const ground = s && o.y > s.top - 0.05 ? s.top : 0;
+    if (o.y <= ground) {
+      o.y = ground;
+      if (ground === 0) { // 바닥에 떨어짐: 튀고 눕는다
+        if (Math.abs(p.vel.y) > 0.8) { p.vel.y *= -0.25; p.vel.x *= 0.5; p.vel.z *= 0.5; p.spin.multiplyScalar(0.5); }
+        else { p.vel.set(0, 0, 0); p.state = 'floor'; p.landed = performance.now(); }
+        p.tilt = Math.PI / 2 - 0.15;
+      } else { // 탁자 위에서 미끄러짐
+        p.vel.y = 0; p.vel.x *= Math.pow(0.02, dt); p.vel.z *= Math.pow(0.02, dt);
+        p.spin.multiplyScalar(0.9);
+        if (p.vel.lengthSq() < 0.002) { p.state = 'rest'; p.spin.set(0, 0, 0); }
+      }
+    } else { p.obj.rotation.x += p.spin.x * dt; p.obj.rotation.z += p.spin.z * dt; }
+    p.obj.rotation.y += p.spin.y * dt * 0.3;
+    o.x = Math.max(-W / 2 + p.r, Math.min(W / 2 - p.r, o.x)); o.z = Math.max(-D / 2 + p.r, Math.min(D / 2 - p.r, o.z));
+  }
+  for (const p of props) if (p.state === 'floor') {
+    p.obj.rotation.x += (p.tilt - p.obj.rotation.x) * Math.min(1, dt * 10); p.obj.rotation.z *= 0.9;
+    p.obj.position.y = p.r * 0.9;
+  }
+  // 측정용 자동 모드: 모두 떨어지면 4초 뒤 제자리로
+  if (AUTO && props.every(p => p.state === 'floor') && performance.now() - Math.max(...props.map(p => p.landed)) > 4000) {
+    for (const p of props) { p.obj.position.copy(p.home); p.obj.rotation.set(0, Math.random() * 6, 0); p.state = 'rest'; }
+  }
+}
+function stepPaws(dt) {
+  for (const g of paws) {
+    const u = g.userData;
+    if (u.t >= 1) { g.position.lerp(u.rest, Math.min(1, dt * 8)); continue; }
+    u.t = Math.min(1, u.t + dt * 3.2);
+    const k = Math.sin(u.t * Math.PI);
+    g.position.set(u.rest.x - u.side * 0.05 * k, u.rest.y + 0.07 * k, u.rest.z - 0.22 * k);
+    g.rotation.x = -0.5 * k;
+    if (u.t > 0.45 && u.target) { if (u.target.state === 'rest') hit(u.target, u.side); u.target = null; }
+  }
+}
+
+// ── 펫캠 후처리 ────────────────────────────────────────────────────────
+let rt = null, postScene, postCam, postMat;
+function buildPost() {
+  rt = new THREE.WebGLRenderTarget(2, 2, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+  rt.texture.encoding = THREE.sRGBEncoding; // 장면이 화면용 색으로 저장되게
+  postMat = new THREE.ShaderMaterial({
+    uniforms: { tex: { value: rt.texture }, time: { value: 0 }, res: { value: new THREE.Vector2() } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }',
+    fragmentShader: `
+      precision mediump float; varying vec2 vUv; uniform sampler2D tex; uniform float time; uniform vec2 res;
+      float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)) + time*7.0) * 43758.5453); }
+      void main(){
+        vec2 c = vUv - 0.5;
+        vec2 uv = 0.5 + c * (1.0 - 0.10 * dot(c,c));            // 광각 렌즈 휘어짐
+        vec3 col = vec3(texture2D(tex, uv + vec2(0.0012,0.)).r, texture2D(tex, uv).g, texture2D(tex, uv - vec2(0.0012,0.)).b);
+        float l = dot(col, vec3(0.299,0.587,0.114));
+        col = mix(vec3(l), col, 0.45);                           // 색 빠짐
+        col = (col - 0.5) * 1.12 + 0.5 + vec3(-0.01, 0.015, 0.005); // 대비, 약간 초록 끼
+        vec2 px = floor(vUv * res / 2.0);
+        col += (h(px) - 0.5) * 0.13;                             // 노이즈
+        col *= 0.96 + 0.04 * sin(vUv.y * res.y * 1.4);           // 주사선
+        col *= 1.0 - 0.75 * pow(length(c) * 1.25, 2.4);          // 비네트
+        gl_FragColor = vec4(clamp(col, 0., 1.), 1.0);
+      }`,
+    depthTest: false, depthWrite: false,
+  });
+  postScene = new THREE.Scene(); postCam = new THREE.Camera();
+  postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), postMat));
+}
+function resize() {
+  renderer.setSize(innerWidth, innerHeight);
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  if (rt) {
+    const w = Math.max(64, Math.round(innerWidth * CFG.scale)), h = Math.max(64, Math.round(innerHeight * CFG.scale));
+    rt.setSize(w, h); postMat.uniforms.res.value.set(innerWidth, innerHeight);
+  }
+}
+addEventListener('resize', resize);
+
+// ── 화면 표시 ──────────────────────────────────────────────────────────
+const fpsEl = document.getElementById('fps'), clockEl = document.getElementById('clock');
+let acc = [], lastShow = 0;
+function pad(n) { return String(n).padStart(2, '0'); }
+function hud(now, dt) {
+  acc.push(dt);
+  if (now - lastShow < 500) return;
+  const avg = acc.length / acc.reduce((a, b) => a + b, 0), worst = 1 / Math.max(...acc);
+  const i = renderer.info;
+  fpsEl.textContent = `${Q}  FPS ${avg.toFixed(0)}  최저 ${worst.toFixed(0)}\n` +
+    `첫 화면 ${(stats.firstFrameMs / 1000).toFixed(1)}s  질감 ${(stats.texBytes / 1048576).toFixed(0)}MB\n` +
+    `그리기 ${i.render.calls}  삼각형 ${(i.render.triangles / 1000).toFixed(0)}k`;
+  acc = []; lastShow = now;
+  const d = new Date();
+  clockEl.textContent = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}  ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  document.querySelector('#rec b').style.visibility = (d.getSeconds() % 2) ? 'visible' : 'hidden';
+}
+function measureTextures() { // 그래픽 메모리에 올라간 질감 크기 어림(밉맵 포함 4/3배)
+  const seen = new Set(); let bytes = 0;
+  scene.traverse(o => {
+    if (!o.material) return;
+    for (const m of [].concat(o.material)) for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap']) {
+      const t = m[k]; if (!t || seen.has(t.uuid) || !t.image) continue; seen.add(t.uuid);
+      bytes += (t.image.width || 0) * (t.image.height || 0) * 4 * 4 / 3;
+    }
+  });
+  if (scene.environment) bytes += 256 * 256 * 4 * 6 * 2; // PMREM 대략
+  if (CFG.shadows) bytes += 2048 * 2048 * 4;
+  return bytes;
+}
+
+// ── 시작 ──────────────────────────────────────────────────────────────
+let last = 0, autoT = 0, autoYaw = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.1, (now - (last || now)) / 1000 || 0.016); last = now;
+  if (AUTO) {
+    autoYaw += dt; yaw = Math.sin(autoYaw * 0.5) * 0.7; pitch = -0.42 + Math.sin(autoYaw * 0.37) * 0.12;
+    autoT += dt; if (autoT > 1.3) { autoT = 0; autoSwipe(); }
+  }
+  renderer.info.reset(); applyView(); stepPaws(dt); stepProps(dt);
+  if (rt) {
+    renderer.setRenderTarget(rt); renderer.render(scene, camera); renderer.setRenderTarget(null);
+    postMat.uniforms.time.value = now / 1000; renderer.render(postScene, postCam);
+  } else renderer.render(scene, camera);
+  if (stats.firstFrameMs === null) {
+    stats.firstFrameMs = performance.now(); loadEl.remove();
+  } else { stats.frames.push(dt * 1000); if (stats.frames.length > 4000) stats.frames.shift(); }
+  hud(now, dt);
+}
+(async () => {
+  buildRoom(); buildPaws(); if (CFG.post) buildPost();
+  await Promise.all([buildLights(), buildFurniture(), new Promise(r => { manager.onLoad = r; })]);
+  stats.loadMs = performance.now();
+  stats.texBytes = measureTextures();
+  placeCamera(); resize(); applyView();
+  renderer.compile(scene, camera);
+  requestAnimationFrame(frame);
+})().catch(e => { loadEl.textContent = 'ERROR ' + e; console.error(e); });
+</script>
+</body>
+</html>

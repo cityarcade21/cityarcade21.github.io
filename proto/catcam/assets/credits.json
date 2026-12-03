@@ -1,0 +1,75 @@
+{
+ "Sofa_01": {
+  "name": "Sofa 01",
+  "authors": [
+   "Kirill Sannikov"
+  ]
+ },
+ "CoffeeTable_01": {
+  "name": "Coffee Table 01",
+  "authors": [
+   "Fernando Quinn"
+  ]
+ },
+ "ClassicConsole_01": {
+  "name": "Classic Console 01",
+  "authors": [
+   "Kirill Sannikov"
+  ]
+ },
+ "ArmChair_01": {
+  "name": "Arm Chair 01",
+  "authors": [
+   "Kirill Sannikov"
+  ]
+ },
+ "potted_plant_01": {
+  "name": "Potted Plant 01",
+  "authors": [
+   "Rico Cilliers"
+  ]
+ },
+ "ceramic_vase_01": {
+  "name": "Ceramic Vase 01",
+  "authors": [
+   "James Ray Cock"
+  ]
+ },
+ "brass_vase_01": {
+  "name": "Brass Vase 01",
+  "authors": [
+   "Rico Cilliers"
+  ]
+ },
+ "jug_01": {
+  "name": "Jug 01",
+  "authors": [
+   "Kuutti Siitonen"
+  ]
+ },
+ "ceramic_vase_03": {
+  "name": "Ceramic Vase 03",
+  "authors": [
+   "James Ray Cock"
+  ]
+ },
+ "wood_floor": {
+  "name": "Wood Floor",
+  "authors": [
+   "Dimitrios Savva"
+  ]
+ },
+ "beige_wall_001": {
+  "name": "Beige Wall 001",
+  "authors": [
+   "Dimitrios Savva",
+   "Rico Cilliers"
+  ]
+ },
+ "lythwood_room": {
+  "name": "Lythwood Room",
+  "authors": [
+   "Greg Zaal"
+  ]
+ }
+}
