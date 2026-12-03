@@ -177,7 +177,60 @@ CX.tick=(dt,T)=>{if(!almaM)return;const P=T.player;
   for(let i=0;i<4;i++){const m=almaM[i],ex=P.x-m.x,ez=P.z-m.z,d=ex*m.dx+ez*m.dz,lat=Math.abs(-ex*m.dz+ez*m.dx);
     if(d>.5&&d<8&&lat<5&&P.vx*m.dx+P.vz*m.dz>2){   // 입구 선을 넘어 안쪽으로 달리는 중
       const o=almaM[ALMA_PAIR[i]];almaGo={x:o.x-o.dx*4,z:o.z-o.dz*4,h:Math.atan2(-o.dx,-o.dz)};almaT=ALMA_FX;window.__almaN=(window.__almaN||0)+1;break}}};
-{const init0=CX.init;CX.init=X=>{init0(X);almaBuild(X);bigInit(X)}}
+
+/* 랜드마크 3곳(2026-12-03 사용자 승인 시안): 루브르 유리 피라미드, 그랑 팔레 유리 둥근 지붕, 앵발리드 황금 돔.
+   지도의 건물을 자리(경위도)와 넓이로 알아본다. 피라미드·돔은 원래 건물 대신 세우고(true), 그랑 팔레는 건물은 그대로 두고 지붕만 얹는다(false) */
+let LM=null;
+const bCen=b=>{const P=b.pts;let x=0,z=0;for(const p of P){x+=p[0];z+=p[1]}return [x/P.length,z/P.length]};
+const bAng=b=>{const P=b.pts;let best=0,ang=0;for(let i=0;i<P.length;i++){const a=P[i],c=P[(i+1)%P.length],l=Math.hypot(c[0]-a[0],c[1]-a[1]);if(l>best){best=l;ang=Math.atan2(c[1]-a[1],c[0]-a[0])}}return ang};
+function lmInit(X){const THREE=X.THREE;
+  const grid=(bg,ln,n,w)=>{const [c,x]=X.cnv(128,128);x.fillStyle=bg;x.fillRect(0,0,128,128);x.fillStyle=ln;for(let i=0;i<n;i++){x.fillRect(i*128/n,0,w,128);x.fillRect(0,i*128/n,128,w)}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t};
+  const glass=(t,c,e)=>new THREE.MeshLambertMaterial({map:t,color:c,emissive:e,transparent:true,opacity:.88,side:THREE.DoubleSide,depthWrite:false});
+  const pyrT=grid('#a8d4ec','#4a5e74',8,3);pyrT.repeat.set(4,4);
+  const gpT=grid('#cfe6e8','#2f5b4a',6,4);gpT.repeat.set(12,6);
+  const gdT=grid('#cfe6e8','#2f5b4a',6,4);gdT.repeat.set(16,4);
+  const [rc,rx]=X.cnv(256,64);rx.fillStyle='#d9a62a';rx.fillRect(0,0,256,64);for(let i=0;i<256;i+=16){rx.fillStyle='#8a6210';rx.fillRect(i,0,3,64);rx.fillStyle='#f4d27a';rx.fillRect(i+5,0,3,64)}
+  const ribT=new THREE.CanvasTexture(rc);ribT.wrapS=THREE.RepeatWrapping;
+  const [fc,fx]=X.cnv(48,32);for(const [i,c] of ['#1f4fa0','#ffffff','#d0202e'].entries()){fx.fillStyle=c;fx.fillRect(i*16,0,16,32)}
+  LM={pyr:X.LL(2.33585,48.86100),gp:X.LL(2.3125,48.8661),inv:X.LL(2.31255,48.85485),
+    pyrM:glass(pyrT,0x9cb6cc,0x1c3a52),frameM:new THREE.MeshLambertMaterial({color:0x3a4656}),
+    gpM:glass(gpT,0xa8bcc0,0x142420),gdM:glass(gdT,0xa8bcc0,0x142420),
+    goldM:new THREE.MeshLambertMaterial({map:ribT,emissive:0x3a2804}),goldS:new THREE.MeshLambertMaterial({color:0xe0b040,emissive:0x4a3408}),
+    flagM:new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(fc),side:THREE.DoubleSide}),pole:new THREE.MeshLambertMaterial({color:0x333338})};
+  for(const k in LM)if(LM[k]&&LM[k].isMaterial)LM[k].userData.shared=1}
+const near=(c,p,r)=>Math.hypot(c[0]-p[0],c[1]-p[1])<r;
+const isGP=b=>b.code===0&&bArea(b)>25000&&LM&&near(bCen(b),LM.gp,90);
+function lmBuild(b,X){if(!LM)return false;const THREE=X.THREE,c=bCen(b),A=bArea(b),G=new THREE.Group(),add=(g,m,x,y,z)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);G.add(o);return o};
+  if(b.code===2&&A>800&&A<2000&&near(c,LM.pyr,25)){   // 루브르 피라미드: 밑변 = 지도 모양, 높이 21.6m
+    const side=Math.sqrt(A),r=side/Math.SQRT2,h=21.6,g=new THREE.ConeGeometry(r,h,4,1,true);
+    const m=add(g,LM.pyrM,c[0],h/2,c[1]);m.rotation.y=-bAng(b)+Math.PI/4;
+    const e=new THREE.LineSegments(new THREE.EdgesGeometry(g),new THREE.LineBasicMaterial({color:0x2a3442}));e.position.copy(m.position);e.rotation.copy(m.rotation);G.add(e);
+    X.CUR.add(G);return true}
+  if(b.code===1&&A>500&&A<1300&&near(c,LM.inv,35)){   // 앵발리드 돔: 둥근 기단 → 기둥 북 → 황금 돔 → 등탑 → 첨탑(꼭대기 107m)
+    const r=Math.sqrt(A/Math.PI),wm=hausMats?palMats[0]:X.stoneMat;
+    add(new THREE.CylinderGeometry(r,r,44,28),wm,c[0],22,c[1]);
+    add(new THREE.CylinderGeometry(r*.8,r*.8,14,28),wm,c[0],51,c[1]);
+    add(new THREE.CylinderGeometry(r*.86,r*.86,1.2,28),X.stoneMat,c[0],58.6,c[1]);
+    const d=add(new THREE.SphereGeometry(r*.8,28,12,0,Math.PI*2,0,Math.PI/2),LM.goldM,c[0],58,c[1]);d.scale.y=28/(r*.8);
+    add(new THREE.CylinderGeometry(r*.16,r*.18,9,12),LM.goldS,c[0],90,c[1]);
+    add(new THREE.ConeGeometry(r*.17,10,12),LM.goldS,c[0],99.5,c[1]);add(new THREE.SphereGeometry(.9,8,6),LM.goldS,c[0],105,c[1]);
+    X.CUR.add(G);return true}
+  if(isGP(b)){   // 그랑 팔레: 본관(남북 235m) 위 유리 반원 지붕 + 서쪽 날개 지붕 + 가운데 돔 + 깃발. 건물 자체는 엔진이 그대로 세운다
+    const h=b.h,T=[-573,-340],B=[-583,-138],L=Math.hypot(B[0]-T[0],B[1]-T[1]),ang=Math.atan2(B[0]-T[0],B[1]-T[1]),cx=(T[0]+B[0])/2,cz=(T[1]+B[1])/2;   // 본관 축(게임 좌표, OSM 모양에서 잼)
+    const vault=(len,rad,rise,x,z,ry,m)=>{const v=new THREE.Mesh(new THREE.CylinderGeometry(rad,rad,len,20,1,true,Math.PI/2,Math.PI),m);v.rotation.x=Math.PI/2;v.scale.z=rise/rad;
+      const w=new THREE.Group();w.position.set(x,h,z);w.rotation.y=ry;w.add(v);G.add(w)};
+    vault(L,30,15,cx,cz,ang,LM.gpM);
+    const wz=-243,dx=T[0]+(B[0]-T[0])*(wz-T[1])/(B[1]-T[1]);   // 서쪽 날개(동서)와 만나는 자리에 돔
+    vault(dx+728,20,10,(dx-728)/2,wz,ang+Math.PI/2,LM.gdM);
+    add(new THREE.CylinderGeometry(19,19,12,24,1,true),LM.gdM,dx,h+6,wz);
+    const dm=add(new THREE.SphereGeometry(19,24,10,0,Math.PI*2,0,Math.PI/2),LM.gdM,dx,h+12,wz);
+    add(new THREE.CylinderGeometry(.2,.2,10,6),LM.pole,dx,h+31+5,wz);
+    add(new THREE.PlaneGeometry(4.5,3),LM.flagM,dx+2.25,h+31+8.5,wz);
+    X.CUR.add(G);return false}
+  return false}
+{const b0=CX.building;CX.building=(b,X)=>lmBuild(b,X)||b0(b,X)}
+{const m0=CX.mansard;CX.mansard=(b,h,X)=>isGP(b)?null:m0(b,h,X)}
+{const init0=CX.init;CX.init=X=>{init0(X);almaBuild(X);bigInit(X);lmInit(X)}}
 
 /* 메트로 출구 (2026-12-03 사용자 승인, 역마다 2개씩): 실제 자리(OSM, tools/paris/metro.py가 아래 METRO를 채운다)
    문화재 출구는 기마르 아치(초록 쇠 난간·기둥, 빨간 등, METROPOLITAIN 판), 나머지는 돌 난간 + 파란 MÉTRO 판 + 노란 테두리 M 기둥.
