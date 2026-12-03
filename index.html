@@ -244,6 +244,23 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 #b-foot.walk .ic.car{background:#fff}#b-foot.walk .ic.ped{background:#1a0716}
 #b-shot{width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:50%;background:var(--glass);border:1px solid var(--line)}
 #b-shot i{width:22px;height:22px;background:#fff;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%208.5h4l1.6-2.5h6.8L17%208.5h4v11H3z%22/%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2213.5%22%20r%3D%223.6%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%208.5h4l1.6-2.5h6.8L17%208.5h4v11H3z%22/%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2213.5%22%20r%3D%223.6%22/%3E%3C/svg%3E") center/contain no-repeat}
+/* 설정 버튼(온도 아래)과 일시정지 메뉴 (2026-12-03) */
+#b-set{width:40px;height:40px;padding:0;margin-top:-2px;display:grid;place-items:center;border-radius:50%;background:var(--glass);border:1px solid var(--line)}
+#b-set i{width:22px;height:22px;background:#fff;-webkit-mask:var(--gear) center/contain no-repeat;mask:var(--gear) center/contain no-repeat}
+#paused{background:rgba(8,4,20,.8);z-index:65}
+#paused .pm{margin:auto;display:flex;flex-direction:column;align-items:center}
+#paused h2{font:44px/1 'Bungee',var(--f-display);color:#fff;text-transform:uppercase;text-shadow:3px 3px 0 var(--hot),6px 6px 0 #3a1c6e;margin:0 0 30px}
+.pmB{display:flex;flex-direction:column;align-items:center;gap:14px}.pmB[hidden]{display:none}
+.pmB p{margin:0 0 6px;font:700 16px var(--f-num);color:#fff}
+.pmGo,.pmBtn{width:240px;padding:13px 10px;border-radius:4px;font:18px 'Bungee',var(--f-display);text-transform:uppercase}
+.pmGo{background:var(--amber);color:#1a0716;border:0;box-shadow:3px 3px 0 var(--hot)}
+.pmBtn{background:none;border:2px solid #fff;color:#fff;font-size:15px}
+.pmBtn.off{border-color:#ff5a7a;color:#ff5a7a}#pmOff{margin-top:12px}
+#howPanel{z-index:70}
+#offScreen{position:fixed;inset:0;z-index:95;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;cursor:pointer}
+#offScreen[hidden]{display:none}
+#offScreen b{font:28px 'Bungee',monospace;color:#9dffc8;letter-spacing:.08em;text-shadow:0 0 10px rgba(157,255,200,.6)}
+#offScreen small{font:700 12px monospace;color:#5d8f75;letter-spacing:.2em;text-transform:uppercase}
 #shotFlash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:60}
 #shotFlash.on{animation:shotF .35s ease-out}@keyframes shotF{0%{opacity:.85}100%{opacity:0}}
 #topbar{display:none}
@@ -426,7 +443,13 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
     <button class="go" id="howClose" type="button">Got it</button>
   </div></div>
 </div>
-<div id="paused" class="over" hidden><div class="card"><h2>Pause</h2><p>The city will wait.</p><button class="go" id="resume" type="button">Keep driving</button></div></div>
+<!-- 설정 메뉴(2026-12-03 사용자 승인, 시안 2 + Game off 확인): 온도 아래 톱니(#b-set)나 P키로 연다. 여는 동안 게임이 멈춘다 -->
+<div id="paused" class="over" hidden><div class="pm">
+  <h2>Paused</h2>
+  <div class="pmB" id="pmMain"><button class="pmGo" id="resume" type="button">Resume</button><button class="pmBtn" id="pmSound" type="button">Sound: On</button><button class="pmBtn" id="pmHow" type="button">How to play</button><button class="pmBtn off" id="pmOff" type="button">Game off</button></div>
+  <div class="pmB" id="pmAsk" hidden><p>Turn off the game?</p><button class="pmBtn off" id="pmYes" type="button">Yes, turn off</button><button class="pmGo" id="pmNo" type="button">No, keep driving</button></div>
+</div></div>
+<div id="offScreen" hidden><b>GAME OFF</b><small>Tap to turn on</small></div>
 <div id="busted" class="over" hidden><div class="card"><h2>BUSTED</h2><p id="bustmsg">You paid a fine.</p></div></div>
 <div id="nogl" class="over" hidden><div class="card"><h2 style="font:32px var(--f-display)">3D graphics are unavailable</h2><p class="tag">WebGL is turned off in this browser. Please open the game in a recent version of Chrome or Safari.</p></div></div>
 
@@ -3151,7 +3174,20 @@ $('#b-reset').addEventListener('click',()=>{if(running&&!onFoot)resetPlayer()});
 $('#b-foot').addEventListener('click',toggleFoot);
 $('#resume').addEventListener('click',togglePause);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&!paused)togglePause()});
-function togglePause(){if(!running)return;paused=!paused;$('#paused').hidden=!paused;if(AC){paused?AC.suspend():AC.resume()}}
+function togglePause(){if(!running||gameIsOff)return;paused=!paused;$('#paused').hidden=!paused;if(paused){$('#pmMain').hidden=false;$('#pmAsk').hidden=true;$('#pmSound').textContent='Sound: '+(muted?'Off':'On')}if(AC){paused?AC.suspend():AC.resume()}}
+// Game off(2026-12-03 사용자 요청: 첫 화면이 아니라 끄기). 웹페이지는 스스로 탭을 닫을 수 없는 경우가 많아, 닫기를 시도하고 안 닫히면 소리·그리기를 모두 멈춘 검은 화면으로
+let gameIsOff=false;
+function gameOff(){try{saveTrip()}catch(e){}gameIsOff=true;running=false;paused=false;$('#paused').hidden=true;$('#howPanel').hidden=true;
+  try{if(AC)AC.close()}catch(e){}
+  try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}
+  try{window.close()}catch(e){}
+  setTimeout(()=>{$('#offScreen').hidden=false},250)}
+$('#pmSound').addEventListener('click',()=>{toggleSound();$('#pmSound').textContent='Sound: '+(muted?'Off':'On')});
+$('#pmHow').addEventListener('click',()=>{const h=$('#howPanel');if(h.parentNode!==document.body)document.body.append(h);h.hidden=false});
+$('#pmOff').addEventListener('click',()=>{$('#pmMain').hidden=true;$('#pmAsk').hidden=false});
+$('#pmNo').addEventListener('click',togglePause);
+$('#pmYes').addEventListener('click',gameOff);
+$('#offScreen').addEventListener('click',()=>location.reload());
 
 /* ---------- 소리 ---------- */
 let AC=null,master,eng,siren,esiren=null,muted=false,screamBuf=null,sfxVol=1;
@@ -3211,7 +3247,10 @@ const LINES={
 const line=k=>pick(LINES[k],Math.random);
 const GOAL=CITY.goal;let goalDone=!!(trip&&trip.goal);
 {const r=document.createElement('div');r.className='trRow';const f=$('#b-foot');f.insertAdjacentHTML('afterbegin','<i class="knob"></i><i class="ic car"></i><i class="ic ped"></i>');f.setAttribute('aria-label','Get out / Get in');
- const c=document.createElement('button');c.id='b-shot';c.type='button';c.setAttribute('aria-label','Screenshot');c.innerHTML='<i></i>';r.append(f,c);$('.tr').prepend(r,$('#wx'));c.addEventListener('click',takeShot)}$('#hud').append($('#mpill'));   // 오른쪽 위: 내리기 아이콘, 날씨 / 맨 위 가운데: 미션 한 줄
+ const c=document.createElement('button');c.id='b-shot';c.type='button';c.setAttribute('aria-label','Screenshot');c.innerHTML='<i></i>';r.append(f,c);$('.tr').prepend(r,$('#wx'));c.addEventListener('click',takeShot)}
+{const g=document.createElement('button');g.id='b-set';g.type='button';g.setAttribute('aria-label','Settings');g.innerHTML='<i></i>';
+ g.style.setProperty('--gear','url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>')+'")');
+ $('#wx').after(g);g.addEventListener('click',()=>{if(!paused)togglePause()})}$('#hud').append($('#mpill'));   // 오른쪽 위: 내리기 아이콘, 날씨 / 맨 위 가운데: 미션 한 줄
 // 화면 캡처: 누르는 순간 한 번 더 그려서 바로 읽는다(버퍼 보존 옵션 없이). 안드로이드·PC는 PNG를 바로 내려받아 저장(안드로이드는 사진첩에 보임), 아이폰만 공유 창.
 function takeShot(){
   try{renderer.render(scene,camera);const v=renderer.domElement,W=v.width,H=v.height;
@@ -3450,6 +3489,7 @@ let last=performance.now(),revK=0;
 /* 시작 화면 카메라가 도는 중심 (ENGINE_PLAN 7단계 일부). city.js titleCam:[경도,위도]. 없으면 광장 가운데, 광장도 없으면 지도 가운데 */
 const TITLE_C=CITY.titleCam?LL(CITY.titleCam[0],CITY.titleCam[1]):!TSQ.none?[TSQ.x,TSQ.z]:[(BOX.x0+BOX.x1)/2,(BOX.z0+BOX.z1)/2];
 function frame(now){
+  if(gameIsOff)return;   // 끈 뒤에는 그리기도 멈춘다
   requestAnimationFrame(frame);
   let dt=Math.min(.05,(now-last)/1000);last=now;
   applyEnv(dt);
