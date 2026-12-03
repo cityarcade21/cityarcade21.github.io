@@ -34,6 +34,7 @@ const PARKS=[
 ["YEOKSAM PINE TREE PARK",1066,5205,7598,5314,7922,5617,7814,5501,7503]
 ];
 CX.parks=[];   // 시험용: {name,x,z,big,trees}
+CX.solids=[];  // 걸을 때 막히는 둥근 기둥 [x,z,반지름] (엔진 걷기 충돌. 차는 원래 차도 밖으로 못 나감)
 const inPoly=(P,x,z)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
 function parksInit(X){const THREE=X.THREE;let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
   const [c,x]=X.cnv(256,256);x.fillStyle='#2e5424';x.fillRect(0,0,256,256);
@@ -64,7 +65,7 @@ function parksInit(X){const THREE=X.THREE;let seed=7;const rnd=()=>(seed=(seed*1
   const N=trees.length,trunk=new THREE.InstancedMesh(new THREE.CylinderGeometry(.16,.24,2.6,6).translate(0,1.3,0),new THREE.MeshLambertMaterial({color:0x5a3d26}),N),
     leafA=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1.9,1),new THREE.MeshLambertMaterial({color:0x2a5e2c,emissive:0x040c06,flatShading:true}),N),
     leafB=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1.3,1),new THREE.MeshLambertMaterial({color:0x36703a,emissive:0x040c06,flatShading:true}),N);
-  const o=new THREE.Object3D();trees.forEach(([px,pz,s,r],i)=>{o.position.set(px,0,pz);o.rotation.set(0,r*6.283,0);o.scale.set(s,s,s);o.updateMatrix();trunk.setMatrixAt(i,o.matrix);
+  const o=new THREE.Object3D();trees.forEach(([px,pz,s,r],i)=>{CX.solids.push([px,pz,.3*s]);o.position.set(px,0,pz);o.rotation.set(0,r*6.283,0);o.scale.set(s,s,s);o.updateMatrix();trunk.setMatrixAt(i,o.matrix);
     o.position.set(px,(2.6+1.5)*s,pz);o.scale.set(s,s*.9,s);o.updateMatrix();leafA.setMatrixAt(i,o.matrix);o.position.set(px+.6*s,(2.6+2.9)*s,pz-.4*s);o.scale.set(s,s,s);o.updateMatrix();leafB.setMatrixAt(i,o.matrix)});
   for(const m of [trunk,leafA,leafB]){m.frustumCulled=false;X.scene.add(m)}
   // 소품
@@ -92,11 +93,11 @@ function mediaInit(X){const THREE=X.THREE,M=X.MT,id=M.names.indexOf('Gangnam-dae
   const N=i=>[M.nodes[i*2]/10,M.nodes[i*2+1]/10],at=[];let k=0;
   for(const e of M.edges){if(e[4]!==id||!e[6])continue;const pts=[N(e[0])];for(let i=7;i+1<e.length;i+=2)pts.push([e[i]/10,e[i+1]/10]);pts.push(N(e[1]));
     for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<1)continue;const dx=(b[0]-a[0])/L,dz=(b[1]-a[1])/L;
-      for(let s=8;s<L;s+=22){const px=a[0]+dx*s,pz=a[1]+dz*s;if(Math.hypot(px-sx,pz-sz)>260)continue;
+      for(let s=8;s<L;s+=40){const px=a[0]+dx*s,pz=a[1]+dz*s;if(Math.hypot(px-sx,pz-sz)>260)continue;
         for(const sd of [-1,1]){let t=3;while(t<30&&X.roadD(px-dz*sd*t,pz+dx*sd*t)>-1.4)t+=.5;const qx=px-dz*sd*(t+.4),qz=pz+dx*sd*(t+.4);
-          if(t>=30||X.inBuilding(qx,qz,1)||CX.exits.some(o=>Math.hypot(o.x-qx,o.z-qz)<4)||at.some(o=>Math.hypot(o[0]-qx,o[1]-qz)<12))continue;
+          if(t>=30||X.inBuilding(qx,qz,1)||CX.exits.some(o=>Math.hypot(o.x-qx,o.z-qz)<4)||at.some(o=>Math.hypot(o[0]-qx,o[1]-qz)<20))continue;
           const g=new THREE.Group();g.position.set(qx,0,qz);g.rotation.y=Math.atan2(dx,dz);g.add(new THREE.Mesh(bodyG,body));
-          for(const f of [-1,1]){const q=new THREE.Mesh(scrG,scr[k%3]);q.position.set(0,2.75,f*.26);if(f<0)q.rotation.y=Math.PI;g.add(q)}k++;X.scene.add(g);at.push([qx,qz])}}}}
+          for(const f of [-1,1]){const q=new THREE.Mesh(scrG,scr[k%3]);q.position.set(0,2.75,f*.26);if(f<0)q.rotation.y=Math.PI;g.add(q)}k++;X.scene.add(g);at.push([qx,qz]);CX.solids.push([qx,qz,.45])}}}}
   window.__media=at}
 
 // ---------- 명소 모양 (city.js landmarks의 shape) ----------
