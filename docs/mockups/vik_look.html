@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>비크 화면 시안</title>
+<style>
+body{margin:0;background:#1b1d22;color:#e8e8ea;font:15px/1.5 -apple-system,"Noto Sans KR",sans-serif}
+h1{font-size:18px;margin:16px}
+p.lead{margin:0 16px 8px;color:#b9bcc4;font-size:14px}
+.row{display:flex;gap:16px;padding:12px 16px;flex-wrap:wrap}
+.cell{width:390px;max-width:100%}
+.cap{font-size:14px;margin:8px 2px 0;color:#cfd2d8}
+.cap b{color:#ffd23f}
+svg{display:block;border-radius:22px;background:#000;width:100%;height:auto}
+</style></head><body>
+<h1>비크(아이슬란드) 화면 시안 (휴대폰 세로 390×844, 그림)</h1>
+<p class="lead">세 안 모두 같은 마을, 같은 길입니다. 시간대와 날씨만 다르게 해서 "지금 그곳 그대로"를 어떻게 보여 줄지 비교합니다.</p>
+<div class="row"><div class="cell" id="f1"></div><div class="cell" id="f2"></div><div class="cell" id="f3"></div></div>
+<script>
+const W=390,H=844,HZ=372;
+const R=(a,b,s)=>{let x=Math.sin(s*999.1)*43758.5;return a+(x-Math.floor(x))*(b-a)};
+
+// 도로: 소실점(vx,HZ)로 모이는 사다리꼴
+function road(vx,col,line,edge){
+  let s=`<polygon points="${vx-6},${HZ} ${vx+6},${HZ} 380,${H} 10,${H}" fill="${col}"/>`;
+  for(let i=0;i<14;i++){const t0=Math.pow(i/14,2),t1=Math.pow((i+.45)/14,2);
+    const y0=HZ+(H-HZ)*t0,y1=HZ+(H-HZ)*t1,x0=vx+(195-vx)*t0,x1=vx+(195-vx)*t1,w0=.5+5*t0,w1=.5+5*t1;
+    s+=`<polygon points="${x0-w0},${y0} ${x0+w0},${y0} ${x1+w1},${y1} ${x1-w1},${y1}" fill="${line}"/>`}
+  s+=`<line x1="${vx-5}" y1="${HZ}" x2="22" y2="${H}" stroke="${edge}" stroke-width="3"/><line x1="${vx+5}" y1="${HZ}" x2="368" y2="${H}" stroke="${edge}" stroke-width="3"/>`;
+  return s}
+// 아이슬란드 길가 노란 반사봉
+function poles(vx,lit){let s='';for(let i=1;i<9;i++){const t=Math.pow(i/9,2.2),y=HZ+(H-HZ)*t,h=4+70*t,w=1+5*t;
+  for(const sd of[-1,1]){const x=vx+(195-vx)*t+sd*(8+200*t);
+    s+=`<rect x="${x-w/2}" y="${y-h}" width="${w}" height="${h}" fill="${lit?'#e8d24a':'#d9c64a'}"/><rect x="${x-w/2}" y="${y-h}" width="${w}" height="${h*.18}" fill="#111"/>`}}return s}
+function hud(spd,extra){return `<rect x="12" y="44" width="120" height="34" rx="10" fill="#000a"/><text x="24" y="67" fill="#fff" font-size="15" font-weight="700" font-family="Arial">${spd} km/h</text>
+<circle cx="330" cy="100" r="48" fill="#111c" stroke="#fff6" stroke-width="2"/><circle cx="330" cy="100" r="4" fill="#ffd23f"/>
+<rect x="18" y="770" width="76" height="56" rx="14" fill="#fff2"/><rect x="296" y="770" width="76" height="56" rx="14" fill="#fff2"/>${extra||''}`}
+function chip(x,y,t,c){return `<rect x="${x}" y="${y}" width="${t.length*7.6+18}" height="26" rx="13" fill="#000a" stroke="${c}66"/><text x="${x+9}" y="${y+17}" fill="${c}" font-size="12.5" font-weight="800" font-family="Arial">${t}</text>`}
+function car(lights){return `${lights?'<polygon points="150,790 240,790 300,520 90,520" fill="#fff6c8" opacity=".10"/>':''}<path d="M150 790 L240 790 L262 838 L128 838 Z" fill="#c8202a"/><rect x="160" y="770" width="70" height="26" rx="8" fill="#e33"/><rect x="168" y="774" width="54" height="14" rx="4" fill="#223"/>`}
+function frame(id,svg,cap){document.getElementById(id).innerHTML=`<svg viewBox="0 0 ${W} ${H}">${svg}</svg><div class="cap">${cap}</div>`}
+function stars(n,seed){let s='';for(let i=0;i<n;i++)s+=`<circle cx="${R(0,W,seed+i)}" cy="${R(0,HZ-40,seed+i+.5)}" r="${R(.4,1.3,seed+i+.7)}" fill="#fff" opacity="${R(.3,.9,seed+i+.9)}"/>`;return s}
+// 레이니스드랑아르: 바다 위 검은 기둥 바위 셋
+function stacks(x,y,k,col){return `<path d="M${x} ${y} l${4*k} ${-38*k} l${5*k} ${-8*k} l${4*k} ${10*k} l${3*k} ${36*k} Z" fill="${col}"/><path d="M${x+20*k} ${y} l${3*k} ${-26*k} l${5*k} ${-4*k} l${3*k} ${30*k} Z" fill="${col}"/><path d="M${x+36*k} ${y} l${2*k} ${-16*k} l${4*k} ${-2*k} l${2*k} ${18*k} Z" fill="${col}"/>`}
+// 언덕 위 빨간 지붕 흰 교회
+function church(x,y,k,wall,roof,win){return `<rect x="${x}" y="${y-14*k}" width="${26*k}" height="${14*k}" fill="${wall}"/><polygon points="${x-2*k},${y-14*k} ${x+13*k},${y-24*k} ${x+28*k},${y-14*k}" fill="${roof}"/>
+<rect x="${x+20*k}" y="${y-30*k}" width="${8*k}" height="${16*k}" fill="${wall}"/><polygon points="${x+19*k},${y-30*k} ${x+24*k},${y-42*k} ${x+29*k},${y-30*k}" fill="${roof}"/>
+${win?`<rect x="${x+5*k}" y="${y-10*k}" width="${3*k}" height="${5*k}" fill="${win}"/><rect x="${x+12*k}" y="${y-10*k}" width="${3*k}" height="${5*k}" fill="${win}"/>`:''}`}
+function house(x,y,w,h,wall,roof,win){return `<rect x="${x}" y="${y-h}" width="${w}" height="${h}" fill="${wall}"/><polygon points="${x-2},${y-h} ${x+w/2},${y-h-h*.6} ${x+w+2},${y-h}" fill="${roof}"/>${win?`<rect x="${x+w*.3}" y="${y-h*.6}" width="${w*.18}" height="${h*.3}" fill="${win}"/>`:''}`}
+function sheep(x,y,k,c){return `<ellipse cx="${x}" cy="${y}" rx="${9*k}" ry="${6*k}" fill="${c}"/><circle cx="${x+9*k}" cy="${y-3*k}" r="${3.4*k}" fill="#2a2a2a"/><rect x="${x-5*k}" y="${y+4*k}" width="${1.6*k}" height="${6*k}" fill="#2a2a2a"/><rect x="${x+4*k}" y="${y+4*k}" width="${1.6*k}" height="${6*k}" fill="#2a2a2a"/>`}
+
+// ---------- A. 밤 + 오로라 (해안 쪽 1번 도로) ----------
+{let s=`<defs><linearGradient id="skyA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#030712"/><stop offset="1" stop-color="#0c1a2a"/></linearGradient>
+<linearGradient id="aur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cffb0" stop-opacity="0"/><stop offset=".55" stop-color="#5dffa0" stop-opacity=".55"/><stop offset="1" stop-color="#b06cff" stop-opacity=".0"/></linearGradient>
+<filter id="blur"><feGaussianBlur stdDeviation="6"/></filter></defs>
+<rect width="${W}" height="${HZ+2}" fill="url(#skyA)"/>${stars(90,1)}
+<g filter="url(#blur)" opacity=".95"><path d="M-20 210 C 60 120, 120 250, 200 150 S 330 90, 420 170 L 420 250 C 330 170, 260 260, 200 220 S 60 190, -20 290 Z" fill="url(#aur)"/>
+<path d="M40 120 C 110 60, 180 160, 260 90 S 360 70, 420 110 L 420 150 C 350 120, 290 190, 240 150 S 120 110, 40 190 Z" fill="url(#aur)" opacity=".6"/></g>`;
+ // 빙하 실루엣(멀리)
+ s+=`<path d="M0 ${HZ} L0 330 C 60 312, 120 300, 190 306 S 300 318, 390 300 L390 ${HZ} Z" fill="#1a2433"/><path d="M60 318 C 120 302, 190 300, 260 308" stroke="#9fb6cc" stroke-opacity=".35" stroke-width="3" fill="none"/>`;
+ // 왼쪽: 언덕과 마을 불빛, 교회
+ s+=`<path d="M0 ${HZ} L0 336 C 30 330, 70 338, 120 352 L150 ${HZ} Z" fill="#0b0f16"/>`+church(56,336,1,'#dfe4ea','#a32b2b','#ffd77a');
+ for(let i=0;i<9;i++)s+=`<circle cx="${R(10,140,i+20)}" cy="${R(348,368,i+30)}" r="1.6" fill="#ffcf6a"/>`;
+ // 오른쪽: 바다 + 검은 모래 + 흰 파도 + 기둥 바위
+ s+=`<polygon points="200,${HZ} 390,${HZ} 390,${HZ+40}" fill="#0d1622"/>`+stacks(300,HZ+2,1.1,'#05070a');
+ s+=`<rect x="0" y="${HZ}" width="${W}" height="${H-HZ}" fill="#07090c"/>`;
+ s+=`<polygon points="215,${HZ+6} 390,${HZ+26} 390,${HZ+120}" fill="#0a0d12"/>`;
+ for(let i=0;i<5;i++){const y=HZ+14+i*i*6;s+=`<path d="M${230+i*12} ${y} q ${40+i*10} -4 ${80+i*20} ${6+i*4}" stroke="#e9f3ff" stroke-opacity="${.55-i*.07}" stroke-width="${1.4+i*.6}" fill="none"/>`}
+ s+=road(198,'#16181c','#d8d8d8','#3a3d44')+poles(198,true)+car(true);
+ s+=hud(64,chip(12,90,'AURORA  KP 5','#7cffb0')+chip(12,122,'23:40  -3°C','#cfe3ff')+chip(12,154,'WIND 9 m/s','#cfe3ff'));
+ frame('f1',s,'<b>A. 밤 + 오로라</b>: 12월 비크는 오후 4시면 어두워져서 접속 대부분이 이 화면일 거예요. 하늘의 초록 커튼이 주인공이고, 왼쪽 언덕에 불 켜진 교회와 마을, 오른쪽에 검은 해변·흰 파도·기둥 바위가 보여요. 왼쪽 위 작은 칸에 실시간 오로라 지수·시각·기온·바람을 띄워요(값은 예시).<br>좋은 점: 첫 화면만 봐도 다른 도시와 확 달라요. 걸리는 점: 실제 오로라 지수가 낮은 날(대부분)엔 하늘이 깜깜해서 심심할 수 있어요.')}
+
+// ---------- B. 짧은 낮 (마을 들어가는 길, 양 떼) ----------
+{let s=`<defs><linearGradient id="skyB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d7fa8"/><stop offset=".7" stop-color="#e8b8a0"/><stop offset="1" stop-color="#f6d6b0"/></linearGradient></defs>
+<rect width="${W}" height="${HZ+2}" fill="url(#skyB)"/><circle cx="300" cy="${HZ-18}" r="16" fill="#ffe2a8"/>`;
+ // 빙하
+ s+=`<path d="M0 ${HZ} L0 300 C 70 270, 150 262, 220 270 S 330 286, 390 276 L390 ${HZ} Z" fill="#aeb9c6"/><path d="M0 300 C 70 270, 150 262, 220 270 S 330 286, 390 276 L390 292 C 320 300, 230 286, 160 284 S 60 300, 0 316 Z" fill="#f3f6fa"/>`;
+ // 녹색 절벽 언덕(레이니스퓌아틀)
+ s+=`<path d="M0 ${HZ} L0 312 C 40 300, 90 296, 130 318 L170 ${HZ} Z" fill="#4f6b3c"/><path d="M0 330 l130 -4" stroke="#3a4f2b" stroke-width="2"/>`;
+ s+=`<path d="M230 ${HZ} C 260 340, 300 330, 340 334 L390 330 L390 ${HZ} Z" fill="#5e7a45"/>`;
+ s+=church(268,336,1.15,'#f4f4f2','#b8322c');
+ for(const[x,w,h,c,r]of[[190,18,12,'#e8e2d6','#3a4a5c'],[214,22,14,'#f2c64a','#5a3a2a'],[300,20,12,'#e8e2d6','#a33'],[330,24,13,'#8fb0c8','#333'],[360,20,11,'#e8e2d6','#3a4a5c']])s+=house(x,HZ,w,h,c,r);
+ s+=`<rect x="0" y="${HZ}" width="${W}" height="${H-HZ}" fill="#6f7f4e"/><polygon points="0,${HZ} 120,${HZ} 0,${HZ+90}" fill="#7d8c58"/>`;
+ s+=road(196,'#3b3d42','#f2f2f2','#c9c9c9')+poles(196,false);
+ // 양 떼가 길을 건넘
+ s+=sheep(170,470,1.3,'#f3f1ea')+sheep(205,478,1.4,'#e9e6dc')+sheep(238,468,1.25,'#f6f4ee')+sheep(262,486,1.5,'#2d2a28')+sheep(122,482,1.4,'#f3f1ea');
+ // 표지판
+ s+=`<rect x="300" y="400" width="4" height="60" fill="#555"/><rect x="262" y="384" width="80" height="34" rx="4" fill="#f7f7f2" stroke="#222" stroke-width="2"/><text x="270" y="400" font-size="11" font-weight="800" font-family="Arial" fill="#111">Vík í Mýrdal</text><text x="270" y="413" font-size="10" font-family="Arial" fill="#111">Reynisfjara 9</text>`;
+ s+=car(false)+hud(28,chip(12,90,'13:10  SUNSET 15:42','#fff')+chip(12,122,'2°C  CLOUDY','#fff')+`<rect x="45" y="560" width="300" height="40" rx="12" fill="#000b"/><text x="195" y="586" text-anchor="middle" fill="#ffd23f" font-size="15" font-weight="800" font-family="Arial">SHEEP CROSSING · SLOW DOWN</text>`);
+ frame('f2',s,'<b>B. 짧은 낮 + 양 떼</b>: 해가 낮게 떠 하늘이 하루 종일 분홍빛이에요. 뒤로 흰 빙하, 왼쪽에 초록 절벽 언덕, 오른쪽 언덕 위에 빨간 지붕 교회, 길가엔 아이슬란드식 노란 반사봉이 서 있어요. 가끔 양 떼가 길을 건너서 멈춰야 해요. 왼쪽 위에는 지금 시각과 해 지는 시각을 보여 줘요.<br>좋은 점: 밝아서 지형이 잘 보이고, 양 떼가 작은 할 일이 돼요. 걸리는 점: 12월엔 이 화면을 볼 수 있는 시간이 하루 4~5시간뿐이에요. 표지판의 í·ý 같은 글자가 게임 글꼴에 나오는지 확인해야 해요.')}
+
+// ---------- C. 비바람 밤 (헤드라이트만) ----------
+{let s=`<rect width="${W}" height="${HZ+2}" fill="#0a0d12"/><path d="M0 ${HZ} L0 322 C 80 310, 160 316, 230 312 S 340 320, 390 314 L390 ${HZ} Z" fill="#11161d"/>`;
+ s+=church(70,346,.9,'#59606a','#4a1e1e','#ffd77a');
+ for(let i=0;i<6;i++)s+=`<circle cx="${R(20,150,i+50)}" cy="${R(352,368,i+60)}" r="1.5" fill="#ffcf6a" opacity=".7"/>`;
+ s+=stacks(310,HZ+1,1,'#05070a');
+ s+=`<rect x="0" y="${HZ}" width="${W}" height="${H-HZ}" fill="#050607"/>`;
+ s+=road(200,'#141619','#8a8a8a','#24272c')+poles(200,true)+car(true);
+ // 젖은 길 반사
+ s+=`<polygon points="170,520 220,520 236,760 154,760" fill="#ffefb0" opacity=".08"/>`;
+ // 비 (바람에 기울어짐)
+ for(let i=0;i<170;i++){const x=R(-40,W,i+80),y=R(0,H,i+81),l=R(10,22,i+82);s+=`<line x1="${x}" y1="${y}" x2="${x+l*.55}" y2="${y+l}" stroke="#bcd3e8" stroke-opacity="${R(.15,.45,i+83)}" stroke-width="1"/>`}
+ // 앞유리 물방울
+ for(let i=0;i<26;i++)s+=`<circle cx="${R(20,370,i+200)}" cy="${R(120,700,i+201)}" r="${R(2,5,i+202)}" fill="#cfe3ff" opacity=".18"/>`;
+ s+=`<rect x="56" y="200" width="278" height="64" rx="14" fill="#000c" stroke="#ff9f43"/><text x="74" y="226" fill="#ff9f43" font-size="15" font-weight="800" font-family="Arial">STRONG WIND  21 m/s</text><text x="74" y="248" fill="#e6e6e6" font-size="12.5" font-family="Arial">Car drifts left · hold the wheel</text>`;
+ s+=hud(46,chip(12,90,'18:05  -1°C','#cfe3ff')+chip(12,122,'RAIN  WIND 21 m/s','#ff9f43'));
+ frame('f3',s,'<b>C. 비바람 밤</b>: 비크에 흔한 날씨예요. 헤드라이트와 노란 반사봉만 보이고, 비가 바람 방향으로 기울어 내려요. 실시간 바람이 셀 때 위쪽에 주의 칸이 뜨고, 차가 옆으로 조금씩 밀리게 할 수 있어요.<br>좋은 점: "지금 그곳 날씨 그대로"가 가장 강하게 느껴지고, 바람이 직접 운전에 영향을 줘요. 걸리는 점: 화면이 어두워 휴대폰에서 답답할 수 있고, 밀림이 세면 짜증 날 수 있어서 약하게 잡아야 해요.')}
+</script></body></html>
