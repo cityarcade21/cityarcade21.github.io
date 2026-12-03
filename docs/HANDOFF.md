@@ -5,7 +5,7 @@
 ## 지금 상태
 
 - 실행 주소: https://cityarcade21.github.io/ (2026-12-03에 trimarrai/nightdrive에서 옮김. 저장소 cityarcade21/cityarcade21.github.io. 예전 주소 trimarrai.github.io/nightdrive/와 /nightdrive/paris/는 새 주소로 넘겨 준다. 넘겨 주는 페이지는 새 저장소를 만들지 않고 사용자의 기존 사이트 저장소 trimarrai/trimarrai.github.io의 nightdrive/ 폴더에 두었다(새 저장소는 비공개로만 만들 수 있어 무료 Pages가 안 되므로). 예전 주소에 저장된 돈은 넘어가지 않는다)
-- 버전 표기: MANHATTAN · PROTOTYPE 0.72 (숫자는 index.html의 `VERSION`, 앞의 도시 이름은 city.js의 `label`) (시작 화면 맨 아래 작은 글씨 `#ver`, 지도 출처 옆. 앞의 MANHATTAN은 지금 도시 이름)
+- 버전 표기: MANHATTAN · PROTOTYPE 0.74 (숫자는 index.html의 `VERSION`, 앞의 도시 이름은 city.js의 `label`) (시작 화면 맨 아래 작은 글씨 `#ver`, 지도 출처 옆. 앞의 MANHATTAN은 지금 도시 이름)
 - 배포는 "배포" 세션이 전담한다(2026-12-03, 사용자 요청. 처음엔 맨해튼 세션이었으나 바꿈. 여러 세션이 동시에 main에 올려 부딪치지 않게). 다른 세션은 작업 브랜치에 올리고 배포 세션에 넘긴다. 맨해튼 세션도 이제 main에 올리지 않는다. 다른 세션에서 배포 요청이 오면 사용자 승인 없이 배포한다(2026-12-03, 사용자 요청). 여러 요청이 겹치면 충돌 없게 합쳐서 올리고, 문제가 생길 때만 사용자에게 말한다. 저장소를 옮긴 뒤 새 배포 세션은 제목 "배포"인 세션이다(session_01CejgdBMB12DMDaFzW4JBMx). 작업 브랜치에 올린 뒤 그 세션에 브랜치 이름, 커밋 번호, 확인할 항목을 보낸다
 - 버전 번호는 배포 세션만 붙인다(2026-12-03, 사용자 요청. 세션마다 따로 올리다 0.31이 겹친 일이 있었음). 다른 세션은 작업 브랜치에서 버전 표기(index.html의 `VERSION`과 시작 화면 eyebrow)를 바꾸지 않고, 개선 기록에도 번호 없이 적어 넘긴다. 배포 세션이 main에 올릴 때 다음 번호를 붙인다
 - 배포 요청 전에 main을 먼저 합친다(2026-12-03, 사용자 요청. 이미 배포된 커밋을 다시 요청하는 일이 있었음). 요청 직전에 `git fetch origin main`으로 최신 main을 작업 브랜치에 합치고, 합친 커밋 번호를 보낸다. 배포 세션은 요청 커밋과 main의 차이가 버전 표기뿐이면 다시 배포하지 않고 "이미 배포됨"으로 답한다
@@ -103,6 +103,8 @@
 - 회사 로고 화면(2026-12-03 사용자 요청, 시안 3 변형): 처음 열 때 #splash에 굵은 도트 글자 ECONOPOLE이 한 글자씩 튀어나오고 PRESENTS가 찍힌다. 장면 준비(window.__cityReady) 뒤 20장면 그리고 최소 4초 지나면 사라진다(최대 24초). 0.65에서 글자를 절반 크기로(CSS zoom:.5), 로딩 막대를 8초로(사용자 승인, 시안 docs/mockups/splash_logo_size.html). 글자·로딩 막대는 CSS 애니메이션이라 무거운 로딩 중에도 움직인다. ?go=1(도시 바꾸기)에는 안 띄운다
 - 끼임 풀기(2026-12-03 사용자 요청): 가스·후진을 누르는데 1.2초 넘게 속도 1.5 아래면, 5.5m 안 일반 차·주차 차를 1.5초 동안 통과(ghost)해 빠져나간다. 경찰차는 그대로 부딪힌다
 - 설정 메뉴(2026-12-03 사용자 승인, 시안 2 + 확인): 온도 아래 톱니(#b-set)나 P·ESC로 일시정지 메뉴(#paused): Resume / Sound / How to play / Game off. Game off는 'Turn off the game?' 확인 뒤 저장하고 소리 닫고 전체화면 풀고 window.close()를 시도, 안 닫히면(대부분 브라우저) 그리기를 멈춘 검은 GAME OFF 화면(누르면 다시 켜짐=새로 고침). 첫 화면으로 가는 게 아니라 '끄기'(사용자 요청)
+- 핸들(2026-12-03 사용자 승인): 세로 화면 #steer 높이 150px(핸들 지름 176px, 전보다 20% 큼), margin-left calc(2vw - 16px). 속도계 bottom sb+166px
+- 도시 바꾸기 로딩(2026-12-03 사용자 요청): 다른 도시 GO → 현재 페이지에서 #loading을 먼저 띄우고 이동. 새 페이지(?go=1)는 #splash 스크립트가 html.go1을 붙여 #title을 숨기고 #loading을 처음부터 보인다(#ldCity는 ?city=로). go=1 처리에서 showLoading 뒤 go1을 뗀다
 - 창문 불빛(2026-12-03 사용자 요청): 노란 불(WARM)과 흰 불(WHITE) 위주. 하늘색·분홍(COOL) 건물은 cityMats 6종 중 1종만, 섞인 색(MIX)은 8칸 중 하늘색 1칸
 
 ## 남은 할 일 (사용자가 아직 고르지 않은 것)
