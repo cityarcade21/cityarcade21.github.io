@@ -2402,7 +2402,7 @@ function pedHitBy(q,c,me){ // 차에 치였다
   if(!traffic.some(t=>t.kind==='ambulance'&&t.goal))spawnSpecial('ambulance',[q.x,q.z]);
 }
 let fightT=25,fightA=-1;
-function sfxNear(type,q){const d=Math.hypot(q.x-act.x,q.z-act.z);if(d<45&&(!q.snd||elapsed-q.snd>1.2)){q.snd=elapsed;sfx(type)}}
+function sfxNear(type,q){const d=Math.hypot(q.x-act.x,q.z-act.z);if(d<45&&(!q.snd||elapsed-q.snd>1.2)){q.snd=elapsed;sfxVol=clamp(1-d/50,.15,1);sfx(type);sfxVol=1}}   // 멀수록 작게
 // 차가 빠르게 다가오면 위험: 차 진행 방향 앞 14m, 옆 3m 안
 const _dq={d:0,nx:0,nz:0,e:null};
 function dangerFor(q,cars){if(roadDepth(DRIVE_Q,q.x,q.z,_dq).d<-.4)return false;   // 보도 위 사람은 차에 치일 일이 없다
@@ -2713,10 +2713,12 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&!
 function togglePause(){if(!running)return;paused=!paused;$('#paused').hidden=!paused;if(AC){paused?AC.suspend():AC.resume()}}
 
 /* ---------- 소리 ---------- */
-let AC=null,master,eng,siren,esiren=null,muted=false;
+let AC=null,master,eng,siren,esiren=null,muted=false,screamBuf=null,sfxVol=1;
 function initAudio(){
   try{
-    AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.55;master.connect(AC.destination);
+    AC=new (window.AudioContext||window.webkitAudioContext)();
+    fetch('sfx/scream.mp3').then(r=>r.arrayBuffer()).then(b=>AC.decodeAudioData(b)).then(b=>{screamBuf=b}).catch(()=>{});   // 녹음을 못 받으면 합성음으로
+    master=AC.createGain();master.gain.value=.55;master.connect(AC.destination);
     const o1=AC.createOscillator(),o2=AC.createOscillator(),f=AC.createBiquadFilter(),gn=AC.createGain();
     o1.type='sawtooth';o2.type='square';f.type='lowpass';f.frequency.value=500;gn.gain.value=.05;
     o1.connect(f);o2.connect(f);f.connect(gn);gn.connect(master);o1.start();o2.start();eng={o1,o2,f,gn};
@@ -2729,6 +2731,8 @@ function initAudio(){
 function toggleSound(){muted=!muted;$('#b-sound span').textContent=muted?'Sound on':'Sound off';if(master)master.gain.setTargetAtTime(muted?0:.55,AC.currentTime,.05)}
 function sfx(type){
   if(!AC)return;const t=AC.currentTime;
+  if(type==='scream'&&screamBuf){   // 비명: 실제 녹음(CC0). 매번 높낮이를 조금씩 바꾼다
+    const s=AC.createBufferSource(),gn=AC.createGain();s.buffer=screamBuf;s.playbackRate.value=rf(.88,1.12);gn.gain.value=.35*(sfxVol??1);s.connect(gn);gn.connect(master);s.start();return}
   if(type==='scream'||type==='shout'){   // 사람 소리: 비명(높게 떨며 내려감), 고함(낮고 짧게)
     const o=AC.createOscillator(),o2=AC.createOscillator(),f=AC.createBiquadFilter(),gn=AC.createGain(),lfo=AC.createOscillator(),lg=AC.createGain();
     const sc=type==='scream',f0=sc?rf(900,1250):rf(220,320),len=sc?rf(.55,.8):.28;o.type='sawtooth';o2.type='square';f.type='bandpass';f.frequency.value=sc?1900:900;f.Q.value=2.2;
