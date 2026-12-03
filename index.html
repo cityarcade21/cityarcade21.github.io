@@ -1393,7 +1393,7 @@ function applyEnv(dt){
   if(GROUND.road){GROUND.road.color.setHex(wet?0x8a8ca0:0xffffff);GROUND.road.emissive.setHex(sn?0x55586a:0);GROUND.walk.color.setHex(wet?0xa8a8bc:0xffffff);GROUND.walk.emissive.setHex(sn?0x70748a:0);GROUND.grass.emissive.setHex(sn?0x8a909c:0x061008)}   // 젖은 길은 어둡게, 눈 오면 하얗게
   if(key!==ENV.key){ENV.key=key;SKY.paint(k)}
   const hh=Math.floor(h),mm=Math.floor((h-hh)*60),ap=hh<12?'AM':'PM',h12=hh%12||12;
-  {const t=`${h12}:${String(mm).padStart(2,'0')} ${ap} ${CITY.clock}`,w=`<em>${WX_ICON[ENV.wx]||''}</em>${ENV.temp!==null?Math.round(ENV.temp)+'°C':''}`,html=`<span>${t}</span><span class="w">${w}</span>`;
+  {const t=`${h12}:${String(mm).padStart(2,'0')} ${ap} ${CITY.clock}`,w=`<em>${ENV.wx==='clear'&&(hh>=19||hh<6)?'☾':WX_ICON[ENV.wx]||''}</em>${ENV.temp!==null?Math.round(ENV.temp)+'°C':''}`,html=`<span>${t}</span><span class="w">${w}</span>`;
    if(html!==ENV.html){ENV.html=html;$('#wx').innerHTML=html}}   // 첫 줄 시간, 둘째 줄 날씨 아이콘과 온도
 }
 
