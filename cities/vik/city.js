@@ -18,7 +18,7 @@ window.CITY={
   billboards:['VÍK','OPEN','CAFE','WOOL'],
   places:['Reynisfjara beach','the church on the hill','the wool shop','a farm in Reynishverfi','the lava show','the campsite','the gas station','a guesthouse','the black sand beach','the swimming pool'],
   style:{
-    street:'blue',lights:'bar',subway:false,tanks:false,neonCount:0,shopReach:4,peds:14,windRain:true,
+    street:'blue',lights:'bar',subway:false,tanks:false,neonCount:0,shopReach:4,peds:14,traffic:14,windRain:true,
     miniPx:.3,                    // 지도가 넓어서(5.2km × 6.5km) 미니맵 원본 그림을 반으로(휴대폰 메모리)
     crowd:{lon:-19.0090,lat:63.4185,r:120},
     beam:[2.4,40],

@@ -1267,7 +1267,7 @@ let neonLeft=STY.neonCount!=null?STY.neonCount:70;   // 네온 간판 수 style.
       for(const [q,y,uu] of v){W.p.push(q[0],y,q[1]);W.n.push(nx,0,nz);W.u.push(uu,y/48)}
       u0=u1;
       // 도로 쪽 면이면 1층 상점과 차양
-      if(L>=5&&h>=6){const mx=(a[0]+c[0])/2,mz=(a[1]+c[1])/2;
+      if(L>=5&&h>=6&&!b.noShop){const mx=(a[0]+c[0])/2,mz=(a[1]+c[1])/2;   // b.noShop: 도시 전용 코드가 상점을 붙이지 않게 한 건물(비크 시골 창고)
         if(STY.shopReach?facesRoadUpTo(mx,mz,nx,nz,STY.shopReach):facesRoad(mx,mz,nx,nz,7)){
           const fw=L*.96,ns=Math.max(1,Math.round(fw/8.5)),sw=fw/ns,k0=Math.floor(R()*SHOP_N);SPILL.push([mx,mz,nx,nz,fw]);   // 밤에 상점 불빛이 보도에 번지는 자리
           for(let q=0;q<ns;q++){const k=R()<.25?k0:Math.floor(R()*SHOP_N),off=-fw/2+sw*(q+.5);placeOnFace(new THREE.Mesh(shopGeo(sw,k),shopAtlas),mx+nz*off,mz-nx*off,nx,nz,.07,1.85)}
@@ -2707,9 +2707,11 @@ const CLOTH=[0xd8d2c8,0x2a2a32,0xb02a3a,0x24418f,0x1f6b4a,0xd08a1f,0x7a2a8a,0xe8
 // 보도에서 걷는 구간: 교차로 쪽 끝은 가로지르는 길 폭만큼 비워 둔다(모퉁이까지)
 for(const e of EDGES){const m=n=>{let w=0;for(const o of NODES[n].e)if(o!==e)w=Math.max(w,o.hw);return w?w+1.6:0};e.pa=Math.min(e.len*.45,m(e.a));e.pb=Math.min(e.len*.45,m(e.b))}
 function pedOffset(e,side){for(const extra of [2.4,1.6,3.2,1.1]){const o=side*(e.hw+extra),p=edgeAt(e,e.len/2);if(!inBuilding(p.x-p.dz*o,p.z+p.dx*o,.35))return o}return side*(e.hw+1.1)}
+function placeAt(q,e,s,o,p,side){Object.assign(q,{e,s,dir:Math.random()<.5?-1:1,off:o,toff:o,x:p.x-p.dz*o,z:p.z+p.dx*o,state:'walk',t:0,fall:0,vx:0,vz:0})}   // 마을 쪽 길에 세운다(멀면 다음에 다시 자리를 찾는다)
 function placePed(q,near){
   for(let k=0;k<40;k++){const e=TS_EDGES.length&&Math.random()<.35?pick(TS_EDGES,Math.random):randEdge(),s=e.pa+Math.random()*Math.max(0,e.len-e.pa-e.pb),side=Math.random()<.5?-1:1,o=pedOffset(e,side),p=edgeAt(e,s),x=p.x-p.dz*o,z=p.z+p.dx*o,d=Math.hypot(x-act.x,z-act.z);
-    if((near?d<95:(d>40&&d<105))&&!inBuilding(x,z,.3)||k===39){Object.assign(q,{e,s,dir:Math.random()<.5?-1:1,off:o,toff:o,x,z,state:'walk',t:0,fall:0,vx:0,vz:0});return}}
+    const ok=!CX.pedOK||CX.pedOK(x,z);   // pedOK: 도시 전용 걷는 곳 제한(비크: 마을 안만)
+    if((near?d<95:(d>40&&d<105))&&!inBuilding(x,z,.3)&&ok||k===39){if(!ok&&TS_EDGES.length){const e2=pick(TS_EDGES,Math.random),p2=edgeAt(e2,e2.len/2);return placeAt(q,e2,e2.len/2,pedOffset(e2,side),p2,side)}Object.assign(q,{e,s,dir:Math.random()<.5?-1:1,off:o,toff:o,x,z,state:'walk',t:0,fall:0,vx:0,vz:0});return}}
 }
 function initPeds(){for(let i=0;i<PED_N;i++){const q={i,sp:rf(1.1,1.7),ph:Math.random()*6,attn:Math.random()<.94,h:0};placePed(q,true);peds.push(q);
   PED.torso.setColorAt(i,new THREE.Color(pick(CLOTH,Math.random)));PED.armL.setColorAt(i,new THREE.Color(PED.torso.instanceColor?pick(CLOTH,Math.random):0xffffff));
@@ -3578,7 +3580,7 @@ function boot(data){
    if(!e7)e7=DEDGES.filter(e=>e.name==='7 AVE').sort((a,b)=>Math.abs(edgeAt(a,a.len/2).z-(TSQ.z0-120))-Math.abs(edgeAt(b,b.len/2).z-(TSQ.z0-120)))[0]||DEDGES[0];   // 타임스스퀘어 북쪽 7번가, 남쪽(타임스스퀘어)을 보고
    const p=edgeAt(e7,e7.len/2);placeOnEdge(player,e7,p.dz>0?1:-1,e7.len/2);player.vx=player.vz=0}
   syncMesh(player,true);
-  for(let k=0;k<44;k++)spawnTraffic();
+  for(let k=0;k<(STY.traffic||44);k++)spawnTraffic();   // style.traffic: 다른 차 수(비크는 적게)
   setupStalls();initPeds();
   for(let k=0;k<14;k++)spawnPickup(true);
   for(const sx of [-.55,.55]){const f=new THREE.Sprite(new THREE.SpriteMaterial({map:texGlow,color:0x66d8ff,transparent:true,opacity:.95,depthWrite:false,blending:THREE.AdditiveBlending}));f.position.set(sx,.42,-2.75);f.visible=false;player.parts.inner.add(f);(player.parts.flames=player.parts.flames||[]).push(f)}

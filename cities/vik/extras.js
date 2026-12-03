@@ -212,8 +212,8 @@ CX.building=(b,X)=>{if(!HB)return false;const P=b.pts;let cx=0,cz=0;for(const q 
   for(const [lo,la,id,mh] of CHURCHES){const [x,z]=X.LL(lo,la);if(Math.hypot(cx-x,cz-z)<14){const R=rectOf(P),y=tH(cx,cz)+mh,top=church(R,y,X);
     CX.churches.push({id,x:cx,z:cz,y,top,mound:{x:R.c[0],z:R.c[1],r:Math.hypot(R.L,R.Wd)/2+1.5,h:mh,base:tH(cx,cz)}});return true}}
   let A=0;for(let i=0;i<P.length;i++){const a=P[i],c=P[(i+1)%P.length];A+=a[0]*c[1]-c[0]*a[1]}A=Math.abs(A)/2;
-  if(A>1400||b.h>16)return false;   // 큰 건물(호텔·창고)은 엔진 평지붕
-  const R=rectOf(P);if(R.Wd<2.5)return false;
+  if(A>1400||b.h>16){if(Math.hypot(cx,cz)>TOWN_R)b.noShop=true;return false}   // 큰 건물(호텔·창고)은 엔진 평지붕. 마을 밖 창고엔 상점 간판을 안 붙인다
+  const R=rectOf(P);if(R.Wd<2.5){if(Math.hypot(cx,cz)>TOWN_R)b.noShop=true;return false}
   const r=Math.abs(Math.sin(cx*12.9898+cz*78.233)*43758.5453)%1,r2=Math.abs(Math.sin(cx*39.3468+cz*11.135)*24634.6345)%1;
   const hw=Math.max(2.8,Math.min(7.5,b.h-1.8)),rh=Math.min(4.2,R.Wd*(A>500?.14:.36));
   gable(R,0,hw,rh,_c.set(WALLC[Math.floor(r*WALLC.length)]).clone(),_c.set(ROOFC[Math.floor(r2*ROOFC.length)]).clone());return true};
@@ -287,6 +287,28 @@ function windStep(dt,TK){const E=XA.ENV,p=TK.player;WD.t+=dt;if(E.wind==null||TK
   const fx=Math.sin(p.h),fz=Math.cos(p.h),dot=tx*fx+tz*fz,lx=tx-dot*fx,lz=tz-dot*fz,acc=Math.min(1.6,(w-11)*.11)*Math.max(0,g)*Math.min(1,sp/12);
   p.vx+=lx*acc*dt;p.vz+=lz*acc*dt;WD.push=+(Math.hypot(lx,lz)*acc).toFixed(2)}
 
+// ---------- 길 표지판 (시안 B: 흰 판, 검은 테두리·글자) ----------
+// [경도, 위도, 운전자가 달리는 방위(도), 글자 줄]. 거리는 지도 길 그물로 잰 값(서쪽 입구→레이니스퍄라 10.2km, 215번 갈림길→6km)
+const SIGNS=[[-19.0128,63.4216,135,['Vík í Mýrdal']],
+             [-19.0122,63.4213,315,['Reynisfjara 10']],
+             [-18.9860,63.4178,270,['Vík í Mýrdal']],
+             [-19.0470,63.4538,200,['215','Reynisfjara 6']]];
+CX.signs=[];
+function signsInit(X){const THREE=X.THREE;
+  for(const [lo,la,deg,lines] of SIGNS){const [ax,az]=X.LL(lo,la);let best=null,bd=1e9;for(const s of SAMPLES){const d=(s[0]-ax)**2+(s[1]-az)**2;if(d<bd){bd=d;best=s}}if(!best)continue;
+    const bx=Math.sin(deg*D2R),bz=-Math.cos(deg*D2R),sg=best[2]*bx+best[3]*bz>=0?1:-1,fx=best[2]*sg,fz=best[3]*sg,rx=-fz,rz=fx,off=best[4]+2.4;
+    const x=best[0]+rx*off,z=best[1]+rz*off;
+    const [c,g]=X.cnv(512,lines.length>1?256:160),H=c.height;g.fillStyle='#f7f7f2';g.fillRect(0,0,512,H);g.strokeStyle='#111';g.lineWidth=10;g.strokeRect(12,12,488,H-24);
+    g.fillStyle='#111';g.textAlign='center';g.textBaseline='middle';
+    lines.forEach((t,i)=>{const big=i===0;g.font=(big?'bold 64px':'bold 52px')+' Arial,sans-serif';g.fillText(t,256,lines.length>1?(i?175:82):H/2,460)});
+    const tex=new THREE.CanvasTexture(c);tex.anisotropy=X.aniso;const w=3.2,h=w*H/512;
+    const board=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshLambertMaterial({map:tex,emissive:0x1a1a1a}));
+    const back=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshLambertMaterial({color:0x6a6e72}));back.rotation.y=Math.PI;back.position.z=-.02;
+    const grp=new THREE.Group();grp.add(board,back);const pg=new THREE.CylinderGeometry(.05,.05,2.2+h,8),pm=new THREE.MeshLambertMaterial({color:0x8a8e92});
+    for(const px of [-w*.35,w*.35]){const po=new THREE.Mesh(pg,pm);po.position.set(px,-(2.2+h)/2+h/2,-.05);grp.add(po)}
+    board.position.y=0;grp.position.set(x,2.2+h/2,z);grp.rotation.y=Math.atan2(-fx,-fz);X.scene.add(grp);CX.signs.push({x:Math.round(x),z:Math.round(z),text:lines.join(' / '),rx:best[0],rz:best[1],fx,fz})}}
+CX.pedOK=(x,z)=>Math.hypot(x,z)<TOWN_R+40;   // 걷는 사람은 마을 안에만
+
 // ---------- 화면 위 알림 칸(양 떼, 센 바람) ----------
 let BN=null;
 function bannerInit(){const st=document.createElement('style');st.textContent=`
@@ -300,7 +322,7 @@ function bannerStep(dt){if(!BN||BN.t<=0)return;BN.t-=dt;if(BN.t<=0)BN.style.opac
 // ---------- 엔진이 부르는 자리 ----------
 CX.init=X=>{XA=X;const THREE=X.THREE;
   if(X.GROUND.walk)X.GROUND.walk.visible=false;   // 보도 바닥 대신 땅 그물
-  terrainInit(X);seaInit(X);auroraInit(THREE);SAMPLES=roadSamples(X);polesInit(X);sheepInit(X);bannerInit();
+  terrainInit(X);seaInit(X);auroraInit(THREE);SAMPLES=roadSamples(X);polesInit(X);signsInit(X);sheepInit(X);bannerInit();
   // 교회 둔덕: 가운데는 평평하고 가장자리로 부드럽게 내려간다(길 쪽은 길 2m 앞에서 끝)
   for(const c of CX.churches){const M=c.mound,pos=[],col=[],idx=[],NR=8,NA=40,cc=new THREE.Color('#4f6338');
     for(let r=0;r<=NR;r++)for(let a=0;a<NA;a++){const an=a/NA*Math.PI*2,dx=Math.cos(an),dz=Math.sin(an);let R=M.r+r/NR*9;
@@ -313,7 +335,7 @@ CX.init=X=>{XA=X;const THREE=X.THREE;
   // 교회 밤 불빛
   for(const c of CX.churches){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:X.texGlow,color:0xffd9a0,transparent:true,opacity:.35,depthWrite:false}));sp.position.set(c.x,c.y+5,c.z);sp.scale.set(22,16,1);X.scene.add(sp);c.glow=sp}
   window.__vik={get kp(){return AUR.kp},get aurora(){return AUR.level},get sheep(){return {state:SH.state,n:SH.flock?SH.flock.count:0,hit:SH.hit,field:CX.fieldSheep,at:SH.state==='cross'?[Math.round(SH.cx),Math.round(SH.cz)]:null}},get wind(){return {w:X.ENV.wind,dir:X.ENV.windDir,push:WD.push||0}},
-    poles:()=>CX.poles,stacks:()=>CX.stacks,churches:()=>CX.churches.map(c=>({id:c.id,x:Math.round(c.x),z:Math.round(c.z),y:+c.y.toFixed(1)})),sun:h=>sunAt(h??X.localHour()),skyHour:h=>CX.skyHour(h),tH,spawnSheep:()=>{SH.cd=0;SH.state='wait'},warp:(lo,la,deg)=>{const [x,z]=X.LL(lo,la);WARP=[x,z,(deg||0)*D2R]}}};   // warp: 시험용(차를 경위도로 옮김, 방향 도: 0 북 90 동)
+    poles:()=>CX.poles,signs:()=>CX.signs,stacks:()=>CX.stacks,churches:()=>CX.churches.map(c=>({id:c.id,x:Math.round(c.x),z:Math.round(c.z),y:+c.y.toFixed(1)})),sun:h=>sunAt(h??X.localHour()),skyHour:h=>CX.skyHour(h),tH,spawnSheep:()=>{SH.cd=0;SH.state='wait'},seeSign:i=>{const g=CX.signs[i];WARP=[g.rx-g.fx*30,g.rz-g.fz*30,Math.PI-Math.atan2(g.fx,g.fz)]},warp:(lo,la,deg)=>{const [x,z]=X.LL(lo,la);WARP=[x,z,(deg||0)*D2R]}}};   // warp: 시험용(차를 경위도로 옮김, 방향 도: 0 북 90 동)
 // 집 재질은 건물보다 먼저 있어야 한다: 엔진은 건물을 init보다 먼저 만든다 → 첫 building 호출 때 만든다
 const _b=CX.building;CX.building=(b,X)=>{if(!HB){XA=XA||X;const m=houseMats(X);HB={w:{p:[],n:[],c:[],u:[]},r:{p:[],n:[],c:[],u:[]},m};CX.tiledMats=[m.wall];
   CX.bigMats=[X.windowMat('#d8d8d2',X.WARM,.35,41),X.windowMat('#b9bdbf',X.WARM,.3,42),X.windowMat('#e8e4da',X.MIX,.32,43)];CX.flatRoof=new X.THREE.MeshLambertMaterial({color:0x3a3e44});CX.tiledMats.push(...CX.bigMats)}
