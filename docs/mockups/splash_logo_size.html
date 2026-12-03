@@ -1,0 +1,34 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>로고 화면 시안</title>
+<style>
+.sp{position:absolute;inset:0;z-index:90;background:#05030c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;overflow:hidden}
+.sp:after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.55) 0 2px,transparent 2px 4px),radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.75) 100%)}
+.sp.out{animation:spOut .45s steps(5) forwards}
+@keyframes spOut{to{opacity:0;visibility:hidden}}
+.spW,.spP{display:flex;filter:drop-shadow(0 0 6px rgba(157,255,200,.75))}
+.spW{gap:var(--g)}.spP{gap:var(--g)}
+.spC{display:grid;grid-template-columns:repeat(5,var(--c));grid-auto-rows:var(--c);gap:var(--gp);transform:scale(0)}
+.spC i{background:#9dffc8}.spC u{background:transparent}
+.spW .spC{animation:spPop .34s steps(4) forwards}
+.spP .spC{animation:spPop .16s steps(2) forwards}
+@keyframes spPop{0%{transform:scale(0) translateY(40%)}50%{transform:scale(1.55) translateY(-25%)}75%{transform:scale(.85)}100%{transform:scale(1)}}
+
+.spCur{width:calc(var(--c)*3);height:calc(var(--c)*7 + var(--gp)*6);background:#9dffc8;margin-left:var(--g);animation:spBl .5s steps(1) infinite;opacity:0}
+@keyframes spBl{50%{opacity:0}0%{opacity:1}}
+.spL{display:flex;align-items:center;gap:10px;margin-top:60px;font:700 12px/1 monospace;color:#5d8f75;letter-spacing:.15em}
+.bar{position:relative;width:117px;height:9px;background:repeating-linear-gradient(90deg,#1b3a2b 0 9px,transparent 9px 12px)}
+.bar:after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,#9dffc8 0 9px,transparent 9px 12px);filter:drop-shadow(0 0 4px #9dffc8);transform-origin:left;transform:scaleX(0);animation:spFill 4s steps(7) forwards}
+.sp.full .bar:after{animation:none;transform:scaleX(1)}
+@keyframes spFill{to{transform:scaleX(.72)}}   /* 메인 작업이 바빠도 돌도록 CSS로(장면이 준비되면 .full로 다 채움) */
+.pct{animation:spBl 1s steps(1) infinite}
+</style>
+<style>body{margin:0;background:#222;font:14px/1.5 sans-serif;color:#eee;display:flex;gap:24px;justify-content:center;padding:20px;flex-wrap:wrap}
+.ph{width:390px}.fr{position:relative;width:390px;height:844px;border-radius:28px;overflow:hidden;border:2px solid #555}
+h2{font-size:16px;margin:0 0 8px}p{margin:8px 0 0;color:#bbb}.sp .spC{transform:scale(1)!important;animation:none!important}.sp .bar:after{animation:none;transform:scaleX(.72)}</style></head><body>
+<div class="ph"><h2>지금 (0.64)</h2><div class="fr"><div class="sp" id="a"><div class="spW"></div><div class="spP"></div><div class="spL"><span class="bar"></span><b class="pct">LOADING</b></div></div></div><p>로고 화면 최소 3.1초, 로딩 막대 4초에 72%</p></div>
+<div class="ph"><h2>바꾼 안</h2><div class="fr"><div class="sp" id="b"><div class="spW"></div><div class="spP"></div><div class="spL"><span class="bar"></span><b class="pct">LOADING</b></div></div></div><p>글자 크기 절반. 로고 화면 최소 6.2초(두 배), 로딩 막대 8초에 72%. 장면이 준비되면 막대를 다 채우고 사라짐. 아무리 늦어도 24초 안에는 사라짐</p></div>
+<script>var F={E:'11111100001000011110100001000011111',C:'01111100001000010000100001000001111',O:'01110100011000110001100011000101110',N:'10001110011010110011100011000110001',P:'11110100011000111110100001000010000',L:'10000100001000010000100001000011111',R:'11110100011000111110101001001010001',S:'01111100001000001110000010000111110',T:'11111001000010000100001000010000100'};
+function word(el,txt,c,gp,g){el.style.setProperty('--c',c+'px');el.style.setProperty('--gp',gp+'px');el.style.setProperty('--g',g+'px');
+txt.split('').forEach(function(ch){var b=document.createElement('div');b.className='spC';b.innerHTML=F[ch].split('').map(function(v){return v==='1'?'<i></i>':'<u></u>'}).join('');el.appendChild(b)})}
+function make(id,k){var r=document.getElementById(id),w=390,c=Math.max(4,Math.floor((w-48)/53)-1),pc=Math.max(3,Math.round(c*.6));
+ word(r.querySelector('.spW'),'ECONOPOLE',c,1,c+1);word(r.querySelector('.spP'),'PRESENTS',pc,1,pc+1);if(k!==1){r.querySelector('.spW').style.zoom=r.querySelector('.spP').style.zoom=k}}
+make('a',1);make('b',.5);</script></body></html>
