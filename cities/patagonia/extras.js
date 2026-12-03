@@ -140,7 +140,7 @@ function hud(){if(W.el)return W.el;const mw=document.getElementById('miniwrap');
   mw.insertAdjacentElement('afterend',d);W.el=d;W.arrow=d.querySelector('g');W.path=d.querySelector('path');W.txt=d.querySelector('#pgWind span');W.fu=d.querySelector('.fb u');W.fs=d.querySelector('.fs');return d}
 function windTick(dt,T){const P=T.player,wd=T.ENV.wind,g=T.ENV.gust||0;   // 미는 힘과 돌풍은 엔진(style.windPush, ENV.gust·gustT). 여기는 알림과 바람 칸만
   const sp=Math.hypot(P.vx,P.vz),kmh=wd?wd.s+g:0,b=((wd?wd.d:0)+180)*Math.PI/180,wx=Math.sin(b),wz=-Math.cos(b);   // 바람이 불어 가는 쪽(동쪽 +x, 북쪽 -z)
-  if(wd&&!T.onFoot&&sp>10&&g>30&&(T.ENV.gustT||0)>1.2&&W.toastT<=0){W.toastT=50;T.shake=.25;T.toast('Gust! Crosswind',`The wind pushes the car · ${Math.round(kmh)} km/h`,pick(['Hold the wheel, Kay. Hold it.','Whoa! This wind wants my car.','Patagonia says hello.']))}
+  if(wd&&!T.onFoot&&sp>10&&g>30&&(T.ENV.gustT||0)>1.2&&W.toastT<=0){W.toastT=50;T.shake=.25;T.toast('Gust! Crosswind',`The wind pushes the car · ${Math.round(kmh)} km/h`,say('pg_wind',[0,1,2,3,4]))}
   W.toastT-=dt;
   const d=hud();if(!d)return;
   if(!wd){W.txt.innerHTML='WIND <b>--</b>';return}
@@ -149,6 +149,8 @@ function windTick(dt,T){const P=T.player,wd=T.ENV.wind,g=T.ENV.gust||0;   // 미
   W.arrow.setAttribute('transform',`rotate(${ang.toFixed(0)})`);W.path.setAttribute('fill',g>8?'#ff9a6a':'#cfe9ff');
   const t=`WIND <b>${Math.round(wd.s)}</b> km/h${g>8?` <i>GUST ${Math.round(kmh)}</i>`:wd.g>wd.s+5?` · gust ${Math.round(wd.g)}`:''}`;if(t!==W.t){W.t=t;W.txt.innerHTML=t}}
 const pick=a=>a[Math.floor(Math.random()*a.length)];
+// 케이 대사: 엔진 LINES의 엘 찰텐 줄(pg_wind 등). 엔진 TICK.kay가 고르고, toast에 넘기면 35%는 목소리(sfx/kay/pg_*_번호.mp3)
+const say=(k,idx)=>CX.T&&CX.T.kay?CX.T.kay(k,idx):'';
 
 /* ================= 연료와 주유소 (시안 1·3안) =================
    마을에 주유소가 하나뿐(실제 자리: OSM amenity=fuel, RP 41가). 한 통으로 약 7km, 부스터는 두 배로 먹는다.
@@ -200,7 +202,7 @@ function guanacoTick(dt,T){if(!GM)return;const P=T.player,X=GX,spP=Math.hypot(P.
     const fx=Math.sin(P.h),fz=Math.cos(P.h),ax=P.x+fx*70,az=P.z+fz*70;
     if(X.roadD(ax,az)>0){let b=null,bd=-1;for(const q of G){if(q.st==='cross')continue;const d=Math.hypot(q.x-P.x,q.z-P.z);if(d>bd&&d>150){bd=d;b=q}}   // 화면 밖 먼 놈을 데려온다
       if(b){const sd=Math.random()<.5?1:-1;b.x=ax+fz*14*sd;b.z=az-fx*14*sd;b.h=Math.atan2(-fz*sd,fx*sd);b.st='cross';b.t=18;b.sp=1.7;
-        T.toast('Guanaco crossing','Slow down',pick(["Hey, it's a guanaco! Hi, buddy.",'Llama? No, guanaco. Wild one.']))}}}
+        guanacoCall(T,30);T.toast('Guanaco crossing','Slow down',say('pg_guanaco',[0,1,2]))}}}
   const {root,body,neck,head,tail,legs,im}=GM;
   for(let i=0;i<G.length;i++){const q=G[i];q.t-=dt;
     if(q.st==='graze'&&q.t<=0){q.st='walk';q.t=3+Math.random()*5;q.h+=(Math.random()-.5)*1.6;q.sp=.9}
@@ -210,9 +212,9 @@ function guanacoTick(dt,T){if(!GM)return;const P=T.player,X=GX,spP=Math.hypot(P.
     q.x+=Math.sin(q.h)*q.sp*dt;q.z+=Math.cos(q.h)*q.sp*dt;q.ph+=dt*q.sp*3.2;
     // 차와 부딪침
     const d=Math.hypot(q.x-P.x,q.z-P.z);
-    if(!T.onFoot&&d<2.4&&spP>4&&q.st!=='flee'){q.st='flee';q.t=4;q.sp=9;q.h=Math.atan2(q.x-P.x,q.z-P.z);P.vx*=.45;P.vz*=.45;T.shake=.5;T.sfx('crash');
-      T.toast('Whoa, guanaco!','It ran off, unhurt · you lost speed',pick(['Sorry! Sorry, buddy!','Okay, that was close.']))}
-    else if(q.st!=='flee'&&d<9&&spP>6&&q.st!=='cross'){q.st='flee';q.t=3;q.sp=7;q.h=Math.atan2(q.x-P.x,q.z-P.z)}   // 가까이 오면 놀라서 뜀
+    if(!T.onFoot&&d<2.4&&spP>4&&q.st!=='flee'){guanacoCall(T,0);q.st='flee';q.t=4;q.sp=9;q.h=Math.atan2(q.x-P.x,q.z-P.z);P.vx*=.45;P.vz*=.45;T.shake=.5;T.sfx('crash');
+      T.toast('Whoa, guanaco!','It ran off, unhurt · you lost speed',say('pg_guanaco',[3,4]))}
+    else if(q.st!=='flee'&&d<9&&spP>6&&q.st!=='cross'){if(Math.random()<.5)guanacoCall(T,d);q.st='flee';q.t=3;q.sp=7;q.h=Math.atan2(q.x-P.x,q.z-P.z)}   // 가까이 오면 놀라서 뜀
     root.position.set(q.x,0,q.z);root.rotation.y=q.h;
     const sw=q.sp>0?Math.sin(q.ph)*Math.min(.6,q.sp*.12):0,graze=q.st==='graze'?1:0;
     neck.rotation.x=graze?2.35+Math.sin(q.t*1.3)*0.06:.22+Math.min(.5,q.sp*.06);head.rotation.x=graze?-.9:-.25;   // 풀 뜯을 땐 목을 앞아래로(머리가 땅에)tail.rotation.x=.4+sw*.3;
@@ -253,8 +255,28 @@ function starsInit(X){const THREE=X.THREE,Wd=2048,Hd=1024,[c,x]=X.cnv(Wd,Hd);x.c
 function starsTick(T){if(!SKYX||!window.__sky)return;SKYX.position.copy(window.__sky.position);
   const k=T.ENV.last,cl=T.ENV.wx==='clear'?1:T.ENV.wx==='cloudy'?.25:0;SKYX.material.opacity=k?Math.max(0,(k.starA-.5)*2)*cl:0;SKYX.visible=SKYX.material.opacity>.01}
 
+/* ================= 소리: 바람과 과나코 =================
+   엔진 TICK.audio(AC, master)에 이어서 만든다(소리 끄기 M을 따름). 녹음 파일 없이 합성.
+   바람: 흰 잡음을 띠 거르개로 '쉬익'. 세기는 실시간 바람(km/h)과 차 속도(뚜껑 없는 차라 빠를수록 큼), 돌풍 때 더 크고 높게.
+   게임이 멈추면(일시정지·메뉴) 0.3초 안에 조용해진다. 과나코: 높고 떨리는 짧은 울음 세 번(실제 과나코는 웃음 같은 높은 소리) */
+const SND=window.__pgSnd={wind:null,last:0};
+function windSound(A){const {AC,master}=A,n=AC.sampleRate*2,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);let l=0;
+  for(let i=0;i<n;i++){l=l*.97+(Math.random()*2-1)*.03;d[i]=l*6}   // 갈색 잡음(낮은 쉬익)
+  const src=AC.createBufferSource();src.buffer=b;src.loop=true;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=500;f.Q.value=.7;const g=AC.createGain();g.gain.value=0;
+  src.connect(f);f.connect(g);g.connect(master);src.start();return {f,g,AC}}
+function soundTick(T){const A=T.audio;if(!A)return;if(!SND.wind)SND.wind=windSound(A);SND.last=performance.now();
+  const P=T.player,wd=T.ENV.wind,sp=Math.hypot(P.vx,P.vz),gust=T.ENV.gust||0,kmh=(wd?wd.s:0)+gust;
+  const v=Math.min(.35,(wd?.015+kmh/700:0)+(T.onFoot?0:sp/400))*(T.running?1:0),t=A.AC.currentTime;
+  SND.wind.g.gain.setTargetAtTime(v,t,.25);SND.wind.f.frequency.setTargetAtTime(380+kmh*6+sp*8,t,.3)}
+(function quiet(){if(SND.wind&&performance.now()-SND.last>300)SND.wind.g.gain.setTargetAtTime(0,SND.wind.AC.currentTime,.08);requestAnimationFrame(quiet)})();
+function guanacoCall(T,dist){const A=T.audio;if(!A||dist>70)return;const {AC,master}=A,t=AC.currentTime,vol=.22*(1-dist/80);
+  for(let k=0;k<3;k++){const o=AC.createOscillator(),lf=AC.createOscillator(),lg=AC.createGain(),f=AC.createBiquadFilter(),g=AC.createGain(),t0=t+k*.17,p=900-k*90+Math.random()*60;
+    o.type='sawtooth';o.frequency.setValueAtTime(p,t0);o.frequency.exponentialRampToValueAtTime(p*.7,t0+.14);lf.frequency.value=22;lg.gain.value=40;lf.connect(lg);lg.connect(o.frequency);
+    f.type='bandpass';f.frequency.value=1400;f.Q.value=2.5;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.02);g.gain.exponentialRampToValueAtTime(.001,t0+.15);
+    o.connect(f);f.connect(g);g.connect(master);o.start(t0);lf.start(t0);o.stop(t0+.16);lf.stop(t0+.16)}}
+
 // 미니맵 ⛽·위치 줄 ' · ⛽ Fuel'은 엔진(city.js fuel)
 
-CX.tick=(dt,T)=>{CX.me=T.player;windTick(dt,T);fuelTick(dt,T);guanacoTick(dt,T);starsTick(T)};
+CX.tick=(dt,T)=>{CX.me=T.player;CX.T=T;windTick(dt,T);fuelTick(dt,T);guanacoTick(dt,T);starsTick(T);soundTick(T)};
 return CX;
 })();
