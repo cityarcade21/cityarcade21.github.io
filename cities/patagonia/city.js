@@ -9,6 +9,7 @@ window.CITY={
   tz:'America/Argentina/Rio_Gallegos',
   clock:'EL CHALTÉN',
   lat:-49.3305,lon:-72.8878,
+  sky:'sun',                      // 하늘을 실제 해 높이·방위로(엔진 sunAt)
   features:{plaza:false,park:false,landmarks:true},
   bestKey:'patagonia-best',resumeKey:'pg-resume',
   goal:20000,
@@ -17,7 +18,11 @@ window.CITY={
   billboards:['EL CHALTÉN','HOSTEL','TREKKING','CAFÉ','PARRILLA'],
   places:['a trekking hostel','the bakery','the bus terminal','a mountain refugio','the ranger station','a parrilla','the brewery','the campsite'],
   // 거리 모양(엔진 STY): 낮은 마을이라 네온·옥상 물탱크 없음, 미션 빛기둥 작게, 흙빛 산책로, 이름 첫 글자만 대문자
-  style:{pathColor:0xb8a27a,peds:22,cars:10,racers:false,stalls:false,skyline:false,lights:'none',crowd:{lon:-72.8865,lat:-49.3300,r:480},crowdOnly:true,   // 작은 마을: 행인 22명, 차 10대, 폭주차·케밥 트럭 없음
+  // 연료·주유소(엔진 NATURE_PLAN 10): 마을에 주유소가 하나뿐(실제 자리 OSM amenity=fuel, RP 41가). 한 통으로 약 7km, 1%에 $0.8
+  fuel:{stations:[[-72.87101,-49.33930]],range:7000,price:.8,
+    say:{low:['Fuel light. Of course. Out here.','Gas. I need gas.'],out:'Running on fumes. Great.',full:['Full tank. Now where?','Okay, Patagonia. Round two.']}},
+  style:{pathColor:0xb8a27a,peds:22,cars:10,racers:false,stalls:false,skyline:false,lights:'none',crowd:{lon:-72.8865,lat:-49.3300,r:480},crowdOnly:true,
+    windPush:1,dirt:true,gravelSay:['Ripio · gravel road','Loose stones: brake earlier, steer gently','Gravel. The real Patagonia starts here.','Easy, Kay. Easy on the ripio.'],   // 바람이 차를 밈·차도 밖 흙도 미끄러움·자갈길 알림(엔진 NATURE_PLAN 6·8)   // 작은 마을: 행인 22명, 차 10대, 폭주차·케밥 트럭 없음
     neonCount:0,tanks:false,beam:[1.4,28],titleCase:true,open:'ABIERTO',
     shops:{names:['PANADERÍA','HOSTEL','PARRILLA','CERVECERÍA','TREKKING GEAR','CAFÉ','ALMACÉN','EMPANADAS','HELADERÍA','FARMACIA','KIOSCO','CHOCOLATES','RENT A BIKE','LAVANDERÍA','HOSTERÍA','PIZZERÍA',
         'CABAÑAS','TOURS','MATE & CO','RESTAURANTE','ROTISERÍA','CAMPING','OUTDOOR','ARTESANÍAS','LIBRERÍA','VERDULERÍA','CARNICERÍA','BAR','TÉ & TORTAS','HOSPEDAJE','REFUGIO','MERCADO'],

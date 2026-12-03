@@ -63,7 +63,7 @@ CX.building=(b,X)=>{houseMats(X);const P=b.pts,n=P.length;if(n<4||b.h>12)return 
   put(ri,[e0,e1,r1],[e0,r1,r0],[e3,r0,r1],[e3,r1,e2]);   // 두 비탈
   put(100+wi,[g0,q0,g3],[g1,g2,q1]);   // 박공 벽(세모)
   return false};   // 벽과 1층 상점은 엔진이 그대로 만든다
-CX.init=X=>{houseMats(X);try{stationInit(X)}catch(e){console.warn('station',e)}try{guanacoInit(X)}catch(e){console.warn('guanaco',e)}try{gravelInit(X)}catch(e){console.warn('gravel',e)}try{starsInit(X)}catch(e){console.warn('stars',e)}const THREE=X.THREE,R=1000,Y0=-15,Y1=300,W=4096,HC=512;
+CX.init=X=>{houseMats(X);try{stationInit(X)}catch(e){console.warn('station',e)}try{guanacoInit(X)}catch(e){console.warn('guanaco',e)}try{starsInit(X)}catch(e){console.warn('stars',e)}const THREE=X.THREE,R=1000,Y0=-15,Y1=300,W=4096,HC=512;
   const kx=111320*Math.cos(CITY.lat*Math.PI/180),ky=110574;
   // 각도 θ: atan2(z, x). 게임은 동쪽 +x, 북쪽 -z
   const dir=(lon,lat)=>{const x=(lon-CITY.lon)*kx,z=-(lat-CITY.lat)*ky;return [Math.atan2(z,x),Math.hypot(x,z)]};
@@ -111,27 +111,15 @@ CX.init=X=>{houseMats(X);try{stationInit(X)}catch(e){console.warn('station',e)}t
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));geo.setIndex(idx);
   band=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({map:tex,transparent:true,alphaTest:.5,side:THREE.DoubleSide,fog:false,depthWrite:false}));
   band.renderOrder=-.5;band.frustumCulled=false;X.scene.add(band);window.__mountains=band;
-  // 노을빛(알펜글로): 해 뜰 무렵·질 무렵(하늘 시각 5.6~7.4, 17.6~19.6) 산이 붉게 물든다. 하늘 시각은 CX.skyHour(실제 일출·일몰 기준)
+  // 노을빛(알펜글로): 해 뜰 무렵·질 무렵(하늘 시각 5.6~7.4, 17.6~19.6) 산이 붉게 물든다. 하늘 시각은 엔진 X.skyHour(실제 해 높이 기준)
   const QH=new URLSearchParams(location.search).get('hour'),mat=band.material,gcol=new THREE.Color(),warm=new THREE.Color(0xffa08a);let glT=0;
   const realHour=()=>{if(QH!==null)return +QH;try{const p=new Intl.DateTimeFormat('en-US',{timeZone:CITY.tz,hour12:false,hour:'2-digit',minute:'2-digit'}).formatToParts(new Date());return (+p.find(v=>v.type==='hour').value%24)+(+p.find(v=>v.type==='minute').value)/60}catch(e){return 12}};
-  const glow=()=>{const h=CX.skyHour(realHour()),f=(a,b,c)=>h<a||h>c?0:h<b?(h-a)/(b-a):(c-h)/(c-b);return Math.max(f(17.6,18.7,19.6),f(5.6,6.5,7.4))};
+  const glow=()=>{const h=X.skyHour(realHour()),f=(a,b,c)=>h<a||h>c?0:h<b?(h-a)/(b-a):(c-h)/(c-b);return Math.max(f(17.6,18.7,19.6),f(5.6,6.5,7.4))};
   const follow=()=>{if(window.__sky){band.position.x=window.__sky.position.x;band.position.z=window.__sky.position.z}
     if((glT-=1)<=0){glT=60;const g=glow();gcol.setRGB(1,1,1).lerp(warm,g*.85);mat.color.copy(gcol);mat.emissive.setRGB(.22*g,.06*g,.05*g);CX.glow=g}   // 1초쯤마다
     requestAnimationFrame(follow)};follow();   // 시작 화면에서도 따라가게
 };
-/* ================= 하늘: 실제 해 뜨고 지는 시각에 맞추기 =================
-   엔진 하늘(TOD)은 해가 약 6.4시에 뜨고 18.8시에 진다고 그린다. 엘 찰텐 12월은 5시 반쯤 뜨고 밤 10시쯤 지므로,
-   오늘 날짜의 실제 일출·일몰을 계산해(태양 적위, 대기 굴절 포함) 엔진 시각으로 바꿔 넘긴다. 화면 시계는 실제 시각 그대로 */
-const SUN=(()=>{const d=new Date(),N=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5),R=Math.PI/180;
-  const g=2*Math.PI/365*(N-1),dec=.006918-.399912*Math.cos(g)+.070257*Math.sin(g)-.006758*Math.cos(2*g)+.000907*Math.sin(2*g);
-  const eot=229.18*(.000075+.001868*Math.cos(g)-.032077*Math.sin(g)-.014615*Math.cos(2*g)-.040849*Math.sin(2*g));   // 균시차(분)
-  const phi=CITY.lat*R,cw=(Math.sin(-.833*R)-Math.sin(phi)*Math.sin(dec))/(Math.cos(phi)*Math.cos(dec)),w=Math.acos(Math.max(-1,Math.min(1,cw)))/R/15;
-  const noon=12+(-3*15-CITY.lon)/15-eot/60;   // 아르헨티나 표준시 UTC-3
-  return {rise:noon-w,set:noon+w}})();
-CX.sun=SUN;
-CX.skyHour=h=>{const {rise,set}=SUN,ER=6.4,ES=18.8;
-  if(h>=rise&&h<=set)return ER+(h-rise)/(set-rise)*(ES-ER);
-  const n=(h<rise?h+24:h)-set,len=24-(set-rise);return (ES+n/len*(24-(ES-ER)))%24};
+/* 하늘: 실제 해에 맞추기는 엔진이 한다(city.js sky:'sun', 엔진 sunAt·skyHour. NATURE_PLAN 1·2). 화면 시계는 실제 시각 그대로 */
 // 안개: 도시용 보랏빛 대신 낮에는 흙먼지 빛, 맑은 공기라 조금 더 멀리
 const mixN=(a,b,t)=>{const r=(a>>16&255)+((b>>16&255)-(a>>16&255))*t,g=(a>>8&255)+((b>>8&255)-(a>>8&255))*t,bb=(a&255)+((b&255)-(a&255))*t;return (r<<16)|(g<<8)|bb};
 CX.env=k=>{const day=Math.max(0,Math.min(1,(k.hi-.75)/.8));k.fog=mixN(k.fog,0xb9ae96,.6*day);k.far=k.far*(1+.25*day)};
@@ -150,12 +138,9 @@ function hud(){if(W.el)return W.el;const mw=document.getElementById('miniwrap');
   d.innerHTML=`<div class="row" id="pgWind"><svg viewBox="-10 -10 20 20"><g><path d="M0,-8 L4.5,1.5 L1.2,0 L1.2,8 L-1.2,8 L-1.2,0 L-4.5,1.5Z" fill="#cfe9ff"/></g></svg><span>WIND <b>--</b></span></div>
 <div class="row"><span class="fl">FUEL</span><span class="fb"><u style="width:100%"></u></span><span class="fs"></span></div>`;
   mw.insertAdjacentElement('afterend',d);W.el=d;W.arrow=d.querySelector('g');W.path=d.querySelector('path');W.txt=d.querySelector('#pgWind span');W.fu=d.querySelector('.fb u');W.fs=d.querySelector('.fs');return d}
-function windTick(dt,T){const P=T.player,wd=T.ENV.wind;W.gT-=dt;
-  if(W.gT<=0&&wd){W.gT=6+Math.random()*10;W.gLeft=1.6;W.gAmp=Math.max(0,(wd.g||wd.s)-wd.s)}
-  let g=0;if(W.gLeft>0){W.gLeft-=dt;g=Math.sin(Math.PI*(1-W.gLeft/1.6))*W.gAmp}
+function windTick(dt,T){const P=T.player,wd=T.ENV.wind,g=T.ENV.gust||0;   // 미는 힘과 돌풍은 엔진(style.windPush, ENV.gust·gustT). 여기는 알림과 바람 칸만
   const sp=Math.hypot(P.vx,P.vz),kmh=wd?wd.s+g:0,b=((wd?wd.d:0)+180)*Math.PI/180,wx=Math.sin(b),wz=-Math.cos(b);   // 바람이 불어 가는 쪽(동쪽 +x, 북쪽 -z)
-  if(wd&&!T.onFoot&&sp>2){const ms=kmh/3.6,k=(.05+.14*(g/(kmh||1)))*Math.min(1,sp/12);   // 2026-12-03 사용자 선택으로 절반(예전 .1+.28)P.vx+=wx*ms*k*dt;P.vz+=wz*ms*k*dt;
-    if(g>30&&W.gLeft>1.2&&W.toastT<=0&&sp>10){W.toastT=50;T.shake=.25;T.toast('Gust! Crosswind',`The wind pushes the car · ${Math.round(kmh)} km/h`,pick(['Hold the wheel, Kay. Hold it.','Whoa! This wind wants my car.','Patagonia says hello.']))}}
+  if(wd&&!T.onFoot&&sp>10&&g>30&&(T.ENV.gustT||0)>1.2&&W.toastT<=0){W.toastT=50;T.shake=.25;T.toast('Gust! Crosswind',`The wind pushes the car · ${Math.round(kmh)} km/h`,pick(['Hold the wheel, Kay. Hold it.','Whoa! This wind wants my car.','Patagonia says hello.']))}
   W.toastT-=dt;
   const d=hud();if(!d)return;
   if(!wd){W.txt.innerHTML='WIND <b>--</b>';return}
@@ -168,17 +153,8 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];
 /* ================= 연료와 주유소 (시안 1·3안) =================
    마을에 주유소가 하나뿐(실제 자리: OSM amenity=fuel, RP 41가). 한 통으로 약 7km, 부스터는 두 배로 먹는다.
    다 떨어지면 시속 25km까지만. 주유소 둘레 24m 안에 멈추면 초당 30%씩 채우고 1%에 $0.8 (돈이 모자라면 30%까지는 그냥 넣어 줌) */
-const FUEL_KEY='ca-fuel-'+CITY.id,FUEL_LL=[-72.87101,-49.33930];
-const F={v:100,low:false,out:false,st:null,saveT:0,last:null};
-try{const o=JSON.parse(localStorage.getItem(FUEL_KEY)||'null');if(o&&typeof o.v==='number')F.v=Math.max(25,Math.min(100,o.v))}catch(e){}
-CX.fuel=F;
-function stationInit(X){const THREE=X.THREE;let [nx,nz]=X.LL(FUEL_LL[0],FUEL_LL[1]);
-  // 주유소 점에서 가장 가까운 차도 점(R0)을 찾고, 거기서 점 쪽으로 13m 떨어진 차도 밖 땅에 지붕을 세운다
-  let R0=null;for(let r=0;r<90&&!R0;r+=2)for(let a=0;a<6.28;a+=.13){const x=nx+Math.cos(a)*r,z=nz+Math.sin(a)*r;if(X.roadD(x,z)>.5){R0=[x,z];break}}
-  let best=null,bd=1e9;if(R0)for(let a=0;a<6.28;a+=.1){const x=R0[0]+Math.cos(a)*13,z=R0[1]+Math.sin(a)*13;if(X.roadD(x,z)<-4&&!X.inBuilding(x,z,3)){const d=Math.hypot(x-nx,z-nz);if(d<bd){bd=d;best=[x,z]}}}
-  if(R0){nx=R0[0];nz=R0[1]}
-  const [cx,cz]=best||[nx+10,nz];F.st={x:cx,z:cz,nx,nz};
-  let ang=0;{let m=-1e9;for(let a=0;a<6.28;a+=.2){const d=X.roadD(cx+Math.cos(a)*9,cz+Math.sin(a)*9);if(d>m){m=d;ang=a}}}   // 차도 쪽 방향
+let F={v:100,st:null};   // 엔진 연료(city.js fuel, NATURE_PLAN 10). init에서 X.fuel로 바뀜
+function stationInit(X){const THREE=X.THREE;F=CX.fuel=X.fuel;const S=F.st[0];const cx=S.x,cz=S.z,ang=S.ang;   // 자리는 엔진이 정함(주유소 점 → 가장 가까운 차도 → 13m 밖 땅)
   const g=new THREE.Group();g.position.set(cx,0,cz);g.rotation.y=-ang;
   const L=(c,e)=>new THREE.MeshLambertMaterial({color:c,emissive:e||0}),box=(w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);g.add(o);return o};
   const white=L(0xf2f2ee),red=L(0xc8261e),grey=L(0x5a5a60);
@@ -193,18 +169,7 @@ function stationInit(X){const THREE=X.THREE;let [nx,nz]=X.LL(FUEL_LL[0],FUEL_LL[
   const sm=new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(c),emissive:0x332222});
   box(.3,6.5,.3,grey,6.8,3.25,3.6);const sg=box(2.6,1.3,.2,sm,6.8,6.4,3.6);sg.rotation.y=Math.PI/2;
   X.scene.add(g);CX.solids=(CX.solids||[]).concat([[cx,cz,1.2]])}
-function fuelTick(dt,T){const P=T.player,sp=Math.hypot(P.vx,P.vz),d=hud();
-  if(!T.onFoot&&T.running){F.v=Math.max(0,F.v-sp*dt/7000*100*(T.boosting?2:1));
-    if(F.v<=0){const m=7;if(sp>m){P.vx*=m/sp;P.vz*=m/sp}if(!F.out){F.out=true;T.toast('Out of fuel','Crawl to the station · minimap ⛽','Running on fumes. Great.')}}
-    else F.out=false;
-    if(F.v<20&&!F.low){F.low=true;T.toast('Low fuel','Next station: the minimap ⛽',pick(['Fuel light. Of course. Out here.','Gas. I need gas.']))}
-    if(F.v>30)F.low=false}
-  if(F.st&&!T.onFoot&&sp<1.5&&F.v<99.5&&(Math.hypot(P.x-F.st.x,P.z-F.st.z)<24||Math.hypot(P.x-F.st.nx,P.z-F.st.nz)<16)){
-    const add=Math.min(100-F.v,30*dt),cost=add*.8;
-    if(T.cash>=cost){T.cash=T.cash-cost;F.v+=add;F.fill=1}else if(F.v<30){F.v+=add;F.fill=1}
-    if(F.v>=99.5){F.v=100;T.toast('Tank full','Back on the road',pick(['Full tank. Now where?','Okay, Patagonia. Round two.']));T.sfx('cash')}}
-  else F.fill=0;
-  if((F.saveT-=dt)<=0){F.saveT=3;try{localStorage.setItem(FUEL_KEY,JSON.stringify({v:F.v}))}catch(e){}}
+function fuelTick(dt,T){const d=hud();   // 먹기·채우기·알림은 엔진. 여기는 연료 칸만
   if(d){const w=F.v.toFixed(0)+'%';if(w!==F.last){F.last=w;W.fu.style.width=w;d.classList.toggle('low',F.v<20)}const s=F.fill?'FUELING':F.v<20?'LOW':'';if(s!==W.fsT){W.fsT=s;W.fs.textContent=s}}}
 
 /* ================= 과나코 (시안 1·3안) =================
@@ -262,44 +227,7 @@ function guanacoTick(dt,T){if(!GM)return;const P=T.player,X=GX,spP=Math.hypot(P.
    OSM에서 surface가 자갈·흙·다짐인 차도(tools/patagonia/gravel.py가 아래 목록을 채움): [반폭(0.1m), x0,z0,x1,z1,...]
    자갈 무늬 띠를 차도 위에 덮고, 그 위(또는 차도 밖 흙)를 달리면 미끄러지고 덜컹이며 뒤로 먼지가 날린다(먼지는 바람 따라) */
 const GRAVEL=/*GRAVEL*/[[35,-3129,2785,-2871,2923,-2758,2990,-2395,3362,-2011,3730,-1895,3846],[35,-2050,2600,-1438,1699,-843,794,-790,716,-707,587],[35,3125,-615,3091,-651,2294,-1508,1777,-2203,1586,-2469,1383,-2754],[35,-1456,-4060,-1519,-4023,-2235,-3569,-2326,-3529,-2383,-3512,-2436,-3519,-2482,-3563,-2548,-3660,-2701,-3923,-2964,-4376,-3281,-4881,-3731,-5651,-4103,-6240,-4205,-6393,-4297,-6535,-4344,-6617,-4392,-6739,-4440,-6867,-4706,-7674],[35,-3731,-5651,-2917,-6174,-2854,-6212],[35,238,-1451,146,-1319,-445,-451,-1045,394,-1060,414],[35,-1198,2299,-699,2821,-635,2889],[35,-1170,3448,-1182,3433,-1766,2802,-2050,2600,-2670,2171],[35,2067,2299,2090,2274,3095,1347,3571,905,4454,87,4481,65,4518,42,4565,20],[32.5,-3146,4484,-2802,4244,-2410,3998,-2162,3854,-1895,3846],[35,-4501,-9090,-4583,-9102,-5913,-9302],[35,-6019,-8448,-5980,-8340,-5854,-8105,-5440,-7498,-5373,-7419,-4638,-6093,-4618,-6023,-4611,-5983],[35,-5373,-7419,-4706,-7674,-4055,-7939,-3997,-7963],[35,-4611,-5983,-4559,-5228,-4387,-4182,-4356,-3971,-4348,-3896,-4348,-3824,-4410,-3569,-4432,-3446,-4434,-3323,-4421,-3262,-4285,-2684,-4252,-2592,-4205,-2528],[32.5,-580,-3875,-441,-3829,-400,-3806,-372,-3770,-189,-3420,-180,-3375,-186,-3330,-219,-3284,-701,-2991,-738,-2964],[32.5,-386,-4683,-412,-4322,-438,-4283,-679,-4182,-1286,-3929,-1354,-3904],[35,1383,-2754,1316,-2810,1227,-2821,1158,-2806,1053,-2739,-69,-2023,-111,-1996],[35,-376,764,-353,731,648,-668,730,-783],[35,3571,905,2997,230,2646,-169],[35,-4038,-2407,-4643,-1602,-4894,-1302,-5151,-980,-5461,-582,-5787,-161],[35,-4894,-1302,-4177,-716,-3677,-282],[35,-3308,-662,-3387,-509,-3421,-456,-3482,-396,-3544,-351,-3677,-282,-3807,-201,-3896,-127,-3966,-53,-4033,51,-4092,187,-4136,336,-4152,444,-4161,654,-4159,875,-4154,1142,-4219,1192,-4269,1212,-4350,1232],[35,3845,-1279,3806,-1313,3590,-1510,3494,-1578,3132,-1808,2800,-2012],[35,-2822,1003,-2804,975,-2744,886,-2211,83,-2166,20,-2099,-90],[35,-3513,648,-3459,567,-2910,-256],[35,-2129,1347,-1518,438,-1464,367,-1407,242],[35,-4611,-5983,-4103,-6240],[35,-3308,-662,-3273,-738,-3184,-914,-3130,-995,-3031,-1098,-2799,-1293,-2673,-1369,-2562,-1433,-2414,-1501,-2007,-1634],[35,-2007,-1634,-1841,-1675,-1767,-1690,-1675,-1735,-1604,-1788,-1467,-1947,-1397,-2001,-1310,-2043,-1179,-2048,-1022,-2033,-829,-1999,-520,-1942,-423,-1918,-376,-1907],[35,-5357,678,-4766,-30,-4177,-716,-3810,-1192,-3094,-2048],[35,1777,-2203,917,-1470,465,-1181,430,-1159],[35,-5787,-161,-5794,-111,-5797,-40,-5791,26,-5764,102,-5698,240,-5587,406,-5357,678,-5234,786,-5138,820,-4989,858,-4844,886,-4719,920,-4646,949,-4574,994,-4501,1062,-4350,1232],[35,-6430,-1972,-5970,-2503,-5898,-2588,-5813,-2649,-5736,-2680,-5639,-2700,-5518,-2707,-5368,-2723,-5282,-2749,-5146,-2815,-5076,-2854,-4978,-2875,-4891,-2859,-4839,-2829,-4657,-2637,-4615,-2595,-4530,-2530,-4431,-2477,-4362,-2440,-4217,-2392,-4160,-2382,-4090,-2399,-4038,-2407],[35,-2395,3362,-1766,2802,-1198,2299,-846,1975,-6,1190,63,1125,159,1033,191,1003,1340,-63],[35,-3281,-4881,-4289,-4245],[55,-8821,-22284,-8798,-22180,-8752,-22075,-8640,-21909,-8446,-21654,-8278,-21491,-8066,-21294,-7998,-21192,-7956,-21090,-7744,-20359,-7574,-19720,-7409,-19074,-7332,-18750,-7286,-18521,-7121,-17642,-6995,-17005,-6960,-16911,-6911,-16822,-6839,-16728,-6356,-16300,-6233,-16203,-6075,-16105,-5831,-15996,-5581,-15867,-5491,-15810,-5428,-15749,-5367,-15680,-5322,-15603,-5283,-15483,-5267,-15363,-5253,-14942,-5246,-14682,-5239,-14531,-5221,-14415,-5183,-14333,-5103,-14206,-5025,-14103,-4846,-13873,-4720,-13720,-4612,-13571,-4453,-13292,-4317,-13025,-4247,-12871,-4192,-12732,-4090,-12444,-4031,-12222,-3973,-11952,-3937,-11758,-3930,-11640,-3937,-11535,-3956,-11408,-4015,-11223,-4116,-10910,-4365,-10050,-4410,-9914,-4448,-9776,-4496,-9580,-4514,-9465,-4528,-9373,-4533,-9229],[35,-5461,-582,-4766,-30],[35,20994,18136,20815,18255,20322,19571],[32.5,-4575,-9511,-4533,-9229],[35,-5869,-9984,-5897,-9545,-5913,-9302,-5958,-8767,-6019,-8448],[32.5,-4729,-9707,-4575,-9511],[32.5,-1814,-6003,-2414,-5626,-2456,-5599]]/*GRAVEL_END*/;
-const GV={cells:new Map(),on:false,told:false,dust:[],di:0,emit:0};
-function gravelInit(X){const THREE=X.THREE;
-  const [c,x]=X.cnv(256,256);x.fillStyle='#6c6250';x.fillRect(0,0,256,256);
-  for(let i=0;i<7000;i++){const r=Math.random(),s=1+Math.random()*2.6;x.fillStyle=r<.35?'rgba(70,58,40,.35)':r<.7?'rgba(225,215,190,.3)':'rgba(140,125,100,.5)';x.fillRect(Math.random()*256,Math.random()*256,s,s)}
-  for(let i=0;i<8;i++){x.strokeStyle='rgba(80,66,46,.25)';x.lineWidth=6;x.beginPath();const a=60+i*18;x.moveTo(a,0);x.lineTo(a+(Math.random()-.5)*20,256);x.stroke()}   // 바퀴 자국
-  const tex=new THREE.CanvasTexture(c);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;
-  const pos=[],uv=[],quad=(a,b,c2,d)=>{for(const q of [a,b,c2,a,c2,d]){pos.push(q[0],.035,q[1]);uv.push(q[0]/8,q[1]/8)}};
-  for(const r of GRAVEL){const hw=r[0]/10*.96,P=[];for(let i=1;i<r.length;i+=2)P.push([r[i]/10,r[i+1]/10]);
-    for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/L*hw,nz=(b[0]-a[0])/L*hw;
-      quad([a[0]+nx,a[1]+nz],[b[0]+nx,b[1]+nz],[b[0]-nx,b[1]-nz],[a[0]-nx,a[1]-nz]);
-      const seg=[a,b,hw];   // 찾기용 칸(50m). 긴 조각은 지나는 칸마다(앞뒤 칸까지)
-      for(let t=0;t<=1;t+=Math.min(1,20/L))for(const [ox,oz] of [[0,0],[hw,0],[-hw,0],[0,hw],[0,-hw]]){const kk=Math.floor((a[0]+(b[0]-a[0])*t+ox)/50)+','+Math.floor((a[1]+(b[1]-a[1])*t+oz)/50);let c=GV.cells.get(kk);if(!c)GV.cells.set(kk,c=[]);if(!c.includes(seg))c.push(seg)}}
-    for(const q of P){const n=10;for(let k=0;k<n;k++){const a0=k/n*6.283,a1=(k+1)/n*6.283;   // 꺾이는 곳 둥글게
-      for(const v of [q,[q[0]+Math.cos(a0)*hw,q[1]+Math.sin(a0)*hw],[q[0]+Math.cos(a1)*hw,q[1]+Math.sin(a1)*hw]]){pos.push(v[0],.034,v[1]);uv.push(v[0]/8,v[1]/8)}}}}
-  if(pos.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
-    const n=new Float32Array(pos.length);for(let i=1;i<n.length;i+=3)n[i]=1;g.setAttribute('normal',new THREE.BufferAttribute(n,3));
-    const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({map:tex,color:0xc8c0b0,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));m.renderOrder=6;m.frustumCulled=false;X.scene.add(m)}
-  // 먼지 알갱이 40개(둥근 흙빛 그림)
-  const [dc,dx]=X.cnv(64,64),gr=dx.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(240,232,215,.9)');gr.addColorStop(.5,'rgba(230,220,200,.45)');gr.addColorStop(1,'rgba(230,220,200,0)');dx.fillStyle=gr;dx.fillRect(0,0,64,64);
-  const dm=new THREE.SpriteMaterial({map:new THREE.CanvasTexture(dc),transparent:true,depthWrite:false,fog:true});
-  for(let i=0;i<40;i++){const s=new THREE.Sprite(dm.clone());s.visible=false;X.scene.add(s);GV.dust.push({s,life:0,vx:0,vz:0})}}
-function onGravel(x,z){const s=GV.cells.get(Math.floor(x/50)+','+Math.floor(z/50));if(!s)return false;
-  for(const [a,b,hw] of s){const dx=b[0]-a[0],dz=b[1]-a[1],L2=dx*dx+dz*dz||1;let t=((x-a[0])*dx+(z-a[1])*dz)/L2;t=t<0?0:t>1?1:t;if(Math.hypot(a[0]+dx*t-x,a[1]+dz*t-z)<hw+.3)return true}return false}
-function gravelTick(dt,T){const P=T.player,sp=Math.hypot(P.vx,P.vz);
-  const gv=!T.onFoot&&onGravel(P.x,P.z),dirt=!T.onFoot&&!gv&&GX&&GX.roadD(P.x,P.z)<-1.5,loose=gv||dirt;GV.on=gv;
-  if(loose&&sp>3){const fx=Math.sin(P.h),fz=Math.cos(P.h),rx=-fz,rz=fx;
-    // 미끄러짐: 핸들을 꺾으면 바깥쪽으로 밀리고, 돌 때문에 조금씩 흔들린다. 빠르면 조금 더 끌림
-    const st=P.steer||0,slide=st*sp*.32*dt+(Math.random()-.5)*sp*.05*dt*6;P.vx-=rx*slide;P.vz-=rz*slide;
-    const drag=sp>20?.35:.12;P.vx-=P.vx*drag*dt;P.vz-=P.vz*drag*dt;
-    if(sp>9&&Math.random()<dt*6)T.shake=.05;
-    if(gv&&!GV.told&&sp>8){GV.told=true;T.toast('Ripio · gravel road','Loose stones: brake earlier, steer gently',pick(['Gravel. The real Patagonia starts here.','Easy, Kay. Easy on the ripio.']))}
-    GV.emit+=dt*Math.min(14,sp*.6)}
-  // 먼지: 차 뒤에서 생겨 바람 따라 흐르고 커지며 옅어진다
-  const wd=T.ENV.wind,wb=((wd?wd.d:270)+180)*Math.PI/180,ws=(wd?wd.s:15)/3.6*.5;
-  while(GV.emit>=1){GV.emit--;const d=GV.dust[GV.di++%GV.dust.length],fx=Math.sin(P.h),fz=Math.cos(P.h);
-    d.s.position.set(P.x-fx*2.6+(Math.random()-.5)*1.6,.8,P.z-fz*2.6+(Math.random()-.5)*1.6);d.life=1.6;d.vx=-P.vx*.15+Math.sin(wb)*ws;d.vz=-P.vz*.15-Math.cos(wb)*ws;d.s.visible=true}
-  for(const d of GV.dust){if(d.life<=0)continue;d.life-=dt;if(d.life<=0){d.s.visible=false;continue}const a=1-d.life/1.6;
-    d.s.position.x+=d.vx*dt;d.s.position.z+=d.vz*dt;d.s.position.y+=dt*.8;const sc=2+a*6;d.s.scale.set(sc,sc*.75,1);d.s.material.opacity=.8*(1-a)}}
+CX.gravel=GRAVEL;   // 자갈 무늬·미끄러짐·먼지는 엔진(NATURE_PLAN 8). city.js style.dirt·gravelSay
 
 /* ================= 별밤 (시안 3안): 남십자성과 은하수 =================
    엔진 하늘 안쪽에 투명한 큰 공을 하나 더 씌워 그린다. 밤에만(하늘 별 밝기 starA), 흐리면 옅게. 방향은 실제와 비슷하게:
@@ -325,13 +253,8 @@ function starsInit(X){const THREE=X.THREE,Wd=2048,Hd=1024,[c,x]=X.cnv(Wd,Hd);x.c
 function starsTick(T){if(!SKYX||!window.__sky)return;SKYX.position.copy(window.__sky.position);
   const k=T.ENV.last,cl=T.ENV.wx==='clear'?1:T.ENV.wx==='cloudy'?.25:0;SKYX.material.opacity=k?Math.max(0,(k.starA-.5)*2)*cl:0;SKYX.visible=SKYX.material.opacity>.01}
 
-// 미니맵: 주유소 ⛽ (연료 25% 아래면 멀리 있어도 가장자리에 방향 표시)
-CX.mini=(ctx,P2,C,act)=>{if(!F.st)return;let [x,y]=P2(F.st.x,F.st.z);const dx=x-C,dy=y-C,dd=Math.hypot(dx,dy);
-  if(dd>C-12){if(F.v>=25)return;x=C+dx/dd*(C-14);y=C+dy/dd*(C-14)}
-  ctx.fillStyle=F.v<25?'#ff5a4a':'#ffb347';ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x,y,11,0,7);ctx.fill();ctx.stroke();
-  ctx.fillStyle='#1a1a1a';ctx.fillRect(x-4.5,y-5.5,6,11);ctx.fillStyle='#fff';ctx.fillRect(x-3.3,y-4,3.6,3);ctx.strokeStyle='#1a1a1a';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(x+1.5,y-3);ctx.lineTo(x+4.5,y-1);ctx.lineTo(x+4.5,y+4);ctx.stroke()};
-CX.locExtra=(x,z)=>F.st&&Math.hypot(x-F.st.x,z-F.st.z)<40?' · ⛽ Fuel':'';
+// 미니맵 ⛽·위치 줄 ' · ⛽ Fuel'은 엔진(city.js fuel)
 
-CX.tick=(dt,T)=>{CX.me=T.player;windTick(dt,T);fuelTick(dt,T);guanacoTick(dt,T);gravelTick(dt,T);starsTick(T)};
+CX.tick=(dt,T)=>{CX.me=T.player;windTick(dt,T);fuelTick(dt,T);guanacoTick(dt,T);starsTick(T)};
 return CX;
 })();

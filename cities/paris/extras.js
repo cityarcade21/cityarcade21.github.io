@@ -137,13 +137,10 @@ CX.props=function*(TC,A){const {add,R}=A,walk=(x,z)=>A.roadD(x,z)<-.2&&!A.inBuil
    실제로는 알마 광장 밑 약 140m를 지나는 두 갈래 지하 길(BD TOPO 지하 -1)이다. 게임 길은 평평해서 땅 밑을 만들 수 없으므로
    막다른 비탈 4곳에 터널 입구를 세우고, 내 차가 입구로 들어가면 1초쯤 어두운 터널 불빛을 보여 주고 짝이 되는 반대쪽 출구로 옮긴다.
    짝(실제 한 갈래로 이어진 입구): 동쪽 남쪽 비탈 ↔ 서쪽 남쪽 비탈, 동쪽 북쪽 비탈 ↔ 서쪽 북쪽 비탈. 다른 차와 경찰은 쓰지 않는다 */
-const ALMA=[[2.30273775,48.86441745],[2.30271217,48.86449554],[2.3008193,48.86415084],[2.30080076,48.86421189]];   // 동남, 동북, 서남, 서북
-const ALMA_PAIR=[2,3,0,1];
-let almaM=null,almaFx=null,almaT=0,almaGo=null;
-function almaMouths(X){const N=X.MT.nodes;return ALMA.map(([lo,la])=>{const [x,z]=X.LL(lo,la);let b=0,bd=1e18;
-  for(let i=0;i<N.length;i+=2){const d=(N[i]/10-x)**2+(N[i+1]/10-z)**2;if(d<bd){bd=d;b=i}}return bd<25?{x:N[b]/10,z:N[b+1]/10}:{x,z}})}
+// 입구 자리·짝·들어가면 옮기기는 엔진 터널(city.js tunnels, NATURE_PLAN 12). 여기는 입구 모양만(portal:false)
+let almaM=null;
+function almaMouths(X){const T=X.tunnels;return [T[0],T[2],T[1],T[3]]}   // 엔진 순서(터널1 a·b, 터널2 a·b) → 동남, 동북, 서남, 서북
 function almaBuild(X){const THREE=X.THREE,M=almaM=almaMouths(X);
-  for(let i=0;i<4;i++){const a=M[i],b=M[ALMA_PAIR[i]],L=Math.hypot(b.x-a.x,b.z-a.z);a.dx=(b.x-a.x)/L;a.dz=(b.z-a.z)/L}   // 터널 안쪽 방향
   const conc=new THREE.MeshLambertMaterial({color:0x9a93a3}),dark=new THREE.MeshBasicMaterial({color:0x07050c}),amber=new THREE.MeshBasicMaterial({color:0xffb347}),
     tile=new THREE.MeshLambertMaterial({color:0xcfc8d6,emissive:0x2a2630});
   const [sc,sx]=X.cnv(256,64);sx.fillStyle='#1d4fa8';sx.fillRect(0,0,256,64);sx.strokeStyle='#fff';sx.lineWidth=4;sx.strokeRect(6,6,244,52);
@@ -162,21 +159,7 @@ function almaBuild(X){const THREE=X.THREE,M=almaM=almaMouths(X);
     for(const s of [-1,1])box(.5,1.1,18,s*(W/2+1.75),.55,-9,conc);   // 내리막 옆 옹벽(낮은 벽)
     const sg=new THREE.Mesh(new THREE.PlaneGeometry(4.4,1.1),sign);sg.position.set(0,H+.8,-.12);sg.rotation.y=Math.PI;g.add(sg);
     g.position.set(cx,0,cz);g.rotation.y=Math.atan2(dx,dz);X.scene.add(g)}
-  // 순간 이동할 때 덮는 화면: 어둠 + 지나가는 주황 등
-  const st=document.createElement('style');st.textContent='#almaFx{position:fixed;inset:0;pointer-events:none;opacity:0;z-index:40;background:radial-gradient(ellipse at 50% 45%,rgba(255,240,200,.0) 0,rgba(10,7,16,.92) 38%,#05030a 70%)}'+
-    '#almaFx i{position:absolute;left:50%;top:0;width:50%;height:3%;margin-left:-25%;background:#ffb347;border-radius:40%;filter:blur(3px);box-shadow:0 0 30px 10px rgba(255,160,60,.5);opacity:.85;animation:almaL .45s linear infinite}'+
-    '#almaFx i:nth-child(2){animation-delay:-.15s}#almaFx i:nth-child(3){animation-delay:-.3s}'+
-    '@keyframes almaL{0%{top:44%;transform:scale(.08)}100%{top:-14%;transform:scale(1.2)}}';
-  document.head.appendChild(st);almaFx=document.createElement('div');almaFx.id='almaFx';almaFx.innerHTML='<i></i><i></i><i></i>';document.body.appendChild(almaFx)}
-const ALMA_FX=1.3;   // 화면이 어두운 시간(초). 가운데에서 옮긴다
-CX.tick=(dt,T)=>{if(!almaM)return;const P=T.player;
-  if(almaT>0){almaT-=dt;const u=1-almaT/ALMA_FX;
-    if(almaGo&&u>=.1){const o=almaGo;almaGo=null;T.warp(o.x,o.z,o.h)}
-    almaFx.style.opacity=String(Math.min(1,u/.1,almaT/.45));if(almaT<=0){almaT=0;almaFx.style.opacity='0'}return}
-  if(T.onFoot)return;
-  for(let i=0;i<4;i++){const m=almaM[i],ex=P.x-m.x,ez=P.z-m.z,d=ex*m.dx+ez*m.dz,lat=Math.abs(-ex*m.dz+ez*m.dx);
-    if(d>.5&&d<8&&lat<5&&P.vx*m.dx+P.vz*m.dz>2){   // 입구 선을 넘어 안쪽으로 달리는 중
-      const o=almaM[ALMA_PAIR[i]];almaGo={x:o.x-o.dx*4,z:o.z-o.dz*4,h:Math.atan2(-o.dx,-o.dz)};almaT=ALMA_FX;window.__almaN=(window.__almaN||0)+1;break}}};
+}
 {const init0=CX.init;CX.init=X=>{init0(X);almaBuild(X);bigInit(X)}}
 
 /* 메트로 출구 (2026-12-03 사용자 승인, 역마다 2개씩): 실제 자리(OSM, tools/paris/metro.py가 아래 METRO를 채운다)
