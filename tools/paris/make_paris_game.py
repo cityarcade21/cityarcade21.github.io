@@ -367,7 +367,7 @@ s = s.replace(lm_old, """const LANDMARKS=[
   ['PLACE DE LA CONCORDE',2.3212,48.8656,{mm:'CONCORDE'}],['GRAND PALAIS',2.3125,48.8661,{}],['LES INVALIDES',2.3125,48.8556,{mm:'INVALIDES'}],['MADELEINE',2.3245,48.8700,{}],
   ["OPÉRA GARNIER",2.3317,48.8720,{mm:'OPÉRA'}],['TUILERIES',2.3270,48.8635,{park:1,big:1}],['CHAMPS-ÉLYSÉES',2.3070,48.8698,{}],["MUSÉE D'ORSAY",2.3266,48.8600,{mm:'ORSAY'}],
   ['TROCADÉRO',2.2890,48.8620,{}],['PONT NEUF',2.3413,48.8571,{}],['PALAIS ROYAL',2.3372,48.8637,{}]].map(([n,lo,la,o])=>{const [x,z]=LL(lo,la);return Object.assign({n,x,z},o)});
-""")
+""" + ("if(!FEAT.landmarks)LANDMARKS.length=0;\n" if "if(!FEAT.landmarks)LANDMARKS.length=0;" in lm_old else ""))   # 본판 features(Dev 세션): 명소 끄기 줄은 파리 목록 뒤에 다시 붙인다
 rep("$('#loc').innerHTML=(t||CITY.area)+(ln?'<small>near '+(ln.n==='MoMA'?'MoMA':ln.n.replace(/\\b([A-Z])([A-Z\\.']+)/g,(m,a,b)=>a+b.toLowerCase()))+'</small>':'')",
     "$('#loc').innerHTML=(t||CITY.area)+(ln?'<small>near '+ln.n.toLowerCase().replace(/(^|[\\s\\-'])(\\S)/g,(m,a,b)=>a+b.toUpperCase())+'</small>':'')")
 
