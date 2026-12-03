@@ -113,7 +113,7 @@
 - 지금 상태(2026-12-03, 새 파리 세션이 이어받음):
   - 주소: https://cityarcade21.github.io/paris/ (맨해튼은 https://cityarcade21.github.io/). 저장소 cityarcade21/cityarcade21.github.io(trimarrai/nightdrive에서 옮김). 예전 주소 trimarrai.github.io/nightdrive는 404
   - 저장은 주소별이라 새 주소에서는 여행 경비(`ca-trip-paris`)·날씨 저장(`ca-wx-paris`)이 처음부터 시작한다
-  - 사이트의 파리판은 맨해튼 0.40 기준(main 8625ab6). 시작 화면 맨 위 `PARIS · TEST BUILD · BASED ON 0.40`
+  - 사이트의 파리판(2026-12-03 10시, main 7fc3a03)은 0.42 기준, 시작 화면 `PARIS · TEST BUILD · BASED ON 0.42`. 실제 주소를 PC·폰으로 열어 오류 없음, 개선문 근처 near Arc De Triomphe, 미니맵 ARC DE TRIOMPHE 확인. 작업 브랜치는 0.43 기준으로 다시 만들어 배포 세션에 넘김
   - 들어 있는 것: 파리 시내 전체 지도(시 경계선 안, 차도 21,483구간, 칸 472개), 파리 소품(파란 거리 이름판, 초록 신호등, 메트로 입구, 모리스 기둥, 프랑스어 간판), 미니맵 이름 겹침 방지, 미션 빛기둥 34m, 시간·날씨 두 줄
   - 다시 만들기: main을 합친 뒤 `python3 tools/paris/make_paris_game.py`. 변환이 멈추면 맨해튼 쪽 바뀐 줄에 맞춰 스크립트를 고친다. 지도를 다시 만들 땐 원자료(약 530MB)부터: `BOX=48.8150,2.2240,48.9030,2.4700 bash tools/paris/fetch_bdtopo.sh 받을폴더` → `python3 tools/paris/build_game_map.py 받을폴더 cities/paris`
   - 배포(main에 올리기)와 버전 번호는 배포 세션만 한다. 파리 세션은 작업 브랜치에 올리고 배포 세션에 넘긴다
