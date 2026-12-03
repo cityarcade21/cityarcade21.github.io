@@ -1462,8 +1462,8 @@ function cityDispose(K){const G=TILES.built.get(K);if(!G)return;scene.remove(G);
     const ms=o.material?Array.isArray(o.material)?o.material:[o.material]:[];for(const m of ms)if(m.userData.tile===K){if(m.map)m.map.dispose();m.dispose()}});
   for(let i=FAR_CULL.length-1;i>=0;i--)if(FAR_CULL[i].tk===K)FAR_CULL.splice(i,1);
   TILES.built.delete(K)}
-function streamCity(x,z){
-  const want=cityNear(x,z,1000),keep=new Set(cityNear(x,z,1300)),live=new Set(cityNear(x,z,720));
+function streamCity(x,z,px,pz){   // (px,pz): 시작 화면에서 차가 서 있는 곳. 그 둘레 칸 자료도 미리 받아 둔다
+  const pre=px!=null?cityNear(px,pz,300):[],want=cityNear(x,z,1000).concat(pre),keep=new Set(cityNear(x,z,1300).concat(pre)),live=new Set(cityNear(x,z,720));
   for(const k of want)if(!TILES.data.has(k)&&!TILES.pend.has(k)){TILES.pend.add(k);
     fetch((window.CITY_DIR||'cities/'+CITY.id+'/')+'tiles/t_'+k.replace(',','_')+'.json').then(r=>r.json()).then(t=>{TILES.pend.delete(k);
       const B=t.b.map(r=>({h:r[0]/10,code:r[1],pts:polyOf(r.slice(2))}));for(const b of B)bldAdd(b);TILES.data.set(k,{B,V:t.v||[]});TILES.mmDirty=true})
@@ -1473,8 +1473,10 @@ function streamCity(x,z){
   const c=k=>{const [i,j]=k.split(',').map(Number);return Math.hypot((i+.5)*TSZ-x,(j+.5)*TSZ-z)};
   TILES.queue=cityNear(x,z,560).filter(k=>!TILES.built.has(k)&&TILES.data.has(k)&&!(TILES.job&&TILES.job.k===k)).sort((a,b)=>c(a)-c(b));
 }
-function pumpCity(){const t0=performance.now();   // 한 장면에 7ms까지만 만든다
-  while(performance.now()-t0<7){
+function pumpCity(ck){const t0=performance.now();TILES.ck=ck;   // 한 장면에 7ms까지만 만든다. 차가 선 칸(ck)이 아직 없으면 그 칸을 다 만들 때까지 이 장면에서 계속(출발·순간이동 직후 빈 바닥 막기)
+  const need=()=>ck&&TILES.data.has(ck)&&!TILES.built.has(ck);
+  if(need()&&!(TILES.job&&TILES.job.k===ck)){const i=TILES.queue.indexOf(ck);if(i>=0)TILES.queue.splice(i,1);TILES.queue.unshift(ck)}
+  while(performance.now()-t0<(need()?400:7)){
     if(!TILES.job){const k=TILES.queue.shift();if(!k)return;if(TILES.built.has(k)||!TILES.data.has(k))continue;const d=TILES.data.get(k);
       TILES.job={k,m0:new THREE.MeshBasicMaterial().id,gen:buildCityTile(k,d.B,d.V),tt:0}}
     const J=TILES.job,s0=performance.now();let r;
@@ -3159,6 +3161,7 @@ $('#view').addEventListener('webglcontextrestored',()=>setTimeout(reloadKeep,200
 /* ---------- 네비게이션: 목적지까지 가는 길(일방통행 지킴), 다음에 꺾을 곳 ---------- */
 const NAV={pts:null,t:0,txt:'',key:''};
 const MM_PL=[];   // 미니맵 거리 이름: 이미 쓴 이름 자리(겹치지 않게, 파리판에서 가져옴)
+window.__nav=(lo,la)=>{const [x,z]=LL(lo,la);return navRoute(x,z)};   // 시험용: 경위도로 길 찾기(자동 테스트)
 function navRoute(tx,tz){
   const q0=roadDepth(EDGE_Q,act.x,act.z,{}),q1=roadDepth(EDGE_Q,tx,tz,{});if(!q0.e||!q1.e)return null;
   const e0=q0.e,s0=projS(e0,act.x,act.z),e1=q1.e,s1=projS(e1,tx,tz);
@@ -3373,7 +3376,7 @@ function frame(now){
     for(const t of traffic){updateTraffic(t,dt);syncMesh(t,false)}
   }
   if(running){try{updateHUD(dt);drawMini()}catch(err){console.error(err)}}
-  if(STREAM){TILES.t-=dt;if(TILES.t<=0){TILES.t=.25;const c=running?act:camera.position;streamCity(c.x,c.z)}pumpCity()}
+  if(STREAM){const c=running?act:camera.position;TILES.t-=dt;if(TILES.t<=0){TILES.t=.25;running?streamCity(c.x,c.z):streamCity(c.x,c.z,player.x,player.z)}pumpCity(running?TKEY(c.x,c.z):null)}
   camera.updateMatrixWorld();cullFar(camera);carLOD(traffic,camera.position);carLOD(police,camera.position);carLOD(parked,camera.position);
   renderer.render(scene,camera);
 }
