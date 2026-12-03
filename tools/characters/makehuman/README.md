@@ -114,13 +114,13 @@ Blender 실행이 작업 환경의 자동 안전 검사에 막혀서, MakeHuman 
 
 ## 게임용 가벼운 모델 (2026-12-03)
 
-- `preview_v2/hero_game.json`: 삼각형 40,474개 → 9,601개, 파일 3.9MB → 0.79MB(gzip 0.23MB). 그림 파일은 `preview_v2/`의 것을 같이 쓴다
+- `game/hero_game.json`과 그림 9장: 삼각형 40,474개 → 9,601개, 모델 3.9MB → 0.77MB(gzip 0.23MB), 그림 3.9MB → 0.29MB. 게임에 넣을 때는 이 폴더만 쓰면 된다
 - 사용자 요청: 1만 개 이하, 표정 없음(무표정, 입 다묾). 그래서 이·혀와 표정 자료 34개를 모두 뺐다
-- 만들기: `python3 tools/characters/makehuman/decimate.py preview_v2/hero_v2.json preview_v2/hero_game.json` (설치할 것 없음, numpy만)
+- 만들기(makehuman 폴더에서): `python3 decimate.py preview_v2/hero_v2.json preview_v2/tmp_game.json` → `python3 textures_game.py preview_v2/tmp_game.json game/` → `preview_v2/tmp_game.json` 지우기. 두 번째는 그림을 줄인다(피부 1024, 옷·머리 512, 눈·눈썹·속눈썹 256, 투명 그림은 256색 PNG, 머리 노멀맵은 뺌). 그림은 입력 json과 같은 폴더에서 읽는다
   - 옷·신발·모자 속에 가려진 몸 면 지우기(몸 점에서 바깥으로 쏜 선이 4cm 안에서 옷에 닿으면 가려진 것)
   - 메시마다 목표 개수(`TARGET`)까지 QEM 반쪽 모서리 합치기. 원래 점만 남기므로 뼈대 무게·그림 좌표가 그대로다. 그림 이음매와 열린 가장자리는 잠근다
   - 목 위(`HEADY`)는 합치는 비용을 40배(`FACEW`)로 봐서 얼굴 모양을 지킨다(처음엔 볼에 줄이 생겼음)
   - 표정을 남기려면 `KEEP_MORPH=1`
-- 찍기: `MODEL=hero_game.json python3 gallery/run.py ...`. 비교 사진 `preview_v3/game_lowpoly.jpg`(위 원본, 아래 게임용)
+- 찍기: `MHDIR=game MODEL=hero_game.json python3 gallery/run.py ...`. 비교 사진 `preview_v3/game_lowpoly.jpg`(위 원본, 아래 게임용), `preview_v3/game_textures.jpg`(그림 줄이기 전후)
 - 한계: 가까이 보면 얼굴이 조금 각지다. 게임 카메라 거리에서는 원본과 거의 같다
 

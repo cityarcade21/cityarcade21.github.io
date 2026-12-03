@@ -3,7 +3,7 @@
 import json,subprocess,sys,os
 D=os.path.dirname(os.path.abspath(__file__))
 REPO=os.path.abspath(os.path.join(D,'../../../..'))
-MH=os.path.abspath(os.path.join(D,'../preview_v2'))
+MH=os.path.abspath(os.environ.get('MHDIR') or os.path.join(D,'../preview_v2'))
 shots=json.load(open(sys.argv[1] if len(sys.argv)>1 else os.path.join(D,'shots.json')))
 out=os.path.abspath(sys.argv[2] if len(sys.argv)>2 else 'shot')
 H=open(os.path.join(D,'helpers.js')).read().replace("setPose(P);","if(o.pre)eval(o.pre);enhance();if(typeof P.face=='string')P.face=FACES[P.face];setPose(P);if(o.hl)hand('l',o.hl);else hand('l','relax');if(o.hr)hand('r',o.hr);else hand('r','relax');",1)
