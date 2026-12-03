@@ -704,6 +704,7 @@ scene.fog=new THREE.Fog(0x4a2f62,70,330);
 const camera=new THREE.PerspectiveCamera(62,1,0.5,1600);
 
 const hemi=new THREE.HemisphereLight(0xb9a0ff,0x2b1c35,0.95);scene.add(hemi);
+const QS_CURB=()=>{try{return new URLSearchParams(location.search).get('curb')==='1'}catch(e){return false}};
 const LAMPS={},GROUND={},PARKWALL=[];   // 시간·날씨에 따라 바꿀 재질
 const sun=new THREE.DirectionalLight(0xff9f8c,0.6); sun.position.set(-220,110,-60); scene.add(sun);
 
@@ -818,6 +819,24 @@ const groundMat=(map,col,em,less)=>new THREE.MeshLambertMaterial({map,color:col|
   }
   const lm=c=>new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
   flatMesh(Y,lm(0xe9c46a),4);flatMesh(Wt,lm(0xd8d2d8),4);flatMesh(C,lm(0x8a8294),4);flatMesh(Z,lm(0xcfc8d4),4);
+  // 연석(시안, 승인 전이라 주소에 ?curb=1을 붙일 때만): 차도 가장자리를 살짝 높여(옆면 + 윗면) 보도와 차도의 경계가 턱으로 보이게 한다. 그림만 바뀌고 부딪힘은 예전과 같다
+  if(QS_CURB())(()=>{const CH=.16,CW=.32,T=new Map();
+    const put=(x,y,z,nx,ny,nz)=>{const k=Math.floor(x/300)+':'+Math.floor(z/300);let t=T.get(k);if(!t)T.set(k,t={p:[],n:[]});t.p.push(x,y,z);t.n.push(nx,ny,nz)};
+    const quad=(a,b,c,d,n)=>{for(const q of [a,b,c,a,c,d])put(q[0],q[1],q[2],n[0],n[1],n[2])};
+    for(const e of EDGES){
+      const ia=NODES[e.a].e.length>=3,ib=NODES[e.b].e.length>=3;
+      const s0=ia?crossHW(e.a,e)+4.4:0,s1=ib?e.len-crossHW(e.b,e)-4.4:e.len;if(s1-s0<2)continue;
+      const A=ia?s0-4.4:0,Bn=ib?s1+4.4:e.len;
+      for(let i=1;i<e.pts.length;i++){const a=Math.max(A,e.cum[i-1]),b=Math.min(Bn,e.cum[i]);if(b-a<.01)continue;
+        const p=e.pts[i-1],q=e.pts[i],L=(e.cum[i]-e.cum[i-1])||1,dx=(q[0]-p[0])/L,dz=(q[1]-p[1])/L,rx=-dz,rz=dx,ta=a-e.cum[i-1],tb=b-e.cum[i-1];
+        const P=(t,o,y)=>[p[0]+dx*t+rx*o,y,p[1]+dz*t+rz*o];
+        for(const sg of [1,-1]){const o=sg*e.hw,o2=sg*(e.hw+CW);
+          quad(P(ta,o,0),P(tb,o,0),P(tb,o,CH),P(ta,o,CH),[-rx*sg,0,-rz*sg]);   // 차도 쪽 옆면
+          quad(P(ta,o,CH),P(tb,o,CH),P(tb,o2,CH),P(ta,o2,CH),[0,1,0])}}   // 윗면
+    }
+    const mat=new THREE.MeshLambertMaterial({color:0x9a92a6,side:THREE.DoubleSide});GROUND.curb=mat;
+    for(const t of T.values()){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(t.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(t.n,3));g.computeBoundingBox();
+      const m=new THREE.Mesh(g,mat);CUR.add(m);const bb=g.boundingBox;addFar(m,(bb.min.x+bb.max.x)/2,(bb.min.z+bb.max.z)/2,Math.hypot(bb.max.x-bb.min.x,bb.max.z-bb.min.z)/2,true)}})();
 }
 {const m=new THREE.Mesh(new THREE.PlaneGeometry(6000,6000).rotateX(-Math.PI/2),new THREE.MeshLambertMaterial({color:0x1a1421}));m.position.y=-.08;m.renderOrder=3;scene.add(m);}
 
