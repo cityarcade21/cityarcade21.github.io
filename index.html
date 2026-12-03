@@ -40,6 +40,13 @@ button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 #wx{font:600 11px var(--f-body);color:#c8d8ff;text-shadow:0 1px 3px #000,0 0 8px #000;letter-spacing:.03em;margin-top:-4px}
 #loc small{display:block;font-weight:600;color:#ffd23f}
 #cash{font:700 22px var(--f-num);color:#9dffc8;font-variant-numeric:tabular-nums;text-shadow:0 0 12px rgba(80,255,170,.45)}
+#miniwrap{position:relative;align-self:flex-start;line-height:0}
+#compass{position:absolute;top:0;right:-4px;width:28px;height:28px;border-radius:50%;background:rgba(14,10,24,.85);border:1px solid rgba(255,255,255,.35);box-shadow:0 0 8px rgba(0,0,0,.5);pointer-events:none}
+#compass i{position:absolute;inset:0;display:block}
+#compass i::before{content:'';position:absolute;left:50%;top:3px;margin-left:-4px;border:4px solid transparent;border-bottom:9px solid #ff3b55;border-top:0}
+#compass i::after{content:'';position:absolute;left:50%;bottom:3px;margin-left:-4px;border:4px solid transparent;border-top:9px solid #e8e2f2;border-bottom:0}
+#compass b{position:absolute;left:0;right:0;top:-13px;text-align:center;font:800 9px var(--f-num);color:#ff8a98;text-shadow:0 1px 2px #000}
+@media (pointer:fine){#mini{width:200px!important;height:200px!important}#compass{width:32px;height:32px;right:-2px}}   /* PC: 미니맵 크게 */
 #mini{width:150px;height:150px;border-radius:50%;border:2px solid rgba(255,79,163,.55);box-shadow:0 0 18px rgba(255,79,163,.25);background:#120d1f}
 
 .tr{position:absolute;top:calc(var(--st) + 12px);right:calc(var(--sr) + 12px);display:flex;flex-direction:column;align-items:flex-end;gap:8px}
@@ -255,7 +262,7 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
   <div class="tl">
     <div class="cash"><span class="lbl">CASH</span><b id="cash">$0</b></div>
     <div id="goal"><span id="goalT">NEXT CITY 0%</span><div><i id="goalI"></i></div></div>
-    <canvas id="mini" width="300" height="300"></canvas>
+    <div id="miniwrap"><canvas id="mini" width="300" height="300"></canvas><div id="compass"><i><b>N</b></i></div></div>
     <div id="nav" hidden><b id="navA">↑</b><span id="navT"></span><i id="navM"></i></div>
     <div id="loc"></div>
     <div id="wx"></div>
@@ -2840,6 +2847,7 @@ function drawMini(){
   mini.clearRect(0,0,S,S);mini.save();mini.beginPath();mini.arc(C,C,C,0,7);mini.clip();
   mini.fillStyle='#120d1f';mini.fillRect(0,0,S,S);
   const th=(onFoot?walker.camYaw:player.h)-Math.PI;
+  if(!drawMini.cp)drawMini.cp=$('#compass i');drawMini.cp.style.transform='rotate('+th.toFixed(3)+'rad)';   // 나침반: 빨간 바늘이 북쪽
   mini.translate(C,C);mini.rotate(th);mini.scale(scale,scale);
   mini.drawImage(mcan,MX0-act.x,MZ0-act.z,MW,MH);
   mini.restore();
@@ -2851,10 +2859,11 @@ function drawMini(){
   if(NAV.pts){mini.lineJoin='round';mini.lineCap='round';for(const [w,c] of [[13,'rgba(63,240,255,.25)'],[7,'#3ff0ff']]){mini.strokeStyle=c;mini.lineWidth=w;mini.beginPath();NAV.pts.forEach((q,i)=>{const [x,y]=P2(q[0],q[1]);i?mini.lineTo(x,y):mini.moveTo(x,y)});mini.stroke()}}   // 가는 길
   // 길 이름: 가까운 길부터, 같은 이름은 한 번만, 길 방향을 따라 (거꾸로 서지 않게)
   {const seen=new Set(),cand=[];for(const e of DEDGES){const s0=projS(e,act.x,act.z),p=edgeAt(e,clamp(s0,0,e.len)),d=Math.hypot(p.x-act.x,p.z-act.z);if(d<130)cand.push([d,e,p])}
-   cand.sort((a,b)=>a[0]-b[0]);mini.font='700 15px Arial,sans-serif';mini.textAlign='center';mini.textBaseline='middle';let n=0;
-   for(const [d,e,p] of cand){if(seen.has(e.name)||n>=5)continue;seen.add(e.name);n++;
+   cand.sort((a,b)=>a[0]-b[0]);mini.font=isTouch?'700 18px Arial,sans-serif':'700 21px Arial,sans-serif';mini.textAlign='center';mini.textBaseline='middle';let n=0;   // PC는 크게, 휴대폰은 주요 도로만
+   const major=e=>e.cls<=1||/^(W|E) (42|57|59|65|72) ST$|CENTRAL PARK|TRANSVERSE/.test(e.name);
+   for(const [d,e,p] of cand){if(seen.has(e.name)||n>=(isTouch?4:6)||(isTouch&&!major(e)))continue;seen.add(e.name);n++;
      const off=Math.min(45,e.len/2),s1=clamp(projS(e,act.x,act.z)+(d<8?off:0),0,e.len),q=edgeAt(e,s1),[x,y]=P2(q.x,q.z),[x2,y2]=P2(q.x+q.dx,q.z+q.dz);let ang=Math.atan2(y2-y,x2-x);if(ang>Math.PI/2)ang-=Math.PI;if(ang<-Math.PI/2)ang+=Math.PI;
-     if(Math.hypot(x-C,y-C)>C-24)continue;mini.save();mini.translate(x,y);mini.rotate(ang);mini.lineWidth=4;mini.strokeStyle='rgba(10,6,18,.85)';const t=ST_NAME(e.name);mini.strokeText(t,0,0);mini.fillStyle='#d8d0e8';mini.fillText(t,0,0);mini.restore()}}
+     if(Math.hypot(x-C,y-C)>C-24)continue;mini.save();mini.translate(x,y);mini.rotate(ang);mini.lineWidth=5;mini.strokeStyle='rgba(10,6,18,.9)';const t=ST_NAME(e.name);mini.strokeText(t,0,0);mini.fillStyle='#d8d0e8';mini.fillText(t,0,0);mini.restore()}}
   mini.restore();
   const blink=(elapsed*4|0)%2;
   for(const p of police)dot(p.x,p.z,blink?'#ff3b55':'#4a7dff',6,false);
