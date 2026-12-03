@@ -466,7 +466,7 @@ html.go1 #loading{display:flex!important}html.go1 #title{display:none!important}
 <!--CITY-LOAD-->
 <script>
 /* 도시 목록은 여기 한 곳(window.CITY_LIST). 새 도시는 cities/<id>/에 city.js·map.js(·extras.js)를 두고 아래에 한 줄만 넣으면 된다.
-   id: 폴더 이름, name·country: 도시 고르기 화면 글자, flag: 국기(US·FR·KR·JP·GB·IT·AU·BR, 엔진 FLAGS에 그림), 사진은 img/cities/<id>.jpg(가로 480×270), goal: 목표 금액, test:1 시험판 표시, extras:1 cities/<id>/extras.js도 읽기,
+   id: 폴더 이름, name·country: 도시 고르기 화면 글자, flag: 국기(US·FR·KR·JP·GB·IT·AU·BR, 엔진 FLAGS에 그림), 사진은 img/cities/<id>.jpg(가로 480×270), goal: 목표 금액, test:1 시험판 표시(카드에 BETA), extras:1 cities/<id>/extras.js도 읽기,
    soon:1 만드는 중(목록에 안 보이고, 주소로 오면 맨해튼을 열고 안내). 여는 주소 url은 맨해튼 '/', 나머지 '/?city=<id>'로 저절로 붙는다
    주소 끝 ?city=<도시>로 그 도시의 파일을 불러온다(없으면 맨해튼). document.write로 넣어야 아래 엔진 스크립트보다 먼저, 순서대로 읽힌다 */
 (function(){
@@ -3625,7 +3625,7 @@ $('#howClose').addEventListener('click',()=>{$('#howPanel').hidden=true});
  const draw=()=>{const box=$('#cpList');box.textContent='';
    L.forEach(c=>{const b=document.createElement('button');b.type='button';b.className='cp'+(c.id===sel?' on':'');b.setAttribute('role','radio');b.setAttribute('aria-checked',c.id===sel);
      const m=cashOf(c),g=c.goal||GOAL;
-     b.innerHTML=`<span class="cpP" style="background-image:url(img/cities/${c.id}.jpg?v=1),linear-gradient(180deg,#3a1d5c,#ff8a5c)"></span><span class="cpT">${FLAGS[c.flag]?`<span class="cpF">${FLAGS[c.flag]}</span>`:''}<span><b>${c.name}</b><small>${c.country} · <u>${fmt(m)}</u></small></span></span>`+(c.test?'<em>Test</em>':'');
+     b.innerHTML=`<span class="cpP" style="background-image:url(img/cities/${c.id}.jpg?v=1),linear-gradient(180deg,#3a1d5c,#ff8a5c)"></span><span class="cpT">${FLAGS[c.flag]?`<span class="cpF">${FLAGS[c.flag]}</span>`:''}<span><b>${c.name}</b><small>${c.country} · <u>${fmt(m)}</u></small></span></span>`+(c.test?'<em>Beta</em>':'');
      b.setAttribute('aria-label',c.name+', '+c.country+', '+fmt(m)+' of '+fmt(g));
      b.addEventListener('click',()=>{sel=c.id;draw()});box.appendChild(b)});
    const n=document.createElement('div');n.className='cp soon';n.innerHTML='<span class="cpP">?</span><span class="cpT"><span><b>???</b><small>Coming soon</small></span></span>';box.appendChild(n)};
