@@ -322,7 +322,8 @@ rep("for(;;){let u=-1,ud=1e18;for(const n of DNODES)if(!done[n.id]&&D[n.id]<ud){
     "const H=new MinHeap();for(let i=0;i<N;i++)if(D[i]<1e17)H.push(i,D[i]);for(;;){let u=-1,ud=1e18;while(H.n){const [id,dv]=H.pop();if(!done[id]&&dv<=D[id]){u=id;ud=dv;break}}if(u<0)break;done[u]=1;")
 rep("if(nd<D[v]){D[v]=nd;prev[v]=u;pe[v]=e}}}", "if(nd<D[v]){D[v]=nd;prev[v]=u;pe[v]=e;H.push(v,nd)}}}")
 # 같은 길 위에 목적지가 있을 때 네비가 오류를 내던 것 (맨해튼판에도 있는 문제)
-rep("if(e0===e1)return [[act.x,act.z],[tx,tz]];", "if(e0===e1)return {pts:[[act.x,act.z],[tx,tz]],chain:[]};")
+if "if(e0===e1)return [[act.x,act.z],[tx,tz]];" in s:   # 맨해튼판에서 고쳐지면(Dev 세션 5c3c309) 건너뛴다
+    rep("if(e0===e1)return [[act.x,act.z],[tx,tz]];", "if(e0===e1)return {pts:[[act.x,act.z],[tx,tz]],chain:[]};")
 
 # ---------- 시작 자리: 샹젤리제, 개선문 쪽 ----------
 e7 = s[s.index("{const e7=DEDGES.filter(e=>e.name==='7 AVE')"):]
