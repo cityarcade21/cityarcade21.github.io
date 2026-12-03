@@ -14,9 +14,11 @@ L={'welcome':['Twenty thousand dollars gets me to the next city.',"New city, new
  'race':['Finally, something fun.','This was not in the plan. Good.','Count the checkpoints. One, two...'],
  'escape':['What red light?','Okay, maybe that light was red.','Mom can never hear about this.'],
  'done':["That's gas money.",'Easy.','Okay. That was actually good.'],
- 'late':['Should have taken the avenue.',"Next one. I'm fine."],
- 'lost':['Told you. No red lights.',"My heart can't do this every day."],
+ 'late':['Should have taken the avenue.',"Next one. I'm fine.",'Traffic one, Kay zero.','That clock is not my friend.','Okay. New plan: drive faster.',"They'll call someone slower. Their loss."],
+ 'lost':['Told you. No red lights.',"My heart can't do this every day.",'And... breathe.','Sirens? What sirens?','Lost them. Still got it.','Back to being a model citizen.'],
  'goal':['Bags packed. Next city.']}
+ONLY=set(sys.argv[3:])
 for key,arr in L.items():
   for i,t in enumerate(arr):
+    if ONLY and f'{key}_{i}' not in ONLY: continue
     a,sr=k.create(t,voice='af_bella',speed=1.05,lang='en-us');sf.write(f'{O}/{key}_{i}.wav',np.concatenate([a,np.zeros(int(sr*.1),dtype=a.dtype)]),sr)

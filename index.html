@@ -3206,11 +3206,16 @@ const LINES={
   race:['Kay: Finally, something fun.','Kay: This was not in the plan. Good.','Kay: Count the checkpoints. One, two...'],
   escape:['Kay: What red light?','Kay: Okay, maybe that light was red.','Kay: Mom can never hear about this.'],
   done:['Kay: That\'s gas money.','Kay: Easy.','Kay: Okay. That was actually good.'],
-  late:['Kay: Should have taken the avenue.','Kay: Next one. I\'m fine.'],
-  lost:['Kay: Told you. No red lights.','Kay: My heart can\'t do this every day.'],
+  late:['Kay: Should have taken the avenue.','Kay: Next one. I\'m fine.','Kay: Traffic one, Kay zero.','Kay: That clock is not my friend.','Kay: Okay. New plan: drive faster.','Kay: They\'ll call someone slower. Their loss.'],
+  lost:['Kay: Told you. No red lights.','Kay: My heart can\'t do this every day.','Kay: And... breathe.','Kay: Sirens? What sirens?','Kay: Lost them. Still got it.','Kay: Back to being a model citizen.'],
   goal:['Kay: Bags packed. Next city.']};
 let lastLine='',lastKey='';
-const line=k=>{const i=Math.floor(Math.random()*LINES[k].length);lastKey=k+'_'+i;return lastLine=LINES[k][i]};
+/* 같은 상황 대사는 한 바퀴 다 나오기 전엔 다시 안 나온다(섞은 순서대로 꺼냄). 새로 섞을 때 방금 한 말이 맨 앞에 오지 않게 한다 */
+const lineBag={},lineLast={};
+const line=k=>{let b=lineBag[k];
+  if(!b||!b.length){b=lineBag[k]=[...LINES[k].keys()];for(let j=b.length-1;j>0;j--){const r=Math.floor(Math.random()*(j+1));[b[j],b[r]]=[b[r],b[j]]}
+    if(b.length>1&&b[b.length-1]===lineLast[k])[b[0],b[b.length-1]]=[b[b.length-1],b[0]]}
+  const i=b.pop();lineLast[k]=i;lastKey=k+'_'+i;return lastLine=LINES[k][i]};
 /* 케이 목소리(사용자 선택: Kokoro af_bella, Apache 2.0). 대사마다 미리 만든 sfx/kay/<상황>_<번호>.mp3. 대사가 나올 때 3번에 1번쯤만 말한다.
    처음 말할 때 파일을 받아 두고, 아직 못 받았으면 이번엔 건너뛴다. 소리 끄기(M)는 master로 같이 꺼진다 */
 const KAY_VOICE_P=.35,kayBuf={};let kaySrc=null;
