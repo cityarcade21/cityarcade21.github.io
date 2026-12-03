@@ -6,6 +6,7 @@
 
 - 실행 주소: https://trimarrai.github.io/nightdrive/
 - 버전 표기: MANHATTAN · PROTOTYPE 0.29 (시작 화면 맨 위 작은 글씨. 앞의 MANHATTAN은 지금 도시 이름)
+- 배포는 "맨해튼" 세션에서만 한다(2026-12-03, 사용자 요청. 여러 세션이 동시에 main에 올려 부딪치지 않게). 다른 세션은 작업 브랜치에 올리고 맨해튼 세션에 넘긴다
 - 배포 방식: GitHub Pages, `main` 브랜치의 `/(root)`. `main`에 올리면 1분쯤 뒤 사이트에 반영된다.
 - 게임 글자는 모두 영어다. 이 문서, `README.md`, `CLAUDE.md`는 한글이다.
 
