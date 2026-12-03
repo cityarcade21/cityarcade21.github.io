@@ -22,11 +22,11 @@ function sun(t){const d=t/864e5-10957.5,g=(357.529+.98560028*d)*RAD,q=280.459+.9
   const ra=Math.atan2(Math.cos(ec)*Math.sin(L),Math.cos(L)),dec=Math.asin(Math.sin(ec)*Math.sin(L));
   const ha=(((18.697374558+24.06570982441908*d)*15+LON)*RAD-ra),la=LAT*RAD;
   const el=Math.asin(Math.sin(la)*Math.sin(dec)+Math.cos(la)*Math.cos(dec)*Math.cos(ha))/RAD;
-  return {el,ha:((ha/RAD)%360+540)%360-180,max:Math.asin(Math.sin(la)*Math.sin(dec)+Math.cos(la)*Math.cos(dec))/RAD,min:Math.asin(Math.sin(la)*Math.sin(dec)-Math.cos(la)*Math.cos(dec))/RAD}}
+  const az=(Math.atan2(Math.sin(ha),Math.cos(ha)*Math.sin(la)-Math.tan(dec)*Math.cos(la))/RAD+180+360)%360;   // 방위(북 0, 동 90)
+  return {el,az,ha:((ha/RAD)%360+540)%360-180,max:Math.asin(Math.sin(la)*Math.sin(dec)+Math.cos(la)*Math.cos(dec))/RAD,min:Math.asin(Math.sin(la)*Math.sin(dec)-Math.cos(la)*Math.cos(dec))/RAD}}
 const lerpK=(e,pts)=>{if(e<=pts[0][0])return pts[0][1];for(let i=1;i<pts.length;i++)if(e<=pts[i][0]){const [a,A]=pts[i-1],[b,B]=pts[i];return A+(B-A)*(e-a)/(b-a)}return pts[pts.length-1][1]};
 const MORN=[[-12,2],[-6,5.6],[0,6.2],[6,7.6],[25,12]],EVE=[[-12,22],[-6,19.5],[0,18],[6,16],[25,12]],MSUN=[[0,16.9],[6,16],[25,12]];   // MSUN: 백야 무렵(해가 안 짐) 낮은 해는 오후 금빛으로
 CX.sun=null;
-CX.isNight=()=>!!CX.sun&&CX.sun.el<-6;   // 날씨 칸 달 아이콘: 해가 지평선 6° 아래일 때만(극야 한낮의 푸른 빛은 낮으로)
 CX.skyHour=h=>{const s=CX.sun=sun(instant(h)),m=lerpK(s.el,MORN);
   if(s.max<10)return m;   // 극야 무렵(해가 낮게만 돎): 새벽빛 한 가지로(정오에 색이 튀지 않게)
   if(s.min>-4)return lerpK(s.el,MSUN);   // 백야 무렵: 하루 내내 한 줄(자정에 색이 튀지 않게)
@@ -78,9 +78,11 @@ CX.building=(b,X)=>{   // 엔진 벽은 그대로 두고(false), 박공지붕만
   return false};
 function flushRoofs(X){const THREE=X.THREE;for(const [m,B] of RB){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(B.p,3));g.computeVertexNormals();X.scene.add(new THREE.Mesh(g,m))}RB.clear()}
 // ---------- 지형(산) ----------
-let terrM=null;const HZ={c:null,L:null,max:null};
+let terrM=null,TH=null;const HZ={c:null,L:null,max:null};
+// 지형 칸 높이(m): 바다 -3, 평지 0. 덕장·보트 자리 고르기에 쓴다
+const hAt=(x,z)=>{const T=MT.terrain;if(!TH)return 0;const i=Math.round((x-T.x0)/T.step),j=Math.round((z-T.z0)/T.step);if(i<0||j<0||i>=T.nx||j>=T.nz)return -3;return TH[j*T.nx+i]};
 function terrainBuild(X){const THREE=X.THREE,T=MT.terrain;if(!T)return;
-  const raw=atob(T.h),nx=T.nx,nz=T.nz,H=new Float32Array(nx*nz);for(let i=0;i<nx*nz;i++){const q=raw.charCodeAt(i*2)|raw.charCodeAt(i*2+1)<<8;H[i]=q?(q-1)/4:-3}
+  const raw=atob(T.h),nx=T.nx,nz=T.nz,H=TH=new Float32Array(nx*nz);for(let i=0;i<nx*nz;i++){const q=raw.charCodeAt(i*2)|raw.charCodeAt(i*2+1)<<8;H[i]=q?(q-1)/4:-3}
   const pos=new Float32Array(nx*nz*3),col=new Float32Array(nx*nz*3),c=new THREE.Color();
   const rock=new THREE.Color(0x5b5c5e),dark=new THREE.Color(0x3a3d3c),grass=new THREE.Color(WINTER?0xdfe6f0:MONTH>=9?0x7a6a45:0x5c7a3e),snow=new THREE.Color(0xe9eef6),wet=new THREE.Color(0x2e3a40);
   for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const k=j*nx+i,h=H[k];pos[k*3]=T.x0+i*T.step;pos[k*3+1]=h>0?h:h<0?-3:-.25;pos[k*3+2]=T.z0+j*T.step;
@@ -118,6 +120,7 @@ function tunnelBuild(X){const THREE=X.THREE,L=(c,e)=>new THREE.MeshLambertMateri
   tunFx=document.createElement('div');tunFx.style.cssText='position:fixed;inset:0;background:radial-gradient(ellipse at 50% 55%,#2a1c10 0%,#050505 60%);opacity:0;pointer-events:none;z-index:40;display:flex;align-items:center;justify-content:center;font:700 15px "Chakra Petch",sans-serif;color:#ffb050;letter-spacing:.12em';document.body.appendChild(tunFx);
   window.__tunnels=TUN}
 CX.tick=(dt,T)=>{
+  if(BOATS.length){const t=performance.now()/1000;for(const b of BOATS){b.g.rotation.z=Math.sin(t*.9+b.ph)*.04;b.g.rotation.x=Math.sin(t*.7+b.ph*1.3)*.03;b.g.position.y=.15+Math.sin(t*1.1+b.ph)*.06}}
   if(AUR.m){const p=T.player;AUR.m.position.set(p.x,0,p.z);AUR.u.value+=dt}
   if(!TUN.length)return;const P=T.player;window.__lofP=[Math.round(P.x),Math.round(P.z)];
   if(tunT>0){tunT-=dt;const u=1-tunT/TUN_FX;if(tunGo&&u>=.35){const o=tunGo;tunGo=null;T.warp(o.x,o.z,o.h)}
@@ -145,21 +148,77 @@ function auroraBuild(X){const THREE=X.THREE,G=new THREE.Group();AUR.u={value:0};
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setAttribute('seed',new THREE.Float32BufferAttribute(sd,1));g.setIndex(idx);
     const m=new THREE.Mesh(g,mat);m.frustumCulled=false;m.renderOrder=1;G.add(m)}
   G.visible=false;X.scene.add(G);AUR.m=G}
+// ---------- 다리: 난간·가장자리 보(map.js bridges) ----------
+// 길은 엔진대로 평평하게 두고, 차도 가장자리에 콘크리트 보(물 위로 0.8m)와 쇠 난간(기둥 2m마다)만 세운다. 다리 끝 3m는 비워 둑과 이어 보이게
+function bridgeBuild(X){const THREE=X.THREE,conc=new THREE.MeshLambertMaterial({color:0x8e8c86}),rail=new THREE.MeshLambertMaterial({color:0xc9ccd0,emissive:0x101214});
+  const beams=[],posts=[],rails=[];
+  for(const b of MT.bridges||[]){const hw=b[0],P=[];for(let i=1;i<b.length;i+=2)P.push([b[i],b[i+1]]);
+    let tot=0;const cum=[0];for(let i=1;i<P.length;i++){tot+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);cum.push(tot)}
+    if(tot<8)continue;
+    for(let i=1;i<P.length;i++){const a=P[i-1],c=P[i],L=cum[i]-cum[i-1];if(L<.1)continue;const dx=(c[0]-a[0])/L,dz=(c[1]-a[1])/L,h=Math.atan2(dx,dz);
+      const s0=Math.max(cum[i-1],3),s1=Math.min(cum[i],tot-3);if(s1-s0<.5)continue;
+      for(const sd of [-1,1]){const o=hw+.35,mx=(s0+s1)/2-cum[i-1],x=a[0]+dx*mx-dz*o*sd,z=a[1]+dz*mx+dx*o*sd;
+        beams.push([x,z,h,s1-s0]);rails.push([x,z,h,s1-s0]);
+        for(let t=s0;t<=s1;t+=2){const u=t-cum[i-1];posts.push([a[0]+dx*u-dz*o*sd,a[1]+dz*u+dx*o*sd])}}}}
+  const inst=(geo,mat,list,f)=>{if(!list.length)return;const m=new THREE.InstancedMesh(geo,mat,list.length),o=new THREE.Object3D();list.forEach((v,i)=>{f(o,v);o.updateMatrix();m.setMatrixAt(i,o.matrix)});X.scene.add(m)};
+  inst(new THREE.BoxGeometry(.6,.9,1),conc,beams,(o,[x,z,h,L])=>{o.position.set(x,.3,z);o.rotation.set(0,h,0);o.scale.set(1,1,L)});
+  inst(new THREE.BoxGeometry(.08,1.1,.08),rail,posts,(o,[x,z])=>{o.position.set(x,1.3,z);o.rotation.set(0,0,0);o.scale.set(1,1,1)});
+  inst(new THREE.BoxGeometry(.1,.12,1),rail,rails,(o,[x,z,h,L])=>{o.position.set(x,1.8,z);o.rotation.set(0,h,0);o.scale.set(1,1,L)});
+  inst(new THREE.BoxGeometry(.06,.08,1),rail,rails,(o,[x,z,h,L])=>{o.position.set(x,1.3,z);o.rotation.set(0,h,0);o.scale.set(1,1,L)});
+  window.__bridges=(MT.bridges||[]).length}
+// ---------- 덕장(대구 말리는 나무틀) ----------
+// 실제로는 2~6월에만 생선(tørrfisk)이 걸린다. 그 밖엔 빈 나무틀. 자리: 레이네·사크리쇠위·함뇌위 둘레 평지, 차도에서 12~70m, 집에서 4m 넘게 떨어진 곳
+const FISH=MONTH>=2&&MONTH<=6;
+function racksBuild(X){const THREE=X.THREE,wood=new THREE.MeshLambertMaterial({color:0x5a4430}),fishM=new THREE.MeshLambertMaterial({color:0xc9b48e,emissive:0x1a140c});
+  const CEN=[[13.0888,67.9325],[13.1160,67.9420],[13.1326,67.9461]].map(([lo,la])=>X.LL(lo,la));
+  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;const spots=[];
+  for(let tries=0;tries<4000&&spots.length<16;tries++){const c=CEN[tries%3],a=rnd()*6.283,r=60+rnd()*520,x=c[0]+Math.cos(a)*r,z=c[1]+Math.sin(a)*r;
+    if(hAt(x,z)!==0||hAt(x+8,z)!==0||hAt(x-8,z)!==0)continue;const d=-X.roadD(x,z);if(!(d>12&&d<70))continue;   // roadD: 차도 안쪽 깊이(밖이면 음수)if(X.inBuilding(x,z,4)||X.inBuilding(x+7,z,3)||X.inBuilding(x-7,z,3))continue;
+    if(spots.some(s=>Math.hypot(s[0]-x,s[1]-z)<22))continue;spots.push([x,z,rnd()*3.14])}
+  const posts=[],beams=[],fish=[];
+  for(const [x,z,h] of spots){const L=14,cs=Math.cos(h),sn=Math.sin(h);   // 4m마다 A자 다리, 위에 가로대 두 줄
+    for(let u=-L/2;u<=L/2+.01;u+=3.5)for(const sd of [-1,1])posts.push([x+cs*u,z-sn*u,h,sd]);
+    for(const y of [2.6,1.9])beams.push([x,z,h,y,L]);
+    if(FISH)for(let u=-L/2+.4;u<L/2;u+=.42)for(const y of [2.6,1.9])fish.push([x+cs*u,z-sn*u,y,h])}
+  const inst=(geo,mat,list,f)=>{if(!list.length)return;const m=new THREE.InstancedMesh(geo,mat,list.length),o=new THREE.Object3D();list.forEach((v,i)=>{o.rotation.set(0,0,0);o.scale.set(1,1,1);f(o,v);o.updateMatrix();m.setMatrixAt(i,o.matrix)});X.scene.add(m)};
+  inst(new THREE.BoxGeometry(.14,3,.14),wood,posts,(o,[x,z,h,sd])=>{o.position.set(x,1.4,z);o.rotation.set(0,h,sd*.28,'YXZ')});
+  inst(new THREE.BoxGeometry(1,.12,.12),wood,beams,(o,[x,z,h,y,L])=>{o.position.set(x,y,z);o.rotation.set(0,h,0);o.scale.set(L,1,1)});
+  inst(new THREE.ConeGeometry(.09,.75,5),fishM,fish,(o,[x,z,y,h])=>{o.position.set(x,y-.42,z);o.rotation.set(Math.PI,h,0)});
+  window.__racks=spots.length;window.__rackSpots=spots}
+// ---------- 바닷가 보트 ----------
+// 집(로르부) 가까운 바다에 작은 어선·보트. 물결에 살짝 흔들린다(tick)
+const BOATS=[];
+function boatsBuild(X){const THREE=X.THREE,L=(c)=>new THREE.MeshLambertMaterial({color:c});
+  const hullC=[0xeeeeea,0xb8302a,0x2a4f7a,0xe8e2d0,0x3a6a4a],white=L(0xf2f2ee),dark=L(0x222428),glass=new THREE.MeshLambertMaterial({color:0x223040,emissive:0x0a1218});
+  const hs=new THREE.Shape();hs.moveTo(-1,-2.6);hs.lineTo(1,-2.6);hs.lineTo(1.1,1.2);hs.quadraticCurveTo(.9,2.4,0,3.1);hs.quadraticCurveTo(-.9,2.4,-1.1,1.2);hs.lineTo(-1,-2.6);
+  const hullG=new THREE.ExtrudeGeometry(hs,{depth:1.1,bevelEnabled:false});hullG.rotateX(-Math.PI/2);hullG.translate(0,-.35,0);   // 길이 5.7m, 폭 2.2m, 물 위 0.75m
+  let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const B=MT.bld||[];
+  for(let k=0;k<B.length&&BOATS.length<28;k+=3){const b=B[k];let cx=0,cz=0,n=0;for(let i=1;i<b.length;i+=2){cx+=b[i]/10;cz+=b[i+1]/10;n++}cx/=n;cz/=n;
+    for(let t=0;t<10;t++){const a=rnd()*6.283,r=12+rnd()*22,x=cx+Math.cos(a)*r,z=cz+Math.sin(a)*r;
+      if(hAt(x,z)>=0||hAt(x+4,z)>=0||hAt(x-4,z)>=0||hAt(x,z+4)>=0||hAt(x,z-4)>=0)continue;if(X.roadD(x,z)>-8)continue;if(BOATS.some(o=>Math.hypot(o.x-x,o.z-z)<9))continue;
+      const g=new THREE.Group(),big=rnd()<.4;g.add(new THREE.Mesh(hullG,L(hullC[Math.floor(rnd()*hullC.length)])));
+      const rim=new THREE.Mesh(new THREE.BoxGeometry(2.3,.12,5.6),dark);rim.position.set(0,.78,.1);g.add(rim);
+      if(big){const cab=new THREE.Mesh(new THREE.BoxGeometry(1.5,1.3,1.6),white);cab.position.set(0,1.4,-.9);g.add(cab);const w=new THREE.Mesh(new THREE.BoxGeometry(1.52,.45,1.62),glass);w.position.set(0,1.75,-.9);g.add(w);
+        const mast=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,3.2,6),dark);mast.position.set(0,2.6,-.4);g.add(mast)}
+      g.position.set(x,.15,z);g.rotation.y=rnd()*6.283;if(big)g.scale.setScalar(1.35);X.scene.add(g);BOATS.push({g,x,z,ph:rnd()*6});break}}
+  window.__boats=BOATS.length;window.__boatSpots=BOATS.map(b=>[Math.round(b.x),Math.round(b.z)])}
 // ---------- 하늘·빛 ----------
 CX.env=(k,h)=>{
   k.far=Math.max(k.far*2.2,k.far+300);   // 작은 마을이라 멀리까지 그린다(산과 바다가 보이게)
-  k.sil=k.s[4];   // 엔진 지평선의 도시 지붕선 그림을 하늘색으로 지운다
   const a=auroraLevel(k);if(AUR.m){AUR.m.visible=a>.02;AUR.I.value=a;if(a>.02){k.hs=lerpHex(k.hs,0x3a8a6a,.35*a);k.hi+=.12*a}}
   if(HZ.c){HZ.c.value.setHex(k.fog);const wx=X0?X0.ENV.wx:'clear';HZ.L.value=wx==='fog'?500:wx==='snow'?700:wx==='rain'||wx==='storm'?900:wx==='cloudy'?1700:2600;HZ.max.value=wx==='clear'?.8:.95}
-  if(SEA.m){SEA.m.color.setHex(lerpHex(0x1a3346,k.fog,.28));SEA.m.emissive.setHex(a>.02?lerpHex(0x050c14,0x0c4a2a,a*.28):0x050c14)}   // 오로라가 뜨면 바다에 초록빛
+  if(SEA.m){SEA.m.color.setHex(lerpHex(0x1a3346,k.fog,.14));SEA.m.specular.setHex(0x3a4a58);SEA.m.emissive.setHex(a>.02?lerpHex(0x050c14,0x0c4a2a,a*.28):0x050c14)}   // 오로라가 뜨면 바다에 초록빛
   CX.aurora=a};
 const SEA={m:null};
+// 해를 하늘 그림의 실제 방위·높이 자리에(비크와 같은 엔진 자리 skyTweak, 같은 식). 6월 자정의 해는 북쪽 바다 위에
+CX.skyTweak=(k,h)=>{const s=CX.sun||sun(instant(h));k.sunX=((768-s.az/360*1024)%1024+1024)%1024;k.sunY=256-s.el*2.84;if(s.el<-1)k.sunA=0};
 const lerpHex=(a,b,t)=>{const ar=a>>16&255,ag=a>>8&255,ab=a&255,br=b>>16&255,bg=b>>8&255,bb=b&255;return Math.round(ar+(br-ar)*t)<<16|Math.round(ag+(bg-ag)*t)<<8|Math.round(ab+(bb-ab)*t)};
 // ---------- 시작 ----------
 CX.init=X=>{const THREE=X.THREE;X0=X;
   X.camera.far=9000;X.camera.updateProjectionMatrix();
   if(!houseMats)houseMats=HOUSE.map((c,i)=>houseMat(X,c[0],i*37+5));CX.tiledMats=houseMats;
-  terrainBuild(X);tunnelBuild(X);auroraBuild(X);flushRoofs(X);
+  terrainBuild(X);tunnelBuild(X);auroraBuild(X);flushRoofs(X);bridgeBuild(X);racksBuild(X);boatsBuild(X);
   // 바다: 엔진 연못 재질(밝은 파랑)을 북쪽 바다 색으로. env에서 하늘색을 조금 섞는다
   X.scene.traverse(o=>{if(o.isMesh&&o.material&&o.material.color&&o.material.color.getHex()===0x2c5a9a&&!SEA.m){SEA.m=o.material}});
   if(SEA.m){SEA.m.color.setHex(0x1f3a4e);SEA.m.emissive.setHex(0x050c14);SEA.m.shininess=60}

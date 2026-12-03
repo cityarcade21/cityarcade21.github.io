@@ -5,7 +5,7 @@
   pip install tifffile imagecodecs
   python3 tools/lofoten/build_lofoten.py 받은파일.json 지형.tif cities/lofoten
 하는 일:
-  1. tools/city/build_osm_city.py로 길·건물(--low: 높이 모르는 집은 1~2층)을 만든다(--no-tiles, 한 파일)
+  1. tools/city/build_osm_city.py로 길·건물(--max-levels 2: 높이 모르는 집은 1~2층, 엘 찰텐과 같은 옵션)을 만든다(--no-tiles, 한 파일)
   2. 바다: OSM 해안선(natural=coastline, 땅이 진행 방향 왼쪽)을 지형 범위 사각형으로 잘라 땅 고리를 만들고,
      바다 = 사각형에서 땅 고리를 뺀 것. map.js water 맨 앞에 [바깥, 구멍...]으로 넣는다
   3. 지형: Copernicus GLO-30(30m 위성 지형, 무료) 높이를 32m 칸으로. 차도·건물 가까이(8m 안)는 평평하게(0), 60m까지 서서히 올라간다
@@ -20,7 +20,7 @@ RAW,DEM,OUT=sys.argv[1:4]
 BOX=(13.060,67.9235,13.145,67.9525);ORIGIN=(13.0888,67.9330);MARGIN=2500
 here=os.path.dirname(os.path.abspath(__file__))
 subprocess.run([sys.executable,os.path.join(here,'..','city','build_osm_city.py'),RAW,OUT,'--box',','.join(map(str,BOX)),'--origin',','.join(map(str,ORIGIN)),
-                '--names','name','--no-tiles','--low','--title','로포텐 레이네·함뇌위','--city-js','Lofoten'],check=True)
+                '--names','name','--no-tiles','--max-levels','2','--title','로포텐 레이네·함뇌위','--city-js','Lofoten'],check=True)
 js=open(OUT+'/map.js').read();head,body=js.split('window.CITY_MAP=',1);D=json.loads(body.rstrip().rstrip(';'))
 lon0,lat0=ORIGIN;kx=111320*math.cos(math.radians(lat0));ky=110574
 def P(lon,lat): return ((lon-lon0)*kx,-(lat-lat0)*ky)          # 게임 좌표 m (x 동, z 남)
@@ -128,6 +128,26 @@ for e in els:
 NODE=[(D['nodes'][i]/10,D['nodes'][i+1]/10) for i in range(0,len(D['nodes']),2)]
 tun=[t for t in tun if any(math.hypot(t[0]-n[0],t[1]-n[1])<3 for n in NODE)]   # 차도와 이어진 끝만(터널 조각끼리 이음매는 뺌)
 D['tunnels']=tun;print('터널 입구',tun)
+# ---------- 다리 ----------
+# 차도 다리(bridge=yes)의 중심선과 폭. 폭은 가장 가까운 게임 차도에서 가져온다. map.js bridges [[반폭, x,z, x,z ...]] (m)
+EP=[]
+for e in D['edges']:
+    pts=[NODE[e[0]]]+[(e[k]/10,e[k+1]/10) for k in range(7,len(e),2)]+[NODE[e[1]]];EP.append((e[2]/20,pts))
+br=[]
+for e in els:
+    t=e.get('tags',{})
+    if e['type']!='way' or t.get('bridge')!='yes' or t.get('highway') not in('trunk','primary','secondary','tertiary','residential','unclassified'): continue
+    g=[P(q['lon'],q['lat']) for q in e['geometry']]
+    if not any(bx0<=x<=bx1 and bz0<=z<=bz1 for x,z in g): continue
+    mx,mz=g[len(g)//2] if len(g)>2 else ((g[0][0]+g[-1][0])/2,(g[0][1]+g[-1][1])/2)
+    def sd(pts):
+        best=1e9
+        for (ax,az),(bx,bz) in zip(pts,pts[1:]):
+            dx,dz=bx-ax,bz-az;L2=dx*dx+dz*dz or 1e-9;u=max(0,min(1,((mx-ax)*dx+(mz-az)*dz)/L2));best=min(best,math.hypot(mx-ax-u*dx,mz-az-u*dz))
+        return best
+    hw=min(EP,key=lambda ep:sd(ep[1]))[0]   # 다리 가운데에서 가장 가까운 차도 선분의 반폭
+    br.append([round(hw,1)]+[round(v,1) for p in g for v in p])
+D['bridges']=br;print('다리',len(br),[b[0] for b in br])
 # ---------- 지형 ----------
 tf=tifffile.TiffFile(DEM);pg=tf.pages[0];Hd=pg.asarray().astype(np.float32)
 tl=pg.tags['ModelTiepointTag'].value;sc=pg.tags['ModelPixelScaleTag'].value

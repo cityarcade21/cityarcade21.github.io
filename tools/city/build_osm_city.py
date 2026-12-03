@@ -8,7 +8,7 @@
 - 좌표 0.1m 정수, x 동쪽, z 남쪽(북쪽이 -z), 돌리지 않음. 원점은 --origin(없으면 범위 한가운데)
 - 게임 범위 --box(경위도 사각형). 밖으로 나가는 차도는 경계에서 30m만 남겨 바리케이드 자리로(drive=0)
 - 거리 이름: --names에 적은 OSM 태그를 차례로 본다(기본 name:en,name). 게임 글자는 영어라 영어가 아닌 도시는 name:en만 쓰는 게 낫다
-- 건물 높이: height > building:levels×3.3+1 > 짐작(넓이·종류로, --low면 1~2층 집으로). 짐작한 수를 마지막에 알려 준다
+- 건물 높이: height > building:levels×3.3+1 > 짐작(넓이·종류로). 짐작한 수를 마지막에 알려 준다
 - 건물 종류 번호(칸 파일): 1 교회·성당, 2 기념물, 0 그 밖
 - 물: natural=water(호수·강 넓이, relation 포함) -> map.js water [바깥, 구멍...]
 - --city-js 이름: cities/<id>/city.js가 없으면 시작용 city.js를 만든다(id, 이름, 경위도, 출처). 모양·명소는 손으로 채운다
@@ -23,7 +23,7 @@ ap.add_argument('--no-tiles',action='store_true')
 ap.add_argument('--names',default='name:en,name')
 ap.add_argument('--title',default='')
 ap.add_argument('--city-js',dest='cityjs')
-ap.add_argument('--low',action='store_true',help='높이 모르는 건물을 낮은 집(1~2층)으로 짐작(어촌 마을 등)')
+ap.add_argument('--max-levels',type=int,default=0,help='짐작한 건물 높이를 1~N층으로 (작은 마을)')
 A=ap.parse_args()
 W,S,E,N=map(float,A.box.split(','))
 lon0,lat0=map(float,A.origin.split(',')) if A.origin else ((W+E)/2,(S+N)/2)
@@ -182,14 +182,14 @@ for e in els:
         if h: known+=1
         else:
             guess+=1;b=t['building'];x=rnd(e['id'])
-            if A.low: h=3 if b in('garage','garages','shed','kiosk','hut','boathouse') else 4.2+x*1.6 if a<60 else 5+x*2.5 if a<250 else 6.5+x*3
-            elif b=='apartments': h=(6+x*10)*3
+            if b=='apartments': h=(6+x*10)*3
             elif b in('house','detached','semidetached_house','bungalow'): h=(2+x)*3.1
             elif b in('garage','garages','shed','kiosk','hut'): h=3
             elif a<120: h=(2+round(x*2))*3.2
             elif a<300: h=(3+round(x*3))*3.3
             elif a<900: h=(4+round(x*4))*3.4
             else: h=(5+round(x*5))*3.6
+            if A.max_levels: h=min(h,(1+round(x*(A.max_levels-1)))*3.2+0.6)   # 작은 마을: 짐작 높이를 1~N층으로(엘 찰텐 2층)
         if a<12 and h<5: continue
         code=1 if t['building'] in('church','cathedral','chapel') or t.get('amenity')=='place_of_worship' and t.get('religion')=='christian' else 2 if t.get('historic') in('monument','memorial') else 0
         bld.append((c,round(h*10),code,r))

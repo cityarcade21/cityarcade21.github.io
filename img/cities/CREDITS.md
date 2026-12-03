@@ -1,0 +1,12 @@
+# 도시 고르기 사진 출처
+
+모두 위키미디어 공용(Wikimedia Commons) 사진입니다. 가로 480×270으로 잘라 줄였습니다.
+
+- manhattan.jpg: "Looking north on 8th Avenue at 12th Street in Manhattan", MusikAnimal, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Looking_north_on_8th_Avenue_at_12th_Street_in_Manhattan.JPG
+- paris.jpg: "Rue de Rivoli, 75004 Paris, 20 June 2014", Almondox (Panoramio), CC BY 3.0, https://commons.wikimedia.org/wiki/File:Rue_de_Rivoli,_75004_Paris,_20_June_2014_-_panoramio.jpg
+- seoul.jpg: "Night view of Downtown Seoul along Jongno Street in 2020", 서울연구원(The Seoul Institute), CC BY 4.0, https://commons.wikimedia.org/wiki/File:Night_view_of_Downtown_Seoul_along_Jongno_Street_in_2020.jpg
+- patagonia.jpg: "El Chaltén (5470107876)", Liam Quinn, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:El_Chalt%C3%A9n_(5470107876).jpg
+- vik.jpg: "201708 Víkurkirkja 03", Jonashtand, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:201708_V%C3%ADkurkirkja_03.jpg (배포 세션이 0.78에 넣음)
+- lofoten.jpg: "Reine---Lofoten-Islands", Peleg, 퍼블릭 도메인, https://commons.wikimedia.org/wiki/File:Reine---Lofoten-Islands.JPG (로포텐 세션)
+
+새 도시를 넣을 때는 img/cities/<id>.jpg(480×270)를 두고 여기에 출처를 한 줄 적습니다. 자유 이용 허가(CC BY, CC BY-SA, CC0, 퍼블릭 도메인) 사진만 씁니다.
