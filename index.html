@@ -186,6 +186,7 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 #idName:focus,#idCountry:focus{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(63,240,255,.25)}
 #idCountry{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--dim) 50%),linear-gradient(-45deg,transparent 50%,var(--dim) 50%);background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px;background-repeat:no-repeat}
 #idCountry option{background:#1c1036;color:#fff}
+#idPanel label small,#idPanel .idL small{font:600 10px var(--f-body);letter-spacing:.04em;color:var(--dim);margin-left:6px}
 #idAge{display:flex;flex-wrap:wrap;gap:8px}
 #idAge button{padding:10px 12px;font:700 15px var(--f-num);color:var(--dim);background:none;border:1px solid var(--line);border-radius:4px}
 #idAge button[aria-checked="true"]{border-color:var(--hot);color:#fff;background:rgba(255,79,163,.2)}
@@ -373,8 +374,8 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
   <div id="idPanel" hidden><form class="cpIn" id="idForm" novalidate>
     <h2>Driver ID</h2><p class="idSub">Who's behind the wheel?</p>
     <label for="idName">NAME</label><input id="idName" maxlength="16" autocomplete="nickname" placeholder="Nickname" enterkeyhint="next">
-    <label for="idCountry">COUNTRY</label><select id="idCountry"></select>
-    <span class="idL" id="idAgeL">AGE</span><div id="idAge" role="radiogroup" aria-labelledby="idAgeL"></div>
+    <label for="idCountry">COUNTRY <small>Optional</small></label><select id="idCountry"></select>
+    <span class="idL" id="idAgeL">AGE <small>Optional</small></span><div id="idAge" role="radiogroup" aria-labelledby="idAgeL"></div>
     <p id="idErr" role="alert"></p>
     <button class="go" id="idGo" type="submit">Let's drive</button>
     <p class="idPriv">Used only for play statistics. Not shared.</p>
@@ -3449,11 +3450,11 @@ function showLoading(then){const L=$('#loading');$('#ldCity').textContent=String
   setTimeout(()=>{then&&then();L.classList.add('out');setTimeout(()=>{L.hidden=true;L.classList.remove('out','go')},450)},1600)}
 $('#howBtn').addEventListener('click',()=>{$('#howPanel').hidden=false});
 $('#howClose').addEventListener('click',()=>{$('#howPanel').hidden=true});
-// 플레이어 통계(docs/STATS.md): 처음 한 번 닉네임·국가·연령대를 받고, 판마다 도시·기기·플레이 시간·번 돈을 STATS_URL(구글 시트)로 보낸다
+// 플레이어 통계(docs/STATS.md): 처음 한 번 닉네임(필수)·국가·연령대(선택)를 받고, 판마다 도시·기기·플레이 시간·번 돈을 STATS_URL(구글 시트)로 보낸다
 const STATS=(()=>{const URL_=window.STATS_URL||'',PK='ca-player';
   const rid=()=>{let r='';const a=new Uint8Array(12);(crypto.getRandomValues?crypto.getRandomValues(a):a.forEach((_,i)=>a[i]=Math.random()*256|0));for(const b of a)r+=(b%36).toString(36);return r};
   let me=null;try{me=JSON.parse(localStorage.getItem(PK)||'null')}catch(e){}
-  if(me&&!(me.pid&&me.name&&me.country&&me.age))me=null;
+  if(me&&!(me.pid&&me.name))me=null;
   const saveMe=()=>{try{localStorage.setItem(PK,JSON.stringify(me))}catch(e){}};
   const ua=navigator.userAgent,os=/iPhone|iPad|iPod/.test(ua)||(/Mac/.test(ua)&&navigator.maxTouchPoints>1)?'iOS':/Android/.test(ua)?'Android':/Windows/.test(ua)?'Windows':/Mac/.test(ua)?'Mac':/Linux|CrOS/.test(ua)?'Linux':'Other';
   const device=(isTouch?(Math.min(screen.width,screen.height)<600?'phone':'tablet'):'desktop')+' · '+os;
@@ -3477,13 +3478,13 @@ const STATS=(()=>{const URL_=window.STATS_URL||'',PK='ca-player';
     const flag=c=>String.fromCodePoint(...[...c].map(x=>127397+x.charCodeAt(0)));
     const list=CC.map(c=>[c,(dn&&dn.of(c))||c]).sort((a,b)=>a[1].localeCompare(b[1]));
     const sel=$('#idCountry'),guess=((navigator.language||'').split('-')[1]||'').toUpperCase();
-    sel.innerHTML='<option value="">Select country</option>'+list.map(([c,n])=>`<option value="${c}">${flag(c)} ${n}</option>`).join('');
+    sel.innerHTML='<option value="">Not selected</option>'+list.map(([c,n])=>`<option value="${c}">${flag(c)} ${n}</option>`).join('');
     if(CC.includes(guess))sel.value=guess;
     const box=$('#idAge');AGES.forEach(([v,t])=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.setAttribute('role','radio');b.setAttribute('aria-checked','false');
-      b.addEventListener('click',()=>{age=v;for(const x of box.children)x.setAttribute('aria-checked',String(x===b));$('#idErr').textContent=''});box.appendChild(b)});
+      b.addEventListener('click',()=>{age=age===v?'':v;for(const x of box.children)x.setAttribute('aria-checked',String(x===b&&age===v));$('#idErr').textContent=''});box.appendChild(b)});
     $('#idForm').addEventListener('submit',ev=>{ev.preventDefault();
       const name=$('#idName').value.replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,16),country=sel.value;
-      const err=!name?'Enter a nickname':!country?'Select your country':!age?'Select your age':'';
+      const err=!name?'Enter a nickname':'';   // 닉네임만 필수(국가·연령대는 골라도 되고 안 골라도 됨)
       $('#idErr').textContent=err;if(err)return;
       me={pid:rid(),name,country,age,sent:0};saveMe();sendMe();
       $('#idPanel').hidden=true;const f=after;after=null;f&&f()})};

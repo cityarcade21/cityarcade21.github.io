@@ -25,6 +25,7 @@ main{max-width:720px;margin:0 auto;padding:0 0 40px}
 .k{background:var(--card);border-radius:10px;padding:12px}
 .k b{display:block;font:700 26px 'Chakra Petch',monospace;font-variant-numeric:tabular-nums}
 .k span{color:var(--dim);font-size:12px}
+.k:last-child:nth-child(odd){grid-column:span 2}
 .sec{background:var(--card);border-radius:10px;margin:0 16px 12px;padding:12px 14px}
 .sec h3{margin:0 0 10px;font-size:14px}
 .bar{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:13px}
@@ -70,8 +71,9 @@ input[type=search],input[type=password]{width:100%;padding:11px 12px;border:1px 
         <div class="k"><b id="kAvg">0분</b><span>1인당 평균 플레이 시간</span></div>
         <div class="k"><b id="kActive">0</b><span>오늘 플레이한 사람</span></div>
         <div class="k"><b id="kSess">0</b><span>전체 판 수</span></div>
+        <div class="k"><b id="kFill">0%</b><span>국가·연령대 모두 입력한 비율</span></div>
       </div>
-      <div class="sec"><h3>국가 상위 5</h3><div id="cCountry"></div></div>
+      <div class="sec"><h3>국가 상위</h3><div id="cCountry"></div></div>
       <div class="sec"><h3>연령대</h3><div id="cAge"></div></div>
       <div class="sec"><h3>도시별 판 수</h3><div id="cCity"></div></div>
       <div class="sec"><h3>기기</h3><div id="cDev"></div></div>
@@ -95,7 +97,7 @@ input[type=search],input[type=password]{width:100%;padding:11px 12px;border:1px 
 const $=s=>document.querySelector(s),KK='ca-admin-key';
 const AGE={'u14':'14세 미만','14-19':'14–19','20s':'20대','30s':'30대','40s':'40대','50+':'50대 이상'};
 let dn=null;try{dn=new Intl.DisplayNames(['ko'],{type:'region'})}catch(e){}
-const cn=c=>c?((dn&&dn.of(c))||c):'?';
+const cn=c=>c&&c!=='-'?((dn&&dn.of(c))||c):'미입력';
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dev=d=>String(d||'').replace(/^phone/,'휴대폰').replace(/^tablet/,'태블릿').replace(/^desktop/,'PC');
 const fmt=n=>Math.round(n).toLocaleString('ko-KR');
@@ -114,24 +116,24 @@ const count=(a,f)=>a.reduce((m,x)=>{const k=f(x);if(k!=='')m[k]=(m[k]||0)+1;retu
 function render(){const P=D.players.filter(p=>p.name),S=D.sessions;
   $('#kAll').textContent=fmt(P.length);
   $('#kToday').textContent='+'+fmt(P.filter(p=>today(p.firstSeen)).length);
-  $('#kCountry').textContent=fmt(new Set(P.map(p=>p.country).filter(Boolean)).size);
+  $('#kCountry').textContent=fmt(new Set(P.map(p=>p.country).filter(Boolean)).size);$('#kFill').textContent=P.length?Math.round(P.filter(p=>p.country&&p.age).length/P.length*100)+'%':'0%';
   $('#kAvg').textContent=mins(P.length?P.reduce((s,p)=>s+(+p.playSec||0),0)/P.length:0);
   $('#kActive').textContent=fmt(new Set(S.filter(s=>today(s.updatedAt)).map(s=>s.pid)).size);
   $('#kSess').textContent=fmt(S.length);
-  bars($('#cCountry'),count(P,p=>p.country||''),cn,'',5);
-  const ages=count(P,p=>p.age||'');const ordered={};Object.keys(AGE).forEach(k=>{if(ages[k])ordered[k]=ages[k]});
-  bars($('#cAge'),ordered,k=>AGE[k]||k,'b');
+  bars($('#cCountry'),count(P,p=>p.country||'-'),cn,'',6);
+  const ages=count(P,p=>p.age||'-');const ordered={};Object.keys(AGE).concat('-').forEach(k=>{if(ages[k])ordered[k]=ages[k]});
+  bars($('#cAge'),ordered,k=>AGE[k]||'미입력','b');
   bars($('#cCity'),count(S,s=>s.city||''),k=>k.charAt(0).toUpperCase()+k.slice(1),'b');
   bars($('#cDev'),count(P,p=>String(p.device||'').split(' · ')[0]),k=>({phone:'휴대폰',tablet:'태블릿',desktop:'PC'}[k]||k),'b');
   const rec=P.slice().sort((a,b)=>new Date(b.firstSeen)-new Date(a.firstSeen)).slice(0,10);
-  $('#recent').innerHTML=rec.length?rec.map(p=>`<div class="row"><div>${esc(p.name)} · ${esc(cn(p.country))} · ${esc(AGE[p.age]||p.age)}</div><span>${ago(p.firstSeen)}</span></div>`).join(''):'<p class="empty">아직 없음</p>';
+  $('#recent').innerHTML=rec.length?rec.map(p=>`<div class="row"><div>${esc(p.name)} · ${esc(cn(p.country))} · ${esc(AGE[p.age]||'미입력')}</div><span>${ago(p.firstSeen)}</span></div>`).join(''):'<p class="empty">아직 없음</p>';
   list();
   $('#sub').textContent='구글 시트 · '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})+' 새로고침'}
 
 function list(){const q=$('#q').value.trim().toLowerCase();
   const P=D.players.filter(p=>p.name).filter(p=>!q||String(p.name).toLowerCase().includes(q)||cn(p.country).toLowerCase().includes(q)||String(p.country).toLowerCase()===q)
     .sort((a,b)=>new Date(b.lastSeen)-new Date(a.lastSeen)).slice(0,300);
-  $('#plist').innerHTML=P.length?P.map(p=>`<div class="row"><div>${esc(p.name)}<small>${esc(cn(p.country))} · ${esc(AGE[p.age]||p.age)} · ${esc(dev(p.device))}<br>${fmt(+p.sessions||0)}판 · ${mins(p.playSec)} · 최고 $${fmt(+p.bestCash||0)}</small></div><span>${ago(p.lastSeen)}</span></div>`).join(''):'<p class="empty">없음</p>'}
+  $('#plist').innerHTML=P.length?P.map(p=>`<div class="row"><div>${esc(p.name)}<small>${esc(cn(p.country))} · ${esc(AGE[p.age]||'미입력')} · ${esc(dev(p.device))}<br>${fmt(+p.sessions||0)}판 · ${mins(p.playSec)} · 최고 $${fmt(+p.bestCash||0)}</small></div><span>${ago(p.lastSeen)}</span></div>`).join(''):'<p class="empty">없음</p>'}
 
 function csv(rows,name){if(!rows.length)return;const h=Object.keys(rows[0]);
   const cell=v=>{v=String(v==null?'':v);if(/^[=+\-@]/.test(v))v="'"+v;return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};

@@ -55,7 +55,7 @@ function doPost(e) {
     p.lastSeen = now;
     if (d.type === 'player') {
       const name = txt_(d.name, 16), country = /^[A-Z]{2}$/.test(d.country) ? d.country : '', age = AGES.indexOf(d.age) >= 0 ? d.age : '';
-      if (!name || !country || !age) return out_({ ok: false });
+      if (!name) return out_({ ok: false });   // 닉네임만 필수
       p.name = name; p.country = country; p.age = age;
       p.device = txt_(d.device, 30); p.lang = txt_(d.lang, 12);
       write_(P, 'players', pr, p);
