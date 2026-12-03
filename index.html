@@ -2544,6 +2544,7 @@ const PARKLIFE=(()=>{
   const at=(l,s)=>{const c=l.c,pts=l.p.pts;s=clamp(s,0,l.L);let i=1;while(i<c.length-1&&c[i]<s)i++;const a=pts[i-1],b=pts[i],seg=(c[i]-c[i-1])||1,t=(s-c[i-1])/seg,dx=(b[0]-a[0])/seg,dz=(b[1]-a[1])/seg;return {x:a[0]+(b[0]-a[0])*t,z:a[1]+(b[1]-a[1])*t,dx,dz}};
   const ok=(x,z,pad)=>inPark(x,z)&&!inWater(x,z)&&!inBuilding(x,z,pad||.5)&&z>VIEW.z0+4;
   const WALKS=PARKP.filter(p=>!/DR|EXIT/.test(p.name)).map(lane).filter(l=>l.L>4),DRIVES=PARKP.filter(p=>/ DR$/.test(p.name)).map(lane).filter(l=>l.L>4);
+  if(!WALKS.length)return {update(){},carts:[],live:[],stats:()=>({})};   // 공원이 없는 도시(features.park 끔): 아무것도 만들지 않는다
   // 길 끝이 맞닿은 다른 길 찾기(끝점 2m 안)
   const link=list=>{for(const l of list){l.nx=[[],[]];for(const [k,q] of [[0,l.p.pts[0]],[1,l.p.pts[l.p.pts.length-1]]])for(const o of list){if(o===l)continue;const a=o.p.pts[0],b=o.p.pts[o.p.pts.length-1];
     if(Math.hypot(a[0]-q[0],a[1]-q[1])<2)l.nx[k].push([o,0]);else if(Math.hypot(b[0]-q[0],b[1]-q[1])<2)l.nx[k].push([o,1])}}};link(WALKS);link(DRIVES);
