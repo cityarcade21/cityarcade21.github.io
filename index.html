@@ -302,7 +302,7 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 </div>
 <div id="title" class="over">
   <div class="card">
-    <div class="eyebrow" id="eyebrow">MANHATTAN · PROTOTYPE 0.35</div>
+    <div class="eyebrow" id="eyebrow">MANHATTAN · PROTOTYPE 0.36</div>
     <h1>City Arcade</h1>
     <div class="sub">Drive the real city</div>
     <p class="tag">Kay and Jake are driving one old blue convertible around the world's cities. Every city pays for the next one: earn <span id="goalTxt">$20,000</span> here to move on. <span id="blurb">Real Midtown streets, live New York time and weather.</span> Drive to the dot on the minimap to start a job. Deliveries, door drop-offs, street races and police escapes take turns. Lose the cops and your wanted stars drop one by one.</p>
@@ -573,7 +573,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const wrapA=a=>{if(!isFinite(a))return 0;if(a>Math.PI||a<-Math.PI)a-=Math.PI*2*Math.round(a/(Math.PI*2));return a};   // 값이 엉뚱해도 끝없이 돌지 않게
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 /* 도시 설정(cities/<도시>/city.js)으로 시작 화면 글자 채우기 */
-const VERSION='0.35';
+const VERSION='0.36';
 document.title='City Arcade: '+CITY.name;
 $('#eyebrow').textContent=CITY.label+' · PROTOTYPE '+VERSION;$('#goalTxt').textContent=fmt(CITY.goal);$('#blurb').textContent=CITY.blurb;$('#credit').textContent=CITY.credit;
 
@@ -3059,8 +3059,7 @@ function startGame(){
 }
 // 시작 버튼: 전체화면으로 바꾸고, 잠깐 로딩 화면을 보여 준 뒤 시작한다
 const TIPS=['Tap the gear stick to switch between D and R','Tap BOOSTER once for 3 seconds of speed','Get out with the button at the top right and walk into Central Park','Lose the police to drop your wanted stars','Earn $20,000 to move on to the next city'];
-function goFullscreen(){const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(f&&!document.fullscreenElement){try{const r=f.call(d,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{})}catch(e){}}
-  try{if(isTouch&&screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}
+function goFullscreen(){const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(f&&!document.fullscreenElement){try{const r=f.call(d,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{})}catch(e){}}}   // 화면 방향은 고정하지 않는다(사용자가 든 방향 그대로)
 function showLoading(then){const L=$('#loading');$('#ldCity').textContent=String(CITY.name||'').toUpperCase();$('#ldTip').textContent='Tip: '+pick(TIPS,Math.random);L.hidden=false;L.classList.remove('go');void L.offsetWidth;L.classList.add('go');
   setTimeout(()=>{then&&then();L.classList.add('out');setTimeout(()=>{L.hidden=true;L.classList.remove('out','go')},450)},1600)}
 $('#start').addEventListener('click',()=>{if(running)return;goFullscreen();if(!AC)initAudio();$('#title').hidden=true;showLoading(startGame)});
