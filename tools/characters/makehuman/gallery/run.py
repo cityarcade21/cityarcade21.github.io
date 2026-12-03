@@ -10,5 +10,5 @@ H=open(os.path.join(D,'helpers.js')).read().replace("setPose(P);","if(o.pre)eval
 H=open(os.path.join(D,'enh.js')).read()+H
 spec=[H+";mood('night');"]+[f"mood({json.dumps(s.get('mood','night'))});snap({json.dumps(s['P'])},{json.dumps(s.get('o',{}))})" for s in shots]
 env=dict(os.environ,VW='720',VH='1080')
-subprocess.run(['node',os.path.join(D,'gallery.js'),REPO,MH,out,'hero_v2.json',json.dumps(spec)],env=env,check=True)
+subprocess.run(['node',os.path.join(D,'gallery.js'),REPO,MH,out,os.environ.get('MODEL','hero_v2.json'),json.dumps(spec)],env=env,check=True)
 # 첫 장(_0000)은 준비용이라 버리고, _0001부터가 shots 순서다

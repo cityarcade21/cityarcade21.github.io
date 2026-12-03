@@ -112,3 +112,15 @@ Blender 실행이 작업 환경의 자동 안전 검사에 막혀서, MakeHuman 
 - 결과: `preview_v3/ingame_street.jpg`(길가, 낮: 상자 Kay / MakeHuman 가까이 / 게임 카메라), `preview_v3/ingame_tsq.jpg`(타임스스퀘어 낮·밤 같은 순서)
 - 본 것: 상자 Kay가 MakeHuman보다 커 보인다(게임 인물 크기에 맞추려면 키를 키워야 함). 밤에는 MakeHuman이 어둡다(게임 인물은 스스로 빛나는 재질이라 밝음). 움직임은 없다(서 있는 자세만)
 
+## 게임용 가벼운 모델 (2026-12-03)
+
+- `preview_v2/hero_game.json`: 삼각형 40,474개 → 9,601개, 파일 3.9MB → 0.79MB(gzip 0.23MB). 그림 파일은 `preview_v2/`의 것을 같이 쓴다
+- 사용자 요청: 1만 개 이하, 표정 없음(무표정, 입 다묾). 그래서 이·혀와 표정 자료 34개를 모두 뺐다
+- 만들기: `python3 tools/characters/makehuman/decimate.py preview_v2/hero_v2.json preview_v2/hero_game.json` (설치할 것 없음, numpy만)
+  - 옷·신발·모자 속에 가려진 몸 면 지우기(몸 점에서 바깥으로 쏜 선이 4cm 안에서 옷에 닿으면 가려진 것)
+  - 메시마다 목표 개수(`TARGET`)까지 QEM 반쪽 모서리 합치기. 원래 점만 남기므로 뼈대 무게·그림 좌표가 그대로다. 그림 이음매와 열린 가장자리는 잠근다
+  - 목 위(`HEADY`)는 합치는 비용을 40배(`FACEW`)로 봐서 얼굴 모양을 지킨다(처음엔 볼에 줄이 생겼음)
+  - 표정을 남기려면 `KEEP_MORPH=1`
+- 찍기: `MODEL=hero_game.json python3 gallery/run.py ...`. 비교 사진 `preview_v3/game_lowpoly.jpg`(위 원본, 아래 게임용)
+- 한계: 가까이 보면 얼굴이 조금 각지다. 게임 카메라 거리에서는 원본과 거의 같다
+
