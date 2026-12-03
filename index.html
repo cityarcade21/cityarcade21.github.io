@@ -143,6 +143,7 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 .note{font-size:12px;color:var(--dim);margin-top:12px}
 #saved{color:#9dffc8}
 #saved button{margin-left:8px;padding:2px 8px;font:600 11px var(--f-body);background:none;border:1px solid var(--line);border-radius:3px;color:var(--dim)}
+#saved button.arm{color:#fff;background:var(--red);border-color:var(--red)}
 #busted h2,#paused h2{font:clamp(44px,10vw,80px)/1 var(--f-display);margin:0;color:var(--red);text-shadow:0 0 24px rgba(255,59,85,.6);text-align:center}
 #paused h2{color:var(--text);text-shadow:0 0 24px rgba(63,240,255,.5)}
 #busted p,#paused p{text-align:center;color:var(--dim)}
@@ -2951,7 +2952,10 @@ addEventListener('pagehide',()=>{if(running)saveTrip()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)saveTrip()});
 if(goalDone)$('#goal').classList.add('done');
 {const showSaved=()=>{const on=cash>0||goalDone;$('#saved').hidden=!on;if(on)$('#savedT').textContent=goalDone?`Trip fund saved: ${fmt(cash)} · next city ready`:`Trip fund saved: ${fmt(cash)} · ${Math.floor(clamp(cash/GOAL*100,0,99))}% to the next city`};
- showSaved();$('#newtrip').addEventListener('click',()=>{cash=0;goalDone=false;$('#goal').classList.remove('done');saveTrip();showSaved()})}
+ showSaved();let armT=0;const nb=$('#newtrip');
+ nb.addEventListener('click',()=>{   // 한 번 더 눌러야 지운다(실수 방지). 3초 지나면 원래대로
+  if(!nb.classList.contains('arm')){nb.classList.add('arm');nb.textContent='Erase savings? Tap again';clearTimeout(armT);armT=setTimeout(()=>{nb.classList.remove('arm');nb.textContent='New trip'},3000);return}
+  clearTimeout(armT);nb.classList.remove('arm');nb.textContent='New trip';cash=0;goalDone=false;$('#goal').classList.remove('done');saveTrip();showSaved()})}
 function boot(data){
   if(data&&typeof data.cash==='number')cash=data.cash;
   {const e7=DEDGES.filter(e=>e.name==='7 AVE').sort((a,b)=>Math.abs(edgeAt(a,a.len/2).z-(TSQ.z0-120))-Math.abs(edgeAt(b,b.len/2).z-(TSQ.z0-120)))[0];   // 타임스스퀘어 북쪽 7번가, 남쪽(타임스스퀘어)을 보고
