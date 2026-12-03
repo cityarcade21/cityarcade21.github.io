@@ -1,5 +1,5 @@
 /* 도시 설정: 파리. 맨해튼과 같은 꼴(cities/manhattan/city.js). 지도는 같은 폴더의 map.js(window.CITY_MAP)와 tiles/(500m 칸: 건물·녹지).
-   파리판 게임 paris/index.html은 tools/paris/make_paris_game.py가 맨해튼 index.html에서 만든다. 게임에 보이는 글자는 모두 영어. */
+   엔진 index.html이 ?city=paris로 연다(예전 주소 paris/는 넘겨 주기). 파리 전용 모양·소품은 같은 폴더의 extras.js. 게임에 보이는 글자는 모두 영어. */
 window.CITY={
   id:'paris',                     // 저장 키 ca-trip-paris
   name:'Paris',

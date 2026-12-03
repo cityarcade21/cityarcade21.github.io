@@ -18,6 +18,8 @@ window.CITY={
   // 거리 모양(엔진 STY). 상점 이름은 32개, 게임 글자는 영어
   style:{
     street:'blue',lights:'bar',subway:false,shopReach:14,
+    // 위층 간판(2026-12-03 승인 시안): 높이 35m 이하·유리 아닌 건물에만, 층마다 거의 다 채우고(8%만 건너뜀), 30% 확률로 세로 간판
+    floorSignMaxH:35,floorSignChance:.85,floorSignSkip:.08,floorSignVertical:.3,
     neon:['NORAEBANG','PC BANG','24H','HOF','SOJU','K-BBQ','CAFE','KARAOKE','CHICKEN','LIVE'],
     shops:{
       names:['CONVENIENCE 24','CHICKEN & BEER','TTEOKBOKKI','KIMBAP','K-BBQ','BAKERY','CAFE','PHARMACY','PHONE SHOP','COSMETICS','HAIR SALON','OPTICAL','BUNSIK','NOODLE HOUSE','DUMPLINGS','BUBBLE TEA',
