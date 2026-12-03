@@ -5,7 +5,7 @@
 ## 지금 상태
 
 - 실행 주소: https://cityarcade21.github.io/ (2026-12-03에 trimarrai/nightdrive에서 옮김. 저장소 cityarcade21/cityarcade21.github.io. 예전 주소 trimarrai.github.io/nightdrive/와 /nightdrive/paris/는 새 주소로 넘겨 준다. 넘겨 주는 페이지는 새 저장소를 만들지 않고 사용자의 기존 사이트 저장소 trimarrai/trimarrai.github.io의 nightdrive/ 폴더에 두었다(새 저장소는 비공개로만 만들 수 있어 무료 Pages가 안 되므로). 예전 주소에 저장된 돈은 넘어가지 않는다)
-- 버전 표기: MANHATTAN · PROTOTYPE 0.78 (숫자는 index.html의 `VERSION`, 앞의 도시 이름은 city.js의 `label`) (시작 화면 맨 아래 작은 글씨 `#ver`, 지도 출처 옆. 앞의 MANHATTAN은 지금 도시 이름)
+- 버전 표기: MANHATTAN · PROTOTYPE 0.79 (숫자는 index.html의 `VERSION`, 앞의 도시 이름은 city.js의 `label`) (시작 화면 맨 아래 작은 글씨 `#ver`, 지도 출처 옆. 앞의 MANHATTAN은 지금 도시 이름)
 - 배포는 "배포" 세션이 전담한다(2026-12-03, 사용자 요청. 처음엔 맨해튼 세션이었으나 바꿈. 여러 세션이 동시에 main에 올려 부딪치지 않게). 다른 세션은 작업 브랜치에 올리고 배포 세션에 넘긴다. 맨해튼 세션도 이제 main에 올리지 않는다. 다른 세션에서 배포 요청이 오면 사용자 승인 없이 배포한다(2026-12-03, 사용자 요청). 여러 요청이 겹치면 충돌 없게 합쳐서 올리고, 문제가 생길 때만 사용자에게 말한다. 저장소를 옮긴 뒤 새 배포 세션은 제목 "배포"인 세션이다(session_01CejgdBMB12DMDaFzW4JBMx). 작업 브랜치에 올린 뒤 그 세션에 브랜치 이름, 커밋 번호, 확인할 항목을 보낸다
 - 버전 번호는 배포 세션만 붙인다(2026-12-03, 사용자 요청. 세션마다 따로 올리다 0.31이 겹친 일이 있었음). 다른 세션은 작업 브랜치에서 버전 표기(index.html의 `VERSION`과 시작 화면 eyebrow)를 바꾸지 않고, 개선 기록에도 번호 없이 적어 넘긴다. 배포 세션이 main에 올릴 때 다음 번호를 붙인다
 - 배포 요청 전에 main을 먼저 합친다(2026-12-03, 사용자 요청. 이미 배포된 커밋을 다시 요청하는 일이 있었음). 요청 직전에 `git fetch origin main`으로 최신 main을 작업 브랜치에 합치고, 합친 커밋 번호를 보낸다. 배포 세션은 요청 커밋과 main의 차이가 버전 표기뿐이면 다시 배포하지 않고 "이미 배포됨"으로 답한다
@@ -208,6 +208,8 @@
   - 길 표지판 4개(시안 B의 흰 판·검은 글자): 서쪽·동쪽 마을 입구 "Vík í Mýrdal", 서쪽 출구 "Reynisfjara 10", 215번 갈림길 "215 / Reynisfjara 6"(거리는 지도 길 그물로 잼)
   - 시골다움: 걷는 사람 14명은 마을(crowd 반지름 420m) 길에만(`style.crowdOnly`, 엘 찰텐 세션이 넣은 것), 다른 차 14대(`style.cars`), 마을 밖 창고엔 상점 간판 없음(엔진 `b.noShop`)
   - 센 바람: 실시간 풍속 12m/s부터 차가 옆으로 밀림(돌풍 흔들림, 최대 1.6m/s²), 15m/s부터 90초마다 "STRONG WIND" 칸. 비가 바람 쪽으로 기움
+- 도시 고르기 카드(0.77): 국기 IS(엔진 FLAGS에 추가), 사진 img/cities/vik.jpg는 위키미디어 실제 사진(Víkurkirkja, CC BY-SA 4.0, 배포 세션이 0.78에 넣음. 비크 세션의 게임 화면 사진 대신)
+- 공통 엔진 정리(PO 세션 docs/NATURE_PLAN.md, 브랜치 ccr-1c459944-q1natr): 새 공통 기능 엔진 연결은 만들지 않고 PO 세션에 알린다. CX.skyTweak은 나중에 CX.env(k,h)로 합칠 예정. 전망 자리 A안(카메라)은 공통 기능 11번
 - 엔진에서 함께 고친 것(다른 도시 화면은 그대로, smoke 5도시 통과): 도시 목록 `terrain:1`, 하늘 `CX.skyPaint`(없으면 `style.skyline`)·`k.sunX`·`CX.skyTweak`(`CX.skyHour`·`CX.env`는 엘 찰텐 세션과 같이 씀), 날씨 칸 `CX.wxExtra`, 비 기울기는 `style.windRain` 도시만, `style.miniPx`(미니맵 원본 배율, 비크 .3), `style.peds`(걷는 사람 수), 건물 `b.noShop`, XAPI에 `ENV`·`GROUND`·`camera`·`localHour`
   - 바람은 엘 찰텐 세션이 먼저 넣은 엔진 `ENV.wind={s:km/h,d:방위,g:돌풍}`을 쓴다(시험용 `?wind=76,270,100`). 비크는 m/s로 바꿔 보여 준다
   - 주의: 엔진 묶기(같은 재질 그물을 합침)는 색 정보(color)를 버린다. 꼭짓점 색을 쓰는 그물은 renderOrder를 0이 아니게 해서 빼야 한다(비크 집은 1)
