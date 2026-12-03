@@ -20,5 +20,30 @@ window.CITY={
   // 전광판 글자(타임스스퀘어 주변 벽)
   billboards:['BROADWAY','NYC','LIVE','NEWS','SHOW','JAZZ','TAXI','24H'],
   // 화물 배달 미션의 목적지 이름(지도 위 실제 위치와는 상관없는 이야기용 이름)
-  places:['Times Square','a SoHo loft','Chelsea Market','Central Park West','Wall Street','a Harlem jazz club','the East Village','the Brooklyn Bridge']
+  places:['Times Square','a SoHo loft','Chelsea Market','Central Park West','Wall Street','a Harlem jazz club','the East Village','the Brooklyn Bridge'],
+  // 명소(미니맵 이름표, 간판, 특별한 모양). x·z는 게임 좌표(m). 값의 뜻은 index.html의 LANDMARKS 설명
+  landmarks:[
+    {n:'TIMES SQ',plaza:1,big:1},
+    {n:'ONE TIMES SQ',x:-139,z:628,ball:1},
+    {n:'CARNEGIE HALL',x:-121,z:-477,sign:'CARNEGIE HALL',st:'carnegie',mat:'brick'},
+    {n:'RADIO CITY',x:148,z:20,sign:'RADIO CITY MUSIC HALL',st:'radio',blade:'RADIO CITY'},
+    {n:'ROCKEFELLER CTR',x:222,z:88,sign:'30 ROCKEFELLER PLAZA',st:'rock'},
+    {n:'MoMA',x:241,z:-217,sign:'MoMA',sub:'THE MUSEUM OF MODERN ART',st:'moma'},
+    {n:"ST. PATRICK'S",x:520,z:1,cathedral:1},
+    {n:'THE PLAZA',x:315,z:-658,sign:'THE PLAZA',st:'plaza'},
+    {n:'CENTRAL PARK TOWER',x:-277,z:-566,mm:'CENTRAL PARK TWR'},
+    {n:'STEINWAY TOWER',x:58,z:-560},
+    {n:'ONE57',x:-74,z:-560},
+    {n:'HEARST TOWER',x:-488,z:-483},
+    {n:'ED SULLIVAN',x:-268,z:-228,sign:'ED SULLIVAN THEATER',st:'marquee'},
+    {n:'COLUMBUS CIRCLE',x:-432,z:-688},
+    {n:'CENTRAL PARK',x:-60,z:-1240,big:1,park:1},
+    {n:'LINCOLN CENTER',x:-786,z:-1055,sign:'LINCOLN CENTER',st:'plaza',fountain:1},
+    {n:'THE DAKOTA',x:-457,z:-1732,dakota:1},
+    {n:'CENTRAL PARK ZOO',x:330,z:-1074,mm:'ZOO',park:1},
+    {n:'WOLLMAN RINK',x:32,z:-1126,park:1},
+    {n:'SHEEP MEADOW',x:-122,z:-1333,park:1},
+    {n:'BETHESDA FOUNTAIN',x:70,z:-1718,mm:'BETHESDA',park:1},
+    {n:'THE FRICK',x:501,z:-1601}
+  ]
 };

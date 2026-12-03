@@ -305,7 +305,7 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 </div>
 <div id="title" class="over">
   <div class="card">
-    <div class="eyebrow" id="eyebrow">MANHATTAN · PROTOTYPE 0.43</div>
+    <div class="eyebrow" id="eyebrow">MANHATTAN · PROTOTYPE 0.44</div>
     <h1>City Arcade</h1>
     <div class="sub">Drive the real city</div>
     <p class="tag">Kay and Jake are driving one old blue convertible around the world's cities. Every city pays for the next one: earn <span id="goalTxt">$20,000</span> here to move on. <span id="blurb">Real Midtown streets, live New York time and weather.</span> Drive to the dot on the minimap to start a job. Deliveries, door drop-offs, street races and police escapes take turns. Lose the cops and your wanted stars drop one by one.</p>
@@ -590,7 +590,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const wrapA=a=>{if(!isFinite(a))return 0;if(a>Math.PI||a<-Math.PI)a-=Math.PI*2*Math.round(a/(Math.PI*2));return a};   // 값이 엉뚱해도 끝없이 돌지 않게
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 /* 도시 설정(cities/<도시>/city.js)으로 시작 화면 글자 채우기 */
-const VERSION='0.43';
+const VERSION='0.44';
 document.title='City Arcade: '+CITY.name;
 $('#eyebrow').textContent=CITY.label+' · PROTOTYPE '+VERSION;$('#goalTxt').textContent=fmt(CITY.goal);$('#blurb').textContent=CITY.blurb;$('#credit').textContent=CITY.credit;
 if(window.CITY_NOTE){const n=document.createElement('p');n.className='note';n.id='cityNote';n.textContent=window.CITY_NOTE;$('#start').before(n)}
@@ -1015,30 +1015,10 @@ function landmark(kind,cx,cz,bx0,bz0,bx1,bz1){
   }
 }
 /* ---------- 주요 건물(실제 위치). 미니맵 이름표, 건물 간판, 특별한 모양 ---------- */
-const LANDMARKS=[
-  {n:'TIMES SQ',x:TSQ.x,z:TSQ.z,big:1},
-  {n:'ONE TIMES SQ',x:-139,z:628,ball:1},
-  {n:'CARNEGIE HALL',x:-121,z:-477,sign:'CARNEGIE HALL',st:'carnegie',mat:'brick'},
-  {n:'RADIO CITY',x:148,z:20,sign:'RADIO CITY MUSIC HALL',st:'radio',blade:'RADIO CITY'},
-  {n:'ROCKEFELLER CTR',x:222,z:88,sign:'30 ROCKEFELLER PLAZA',st:'rock'},
-  {n:'MoMA',x:241,z:-217,sign:'MoMA',sub:'THE MUSEUM OF MODERN ART',st:'moma'},
-  {n:"ST. PATRICK'S",x:520,z:1,cathedral:1},
-  {n:'THE PLAZA',x:315,z:-658,sign:'THE PLAZA',st:'plaza'},
-  {n:'CENTRAL PARK TOWER',x:-277,z:-566,mm:'CENTRAL PARK TWR'},
-  {n:'STEINWAY TOWER',x:58,z:-560},
-  {n:'ONE57',x:-74,z:-560},
-  {n:'HEARST TOWER',x:-488,z:-483},
-  {n:'ED SULLIVAN',x:-268,z:-228,sign:'ED SULLIVAN THEATER',st:'marquee'},
-  {n:'COLUMBUS CIRCLE',x:-432,z:-688},
-  {n:'CENTRAL PARK',x:-60,z:-1240,big:1,park:1},
-  {n:'LINCOLN CENTER',x:-786,z:-1055,sign:'LINCOLN CENTER',st:'plaza',fountain:1},
-  {n:'THE DAKOTA',x:-457,z:-1732,dakota:1},
-  {n:'CENTRAL PARK ZOO',x:330,z:-1074,mm:'ZOO',park:1},
-  {n:'WOLLMAN RINK',x:32,z:-1126,park:1},
-  {n:'SHEEP MEADOW',x:-122,z:-1333,park:1},
-  {n:'BETHESDA FOUNTAIN',x:70,z:-1718,mm:'BETHESDA',park:1},
-  {n:'THE FRICK',x:501,z:-1601}];
-if(!FEAT.landmarks)LANDMARKS.length=0;
+/* 명소 목록은 city.js의 landmarks (ENGINE_PLAN 6단계 일부). 자리는 lon·lat(경위도) 또는 x·z(게임 좌표, m), plaza:1이면 광장 가운데.
+   나머지 값: big(큰 이름표, 건물에 안 붙임) mm(미니맵 짧은 이름) park(공원 안) sign·sub·st·blade·mat(간판과 모양) cathedral·dakota·fountain·ball(특별한 모양) */
+const LANDMARKS=(FEAT.landmarks&&CITY.landmarks||[]).map(o=>{const l=Object.assign({},o);
+  if(l.plaza){if(TSQ.none)return null;l.x=TSQ.x;l.z=TSQ.z;delete l.plaza}else if(l.lon!=null){[l.x,l.z]=LL(l.lon,l.lat)}return l}).filter(Boolean);
 for(const lm of LANDMARKS){if(lm.big&&!lm.ball)continue;let best=null;for(const r of [0,6,14,26,40]){best=inBuilding(lm.x,lm.z,r);if(best)break}   // 가장 가까운 건물(윤곽 기준)
   if(best){lm.b=best;best.lm=lm}}
 // 성당 돌벽: 회색 돌 블록과 뾰족한 아치 창 (창은 안쪽 불빛으로 은은하게)
