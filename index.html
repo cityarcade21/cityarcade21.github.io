@@ -2615,7 +2615,8 @@ function setupStalls(){
 }
 
 /* ---------- 거리의 사람들: 보도를 걷고, 가끔 무단횡단하고, 차에 치이면 쓰러진다 ---------- */
-const PED_N=90,peds=[],TS_EDGES=EDGES.filter(e=>{const m=edgeAt(e,e.len/2);return Math.hypot(m.x-TSQ.x,m.z-TSQ.z)<230});
+const CROWD=STY.crowd?(([x,z])=>({x,z,r:STY.crowd.r||230}))(LL(STY.crowd.lon,STY.crowd.lat)):{x:TSQ.x,z:TSQ.z,r:230};   // 사람이 몰리는 곳: 타임스스퀘어, 또는 style.crowd{lon,lat,r}(서울 강남역)
+const PED_N=90,peds=[],TS_EDGES=EDGES.filter(e=>{const m=edgeAt(e,e.len/2);return Math.hypot(m.x-CROWD.x,m.z-CROWD.z)<CROWD.r});
 // 밤에 사람이 어둠에 묻히지 않게: 옷 색 그대로 은은하게 스스로 밝힌다(밤일수록 세게)
 const PED_GLOW={value:0};const pedMat=new THREE.MeshLambertMaterial({color:0xffffff});
 pedMat.onBeforeCompile=sh=>{sh.uniforms.uGlow=PED_GLOW;sh.fragmentShader='uniform float uGlow;\n'+sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += diffuseColor.rgb * uGlow;')};
