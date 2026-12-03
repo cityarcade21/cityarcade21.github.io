@@ -726,7 +726,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const wrapA=a=>{if(!isFinite(a))return 0;if(a>Math.PI||a<-Math.PI)a-=Math.PI*2*Math.round(a/(Math.PI*2));return a};   // 값이 엉뚱해도 끝없이 돌지 않게
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 /* 도시 설정(cities/<도시>/city.js)으로 시작 화면 글자 채우기 */
-const VERSION='0.81';
+const VERSION='0.82';
 document.title='City Arcade: '+CITY.name;
 $('#ver').textContent=CITY.label+' · PROTOTYPE '+VERSION;$('#eyebrow').textContent=CITY.name+' stage';$('#goalTxt').textContent=$('#goalTop').textContent=fmt(CITY.goal);$('#blurb').textContent=CITY.blurb;$('#credit').textContent=CITY.credit;
 if(window.CITY_NOTE){const n=document.createElement('p');n.className='note';n.id='cityNote';n.textContent=window.CITY_NOTE;$('#start').before(n)}
@@ -2592,7 +2592,8 @@ function trafficLogical(t){const e=t.e,p=edgeAt(e,t.dir>0?t.s:e.len-t.s),fx=p.dx
 function updateTraffic(t,dt){
   const Dx=t.fx,Dz=t.fz,racer=t.kind==='racer';let target=t.cruise,block=false;
   const check=(o,ped,gap)=>{const dx=o.x-t.x,dz=o.z-t.z,ah=dx*Dx+dz*Dz,side=Math.abs(dx*-Dz+dz*Dx),far=racer?(ped?34:28):ped?15:(gap?gap+6:11);if(ah>0&&ah<far&&side<2.6){if(racer&&!ped)block=true;else target=Math.min(target,Math.max(0,(ah-(racer?8:gap||5))*(racer?1.2:1.5)))}};
-  check(player,false,onFoot?0:13);   // 내 차 뒤에서는 13m 떨어져 선다(카메라가 8.6m 뒤에 있어 5m에 서면 화면 아래를 가린다)if(onFoot)check(walker);for(const p of police)check(p);for(const c of parked)check(c);for(const o of traffic)if(o!==t)check(o);
+  check(player,false,onFoot?0:13);   // 내 차 뒤에서는 13m 떨어져 선다(카메라가 8.6m 뒤에 있어 5m에 서면 화면 아래를 가린다)
+  if(onFoot)check(walker);for(const p of police)check(p);for(const c of parked)check(c);for(const o of traffic)if(o!==t)check(o);
   for(const q of peds)if(q.state!=='dead'&&(q.transit||(q.attn||racer)&&(q.state==='cross'||Math.abs(q.off)<t.e.hw+.3)))check(q,true);   // 폭주차도 사람은 보고 선다   // 사람 앞에서는 멈춘다(가끔 못 보는 운전자도 있다)
   if(racer){t.lc=(t.lc||0)-dt;if(block){if(t.lc<=0){t.k++;t.lc=.7}else target=Math.min(target,16)}}   // 폭주차: 막히면 차선을 바꾼다
   if(t.stop>0){t.stop-=dt;target=0}
