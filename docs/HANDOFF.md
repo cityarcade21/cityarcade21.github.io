@@ -208,6 +208,8 @@
   - 길 표지판 4개(시안 B의 흰 판·검은 글자): 서쪽·동쪽 마을 입구 "Vík í Mýrdal", 서쪽 출구 "Reynisfjara 10", 215번 갈림길 "215 / Reynisfjara 6"(거리는 지도 길 그물로 잼)
   - 시골다움: 걷는 사람 14명은 마을(crowd 반지름 420m) 길에만(`style.crowdOnly`, 엘 찰텐 세션이 넣은 것), 다른 차 14대(`style.cars`), 마을 밖 창고엔 상점 간판 없음(엔진 `b.noShop`)
   - 센 바람: 실시간 풍속 12m/s부터 차가 옆으로 밀림(돌풍 흔들림, 최대 1.6m/s²), 15m/s부터 90초마다 "STRONG WIND" 칸. 비가 바람 쪽으로 기움
+- 도시 고르기 카드(0.77): 국기 IS(엔진 FLAGS에 추가), 사진 img/cities/vik.jpg는 위키미디어 실제 사진(Víkurkirkja, CC BY-SA 4.0, 배포 세션이 0.78에 넣음. 비크 세션의 게임 화면 사진 대신)
+- 공통 엔진 정리(PO 세션 docs/NATURE_PLAN.md, 브랜치 ccr-1c459944-q1natr): 새 공통 기능 엔진 연결은 만들지 않고 PO 세션에 알린다. CX.skyTweak은 나중에 CX.env(k,h)로 합칠 예정. 전망 자리 A안(카메라)은 공통 기능 11번
 - 엔진에서 함께 고친 것(다른 도시 화면은 그대로, smoke 5도시 통과): 도시 목록 `terrain:1`, 하늘 `CX.skyPaint`(없으면 `style.skyline`)·`k.sunX`·`CX.skyTweak`(`CX.skyHour`·`CX.env`는 엘 찰텐 세션과 같이 씀), 날씨 칸 `CX.wxExtra`, 비 기울기는 `style.windRain` 도시만, `style.miniPx`(미니맵 원본 배율, 비크 .3), `style.peds`(걷는 사람 수), 건물 `b.noShop`, XAPI에 `ENV`·`GROUND`·`camera`·`localHour`
   - 바람은 엘 찰텐 세션이 먼저 넣은 엔진 `ENV.wind={s:km/h,d:방위,g:돌풍}`을 쓴다(시험용 `?wind=76,270,100`). 비크는 m/s로 바꿔 보여 준다
   - 주의: 엔진 묶기(같은 재질 그물을 합침)는 색 정보(color)를 버린다. 꼭짓점 색을 쓰는 그물은 renderOrder를 0이 아니게 해서 빼야 한다(비크 집은 1)

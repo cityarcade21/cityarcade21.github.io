@@ -466,7 +466,7 @@ html.go1 #loading{display:flex!important}html.go1 #title{display:none!important}
 <!--CITY-LOAD-->
 <script>
 /* 도시 목록은 여기 한 곳(window.CITY_LIST). 새 도시는 cities/<id>/에 city.js·map.js(·extras.js)를 두고 아래에 한 줄만 넣으면 된다.
-   id: 폴더 이름, name·country: 도시 고르기 화면 글자, flag: 국기(US·FR·KR·JP·GB·IT·AU·BR·AR, 엔진 FLAGS에 그림), 사진은 img/cities/<id>.jpg(가로 480×270), goal: 목표 금액, test:1 시험판 표시(카드에 BETA), extras:1 cities/<id>/extras.js도 읽기, terrain:1 cities/<id>/terrain.js(땅 높이, window.CITY_TERRAIN)도 읽기,
+   id: 폴더 이름, name·country: 도시 고르기 화면 글자, flag: 국기(US·FR·KR·JP·GB·IT·AU·BR·AR·IS, 엔진 FLAGS에 그림), 사진은 img/cities/<id>.jpg(가로 480×270), goal: 목표 금액, test:1 시험판 표시(카드에 BETA), extras:1 cities/<id>/extras.js도 읽기, terrain:1 cities/<id>/terrain.js(땅 높이, window.CITY_TERRAIN)도 읽기,
    soon:1 만드는 중(목록에 안 보이고, 주소로 오면 맨해튼을 열고 안내). 여는 주소 url은 맨해튼 '/', 나머지 '/?city=<id>'로 저절로 붙는다
    주소 끝 ?city=<도시>로 그 도시의 파일을 불러온다(없으면 맨해튼). document.write로 넣어야 아래 엔진 스크립트보다 먼저, 순서대로 읽힌다 */
 (function(){
@@ -475,7 +475,7 @@ html.go1 #loading{display:flex!important}html.go1 #title{display:none!important}
     {id:'paris',name:'Paris',country:'France',flag:'FR',goal:20000,test:1,extras:1},
     {id:'seoul',name:'Seoul',country:'Korea',flag:'KR',goal:20000,test:1,extras:1},
     {id:'patagonia',name:'El Chaltén',country:'Argentina',flag:'AR',goal:20000,test:1,extras:1},
-    {id:'vik',name:'Vík',country:'Iceland',goal:20000,test:1,extras:1,terrain:1}];
+    {id:'vik',name:'Vík',country:'Iceland',flag:'IS',goal:20000,test:1,extras:1,terrain:1}];
   ALL.forEach(c=>{c.url=c.id==='manhattan'?'/':'/?city='+c.id});
   window.CITY_LIST=ALL.filter(c=>!c.soon);
   let C=ALL[0];
@@ -3670,6 +3670,7 @@ $('#howClose').addEventListener('click',()=>{$('#howPanel').hidden=true});
   IT:'<svg viewBox="0 0 3 2"><rect width="1" height="2" fill="#009246"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ce2b37"/></svg>',
   AU:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#012169"/><circle cx="7" cy="15" r="1.6" fill="#fff"/><circle cx="22" cy="5" r="1" fill="#fff"/><circle cx="25" cy="10" r="1" fill="#fff"/><circle cx="21" cy="15" r="1" fill="#fff"/></svg>',
   AR:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#74acdf"/><rect y="6.67" width="30" height="6.67" fill="#fff"/><circle cx="15" cy="10" r="2" fill="#f6b40e"/></svg>',
+  IS:'<svg viewBox="0 0 25 18"><rect width="25" height="18" fill="#02529c"/><path d="M0 9h25M9 0v18" stroke="#fff" stroke-width="4"/><path d="M0 9h25M9 0v18" stroke="#dc1e35" stroke-width="2"/></svg>',
   BR:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#009c3b"/><path d="M15 2l12 8-12 8-12-8z" fill="#ffdf00"/><circle cx="15" cy="10" r="4" fill="#002776"/></svg>'};
  const draw=()=>{const box=$('#cpList');box.textContent='';
    L.forEach(c=>{const b=document.createElement('button');b.type='button';b.className='cp'+(c.id===sel?' on':'');b.setAttribute('role','radio');b.setAttribute('aria-checked',c.id===sel);
