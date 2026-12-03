@@ -3551,12 +3551,12 @@ function startGame(){
 // 시작 버튼: 전체화면으로 바꾸고, 잠깐 로딩 화면을 보여 준 뒤 시작한다
 const TIPS=['Tap the gear stick to switch between D and R','Tap BOOSTER once for 3 seconds of speed',CITY.walkTip||'Get out with the button at the top right and walk into Central Park','Lose the police to drop your wanted stars','Earn $20,000 to move on to the next city'];
 function goFullscreen(){const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(f&&!document.fullscreenElement){try{const r=f.call(d,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{})}catch(e){}}}   // 화면 방향은 고정하지 않는다(사용자가 든 방향 그대로)
-// 출발 로딩 막대가 차는 동안 부드러운 종소리(2026-12-03 사용자 요청): 사인파 네 음이 차례로 올라가고 마지막에 은은한 화음
-function loadChime(){if(!AC||muted)return;try{const t0=AC.currentTime+.05,out=AC.createGain(),lp=AC.createBiquadFilter(),dl=AC.createDelay(),fb=AC.createGain();
-  lp.type='lowpass';lp.frequency.value=2600;out.gain.value=.5;dl.delayTime.value=.18;fb.gain.value=.28;out.connect(lp);lp.connect(master);lp.connect(dl);dl.connect(fb);fb.connect(dl);fb.connect(master);
-  const note=(f,t,len,v)=>{for(const [m,k] of [[1,1],[2,.12]]){const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f*m;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*k,t+.025);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g);g.connect(out);o.start(t);o.stop(t+len+.05)}};
-  [523.25,659.25,783.99,987.77].forEach((f,i)=>note(f,t0+i*.3,.9,.06));
-  [1046.5,1318.5,1568].forEach(f=>note(f,t0+1.25,1.6,.035));
+// 출발 로딩 막대가 차는 동안 따뜻한 화음(2026-12-03 사용자 선택: 로딩 소리 6종 중 2번): 부드러운 화음이 천천히 밝아졌다 사라진다
+function loadChime(){if(!AC||muted)return;try{const t0=AC.currentTime+.05,out=AC.createGain(),lp=AC.createBiquadFilter(),dl=AC.createDelay(),fb=AC.createGain(),f=AC.createBiquadFilter();
+  lp.type='lowpass';lp.frequency.value=2600;out.gain.value=.5;dl.delayTime.value=.18;fb.gain.value=.1;out.connect(lp);lp.connect(master);lp.connect(dl);dl.connect(fb);fb.connect(dl);fb.connect(master);
+  f.type='lowpass';f.Q.value=2;f.frequency.setValueAtTime(300,t0);f.frequency.exponentialRampToValueAtTime(2200,t0+1.4);f.frequency.exponentialRampToValueAtTime(600,t0+2.8);f.connect(out);
+  for(const fr of [261.63,329.63,392,523.25])for(const dt of [-4,4]){const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=fr;o.detune.value=dt;
+    g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.025,t0+1.2);g.gain.linearRampToValueAtTime(0,t0+2.9);o.connect(g);g.connect(f);o.start(t0);o.stop(t0+3)}
   setTimeout(()=>{try{out.disconnect();fb.disconnect()}catch(e){}},4500)}catch(e){}}
 function showLoading(then){loadChime();const L=$('#loading');$('#ldCity').textContent=String(CITY.name||'').toUpperCase();$('#ldTip').textContent='Tip: '+pick(TIPS,Math.random);L.hidden=false;L.classList.remove('go');void L.offsetWidth;L.classList.add('go');
   setTimeout(()=>{then&&then();L.classList.add('out');setTimeout(()=>{L.hidden=true;L.classList.remove('out','go')},450)},1600)}
