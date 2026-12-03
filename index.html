@@ -141,8 +141,6 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 .ctrl dd{margin:0;color:var(--text)}
 .go{display:inline-block;padding:14px 30px;font:20px var(--f-display);background:var(--hot);color:#1a0716;border:0;border-radius:4px;box-shadow:0 0 24px rgba(255,79,163,.5)}
 .note{font-size:12px;color:var(--dim);margin-top:12px}
-#saved{color:#9dffc8}
-#saved button{margin-left:8px;padding:2px 8px;font:600 11px var(--f-body);background:none;border:1px solid var(--line);border-radius:3px;color:var(--dim)}
 #busted h2,#paused h2{font:clamp(44px,10vw,80px)/1 var(--f-display);margin:0;color:var(--red);text-shadow:0 0 24px rgba(255,59,85,.6);text-align:center}
 #paused h2{color:var(--text);text-shadow:0 0 24px rgba(63,240,255,.5)}
 #busted p,#paused p{text-align:center;color:var(--dim)}
@@ -273,7 +271,7 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 
 <div id="title" class="over">
   <div class="card">
-    <div class="eyebrow">MANHATTAN · PROTOTYPE 0.30</div>
+    <div class="eyebrow">MANHATTAN · PROTOTYPE 0.29</div>
     <h1>City Arcade</h1>
     <div class="sub">Drive the real city</div>
     <p class="tag">Kay and Jake are driving one old blue convertible around the world's cities. Every city pays for the next one: earn $20,000 here to move on. Real Midtown streets, live New York time and weather. Drive to the dot on the minimap to start a job. Deliveries, door drop-offs, street races and police escapes take turns. Lose the cops and your wanted stars drop one by one.</p>
@@ -292,7 +290,6 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
       <dt class="tc">Get out · Get in</dt><dd class="tc">Top right button. On foot, move with the left pad</dd>
     </dl>
     <button class="go" id="start" type="button">Start the engine</button>
-    <p class="note" id="saved" hidden><span id="savedT"></span><button id="newtrip" type="button">New trip</button></p>
     <p class="note">Turn your phone sideways for a wider view.</p>
     <p class="note">Map data: NYC Open Data (street centerlines, building footprints) · © OpenStreetMap contributors (Central Park)</p>
   </div>
@@ -2138,11 +2135,6 @@ const player=(()=>{const c=makeCar(0x29d6ff,'player');return body(c.g,c.parts)})
 act=player;myParts=player.parts;
 let cash=0,best=0;
 try{best=+localStorage.getItem('solmare-best')||0}catch(e){}
-/* 여행 경비 저장 (0.30): 도시마다 모은 돈과 목표 달성 여부를 이 기기에 저장해 나눠서 모을 수 있게 */
-const TRIP_KEY='ca-trip-manhattan';let trip=null,saveT=0;
-try{trip=JSON.parse(localStorage.getItem(TRIP_KEY)||'null')}catch(e){}
-if(trip&&typeof trip.cash==='number')cash=Math.max(0,trip.cash);
-function saveTrip(){try{localStorage.setItem(TRIP_KEY,JSON.stringify({cash:Math.round(cash),goal:!!goalDone,t:Date.now()}))}catch(e){}}
 let stars=0,escapeT=0,bustT=0,spawnCD=0,boost=1,driftScore=0,driftIdle=0,shake=0,running=false,paused=false,bustedT=0,elapsed=0;
 const police=[],traffic=[];
 
@@ -2723,7 +2715,7 @@ const LINES={
   lost:['Kay: Told you. No red lights.','Jake: My heart can\'t do this every day.'],
   goal:['Kay: Pack your bag, Jake.']};
 const line=k=>pick(LINES[k],Math.random);
-const GOAL=20000;let goalDone=!!(trip&&trip.goal);
+const GOAL=20000;let goalDone=false;
 $('.tr').prepend($('#b-foot'),$('#wx'));$('#hud').append($('#mpill'));   // 오른쪽 위: 내리기 아이콘, 날씨 / 맨 위 가운데: 미션 한 줄
 const UI=1;
 const mini=$('#mini').getContext('2d');
@@ -2898,7 +2890,6 @@ function update(dt){
   // 미션
   updateMission(dt);
   if(cash>best){best=cash;try{localStorage.setItem('solmare-best',String(best))}catch(e){}}
-  if(running){saveT-=dt;if(saveT<=0){saveT=2;saveTrip()}}
 
   // 메쉬 동기화
   syncMesh(player,true,dt);animCrew(player,dt,elapsed);animWalker(dt);for(const p of police){syncMesh(p,true,dt);
@@ -2947,11 +2938,6 @@ function frame(now){
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 
-addEventListener('pagehide',()=>{if(running)saveTrip()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)saveTrip()});
-if(goalDone)$('#goal').classList.add('done');
-{const showSaved=()=>{const on=cash>0||goalDone;$('#saved').hidden=!on;if(on)$('#savedT').textContent=goalDone?`Trip fund saved: ${fmt(cash)} · next city ready`:`Trip fund saved: ${fmt(cash)} · ${Math.floor(clamp(cash/GOAL*100,0,99))}% to the next city`};
- showSaved();$('#newtrip').addEventListener('click',()=>{cash=0;goalDone=false;$('#goal').classList.remove('done');saveTrip();showSaved()})}
 function boot(data){
   if(data&&typeof data.cash==='number')cash=data.cash;
   {const e7=DEDGES.filter(e=>e.name==='7 AVE').sort((a,b)=>Math.abs(edgeAt(a,a.len/2).z-(TSQ.z0-120))-Math.abs(edgeAt(b,b.len/2).z-(TSQ.z0-120)))[0];   // 타임스스퀘어 북쪽 7번가, 남쪽(타임스스퀘어)을 보고
