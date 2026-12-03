@@ -1277,7 +1277,8 @@ function mansardRoof(P,IP,sg,hw,h,MS,RF,buf){const n=P.length,D=MS.dormer&&buf(M
   for(let i=0;i<n;i++){const j=(i+1)%n,a=P[i],c=P[j],a2=IP[i],c2=IP[j],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<.05)continue;
     const A=[a[0],hw,a[1]],C=[c[0],hw,c[1]],C2=[c2[0],h,c2[1]],A2=[a2[0],h,a2[1]];
     const dx=sg*(c[1]-a[1])/L,dz=-sg*(c[0]-a[0])/L;quad(RF,A,C,C2,A2,L/32,MS.mh/32,[dx,1,dz]);
-    if(!D||L<5)continue;const ux=(c[0]-a[0])/L,uz=(c[1]-a[1])/L,gap=MS.gap||4.2,m=Math.floor((L-2)/gap);
+    if(!D||L<5||!facesRoadUpTo((a[0]+c[0])/2,(a[1]+c[1])/2,dx,dz,14))continue;   // 지붕창은 길 쪽 면에만(안뜰 쪽은 안 보여서 물체 수만 늘린다)
+    const ux=(c[0]-a[0])/L,uz=(c[1]-a[1])/L,gap=MS.gap||4.2,m=Math.floor((L-2)/gap);
     for(let k=0;k<m;k++){const t=(L-(m-1)*gap)/2+k*gap,f=.42,px=a[0]+ux*t-dx*MS.ins*f,pz=a[1]+uz*t-dz*MS.ins*f;
       box(D,px,hw+MS.mh*.12,pz,dx,dz,1.25,MS.mh*.55,MS.ins*.55);
       if(WN){const wx=px+dx*.03,wz=pz+dz*.03,rx=dz,rz=-dx,y0=hw+MS.mh*.18,y1=hw+MS.mh*.6;quad(WN,[wx-rx*.35,y0,wz-rz*.35],[wx+rx*.35,y0,wz+rz*.35],[wx+rx*.35,y1,wz+rz*.35],[wx-rx*.35,y1,wz-rz*.35],1,1,[dx,0,dz])}}}
