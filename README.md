@@ -4,7 +4,7 @@
 
 실제 맨해튼 미드타운 거리를 뉴욕 현지 시간과 날씨 그대로 달리고 걷는 오픈월드 배달·추격 게임 프로토타입입니다. 설치 없이 브라우저에서 실행됩니다.
 
-- 실행: https://trimarrai.github.io/nightdrive/
+- 실행: https://cityarcade21.github.io/
 - 조작: W/S 가속·브레이크(후진), A/D 핸들, SPACE 드리프트, SHIFT 부스트, F 내리기·타기. 휴대폰은 화면의 터치 버튼.
 
 ## 구성
