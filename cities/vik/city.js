@@ -9,7 +9,7 @@ window.CITY={
   tz:'Atlantic/Reykjavik',
   clock:'VÍK',
   lat:63.4188,lon:-19.0055,
-  sky:'sun',                      // 하늘을 실제 해 높이·방위로(엔진 sunAt)
+  sky:'sun',aurora:true,            // aurora: 오로라(엔진 하늘 층, NOAA 실시간 Kp)                      // 하늘을 실제 해 높이·방위로(엔진 sunAt)
   // 광장·공원 없음. 명소는 미니맵 이름표(교회·기둥 바위·해변 모양은 extras.js)
   features:{plaza:false,park:false,landmarks:true},
   bestKey:'vik-best',resumeKey:'vk-resume',

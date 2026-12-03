@@ -1719,6 +1719,55 @@ if(CX.init)CX.init(XAPI);   // 도시 전용 큰 물체(파리 에펠탑 등)
 // 시험용: 주소 뒤에 ?hour=8 (시간 고정), ?wx=rain|snow|fog|cloudy|storm|clear (날씨 고정)
 const QS=new URLSearchParams(location.search);
 const ENV={wx:'clear',temp:null,wind:null,fixedHour:QS.has('hour')?+QS.get('hour'):null,forced:QS.has('wx'),key:'',flash:0,last:null};
+/* 밤하늘 층(NATURE_PLAN 3, 2026-12-03 Dev 세션. 엘 찰텐 별밤·비크 오로라를 엔진으로): city.js stars:true면 별·은하수 층, aurora:true면 오로라(NOAA 실시간 Kp)
+   별: 남반구(위도 < 0)면 남쪽 낮은 하늘에 남십자성과 지시별, 북반구면 북쪽 하늘에 북극성과 북두칠성. 은하수는 그 둘레에서 하늘을 가로지른다. 밤에만(하늘 starA), 흐리면 옅게
+   오로라: 극 쪽(북반구 북쪽, 남반구 남쪽) 지평선 위 커튼. 밝기는 Kp(위도 63도에서 Kp 2쯤부터, 높을수록 낮은 Kp에도), 어두울수록·맑을수록 밝다. ENV.kp·ENV.aurora(0~1). 시험: ?kp=5 */
+const SKYL={stars:null,aur:null,au:null,kp:QS.has('kp')?+QS.get('kp'):null,level:0};ENV.kp=SKYL.kp;ENV.aurora=0;
+if(CITY.stars){const Wd=2048,Hd=1024,[c,x]=cnv(Wd,Hd);x.clearRect(0,0,Wd,Hd);const S=CITY.lat<0;
+  const D=Math.PI/180,dir=(az,alt)=>[Math.sin(az*D)*Math.cos(alt*D),Math.sin(alt*D),-Math.cos(az*D)*Math.cos(alt*D)];
+  const px=v=>{const phi=Math.atan2(v[2],-v[0]),th=Math.acos(Math.max(-1,Math.min(1,v[1])));return [((phi/(2*Math.PI))%1+1)%1*Wd,th/Math.PI*Hd]};
+  const A=S?dir(140,4):dir(40,4),B=S?dir(330,4):dir(220,4),ang=Math.acos(A[0]*B[0]+A[1]*B[1]+A[2]*B[2]);   // 은하수 큰 원
+  const sl=t=>{const sn=Math.sin(ang),a=Math.sin((1-t)*ang)/sn,b=Math.sin(t*ang)/sn;let v=[A[0]*a+B[0]*b,A[1]*a+B[1]*b,A[2]*a+B[2]*b];if(v[1]<.3&&t>.15&&t<.85)v=[v[0],.3+v[1]*.2,v[2]];const n=Math.hypot(...v);return v.map(q=>q/n)};
+  for(let t=-.08;t<=1.08;t+=.004){const v=sl(Math.max(0,Math.min(1,t))),[u,w]=px(v),wide=60+40*Math.sin(t*9);
+    const g=x.createRadialGradient(u,w,0,u,w,wide);g.addColorStop(0,'rgba(220,215,255,.05)');g.addColorStop(1,'rgba(220,215,255,0)');x.fillStyle=g;x.fillRect(u-wide,w-wide,wide*2,wide*2);
+    for(let k=0;k<26;k++){x.fillStyle=`rgba(255,250,240,${(.25+Math.random()*.6).toFixed(2)})`;const r=Math.random()*wide*.8,a=Math.random()*6.28;x.fillRect(u+Math.cos(a)*r,w+Math.sin(a)*r*.7,1.3,1.3)}
+    if(Math.random()<.25){x.fillStyle='rgba(10,8,20,.35)';x.beginPath();x.ellipse(u+(Math.random()-.5)*20,w+(Math.random()-.5)*12,14,5,Math.random(),0,7);x.fill()}}   // 어두운 먼지 띠
+  // 남십자성(Acrux, Gacrux, Mimosa, Delta, Epsilon) + 지시별(알파·베타 켄타우리). 북반구: 북극성 + 북두칠성(게임 카메라에 보이게 고도 7~16도로 내려 그림)
+  const C=S?[172,7]:[2,9],ST=S?[[0,-4.2,4.2],[0,4.2,3.6],[3.2,.8,3.4],[-3,1.6,2.8],[-1.4,-1.8,1.8],[11,-1,4.4],[8,-.4,3.6]]
+    :[[0,0,3.6],[-14,2,3.4],[-10,4.5,3.4],[-6,5,3],[-3,3.5,2.8],[-1.5,6.5,3],[3,7.5,3.2],[6.5,7,3.4]];
+  for(const [da,dh,r] of ST){const [u,w]=px(dir(C[0]+da,C[1]+dh));const g=x.createRadialGradient(u,w,0,u,w,r*1.6);g.addColorStop(0,'rgba(235,240,255,.95)');g.addColorStop(.35,'rgba(200,215,255,.25)');g.addColorStop(1,'rgba(200,215,255,0)');
+    x.fillStyle=g;x.fillRect(u-r*1.6,w-r*1.6,r*3.2,r*3.2);x.fillStyle='#fff';x.beginPath();x.arc(u,w,r*.45,0,7);x.fill()}
+  const m=SKYL.stars=new THREE.Mesh(new THREE.SphereGeometry(1050,48,24),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,opacity:0,side:THREE.BackSide,fog:false,depthWrite:false}));
+  m.renderOrder=-.9;m.frustumCulled=false;m.visible=false;scene.add(m);window.__skyx=m}
+if(CITY.aurora){
+  const fetchKp=async()=>{if(QS.has('kp'))return;
+    try{const o=JSON.parse(localStorage.getItem('ca-kp')||'null');if(o&&Date.now()-o.t<20*60e3){SKYL.kp=ENV.kp=o.kp;return}}catch(e){}
+    for(const [url,get] of [['https://services.swpc.noaa.gov/json/planetary_k_index_1m.json',a=>a[a.length-1].estimated_kp??a[a.length-1].kp_index],
+                            ['https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json',a=>{const l=a[a.length-1];return Array.isArray(l)?+l[1]:+l.Kp}]]){
+      try{const r=await fetch(url);if(!r.ok)continue;const v=+get(await r.json());if(isFinite(v)){SKYL.kp=ENV.kp=v;try{localStorage.setItem('ca-kp',JSON.stringify({t:Date.now(),kp:v}))}catch(e){}return}}catch(e){}}};
+  fetchKp();setInterval(fetchKp,10*60e3);
+  const u=SKYL.au={t:{value:0},a:{value:0}};
+  const g=new THREE.CylinderGeometry(900,900,380,120,1,true,Math.PI-1.9,3.8);g.translate(0,200,0);if(CITY.lat<0)g.rotateY(Math.PI);   // 극 쪽 반원, 지평선 위 1~23도(휴대폰 세로 화면 위쪽에 들어오게)
+  const m=new THREE.ShaderMaterial({uniforms:u,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,
+    vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:`uniform float t,a;varying vec2 vU;
+      float n(float x){return sin(x)*.5+.5;}
+      void main(){float x=vU.x*24.,y=vU.y;
+        float wav=.06*sin(x*.7+t*.11)+.04*sin(x*1.9-t*.23)+.02*sin(x*5.3+t*.5);
+        float base=.12+wav;
+        float curt=pow(n(x*3.1+t*.3+sin(x*.9+t*.07)*3.),3.)*.7+pow(n(x*7.7-t*.45),4.)*.5+.25;
+        float edge=smoothstep(base-.015,base+.02,y)*(1.-smoothstep(base+.05,base+.75,y));
+        float band=smoothstep(0.,.18,vU.x)*(1.-smoothstep(.82,1.,vU.x))*(.55+.45*n(x*.35+t*.05));
+        vec3 green=vec3(.25,1.,.55),pink=vec3(.75,.35,1.);
+        vec3 col=mix(green,pink,smoothstep(base+.18,base+.6,y))+vec3(.5,1.,.7)*smoothstep(base+.03,base,y)*.6;
+        gl_FragColor=vec4(col*curt*edge*band*a,1.);}`});
+  const mesh=SKYL.aur=new THREE.Mesh(g,m);mesh.renderOrder=-.5;mesh.frustumCulled=false;
+  mesh.onBeforeRender=()=>{u.t.value=performance.now()/1000};window.__sky.add(mesh)}
+const kpLevel=kp=>{if(kp==null)return 0;const k=kp+(Math.abs(CITY.lat)-63.4)/2.5;return lerpPts(k,[[1,0],[2,.3],[3,.6],[4,.85],[5,1]])};   // 위도 63.4도(비크) 기준, 극에 가까울수록 낮은 Kp에도
+function stepSkyLayers(){const k=ENV.last,w=ENV.wx;if(!k)return;
+  if(SKYL.stars){const m=SKYL.stars;if(window.__sky)m.position.copy(window.__sky.position);const cl=w==='clear'?1:w==='cloudy'?.25:0;m.material.opacity=Math.max(0,(k.starA-.5)*2)*cl;m.visible=m.material.opacity>.01}
+  if(SKYL.aur){const cl=w==='clear'?1:w==='cloudy'?.3:w==='fog'?.15:0,dark=1-k.day,sm=Math.min(1,Math.max(0,(dark-.55)/.35)),target=kpLevel(SKYL.kp)*sm*sm*(3-2*sm)*cl;
+    SKYL.level+=(target-SKYL.level)*.02;ENV.aurora=SKYL.level;SKYL.au.a.value=SKYL.level*.85}}
 // 바람 {s:km/h, d:불어오는 방위(도), g:돌풍 km/h}. Open-Meteo에서 날씨와 함께 받는다(엘 찰텐 extras.js가 차를 민다). 시험용: ?wind=속도,방위,돌풍
 if(QS.has('wind')){const [s,d,g]=QS.get('wind').split(',').map(Number);ENV.wind={s:s||0,d:d||0,g:g||s||0};ENV.windForced=1}
 if(ENV.forced)ENV.wx=QS.get('wx');
@@ -3689,6 +3738,7 @@ function update(dt){
   if(GRV.ok)stepGravel(dt);
   if(FUEL)stepFuel(dt);
   if(TUNS.length)stepTunnel(dt);
+  if(SKYL.stars||SKYL.aur)stepSkyLayers();
   if(hit>6){shake=Math.min(1,hit/25);sfx('crash');if(hit>10)kayMurmur('crash',60)}
 
   // 경찰

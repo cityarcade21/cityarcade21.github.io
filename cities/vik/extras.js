@@ -18,7 +18,6 @@ let XA=null;   // 엔진 도구(init에서 받음)
 // ---------- 해: 엔진 sunAt(city.js sky:'sun', NATURE_PLAN 1·2. 하늘 시각·해 자리는 엔진이 정함) ----------
 const sunAt=h=>XA.sunAt(h);
 const lerpPts=(v,P)=>{if(v<=P[0][0])return P[0][1];for(let i=1;i<P.length;i++)if(v<=P[i][0]){const [a,A]=P[i-1],[b,B]=P[i];return A+(B-A)*(v-a)/(b-a)}return P[P.length-1][1]};
-CX.env=(k,h)=>{AUR.dark=1-k.day;AUR.wx=XA?XA.ENV.wx:'clear'};   // 하늘 연결(엔진 표준 CX.env(k,h)): 오로라 어둠
 const hm=t=>{t=((t%24)+24)%24;const H=Math.floor(t),M=Math.floor((t-H)*60);return String(H).padStart(2,'0')+':'+String(M).padStart(2,'0')};
 // 날씨 칸 덧붙임: 해 뜨는/지는 시각, 바람, (어두울 때) 오로라 지수
 CX.wxExtra=(h,k)=>{const s=sunAt(h),E=XA&&XA.ENV;let o='';
@@ -47,37 +46,8 @@ function skyPaint(x,k){const C=window.THREE?new THREE.Color():null;const mix=(a,
   x.fillStyle=mtn;x.beginPath();x.moveTo(0,262);for(const [px,m] of hill)x.lineTo(px,256-m);x.lineTo(1024,262);x.closePath();x.fill()}
 CX.skyPaint=skyPaint;
 
-// ---------- 오로라 (NOAA SWPC 실시간 Kp) ----------
-const AUR={kp:QS.has('kp')?+QS.get('kp'):null,dark:0,wx:'clear',mesh:null,u:null,level:0};
-async function fetchKp(){if(QS.has('kp'))return;
-  try{const o=JSON.parse(localStorage.getItem('ca-kp')||'null');if(o&&Date.now()-o.t<20*60e3){AUR.kp=o.kp;return}}catch(e){}
-  for(const [url,get] of [['https://services.swpc.noaa.gov/json/planetary_k_index_1m.json',a=>a[a.length-1].estimated_kp??a[a.length-1].kp_index],
-                          ['https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json',a=>{const l=a[a.length-1];return Array.isArray(l)?+l[1]:+l.Kp}]]){
-    try{const r=await fetch(url);if(!r.ok)continue;const v=+get(await r.json());if(isFinite(v)){AUR.kp=v;try{localStorage.setItem('ca-kp',JSON.stringify({t:Date.now(),kp:v}))}catch(e){}return}}catch(e){}}}
-fetchKp();setInterval(fetchKp,10*60e3);
-// Kp → 밝기. 비크(북위 63도)는 Kp 2쯤부터 희미하게 보인다. 구름·비·눈이면 가려진다
-const kpLevel=kp=>kp==null?0:lerpPts(kp,[[1,0],[2,.3],[3,.6],[4,.85],[5,1]]);
-function auroraInit(THREE){
-  const u={t:{value:0},a:{value:0}};AUR.u=u;
-  const g=new THREE.CylinderGeometry(900,900,380,120,1,true,Math.PI-1.9,3.8);g.translate(0,200,0);   // 북쪽 반원(-z), 지평선 위 1~23도(휴대폰 세로 화면 위쪽에 들어오게)
-  const m=new THREE.ShaderMaterial({uniforms:u,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,
-    vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader:`uniform float t,a;varying vec2 vU;
-      float n(float x){return sin(x)*.5+.5;}
-      void main(){float x=vU.x*24.,y=vU.y;
-        float wav=.06*sin(x*.7+t*.11)+.04*sin(x*1.9-t*.23)+.02*sin(x*5.3+t*.5);
-        float base=.12+wav;                       // 커튼 아래 가장자리
-        float curt=pow(n(x*3.1+t*.3+sin(x*.9+t*.07)*3.),3.)*.7+pow(n(x*7.7-t*.45),4.)*.5+.25;
-        float edge=smoothstep(base-.015,base+.02,y)*(1.-smoothstep(base+.05,base+.75,y));
-        float band=smoothstep(0.,.18,vU.x)*(1.-smoothstep(.82,1.,vU.x))*(.55+.45*n(x*.35+t*.05));
-        vec3 green=vec3(.25,1.,.55),pink=vec3(.75,.35,1.);
-        vec3 col=mix(green,pink,smoothstep(base+.18,base+.6,y))+vec3(.5,1.,.7)*smoothstep(base+.03,base,y)*.6;
-        gl_FragColor=vec4(col*curt*edge*band*a,1.);}`});
-  const mesh=new THREE.Mesh(g,m);mesh.renderOrder=-.5;mesh.frustumCulled=false;
-  mesh.onBeforeRender=()=>{u.t.value=performance.now()/1000;auroraStep()};
-  window.__sky.add(mesh);AUR.mesh=mesh}
-function auroraStep(){if(!AUR.mesh)return;const w=AUR.wx,cl=w==='clear'?1:w==='cloudy'?.3:w==='fog'?.15:0;
-  const target=kpLevel(AUR.kp)*ss(.55,.9,AUR.dark)*cl;AUR.level+=(target-AUR.level)*.02;AUR.u.a.value=AUR.level*.85}
+// 오로라(NOAA 실시간 Kp)는 엔진 하늘 층(city.js aurora:true, NATURE_PLAN 3). Kp는 XA.ENV.kp, 밝기 XA.ENV.aurora
+const AUR={get kp(){return XA?XA.ENV.kp:null},get level(){return XA?XA.ENV.aurora:0}};
 
 // ---------- 땅 ----------
 let TH=null,TC=null;
@@ -308,7 +278,7 @@ function bannerStep(dt){if(!BN||BN.t<=0)return;BN.t-=dt;if(BN.t<=0)BN.style.opac
 // ---------- 엔진이 부르는 자리 ----------
 CX.init=X=>{XA=X;const THREE=X.THREE;
   if(X.GROUND.walk)X.GROUND.walk.visible=false;   // 보도 바닥 대신 땅 그물
-  terrainInit(X);seaInit(X);auroraInit(THREE);SAMPLES=roadSamples(X);polesInit(X);signsInit(X);sheepInit(X);bannerInit();
+  terrainInit(X);seaInit(X);SAMPLES=roadSamples(X);polesInit(X);signsInit(X);sheepInit(X);bannerInit();
   // 교회 둔덕: 가운데는 평평하고 가장자리로 부드럽게 내려간다(길 쪽은 길 2m 앞에서 끝)
   for(const c of CX.churches){const M=c.mound,pos=[],col=[],idx=[],NR=8,NA=40,cc=new THREE.Color('#4f6338');
     for(let r=0;r<=NR;r++)for(let a=0;a<NA;a++){const an=a/NA*Math.PI*2,dx=Math.cos(an),dz=Math.sin(an);let R=M.r+r/NR*9;
