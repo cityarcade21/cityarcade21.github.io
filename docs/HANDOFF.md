@@ -5,7 +5,7 @@
 ## 지금 상태
 
 - 실행 주소: https://cityarcade21.github.io/ (2026-12-03에 trimarrai/nightdrive에서 옮김. 저장소 cityarcade21/cityarcade21.github.io. 예전 주소 trimarrai.github.io/nightdrive/와 /nightdrive/paris/는 새 주소로 넘겨 준다. 넘겨 주는 페이지는 새 저장소를 만들지 않고 사용자의 기존 사이트 저장소 trimarrai/trimarrai.github.io의 nightdrive/ 폴더에 두었다(새 저장소는 비공개로만 만들 수 있어 무료 Pages가 안 되므로). 예전 주소에 저장된 돈은 넘어가지 않는다)
-- 버전 표기: MANHATTAN · PROTOTYPE 0.54 (숫자는 index.html의 `VERSION`, 앞의 도시 이름은 city.js의 `label`) (시작 화면 맨 아래 작은 글씨 `#ver`, 지도 출처 옆. 앞의 MANHATTAN은 지금 도시 이름)
+- 버전 표기: MANHATTAN · PROTOTYPE 0.55 (숫자는 index.html의 `VERSION`, 앞의 도시 이름은 city.js의 `label`) (시작 화면 맨 아래 작은 글씨 `#ver`, 지도 출처 옆. 앞의 MANHATTAN은 지금 도시 이름)
 - 배포는 "배포" 세션이 전담한다(2026-12-03, 사용자 요청. 처음엔 맨해튼 세션이었으나 바꿈. 여러 세션이 동시에 main에 올려 부딪치지 않게). 다른 세션은 작업 브랜치에 올리고 배포 세션에 넘긴다. 맨해튼 세션도 이제 main에 올리지 않는다. 다른 세션에서 배포 요청이 오면 사용자 승인 없이 배포한다(2026-12-03, 사용자 요청). 여러 요청이 겹치면 충돌 없게 합쳐서 올리고, 문제가 생길 때만 사용자에게 말한다. 저장소를 옮긴 뒤 새 배포 세션은 제목 "배포"인 세션이다(session_01CejgdBMB12DMDaFzW4JBMx). 작업 브랜치에 올린 뒤 그 세션에 브랜치 이름, 커밋 번호, 확인할 항목을 보낸다
 - 버전 번호는 배포 세션만 붙인다(2026-12-03, 사용자 요청. 세션마다 따로 올리다 0.31이 겹친 일이 있었음). 다른 세션은 작업 브랜치에서 버전 표기(index.html의 `VERSION`과 시작 화면 eyebrow)를 바꾸지 않고, 개선 기록에도 번호 없이 적어 넘긴다. 배포 세션이 main에 올릴 때 다음 번호를 붙인다
 - 배포 방식: GitHub Pages, `main` 브랜치의 `/(root)`. `main`에 올리면 1분쯤 뒤 사이트에 반영된다.
@@ -135,7 +135,7 @@
 - 지금 상태(2026-12-03, 새 파리 세션이 이어받음):
   - 주소: https://cityarcade21.github.io/paris/ (맨해튼은 https://cityarcade21.github.io/). 저장소 cityarcade21/cityarcade21.github.io(trimarrai/nightdrive에서 옮김). 예전 주소 trimarrai.github.io/nightdrive는 404
   - 저장은 주소별이라 새 주소에서는 여행 경비(`ca-trip-paris`)·날씨 저장(`ca-wx-paris`)이 처음부터 시작한다
-  - 사이트의 파리판(2026-12-03, 배포 세션이 main 0.54와 함께 다시 만듦)은 0.54 기준, 시작 화면 `PARIS · TEST BUILD · BASED ON 0.54`. 맨해튼 엔진이 바뀌어 main에 올라가면 배포 세션이 tools/paris/make_paris_game.py로 다시 만들어 함께 올린다
+  - 사이트의 파리판(2026-12-03, 배포 세션이 main 0.55와 함께 다시 만듦)은 0.55 기준, 시작 화면 `PARIS · TEST BUILD · BASED ON 0.55`. 맨해튼 엔진이 바뀌어 main에 올라가면 배포 세션이 tools/paris/make_paris_game.py로 다시 만들어 함께 올린다
   - 들어 있는 것: 파리 시내 전체 지도(시 경계선 안, 차도 21,483구간, 칸 472개), 파리 소품(파란 거리 이름판, 초록 신호등, 메트로 입구, 모리스 기둥, 프랑스어 간판), 미니맵 이름 겹침 방지, 미션 빛기둥 34m, 시간·날씨 두 줄
   - 다시 만들기: main을 합친 뒤 `python3 tools/paris/make_paris_game.py`. 변환이 멈추면 맨해튼 쪽 바뀐 줄에 맞춰 스크립트를 고친다. 지도를 다시 만들 땐 원자료(약 530MB)부터: `BOX=48.8150,2.2240,48.9030,2.4700 bash tools/paris/fetch_bdtopo.sh 받을폴더` → `python3 tools/paris/build_game_map.py 받을폴더 cities/paris`
   - 배포(main에 올리기)와 버전 번호는 배포 세션만 한다. 파리 세션은 작업 브랜치에 올리고 배포 세션에 넘긴다
