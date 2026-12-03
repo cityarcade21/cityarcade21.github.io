@@ -2726,7 +2726,7 @@ function dangerFor(q,cars){if(roadDepth(DRIVE_Q,q.x,q.z,_dq).d<-.4)return false;
   if(al>1&&al<Math.min(13,2.5+sp*.45)&&Math.abs(la)<2.6){q.dc=c;q.dla=la;return true}}return false}
 function flee(q,cars){const c=q.dc,sp=Math.hypot(c.vx,c.vz)||1,fx=c.vx/sp,fz=c.vz/sp,side=q.dla>=0?1:-1;   // 차 길에서 옆으로 비켜 뛴다
   q.fx=-fz*side*.92+fx*.38;q.fz=fx*side*.92+fz*.38;const L=Math.hypot(q.fx,q.fz);q.fx/=L;q.fz/=L;
-  if(q.state!=='flee'){q.state='flee';q.t=0;q.foe=null;q.up=Math.random()<.5;if(Math.random()<.3)sfxNear('scream',q)}else q.t=Math.min(q.t,.6)}   // 절반은 손을 들고, 절반은 팔을 흔들며 뛴다. 비명은 30%만(2026-12-03 사용자 요청)
+  if(q.state!=='flee'){q.state='flee';q.t=0;q.foe=null;q.up=Math.random()<.5;if(Math.random()<.3)sfxNear('scream',q);if(!onFoot&&Math.hypot(q.x-act.x,q.z-act.z)<25)kayMurmur('dodge',60)}else q.t=Math.min(q.t,.6)}   // 절반은 손을 들고, 절반은 팔을 흔들며 뛴다. 비명은 30%만(2026-12-03 사용자 요청)
 function hitCheck(q,cars){
   for(const [c,me] of cars){const sp=Math.hypot(c.vx,c.vz);if(sp<3.5)continue;const fx=Math.sin(c.h),fz=Math.cos(c.h),dx=q.x-c.x,dz=q.z-c.z,al=dx*fx+dz*fz,la=Math.abs(-dx*fz+dz*fx),hl=(c.half||1.15)+1.1;
     if(Math.abs(al)<hl+.3&&la<1.35){
@@ -2739,7 +2739,7 @@ function startFight(){
   const ang=Math.random()*6.28;b.x=a.x+Math.sin(ang)*1.2;b.z=a.z+Math.cos(ang)*1.2;if(inBuilding(b.x,b.z,.3)){b.x=a.x;b.z=a.z+1.2}
   const dur=rf(9,14);for(const [p,o] of [[a,b],[b,a]])Object.assign(p,{state:'fight',foe:o,t:0,dur,ph:Math.random()*3});fightA=a.i;
   for(const w of peds){if(w===a||w===b||w.state!=='walk')continue;const d=Math.hypot(w.x-a.x,w.z-a.z);if(d<9)Object.assign(w,{state:'watch',foe:a,t:0,dur:dur+rf(0,2)})}
-  toast('Street fight!','Two people are going at it on the sidewalk')}
+  toast('Street fight!','Two people are going at it on the sidewalk');kayMurmur('fight',60)}
 function updatePeds(dt){
   const cars=[];if(!onFoot)cars.push([player,true]);for(const t of traffic)cars.push([t,false]);for(const p of police)cars.push([p,false]);
   fightT-=dt;if(fightT<=0){fightT=rf(35,65);startFight()}
@@ -3236,15 +3236,28 @@ function toast(a,b,c){el.toast.innerHTML='';el.toast.append(a);if(b){const s=doc
   el.toast.classList.add('show');toastT=c?3.4:2.4}
 /* ---------- 케이 (세계관: 혼자 떠난 세계 도시 로드트립. 제이크는 2026-12-03에 뺐다). 미션 알림에 한 줄씩 ---------- */
 const LINES={
-  welcome:[`Kay: ${fmt(CITY.goal)} gets me to the next city.`,'Kay: New city, new jobs. Let\'s drive.'],
-  cargo:['Kay: It says FRAGILE. In capital letters.','Kay: Hold on back there, little box.','Kay: Speed limit is more of a suggestion, right?'],
-  door:['Kay: Back in a minute. Nobody touch my car.','Kay: On foot it is.'],
-  race:['Kay: Finally, something fun.','Kay: This was not in the plan. Good.','Kay: Count the checkpoints. One, two...'],
-  escape:['Kay: What red light?','Kay: Okay, maybe that light was red.','Kay: Mom can never hear about this.'],
-  done:['Kay: That\'s gas money.','Kay: Easy.','Kay: Okay. That was actually good.'],
-  late:['Kay: Should have taken the avenue.','Kay: Next one. I\'m fine.','Kay: Traffic one, Kay zero.','Kay: That clock is not my friend.','Kay: Okay. New plan: drive faster.','Kay: They\'ll call someone slower. Their loss.'],
-  lost:['Kay: Told you. No red lights.','Kay: My heart can\'t do this every day.','Kay: And... breathe.','Kay: Sirens? What sirens?','Kay: Lost them. Still got it.','Kay: Back to being a model citizen.'],
-  goal:['Kay: Bags packed. Next city.']};
+  welcome:["Kay: New city, new jobs. Let's drive.", "Kay: Enough cash and I'm off to the next city.", "Kay: Okay, city. Show me what you've got.", "Kay: Full tank, empty wallet. Classic.", "Kay: Let's make some gas money.", "Kay: Same old car, brand new streets.", "Kay: Nobody knows me here. Perfect.", "Kay: Rule one: don't get lost.", "Kay: Alright, old girl. One more city.", "Kay: Map's open. Let's go."],
+  cargo:["Kay: It says FRAGILE. In capital letters.", "Kay: Hold on back there, little box.", "Kay: Speed limit is more of a suggestion, right?", "Kay: Mystery box. My favorite kind.", "Kay: Whatever's in there, it's riding first class.", "Kay: Box, you and me. Team.", "Kay: Heavy. Expensive? Probably.", "Kay: Seatbelt on, box.", "Kay: Nobody said how fast. So, fast.", "Kay: Signed, sealed, about to be delivered."],
+  door:["Kay: Back in a minute. Nobody touch my car.", "Kay: On foot it is."],
+  race:["Kay: Finally, something fun.", "Kay: This was not in the plan. Good.", "Kay: Count the checkpoints. One, two...", "Kay: Green light in my head. Go.", "Kay: Nobody passes me twice.", "Kay: Tires, don't fail me now.", "Kay: Let's see who blinks first.", "Kay: Race face: on.", "Kay: This is the part I'm good at.", "Kay: Checkpoints are just suggestions with prizes."],
+  escape:["Kay: What red light?", "Kay: Okay, maybe that light was red.", "Kay: Mom can never hear about this.", "Kay: Lights behind me. Not ideal.", "Kay: Officer, I can explain. Later.", "Kay: Don't think. Just lose them.", "Kay: That's a lot of blue lights.", "Kay: Why do they always find me?", "Kay: Alleys. I need alleys.", "Kay: Deep breath. Now floor it."],
+  done:["Kay: That's gas money.", "Kay: Easy.", "Kay: Okay. That was actually good.", "Kay: Delivered. Like a pro.", "Kay: Another one for the road fund.", "Kay: Ka-ching.", "Kay: Too easy. Give me a harder one.", "Kay: And the crowd goes wild.", "Kay: Somebody tip this driver.", "Kay: Done. Where's the next one?"],
+  late:["Kay: Should have taken the avenue.", "Kay: Next one. I'm fine.", "Kay: Traffic one, Kay zero.", "Kay: That clock is not my friend.", "Kay: Okay. New plan: drive faster.", "Kay: They'll call someone slower. Their loss.", "Kay: Time flies when you're stuck at a light.", "Kay: I blame the pigeons.", "Kay: Shake it off, Kay.", "Kay: Next time. Definitely next time."],
+  lost:["Kay: Told you. No red lights.", "Kay: My heart can't do this every day.", "Kay: And... breathe.", "Kay: Sirens? What sirens?", "Kay: Lost them. Still got it.", "Kay: Back to being a model citizen.", "Kay: Gone. Like I was never there.", "Kay: Hands at ten and two. Totally innocent.", "Kay: Note to self: maybe stop at red lights.", "Kay: That was close. Fun, though."],
+  goal:["Kay: Bags packed. Next city.", "Kay: That's the trip fund. Done.", "Kay: Goodbye, city. You were fun.", "Kay: Next stop: somewhere new.", "Kay: Wallet's happy. I'm happy.", "Kay: Every mile paid for. Let's roll.", "Kay: I'll miss these streets. A little.", "Kay: Ticket money. Check.", "Kay: Time to see what's next.", "Kay: Not bad for one old car."],
+  rain:["Kay: Rain. Great. Wipers, do your thing.", "Kay: Wet roads. Easy on the brakes, Kay.", "Kay: Top's down. Of course it is.", "Kay: Smells like rain and city.", "Kay: Puddles are just tiny lakes.", "Kay: Can't see a thing. Love it.", "Kay: Rainy day jobs pay the same.", "Kay: Note to self: buy an umbrella.", "Kay: Slippery. Slow is smooth.", "Kay: Every light looks prettier in the rain."],
+  snow:["Kay: Snow! Okay, slow down. A little.", "Kay: White roads. Not my favorite.", "Kay: My fingers are frozen to the wheel.", "Kay: Snow in a convertible. Bold choice.", "Kay: Gentle on the gas.", "Kay: The whole city went quiet.", "Kay: Sideways in the snow. Accidentally.", "Kay: Cold seat, warm heart.", "Kay: Who needs a heater? Me. I do.", "Kay: Winter mode: on."],
+  night:["Kay: The city never sleeps. Neither do I.", "Kay: Empty streets. Finally.", "Kay: Night drives hit different.", "Kay: Just me and the streetlights.", "Kay: Who's awake at this hour? Me, apparently.", "Kay: Neon and nothing else.", "Kay: Quiet. Almost too quiet.", "Kay: Coffee would be nice right now.", "Kay: The best roads are the empty ones.", "Kay: Midnight, old car, open road."],
+  crash:["Kay: Ow.", "Kay: That wall came out of nowhere.", "Kay: Sorry, car. Sorry.", "Kay: I meant to do that.", "Kay: Nobody saw that.", "Kay: New dent. It adds character.", "Kay: Okay. Brakes exist. Noted.", "Kay: That's coming out of my gas money.", "Kay: Ouch. My pride.", "Kay: Still runs. We're fine."],
+  drift:["Kay: Look at that slide.", "Kay: Sideways is a direction.", "Kay: Smooth. Like butter.", "Kay: Tires are screaming. I'm smiling.", "Kay: Did anyone get that on camera?", "Kay: Drift queen.", "Kay: Too much? No such thing.", "Kay: Physics, I love you.", "Kay: That's how it's done.", "Kay: Clean."],
+  boost:["Kay: Hold on.", "Kay: Here we go!", "Kay: Punch it.", "Kay: Bye, traffic.", "Kay: Wheee!", "Kay: Full send.", "Kay: Everything is blurry. Good.", "Kay: Rocket mode.", "Kay: Don't blink.", "Kay: Now we're flying."],
+  dodge:["Kay: Sorry! Sorry!", "Kay: I saw you! Mostly.", "Kay: Nice jump!", "Kay: Sidewalk's that way!", "Kay: Whoa. Stay safe out there.", "Kay: Close one. My bad.", "Kay: You're fine. We're fine.", "Kay: Look both ways, friend.", "Kay: I'm a careful driver. Usually.", "Kay: Yikes."],
+  fight:["Kay: Whoa, take it easy, guys.", "Kay: Not my business. Not my business.", "Kay: Somebody call a referee.", "Kay: And people say I'm trouble.", "Kay: Keep driving, Kay.", "Kay: That's a lot of yelling.", "Kay: Big city, big tempers.", "Kay: Nope. Moving on.", "Kay: I'll pass on the ringside seats.", "Kay: Hope that's just a dance."],
+  siren:["Kay: Make way, make way.", "Kay: Pull over, Kay.", "Kay: Somebody's having a worse day.", "Kay: Go, go, go.", "Kay: Big red coming through.", "Kay: Sirens. Not for me this time.", "Kay: Respect.", "Kay: After you.", "Kay: Hope everyone's okay.", "Kay: Fast and loud. I respect it."],
+  cruise:["Kay: Just me and the road.", "Kay: I could drive forever.", "Kay: Where to next?", "Kay: This city's not bad.", "Kay: Radio's broken. I'll hum.", "Kay: Wish I had a camera. Oh wait.", "Kay: Left or right? Left. Always left.", "Kay: Feels good to just drive.", "Kay: Okay, find a job, Kay.", "Kay: Nice day for a drive. Or night. Whatever."],
+  city_manhattan:["Kay: New York. Act like you belong.", "Kay: Yellow cabs everywhere. I'm the blue one.", "Kay: So many avenues, so little time.", "Kay: Times Square, here I come.", "Kay: The city that never sleeps. Let's not either."],
+  city_paris:["Kay: Bonjour, Paris.", "Kay: Okay, Paris. Be nice.", "Kay: Round and round the Arc.", "Kay: Paris by night. Or day. Both good.", "Kay: Croissants later. Driving now."],
+  city_seoul:["Kay: Annyeong, Seoul.", "Kay: Gangnam. Fancy.", "Kay: So many lights.", "Kay: Seoul traffic. Here we go.", "Kay: Busy city. I like it."]};
 let lastLine='',lastKey='';
 /* 같은 상황 대사는 한 바퀴 다 나오기 전엔 다시 안 나온다(섞은 순서대로 꺼냄). 새로 섞을 때 방금 한 말이 맨 앞에 오지 않게 한다 */
 const lineBag={},lineLast={};
@@ -3255,12 +3268,31 @@ const line=k=>{let b=lineBag[k];
 /* 케이 목소리(사용자 선택: Kokoro af_bella, Apache 2.0). 대사마다 미리 만든 sfx/kay/<상황>_<번호>.mp3. 대사가 나올 때 3번에 1번쯤만 말한다.
    처음 말할 때 파일을 받아 두고, 아직 못 받았으면 이번엔 건너뛴다. 소리 끄기(M)는 master로 같이 꺼진다 */
 const KAY_VOICE_P=.35,kayBuf={};let kaySrc=null;
+let kayT=-1e9;const kayKeyT={};
 function kaySay(key){
   if(!AC||muted)return;
   const b=kayBuf[key];
-  if(!b){if(b!==null){kayBuf[key]=null;fetch('sfx/kay/'+key+'.mp3').then(r=>r.arrayBuffer()).then(x=>AC.decodeAudioData(x)).then(x=>{kayBuf[key]=x;if(running&&lastKey===key&&toastT>2.6)kaySay(key)}).catch(()=>{delete kayBuf[key]})}return}
+  if(!b){if(b!==null){kayBuf[key]=null;const t0=performance.now();fetch('sfx/kay/'+key+'.mp3').then(r=>r.arrayBuffer()).then(x=>AC.decodeAudioData(x)).then(x=>{kayBuf[key]=x;if(running&&lastKey===key&&performance.now()-t0<1500)kaySay(key)}).catch(()=>{delete kayBuf[key]})}return}
+  kayT=performance.now();
   try{if(kaySrc)kaySrc.stop()}catch(e){}
   const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;g.gain.value=1.1;s.connect(g);g.connect(master);s.start();kaySrc=s}
+/* 글자 없이 목소리로만 하는 혼잣말(2026-12-03, 사용자 승인 목록 docs/KAY_LINES.md). 화면은 바꾸지 않는다.
+   같은 상황은 cd초(기본 120초)에 한 번, 어떤 대사든 20초에 한 번까지. 그때도 35%만 말한다 */
+function kayMurmur(k,cd=120){
+  if(!AC||muted||!running||!LINES[k])return;const now=performance.now();
+  if(now-kayT<20000||now-(kayKeyT[k]||-1e9)<cd*1000)return;kayKeyT[k]=now;
+  if(Math.random()>=KAY_VOICE_P)return;line(k);kaySay(lastKey)}
+let kayAmbT=0,kayIdleT=0,kayBoostWas=false;
+function kayAmbient(dt){   // 날씨·깊은 밤·일 없이 달리기, 부스터 켜는 순간
+  const b=inp.boost&&!onFoot;if(b&&!kayBoostWas)kayMurmur('boost',90);kayBoostWas=b;
+  const moving=!onFoot&&Math.abs(player.speed||0)>4;
+  kayIdleT=moving&&mission.phase==='start'?kayIdleT+dt:0;
+  if((kayAmbT-=dt)>0)return;kayAmbT=15;if(!moving)return;
+  const h=localHour();
+  if(ENV.wx==='rain'||ENV.wx==='storm')kayMurmur('rain',180);
+  else if(ENV.wx==='snow')kayMurmur('snow',180);
+  if(h>=0&&h<5)kayMurmur('night',240);
+  if(kayIdleT>40)kayMurmur('cruise',150)}
 const GOAL=CITY.goal;let goalDone=!!(trip&&trip.goal);
 {const r=document.createElement('div');r.className='trRow';const f=$('#b-foot');f.insertAdjacentHTML('afterbegin','<i class="knob"></i><i class="ic car"></i><i class="ic ped"></i>');f.setAttribute('aria-label','Get out / Get in');
  const c=document.createElement('button');c.id='b-shot';c.type='button';c.setAttribute('aria-label','Screenshot');c.innerHTML='<i></i>';r.append(f,c);$('.tr').prepend(r,$('#wx'));c.addEventListener('click',takeShot)}
@@ -3428,7 +3460,7 @@ function update(dt){
   const hit=stepVehicle(player,onFoot?IDLE_INP:inp,dt,player.parts===myParts?PLAYER_P:OTHER_P);
   if(onFoot)stepWalker(dt);
   if(CX.tick)CX.tick(dt,TICK);   // 도시 전용 매 프레임 일(파리: 알마 지하차도 순간 이동)
-  if(hit>6){shake=Math.min(1,hit/25);sfx('crash')}
+  if(hit>6){shake=Math.min(1,hit/25);sfx('crash');if(hit>10)kayMurmur('crash',60)}
 
   // 경찰
   spawnCD-=dt;
@@ -3448,11 +3480,11 @@ function update(dt){
   // 끼임 풀기(2026-12-03 사용자 요청): 가스·후진을 누르는데 1.2초 넘게 거의 못 움직이면, 맞닿은 일반 차를 1.5초 동안 통과해 빠져나간다
   if(!onFoot&&(inp.throttle>0||inp.brake)&&player.speed<1.5)player.jamT=(player.jamT||0)+dt;else player.jamT=0;
   for(const t of traffic.concat(parked)){if(t.ghost>0)t.ghost-=dt;if(player.jamT>1.2&&!(t.ghost>0)&&(t.x-player.x)**2+(t.z-player.z)**2<30)t.ghost=1.5}
-  for(const t of traffic){const v=collidePair(player,t,true);if(v>6){shake=Math.max(shake,Math.min(.5,v/44));sfx('crash')}for(const p of police)collidePair(p,t,true)}
+  for(const t of traffic){const v=collidePair(player,t,true);if(v>6){shake=Math.max(shake,Math.min(.5,v/44));sfx('crash');if(v>10)kayMurmur('crash',60)}for(const p of police)collidePair(p,t,true)}
 
   // 드리프트 점수
   if(Math.abs(player.lat)>3.6&&Math.abs(player.fwd)>9){driftScore+=Math.abs(player.lat)*dt*28;driftIdle=0;boost=Math.min(1,boost+dt*.05)}
-  else if(driftScore>0){driftIdle+=dt;if(driftIdle>.6){if(driftScore>60){const g=Math.round(driftScore/5);cash+=g;toast('Drift +'+fmt(g));sfx('cash')}driftScore=0}}
+  else if(driftScore>0){driftIdle+=dt;if(driftIdle>.6){if(driftScore>60){const g=Math.round(driftScore/5);cash+=g;toast('Drift +'+fmt(g));sfx('cash');kayMurmur('drift',90)}driftScore=0}}
 
   // 수배
   const near=nearestPolice();
@@ -3466,6 +3498,7 @@ function update(dt){
 
   // 미션
   updateMission(dt);
+  try{kayAmbient(dt)}catch(e){}
   if(cash>best){best=cash;try{localStorage.setItem(CITY.bestKey||'solmare-best',String(best))}catch(e){}}
   if(running){saveT-=dt;if(saveT<=0){saveT=2;saveTrip()}}
 
@@ -3496,6 +3529,7 @@ function update(dt){
     eng.gn.gain.setTargetAtTime(egn,t,onFoot?.15:.1);
     siren.so.frequency.setTargetAtTime(720+260*Math.sin(elapsed*5),t,.02);siren.sg.gain.setTargetAtTime(stars>0?clamp(1-near/130,0,1)*.05:0,t,.1);
     if(esiren){let em=null,ed=1e9;for(const v of traffic)if(v.kind==='ambulance'||v.kind==='fire'){const d=Math.hypot(v.x-act.x,v.z-act.z);if(d<ed){ed=d;em=v}}
+      if(em&&ed<35&&em.stop<=0)kayMurmur('siren',120);
       // 구급차: 높낮이 두 음을 번갈아(하이로), 소방차: 길게 오르내리는 소리(웨일). 가까울수록 크게
       const fq=!em?800:em.kind==='ambulance'?(((elapsed*1.6)|0)%2?960:770):820+460*Math.sin(elapsed*1.9);
       esiren.eo.frequency.setTargetAtTime(fq,t,.015);esiren.eo2.frequency.setTargetAtTime(fq*1.005,t,.015);
@@ -3551,7 +3585,7 @@ function startGame(){
   if(running)return;running=true;try{localStorage.setItem('ca-last-city',CITY.id)}catch(e){}$('#title').hidden=true;$('#hud').hidden=false;$('#touch').hidden=!isTouch;
   if(!AC)initAudio();else AC.resume();
   camPos.set(player.x,6,player.z+10);
-  toast('Welcome to '+CITY.name,'Drive to the dot on the minimap to start a job',line('welcome'));
+  toast('Welcome to '+CITY.name,'Drive to the dot on the minimap to start a job',line(LINES['city_'+CITY.id]&&Math.random()<.4?'city_'+CITY.id:'welcome'));
 }
 // 시작 버튼: 전체화면으로 바꾸고, 잠깐 로딩 화면을 보여 준 뒤 시작한다
 const TIPS=['Tap the gear stick to switch between D and R','Tap BOOSTER once for 3 seconds of speed',CITY.walkTip||'Get out with the button at the top right and walk into Central Park','Lose the police to drop your wanted stars','Earn $20,000 to move on to the next city'];
