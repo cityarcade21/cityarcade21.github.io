@@ -1,6 +1,6 @@
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
-const U='https://trimarrai.github.io/nightdrive/?v='+Date.now();
+const U='https://cityarcade21.github.io/?v='+Date.now();
 const han=p=>p.evaluate(()=>{const out=[];const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(/[가-힣]/.test(n.textContent)&&!['SCRIPT','STYLE'].includes(n.parentElement.tagName))out.push(n.textContent.trim().slice(0,30))}return out});
 {const ctx=await b.newContext({viewport:{width:1000,height:580},deviceScaleFactor:2});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('response',r=>{if(r.status()>=400)errs.push(r.status()+' '+r.url())});
  await p.goto(U,{waitUntil:'load',timeout:60000});await p.waitForTimeout(8000);const ver=await p.textContent('#title .eyebrow'),title=await p.title();
