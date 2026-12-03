@@ -8,6 +8,8 @@ window.CITY={
   tz:'Europe/Paris',
   clock:'PARIS',
   lat:48.8640,lon:2.3205,
+  // 켜고 끄는 기능(엔진 ENGINE_PLAN 3단계). 파리는 보행 광장·센트럴 파크가 없다. 명소는 파리 것 15곳(개선문·에펠탑·루브르 등)을 켠다
+  features:{plaza:false,park:false,landmarks:true},
   goal:20000,
   blurb:'Real streets of central Paris, from the Arc de Triomphe to Notre-Dame, live Paris time and weather.',
   credit:'Map data: IGN BD TOPO (roads, buildings, water), Etalab Open Licence 2.0',
