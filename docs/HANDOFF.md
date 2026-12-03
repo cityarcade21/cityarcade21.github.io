@@ -5,7 +5,7 @@
 ## 지금 상태
 
 - 실행 주소: https://cityarcade21.github.io/ (2026-12-03에 trimarrai/nightdrive에서 옮김. 저장소 cityarcade21/cityarcade21.github.io. 예전 주소 trimarrai.github.io/nightdrive/와 /nightdrive/paris/는 새 주소로 넘겨 준다. 넘겨 주는 페이지는 새 저장소를 만들지 않고 사용자의 기존 사이트 저장소 trimarrai/trimarrai.github.io의 nightdrive/ 폴더에 두었다(새 저장소는 비공개로만 만들 수 있어 무료 Pages가 안 되므로). 예전 주소에 저장된 돈은 넘어가지 않는다)
-- 버전 표기: MANHATTAN · PROTOTYPE 0.45 (숫자는 index.html의 `VERSION`, 앞의 도시 이름은 city.js의 `label`) (시작 화면 맨 위 작은 글씨. 앞의 MANHATTAN은 지금 도시 이름)
+- 버전 표기: MANHATTAN · PROTOTYPE 0.45 (숫자는 index.html의 `VERSION`, 앞의 도시 이름은 city.js의 `label`) (시작 화면 맨 아래 작은 글씨 `#ver`, 지도 출처 옆. 앞의 MANHATTAN은 지금 도시 이름)
 - 배포는 "배포" 세션이 전담한다(2026-12-03, 사용자 요청. 처음엔 맨해튼 세션이었으나 바꿈. 여러 세션이 동시에 main에 올려 부딪치지 않게). 다른 세션은 작업 브랜치에 올리고 배포 세션에 넘긴다. 맨해튼 세션도 이제 main에 올리지 않는다. 다른 세션에서 배포 요청이 오면 사용자 승인 없이 배포한다(2026-12-03, 사용자 요청). 여러 요청이 겹치면 충돌 없게 합쳐서 올리고, 문제가 생길 때만 사용자에게 말한다. 저장소를 옮긴 뒤 새 배포 세션은 제목 "배포"인 세션이다(session_01CejgdBMB12DMDaFzW4JBMx). 작업 브랜치에 올린 뒤 그 세션에 브랜치 이름, 커밋 번호, 확인할 항목을 보낸다
 - 버전 번호는 배포 세션만 붙인다(2026-12-03, 사용자 요청. 세션마다 따로 올리다 0.31이 겹친 일이 있었음). 다른 세션은 작업 브랜치에서 버전 표기(index.html의 `VERSION`과 시작 화면 eyebrow)를 바꾸지 않고, 개선 기록에도 번호 없이 적어 넘긴다. 배포 세션이 main에 올릴 때 다음 번호를 붙인다
 - 배포 방식: GitHub Pages, `main` 브랜치의 `/(root)`. `main`에 올리면 1분쯤 뒤 사이트에 반영된다.
@@ -89,6 +89,9 @@
   - 찾아본 것(2026-12-02): "City Arcade"라는 게임은 안 보였다(비슷한 것: 오락실 운영 게임 City Of Arcade). "City Drive"는 같은 이름의 운전 게임이 여럿이라 뺐다
 - 안경과 선글라스는 쓰지 않는다
 - 영상 자막은 영어. 음악은 직접 만든 전자음(사용자가 괜찮다고 함)
+
+- 시작 화면(2026-12-03, 사용자가 시안 10종 중 4번 "오락실"을 고름): 큰 CITY ARCADE(글꼴 Bungee), `#eyebrow`는 "<도시> stage", 깜빡이는 TAP TO START(`#start`), 위쪽 `#arcCredit`(모은 돈)·`#goalTop`, 소개 문단과 조작법은 How to play 창(`#howPanel`). 화면 아무 데나 눌러도 시작. 버전 표기는 맨 아래 `#ver`(live4.js도 여기를 봄)
+- 창문 불빛(2026-12-03 사용자 요청): 노란 불(WARM)과 흰 불(WHITE) 위주. 하늘색·분홍(COOL) 건물은 cityMats 6종 중 1종만, 섞인 색(MIX)은 8칸 중 하늘색 1칸
 
 ## 남은 할 일 (사용자가 아직 고르지 않은 것)
 
