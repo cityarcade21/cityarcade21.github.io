@@ -17,7 +17,7 @@ window.CITY={
   billboards:['EL CHALTÉN','HOSTEL','TREKKING','CAFÉ','PARRILLA'],
   places:['a trekking hostel','the bakery','the bus terminal','a mountain refugio','the ranger station','a parrilla','the brewery','the campsite'],
   // 거리 모양(엔진 STY): 낮은 마을이라 네온·옥상 물탱크 없음, 미션 빛기둥 작게, 흙빛 산책로, 이름 첫 글자만 대문자
-  style:{pathColor:0xb8a27a,peds:22,cars:10,racers:false,stalls:false,skyline:false,crowd:{lon:-72.8860,lat:-49.3318,r:220},   // 작은 마을: 행인 22명, 차 10대, 폭주차·케밥 트럭 없음
+  style:{pathColor:0xb8a27a,peds:22,cars:10,racers:false,stalls:false,skyline:false,crowd:{lon:-72.8865,lat:-49.3300,r:480},crowdOnly:true,   // 작은 마을: 행인 22명, 차 10대, 폭주차·케밥 트럭 없음
     neonCount:0,tanks:false,beam:[1.4,28],titleCase:true,open:'ABIERTO',
     shops:{names:['PANADERÍA','HOSTEL','PARRILLA','CERVECERÍA','TREKKING GEAR','CAFÉ','ALMACÉN','EMPANADAS','HELADERÍA','FARMACIA','KIOSCO','CHOCOLATES','RENT A BIKE','LAVANDERÍA','HOSTERÍA','PIZZERÍA',
         'CABAÑAS','TOURS','MATE & CO','RESTAURANTE','ROTISERÍA','CAMPING','OUTDOOR','ARTESANÍAS','LIBRERÍA','VERDULERÍA','CARNICERÍA','BAR','TÉ & TORTAS','HOSPEDAJE','REFUGIO','MERCADO'],

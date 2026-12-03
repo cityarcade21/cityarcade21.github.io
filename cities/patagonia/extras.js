@@ -14,7 +14,9 @@ let band=null;
 // 바닥 무늬(엔진 tileTex, 256px = 차도 약 10m·바닥 6m): 아스팔트는 햇볕에 바랜 회색, 바닥은 흙·자갈과 마른 풀
 CX.asphaltTex=tileTex=>tileTex(x=>{x.fillStyle='#4a4a4e';x.fillRect(0,0,256,256);
   for(let i=0;i<6000;i++){x.fillStyle=Math.random()<.5?'rgba(0,0,0,.18)':'rgba(255,255,255,.08)';x.fillRect(Math.random()*256,Math.random()*256,1.5,1.5)}});
-CX.walkTex=tileTex=>tileTex(x=>{x.fillStyle='#6a5e48';x.fillRect(0,0,256,256);
+CX.grassTex=tileTex=>tileTex(x=>{x.fillStyle='#4e4a2a';x.fillRect(0,0,256,256);   // 마른 풀(초원·렝가 숲 바닥)
+  for(let i=0;i<6000;i++){const r=Math.random();x.fillStyle=r<.45?'rgba(40,35,15,.2)':r<.8?'rgba(200,190,120,.14)':'rgba(90,110,50,.25)';x.fillRect(Math.random()*256,Math.random()*256,1.5,2.5)}});
+CX.walkTex=tileTex=>tileTex(x=>{x.fillStyle='#5c5240';x.fillRect(0,0,256,256);
   for(let i=0;i<5000;i++){const r=Math.random();x.fillStyle=r<.4?'rgba(60,45,25,.22)':r<.75?'rgba(235,225,200,.16)':'rgba(110,120,60,.22)';const s=1+Math.random()*2.5;x.fillRect(Math.random()*256,Math.random()*256,s,s)}
   for(let i=0;i<60;i++){x.fillStyle='rgba(120,118,64,.35)';x.beginPath();x.ellipse(Math.random()*256,Math.random()*256,4+Math.random()*9,2+Math.random()*4,0,0,7);x.fill()}});
 
@@ -61,7 +63,7 @@ CX.building=(b,X)=>{houseMats(X);const P=b.pts,n=P.length;if(n<4||b.h>12)return 
   put(ri,[e0,e1,r1],[e0,r1,r0],[e3,r0,r1],[e3,r1,e2]);   // 두 비탈
   put(100+wi,[g0,q0,g3],[g1,g2,q1]);   // 박공 벽(세모)
   return false};   // 벽과 1층 상점은 엔진이 그대로 만든다
-CX.init=X=>{houseMats(X);const THREE=X.THREE,R=1000,Y0=-15,Y1=300,W=4096,HC=512;
+CX.init=X=>{houseMats(X);try{stationInit(X)}catch(e){console.warn('station',e)}try{guanacoInit(X)}catch(e){console.warn('guanaco',e)}const THREE=X.THREE,R=1000,Y0=-15,Y1=300,W=4096,HC=512;
   const kx=111320*Math.cos(CITY.lat*Math.PI/180),ky=110574;
   // 각도 θ: atan2(z, x). 게임은 동쪽 +x, 북쪽 -z
   const dir=(lon,lat)=>{const x=(lon-CITY.lon)*kx,z=-(lat-CITY.lat)*ky;return [Math.atan2(z,x),Math.hypot(x,z)]};
@@ -111,5 +113,151 @@ CX.init=X=>{houseMats(X);const THREE=X.THREE,R=1000,Y0=-15,Y1=300,W=4096,HC=512;
   band.renderOrder=-.5;band.frustumCulled=false;X.scene.add(band);window.__mountains=band;
   const follow=()=>{if(window.__sky){band.position.x=window.__sky.position.x;band.position.z=window.__sky.position.z}requestAnimationFrame(follow)};follow();   // 시작 화면에서도 따라가게
 };
+/* ================= 하늘: 실제 해 뜨고 지는 시각에 맞추기 =================
+   엔진 하늘(TOD)은 해가 약 6.4시에 뜨고 18.8시에 진다고 그린다. 엘 찰텐 12월은 5시 반쯤 뜨고 밤 10시쯤 지므로,
+   오늘 날짜의 실제 일출·일몰을 계산해(태양 적위, 대기 굴절 포함) 엔진 시각으로 바꿔 넘긴다. 화면 시계는 실제 시각 그대로 */
+const SUN=(()=>{const d=new Date(),N=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5),R=Math.PI/180;
+  const g=2*Math.PI/365*(N-1),dec=.006918-.399912*Math.cos(g)+.070257*Math.sin(g)-.006758*Math.cos(2*g)+.000907*Math.sin(2*g);
+  const eot=229.18*(.000075+.001868*Math.cos(g)-.032077*Math.sin(g)-.014615*Math.cos(2*g)-.040849*Math.sin(2*g));   // 균시차(분)
+  const phi=CITY.lat*R,cw=(Math.sin(-.833*R)-Math.sin(phi)*Math.sin(dec))/(Math.cos(phi)*Math.cos(dec)),w=Math.acos(Math.max(-1,Math.min(1,cw)))/R/15;
+  const noon=12+(-3*15-CITY.lon)/15-eot/60;   // 아르헨티나 표준시 UTC-3
+  return {rise:noon-w,set:noon+w}})();
+CX.sun=SUN;
+CX.skyHour=h=>{const {rise,set}=SUN,ER=6.4,ES=18.8;
+  if(h>=rise&&h<=set)return ER+(h-rise)/(set-rise)*(ES-ER);
+  const n=(h<rise?h+24:h)-set,len=24-(set-rise);return (ES+n/len*(24-(ES-ER)))%24};
+// 안개: 도시용 보랏빛 대신 낮에는 흙먼지 빛, 맑은 공기라 조금 더 멀리
+const mixN=(a,b,t)=>{const r=(a>>16&255)+((b>>16&255)-(a>>16&255))*t,g=(a>>8&255)+((b>>8&255)-(a>>8&255))*t,bb=(a&255)+((b&255)-(a&255))*t;return (r<<16)|(g<<8)|bb};
+CX.env=k=>{const day=Math.max(0,Math.min(1,(k.hi-.75)/.8));k.fog=mixN(k.fog,0xb9ae96,.6*day);k.far=k.far*(1+.25*day)};
+
+/* ================= 바람 (시안 1안) =================
+   Open-Meteo 실시간 바람(엔진 ENV.wind: 속도·방위·돌풍)으로 달리는 차를 옆으로 민다. 돌풍은 6~16초마다 1.6초 동안 세게
+   시험: ?wind=62,270,88 (서풍 62km/h, 돌풍 88) */
+const W={gT:4,gLeft:0,gAmp:0,toastT:0,el:null};
+function hud(){if(W.el)return W.el;const mw=document.getElementById('miniwrap');if(!mw)return null;
+  const st=document.createElement('style');st.textContent=`#pgPanel{display:flex;flex-direction:column;gap:4px;font:700 11px var(--f-num);color:#e8f2ff;text-shadow:0 1px 3px #000;pointer-events:none}
+#pgPanel .row{display:flex;align-items:center;gap:6px;background:var(--glass);border:1px solid var(--line);border-radius:10px;padding:3px 8px;width:max-content}
+#pgPanel svg{width:18px;height:18px;flex:none}#pgPanel b{color:#fff;font-size:13px}#pgPanel i{font-style:normal;color:#ff9a6a}
+#pgPanel .fb{width:70px;height:7px;border:1px solid #ffcf6e;border-radius:2px;overflow:hidden}#pgPanel .fb u{display:block;height:100%;background:#ffcf6e}
+#pgPanel .fl{color:#ffcf6e}#pgPanel.low .fb u{background:#ff5a4a}#pgPanel.low .fl{color:#ff7a6a}`;document.head.append(st);
+  const d=document.createElement('div');d.id='pgPanel';
+  d.innerHTML=`<div class="row" id="pgWind"><svg viewBox="-10 -10 20 20"><g><path d="M0,-8 L4.5,1.5 L1.2,0 L1.2,8 L-1.2,8 L-1.2,0 L-4.5,1.5Z" fill="#cfe9ff"/></g></svg><span>WIND <b>--</b></span></div>
+<div class="row"><span class="fl">FUEL</span><span class="fb"><u style="width:100%"></u></span><span class="fs"></span></div>`;
+  mw.insertAdjacentElement('afterend',d);W.el=d;W.arrow=d.querySelector('g');W.path=d.querySelector('path');W.txt=d.querySelector('#pgWind span');W.fu=d.querySelector('.fb u');W.fs=d.querySelector('.fs');return d}
+function windTick(dt,T){const P=T.player,wd=T.ENV.wind;W.gT-=dt;
+  if(W.gT<=0&&wd){W.gT=6+Math.random()*10;W.gLeft=1.6;W.gAmp=Math.max(0,(wd.g||wd.s)-wd.s)}
+  let g=0;if(W.gLeft>0){W.gLeft-=dt;g=Math.sin(Math.PI*(1-W.gLeft/1.6))*W.gAmp}
+  const sp=Math.hypot(P.vx,P.vz),kmh=wd?wd.s+g:0,b=((wd?wd.d:0)+180)*Math.PI/180,wx=Math.sin(b),wz=-Math.cos(b);   // 바람이 불어 가는 쪽(동쪽 +x, 북쪽 -z)
+  if(wd&&!T.onFoot&&sp>2){const ms=kmh/3.6,k=(.1+.28*(g/(kmh||1)))*Math.min(1,sp/12);P.vx+=wx*ms*k*dt;P.vz+=wz*ms*k*dt;
+    if(g>30&&W.gLeft>1.2&&W.toastT<=0&&sp>10){W.toastT=50;T.shake=.25;T.toast('Gust! Crosswind',`The wind pushes the car · ${Math.round(kmh)} km/h`,pick(['Hold the wheel, Kay. Hold it.','Whoa! This wind wants my car.','Patagonia says hello.']))}}
+  W.toastT-=dt;
+  const d=hud();if(!d)return;
+  if(!wd){W.txt.innerHTML='WIND <b>--</b>';return}
+  // 평소엔 바람 세기(돌풍 최대는 작게), 돌풍 중엔 주황 GUST
+  const fx=Math.sin(P.h),fz=Math.cos(P.h),f=wx*fx+wz*fz,r=wx*-fz+wz*fx,ang=Math.atan2(r,f)*180/Math.PI;   // 차 앞이 위
+  W.arrow.setAttribute('transform',`rotate(${ang.toFixed(0)})`);W.path.setAttribute('fill',g>8?'#ff9a6a':'#cfe9ff');
+  const t=`WIND <b>${Math.round(wd.s)}</b> km/h${g>8?` <i>GUST ${Math.round(kmh)}</i>`:wd.g>wd.s+5?` · gust ${Math.round(wd.g)}`:''}`;if(t!==W.t){W.t=t;W.txt.innerHTML=t}}
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+
+/* ================= 연료와 주유소 (시안 1·3안) =================
+   마을에 주유소가 하나뿐(실제 자리: OSM amenity=fuel, RP 41가). 한 통으로 약 7km, 부스터는 두 배로 먹는다.
+   다 떨어지면 시속 25km까지만. 주유소 둘레 24m 안에 멈추면 초당 30%씩 채우고 1%에 $0.8 (돈이 모자라면 30%까지는 그냥 넣어 줌) */
+const FUEL_KEY='ca-fuel-'+CITY.id,FUEL_LL=[-72.87101,-49.33930];
+const F={v:100,low:false,out:false,st:null,saveT:0,last:null};
+try{const o=JSON.parse(localStorage.getItem(FUEL_KEY)||'null');if(o&&typeof o.v==='number')F.v=Math.max(25,Math.min(100,o.v))}catch(e){}
+CX.fuel=F;
+function stationInit(X){const THREE=X.THREE;let [nx,nz]=X.LL(FUEL_LL[0],FUEL_LL[1]);
+  // 주유소 점에서 가장 가까운 차도 점(R0)을 찾고, 거기서 점 쪽으로 13m 떨어진 차도 밖 땅에 지붕을 세운다
+  let R0=null;for(let r=0;r<90&&!R0;r+=2)for(let a=0;a<6.28;a+=.13){const x=nx+Math.cos(a)*r,z=nz+Math.sin(a)*r;if(X.roadD(x,z)>.5){R0=[x,z];break}}
+  let best=null,bd=1e9;if(R0)for(let a=0;a<6.28;a+=.1){const x=R0[0]+Math.cos(a)*13,z=R0[1]+Math.sin(a)*13;if(X.roadD(x,z)<-4&&!X.inBuilding(x,z,3)){const d=Math.hypot(x-nx,z-nz);if(d<bd){bd=d;best=[x,z]}}}
+  if(R0){nx=R0[0];nz=R0[1]}
+  const [cx,cz]=best||[nx+10,nz];F.st={x:cx,z:cz,nx,nz};
+  let ang=0;{let m=-1e9;for(let a=0;a<6.28;a+=.2){const d=X.roadD(cx+Math.cos(a)*9,cz+Math.sin(a)*9);if(d>m){m=d;ang=a}}}   // 차도 쪽 방향
+  const g=new THREE.Group();g.position.set(cx,0,cz);g.rotation.y=-ang;
+  const L=(c,e)=>new THREE.MeshLambertMaterial({color:c,emissive:e||0}),box=(w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);g.add(o);return o};
+  const white=L(0xf2f2ee),red=L(0xc8261e),grey=L(0x5a5a60);
+  for(const [px,pz] of [[-4,-2.6],[4,-2.6],[-4,2.6],[4,2.6]])box(.35,4.6,.35,grey,px,2.3,pz);
+  box(11,.7,7.5,white,0,4.9,0);box(11.1,.32,7.6,red,0,4.62,0);
+  const glow=new THREE.Mesh(new THREE.PlaneGeometry(10.4,7),new THREE.MeshBasicMaterial({color:0xfff1c8,transparent:true,opacity:.55}));glow.rotation.x=Math.PI/2;glow.position.y=4.52;g.add(glow);F.glow=glow;
+  for(const pz of [-1.4,1.4]){box(.9,1.7,.6,red,0,.85,pz);box(.92,.5,.62,white,0,1.45,pz)}
+  box(14,.12,11,L(0x8a8a86),0,.05,0);   // 콘크리트 바닥
+  box(3.2,1.8,3.2,L(0xe8e0cc),-1,0,-7.2).position.y=1.4;   // 작은 가게
+  // 간판 기둥: COMBUSTIBLE
+  const [c,x]=X.cnv(256,128);x.fillStyle='#c8261e';x.fillRect(0,0,256,128);x.fillStyle='#fff';x.fillRect(6,6,244,116);x.fillStyle='#c8261e';x.font='900 30px Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('COMBUSTIBLE',128,46);x.font='bold 26px Arial,sans-serif';x.fillStyle='#222';x.fillText('24 H',128,92);
+  const sm=new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(c),emissive:0x332222});
+  box(.3,6.5,.3,grey,6.8,3.25,3.6);const sg=box(2.6,1.3,.2,sm,6.8,6.4,3.6);sg.rotation.y=Math.PI/2;
+  X.scene.add(g);CX.solids=(CX.solids||[]).concat([[cx,cz,1.2]])}
+function fuelTick(dt,T){const P=T.player,sp=Math.hypot(P.vx,P.vz),d=hud();
+  if(!T.onFoot&&T.running){F.v=Math.max(0,F.v-sp*dt/7000*100*(T.boosting?2:1));
+    if(F.v<=0){const m=7;if(sp>m){P.vx*=m/sp;P.vz*=m/sp}if(!F.out){F.out=true;T.toast('Out of fuel','Crawl to the station · minimap ⛽','Running on fumes. Great.')}}
+    else F.out=false;
+    if(F.v<20&&!F.low){F.low=true;T.toast('Low fuel','Next station: the minimap ⛽',pick(['Fuel light. Of course. Out here.','Gas. I need gas.']))}
+    if(F.v>30)F.low=false}
+  if(F.st&&!T.onFoot&&sp<1.5&&F.v<99.5&&(Math.hypot(P.x-F.st.x,P.z-F.st.z)<24||Math.hypot(P.x-F.st.nx,P.z-F.st.nz)<16)){
+    const add=Math.min(100-F.v,30*dt),cost=add*.8;
+    if(T.cash>=cost){T.cash=T.cash-cost;F.v+=add;F.fill=1}else if(F.v<30){F.v+=add;F.fill=1}
+    if(F.v>=99.5){F.v=100;T.toast('Tank full','Back on the road',pick(['Full tank. Now where?','Okay, Patagonia. Round two.']));T.sfx('cash')}}
+  else F.fill=0;
+  if((F.saveT-=dt)<=0){F.saveT=3;try{localStorage.setItem(FUEL_KEY,JSON.stringify({v:F.v}))}catch(e){}}
+  if(d){const w=F.v.toFixed(0)+'%';if(w!==F.last){F.last=w;W.fu.style.width=w;d.classList.toggle('low',F.v<20)}const s=F.fill?'FUELING':F.v<20?'LOW':'';if(s!==W.fsT){W.fsT=s;W.fs.textContent=s}}}
+
+/* ================= 과나코 (시안 1·3안) =================
+   마을 밖 초원에 36마리(3~5마리 무리). 풀을 뜯다가 천천히 걷는다. 마을 밖을 달리면 25~45초마다 한 마리가 앞 길을 건너고,
+   부딪치면 과나코는 놀라 달아나고 차는 속도를 잃는다(다치는 장면 없음) */
+const G=[],GN=36;let GM=null,GX=null,crossT=20;
+function guanacoInit(X){const THREE=X.THREE;GX=X;
+  const fur=new THREE.MeshLambertMaterial({color:0xb7773c}),belly=new THREE.MeshLambertMaterial({color:0xeee4d2}),face=new THREE.MeshLambertMaterial({color:0x5e5048});
+  const part=(geo,m)=>{const im=new THREE.InstancedMesh(geo,m,GN);im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);im.frustumCulled=false;X.scene.add(im);return im};
+  // 뼈대(보이지 않는 틀): 몸 → 목 → 머리, 다리 넷
+  const root=new THREE.Object3D(),body=new THREE.Object3D(),bel=new THREE.Object3D(),neck=new THREE.Object3D(),neckM=new THREE.Object3D(),head=new THREE.Object3D(),tail=new THREE.Object3D();
+  body.position.set(0,1.3,0);bel.position.set(0,-.36,0);root.add(body);body.add(bel);
+  neck.position.set(0,.2,.66);body.add(neck);neckM.position.set(0,.5,0);neck.add(neckM);head.position.set(0,1.02,.1);neck.add(head);tail.position.set(0,.12,-.72);body.add(tail);
+  const legs=[[-.22,.55],[.22,.55],[-.22,-.55],[.22,-.55]].map(([x,z])=>{const hip=new THREE.Object3D();hip.position.set(x,-.3,z);body.add(hip);const m=new THREE.Object3D();m.position.y=-.5;hip.add(m);return {hip,m}});
+  GM={root,body,bel,neck,neckM,head,tail,legs,
+    im:{body:part(new THREE.BoxGeometry(.62,.72,1.55),fur),bel:part(new THREE.BoxGeometry(.56,.12,1.3),belly),neck:part(new THREE.BoxGeometry(.24,1.05,.28),fur),
+      head:part(new THREE.BoxGeometry(.22,.26,.46),face),tail:part(new THREE.BoxGeometry(.14,.32,.14),fur),legs:[0,1,2,3].map(()=>part(new THREE.BoxGeometry(.14,1.0,.14),fur))}};
+  // 자리: 지도 범위 안, 마을(원점) 450m 밖, 차도 4m 밖
+  const MT=window.CITY_MAP,bx=MT.box.map(v=>v/10);let s=5;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+  for(let tries=0;G.length<GN&&tries<4000;tries++){const x=bx[0]+r()*(bx[2]-bx[0]),z=bx[1]+r()*(bx[3]-bx[1]);if(Math.hypot(x,z)<450||X.roadD(x,z)>-4)continue;
+    const n=Math.min(GN-G.length,3+Math.floor(r()*3));for(let k=0;k<n;k++){const gx=x+(r()-.5)*24,gz=z+(r()-.5)*24;if(X.roadD(gx,gz)>-3)continue;G.push({x:gx,z:gz,h:r()*6.28,st:'graze',t:r()*8,ph:r()*6,sp:0})}}
+  while(G.length<GN)G.push({x:9e3,z:9e3,h:0,st:'graze',t:9,ph:0,sp:0});
+  window.__guanacos=G}
+function guanacoTick(dt,T){if(!GM)return;const P=T.player,X=GX,spP=Math.hypot(P.vx,P.vz);
+  // 길 건너기: 마을 밖을 달릴 때, 70m 앞이 차도면 옆 14m에서 한 마리를 건너게
+  crossT-=dt;if(crossT<=0&&!T.onFoot&&spP>8&&Math.hypot(P.x,P.z)>550){crossT=25+Math.random()*20;
+    const fx=Math.sin(P.h),fz=Math.cos(P.h),ax=P.x+fx*70,az=P.z+fz*70;
+    if(X.roadD(ax,az)>0){let b=null,bd=-1;for(const q of G){if(q.st==='cross')continue;const d=Math.hypot(q.x-P.x,q.z-P.z);if(d>bd&&d>150){bd=d;b=q}}   // 화면 밖 먼 놈을 데려온다
+      if(b){const sd=Math.random()<.5?1:-1;b.x=ax+fz*14*sd;b.z=az-fx*14*sd;b.h=Math.atan2(-fz*sd,fx*sd);b.st='cross';b.t=18;b.sp=1.7;
+        T.toast('Guanaco crossing','Slow down',pick(["Hey, it's a guanaco! Hi, buddy.",'Llama? No, guanaco. Wild one.']))}}}
+  const {root,body,neck,head,tail,legs,im}=GM;
+  for(let i=0;i<G.length;i++){const q=G[i];q.t-=dt;
+    if(q.st==='graze'&&q.t<=0){q.st='walk';q.t=3+Math.random()*5;q.h+=(Math.random()-.5)*1.6;q.sp=.9}
+    else if(q.st==='walk'&&q.t<=0){q.st='graze';q.t=5+Math.random()*10;q.sp=0}
+    else if((q.st==='flee'||q.st==='cross')&&q.t<=0){q.st='graze';q.t=4;q.sp=0}
+    if(q.st==='walk'&&X.roadD(q.x+Math.sin(q.h)*2,q.z+Math.cos(q.h)*2)>-2)q.h+=Math.PI;   // 산책 중엔 차도로 안 들어감
+    q.x+=Math.sin(q.h)*q.sp*dt;q.z+=Math.cos(q.h)*q.sp*dt;q.ph+=dt*q.sp*3.2;
+    // 차와 부딪침
+    const d=Math.hypot(q.x-P.x,q.z-P.z);
+    if(!T.onFoot&&d<2.4&&spP>4&&q.st!=='flee'){q.st='flee';q.t=4;q.sp=9;q.h=Math.atan2(q.x-P.x,q.z-P.z);P.vx*=.45;P.vz*=.45;T.shake=.5;T.sfx('crash');
+      T.toast('Whoa, guanaco!','It ran off, unhurt · you lost speed',pick(['Sorry! Sorry, buddy!','Okay, that was close.']))}
+    else if(q.st!=='flee'&&d<9&&spP>6&&q.st!=='cross'){q.st='flee';q.t=3;q.sp=7;q.h=Math.atan2(q.x-P.x,q.z-P.z)}   // 가까이 오면 놀라서 뜀
+    root.position.set(q.x,0,q.z);root.rotation.y=q.h;
+    const sw=q.sp>0?Math.sin(q.ph)*Math.min(.6,q.sp*.12):0,graze=q.st==='graze'?1:0;
+    neck.rotation.x=graze?2.35+Math.sin(q.t*1.3)*0.06:.22+Math.min(.5,q.sp*.06);head.rotation.x=graze?-.9:-.25;   // 풀 뜯을 땐 목을 앞아래로(머리가 땅에)tail.rotation.x=.4+sw*.3;
+    body.position.y=1.3+Math.abs(sw)*.06;
+    legs[0].hip.rotation.x=sw;legs[3].hip.rotation.x=sw;legs[1].hip.rotation.x=-sw;legs[2].hip.rotation.x=-sw;
+    root.updateMatrixWorld(true);
+    im.body.setMatrixAt(i,body.matrixWorld);im.bel.setMatrixAt(i,GM.bel.matrixWorld);im.neck.setMatrixAt(i,GM.neckM.matrixWorld);im.head.setMatrixAt(i,head.matrixWorld);im.tail.setMatrixAt(i,tail.matrixWorld);
+    legs.forEach((l,k)=>im.legs[k].setMatrixAt(i,l.m.matrixWorld))}
+  for(const k of ['body','bel','neck','head','tail'])im[k].instanceMatrix.needsUpdate=true;for(const l of im.legs)l.instanceMatrix.needsUpdate=true}
+
+// 미니맵: 주유소 ⛽ (연료 25% 아래면 멀리 있어도 가장자리에 방향 표시)
+CX.mini=(ctx,P2,C,act)=>{if(!F.st)return;let [x,y]=P2(F.st.x,F.st.z);const dx=x-C,dy=y-C,dd=Math.hypot(dx,dy);
+  if(dd>C-12){if(F.v>=25)return;x=C+dx/dd*(C-14);y=C+dy/dd*(C-14)}
+  ctx.fillStyle=F.v<25?'#ff5a4a':'#ffb347';ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x,y,11,0,7);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#1a1a1a';ctx.fillRect(x-4.5,y-5.5,6,11);ctx.fillStyle='#fff';ctx.fillRect(x-3.3,y-4,3.6,3);ctx.strokeStyle='#1a1a1a';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(x+1.5,y-3);ctx.lineTo(x+4.5,y-1);ctx.lineTo(x+4.5,y+4);ctx.stroke()};
+CX.locExtra=(x,z)=>F.st&&Math.hypot(x-F.st.x,z-F.st.z)<40?' · ⛽ Fuel':'';
+
+CX.tick=(dt,T)=>{CX.me=T.player;windTick(dt,T);fuelTick(dt,T);guanacoTick(dt,T)};
 return CX;
 })();

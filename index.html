@@ -894,7 +894,7 @@ const walkTex=XT.walkTex?XT.walkTex(tileTex):tileTex(x=>{x.fillStyle='#4a4457';x
 const plazaTex=tileTex(x=>{x.fillStyle='#5b4a5e';x.fillRect(0,0,256,256);
   for(let i=0;i<2500;i++){x.fillStyle=Math.random()<.5?'rgba(0,0,0,.12)':'rgba(255,220,240,.06)';x.fillRect(Math.random()*256,Math.random()*256,1.5,1.5)}
   x.fillStyle='rgba(220,220,240,.35)';for(let a=0;a<4;a++)for(let b=0;b<4;b++){x.beginPath();x.arc(32+a*64,32+b*64,7,0,7);x.fill()}});
-const grassTex=tileTex(x=>{x.fillStyle='#1f3a2b';x.fillRect(0,0,256,256);
+const grassTex=XT.grassTex?XT.grassTex(tileTex):tileTex(x=>{x.fillStyle='#1f3a2b';x.fillRect(0,0,256,256);
   for(let i=0;i<6000;i++){x.fillStyle=Math.random()<.5?'rgba(0,0,0,.16)':'rgba(140,220,160,.07)';x.fillRect(Math.random()*256,Math.random()*256,1.5,2.5)}});
 // 바닥용 평면 도형을 모아 한 덩어리로 (x,z를 그대로 무늬 좌표로 써서 이음매가 안 보이게)
 function flatBuf(){return {p:[],u:[]}}
@@ -1581,18 +1581,20 @@ if(CX.init)CX.init(XAPI);   // 도시 전용 큰 물체(파리 에펠탑 등)
 // 시간: 뉴욕 시간대로 아침·낮·저녁·밤이 바뀐다. 날씨: Open-Meteo(무료, 키 없음)에서 지금 날씨를 6시간에 한 번 받아 브라우저에 저장한다
 // 시험용: 주소 뒤에 ?hour=8 (시간 고정), ?wx=rain|snow|fog|cloudy|storm|clear (날씨 고정)
 const QS=new URLSearchParams(location.search);
-const ENV={wx:'clear',temp:null,fixedHour:QS.has('hour')?+QS.get('hour'):null,forced:QS.has('wx'),key:'',flash:0,last:null};
+const ENV={wx:'clear',temp:null,wind:null,fixedHour:QS.has('hour')?+QS.get('hour'):null,forced:QS.has('wx'),key:'',flash:0,last:null};
+// 바람 {s:km/h, d:불어오는 방위(도), g:돌풍 km/h}. Open-Meteo에서 날씨와 함께 받는다(엘 찰텐 extras.js가 차를 민다). 시험용: ?wind=속도,방위,돌풍
+if(QS.has('wind')){const [s,d,g]=QS.get('wind').split(',').map(Number);ENV.wind={s:s||0,d:d||0,g:g||s||0};ENV.windForced=1}
 if(ENV.forced)ENV.wx=QS.get('wx');
 function localHour(){if(ENV.fixedHour!==null)return ENV.fixedHour;
   try{const p=new Intl.DateTimeFormat('en-US',{timeZone:CITY.tz,hour12:false,hour:'2-digit',minute:'2-digit'}).formatToParts(new Date());return (+p.find(x=>x.type==='hour').value%24)+(+p.find(x=>x.type==='minute').value)/60}catch(e){return 19}}
 const WX_KEY='ca-wx-'+CITY.id,WX_AGE=6*3600*1000;   // 날씨는 6시간에 한 번만 받고 브라우저에 저장해 둔다
 function wxCache(){try{const o=JSON.parse(localStorage.getItem(WX_KEY)||'null');return o&&o.wx?o:null}catch(e){return null}}
 async function fetchWeather(){if(ENV.forced)return;
-  const o=wxCache();if(o){ENV.wx=o.wx;ENV.temp=o.temp??null;if(Date.now()-o.t<WX_AGE)return}   // 저장된 날씨가 6시간 안이면 요청하지 않는다
-  const fail=()=>{try{localStorage.setItem(WX_KEY,JSON.stringify({t:Date.now()-WX_AGE+3600*1000,wx:ENV.wx,temp:ENV.temp}))}catch(e){}};   // 실패(429 등)하면 1시간 뒤에 다시 받는다(새로고침마다 다시 요청하지 않게)
-  try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${CITY.lat}&longitude=${CITY.lon}&current=weather_code,temperature_2m&timezone=${encodeURIComponent(CITY.tz)}`);if(!r.ok)return fail();const j=await r.json(),c=j.current.weather_code;
-    ENV.temp=j.current.temperature_2m;ENV.wx=c>=95?'storm':(c>=71&&c<=77)||c===85||c===86?'snow':(c>=51&&c<=67)||(c>=80&&c<=82)?'rain':c===45||c===48?'fog':c>=2?'cloudy':'clear';
-    try{localStorage.setItem(WX_KEY,JSON.stringify({t:Date.now(),wx:ENV.wx,temp:ENV.temp}))}catch(e){}}catch(e){fail()}}
+  const o=wxCache();if(o){ENV.wx=o.wx;ENV.temp=o.temp??null;if(!ENV.windForced&&o.wind)ENV.wind=o.wind;if(Date.now()-o.t<WX_AGE)return}   // 저장된 날씨가 6시간 안이면 요청하지 않는다
+  const fail=()=>{try{localStorage.setItem(WX_KEY,JSON.stringify({t:Date.now()-WX_AGE+3600*1000,wx:ENV.wx,temp:ENV.temp,wind:ENV.wind}))}catch(e){}};   // 실패(429 등)하면 1시간 뒤에 다시 받는다(새로고침마다 다시 요청하지 않게)
+  try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${CITY.lat}&longitude=${CITY.lon}&current=weather_code,temperature_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m&timezone=${encodeURIComponent(CITY.tz)}`);if(!r.ok)return fail();const j=await r.json(),c=j.current.weather_code;
+    ENV.temp=j.current.temperature_2m;const cu=j.current;if(!ENV.windForced&&cu.wind_speed_10m!=null)ENV.wind={s:cu.wind_speed_10m,d:cu.wind_direction_10m||0,g:cu.wind_gusts_10m??cu.wind_speed_10m};ENV.wx=c>=95?'storm':(c>=71&&c<=77)||c===85||c===86?'snow':(c>=51&&c<=67)||(c>=80&&c<=82)?'rain':c===45||c===48?'fog':c>=2?'cloudy':'clear';
+    try{localStorage.setItem(WX_KEY,JSON.stringify({t:Date.now(),wx:ENV.wx,temp:ENV.temp,wind:ENV.wind}))}catch(e){}}catch(e){fail()}}
 fetchWeather();setInterval(fetchWeather,15*60*1000);   // 15분마다 저장 시각만 보고, 6시간이 지났을 때만 새로 받는다
 // 시간별 모습 (h: 시각). s: 하늘 위→지평선 아래 색 6개
 const TOD=[
@@ -1649,7 +1651,7 @@ function applyEnv(dt){
   if(ENV.last&&ENV.wx==='storm'&&Math.random()<dt*.06)ENV.flash=.22;   // 번개
   PRECIP.step(dt,camera.position,ENV.wx);
   if(envT>0)return;envT=2;
-  const h=localHour(),k=envAt(h,ENV.wx),key=Math.round(h*30)+ENV.wx;ENV.last=k;
+  const h=localHour(),hs=CX.skyHour?CX.skyHour(h):h,k=envAt(hs,ENV.wx),key=Math.round(hs*30)+ENV.wx;if(CX.env)CX.env(k);ENV.last=k;   // skyHour: 하늘에 쓸 시각(엘 찰텐: 실제 해 뜨고 지는 시각에 맞춤), env: 색 손질
   scene.fog.color.setHex(k.fog);scene.background.setHex(k.fog);scene.fog.far=k.far;
   hemi.color.setHex(k.hs);hemi.groundColor.setHex(k.hg);hemi.intensity=k.hi;sun.color.setHex(k.sc);sun.intensity=k.si;
   sun.position.set(-220,40+k.el*260,-60);
@@ -1665,7 +1667,7 @@ function applyEnv(dt){
   if(GROUND.road){GROUND.road.color.setHex(wet?0x8a8ca0:0xffffff);GROUND.road.emissive.setHex(sn?0x55586a:0);GROUND.walk.color.setHex(wet?0xa8a8bc:0xffffff);GROUND.walk.emissive.setHex(sn?0x70748a:0);GROUND.grass.emissive.setHex(sn?0x8a909c:0x061008)}   // 젖은 길은 어둡게, 눈 오면 하얗게
   if(key!==ENV.key){ENV.key=key;SKY.paint(k)}
   const hh=Math.floor(h),mm=Math.floor((h-hh)*60),ap=hh<12?'AM':'PM',h12=hh%12||12;
-  {const t=`${h12}:${String(mm).padStart(2,'0')} ${ap} ${CITY.clock}`,w=`<em>${ENV.wx==='clear'&&(hh>=19||hh<6)?'☾':WX_ICON[ENV.wx]||''}</em>${ENV.temp!==null?Math.round(ENV.temp)+'°C':''}`,html=`<span>${t}</span><span class="w">${w}</span>`;
+  {const t=`${h12}:${String(mm).padStart(2,'0')} ${ap} ${CITY.clock}`,w=`<em>${ENV.wx==='clear'&&(hs>=19||hs<6)?'☾':WX_ICON[ENV.wx]||''}</em>${ENV.temp!==null?Math.round(ENV.temp)+'°C':''}`,html=`<span>${t}</span><span class="w">${w}</span>`;
    if(html!==ENV.html){ENV.html=html;$('#wx').innerHTML=html}}   // 첫 줄 시간, 둘째 줄 날씨 아이콘과 온도
 }
 
@@ -2709,7 +2711,8 @@ const CLOTH=[0xd8d2c8,0x2a2a32,0xb02a3a,0x24418f,0x1f6b4a,0xd08a1f,0x7a2a8a,0xe8
 for(const e of EDGES){const m=n=>{let w=0;for(const o of NODES[n].e)if(o!==e)w=Math.max(w,o.hw);return w?w+1.6:0};e.pa=Math.min(e.len*.45,m(e.a));e.pb=Math.min(e.len*.45,m(e.b))}
 function pedOffset(e,side){for(const extra of [2.4,1.6,3.2,1.1]){const o=side*(e.hw+extra),p=edgeAt(e,e.len/2);if(!inBuilding(p.x-p.dz*o,p.z+p.dx*o,.35))return o}return side*(e.hw+1.1)}
 function placePed(q,near){
-  for(let k=0;k<40;k++){const e=TS_EDGES.length&&Math.random()<.35?pick(TS_EDGES,Math.random):randEdge(),s=e.pa+Math.random()*Math.max(0,e.len-e.pa-e.pb),side=Math.random()<.5?-1:1,o=pedOffset(e,side),p=edgeAt(e,s),x=p.x-p.dz*o,z=p.z+p.dx*o,d=Math.hypot(x-act.x,z-act.z);
+  for(let k=0;k<40;k++){const e=TS_EDGES.length&&(STY.crowdOnly||Math.random()<.35)?pick(TS_EDGES,Math.random):randEdge(),   // style.crowdOnly: 사람은 crowd 둘레 길에만(엘 찰텐 마을)
+s=e.pa+Math.random()*Math.max(0,e.len-e.pa-e.pb),side=Math.random()<.5?-1:1,o=pedOffset(e,side),p=edgeAt(e,s),x=p.x-p.dz*o,z=p.z+p.dx*o,d=Math.hypot(x-act.x,z-act.z);
     if((near?d<95:(d>40&&d<105))&&!inBuilding(x,z,.3)||k===39){Object.assign(q,{e,s,dir:Math.random()<.5?-1:1,off:o,toff:o,x,z,state:'walk',t:0,fall:0,vx:0,vz:0});return}}
 }
 function initPeds(){for(let i=0;i<PED_N;i++){const q={i,sp:rf(1.1,1.7),ph:Math.random()*6,attn:Math.random()<.94,h:0};placePed(q,true);peds.push(q);
@@ -3453,7 +3456,7 @@ function afterBusted(){
   resetPlayer();newMission();
 }
 // 도시 전용 코드가 매 프레임 쓰는 도구(CX.tick). warp: 내 차를 다른 자리로 옮기고 그 방향으로 같은 속도로 달리게 한다(파리 알마 지하차도)
-const TICK={get player(){return player},get onFoot(){return onFoot},
+const TICK={get player(){return player},get onFoot(){return onFoot},ENV,toast:(a,b,c)=>toast(a,b,c),sfx:t=>sfx(t),get cash(){return cash},set cash(v){cash=v},get running(){return running},get boosting(){return !!inp.boost&&!onFoot},set shake(v){shake=Math.max(shake,v)},
   warp(x,z,h){const sp=Math.hypot(player.vx,player.vz);player.x=x;player.z=z;player.h=h;player.vx=Math.sin(h)*sp;player.vz=Math.cos(h)*sp;player.steer=0;
     camPos.set(x-Math.sin(h)*8.6,3.5,z-Math.cos(h)*8.6);syncMesh(player,true)}};
 function update(dt){
