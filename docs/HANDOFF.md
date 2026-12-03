@@ -5,7 +5,7 @@
 ## 지금 상태
 
 - 실행 주소: https://cityarcade21.github.io/ (2026-12-03에 trimarrai/nightdrive에서 옮김. 저장소 cityarcade21/cityarcade21.github.io. 예전 주소 trimarrai.github.io/nightdrive/와 /nightdrive/paris/는 새 주소로 넘겨 준다. 넘겨 주는 페이지는 새 저장소를 만들지 않고 사용자의 기존 사이트 저장소 trimarrai/trimarrai.github.io의 nightdrive/ 폴더에 두었다(새 저장소는 비공개로만 만들 수 있어 무료 Pages가 안 되므로). 예전 주소에 저장된 돈은 넘어가지 않는다)
-- 버전 표기: MANHATTAN · PROTOTYPE 0.82 (숫자는 index.html의 `VERSION`, 앞의 도시 이름은 city.js의 `label`) (시작 화면 맨 아래 작은 글씨 `#ver`, 지도 출처 옆. 앞의 MANHATTAN은 지금 도시 이름)
+- 버전 표기: MANHATTAN · PROTOTYPE 0.83 (숫자는 index.html의 `VERSION`, 앞의 도시 이름은 city.js의 `label`) (시작 화면 맨 아래 작은 글씨 `#ver`, 지도 출처 옆. 앞의 MANHATTAN은 지금 도시 이름)
 - 배포는 "배포" 세션이 전담한다(2026-12-03, 사용자 요청. 처음엔 맨해튼 세션이었으나 바꿈. 여러 세션이 동시에 main에 올려 부딪치지 않게). 다른 세션은 작업 브랜치에 올리고 배포 세션에 넘긴다. 맨해튼 세션도 이제 main에 올리지 않는다. 다른 세션에서 배포 요청이 오면 사용자 승인 없이 배포한다(2026-12-03, 사용자 요청). 여러 요청이 겹치면 충돌 없게 합쳐서 올리고, 문제가 생길 때만 사용자에게 말한다. 저장소를 옮긴 뒤 새 배포 세션은 제목 "배포"인 세션이다(session_01CejgdBMB12DMDaFzW4JBMx). 작업 브랜치에 올린 뒤 그 세션에 브랜치 이름, 커밋 번호, 확인할 항목을 보낸다
 - 버전 번호는 배포 세션만 붙인다(2026-12-03, 사용자 요청. 세션마다 따로 올리다 0.31이 겹친 일이 있었음). 다른 세션은 작업 브랜치에서 버전 표기(index.html의 `VERSION`과 시작 화면 eyebrow)를 바꾸지 않고, 개선 기록에도 번호 없이 적어 넘긴다. 배포 세션이 main에 올릴 때 다음 번호를 붙인다
 - 배포 요청 전에 main을 먼저 합친다(2026-12-03, 사용자 요청. 이미 배포된 커밋을 다시 요청하는 일이 있었음). 요청 직전에 `git fetch origin main`으로 최신 main을 작업 브랜치에 합치고, 합친 커밋 번호를 보낸다. 배포 세션은 요청 커밋과 main의 차이가 버전 표기뿐이면 다시 배포하지 않고 "이미 배포됨"으로 답한다
@@ -123,6 +123,14 @@
 - 실제 휴대폰에서의 속도와 터치 조작감은 한 번도 확인하지 못했다. 실제 지도(0.14)는 예전보다 무거우므로 특히 확인이 필요하다
 - 더 가볍게 할 여지: 건물 창문 표현 단순화(밤 풍경이 조금 밋밋해질 수 있음)
 - 달리기 다리 움직임이 빨라진 속도와 맞는지 화면으로 확인하지 못했다
+
+## 다른 도시 탐색: 로포텐 레이네·함뇌위 (2026-12-03, 시험판, 작업 브랜치 claude/lofoten-mockup)
+
+- "자연의 도시" 후보(엘 찰텐·비크와 함께). 시안 `docs/mockups/lofoten.html`(극야 한낮·오로라 밤·백야 자정) 뒤 사용자가 "전부 다 하기"를 두 번 고름(1차: 시험판·다리터널 방법·시간 연동, 2차: 다리·터널·시골다움·배포 준비·비교)
+- 주소 `?city=lofoten`, index.html CITY-LOAD `ALL`에 `flag:'NO',test:1,extras:1`(엔진 FLAGS에 노르웨이 국기 추가). 카드 사진 img/cities/lofoten.jpg(위키미디어 퍼블릭 도메인). 저장 키 `ca-trip-lofoten`
+- 자세한 것(자료, 바다·지형 만드는 법, 하늘·오로라·터널·다리·덕장·보트, 다리·터널 방법 비교, 엘 찰텐·비크와 비교, 남은 문제): `docs/LOFOTEN.md`
+- main 0.80을 합치며 하늘 연결을 main 이름으로 맞춤(`CX.skyHour(h)`, `CX.env(k)`, 해 자리 `CX.skyTweak`). 브랜치에만 있던 `CX.isNight`는 뺌. 작은 마을 설정은 엘 찰텐·비크와 같은 style 키(`peds`,`cars`,`crowd`+`crowdOnly`,`lights:'none'`,`racers:false`,`stalls:false`,`skyline:false`). 집 높이 짐작은 공통 도구 `--max-levels 2`
+- 이 브랜치에만 있는 엔진 변경(공통 기능 9번 "섬 있는 바다" 후보): 칸 없는 도시에서 구멍(섬) 있는 물을 바닥·미니맵에 그리기. 공통 담당은 Dev아키텍트 세션(docs/NATURE_PLAN.md). 앞으로 엔진 연결은 직접 만들지 않고 그 세션에 요청
 
 ## 다른 도시 탐색: 파타고니아 엘 찰텐 (2026-12-03, 시험판, 배포 전)
 
