@@ -10,6 +10,7 @@ window.CITY={
   lat:37.4979,lon:127.0276,
   // 보행 광장·센트럴 파크 같은 공원은 없다. 명소는 미니맵 이름표만
   features:{plaza:false,park:false,landmarks:true},
+  bestKey:'seoul-best',resumeKey:'sd-resume',   // 맨해튼(solmare-best·md-resume)과 따로 저장
   goal:20000,
   blurb:'Real streets around Gangnam Station, live Seoul time and weather.',
   credit:'Map data: © OpenStreetMap contributors (ODbL)',

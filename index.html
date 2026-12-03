@@ -434,28 +434,26 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 <script src="lib/GLTFLoader.js"></script>
 <!--CITY-LOAD-->
 <script>
-/* 도시 고르기: 주소 끝 ?city=<도시>로 cities/<도시>/의 city.js·map.js를 불러온다(없으면 맨해튼).
-   READY에 있는 도시만 연다. 아직 엔진이 못 여는 도시(파리 등)는 맨해튼을 열고 시작 화면에 안내를 띄운다.
-   document.write로 넣어야 아래 엔진 스크립트보다 먼저, 순서대로 읽힌다 */
+/* 도시 목록은 여기 한 곳(window.CITY_LIST). 새 도시는 cities/<id>/에 city.js·map.js(·extras.js)를 두고 아래에 한 줄만 넣으면 된다.
+   id: 폴더 이름, name·country: 도시 고르기 화면 글자, goal: 목표 금액, test:1 시험판 표시, extras:1 cities/<id>/extras.js도 읽기,
+   soon:1 만드는 중(목록에 안 보이고, 주소로 오면 맨해튼을 열고 안내). 여는 주소 url은 맨해튼 '/', 나머지 '/?city=<id>'로 저절로 붙는다
+   주소 끝 ?city=<도시>로 그 도시의 파일을 불러온다(없으면 맨해튼). document.write로 넣어야 아래 엔진 스크립트보다 먼저, 순서대로 읽힌다 */
 (function(){
-  const READY=['manhattan','seoul','paris'],SOON=[],EXTRAS=['paris','manhattan','seoul'];   // SOON: 만드는 중인 도시. 그 밖의 이름은 말없이 맨해튼
-  let id='manhattan';
-  try{const q=(new URLSearchParams(location.search).get('city')||'').toLowerCase().replace(/[^a-z0-9-]/g,'');
-    if(q&&READY.includes(q))id=q;
-    else if(SOON.includes(q))window.CITY_NOTE=q.charAt(0).toUpperCase()+q.slice(1)+' is coming soon. Opening Manhattan for now.'}catch(e){}
-  window.CITY_ID=id;window.CITY_DIR='cities/'+id+'/';
-  document.write('<script src="cities/'+id+'/city.js?v=32"><\/script><script src="cities/'+id+'/map.js?v=32"><\/script>'+(EXTRAS.includes(id)?'<script src="cities/'+id+'/extras.js?v=1"><\/script>':''));   // extras.js: 도시 전용 모양·소품(ENGINE_PLAN 6단계)
+  const ALL=[
+    {id:'manhattan',name:'Manhattan',country:'New York',goal:20000,extras:1},
+    {id:'paris',name:'Paris',country:'France',goal:20000,test:1,extras:1},
+    {id:'seoul',name:'Seoul',country:'Korea',goal:20000,test:1,extras:1}];
+  ALL.forEach(c=>{c.url=c.id==='manhattan'?'/':'/?city='+c.id});
+  window.CITY_LIST=ALL.filter(c=>!c.soon);
+  let C=ALL[0];
+  try{const q=(new URLSearchParams(location.search).get('city')||'').toLowerCase().replace(/[^a-z0-9-]/g,''),f=ALL.find(c=>c.id===q);
+    if(f&&!f.soon)C=f;
+    else if(f)window.CITY_NOTE=f.name+' is coming soon. Opening Manhattan for now.'}catch(e){}
+  const id=C.id;window.CITY_ID=id;window.CITY_DIR='cities/'+id+'/';
+  document.write('<script src="cities/'+id+'/city.js?v=32"><\/script><script src="cities/'+id+'/map.js?v=32"><\/script>'+(C.extras?'<script src="cities/'+id+'/extras.js?v=1"><\/script>':''));   // extras.js: 도시 전용 모양·소품(ENGINE_PLAN 6단계)
 })();
 </script>
 <!--/CITY-LOAD-->
-<script>
-// 도시 고르기 화면의 목록. url: 여는 주소(사이트 맨 위 기준), test: 시험판 표시. 목표 금액은 셋 다 city.js goal 20000
-// 파리는 엔진 5단계(2026-12-03)부터 엔진이 직접 연다(/?city=paris). 예전 생성판 /paris/도 그대로 있음
-window.CITY_LIST=[
-  {id:'manhattan',name:'Manhattan',country:'New York',url:'/',goal:20000},
-  {id:'paris',name:'Paris',country:'France',url:'/?city=paris',goal:20000,test:1},
-  {id:'seoul',name:'Seoul',country:'Korea',url:'/?city=seoul',goal:20000,test:1}];
-</script>
 <script>
 /* 관절이 있는 사람 모델을 좌석에 앉히는 공용 코드 */
 (function(){
