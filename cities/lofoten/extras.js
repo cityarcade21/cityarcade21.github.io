@@ -204,15 +204,15 @@ function boatsBuild(X){const THREE=X.THREE,L=(c)=>new THREE.MeshLambertMaterial(
       g.position.set(x,.15,z);g.rotation.y=rnd()*6.283;if(big)g.scale.setScalar(1.35);X.scene.add(g);BOATS.push({g,x,z,ph:rnd()*6});break}}
   window.__boats=BOATS.length;window.__boatSpots=BOATS.map(b=>[Math.round(b.x),Math.round(b.z)])}
 // ---------- 하늘·빛 ----------
-CX.env=(k,h)=>{
+CX.env=(k,h)=>{skySun(k,h);   // 해 자리(엔진 표준은 sky:'sun'이지만 로포텐은 ?date·백야·극야용 자체 해 계산을 쓴다. 하늘 시각은 CX.skyHour)
   k.far=Math.max(k.far*2.2,k.far+300);   // 작은 마을이라 멀리까지 그린다(산과 바다가 보이게)
   const a=auroraLevel(k);if(AUR.m){AUR.m.visible=a>.02;AUR.I.value=a;if(a>.02){k.hs=lerpHex(k.hs,0x3a8a6a,.35*a);k.hi+=.12*a}}
   if(HZ.c){HZ.c.value.setHex(k.fog);const wx=X0?X0.ENV.wx:'clear';HZ.L.value=wx==='fog'?500:wx==='snow'?700:wx==='rain'||wx==='storm'?900:wx==='cloudy'?1700:2600;HZ.max.value=wx==='clear'?.8:.95}
   if(SEA.m){SEA.m.color.setHex(lerpHex(0x1a3346,k.fog,.14));SEA.m.specular.setHex(0x3a4a58);SEA.m.emissive.setHex(a>.02?lerpHex(0x050c14,0x0c4a2a,a*.28):0x050c14)}   // 오로라가 뜨면 바다에 초록빛
   CX.aurora=a};
 const SEA={m:null};
-// 해를 하늘 그림의 실제 방위·높이 자리에(비크와 같은 엔진 자리 skyTweak, 같은 식). 6월 자정의 해는 북쪽 바다 위에
-CX.skyTweak=(k,h)=>{const s=CX.sun||sun(instant(h));k.sunX=((768-s.az/360*1024)%1024+1024)%1024;k.sunY=256-s.el*2.84;if(s.el<-1)k.sunA=0};
+// 해를 하늘 그림의 실제 방위·높이 자리에(엔진 sky:'sun'과 같은 식, CX.env에서 부름. NATURE_PLAN 2로 skyTweak 없앰). 6월 자정의 해는 북쪽 바다 위에
+const skySun=(k,h)=>{const s=CX.sun||sun(instant(h));k.sunX=((768-s.az/360*1024)%1024+1024)%1024;k.sunY=256-s.el*2.84;if(s.el<-1)k.sunA=0};
 const lerpHex=(a,b,t)=>{const ar=a>>16&255,ag=a>>8&255,ab=a&255,br=b>>16&255,bg=b>>8&255,bb=b&255;return Math.round(ar+(br-ar)*t)<<16|Math.round(ag+(bg-ag)*t)<<8|Math.round(ab+(bb-ab)*t)};
 // ---------- 시작 ----------
 CX.init=X=>{const THREE=X.THREE;X0=X;

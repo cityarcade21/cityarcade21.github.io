@@ -15,24 +15,10 @@ const T=window.CITY_TERRAIN;
 const ss=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
 let XA=null;   // 엔진 도구(init에서 받음)
 
-// ---------- 해 (NOAA 근사식). 아이슬란드는 늘 UTC라 현지 시각 = UTC ----------
-function sunAt(h){const now=new Date(),day0=Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()),d=new Date(day0+h*3600e3);
-  const N=Math.floor((day0-Date.UTC(now.getUTCFullYear(),0,0))/864e5),g=2*Math.PI/365*(N-1+(h-12)/24);
-  const eqt=229.18*(.000075+.001868*Math.cos(g)-.032077*Math.sin(g)-.014615*Math.cos(2*g)-.040849*Math.sin(2*g));
-  const dec=.006918-.399912*Math.cos(g)+.070257*Math.sin(g)-.006758*Math.cos(2*g)+.000907*Math.sin(2*g)-.002697*Math.cos(3*g)+.00148*Math.sin(3*g);
-  const la=LAT*D2R,tst=h*60+eqt+4*LON,ha=(tst/4-180)*D2R;
-  const el=Math.asin(Math.sin(la)*Math.sin(dec)+Math.cos(la)*Math.cos(dec)*Math.cos(ha));
-  const az=(Math.atan2(Math.sin(ha),Math.cos(ha)*Math.sin(la)-Math.tan(dec)*Math.cos(la))/D2R+180+360)%360;   // 북쪽 0, 동쪽 90
-  const noon=(720-4*LON-eqt)/60,c=(Math.cos(90.833*D2R)-Math.sin(la)*Math.sin(dec))/(Math.cos(la)*Math.cos(dec));
-  const hw=Math.abs(c)<=1?Math.acos(c)/D2R/15:null;   // 해 뜬 시간의 반(시간). 백야·극야면 null
-  return {el:el/D2R,az,noon,rise:hw!=null?noon-hw:null,set:hw!=null?noon+hw:null,polar:hw==null?(c<-1?'day':'night'):null}}
+// ---------- 해: 엔진 sunAt(city.js sky:'sun', NATURE_PLAN 1·2. 하늘 시각·해 자리는 엔진이 정함) ----------
+const sunAt=h=>XA.sunAt(h);
 const lerpPts=(v,P)=>{if(v<=P[0][0])return P[0][1];for(let i=1;i<P.length;i++)if(v<=P[i][0]){const [a,A]=P[i-1],[b,B]=P[i];return A+(B-A)*(v-a)/(b-a)}return P[P.length-1][1]};
-// 엔진 하늘표(뉴욕 기준 시각)에서 같은 해 높이의 시각을 찾는다
-CX.skyHour=h=>{const s=sunAt(h),e=s.el;
-  if(e<=-14)return h<s.noon?3:22;
-  return h<s.noon?lerpPts(e,[[-14,5],[-4,6],[0,6.4],[8,7.6],[25,12]]):lerpPts(e,[[-14,21],[-8,19.5],[0,18],[8,17.2],[15,16],[25,12]])};   // 해가 낮으면 분홍빛 새벽·저녁 하늘
-CX.skyTweak=(k,h)=>{const s=sunAt(h);k.sunX=((768-s.az/360*1024)%1024+1024)%1024;k.sunY=256-s.el*2.84;if(s.el<-1)k.sunA=0;
-  AUR.dark=1-k.day;AUR.wx=XA?XA.ENV.wx:'clear'};
+CX.env=(k,h)=>{AUR.dark=1-k.day;AUR.wx=XA?XA.ENV.wx:'clear'};   // 하늘 연결(엔진 표준 CX.env(k,h)): 오로라 어둠
 const hm=t=>{t=((t%24)+24)%24;const H=Math.floor(t),M=Math.floor((t-H)*60);return String(H).padStart(2,'0')+':'+String(M).padStart(2,'0')};
 // 날씨 칸 덧붙임: 해 뜨는/지는 시각, 바람, (어두울 때) 오로라 지수
 CX.wxExtra=(h,k)=>{const s=sunAt(h),E=XA&&XA.ENV;let o='';
@@ -335,7 +321,7 @@ CX.init=X=>{XA=X;const THREE=X.THREE;
   // 교회 밤 불빛
   for(const c of CX.churches){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:X.texGlow,color:0xffd9a0,transparent:true,opacity:.35,depthWrite:false}));sp.position.set(c.x,c.y+5,c.z);sp.scale.set(22,16,1);X.scene.add(sp);c.glow=sp}
   window.__vik={get kp(){return AUR.kp},get aurora(){return AUR.level},get sheep(){return {state:SH.state,n:SH.flock?SH.flock.count:0,hit:SH.hit,field:CX.fieldSheep,at:SH.state==='cross'?[Math.round(SH.cx),Math.round(SH.cz)]:null}},get wind(){return {w:windMS(),dir:X.ENV.wind&&X.ENV.wind.d,push:WD.push||0}},
-    poles:()=>CX.poles,signs:()=>CX.signs,stacks:()=>CX.stacks,churches:()=>CX.churches.map(c=>({id:c.id,x:Math.round(c.x),z:Math.round(c.z),y:+c.y.toFixed(1)})),sun:h=>sunAt(h??X.localHour()),skyHour:h=>CX.skyHour(h),tH,spawnSheep:()=>{SH.cd=0;SH.state='wait'},seeSign:i=>{const g=CX.signs[i];WARP=[g.rx-g.fx*30,g.rz-g.fz*30,Math.PI-Math.atan2(g.fx,g.fz)]},warp:(lo,la,deg)=>{const [x,z]=X.LL(lo,la);WARP=[x,z,(deg||0)*D2R]}}};   // warp: 시험용(차를 경위도로 옮김, 방향 도: 0 북 90 동)
+    poles:()=>CX.poles,signs:()=>CX.signs,stacks:()=>CX.stacks,churches:()=>CX.churches.map(c=>({id:c.id,x:Math.round(c.x),z:Math.round(c.z),y:+c.y.toFixed(1)})),sun:h=>sunAt(h??X.localHour()),skyHour:h=>X.skyHour(h),tH,spawnSheep:()=>{SH.cd=0;SH.state='wait'},seeSign:i=>{const g=CX.signs[i];WARP=[g.rx-g.fx*30,g.rz-g.fz*30,Math.PI-Math.atan2(g.fx,g.fz)]},warp:(lo,la,deg)=>{const [x,z]=X.LL(lo,la);WARP=[x,z,(deg||0)*D2R]}}};   // warp: 시험용(차를 경위도로 옮김, 방향 도: 0 북 90 동)
 // 집 재질은 건물보다 먼저 있어야 한다: 엔진은 건물을 init보다 먼저 만든다 → 첫 building 호출 때 만든다
 const _b=CX.building;CX.building=(b,X)=>{if(!HB){XA=XA||X;const m=houseMats(X);HB={w:{p:[],n:[],c:[],u:[]},r:{p:[],n:[],c:[],u:[]},m};CX.tiledMats=[m.wall];
   CX.bigMats=[X.windowMat('#d8d8d2',X.WARM,.35,41),X.windowMat('#b9bdbf',X.WARM,.3,42),X.windowMat('#e8e4da',X.MIX,.32,43)];CX.flatRoof=new X.THREE.MeshLambertMaterial({color:0x3a3e44});CX.tiledMats.push(...CX.bigMats)}

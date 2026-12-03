@@ -10,6 +10,7 @@
 - 거리 이름: --names에 적은 OSM 태그를 차례로 본다(기본 name:en,name). 게임 글자는 영어라 영어가 아닌 도시는 name:en만 쓰는 게 낫다
 - 건물 높이: height > building:levels×3.3+1 > 짐작(넓이·종류로). 짐작한 수를 마지막에 알려 준다
 - 건물 종류 번호(칸 파일): 1 교회·성당, 2 기념물, 0 그 밖
+- 자갈길: 차도의 OSM surface가 gravel·unpaved·dirt·compacted 등이면 map.js gravel(엔진이 자갈 무늬·미끄러짐·먼지)
 - 물: natural=water(호수·강 넓이, relation 포함) -> map.js water [바깥, 구멍...]
 - --city-js 이름: cities/<id>/city.js가 없으면 시작용 city.js를 만든다(id, 이름, 경위도, 출처). 모양·명소는 손으로 채운다
 지도 출처 표시: © OpenStreetMap contributors (ODbL)
@@ -81,10 +82,13 @@ def trim(pts,L):
         o.append(b);s+=d
     return o
 edges=[];stubs=0
+GRAVEL_SURF={'gravel','fine_gravel','unpaved','dirt','compacted','ground','earth','pebblestone','sand'}
+gravel=[];CURG=[False]   # 자갈길(엔진 NATURE_PLAN 8): [반폭(0.1m), x0,z0,x1,z1,...] -> map.js gravel
 def add_edge(q,w,ow,nm,cls,drive):
+    if drive and CURG[0] and len(q)>=2 and q[0]!=q[-1]: gravel.append([round(w*5)]+[v for p in q for v in p])
     if len(q)>=2 and q[0]!=q[-1]: edges.append([node(q[0]),node(q[-1]),round(w*10),int(ow),nm,cls,drive]+[v for p in q[1:-1] for v in p])
 for e in ways:
-    t=e['tags'];cls,w1,w2=ROAD[t['highway']]
+    t=e['tags'];cls,w1,w2=ROAD[t['highway']];CURG[0]=t.get('surface') in GRAVEL_SURF
     ow=t.get('oneway') in('yes','-1','1') or (t['highway'].endswith('_link') or t['highway']=='motorway' or t.get('junction')=='roundabout') and t.get('oneway')!='no'
     pts=[P(g['lon'],g['lat']) for g in e['geometry']];ids=list(e['nodes'])
     if t.get('oneway')=='-1': pts=pts[::-1];ids=ids[::-1]
@@ -207,7 +211,7 @@ for e in els:
 # ---------- 쓰기 ----------
 os.makedirs(A.out,exist_ok=True)
 D={'origin':[lon0,lat0],'rot':0,'box':[BX0,BZ0,BX1,BZ1],'curb':[BX0-60,BZ0-60,BX1+60,BZ1+60],'names':names,
-   'nodes':flat(nodes),'edges':edges,'plaza':[],'park':[],'bld':[],'water':water}
+   'nodes':flat(nodes),'edges':edges,'plaza':[],'park':[],'bld':[],'water':water,'gravel':gravel}
 T=5000
 if A.no_tiles:
     D['bld']=[[h]+flat(r) for c,h,code,r in bld]
@@ -252,5 +256,5 @@ window.CITY={{
 ''')
 de=[e for e in edges if e[6]]
 print('범위 m',(BX1-BX0)/10,(BZ1-BZ0)/10,'| 갈림길',len(nodes),'길',len(edges),'차도',len(de),'바리케이드',stubs,'| 이름',len(names),
-      '| 건물',len(bld),'(높이 앎',known,'짐작',guess,') 녹지',len(veg),'물',len(water),
+      '자갈길',len(gravel),'| 건물',len(bld),'(높이 앎',known,'짐작',guess,') 녹지',len(veg),'물',len(water),
       '| 칸' if not A.no_tiles else '',len(D.get('tiles',{})) if not A.no_tiles else '','| map.js KB',len(js)//1024)
