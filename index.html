@@ -164,17 +164,23 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 #cityPanel[hidden]{display:none}
 .cpIn{max-width:460px;width:100%;margin:0 auto;display:flex;flex-direction:column;min-height:100%}
 .cpBack{align-self:flex-start;background:none;border:0;padding:8px 0;font:700 14px var(--f-num);color:var(--dim);text-transform:uppercase}
-#cityPanel h2{font:30px 'Bungee',var(--f-display);margin:14px 0 4px;text-align:center;text-transform:uppercase;color:#fff;text-shadow:3px 3px 0 var(--hot)}
-.cpSub{margin:0 0 20px;text-align:center;font:700 12px var(--f-num);letter-spacing:.25em;text-transform:uppercase;color:var(--dim)}
-#cpList{display:flex;flex-direction:column;gap:12px}
-.cp{box-sizing:border-box;position:relative;display:flex;align-items:center;gap:16px;width:100%;padding:14px 16px;text-align:left;background:rgba(14,8,34,.75);border:2px solid rgba(255,255,255,.14);border-radius:10px;color:var(--text)}
-.cp.on{border-color:var(--cyan);box-shadow:0 0 18px rgba(63,240,255,.35)}
-.cpN{font:28px 'Bungee',var(--f-display);color:rgba(255,255,255,.35);width:24px;text-align:center}.cp.on .cpN{color:var(--cyan)}
-.cpT{flex:1;min-width:0}.cpT b{display:block;font:22px 'Bungee',var(--f-display);text-transform:uppercase;color:#fff}
-.cpT small{display:block;margin-top:2px;font:700 11px var(--f-num);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
-.cpT i{display:block;height:5px;margin-top:8px;background:rgba(255,255,255,.12);border-radius:3px;overflow:hidden}.cpT u{display:block;height:100%;background:var(--cyan)}
-.cp em{position:absolute;top:10px;right:12px;font:700 10px var(--f-num);font-style:normal;letter-spacing:.12em;text-transform:uppercase;padding:2px 7px;border-radius:3px;background:var(--amber);color:#1a0716}
-.cp.soon{border-style:dashed;opacity:.45}
+#cityPanel h2{font:16px 'Bungee',var(--f-display);margin:0;letter-spacing:.06em;text-align:center;text-transform:uppercase;color:#fff;text-shadow:2px 2px 0 var(--hot)}
+.cpHd{position:relative;display:flex;align-items:center;justify-content:center;min-height:40px;margin-bottom:10px}.cpHd .cpBack{position:absolute;left:0;top:50%;transform:translateY(-50%);font-size:12px}
+.cpSub{display:none}
+#cpList{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.cp{box-sizing:border-box;position:relative;display:block;width:100%;padding:0;text-align:left;background:#1b1235;border:0;border-radius:10px;overflow:hidden;color:var(--text);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.cp.on{box-shadow:inset 0 0 0 2px var(--cyan),0 0 16px rgba(63,240,255,.45)}
+.cpP{display:block;height:96px;background:linear-gradient(180deg,#3a1d5c,#ff8a5c) center/cover no-repeat}
+.cp.on .cpP{box-shadow:inset 0 0 0 2px var(--cyan)}
+.cpT{display:flex;align-items:center;gap:7px;padding:6px 8px 8px;min-width:0}.cpT>span{min-width:0}
+.cpT b{display:block;font:15px 'Bungee',var(--f-display);letter-spacing:.02em;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cpT small{display:block;font:700 10px var(--f-num);letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.cpT small u{text-decoration:none;color:#9dffc8}
+.cpF{flex:none;width:22px;height:15px;border-radius:2px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.35)}.cpF svg{display:block;width:100%;height:100%}
+.cp em{position:absolute;top:6px;right:6px;font:700 8px var(--f-num);font-style:normal;letter-spacing:.1em;text-transform:uppercase;padding:1px 4px;border-radius:2px;background:var(--amber);color:#1a0716}
+.cp.soon .cpP{display:grid;place-items:center;background:repeating-linear-gradient(135deg,#1b1235 0 10px,#221842 10px 20px);font:30px 'Bungee',var(--f-display);color:rgba(255,255,255,.25)}
+.cp.soon{opacity:.6;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+@media (orientation:landscape) and (max-height:500px){#cityPanel .cpIn{max-width:720px}#cpList{grid-template-columns:repeat(4,1fr);gap:8px}.cpP{height:64px}.cpHd{min-height:30px;margin-bottom:6px}#cityPanel #start{padding:10px;font-size:20px}}
 #cityPanel #start{margin-top:auto;padding:16px;width:100%;font:24px 'Bungee',var(--f-display);text-transform:uppercase;position:sticky;bottom:0}
 
 #title #saved{justify-content:center;color:var(--dim);margin-top:14px}
@@ -421,8 +427,7 @@ html.go1 #loading{display:flex!important}html.go1 #title{display:none!important}
   </div>
   <p class="arcFoot"><span id="credit"></span> · <span id="ver"></span></p>
   <div id="cityPanel" hidden><div class="cpIn">
-    <button class="cpBack" id="cpBack" type="button">◀ Back</button>
-    <h2>Select city</h2><p class="cpSub">Where to, Kay?</p>
+    <div class="cpHd"><button class="cpBack" id="cpBack" type="button">‹ Back</button><h2>Select city</h2></div>
     <div id="cpList" role="radiogroup" aria-label="Cities"></div>
     <button class="go" id="start" type="button">Go</button>
   </div></div>
@@ -461,15 +466,15 @@ html.go1 #loading{display:flex!important}html.go1 #title{display:none!important}
 <!--CITY-LOAD-->
 <script>
 /* 도시 목록은 여기 한 곳(window.CITY_LIST). 새 도시는 cities/<id>/에 city.js·map.js(·extras.js)를 두고 아래에 한 줄만 넣으면 된다.
-   id: 폴더 이름, name·country: 도시 고르기 화면 글자, goal: 목표 금액, test:1 시험판 표시, extras:1 cities/<id>/extras.js도 읽기,
+   id: 폴더 이름, name·country: 도시 고르기 화면 글자, flag: 국기(US·FR·KR·JP·GB·IT·AU·BR·AR, 엔진 FLAGS에 그림), 사진은 img/cities/<id>.jpg(가로 480×270), goal: 목표 금액, test:1 시험판 표시(카드에 BETA), extras:1 cities/<id>/extras.js도 읽기,
    soon:1 만드는 중(목록에 안 보이고, 주소로 오면 맨해튼을 열고 안내). 여는 주소 url은 맨해튼 '/', 나머지 '/?city=<id>'로 저절로 붙는다
    주소 끝 ?city=<도시>로 그 도시의 파일을 불러온다(없으면 맨해튼). document.write로 넣어야 아래 엔진 스크립트보다 먼저, 순서대로 읽힌다 */
 (function(){
   const ALL=[
-    {id:'manhattan',name:'Manhattan',country:'New York',goal:20000,extras:1},
-    {id:'paris',name:'Paris',country:'France',goal:20000,test:1,extras:1},
-    {id:'seoul',name:'Seoul',country:'Korea',goal:20000,test:1,extras:1},
-    {id:'patagonia',name:'El Chaltén',country:'Patagonia',goal:20000,test:1,extras:1}];
+    {id:'manhattan',name:'Manhattan',country:'USA',flag:'US',goal:20000,extras:1},
+    {id:'paris',name:'Paris',country:'France',flag:'FR',goal:20000,test:1,extras:1},
+    {id:'seoul',name:'Seoul',country:'Korea',flag:'KR',goal:20000,test:1,extras:1},
+    {id:'patagonia',name:'El Chaltén',country:'Argentina',flag:'AR',goal:20000,test:1,extras:1}];
   ALL.forEach(c=>{c.url=c.id==='manhattan'?'/':'/?city='+c.id});
   window.CITY_LIST=ALL.filter(c=>!c.soon);
   let C=ALL[0];
@@ -720,7 +725,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const wrapA=a=>{if(!isFinite(a))return 0;if(a>Math.PI||a<-Math.PI)a-=Math.PI*2*Math.round(a/(Math.PI*2));return a};   // 값이 엉뚱해도 끝없이 돌지 않게
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 /* 도시 설정(cities/<도시>/city.js)으로 시작 화면 글자 채우기 */
-const VERSION='0.76';
+const VERSION='0.77';
 document.title='City Arcade: '+CITY.name;
 $('#ver').textContent=CITY.label+' · PROTOTYPE '+VERSION;$('#eyebrow').textContent=CITY.name+' stage';$('#goalTxt').textContent=$('#goalTop').textContent=fmt(CITY.goal);$('#blurb').textContent=CITY.blurb;$('#credit').textContent=CITY.credit;
 if(window.CITY_NOTE){const n=document.createElement('p');n.className='note';n.id='cityNote';n.textContent=window.CITY_NOTE;$('#start').before(n)}
@@ -3654,12 +3659,23 @@ $('#howClose').addEventListener('click',()=>{$('#howPanel').hidden=true});
 // 도시 고르기: 시작 화면 아무 데나(또는 TAP TO START) 누르면 열린다. 지금 도시를 고르고 GO면 바로 출발, 다른 도시면 그 주소로 간다
 {let sel=CITY.id;const L=window.CITY_LIST||[{id:CITY.id,name:CITY.name,country:'',url:location.pathname+location.search,goal:GOAL}];
  const cashOf=c=>{if(c.id===CITY.id)return cash;try{const t=JSON.parse(localStorage.getItem('ca-trip-'+c.id)||'null');return t&&typeof t.cash==='number'?t.cash:0}catch(e){return 0}};
+ // 도시 카드(2026-12-03 사용자 선택: 시안 1, 길거리 사진): 위에 도시 사진(img/cities/<id>.jpg), 아래 국기·이름·나라·번 돈. 2줄씩이라 8개쯤 한 화면에 들어간다
+ const FLAGS={US:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#fff"/>'+[0,2,4,6,8,10,12].map(i=>`<rect y="${i*1.54}" width="30" height="1.54" fill="#c8102e"/>`).join('')+'<rect width="13" height="10.8" fill="#1f3a7a"/></svg>',
+  FR:'<svg viewBox="0 0 3 2"><rect width="1" height="2" fill="#0a3d91"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#e1251b"/></svg>',
+  KR:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#fff"/><path d="M10 10a5 5 0 0 1 10 0z" fill="#cd2e3a"/><path d="M10 10a5 5 0 0 0 10 0z" fill="#0047a0"/><g stroke="#000" stroke-width="1.2"><path d="M4 4l3 2M23 4l3-2M4 16l3-2M23 16l3 2"/></g></svg>',
+  JP:'<svg viewBox="0 0 3 2"><rect width="3" height="2" fill="#fff"/><circle cx="1.5" cy="1" r=".6" fill="#bc002d"/></svg>',
+  GB:'<svg viewBox="0 0 60 30"><rect width="60" height="30" fill="#012169"/><path d="M0 0l60 30M60 0L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30M60 0L0 30" stroke="#c8102e" stroke-width="2"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#c8102e" stroke-width="6"/></svg>',
+  IT:'<svg viewBox="0 0 3 2"><rect width="1" height="2" fill="#009246"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ce2b37"/></svg>',
+  AU:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#012169"/><circle cx="7" cy="15" r="1.6" fill="#fff"/><circle cx="22" cy="5" r="1" fill="#fff"/><circle cx="25" cy="10" r="1" fill="#fff"/><circle cx="21" cy="15" r="1" fill="#fff"/></svg>',
+  AR:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#74acdf"/><rect y="6.67" width="30" height="6.67" fill="#fff"/><circle cx="15" cy="10" r="2" fill="#f6b40e"/></svg>',
+  BR:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#009c3b"/><path d="M15 2l12 8-12 8-12-8z" fill="#ffdf00"/><circle cx="15" cy="10" r="4" fill="#002776"/></svg>'};
  const draw=()=>{const box=$('#cpList');box.textContent='';
-   L.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.className='cp'+(c.id===sel?' on':'');b.setAttribute('role','radio');b.setAttribute('aria-checked',c.id===sel);
+   L.forEach(c=>{const b=document.createElement('button');b.type='button';b.className='cp'+(c.id===sel?' on':'');b.setAttribute('role','radio');b.setAttribute('aria-checked',c.id===sel);
      const m=cashOf(c),g=c.goal||GOAL;
-     b.innerHTML=`<span class="cpN">${i+1}</span><span class="cpT"><b>${c.name}</b><small>${c.country} · ${fmt(m)} / ${fmt(g)}</small><i><u style="width:${Math.min(100,m/g*100)}%"></u></i></span>`+(c.test?'<em>Test</em>':'');
+     b.innerHTML=`<span class="cpP" style="background-image:url(img/cities/${c.id}.jpg?v=2),linear-gradient(180deg,#3a1d5c,#ff8a5c)"></span><span class="cpT">${FLAGS[c.flag]?`<span class="cpF">${FLAGS[c.flag]}</span>`:''}<span><b>${c.name}</b><small>${c.country} · <u>${fmt(m)}</u></small></span></span>`+(c.test?'<em>Beta</em>':'');
+     b.setAttribute('aria-label',c.name+', '+c.country+', '+fmt(m)+' of '+fmt(g));
      b.addEventListener('click',()=>{sel=c.id;draw()});box.appendChild(b)});
-   const n=document.createElement('div');n.className='cp soon';n.innerHTML=`<span class="cpN">${L.length+1}</span><span class="cpT"><b>???</b><small>Next city · Coming soon</small></span>`;box.appendChild(n)};
+   const n=document.createElement('div');n.className='cp soon';n.innerHTML='<span class="cpP">?</span><span class="cpT"><span><b>???</b><small>Coming soon</small></span></span>';box.appendChild(n)};
  const last=(()=>{try{return localStorage.getItem('ca-last-city')}catch(e){return null}})();   // 마지막에 출발한 도시(ca-last-city). 목록에 있으면 그 칸을 골라 둔다
  const open=()=>{sel=L.some(c=>c.id===last)?last:CITY.id;draw();$('#cityPanel').hidden=false};
  $('#tapStart').addEventListener('click',open);
