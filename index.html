@@ -1925,6 +1925,13 @@ function toonCrew(inner,parts){   // 조수석(Jake)은 2026-12-03에 뺐다. Ka
   parts.models=[];
   for(const d of [{k:'hero',x:.42,z:-.5,drive:true}]){const T=makeToon(d.k);toonSit(T);
     T.root.position.set(d.x,.74-T.hipY*T.S*T.LS,d.z);inner.add(T.root);parts.models.push({P:{root:T.root},T,drive:!!d.drive,yaw:0})}
+  // 조수석의 여행 가방(Kay 혼자 여행). 빨간 가방, 짙은 띠 두 줄, 손잡이, 여행 스티커
+  {const g=new THREE.Group(),L=c=>new THREE.MeshLambertMaterial({color:c,emissive:c,emissiveIntensity:.12}),dk=L(0x4a2a18);
+   const B=(w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);g.add(o);return o};
+   B(.46,.56,.22,L(0xd8432f),0,.28,0);B(.05,.57,.235,dk,-.12,.28,0);B(.05,.57,.235,dk,.12,.28,0);
+   B(.18,.035,.05,dk,0,.62,0);B(.03,.06,.04,dk,-.075,.585,0);B(.03,.06,.04,dk,.075,.585,0);
+   for(const [c,x,y,r] of [[0xff4fa8,-.03,.4,.2],[0x29c9ff,.04,.18,-.15],[0xffd23f,-.17,.15,.1],[0xffffff,.18,.42,-.08]])for(const z of [.113,-.113]){const o=B(.1,.07,.004,L(c),x,y,z);o.rotation.z=r}
+   g.position.set(-.4,.74,-.5);g.rotation.set(0,.25,-.1);inner.add(g);parts.bag=g}
   loadWalker();
 }
 function addCrew(inner,parts){
