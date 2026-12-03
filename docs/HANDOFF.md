@@ -143,11 +143,12 @@
   - 파리 생성판은 없어졌다(2026-12-03, ENGINE_PLAN 8단계, Dev 세션). `tools/paris/make_paris_game.py`를 지웠고(기록은 git에), `paris/index.html`은 넘겨 주기 페이지라 배포 때 다시 만들 것이 없다. 파리는 엔진 버전 그대로(시작 화면 `PARIS · PROTOTYPE <버전>`)
   - 들어 있는 것: 파리 시내 전체 지도(시 경계선 안, 차도 21,483구간, 칸 472개), 파리 소품(파란 거리 이름판, 초록 신호등, 메트로 입구, 모리스 기둥, 프랑스어 간판), 미니맵 이름 겹침 방지, 미션 빛기둥 34m, 시간·날씨 두 줄
   - 파리를 고치려면 `cities/paris/city.js`(값)와 `cities/paris/extras.js`(파리 전용 모양·소품)를 고친다. 지도를 다시 만들 땐 원자료(약 530MB)부터: `BOX=48.8150,2.2240,48.9030,2.4700 bash tools/paris/fetch_bdtopo.sh 받을폴더` → `python3 tools/paris/build_game_map.py 받은폴더 cities/paris`
+  - 이름 빈 차도 채우기(2026-12-03): `tools/paris/fill_names.py`. 이름 없는 차도 조각이 양 끝에서 곧게(35도 이하) 이어지는 길 이름이 같으면 그 이름을 붙인다(36조각, 개선문 원형 광장 7조각 → Pl. Charles de Gaulle). `build_game_map.py`가 map.js를 쓰기 전에 부른다. 시작 화면 소개 문구(How to play 안 "central Paris…")는 사용자가 바꾸지 않기로 함
   - 배포(main에 올리기)와 버전 번호는 배포 세션만 한다. 파리 세션은 작업 브랜치에 올리고 배포 세션에 넘긴다
 - 엔진 합치기와의 관계(Dev 세션 담당, `docs/ENGINE_PLAN.md`):
   - city.js `features`로 광장·공원·명소를 켜고 끄는 단계(Dev 4ae309e)가 main 0.41(5a72ff3)에 들어갔다
   - 파리 `cities/paris/city.js`에 `features:{plaza:false,park:false,landmarks:true}`를 적어 두었다(2026-12-03). 명소를 끄면 파리 명소 15곳(개선문·에펠탑·루브르 등)도 사라진다
-  - 생성 스크립트는 맨해튼 `LANDMARKS` 목록을 통째로 파리 15곳으로 바꾼다. 그때 본판의 명소 끄기 줄(`if(!FEAT.landmarks)…`)까지 지워지던 것을 고쳐, 파리 목록 뒤에 다시 붙인다(2026-12-03). Dev 변경+main+이 수정을 합쳐 시험: 명소 15곳, `?nofeat=landmarks`면 0곳, 8초 주행 오류 없음
+  - 명소 15곳은 0.44부터 `cities/paris/city.js`의 `landmarks`에 있다(Dev 세션이 엔진으로 옮김). 명소를 고치려면 이 목록을 고친다. (파리 생성판은 0.57에서 없어짐) 시작 자리·시작 화면 카메라도 city.js의 `start`·`titleCam`(0.42)
   - 0.43(엔진 4단계: LL, 시작 자리·시작 화면 카메라를 city.js의 start·titleCam으로, ?at=. 0.43의 센트럴 파크 사람들 PARKLIFE는 공원이 꺼져 파리에선 안 만듦)까지 작업 브랜치에 합쳐 파리판을 다시 만들었다(시작 화면 `BASED ON 0.43`, 명소 15곳, 8초 주행 오류 없음). 배포 세션에 넘기는 것은 다음 파리 작업과 함께(사용자 선택)
 - 남은 할 일(사용자가 고르기 전): 알마 지하차도부터 땅 아래 길 만들기(스크린샷 먼저), 개선문 근처 미니맵 이름을 1~2개 더 보이게, 휴대폰 실기기에서 시작 시간·속도 확인
 
