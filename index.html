@@ -3162,7 +3162,7 @@ const line=k=>pick(LINES[k],Math.random);
 const GOAL=CITY.goal;let goalDone=!!(trip&&trip.goal);
 {const r=document.createElement('div');r.className='trRow';const f=$('#b-foot');f.insertAdjacentHTML('afterbegin','<i class="knob"></i><i class="ic car"></i><i class="ic ped"></i>');f.setAttribute('aria-label','Get out / Get in');
  const c=document.createElement('button');c.id='b-shot';c.type='button';c.setAttribute('aria-label','Screenshot');c.innerHTML='<i></i>';r.append(f,c);$('.tr').prepend(r,$('#wx'));c.addEventListener('click',takeShot)}$('#hud').append($('#mpill'));   // 오른쪽 위: 내리기 아이콘, 날씨 / 맨 위 가운데: 미션 한 줄
-// 화면 캡처: 누르는 순간 한 번 더 그려서 바로 읽는다(버퍼 보존 옵션 없이). 휴대폰은 공유 창(사진 저장), PC는 PNG 내려받기.
+// 화면 캡처: 누르는 순간 한 번 더 그려서 바로 읽는다(버퍼 보존 옵션 없이). 안드로이드·PC는 PNG를 바로 내려받아 저장(안드로이드는 사진첩에 보임), 아이폰만 공유 창.
 function takeShot(){
   try{renderer.render(scene,camera);const v=renderer.domElement,W=v.width,H=v.height;
    const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(v,0,0);
@@ -3172,7 +3172,8 @@ function takeShot(){
    const name='city-arcade-'+CITY.id+'-'+new Date().toISOString().slice(0,19).replace(/[:T]/g,'')+'.png';
    let fl=$('#shotFlash');if(!fl){fl=document.createElement('div');fl.id='shotFlash';document.body.append(fl)}fl.classList.remove('on');void fl.offsetWidth;fl.classList.add('on');
    const file=typeof File==='function'?new File([u8],name,{type:'image/png'}):null;
-   if(file&&navigator.canShare&&matchMedia('(pointer:coarse)').matches&&navigator.canShare({files:[file]})){navigator.share({files:[file]}).catch(()=>{});return}
+   const iOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);   // 아이폰은 웹에서 사진첩에 바로 넣을 길이 공유 창의 '이미지 저장'뿐
+   if(iOS&&file&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file]}).catch(()=>{});return}
    const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();toast('Screenshot saved',name);
   }catch(err){console.error(err);toast('Screenshot failed',String(err&&err.message||err).slice(0,60))}}
 const UI=1;
