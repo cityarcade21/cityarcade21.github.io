@@ -264,6 +264,21 @@ if water:
     WR=[[(w[0][i],w[0][i+1]) for i in range(0,len(w[0]),2)] for w in water]
     keep=[i for i,b in enumerate(bld) if not any(inside_r((sum(b[1::2])/len(b[1::2]),sum(b[2::2])/len(b[2::2])),r) for r in WR)]
     print('bld in water',len(bld)-len(keep));bld=[bld[i] for i in keep];bcode=[bcode[i] for i in keep]
+# 차도 가운데 선이 지나가는 건물은 뺀다(2026-12-04, 동호대교 북단 옥수역 쪽 건물이 길을 막고 있었음). 2m 간격으로 길 위 점을 찍어 건물 안에 들면 뺀다
+BB=[(min(b[1::2]),max(b[1::2]),min(b[2::2]),max(b[2::2])) for b in bld]
+def on_road(i):
+    r=list(zip(bld[i][1::2],bld[i][2::2]));x0,x1,z0,z1=BB[i]
+    for e in edges:
+        if not e[6]: continue
+        pts=[nodes[e[0]]]+[(e[7+j],e[8+j]) for j in range(0,len(e)-7,2)]+[nodes[e[1]]]
+        for a,b in zip(pts,pts[1:]):
+            if max(a[0],b[0])<x0 or min(a[0],b[0])>x1 or max(a[1],b[1])<z0 or min(a[1],b[1])>z1: continue
+            n=max(1,int(math.hypot(b[0]-a[0],b[1]-a[1])//20))
+            for k in range(n+1):
+                if inside_r((a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n),r): return True
+    return False
+keep=[i for i in range(len(bld)) if not on_road(i)]
+print('bld on road',len(bld)-len(keep));bld=[bld[i] for i in keep];bcode=[bcode[i] for i in keep]
 D={'origin':[lon0,lat0],'rot':0,'box':[BX0,BZ0,BX1,BZ1],'curb':[BX0-60,BZ0-60,BX1+60,BZ1+60],'names':names,
    'poly':[v for q in POLY for v in q],'nodes':[v for q in nodes for v in q],'edges':edges,'plaza':[],'park':[],'bld':bld,'bcode':bcode,'water':water,'bridges':bridges}
 os.makedirs(OUT,exist_ok=True)

@@ -173,7 +173,7 @@ function render(){const P=D.players.filter(p=>p.name),S=D.sessions;
   cities(S);
   bars($('#cDev'),count(P,p=>String(p.device||'').split(' · ')[0]),k=>({phone:'휴대폰',tablet:'태블릿',desktop:'PC'}[k]||k),'b');
   const rec=P.slice().sort((a,b)=>new Date(b.firstSeen)-new Date(a.firstSeen)).slice(0,10);
-  $('#recent').innerHTML=rec.length?rec.map(p=>`<div class="row" data-pid="${esc(p.pid)}"><div>${esc(p.name)} · ${esc(cn(p.country))} · ${esc(AGE[p.age]||'미입력')}</div><span>${ago(p.firstSeen)}</span></div>`).join(''):'<p class="empty">아직 없음</p>';
+  $('#recent').innerHTML=rec.length?rec.map(p=>`<div class="row" data-pid="${esc(p.pid)}"><div>${esc(p.name)} · ${esc(cn(p.country))} · ${esc(AGE[p.age]||'미입력')}</div><span>${dur(p.playSec)} · ${ago(p.firstSeen)}</span></div>`).join(''):'<p class="empty">아직 없음</p>';
   // 방문·경로·플레이 내용·시간대(2026-12-04 추가. 그 전 기록에는 값이 없다)
   const V=D.visits||[],wk=Date.now()-7*864e5,V7=V.filter(v=>new Date(v.at)>wk);
   $('#vToday').textContent=fmt(V.filter(v=>today(v.at)).length);$('#v7').textContent=fmt(V7.length);
