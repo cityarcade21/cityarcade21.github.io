@@ -237,3 +237,4 @@
 - (0.108) 도시 목록 hide:1(고르기 화면에서만 빼고 ?city=로 열림, 모뉴먼트 밸리 시험판)
 - (0.109) 케이 대사: 모뉴먼트 밸리 city_valley·vr_fuel·vr_gravel·vr_truck·vr_weed·vr_horse·vr_rocks 22줄 + 목소리 mp3(Kokoro af_bella)
 - (0.109) 모뉴먼트 밸리: 사막 Kay 대사(vr_*) 연결(city.js·extras.js)
+- Valley Road(모뉴먼트 밸리)를 도시 고르기에 BETA로 노출, 카드 사진 img/cities/valley.jpg(US-163, CC BY-SA 3.0) (모뉴먼트 밸리 세션).
