@@ -24,7 +24,7 @@
   - 시골다움: 걷는 사람 14명은 마을(crowd 반지름 420m) 길에만(`style.crowdOnly`, 엘 찰텐 세션이 넣은 것), 다른 차 14대(`style.cars`), 마을 밖 창고엔 상점 간판 없음(엔진 `b.noShop`)
   - 센 바람: 차 밀기는 엔진 표준 `style.windPush:1`(엘 찰텐과 같은 돌풍 모델, 2026-12-04 사용자 선택). 비크는 15m/s부터 90초마다 "STRONG WIND" 칸, 비가 바람 쪽으로 기움
   - 시골길 가로등 끄기(2026-12-04): 엔진 가로등 InstancedMesh 가운데 마을 중심 540m 밖 것을 `ruralLamps`가 크기 0으로(엔진은 안 고침). `window.__vik.lamps()`
-- 도시 고르기 카드(0.77): 국기 IS(엔진 FLAGS에 추가), 사진 img/cities/vik.jpg는 위키미디어 실제 사진(Víkurkirkja, CC BY-SA 4.0, 배포 세션이 0.78에 넣음. 비크 세션의 게임 화면 사진 대신)
+- 도시 고르기 카드(0.77): 국기 IS(엔진 FLAGS에 추가), 사진 img/cities/vik.jpg는 2026-12-04 사용자가 후보 10장 중 고른 눈 덮인 1번 순환도로(위키미디어, 퍼블릭 도메인, 비크 동쪽. 그 전엔 비크 교회 사진)
 - 공통 엔진 정리(PO 세션 docs/NATURE_PLAN.md, 브랜치 ccr-1c459944-q1natr): 새 공통 기능 엔진 연결은 만들지 않고 PO 세션에 알린다. CX.skyTweak은 나중에 CX.env(k,h)로 합칠 예정. 전망 자리 A안(카메라)은 공통 기능 11번
 - 엔진에서 함께 고친 것(다른 도시 화면은 그대로, smoke 5도시 통과): 도시 목록 `terrain:1`, 하늘 `CX.skyPaint`(없으면 `style.skyline`)·`k.sunX`·`CX.skyTweak`(`CX.skyHour`·`CX.env`는 엘 찰텐 세션과 같이 씀), 날씨 칸 `CX.wxExtra`, 비 기울기는 `style.windRain` 도시만, `style.miniPx`(미니맵 원본 배율, 비크 .3), `style.peds`(걷는 사람 수), 건물 `b.noShop`, XAPI에 `ENV`·`GROUND`·`camera`·`localHour`
   - 바람은 엘 찰텐 세션이 먼저 넣은 엔진 `ENV.wind={s:km/h,d:방위,g:돌풍}`을 쓴다(시험용 `?wind=76,270,100`). 비크는 m/s로 바꿔 보여 준다
