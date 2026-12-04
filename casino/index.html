@@ -83,6 +83,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d0a14;color:#fff;fon
 <div id="menu">
  <h1>CITY ARCADE CASINO</h1>
  <button class="big pink" id="resume">RESUME</button>
+ <button class="big dark" id="sndBtn">SOUND: ON</button>
  <a class="big dark" href="../">BACK TO CITY ARCADE</a>
 </div>
 
@@ -122,6 +123,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d0a14;color:#fff;fon
 <script src="../lib/three.min.js"></script>
 <script src="../lib/GLTFLoader.js"></script>
 <script src="meshopt_decoder.js"></script>
+<script src="sound.js?v=1"></script>
 <script>
 'use strict';
 // ---------- chips (saved in this browser) ----------
@@ -329,6 +331,14 @@ requestAnimationFrame(loop);
 
 $('menuBtn').onclick=()=>{paused=true;$('menu').style.display='flex'};
 $('resume').onclick=()=>{paused=false;$('menu').style.display='none'};
+// ---------- sound: lounge music + quiet crowd murmur (casino/sound.js), starts on the first tap ----------
+let AC=null,SND=null,soundOn=localStorage.getItem('ca-casino-sound')!=='off';
+function soundUI(){$('sndBtn').textContent='SOUND: '+(soundOn?'ON':'OFF')}soundUI();
+function soundStart(){if(!soundOn||SND||!window.CasinoSound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();SND=CasinoSound(AC,AC.destination,{style:'lounge',music:.5,crowd:.25});SND.start()}catch(e){}}
+function soundStop(){if(SND){SND.stop();SND=null}}
+addEventListener('pointerdown',soundStart);addEventListener('keydown',soundStart);
+$('sndBtn').onclick=e=>{e.stopPropagation();soundOn=!soundOn;localStorage.setItem('ca-casino-sound',soundOn?'on':'off');soundUI();if(soundOn)soundStart();else soundStop()};
+document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend();else if(soundOn)AC.resume()});
 $('sit').onclick=()=>openTable();
 addEventListener('keydown',e=>{if(e.code==='Enter'&&!tableOpen&&near&&near.open)openTable()});
 
