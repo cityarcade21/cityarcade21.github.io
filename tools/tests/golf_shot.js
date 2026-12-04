@@ -1,9 +1,9 @@
 // 골프(또는 다른 차) 시안용 그림 찍기. 게임 페이지를 열어 makeCar로 차만 따로 그린다.
 // 쓰는 법: node tools/tests/golf_shot.js <저장 폴더> [차 종류=golf] [주소=http://127.0.0.1:8802/] [배율=1]
-// 결과: <폴더>/<종류>_rear34.png, _rear.png, _side.png, _far.png(게임에서 보이는 거리)
+// 결과: <폴더>/<종류>_rear34.png, _rear.png, _side.png, _far.png(게임에서 보이는 거리), _front34.png, _front.png, _frontlow.png
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
 const out=process.argv[2]||'.',type=process.argv[3]||'golf',url=process.argv[4]||'http://127.0.0.1:8802/',scale=+(process.argv[5]||1);
-const VIEWS={rear34:{p:[2.6,1.5,-4.6],t:[0,.65,-1.2],f:30},rear:{p:[0,1.0,-5.6],t:[0,.7,-2],f:26},side:{p:[5.2,.95,-3.4],t:[0,.7,-1.6],f:22},far:{p:[1.5,3.2,-11],t:[0,.6,0],f:40}};
+const VIEWS={front34:{p:[2.6,1.4,4.9],t:[0,.6,1.3],f:30},front:{p:[0,.95,5.8],t:[0,.62,2],f:26},frontlow:{p:[1.2,.75,4.6],t:[.15,.6,2],f:26},rear34:{p:[2.6,1.5,-4.6],t:[0,.65,-1.2],f:30},rear:{p:[0,1.0,-5.6],t:[0,.7,-2],f:26},side:{p:[5.2,.95,-3.4],t:[0,.7,-1.6],f:22},far:{p:[1.5,3.2,-11],t:[0,.6,0],f:40}};
 (async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']}),pg=await b.newPage();
   pg.on('console',m=>{if(m.type()==='error')console.log('console',m.text().slice(0,200))});
   pg.on('pageerror',e=>console.log('Error',e.message));
