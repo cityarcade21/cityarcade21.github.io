@@ -6,8 +6,9 @@
 //      L/R:{c:[가슴 기준 손목 위치], d:[어깨에서 뻗는 방향(인물 기준)], r:뻗는 비율, k:둘 섞기(0=가슴 기준, 1=뻗기), e:[가슴 기준 팔꿈치 방향], u:[가슴 기준 손등 방향]},
 //      cam:{ty,cy,d,sx,sy,z}}
 // 뼈 방향 + 비틀림까지 정하기: d = 뼈가 향할 방향, up = 손등이 향할 방향(인물 기준). 손목·아래팔에 쓴다
-window.wdir2=(name,d,up,side)=>{const {BB,T,M,g2}=__S;const V=a=>new T.Vector3(a[0],a[1],a[2]);const bd=M.bones.find(x=>x.name===name);const bn=n=>V(M.bones.find(x=>x.name===n).head);
-  const r0=V(bd.tail).sub(V(bd.head)).normalize();const kn=bn('pinky_01_'+side).sub(bn('index_01_'+side)).normalize();
+// ax(선택): 뼈 방향 대신 d에 맞출 기준 뼈 이름. 손은 'middle_01'(가운뎃손가락 뿌리 마디)을 넣어 손목→마디 선을 d에 맞춘다(손 뼈 자체는 이 선에서 13도 어긋나 있다)
+window.wdir2=(name,d,up,side,ax)=>{const {BB,T,M,g2}=__S;const V=a=>new T.Vector3(a[0],a[1],a[2]);const bd=M.bones.find(x=>x.name===name);const bn=n=>V(M.bones.find(x=>x.name===n).head);
+  const r0=(ax?bn(ax+'_'+side):V(bd.tail)).sub(V(bd.head)).normalize();const kn=bn('pinky_01_'+side).sub(bn('index_01_'+side)).normalize();
   const u0=new T.Vector3().crossVectors(kn,r0).multiplyScalar(side=='l'?-1:1);u0.sub(r0.clone().multiplyScalar(u0.dot(r0))).normalize();
   const t=V(d).normalize(),u=V(up);u.sub(t.clone().multiplyScalar(u.dot(t))).normalize();
   const m0=new T.Matrix4().makeBasis(r0,u0,new T.Vector3().crossVectors(r0,u0)),m1=new T.Matrix4().makeBasis(t,u,new T.Vector3().crossVectors(t,u));
@@ -57,7 +58,7 @@ window.fight=(F,o)=>{const {BB,qa,T,M,g2}=__S;const V=(a)=>new T.Vector3(a[0],a[
     const pc=V(A.c).applyQuaternion(cq).add(co);const reach=(blen('upperarm_'+s)+blen('lowerarm_'+s))*(A.r||0.95);const pw=sh.clone().add(V(A.d||[0,0,1]).normalize().multiplyScalar(reach));
     const tgt=pc.lerp(pw,A.k||0);const pole=V(A.e||[0,-1,0]).applyQuaternion(cq);const dir=ik('upperarm_'+s,'lowerarm_'+s,tgt,pole);
     const up=V(A.u||[0,0,1]).applyQuaternion(cq);const fa=toL('hand_'+s).sub(toL('lowerarm_'+s));
-    {const bd=M.bones.find(x=>x.name==='lowerarm_'+s);const bn=n=>V(M.bones.find(x=>x.name===n).head);const r0=V(bd.tail).sub(V(bd.head)).normalize();const kn=bn('pinky_01_'+s).sub(bn('index_01_'+s)).normalize();const u0=new T.Vector3().crossVectors(kn,r0).multiplyScalar(s=='l'?-1:1);u0.sub(r0.clone().multiplyScalar(u0.dot(r0))).normalize();const uc=u0.applyQuaternion(relQ('lowerarm_'+s));const uh=uc.clone().add(up.clone().normalize());if(uh.length()>0.2)wdir2('lowerarm_'+s,fa.toArray(),uh.normalize().toArray(),s)}wdir2('hand_'+s,[dir.x,dir.y-0.1,dir.z],up.toArray(),s);fist(s,A.f)}
+    {const bd=M.bones.find(x=>x.name==='lowerarm_'+s);const bn=n=>V(M.bones.find(x=>x.name===n).head);const r0=V(bd.tail).sub(V(bd.head)).normalize();const kn=bn('pinky_01_'+s).sub(bn('index_01_'+s)).normalize();const u0=new T.Vector3().crossVectors(kn,r0).multiplyScalar(s=='l'?-1:1);u0.sub(r0.clone().multiplyScalar(u0.dot(r0))).normalize();const uc=u0.applyQuaternion(relQ('lowerarm_'+s));const uh=uc.clone().add(up.clone().normalize());if(uh.length()>0.2)wdir2('lowerarm_'+s,fa.toArray(),uh.normalize().toArray(),s)}wdir2('hand_'+s,fa.toArray(),up.toArray(),s,'middle_01');fist(s,A.f)}  // 손목 곧게(2026-12-04 사용자: 손목이 꺾여 있음): 손목→가운데 마디 선을 아래팔 방향에 맞춘다. 전에는 어깨→손목 방향(팔꿈치를 굽히면 아래팔과 다름)에 손 뼈를 맞추고 아래로 조금 숙여서 가드 때 40~50도 꺾였다. 확인: wristAng()
   g2.updateWorldMatrix(true,true);
   groundFrame(o,F.pad);
   // 5) 카메라: 첫 장의 가로 위치를 고정하고, 높이·거리·흔들림은 F.cam으로
@@ -142,3 +143,11 @@ window.bakeHands=()=>{const {BB,T,g2}=__S;const me=g2.children.find(x=>x.isSkinn
       acc.applyMatrix4(me.bindMatrixInverse).sub(hv).applyQuaternion(qi);rows.push([i,+acc.x.toFixed(5),+acc.y.toFixed(5),+acc.z.toFixed(5)])}
     out[s]=rows}
   console.log('LOGBAKE'+JSON.stringify(out))};
+// 손목 꺾임 재기(확인용): 아래팔 방향과 손목→가운데 마디 선의 차이. flex = 손바닥 쪽(+)·손등 쪽(-), ulnar = 새끼 쪽(+)·엄지 쪽(-). 기본 자세는 약 2, -6도
+window.wristAng=(tag)=>{const {BB,T}=__S;const out={};for(const s of ['l','r']){const W=n=>{const p=new T.Vector3();BB[n+'_'+s].getWorldPosition(p);return p};
+  const h=W('hand'),f=h.clone().sub(W('lowerarm')).normalize(),fw=W('middle_01').sub(h).normalize(),sd=W('pinky_01').sub(W('index_01')).normalize();
+  const up=new T.Vector3().crossVectors(sd,fw).multiplyScalar(s=='l'?-1:1).normalize();const sd2=new T.Vector3().crossVectors(fw,up).multiplyScalar(s=='l'?-1:1);
+  const D=x=>+(Math.asin(Math.max(-1,Math.min(1,x)))*180/Math.PI).toFixed(1);
+  const e=h.clone().sub(W('lowerarm')).normalize(),ua=W('lowerarm').sub(W('upperarm')).normalize();
+  out[s]={flex:D(f.dot(up)),ulnar:D(-f.dot(sd2)),elbow:+(Math.acos(e.dot(ua))*180/Math.PI).toFixed(0)}}
+  console.log('LOGW '+tag+' '+JSON.stringify(out))};
