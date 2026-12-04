@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>서울 한국 거리 시안</title>
+<style>
+body{margin:0;background:#1b1d22;color:#e8e8ea;font:15px/1.5 -apple-system,"Noto Sans KR",sans-serif}
+h1{font-size:18px;margin:16px}
+.row{display:flex;gap:16px;padding:12px 16px;flex-wrap:wrap}
+.cell{width:390px}
+.cap{font-size:14px;margin:8px 2px 0;color:#cfd2d8}
+.cap b{color:#ffd23f}
+svg{display:block;border-radius:22px;background:#000}
+svg text{font-family:"Noto Sans KR","Apple SD Gothic Neo",sans-serif}
+</style></head><body>
+<h1>서울 한국 거리 시안 (휴대폰 세로 390×844, 그림) · 간판은 한글만</h1>
+<div class="row"><div class="cell" id="f1"></div><div class="cell" id="f2"></div></div>
+<div class="row"><div class="cell" id="f3"></div><div class="cell" id="f4"></div></div>
+<div class="row"><div class="cell" id="f5"></div><div class="cell" id="f6"></div></div>
+<script>
+const W=390,H=844,HZ=380,F=300,CH=3;
+const X=(x,z)=>195+x*F/z, Y=(h,z)=>HZ+(CH-h)*F/z;
+const P=a=>a.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ');
+const poly=(pts,fill,ex='')=>`<polygon points="${P(pts)}" fill="${fill}" ${ex}/>`;
+const ground=(x0,x1,z0,z1,fill)=>poly([[X(x0,z0),Y(0,z0)],[X(x1,z0),Y(0,z0)],[X(x1,z1),Y(0,z1)],[X(x0,z1),Y(0,z1)]],fill);
+// 길과 나란한 면 (x 고정)
+const face=(x,z0,z1,h0,h1,fill,ex='')=>poly([[X(x,z0),Y(h0,z0)],[X(x,z1),Y(h0,z1)],[X(x,z1),Y(h1,z1)],[X(x,z0),Y(h1,z0)]],fill,ex);
+// 길 쪽을 보는 면 (z 고정)
+const front=(x0,x1,z,h0,h1,fill,ex='')=>poly([[X(x0,z),Y(h0,z)],[X(x1,z),Y(h0,z)],[X(x1,z),Y(h1,z)],[X(x0,z),Y(h1,z)]],fill,ex);
+// 길과 나란한 면 위 글자: 면의 세 모서리로 비틀어 붙인다 (지역 좌표 가로 100, 세로 30)
+function faceText(x,z0,z1,h0,h1,body){if(x>0)[z0,z1]=[z1,z0];   // 오른쪽 벽은 먼 쪽이 화면 왼쪽
+  const tl=[X(x,z0),Y(h1,z0)],tr=[X(x,z1),Y(h1,z1)],bl=[X(x,z0),Y(h0,z0)];
+  const a=(tr[0]-tl[0])/100,b=(tr[1]-tl[1])/100,c=(bl[0]-tl[0])/30,d=(bl[1]-tl[1])/30;
+  return `<g transform="matrix(${a},${b},${c},${d},${tl[0]},${tl[1]})">${body}</g>`}
+const t=(s,x,y,size,fill,w=900,ex='')=>`<text x="${x}" y="${y}" font-size="${size}" font-weight="${w}" fill="${fill}" text-anchor="middle" dominant-baseline="middle" ${ex}>${s}</text>`;
+function sign(x,z0,z1,h0,h1,bg,fg,s,size=20,ex=''){return face(x,z0,z1,h0,h1,bg,ex)+faceText(x,z0,z1,h0,h1,t(s,50,15.5,size,fg))}
+function wins(x,z0,z1,h0,h1,col,lit){let s='';for(let h=h0+.8;h<h1-1;h+=3.3)for(let z=z0+.8;z<z1-1.2;z+=2.4)s+=face(x,z,z+1.4,h,h+1.8,(Math.sin(h*7+z*3)>.3)?lit:col);return s}
+function base(night){let s=`<defs><linearGradient id="sk${night}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${night?'#090d24':'#7fb6e8'}"/><stop offset="1" stop-color="${night?'#3a2448':'#dbe9f4'}"/></linearGradient>
+  <filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+  s+=`<rect width="${W}" height="${H}" fill="url(#sk${night})"/><rect y="${HZ}" width="${W}" height="${H-HZ}" fill="${night?'#2a2630':'#8d8f95'}"/>`;
+  s+=ground(-7,7,1.6,400,night?'#24222a':'#3b3d43');
+  for(let z=3;z<400;z+=9)s+=ground(-.12,.12,z,z+4,'#f2f2f2');
+  for(const sx of[-3.5,3.5])for(let z=3;z<400;z+=9)s+=ground(sx-.08,sx+.08,z,z+3,'#ddd');
+  s+=ground(-11,-7,1.6,400,night?'#3a3542':'#a9abb0')+ground(7,11,1.6,400,night?'#3a3542':'#a9abb0');
+  return s}
+const hud=()=>`<rect x="12" y="44" width="120" height="34" rx="10" fill="#000a"/><text x="24" y="67" fill="#fff" font-size="15" font-weight="700">42 km/h</text>
+<circle cx="330" cy="100" r="48" fill="#111c" stroke="#fff6" stroke-width="2"/><circle cx="330" cy="100" r="4" fill="#ffd23f"/>`;
+const car=()=>`<path d="M150 790 L240 790 L262 838 L128 838 Z" fill="#1f8fd0"/><rect x="160" y="770" width="70" height="26" rx="8" fill="#2aa5e8"/><rect x="168" y="774" width="54" height="14" rx="4" fill="#223"/>`;
+function frame(id,svg,cap){document.getElementById(id).innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${svg}</svg><div class="cap">${cap}</div>`}
+
+// 상가 건물 한 채(길과 나란한 면): 1층 상점 + 층마다 꽉 찬 간판 + 창문 선팅 + 돌출간판
+const SHOP=[['#e8402a','#fff','치킨'],['#1f5fbf','#fff','24시 편의점'],['#f2c230','#222','김밥'],['#14945a','#fff','약국'],['#e83e8c','#fff','떡볶이'],['#101014','#ffd23f','PC방'],['#ff7a1a','#fff','고깃집'],['#7b2fbf','#fff','코인노래방']];
+const UP=[['#ffffff','#1e4fd0','영어학원'],['#ffffff','#14945a','치과의원'],['#1f5fbf','#fff','수학전문학원'],['#e8402a','#fff','필라테스'],['#ffffff','#d7262e','내과'],['#14945a','#fff','한의원'],['#101014','#ffd23f','당구장'],['#ffffff','#222','부동산'],['#f2c230','#222','스터디카페'],['#e83e8c','#fff','피부과'],['#0aa5b8','#fff','안경'],['#ff7a1a','#fff','호프']];
+let ui=0,si=0;
+function mall(side,z0,z1,fl,col,opt={}){const x=side*11,h=fl*3.3+.6;let s=face(x,z0,z1,0,h,col);
+  s+=sign(x+side*-.03,z0+.3,z1-.3,3,4.3,...SHOP[si++%SHOP.length],22);
+  for(let k=1;k<fl;k++){const y=k*3.3+.9;
+    if(opt.dense!==false){const c=UP[ui++%UP.length];s+=sign(x+side*-.04,z0+.2,z1-.2,y,y+1.25,...c,19)}
+    s+=face(x+side*-.02,z0+.6,z1-.6,y+1.4,y+2.9,'#2c3a48');                      // 창문 띠
+    if(opt.film!==false){const c=UP[ui++%UP.length];s+=faceText(x+side*-.03,z0+.8,z1-.8,y+1.5,y+2.8,t(c[2]+' · 상담환영',50,15.5,13,c[1]==='#fff'?'#ffe9a8':c[1],800))}
+    if(opt.ac)s+=face(x+side*-.05,z1-2.2,z1-1.2,y+.2,y+1,'#cfd3d6');}
+  if(opt.blade){const bz=z0+1,bx0=x,bx1=x+side*-1.3;s+=poly([[X(bx0,bz),Y(fl*3.3-1,bz)],[X(bx1,bz),Y(fl*3.3-1,bz)],[X(bx1,bz),Y(5,bz)],[X(bx0,bz),Y(5,bz)]],opt.blade[0]);
+    const cx=(X(bx0,bz)+X(bx1,bz))/2,top=Y(fl*3.3-1,bz),bot=Y(5,bz),n=[...opt.blade[2]].length;[...opt.blade[2]].forEach((ch,i)=>s+=t(ch,cx,top+(bot-top)*(i+.5)/n,Math.min(18,(bot-top)/n*.8),opt.blade[1]))}
+  return s}
+// 아파트 판상형: 길에서 물러난 x에서, 옆벽(z 고정 면)에 동 번호
+function apt(side,x0,x1,z0,z1,h,name,num){let s='';const xa=side*x0,xb=side*x1;
+  s+=face(xa,z0,z1,0,h,'#eef0ee');for(let y=3;y<h-2;y+=2.9){s+=face(xa+side*-.02,z0,z1,y,y+.35,'#b9c0c6');s+=face(xa+side*-.02,z0+1,z1-1,y+.5,y+2.2,'#8fa6b8')}
+  s+=front(Math.min(xa,xb),Math.max(xa,xb),z0,0,h,'#f6f7f5');
+  const cx=(X(xa,z0)+X(xb,z0))/2,ty=Y(h-4,z0),wpx=Math.abs(X(xb,z0)-X(xa,z0));
+  s+=t(num,cx,ty+wpx*.18,wpx*.42,'#2f5f9f')+t(name,cx,ty-wpx*.06,wpx*.15,'#2f5f9f',800);
+  s+=face(xa,z0,z1,h-3.2,h-.4,'#eef0ee')+faceText(xa+side*-.03,z0+2,z1-2,h-3,h-.6,t(name,50,15.5,24,'#2f5f9f',900));
+  return s}
+
+// ---------- 1. 지금 ----------
+{let s=base(0);
+ const EN=[['#ff5a5a','DENTAL CLINIC'],['#45c4ff','PILATES'],['#ffd23f','KARAOKE'],['#7cff8a','PC BANG'],['#ff8ad8','ENGLISH ACADEMY']];
+ for(const[sd,z0,z1,h]of[[-1,40,70,40],[-1,20,38,18],[1,22,40,15],[1,44,80,46]]){const x=sd*11;s+=face(x,z0,z1,0,h,'#9aa0aa');
+   for(let y=1.2,i=0;y<h-1;y+=3.3,i++)s+=face(x+sd*-.02,z0+.6,z1-.6,y+1.4,y+2.6,'#53606e');
+   s+=sign(x+sd*-.03,z0+.3,z1-.3,3,4.3,'#1f5fbf','#fff','CONVENIENCE',14);
+   if(h<35)for(let y=5.4,i=0;y<h-2;y+=3.4,i++){const c=EN[(i+z0)%5];s+=sign(x+sd*-.04,z0+2,z1-2,y,y+1.25,c[0],'#111',c[1],13)}}
+ s+=hud()+car();
+ frame('f1',s,'<b>1. 지금</b>: 회색 상자 건물에 영어 위층 간판(DENTAL CLINIC 등). 아파트·업무용 빌딩·상가가 모두 같은 회색 상자예요.')}
+
+// ---------- 2. 아파트 ----------
+{let s=base(0);
+ s+=apt(-1,18,34,70,130,46,'새솔마을','101');s+=apt(1,18,34,90,150,52,'새솔마을','102');
+ s+=face(-11,10,70,0,1.4,'#9a9a9a')+face(11,10,90,0,1.4,'#9a9a9a');   // 단지 담장
+ for(const[x,z]of[[-12.5,16],[-12.5,26],[-12.5,36],[12.5,20],[12.5,32],[12.5,44]]){const s1=F/z;s+=`<rect x="${X(x,z)-.15*s1}" y="${Y(3.2,z)}" width="${.3*s1}" height="${3.2*s1}" fill="#5a3d26"/><circle cx="${X(x,z)}" cy="${Y(4.4,z)}" r="${1.7*s1}" fill="#2f6b34"/>`}
+ s+=hud()+car();
+ frame('f2',s,'<b>2. 아파트</b>: 흰 판상형 동, 베란다 줄무늬, 옆벽에 큰 동 번호(101)와 단지 이름, 옥상 테두리에 단지 이름, 단지 담장과 나무. 단지 이름은 지어낸 이름(실제 브랜드 이름은 안 씀). 아파트 자리는 OSM 건물 종류(apartments)로 고름.')}
+
+// ---------- 3. 업무용 고층 ----------
+{let s=base(0);
+ const tower=(sd,z0,z1,h,glass,name)=>{const x=sd*11;let q=face(x,z0,z1,0,h,glass);
+   for(let y=4;y<h;y+=3.6)q+=face(x+sd*-.02,z0,z1,y,y+.25,'#c8dcea');for(let z=z0+3;z<z1;z+=3)q+=poly([[X(x,z),Y(4,z)],[X(x,z),Y(h,z)]],'none',`stroke="#a9c6dc" stroke-width="${Math.max(.4,30/z)}"`)+`<line x1="${X(x,z)}" y1="${Y(4,z)}" x2="${X(x,z)}" y2="${Y(h,z)}" stroke="#bcd3e4" stroke-width="${Math.max(.4,25/z)}"/>`;
+   q+=face(x,z0,z1,0,4,'#3a4048')+face(x+sd*-.03,z0+2,z1-2,1,3.2,'#ffe9b0','opacity=".7"');
+   q+=face(x+sd*1.5,z0+4,z1-4,h,h+5,'#1b2633')+faceText(x+sd*1.47,z0+4,z1-4,h+.3,h+4.7,t(name,50,15.5,24,'#ffffff',900));return q};
+ s+=tower(-1,60,110,62,'#4f86b0','다온타워');s+=tower(1,50,80,44,'#5f9bc0','한결빌딩');s+=tower(1,90,140,85,'#3d6f99','누리파이낸스');
+ s+=mall(-1,14,56,4,'#a59d92',{film:false});
+ s+=hud()+car();
+ frame('f3',s,'<b>3. 업무용 고층(강남대로·테헤란로)</b>: 푸른 유리벽, 가로 띠와 세로 기둥선, 1층 로비 불빛, 옥상에 회사 이름 상자(지어낸 한글 이름). 높이 40m 넘는 큰길가 건물에 씀.')}
+
+// ---------- 4. 상가 간판(낮) ----------
+{let s=base(0);
+ s+=mall(-1,10,26,5,'#b3aaa0',{blade:['#d7262e','#fff','노래연습장'],ac:1});s+=mall(-1,27,44,4,'#9fa4aa',{});s+=mall(-1,45,66,6,'#a8a094',{blade:['#1f5fbf','#fff','모텔'],ac:1});
+ s+=mall(1,12,28,4,'#a59d92',{blade:['#14945a','#fff','치과'],ac:1});s+=mall(1,29,50,5,'#b6ada2',{});s+=mall(1,51,70,3,'#9a9fa6',{});
+ s+=hud()+car();
+ frame('f4',s,'<b>4. 상가 간판(낮)</b>: 1층 한글 상점 간판(치킨·편의점·김밥·약국), 2층부터 층마다 꽉 찬 한글 간판(영어학원·치과의원·필라테스), 창문에 글자 선팅, 길 쪽 세로 돌출간판(노래연습장·모텔·치과), 벽의 에어컨 실외기.')}
+
+// ---------- 5. 밤 풍경 ----------
+{let s=base(1);
+ const nmall=(sd,z0,z1,fl,blade,cross)=>{const x=sd*11,h=fl*3.3+.6;let q=face(x,z0,z1,0,h,'#2a2833');
+   q+=sign(x+sd*-.03,z0+.3,z1-.3,3,4.3,...SHOP[si++%SHOP.length],22,'filter="url(#gl)"');
+   for(let k=1;k<fl;k++){const y=k*3.3+.9,c=UP[ui++%UP.length];q+=sign(x+sd*-.04,z0+.2,z1-.2,y,y+1.25,c[0]==='#ffffff'?'#fffbe8':c[0],c[1],c[2],19,'filter="url(#gl)"');q+=face(x+sd*-.02,z0+.6,z1-.6,y+1.4,y+2.9,'#4a5a70');q+=face(x+sd*-.05,z1-2.2,z1-1.2,y+.2,y+1,'#8a8e92')}
+   if(blade){const bz=z0+1,b1=x+sd*-1.3;q+=poly([[X(x,bz),Y(h-1,bz)],[X(b1,bz),Y(h-1,bz)],[X(b1,bz),Y(5,bz)],[X(x,bz),Y(5,bz)]],blade[0],'filter="url(#gl)"');
+     const cx=(X(x,bz)+X(b1,bz))/2,top=Y(h-1,bz),bot=Y(5,bz),n=[...blade[2]].length;[...blade[2]].forEach((ch,i)=>q+=t(ch,cx,top+(bot-top)*(i+.5)/n,Math.min(18,(bot-top)/n*.8),blade[1]))}
+   if(cross){const cz=(z0+z1)/2,cx=x+sd*-3,top=h+7,s1=F/cz;q+=`<g filter="url(#gl)"><rect x="${X(cx,cz)-.25*s1}" y="${Y(top,cz)}" width="${.5*s1}" height="${7*s1}" fill="#ff2a3a"/><rect x="${X(cx,cz)-1.6*s1}" y="${Y(top-1.8,cz)}" width="${3.2*s1}" height="${.5*s1}" fill="#ff2a3a"/></g>`+`<line x1="${X(cx,cz)}" y1="${Y(h,cz)}" x2="${X(cx,cz)}" y2="${Y(top-7,cz)}" stroke="#555" stroke-width="2"/>`}
+   return q};
+ s+=nmall(-1,10,26,5,['#ff2a6a','#fff','노래방'],0);s+=nmall(-1,27,46,4,null,1);s+=nmall(-1,47,70,6,['#2a7dff','#fff','모텔'],1);
+ s+=nmall(1,12,30,4,['#14c45a','#fff','PC방'],0);s+=nmall(1,31,52,5,null,1);s+=nmall(1,53,75,3,['#ff8a1a','#fff','호프'],0);
+ for(const[x,z]of[[-30,140],[25,160],[-50,200],[40,220]]){const s1=F/z;s+=`<g filter="url(#gl)"><rect x="${X(x,z)-.25*s1}" y="${Y(40,z)}" width="${.5*s1}" height="${7*s1}" fill="#ff2a3a"/><rect x="${X(x,z)-1.6*s1}" y="${Y(38.2,z)}" width="${3.2*s1}" height="${.5*s1}" fill="#ff2a3a"/></g>`}
+ s+=hud()+car();
+ frame('f5',s,'<b>5. 밤 풍경</b>: 한글 간판이 모두 불이 켜지고(빛 번짐), 돌출 네온(노래방·모텔·PC방), 옥상마다 빨간 네온 십자가가 멀리까지 보임, 벽의 실외기.')}
+
+// ---------- 6. 상가 건물 정면(가까이) ----------
+{let s=`<rect width="${W}" height="${H}" fill="#cfd8e2"/><rect y="760" width="${W}" height="84" fill="#a9abb0"/>`;
+ const bx=40,bw=310,top=130,fh=105;s+=`<rect x="${bx}" y="${top}" width="${bw}" height="630" fill="#b3aaa0"/>`;
+ const rows=[[['#ffffff','#1e4fd0','영어학원'],['#ffffff','#14945a','치과의원']],[['#e8402a','#fff','필라테스']],[['#1f5fbf','#fff','수학전문학원'],['#f2c230','#222','스터디카페']],[['#101014','#ffd23f','당구장']],[['#14945a','#fff','한의원'],['#ffffff','#222','부동산']]];
+ rows.forEach((r,i)=>{const y=top+18+i*fh;let x=bx+8;const w=(bw-16-(r.length-1)*6)/r.length;
+   r.forEach(([bg,fg,tx],j)=>{const ww=j===r.length-1?w-34:w;s+=`<rect x="${x}" y="${y}" width="${w}" height="36" fill="${bg}" stroke="#0002"/>`+t(tx,x+w/2,y+19,Math.min(26,w/tx.length*.9),fg);
+     s+=`<rect x="${x}" y="${y+42}" width="${ww}" height="50" fill="#2c3a48"/>`+t(tx+' 상담환영',x+ww/2,y+68,Math.min(15,ww/(tx.length+5)*.95),'#ffe9a8',700);x+=w+6});
+   s+=`<rect x="${bx+bw-34}" y="${y+48}" width="26" height="20" fill="#d8dcdf" stroke="#999"/>`});
+ s+=`<rect x="${bx}" y="${top+5*fh+20}" width="${bw}" height="44" fill="#e8402a"/>`+t('치킨 · 맥주',bx+bw/2,top+5*fh+43,26,'#fff');
+ s+=`<rect x="${bx+6}" y="${top+5*fh+68}" width="${bw-12}" height="55" fill="#ffe9b0" opacity=".85"/>`;
+ s+=`<rect x="${bx-26}" y="${top+40}" width="30" height="280" fill="#d7262e"/>`;[...'노래연습장'].forEach((ch,i)=>s+=t(ch,bx-11,top+40+28+i*56,24,'#fff'));
+ frame('f6',s,'<b>6. 상가 건물 정면(가까이)</b>: 층마다 간판 줄 + 그 아래 창문 선팅 글자("상담환영"), 오른쪽 실외기, 왼쪽 세로 돌출간판. 간판 한글 글꼴은 휴대폰 기본 한글 글꼴을 씀.')}
+</script>
+</body></html>
