@@ -92,7 +92,7 @@ function makeBody(P){const g=new THREE.Group();const {z0,z1,zF,zR,R}=P;const ak=
   const top=curve(P.top),bot0=curve(P.bot),bot=z=>arch(z,bot0(z)),w=curve(P.w),n=curve(P.n);
   const body=new THREE.Mesh(loft({z0,z1,top,bot,w,n,nTop:P.nTop||5}),P.mat||MAT.paint);g.add(body);
   for(const zw of [zF,zR])for(const s of [-1,1])cyl(g,MAT.black,R+ak*.8,R+ak*.8,.3,s*(w(zw)-.18),R+.02,zw,0,0,Math.PI/2);
-  return {g,top,w}}
+  return {g,top,w,bot,n,nTop:P.nTop||5}}
 function cockpit(g,top,zc,len,wd,o={}){const y=top(zc);
   const tub=new THREE.Mesh(new THREE.BoxGeometry(wd,.05,len),MAT.black);tub.position.set(0,y+.005,zc);g.add(tub);
   const sm=o.seat||MAT.seat,sy=y-(o.sink??.42),sz=zc-len*.12;
@@ -105,10 +105,10 @@ function wheels(g,zF,zR,x,R,wd,o){for(const s of [-1,1])for(const zw of [zF,zR])
 
 // 6 벤츠 E클래스 카브리올레 닮은 4인승 (로고·상표 글자 없음)
 function eclass(o={}){const z0=-2.42,z1=2.42,zF=1.5,zR=-1.37,R=.37;const PM=MAT.paintW;
-  const {g,top,w}=makeBody({z0,z1,zF,zR,R,mat:PM,
-    top:[[z0,.92],[-2.33,1.0],[-1.9,1.03],[-1.2,1.0],[.7,.98],[1.6,.9],[2.2,.76],[z1,.66]],
-    bot:[[z0,.36],[-2.15,.24],[2.15,.24],[z1,.32]],w:[[z0,.8],[-2.1,.93],[-1.4,.96],[0,.93],[1.5,.95],[2.2,.86],[z1,.7]],
-    n:[[z0,3.8],[-2.1,4],[2.1,4],[z1,3.1]],nTop:4.6,ak:.1});
+  const {g,top,w,bot,n,nTop}=makeBody({z0,z1,zF,zR,R,mat:PM,
+    top:[[z0,.92],[-2.33,1.0],[-1.9,1.03],[-1.2,1.0],[.7,.98],[1.6,.9],[2.15,.8],[2.34,.72],[z1,.62]],
+    bot:[[z0,.36],[-2.15,.24],[2.15,.24],[z1,.3]],w:[[z0,.8],[-2.1,.93],[-1.4,.96],[0,.93],[1.5,.95],[2.15,.9],[2.32,.84],[z1,.76]],
+    n:[[z0,3.8],[-2.1,4],[2.1,4],[z1,4.2]],nTop:4.6,ak:.1});
   const st=o.amg?MAT.seat:MAT.saddle,y=top(-.4);
   // 4인승 실내
   const tub=new THREE.Mesh(new THREE.BoxGeometry(1.5,.05,2.1),MAT.black);tub.position.set(0,y+.005,-.4);g.add(tub);
@@ -122,17 +122,31 @@ function eclass(o={}){const z0=-2.42,z1=2.42,zF=1.5,zR=-1.37,R=.37;const PM=MAT.
   mirrors(g,top,.55,.98,PM);for(const s of [-1,1])box(g,MAT.head,.02,.02,.08,s*1.03,top(.55)+.06,.56);
   // 보닛 두 줄 돌기
   const sl=Math.atan(-(top(1.7)-top(1.3))/.4);for(const s of [-1,1])box(g,PM,.06,.03,1.0,s*.3,top(1.5)+.005,1.5,sl);
-  // 앞: 사다리꼴 그릴 + 가는 앞등과 눈썹 주간등
-  const gy=.47,gz=z1+.01;
-  box(g,MAT.rim,.6,.29,.05,0,gy,gz-.01);box(g,MAT.gloss,.52,.23,.06,0,gy,gz);
-  if(o.amg){for(let i=0;i<7;i++)for(let j=0;j<4;j++)box(g,MAT.rim,.04,.04,.04,-.21+i*.07,gy-.09+j*.06,gz+.04);box(g,MAT.rim,.5,.035,.04,0,gy+.01,gz+.045)}
-  else for(const dy of [-.055,.055])box(g,MAT.rim,.5,.045,.05,0,gy+dy,gz+.04);
-  cyl(g,MAT.gloss,.07,.07,.03,0,gy,gz+.05,Math.PI/2);   // 가운데 빈 동그라미(상표 없음)
-  for(const s of [-1,1]){const zh=2.12,sl2=Math.atan(-(top(zh+.1)-top(zh-.1))/.2);
-    box(g,MAT.gloss,.3,.12,.08,s*.47,.58,z1-.0,0,s*.35,0);box(g,MAT.head,.26,.022,.02,s*.47,.625,z1+.045,0,s*.35,0);for(const dx of [-.06,.06])box(g,MAT.head,.07,.05,.02,s*.47+dx,.57,z1+.045-s*dx*.35,0,s*.35,0)}
-  if(o.amg){for(const s of [-1,1]){box(g,MAT.gloss,.36,.16,.06,s*.55,.33,z1-.1,0,s*.3);for(const dy of [-.04,.04])box(g,MAT.chrome,.32,.02,.03,s*.55,.33+dy,z1-.07,0,s*.3)}box(g,MAT.gloss,.6,.08,.05,0,.3,z1-.04)}
-  else{box(g,MAT.gloss,.9,.07,.05,0,.3,z1-.05);for(const s of [-1,1])box(g,MAT.chrome,.22,.02,.03,s*.5,.36,z1-.08,0,s*.3)}
-  box(g,MAT.black,1.2,.07,.14,0,.27,z1-.1);
+  // 앞(2026-12-04 개선): 곡면 위 자리 = surf(z,y)
+  const surf=(z,y)=>{const t=top(z),b=bot(z),c=(t+b)/2,h=(t-b)/2,v=(y-c)/h;if(Math.abs(v)>=1)return 0;const e=v>0?nTop:n(z);return w(z)*Math.pow(1-Math.pow(Math.abs(v),e),1/n(z))};
+  // 그릴: 위가 좁은 사다리꼴 + 크롬 테
+  const trap=(wb,wt,h,d,m,y,z)=>{const sh=new THREE.Shape();sh.moveTo(-wb/2,-h/2);sh.lineTo(wb/2,-h/2);sh.lineTo(wt/2,h/2);sh.lineTo(-wt/2,h/2);sh.closePath();
+    const o2=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:d,bevelEnabled:false}),m);o2.position.set(0,y,z);o2.castShadow=true;g.add(o2);return o2};
+  const gy=.44,gz=z1-.02;
+  trap(.74,.62,.27,.06,MAT.rim,gy,gz);trap(.68,.57,.22,.075,MAT.gloss,gy,gz);
+  if(o.amg){for(let i=0;i<10;i++)for(let j=0;j<4;j++){const yy=gy-.08+j*.053,ww=lerp(.6,.5,j/3);box(g,MAT.rim,.028,.028,.02,-ww/2+.03+i*(ww-.06)/9,yy,gz+.085,0,0,Math.PI/4)}
+    box(g,MAT.rim,.62,.03,.02,0,gy,gz+.09)}
+  else for(const dy of [-.045,.045])box(g,MAT.rim,lerp(.64,.56,(dy+.11)/.22),.035,.02,0,gy+dy,gz+.085);
+  // 앞등: 보닛 끝을 따라 앞면에서 옆 펜더까지 감기는 가는 등 + 눈썹 주간등 + 등 두 개
+  const yl=z=>top(z)-.085;
+  for(const s of [-1,1]){const zs=[];for(let k=0;k<=22;k++)zs.push(lerp(2.0,z1-.012,k/22));
+    for(let k=0;k<22;k++){const za=zs[k],zb=zs[k+1],ya=yl(za),yb=yl(zb),xa=surf(za,ya),xb=surf(zb,yb),ang=Math.atan2(xb-xa,zb-za),xm=(xa+xb)/2,L=Math.hypot(xb-xa,zb-za)+.012,ym=(ya+yb)/2;
+      box(g,MAT.gloss,.022,.09,L,s*(xm+.003),ym,(za+zb)/2,0,s*ang,0);box(g,MAT.head,.012,.014,L,s*(xm+.014),ym+.032,(za+zb)/2,0,s*ang,0)}
+    const ye=yl(z1),xe=surf(z1-.012,ye)-.01;
+    box(g,MAT.gloss,xe-.38,.09,.022,s*(.38+xe)/2,ye,z1+.002);box(g,MAT.head,xe-.4,.014,.012,s*(.39+xe)/2,ye+.032,z1+.014);
+    for(const dx of [.45,.56])cyl(g,MAT.head,.03,.03,.015,s*dx,ye-.008,z1+.014,Math.PI/2)}
+  // 범퍼: 가운데 아래 흡기구, 양쪽 흡기구
+  if(o.amg){for(const s of [-1,1]){const sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(.26,0);sh.lineTo(.3,.15);sh.lineTo(.04,.12);sh.closePath();const m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.03,bevelEnabled:false}),MAT.gloss);m.position.set(s>0?.38:-.38,.28,z1-.01);m.scale.x=s;g.add(m);
+      for(const dy of [.05,.09])box(g,MAT.rim,.25,.015,.015,s*.53,.28+dy,z1+.025)}
+    box(g,MAT.gloss,.62,.07,.03,0,.3,z1-.0);box(g,MAT.rim,.64,.015,.02,0,.265,z1+.02)}
+  else{box(g,MAT.gloss,.7,.07,.03,0,.31,z1-.0);box(g,MAT.chrome,.66,.014,.02,0,.33,z1+.02);
+    for(const s of [-1,1]){box(g,MAT.gloss,.16,.07,.03,s*.58,.34,z1-.0);box(g,MAT.chrome,.16,.014,.02,s*.58,.375,z1+.02)}}
+  box(g,MAT.black,1.2,.06,.14,0,.26,z1-.1);
   // 뒤: 가로로 길고 가는 등(옆으로 감김) + 가운데 크롬 줄, 범퍼 크롬 배기구
   for(const s of [-1,1]){box(g,MAT.red,.46,.06,.03,s*.48,.82,z0-.01,0,s*.1);box(g,MAT.redDark,.46,.03,.03,s*.48,.775,z0-.01,0,s*.1)}
   box(g,MAT.chrome,.5,.022,.03,0,.8,z0-.012);box(g,MAT.plate,.46,.13,.02,0,.62,z0-.012);
@@ -164,11 +178,17 @@ let h='';
 h+=`<div class="page" id="p1"><h1>벤츠 E클래스 컨버터블 흰색 <span style="font-size:12px;color:#9fb0cc">(시안)</span></h1><p class="sub">게임과 같은 3D. 로고·상표 글자 없음. 큰 그림은 달릴 때 보이는 각도.</p>`;
 V.forEach((v,i)=>{h+=`<div class="card"><div class="t"><b>${v.n}</b>${v.name}</div><canvas id="a${i}"></canvas><div class="row"><canvas id="b${i}"></canvas><canvas id="c${i}"></canvas></div><div class="d">${v.d} <span class="g">＋ ${v.g}</span> <span class="r">－ ${v.r}</span></div></div>`});
 h+='</div>';
+h+=`<div class="page" id="p2"><h1>앞모습 크게 <span style="font-size:12px;color:#9fb0cc">(2/2)</span></h1><p class="sub">앞등이 보닛 끝을 따라 옆 펜더까지 감기고, 위가 좁은 사다리꼴 그릴. 가운데 상표 자리는 비움.</p>`;
+V.forEach((v,i)=>{h+=`<div class="card"><div class="t"><b>${v.n}</b>${v.name}</div><canvas id="f${i}"></canvas><div class="row"><canvas id="g${i}"></canvas><canvas id="k${i}"></canvas></div></div>`});
+h+='</div>';
 document.getElementById('out').innerHTML=h;
 V.forEach((v,i)=>{const car=v.mk(),sc=makeScene(car);
   shot(sc,document.getElementById('a'+i),346,176,[-1.9,2.3,-6.1],[0,.7,.2],34);
   shot(sc,document.getElementById('b'+i),170,104,[3.8,1.4,4.8],[0,.6,.1],32);
-  shot(sc,document.getElementById('c'+i),170,104,[6.6,1.0,0],[0,.6,0],34)});
+  shot(sc,document.getElementById('c'+i),170,104,[6.6,1.0,0],[0,.6,0],34);
+  shot(sc,document.getElementById('f'+i),346,190,[2.3,1.15,5.2],[0,.5,1.6],30);
+  shot(sc,document.getElementById('g'+i),170,110,[0,.75,6.2],[0,.5,1.8],26);
+  shot(sc,document.getElementById('k'+i),170,110,[-1.6,2.2,4.6],[0,.6,1.6],30)});
 window.__done=true;
 </script>
 </body></html>
