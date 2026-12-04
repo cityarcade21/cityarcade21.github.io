@@ -3560,7 +3560,7 @@ $('#b-reset').addEventListener('click',()=>{if(running&&!onFoot)resetPlayer()});
 $('#b-foot').addEventListener('click',toggleFoot);
 $('#resume').addEventListener('click',togglePause);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&!paused)togglePause()});
-function togglePause(){if(!running||gameIsOff)return;paused=!paused;$('#paused').hidden=!paused;if(paused){$('#pmMain').hidden=false;$('#pmAsk').hidden=true;$('#pmSound').textContent='Sound: '+(muted?'Off':'On')}if(AC){paused?AC.suspend():AC.resume()}}
+function togglePause(){if(!running||gameIsOff)return;paused=!paused;$('#paused').hidden=!paused;if(paused){$('#pmMain').hidden=false;$('#pmAsk').hidden=true;$('#pmSound').textContent='Sound: '+(muted?'Off':'On')}if(AC){paused?AC.suspend():AC.resume()}if(!paused)goFullscreen()}   // 다시 시작하면 풀린 전체 화면을 다시 켠다(앱 전환·뒤로 가기·Esc로 풀림, 2026-12-04 사용자 요청)
 // Game off(2026-12-03 사용자 요청: 첫 화면이 아니라 끄기). 웹페이지는 스스로 탭을 닫을 수 없는 경우가 많아, 닫기를 시도하고 안 닫히면 소리·그리기를 모두 멈춘 검은 화면으로
 let gameIsOff=false;
 function gameOff(){try{saveTrip()}catch(e){}gameIsOff=true;running=false;paused=false;$('#paused').hidden=true;$('#howPanel').hidden=true;
