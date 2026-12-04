@@ -3440,7 +3440,8 @@ function updatePickups(dt){
   for(let k=pickups.length-1;k>=0;k--){const p=pickups[k];p.t+=dt;p.holder.rotation.y=p.t*2.2;p.holder.position.y=1.5+Math.sin(p.t*2.6)*.22;p.ring.scale.setScalar(1+Math.sin(p.t*3)*.08);
     if(!onFoot&&Math.hypot(p.x-player.x,p.z-player.z)<3.1){
       scene.remove(p.holder,p.ring);pickups.splice(k,1);
-      if(nitro<3){nitro++;toast('Booster +1',`${nitro} stored · press SHIFT to use`)}else{boost=1;toast('Boosters full','Gauge refilled')}
+      const fu=FUEL&&FUEL.v<100?Math.min(10,100-FUEL.v):0;if(fu){FUEL.v+=fu;if(FUEL.v>0)FUEL.out=false}const ft=fu?` · fuel +${Math.round(fu)}%`:'';   // 부스터 통을 먹으면 기름도 10%(2026-12-04 사용자 요청)
+      if(nitro<3){nitro++;toast('Booster +1',`${nitro} stored · press SHIFT to use${ft}`)}else{boost=1;toast('Boosters full','Gauge refilled'+ft)}
       sfx('pick');setTimeout(()=>spawnPickup(false),9000)}
   }
   // 부스트 불꽃
