@@ -24,7 +24,7 @@ const W=+Q.get('w')||390,H=+Q.get('h')||744;
  const bones=[],BB={};for(const bd of M.bones){const bn=new T.Bone();bn.name=bd.name;const ph=bd.parent?M.bones.find(x=>x.name===bd.parent).head:[0,0,0];
   bn.position.set(bd.head[0]-ph[0],bd.head[1]-ph[1],bd.head[2]-ph[2]);if(bd.parent)BB[bd.parent].add(bn);else g2.add(bn);BB[bd.name]=bn;bones.push(bn)}
  g2.updateWorldMatrix(true,true);const skel=new T.Skeleton(bones);const L=new T.TextureLoader();
- for(const [m,d] of list){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(m.pos.flat(),3));g.setAttribute('uv',new T.Float32BufferAttribute(m.uv.flat(),2));g.setIndex(m.idx);
+ let li_=0;for(const [m,d] of list){const isO=li_++>=M.meshes.length;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(m.pos.flat(),3));g.setAttribute('uv',new T.Float32BufferAttribute(m.uv.flat(),2));g.setIndex(m.idx);
   if(m.n)g.setAttribute('normal',new T.Float32BufferAttribute(m.n,3));else g.computeVertexNormals();
   g.setAttribute('skinIndex',new T.Uint16BufferAttribute(m.skinIndex,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(m.skinWeight,4));
   const t=await new Promise((res,rej)=>{const x=L.load(d+m.tex,()=>res(x),undefined,rej)});t.encoding=T.sRGBEncoding;t.anisotropy=4;
@@ -35,7 +35,7 @@ const W=+Q.get('w')||390,H=+Q.get('h')||744;
   if(m.name=='earrings'){mat.metalness=0.4;mat.roughness=0.28;mat.emissive=new T.Color(0x2a1d05)}
   if(m.emit){mat.emissive=new T.Color(m.emit);mat.emissiveMap=t}
   if(m.col){const c=[];for(const v of m.col)c.push(v,v,v);g.setAttribute('color',new T.Float32BufferAttribute(c,3));mat.vertexColors=true}
-  const add=(mt,ord)=>{const me=new T.SkinnedMesh(g,mt);me.frustumCulled=false;me.renderOrder=ord;g2.add(me);me.updateMatrixWorld(true);me.bind(skel,me.matrixWorld)};
+  const add=(mt,ord)=>{const me=new T.SkinnedMesh(g,mt);me.frustumCulled=false;me.renderOrder=ord;g2.add(me);const r0=g2.rotation.y;if(isO&&Q.get('rotbind')){g2.rotation.y=+Q.get('rotbind')*Math.PI/180;g2.updateMatrixWorld(true)}me.updateMatrixWorld(true);me.bind(skel,me.matrixWorld);g2.rotation.y=r0;g2.updateMatrixWorld(true)};   // rotbind: 돌아간 상태에서 옷을 붙이면 어긋나는지 시험
   if(m.name=='hair'){mat.roughness=0.42;mat.transparent=false;mat.alphaTest=0.55;mat.depthWrite=true;const soft=mat.clone();soft.transparent=true;soft.alphaTest=0.04;soft.depthWrite=false;add(soft,5)}
   add(mat,m.order||0)}
  const D2R=Math.PI/180,V=(x,y,z)=>new T.Vector3(x,y,z),qa=(ax,deg)=>new T.Quaternion().setFromAxisAngle(ax.clone().normalize(),deg*D2R);
@@ -66,6 +66,7 @@ const W=+Q.get('w')||390,H=+Q.get('h')||744;
  if(camv=='full'){cam.fov=24;cam.position.set(0.55,0.95,5.0);cam.lookAt(0.55,0.88,0)}
  if(camv=='side'){g2.rotation.y=-80*D2R;cam.position.set(0.55,0.95,5.0);cam.lookAt(0.55,0.88,0)}
  if(camv=='back'){g2.rotation.y=168*D2R;cam.position.set(0.55,0.95,5.0);cam.lookAt(0.55,0.88,0)}
+ if(camv=='back3'){g2.rotation.y=(+(Q.get('ry')||150))*D2R;if(Q.get('cd')){cam.position.set(0.55,+Q.get('cy'),+Q.get('cd'));cam.lookAt(0.55,+Q.get('ly'),0)}}
  if(camv=='top'){cam.position.set(0.55,1.9,1.6);cam.lookAt(0.55,1.25,0)}
  cam.updateProjectionMatrix();
  const t=+(Q.get('t')||0);const br=Math.sin(t*1.7),sw=Math.sin(t*0.45);
