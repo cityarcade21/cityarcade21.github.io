@@ -18,7 +18,7 @@ window.wdir2=(name,d,up,side,ax)=>{const {BB,T,M,g2}=__S;const V=a=>new T.Vector
 // 주먹 쥐기 (2026-12-04 사용자: 손가락이 이상함 → 손가락마다 손바닥 쪽으로 접는 축을 따로 계산)
 // P = {m:첫마디, p:둘째, d:끝마디 각도, fm·fp·fd:[검지,중지,약지,새끼] 손가락마다 따로 줄 때, ad:손가락을 가운데(중지)로 모으기(도), mc·pc:검지→새끼로 갈수록 더 접기(손가락마다 더하는 각도), to:엄지가 손가락에서 떨어진 정도, t3:엄지 끝이 손가락에서 떨어진 정도, sg:손바닥 방향 부호}
 // 엄지 뼈 방향 3개(손 뼈 기준, thumbfit.py가 계산: 검지·중지 둘째 마디 바깥에 얹히고 손가락과 겹치지 않음). 굳힐 때와 찍을 때 같은 값을 써야 굳힌 범위 밖(손목 쪽) 피부가 어긋나지 않는다
-window.FIST_TD={"l": [[-0.2946, -0.4559, 0.8399], [0.0755, -0.917, 0.3917], [0.5128, -0.4447, -0.7344]], "r": [[0.2944, -0.4561, 0.8398], [-0.0756, -0.917, 0.3917], [-0.5124, -0.4448, -0.7346]]};
+window.FIST_TD={"l": [[-0.2873, -0.4765, 0.8309], [0.1792, -0.8896, 0.4201], [0.6224, -0.3789, -0.6849]], "r": [[0.2876, -0.4766, 0.8308], [-0.1793, -0.8896, 0.4202], [-0.6227, -0.3788, -0.6847]]};
 window.fist=(side,P)=>{const {BB,qa,T,M}=__S;P=Object.assign({m:90,p:90,d:30,ad:-20,t0:-60,t1:35,t2:40,tw:-30,sg:-1},window.FIST||{},P||{});
   const V=a=>new T.Vector3(a[0],a[1],a[2]);const bh=n=>V(M.bones.find(x=>x.name===n).head),bt=n=>V(M.bones.find(x=>x.name===n).tail);
   const h=bh('hand_'+side),n=new T.Vector3().crossVectors(bh('index_01_'+side).sub(h),bh('pinky_01_'+side).sub(h)).normalize().multiplyScalar(P.sg*(side=='l'?1:-1));
@@ -33,10 +33,10 @@ window.fist=(side,P)=>{const {BB,qa,T,M}=__S;P=Object.assign({m:90,p:90,d:30,ad:
   const out=tgt.clone().sub(pc).normalize();tgt.add(out.multiplyScalar(P.to??0.2));
   const knb=P_('index_01_'+side).lerp(P_('hand_'+side),P.tk??0.35).add(P_('index_01_'+side).sub(pc).normalize().multiplyScalar(P.tq??0.25));
   const aim=(nm,p)=>{const h0=P_(nm);wdir(nm,p.clone().sub(h0).toArray())};
-  const td0=P.td===undefined?window.FIST_TD:P.td;const td=td0&&(td0[side]||td0);if(td&&td.length==3){const qh=new T.Quaternion(),qg=new T.Quaternion();BB['hand_'+side].getWorldQuaternion(qh);g2.getWorldQuaternion(qg);const q=qg.invert().multiply(qh);for(let k=0;k<3;k++)wdir('thumb_0'+(k+1)+'_'+side,V(td[k]).applyQuaternion(q).toArray());BB['hand_'+side].updateWorldMatrix(false,true);return}  // td: 엄지 뼈 방향 3개를 손 뼈 기준으로 직접 지정(thumbfit.py가 손가락과 겹치지 않게 계산)
+  const td0=P.td===undefined?window.FIST_TD:P.td;const td=td0&&(td0[side]||td0);if(td&&td.length==3){const qh=new T.Quaternion(),qg=new T.Quaternion();BB['hand_'+side].getWorldQuaternion(qh);g2.getWorldQuaternion(qg);const q=qg.invert().multiply(qh);const tr=P.tr===undefined?window.FIST_TR:P.tr;for(let k=0;k<3;k++){const nm='thumb_0'+(k+1)+'_'+side;wdir(nm,V(td[k]).applyQuaternion(q).toArray());if(tr&&tr[k]){BB[nm].quaternion.multiply(qa(bt(nm).sub(bh(nm)),tr[k]*(side=='l'?1:-1)));BB[nm].updateWorldMatrix(false,true)}}BB['hand_'+side].updateWorldMatrix(false,true);return}  // td: 엄지 뼈 방향 3개를 손 뼈 기준으로 직접 지정(thumbfit.py가 손가락과 겹치지 않게 계산)
   aim('thumb_01_'+side,knb);aim('thumb_02_'+side,tgt);const t3=P_('thumb_03_'+side);const t2=seg('middle_02_'+side,'middle_03_'+side,0.6);t2.add(t2.clone().sub(pc).normalize().multiplyScalar(P.t3??0.1));aim('thumb_03_'+side,t2);
   BB['hand_'+side].updateWorldMatrix(false,true)};
-window.fight=(F,o)=>{const {BB,qa,T,M,g2}=__S;const V=(a)=>new T.Vector3(a[0],a[1],a[2]);const AY=new T.Vector3(0,1,0),AX=new T.Vector3(1,0,0),AZ=new T.Vector3(0,0,1);
+window.fight=(F,o)=>{if(window.__ffill)__ffill.visible=false;const {BB,qa,T,M,g2}=__S;const V=(a)=>new T.Vector3(a[0],a[1],a[2]);const AY=new T.Vector3(0,1,0),AX=new T.Vector3(1,0,0),AZ=new T.Vector3(0,0,1);
   const blen=n=>{const b=M.bones.find(x=>x.name===n);return V(b.tail).sub(V(b.head)).length()};
   const toL=n=>{const v=new T.Vector3();BB[n].getWorldPosition(v);return g2.worldToLocal(v)};
   const relQ=n=>{const q=new T.Quaternion(),qg=new T.Quaternion();BB[n].getWorldQuaternion(q);g2.getWorldQuaternion(qg);return qg.invert().multiply(q)};
@@ -73,12 +73,12 @@ window.fight=(F,o)=>{const {BB,qa,T,M,g2}=__S;const V=(a)=>new T.Vector3(a[0],a[
   // 5) 카메라: 첫 장의 가로 위치를 고정하고, 높이·거리·흔들림은 F.cam으로
   if(!window.__fcam)window.__fcam={tx:o.tx,tz:o.tz};const C=F.cam||{};o.tx=__fcam.tx+(C.sx||0)+(C.bx||0);o.tz=__fcam.tz;o.ty=(C.ty??1.0)+(C.sy||0);o.cy=(C.cy??0.9)+(C.sy||0);o.d=(C.d??4.2)/(C.z||1)};
 // 주먹 확인용 카메라: 주먹 가운데를 보고, 주먹 기준 방향 v=[앞, 손등, 새끼 쪽]에서 d미터 떨어져 찍는다 (fist_test.py)
-window.fview=(o,v,d,side,world)=>{const {BB,T}=__S;side=side||'l';d=d||0.32;const W=n=>{const p=new T.Vector3();BB[n+'_'+side].getWorldPosition(p);return p};
+window.fview=(o,v,d,side,world,fill)=>{const {BB,T}=__S;side=side||'l';d=d||0.32;const W=n=>{const p=new T.Vector3();BB[n+'_'+side].getWorldPosition(p);return p};
   const w=W('hand'),m=W('middle_01'),fw=m.clone().sub(w).normalize(),sd=W('pinky_01').sub(W('index_01')).normalize();const up=new T.Vector3().crossVectors(sd,fw).multiplyScalar(side=='l'?-1:1).normalize();
   let c=m.clone().add(fw.clone().multiplyScalar(0.025));{const me=__S.g2.children.find(x=>x.isSkinnedMesh&&x.name=='body');if(me){me.skeleton.update();const q=new T.Vector3(),acc=new T.Vector3();let k=0;const n=me.geometry.attributes.position.count;
     for(let i=0;i<n;i++){me.boneTransform(i,q);q.applyMatrix4(me.matrixWorld);if(q.distanceTo(c)<0.07){acc.add(q);k++}}if(k)c=acc.multiplyScalar(1/k)}}const dir=world?new T.Vector3(v[0],v[1],v[2]).normalize():fw.clone().multiplyScalar(v[0]).add(up.clone().multiplyScalar(v[1])).add(sd.clone().multiplyScalar(v[2])).normalize();  // world=1이면 v는 인물 기준 방향[왼쪽, 위, 앞](주먹이 얼굴 옆에 있어 주먹 기준 방향으로는 머리카락에 걸릴 때)
  
-  const cp=c.clone().add(dir.multiplyScalar(d));o.tx=c.x;o.ty=c.y;o.tz=c.z;o.ca=Math.atan2(cp.x-c.x,cp.z-c.z)*180/Math.PI;o.d=Math.hypot(cp.x-c.x,cp.z-c.z)||0.001;o.cy=cp.y;o.fov=30};
+  const cp=c.clone().add(dir.multiplyScalar(d));o.tx=c.x;o.ty=c.y;o.tz=c.z;o.ca=Math.atan2(cp.x-c.x,cp.z-c.z)*180/Math.PI;o.d=Math.hypot(cp.x-c.x,cp.z-c.z)||0.001;o.cy=cp.y;o.fov=30;if(fill){if(!window.__ffill){window.__ffill=new T.PointLight(0xfff4ea,1,0,0);__S.sc.add(__ffill)}__ffill.visible=true;__ffill.intensity=fill;__ffill.position.copy(cp).add(new T.Vector3(0,0.1,0))}};  // fill: 카메라 자리에 보조 조명(손바닥 쪽처럼 위 조명이 닿지 않는 방향을 찍을 때). fight()가 장마다 끈다
 // 어두운 체육관 배경 (2026-12-04 사용자가 화면 배치 B를 고름: ¾ 샷 + 어두운 체육관, 복장은 지금 그대로)
 // 색 값이 화면에서 밝게 바뀌어 나오므로(sRGB 출력) 아주 어둡게 넣는다. mood('gym'): 위쪽 따뜻한 조명, 뒤쪽 붉은 테두리 빛, 어두운 바닥, 멀리 샌드백 두 개. 다른 mood로 바꾸면 샌드백은 숨긴다
 (()=>{const base=window.mood;window.mood=(m)=>{const {sc,k,pk,cy,pan,floor,T}=__S;
@@ -147,7 +147,7 @@ window.bakeHands=()=>{const {BB,T,g2}=__S;const me=g2.children.find(x=>x.isSkinn
   for(const s of ['l','r']){const hb=new Set(['hand_'+s,...['index','middle','ring','pinky','thumb'].flatMap(f=>['01','02','03'].map(j=>f+'_'+j+'_'+s))].map(n=>bn.indexOf(n)));
     const hv=new T.Vector3();BB['hand_'+s].getWorldPosition(hv);g2.worldToLocal(hv);const hq=new T.Quaternion(),qg=new T.Quaternion();BB['hand_'+s].getWorldQuaternion(hq);g2.getWorldQuaternion(qg);const qi=qg.invert().multiply(hq).invert();
     const rows=[];const v=new T.Vector3(),acc=new T.Vector3(),tmp=new T.Vector3(),m=new T.Matrix4();
-    for(let i=0;i<P.count;i++){let wh=0;for(let k=0;k<4;k++){const w=SW.array[i*4+k];if(w>0&&hb.has(SI.array[i*4+k]))wh+=w}if(wh<0.999)continue;
+    for(let i=0;i<P.count;i++){let wh=0;for(let k=0;k<4;k++){const w=SW.array[i*4+k];if(w>0&&hb.has(SI.array[i*4+k]))wh+=w}if(wh<0.99)continue;
       v.fromBufferAttribute(P,i);for(let t=0;t<MA.length;t++)if(inf[t])v.addScaledVector(tmp.fromBufferAttribute(MA[t],i),inf[t]);
       v.applyMatrix4(me.bindMatrix);acc.set(0,0,0);for(let k=0;k<4;k++){const w=SW.array[i*4+k];if(!w)continue;const b=SI.array[i*4+k];m.multiplyMatrices(sk.bones[b].matrixWorld,sk.boneInverses[b]);acc.addScaledVector(tmp.copy(v).applyMatrix4(m),w)}
       acc.applyMatrix4(me.bindMatrixInverse).sub(hv).applyQuaternion(qi);rows.push([i,+acc.x.toFixed(5),+acc.y.toFixed(5),+acc.z.toFixed(5)])}

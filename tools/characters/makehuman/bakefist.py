@@ -15,7 +15,7 @@ WALL = int(os.environ.get('WALL', 1)); NRM = int(os.environ.get('NRM', 1)); THUM
 GAP = float(os.environ.get('GAP', 0)); PULL = float(os.environ.get('PULL', 1.0)); SM = int(os.environ.get('SM', 30)); SMA = float(os.environ.get('SMA', 0.5))
 PALM = int(os.environ.get('PALM', 20)); ROOT = float(os.environ.get('ROOT', 0))   # 다듬기 4차: 손바닥 주름 펴기 반복(손가락 아닌 손바닥 쪽 점만), ROOT=엄지 뿌리까지 펴는 세기(1로 시험하니 엄지 뿌리에 톱니 모양이 생겨 끔). 엄지의 튀어나온 점만 깎는 방법도 시험했으나 엄지가 가늘게 망가져 뺌
 THUMBR = float(os.environ.get('THUMBR', 1)); TR = float(os.environ.get('TR', 0.085)); THENAR = float(os.environ.get('THENAR', 1)); THR = float(os.environ.get('THR', 0.3)); THN = int(os.environ.get('THN', 60))   # 다듬기 5차: 엄지 둥글게(세기, 첫 마디 굵기), 엄지 뿌리 도톰하게(세기, 굵기)
-SHIFT = float(os.environ.get('SHIFT', 1)); SUB = int(os.environ.get('SUB', 2)); FADE = float(os.environ.get('FADE', 0.25))   # 손가락 통째로 옮겨 붙이기(0=끔, 1=틈 가운데값만큼), 굳힌 손 면 나누기 횟수(한 번에 면 4배)
+WRIST = float(os.environ.get('WRIST', 0)); WKEEP = float(os.environ.get('WKEEP', 0.3)); SHIFT = float(os.environ.get('SHIFT', 1)); SUB = int(os.environ.get('SUB', 2)); FADE = float(os.environ.get('FADE', 0.25))   # 손가락 통째로 옮겨 붙이기(0=끔, 1=틈 가운데값만큼), 굳힌 손 면 나누기 횟수(한 번에 면 4배)
 p, bp = sys.argv[1], sys.argv[2]; M = json.load(open(p)); BK = json.load(open(bp))
 names = [b['name'] for b in M['bones']]; H = {b['name']: np.array(b['head']) for b in M['bones']}
 body = [m for m in M['meshes'] if m['name'] == 'body'][0]
@@ -205,7 +205,7 @@ for s in 'lr':
         if not mo: continue
         keep = [k for k, v in enumerate(mo['i']) if v not in pos]
         mo['d'] = [mo['d'][3 * k + c] for k in keep for c in range(3)]; mo['i'] = [mo['i'][k] for k in keep]
-UV = np.array(body['uv'], float)
+UV = np.array(body['uv'], float); EDGE_OLD = None
 def subdivide(X, UV, SI, SW, F, reg, g, NC, edge=None):
     """굳힌 손 면(reg)을 한 번 나눈다(면 4배, Loop 방식: 새 점과 원래 점을 이웃 가중 평균으로 옮겨 둥글게).
     g = 같은 위치에 겹친 점 묶음(피부 그림 조각 경계). 범위 가장자리(손목 쪽)는 위치를 그대로 두고, 맞닿은 바깥 면도 함께 갈라 틈이 없게 한다.
@@ -228,7 +228,10 @@ def subdivide(X, UV, SI, SW, F, reg, g, NC, edge=None):
     if edge is None: edge = Xg[fixed]
     def fade(q):
         d = np.sqrt(((q[:, None] - edge[None]) ** 2).sum(2)).min(1) if len(edge) else np.full(len(q), 9.0)
-        t = np.clip(d / FADE, 0, 1); return t * t * (3 - 2 * t)
+        t = np.clip(d / FADE, 0, 1); t = t * t * (3 - 2 * t)
+        if EDGE_OLD is not None and len(EDGE_OLD):   # WRIST로 범위를 넓혀도, 원래 굳힌 범위 가장자리 근처는 예전 세기에 가깝게(WKEEP) 둔다: 다 풀면 손바닥에 묻힌 손가락 끝 자리의 톱니가 커진다
+            d2 = np.sqrt(((q[:, None] - EDGE_OLD[None]) ** 2).sum(2)).min(1); t2 = np.clip(d2 / FADE, 0, 1); t = t * (WKEEP + (1 - WKEEP) * t2 * t2 * (3 - 2 * t2))
+        return t
     newg = {}; Xn = [Xg]; ng = len(Xg); lin = []
     for (a, b), opp in ed.items():
         if len(opp) == 2 and (a, b) not in outer: q = 0.375 * (Xg[a] + Xg[b]) + 0.125 * (Xg[opp[0]] + Xg[opp[1]])
@@ -277,6 +280,14 @@ def normals(X, F, gb):
 Nn = None
 if SUB:
     nv0 = len(X); reg = baked[F].all(1); edge = None; NC = normals(X, F, gb)
+    EDGE_OLD = None
+    if WRIST > 0:   # 다듬기 6차: 면 나누는 범위를 손목 쪽 아래팔 피부까지 넓힌다(손바닥 아래쪽·손목이 굳힌 범위 밖이라 각져 보였음). 그쪽 점은 뼈 묶음값도 이웃 평균으로 이어받는다
+        near = baked.copy()
+        for s in 'lr':
+            arm = [k for k, n in enumerate(names) if n.endswith('_' + s) and n.split('_')[0] in ('hand', 'lowerarm', 'lowertwist1', 'lowertwist2', 'lowertwist3', 'thumb', 'index', 'middle', 'ring', 'pinky')]
+            wa = (SW * np.isin(SI, arm)).sum(1); near |= (wa > 0.99) & (np.linalg.norm(X - H['hand_' + s], axis=1) < WRIST)
+        eb = E[baked[E[:, 0]] != baked[E[:, 1]]]; EDGE_OLD = X[np.unique(eb[baked[eb]])]
+        reg = near[F].all(1)
     for lv in range(SUB): X, UV, SI, SW, F, reg, gb, NC, edge = subdivide(X, UV, SI, SW, F, reg, gb, NC, edge)
     print('subdivide x', SUB, ': verts', nv0, '->', len(X), 'tris', len(F))
     body['uv'] = np.round(UV, 5).tolist(); body['idx'] = F.ravel().astype(int).tolist()

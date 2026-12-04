@@ -2,7 +2,7 @@
 # 전에는 엄지 끝 두 마디 중심선이 검지·중지 중심선에서 1~3mm 거리(손가락 속을 통과)여서 엄지가 납작하게 뭉개져 보였다.
 # python3 thumbfit.py fist_bake.json  → 마지막 줄의 {"l":[...],"r":[...]}을 fight.js의 window.FIST_TD에 붙여 넣고, rebake.py로 fist_bake.json을 다시 만든다.
 #   (fist_bake.json의 bones_l/r에서 손가락 뼈 위치와 엄지 마디 길이를 읽는다. 엄지 뿌리 방향 한도 A0는 그 파일에 구워진 엄지 뿌리 방향에서 잰다: 다시 돌리면 값이 조금 달라질 수 있다)
-# 환경 변수(기본값이 지금 쓰는 값): PRESS=0.035(피부가 서로 눌리는 깊이, 모델 단위 약 10cm) TIPIN=0.075(엄지 끝을 중지 쪽으로 더 눕힘) IPS=0.14 TIPS=0(엄지 마디·끝 목표를 엄지 쪽·새끼 쪽으로 옮김) A12=38 A0=55(마디 꺾임 한도, 도)
+# 환경 변수(기본값이 지금 쓰는 값): PRESS=0.075(6차, 전에는 0.035. 피부가 서로 눌리는 깊이, 모델 단위 약 10cm) TIPIN=0.1(6차, 전에는 0.075. 엄지 끝을 중지 쪽으로 더 눕힘) IPS=0.14 TIPS=0(엄지 마디·끝 목표를 엄지 쪽·새끼 쪽으로 옮김) A12=38 A0=55(마디 꺾임 한도, 도)
 import json, sys
 import numpy as np
 def segseg(p1,q1,p2,q2):
@@ -26,8 +26,8 @@ def minimize(f,x,**kw):   # 간단한 무작위 내리막 찾기(scipy 없이)
     r=R(); r.x=x; r.fun=fx; return r
 BK=json.load(open(sys.argv[1])); out={}
 import os
-A12=float(os.environ.get('A12',38)); A0=float(os.environ.get('A0',55)); TIPIN=float(os.environ.get('TIPIN',0.075)); TI=float(os.environ.get('TI',0.5)); TM=float(os.environ.get('TM',0.5)); TIPS=float(os.environ.get('TIPS',0)); IPS=float(os.environ.get('IPS',0.14))
-RT=[0.085,0.08,0.068]; RF=0.068; PRESS=float(os.environ.get('PRESS',0.035))
+A12=float(os.environ.get('A12',38)); A0=float(os.environ.get('A0',55)); TIPIN=float(os.environ.get('TIPIN',0.1)); TI=float(os.environ.get('TI',0.5)); TM=float(os.environ.get('TM',0.5)); TIPS=float(os.environ.get('TIPS',0)); IPS=float(os.environ.get('IPS',0.14))
+RT=[0.085,0.08,0.068]; RF=0.068; PRESS=float(os.environ.get('PRESS',0.075))
 for s in 'lr':
     B=BK['bones_'+s]; T=chain(B,'thumb',s); L=[np.linalg.norm(T[i+1]-T[i]) for i in range(3)]; D0=[(T[i+1]-T[i])/L[i] for i in range(3)]
     Fg={f:chain(B,f,s) for f in ('index','middle','ring','pinky')}; pc=Fg['middle'][0]/2
