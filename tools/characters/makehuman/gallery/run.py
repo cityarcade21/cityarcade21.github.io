@@ -8,6 +8,7 @@ shots=json.load(open(sys.argv[1] if len(sys.argv)>1 else os.path.join(D,'shots.j
 out=os.path.abspath(sys.argv[2] if len(sys.argv)>2 else 'shot')
 H=open(os.path.join(D,'helpers.js')).read().replace("setPose(P);","if(o.pre)eval(o.pre);enhance();if(typeof P.face=='string')P.face=FACES[P.face];setPose(P);if(o.hl)hand('l',o.hl);else hand('l','relax');if(o.hr)hand('r',o.hr);else hand('r','relax');",1)
 H=open(os.path.join(D,'enh.js')).read()+H
+if os.environ.get('EXTRA'): H+=open(os.path.join(D,os.environ['EXTRA'])).read()  # 예: EXTRA=yoga.js
 spec=[H+";mood('night');"]+[f"mood({json.dumps(s.get('mood','night'))});snap({json.dumps(s['P'])},{json.dumps(s.get('o',{}))})" for s in shots]
 env=dict(os.environ,VW='720',VH='1080')
 subprocess.run(['node',os.path.join(D,'gallery.js'),REPO,MH,out,os.environ.get('MODEL','hero_v2.json'),json.dumps(spec)],env=env,check=True)
