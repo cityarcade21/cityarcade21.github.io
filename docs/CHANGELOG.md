@@ -308,3 +308,4 @@
 - (케이) 8초 다양한 동작 장면 var8 추가(어퍼컷·바디샷·오버핸드·더킹, reel2_frames.py, 찍는 중)
 - (케이) 8초 다양한 동작 영상(소리 없음): scene var8, preview_v3/kay_boxing_8s_var.mp4
 - (케이) 8초 위빙·측면 장면 side8 추가(reel2_frames.py: YAWK로 몸 돌리기, 위빙 U자 후 옆모습에서 훅·크로스, 찍는 중)
+- (케이) 8초 위빙·측면 영상(소리 없음): scene side8, preview_v3/kay_boxing_8s_side.mp4
