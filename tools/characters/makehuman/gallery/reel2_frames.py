@@ -1,7 +1,7 @@
 # 복싱 릴스 2판: 골반 이동·발 고정·주먹 목표 지점(fight.js)으로 이어지는 움직임 만들기 (2026-12-04, ACTION_PATTERNS.md 기준)
 # python3 reel2_frames.py 출력폴더 [장면이름]  → 출력폴더/reel.json, 출력폴더/hits.txt(임팩트 장 번호, 소리 맞추기용)
 # 찍기: VW=720 VH=1280 EXTRA=yoga.js,fight.js MHDIR=../game MODEL=hero_game.json python3 run.py 출력폴더/reel.json 출력폴더/f
-# 30fps 기준. 부위마다 늦게 출발(골반 0, 허리 1, 팔·고개 2장)해서 힘이 발 → 골반 → 몸통 → 팔로 전달되게 한다.
+# 엄지 끝(t3)은 동작마다: 가드 0.1(삐져나오지 않게), 잽 0.2·크로스와 훅 0.14(엄지가 보이되 주먹 아래로 나오지 않게). 30fps 기준. 부위마다 늦게 출발(골반 0, 허리 1, 팔·고개 2장)해서 힘이 발 → 골반 → 몸통 → 팔로 전달되게 한다.
 import json, math, os, sys
 import numpy as np
 
@@ -25,15 +25,15 @@ def P(**kw):
 
 
 # 잽: 골반 조금, 앞발 쪽 체중, 왼팔 뻗기
-JAB = P(pp=[0.05, -1.1, 0.45], py=-42, tw=-6, ln=16, L=dict(d=[-0.12, 0.12, 1], r=0.97, k=1, e=[1, -0.2, 0], u=[0, 1, 0]))
+JAB = P(pp=[0.05, -1.1, 0.45], py=-42, tw=-6, ln=16, L=dict(d=[-0.12, 0.12, 1], r=0.97, k=1, e=[1, -0.2, 0], u=[0, 1, 0], t3=0.2))
 # 크로스: 골반·몸통이 돌고(앞 기준 -32 → +12), 뒷발 뒤꿈치 들림·회전, 체중 앞으로, 머리 살짝 낮게
 CROSS = P(pp=[0.1, -1.25, 0.85], py=8, tw=6, ln=16, yr=-12, er=1.0, nd=12,
-          R=dict(d=[0.2, 0.13, 1], r=0.98, k=1, e=[-1, -0.25, 0], u=[0, 1, 0]))
+          R=dict(d=[0.2, 0.13, 1], r=0.98, k=1, e=[-1, -0.25, 0], u=[0, 1, 0], t3=0.14))
 # 리드 훅 예비동작: 반대로 살짝 감기
 HOOK_PRE = P(pp=[0.05, -1.15, 0.35], py=-18, tw=-2)
 # 리드 훅: 팔꿈치 90도, 몸통이 뒤쪽으로 크게 돈다. 앞발 뒤꿈치가 바깥으로, 체중 뒤로
 HOOK = P(pp=[-0.1, -1.2, -0.15], py=-62, tw=-10, ln=14, yl=-62, el=0.55, er=0, hy=6,
-         L=dict(c=[-0.3, -0.3, 3.4], k=0, e=[1, 0.05, -0.3], u=[0, 1, 0.2]))
+         L=dict(c=[-0.3, -0.3, 3.4], k=0, e=[1, 0.05, -0.3], u=[0, 1, 0.2], t3=0.14))
 
 CAM = dict(ty=0.95, cy=0.78, d=4.3)
 YAW = 20   # 펀치가 카메라 쪽 사선(화면 왼쪽 앞)으로 나가게
@@ -48,7 +48,7 @@ def ease(name, t):
 def flat(Pz):  # 자세 → 숫자 목록 (섞기용)
     v = Pz['pp'] + [Pz[k] for k in ('py', 'tw', 'ln', 'sd', 'hy', 'nd', 'yl', 'yr', 'el', 'er')] + Pz['fl'] + Pz['fr']
     for s in 'LR':
-        A = Pz[s]; v += A['c'] + list(np.array(A['d']) / np.linalg.norm(A['d'])) + [A['r'], A['k']] + list(np.array(A['e']) / np.linalg.norm(A['e'])) + list(np.array(A['u']) / np.linalg.norm(A['u']))
+        A = Pz[s]; v += A['c'] + list(np.array(A['d']) / np.linalg.norm(A['d'])) + [A['r'], A['k']] + list(np.array(A['e']) / np.linalg.norm(A['e'])) + list(np.array(A['u']) / np.linalg.norm(A['u'])) + [A.get('t3', 0.1)]
     return np.array(v, float)
 
 
@@ -58,15 +58,19 @@ def unflat(v):
     for i, k in enumerate(('py', 'tw', 'ln', 'sd', 'hy', 'nd', 'yl', 'yr', 'el', 'er')): o[k] = v[3 + i]
     o['fl'] = v[13:16]; o['fr'] = v[16:19]; i = 19
     for s in 'LR':
-        o[s] = dict(c=v[i:i + 3], d=v[i + 3:i + 6], r=v[i + 6], k=v[i + 7], e=v[i + 8:i + 11], u=v[i + 11:i + 14]); i += 14
-    return {k: (np.round(x, 4).tolist() if isinstance(x, list) else ({kk: np.round(xx, 4).tolist() for kk, xx in x.items()} if isinstance(x, dict) else round(x, 4))) for k, x in o.items()}
+        o[s] = dict(c=v[i:i + 3], d=v[i + 3:i + 6], r=v[i + 6], k=v[i + 7], e=v[i + 8:i + 11], u=v[i + 11:i + 14], f={'t3': v[i + 14]}); i += 15
+    def rnd(x):
+        if isinstance(x, dict): return {k: rnd(v) for k, v in x.items()}
+        if isinstance(x, (list, np.ndarray)): return np.round(np.array(x, float), 4).tolist()
+        return round(float(x), 4)
+    return rnd(o)
 
 
 # 부위별 늦게 출발: 숫자 목록의 칸마다 몇 장 늦게 따라올지
 N = len(flat(GUARD)); LAG = np.zeros(N)
 LAG[4] = 1; LAG[5] = 1                        # 허리 비틀기, 앞숙임
 LAG[7] = 2; LAG[8] = 2                        # 고개
-LAG[19:47] = 2                                # 두 팔
+LAG[19:49] = 2                                # 두 팔
 
 
 def timeline(keys, n):
@@ -94,7 +98,7 @@ def bounce(rows, quiet):
         ph = 2 * math.pi * f / 14
         v[1] += -0.15 * a * (0.5 - 0.5 * math.cos(ph))
         v[0] += 0.04 * a * math.sin(ph / 2)
-        v[20] += 0.06 * a * math.sin(ph - 0.8); v[34] += 0.06 * a * math.sin(ph - 1.0)
+        v[20] += 0.06 * a * math.sin(ph - 0.8); v[35] += 0.06 * a * math.sin(ph - 1.0)
     return rows
 
 
