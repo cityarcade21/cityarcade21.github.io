@@ -56,6 +56,15 @@ CAM = dict(ty=1.02, cy=0.82, d=4.3, bx=-0.015)   # 화면 배치 B(2026-12-04 �
 MOOD = 'gym'
 DQS_MIX = 0.45   # 피부 계산: 기존 방식 55% + 듀얼 쿼터니언 45%로 섞기(0.6·0.45·0.3 비교 후)(주먹 부피 살리고 엄지 사이 깨짐 줄이기, fight.js enableDQS)
 YAW = 20   # 펀치가 카메라 쪽 사선(화면 왼쪽 앞)으로 나가게
+YAWK = []   # 몸 돌리기(위빙 뒤 측면에서 치기, 2026-12-04 사용자): [(30fps 장, 각도)] 장면이 채운다. 음수 = 화면 왼쪽을 보며 돌아섬(-70이면 옆모습)
+
+
+def yaw_at(f):
+    if not YAWK: return YAW
+    for (fa, ya), (fb, yb) in zip(YAWK, YAWK[1:]):
+        if fa <= f <= fb:
+            t = (f - fa) / max(1e-6, fb - fa); return ya + (yb - ya) * t * t * (3 - 2 * t)
+    return YAWK[0][1] if f < YAWK[0][0] else YAWK[-1][1]
 
 
 def ease(name, t):
@@ -251,6 +260,28 @@ def scene_var8():  # 8초, 모양이 다른 동작을 읽히는 속도로(2026-1
     return k, hits, quiet, 240
 
 
+def scene_side8():  # 8초: 위빙(U자)으로 몸을 옆으로 돌려 측면에서 훅·크로스, 다시 돌아와 오버핸드 마무리(2026-12-04 사용자: 위빙으로 측면으로 돌아가서 치기)
+    G, SG = GUARD, STEP(GUARD)
+    SLIP = STEP(P(pp=[-0.9, -1.2, 0], sd=-12, py=-20, nd=6))
+    DUCK = STEP(P(pp=[-0.4, -2.5, 0.2], ln=22, nd=14, py=-26, sd=-6))
+    WV1 = STEP(P(pp=[-0.9, -2.2, 0.1], ln=16, nd=10, py=-26, sd=-10))   # 위빙: 한쪽으로 내려갔다가
+    WV2 = STEP(P(pp=[0.0, -2.6, 0.2], ln=20, nd=12, py=-16, sd=0))      # U자 바닥
+    WV3 = STEP(P(pp=[0.9, -2.0, 0.4], ln=12, nd=8, py=-30, sd=10))      # 반대쪽으로 올라옴
+    J, C, HP, H = STEP(JAB), STEP(CROSS), STEP(HOOK_PRE), STEP(HOOK)
+    UP0, UP, BD, OP, OV = STEP(UPPER_PRE), STEP(UPPER), STEP(BODY), STEP(OVER_PRE), STEP(OVER)
+    YAWK[:] = [(0, 20), (98, 20), (112, -70), (131, -70), (147, 20), (239, 20)]
+    k = [(0, G, 'io'), (6, G, 'io'),
+         (9, J, 'out'), (11, J, 'lin'), (16, SG, 'io'), (17, SG, 'io'), (19, C, 'out'), (22, C, 'lin'), (30, SG, 'io'), (36, SG, 'io'),
+         (40, SLIP, 'io'), (47, DUCK, 'io'), (51, DUCK, 'io'), (54, UP0, 'io'), (58, UP, 'out'), (60, UP, 'lin'), (68, SG, 'io'), (76, SG, 'io'),
+         (80, BD, 'out'), (82, BD, 'lin'), (90, SG, 'io'), (95, SG, 'io'),
+         (99, WV1, 'io'), (105, WV2, 'io'), (111, WV3, 'io'), (112, HP, 'io'), (114, H, 'out'), (116, H, 'lin'),
+         (119, C, 'out'), (121, C, 'lin'), (130, SG, 'io'), (134, SG, 'io'),
+         (147, SG, 'io'), (150, SLIP, 'io'), (156, OP, 'io'), (160, OP, 'io'), (164, OV, 'out'), (168, OV, 'lin'), (174, OV, 'lin'), (190, G, 'io'), (239, G, 'io')]
+    hits = [(11, 2), (21, 3), (60, 5), (82, 5), (116, 5), (123, 4), (166, 10)]
+    quiet = [(6, 36), (40, 76), (80, 96), (98, 135), (147, 180)]
+    return k, hits, quiet, 240
+
+
 def scene_keys():  # 열쇠 자세만 한 장씩 (확인용, 늦게 출발·들썩임 없음)
     LAG[:] = 0
     ks = [GUARD, JAB, CROSS, HOOK_PRE, HOOK]
@@ -269,7 +300,7 @@ for f, v in enumerate(rows):
         if amp >= 6 and 0 <= d < 8: cam['z'] = 1 + 0.04 * (1 - d / 8)
     F['cam'] = cam
     post = 'fight(' + json.dumps(F) + ',o)'
-    shots.append({'P': {'face': {}}, 'mood': MOOD, 'o': {'yaw': YAW, 'hl': 'fist', 'hr': 'fist', 'fov': 24, 'pre': f'enableDQS({DQS_MIX})', 'post': post}})
+    shots.append({'P': {'face': {}}, 'mood': MOOD, 'o': {'yaw': round(yaw_at(f), 2), 'hl': 'fist', 'hr': 'fist', 'fov': 24, 'pre': f'enableDQS({DQS_MIX})', 'post': post}})
 json.dump(shots, open(os.path.join(OUT, 'reel.json'), 'w'))
 open(os.path.join(OUT, 'hits.txt'), 'w').write('\n'.join(f'{hf}\t{hf / 30:.2f}s\t{amp}' for hf, amp in hits) + '\n')
 print(len(shots), 'frames @%dfps' % (30 * SUB), SCENE)
