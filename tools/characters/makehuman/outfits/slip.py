@@ -41,7 +41,9 @@ print('hip y', round(float(yhip), 2), 'hem r front/side', np.round(RR[0, [C // 2
 # 2) 윗선: 앞 가운데 살짝 처짐(카울), 끈 자리 높게, 옆구리 낮게, 등 더 낮게
 phi = np.abs((th - np.pi) % (2 * np.pi) - np.pi)    # 앞에서 잰 각: 0=앞 가운데, π=등 가운데
 k = [0.0, 0.33, 0.62, 1.05, 1.57, 2.3, np.pi]
-yv = [E('TOPC', 4.10), 4.47, E('TOPS', 4.56), 4.42, 4.22, 4.0, E('TOPB', 3.9)]
+STRAPS = os.environ.get('STRAPS', '0') == '1'   # 2026-12-04 사용자: 어깨끈 없는 쪽으로
+yv = [E('TOPC', 4.10), 4.47, E('TOPS', 4.56), 4.42, 4.22, 4.0, E('TOPB', 3.9)] if STRAPS else \
+     [E('TOPC', 4.10), 4.47, E('TOPS', 4.56), 4.48, 4.36, 4.28, E('TOPB', 4.24)]   # 끈 없이 받쳐 입은 것처럼 옆·등 윗선을 올림
 ytop = np.interp(phi, k, yv)
 s = np.linspace(0, 1, R) ** 1.25          # 위쪽 줄을 촘촘하게
 Y = ytop[None, :] + (HEM - ytop[None, :]) * s[:, None]
@@ -62,7 +64,7 @@ pos, uv, F = grid_mesh(X, U, V)
 trunk = ~B.isarm & ~B.ishead
 tk = cKDTree(B.P[trunk]); TP = B.P[trunk]; TN = B.N[trunk]
 sp, su, sf = [], [], []
-for side in (1, -1):
+for side in ((1, -1) if STRAPS else ()):
     cf = int(np.argmin(np.abs(phi - 0.62) + (np.sin(th) * side < 0) * 9))      # 앞쪽 끈 자리 열
     cb = int(np.argmin(np.abs(phi - 2.35) + (np.sin(th) * side < 0) * 9))      # 등쪽
     a = X[0, cf]; b = X[0, cb]
@@ -82,7 +84,7 @@ for side in (1, -1):
     pts = np.concatenate([path - wdir * W2, path + wdir * W2]); n0 = len(path)
     sp.append(pts); su.append(np.stack([np.r_[t, t] * 0.4 + (0.05 if side > 0 else 0.55), np.r_[np.full(n0, 0.92), np.full(n0, 0.98)]], 1))
     for j in range(n0 - 1): sf += [[base + j, base + n0 + j, base + j + 1], [base + j + 1, base + n0 + j, base + n0 + j + 1]]
-pos = np.concatenate([pos] + sp); uv = np.concatenate([uv] + su); F = np.concatenate([F, np.array(sf)])
+if sp: pos = np.concatenate([pos] + sp); uv = np.concatenate([uv] + su); F = np.concatenate([F, np.array(sf)])
 
 # 4) 뼈 묶음: 가까운 몸통 살을 따른다. 사타구니 아래 치마는 골반에 더 묶어 두 다리 사이에서 찢어지지 않게
 W = np.zeros((len(pos), B.NB))
