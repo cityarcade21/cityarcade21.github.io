@@ -189,7 +189,7 @@
 - (0.89) 엔진: 도시별 미션 종류(city.js missions: use·add, 기본 움직임 delivery·walk·race·escape에 글자·색·화물·장소·보상 배율·대사만 바꿈). 미션 자리를 범위 안에서 못 찾으면 범위에 가장 가까운 자리(넓은 지도에서 17km 떨어지던 문제), style.jobDist(미션 거리 배율). 캐시 city.js v=36·extras.js v=13
 - (0.90) 엔진 시험 주소 ?aurora=1(오로라 강제)·?aurora=0(끔), 로포텐과 같은 이름
 - 사용량 줄이기(2026-12-04, 사용자 요청): 인수인계 문서를 72KB에서 8KB로 줄이고 주제별 문서(decisions, game, engine, cities/<도시>, tools)로 원문 그대로 나눔. index.html 목차 docs/CODEMAP.md, 지도·three.js 읽기 금지(.claude/settings.json), CLAUDE.md에 사용량 아끼기 규칙. 게임 코드는 바뀌지 않음
-- 파리 범위 좁히기(2026-12-04, 사용자 요청): 시내 전체(105km²)에서 중심부(개선문·에펠탑~루브르·노트르담, 약 5km × 3km)로. map.js 2.1MB→277KB, 건물 칸 472개(20MB)→72개(3.4MB), 메트로 출구 515→102곳. map.js 캐시 v=34, extras.js v=14. 파리 문서를 지금 상태(docs/cities/paris.md)와 예전 기록(paris_history.md)으로 나눔. CLAUDE.md 지도 규칙 문장을 도구 실행은 된다는 뜻으로 고침
+- (0.93) 파리 범위 좁히기(2026-12-04, 사용자 요청): 시내 전체(105km²)에서 중심부(개선문·에펠탑~루브르·노트르담, 약 5km × 3km)로. map.js 2.1MB→277KB, 건물 칸 472개(20MB)→72개(3.4MB), 메트로 출구 515→102곳. map.js 캐시 v=34, extras.js v=14. 파리 문서를 지금 상태(docs/cities/paris.md)와 예전 기록(paris_history.md)으로 나눔. CLAUDE.md 지도 규칙 문장을 도구 실행은 된다는 뜻으로 고침
 - (0.91) 차를 피하는 사람의 비명을 줄였습니다. 소리 크기를 약 40%로, 길이를 0.35초로 줄였고, 차가 80km/h를 넘을 때만 지릅니다.
 - (0.92) 비크: 전망 자리 C안(자갈 마당·VIEWPOINT 표지판·도장 4곳 $150·VÍK EXPLORER $500·미니맵 점, 카메라는 엔진 viewpoints), 시골길 가로등 끄기, 바람 밀기를 엔진 style.windPush로. 캐시 city.js v=37·extras.js v=14
 - (0.93) 모든 도시에 연료를 넣었습니다(엘 찰텐은 원래대로). 한 통으로 약 20km, 1%에 $0.5. 주유소는 도시마다 5~6곳을 길가에 고르게 놓았고(실제 자리와는 관계없음), 미니맵 아래에 동그란 연료 게이지가 생겼습니다. 다 떨어지면 25km/h로만 갑니다.
