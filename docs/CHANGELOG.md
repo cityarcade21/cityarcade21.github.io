@@ -299,3 +299,4 @@
 - (케이) 3초 릴스 끊김 해결: reel2_frames.py에 SUB=2(60fps, 중간 자세 실제로 더 찍기), run.py·gallery.js는 장면을 인자 대신 파일(@경로)로 넘겨 90장 제한 없앰(30장씩 나눠 찍으면 경계마다 카메라가 튐). 영상 preview_v3/kay_boxing_3s_60fps.mp4
 - (케이) 3초 릴스 느린 판: reel2_frames.py scene slow3(잽·크로스 2번, 뻗기 6장·복귀 12장, SUB=2), 소리는 reel_sound.py(바람 0.3초). 영상 preview_v3/kay_boxing_3s_slow.mp4
 - (케이) 5초 릴스(중간 속도): reel2_frames.py scene mid5(잽·크로스·훅·잽·크로스, SUB=2, 소리는 reel_sound.py hits.txt 5). 영상 preview_v3/kay_boxing_5s.mp4
+- (케이) 5초 릴스 소리 없는 판 preview_v3/kay_boxing_5s_mute.mp4 (소리가 별로라 일단 뺌, 사용자 2026-12-04)
