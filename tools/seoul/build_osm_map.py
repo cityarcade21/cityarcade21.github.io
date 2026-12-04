@@ -236,6 +236,7 @@ def halfclip(r,nx,nz,c):   # n·p >= c 인 쪽만
         if da>=0: o.append(a)
         if (da>=0)!=(db>=0): t=da/(da-db);o.append((round(a[0]+(b[0]-a[0])*t),round(a[1]+(b[1]-a[1])*t)))
     return o if len(o)>=3 else []
+bridges=[]
 if water:
     WR=[[(w[0][i],w[0][i+1]) for i in range(0,len(w[0]),2)] for w in water]
     groups={}
@@ -251,9 +252,12 @@ if water:
         sxx=sum((q[0]-mx)**2 for q in P2);szz=sum((q[1]-mz)**2 for q in P2);sxz=sum((q[0]-mx)*(q[1]-mz) for q in P2)
         th=0.5*math.atan2(2*sxz,sxx-szz);nx,nz=-math.sin(th),math.cos(th)
         d=[q[0]*nx+q[1]*nz for q in P2];c0=min(d)-hw-45;c1=max(d)+hw+45   # 길 가장자리 + 보도 4.5m
+        # 다리 정보(extras.js가 난간·가운데 분리대를 세운다): 방향(tx,tz), 가로 위치 c0·c1(난간), 가운데 cm(분리대, 없으면 null), 세로 범위 s0~s1(물 위 + 양쪽 15m). 단위 0.1m
+        tx,tz=nz,-nx;sv=[q[0]*tx+q[1]*tz for q in P2];ds=sorted(set(round(v) for v in d));gap=max(((b-a,(a+b)/2) for a,b in zip(ds,ds[1:])),default=(0,0))
+        bridges.append([round(tx,4),round(tz,4),round(c0+20),round(c1-20),round(gap[1]) if gap[0]>60 else None,round(min(sv)-150),round(max(sv)+150)])
         new=[]
         for w in WR: new+= [r for r in (halfclip(w,nx,nz,c1),halfclip(w,-nx,-nz,-c0)) if r]
-        WR=new;print('bridge cut',nm,'width m',round((c1-c0)/10,1))
+        WR=new;print('bridge cut',nm,'width m',round((c1-c0)/10,1),'info',bridges[-1])
     water=[[[v for q in r for v in q]] for r in WR]
 # 물 위 건물은 뺀다
 if water:
@@ -261,7 +265,7 @@ if water:
     keep=[i for i,b in enumerate(bld) if not any(inside_r((sum(b[1::2])/len(b[1::2]),sum(b[2::2])/len(b[2::2])),r) for r in WR)]
     print('bld in water',len(bld)-len(keep));bld=[bld[i] for i in keep];bcode=[bcode[i] for i in keep]
 D={'origin':[lon0,lat0],'rot':0,'box':[BX0,BZ0,BX1,BZ1],'curb':[BX0-60,BZ0-60,BX1+60,BZ1+60],'names':names,
-   'poly':[v for q in POLY for v in q],'nodes':[v for q in nodes for v in q],'edges':edges,'plaza':[],'park':[],'bld':bld,'bcode':bcode,'water':water}
+   'poly':[v for q in POLY for v in q],'nodes':[v for q in nodes for v in q],'edges':edges,'plaza':[],'park':[],'bld':bld,'bcode':bcode,'water':water,'bridges':bridges}
 os.makedirs(OUT,exist_ok=True)
 js='/* 서울 강남역 주변 실제 지도. 출처: © OpenStreetMap contributors (ODbL). 좌표 단위 0.1m, 북쪽이 -z, 원점 강남역 사거리. tools/seoul/build_osm_map.py로 만듦 */\nwindow.CITY_MAP='+json.dumps(D,separators=(',',':'),ensure_ascii=False)+';\n'
 open(OUT+'/map.js','w').write(js)

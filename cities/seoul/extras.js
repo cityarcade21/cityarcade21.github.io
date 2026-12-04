@@ -162,6 +162,13 @@ CX.init=X=>{const THREE=X.THREE,L=(c,e)=>new THREE.MeshLambertMaterial({color:c,
     add(poleG,POLES,0,1.35,0);add(boxG,POLES,0,2.55,0);add(signG(i),SIGNS,0,2.55,.06);add(signG(i),SIGNS,0,2.55,-.06,Math.PI);CX.solids.push([ex,ez,.25]);
     CX.exits.push({x:ex,z:ez,name:ST[s][0]+' Exit '+n})});
   for(const [list,m] of [[POLES,pole],[SIGNS,signM]])if(list.length)X.scene.add(new THREE.Mesh(merge(THREE,list),m));
+  // 한강 다리(2026-12-04 시안 ② 승인): 양쪽 낮은 콘크리트 난간 + 가운데 분리대(두 방향 차도 사이 틈이 있을 때). 자리는 map.js bridges(build_osm_map.py)
+  // [tx,tz, c0,c1(난간 가로 위치), cm(분리대, 없으면 null), s0,s1(세로 범위)], 단위 0.1m. 가로 방향 n=(-tz,tx). 차는 원래 차도 밖으로 못 나가므로 보이기만 한다
+  const BR=(window.CITY_MAP||{}).bridges||[],RAIL=[];
+  for(const [tx,tz,c0,c1,cm,s0,s1] of BR){const nx=-tz,nz=tx,L=(s1-s0)/10,sm=(s0+s1)/20,ry=Math.atan2(-tz,tx);
+    const bar=(c,w,h)=>{const g=new THREE.BoxGeometry(L,h,w),o=new THREE.Object3D();o.position.set(nx*c/10+tx*sm,h/2,nz*c/10+tz*sm);o.rotation.y=ry;o.updateMatrix();RAIL.push(g.applyMatrix4(o.matrix))};
+    bar(c0,.35,1.0);bar(c1,.35,1.0);if(cm!=null)bar(cm,.6,.8)}
+  if(RAIL.length)X.scene.add(new THREE.Mesh(merge(THREE,RAIL),L(0x8a8f99,0x1a1c22)));
   window.__exits=CX.exits;window.__scene=X.scene;CX.cam=()=>X.camera};   // 시험용(출구 스크린샷, CX.cam은 perf.js·weight.js가 쓴다)
 // 같은 재질 조각들을 덩어리 하나로 (위치·법선·uv만)
 const merge=(THREE,list)=>{const P=[],N=[],U=[];for(let g of list){if(g.index)g=g.toNonIndexed();P.push(...g.attributes.position.array);N.push(...g.attributes.normal.array);U.push(...g.attributes.uv.array)}

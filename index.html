@@ -913,7 +913,7 @@ const ST_NAME=window.CITY_X&&CITY_X.stName||(n=>!n?'':n==='AVE OF THE AMERICAS'?
 
 /* ---------- 렌더러 ---------- */
 let renderer;
-try{ renderer=new THREE.WebGLRenderer({canvas:$('#view'),antialias:true,powerPreference:'high-performance'}); }
+try{ renderer=new THREE.WebGLRenderer({canvas:$('#view'),antialias:true,powerPreference:'high-performance'});window.__R=renderer; }   // __R: 시험 스크립트(cam_shot.js)가 같은 렌더러로 찍게(메모리 줄이기로 JS 사본을 버려서 새 렌더러로는 안 보임)
 catch(e){ $('#title').hidden=true; $('#nogl').hidden=false; return; }
 const DPR=Math.min(window.devicePixelRatio||1,1.5);
 renderer.setPixelRatio(DPR);
