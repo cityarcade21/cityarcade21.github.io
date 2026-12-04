@@ -1,6 +1,6 @@
 # 방콕 (수쿰윗, 나나~아속)
 
-도시 id `bangkok`, 주소 `?city=bangkok`. 2026-12-04 시작. 도시 고르기 목록에서는 아직 숨김(`hide:1`, `test:1`).
+도시 id `bangkok`, 주소 `?city=bangkok`. 2026-12-04 시작. 2026-12-04 사용자 선택으로 도시 고르기에 BETA(`test:1`). 카드 사진 img/cities/bangkok.jpg = 후보 4장 중 1번(David McKelvey, CC BY 2.0, 시안 docs/mockups/bangkok_card_photos.html). 국기 TH는 엔진 FLAGS에 추가
 
 ## 사용자가 정한 것 (2026-12-04)
 
@@ -26,6 +26,6 @@
 
 ## 남은 것
 
-- 도시 고르기에 보이기(카드 사진 `img/cities/bangkok.jpg` 필요)
+
 - 비 올 때 행인 우산(시안 2번)은 엔진 행인 쪽이라 아직 없음
 - 실제 휴대폰에서 성능 확인
