@@ -31,6 +31,7 @@ const W=+Q.get('w')||390,H=+Q.get('h')||744;
   const mat=new T.MeshStandardMaterial({map:t,skinning:true,roughness:m.rough??(m.name=='eyes'?0.2:0.75),side:(m.alpha||m.double||['shorts','tee'].includes(m.name))?T.DoubleSide:T.FrontSide,transparent:!!m.alpha,alphaTest:m.alpha?0.35:0,depthWrite:!m.alpha||m.name=='hair'});
   if(m.name=='tee'){mat.emissive=new T.Color(0x3a3a3a);mat.emissiveMap=t;mat.roughness=0.95}
   if(m.name=='body'){mat.roughness=0.52;mat.emissive=new T.Color(0x120503);mat.emissiveMap=t}
+  if(m.name=='body'&&Q.get('clay')){mat.map=null;mat.emissiveMap=null;mat.emissive=new T.Color(0x101010);mat.color=new T.Color(0x9a9aa2);mat.roughness=0.8}
   if(m.name=='earrings'){mat.metalness=0.4;mat.roughness=0.28;mat.emissive=new T.Color(0x2a1d05)}
   if(m.emit){mat.emissive=new T.Color(m.emit);mat.emissiveMap=t}
   if(m.col){const c=[];for(const v of m.col)c.push(v,v,v);g.setAttribute('color',new T.Float32BufferAttribute(c,3));mat.vertexColors=true}
