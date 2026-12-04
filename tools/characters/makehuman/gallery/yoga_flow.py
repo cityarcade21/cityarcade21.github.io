@@ -1,7 +1,11 @@
 # 요가 흐름 영상용 장면 만들기 (2026-12-04 사용자: 요가 12초): yoga_poses.py가 만든 자세 사이를 뼈 방향·골반 회전으로 보간한다.
 # python3 yoga_poses.py 폴더 → python3 yoga_flow.py 폴더 모델.json [fps=30] → 폴더/flow.json (찍기: reel2와 같다. VW=720 VH=1280 EXTRA=yoga.js MHDIR=.. MODEL=hero_game.json python3 run.py 폴더/flow.json 폴더/f)
 import json, math, sys
+import os
 import numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import nat
+NAT = os.environ.get('NAT') == '1'   # NAT=1: 자연스러움 개선판(min-jerk 곡선, 몸→팔→손 순서로 늦게 따라오기, 숨쉬기·고개 미세·눈 깜빡임)
 S = sys.argv[1]; M = json.load(open(sys.argv[2])); FPS = int(sys.argv[3]) if len(sys.argv) > 3 else 30
 P = json.load(open(S + '/yoga.json')); names = json.load(open(S + '/yoga_names.json'))
 REST = {}
@@ -53,17 +57,48 @@ def blend(A, B, t):
     return Y
 
 
-def at(sec):
+LAGS = {'spine_01': 0.0, 'spine_02': 0.03, 'spine_03': 0.06, 'neck_01': 0.09, 'head': 0.13, 'clavicle_l': 0.04, 'clavicle_r': 0.04,
+        'upperarm_l': 0.07, 'upperarm_r': 0.07, 'lowerarm_l': 0.11, 'lowerarm_r': 0.11, 'hand_l': 0.16, 'hand_r': 0.16,
+        'calf_l': 0.02, 'calf_r': 0.02, 'foot_l': 0.04, 'foot_r': 0.04}   # 팔로우스루: 몸통에서 멀수록 늦게 따라온다(초)
+
+
+def seg(sec):  # 그 시각의 (앞 자세, 뒤 자세, 0~1)
+    sec = max(FLOW[0][0], min(FLOW[-1][0], sec))
     for (ta, ia), (tb, ib) in zip(FLOW, FLOW[1:]):
         if ta <= sec <= tb:
-            t = (sec - ta) / (tb - ta); t = t * t * (3 - 2 * t) if ia != ib else 0
-            return blend(Yof(ia), Yof(ib), t), YAW.get(ia, P[ia]['o']['yaw']) + (YAW.get(ib, P[ib]['o']['yaw']) - YAW.get(ia, P[ia]['o']['yaw'])) * t
-    return blend(Yof(FLOW[-1][1]), Yof(FLOW[-1][1]), 0), YAW.get(FLOW[-1][1], P[FLOW[-1][1]]['o']['yaw'])
+            t = (sec - ta) / (tb - ta)
+            if ia == ib: return ia, ib, 0.0
+            return ia, ib, (nat.minjerk(t) if NAT else t * t * (3 - 2 * t))
+    return FLOW[-1][1], FLOW[-1][1], 0.0
+
+
+def qmul(a, b):
+    w1, x1, y1, z1 = a; w2, x2, y2, z2 = b
+    return np.array([w1 * w2 - x1 * x2 - y1 * y2 - z1 * z2, w1 * x2 + x1 * w2 + y1 * z2 - z1 * y2, w1 * y2 - x1 * z2 + y1 * w2 + z1 * x2, w1 * z2 + x1 * y2 - y1 * x2 + z1 * w2])
+
+
+def at(sec):
+    ia, ib, t = seg(sec); Y = blend(Yof(ia), Yof(ib), t)
+    yaw = YAW.get(ia, P[ia]['o']['yaw']) + (YAW.get(ib, P[ib]['o']['yaw']) - YAW.get(ia, P[ia]['o']['yaw'])) * t
+    if not NAT: return Y, yaw
+    for k, lag in LAGS.items():   # 뼈마다 늦게 따라오기
+        ja, jb, tj = seg(sec - lag)
+        if (ja, jb, tj) == (ia, ib, t): continue
+        Yj = blend(Yof(ja), Yof(jb), tj)
+        if k in Yj: Y[k] = Yj[k]
+        if k in Yj.get('rot', {}): Y.setdefault('rot', {})[k] = Yj['rot'][k]
+    R = Y.setdefault('rot', {})   # 숨쉬기(가슴), 고개 미세 움직임
+    def add(bone, ax, deg):
+        q = q_of(R[bone]) if bone in R else IDQ
+        R[bone] = np.round(a_of(qmul(q, q_of([*ax, deg]))), 3).tolist()
+    add('spine_03', [1, 0, 0], 1.1 * nat.breath(sec)); add('spine_02', [0, 0, 1], 0.8 * nat.sway(sec))
+    hn = nat.headnoise(sec); add('head', [0, 1, 0], 1.4 * hn[0]); add('head', [1, 0, 0], 0.9 * hn[1])
+    return Y, yaw
 
 
 shots = []
 for f in range(int(FLOW[-1][0] * FPS)):
     Y, yaw = at(f / FPS)
     o = {'yaw': round(yaw, 2), 'hl': 'open', 'hr': 'open', 'd': 5.4, 'cy': 1.0, 'post': 'yoga(' + json.dumps(Y) + ',o);o.ty=0.85;o.tz=0'}   # 카메라 높이·바닥선 고정(자세마다 몸 중심으로 맞추면 바닥이 흔들린다)
-    shots.append({'P': {'face': {}}, 'mood': 'sunset', 'o': o})
+    shots.append({'P': {'face': nat.face_blink(f / FPS) if NAT else {}}, 'mood': 'sunset', 'o': o})
 json.dump(shots, open(S + '/flow.json', 'w')); print(len(shots), 'frames @%dfps' % FPS)

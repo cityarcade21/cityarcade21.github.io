@@ -4,6 +4,9 @@
 # 엄지 끝(t3)은 동작마다: 가드 0.1(삐져나오지 않게), 잽 0.2·크로스와 훅 0.14(엄지가 보이되 주먹 아래로 나오지 않게). 30fps 기준. 부위마다 늦게 출발(골반 0, 허리 1, 팔·고개 2장)해서 힘이 발 → 골반 → 몸통 → 팔로 전달되게 한다.
 import json, math, os, sys
 import numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import nat
+NAT = os.environ.get('NAT') == '1'   # NAT=1: 자연스러움 개선판(곡선 min-jerk·오버슈트, 손·머리 팔로우스루, 숨쉬기·무게 흔들림·눈 깜빡임)
 
 SUB = int(os.environ.get('SUB', '1'))   # SUB=2면 60fps(30fps 장면 사이에 실제 중간 자세를 한 장씩 더 찍는다, 2026-12-04 뚝뚝 끊김 해결)
 OUT = sys.argv[1]; SCENE = sys.argv[2] if len(sys.argv) > 2 else 'test3'
@@ -69,7 +72,7 @@ def yaw_at(f):
 
 def ease(name, t):
     if name == 'out': return 1 - (1 - t) ** 3
-    if name == 'io': return t * t * (3 - 2 * t)
+    if name == 'io': return nat.minjerk(t) if NAT else t * t * (3 - 2 * t)
     return t
 
 
@@ -99,6 +102,10 @@ N = len(flat(GUARD)); LAG = np.zeros(N)
 LAG[4] = 1; LAG[5] = 1                        # 허리 비틀기, 앞숙임
 LAG[7] = 2; LAG[8] = 2                        # 고개
 LAG[19:51] = 2                                # 두 팔
+if NAT:   # 팔로우스루: 손 방향(u)·손목(w)·엄지(t3)는 팔보다 더 늦게, 고개와 몸통은 단계별로
+    for base in (19, 35):
+        LAG[base + 11:base + 14] = 3.5; LAG[base + 14] = 3; LAG[base + 15] = 3.5
+    LAG[5] = 1.5; LAG[6] = 1.5; LAG[7] = 2.5; LAG[8] = 3
 
 
 def timeline(keys, n):
@@ -110,7 +117,10 @@ def timeline(keys, n):
         for i in range(len(K) - 1):
             fa, va, _ = K[i]; fb, vb, c = K[i + 1]
             if fa <= t <= fb:
-                return va + (vb - va) * ease(c, (t - fa) / max(1e-6, fb - fa))
+                u = (t - fa) / max(1e-6, fb - fa); v = va + (vb - va) * ease(c, u)
+                if NAT and c == 'out':   # 오버슈트: 골반·몸통 돌기는 목표를 약간 넘었다 돌아온다
+                    for j in (3, 4): v[j] = va[j] + (vb[j] - va[j]) * nat.backout(u)
+                return v
         return K[-1][1]
     rows = []
     for f in range(n * SUB):
@@ -128,6 +138,9 @@ def bounce(rows, quiet):
         v[1] += -0.15 * a * (0.5 - 0.5 * math.cos(ph))
         v[0] += 0.04 * a * math.sin(ph / 2)
         v[20] += 0.06 * a * math.sin(ph - 0.8); v[36] += 0.06 * a * math.sin(ph - 1.0)
+        if NAT:   # 보조 움직임: 숨쉬기(앞숙임 미세), 무게 중심 천천히 흔들림, 고개 미세 움직임(펀치 중에는 약하게)
+            sec = f / 30; hn = nat.headnoise(sec)
+            v[5] += 0.8 * nat.breath(sec); v[0] += 0.05 * a * nat.sway(sec); v[7] += 1.2 * a * hn[0]; v[8] += 0.8 * a * hn[1]
     return rows
 
 
@@ -300,7 +313,7 @@ for f, v in enumerate(rows):
         if amp >= 6 and 0 <= d < 8: cam['z'] = 1 + 0.04 * (1 - d / 8)
     F['cam'] = cam
     post = 'fight(' + json.dumps(F) + ',o)'
-    shots.append({'P': {'face': {}}, 'mood': MOOD, 'o': {'yaw': round(yaw_at(f), 2), 'hl': 'fist', 'hr': 'fist', 'fov': 24, 'pre': f'enableDQS({DQS_MIX})', 'post': post}})
+    shots.append({'P': {'face': nat.face_blink(f / 30) if NAT else {}}, 'mood': MOOD, 'o': {'yaw': round(yaw_at(f), 2), 'hl': 'fist', 'hr': 'fist', 'fov': 24, 'pre': f'enableDQS({DQS_MIX})', 'post': post}})
 json.dump(shots, open(os.path.join(OUT, 'reel.json'), 'w'))
 open(os.path.join(OUT, 'hits.txt'), 'w').write('\n'.join(f'{hf}\t{hf / 30:.2f}s\t{amp}' for hf, amp in hits) + '\n')
 print(len(shots), 'frames @%dfps' % (30 * SUB), SCENE)

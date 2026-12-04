@@ -9,7 +9,7 @@ const types={'.html':'text/html','.js':'application/javascript','.json':'applica
  await p.route('http://local/**',r=>{let u=new URL(r.request().url()).pathname;let f=u.startsWith('/mh/')?path.join(MH,u.slice(4)):path.join(REPO,u==='/'?'index.html':u);
    if(!fs.existsSync(f))return r.fulfill({status:404,body:''});r.fulfill({status:200,contentType:types[path.extname(f)]||'application/octet-stream',body:fs.readFileSync(f)})});
  await p.goto('http://local/index.html');await p.waitForTimeout(1500);
- await p.evaluate(async({MODEL,VW,VH})=>{
+ await p.evaluate(async({MODEL,VW,VH,NAT})=>{
   const T=THREE,W=VW,H=VH;document.body.innerHTML='';const cv=document.createElement('canvas');cv.style.cssText='position:fixed;left:0;top:0;z-index:99999';document.body.appendChild(cv);
   const r=new T.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true});r.setSize(W,H);r.outputEncoding=T.sRGBEncoding;
   const sc=new T.Scene();sc.background=new T.Color(0x14131f);sc.fog=new T.Fog(0x14131f,6,16);
@@ -80,13 +80,23 @@ const types={'.html':'text/html','.js':'application/javascript','.json':'applica
     }
     return P};
   // blend across section boundaries
-  window.frameAt=(t0)=>{const t=t0%6,bt=t*2;let P=pose(t);for(const e of [4,8,11]){const d=bt-e;if(d>=0&&d<0.3){P=lerpP(pose((e-0.001)/2),P,sm(d/0.3))}}
+  window.PP=(t0)=>{t0=Math.max(0,t0);const t=t0%6,bt=t*2;let P=pose(t);for(const e of [4,8,11]){const d=bt-e;if(d>=0&&d<0.3){P=lerpP(pose((e-0.001)/2),P,sm(d/0.3))}}
     if(t0>=6&&t<0.3)P=lerpP(pose(5.999),P,sm(t/0.3));  // 12초(2026-12-04): 6초 안무를 두 번 이어 붙이고, 끝(t0>11.7)은 처음 자세로 되돌려 반복 재생이 이어지게
-    if(t0>11.7)P=lerpP(P,pose(0),sm((t0-11.7)/0.3));setPose(P)};
+    if(t0>11.7)P=lerpP(P,pose(0),sm((t0-11.7)/0.3));return P};
+  // NAT=1(자연스러움 개선, 2026-12-04): 팔로우스루(팔꿈치·손목·고개·몸통이 늦게 따라옴), 숨쉬기, 고개 미세 움직임, 눈 깜빡임
+  const BL=[1.2,4.505,8.024,12.273],hnz=s=>[0.6*Math.sin(2*Math.PI*s/4.1)+0.4*Math.sin(2*Math.PI*s/2.3+2),0.6*Math.sin(2*Math.PI*s/3.1+1)+0.4*Math.sin(2*Math.PI*s/6.7)];
+  const blink=s=>{for(const b of BL){const d=s-b;if(d>=0&&d<0.19)return Math.pow(Math.sin(Math.PI*d/0.19),0.7)}return 0};
+  window.frameAt=(t0)=>{let P=PP(t0);
+    if(NAT){const P1=PP(t0-0.045),P2=PP(t0-0.09),P3=PP(t0-0.02),P4=PP(t0-0.06),P5=PP(t0-0.03);P=JSON.parse(JSON.stringify(P));
+      for(const s of ['l','r']){const a=P.arms[s];a.elbow=P1.arms[s].elbow;a.wrist=P2.arms[s].wrist;a.raise=P3.arms[s].raise;a.fwd=P3.arms[s].fwd;a.twist=P3.arms[s].twist}
+      P.head=P4.head.slice();P.spine=P5.spine.slice();const hn=hnz(t0);
+      P.spine[0]+=1.1*Math.sin(2*Math.PI*t0/3.6);P.head[1]+=1.4*hn[0];P.head[0]+=0.9*hn[1];
+      const bk=blink(t0);P.face=Object.assign({},P.face||{});if(bk>0){P.face['eye-left-closure']=Math.max(P.face['eye-left-closure']||0,bk);P.face['eye-right-closure']=bk}}
+    setPose(P)};
   const cam=new T.PerspectiveCamera(30,W/H,.05,100);
   window.shot2=()=>{cam.fov=22;cam.aspect=W/H;cam.updateProjectionMatrix();cam.position.set(0.55,1.1,3.6);cam.lookAt(0.55,1.1,0);r.render(sc,cam)};
   window.shot=(t,cx,cy,cz,tx,ty,tz,fov)=>{frameAt(t);{const pb=0.45+0.55*Math.pow(Math.cos(Math.PI*((t*2)%1)),8);pan.forEach((m,i)=>m.material.color.setHex([0xff2f8f,0x29c9ff,0xb05cff][i%3]).multiplyScalar(pb))}cam.fov=fov;cam.aspect=W/H;cam.updateProjectionMatrix();cam.position.set(cx,cy,cz);cam.lookAt(tx,ty,tz);r.render(sc,cam)};
- },{MODEL,VW,VH});
+ },{MODEL,VW,VH,NAT:process.env.NAT==='1'});
  await p.waitForTimeout(1500);
  const spec=JSON.parse(SPEC);let i=0;
  for(const s of spec){await p.evaluate(s);await p.screenshot({path:OUT+'_'+String(i++).padStart(4,'0')+'.png'})}
