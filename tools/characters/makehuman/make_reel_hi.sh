@@ -16,5 +16,6 @@ MOLE_X=-0.07 python3 mole.py "$O"
 python3 brows.py "$O"
 python3 reweight.py "$O"/hero_game.json   # 손 마디 피부 웨이트 매끄럽게(주먹 홈 줄이기)
 python3 palmfill.py "$O"/hero_game.json   # 주먹 쥘 때 손바닥 채우기
+python3 corrective.py "$O"/hero_game.json   # 주먹 쥘 때 마디·엄지 사이 보정
 rm -f preview_v2/tmp_ra.json preview_v2/tmp_rb.json preview_v2/tmp_rb2.json preview_v2/tmp_rb3.json preview_v2/tmp_rb4.json preview_v2/tmp_rb5.json preview_v2/tmp_rb6.json
 echo "완료: MHDIR=$O MODEL=hero_game.json"

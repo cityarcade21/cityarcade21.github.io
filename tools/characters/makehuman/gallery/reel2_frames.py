@@ -37,6 +37,7 @@ HOOK = P(pp=[-0.1, -1.2, -0.15], py=-62, tw=-10, ln=14, yl=-62, el=0.55, er=0, h
 
 CAM = dict(ty=1.02, cy=0.82, d=4.3, bx=-0.015)   # 화면 배치 B(2026-12-04 사용자 선택): 무릎 위~머리가 화면 높이 약 70%, 가슴 높이에서 살짝 올려다봄. 얼굴은 안전 영역 안, 훅 주먹이 왼쪽 끝에 잘리지 않게(크로스 때 가드 주먹은 오른쪽 버튼 밑을 잠깐 지나감)
 MOOD = 'gym'
+DQS_MIX = 0.6   # 피부 계산: 기존 방식 40% + 듀얼 쿼터니언 60%로 섞기(주먹 부피 살리고 엄지 사이 깨짐 줄이기, fight.js enableDQS)
 YAW = 20   # 펀치가 카메라 쪽 사선(화면 왼쪽 앞)으로 나가게
 
 
@@ -135,7 +136,7 @@ for f, v in enumerate(rows):
         if amp >= 6 and 0 <= d < 8: cam['z'] = 1 + 0.04 * (1 - d / 8)
     F['cam'] = cam
     post = 'fight(' + json.dumps(F) + ',o)'
-    shots.append({'P': {'face': {}}, 'mood': MOOD, 'o': {'yaw': YAW, 'hl': 'fist', 'hr': 'fist', 'fov': 24, 'post': post}})
+    shots.append({'P': {'face': {}}, 'mood': MOOD, 'o': {'yaw': YAW, 'hl': 'fist', 'hr': 'fist', 'fov': 24, 'pre': f'enableDQS({DQS_MIX})', 'post': post}})
 json.dump(shots, open(os.path.join(OUT, 'reel.json'), 'w'))
 open(os.path.join(OUT, 'hits.txt'), 'w').write('\n'.join(f'{hf}\t{hf / 30:.2f}s\t{amp}' for hf, amp in hits) + '\n')
 print(len(shots), 'frames @30fps', SCENE)

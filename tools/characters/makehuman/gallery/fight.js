@@ -22,7 +22,7 @@ window.fist=(side,P)=>{const {BB,qa,T,M}=__S;P=Object.assign({m:90,p:90,d:30,ad:
   for(const [fi,f] of ['index','middle','ring','pinky'].entries())for(const [j,a] of [['01',P.m+(P.mc||0)*fi],['02',P.p+(P.pc||0)*fi],['03',P.d]]){const nm=f+'_'+j+'_'+side;const d=bt(nm).sub(bh(nm)).normalize();
     BB[nm].quaternion.copy(j=='01'&&P.ad?qa(n,P.ad*[-1,0,1,2][fi]*(side=='l'?1:-1)).multiply(qa(new T.Vector3().crossVectors(d,n),a)):qa(new T.Vector3().crossVectors(d,n),a))}
   // 엄지: 검지·중지 둘째 마디 바깥쪽을 감싸도록 목표 지점을 향하게 한다
-  for(const [me,mk] of __S.morphMeshes){const k=mk.indexOf('palmfill');if(k>=0)me.morphTargetInfluences[k]=P.pf??1}  // 손바닥 채우기(palmfill.py로 넣은 모델에서만)
+  for(const [me,mk] of __S.morphMeshes)for(const [nm,v] of [['palmfill',P.pf??1],['knuckle',P.kn??1],['webfill',P.wf??1]]){const k=mk.indexOf(nm);if(k>=0)me.morphTargetInfluences[k]=v}  // 손바닥 채우기·마디·엄지 사이 보정(palmfill.py, corrective.py로 넣은 모델에서만)
   BB['hand_'+side].updateWorldMatrix(false,true);const g2=__S.g2;const P_=nm=>{const v=new T.Vector3();BB[nm].getWorldPosition(v);return g2.worldToLocal(v)};
   const len=nm=>bt(nm).sub(bh(nm)).length();const pc=P_('hand_'+side).add(P_('middle_01_'+side)).multiplyScalar(0.5);
   const seg=(a,b,t)=>P_(a).lerp(P_(b),t);const tgt=seg('index_02_'+side,'index_03_'+side,0.5).lerp(seg('middle_02_'+side,'middle_03_'+side,0.5),P.tm??0.45);
@@ -81,3 +81,48 @@ window.fview=(o,v,d,side)=>{const {BB,T}=__S;side=side||'l';d=d||0.32;const W=n=
   __gym.visible=true;floor.visible=false;sc.background=new T.Color(0x020101);sc.fog=new T.Fog(0x020101,7,16);
   k.color.setHex(0xfff0e0);k.intensity=0.5;k.position.set(2,5,7);pk.color.setHex(0xff3a3a);pk.intensity=1.4;pk.position.set(-0.6,2.0,-1.0);cy.intensity=0;pan.forEach(p=>p.visible=false);
   floor.material.color.setHex(0x010101);floor.material.metalness=0;floor.material.roughness=0.9}})();
+// 듀얼 쿼터니언 스키닝 (2026-12-04, 주먹 다듬기 방법 4번): 관절이 많이 꺾일 때 피부가 홀쭉하게 꺼지는 것을 줄이는 계산 방식
+// enableDQS()를 한 번 부르면 피부 계산 셰이더를 바꾸고 다시 만든다. 렌더러 파일(lib/three.min.js)은 건드리지 않는다.
+// 뼈 행렬은 회전+이동만 있다고 본다(g2의 0.1배 축소는 뼈 행렬과 역행렬에서 서로 상쇄됨).
+window.enableDQS=(mix)=>{if(window.__dqs)return;window.__dqs=1;const C=__S.T.ShaderChunk;const MX=(mix??1).toFixed(3);  // mix: 0=기존 방식, 1=듀얼 쿼터니언. 섞으면 부피는 살리고 엄지 사이 깨짐은 줄인다
+  C.skinning_pars_vertex+=`
+#ifdef USE_SKINNING
+vec4 dqQ(mat4 m){mat3 r=mat3(m);float tr=r[0][0]+r[1][1]+r[2][2];vec4 q;
+ if(tr>0.0){float s=sqrt(tr+1.0)*2.0;q=vec4((r[1][2]-r[2][1])/s,(r[2][0]-r[0][2])/s,(r[0][1]-r[1][0])/s,0.25*s);}
+ else if(r[0][0]>r[1][1]&&r[0][0]>r[2][2]){float s=sqrt(1.0+r[0][0]-r[1][1]-r[2][2])*2.0;q=vec4(0.25*s,(r[1][0]+r[0][1])/s,(r[2][0]+r[0][2])/s,(r[1][2]-r[2][1])/s);}
+ else if(r[1][1]>r[2][2]){float s=sqrt(1.0+r[1][1]-r[0][0]-r[2][2])*2.0;q=vec4((r[1][0]+r[0][1])/s,0.25*s,(r[2][1]+r[1][2])/s,(r[2][0]-r[0][2])/s);}
+ else{float s=sqrt(1.0+r[2][2]-r[0][0]-r[1][1])*2.0;q=vec4((r[2][0]+r[0][2])/s,(r[2][1]+r[1][2])/s,0.25*s,(r[0][1]-r[1][0])/s);}
+ return normalize(q);}
+vec4 dqMul(vec4 a,vec4 b){return vec4(a.w*b.xyz+b.w*a.xyz+cross(a.xyz,b.xyz),a.w*b.w-dot(a.xyz,b.xyz));}
+vec3 dqRot(vec4 q,vec3 v){return v+2.0*cross(q.xyz,cross(q.xyz,v)+q.w*v);}
+#endif
+`;
+  C.skinbase_vertex+=`
+#ifdef USE_SKINNING
+vec4 dq0=dqQ(boneMatX),dq1=dqQ(boneMatY),dq2=dqQ(boneMatZ),dq3=dqQ(boneMatW);
+vec4 dd0=0.5*dqMul(vec4(boneMatX[3].xyz,0.0),dq0),dd1=0.5*dqMul(vec4(boneMatY[3].xyz,0.0),dq1),dd2=0.5*dqMul(vec4(boneMatZ[3].xyz,0.0),dq2),dd3=0.5*dqMul(vec4(boneMatW[3].xyz,0.0),dq3);
+float sg1=dot(dq0,dq1)<0.0?-1.0:1.0,sg2=dot(dq0,dq2)<0.0?-1.0:1.0,sg3=dot(dq0,dq3)<0.0?-1.0:1.0;
+vec4 dqR=skinWeight.x*dq0+skinWeight.y*sg1*dq1+skinWeight.z*sg2*dq2+skinWeight.w*sg3*dq3;
+vec4 dqD=skinWeight.x*dd0+skinWeight.y*sg1*dd1+skinWeight.z*sg2*dd2+skinWeight.w*sg3*dd3;
+float dqL=length(dqR);dqR/=dqL;dqD/=dqL;
+#endif
+`;
+  C.skinnormal_vertex=`
+#ifdef USE_SKINNING
+mat4 lbM=bindMatrixInverse*(skinWeight.x*boneMatX+skinWeight.y*boneMatY+skinWeight.z*boneMatZ+skinWeight.w*boneMatW)*bindMatrix;
+vec3 lbN=(lbM*vec4(objectNormal,0.0)).xyz;
+objectNormal=mix(normalize(lbN),normalize((bindMatrixInverse*vec4(dqRot(dqR,(bindMatrix*vec4(objectNormal,0.0)).xyz),0.0)).xyz),${MX});
+#ifdef USE_TANGENT
+objectTangent=(bindMatrixInverse*vec4(dqRot(dqR,(bindMatrix*vec4(objectTangent,0.0)).xyz),0.0)).xyz;
+#endif
+#endif
+`;
+  C.skinning_vertex=`
+#ifdef USE_SKINNING
+vec3 skP=(bindMatrix*vec4(transformed,1.0)).xyz;
+skP=dqRot(dqR,skP)+2.0*(dqR.w*dqD.xyz-dqD.w*dqR.xyz+cross(dqR.xyz,dqD.xyz));
+vec4 skV=bindMatrix*vec4(transformed,1.0);vec4 lbP=boneMatX*skV*skinWeight.x+boneMatY*skV*skinWeight.y+boneMatZ*skV*skinWeight.z+boneMatW*skV*skinWeight.w;
+transformed=mix((bindMatrixInverse*lbP).xyz,(bindMatrixInverse*vec4(skP,1.0)).xyz,${MX});
+#endif
+`;
+  __S.g2.traverse(o=>{if(o.isSkinnedMesh){o.material.customProgramCacheKey=()=>'dqs'+MX;o.material.needsUpdate=true}})};  // 캐시 키를 바꿔야 예전 셰이더를 재사용하지 않는다
