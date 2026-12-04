@@ -305,3 +305,4 @@
 - (케이) 20초 릴스(소리 없음, 60fps): scene long20, 찍는 데 약 9분. preview_v3/kay_boxing_20s.mp4
 - (케이) 8초 빠른 쉐도우복싱 장면 fast8 추가(reel2_frames.py, 복서형 70%+마지막 한 방 묵직, 찍는 중)
 - (케이) 8초 빠른 쉐도우복싱(소리 없음, 60fps): scene fast8. preview_v3/kay_boxing_8s_fast.mp4
+- (케이) 8초 다양한 동작 장면 var8 추가(어퍼컷·바디샷·오버핸드·더킹, reel2_frames.py, 찍는 중)
