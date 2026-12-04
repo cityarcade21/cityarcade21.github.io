@@ -15,8 +15,8 @@ def lp(x, a):
 t = np.arange(int(SR * .4)) / SR
 for ht, amp in hits:
     # 바람: 점점 커졌다 끊기는 소음 (임팩트 0.18초 전부터)
-    w = int(SR * .18); tt = np.arange(w) / w
-    add(ht - .18, lp(rng.standard_normal(w), 0.25) * tt ** 2 * 0.5)
+    w = int(SR * .3); tt = np.arange(w) / w
+    add(ht - .3, lp(rng.standard_normal(w), 0.25) * tt ** 2 * 0.5)
     # 타격: 낮은 쿵(120→50Hz) + 짧은 살 소리
     f = 50 + 70 * np.exp(-t * 25); th = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 14)
     sl = lp(rng.standard_normal(len(t)), 0.5) * np.exp(-t * 60) * 0.7

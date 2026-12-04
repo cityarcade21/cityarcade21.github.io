@@ -121,6 +121,18 @@ def scene_test3():
     return keys, hits, quiet, 90
 
 
+def scene_slow3():  # 3초, 천천히(2026-12-04 사용자: 천천히 움직여도 괜찮음): 잽 → 크로스 2번만, 뻗기 6장·돌아오기 12장
+    G = GUARD
+    keys = [(0, G, 'io'), (10, G, 'io'),
+            (16, JAB, 'out'), (18, JAB, 'lin'), (30, G, 'io'),
+            (37, G, 'io'),
+            (44, CROSS, 'out'), (47, CROSS, 'lin'), (64, G, 'io'),
+            (89, G, 'io')]
+    hits = [(18, 2), (46, 5)]
+    quiet = [(10, 32), (37, 66)]
+    return keys, hits, quiet, 90
+
+
 def scene_keys():  # 열쇠 자세만 한 장씩 (확인용, 늦게 출발·들썩임 없음)
     LAG[:] = 0
     ks = [GUARD, JAB, CROSS, HOOK_PRE, HOOK]
