@@ -80,7 +80,9 @@ const types={'.html':'text/html','.js':'application/javascript','.json':'applica
     }
     return P};
   // blend across section boundaries
-  window.frameAt=(t)=>{const bt=t*2;let P=pose(t);for(const e of [4,8,11]){const d=bt-e;if(d>=0&&d<0.3){P=lerpP(pose((e-0.001)/2),P,sm(d/0.3))}}setPose(P)};
+  window.frameAt=(t0)=>{const t=t0%6,bt=t*2;let P=pose(t);for(const e of [4,8,11]){const d=bt-e;if(d>=0&&d<0.3){P=lerpP(pose((e-0.001)/2),P,sm(d/0.3))}}
+    if(t0>=6&&t<0.3)P=lerpP(pose(5.999),P,sm(t/0.3));  // 12초(2026-12-04): 6초 안무를 두 번 이어 붙이고, 끝(t0>11.7)은 처음 자세로 되돌려 반복 재생이 이어지게
+    if(t0>11.7)P=lerpP(P,pose(0),sm((t0-11.7)/0.3));setPose(P)};
   const cam=new T.PerspectiveCamera(30,W/H,.05,100);
   window.shot2=()=>{cam.fov=22;cam.aspect=W/H;cam.updateProjectionMatrix();cam.position.set(0.55,1.1,3.6);cam.lookAt(0.55,1.1,0);r.render(sc,cam)};
   window.shot=(t,cx,cy,cz,tx,ty,tz,fov)=>{frameAt(t);{const pb=0.45+0.55*Math.pow(Math.cos(Math.PI*((t*2)%1)),8);pan.forEach((m,i)=>m.material.color.setHex([0xff2f8f,0x29c9ff,0xb05cff][i%3]).multiplyScalar(pb))}cam.fov=fov;cam.aspect=W/H;cam.updateProjectionMatrix();cam.position.set(cx,cy,cz);cam.lookAt(tx,ty,tz);r.render(sc,cam)};

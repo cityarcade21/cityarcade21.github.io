@@ -309,3 +309,4 @@
 - (케이) 8초 다양한 동작 영상(소리 없음): scene var8, preview_v3/kay_boxing_8s_var.mp4
 - (케이) 8초 위빙·측면 장면 side8 추가(reel2_frames.py: YAWK로 몸 돌리기, 위빙 U자 후 옆모습에서 훅·크로스, 찍는 중)
 - (케이) 8초 위빙·측면 영상(소리 없음): scene side8, preview_v3/kay_boxing_8s_side.mp4
+- (케이) 요가 12초 영상(소리 없음, 30fps): gallery/yoga_flow.py(자세 사이를 뼈 방향·골반 회전으로 보간, 산→팔 들어올리기→앞으로 숙이기→전사2→삼각→전사2→산), preview_v3/kay_yoga_12s.mp4. 춤 12초는 dance.js를 6초 안무 2번 반복·끝 되돌림으로 고침(찍는 중)
