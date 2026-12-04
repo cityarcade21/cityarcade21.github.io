@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#1d2f4a">
+<title>Room 1009</title>
+<meta name="description" content="1009호 문을 노크하면, 미스테리한 그녀 K가 문을 열어 줄지도 몰라요.">
+<style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#0e1420;overflow:hidden;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;user-select:none;-webkit-user-select:none}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#ph{width:390px;height:844px;position:relative;overflow:hidden;flex:none;background:#2a1a20}
+/* 복도 */
+#corr{position:absolute;inset:0;background:#efeae3;transition:filter .5s;transform-origin:195px 422px;clip-path:path(evenodd,"M0 0H390V844H0Z M60 118H330V696H60Z");-webkit-clip-path:path(evenodd,"M0 0H390V844H0Z M60 118H330V696H60Z")}
+#corr.dark{filter:brightness(.8)}
+.ceil{position:absolute;left:0;right:0;top:0;height:70px;background:linear-gradient(#f7f3ee,#e9e3da);border-bottom:2px solid #d9d0c4}
+.dl{position:absolute;top:30px;width:16px;height:16px;border-radius:50%;background:#fffbe8;box-shadow:0 0 18px 8px rgba(255,236,190,.7);transition:opacity .4s}
+#corr.dark .dl{opacity:.5}
+.wall{position:absolute;left:0;right:0;top:72px;bottom:150px;background:linear-gradient(90deg,#e6ded2,#f3eee7 30%,#f3eee7 70%,#e3dbcf)}
+.pan{position:absolute;top:96px;width:26px;height:560px;border:3px solid #1d2f4a;background:#b9c6d6}
+.pan.l{left:-8px}.pan.r{right:-8px}
+.sc{position:absolute;left:22px;top:150px;width:30px;height:60px}
+.sc .arm{position:absolute;left:12px;top:0;width:6px;height:22px;background:#8a6a2e;border-radius:3px}
+.sc .lamp{position:absolute;left:3px;top:16px;width:24px;height:38px;border:2px solid #8a6a2e;border-radius:10px 10px 4px 4px;background:radial-gradient(#fff8dc,#ffd98a 60%,#d9a44a);box-shadow:0 0 30px 14px rgba(255,214,140,.55);transition:all .4s}
+#corr.dark .sc .lamp{background:#9c8a70;box-shadow:none}
+#frame{position:absolute;left:38px;right:38px;top:96px;height:600px;background:#1d2f4a;box-shadow:0 10px 30px rgba(0,0,0,.25),inset 0 0 0 6px #24395a;perspective:1000px}
+#inside{position:absolute;left:22px;right:22px;top:22px;bottom:0;background:radial-gradient(ellipse at 50% 35%,#6a4048,#2a1a20 75%)}
+#doorL{position:absolute;left:60px;top:118px;width:270px;height:578px;perspective:1100px;transform-origin:135px 304px}
+#door{position:absolute;inset:0;background:linear-gradient(90deg,#f4f1ec,#fbf9f6 50%,#efebe5);box-shadow:inset 0 0 0 1px #ddd6cc;transform-origin:0 50%;backface-visibility:visible}
+#dsh{position:absolute;inset:0;background:linear-gradient(90deg,rgba(40,30,20,.15),rgba(20,15,10,.6));opacity:0;pointer-events:none}
+#spill{position:absolute;left:30px;right:30px;top:694px;height:150px;background:radial-gradient(ellipse at 50% 0,rgba(255,196,130,.75),rgba(255,180,110,.25) 45%,transparent 70%);opacity:0;pointer-events:none}
+#door.shake{animation:sh .12s 3}
+@keyframes sh{25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}
+.pnl{position:absolute;left:24px;right:24px;border:3px solid #ddd5ca;box-shadow:inset 0 0 0 2px #fff,0 1px 0 #fff;background:
+ linear-gradient(to top right,transparent 49.6%,rgba(0,0,0,.05) 50%,transparent 50.4%),linear-gradient(to top left,transparent 49.6%,rgba(0,0,0,.05) 50%,transparent 50.4%),linear-gradient(160deg,#fbfaf7,#ece7e0)}
+.pnl.a{top:26px;height:250px}.pnl.b{top:300px;bottom:26px}
+.viewer{position:absolute;left:50%;top:150px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:radial-gradient(#222 40%,#c9a35a 45%)}
+.knocker{position:absolute;left:50%;top:205px;margin-left:-16px;width:32px;height:40px;border:4px solid #c49a45;border-radius:50% 50% 45% 45%;border-top-width:6px;transform-origin:50% 0}
+.lever{position:absolute;right:20px;top:300px;transform-origin:calc(100% - 6px) 50%;width:58px;height:12px;border-radius:6px;background:linear-gradient(#f2d68e,#b98a35);box-shadow:0 2px 3px rgba(0,0,0,.25)}
+.rose{position:absolute;right:14px;top:292px;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fbe7ae,#b98a35)}
+#light{position:absolute;left:22px;right:22px;bottom:-4px;height:4px;background:#ffe2a8;box-shadow:0 0 18px 6px rgba(255,210,140,.7);transition:all .4s}
+#corr.dark #light{background:#776a5c;box-shadow:none}
+.plate{position:absolute;right:4px;top:330px;width:30px;height:74px;border-radius:15px;background:linear-gradient(#f5efe6,#dcd2c3);box-shadow:0 2px 6px rgba(0,0,0,.2);display:flex;flex-direction:column;align-items:center;padding-top:8px;gap:8px}
+.plate b{font:700 10px Georgia,serif;color:#1d2f4a;letter-spacing:-.3px}
+.plate i{width:8px;height:8px;border-radius:50%;background:#7fd3ff;box-shadow:0 0 6px #7fd3ff;transition:all .4s}
+#corr.dark .plate i{background:#555;box-shadow:none}
+.marble{position:absolute;left:0;right:0;top:694px;height:22px;background:linear-gradient(#fff,#e7e3de);border-top:1px solid #d6d0c8}
+.carpet{position:absolute;left:0;right:0;top:716px;bottom:0;background-color:#1f3558;
+ background-image:radial-gradient(circle at 50% 50%,#f3f1ec 0 9px,transparent 10px),radial-gradient(circle at 0 0,transparent 15px,#f3f1ec 16px 20px,transparent 21px),radial-gradient(circle at 50% 50%,transparent 22px,#f3f1ec 23px 26px,transparent 27px);background-size:56px 40px}
+#logo{position:absolute;top:44px;left:0;right:0;text-align:center;font:italic 600 15px "Didot","Bodoni 72",Georgia,serif;letter-spacing:4px;color:#8a6a2e}
+#top{position:absolute;top:16px;left:0;right:0;text-align:center;font-size:10px;letter-spacing:4px;color:#a8977a}
+#shh{display:none}
+/* K 화면 */
+#kscene{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 30%,#4a2c33,#2a1a20 70%)}
+#kscene.on{opacity:1}
+#kimg,#kcv{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0}
+#kimg{object-fit:cover;object-position:top}
+.kglow{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,transparent 40%,rgba(30,10,20,.5) 100%),linear-gradient(transparent 55%,rgba(20,8,16,.85))}
+.edge{position:absolute;top:0;bottom:0;width:16px;background:#1d2f4a;box-shadow:0 0 0 1px #24395a}
+.edge.l{left:0}.edge.r{right:0}
+/* 단추·안내 */
+#btn{position:absolute;left:50%;transform:translateX(-50%);bottom:40px;width:290px;padding:17px;border-radius:40px;background:rgba(20,30,50,.82);border:1.5px solid #d8b56a;
+ color:#f5dfa8;font-size:17px;font-weight:700;text-align:center;letter-spacing:4px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);box-shadow:0 8px 24px rgba(0,0,0,.35);font-family:inherit;cursor:pointer;transition:opacity .3s}
+#btn:active{transform:translateX(-50%) scale(.97)}
+#btn.dim{color:#b9a98a;border-color:#6d6150;font-weight:400;letter-spacing:1px;font-size:15px;pointer-events:none}
+#btn.hide,#hint.hide{opacity:0;pointer-events:none}
+#hint{display:none}
+#msg{position:absolute;left:24px;right:24px;bottom:112px;padding:14px;border-radius:18px;background:rgba(20,30,50,.85);text-align:center;color:#f1e6cf;font-size:15px;line-height:1.6;opacity:0;transition:opacity .5s;pointer-events:none}
+#msg small{display:block;color:#b9ab90;font-size:12.5px}
+#sub{position:absolute;left:24px;right:24px;bottom:96px;text-align:center;font:italic 500 23px/1.4 "Didot","Bodoni 72",Georgia,serif;color:#fff8ec;text-shadow:0 2px 12px rgba(0,0,0,.9),0 0 3px rgba(0,0,0,.8);opacity:0;transform:translateY(8px);transition:opacity .5s,transform .5s;z-index:5;pointer-events:none}
+#sub.on{opacity:1;transform:none}
+#tbc{position:absolute;inset:0;background:#000;color:#d8b56a;display:flex;align-items:center;justify-content:center;font:italic 400 22px Georgia,serif;letter-spacing:3px;opacity:0;pointer-events:none;transition:opacity 1.2s;z-index:7}
+#tbc.on{opacity:1}
+#dlg{display:none;position:absolute;left:14px;right:14px;bottom:22px;background:rgba(22,14,26,.86);border:1.5px solid #d8b56a;border-radius:22px;padding:18px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+ transform:translateY(30px);opacity:0;pointer-events:none;transition:all .4s;z-index:5}
+#dlg.on{transform:none;opacity:1;pointer-events:auto}
+.name{display:inline-block;color:#1d1408;background:linear-gradient(90deg,#f5dfa8,#d8b56a);font-size:13px;font-weight:800;letter-spacing:2px;padding:3px 14px;border-radius:20px;margin-bottom:8px}
+#say{font-size:16px;line-height:1.65;color:#fff7ea;min-height:52px;white-space:pre-line}
+#chs{margin-top:4px}
+.ch{display:block;width:100%;text-align:left;padding:11px 14px;margin-top:8px;border-radius:14px;background:rgba(216,181,106,.12);border:1px solid rgba(216,181,106,.5);
+ color:#f8ecd2;font-size:15px;font-family:inherit;cursor:pointer;animation:fi .3s both}
+.ch:active{background:rgba(216,181,106,.3)}
+.ch b{color:#e9c87d;margin-right:8px}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}}
+#note{position:absolute;top:6px;left:0;right:0;text-align:center;font-size:10px;color:rgba(255,240,220,.45);letter-spacing:1px;z-index:6;opacity:0;transition:opacity .5s}
+#kscene.on~#note{opacity:1}
+/* 첫 화면 */
+#title{position:absolute;inset:0;z-index:20;background:radial-gradient(ellipse at 50% 35%,#24395a,#111b2e 60%,#0a0f1a);transition:opacity .9s,transform 1.2s cubic-bezier(.5,.05,.3,1)}
+#title.go{opacity:0;transform:scale(1.08);pointer-events:none}
+#title .deco{position:absolute;inset:26px;border:1px solid rgba(216,181,106,.55)}
+#title .deco:before{content:"";position:absolute;inset:8px;border:1px solid rgba(216,181,106,.25)}
+#title .fan{position:absolute;left:50%;top:92px;width:180px;height:90px;margin-left:-90px;border-radius:90px 90px 0 0;
+ background:repeating-conic-gradient(from -90deg at 50% 100%,rgba(216,181,106,.55) 0 1.2deg,transparent 1.2deg 12deg);-webkit-mask:radial-gradient(circle at 50% 100%,transparent 30px,#000 31px);mask:radial-gradient(circle at 50% 100%,transparent 30px,#000 31px)}
+#title .fl{position:absolute;top:200px;left:0;right:0;text-align:center;color:#d8b56a;font-size:11px;letter-spacing:6px}
+#title h1{position:absolute;top:222px;left:0;right:0;text-align:center;color:#f5dfa8;font:italic 400 58px "Didot","Bodoni 72",Georgia,serif;letter-spacing:2px}
+#title .tag{position:absolute;top:310px;left:0;right:0;text-align:center;color:#c9bfa8;font:italic 15px "Didot","Bodoni 72",Georgia,serif;letter-spacing:1px}
+#title .card{position:absolute;left:75px;top:390px;width:240px;height:150px;border-radius:14px;background:linear-gradient(135deg,#f6e7bd,#d8b56a 45%,#a77f33);
+ box-shadow:0 20px 40px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.4);transform:rotate(-6deg);animation:fl 5s ease-in-out infinite}
+@keyframes fl{50%{transform:rotate(-4deg) translateY(-6px)}}
+#title .card b{position:absolute;left:18px;top:16px;font:italic 700 15px Georgia,serif;color:#3a2a10;letter-spacing:2px}
+#title .card i{position:absolute;right:18px;bottom:14px;font:700 34px Georgia,serif;color:#3a2a10;font-style:normal}
+#title .card s{position:absolute;left:18px;bottom:22px;width:34px;height:26px;border-radius:5px;background:linear-gradient(135deg,#fff3c8,#b9923f)}
+#visit{position:absolute;left:50%;bottom:120px;width:230px;margin-left:-115px;padding:17px;border:1.5px solid #d8b56a;color:#f5dfa8;text-align:center;letter-spacing:8px;font-size:17px;font-weight:600;
+ background:rgba(216,181,106,.08);font-family:inherit;cursor:pointer}
+#visit:active{background:rgba(216,181,106,.25)}
+#title .note{position:absolute;bottom:72px;left:0;right:0;text-align:center;color:#7d8aa3;font-size:11px;letter-spacing:2px}
+</style></head><body>
+<div id="wrap"><div id="ph">
+ <div id="title"><div class="deco"></div><div class="fan"></div><div class="fl">THE 10TH FLOOR</div><h1>Room 1009</h1><div class="tag">Someone's always awake here.</div>
+  <div class="card"><b>GRAND HOTEL</b><s></s><i>1009</i></div><button id="visit">VISIT</button><div class="note">BEST WITH SOUND ON</div></div>
+ <div id="kscene"><img id="kimg" src="kay.jpg" alt=""><canvas id="kcv"></canvas><div class="kglow"></div></div>
+ <div id="doorL"><div id="door"><div class="pnl a"></div><div class="pnl b"></div><div class="viewer"></div><div class="knocker" id="kn"></div><div class="rose"></div><div class="lever"></div><div id="light"></div><div id="dsh"></div></div></div>
+ <div id="corr">
+  <div class="ceil"><div class="dl" style="left:90px"></div><div class="dl" style="left:284px"></div></div>
+  <div class="wall"></div><div class="pan l"></div><div class="pan r"></div>
+  <div id="top"></div><div id="logo">ROOM 1009</div>
+  <div id="frame"><div id="inside"></div>
+</div>
+  <div class="sc"><div class="arm"></div><div class="lamp"></div></div>
+  <div class="plate"><b>1009</b><i></i></div>
+  <div class="marble"></div><div class="carpet"></div><div id="spill"></div>
+  <div id="shh"></div>
+ </div>
+ <div id="msg"></div>
+ <button id="btn">KNOCK · KNOCK</button>
+ <div id="hint">문을 두드려 보세요</div>
+ <div id="sub"></div>
+ <div id="tbc">To be continued…</div>
+</div></div>
+<script src="../lib/three.min.js"></script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const ph=$('ph'),door=$('door'),corr=$('corr'),ks=$('kscene'),btn=$('btn'),hint=$('hint'),msg=$('msg'),sub=$('sub'),tbc=$('tbc'),kn=$('kn');
+// ---- 화면 맞추기 (390x844를 창에 맞게 줄이고 키움)
+ph.addEventListener('scroll',()=>{ph.scrollTop=0;ph.scrollLeft=0});
+const fit=()=>{const s=Math.min(innerWidth/390,innerHeight/844);ph.style.transform='scale('+s+')'};addEventListener('resize',fit);fit();
+// ---- 시계
+const clock=()=>{const d=new Date();let h=d.getHours(),m=d.getMinutes();const ap=h<12?'AM':'PM';h=h%12||12;$('top').textContent='10F · '+ap+' '+h+':'+String(m).padStart(2,'0')};clock();setInterval(clock,20000);
+// ---- 저장 (방문 횟수, 연속 허탕, 겹치지 않게 뽑기)
+const LS={get:(k,d)=>{try{const v=localStorage.getItem('r9_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem('r9_'+k,JSON.stringify(v))}catch(e){}}};
+const pick=(name,arr)=>{let bag=LS.get('bag_'+name,[]).filter(i=>i<arr.length);if(!bag.length){bag=arr.map((_,i)=>i);for(let i=bag.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[bag[i],bag[j]]=[bag[j],bag[i]]}}const i=bag.pop();LS.set('bag_'+name,bag);return arr[i]};
+// ---- 소리 (직접 만든 짧은 소리)
+let AC=null;const ac=()=>{if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state=='suspended')AC.resume();return AC};
+const knockSnd=(t0)=>{const a=ac();if(!a)return;const t=a.currentTime+t0;const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(70,t+.12);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.8,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+.16);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.2);
+ const n=a.createBufferSource(),b=a.createBuffer(1,a.sampleRate*.05,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,4);
+ const f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=900;const g2=a.createGain();g2.gain.value=.5;n.buffer=b;n.connect(f).connect(g2).connect(a.destination);n.start(t)};
+const chime=(up)=>{const a=ac();if(!a)return;const ns=up?[659,784,988,1319]:[988,784,659];ns.forEach((fq,i)=>{const t=a.currentTime+i*.11,o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.value=fq;
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.7);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.8)})};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+// ---- 3D K (게임용 Kay 모델, 무표정)
+const K={ok:false,run:false,talk:0};
+async function loadKay(){
+ if(!window.THREE)throw 0;const T=THREE,cv=$('kcv'),W=390,H=844,DPR=Math.min(1.5,devicePixelRatio||1);
+ const r=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});r.setPixelRatio(DPR);r.setSize(W,H,false);r.outputEncoding=T.sRGBEncoding;r.setClearColor(0x1a1014,1);
+ const sc=new T.Scene();sc.add(new T.HemisphereLight(0xffffff,0x553355,0.75));const k=new T.DirectionalLight(0xfff2e6,0.9);k.position.set(3,6,8);sc.add(k);
+ const pk=new T.PointLight(0xff4fa8,0.6,4);pk.position.set(-1.4,2.4,1.4);sc.add(pk);const rim=new T.DirectionalLight(0xffc0e6,0.6);rim.position.set(-2,3.5,-5);sc.add(rim);
+ const cam=new T.PerspectiveCamera(24,W/H,0.1,50);
+ {const fl=new T.Mesh(new T.PlaneGeometry(6,8),new T.MeshStandardMaterial({color:0x22160f,roughness:.55}));fl.rotation.x=-Math.PI/2;fl.position.set(.55,0,-1);sc.add(fl);
+  const wl=new T.Mesh(new T.PlaneGeometry(6,4),new T.MeshStandardMaterial({color:0x2a1a1c,roughness:1}));wl.position.set(.55,2,-2.2);sc.add(wl);
+  const lamp=new T.PointLight(0xffc68a,1.4,7);lamp.position.set(1.8,1.9,-1.2);sc.add(lamp);
+  const glow=new T.Mesh(new T.CircleGeometry(.18,24),new T.MeshBasicMaterial({color:0xffe2b0}));glow.position.set(1.9,1.6,-2.18);sc.add(glow)}
+ const OD='outfits/',getJ=async u=>(await fetch(OD+u)).json();
+ const [M,OL]=await Promise.all([getJ('base.json'),getJ('list.json')]);const g2=new T.Group();g2.scale.setScalar(0.1);g2.position.x=0.55;{let mn=1e9;for(const m of M.meshes)for(const p of m.pos)mn=Math.min(mn,p[1]);g2.position.y=-mn*0.1+0.01}g2.userData.y0=g2.position.y;sc.add(g2);
+ const bones=[],BB={};for(const bd of M.bones){const bn=new T.Bone();bn.name=bd.name;const ph=bd.parent?M.bones.find(x=>x.name===bd.parent).head:[0,0,0];
+  bn.position.set(bd.head[0]-ph[0],bd.head[1]-ph[1],bd.head[2]-ph[2]);if(bd.parent)BB[bd.parent].add(bn);else g2.add(bn);BB[bd.name]=bn;bones.push(bn)}
+ g2.updateWorldMatrix(true,true);const skel=new T.Skeleton(bones);const L=new T.TextureLoader();const TX={};
+ const tex=f=>TX[f]||(TX[f]=new Promise((res,rej)=>{const x=L.load(OD+f,()=>{x.encoding=T.sRGBEncoding;x.anisotropy=4;res(x)},undefined,rej)}));
+ let bodyG=null,bodyIdx=null,BM=null;   // BM: 처음(회전 0) 붙인 기준. 갈아입을 때 K가 돌아 있어도 옷이 어긋나지 않게
+ const build=async(m,tf)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(m.pos.flat(),3));g.setAttribute('uv',new T.Float32BufferAttribute(m.uv.flat(),2));g.setIndex(m.idx);
+  if(m.n)g.setAttribute('normal',new T.Float32BufferAttribute(m.n,3));else g.computeVertexNormals();
+  g.setAttribute('skinIndex',new T.Uint16BufferAttribute(m.skinIndex,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(m.skinWeight,4));
+  const t=await tex(tf||m.tex);const out=[];
+  const mat=new T.MeshStandardMaterial({map:t,skinning:true,roughness:m.name=='eyes'?0.2:(m.rough??0.75),side:(m.alpha||m.double)?T.DoubleSide:T.FrontSide,transparent:!!m.alpha,alphaTest:m.alpha?0.35:0,depthWrite:!m.alpha||m.name=='hair'});
+  if(m.name=='tee'){mat.emissive=new T.Color(0x3a3a3a);mat.emissiveMap=t;mat.roughness=0.95}
+  if(m.name=='body'){mat.roughness=0.52;mat.emissive=new T.Color(0x120503);mat.emissiveMap=t;bodyG=g;bodyIdx=m.idx.slice()}
+  if(m.name=='earrings'){mat.metalness=0.4;mat.roughness=0.28;mat.emissive=new T.Color(0x2a1d05)}
+  if(m.col){const c=[];for(const v of m.col)c.push(v,v,v);g.setAttribute('color',new T.Float32BufferAttribute(c,3));mat.vertexColors=true}
+  const add=(mt,ord)=>{const me=new T.SkinnedMesh(g,mt);me.frustumCulled=false;me.renderOrder=ord;g2.add(me);me.updateMatrixWorld(true);me.bind(skel,BM||me.matrixWorld);if(!BM)BM=me.bindMatrix.clone();out.push(me)};
+  if(m.name=='hair'){mat.roughness=0.42;mat.transparent=false;mat.alphaTest=0.55;mat.depthWrite=true;const soft=mat.clone();soft.transparent=true;soft.alphaTest=0.04;soft.depthWrite=false;add(soft,5)}
+  add(mat,m.order||0);return out};
+ for(const m of M.meshes)await build(m);
+ // 옷 갈아입기: list.json에서 한 벌 → 모양 파일 받고, 옷 속 몸 면(hide)은 빼고 그림
+ const SH={},shape=n=>SH[n]||(SH[n]=getJ(n+'.json'));let worn=[],wornId=null;
+ K.outfits=OL;K.wear=async id=>{const o=OL.find(x=>x.id==id)||OL[0];if(o.id==wornId)return;const S=await shape(o.shape);
+  const nw=[];for(const m of S.meshes)nw.push(...await build(m,(o.tex||{})[m.name]));
+  const hd=new Uint8Array(bodyIdx.length/3);for(let i=0;i<S.hide.length;i+=2)hd.fill(1,S.hide[i],S.hide[i]+S.hide[i+1]);
+  const ix=[];for(let f=0;f<hd.length;f++)if(!hd[f])ix.push(bodyIdx[3*f],bodyIdx[3*f+1],bodyIdx[3*f+2]);bodyG.setIndex(ix);
+  for(const me of worn){g2.remove(me);me.material.dispose();me.geometry.dispose()}worn=nw;wornId=o.id};
+ K.nextOutfit=()=>{const q=(location.search.match(/[?&]outfit=([\w-]+)/)||[])[1];if(q)return q;const c=OL.filter(x=>x.id!=wornId);return c.length?c[Math.floor(Math.random()*c.length)].id:wornId};
+ await K.wear(OL[Math.floor(Math.random()*OL.length)].id);
+ // 자세 (사진 찍는 도구의 setPose와 같은 방식)
+ const D2R=Math.PI/180,V=(x,y,z)=>new T.Vector3(x,y,z),qa=(ax,deg)=>new T.Quaternion().setFromAxisAngle(ax.clone().normalize(),deg*D2R);
+ const X=V(1,0,0),Y=V(0,1,0),Z=V(0,0,1);const bd=n=>M.bones.find(x=>x.name===n);
+ const dir=n=>{const b=bd(n);return V(b.tail[0]-b.head[0],b.tail[1]-b.head[1],b.tail[2]-b.head[2]).normalize()};
+ const len=n=>{const b=bd(n);return V(b.tail[0]-b.head[0],b.tail[1]-b.head[1],b.tail[2]-b.head[2]).length()};
+ const U={l:dir('upperarm_l'),r:dir('upperarm_r')},FA={l:dir('lowerarm_l'),r:dir('lowerarm_r')};
+ const ELB={l:U.l.clone().cross(Z),r:U.r.clone().cross(Z)};const LEG=len('thigh_l')+len('calf_l');const pel0=BB.pelvis.position.clone();
+ const bh=n=>V(...bd(n).head),bt=n=>V(...bd(n).tail);
+ const hand=(s,H)=>{const kn=bh('pinky_01_'+s).sub(bh('index_01_'+s)).normalize();const sg=s=='l'?1:-1;
+  ['index','middle','ring','pinky'].forEach((f,i)=>{const c=H.f[i];BB[f+'_01_'+s].quaternion.copy(qa(kn,sg*c*0.9));BB[f+'_02_'+s].quaternion.copy(qa(kn,sg*c*1.1));BB[f+'_03_'+s].quaternion.copy(qa(kn,sg*c*0.8))});
+  const td=bt('thumb_02_'+s).sub(bh('thumb_02_'+s)).normalize();const pal=bh('middle_01_'+s).sub(bh('hand_'+s)).normalize();const tax=V(0,0,0).crossVectors(td,pal).normalize();
+  BB['thumb_01_'+s].quaternion.copy(qa(pal,sg*H.t));BB['thumb_02_'+s].quaternion.copy(qa(tax,H.t*0.6));BB['thumb_03_'+s].quaternion.copy(qa(tax,H.t*0.6))};
+ const setPose=P=>{for(const n in BB)BB[n].quaternion.identity();
+  const k=P.knee||0,dx=P.dx||0,ab=Math.atan2(-dx,LEG)/D2R;const kl=k+(P.kneeL||0),kr=k+(P.kneeR||0);
+  const drop=LEG*(1-Math.cos(Math.max(kl,kr)*D2R))*0.5+LEG*(1-Math.cos(Math.min(kl,kr)*D2R))*0.5;
+  BB.pelvis.position.set(pel0.x+dx,pel0.y-drop,pel0.z);BB.pelvis.quaternion.copy(qa(Y,P.hipTwist||0)).multiply(qa(Z,P.hipRoll||0));
+  const pinv=BB.pelvis.quaternion.clone().invert();
+  const li=P.legsIn||0;for(const [s,kk] of [['l',kl],['r',kr]]){const ad=(s=='l'?-li:li);BB['thigh_'+s].quaternion.copy(pinv).multiply(qa(Z,ab+ad)).multiply(qa(X,-kk));BB['calf_'+s].quaternion.copy(qa(X,2*kk));BB['foot_'+s].quaternion.copy(qa(X,-kk)).multiply(qa(Z,-ab-ad))}
+  const sp=P.spine||[0,0,0];for(const n of ['spine_01','spine_02','spine_03'])BB[n].quaternion.copy(qa(Y,sp[1]/3)).multiply(qa(Z,sp[2]/3)).multiply(qa(X,sp[0]/3));
+  const hd=P.head||[0,0,0];BB.neck_01.quaternion.copy(qa(Y,hd[1]*0.4)).multiply(qa(Z,hd[2]*0.4)).multiply(qa(X,hd[0]*0.4));BB.head.quaternion.copy(qa(Y,hd[1]*0.6)).multiply(qa(Z,hd[2]*0.6)).multiply(qa(X,hd[0]*0.6));
+  for(const s of ['l','r']){const a=(P.arms||{})[s]||{};const sg=s=='l'?1:-1;
+   BB['upperarm_'+s].quaternion.copy(qa(Y,-sg*(a.fwd||0))).multiply(qa(Z,sg*(a.raise||0))).multiply(qa(U[s],sg*(a.twist||0)));
+   BB['lowerarm_'+s].quaternion.copy(qa(ELB[s],(a.elbow||39)-39)).multiply(qa(FA[s],sg*(a.fore||0)));BB['hand_'+s].quaternion.copy(qa(Z,sg*(a.wrist||0)))}
+  const RX={f:[12,16,20,24],t:8};hand('l',RX);hand('r',RX)};
+ g2.rotation.y=-12*D2R;K.g=g2;K.cam={d:7.2,y:1.5,ly:1.01};
+ let last=0,t0=performance.now();
+ const frame=now=>{if(!K.run)return;requestAnimationFrame(frame);if(now-last<16)return;last=now;const t=(now-t0)/1000;
+  const br=Math.sin(t*1.7),sw=Math.sin(t*0.45),tk=K.talk>now?Math.sin(t*7)*1.2:0;
+  setPose({legsIn:5,kneeR:12+sw*2,hipRoll:-5+sw*1.5,dx:-0.03,spine:[br*1.1,4+sw*2+(K.hy||0)*0.45,2],head:[4+tk+Math.sin(t*0.7)*1.5,-4+Math.sin(t*0.37)*5+(K.hy||0),5+Math.sin(t*0.29)*3],
+   arms:{l:{raise:-32+br*0.8,fwd:6},r:{raise:-32+br*0.8,fwd:6}}});g2.updateWorldMatrix(true,true);cam.position.set(0.55,K.cam.y,K.cam.d);cam.lookAt(0.55,K.cam.ly,0);r.render(sc,cam)};
+ K.start=()=>{if(K.run)return;K.run=true;requestAnimationFrame(frame)};K.stop=()=>{K.run=false};
+ K.ok=true;
+}
+const kayReady=loadKay().catch(e=>{console.warn('K 3D 실패, 사진으로',e)});
+
+// ---- 대사 (영어 자막 + Bella 음성 room1009/voice/<종류>_<번호>.mp3, 원본 lines_v2.json)
+const SPIN=["How do I look?","Well? Say something.","New dress. Like it?","Take a good look. Then leave.","Don't stare too long, darling."];
+const LINES={"word": ["Mm. Look who's here.", "You again... I'm not complaining.", "Took you long enough.", "Like what you see?", "Shh. Not so loud, gorgeous.", "I was just thinking about you.", "Bad timing. Good face, though.", "Don't look at me like that. I might say yes.", "Not tonight, darling.", "You're cute when you're nervous.", "Mm... maybe tomorrow. Maybe.", "Careful. I bite.", "Sweet dreams. Dream of me.", "That's it? You just came to look?", "You smell like trouble. I like trouble."], "come": ["Come in. Quickly.", "Well? Don't just stand there.", "Come in... before I change my mind.", "Just this once. Shoes off.", "Door's open. Your move."], "snap": ["Get lost, gorgeous.", "Ugh. You again?", "Seriously? It's two a.m.", "Not in this lifetime.", "Wrong door, sweetheart.", "Damn it. I was in the bath.", "Go to hell. Nicely.", "Who the hell knocks like that?", "What the hell do you want?", "Knock one more time. I dare you."]};
+const NOANS={pretend:[["The light under the door just went out.","Was that a giggle?"],["Footsteps inside. Then nothing.","Someone's pretending not to be home."],["The music inside suddenly gets quieter.","Not tonight, apparently."],["Silence.","A hint of perfume slips under the door."]],
+ away:[["The lights are off.","A little card hangs on the handle: \u201cOut for a bit. K\u201d"],["Nobody's home.","Only the moon at the end of the hall."],["Your knock echoes down the empty hall.","She's really out tonight."]]};
+LINES.spin=SPIN;
+const W8=[['word',.45],['spin',.15],['snap',.20],['silent',.15],['come',.05]];
+const roll=()=>{if(/[?&]spin/.test(location.search))return 'spin';let x=Math.random();for(const [k,w] of W8){if((x-=w)<0)return k}return 'word'};
+const buf=async(url)=>{const a=ac();if(!a)return null;try{const r=await fetch(url);return await a.decodeAudioData(await r.arrayBuffer())}catch(e){return null}};
+const playBuf=b=>{const a=ac();if(!a||!b)return;const s=a.createBufferSource();s.buffer=b;const g=a.createGain();g.gain.value=1;s.connect(g).connect(a.destination);s.start()};
+const slam=()=>{const a=ac();if(!a)return;const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(40,t+.25);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(1,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.35);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.4)};
+let busy=false;
+const doorL=$('doorL'),dsh=$('dsh'),spill=$('spill'),lever=document.querySelector('.lever');
+const E={io:t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,out:t=>1-Math.pow(1-t,3),in:t=>t*t*t,in2:t=>t*t};
+const anim=(ms,e,fn)=>new Promise(r=>{const t0=performance.now();const st=now=>{const t=Math.min(1,(now-t0)/ms);fn(e(t));if(t<1)requestAnimationFrame(st);else r()};requestAnimationFrame(st)});
+const lerp=(a,b,t)=>a+(b-a)*t;
+const setDoor=a=>{door.style.transform='rotateY('+a+'deg)';dsh.style.opacity=Math.min(1,a/80);spill.style.opacity=Math.min(1,a/35)};
+const FAR={d:7.2,y:1.5,ly:1.01},NEAR={d:2.6,y:1.42,ly:1.22};
+const setDolly=t=>{if(K.cam){K.cam.d=lerp(FAR.d,NEAR.d,t);K.cam.y=lerp(FAR.y,NEAR.y,t);K.cam.ly=lerp(FAR.ly,NEAR.ly,t)}
+ const sc2=FAR.d/lerp(FAR.d,NEAR.d,t);corr.style.transform=doorL.style.transform='scale('+sc2+')';$('kimg').style.transform='scale('+(0.38+0.62*t)+')'};
+const noise=(dur,type,freq,gain,t0,q)=>{const a=ac();if(!a)return;const t=a.currentTime+(t0||0),n=a.createBufferSource(),b=a.createBuffer(1,a.sampleRate*dur,a.sampleRate),d=b.getChannelData(0);
+ for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);const f=a.createBiquadFilter();f.type=type;f.frequency.value=freq;if(q)f.Q.value=q;const g=a.createGain();g.gain.value=gain;n.buffer=b;n.connect(f).connect(g).connect(a.destination);n.start(t)};
+const tone=(f0,f1,dur,gain,t0,type)=>{const a=ac();if(!a)return;const t=a.currentTime+(t0||0),o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(gain,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.05)};
+const brass=()=>{tone(160,80,.14,.7);noise(.05,'lowpass',1200,.5);tone(1480,1460,.35,.06,0,'triangle');tone(2330,2300,.25,.035,0,'triangle')};
+const latch=()=>{noise(.02,'bandpass',3800,.9,0,4);noise(.025,'bandpass',2600,.7,.07,4)};
+const thud=()=>{tone(95,45,.3,.9);noise(.12,'lowpass',500,.8);latch()};
+const slamSnd=()=>{tone(80,35,.45,1);noise(.25,'lowpass',700,1.2);noise(.06,'bandpass',2200,.5,.02,2)};
+const jolt=(px)=>{corr.style.translate='0 '+px+'px';doorL.style.translate='0 '+px+'px';setTimeout(()=>{corr.style.translate=doorL.style.translate=''},45)};
+async function knock(){for(let i=0;i<3;i++){await anim(120,E.out,t=>kn.style.transform='rotateX('+(-55*t)+'deg)');await anim(50,E.in,t=>kn.style.transform='rotateX('+(-55*(1-t))+'deg)');
+ brass();jolt(1);await wait(i<2?150+Math.random()*70:0)}}
+async function openDoor(){setDolly(0);setDoor(0);if(K.start)K.start();
+ latch();await anim(170,E.out,t=>lever.style.transform='rotate('+(-30*t)+'deg)');
+ await anim(450,E.out,t=>setDoor(8*t));anim(260,E.io,t=>lever.style.transform='rotate('+(-30*(1-t))+'deg)');await wait(450+Math.random()*300);
+ await anim(1150,E.io,t=>setDoor(8+82*t));await wait(150);
+ await anim(1500,E.io,setDolly);corr.style.visibility=doorL.style.visibility='hidden'}
+async function closeDoor(hard){corr.style.visibility=doorL.style.visibility='';
+ await anim(hard?650:1300,E.io,t=>setDolly(1-t));
+ if(hard){await anim(330,E.in,t=>setDoor(90*(1-t)));setDoor(0);slamSnd();jolt(3);setTimeout(()=>jolt(-2),60)}
+ else{await anim(1250,t=>t<.75?E.io(t/.75)*.93:.93+.07*((t-.75)/.25),t=>setDoor(90*(1-t)));setDoor(0);thud()}
+ await wait(250);if(K.stop)K.stop()}
+const MID={d:4.7,y:1.0,ly:0.86};const HY=+((location.search.match(/hy=(-?\d+)/)||[])[1]||-70);
+const camTo=(A,B,t)=>{if(K.cam){K.cam.d=lerp(A.d,B.d,t);K.cam.y=lerp(A.y,B.y,t);K.cam.ly=lerp(A.ly,B.ly,t)}};
+async function spin(idx,bufP){   // "어때?" 하고 한 바퀴 돌며 옷과 몸매를 보여 줌
+ const b=await bufP,text=LINES.spin[idx],dur=b?b.duration*1000:1500;
+ sub.textContent=text;sub.classList.add('on');K.talk=performance.now()+dur;playBuf(b);
+ await anim(1300,E.io,t=>camTo(NEAR,MID,t));
+ const r0=K.g?K.g.rotation.y:0,q=location.search;
+ const half=/[?&]half/.test(q)?true:/[?&]full/.test(q)?false:Math.random()<0.5;   // 반은 한 바퀴, 반은 반 바퀴 돌고 어깨 너머로 돌아봄
+ const step=(t,n)=>K.g.position.y=K.g.userData.y0+Math.abs(Math.sin(t*Math.PI*n))*0.008;
+ if(K.g&&!half)await anim(3400,E.io,t=>{K.g.rotation.y=r0+t*2*Math.PI;step(t,6)});
+ if(K.g&&half){const R=135*Math.PI/180;
+  await anim(1900,E.io,t=>{K.g.rotation.y=r0+t*R;step(t,3)});
+  await anim(650,E.io,t=>K.hy=HY*t);await wait(1500);await anim(450,E.io,t=>K.hy=HY*(1-t));
+  await anim(1700,E.io,t=>{K.g.rotation.y=r0+(1-t)*R;step(t,3)});K.hy=0}
+ if(K.g){K.g.rotation.y=r0;K.g.position.y=K.g.userData.y0}
+ sub.classList.remove('on');await wait(900);
+ await anim(1100,E.io,t=>camTo(MID,NEAR,t));await wait(300)}
+async function meet(kind,idx,bufP){
+ await wait(700+Math.random()*800);   // 잠시 쳐다봄
+ if(kind=='silent'){await wait(1800);return}
+ if(kind=='spin')return spin(idx,bufP);
+ const b=await bufP,text=LINES[kind][idx],dur=b?b.duration*1000:1500+text.length*45;
+ sub.textContent=text;sub.classList.add('on');K.talk=performance.now()+dur;playBuf(b);
+ await wait(dur+1400);sub.classList.remove('on');await wait(300);
+ if(kind=='come'){tbc.classList.add('on');await wait(2600)}
+}
+function showMsg(m){msg.innerHTML=m[0]+'<small>'+m[1]+'</small>';msg.style.opacity=1}
+async function cooldown(sec){btn.classList.remove('hide');btn.classList.add('dim');for(let s=sec;s>0;s--){btn.textContent='Come back later ('+s+')';await wait(1000)}
+ btn.classList.remove('dim');btn.textContent='KNOCK AGAIN'}
+$('visit').onclick=()=>{ac();const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(f){try{const r=f.call(d,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{})}catch(e){}}
+ $('title').classList.add('go');setTimeout(()=>$('title').style.display='none',1300)};
+btn.onclick=async()=>{
+ if(busy)return;busy=true;ac();msg.style.opacity=0;corr.classList.remove('dark');
+ btn.classList.add('hide');hint.classList.add('hide');
+ await knock();
+ await wait(1400+Math.random()*1400);
+ const visits=LS.get('visits',0),fails=LS.get('fails',0);
+ const open=visits==0||fails>=2||Math.random()<0.6;
+ if(!open){LS.set('fails',fails+1);const away=Math.random()<0.3;
+  if(away){corr.classList.add('dark');showMsg(pick('away',NOANS.away))}
+  else{await wait(300);corr.classList.add('dark');showMsg(pick('pretend',NOANS.pretend))}
+  await cooldown(away?15:10);busy=false;return}
+ LS.set('fails',0);LS.set('visits',visits+1);
+ const wearP=(K.ok&&K.wear)?K.wear(K.nextOutfit()):null;
+ const kind=roll(),idx=kind=='silent'?0:LINES[kind].indexOf(pick(kind,LINES[kind])),bufP=kind=='silent'?null:buf('voice/'+kind+'_'+idx+'.mp3');
+ // 문 열기
+ await kayReady;if(K.ok&&K.wear){try{await wearP}catch(e){}}const use3d=K.ok;if(use3d)$('kcv').style.opacity=1;else $('kimg').style.opacity=1;
+ await openDoor();
+ await meet(kind,idx,bufP);
+ await closeDoor(kind=='snap');tbc.classList.remove('on');
+ btn.textContent='KNOCK AGAIN';btn.classList.remove('hide');hint.classList.remove('hide');busy=false};
+})();
+</script>
+</body></html>

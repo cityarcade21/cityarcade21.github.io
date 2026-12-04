@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>카지노 여러 명 시안</title>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#15121c;font-family:Inter,sans-serif;color:#fff;padding:24px;display:flex;gap:28px;flex-wrap:wrap;justify-content:center}
+.wrap{display:flex;flex-direction:column;align-items:center;gap:10px}
+.cap{font:700 15px Inter;color:#ffd24a}
+.ph{width:390px;height:844px;position:relative;overflow:hidden;border-radius:28px;background:#000;box-shadow:0 0 0 6px #2a2533}
+.felt{background:radial-gradient(ellipse at 50% 45%,#13945f,#0a5a39 60%,#06321f)}
+svg{position:absolute;inset:0}
+.top{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center}
+.chips{background:rgba(0,0,0,.55);border:2px solid #ffd24a;border-radius:20px;padding:6px 14px;font:16px Bungee;color:#ffd24a}
+.btn{background:rgba(0,0,0,.55);border:2px solid #fff4;border-radius:12px;padding:7px 11px;font:700 13px Inter}
+.lbl{position:absolute;left:0;right:0;text-align:center;font:800 13px Inter;letter-spacing:.05em}
+.tot{display:inline-block;background:#000a;border-radius:10px;padding:2px 9px;margin-left:5px;color:#ffd24a}
+.card{position:absolute;width:62px;height:88px;background:#fff;border-radius:7px;color:#111;font:800 22px Inter;padding:5px 7px;box-sizing:border-box;box-shadow:0 3px 8px #0008}
+.card.r{color:#d0102a}.card.back{background:repeating-linear-gradient(45deg,#c4134f 0 6px,#8a0c38 6px 12px);border:3px solid #fff}
+.card small{position:absolute;right:7px;bottom:5px;font-size:26px}
+.mini{position:absolute;width:34px;height:48px;background:#fff;border-radius:5px;color:#111;font:800 14px Inter;padding:2px 4px;box-sizing:border-box;box-shadow:0 2px 5px #0008}
+.mini.r{color:#d0102a}
+.seat{position:absolute;width:104px;text-align:center}
+.av{width:34px;height:34px;border-radius:50%;margin:0 auto 3px;border:2px solid #fff8;display:flex;align-items:center;justify-content:center;font:800 14px Inter}
+.nm{font:800 11px Inter;letter-spacing:.04em}
+.st{display:inline-block;margin-top:3px;border-radius:8px;padding:2px 8px;font:800 11px Inter}
+.turn{box-shadow:0 0 0 3px #29d6ff,0 0 16px #29d6ff}
+.acts{position:absolute;left:14px;right:14px;bottom:28px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.acts div{border-radius:14px;padding:16px 0;text-align:center;font:16px Bungee}
+.bub{position:absolute;background:#000b;border-radius:10px;padding:5px 9px;font:700 11px Inter;white-space:nowrap}
+.notes{max-width:420px;font-size:14px;line-height:1.6;color:#ddd;align-self:center}
+.notes b{color:#ffd24a}
+</style></head><body>
+
+<!-- 1: 로비에 손님들 -->
+<div class="wrap"><div class="cap">① 카지노 안에 손님들</div>
+<div class="ph">
+<svg viewBox="0 0 390 844">
+ <defs><linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a0d24"/><stop offset="1" stop-color="#7a1a3e"/></linearGradient>
+ <radialGradient id="glow"><stop offset="0" stop-color="#ffd24a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd24a" stop-opacity="0"/></radialGradient></defs>
+ <rect width="390" height="844" fill="#0d0a14"/>
+ <polygon points="0,0 390,0 255,300 135,300" fill="#1a1020"/>
+ <g fill="url(#glow)"><ellipse cx="195" cy="120" rx="70" ry="30"/></g>
+ <polygon points="0,0 135,300 135,420 0,844" fill="#22142c"/><polygon points="390,0 255,300 255,420 390,844" fill="#22142c"/>
+ <rect x="135" y="300" width="120" height="120" fill="#2c1838"/>
+ <text x="195" y="345" text-anchor="middle" font-family="Bungee" font-size="13" fill="#ff3d8b">CITY ARCADE CASINO</text>
+ <polygon points="135,420 255,420 390,844 0,844" fill="url(#fl)"/>
+ <!-- 슬롯 앞 손님 -->
+ <polygon points="20,330 70,360 70,540 20,580" fill="#3b2a52"/><polygon points="28,370 62,388 62,430 28,418" fill="#29d6ff" opacity=".7"/>
+ <g><rect x="62" y="480" width="22" height="40" rx="6" fill="#e07a2a"/><circle cx="73" cy="470" r="9" fill="#c98a5e"/><rect x="64" y="518" width="7" height="16" fill="#222"/><rect x="75" y="518" width="7" height="16" fill="#222"/></g>
+ <!-- 걸어가는 손님 -->
+ <g><rect x="292" y="500" width="22" height="40" rx="6" fill="#7c4ad8"/><circle cx="303" cy="490" r="9" fill="#f0c8a0"/><circle cx="303" cy="485" r="9" fill="#d8b040" opacity=".9"/><rect x="294" y="538" width="7" height="16" fill="#222"/><rect x="305" y="538" width="7" height="16" fill="#222"/></g>
+ <!-- 블랙잭 테이블 + 앉은 손님 -->
+ <ellipse cx="195" cy="610" rx="135" ry="48" fill="#4a2a10"/><ellipse cx="195" cy="604" rx="122" ry="40" fill="#0e7a4e"/>
+ <circle cx="195" cy="520" r="18" fill="#e9b48c"/><rect x="172" y="538" width="46" height="50" rx="10" fill="#111"/><rect x="190" y="540" width="10" height="16" fill="#d0102a"/>
+ <g><rect x="78" y="618" width="30" height="42" rx="8" fill="#2aa070"/><circle cx="93" cy="606" r="12" fill="#8a5a3a"/></g>
+ <g><rect x="282" y="618" width="30" height="42" rx="8" fill="#d8d0c0"/><circle cx="297" cy="606" r="12" fill="#f0c8a0"/><circle cx="297" cy="600" r="12" fill="#888" opacity=".9"/></g>
+ <!-- 빈 자리 -->
+ <ellipse cx="195" cy="668" rx="20" ry="6" fill="#d0102a"/>
+ <rect x="125" y="465" width="140" height="28" rx="6" fill="#000a" stroke="#ffd24a"/>
+ <text x="195" y="485" text-anchor="middle" font-family="Bungee" font-size="15" fill="#ffd24a">BLACKJACK</text>
+ <!-- Kay -->
+ <g><rect x="172" y="720" width="46" height="70" rx="14" fill="#5f8fd8"/><circle cx="195" cy="704" r="20" fill="#2b1a12"/><rect x="176" y="788" width="14" height="22" fill="#222"/><rect x="200" y="788" width="14" height="22" fill="#222"/></g>
+</svg>
+<div class="top"><div class="chips">◉ $1,000</div><div class="btn">☰</div></div>
+<div class="bub" style="left:236px;top:552px">Nice shoes, Kay.</div>
+<div style="position:absolute;left:0;right:0;bottom:215px;text-align:center;font:800 14px Inter;text-shadow:0 2px 4px #000">BLACKJACK · 2 PLAYERS · TAP SIT</div>
+<div style="position:absolute;left:34px;bottom:60px;width:120px;height:120px;border-radius:50%;border:3px solid #fff5;background:#0005"></div>
+<div style="position:absolute;right:30px;bottom:80px;width:110px;height:110px;border-radius:50%;background:#ff3d8b;font:18px Bungee;display:flex;align-items:center;justify-content:center;text-align:center;box-shadow:0 0 24px #ff3d8b">SIT<br>▶</div>
+</div></div>
+
+<!-- 2: 여러 명 테이블, 손님 차례 -->
+<div class="wrap"><div class="cap">② 테이블: 손님들도 카드를 받음</div>
+<div class="ph felt">
+<svg viewBox="0 0 390 844"><path d="M-20 250 Q195 370 410 250" stroke="#ffd24a77" stroke-width="3" fill="none"/></svg>
+<div class="top"><div class="chips">◉ $900</div><div class="btn">BET $100</div></div>
+<div class="lbl" style="top:84px">DEALER <span class="tot">6</span></div>
+<div class="card r" style="left:125px;top:110px">6<small>♦</small></div><div class="card back" style="left:203px;top:110px"></div>
+
+<!-- 손님 1 (왼쪽) -->
+<div class="seat" style="left:6px;top:300px">
+ <div class="mini" style="left:22px;top:0">9<br>♣</div><div class="mini r" style="left:46px;top:4px">K<br>♥</div>
+ <div style="height:58px"></div>
+ <div class="av" style="background:#2aa070">M</div><div class="nm">MARCO <span class="tot">19</span></div>
+ <div class="st" style="background:#ffd24a;color:#3a2200">STAND · $50</div>
+</div>
+<!-- 손님 2 (오른쪽) 차례 -->
+<div class="seat" style="right:6px;top:300px">
+ <div class="mini" style="left:18px;top:0">5<br>♠</div><div class="mini r" style="left:40px;top:4px">7<br>♦</div><div class="mini" style="left:62px;top:8px">2<br>♣</div>
+ <div style="height:58px"></div>
+ <div class="av turn" style="background:#d8d0c0;color:#333">R</div><div class="nm">ROSE <span class="tot">14</span></div>
+ <div class="st" style="background:#29d6ff;color:#062">THINKING…</div>
+</div>
+<div class="bub" style="right:20px;top:262px">Hit me, honey.</div>
+
+<!-- Kay -->
+<div class="lbl" style="top:460px">KAY <span class="tot">16</span></div>
+<div class="card" style="left:128px;top:488px;transform:rotate(-5deg)">10<small>♠</small></div>
+<div class="card r" style="left:200px;top:488px;transform:rotate(5deg)">6<small>♥</small></div>
+<div style="position:absolute;left:0;right:0;top:600px;text-align:center"><span class="st" style="background:#0008;color:#fff">WAITING FOR ROSE</span></div>
+<div class="acts" style="opacity:.35"><div style="background:#29d6ff;color:#062">HIT</div><div style="background:#ffd24a;color:#3a2200">STAND</div><div style="background:#0006;border:2px solid #fff5">DOUBLE</div></div>
+</div></div>
+
+<!-- 3: 결과 -->
+<div class="wrap"><div class="cap">③ 결과: 자리마다 이겼는지 표시</div>
+<div class="ph felt">
+<svg viewBox="0 0 390 844"><path d="M-20 250 Q195 370 410 250" stroke="#ffd24a77" stroke-width="3" fill="none"/></svg>
+<div class="top"><div class="chips">◉ $1,100</div><div class="btn">✕ LEAVE</div></div>
+<div class="lbl" style="top:84px">DEALER <span class="tot">22</span></div>
+<div class="card r" style="left:95px;top:110px">6<small>♦</small></div><div class="card" style="left:164px;top:110px">7<small>♣</small></div><div class="card" style="left:233px;top:110px">9<small>♠</small></div>
+<div class="seat" style="left:6px;top:300px">
+ <div class="mini" style="left:22px;top:0">9<br>♣</div><div class="mini r" style="left:46px;top:4px">K<br>♥</div><div style="height:58px"></div>
+ <div class="av" style="background:#2aa070">M</div><div class="nm">MARCO <span class="tot">19</span></div><div class="st" style="background:#7cff8a;color:#063">WIN +$50</div>
+</div>
+<div class="seat" style="right:6px;top:300px">
+ <div class="mini" style="left:18px;top:0">5<br>♠</div><div class="mini r" style="left:40px;top:4px">7<br>♦</div><div class="mini" style="left:62px;top:8px">2<br>♣</div><div class="mini r" style="left:84px;top:12px">Q<br>♥</div><div style="height:58px"></div>
+ <div class="av" style="background:#d8d0c0;color:#333">R</div><div class="nm">ROSE <span class="tot">24</span></div><div class="st" style="background:#d0102a">BUST</div>
+</div>
+<div class="bub" style="left:14px;top:262px">Drinks on me!</div>
+<div style="position:absolute;left:0;right:0;top:395px;text-align:center;font:34px Bungee;color:#ffd24a;text-shadow:0 0 16px #000,0 3px 0 #000">DEALER BUSTS<div style="font:800 16px Inter;color:#fff">+$100</div></div>
+<div class="lbl" style="top:470px">KAY <span class="tot">16</span></div>
+<div class="card" style="left:128px;top:498px;transform:rotate(-5deg)">10<small>♠</small></div>
+<div class="card r" style="left:200px;top:498px;transform:rotate(5deg)">6<small>♥</small></div>
+<div class="acts" style="grid-template-columns:1fr"><div style="background:#ff3d8b;box-shadow:0 0 18px #ff3d8b">NEXT HAND ▶</div></div>
+</div></div>
+
+<div class="notes">
+<b>시안 요약</b><br>
+· ① 카지노 안에 AI 손님 5~8명: 슬롯 앞에 서 있거나 걸어 다니고, 일부는 블랙잭 테이블에 앉아 있음. 가까이 가면 가끔 말풍선<br>
+· 블랙잭 테이블 자리 3개(왼쪽·Kay·오른쪽). 손님은 0~2명 랜덤, 판마다 앉고 떠나기도 함<br>
+· ② 손님도 자기 카드를 받고 차례대로 HIT/STAND (손님마다 성격: 조심형·모험형). 차례인 사람은 파란 테두리, Kay 차례가 아니면 버튼이 흐림<br>
+· ③ 결과는 자리마다 WIN/BUST/PUSH 표시. 손님 돈은 게임에 영향 없음(분위기용)<br>
+· 순서: 왼쪽 손님 → 오른쪽 손님 → Kay → 딜러 (Kay가 마지막이라 손님 카드를 보고 정할 수 있음. 손님 한 명당 1~2초)
+</div>
+</body></html>
