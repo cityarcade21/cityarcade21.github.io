@@ -58,7 +58,13 @@ window.fight=(F,o)=>{const {BB,qa,T,M,g2}=__S;const V=(a)=>new T.Vector3(a[0],a[
     const pc=V(A.c).applyQuaternion(cq).add(co);const reach=(blen('upperarm_'+s)+blen('lowerarm_'+s))*(A.r||0.95);const pw=sh.clone().add(V(A.d||[0,0,1]).normalize().multiplyScalar(reach));
     const tgt=pc.lerp(pw,A.k||0);const pole=V(A.e||[0,-1,0]).applyQuaternion(cq);const dir=ik('upperarm_'+s,'lowerarm_'+s,tgt,pole);
     const up=V(A.u||[0,0,1]).applyQuaternion(cq);const fa=toL('hand_'+s).sub(toL('lowerarm_'+s));
-    {const bd=M.bones.find(x=>x.name==='lowerarm_'+s);const bn=n=>V(M.bones.find(x=>x.name===n).head);const r0=V(bd.tail).sub(V(bd.head)).normalize();const kn=bn('pinky_01_'+s).sub(bn('index_01_'+s)).normalize();const u0=new T.Vector3().crossVectors(kn,r0).multiplyScalar(s=='l'?-1:1);u0.sub(r0.clone().multiplyScalar(u0.dot(r0))).normalize();const uc=u0.applyQuaternion(relQ('lowerarm_'+s));const uh=uc.clone().add(up.clone().normalize());if(uh.length()>0.2)wdir2('lowerarm_'+s,fa.toArray(),uh.normalize().toArray(),s)}wdir2('hand_'+s,fa.toArray(),up.toArray(),s,'middle_01');fist(s,A.f)}  // 손목 곧게(2026-12-04 사용자: 손목이 꺾여 있음): 손목→가운데 마디 선을 아래팔 방향에 맞춘다. 전에는 어깨→손목 방향(팔꿈치를 굽히면 아래팔과 다름)에 손 뼈를 맞추고 아래로 조금 숙여서 가드 때 40~50도 꺾였다. 확인: wristAng()
+    const tb=BB['lowertwist1_'+s];
+    if(!tb){const bd=M.bones.find(x=>x.name==='lowerarm_'+s);const bn=n=>V(M.bones.find(x=>x.name===n).head);const r0=V(bd.tail).sub(V(bd.head)).normalize();const kn=bn('pinky_01_'+s).sub(bn('index_01_'+s)).normalize();const u0=new T.Vector3().crossVectors(kn,r0).multiplyScalar(s=='l'?-1:1);u0.sub(r0.clone().multiplyScalar(u0.dot(r0))).normalize();const uc=u0.applyQuaternion(relQ('lowerarm_'+s));const uh=uc.clone().add(up.clone().normalize());if(uh.length()>0.2)wdir2('lowerarm_'+s,fa.toArray(),uh.normalize().toArray(),s)}
+    const wf=(A.w||0)*Math.PI/180;const un=up.clone().sub(fa.clone().multiplyScalar(up.dot(fa)/fa.lengthSq())).normalize();const hd=fa.clone().normalize().multiplyScalar(Math.cos(wf)).sub(un.multiplyScalar(Math.sin(wf)));  // w: 손목을 손바닥 쪽으로 마는 각도(가드 때 살짝)
+    wdir2('hand_'+s,hd.toArray(),up.toArray(),s,'middle_01');
+    if(tb){const q=BB['hand_'+s].quaternion,bd=M.bones.find(x=>x.name==='lowerarm_'+s),r0=V(bd.tail).sub(V(bd.head)).normalize(),pj=r0.dot(new T.Vector3(q.x,q.y,q.z));const qt=new T.Quaternion(r0.x*pj,r0.y*pj,r0.z*pj,q.w).normalize(),q0=new T.Quaternion();
+      for(let k=1;BB['lowertwist'+k+'_'+s];k++)BB['lowertwist'+k+'_'+s].quaternion.copy(q0).slerp(qt,k/3)}  // 아래팔 비틀림 뼈(armtwist.py로 넣은 모델): 손의 회전 중 아래팔 축으로 도는 몫을 1/3, 2/3, 전부로 나눠 준다 → 비틀림이 팔꿈치~손목에 고르게 퍼진다. 이 뼈가 없는 모델은 예전처럼 아래팔 뼈가 절반을 돈다
+    fist(s,A.f)}  // 손목 곧게(2026-12-04 사용자: 손목이 꺾여 있음): 손목→가운데 마디 선을 아래팔 방향에 맞춘다. 전에는 어깨→손목 방향(팔꿈치를 굽히면 아래팔과 다름)에 손 뼈를 맞추고 아래로 조금 숙여서 가드 때 40~50도 꺾였다. 확인: wristAng()
   g2.updateWorldMatrix(true,true);
   groundFrame(o,F.pad);
   // 5) 카메라: 첫 장의 가로 위치를 고정하고, 높이·거리·흔들림은 F.cam으로
@@ -149,5 +155,5 @@ window.wristAng=(tag)=>{const {BB,T}=__S;const out={};for(const s of ['l','r']){
   const up=new T.Vector3().crossVectors(sd,fw).multiplyScalar(s=='l'?-1:1).normalize();const sd2=new T.Vector3().crossVectors(fw,up).multiplyScalar(s=='l'?-1:1);
   const D=x=>+(Math.asin(Math.max(-1,Math.min(1,x)))*180/Math.PI).toFixed(1);
   const e=h.clone().sub(W('lowerarm')).normalize(),ua=W('lowerarm').sub(W('upperarm')).normalize();
-  out[s]={flex:D(f.dot(up)),ulnar:D(-f.dot(sd2)),elbow:+(Math.acos(e.dot(ua))*180/Math.PI).toFixed(0)}}
+  const tb=BB['lowertwist3_'+s];out[s]={flex:D(f.dot(up)),ulnar:D(-f.dot(sd2)),elbow:+(Math.acos(e.dot(ua))*180/Math.PI).toFixed(0),twist:tb?+(2*Math.acos(Math.min(1,Math.abs(tb.quaternion.w)))*180/Math.PI).toFixed(0):null}}
   console.log('LOGW '+tag+' '+JSON.stringify(out))};

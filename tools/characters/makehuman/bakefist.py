@@ -5,13 +5,14 @@
 # 3) 2026-12-04 다듬기 3차(기본값): SHIFT=1(손가락을 통째로 옮겨 붙임. 벽을 당기는 GAP은 0으로 끔: 검지-중지 사이에 얇은 날이 남던 원인), SUB=2(굳힌 손 면을 두 번 나눠 16배, 마디 윤곽 둥글게), FADE=0.25(손목 쪽 가장자리 2.5cm는 서서히)
 #    예전 2차 모양으로 만들려면 SHIFT=0 GAP=0.15 SUB=0
 # python3 bakefist.py 모델.json fist_bake.json   환경 변수: WALL=1(손등 마디 피부까지 매끄럽게) NRM=1(면 방향 직접 계산), GAP=0.15(이보다 가까운 이웃 손가락 피부를 붙임, 모델 단위 약 10cm → 1.5cm) PULL=1.0 SM=14(매끄럽게 반복) SMA=0.5. 2026-12-04 비교(약·중·강) 후 강하게
-# fist_bake.json 다시 만들기: palmfill·corrective까지 넣은 모델로 가드 자세(o.yaw=0, 엄지 t3=0.12)에서 fight(...);bakeHands() → 출력의 LOGBAKE 뒤 JSON
+# fist_bake.json 다시 만들기: NOBAKE=1 bash make_reel_hi.sh 폴더 → python3 gallery/rebake.py 폴더 fist_bake.json (가드 자세, o.yaw=0, 엄지 t3=0.06·to=0.17에서 fight(...);bakeHands())
 # 굳힌 뒤에는 손가락 뼈를 돌려도 손 모양이 안 바뀐다(fist()의 엄지 t3 등 동작별 값도 효과 없음)
 import json, os, sys
 import numpy as np
 
 WALL = int(os.environ.get('WALL', 1)); NRM = int(os.environ.get('NRM', 1)); THUMB = int(os.environ.get('THUMB', 0)); FOLD = int(os.environ.get('FOLD', 0))  # 1은 2026-12-04 시험에서 관절 안쪽까지 펴서 찢어짐 → 끔
 GAP = float(os.environ.get('GAP', 0)); PULL = float(os.environ.get('PULL', 1.0)); SM = int(os.environ.get('SM', 30)); SMA = float(os.environ.get('SMA', 0.5))
+PALM = int(os.environ.get('PALM', 20)); ROOT = float(os.environ.get('ROOT', 0))   # 다듬기 4차: 손바닥 주름 펴기 반복(손가락 아닌 손바닥 쪽 점만), ROOT=엄지 뿌리까지 펴는 세기(1로 시험하니 엄지 뿌리에 톱니 모양이 생겨 끔). 엄지의 튀어나온 점만 깎는 방법도 시험했으나 엄지가 가늘게 망가져 뺌
 SHIFT = float(os.environ.get('SHIFT', 1)); SUB = int(os.environ.get('SUB', 2)); FADE = float(os.environ.get('FADE', 0.25))   # 손가락 통째로 옮겨 붙이기(0=끔, 1=틈 가운데값만큼), 굳힌 손 면 나누기 횟수(한 번에 면 4배)
 p, bp = sys.argv[1], sys.argv[2]; M = json.load(open(p)); BK = json.load(open(bp))
 names = [b['name'] for b in M['bones']]; H = {b['name']: np.array(b['head']) for b in M['bones']}
@@ -31,6 +32,8 @@ for s in 'lr':
         wf = np.zeros(len(idx))
         for k in range(4): wf += SW[idx, k] * np.isin(SI[idx, k], ids)
         lab[wf > 0.5] = fi
+    t1 = names.index('thumb_01_' + s); root = np.zeros(len(idx))
+    for k in range(4): root += SW[idx, k] * (SI[idx, k] == t1)
     P = loc.copy(); pos = {v: k for k, v in enumerate(idx)}
     # 같은 위치에 겹친 점은 함께 움직이도록 묶음 번호
     gi = g[idx]
@@ -98,6 +101,25 @@ for s in 'lr':
         for grp in np.unique(gi):
             k = np.where(gi == grp)[0]
             if len(k) > 1: P[k] = P[k].mean(0)
+    # 2-2b) 다듬기 4차(2026-12-04 사용자 선택): 손바닥 주름 펴기(PALM)
+    #       굳힌 범위 바로 밖(손목 쪽, 아래팔과 섞여 묶인 점)을 움직이지 않는 이웃으로 넣어, 가장자리까지 펴도 손목 이음매가 안 벌어지게 한다
+    eo = E[inside[E[:, 0]] != inside[E[:, 1]]]; ei = np.where(inside[eo[:, 0]], eo[:, 0], eo[:, 1]); ex = np.where(inside[eo[:, 0]], eo[:, 1], eo[:, 0])
+    c0 = np.array([pos[v] for v in ei]); Q = X[ex] - H['hand_' + s]
+    def nbavg(P):
+        acc = np.zeros_like(P); deg = np.zeros(len(P))
+        np.add.at(acc, a0, P[a1]); np.add.at(acc, a1, P[a0]); np.add.at(deg, a0, 1); np.add.at(deg, a1, 1); np.add.at(acc, c0, Q); np.add.at(deg, c0, 1)
+        return acc / np.maximum(deg, 1)[:, None]
+    def tie(P):
+        for grp in np.unique(gi):
+            k = np.where(gi == grp)[0]
+            if len(k) > 1: P[k] = P[k].mean(0)
+    fw = H['middle_01_' + s] - H['hand_' + s]; fw /= np.linalg.norm(fw); sd = H['pinky_01_' + s] - H['index_01_' + s]; sd /= np.linalg.norm(sd)
+    dor = np.cross(sd, fw) * (-1 if s == 'l' else 1); dor /= np.linalg.norm(dor)                         # 손등 방향
+    if PALM:
+        pm = np.clip((0.05 - P @ dor) / 0.3, 0, 1) * (lab < 0) + ROOT * root * (lab == 0)              # 손바닥 쪽(손가락 아닌 점)
+        pm = np.clip(pm, 0, 1)
+        for it in range(PALM): P += (0.5 * pm)[:, None] * (nbavg(P) - P); tie(P)
+        print(s, 'palm smooth verts', int((pm > 0.05).sum()))
     # 2-3) 접혀 뒤집힌 면 펴기: 이웃 면과 방향이 반대인 면(날개처럼 튀어나온 조각)을 찾아 그 주변만 집중해서 편다
     if FOLD:
         Fh = F[inside[F].all(1)]; Fl = np.vectorize(pos.get)(Fh)
