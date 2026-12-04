@@ -12,7 +12,7 @@ E = lambda k, d: float(os.environ.get(k, d))
 HEM = E('HEM', -2.0)          # 밑단 높이(무릎 -3.1, 사타구니 약 0.3)
 OFF = E('OFF', 0.05)          # 살에서 띄우는 거리(0.1m 단위 → 5mm)
 FLARE = E('FLARE', 0.09)      # 엉덩이 아래로 내려갈수록 퍼지는 정도(0.1 단위 높이당)
-COWL = E('COWL', 0.10)        # 앞 가운데 넥이 늘어지는 정도
+COWL = E('COWL', 0.03)        # 앞 가운데 넥이 늘어지는 정도
 C, R = 56, 44                 # 둘레 칸, 세로 칸
 M = json.load(open(SRC)); B = Body(M)
 
@@ -41,14 +41,14 @@ print('hip y', round(float(yhip), 2), 'hem r front/side', np.round(RR[0, [C // 2
 # 2) 윗선: 앞 가운데 살짝 처짐(카울), 끈 자리 높게, 옆구리 낮게, 등 더 낮게
 phi = np.abs((th - np.pi) % (2 * np.pi) - np.pi)    # 앞에서 잰 각: 0=앞 가운데, π=등 가운데
 k = [0.0, 0.33, 0.62, 1.05, 1.57, 2.3, np.pi]
-yv = [E('TOPC', 4.38), 4.47, E('TOPS', 4.56), 4.42, 4.22, 4.0, E('TOPB', 3.9)]
+yv = [E('TOPC', 4.10), 4.47, E('TOPS', 4.56), 4.42, 4.22, 4.0, E('TOPB', 3.9)]
 ytop = np.interp(phi, k, yv)
 s = np.linspace(0, 1, R) ** 1.25          # 위쪽 줄을 촘촘하게
 Y = ytop[None, :] + (HEM - ytop[None, :]) * s[:, None]
 X = np.zeros((R, C, 3))
 for c in range(C):
     r = np.interp(Y[:, c], ys, RR[:, c]); z0 = np.interp(Y[:, c], ys, cz)
-    r = r + E('HEMEASE', 0.12) * np.clip((Y[:, c] - (HEM + 1.0)) / -1.0, 0, 1) ** 1.5   # 밑단 가까이 살짝 여유
+    r = r + E('HEMEASE', 0.2) * np.clip((Y[:, c] - (HEM + 1.0)) / -1.0, 0, 1) ** 1.5   # 밑단 가까이 살짝 여유
     X[:, c, 0] = np.sin(th[c]) * (r + OFF); X[:, c, 1] = Y[:, c]; X[:, c, 2] = z0 + np.cos(th[c]) * (r + OFF)
 # 카울: 앞 가운데 윗부분을 조금 앞·아래로 늘어뜨림
 fw = np.exp(-(phi / 0.45) ** 2)

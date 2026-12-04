@@ -64,10 +64,10 @@ def ray_hits(p, d, T, grid, far, reach):
 def remove_hidden_body(body, covers, hair):
     P = np.array(body['pos']); F = np.array(body['idx']).reshape(-1, 3)
     VN = np.array(body['n'])
-    T, grid = build(covers); TH, gridH = build(hair) if hair else (None, None)
+    T, grid = build(covers) if covers else (None, None); TH, gridH = build(hair) if hair else (None, None)
     hidden = np.zeros(len(P), bool)
     for i, (p, d) in enumerate(zip(P, VN)):
-        if ray_hits(p, d, T, grid, HIDE, 1): hidden[i] = True
+        if T is not None and ray_hits(p, d, T, grid, HIDE, 1): hidden[i] = True
         elif TH is not None and p[1] > HEADY and ray_hits(p, d, TH, gridH, HAIR_HIDE, 2) >= HAIR_LAYERS: hidden[i] = True
     fh = hidden[F].all(1)
     vis = np.zeros(len(P), bool); vis[F[~fh].ravel()] = True
