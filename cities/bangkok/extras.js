@@ -9,7 +9,7 @@ const CX={};
 const LINE=[[100.55183,13.74254],[100.55296,13.74213],[100.55398,13.74157],[100.55473,13.74105],[100.56409,13.73441]];
 const STATIONS=[{n:'NANA',th:'นานา',lon:100.5552,lat:13.7405},{n:'ASOK',th:'อโศก',lon:100.5604,lat:13.73705}];
 const DECK_Y=11,DECK_T=1.5,DECK_W=9.4,TRACK=2.1;   // 상판 밑면 높이, 두께, 폭, 선로 가운데서 떨어진 거리(m)
-let path=null,trains=[],mmLine=[];
+let path=null,trains=[],mmLine=[],neonM=null,ENVX=null,lastNight=null;
 // 선 위 자리: s(m) -> {x,z,dx,dz}
 const mkPath=pts=>{const L=[0];for(let i=1;i<pts.length;i++)L.push(L[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
   const at=s=>{s=Math.max(0,Math.min(L[L.length-1],s));let i=1;while(i<L.length-1&&L[i]<s)i++;const a=pts[i-1],b=pts[i],seg=L[i]-L[i-1],t=(s-L[i-1])/seg,dx=(b[0]-a[0])/seg,dz=(b[1]-a[1])/seg;
@@ -69,6 +69,11 @@ CX.init=X=>{const THREE=X.THREE,L=(c,e)=>new THREE.MeshLambertMaterial({color:c,
     box(P.conc,30,3,70,c.x,DECK_Y-4.6,c.z,c.dx,c.dz);
     for(const sd of [-1,1]){const g=new THREE.PlaneGeometry(70,1.6),uv=g.attributes.uv;for(let k=0;k<uv.count;k++)uv.setX(k,uv.getX(k)*70/12);
       const o=new THREE.Object3D();o.position.set(c.x-c.dz*sd*15.05,DECK_Y-4.4,c.z+c.dx*sd*15.05);o.rotation.y=Math.atan2(-c.dz,c.dx)+(sd>0?0:Math.PI);o.updateMatrix();P.glow.push(g.applyMatrix4(o.matrix))}}
+  // 상판 아래 양쪽 모서리 네온 줄(시안 1번: 한쪽 하늘색, 한쪽 분홍). 밤에만 밝게(tick에서 색을 바꾼다)
+  const NE={c:[],p:[]};
+  for(let s=0;s<path.L;s+=8){const p=path.at(s+4);for(const sd of [-1,1])box(sd<0?NE.c:NE.p,.18,.18,8.05,p.x,DECK_Y-.05,p.z,p.dx,p.dz,sd*(DECK_W/2-.05))}
+  neonM=[new THREE.MeshBasicMaterial({color:0x35e0ff}),new THREE.MeshBasicMaterial({color:0xff4fa3})];
+  X.scene.add(new THREE.Mesh(merge(THREE,NE.c),neonM[0]));X.scene.add(new THREE.Mesh(merge(THREE,NE.p),neonM[1]));ENVX=X;
   for(const [k,m] of [['conc',conc],['under',under],['dark',dark],['glow',glowM],['roof',roofM]])if(P[k].length)X.scene.add(new THREE.Mesh(merge(THREE,P[k]),m));
   if(SIGNS.length)X.scene.add(new THREE.Mesh(merge(THREE,SIGNS),signM));
   // 전철: 4량, 은색 몸통에 연두·파랑 띠, 밤에 빛나는 창. 차 하나 20m
@@ -90,6 +95,7 @@ function place(t){const hide=t.state==='wait';
     const s=t.s-t.dir*(k*20+10),p=path.at(s),ox=-p.dz*t.side*TRACK,oz=p.dx*t.side*TRACK;
     m.position.set(p.x+ox,DECK_Y+DECK_T+1.95,p.z+oz);m.rotation.y=Math.atan2(-p.dz,p.dx)}}
 CX.tick=dt=>{if(!path)return;dt=Math.min(dt,.1);
+  const night=!!(ENVX&&ENVX.ENV&&ENVX.ENV.night);if(night!==lastNight&&neonM){lastNight=night;neonM[0].color.setHex(night?0x35e0ff:0x5f8f99);neonM[1].color.setHex(night?0xff4fa3:0x9a6a80)}
   for(const t of trains){
     if(t.state==='wait'){t.t-=dt;if(t.t<=0){t.state='run';t.s=t.dir>0?0:path.L;t.v=VMAX;t.stops=STATIONS.map(s=>s.s).filter(s=>t.dir>0).sort((a,b)=>a-b);if(t.dir<0)t.stops=STATIONS.map(s=>s.s).sort((a,b)=>b-a)}place(t);continue}
     if(t.state==='dwell'){t.t-=dt;if(t.t<=0){t.state='run';t.stops.shift()}place(t);continue}

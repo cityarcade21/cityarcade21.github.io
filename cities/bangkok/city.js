@@ -20,7 +20,7 @@ window.CITY={
   style:{
     street:'blue',streetSigns:true,subway:false,crowd:{lon:100.5600,lat:13.7372,r:240},shopReach:14,
     // 위층 간판: 서울과 같은 방식(낮은 상가 건물 층마다 간판, 세로 돌출간판), 태국 글자와 영어 섞기
-    floorSignMaxH:30,floorSignChance:.7,floorSignSkip:.15,floorSignVertical:.4,floorSignStack:true,acUnits:true,
+    floorSignMaxH:30,floorSignChance:.7,floorSignSkip:.15,floorSignVertical:.55,neonCount:90,floorSignStack:true,acUnits:true,
     mmFont:'"Noto Sans Thai","Thonburi","Leelawadee UI","Tahoma","Loma",sans-serif',   // 미니맵 명소 이름(태국 글자)
     floorSignFont:'"Noto Sans Thai","Thonburi","Leelawadee UI","Tahoma","Loma",sans-serif',
     floorFilm:['เปิดบริการ','ยินดีต้อนรับ','OPEN DAILY','WELCOME'],
