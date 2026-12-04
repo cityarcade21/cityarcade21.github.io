@@ -9,15 +9,29 @@ window.CITY={
   tz:'America/Argentina/Rio_Gallegos',
   clock:'EL CHALTÉN',
   lat:-49.3305,lon:-72.8878,
+  sky:'sun',                      // 하늘을 실제 해 높이·방위로(엔진 sunAt)
   features:{plaza:false,park:false,landmarks:true},
   bestKey:'patagonia-best',resumeKey:'pg-resume',
   goal:20000,
-  blurb:'Real streets of El Chaltén under Fitz Roy, live Patagonian time, weather and wind.',
+  blurb:'Real roads of El Chaltén under Fitz Roy. The live Patagonian wind pushes your car, the only gas station is out on RP 41, and guanacos cross the gravel.',
+  // 시작 화면 소개 카드(2026-12-03 사용자 승인 시안 A안, docs/mockups/patagonia_title.html). svg는 아이콘(22×22)
+  intro:{name:'El Chaltén · Patagonia',line:'Real roads under Fitz Roy, at the end of the world.',items:[
+    {text:'Live wind pushes your car',svg:'<svg viewBox="-11 -11 22 22"><circle r="10" fill="none" stroke="#9dd8ff" stroke-width="1.5"/><path d="M-6,-1 L4,-1 L1,-4 M4,-1 L1,2 M-6,3 L2,3" stroke="#cfe9ff" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>'},
+    {text:'One gas station, out on RP 41',svg:'<svg viewBox="-11 -11 22 22"><circle r="10" fill="#ffb347"/><rect x="-5" y="-6" width="7" height="12" fill="#1a1a1a"/><rect x="-3.8" y="-4.5" width="4.6" height="3.4" fill="#fff"/><path d="M2,-3 L5,-1 L5,4" stroke="#1a1a1a" stroke-width="1.6" fill="none"/></svg>'},
+    {text:'Guanacos cross the gravel',svg:'<svg viewBox="-11 -11 22 22"><circle r="10" fill="#b7773c"/><path d="M-5,4 L-5,-1 Q-5,-3 -2,-3 L3,-3 L3,-8 L6,-8 L5,-2 Q5,1 2,1 L2,4 M-2,1 L-2,4" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>'},
+    {text:'Clear nights: the Southern Cross',svg:'<svg viewBox="-11 -11 22 22"><circle r="10" fill="#1b2140"/><g fill="#fff"><circle cx="0" cy="-6" r="1.6"/><circle cx="0" cy="6" r="1.4"/><circle cx="-5" cy="0" r="1.3"/><circle cx="5" cy="-1" r="1.2"/></g></svg>'}]},
+  walkTip:'Get out with the button at the top right and walk to the Fitz Roy trailhead',
+  // 화물 이름(엔진 CARGO 대신): 마을·등산 살림
+  cargo:['a hiker\'s backpack','climbing ropes','a crate of empanadas','camping gas cans','a lost trekking pole','fresh bread for the hostel','a thermos of mate','trail maps for the ranger station'],
   credit:'Map data: © OpenStreetMap contributors (ODbL)',
   billboards:['EL CHALTÉN','HOSTEL','TREKKING','CAFÉ','PARRILLA'],
-  places:['a trekking hostel','the bakery','the bus terminal','a mountain refugio','the ranger station','a parrilla','the brewery','the campsite'],
+  places:['a trekking hostel','the bakery on San Martín','the bus terminal','the Fitz Roy trailhead','the visitor center','a parrilla','the brewery','the campsite by the river','the climbers\' chapel'],
   // 거리 모양(엔진 STY): 낮은 마을이라 네온·옥상 물탱크 없음, 미션 빛기둥 작게, 흙빛 산책로, 이름 첫 글자만 대문자
-  style:{pathColor:0xb8a27a,peds:22,cars:10,racers:false,stalls:false,skyline:false,lights:'none',crowd:{lon:-72.8865,lat:-49.3300,r:480},crowdOnly:true,   // 작은 마을: 행인 22명, 차 10대, 폭주차·케밥 트럭 없음
+  // 연료·주유소(엔진 NATURE_PLAN 10): 마을에 주유소가 하나뿐(실제 자리 OSM amenity=fuel, RP 41가). 한 통으로 약 7km, 1%에 $0.8
+  fuel:{stations:[[-72.87101,-49.33930]],range:7000,price:.8,
+    say:{low:{line:'pg_fuel',i:[0,1]},out:{line:'pg_fuel',i:[2]},full:{line:'pg_fuel',i:[3,4]}}},   // Kay 말은 엔진 대사 목록(docs/KAY_LINES.md)
+  style:{pathColor:0xb8a27a,peds:22,cars:10,racers:false,stalls:false,skyline:false,lights:'none',crowd:{lon:-72.8865,lat:-49.3300,r:480},crowdOnly:true,
+    windPush:1,dirt:true,gravelSay:['Ripio · gravel road','Loose stones: brake earlier, steer gently',{line:'pg_gravel',i:[0,1,2,3,4]}],   // 바람이 차를 밈·차도 밖 흙도 미끄러움·자갈길 알림(엔진 NATURE_PLAN 6·8)   // 작은 마을: 행인 22명, 차 10대, 폭주차·케밥 트럭 없음
     neonCount:0,tanks:false,beam:[1.4,28],titleCase:true,open:'ABIERTO',
     shops:{names:['PANADERÍA','HOSTEL','PARRILLA','CERVECERÍA','TREKKING GEAR','CAFÉ','ALMACÉN','EMPANADAS','HELADERÍA','FARMACIA','KIOSCO','CHOCOLATES','RENT A BIKE','LAVANDERÍA','HOSTERÍA','PIZZERÍA',
         'CABAÑAS','TOURS','MATE & CO','RESTAURANTE','ROTISERÍA','CAMPING','OUTDOOR','ARTESANÍAS','LIBRERÍA','VERDULERÍA','CARNICERÍA','BAR','TÉ & TORTAS','HOSPEDAJE','REFUGIO','MERCADO'],

@@ -7,5 +7,6 @@
 - seoul.jpg: "Night view of Downtown Seoul along Jongno Street in 2020", 서울연구원(The Seoul Institute), CC BY 4.0, https://commons.wikimedia.org/wiki/File:Night_view_of_Downtown_Seoul_along_Jongno_Street_in_2020.jpg
 - patagonia.jpg: "El Chaltén (5470107876)", Liam Quinn, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:El_Chalt%C3%A9n_(5470107876).jpg
 - vik.jpg: "201708 Víkurkirkja 03", Jonashtand, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:201708_V%C3%ADkurkirkja_03.jpg (배포 세션이 0.78에 넣음)
+- lofoten.jpg: "Reine---Lofoten-Islands", Peleg, 퍼블릭 도메인, https://commons.wikimedia.org/wiki/File:Reine---Lofoten-Islands.JPG (로포텐 세션)
 
 새 도시를 넣을 때는 img/cities/<id>.jpg(480×270)를 두고 여기에 출처를 한 줄 적습니다. 자유 이용 허가(CC BY, CC BY-SA, CC0, 퍼블릭 도메인) 사진만 씁니다.
