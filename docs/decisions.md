@@ -64,3 +64,4 @@
 - 주인공 차 교체(2026-12-04 사용자 선택 "그냥 20번으로 적용", 시안 docs/mockups/player_car_eldo.html, 후보 20가지 player_car_conv20.html): 70년대 미국 대형 컨버터블. 네모난 앞등 두 쌍, 크롬 격자 그릴, 큰 크롬 범퍼·가드, 흰 가죽 앞뒤 시트, 나무 계기판, 접힌 흰 지붕 덮개, 세로 빨간 뒤등, 흰 띠 타이어+크롬 휠 커버(axleWW). 색 0x5f8fd8(중간 파랑). 시안 5.5m를 4.8m로 줄임. 로고·상표 글자 없음. index.html eldoGeo(TYPES.eldo). 앞서 적용한 썬더버드 닮은 차(tbirdGeo)는 코드에 남아 있으나 쓰지 않음
 - 주인공 차(eldoGeo) 길이 4.8m→5.1m(2026-12-04 사용자 선택, 시안 docs/mockups/player_car_len.html). 바퀴 사이도 앞뒤 .06씩 넓힘(TYPES.eldo.wb, makeCar·먼 차 바퀴에 반영)
 - 도시 고르기 휴대폰 세로 카드 크기(2026-12-04 사용자 승인): 사진 높이를 화면 높이에 맞춰 3줄(6개)이 다 보이고 4줄째는 반쯤 보이게(#cityPanel .cpP clamp 계산, 80~200px)
+- 로딩 화면(2026-12-04 사용자 승인 시안): 배경에 그 도시 첫 화면 장면 사진(img/cities/<id>_ld.jpg)을 깔고 천천히 확대, 이름·막대·팁은 화면 아래. 사진은 tools/shots/loading_shots.js로 찍는다
