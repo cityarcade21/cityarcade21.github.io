@@ -31,11 +31,11 @@ CX.landmark=(lm,b,X)=>{
       {const roof=new THREE.Mesh(new THREE.CylinderGeometry(0,(z1-z0)/2*.75,14,4,1).rotateY(Math.PI/4).scale(1,1,1),X.spireMat);}
       const rose=new THREE.Mesh(new THREE.CircleGeometry(4.2,24),new THREE.MeshBasicMaterial({color:0xffb46a}));rose.position.set(x0-.15,30,(z0+z1)/2);rose.rotation.y=-Math.PI/2;X.scene.add(rose);
       const door=new THREE.Mesh(new THREE.PlaneGeometry(5,9),new THREE.MeshBasicMaterial({color:0xffd9a0}));door.position.set(x0-.15,4.5,(z0+z1)/2);door.rotation.y=-Math.PI/2;X.scene.add(door)}
-    if(lm.metlife){const [x0,z0,x1,z1]=b.bb,cx=(x0+x1)/2,cz=(z0+z1)/2,rx=(x1-x0)*.42,rz=Math.min(20,(z1-z0)*.2),H=150,y0=b.h;   // 넓은 팔각 판 모양 타워, 꼭대기 MetLife 글자(남북 양쪽)
+    if(lm.metlife){const [x0,z0,x1,z1]=b.bb,cx=(x0+x1)/2,cz=(z0+z1)/2,rx=(x1-x0)*.42,rz=Math.min(20,(z1-z0)*.2),H=62,y0=b.h;   // 실제(246m)보다 낮게: 낮은 운전 카메라에서 꼭대기 글자가 화면에 들어오게(사용자 선택)   // 넓은 팔각 판 모양 타워, 꼭대기 MetLife 글자(남북 양쪽)
       const oct=(r1,h)=>new THREE.CylinderGeometry(1,1,h,8).rotateY(Math.PI/8);
       const t=new THREE.Mesh(oct(1,H),X.windowMat('#77748a',X.COOL,.55,77));t.scale.set(rx,1,rz);t.position.set(cx,y0+H/2,cz);X.scene.add(t);
-      const band=new THREE.Mesh(oct(1,9),new THREE.MeshLambertMaterial({color:0x2a2836,emissive:0x0a0a12}));band.scale.set(rx*1.02,1,rz*1.04);band.position.set(cx,y0+H-4.5,cz);X.scene.add(band);
-      for(const sg of [-1,1]){const sgn=textPlane(X,'MetLife',rx*1.1,7,null,'#ffffff','#7fd0ff');sgn.position.set(cx,y0+H-4.5,cz+sg*(rz*1.04*Math.cos(Math.PI/8)+.25));if(sg<0)sgn.rotation.y=Math.PI;X.scene.add(sgn)}}
+      const band=new THREE.Mesh(oct(1,14),new THREE.MeshLambertMaterial({color:0x2a2836,emissive:0x0a0a12}));band.scale.set(rx*1.02,1,rz*1.04);band.position.set(cx,y0+H-7,cz);X.scene.add(band);
+      for(const sg of [-1,1]){const sgn=textPlane(X,'MetLife',rx*.76,11,null,'#ffffff','#7fd0ff');sgn.material.fog=false;sgn.position.set(cx,y0+H-7,cz+sg*(rz*1.04*Math.cos(Math.PI/8)+.25));if(sg<0)sgn.rotation.y=Math.PI;X.scene.add(sgn)}}
 
     if(lm.helmsley){const [x0,z0,x1,z1]=b.bb,cx=(x0+x1)/2,cz=(z0+z1)/2,h=b.h,cu=new THREE.MeshLambertMaterial({color:0x5f9a84,emissive:0x16302a}),gold=new THREE.MeshBasicMaterial({color:0xe0b04a});   // 초록 피라미드 지붕, 탑, 금빛 꼭대기, 북쪽 아치 두 개
       const w=Math.min(28,(x1-x0)*.4),d=Math.min(22,(z1-z0)*.5);

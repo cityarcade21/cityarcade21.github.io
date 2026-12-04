@@ -1336,11 +1336,11 @@ function landmark(kind,cx,cz,bx0,bz0,bx1,bz1){
 }
 /* ---------- 주요 건물(실제 위치). 미니맵 이름표, 건물 간판, 특별한 모양 ---------- */
 /* 명소 목록은 city.js의 landmarks (ENGINE_PLAN 6단계 일부). 자리는 lon·lat(경위도) 또는 x·z(게임 좌표, m), plaza:1이면 광장 가운데.
-   나머지 값: big(큰 이름표, 건물에 안 붙임) mm(미니맵 짧은 이름) park(공원 안) sign·sub·st·blade·mat(간판과 모양) cathedral·dakota·fountain·ball(특별한 모양) */
+   나머지 값: h(건물 높이 덮어쓰기, m) big(큰 이름표, 건물에 안 붙임) mm(미니맵 짧은 이름) park(공원 안) sign·sub·st·blade·mat(간판과 모양) cathedral·dakota·fountain·ball(특별한 모양) */
 const LANDMARKS=(FEAT.landmarks&&CITY.landmarks||[]).map(o=>{const l=Object.assign({},o);
   if(l.plaza){if(TSQ.none)return null;l.x=TSQ.x;l.z=TSQ.z;delete l.plaza}else if(l.lon!=null){[l.x,l.z]=LL(l.lon,l.lat)}return l}).filter(Boolean);
 for(const lm of LANDMARKS){if(lm.big&&!lm.ball)continue;let best=null;for(const r of [0,6,14,26,40]){best=inBuilding(lm.x,lm.z,r);if(best)break}   // 가장 가까운 건물(윤곽 기준)
-  if(best){lm.b=best;best.lm=lm}}
+  if(best){lm.b=best;best.lm=lm;if(lm.h)best.h=lm.h}}   // lm.h: 명소 건물 높이를 지도 자료 대신 이 값으로(m)
 // 성당 돌벽: 회색 돌 블록과 뾰족한 아치 창 (창은 안쪽 불빛으로 은은하게)
 const stoneMat=(()=>{const W=256,H=384,[a,x]=cnv(W,H),[b,y]=cnv(W,H);x.fillStyle='#7d7680';x.fillRect(0,0,W,H);y.fillStyle='#000';y.fillRect(0,0,W,H);
   for(let r=0;r<H;r+=12){x.fillStyle='rgba(0,0,0,.18)';x.fillRect(0,r,W,1.5);for(let c=(r/12)%2*16;c<W;c+=32)x.fillRect(c,r,1.5,12)}
