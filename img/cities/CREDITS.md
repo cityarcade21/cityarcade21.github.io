@@ -5,8 +5,10 @@
 - manhattan.jpg: "Looking north on 8th Avenue at 12th Street in Manhattan", MusikAnimal, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Looking_north_on_8th_Avenue_at_12th_Street_in_Manhattan.JPG
 - paris.jpg: "Rue de Rivoli, 75004 Paris, 20 June 2014", Almondox (Panoramio), CC BY 3.0, https://commons.wikimedia.org/wiki/File:Rue_de_Rivoli,_75004_Paris,_20_June_2014_-_panoramio.jpg
 - seoul.jpg: "Night view of Downtown Seoul along Jongno Street in 2020", 서울연구원(The Seoul Institute), CC BY 4.0, https://commons.wikimedia.org/wiki/File:Night_view_of_Downtown_Seoul_along_Jongno_Street_in_2020.jpg
-- patagonia.jpg: "El Chaltén (5470107876)", Liam Quinn, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:El_Chalt%C3%A9n_(5470107876).jpg
-- vik.jpg: "201708 Víkurkirkja 03", Jonashtand, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:201708_V%C3%ADkurkirkja_03.jpg (배포 세션이 0.78에 넣음)
+- patagonia.jpg: "El Chalten", Nestor Galina, CC BY 2.0, https://commons.wikimedia.org/wiki/File:El_Chalten.jpg (2026-12-04 사용자가 후보 10장 중 2번을 고름: 곧은 길 끝 구름 걸린 피츠로이. 예전 사진은 "El Chaltén (5470107876)", Liam Quinn)
+- vik.jpg: "Iceland route 1 between vik and hofn", Ab5602 at English Wikipedia, 퍼블릭 도메인, https://commons.wikimedia.org/wiki/File:Iceland_route_1_between_vik_and_hofn.jpg (2026-12-04 사용자 선택. 비크 동쪽 1번 순환도로, 눈 덮인 길과 노란 반사봉)
 - lofoten.jpg: "Reine---Lofoten-Islands", Peleg, 퍼블릭 도메인, https://commons.wikimedia.org/wiki/File:Reine---Lofoten-Islands.JPG (로포텐 세션)
+- valley.jpg: "US-163-near-Monument-Valley", BenFrantzDale (English Wikipedia), CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:US-163-near-Monument-Valley.jpg (2026-12-04 사용자가 후보 10장 중 10번을 고름: US-163 남서쪽으로 곧게 뻗은 길 끝 바위산. 시안 docs/mockups/valley_card_photos.html)
+- bangkok.jpg: "BTS Skytrain Asok Station, Bangkok, Thailand (6906994988)", David McKelvey(Brisbane, Australia), CC BY 2.0, https://commons.wikimedia.org/wiki/File:BTS_Skytrain_Asok_Station,_Bangkok,_Thailand_(6906994988).jpg (2026-12-04 사용자가 후보 4장 중 1번을 고름: 밤, 고가철도 옆 육교에서 본 수쿰윗. 왼쪽 은행 간판은 잘라 냄. 시안 docs/mockups/bangkok_card_photos.html)
 
 새 도시를 넣을 때는 img/cities/<id>.jpg(480×270)를 두고 여기에 출처를 한 줄 적습니다. 자유 이용 허가(CC BY, CC BY-SA, CC0, 퍼블릭 도메인) 사진만 씁니다.
