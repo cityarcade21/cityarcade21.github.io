@@ -46,6 +46,11 @@
 - 시험 도구: `tools/tests/cam_shot.js`(자유 카메라 장면), `tools/tests/perf.js`(성능 비교). 둘 다 Driver ID 창을 건너뛰고 통계 전송을 막는다
 - 고르지 않은 것: 간판 1.5배(시안 seoul_towers_signs.html ②), 남은 명소 모양, 먼 건물 회색/숨김 손보기
 
+## 가볍게 정리 (2026-12-04 밤, 사용자 요청)
+- 공원(잔디·나무·소품)·강남역 미디어폴·지하철 출구 계단과 벽·거리 이름판(style.streetSigns:false)·역삼공원 명소를 뺐다. 출구는 기둥+표지판만, 29곳을 덩어리 2개로 합침
+- tools/tests/weight.js 기준 그리기 호출 934→582(파리 568, 맨해튼 456), 텍스처 97→71MB, 한 프레임 JS 10.7→8.7ms
+- 확장 범위 시안: docs/mockups/seoul_hannam_bridge.html(A·B안, 다리 모습, 끝 처리), seoul_hannam_c.html(사용자 제안 C안: 한남대교 다 건넌 곳~뱅뱅사거리, 진흥아파트사거리~국기원사거리, 약 4.1㎢)
+
 ## 다음 큰 일 후보: 한남대교까지 넓히기 (사용자 검토 중, 아직 시작 안 함)
 - 강남역~신사역~한남대교~한남동, 강남대로 따라 남북 약 4.5km × 폭 1.5km(약 7㎢). 지금 방식으로는 무거워서 파리처럼 차 주변 칸만 불러오는 방식(map.js tile·tiles, 엔진 streamCity·pumpCity)으로 바꿔야 한다
 - 할 일: OSM 다시 받기(tools/seoul/fetch_osm.sh 범위 넓힘) → 칸 나누기(tools/city 공통 도구) → 서울 extras의 "도시 전체가 있다" 전제(afterLandmarks·parks·media·exits·십자가 InstancedMesh)를 칸 단위로 → 한강 수면(엔진 MT.water, 파리 센강 방식)·다리(로포텐 도구 참고) → 명소·주유소·출구 자리 → 시험

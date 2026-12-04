@@ -18,7 +18,7 @@ window.CITY={
   places:['Hongdae','a Seongsu cafe','Itaewon','Myeongdong','COEX','a Sinsa-dong boutique','Yeouido','Bukchon'],
   // 거리 모양(엔진 STY). 상점 이름은 32개, 게임 글자는 영어
   style:{
-    street:'blue',lights:'bar',subway:false,crowd:{lon:127.0276,lat:37.4979,r:260},shopReach:14,
+    street:'blue',lights:'bar',streetSigns:false,subway:false,crowd:{lon:127.0276,lat:37.4979,r:260},shopReach:14,
     // 위층 간판(2026-12-03 승인 시안): 높이 35m 이하·유리 아닌 건물에만, 층마다 거의 다 채우고(8%만 건너뜀), 45% 확률로 세로 돌출간판
     // 한글 간판(2026-12-04 승인 시안 docs/mockups/seoul_korean_look.html): 간판 글자만 한글(안내·미션 글자는 영어 그대로). 실제 상호·브랜드 이름은 쓰지 않는다
     floorSignMaxH:35,floorSignChance:.85,floorSignSkip:.08,floorSignVertical:.45,floorSignStack:true,acUnits:true,
@@ -47,7 +47,6 @@ window.CITY={
     {n:'KUKKIWON',lon:127.03016,lat:37.50200,shape:'kuk',mm:'국기원'},
     {n:'HIVE BUILDING',lon:127.02475,lat:37.50487,mm:'벌집빌딩',shape:'hive'},
     {n:'CHILDREN YOUTH LIBRARY',lon:127.02956,lat:37.50097,mm:'도서관'},
-    {n:'YEOKSAM PARK',lon:127.0297,lat:37.5013,big:1,park:1,mm:'역삼공원'},
     // 2026-12-04 추가 11곳(실제 자리, 이름은 가상·건물 이름). 모양은 지도 건물 그대로
     {n:'SKY GATE TOWER',shape:'crown',lon:127.03744,lat:37.50212,mm:'스카이게이트'},
     {n:'STEEL TOWER',shape:'steel',lon:127.03383,lat:37.49942,mm:'스틸타워'},
