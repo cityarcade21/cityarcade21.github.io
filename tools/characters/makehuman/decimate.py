@@ -3,7 +3,7 @@
 # 1) 이·혀와 표정(모양 바꾸기 자료) 빼기: 게임에서는 무표정, 입 다문 얼굴로 고정  2) 옷·신발·모자 속에 가려진 몸 면 지우기  3) 메시마다 목표 개수까지 QEM 반쪽 모서리 합치기
 # 반쪽 모서리 합치기는 원래 점 하나를 이웃 점으로 옮겨 붙이는 방식이라, 남는 점의 뼈대 무게·그림 좌표·표정 값이 그대로다.
 # 그림 이음매(같은 자리에 점이 둘 이상)와 열린 가장자리 점은 움직이지 않는다.
-# 4) 몸만, 줄이기 전 원본에서 잰 빛 방향(법선)을 점마다 'n'에 남긴다. 줄인 모델로 다시 재면 볼·턱에 면 자국이 남아서다.
+# 4) 몸과 티셔츠만(NORMAL_MESHES), 줄이기 전 원본에서 잰 빛 방향(법선)을 점마다 'n'에 남긴다. 줄인 모델로 다시 재면 볼·턱에 면 자국이 남아서다.
 #    (모자·머리카락에 쓰면 모자 챙 아래가 밝게 떠서 뺐다)
 # 5) 모자 밑, 머리카락이 HAIR_LAYERS겹 이상 덮은 뒷머리·정수리 면도 지운다. 이 머리카락은 한 겹이라 기본값 2에서는
 #    지워지는 면이 없다. 1로 하면 1,839면을 더 지우지만 머리카락 사이로 속이 비쳐서 쓰지 않는다(2026-12-04 확인).
@@ -12,8 +12,8 @@ import numpy as np
 
 SRC, DST = sys.argv[1], sys.argv[2]
 TARGET = json.loads(os.environ.get('TARGET', '{}')) or {
-    'body': 5590, 'eyes': 320, 'brows': 192, 'lashes': 368, 'shorts': 360, 'tee': 720,
-    'shoes': 480, 'hair': 1360, 'cap': 600}
+    'body': 5590, 'eyes': 320, 'brows': 192, 'lashes': 368, 'shorts': 360, 'tee': 920,
+    'shoes': 480, 'hair': 1160, 'cap': 600}
 DROP = set(os.environ.get('DROP', 'teeth,tongue').split(','))
 HEADY = float(os.environ.get('HEADY', '6.75'))  # 이 높이(0.1m 단위)보다 위(목 위)의 몸 점은
 FACEW = float(os.environ.get('FACEW', '400'))   # 합치는 비용을 이만큼 크게 봐서 얼굴 모양을 지킨다
@@ -186,9 +186,10 @@ for m in meshes:
 print('total', before, '->', total)
 if os.environ.get('KEEP_MORPH') != '1':
     for m in meshes: m.pop('morph', None)
+NMESH = os.environ.get('NORMAL_MESHES', 'body,tee').split(',')
 for m in meshes:
-    if m['name'] != 'body': m.pop('n', None)
-body['n'] = [round(float(x), 2) for v in body['n'] for x in v]  # 납작한 목록, 소수 둘째 자리(빛 방향은 이 정도면 충분)
+    if m['name'] not in NMESH: m.pop('n', None)
+    else: m['n'] = [round(float(x), 2) for v in m['n'] for x in v]  # 납작한 목록, 소수 둘째 자리(빛 방향은 이 정도면 충분)
 M['meshes'] = meshes
 json.dump(M, open(DST, 'w'), separators=(',', ':'))
 print('size', os.path.getsize(DST))

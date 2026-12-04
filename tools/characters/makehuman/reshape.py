@@ -3,16 +3,19 @@
 # 상체는 몸이 아니라 티셔츠 모양이다(티 밑의 몸은 만들 때 지웠다). 그래서 몸과 옷에 같은 변형을 주어 옷이 몸에 맞는 상태를 지킨다.
 # 1) 어깨: 팔(위팔부터 손가락까지)에 붙은 점은 SHOULDER만큼 몸 안쪽(x)으로 옮기고, 빗장뼈 쪽은 70%,
 #    어깨 높이의 몸통 옆은 높이와 옆 거리에 따라 부드럽게 줄인다. 뼈대(위팔 아래 전부, 빗장뼈 끝)도 같이 옮긴다.
-# 2) 가슴: 양쪽 가슴 안쪽에 중심을 두고, 반지름 BUST_R 안의 점을 중심에서 바깥으로 BUST 비율만큼 밀어낸다(가장자리로 갈수록 0).
+# 2) 가슴(티셔츠): 크기만 키우면 원뿔처럼 뾰족해져서, 둥글게 부풀리고 살짝 올리고 아래를 채우고 끝을 다듬는다. bust() 설명 참고
 import json, os, sys
 import numpy as np
 
 SRC, DST = sys.argv[1], sys.argv[2]
 D = float(os.environ.get('SHOULDER', '0.3'))   # 한쪽 어깨를 안으로 옮기는 거리(0.1m 단위)
-K = float(os.environ.get('BUST', '0.12'))      # 가슴 키우는 비율
-R = float(os.environ.get('BUST_R', '1.3'))     # 가슴 영향 반지름(0.1m 단위)
+INFL = float(os.environ.get('INFL', '0.14'))   # 가슴을 법선 방향으로 부풀리는 거리(0.1m 단위)
+LIFT = float(os.environ.get('LIFT', '0.06'))   # 가슴을 위로 올리는 거리
+LOWER = float(os.environ.get('LOWER', '0.8'))  # 아래쪽을 더 채우는 비율(물방울 모양)
+SPREAD = float(os.environ.get('SPREAD', '0.03'))  # 바깥으로 살짝
+SMOOTH = int(os.environ.get('SMOOTH', '6'))    # 끝 다듬기 횟수
+RX, RY = float(os.environ.get('RX', '0.75')), float(os.environ.get('RY', '0.85'))  # 가슴 자리 가로·세로 반지름
 TIP = [(0.78, 3.98, 1.77), (-0.78, 3.98, 1.77)]  # 티셔츠 위 가슴 끝(재어 둔 값)
-CDEPTH = float(os.environ.get('CDEPTH', '1.3'))                                   # 중심을 끝에서 이만큼 몸 안쪽에 둔다
 
 M = json.load(open(SRC))
 names = [b['name'] for b in M['bones']]
@@ -45,20 +48,46 @@ def shoulder_dx(P, SI, SW, torso):
     return dx
 
 
-def bust(P):
-    out = P.copy()
+def vertex_normals_adj(P, F):
+    """같은 자리 점을 한 점으로 묶은 법선과 이웃 목록(이음매에서 갈라지지 않게)."""
+    key = {}; g = np.array([key.setdefault(tuple(p), len(key)) for p in np.round(P, 4)])
+    n = np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]])
+    G = np.zeros((len(key), 3))
+    for k in range(3): np.add.at(G, g[F[:, k]], n)
+    G /= np.maximum(np.linalg.norm(G, axis=1, keepdims=True), 1e-12)
+    nb = [set() for _ in range(len(key))]
+    for f in g[F]:
+        for i in range(3): nb[f[i]].update((f[(i+1) % 3], f[(i+2) % 3]))
+    return g, G, nb
+
+
+def bust(P, F):
+    """가슴 모양: 1) 법선 방향으로 부풀려 둥글게(가운데서 밀면 원뿔처럼 뾰족해진다) 2) 살짝 올려 탄력 있게
+    3) 아래쪽을 조금 더 채워 물방울 모양 4) 끝을 매끈하게 다듬어 뾰족함을 없앤다. 앞쪽 가슴 자리에만 준다."""
+    g, G, nb = vertex_normals_adj(P, F)
+    Q = np.zeros((len(G), 3)); np.add.at(Q, g, P); Q /= np.bincount(g, minlength=len(G))[:, None]
+    fall = np.zeros(len(Q)); tipw = np.zeros(len(Q)); disp = np.zeros_like(Q)
     for tx, ty, tz in TIP:
-        c = np.array([tx, ty, tz - CDEPTH]); v = P - c; d = np.linalg.norm(v, axis=1)
-        f = np.clip(1 - (d / R) ** 2, 0, 1) ** 2 * ss(0.2, 0.6, P[:, 2])  # 앞쪽만
-        out += v * (K * f)[:, None]
-    return out
+        dx, dy = (Q[:, 0] - tx) / RX, (Q[:, 1] - ty) / RY
+        d2 = dx * dx + dy * dy
+        f = np.clip(1 - d2, 0, 1) ** 2 * ss(0.3, 0.9, Q[:, 2])
+        low = 1 + LOWER * np.clip(-dy, 0, 1)            # 아래쪽 반은 조금 더 채운다
+        disp += G * (INFL * f * low)[:, None]
+        disp[:, 1] += LIFT * f
+        disp[:, 0] += np.sign(tx) * SPREAD * f           # 살짝 바깥을 향하게
+        fall = np.maximum(fall, f); tipw = np.maximum(tipw, np.exp(-d2 / 0.18) * (Q[:, 2] > 0.6))
+    Q = Q + disp
+    for _ in range(SMOOTH):                             # 끝 다듬기(라플라시안), 가슴 끝 근처만
+        avg = np.array([Q[list(n)].mean(0) if n else Q[i] for i, n in enumerate(nb)])
+        Q = Q + (avg - Q) * (0.5 * tipw)[:, None]
+    return Q[g]
 
 
 for m in M['meshes']:
     P = np.array(m['pos'], float)
     SI = np.array(m['skinIndex']).reshape(-1, 4); SW = np.array(m['skinWeight']).reshape(-1, 4)
     P[:, 0] += shoulder_dx(P, SI, SW, m['name'] in ('body', 'tee'))
-    if m['name'] in ('body', 'tee'): P = bust(P)
+    if m['name'] == 'tee' and (INFL or LIFT): P = bust(P, np.array(m['idx']).reshape(-1, 3))
     m['pos'] = P.tolist()
 
 for b in M['bones']:
@@ -68,4 +97,4 @@ for b in M['bones']:
     elif n.startswith('clavicle'):
         b['tail'][0] -= side_of(n) * D
 json.dump(M, open(DST, 'w'), separators=(',', ':'))
-print('shoulder', D, 'bust', K, '->', DST)
+print('shoulder', D, 'infl', INFL, 'lift', LIFT, '->', DST)
