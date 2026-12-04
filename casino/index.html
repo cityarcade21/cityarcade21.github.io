@@ -135,7 +135,7 @@ const $=id=>document.getElementById(id);
 
 // ---------- 3D lobby ----------
 const R=new THREE.WebGLRenderer({canvas:$('c'),antialias:true});
-R.setPixelRatio(Math.min(devicePixelRatio,2));
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.outputEncoding=THREE.sRGBEncoding;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x0d0a14);scene.fog=new THREE.Fog(0x0d0a14,18,42);
 const cam=new THREE.PerspectiveCamera(60,1,.1,80);
 scene.add(new THREE.HemisphereLight(0xffd9f0,0x2a0c1c,.75));
@@ -183,7 +183,7 @@ const animReady=Promise.all(['f','m'].map(sx=>loadGLB('models/anim_'+sx+'.glb').
 function figure(file,sex){const g=new THREE.Group();scene.add(g);g.legs=[{rotation:{x:0}},{rotation:{x:0}}];g.want='idle';g.speed=1;g.sex=sex;FIGS.push(g);
  g.play=(n,sp)=>{g.want=n;if(sp!==undefined)g.speed=sp;if(!g.mixer)return;const a=g.acts[n];if(g.cur!==a){if(g.cur)g.cur.fadeOut(.25);a.reset().fadeIn(.25).play();a.time=Math.random()*a.getClip().duration;g.cur=a}a.timeScale=g.speed};
  g.ready=animReady.then(()=>loadGLB('models/'+file+'.glb')).then(m=>{const o=m.scene;o.scale.setScalar(.01);
-  o.traverse(n=>{if(n.isMesh){n.frustumCulled=false;if(n.material){n.material.metalness=0;n.material.roughness=1;n.material.color.setScalar(1.6)}}});
+  o.traverse(n=>{if(n.isMesh){n.frustumCulled=false;if(n.material){n.material.metalness=0;n.material.roughness=1;n.material.color.setScalar(1.15);if(n.material.map)n.material.map.encoding=THREE.sRGBEncoding}}});
   g.add(o);g.mixer=new THREE.AnimationMixer(o);g.acts={};ANIM[sex].forEach(c=>g.acts[c.name]=g.mixer.clipAction(c));g.play(g.want)}).catch(e=>console.warn('model',file,e));
  return g}
 function person(body,skin,hair,legs){const g=new THREE.Group();
@@ -265,6 +265,11 @@ function stepTalk(dt){bubCool-=dt;const el=$('npcBub');
 
 table(-5,-15,'BACCARAT · SOON',false);
 table(5,-15,"HOLD'EM · SOON",false);
+// colors above were picked by eye in sRGB: convert once so the room looks the same with sRGB output
+{const seen=new Set();scene.traverse(n=>{const ms=n.material?[].concat(n.material):[];ms.forEach(m=>{if(seen.has(m))return;seen.add(m);
+ if(m.color)m.color.convertSRGBToLinear();if(m.emissive)m.emissive.convertSRGBToLinear();if(m.map)m.map.encoding=THREE.sRGBEncoding})});
+ scene.background.convertSRGBToLinear();scene.fog.color.convertSRGBToLinear();
+ scene.traverse(n=>{if(n.isLight){n.color.convertSRGBToLinear();if(n.groundColor)n.groundColor.convertSRGBToLinear()}})}
 
 // ---------- movement ----------
 const keys={};addEventListener('keydown',e=>{keys[e.code]=1;if(tableOpen)tableKey(e)});addEventListener('keyup',e=>keys[e.code]=0);
@@ -298,7 +303,7 @@ function step(dt){
  near=null;for(const t of tables){const d=Math.hypot(kay.position.x-t.x,kay.position.z-t.z);if(d<4.3&&kay.position.z>t.z)near=t}
  $('sit').style.display=near&&near.open?'flex':'none';
  const h=$('hint');if(near){const n=seats.filter(Boolean).length;h.textContent=near.open?('BLACKJACK · '+(n?n+(n>1?' PLAYERS':' PLAYER'):'EMPTY TABLE')+' · TAP SIT'):'COMING SOON';h.style.opacity=1}else h.style.opacity=0;
- const tt=performance.now()/1000;slots.forEach((s,i)=>s.color.setHSL(((i*.13+tt*.05)%1),.9,.55+.1*Math.sin(tt*3+i)));
+ const tt=performance.now()/1000;slots.forEach((s,i)=>s.color.setHSL(((i*.13+tt*.05)%1),.9,.55+.1*Math.sin(tt*3+i)).convertSRGBToLinear());
 }
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;if(paused||tableOpen||document.hidden)return;step(dt);R.render(scene,cam)}
 requestAnimationFrame(loop);
