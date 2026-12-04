@@ -1,10 +1,10 @@
 # fist_bake.json 다시 만들기 (2026-12-04): 굳히기 전 모델로 가드 자세에서 주먹 쥔 손 피부를 꺼낸다(fight.js bakeHands).
-# python3 rebake.py 굳히기전폴더 출력.json ['{"t3":0.06,"to":0.17}']   (굳히기 전 모델: NOBAKE=1 bash ../make_reel_hi.sh 폴더)
+# python3 rebake.py 굳히기전폴더 출력.json ['{주먹 설정}']   (굳히기 전 모델: NOBAKE=1 bash ../make_reel_hi.sh 폴더)
 import json, os, subprocess, sys, tempfile
 D = os.path.dirname(os.path.abspath(__file__)); tmp = tempfile.mkdtemp()
 subprocess.run([sys.executable, os.path.join(D, 'reel2_frames.py'), tmp, 'keys'], check=True, capture_output=True)
 g = json.load(open(os.path.join(tmp, 'reel.json')))[0]; o = g['o']; F = json.loads(o['post'][len('fight('):-len(',o)')])
-f = json.loads(sys.argv[3]) if len(sys.argv) > 3 else {'t3': 0.06, 'to': 0.17}   # 2026-12-04 다듬기 4차: 엄지 끝을 손가락에 더 붙임(전에는 t3 0.12, to 0.2: 옆에서 보면 엄지 끝이 뾰족하게 주먹 아래로 나옴)
+f = json.loads(sys.argv[3]) if len(sys.argv) > 3 else {}   # 2026-12-04 다듬기 5차: 엄지는 fight.js의 FIST_TD(thumbfit.py가 계산한 방향)를 쓴다. 예전 방식(목표 지점 겨누기)은 '{"td":null,"t3":0.06,"to":0.17}'
 for s in 'LR': F[s]['f'] = f
 o['yaw'] = 0; o.pop('pre', None); o['post'] = 'fight(' + json.dumps(F) + ',o);bakeHands()'   # 기존 방식 피부 계산(듀얼 쿼터니언 끔), 인물은 돌리지 않는다
 json.dump([g], open(os.path.join(tmp, 'b.json'), 'w'))

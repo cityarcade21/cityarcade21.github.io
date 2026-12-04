@@ -16,11 +16,13 @@ window.wdir2=(name,d,up,side,ax)=>{const {BB,T,M,g2}=__S;const V=a=>new T.Vector
   const b=BB[name];b.parent.updateWorldMatrix(true,false);const qp=new T.Quaternion(),qg=new T.Quaternion();b.parent.getWorldQuaternion(qp);g2.getWorldQuaternion(qg);
   b.quaternion.copy(qg.invert().multiply(qp).invert().multiply(qf));b.updateWorldMatrix(false,true)};
 // 주먹 쥐기 (2026-12-04 사용자: 손가락이 이상함 → 손가락마다 손바닥 쪽으로 접는 축을 따로 계산)
-// P = {m:첫마디, p:둘째, d:끝마디 각도, ad:손가락을 가운데(중지)로 모으기(도), mc·pc:검지→새끼로 갈수록 더 접기(손가락마다 더하는 각도), to:엄지가 손가락에서 떨어진 정도, t3:엄지 끝이 손가락에서 떨어진 정도, sg:손바닥 방향 부호}
+// P = {m:첫마디, p:둘째, d:끝마디 각도, fm·fp·fd:[검지,중지,약지,새끼] 손가락마다 따로 줄 때, ad:손가락을 가운데(중지)로 모으기(도), mc·pc:검지→새끼로 갈수록 더 접기(손가락마다 더하는 각도), to:엄지가 손가락에서 떨어진 정도, t3:엄지 끝이 손가락에서 떨어진 정도, sg:손바닥 방향 부호}
+// 엄지 뼈 방향 3개(손 뼈 기준, thumbfit.py가 계산: 검지·중지 둘째 마디 바깥에 얹히고 손가락과 겹치지 않음). 굳힐 때와 찍을 때 같은 값을 써야 굳힌 범위 밖(손목 쪽) 피부가 어긋나지 않는다
+window.FIST_TD={"l": [[-0.2946, -0.4559, 0.8399], [0.0755, -0.917, 0.3917], [0.5128, -0.4447, -0.7344]], "r": [[0.2944, -0.4561, 0.8398], [-0.0756, -0.917, 0.3917], [-0.5124, -0.4448, -0.7346]]};
 window.fist=(side,P)=>{const {BB,qa,T,M}=__S;P=Object.assign({m:90,p:90,d:30,ad:-20,t0:-60,t1:35,t2:40,tw:-30,sg:-1},window.FIST||{},P||{});
   const V=a=>new T.Vector3(a[0],a[1],a[2]);const bh=n=>V(M.bones.find(x=>x.name===n).head),bt=n=>V(M.bones.find(x=>x.name===n).tail);
   const h=bh('hand_'+side),n=new T.Vector3().crossVectors(bh('index_01_'+side).sub(h),bh('pinky_01_'+side).sub(h)).normalize().multiplyScalar(P.sg*(side=='l'?1:-1));
-  for(const [fi,f] of ['index','middle','ring','pinky'].entries())for(const [j,a] of [['01',P.m+(P.mc||0)*fi],['02',P.p+(P.pc||0)*fi],['03',P.d]]){const nm=f+'_'+j+'_'+side;const d=bt(nm).sub(bh(nm)).normalize();
+  for(const [fi,f] of ['index','middle','ring','pinky'].entries())for(const [j,a] of [['01',(P.fm?P.fm[fi]:P.m)+(P.mc||0)*fi],['02',(P.fp?P.fp[fi]:P.p)+(P.pc||0)*fi],['03',P.fd?P.fd[fi]:P.d]]){const nm=f+'_'+j+'_'+side;const d=bt(nm).sub(bh(nm)).normalize();
     if(j=='01'&&P.ad){const qad=qa(n,P.ad*[-1,0,1,2][fi]*(side=='l'?1:-1));const d2=d.clone().applyQuaternion(qad);BB[nm].quaternion.copy(qa(new T.Vector3().crossVectors(d2,n),a)).multiply(qad)}  // 모으기를 접기 전에(펴진 상태에서) 해야 손가락이 실제로 모인다
     else BB[nm].quaternion.copy(qa(new T.Vector3().crossVectors(d,n),a))}
   // 엄지: 검지·중지 둘째 마디 바깥쪽을 감싸도록 목표 지점을 향하게 한다
@@ -31,6 +33,7 @@ window.fist=(side,P)=>{const {BB,qa,T,M}=__S;P=Object.assign({m:90,p:90,d:30,ad:
   const out=tgt.clone().sub(pc).normalize();tgt.add(out.multiplyScalar(P.to??0.2));
   const knb=P_('index_01_'+side).lerp(P_('hand_'+side),P.tk??0.35).add(P_('index_01_'+side).sub(pc).normalize().multiplyScalar(P.tq??0.25));
   const aim=(nm,p)=>{const h0=P_(nm);wdir(nm,p.clone().sub(h0).toArray())};
+  const td0=P.td===undefined?window.FIST_TD:P.td;const td=td0&&(td0[side]||td0);if(td&&td.length==3){const qh=new T.Quaternion(),qg=new T.Quaternion();BB['hand_'+side].getWorldQuaternion(qh);g2.getWorldQuaternion(qg);const q=qg.invert().multiply(qh);for(let k=0;k<3;k++)wdir('thumb_0'+(k+1)+'_'+side,V(td[k]).applyQuaternion(q).toArray());BB['hand_'+side].updateWorldMatrix(false,true);return}  // td: 엄지 뼈 방향 3개를 손 뼈 기준으로 직접 지정(thumbfit.py가 손가락과 겹치지 않게 계산)
   aim('thumb_01_'+side,knb);aim('thumb_02_'+side,tgt);const t3=P_('thumb_03_'+side);const t2=seg('middle_02_'+side,'middle_03_'+side,0.6);t2.add(t2.clone().sub(pc).normalize().multiplyScalar(P.t3??0.1));aim('thumb_03_'+side,t2);
   BB['hand_'+side].updateWorldMatrix(false,true)};
 window.fight=(F,o)=>{const {BB,qa,T,M,g2}=__S;const V=(a)=>new T.Vector3(a[0],a[1],a[2]);const AY=new T.Vector3(0,1,0),AX=new T.Vector3(1,0,0),AZ=new T.Vector3(0,0,1);
@@ -70,10 +73,11 @@ window.fight=(F,o)=>{const {BB,qa,T,M,g2}=__S;const V=(a)=>new T.Vector3(a[0],a[
   // 5) 카메라: 첫 장의 가로 위치를 고정하고, 높이·거리·흔들림은 F.cam으로
   if(!window.__fcam)window.__fcam={tx:o.tx,tz:o.tz};const C=F.cam||{};o.tx=__fcam.tx+(C.sx||0)+(C.bx||0);o.tz=__fcam.tz;o.ty=(C.ty??1.0)+(C.sy||0);o.cy=(C.cy??0.9)+(C.sy||0);o.d=(C.d??4.2)/(C.z||1)};
 // 주먹 확인용 카메라: 주먹 가운데를 보고, 주먹 기준 방향 v=[앞, 손등, 새끼 쪽]에서 d미터 떨어져 찍는다 (fist_test.py)
-window.fview=(o,v,d,side)=>{const {BB,T}=__S;side=side||'l';d=d||0.32;const W=n=>{const p=new T.Vector3();BB[n+'_'+side].getWorldPosition(p);return p};
+window.fview=(o,v,d,side,world)=>{const {BB,T}=__S;side=side||'l';d=d||0.32;const W=n=>{const p=new T.Vector3();BB[n+'_'+side].getWorldPosition(p);return p};
   const w=W('hand'),m=W('middle_01'),fw=m.clone().sub(w).normalize(),sd=W('pinky_01').sub(W('index_01')).normalize();const up=new T.Vector3().crossVectors(sd,fw).multiplyScalar(side=='l'?-1:1).normalize();
   let c=m.clone().add(fw.clone().multiplyScalar(0.025));{const me=__S.g2.children.find(x=>x.isSkinnedMesh&&x.name=='body');if(me){me.skeleton.update();const q=new T.Vector3(),acc=new T.Vector3();let k=0;const n=me.geometry.attributes.position.count;
-    for(let i=0;i<n;i++){me.boneTransform(i,q);q.applyMatrix4(me.matrixWorld);if(q.distanceTo(c)<0.07){acc.add(q);k++}}if(k)c=acc.multiplyScalar(1/k)}}const dir=fw.clone().multiplyScalar(v[0]).add(up.clone().multiplyScalar(v[1])).add(sd.clone().multiplyScalar(v[2])).normalize();
+    for(let i=0;i<n;i++){me.boneTransform(i,q);q.applyMatrix4(me.matrixWorld);if(q.distanceTo(c)<0.07){acc.add(q);k++}}if(k)c=acc.multiplyScalar(1/k)}}const dir=world?new T.Vector3(v[0],v[1],v[2]).normalize():fw.clone().multiplyScalar(v[0]).add(up.clone().multiplyScalar(v[1])).add(sd.clone().multiplyScalar(v[2])).normalize();  // world=1이면 v는 인물 기준 방향[왼쪽, 위, 앞](주먹이 얼굴 옆에 있어 주먹 기준 방향으로는 머리카락에 걸릴 때)
+ 
   const cp=c.clone().add(dir.multiplyScalar(d));o.tx=c.x;o.ty=c.y;o.tz=c.z;o.ca=Math.atan2(cp.x-c.x,cp.z-c.z)*180/Math.PI;o.d=Math.hypot(cp.x-c.x,cp.z-c.z)||0.001;o.cy=cp.y;o.fov=30};
 // 어두운 체육관 배경 (2026-12-04 사용자가 화면 배치 B를 고름: ¾ 샷 + 어두운 체육관, 복장은 지금 그대로)
 // 색 값이 화면에서 밝게 바뀌어 나오므로(sRGB 출력) 아주 어둡게 넣는다. mood('gym'): 위쪽 따뜻한 조명, 뒤쪽 붉은 테두리 빛, 어두운 바닥, 멀리 샌드백 두 개. 다른 mood로 바꾸면 샌드백은 숨긴다
@@ -147,7 +151,7 @@ window.bakeHands=()=>{const {BB,T,g2}=__S;const me=g2.children.find(x=>x.isSkinn
       v.fromBufferAttribute(P,i);for(let t=0;t<MA.length;t++)if(inf[t])v.addScaledVector(tmp.fromBufferAttribute(MA[t],i),inf[t]);
       v.applyMatrix4(me.bindMatrix);acc.set(0,0,0);for(let k=0;k<4;k++){const w=SW.array[i*4+k];if(!w)continue;const b=SI.array[i*4+k];m.multiplyMatrices(sk.bones[b].matrixWorld,sk.boneInverses[b]);acc.addScaledVector(tmp.copy(v).applyMatrix4(m),w)}
       acc.applyMatrix4(me.bindMatrixInverse).sub(hv).applyQuaternion(qi);rows.push([i,+acc.x.toFixed(5),+acc.y.toFixed(5),+acc.z.toFixed(5)])}
-    out[s]=rows}
+    out[s]=rows;const bl={};for(const n of [...hb].map(i=>bn[i])){const b=BB[n],e=new T.Vector3();b.getWorldPosition(e);g2.worldToLocal(e);e.sub(hv).applyQuaternion(qi);bl[n]=[+e.x.toFixed(5),+e.y.toFixed(5),+e.z.toFixed(5)];if(n.includes('_03_')){const bd=__S.M.bones.find(x=>x.name===n);const t=new T.Vector3(bd.tail[0]-bd.head[0],bd.tail[1]-bd.head[1],bd.tail[2]-bd.head[2]);b.localToWorld(t);g2.worldToLocal(t);t.sub(hv).applyQuaternion(qi);bl[n+'_tip']=[+t.x.toFixed(5),+t.y.toFixed(5),+t.z.toFixed(5)]}}out['bones_'+s]=bl}  // 뼈 머리 위치도 손 뼈 기준으로(bakefist.py가 엄지를 둥글게 다듬을 때 씀)
   console.log('LOGBAKE'+JSON.stringify(out))};
 // 손목 꺾임 재기(확인용): 아래팔 방향과 손목→가운데 마디 선의 차이. flex = 손바닥 쪽(+)·손등 쪽(-), ulnar = 새끼 쪽(+)·엄지 쪽(-). 기본 자세는 약 2, -6도
 window.wristAng=(tag)=>{const {BB,T}=__S;const out={};for(const s of ['l','r']){const W=n=>{const p=new T.Vector3();BB[n+'_'+s].getWorldPosition(p);return p};

@@ -4,6 +4,7 @@
 # 2) 다듬기: 주먹 상태 그대로에서 손가락 사이 틈을 좁히고(GAP), 홈·각진 곳을 매끄럽게(SM) 한다. 접은 상태에서 고치므로 방향이 어긋나지 않는다.
 # 3) 2026-12-04 다듬기 3차(기본값): SHIFT=1(손가락을 통째로 옮겨 붙임. 벽을 당기는 GAP은 0으로 끔: 검지-중지 사이에 얇은 날이 남던 원인), SUB=2(굳힌 손 면을 두 번 나눠 16배, 마디 윤곽 둥글게), FADE=0.25(손목 쪽 가장자리 2.5cm는 서서히)
 #    예전 2차 모양으로 만들려면 SHIFT=0 GAP=0.15 SUB=0
+# 4) 2026-12-04 다듬기 5차: THUMBR=1(엄지를 뼈 줄기 둘레로 둥글게), THENAR=1(엄지 뿌리의 오목한 턱을 바깥으로만 메움). 엄지 자세 자체는 fight.js FIST_TD(gallery/thumbfit.py)
 # python3 bakefist.py 모델.json fist_bake.json   환경 변수: WALL=1(손등 마디 피부까지 매끄럽게) NRM=1(면 방향 직접 계산), GAP=0.15(이보다 가까운 이웃 손가락 피부를 붙임, 모델 단위 약 10cm → 1.5cm) PULL=1.0 SM=14(매끄럽게 반복) SMA=0.5. 2026-12-04 비교(약·중·강) 후 강하게
 # fist_bake.json 다시 만들기: NOBAKE=1 bash make_reel_hi.sh 폴더 → python3 gallery/rebake.py 폴더 fist_bake.json (가드 자세, o.yaw=0, 엄지 t3=0.06·to=0.17에서 fight(...);bakeHands())
 # 굳힌 뒤에는 손가락 뼈를 돌려도 손 모양이 안 바뀐다(fist()의 엄지 t3 등 동작별 값도 효과 없음)
@@ -13,6 +14,7 @@ import numpy as np
 WALL = int(os.environ.get('WALL', 1)); NRM = int(os.environ.get('NRM', 1)); THUMB = int(os.environ.get('THUMB', 0)); FOLD = int(os.environ.get('FOLD', 0))  # 1은 2026-12-04 시험에서 관절 안쪽까지 펴서 찢어짐 → 끔
 GAP = float(os.environ.get('GAP', 0)); PULL = float(os.environ.get('PULL', 1.0)); SM = int(os.environ.get('SM', 30)); SMA = float(os.environ.get('SMA', 0.5))
 PALM = int(os.environ.get('PALM', 20)); ROOT = float(os.environ.get('ROOT', 0))   # 다듬기 4차: 손바닥 주름 펴기 반복(손가락 아닌 손바닥 쪽 점만), ROOT=엄지 뿌리까지 펴는 세기(1로 시험하니 엄지 뿌리에 톱니 모양이 생겨 끔). 엄지의 튀어나온 점만 깎는 방법도 시험했으나 엄지가 가늘게 망가져 뺌
+THUMBR = float(os.environ.get('THUMBR', 1)); TR = float(os.environ.get('TR', 0.085)); THENAR = float(os.environ.get('THENAR', 1)); THR = float(os.environ.get('THR', 0.3)); THN = int(os.environ.get('THN', 60))   # 다듬기 5차: 엄지 둥글게(세기, 첫 마디 굵기), 엄지 뿌리 도톰하게(세기, 굵기)
 SHIFT = float(os.environ.get('SHIFT', 1)); SUB = int(os.environ.get('SUB', 2)); FADE = float(os.environ.get('FADE', 0.25))   # 손가락 통째로 옮겨 붙이기(0=끔, 1=틈 가운데값만큼), 굳힌 손 면 나누기 횟수(한 번에 면 4배)
 p, bp = sys.argv[1], sys.argv[2]; M = json.load(open(p)); BK = json.load(open(bp))
 names = [b['name'] for b in M['bones']]; H = {b['name']: np.array(b['head']) for b in M['bones']}
@@ -68,6 +70,53 @@ for s in 'lr':
             Dv[free] = (acc / np.maximum(deg, 1)[:, None])[free]
         Dv[free] *= rw[free][:, None]
         P += Dv
+        for grp in np.unique(gi):
+            k = np.where(gi == grp)[0]
+            if len(k) > 1: P[k] = P[k].mean(0)
+    # 2-0b) 다듬기 5차(2026-12-04): 엄지 둥글게(THUMBR). 엄지 뼈 줄기(뿌리→첫 마디→끝 마디→끝, 꺾이는 곳은 둥글게 깎은 선)에서 피부까지 거리를
+    #       정해 둔 굵기의 0.85~1.12배 안으로 맞춘다(눌려 납작한 곳은 밀어내고 튀어나온 모서리는 당김). 엄지 뿌리(손목~첫 마디)는 안쪽으로 꺼진 곳만 밀어내 도톰하게(THENAR).
+    #       fist_bake.json에 뼈 위치(bones_l/r)가 있어야 한다(fight.js bakeHands가 넣음)
+    BN = BK.get('bones_' + s)
+    if THUMBR and BN:
+        wt = {}
+        for j in ('01', '02', '03'):
+            b = names.index(f'thumb_{j}_{s}'); w = np.zeros(len(idx))
+            for k in range(4): w += SW[idx, k] * (SI[idx, k] == b)
+            wt[j] = w
+        T = [np.array(BN[f'thumb_{j}_{s}']) for j in ('01', '02', '03')] + [np.array(BN[f'thumb_03_{s}_tip'])]
+        def nearest(P, pts):
+            best = np.full(len(P), 1e9); C = np.zeros_like(P); U = np.zeros(len(P)); acc = 0
+            for a_, b_ in zip(pts[:-1], pts[1:]):
+                ab = b_ - a_; L = np.linalg.norm(ab); t = np.clip(((P - a_) @ ab) / (L * L), 0, 1); c = a_ + t[:, None] * ab; d = np.linalg.norm(P - c, axis=1)
+                m = d < best; best[m] = d[m]; C[m] = c[m]; U[m] = acc + t[m] * L; acc += L
+            return best, C, U, acc
+        pts = [T[1], T[2], T[3]]
+        for it in range(3):                                           # 꺾이는 곳을 둥글게(모서리 깎기 3번)
+            q = [pts[0]]
+            for a_, b_ in zip(pts[:-1], pts[1:]): q += [0.75 * a_ + 0.25 * b_, 0.25 * a_ + 0.75 * b_]
+            pts = q + [pts[-1]]
+        d, C, U, tot = nearest(P, pts); R = np.interp(U / tot, [0, 0.3, 0.55, 0.8, 1], [TR * 1.12, TR, TR * 0.92, TR * 0.84, TR * 0.74])
+        w = np.clip((wt['02'] + wt['03'] - 0.3) / 0.5, 0, 1) * THUMBR; nd = np.clip(d, 0.85 * R, 1.12 * R)
+        P += ((C + (P - C) * (nd / np.maximum(d, 1e-9))[:, None]) - P) * w[:, None]
+        print(s, 'thumb round: pushed out', int(((d < 0.85 * R) & (w > 0.5)).sum()), 'pulled in', int(((d > 1.12 * R) & (w > 0.5)).sum()))
+        if THENAR:                                                    # 엄지 뿌리 오목한 곳 메우기: 이웃 평균 쪽으로 옮기되 바깥(면 방향)으로만 → 꺼진 턱은 차오르고 볼록한 곳은 그대로
+            d, C, U, tot = nearest(P, [T[0], T[1]]); sdv = H['pinky_01_' + s] - H['index_01_' + s]; sdv /= np.linalg.norm(sdv)
+            Fl2 = np.vectorize(pos.get)(F[inside[F].all(1)]); P0 = P.copy()
+            def vnorm(P):
+                n = np.zeros_like(P); fn = np.cross(P[Fl2[:, 1]] - P[Fl2[:, 0]], P[Fl2[:, 2]] - P[Fl2[:, 0]])
+                for k in range(3): np.add.at(n, Fl2[:, k], fn)
+                G = np.zeros((gi.max() + 1, 3)); np.add.at(G, gi, n); n = G[gi]; return n / (np.linalg.norm(n, axis=1, keepdims=True) + 1e-12)
+            n0 = vnorm(P); fwv = H['middle_01_' + s] - H['hand_' + s]; fwv /= np.linalg.norm(fwv); dorv = np.cross(sdv, fwv) * (-1 if s == 'l' else 1)
+            w = np.clip(1 - (d - THR) / THR, 0, 1) * ((lab < 1) | (lab > 4)) * np.clip(np.maximum(n0 @ -sdv, n0 @ -dorv) * 3, 0, 1) * THENAR
+            for it in range(THN):
+                acc = np.zeros_like(P); deg = np.zeros(len(P))
+                np.add.at(acc, a0, P[a1]); np.add.at(acc, a1, P[a0]); np.add.at(deg, a0, 1); np.add.at(deg, a1, 1)
+                n = vnorm(P) if it % 5 == 0 else n; h = np.clip(((acc / np.maximum(deg, 1)[:, None] - P) * n).sum(1), 0, None)
+                P += (0.6 * w * h)[:, None] * n
+                for grp in np.unique(gi[w > 0]):
+                    k = np.where(gi == grp)[0]
+                    if len(k) > 1: P[k] = P[k].mean(0)
+            mvn = np.linalg.norm(P - P0, axis=1); print(s, 'thenar fill: verts', int((mvn > 0.005).sum()), 'max', round(float(mvn.max()), 3))
         for grp in np.unique(gi):
             k = np.where(gi == grp)[0]
             if len(k) > 1: P[k] = P[k].mean(0)
