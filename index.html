@@ -2874,6 +2874,7 @@ let onFoot=false,act=null;
 const walker={x:0,z:0,h:0,vx:0,vz:0,speed:0,y:0,phase:0,P:null,camYaw:0};
 const parked=[];let myParts=null;
 const player=(()=>{const c=makeCar(0x29d6ff,'player');return body(c.g,c.parts)})();
+window.__player=player;   // 시험·릴스 도구용 내 차 접근(tools/reels)
 act=player;myParts=player.parts;
 let cash=0,best=0;
 try{best=+localStorage.getItem(CITY.bestKey||'solmare-best')||0}catch(e){}
