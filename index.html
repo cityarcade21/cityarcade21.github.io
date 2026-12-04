@@ -4266,7 +4266,7 @@ function startGame(){
   if(!AC)initAudio();else AC.resume();
   camPos.set(player.x,6,player.z+10);
   STATS.start();
-  toast('Welcome to '+CITY.name,'Drive to the dot on the minimap to start a job',line(LINES['city_'+CITY.id]&&Math.random()<.4?'city_'+CITY.id:'welcome'));
+  toast('Welcome to '+CITY.name,'Drive to the dot on the minimap to start a mission',line(LINES['city_'+CITY.id]&&Math.random()<.4?'city_'+CITY.id:'welcome'));
 }
 // 시작 버튼: 전체화면으로 바꾸고, 잠깐 로딩 화면을 보여 준 뒤 시작한다
 const TIPS=['Tap the gear stick to switch between D and R','Tap BOOSTER once for 3 seconds of speed',CITY.walkTip||'Get out with the button at the top right and walk into Central Park','Lose the police to drop your wanted stars','Earn $20,000 to move on to the next city'];
