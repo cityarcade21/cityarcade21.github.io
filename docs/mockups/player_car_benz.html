@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=390">
+<title>벤츠 E클래스 컨버터블 흰색 시안</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#111;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#eee}
+.page{width:390px;height:844px;overflow:hidden;background:linear-gradient(#1c2638,#2e2a40);padding:16px 14px}
+h1{font-size:19px;font-weight:800;letter-spacing:-.5px}
+.sub{font-size:12px;color:#b9c3d8;margin:4px 0 10px;line-height:1.4}
+.card{background:rgba(10,14,24,.6);border-radius:14px;padding:8px;margin-bottom:10px}
+.t{font-size:16px;font-weight:800;margin:0 0 6px 2px}
+.t b{display:inline-block;background:#ffd23f;color:#111;border-radius:7px;padding:1px 8px;margin-right:6px;font-size:14px}
+canvas{display:block;border-radius:9px}
+.row{display:flex;gap:6px;margin-top:6px}
+.d{font-size:12px;line-height:1.45;color:#dde3ee;margin:6px 2px 0}
+.d .g{color:#7fe0a0}.d .r{color:#ff9a8c}
+</style></head><body>
+<div id="out"></div>
+<script src="../../lib/three.min.js"></script>
+<script>
+const PAINT=0x29d6ff;
+const sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+const lerp=(a,b,t)=>a+(b-a)*t;
+// 구간 함수: [[z,값],...] 사이를 부드럽게 잇는다
+const curve=pts=>z=>{if(z<=pts[0][0])return pts[0][1];for(let i=1;i<pts.length;i++)if(z<=pts[i][0]){const [z0,v0]=pts[i-1],[z1,v1]=pts[i];return lerp(v0,v1,sm(z0,z1,z))}return pts[pts.length-1][1]};
+
+// 단면을 이어 붙인 차체. 단면은 슈퍼타원(n이 클수록 각짐)
+function loft(P){
+  const N=90,M=40,pos=[],idx=[];
+  for(let i=0;i<=N;i++){const z=lerp(P.z0,P.z1,i/N);const t=P.top(z),b=P.bot(z),w=P.w(z),n=P.n(z),c=(t+b)/2,h=(t-b)/2;
+    for(let j=0;j<M;j++){const a=j/M*Math.PI*2,ca=Math.cos(a),sa=Math.sin(a);
+      pos.push(w*Math.sign(ca)*Math.pow(Math.abs(ca),2/n),c+h*Math.sign(sa)*Math.pow(Math.abs(sa),2/(sa>0?P.nTop||n:n)),z)}}
+  for(let i=0;i<N;i++)for(let j=0;j<M;j++){const a=i*M+j,b=i*M+(j+1)%M,c=(i+1)*M+j,d=(i+1)*M+(j+1)%M;idx.push(a,b,c,b,d,c)}
+  for(const [i,s] of [[0,-1],[N,1]]){const z=lerp(P.z0,P.z1,i/N),ci=pos.length/3;pos.push(0,(P.top(z)+P.bot(z))/2,z);
+    for(let j=0;j<M;j++){const a=i*M+j,b=i*M+(j+1)%M;if(s<0)idx.push(ci,b,a);else idx.push(ci,a,b)}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return g}
+
+const MAT={};
+function mats(){
+  MAT.paint=new THREE.MeshPhysicalMaterial({color:PAINT,metalness:.15,roughness:.38,clearcoat:1,clearcoatRoughness:.08});
+  MAT.paintW=new THREE.MeshPhysicalMaterial({color:0xf3f3f0,metalness:.05,roughness:.3,clearcoat:1,clearcoatRoughness:.06});
+  MAT.saddle=new THREE.MeshStandardMaterial({color:0x8a4a2a,roughness:.55});
+  MAT.fabric=new THREE.MeshStandardMaterial({color:0x2a2a30,roughness:.95});
+  MAT.black=new THREE.MeshStandardMaterial({color:0x111216,roughness:.55,metalness:.2});
+  MAT.gloss=new THREE.MeshStandardMaterial({color:0x08090b,roughness:.15,metalness:.5});
+  MAT.chrome=new THREE.MeshStandardMaterial({color:0xdfe5ea,roughness:.08,metalness:1});
+  MAT.tire=new THREE.MeshStandardMaterial({color:0x17171a,roughness:.9});
+  MAT.rim=new THREE.MeshStandardMaterial({color:0xc6ccd3,roughness:.2,metalness:.9});
+  MAT.rimDark=new THREE.MeshStandardMaterial({color:0x2a2c31,roughness:.35,metalness:.7});
+  MAT.red=new THREE.MeshStandardMaterial({color:0xff1a24,emissive:0xb00008,emissiveIntensity:.9,roughness:.25});
+  MAT.redDark=new THREE.MeshStandardMaterial({color:0x5a0a0e,roughness:.2,metalness:.3});
+  MAT.head=new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xfff4d8,emissiveIntensity:.8,roughness:.1});
+  MAT.amber=new THREE.MeshStandardMaterial({color:0xffa020,emissive:0x8a4a00,emissiveIntensity:.6});
+  MAT.glass=new THREE.MeshPhysicalMaterial({color:0x9cc7e0,roughness:.05,metalness:.1,transparent:true,opacity:.35});
+  MAT.seat=new THREE.MeshStandardMaterial({color:0x26282e,roughness:.7});
+  MAT.seatRed=new THREE.MeshStandardMaterial({color:0x8e2025,roughness:.6});
+  MAT.white=new THREE.MeshStandardMaterial({color:0xf4f2ec,roughness:.35});
+  MAT.plate=new THREE.MeshStandardMaterial({color:0xf2f2ee,roughness:.5});
+  MAT.skin=new THREE.MeshStandardMaterial({color:0xf3cdb0,roughness:.7});
+  MAT.hair=new THREE.MeshStandardMaterial({color:0xf3d36a,roughness:.6});
+  MAT.top=new THREE.MeshStandardMaterial({color:0xff8fcf,roughness:.7});
+}
+const box=(g,m,w,h,d,x,y,z,rx=0,ry=0,rz=0)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.castShadow=true;g.add(o);return o};
+const cyl=(g,m,r1,r2,h,x,y,z,rx=0,ry=0,rz=0,seg=24)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg),m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.castShadow=true;g.add(o);return o};
+const sph=(g,m,r,x,y,z,sx=1,sy=1,sz=1)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(r,20,14),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;g.add(o);return o};
+
+function wheel(g,x,z,r,wd,o={}){const w=new THREE.Group();w.position.set(x,r,z);g.add(w);const s=Math.sign(x);
+  const tire=new THREE.Mesh(new THREE.TorusGeometry(r-wd*.36,wd*.42,14,32),MAT.tire);tire.rotation.y=Math.PI/2;tire.scale.set(1,1,1.15);tire.castShadow=true;w.add(tire);
+  cyl(w,MAT.tire,r*.78,r*.78,wd*.9,0,0,0,0,0,Math.PI/2);
+  if(o.offroad)for(let k=0;k<22;k++){const a=k/22*Math.PI*2;box(w,MAT.tire,wd*1.02,.06,.09,0,Math.cos(a)*r*.98,Math.sin(a)*r*.98,a)}
+  const rm=o.dark?MAT.rimDark:MAT.rim,rr=r*(o.offroad?.55:.68);
+  cyl(w,MAT.gloss,rr,rr,.02,s*wd*.44,0,0,0,0,Math.PI/2,32);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(rr,.025,8,32),rm);ring.rotation.y=Math.PI/2;ring.position.x=s*wd*.47;w.add(ring);
+  const ns=o.offroad?6:5;for(let k=0;k<ns;k++){const a=k/ns*Math.PI*2;
+    for(const d of (o.offroad?[0]:[-.13,.13]))box(w,rm,.04,rr*.95,.055,s*wd*.48,Math.cos(a+d)*rr*.5,Math.sin(a+d)*rr*.5,a+d)}
+  cyl(w,rm,rr*.24,rr*.24,.06,s*wd*.49,0,0,0,0,Math.PI/2);
+  if(!o.offroad)box(w,o.dark?MAT.red:MAT.redDark,.06,r*.32,r*.22,s*wd*.36,r*.26,-r*.2,.5); // 캘리퍼
+  return w}
+
+function kay(g,x,y,z){const k=new THREE.Group();k.position.set(x,y,z);g.add(k);
+  const torso=new THREE.Mesh(new THREE.CylinderGeometry(.16,.19,.5,16),MAT.top);torso.position.y=.3;k.add(torso);
+  sph(k,MAT.skin,.13,0,.68,0);sph(k,MAT.hair,.145,0,.72,-.03,1,1,1.05);
+  box(k,MAT.hair,.24,.26,.06,0,.58,-.11);
+  for(const s of [-1,1]){const a=cyl(k,MAT.skin,.045,.045,.44,s*.17,.38,.22,1.2,0,s*.15)}
+  return k}
+function seat(g,x,z,m,y0){box(g,m,.5,.14,.5,x,y0+.08,z);const b=box(g,m,.48,.62,.14,x,y0+.38,z-.26,-.18);box(g,m,.3,.18,.1,x,y0+.74,z-.32,-.18)}
+
+// ---------- 공통 조립 ----------
+function makeBody(P){const g=new THREE.Group();const {z0,z1,zF,zR,R}=P;const ak=P.ak||.1;
+  const arch=(z,base)=>{let b=base;for(const zw of [zF,zR]){const d=z-zw,ar=R+ak;if(Math.abs(d)<ar)b=Math.max(b,R+.03+Math.sqrt(ar*ar-d*d)*.98)}return b};
+  const top=curve(P.top),bot0=curve(P.bot),bot=z=>arch(z,bot0(z)),w=curve(P.w),n=curve(P.n);
+  const body=new THREE.Mesh(loft({z0,z1,top,bot,w,n,nTop:P.nTop||5}),P.mat||MAT.paint);g.add(body);
+  for(const zw of [zF,zR])for(const s of [-1,1])cyl(g,MAT.black,R+ak*.8,R+ak*.8,.3,s*(w(zw)-.18),R+.02,zw,0,0,Math.PI/2);
+  return {g,top,w}}
+function cockpit(g,top,zc,len,wd,o={}){const y=top(zc);
+  const tub=new THREE.Mesh(new THREE.BoxGeometry(wd,.05,len),MAT.black);tub.position.set(0,y+.005,zc);g.add(tub);
+  const sm=o.seat||MAT.seat,sy=y-(o.sink??.42),sz=zc-len*.12;
+  seat(g,-.36,sz,sm,sy);seat(g,.36,sz,sm,sy);kay(g,.36,sy+.12,sz+.08);
+  const sw=new THREE.Mesh(new THREE.TorusGeometry(.16,.025,8,24),MAT.black);sw.position.set(.36,y+.12,zc+len*.42);sw.rotation.x=-.5;g.add(sw)}
+function wshield(g,top,z,ang,wd,hh,frame=MAT.black){const ws=new THREE.Group();ws.position.set(0,top(z)-.01,z);ws.rotation.x=-ang;g.add(ws);
+  box(ws,MAT.glass,wd-.08,hh,.02,0,hh/2,0);box(ws,frame,wd,.04,.045,0,hh,0);for(const s of [-1,1])box(ws,frame,.04,hh+.04,.045,s*wd/2,hh/2,0)}
+function mirrors(g,top,z,x,m=MAT.paint){for(const s of [-1,1]){box(g,m,.17,.1,.12,s*x,top(z)+.1,z,0,s*.2);box(g,MAT.black,.06,.04,.06,s*(x-.09),top(z)+.05,z+.02)}}
+function wheels(g,zF,zR,x,R,wd,o){for(const s of [-1,1])for(const zw of [zF,zR])wheel(g,s*x,zw,R,wd,o)}
+
+// 6 벤츠 E클래스 카브리올레 닮은 4인승 (로고·상표 글자 없음)
+function eclass(o={}){const z0=-2.42,z1=2.42,zF=1.5,zR=-1.37,R=.37;const PM=MAT.paintW;
+  const {g,top,w}=makeBody({z0,z1,zF,zR,R,mat:PM,
+    top:[[z0,.92],[-2.33,1.0],[-1.9,1.03],[-1.2,1.0],[.7,.98],[1.6,.9],[2.2,.76],[z1,.66]],
+    bot:[[z0,.36],[-2.15,.24],[2.15,.24],[z1,.32]],w:[[z0,.8],[-2.1,.93],[-1.4,.96],[0,.93],[1.5,.95],[2.2,.86],[z1,.7]],
+    n:[[z0,3.8],[-2.1,4],[2.1,4],[z1,3.1]],nTop:4.6,ak:.1});
+  const st=o.amg?MAT.seat:MAT.saddle,y=top(-.4);
+  // 4인승 실내
+  const tub=new THREE.Mesh(new THREE.BoxGeometry(1.5,.05,2.1),MAT.black);tub.position.set(0,y+.005,-.4);g.add(tub);
+  seat(g,-.38,-.05,st,y-.42);seat(g,.38,-.05,st,y-.42);kay(g,.38,y-.3,.03);
+  for(const x of [-.36,.36]){box(g,st,.46,.14,.42,x,y-.28,-.95);box(g,st,.44,.5,.13,x,y-.03,-1.2,-.15)}
+  box(g,MAT.black,1.5,.12,.26,0,top(.6)-.01,.58);const sw=new THREE.Mesh(new THREE.TorusGeometry(.17,.025,8,24),MAT.black);sw.position.set(.38,top(.4)+.18,.3);sw.rotation.x=-.5;g.add(sw);
+  box(g,MAT.fabric,1.4,.06,.32,0,top(-1.55)+.01,-1.55);   // 접힌 천 지붕 덮개
+  // 창 아래 크롬 몰딩, 앞유리(검은 테 + 크롬 윗줄)
+  for(const s of [-1,1])box(g,MAT.chrome,.03,.025,2.2,s*(w(-.4)-.06),y+.015,-.4);
+  wshield(g,top,.72,.98,1.46,.62);box(g,MAT.chrome,1.46,.02,.05,0,top(.72)+.62*Math.cos(.98)+.0,.72-.62*Math.sin(.98));
+  mirrors(g,top,.55,.98,PM);for(const s of [-1,1])box(g,MAT.head,.02,.02,.08,s*1.03,top(.55)+.06,.56);
+  // 보닛 두 줄 돌기
+  const sl=Math.atan(-(top(1.7)-top(1.3))/.4);for(const s of [-1,1])box(g,PM,.06,.03,1.0,s*.3,top(1.5)+.005,1.5,sl);
+  // 앞: 사다리꼴 그릴 + 가는 앞등과 눈썹 주간등
+  const gy=.47,gz=z1+.01;
+  box(g,MAT.rim,.6,.29,.05,0,gy,gz-.01);box(g,MAT.gloss,.52,.23,.06,0,gy,gz);
+  if(o.amg){for(let i=0;i<7;i++)for(let j=0;j<4;j++)box(g,MAT.rim,.04,.04,.04,-.21+i*.07,gy-.09+j*.06,gz+.04);box(g,MAT.rim,.5,.035,.04,0,gy+.01,gz+.045)}
+  else for(const dy of [-.055,.055])box(g,MAT.rim,.5,.045,.05,0,gy+dy,gz+.04);
+  cyl(g,MAT.gloss,.07,.07,.03,0,gy,gz+.05,Math.PI/2);   // 가운데 빈 동그라미(상표 없음)
+  for(const s of [-1,1]){const zh=2.12,sl2=Math.atan(-(top(zh+.1)-top(zh-.1))/.2);
+    box(g,MAT.gloss,.3,.12,.08,s*.47,.58,z1-.0,0,s*.35,0);box(g,MAT.head,.26,.022,.02,s*.47,.625,z1+.045,0,s*.35,0);for(const dx of [-.06,.06])box(g,MAT.head,.07,.05,.02,s*.47+dx,.57,z1+.045-s*dx*.35,0,s*.35,0)}
+  if(o.amg){for(const s of [-1,1]){box(g,MAT.gloss,.36,.16,.06,s*.55,.33,z1-.1,0,s*.3);for(const dy of [-.04,.04])box(g,MAT.chrome,.32,.02,.03,s*.55,.33+dy,z1-.07,0,s*.3)}box(g,MAT.gloss,.6,.08,.05,0,.3,z1-.04)}
+  else{box(g,MAT.gloss,.9,.07,.05,0,.3,z1-.05);for(const s of [-1,1])box(g,MAT.chrome,.22,.02,.03,s*.5,.36,z1-.08,0,s*.3)}
+  box(g,MAT.black,1.2,.07,.14,0,.27,z1-.1);
+  // 뒤: 가로로 길고 가는 등(옆으로 감김) + 가운데 크롬 줄, 범퍼 크롬 배기구
+  for(const s of [-1,1]){box(g,MAT.red,.46,.06,.03,s*.48,.82,z0-.01,0,s*.1);box(g,MAT.redDark,.46,.03,.03,s*.48,.775,z0-.01,0,s*.1)}
+  box(g,MAT.chrome,.5,.022,.03,0,.8,z0-.012);box(g,MAT.plate,.46,.13,.02,0,.62,z0-.012);
+  box(g,MAT.black,1.3,.11,.2,0,.33,z0+.05);for(const s of [-1,1])box(g,MAT.chrome,.26,.06,.04,s*.48,.4,z0-.01);
+  wheels(g,zF,zR,.83,R,.26,{dark:!!o.amg});return g}
+// ---------- 장면 ----------
+const R3=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R3.setPixelRatio(window.devicePixelRatio||1);
+R3.outputEncoding=THREE.sRGBEncoding;R3.toneMapping=THREE.ACESFilmicToneMapping;R3.toneMappingExposure=.78;R3.shadowMap.enabled=true;R3.shadowMap.type=THREE.PCFSoftShadowMap;
+mats();for(const m of Object.values(MAT)){m.color&&m.color.convertSRGBToLinear();m.emissive&&m.emissive.convertSRGBToLinear()}
+function makeScene(car){const sc=new THREE.Scene();
+  // 하늘(위 파랑 → 아래 밝게)과 반사용 환경
+  const sky=new THREE.Mesh(new THREE.SphereGeometry(200,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:{},vertexShader:'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 p;void main(){float h=p.y;vec3 c=mix(vec3(.78,.84,.9),vec3(.33,.55,.85),smoothstep(0.,.5,h));c=mix(c,vec3(.35,.33,.36),smoothstep(0.,-.08,h));gl_FragColor=vec4(c,1.);}'}));
+  const envSc=new THREE.Scene();envSc.add(sky.clone());const pm=new THREE.PMREMGenerator(R3);sc.environment=pm.fromScene(envSc,.02).texture;sc.add(sky);
+  sc.add(new THREE.HemisphereLight(0xcfe3ff,0x50484a,.5));
+  const sun=new THREE.DirectionalLight(0xfff1dc,1.7);sun.position.set(6,10,4);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);const sc2=sun.shadow.camera;sc2.left=sc2.bottom=-5;sc2.right=sc2.top=5;sun.shadow.bias=-.0005;sc.add(sun);
+  const road=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.MeshStandardMaterial({color:0x34323a,roughness:.9}));road.rotation.x=-Math.PI/2;road.receiveShadow=true;sc.add(road);
+  for(let z=-30;z<30;z+=6){const l=new THREE.Mesh(new THREE.PlaneGeometry(.14,3),new THREE.MeshStandardMaterial({color:0xe8e4d8}));l.rotation.x=-Math.PI/2;l.position.set(-2.1,.002,z);sc.add(l)}
+  for(const x of [3.6,-6.4]){const c=new THREE.Mesh(new THREE.BoxGeometry(.3,.16,60),new THREE.MeshStandardMaterial({color:0x9a92a6}));c.position.set(x,.08,0);c.receiveShadow=true;sc.add(c);
+    const s=new THREE.Mesh(new THREE.BoxGeometry(4,.15,60),new THREE.MeshStandardMaterial({color:0x8d8a92,roughness:.95}));s.position.set(x+Math.sign(x)*2.15,.075,0);s.receiveShadow=true;sc.add(s)}
+  car.traverse(o=>{if(o.isMesh)o.castShadow=true});sc.add(car);return sc}
+function shot(sc,cv,w,h,cp,look,fov=38){R3.setSize(w,h);const cam=new THREE.PerspectiveCamera(fov,w/h,.1,400);cam.position.set(...cp);cam.lookAt(...look);R3.render(sc,cam);
+  cv.width=w*R3.getPixelRatio();cv.height=h*R3.getPixelRatio();cv.style.width=w+'px';cv.style.height=h+'px';cv.getContext('2d').drawImage(R3.domElement,0,0)}
+
+const V=[
+ {n:'6-1',name:'E클래스 컨버터블 · 아방가르드',mk:()=>eclass(),d:'가로 크롬 두 줄 그릴, 갈색 가죽 시트, 은색 휠.',g:'우아하고 고급스러움',r:'"오래된 차" 세계관과는 다름'},
+ {n:'6-2',name:'E클래스 컨버터블 · AMG 라인',mk:()=>eclass({amg:1}),d:'점박이 그릴, 큰 흡기구, 검은 휠, 검은 시트.',g:'흰 차에 검은 장식이 또렷함',r:'흰색이라 눈길·흐린 날엔 덜 띔'},
+];
+let h='';
+h+=`<div class="page" id="p1"><h1>벤츠 E클래스 컨버터블 흰색 <span style="font-size:12px;color:#9fb0cc">(시안)</span></h1><p class="sub">게임과 같은 3D. 로고·상표 글자 없음. 큰 그림은 달릴 때 보이는 각도.</p>`;
+V.forEach((v,i)=>{h+=`<div class="card"><div class="t"><b>${v.n}</b>${v.name}</div><canvas id="a${i}"></canvas><div class="row"><canvas id="b${i}"></canvas><canvas id="c${i}"></canvas></div><div class="d">${v.d} <span class="g">＋ ${v.g}</span> <span class="r">－ ${v.r}</span></div></div>`});
+h+='</div>';
+document.getElementById('out').innerHTML=h;
+V.forEach((v,i)=>{const car=v.mk(),sc=makeScene(car);
+  shot(sc,document.getElementById('a'+i),346,176,[-1.9,2.3,-6.1],[0,.7,.2],34);
+  shot(sc,document.getElementById('b'+i),170,104,[3.8,1.4,4.8],[0,.6,.1],32);
+  shot(sc,document.getElementById('c'+i),170,104,[6.6,1.0,0],[0,.6,0],34)});
+window.__done=true;
+</script>
+</body></html>
