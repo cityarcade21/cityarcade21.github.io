@@ -179,8 +179,11 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 #cpList{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
 .cp{box-sizing:border-box;position:relative;display:block;width:100%;padding:0;text-align:left;background:#1b1235;border:0;border-radius:10px;overflow:hidden;color:var(--text);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
 .cp.on{box-shadow:inset 0 0 0 2px var(--cyan),0 0 16px rgba(63,240,255,.45)}
-.cpP{display:block;height:96px;background:linear-gradient(180deg,#3a1d5c,#ff8a5c) center/cover no-repeat}
+.cpP{position:relative;display:block;height:96px;background:linear-gradient(180deg,#3a1d5c,#ff8a5c) center/cover no-repeat}
 .cp.on .cpP{box-shadow:inset 0 0 0 2px var(--cyan)}
+.cpW{position:absolute;left:6px;bottom:6px;display:flex;align-items:center;gap:4px;max-width:calc(100% - 12px);padding:2px 6px;border-radius:10px;background:rgba(10,6,20,.78);font:700 10px var(--f-num);color:#fff;white-space:nowrap;overflow:hidden}.cpW i{font-style:normal;font-size:11px}.cpW s{text-decoration:none;font:700 8px var(--f-num);letter-spacing:.06em;padding:1px 4px;border-radius:2px;background:#3a3f8f;color:#cfd6ff}.cpW s.d{background:var(--amber);color:#1a0716}   /* 카드 날씨(2026-12-04 사용자 선택: 시안 1) */
+@media (min-width:700px) and (min-height:501px){#cityPanel .cpIn{max-width:min(1400px,100%)}#cpList{grid-template-columns:repeat(auto-fill,minmax(max(220px,22%),1fr));gap:clamp(12px,1.2vw,20px)}.cpP{height:auto;aspect-ratio:16/9}#cityPanel h2{font-size:clamp(16px,1.8vw,24px)}.cpHd{min-height:52px;margin-bottom:16px}#cityPanel #start{padding:9px 20px;font-size:clamp(16px,1.5vw,20px)}.cpT b{font-size:clamp(15px,1.3vw,19px)}.cpT small{font-size:11px}.cpW{font-size:11px;left:8px;bottom:8px}}   /* 넓은 화면(PC·태블릿): 반응형, 폭에 맞춰 칸 수가 늘어남(2026-12-04 사용자 요청) */
+@media (orientation:landscape) and (max-height:500px){.cpW{bottom:4px;left:4px;font-size:9px;padding:1px 5px}.cpW s{display:none}}
 .cpT{display:flex;align-items:center;gap:7px;padding:6px 8px 8px;min-width:0}.cpT>span{min-width:0}
 .cpT b{display:block;font:15px 'Bungee',var(--f-display);letter-spacing:.02em;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cpT small{display:block;font:700 10px var(--f-num);letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
@@ -477,16 +480,17 @@ html.go1 #loading{display:flex!important}html.go1 #title{display:none!important}
 <script>
 /* 도시 목록은 여기 한 곳(window.CITY_LIST). 새 도시는 cities/<id>/에 city.js·map.js(·extras.js)를 두고 아래에 한 줄만 넣으면 된다.
    id: 폴더 이름, name·country: 도시 고르기 화면 글자, flag: 국기(US·FR·KR·JP·GB·IT·AU·BR·AR·IS·NO, 엔진 FLAGS에 그림), 사진은 img/cities/<id>.jpg(가로 480×270), goal: 목표 금액, test:1 시험판 표시(카드에 BETA), extras:1 cities/<id>/extras.js도 읽기, terrain:1 cities/<id>/terrain.js(땅 높이, window.CITY_TERRAIN)도 읽기,
+   lat·lon·tz: 도시 고르기 카드의 날씨·현지 시각(city.js와 같은 값)
    soon:1 만드는 중(목록에 안 보이고, 주소로 오면 맨해튼을 열고 안내). 여는 주소 url은 맨해튼 '/', 나머지 '/?city=<id>'로 저절로 붙는다
    주소 끝 ?city=<도시>로 그 도시의 파일을 불러온다(없으면 맨해튼). document.write로 넣어야 아래 엔진 스크립트보다 먼저, 순서대로 읽힌다 */
 (function(){
   const ALL=[
-    {id:'manhattan',name:'Manhattan',country:'USA',flag:'US',goal:20000,extras:1},
-    {id:'paris',name:'Paris',country:'France',flag:'FR',goal:20000,test:1,extras:1},
-    {id:'seoul',name:'Seoul',country:'Korea',flag:'KR',goal:20000,test:1,extras:1},
-    {id:'patagonia',terrain:1,name:'El Chaltén',country:'Argentina',flag:'AR',goal:20000,test:1,extras:1},
-    {id:'vik',name:'Vík',country:'Iceland',flag:'IS',goal:20000,test:1,extras:1,terrain:1},
-    {id:'lofoten',name:'Lofoten',country:'Norway',flag:'NO',goal:20000,test:1,extras:1}];
+    {id:'manhattan',lat:40.7614,lon:-73.9776,tz:'America/New_York',name:'Manhattan',country:'USA',flag:'US',goal:20000,extras:1},
+    {id:'paris',lat:48.8640,lon:2.3205,tz:'Europe/Paris',name:'Paris',country:'France',flag:'FR',goal:20000,test:1,extras:1},
+    {id:'seoul',lat:37.4979,lon:127.0276,tz:'Asia/Seoul',name:'Seoul',country:'Korea',flag:'KR',goal:20000,test:1,extras:1},
+    {id:'patagonia',lat:-49.3305,lon:-72.8878,tz:'America/Argentina/Rio_Gallegos',terrain:1,name:'El Chaltén',country:'Argentina',flag:'AR',goal:20000,test:1,extras:1},
+    {id:'vik',lat:63.4188,lon:-19.0055,tz:'Atlantic/Reykjavik',name:'Vík',country:'Iceland',flag:'IS',goal:20000,test:1,extras:1,terrain:1},
+    {id:'lofoten',lat:67.933,lon:13.089,tz:'Europe/Oslo',name:'Lofoten',country:'Norway',flag:'NO',goal:20000,test:1,extras:1}];
   ALL.forEach(c=>{c.url=c.id==='manhattan'?'/':'/?city='+c.id});
   window.CITY_LIST=ALL.filter(c=>!c.soon);
   let C=ALL[0];
@@ -737,7 +741,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const wrapA=a=>{if(!isFinite(a))return 0;if(a>Math.PI||a<-Math.PI)a-=Math.PI*2*Math.round(a/(Math.PI*2));return a};   // 값이 엉뚱해도 끝없이 돌지 않게
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 /* 도시 설정(cities/<도시>/city.js)으로 시작 화면 글자 채우기 */
-const VERSION='0.101';
+const VERSION='0.102';
 document.title='City Arcade: '+CITY.name;
 if(CITY.intro){const I=CITY.intro,b=$('#cityIntro'),e=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));   // 도시 소개 카드(city.js intro{name,line,items:[{svg,text}]})
   b.innerHTML=`<div class="ciName">${e(I.name||CITY.label)}</div><div class="ciCard">${I.line?`<p>${e(I.line)}</p>`:''}${(I.items||[]).map(it=>`<div class="ciIt">${it.svg||''}<span>${e(it.text)}</span></div>`).join('')}</div>`;b.hidden=false;$('#title').classList.add('hasIntro')}
@@ -4241,12 +4245,26 @@ $('#howClose').addEventListener('click',()=>{$('#howPanel').hidden=true});
  const draw=()=>{const box=$('#cpList');box.textContent='';
    L.forEach(c=>{const b=document.createElement('button');b.type='button';b.className='cp'+(c.id===sel?' on':'');b.setAttribute('role','radio');b.setAttribute('aria-checked',c.id===sel);
      const m=cashOf(c),g=c.goal||GOAL;
-     b.innerHTML=`<span class="cpP" style="background-image:url(img/cities/${c.id}.jpg?v=2),linear-gradient(180deg,#3a1d5c,#ff8a5c)"></span><span class="cpT">${FLAGS[c.flag]?`<span class="cpF">${FLAGS[c.flag]}</span>`:''}<span><b>${c.name}</b><small>${c.country} · <u>${fmt(m)}</u></small></span></span>`+(c.test?'<em>Beta</em>':'');
+     b.innerHTML=`<span class="cpP" style="background-image:url(img/cities/${c.id}.jpg?v=2),linear-gradient(180deg,#3a1d5c,#ff8a5c)">${cpWx(c)}</span><span class="cpT">${FLAGS[c.flag]?`<span class="cpF">${FLAGS[c.flag]}</span>`:''}<span><b>${c.name}</b><small>${c.country} · <u>${fmt(m)}</u></small></span></span>`+(c.test?'<em>Beta</em>':'');
      b.setAttribute('aria-label',c.name+', '+c.country+', '+fmt(m)+' of '+fmt(g));
      b.addEventListener('click',()=>{sel=c.id;draw()});box.appendChild(b)});
    const n=document.createElement('div');n.className='cp soon';n.innerHTML='<span class="cpP">?</span><span class="cpT"><span><b>???</b><small>Coming soon</small></span></span>';box.appendChild(n)};
  const last=(()=>{try{return localStorage.getItem('ca-last-city')}catch(e){return null}})();   // 마지막에 출발한 도시(ca-last-city). 목록에 있으면 그 칸을 골라 둔다
- const open=()=>{sel=L.some(c=>c.id===last)?last:CITY.id;draw();$('#cityPanel').hidden=false};
+ // 카드 날씨(2026-12-04 사용자 요청): Open-Meteo 한 번에 모든 도시, 브라우저에 3시간 저장(ca-cpwx). 현지 시각은 기기 시계로, 낮/밤은 오늘 해 뜨고 지는 시각과 비교
+ const WX={d:null,busy:false},WL=L.filter(c=>c.lat!=null&&c.tz);
+ try{const o=JSON.parse(localStorage.getItem('ca-cpwx')||'null');if(o&&Date.now()-o.t<3*3600e3&&o.d)WX.d=o.d}catch(e){}
+ const loadWx=()=>{if(WX.d||WX.busy||!WL.length)return;WX.busy=true;
+   fetch(`https://api.open-meteo.com/v1/forecast?latitude=${WL.map(c=>c.lat).join(',')}&longitude=${WL.map(c=>c.lon).join(',')}&current=weather_code,temperature_2m&daily=sunrise,sunset&forecast_days=1&timezone=auto`)
+   .then(r=>r.ok?r.json():null).then(j=>{if(!j)return;const a=Array.isArray(j)?j:[j],d={};
+     WL.forEach((c,i)=>{const q=a[i];if(q&&q.current)d[c.id]={w:q.current.weather_code,t:Math.round(q.current.temperature_2m),up:q.daily&&q.daily.sunrise[0],dn:q.daily&&q.daily.sunset[0]}});
+     WX.d=d;try{localStorage.setItem('ca-cpwx',JSON.stringify({t:Date.now(),d}))}catch(e){}if(!$('#cityPanel').hidden)draw()}).catch(()=>{}).finally(()=>{WX.busy=false})};
+ const localISO=tz=>{try{const p={};new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).forEach(x=>p[x.type]=x.value);return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`}catch(e){return null}};
+ function cpWx(c){const w=WX.d&&WX.d[c.id];if(!w||!c.tz)return '';let tm='';try{tm=new Date().toLocaleTimeString('en-US',{timeZone:c.tz,hour:'numeric',minute:'2-digit'})}catch(e){}
+   const now=localISO(c.tz),hm=now&&now.slice(11),u=w.up&&w.up.slice(11),n=w.dn&&w.dn.slice(11),day=hm?(u&&n&&u!==n?(hm>=u&&hm<n):(hm>='06:00'&&hm<'18:00')):true,k=w.w;   // 시각만 비교(날짜가 바뀌어도 맞게), 해 뜨고 지는 시각이 없으면 6~18시
+   const ic=k===0?(day?'☀️':'🌙'):k<=2?(day?'⛅':'☁️'):k===3?'☁️':k<=48?'🌫️':k>=95?'⛈️':(k>=71&&k<=77)||k===85||k===86?'❄️':'🌧️';
+   return `<span class="cpW"><i>${ic}</i>${w.t}°C${tm?' · '+tm:''} <s class="${day?'d':''}">${day?'DAY':'NIGHT'}</s></span>`}
+ setInterval(()=>{if(!$('#cityPanel').hidden&&WX.d)draw()},30000);   // 열려 있으면 30초마다 시각 새로
+ const open=()=>{goFullscreen();sel=L.some(c=>c.id===last)?last:CITY.id;loadWx();draw();$('#cityPanel').hidden=false};   // 도시 고르기부터 전체 화면(2026-12-04 사용자 요청)
  $('#tapStart').addEventListener('click',open);
  $('#cpBack').addEventListener('click',()=>{$('#cityPanel').hidden=true});
  $('#title').addEventListener('click',ev=>{if(ev.target.closest('button,a,#howPanel,#cityPanel,#saved'))return;open()});   // 오락실처럼 화면 아무 데나 눌러도
