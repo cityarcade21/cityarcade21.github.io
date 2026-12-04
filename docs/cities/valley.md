@@ -5,7 +5,7 @@
 - 게임 안 이름 VALLEY ROAD 확정, 주소 id `valley`
 - 장면 시안 `docs/mockups/valley_scenes_v2.html` 승인(글자·연료 칸은 0.106 게임 모양에 맞춰 고침)
 - 바위산은 B+C: 먼 산은 실제 자료 하늘 그림(hz, 높이 2.5배), 이름 있는 바위산 셋(West·East Mitten, Merrick)은 손그림 카드(extras.js)
-- 시험판은 도시 고르기 화면에서 감추고 `?city=valley`로만 연다(도시 목록 `hide:1`. 엔진이 hide를 받기 전까지는 BETA 카드로 보인다. Dev아키텍트 세션에 요청함)
+- 시험판은 처음엔 도시 고르기에서 감췄다가(hide:1, 0.108~0.109) 2026-12-04 사용자 선택으로 노출(BETA)
 
 2026-12-03, 모뉴먼트 밸리 세션. 자연 코스 네 곳 중 하나다. 엔진 공통 계획은 `docs/NATURE_PLAN.md`(브랜치 ccr-1c459944-q1natr)를 따른다. 엔진 기능 요청은 Dev아키텍트 세션에 보낸다.
 
@@ -25,8 +25,12 @@
 
 ## 배포
 
+- 0.115(2026-12-04): 도시 고르기 노출 배포. 모뉴먼트 밸리 세션이 실제 주소에서 확인: 카드 7장 중 마지막 VALLEY ROAD(BETA, 사진, 현지 시각·날씨) → 카드 누르고 GO → ?city=valley로 출발, FUEL·GAS 12 mi, 페이지 오류 0. 날씨(Open-Meteo)가 연속 시험으로 429(요청 너무 많음)를 한 번 냈다(게임은 계속 돔, 시험 때문)
+
+- 도시 고르기 노출(2026-12-04 사용자 선택): hide:1을 빼서 BETA 카드로 보인다. 카드 사진 img/cities/valley.jpg = 후보 10장 중 10번(US-163 곧은 길 끝 바위산, BenFrantzDale, CC BY-SA 3.0, 출처 img/cities/CREDITS.md, 시안 docs/mockups/valley_card_photos.html)
+
 - 0.108(2026-12-04): 시험판 배포. 도시 고르기에는 안 보이고(hide:1) https://cityarcade21.github.io/?city=valley 로만 열린다. 모뉴먼트 밸리 세션이 실제 주소에서 확인: 목록 6개 도시(valley 없음), valley로 열림, FUEL·GAS 12 mi, 바위산 카드 3, 회전초·트럭 나옴, 콘솔 오류·404 없음
-- Kay 사막 대사(엔진 vr_*, Dev아키텍트 커밋 813b79f)와 그 연결(monument-valley 878624d)은 0.108에 아직 없음. 배포 세션에 요청함
+- 0.109(2026-12-04): Kay 사막 대사(엔진 vr_*)와 연결 배포. 실제 주소 ?city=valley&vfx=1&hour=22에서 'Open range' 알림 아래 "Kay: Horses. Slow down, Kay." 확인, 오류 없음
 
 ## 공통 엔진 기능 연결 (2026-12-04, main 0.106 합친 뒤)
 
@@ -37,6 +41,12 @@
 - extras.js: 바위산 카드 셋(카메라에서 900m 앞, 실제 방향·올려본각 × 2.5, 시간에 따라 어두워짐, `window.__buttes`), MESA STOP 건물(주유기 지붕·흙벽 가게·GAS·EAT 네온·기둥 간판), 미니맵 아래 FUEL 막대 + `GAS N mi`
 - 확인(2026-12-04, 헤드리스 크롬, 닉네임 ClaudeTest): 오류 없이 뜬다. 사막 바닥·사람 적음·가로등 없음·하늘 먼 산·연료 칸 GAS 3.9 mi 확인. 화면: docs/mockups/valley_trial_times.jpg(해 질 녘·밤·낮), valley_trial_v2.jpg(휴게소 앞, 공원 길)
 - 지루함 끊기(2026-12-04, extras.js fxTick, 시안 v2 승인분): 회전초(25~45초마다 50m 앞을 가로질러 굴러감, 부딪히면 사라짐), 맞은편 대형 트럭(40~70초마다, 앞 350m가 차도일 때 맞은편 차로로 시속 90km. 중앙선 쪽 3m 안으로 스치면 바람에 밀리고 +$40), 밤 길가 말 두 마리(20시~5시, 60~100초마다, 길가 10m, 차도엔 안 들어옴). 시험 `?vfx=1`(곧바로 나옴), `window.__vfx`. 화면 docs/mockups/valley_trial_fx.jpg
+- 2026-12-04 사용자 요청 반영: 사람은 공원 갈림길 마을에 2명만(peds:2, crowdOnly), 승용차 0대(cars:0), 큰길엔 맞은편 화물 트럭만 28~53초마다. 밤 길가 말은 밝은 털 + 눈빛, 내 차로 쪽 길가 70m 앞. 먼지 회오리(낮 9~18시), 녹색 거리 표지판(US-163 약 3km마다 양쪽 9곳, MEXICAN HAT·KAYENTA·GAS 마일, `window.__signs`), 라디오 칩(미니맵 아래, 누르면 켜짐, 잔잔한 화음, 90초마다 곡 이름). 동물·풀·길가 승용차와 여행자 두 명은 시안 docs/mockups/valley_wildlife.html(승인 전)
+- 들판(시안 valley_wildlife 승인 2026-12-04, "전부 다 하기"): 세이지브러시 7000·유카 1500·작은 부채선인장 1000(인스턴스, 2/3은 길에서 4~60m), 소 무리 약 60마리, 까마귀 2, 낮에 길 건너는 코요테·산토끼(35~70초마다, 부딪히면 달아남). 갓길 승용차와 여행자 두 명(2~3분마다 180m 앞 내 차로 쪽 갓길, 비상등·사진·손 흔들기, `window.__stop`). 화면 docs/mockups/valley_trial_life.jpg
+- 다듬기(2026-12-04): 덤불 색을 어둡게(멀리서 흰 돌처럼 보여서), 녹색 표지판 판이 안 보이던 것 고침(같은 줄의 // 설명이 뒤 코드를 지운 실수. extras.js 한 줄 코드 중간엔 /* */ 설명만 씀), 먼지 회오리 진하게. 화면으로 표지판(KAYENTA·GAS)·먼지 회오리 확인
+- 2026-12-04 추가: 코요테·산토끼가 차에 닿으면 차 옆(먼 쪽)으로 달아남(카메라 앞을 안 지나게). 밤 말은 110m 앞에 나와 1.35배 크기, 눈빛 크게, 차도 끝 1.5m 밖. 시험값 window.__vfx.horses(거리)
+- 차도가 바닥 무늬로 보이는 문제(docs/mockups/valley_bug_road.jpg 아래쪽): 자갈길 데이터와 겹치지 않음을 확인. 엔진 차도 그리기 문제로 보여 2026-12-04 "어려운 일 (Fable)" 세션에 넘김
+- 시험 메모: 이 환경에서 로컬 서버를 띄우는 명령이 권한에서 막혀, Playwright로 file:///…/index.html?city=valley를 열어 시험함
 - Kay 사막 대사(엔진 LINES city_valley·vr_fuel·vr_gravel·vr_truck·vr_weed·vr_horse·vr_rocks, Dev아키텍트 세션이 넣음 2026-12-04): fuel.say·gravelSay·트럭·회전초·말 알림(TICK.kay)에 연결, 바위산이 앞 8km 안에 처음 보이면 vr_rocks 한 번
 - 남은 것: 바위산 카드가 실제 사진만큼 또렷한지 휴대폰에서 확인 필요(먼 거리에선 작음), 미션 거리 jobDist 4가 적당한지, 마을 건물 모양(지금은 엔진 기본 건물), 하루 낮 화면에서 차도 끝이 모래로 덮여 보인 곳 1군데(시험 화면 가운데, 원인 미확인)
 

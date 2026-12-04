@@ -27,7 +27,7 @@ window.CITY={
   style:{offroad:80,
     ground:'desert',groundMix:{a:'#9a5230',b:'#7e5a3a',scale:45},   // 붉은 모래 물결 + 흙·덤불 얼룩
     lights:'none',lamps:false,skyline:false,street:'green',subway:false,tanks:false,
-    peds:6,cars:8,racers:false,stalls:false,   // 사람·차 "수"(정수). 사막 길이라 아주 적게
+    peds:2,cars:0,racers:false,stalls:false,crowd:{lon:-110.175,lat:37.000,r:400},crowdOnly:true,   // 2026-12-04 사용자 요청: 사람은 확 줄이고(공원 갈림길 마을에만 2명), 승용차는 없음. 큰길엔 가끔 화물 트럭만(extras.js)
     dirt:true,gravelSay:['Dirt road','Loose sand: brake earlier, steer gently',{line:'vr_gravel',i:[0,1,2]}],
     jobDist:4,                   // 미션 거리 배율: 지도가 넓어 도시(1)보다 멀리. 지나치게 멀면 줄인다
     fuelSign:'MESA STOP',
