@@ -169,6 +169,36 @@ CX.init=X=>{const THREE=X.THREE,L=(c,e)=>new THREE.MeshLambertMaterial({color:c,
     const bar=(c,w,h)=>{const g=new THREE.BoxGeometry(L,h,w),o=new THREE.Object3D();o.position.set(nx*c/10+tx*sm,h/2,nz*c/10+tz*sm);o.rotation.y=ry;o.updateMatrix();RAIL.push(g.applyMatrix4(o.matrix))};
     bar(c0,.35,1.0);bar(c1,.35,1.0);if(cm!=null)bar(cm,.6,.8)}
   if(RAIL.length)X.scene.add(new THREE.Mesh(merge(THREE,RAIL),L(0x8a8f99,0x1a1c22)));
+  // 길 위 초록 방향 표지판(2026-12-04 시안 seoul_direction_signs.html ① 한글+영어 승인): 큰 교차로 6곳 앞 약 90m. 그림 한 장 1024×512(판 12개, 256×170 칸)
+  // [서 있는 곳 경위도, 향하는 교차로 경위도, 왼쪽 판, 오른쪽 판], 판 = [화살표(u 곧장·l 왼쪽·r 오른쪽), 한글, 영어, 한글2, 영어2]
+  const GAN=[
+    [[127.02781,37.49728],[127.02768,37.49805],['u','신사','Sinsa','한남대교','Hannam Br.'],['r','역삼','Yeoksam','테헤란로','Teheran-ro']],
+    [[127.01963,37.51537],[127.01963,37.51615],['u','한남대교','Hannam Br.','한남','Hannam'],['r','압구정','Apgujeong','도산대로','Dosan-daero']],
+    [[127.02854,37.52630],[127.02853,37.52719],['u','동호대교','Dongho Br.','옥수','Oksu'],['r','청담','Cheongdam','압구정로','Apgujeong-ro']],
+    [[127.00961,37.53095],[127.00996,37.53021],['l','옥수','Oksu','동호대교','Dongho Br.'],['u','한남대교','Hannam Br.','강남','Gangnam']],
+    [[127.01764,37.54144],[127.01780,37.54069],['u','동호대교','Dongho Br.','압구정','Apgujeong'],['r','한남대교','Hannam Br.','서빙고로','Seobinggo-ro']],
+    [[127.03600,37.50063],[127.03691,37.50090],['l','논현','Nonhyeon','압구정','Apgujeong'],['u','선릉','Seolleung','삼성','Samseong']]];
+  const [gc,gx]=X.cnv(1024,512),PW=5.4,PH=3.6,GS=[],GB=[],GP=[];
+  GAN.forEach((G,gi)=>[G[2],G[3]].forEach((p,k)=>{const i=gi*2+k,ox=(i%4)*256,oy=Math.floor(i/4)*170,[ar,k1,e1,k2,e2]=p;
+    gx.fillStyle='#e8f5ec';gx.fillRect(ox,oy,256,170);gx.fillStyle='#0e7a44';gx.fillRect(ox+4,oy+4,248,162);
+    const tx=ar==='l'?ox+150:ar==='r'?ox+106:ox+106,ax=ar==='l'?ox+34:ox+222;gx.fillStyle='#fff';gx.textAlign='center';gx.textBaseline='middle';
+    gx.font='800 34px '+KF;gx.fillText(k1,tx,oy+32,180);gx.font='bold 19px Arial,sans-serif';gx.fillText(e1,tx,oy+62,180);
+    gx.font='800 28px '+KF;gx.fillText(k2,tx,oy+100,180);gx.font='bold 19px Arial,sans-serif';gx.fillText(e2,tx,oy+130,180);
+    gx.save();gx.translate(ax,oy+85);gx.rotate(ar==='l'?-Math.PI/2:ar==='r'?Math.PI/2:0);gx.beginPath();gx.moveTo(0,-28);gx.lineTo(-18,-6);gx.lineTo(-7,-6);gx.lineTo(-7,28);gx.lineTo(7,28);gx.lineTo(7,-6);gx.lineTo(18,-6);gx.closePath();gx.fill();gx.restore()}));
+  const gtex=new THREE.CanvasTexture(gc);gtex.anisotropy=X.aniso;
+  const panelG=i=>{const g=new THREE.PlaneGeometry(PW,PH),uv=g.attributes.uv,u0=(i%4)/4,v1=1-Math.floor(i/4)*170/512,v0=v1-170/512;
+    for(let k=0;k<uv.count;k++)uv.setXY(k,u0+uv.getX(k)/4,v0+uv.getY(k)*(v1-v0));return g};
+  window.__gantries=[];
+  GAN.forEach((G,gi)=>{const [ax,az]=X.LL(...G[0]),[bx,bz]=X.LL(...G[1]);let dx=bx-ax,dz=bz-az;const dl=Math.hypot(dx,dz);dx/=dl;dz/=dl;
+    const rx=-dz,rz=dx,ry=Math.atan2(-dx,-dz);   // 판 앞면이 다가오는 차를 본다. rx,rz = 달리는 쪽에서 오른쪽
+    const edge=sg=>{let last=0,off=0;for(let r=.5;r<=45;r+=.5){if(X.roadD(ax+rx*r*sg,az+rz*r*sg)>0){last=r;off=0}else if((off+=.5)>7)break}return last};   // 가운데 분리대(7m 안)는 건너서 반대 차도까지
+    const R=edge(1),Lf=-edge(-1),cm=(R+Lf)/2,cp=R-Lf>18?(cm+R)/2:cm;   // 넓은 길은 오른쪽(가는 방향) 차도 위에 판 두 개
+    const put=(geo,arr,c,y,back,rot)=>{const o=new THREE.Object3D();o.position.set(ax+rx*c+dx*back,y,az+rz*c+dz*back);o.rotation.y=ry+(rot||0);o.updateMatrix();arr.push(geo.applyMatrix4(o.matrix))};
+    for(const c of [Lf-1.2,R+1.2]){put(new THREE.CylinderGeometry(.22,.26,9.2,10),GP,c,4.6,.25);CX.solids.push([ax+rx*c,az+rz*c,.3])}
+    const span=R-Lf+2.4;put(new THREE.BoxGeometry(span,.3,.3),GP,cm,8.9,.25);put(new THREE.BoxGeometry(span,.3,.3),GP,cm,6.0,.25);
+    [-1,1].forEach((s,k)=>{const c=cp+s*(PW/2+.2);put(panelG(gi*2+k),GS,c,7.45,0);put(new THREE.PlaneGeometry(PW,PH),GB,c,7.45,.02,Math.PI)});
+    window.__gantries.push({x:ax,z:az,w:+(R-Lf).toFixed(1)})});
+  for(const [list,m] of [[GS,new THREE.MeshBasicMaterial({map:gtex})],[GB,L(0x5b616b,0x101216)],[GP,L(0x8b9099,0x15171c)]])if(list.length)X.scene.add(new THREE.Mesh(merge(THREE,list),m));
   window.__exits=CX.exits;window.__scene=X.scene;CX.cam=()=>X.camera};   // 시험용(출구 스크린샷, CX.cam은 perf.js·weight.js가 쓴다)
 // 같은 재질 조각들을 덩어리 하나로 (위치·법선·uv만)
 const merge=(THREE,list)=>{const P=[],N=[],U=[];for(let g of list){if(g.index)g=g.toNonIndexed();P.push(...g.attributes.position.array);N.push(...g.attributes.normal.array);U.push(...g.attributes.uv.array)}
