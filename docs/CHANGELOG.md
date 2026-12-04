@@ -235,3 +235,5 @@
 - (0.108) 모뉴먼트 밸리 시험판 VALLEY ROAD(?city=valley, 감춤): 공통 엔진 기능(사막 바닥·자갈길·연료 MESA STOP·하늘 먼 산·별) 연결, 바위산 셋 손그림 카드, 장면 시안 v2 승인(모뉴먼트 밸리 세션).
 - (0.108) 모뉴먼트 밸리: 회전초·맞은편 대형 트럭(가까이 스치면 +$40)·밤 길가 말(extras.js, 시험 ?vfx=1). 사막 Kay 대사는 엔진 담당에 요청(모뉴먼트 밸리 세션).
 - (0.108) 도시 목록 hide:1(고르기 화면에서만 빼고 ?city=로 열림, 모뉴먼트 밸리 시험판)
+- (0.109) 케이 대사: 모뉴먼트 밸리 city_valley·vr_fuel·vr_gravel·vr_truck·vr_weed·vr_horse·vr_rocks 22줄 + 목소리 mp3(Kokoro af_bella)
+- (0.109) 모뉴먼트 밸리: 사막 Kay 대사(vr_*) 연결(city.js·extras.js)
