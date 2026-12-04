@@ -20,6 +20,12 @@ window.CITY={
     {text:'One gas station, out on RP 41',svg:'<svg viewBox="-11 -11 22 22"><circle r="10" fill="#ffb347"/><rect x="-5" y="-6" width="7" height="12" fill="#1a1a1a"/><rect x="-3.8" y="-4.5" width="4.6" height="3.4" fill="#fff"/><path d="M2,-3 L5,-1 L5,4" stroke="#1a1a1a" stroke-width="1.6" fill="none"/></svg>'},
     {text:'Guanacos cross the gravel',svg:'<svg viewBox="-11 -11 22 22"><circle r="10" fill="#b7773c"/><path d="M-5,4 L-5,-1 Q-5,-3 -2,-3 L3,-3 L3,-8 L6,-8 L5,-2 Q5,1 2,1 L2,4 M-2,1 L-2,4" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>'},
     {text:'Clear nights: the Southern Cross',svg:'<svg viewBox="-11 -11 22 22"><circle r="10" fill="#1b2140"/><g fill="#fff"><circle cx="0" cy="-6" r="1.6"/><circle cx="0" cy="6" r="1.4"/><circle cx="-5" cy="0" r="1.3"/><circle cx="5" cy="-1" r="1.2"/></g></svg>'}]},
+  // 도시별 미션(엔진 missions, 2026-12-04 사용자 선택): 기본 넷 + 등산객 태워 주기(base:'ride'). 등산로 입구·캠핑장에서 태워 터미널·캠핑장·양조장으로
+  missions:{add:{hiker:{base:'ride',tag:'HIKER PICKUP',name:'Trailhead ride',short:'HIKER',active:'HIKER',color:0x7fd46a,
+    cargo:['a tired hiker','two climbers','a backpacker','a trail runner'],
+    from:[[-72.8940,-49.3223,'the Fitz Roy trailhead'],[-72.88959,-49.32440,'El Mochilero campsite'],[-72.89446,-49.33111,'La Torcida campsite']],
+    to:[[-72.88291,-49.33360,'the bus terminal'],[-72.88259,-49.32979,'Camping El Paredón'],[-72.88134,-49.33753,'the visitor center'],[-72.88813,-49.33154,'the brewery on San Martín']],
+    pick:['Hiker aboard','Drive them to {place}'],done:'Dropped off',pay:1.2,say:{line:'pg_ride',i:[0,1,2,3,4]},rider:{shirt:0xe8662c,pants:0x3a4a3a,hair:0x3a2a1a}}}},
   walkTip:'Get out with the button at the top right and walk to the Fitz Roy trailhead',
   // 화물 이름(엔진 CARGO 대신): 마을·등산 살림
   cargo:['a hiker\'s backpack','climbing ropes','a crate of empanadas','camping gas cans','a lost trekking pole','fresh bread for the hostel','a thermos of mate','trail maps for the ranger station'],
