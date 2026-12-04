@@ -536,7 +536,7 @@ html.go1 #loading{display:flex!important}html.go1 #title{display:none!important}
     {id:'patagonia',lat:-49.3305,lon:-72.8878,tz:'America/Argentina/Rio_Gallegos',terrain:1,name:'Patagonia',country:'Argentina',flag:'AR',goal:20000,test:1,extras:1},
     {id:'vik',lat:63.4188,lon:-19.0055,tz:'Atlantic/Reykjavik',name:'Vík',country:'Iceland',flag:'IS',goal:20000,test:1,extras:1,terrain:1},
     {id:'lofoten',lat:67.933,lon:13.089,tz:'Europe/Oslo',name:'Lofoten',country:'Norway',flag:'NO',goal:20000,test:1,extras:1},
-    {id:'bangkok',lat:13.7370,lon:100.5603,tz:'Asia/Bangkok',name:'Bangkok',country:'Thailand',flag:'TH',goal:20000,test:1,hide:1},   // 방콕 수쿰윗 시험판(docs/cities/bangkok.md). 다 만들 때까지 도시 고르기에서 숨김
+    {id:'bangkok',lat:13.7370,lon:100.5603,tz:'Asia/Bangkok',name:'Bangkok',country:'Thailand',flag:'TH',goal:20000,test:1,hide:1,extras:1},   // 방콕 수쿰윗 시험판(docs/cities/bangkok.md). 다 만들 때까지 도시 고르기에서 숨김
     {id:'valley',lat:37.03,lon:-110.11,tz:'America/Denver',name:'Valley Road',country:'USA',flag:'US',goal:20000,test:1,extras:1,terrain:1}];   // 모뉴먼트 밸리 시험판(docs/cities/valley.md). 2026-12-04 사용자 선택으로 도시 고르기에 노출(BETA), 카드 사진 img/cities/valley.jpg
   ALL.forEach(c=>{c.url='/?city='+c.id});   // 맨해튼도 ?city=manhattan(주소 '/'는 무작위 도시라서)
   window.CITY_LIST=ALL.filter(c=>!c.soon&&!c.hide);   // hide:1 = 도시 고르기 목록에서만 빼고 ?city=로는 열림(시험판, 2026-12-04 모뉴먼트 밸리 요청)
