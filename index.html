@@ -215,6 +215,20 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 #idGo{margin-top:auto;padding:16px;width:100%;font:24px 'Bungee',var(--f-display);text-transform:uppercase;position:sticky;bottom:0}
 #idGo:disabled{opacity:.45;box-shadow:none}
 #idPanel .idPriv{font-size:11px;color:#8a7fa6;text-align:center;margin:12px 0 0;line-height:1.5}
+/* 가로 휴대폰(2026-12-04 사용자 선택 B안): LET'S DRIVE를 오른쪽 위로, 국가·연령대는 두 칸. 키보드가 아래를 덮어도 버튼이 보인다 */
+@media (orientation:landscape) and (max-height:500px){
+  #idForm{display:grid;grid-template-columns:1fr 1fr;column-gap:20px;max-width:720px;align-content:start;min-height:0;
+    grid-template-areas:"h go" "sub go" "nl nl" "ni ni" "cl al" "cs ag" "err err" "pv pv"}
+  #idPanel h2{grid-area:h;margin:4px 0 0;font-size:22px;text-align:left}
+  #idPanel .idSub{grid-area:sub;margin:0;text-align:left;font-size:13px}
+  #idPanel label[for=idName]{grid-area:nl;margin:10px 0 6px}#idName{grid-area:ni;padding:9px 12px;font-size:15px}
+  #idPanel label[for=idCountry]{grid-area:cl;margin:10px 0 6px}#idCountry{grid-area:cs;padding:9px 12px;font-size:15px;align-self:start}
+  #idAgeL{grid-area:al;margin:10px 0 6px!important}#idAge{grid-area:ag;gap:6px}#idAge button{padding:7px 9px;font-size:13px}
+  #idErr{grid-area:err;margin:6px 0 0;min-height:0}
+  #idGo{grid-area:go;position:static;align-self:center;justify-self:end;width:auto;margin:0;padding:9px 18px;font-size:17px}
+  #idPanel .idPriv{grid-area:pv;margin:8px 0 0}
+  #idGo::after{content:' ▶'}
+}
 
 #title #saved{justify-content:center;color:var(--dim);margin-top:14px}
 .how{display:block;margin:22px auto 0;background:none;border:0;padding:8px 4px;font:14px var(--f-body);color:var(--dim);text-decoration:underline;text-underline-offset:4px}
@@ -3572,7 +3586,7 @@ function startMission(){
     toast('The police are onto you','Lose them until every star is gone',line('escape'));sfx('down');
   }
 }
-function finishMission(reward,title,sub){const T=mT(mission);reward=Math.round(reward*(T.pay||1));if(T.done)title=T.done;cash+=reward;toast(title+' +'+fmt(reward),sub||'',sayOf(T.sayDone,line('done')));sfx('cash');newMission()}
+function finishMission(reward,title,sub){const T=mT(mission);try{STATS.job(mission.type)}catch(e){}reward=Math.round(reward*(T.pay||1));if(T.done)title=T.done;cash+=reward;toast(title+' +'+fmt(reward),sub||'',sayOf(T.sayDone,line('done')));sfx('cash');newMission()}
 function updateMission(dt){
   const m=mission,md=Math.hypot(m.x-act.x,m.z-act.z);
   rideStep(dt);
@@ -3744,7 +3758,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&!
 function togglePause(){if(!running||gameIsOff)return;paused=!paused;$('#paused').hidden=!paused;if(paused){$('#pmMain').hidden=false;$('#pmAsk').hidden=true;$('#pmSound').textContent='Sound: '+(muted?'Off':'On')}if(AC){paused?AC.suspend():AC.resume()}if(!paused)goFullscreen()}   // 다시 시작하면 풀린 전체 화면을 다시 켠다(앱 전환·뒤로 가기·Esc로 풀림, 2026-12-04 사용자 요청)
 // Game off(2026-12-03 사용자 요청: 첫 화면이 아니라 끄기). 웹페이지는 스스로 탭을 닫을 수 없는 경우가 많아, 닫기를 시도하고 안 닫히면 소리·그리기를 모두 멈춘 검은 화면으로
 let gameIsOff=false;
-function gameOff(){try{saveTrip()}catch(e){}gameIsOff=true;running=false;paused=false;$('#paused').hidden=true;$('#howPanel').hidden=true;
+function gameOff(){try{saveTrip()}catch(e){}try{STATS.flush()}catch(e){}   // 탭이 안 닫혀도 마지막 플레이 기록을 보낸다(docs/STATS.md)
+  gameIsOff=true;running=false;paused=false;$('#paused').hidden=true;$('#howPanel').hidden=true;
   try{if(AC)AC.close()}catch(e){}
   try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}
   try{window.close()}catch(e){}
@@ -4018,7 +4033,7 @@ function nearestPolice(){let m=1e9;for(const p of police){const d=Math.hypot(p.x
 /* ---------- 메인 루프 ---------- */
 const camPos=new THREE.Vector3(),camLook=new THREE.Vector3(),tmp=new THREE.Vector3();
 function syncMesh(b,lean,dt=0){b.mesh.position.set(b.x,0,b.z);b.mesh.rotation.y=b.h;if(b.parts.wf){const sp=(lean?b.fwd:(b.v||0))*dt/.41;b.parts.wf.rotation.x+=sp;b.parts.wr.rotation.x+=sp}if(lean&&b.parts.inner)b.parts.inner.rotation.z=clamp(-b.lat*.012,-.08,.08)}
-function busted(){
+function busted(){try{STATS.bust()}catch(e){}
   const fine=Math.round(cash*.15);cash-=fine;
   $('#bustmsg').textContent=fine>0?`You paid a ${fmt(fine)} fine. Your cargo was seized.`:'Your cargo was seized.';
   $('#busted').hidden=false;bustedT=2.6;sfx('down');
@@ -4261,25 +4276,52 @@ function showLoading(then){loadChime();const L=$('#loading');$('#ldCity').textCo
   setTimeout(()=>{then&&then();L.classList.add('out');setTimeout(()=>{L.hidden=true;L.classList.remove('out','go')},450)},1600)}
 $('#howBtn').addEventListener('click',()=>{$('#howPanel').hidden=false});
 $('#howClose').addEventListener('click',()=>{$('#howPanel').hidden=true});
-// 플레이어 통계(docs/STATS.md): 처음 한 번 닉네임(필수)·국가·연령대(선택)를 받고, 판마다 도시·기기·플레이 시간·번 돈을 STATS_URL(구글 시트)로 보낸다
+// 플레이어 통계(docs/STATS.md): 처음 한 번 닉네임(필수)·국가·연령대(선택)를 받고, 방문마다·판마다 접속 환경과 플레이 기록을 STATS_URL(구글 시트)로 보낸다
 const STATS=(()=>{const URL_=window.STATS_URL||'',PK='ca-player';
   const rid=()=>{let r='';const a=new Uint8Array(12);(crypto.getRandomValues?crypto.getRandomValues(a):a.forEach((_,i)=>a[i]=Math.random()*256|0));for(const b of a)r+=(b%36).toString(36);return r};
-  let me=null;try{me=JSON.parse(localStorage.getItem(PK)||'null')}catch(e){}
+  const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+  let me=null;try{me=JSON.parse(ls(PK)||'null')}catch(e){}
   if(me&&!(me.pid&&me.name))me=null;
-  const saveMe=()=>{try{localStorage.setItem(PK,JSON.stringify(me))}catch(e){}};
+  const saveMe=()=>ls(PK,JSON.stringify(me));
+  // 접속 환경(2026-12-04 사용자 선택): 기기·OS, 브라우저(앱 안 브라우저 포함), 화면 크기, 가로/세로, 시간대, 들어온 경로
   const ua=navigator.userAgent,os=/iPhone|iPad|iPod/.test(ua)||(/Mac/.test(ua)&&navigator.maxTouchPoints>1)?'iOS':/Android/.test(ua)?'Android':/Windows/.test(ua)?'Windows':/Mac/.test(ua)?'Mac':/Linux|CrOS/.test(ua)?'Linux':'Other';
   const device=(isTouch?(Math.min(screen.width,screen.height)<600?'phone':'tablet'):'desktop')+' · '+os;
-  const send=(o,beacon)=>{if(!URL_||!me)return;const body=JSON.stringify(Object.assign({pid:me.pid},o));
+  const browser=/KAKAOTALK/i.test(ua)?'KakaoTalk':/Instagram/.test(ua)?'Instagram':/FBAN|FBAV/.test(ua)?'Facebook':/NAVER/.test(ua)?'Naver':/Line\//.test(ua)?'LINE':/SamsungBrowser/.test(ua)?'Samsung':/Edg\//.test(ua)?'Edge':/OPR\//.test(ua)?'Opera':/Firefox|FxiOS/.test(ua)?'Firefox':/CriOS|Chrome/.test(ua)?'Chrome':/Safari/.test(ua)?'Safari':'Other';
+  const scr=Math.round(screen.width)+'x'+Math.round(screen.height);
+  let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
+  const orient=()=>innerWidth>innerHeight?'landscape':'portrait';
+  const refNow=(()=>{const q=new URLSearchParams(location.search),u=q.get('utm_source')||q.get('ref');if(u)return u.slice(0,30);
+    if(/KAKAOTALK/i.test(ua))return 'kakaotalk';if(/Instagram/.test(ua))return 'instagram';if(/FBAN|FBAV/.test(ua))return 'facebook';
+    try{const h=document.referrer?new URL(document.referrer).hostname.replace(/^www\./,''):'';return h&&h!==location.hostname?h:''}catch(e){return ''}})();
+  if(refNow&&!ls('ca-ref'))ls('ca-ref',refNow);   // 처음 들어온 경로는 기기에 남겨 둔다
+  const ref=ls('ca-ref')||'direct';
+  // 방문자 id: 입력 전에도 있다(출발 안 한 방문 기록용). 새 플레이어는 이 id를 플레이어 id로 쓴다
+  let vid=ls('ca-visitor');if(!vid||!/^[a-z0-9]{8,32}$/.test(vid)){vid=rid();ls('ca-visitor',vid)}
+  // 클로드 테스트(2026-12-04 사용자 정책): 자동 시험 브라우저(navigator.webdriver)나 주소 ?claudetest=1, 닉네임 ClaudeTest로 연 기록은
+  // 이름을 ClaudeTest로 바꾸고 test:1을 붙여 보낸다. 관리자 페이지는 이 기록을 모든 통계·목록에서 뺀다
+  const TEST=!!navigator.webdriver||/[?&]claudetest=1/.test(location.search);
+  const post=(o,beacon)=>{if(!URL_)return;if(TEST||(me&&/^claudetest/i.test(me.name))){o.test=1;if('name' in o)o.name='ClaudeTest'}const body=JSON.stringify(o);
     try{if(beacon&&navigator.sendBeacon&&navigator.sendBeacon(URL_,new Blob([body],{type:'text/plain'})))return;
       fetch(URL_,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain'},body}).catch(()=>{})}catch(e){}};
-  const sendMe=()=>{if(!URL_)return;send({type:'player',name:me.name,country:me.country,age:me.age,device,lang:navigator.language||''});me.sent=1;saveMe()};
+  const send=(o,beacon)=>{if(me)post(Object.assign({pid:me.pid},o),beacon)};
+  const env={device,browser,screen:scr,tz,lang:navigator.language||'',ref};
+  const sendMe=()=>{if(!URL_)return;send(Object.assign({type:'player',name:me.name,country:me.country,age:me.age},env));me.sent=1;saveMe()};
   if(me&&!me.sent)sendMe();   // 주소가 없던 때 입력했으면 주소가 생긴 뒤 보낸다
-  // 판(세션): 출발할 때 만들고, 2분마다·화면을 떠날 때 플레이 시간과 돈을 고쳐 보낸다
-  let sid=null,cash0=0,play=0,lastSent=0;
-  const ping=b=>{if(!sid)return;lastSent=play;send({type:'session',sid,city:CITY.id,device,version:VERSION,playSec:Math.round(play),cashStart:cash0,cash:Math.round(cash)},b)};
-  setInterval(()=>{if(!sid||!running||paused||document.hidden)return;play++;if(play-lastSent>=120)ping()},1000);
-  addEventListener('pagehide',()=>ping(true));
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)ping(true)});
+  // 방문: 페이지를 열 때마다 한 줄. 어디까지 갔는지(title → signup → started)와 머문 시간을 고쳐 보낸다
+  const visId=rid(),t0=Date.now();let stage='title';
+  const visit=b=>post(Object.assign({type:'visit',vid,visId,pid:me?me.pid:'',city:CITY.id,version:VERSION,orient:orient(),stage,staySec:Math.round((Date.now()-t0)/1000)},env),b);
+  setTimeout(()=>visit(),1500);
+  // 판(세션): 출발할 때 만들고, 2분마다·화면을 떠날 때 플레이 기록을 고쳐 보낸다
+  let sid=null,cash0=0,play=0,lastSent=0,hour0=0,jobs={},bust=0,maxStars=0,dist=0,lx=null,lz=null;
+  const ping=b=>{if(!sid)return;lastSent=play;const J=k=>jobs[k]||0,jt=Object.values(jobs).reduce((a,v)=>a+v,0);
+    send(Object.assign({type:'session',sid,city:CITY.id,version:VERSION,playSec:Math.round(play),cashStart:cash0,cash:Math.round(cash),
+      orient:orient(),localHour:hour0,jobs:jt,jobsDelivery:J('delivery'),jobsWalk:J('walk'),jobsRace:J('race'),jobsEscape:J('escape'),jobsOther:jt-J('delivery')-J('walk')-J('race')-J('escape'),
+      busted:bust,maxStars,distKm:Math.round(dist/100)/10,goal:goalDone?1:0},env),b)};
+  setInterval(()=>{if(!sid||!running||paused||document.hidden)return;play++;maxStars=Math.max(maxStars,stars||0);
+    const a=(onFoot&&act)?act:player;if(a&&isFinite(a.x)){if(lx!==null){const d=Math.hypot(a.x-lx,a.z-lz);if(d<120)dist+=d}lx=a.x;lz=a.z}   // 1초에 120m 넘게 옮기면 순간이동으로 보고 빼기
+    if(play-lastSent>=120)ping()},1000);
+  addEventListener('pagehide',()=>{ping(true);visit(true)});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){ping(true);visit(true)}});
   // 입력 창
   const AGES=[['u14','Under 14'],['14-19','14–19'],['20s','20s'],['30s','30s'],['40s','40s'],['50+','50+']];
   const CC='AD AE AF AG AI AL AM AO AR AT AU AW AZ BA BB BD BE BF BG BH BI BJ BM BN BO BR BS BT BW BY BZ CA CD CF CG CH CI CL CM CN CO CR CU CV CY CZ DE DJ DK DM DO DZ EC EE EG ER ES ET FI FJ FM FO FR GA GB GD GE GH GI GL GM GN GQ GR GT GU GW GY HK HN HR HT HU ID IE IL IN IQ IR IS IT JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MG MH MK ML MM MN MO MR MT MU MV MW MX MY MZ NA NC NE NG NI NL NO NP NR NZ OM PA PE PF PG PH PK PL PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SI SK SL SM SN SO SR SS ST SV SY SZ TD TG TH TJ TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC VE VN VU WS XK YE ZA ZM ZW'.split(' ');
@@ -4297,11 +4339,14 @@ const STATS=(()=>{const URL_=window.STATS_URL||'',PK='ca-player';
       const name=$('#idName').value.replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,16),country=sel.value;
       const err=!name?'Enter a nickname':'';   // 닉네임만 필수(국가·연령대는 골라도 되고 안 골라도 됨)
       $('#idErr').textContent=err;if(err)return;
-      me={pid:rid(),name,country,age,sent:0};saveMe();sendMe();
+      me={pid:vid,name,country,age,sent:0};saveMe();sendMe();stage='signup';visit();
       $('#idPanel').hidden=true;const f=after;after=null;f&&f()})};
   return{has:()=>!!me,
     ask(then){build();after=then;$('#idErr').textContent='';$('#idPanel').hidden=false;$('#title').hidden=false;setTimeout(()=>{if(!isTouch)$('#idName').focus()},50)},
-    start(){if(!me||sid)return;sid=rid();cash0=Math.round(cash);play=0;lastSent=0;ping()}}})();
+    flush(){ping(true)},
+    job(t){if(sid){t=String(t||'other');jobs[t]=(jobs[t]||0)+1}},
+    bust(){if(sid)bust++},
+    start(){if(!me||sid)return;sid=rid();cash0=Math.round(cash);play=0;lastSent=0;hour0=new Date().getHours();stage='started';ping();visit()}}})();
 // 도시 고르기: 시작 화면 아무 데나(또는 TAP TO START) 누르면 열린다. 지금 도시를 고르고 GO면 바로 출발, 다른 도시면 그 주소로 간다
 {let sel=CITY.id;const L=window.CITY_LIST||[{id:CITY.id,name:CITY.name,country:'',url:location.pathname+location.search,goal:GOAL}];
  const cashOf=c=>{if(c.id===CITY.id)return cash;try{const t=JSON.parse(localStorage.getItem('ca-trip-'+c.id)||'null');return t&&typeof t.cash==='number'?t.cash:0}catch(e){return 0}};
