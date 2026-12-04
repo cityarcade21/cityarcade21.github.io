@@ -3,17 +3,23 @@
 # 1) 이·혀와 표정(모양 바꾸기 자료) 빼기: 게임에서는 무표정, 입 다문 얼굴로 고정  2) 옷·신발·모자 속에 가려진 몸 면 지우기  3) 메시마다 목표 개수까지 QEM 반쪽 모서리 합치기
 # 반쪽 모서리 합치기는 원래 점 하나를 이웃 점으로 옮겨 붙이는 방식이라, 남는 점의 뼈대 무게·그림 좌표·표정 값이 그대로다.
 # 그림 이음매(같은 자리에 점이 둘 이상)와 열린 가장자리 점은 움직이지 않는다.
+# 4) 몸만, 줄이기 전 원본에서 잰 빛 방향(법선)을 점마다 'n'에 남긴다. 줄인 모델로 다시 재면 볼·턱에 면 자국이 남아서다.
+#    (모자·머리카락에 쓰면 모자 챙 아래가 밝게 떠서 뺐다)
+# 5) 모자 밑, 머리카락이 HAIR_LAYERS겹 이상 덮은 뒷머리·정수리 면도 지운다. 이 머리카락은 한 겹이라 기본값 2에서는
+#    지워지는 면이 없다. 1로 하면 1,839면을 더 지우지만 머리카락 사이로 속이 비쳐서 쓰지 않는다(2026-12-04 확인).
 import json, sys, heapq, os
 import numpy as np
 
 SRC, DST = sys.argv[1], sys.argv[2]
 TARGET = json.loads(os.environ.get('TARGET', '{}')) or {
-    'body': 5200, 'eyes': 320, 'brows': 192, 'lashes': 368, 'shorts': 360, 'tee': 720,
+    'body': 5590, 'eyes': 320, 'brows': 192, 'lashes': 368, 'shorts': 360, 'tee': 720,
     'shoes': 480, 'hair': 1360, 'cap': 600}
 DROP = set(os.environ.get('DROP', 'teeth,tongue').split(','))
-HEADY = float(os.environ.get('HEADY', '6.95'))  # 이 높이(0.1m 단위)보다 위(목 위)의 몸 점은
-FACEW = float(os.environ.get('FACEW', '40'))   # 합치는 비용을 이만큼 크게 봐서 얼굴 모양을 지킨다
+HEADY = float(os.environ.get('HEADY', '6.75'))  # 이 높이(0.1m 단위)보다 위(목 위)의 몸 점은
+FACEW = float(os.environ.get('FACEW', '400'))   # 합치는 비용을 이만큼 크게 봐서 얼굴 모양을 지킨다
 HIDE = float(os.environ.get('HIDE', '0.4'))  # 몸 점에서 바깥으로 이 거리(0.1m 단위) 안에 옷 면이 있으면 가려진 것으로 본다
+HAIR_HIDE = float(os.environ.get('HAIR_HIDE', '0.8'))  # 머리카락은 두피에서 조금 떠 있어서 더 멀리까지 본다
+HAIR_LAYERS = int(os.environ.get('HAIR_LAYERS', '2'))  # 머리카락은 비치는 곳이 있어 이만큼 겹쳐야 가려진 것으로 본다
 
 M = json.load(open(SRC))
 meshes = [m for m in M['meshes'] if m['name'] not in DROP]
@@ -25,27 +31,44 @@ def tri_normals(P, F):
     return n / np.maximum(l, 1e-12), l[:, 0]
 
 
-def remove_hidden_body(body, covers):
-    P = np.array(body['pos']); F = np.array(body['idx']).reshape(-1, 3)
+def smooth_normals(m):
+    """같은 자리 점(그림 이음매)을 한 점으로 보고 면 넓이로 가중한 법선. 이음매에 줄이 생기지 않는다."""
+    P = np.array(m['pos']); F = np.array(m['idx']).reshape(-1, 3)
     N, A = tri_normals(P, F)
-    VN = np.zeros_like(P)
-    for k in range(3): np.add.at(VN, F[:, k], N * A[:, None])
-    VN /= np.maximum(np.linalg.norm(VN, axis=1, keepdims=True), 1e-12)
-    T = np.concatenate([np.array(c['pos'])[np.array(c['idx']).reshape(-1, 3)] for c in covers])  # (n,3,3)
-    cell = 0.6; cen = T.mean(1); grid = {}
-    for i, q in enumerate(np.floor(cen / cell).astype(int)): grid.setdefault(tuple(q), []).append(i)
+    key = {}; g = np.array([key.setdefault(tuple(p), len(key)) for p in np.round(P, 4)])
+    G = np.zeros((len(key), 3))
+    for k in range(3): np.add.at(G, g[F[:, k]], N * A[:, None])
+    G /= np.maximum(np.linalg.norm(G, axis=1, keepdims=True), 1e-12)
+    return G[g]
+
+
+def build(covers):
+    T = np.concatenate([np.array(c['pos'])[np.array(c['idx']).reshape(-1, 3)] for c in covers])
+    grid = {}
+    for i, q in enumerate(np.floor(T.mean(1) / 0.6).astype(int)): grid.setdefault(tuple(q), []).append(i)
+    return T, grid
+
+
+def ray_hits(p, d, T, grid, far, reach):
+    k = np.floor(p / 0.6).astype(int); cand = []
+    for dx in range(-reach, reach+1):
+        for dy in range(-reach, reach+1):
+            for dz in range(-reach, reach+1): cand += grid.get((k[0]+dx, k[1]+dy, k[2]+dz), [])
+    if not cand: return 0
+    t = T[cand]; e1 = t[:, 1]-t[:, 0]; e2 = t[:, 2]-t[:, 0]
+    h = np.cross(d, e2); a = (e1*h).sum(1); ok = np.abs(a) > 1e-9; f = 1/np.where(ok, a, 1)
+    s_ = p - t[:, 0]; u = f*(s_*h).sum(1); q = np.cross(s_, e1); v = f*(q*d).sum(1); tt = f*(e2*q).sum(1)
+    return int((ok & (u >= 0) & (v >= 0) & (u+v <= 1) & (tt > -0.02) & (tt < far)).sum())
+
+
+def remove_hidden_body(body, covers, hair):
+    P = np.array(body['pos']); F = np.array(body['idx']).reshape(-1, 3)
+    VN = np.array(body['n'])
+    T, grid = build(covers); TH, gridH = build(hair) if hair else (None, None)
     hidden = np.zeros(len(P), bool)
     for i, (p, d) in enumerate(zip(P, VN)):
-        k = np.floor(p / cell).astype(int); cand = []
-        for dx in (-1, 0, 1):
-            for dy in (-1, 0, 1):
-                for dz in (-1, 0, 1): cand += grid.get((k[0]+dx, k[1]+dy, k[2]+dz), [])
-        if not cand: continue
-        t = T[cand]; e1 = t[:, 1]-t[:, 0]; e2 = t[:, 2]-t[:, 0]
-        h = np.cross(d, e2); a = (e1*h).sum(1); ok = np.abs(a) > 1e-9; f = 1/np.where(ok, a, 1)
-        s_ = p - t[:, 0]; u = f*(s_*h).sum(1); q = np.cross(s_, e1); v = f*(q*d).sum(1); tt = f*(e2*q).sum(1)
-        hit = ok & (u >= 0) & (v >= 0) & (u+v <= 1) & (tt > -0.02) & (tt < HIDE)
-        hidden[i] = hit.any()
+        if ray_hits(p, d, T, grid, HIDE, 1): hidden[i] = True
+        elif TH is not None and p[1] > HEADY and ray_hits(p, d, TH, gridH, HAIR_HIDE, 2) >= HAIR_LAYERS: hidden[i] = True
     fh = hidden[F].all(1)
     vis = np.zeros(len(P), bool); vis[F[~fh].ravel()] = True
     keep = ~fh | vis[F].any(1)  # 보이는 면에 닿은 면 한 줄은 남겨 틈을 막는다
@@ -60,6 +83,7 @@ def compact(m):
     m['skinIndex'] = [m['skinIndex'][i*4+j] for i in used for j in range(4)]
     m['skinWeight'] = [m['skinWeight'][i*4+j] for i in used for j in range(4)]
     if 'col' in m: m['col'] = [m['col'][i] for i in used]
+    if 'n' in m: m['n'] = [m['n'][i] for i in used]
     if 'morph' in m:
         for k, mo in list(m['morph'].items()):
             ii, dd = [], []
@@ -147,10 +171,11 @@ def decimate(m, target):
     return nf
 
 
+for m in meshes: m['n'] = smooth_normals(m).tolist()
 body = next(m for m in meshes if m['name'] == 'body')
 covers = [m for m in meshes if m['name'] in ('tee', 'shorts', 'shoes', 'cap')]
 before = sum(len(m['idx'])//3 for m in M['meshes'])
-print('hidden body faces removed', remove_hidden_body(body, covers))
+print('hidden body faces removed', remove_hidden_body(body, covers, [m for m in meshes if m['name'] == 'hair'] if os.environ.get('HAIR_HIDE_OFF') != '1' else []))
 total = 0
 for m in meshes:
     n0 = len(m['idx'])//3
@@ -161,6 +186,9 @@ for m in meshes:
 print('total', before, '->', total)
 if os.environ.get('KEEP_MORPH') != '1':
     for m in meshes: m.pop('morph', None)
+for m in meshes:
+    if m['name'] != 'body': m.pop('n', None)
+body['n'] = [round(float(x), 2) for v in body['n'] for x in v]  # 납작한 목록, 소수 둘째 자리(빛 방향은 이 정도면 충분)
 M['meshes'] = meshes
 json.dump(M, open(DST, 'w'), separators=(',', ':'))
 print('size', os.path.getsize(DST))
