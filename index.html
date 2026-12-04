@@ -50,6 +50,7 @@ button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 #compass i::after{content:'';position:absolute;left:50%;bottom:3px;margin-left:-4px;border:4px solid transparent;border-top:9px solid #e8e2f2;border-bottom:0}
 #compass b{display:none;position:absolute;left:50%;top:-14px;width:12px;margin-left:-6px;line-height:12px;text-align:center;font:800 9px var(--f-num);color:#ff8a98;text-shadow:0 1px 2px #000}
 @media (pointer:fine){#mini{width:200px!important;height:200px!important}#compass{width:32px;height:32px;right:6px}}   /* PC: 미니맵 크게 */
+@media (pointer:fine) and (max-aspect-ratio:1/1){#mini{width:150px!important;height:150px!important}}   /* 좁은 세로 PC 창: 미니맵을 휴대폰 크기로(네비 버튼과 겹치지 않게, 2026-12-04 A안) */
 #mini{width:150px;height:150px;border-radius:10px;border:2px solid rgba(255,79,163,.55);box-shadow:0 0 18px rgba(255,79,163,.25);background:#120d1f}
 
 .tr{position:absolute;top:calc(var(--st) + 12px);right:calc(var(--sr) + 12px);display:flex;flex-direction:column;align-items:flex-end;gap:8px}
@@ -559,7 +560,7 @@ if(document.documentElement.classList.contains('go1')){var m=/[?&]city=([a-z]+)/
     else if(f&&!f.soon)C=f;
     else if(f)window.CITY_NOTE=f.name+' is coming soon. Opening Manhattan for now.'}catch(e){}
   const id=C.id;window.CITY_ID=id;window.CITY_DIR='cities/'+id+'/';
-  document.write('<script src="cities/'+id+'/city.js?v=50"><\/script><script src="cities/'+id+'/map.js?v=36"><\/script>'+(C.terrain?'<script src="cities/'+id+'/terrain.js?v=2"><\/script>':'')+(C.extras?'<script src="cities/'+id+'/extras.js?v=25"><\/script>':''));   // extras.js: 도시 전용 모양·소품(ENGINE_PLAN 6단계)
+  document.write('<script src="cities/'+id+'/city.js?v=50"><\/script><script src="cities/'+id+'/map.js?v=36"><\/script>'+(C.terrain?'<script src="cities/'+id+'/terrain.js?v=2"><\/script>':'')+(C.extras?'<script src="cities/'+id+'/extras.js?v=26"><\/script>':''));   // extras.js: 도시 전용 모양·소품(ENGINE_PLAN 6단계)
 })();
 </script>
 <!--/CITY-LOAD-->
