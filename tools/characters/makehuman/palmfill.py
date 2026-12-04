@@ -1,9 +1,9 @@
 # 주먹 쥘 때 손바닥이 비어 보이지 않게, 손바닥 가운데를 살짝 부풀리는 모양 바꾸기 값(모프 'palmfill')을 넣는다 (2026-12-04)
 # 손을 펼 때는 0으로 두면 원래 손바닥. 찍을 때 P.face에 {'palmfill':1}을 주면 켜진다(fight.js의 fist가 켜 준다).
-# PALM=0.25(부풀리는 높이, 모델 단위 약 10cm → 0.25 = 2.5cm) R=0.42(반지름) AT=0.78(위치) HW=0.5(손바닥 뼈 비중) python3 palmfill.py 모델폴더/hero_game.json
+# PALM=0.2(부풀리는 높이, 모델 단위 약 10cm → 0.2 = 2cm) R=0.28(반지름, 더 넓히면 가드 때 옆에서 분홍 원판처럼 튀어나와 보임) AT=0.78(위치) HW=0.5(손바닥 뼈 비중) python3 palmfill.py 모델폴더/hero_game.json
 import json, os, sys
 import numpy as np
-A = float(os.environ.get('PALM', 0.25)); R = float(os.environ.get('R', 0.42))
+A = float(os.environ.get('PALM', 0.2)); R = float(os.environ.get('R', 0.28))
 p = sys.argv[1]; M = json.load(open(p)); B = {b['name']: np.array(b['head']) for b in M['bones']}
 body = [m for m in M['meshes'] if m['name'] == 'body'][0]; P = np.array(body['pos'])
 names = [b['name'] for b in M['bones']]; SI = np.array(body['skinIndex']).reshape(-1, 4); SW = np.array(body['skinWeight']).reshape(-1, 4)
