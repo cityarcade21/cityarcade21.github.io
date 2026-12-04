@@ -737,7 +737,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const wrapA=a=>{if(!isFinite(a))return 0;if(a>Math.PI||a<-Math.PI)a-=Math.PI*2*Math.round(a/(Math.PI*2));return a};   // 값이 엉뚱해도 끝없이 돌지 않게
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 /* 도시 설정(cities/<도시>/city.js)으로 시작 화면 글자 채우기 */
-const VERSION='0.92';
+const VERSION='0.93';
 document.title='City Arcade: '+CITY.name;
 if(CITY.intro){const I=CITY.intro,b=$('#cityIntro'),e=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));   // 도시 소개 카드(city.js intro{name,line,items:[{svg,text}]})
   b.innerHTML=`<div class="ciName">${e(I.name||CITY.label)}</div><div class="ciCard">${I.line?`<p>${e(I.line)}</p>`:''}${(I.items||[]).map(it=>`<div class="ciIt">${it.svg||''}<span>${e(it.text)}</span></div>`).join('')}</div>`;b.hidden=false;$('#title').classList.add('hasIntro')}
@@ -1961,25 +1961,27 @@ const TYPES={
   sedan:Object.assign({},BASE_T,{belt:.99,hood:.2,ws0:.98,ws1:.32,roofH:1.48,roofEnd:-.9,rearEnd:-1.62,rearPow:1.05,tumble:.18,bp:-.22,cp:-1.2,doorEnd:-1.15,sport:false}),
   hatch:Object.assign({},BASE_T,{belt:1.0,hood:.17,ws0:1.1,ws1:.5,roofH:1.53,roofEnd:-1.5,rearEnd:-2.13,rearPow:1.25,tumble:.16,bp:-.1,cp:-1.05,dp:-1.72,doorEnd:-1.0,sport:false}),
   suv:Object.assign({},BASE_T,{belt:1.12,hood:.14,ws0:1.05,ws1:.5,roofH:1.76,roofEnd:-1.72,rearEnd:-2.14,rearPow:1.2,tumble:.13,bp:-.12,cp:-1.08,dp:-1.82,doorEnd:-1.05,wheel:1.18,lift:.1,wide:1.04,sport:false}),
-  pickup:Object.assign({},BASE_T,{belt:1.1,hood:.14,ws0:1.12,ws1:.58,roofH:1.72,roofEnd:-.25,rearEnd:-.52,rearPow:.75,tumble:.13,bp:-.2,cp:-.2,doorEnd:-.45,tub:[-2.08,-.6,.4],bed:true,wheel:1.18,lift:.1,wide:1.04,sport:false})
+  pickup:Object.assign({},BASE_T,{belt:1.1,hood:.14,ws0:1.12,ws1:.58,roofH:1.72,roofEnd:-.25,rearEnd:-.52,rearPow:.75,tumble:.13,bp:-.2,cp:-.2,doorEnd:-.45,tub:[-2.08,-.6,.4],bed:true,wheel:1.18,lift:.1,wide:1.04,sport:false}),
+  golf:Object.assign({},BASE_T,{noseW:.1,cap:[.04,.03,.04,.02,.05,.04],belt:.94,hood:.12,ws0:1.08,ws1:.1,roofH:1.38,roofEnd:-1.55,rearEnd:-2.18,rearPow:1.3,tumble:.2,bp:-.12,cp:-1.0,doorEnd:-1.02,wheel:1.07,len:.95,golfLine:1,sport:false})   // 골프 7세대 닮은 흰 해치백
 };
 let T=BASE_T;
 function carSection(z){
   const AR=.48*T.wheel,AC=.36*T.wheel;
   let yb=.3+T.lift;
   for(const c of [ZF,ZR]){const d=z-c;if(Math.abs(d)<AR)yb=Math.max(yb,AC+Math.sqrt(AR*AR-d*d))}
-  yb+=.1*sm01(1.9,CL,z)+.08*sm01(-1.9,-CL,z);
+  const cap=T.cap||[.1,.08,.1,.07,.12,.12];   // [앞 바닥 들림, 뒤 바닥 들림, 앞 끝 바닥, 앞 끝 위, 뒤 끝 바닥, 뒤 끝 위]
+  yb+=cap[0]*sm01(1.9,CL,z)+cap[1]*sm01(-1.9,-CL,z);
   let ybelt;
   if(z>T.ws0)ybelt=T.belt-T.hood*Math.pow(sm01(T.ws0,CL,z),1.2);
   else if(z>-1.85)ybelt=T.belt+.03*sm01(T.ws0,-1.85,z);
   else ybelt=T.belt+.03-.05*sm01(-1.85,-CL,z);
   let w=(.93+.06*bump(z,ZR,.85)+.04*bump(z,ZF,.75))*T.wide;
   const t=(z+CL)/(2*CL);
-  if(t>.78)w*=1-.17*Math.pow((t-.78)/.22,2);
+  if(t>.78)w*=1-(T.noseW!=null?T.noseW:.17)*Math.pow((t-.78)/.22,2);
   if(t<.1)w*=1-.07*Math.pow((.1-t)/.1,2);
   const E=.13;
-  {const s=(z-(CL-E))/E;if(s>0){const k=1-Math.sqrt(Math.max(0,1-s*s));w-=.2*k;yb+=.1*k;ybelt-=.07*k}}
-  {const s=((-CL+E)-z)/E;if(s>0){const k=1-Math.sqrt(Math.max(0,1-s*s));w-=.24*k;yb+=.12*k;ybelt-=.12*k}}
+  {const s=(z-(CL-E))/E;if(s>0){const k=1-Math.sqrt(Math.max(0,1-s*s));w-=.2*k;yb+=cap[2]*k;ybelt-=cap[3]*k}}
+  {const s=((-CL+E)-z)/E;if(s>0){const k=1-Math.sqrt(Math.max(0,1-s*s));w-=.24*k;yb+=cap[4]*k;ybelt-=cap[5]*k}}
   let yroof=ybelt;
   if(!T.noRoof&&z<T.ws0&&z>T.rearEnd){
     let r;const top=T.roofH;
@@ -2569,9 +2571,14 @@ function carGeo(kind,type){
   if(T.sport){patch(B,1,-1.15,-.95,3.6,5.3,.01,C.black);   // 옆 흡기구
     patch(B,1,1.3,1.62,10.5,11.3,.008,C.black)}            // 보닛 통풍구
   // 앞뒤 그릴
-  patch(B,1,2.17,CL,1.5,4.3,.008,C.black);
+  if(T.golfLine)patch(B,1,2.15,CL,1.2,2.4,.008,C.black);else patch(B,1,2.17,CL,1.5,4.3,.008,C.black);
   patch(B,1,-CL,-2.17,1.4,3.4,.008,C.black);
   // 등: 하우징 + 렌즈 + 주간등
+  if(T.golfLine){
+    patch(B,1,1.98,2.2,4.9,6.6,.006,C.trim);patch(B,2,2.03,2.19,5.15,6.35,.012,C.head);patch(B,2,2.0,2.19,4.95,5.08,.013,C.drl);   // 앞등이 옆으로 감싸 도는 부분
+    for(let z=-2.245;z<-2.0;z+=.025){const z1=Math.min(z+.027,-1.98);   // 모서리 곡면을 따라 잘게 나눠 붙인다(크게 붙이면 곡면 속으로 묻혀 끊겨 보임)
+      patch(B,1,z,z1,4.4,5.9,.006,C.trim);patch(B,2,z,Math.min(z1,-2.02),4.55,5.75,.01,[.42,.03,.07]);patch(B,2,z,Math.min(z1,-2.04),5.45,5.65,.013,C.tail)}   // 뒷등 옆 부분
+  }else{
   patch(B,1,1.93,2.21,4.6,6.75,.006,C.trim);
   patch(B,2,1.97,2.2,4.9,6.55,.012,C.head);
   patch(B,2,1.9,2.17,4.25,4.48,.012,C.drl);
@@ -2579,19 +2586,51 @@ function carGeo(kind,type){
   patch(B,1,-2.22,-1.98,4.5,6.6,.006,C.trim);
   patch(B,2,-2.2,-2.02,4.8,6.35,.012,C.tail);
   patch(B,2,-2.2,-2.02,4.15,4.45,.012,C.tailDim);
+  }
+  if(T.golfLine){
+    patch(B,1,-.95,1.0,2.75,3.05,.008,C.trim);              // 옆 아래 검은 띠
+    patch(B,1,T.ws0+.05,CL-.1,10.3,10.38,.004,[.55,.55,.58]); // 보닛 주름선
+    patch(B,1,-1.9,1.9,6.08,6.14,.005,C.trim);              // 문손잡이 높이 옆선
+    B.geo(0,new THREE.BoxGeometry(1.1,.03,.14),mat(0,T.roofH-.01,T.roofEnd-.16,-.2,0,0),C.white)} // 지붕 끝 스포일러
   // 고정 부품: 립, 디퓨저, 머플러, 번호판, 사이드미러
-  B.geo(1,new THREE.BoxGeometry(1.7,.05,.32),mat(0,.34+L,2.05),C.black);
+  B.geo(1,new THREE.BoxGeometry(T.golfLine?1.3:1.7,.05,.32),mat(0,(T.golfLine?.36:.34)+L,T.golfLine?2.1:2.05),C.black);
   B.geo(1,new THREE.BoxGeometry(1.4,.16,.3),mat(0,.36+L,-2.08),C.black);
   if(T.sport)for(const x of [-.2,0,.2])B.geo(1,new THREE.BoxGeometry(.03,.14,.3),mat(x,.34,-2.12),C.trim);
   for(const x of T.sport?[-.55,.55]:[.6])B.geo(1,new THREE.CylinderGeometry(.065,.065,.18,12).rotateX(Math.PI/2),mat(x,.4+L,-2.2),C.chrome);
   const fs=secAt(CL-.01),rs=secAt(-CL+.01);
   B.geo(1,new THREE.BoxGeometry(.52,.12,.02),mat(0,(fs[0][1]+fs[6][1])/2-.02,CL+.01),C.plate);
-  B.geo(1,new THREE.BoxGeometry(.52,.12,.02),mat(0,rs[0][1]+.1,-CL-.01),C.plate);
+  if(T.golfLine){const z=CL+.005;   // 골프 얼굴: 위쪽에 앞등 두 개와 가는 그릴, 아래에 넓은 흡기구(앞 끝 면에는 patch가 닿지 않아 상자로 붙인다)
+    for(const sd of [1,-1]){
+      B.geo(1,new THREE.BoxGeometry(.42,.14,.04),mat(sd*.45,.725,z,0,0,sd*.07),C.trim);
+      B.geo(2,new THREE.BoxGeometry(.34,.07,.04),mat(sd*.47,.74,z+.01,0,0,sd*.07),C.head);
+      B.geo(2,new THREE.BoxGeometry(.38,.018,.04),mat(sd*.45,.672,z+.012,0,0,sd*.07),C.drl);
+      B.geo(1,new THREE.BoxGeometry(.14,.07,.04),mat(sd*.5,.46,z+.004),C.trim);              // 안개등 자리
+      B.geo(1,new THREE.BoxGeometry(.1,.035,.045),mat(sd*.5,.46,z+.01),C.chrome)}
+    B.geo(1,new THREE.BoxGeometry(.54,.09,.04),mat(0,.735,z),C.black);                          // 그릴
+    B.geo(1,new THREE.BoxGeometry(.54,.016,.045),mat(0,.7,z+.008),C.chrome);                    // 그릴 아래 크롬 줄
+    B.geo(1,new THREE.BoxGeometry(.7,.12,.03),mat(0,.43,z),C.black);                            // 아래 흡기구
+    for(const y of [.415,.445])B.geo(1,new THREE.BoxGeometry(.66,.01,.035),mat(0,y,z+.004),C.trim)}
+  B.geo(1,new THREE.BoxGeometry(.52,.12,.02),mat(0,T.golfLine?.6:rs[0][1]+.1,-CL-.01),C.plate);
   // 뒤쪽 가로 등줄 + 검은 패널
+  if(!T.golfLine){
   B.geo(1,new THREE.BoxGeometry(1.36,.16,.03),mat(0,rs[6][1]-.1,-CL-.005),C.trim);
   B.geo(2,new THREE.BoxGeometry(1.3,.05,.04),mat(0,rs[6][1]-.1,-CL-.012),C.tail);
+  }else for(const sd of [1,-1]){const z=-CL-.005;   // 골프 뒷등: 뒷유리 바로 아래 가로로 긴 등, 안쪽은 어둡게
+    B.geo(1,new THREE.BoxGeometry(.42,.15,.04),mat(sd*.44,.8,z),C.trim);
+    B.geo(2,new THREE.BoxGeometry(.39,.12,.04),mat(sd*.455,.8,z-.008),[.42,.03,.07]);
+    B.geo(2,new THREE.BoxGeometry(.34,.026,.045),mat(sd*.47,.845,z-.014),C.tail);   // L자 위쪽 줄
+    B.geo(2,new THREE.BoxGeometry(.026,.1,.045),mat(sd*.625,.805,z-.014),C.tail);  // L자 바깥 세로 줄
+    B.geo(2,new THREE.BoxGeometry(.2,.022,.045),mat(sd*.51,.77,z-.014),C.tail);    // 아래 짧은 줄
+    B.geo(2,new THREE.BoxGeometry(.07,.04,.045),mat(sd*.3,.79,z-.014),[.92,.92,.9])}   // 후진등
   B.geo(1,new THREE.BoxGeometry(.3,.06,.02),mat(0,rs[6][1]-.03,-CL-.01),C.chrome);
   for(const s of [1,-1]){const mz=T.noRoof?.5:A-.06,p=SP(mz+.03,7,s);
+    if(T.golfLine){   // 골프 미러: 창 앞 모서리의 검은 삼각 받침 + 가는 팔 + 납작한 차체색 덮개, 뒤에 거울, 아래 방향지시등
+      B.geo(1,new THREE.BoxGeometry(.03,.12,.2),mat(p[0]+s*.0,p[1]+.07,mz+.03,-.35,0,0),C.black);
+      B.geo(1,new THREE.BoxGeometry(.1,.04,.07),mat(p[0]+s*.06,p[1]+.1,mz),C.black);
+      B.geo(0,new THREE.SphereGeometry(.12,14,8).scale(1.05,.58,.62),mat(p[0]+s*.18,p[1]+.13,mz+.01,0,s*.12,0),C.white);
+      B.geo(1,new THREE.BoxGeometry(.17,.075,.012),mat(p[0]+s*.18,p[1]+.13,mz-.045,0,s*.12,0),[.55,.62,.72]);
+      B.geo(2,new THREE.BoxGeometry(.12,.014,.05),mat(p[0]+s*.21,p[1]+.075,mz+.04,0,s*.12,0),C.orange);
+      continue}
     B.geo(0,new THREE.SphereGeometry(.13,10,6).scale(1,.55,1.1),mat(p[0]+s*.15,p[1]+.1,mz),C.white);
     B.geo(1,new THREE.BoxGeometry(.06,.04,.12),mat(p[0]+s*.05,p[1]+.05,mz+.04),C.black)}
   if(T.dp&&T.lift){ // SUV 지붕 레일
@@ -2608,21 +2647,24 @@ function carGeo(kind,type){
   return carGeoCache[key]=B.build();
 }
 // 바퀴 두 개가 붙은 축 (회전용)
-const axleGeo=(()=>{
+function makeAxle(golf){
   const B=Builder(1),W=Builder(1);
   const prof=[[.25,-.15],[.35,-.155],[.395,-.125],[.41,-.05],[.41,.05],[.395,.125],[.35,.155],[.25,.15]].map(p=>new THREE.Vector2(p[0],p[1]));
   W.geo(0,new THREE.LatheGeometry(prof,16).rotateZ(-Math.PI/2),new THREE.Matrix4(),C.tire);
   W.geo(0,new THREE.CylinderGeometry(.255,.255,.02,20).rotateZ(Math.PI/2),mat(.1,0,0),C.trim);
   W.geo(0,new THREE.TorusGeometry(.262,.022,4,16).rotateY(Math.PI/2),mat(.145,0,0),C.rim);
-  for(let k=0;k<5;k++){const a=k*Math.PI*2/5;
+  if(golf)for(let k=0;k<10;k++){const a=(k+(k%2?.18:-.18))*Math.PI*2/10;   // 골프: 은색 가는 살 10개(5쌍), 회색 캘리퍼
+    W.geo(0,new THREE.BoxGeometry(.03,.2,.035),mat(.14,Math.cos(a)*.15,Math.sin(a)*.15,a,0,0),[.78,.8,.83])}
+  else for(let k=0;k<5;k++){const a=k*Math.PI*2/5;
     W.geo(0,new THREE.BoxGeometry(.04,.2,.06),mat(.14,Math.cos(a)*.15,Math.sin(a)*.15,a,0,0),C.rim)}
   W.geo(0,new THREE.CylinderGeometry(.055,.055,.05,10).rotateZ(Math.PI/2),mat(.15,0,0),C.chrome);
-  W.geo(0,new THREE.BoxGeometry(.08,.2,.13),mat(.07,.13,.1,.6,0,0),C.caliper);
+  W.geo(0,new THREE.BoxGeometry(.08,.2,.13),mat(.07,.13,.1,.6,0,0),golf?[.22,.22,.24]:C.caliper);
   const wheel=W.build();
   B.geo(0,wheel,mat(.84,0,0),C.white);B.geo(0,wheel,mat(-.84,0,0,0,Math.PI,0),C.white);
   // geo()는 색을 덮어쓰므로 원래 정점 색을 다시 복사
   const g=B.build(),src=wheel.attributes.color.array,dst=g.attributes.color.array;dst.set(src,0);dst.set(src,src.length);return g;
-})();
+}
+const axleGeo=makeAxle(),axleGolf=makeAxle(true);
 const M={
   detail:new THREE.MeshPhongMaterial({vertexColors:true,specular:0x9aa0c0,shininess:80}),
   lights:new THREE.MeshBasicMaterial({vertexColors:true}),
@@ -2650,8 +2692,9 @@ function makeCar(color,kind,type){
   const sh=add(G.shadow,M.shadow,0,.04,0,g); sh.renderOrder=1;
   add(carGeo(kind,type),[paint(kind==='police'?0xeef0f5:color),M.detail,M.lights,M.glass,M.matte],0,0,0);
   const parts={inner};
-  parts.wf=add(axleGeo,M.detail,0,.41*TT.wheel,ZF);parts.wr=add(axleGeo,M.detail,0,.41*TT.wheel,ZR);
-  for(const a of [parts.wf,parts.wr])a.scale.set(1,TT.wheel,TT.wheel);
+  const ax=TT.golfLine?axleGolf:axleGeo;parts.wf=add(ax,M.detail,0,.41*TT.wheel,ZF);parts.wr=add(ax,M.detail,0,.41*TT.wheel,ZR);
+  for(const a of [parts.wf,parts.wr])a.scale.set(1,TT.wheel,TT.wheel/(TT.len||1));
+  if(TT.len)inner.scale.z=TT.len;
   const beam=add(G.beam,M.beam,0,.06,2.2+8.5,g);beam.renderOrder=2;
   if(kind==='player'){
     const glow=add(G.glow,new THREE.MeshBasicMaterial({map:texGlow,color:0x3ff0ff,transparent:true,opacity:.8,blending:THREE.AdditiveBlending,depthWrite:false}),0,.05,0,g);glow.renderOrder=2;parts.underglow=glow;
@@ -2662,6 +2705,7 @@ function makeCar(color,kind,type){
     const pm=paint(kind==='police'?0xeef0f5:color),px=new THREE.Group();px.visible=false;g.add(px);
     const b1=new THREE.Mesh(LOWCAR.body,pm);b1.position.y=.62*TT.wheel;px.add(b1);const b2=new THREE.Mesh(LOWCAR.cab,M.glass||pm);b2.position.set(0,1.05*TT.wheel+(TT.roofH-1.39)*.6,-.25);px.add(b2);
     for(const z of [ZF,ZR]){const w=new THREE.Mesh(LOWCAR.wheel,M.detail);w.position.set(0,.36*TT.wheel,z);px.add(w)}
+    if(TT.len)px.scale.z=TT.len;
     parts.proxy=px}
   if(kind==='police'){
     parts.r=add(G.bar,M.red,-.3,1.6,.35);parts.b=add(G.bar,M.blue,.3,1.6,.35);
@@ -2810,12 +2854,12 @@ function placeTraffic(t,first){
     const d=Math.hypot(t.lx-player.x,t.lz-player.z);if(first?d>40&&d<330:d>150&&d<330)break}
   t.x=t.lx;t.z=t.lz;t.h=t.lh;t.vx=t.vz=0;t.v=t.cruise*.6;
 }
-const TRAFFIC_TYPES=['sedan','hatch','suv','suv','pickup','coupe','cyber'];   // cyber: 사이버트럭 닮은 차(2026-12-03 사용자 요청)
+const TRAFFIC_TYPES=['sedan','hatch','suv','suv','pickup','coupe','cyber','golf'];   // cyber: 사이버트럭 닮은 차(2026-12-03 사용자 요청)
 function spawnTraffic(){
   if(BUS&&traffic.filter(o=>o.bus).length<(BUS.n||3)&&Math.random()<.2){   // 2층버스: 도시마다 3대까지
     const c=makeBig('bus',()=>buildBus(BUS)),t=body(c.g,c.parts);t.bus=1;t.half=4.6;t.k=Math.floor(Math.random()*6);t.cruise=rf(7,10);t.v=t.cruise;t.stop=0;placeTraffic(t,true);traffic.push(t);return}
   const taxi=Math.random()<.42,type=taxi?'sedan':pick(TRAFFIC_TYPES,Math.random);
-  const c=type==='cyber'?makeBig('cyber',buildCyber):makeCar(taxi?0xf6c21c:pick(TRAFFIC_COLORS,Math.random),'traffic',type);
+  const c=type==='cyber'?makeBig('cyber',buildCyber):makeCar(taxi?0xf6c21c:type==='golf'?0xf4f1ea:pick(TRAFFIC_COLORS,Math.random),'traffic',type);
   if(taxi){const sg=new THREE.Mesh(new THREE.BoxGeometry(.5,.16,.22),new THREE.MeshBasicMaterial({color:0xfff2b0}));sg.position.set(0,1.6,-.2);c.parts.inner.add(sg)}
   const t=body(c.g,c.parts);t.k=Math.floor(Math.random()*6);t.cruise=rf(9,14);t.v=t.cruise;t.stop=0;if(type==='cyber')t.half=1.6;
   placeTraffic(t,true);traffic.push(t);
