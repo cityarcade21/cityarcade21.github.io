@@ -286,3 +286,4 @@
 - (0.136) 2026-12-04 오른쪽 위 내리기(차·사람) 버튼 왼쪽에 네비 끄고 켜기 버튼(#b-nav, PC N키). 끄면 미니맵 가이드선 없음·길 계산 멈춤, 상태 기억(localStorage cx-navoff). 시안 docs/mockups/nav_toggle.html
 - (0.136) 방콕 로딩 화면 사진(img/cities/bangkok_ld.jpg, loading_shots.js SHOT에 bangkok hour 20 추가)
 - (0.137) 맨해튼 명소 5곳 추가: 월도프 쌍둥이 은색 지붕, 세인트 바트 주황 돔, 애플 5번가 유리 큐브(로고 없음), 퓰리처 분수, 록펠러 스케이트장(프로메테우스·깃발·트리 늘 켜 둠). 엔진 landmarks에 free(건물에 안 붙임) 추가. 립스틱 빌딩은 지도 밖이라 뺌
+- 맨해튼 MetLife 글자: 반대편 글자판 뒷면이 거꾸로 비치던 것 고침(한쪽 면만 그림)
