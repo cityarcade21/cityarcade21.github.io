@@ -735,7 +735,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const wrapA=a=>{if(!isFinite(a))return 0;if(a>Math.PI||a<-Math.PI)a-=Math.PI*2*Math.round(a/(Math.PI*2));return a};   // 값이 엉뚱해도 끝없이 돌지 않게
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 /* 도시 설정(cities/<도시>/city.js)으로 시작 화면 글자 채우기 */
-const VERSION='0.90';
+const VERSION='0.91';
 document.title='City Arcade: '+CITY.name;
 if(CITY.intro){const I=CITY.intro,b=$('#cityIntro'),e=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));   // 도시 소개 카드(city.js intro{name,line,items:[{svg,text}]})
   b.innerHTML=`<div class="ciName">${e(I.name||CITY.label)}</div><div class="ciCard">${I.line?`<p>${e(I.line)}</p>`:''}${(I.items||[]).map(it=>`<div class="ciIt">${it.svg||''}<span>${e(it.text)}</span></div>`).join('')}</div>`;b.hidden=false;$('#title').classList.add('hasIntro')}
@@ -3059,7 +3059,7 @@ function dangerFor(q,cars){if(roadDepth(DRIVE_Q,q.x,q.z,_dq).d<-.4)return false;
   if(al>1&&al<Math.min(13,2.5+sp*.45)&&Math.abs(la)<2.6){q.dc=c;q.dla=la;return true}}return false}
 function flee(q,cars){const c=q.dc,sp=Math.hypot(c.vx,c.vz)||1,fx=c.vx/sp,fz=c.vz/sp,side=q.dla>=0?1:-1;   // 차 길에서 옆으로 비켜 뛴다
   q.fx=-fz*side*.92+fx*.38;q.fz=fx*side*.92+fz*.38;const L=Math.hypot(q.fx,q.fz);q.fx/=L;q.fz/=L;
-  if(q.state!=='flee'){q.state='flee';q.t=0;q.foe=null;q.up=Math.random()<.5;if(Math.random()<.3)sfxNear('scream',q);if(!onFoot&&Math.hypot(q.x-act.x,q.z-act.z)<25)kayMurmur('dodge',60)}else q.t=Math.min(q.t,.6)}   // 절반은 손을 들고, 절반은 팔을 흔들며 뛴다. 비명은 30%만(2026-12-03 사용자 요청)
+  if(q.state!=='flee'){q.state='flee';q.t=0;q.foe=null;q.up=Math.random()<.5;if(sp>=22&&Math.random()<.3)sfxNear('scream',q);if(!onFoot&&Math.hypot(q.x-act.x,q.z-act.z)<25)kayMurmur('dodge',60)}else q.t=Math.min(q.t,.6)}   // 절반은 손을 들고, 절반은 팔을 흔들며 뛴다. 비명은 30%만(2026-12-03 사용자 요청), 차가 80km/h(22m/s) 넘을 때만(2026-12-04 사용자 요청)
 function hitCheck(q,cars){
   for(const [c,me] of cars){const sp=Math.hypot(c.vx,c.vz);if(sp<3.5)continue;const fx=Math.sin(c.h),fz=Math.cos(c.h),dx=q.x-c.x,dz=q.z-c.z,al=dx*fx+dz*fz,la=Math.abs(-dx*fz+dz*fx),hl=(c.half||1.15)+1.1;
     if(Math.abs(al)<hl+.3&&la<1.35){
@@ -3555,13 +3555,13 @@ function toggleSound(){muted=!muted;$('#b-sound span').textContent=muted?'Sound 
 function sfx(type){
   if(!AC)return;const t=AC.currentTime;
   if(type==='scream'&&screamBuf){   // 비명: 실제 녹음(CC0). 매번 높낮이를 조금씩 바꾼다
-    const s=AC.createBufferSource(),gn=AC.createGain();s.buffer=screamBuf;s.playbackRate.value=rf(.88,1.12);gn.gain.value=.35*(sfxVol??1);s.connect(gn);gn.connect(master);s.start();return}
+    const s=AC.createBufferSource(),gn=AC.createGain();s.buffer=screamBuf;s.playbackRate.value=rf(1.0,1.15);const v=.14*(sfxVol??1);gn.gain.setValueAtTime(v,t);gn.gain.setValueAtTime(v,t+.2);gn.gain.linearRampToValueAtTime(0,t+.35);s.connect(gn);gn.connect(master);s.start(t);s.stop(t+.36);return}   // 소리 줄이고 0.35초로 짧게(2026-12-04 사용자 요청)
   if(type==='scream'||type==='shout'){   // 사람 소리: 비명(높게 떨며 내려감), 고함(낮고 짧게)
     const o=AC.createOscillator(),o2=AC.createOscillator(),f=AC.createBiquadFilter(),gn=AC.createGain(),lfo=AC.createOscillator(),lg=AC.createGain();
-    const sc=type==='scream',f0=sc?rf(900,1250):rf(220,320),len=sc?rf(.55,.8):.28;o.type='sawtooth';o2.type='square';f.type='bandpass';f.frequency.value=sc?1900:900;f.Q.value=2.2;
+    const sc=type==='scream',f0=sc?rf(900,1250):rf(220,320),len=sc?rf(.28,.36):.28;o.type='sawtooth';o2.type='square';f.type='bandpass';f.frequency.value=sc?1900:900;f.Q.value=2.2;
     o.frequency.setValueAtTime(f0,t);o.frequency.linearRampToValueAtTime(f0*(sc?1.18:1.1),t+.08);o.frequency.exponentialRampToValueAtTime(f0*(sc?.62:.8),t+len);o2.frequency.value=f0*1.5;
     lfo.frequency.value=sc?11:6;lg.gain.value=f0*.04;lfo.connect(lg);lg.connect(o.frequency);
-    gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(sc?.06:.05,t+.03);gn.gain.exponentialRampToValueAtTime(.001,t+len);
+    gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(sc?.025:.05,t+.03);gn.gain.exponentialRampToValueAtTime(.001,t+len);
     o.connect(f);o2.connect(f);f.connect(gn);gn.connect(master);for(const x of [o,o2,lfo]){x.start(t);x.stop(t+len+.05)}return}
   if(type==='crash'){const len=.25,buf=AC.createBuffer(1,AC.sampleRate*len,AC.sampleRate),d=buf.getChannelData(0);
     for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2);

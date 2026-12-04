@@ -189,3 +189,4 @@
 - (0.89) 엔진: 도시별 미션 종류(city.js missions: use·add, 기본 움직임 delivery·walk·race·escape에 글자·색·화물·장소·보상 배율·대사만 바꿈). 미션 자리를 범위 안에서 못 찾으면 범위에 가장 가까운 자리(넓은 지도에서 17km 떨어지던 문제), style.jobDist(미션 거리 배율). 캐시 city.js v=36·extras.js v=13
 - (0.90) 엔진 시험 주소 ?aurora=1(오로라 강제)·?aurora=0(끔), 로포텐과 같은 이름
 - 사용량 줄이기(2026-12-04, 사용자 요청): 인수인계 문서를 72KB에서 8KB로 줄이고 주제별 문서(decisions, game, engine, cities/<도시>, tools)로 원문 그대로 나눔. index.html 목차 docs/CODEMAP.md, 지도·three.js 읽기 금지(.claude/settings.json), CLAUDE.md에 사용량 아끼기 규칙. 게임 코드는 바뀌지 않음
+- (0.91) 차를 피하는 사람의 비명을 줄였습니다. 소리 크기를 약 40%로, 길이를 0.35초로 줄였고, 차가 80km/h를 넘을 때만 지릅니다.
