@@ -543,7 +543,7 @@ html.go1 #loading{display:flex!important}html.go1 #title{display:none!important}
     if(f&&!f.soon)C=f;
     else if(f)window.CITY_NOTE=f.name+' is coming soon. Opening Manhattan for now.'}catch(e){}
   const id=C.id;window.CITY_ID=id;window.CITY_DIR='cities/'+id+'/';
-  document.write('<script src="cities/'+id+'/city.js?v=45"><\/script><script src="cities/'+id+'/map.js?v=35"><\/script>'+(C.terrain?'<script src="cities/'+id+'/terrain.js?v=2"><\/script>':'')+(C.extras?'<script src="cities/'+id+'/extras.js?v=20"><\/script>':''));   // extras.js: 도시 전용 모양·소품(ENGINE_PLAN 6단계)
+  document.write('<script src="cities/'+id+'/city.js?v=46"><\/script><script src="cities/'+id+'/map.js?v=35"><\/script>'+(C.terrain?'<script src="cities/'+id+'/terrain.js?v=2"><\/script>':'')+(C.extras?'<script src="cities/'+id+'/extras.js?v=20"><\/script>':''));   // extras.js: 도시 전용 모양·소품(ENGINE_PLAN 6단계)
 })();
 </script>
 <!--/CITY-LOAD-->
@@ -1789,6 +1789,10 @@ if(STREAM){const wm=new THREE.MeshLambertMaterial({color:0x2c4a63,emissive:0x0a1
 /* 도시 기본 연료(2026-12-04 사용자 요청: 기름만 떨어지게, 주유소는 실제 자리와 관계없이 적당히): city.js에 fuel이 없으면 엔진이 켠다(fuel:false면 끔).
    한 통으로 약 20km(쉬움), 1%에 $0.5. 주유소는 지도 넓이에 맞춰 3~6곳을 길가 빈 땅에 고르게 놓고 엔진이 그린다. 연료 동그라미는 미니맵 아래 */
 const FUEL_AUTO=CITY.fuel==null;
+/* 연료 난이도(2026-12-04 사용자 결정, PO 세션 전달): DIFF 'easy'(기본) | 'hard'. 나중에 설정 화면에서 localStorage 'ca-diff'에 저장. 시험: ?diff=hard
+   easy: 한 통 거리 fuel.easyRange(없으면 range×2, 도시 기본 40km), 부스터 소모 1.5배, 바닥나도 시속 20km로 굴러감(견인 카드 자동으로 안 띄움)
+   hard: range 그대로, 부스터 2배, 바닥나면 서고 견인/걷기 카드 */
+const DIFF=(()=>{const q=new URLSearchParams(location.search).get('diff');if(q==='easy'||q==='hard')return q;try{return localStorage.getItem('ca-diff')==='hard'?'hard':'easy'}catch(e){return 'easy'}})();window.__diff=DIFF;
 const FUEL_CFG=CITY.fuel||(CITY.fuel===false?null:{auto:true,range:20000,price:.5,tow:50});
 const FUEL=FUEL_CFG?{v:100,low:false,out:false,fill:0,saveT:0,st:null,cfg:FUEL_CFG,key:'ca-fuel-'+CITY.id}:null;
 if(FUEL)try{const o=JSON.parse(localStorage.getItem(FUEL.key)||'null');if(o&&typeof o.v==='number')FUEL.v=Math.max(25,Math.min(100,o.v))}catch(e){}
@@ -1820,9 +1824,10 @@ function fuelStations(){if(!FUEL)return [];if(FUEL.st)return FUEL.st;
 // 도시 설정의 Kay 말: 글자, 글자 목록(하나 고름), 또는 {line:'LINES 키',i:[번호...]}(엔진 대사 목록에서, docs/KAY_LINES.md)
 const sayOf=(v,d)=>{if(!v)return d;if(v.line)return (TICK.kay(v.line,v.i)||d);return Array.isArray(v)?v[Math.floor(Math.random()*v.length)]:v};
 const fuelSay=(k,d)=>sayOf(FUEL.cfg.say&&FUEL.cfg.say[k],d);
-function stepFuel(dt){const F=FUEL,P=player,sp=Math.hypot(P.vx,P.vz),R=F.cfg.range||7000;
-  if(!onFoot&&running){F.v=Math.max(0,F.v-sp*dt/R*100*(inp.boost?2:1));
-    if(F.v<=0){const m=1.5;if(sp>m){P.vx*=m/sp;P.vz*=m/sp}if(!F.out){F.out=true;toast('Out of fuel',fuelNextText(),fuelSay('out','Kay: Running on fumes. Great.'));fuelOutCard()}}   // 모든 도시: 차가 서고 견인/걷기 카드(시안 4). 도시 기본 연료는 견인 $50(2026-12-04 사용자 요청)
+function stepFuel(dt){const F=FUEL,P=player,sp=Math.hypot(P.vx,P.vz),E=DIFF==='easy',R=E?(F.cfg.easyRange||(F.cfg.range||7000)*2):(F.cfg.range||7000);
+  if(!onFoot&&running){F.v=Math.max(0,F.v-sp*dt/R*100*(inp.boost?(E?1.5:2):1));
+    if(F.v<=0&&E){const m=5.6;if(sp>m){P.vx*=m/sp;P.vz*=m/sp}if(!F.out){F.out=true;toast('Out of fuel','Roll to the station · '+fuelNextText(),fuelSay('out','Kay: Running on fumes. Great.'))}}   // easy: 시속 20km로 굴러감
+    else if(F.v<=0){const m=1.5;if(sp>m){P.vx*=m/sp;P.vz*=m/sp}if(!F.out){F.out=true;toast('Out of fuel',fuelNextText(),fuelSay('out','Kay: Running on fumes. Great.'));fuelOutCard()}}   // 모든 도시: 차가 서고 견인/걷기 카드(시안 4). 도시 기본 연료는 견인 $50(2026-12-04 사용자 요청)
     else F.out=false;
     if(F.v<20&&!F.low){F.low=true;toast('Low fuel',fuelNextText()+' · minimap ⛽',fuelSay('low','Kay: Fuel light. Of course.'))}
     if(F.v>30)F.low=false}
@@ -2934,6 +2939,7 @@ let onFoot=false,act=null;
 const walker={x:0,z:0,h:0,vx:0,vz:0,speed:0,y:0,phase:0,P:null,camYaw:0};
 const parked=[];let myParts=null;
 const player=(()=>{const c=makeCar(0x29d6ff,'player');return body(c.g,c.parts)})();
+window.__player=player;   // 시험·릴스 도구용 내 차 접근(tools/reels)
 act=player;myParts=player.parts;
 let cash=0,best=0;
 try{best=+localStorage.getItem(CITY.bestKey||'solmare-best')||0}catch(e){}
