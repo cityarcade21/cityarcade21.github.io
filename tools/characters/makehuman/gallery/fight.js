@@ -127,3 +127,18 @@ transformed=mix((bindMatrixInverse*lbP).xyz,(bindMatrixInverse*vec4(skP,1.0)).xy
 #endif
 `;
   __S.g2.traverse(o=>{if(o.isSkinnedMesh){o.material.customProgramCacheKey=()=>'dqs'+MX;o.material.needsUpdate=true}})};  // 캐시 키를 바꿔야 예전 셰이더를 재사용하지 않는다
+// 주먹 굳히기 (2026-12-04, 주먹 다듬기 방법 5번: 주먹 전용 손): 지금 자세의 손 피부 점 위치를 손 뼈 기준 좌표로 꺼낸다.
+// 반드시 인물을 돌리지 않은 상태(o.yaw=0)에서 부를 것: 돌린 상태면 이 렌더러가 피부에 회전을 한 번 더 적용해 좌표가 어긋난다.
+// 손(손바닥·손가락·엄지) 뼈에만 묶인 점들이 대상. 모양 보정(모프)까지 넣은 기존 방식 피부 계산 결과. bakefist.py가 이걸 받아 모델에 넣는다.
+window.bakeHands=()=>{const {BB,T,g2}=__S;const me=g2.children.find(x=>x.isSkinnedMesh&&x.name=='body');const G=me.geometry,P=G.attributes.position,SI=G.attributes.skinIndex,SW=G.attributes.skinWeight;
+  const sk=me.skeleton;sk.update();const bn=sk.bones.map(b=>b.name);const out={};
+  const MA=G.morphAttributes.position||[],inf=me.morphTargetInfluences||[];
+  for(const s of ['l','r']){const hb=new Set(['hand_'+s,...['index','middle','ring','pinky','thumb'].flatMap(f=>['01','02','03'].map(j=>f+'_'+j+'_'+s))].map(n=>bn.indexOf(n)));
+    const hv=new T.Vector3();BB['hand_'+s].getWorldPosition(hv);g2.worldToLocal(hv);const hq=new T.Quaternion(),qg=new T.Quaternion();BB['hand_'+s].getWorldQuaternion(hq);g2.getWorldQuaternion(qg);const qi=qg.invert().multiply(hq).invert();
+    const rows=[];const v=new T.Vector3(),acc=new T.Vector3(),tmp=new T.Vector3(),m=new T.Matrix4();
+    for(let i=0;i<P.count;i++){let wh=0;for(let k=0;k<4;k++){const w=SW.array[i*4+k];if(w>0&&hb.has(SI.array[i*4+k]))wh+=w}if(wh<0.999)continue;
+      v.fromBufferAttribute(P,i);for(let t=0;t<MA.length;t++)if(inf[t])v.addScaledVector(tmp.fromBufferAttribute(MA[t],i),inf[t]);
+      v.applyMatrix4(me.bindMatrix);acc.set(0,0,0);for(let k=0;k<4;k++){const w=SW.array[i*4+k];if(!w)continue;const b=SI.array[i*4+k];m.multiplyMatrices(sk.bones[b].matrixWorld,sk.boneInverses[b]);acc.addScaledVector(tmp.copy(v).applyMatrix4(m),w)}
+      acc.applyMatrix4(me.bindMatrixInverse).sub(hv).applyQuaternion(qi);rows.push([i,+acc.x.toFixed(5),+acc.y.toFixed(5),+acc.z.toFixed(5)])}
+    out[s]=rows}
+  console.log('LOGBAKE'+JSON.stringify(out))};
