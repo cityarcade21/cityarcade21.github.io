@@ -545,7 +545,7 @@ html.go1 #loading{display:flex!important}html.go1 #title{display:none!important}
     else if(f&&!f.soon)C=f;
     else if(f)window.CITY_NOTE=f.name+' is coming soon. Opening Manhattan for now.'}catch(e){}
   const id=C.id;window.CITY_ID=id;window.CITY_DIR='cities/'+id+'/';
-  document.write('<script src="cities/'+id+'/city.js?v=46"><\/script><script src="cities/'+id+'/map.js?v=35"><\/script>'+(C.terrain?'<script src="cities/'+id+'/terrain.js?v=2"><\/script>':'')+(C.extras?'<script src="cities/'+id+'/extras.js?v=20"><\/script>':''));   // extras.js: 도시 전용 모양·소품(ENGINE_PLAN 6단계)
+  document.write('<script src="cities/'+id+'/city.js?v=48"><\/script><script src="cities/'+id+'/map.js?v=35"><\/script>'+(C.terrain?'<script src="cities/'+id+'/terrain.js?v=2"><\/script>':'')+(C.extras?'<script src="cities/'+id+'/extras.js?v=22"><\/script>':''));   // extras.js: 도시 전용 모양·소품(ENGINE_PLAN 6단계)
 })();
 </script>
 <!--/CITY-LOAD-->
@@ -788,7 +788,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const wrapA=a=>{if(!isFinite(a))return 0;if(a>Math.PI||a<-Math.PI)a-=Math.PI*2*Math.round(a/(Math.PI*2));return a};   // 값이 엉뚱해도 끝없이 돌지 않게
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 /* 도시 설정(cities/<도시>/city.js)으로 시작 화면 글자 채우기 */
-const VERSION='0.110';
+const VERSION='0.113';
 document.title='City Arcade: '+CITY.name;
 if(CITY.intro){const I=CITY.intro,b=$('#cityIntro'),e=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));   // 도시 소개 카드(city.js intro{name,line,items:[{svg,text}]})
   b.innerHTML=`<div class="ciName">${e(I.name||CITY.label)}</div><div class="ciCard">${I.line?`<p>${e(I.line)}</p>`:''}${(I.items||[]).map(it=>`<div class="ciIt">${it.svg||''}<span>${e(it.text)}</span></div>`).join('')}</div>`;b.hidden=false;$('#title').classList.add('hasIntro')}
@@ -1337,11 +1337,11 @@ function landmark(kind,cx,cz,bx0,bz0,bx1,bz1){
 }
 /* ---------- 주요 건물(실제 위치). 미니맵 이름표, 건물 간판, 특별한 모양 ---------- */
 /* 명소 목록은 city.js의 landmarks (ENGINE_PLAN 6단계 일부). 자리는 lon·lat(경위도) 또는 x·z(게임 좌표, m), plaza:1이면 광장 가운데.
-   나머지 값: big(큰 이름표, 건물에 안 붙임) mm(미니맵 짧은 이름) park(공원 안) sign·sub·st·blade·mat(간판과 모양) cathedral·dakota·fountain·ball(특별한 모양) */
+   나머지 값: h(건물 높이 덮어쓰기, m) big(큰 이름표, 건물에 안 붙임) mm(미니맵 짧은 이름) park(공원 안) sign·sub·st·blade·mat(간판과 모양) cathedral·dakota·fountain·ball(특별한 모양) */
 const LANDMARKS=(FEAT.landmarks&&CITY.landmarks||[]).map(o=>{const l=Object.assign({},o);
   if(l.plaza){if(TSQ.none)return null;l.x=TSQ.x;l.z=TSQ.z;delete l.plaza}else if(l.lon!=null){[l.x,l.z]=LL(l.lon,l.lat)}return l}).filter(Boolean);
 for(const lm of LANDMARKS){if(lm.big&&!lm.ball)continue;let best=null;for(const r of [0,6,14,26,40]){best=inBuilding(lm.x,lm.z,r);if(best)break}   // 가장 가까운 건물(윤곽 기준)
-  if(best){lm.b=best;best.lm=lm}}
+  if(best){lm.b=best;best.lm=lm;if(lm.h)best.h=lm.h}}   // lm.h: 명소 건물 높이를 지도 자료 대신 이 값으로(m)
 // 성당 돌벽: 회색 돌 블록과 뾰족한 아치 창 (창은 안쪽 불빛으로 은은하게)
 const stoneMat=(()=>{const W=256,H=384,[a,x]=cnv(W,H),[b,y]=cnv(W,H);x.fillStyle='#7d7680';x.fillRect(0,0,W,H);y.fillStyle='#000';y.fillRect(0,0,W,H);
   for(let r=0;r<H;r+=12){x.fillStyle='rgba(0,0,0,.18)';x.fillRect(0,r,W,1.5);for(let c=(r/12)%2*16;c<W;c+=32)x.fillRect(c,r,1.5,12)}
@@ -4287,7 +4287,9 @@ function boot(data){
    const AT=(new URLSearchParams(location.search).get('at')||'').split(',').map(Number),hasAT=AT.length===2&&AT.every(isFinite),SP=hasAT?{lon:AT[0],lat:AT[1]}:CITY.start;let e7=null;
    if(SP){const [sx,sz]=LL(SP.lon,SP.lat);let best=1e18;for(const e of DEDGES){if(e.len<=30||(!hasAT&&SP.street&&e.name!==SP.street))continue;const q=edgeAt(e,e.len/2),d=Math.hypot(q.x-sx,q.z-sz);if(d<best){best=d;e7=e}}}
    if(!e7)e7=DEDGES.filter(e=>e.name==='7 AVE').sort((a,b)=>Math.abs(edgeAt(a,a.len/2).z-(TSQ.z0-120))-Math.abs(edgeAt(b,b.len/2).z-(TSQ.z0-120)))[0]||DEDGES[0];   // 타임스스퀘어 북쪽 7번가, 남쪽(타임스스퀘어)을 보고
-   const p=edgeAt(e7,e7.len/2);placeOnEdge(player,e7,p.dz>0?1:-1,e7.len/2);player.vx=player.vz=0}
+   const p=edgeAt(e7,e7.len/2);let dir=p.dz>0?1:-1;
+   if(!hasAT&&SP&&SP.face){const [fx,fz]=LL(SP.face.lon,SP.face.lat);dir=((fx-p.x)*p.dx+(fz-p.z)*p.dz)>0?1:-1}   // city.js start.face{lon,lat}: 그 자리를 바라보고 시작(파리: 개선문)
+   placeOnEdge(player,e7,dir,e7.len/2);player.vx=player.vz=0}
   syncMesh(player,true);
   for(let k=0;k<(STY.cars??44);k++)spawnTraffic();   // 다른 차 수: style.cars (엘 찰텐처럼 작은 마을은 적게)
   setupStalls();initPeds();
