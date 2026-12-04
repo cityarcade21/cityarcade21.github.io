@@ -23,6 +23,11 @@
 - 지도: `© OpenStreetMap contributors (ODbL)`(city.js credit)
 - 높이 자료: USGS 3D Elevation Program(3DEP), 미국 정부 저작물이라 퍼블릭 도메인. 의무는 아니지만 "Elevation data: U.S. Geological Survey, 3DEP"를 적는 것을 권한다(하늘 그림에 실제로 쓰게 되면 credit에 더함)
 
+## 배포
+
+- 0.108(2026-12-04): 시험판 배포. 도시 고르기에는 안 보이고(hide:1) https://cityarcade21.github.io/?city=valley 로만 열린다. 모뉴먼트 밸리 세션이 실제 주소에서 확인: 목록 6개 도시(valley 없음), valley로 열림, FUEL·GAS 12 mi, 바위산 카드 3, 회전초·트럭 나옴, 콘솔 오류·404 없음
+- Kay 사막 대사(엔진 vr_*, Dev아키텍트 커밋 813b79f)와 그 연결(monument-valley 878624d)은 0.108에 아직 없음. 배포 세션에 요청함
+
 ## 공통 엔진 기능 연결 (2026-12-04, main 0.106 합친 뒤)
 
 - city.js: `sky:'sun'`, `stars:true`, `fuel`(주유소 한 곳: 실제 주유소 자리 -110.2035, 37.0098, 이름은 지어낸 MESA STOP. Hard 한 통 25km, Easy 50km, mi 단위, 물 3병 $2, 견인 $120, 기름통 $15)
