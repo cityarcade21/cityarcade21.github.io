@@ -1,9 +1,6 @@
 {
   "permissions": {
     "deny": [
-      "Read(./cities/*/map.js)",
-      "Read(./cities/*/terrain.js)",
-      "Read(./cities/*/tiles/**)",
       "Read(./lib/three.min.js)",
       "Read(./tools/characters/source/**)"
     ]
