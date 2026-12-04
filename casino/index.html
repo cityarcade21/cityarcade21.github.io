@@ -264,13 +264,13 @@ kay.ready.then(()=>kay.traverse(n=>{if(n.isMesh&&n.material){const m=n.material;
 // tables
 let tableOpen=false;// Kay is seated at a table
 const tables=[];
-function table(x,z,name,open){
+function table(x,z,name,open,dealer){
  const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
  const rim=new THREE.Mesh(new THREE.CylinderGeometry(2.6,2.6,.14,32,1,false,-Math.PI/2,Math.PI),L(0x4a2a10));rim.position.y=.86;g.add(rim);
  const felt=new THREE.Mesh(new THREE.CylinderGeometry(2.4,2.4,.06,32,1,false,-Math.PI/2,Math.PI),L(open?0x0e7a4e:0x0b5a3a));felt.position.y=.95;g.add(felt);
  B(5.2,.14,.3,L(0x4a2a10),0,.86,-.05,g);
  const base=new THREE.Mesh(new THREE.CylinderGeometry(.5,.7,.8,12),L(0x2a1a0c));base.position.set(0,.4,.9);g.add(base);
- if(open){const d=figure('Female_Adult_13_dealer2','f');scene.remove(d);d.position.set(0,0,-.6);g.add(d);
+ if(open){const d=figure(...(dealer||['Female_Adult_13_dealer2','f']));scene.remove(d);d.position.set(0,0,-.6);g.add(d);
   // stools
   for(const a of[-.5,0,.5]){const s=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.08,12),L(0xd0102a));s.position.set(Math.sin(a)*3.1,.55,Math.cos(a)*3.1);g.add(s);const p=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.55,6),goldM);p.position.set(Math.sin(a)*3.1,.275,Math.cos(a)*3.1);g.add(p)}}
  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:texText(name,open?'#ffd24a':'#999999','56px Bungee',640,100,open?10:0),transparent:true}));
@@ -340,7 +340,7 @@ function stepTalk(dt){bubCool-=dt;const el=$('npcBub');
  const all=roam.concat(seats.filter(Boolean));
  for(const g of all){const d=g.fig.position.distanceTo(kay.position);if(d<3.2){bubG=g;bubTime=2.8;bubCool=7+Math.random()*5;el.textContent=pick(LOBBY_LINES);break}}}
 
-table(-5,-15,'BACCARAT',true);
+table(-5,-15,'BACCARAT',true,['Police_Male_06','m']);// young man dealer (2026-12-04 user choice, docs/mockups/casino_bac_dealer3.png #3)
 table(5,-15,"HOLD'EM · SOON",false);
 // colors above were picked by eye in sRGB: convert once so the room looks the same with sRGB output
 {const seen=new Set();scene.traverse(n=>{const ms=n.material?[].concat(n.material):[];ms.forEach(m=>{if(seen.has(m))return;seen.add(m);
