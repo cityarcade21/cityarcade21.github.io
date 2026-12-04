@@ -254,3 +254,4 @@
 - 릴스 맨해튼 단독(스샷 방식, 18.7초): docs/reels/manhattan/manhattan_reel.mp4. 노을~해 질 녘 네 장면(타임스스퀘어, 애비뉴 이름, 센트럴 파크 내려서 뛰기, 밤) + 끝 화면. 도구에 still·kb·케이 두 줄(wrap) 추가
 - 릴스 하늘에서 본 도시(첫 화면 카메라, 6개 도시 + 파타고니아 달리기 + 끝 화면, 14초): docs/reels/aerial/aerial_reel.mp4. 밸리 로드는 첫 화면 카메라가 빈 사막을 비춰서 뺌 (파타고니아는 하늘 대신 마을 남쪽 국도에서 본 노을과 피츠로이, cities/pg_sunset.js)
 - 릴스 하늘에서 본 도시 30초판(맨해튼·파리·서울·로포텐·비크 5초씩 + 타임스스퀘어 달리기 + 끝 화면, 29초): docs/reels/aerial/aerial_reel_30s.mp4
+- 하늘 릴스 30초판: 서울·로포텐·비크는 케이 대사 자리에 현지어 + 영어 해석, 목소리도 현지어(서울 "진짜 아름다워요" Emma, 로포텐 "Kaldt, men vakkert" Pernille, 비크 "Þetta reddast" Gudrun, edge-tts. tools/reels/vox)
