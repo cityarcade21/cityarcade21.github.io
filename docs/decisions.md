@@ -54,3 +54,4 @@
   - 옮긴 뒤 할 일(끝남): 예전 주소를 넘겨 주는 페이지 올리기(trimarrai/trimarrai.github.io의 nightdrive/ 폴더), CLAUDE.md·이 문서·README·tools/tests/live4.js의 주소 바꾸기
   - 옮기면 예전 주소에 저장된 돈은 넘어가지 않는다(주소 앞부분이 바뀌면 브라우저가 다른 사이트로 봄)
   - cityarcade 계정 이름은 이미 다른 사람이 쓰고 있어서 cityarcade.github.io는 못 쓴다
+- 도시 고르기 카드 날씨(2026-12-04 사용자 선택: 시안 1, 사진 아래 작은 띠 '아이콘 기온 · 현지 시각 DAY/NIGHT'). 서버·DB 대신 브라우저에 3시간 저장(사용자가 방법 1을 고름). CITY_LIST에 lat·lon·tz
