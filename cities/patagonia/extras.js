@@ -172,7 +172,7 @@ function stationInit(X){const THREE=X.THREE;F=CX.fuel=X.fuel;const S=F.st[0];con
   box(.3,6.5,.3,grey,6.8,3.25,3.6);const sg=box(2.6,1.3,.2,sm,6.8,6.4,3.6);sg.rotation.y=Math.PI/2;
   X.scene.add(g);CX.solids=(CX.solids||[]).concat([[cx,cz,1.2]])}
 function fuelTick(dt,T){const d=hud();   // 먹기·채우기·알림은 엔진. 여기는 연료 칸만
-  if(d){const w=F.v.toFixed(0)+'%';if(w!==F.last){F.last=w;W.fu.style.width=w;d.classList.toggle('low',F.v<20)}const s=F.fill?'FUELING':F.v<20?'LOW':'';if(s!==W.fsT){W.fsT=s;W.fs.textContent=s}}}
+  if(d){const w=F.v.toFixed(0)+'%';if(w!==F.last){F.last=w;W.fu.style.width=w;d.classList.toggle('low',F.v<20)}const s=F.fill?'FUELING':(F.v<20?'LOW · ':'')+(F.nextText?F.nextText():'');if(s!==W.fsT){W.fsT=s;W.fs.textContent=s}}}   // s: 다음 주유소 거리(엔진, 시안 4)
 
 /* ================= 과나코 (시안 1·3안) =================
    마을 밖 초원에 36마리(3~5마리 무리). 풀을 뜯다가 천천히 걷는다. 마을 밖을 달리면 25~45초마다 한 마리가 앞 길을 건너고,
