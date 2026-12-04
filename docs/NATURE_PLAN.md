@@ -69,3 +69,4 @@
 - 2026-12-03 엘 찰텐(PO 거쳐서도 옴): 도시별 미션 종류(예: `CITY.missions` 또는 `CX.mission`. 등산객 태워 주기, 캠핑장 배달). 모뉴먼트 밸리 휴게소 미션도 같은 틀. 공통 12개 목록 밖이라 사용자 선택 대기
 - 2026-12-03 엘 찰텐: 엔진에 직접 넣은 것(LINES의 pg_* 대사 키, `CITY.cargo`, `TICK.kay(k,idx)`, `TICK.audio`, city.js `intro` 시작 화면 소개 카드)은 표준 목록에 그대로 둔다. 비크·로포텐도 같은 이름을 쓴다
 - 2026-12-03 모뉴먼트 밸리: 연료 HUD "다음 주유소까지 N mi", 휴게소에서 물 사기, 기름이 떨어지면 걷기·견인비 / 바닥 재질 키(예: `style.ground` 사막 모래) / 하늘 도시 실루엣 끄기(지금 `style.skyline:false` 또는 hz로 풀림) / 미션 최대 거리(예: `style.jobMax`) / 비포장 `CITY_MAP.unpaved`는 표준 map.js `gravel` 꼴로 맞추면 됨. 사용자 선택 대기
+- 2026-12-04 사용자가 위 요청을 전부 하기로 고름(6). 했음: 도시별 미션 종류(city.js `missions:{use,add}`), 미션 거리(못 찾으면 가장 가까운 자리, `style.jobDist`). 시안 대기: 바닥 재질, 연료 HUD·물·견인, 엘 찰텐 피츠로이(docs/mockups/nature_requests.html)
