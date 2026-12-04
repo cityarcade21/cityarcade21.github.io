@@ -788,7 +788,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const wrapA=a=>{if(!isFinite(a))return 0;if(a>Math.PI||a<-Math.PI)a-=Math.PI*2*Math.round(a/(Math.PI*2));return a};   // 값이 엉뚱해도 끝없이 돌지 않게
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 /* 도시 설정(cities/<도시>/city.js)으로 시작 화면 글자 채우기 */
-const VERSION='0.118';
+const VERSION='0.119';
 document.title='City Arcade: '+CITY.name;
 if(CITY.intro){const I=CITY.intro,b=$('#cityIntro'),e=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));   // 도시 소개 카드(city.js intro{name,line,items:[{svg,text}]})
   b.innerHTML=`<div class="ciName">${e(I.name||CITY.label)}</div><div class="ciCard">${I.line?`<p>${e(I.line)}</p>`:''}${(I.items||[]).map(it=>`<div class="ciIt">${it.svg||''}<span>${e(it.text)}</span></div>`).join('')}</div>`;b.hidden=false;$('#title').classList.add('hasIntro')}
@@ -1024,11 +1024,16 @@ function flatTri(B,a,b,c,y,ts){if((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]
   for(const q of [a,b,c]){B.p.push(q[0],y,q[1]);B.u.push(q[0]/ts,-q[1]/ts)}}
 function flatQuad(B,p0,p1,p2,p3,y,ts){flatTri(B,p0,p1,p2,y,ts);flatTri(B,p0,p2,p3,y,ts)}
 const FLAT_TILES=[];   // 바닥 조각: 300m 칸으로 나눠, 안개 너머 칸은 그리지 않는다(나중에 먼 곳 숨기기 목록에 넣는다)
-function flatMesh(B,mat,ro){const T=new Map();
-  for(let i=0;i<B.p.length;i+=9){const cx=(B.p[i]+B.p[i+3]+B.p[i+6])/3,cz=(B.p[i+2]+B.p[i+5]+B.p[i+8])/3,k=Math.floor(cx/300)+':'+Math.floor(cz/300);let t=T.get(k);if(!t)T.set(k,t={p:[],u:[]});
-    for(let j=0;j<9;j++)t.p.push(B.p[i+j]);for(let j=0;j<6;j++)t.u.push(B.u[i/3*2+j])}
-  let last=null;for(const t of T.values()){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(t.p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(t.u,2));
-    const n=new Float32Array(t.p.length);for(let i=1;i<n.length;i+=3)n[i]=1;g.setAttribute('normal',new THREE.BufferAttribute(n,3));g.computeBoundingBox();
+function needUV(m){return !!(m.map||m.alphaMap||m.emissiveMap||m.lightMap||m.aoMap||m.specularMap||m.isShaderMaterial||Object.prototype.hasOwnProperty.call(m,'onBeforeCompile'))}   // 그림 없는 단색 재질은 uv를 담지 않는다
+function freeCPU(){this.gpuBytes=this.array.byteLength;this.array=new this.array.constructor(0)}   // 그래픽 카드로 보낸 뒤 JS 쪽 사본을 버린다
+function flatMesh(B,mat,ro){const T=new Map(),UV=needUV(mat),NOR=!mat.isMeshBasicMaterial;   // 같은 꼭짓점은 한 번만(인덱스), 법선은 8비트(전부 위쪽), 단색은 uv·선 재질은 법선 생략
+  for(let i=0;i<B.p.length;i+=9){const cx=(B.p[i]+B.p[i+3]+B.p[i+6])/3,cz=(B.p[i+2]+B.p[i+5]+B.p[i+8])/3,k=Math.floor(cx/300)+':'+Math.floor(cz/300);let t=T.get(k);if(!t)T.set(k,t={p:[],u:[],idx:[],V:new Map()});
+    for(let j=0;j<3;j++){const o=i+j*3,x=B.p[o],y=B.p[o+1],z=B.p[o+2],vk=x+','+y+','+z;let v=t.V.get(vk);
+      if(v===undefined){v=t.p.length/3;t.V.set(vk,v);t.p.push(x,y,z);if(UV)t.u.push(B.u[o/3*2],B.u[o/3*2+1])}t.idx.push(v)}}
+  let last=null;for(const t of T.values()){const g=new THREE.BufferGeometry(),nv=t.p.length/3;g.setAttribute('position',new THREE.Float32BufferAttribute(t.p,3));if(UV)g.setAttribute('uv',new THREE.Float32BufferAttribute(t.u,2));
+    if(NOR){const n=new Int8Array(t.p.length);for(let i=1;i<n.length;i+=3)n[i]=127;g.setAttribute('normal',new THREE.BufferAttribute(n,3,true))}
+    g.setIndex(new THREE.BufferAttribute(nv>65535?new Uint32Array(t.idx):new Uint16Array(t.idx),1));g.computeBoundingBox();g.computeBoundingSphere();
+    for(const a of [g.index,...Object.values(g.attributes)])a.onUpload(freeCPU);
     const m=new THREE.Mesh(g,mat);m.renderOrder=ro||0;CUR.add(m);const bb=g.boundingBox;addFar(m,(bb.min.x+bb.max.x)/2,(bb.min.z+bb.max.z)/2,Math.hypot(bb.max.x-bb.min.x,bb.max.z-bb.min.z)/2,true);last=m}
   return last}
 // 선분 띠: 폴리라인을 따라 [s0,s1] 구간, 가로 [o0,o1] 오프셋(진행 방향 오른쪽 +)
@@ -1722,8 +1727,6 @@ if(TC.K){CUR=SCN;yield 'props';CUR=TC.G;CURK=TC.K}
 if(TC.K){CUR=SCN;yield 'bake';CUR=TC.G;CURK=TC.K}
 /* 도시의 움직이지 않는 물체를 재질별로 한 덩어리로 합쳐 그리는 횟수를 줄인다 */
 {
-  const needUV=m=>!!(m.map||m.alphaMap||m.emissiveMap||m.lightMap||m.aoMap||m.specularMap||m.isShaderMaterial||Object.prototype.hasOwnProperty.call(m,'onBeforeCompile'));   // 그림 없는 단색 재질은 uv를 담지 않는다
-  const freeCPU=function(){this.gpuBytes=this.array.byteLength;this.array=new this.array.constructor(0)};
   const groups=new Map(),gone=[],TILED=new Set([...(CX.tiledMats||[]),...cityMats,...brickMats,...glassMats,roofMat]),FARM=new Set([shopAtlas,palMat]);   // 건물 벽·지붕만 구역으로 나눈다
   for(const o of [...scene.children]){if(TC.K&&++TC.YN%60===0){CUR=SCN;yield 'bake';CUR=TC.G;CURK=TC.K}
     if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||o.renderOrder!==0||o.children.length)continue;
