@@ -281,7 +281,7 @@
 - (0.134) 카지노 인물을 Rocketbox(무료, MIT)로: Kay·딜러·손님 8명, 서기·걷기·앉기 동작, 불러온 인물부터 나타남(사용자 승인 시안 docs/mockups/casino_rocketbox.html). 의자 간격 좁힘
 - (0.135) 방콕: 비 올 때 행인 60%에게 우산(엔진 XAPI.PED 게터 추가, Dev 세션 승인)
 - (0.135) 방콕 명소: 아속 고층 3동 꼭대기 모양, 티크 가옥, 작은 사당 22곳. 미니맵 명소 이름 영어로(간판만 태국 글자). 잘못된 119m 주택 높이 고침
-- 도시 고르기 세로: 날씨 흰 띠가 없는 카드는 사진을 24px 키워 같은 높이(:has)
-- 로딩 화면 배경: 도시 첫 화면 장면 사진(img/cities/<id>_ld.jpg, tools/shots/loading_shots.js로 찍음, 밸리는 US-163에서 바위산 쪽)이 천천히 확대되고 글자는 아래(승인 시안)
-- 2026-12-04 오른쪽 위 내리기(차·사람) 버튼 왼쪽에 네비 끄고 켜기 버튼(#b-nav, PC N키). 끄면 미니맵 가이드선 없음·길 계산 멈춤, 상태 기억(localStorage cx-navoff). 시안 docs/mockups/nav_toggle.html
-- 방콕 로딩 화면 사진(img/cities/bangkok_ld.jpg, loading_shots.js SHOT에 bangkok hour 20 추가)
+- (0.136) 도시 고르기 세로: 날씨 흰 띠가 없는 카드는 사진을 24px 키워 같은 높이(:has)
+- (0.136) 로딩 화면 배경: 도시 첫 화면 장면 사진(img/cities/<id>_ld.jpg, tools/shots/loading_shots.js로 찍음, 밸리는 US-163에서 바위산 쪽)이 천천히 확대되고 글자는 아래(승인 시안)
+- (0.136) 2026-12-04 오른쪽 위 내리기(차·사람) 버튼 왼쪽에 네비 끄고 켜기 버튼(#b-nav, PC N키). 끄면 미니맵 가이드선 없음·길 계산 멈춤, 상태 기억(localStorage cx-navoff). 시안 docs/mockups/nav_toggle.html
+- (0.136) 방콕 로딩 화면 사진(img/cities/bangkok_ld.jpg, loading_shots.js SHOT에 bangkok hour 20 추가)
