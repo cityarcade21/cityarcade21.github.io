@@ -20,6 +20,6 @@ window.yoga=(Y,o)=>{const {BB,qa,X,Y:YA,Z,T}=__S;
   if(Y.pelvis){const [ax,ay,az,deg]=Y.pelvis;BB.pelvis.quaternion.copy(qa(new T.Vector3(ax,ay,az),deg))}
   BB.pelvis.updateWorldMatrix(true,true);
   const order=['spine_01','spine_02','spine_03','neck_01','head','thigh_l','calf_l','foot_l','thigh_r','calf_r','foot_r','clavicle_l','upperarm_l','lowerarm_l','hand_l','clavicle_r','upperarm_r','lowerarm_r','hand_r'];
-  for(const n of order)if(Y[n])wdir(n,Y[n]);
-  for(const n in (Y.rot||{})){const [ax,ay,az,deg]=Y.rot[n];BB[n].quaternion.multiply(qa(new T.Vector3(ax,ay,az),deg));BB[n].updateWorldMatrix(false,true)}  // 고개 돌리기 등 뼈 자체 회전
+  const R=Y.rot||{};  // 고개·허리 돌리기 등 뼈 자체 회전(방향을 정한 다음, 자식 뼈보다 먼저)
+  for(const n of order){if(Y[n])wdir(n,Y[n]);if(R[n]){const [ax,ay,az,deg]=R[n];BB[n].quaternion.multiply(qa(new T.Vector3(ax,ay,az),deg));BB[n].updateWorldMatrix(false,true)}}
   groundFrame(o,Y.pad)};
