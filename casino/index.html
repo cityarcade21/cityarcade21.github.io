@@ -207,7 +207,7 @@ function table(x,z,name,open){
  const felt=new THREE.Mesh(new THREE.CylinderGeometry(2.4,2.4,.06,32,1,false,-Math.PI/2,Math.PI),L(open?0x0e7a4e:0x0b5a3a));felt.position.y=.95;g.add(felt);
  B(5.2,.14,.3,L(0x4a2a10),0,.86,-.05,g);
  const base=new THREE.Mesh(new THREE.CylinderGeometry(.5,.7,.8,12),L(0x2a1a0c));base.position.set(0,.4,.9);g.add(base);
- if(open){const d=figure('Male_Adult_08','m');scene.remove(d);d.position.set(0,0,-.6);g.add(d);
+ if(open){const d=figure('Female_Adult_13_dealer','f');scene.remove(d);d.position.set(0,0,-.6);g.add(d);
   // stools
   for(const a of[-.5,0,.5]){const s=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.08,12),L(0xd0102a));s.position.set(Math.sin(a)*3.1,.55,Math.cos(a)*3.1);g.add(s);const p=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.55,6),goldM);p.position.set(Math.sin(a)*3.1,.275,Math.cos(a)*3.1);g.add(p)}}
  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:texText(name,open?'#ffd24a':'#999999','56px Bungee',640,100,open?10:0),transparent:true}));
