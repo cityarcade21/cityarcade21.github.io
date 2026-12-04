@@ -303,3 +303,4 @@
 - (케이) 5초 릴스 방어판(점검 후 추가): reel2_frames.py scene def5(스텝인 잽·크로스 → 슬립 → 더킹 → 올라오며 훅 → 잽·크로스 → 스텝백, STEP()으로 두 발 12cm 앞으로). 소리 없음. preview_v3/kay_boxing_5s_defense.mp4
 - (케이) 20초 릴스 장면 long20 추가(reel2_frames.py, 찍는 중)
 - (케이) 20초 릴스(소리 없음, 60fps): scene long20, 찍는 데 약 9분. preview_v3/kay_boxing_20s.mp4
+- (케이) 8초 빠른 쉐도우복싱 장면 fast8 추가(reel2_frames.py, 복서형 70%+마지막 한 방 묵직, 찍는 중)

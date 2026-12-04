@@ -191,6 +191,26 @@ def scene_long20():  # 20초(2026-12-04 사용자: 20초 가능?): ACTION_PATTER
     return k, hits, quiet, 600
 
 
+def scene_fast8():  # 8초 쉐도우복싱, 빠르게(2026-12-04 사용자: 속도가 너무 느림, 범죄도시·사냥개들 "느낌"): 복서형 리듬 70%(스텝인 연타, 슬립·더킹 직후 반격, 페인트) + 마지막 한 방만 묵직(멈춤→폭발). ACTION_PATTERNS 3장 박자: 뻗기 2~3장, 복귀 4~6장, 연타 사이 0~2장
+    G, SG = GUARD, STEP(GUARD)
+    SLIP = STEP(P(pp=[-0.9, -1.2, 0], sd=-12, py=-20, nd=6))
+    DUCK = STEP(P(pp=[-0.4, -2.5, 0.2], ln=22, nd=14, py=-26, sd=-6))
+    FEINT = STEP(P(pp=[0.05, -1.1, 0.3], py=-40, ln=18, nd=6))
+    J, C, HP, H = STEP(JAB), STEP(CROSS), STEP(HOOK_PRE), STEP(HOOK)
+    k = [(0, G, 'io'), (6, G, 'io'),
+         (9, J, 'out'), (11, J, 'lin'), (15, SG, 'io'), (16, SG, 'io'),
+         (18, J, 'out'), (20, J, 'lin'), (24, SG, 'io'), (26, SG, 'io'),
+         (28, C, 'out'), (31, C, 'lin'), (36, SG, 'io'),
+         (40, SLIP, 'io'), (45, DUCK, 'io'), (47, DUCK, 'io'), (49, HP, 'io'), (52, H, 'out'), (55, H, 'lin'), (62, SG, 'io'), (63, SG, 'io'),
+         (65, J, 'out'), (67, J, 'lin'), (70, C, 'out'), (72, C, 'lin'), (76, HP, 'io'), (79, H, 'out'), (81, H, 'lin'), (90, SG, 'io'),
+         (94, FEINT, 'out'), (96, FEINT, 'lin'), (100, SG, 'io'), (103, C, 'out'), (105, C, 'lin'), (112, SG, 'io'),
+         (120, G, 'io'), (150, G, 'io'),
+         (154, HOOK_PRE, 'io'), (158, HOOK, 'out'), (162, HOOK, 'lin'), (166, HOOK, 'lin'), (180, G, 'io'), (200, G, 'io'), (239, G, 'io')]
+    hits = [(11, 2), (20, 2), (30, 4), (54, 5), (67, 2), (72, 4), (81, 5), (105, 4), (160, 10)]
+    quiet = [(6, 40), (40, 62), (62, 92), (92, 114), (150, 180)]
+    return k, hits, quiet, 240
+
+
 def scene_keys():  # 열쇠 자세만 한 장씩 (확인용, 늦게 출발·들썩임 없음)
     LAG[:] = 0
     ks = [GUARD, JAB, CROSS, HOOK_PRE, HOOK]
