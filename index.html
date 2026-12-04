@@ -2641,7 +2641,8 @@ function carGeo(kind,type){
     for(let z=2.0;z<2.245;z+=.025){const z1=Math.min(z+.027,2.247),a=(z-2.0)/.245;   // 앞등이 옆으로 감싸 도는 부분(곡면을 따라 잘게, 뒤로 갈수록 가늘게)
       patch(B,1,z,z1,4.3+.5*(1-a),6.1,.006,C.trim);patch(B,2,Math.max(z,2.04),z1,4.6+.5*(1-a),5.85,.012,C.head);patch(B,2,Math.max(z,2.02),z1,4.35+.5*(1-a),4.55+.5*(1-a),.013,C.drl)}
     for(let z=-2.245;z<-2.0;z+=.025){const z1=Math.min(z+.027,-1.98);   // 모서리 곡면을 따라 잘게 나눠 붙인다(크게 붙이면 곡면 속으로 묻혀 끊겨 보임)
-      patch(B,1,z,z1,4.4,5.9,.006,C.trim);patch(B,2,z,Math.min(z1,-2.02),4.55,5.75,.01,[.42,.03,.07]);patch(B,2,z,Math.min(z1,-2.04),5.45,5.65,.013,C.tail)}   // 뒷등 옆 부분
+      const a=(z+2.245)/.245,ut=5.45-.3*a,um=4.8-.1*a;   // 위·가운데 빛줄이 뒷문 등에서 그대로 이어지게(곡면 높이에 맞춰 u를 옮김)
+      patch(B,1,z,z1,4.4,5.9,.006,C.trim);patch(B,2,z,Math.min(z1,-2.02),4.55,5.75,.01,[.42,.03,.07]);patch(B,2,z,Math.min(z1,-2.03),ut,ut+.16,.013,C.tail);if(z<-2.06)patch(B,2,z,z1,um,um+.12,.013,C.tail)}   // 뒷등 옆 부분
   }else{
   patch(B,1,1.93,2.21,4.6,6.75,.006,C.trim);
   patch(B,2,1.97,2.2,4.9,6.55,.012,C.head);
@@ -2696,11 +2697,10 @@ function carGeo(kind,type){
   B.geo(1,new THREE.BoxGeometry(1.36,.16,.03),mat(0,rs[6][1]-.1,-CL-.005),C.trim);
   B.geo(2,new THREE.BoxGeometry(1.3,.05,.04),mat(0,rs[6][1]-.1,-CL-.012),C.tail);
   }else for(const sd of [1,-1]){const z=-CL-.005;   // 골프 뒷등: 뒷유리 바로 아래 가로로 긴 등, 안쪽은 어둡게
-    B.geo(1,new THREE.BoxGeometry(.42,.15,.04),mat(sd*.44,.8,z),C.trim);
-    B.geo(2,new THREE.BoxGeometry(.39,.12,.04),mat(sd*.455,.8,z-.008),[.42,.03,.07]);
-    B.geo(2,new THREE.BoxGeometry(.34,.026,.045),mat(sd*.47,.845,z-.014),C.tail);   // L자 위쪽 줄
-    B.geo(2,new THREE.BoxGeometry(.026,.1,.045),mat(sd*.625,.805,z-.014),C.tail);  // L자 바깥 세로 줄
-    B.geo(2,new THREE.BoxGeometry(.2,.022,.045),mat(sd*.51,.77,z-.014),C.tail);    // 아래 짧은 줄
+    B.geo(1,new THREE.BoxGeometry(.43,.15,.04),mat(sd*.445,.8,z),C.trim);
+    B.geo(2,new THREE.BoxGeometry(.41,.12,.04),mat(sd*.455,.8,z-.008),[.42,.03,.07]);
+    B.geo(2,new THREE.BoxGeometry(.3,.022,.045),mat(sd*.5,.845,z-.014),C.tail);    // 위 빛줄(모서리 등으로 이어짐)
+    B.geo(2,new THREE.BoxGeometry(.24,.018,.045),mat(sd*.53,.79,z-.014),C.tail);   // 가운데 빛줄
     B.geo(2,new THREE.BoxGeometry(.07,.04,.045),mat(sd*.3,.79,z-.014),[.92,.92,.9])}   // 후진등
   if(T.golfLine){const z=-CL-.02;   // 골프 뒤 세부: 뒷문 틈, 번호판 홈과 등, 반사판, 보조 제동등, 와이퍼
     const ln=(w,h,x,y)=>B.geo(1,new THREE.BoxGeometry(w,h,.012),mat(x,y,z),C.trim);
