@@ -215,7 +215,7 @@ function seatGuest(i,g){seats[i]=g;g.seat=i;const a=SEAT_A[i],f=g.fig;f.visible=
  f.position.set(BJ_TABLE.x+Math.sin(a)*3.1,.0,BJ_TABLE.z+Math.cos(a)*3.1);f.rotation.y=a+Math.PI;f.legs.forEach(l=>l.rotation.x=-1.45);f.position.y=-.05}
 function freeGuests(){return GUESTS.filter(g=>g.seat===undefined||g.seat===null).filter(g=>!roam.includes(g))}
 // first seating: 0-2 guests
-{const n=Math.random()<.2?0:Math.random()<.5?1:2;const pool=GUESTS.slice().sort(()=>Math.random()-.5);
+{const n=Math.random()<.5?1:2;const pool=GUESTS.slice().sort(()=>Math.random()-.5);
  if(n>=1)seatGuest(Math.random()<.5?0:1,pool[0]);if(n===2)seatGuest(seats[0]?1:0,pool[1])}
 // the rest walk around or stand at slot machines
 const WP=[[-6,1],[-6,-4],[-6,-10],[6,1],[6,-4],[6,-10],[0,-11],[-3,2],[3,2],[0,-17]];
