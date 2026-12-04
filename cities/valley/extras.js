@@ -67,7 +67,7 @@ function truckMesh(X){const THREE=X.THREE,g=new THREE.Group(),L=c=>new THREE.Mes
   g.visible=false;X.scene.add(g);return g}
 function horseMesh(X){const THREE=X.THREE,g=new THREE.Group(),m=new THREE.MeshLambertMaterial({color:0xb08060,emissive:0x50341f}),B=(w,h,d,x,y,z,rx)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);if(rx)o.rotation.x=rx;g.add(o)};
   const eye=new THREE.MeshBasicMaterial({color:0xd8ff9a,fog:false});   // 밤에 전조등에 비친 눈빛(잘 보이게, 2026-12-04 사용자 요청)
-  for(const ox of [0,3.2]){B(.6,.7,1.8,ox,1.3,0);B(.35,.9,.4,ox,1.75,.95,-.5);B(.3,.3,.6,ox,2.15,1.25);for(const ex of [-.1,.1]){const e=new THREE.Mesh(new THREE.SphereGeometry(.06,6,4),eye);e.position.set(ox+ex,2.2,1.56);g.add(e)}for(const [lx,lz] of [[-.2,-.7],[.2,-.7],[-.2,.7],[.2,.7]])B(.14,1,.14,ox+lx,.5,lz)}
+  for(const ox of [0,3.2]){B(.6,.7,1.8,ox,1.3,0);B(.35,.9,.4,ox,1.75,.95,-.5);B(.3,.3,.6,ox,2.15,1.25);for(const ex of [-.1,.1]){const e=new THREE.Mesh(new THREE.SphereGeometry(.06,6,4),eye);e.position.set(ox+ex,2.2,1.56);e.scale.setScalar(1.8);g.add(e)}for(const [lx,lz] of [[-.2,-.7],[.2,-.7],[-.2,.7],[.2,.7]])B(.14,1,.14,ox+lx,.5,lz)}
   g.visible=false;X.scene.add(g);return g}
 function fxInit(X){if(/[?&]vfx=1/.test(location.search)){FX.wT=3;FX.tT=4;FX.hT=2}   // 시험: ?vfx=1이면 곧바로 나옴
   FX.weed=weedMesh(X);FX.truck=truckMesh(X);FX.horses=horseMesh(X)}
@@ -92,12 +92,12 @@ function fxTick(dt,T){if(!X0||!FX.weed)return;const P=T.player,X=X0,sp=Math.hypo
     if(u.t<=0||(u.passed&&along<-80))K.visible=false}
   // 밤 길가 말(OPEN RANGE): 저녁 8시~새벽 5시, 60~100초마다 70m 앞, 내 차로 쪽 길가(차도 끝 2.5m 밖)에 두 마리가 차를 보고 섬. 밝은 털과 눈빛. 차도엔 들어오지 않음
   const H=FX.horses,hr=X.localHour?X.localHour():12,night=hr>=20||hr<5;FX.hT-=dt;
-  if(!H.visible&&night&&FX.hT<=0&&driving){FX.hT=60+Math.random()*40;const ax=P.x+fx*70,az=P.z+fz*70;let o=4;while(o<20&&onRoad(X,ax-fz*o,az+fx*o))o+=1;o+=2.5;const hx=ax-fz*o,hz=az+fx*o;   // 내 차로 쪽 길가(전조등이 닿는 쪽), 차도 끝에서 2.5m
-    if(onRoad(X,ax,az)&&o<22){H.position.set(hx,0,hz);H.rotation.y=P.h+Math.PI;H.userData={t:25};H.visible=true;T.toast('Open range','Horses by the road. Ease off.',T.kay('vr_horse'))}}
+  if(!H.visible&&night&&FX.hT<=0&&driving){FX.hT=60+Math.random()*40;const ax=P.x+fx*110,az=P.z+fz*110;let o=4;while(o<20&&onRoad(X,ax-fz*o,az+fx*o))o+=1;o+=1.5;const hx=ax-fz*o,hz=az+fx*o;   // 내 차로 쪽 길가(전조등이 닿는 쪽), 차도 끝에서 2.5m
+    if(onRoad(X,ax,az)&&o<22){H.position.set(hx,0,hz);H.rotation.y=P.h+Math.PI;H.scale.setScalar(1.35);H.userData={t:25};H.visible=true;T.toast('Open range','Horses by the road. Ease off.',T.kay('vr_horse'))}}
   if(H.visible){H.userData.t-=dt;if(H.userData.t<=0||Math.hypot(H.position.x-P.x,H.position.z-P.z)>200&&H.userData.t<20)H.visible=false}
   // 바위산이 앞쪽(±25도) 8km 안에 처음 보이면 한 번: Kay 대사(vr_rocks)
   if(!FX.rocks&&driving)for(const c of cards){const dx=c.bx-P.x,dz=c.bz-P.z,d=Math.hypot(dx,dz);if(d<8000&&(dx*fx+dz*fz)/d>.9){FX.rocks=1;T.toast('Red rocks ahead','The buttes of the valley',T.kay('vr_rocks'));break}}
-  window.__vfx={weed:W.visible,truck:K.visible,horses:H.visible}}
+  window.__vfx={weed:W.visible,truck:K.visible,horses:H.visible?Math.round(Math.hypot(H.position.x-P.x,H.position.z-P.z)):0}}
 
 // ---------- 먼지 회오리(더스트 데빌, 시안 v2): 낮 9~18시, 50~90초마다 옆 들판 150~350m에 솟았다 20초 뒤 사라짐 ----------
 let DD=null;
@@ -176,7 +176,7 @@ function lifeTick(dt,T){if(!LIFE)return;const P=T.player,X=X0,fx=Math.sin(P.h),f
   if(!R.cur&&day&&R.cool<=0&&!T.onFoot&&sp>8){R.cool=40+Math.random()*30;const ax=P.x+fx*55,az=P.z+fz*55;
     if(X.roadD(ax,az)>0){const kind=Math.random()<.5?'coyote':'rabbit',g=R[kind],sd=Math.random()<.5?1:-1;g.position.set(ax+fz*14*sd,0,az-fx*14*sd);g.rotation.y=Math.atan2(-fz*sd,fx*sd);g.userData={vx:-fz*sd*(kind==='rabbit'?6:4.5),vz:fx*sd*(kind==='rabbit'?6:4.5),t:9,flee:false};g.visible=true;R.cur=g;R.kind=kind}}
   if(R.cur){const g=R.cur,u=g.userData;u.t-=dt;g.position.x+=u.vx*dt;g.position.z+=u.vz*dt;g.position.y=Math.abs(Math.sin(u.t*(R.kind==='rabbit'?14:9)))*.15;
-    if(!u.flee&&Math.hypot(g.position.x-P.x,g.position.z-P.z)<2.5){u.flee=true;u.vx*=2.2;u.vz*=2.2;u.t=Math.min(u.t,3);T.toast(R.kind==='rabbit'?'Jackrabbit':'Coyote','It ran off. No harm done.')}
+    if(!u.flee&&Math.hypot(g.position.x-P.x,g.position.z-P.z)<2.5){u.flee=true;{const lx=-fz,lz=fx,sd=((g.position.x-P.x)*lx+(g.position.z-P.z)*lz)>=0?1:-1,v=Math.hypot(u.vx,u.vz)*2.2;u.vx=lx*sd*v;u.vz=lz*sd*v;g.rotation.y=Math.atan2(u.vx,u.vz)}u.t=Math.min(u.t,2.5);/* 차 옆으로(차에서 먼 쪽) 달아남: 카메라 앞을 지나지 않게 */T.toast(R.kind==='rabbit'?'Jackrabbit':'Coyote','It ran off. No harm done.')}
     if(u.t<=0){g.visible=false;R.cur=null}}}
 
 // ---------- 길가에 선 승용차와 여행자 두 명 (시안 B안): 2~3분에 한 번, 180m 앞 내 차로 쪽 갓길. 한 명은 사진, 한 명은 손 흔듦. 차도엔 안 들어옴 ----------
