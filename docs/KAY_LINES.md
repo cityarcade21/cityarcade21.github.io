@@ -299,6 +299,43 @@
 24. So many stars. No city lights. (별이 이렇게 많아. 도시 불빛이 없으니까)
 25. I'm stopping. Just for a minute. (잠깐 세울래. 1분만)
 
+## 모뉴먼트 밸리 (2026-12-04 추가, 밸리 세션 초안·사용자 요청. 엔진 LINES의 city_valley·vr_*, 목소리 sfx/kay/. 나바호 문화·영화 장면 인용은 넣지 않음)
+도착 (city_valley)
+1. Red rock, open road. Finally. (붉은 바위, 뻥 뚫린 길. 드디어)
+2. No buildings. Just sky. (건물이 없어. 하늘뿐)
+3. This road goes on forever. (이 길 끝이 없네)
+4. Desert, don't let me down. (사막아, 실망시키지 마)
+5. Nobody out here but me. (여기엔 나밖에 없어)
+
+연료 (vr_fuel: 1~2 부족, 3 바닥, 4~5 가득)
+6. Fuel's low. Nothing out here. (기름이 없어. 여긴 아무것도 없는데)
+7. Next gas is how far? (다음 주유소가 얼마나 멀지?)
+8. Empty. In the desert. Great. (바닥. 사막 한가운데서. 잘했다)
+9. Full tank. Desert, I'm ready. (가득. 사막아, 준비됐어)
+10. Water and gas. All set. (물이랑 기름. 다 챙겼어)
+
+모래·흙길 (vr_gravel)
+11. Sand road. Take it slow. (모래길. 천천히)
+12. Dust everywhere. Love it. (사방이 먼지. 좋아)
+13. Easy on the dirt, Kay. (흙길에선 살살, 케이)
+
+맞은편 대형 트럭 (vr_truck)
+14. Whoa, big rig! (와, 큰 트럭!)
+15. That one shook the whole car. (차가 통째로 흔들렸어)
+16. Nobody out here but me and that truck. (여긴 나랑 저 트럭뿐이네)
+
+회전초 (vr_weed)
+17. Tumbleweed! Seriously? (회전초! 진짜로?)
+18. Just a tumbleweed. Breathe. (그냥 회전초야. 숨 쉬어)
+
+밤 길가 말 (vr_horse)
+19. Horses. Slow down, Kay. (말이다. 속도 줄여, 케이)
+20. Open range. Eyes open. (울타리 없는 들판. 눈 크게 떠)
+
+바위산 (vr_rocks: 처음 보일 때 한 번)
+21. Look at those rocks. (저 바위들 좀 봐)
+22. They look like giant mittens. (거대한 벙어리장갑 같아)
+
 ## 말하는 규칙
 
 - 미션 알림 대사(출발~목표 달성): 글자는 늘 나오고, 소리는 35%(`KAY_VOICE_P`)

@@ -233,3 +233,4 @@
 - (0.107) job → mission 마무리(사용자 요청): How to play 설명, 미션 이름표 DELIVERY JOB → DELIVERY, 케이 대사 3개(welcome_0, rain_6, cruise_8)와 목소리 파일 다시 만듦
 - (0.107) Easy 견인 버튼(시안 A안 승인): 기름이 바닥나 굴러갈 때만 연료 표시 오른쪽 "TOW $50", 누르면 견인/걷기 카드
 - 2026-12-04 도시 목록 hide:1(고르기 화면에서만 빼고 ?city=로 열림, 모뉴먼트 밸리 시험판)
+- 2026-12-04 케이 대사: 모뉴먼트 밸리 city_valley·vr_fuel·vr_gravel·vr_truck·vr_weed·vr_horse·vr_rocks 22줄 + 목소리 mp3(Kokoro af_bella)
