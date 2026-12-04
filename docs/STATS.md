@@ -19,7 +19,7 @@
   - sessions: sid, pid, city, device, version, startedAt, updatedAt, playSec, cashStart, cashEnd, earned
   - 장난 막기: 값 검사, 길이 제한, 수식 문자(= + - @) 제거, 같은 플레이어 1분 40번 넘으면 무시. 공개 주소라 완벽하지는 않다
   - doGet은 ADMIN_KEY가 맞을 때만 데이터를 준다(최근 2만 줄)
-- `admin/index.html`: 요약(전체·오늘 새로 온 사람, 국가 수, 평균 플레이 시간, 오늘 플레이한 사람, 판 수, 국가 상위 5, 연령대, 도시별 판 수, 기기, 최근 가입), 플레이어 목록(검색), CSV 내보내기
+- `admin/index.html`: 도시 이름·국기·BETA는 admin의 `CITIES`(게임 도시 목록 ALL과 맞춤, 새 도시는 여기도 한 줄). 요약(전체·오늘 새로 온 사람, 국가 수, 평균 플레이 시간, 오늘 플레이한 사람, 판 수, 국가 상위 5, 연령대, 도시별 판 수·평균 플레이·평균 번 돈, 기기, 최근 가입), 플레이어 목록(검색), CSV 내보내기
 - 데이터 시트: 사용자 구글 드라이브 "City Arcade 플레이어 데이터" (id 1wb5hgB2p_jTvyFTY9aSqOOE-VL2_zHNDjnE4EK3QzYM)
 - 웹 앱 주소(2026-12-04 연결): stats-config.js에 있음. Code.gs를 고치면 배포 관리 > 수정 > 새 버전으로 올려야 주소가 그대로다
 

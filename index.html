@@ -3741,7 +3741,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&!
 function togglePause(){if(!running||gameIsOff)return;paused=!paused;$('#paused').hidden=!paused;if(paused){$('#pmMain').hidden=false;$('#pmAsk').hidden=true;$('#pmSound').textContent='Sound: '+(muted?'Off':'On')}if(AC){paused?AC.suspend():AC.resume()}if(!paused)goFullscreen()}   // 다시 시작하면 풀린 전체 화면을 다시 켠다(앱 전환·뒤로 가기·Esc로 풀림, 2026-12-04 사용자 요청)
 // Game off(2026-12-03 사용자 요청: 첫 화면이 아니라 끄기). 웹페이지는 스스로 탭을 닫을 수 없는 경우가 많아, 닫기를 시도하고 안 닫히면 소리·그리기를 모두 멈춘 검은 화면으로
 let gameIsOff=false;
-function gameOff(){try{saveTrip()}catch(e){}gameIsOff=true;running=false;paused=false;$('#paused').hidden=true;$('#howPanel').hidden=true;
+function gameOff(){try{saveTrip()}catch(e){}try{STATS.flush()}catch(e){}   // 탭이 안 닫혀도 마지막 플레이 기록을 보낸다(docs/STATS.md)
+  gameIsOff=true;running=false;paused=false;$('#paused').hidden=true;$('#howPanel').hidden=true;
   try{if(AC)AC.close()}catch(e){}
   try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}
   try{window.close()}catch(e){}
@@ -4297,6 +4298,7 @@ const STATS=(()=>{const URL_=window.STATS_URL||'',PK='ca-player';
       $('#idPanel').hidden=true;const f=after;after=null;f&&f()})};
   return{has:()=>!!me,
     ask(then){build();after=then;$('#idErr').textContent='';$('#idPanel').hidden=false;$('#title').hidden=false;setTimeout(()=>{if(!isTouch)$('#idName').focus()},50)},
+    flush(){ping(true)},
     start(){if(!me||sid)return;sid=rid();cash0=Math.round(cash);play=0;lastSent=0;ping()}}})();
 // 도시 고르기: 시작 화면 아무 데나(또는 TAP TO START) 누르면 열린다. 지금 도시를 고르고 GO면 바로 출발, 다른 도시면 그 주소로 간다
 {let sel=CITY.id;const L=window.CITY_LIST||[{id:CITY.id,name:CITY.name,country:'',url:location.pathname+location.search,goal:GOAL}];

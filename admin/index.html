@@ -38,6 +38,16 @@ main{max-width:720px;margin:0 auto;padding:0 0 40px}
 .row:first-of-type{border-top:0}
 .row span{color:var(--dim);flex:none}
 .row small{display:block;color:var(--dim);font-size:12px;margin-top:2px}
+.city{border-top:1px solid var(--line);padding:10px 0}
+.city:first-child{border-top:0;padding-top:2px}
+.city .hd{display:flex;align-items:center;gap:6px;font-weight:600}
+.city .hd b{font-weight:600}
+.city .hd em{font:700 9px 'Chakra Petch',monospace;font-style:normal;letter-spacing:.08em;padding:1px 5px;border-radius:3px;background:#ffc34d;color:#1a0716}
+.city .hd s{margin-left:auto;text-decoration:none;color:var(--dim);font-size:12px;font-weight:400}
+.city .tr{display:block;height:8px;margin:7px 0 6px;background:var(--line);border-radius:4px;overflow:hidden}
+.city .tr i{display:block;height:100%;background:var(--blue);border-radius:4px;min-width:0}
+.city .st{display:flex;gap:14px;font-size:12px;color:var(--dim)}
+.city .st b{color:var(--ink);font:700 14px 'Chakra Petch',monospace;margin-right:3px}
 .empty{color:var(--dim);font-size:13px;margin:4px 0}
 input[type=search],input[type=password]{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;font-size:15px}
 .btn{display:block;width:100%;padding:13px;border:0;border-radius:8px;background:var(--hot);color:#fff;font:600 15px 'IBM Plex Sans KR',sans-serif;margin-top:10px}
@@ -75,7 +85,7 @@ input[type=search],input[type=password]{width:100%;padding:11px 12px;border:1px 
       </div>
       <div class="sec"><h3>국가 상위</h3><div id="cCountry"></div></div>
       <div class="sec"><h3>연령대</h3><div id="cAge"></div></div>
-      <div class="sec"><h3>도시별 판 수</h3><div id="cCity"></div></div>
+      <div class="sec"><h3>도시별</h3><div id="cCity"></div></div>
       <div class="sec"><h3>기기</h3><div id="cDev"></div></div>
       <div class="sec"><h3>최근 가입</h3><div id="recent"></div></div>
     </div>
@@ -95,6 +105,9 @@ input[type=search],input[type=password]{width:100%;padding:11px 12px;border:1px 
 <script src="../stats-config.js?v=1"></script>
 <script>
 const $=s=>document.querySelector(s),KK='ca-admin-key';
+// 도시 이름·국기·BETA는 게임(index.html의 도시 목록 ALL)과 맞춘다. 새 도시를 넣으면 여기에도 한 줄
+const CITIES={manhattan:['Manhattan','US',0],paris:['Paris','FR',1],seoul:['Seoul','KR',1],patagonia:['El Chaltén','AR',1],vik:['Vík','IS',1],lofoten:['Lofoten','NO',1]};
+const flag=c=>c&&/^[A-Z]{2}$/.test(c)?String.fromCodePoint(...[...c].map(x=>127397+x.charCodeAt(0))):'';
 const AGE={'u14':'14세 미만','14-19':'14–19','20s':'20대','30s':'30대','40s':'40대','50+':'50대 이상'};
 let dn=null;try{dn=new Intl.DisplayNames(['ko'],{type:'region'})}catch(e){}
 const cn=c=>c&&c!=='-'?((dn&&dn.of(c))||c):'미입력';
@@ -123,12 +136,20 @@ function render(){const P=D.players.filter(p=>p.name),S=D.sessions;
   bars($('#cCountry'),count(P,p=>p.country||'-'),cn,'',6);
   const ages=count(P,p=>p.age||'-');const ordered={};Object.keys(AGE).concat('-').forEach(k=>{if(ages[k])ordered[k]=ages[k]});
   bars($('#cAge'),ordered,k=>AGE[k]||'미입력','b');
-  bars($('#cCity'),count(S,s=>s.city||''),k=>k.charAt(0).toUpperCase()+k.slice(1),'b');
+  cities(S);
   bars($('#cDev'),count(P,p=>String(p.device||'').split(' · ')[0]),k=>({phone:'휴대폰',tablet:'태블릿',desktop:'PC'}[k]||k),'b');
   const rec=P.slice().sort((a,b)=>new Date(b.firstSeen)-new Date(a.firstSeen)).slice(0,10);
   $('#recent').innerHTML=rec.length?rec.map(p=>`<div class="row"><div>${esc(p.name)} · ${esc(cn(p.country))} · ${esc(AGE[p.age]||'미입력')}</div><span>${ago(p.firstSeen)}</span></div>`).join(''):'<p class="empty">아직 없음</p>';
   list();
   $('#sub').textContent='구글 시트 · '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})+' 새로고침'}
+
+// 도시별: 판 수(막대), 평균 플레이 시간, 평균 번 돈. 판이 없는 도시도 0으로 보여 준다
+function cities(S){const m={};Object.keys(CITIES).forEach(k=>m[k]={n:0,t:0,e:0});
+  S.forEach(s=>{const k=s.city||'?';const o=m[k]||(m[k]={n:0,t:0,e:0});o.n++;o.t+=+s.playSec||0;o.e+=+s.earned||0});
+  const arr=Object.entries(m).sort((a,b)=>b[1].n-a[1].n),max=Math.max(1,...arr.map(x=>x[1].n));
+  $('#cCity').innerHTML=arr.map(([k,o])=>{const c=CITIES[k]||[k,'',0];
+    return `<div class="city"><div class="hd"><span>${flag(c[1])}</span><b>${esc(c[0])}</b>${c[2]?'<em>BETA</em>':''}<s>${fmt(o.n)}판</s></div><span class="tr"><i style="width:${o.n/max*100}%"></i></span>`+
+      `<div class="st"><span><b>${o.n?mins(o.t/o.n):'-'}</b>평균 플레이</span><span><b>${o.n?'$'+fmt(o.e/o.n):'-'}</b>평균 번 돈</span></div></div>`}).join('')}
 
 function list(){const q=$('#q').value.trim().toLowerCase();
   const P=D.players.filter(p=>p.name).filter(p=>!q||String(p.name).toLowerCase().includes(q)||cn(p.country).toLowerCase().includes(q)||String(p.country).toLowerCase()===q)
