@@ -198,9 +198,9 @@
 - 게임 화면 시안(2026-12-03): `gallery/ingame.js`, 결과 `preview_v3/ingame_*.jpg`. 상자 Kay보다 작아 보이고 밤에 어둡다
 - 게임용 가벼운 모델(2026-12-03, 사용자 요청): `game/hero_game.json`과 그림 9장, 삼각형 9,601개, 표정 없음(무표정·입 다묾), 모델 0.77MB + 그림 0.29MB. `decimate.py`, `textures_game.py`로 만든다. Jake는 게임에서 뺐다(위 세계관)
 - 게임에 넣을지는 정하지 않았다. 지금 행인과 인물은 상자 모양(0.27)이라 사실적인 Kay만 튈 수 있고, 모델이 약 3.9MB라 무겁다는 점을 사용자에게 말해 두었다
-- 2026-12-04 사용자가 고른 지금 모습(game/에는 아직 반영 안 함): 얼굴 다듬기(매끈한 법선, 입술·눈썹·선명하게), 원래 몸(reshape.py 안 씀), 모자 없음, 이마 8mm 뒤로, 머리 옆 폭 줄임, 골반 옆 한쪽 1.2cm 줄임(시안 A), 가슴·엉덩이 튀어나온 깊이 90%(size.py). 만들기(makehuman 폴더): `HAT=none FOREHEAD=0.08 python3 beanie.py preview_v2/hero_v2.json preview_v2/tmp_a.json` → `HIP=0.12 python3 hips.py preview_v2/tmp_a.json preview_v2/tmp_b.json` → `BUST=0.9 BUTT=0.9 python3 size.py preview_v2/tmp_b.json preview_v2/tmp_b2.json` → `python3 decimate.py preview_v2/tmp_b2.json preview_v2/tmp_c.json` → `python3 textures_game.py preview_v2/tmp_c.json 출력폴더/` → tmp 파일 지우기. 시안 사진은 `preview_v3/`(face_polish, nohat, forehead, hips, size90, kay40_1~5 포즈 40장, yoga_1~2 요가 10개. 요가처럼 눕는 자세는 gallery/yoga.js와 yoga_poses.py)
+- 2026-12-04 사용자가 고른 지금 모습(2026-12-04 game/에 반영함: 삼각형 9,391개, 모델 0.83MB + 그림 0.34MB, 모자 그림 cap.jpg 지움): 얼굴 다듬기(매끈한 법선, 입술·눈썹·선명하게), 원래 몸(reshape.py 안 씀), 모자 없음, 이마 8mm 뒤로, 머리 옆 폭 줄임, 골반 옆 한쪽 1.2cm 줄임(시안 A), 가슴·엉덩이 튀어나온 깊이 90%(size.py). 만들기(makehuman 폴더): `HAT=none FOREHEAD=0.08 python3 beanie.py preview_v2/hero_v2.json preview_v2/tmp_a.json` → `HIP=0.12 python3 hips.py preview_v2/tmp_a.json preview_v2/tmp_b.json` → `BUST=0.9 BUTT=0.9 python3 size.py preview_v2/tmp_b.json preview_v2/tmp_b2.json` → `python3 decimate.py preview_v2/tmp_b2.json preview_v2/tmp_c.json` → `python3 textures_game.py preview_v2/tmp_c.json 출력폴더/` → tmp 파일 지우기. 시안 사진은 `preview_v3/`(face_polish, nohat, forehead, hips, size90, kay40_1~5 포즈 40장, yoga_1~2 요가 10개. 요가처럼 눕는 자세는 gallery/yoga.js와 yoga_poses.py)
 - 남은 흠: 반바지 밑단 각짐, 게임 모델 표정 없음, 앞머리 없어 이마가 넓어 보임, 앉기·점프는 떠 보임
-- 다음에 할 수 있는 것(사용자가 아직 고르지 않음): 지금 모습을 game/에 반영, 조수석 가방 소품, 모션 캡처 동작, 게임 거리 배경에서 찍기, Blender 렌더링, 게임에 적용, 18번 화난 얼굴을 덜 세게
+- 다음에 할 수 있는 것(사용자가 아직 고르지 않음): 실제 게임에 넣기, 조수석 가방 소품, 요가 자세 다듬기·맨발·매트, 모션 캡처 동작, 게임 거리 배경에서 찍기, Blender 렌더링, 게임에 적용, 18번 화난 얼굴을 덜 세게
 
 ## 알려진 한계
 
