@@ -35,3 +35,4 @@
 - 서울 extras.js "한국 거리": 아파트(흰 판상·발코니 줄·옆벽 단지 이름+동 번호), 40m 이상 파란 유리 업무 빌딩(옥상 회사 이름 상자, 가상 이름), 옥상 빨간 네온 십자가 86개(InstancedMesh, 빛 번짐). 확인용 `window.__kr`.
 
 - 2026-12-04 고층 모양(시안 docs/mockups/seoul_towers_signs.html): city.js landmarks shape crown(스카이게이트)·steel(스틸타워)·step(랜드마크타워). extras.js TOWER: 벽은 업무 빌딩 유리(steel은 X자 철골 무늬, tiledMats), 꼭대기는 towerTop(), 안테나 깜빡임은 CX.tick. 간판 크기 키우기는 사용자가 고르지 않아 그대로.
+- 2026-12-04 성능 측정(perf: 같은 조건 비교, 그래픽 카드 없는 클라우드라 숫자는 상대값): 서울 삼각형 43만(맨해튼 22만·파리 23만), 그중 공원 나무가 65%. 나무를 160m 칸 묶음 + 거리별 단순화/숨김으로 바꿔 약 20만.

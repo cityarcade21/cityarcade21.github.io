@@ -389,7 +389,7 @@ html.go1 #loading{display:flex!important}html.go1 #title{display:none!important}
 .spP .spC{animation:spPop .16s steps(2) forwards}
 @keyframes spPop{0%{transform:scale(0) translateY(40%)}50%{transform:scale(1.55) translateY(-25%)}75%{transform:scale(.85)}100%{transform:scale(1)}}
 
-.spCur{width:calc(var(--c)*3);height:calc(var(--c)*7 + var(--gp)*6);background:#9dffc8;margin-left:var(--g);animation:spBl .5s steps(1) infinite;opacity:0}
+.spCur{width:calc(var(--c)*3);height:calc(var(--c)*5 + var(--gp)*4);background:#9dffc8;margin-left:var(--g);animation:spBl .5s steps(1) infinite;opacity:0}
 @keyframes spBl{50%{opacity:0}0%{opacity:1}}
 .spL{display:flex;align-items:center;gap:10px;margin-top:60px;font:700 12px/1 monospace;color:#5d8f75;letter-spacing:.15em}
 #spBar{position:relative;width:117px;height:9px;background:repeating-linear-gradient(90deg,#1b3a2b 0 9px,transparent 9px 12px)}
@@ -401,13 +401,13 @@ html.go1 #loading{display:flex!important}html.go1 #title{display:none!important}
 <script>
 (function(){var S=document.getElementById('splash');
  if(/[?&]go=1/.test(location.search)){document.documentElement.classList.add('go1');S.remove();return}   // 도시 바꾸기로 넘어온 경우: 로고 대신 처음부터 출발 로딩 화면을 보인다(첫 화면이 잠깐 비치지 않게)
- var F={E:'11111100001000011110100001000011111',C:'01111100001000010000100001000001111',O:'01110100011000110001100011000101110',N:'10001110011010110011100011000110001',P:'11110100011000111110100001000010000',L:'10000100001000010000100001000011111',R:'11110100011000111110101001001010001',S:'01111100001000001110000010000111110',T:'11111001000010000100001000010000100'};
+ var F={E:'1111110000111101000011111',C:'0111110000100001000001111',O:'0111010001100011000101110',N:'1000111001101011001110001',P:'1111010001111101000010000',L:'1000010000100001000011111',R:'1111010001111101010010010',S:'0111110000011100000111110',T:'1111100100001000010000100'};   // 5×5 정사각형 도트 글자(2026-12-04 사용자 승인 시안 A)
  function word(el,txt,c,gp,g,d0,dt){el.style.setProperty('--c',c+'px');el.style.setProperty('--gp',gp+'px');el.style.setProperty('--g',g+'px');
   txt.split('').forEach(function(ch,k){var b=document.createElement('div');b.className='spC';b.style.animationDelay=(d0+k*dt)+'s';
    b.innerHTML=F[ch].split('').map(function(v){return v==='1'?'<i></i>':'<u></u>'}).join('');el.appendChild(b)});return d0+txt.length*dt}
  var w=Math.min(innerWidth,520),c=Math.max(4,Math.floor((w-48)/53)-1);
  word(document.getElementById('spW'),'ECONOPOLE',c,1,c+1,.25,.16);
- var pc=Math.max(3,Math.round(c*.6)),pP=document.getElementById('spP'),t1=word(pP,'PRESENTS',pc,1,pc+1,1.85,.09);
+ var pc=c*.3,pP=document.getElementById('spP'),t1=word(pP,'PRESENTS',pc,.6,pc+1,1.85,.09);   // PRESENTS는 0.3배(2026-12-04 사용자 승인)
  var cur=document.createElement('div');cur.className='spCur';cur.style.animationDelay=t1+'s';pP.appendChild(cur);
  var t0=performance.now(),frames=-1,done=false;
  function tick(now){if(done)return;var ready=window.__cityReady;if(ready)frames++;
@@ -535,15 +535,16 @@ html.go1 #loading{display:flex!important}html.go1 #title{display:none!important}
     {id:'seoul',lat:37.4979,lon:127.0276,tz:'Asia/Seoul',name:'Seoul',country:'Korea',flag:'KR',goal:20000,test:1,extras:1},
     {id:'patagonia',lat:-49.3305,lon:-72.8878,tz:'America/Argentina/Rio_Gallegos',terrain:1,name:'Patagonia',country:'Argentina',flag:'AR',goal:20000,test:1,extras:1},
     {id:'vik',lat:63.4188,lon:-19.0055,tz:'Atlantic/Reykjavik',name:'Vík',country:'Iceland',flag:'IS',goal:20000,test:1,extras:1,terrain:1},
-    {id:'lofoten',lat:67.933,lon:13.089,tz:'Europe/Oslo',name:'Lofoten',country:'Norway',flag:'NO',goal:20000,test:1,extras:1}];
+    {id:'lofoten',lat:67.933,lon:13.089,tz:'Europe/Oslo',name:'Lofoten',country:'Norway',flag:'NO',goal:20000,test:1,extras:1},
+    {id:'valley',lat:37.03,lon:-110.11,tz:'America/Denver',name:'Valley Road',country:'USA',flag:'US',goal:20000,test:1,hide:1,extras:1,terrain:1}];   // 모뉴먼트 밸리 시험판(docs/cities/valley.md). hide: 도시 고르기에서 감추고 ?city=valley로만 열기(엔진이 hide를 받기 전까지는 BETA로 보임, Dev아키텍트 세션에 요청)
   ALL.forEach(c=>{c.url=c.id==='manhattan'?'/':'/?city='+c.id});
-  window.CITY_LIST=ALL.filter(c=>!c.soon);
+  window.CITY_LIST=ALL.filter(c=>!c.soon&&!c.hide);   // hide:1 = 도시 고르기 목록에서만 빼고 ?city=로는 열림(시험판, 2026-12-04 모뉴먼트 밸리 요청)
   let C=ALL[0];
   try{const q=(new URLSearchParams(location.search).get('city')||'').toLowerCase().replace(/[^a-z0-9-]/g,''),f=ALL.find(c=>c.id===q);
     if(f&&!f.soon)C=f;
     else if(f)window.CITY_NOTE=f.name+' is coming soon. Opening Manhattan for now.'}catch(e){}
   const id=C.id;window.CITY_ID=id;window.CITY_DIR='cities/'+id+'/';
-  document.write('<script src="cities/'+id+'/city.js?v=47"><\/script><script src="cities/'+id+'/map.js?v=35"><\/script>'+(C.terrain?'<script src="cities/'+id+'/terrain.js?v=2"><\/script>':'')+(C.extras?'<script src="cities/'+id+'/extras.js?v=21"><\/script>':''));   // extras.js: 도시 전용 모양·소품(ENGINE_PLAN 6단계)
+  document.write('<script src="cities/'+id+'/city.js?v=47"><\/script><script src="cities/'+id+'/map.js?v=35"><\/script>'+(C.terrain?'<script src="cities/'+id+'/terrain.js?v=2"><\/script>':'')+(C.extras?'<script src="cities/'+id+'/extras.js?v=22"><\/script>':''));   // extras.js: 도시 전용 모양·소품(ENGINE_PLAN 6단계)
 })();
 </script>
 <!--/CITY-LOAD-->
@@ -786,7 +787,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const wrapA=a=>{if(!isFinite(a))return 0;if(a>Math.PI||a<-Math.PI)a-=Math.PI*2*Math.round(a/(Math.PI*2));return a};   // 값이 엉뚱해도 끝없이 돌지 않게
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 /* 도시 설정(cities/<도시>/city.js)으로 시작 화면 글자 채우기 */
-const VERSION='0.107';
+const VERSION='0.111';
 document.title='City Arcade: '+CITY.name;
 if(CITY.intro){const I=CITY.intro,b=$('#cityIntro'),e=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));   // 도시 소개 카드(city.js intro{name,line,items:[{svg,text}]})
   b.innerHTML=`<div class="ciName">${e(I.name||CITY.label)}</div><div class="ciCard">${I.line?`<p>${e(I.line)}</p>`:''}${(I.items||[]).map(it=>`<div class="ciIt">${it.svg||''}<span>${e(it.text)}</span></div>`).join('')}</div>`;b.hidden=false;$('#title').classList.add('hasIntro')}
@@ -2907,9 +2908,24 @@ function deflect(b,nx,nz,wall){
   return -vn;
 }
 const _cq={d:0,nx:0,nz:0,e:null};
+/* 넓은 갓길(2026-12-04 사용자 선택): style.offroad:m 인 자연 도시는 안 보이는 도로 벽 대신, 내 차가 도로 가장자리에서 m미터까지 자유롭게 달린다.
+   그 너머 14m는 덤불 속처럼 점점 무거워지고, 끝에서는 더 멀어지는 쪽으로만 못 간다(돌아오는 건 자유). 길 밖의 건물·물·높은 땅(1.2m 넘게)은 막는다 */
+const OFFR=STY.offroad?(+STY.offroad||30):0,OFF_Q=OFFR?capHash(segsOf(DEDGES),40,OFFR+40):null;
+const offBlocked=(x,z)=>!!inBuilding(x,z,1.1)||inWater(x,z)||(GND.ok&&GND.h(x,z)>1.2);
+function offroad(b){roadDepth(OFF_Q,b.x,b.z,_cq);const o=_cq.d<-1e8?1e9:RAD-_cq.d;b.off=o;let hit=0;
+  if(o<=0)return 0;   // 도로 위
+  if(offBlocked(b.x,b.z)){const px=b.x-b.vx*curDt,pz=b.z-b.vz*curDt;   // 어느 축 움직임이 막혔는지 보고 그 축만 멈춘다(벽 따라 미끄러짐)
+    if(!offBlocked(px,b.z)){b.x=px;hit=Math.abs(b.vx);b.vx*=-.1}
+    else if(!offBlocked(b.x,pz)){b.z=pz;hit=Math.abs(b.vz);b.vz*=-.1}
+    else{b.x=px;b.z=pz;hit=Math.hypot(b.vx,b.vz);b.vx*=-.1;b.vz*=-.1}
+    b.blocked=.15}
+  const k=(STY.dirt?0:.25)+(o>OFFR?6*Math.min(1,(o-OFFR)/14):0),f=Math.exp(-k*curDt);b.vx*=f;b.vz*=f;   // 풀밭은 조금, 갓길 너머는 덤불처럼 무겁게
+  if(o>OFFR+14&&o<1e8){const vn=b.vx*_cq.nx+b.vz*_cq.nz;if(vn<0){b.vx-=vn*_cq.nx;b.vz-=vn*_cq.nz}}
+  return hit}
 function collideWorld(b){
   let hit=0;const me=b===player;
-  for(let it=0;it<2;it++){   // 차도 띠 밖(보도·건물 쪽)으로 나가려 하면 도로 안으로 밀어 넣는다
+  if(me&&OFFR)hit=offroad(b);   // 자연 도시: 내 차는 길 밖 갓길도 달린다(아래 offroad)
+  else for(let it=0;it<2;it++){   // 차도 띠 밖(보도·건물 쪽)으로 나가려 하면 도로 안으로 밀어 넣는다
     roadDepth(DRIVE_Q,b.x,b.z,_cq);if(_cq.d<-1e8||_cq.d>=RAD)break;
     const p=RAD-_cq.d,nx=_cq.nx,nz=_cq.nz;b.x+=nx*p;b.z+=nz*p;
     if(me)hit=Math.max(hit,deflect(b,nx,nz,1));
@@ -3865,7 +3881,14 @@ const LINES={
   pg_fuel:["Kay: Fuel light. Of course. Out here.", "Kay: Gas. I need gas.", "Kay: Running on fumes. Great.", "Kay: Full tank. Now where?", "Kay: Okay, Patagonia. Round two."],
   pg_ride:["Kay: Hop in. Long hike?", "Kay: Fitz Roy? Lucky you, it's clear.", "Kay: Seatbelt. The ripio bites.", "Kay: Your boots smell like adventure.", "Kay: Where to? I know a shortcut."],
   pg_drop:["Kay: Here you go. Enjoy the beer.", "Kay: Go dry your socks.", "Kay: Say hi to Fitz Roy for me.", "Kay: Five stars for the driver, please.", "Kay: Safe travels, mountain goat."],
-  pg_stars:["Kay: Look at that sky.", "Kay: Wrong side of the world, right stars.", "Kay: The Southern Cross. Hello.", "Kay: So many stars. No city lights.", "Kay: I'm stopping. Just for a minute."]};
+  pg_stars:["Kay: Look at that sky.", "Kay: Wrong side of the world, right stars.", "Kay: The Southern Cross. Hello.", "Kay: So many stars. No city lights.", "Kay: I'm stopping. Just for a minute."],
+  city_valley:["Kay: Red rock, open road. Finally.", "Kay: No buildings. Just sky.", "Kay: This road goes on forever.", "Kay: Desert, don't let me down.", "Kay: Nobody out here but me."],
+  vr_fuel:["Kay: Fuel's low. Nothing out here.", "Kay: Next gas is how far?", "Kay: Empty. In the desert. Great.", "Kay: Full tank. Desert, I'm ready.", "Kay: Water and gas. All set."],
+  vr_gravel:["Kay: Sand road. Take it slow.", "Kay: Dust everywhere. Love it.", "Kay: Easy on the dirt, Kay."],
+  vr_truck:["Kay: Whoa, big rig!", "Kay: That one shook the whole car.", "Kay: Nobody out here but me and that truck."],
+  vr_weed:["Kay: Tumbleweed! Seriously?", "Kay: Just a tumbleweed. Breathe."],
+  vr_horse:["Kay: Horses. Slow down, Kay.", "Kay: Open range. Eyes open."],
+  vr_rocks:["Kay: Look at those rocks.", "Kay: They look like giant mittens."]};
 let lastLine='',lastKey='';
 /* 같은 상황 대사는 한 바퀴 다 나오기 전엔 다시 안 나온다(섞은 순서대로 꺼냄). 새로 섞을 때 방금 한 말이 맨 앞에 오지 않게 한다 */
 const lineBag={},lineLast={};
