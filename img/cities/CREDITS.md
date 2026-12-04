@@ -8,5 +8,6 @@
 - patagonia.jpg: "El Chalten", Nestor Galina, CC BY 2.0, https://commons.wikimedia.org/wiki/File:El_Chalten.jpg (2026-12-04 사용자가 후보 10장 중 2번을 고름: 곧은 길 끝 구름 걸린 피츠로이. 예전 사진은 "El Chaltén (5470107876)", Liam Quinn)
 - vik.jpg: "Iceland route 1 between vik and hofn", Ab5602 at English Wikipedia, 퍼블릭 도메인, https://commons.wikimedia.org/wiki/File:Iceland_route_1_between_vik_and_hofn.jpg (2026-12-04 사용자 선택. 비크 동쪽 1번 순환도로, 눈 덮인 길과 노란 반사봉)
 - lofoten.jpg: "Reine---Lofoten-Islands", Peleg, 퍼블릭 도메인, https://commons.wikimedia.org/wiki/File:Reine---Lofoten-Islands.JPG (로포텐 세션)
+- valley.jpg: "US-163-near-Monument-Valley", BenFrantzDale (English Wikipedia), CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:US-163-near-Monument-Valley.jpg (2026-12-04 사용자가 후보 10장 중 10번을 고름: US-163 남서쪽으로 곧게 뻗은 길 끝 바위산. 시안 docs/mockups/valley_card_photos.html)
 
 새 도시를 넣을 때는 img/cities/<id>.jpg(480×270)를 두고 여기에 출처를 한 줄 적습니다. 자유 이용 허가(CC BY, CC BY-SA, CC0, 퍼블릭 도메인) 사진만 씁니다.

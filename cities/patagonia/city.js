@@ -37,7 +37,7 @@ window.CITY={
   fuel:{stations:[[-72.87101,-49.33930]],range:7000,easyRange:30000,   // range: Hard 7km, easyRange: Easy(기본) 30km(2026-12-04 사용자 결정)
     price:.8,
     say:{low:{line:'pg_fuel',i:[0,1]},out:{line:'pg_fuel',i:[2]},full:{line:'pg_fuel',i:[3,4]}}},   // Kay 말은 엔진 대사 목록(docs/KAY_LINES.md)
-  style:{pathColor:0xb8a27a,peds:22,cars:10,racers:false,stalls:false,skyline:false,lights:'none',crowd:{lon:-72.8865,lat:-49.3300,r:480},crowdOnly:true,
+  style:{offroad:30,pathColor:0xb8a27a,peds:22,cars:10,racers:false,stalls:false,skyline:false,lights:'none',crowd:{lon:-72.8865,lat:-49.3300,r:480},crowdOnly:true,
     windPush:1,dirt:true,gravelSay:['Ripio · gravel road','Loose stones: brake earlier, steer gently',{line:'pg_gravel',i:[0,1,2,3,4]}],   // 바람이 차를 밈·차도 밖 흙도 미끄러움·자갈길 알림(엔진 NATURE_PLAN 6·8)   // 작은 마을: 행인 22명, 차 10대, 폭주차·케밥 트럭 없음
     neonCount:0,tanks:false,beam:[1.4,28],titleCase:true,open:'ABIERTO',
     shops:{names:['PANADERÍA','HOSTEL','PARRILLA','CERVECERÍA','TREKKING GEAR','CAFÉ','ALMACÉN','EMPANADAS','HELADERÍA','FARMACIA','KIOSCO','CHOCOLATES','RENT A BIKE','LAVANDERÍA','HOSTERÍA','PIZZERÍA',
@@ -45,7 +45,7 @@ window.CITY={
       bands:['#c0392b','#1f4e79','#2e7d6b','#d35400','#5d4a3a','#8e44ad','#27632a','#c27c0e','#f2e3c4','#1a1a1a','#b03a2e','#e6dcc6','#2c3e50','#7a4a2a','#3c6e8f','#a0522d'],
       fonts:['bold 21px Georgia,serif','900 21px "Arial Black",Arial,sans-serif','bold 22px "Trebuchet MS",Arial,sans-serif','italic bold 22px Georgia,serif']}},
   // 시작 자리(2026-12-03 사용자 선택): 마을 남동쪽 1km 밖 RP 41. 사람이 없고, 마을과 피츠로이 쪽으로 들어오며 시작
-  start:{lon:-72.8760,lat:-49.3385,street:'Ruta Provincial 41'},
+  start:{lon:-72.8760,lat:-49.3385,street:'Ruta Provincial 41',face:{lon:-73.0431,lat:-49.2714}},   // face: 피츠로이 쪽을 보고 출발(2026-12-04 사용자 요청: 산이 더 멋있게)
   titleCam:[-72.8878,-49.3290],
   // 명소(미니맵 이름표). 자리는 OSM 건물(2026-12-03 받은 자료)
   landmarks:[
