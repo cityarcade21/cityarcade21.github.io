@@ -16,11 +16,12 @@ window.wdir2=(name,d,up,side)=>{const {BB,T,M,g2}=__S;const V=a=>new T.Vector3(a
   b.quaternion.copy(qg.invert().multiply(qp).invert().multiply(qf));b.updateWorldMatrix(false,true)};
 // 주먹 쥐기 (2026-12-04 사용자: 손가락이 이상함 → 손가락마다 손바닥 쪽으로 접는 축을 따로 계산)
 // P = {m:첫마디, p:둘째, d:끝마디 각도, ad:손가락을 가운데(중지)로 모으기(도), mc·pc:검지→새끼로 갈수록 더 접기(손가락마다 더하는 각도), to:엄지가 손가락에서 떨어진 정도, t3:엄지 끝이 손가락에서 떨어진 정도, sg:손바닥 방향 부호}
-window.fist=(side,P)=>{const {BB,qa,T,M}=__S;P=Object.assign({m:90,p:90,d:30,ad:-10,t0:-60,t1:35,t2:40,tw:-30,sg:-1},window.FIST||{},P||{});
+window.fist=(side,P)=>{const {BB,qa,T,M}=__S;P=Object.assign({m:90,p:90,d:30,ad:-20,t0:-60,t1:35,t2:40,tw:-30,sg:-1},window.FIST||{},P||{});
   const V=a=>new T.Vector3(a[0],a[1],a[2]);const bh=n=>V(M.bones.find(x=>x.name===n).head),bt=n=>V(M.bones.find(x=>x.name===n).tail);
   const h=bh('hand_'+side),n=new T.Vector3().crossVectors(bh('index_01_'+side).sub(h),bh('pinky_01_'+side).sub(h)).normalize().multiplyScalar(P.sg*(side=='l'?1:-1));
   for(const [fi,f] of ['index','middle','ring','pinky'].entries())for(const [j,a] of [['01',P.m+(P.mc||0)*fi],['02',P.p+(P.pc||0)*fi],['03',P.d]]){const nm=f+'_'+j+'_'+side;const d=bt(nm).sub(bh(nm)).normalize();
-    BB[nm].quaternion.copy(j=='01'&&P.ad?qa(n,P.ad*[-1,0,1,2][fi]*(side=='l'?1:-1)).multiply(qa(new T.Vector3().crossVectors(d,n),a)):qa(new T.Vector3().crossVectors(d,n),a))}
+    if(j=='01'&&P.ad){const qad=qa(n,P.ad*[-1,0,1,2][fi]*(side=='l'?1:-1));const d2=d.clone().applyQuaternion(qad);BB[nm].quaternion.copy(qa(new T.Vector3().crossVectors(d2,n),a)).multiply(qad)}  // 모으기를 접기 전에(펴진 상태에서) 해야 손가락이 실제로 모인다
+    else BB[nm].quaternion.copy(qa(new T.Vector3().crossVectors(d,n),a))}
   // 엄지: 검지·중지 둘째 마디 바깥쪽을 감싸도록 목표 지점을 향하게 한다
   for(const [me,mk] of __S.morphMeshes)for(const [nm,v] of [['palmfill',P.pf??1],['knuckle',P.kn??1],['webfill',P.wf??1]]){const k=mk.indexOf(nm);if(k>=0)me.morphTargetInfluences[k]=v}  // 손바닥 채우기·마디·엄지 사이 보정(palmfill.py, corrective.py로 넣은 모델에서만)
   BB['hand_'+side].updateWorldMatrix(false,true);const g2=__S.g2;const P_=nm=>{const v=new T.Vector3();BB[nm].getWorldPosition(v);return g2.worldToLocal(v)};
