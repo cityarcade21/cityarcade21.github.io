@@ -1,14 +1,15 @@
 /* 맨해튼 전용 코드 (ENGINE_PLAN 6단계). 엔진 index.html이 city.js·map.js 다음에 읽는다.
    엔진은 window.CITY_X의 자리만 부른다 (cities/paris/extras.js 설명 참고)
    - lmWall(lm,X): 명소 건물 벽 재질 (다코타 노란 벽돌). 없으면 엔진 기본
-   - landmark(lm,b,X): 명소 건물에 붙이는 모양 (새해 공, 다코타 지붕·탑, 성당 첨탑·장미창, 메트라이프 타워, 헬름슬리 지붕, 그랜드 센트럴 정면). city.js landmarks의 ball·dakota·cathedral·metlife·helmsley·gct
-   - afterLandmarks(X): 명소를 다 만든 뒤 한 번 (링컨센터 광장 분수, landmarks의 fountain) */
+   - landmark(lm,b,X): 명소 건물에 붙이는 모양 (새해 공, 다코타 지붕·탑, 성당 첨탑·장미창, 메트라이프 타워, 헬름슬리 지붕, 그랜드 센트럴 정면, 월도프 쌍둥이 지붕, 세인트 바트 돔). city.js landmarks의 ball·dakota·cathedral·metlife·helmsley·gct
+   - afterLandmarks(X): 명소를 다 만든 뒤 한 번 (링컨센터 광장 분수, 애플 큐브, 퓰리처 분수, 록펠러 스케이트장. landmarks의 fountain·apple·pulitzer·rink) */
 window.CITY_X=(()=>{
 const CX={};
 // 다코타: 노란 벽돌에 창이 촘촘한 벽
 let _dak=null;const dakotaMat=X=>_dak||(_dak=(()=>{const m=X.windowMat('#b89a62',X.WARM,.45,31);m.color.setHex(0xe2cfa4);return m})());
 let _gct=null;const gctMat=()=>_gct||(_gct=new THREE.MeshLambertMaterial({color:0xcdb98c,emissive:0x2a2418}));   // 그랜드 센트럴 크림색 돌
-CX.lmWall=(lm,X)=>lm.dakota?dakotaMat(X):lm.gct?gctMat():null;
+let _wal=null;const waldorfMat=X=>_wal||(_wal=(()=>{const m=X.windowMat('#a89a78',X.WARM,.5,53);m.color.setHex(0xd6c8a2);return m})());   // 월도프 크림색 돌
+CX.lmWall=(lm,X)=>lm.dakota?dakotaMat(X):lm.gct?gctMat():lm.waldorf?waldorfMat(X):null;
 // 글자판: 어두운 띠에 흰 글자(밤에도 보이게 늘 밝게)
 const textPlane=(X,txt,w,h,bg,fg,glow)=>{const W=1024,H=Math.round(W*h/w),[c,x]=X.cnv(W,H);if(bg){x.fillStyle=bg;x.fillRect(0,0,W,H)}
   x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';x.font='900 '+Math.round(H*.62)+'px "Arial Black",Arial,sans-serif';if(glow){x.shadowColor=glow;x.shadowBlur=H*.18}
@@ -35,7 +36,7 @@ CX.landmark=(lm,b,X)=>{
       const oct=(r1,h)=>new THREE.CylinderGeometry(1,1,h,8).rotateY(Math.PI/8);
       const t=new THREE.Mesh(oct(1,H),X.windowMat('#77748a',X.COOL,.55,77));t.scale.set(rx,1,rz);t.position.set(cx,y0+H/2,cz);X.scene.add(t);
       const band=new THREE.Mesh(oct(1,14),new THREE.MeshLambertMaterial({color:0x2a2836,emissive:0x0a0a12}));band.scale.set(rx*1.02,1,rz*1.04);band.position.set(cx,y0+H-7,cz);X.scene.add(band);
-      for(const sg of [-1,1]){const sgn=textPlane(X,'MetLife',rx*.76,11,null,'#ffffff','#7fd0ff');sgn.material.fog=false;sgn.position.set(cx,y0+H-7,cz+sg*(rz*1.04*Math.cos(Math.PI/8)+.25));if(sg<0)sgn.rotation.y=Math.PI;X.scene.add(sgn)}}
+      for(const sg of [-1,1]){const sgn=textPlane(X,'MetLife',rx*.76,11,null,'#ffffff','#7fd0ff');sgn.material.fog=false;sgn.material.side=THREE.FrontSide;   /* 뒷면이 비쳐 거꾸로 보이지 않게 */sgn.position.set(cx,y0+H-7,cz+sg*(rz*1.04*Math.cos(Math.PI/8)+.25));if(sg<0)sgn.rotation.y=Math.PI;X.scene.add(sgn)}}
 
     if(lm.helmsley){const [x0,z0,x1,z1]=b.bb,cx=(x0+x1)/2,cz=(z0+z1)/2,h=b.h,cu=new THREE.MeshLambertMaterial({color:0x5f9a84,emissive:0x16302a}),gold=new THREE.MeshBasicMaterial({color:0xe0b04a});   // 초록 피라미드 지붕, 탑, 금빛 꼭대기, 북쪽 아치 두 개
       const w=Math.min(28,(x1-x0)*.4),d=Math.min(22,(z1-z0)*.5);
@@ -61,10 +62,49 @@ CX.landmark=(lm,b,X)=>{
       const head=new THREE.Mesh(new THREE.SphereGeometry(2.4,12,8),verd);head.position.set(cx,h+31,fz-2.5);X.scene.add(head);
       for(const sg of [-1,1]){const fig=new THREE.Mesh(new THREE.ConeGeometry(3.6,10,8),verd);fig.position.set(cx+sg*13,h+11,fz-2.5);X.scene.add(fig)}
       const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:X.texGlow,color:0xffcf70,transparent:true,opacity:.45,depthWrite:false,blending:THREE.AdditiveBlending}));gl.position.set(cx,cy,fz+1);gl.scale.set(40,40,1);X.scene.add(gl)}
+    if(lm.waldorf){const [x0,z0,x1,z1]=b.bb,cx=(x0+x1)/2,cz=(z0+z1)/2,h=b.h,silver=new THREE.MeshPhongMaterial({color:0xc9d1dc,emissive:0x30343c,specular:0xffffff,shininess:80});   // 월도프: 쌍둥이 탑 + 은색 뾰족 지붕(끝이 빛남)
+      for(const sg of [-1,1]){const tx=Math.min(cx,x0+18),tz=cz+sg*Math.min(9,(z1-z0)*.18);   /* 파크 애비뉴 쪽에 붙여 길에서 보이게 */
+        const t=new THREE.Mesh(new THREE.BoxGeometry(9,16,9),waldorfMat(X));t.position.set(tx,h+8,tz);X.scene.add(t);
+        const r=new THREE.Mesh(new THREE.ConeGeometry(6.4,20,4).rotateY(Math.PI/4),silver);r.position.set(tx,h+26,tz);X.scene.add(r);
+        const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:X.texGlow,color:0xfff2b0,transparent:true,opacity:.85,depthWrite:false,blending:THREE.AdditiveBlending}));gl.position.set(tx,h+36.5,tz);gl.scale.set(9,9,1);X.scene.add(gl)}}
+    if(lm.stbart){const [x0,z0,x1,z1]=b.bb,cx=(x0+x1)/2,cz=(z0+z1)/2,h=b.h,R=Math.min(9,(x1-x0)*.3,(z1-z0)*.3);   // 세인트 바트: 낮은 교회 + 주황 무늬 돔 + 금색 꼭지
+      const dm=new THREE.Mesh(new THREE.SphereGeometry(R,20,10,0,Math.PI*2,0,Math.PI/2),new THREE.MeshLambertMaterial({color:0xe08a3c,emissive:0x3a1a08}));dm.position.set(cx,h+2,cz);X.scene.add(dm);
+      const drum=new THREE.Mesh(new THREE.CylinderGeometry(R,R,2,20),new THREE.MeshLambertMaterial({color:0xa8553a}));drum.position.set(cx,h+1,cz);X.scene.add(drum);
+      for(let k=0;k<8;k++){const rib=new THREE.Mesh(new THREE.TorusGeometry(R+.05,.18,4,16,Math.PI/2),new THREE.MeshBasicMaterial({color:0xf4c27a}));rib.rotation.y=k*Math.PI/4;rib.position.set(cx,h+2,cz);X.scene.add(rib)}
+      const cup=new THREE.Mesh(new THREE.CylinderGeometry(.5,.9,3,8),new THREE.MeshLambertMaterial({color:0xe8c46a,emissive:0x40300a}));cup.position.set(cx,h+2+R+1.5,cz);X.scene.add(cup)}
 };
 // 링컨센터 광장 분수
 CX.afterLandmarks=X=>{
 for(const lm of X.LANDMARKS){
+    if(lm.apple||lm.pulitzer||lm.rink){const need=lm.rink?20:lm.apple?5:9;let fx=lm.x,fz=lm.z;   // 건물·도로를 피한 빈 자리 찾기(애플 큐브는 5번가 길가에 붙여 작게 비켜 세움)
+      const ok=(x,z)=>!X.inBuilding(x,z,need)&&X.roadD(x,z)<-need*.8;if(!ok(fx,fz)){let bd=1e9;for(let a=0;a<24;a++)for(const r of [4,8,12,16,20,25,30,36,42,50]){const x=lm.x+Math.cos(a/16*6.28)*r,z=lm.z+Math.sin(a/16*6.28)*r;if(ok(x,z)&&r<bd){bd=r;fx=x;fz=z}}}
+      lm.fx=fx;lm.fz=fz;lm.free&&(lm.x=fx,lm.z=fz);const glow=(x,y,z,c,sz,o)=>{const g=new THREE.Sprite(new THREE.SpriteMaterial({map:X.texGlow,color:c,transparent:true,opacity:o,depthWrite:false,blending:THREE.AdditiveBlending}));g.position.set(x,y,z);g.scale.set(sz,sz,1);X.scene.add(g)};
+      if(lm.apple){const S=9;   // 애플 5번가: 밤에 하얗게 빛나는 유리 정육면체(로고 없음)
+        const cube=new THREE.Mesh(new THREE.BoxGeometry(S,S,S),new THREE.MeshPhongMaterial({color:0xdff3ff,emissive:0x5a7890,specular:0xffffff,shininess:120,transparent:true,opacity:.55}));cube.position.set(fx,S/2,fz);X.scene.add(cube);
+        const ed=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(S,S,S)),new THREE.LineBasicMaterial({color:0xffffff}));ed.position.copy(cube.position);X.scene.add(ed);
+        for(const y of [S/3,S*2/3]){const ln=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(S+.02,.01,S+.02)),new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.6}));ln.position.set(fx,y,fz);X.scene.add(ln)}
+        const core=new THREE.Mesh(new THREE.BoxGeometry(S*.5,S*.9,S*.5),new THREE.MeshBasicMaterial({color:0xffffff}));core.position.set(fx,S*.45,fz);X.scene.add(core);
+        glow(fx,S*.5,fz,0xcfefff,S*3.2,.5)}
+      if(lm.pulitzer){const st=new THREE.MeshLambertMaterial({color:0x9aa0b0,emissive:0x1a1c22}),wt=new THREE.MeshPhongMaterial({color:0x6fb8ff,emissive:0x1a4a80,specular:0xffffff,shininess:120}),gold=new THREE.MeshPhongMaterial({color:0xe8b838,emissive:0x4a3008,specular:0xfff0b0,shininess:90});   // 퓰리처 분수: 층층 물그릇 + 금색 조각상
+        const rim=new THREE.Mesh(new THREE.CylinderGeometry(8,8.3,.8,28,1,true),st);rim.position.set(fx,.4,fz);X.scene.add(rim);
+        const pool=new THREE.Mesh(new THREE.CircleGeometry(8,28).rotateX(-Math.PI/2),wt);pool.position.set(fx,.6,fz);X.scene.add(pool);
+        for(const [r,y] of [[4.6,2.2],[3.2,3.6],[2,4.8]]){const bw=new THREE.Mesh(new THREE.CylinderGeometry(r,r*.6,.6,20),st);bw.position.set(fx,y,fz);X.scene.add(bw)}
+        const col=new THREE.Mesh(new THREE.CylinderGeometry(.6,.9,5.4,10),st);col.position.set(fx,2.7,fz);X.scene.add(col);
+        const fig=new THREE.Mesh(new THREE.ConeGeometry(.9,3.6,8),gold);fig.position.set(fx,7.1,fz);X.scene.add(fig);
+        const hd=new THREE.Mesh(new THREE.SphereGeometry(.5,10,8),gold);hd.position.set(fx,9.2,fz);X.scene.add(hd);
+        glow(fx,3,fz,0x9fd8ff,18,.45)}
+      if(lm.rink){const W=30,D=18,ice=new THREE.MeshPhongMaterial({color:0xeaf4ff,emissive:0x4a5a70,specular:0xffffff,shininess:140}),gold=new THREE.MeshPhongMaterial({color:0xf0c040,emissive:0x5a3a08,specular:0xfff0b0,shininess:90});   // 록펠러 센터 스케이트장: 하얀 링크 + 금색 프로메테우스 + 깃발 + 트리(늘 켜 둠, 사용자 선택)
+        const rinkM=new THREE.Mesh(new THREE.PlaneGeometry(W,D).rotateX(-Math.PI/2),ice);rinkM.position.set(fx,.12,fz);X.scene.add(rinkM);
+        const wall=new THREE.Mesh(new THREE.BoxGeometry(W+1,.9,D+1),new THREE.MeshLambertMaterial({color:0x8a8aa0}));wall.position.set(fx,.45,fz);X.scene.add(wall);rinkM.position.y=.92;
+        const px=fx,pz=fz-D/2-2.5;const body=new THREE.Mesh(new THREE.SphereGeometry(2,12,8),gold);body.scale.set(1.6,.8,1);body.rotation.z=-.4;body.position.set(px,4.6,pz);X.scene.add(body);
+        const ring=new THREE.Mesh(new THREE.TorusGeometry(3.4,.25,6,24,Math.PI*1.3),gold);ring.position.set(px,4.6,pz-.6);ring.rotation.z=Math.PI*1.15;X.scene.add(ring);
+        const base=new THREE.Mesh(new THREE.BoxGeometry(6,2.4,1.6),new THREE.MeshLambertMaterial({color:0x4a4658}));base.position.set(px,1.2,pz-.4);X.scene.add(base);glow(px,4.6,pz,0xffd070,14,.5);
+        const cols=[0xdd2233,0x2266cc,0x22aa44,0xffcc22,0xffffff,0xaa33cc];let ci=0;for(const sx of [-1,1])for(let t=0;t<5;t++){const x=fx+sx*(W/2+1.2),z=fz-D/2+t*D/4,pole=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,7,6),new THREE.MeshLambertMaterial({color:0xcccccc}));pole.position.set(x,3.5,z);X.scene.add(pole);
+          const fl=new THREE.Mesh(new THREE.PlaneGeometry(1.8,1.1),new THREE.MeshBasicMaterial({color:cols[ci++%cols.length],side:THREE.DoubleSide}));fl.position.set(x,6.4,z+.9);fl.rotation.y=Math.PI/2;X.scene.add(fl)}
+        const tz=fz+D/2+5,tr=new THREE.MeshLambertMaterial({color:0x1f6a3a,emissive:0x0a2a14});for(const [r,y,hh] of [[5,5,8],[4,10,7],[2.8,14.5,6]]){const c=new THREE.Mesh(new THREE.ConeGeometry(r,hh,10),tr);c.position.set(fx,y,tz);X.scene.add(c)}
+        const star=new THREE.Mesh(new THREE.OctahedronGeometry(1),new THREE.MeshBasicMaterial({color:0xffe56a}));star.position.set(fx,18.3,tz);X.scene.add(star);glow(fx,18.3,tz,0xffe070,8,.9);
+        const lights=[];for(let n=0;n<40;n++){const a=n*2.4,y=2+n*.38,r=5.2*(1-(y-1)/17.5);lights.push(new THREE.Vector3(fx+Math.cos(a)*r,y,tz+Math.sin(a)*r))}
+        X.scene.add(new THREE.Points(new THREE.BufferGeometry().setFromPoints(lights),new THREE.PointsMaterial({color:0xffd34d,size:.7})))}}
     if(lm.fountain){let fx=lm.x,fz=lm.z;if(X.inBuilding(fx,fz,9)){let bd=1e9;for(let a=0;a<12;a++)for(const r of [14,22,30]){const x=lm.x+Math.cos(a/12*6.28)*r,z=lm.z+Math.sin(a/12*6.28)*r;if(!X.inBuilding(x,z,9)&&X.roadD(x,z)<-6&&r<bd){bd=r;fx=x;fz=z}}}   // 링컨센터 광장 분수
       const st=new THREE.MeshLambertMaterial({color:0x2a2630,emissive:0x0c0a10}),wt=new THREE.MeshPhongMaterial({color:0x6fb8ff,emissive:0x1a4a80,specular:0xffffff,shininess:120});
       const rim=new THREE.Mesh(new THREE.CylinderGeometry(7,7.3,.7,28,1,true),st);rim.position.set(fx,.35,fz);X.scene.add(rim);

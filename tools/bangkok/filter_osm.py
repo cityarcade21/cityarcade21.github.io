@@ -6,10 +6,14 @@
   python3 tools/city/build_osm_city.py /tmp/raw_f.json cities/bangkok --box 100.5520,13.7330,100.5640,13.7440 --origin 100.5603,13.7370 --names name:en
 """
 import json,sys
-d=json.load(open(sys.argv[1]));out=[];drop=0
+d=json.load(open(sys.argv[1]));out=[];drop=0;fixed=0
 for e in d['elements']:
     t=e.get('tags',{});b=t.get('building')
     if b and (b=='train_station' or (b in('roof','carport') and t.get('layer','0') not in('0','-1')) or 'building:min_level' in t or 'min_level' in t):
         drop+=1;continue
+    if b in('house','detached','residential') and 'height' in t:
+        try:
+            if float(t['height'])>30:del t['height'];fixed=fixed+1   # 높이가 잘못 적힌 집(119m 단독 주택)
+        except ValueError:pass
     out.append(e)
-d['elements']=out;json.dump(d,open(sys.argv[2],'w'));print('뺀 건물',drop)
+d['elements']=out;json.dump(d,open(sys.argv[2],'w'));print('뺀 건물',drop,'높이 고친 집',fixed)

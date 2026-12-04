@@ -1,0 +1,29 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+:root{--glass:rgba(18,12,34,.74);--line:rgba(255,214,240,.16);--amber:#ffc34d}
+body{margin:0;background:#222;display:flex;gap:20px;padding:20px;font-family:system-ui,sans-serif}
+.ph{width:390px;height:844px;position:relative;overflow:hidden;border-radius:28px;background:linear-gradient(#1a1030,#0b0716 45%,#231236)}
+.cap{position:absolute;bottom:24px;left:16px;right:16px;text-align:center;color:#fff;font:700 20px system-ui;line-height:1.4}
+.tl{position:absolute;top:10px;left:12px;display:flex;flex-direction:column;gap:8px}
+.cash{padding:3px 9px;border-radius:10px;background:var(--glass);border:1px solid var(--line);color:#9dffc8;font:800 18px system-ui}
+.mini{border-radius:10px;border:2px solid rgba(255,79,163,.55);background:#120d1f;box-sizing:border-box;position:relative}
+.mini:after{content:"";position:absolute;left:45%;top:15%;width:6px;height:45%;background:#3ff0ff;border-radius:3px}
+.tr{position:absolute;top:10px;right:12px;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.row{display:flex;gap:8px}
+.b{width:44px;height:44px;border-radius:50%;background:var(--glass);border:1px solid var(--line);display:grid;place-items:center;box-sizing:border-box}
+.nav{border-color:rgba(63,240,255,.7);box-shadow:0 0 10px rgba(63,240,255,.35)}
+.foot{width:96px;height:44px;border-radius:22px;background:var(--glass);border:1px solid rgba(255,195,77,.6);position:relative}
+.knob{position:absolute;top:3px;left:3px;width:44px;height:36px;border-radius:18px;background:var(--amber)}
+.bad{position:absolute;border:3px solid #ff3b55;border-radius:8px}
+.pill{color:#fff;font:700 12px system-ui;text-shadow:0 1px 3px #000}.pill b{color:var(--amber)}
+</style></head><body>
+<script>
+const nav='<div class="b nav"><svg width="22" height="22" viewBox="0 0 24 24" fill="#3ff0ff"><path d="M12 2 20 21 12 16.5 4 21Z"/></svg></div>';
+const foot='<div class="foot"><div class="knob"></div></div>';
+const cam='<div class="b"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M3 8.5h4l1.6-2.5h6.8L17 8.5h4v11H3z"/><circle cx="12" cy="13.5" r="3.6"/></svg></div>';
+const pill='<div class="pill"><b>DELIVERY</b> 420 m</div>';
+const ph=(mini,tr,cap,extra='')=>`<div class="ph"><div class="tl"><div class="cash">$1,240</div><div class="mini" style="width:${mini}px;height:${mini}px"></div></div><div class="tr">${tr}</div>${extra}<div class="cap">${cap}</div></div>`;
+document.body.innerHTML=
+ ph(204,`<div class="row">${nav}${foot}${cam}</div>${pill}`,'지금 (좁은 PC 창)<br>미니맵 204px → 네비 버튼과 겹침','<div class="bad" style="left:170px;top:4px;width:58px;height:58px"></div>')+
+ ph(150,`<div class="row">${nav}${foot}${cam}</div>${pill}`,'A안: 세로 화면이면 미니맵 150px<br>(휴대폰과 같은 크기, 버튼 자리 그대로)')+
+ ph(204,`<div class="row">${foot}${cam}</div><div class="row">${nav}</div>${pill}`,'B안: 네비 버튼을 토글 아래 줄 오른쪽으로<br>(미니맵 크기 그대로)');
+</script></body></html>

@@ -1,6 +1,6 @@
 /* 도시 설정: 방콕 수쿰윗(나나~아속). 맨해튼과 같은 꼴(cities/manhattan/city.js 설명 참고). 지도는 같은 폴더의 map.js + tiles/
    map.js는 tools/city/build_osm_city.py로 만듦(범위 100.5520,13.7330~100.5640,13.7440, 2026-12-04 사용자 선택 "좁게")
-   간판 글자는 태국 글자와 영어를 섞는다(2026-12-04 사용자 선택). 안내·미션 글자는 영어. 실제 상호·브랜드 이름은 쓰지 않는다
+   간판 글자만 태국 글자와 영어를 섞는다(2026-12-04 사용자 선택). 미니맵·안내·미션 등 게임 진행 글자는 영어. 실제 상호·브랜드 이름은 쓰지 않는다
    유흥가(소이 카우보이·나나 플라자)는 이름·간판·명소 표시를 넣지 않는다(PO 지시). 통행은 다른 도시처럼 오른쪽(2026-12-04 사용자 결정) */
 window.CITY={
   id:'bangkok',
@@ -21,7 +21,6 @@ window.CITY={
     street:'blue',streetSigns:true,subway:false,crowd:{lon:100.5600,lat:13.7372,r:240},shopReach:14,
     // 위층 간판: 서울과 같은 방식(낮은 상가 건물 층마다 간판, 세로 돌출간판), 태국 글자와 영어 섞기
     floorSignMaxH:30,floorSignChance:.7,floorSignSkip:.15,floorSignVertical:.55,neonCount:90,floorSignStack:true,acUnits:true,
-    mmFont:'"Noto Sans Thai","Thonburi","Leelawadee UI","Tahoma","Loma",sans-serif',   // 미니맵 명소 이름(태국 글자)
     floorSignFont:'"Noto Sans Thai","Thonburi","Leelawadee UI","Tahoma","Loma",sans-serif',
     floorFilm:['เปิดบริการ','ยินดีต้อนรับ','OPEN DAILY','WELCOME'],
     neon:['ก๋วยเตี๋ยว','24 ชม.','OPEN','ส้มตำ','ชาไทย','ข้าวมันไก่','อาหารไทย','EXCHANGE','HOTEL','หมูกระทะ'],
@@ -38,9 +37,12 @@ window.CITY={
   // 시작 자리: 나나~아속 사이 수쿰윗 로드. 시험용 주소 ?at=경도,위도
   start:{lon:100.5582,lat:13.7387,street:'Sukhumvit Road'},
   titleCam:[100.5600,13.7372],
-  landmarks:[
-    {n:'ASOK STATION',lon:100.5604,lat:13.7369,big:1,mm:'อโศก'},
-    {n:'NANA STATION',lon:100.5549,lat:13.7405,big:1,mm:'นานา'},
-    {n:'ASOK JUNCTION',lon:100.5614,lat:13.7362,big:1,mm:'แยกอโศก',noMap:1}
-  ]
-};
+  landmarks:[   // 미니맵·안내 이름은 영어(2026-12-04 사용자: 간판만 태국 글자). 고층·가옥은 실제 자리, 이름은 가상
+    {n:'ASOK STATION',lon:100.5604,lat:13.7369,big:1},
+    {n:'NANA STATION',lon:100.5549,lat:13.7405,big:1},
+    {n:'ASOK JUNCTION',lon:100.5614,lat:13.7362,big:1,noMap:1},
+    {n:'ASOK SKY TOWER',shape:'crown',lon:100.56087,lat:13.73907},
+    {n:'CORNER TOWER',shape:'led',lon:100.56206,lat:13.73636},
+    {n:'TWIN HILLS',shape:'twin',lon:100.56198,lat:13.73744},
+    {n:'TEAK HOUSE',shape:'teak',lon:100.56127,lat:13.73924,big:1}
+  ]};
