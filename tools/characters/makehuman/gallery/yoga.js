@@ -23,3 +23,5 @@ window.yoga=(Y,o)=>{const {BB,qa,X,Y:YA,Z,T}=__S;
   const R=Y.rot||{};  // 고개·허리 돌리기 등 뼈 자체 회전(방향을 정한 다음, 자식 뼈보다 먼저)
   for(const n of order){if(Y[n])wdir(n,Y[n]);if(R[n]){const [ax,ay,az,deg]=R[n];BB[n].quaternion.multiply(qa(new T.Vector3(ax,ay,az),deg));BB[n].updateWorldMatrix(false,true)}}
   groundFrame(o,Y.pad)};
+// 가까이 찍기: yoga() 다음에 focus(o,'head',0.9,0.1) → 그 뼈를 보고 d(미터) 거리, 뼈보다 h만큼 높은 곳에서
+window.focus=(o,bone,d,h)=>{const v=new __S.T.Vector3();__S.BB[bone].getWorldPosition(v);o.tx=v.x;o.ty=v.y;o.tz=v.z;o.d=d;o.cy=v.y+(h||0)};
