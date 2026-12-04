@@ -25,7 +25,7 @@ window.CITY={
     cargo:['a tired hiker','two climbers','a backpacker','a trail runner'],
     from:[[-72.8940,-49.3223,'the Fitz Roy trailhead'],[-72.88959,-49.32440,'El Mochilero campsite'],[-72.89446,-49.33111,'La Torcida campsite']],
     to:[[-72.88291,-49.33360,'the bus terminal'],[-72.88259,-49.32979,'Camping El Paredón'],[-72.88134,-49.33753,'the visitor center'],[-72.88813,-49.33154,'the brewery on San Martín']],
-    pick:['Hiker aboard','Drive them to {place}'],done:'Dropped off',pay:1.2,say:{line:'pg_ride',i:[0,1,2,3,4]},rider:{shirt:0xe8662c,pants:0x3a4a3a,hair:0x3a2a1a}}}},
+    pick:['Hiker aboard','Drive them to {place}'],done:'Dropped off',pay:1.2,say:{line:'pg_ride',i:[0,1,2,3,4]},sayDone:{line:'pg_drop',i:[0,1,2,3,4]},rider:{shirt:0xe8662c,pants:0x3a4a3a,hair:0x3a2a1a}}}},
   walkTip:'Get out with the button at the top right and walk to the Fitz Roy trailhead',
   // 화물 이름(엔진 CARGO 대신): 마을·등산 살림
   cargo:['a hiker\'s backpack','climbing ropes','a crate of empanadas','camping gas cans','a lost trekking pole','fresh bread for the hostel','a thermos of mate','trail maps for the ranger station'],

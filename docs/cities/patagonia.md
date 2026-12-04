@@ -46,6 +46,8 @@
   - 시작 화면 소개 카드(2026-12-03 사용자가 시안 A안 승인, docs/mockups/patagonia_title.html): 엔진 `#cityIntro`가 city.js `intro{name,line,items:[{svg,text}]}`를 제목 아래 카드로 그림(intro 없는 도시는 그대로). 엘 찰텐: 한 줄 + 네 줄(바람, 주유소, 과나코, 남십자성). 높이 430px 이하(휴대폰 가로)는 도시 이름만
 - 릴스 미리보기(2026-12-04, 영상은 만들지 않음): docs/reels/patagonia/scene_1~5.jpg(1080×1920, 영어 자막: EL CHALTÉN / THE WIND IS LIVE / RIPIO / GUANACOS / SOUTHERN CROSS), guide_all.jpg(안전 영역 선). 도구 tools/patagonia/reel_scenes.js(게임 장면) → reel_captions.py(자막). 사용자 승인 전
 - 등산객 태워 주기 미션(2026-12-04 사용자 선택): city.js `missions.add.hiker`(base:'ride', 엔진은 자연 코스 공통 엔진 세션 f1873e0). 태우는 곳 3곳(피츠로이 등산로 입구, El Mochilero·La Torcida 캠핑장, OSM tourism=camp_site), 내려 주는 곳 4곳(버스 터미널, Camping El Paredón, 방문자 센터, San Martín 양조장). 손님 주황 등산복. 태울 때 케이 대사 pg_ride 5줄(목소리 sfx/kay/pg_ride_0~4.mp3). 보상 ×1.2. f1873e0과 합친 시험 폴더에서 태우기(Hiker aboard)·내리기(Dropped off +$3,277)를 끝까지 확인
+- 릴스 영상(2026-12-04 사용자 요청): docs/reels/patagonia/elchalten_reel.mp4(14.4초, 1080×1920 30fps, 3.9MB). 순서 바람(첫 장면) → 자갈길 → 과나코 → 노을 마을 → 남십자성 + 주소. 배경은 천천히 확대, 영어 자막 고정(안전 영역 안), 소리는 합성 바람 소리만(음악은 앱에서). 도구 tools/patagonia/reel_video.py
+- 내려 줄 때 대사(2026-12-04 사용자 선택): city.js hiker `sayDone`, LINES pg_drop 5줄, sfx/kay/pg_drop_0~4.mp3. 엔진 finishMission이 sayDone을 읽게 하는 한 줄은 자연 코스 공통 엔진 세션에 요청(그 전에는 기본 done 대사)
 - 아직 없는 것 / 걸리는 점:
   - 바람은 사용자 휴대폰에서 실제 숫자가 나오는지 아직 확인 못 함(작업 환경은 Open-Meteo 하루 한도)
   - 남십자성이 수배 별 줄 근처에 조금 걸칠 수 있다
