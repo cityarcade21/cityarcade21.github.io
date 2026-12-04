@@ -147,6 +147,26 @@ def scene_mid5():  # 5초, 중간 속도(2026-12-04 사용자: 너무 느리진 
     return keys, hits, quiet, 150
 
 
+def STEP(p, dz=1.2):  # 스텝인: 두 발을 dz(모델 단위, 1.2 = 12cm) 앞으로, 골반도 절반쯤 따라간다
+    o = json.loads(json.dumps(p)); o['fl'][2] += dz; o['fr'][2] += dz; o['pp'][2] += dz / 2; return o
+
+
+def scene_def5():  # 5초, 방어 추가(2026-12-04 점검: 문서 6장 "콤보 2개마다 방어", 5장 스텝인·스텝백): 스텝인 잽·크로스 → 슬립 → 더킹 → 올라오며 훅 → 잽·크로스 → 스텝백
+    G, SG = GUARD, STEP(GUARD)
+    SLIP = STEP(P(pp=[-0.9, -1.2, 0], sd=-12, py=-20, nd=6))
+    DUCK = STEP(P(pp=[-0.4, -2.5, 0.2], ln=22, nd=14, py=-26, sd=-6))
+    keys = [(0, G, 'io'), (8, G, 'io'),
+            (14, STEP(JAB), 'out'), (16, STEP(JAB), 'lin'), (26, SG, 'io'), (30, SG, 'io'),
+            (35, STEP(CROSS), 'out'), (38, STEP(CROSS), 'lin'), (50, SG, 'io'),
+            (56, SLIP, 'io'), (64, DUCK, 'io'), (70, DUCK, 'io'), (73, STEP(HOOK_PRE), 'io'),
+            (77, STEP(HOOK), 'out'), (80, STEP(HOOK), 'lin'), (94, SG, 'io'), (100, SG, 'io'),
+            (104, STEP(JAB), 'out'), (106, STEP(JAB), 'lin'), (114, SG, 'io'), (117, SG, 'io'),
+            (122, STEP(CROSS), 'out'), (125, STEP(CROSS), 'lin'), (136, SG, 'io'), (146, G, 'io'), (149, G, 'io')]
+    hits = [(16, 2), (37, 4), (79, 7), (106, 2), (124, 5)]
+    quiet = [(8, 28), (30, 52), (52, 96), (100, 115), (117, 140)]
+    return keys, hits, quiet, 150
+
+
 def scene_keys():  # 열쇠 자세만 한 장씩 (확인용, 늦게 출발·들썩임 없음)
     LAG[:] = 0
     ks = [GUARD, JAB, CROSS, HOOK_PRE, HOOK]
