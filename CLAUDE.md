@@ -12,7 +12,7 @@
 ## 사용량 아끼기 (2026-12-04 사용자 요청)
 
 - `index.html`은 통째로 읽지 않는다. `docs/CODEMAP.md`대로 `grep -n`으로 찾고, Read에 offset·limit를 줘서 필요한 구역만 읽는다.
-- 지도 데이터(`cities/*/map.js`, `terrain.js`, `tiles/`)와 `lib/three.min.js`는 읽지 않는다(`.claude/settings.json`에서 막아 둠). 필요하면 `head -c 300`처럼 조금만 보거나 도구 스크립트로 다룬다.
+- 지도 데이터(`cities/*/map.js`, `terrain.js`, `tiles/`)와 `lib/three.min.js`는 Read로 열거나 통째로 출력하지 않는다. 필요하면 `head -c 300`처럼 조금만 보거나 도구 스크립트로 만들고 고친다.
 - 확인용 스크린샷은 배율 1(deviceScaleFactor 1)로, 필요한 장수만 찍는다. 사용자에게 보여 줄 시안만 배율 2.
 - 시험·빌드 명령은 결과 요약만 본다(`| tail -20`, `grep -E 'FAIL|Error'`). 긴 로그를 통째로 출력하지 않는다.
 - 에이전트(하위 작업)는 꼭 필요할 때만 쓰고, 찾기·단순 확인은 가벼운 모델(sonnet, haiku)을 배정한다.
