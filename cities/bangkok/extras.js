@@ -39,7 +39,7 @@ const buildSois=X=>{const THREE=X.THREE,L=(c,e)=>new THREE.MeshLambertMaterial({
   const G={counter:[],top:[],pole:[],umb:[[],[],[],[]],bulb:[],cpole:[]},WIRE=[],R=X.R||Math.random;
   const put=(arr,geo,x,y,z,ry)=>{const o=new THREE.Object3D();o.position.set(x,y,z);if(ry)o.rotation.y=ry;o.updateMatrix();arr.push(geo.clone().applyMatrix4(o.matrix))};
   const cG=new THREE.BoxGeometry(1.8,.95,.9),tG=new THREE.BoxGeometry(1.9,.08,1.0),pG=new THREE.CylinderGeometry(.04,.04,2.3,5),
-    uG=new THREE.ConeGeometry(1.45,.55,4,1,true),bG=new THREE.SphereGeometry(.09,6,4),sbG=new THREE.SphereGeometry(.07,5,3),cpG=new THREE.CylinderGeometry(.14,.18,8,6);
+    uG=new THREE.ConeGeometry(1.45,.55,4,1,true),bG=new THREE.OctahedronGeometry(.1),sbG=new THREE.OctahedronGeometry(.08),cpG=new THREE.CylinderGeometry(.14,.18,8,6);
   const sag=(a,b,y0,y1,dip,n,fn)=>{for(let i=0;i<=n;i++){const t=i/n;fn(a[0]+(b[0]-a[0])*t,y0+(y1-y0)*t-dip*4*t*(1-t),a[1]+(b[1]-a[1])*t,i)}};
   const wire=(a,b,y0,y1,dip)=>{let prev=null;sag(a,b,y0,y1,dip,10,(x,y,z)=>{if(prev)WIRE.push(prev[0],prev[1],prev[2],x,y,z);prev=[x,y,z]})};
   CX.solids=CX.solids||[];
@@ -65,6 +65,27 @@ const buildSois=X=>{const THREE=X.THREE,L=(c,e)=>new THREE.MeshLambertMaterial({
   G.umb.forEach((a,i)=>add(a,new THREE.MeshLambertMaterial({color:cols[i],emissive:new THREE.Color(cols[i]).multiplyScalar(.25),side:THREE.DoubleSide})));
   bulbM=new THREE.MeshBasicMaterial({color:0xffd27a});add(G.bulb,bulbM);
   if(WIRE.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(WIRE,3));X.scene.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0x0c0c0e})))}};
+
+
+// 젖은 길 반사(시안 1·2번): 네온 줄과 간판 불빛이 길에 길게 비친다. 비 오면 진하게, 맑은 밤엔 옅게, 맑은 낮엔 없음
+let wetM=[],wetK=null;
+const buildWet=X=>{const THREE=X.THREE,R=X.R||Math.random,cols=[0x35e0ff,0xff4fa3,0xffd23f,0xff7a1a,0x7ed957];
+  const G=cols.map(()=>[]),flat=(arr,x,z,dx,dz,len,w)=>{const g=new THREE.PlaneGeometry(len,w).rotateX(-Math.PI/2),uv=g.attributes.uv;for(let k=0;k<uv.count;k++){const a=uv.getX(k);uv.setXY(k,uv.getY(k),a)}const o=new THREE.Object3D();o.position.set(x,.09,z);o.rotation.y=Math.atan2(-dz,dx);o.updateMatrix();arr.push(g.applyMatrix4(o.matrix))};
+  // 상판 네온 줄 바로 아래 길에 같은 색 줄
+  for(let s=0;s<path.L;s+=6){const p=path.at(s+3);for(const sd of [-1,1]){const o=sd*(DECK_W/2-.05);flat(G[sd<0?0:1],p.x-p.dz*o,p.z+p.dx*o,p.dx,p.dz,6,.9)}}
+  // 간판 불빛: 수쿰윗 양쪽 인도 가까운 차선과 소이에 짧은 색 줄
+  const lines=[{P:path,o:[3.5,11]},...soiLines().map(S=>({P:mkPath(S.line),o:[S.w/2-1.6,S.w/2-.6],lim:110}))];
+  for(const {P,o,lim} of lines){const L=Math.min(P.L,lim||1e9);for(let s=4;s<L;s+=1.4+R()*2){const p=P.at(s);for(const sd of [-1,1]){if(R()<.2)continue;const off=sd*(o[0]+R()*(o[1]-o[0]));
+    flat(G[Math.floor(R()*cols.length)],p.x-p.dz*off,p.z+p.dx*off,p.dx,p.dz,3+R()*6,.5+R()*.5)}}}
+  // 번진 반사 무늬: 폭 방향은 가운데만 밝고, 길이 방향은 끊기며 흔들린다(검정 = 안 보임, 더하기 섞기)
+  const [rc,rx]=X.cnv(64,256),img=rx.createImageData(64,256);
+  for(let y=0;y<256;y++){const band=.35+.65*Math.abs(Math.sin(y*.11+Math.sin(y*.037)*3))*(R()<.85?1:.3);
+    for(let x=0;x<64;x++){const u=(x-31.5)/32,v=Math.max(0,1-u*u*1.3)**2*band*(1-Math.abs(y-128)/140),q=(y*64+x)*4;img.data[q]=img.data[q+1]=img.data[q+2]=Math.round(255*v);img.data[q+3]=255}}
+  rx.putImageData(img,0,0);const rTex=new THREE.CanvasTexture(rc);
+  cols.forEach((c,i)=>{if(!G[i].length)return;const m=new THREE.MeshBasicMaterial({color:c,map:rTex,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false});
+    const mesh=new THREE.Mesh(merge(THREE,G[i]),m);mesh.renderOrder=1;mesh.visible=false;X.scene.add(mesh);wetM.push(mesh)})};
+const wetTick=()=>{const E=ENVX&&ENVX.ENV;if(!E||!wetM.length)return;const rain=E.wx==='rain'||E.wx==='storm',k=(rain?(E.night?.8:.3):E.night?.25:0)+'';
+  if(k===wetK)return;wetK=k;const a=+k;for(const m of wetM){m.visible=a>0;m.material.opacity=a}};
 
 CX.init=X=>{const THREE=X.THREE,L=(c,e)=>new THREE.MeshLambertMaterial({color:c,emissive:e||0}),B=c=>new THREE.MeshBasicMaterial({color:c});
   let pts=LINE.map(([lon,lat])=>X.LL(lon,lat));
@@ -134,7 +155,7 @@ CX.init=X=>{const THREE=X.THREE,L=(c,e)=>new THREE.MeshLambertMaterial({color:c,
     return {cars,side,dir,s:dir>0?0:path.L,v:0,state:'wait',t:8+Math.random()*20,stopAt:null}};
   trains=[mkTrain(-1,1),mkTrain(1,-1)];
   trains.forEach(t=>place(t));
-  buildSois(X);
+  buildSois(X);buildWet(X);
   window.__bts={sois:soiLines().map(o=>mkPath(o.line)),soiNames:soiLines().map(o=>o.name),path,trains,STATIONS,scene:X.scene,LL:X.LL,roadD:X.roadD};   // 시험용
 };
 const VMAX=17,ACC=1.1;   // 최고 속도(m/s, 약 60km/h), 가감속
@@ -144,6 +165,7 @@ function place(t){const hide=t.state==='wait';
     m.position.set(p.x+ox,DECK_Y+DECK_T+1.95,p.z+oz);m.rotation.y=Math.atan2(-p.dz,p.dx)}}
 CX.tick=dt=>{if(!path)return;dt=Math.min(dt,.1);
   const night=!!(ENVX&&ENVX.ENV&&ENVX.ENV.night);if(night!==lastNight&&neonM){lastNight=night;neonM[0].color.setHex(night?0x35e0ff:0x5f8f99);neonM[1].color.setHex(night?0xff4fa3:0x9a6a80);if(bulbM)bulbM.color.setHex(night?0xffd27a:0xb8a888)}
+  wetTick();
   for(const t of trains){
     if(t.state==='wait'){t.t-=dt;if(t.t<=0){t.state='run';t.s=t.dir>0?0:path.L;t.v=VMAX;t.stops=STATIONS.map(s=>s.s).filter(s=>t.dir>0).sort((a,b)=>a-b);if(t.dir<0)t.stops=STATIONS.map(s=>s.s).sort((a,b)=>b-a)}place(t);continue}
     if(t.state==='dwell'){t.t-=dt;if(t.t<=0){t.state='run';t.stops.shift()}place(t);continue}
