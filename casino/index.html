@@ -29,7 +29,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d0a14;color:#fff;fon
 /* table */
 #table{position:fixed;inset:0;z-index:10;display:none;background:linear-gradient(to bottom,#0006,#0003 40%,#000a 75%,#000d);overflow:hidden}
 #arc{display:none}
-@media (min-aspect-ratio:1/1){#table{left:calc(50% - 260px);right:calc(50% - 260px);box-shadow:0 0 0 100vmax #0006}}
+@media (min-aspect-ratio:1/1){#table{left:calc(50% - 260px);right:calc(50% - 260px);box-shadow:0 0 0 100vmax #0006;overflow:visible}}
 .lbl{position:absolute;left:0;right:0;text-align:center;font:800 13px Inter;letter-spacing:.05em}
 .tot{display:inline-block;background:#000a;border-radius:10px;padding:2px 9px;margin-left:5px;color:#ffd24a;min-width:30px;text-align:center}
 .hand{position:absolute;left:0;right:0;height:96px;display:flex;justify-content:center}
@@ -41,6 +41,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d0a14;color:#fff;fon
 .card.in,.mini.in{animation:deal .28s ease-out}
 @keyframes deal{from{transform:translateY(-140px) rotate(-12deg);opacity:0}to{opacity:1}}
 .seat{position:absolute;top:35.5%;width:112px;text-align:center}
+.seat .av{display:none}.seat .empty{margin-top:0}
 .seat.L{left:4px}.seat.R{right:4px}
 .minis{height:58px;position:relative;display:flex;justify-content:center}
 .mini{width:34px;height:48px;background:#fff;border-radius:5px;color:#111;font:800 14px Inter;padding:2px 4px;box-shadow:0 2px 5px #0008;margin-right:-12px;line-height:1.1;text-align:left;flex:none}
@@ -53,9 +54,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d0a14;color:#fff;fon
 .empty{font:700 11px Inter;color:#fff6;margin-top:70px}
 .gbub{position:absolute;top:calc(35.5% - 34px);background:#000b;border-radius:10px;padding:5px 9px;font:700 11px Inter;white-space:nowrap;opacity:0;transition:opacity .3s}
 #gbubL{left:12px}#gbubR{right:12px}
-#rules{position:absolute;left:0;right:0;top:20%;text-align:center;pointer-events:none}
+#rules{position:absolute;left:0;right:0;top:29%;text-align:center;pointer-events:none}
 #rules b{font:14px Bungee;color:#ffd24a99;display:block}#rules span{font:700 11px Inter;color:#fff8}
-#betBox{position:absolute;left:0;right:0;top:53%;text-align:center}
+#betBox{position:absolute;left:0;right:0;top:62%;text-align:center}
 #betRing{width:124px;height:124px;margin:0 auto;border-radius:50%;border:3px dashed #ffd24a;display:flex;flex-direction:column;align-items:center;justify-content:center}
 #betAmt{font:30px Bungee;color:#ffd24a}#betRing span{font:700 12px Inter;color:#fffa}
 .chipRow{position:absolute;left:0;right:0;bottom:calc(120px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:12px}
@@ -64,9 +65,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d0a14;color:#fff;fon
 .acts{position:absolute;left:14px;right:14px;bottom:calc(28px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .acts button{border-radius:14px;padding:16px 0;text-align:center;font:16px Bungee;border:0;cursor:pointer;color:#fff}
 .acts button:disabled{opacity:.35}
-#wait{position:absolute;left:0;right:0;top:calc(54.5% + 135px);text-align:center;display:none}
-#bubble{position:absolute;left:20px;right:20px;top:calc(54.5% + 170px);background:#0008;border-radius:14px;padding:10px 14px;font:700 14px Inter;opacity:0;transition:opacity .3s}
-#result{position:absolute;left:0;right:0;top:25%;text-align:center;font:30px Bungee;color:#ffd24a;text-shadow:0 0 16px #000,0 3px 0 #000;display:none;pointer-events:none}
+#wait{position:absolute;left:0;right:0;top:calc(60% + 132px);text-align:center;display:none}
+#bubble{position:absolute;left:20px;right:20px;bottom:calc(92px + env(safe-area-inset-bottom));background:#0008;border-radius:14px;padding:10px 14px;font:700 14px Inter;opacity:0;transition:opacity .3s}
+#result{position:absolute;left:0;right:0;top:calc(60% + 118px);text-align:center;font:30px Bungee;color:#ffd24a;text-shadow:0 0 16px #000,0 3px 0 #000;display:none;pointer-events:none}
 #result small{display:block;font:800 16px Inter;color:#fff;margin-top:4px}
 </style>
 </head><body>
@@ -95,14 +96,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d0a14;color:#fff;fon
 <div id="table">
  <svg id="arc" viewBox="0 0 390 844" preserveAspectRatio="none"><path d="M-20 250 Q195 370 410 250" stroke="#ffd24a77" stroke-width="3" fill="none" vector-effect="non-scaling-stroke"/></svg>
  <div class="top"><div class="chips" id="chips2">◉ $1,000</div><button class="btn" id="leave">✕ LEAVE</button></div>
- <div class="lbl" style="top:calc(19% - 4px)">DEALER <span class="tot" id="dTot">–</span></div>
- <div class="hand" id="dHand" style="top:calc(19% + 22px)"></div>
+ <div class="lbl" style="top:24%">DEALER <span class="tot" id="dTot">–</span></div>
+ <div class="hand" id="dHand" style="top:calc(24% + 26px)"></div>
  <div id="rules"><b>BLACKJACK PAYS 3 TO 2</b><span>DEALER STANDS ON 17</span></div>
  <div class="seat L" id="seat0"></div>
  <div class="seat R" id="seat1"></div>
  <div class="gbub" id="gbubL"></div><div class="gbub" id="gbubR"></div>
- <div class="lbl" id="pLbl" style="top:54.5%;display:none">KAY <span class="tot" id="pTot">–</span></div>
- <div class="hand" id="pHand" style="top:calc(54.5% + 28px)"></div>
+ <div class="lbl" id="pLbl" style="top:60%;display:none">KAY <span class="tot" id="pTot">–</span></div>
+ <div class="hand" id="pHand" style="top:calc(60% + 28px)"></div>
  <div id="wait"><span class="st" id="waitTxt"></span></div>
  <div id="betBox"><div id="betRing"><div id="betAmt">$0</div><span>YOUR BET</span></div></div>
  <div id="result"></div>
@@ -310,7 +311,16 @@ function step(dt){
 }
 // seated at the table: camera above and behind Kay, whole table in view (option B, 2026-12-04)
 function stepTable(dt){FIGS.forEach(f=>{if(f.mixer&&f.visible)f.mixer.update(dt)});stepGuests(dt);
- cam.position.set(BJ_TABLE.x,5.4,BJ_TABLE.z+7.2);cam.lookAt(BJ_TABLE.x,.2,BJ_TABLE.z+2.4)}
+ const k=innerWidth>innerHeight?.72:1;// wide screens: closer so the seats spread out
+ cam.position.set(BJ_TABLE.x,.2+5.2*k,BJ_TABLE.z+2.4+4.8*k);cam.lookAt(BJ_TABLE.x,.2,BJ_TABLE.z+2.4-(1-k)*1.6);cam.updateMatrixWorld();
+ // guest name tags and speech bubbles sit just above each 3D guest's head
+ const tb=$('table'),W=tb.clientWidth,Hh=tb.clientHeight,ox=tb.getBoundingClientRect().left;// name tags may sit outside the centered column
+ for(let i=0;i<2;i++){const a=SEAT_A[i],el=$('seat'+i),bb=$(i?'gbubR':'gbubL');
+  const sx=BJ_TABLE.x+Math.sin(a)*3.1,sz=BJ_TABLE.z+Math.cos(a)*3.1;
+  V3.set(sx,0,sz).project(cam);const x=(V3.x+1)/2*innerWidth-ox,y=(1-V3.y)/2*Hh;// under the stool
+  V3.set(sx,1.75,sz).project(cam);const hy=(1-V3.y)/2*Hh;// above the head
+  el.style.left=Math.max(4-ox,Math.min(W+ox-116,x-56))+'px';el.style.right='auto';el.style.top=(y-4)+'px';
+  bb.style.top=(hy-30)+'px';if(i)bb.style.right=Math.max(8-ox,W-x-70)+'px';else bb.style.left=Math.max(8-ox,x-70)+'px'}}
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;if(paused||document.hidden)return;if(tableOpen)stepTable(dt);else step(dt);R.render(scene,cam)}
 requestAnimationFrame(loop);
 
