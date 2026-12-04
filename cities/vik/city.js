@@ -9,7 +9,7 @@ window.CITY={
   tz:'Atlantic/Reykjavik',
   clock:'VÍK',
   lat:63.4188,lon:-19.0055,
-  sky:'sun',                      // 하늘을 실제 해 높이·방위로(엔진 sunAt)
+  sky:'sun',aurora:true,            // aurora: 오로라(엔진 하늘 층, NOAA 실시간 Kp)                      // 하늘을 실제 해 높이·방위로(엔진 sunAt)
   // 광장·공원 없음. 명소는 미니맵 이름표(교회·기둥 바위·해변 모양은 extras.js)
   features:{plaza:false,park:false,landmarks:true},
   bestKey:'vik-best',resumeKey:'vk-resume',
@@ -19,7 +19,8 @@ window.CITY={
   billboards:['VÍK','OPEN','CAFE','WOOL'],
   places:['Reynisfjara beach','the church on the hill','the wool shop','a farm in Reynishverfi','the lava show','the campsite','the gas station','a guesthouse','the black sand beach','the swimming pool'],
   style:{
-    street:'blue',lights:'bar',subway:false,tanks:false,neonCount:0,shopReach:4,peds:14,cars:14,crowdOnly:true,windRain:true,   // 걷는 사람은 crowd 둘레(마을) 길에만, 다른 차 14대
+    street:'blue',lights:'bar',subway:false,tanks:false,neonCount:0,shopReach:4,peds:14,cars:14,crowdOnly:true,windRain:true,windPush:1,   // windPush: 엔진 표준 바람 밀기(엘 찰텐과 같은 돌풍 모델, 2026-12-04 사용자 선택)
+      // 걷는 사람은 crowd 둘레(마을) 길에만, 다른 차 14대
     
     miniPx:.3,                    // 지도가 넓어서(5.2km × 6.5km) 미니맵 원본 그림을 반으로(휴대폰 메모리)
     crowd:{lon:-19.0070,lat:63.4190,r:420},
@@ -41,5 +42,12 @@ window.CITY={
     {n:'REYNISFJALL',lon:-19.0327,lat:63.4359,big:1,mm:'REYNISFJALL'},
     {n:'REYNIS CHURCH',lon:-19.0476,lat:63.41886,big:1,mm:'REYNIS'},
     {n:'LAVA SHOW',lon:-19.01024,lat:63.41841,big:1,mm:'LAVA SHOW'}
+  ],
+  // 전망 자리 C안(2026-12-04 사용자 승인, docs/mockups/vik_viewpoint_c.html). 카메라는 엔진(NATURE_PLAN 11), 주차장·표지판·도장은 extras.js
+  viewpoints:[
+    {n:'REYNISFJARA',lon:-19.04611,lat:63.40463,r:35,dir:140,h:20},
+    {n:'BLACK BEACH',lon:-19.01826,lat:63.41394,r:35,look:[-19.0280,63.4040],h:12},
+    {n:'CHURCH HILL',lon:-19.0030,lat:63.4203,r:35,dir:190,h:22},
+    {n:'RING ROAD 215',lon:-19.0488,lat:63.4546,r:40,dir:168,h:30}
   ]
 };
