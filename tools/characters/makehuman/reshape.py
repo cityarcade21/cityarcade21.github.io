@@ -12,6 +12,9 @@ D = float(os.environ.get('SHOULDER', '0.3'))   # 한쪽 어깨를 안으로 옮�
 INFL = float(os.environ.get('INFL', '0.08'))   # 가슴을 법선 방향으로 부풀리는 거리(0.1m 단위)
 LIFT = float(os.environ.get('LIFT', '0.20'))   # 가슴을 위로 올리는 거리
 LOWER = float(os.environ.get('LOWER', '-0.6'))  # 아래쪽을 더 채우는 비율. 음수면 아래를 덜 채운다(처져 보이지 않게)
+HUG = float(os.environ.get('HUG', '0.8'))      # 가슴 아래 티셔츠를 몸에 붙이는 비율(0~1)
+HUG_Y = float(os.environ.get('HUG_Y', '3.7'))  # 붙이는 높이(가슴 바로 아래)
+RIB_Z = 1.18                                   # 가슴 아래 갈비뼈 앞면 깊이(배 앞면 1.1~1.14에서 어림)
 TUCK = float(os.environ.get('TUCK', '0.9'))    # 아래쪽을 더 들어 올리는 비율
 SPREAD = float(os.environ.get('SPREAD', '0.03'))  # 바깥으로 살짝
 SMOOTH = int(os.environ.get('SMOOTH', '6'))    # 끝 다듬기 횟수
@@ -64,7 +67,8 @@ def vertex_normals_adj(P, F):
 
 def bust(P, F):
     """가슴 모양: 1) 법선 방향으로 부풀려 둥글게(가운데서 밀면 원뿔처럼 뾰족해진다) 2) 올려서 봉긋하게(아래쪽을 더 올린다)
-    3) 아래쪽은 덜 채워 처져 보이지 않게(2026-12-04 사용자: 처진 모양 싫음, 조금 작아도 봉긋하게) 4) 끝을 매끈하게 다듬어 뾰족함을 없앤다. 앞쪽 가슴 자리에만 준다."""
+    3) 아래쪽은 덜 채워 처져 보이지 않게(2026-12-04 사용자: 처진 모양 싫음, 조금 작아도 봉긋하게) 4) 끝을 매끈하게 다듬어 뾰족함을 없앤다.
+    5) 가슴 아래에 티셔츠를 붙인다(사용자 참고 사진: 둥글고 높고 앞으로 나온 모양, 아래가 몸에 붙은 티). 앞쪽 가슴 자리에만 준다."""
     g, G, nb = vertex_normals_adj(P, F)
     Q = np.zeros((len(G), 3)); np.add.at(Q, g, P); Q /= np.bincount(g, minlength=len(G))[:, None]
     fall = np.zeros(len(Q)); tipw = np.zeros(len(Q)); disp = np.zeros_like(Q)
@@ -78,6 +82,11 @@ def bust(P, F):
         disp[:, 0] += np.sign(tx) * SPREAD * f           # 살짝 바깥을 향하게
         fall = np.maximum(fall, f); tipw = np.maximum(tipw, np.exp(-d2 / 0.18) * (Q[:, 2] > 0.6))
     Q = Q + disp
+    if HUG:  # 5) 가슴 아래에서 티셔츠가 갈비뼈 쪽으로 붙게(천막처럼 늘어지지 않게, 둥근 아랫선이 보이게)
+        x, y, z = Q[:, 0], Q[:, 1], Q[:, 2]
+        w = np.exp(-((y - HUG_Y) / 0.32) ** 2) * (1 - ss(1.1, 1.6, np.abs(x))) * (z > 0.6)
+        Q[:, 2] = z - HUG * w * np.clip(z - RIB_Z, 0, None)
+        tipw = np.maximum(tipw, 0.6 * w)               # 접히는 곳도 같이 매끈하게
     for _ in range(SMOOTH):                             # 끝 다듬기(라플라시안), 가슴 끝 근처만
         avg = np.array([Q[list(n)].mean(0) if n else Q[i] for i, n in enumerate(nb)])
         Q = Q + (avg - Q) * (0.5 * tipw)[:, None]
