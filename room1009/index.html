@@ -218,7 +218,7 @@ async function loadKay(){
  let last=0,t0=performance.now();
  const frame=now=>{if(!K.run)return;requestAnimationFrame(frame);if(now-last<16)return;last=now;const t=(now-t0)/1000;
   const br=Math.sin(t*1.7),sw=Math.sin(t*0.45),tk=K.talk>now?Math.sin(t*7)*1.2:0;
-  setPose({legsIn:5,kneeR:12+sw*2,hipRoll:-5+sw*1.5,dx:-0.03,spine:[br*1.1,4+sw*2,2],head:[4+tk+Math.sin(t*0.7)*1.5,-4+Math.sin(t*0.37)*5,5+Math.sin(t*0.29)*3],
+  setPose({legsIn:5,kneeR:12+sw*2,hipRoll:-5+sw*1.5,dx:-0.03,spine:[br*1.1,4+sw*2+(K.hy||0)*0.45,2],head:[4+tk+Math.sin(t*0.7)*1.5,-4+Math.sin(t*0.37)*5+(K.hy||0),5+Math.sin(t*0.29)*3],
    arms:{l:{raise:-32+br*0.8,fwd:6},r:{raise:-32+br*0.8,fwd:6}}});g2.updateWorldMatrix(true,true);cam.position.set(0.55,K.cam.y,K.cam.d);cam.lookAt(0.55,K.cam.ly,0);r.render(sc,cam)};
  K.start=()=>{if(K.run)return;K.run=true;requestAnimationFrame(frame)};K.stop=()=>{K.run=false};
  K.ok=true;
@@ -267,14 +267,20 @@ async function closeDoor(hard){corr.style.visibility=doorL.style.visibility='';
  if(hard){await anim(330,E.in,t=>setDoor(90*(1-t)));setDoor(0);slamSnd();jolt(3);setTimeout(()=>jolt(-2),60)}
  else{await anim(1250,t=>t<.75?E.io(t/.75)*.93:.93+.07*((t-.75)/.25),t=>setDoor(90*(1-t)));setDoor(0);thud()}
  await wait(250);if(K.stop)K.stop()}
-const MID={d:4.7,y:1.0,ly:0.86};
+const MID={d:4.7,y:1.0,ly:0.86};const HY=+((location.search.match(/hy=(-?\d+)/)||[])[1]||-70);
 const camTo=(A,B,t)=>{if(K.cam){K.cam.d=lerp(A.d,B.d,t);K.cam.y=lerp(A.y,B.y,t);K.cam.ly=lerp(A.ly,B.ly,t)}};
 async function spin(idx,bufP){   // "어때?" 하고 한 바퀴 돌며 옷과 몸매를 보여 줌
  const b=await bufP,text=LINES.spin[idx],dur=b?b.duration*1000:1500;
  sub.textContent=text;sub.classList.add('on');K.talk=performance.now()+dur;playBuf(b);
  await anim(1300,E.io,t=>camTo(NEAR,MID,t));
- const r0=K.g?K.g.rotation.y:0;
- if(K.g)await anim(3400,E.io,t=>{K.g.rotation.y=r0+t*2*Math.PI;K.g.position.y=K.g.userData.y0+Math.abs(Math.sin(t*Math.PI*6))*0.008});
+ const r0=K.g?K.g.rotation.y:0,q=location.search;
+ const half=/[?&]half/.test(q)?true:/[?&]full/.test(q)?false:Math.random()<0.5;   // 반은 한 바퀴, 반은 반 바퀴 돌고 어깨 너머로 돌아봄
+ const step=(t,n)=>K.g.position.y=K.g.userData.y0+Math.abs(Math.sin(t*Math.PI*n))*0.008;
+ if(K.g&&!half)await anim(3400,E.io,t=>{K.g.rotation.y=r0+t*2*Math.PI;step(t,6)});
+ if(K.g&&half){const R=135*Math.PI/180;
+  await anim(1900,E.io,t=>{K.g.rotation.y=r0+t*R;step(t,3)});
+  await anim(650,E.io,t=>K.hy=HY*t);await wait(1500);await anim(450,E.io,t=>K.hy=HY*(1-t));
+  await anim(1700,E.io,t=>{K.g.rotation.y=r0+(1-t)*R;step(t,3)});K.hy=0}
  if(K.g){K.g.rotation.y=r0;K.g.position.y=K.g.userData.y0}
  sub.classList.remove('on');await wait(900);
  await anim(1100,E.io,t=>camTo(MID,NEAR,t));await wait(300)}
