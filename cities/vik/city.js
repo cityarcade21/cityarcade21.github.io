@@ -26,7 +26,7 @@ window.CITY={
     say:['Kay: Sneaker waves got them. Heat on.','Kay: Another one who stood too close to the water.'],sayDone:['Kay: Dry and happy. Mostly.','Kay: Five stars, wet seats.'],
     rider:{shirt:0xd8402c,pants:0x2a2a34,hair:0xc8a060}}}},
   places:['Reynisfjara beach','the church on the hill','the wool shop','a farm in Reynishverfi','the lava show','the campsite','the gas station','a guesthouse','the black sand beach','the swimming pool'],
-  style:{
+  style:{offroad:30,
     street:'blue',lights:'bar',subway:false,tanks:false,neonCount:0,shopReach:4,peds:14,cars:14,crowdOnly:true,windRain:true,windPush:1,   // windPush: 엔진 표준 바람 밀기(엘 찰텐과 같은 돌풍 모델, 2026-12-04 사용자 선택)
       // 걷는 사람은 crowd 둘레(마을) 길에만, 다른 차 14대
     

@@ -389,7 +389,7 @@ html.go1 #loading{display:flex!important}html.go1 #title{display:none!important}
 .spP .spC{animation:spPop .16s steps(2) forwards}
 @keyframes spPop{0%{transform:scale(0) translateY(40%)}50%{transform:scale(1.55) translateY(-25%)}75%{transform:scale(.85)}100%{transform:scale(1)}}
 
-.spCur{width:calc(var(--c)*3);height:calc(var(--c)*7 + var(--gp)*6);background:#9dffc8;margin-left:var(--g);animation:spBl .5s steps(1) infinite;opacity:0}
+.spCur{width:calc(var(--c)*3);height:calc(var(--c)*5 + var(--gp)*4);background:#9dffc8;margin-left:var(--g);animation:spBl .5s steps(1) infinite;opacity:0}
 @keyframes spBl{50%{opacity:0}0%{opacity:1}}
 .spL{display:flex;align-items:center;gap:10px;margin-top:60px;font:700 12px/1 monospace;color:#5d8f75;letter-spacing:.15em}
 #spBar{position:relative;width:117px;height:9px;background:repeating-linear-gradient(90deg,#1b3a2b 0 9px,transparent 9px 12px)}
@@ -401,13 +401,13 @@ html.go1 #loading{display:flex!important}html.go1 #title{display:none!important}
 <script>
 (function(){var S=document.getElementById('splash');
  if(/[?&]go=1/.test(location.search)){document.documentElement.classList.add('go1');S.remove();return}   // 도시 바꾸기로 넘어온 경우: 로고 대신 처음부터 출발 로딩 화면을 보인다(첫 화면이 잠깐 비치지 않게)
- var F={E:'11111100001000011110100001000011111',C:'01111100001000010000100001000001111',O:'01110100011000110001100011000101110',N:'10001110011010110011100011000110001',P:'11110100011000111110100001000010000',L:'10000100001000010000100001000011111',R:'11110100011000111110101001001010001',S:'01111100001000001110000010000111110',T:'11111001000010000100001000010000100'};
+ var F={E:'1111110000111101000011111',C:'0111110000100001000001111',O:'0111010001100011000101110',N:'1000111001101011001110001',P:'1111010001111101000010000',L:'1000010000100001000011111',R:'1111010001111101010010010',S:'0111110000011100000111110',T:'1111100100001000010000100'};   // 5×5 정사각형 도트 글자(2026-12-04 사용자 승인 시안 A)
  function word(el,txt,c,gp,g,d0,dt){el.style.setProperty('--c',c+'px');el.style.setProperty('--gp',gp+'px');el.style.setProperty('--g',g+'px');
   txt.split('').forEach(function(ch,k){var b=document.createElement('div');b.className='spC';b.style.animationDelay=(d0+k*dt)+'s';
    b.innerHTML=F[ch].split('').map(function(v){return v==='1'?'<i></i>':'<u></u>'}).join('');el.appendChild(b)});return d0+txt.length*dt}
  var w=Math.min(innerWidth,520),c=Math.max(4,Math.floor((w-48)/53)-1);
  word(document.getElementById('spW'),'ECONOPOLE',c,1,c+1,.25,.16);
- var pc=Math.max(3,Math.round(c*.6)),pP=document.getElementById('spP'),t1=word(pP,'PRESENTS',pc,1,pc+1,1.85,.09);
+ var pc=c*.3,pP=document.getElementById('spP'),t1=word(pP,'PRESENTS',pc,.6,pc+1,1.85,.09);   // PRESENTS는 0.3배(2026-12-04 사용자 승인)
  var cur=document.createElement('div');cur.className='spCur';cur.style.animationDelay=t1+'s';pP.appendChild(cur);
  var t0=performance.now(),frames=-1,done=false;
  function tick(now){if(done)return;var ready=window.__cityReady;if(ready)frames++;
@@ -526,25 +526,26 @@ html.go1 #loading{display:flex!important}html.go1 #title{display:none!important}
 /* 도시 목록은 여기 한 곳(window.CITY_LIST). 새 도시는 cities/<id>/에 city.js·map.js(·extras.js)를 두고 아래에 한 줄만 넣으면 된다.
    id: 폴더 이름, name·country: 도시 고르기 화면 글자, flag: 국기(US·FR·KR·JP·GB·IT·AU·BR·AR·IS·NO, 엔진 FLAGS에 그림), 사진은 img/cities/<id>.jpg(가로 480×270), goal: 목표 금액, test:1 시험판 표시(카드에 BETA), extras:1 cities/<id>/extras.js도 읽기, terrain:1 cities/<id>/terrain.js(땅 높이, window.CITY_TERRAIN)도 읽기,
    lat·lon·tz: 도시 고르기 카드의 날씨·현지 시각(city.js와 같은 값)
-   soon:1 만드는 중(목록에 안 보이고, 주소로 오면 맨해튼을 열고 안내). 여는 주소 url은 맨해튼 '/', 나머지 '/?city=<id>'로 저절로 붙는다
-   주소 끝 ?city=<도시>로 그 도시의 파일을 불러온다(없으면 맨해튼). document.write로 넣어야 아래 엔진 스크립트보다 먼저, 순서대로 읽힌다 */
+   soon:1 만드는 중(목록에 안 보이고, 주소로 오면 맨해튼을 열고 안내). 여는 주소 url은 '/?city=<id>'로 저절로 붙는다(맨해튼 포함). 주소 '/'(도시 없음)는 목록 도시 중 무작위
+   주소 끝 ?city=<도시>로 그 도시의 파일을 불러온다(없으면 무작위, 모르는 이름이면 맨해튼). document.write로 넣어야 아래 엔진 스크립트보다 먼저, 순서대로 읽힌다 */
 (function(){
   const ALL=[
     {id:'manhattan',lat:40.7614,lon:-73.9776,tz:'America/New_York',name:'Manhattan',country:'USA',flag:'US',goal:20000,extras:1},
-    {id:'paris',lat:48.8640,lon:2.3205,tz:'Europe/Paris',name:'Paris',country:'France',flag:'FR',goal:20000,test:1,extras:1},
-    {id:'seoul',lat:37.4979,lon:127.0276,tz:'Asia/Seoul',name:'Seoul',country:'Korea',flag:'KR',goal:20000,test:1,extras:1},
+    {id:'paris',lat:48.8640,lon:2.3205,tz:'Europe/Paris',name:'Paris',country:'France',flag:'FR',goal:20000,extras:1},
+    {id:'seoul',lat:37.4979,lon:127.0276,tz:'Asia/Seoul',name:'Seoul',country:'Korea',flag:'KR',goal:20000,extras:1},
     {id:'patagonia',lat:-49.3305,lon:-72.8878,tz:'America/Argentina/Rio_Gallegos',terrain:1,name:'Patagonia',country:'Argentina',flag:'AR',goal:20000,test:1,extras:1},
     {id:'vik',lat:63.4188,lon:-19.0055,tz:'Atlantic/Reykjavik',name:'Vík',country:'Iceland',flag:'IS',goal:20000,test:1,extras:1,terrain:1},
     {id:'lofoten',lat:67.933,lon:13.089,tz:'Europe/Oslo',name:'Lofoten',country:'Norway',flag:'NO',goal:20000,test:1,extras:1},
     {id:'valley',lat:37.03,lon:-110.11,tz:'America/Denver',name:'Valley Road',country:'USA',flag:'US',goal:20000,test:1,extras:1,terrain:1}];   // 모뉴먼트 밸리 시험판(docs/cities/valley.md). 2026-12-04 사용자 선택으로 도시 고르기에 노출(BETA), 카드 사진 img/cities/valley.jpg
-  ALL.forEach(c=>{c.url=c.id==='manhattan'?'/':'/?city='+c.id});
+  ALL.forEach(c=>{c.url='/?city='+c.id});   // 맨해튼도 ?city=manhattan(주소 '/'는 무작위 도시라서)
   window.CITY_LIST=ALL.filter(c=>!c.soon&&!c.hide);   // hide:1 = 도시 고르기 목록에서만 빼고 ?city=로는 열림(시험판, 2026-12-04 모뉴먼트 밸리 요청)
   let C=ALL[0];
   try{const q=(new URLSearchParams(location.search).get('city')||'').toLowerCase().replace(/[^a-z0-9-]/g,''),f=ALL.find(c=>c.id===q);
-    if(f&&!f.soon)C=f;
+    if(!q){const L=window.CITY_LIST;C=L[Math.floor(Math.random()*L.length)]||C}   // 주소에 도시가 없으면 보이는 도시 중 무작위로 배경(2026-12-04 사용자 요청)
+    else if(f&&!f.soon)C=f;
     else if(f)window.CITY_NOTE=f.name+' is coming soon. Opening Manhattan for now.'}catch(e){}
   const id=C.id;window.CITY_ID=id;window.CITY_DIR='cities/'+id+'/';
-  document.write('<script src="cities/'+id+'/city.js?v=46"><\/script><script src="cities/'+id+'/map.js?v=35"><\/script>'+(C.terrain?'<script src="cities/'+id+'/terrain.js?v=2"><\/script>':'')+(C.extras?'<script src="cities/'+id+'/extras.js?v=20"><\/script>':''));   // extras.js: 도시 전용 모양·소품(ENGINE_PLAN 6단계)
+  document.write('<script src="cities/'+id+'/city.js?v=48"><\/script><script src="cities/'+id+'/map.js?v=35"><\/script>'+(C.terrain?'<script src="cities/'+id+'/terrain.js?v=2"><\/script>':'')+(C.extras?'<script src="cities/'+id+'/extras.js?v=22"><\/script>':''));   // extras.js: 도시 전용 모양·소품(ENGINE_PLAN 6단계)
 })();
 </script>
 <!--/CITY-LOAD-->
@@ -787,7 +788,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const wrapA=a=>{if(!isFinite(a))return 0;if(a>Math.PI||a<-Math.PI)a-=Math.PI*2*Math.round(a/(Math.PI*2));return a};   // 값이 엉뚱해도 끝없이 돌지 않게
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 /* 도시 설정(cities/<도시>/city.js)으로 시작 화면 글자 채우기 */
-const VERSION='0.109';
+const VERSION='0.114';
 document.title='City Arcade: '+CITY.name;
 if(CITY.intro){const I=CITY.intro,b=$('#cityIntro'),e=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));   // 도시 소개 카드(city.js intro{name,line,items:[{svg,text}]})
   b.innerHTML=`<div class="ciName">${e(I.name||CITY.label)}</div><div class="ciCard">${I.line?`<p>${e(I.line)}</p>`:''}${(I.items||[]).map(it=>`<div class="ciIt">${it.svg||''}<span>${e(it.text)}</span></div>`).join('')}</div>`;b.hidden=false;$('#title').classList.add('hasIntro')}
@@ -1336,11 +1337,11 @@ function landmark(kind,cx,cz,bx0,bz0,bx1,bz1){
 }
 /* ---------- 주요 건물(실제 위치). 미니맵 이름표, 건물 간판, 특별한 모양 ---------- */
 /* 명소 목록은 city.js의 landmarks (ENGINE_PLAN 6단계 일부). 자리는 lon·lat(경위도) 또는 x·z(게임 좌표, m), plaza:1이면 광장 가운데.
-   나머지 값: big(큰 이름표, 건물에 안 붙임) mm(미니맵 짧은 이름) park(공원 안) sign·sub·st·blade·mat(간판과 모양) cathedral·dakota·fountain·ball(특별한 모양) */
+   나머지 값: h(건물 높이 덮어쓰기, m) big(큰 이름표, 건물에 안 붙임) mm(미니맵 짧은 이름) park(공원 안) sign·sub·st·blade·mat(간판과 모양) cathedral·dakota·fountain·ball(특별한 모양) */
 const LANDMARKS=(FEAT.landmarks&&CITY.landmarks||[]).map(o=>{const l=Object.assign({},o);
   if(l.plaza){if(TSQ.none)return null;l.x=TSQ.x;l.z=TSQ.z;delete l.plaza}else if(l.lon!=null){[l.x,l.z]=LL(l.lon,l.lat)}return l}).filter(Boolean);
 for(const lm of LANDMARKS){if(lm.big&&!lm.ball)continue;let best=null;for(const r of [0,6,14,26,40]){best=inBuilding(lm.x,lm.z,r);if(best)break}   // 가장 가까운 건물(윤곽 기준)
-  if(best){lm.b=best;best.lm=lm}}
+  if(best){lm.b=best;best.lm=lm;if(lm.h)best.h=lm.h}}   // lm.h: 명소 건물 높이를 지도 자료 대신 이 값으로(m)
 // 성당 돌벽: 회색 돌 블록과 뾰족한 아치 창 (창은 안쪽 불빛으로 은은하게)
 const stoneMat=(()=>{const W=256,H=384,[a,x]=cnv(W,H),[b,y]=cnv(W,H);x.fillStyle='#7d7680';x.fillRect(0,0,W,H);y.fillStyle='#000';y.fillRect(0,0,W,H);
   for(let r=0;r<H;r+=12){x.fillStyle='rgba(0,0,0,.18)';x.fillRect(0,r,W,1.5);for(let c=(r/12)%2*16;c<W;c+=32)x.fillRect(c,r,1.5,12)}
@@ -2908,9 +2909,24 @@ function deflect(b,nx,nz,wall){
   return -vn;
 }
 const _cq={d:0,nx:0,nz:0,e:null};
+/* 넓은 갓길(2026-12-04 사용자 선택): style.offroad:m 인 자연 도시는 안 보이는 도로 벽 대신, 내 차가 도로 가장자리에서 m미터까지 자유롭게 달린다.
+   그 너머 14m는 덤불 속처럼 점점 무거워지고, 끝에서는 더 멀어지는 쪽으로만 못 간다(돌아오는 건 자유). 길 밖의 건물·물·높은 땅(1.2m 넘게)은 막는다 */
+const OFFR=STY.offroad?(+STY.offroad||30):0,OFF_Q=OFFR?capHash(segsOf(DEDGES),40,OFFR+40):null;
+const offBlocked=(x,z)=>!!inBuilding(x,z,1.1)||inWater(x,z)||(GND.ok&&GND.h(x,z)>1.2);
+function offroad(b){roadDepth(OFF_Q,b.x,b.z,_cq);const o=_cq.d<-1e8?1e9:RAD-_cq.d;b.off=o;let hit=0;
+  if(o<=0)return 0;   // 도로 위
+  if(offBlocked(b.x,b.z)){const px=b.x-b.vx*curDt,pz=b.z-b.vz*curDt;   // 어느 축 움직임이 막혔는지 보고 그 축만 멈춘다(벽 따라 미끄러짐)
+    if(!offBlocked(px,b.z)){b.x=px;hit=Math.abs(b.vx);b.vx*=-.1}
+    else if(!offBlocked(b.x,pz)){b.z=pz;hit=Math.abs(b.vz);b.vz*=-.1}
+    else{b.x=px;b.z=pz;hit=Math.hypot(b.vx,b.vz);b.vx*=-.1;b.vz*=-.1}
+    b.blocked=.15}
+  const k=(STY.dirt?0:.25)+(o>OFFR?6*Math.min(1,(o-OFFR)/14):0),f=Math.exp(-k*curDt);b.vx*=f;b.vz*=f;   // 풀밭은 조금, 갓길 너머는 덤불처럼 무겁게
+  if(o>OFFR+14&&o<1e8){const vn=b.vx*_cq.nx+b.vz*_cq.nz;if(vn<0){b.vx-=vn*_cq.nx;b.vz-=vn*_cq.nz}}
+  return hit}
 function collideWorld(b){
   let hit=0;const me=b===player;
-  for(let it=0;it<2;it++){   // 차도 띠 밖(보도·건물 쪽)으로 나가려 하면 도로 안으로 밀어 넣는다
+  if(me&&OFFR)hit=offroad(b);   // 자연 도시: 내 차는 길 밖 갓길도 달린다(아래 offroad)
+  else for(let it=0;it<2;it++){   // 차도 띠 밖(보도·건물 쪽)으로 나가려 하면 도로 안으로 밀어 넣는다
     roadDepth(DRIVE_Q,b.x,b.z,_cq);if(_cq.d<-1e8||_cq.d>=RAD)break;
     const p=RAD-_cq.d,nx=_cq.nx,nz=_cq.nz;b.x+=nx*p;b.z+=nz*p;
     if(me)hit=Math.max(hit,deflect(b,nx,nz,1));
@@ -3002,10 +3018,11 @@ const TRAFFIC_TYPES=['sedan','hatch','suv','suv','pickup','coupe','cyber','golf'
 function spawnTraffic(){
   if(BUS&&traffic.filter(o=>o.bus).length<(BUS.n||3)&&Math.random()<.2){   // 2층버스: 도시마다 3대까지
     const c=makeBig('bus',()=>buildBus(BUS)),t=body(c.g,c.parts);t.bus=1;t.half=4.6;t.k=Math.floor(Math.random()*6);t.cruise=rf(7,10);t.v=t.cruise;t.stop=0;placeTraffic(t,true);traffic.push(t);return}
-  const taxi=Math.random()<.42,type=taxi?'sedan':pick(TRAFFIC_TYPES,Math.random);
+  const taxi=Math.random()<.42;let type=taxi?'sedan':pick(TRAFFIC_TYPES,Math.random);
+  if(type==='cyber'&&(Math.random()<.6||traffic.some(o=>o.cyber)))type='suv';   // 사이버트럭은 드물게, 한 번에 한 대만(2026-12-04 사용자 요청)
   const c=type==='cyber'?makeBig('cyber',buildCyber):makeCar(taxi?0xf6c21c:type==='golf'?0xf4f1ea:pick(TRAFFIC_COLORS,Math.random),'traffic',type);
   if(taxi){const sg=new THREE.Mesh(new THREE.BoxGeometry(.5,.16,.22),new THREE.MeshBasicMaterial({color:0xfff2b0}));sg.position.set(0,1.6,-.2);c.parts.inner.add(sg)}
-  const t=body(c.g,c.parts);t.k=Math.floor(Math.random()*6);t.cruise=rf(9,14);t.v=t.cruise;t.stop=0;if(type==='cyber')t.half=1.6;
+  const t=body(c.g,c.parts);t.k=Math.floor(Math.random()*6);t.cruise=rf(9,14);t.v=t.cruise;t.stop=0;if(type==='cyber'){t.half=1.6;t.cyber=1}
   placeTraffic(t,true);traffic.push(t);
 }
 function trafficLogical(t){const e=t.e,p=edgeAt(e,t.dir>0?t.s:e.len-t.s),fx=p.dx*t.dir,fz=p.dz*t.dir,o=laneOff(e,t.k);
@@ -3156,7 +3173,7 @@ function bigWheels(inner,parts,zs,r,W,tireM,hubM){
     if(i===0)parts.wf=a;else if(i===zs.length-1)parts.wr=a})}
 function buildCyber(){
   const g=new THREE.Group(),inner=new THREE.Group();g.add(inner);const parts={inner};
-  const W=2.02,steel=new THREE.MeshPhongMaterial({color:0xb4b8be,specular:0xffffff,shininess:70,flatShading:true}),
+  const W=2.02,steel=new THREE.MeshPhongMaterial({color:0xa8acb2,emissive:0x34373c,specular:0x9a9a9a,shininess:50,flatShading:true})   /* 밤 네온에 물들지 않고 늘 회색으로 보이게 스스로 조금 밝힘(2026-12-04 사용자 요청) */,
     glass=new THREE.MeshPhongMaterial({color:0x0c0f16,specular:0x8899bb,shininess:120,side:THREE.DoubleSide}),
     dark=new THREE.MeshLambertMaterial({color:0x1a1b1f,side:THREE.DoubleSide}),lamp=new THREE.MeshBasicMaterial({color:0xf4f8ff}),red=new THREE.MeshBasicMaterial({color:0xff1a2a});
   const sh=new THREE.Mesh(G.shadow,M.shadow);sh.position.y=.04;sh.scale.set(1,1,1.25);sh.renderOrder=1;g.add(sh);
@@ -4270,7 +4287,9 @@ function boot(data){
    const AT=(new URLSearchParams(location.search).get('at')||'').split(',').map(Number),hasAT=AT.length===2&&AT.every(isFinite),SP=hasAT?{lon:AT[0],lat:AT[1]}:CITY.start;let e7=null;
    if(SP){const [sx,sz]=LL(SP.lon,SP.lat);let best=1e18;for(const e of DEDGES){if(e.len<=30||(!hasAT&&SP.street&&e.name!==SP.street))continue;const q=edgeAt(e,e.len/2),d=Math.hypot(q.x-sx,q.z-sz);if(d<best){best=d;e7=e}}}
    if(!e7)e7=DEDGES.filter(e=>e.name==='7 AVE').sort((a,b)=>Math.abs(edgeAt(a,a.len/2).z-(TSQ.z0-120))-Math.abs(edgeAt(b,b.len/2).z-(TSQ.z0-120)))[0]||DEDGES[0];   // 타임스스퀘어 북쪽 7번가, 남쪽(타임스스퀘어)을 보고
-   const p=edgeAt(e7,e7.len/2);placeOnEdge(player,e7,p.dz>0?1:-1,e7.len/2);player.vx=player.vz=0}
+   const p=edgeAt(e7,e7.len/2);let dir=p.dz>0?1:-1;
+   if(!hasAT&&SP&&SP.face){const [fx,fz]=LL(SP.face.lon,SP.face.lat);dir=((fx-p.x)*p.dx+(fz-p.z)*p.dz)>0?1:-1}   // city.js start.face{lon,lat}: 그 자리를 바라보고 시작(파리: 개선문)
+   placeOnEdge(player,e7,dir,e7.len/2);player.vx=player.vz=0}
   syncMesh(player,true);
   for(let k=0;k<(STY.cars??44);k++)spawnTraffic();   // 다른 차 수: style.cars (엘 찰텐처럼 작은 마을은 적게)
   setupStalls();initPeds();

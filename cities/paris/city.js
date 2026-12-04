@@ -27,7 +27,7 @@ window.CITY={
   billboards:['PARIS','CAFÉ','LIVE','CINÉMA','JAZZ','TAXI','24H','MÉTRO'],
   places:['the Marais','a Saint-Germain café','the Left Bank','Rue de Rivoli','Les Halles','a Montmartre studio','the Latin Quarter','Place Vendôme'],
   // 시작 자리: 이 경위도에서 가장 가까운 이 이름의 차도(샹젤리제, 개선문 쪽). 시험용 주소 ?at=경도,위도로 바꿀 수 있다
-  start:{lon:2.2990,lat:48.8724,street:'Avenue des Champs Élysées'},
+  start:{lon:2.2990,lat:48.8724,street:'Avenue des Champs Élysées',face:{lon:2.29502,lat:48.87378}},   // 개선문을 바라보고 시작(2026-12-04 사용자 요청)
   // 시작 화면 카메라가 도는 중심 [경도, 위도] (개선문)
   titleCam:[2.29502,48.87378],
   // 명소(미니맵 이름표). lon·lat은 경위도. 값의 뜻은 index.html의 LANDMARKS 설명
