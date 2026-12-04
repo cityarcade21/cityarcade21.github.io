@@ -2647,7 +2647,7 @@ function carGeo(kind,type){
         B.grid(mi,P,col)},
       disc(mi,x,y,rx,ry,off,col){const P=[];for(let k=0;k<=14;k++){const a=k/14*Math.PI*2;P.push([.02,.55,1].map(r=>{const px=x+rx*r*Math.cos(a),py=y+ry*r*Math.sin(a);return [px,py,fz(px,py)+sg*off]}))}B.grid(mi,P,col)}}};
   const GF=T.golfLine?face(CL,.1,.42):null,GR=T.golfLine?face(-CL,.07,.36):null;
-  const GT={top:.876,bot:.7,x0:.3,kx:.5,inUp:.1,z0:1.98,sideUp:.07,lx:.455,ly:.775,lw:.017,dk:[.42,.03,.07]};   // 골프 뒷등 치수(m): 위·아래 높이, 안쪽 끝 x, 꺾이는 x, 안쪽 끝 들림, 옆 등 앞 끝 z, L자 빛줄 자리·굵기
+  const GT={top:.876,bot:.7,x0:.3,kx:.5,inUp:.1,z0:1.98,sideUp:.07,lx:.455,ly:.772,lw:.03,dk:[.42,.03,.07]};   // 골프 뒷등 치수(m): 위·아래 높이, 안쪽 끝 x, 꺾이는 x, 안쪽 끝 들림, 옆 등 앞 끝 z, L자 빛줄 자리·굵기
   // 바닥 (바퀴 홈 안쪽이 비쳐 보이지 않게)
   B.geo(1,new THREE.BoxGeometry(1.5,.34,4.1),mat(0,.48+L,0),C.trim);
   // 창: 검은 테두리 위에 유리
