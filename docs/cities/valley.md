@@ -25,6 +25,8 @@
 
 ## 배포
 
+- 0.120(2026-12-04): 표지판 글자판·덤불 색·먼지 회오리·코요테 달아나는 방향·밤 말. 실제 주소 ?city=valley&hour=11에서 길 오른쪽 녹색 판 "KAYENTA 31 / GAS 13 MI" 확인(모뉴먼트 밸리 세션), 밤 말 눈빛은 배포 세션 확인. 차도가 바닥 무늬로 보이던 것은 어려운 일 세션이 엔진 genGround를 600m 칸으로 나눠 고침(claude/valley-road-fix 794e2ad, 배포 요청됨)
+
 - 0.115(2026-12-04): 도시 고르기 노출 배포. 모뉴먼트 밸리 세션이 실제 주소에서 확인: 카드 7장 중 마지막 VALLEY ROAD(BETA, 사진, 현지 시각·날씨) → 카드 누르고 GO → ?city=valley로 출발, FUEL·GAS 12 mi, 페이지 오류 0. 날씨(Open-Meteo)가 연속 시험으로 429(요청 너무 많음)를 한 번 냈다(게임은 계속 돔, 시험 때문)
 
 - 도시 고르기 노출(2026-12-04 사용자 선택): hide:1을 빼서 BETA 카드로 보인다. 카드 사진 img/cities/valley.jpg = 후보 10장 중 10번(US-163 곧은 길 끝 바위산, BenFrantzDale, CC BY-SA 3.0, 출처 img/cities/CREDITS.md, 시안 docs/mockups/valley_card_photos.html)
