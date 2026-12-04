@@ -31,6 +31,8 @@ const INIT=`(()=>{const rn=performance.now.bind(performance),rr=window.requestAn
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 for(const s of CFG.scenes){if(ONLY&&ONLY!==s.name)continue;const dir=path.join(OUT,s.name);fs.rmSync(dir,{recursive:true,force:true});fs.mkdirSync(dir,{recursive:true});
   const ctx=await b.newContext({viewport:{width:432,height:768},deviceScaleFactor:2.5,isMobile:true,hasTouch:true});await ctx.addInitScript(INIT);
+  // titleCam:[경도,위도] 첫 화면 카메라가 도는 가운데를 찍을 때만 바꿈(게임 파일은 그대로. 도시 설정 window.CITY가 들어올 때 값만 덮음)
+  if(s.titleCam)await ctx.addInitScript(tc=>{let c;Object.defineProperty(window,'CITY',{configurable:true,get(){return c},set(v){if(v&&typeof v==='object')v.titleCam=tc;c=v}})},s.titleCam);
   const p=await ctx.newPage();p.on('pageerror',e=>console.log('ERR',s.name,e.message));await p.route(/open-meteo|fonts\./,r=>r.abort());
   await p.goto(HOST+'?city='+(s.city||CFG.city||CITY)+'&'+s.q);await p.waitForFunction(()=>window.__cityReady&&document.getElementById('start'),null,{timeout:90000});await p.waitForTimeout(2500);
   let css='#toast,#touch{display:none!important}'+(s.hud?'':'#hud{display:none!important}');
