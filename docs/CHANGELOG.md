@@ -274,3 +274,4 @@
 - (0.128) 방콕(수쿰윗 나나~아속) 시험판 추가(숨김): 고가철도·전철, 네온, 태국 글자 간판, 툭툭·두 색 택시·오토바이 무리, 노점 골목, 젖은 길 반사. 엔진 교통 훅 CX.spawnTraffic·t.lo 추가(docs/cities/bangkok.md)
 - (0.129) 방콕 도시 고르기에 BETA로 보이기(카드 사진 후보 1번, 태국 국기 추가)
 - 카지노 새로 만듦: /casino/ (3D 카지노 걷기 + 블랙잭, 칩 따로 저장 ca-casino, 다 잃으면 하루 한 번 $1,000, 사용자 승인 시안 docs/mockups/casino.html). docs/casino.md
+- 카지노 AI 손님: 로비에 손님 8명(걷기·슬롯·말풍선), 블랙잭 3자리(왼쪽·Kay·오른쪽), 손님 차례 진행과 자리별 결과(사용자 승인 시안 docs/mockups/casino_multi.html)
