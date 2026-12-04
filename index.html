@@ -1777,8 +1777,9 @@ function stepFuel(dt){const F=FUEL,P=player,sp=Math.hypot(P.vx,P.vz),R=F.cfg.ran
   if(F.cfg.auto){const r=fuelRing,q=Math.round(F.v),st=(F.fill?'f':F.v<20?'l':'n');if(r.el&&(q!==r.q||st!==r.s)){r.q=q;r.s=st;r.fg.setAttribute('stroke-dasharray',(144.5*q/100).toFixed(1)+' 145');r.el.classList.toggle('low',st==='l');r.el.classList.toggle('fill',st==='f');r.sm.textContent=F.fill?'FUELING':q+'%'}}
   if((F.saveT-=dt)<=0){F.saveT=3;try{localStorage.setItem(F.key,JSON.stringify({v:F.v,w:FC.water}))}catch(e){}}}
 const fuelRing={el:null};if(FUEL&&FUEL.cfg.auto){fuelRing.el=$('#fuelRing');fuelRing.el.hidden=false;fuelRing.fg=fuelRing.el.querySelector('.fg');fuelRing.sm=fuelRing.el.querySelector('small')}
-function fuelMini(ctx,P2,C){for(const s of fuelStations()){let [x,y]=P2(s.x,s.z);const dx=x-C,dy=y-C,dd=Math.hypot(dx,dy);
-  if(dd>C-12){if(FUEL.v>=25)continue;x=C+dx/dd*(C-14);y=C+dy/dd*(C-14)}
+function fuelMini(ctx,P2,C){const far=FUEL.v<25?fuelStations().map(s=>[s,Math.hypot(s.x-act.x,s.z-act.z)]).sort((a,b)=>a[1]-b[1]).slice(0,2).map(a=>a[0]):[];   // 범위 밖은 가장 가까운 둘만 가장자리에(2026-12-04)
+  for(const s of fuelStations()){let [x,y]=P2(s.x,s.z);const dx=x-C,dy=y-C,dd=Math.hypot(dx,dy);
+  if(dd>C-12){if(!far.includes(s))continue;x=C+dx/dd*(C-14);y=C+dy/dd*(C-14)}
   ctx.fillStyle=FUEL.v<25?'#ff5a4a':'#ffb347';ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x,y,11,0,7);ctx.fill();ctx.stroke();
   ctx.fillStyle='#1a1a1a';ctx.fillRect(x-4.5,y-5.5,6,11);ctx.fillStyle='#fff';ctx.fillRect(x-3.3,y-4,3.6,3);ctx.strokeStyle='#1a1a1a';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(x+1.5,y-3);ctx.lineTo(x+4.5,y-1);ctx.lineTo(x+4.5,y+4);ctx.stroke()}}
 /* 연료 카드(2026-12-04 사용자 승인: 시안 4 A안+B안, docs/mockups/nature_requests.html)
@@ -3472,7 +3473,7 @@ const MTYPE={
      cargo:['a tired hiker',...],places:['Laguna Torre trailhead',...],pick:['Hiker aboard','Drive them to {place}'],done:'Dropped off',pay:1.2(보상 배율),say:{line:'pg_hiker',i:[0,1]}(케이 대사, 글자 하나나 목록도 됨)}}}
    base의 움직임(거리·시간·보상 식)은 그대로 쓰고 글자·색·화물·장소·보상 배율만 바꾼다
    base:'ride'(손님 태우기, 2026-12-04 엘 찰텐 요청): from:[[경도,위도,'이름'],...] 길가에 손님이 서 있다 → 옆에 차를 세우면 조수석에 탄다 →
-     to:[[경도,위도,'이름'],...]에 세우면 내린다. from·to가 없으면 아무 길가. rider:{shirt,pants,hair}(옷 색, 기본 등산복). 시험 window.__mission */
+     to:[[경도,위도,'이름'],...]에 세우면 내린다. from·to가 없으면 아무 길가. rider:{shirt,pants,hair}(옷 색, 기본 등산복). say=태울 때, sayDone=내릴 때 대사(모든 base 공통). 시험 window.__mission */
 const CM=CITY.missions||{};
 for(const [k,v] of Object.entries(CM.add||{}))MTYPE[k]=Object.assign({tag:k.toUpperCase(),name:k,color:0xffc34d,base:'delivery'},v,{dot:v.dot||'#'+(v.color??0xffc34d).toString(16).padStart(6,'0')});
 for(const k of Object.keys(MTYPE))MTYPE[k].base=MTYPE[k].base||k;
@@ -3525,7 +3526,7 @@ function startMission(){
     toast('The police are onto you','Lose them until every star is gone',line('escape'));sfx('down');
   }
 }
-function finishMission(reward,title,sub){const T=mT(mission);reward=Math.round(reward*(T.pay||1));if(T.done)title=T.done;cash+=reward;toast(title+' +'+fmt(reward),sub||'',line('done'));sfx('cash');newMission()}
+function finishMission(reward,title,sub){const T=mT(mission);reward=Math.round(reward*(T.pay||1));if(T.done)title=T.done;cash+=reward;toast(title+' +'+fmt(reward),sub||'',sayOf(T.sayDone,line('done')));sfx('cash');newMission()}
 function updateMission(dt){
   const m=mission,md=Math.hypot(m.x-act.x,m.z-act.z);
   rideStep(dt);

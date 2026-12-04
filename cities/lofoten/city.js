@@ -15,6 +15,14 @@ window.CITY={
   blurb:'The E10 through Reine and Hamnøy in the Lofoten Islands, live Arctic daylight and weather.',
   credit:'Map data: © OpenStreetMap contributors (ODbL) · Terrain: Copernicus DEM GLO-30 (ESA)',
   billboards:['LOFOTEN','RORBU','KAFFE','FISK','TØRRFISK','REINE'],
+  // 도시별 미션(엔진 missions base:'ride', 2026-12-04 사용자 선택): 기본 넷 + 레이네브링엔 등산객 태워 어촌으로
+  missions:{add:{hiker:{base:'ride',tag:'HIKER PICKUP',name:'Trailhead ride',short:'HIKER',active:'HIKER',color:0x7fd46a,
+    cargo:['a tired hiker','two climbers','a backpacker','a photographer with a tripod'],
+    from:[[13.0790,67.9295,'the Reinebringen trailhead'],[13.1326,67.9461,'Hamnøy bridge']],
+    to:[[13.0888,67.9325,'Reine harbour'],[13.1160,67.9420,'Sakrisøy fish shop'],[13.1326,67.9461,'a rorbu in Hamnøy']],
+    pick:['Hiker aboard','Drive them to {place}'],done:'Dropped off',pay:1.2,
+    say:['Kay: 1,566 steps down. Legs are jelly.','Kay: The view was worth it, they say.'],sayDone:['Kay: Fish soup time.','Kay: Off to a rorbu. Good choice.'],
+    rider:{shirt:0x2c7ae8,pants:0x2a2a2a,hair:0x8a5a30}}}},
   places:['Reine harbour','a rorbu in Hamnøy','Sakrisøy fish shop','the Å fishing village','Moskenes ferry','the Reinebringen trail','a Sakrisøy café','the Hamnøy dock'],
   // 거리 모양: 노르웨이 노란 중앙선, 파란 이름판. 어촌이라 상점·네온·옥상 물탱크·지하철 입구 없음(shopReach 1이면 상점을 안 붙인다)
   style:{street:'blue',centerLine:0xf2c230,neonCount:0,tanks:false,subway:false,shopReach:1,beam:[2.2,40],titleCase:true,
