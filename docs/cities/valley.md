@@ -5,7 +5,7 @@
 - 게임 안 이름 VALLEY ROAD 확정, 주소 id `valley`
 - 장면 시안 `docs/mockups/valley_scenes_v2.html` 승인(글자·연료 칸은 0.106 게임 모양에 맞춰 고침)
 - 바위산은 B+C: 먼 산은 실제 자료 하늘 그림(hz, 높이 2.5배), 이름 있는 바위산 셋(West·East Mitten, Merrick)은 손그림 카드(extras.js)
-- 시험판은 도시 고르기 화면에서 감추고 `?city=valley`로만 연다(도시 목록 `hide:1`. 엔진이 hide를 받기 전까지는 BETA 카드로 보인다. Dev아키텍트 세션에 요청함)
+- 시험판은 처음엔 도시 고르기에서 감췄다가(hide:1, 0.108~0.109) 2026-12-04 사용자 선택으로 노출(BETA)
 
 2026-12-03, 모뉴먼트 밸리 세션. 자연 코스 네 곳 중 하나다. 엔진 공통 계획은 `docs/NATURE_PLAN.md`(브랜치 ccr-1c459944-q1natr)를 따른다. 엔진 기능 요청은 Dev아키텍트 세션에 보낸다.
 
@@ -25,8 +25,10 @@
 
 ## 배포
 
+- 도시 고르기 노출(2026-12-04 사용자 선택): hide:1을 빼서 BETA 카드로 보인다. 카드 사진 img/cities/valley.jpg = 후보 10장 중 10번(US-163 곧은 길 끝 바위산, BenFrantzDale, CC BY-SA 3.0, 출처 img/cities/CREDITS.md, 시안 docs/mockups/valley_card_photos.html)
+
 - 0.108(2026-12-04): 시험판 배포. 도시 고르기에는 안 보이고(hide:1) https://cityarcade21.github.io/?city=valley 로만 열린다. 모뉴먼트 밸리 세션이 실제 주소에서 확인: 목록 6개 도시(valley 없음), valley로 열림, FUEL·GAS 12 mi, 바위산 카드 3, 회전초·트럭 나옴, 콘솔 오류·404 없음
-- Kay 사막 대사(엔진 vr_*, Dev아키텍트 커밋 813b79f)와 그 연결(monument-valley 878624d)은 0.108에 아직 없음. 배포 세션에 요청함
+- 0.109(2026-12-04): Kay 사막 대사(엔진 vr_*)와 연결 배포. 실제 주소 ?city=valley&vfx=1&hour=22에서 'Open range' 알림 아래 "Kay: Horses. Slow down, Kay." 확인, 오류 없음
 
 ## 공통 엔진 기능 연결 (2026-12-04, main 0.106 합친 뒤)
 
