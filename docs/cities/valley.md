@@ -26,7 +26,7 @@
 ## 배포
 
 - 0.108(2026-12-04): 시험판 배포. 도시 고르기에는 안 보이고(hide:1) https://cityarcade21.github.io/?city=valley 로만 열린다. 모뉴먼트 밸리 세션이 실제 주소에서 확인: 목록 6개 도시(valley 없음), valley로 열림, FUEL·GAS 12 mi, 바위산 카드 3, 회전초·트럭 나옴, 콘솔 오류·404 없음
-- Kay 사막 대사(엔진 vr_*, Dev아키텍트 커밋 813b79f)와 그 연결(monument-valley 878624d)은 0.108에 아직 없음. 배포 세션에 요청함
+- 0.109(2026-12-04): Kay 사막 대사(엔진 vr_*)와 연결 배포. 실제 주소 ?city=valley&vfx=1&hour=22에서 'Open range' 알림 아래 "Kay: Horses. Slow down, Kay." 확인, 오류 없음
 
 ## 공통 엔진 기능 연결 (2026-12-04, main 0.106 합친 뒤)
 
