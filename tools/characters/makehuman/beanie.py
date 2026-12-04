@@ -14,6 +14,7 @@ FRONT, BACK = float(os.environ.get('FRONT', '7.79')), float(os.environ.get('BACK
 CROWN = float(os.environ.get('CROWN', '0.05'))   # 정수리 쪽을 살짝 더 띄우는 만큼
 SIDE = float(os.environ.get('SIDE', '0.25'))     # 옆 아래 끝을 올리는 만큼(귀를 덮으면 옆으로 넓어 보여서)
 CONE = float(os.environ.get('CONE', '8'))        # 껍데기를 잴 때 보는 방향 폭(도)
+HAT = os.environ.get('HAT', 'beanie')              # beanie / none(모자 벗기)
 ENV = os.environ.get('ENV', 'body')               # body: 머리 살 기준(갸름) / hair: 머리카락 기준(둥글게)
 HAIR_SLIM = float(os.environ.get('HAIR_SLIM', '0.5'))  # 모자 밑 머리카락 옆 폭을 줄이는 비율(2026-12-04 사용자: 머리가 옆으로 둥글다)
 COLOR = os.environ.get('COLOR', '222226')        # 천 색(16진수). 검정(2026-12-04 사용자 선택), 흰색은 f4f2ee
@@ -41,6 +42,9 @@ def env(d):
 def yedge(t): return (FRONT + BACK) / 2 + (FRONT - BACK) / 2 * np.cos(t) + SIDE * np.sin(t) ** 2  # 옆은 귀 위로 올린다
 
 
+if HAT == 'none':  # 모자 없이: 모자만 빼고 머리카락 옆 폭 줄이기만 한다
+    H['pos'] = hp.tolist(); M['meshes'] = [m for m in M['meshes'] if m['name'] != 'cap']
+    json.dump(M, open(DST, 'w'), separators=(',', ':')); print('no hat'); sys.exit()
 NT, NP = 72, 24; th = np.linspace(-np.pi, np.pi, NT + 1)   # theta 0 = 앞(+z)
 P = np.zeros((NT + 1, NP, 3))
 for i, t in enumerate(th):
