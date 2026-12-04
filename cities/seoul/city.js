@@ -57,7 +57,7 @@ window.CITY={
     {n:'SOUTH TOWER',lon:127.03208,lat:37.49001,mm:'사우스타워'},
     {n:'CENTRAL TOWER',lon:127.02939,lat:37.49531,mm:'센트럴타워'},
     {n:'SEOCHO TOWER',lon:127.02872,lat:37.49438,mm:'서초타워'},
-    {n:'UNDERGROUND MALL',lon:127.02773,lat:37.49799,mm:'지하상가'},
+    {n:'UNDERGROUND MALL',lon:127.02773,lat:37.49799,mm:'지하상가',noMap:1},
     {n:'CORNER PLAZA',lon:127.02856,lat:37.49784,mm:'코너프라자'},
     {n:'IS TOWER',lon:127.02803,lat:37.49862,mm:'이즈타워'}   // big: 가까운 건물에 붙이지 않음(국기원 건물을 빼앗지 않게)
   ]

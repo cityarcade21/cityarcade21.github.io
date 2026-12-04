@@ -3930,7 +3930,8 @@ function drawMini(){
   if(FUEL)fuelMini(mini,P2,C);
   if(CX.mini)CX.mini(mini,P2,C,act);   // 도시 전용 미니맵 표시(파리 메트로 M)
   mini.font='700 19px Arial,sans-serif';mini.textAlign='center';mini.textBaseline='middle';mini.lineJoin='round';   // 주요 건물 이름 (지도는 돌아도 글자는 똑바로)
-  for(const lm of LANDMARKS){if(Z&&!lm.big)continue;const dx=(lm.x-ctr.x)*scale,dz=(lm.z-ctr.z)*scale,x=dx*ct-dz*st,y=dx*st+dz*ct;if(Math.max(Math.abs(x),Math.abs(y))>C-18)continue;
+  for(const lm of LANDMARKS){if(Z&&!lm.big||lm.noMap)continue;   // noMap: 미니맵에 이름 안 씀(near 안내만)
+    const dx=(lm.x-ctr.x)*scale,dz=(lm.z-ctr.z)*scale,x=dx*ct-dz*st,y=dx*st+dz*ct;if(Math.max(Math.abs(x),Math.abs(y))>C-18)continue;
     const t=lm.mm||lm.n;mini.font=(lm.big?'800 22px ':'700 18px ')+(STY.mmFont||'Arial,sans-serif');mini.lineWidth=5;mini.strokeStyle='rgba(10,6,18,.9)';mini.strokeText(t,C+x,C+y);mini.fillStyle=lm.park?'#9dffc8':lm.big?'#ffd23f':'#ffffff';mini.fillText(t,C+x,C+y)}
   if(onFoot)dot(player.x,player.z,'#3ff0ff',7,true);
   if(mission.cps&&mission.phase==='active')for(let k=mission.idx+1;k<mission.cps.length;k++)dot(mission.cps[k][0],mission.cps[k][1],'rgba(255,79,163,.45)',5,false);
