@@ -14,10 +14,11 @@ SLOPE = float(os.environ.get('SLOPE', '0.25'))  # 어깨 끝을 내리는 거리
 WAIST = float(os.environ.get('WAIST', '0.08'))  # 허리 폭 줄이는 비율
 NL = float(os.environ.get('NECK_LEN', '0.2'))   # 목을 늘이는 길이(머리부터 위가 통째로 올라간다)
 NT = float(os.environ.get('NECK_THIN', '0.1'))  # 목 굵기 줄이는 비율
-INFL = float(os.environ.get('INFL', '0.13'))   # 가슴을 법선 방향으로 부풀리는 거리(0.1m 단위)
-LIFT = float(os.environ.get('LIFT', '0.20'))   # 가슴을 위로 올리는 거리
+INFL = float(os.environ.get('INFL', '0'))   # 가슴을 법선 방향으로 부풀리는 거리(0.1m 단위)
+LIFT = float(os.environ.get('LIFT', '0.06'))   # 가슴을 위로 올리는 거리
 LOWER = float(os.environ.get('LOWER', '-0.6'))  # 아래쪽을 더 채우는 비율. 음수면 아래를 덜 채운다(처져 보이지 않게)
-HUG = float(os.environ.get('HUG', '0.8'))      # 가슴 아래 티셔츠를 몸에 붙이는 비율(0~1)
+SHRINK = float(os.environ.get('SHRINK', '0.25'))  # 가슴 크기 줄이는 비율(모양 유지)
+HUG = float(os.environ.get('HUG', '0'))      # 가슴 아래 티셔츠를 몸에 붙이는 비율(0~1)
 HUG_Y = float(os.environ.get('HUG_Y', '3.7'))  # 붙이는 높이(가슴 바로 아래)
 RIB_Z = 1.18                                   # 가슴 아래 갈비뼈 앞면 깊이(배 앞면 1.1~1.14에서 어림)
 TUCK = float(os.environ.get('TUCK', '0.9'))    # 아래쪽을 더 들어 올리는 비율
@@ -104,6 +105,11 @@ def bust(P, F):
         disp[:, 0] += np.sign(tx) * SPREAD * f           # 살짝 바깥을 향하게
         fall = np.maximum(fall, f); tipw = np.maximum(tipw, np.exp(-d2 / 0.18) * (Q[:, 2] > 0.6))
     Q = Q + disp
+    if SHRINK:  # 모양은 그대로 두고 크기만 줄이기: 가슴 밑면(갈비뼈 앞면)에서 튀어나온 만큼을 비율로 줄인다
+        for tx, ty, tz in TIP:      # (법선으로 빼거나 중심으로 당기면 끝이 뾰족해지고 아래에 턱이 졌다)
+            dx, dy = (Q[:, 0] - tx) / 1.0, (Q[:, 1] - ty - LIFT) / 1.1
+            f = np.clip(1 - (dx * dx + dy * dy), 0, 1) ** 1.5 * ss(0.3, 0.9, Q[:, 2])
+            Q[:, 2] = Q[:, 2] - SHRINK * f * np.clip(Q[:, 2] - RIB_Z, 0, None)
     if HUG:  # 5) 가슴 아래에서 티셔츠가 갈비뼈 쪽으로 붙게(천막처럼 늘어지지 않게, 둥근 아랫선이 보이게)
         x, y, z = Q[:, 0], Q[:, 1], Q[:, 2]
         w = np.exp(-((y - HUG_Y) / 0.32) ** 2) * (1 - ss(1.1, 1.6, np.abs(x))) * (z > 0.6)
