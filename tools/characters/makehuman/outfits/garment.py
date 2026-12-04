@@ -165,3 +165,121 @@ def mesh_json(name, pos, uv, idx, W, NB, tex, extra=None, nsmooth=0, nmask=None)
          'order': 0, 'skinIndex': top.ravel().tolist(), 'skinWeight': np.round(tw, 3).ravel().tolist(), 'n': np.round(N, 2).ravel().tolist()}
     if extra: m.update(extra)
     return m
+
+
+# ---------------- 공용: 몸통 통, 소매, 치마 묶음값 (2026-12-04, 오프숄더 니트부터 사용)
+def torso_tube(B, ytop_of_phi, HEM, OFF, FLARE=0.08, C=60, R=50, top=5.95, sec=None, spow=1.15, hem_ease=0.12, extra_r=None, hang_from=None, hang=0.97):
+    """높이마다 몸 단면 볼록 껍질로 원통 옷을 짠다. ytop_of_phi(phi): 앞(0)~등(π) 각도별 윗선 높이.
+    돌려줌: dict(X 격자, ys, RR 반지름표, cz 중심, th, phi, ytop, s, inside(몸 점이 옷 안쪽인지))"""
+    sec = sec or B.section
+    ys = np.arange(HEM - 0.2, top + 0.15, 0.1)
+    th = np.pi + 2 * np.pi * np.arange(C) / C
+    phi = np.abs((th - np.pi) % (2 * np.pi) - np.pi)
+    cz = np.array([np.median(B.section(y)[:, 1]) for y in ys])
+    cz = np.convolve(np.pad(cz, 3, mode='edge'), np.ones(7) / 7, 'valid')
+    RAW = np.array([hull_radius(sec(y), np.array([0, z]), th) for y, z in zip(ys, cz)])
+    RR = np.maximum(smooth_rows(RAW.copy(), 3), RAW)
+    for _ in range(10):
+        S = RR.copy(); S[1:-1] = 0.5 * RR[1:-1] + 0.25 * (RR[2:] + RR[:-2]); RR = np.maximum(S, RAW)
+    if hang_from is not None:   # 넉넉한 옷: 이 높이(가슴)부터 아래로는 천이 늘어져 살을 따라 크게 좁아지지 않는다
+        for i in range(np.searchsorted(ys, hang_from) - 1, -1, -1): RR[i] = np.maximum(RR[i], RR[i + 1] * hang)
+    lo = np.nonzero(ys > 0.2)[0]
+    if len(lo) and ys[0] < 0.8:
+        hipi = np.argmax(RR[(ys > 0.2) & (ys < 2.0)].mean(1)) + lo[0]
+        for i in range(hipi - 1, -1, -1): RR[i] = np.maximum(RR[i], RR[i + 1]) + FLARE * 0.1
+    ytop = np.array([ytop_of_phi(p) for p in phi])
+    s = np.linspace(0, 1, R) ** spow
+    Y = ytop[None, :] + (HEM - ytop[None, :]) * s[:, None]
+    X = np.zeros((R, C, 3))
+    for c in range(C):
+        r = np.interp(Y[:, c], ys, RR[:, c]); z0 = np.interp(Y[:, c], ys, cz)
+        r = r + hem_ease * np.clip((Y[:, c] - (HEM + 1.0)) / -1.0, 0, 1) ** 1.5
+        if extra_r is not None: r = r + extra_r(Y[:, c], phi[c])
+        X[:, c, 0] = np.sin(th[c]) * (r + OFF); X[:, c, 1] = Y[:, c]; X[:, c, 2] = z0 + np.cos(th[c]) * (r + OFF)
+    # 몸 점이 옷 안쪽인지
+    zc = np.interp(B.P[:, 1], ys, cz)
+    ph = np.arctan2(B.P[:, 0], B.P[:, 2] - zc); thn = (ph - np.pi) % (2 * np.pi) / (2 * np.pi) * C
+    rb = np.hypot(B.P[:, 0], B.P[:, 2] - zc)
+    c0 = np.floor(thn).astype(int) % C; c1 = (c0 + 1) % C; fr = thn - np.floor(thn)
+    rg = np.array([(1 - f) * np.interp(y, ys, RR[:, a]) + f * np.interp(y, ys, RR[:, b]) for y, a, b, f in zip(B.P[:, 1], c0, c1, fr)])
+    yt = (1 - fr) * ytop[c0] + fr * ytop[c1]
+    inside = (B.P[:, 1] > HEM + 0.1) & (B.P[:, 1] < yt - 0.2) & (rb < rg + OFF * 0.5)
+    return dict(X=X, ys=ys, RR=RR, cz=cz, th=th, phi=phi, ytop=ytop, s=s, Y=Y, inside=inside)
+
+
+def _plane_pts(B, Fs, p0, n):
+    sd = (B.P - p0) @ n; pts = []
+    for a, b in ((0, 1), (1, 2), (2, 0)):
+        da, db = sd[Fs[:, a]], sd[Fs[:, b]]; ok = da * db <= 0
+        t = da[ok] / np.where(np.abs(da[ok] - db[ok]) < 1e-9, 1, da[ok] - db[ok])
+        pa, pb = B.P[Fs[ok, a]], B.P[Fs[ok, b]]; pts.append(pa + (pb - pa) * t[:, None])
+    return np.concatenate(pts)
+
+
+def sleeve(B, side, t0, t1, off_of_t, CS=28, RS=24):
+    """팔 소매 통. t: 0=어깨(윗팔 시작) 1=팔꿈치 2=손목. off_of_t(t): 살에서 띄울 거리.
+    돌려줌: (격자 X[RS,CS], ts, 소매 안 팔 점 mask)"""
+    ua, la = B.bone('upperarm_' + side), B.bone('lowerarm_' + side)
+    p0, p1, p2 = np.array(ua['head']), np.array(ua['tail']), np.array(la['tail'])
+    def at(t):
+        if t <= 1: return p0 + (p1 - p0) * t, (p1 - p0) / np.linalg.norm(p1 - p0)
+        return p1 + (p2 - p1) * (t - 1), (p2 - p1) / np.linalg.norm(p2 - p1)
+    def axis(t):   # 팔꿈치 둘레에서는 두 방향을 섞는다
+        d1 = (p1 - p0) / np.linalg.norm(p1 - p0); d2 = (p2 - p1) / np.linalg.norm(p2 - p1)
+        w = np.clip((t - 0.85) / 0.3, 0, 1); d = (1 - w) * d1 + w * d2; return d / np.linalg.norm(d)
+    armw = B.bonew(('upperarm_' + side, 'lowerarm_' + side)) > 0.3
+    Fa = B.F[armw[B.F].all(1)]
+    ts = np.linspace(t0, t1, RS); ang = 2 * np.pi * np.arange(CS) / CS
+    rs = []; frames = []
+    ref = np.array([0, 0, 1.0])
+    for t in ts:
+        p, _ = at(t); ax = axis(t)
+        e1 = np.cross(ax, ref); e1 /= np.linalg.norm(e1); e2 = np.cross(ax, e1)
+        q = _plane_pts(B, Fa, p, ax) - p; q2 = np.stack([q @ e1, q @ e2], 1); q2 = q2[np.linalg.norm(q2, axis=1) < 1.1]
+        r = hull_radius(q2, np.zeros(2), ang) if len(q2) > 5 and t > 0.08 else None
+        if r is not None: r = np.where(r < 0.15, np.median(r), r)
+        rs.append(r); frames.append((p, e1, e2))
+    first = next(r for r in rs if r is not None)
+    last = first; X = np.zeros((RS, CS, 3))
+    for i, t in enumerate(ts):
+        r = rs[i] if rs[i] is not None else last; last = r
+        p, e1, e2 = frames[i]
+        rr = smooth_rows(r[None, :].copy(), 2)[0] + off_of_t(t)
+        X[i] = p + np.outer(np.sin(ang) * rr, e1) + np.outer(np.cos(ang) * rr, e2)
+    # 소매 안 팔 점: 뼈 축에서의 위치로
+    d0 = B.P - p0; L1 = np.linalg.norm(p1 - p0); a1 = (p1 - p0) / L1; tt1 = d0 @ a1 / L1
+    d1 = B.P - p1; L2 = np.linalg.norm(p2 - p1); a2 = (p2 - p1) / L2; tt2 = 1 + d1 @ a2 / L2
+    tt = np.where(tt1 <= 1, tt1, tt2)
+    ins = armw & (tt > t0 + 0.06) & (tt < t1 - 0.04)
+    return X, ts, ins
+
+
+def skirt_weights(B, pos, W, keep=None, follow=0.7):
+    """사타구니 아래 천: 두 다리 사이에서 갈라지지 않게(왼→오른 다리 묶음을 x로 부드럽게), 밑단은 허벅지를 더 따름"""
+    sy = np.clip((0.9 - pos[:, 1]) / 0.9, 0, 1)
+    sx = np.clip(0.5 + pos[:, 0] / 1.8, 0, 1); sx = sx * sx * (3 - 2 * sx)
+    if keep is not None: sy[keep] = 0
+    for a_, b_ in (('thigh_l', 'thigh_r'), ('calf_l', 'calf_r')):
+        ia, ib = B.bn.index(a_), B.bn.index(b_); tot = W[:, ia] + W[:, ib]
+        W[:, ia] = (1 - sy) * W[:, ia] + sy * tot * sx; W[:, ib] = (1 - sy) * W[:, ib] + sy * tot * (1 - sx)
+    hh = np.clip((0.3 - pos[:, 1]) / 2.5, 0, follow)
+    if keep is not None: hh[keep] = 0
+    TW = np.zeros_like(W); TW[:, B.bn.index('thigh_l')] = sx; TW[:, B.bn.index('thigh_r')] = 1 - sx
+    W = (1 - hh[:, None]) * W + hh[:, None] * TW
+    m = np.clip((0.6 - pos[:, 1]) / 2.4, 0, 0.5)
+    if keep is not None: m[keep] = 0
+    W = W * (1 - m[:, None]); W[:, B.bn.index('pelvis')] += m
+    return W
+
+
+def near_weights(B, pts, mask, k=8):
+    idx = np.nonzero(mask)[0]; tr = cKDTree(B.P[idx]); d, i = tr.query(pts, k=k)
+    w = 1 / (d + 1e-3) ** 2; w /= w.sum(1)[:, None]
+    return np.einsum('nk,nkb->nb', w, B.D[idx[i]])
+
+
+def combine(parts):
+    P_, U_, F_, C_ = [], [], [], []; base = 0; spans = []
+    for p, u, f, c in parts:
+        P_.append(p); U_.append(u); F_.append(f + base); C_.append(c); spans.append((base, base + len(p))); base += len(p)
+    return np.concatenate(P_), np.concatenate(U_), np.concatenate(F_), np.concatenate(C_), spans
