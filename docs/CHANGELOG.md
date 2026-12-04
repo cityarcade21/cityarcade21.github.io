@@ -210,3 +210,4 @@
 - 2026-12-04 엘 찰텐 릴스 영상 14.4초(docs/reels/patagonia), 손님 내려 줄 때 케이 대사 5줄과 목소리(배포 전, 엔진 sayDone 한 줄 필요)
 - 2026-12-04 엘 찰텐 릴스 다시 만듦: 실제 주행 30fps + 글자 효과·장면 넘김·케이 목소리(docs/reels/patagonia/elchalten_reel.mp4)
 - 릴스 도구를 tools/reels/로 옮겨 도시 공용으로 나눔(capture.js·compose.py·fx.py + cities/patagonia.js·.py). 엘 찰텐 영상은 같은 장면에서 예전 도구와 프레임·소리가 같게 나옴(흔들림·잡음 난수 고정). rv/는 .gitignore
+- 릴스 도시 편 CITY NIGHTS(맨해튼·파리·서울) 15초판·20초판: docs/reels/citynights/citynights_15s.mp4, citynights_20s.mp4. 도구에 장면별 도시·drive(목표 보며 달리기)·판·미리보기 추가
