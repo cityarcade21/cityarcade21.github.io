@@ -168,7 +168,7 @@ def mesh_json(name, pos, uv, idx, W, NB, tex, extra=None, nsmooth=0, nmask=None)
 
 
 # ---------------- 공용: 몸통 통, 소매, 치마 묶음값 (2026-12-04, 오프숄더 니트부터 사용)
-def torso_tube(B, ytop_of_phi, HEM, OFF, FLARE=0.08, C=60, R=50, top=5.95, sec=None, spow=1.15, hem_ease=0.12, extra_r=None, hang_from=None, hang=0.97):
+def torso_tube(B, ytop_of_phi, HEM, OFF, FLARE=0.08, C=60, R=50, top=5.95, sec=None, spow=1.15, hem_ease=0.12, extra_r=None, hang_from=None, hang=0.97, hem_of_phi=None, top_smooth=None):
     """높이마다 몸 단면 볼록 껍질로 원통 옷을 짠다. ytop_of_phi(phi): 앞(0)~등(π) 각도별 윗선 높이.
     돌려줌: dict(X 격자, ys, RR 반지름표, cz 중심, th, phi, ytop, s, inside(몸 점이 옷 안쪽인지))"""
     sec = sec or B.section
@@ -181,6 +181,10 @@ def torso_tube(B, ytop_of_phi, HEM, OFF, FLARE=0.08, C=60, R=50, top=5.95, sec=N
     RR = np.maximum(smooth_rows(RAW.copy(), 3), RAW)
     for _ in range(10):
         S = RR.copy(); S[1:-1] = 0.5 * RR[1:-1] + 0.25 * (RR[2:] + RR[:-2]); RR = np.maximum(S, RAW)
+    if top_smooth:   # (이 높이 위, 횟수): 어깨처럼 단면이 갑자기 좁아지는 곳을 둥글게(살 안으로는 안 들어감)
+        y0, it = top_smooth; k = ys > y0
+        for _ in range(it):
+            S = RR.copy(); S[1:-1] = 0.5 * RR[1:-1] + 0.25 * (RR[2:] + RR[:-2]); RR = np.where(k[:, None], np.maximum(S, RAW), RR)
     if hang_from is not None:   # 넉넉한 옷: 이 높이(가슴)부터 아래로는 천이 늘어져 살을 따라 크게 좁아지지 않는다
         for i in range(np.searchsorted(ys, hang_from) - 1, -1, -1): RR[i] = np.maximum(RR[i], RR[i + 1] * hang)
     lo = np.nonzero(ys > 0.2)[0]
@@ -189,11 +193,12 @@ def torso_tube(B, ytop_of_phi, HEM, OFF, FLARE=0.08, C=60, R=50, top=5.95, sec=N
         for i in range(hipi - 1, -1, -1): RR[i] = np.maximum(RR[i], RR[i + 1]) + FLARE * 0.1
     ytop = np.array([ytop_of_phi(p) for p in phi])
     s = np.linspace(0, 1, R) ** spow
-    Y = ytop[None, :] + (HEM - ytop[None, :]) * s[:, None]
+    hem = np.array([hem_of_phi(p) for p in phi]) if hem_of_phi else np.full(C, HEM)   # 밑단 높이(각도별, 셔츠 둥근 밑단 등)
+    Y = ytop[None, :] + (hem[None, :] - ytop[None, :]) * s[:, None]
     X = np.zeros((R, C, 3))
     for c in range(C):
         r = np.interp(Y[:, c], ys, RR[:, c]); z0 = np.interp(Y[:, c], ys, cz)
-        r = r + hem_ease * np.clip((Y[:, c] - (HEM + 1.0)) / -1.0, 0, 1) ** 1.5
+        r = r + hem_ease * np.clip((Y[:, c] - (hem[c] + 1.0)) / -1.0, 0, 1) ** 1.5
         if extra_r is not None: r = r + extra_r(Y[:, c], phi[c])
         X[:, c, 0] = np.sin(th[c]) * (r + OFF); X[:, c, 1] = Y[:, c]; X[:, c, 2] = z0 + np.cos(th[c]) * (r + OFF)
     # 몸 점이 옷 안쪽인지
@@ -203,8 +208,9 @@ def torso_tube(B, ytop_of_phi, HEM, OFF, FLARE=0.08, C=60, R=50, top=5.95, sec=N
     c0 = np.floor(thn).astype(int) % C; c1 = (c0 + 1) % C; fr = thn - np.floor(thn)
     rg = np.array([(1 - f) * np.interp(y, ys, RR[:, a]) + f * np.interp(y, ys, RR[:, b]) for y, a, b, f in zip(B.P[:, 1], c0, c1, fr)])
     yt = (1 - fr) * ytop[c0] + fr * ytop[c1]
-    inside = (B.P[:, 1] > HEM + 0.1) & (B.P[:, 1] < yt - 0.2) & (rb < rg + OFF * 0.5)
-    return dict(X=X, ys=ys, RR=RR, cz=cz, th=th, phi=phi, ytop=ytop, s=s, Y=Y, inside=inside)
+    hm = (1 - fr) * hem[c0] + fr * hem[c1]
+    inside = (B.P[:, 1] > hm + 0.1) & (B.P[:, 1] < yt - 0.2) & (rb < rg + OFF * 0.5)
+    return dict(hem=hem, X=X, ys=ys, RR=RR, cz=cz, th=th, phi=phi, ytop=ytop, s=s, Y=Y, inside=inside)
 
 
 def _plane_pts(B, Fs, p0, n):
@@ -283,3 +289,13 @@ def combine(parts):
     for p, u, f, c in parts:
         P_.append(p); U_.append(u); F_.append(f + base); C_.append(c); spans.append((base, base + len(p))); base += len(p)
     return np.concatenate(P_), np.concatenate(U_), np.concatenate(F_), np.concatenate(C_), spans
+
+
+def shoulder_section(B, xsh=1.55):
+    """어깨 높이(4.6 위)에서는 팔 살 중 몸 가까운 쪽(|x|<xsh)까지 넣는 단면: 몸통 옷이 어깨 끝을 덮게(가운·셔츠)"""
+    def sec(y):
+        p = B.section(y)
+        if y > 4.6:
+            q = B.section(y, exclude_arms=False); q = q[np.abs(q[:, 0]) < xsh]; p = np.vstack([p, q])
+        return p
+    return sec
