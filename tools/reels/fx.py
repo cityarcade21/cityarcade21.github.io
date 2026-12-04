@@ -42,12 +42,24 @@ def typew(layer,x,y,s,f,fill,t,cps=26,stroke=5,cursor=True):
   if cursor and n<len(s) and int(t*6)%2==0:
     w=d.textlength(sub,font=f);d.rectangle([x+w+4,y+6,x+w+14,y+f.size],fill=fill+(255,))
 
-def kay(layer,s,t,y=1330):
-  # 케이 대사: 노란 기울임, 아래서 살짝 올라오며
+def kay(layer,s,t,y=1330,wrap=False):
+  # 케이 대사: 노란 기울임, 아래서 살짝 올라오며. wrap=True면 길 때 두 줄(글자를 너무 줄이지 않게)
   if t<0:return
   a=int(255*clamp(t*4,0,1));oy=(1-ease(t*3))*30
   f1=F(CHK,50);d=ImageDraw.Draw(layer);x=SAFE[0]+28
   w=d.textlength('Kay: ',font=f1);fs=54
+  if wrap and d.textlength(s,font=FI(46))>SAFE[2]-x-w-30:
+    ws=s.split();best=None
+    for k in range(1,len(ws)):
+      l1,l2=' '.join(ws[:k]),' '.join(ws[k:]);m=max(d.textlength(l1,font=FI(48)),d.textlength(l2,font=FI(48)))
+      if best is None or m<best[0]:best=(m,l1,l2)
+    _,l1,l2=best;fs=48
+    while max(d.textlength(l1,font=FI(fs)),d.textlength(l2,font=FI(fs)))>SAFE[2]-x-w-30 and fs>34:fs-=2
+    tw=w+max(d.textlength(l1,font=FI(fs)),d.textlength(l2,font=FI(fs)));y2=y-fs-8
+    d.rounded_rectangle([x-20,y2+oy-14,x+tw+22,y+oy+fs+22],radius=22,fill=(10,6,24,int(a*.72)))
+    d.text((x,y2+oy+4),'Kay:',font=f1,fill=AMB+(a,))
+    d.text((x+w,y2+oy),l1,font=FI(fs),fill=(255,236,160,a));d.text((x+w,y+oy),l2,font=FI(fs),fill=(255,236,160,a))
+    return
   while d.textlength(s,font=FI(fs))>SAFE[2]-x-w-30 and fs>34:fs-=2
   tw=w+d.textlength(s,font=FI(fs))
   d.rounded_rectangle([x-20,y+oy-14,x+tw+22,y+oy+fs+22],radius=22,fill=(10,6,24,int(a*.72)))   # 읽기 쉽게 어두운 띠

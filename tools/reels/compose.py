@@ -8,7 +8,7 @@ from PIL import Image,ImageChops
 ARG=sys.argv[1] if len(sys.argv)>1 else sys.exit('사용: python3 tools/reels/compose.py <도시>[:판] [출력.mp4] [--preview]')
 CITY,_,VAR=ARG.partition(':')   # 한 설정 파일에 여러 판(VARIANTS)이 있으면 <도시>:<판>
 import fx
-from fx import W,H,FPS,progress
+from fx import W,H,FPS,progress,clamp
 C=importlib.import_module('cities.'+CITY)
 RV=os.environ.get('REEL_FRAMES',os.path.join('rv',CITY));VOX=os.environ.get('REEL_VOX','sfx/kay')
 PREVIEW='--preview' in sys.argv;POS=[a for a in sys.argv[2:] if not a.startswith('--')]
@@ -36,10 +36,16 @@ def hblur(img,amt):
 
 def scene_frames(s):
   out=[];rng=s['frames'];win=s.get('shake')
+  still=s.get('still');kb=s.get('kb',(1.0,1.12,0,0))   # still: 프레임 번호 한 장만 씀(스샷 방식). kb: (처음 확대, 끝 확대, 옆 이동 px, 위아래 이동 px)
+  img0=load(s['dir'],still) if still is not None else None
   for j,i in enumerate(rng):
-    t=j/FPS;base=load(s['dir'],i);base=shake(base,t,win);base=flash(base,t,win)
-    zoom=1+ZOOM*j/len(rng)
-    if zoom>1.001:cw,ch=int(W/zoom),int(H/zoom);base=base.crop(((W-cw)//2,(H-ch)//2,(W-cw)//2+cw,(H-ch)//2+ch)).resize((W,H),Image.BICUBIC)
+    t=j/FPS;base=img0.copy() if img0 else load(s['dir'],i);base=shake(base,t,win);base=flash(base,t,win)
+    u=j/max(1,len(rng)-1)
+    if img0:zoom=kb[0]+(kb[1]-kb[0])*(u*u*(3-2*u));ox=kb[2]*u;oy=kb[3]*u   # 부드럽게 다가감
+    else:zoom=1+ZOOM*j/len(rng);ox=oy=0
+    if zoom>1.001:
+      cw,ch=int(W/zoom),int(H/zoom);x0=int(clamp((W-cw)/2+ox,0,W-cw));y0=int(clamp((H-ch)/2+oy,0,H-ch))
+      base=base.crop((x0,y0,x0+cw,y0+ch)).resize((W,H),Image.BICUBIC)
     L=Image.new('RGBA',(W,H),(0,0,0,0));s['draw'](L,t,j)
     im=base.convert('RGBA');im.alpha_composite(L);out.append(im.convert('RGB'))
   return out
@@ -49,7 +55,7 @@ if PREVIEW:
   shots=[]
   for s in SC:
     for t in s.get('pv',[1.5]):
-      j=int(t*FPS);fs=sorted(os.listdir(os.path.join(RV,s['dir'])));i=min(s['frames'][min(j,len(s['frames'])-1)],len(fs)-1)
+      j=int(t*FPS);fs=sorted(os.listdir(os.path.join(RV,s['dir'])));i=s['still'] if s.get('still') is not None else min(s['frames'][min(j,len(s['frames'])-1)],len(fs)-1)
       base=load(s['dir'],i).convert('RGBA');L=Image.new('RGBA',(W,H),(0,0,0,0));s['draw'](L,t,j);base.alpha_composite(L);shots.append(base.convert('RGB'))
   pw=360;sheet=Image.new('RGB',(pw*len(shots),int(H*pw/W)),(0,0,0))
   for k,im in enumerate(shots):sheet.paste(im.resize((pw,int(H*pw/W)),Image.LANCZOS),(k*pw,0))
