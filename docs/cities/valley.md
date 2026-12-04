@@ -31,7 +31,9 @@
 - terrain.js: `python3 tools/nature/build_nature.py cities/valley --hz-only --ex 2.5 --dem 폴더`(Copernicus GLO-30 자동 받기, 1도 칸 4개 약 160MB). 하늘 먼 산만, 땅은 평평
 - extras.js: 바위산 카드 셋(카메라에서 900m 앞, 실제 방향·올려본각 × 2.5, 시간에 따라 어두워짐, `window.__buttes`), MESA STOP 건물(주유기 지붕·흙벽 가게·GAS·EAT 네온·기둥 간판), 미니맵 아래 FUEL 막대 + `GAS N mi`
 - 확인(2026-12-04, 헤드리스 크롬, 닉네임 ClaudeTest): 오류 없이 뜬다. 사막 바닥·사람 적음·가로등 없음·하늘 먼 산·연료 칸 GAS 3.9 mi 확인. 화면: docs/mockups/valley_trial_times.jpg(해 질 녘·밤·낮), valley_trial_v2.jpg(휴게소 앞, 공원 길)
-- 남은 것: 바위산 카드가 실제 사진만큼 또렷한지 휴대폰에서 확인 필요(먼 거리에선 작음), 미션 거리 jobDist 4가 적당한지, 마을 건물 모양(지금은 엔진 기본 건물), 회전초·트럭 바람·길가 말(시안만), Kay 대사(사막용 대사는 엔진 LINES라 대사 담당에 요청해야 함)
+- 지루함 끊기(2026-12-04, extras.js fxTick, 시안 v2 승인분): 회전초(25~45초마다 50m 앞을 가로질러 굴러감, 부딪히면 사라짐), 맞은편 대형 트럭(40~70초마다, 앞 350m가 차도일 때 맞은편 차로로 시속 90km. 중앙선 쪽 3m 안으로 스치면 바람에 밀리고 +$40), 밤 길가 말 두 마리(20시~5시, 60~100초마다, 길가 10m, 차도엔 안 들어옴). 시험 `?vfx=1`(곧바로 나옴), `window.__vfx`. 화면 docs/mockups/valley_trial_fx.jpg
+- Kay 사막 대사(vr_*)는 엔진 LINES라 Dev아키텍트 세션에 초안과 함께 요청함(2026-12-04). 들어오면 fuel.say·gravelSay·트럭·회전초·말 알림에 연결
+- 남은 것: 바위산 카드가 실제 사진만큼 또렷한지 휴대폰에서 확인 필요(먼 거리에선 작음), 미션 거리 jobDist 4가 적당한지, 마을 건물 모양(지금은 엔진 기본 건물), 하루 낮 화면에서 차도 끝이 모래로 덮여 보인 곳 1군데(시험 화면 가운데, 원인 미확인)
 
 ## 지도 시험판 (`?city=valley`, 작업 브랜치 monument-valley)
 
@@ -51,7 +53,7 @@
 ## 시안
 
 - `docs/mockups/monument_valley.html`: 앞 세션 첫 시안(1안 해 질 녘, 2안 별밤, 3안 외딴 휴게소)
-- `docs/mockups/valley_scenes_v2.html`(+ .png): 고친 세 장면(2026-12-04 승인). 이름 VALLEY ROAD, 지루함 끊는 장치(마주 오는 트럭, 회전초, 녹색 거리 표지판, OPEN RANGE와 길가 말, 먼지 회오리, 라디오). 휴게소 카드·물·견인은 엔진 fuel로 됨, 트럭·회전초·말은 아직
+- `docs/mockups/valley_scenes_v2.html`(+ .png): 고친 세 장면(2026-12-04 승인). 이름 VALLEY ROAD, 지루함 끊는 장치(마주 오는 트럭, 회전초, 녹색 거리 표지판, OPEN RANGE와 길가 말, 먼지 회오리, 라디오). 휴게소 카드·물·견인은 엔진 fuel로, 트럭·회전초·말은 extras.js로 됨. 먼지 회오리·녹색 거리 표지판·라디오는 아직
 - `docs/mockups/valley_buttes.html`(+ .png): 바위산 A 실제 ×1, B 실제 ×3, C 손그림 비교
 
 ## 연료·휴게소
