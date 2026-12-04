@@ -11,7 +11,7 @@ SHIFT=22 DROP=0.22 python3 hairframe.py preview_v2/tmp_rb3.json preview_v2/tmp_r
 CROWN=0.08 python3 crown.py preview_v2/tmp_rb4.json preview_v2/tmp_rb5.json
 EYE=0.9 python3 eyesize.py preview_v2/tmp_rb5.json preview_v2/tmp_rb6.json
 python3 textures_game.py preview_v2/tmp_rb6.json "$O"/
-HOOP_DX=-0.06 python3 earrings.py "$O"/hero_game.json
+HOOP_DX=0.0 python3 earrings.py "$O"/hero_game.json
 MOLE_X=-0.07 python3 mole.py "$O"
 python3 brows.py "$O"
 python3 reweight.py "$O"/hero_game.json   # 손 마디 피부 웨이트 매끄럽게(주먹 홈 줄이기)

@@ -91,7 +91,7 @@ window.teeInside=()=>{if(window.__teeIn)return;window.__teeIn=1;__S.g2.traverse(
       for(const y of [0.1,0.5,0.9]){c.fillStyle='#24090a';c.fillRect(0,h*y-9,w,18);c.fillStyle='rgba(190,150,130,0.35)';for(let x=0;x<w;x+=9){c.fillRect(x,h*y-12,5,1.5);c.fillRect(x,h*y+11,5,1.5)}}
       c.fillStyle='#24090a';c.fillRect(w*0.5-3,0,6,h)});
     const bagM=new T.MeshStandardMaterial({map:bagT,roughness:0.55,metalness:0.05}),dark=new T.MeshStandardMaterial({color:0x0a0a0a,roughness:0.6,metalness:0.6});
-    for(const [x,z,ry] of [[-0.02,-2.3,0.6],[1.22,-3.5,2.2]]){const b=new T.Group();b.position.set(x,0,z);b.rotation.y=ry;const R=0.19,H=1.05,Y=1.5;
+    for(const [x,z,ry] of [[-0.02,-2.3,0.6],[1.85,-4.8,2.2]]){const b=new T.Group();b.position.set(x,0,z);b.rotation.y=ry;const R=0.19,H=1.05,Y=1.5;
       const cyl=new T.Mesh(new T.CylinderGeometry(R,R,H,32,1,true),bagM);cyl.position.y=Y;b.add(cyl);
       for(const sg of [1,-1]){const cap=new T.Mesh(new T.SphereGeometry(R,32,12,0,Math.PI*2,0,Math.PI/2),new T.MeshStandardMaterial({color:0x1c0707,roughness:0.6}));cap.scale.y=0.28*sg;cap.position.y=Y+sg*H/2;b.add(cap)}
       const top=Y+H/2+0.05,ring=top+0.38;for(let k=0;k<4;k++){const a=k*Math.PI/2+0.4,p0=new T.Vector3(Math.cos(a)*R*0.8,top-0.04,Math.sin(a)*R*0.8),p1=new T.Vector3(0,ring,0);const st=new T.Mesh(new T.CylinderGeometry(0.007,0.007,p0.distanceTo(p1),6),dark);st.position.copy(p0).lerp(p1,0.5);st.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),p1.clone().sub(p0).normalize());b.add(st)}
@@ -111,7 +111,7 @@ window.teeInside=()=>{if(window.__teeIn)return;window.__teeIn=1;__S.g2.traverse(
   __S.r.shadowMap.type=m==='gym'?T.PCFShadowMap:T.PCFSoftShadowMap;k.shadow.radius=m==='gym'?5:1;  // 팔이 가슴에 드리우는 그림자 가장자리를 흐리게(각진 조각처럼 보이던 것)
   const hemi=sc.children.find(x=>x.isHemisphereLight);if(m!=='gym'){__gym.visible=false;floor.visible=true;if(hemi)hemi.intensity=0.7;return base(m)}if(hemi)hemi.intensity=0.32;
   teeInside();  __gym.visible=true;floor.visible=false;sc.background=new T.Color(0x020101);sc.fog=new T.Fog(0x020101,7,16);
-  k.color.setHex(0xfff0e0);k.intensity=0.5;k.position.set(2,5,7);pk.color.setHex(0xff3a3a);pk.intensity=1.4;pk.position.set(-0.6,2.0,-1.0);cy.intensity=0;pan.forEach(p=>p.visible=false);
+  k.color.setHex(0xfff0e0);k.intensity=0.5;k.position.set(2,5,7);pk.color.setHex(0xff5a2a);pk.intensity=1.0;pk.position.set(-0.6,2.0,-1.0);cy.intensity=0;pan.forEach(p=>p.visible=false);
   floor.material.color.setHex(0x010101);floor.material.metalness=0;floor.material.roughness=0.9}})();
 // 듀얼 쿼터니언 스키닝 (2026-12-04, 주먹 다듬기 방법 4번): 관절이 많이 꺾일 때 피부가 홀쭉하게 꺼지는 것을 줄이는 계산 방식
 // enableDQS()를 한 번 부르면 피부 계산 셰이더를 바꾸고 다시 만든다. 렌더러 파일(lib/three.min.js)은 건드리지 않는다.
