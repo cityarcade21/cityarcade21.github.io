@@ -2,6 +2,8 @@
 # 1) 굳히기: fight.js bakeHands()가 꺼낸 '주먹 쥔 손' 피부 위치(손 뼈 기준)를 손 점들의 기본 위치로 넣고, 손 뼈 하나에만 묶는다.
 #    그러면 손가락 뼈를 돌리지 않아도 손은 늘 주먹이다(손목·팔은 그대로 움직임). 이미 넣은 모양 보정(palmfill 등)은 손 점에서 뺀다.
 # 2) 다듬기: 주먹 상태 그대로에서 손가락 사이 틈을 좁히고(GAP), 홈·각진 곳을 매끄럽게(SM) 한다. 접은 상태에서 고치므로 방향이 어긋나지 않는다.
+# 3) 2026-12-04 다듬기 3차(기본값): SHIFT=1(손가락을 통째로 옮겨 붙임. 벽을 당기는 GAP은 0으로 끔: 검지-중지 사이에 얇은 날이 남던 원인), SUB=2(굳힌 손 면을 두 번 나눠 16배, 마디 윤곽 둥글게), FADE=0.25(손목 쪽 가장자리 2.5cm는 서서히)
+#    예전 2차 모양으로 만들려면 SHIFT=0 GAP=0.15 SUB=0
 # python3 bakefist.py 모델.json fist_bake.json   환경 변수: WALL=1(손등 마디 피부까지 매끄럽게) NRM=1(면 방향 직접 계산), GAP=0.15(이보다 가까운 이웃 손가락 피부를 붙임, 모델 단위 약 10cm → 1.5cm) PULL=1.0 SM=14(매끄럽게 반복) SMA=0.5. 2026-12-04 비교(약·중·강) 후 강하게
 # fist_bake.json 다시 만들기: palmfill·corrective까지 넣은 모델로 가드 자세(o.yaw=0, 엄지 t3=0.12)에서 fight(...);bakeHands() → 출력의 LOGBAKE 뒤 JSON
 # 굳힌 뒤에는 손가락 뼈를 돌려도 손 모양이 안 바뀐다(fist()의 엄지 t3 등 동작별 값도 효과 없음)
@@ -9,7 +11,8 @@ import json, os, sys
 import numpy as np
 
 WALL = int(os.environ.get('WALL', 1)); NRM = int(os.environ.get('NRM', 1)); THUMB = int(os.environ.get('THUMB', 0)); FOLD = int(os.environ.get('FOLD', 0))  # 1은 2026-12-04 시험에서 관절 안쪽까지 펴서 찢어짐 → 끔
-GAP = float(os.environ.get('GAP', 0.15)); PULL = float(os.environ.get('PULL', 1.0)); SM = int(os.environ.get('SM', 30)); SMA = float(os.environ.get('SMA', 0.5))
+GAP = float(os.environ.get('GAP', 0)); PULL = float(os.environ.get('PULL', 1.0)); SM = int(os.environ.get('SM', 30)); SMA = float(os.environ.get('SMA', 0.5))
+SHIFT = float(os.environ.get('SHIFT', 1)); SUB = int(os.environ.get('SUB', 2)); FADE = float(os.environ.get('FADE', 0.25))   # 손가락 통째로 옮겨 붙이기(0=끔, 1=틈 가운데값만큼), 굳힌 손 면 나누기 횟수(한 번에 면 4배)
 p, bp = sys.argv[1], sys.argv[2]; M = json.load(open(p)); BK = json.load(open(bp))
 names = [b['name'] for b in M['bones']]; H = {b['name']: np.array(b['head']) for b in M['bones']}
 body = [m for m in M['meshes'] if m['name'] == 'body'][0]
@@ -18,6 +21,7 @@ SI = np.array(body['skinIndex']).reshape(-1, 4); SW = np.array(body['skinWeight'
 _, g = np.unique(np.round(X, 4), axis=0, return_inverse=True); g = g.ravel()
 E = np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]); E = np.unique(np.sort(E, 1), axis=0)
 
+baked = np.zeros(len(X), bool)
 for s in 'lr':
     rows = np.array(BK[s]); idx = rows[:, 0].astype(int); loc = rows[:, 1:]
     # 손가락 이름표(원래 가장 많이 묶인 손가락)
@@ -30,6 +34,40 @@ for s in 'lr':
     P = loc.copy(); pos = {v: k for k, v in enumerate(idx)}
     # 같은 위치에 겹친 점은 함께 움직이도록 묶음 번호
     gi = g[idx]
+    # 2-0) 손가락 통째로 옮겨 붙이기(SHIFT): 벽을 늘려 당기면 틈이 넓은 검지-중지 사이에 중지 옆면이 얇은 날처럼 남는다(2026-12-04 확인).
+    #      그래서 먼저 손가락 모양은 그대로 둔 채 중지 쪽으로 옮긴다(검지→중지, 약지→중지, 새끼→약지). 뿌리 마디는 그대로, 2.5cm 밖부터 다 옮김
+    inside = np.zeros(len(X), bool); inside[idx] = True
+    EE = E[inside[E[:, 0]] & inside[E[:, 1]]]
+    a0 = np.array([pos[v] for v in EE[:, 0]]); a1 = np.array([pos[v] for v in EE[:, 1]])
+    if SHIFT > 0:
+        Dv = np.zeros_like(P)
+        Fl = np.vectorize(pos.get)(F[inside[F].all(1)]); nP = np.zeros_like(P); fnP = np.cross(P[Fl[:, 1]] - P[Fl[:, 0]], P[Fl[:, 2]] - P[Fl[:, 0]])
+        for k in range(3): np.add.at(nP, Fl[:, k], fnP)
+        nP /= np.linalg.norm(nP, axis=1, keepdims=True) + 1e-12                                  # 점마다 바깥 방향
+        FN = ('thumb', 'index', 'middle', 'ring', 'pinky'); rw = np.clip((np.linalg.norm(P, axis=1) - 0.45) / 0.35, 0, 1)   # 손목 쪽은 그대로, 마디 쪽으로 갈수록 다 옮김
+        for a, b in ((1, 2), (3, 2), (4, 3)):
+            A = np.where(lab == a)[0]; Bv = np.where(lab == b)[0]; Pb = P[Bv] + Dv[Bv]
+            D = np.linalg.norm(P[A][:, None] - Pb[None], axis=2); j = D.argmin(1); d = D[np.arange(len(A)), j]; vec = Pb[j] - P[A]
+            dv = H[FN[b] + '_01_' + s] - H[FN[a] + '_01_' + s]; dv /= np.linalg.norm(dv)          # 옮기는 방향: 뿌리 마디에서 이웃 뿌리 마디 쪽
+            face = ((vec @ dv) / np.maximum(d, 1e-9) > 0.75) & (d < 0.3) & (nP[A] @ dv > 0.5)    # 이웃 손가락을 마주 보는 벽(바깥 방향이 이웃 쪽인 점만: 반대쪽 벽을 넣으면 손가락 굵기까지 틈으로 재서 납작해진다)
+            val = np.zeros(len(P)); known = np.zeros(len(P), bool); val[A[face]] = vec[face] @ dv; known[A[face]] = True
+            inA = np.zeros(len(P), bool); inA[A] = True; ea = inA[a0] & inA[a1]; b0, b1 = a0[ea], a1[ea]; un = inA & ~known
+            for it in range(80):                                                                 # 벽에서 잰 틈을 그 손가락 둘레 전체로 퍼뜨린다(단면마다 그 자리 틈만큼 옮김)
+                acc = np.zeros(len(P)); deg = np.zeros(len(P))
+                np.add.at(acc, b0, val[b1]); np.add.at(acc, b1, val[b0]); np.add.at(deg, b0, 1); np.add.at(deg, b1, 1)
+                val[un] = (acc / np.maximum(deg, 1))[un]
+            Dv[A] = dv * (val[A] * SHIFT * rw[A])[:, None]
+            print(s, 'shift', FN[a], '->', FN[b], 'wall verts', int(face.sum()), 'gap median', round(float(np.median(val[A[face]])), 3), 'max', round(float(val[A].max()), 3))
+        free = lab < 0                                            # 손가락에 속하지 않는 점은 이웃 평균으로 이어 준다
+        for it in range(60):
+            acc = np.zeros_like(P); deg = np.zeros(len(P))
+            np.add.at(acc, a0, Dv[a1]); np.add.at(acc, a1, Dv[a0]); np.add.at(deg, a0, 1); np.add.at(deg, a1, 1)
+            Dv[free] = (acc / np.maximum(deg, 1)[:, None])[free]
+        Dv[free] *= rw[free][:, None]
+        P += Dv
+        for grp in np.unique(gi):
+            k = np.where(gi == grp)[0]
+            if len(k) > 1: P[k] = P[k].mean(0)
     # 2-1) 틈 좁히기: 이웃 손가락(검지-중지, 중지-약지, 약지-새끼, 엄지-검지)끼리 가까운 피부를 서로 당긴다
     moved = np.zeros_like(P); cnt = np.zeros(len(P))
     for a, b in ((1, 2), (2, 3), (3, 4)) + (((0, 1),) if THUMB else ()):
@@ -48,9 +86,6 @@ for s in 'lr':
         k = np.where(gi == grp)[0]
         if len(k) > 1: P[k] = P[k].mean(0)
     # 2-2) 매끄럽게: 손가락 점만, 이웃 평균(Taubin: 줄어들지 않게 +/- 번갈아)
-    inside = np.zeros(len(X), bool); inside[idx] = True
-    EE = E[inside[E[:, 0]] & inside[E[:, 1]]]
-    a0 = np.array([pos[v] for v in EE[:, 0]]); a1 = np.array([pos[v] for v in EE[:, 1]])
     # 손목에서 멀수록 많이 매끄럽게(손목 이음매는 그대로). WALL=1이면 손가락뿐 아니라 마디 위 손등 피부까지
     rr = np.linalg.norm(P, axis=1)
     mov = np.clip((rr - 0.25) / 0.35, 0, 1) if WALL else (lab >= 0).astype(float)
@@ -91,7 +126,7 @@ for s in 'lr':
             print(s, 'fold round', rnd, 'faces', len(bad), 'verts', len(vs))
     # 굳히기: 손 뼈 기본 자세는 회전이 없으므로 기본 위치 = 손 뼈 머리 + 손 뼈 기준 위치
     X[idx] = H['hand_' + s] + P
-    SI[idx] = [names.index('hand_' + s), 0, 0, 0]; SW[idx] = [1, 0, 0, 0]
+    SI[idx] = [names.index('hand_' + s), 0, 0, 0]; SW[idx] = [1, 0, 0, 0]; baked[idx] = True
     print(s, len(idx), 'verts baked, gap pulled', int((cnt > 0).sum()))
     # 손 점은 모양 보정에서 뺀다(이미 굳힌 모양에 들어 있음)
     for nm in ('palmfill', 'knuckle', 'webfill'):
@@ -99,11 +134,89 @@ for s in 'lr':
         if not mo: continue
         keep = [k for k, v in enumerate(mo['i']) if v not in pos]
         mo['d'] = [mo['d'][3 * k + c] for k in keep for c in range(3)]; mo['i'] = [mo['i'][k] for k in keep]
-if NRM:   # 면 방향(빛 받는 방향)을 직접 계산해 넣는다: 같은 위치에 겹친 점(피부 그림 조각 경계)은 같은 방향으로 → 이음매 선이 안 보이게
+UV = np.array(body['uv'], float)
+def subdivide(X, UV, SI, SW, F, reg, g, NC, edge=None):
+    """굳힌 손 면(reg)을 한 번 나눈다(면 4배, Loop 방식: 새 점과 원래 점을 이웃 가중 평균으로 옮겨 둥글게).
+    g = 같은 위치에 겹친 점 묶음(피부 그림 조각 경계). 범위 가장자리(손목 쪽)는 위치를 그대로 두고, 맞닿은 바깥 면도 함께 갈라 틈이 없게 한다.
+    가장자리에서 FADE(2.5cm)까지는 둥글게 옮기는 양을 서서히 키운다: 한꺼번에 옮기면 손등에 가장자리 선이 생긴다(2026-12-04 확인). edge = 처음 가장자리 점 위치(두 번째부터 넘겨받음)"""
+    Xg = np.zeros((g.max() + 1, 3)); cg = np.zeros(g.max() + 1); np.add.at(Xg, g, X); np.add.at(cg, g, 1); Xg /= np.maximum(cg, 1)[:, None]
+    Fr = F[reg]; Gr = g[Fr]
+    ed = {}                                                       # 묶음 모서리 → 맞은편 점들
+    for t in Gr:
+        for k in range(3):
+            a, b, c = t[k], t[(k + 1) % 3], t[(k + 2) % 3]; ed.setdefault((min(a, b), max(a, b)), []).append(c)
+    outer = set()                                                 # 범위 밖 면과 닿은 모서리
+    for t in g[F[~reg]]:
+        for k in range(3):
+            a, b = t[k], t[(k + 1) % 3]; key = (min(a, b), max(a, b))
+            if key in ed: outer.add(key)
+    fixed = np.zeros(len(Xg), bool); nb = {}
+    for (a, b), opp in ed.items():
+        nb.setdefault(a, set()).add(b); nb.setdefault(b, set()).add(a)
+        if len(opp) != 2 or (a, b) in outer: fixed[a] = fixed[b] = True
+    if edge is None: edge = Xg[fixed]
+    def fade(q):
+        d = np.sqrt(((q[:, None] - edge[None]) ** 2).sum(2)).min(1) if len(edge) else np.full(len(q), 9.0)
+        t = np.clip(d / FADE, 0, 1); return t * t * (3 - 2 * t)
+    newg = {}; Xn = [Xg]; ng = len(Xg); lin = []
+    for (a, b), opp in ed.items():
+        if len(opp) == 2 and (a, b) not in outer: q = 0.375 * (Xg[a] + Xg[b]) + 0.125 * (Xg[opp[0]] + Xg[opp[1]])
+        else: q = 0.5 * (Xg[a] + Xg[b])
+        newg[(a, b)] = ng; ng += 1; Xn.append(q[None]); lin.append(0.5 * (Xg[a] + Xg[b]))
+    Xg2 = np.concatenate(Xn)
+    for v, ns in nb.items():
+        if fixed[v]: continue
+        n = len(ns); beta = 3 / 16 if n == 3 else 3 / (8 * n); Xg2[v] = (1 - n * beta) * Xg[v] + beta * Xg[list(ns)].sum(0)
+    base = np.concatenate([Xg, np.array(lin).reshape(-1, 3)]); Xg2 = base + (Xg2 - base) * fade(base)[:, None]
+    # 실제 점(그림 좌표가 다른 겹친 점은 따로)
+    Xl = list(X); UVl = list(UV); SIl = list(SI); SWl = list(SW); gl = list(g); NCl = list(NC); mid = {}
+    def midv(i, j):
+        key = (min(i, j), max(i, j))
+        if key not in mid:
+            w = {}
+            for v in (i, j):
+                for k in range(4): w[SI[v, k]] = w.get(SI[v, k], 0) + 0.5 * SW[v, k]
+            top = sorted(w.items(), key=lambda t: -t[1])[:4]; tot = sum(x[1] for x in top); top += [(0, 0)] * (4 - len(top))
+            mid[key] = len(Xl); gk = newg[(min(g[i], g[j]), max(g[i], g[j]))]
+            Xl.append(Xg2[gk]); UVl.append((UV[i] + UV[j]) / 2); SIl.append([x[0] for x in top]); SWl.append([x[1] / tot for x in top]); gl.append(gk); NCl.append(NC[i] + NC[j])
+        return mid[key]
+    Fn = []; rn = []
+    for t, r in zip(F, reg):
+        gt = g[t]; sp = [(min(gt[k], gt[(k + 1) % 3]), max(gt[k], gt[(k + 1) % 3])) in newg for k in range(3)]
+        if r: sp = [True] * 3
+        n = sum(sp)
+        if n == 0: Fn.append(t); rn.append(False); continue
+        m = [midv(t[k], t[(k + 1) % 3]) if sp[k] else None for k in range(3)]
+        if n == 3: new = [(t[0], m[0], m[2]), (m[0], t[1], m[1]), (m[2], m[1], t[2]), (m[0], m[1], m[2])]
+        elif n == 1:
+            k = sp.index(True); a, b, c = t[k], t[(k + 1) % 3], t[(k + 2) % 3]; new = [(a, m[k], c), (m[k], b, c)]
+        else:
+            k = sp.index(False); a, b, c = t[(k + 1) % 3], t[(k + 2) % 3], t[k]; mab, mbc = m[(k + 1) % 3], m[(k + 2) % 3]   # 안 갈린 모서리는 c-a
+            new = [(mab, b, mbc), (a, mab, mbc), (a, mbc, c)]
+        Fn += new; rn += [bool(r)] * len(new)
+    X2 = np.array(Xl); g2 = np.array(gl); X2 = Xg2[g2]             # 묶음 위치를 그대로(겹친 점은 같은 자리)
+    NC2 = np.array(NCl); NC2 /= np.linalg.norm(NC2, axis=1, keepdims=True) + 1e-9
+    return X2, np.array(UVl), np.array(SIl), np.array(SWl), np.array(Fn), np.array(rn), g2, NC2, edge
+# 겹친 점 묶음은 굳히기 전 위치로 만든 것(g)을 쓴다. 굳힌 뒤 위치로 묶으면 맞붙인 손가락 벽끼리 잘못 묶여 빛 방향이 섞인다
+gb = g.copy()
+def normals(X, F, gb):
     Nn = np.zeros_like(X); fn = np.cross(X[F[:, 1]] - X[F[:, 0]], X[F[:, 2]] - X[F[:, 0]])
     for k in range(3): np.add.at(Nn, F[:, k], fn)
-    _, gg = np.unique(np.round(X, 4), axis=0, return_inverse=True); gg = gg.ravel()
-    Gs = np.zeros((gg.max() + 1, 3)); np.add.at(Gs, gg, Nn); Nn = Gs[gg]; Nn /= np.linalg.norm(Nn, axis=1, keepdims=True) + 1e-9
+    Gs = np.zeros((gb.max() + 1, 3)); np.add.at(Gs, gb, Nn); Nn = Gs[gb]; return Nn / (np.linalg.norm(Nn, axis=1, keepdims=True) + 1e-9)
+Nn = None
+if SUB:
+    nv0 = len(X); reg = baked[F].all(1); edge = None; NC = normals(X, F, gb)
+    for lv in range(SUB): X, UV, SI, SW, F, reg, gb, NC, edge = subdivide(X, UV, SI, SW, F, reg, gb, NC, edge)
+    print('subdivide x', SUB, ': verts', nv0, '->', len(X), 'tris', len(F))
+    body['uv'] = np.round(UV, 5).tolist(); body['idx'] = F.ravel().astype(int).tolist()
+    # 면 방향: 가장자리 근처(위치를 덜 옮긴 곳)는 나누기 전 방향을 이어받고, 멀어질수록 새 모양에서 계산한 방향으로. 새 모양으로만 계산하면 덜 옮긴 곳의 평평한 면이 삼각형 무늬로 드러난다
+    d = np.full(len(X), 9.0)
+    if len(edge):
+        for k in range(0, len(X), 4000): d[k:k + 4000] = np.sqrt(((X[k:k + 4000, None] - edge[None]) ** 2).sum(2)).min(1)
+    t = np.clip(d / FADE, 0, 1); t = (t * t * (3 - 2 * t))[:, None]
+    Nn = NC * (1 - t) + normals(X, F, gb) * t; Nn /= np.linalg.norm(Nn, axis=1, keepdims=True) + 1e-9
+if NRM or SUB:   # 면 방향(빛 받는 방향)을 직접 계산해 넣는다: 같은 위치에 겹친 점(피부 그림 조각 경계)은 같은 방향으로 → 이음매 선이 안 보이게
+    if Nn is None: Nn = normals(X, F, gb)
     body['n'] = np.round(Nn, 4).ravel().tolist()
-body['pos'] = np.round(X, 5).tolist(); body['skinIndex'] = SI.ravel().astype(int).tolist(); body['skinWeight'] = SW.ravel().tolist()
+body['pos'] = np.round(X, 5).tolist(); body['skinIndex'] = SI.ravel().astype(int).tolist(); body['skinWeight'] = np.round(SW.ravel(), 5).tolist()
 json.dump(M, open(p, 'w'), separators=(',', ':'))
