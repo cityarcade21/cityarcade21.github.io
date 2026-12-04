@@ -188,3 +188,4 @@
 - (0.88) 엔진 땅 높이·먼 산: terrain.js(비크 형식)를 엔진이 읽어 땅 그물을 만들고(XAPI.ground), hz가 있으면 하늘 지평선에 먼 산을 그림. 비크 땅 코드를 엔진으로 옮김(보이는 것은 같음). 공통 도구 tools/nature/build_nature.py(Copernicus 높이 자료). 캐시 city.js v=35·extras.js v=12
 - (0.89) 엔진: 도시별 미션 종류(city.js missions: use·add, 기본 움직임 delivery·walk·race·escape에 글자·색·화물·장소·보상 배율·대사만 바꿈). 미션 자리를 범위 안에서 못 찾으면 범위에 가장 가까운 자리(넓은 지도에서 17km 떨어지던 문제), style.jobDist(미션 거리 배율). 캐시 city.js v=36·extras.js v=13
 - (0.90) 엔진 시험 주소 ?aurora=1(오로라 강제)·?aurora=0(끔), 로포텐과 같은 이름
+- 사용량 줄이기(2026-12-04, 사용자 요청): 인수인계 문서를 72KB에서 8KB로 줄이고 주제별 문서(decisions, game, engine, cities/<도시>, tools)로 원문 그대로 나눔. index.html 목차 docs/CODEMAP.md, 지도·three.js 읽기 금지(.claude/settings.json), CLAUDE.md에 사용량 아끼기 규칙. 게임 코드는 바뀌지 않음
