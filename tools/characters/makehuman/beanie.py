@@ -12,6 +12,7 @@ CUFF = float(os.environ.get('CUFF', '0.0'))     # 접은 단이 더 두꺼운 �
 CUFF_H = float(os.environ.get('CUFF_H', '0.25')) # 접은 단(니트) 또는 밑단(천) 높이
 FRONT, BACK = float(os.environ.get('FRONT', '7.79')), float(os.environ.get('BACK', '7.30'))  # 모자 아래 끝 높이(이마, 뒤통수)
 CROWN = float(os.environ.get('CROWN', '0.05'))   # 정수리 쪽을 살짝 더 띄우는 만큼
+COLOR = os.environ.get('COLOR', '222226')        # 천 색(16진수). 검정(2026-12-04 사용자 선택), 흰색은 f4f2ee
 TEX = os.environ.get('TEX', 'jersey')              # jersey: 얇은 면 천(기본, 2026-12-04 사용자: 두꺼운 털모자 말고 얇은 천 비니) / knit: 니트
 
 M = json.load(open(SRC)); g = lambda n: next(p for p in M['meshes'] if p['name'] == n)
@@ -80,7 +81,8 @@ else:
     hem = np.exp(-((v - 0.3) / 0.006) ** 2) * 16 + np.exp(-((v - 0.0) / 0.03) ** 2) * 10
     stitch = (np.exp(-((v - 0.27) / 0.003) ** 2) * ((x * 160) % 1 < 0.55)[None, :]) * 14
     img = np.clip(244 - seam - hem - stitch + 0 * x[None, :], 0, 255)
-rgb = np.stack([img, img * 0.995, img * 0.98], -1).astype(np.uint8)
+col = np.array([int(COLOR[i:i+2], 16) for i in (0, 2, 4)], float)  # 천 색. 흰 그림의 밝기를 색에 곱한다
+rgb = np.clip((img / 244)[..., None] * col, 0, 255).astype(np.uint8)
 im = Image.fromarray(rgb).filter(ImageFilter.GaussianBlur(0.6))
 noise = (np.random.default_rng(7).normal(0, 3 if TEX == 'knit' else 1.5, (W, W))).astype(np.int16)
 im = Image.fromarray(np.clip(np.asarray(im).astype(np.int16) + noise[..., None], 0, 255).astype(np.uint8))
