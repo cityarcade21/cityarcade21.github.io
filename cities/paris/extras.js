@@ -22,8 +22,8 @@ CX.drawSign=(ax,name,ox,oy)=>{ax.fillStyle='#2b4a38';ax.fillRect(ox,oy,256,64);a
 
 CX.init=X=>{const THREE=X.THREE;
   // 오스만 양식 크림색 돌 벽(창문 줄), 아연 지붕
-  parisMats=[X.windowMat('#b9a58a',X.WARM,.36,31),X.windowMat('#c4b294',X.WARM,.32,32),X.windowMat('#a8977e',X.WARM,.4,33),X.windowMat('#bfae92',X.MIX,.34,34)];
-  zincMat=new THREE.MeshLambertMaterial({color:0x4a5260});
+  parisMats=[X.windowMat('#a08a68',X.WARM,.36,31),X.windowMat('#a89272',X.WARM,.32,32),X.windowMat('#958062',X.WARM,.4,33),X.windowMat('#a48e6e',X.MIX,.34,34)];   // 2026-12-03 시안 2: 한낮에 하얗게 뜨지 않게 진한 꿀색 돌
+  zincMat=new THREE.MeshLambertMaterial({color:0x323a48});
   CX.tiledMats=[...parisMats,zincMat];
   // 거리 소품 재질과 모양(모든 칸이 같이 쓴다)
   const B=c=>new THREE.MeshBasicMaterial({color:c}),L=(c,e)=>new THREE.MeshLambertMaterial({color:c,emissive:e||0});
@@ -56,7 +56,45 @@ CX.init=X=>{const THREE=X.THREE;
 };
 
 // 벽: 큰 기념 건물(code 1, 2)은 돌, 나머지는 오스만 크림색. 지붕: 성당(code 1)은 첨탑 회색, 나머지는 아연
-CX.wallMat=(b,h,X)=>b.code===1||b.code===2?X.stoneMat:X.pick(parisMats);
+/* 큰 건물(2026-12-03 사용자 승인 시안 A안+B안): 면적 2,000㎡ 넘고 높이 12~40m인 보통 건물은 오스만 벽(키 큰 창, 2·5층 쇠 발코니 줄, 1층 돌 띠와 아치),
+   5,000㎡ 넘으면 궁전 벽(밝은 돌, 둥근 아치 창, 세로 기둥 줄). 둘 다 위에 망사르 지붕(엔진 CX.mansard): 회색 아연 비탈 + 지붕창 + 굴뚝 */
+let hausMats=null,palMats=null,smallMats=null,MSA=null,MSB=null;
+const bArea=b=>{if(b._A!==undefined)return b._A;const P=b.pts;let A=0;for(let i=0;i<P.length;i++){const a=P[i],c=P[(i+1)%P.length];A+=a[0]*c[1]-c[0]*a[1]}return b._A=Math.abs(A)/2};
+const bigKind=b=>b.code!==0||b.h<12||b.h>40?0:bArea(b)>5000?2:bArea(b)>2000?1:0;
+function facadeMat(X,kind,seed,bal){bal=bal||[2,5];   // bal: 쇠 발코니 줄이 있는 층(작은 건물은 여러 가지로 섞는다)
+  const THREE=X.THREE;let r=seed*9301+49297;const R=()=>((r=(r*16807)%2147483647)/2147483647);const W=256,H=384,[a,x]=X.cnv(W,H),[b,y]=X.cnv(W,H);
+  const wall=kind===2?['#a49274','#9c8a6c'][seed%2]:['#a08660','#9a8262','#a48c68','#968060'][seed%4],line=kind===2?'#8e8068':'#7e6a50';   // 시안 2: 진한 꿀색 돌
+  x.fillStyle=wall;x.fillRect(0,0,W,H);y.fillStyle='#000';y.fillRect(0,0,W,H);
+  for(let i=0;i<1200;i++){x.fillStyle=R()<.5?'rgba(0,0,0,.05)':'rgba(255,255,255,.05)';x.fillRect(R()*W,R()*H,2,2)}
+  for(let row=0;row<16;row++){const top=H-(row+1)*24;   // 아래에서 row층(한 칸 = 폭 2m, 높이 3m)
+    x.fillStyle=line;x.fillRect(0,top+23,W,1);
+    if(row===0){   // 1층: 돌 띠(가로 줄눈) + 아치 문
+      x.fillStyle='rgba(0,0,0,.12)';for(let k=0;k<3;k++)x.fillRect(0,top+6+k*7,W,1);
+      for(let col=0;col<16;col+=2){const wx=col*16+6;x.fillStyle='#2b3346';x.fillRect(wx,top+7,20,17);x.beginPath();x.arc(wx+10,top+7,10,Math.PI,0);x.fill();
+        if(R()<.5){y.fillStyle='#ffcf80';y.globalAlpha=.6;y.fillRect(wx,top+7,20,17);y.globalAlpha=1}}
+      continue}
+    if(kind===2){for(let col=0;col<16;col+=2){x.fillStyle='rgba(255,255,255,.22)';x.fillRect(col*16,top,4,24)}}   // 궁전: 세로 기둥 줄
+    for(let col=0;col<16;col++){if(kind===2&&col%2===0)continue;const ww=kind===2?10:8,wh=kind===2?18:17,wx=col*16+(16-ww)/2+(kind===2?2:0),wy=top+3;
+      const lit=R()<(row===1?.25:.38);x.fillStyle=lit?['#ffd59a','#ffe7c2','#fff1d6'][Math.floor(R()*3)]:'#3d4458';
+      if(kind===2){x.fillRect(wx,wy+5,ww,wh-5);x.beginPath();x.arc(wx+ww/2,wy+5,ww/2,Math.PI,0);x.fill()}else x.fillRect(wx,wy,ww,wh);
+      if(!lit){x.fillStyle='rgba(150,160,230,.12)';x.fillRect(wx,wy,ww,3)}else{y.globalAlpha=.5+R()*.5;y.fillStyle='#ffd59a';y.fillRect(wx,wy,ww,wh);y.globalAlpha=1}
+      x.fillStyle='rgba(255,250,235,.55)';x.fillRect(wx-1,wy-2,ww+2,2);   // 창 위 돌 처마
+      x.fillStyle='rgba(0,0,0,.25)';x.fillRect(wx+ww/2-.5,wy,1,wh)}   // 창 가운데 살
+    if(kind===1&&bal.includes(row)){x.fillStyle='#1d1f26';x.fillRect(0,top+19,W,3);for(let k=0;k<W;k+=4)x.fillRect(k,top+14,1,6);x.fillRect(0,top+13,W,1)}   // 2·5층 쇠 발코니 줄
+    else if(kind===1&&row>2){for(let col=0;col<16;col++){x.fillStyle='#1d1f26';x.fillRect(col*16+4,top+18,8,1);for(let k=0;k<8;k+=2)x.fillRect(col*16+4+k,top+18,1,3)}}   // 다른 층: 창마다 작은 난간
+  }
+  const t1=new THREE.CanvasTexture(a),t2=new THREE.CanvasTexture(b);for(const t of [t1,t2]){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=X.aniso}
+  return new THREE.MeshLambertMaterial({map:t1,emissive:0xffffff,emissiveMap:t2})}
+function bigInit(X){const THREE=X.THREE;hausMats=[0,1,2].map(i=>facadeMat(X,1,41+i));palMats=[0,1].map(i=>facadeMat(X,2,51+i));
+  smallMats=[[2,5],[2],[5],[2,5]].map((bal,i)=>facadeMat(X,1,61+i,bal));   // 시안 3: 작은 건물도 오스만 벽(발코니 층을 섞어 단조롭지 않게)
+  CX.tiledMats.push(...hausMats,...palMats,...smallMats);
+  for(const m of CX.tiledMats)if(m.color)m.color.multiplyScalar(.82);   // 파리 벽·지붕만 빛을 덜 받게(한낮에 하얗게 날아가지 않게)
+  const dormer=new THREE.MeshLambertMaterial({color:0x9c8a6a}),win=new THREE.MeshLambertMaterial({color:0x2b3346,emissive:0x1a1408}),chim=new THREE.MeshLambertMaterial({color:0xb3866a});
+  for(const m of [dormer,win,chim])m.userData.shared=1;
+  MSA={mh:4.2,ins:2.4,dormer,win,chim,gap:4.2};MSB={mh:3.6,ins:2.6,dormer,win,chim,gap:6}}
+CX.mansard=b=>{const k=bigKind(b);return k===1?MSA:k===2?MSB:null};
+CX.wallMat=(b,h,X)=>{const k=bigKind(b),s=Math.abs(Math.round(b.pts[0][0]*3+b.pts[0][1]*7));if(k&&hausMats)return k===2?palMats[s%2]:hausMats[s%3];
+  if(b.code===1||b.code===2)return X.stoneMat;return smallMats&&b.h>=6?smallMats[s%4]:X.pick(parisMats)};   // 6m 안 되는 낮은 건물은 원래 창문 벽
 CX.roofMat=(b,X)=>b.code===1?X.spireMat:zincMat;
 
 // 개선문(code 3, 높이 40m 넘음): 네 기둥, 위 덩어리, 처마
@@ -92,12 +130,6 @@ CX.props=function*(TC,A){const {add,R}=A,walk=(x,z)=>A.roadD(x,z)<-.2&&!A.inBuil
     for(let k=1;k<=4;k++){const bx=px-sx*k*1.4,bz=pz;if(!walk(bx,bz))break;add(PM.bolG,PM.brown,bx,.45,bz);add(PM.bolT,PM.brown,bx,.92,bz)}
     // 모리스 기둥(광고 기둥)
     if(q%9===4){const mx=N0.x+sx*(ev.hw+2.2),mz=N0.z+sz*(eh.hw+6);if(walk(mx,mz)&&!A.inBuilding(mx,mz,1.2)){add(PM.colG,PM.green,mx,1.4,mz);add(PM.posterG,PM.poster,mx,1.55,mz,R()*6);add(PM.domeG,PM.green,mx,2.85,mz);add(PM.finG,PM.green,mx,3.55,mz);PROPS_AT.push(['morris',mx,mz])}}
-    // 기마르 메트로 입구
-    if(q%5===0){const ux=N0.x+sx*(ev.hw+2.6),uz=N0.z+sz*(eh.hw+9);
-      if(!A.inBuilding(ux,uz,2)&&A.roadD(ux,uz)<-1.2){
-        for(const e of [-.9,.9])add(PM.railL,PM.iron,ux+e,.5,uz);add(PM.railB,PM.iron,ux,.5,uz+sz*1.7);add(PM.holeG,PM.hole,ux,.03,uz);
-        for(const e of [-.9,.9]){const po=add(PM.postG,PM.iron,ux+e,1.5,uz-sz*1.7);po.rotation.z=-e*.12;add(PM.lampG,PM.lamp,ux+e*.72,3.05,uz-sz*1.7)}
-        add(PM.metroG,PM.metro,ux,2.55,uz-sz*1.72,sz>0?Math.PI:0);PROPS_AT.push(['metro',ux,uz,0,-sz])}}
   }
 };
 
@@ -105,13 +137,10 @@ CX.props=function*(TC,A){const {add,R}=A,walk=(x,z)=>A.roadD(x,z)<-.2&&!A.inBuil
    실제로는 알마 광장 밑 약 140m를 지나는 두 갈래 지하 길(BD TOPO 지하 -1)이다. 게임 길은 평평해서 땅 밑을 만들 수 없으므로
    막다른 비탈 4곳에 터널 입구를 세우고, 내 차가 입구로 들어가면 1초쯤 어두운 터널 불빛을 보여 주고 짝이 되는 반대쪽 출구로 옮긴다.
    짝(실제 한 갈래로 이어진 입구): 동쪽 남쪽 비탈 ↔ 서쪽 남쪽 비탈, 동쪽 북쪽 비탈 ↔ 서쪽 북쪽 비탈. 다른 차와 경찰은 쓰지 않는다 */
-const ALMA=[[2.30273775,48.86441745],[2.30271217,48.86449554],[2.3008193,48.86415084],[2.30080076,48.86421189]];   // 동남, 동북, 서남, 서북
-const ALMA_PAIR=[2,3,0,1];
-let almaM=null,almaFx=null,almaT=0,almaGo=null;
-function almaMouths(X){const N=X.MT.nodes;return ALMA.map(([lo,la])=>{const [x,z]=X.LL(lo,la);let b=0,bd=1e18;
-  for(let i=0;i<N.length;i+=2){const d=(N[i]/10-x)**2+(N[i+1]/10-z)**2;if(d<bd){bd=d;b=i}}return bd<25?{x:N[b]/10,z:N[b+1]/10}:{x,z}})}
+// 입구 자리·짝·들어가면 옮기기는 엔진 터널(city.js tunnels, NATURE_PLAN 12). 여기는 입구 모양만(portal:false)
+let almaM=null;
+function almaMouths(X){const T=X.tunnels;return [T[0],T[2],T[1],T[3]]}   // 엔진 순서(터널1 a·b, 터널2 a·b) → 동남, 동북, 서남, 서북
 function almaBuild(X){const THREE=X.THREE,M=almaM=almaMouths(X);
-  for(let i=0;i<4;i++){const a=M[i],b=M[ALMA_PAIR[i]],L=Math.hypot(b.x-a.x,b.z-a.z);a.dx=(b.x-a.x)/L;a.dz=(b.z-a.z)/L}   // 터널 안쪽 방향
   const conc=new THREE.MeshLambertMaterial({color:0x9a93a3}),dark=new THREE.MeshBasicMaterial({color:0x07050c}),amber=new THREE.MeshBasicMaterial({color:0xffb347}),
     tile=new THREE.MeshLambertMaterial({color:0xcfc8d6,emissive:0x2a2630});
   const [sc,sx]=X.cnv(256,64);sx.fillStyle='#1d4fa8';sx.fillRect(0,0,256,64);sx.strokeStyle='#fff';sx.lineWidth=4;sx.strokeRect(6,6,244,52);
@@ -130,20 +159,119 @@ function almaBuild(X){const THREE=X.THREE,M=almaM=almaMouths(X);
     for(const s of [-1,1])box(.5,1.1,18,s*(W/2+1.75),.55,-9,conc);   // 내리막 옆 옹벽(낮은 벽)
     const sg=new THREE.Mesh(new THREE.PlaneGeometry(4.4,1.1),sign);sg.position.set(0,H+.8,-.12);sg.rotation.y=Math.PI;g.add(sg);
     g.position.set(cx,0,cz);g.rotation.y=Math.atan2(dx,dz);X.scene.add(g)}
-  // 순간 이동할 때 덮는 화면: 어둠 + 지나가는 주황 등
-  const st=document.createElement('style');st.textContent='#almaFx{position:fixed;inset:0;pointer-events:none;opacity:0;z-index:40;background:radial-gradient(ellipse at 50% 45%,rgba(255,240,200,.0) 0,rgba(10,7,16,.92) 38%,#05030a 70%)}'+
-    '#almaFx i{position:absolute;left:50%;top:0;width:50%;height:3%;margin-left:-25%;background:#ffb347;border-radius:40%;filter:blur(3px);box-shadow:0 0 30px 10px rgba(255,160,60,.5);opacity:.85;animation:almaL .45s linear infinite}'+
-    '#almaFx i:nth-child(2){animation-delay:-.15s}#almaFx i:nth-child(3){animation-delay:-.3s}'+
-    '@keyframes almaL{0%{top:44%;transform:scale(.08)}100%{top:-14%;transform:scale(1.2)}}';
-  document.head.appendChild(st);almaFx=document.createElement('div');almaFx.id='almaFx';almaFx.innerHTML='<i></i><i></i><i></i>';document.body.appendChild(almaFx)}
-const ALMA_FX=1.3;   // 화면이 어두운 시간(초). 가운데에서 옮긴다
-CX.tick=(dt,T)=>{if(!almaM)return;const P=T.player;
-  if(almaT>0){almaT-=dt;const u=1-almaT/ALMA_FX;
-    if(almaGo&&u>=.1){const o=almaGo;almaGo=null;T.warp(o.x,o.z,o.h)}
-    almaFx.style.opacity=String(Math.min(1,u/.1,almaT/.45));if(almaT<=0){almaT=0;almaFx.style.opacity='0'}return}
-  if(T.onFoot)return;
-  for(let i=0;i<4;i++){const m=almaM[i],ex=P.x-m.x,ez=P.z-m.z,d=ex*m.dx+ez*m.dz,lat=Math.abs(-ex*m.dz+ez*m.dx);
-    if(d>.5&&d<8&&lat<5&&P.vx*m.dx+P.vz*m.dz>2){   // 입구 선을 넘어 안쪽으로 달리는 중
-      const o=almaM[ALMA_PAIR[i]];almaGo={x:o.x-o.dx*4,z:o.z-o.dz*4,h:Math.atan2(-o.dx,-o.dz)};almaT=ALMA_FX;window.__almaN=(window.__almaN||0)+1;break}}};
-{const init0=CX.init;CX.init=X=>{init0(X);almaBuild(X)}}
+}
+
+/* 랜드마크 3곳(2026-12-03 사용자 승인 시안): 루브르 유리 피라미드, 그랑 팔레 유리 둥근 지붕, 앵발리드 황금 돔.
+   지도의 건물을 자리(경위도)와 넓이로 알아본다. 피라미드·돔은 원래 건물 대신 세우고(true), 그랑 팔레는 건물은 그대로 두고 지붕만 얹는다(false) */
+let LM=null;
+// 앵발리드 기단 벽: 하얀 돌기둥 한 칸(기둥 + 사이 창)을 n번 둘러 붙인다. k=0 아래 큰 기둥 줄, k=1 위 작은 기둥 줄(둥근 창)
+function colMat(X,n,k){const THREE=X.THREE,[a,x]=X.cnv(64,256),[b,y]=X.cnv(64,256);x.fillStyle='#b4a68a';x.fillRect(0,0,64,256);y.fillStyle='#000';y.fillRect(0,0,64,256);
+  x.fillStyle='#e8e0cc';x.fillRect(0,0,64,14);x.fillRect(0,242,64,14);x.fillStyle='rgba(0,0,0,.18)';x.fillRect(0,14,64,3);
+  x.fillStyle='#3d4458';const wy=k?60:90,wh=k?120:110;x.fillRect(38,wy,18,wh);x.beginPath();x.arc(47,wy,9,Math.PI,0);x.fill();y.fillStyle='#ffd59a';y.globalAlpha=.7;y.fillRect(38,wy,18,wh);y.globalAlpha=1;
+  x.fillStyle='#efe8d6';x.fillRect(6,17,22,225);x.fillStyle='rgba(255,255,255,.55)';x.fillRect(10,17,6,225);x.fillStyle='rgba(0,0,0,.15)';x.fillRect(24,17,4,225);
+  x.fillStyle='#e8e0cc';x.fillRect(2,17,30,8);x.fillRect(2,232,30,10);
+  const t1=new THREE.CanvasTexture(a),t2=new THREE.CanvasTexture(b);for(const t of [t1,t2]){t.wrapS=THREE.RepeatWrapping;t.repeat.set(n,1)}
+  return new THREE.MeshLambertMaterial({map:t1,emissive:0xffffff,emissiveMap:t2})}
+const bCen=b=>{const P=b.pts;let x=0,z=0;for(const p of P){x+=p[0];z+=p[1]}return [x/P.length,z/P.length]};
+const bAng=b=>{const P=b.pts;let best=0,ang=0;for(let i=0;i<P.length;i++){const a=P[i],c=P[(i+1)%P.length],l=Math.hypot(c[0]-a[0],c[1]-a[1]);if(l>best){best=l;ang=Math.atan2(c[1]-a[1],c[0]-a[0])}}return ang};
+function lmInit(X){const THREE=X.THREE;
+  const grid=(bg,ln,n,w)=>{const [c,x]=X.cnv(128,128);x.fillStyle=bg;x.fillRect(0,0,128,128);x.fillStyle=ln;for(let i=0;i<n;i++){x.fillRect(i*128/n,0,w,128);x.fillRect(0,i*128/n,128,w)}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t};
+  const glass=(t,c,e)=>new THREE.MeshLambertMaterial({map:t,color:c,emissive:e,transparent:true,opacity:.88,side:THREE.DoubleSide,depthWrite:false});
+  const pyrT=grid('#a8d4ec','#4a5e74',8,3);pyrT.repeat.set(4,4);
+  const gpT=grid('#cfe6e8','#2f5b4a',6,4);gpT.repeat.set(12,6);
+  const gdT=grid('#cfe6e8','#2f5b4a',6,4);gdT.repeat.set(16,4);
+  const [rc,rx]=X.cnv(256,64);rx.fillStyle='#d9a62a';rx.fillRect(0,0,256,64);for(let i=0;i<256;i+=16){rx.fillStyle='#8a6210';rx.fillRect(i,0,3,64);rx.fillStyle='#f4d27a';rx.fillRect(i+5,0,3,64)}
+  const ribT=new THREE.CanvasTexture(rc);ribT.wrapS=THREE.RepeatWrapping;
+  const [fc,fx]=X.cnv(48,32);for(const [i,c] of ['#1f4fa0','#ffffff','#d0202e'].entries()){fx.fillStyle=c;fx.fillRect(i*16,0,16,32)}
+  LM={pyr:X.LL(2.33585,48.86100),gp:X.LL(2.3125,48.8661),inv:X.LL(2.31255,48.85485),
+    pyrM:glass(pyrT,0x9cb6cc,0x1c3a52),frameM:new THREE.MeshLambertMaterial({color:0x3a4656}),
+    gpM:glass(gpT,0xa8bcc0,0xd8a050),gdM:glass(gdT,0xa8bcc0,0xd8a050),drA:colMat(X,24,0),drB:colMat(X,16,1),
+    goldM:new THREE.MeshLambertMaterial({map:ribT,emissive:0x3a2804}),goldS:new THREE.MeshLambertMaterial({color:0xe0b040,emissive:0x4a3408}),
+    flagM:new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(fc),side:THREE.DoubleSide}),pole:new THREE.MeshLambertMaterial({color:0x333338})};
+  for(const k in LM)if(LM[k]&&LM[k].isMaterial)LM[k].userData.shared=1;
+  CX.tiledMats.push(LM.gpM,LM.gdM,LM.drA,LM.drB)}   // 밤에만 밝아지게(엔진이 emissiveIntensity를 낮 .12 ~ 밤 1로 바꾼다): 그랑 팔레 유리는 안쪽 금빛, 앵발리드 기단은 창 불빛
+const near=(c,p,r)=>Math.hypot(c[0]-p[0],c[1]-p[1])<r;
+const isGP=b=>b.code===0&&bArea(b)>25000&&LM&&near(bCen(b),LM.gp,90);
+function lmBuild(b,X){if(!LM)return false;const THREE=X.THREE,c=bCen(b),A=bArea(b),G=new THREE.Group(),add=(g,m,x,y,z)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);G.add(o);return o};
+  if(b.code===2&&A>800&&A<2000&&near(c,LM.pyr,25)){   // 루브르 피라미드: 밑변 = 지도 모양, 높이 21.6m
+    const side=Math.sqrt(A),r=side/Math.SQRT2,h=21.6,g=new THREE.ConeGeometry(r,h,4,1,true);
+    const m=add(g,LM.pyrM,c[0],h/2,c[1]);m.rotation.y=-bAng(b)+Math.PI/4;
+    const e=new THREE.LineSegments(new THREE.EdgesGeometry(g),new THREE.LineBasicMaterial({color:0x2a3442}));e.position.copy(m.position);e.rotation.copy(m.rotation);G.add(e);
+    X.CUR.add(G);return true}
+  if(b.code===1&&A>500&&A<1300&&near(c,LM.inv,35)){   // 앵발리드 돔: 둥근 기단 → 기둥 북 → 황금 돔 → 등탑 → 첨탑(꼭대기 107m)
+    const r=Math.sqrt(A/Math.PI);
+    add(new THREE.CylinderGeometry(r,r,44,32,1,true),LM.drA,c[0],22,c[1]);add(new THREE.CircleGeometry(r,32).rotateX(-Math.PI/2),X.stoneMat,c[0],44,c[1]);
+    add(new THREE.CylinderGeometry(r*.8,r*.8,14,32,1,true),LM.drB,c[0],51,c[1]);
+    add(new THREE.CylinderGeometry(r*.86,r*.86,1.2,28),X.stoneMat,c[0],58.6,c[1]);
+    const d=add(new THREE.SphereGeometry(r*.8,28,12,0,Math.PI*2,0,Math.PI/2),LM.goldM,c[0],58,c[1]);d.scale.y=28/(r*.8);
+    add(new THREE.CylinderGeometry(r*.16,r*.18,9,12),LM.goldS,c[0],90,c[1]);
+    add(new THREE.ConeGeometry(r*.17,10,12),LM.goldS,c[0],99.5,c[1]);add(new THREE.SphereGeometry(.9,8,6),LM.goldS,c[0],105,c[1]);
+    X.CUR.add(G);return true}
+  if(isGP(b)){   // 그랑 팔레: 본관(남북 235m) 위 유리 반원 지붕 + 서쪽 날개 지붕 + 가운데 돔 + 깃발. 건물 자체는 엔진이 그대로 세운다
+    const h=b.h,T=[-573,-340],B=[-583,-138],L=Math.hypot(B[0]-T[0],B[1]-T[1]),ang=Math.atan2(B[0]-T[0],B[1]-T[1]),cx=(T[0]+B[0])/2,cz=(T[1]+B[1])/2;   // 본관 축(게임 좌표, OSM 모양에서 잼)
+    const vault=(len,rad,rise,x,z,ry,m)=>{const v=new THREE.Mesh(new THREE.CylinderGeometry(rad,rad,len,20,1,true,Math.PI/2,Math.PI),m);v.rotation.x=Math.PI/2;v.scale.z=rise/rad;
+      const w=new THREE.Group();w.position.set(x,h,z);w.rotation.y=ry;w.add(v);G.add(w)};
+    vault(L,30,15,cx,cz,ang,LM.gpM);
+    const wz=-243,dx=T[0]+(B[0]-T[0])*(wz-T[1])/(B[1]-T[1]);   // 서쪽 날개(동서)와 만나는 자리에 돔
+    vault(dx+728,20,10,(dx-728)/2,wz,ang+Math.PI/2,LM.gdM);
+    add(new THREE.CylinderGeometry(19,19,12,24,1,true),LM.gdM,dx,h+6,wz);
+    const dm=add(new THREE.SphereGeometry(19,24,10,0,Math.PI*2,0,Math.PI/2),LM.gdM,dx,h+12,wz);
+    add(new THREE.CylinderGeometry(.2,.2,10,6),LM.pole,dx,h+31+5,wz);
+    add(new THREE.PlaneGeometry(4.5,3),LM.flagM,dx+2.25,h+31+8.5,wz);
+    X.CUR.add(G);return false}
+  return false}
+{const b0=CX.building;CX.building=(b,X)=>lmBuild(b,X)||b0(b,X)}
+{const m0=CX.mansard;CX.mansard=(b,h,X)=>isGP(b)?null:m0(b,h,X)}
+{const init0=CX.init;CX.init=X=>{init0(X);almaBuild(X);bigInit(X);lmInit(X)}}
+
+/* 메트로 출구 (2026-12-03 사용자 승인, 역마다 2개씩): 실제 자리(OSM, tools/paris/metro.py가 아래 METRO를 채운다)
+   문화재 출구는 기마르 아치(초록 쇠 난간·기둥, 빨간 등, METROPOLITAIN 판), 나머지는 돌 난간 + 파란 MÉTRO 판 + 노란 테두리 M 기둥.
+   둘 다 옆에 역 이름판. 미니맵에 M(15m 안 같은 역은 하나), 출구 60m 안이면 위치 표시 뒤에 "· Ⓜ 역 이름" */
+/*METRO*/const METRO={"n":["Abbesses","Alexandre Dumas","Alma-Marceau","Alésia","Anatole France","Anvers","Argentine","Arts et Métiers","Assemblée Nationale","Avenue Émile Zola","Avron","Balard","Barbès - Rochechouart","Bastille","Bel-Air","Belleville","Bercy","Bibliothèque François Mitterrand","Billancourt","Bir-Hakeim","Blanche","Bobigny - Pantin - Raymond Queneau","Boissière","Bolivar","Bonne Nouvelle","Botzaris","Boucicaut","Boulogne - Jean Jaurès","Boulogne - Pont de Saint-Cloud","Bourse","Brochant","Bréguet-Sabin","Buttes Chaumont","Buzenval","Bérault","Cadet","Cambronne","Campo-Formio","Cardinal Lemoine","Censier - Daubenton","Champs-Élysées - Clemenceau","Chardon-Lagache","Charenton - Écoles","Charles Michels","Charles de Gaulle — Étoile","Charonne","Chaussée d'Antin - La Fayette","Chemin Vert","Chevaleret","Château Landon","Château Rouge","Château d'Eau","Château de Vincennes","Châtelet","Cité","Cluny-La Sorbonne","Colonel Fabien","Commerce","Concorde","Convention","Corentin Cariou","Corentin Celton","Corvisart","Coteaux Beauclair","Cour Saint-Émilion","Courcelles","Couronnes","Crimée","Croix de Chavaux","Danube","Daumesnil","Denfert-Rochereau","Dugommier","Dupleix","Duroc","Edgar Quinet","Esplanade de La Défense","Europe","Exelmans","Faidherbe — Chaligny","Falguière","Filles du Calvaire","Franklin D. Roosevelt","Félix Faure","Gallieni","Gambetta","Gare d'Austerlitz","Gare de Lyon","Gare de l'Est","Gare du Nord","Gaîté","George V","Glacière","Goncourt","Grands Boulevards","Guy Môquet","Havre - Caumartin","Hoche","Hôtel de Ville","Invalides","Iéna","Jacques Bonsergent","Jasmin","Jaurès","Javel - André Citroën","Jourdain","Jules Joffrin","Jussieu","Kléber","La Chapelle","La Dhuys","La Défense - Grande Arche","La Fourche","La Motte-Picquet - Grenelle","La Muette","La Tour Maubourg","Lamarck - Caulaincourt","Laumière","Le Peletier","Ledru-Rollin","Les Gobelins","Les Halles","Les Sablons","Liberté","Liège","Louis Blanc","Louise Michel","Lourmel","Louvre - Rivoli","Mabillon","Mairie d'Issy","Mairie de Montreuil","Mairie de Montrouge","Mairie des Lilas","Maison Blanche","Malakoff - Plateau de Vanves","Malesherbes","Maraîchers","Marcadet - Poissonniers","Marcadet - Poissonniers","Marcel Sembat","Marx Dormoy","Maubert - Mutualité","Michel Bizot","Michel-Ange - Auteuil","Michel-Ange - Molitor","Mirabeau","Miromesnil","Monceau","Montgallet","Montparnasse-Bienvenüe","Montparnasse-Bienvenüe","Montreuil - Hôpital","Mouton-Duvernet","Ménilmontant","Nation","Nationale","Notre-Dame de Lorette","Notre-Dame des Champs","Oberkampf","Odéon","Olympiades","Opéra","Ourcq","Palais Royal - Musée du Louvre","Parmentier","Passy","Pasteur","Pelleport","Pereire","Pernety","Philippe Auguste","Picpus","Pigalle","Place Monge","Place d'Italie","Place de Clichy","Place des Fêtes","Plaisance","Poissonnière","Pont Cardinet","Pont Marie","Pont Neuf","Pont de Levallois - Bécon","Pont de Sèvres","Porte Dauphine","Porte Dorée","Porte Maillot","Porte d'Auteuil","Porte d'Italie","Porte d'Ivry","Porte d'Orléans","Porte de Bagnolet","Porte de Charenton","Porte de Choisy","Porte de Clichy","Porte de Clichy","Porte de Clignancourt","Porte de Montreuil","Porte de Pantin","Porte de Saint-Cloud","Porte de Saint-Ouen","Porte de Vanves","Porte de Versailles","Porte de Vincennes","Porte de la Chapelle","Porte de la Villette","Porte des Lilas","Pré Saint-Gervais","Pyramides","Pyrénées","Père Lachaise","Quai de la Gare","Quai de la Rapée","Quatre Septembre","Rambuteau","Ranelagh","Raspail","Rennes","Reuilly — Diderot","Richard Lenoir","Richelieu - Drouot","Riquet","Robespierre","Romainville - Carnot","Rome","Rue Saint-Maur","Rue de la Pompe","Rue des Boulets","Rue du Bac","Réaumur - Sébastopol","République","Saint-Ambroise","Saint-Augustin","Saint-Fargeau","Saint-François-Xavier","Saint-Georges","Saint-Germain-des-Prés","Saint-Jacques","Saint-Lazare","Saint-Mandé","Saint-Marcel","Saint-Michel","Saint-Paul","Saint-Philippe du Roule","Saint-Placide","Saint-Sulpice","Saint-Sébastien - Froissart","Sentier","Serge Gainsbourg","Simplon","Solférino","Stalingrad","Stalingrad","Strasbourg - Saint-Denis","Sully - Morland","Sèvres-Babylone","Sèvres-Lecourbe","Ségur","Temple","Ternes","Tolbiac","Trinité d'Estienne d'Orves","Trocadéro","Tuileries","Télégraphe","Vaneau","Varenne","Vaugirard","Vavin","Victor Hugo","Villiers","Volontaires","Voltaire","Wagram","École Militaire","Église d'Auteuil","Église de Pantin","Étienne Marcel"],"e":[-13756,-1007,0,2,-14634,-1155,0,2,-22851,-12655,0,6,-22786,-13005,0,6,404,3277,0,8,482,4129,0,8,-23051,10711,0,19,-22547,11709,0,19,-22163,-3282,0,22,19746,-7360,0,24,22065,-6877,0,24,14807,-5474,0,29,15615,-5237,0,29,17257,-13321,0,35,-5293,-3838,0,40,-5909,-3607,0,40,-18367,-11837,0,44,-17156,-10455,0,44,9223,-10111,0,46,8011,-11266,0,46,19447,4901,0,53,20715,7359,0,53,19505,9738,0,54,19729,9237,0,54,2364,-2769,0,58,897,-3320,0,58,-9534,-6643,0,82,-8031,-4963,0,82,-14613,-8664,0,91,-14671,-9124,0,91,16233,-8246,0,94,18584,-7878,0,94,5418,-10774,0,96,6099,-13005,0,96,24120,7924,0,98,21159,7558,0,98,-4388,3405,0,99,-4629,1753,0,99,-19531,-444,0,100,-19494,-1180,0,100,-20511,-10447,0,108,-19680,-8449,0,108,-7532,6890,0,115,-7399,6625,0,115,14406,-12151,0,118,18392,1161,0,121,19061,3770,0,121,14929,3657,0,128,11181,12251,0,129,10819,12321,0,129,-4525,-10585,0,147,-3456,-11067,0,147,11819,-13455,0,157,13267,-13535,0,157,13788,13022,0,160,15608,13476,0,160,8569,-7625,0,162,8930,-5934,0,162,11783,1755,1,164,10310,1485,0,164,15949,5890,0,182,15879,6158,0,182,10190,-1519,0,209,9939,-2386,0,209,11261,-6153,1,214,24572,1535,0,215,24162,3262,0,215,12678,-8289,0,221,14136,-8979,0,221,3781,9322,0,229,3752,9165,0,229,21957,-2877,0,230,24039,-3560,0,230,553,-11564,0,233,764,-11715,0,233,-4568,13923,0,235,9813,11250,0,237,9711,11507,0,237,2660,-12860,0,239,5893,-13113,0,239,16942,11845,1,242,18429,11650,0,242,-7726,-9249,0,244,-7579,-9379,0,244,7916,13650,0,246,19767,-3557,0,248,18323,-4014,0,248,2112,6662,0,251,1481,5769,0,251,24300,-5930,0,254,23163,-6525,0,254,4461,13803,0,256,8754,-13919,0,262,9790,-13641,0,262,-24430,2058,0,263,-24290,466,0,263,7030,-318,0,264,7123,-275,0,264,-3832,7923,0,267,-10622,10264,0,275,-10144,9776,0,275,20861,324,0,278]};/*/METRO*/
+const MET=[];for(let i=0;i<METRO.e.length;i+=4)MET.push({x:METRO.e[i]/10,z:METRO.e[i+1]/10,g:METRO.e[i+2],n:METRO.n[METRO.e[i+3]]});
+const MET_MM=MET.filter((m,i)=>!MET.slice(0,i).some(o=>o.n===m.n&&Math.hypot(o.x-m.x,o.z-m.z)<15));
+let MM=null;
+function metroInit(X){const THREE=X.THREE,L=(c,e)=>new THREE.MeshLambertMaterial({color:c,emissive:e||0}),B=c=>new THREE.MeshBasicMaterial({color:c});
+  const [c,x]=X.cnv(128,128);x.clearRect(0,0,128,128);x.fillStyle='#f2c230';x.beginPath();x.arc(64,64,62,0,7);x.fill();x.fillStyle='#1b2f6b';x.beginPath();x.arc(64,64,50,0,7);x.fill();
+  x.fillStyle='#fff';x.font='900 70px Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('M',64,68);
+  const [c2,x2]=X.cnv(256,64);x2.fillStyle='#1b2f6b';x2.fillRect(0,0,256,64);x2.fillStyle='#fff';x2.font='800 40px Arial,sans-serif';x2.textAlign='center';x2.textBaseline='middle';x2.fillText('M É T R O',128,34);
+  const [c3,x3]=X.cnv(256,48);x3.fillStyle='#f0d98a';x3.fillRect(0,0,256,48);x3.strokeStyle='#2f5a3a';x3.lineWidth=5;x3.strokeRect(3,3,250,42);x3.fillStyle='#24503a';x3.font='italic bold 26px Georgia,serif';x3.textAlign='center';x3.textBaseline='middle';x3.fillText('METROPOLITAIN',128,26,236);
+  const tm=cv=>new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),transparent:true});   // 앞면만: 뒤에서는 같은 판을 하나 더 돌려 붙여 글씨가 뒤집히지 않게
+  MM={iron:L(0x2f5a3a,0x081a10),stone:L(0x9c9384),pole:L(0x3b3a40),hole:L(0x0c0a10),red:B(0xff4a2a),
+    mSign:tm(c),metroSign:tm(c2),guiSign:tm(c3),
+    holeG:new THREE.BoxGeometry(1.7,.02,3.2),barG:new THREE.BoxGeometry(.09,.09,3.4),balG:new THREE.BoxGeometry(.05,.8,.05),railB:new THREE.BoxGeometry(1.88,1,.08),postG:new THREE.CylinderGeometry(.06,.09,3,8),budG:new THREE.SphereGeometry(.16,10,8),
+    wallG:new THREE.BoxGeometry(.22,1,3.4),wallB:new THREE.BoxGeometry(2.12,1,.22),capG:new THREE.BoxGeometry(.3,.08,3.5),thinG:new THREE.CylinderGeometry(.04,.04,1,6),
+    poleG:new THREE.CylinderGeometry(.06,.07,3.3,8),discG:new THREE.CircleGeometry(.4,24),plateG:new THREE.PlaneGeometry(1.3,.42),guiG:new THREE.PlaneGeometry(1.75,.33),metroG:new THREE.PlaneGeometry(1.5,.38)};
+  MM.budG.scale(1,1.5,1);
+  for(const v of Object.values(MM))if(v.isMaterial||v.isBufferGeometry)v.userData.shared=1}
+function plateMat(X,name){const THREE=X.THREE,[c,x]=X.cnv(256,84);x.fillStyle='#1b2f6b';x.fillRect(0,0,256,84);x.strokeStyle='#fff';x.lineWidth=4;x.strokeRect(4,4,248,76);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';
+  const w=name.split(/[-–]/);if(w.length>1){x.font='bold 26px Arial,sans-serif';x.fillText(w[0].trim(),128,28,236);x.fillText(w.slice(1).join('-').trim(),128,58,236)}else{x.font='bold 28px Arial,sans-serif';x.fillText(name,128,43,236)}
+  return new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)})}
+function* metroProps(TC,A,X){if(!MM||!X)return;const THREE=X.THREE,TR=TC.TR,plates={};let yn=0;
+  for(const m of MET){if(m.x<TR.x0||m.x>=TR.x1||m.z<TR.z0||m.z>=TR.z1)continue;if(++yn%6===0)yield 'metro';
+    const ok=(x,z)=>A.roadD(x,z)<-1.6&&!A.inBuilding(x,z,2.2);let px=m.x,pz=m.z;
+    if(!ok(px,pz)){let f=null;for(let r=1;r<=12&&!f;r++)for(let k=0;k<16;k++){const a=k/16*Math.PI*2,x=m.x+Math.cos(a)*r,z=m.z+Math.sin(a)*r;if(ok(x,z)){f=[x,z];break}}if(!f)continue;[px,pz]=f}
+    let bd=-1e9,ba=0;for(let k=0;k<16;k++){const a=k/16*Math.PI*2,d=A.roadD(px+Math.cos(a)*6,pz+Math.sin(a)*6);if(d>bd){bd=d;ba=a}}   // 가장 가까운 차도 쪽
+    const g=new THREE.Group(),put=(geo,mat,x,y,z,rx,rz)=>{const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);if(rx)o.rotation.x=rx;if(rz)o.rotation.z=rz;g.add(o);return o},
+      card=(geo,mat,x,y,z)=>{for(const r of [0,Math.PI]){const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);o.rotation.y=r;g.add(o)}};   // 양면 글씨판
+    put(MM.holeG,MM.hole,0,.03,0);
+    if(m.g){for(const e of [-.9,.9]){put(MM.barG,MM.iron,e,1,0);put(MM.barG,MM.iron,e,.15,0);for(let k=-3;k<=3;k++)put(MM.balG,MM.iron,e,.57,k*.55)}put(MM.railB,MM.iron,0,.5,1.7);   // 쇠 난간: 위아래 띠 + 가는 살
+      for(const e of [-.9,.9]){put(MM.postG,MM.iron,e,1.5,-1.7,0,-e*.12);put(MM.budG,MM.red,e*.74,3.1,-1.7)}
+      card(MM.guiG,MM.guiSign,0,2.6,-1.72)}
+    else{for(const e of [-.95,.95]){put(MM.wallG,MM.stone,e,.5,0);put(MM.capG,MM.stone,e,1.03,0)}put(MM.wallB,MM.stone,0,.5,1.7);
+      for(const e of [-.6,.6])put(MM.thinG,MM.pole,e,1.45,1.7);card(MM.metroG,MM.metroSign,0,2.05,1.7);
+      put(MM.poleG,MM.pole,1.45,1.65,-1.6);card(MM.discG,MM.mSign,1.45,3.45,-1.6)}
+    const pl=plates[m.n]||(plates[m.n]=plateMat(X,m.n));
+    if(m.g)put(MM.thinG,MM.pole,1.55,1.1,-1.6).scale.y=2.2;
+    card(MM.plateG,pl,1.45,m.g?2.35:2.75,-1.6);
+    g.position.set(px,0,pz);g.rotation.y=Math.atan2(-Math.sin(ba),Math.cos(ba));   // 계단 긴 쪽을 차도와 나란히
+    X.CUR.add(g);PROPS_AT.push(['metro',px,pz,m.n])}}
+CX.mini=(ctx,P2,C,act)=>{ctx.font='900 15px Arial,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  for(const m of MET_MM){if(Math.abs(m.x-act.x)>200||Math.abs(m.z-act.z)>200)continue;const [x,y]=P2(m.x,m.z);if(Math.hypot(x-C,y-C)>C-14)continue;
+    ctx.fillStyle='#1b2f6b';ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x,y,11,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#fff';ctx.fillText('M',x,y+.5)}};
+// 위치 표시용 역 이름 줄이기(2026-12-03 사용자 선택): 18자 넘고 ' - '로 나뉘면 앞부분만 (Palais Royal - Musée du Louvre → Palais Royal). 이름판은 그대로 전체
+const MSH=n=>n.length>18&&/ [-–—] /.test(n)?n.split(/ [-–—] /)[0]:n,MSHN={};for(const n of new Set(METRO.n)){const k=MSH(n);MSHN[k]=(MSHN[k]||0)+1}
+const MSHORT=n=>{const k=MSH(n);return MSHN[k]>1&&k!==n?n:k};   // 줄인 이름이 다른 역과 겹치면(Boulogne, Michel-Ange) 전체 이름
+CX.locExtra=(x,z)=>{let b=null,bd=60;for(const m of MET){const d=Math.hypot(m.x-x,m.z-z);if(d<bd){bd=d;b=m}}return b?' · Ⓜ '+MSHORT(b.n):''};
+{const p0=CX.props;let XX=null;const i0=CX.init;CX.init=X=>{i0(X);XX=X;metroInit(X)};CX.props=function*(TC,A){yield* p0(TC,A);yield* metroProps(TC,A,XX)}}
 return CX})();
