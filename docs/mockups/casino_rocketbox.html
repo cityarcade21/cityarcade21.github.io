@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>카지노 인물 시안 (Rocketbox)</title>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#15121c;font-family:Inter,sans-serif;color:#fff;padding:24px;display:flex;gap:28px;flex-wrap:wrap;justify-content:center}
+.wrap{display:flex;flex-direction:column;align-items:center;gap:10px}
+.cap{font:700 15px Inter;color:#ffd24a}
+.ph{width:390px;height:844px;position:relative;overflow:hidden;border-radius:28px;background:#0d0a14;box-shadow:0 0 0 6px #2a2533}
+.ph canvas{position:absolute;inset:0}
+.tag{position:absolute;transform:translateX(-50%);font:800 10px Inter;letter-spacing:.05em;background:#000a;border-radius:8px;padding:2px 7px;white-space:nowrap}
+.tag.k{background:#5f8fd8}.tag.d{background:#d0102a}
+h2{position:absolute;left:0;right:0;top:22px;text-align:center;font:20px Bungee;color:#ff3d8b;margin:0;text-shadow:0 0 10px #ff3d8b}
+.sub{position:absolute;left:0;right:0;top:52px;text-align:center;font:700 12px Inter;color:#fffa}
+.notes{max-width:420px;font-size:14px;line-height:1.6;color:#ddd;align-self:center}
+.notes b{color:#ffd24a}
+</style></head><body>
+
+<div class="wrap"><div class="cap">① 인물들 (Rocketbox 무료 모델)</div>
+<div class="ph" id="p1"><h2>CITY ARCADE CASINO</h2><div class="sub">KAY · DEALER · 8 GUESTS</div></div></div>
+
+<div class="wrap"><div class="cap">② 블랙잭 테이블에 앉은 모습</div>
+<div class="ph" id="p2"></div></div>
+
+<div class="notes">
+<b>시안 요약</b><br>
+· 예전에 쓰던 Microsoft Rocketbox 인물(MIT 라이선스)을 카지노에 씀<br>
+· Kay: 금발·분홍 셔츠·청바지(예전 Kay와 비슷한 인물)<br>
+· 딜러 1명, 손님 8명(여 4, 남 4). 손님 이름은 지금 그대로(MARCO, ROSE …)<br>
+· 동작: 서 있기, 걷기, 의자에 앉기(여자용·남자용 각각)<br>
+· 무게: 인물 한 명 약 0.8MB, 동작 0.45MB. 전부 약 8.5MB(지금 카지노는 0.05MB). 휴대폰에서 처음 들어갈 때 몇 초 더 걸림<br>
+· 카드 화면(2D)은 그대로<br>· 휴대폰 세로 화면에 양옆 손님이 다 보이도록 자리 간격을 조금 좁힘
+</div>
+
+<script src="../../lib/three.min.js"></script>
+<script src="../../lib/GLTFLoader.js"></script>
+<script src="meshopt_decoder.js"></script>
+<script>
+const M='../../casino/models/';
+const CAST=[
+ ['Female_Adult_01','f','KAY','k'],['Male_Adult_08','m','DEALER','d'],
+ ['Male_Adult_06','m','MARCO'],['Female_Party_02','f','ROSE'],['Female_Adult_08','f','YUKI'],['Male_Adult_12','m','OMAR'],
+ ['Female_Party_01','f','LENA'],['Male_Adult_13','m','DEV'],['Female_Adult_03','f','NINA'],['Male_Adult_09','m','OTTO']];
+const gl=new THREE.GLTFLoader();gl.setMeshoptDecoder(MeshoptDecoder);
+const L=u=>new Promise((r,j)=>gl.load(u,r,undefined,j));
+window.done=0;
+function scene(el,setup){const W=390,H=844,R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(2);R.setSize(W,H);R.outputEncoding=THREE.sRGBEncoding;el.prepend(R.domElement);
+ const sc=new THREE.Scene();sc.background=new THREE.Color(0x1a0f22);sc.fog=new THREE.Fog(0x1a0f22,9,22);
+ sc.add(new THREE.HemisphereLight(0xffe6f4,0x3a1428,.8));const d=new THREE.DirectionalLight(0xffe0b0,.7);d.position.set(2,5,4);sc.add(d);
+ const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.fillStyle='#5a1430';g.fillRect(0,0,64,64);g.fillStyle='#c79a3a';g.beginPath();g.arc(16,16,3,0,7);g.arc(48,48,3,0,7);g.fill();
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(30,30);const f=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.MeshLambertMaterial({map:t,color:0x9a7080}));f.rotation.x=-Math.PI/2;sc.add(f);
+ const cam=new THREE.PerspectiveCamera(40,W/H,.1,60);return {R,sc,cam,el}}
+function tag(S,o,txt,cls,h){const v=new THREE.Vector3(0,h,0);o.localToWorld(v);v.project(S.cam);const e=document.createElement('div');e.className='tag '+(cls||'');e.textContent=txt;e.style.left=((v.x+1)/2*390)+'px';e.style.top=((1-v.y)/2*844)+'px';S.el.appendChild(e)}
+(async()=>{
+ const anim={f:(await L(M+'anim_f.glb')).animations,m:(await L(M+'anim_m.glb')).animations};
+ const glbs={};for(const c of CAST)glbs[c[0]]=await L(M+c[0]+'.glb');
+ const clone=n=>{const g=glbs[n];return g.scene.clone?THREE.SkeletonUtils?THREE.SkeletonUtils.clone(g.scene):g.scene:g.scene};
+ function pose(o,sex,clip,t){o.traverse(n=>{if(n.isMesh)n.frustumCulled=false;if(n.material&&n.material.map)n.material.map.encoding=THREE.sRGBEncoding});const mx=new THREE.AnimationMixer(o);const c=anim[sex].find(a=>a.name===clip);mx.clipAction(c).play();mx.setTime(t||.8);o.updateMatrixWorld(true)}
+ // ① lineup
+ {const S=scene(document.getElementById('p1'));S.cam.position.set(0,4.2,11.5);S.cam.lookAt(0,.2,-.8);
+  const rows=[[0,1],[2,3,4,5],[6,7,8,9]],zs=[2.4,-.2,-2.6],sp=[1.5,1.0,1.05];
+  rows.forEach((r,ri)=>r.forEach((k,i)=>{const c=CAST[k],o=glbs[c[0]].scene;o.scale.setScalar(.01);o.position.set((i-(r.length-1)/2)*sp[ri],0,zs[ri]);o.rotation.y=(i-(r.length-1)/2)*-.08;S.sc.add(o);pose(o,c[1],'idle',.5+k*.2)}));
+  S.R.render(S.sc,S.cam);rows.forEach(r=>r.forEach(k=>{const c=CAST[k];tag(S,glbs[c[0]].scene,c[2],c[3],192)}))}
+ // ② table (reload fresh copies for a second scene)
+ {const S=scene(document.getElementById('p2'));S.cam.fov=62;S.cam.updateProjectionMatrix();S.cam.position.set(0,4.4,7.8);S.cam.lookAt(0,.2,-1.0);
+  const g=new THREE.Group();g.position.z=-1.6;S.sc.add(g);
+  const rim=new THREE.Mesh(new THREE.CylinderGeometry(2.6,2.6,.14,40,1,false,-Math.PI/2,Math.PI),new THREE.MeshLambertMaterial({color:0x4a2a10}));rim.position.y=.86;g.add(rim);
+  const felt=new THREE.Mesh(new THREE.CylinderGeometry(2.4,2.4,.06,40,1,false,-Math.PI/2,Math.PI),new THREE.MeshLambertMaterial({color:0x0e7a4e}));felt.position.y=.95;g.add(felt);
+  const base=new THREE.Mesh(new THREE.CylinderGeometry(.5,.7,.8,12),new THREE.MeshLambertMaterial({color:0x2a1a0c}));base.position.set(0,.4,.9);g.add(base);
+  const seatsA=[-.5,0,.5],who=[['Male_Adult_06','m','MARCO'],['Female_Adult_01','f','KAY','k'],['Female_Party_02','f','ROSE']];
+  const fresh={};for(const w of who.concat([['Male_Adult_08','m','DEALER','d']]))fresh[w[0]]=(await L(M+w[0]+'.glb')).scene;
+  seatsA.forEach((a,i)=>{const st=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.08,14),new THREE.MeshLambertMaterial({color:0xd0102a}));st.position.set(Math.sin(a)*3.1,.55,Math.cos(a)*3.1);g.add(st);
+   const w=who[i],o=fresh[w[0]];o.scale.setScalar(.01);o.position.set(Math.sin(a)*3.1,-.05,Math.cos(a)*3.1);o.rotation.y=a+Math.PI;g.add(o);pose(o,w[1],'sit',1+i)});
+  const dl=fresh['Male_Adult_08'];dl.scale.setScalar(.01);dl.position.set(0,0,-.6);g.add(dl);pose(dl,'m','idle',1);
+  window.F2=fresh;S.R.render(S.sc,S.cam);who.forEach(w=>tag(S,fresh[w[0]],w[2],w[3],150));tag(S,dl,'DEALER','d',192)}
+ window.done=1})().catch(e=>{window.err=String(e);console.error(e)});
+</script>
+</body></html>

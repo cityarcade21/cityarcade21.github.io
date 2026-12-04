@@ -87,6 +87,84 @@ const buildWet=X=>{const THREE=X.THREE,R=X.R||Math.random,cols=[0x35e0ff,0xff4fa
 const wetTick=()=>{const E=ENVX&&ENVX.ENV;if(!E||!wetM.length)return;const rain=E.wx==='rain'||E.wx==='storm',k=(rain?(E.night?.8:.3):E.night?.25:0)+'';
   if(k===wetK)return;wetK=k;const a=+k;for(const m of wetM){m.visible=a>0;m.material.opacity=a}};
 
+
+// 비 올 때 행인 우산(시안 2번, 엔진이 행인을 init 뒤에 만들므로 첫 프레임들에서 만든다): 엔진 XAPI.PED(길 행인 InstancedMesh)의 머리 자리를 읽어 60%에게 우산을 씌운다. 쓰러진 사람(머리 1m 아래)은 뺀다
+let UMB=null;
+const buildUmb=X=>{const THREE=X.THREE,P=X.PED;if(!P||!P.head)return;const n=P.head.instanceMatrix.count;
+  const cone=new THREE.ConeGeometry(.6,.3,8,1,true).translate(0,.15,0),pole=new THREE.CylinderGeometry(.015,.015,.55,4).translate(0,-.27,0),g=merge(THREE,[cone,pole]);
+  const m=new THREE.InstancedMesh(g,new THREE.MeshLambertMaterial({color:0xffffff,side:THREE.DoubleSide}),n);m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.frustumCulled=false;m.visible=false;
+  const cols=[0x1d1f24,0x1d1f24,0xd7262e,0x2a6fb0,0xf2c230,0x14945a,0xe83e8c,0xe8e4d8];
+  const use=[];for(let i=0;i<n;i++){use.push(Math.random()<.6);m.setColorAt(i,new THREE.Color(cols[Math.floor(Math.random()*cols.length)]))}
+  X.scene.add(m);UMB={m,P,use,n,M:new THREE.Matrix4(),Z:new THREE.Matrix4().makeScale(0,0,0)}};
+let umbTry=0;
+const umbTick=()=>{if(!UMB){if(umbTry++<300&&ENVX){try{buildUmb(ENVX)}catch(e){}}if(!UMB)return}const E=ENVX.ENV,rain=E&&(E.wx==='rain'||E.wx==='storm');UMB.m.visible=!!rain;if(!rain)return;
+  const H=UMB.P.head,a=H.instanceMatrix.array,cnt=H.count;
+  for(let i=0;i<UMB.n;i++){const y=a[i*16+13];if(i>=cnt||!UMB.use[i]||y<1){UMB.m.setMatrixAt(i,UMB.Z);continue}
+    UMB.M.makeTranslation(a[i*16+12],y+.5,a[i*16+14]);UMB.m.setMatrixAt(i,UMB.M)}
+  UMB.m.instanceMatrix.needsUpdate=true};
+
+
+// 명소(2026-12-04 승인 시안 docs/mockups/bangkok_landmarks.html 1·2·3번)
+// 건물 윤곽의 가운데·긴 쪽 방향·폭
+const foot=P=>{let x=0,z=0;for(const p of P){x+=p[0];z+=p[1]}x/=P.length;z/=P.length;let best=0,ang=0;
+  for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L>best){best=L;ang=Math.atan2(b[1]-a[1],b[0]-a[0])}}
+  const c=Math.cos(ang),sn=Math.sin(ang);let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9;for(const p of P){const u=(p[0]-x)*c+(p[1]-z)*sn,v=-(p[0]-x)*sn+(p[1]-z)*c;u0=Math.min(u0,u);u1=Math.max(u1,u);v0=Math.min(v0,v);v1=Math.max(v1,v)}
+  return {x:x+c*(u0+u1)/2-sn*(v0+v1)/2,z:z+sn*(u0+u1)/2+c*(v0+v1)/2,w:u1-u0,d:v1-v0,ang}};
+// 1번 고층 3동: 건물은 엔진 그대로 두고 꼭대기·벽에 덧붙인다
+const lmDeco=(lm,b,X)=>{const s=lm.shape;(window.__bkLm=window.__bkLm||[]).push([lm.n,Math.round(b.h)]);if(s!=='crown'&&s!=='led'&&s!=='twin')return;const THREE=X.THREE,f=foot(b.pts),g=new THREE.Group(),w=f.w,d=f.d,
+    bxm=(W,H,D,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(W,H,D),m);o.position.set(x,y,z);g.add(o);return o};
+  if(s==='crown'){   // 하늘색 층층 왕관
+    const a=new THREE.MeshBasicMaterial({color:0x35e0ff}),b2=new THREE.MeshBasicMaterial({color:0x7fefff}),c=new THREE.MeshBasicMaterial({color:0xc8fbff});
+    bxm(w*.82,6,d*.82,a,0,3,0);bxm(w*.56,6,d*.56,b2,0,9,0);bxm(w*.3,6,d*.3,c,0,15,0);bxm(.5,10,.5,c,0,23,0)}
+  else if(s==='led'){   // 분홍 세로 LED 줄 네 모서리 + 꼭대기 띠
+    const m=new THREE.MeshBasicMaterial({color:0xff4fa3});for(const [u,v] of [[1,1],[1,-1],[-1,1],[-1,-1]])bxm(.7,b.h-6,.7,m,u*(w/2+.2),-(b.h-6)/2,v*(d/2+.2));
+    bxm(w+.8,2.2,d+.8,new THREE.MeshBasicMaterial({color:0xff7ab8}),0,-1.1,0)}
+  else{   // 쌍둥이 지붕: 긴 쪽 둘로 나눈 박공 두 개와 금색 테두리
+    const roof=new THREE.MeshLambertMaterial({color:0x1b2a38,emissive:0x0a1016}),gold=new THREE.MeshBasicMaterial({color:0xffd23f});
+    for(const k of [-1,1]){const hw=w/4,H=Math.min(14,hw*.9),sh=new THREE.Shape();sh.moveTo(-hw,0);sh.lineTo(0,H);sh.lineTo(hw,0);sh.lineTo(-hw,0);
+      const ge=new THREE.ExtrudeGeometry(sh,{depth:d*.9,bevelEnabled:false}).translate(0,0,-d*.45),o=new THREE.Mesh(ge,roof);o.position.x=k*w/4;g.add(o);
+      for(const sd of [-1,1]){const L=Math.hypot(hw,H),e=new THREE.Mesh(new THREE.BoxGeometry(L,.6,d*.92),gold);e.position.set(k*w/4+sd*hw/2,H/2,0);e.rotation.z=-sd*Math.atan2(H,hw);g.add(e)}}}
+  g.rotation.y=-f.ang;g.position.set(f.x,b.h,f.z);(X.CUR||X.scene).add(g)};
+// 지도가 칸(tiles)으로 나중에 불려 엔진의 명소-건물 연결(시작 때 한 번)이 안 되므로, 건물을 만들 때 윤곽 안에 명소 자리가 있으면 꾸민다
+const inPoly=(P,x,z)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
+let LMXZ=null;
+CX.building=(b,X)=>{if(!LMXZ)LMXZ=(window.CITY.landmarks||[]).filter(l=>l.shape&&l.shape!=='teak').map(l=>{const [x,z]=X.LL(l.lon,l.lat);return {l,x,z,done:false}});
+  for(const o of LMXZ)if(inPoly(b.pts,o.x,o.z))lmDeco(o.l,b,X);return false};   // 칸이 다시 불리면 장식도 다시(칸과 함께 지워진다)
+// 2번 티크 가옥: 실제 자리 근처 빈 땅(정원)에 기둥 위 집, 가파른 지붕, 금색 지붕 끝 장식, 둘레 나무
+const buildTeak=X=>{const lm=(window.CITY.landmarks||[]).find(l=>l.shape==='teak');if(!lm)return;const THREE=X.THREE,R=Math.random;
+  let [x,z]=X.LL(lm.lon,lm.lat),ok=(a,c)=>!X.inBuilding(a,c,7)&&X.roadD(a,c)<-6;
+  if(!ok(x,z)){let f=false;for(let r=4;r<=40&&!f;r+=4)for(let k=0;k<16&&!f;k++){const a=x+Math.cos(k/16*6.283)*r,c=z+Math.sin(k/16*6.283)*r;if(ok(a,c)){x=a;z=c;f=true}}}
+  const g=new THREE.Group(),L=(c,e)=>new THREE.MeshLambertMaterial({color:c,emissive:e||0}),wood=L(0x7a4a28,0x140a04),dk=L(0x5a3418,0x0c0602),roofM=L(0x3a2418,0x0a0604),gold=new THREE.MeshBasicMaterial({color:0xe0b040}),win=new THREE.MeshBasicMaterial({color:0xffd27a}),
+    bx=(W,H,D,m,px,py,pz)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(W,H,D),m);o.position.set(px,py,pz);g.add(o);return o};
+  for(const px of [-4.5,0,4.5])for(const pz of [-2.6,2.6])bx(.35,2.4,.35,dk,px,1.2,pz);
+  bx(10,.3,6,dk,0,2.45,0);bx(9.6,2.6,5.6,wood,0,3.9,0);
+  for(const px of [-3,3])for(const pz of [-2.81,2.81])bx(1,1.2,.05,win,px,4,pz);
+  for(let i=-4;i<=4;i+=2)for(const pz of [-2.82,2.82])bx(.12,2.6,.04,dk,i,3.9,pz);
+  // 가파른 박공 지붕(긴 쪽이 x)
+  const sh=new THREE.Shape();sh.moveTo(-4,0);sh.lineTo(0,5.2);sh.lineTo(4,0);sh.lineTo(-4,0);
+  const rg=new THREE.ExtrudeGeometry(sh,{depth:11,bevelEnabled:false}).translate(0,0,-5.5).rotateY(Math.PI/2),ro=new THREE.Mesh(rg,roofM);ro.position.y=5.15;g.add(ro);
+  for(const sd of [-1,1]){const e=new THREE.Mesh(new THREE.BoxGeometry(11.2,.25,.25),gold);e.position.set(0,5.15+2.6,sd*2);e.rotation.x=sd*Math.atan2(5.2,4)*0+0;e.position.y=5.15+2.6;e.position.z=sd*2;g.add(e)}
+  for(const px of [-5.6,5.6]){const pole=bx(.22,.22,.22,gold,px,10.6,0);const horn=new THREE.Mesh(new THREE.ConeGeometry(.18,1.4,5),gold);horn.position.set(px+(px>0?.4:-.4),11.1,0);horn.rotation.z=px>0?-.5:.5;g.add(horn)}
+  bx(3,.15,1.2,L(0x9a8a6a),0,.08,4.2);   // 계단 앞 길
+  // 정원 나무
+  const tm=L(0x2f6b3a,0x081a0c),trk=L(0x4a3424);for(let i=0;i<6;i++){const a=i/6*6.283+R()*.5,r=9+R()*3,t=new THREE.Mesh(new THREE.SphereGeometry(2.2+R(),8,6),tm);t.position.set(Math.cos(a)*r,3.4,Math.sin(a)*r);g.add(t);bx(.35,2.4,.35,trk,Math.cos(a)*r,1.2,Math.sin(a)*r)}
+  g.position.set(x,0,z);g.rotation.y=R()*.4;X.scene.add(g);CX.solids=CX.solids||[];for(const px of [-4.5,0,4.5])for(const pz of [-2.6,2.6])CX.solids.push([x+px,z+pz,.3])};
+// 3번 작은 사당(산프라품): 수쿰윗 양쪽 인도와 소이 입구, 건물 앞 빈자리에 20곳쯤
+const buildShrines=X=>{const THREE=X.THREE,R=Math.random,G={post:[],house:[],roof:[],spire:[],flower:[],light:[]},put=(arr,geo,x,y,z,ry)=>{const o=new THREE.Object3D();o.position.set(x,y,z);if(ry)o.rotation.y=ry;o.updateMatrix();arr.push(geo.clone().applyMatrix4(o.matrix))};
+  const postG=new THREE.CylinderGeometry(.12,.14,1.3,8),houseG=new THREE.BoxGeometry(.8,.5,.6),roofG=new THREE.ConeGeometry(.62,.55,4),spG=new THREE.ConeGeometry(.06,.45,5),flG=new THREE.OctahedronGeometry(.06),liG=new THREE.BoxGeometry(.3,.2,.04),baseG=new THREE.BoxGeometry(1.1,.1,.9);
+  const spots=[],ok=(x,z)=>!X.inBuilding(x,z,.9)&&X.roadD(x,z)<-1.2&&X.roadD(x,z)>-4.5&&spots.every(p=>Math.hypot(p[0]-x,p[1]-z)>40);
+  const tryLine=(P,offs,step)=>{for(let s=20;s<P.L-20&&spots.length<22;s+=step){const p=P.at(s);for(const sd of [-1,1])for(const o of offs){const x=p.x-p.dz*sd*o,z=p.z+p.dx*sd*o;if(ok(x,z)){spots.push([x,z,Math.atan2(-p.dz*sd,p.dx*sd)]);break}}}};
+  tryLine(path,[13.5,14.5,15.5,16.5],23);for(const S of soiLines())tryLine(mkPath(S.line),[S.w/2+1.6,S.w/2+2.4,S.w/2+3.2],37);
+  CX.solids=CX.solids||[];
+  for(const [x,z,ry] of spots){put(G.post,baseG,x,.05,z,ry);put(G.post,postG,x,.75,z);put(G.house,houseG,x,1.65,z,ry);put(G.roof,roofG,x,2.17,z,ry+Math.PI/4);put(G.spire,spG,x,2.6,z);
+    put(G.light,liG,x+Math.sin(ry)*.31,1.62,z+Math.cos(ry)*.31,ry);
+    for(let k=0;k<7;k++){const t=(k/6-.5)*.7,c=Math.cos(ry),sn=Math.sin(ry);put(G.flower,flG,x+c*t+sn*.33,1.38-Math.cos(t*4)*.08,z-sn*t+c*.33)}
+    CX.solids.push([x,z,.6])}
+  const L=(c,e)=>new THREE.MeshLambertMaterial({color:c,emissive:e||0}),add=(a,m)=>{if(a.length)X.scene.add(new THREE.Mesh(merge(THREE,a),m))};
+  add(G.post,L(0xc9c2b4,0x141210));add(G.house,L(0xefe6cf,0x2a2620));add(G.roof,L(0xd9a82a,0x3a2a08));add(G.spire,L(0xf2c230,0x3a2a08));add(G.flower,L(0xff8a1a,0x401a00));
+  shrineM=new THREE.MeshBasicMaterial({color:0xffd27a});add(G.light,shrineM);window.__shrines=spots.length};
+let shrineM=null;
+
 CX.init=X=>{const THREE=X.THREE,L=(c,e)=>new THREE.MeshLambertMaterial({color:c,emissive:e||0}),B=c=>new THREE.MeshBasicMaterial({color:c});
   let pts=LINE.map(([lon,lat])=>X.LL(lon,lat));
   {const ext=(a,b)=>{const d=Math.hypot(a[0]-b[0],a[1]-b[1]);return [a[0]+(a[0]-b[0])/d*150,a[1]+(a[1]-b[1])/d*150]};pts=[ext(pts[0],pts[1]),...pts,ext(pts[pts.length-1],pts[pts.length-2])]}
@@ -155,7 +233,7 @@ CX.init=X=>{const THREE=X.THREE,L=(c,e)=>new THREE.MeshLambertMaterial({color:c,
     return {cars,side,dir,s:dir>0?0:path.L,v:0,state:'wait',t:8+Math.random()*20,stopAt:null}};
   trains=[mkTrain(-1,1),mkTrain(1,-1)];
   trains.forEach(t=>place(t));
-  buildSois(X);buildWet(X);
+  buildSois(X);buildWet(X);buildTeak(X);buildShrines(X);
   window.__bts={sois:soiLines().map(o=>mkPath(o.line)),soiNames:soiLines().map(o=>o.name),path,trains,STATIONS,scene:X.scene,LL:X.LL,roadD:X.roadD};   // 시험용
 };
 const VMAX=17,ACC=1.1;   // 최고 속도(m/s, 약 60km/h), 가감속
@@ -164,8 +242,8 @@ function place(t){const hide=t.state==='wait';
     const s=t.s-t.dir*(k*20+10),p=path.at(s),ox=-p.dz*t.side*TRACK,oz=p.dx*t.side*TRACK;
     m.position.set(p.x+ox,DECK_Y+DECK_T+1.95,p.z+oz);m.rotation.y=Math.atan2(-p.dz,p.dx)}}
 CX.tick=dt=>{if(!path)return;dt=Math.min(dt,.1);
-  const night=!!(ENVX&&ENVX.ENV&&ENVX.ENV.night);if(night!==lastNight&&neonM){lastNight=night;neonM[0].color.setHex(night?0x35e0ff:0x5f8f99);neonM[1].color.setHex(night?0xff4fa3:0x9a6a80);if(bulbM)bulbM.color.setHex(night?0xffd27a:0xb8a888)}
-  wetTick();
+  const night=!!(ENVX&&ENVX.ENV&&ENVX.ENV.night);if(night!==lastNight&&neonM){lastNight=night;neonM[0].color.setHex(night?0x35e0ff:0x5f8f99);neonM[1].color.setHex(night?0xff4fa3:0x9a6a80);if(bulbM)bulbM.color.setHex(night?0xffd27a:0xb8a888);if(shrineM)shrineM.color.setHex(night?0xffd27a:0xc8b890)}
+  wetTick();umbTick();
   for(const t of trains){
     if(t.state==='wait'){t.t-=dt;if(t.t<=0){t.state='run';t.s=t.dir>0?0:path.L;t.v=VMAX;t.stops=STATIONS.map(s=>s.s).filter(s=>t.dir>0).sort((a,b)=>a-b);if(t.dir<0)t.stops=STATIONS.map(s=>s.s).sort((a,b)=>b-a)}place(t);continue}
     if(t.state==='dwell'){t.t-=dt;if(t.t<=0){t.state='run';t.stops.shift()}place(t);continue}
