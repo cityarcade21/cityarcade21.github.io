@@ -59,7 +59,8 @@
 
 - 승인·포장 끝(room1009/outfits, list.json): ② slip ① robe ③ offknit ④ shirt ⑤ pajama ⑩ tee. Room1009 세션(session_01CejgdB7efAwTGzdwmUYaEY)이 붙여 둠(그쪽 브랜치 claude/great-davinci-okohbx, 아직 배포 전). 옷을 갈아입힐 때 bindMatrix 문제는 그쪽에서 고침
 - ⑤ pajama: 사용자 승인(2026-12-04), room1009/outfits에 넣고 list.json에 더함. Room1009 세션에 알림
-- 남은 모양: ⑥ 후드티 ⑦ 칵테일 드레스(가는 끈 + A라인) ⑧ 블라우스+스커트 ⑨ 크롭 니트+와이드 팬츠. 그다음 모양마다 색·무늬 10가지(시안 먼저)
+- ⑥ hoodie: 만들어 사진 보여 줌(`docs/mockups/kay_outfit_hoodie_try.jpg`), 사용자 답 기다리는 중
+- 남은 모양: ⑦ 칵테일 드레스(가는 끈 + A라인) ⑧ 블라우스+스커트 ⑨ 크롭 니트+와이드 팬츠. 그다음 모양마다 색·무늬 10가지(시안 먼저)
 - 진행 방식(사용자 선택): 모양마다 Room1009 화면 합성 사진(포즈 1, 앞·옆·뒤 전신)을 보여 주고 승인받기
 - 작업 준비(새 컨테이너): `pip install scipy` → 작업 폴더(예: 스크래치/ow)에 `room1009/outfits/*`(base.json과 그림)와 `lib/three.min.js`, `tools/characters/makehuman/outfits/view.html`을 복사 → 그 폴더에서 `python3 -m http.server 8822 --bind 127.0.0.1`(백그라운드, 시간 한도 길게) → 옷 스크립트 `python3 <옷>.py <폴더>/base.json <폴더>/<옷>.json`, 그림 `python3 tex_*.py <폴더>/<옷>_01.jpg '#색'` → playwright로 `http://127.0.0.1:8822/view.html?w=390&h=744&base=base.json&outfit=<옷>.json&cam=room|full|side|back&t=2` 찍기(deviceScaleFactor 1, 보여 줄 것만 2). 합성 틀은 `comp_*.html`(k_room/full/side/back.png를 같은 폴더에)
 - 기본 몸을 다시 만들 일은 없음(room1009/outfits/base.json 그대로 쓸 것. hide 번호가 이 몸의 삼각형 번호라 몸을 바꾸면 모든 옷을 다시 만들어야 함)
