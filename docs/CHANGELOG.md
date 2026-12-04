@@ -187,4 +187,4 @@
 - (0.88) 엔진 밤하늘 층: city.js `stars:true`(별·은하수, 남·북반구 별자리), `aurora:true`(오로라, NOAA 실시간 Kp, 시험 ?kp=5). 엘 찰텐 별밤·비크 오로라 코드를 엔진으로 옮김(보이는 것은 같음)
 - (0.88) 엔진 땅 높이·먼 산: terrain.js(비크 형식)를 엔진이 읽어 땅 그물을 만들고(XAPI.ground), hz가 있으면 하늘 지평선에 먼 산을 그림. 비크 땅 코드를 엔진으로 옮김(보이는 것은 같음). 공통 도구 tools/nature/build_nature.py(Copernicus 높이 자료). 캐시 city.js v=35·extras.js v=12
 - (0.89) 엔진: 도시별 미션 종류(city.js missions: use·add, 기본 움직임 delivery·walk·race·escape에 글자·색·화물·장소·보상 배율·대사만 바꿈). 미션 자리를 범위 안에서 못 찾으면 범위에 가장 가까운 자리(넓은 지도에서 17km 떨어지던 문제), style.jobDist(미션 거리 배율). 캐시 city.js v=36·extras.js v=13
-- (번호는 배포 때) 엔진 시험 주소 ?aurora=1(오로라 강제)·?aurora=0(끔), 로포텐과 같은 이름
+- (0.90) 엔진 시험 주소 ?aurora=1(오로라 강제)·?aurora=0(끔), 로포텐과 같은 이름
