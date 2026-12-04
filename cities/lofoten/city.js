@@ -22,7 +22,8 @@ window.CITY={
     from:[[13.0828,67.9254,'the Reinebringen trailhead'],[13.1326,67.9461,'Hamnøy bridge']],
     to:[[13.0888,67.9325,'Reine harbour'],[13.1160,67.9420,'Sakrisøy fish shop'],[13.1326,67.9461,'a rorbu in Hamnøy']],
     pick:['Hiker aboard','Drive them to {place}'],done:'Dropped off',pay:1.2,
-    say:['Kay: 1,566 steps down. Legs are jelly.','Kay: The view was worth it, they say.'],sayDone:['Kay: Fish soup time.','Kay: Off to a rorbu. Good choice.'],
+    say:{line:'lf_ride',i:[0,1,2,3,4]},sayDone:{line:'lf_drop',i:[0,1,2]},   // 대사 원본은 index.html LINES(lf_ride·lf_drop), 목소리 sfx/kay/lf_*.mp3 (2026-12-04 사용자 승인)
+    
     rider:{shirt:0x2c7ae8,pants:0x2a2a2a,hair:0x8a5a30}}}},
   places:['Reine harbour','a rorbu in Hamnøy','Sakrisøy fish shop','the Å fishing village','Moskenes ferry','the Reinebringen trail','a Sakrisøy café','the Hamnøy dock'],
   // 거리 모양: 노르웨이 노란 중앙선, 파란 이름판. 어촌이라 상점·네온·옥상 물탱크·지하철 입구 없음(shopReach 1이면 상점을 안 붙인다)

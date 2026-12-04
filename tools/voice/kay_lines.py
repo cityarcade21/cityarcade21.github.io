@@ -9,7 +9,7 @@ from kokoro_onnx import Kokoro
 html,M,O=sys.argv[1:4];ONLY=set(sys.argv[4:])
 src=open(html,encoding='utf-8').read();i=src.index('const LINES={');j=src.index('};',i)
 L={m.group(1):json.loads(m.group(2)) for m in re.finditer(r'^\s*(\w+):(\[.*\]),?$',src[i:j],re.M)}
-SAY={'Ka-ching.':'Ka-ching!','Wheee!':'Wheee!'}   # 읽기 어려운 말은 여기서 바꿔 읽힌다
+SAY={'Ka-ching.':'Ka-ching!','Wheee!':'Wheee!','Hamnøy to Reine. Five minutes, tops.':'Hamnoy to Rayneh. Five minutes, tops.','Reinebringen? Your knees must hate you.':'Rayne-bringen? Your knees must hate you.'}   # 읽기 어려운 말은 여기서 바꿔 읽힌다
 k=Kokoro(M+'/kokoro-v1.0.onnx',M+'/voices-v1.0.bin');n=0
 for key,arr in L.items():
   for idx,t in enumerate(arr):
