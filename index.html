@@ -3750,7 +3750,7 @@ const el={cash:$('#cash'),kmh:$('#kmh'),boost:$('#boost i'),drift:$('#drift'),st
   heat:$('#heat i'),heatlbl:$('#heatlbl'),mission:$('#mission'),mtag:$('#mtag'),mtext:$('#mtext'),mdist:$('#mdist'),mtimer:$('#mtimer'),gear:$('#gear'),bust:$('#bust'),bustI:$('#bust i'),toast:$('#toast')};
 let toastT=0;
 function toast(a,b,c){el.toast.innerHTML='';el.toast.append(a);if(b){const s=document.createElement('small');s.textContent=b;el.toast.append(s)}
-  if(c){const i=c.indexOf(': '),q=document.createElement('q'),w=document.createElement('b');w.textContent=c.slice(0,i)+':';q.append(w,c.slice(i+2));el.toast.append(q)}
+  if(c){const i=c.indexOf(': '),q=document.createElement('q'),w=document.createElement('b');w.textContent=(i<0?'Kay':c.slice(0,i))+':';q.append(w,i<0?c:c.slice(i+2));el.toast.append(q)}   // 'Kay: ' 없는 대사(연료·자갈 기본 문구 등)는 케이 대사로
   if(c&&c===lastLine&&Math.random()<KAY_VOICE_P)kaySay(lastKey);
   el.toast.classList.add('show');toastT=c?3.4:2.4}
 /* ---------- 케이 (세계관: 혼자 떠난 세계 도시 로드트립. 제이크는 2026-12-03에 뺐다). 미션 알림에 한 줄씩 ---------- */
