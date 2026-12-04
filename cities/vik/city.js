@@ -17,6 +17,14 @@ window.CITY={
   blurb:'Black sand, sea stacks and the Ring Road. Live Icelandic daylight, wind and aurora.',
   credit:'Map data: © OpenStreetMap contributors (ODbL) · Terrain: Copernicus DEM GLO-30 (ESA) · Aurora: NOAA SWPC',
   billboards:['VÍK','OPEN','CAFE','WOOL'],
+  // 도시별 미션(엔진 missions base:'ride', 2026-12-04 사용자 선택): 기본 넷 + 해변·전망대에서 관광객 태워 마을로
+  missions:{add:{tourist:{base:'ride',tag:'TOURIST PICKUP',name:'Beach shuttle',short:'TOURIST',active:'TOURIST',color:0x6ac8e8,
+    cargo:['a soaked tourist','two photographers','a backpacker','a couple on a road trip'],
+    from:[[-19.0455,63.4045,'Reynisfjara beach'],[-19.01826,63.41394,'the black sand beach'],[-19.0476,63.41886,'Reynis church']],
+    to:[[-19.00282,63.42051,'the church on the hill'],[-19.01024,63.41841,'the lava show'],[-19.0105,63.4209,'the gas station on Austurvegur']],
+    pick:['Tourist aboard','Drive them to {place}'],done:'Dropped off',pay:1.2,
+    say:['Kay: Sneaker waves got them. Heat on.','Kay: Another one who stood too close to the water.'],sayDone:['Kay: Dry and happy. Mostly.','Kay: Five stars, wet seats.'],
+    rider:{shirt:0xd8402c,pants:0x2a2a34,hair:0xc8a060}}}},
   places:['Reynisfjara beach','the church on the hill','the wool shop','a farm in Reynishverfi','the lava show','the campsite','the gas station','a guesthouse','the black sand beach','the swimming pool'],
   style:{
     street:'blue',lights:'bar',subway:false,tanks:false,neonCount:0,shopReach:4,peds:14,cars:14,crowdOnly:true,windRain:true,windPush:1,   // windPush: 엔진 표준 바람 밀기(엘 찰텐과 같은 돌풍 모델, 2026-12-04 사용자 선택)
