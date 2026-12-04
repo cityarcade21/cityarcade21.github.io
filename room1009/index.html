@@ -161,22 +161,35 @@ async function loadKay(){
   const wl=new T.Mesh(new T.PlaneGeometry(6,4),new T.MeshStandardMaterial({color:0x2a1a1c,roughness:1}));wl.position.set(.55,2,-2.2);sc.add(wl);
   const lamp=new T.PointLight(0xffc68a,1.4,7);lamp.position.set(1.8,1.9,-1.2);sc.add(lamp);
   const glow=new T.Mesh(new T.CircleGeometry(.18,24),new T.MeshBasicMaterial({color:0xffe2b0}));glow.position.set(1.9,1.6,-2.18);sc.add(glow)}
- const M=await (await fetch('kay/hero_game.json')).json();const g2=new T.Group();g2.scale.setScalar(0.1);g2.position.x=0.55;{let mn=1e9;for(const m of M.meshes)for(const p of m.pos)mn=Math.min(mn,p[1]);g2.position.y=-mn*0.1+0.01}sc.add(g2);
+ const OD='outfits/',getJ=async u=>(await fetch(OD+u)).json();
+ const [M,OL]=await Promise.all([getJ('base.json'),getJ('list.json')]);const g2=new T.Group();g2.scale.setScalar(0.1);g2.position.x=0.55;{let mn=1e9;for(const m of M.meshes)for(const p of m.pos)mn=Math.min(mn,p[1]);g2.position.y=-mn*0.1+0.01}g2.userData.y0=g2.position.y;sc.add(g2);
  const bones=[],BB={};for(const bd of M.bones){const bn=new T.Bone();bn.name=bd.name;const ph=bd.parent?M.bones.find(x=>x.name===bd.parent).head:[0,0,0];
   bn.position.set(bd.head[0]-ph[0],bd.head[1]-ph[1],bd.head[2]-ph[2]);if(bd.parent)BB[bd.parent].add(bn);else g2.add(bn);BB[bd.name]=bn;bones.push(bn)}
- g2.updateWorldMatrix(true,true);const skel=new T.Skeleton(bones);const L=new T.TextureLoader();const texs=[];
- for(const m of M.meshes){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(m.pos.flat(),3));g.setAttribute('uv',new T.Float32BufferAttribute(m.uv.flat(),2));g.setIndex(m.idx);
+ g2.updateWorldMatrix(true,true);const skel=new T.Skeleton(bones);const L=new T.TextureLoader();const TX={};
+ const tex=f=>TX[f]||(TX[f]=new Promise((res,rej)=>{const x=L.load(OD+f,()=>{x.encoding=T.sRGBEncoding;x.anisotropy=4;res(x)},undefined,rej)}));
+ let bodyG=null,bodyIdx=null,BM=null;   // BM: 처음(회전 0) 붙인 기준. 갈아입을 때 K가 돌아 있어도 옷이 어긋나지 않게
+ const build=async(m,tf)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(m.pos.flat(),3));g.setAttribute('uv',new T.Float32BufferAttribute(m.uv.flat(),2));g.setIndex(m.idx);
   if(m.n)g.setAttribute('normal',new T.Float32BufferAttribute(m.n,3));else g.computeVertexNormals();
   g.setAttribute('skinIndex',new T.Uint16BufferAttribute(m.skinIndex,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(m.skinWeight,4));
-  const t=await new Promise((res,rej)=>{const x=L.load('kay/'+m.tex,()=>res(x),undefined,rej)});t.encoding=T.sRGBEncoding;t.anisotropy=4;
-  const mat=new T.MeshStandardMaterial({map:t,skinning:true,roughness:m.name=='eyes'?0.2:0.75,side:(m.alpha||['shorts','tee'].includes(m.name))?T.DoubleSide:T.FrontSide,transparent:!!m.alpha,alphaTest:m.alpha?0.35:0,depthWrite:!m.alpha||m.name=='hair'});
+  const t=await tex(tf||m.tex);const out=[];
+  const mat=new T.MeshStandardMaterial({map:t,skinning:true,roughness:m.name=='eyes'?0.2:(m.rough??0.75),side:(m.alpha||m.double)?T.DoubleSide:T.FrontSide,transparent:!!m.alpha,alphaTest:m.alpha?0.35:0,depthWrite:!m.alpha||m.name=='hair'});
   if(m.name=='tee'){mat.emissive=new T.Color(0x3a3a3a);mat.emissiveMap=t;mat.roughness=0.95}
-  if(m.name=='body'){mat.roughness=0.52;mat.emissive=new T.Color(0x120503);mat.emissiveMap=t}
+  if(m.name=='body'){mat.roughness=0.52;mat.emissive=new T.Color(0x120503);mat.emissiveMap=t;bodyG=g;bodyIdx=m.idx.slice()}
   if(m.name=='earrings'){mat.metalness=0.4;mat.roughness=0.28;mat.emissive=new T.Color(0x2a1d05)}
   if(m.col){const c=[];for(const v of m.col)c.push(v,v,v);g.setAttribute('color',new T.Float32BufferAttribute(c,3));mat.vertexColors=true}
-  const add=(mt,ord)=>{const me=new T.SkinnedMesh(g,mt);me.frustumCulled=false;me.renderOrder=ord;g2.add(me);me.updateMatrixWorld(true);me.bind(skel,me.matrixWorld)};
+  const add=(mt,ord)=>{const me=new T.SkinnedMesh(g,mt);me.frustumCulled=false;me.renderOrder=ord;g2.add(me);me.updateMatrixWorld(true);me.bind(skel,BM||me.matrixWorld);if(!BM)BM=me.bindMatrix.clone();out.push(me)};
   if(m.name=='hair'){mat.roughness=0.42;mat.transparent=false;mat.alphaTest=0.55;mat.depthWrite=true;const soft=mat.clone();soft.transparent=true;soft.alphaTest=0.04;soft.depthWrite=false;add(soft,5)}
-  add(mat,m.order||0)}
+  add(mat,m.order||0);return out};
+ for(const m of M.meshes)await build(m);
+ // 옷 갈아입기: list.json에서 한 벌 → 모양 파일 받고, 옷 속 몸 면(hide)은 빼고 그림
+ const SH={},shape=n=>SH[n]||(SH[n]=getJ(n+'.json'));let worn=[],wornId=null;
+ K.outfits=OL;K.wear=async id=>{const o=OL.find(x=>x.id==id)||OL[0];if(o.id==wornId)return;const S=await shape(o.shape);
+  const nw=[];for(const m of S.meshes)nw.push(...await build(m,(o.tex||{})[m.name]));
+  const hd=new Uint8Array(bodyIdx.length/3);for(let i=0;i<S.hide.length;i+=2)hd.fill(1,S.hide[i],S.hide[i]+S.hide[i+1]);
+  const ix=[];for(let f=0;f<hd.length;f++)if(!hd[f])ix.push(bodyIdx[3*f],bodyIdx[3*f+1],bodyIdx[3*f+2]);bodyG.setIndex(ix);
+  for(const me of worn){g2.remove(me);me.material.dispose();me.geometry.dispose()}worn=nw;wornId=o.id};
+ K.nextOutfit=()=>{const q=(location.search.match(/[?&]outfit=([\w-]+)/)||[])[1];if(q)return q;const c=OL.filter(x=>x.id!=wornId);return c.length?c[Math.floor(Math.random()*c.length)].id:wornId};
+ await K.wear(OL[Math.floor(Math.random()*OL.length)].id);
  // 자세 (사진 찍는 도구의 setPose와 같은 방식)
  const D2R=Math.PI/180,V=(x,y,z)=>new T.Vector3(x,y,z),qa=(ax,deg)=>new T.Quaternion().setFromAxisAngle(ax.clone().normalize(),deg*D2R);
  const X=V(1,0,0),Y=V(0,1,0),Z=V(0,0,1);const bd=n=>M.bones.find(x=>x.name===n);
@@ -201,11 +214,11 @@ async function loadKay(){
    BB['upperarm_'+s].quaternion.copy(qa(Y,-sg*(a.fwd||0))).multiply(qa(Z,sg*(a.raise||0))).multiply(qa(U[s],sg*(a.twist||0)));
    BB['lowerarm_'+s].quaternion.copy(qa(ELB[s],(a.elbow||39)-39)).multiply(qa(FA[s],sg*(a.fore||0)));BB['hand_'+s].quaternion.copy(qa(Z,sg*(a.wrist||0)))}
   const RX={f:[12,16,20,24],t:8};hand('l',RX);hand('r',RX)};
- g2.rotation.y=-12*D2R;K.cam={d:7.2,y:1.5,ly:1.01};
+ g2.rotation.y=-12*D2R;K.g=g2;K.cam={d:7.2,y:1.5,ly:1.01};
  let last=0,t0=performance.now();
  const frame=now=>{if(!K.run)return;requestAnimationFrame(frame);if(now-last<16)return;last=now;const t=(now-t0)/1000;
   const br=Math.sin(t*1.7),sw=Math.sin(t*0.45),tk=K.talk>now?Math.sin(t*7)*1.2:0;
-  setPose({legsIn:5,kneeR:12+sw*2,hipRoll:-5+sw*1.5,dx:-0.03,spine:[br*1.1,4+sw*2,2],head:[4+tk+Math.sin(t*0.7)*1.5,-4+Math.sin(t*0.37)*5,5+Math.sin(t*0.29)*3],
+  setPose({legsIn:5,kneeR:12+sw*2,hipRoll:-5+sw*1.5,dx:-0.03,spine:[br*1.1,4+sw*2+(K.hy||0)*0.45,2],head:[4+tk+Math.sin(t*0.7)*1.5,-4+Math.sin(t*0.37)*5+(K.hy||0),5+Math.sin(t*0.29)*3],
    arms:{l:{raise:-32+br*0.8,fwd:6},r:{raise:-32+br*0.8,fwd:6}}});g2.updateWorldMatrix(true,true);cam.position.set(0.55,K.cam.y,K.cam.d);cam.lookAt(0.55,K.cam.ly,0);r.render(sc,cam)};
  K.start=()=>{if(K.run)return;K.run=true;requestAnimationFrame(frame)};K.stop=()=>{K.run=false};
  K.ok=true;
@@ -213,11 +226,13 @@ async function loadKay(){
 const kayReady=loadKay().catch(e=>{console.warn('K 3D 실패, 사진으로',e)});
 
 // ---- 대사 (영어 자막 + Bella 음성 room1009/voice/<종류>_<번호>.mp3, 원본 lines_v2.json)
+const SPIN=["How do I look?","Well? Say something.","New dress. Like it?","Take a good look. Then leave.","Don't stare too long, darling."];
 const LINES={"word": ["Mm. Look who's here.", "You again... I'm not complaining.", "Took you long enough.", "Like what you see?", "Shh. Not so loud, gorgeous.", "I was just thinking about you.", "Bad timing. Good face, though.", "Don't look at me like that. I might say yes.", "Not tonight, darling.", "You're cute when you're nervous.", "Mm... maybe tomorrow. Maybe.", "Careful. I bite.", "Sweet dreams. Dream of me.", "That's it? You just came to look?", "You smell like trouble. I like trouble."], "come": ["Come in. Quickly.", "Well? Don't just stand there.", "Come in... before I change my mind.", "Just this once. Shoes off.", "Door's open. Your move."], "snap": ["Get lost, gorgeous.", "Ugh. You again?", "Seriously? It's two a.m.", "Not in this lifetime.", "Wrong door, sweetheart.", "Damn it. I was in the bath.", "Go to hell. Nicely.", "Who the hell knocks like that?", "What the hell do you want?", "Knock one more time. I dare you."]};
 const NOANS={pretend:[["The light under the door just went out.","Was that a giggle?"],["Footsteps inside. Then nothing.","Someone's pretending not to be home."],["The music inside suddenly gets quieter.","Not tonight, apparently."],["Silence.","A hint of perfume slips under the door."]],
  away:[["The lights are off.","A little card hangs on the handle: \u201cOut for a bit. K\u201d"],["Nobody's home.","Only the moon at the end of the hall."],["Your knock echoes down the empty hall.","She's really out tonight."]]};
-const W8=[['word',.55],['snap',.25],['silent',.15],['come',.05]];
-const roll=()=>{let x=Math.random();for(const [k,w] of W8){if((x-=w)<0)return k}return 'word'};
+LINES.spin=SPIN;
+const W8=[['word',.45],['spin',.15],['snap',.20],['silent',.15],['come',.05]];
+const roll=()=>{if(/[?&]spin/.test(location.search))return 'spin';let x=Math.random();for(const [k,w] of W8){if((x-=w)<0)return k}return 'word'};
 const buf=async(url)=>{const a=ac();if(!a)return null;try{const r=await fetch(url);return await a.decodeAudioData(await r.arrayBuffer())}catch(e){return null}};
 const playBuf=b=>{const a=ac();if(!a||!b)return;const s=a.createBufferSource();s.buffer=b;const g=a.createGain();g.gain.value=1;s.connect(g).connect(a.destination);s.start()};
 const slam=()=>{const a=ac();if(!a)return;const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(40,t+.25);
@@ -252,9 +267,27 @@ async function closeDoor(hard){corr.style.visibility=doorL.style.visibility='';
  if(hard){await anim(330,E.in,t=>setDoor(90*(1-t)));setDoor(0);slamSnd();jolt(3);setTimeout(()=>jolt(-2),60)}
  else{await anim(1250,t=>t<.75?E.io(t/.75)*.93:.93+.07*((t-.75)/.25),t=>setDoor(90*(1-t)));setDoor(0);thud()}
  await wait(250);if(K.stop)K.stop()}
+const MID={d:4.7,y:1.0,ly:0.86};const HY=+((location.search.match(/hy=(-?\d+)/)||[])[1]||-70);
+const camTo=(A,B,t)=>{if(K.cam){K.cam.d=lerp(A.d,B.d,t);K.cam.y=lerp(A.y,B.y,t);K.cam.ly=lerp(A.ly,B.ly,t)}};
+async function spin(idx,bufP){   // "어때?" 하고 한 바퀴 돌며 옷과 몸매를 보여 줌
+ const b=await bufP,text=LINES.spin[idx],dur=b?b.duration*1000:1500;
+ sub.textContent=text;sub.classList.add('on');K.talk=performance.now()+dur;playBuf(b);
+ await anim(1300,E.io,t=>camTo(NEAR,MID,t));
+ const r0=K.g?K.g.rotation.y:0,q=location.search;
+ const half=/[?&]half/.test(q)?true:/[?&]full/.test(q)?false:Math.random()<0.5;   // 반은 한 바퀴, 반은 반 바퀴 돌고 어깨 너머로 돌아봄
+ const step=(t,n)=>K.g.position.y=K.g.userData.y0+Math.abs(Math.sin(t*Math.PI*n))*0.008;
+ if(K.g&&!half)await anim(3400,E.io,t=>{K.g.rotation.y=r0+t*2*Math.PI;step(t,6)});
+ if(K.g&&half){const R=135*Math.PI/180;
+  await anim(1900,E.io,t=>{K.g.rotation.y=r0+t*R;step(t,3)});
+  await anim(650,E.io,t=>K.hy=HY*t);await wait(1500);await anim(450,E.io,t=>K.hy=HY*(1-t));
+  await anim(1700,E.io,t=>{K.g.rotation.y=r0+(1-t)*R;step(t,3)});K.hy=0}
+ if(K.g){K.g.rotation.y=r0;K.g.position.y=K.g.userData.y0}
+ sub.classList.remove('on');await wait(900);
+ await anim(1100,E.io,t=>camTo(MID,NEAR,t));await wait(300)}
 async function meet(kind,idx,bufP){
  await wait(700+Math.random()*800);   // 잠시 쳐다봄
  if(kind=='silent'){await wait(1800);return}
+ if(kind=='spin')return spin(idx,bufP);
  const b=await bufP,text=LINES[kind][idx],dur=b?b.duration*1000:1500+text.length*45;
  sub.textContent=text;sub.classList.add('on');K.talk=performance.now()+dur;playBuf(b);
  await wait(dur+1400);sub.classList.remove('on');await wait(300);
@@ -277,9 +310,10 @@ btn.onclick=async()=>{
   else{await wait(300);corr.classList.add('dark');showMsg(pick('pretend',NOANS.pretend))}
   await cooldown(away?15:10);busy=false;return}
  LS.set('fails',0);LS.set('visits',visits+1);
+ const wearP=(K.ok&&K.wear)?K.wear(K.nextOutfit()):null;
  const kind=roll(),idx=kind=='silent'?0:LINES[kind].indexOf(pick(kind,LINES[kind])),bufP=kind=='silent'?null:buf('voice/'+kind+'_'+idx+'.mp3');
  // 문 열기
- await kayReady;const use3d=K.ok;if(use3d)$('kcv').style.opacity=1;else $('kimg').style.opacity=1;
+ await kayReady;if(K.ok&&K.wear){try{await wearP}catch(e){}}const use3d=K.ok;if(use3d)$('kcv').style.opacity=1;else $('kimg').style.opacity=1;
  await openDoor();
  await meet(kind,idx,bufP);
  await closeDoor(kind=='snap');tbc.classList.remove('on');
