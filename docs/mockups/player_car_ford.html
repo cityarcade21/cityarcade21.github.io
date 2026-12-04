@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=390">
+<title>주인공 차 포드 느낌 시안</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#111;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#eee}
+.page{width:390px;height:844px;overflow:hidden;background:linear-gradient(#24324a,#3a3550);padding:20px 16px}
+h1{font-size:20px;font-weight:800;letter-spacing:-.5px}
+.sub{font-size:12.5px;color:#b9c3d8;margin:5px 0 12px;line-height:1.45}
+.card{background:rgba(10,14,24,.55);border-radius:14px;padding:10px;margin-bottom:12px}
+.t{font-size:17px;font-weight:800;margin:0 0 2px 2px}
+.t b{display:inline-block;background:#ffd23f;color:#111;border-radius:7px;padding:1px 8px;margin-right:6px;font-size:15px}
+svg{display:block}
+.row{display:flex;gap:8px;align-items:center}
+.row svg{width:180px;flex:none}
+.d{font-size:12.5px;line-height:1.5;color:#dde3ee}
+.d .g{color:#7fe0a0}.d .r{color:#ff9a8c}
+</style></head><body>
+<div id="out"></div>
+<script>
+const B='#29d6ff',BD='#18a6cc',CH='#e8edf2',WH='#f4f1ea',RED='#e0282e',BK='#15171c',T='#1d1d22',SEAT='#2a2c33';
+const kay=(x,y)=>`<rect x="${x}" y="${y}" width="16" height="26" rx="5" fill="#ff9ad5"/><circle cx="${x+8}" cy="${y-8}" r="9" fill="#ffe08a"/><circle cx="${x+5}" cy="${y-7}" r="6.5" fill="#f6d2b4"/>`;
+const shadow=(a,b)=>`<ellipse cx="${(a+b)/2}" cy="134" rx="${(b-a)/2+4}" ry="7" fill="#000" opacity=".35"/>`;
+// 요즘 스포츠 휠: 검은 타이어, 은색/검은 5살
+const wheel=(x,r,col,y=112)=>{let s=`<circle cx="${x}" cy="${y}" r="${r}" fill="${T}"/><circle cx="${x}" cy="${y}" r="${r*.72}" fill="${col}"/>`;
+  for(let k=0;k<5;k++){const a=k*Math.PI*2/5-Math.PI/2;s+=`<path d="M${x},${y} L${x+Math.cos(a)*r*.7},${y+Math.sin(a)*r*.7}" stroke="${col==='#2b2d33'?'#555a63':'#8a929c'}" stroke-width="5" stroke-linecap="round"/>`}
+  return s+`<circle cx="${x}" cy="${y}" r="${r*.32}" fill="#3a3d44"/><circle cx="${x}" cy="${y}" r="${r*.14}" fill="${CH}"/>`};
+const arch=(x,r)=>`<circle cx="${x}" cy="112" r="${r}" fill="#0e1015"/>`;
+
+// 머스탱 닮은 요즘 컨버터블 옆모습 (sport: 줄무늬·뒤 날개·검은 휠)
+function stangSide(o={}){
+  let s=`<svg viewBox="0 0 340 150" width="340" height="150">`+shadow(16,324);
+  const nose=o.retro?`M18,104 L18,84 L26,80`:`M18,104 L18,90 Q20,84 28,81`;
+  s+=`<path d="${nose} L132,74 L150,71 L292,71 Q316,72 322,80 L322,104 Z" fill="${B}"/>`;
+  if(o.retro)s+=`<path d="M222,82 Q244,80 250,94 Q238,88 222,90 Z" fill="${BD}"/>`; // 옆 C자 홈
+  else s+=`<path d="M200,86 L306,80" stroke="${BD}" stroke-width="3"/>`;      // 뒤 어깨 주름
+  s+=`<path d="M18,100 L322,100 L322,106 L18,106 Z" fill="${o.sport?BK:BD}"/>`;
+  s+=arch(84,30)+arch(262,30);
+  if(o.sport){s+=`<path d="M22,81 L132,74 L150,71 L300,71" stroke="${WH}" stroke-width="3" fill="none"/>`;
+    s+=`<path d="M70,78 L100,76" stroke="${BK}" stroke-width="4"/>`;                      // 후드 공기구멍
+    s+=`<path d="M296,71 L300,60 L326,60 L324,64 L306,64 L304,71" fill="${BK}"/>`}       // 뒤 날개
+  s+=kay(180,46)+`<path d="M212,71 Q214,56 226,56 Q234,58 234,71 Z" fill="${SEAT}"/>`;
+  s+=`<path d="M146,72 L170,44 L175,45 L154,72 Z" fill="#9fc6e6" opacity=".6"/><path d="M146,72 L170,44" stroke="${BK}" stroke-width="3"/>`;
+  s+=o.retro?`<circle cx="26" cy="88" r="4.5" fill="#fff7cf"/><rect x="18" y="86" width="6" height="8" fill="${BK}"/>`
+            :`<path d="M22,85 L48,81 L46,86 L21,90 Z" fill="#fff7cf"/><path d="M18,92 L30,92 L30,99 L18,99 Z" fill="${BK}"/>`;
+  s+=`<path d="M314,76 L322,78 L322,86 L312,86 Z" fill="${RED}"/>`;
+  s+=`<path d="M150,74 L152,100" stroke="${BD}" stroke-width="1.4"/>`;
+  const wc=o.sport?'#2b2d33':'#cfd6de';s+=wheel(84,26,wc)+wheel(262,26,wc);
+  return s+'</svg>'}
+// 머스탱 닮은 뒷모습: 양쪽 세로 빨간 줄 3개
+function stangRear(o={}){
+  let s=`<svg viewBox="0 0 340 170">`+`<ellipse cx="170" cy="156" rx="140" ry="8" fill="#000" opacity=".35"/>`;
+  s+=`<rect x="50" y="116" width="40" height="38" rx="8" fill="${T}"/><rect x="250" y="116" width="40" height="38" rx="8" fill="${T}"/>`;
+  s+=`<path d="M44,132 L44,100 Q48,84 74,80 L266,80 Q292,84 296,100 L296,132 Z" fill="${B}"/>`;
+  if(o.sport)s+=`<rect x="146" y="80" width="14" height="52" fill="${WH}"/><rect x="180" y="80" width="14" height="52" fill="${WH}"/>`;
+  s+=`<rect x="122" y="56" width="32" height="26" rx="8" fill="${SEAT}"/><rect x="186" y="56" width="32" height="26" rx="8" fill="${SEAT}"/><circle cx="138" cy="48" r="13" fill="#ffe08a"/>`;
+  s+=`<path d="M100,80 L114,46 L226,46 L240,80" fill="none" stroke="${BK}" stroke-width="3.5"/>`;
+  if(!o.retro)s+=`<rect x="54" y="94" width="232" height="18" rx="4" fill="${BK}"/>`;               // 가운데 검은 띠
+  for(const c of [86,254]){if(o.retro)s+=`<rect x="${c-24}" y="90" width="48" height="26" rx="4" fill="${CH}"/>`;
+    for(const k of [-1,0,1])s+=`<rect x="${c+k*13-4}" y="${o.retro?93:96}" width="8" height="${o.retro?20:14}" rx="2" fill="${RED}"/>`}
+  s+=`<circle cx="170" cy="103" r="7" fill="${o.retro?BD:'#3a3d44'}"/>`;                            // 상표 없는 빈 동그라미
+  s+=`<rect x="148" y="114" width="44" height="14" rx="2" fill="${WH}"/>`;
+  s+=`<rect x="44" y="130" width="252" height="10" rx="3" fill="${BK}"/>`;
+  for(const x of [64,82,258,276])s+=`<circle cx="${x}" cy="138" r="5" fill="${CH}"/><circle cx="${x}" cy="138" r="3" fill="#333"/>`;
+  if(o.sport)s+=`<path d="M60,78 L280,78 L284,70 L56,70 Z" fill="${BK}"/><rect x="70" y="78" width="8" height="8" fill="${BK}"/><rect x="262" y="78" width="8" height="8" fill="${BK}"/>`;
+  return s+'</svg>'}
+// 브롱코 닮은 지붕 없는 SUV
+function broncoSide(){
+  let s=`<svg viewBox="0 0 340 150" width="340" height="150">`+shadow(26,314);
+  s+=`<path d="M28,104 L28,72 L36,68 L120,68 L126,66 L300,66 L308,70 L308,104 Z" fill="${B}"/>`;
+  s+=`<path d="M28,96 L308,96 L308,106 L28,106 Z" fill="${BK}"/>`;
+  s+=`<circle cx="84" cy="108" r="36" fill="#0e1015"/><circle cx="256" cy="108" r="36" fill="#0e1015"/>`;
+  s+=`<path d="M46,108 Q48,72 84,70 Q120,72 122,108" fill="none" stroke="${BK}" stroke-width="8"/><path d="M218,108 Q220,72 256,70 Q292,72 294,108" fill="none" stroke="${BK}" stroke-width="8"/>`;
+  s+=`<rect x="130" y="100" width="80" height="5" fill="${BK}"/>`;   // 발판
+  s+=kay(176,40)+`<path d="M210,66 Q212,48 226,48 Q234,50 234,66 Z" fill="${SEAT}"/>`;
+  s+=`<path d="M238,66 L242,30 L252,30 L256,66" fill="none" stroke="${BK}" stroke-width="5"/>`; // 롤바
+  s+=`<path d="M124,66 L130,34 L136,34 L132,66 Z" fill="#9fc6e6" opacity=".6"/><path d="M124,66 L130,34" stroke="${BK}" stroke-width="4"/>`;
+  s+=`<rect x="24" y="70" width="8" height="18" fill="${BK}"/><circle cx="34" cy="78" r="6" fill="#fff7cf"/>`;
+  s+=`<rect x="302" y="72" width="6" height="16" fill="${RED}"/><rect x="308" y="70" width="12" height="30" rx="5" fill="${T}"/>`;
+  for(const x of [84,256]){s+=`<circle cx="${x}" cy="110" r="30" fill="${T}"/>`;
+    for(let k=0;k<16;k++){const a=k*Math.PI/8;s+=`<rect x="${x+Math.cos(a)*27-3}" y="${110+Math.sin(a)*27-3}" width="6" height="6" fill="#2c2c33" transform="rotate(${a*57.3} ${x+Math.cos(a)*27} ${110+Math.sin(a)*27})"/>`}
+    s+=`<circle cx="${x}" cy="110" r="17" fill="#3a3d44"/><circle cx="${x}" cy="110" r="10" fill="#8a929c"/>`}
+  return s+'</svg>'}
+function broncoRear(){
+  let s=`<svg viewBox="0 0 340 170"><ellipse cx="170" cy="158" rx="138" ry="8" fill="#000" opacity=".35"/>`;
+  s+=`<rect x="44" y="108" width="48" height="48" rx="8" fill="${T}"/><rect x="248" y="108" width="48" height="48" rx="8" fill="${T}"/>`;
+  s+=`<rect x="52" y="74" width="236" height="56" rx="4" fill="${B}"/>`;
+  s+=`<rect x="40" y="74" width="20" height="40" rx="4" fill="${BK}"/><rect x="280" y="74" width="20" height="40" rx="4" fill="${BK}"/>`;
+  s+=`<rect x="118" y="50" width="32" height="24" rx="8" fill="${SEAT}"/><rect x="190" y="50" width="32" height="24" rx="8" fill="${SEAT}"/><circle cx="134" cy="42" r="13" fill="#ffe08a"/>`;
+  s+=`<path d="M86,74 L94,24 L246,24 L254,74" fill="none" stroke="${BK}" stroke-width="6"/>`;       // 롤바
+  s+=`<rect x="58" y="80" width="10" height="30" rx="2" fill="${RED}"/><rect x="272" y="80" width="10" height="30" rx="2" fill="${RED}"/>`;
+  s+=`<circle cx="226" cy="104" r="22" fill="${T}"/><circle cx="226" cy="104" r="12" fill="#3a3d44"/>`; // 옆으로 비킨 예비 타이어
+  s+=`<rect x="110" y="104" width="44" height="14" rx="2" fill="${WH}"/>`;
+  s+=`<rect x="44" y="128" width="252" height="12" rx="2" fill="${BK}"/>`;
+  return s+'</svg>'}
+
+const V=[
+ {n:'4-1',name:'머스탱 닮은 요즘 컨버터블',side:stangSide(),rear:stangRear(),
+  d:'긴 보닛, 짧은 트렁크, 뒤에 세로 빨간 줄 3개씩.',g:'요즘 차인데도 한눈에 "포드 스포츠카"',r:'길 차들과 덩치가 비슷'},
+ {n:'4-2',name:'머스탱 GT 스포츠',side:stangSide({sport:1}),rear:stangRear({sport:1}),
+  d:'4-1에 흰 줄 두 줄, 트렁크 날개, 검은 휠·보닛 구멍.',g:'뒤에서 가장 빠르고 멋있어 보임',r:'레이서 차와 겹쳐 보일 수 있음'},
+ {n:'4-3',name:'2000년대 복고 머스탱',side:stangSide({retro:1}),rear:stangRear({retro:1}),
+  d:'서 있는 앞모습, 옆 C자 홈, 크롬 테 안 빨간 줄 3개.',g:'"좀 된 차" 느낌은 살리고 너무 옛날은 아님',r:'4-1보다 덜 날렵'},
+ {n:'4-4',name:'브롱코 닮은 오픈 SUV',side:broncoSide(),rear:broncoRear(),
+  d:'네모난 몸, 큰 오프로드 타이어, 롤바, 뒤 예비 타이어.',g:'자연 코스(파타고니아·비크 등)와 잘 어울림',r:'"컨버터블" 세계관과는 조금 다름'},
+];
+let h='';
+for(let p=0;p<2;p++){
+  h+=`<div class="page" id="p${p+1}"><h1>포드 느낌 요즘 차 <span style="font-size:13px;color:#9fb0cc">(${p+1}/2)</span></h1><p class="sub">로고·상표 글자는 넣지 않음. 색은 지금 하늘색 그대로. 위는 옆모습, 아래 왼쪽은 달릴 때 보이는 뒷모습.</p>`;
+  for(const v of V.slice(p*2,p*2+2))
+    h+=`<div class="card"><div class="t"><b>${v.n}</b>${v.name}</div>${v.side}<div class="row">${v.rear}<div class="d">${v.d}<br><span class="g">＋ ${v.g}</span><br><span class="r">－ ${v.r}</span></div></div></div>`;
+  h+='</div>';
+}
+document.getElementById('out').innerHTML=h;
+</script>
+</body></html>
