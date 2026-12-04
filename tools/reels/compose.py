@@ -59,14 +59,17 @@ if PREVIEW:
 TMP=os.path.splitext(OUT)[0]+'_v.mp4'
 proc=subprocess.Popen(['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-',
   '-c:v','libx264','-preset','medium','-crf','19','-pix_fmt','yuv420p',TMP],stdin=subprocess.PIPE)
-total=sum(len(s['frames']) for s in SC)-XF*(len(SC)-1);n=0;prev=None
+BL=[k>0 and not SC[k].get('cut') for k in range(len(SC))]   # cut:True 장면은 밀기 없이 바로 넘김(같은 도시 안에서)
+total=sum(len(s['frames']) for s in SC)-XF*sum(BL);n=0;prev=None
 def put(im):
   global n
   L=Image.new('RGBA',(W,H),(0,0,0,0));progress(L,n/total);im=im.convert('RGBA');im.alpha_composite(L)
   proc.stdin.write(im.convert('RGB').tobytes());n+=1
 for k,s in enumerate(SC):
   fr=scene_frames(s)
-  if prev:
+  if prev and not BL[k]:
+    for im in prev[-XF:]:put(im)
+  if prev and BL[k]:
     tail=prev[-XF:];head=fr[:XF]
     for m in range(XF):
       a=(m+1)/(XF+1);A=hblur(tail[m],2+10*a);B=hblur(head[m],2+10*(1-a))
@@ -79,7 +82,7 @@ proc.stdin.close();proc.wait()
 T=n/FPS
 # ---------- 소리 ----------
 st=[0];acc=0
-for k in range(1,len(SC)):acc+=len(SC[k-1]['frames'])-XF;st.append(acc/FPS)
+for k in range(1,len(SC)):acc+=len(SC[k-1]['frames'])-(XF if BL[k] else 0);st.append(acc/FPS)
 vox=[]   # vox: (키, 초) 하나 또는 여러 개의 목록
 for k,s in enumerate(SC):
   v=s.get('vox')
@@ -96,6 +99,7 @@ base=1+(1 if AMB else 0)
 for v,_ in vox:args+=['-i',os.path.join(VOX,v+'.mp3')]
 # 장면 넘김 휙: 짧은 흰 잡음을 높은 음으로
 for k,s in enumerate(st[1:]):
+  if not BL[k+1]:continue
   d=int((s-0.1)*1000)
   fc.append(f"anoisesrc=color=white:amplitude=0.5:sample_rate=44100:d=0.35:seed={11+k},highpass=f=1500,lowpass=f=6000,afade=t=in:d=0.12,afade=t=out:st=0.15:d=0.2,volume=0.5,adelay={d}|{d}[w{k}]");mix.append(f'[w{k}]')
 for k,(v,tt) in enumerate(vox):

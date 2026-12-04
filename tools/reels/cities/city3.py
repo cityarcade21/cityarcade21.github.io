@@ -24,7 +24,7 @@ def se(L,t,i):
 SCENES=[
  dict(dir='ny',frames=range(0,210),draw=ny,vox=('city_manhattan_0',3.1),pv=[0.7,1.9,3.8,6.5]),
  dict(dir='pa_in',frames=range(0,48),draw=pa_in,pv=[1.0]),
- dict(dir='pa_orbit',frames=range(0,180),draw=pa_orbit,vox=('city_paris_2',1.0),pv=[1.5,3.5,5.5]),
+ dict(dir='pa_orbit',frames=range(0,180),draw=pa_orbit,cut=True,vox=('city_paris_2',1.0),pv=[1.5,3.5,5.5]),
  dict(dir='se',frames=range(0,204),draw=se,vox=('city_seoul_2',1.4),pv=[2.0,6.4]),
 ]
 AMBIENT=dict(color='pink',lowpass=1800,highpass=120,vol=0.18)
