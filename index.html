@@ -526,8 +526,8 @@ html.go1 #loading{display:flex!important}html.go1 #title{display:none!important}
 /* 도시 목록은 여기 한 곳(window.CITY_LIST). 새 도시는 cities/<id>/에 city.js·map.js(·extras.js)를 두고 아래에 한 줄만 넣으면 된다.
    id: 폴더 이름, name·country: 도시 고르기 화면 글자, flag: 국기(US·FR·KR·JP·GB·IT·AU·BR·AR·IS·NO, 엔진 FLAGS에 그림), 사진은 img/cities/<id>.jpg(가로 480×270), goal: 목표 금액, test:1 시험판 표시(카드에 BETA), extras:1 cities/<id>/extras.js도 읽기, terrain:1 cities/<id>/terrain.js(땅 높이, window.CITY_TERRAIN)도 읽기,
    lat·lon·tz: 도시 고르기 카드의 날씨·현지 시각(city.js와 같은 값)
-   soon:1 만드는 중(목록에 안 보이고, 주소로 오면 맨해튼을 열고 안내). 여는 주소 url은 맨해튼 '/', 나머지 '/?city=<id>'로 저절로 붙는다
-   주소 끝 ?city=<도시>로 그 도시의 파일을 불러온다(없으면 맨해튼). document.write로 넣어야 아래 엔진 스크립트보다 먼저, 순서대로 읽힌다 */
+   soon:1 만드는 중(목록에 안 보이고, 주소로 오면 맨해튼을 열고 안내). 여는 주소 url은 '/?city=<id>'로 저절로 붙는다(맨해튼 포함). 주소 '/'(도시 없음)는 목록 도시 중 무작위
+   주소 끝 ?city=<도시>로 그 도시의 파일을 불러온다(없으면 무작위, 모르는 이름이면 맨해튼). document.write로 넣어야 아래 엔진 스크립트보다 먼저, 순서대로 읽힌다 */
 (function(){
   const ALL=[
     {id:'manhattan',lat:40.7614,lon:-73.9776,tz:'America/New_York',name:'Manhattan',country:'USA',flag:'US',goal:20000,extras:1},
@@ -537,11 +537,12 @@ html.go1 #loading{display:flex!important}html.go1 #title{display:none!important}
     {id:'vik',lat:63.4188,lon:-19.0055,tz:'Atlantic/Reykjavik',name:'Vík',country:'Iceland',flag:'IS',goal:20000,test:1,extras:1,terrain:1},
     {id:'lofoten',lat:67.933,lon:13.089,tz:'Europe/Oslo',name:'Lofoten',country:'Norway',flag:'NO',goal:20000,test:1,extras:1},
     {id:'valley',lat:37.03,lon:-110.11,tz:'America/Denver',name:'Valley Road',country:'USA',flag:'US',goal:20000,test:1,hide:1,extras:1,terrain:1}];   // 모뉴먼트 밸리 시험판(docs/cities/valley.md). hide: 도시 고르기에서 감추고 ?city=valley로만 열기(엔진이 hide를 받기 전까지는 BETA로 보임, Dev아키텍트 세션에 요청)
-  ALL.forEach(c=>{c.url=c.id==='manhattan'?'/':'/?city='+c.id});
+  ALL.forEach(c=>{c.url='/?city='+c.id});   // 맨해튼도 ?city=manhattan(주소 '/'는 무작위 도시라서)
   window.CITY_LIST=ALL.filter(c=>!c.soon&&!c.hide);   // hide:1 = 도시 고르기 목록에서만 빼고 ?city=로는 열림(시험판, 2026-12-04 모뉴먼트 밸리 요청)
   let C=ALL[0];
   try{const q=(new URLSearchParams(location.search).get('city')||'').toLowerCase().replace(/[^a-z0-9-]/g,''),f=ALL.find(c=>c.id===q);
-    if(f&&!f.soon)C=f;
+    if(!q){const L=window.CITY_LIST;C=L[Math.floor(Math.random()*L.length)]||C}   // 주소에 도시가 없으면 보이는 도시 중 무작위로 배경(2026-12-04 사용자 요청)
+    else if(f&&!f.soon)C=f;
     else if(f)window.CITY_NOTE=f.name+' is coming soon. Opening Manhattan for now.'}catch(e){}
   const id=C.id;window.CITY_ID=id;window.CITY_DIR='cities/'+id+'/';
   document.write('<script src="cities/'+id+'/city.js?v=46"><\/script><script src="cities/'+id+'/map.js?v=35"><\/script>'+(C.terrain?'<script src="cities/'+id+'/terrain.js?v=2"><\/script>':'')+(C.extras?'<script src="cities/'+id+'/extras.js?v=20"><\/script>':''));   // extras.js: 도시 전용 모양·소품(ENGINE_PLAN 6단계)
