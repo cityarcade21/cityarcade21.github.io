@@ -5,7 +5,7 @@ from PIL import Image,ImageDraw,ImageFont
 W,H,FPS=1080,1920,30
 SAFE=(60,250,890,1500)
 FD=os.environ.get('REEL_FONTS','rv/fonts')   # compose.py가 도시 설정을 읽기 전에 정함
-BUN=os.path.join(FD,'Bungee-Regular.ttf');CHK=os.path.join(FD,'ChakraPetch-Bold.ttf');ITA=os.path.join(FD,'PlexIt.ttf')
+BUN=os.path.join(FD,'Bungee-Regular.ttf');CHK=os.path.join(FD,'ChakraPetch-Bold.ttf');ITA=os.path.join(FD,'PlexIt.ttf');KOR=os.path.join(FD,'BlackHanSans-Regular.ttf')   # KOR: 한국어(Black Han Sans, OFL)
 def F(path,size):return ImageFont.truetype(path,size)
 def FI(size):
   f=ImageFont.truetype(ITA,size)
@@ -125,3 +125,16 @@ def end_card(layer,u,tagline='DRIVE THE REAL WORLD',url='cityarcade21.github.io'
 def progress(layer,frac):
   # 맨 위 진행 막대(가림 영역이라 장식만)
   d=ImageDraw.Draw(layer);d.rectangle([0,0,W,10],fill=(255,255,255,50));d.rectangle([0,0,int(W*frac),10],fill=HOT+(230,))
+
+def local(layer,t,text,trans,font=None,size=110,y=520,col=(255,204,0)):
+  # 현지어 한 줄을 가운데 크게 쾅 + 아래에 영어 해석 자막(작게, 서서히). 폭이 넘치면 글자를 줄임
+  if t<0:return
+  font=font or BUN;d=ImageDraw.Draw(layer)
+  while d.textlength(text,font=F(font,size))>SAFE[2]-SAFE[0]-20 and size>40:size-=4
+  punch(layer,475,y,text,F(font,size),col,t,start=2.0,shadow=(7,7))
+  if t>0.45:
+    a=int(255*clamp((t-0.45)*3,0,1));f2=FI(46);w=d.textlength(trans,font=f2)
+    while w>SAFE[2]-SAFE[0]-40:f2=FI(f2.size-2);w=d.textlength(trans,font=f2)
+    x=475-w/2;yy=y+size*0.62+18
+    d.rounded_rectangle([x-18,yy-8,x+w+18,yy+f2.size+18],radius=16,fill=(10,6,24,int(a*.6)))
+    d.text((x,yy),trans,font=f2,fill=(255,255,255,a))

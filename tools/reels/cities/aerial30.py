@@ -6,9 +6,11 @@ def name(L,t,n,sub):
   letters(L,SAFE[0]+12,1060,n,F(BUN,104),WHITE,t,per=0.04,dur=0.3,mode='up',shadow=(6,6))
   underline(L,SAFE[0]+14,1185,min(700,len(n)*66),t-0.25,col=HOT,h=7)
   typew(L,SAFE[0]+14,1205,sub,F(CHK,46),CYAN,t-0.35,cps=34,cursor=False)
-def mk(n,sub,line,kt=1.8,hook=False):
+def mk(n,sub,line,kt=1.8,hook=False,loc=None):
+  # loc: (현지어, 영어 해석, 글꼴) 가운데 크게 + 아래 해석 자막(2026-12-04 사용자: 서울6·노르웨이7·아이슬란드6)
   def f(L,t,i):
     if hook and t<1.3:punch(L,475,560,'PICK A CITY.',F(BUN,104),WHITE,t,start=2.2)
+    if loc:local(L,t-0.5,loc[0],loc[1],font=loc[2])
     name(L,t-(1.0 if hook else 0.2),n,sub)
     kay(L,line,t-kt,y=1380)
   return f
@@ -20,9 +22,9 @@ def drive(L,t,i):
 SCENES=[
  dict(dir='../aerial/manhattan',frames=range(0,150),draw=mk('MANHATTAN','TIMES SQUARE · USA','New York. Act like you belong.',kt=2.3,hook=True),vox=('city_manhattan_0',2.3),pv=[0.6,3.0]),
  dict(dir='../aerial/paris',frames=range(0,150),draw=mk('PARIS','ARC DE TRIOMPHE · FRANCE','Bonjour, Paris.'),vox=('city_paris_0',1.8),pv=[2.5]),
- dict(dir='../aerial/seoul',frames=range(100,250),draw=mk('SEOUL','GANGNAM · KOREA','So many lights.'),vox=('city_seoul_2',1.8),pv=[2.5]),
- dict(dir='../aerial/lofoten',frames=range(0,150),draw=mk('LOFOTEN','NORWAY · ARCTIC CIRCLE','The whole city went quiet.'),vox=('snow_5',1.8),pv=[2.5]),
- dict(dir='../aerial/vik',frames=range(15,165),draw=mk('VÍK','ICELAND · RING ROAD 1','I could drive forever.'),vox=('cruise_1',1.8),pv=[2.5]),
+ dict(dir='../aerial/seoul',frames=range(100,250),draw=mk('SEOUL','GANGNAM · KOREA','So many lights.',loc=('여기가 진짜 강남역','This is the real Gangnam Station.',KOR)),vox=('city_seoul_2',1.8),pv=[2.5]),
+ dict(dir='../aerial/lofoten',frames=range(0,150),draw=mk('LOFOTEN','NORWAY · ARCTIC CIRCLE','The whole city went quiet.',loc=('Kaldt, men vakkert','Cold, but beautiful.',CHK)),vox=('snow_5',1.8),pv=[2.5]),
+ dict(dir='../aerial/vik',frames=range(15,165),draw=mk('VÍK','ICELAND · RING ROAD 1','I could drive forever.',loc=('Þetta reddast','It\'ll all work out.',BUN)),vox=('cruise_1',1.8),pv=[2.5]),
  dict(dir='../aerial_drive/tsq',frames=range(0,150),draw=drive,vox=('cruise_2',0.4),pv=[1.0,4.0]),
 ]
 AMBIENT=dict(color='brown',lowpass=900,highpass=80,vol=0.35)
