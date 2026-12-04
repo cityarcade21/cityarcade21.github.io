@@ -22,6 +22,7 @@
 - `docs/CODEMAP.md`: index.html 구역 목차와 찾는 법
 - `docs/KAY_LINES.md`: Kay 대사 목록과 규칙
 - `docs/tools.md`: tools 폴더 스크립트 주의 사항
+- `docs/STATS.md`: 플레이어 데이터(처음 시작할 때 닉네임 필수·국가·연령대 선택, 플레이 기록)를 구글 시트에 쌓고 관리자 페이지(/admin/)에서 본다. `stats-config.js`, `admin/`, `tools/stats/Code.gs`. 많아지면 파이어베이스로 옮김(2026-12-03~04 사용자 승인)
 - `docs/CHANGELOG.md`: 개선 기록. 읽지 말고 맨 아래에 한 줄만 이어 적는다
 
 ## 파일 구성
