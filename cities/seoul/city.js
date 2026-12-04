@@ -49,9 +49,9 @@ window.CITY={
     {n:'CHILDREN YOUTH LIBRARY',lon:127.02956,lat:37.50097,mm:'도서관'},
     {n:'YEOKSAM PARK',lon:127.0297,lat:37.5013,big:1,park:1,mm:'역삼공원'},
     // 2026-12-04 추가 11곳(실제 자리, 이름은 가상·건물 이름). 모양은 지도 건물 그대로
-    {n:'SKY GATE TOWER',lon:127.03744,lat:37.50212,mm:'스카이게이트'},
-    {n:'STEEL TOWER',lon:127.03383,lat:37.49942,mm:'스틸타워'},
-    {n:'LANDMARK TOWER',lon:127.03168,lat:37.49065,mm:'랜드마크타워'},
+    {n:'SKY GATE TOWER',shape:'crown',lon:127.03744,lat:37.50212,mm:'스카이게이트'},
+    {n:'STEEL TOWER',shape:'steel',lon:127.03383,lat:37.49942,mm:'스틸타워'},
+    {n:'LANDMARK TOWER',shape:'step',lon:127.03168,lat:37.49065,mm:'랜드마크타워'},
     {n:'N TOWER',lon:127.03231,lat:37.49988,mm:'N타워'},
     {n:'CAPITAL TOWER',lon:127.03494,lat:37.49975,mm:'캐피탈타워'},
     {n:'SOUTH TOWER',lon:127.03208,lat:37.49001,mm:'사우스타워'},
