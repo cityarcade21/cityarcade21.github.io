@@ -11,14 +11,14 @@
 - 버전 번호는 배포 세션만 붙인다(2026-12-03, 사용자 요청. 세션마다 따로 올리다 0.31이 겹친 일이 있었음). 다른 세션은 작업 브랜치에서 버전 표기(index.html의 `VERSION`과 시작 화면 eyebrow)를 바꾸지 않고, 개선 기록에도 번호 없이 적어 넘긴다. 배포 세션이 main에 올릴 때 다음 번호를 붙인다. 0.99 다음은 1.00이 아니라 0.100, 0.101…로 이어 간다(2026-12-04 사용자 선택)
 - 배포 요청 전에 main을 먼저 합친다(2026-12-03, 사용자 요청. 이미 배포된 커밋을 다시 요청하는 일이 있었음). 요청 직전에 `git fetch origin main`으로 최신 main을 작업 브랜치에 합치고, 합친 커밋 번호를 보낸다. 배포 세션은 요청 커밋과 main의 차이가 버전 표기뿐이면 다시 배포하지 않고 "이미 배포됨"으로 답한다
 - 배포 방식: GitHub Pages, `main` 브랜치의 `/(root)`. `main`에 올리면 1분쯤 뒤 사이트에 반영된다.
-- 게임 글자는 모두 영어다. 예외: 서울 거리 간판(가게·층 간판·창문 글씨·세로 간판·네온·아파트 동 번호·회사 이름)과 미니맵 명소 이름은 한글(2026-12-04 사용자 승인). 안내·미션 글("near ○○" 포함)은 서울도 영어. 이 문서, `README.md`, `CLAUDE.md`는 한글이다.
+- 게임 글자는 모두 영어다. 예외: 서울 거리 간판(가게·층 간판·창문 글씨·세로 간판·네온·아파트 동 번호·회사 이름)과 미니맵 명소 이름은 한글(2026-12-04 사용자 승인). 안내·미션 글("near ○○" 포함)은 서울도 영어. 방콕도 간판·미니맵 명소 이름에 태국 글자를 섞는다(2026-12-04 사용자 선택, `docs/cities/bangkok.md`). 이 문서, `README.md`, `CLAUDE.md`는 한글이다.
 
 ## 주제별 문서 (필요할 때만 읽기)
 
 - `docs/decisions.md`: 사용자와 정한 것(바꾸지 말 것). 세계관·Kay·시작 화면·도시 고르기·버튼·소리·새 차 등. 화면이나 규칙을 바꾸기 전에 해당 줄을 찾아 본다(`grep -n 키워드 docs/decisions.md`)
 - `docs/game.md`: 게임 기능 상세(맨해튼 도시, 차, 행인, 특수 차량, 미션, 조작, 날씨, 네비)
 - `docs/engine.md`: 자연 코스 공통 엔진 기능(city.js 키, style 키, CX.env). 계획은 `docs/NATURE_PLAN.md`, `docs/ENGINE_PLAN.md`
-- `docs/cities/<도시>.md`: 도시별 작업 상태. paris, seoul, patagonia(파타고니아, 게임 안 이름 Patagonia, 실제 마을 엘 찰텐. 2026-12-04 이름 바꿈), vik(비크), valley(모뉴먼트 밸리, 게임 안 이름 Valley Road. "Monument Valley"는 같은 이름 모바일 게임의 미국 상표라 화면에 쓰지 않음), lofoten(+`docs/LOFOTEN.md`). 맨해튼은 `docs/game.md`
+- `docs/cities/<도시>.md`: 도시별 작업 상태. paris, seoul, patagonia(파타고니아, 게임 안 이름 Patagonia, 실제 마을 엘 찰텐. 2026-12-04 이름 바꿈), vik(비크), valley(모뉴먼트 밸리, 게임 안 이름 Valley Road. "Monument Valley"는 같은 이름 모바일 게임의 미국 상표라 화면에 쓰지 않음), lofoten(+`docs/LOFOTEN.md`), bangkok(방콕 수쿰윗, 시험판 숨김). 맨해튼은 `docs/game.md`
 - `docs/CODEMAP.md`: index.html 구역 목차와 찾는 법
 - `docs/KAY_LINES.md`: Kay 대사 목록과 규칙
 - `docs/tools.md`: tools 폴더 스크립트 주의 사항
