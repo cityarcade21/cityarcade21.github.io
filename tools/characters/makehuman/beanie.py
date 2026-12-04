@@ -7,26 +7,38 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 SRC, DST = sys.argv[1], sys.argv[2]
-OFF = float(os.environ.get('OFF', '0.025'))       # 머리 껍데기에서 띄우는 거리(0.1m 단위)
+OFF = float(os.environ.get('OFF', '0.07'))       # 머리 껍데기에서 띄우는 거리(0.1m 단위)
 CUFF = float(os.environ.get('CUFF', '0.0'))     # 접은 단이 더 두꺼운 만큼
 CUFF_H = float(os.environ.get('CUFF_H', '0.25')) # 접은 단(니트) 또는 밑단(천) 높이
 FRONT, BACK = float(os.environ.get('FRONT', '7.79')), float(os.environ.get('BACK', '7.30'))  # 모자 아래 끝 높이(이마, 뒤통수)
 CROWN = float(os.environ.get('CROWN', '0.05'))   # 정수리 쪽을 살짝 더 띄우는 만큼
+SIDE = float(os.environ.get('SIDE', '0.25'))     # 옆 아래 끝을 올리는 만큼(귀를 덮으면 옆으로 넓어 보여서)
+CONE = float(os.environ.get('CONE', '8'))        # 껍데기를 잴 때 보는 방향 폭(도)
+ENV = os.environ.get('ENV', 'body')               # body: 머리 살 기준(갸름) / hair: 머리카락 기준(둥글게)
+HAIR_SLIM = float(os.environ.get('HAIR_SLIM', '0.5'))  # 모자 밑 머리카락 옆 폭을 줄이는 비율(2026-12-04 사용자: 머리가 옆으로 둥글다)
 COLOR = os.environ.get('COLOR', '222226')        # 천 색(16진수). 검정(2026-12-04 사용자 선택), 흰색은 f4f2ee
 TEX = os.environ.get('TEX', 'jersey')              # jersey: 얇은 면 천(기본, 2026-12-04 사용자: 두꺼운 털모자 말고 얇은 천 비니) / knit: 니트
 
 M = json.load(open(SRC)); g = lambda n: next(p for p in M['meshes'] if p['name'] == n)
 H = g('hair'); hp = np.array(H['pos']); B = np.array(g('body')['pos'])
-E = np.concatenate([B[B[:, 1] > 7.3], hp[hp[:, 1] > 7.3]]); c = np.array([0, 7.55, 0.30])
+HB = B[(B[:, 1] > 6.4) & (np.abs(B[:, 0]) < 1.2)]  # 머리 부분 몸
+if ENV == 'body': E = HB[HB[:, 1] > 7.3]  # 머리 살 위에 바로 씌우고 그 밑의 머리카락은 눌러 넣는다(갸름하게)
+else: E = np.concatenate([B[B[:, 1] > 7.3], hp[hp[:, 1] > 7.3]])  # 머리카락 위에 씌운다(둥글고 크게)
+c = np.array([0, 7.55, 0.30])
+# 모자 밑으로 나온 머리카락 옆 폭 줄이기: 높이마다 머리 살 폭보다 바깥으로 나온 만큼을 HAIR_SLIM 비율로 당긴다(살 안으로는 안 들어감)
+if HAIR_SLIM:
+    ys = np.arange(6.4, 8.7, 0.05); hw = np.array([np.abs(HB[np.abs(HB[:, 1] - y) < 0.06][:, 0]).max() if (np.abs(HB[:, 1] - y) < 0.06).any() else 0 for y in ys])
+    w = np.interp(hp[:, 1], ys, hw) + 0.03; ex = np.clip(np.abs(hp[:, 0]) - w, 0, None)
+    hp[:, 0] -= np.sign(hp[:, 0]) * HAIR_SLIM * ex
 V = E - c; dist = np.linalg.norm(V, axis=1); U = V / dist[:, None]
 
 
 def env(d):
-    s = (U @ d) > np.cos(np.radians(11))
+    s = (U @ d) > np.cos(np.radians(CONE))
     return dist[s].max() if s.any() else 0.9
 
 
-def yedge(t): return (FRONT + BACK) / 2 + (FRONT - BACK) / 2 * np.cos(t)
+def yedge(t): return (FRONT + BACK) / 2 + (FRONT - BACK) / 2 * np.cos(t) + SIDE * np.sin(t) ** 2  # 옆은 귀 위로 올린다
 
 
 NT, NP = 72, 24; th = np.linspace(-np.pi, np.pi, NT + 1)   # theta 0 = 앞(+z)
@@ -61,9 +73,15 @@ for i in range(NT):
     for j in range(NPL - 1): idx += [q(i, j), q(i, j + 1), q(i + 1, j + 1), q(i, j), q(i + 1, j + 1), q(i + 1, j)]
 # 모자 속으로 들어가는 머리카락은 모자 안쪽으로 눌러 둔다(뚫고 나오지 않게)
 CR = pos - c; cd = np.linalg.norm(CR, axis=1); cu = CR / cd[:, None]
+VB = HB - c; DB = np.linalg.norm(VB, axis=1); UB = VB / DB[:, None]
+BAND = 0.5  # 모자 아래 끝에서 이만큼 아래까지는 눌림을 서서히 푼다(끝에 머리카락 턱이 지지 않게)
 for n in range(len(hp)):
     v = hp[n] - c; r = np.linalg.norm(v); u = v / r; j = np.argmax(cu @ u)
-    if cu[j] @ u > 0.995 and hp[n, 1] > yedge(np.arctan2(u[0], u[2])) - 0.02 and r > cd[j] - 0.02: hp[n] = c + u * (cd[j] - 0.025)
+    sb = (UB @ u) > np.cos(np.radians(10)); skin = DB[sb].max() + 0.03 if sb.any() else 0  # 살(귀 포함) 밖으로는 꼭 남긴다
+    lim = max(cd[j] - 0.07, skin); ye_ = yedge(np.arctan2(u[0], u[2]))
+    if hp[n, 1] < ye_ - BAND or r <= lim: continue
+    t = np.clip((ye_ - hp[n, 1]) / BAND, 0, 1)  # 0: 모자 안, 1: 띠 아래 끝
+    hp[n] = c + u * (lim + t * t * (r - lim))
 H['pos'] = hp.tolist()
 si = np.array(H['skinIndex']).reshape(-1, 4); sw = np.array(H['skinWeight']).reshape(-1, 4)
 nn = np.argmin(((pos[:, None, :] - hp[None]) ** 2).sum(2), axis=1)
