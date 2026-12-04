@@ -288,8 +288,4 @@
 - (0.137) 맨해튼 명소 5곳 추가: 월도프 쌍둥이 은색 지붕, 세인트 바트 주황 돔, 애플 5번가 유리 큐브(로고 없음), 퓰리처 분수, 록펠러 스케이트장(프로메테우스·깃발·트리 늘 켜 둠). 엔진 landmarks에 free(건물에 안 붙임) 추가. 립스틱 빌딩은 지도 밖이라 뺌
 - (0.138) 맨해튼 MetLife 글자: 반대편 글자판 뒷면이 거꾸로 비치던 것 고침(한쪽 면만 그림)
 - (0.139) 카지노 Kay 머리가 붉은 갈색으로 보이던 것 고침: 화면 색 방식을 sRGB로 바꾸고 방 색은 그대로 보이게 변환, 인물 밝기 1.6→1.15(사용자 요청, 전후 docs/mockups/casino_kay_hair.png)
-- 도시 고르기 세로: 날씨 흰 띠가 없는 카드는 사진을 24px 키워 같은 높이(:has)
-- 로딩 화면 배경: 도시 첫 화면 장면 사진(img/cities/<id>_ld.jpg, tools/shots/loading_shots.js로 찍음, 밸리는 US-163에서 바위산 쪽)이 천천히 확대되고 글자는 아래(승인 시안)
-- 2026-12-04 오른쪽 위 내리기(차·사람) 버튼 왼쪽에 네비 끄고 켜기 버튼(#b-nav, PC N키). 끄면 미니맵 가이드선 없음·길 계산 멈춤, 상태 기억(localStorage cx-navoff). 시안 docs/mockups/nav_toggle.html
-- 방콕 로딩 화면 사진(img/cities/bangkok_ld.jpg, loading_shots.js SHOT에 bangkok hour 20 추가)
-- 네비 버튼 겹침 A안: 좁은 세로 PC 창은 미니맵 150px, 파타고니아 바람 상자(#pgPanel)가 돈 상자를 넓히지 않게(width:0), extras ?v=26
+- (0.140) 네비 버튼 겹침 A안: 좁은 세로 PC 창은 미니맵 150px, 파타고니아 바람 상자(#pgPanel)가 돈 상자를 넓히지 않게(width:0), extras ?v=26
