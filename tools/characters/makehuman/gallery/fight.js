@@ -15,20 +15,21 @@ window.wdir2=(name,d,up,side)=>{const {BB,T,M,g2}=__S;const V=a=>new T.Vector3(a
   const b=BB[name];b.parent.updateWorldMatrix(true,false);const qp=new T.Quaternion(),qg=new T.Quaternion();b.parent.getWorldQuaternion(qp);g2.getWorldQuaternion(qg);
   b.quaternion.copy(qg.invert().multiply(qp).invert().multiply(qf));b.updateWorldMatrix(false,true)};
 // 주먹 쥐기 (2026-12-04 사용자: 손가락이 이상함 → 손가락마다 손바닥 쪽으로 접는 축을 따로 계산)
-// P = {m:첫마디, p:둘째, d:끝마디 각도, ad:손가락을 가운데(중지)로 모으기(도), mc·pc:검지→새끼로 갈수록 더 접기(손가락마다 더하는 각도), to:엄지가 손가락에서 떨어진 정도, sg:손바닥 방향 부호}
+// P = {m:첫마디, p:둘째, d:끝마디 각도, ad:손가락을 가운데(중지)로 모으기(도), mc·pc:검지→새끼로 갈수록 더 접기(손가락마다 더하는 각도), to:엄지가 손가락에서 떨어진 정도, t3:엄지 끝이 손가락에서 떨어진 정도, sg:손바닥 방향 부호}
 window.fist=(side,P)=>{const {BB,qa,T,M}=__S;P=Object.assign({m:90,p:90,d:30,ad:-10,t0:-60,t1:35,t2:40,tw:-30,sg:-1},window.FIST||{},P||{});
   const V=a=>new T.Vector3(a[0],a[1],a[2]);const bh=n=>V(M.bones.find(x=>x.name===n).head),bt=n=>V(M.bones.find(x=>x.name===n).tail);
   const h=bh('hand_'+side),n=new T.Vector3().crossVectors(bh('index_01_'+side).sub(h),bh('pinky_01_'+side).sub(h)).normalize().multiplyScalar(P.sg*(side=='l'?1:-1));
   for(const [fi,f] of ['index','middle','ring','pinky'].entries())for(const [j,a] of [['01',P.m+(P.mc||0)*fi],['02',P.p+(P.pc||0)*fi],['03',P.d]]){const nm=f+'_'+j+'_'+side;const d=bt(nm).sub(bh(nm)).normalize();
     BB[nm].quaternion.copy(j=='01'&&P.ad?qa(n,P.ad*[-1,0,1,2][fi]*(side=='l'?1:-1)).multiply(qa(new T.Vector3().crossVectors(d,n),a)):qa(new T.Vector3().crossVectors(d,n),a))}
   // 엄지: 검지·중지 둘째 마디 바깥쪽을 감싸도록 목표 지점을 향하게 한다
+  for(const [me,mk] of __S.morphMeshes){const k=mk.indexOf('palmfill');if(k>=0)me.morphTargetInfluences[k]=P.pf??1}  // 손바닥 채우기(palmfill.py로 넣은 모델에서만)
   BB['hand_'+side].updateWorldMatrix(false,true);const g2=__S.g2;const P_=nm=>{const v=new T.Vector3();BB[nm].getWorldPosition(v);return g2.worldToLocal(v)};
   const len=nm=>bt(nm).sub(bh(nm)).length();const pc=P_('hand_'+side).add(P_('middle_01_'+side)).multiplyScalar(0.5);
   const seg=(a,b,t)=>P_(a).lerp(P_(b),t);const tgt=seg('index_02_'+side,'index_03_'+side,0.5).lerp(seg('middle_02_'+side,'middle_03_'+side,0.5),P.tm??0.45);
-  const out=tgt.clone().sub(pc).normalize();tgt.add(out.multiplyScalar(P.to??0.12));
+  const out=tgt.clone().sub(pc).normalize();tgt.add(out.multiplyScalar(P.to??0.2));
   const knb=P_('index_01_'+side).lerp(P_('hand_'+side),P.tk??0.35).add(P_('index_01_'+side).sub(pc).normalize().multiplyScalar(P.tq??0.25));
   const aim=(nm,p)=>{const h0=P_(nm);wdir(nm,p.clone().sub(h0).toArray())};
-  aim('thumb_01_'+side,knb);aim('thumb_02_'+side,tgt);const t3=P_('thumb_03_'+side);const t2=seg('middle_02_'+side,'middle_03_'+side,0.6);t2.add(t2.clone().sub(pc).normalize().multiplyScalar(P.to??0.12));aim('thumb_03_'+side,t2);
+  aim('thumb_01_'+side,knb);aim('thumb_02_'+side,tgt);const t3=P_('thumb_03_'+side);const t2=seg('middle_02_'+side,'middle_03_'+side,0.6);t2.add(t2.clone().sub(pc).normalize().multiplyScalar(P.t3??0.1));aim('thumb_03_'+side,t2);
   BB['hand_'+side].updateWorldMatrix(false,true)};
 window.fight=(F,o)=>{const {BB,qa,T,M,g2}=__S;const V=(a)=>new T.Vector3(a[0],a[1],a[2]);const AY=new T.Vector3(0,1,0),AX=new T.Vector3(1,0,0),AZ=new T.Vector3(0,0,1);
   const blen=n=>{const b=M.bones.find(x=>x.name===n);return V(b.tail).sub(V(b.head)).length()};

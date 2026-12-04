@@ -14,5 +14,6 @@ python3 textures_game.py preview_v2/tmp_rb6.json "$O"/
 HOOP_DX=-0.06 python3 earrings.py "$O"/hero_game.json
 MOLE_X=-0.07 python3 mole.py "$O"
 python3 brows.py "$O"
+python3 palmfill.py "$O"/hero_game.json   # 주먹 쥘 때 손바닥 채우기
 rm -f preview_v2/tmp_ra.json preview_v2/tmp_rb.json preview_v2/tmp_rb2.json preview_v2/tmp_rb3.json preview_v2/tmp_rb4.json preview_v2/tmp_rb5.json preview_v2/tmp_rb6.json
 echo "완료: MHDIR=$O MODEL=hero_game.json"
