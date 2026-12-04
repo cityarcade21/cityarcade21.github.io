@@ -167,6 +167,30 @@ def scene_def5():  # 5초, 방어 추가(2026-12-04 점검: 문서 6장 "콤보 
     return keys, hits, quiet, 150
 
 
+def scene_long20():  # 20초(2026-12-04 사용자: 20초 가능?): ACTION_PATTERNS 11장 콘티를 늘림. 콤보 2개마다 방어, 마지막 큰 한 방(훅, 확대·흔들림 최대), 끝은 처음과 같은 가드(반복 재생)
+    G, SG = GUARD, STEP(GUARD)
+    SLIP = STEP(P(pp=[-0.9, -1.2, 0], sd=-12, py=-20, nd=6))
+    DUCK = STEP(P(pp=[-0.4, -2.5, 0.2], ln=22, nd=14, py=-26, sd=-6))
+    FEINT = P(pp=[0.05, -1.1, 0.3], py=-40, ln=18, nd=6)   # 페인트: 어깨만 움찔
+    J, C, HP, H = STEP(JAB), STEP(CROSS), STEP(HOOK_PRE), STEP(HOOK)
+    k = [(0, G, 'io'), (30, G, 'io'),
+         (38, J, 'out'), (40, J, 'lin'), (48, SG, 'io'), (52, SG, 'io'), (58, J, 'out'), (60, J, 'lin'), (68, SG, 'io'), (72, SG, 'io'),
+         (77, C, 'out'), (80, C, 'lin'), (92, SG, 'io'),
+         (98, SLIP, 'io'), (106, DUCK, 'io'), (112, DUCK, 'io'), (115, HP, 'io'), (119, H, 'out'), (122, H, 'lin'), (136, SG, 'io'), (168, SG, 'io'),
+         (180, G, 'io'), (190, G, 'io'),
+         (196, JAB, 'out'), (198, JAB, 'lin'), (206, G, 'io'), (210, G, 'io'), (216, CROSS, 'out'), (219, CROSS, 'lin'), (231, G, 'io'), (238, G, 'io'),
+         (241, HOOK_PRE, 'io'), (245, HOOK, 'out'), (248, HOOK, 'lin'), (262, G, 'io'), (280, G, 'io'),
+         (284, FEINT, 'out'), (286, FEINT, 'lin'), (290, G, 'io'), (294, CROSS, 'out'), (297, CROSS, 'lin'), (308, G, 'io'), (312, G, 'io'),
+         (318, J, 'out'), (320, J, 'lin'), (328, SG, 'io'), (331, SG, 'io'), (336, J, 'out'), (338, J, 'lin'), (346, SG, 'io'), (349, SG, 'io'),
+         (354, C, 'out'), (357, C, 'lin'), (368, SG, 'io'), (371, SG, 'io'),
+         (384, DUCK, 'io'), (390, DUCK, 'io'), (393, HP, 'io'), (397, H, 'out'), (400, H, 'lin'), (414, SG, 'io'), (430, SG, 'io'),
+         (442, G, 'io'), (456, G, 'io'),
+         (462, HOOK_PRE, 'io'), (468, HOOK, 'out'), (472, HOOK, 'lin'), (476, HOOK, 'lin'), (500, G, 'io'), (540, G, 'io'), (599, G, 'io')]
+    hits = [(40, 2), (60, 2), (79, 4), (121, 4), (198, 2), (218, 4), (247, 4), (296, 4), (320, 2), (338, 2), (356, 4), (399, 5), (470, 10)]
+    quiet = [(30, 170), (196, 280), (284, 312), (318, 372), (376, 432), (462, 500)]
+    return k, hits, quiet, 600
+
+
 def scene_keys():  # 열쇠 자세만 한 장씩 (확인용, 늦게 출발·들썩임 없음)
     LAG[:] = 0
     ks = [GUARD, JAB, CROSS, HOOK_PRE, HOOK]
