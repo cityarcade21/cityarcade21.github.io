@@ -23,7 +23,7 @@ window.CITY={
   walkTip:'Get out with the button at the top right and walk to the Fitz Roy trailhead',
   // 화물 이름(엔진 CARGO 대신): 마을·등산 살림
   cargo:['a hiker\'s backpack','climbing ropes','a crate of empanadas','camping gas cans','a lost trekking pole','fresh bread for the hostel','a thermos of mate','trail maps for the ranger station'],
-  credit:'Map data: © OpenStreetMap contributors (ODbL)',
+  credit:'Map data: © OpenStreetMap contributors (ODbL) · Terrain: Copernicus DEM GLO-30 (ESA)',
   billboards:['EL CHALTÉN','HOSTEL','TREKKING','CAFÉ','PARRILLA'],
   places:['a trekking hostel','the bakery on San Martín','the bus terminal','the Fitz Roy trailhead','the visitor center','a parrilla','the brewery','the campsite by the river','the climbers\' chapel'],
   // 거리 모양(엔진 STY): 낮은 마을이라 네온·옥상 물탱크 없음, 미션 빛기둥 작게, 흙빛 산책로, 이름 첫 글자만 대문자

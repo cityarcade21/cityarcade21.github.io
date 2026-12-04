@@ -482,7 +482,7 @@ html.go1 #loading{display:flex!important}html.go1 #title{display:none!important}
     {id:'manhattan',name:'Manhattan',country:'USA',flag:'US',goal:20000,extras:1},
     {id:'paris',name:'Paris',country:'France',flag:'FR',goal:20000,test:1,extras:1},
     {id:'seoul',name:'Seoul',country:'Korea',flag:'KR',goal:20000,test:1,extras:1},
-    {id:'patagonia',name:'El Chaltén',country:'Argentina',flag:'AR',goal:20000,test:1,extras:1},
+    {id:'patagonia',terrain:1,name:'El Chaltén',country:'Argentina',flag:'AR',goal:20000,test:1,extras:1},
     {id:'vik',name:'Vík',country:'Iceland',flag:'IS',goal:20000,test:1,extras:1,terrain:1},
     {id:'lofoten',name:'Lofoten',country:'Norway',flag:'NO',goal:20000,test:1,extras:1}];
   ALL.forEach(c=>{c.url=c.id==='manhattan'?'/':'/?city='+c.id});
@@ -897,15 +897,18 @@ const texColumn=(()=>{const [c,x]=cnv(8,128);const g=x.createLinearGradient(0,0,
 /* 먼 산 1층: 하늘 그림 지평선(NATURE_PLAN 4). terrain.js CITY_TERRAIN.hz = {step:방위 간격(도), el:[높이각(1/20도) 정수...]} (북 0, 동 90, 시계 방향).
    tools/nature/build_nature.py가 Copernicus 높이 자료로 원점에서 3~60km 산의 높이각을 잰다(지구 곡률 포함). 가까운 산(2층)은 지형 그물(CITY_TERRAIN.h)
    하늘 그림: x=768 북, 512 동, 지평선 y=256, 1도=2.84px(해 자리와 같은 식). CX.skyPaint가 있으면 도시 것을 쓴다 */
-const HZ=(()=>{const T=window.CITY_TERRAIN,H=T&&T.hz;if(!H||!H.el||!H.el.length)return null;const n=H.el.length,st=H.step||360/n,pts=[];
-  for(let px=0;px<1024;px+=2){const az=((768-px)/1024*360+720)%360,f=az/st,i=Math.floor(f)%n,j=(i+1)%n,u=f-Math.floor(f);pts.push([px,(H.el[i]*(1-u)+H.el[j]*u)/20*2.84])}
-  return {pts,snow:H.snow??null}})();
+const HZ=(()=>{const T=window.CITY_TERRAIN,H=T&&T.hz;if(!H||!H.el||!H.el.length)return null;const n=H.el.length,st=H.step||360/n,pts=[],ex=H.ex||1;   // ex: 높이 배율(엘 찰텐 1.8, 시안 5 B안)
+  for(let px=0;px<1024;px+=2){const az=((768-px)/1024*360+720)%360,f=az/st,i=Math.floor(f)%n,j=(i+1)%n,u=f-Math.floor(f);pts.push([px,(H.el[i]*(1-u)+H.el[j]*u)/20*2.84*ex])}
+  return {pts,snow:H.snow==null?null:H.snow*ex}})();
 function hzPaint(x,k){const C=new THREE.Color(),mix=(a,b,t)=>'#'+C.set(a).lerp(new THREE.Color(b),t).getHexString();
   const day=k.day??.5,far=mix(k.s[4],k.s[5],.5),near=mix(k.s[5],'#05070a',.45-day*.15);   // 먼 능선은 하늘빛에 묻히게(공기 원근), 아래는 진하게
   const g=x.createLinearGradient(0,200,0,262);g.addColorStop(0,mix(far,near,.35));g.addColorStop(1,near);x.fillStyle=g;
   x.beginPath();x.moveTo(0,262);for(const [px,e] of HZ.pts)x.lineTo(px,256-Math.max(0,e));x.lineTo(1024,262);x.closePath();x.fill();
-  if(HZ.snow!=null){x.save();x.clip();x.fillStyle=mix(k.s[3],'#f4f8fc',.25+day*.6);x.globalAlpha=.85;   // 눈: 높이각 snow(1/20도)보다 높은 봉우리 끝
-    const sy=256-HZ.snow/20*2.84;x.fillRect(0,0,1024,sy);x.restore()}}
+  const sunEl=k.sunA>.02?(256-(k.sunY??300))/2.84:-90,glow=Math.max(0,Math.min(1,(sunEl+3)/3))*Math.max(0,Math.min(1,(14-sunEl)/8))*(k.sunA||0);   // 해 질 녘·해 뜰 녘(해 높이 -3~14도)
+  x.save();x.clip();
+  if(HZ.snow!=null){x.fillStyle=mix(k.s[3],'#f4f8fc',.25+day*.6);x.globalAlpha=.85;x.fillRect(0,0,1024,256-HZ.snow/20*2.84)}   // 눈: 높이각 snow(1/20도)보다 높은 봉우리 끝
+  if(glow>.02){const g2=x.createLinearGradient(0,215,0,250);g2.addColorStop(0,'#ff8fa0');g2.addColorStop(.45,'rgba(255,170,120,.7)');g2.addColorStop(1,'rgba(255,150,110,0)');x.globalAlpha=glow*.8;x.fillStyle=g2;x.fillRect(0,0,1024,256)}   // 봉우리가 분홍·주황으로 물듦(시안 5 B안)
+  x.restore()}
 const SKY=(()=>{
   const [c,x]=cnv(1024,512),t=new THREE.CanvasTexture(c);
   const stars=[...Array(300)].map(()=>[Math.random()*1024,Math.random()*170,Math.random()*.8]);
@@ -940,6 +943,23 @@ const asphaltTex=XT.asphaltTex?XT.asphaltTex(tileTex):tileTex(x=>{x.fillStyle='#
 const walkTex=XT.walkTex?XT.walkTex(tileTex):tileTex(x=>{x.fillStyle='#4a4457';x.fillRect(0,0,256,256);
   for(let i=0;i<3000;i++){x.fillStyle=Math.random()<.5?'rgba(0,0,0,.12)':'rgba(255,255,255,.05)';x.fillRect(Math.random()*256,Math.random()*256,1.5,1.5)}
   x.fillStyle='rgba(20,16,28,.55)';for(let k=0;k<4;k++){x.fillRect(k*64,0,2,256);x.fillRect(0,k*64,256,2)}});
+/* 길 밖 바닥 섞기(2026-12-04 사용자 승인: 시안 2 "둘 다 랜덤"). style.ground:'desert'면 붉은 모래 물결과 다져진 흙+덤불을
+   큰 얼룩(수십 m)으로 무작위로 섞는다. 무늬 두 장을 세계 좌표 값 잡음으로 고른다(같은 무늬가 바둑판처럼 반복되어 보이지 않게).
+   style.groundMix:{a:'#d08850',b:'#b9845a',scale:40(얼룩 크기 m)}로 색·크기를 바꾼다 */
+const GROUND_MIX=STY.ground==='desert'?Object.assign({a:'#8e4f2c',b:'#7a5a3c',ripple:'#6a3418',shrub:'#3c4a24',scale:40},STY.groundMix||{}):null;
+function groundMix(){const G=GROUND_MIX;let sd=11;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  const sand=tileTex(x=>{x.fillStyle=G.a;x.fillRect(0,0,256,256);x.strokeStyle=G.ripple;x.lineWidth=3;
+    for(let k=0;k<9;k++){const y=k*28+r()*6;x.beginPath();x.moveTo(-10,y);for(let px=0;px<=266;px+=16)x.lineTo(px,y+Math.sin(px/40+k)*5);x.stroke()}
+    for(let i=0;i<2500;i++){x.fillStyle=r()<.5?'rgba(90,40,10,.12)':'rgba(255,230,190,.10)';x.fillRect(r()*256,r()*256,1.5,1.5)}});
+  const dirt=tileTex(x=>{x.fillStyle=G.b;x.fillRect(0,0,256,256);
+    for(let i=0;i<4000;i++){x.fillStyle=r()<.5?'rgba(60,35,15,.16)':'rgba(240,215,180,.10)';x.fillRect(r()*256,r()*256,1+r()*2,1+r()*2)}
+    for(let i=0;i<7;i++){const cx=r()*256,cy=r()*256;x.fillStyle=G.shrub;for(let k=0;k<6;k++){x.beginPath();x.arc(cx+(r()-.5)*14,cy+(r()-.5)*10,3+r()*4,0,7);x.fill()}}});
+  const m=new THREE.MeshLambertMaterial({color:0xffffff,side:THREE.DoubleSide});
+  m.onBeforeCompile=sh=>{sh.uniforms.tA={value:sand};sh.uniforms.tB={value:dirt};sh.uniforms.gS={value:1/G.scale};
+    sh.vertexShader='varying vec2 vGW;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n\tvGW=(modelMatrix*vec4(transformed,1.)).xz;');
+    sh.fragmentShader='uniform sampler2D tA,tB;uniform float gS;varying vec2 vGW;\nfloat gH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat gN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gH(i),gH(i+vec2(1,0)),f.x),mix(gH(i+vec2(0,1)),gH(i+vec2(1,1)),f.x),f.y);}\n'
+      +sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n\t{vec2 uv=vGW/6.;float n=gN(vGW*gS)*.7+gN(vGW*gS*3.1+7.)*.3;diffuseColor.rgb*=mix(texture2D(tA,uv).rgb,texture2D(tB,uv).rgb,smoothstep(.44,.56,n));}')};
+  return m}
 const plazaTex=tileTex(x=>{x.fillStyle='#5b4a5e';x.fillRect(0,0,256,256);
   for(let i=0;i<2500;i++){x.fillStyle=Math.random()<.5?'rgba(0,0,0,.12)':'rgba(255,220,240,.06)';x.fillRect(Math.random()*256,Math.random()*256,1.5,1.5)}
   x.fillStyle='rgba(220,220,240,.35)';for(let a=0;a<4;a++)for(let b=0;b<4;b++){x.beginPath();x.arc(32+a*64,32+b*64,7,0,7);x.fill()}});
@@ -983,7 +1003,7 @@ function tileCtx(K,TB,TV){const [ti,tj]=K.split(',').map(Number),E=EDGES.filter(
 function* genGround(TC){const scene=TC.G;CUR=TC.G;CURK=TC.K;try{
 {
   // 보도 (그리는 범위 전체)
-  const W=flatBuf();const TR=TC.TR;flatQuad(W,[TR.x0,TR.z0],[TR.x1,TR.z0],[TR.x1,TR.z1],[TR.x0,TR.z1],0,6);flatMesh(W,GROUND.walk=shared(TC,'walk',()=>new THREE.MeshLambertMaterial({map:walkTex,side:THREE.DoubleSide})),3);
+  const W=flatBuf();const TR=TC.TR;flatQuad(W,[TR.x0,TR.z0],[TR.x1,TR.z0],[TR.x1,TR.z1],[TR.x0,TR.z1],0,6);flatMesh(W,GROUND.walk=shared(TC,'walk',()=>GROUND_MIX?groundMix():new THREE.MeshLambertMaterial({map:walkTex,side:THREE.DoubleSide})),3);
   // 공원 잔디, 칸 녹지(TC.V: 0.1m 좌표 다각형)
   const G=flatBuf();if(!TC.K)fillPoly(G,PARKPOLY,.01,10);
   for(const f of TC.V){const P=[];for(let i=0;i<f.length;i+=2)P.push([f[i]/10,f[i+1]/10]);let tri;try{tri=THREE.ShapeUtils.triangulateShape(P.map(q=>new THREE.Vector2(q[0],q[1])),[])}catch(e){continue}for(const t of tri)flatTri(G,P[t[0]],P[t[1]],P[t[2]],.01,10)}
@@ -1334,7 +1354,7 @@ function groundBuild(){const T=GND.T;if(!GND.ok||T.mesh===false)return;const TH=
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
     g.setIndex(idx);g.computeVertexNormals();g.computeBoundingSphere();const m=new THREE.Mesh(g,mat);m.renderOrder=2;scene.add(m)}}
 window.__gnd=GND;
-const XAPI={ground:GND,sunAt,skyHour:skyHourOf,get tunnels(){return TUNS},get fuel(){return FUEL&&(fuelStations(),FUEL)},THREE,get CUR(){return CUR},scene,windowMat,WARM,MIX,COOL,stoneMat,spireMat,roofMat,cnv,pick:a=>pick(a),R,rr,LL,MT,STY,aniso,ironMat,buildingGeo,texGlow,inBuilding,roadD:(x,z)=>roadDepth(ROAD_Q,x,z,_road).d,get LANDMARKS(){return LANDMARKS},get ENV(){return ENV},get GROUND(){return GROUND},get camera(){return camera},localHour:()=>localHour()};   // extras.js가 쓰는 엔진 도구
+const XAPI={ground:GND,sunAt,skyHour:skyHourOf,get tunnels(){return TUNS},get fuel(){return FUEL&&(fuelStations(),FUEL.nextText=fuelNextText,FUEL)},THREE,get CUR(){return CUR},scene,windowMat,WARM,MIX,COOL,stoneMat,spireMat,roofMat,cnv,pick:a=>pick(a),R,rr,LL,MT,STY,aniso,ironMat,buildingGeo,texGlow,inBuilding,roadD:(x,z)=>roadDepth(ROAD_Q,x,z,_road).d,get LANDMARKS(){return LANDMARKS},get ENV(){return ENV},get GROUND(){return GROUND},get camera(){return camera},localHour:()=>localHour()};   // extras.js가 쓰는 엔진 도구
 /* 망사르 지붕 도우미 (도시 전용 CX.mansard(b,h,X) → {mh:지붕 높이, ins:안쪽으로 들어가는 폭, dormer:지붕창 벽 재질, win:지붕창 유리 재질, chim:굴뚝 재질, gap:지붕창 간격} 또는 null) */
 function mansardPlan(P,sg,MS){let Q=P.slice(),ch=true;const tol=1;   // 거의 일직선인 점과 아주 짧은 변을 지워 1m 안쪽으로 다듬는다
   while(ch&&Q.length>3){ch=false;for(let i=0;i<Q.length&&Q.length>3;i++){const a=Q[(i+Q.length-1)%Q.length],b=Q[i],c=Q[(i+1)%Q.length],L=Math.hypot(c[0]-a[0],c[1]-a[1])||1;
@@ -1719,20 +1739,63 @@ const sayOf=(v,d)=>{if(!v)return d;if(v.line)return (TICK.kay(v.line,v.i)||d);re
 const fuelSay=(k,d)=>sayOf(FUEL.cfg.say&&FUEL.cfg.say[k],d);
 function stepFuel(dt){const F=FUEL,P=player,sp=Math.hypot(P.vx,P.vz),R=F.cfg.range||7000;
   if(!onFoot&&running){F.v=Math.max(0,F.v-sp*dt/R*100*(inp.boost?2:1));
-    if(F.v<=0){const m=7;if(sp>m){P.vx*=m/sp;P.vz*=m/sp}if(!F.out){F.out=true;toast('Out of fuel','Crawl to the station · minimap ⛽',fuelSay('out','Running on fumes. Great.'))}}
+    if(F.v<=0){const m=1.5;if(sp>m){P.vx*=m/sp;P.vz*=m/sp}if(!F.out){F.out=true;toast('Out of fuel',fuelNextText(),fuelSay('out','Running on fumes. Great.'));fuelOutCard()}}
     else F.out=false;
-    if(F.v<20&&!F.low){F.low=true;toast('Low fuel','Next station: the minimap ⛽',fuelSay('low','Fuel light. Of course.'))}
+    if(F.v<20&&!F.low){F.low=true;toast('Low fuel',fuelNextText()+' · minimap ⛽',fuelSay('low','Fuel light. Of course.'))}
     if(F.v>30)F.low=false}
   const st=fuelStations().find(s=>Math.hypot(P.x-s.x,P.z-s.z)<24||Math.hypot(P.x-s.nx,P.z-s.nz)<16);
-  if(st&&!onFoot&&sp<1.5&&F.v<99.5){const add=Math.min(100-F.v,30*dt),cost=add*(F.cfg.price??.8);
+  if(st&&!onFoot&&sp<1.5&&F.cfg.water&&!FC.ok&&!FC.mode&&(F.v<99.5||FC.water<(F.cfg.water.n||3)))fuelStopCard(st);
+  if(!st){FC.ok=false;if(FC.mode==='stop')fuelCardHide()}
+  if(st&&!onFoot&&sp<1.5&&F.v<99.5&&(!F.cfg.water||FC.ok)){const add=Math.min(100-F.v,30*dt),cost=add*(F.cfg.price??.8);
     if(cash>=cost){cash-=cost;F.v+=add;F.fill=1}else if(F.v<30){F.v+=add;F.fill=1}
     if(F.v>=99.5){F.v=100;toast('Tank full','Back on the road',fuelSay('full','Full tank. Now where?'));sfx('cash')}}
   else F.fill=0;
-  if((F.saveT-=dt)<=0){F.saveT=3;try{localStorage.setItem(F.key,JSON.stringify({v:F.v}))}catch(e){}}}
+  fuelWalkStep();if(FC.mode==='out'&&(F.v>0||onFoot))fuelCardHide();
+  if((F.saveT-=dt)<=0){F.saveT=3;try{localStorage.setItem(F.key,JSON.stringify({v:F.v,w:FC.water}))}catch(e){}}}
 function fuelMini(ctx,P2,C){for(const s of fuelStations()){let [x,y]=P2(s.x,s.z);const dx=x-C,dy=y-C,dd=Math.hypot(dx,dy);
   if(dd>C-12){if(FUEL.v>=25)continue;x=C+dx/dd*(C-14);y=C+dy/dd*(C-14)}
   ctx.fillStyle=FUEL.v<25?'#ff5a4a':'#ffb347';ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x,y,11,0,7);ctx.fill();ctx.stroke();
   ctx.fillStyle='#1a1a1a';ctx.fillRect(x-4.5,y-5.5,6,11);ctx.fillStyle='#fff';ctx.fillRect(x-3.3,y-4,3.6,3);ctx.strokeStyle='#1a1a1a';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(x+1.5,y-3);ctx.lineTo(x+4.5,y-1);ctx.lineTo(x+4.5,y+4);ctx.stroke()}}
+/* 연료 카드(2026-12-04 사용자 승인: 시안 4 A안+B안, docs/mockups/nature_requests.html)
+   - 다음 주유소 거리: fuelNextText() "GAS 38 mi"(city.js fuel.units:'mi', 없으면 km). 도시 HUD는 X.fuel.nextText()를 쓴다
+   - A안 휴게소: fuel.water:{n:3(최대 병),price:2}가 있으면 주유소에 섰을 때 카드 "GAS + WATER / GAS ONLY". 고른 뒤에 채운다
+   - B안 기름이 떨어지면: 차가 서고 카드 "TOW $(fuel.tow, 기본 120) / WALK". 견인은 돈을 내고 가장 가까운 주유소로.
+     걷기는 차에서 내려 주유소까지 걸어가 기름통을 사고(fuel.can, 기본 15) 차로 돌아오면 25%. 물 없이 1.5km, 물 한 병마다 1km 더 걸을 수 있고 넘으면 견인
+   키보드: 1·2. 시험용 window.__fc */
+const FC={el:null,mode:null,ok:false,water:0,walk:null,cb:null};
+if(FUEL)try{const o=JSON.parse(localStorage.getItem(FUEL.key)||'null');if(o&&o.w)FC.water=o.w|0}catch(e){}
+const fuelUnit=()=>FUEL.cfg.units==='mi'?'mi':'km',fuelDist=m=>{const v=fuelUnit()==='mi'?m/1609.34:m/1000;return (v<10?v.toFixed(1):Math.round(v))+' '+fuelUnit()};
+function fuelNearest(x,z,skip){let b=null,bd=1e9;for(const s of fuelStations()){if(s===skip)continue;const d=Math.hypot(x-s.nx,z-s.nz);if(d<bd){bd=d;b=s}}return b&&{s:b,d:bd}}
+function fuelNextText(){const n=fuelNearest(act.x,act.z);return n?'GAS '+fuelDist(n.d):''}
+function fuelCardEl(){if(FC.el)return FC.el;const st=document.createElement('style');
+  st.textContent=`#fuelCard{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);width:min(350px,calc(100% - 32px));box-sizing:border-box;padding:14px 16px;border-radius:14px;background:rgba(11,11,24,.93);border:1px solid #ffc34d;color:#ddd;font:14px/1.4 system-ui,sans-serif;z-index:30;pointer-events:auto}
+#fuelCard.red{border-color:#ff5a4a}#fuelCard .h{font:700 12px var(--f-num,monospace);color:#ffcf6e;letter-spacing:.03em}#fuelCard.red .h{color:#ff8a7a}#fuelCard .t{font:22px Bungee,var(--f-num,sans-serif);color:#fff;margin:4px 0 2px}
+#fuelCard .p b{color:#7dffb0;font-weight:700}#fuelCard.red .p b{color:#ff8a7a}#fuelCard .bt{display:flex;gap:12px;margin-top:10px}#fuelCard button{flex:1;height:36px;border-radius:18px;font:700 13px var(--f-num,sans-serif);cursor:pointer;border:1px solid #ffc34d;background:none;color:#ffc34d}
+#fuelCard button.on{background:#ffc34d;color:#111}#fuelCard.red button{border-color:#ff5a4a;color:#ff8a7a}#fuelCard.red button.on{background:#ff5a4a;color:#111}`;document.head.append(st);
+  const d=document.createElement('div');d.id='fuelCard';d.hidden=true;document.body.append(d);
+  for(const ev of ['pointerdown','touchstart'])d.addEventListener(ev,e=>e.stopPropagation(),{passive:true});
+  d.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&FC.cb)FC.cb(+b.dataset.i)});
+  addEventListener('keydown',e=>{if(!FC.mode||!FC.cb)return;if(e.code==='Digit1'||e.code==='Numpad1')FC.cb(0);else if(e.code==='Digit2'||e.code==='Numpad2')FC.cb(1)});return FC.el=d}
+function fuelCard(mode,red,h,t,p,b1,b2,cb){const d=fuelCardEl();FC.mode=mode;FC.cb=i=>{fuelCardHide();cb(i)};d.className=red?'red':'';
+  d.innerHTML=`<div class="h">${h}</div><div class="t">${t}</div><div class="p">${p}</div><div class="bt"><button class="on" data-i="0">${b1}</button><button data-i="1">${b2}</button></div>`;d.hidden=false}
+function fuelCardHide(){if(FC.el)FC.el.hidden=true;FC.mode=null;FC.cb=null}
+function fuelStopCard(st){const F=FUEL,W=F.cfg.water,pr=F.cfg.price??.8,gas=Math.round((100-F.v)*pr),wn=Math.max(0,(W.n||3)-FC.water),wp=wn*(W.price??2),o=fuelNearest(st.nx,st.nz,st);
+  fuelCard('stop',false,o?`LAST STOP · ${fuelDist(o.d).toUpperCase()} TO NEXT GAS`:'ONLY GAS ON THIS ROAD','FILL UP?',`Gas <b>$${gas}</b>${wn?` · Water ×${wn} <b>$${wp}</b>`:''}<br>Skip it and you may walk.`,wn?'GAS + WATER':'FILL UP','GAS ONLY',
+    i=>{FC.ok=true;if(i===0&&wn&&cash>=wp){cash-=wp;FC.water+=wn;toast(`Water ×${wn}`,'For a long walk, just in case')}})}
+function fuelOutCard(){const F=FUEL,T=F.cfg.tow??120,n=fuelNearest(player.x,player.z);
+  fuelCard('out',true,`OUT OF GAS${n?' · '+fuelDist(n.d).toUpperCase()+' TO NEXT GAS':''}`,'STUCK',`Tow to the station <b>$${T}</b> · or walk${FC.water?` (water ×${FC.water} left)`:''}`,`TOW $${T}`,'WALK',
+    i=>{if(i===0)fuelTow();else{if(!onFoot)toggleFoot();if(onFoot){FC.walk={car:[player.x,player.z],px:act.x,pz:act.z,d:0,w0:FC.water,can:false};toast('Walk to the gas station','Minimap ⛽ · buy a gas can and bring it back')}}})}
+function fuelTow(){const F=FUEL,T=F.cfg.tow??120,n=fuelNearest(player.x,player.z);if(!n)return;
+  if(onFoot){onFoot=false;act=player;if(walker.P)walker.P.root.visible=false;footUI()}
+  cash=Math.max(0,cash-T);const s=n.s;TICK.warp(s.nx,s.nz,s.ang+Math.PI/2);player.vx=player.vz=0;
+  F.v=Math.max(F.v,2);F.out=false;FC.walk=null;toast('Towed to the station',`-$${T} · fill up here`,fuelSay('tow','Expensive ride. Lesson learned.'));sfx('down')}
+function fuelWalkStep(){const w=FC.walk,F=FUEL;if(!w)return;if(!onFoot){if(F.v>0)FC.walk=null;return}
+  w.d+=Math.hypot(act.x-w.px,act.z-w.pz);w.px=act.x;w.pz=act.z;
+  FC.water=Math.max(0,w.w0-Math.max(0,Math.ceil((w.d-1500)/1000)));   // 1.5km 뒤로 1km마다 물 한 병
+  if(w.d>1500+1000*w.w0){toast('Too hot to keep walking','A passing ranger tows you in');fuelTow();return}
+  if(!w.can&&fuelStations().some(s=>Math.hypot(act.x-s.x,act.z-s.z)<18||Math.hypot(act.x-s.nx,act.z-s.nz)<14)){const c=F.cfg.can??15;cash=Math.max(0,cash-c);w.can=true;toast('Gas can filled',`-$${c} · walk back to your car`);sfx('cash')}
+  if(w.can&&Math.hypot(act.x-w.car[0],act.z-w.car[1])<4){F.v=25;F.out=false;FC.walk=null;toast('Back in business','25% in the tank · get in the car',fuelSay('full','Full tank. Now where?'));sfx('cash')}}
+window.__fc=FC;FC.F=FUEL;
 const fuelLoc=(x,z)=>FUEL&&fuelStations().some(s=>Math.hypot(x-s.x,z-s.z)<40)?' · ⛽ Fuel':'';
 /* 터널(NATURE_PLAN 12, 2026-12-03 Dev 세션. 파리 알마 지하차도 방식을 엔진으로): city.js tunnels:[{a:[경도,위도],b:[경도,위도],portal:false}]
    a·b는 한 터널의 두 입구(5m 안의 지도 갈림길에 붙음). 내 차가 입구 선을 넘어 안쪽으로 달리면 1.3초 어두운 터널 불빛을 보여 주고 반대쪽 입구 밖으로 옮긴다(같은 속도)

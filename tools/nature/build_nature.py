@@ -11,6 +11,8 @@
     출처 표시: © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA
   - --keep=경도,위도(여러 번): 누르지 않을 건물(언덕 위 교회 등, 도시 코드가 땅 높이에 세운다)
   - --no-mesh: 하늘 지평선만 쓰고 땅 그물은 그리지 않는다(mesh:false. 높이 h는 도시 코드가 쓸 수 있다)
+  - --hz-only: 하늘 지평선 hz만 쓴다(땅 그물·높이 없음, 파일이 작다. 엘 찰텐)
+  - --ex 1.8: 하늘 지평선 높이 배율(30m 자료가 뾰족한 봉우리를 뭉개서 낮게 나오는 것을 보탬)
   - --snow-deg: 하늘 지평선에서 이 높이각(도)보다 높은 봉우리 끝을 눈으로 칠한다
 """
 import json, math, sys, os, glob, base64, argparse, urllib.request
@@ -25,6 +27,7 @@ ap.add_argument('--hz-km', type=float, default=60); ap.add_argument('--hz-step',
 ap.add_argument('--base', type=int, default=0); ap.add_argument('--keep', action='append', default=[])
 ap.add_argument('--no-mesh', action='store_true'); ap.add_argument('--pal', default=None)
 ap.add_argument('--snow-deg', type=float, default=None); ap.add_argument('--out', default=None)
+ap.add_argument('--hz-only', action='store_true'); ap.add_argument('--ex', type=float, default=None)
 A = ap.parse_args()
 OUT = A.out or A.city
 s = open(A.city + '/map.js').read(); M = json.loads(s[s.index('=') + 1:].rstrip().rstrip(';'))
@@ -135,8 +138,10 @@ el = np.maximum(el, 0)
 hz = {'step': A.hz_step, 'el': [int(round(v * 20)) for v in el]}
 if A.snow_deg is not None: hz['snow'] = int(round(A.snow_deg * 20))
 
+if A.ex: hz['ex'] = A.ex
 T = {'x0': x0, 'z0': z0, 'step': STEP, 'nx': nx, 'nz': nz, 'h': base64.b64encode(q.tobytes()).decode(), 'c': base64.b64encode(c.astype(np.uint8).tobytes()).decode(), 'hz': hz}
 if A.no_mesh: T['mesh'] = False
+if A.hz_only: T = {'hz': hz}
 if A.pal: T['pal'] = json.loads(A.pal)
 js = ('/* 지형. tools/nature/build_nature.py로 만듦. 높이: Copernicus GLO-30 (© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA).\n'
       '   x0,z0: 첫 점(m), step: 간격(m), nx·nz: 점 수, h: Int16(높이×8, 길=0) base64, c: Uint8 땅 종류(0 풀 1 바위 2 모래 3 바다) base64, hz: 하늘 지평선(step도마다 높이각×20) */\n'
