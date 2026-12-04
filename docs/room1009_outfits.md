@@ -57,7 +57,7 @@
 
 ## 진행 상황·인수인계 (2026-12-04 끝, 다음 세션용)
 
-- 승인·포장 끝(room1009/outfits, list.json): ② slip ① robe ③ offknit ④ shirt ⑤ pajama ⑩ tee. Room1009 세션(session_01CejgdB7efAwTGzdwmUYaEY)이 붙여 둠(그쪽 브랜치 claude/great-davinci-okohbx, 아직 배포 전). 옷을 갈아입힐 때 bindMatrix 문제는 그쪽에서 고침
+- 승인·포장 끝(room1009/outfits, list.json): ② slip ① robe ③ offknit ④ shirt ⑤ pajama ⑩ tee. Room1009 세션이 붙여 둠(새 옷 알림은 "Room1009 2" 세션 session_01CejgdCvFsKsUiJdCC3oWu9로)(그쪽 브랜치 claude/great-davinci-okohbx, 아직 배포 전). 옷을 갈아입힐 때 bindMatrix 문제는 그쪽에서 고침
 - ⑤ pajama: 사용자 승인(2026-12-04), room1009/outfits에 넣고 list.json에 더함. Room1009 세션에 알림
 - ⑥ hoodie: 만들어 사진 보여 줌(`docs/mockups/kay_outfit_hoodie_try.jpg`), 사용자 답 기다리는 중
 - 남은 모양: ⑦ 칵테일 드레스(가는 끈 + A라인) ⑧ 블라우스+스커트 ⑨ 크롭 니트+와이드 팬츠. 그다음 모양마다 색·무늬 10가지(시안 먼저)
