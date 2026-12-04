@@ -7,7 +7,7 @@
 ## 지금 있는 상황 (9가지)
 
 ### 출발 welcome (10)
-1. ★ New city, new jobs. Let's drive. (새 도시, 새 일. 가 보자)
+1. ★ New city, new missions. Let's drive. (새 도시, 새 일. 가 보자)
 2. ⟳ Enough cash and I'm off to the next city. (돈만 모이면 다음 도시로) ← "$20,000 gets me…"를 바꿈. 목표 금액이 도시마다 달라져도 맞게
 3. Okay, city. Show me what you've got. (좋아, 도시야. 실력 좀 보자)
 4. Full tank, empty wallet. Classic. (기름은 가득, 지갑은 텅. 늘 그렇지)
@@ -116,7 +116,7 @@
 4. Smells like rain and city. (비랑 도시 냄새)
 5. Puddles are just tiny lakes. (웅덩이는 작은 호수일 뿐)
 6. Can't see a thing. Love it. (하나도 안 보여. 좋아)
-7. Rainy day jobs pay the same. (비 오는 날도 일당은 같지)
+7. Rainy day missions pay the same. (비 오는 날도 일당은 같지)
 8. Note to self: buy an umbrella. (메모: 우산 살 것)
 9. Slippery. Slow is smooth. (미끄러워. 천천히가 부드럽게)
 10. Every light looks prettier in the rain. (비 오면 불빛이 다 예뻐)
@@ -226,7 +226,7 @@
 6. Wish I had a camera. Oh wait. (카메라 있으면 좋겠다. 아, 있지) ← 화면 캡처 버튼 이야기
 7. Left or right? Left. Always left. (왼쪽 오른쪽? 왼쪽. 늘 왼쪽)
 8. Feels good to just drive. (그냥 달리는 것도 좋다)
-9. Okay, find a job, Kay. (좋아, 일 좀 찾자, 케이)
+9. Okay, find a mission, Kay. (좋아, 일 좀 찾자, 케이)
 10. Nice day for a drive. Or night. Whatever. (드라이브하기 좋은 날. 아니 밤인가. 아무튼)
 
 ### 도시 도착 city: 그 도시에서 출발할 때 출발 대사 대신 가끔 (15)
@@ -286,6 +286,12 @@
 28. Seatbelt. The ripio bites. (안전띠. 자갈길이 거칠어)
 29. Your boots smell like adventure. (신발에서 모험 냄새가 나)
 30. Where to? I know a shortcut. (어디로? 지름길 알아)
+손님 내려 줄 때 (pg_drop, 엔진이 sayDone을 읽으면)
+31. Here you go. Enjoy the beer. (다 왔어요. 맥주 맛있게)
+32. Go dry your socks. (가서 양말 말려요)
+33. Say hi to Fitz Roy for me. (피츠로이한테 안부 전해 줘요)
+34. Five stars for the driver, please. (기사한테 별 다섯 개 부탁해요)
+35. Safe travels, mountain goat. (조심히 가요, 산양 씨)
 별밤 (pg_stars: 맑은 밤 마을 밖을 달릴 때 한 번)
 21. Look at that sky. (저 하늘 좀 봐)
 22. Wrong side of the world, right stars. (지구 반대편인데, 별은 딱 맞아)
