@@ -23,6 +23,7 @@
 - `docs/KAY_LINES.md`: Kay 대사 목록과 규칙
 - `docs/tools.md`: tools 폴더 스크립트 주의 사항
 - `docs/STATS.md`: 플레이어 데이터(처음 시작할 때 닉네임 필수·국가·연령대 선택, 플레이 기록)를 구글 시트에 쌓고 관리자 페이지(/admin/)에서 본다. `stats-config.js`, `admin/`, `tools/stats/Code.gs`. 많아지면 파이어베이스로 옮김(2026-12-03~04 사용자 승인)
+- `docs/room1009.md`: Room1009(/room1009/, 1009호 문을 노크하면 K가 열어 주거나 없는 척하는 작은 게임. 3D Kay, 한글, 2026-12-04)
 - `docs/casino.md`: 카지노(/casino/, 블랙잭. 3D로 걸어 다님, 돈은 시티 아케이드와 따로, 2026-12-04)
 - `docs/CHANGELOG.md`: 개선 기록. 읽지 말고 맨 아래에 한 줄만 이어 적는다
 
