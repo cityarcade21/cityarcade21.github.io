@@ -70,8 +70,8 @@ const W=+Q.get('w')||390,H=+Q.get('h')||744;
  cam.updateProjectionMatrix();
  const t=+(Q.get('t')||0);const br=Math.sin(t*1.7),sw=Math.sin(t*0.45);
  if(Q.get('P')){const PP=JSON.parse(Q.get('P'));const br_=br;setPose(Object.assign({spine:[br_*1.1,4+sw*2,2],head:[4,-4,5]},PP))}
- else if(Q.get('pose')!='rest')setPose({kneeR:10+sw*2,hipRoll:-6+sw*1.5,dx:-0.05,spine:[br*1.1,4+sw*2,2],head:[4+Math.sin(t*0.7)*1.5,-4+Math.sin(t*0.37)*5,5+Math.sin(t*0.29)*3],
-   arms:{l:{raise:-30+br*0.8,fwd:6},r:{raise:-30+br*0.8,fwd:6}}});
+ else if(Q.get('pose')!='rest')setPose({legsIn:5,kneeR:12+sw*2,hipRoll:-5+sw*1.5,dx:-0.03,spine:[br*1.1,4+sw*2,2],head:[4+Math.sin(t*0.7)*1.5,-4+Math.sin(t*0.37)*5,5+Math.sin(t*0.29)*3],
+   arms:{l:{raise:-32+br*0.8,fwd:6},r:{raise:-32+br*0.8,fwd:6}}});   // 2026-12-04 사용자 선택: 포즈 1 다리 모아 서기
  g2.updateWorldMatrix(true,true);r.render(sc,cam);document.title='done';
 })().catch(e=>{document.title='err '+e});
 </script></body></html>
