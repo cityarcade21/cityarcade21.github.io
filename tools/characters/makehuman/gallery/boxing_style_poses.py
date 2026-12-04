@@ -18,7 +18,7 @@ C = []
 
 
 def legs(bend=1.0, wide=1.0, heel=0.0):  # 왼발 앞. wide: 앞뒤 간격, heel: 뒷발 뒤꿈치 들기
-    b, w = bend, wide
+    b, w = bend * 1.3 + 0.7, max(wide, 1.3) * 1.1  # 2026-12-04 사용자: 자세가 너무 높다 → 전체를 더 낮고 넓게
     return dict(thigh_l=[0.16 * w, -1, (0.15 + 0.3 * b) * w], calf_l=[0.06, -1, -0.28 * b], foot_l=[0.15, -0.25, 1],
                 thigh_r=[-0.18 * w, -1, (-0.3 + 0.3 * b) * w], calf_r=[-0.05, -1, -0.35 - 0.18 * b], foot_r=[-0.5, -0.35 - heel, 0.8 - heel * 0.4])
 
@@ -29,10 +29,11 @@ def body(lean=0.12, twist=-20, head=18, side=0.0, nod=0):  # side: 옆으로 기
                 rot={'spine_02': [0, 1, 0, twist], 'neck_01': [0, 1, 0, head * 0.5], 'head': [1, 0, 0, nod]})
 
 
-GL = dict(upperarm_l=[0.3, -0.72, 0.6], lowerarm_l=[-0.12, 0.85, 0.5], hand_l=[0, 0.5, 0.85])
-GR = dict(upperarm_r=[-0.3, -0.85, 0.42], lowerarm_r=[0.18, 0.95, 0.25], hand_r=[0, 0.6, 0.8])
-HIGH_L = dict(upperarm_l=[0.2, -0.75, 0.62], lowerarm_l=[-0.15, 0.95, 0.25], hand_l=[0, 0.8, 0.5])  # 턱 바로 앞 하이가드
-HIGH_R = dict(upperarm_r=[-0.2, -0.78, 0.6], lowerarm_r=[0.15, 0.96, 0.2], hand_r=[0, 0.8, 0.5])
+# 가드(2026-12-04 사용자: 가드 잘 올리고): 팔꿈치는 갈비뼈 앞에 붙이고 아래팔을 세워 주먹이 광대·눈 높이
+GL = dict(upperarm_l=[0.22, -0.5, 0.84], lowerarm_l=[-0.12, 0.95, 0.3], hand_l=[0, 0.9, 0.4])    # 앞손(왼손): 조금 더 앞
+GR = dict(upperarm_r=[-0.18, -0.62, 0.76], lowerarm_r=[0.02, 0.98, 0.15], hand_r=[0, 0.95, 0.3])  # 뒷손(오른손): 오른뺨 옆(얼굴을 뚫지 않게 살짝 바깥)
+HIGH_L = dict(upperarm_l=[0.2, -0.55, 0.82], lowerarm_l=[-0.02, 0.98, 0.18], hand_l=[0, 1, 0.2])  # 하이가드: 두 주먹이 이마·눈 앞
+HIGH_R = dict(upperarm_r=[-0.2, -0.55, 0.82], lowerarm_r=[0.02, 0.98, 0.18], hand_r=[0, 1, 0.2])
 
 # 범죄도시 느낌: 더 낮고 넓은 자세, 턱 당긴 하이가드, 피했다가 몸통을 크게 돌려 묵직한 훅·어퍼 한 방
 MB = dict(bend=2.1, wide=1.45)
