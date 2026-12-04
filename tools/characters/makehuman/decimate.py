@@ -173,7 +173,7 @@ def decimate(m, target):
 
 for m in meshes: m['n'] = smooth_normals(m).tolist()
 body = next(m for m in meshes if m['name'] == 'body')
-covers = [m for m in meshes if m['name'] in ('tee', 'shorts', 'shoes', 'cap')]
+covers = [m for m in meshes if m['name'] in os.environ.get('COVERS', 'tee,shorts,shoes,cap').split(',')]  # 옷마다 몸을 따로 숨길 때(outfits/)는 COVERS=shoes,cap
 before = sum(len(m['idx'])//3 for m in M['meshes'])
 print('hidden body faces removed', remove_hidden_body(body, covers, [m for m in meshes if m['name'] == 'hair'] if os.environ.get('HAIR_HIDE_OFF') != '1' else []))
 total = 0
