@@ -35,4 +35,6 @@ rm -f $P/tmp_*.json
 python3 -c "
 import json,sys;d=json.load(open(sys.argv[1]));d['meshes']=[m for m in d['meshes'] if m['name'] not in('tee','shorts')];json.dump(d,open(sys.argv[2],'w'),separators=(',',':'))" "$T/game/hero_game.json" "$O/base.json"
 cp "$T/game/"*.jpg "$T/game/"*.png "$O/"
+python3 outfits/slippers.py "$O/base.json"   # 호텔 슬리퍼(모든 옷 공통)
+python3 outfits/tex_slippers.py "$O/slippers.jpg"
 echo "기본 몸: $O/base.json (지금 옷 포함 원본: $T/game/hero_game.json)"

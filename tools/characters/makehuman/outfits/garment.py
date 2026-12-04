@@ -140,9 +140,27 @@ def runs(ids):
     return out
 
 
-def mesh_json(name, pos, uv, idx, W, NB, tex, extra=None):
+def smooth_normals(N, F, it, mask=None):
+    """빛 방향만 이웃과 섞어 꺾인 자국을 흐리게(모양은 그대로). mask가 있으면 그 점만"""
+    nb = defaultdict(set)
+    for a, b, c in F: nb[a] |= {b, c}; nb[b] |= {a, c}; nb[c] |= {a, b}
+    L = [np.array(sorted(nb[i])) if nb[i] else np.array([i]) for i in range(len(N))]
+    for _ in range(it):
+        A = np.array([N[l].mean(0) for l in L]); A = 0.5 * N + 0.5 * A
+        if mask is not None: A[~mask] = N[~mask]
+        N = A / (np.linalg.norm(A, axis=1)[:, None] + 1e-12)
+    return N
+
+
+def mesh_json(name, pos, uv, idx, W, NB, tex, extra=None, nsmooth=0, nmask=None):
     top, tw = top_weights(W, NB)
     N = vnormals(pos, idx)
+    if nsmooth:
+        g = np.unique(np.round(pos, 4), axis=0, return_inverse=True)[1].ravel()   # 이음매 점을 하나로 보고 섞는다
+        G = np.zeros((g.max() + 1, 3)); np.add.at(G, g, N); Fg = g[idx]
+        mk = None
+        if nmask is not None: mk = np.zeros(g.max() + 1, bool); mk[g[nmask]] = True
+        G = smooth_normals(G / (np.linalg.norm(G, axis=1)[:, None] + 1e-12), Fg, nsmooth, mk); N = G[g]
     m = {'name': name, 'pos': np.round(pos, 4).tolist(), 'uv': np.round(uv, 4).tolist(), 'idx': idx.ravel().tolist(), 'tex': tex,
          'order': 0, 'skinIndex': top.ravel().tolist(), 'skinWeight': np.round(tw, 3).ravel().tolist(), 'n': np.round(N, 2).ravel().tolist()}
     if extra: m.update(extra)

@@ -112,6 +112,6 @@ if os.environ.get("DBG"):
     s_ = (B.P[:, 1] > -1.8) & (B.P[:, 1] < -1) & ~B.isarm; print("dbg n", s_.sum(), "inside", inside[s_].sum(), "rb-rg", np.round(np.percentile((rb - rg)[s_], [10, 50, 90]), 2))
 hid = hide_faces(B, pos, F, inside=inside, margin_ring=False)   # 몸 면이 커서(줄인 모델) 한 줄 남기면 허벅지가 통째로 남는다
 print('dress verts', len(pos), 'tris', len(F), 'hidden body faces', len(hid))
-mesh = mesh_json('slip', pos, uv, F, W, B.NB, 'slip_01.jpg', {'double': True, 'rough': 0.42, 'sheen': 1})
+mesh = mesh_json('slip', pos, uv, F, W, B.NB, 'slip_01.jpg', {'double': True, 'rough': 0.42, 'sheen': 1}, nsmooth=int(E('NSM', 6)))
 json.dump({'shape': 'slip', 'meshes': [mesh], 'hide': runs(hid)}, open(DST, 'w'), separators=(',', ':'))
 print('size', os.path.getsize(DST))
