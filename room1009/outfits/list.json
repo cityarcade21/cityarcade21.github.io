@@ -24,6 +24,14 @@
   }
  },
  {
+  "id": "shirt_01",
+  "shape": "shirt",
+  "name": "셔츠 원피스",
+  "tex": {
+   "shirt": "shirt_01.jpg"
+  }
+ },
+ {
   "id": "tee_01",
   "shape": "tee",
   "name": "지금 옷(흰 티+분홍 반바지)",
