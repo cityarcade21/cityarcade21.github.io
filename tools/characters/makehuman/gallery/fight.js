@@ -140,18 +140,18 @@ transformed=mix((bindMatrixInverse*lbP).xyz,(bindMatrixInverse*vec4(skP,1.0)).xy
   __S.g2.traverse(o=>{if(o.isSkinnedMesh){o.material.customProgramCacheKey=()=>'dqs'+MX;o.material.needsUpdate=true}})};  // 캐시 키를 바꿔야 예전 셰이더를 재사용하지 않는다
 // 주먹 굳히기 (2026-12-04, 주먹 다듬기 방법 5번: 주먹 전용 손): 지금 자세의 손 피부 점 위치를 손 뼈 기준 좌표로 꺼낸다.
 // 반드시 인물을 돌리지 않은 상태(o.yaw=0)에서 부를 것: 돌린 상태면 이 렌더러가 피부에 회전을 한 번 더 적용해 좌표가 어긋난다.
-// 손(손바닥·손가락·엄지) 뼈에만 묶인 점들이 대상. 모양 보정(모프)까지 넣은 기존 방식 피부 계산 결과. bakefist.py가 이걸 받아 모델에 넣는다.
+// 손(손바닥·손가락·엄지) 뼈에만 묶인 점들이 대상. 7차 2판: 아래팔 끝 비틀림 뼈(lowertwist3)에도 묶인 손목 쪽 점은 xl·xr로 따로 꺼낸다(bakefist.py EXT). 모양 보정(모프)까지 넣은 기존 방식 피부 계산 결과. bakefist.py가 이걸 받아 모델에 넣는다.
 window.bakeHands=()=>{const {BB,T,g2}=__S;const me=g2.children.find(x=>x.isSkinnedMesh&&x.name=='body');const G=me.geometry,P=G.attributes.position,SI=G.attributes.skinIndex,SW=G.attributes.skinWeight;
   const sk=me.skeleton;sk.update();const bn=sk.bones.map(b=>b.name);const out={};
   const MA=G.morphAttributes.position||[],inf=me.morphTargetInfluences||[];
   for(const s of ['l','r']){const hb=new Set(['hand_'+s,...['index','middle','ring','pinky','thumb'].flatMap(f=>['01','02','03'].map(j=>f+'_'+j+'_'+s))].map(n=>bn.indexOf(n)));
     const hv=new T.Vector3();BB['hand_'+s].getWorldPosition(hv);g2.worldToLocal(hv);const hq=new T.Quaternion(),qg=new T.Quaternion();BB['hand_'+s].getWorldQuaternion(hq);g2.getWorldQuaternion(qg);const qi=qg.invert().multiply(hq).invert();
-    const rows=[];const v=new T.Vector3(),acc=new T.Vector3(),tmp=new T.Vector3(),m=new T.Matrix4();
-    for(let i=0;i<P.count;i++){let wh=0;for(let k=0;k<4;k++){const w=SW.array[i*4+k];if(w>0&&hb.has(SI.array[i*4+k]))wh+=w}if(wh<0.99)continue;
+    const rows=[],rowsx=[];const tw3=bn.indexOf('lowertwist3_'+s);const v=new T.Vector3(),acc=new T.Vector3(),tmp=new T.Vector3(),m=new T.Matrix4();
+    for(let i=0;i<P.count;i++){let wh=0;for(let k=0;k<4;k++){const w=SW.array[i*4+k];if(w>0&&hb.has(SI.array[i*4+k]))wh+=w}let wt=0;if(wh<0.99){for(let k=0;k<4;k++)if(SI.array[i*4+k]===tw3)wt+=SW.array[i*4+k];if(tw3<0||wh+wt<0.99||wt>0.97)continue}
       v.fromBufferAttribute(P,i);for(let t=0;t<MA.length;t++)if(inf[t])v.addScaledVector(tmp.fromBufferAttribute(MA[t],i),inf[t]);
       v.applyMatrix4(me.bindMatrix);acc.set(0,0,0);for(let k=0;k<4;k++){const w=SW.array[i*4+k];if(!w)continue;const b=SI.array[i*4+k];m.multiplyMatrices(sk.bones[b].matrixWorld,sk.boneInverses[b]);acc.addScaledVector(tmp.copy(v).applyMatrix4(m),w)}
-      acc.applyMatrix4(me.bindMatrixInverse).sub(hv).applyQuaternion(qi);rows.push([i,+acc.x.toFixed(5),+acc.y.toFixed(5),+acc.z.toFixed(5)])}
-    out[s]=rows;const bl={};for(const n of [...hb].map(i=>bn[i])){const b=BB[n],e=new T.Vector3();b.getWorldPosition(e);g2.worldToLocal(e);e.sub(hv).applyQuaternion(qi);bl[n]=[+e.x.toFixed(5),+e.y.toFixed(5),+e.z.toFixed(5)];if(n.includes('_03_')){const bd=__S.M.bones.find(x=>x.name===n);const t=new T.Vector3(bd.tail[0]-bd.head[0],bd.tail[1]-bd.head[1],bd.tail[2]-bd.head[2]);b.localToWorld(t);g2.worldToLocal(t);t.sub(hv).applyQuaternion(qi);bl[n+'_tip']=[+t.x.toFixed(5),+t.y.toFixed(5),+t.z.toFixed(5)]}}out['bones_'+s]=bl}  // 뼈 머리 위치도 손 뼈 기준으로(bakefist.py가 엄지를 둥글게 다듬을 때 씀)
+      acc.applyMatrix4(me.bindMatrixInverse).sub(hv).applyQuaternion(qi);(wh<0.99?rowsx:rows).push([i,+acc.x.toFixed(5),+acc.y.toFixed(5),+acc.z.toFixed(5)])}
+    out[s]=rows;out['x'+s]=rowsx;const bl={};for(const n of [...hb].map(i=>bn[i])){const b=BB[n],e=new T.Vector3();b.getWorldPosition(e);g2.worldToLocal(e);e.sub(hv).applyQuaternion(qi);bl[n]=[+e.x.toFixed(5),+e.y.toFixed(5),+e.z.toFixed(5)];if(n.includes('_03_')){const bd=__S.M.bones.find(x=>x.name===n);const t=new T.Vector3(bd.tail[0]-bd.head[0],bd.tail[1]-bd.head[1],bd.tail[2]-bd.head[2]);b.localToWorld(t);g2.worldToLocal(t);t.sub(hv).applyQuaternion(qi);bl[n+'_tip']=[+t.x.toFixed(5),+t.y.toFixed(5),+t.z.toFixed(5)]}}out['bones_'+s]=bl}  // 뼈 머리 위치도 손 뼈 기준으로(bakefist.py가 엄지를 둥글게 다듬을 때 씀)
   console.log('LOGBAKE'+JSON.stringify(out))};
 // 손목 꺾임 재기(확인용): 아래팔 방향과 손목→가운데 마디 선의 차이. flex = 손바닥 쪽(+)·손등 쪽(-), ulnar = 새끼 쪽(+)·엄지 쪽(-). 기본 자세는 약 2, -6도
 window.wristAng=(tag)=>{const {BB,T}=__S;const out={};for(const s of ['l','r']){const W=n=>{const p=new T.Vector3();BB[n+'_'+s].getWorldPosition(p);return p};

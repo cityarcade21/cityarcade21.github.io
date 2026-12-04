@@ -15,10 +15,10 @@ import numpy as np
 WALL = int(os.environ.get('WALL', 1)); NRM = int(os.environ.get('NRM', 1)); THUMB = int(os.environ.get('THUMB', 0)); FOLD = int(os.environ.get('FOLD', 0))  # 1은 2026-12-04 시험에서 관절 안쪽까지 펴서 찢어짐 → 끔
 GAP = float(os.environ.get('GAP', 0)); PULL = float(os.environ.get('PULL', 1.0)); SM = int(os.environ.get('SM', 30)); SMA = float(os.environ.get('SMA', 0.5))
 PALM = int(os.environ.get('PALM', 20)); ROOT = float(os.environ.get('ROOT', 0))   # 다듬기 4차: 손바닥 주름 펴기 반복(손가락 아닌 손바닥 쪽 점만), ROOT=엄지 뿌리까지 펴는 세기(1로 시험하니 엄지 뿌리에 톱니 모양이 생겨 끔). 엄지의 튀어나온 점만 깎는 방법도 시험했으나 엄지가 가늘게 망가져 뺌
-THUMBR = float(os.environ.get('THUMBR', 1)); TR = float(os.environ.get('TR', 0.085)); THENAR = float(os.environ.get('THENAR', 1)); THR = float(os.environ.get('THR', 0.3)); THN = int(os.environ.get('THN', 60))   # 다듬기 5차: 엄지 둥글게(세기, 첫 마디 굵기), 엄지 뿌리 도톰하게(세기, 굵기)
-PLUG = int(os.environ.get('PLUG', 1)); PLUGR = float(os.environ.get('PLUGR', 0.05)); PLUGD = float(os.environ.get('PLUGD', 0.03)); PLUGW = float(os.environ.get('PLUGW', 0.1)); PLUGT = float(os.environ.get('PLUGT', 0.05)); PLUGB = float(os.environ.get('PLUGB', 0.03)); PLUGUV = float(os.environ.get('PLUGUV', 0.07))   # 다듬기 7차: 검지 말린 속 구멍 막기(켜기, 찾는 구멍 반지름, 테두리에서 들어간 깊이, 검지 가운데에서 찾는 범위)
+THUMBR = float(os.environ.get('THUMBR', 1)); TR = float(os.environ.get('TR', 0.085)); TIPR = float(os.environ.get('TIPR', 0.85)); TIPS = float(os.environ.get('TIPS', 0.72)); THENAR = float(os.environ.get('THENAR', 1)); THR = float(os.environ.get('THR', 0.3)); THN = int(os.environ.get('THN', 60))   # 다듬기 5차: 엄지 둥글게(세기, 첫 마디 굵기), 엄지 뿌리 도톰하게(세기, 굵기)
+PLUG = int(os.environ.get('PLUG', 1)); PLUGR = float(os.environ.get('PLUGR', 0.05)); PLUGD = float(os.environ.get('PLUGD', 0.03)); PLUGW = float(os.environ.get('PLUGW', 0.1)); PLUGT = float(os.environ.get('PLUGT', 0.05)); PLUGB = float(os.environ.get('PLUGB', 0.035)); PLUGG = float(os.environ.get('PLUGG', 0.45)); PLUGC = float(os.environ.get('PLUGC', 0.02)); PLUGUV = float(os.environ.get('PLUGUV', 0.07))   # 다듬기 7차: 검지 말린 속 구멍 막기(켜기, 찾는 구멍 반지름, 테두리에서 들어간 깊이, 검지 가운데에서 찾는 범위)
 PSM = int(os.environ.get('PSM', 25)); DENT = int(os.environ.get('DENT', 1)); DENTM = float(os.environ.get('DENTM', 0.012)); DENTX = float(os.environ.get('DENTX', 0.06)); DENTS = int(os.environ.get('DENTS', 10)); DENTG = int(os.environ.get('DENTG', 2)); DENTF = float(os.environ.get('DENTF', 0.92))   # 다듬기 7차: 손가락에 눌린 손바닥(켜기, 손가락 겉면보다 뒤로 미는 여유, 가장 많이 미는 양, 이웃으로 번지는 횟수, 손가락 둘레로 넓히는 칸 수, 번질 때 줄어드는 비율)
-WRIST = float(os.environ.get('WRIST', 0)); WKEEP = float(os.environ.get('WKEEP', 0.3)); SHIFT = float(os.environ.get('SHIFT', 1)); SUB = int(os.environ.get('SUB', 2)); FADE = float(os.environ.get('FADE', 0.25))   # 손가락 통째로 옮겨 붙이기(0=끔, 1=틈 가운데값만큼), 굳힌 손 면 나누기 횟수(한 번에 면 4배)
+EXT = int(os.environ.get('EXT', 1)); WRIST = float(os.environ.get('WRIST', 0)); WKEEP = float(os.environ.get('WKEEP', 0.3)); SHIFT = float(os.environ.get('SHIFT', 1)); SUB = int(os.environ.get('SUB', 2)); FADE = float(os.environ.get('FADE', 0.25))   # 손가락 통째로 옮겨 붙이기(0=끔, 1=틈 가운데값만큼), 굳힌 손 면 나누기 횟수(한 번에 면 4배)
 p, bp = sys.argv[1], sys.argv[2]; M = json.load(open(p)); BK = json.load(open(bp))
 names = [b['name'] for b in M['bones']]; H = {b['name']: np.array(b['head']) for b in M['bones']}
 body = [m for m in M['meshes'] if m['name'] == 'body'][0]
@@ -98,8 +98,14 @@ for s in 'lr':
             q = [pts[0]]
             for a_, b_ in zip(pts[:-1], pts[1:]): q += [0.75 * a_ + 0.25 * b_, 0.25 * a_ + 0.75 * b_]
             pts = q + [pts[-1]]
+        if TIPS < 1:   # 7차 2판: 엄지 끝마디의 바깥쪽 60%를 TIPS배로 줄인다(손바닥 쪽에서 보면 엄지가 길고 손톱 끝이 뾰족해 보였다)
+            ax_ = T[3] - T[2]; L3 = np.linalg.norm(ax_); ax_ = ax_ / L3; sv = (P - T[2]) @ ax_; w3 = np.clip((wt['03'] - 0.3) / 0.4, 0, 1); P -= ax_[None] * (np.clip(sv - 0.4 * L3, 0, None) * (1 - TIPS) * w3)[:, None]; T[3] = T[2] + ax_ * L3 * (0.4 + 0.6 * TIPS); pts = [T[1], T[2], T[3]]
+            for it in range(3):
+                q = [pts[0]]
+                for a_, b_ in zip(pts[:-1], pts[1:]): q += [0.75 * a_ + 0.25 * b_, 0.25 * a_ + 0.75 * b_]
+                pts = q + [pts[-1]]
         d, C, U, tot = nearest(P, pts); R = np.interp(U / tot, [0, 0.3, 0.55, 0.8, 1], [TR * 1.12, TR, TR * 0.92, TR * 0.84, TR * 0.74])
-        w = np.clip((wt['02'] + wt['03'] - 0.3) / 0.5, 0, 1) * THUMBR; nd = np.clip(d, 0.85 * R, 1.12 * R)
+        w = np.clip((wt['02'] + wt['03'] - 0.3) / 0.5, 0, 1) * THUMBR; nd = np.clip(d, 0.85 * R, 1.12 * R); beyond = ((P - pts[-1]) @ (pts[-1] - pts[-2])) > 0; nd = np.where(beyond, np.minimum(nd, TIPR * R), nd)   # 7차 2판: 뼈 끝을 넘어 뻗은 손톱 끝은 TIPR배 안으로 당겨 뭉툭하게
         P += ((C + (P - C) * (nd / np.maximum(d, 1e-9))[:, None]) - P) * w[:, None]
         print(s, 'thumb round: pushed out', int(((d < 0.85 * R) & (w > 0.5)).sum()), 'pulled in', int(((d > 1.12 * R) & (w > 0.5)).sum()))
         if THENAR:                                                    # 엄지 뿌리 오목한 곳 메우기: 이웃 평균 쪽으로 옮기되 바깥(면 방향)으로만 → 꺼진 턱은 차오르고 볼록한 곳은 그대로
@@ -208,6 +214,26 @@ for s in 'lr':
         if not mo: continue
         keep = [k for k, v in enumerate(mo['i']) if v not in pos]
         mo['d'] = [mo['d'][3 * k + c] for k in keep for c in range(3)]; mo['i'] = [mo['i'][k] for k in keep]
+# 다듬기 7차 2판(2026-12-04): 손목 쪽까지 굳히기(EXT). 손목에서 손바닥 가운데까지의 점은 아래팔 끝 비틀림 뼈(lowertwist3)에도 묶여 있어 위 굳히기에서 빠졌고,
+# 모델 안에서 편 손 자리에 남아 면 나누기·펴기를 함께 할 수 없었다(손바닥 아래쪽이 각진 원인). 이 점들도 주먹 쥔 자리(fist_bake.json의 xl·xr)로 옮긴다.
+# 묶음값은 손가락·엄지 몫만 손 뼈로 합치고 비틀림 뼈 몫은 그대로 둔다(손목 비틀림은 전처럼 이어짐). 비틀림 뼈 몫이 큰 점일수록 원래 자리에 가깝게 둔다
+ext = np.zeros(len(X), bool)
+if EXT:
+    for s in 'lr':
+        rows = np.array(BK.get('x' + s, [])).reshape(-1, 4)
+        if not len(rows): continue
+        idx = rows[:, 0].astype(int); loc = rows[:, 1:]; hbn = names.index('hand_' + s); t3 = names.index('lowertwist3_' + s); fing = [k for k, n in enumerate(names) if n.endswith('_' + s) and n.split('_')[0] in ('thumb', 'index', 'middle', 'ring', 'pinky')]
+        wt = (SW[idx] * (SI[idx] == t3)).sum(1); X[idx] += (H['hand_' + s] + loc - X[idx]) * (1 - wt)[:, None]
+        for k in range(4):
+            m = np.isin(SI[idx, k], fing); SI[idx[m], k] = hbn
+        ext[idx] = True; LAB[idx] = -1; pos = set(idx.tolist())
+        for nm in ('palmfill', 'knuckle', 'webfill'):
+            mo = body['morph'].get(nm)
+            if not mo: continue
+            keep = [k for k, v in enumerate(mo['i']) if v not in pos]; mo['d'] = [mo['d'][3 * k + c] for k in keep for c in range(3)]; mo['i'] = [mo['i'][k] for k in keep]
+        print(s, 'ext: wrist-side verts', len(idx), 'max move', round(float(np.linalg.norm((H['hand_' + s] + loc - X[idx]), axis=1).max()), 3))
+def sidev(s):   # 그 손에 속한 점(손 뼈나 아래팔 끝 비틀림 뼈에 묶인 점)
+    return ((SI == names.index('hand_' + s)) & (SW > 0)).any(1) | (((SI == names.index('lowertwist3_' + s)) & (SW > 0)).any(1) if 'lowertwist3_' + s in names else False)
 UV = np.array(body['uv'], float); EDGE_OLD = None
 def subdivide(X, UV, SI, SW, F, reg, g, NC, edge=None, lb=None):
     """굳힌 손 면(reg)을 한 번 나눈다(면 4배, Loop 방식: 새 점과 원래 점을 이웃 가중 평균으로 옮겨 둥글게).
@@ -282,7 +308,7 @@ def normals(X, F, gb):
     Gs = np.zeros((gb.max() + 1, 3)); np.add.at(Gs, gb, Nn); Nn = Gs[gb]; return Nn / (np.linalg.norm(Nn, axis=1, keepdims=True) + 1e-9)
 Nn = None
 if SUB:
-    nv0 = len(X); reg = baked[F].all(1); edge = None; NC = normals(X, F, gb)
+    nv0 = len(X); reg = (baked | ext)[F].all(1); edge = None; NC = normals(X, F, gb)
     EDGE_OLD = None
     if WRIST > 0:   # 다듬기 6차: 면 나누는 범위를 손목 쪽 아래팔 피부까지 넓힌다(손바닥 아래쪽·손목이 굳힌 범위 밖이라 각져 보였음). 그쪽 점은 뼈 묶음값도 이웃 평균으로 이어받는다
         near = baked.copy()
@@ -299,7 +325,7 @@ if SUB:
     if DENT:
         cD = 0.004; bcD = np.array([[i, j, 3 - i - j] for i in range(4) for j in range(4 - i)]) / 3.0
         for s in 'lr':
-            hb = names.index('hand_' + s); O = H['hand_' + s]; Fh = F[reg & (SI[F[:, 0], 0] == hb)]
+            hb = names.index('hand_' + s); O = H['hand_' + s]; Fh = F[reg & sidev(s)[F].all(1)]
             if not len(Fh): continue
             sd = H['pinky_01_' + s] - H['index_01_' + s]; sd /= np.linalg.norm(sd); fo = H['middle_01_' + s] - O; dor = np.cross(sd, fo) * (-1 if s == 'l' else 1); dor /= np.linalg.norm(dor); fo = fo - sd * (fo @ sd); fo /= np.linalg.norm(fo)
             Ff = Fh[(LAB[Fh] >= 1).all(1)]; SPd = ((X[Ff] - O)[:, None] * bcD[None, :, :, None]).sum(2).reshape(-1, 3); ua, uz, uk = SPd @ fo, SPd @ sd, -(SPd @ dor)
@@ -338,8 +364,8 @@ if SUB:
 # 막의 가장자리는 둘레 피부 속에 묻혀 안 보인다. 피부 그림 좌표는 구멍 테두리의 한 점 것을 통째로 쓴다(한 가지 살색). 주변 피부를 당겨 오므리는 방법은 손가락 마디가 울퉁불퉁해져 버렸다
 plug = None
 if PLUG:
-    c_ = 0.005; n_ = 8; bc = np.array([[i, j, n_ - i - j] for i in range(n_ + 1) for j in range(n_ + 1 - i)]) / n_
-    reg0 = baked[F].all(1) if not SUB else reg; newX = []; newUV = []; newSI = []; newSW = []; newF = []; newN = []
+    c_ = 0.003; n_ = 8; bc = np.array([[i, j, n_ - i - j] for i in range(n_ + 1) for j in range(n_ + 1 - i)]) / n_
+    reg0 = (baked | ext)[F].all(1) if not SUB else reg; newX = []; newUV = []; newSI = []; newSW = []; newF = []; newN = []
     def morph(x, r, op, fill):
         out = x.copy(); R = int(round(r / c_)); pad = np.pad(x, R, constant_values=fill); h_, w_ = x.shape
         for dy in range(-R, R + 1):
@@ -347,7 +373,7 @@ if PLUG:
                 if dx * dx + dy * dy <= R * R: out = op(out, pad[R + dy:R + dy + h_, R + dx:R + dx + w_])
         return out
     for s in 'lr':
-        hb = names.index('hand_' + s); Fs = F[reg0 & (SI[F[:, 0], 0] == hb)]; O = H['hand_' + s]; BN = BK.get('bones_' + s)
+        hb = names.index('hand_' + s); Fs = F[reg0 & sidev(s)[F].all(1)]; O = H['hand_' + s]; BN = BK.get('bones_' + s)
         if not BN or not len(Fs): continue
         fw = H['middle_01_' + s] - O; fw /= np.linalg.norm(fw); sd = H['pinky_01_' + s] - H['index_01_' + s]; sd /= np.linalg.norm(sd); dor = np.cross(sd, fw) * (-1 if s == 'l' else 1); dor /= np.linalg.norm(dor); fw = fw - sd * (fw @ sd); fw /= np.linalg.norm(fw)   # 세 방향을 서로 직각으로(손가락 뿌리 선이 비스듬해서 그냥 쓰면 막이 어긋난 자리에 놓인다)
         SP = ((X[Fs] - O)[:, None] * bc[None, :, :, None]).sum(2).reshape(-1, 3); sa, sb, sh = SP @ fw, SP @ dor, -(SP @ sd)
@@ -361,11 +387,12 @@ if PLUG:
             gcomp = comp.copy(); gcomp[1:] |= comp[:-1]; gcomp[:-1] |= comp[1:]; gcomp[:, 1:] |= comp[:, :-1]; gcomp[:, :-1] |= comp[:, 1:]; gcomp &= core
             if (gcomp == comp).all(): break
             comp = gcomp
-        patch = morph(comp.astype(float), 6 * c_, np.maximum, 0) > 0; er = comp.copy(); dist = np.zeros(comp.shape)
+        patch = morph(comp.astype(float), 0.03, np.maximum, 0) > 0; er = comp.copy(); dist = np.zeros(comp.shape)
         while er.any():                                                                                                                      # 구멍 가장자리에서 안쪽으로 몇 칸인지 → 가운데로 갈수록 조금 더 오목하게(PLUGB)
             dist += er; e2 = er.copy(); e2[1:] &= er[:-1]; e2[:-1] &= er[1:]; e2[:, 1:] &= er[:, :-1]; e2[:, :-1] &= er[:, 1:]; er = e2
-        zp = cl - PLUGD - PLUGB * np.sqrt(dist / max(dist.max(), 1))
-        for it in range(6):                                                                                                                  # 막 높이를 조금 뭉갠다(닫기 결과는 계단처럼 평평)
+        tt = dist / max(dist.max(), 1); gro = np.sin(np.pi * np.clip(tt / PLUGG, 0, 1)); cen = np.clip((tt - PLUGG * 0.6) / (1 - PLUGG * 0.6), 0, 1); cen = cen * cen * (3 - 2 * cen)
+        zp = cl - PLUGD - PLUGB * gro + PLUGC * cen   # 7차 2판: 테두리 바로 안쪽은 고랑, 가운데는 볼록(말려 들어간 검지 끝마디 살처럼). 전에는 가운데로 갈수록 오목한 접시 모양이라 평평한 막으로 보였다
+        for it in range(40):                                                                                                                 # 막 높이를 조금 뭉갠다(닫기 결과는 계단처럼 평평)
             pz = np.pad(zp, 1, mode='edge'); zp = np.where(patch, (pz[:-2, 1:-1] + pz[2:, 1:-1] + pz[1:-1, :-2] + pz[1:-1, 2:] + 4 * zp) / 8, zp)
         ys, xs = np.where(patch); vid = -np.ones(patch.shape, int); vid[ys, xs] = np.arange(len(ys)) + len(X) + sum(len(v) for v in newX)
         Vp = O + fw * ((xs + 0.5) * c_ + a0_)[:, None] + dor * ((ys + 0.5) * c_ + b0_)[:, None] - sd * zp[ys, xs][:, None]
