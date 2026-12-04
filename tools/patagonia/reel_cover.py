@@ -1,21 +1,17 @@
-from PIL import Image,ImageDraw,ImageFont
-W,H=1080,1920;B='fonts/Bungee-Regular.ttf';C='fonts/ChakraPetch-Bold.ttf'
-HOT=(255,79,163);INK=(14,8,34);AMB=(255,207,110);CY=(54,226,255)
-def cover(src,out,lines,sub,tag,y0=380):
-  im=Image.open(src).convert('RGB').resize((W,H));L=Image.new('RGBA',(W,H),(0,0,0,0));d=ImageDraw.Draw(L)
-  for y in range(y0-140,y0+520):d.line([(0,y),(W,y)],fill=(10,6,24,int(150*max(0,1-abs(y-y0-180)/340))))   # 제목 뒤 살짝 어둡게
-  y=y0
-  for t,size,col in lines:
-    f=ImageFont.truetype(B,size);w=d.textlength(t,font=f);x=(W-w)/2
-    d.text((x+10,y+10),t,font=f,fill=HOT);d.text((x,y),t,font=f,fill=col,stroke_width=9,stroke_fill=INK);y+=size+12
-  f=ImageFont.truetype(C,50);w=d.textlength(sub,font=f);d.text(((W-w)/2,y+18),sub,font=f,fill=AMB,stroke_width=5,stroke_fill=INK)
-  f=ImageFont.truetype(C,40);w=d.textlength(tag,font=f);d.rounded_rectangle([(W-w)/2-24,y+98,(W+w)/2+24,y+160],radius=30,fill=(10,6,24,200));d.text(((W-w)/2,y+106),tag,font=f,fill=CY)
-  im=im.convert('RGBA');im.alpha_composite(L);im.convert('RGB').save(out,quality=92)
-cover('rv/village/0060.jpg','reel/cover_A.jpg',[('PATAGONIA',150,(255,255,255))],'Drive under Fitz Roy','REAL WIND · REAL ROADS',y0=640)
-cover('rv/wind/0060.jpg','reel/cover_B.jpg',[('THE WIND',140,(255,255,255)),('IS LIVE',140,(255,207,110))],'Patagonia · 55 km/h right now','CITY ARCADE')
-# 3:4 프로필 잘림 확인용
-for n in 'AB':
-  im=Image.open(f'reel/cover_{n}.jpg');d=ImageDraw.Draw(im);d.rectangle([0,240,W,1680],outline=(60,140,255),width=8);d.rectangle([60,250,890,1500],outline=(0,230,120),width=6);im.save(f'reel/cover_{n}_guide.jpg')
+from PIL import Image,ImageEnhance,ImageDraw,ImageFilter
+W,H=1080,1920
+def grade(src,out,sat=1.15,con=1.08,bri=1.0,warm=0):
+  im=Image.open(src).convert('RGB').resize((W,H))
+  im=ImageEnhance.Color(im).enhance(sat);im=ImageEnhance.Contrast(im).enhance(con);im=ImageEnhance.Brightness(im).enhance(bri)
+  if warm:
+    r,g,b=im.split();r=r.point(lambda v:min(255,v+warm));b=b.point(lambda v:max(0,v-warm//2));im=Image.merge('RGB',(r,g,b))
+  # 가장자리 살짝 어둡게(비네트)
+  m=Image.new('L',(W,H),0);d=ImageDraw.Draw(m);d.ellipse([-240,-200,W+240,H+200],fill=255);m=m.filter(ImageFilter.GaussianBlur(220))
+  dark=ImageEnhance.Brightness(im).enhance(.62);im=Image.composite(im,dark,m);im.save(out,quality=93)
+grade('rv/village/0089.jpg','reel/coverP_1.jpg',sat=1.2,con=1.1,warm=8)
+grade('rv/stars/0045.jpg','reel/coverP_2.jpg',sat=1.25,con=1.12,bri=1.08)
+grade('rv/ripio/0055.jpg','reel/coverP_3.jpg',sat=1.12,con=1.1,warm=6)
+grade('rv/guanaco/0070.jpg','reel/coverP_4.jpg',sat=1.15,con=1.08)
 M=Image.new('RGB',(4*270,480))
-for k,f in enumerate(['cover_A','cover_A_guide','cover_B','cover_B_guide']):M.paste(Image.open(f'reel/{f}.jpg').resize((270,480)),(k*270,0))
-M.save('reel/covers.jpg')
+for k in range(4):M.paste(Image.open(f'reel/coverP_{k+1}.jpg').resize((270,480)),(k*270,0))
+M.save('reel/coversP.jpg')
