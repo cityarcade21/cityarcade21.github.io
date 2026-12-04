@@ -102,7 +102,7 @@ if AMB:
   if b:vol=f"'{vol}+{b[3]}*between(t,{st[b[0]]+b[1]},{st[b[0]]+b[2]})'"
   fc.append(f"[1:a]lowpass=f={AMB.get('lowpass',650)},highpass=f={AMB.get('highpass',70)},volume={vol}:eval=frame,afade=t=in:d=0.4,afade=t=out:st={T-1:.2f}:d=1[amb]");mix.append('[amb]')
 base=1+(1 if AMB else 0)
-for v,_ in vox:args+=['-i',os.path.join(VOX,v+'.mp3')]
+for v,_ in vox:args+=['-i',(v if '/' in v else os.path.join(VOX,v))+'.mp3']   # 키에 /가 있으면 저장소 기준 경로(예: tools/reels/vox/ko_gangnam)
 # 장면 넘김 휙: 짧은 흰 잡음을 높은 음으로
 for k,s in enumerate(st[1:]):
   if not BL[k+1]:continue

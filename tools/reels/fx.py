@@ -138,3 +138,16 @@ def local(layer,t,text,trans,font=None,size=110,y=520,col=(255,204,0)):
     x=475-w/2;yy=y+size*0.62+18
     d.rounded_rectangle([x-18,yy-8,x+w+18,yy+f2.size+18],radius=16,fill=(10,6,24,int(a*.6)))
     d.text((x,yy),trans,font=f2,fill=(255,255,255,a))
+
+def kay_local(layer,text,trans,t,font=None,y=1330):
+  # 케이 대사 띠에 현지어(크게) + 아래 영어 해석(작게 기울임). font: 현지어 글꼴(한국어는 KOR)
+  if t<0:return
+  a=int(255*clamp(t*4,0,1));oy=(1-ease(t*3))*30
+  d=ImageDraw.Draw(layer);x=SAFE[0]+28;f1=F(CHK,50);w=d.textlength('Kay: ',font=f1)
+  fs=56;ff=lambda n:F(font,n) if font else FI(n)
+  while d.textlength(text,font=ff(fs))>SAFE[2]-x-w-30 and fs>34:fs-=2
+  f2=FI(40);tw=w+max(d.textlength(text,font=ff(fs)),d.textlength(trans,font=f2))
+  d.rounded_rectangle([x-20,y+oy-14,x+tw+22,y+oy+fs+66],radius=22,fill=(10,6,24,int(a*.72)))
+  d.text((x,y+oy+4),'Kay:',font=f1,fill=AMB+(a,))
+  d.text((x+w,y+oy),text,font=ff(fs),fill=(255,236,160,a))
+  d.text((x+w,y+oy+fs+12),trans,font=f2,fill=(255,255,255,int(a*.9)))
