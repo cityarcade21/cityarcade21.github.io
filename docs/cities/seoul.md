@@ -27,3 +27,11 @@
   - 이름 바꿈(회사 이름 피하기): GT TOWER→WAVE TOWER, URBAN HIVE→HIVE BUILDING, MERITZ TOWER→STEP TOWER, GANGNAM FINANCE CENTER→FINANCE CENTER
 - 부딪힘: 나무 줄기와 미디어폴은 걸을 때 막힌다(extras.js `CX.solids` [x,z,반지름] → 엔진 걷기 충돌 한 줄). 차는 원래 차도 밖으로 못 나가서 따로 안 넣음
 - 남은 문제: 출구를 미션 목적지로 쓰기(아직 안 함), 출구·공원 돌담은 걸어서 통과, 건물 높이 대부분 짐작, 휴대폰 실기기 미확인
+
+## 서울 한국 거리 모습 (2026-12-04)
+- map.js `bcode`(bld와 같은 순서): 1 아파트, 2 업무·상업·호텔, 3 교회, 0 그 밖. `tools/seoul/build_osm_map.py`가 만든다.
+- 엔진 새 STY: `floorSignFont`(층 간판 글꼴), `floorFilm`(창문 필름 글씨 꼬리말 목록), `floorSignStack`(세로 쌓은 글자 간판), `acUnits`(벽 실외기). 다른 도시는 안 쓰면 그대로.
+- 엔진 CX.wallMat(b,h,X): 건물마다 벽 재질을 고를 수 있다(null이면 기본).
+- 서울 extras.js "한국 거리": 아파트(흰 판상·발코니 줄·옆벽 단지 이름+동 번호), 40m 이상 파란 유리 업무 빌딩(옥상 회사 이름 상자, 가상 이름), 옥상 빨간 네온 십자가 86개(InstancedMesh, 빛 번짐). 확인용 `window.__kr`.
+
+- 2026-12-04 고층 모양(시안 docs/mockups/seoul_towers_signs.html): city.js landmarks shape crown(스카이게이트)·steel(스틸타워)·step(랜드마크타워). extras.js TOWER: 벽은 업무 빌딩 유리(steel은 X자 철골 무늬, tiledMats), 꼭대기는 towerTop(), 안테나 깜빡임은 CX.tick. 간판 크기 키우기는 사용자가 고르지 않아 그대로.
