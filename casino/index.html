@@ -66,8 +66,37 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d0a14;color:#fff;fon
 .acts button{border-radius:14px;padding:16px 0;text-align:center;font:16px Bungee;border:0;cursor:pointer;color:#fff}
 .acts button:disabled{opacity:.35}
 #wait{position:absolute;left:0;right:0;top:calc(60% + 132px);text-align:center;display:none}
-#bubble{position:absolute;left:20px;right:20px;bottom:calc(92px + env(safe-area-inset-bottom));background:#0008;border-radius:14px;padding:10px 14px;font:700 14px Inter;opacity:0;transition:opacity .3s}
+#bubble,.bbl{position:absolute;left:20px;right:20px;bottom:calc(92px + env(safe-area-inset-bottom));background:#0008;border-radius:14px;padding:10px 14px;font:700 14px Inter;opacity:0;transition:opacity .3s}
 #result{position:absolute;left:0;right:0;top:calc(60% + 118px);text-align:center;font:30px Bungee;color:#ffd24a;text-shadow:0 0 16px #000,0 3px 0 #000;display:none;pointer-events:none}
+#bac{position:fixed;inset:0;z-index:10;display:none;background:linear-gradient(to bottom,#0006,#0002 40%,#0008 75%,#000d);overflow:hidden}
+@media (min-aspect-ratio:1/1){#bac{left:calc(50% - 260px);right:calc(50% - 260px);box-shadow:0 0 0 100vmax #0006;overflow:visible}}
+#road{position:absolute;left:14px;right:14px;top:calc(62px + env(safe-area-inset-top));height:42px;background:#0006;border-radius:10px;padding:5px 8px;display:grid;grid-template-rows:repeat(2,14px);grid-auto-flow:column;grid-auto-columns:14px;gap:4px;overflow:hidden}
+#road i{border-radius:50%;border:3px solid;display:block}
+#road i.p{border-color:#29a9ff}#road i.b{border-color:#ff3d5a}#road i.t{border-color:#3ddc84}
+#bRules{position:absolute;left:0;right:0;top:29%;text-align:center;pointer-events:none}
+#bRules b{font:14px Bungee;color:#ffd24a99;display:block}#bRules span{font:700 11px Inter;color:#fff8}
+#bHint{position:absolute;left:0;right:0;bottom:calc(296px + env(safe-area-inset-bottom));text-align:center;font:700 12px Inter;color:#fffc;text-shadow:0 1px 3px #000}
+#boxes{position:absolute;left:14px;right:14px;bottom:calc(184px + env(safe-area-inset-bottom));height:104px;display:grid;grid-template-columns:1fr .8fr 1fr;gap:8px}
+.bx{border-radius:16px;border:3px solid;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0008;cursor:pointer}
+.bx b{font:17px Bungee}.bx span{font:700 11px Inter;color:#fffa;margin-top:2px}.bx em{font:800 14px Inter;color:#ffd24a;margin-top:5px;font-style:normal;min-height:17px}
+.bx.p{border-color:#29a9ff}.bx.p b{color:#29a9ff}.bx.t{border-color:#3ddc84}.bx.t b{color:#3ddc84}.bx.b{border-color:#ff3d5a}.bx.b b{color:#ff3d5a}
+.bx.p.on{background:#29a9ff33;box-shadow:0 0 16px #29a9ff88}.bx.t.on{background:#3ddc8433;box-shadow:0 0 16px #3ddc8488}.bx.b.on{background:#ff3d5a33;box-shadow:0 0 16px #ff3d5a88}
+@media (min-aspect-ratio:1/1){#bac.betting .seat{visibility:hidden}}
+#bChipRow .chip.sel{box-shadow:0 0 0 3px #fff,0 0 14px #fff}
+#bHands{position:absolute;left:10px;right:10px;top:21%;display:none;grid-template-columns:1fr 1fr;gap:10px}
+.hd{border-radius:16px;border:3px solid;padding:8px 4px 10px;text-align:center;background:#000a;transition:box-shadow .3s,background .3s}
+.hd.p{border-color:#29a9ff}.hd.b{border-color:#ff3d5a}
+.hd.p.win{background:#29a9ff33;box-shadow:0 0 22px #29a9ffaa}.hd.b.win{background:#ff3d5a33;box-shadow:0 0 22px #ff3d5aaa}
+.hd h3{margin:0 0 6px;font:15px Bungee}.hd.p h3{color:#29a9ff}.hd.b h3{color:#ff3d5a}
+.bcards{display:flex;justify-content:center;height:70px}
+.bcards .card{width:44px;height:64px;font-size:17px;padding:3px 5px;margin:0 2px}.bcards .card small{font-size:20px;right:5px;bottom:3px}
+.bcards .card.side{transform:rotate(90deg) translate(10px,0);margin-left:10px}
+.bcards .card.side.in{animation:dealS .28s ease-out}
+@keyframes dealS{from{transform:translateY(-140px) rotate(-12deg);opacity:0}to{opacity:1;transform:rotate(90deg) translate(10px,0)}}
+.hd .tot{font:20px Bungee;padding:1px 12px;margin:0}
+#bMine{position:absolute;left:0;right:0;top:calc(66% + 6px);text-align:center;display:none}
+#bResult{position:absolute;left:0;right:0;top:calc(66% + 40px);text-align:center;font:30px Bungee;color:#ffd24a;text-shadow:0 0 16px #000,0 3px 0 #000;display:none;pointer-events:none}
+#bResult small{display:block;font:800 15px Inter;color:#fff;margin-top:4px}
 #result small{display:block;font:800 16px Inter;color:#fff;margin-top:4px}
 </style>
 </head><body>
@@ -120,6 +149,36 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d0a14;color:#fff;fon
  <div class="acts" id="doneActs" style="display:none;grid-template-columns:1fr"><button class="pink" id="next">NEXT HAND ▶</button></div>
 </div>
 
+<div id="bac">
+ <div class="top"><div class="chips" id="chips3">◉ $1,000</div><button class="btn" id="bLeave">✕ LEAVE</button></div>
+ <div id="road"></div>
+ <div id="bRules"><b>BACCARAT</b><span>BANKER PAYS 0.95 · TIE PAYS 8 TO 1</span></div>
+ <div class="seat L" id="bseat0"></div>
+ <div class="seat R" id="bseat1"></div>
+ <div class="gbub" id="bgbubL"></div><div class="gbub" id="bgbubR"></div>
+ <div id="bHands">
+  <div class="hd p" id="hdP"><h3>PLAYER</h3><div class="bcards" id="bP"></div><span class="tot" id="bPT">–</span></div>
+  <div class="hd b" id="hdB"><h3>BANKER</h3><div class="bcards" id="bB"></div><span class="tot" id="bBT">–</span></div>
+ </div>
+ <div id="bHint">TAP A BOX TO BET</div>
+ <div id="boxes">
+  <div class="bx p" data-k="p"><b>PLAYER</b><span>1 TO 1</span><em></em></div>
+  <div class="bx t" data-k="t"><b>TIE</b><span>8 TO 1</span><em></em></div>
+  <div class="bx b" data-k="b"><b>BANKER</b><span>0.95 TO 1</span><em></em></div>
+ </div>
+ <div id="bMine"><span class="st" id="bMineTxt"></span></div>
+ <div id="bResult"></div>
+ <div id="bBubble" class="bbl"></div>
+ <div class="chipRow" id="bChipRow">
+  <div class="chip" data-v="10" style="background:#e8e8e8;color:#111;border-color:#999">10</div>
+  <div class="chip sel" data-v="25" style="background:#d0102a">25</div>
+  <div class="chip" data-v="50" style="background:#1b6fd8">50</div>
+  <div class="chip" data-v="100" style="background:#111;border-color:#ffd24a;color:#ffd24a">100</div>
+ </div>
+ <div class="acts" id="bBetActs" style="grid-template-columns:1fr 2fr"><button class="dark" id="bClear">CLEAR</button><button class="pink" id="bDeal">DEAL ▶</button></div>
+ <div class="acts" id="bDoneActs" style="display:none;grid-template-columns:1fr"><button class="pink" id="bNext">NEXT HAND ▶</button></div>
+</div>
+
 <script src="../lib/three.min.js"></script>
 <script src="../lib/GLTFLoader.js"></script>
 <script src="meshopt_decoder.js"></script>
@@ -133,7 +192,7 @@ let S;try{S=JSON.parse(localStorage.getItem(SAVE))}catch(e){}
 if(!S||typeof S.chips!=='number')S={chips:START,refill:''};
 const save=()=>{try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}};
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
-function showChips(){document.getElementById('chips1').textContent='◉ '+fmt(S.chips);document.getElementById('chips2').textContent='◉ '+fmt(S.chips)}
+function showChips(){document.getElementById('chips1').textContent='◉ '+fmt(S.chips);document.getElementById('chips2').textContent='◉ '+fmt(S.chips);document.getElementById('chips3').textContent='◉ '+fmt(S.chips)}
 save();showChips();
 const $=id=>document.getElementById(id);
 
@@ -164,7 +223,9 @@ B(X1-X0,.2,Z1-Z0,ceilM,0,H,(Z0+Z1)/2);
 const lampM=new THREE.MeshBasicMaterial({color:0xffe1a0});
 for(let z=4;z>Z0;z-=6)B(3,.05,1.2,lampM,0,H-.12,z);
 const goldM=L(0xc79a3a,{emissive:0x3a2600});
-for(const x of[-4.5,4.5])for(const z of[-1,-11]){const c=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,H,12),goldM);c.position.set(x,H/2,z);scene.add(c)}
+const PILLARS=[];for(const x of[-4.5,4.5])for(const z of[-1,-11]){const c=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,H,12),goldM);c.position.set(x,H/2,z);scene.add(c);PILLARS.push(c)}
+// the pillar between the seated baccarat camera and its table is hidden while Kay sits there
+const bacPillar=v=>PILLARS.forEach(c=>{if(c.position.x<0&&c.position.z<-5)c.visible=v});
 // neon sign
 {const m=new THREE.Mesh(new THREE.PlaneGeometry(12,2),new THREE.MeshBasicMaterial({map:texText('CITY ARCADE CASINO','#ff3d8b','64px Bungee',1024,170,22),transparent:true}));m.position.set(0,4.3,Z0+.15);scene.add(m);
 B(9,.08,.05,new THREE.MeshBasicMaterial({color:0x29d6ff}),0,3.2,Z0+.15)}
@@ -233,12 +294,19 @@ const BJ_TABLE={x:0,z:-6};
 const SEAT_A=[-.5,.5];// left, right stools (angle on the table)
 let seats=[null,null];// guests at the blackjack table
 const roam=[];
+const BAC_TABLE={x:-5,z:-15};
+let bseats=[null,null];// guests at the baccarat table
+function seatAt(T,arr,i,g){arr[i]=g;g.seat=i;const a=SEAT_A[i],f=g.fig;f.visible=true;
+ f.position.set(T.x+Math.sin(a)*3.1,.0,T.z+Math.cos(a)*3.1);f.rotation.y=a+Math.PI;f.position.y=-.05;f.play('sit',1)}
+function seatBac(i,g){seatAt(BAC_TABLE,bseats,i,g)}
 function seatGuest(i,g){seats[i]=g;g.seat=i;const a=SEAT_A[i],f=g.fig;f.visible=true;
  f.position.set(BJ_TABLE.x+Math.sin(a)*3.1,.0,BJ_TABLE.z+Math.cos(a)*3.1);f.rotation.y=a+Math.PI;f.position.y=-.05;f.play('sit',1)}
 function freeGuests(){return GUESTS.filter(g=>g.seat===undefined||g.seat===null).filter(g=>!roam.includes(g))}
 // first seating: 0-2 guests
 {const n=Math.random()<.5?1:2;const pool=GUESTS.slice().sort(()=>Math.random()-.5);
- if(n>=1)seatGuest(Math.random()<.5?0:1,pool[0]);if(n===2)seatGuest(seats[0]?1:0,pool[1])}
+ if(n>=1)seatGuest(Math.random()<.5?0:1,pool[0]);if(n===2)seatGuest(seats[0]?1:0,pool[1]);
+ // baccarat table too: 1-2 guests
+ const m=Math.random()<.5?1:2;if(m>=1)seatBac(Math.random()<.5?0:1,pool[2]);if(m===2)seatBac(bseats[0]?1:0,pool[3])}
 // the rest walk around or stand at slot machines
 const WP=[[-6,1],[-6,-4],[-6,-10],[6,1],[6,-4],[6,-10],[0,-11],[-3,2],[3,2],[0,-17]];
 const SLOT_SPOTS=[];for(const side of[-1,1])for(let i=0;i<7;i++)SLOT_SPOTS.push([side*(X1-1.7),3-i*3.1,side]);
@@ -249,7 +317,7 @@ function startRoam(g){g.seat=null;const f=g.fig;f.visible=true;f.position.y=0;f.
  g.walkT=0;g.talk=0;if(!roam.includes(g))roam.push(g)}
 freeGuests().slice(0,6).forEach(startRoam);
 // while Kay sits at the blackjack table, walkers keep to their own side wall (out of the table camera)
-function pickWP(g){if(!tableOpen)return WP[Math.random()*WP.length|0];const sd=g.fig.position.x<0?-1:1,c=WP.filter(w=>w[0]*sd>=6);return c[Math.random()*c.length|0]}
+function pickWP(g){if(!tableOpen)return WP[Math.random()*WP.length|0];if(CUR.kind==='bac'){const c=WP.filter(w=>w[0]>=6);return c[Math.random()*c.length|0]}const sd=g.fig.position.x<0?-1:1,c=WP.filter(w=>w[0]*sd>=6);return c[Math.random()*c.length|0]}
 function stepGuests(dt){
  for(const g of roam){const f=g.fig;
   if(g.mode==='slot'){g.wait-=dt;f.play('idle',1);if(g.wait<0){g.mode='walk';g.to=pickWP(g)}continue}
@@ -272,7 +340,7 @@ function stepTalk(dt){bubCool-=dt;const el=$('npcBub');
  const all=roam.concat(seats.filter(Boolean));
  for(const g of all){const d=g.fig.position.distanceTo(kay.position);if(d<3.2){bubG=g;bubTime=2.8;bubCool=7+Math.random()*5;el.textContent=pick(LOBBY_LINES);break}}}
 
-table(-5,-15,'BACCARAT · SOON',false);
+table(-5,-15,'BACCARAT',true);
 table(5,-15,"HOLD'EM · SOON",false);
 // colors above were picked by eye in sRGB: convert once so the room looks the same with sRGB output
 {const seen=new Set();scene.traverse(n=>{const ms=n.material?[].concat(n.material):[];ms.forEach(m=>{if(seen.has(m))return;seen.add(m);
@@ -311,17 +379,18 @@ function step(dt){
  stepGuests(dt);stepTalk(dt);
  near=null;for(const t of tables){const d=Math.hypot(kay.position.x-t.x,kay.position.z-t.z);if(d<4.3&&kay.position.z>t.z)near=t}
  $('sit').style.display=near&&near.open?'flex':'none';
- const h=$('hint');if(near){const n=seats.filter(Boolean).length;h.textContent=near.open?('BLACKJACK · '+(n?n+(n>1?' PLAYERS':' PLAYER'):'EMPTY TABLE')+' · TAP SIT'):'COMING SOON';h.style.opacity=1}else h.style.opacity=0;
+ const h=$('hint');if(near){const n=(near.name==='BACCARAT'?bseats:seats).filter(Boolean).length;h.textContent=near.open?(near.name+' · '+(n?n+(n>1?' PLAYERS':' PLAYER'):'EMPTY TABLE')+' · TAP SIT'):'COMING SOON';h.style.opacity=1}else h.style.opacity=0;
  const tt=performance.now()/1000;slots.forEach((s,i)=>s.color.setHSL(((i*.13+tt*.05)%1),.9,.55+.1*Math.sin(tt*3+i)).convertSRGBToLinear());
 }
 // seated at the table: camera above and behind Kay, whole table in view (option B, 2026-12-04)
+let CUR={kind:'bj',T:BJ_TABLE,ov:'table',seat:'seat',bub:['gbubL','gbubR']};
 function stepTable(dt){FIGS.forEach(f=>{if(f.mixer&&f.visible)f.mixer.update(dt)});stepGuests(dt);
- const k=innerWidth>innerHeight?.72:1;// wide screens: closer so the seats spread out
- cam.position.set(BJ_TABLE.x,.2+5.2*k,BJ_TABLE.z+2.4+4.8*k);cam.lookAt(BJ_TABLE.x,.2,BJ_TABLE.z+2.4-(1-k)*1.6);cam.updateMatrixWorld();
+ const k=innerWidth>innerHeight?.72:1,T=CUR.T;// wide screens: closer so the seats spread out
+ cam.position.set(T.x,.2+5.2*k,T.z+2.4+4.8*k);cam.lookAt(T.x,.2,T.z+2.4-(1-k)*1.6);cam.updateMatrixWorld();
  // guest name tags and speech bubbles sit just above each 3D guest's head
- const tb=$('table'),W=tb.clientWidth,Hh=tb.clientHeight,ox=tb.getBoundingClientRect().left;// name tags may sit outside the centered column
- for(let i=0;i<2;i++){const a=SEAT_A[i],el=$('seat'+i),bb=$(i?'gbubR':'gbubL');
-  const sx=BJ_TABLE.x+Math.sin(a)*3.1,sz=BJ_TABLE.z+Math.cos(a)*3.1;
+ const tb=$(CUR.ov),W=tb.clientWidth,Hh=tb.clientHeight,ox=tb.getBoundingClientRect().left;// name tags may sit outside the centered column
+ for(let i=0;i<2;i++){const a=SEAT_A[i],el=$(CUR.seat+i),bb=$(CUR.bub[i]);
+  const sx=T.x+Math.sin(a)*3.1,sz=T.z+Math.cos(a)*3.1;
   V3.set(sx,0,sz).project(cam);const x=(V3.x+1)/2*innerWidth-ox,y=(1-V3.y)/2*Hh;// under the stool
   V3.set(sx,1.75,sz).project(cam);const hy=(1-V3.y)/2*Hh;// above the head
   el.style.left=Math.max(4-ox,Math.min(W+ox-116,x-56))+'px';el.style.right='auto';el.style.top=(y+14)+'px';
@@ -339,15 +408,16 @@ function soundStop(){if(SND){SND.stop();SND=null}}
 addEventListener('pointerdown',soundStart);addEventListener('keydown',soundStart);
 $('sndBtn').onclick=e=>{e.stopPropagation();soundOn=!soundOn;localStorage.setItem('ca-casino-sound',soundOn?'on':'off');soundUI();if(soundOn)soundStart();else soundStop()};
 document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend();else if(soundOn)AC.resume()});
-$('sit').onclick=()=>openTable();
-addEventListener('keydown',e=>{if(e.code==='Enter'&&!tableOpen&&near&&near.open)openTable()});
+const sitDown=()=>{if(!near||!near.open)return;if(near.name==='BACCARAT')openBac();else openTable()};
+$('sit').onclick=sitDown;
+addEventListener('keydown',e=>{if(e.code==='Enter'&&!tableOpen&&near&&near.open)sitDown()});
 
 // ---------- out of chips ----------
 function checkBroke(){if(S.chips>=MIN_BET)return false;
  const can=S.refill!==today();$('brokeMsg').textContent=can?'Kay checks her pockets. The casino gives out free chips once a day.':'No more free chips today. Come back tomorrow for another $1,000.';
  $('refill').style.display=can?'inline-block':'none';$('broke').style.display='flex';return true}
-$('refill').onclick=()=>{S.chips+=START;S.refill=today();save();showChips();$('broke').style.display='none';renderBet()};
-$('brokeClose').onclick=()=>{$('broke').style.display='none';if(S.chips<MIN_BET&&tableOpen)closeTable()};
+$('refill').onclick=()=>{S.chips+=START;S.refill=today();save();showChips();$('broke').style.display='none';renderBet();renderBac()};
+$('brokeClose').onclick=()=>{$('broke').style.display='none';if(S.chips<MIN_BET&&tableOpen){if(CUR.kind==='bac')closeBac();else closeTable()}}
 
 // ---------- blackjack ----------
 const SUITS=['♠','♥','♦','♣'],RANKS=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
@@ -396,7 +466,7 @@ function guestWantsHit(g){const t=total(g.hand),up=cv(D[0]);if(g.style==='bold')
 
 function renderBet(){
  $('betAmt').textContent=fmt(bet);
- document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('off',bet+ +c.dataset.v>S.chips));
+ document.querySelectorAll('#chipRow .chip').forEach(c=>c.classList.toggle('off',bet+ +c.dataset.v>S.chips));
  $('deal').disabled=bet<MIN_BET;$('clear').disabled=!bet;
 }
 function setStage(s){st=s;
@@ -422,7 +492,7 @@ const LN={
  push:["A tie. Nobody's happy.","Fine. Keep your chips, I keep mine."],
 };
 function resetSeats(){seats.forEach(g=>{if(g){g.hand=[];g.shown=0;g.turn=false;setSt(g,'ready','READY')}});renderSeats()}
-function openTable(){tableOpen=true;roam.forEach(g=>{if(g.mode!=='slot')g.to=pickWP(g)});kay.position.set(BJ_TABLE.x,-.05,BJ_TABLE.z+3.1);kay.rotation.y=Math.PI;kay.play('sit',1);if(innerWidth<innerHeight){cam.fov=62;cam.updateProjectionMatrix()}bubG=null;$('npcBub').style.display='none';$('table').style.display='block';
+function openTable(){CUR={kind:'bj',T:BJ_TABLE,ov:'table',seat:'seat',bub:['gbubL','gbubR']};tableOpen=true;roam.forEach(g=>{if(g.mode!=='slot')g.to=pickWP(g)});kay.position.set(BJ_TABLE.x,-.05,BJ_TABLE.z+3.1);kay.rotation.y=Math.PI;kay.play('sit',1);if(innerWidth<innerHeight){cam.fov=62;cam.updateProjectionMatrix()}bubG=null;$('npcBub').style.display='none';$('table').style.display='block';
  ['lobbyTop','joy','joyZone','sit','hint','npcBub'].forEach(i=>$(i).style.visibility='hidden');
  P=[];D=[];hole=true;renderHands();$('result').style.display='none';resetSeats();
  bet=Math.min(lastBet,S.chips);if(bet<MIN_BET)bet=0;setStage('bet');renderBet();checkBroke()}
@@ -430,7 +500,7 @@ function closeTable(){tableOpen=false;$('table').style.display='none';
  ['lobbyTop','joy','joyZone','sit','hint','npcBub'].forEach(i=>$(i).style.visibility='');last=performance.now();
  kay.position.set(BJ_TABLE.x,0,BJ_TABLE.z+3.6);kay.play('idle',1);camPos.set(kay.position.x*.85,3.4,kay.position.z+5.6);resize()}
 $('leave').onclick=()=>{if(st==='bet'||st==='done')closeTable()};
-document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{const v=+c.dataset.v;if(st!=='bet'||bet+v>S.chips)return;bet+=v;renderBet()});
+document.querySelectorAll('#chipRow .chip').forEach(c=>c.onclick=()=>{const v=+c.dataset.v;if(st!=='bet'||bet+v>S.chips)return;bet+=v;renderBet()});
 $('clear').onclick=()=>{bet=0;renderBet()};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const live=()=>seats.filter(Boolean);
@@ -495,10 +565,110 @@ function shuffleSeats(){
 $('next').onclick=()=>{if(st!=='done')return;P=[];D=[];hole=true;renderHands();$('result').style.display='none';
  shuffleSeats();resetSeats();
  bet=lastBet<=S.chips?lastBet:0;setStage('bet');renderBet();checkBroke()};
-function tableKey(e){const k=e.code;
+function tableKey(e){const k=e.code;if(CUR.kind==='bac'){bacKey(e);return}
  if(st==='play'){if(k==='KeyH')$('hit').click();if(k==='KeyS')$('stand').click();if(k==='KeyD')$('dbl').click()}
  else if(st==='bet'&&k==='Enter')$('deal').click();else if(st==='done'&&k==='Enter')$('next').click();
  if(k==='Escape')$('leave').click()}
+// ---------- baccarat (punto banco, 2026-12-04 user choices: box layout A, banker 0.95, no pair bets, AI guests) ----------
+const bv=c=>c.r==='A'?1:(c.r==='10'||'JQK'.includes(c.r))?0:+c.r;
+const btot=h=>h.reduce((t,c)=>t+bv(c),0)%10;
+// one hand by the standard third-card rules; returns {p,b,win:'p'|'b'|'t'}
+function bacHand(){if(shoe.length<60)newShoe();const p=[draw(),draw()],b=[draw(),draw()];
+ // dealt order P,B,P,B: swap so the deal order matches
+ const P2=[p[0],b[0]],B2=[p[1],b[1]];
+ let pt=btot(P2),bt=btot(B2),p3=null;
+ if(pt<8&&bt<8){
+  if(pt<=5){p3=draw();P2.push(p3)}
+  const v=p3?bv(p3):-1;bt=btot(B2);
+  const bDraw=!p3?bt<=5:bt<=2||(bt===3&&v!==8)||(bt===4&&v>=2&&v<=7)||(bt===5&&v>=4&&v<=7)||(bt===6&&(v===6||v===7));
+  if(bDraw)B2.push(draw())}
+ pt=btot(P2);bt=btot(B2);return{p:P2,b:B2,win:pt>bt?'p':bt>pt?'b':'t'}}
+const ROAD=[];
+function renderRoad(){const r=$('road');const max=Math.max(2,Math.floor((r.clientWidth-16+4)/18))*2;const v=ROAD.slice(-max);r.innerHTML=v.map(w=>'<i class="'+w+'"></i>').join('')}
+// the shoe has history when Kay arrives
+for(let i=0;i<14;i++)ROAD.push(bacHand().win);
+let bst='bet',bBets={p:0,t:0,b:0},bLast=null,bChip=25,bBusy=false,bH=null;
+const BNAME={p:'PLAYER',b:'BANKER',t:'TIE'};
+const bSum=o=>o.p+o.t+o.b;
+const LNB={
+ deal:["Banker. Player. Whatever. Just win.","Okay, cards. Be cool.","No skill, just vibes."],
+ win:["Ha! Called it.","That's gas money.","The road provides."],
+ lose:["Should've trusted the house. Again.","Okay. That was the fuel budget.","Next one. Definitely next one."],
+ tie:["A tie?! Eight to one, baby!","Nobody saw that coming. Except me."],
+ push:["A tie. My chips come home.","Fine. Nobody wins."],
+};
+const GLB={bet:["Banker. Always banker.","Player's due.","Feeling a tie tonight.","Same as last time."],win:["Drinks on me!","Yes!","Easy."],lose:["Oh well.","Next one's mine.","Ugh."],
+ join:["Mind if I sit?","Room for one more?"],leave:["Good luck, Kay.","I'm out. Have fun."]};
+const bgT=[0,0];
+function bgsay(i,t,p){if(p!==undefined&&Math.random()>p)return;const b=$(i?'bgbubR':'bgbubL');b.textContent=t;b.style.opacity=1;clearTimeout(bgT[i]);bgT[i]=setTimeout(()=>b.style.opacity=0,2200)}
+let bbT;function bsay(t,p){if(p!==undefined&&Math.random()>p)return;const b=$('bBubble');b.textContent='Kay: "'+t+'"';b.style.opacity=1;clearTimeout(bbT);bbT=setTimeout(()=>b.style.opacity=0,2600)}
+function renderBSeat(i){const el=$('bseat'+i),g=bseats[i];
+ if(!g){el.innerHTML='<div class="empty">EMPTY SEAT</div>';return}const c=STC[g.stK||'ready'];
+ el.innerHTML='<div class="nm">'+g.name+'</div><div class="st" style="background:'+c[0]+';color:'+c[1]+'">'+(g.stT||'READY')+'</div>'}
+function renderBSeats(){renderBSeat(0);renderBSeat(1)}
+function renderBac(){
+ document.querySelectorAll('.bx').forEach(x=>{const k=x.dataset.k;x.querySelector('em').textContent=bBets[k]?fmt(bBets[k]):'';x.classList.toggle('on',!!bBets[k])});
+ document.querySelectorAll('#bChipRow .chip').forEach(c=>{const v=+c.dataset.v;c.classList.toggle('sel',v===bChip);c.classList.toggle('off',bSum(bBets)+v>S.chips)});
+ $('bDeal').disabled=bSum(bBets)<MIN_BET;$('bClear').disabled=!bSum(bBets)}
+function bStage(s){bst=s;const isBet=s==='bet';$('bac').classList.toggle('betting',isBet);
+ ['bRules','bHint'].forEach(i=>$(i).style.display=isBet?'block':'none');
+ $('boxes').style.display=isBet?'grid':'none';$('bChipRow').style.display=isBet?'flex':'none';$('bBetActs').style.display=isBet?'grid':'none';
+ $('bHands').style.display=isBet?'none':'grid';$('bMine').style.display=isBet?'none':'block';$('bDoneActs').style.display=s==='done'?'grid':'none';
+ if(isBet)$('bResult').style.display='none';
+ $('bLeave').disabled=!(isBet||s==='done');$('bLeave').textContent=(isBet||s==='done')?'✕ LEAVE':'BET '+fmt(bSum(bBets))}
+function bCards(id,h,from){const el=$(id);if(!from)el.innerHTML='';for(let i=from||0;i<h.length;i++){const e=cardEl(h[i],false,true);if(i===2)e.classList.add('side');el.appendChild(e)}}
+function bResetSeats(){bseats.forEach(g=>{if(g){g.side=null;setSt(g,'ready','READY')}});renderBSeats()}
+function openBac(){CUR={kind:'bac',T:BAC_TABLE,ov:'bac',seat:'bseat',bub:['bgbubL','bgbubR']};tableOpen=true;
+ roam.forEach(g=>{if(g.mode!=='slot')g.to=pickWP(g)});kay.position.set(BAC_TABLE.x,-.05,BAC_TABLE.z+3.1);kay.rotation.y=Math.PI;kay.play('sit',1);
+ if(innerWidth<innerHeight){cam.fov=62;cam.updateProjectionMatrix()}bubG=null;$('npcBub').style.display='none';$('bac').style.display='block';bacPillar(false);
+ ['lobbyTop','joy','joyZone','sit','hint','npcBub'].forEach(i=>$(i).style.visibility='hidden');
+ bResetSeats();bBets={p:0,t:0,b:0};if(bLast&&bSum(bLast)<=S.chips)bBets=Object.assign({},bLast);
+ bStage('bet');renderBac();renderRoad();checkBroke()}
+function closeBac(){tableOpen=false;$('bac').style.display='none';bacPillar(true);
+ ['lobbyTop','joy','joyZone','sit','hint','npcBub'].forEach(i=>$(i).style.visibility='');last=performance.now();
+ kay.position.set(BAC_TABLE.x,0,BAC_TABLE.z+3.6);kay.play('idle',1);camPos.set(kay.position.x*.85,3.4,kay.position.z+5.6);resize()}
+$('bLeave').onclick=()=>{if(bst==='bet'||bst==='done')closeBac()};
+document.querySelectorAll('#bChipRow .chip').forEach(c=>c.onclick=()=>{bChip=+c.dataset.v;renderBac()});
+document.querySelectorAll('.bx').forEach(x=>x.onclick=()=>{if(bst!=='bet')return;const k=x.dataset.k;if(bSum(bBets)+bChip>S.chips)return;bBets[k]+=bChip;renderBac()});
+$('bClear').onclick=()=>{if(bst!=='bet')return;bBets={p:0,t:0,b:0};renderBac()};
+function guestSide(g){if(Math.random()<(g.style==='bold'?.12:.04))return't';if(g.style==='careful')return Math.random()<.7?'b':'p';
+ const l=ROAD[ROAD.length-1];return l&&l!=='t'&&Math.random()<.6?l:(Math.random()<.5?'p':'b')}
+$('bDeal').onclick=async()=>{const tot=bSum(bBets);if(bst!=='bet'||bBusy||tot<MIN_BET||tot>S.chips)return;bBusy=true;
+ bLast=Object.assign({},bBets);S.chips-=tot;save();showChips();
+ const mine=['p','b','t'].filter(k=>bBets[k]).map(k=>BNAME[k]+' '+fmt(bBets[k])).join(' · ');$('bMineTxt').textContent='YOUR BET: '+mine;
+ bStage('deal');bsay(pick(LNB.deal),.3);
+ bseats.forEach((g,i)=>{if(!g)return;g.side=guestSide(g);g.bet=g.style==='bold'?pick([50,100,100]):pick([25,25,50]);setSt(g,'stand',BNAME[g.side]+' $'+g.bet)});
+ renderBSeats();{const i=bseats.findIndex(Boolean);if(i>=0)bgsay(i,pick(GLB.bet),.4)}
+ const H=bacHand();bH=H;
+ $('hdP').classList.remove('win');$('hdB').classList.remove('win');$('bP').innerHTML='';$('bB').innerHTML='';$('bPT').textContent='–';$('bBT').textContent='–';
+ for(let r=0;r<2;r++){
+  $('bP').appendChild(cardEl(H.p[r],false,true));$('bPT').textContent=btot(H.p.slice(0,r+1));await wait(380);if(!tableOpen)return;
+  $('bB').appendChild(cardEl(H.b[r],false,true));$('bBT').textContent=btot(H.b.slice(0,r+1));await wait(420);if(!tableOpen)return}
+ if(H.p[2]){await wait(500);const e=cardEl(H.p[2],false,true);e.classList.add('side');$('bP').appendChild(e);$('bPT').textContent=btot(H.p);await wait(500);if(!tableOpen)return}
+ if(H.b[2]){await wait(400);const e=cardEl(H.b[2],false,true);e.classList.add('side');$('bB').appendChild(e);$('bBT').textContent=btot(H.b);await wait(500);if(!tableOpen)return}
+ await wait(300);bBusy=false;bSettle(H)};
+function bPay(bets,w){// total returned for these bets
+ if(w==='t')return bets.t*9+bets.p+bets.b;return w==='p'?bets.p*2:bets.b*1.95}
+function bSettle(H){const w=H.win;ROAD.push(w);renderRoad();
+ if(w!=='t')$(w==='p'?'hdP':'hdB').classList.add('win');
+ const tot=bSum(bBets),pay=Math.round(bPay(bBets,w)*100)/100;S.chips=Math.round((S.chips+pay)*100)/100;save();showChips();
+ const net=pay-tot,sub=net>0.004?'YOU WIN +'+fmt(net):net<-0.004?'YOU LOST '+fmt(-net):'BET RETURNED';
+ const r=$('bResult');r.innerHTML=(w==='t'?'TIE':BNAME[w]+' WINS')+'<small>'+sub+'</small>';r.style.display='block';
+ bsay(pick(w==='t'&&bBets.t?LNB.tie:net>0.004?LNB.win:net<-0.004?LNB.lose:LNB.push),.7);
+ let talked=false;
+ bseats.forEach((g,i)=>{if(!g)return;const o={p:0,t:0,b:0};o[g.side]=g.bet;const gn=Math.round(bPay(o,w)-g.bet);
+  if(gn>0){setSt(g,'win','WIN +$'+gn);if(!talked&&Math.random()<.5){bgsay(i,pick(GLB.win));talked=true}}
+  else if(gn===0)setSt(g,'push','PUSH');else{setSt(g,'lose','LOSE −$'+g.bet);if(!talked&&Math.random()<.3){bgsay(i,pick(GLB.lose));talked=true}}});
+ renderBSeats();bStage('done')}
+function bShuffleSeats(){for(let i=0;i<2;i++){const g=bseats[i];
+ if(g&&Math.random()<.15){bgsay(i,pick(GLB.leave));bseats[i]=null;startRoam(g)}
+ else if(!g&&Math.random()<.3){const c=roam[Math.random()*roam.length|0];if(c){roam.splice(roam.indexOf(c),1);seatBac(i,c);bgsay(i,pick(GLB.join))}}}}
+$('bNext').onclick=()=>{if(bst!=='done')return;bShuffleSeats();bResetSeats();
+ bBets=bLast&&bSum(bLast)<=S.chips?Object.assign({},bLast):{p:0,t:0,b:0};bStage('bet');renderBac();checkBroke()};
+function bacKey(e){const k=e.code;
+ if(bst==='bet'){if(k==='KeyP')document.querySelector('.bx.p').click();if(k==='KeyT')document.querySelector('.bx.t').click();if(k==='KeyB')document.querySelector('.bx.b').click();if(k==='Enter')$('bDeal').click()}
+ else if(bst==='done'&&k==='Enter')$('bNext').click();
+ if(k==='Escape')$('bLeave').click()}
 addEventListener('pagehide',save);
 </script>
 </body></html>
