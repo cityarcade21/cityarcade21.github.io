@@ -140,7 +140,7 @@ input[type=search],input[type=password]{width:100%;padding:11px 12px;border:1px 
 <script>
 const $=s=>document.querySelector(s),KK='ca-admin-key';
 // 도시 이름·국기·BETA는 게임(index.html의 도시 목록 ALL)과 맞춘다. 새 도시를 넣으면 여기에도 한 줄
-const CITIES={manhattan:['Manhattan','US',0],paris:['Paris','FR',1],seoul:['Seoul','KR',1],patagonia:['El Chaltén','AR',1],vik:['Vík','IS',1],lofoten:['Lofoten','NO',1]};
+const CITIES={manhattan:['Manhattan','US',0],paris:['Paris','FR',1],seoul:['Seoul','KR',1],patagonia:['Patagonia','AR',1],vik:['Vík','IS',1],lofoten:['Lofoten','NO',1]};
 const flag=c=>c&&/^[A-Z]{2}$/.test(c)?String.fromCodePoint(...[...c].map(x=>127397+x.charCodeAt(0))):'';
 const AGE={'u14':'14세 미만','14-19':'14–19','20s':'20대','30s':'30대','40s':'40대','50+':'50대 이상'};
 let dn=null;try{dn=new Intl.DisplayNames(['ko'],{type:'region'})}catch(e){}

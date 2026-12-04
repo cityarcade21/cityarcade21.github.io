@@ -545,7 +545,7 @@ html.go1 #loading{display:flex!important}html.go1 #title{display:none!important}
     else if(f&&!f.soon)C=f;
     else if(f)window.CITY_NOTE=f.name+' is coming soon. Opening Manhattan for now.'}catch(e){}
   const id=C.id;window.CITY_ID=id;window.CITY_DIR='cities/'+id+'/';
-  document.write('<script src="cities/'+id+'/city.js?v=49"><\/script><script src="cities/'+id+'/map.js?v=36"><\/script>'+(C.terrain?'<script src="cities/'+id+'/terrain.js?v=2"><\/script>':'')+(C.extras?'<script src="cities/'+id+'/extras.js?v=23"><\/script>':''));   // extras.js: 도시 전용 모양·소품(ENGINE_PLAN 6단계)
+  document.write('<script src="cities/'+id+'/city.js?v=50"><\/script><script src="cities/'+id+'/map.js?v=36"><\/script>'+(C.terrain?'<script src="cities/'+id+'/terrain.js?v=2"><\/script>':'')+(C.extras?'<script src="cities/'+id+'/extras.js?v=24"><\/script>':''));   // extras.js: 도시 전용 모양·소품(ENGINE_PLAN 6단계)
 })();
 </script>
 <!--/CITY-LOAD-->
@@ -788,7 +788,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const wrapA=a=>{if(!isFinite(a))return 0;if(a>Math.PI||a<-Math.PI)a-=Math.PI*2*Math.round(a/(Math.PI*2));return a};   // 값이 엉뚱해도 끝없이 돌지 않게
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 /* 도시 설정(cities/<도시>/city.js)으로 시작 화면 글자 채우기 */
-const VERSION='0.118';
+const VERSION='0.123';
 document.title='City Arcade: '+CITY.name;
 if(CITY.intro){const I=CITY.intro,b=$('#cityIntro'),e=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));   // 도시 소개 카드(city.js intro{name,line,items:[{svg,text}]})
   b.innerHTML=`<div class="ciName">${e(I.name||CITY.label)}</div><div class="ciCard">${I.line?`<p>${e(I.line)}</p>`:''}${(I.items||[]).map(it=>`<div class="ciIt">${it.svg||''}<span>${e(it.text)}</span></div>`).join('')}</div>`;b.hidden=false;$('#title').classList.add('hasIntro')}
@@ -1061,7 +1061,11 @@ function tileCtx(K,TB,TV){const [ti,tj]=K.split(',').map(Number),E=EDGES.filter(
 function* genGround(TC){const scene=TC.G;CUR=TC.G;CURK=TC.K;try{
 {
   // 보도 (그리는 범위 전체)
-  const W=flatBuf();const TR=TC.TR;flatQuad(W,[TR.x0,TR.z0],[TR.x1,TR.z0],[TR.x1,TR.z1],[TR.x0,TR.z1],0,6);flatMesh(W,GROUND.walk=shared(TC,'walk',()=>GROUND_MIX?groundMix():new THREE.MeshLambertMaterial({map:walkTex,side:THREE.DoubleSide})),3);
+  const W=flatBuf();const TR=TC.TR;
+  {// 바닥을 600m 칸으로 잘게 나눈다(2026-12-04): 수 km짜리 삼각형 2개로 그리면 큰 지도(밸리 21km)에서 2cm 위의 차도·차선과 깊이 계산이 뒤섞여 차도가 구간째 사라져 보였다
+    const nx=Math.max(1,Math.ceil((TR.x1-TR.x0)/600)),nz=Math.max(1,Math.ceil((TR.z1-TR.z0)/600)),gx=i=>i===nx?TR.x1:TR.x0+(TR.x1-TR.x0)*i/nx,gz=j=>j===nz?TR.z1:TR.z0+(TR.z1-TR.z0)*j/nz;
+    for(let i=0;i<nx;i++)for(let j=0;j<nz;j++)flatQuad(W,[gx(i),gz(j)],[gx(i+1),gz(j)],[gx(i+1),gz(j+1)],[gx(i),gz(j+1)],0,6)}
+  flatMesh(W,GROUND.walk=shared(TC,'walk',()=>GROUND_MIX?groundMix():new THREE.MeshLambertMaterial({map:walkTex,side:THREE.DoubleSide})),3);
   // 공원 잔디, 칸 녹지(TC.V: 0.1m 좌표 다각형)
   const G=flatBuf();if(!TC.K)fillPoly(G,PARKPOLY,.01,10);
   for(const f of TC.V){const P=[];for(let i=0;i<f.length;i+=2)P.push([f[i]/10,f[i+1]/10]);let tri;try{tri=THREE.ShapeUtils.triangulateShape(P.map(q=>new THREE.Vector2(q[0],q[1])),[])}catch(e){continue}for(const t of tri)flatTri(G,P[t[0]],P[t[1]],P[t[2]],.01,10)}
@@ -2120,6 +2124,7 @@ const BASE_T={belt:.95,hood:.22,ws0:.85,ws1:.05,roofH:1.39,roofEnd:-.7,rearEnd:-
 const TYPES={
   coupe:BASE_T,
   roadster:Object.assign({},BASE_T,{noRoof:true,tub:[-1.08,.44,.46]}),
+  tbird:Object.assign({},BASE_T,{noRoof:true}),   // 주인공 차(tbirdGeo). 크기 수치는 바퀴·멀리 보이는 상자 차용
   sedan:Object.assign({},BASE_T,{belt:.99,hood:.2,ws0:.98,ws1:.32,roofH:1.48,roofEnd:-.9,rearEnd:-1.62,rearPow:1.05,tumble:.18,bp:-.22,cp:-1.2,doorEnd:-1.15,sport:false}),
   hatch:Object.assign({},BASE_T,{belt:1.0,hood:.17,ws0:1.1,ws1:.5,roofH:1.53,roofEnd:-1.5,rearEnd:-2.13,rearPow:1.25,tumble:.16,bp:-.1,cp:-1.05,dp:-1.72,doorEnd:-1.0,sport:false}),
   suv:Object.assign({},BASE_T,{belt:1.12,hood:.14,ws0:1.05,ws1:.5,roofH:1.76,roofEnd:-1.72,rearEnd:-2.14,rearPow:1.2,tumble:.13,bp:-.12,cp:-1.08,dp:-1.82,doorEnd:-1.05,wheel:1.18,lift:.1,wide:1.04,sport:false}),
@@ -2696,9 +2701,61 @@ function animCrew(b,dt,t){
   }
 }
 const carGeoCache={};
+// 주인공 차(2026-12-04 사용자 승인, 시안 5-2 docs/mockups/player_car_ford2.html): 2002 썬더버드 닮은 둥근 2인승 컨버터블. 로고·상표 글자 없음
+// 단면(슈퍼타원)을 앞뒤로 이어 차체를 만들고 부품은 상자·원통으로 붙인다. 재질 순서는 carGeo와 같다(0 도색, 1 부품, 2 발광, 3 유리, 4 무광)
+function tbirdGeo(){
+  const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)},lp=(a,b,t)=>a+(b-a)*t;
+  const cv=P=>z=>{if(z<=P[0][0])return P[0][1];for(let i=1;i<P.length;i++)if(z<=P[i][0])return lp(P[i-1][1],P[i][1],ss(P[i-1][0],P[i][0],z));return P[P.length-1][1]};
+  const z0=-2.3,z1=2.3,R=.41,AR=.51;
+  const top=cv([[z0,.9],[-2.1,1.06],[-1.0,1.07],[.75,1.04],[1.6,1.02],[2.1,.92],[z1,.68]]);
+  const bot0=cv([[z0,.46],[-1.95,.3],[1.95,.3],[z1,.42]]),bot=z=>{let b=bot0(z);for(const zw of [ZF,ZR]){const d=z-zw;if(Math.abs(d)<AR)b=Math.max(b,R+.03+Math.sqrt(AR*AR-d*d)*.98)}return b};
+  const wd=cv([[z0,.82],[-2.0,.95],[-1.38,1.0],[0,.95],[1.4,.99],[2.05,.9],[z1,.7]]),nn=cv([[z0,2.7],[-2.0,3.2],[2.0,3.2],[z1,2.6]]);
+  const N=72,Mr=32,pos=[],idx=[];
+  for(let i=0;i<=N;i++){const z=lp(z0,z1,i/N),t=top(z),b=bot(z),w=wd(z),n=nn(z),c=(t+b)/2,h=(t-b)/2;
+    for(let j=0;j<Mr;j++){const a=j/Mr*Math.PI*2,ca=Math.cos(a),sa=Math.sin(a);
+      pos.push(w*Math.sign(ca)*Math.pow(Math.abs(ca),2/n),c+h*Math.sign(sa)*Math.pow(Math.abs(sa),2/(sa>0?3.4:n)),z)}}
+  for(let i=0;i<N;i++)for(let j=0;j<Mr;j++){const a=i*Mr+j,b=i*Mr+(j+1)%Mr,c=(i+1)*Mr+j,d=(i+1)*Mr+(j+1)%Mr;idx.push(a,b,c,b,d,c)}
+  for(const [i,sg] of [[0,-1],[N,1]]){const z=lp(z0,z1,i/N),ci=pos.length/3;pos.push(0,(top(z)+bot(z))/2,z);
+    for(let j=0;j<Mr;j++){const a=i*Mr+j,b=i*Mr+(j+1)%Mr;if(sg<0)idx.push(ci,b,a);else idx.push(ci,a,b)}}
+  const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));lg.setIndex(idx);
+  const B=Builder(5),I=new THREE.Matrix4(),cream=[.93,.89,.8],creamDk=[.74,.69,.6];
+  B.geo(0,lg,I,C.white);
+  const bx=(mi,w,h,d,col,x,y,z,rx=0,ry=0,rz=0)=>B.geo(mi,new THREE.BoxGeometry(w,h,d),mat(x,y,z,rx,ry,rz),col);
+  const cy=(mi,r,h,col,x,y,z,rx=0,ry=0,rz=0,sx=1,seg=20)=>B.geo(mi,new THREE.CylinderGeometry(r,r,h,seg).scale(sx,1,1),mat(x,y,z,rx,ry,rz),col);
+  // 바퀴 홈 안쪽 어둠, 바닥
+  for(const zw of [ZF,ZR])for(const s of [-1,1])cy(1,.49,.3,C.trim,s*(wd(zw)-.2),R+.02,zw,0,0,Math.PI/2);
+  bx(1,1.5,.3,4.0,C.trim,0,.5,0);
+  // 실내: 검은 욕조, 크림색 시트, 계기판
+  bx(1,1.5,.05,1.65,C.cabin,0,top(-.3)+.005,-.33);
+  for(const x of [-.42,.42]){bx(1,.5,.14,.52,cream,x,.6,-.4);bx(1,.48,.5,.12,cream,x,.86,-.76,.22);
+    for(const sx of [-.2,.2])bx(1,.06,.42,.14,creamDk,x+sx,.84,-.72,.22);bx(1,.26,.16,.09,cream,x,1.2,-.86,.22)}
+  bx(1,1.5,.12,.26,C.cabin,0,top(.6)-.02,.56);bx(1,1.4,.03,.04,C.chrome,0,top(.6)+.04,.44);
+  // 앞유리(크롬 테)
+  const wsM=mat(0,top(.75)-.01,.75,-.95),ws=(mi,g,col,x,y,z)=>B.geo(mi,g,wsM.clone().multiply(mat(x,y,z)),col);
+  ws(3,new THREE.BoxGeometry(1.42,.6,.02),C.white,0,.3,0);ws(1,new THREE.BoxGeometry(1.5,.04,.045),C.chrome,0,.6,0);
+  for(const s of [-1,1])ws(1,new THREE.BoxGeometry(.04,.64,.045),C.chrome,s*.75,.3,0);
+  // 미러
+  for(const s of [-1,1]){bx(0,.17,.1,.12,C.white,s*.98,top(.6)+.1,.6,0,s*.2);bx(1,.06,.04,.06,C.trim,s*.89,top(.6)+.05,.62);bx(1,.14,.08,.01,[.55,.62,.72],s*.98,top(.6)+.1,.535,0,s*.2)}
+  // 보닛 돌기와 공기 구멍
+  const sl=Math.atan(-(top(1.7)-top(1.4))/.3);bx(0,.42,.07,.6,C.white,0,top(1.55)+.02,1.55,sl);bx(1,.36,.05,.03,C.trim,0,top(1.83)+.03,1.85);
+  // 앞: 타원 크롬 그릴(격자), 기울어진 둥근 앞등
+  B.geo(1,new THREE.TorusGeometry(.26,.03,8,28).scale(1.7,.75,1),mat(0,.6,z1-.02),C.chrome);
+  bx(1,.8,.3,.05,C.trim,0,.6,z1-.04);for(let k=-3;k<=3;k++)bx(1,.02,.3,.03,C.chrome,k*.1,.6,z1-.01);for(const y of [.54,.66])bx(1,.8,.02,.03,C.chrome,0,y,z1-.01);
+  for(const s of [-1,1]){const zh=2.12,y=top(zh)-.09;cy(1,.13,.08,C.chrome,s*.62,y,zh+.04,Math.PI/2-.35,s*.35);cy(2,.1,.09,C.head,s*.62,y,zh+.05,Math.PI/2-.35,s*.35);
+    bx(2,.12,.03,.03,C.orange,s*.55,.42,z1-.06,0,s*.3)}
+  bx(1,1.2,.09,.15,C.trim,0,.33,z1-.1);
+  // 뒤: 가로로 긴 둥근 등 + 크롬 테, 크롬 띠, 번호판
+  for(const s of [-1,1]){cy(2,.085,.05,C.tail,s*.43,.79,z0-.015,Math.PI/2,0,0,1.9);B.geo(1,new THREE.TorusGeometry(.085,.016,6,24).scale(1.9,1,1),mat(s*.43,.79,z0-.04),C.chrome);
+    bx(2,.07,.035,.02,[.92,.92,.9],s*.43,.66,z0-.015)}
+  bx(1,1.25,.045,.05,C.chrome,0,.58,z0-.02);bx(1,.4,.13,.02,C.plate,0,.7,z0-.015);bx(1,1.3,.1,.2,C.trim,0,.36,z0+.05);
+  for(const s of [-1,1])cy(1,.045,.14,C.chrome,s*.42,.34,z0-.02,Math.PI/2);
+  // 옆 크롬 몰딩(차체 곡면 밖으로 살짝)
+  for(const s of [-1,1])for(let i=0;i<20;i++){const za=lp(-1.85,1.85,i/20),zb=lp(-1.85,1.85,(i+1)/20),zm=(za+zb)/2;if(Math.abs(zm-ZF)<.55||Math.abs(zm-ZR)<.55)continue;bx(1,.02,.025,zb-za+.01,C.chrome,s*(wd(zm)+.005),.72,zm)}
+  return B.build()}
 function carGeo(kind,type){
   const key=kind+':'+type;
   if(carGeoCache[key])return carGeoCache[key];
+  if(type==='tbird')return carGeoCache[key]=tbirdGeo();
   T=TYPES[type];secCache.clear();
   const B=Builder(5); // 0 차체 도색, 1 부품(정점 색), 2 발광 부품, 3 투명 유리, 4 무광(사람)
   const L=T.lift;
@@ -2849,7 +2906,7 @@ const paint=c=>paintCache[c]||(paintCache[c]=new THREE.MeshPhongMaterial({color:
 const LOWCAR={body:new THREE.BoxGeometry(1.86,.62,4.4),cab:new THREE.BoxGeometry(1.6,.46,2.0),wheel:new THREE.CylinderGeometry(.36,.36,1.9,8).rotateZ(Math.PI/2)};
 function carLOD(list,cam){for(const c of list){const P=c.parts;if(!P||!P.proxy)continue;const far=Math.hypot(c.x-cam.x,c.z-cam.z)>55;if(P.lodFar!==far){P.lodFar=far;P.inner.visible=!far;P.proxy.visible=far}}}
 function makeCar(color,kind,type){
-  type=type||(kind==='player'?'roadster':'coupe');const TT=TYPES[type];
+  type=type||(kind==='player'?'tbird':'coupe');const TT=TYPES[type];
   const g=new THREE.Group(), inner=new THREE.Group(); g.add(inner);
   const add=(geo,mat,x,y,z,par=inner)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);par.add(m);return m};
   const sh=add(G.shadow,M.shadow,0,.04,0,g); sh.renderOrder=1;

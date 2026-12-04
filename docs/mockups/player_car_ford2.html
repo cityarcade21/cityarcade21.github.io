@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=390">
+<title>주인공 차 다른 포드 차 3D 시안</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#111;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#eee}
+.page{width:390px;height:844px;overflow:hidden;background:linear-gradient(#1c2638,#2e2a40);padding:16px 14px}
+h1{font-size:19px;font-weight:800;letter-spacing:-.5px}
+.sub{font-size:12px;color:#b9c3d8;margin:4px 0 10px;line-height:1.4}
+.card{background:rgba(10,14,24,.6);border-radius:14px;padding:8px;margin-bottom:10px}
+.t{font-size:16px;font-weight:800;margin:0 0 6px 2px}
+.t b{display:inline-block;background:#ffd23f;color:#111;border-radius:7px;padding:1px 8px;margin-right:6px;font-size:14px}
+canvas{display:block;border-radius:9px}
+.row{display:flex;gap:6px;margin-top:6px}
+.d{font-size:12px;line-height:1.45;color:#dde3ee;margin:6px 2px 0}
+.d .g{color:#7fe0a0}.d .r{color:#ff9a8c}
+</style></head><body>
+<div id="out"></div>
+<script src="../../lib/three.min.js"></script>
+<script>
+const PAINT=0x29d6ff;
+const sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+const lerp=(a,b,t)=>a+(b-a)*t;
+// 구간 함수: [[z,값],...] 사이를 부드럽게 잇는다
+const curve=pts=>z=>{if(z<=pts[0][0])return pts[0][1];for(let i=1;i<pts.length;i++)if(z<=pts[i][0]){const [z0,v0]=pts[i-1],[z1,v1]=pts[i];return lerp(v0,v1,sm(z0,z1,z))}return pts[pts.length-1][1]};
+
+// 단면을 이어 붙인 차체. 단면은 슈퍼타원(n이 클수록 각짐)
+function loft(P){
+  const N=90,M=40,pos=[],idx=[];
+  for(let i=0;i<=N;i++){const z=lerp(P.z0,P.z1,i/N);const t=P.top(z),b=P.bot(z),w=P.w(z),n=P.n(z),c=(t+b)/2,h=(t-b)/2;
+    for(let j=0;j<M;j++){const a=j/M*Math.PI*2,ca=Math.cos(a),sa=Math.sin(a);
+      pos.push(w*Math.sign(ca)*Math.pow(Math.abs(ca),2/n),c+h*Math.sign(sa)*Math.pow(Math.abs(sa),2/(sa>0?P.nTop||n:n)),z)}}
+  for(let i=0;i<N;i++)for(let j=0;j<M;j++){const a=i*M+j,b=i*M+(j+1)%M,c=(i+1)*M+j,d=(i+1)*M+(j+1)%M;idx.push(a,c,b,b,c,d)}
+  for(const [i,s] of [[0,-1],[N,1]]){const z=lerp(P.z0,P.z1,i/N),ci=pos.length/3;pos.push(0,(P.top(z)+P.bot(z))/2,z);
+    for(let j=0;j<M;j++){const a=i*M+j,b=i*M+(j+1)%M;if(s<0)idx.push(ci,a,b);else idx.push(ci,b,a)}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return g}
+
+const MAT={};
+function mats(){
+  MAT.paint=new THREE.MeshPhysicalMaterial({color:PAINT,metalness:.15,roughness:.38,clearcoat:1,clearcoatRoughness:.08});
+  MAT.black=new THREE.MeshStandardMaterial({color:0x111216,roughness:.55,metalness:.2});
+  MAT.gloss=new THREE.MeshStandardMaterial({color:0x08090b,roughness:.15,metalness:.5});
+  MAT.chrome=new THREE.MeshStandardMaterial({color:0xdfe5ea,roughness:.08,metalness:1});
+  MAT.tire=new THREE.MeshStandardMaterial({color:0x17171a,roughness:.9});
+  MAT.rim=new THREE.MeshStandardMaterial({color:0xc6ccd3,roughness:.2,metalness:.9});
+  MAT.rimDark=new THREE.MeshStandardMaterial({color:0x2a2c31,roughness:.35,metalness:.7});
+  MAT.red=new THREE.MeshStandardMaterial({color:0xff1a24,emissive:0xb00008,emissiveIntensity:.9,roughness:.25});
+  MAT.redDark=new THREE.MeshStandardMaterial({color:0x5a0a0e,roughness:.2,metalness:.3});
+  MAT.head=new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xfff4d8,emissiveIntensity:.8,roughness:.1});
+  MAT.amber=new THREE.MeshStandardMaterial({color:0xffa020,emissive:0x8a4a00,emissiveIntensity:.6});
+  MAT.glass=new THREE.MeshPhysicalMaterial({color:0x9cc7e0,roughness:.05,metalness:.1,transparent:true,opacity:.35});
+  MAT.seat=new THREE.MeshStandardMaterial({color:0x26282e,roughness:.7});
+  MAT.seatRed=new THREE.MeshStandardMaterial({color:0x8e2025,roughness:.6});
+  MAT.white=new THREE.MeshStandardMaterial({color:0xf4f2ec,roughness:.35});
+  MAT.plate=new THREE.MeshStandardMaterial({color:0xf2f2ee,roughness:.5});
+  MAT.skin=new THREE.MeshStandardMaterial({color:0xf3cdb0,roughness:.7});
+  MAT.hair=new THREE.MeshStandardMaterial({color:0xf3d36a,roughness:.6});
+  MAT.top=new THREE.MeshStandardMaterial({color:0xff8fcf,roughness:.7});
+}
+const box=(g,m,w,h,d,x,y,z,rx=0,ry=0,rz=0)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.castShadow=true;g.add(o);return o};
+const cyl=(g,m,r1,r2,h,x,y,z,rx=0,ry=0,rz=0,seg=24)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg),m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.castShadow=true;g.add(o);return o};
+const sph=(g,m,r,x,y,z,sx=1,sy=1,sz=1)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(r,20,14),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;g.add(o);return o};
+
+function wheel(g,x,z,r,wd,o={}){const w=new THREE.Group();w.position.set(x,r,z);g.add(w);const s=Math.sign(x);
+  const tire=new THREE.Mesh(new THREE.TorusGeometry(r-wd*.36,wd*.42,14,32),MAT.tire);tire.rotation.y=Math.PI/2;tire.scale.set(1,1,1.15);tire.castShadow=true;w.add(tire);
+  cyl(w,MAT.tire,r*.78,r*.78,wd*.9,0,0,0,0,0,Math.PI/2);
+  if(o.offroad)for(let k=0;k<22;k++){const a=k/22*Math.PI*2;box(w,MAT.tire,wd*1.02,.06,.09,0,Math.cos(a)*r*.98,Math.sin(a)*r*.98,a)}
+  const rm=o.dark?MAT.rimDark:MAT.rim,rr=r*(o.offroad?.55:.68);
+  cyl(w,MAT.gloss,rr,rr,.02,s*wd*.44,0,0,0,0,Math.PI/2,32);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(rr,.025,8,32),rm);ring.rotation.y=Math.PI/2;ring.position.x=s*wd*.47;w.add(ring);
+  const ns=o.offroad?6:5;for(let k=0;k<ns;k++){const a=k/ns*Math.PI*2;
+    for(const d of (o.offroad?[0]:[-.13,.13]))box(w,rm,.04,rr*.95,.055,s*wd*.48,Math.cos(a+d)*rr*.5,Math.sin(a+d)*rr*.5,a+d)}
+  cyl(w,rm,rr*.24,rr*.24,.06,s*wd*.49,0,0,0,0,Math.PI/2);
+  if(!o.offroad)box(w,o.dark?MAT.red:MAT.redDark,.06,r*.32,r*.22,s*wd*.36,r*.26,-r*.2,.5); // 캘리퍼
+  return w}
+
+function kay(g,x,y,z){const k=new THREE.Group();k.position.set(x,y,z);g.add(k);
+  const torso=new THREE.Mesh(new THREE.CylinderGeometry(.16,.19,.5,16),MAT.top);torso.position.y=.3;k.add(torso);
+  sph(k,MAT.skin,.13,0,.68,0);sph(k,MAT.hair,.145,0,.72,-.03,1,1,1.05);
+  box(k,MAT.hair,.24,.26,.06,0,.58,-.11);
+  for(const s of [-1,1]){const a=cyl(k,MAT.skin,.045,.045,.44,s*.17,.38,.22,1.2,0,s*.15)}
+  return k}
+function seat(g,x,z,m,y0){box(g,m,.5,.14,.5,x,y0+.08,z);const b=box(g,m,.48,.62,.14,x,y0+.38,z-.26,-.18);box(g,m,.3,.18,.1,x,y0+.74,z-.32,-.18)}
+
+// ---------- 공통 조립 ----------
+function makeBody(P){const g=new THREE.Group();const {z0,z1,zF,zR,R}=P;const ak=P.ak||.1;
+  const arch=(z,base)=>{let b=base;for(const zw of [zF,zR]){const d=z-zw,ar=R+ak;if(Math.abs(d)<ar)b=Math.max(b,R+.03+Math.sqrt(ar*ar-d*d)*.98)}return b};
+  const top=curve(P.top),bot0=curve(P.bot),bot=z=>arch(z,bot0(z)),w=curve(P.w),n=curve(P.n);
+  const body=new THREE.Mesh(loft({z0,z1,top,bot,w,n,nTop:P.nTop||5}),MAT.paint);g.add(body);
+  for(const zw of [zF,zR])for(const s of [-1,1])cyl(g,MAT.black,R+ak*.8,R+ak*.8,.3,s*(w(zw)-.18),R+.02,zw,0,0,Math.PI/2);
+  return {g,top,w}}
+function cockpit(g,top,zc,len,wd,o={}){const y=top(zc);
+  const tub=new THREE.Mesh(new THREE.BoxGeometry(wd,.05,len),MAT.black);tub.position.set(0,y+.005,zc);g.add(tub);
+  const sm=o.seat||MAT.seat,sy=y-(o.sink??.42),sz=zc-len*.12;
+  seat(g,-.36,sz,sm,sy);seat(g,.36,sz,sm,sy);kay(g,.36,sy+.12,sz+.08);
+  const sw=new THREE.Mesh(new THREE.TorusGeometry(.16,.025,8,24),MAT.black);sw.position.set(.36,y+.12,zc+len*.42);sw.rotation.x=-.5;g.add(sw)}
+function wshield(g,top,z,ang,wd,hh,frame=MAT.black){const ws=new THREE.Group();ws.position.set(0,top(z)-.01,z);ws.rotation.x=-ang;g.add(ws);
+  box(ws,MAT.glass,wd-.08,hh,.02,0,hh/2,0);box(ws,frame,wd,.04,.045,0,hh,0);for(const s of [-1,1])box(ws,frame,.04,hh+.04,.045,s*wd/2,hh/2,0)}
+function mirrors(g,top,z,x,m=MAT.paint){for(const s of [-1,1]){box(g,m,.17,.1,.12,s*x,top(z)+.1,z,0,s*.2);box(g,MAT.black,.06,.04,.06,s*(x-.09),top(z)+.05,z+.02)}}
+function wheels(g,zF,zR,x,R,wd,o){for(const s of [-1,1])for(const zw of [zF,zR])wheel(g,s*x,zw,R,wd,o)}
+
+// 5-1 포드 GT 닮은 미드십 슈퍼카(지붕 연 모습)
+function gt(){const z0=-2.38,z1=2.38,zF=1.52,zR=-1.42,R=.36;
+  const {g,top,w}=makeBody({z0,z1,zF,zR,R,
+    top:[[z0,.8],[-2.25,.98],[-1.2,1.0],[-.55,.98],[-.4,.86],[.55,.86],[1.0,.8],[1.9,.7],[2.25,.6],[z1,.46]],
+    bot:[[z0,.36],[-2.1,.2],[2.1,.2],[z1,.26]],w:[[z0,.82],[-2.0,.98],[-1.4,1.0],[-.5,.9],[.5,.88],[1.5,.97],[2.15,.88],[z1,.62]],
+    n:[[z0,3.2],[-2.1,4],[2.1,4],[z1,2.6]],nTop:4.5,ak:.11});
+  cockpit(g,top,.05,1.0,1.38,{sink:.5});
+  // 엔진 덮개 위 버팀 날개 두 개(로고 없는 지붕 대신)
+  for(const s of [-1,1]){box(g,MAT.paint,.12,.2,1.15,s*.62,top(-.95)+.06,-.95,.1)}
+  box(g,MAT.gloss,.7,.03,.9,0,top(-1.3)+.01,-1.3);   // 엔진 유리
+  wshield(g,top,.62,1.12,1.4,.6);mirrors(g,top,.45,.98);
+  // 옆 큰 흡기구
+  for(const s of [-1,1])box(g,MAT.gloss,.08,.26,.7,s*(w(-.75)-.02),.62,-.75,0,0,0);
+  // 앞: 낮은 검은 그릴, 보닛 구멍 두 개, 가는 L자 앞등
+  box(g,MAT.gloss,1.0,.14,.08,0,.34,z1-.06,.3);
+  for(const s of [-1,1]){box(g,MAT.gloss,.28,.015,.36,s*.3,top(1.6)+.006,1.6,Math.atan(-(top(1.7)-top(1.5))/.2));
+    const zh=2.05,sl=Math.atan(-(top(zh+.1)-top(zh-.1))/.2);box(g,MAT.gloss,.36,.06,.22,s*.62,top(zh)-.02,zh,sl,s*.4,0);box(g,MAT.head,.3,.02,.05,s*.62,top(zh)+.012,zh+.06,sl,s*.4,0)}
+  // 뒤: 속이 빈 둥근 등(고리) 두 개씩, 가운데 높은 배기구, 작은 날개
+  box(g,MAT.gloss,1.5,.32,.06,0,.66,z0+.02);
+  for(const s of [-1,1]){const r=new THREE.Mesh(new THREE.TorusGeometry(.12,.035,10,28),MAT.red);r.position.set(s*.52,.68,z0-.02);g.add(r)}
+  for(const x of [-.09,.09])cyl(g,MAT.chrome,.06,.06,.14,x,.68,z0-.0,Math.PI/2);
+  box(g,MAT.black,1.6,.03,.24,0,top(-2.15)+.13,-2.17,.06);for(const s of [-1,1])box(g,MAT.black,.05,.13,.12,s*.6,top(-2.15)+.06,-2.15);
+  box(g,MAT.black,1.5,.14,.2,0,.26,z0+.12);box(g,MAT.plate,.46,.13,.02,0,.43,z0+.02);
+  wheels(g,zF,zR,.86,R,.28,{dark:1});return g}
+
+// 5-2 썬더버드(2002) 닮은 둥근 2인승
+function tbird(){const z0=-2.35,z1=2.35,zF=1.42,zR=-1.35,R=.36;
+  const {g,top,w}=makeBody({z0,z1,zF,zR,R,
+    top:[[z0,.86],[-2.15,1.02],[-1.0,1.03],[.75,1.0],[1.6,.98],[2.15,.88],[z1,.64]],
+    bot:[[z0,.4],[-2.0,.26],[2.0,.26],[z1,.36]],w:[[z0,.78],[-2.05,.9],[-1.35,.95],[0,.9],[1.4,.94],[2.1,.85],[z1,.66]],
+    n:[[z0,2.7],[-2.0,3.2],[2.0,3.2],[z1,2.6]],nTop:3.4,ak:.1});
+  cockpit(g,top,-.25,1.6,1.45,{seat:MAT.white,sink:.42});
+  wshield(g,top,.75,.95,1.5,.6,MAT.chrome);mirrors(g,top,.6,.97);
+  // 보닛 공기 구멍 모양 돌기
+  box(g,MAT.paint,.42,.07,.6,0,top(1.55)+.02,1.55,Math.atan(-(top(1.7)-top(1.4))/.3));box(g,MAT.gloss,.36,.05,.03,0,top(1.83)+.03,1.85);
+  // 앞: 타원 크롬 그릴(가로·세로 격자), 기울어진 둥근 등
+  const og=new THREE.Mesh(new THREE.TorusGeometry(.26,.03,8,28),MAT.chrome);og.scale.set(1.7,.75,1);og.position.set(0,.58,z1-.02);g.add(og);
+  box(g,MAT.gloss,.8,.3,.05,0,.58,z1-.04);for(let k=-3;k<=3;k++)box(g,MAT.chrome,.02,.3,.03,k*.1,.58,z1-.01);for(const y of [.52,.64])box(g,MAT.chrome,.8,.02,.03,0,y,z1-.01);
+  for(const s of [-1,1]){const zh=2.12;cyl(g,MAT.chrome,.12,.12,.08,s*.6,top(zh)-.09,zh+.04,Math.PI/2-.35,s*.35);cyl(g,MAT.head,.095,.095,.09,s*.6,top(zh)-.09,zh+.05,Math.PI/2-.35,s*.35)}
+  // 옆 크롬 줄, 뒤: 가로 둥근 등 + 크롬, 크롬 범퍼 띠
+  for(const s of [-1,1]){const t=cyl(g,MAT.red,.1,.1,.06,s*.5,.8,z0+.05,Math.PI/2);t.scale.set(1.9,1,1);const c=new THREE.Mesh(new THREE.TorusGeometry(.1,.018,6,24),MAT.chrome);c.scale.set(1.9,1,1);c.position.set(s*.5,.8,z0+.03);g.add(c)}
+  box(g,MAT.chrome,1.45,.05,.05,0,.56,z0+.06);box(g,MAT.plate,.46,.13,.02,0,.68,z0+.04);
+  box(g,MAT.black,1.3,.1,.2,0,.32,z0+.14);box(g,MAT.black,1.2,.08,.15,0,.3,z1-.1);
+  wheels(g,zF,zR,.82,R,.26,{});return g}
+
+// 5-3 스트리트카 닮은 작고 귀여운 로드스터
+function ka(){const z0=-1.85,z1=1.9,zF=1.2,zR=-1.18,R=.33;
+  const {g,top,w}=makeBody({z0,z1,zF,zR,R,
+    top:[[z0,.92],[-1.7,1.04],[-1.2,1.06],[-.7,1.0],[.5,.98],[1.3,.94],[1.75,.8],[z1,.58]],
+    bot:[[z0,.4],[-1.6,.26],[1.6,.26],[z1,.34]],w:[[z0,.74],[-1.55,.86],[-1.2,.9],[0,.84],[1.2,.88],[1.7,.78],[z1,.6]],
+    n:[[z0,2.5],[-1.5,3],[1.5,3],[z1,2.4]],nTop:3,ak:.12});
+  cockpit(g,top,-.15,1.2,1.32,{sink:.44});
+  // 좌석 뒤 둥근 혹 두 개
+  for(const s of [-1,1])sph(g,MAT.paint,.26,s*.36,top(-.85)+.02,-.85,1,.75,1.3);
+  wshield(g,top,.5,.9,1.4,.55);mirrors(g,top,.35,.9);
+  // 앞: 큰 타원 등이 펜더 위에, 작은 입 모양 그릴
+  for(const s of [-1,1]){const h=sph(g,MAT.head,.14,s*.55,top(1.55)-.03,1.6,1.0,.55,1.2);h.rotation.y=s*.4}
+  const mo=cyl(g,MAT.gloss,.2,.2,.06,0,.46,z1-.02,Math.PI/2);mo.scale.set(1.8,1,.55);
+  // 뒤: 세로 타원 등
+  for(const s of [-1,1]){const t=sph(g,MAT.red,.1,s*.58,.82,z0+.12,.8,1.5,.6)}
+  box(g,MAT.plate,.44,.13,.02,0,.64,z0+.0);box(g,MAT.black,1.2,.1,.18,0,.34,z0+.12);
+  wheels(g,zF,zR,.8,R,.24,{});return g}
+
+// 5-4 레인저 랩터 닮은 오프로드 픽업(지붕 있음)
+function raptor(){const z0=-2.7,z1=2.6,zF=1.75,zR=-1.6,R=.5;
+  const {g,top,w}=makeBody({z0,z1,zF,zR,R,
+    top:[[z0,1.42],[-2.6,1.44],[.95,1.44],[1.05,1.42],[2.45,1.38],[z1,1.26]],
+    bot:[[z0,.66],[-2.4,.6],[2.4,.6],[z1,.66]],w:[[z0,.92],[-2.5,.96],[2.5,.96],[z1,.9]],
+    n:[[z0,9],[z1,9]],nTop:10,ak:.14});
+  // 실내 지붕이 있는 운전칸
+  const cab=new THREE.Group();g.add(cab);
+  box(cab,MAT.paint,1.84,.08,1.7,0,2.08,-.3);
+  for(const s of [-1,1]){box(cab,MAT.glass,.02,.5,1.6,s*.91,1.75,-.3);box(cab,MAT.paint,.06,.62,.12,s*.9,1.75,.5,-.5);box(cab,MAT.paint,.06,.6,.1,s*.9,1.75,-.32);box(cab,MAT.paint,.08,.62,.14,s*.9,1.75,-1.12)}
+  wshield(g,top,.8,.5,1.8,.68);box(cab,MAT.glass,1.7,.5,.02,0,1.75,-1.18);
+  seat(g,-.4,-.05,MAT.seat,1.05);seat(g,.4,-.05,MAT.seat,1.05);kay(g,.4,1.17,.03);
+  // 짐칸(속 검정) + 롤바
+  box(g,MAT.black,1.66,.05,1.4,0,1.45,-1.95);
+  for(const s of [-1,1])cyl(g,MAT.black,.04,.04,.5,s*.7,1.7,-1.45);cyl(g,MAT.black,.04,.04,1.4,0,1.95,-1.45,0,0,Math.PI/2);
+  // 앞: 큰 검은 그릴(글자 없음) + 가로 막대, C자 앞등, 주황 표시등
+  box(g,MAT.gloss,1.5,.42,.06,0,1.08,z1+.01);box(g,MAT.paint,1.3,.06,.04,0,1.12,z1+.04);
+  for(const k of [-.25,0,.25])box(g,MAT.amber,.08,.03,.03,k,1.27,z1+.04);
+  for(const s of [-1,1]){box(g,MAT.gloss,.26,.2,.05,s*.8,1.12,z1-.01);box(g,MAT.head,.2,.03,.03,s*.8,1.2,z1+.02);box(g,MAT.head,.03,.16,.03,s*.7,1.12,z1+.02)}
+  box(g,MAT.black,1.9,.26,.3,0,.62,z1+.04);box(g,MAT.black,1.9,.26,.3,0,.62,z0-.04);
+  // 큰 검은 펜더 날개
+  for(const zw of [zF,zR])for(const s of [-1,1]){const fl=new THREE.Mesh(new THREE.TorusGeometry(R+.18,.08,6,20,Math.PI),MAT.black);fl.position.set(s*.96,R+.08,zw);fl.rotation.y=Math.PI/2;g.add(fl)}
+  for(const s of [-1,1]){box(g,MAT.red,.1,.36,.05,s*.84,1.2,z0-.01);box(g,MAT.black,.12,.08,1.6,s*1.0,.58,.06);box(g,MAT.paint,.16,.12,.14,s*1.0,1.82,.42)}
+  box(g,MAT.plate,.48,.14,.02,0,.95,z0-.01);
+  wheels(g,zF,zR,.92,R,.36,{offroad:1});return g}
+// ---------- 장면 ----------
+const R3=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R3.setPixelRatio(window.devicePixelRatio||1);
+R3.outputEncoding=THREE.sRGBEncoding;R3.toneMapping=THREE.ACESFilmicToneMapping;R3.toneMappingExposure=.78;R3.shadowMap.enabled=true;R3.shadowMap.type=THREE.PCFSoftShadowMap;
+mats();for(const m of Object.values(MAT)){m.color&&m.color.convertSRGBToLinear();m.emissive&&m.emissive.convertSRGBToLinear()}
+function makeScene(car){const sc=new THREE.Scene();
+  // 하늘(위 파랑 → 아래 밝게)과 반사용 환경
+  const sky=new THREE.Mesh(new THREE.SphereGeometry(200,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:{},vertexShader:'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 p;void main(){float h=p.y;vec3 c=mix(vec3(.78,.84,.9),vec3(.33,.55,.85),smoothstep(0.,.5,h));c=mix(c,vec3(.35,.33,.36),smoothstep(0.,-.08,h));gl_FragColor=vec4(c,1.);}'}));
+  const envSc=new THREE.Scene();envSc.add(sky.clone());const pm=new THREE.PMREMGenerator(R3);sc.environment=pm.fromScene(envSc,.02).texture;sc.add(sky);
+  sc.add(new THREE.HemisphereLight(0xcfe3ff,0x50484a,.5));
+  const sun=new THREE.DirectionalLight(0xfff1dc,1.7);sun.position.set(6,10,4);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);const sc2=sun.shadow.camera;sc2.left=sc2.bottom=-5;sc2.right=sc2.top=5;sun.shadow.bias=-.0005;sc.add(sun);
+  const road=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.MeshStandardMaterial({color:0x34323a,roughness:.9}));road.rotation.x=-Math.PI/2;road.receiveShadow=true;sc.add(road);
+  for(let z=-30;z<30;z+=6){const l=new THREE.Mesh(new THREE.PlaneGeometry(.14,3),new THREE.MeshStandardMaterial({color:0xe8e4d8}));l.rotation.x=-Math.PI/2;l.position.set(-2.1,.002,z);sc.add(l)}
+  for(const x of [3.6,-6.4]){const c=new THREE.Mesh(new THREE.BoxGeometry(.3,.16,60),new THREE.MeshStandardMaterial({color:0x9a92a6}));c.position.set(x,.08,0);c.receiveShadow=true;sc.add(c);
+    const s=new THREE.Mesh(new THREE.BoxGeometry(4,.15,60),new THREE.MeshStandardMaterial({color:0x8d8a92,roughness:.95}));s.position.set(x+Math.sign(x)*2.15,.075,0);s.receiveShadow=true;sc.add(s)}
+  car.traverse(o=>{if(o.isMesh)o.castShadow=true});sc.add(car);return sc}
+function shot(sc,cv,w,h,cp,look,fov=38){R3.setSize(w,h);const cam=new THREE.PerspectiveCamera(fov,w/h,.1,400);cam.position.set(...cp);cam.lookAt(...look);R3.render(sc,cam);
+  cv.width=w*R3.getPixelRatio();cv.height=h*R3.getPixelRatio();cv.style.width=w+'px';cv.style.height=h+'px';cv.getContext('2d').drawImage(R3.domElement,0,0)}
+
+const V=[
+ {n:'5-1',name:'포드 GT 닮은 슈퍼카',mk:gt,d:'낮은 미드십, 옆 큰 흡기구, 뒤 속 빈 둥근 등.',g:'가장 빠르고 화려함',r:'"오래된 차" 세계관과 가장 멂'},
+ {n:'5-2',name:'썬더버드 닮은 둥근 2인승',mk:tbird,d:'둥근 몸, 타원 크롬 그릴, 흰 시트.',g:'살짝 옛날 멋, 세계관과 잘 맞음',r:'달릴 때 뒤가 조금 밋밋'},
+ {n:'5-3',name:'스트리트카 닮은 작은 로드스터',mk:ka,d:'짧고 둥근 차, 큰 타원 앞등, 좌석 뒤 둥근 혹.',g:'귀엽고 혼자 여행하는 Kay와 어울림',r:'작아서 덜 눈에 띔'},
+ {n:'5-4',name:'레인저 랩터 닮은 픽업',mk:raptor,d:'지붕 운전칸, 큰 검은 펜더, 오프로드 타이어.',g:'자연 코스에 가장 잘 맞음',r:'컨버터블 아님, Kay가 가려짐'},
+];
+let h='';
+for(let p=0;p<2;p++){h+=`<div class="page" id="p${p+1}"><h1>다른 포드 차 3D 시안 <span style="font-size:12px;color:#9fb0cc">(${p+1}/2)</span></h1><p class="sub">게임과 같은 3D로 만든 모습. 로고·상표 글자 없음, 색은 지금 하늘색. 큰 그림은 달릴 때 보이는 각도.</p>`;
+  for(let i=p*2;i<p*2+2;i++){const v=V[i];h+=`<div class="card"><div class="t"><b>${v.n}</b>${v.name}</div><canvas id="a${i}"></canvas><div class="row"><canvas id="b${i}"></canvas><canvas id="c${i}"></canvas></div><div class="d">${v.d} <span class="g">＋ ${v.g}</span> <span class="r">－ ${v.r}</span></div></div>`}
+  h+='</div>'}
+document.getElementById('out').innerHTML=h;
+V.forEach((v,i)=>{const car=v.mk(),sc=makeScene(car);
+  shot(sc,document.getElementById('a'+i),346,176,[-1.9,2.3,-6.1],[0,.7,.2],34);      // 뒤 비스듬히(달릴 때)
+  shot(sc,document.getElementById('b'+i),170,104,[3.8,1.4,4.8],[0,.6,.1],32);         // 앞 비스듬히
+  shot(sc,document.getElementById('c'+i),170,104,[6.6,1.0,0],[0,.6,0],34)});           // 옆
+window.__done=true;
+</script>
+</body></html>
