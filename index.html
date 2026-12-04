@@ -494,7 +494,7 @@ html.go1 #loading{display:flex!important}html.go1 #title{display:none!important}
     if(f&&!f.soon)C=f;
     else if(f)window.CITY_NOTE=f.name+' is coming soon. Opening Manhattan for now.'}catch(e){}
   const id=C.id;window.CITY_ID=id;window.CITY_DIR='cities/'+id+'/';
-  document.write('<script src="cities/'+id+'/city.js?v=38"><\/script><script src="cities/'+id+'/map.js?v=34"><\/script>'+(C.terrain?'<script src="cities/'+id+'/terrain.js?v=1"><\/script>':'')+(C.extras?'<script src="cities/'+id+'/extras.js?v=16"><\/script>':''));   // extras.js: 도시 전용 모양·소품(ENGINE_PLAN 6단계)
+  document.write('<script src="cities/'+id+'/city.js?v=39"><\/script><script src="cities/'+id+'/map.js?v=34"><\/script>'+(C.terrain?'<script src="cities/'+id+'/terrain.js?v=1"><\/script>':'')+(C.extras?'<script src="cities/'+id+'/extras.js?v=17"><\/script>':''));   // extras.js: 도시 전용 모양·소품(ENGINE_PLAN 6단계)
 })();
 </script>
 <!--/CITY-LOAD-->
@@ -737,7 +737,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const wrapA=a=>{if(!isFinite(a))return 0;if(a>Math.PI||a<-Math.PI)a-=Math.PI*2*Math.round(a/(Math.PI*2));return a};   // 값이 엉뚱해도 끝없이 돌지 않게
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 /* 도시 설정(cities/<도시>/city.js)으로 시작 화면 글자 채우기 */
-const VERSION='0.95';
+const VERSION='0.97';
 document.title='City Arcade: '+CITY.name;
 if(CITY.intro){const I=CITY.intro,b=$('#cityIntro'),e=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));   // 도시 소개 카드(city.js intro{name,line,items:[{svg,text}]})
   b.innerHTML=`<div class="ciName">${e(I.name||CITY.label)}</div><div class="ciCard">${I.line?`<p>${e(I.line)}</p>`:''}${(I.items||[]).map(it=>`<div class="ciIt">${it.svg||''}<span>${e(it.text)}</span></div>`).join('')}</div>`;b.hidden=false;$('#title').classList.add('hasIntro')}
@@ -3751,7 +3751,7 @@ const el={cash:$('#cash'),kmh:$('#kmh'),boost:$('#boost i'),drift:$('#drift'),st
   heat:$('#heat i'),heatlbl:$('#heatlbl'),mission:$('#mission'),mtag:$('#mtag'),mtext:$('#mtext'),mdist:$('#mdist'),mtimer:$('#mtimer'),gear:$('#gear'),bust:$('#bust'),bustI:$('#bust i'),toast:$('#toast')};
 let toastT=0;
 function toast(a,b,c){el.toast.innerHTML='';el.toast.append(a);if(b){const s=document.createElement('small');s.textContent=b;el.toast.append(s)}
-  if(c){const i=c.indexOf(': '),q=document.createElement('q'),w=document.createElement('b');w.textContent=c.slice(0,i)+':';q.append(w,c.slice(i+2));el.toast.append(q)}
+  if(c){const i=c.indexOf(': '),q=document.createElement('q'),w=document.createElement('b');w.textContent=(i<0?'Kay':c.slice(0,i))+':';q.append(w,i<0?c:c.slice(i+2));el.toast.append(q)}   // 'Kay: ' 없는 대사(연료·자갈 기본 문구 등)는 케이 대사로
   if(c&&c===lastLine&&Math.random()<KAY_VOICE_P)kaySay(lastKey);
   el.toast.classList.add('show');toastT=c?3.4:2.4}
 /* ---------- 케이 (세계관: 혼자 떠난 세계 도시 로드트립. 제이크는 2026-12-03에 뺐다). 미션 알림에 한 줄씩 ---------- */
@@ -3783,6 +3783,7 @@ const LINES={
   pg_gravel:["Kay: Gravel. The real Patagonia starts here.", "Kay: Easy, Kay. Easy on the ripio.", "Kay: Rattle, rattle, rattle.", "Kay: My poor tires.", "Kay: Dust everywhere. Love it."],
   pg_guanaco:["Kay: Hey, it's a guanaco! Hi, buddy.", "Kay: Llama? No, guanaco. Wild one.", "Kay: After you, guanaco.", "Kay: Sorry! Sorry, buddy!", "Kay: Okay, that was close."],
   pg_fuel:["Kay: Fuel light. Of course. Out here.", "Kay: Gas. I need gas.", "Kay: Running on fumes. Great.", "Kay: Full tank. Now where?", "Kay: Okay, Patagonia. Round two."],
+  pg_ride:["Kay: Hop in. Long hike?", "Kay: Fitz Roy? Lucky you, it's clear.", "Kay: Seatbelt. The ripio bites.", "Kay: Your boots smell like adventure.", "Kay: Where to? I know a shortcut."],
   pg_stars:["Kay: Look at that sky.", "Kay: Wrong side of the world, right stars.", "Kay: The Southern Cross. Hello.", "Kay: So many stars. No city lights.", "Kay: I'm stopping. Just for a minute."]};
 let lastLine='',lastKey='';
 /* 같은 상황 대사는 한 바퀴 다 나오기 전엔 다시 안 나온다(섞은 순서대로 꺼냄). 새로 섞을 때 방금 한 말이 맨 앞에 오지 않게 한다 */
