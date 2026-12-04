@@ -129,7 +129,7 @@ CX.env=k=>{const day=Math.max(0,Math.min(1,(k.hi-.75)/.8));k.fog=mixN(k.fog,0xb9
    시험: ?wind=62,270,88 (서풍 62km/h, 돌풍 88) */
 const W={gT:4,gLeft:0,gAmp:0,toastT:0,el:null};
 function hud(){if(W.el)return W.el;const mw=document.getElementById('miniwrap');if(!mw)return null;
-  const st=document.createElement('style');st.textContent=`#pgPanel{display:flex;flex-direction:column;gap:4px;font:700 11px var(--f-num);color:#e8f2ff;text-shadow:0 1px 3px #000;pointer-events:none}
+  const st=document.createElement('style');st.textContent=`#pgPanel{width:0;overflow:visible;display:flex;flex-direction:column;gap:4px;font:700 11px var(--f-num);color:#e8f2ff;text-shadow:0 1px 3px #000;pointer-events:none}
 #pgPanel .row{display:flex;align-items:center;gap:6px;background:var(--glass);border:1px solid var(--line);border-radius:10px;padding:3px 8px;width:max-content}
 #pgPanel svg{width:18px;height:18px;flex:none}#pgPanel b{color:#fff;font-size:13px}#pgPanel i{font-style:normal;color:#ff9a6a}
 #pgPanel .fb{width:70px;height:7px;border:1px solid #ffcf6e;border-radius:2px;overflow:hidden}#pgPanel .fb u{display:block;height:100%;background:#ffcf6e}

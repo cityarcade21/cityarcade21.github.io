@@ -63,7 +63,7 @@ CX.landmark=(lm,b,X)=>{
       for(const sg of [-1,1]){const fig=new THREE.Mesh(new THREE.ConeGeometry(3.6,10,8),verd);fig.position.set(cx+sg*13,h+11,fz-2.5);X.scene.add(fig)}
       const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:X.texGlow,color:0xffcf70,transparent:true,opacity:.45,depthWrite:false,blending:THREE.AdditiveBlending}));gl.position.set(cx,cy,fz+1);gl.scale.set(40,40,1);X.scene.add(gl)}
     if(lm.waldorf){const [x0,z0,x1,z1]=b.bb,cx=(x0+x1)/2,cz=(z0+z1)/2,h=b.h,silver=new THREE.MeshPhongMaterial({color:0xc9d1dc,emissive:0x30343c,specular:0xffffff,shininess:80});   // 월도프: 쌍둥이 탑 + 은색 뾰족 지붕(끝이 빛남)
-      for(const sg of [-1,1]){const tx=cx,tz=cz+sg*Math.min(9,(z1-z0)*.18);
+      for(const sg of [-1,1]){const tx=Math.min(cx,x0+18),tz=cz+sg*Math.min(9,(z1-z0)*.18);   /* 파크 애비뉴 쪽에 붙여 길에서 보이게 */
         const t=new THREE.Mesh(new THREE.BoxGeometry(9,16,9),waldorfMat(X));t.position.set(tx,h+8,tz);X.scene.add(t);
         const r=new THREE.Mesh(new THREE.ConeGeometry(6.4,20,4).rotateY(Math.PI/4),silver);r.position.set(tx,h+26,tz);X.scene.add(r);
         const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:X.texGlow,color:0xfff2b0,transparent:true,opacity:.85,depthWrite:false,blending:THREE.AdditiveBlending}));gl.position.set(tx,h+36.5,tz);gl.scale.set(9,9,1);X.scene.add(gl)}}
