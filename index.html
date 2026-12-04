@@ -2647,6 +2647,7 @@ function carGeo(kind,type){
         B.grid(mi,P,col)},
       disc(mi,x,y,rx,ry,off,col){const P=[];for(let k=0;k<=14;k++){const a=k/14*Math.PI*2;P.push([.02,.55,1].map(r=>{const px=x+rx*r*Math.cos(a),py=y+ry*r*Math.sin(a);return [px,py,fz(px,py)+sg*off]}))}B.grid(mi,P,col)}}};
   const GF=T.golfLine?face(CL,.1,.42):null,GR=T.golfLine?face(-CL,.07,.36):null;
+  const GT={top:.876,bot:.7,x0:.3,kx:.5,inUp:.1,z0:1.98,sideUp:.07,lx:.455,ly:.775,lw:.017,dk:[.42,.03,.07]};   // 골프 뒷등 치수(m): 위·아래 높이, 안쪽 끝 x, 꺾이는 x, 안쪽 끝 들림, 옆 등 앞 끝 z, L자 빛줄 자리·굵기
   // 바닥 (바퀴 홈 안쪽이 비쳐 보이지 않게)
   B.geo(1,new THREE.BoxGeometry(1.5,.34,4.1),mat(0,.48+L,0),C.trim);
   // 창: 검은 테두리 위에 유리
@@ -2684,9 +2685,14 @@ function carGeo(kind,type){
     for(let q=0;q<zc.length-1;q++){const z=zc[q],z1=Math.min(CL,zc[q+1]+.002),a=(z-1.9)/.35,ub=5.4-.77*Math.pow(a,.8);   // 앞등이 옆으로 감싸 돌며 뒤로 갈수록 위로 좁아진다
       patch(B,1,z,z1,ub,5.95,.006,C.trim);if(z>1.93)patch(B,1,z,z1,ub+.13,5.84,.009,hin);
       if(z>2.03){patch(B,2,z,z1,ub+.04,ub+.11,.012,[.95,.97,1]);if(z<2.14)patch(B,2,z,z1,ub+.24,5.72,.012,C.orange)}}
-    for(let q=zc.length-1;q>0;q--){const z=-zc[q],z1=Math.min(-1.98,-zc[q-1]+.002);if(z>-2.0)break;   // 모서리 곡면을 따라 잘게 나눠 붙인다(크게 붙이면 곡면 속으로 묻혀 끊겨 보임)
-      const a=(z+2.245)/.245,ut=5.3-.3*a,um=4.68-.1*a;   // 위·가운데 빛줄이 뒷문 등에서 그대로 이어지게(곡면 높이에 맞춰 u를 옮김)
-      patch(B,1,z,z1,4.45,5.94,.006,C.trim);patch(B,2,z,Math.min(z1,-2.02),4.56,5.85,.01,[.42,.03,.07]);patch(B,2,z,Math.min(z1,-2.03),ut,ut+.36,.013,C.tail);if(z<-2.06)patch(B,2,z,z1,um,um+.15,.013,C.tail)}   // 뒷등 옆 부분
+    // 뒷등 옆 부분: 뒷면 등과 같은 높이로 모서리를 돌아 이어진다(높이 y를 곡면 둘레 값 u로 바꿔 붙임). 앞 끝은 아래가 올라가 비스듬히 끝난다
+    const uy=(z,y)=>{let a=2,b=8;for(let k=0;k<14;k++){const m=(a+b)/2;if(SP(z,m,1)[1]<y)a=m;else b=m}return (a+b)/2};
+    const zr=[];for(let q=zc.length-1;q>=0;q--){if(-zc[q]>=-GT.z0)break;zr.push(-zc[q])}zr.push(-GT.z0);   // 모서리 곡면은 잘게 나눈 점을 그대로 쓴다
+    const yband=(mi,zs,lo,hi,off,col)=>{for(const s of [1,-1]){const P=[];for(const z of zs){const a=clamp((z+CL)/(CL-GT.z0),0,1),y0=lo(a),y1=hi(a),row=[];
+      for(let j=0;j<3;j++){const u=uy(z,y0+(y1-y0)*j/2),q=SP(z,u,s),n=SN(z,u,s);row.push([q[0]+n[0]*off,q[1]+n[1]*off,q[2]+n[2]*off])}P.push(row)}B.grid(mi,P,col)}};
+    const slo=a=>GT.bot+GT.sideUp*a*a;
+    yband(1,zr,a=>slo(a)-.012,()=>GT.top+.012,.005,C.trim);yband(2,zr,slo,()=>GT.top,.009,GT.dk);
+    yband(2,zr.filter(z=>z<-GT.z0-.04),()=>GT.ly,()=>GT.ly+GT.lw,.012,C.tail);   // 가는 빛줄(뒷면에서 이어짐)
   }else{
   patch(B,1,1.93,2.21,4.6,6.75,.006,C.trim);
   patch(B,2,1.97,2.2,4.9,6.55,.012,C.head);
@@ -2732,15 +2738,15 @@ function carGeo(kind,type){
   if(!T.golfLine){
   B.geo(1,new THREE.BoxGeometry(1.36,.16,.03),mat(0,rs[6][1]-.1,-CL-.005),C.trim);
   B.geo(2,new THREE.BoxGeometry(1.3,.05,.04),mat(0,rs[6][1]-.1,-CL-.012),C.tail);
-  }else{const R=GR,dk=[.42,.03,.07],sm=[.24,.24,.26];   // 골프 뒷등: 둥근 뒷면 위에 그린다. 바깥은 모서리 등과 이어지고 안쪽 끝은 아래가 올라가 뾰족해진다
-    const tb=x=>x>.46?.745:.745+(.46-x)/.19*.105,tt=.878;
+  }else{const R=GR,dk=GT.dk,sm=[.24,.24,.26];   // 골프 뒷등: 둥근 뒷면 위에 그린다. 바깥은 모서리 등과 같은 높이로 이어지고, 안쪽은 아래가 비스듬히 올라가 뭉툭하게 끝난다
+    const tb=x=>x>GT.kx?GT.bot:GT.bot+(GT.kx-x)/(GT.kx-GT.x0)*GT.inUp,tt=GT.top;
     for(const sd of [1,-1]){
-      R.quad(1,.27,.7,tt,tb,.005,C.trim,sd);
-      R.quad(2,.3,.7,tt-.01,x=>Math.min(tt-.014,tb(x)+.012),.008,dk,sd);
-      R.quad(2,.43,.7,.86,.832,.011,C.tail,sd);     // 위 빛줄(모서리 등으로 이어짐)
-      R.quad(2,.48,.7,.792,.773,.011,C.tail,sd);    // 아래 빛줄
-      R.quad(2,.335,.405,.86,.842,.011,[.92,.92,.9],sd);   // 후진등
-      R.quad(1,.526,.534,.745,.46,.004,sm,sd);      // 뒷문 옆 틈
+      R.quad(1,GT.x0-.012,.7,tt+.012,x=>tb(x)-.012,.005,C.trim,sd);
+      R.quad(2,GT.x0,.7,tt,tb,.009,dk,sd);
+      R.quad(2,GT.lx,.7,GT.ly+GT.lw,GT.ly,.012,C.tail,sd);            // L자 빛줄: 가로(모서리 등으로 이어짐)
+      R.quad(2,GT.lx,GT.lx+GT.lw,tt-.022,GT.ly,.012,C.tail,sd);        // L자 빛줄: 세로
+      R.quad(2,GT.x0+.03,GT.lx-.05,tt-.025,tt-.06,.012,[.92,.92,.9],sd);   // 후진등
+      R.quad(1,.527,.533,tt+.012,.46,.013,sm,sd);   // 뒷문 옆 틈(등도 여기서 둘로 나뉜다)
       R.quad(2,.47,.59,.43,.405,.006,C.tailDim,sd)} // 반사판
     R.quad(1,-.44,.44,x=>.437-Math.max(0,Math.abs(x)-.36)*.3,.386,.005,C.black);   // 범퍼 아래 검은 띠
     R.disc(1,0,.775,.05,.05,.01,C.chrome);R.disc(1,0,.775,.039,.039,.012,[.16,.17,.2]);   // 가운데 빈 둥근 원판
