@@ -9,9 +9,10 @@ import numpy as np
 
 SRC, DST = sys.argv[1], sys.argv[2]
 D = float(os.environ.get('SHOULDER', '0.3'))   # 한쪽 어깨를 안으로 옮기는 거리(0.1m 단위)
-INFL = float(os.environ.get('INFL', '0.14'))   # 가슴을 법선 방향으로 부풀리는 거리(0.1m 단위)
-LIFT = float(os.environ.get('LIFT', '0.06'))   # 가슴을 위로 올리는 거리
-LOWER = float(os.environ.get('LOWER', '0.8'))  # 아래쪽을 더 채우는 비율(물방울 모양)
+INFL = float(os.environ.get('INFL', '0.10'))   # 가슴을 법선 방향으로 부풀리는 거리(0.1m 단위)
+LIFT = float(os.environ.get('LIFT', '0.18'))   # 가슴을 위로 올리는 거리
+LOWER = float(os.environ.get('LOWER', '-0.5'))  # 아래쪽을 더 채우는 비율. 음수면 아래를 덜 채운다(처져 보이지 않게)
+TUCK = float(os.environ.get('TUCK', '0.8'))    # 아래쪽을 더 들어 올리는 비율
 SPREAD = float(os.environ.get('SPREAD', '0.03'))  # 바깥으로 살짝
 SMOOTH = int(os.environ.get('SMOOTH', '6'))    # 끝 다듬기 횟수
 RX, RY = float(os.environ.get('RX', '0.75')), float(os.environ.get('RY', '0.85'))  # 가슴 자리 가로·세로 반지름
@@ -62,8 +63,8 @@ def vertex_normals_adj(P, F):
 
 
 def bust(P, F):
-    """가슴 모양: 1) 법선 방향으로 부풀려 둥글게(가운데서 밀면 원뿔처럼 뾰족해진다) 2) 살짝 올려 탄력 있게
-    3) 아래쪽을 조금 더 채워 물방울 모양 4) 끝을 매끈하게 다듬어 뾰족함을 없앤다. 앞쪽 가슴 자리에만 준다."""
+    """가슴 모양: 1) 법선 방향으로 부풀려 둥글게(가운데서 밀면 원뿔처럼 뾰족해진다) 2) 올려서 봉긋하게(아래쪽을 더 올린다)
+    3) 아래쪽은 덜 채워 처져 보이지 않게(2026-12-04 사용자: 처진 모양 싫음, 조금 작아도 봉긋하게) 4) 끝을 매끈하게 다듬어 뾰족함을 없앤다. 앞쪽 가슴 자리에만 준다."""
     g, G, nb = vertex_normals_adj(P, F)
     Q = np.zeros((len(G), 3)); np.add.at(Q, g, P); Q /= np.bincount(g, minlength=len(G))[:, None]
     fall = np.zeros(len(Q)); tipw = np.zeros(len(Q)); disp = np.zeros_like(Q)
@@ -71,9 +72,9 @@ def bust(P, F):
         dx, dy = (Q[:, 0] - tx) / RX, (Q[:, 1] - ty) / RY
         d2 = dx * dx + dy * dy
         f = np.clip(1 - d2, 0, 1) ** 2 * ss(0.3, 0.9, Q[:, 2])
-        low = 1 + LOWER * np.clip(-dy, 0, 1)            # 아래쪽 반은 조금 더 채운다
+        low = 1 + LOWER * np.clip(-dy, 0, 1)            # 아래쪽 반을 채우는 정도
         disp += G * (INFL * f * low)[:, None]
-        disp[:, 1] += LIFT * f
+        disp[:, 1] += LIFT * f * (1 + TUCK * np.clip(-dy, 0, 1))  # 아래쪽을 더 올려 처지지 않게(봉긋하게)
         disp[:, 0] += np.sign(tx) * SPREAD * f           # 살짝 바깥을 향하게
         fall = np.maximum(fall, f); tipw = np.maximum(tipw, np.exp(-d2 / 0.18) * (Q[:, 2] > 0.6))
     Q = Q + disp
