@@ -322,7 +322,7 @@ function stepTable(dt){FIGS.forEach(f=>{if(f.mixer&&f.visible)f.mixer.update(dt)
   const sx=BJ_TABLE.x+Math.sin(a)*3.1,sz=BJ_TABLE.z+Math.cos(a)*3.1;
   V3.set(sx,0,sz).project(cam);const x=(V3.x+1)/2*innerWidth-ox,y=(1-V3.y)/2*Hh;// under the stool
   V3.set(sx,1.75,sz).project(cam);const hy=(1-V3.y)/2*Hh;// above the head
-  el.style.left=Math.max(4-ox,Math.min(W+ox-116,x-56))+'px';el.style.right='auto';el.style.top=(y-4)+'px';
+  el.style.left=Math.max(4-ox,Math.min(W+ox-116,x-56))+'px';el.style.right='auto';el.style.top=(y+14)+'px';
   bb.style.top=(hy-30)+'px';if(i)bb.style.right=Math.max(8-ox,W-x-70)+'px';else bb.style.left=Math.max(8-ox,x-70)+'px'}}
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;if(paused||document.hidden)return;if(tableOpen)stepTable(dt);else step(dt);R.render(scene,cam)}
 requestAnimationFrame(loop);
