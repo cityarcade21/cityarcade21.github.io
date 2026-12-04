@@ -494,7 +494,7 @@ html.go1 #loading{display:flex!important}html.go1 #title{display:none!important}
     if(f&&!f.soon)C=f;
     else if(f)window.CITY_NOTE=f.name+' is coming soon. Opening Manhattan for now.'}catch(e){}
   const id=C.id;window.CITY_ID=id;window.CITY_DIR='cities/'+id+'/';
-  document.write('<script src="cities/'+id+'/city.js?v=40"><\/script><script src="cities/'+id+'/map.js?v=34"><\/script>'+(C.terrain?'<script src="cities/'+id+'/terrain.js?v=2"><\/script>':'')+(C.extras?'<script src="cities/'+id+'/extras.js?v=17"><\/script>':''));   // extras.js: 도시 전용 모양·소품(ENGINE_PLAN 6단계)
+  document.write('<script src="cities/'+id+'/city.js?v=41"><\/script><script src="cities/'+id+'/map.js?v=35"><\/script>'+(C.terrain?'<script src="cities/'+id+'/terrain.js?v=2"><\/script>':'')+(C.extras?'<script src="cities/'+id+'/extras.js?v=18"><\/script>':''));   // extras.js: 도시 전용 모양·소품(ENGINE_PLAN 6단계)
 })();
 </script>
 <!--/CITY-LOAD-->
@@ -803,7 +803,7 @@ const PLAZAS=MT.plaza.map(r=>({w:r[0]/10,name:NAMES[r[1]],pts:polyOf(r.slice(2))
 for(const p of PLAZAS)if(p.name==='BROADWAY')p.w=18;     // 타임스스퀘어 보행 광장은 예전 차도 폭 전체
 const PARKP=MT.park.map(r=>({w:r[0]/10,name:NAMES[r[1]],pts:polyOf(r.slice(2))}));
 for(const p of PARKP){const q=p.pts[p.pts.length>>1];p.tk=TKEY(q[0],q[1])}
-const BLDS=MT.bld.map(r=>({h:r[0]/10,pts:polyOf(r.slice(1))}));
+const BLDS=MT.bld.map((r,i)=>({h:r[0]/10,pts:polyOf(r.slice(1)),code:MT.bcode?MT.bcode[i]:undefined}));   // bcode: 건물 종류 번호(서울: 1 아파트, 2 업무·상업, 3 교회)
 // 타임스스퀘어: 브로드웨이 보행 광장의 가운데
 const TSQ=(()=>{let x=0,z=0,n=0,z0=1e9,z1=-1e9;for(const p of PLAZAS)if(p.name==='BROADWAY')for(const q of p.pts){x+=q[0];z+=q[1];n++;z0=Math.min(z0,q[1]);z1=Math.max(z1,q[1])}return {x:x/n,z:z/n,z0,z1}})();
 if(!(TSQ.x===TSQ.x))Object.assign(TSQ,{x:1e6,z:1e6,z0:1e6,z1:1e6,none:true});   // 광장이 없는 도시: 멀리 치워 관련 기능(붐빔, 전광판)이 모두 꺼짐
@@ -1307,19 +1307,30 @@ const facesRoadUpTo=(x,z,nx,nz,max)=>{for(let d=3;d<=max;d+=2)if(facesRoad(x,z,n
 const nearTS=(x,z)=>{if(z<TSQ.z0-25||z>TSQ.z1+12)return false;for(const p of PLAZAS){if(p.name!=='BROADWAY')continue;for(let i=1;i<p.pts.length;i++){const a=p.pts[i-1],b=p.pts[i],dx=b[0]-a[0],dz=b[1]-a[1],L2=dx*dx+dz*dz||1;let t=((x-a[0])*dx+(z-a[1])*dz)/L2;t=t<0?0:t>1?1:t;if(Math.hypot(a[0]+dx*t-x,a[1]+dz*t-z)<48)return true}}return false};
 const placeOnFace=(o,mx,mz,nx,nz,out,y)=>{o.position.set(mx+nx*out,y,mz+nz*out);o.rotation.y=Math.atan2(nx,nz);CUR.add(o);return o};
 // 위층 간판(style.floorSigns): 층마다 가로로 긴 불 켜진 간판을 한두 개씩. 그림 한 장(4×8칸)에 모은다
-const FLOOR_SIGN=STY.floorSigns&&(()=>{const L=STY.floorSigns.slice(0,32),[c,x]=cnv(1024,512);
-  const bg=['#f4f1ea','#d7262e','#1f5fbf','#f2c230','#14945a','#ff7a1a','#101014','#7b2fbf','#0aa5b8','#e83e8c'];
-  L.forEach((t,k)=>{const ox=(k%4)*256,oy=Math.floor(k/4)*64,b=bg[(k*3+1)%bg.length],lt=b==='#f4f1ea'||b==='#f2c230';
+//   floorSignFont: 글꼴 이름(서울 한글)  floorFilm: 간판 위 창문에 글자 선팅(뒤에 붙일 말 목록)  floorSignStack: 세로 간판 글자를 위에서 아래로 쌓기(한글)  acUnits: 벽에 에어컨 실외기
+const FLOOR_SIGN=STY.floorSigns&&(()=>{const L=STY.floorSigns.slice(0,32),FILM=STY.floorFilm,ROWS=FILM?16:8,[c,x]=cnv(1024,ROWS*64),FONT=STY.floorSignFont||'Arial,sans-serif';
+  const bg=['#f4f1ea','#d7262e','#1f5fbf','#f2c230','#14945a','#ff7a1a','#101014','#7b2fbf','#0aa5b8','#e83e8c'],colOf=k=>bg[(k*3+1)%bg.length],ltOf=b=>b==='#f4f1ea'||b==='#f2c230';
+  L.forEach((t,k)=>{const ox=(k%4)*256,oy=Math.floor(k/4)*64,b=colOf(k),lt=ltOf(b);
     x.fillStyle=b;x.fillRect(ox,oy,256,64);x.fillStyle=lt?'rgba(0,0,0,.12)':'rgba(255,255,255,.16)';x.fillRect(ox,oy+56,256,8);
-    x.fillStyle=lt?(k%2?'#d7262e':'#16161c'):'#fff';x.font=(k%3?'900 36px':'bold 38px')+' Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(t,ox+128,oy+30,236)});
+    x.fillStyle=lt?(k%2?'#d7262e':'#16161c'):'#fff';x.font=(k%3?'900 36px ':'bold 38px ')+FONT;x.textAlign='center';x.textBaseline='middle';x.fillText(t,ox+128,oy+30,236);
+    if(FILM){const fy=oy+512;x.fillStyle='#2c3a48';x.fillRect(ox,fy,256,64);x.fillStyle='rgba(150,180,220,.18)';x.fillRect(ox,fy,256,6);   // 창문 유리 + 선팅 글자
+      x.fillStyle=lt?'#ffe9a8':b;x.font='bold 24px '+FONT;x.fillText(t+' '+FILM[k%FILM.length],ox+128,fy+34,226)}});
   const m=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),side:THREE.DoubleSide}),N=L.length,skip=STY.floorSignSkip!=null?STY.floorSignSkip:.18;
-  const geo=(w,k)=>{const g=new THREE.PlaneGeometry(w,1.25),uv=g.attributes.uv,u0=(k%4)/4,v1=1-Math.floor(k/4)/8;for(let i=0;i<uv.count;i++)uv.setXY(i,u0+.001+uv.getX(i)*.248,v1-.125+.002+uv.getY(i)*.121);return g};
+  const geo=(w,k,film)=>{const g=new THREE.PlaneGeometry(w,1.25),uv=g.attributes.uv,u0=(k%4)/4,row=Math.floor(k/4)+(film?8:0),rh=1/ROWS,v1=1-row*rh;for(let i=0;i<uv.count;i++)uv.setXY(i,u0+.001+uv.getX(i)*.248,v1-rh+.002*8/ROWS+uv.getY(i)*rh*.968);return g};
+  // 세로 간판(한글 쌓기): 32칸 × 64×256, 글자를 위에서 아래로
+  const ST=STY.floorSignStack&&(()=>{const [c2,y2]=cnv(2048,256);L.forEach((t,k)=>{const ox=k*64,b=colOf(k),lt=ltOf(b),ch=[...t.replace(/ /g,'')].slice(0,5);y2.fillStyle=b;y2.fillRect(ox,0,64,256);y2.fillStyle='rgba(255,255,255,.25)';y2.fillRect(ox,0,64,4);y2.fillRect(ox,252,64,4);
+      y2.fillStyle=lt?'#d7262e':'#fff';y2.textAlign='center';y2.textBaseline='middle';const step=Math.min(50,240/ch.length);y2.font='900 '+Math.round(step*.86)+'px '+FONT;ch.forEach((q,i)=>y2.fillText(q,ox+32,128+(i-(ch.length-1)/2)*step,58))});
+    const mm=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c2)});return {m:mm,geo:(hh,k)=>{const g=new THREE.PlaneGeometry(1,hh),uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,(k+.02+uv.getX(i)*.96)/32);return g}}})();
+  const acM=STY.acUnits&&new THREE.MeshLambertMaterial({color:0xd4d8da}),acG=STY.acUnits&&new THREE.BoxGeometry(.85,.6,.32),fanM=STY.acUnits&&new THREE.MeshLambertMaterial({color:0x50565c}),fanG=STY.acUnits&&new THREE.BoxGeometry(.5,.45,.02);
   return {put(mx,mz,nx,nz,fw,h){const top=Math.min(h-1.6,5.4+3.4*4);
     if(STY.floorSignVertical&&R()<STY.floorSignVertical&&h>=12){   // 세로 간판: 면 한쪽 끝에서 길 쪽으로 튀어나오게
-      const sd=R()<.5?1:-1,ex=mx+nz*sd*(fw/2-.8),ez=mz-nx*sd*(fw/2-.8),vh=Math.min(h-5,rr(4,6.5)),v=new THREE.Mesh(geo(vh,Math.floor(R()*N)).rotateZ(Math.PI/2),m);
-      placeOnFace(v,ex,ez,nx,nz,.75,5+vh/2);v.rotation.y+=Math.PI/2}
+      const sd=R()<.5?1:-1,ex=mx+nz*sd*(fw/2-.8),ez=mz-nx*sd*(fw/2-.8),vh=Math.min(h-5,rr(4,6.5)),k=Math.floor(R()*N);
+      if(ST){for(const s2 of [1,-1]){const v=new THREE.Mesh(ST.geo(vh,k),ST.m);placeOnFace(v,ex,ez,nx,nz,.65,5+vh/2);v.rotation.y+=s2*Math.PI/2}}   // 앞뒤 두 장(글자가 뒤집혀 보이지 않게)
+      else{const v=new THREE.Mesh(geo(vh,k).rotateZ(Math.PI/2),m);placeOnFace(v,ex,ez,nx,nz,.75,5+vh/2);v.rotation.y+=Math.PI/2}}
     for(let y=5.4;y<=top;y+=3.4){if(R()<skip)continue;const n=fw>14&&R()<.6?2:1,w=Math.min(fw/n*.86,rr(5,9));
-      for(let q=0;q<n;q++){const off=n===1?rr(-1,1)*(fw/2-w/2)*.6:(q?1:-1)*fw/4;placeOnFace(new THREE.Mesh(geo(w,Math.floor(R()*N)),m),mx+nz*off,mz-nx*off,nx,nz,.12,y)}}}}})();
+      for(let q=0;q<n;q++){const off=n===1?rr(-1,1)*(fw/2-w/2)*.6:(q?1:-1)*fw/4,k=Math.floor(R()*N);placeOnFace(new THREE.Mesh(geo(w,k),m),mx+nz*off,mz-nx*off,nx,nz,.12,y);
+        if(FILM&&y+1.7<h-.5&&R()<.75)placeOnFace(new THREE.Mesh(geo(w*.9,k,1),m),mx+nz*off,mz-nx*off,nx,nz,.1,y+1.65)}   // 바로 위 창문에 같은 가게 선팅
+      if(acM&&R()<.45&&fw>7){const sd=R()<.5?1:-1,ax=mx+nz*sd*(fw/2-.7),az=mz-nx*sd*(fw/2-.7);placeOnFace(new THREE.Mesh(acG,acM),ax,az,nx,nz,.2,y+1.3);placeOnFace(new THREE.Mesh(fanG,fanM),ax,az,nx,nz,.37,y+1.3)}}}}})();
 const SPILL=[];
 /* 땅 높이(NATURE_PLAN 5, 2026-12-03 Dev 세션). 달리는 길은 평평하게(높이 0) 두고, 길이 아닌 땅·산만 높이를 준다(엔진 전체가 높이 0 전제).
    형식(비크 것이 표준): cities/<id>/terrain.js의 window.CITY_TERRAIN = {x0,z0(첫 점 m),step(간격 m),nx,nz,h:Int16(높이×8, 길=0) base64,c:Uint8 땅 종류 base64,
@@ -1402,7 +1413,7 @@ let neonLeft=STY.neonCount!=null?STY.neonCount:70;   // 네온 간판 수 style.
     if(CX.building&&CX.building(b,XAPI))continue;   // 도시 전용 모양(파리 개선문 등)
     let P=b.pts,n=P.length;let A=0;for(let i=0;i<n;i++){const a=P[i],c=P[(i+1)%n];A+=a[0]*c[1]-c[0]*a[1]}
     const sg=A>0?1:-1,h=b.h;
-    const mat=CX.wallMat?CX.wallMat(b,h,XAPI):(b.lm&&CX.lmWall&&CX.lmWall(b.lm,XAPI))||(b.lm&&b.lm.cathedral?stoneMat:b.lm&&b.lm.mat==='brick'?brickMats[0]:h<25?pick(brickMats):h>110&&R()<.6?pick(glassMats):pick(cityMats));
+    const mat=(CX.wallMat&&CX.wallMat(b,h,XAPI))||(b.lm&&CX.lmWall&&CX.lmWall(b.lm,XAPI))||(b.lm&&b.lm.cathedral?stoneMat:b.lm&&b.lm.mat==='brick'?brickMats[0]:h<25?pick(brickMats):h>110&&R()<.6?pick(glassMats):pick(cityMats));
     const W=buf(mat),RF=buf(CX.roofMat?CX.roofMat(b,XAPI):roofMat);let u0=R()*8;
     // 망사르 지붕(도시 전용 CX.mansard: 파리 큰 건물): 벽은 hw까지, 위 mh는 안쪽으로 ins만큼 기운 지붕. 안쪽 윤곽을 못 만들면(꼬임) 예전처럼 평평한 지붕
     const MS0=CX.mansard?CX.mansard(b,h,XAPI):null,PL=MS0?mansardPlan(P,sg,MS0):null,MS=PL&&PL.MS,IP=PL&&PL.IP,hw=IP?h-MS.mh:h;if(PL){P=PL.P;n=P.length;b.pts=P}   // 윤곽을 다듬은 모양으로 벽도 세우고, 부딪힘 판정(inBuilding)도 같은 모양을 쓴다(다듬은 점은 원래 점의 일부라 bb 칸은 그대로 맞다)
