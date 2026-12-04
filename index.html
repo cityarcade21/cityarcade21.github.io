@@ -4251,7 +4251,7 @@ $('#howClose').addEventListener('click',()=>{$('#howPanel').hidden=true});
    const ic=k===0?(day?'☀️':'🌙'):k<=2?(day?'⛅':'☁️'):k===3?'☁️':k<=48?'🌫️':k>=95?'⛈️':(k>=71&&k<=77)||k===85||k===86?'❄️':'🌧️';
    return `<span class="cpW"><i>${ic}</i>${w.t}°C${tm?' · '+tm:''} <s class="${day?'d':''}">${day?'DAY':'NIGHT'}</s></span>`}
  setInterval(()=>{if(!$('#cityPanel').hidden&&WX.d)draw()},30000);   // 열려 있으면 30초마다 시각 새로
- const open=()=>{sel=L.some(c=>c.id===last)?last:CITY.id;loadWx();draw();$('#cityPanel').hidden=false};
+ const open=()=>{goFullscreen();sel=L.some(c=>c.id===last)?last:CITY.id;loadWx();draw();$('#cityPanel').hidden=false};   // 도시 고르기부터 전체 화면(2026-12-04 사용자 요청)
  $('#tapStart').addEventListener('click',open);
  $('#cpBack').addEventListener('click',()=>{$('#cityPanel').hidden=true});
  $('#title').addEventListener('click',ev=>{if(ev.target.closest('button,a,#howPanel,#cityPanel,#saved'))return;open()});   // 오락실처럼 화면 아무 데나 눌러도
