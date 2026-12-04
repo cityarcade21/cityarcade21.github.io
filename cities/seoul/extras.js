@@ -122,10 +122,14 @@ const krMats=X=>{if(KM)return KM;const THREE=X.THREE;let sd=11;const r=()=>(sd=(
       x.fillStyle='#8ea6b8';x.fillRect(0,y0+27,256,5);
       for(let c=0;c<21;c++){if(r()<.5){y.fillStyle=r()<.7?'#eef6ff':'#ffe7c2';y.globalAlpha=.4+r()*.5;y.fillRect(c*12+2,y0+3,9,22);y.globalAlpha=1}}}
     x.fillStyle='rgba(190,210,230,.4)';for(let c=0;c<=21;c++)x.fillRect(c*12,0,1.5,384)});
-  KM={apt:[apt('#bfc3c0','#6f8596'),apt('#c4beb4','#72889a')],off:[off('#2e5a80','#203f5e'),off('#35668c','#244a6a'),off('#284f72','#1a3650')]};
-  CX.tiledMats=(CX.tiledMats||[]).concat(KM.apt,KM.off);return KM};
-CX.wallMat=(b,h,X)=>{if(b.lm&&b.lm.shape)return null;   // 모양 있는 명소만 빼고, 이름만 있는 명소는 한국 거리 재질 그대로
-  const M=krMats(X),q=hs(b);
+  const steel=tex((x,y)=>{x.fillStyle='#2c3646';x.fillRect(0,0,256,384);   // 스틸타워: 어두운 유리 + 큰 X자 철골(그림 한 장 = 32m×48m에 X 하나)
+    for(let f=0;f<12;f++)for(let c=0;c<16;c++)if(r()<.45){y.fillStyle=r()<.7?'#eef6ff':'#ffe7c2';y.globalAlpha=.35+r()*.5;y.fillRect(c*16+3,f*32+6,10,18);y.globalAlpha=1}
+    x.strokeStyle='#c8d0d8';x.lineWidth=16;y.strokeStyle='rgba(150,170,190,.45)';y.lineWidth=14;y.beginPath();y.moveTo(0,0);y.lineTo(256,384);y.moveTo(256,0);y.lineTo(0,384);y.stroke();x.beginPath();x.moveTo(0,0);x.lineTo(256,384);x.moveTo(256,0);x.lineTo(0,384);x.stroke();x.fillStyle='#b9c2cc';x.fillRect(0,0,256,6);x.fillRect(0,0,5,384)});
+  KM={apt:[apt('#bfc3c0','#6f8596'),apt('#c4beb4','#72889a')],off:[off('#2e5a80','#203f5e'),off('#35668c','#244a6a'),off('#284f72','#1a3650')],steel};
+  CX.tiledMats=(CX.tiledMats||[]).concat(KM.apt,KM.off,[steel]);return KM};
+const TOWER={crown:1,step:1,steel:1};   // 2026-12-04 승인 시안 docs/mockups/seoul_towers_signs.html: 벽은 업무 빌딩 유리, 꼭대기만 따로
+CX.wallMat=(b,h,X)=>{const s=b.lm&&b.lm.shape;if(s&&!TOWER[s])return null;   // 다른 모양 명소는 빼고, 이름만 있는 명소는 한국 거리 재질 그대로
+  const M=krMats(X),q=hs(b);if(s)return s==='steel'?M.steel:M.off[Math.floor(q*3)];
   if(b.code===1){APT.push(b);return M.apt[q<.7?0:1]}
   if(b.code===3||(h>=12&&h<=40&&q<.035))CROSS.push(b);
   if(h>=40){OFFICE.push(b);return M.off[Math.floor(q*3)]}
@@ -179,8 +183,23 @@ const lmMats=X=>{if(LM_MAT)return LM_MAT;const THREE=X.THREE,tex=(w,h,draw)=>{co
     glass:new THREE.MeshLambertMaterial({color:0x6fa3c8,emissive:0x16283a}),band:new THREE.MeshLambertMaterial({color:0xa9c4d6,emissive:0x1a2228}),white:new THREE.MeshLambertMaterial({color:0xe4ebf0,emissive:0x30343a}),
     cream:new THREE.MeshLambertMaterial({color:0xe6dfd0,emissive:0x141210}),col:new THREE.MeshLambertMaterial({color:0x8a2f2a,emissive:0x140606}),tile:new THREE.MeshLambertMaterial({color:0x3c4a55,emissive:0x080a0c}),stone:new THREE.MeshLambertMaterial({color:0xb8b1a2,emissive:0x141210})}};
 CX.lmWall=(lm,X)=>lm.shape==='hive'?lmMats(X).hive:lm.shape==='dark'?lmMats(X).dark:null;
-CX.landmark=(lm,b,X)=>{if(lm.shape!=='dark')return;const THREE=X.THREE,M=lmMats(X),f=footAxis(b.pts);   // 꼭대기 흰 띠
+let BLINK=null;
+CX.tick=(dt,T)=>{if(BLINK)BLINK.visible=(performance.now()%1600)<800};   // 랜드마크타워 안테나 빨간 불 깜빡임
+CX.landmark=(lm,b,X)=>{(window.__lmT=window.__lmT||[]).push([lm.n,Math.round(b.h)]);if(lm.shape==='crown'||lm.shape==='step'){towerTop(lm.shape,b,X);return}
+  if(lm.shape!=='dark')return;const THREE=X.THREE,M=lmMats(X),f=footAxis(b.pts);   // 꼭대기 흰 띠
   const g=extrude(THREE,b.pts,f.x,f.z,4);const m=new THREE.Mesh(g,M.white);m.position.set(f.x,b.h-5,f.z);m.scale.set(1.012,1,1.012);X.scene.add(m)};
+const towerTop=(s,b,X)=>{const THREE=X.THREE,f=footAxis(b.pts),g=new THREE.Group(),w=f.w,d=f.d;
+  if(s==='crown'){   // 스카이게이트: 옥상 윤곽을 따라 도는 테두리와 가운데 꼭짓점으로 모이는 빛나는 왕관
+    const gold=new THREE.MeshBasicMaterial({color:0xffe08a}),H=Math.min(w,d)*.6,P=b.pts.length>10?null:b.pts;
+    const pts=P?P.map(p=>new THREE.Vector3(p[0]-f.x,.65,p[1]-f.z)):[[1,1],[1,-1],[-1,-1],[-1,1]].map(([a,c])=>new THREE.Vector3(a*w/2,.65,c*d/2).applyAxisAngle(new THREE.Vector3(0,1,0),-f.ang)),apex=new THREE.Vector3(0,H,0);
+    const beam=(a,c,t)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(t,t,a.distanceTo(c)),gold);m.position.copy(a).add(c).multiplyScalar(.5);m.lookAt(c);g.add(m)};
+    pts.forEach((a,k)=>{beam(a,pts[(k+1)%pts.length],1.3);beam(a,apex,1.1)});g.position.set(f.x,b.h,f.z);X.scene.add(g);return}
+  {   // 랜드마크타워: 3단으로 좁아지는 꼭대기 + 빨간 불 안테나
+    const gl=new THREE.MeshLambertMaterial({color:0x3a6a85,emissive:0x1a3040}),ir=new THREE.MeshLambertMaterial({color:0x9aa0aa,emissive:0x141418});
+    const m1=new THREE.Mesh(new THREE.BoxGeometry(w*.78,7,d*.78),gl);m1.position.y=3.5;g.add(m1);const m2=new THREE.Mesh(new THREE.BoxGeometry(w*.56,6,d*.56),gl);m2.position.y=10;g.add(m2);
+    const an=new THREE.Mesh(new THREE.CylinderGeometry(.22,.3,16,6),ir);an.position.y=21;g.add(an);
+    BLINK=new THREE.Mesh(new THREE.SphereGeometry(.9,10,8),new THREE.MeshBasicMaterial({color:0xff3344}));BLINK.position.y=29.4;g.add(BLINK)}
+  g.rotation.y=-f.ang;g.position.set(f.x,b.h,f.z);X.scene.add(g)};
 CX.building=(b,X)=>{const s=b.lm&&b.lm.shape;if(s!=='wave'&&s!=='kuk')return false;const THREE=X.THREE,M=lmMats(X),f=footAxis(b.pts),P=b.pts;
   if(s==='wave'){   // 층마다 긴 쪽으로 물결치듯 밀린 유리 층
     const n=Math.max(8,Math.round(b.h/3.8)),st=b.h/n,amp=Math.min(5,f.w*.12),slab=extrude(THREE,P,f.x,f.z,st*.92),band=extrude(THREE,P,f.x,f.z,st*.08),ca=Math.cos(f.ang),sa=Math.sin(f.ang);
