@@ -105,7 +105,9 @@ for e in ways:
 def area(r):
     return abs(sum(a[0]*b[1]-b[0]*a[1] for a,b in zip(r,r[1:]+r[:1])))/200   # m2 (0.1m 단위 -> /100, /2)
 def rnd(i,k=0): return int(hashlib.md5(f'{i}:{k}'.encode()).hexdigest()[:8],16)/0xffffffff
-bld=[];guess=0;known=0
+bld=[];bcode=[];guess=0;known=0
+# 건물 종류 번호(bcode, bld와 같은 순서): 1 아파트, 2 업무·상업(office·commercial·retail·hotel), 3 교회, 0 그 밖. cities/seoul/extras.js가 모양을 고를 때 쓴다
+KIND={'apartments':1,'office':2,'commercial':2,'retail':2,'hotel':2,'church':3}
 for e in els:
     t=e.get('tags',{})
     if 'building' not in t or 'geometry' not in t and 'geometry' not in e: continue
@@ -134,9 +136,9 @@ for e in els:
         elif a<900: h=(5+round(x*4))*3.4
         else: h=(7+round(x*6))*3.6
     if a<12 and h<5: continue
-    bld.append([round(h*10)]+[v for q in rr for v in q])
+    bld.append([round(h*10)]+[v for q in rr for v in q]);bcode.append(3 if t.get('amenity')=='place_of_worship' and t.get('religion')=='christian' else KIND.get(t['building'],0))
 D={'origin':[lon0,lat0],'rot':0,'box':[BX0,BZ0,BX1,BZ1],'curb':[BX0-60,BZ0-60,BX1+60,BZ1+60],'names':names,
-   'nodes':[v for q in nodes for v in q],'edges':edges,'plaza':[],'park':[],'bld':bld}
+   'nodes':[v for q in nodes for v in q],'edges':edges,'plaza':[],'park':[],'bld':bld,'bcode':bcode}
 os.makedirs(OUT,exist_ok=True)
 js='/* 서울 강남역 주변 실제 지도. 출처: © OpenStreetMap contributors (ODbL). 좌표 단위 0.1m, 북쪽이 -z, 원점 강남역 사거리. tools/seoul/build_osm_map.py로 만듦 */\nwindow.CITY_MAP='+json.dumps(D,separators=(',',':'),ensure_ascii=False)+';\n'
 open(OUT+'/map.js','w').write(js)

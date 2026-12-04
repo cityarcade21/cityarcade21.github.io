@@ -19,17 +19,21 @@ window.CITY={
   // 거리 모양(엔진 STY). 상점 이름은 32개, 게임 글자는 영어
   style:{
     street:'blue',lights:'bar',subway:false,crowd:{lon:127.0276,lat:37.4979,r:260},shopReach:14,
-    // 위층 간판(2026-12-03 승인 시안): 높이 35m 이하·유리 아닌 건물에만, 층마다 거의 다 채우고(8%만 건너뜀), 30% 확률로 세로 간판
-    floorSignMaxH:35,floorSignChance:.85,floorSignSkip:.08,floorSignVertical:.3,
-    neon:['NORAEBANG','PC BANG','24H','HOF','SOJU','K-BBQ','CAFE','KARAOKE','CHICKEN','LIVE'],
+    // 위층 간판(2026-12-03 승인 시안): 높이 35m 이하·유리 아닌 건물에만, 층마다 거의 다 채우고(8%만 건너뜀), 45% 확률로 세로 돌출간판
+    // 한글 간판(2026-12-04 승인 시안 docs/mockups/seoul_korean_look.html): 간판 글자만 한글(안내·미션 글자는 영어 그대로). 실제 상호·브랜드 이름은 쓰지 않는다
+    floorSignMaxH:35,floorSignChance:.85,floorSignSkip:.08,floorSignVertical:.45,floorSignStack:true,acUnits:true,
+    floorSignFont:'"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif',
+    floorFilm:['상담환영','수강생모집','진료중','예약환영','1:1 상담'],
+    neon:['노래방','PC방','24시','호프','소주','고기','카페','노래연습장','치킨','라이브'],
+    open:'영업중',
     shops:{
-      names:['CONVENIENCE 24','CHICKEN & BEER','TTEOKBOKKI','KIMBAP','K-BBQ','BAKERY','CAFE','PHARMACY','PHONE SHOP','COSMETICS','HAIR SALON','OPTICAL','BUNSIK','NOODLE HOUSE','DUMPLINGS','BUBBLE TEA',
-             'PC BANG','NORAEBANG','SOJU BAR','BANK','DENTAL CLINIC','BOOKSTORE','SNEAKERS','ICE CREAM','BINGSU','PHOTO BOOTH','GIMBAP CAFE','DONKATSU','HOTTEOK','FRIED CHICKEN','STATIONERY','MART'],
+      names:['24시 편의점','치킨 호프','떡볶이','김밥','삼겹살','베이커리','카페','약국','휴대폰','화장품','미용실','안경','분식','국수','만두','버블티',
+             'PC방','노래방','포차','은행','치과','서점','신발','아이스크림','빙수','인생사진','김밥 전문','돈까스','호떡','통닭','문구','마트'],
       bands:['#f4f1ea','#d7262e','#1f5fbf','#f2c230','#14945a','#ff7a1a','#101014','#e83e8c','#0aa5b8','#7b2fbf','#ffffff','#c2185b','#2a6fb0','#e8e2d0','#ff5a1f','#1a8f3c'],
-      fonts:['900 22px Arial,sans-serif','bold 23px "Helvetica Neue",Arial,sans-serif','900 21px "Arial Black",Arial,sans-serif','bold 22px Arial,sans-serif']
+      fonts:['900 24px "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif','bold 25px "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif','900 23px "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif','bold 24px "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif']
     },
-    floorSigns:['DENTAL CLINIC','ENGLISH ACADEMY','PILATES','KARAOKE','PC BANG','HOF & PUB','DERMATOLOGY','MATH ACADEMY','CAFE','SCREEN GOLF','EYE CLINIC','LAW OFFICE','HAIR SHOP','BILLIARDS','YOGA','REAL ESTATE',
-                'KOREAN MEDICINE','STUDY CAFE','NAIL ART','PLASTIC SURGERY','BOXING GYM','PIANO SCHOOL','TAX OFFICE','INTERNAL MED','DANCE STUDIO','SPA','OPTICAL','BBQ','SOJU HOUSE','HOSTEL','PHOTO STUDIO','COIN KARAOKE']
+    floorSigns:['치과의원','영어학원','필라테스','노래연습장','PC방','호프','피부과','수학학원','카페','스크린골프','안과','법률사무소','헤어샵','당구장','요가','부동산',
+                '한의원','스터디카페','네일아트','성형외과','복싱','피아노학원','세무사','내과','댄스학원','마사지','안경','고깃집','소주방','모텔','사진관','코인노래방']
   },
   // 시작 자리: 강남역 북쪽 강남대로. 시험용 주소 ?at=경도,위도
   start:{lon:127.0272,lat:37.5000,street:'Gangnam-daero'},

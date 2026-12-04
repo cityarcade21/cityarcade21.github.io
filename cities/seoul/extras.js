@@ -1,5 +1,6 @@
 /* 서울 전용 코드 (ENGINE_PLAN 6단계). 엔진 index.html이 city.js·map.js 다음에 읽는다. 엔진이 부르는 자리는 cities/paris/extras.js 설명 참고
    - init(X): 공원 14곳, 강남역 미디어폴(광장 C안), 지하철 출구 29곳
+   - wallMat / afterLandmarks: 한국 거리(아파트 동 번호, 업무용 유리 고층과 옥상 이름 상자, 옥상 십자가)
    - building / lmWall / landmark: 명소 모양 4곳(city.js landmarks의 shape: kuk 국기원, wave 물결 탑, hive 구멍 벽, dark 검은 유리 고층)
    - 공원·광장·명소: 2026-12-03 승인 시안 docs/mockups/seoul_park_landmarks.html (A·B·C안 + 명소 4곳)
    - 지하철 출구 (2026-12-03 승인 시안 B안: 회색 낮은 벽으로 둘러싼 열린 계단 + 세운 표지판)
@@ -99,6 +100,66 @@ function mediaInit(X){const THREE=X.THREE,M=X.MT,id=M.names.indexOf('Gangnam-dae
           const g=new THREE.Group();g.position.set(qx,0,qz);g.rotation.y=Math.atan2(dx,dz);g.add(new THREE.Mesh(bodyG,body));
           for(const f of [-1,1]){const q=new THREE.Mesh(scrG,scr[k%3]);q.position.set(0,2.75,f*.26);if(f<0)q.rotation.y=Math.PI;g.add(q)}k++;X.scene.add(g);at.push([qx,qz]);CX.solids.push([qx,qz,.45])}}}}
   window.__media=at}
+
+
+// ---------- 한국 거리 (2026-12-04 승인 시안 docs/mockups/seoul_korean_look.html) ----------
+// 건물 종류(map.js bcode): 1 아파트 → 흰 동·베란다 줄·옆벽 동 번호·옥상 테두리 단지 이름, 40m 넘는 그 밖의 건물 → 푸른 유리·옥상 회사 이름 상자,
+// 교회(3)와 중간 높이 건물 일부 → 옥상 빨간 네온 십자가. 이름은 모두 지어낸 것(실제 브랜드 아님)
+const KF='"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+const APT_NAMES=['새솔마을','푸른숲','한빛','늘봄','다온','해오름','가람','미르'],CO_NAMES=['다온타워','한결빌딩','누리파이낸스','미래센터','하늘타워','바른빌딩','새빛타워','온누리센터'];
+const APT=[],OFFICE=[],CROSS=[];let KM=null;
+const hs=b=>{const v=Math.sin(b.pts[0][0]*12.9898+b.pts[0][1]*78.233)*43758.5453;return v-Math.floor(v)};
+const krMats=X=>{if(KM)return KM;const THREE=X.THREE;let sd=11;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  const tex=(draw)=>{const [a,x]=X.cnv(256,384),[b,y]=X.cnv(256,384);y.fillStyle='#000';y.fillRect(0,0,256,384);draw(x,y);
+    const t1=new THREE.CanvasTexture(a),t2=new THREE.CanvasTexture(b);for(const t of [t1,t2]){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=X.aniso}
+    return new THREE.MeshLambertMaterial({map:t1,emissive:0xffffff,emissiveMap:t2})};   // 벽 무늬 한 장 = 가로 32m, 세로 48m (엔진 벽 좌표)
+  const apt=(wall,glass)=>tex((x,y)=>{x.fillStyle=wall;x.fillRect(0,0,256,384);
+    for(let f=0;f<16;f++){const y0=f*24;x.fillStyle=glass;x.fillRect(0,y0+6,256,13);x.fillStyle='rgba(255,255,255,.25)';x.fillRect(0,y0+6,256,3);   // 층마다 베란다 유리 띠
+      x.fillStyle='#d4d7d3';x.fillRect(0,y0+14,256,2);x.fillStyle='rgba(0,0,0,.08)';x.fillRect(0,y0+21,256,2);                                      // 난간, 슬래브
+      for(let u=0;u<4;u++){if(r()<.45){y.fillStyle=X.WARM[Math.floor(r()*X.WARM.length)];y.globalAlpha=.5+r()*.5;y.fillRect(u*64+10,y0+7,44,11);y.globalAlpha=1}}}
+    x.fillStyle=wall;for(let u=0;u<4;u++)x.fillRect(u*64,0,7,384)});                                                                                  // 세대 사이 벽
+  const off=(g0,g1)=>tex((x,y)=>{for(let f=0;f<12;f++){const y0=f*32,g=x.createLinearGradient(0,y0,0,y0+32);g.addColorStop(0,g0);g.addColorStop(1,g1);x.fillStyle=g;x.fillRect(0,y0,256,32);
+      x.fillStyle='#8ea6b8';x.fillRect(0,y0+27,256,5);
+      for(let c=0;c<21;c++){if(r()<.5){y.fillStyle=r()<.7?'#eef6ff':'#ffe7c2';y.globalAlpha=.4+r()*.5;y.fillRect(c*12+2,y0+3,9,22);y.globalAlpha=1}}}
+    x.fillStyle='rgba(190,210,230,.4)';for(let c=0;c<=21;c++)x.fillRect(c*12,0,1.5,384)});
+  KM={apt:[apt('#bfc3c0','#6f8596'),apt('#c4beb4','#72889a')],off:[off('#2e5a80','#203f5e'),off('#35668c','#244a6a'),off('#284f72','#1a3650')]};
+  CX.tiledMats=(CX.tiledMats||[]).concat(KM.apt,KM.off);return KM};
+CX.wallMat=(b,h,X)=>{if(b.lm)return null;const M=krMats(X),q=hs(b);
+  if(b.code===1){APT.push(b);return M.apt[q<.7?0:1]}
+  if(b.code===3||(h>=12&&h<=40&&q<.035))CROSS.push(b);
+  if(h>=40){OFFICE.push(b);return M.off[Math.floor(q*3)]}
+  return null};
+CX.afterLandmarks=X=>{const THREE=X.THREE;
+  const atlas=(w,h,cols,cw,ch,list,draw)=>{const [c,x]=X.cnv(w,h);list.forEach((it,i)=>{x.save();x.translate((i%cols)*cw,Math.floor(i/cols)*ch);draw(x,it,i);x.restore()});const t=new THREE.CanvasTexture(c);t.anisotropy=X.aniso;return t};
+  const cell=(g,i,cols,rows)=>{const uv=g.attributes.uv,u0=(i%cols)/cols,v1=1-Math.floor(i/cols)/rows;for(let k=0;k<uv.count;k++)uv.setXY(k,u0+(.01+uv.getX(k)*.98)/cols,v1-1/rows+(.01+uv.getY(k)*.98)/rows);return g};
+  const put=(geo,m,x,y,z,nx,nz)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.rotation.y=Math.atan2(nx,nz);X.CUR.add(o);return o};
+  // 아파트: 옆벽(짧은 면) 동 번호 = 이름 8 × 번호 101~116, 128×128칸
+  const numT=atlas(2048,1024,16,128,128,[...Array(128).keys()],(x,i)=>{x.fillStyle='#bfc3c0';x.fillRect(0,0,128,128);x.fillStyle='#2f5f9f';x.textAlign='center';x.textBaseline='middle';
+    x.font='bold 22px '+KF;x.fillText(APT_NAMES[i>>4],64,26,118);x.font='900 62px '+KF;x.fillText(String(101+(i&15)),64,82,120)});
+  const nameT=atlas(1024,256,2,512,64,APT_NAMES,(x,n)=>{x.fillStyle='#bfc3c0';x.fillRect(0,0,512,64);x.fillStyle='#2f5f9f';x.textAlign='center';x.textBaseline='middle';x.font='900 46px '+KF;x.fillText(n,256,34,490)});
+  const numM=new THREE.MeshLambertMaterial({map:numT}),nameM=new THREE.MeshLambertMaterial({map:nameT}),cnt=new Map();
+  for(const b of APT){const f=footAxis(b.pts),h=b.h;if(h<18||f.d<6||f.w<f.d*1.3)continue;
+    const key=Math.floor(f.x/220)+','+Math.floor(f.z/220);let c=cnt.get(key);if(!c){const v=Math.sin(f.x*.013+f.z*.029)*9999;c={name:Math.floor((v-Math.floor(v))*8),n:0};cnt.set(key,c)}
+    const num=c.n++%16,ux=Math.cos(f.ang),uz=Math.sin(f.ang),px=-uz,pz=ux,sz=Math.min(f.d*.75,12);
+    for(const sg of [1,-1]){if(!X.inBuilding(f.x+ux*sg*(f.w/2-1),f.z+uz*sg*(f.w/2-1),.2))continue;
+      put(cell(new THREE.PlaneGeometry(sz,sz),c.name*16+num,16,8),numM,f.x+ux*sg*(f.w/2+.12),h-sz/2-1.2,f.z+uz*sg*(f.w/2+.12),ux*sg,uz*sg)}
+    for(const sg of [1,-1]){if(!X.inBuilding(f.x+px*sg*(f.d/2-1),f.z+pz*sg*(f.d/2-1),.2))continue;const L=Math.min(f.w*.5,22);
+      put(cell(new THREE.PlaneGeometry(L,L/8),c.name,2,4),nameM,f.x+px*sg*(f.d/2+.12),h-L/16-.6,f.z+pz*sg*(f.d/2+.12),px*sg,pz*sg)}}
+  // 업무용 고층: 옥상 회사 이름 상자 (512×128칸 8개)
+  const coT=atlas(1024,512,2,512,128,CO_NAMES,(x,n)=>{x.fillStyle='#1b2633';x.fillRect(0,0,512,128);x.fillStyle='#ffffff';x.textAlign='center';x.textBaseline='middle';x.font='900 78px '+KF;x.fillText(n,256,68,480)});
+  const coM=new THREE.MeshBasicMaterial({map:coT}),boxM=new THREE.MeshLambertMaterial({color:0x1b2633});
+  for(const b of OFFICE){const f=footAxis(b.pts);if(f.w<12||!X.inBuilding(f.x,f.z,0))continue;const L=Math.min(f.w*.55,24),H=L/4,q=hs(b),k=Math.floor(q*8),px=-Math.sin(f.ang),pz=Math.cos(f.ang);
+    const bx=new THREE.Mesh(new THREE.BoxGeometry(L,H,1.2),boxM);bx.position.set(f.x,b.h+H/2+.4,f.z);bx.rotation.y=-f.ang;X.CUR.add(bx);
+    for(const sg of [1,-1])put(cell(new THREE.PlaneGeometry(L*.96,H*.9),k,2,4),coM,f.x+px*sg*.62,b.h+H/2+.4,f.z+pz*sg*.62,px*sg,pz*sg)}
+  // 옥상 빨간 네온 십자가
+  const red=new THREE.MeshBasicMaterial({color:0xff2a3a}),vG=new THREE.BoxGeometry(.5,8,.5),hG=new THREE.BoxGeometry(3.6,.5,.5),pG=new THREE.BoxGeometry(.18,1.2,.18),pM=new THREE.MeshLambertMaterial({color:0x555a60});
+  window.__kr={apt:APT.length,office:OFFICE.length,cross:0,at:[]};const cr=[];
+  for(const b of CROSS){let cx=0,cz=0;for(const p of b.pts){cx+=p[0];cz+=p[1]}cx/=b.pts.length;cz/=b.pts.length;if(!X.inBuilding(cx,cz,0))continue;cr.push([cx,cz,b.h,hs(b)*6.283]);window.__kr.at.push([Math.round(cx),Math.round(cz),Math.round(b.h)]);
+    window.__kr.cross++}
+  // 멀리서도 보이게 인스턴스로 한 번에 (묶기·먼 곳 숨기기 대상이 아님)
+  const o=new THREE.Object3D();const glow=new THREE.MeshBasicMaterial({color:0xff2a3a,transparent:true,opacity:.28,blending:THREE.AdditiveBlending,depthWrite:false}),vH=new THREE.BoxGeometry(1.6,9.2,1.6),hH=new THREE.BoxGeometry(4.8,1.6,1.6);   // 빛 번짐
+  for(const [geo,mm,y] of [[pG,pM,.6],[vG,red,5.2],[hG,red,7.2],[vH,glow,5.2],[hH,glow,7.2]]){const im=new THREE.InstancedMesh(geo,mm,cr.length);cr.forEach(([x,z,h,a],i)=>{o.position.set(x,h+y,z);o.rotation.set(0,a,0);o.updateMatrix();im.setMatrixAt(i,o.matrix)});im.frustumCulled=false;X.CUR.add(im)}
+};
 
 // ---------- 명소 모양 (city.js landmarks의 shape) ----------
 const footAxis=P=>{let best=0,ang=0;for(let i=0;i<P.length;i++){const a=P[i],c=P[(i+1)%P.length],l=Math.hypot(c[0]-a[0],c[1]-a[1]);if(l>best){best=l;ang=Math.atan2(c[1]-a[1],c[0]-a[0])}}

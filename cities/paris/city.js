@@ -18,6 +18,8 @@ window.CITY={
       fonts:['bold 21px Georgia,"Times New Roman",serif','italic bold 22px Georgia,serif','600 19px "Didot",Georgia,serif','bold 18px "Gill Sans","Trebuchet MS",sans-serif','italic 22px Georgia,serif','bold 20px "Times New Roman",serif']}},
   // 파리 전용 코드는 같은 폴더의 extras.js(개선문, 에펠탑, 파리 거리 소품, 거리 이름판)
   bestKey:'paris-best',resumeKey:'pd-resume',   // 저장 키(예전 파리판 paris/과 같게)
+  // 터널(엔진 NATURE_PLAN 12): 알마 지하차도 두 갈래. 동남↔서남, 동북↔서북. 입구 모양은 extras.js(portal:false)
+  tunnels:[{a:[2.30273775,48.86441745],b:[2.3008193,48.86415084],portal:false},{a:[2.30271217,48.86449554],b:[2.30080076,48.86421189],portal:false}],
   walkTip:'Get out with the button at the top right and walk along the Seine',
   goal:20000,
   blurb:'Real streets of central Paris, from the Arc de Triomphe to Notre-Dame, live Paris time and weather.',
