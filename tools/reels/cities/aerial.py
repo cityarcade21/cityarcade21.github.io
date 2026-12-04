@@ -23,7 +23,7 @@ SCENES=[
  dict(dir='seoul',frames=range(110,170),draw=mk('SEOUL','KOREA'),pv=[1.2]),
  dict(dir='lofoten',frames=range(60,120),draw=mk('LOFOTEN','NORWAY'),pv=[1.2]),
  dict(dir='vik',frames=range(30,90),draw=mk('VÍK','ICELAND'),pv=[1.2]),
- dict(dir='../patagonia/village',frames=range(10,70),draw=mk('PATAGONIA','ARGENTINA'),pv=[1.2]),   # 하늘에서는 마을만 보여서 길에서 본 노을과 피츠로이(2026-12-04 사용자 선택 C)
+ dict(dir='../pg_sunset/h21',frames=range(4,64),draw=mk('PATAGONIA','ARGENTINA'),pv=[1.2]),   # 하늘에서는 마을만 보여서 길에서 본 노을과 피츠로이. 마을 집이 안 보이는 국도(cities/pg_sunset.js, 2026-12-04 사용자 선택)
  dict(dir='../patagonia/wind',frames=range(0,96),draw=drive,vox=('cruise_2',0.3),pv=[0.8,2.9]),
 ]
 AMBIENT=dict(color='brown',lowpass=900,highpass=80,vol=0.35)
