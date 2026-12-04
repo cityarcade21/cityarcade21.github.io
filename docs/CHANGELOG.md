@@ -192,3 +192,5 @@
 - (번호는 배포 때) 엔진 연료 카드(시안 4 A+B): 다음 주유소 거리 "GAS 0.5 km"(fuel.units:'mi'), 휴게소 카드 기름만/기름+물(fuel.water), 기름이 떨어지면 기어가기 대신 카드 견인(fuel.tow)/걷기(기름통 사서 돌아오기, 물 한 병마다 1km 더). 엘 찰텐 연료 칸에 다음 주유소 거리
 - (번호는 배포 때) 엘 찰텐 하늘에 피츠로이(시안 5 B안): tools/nature로 잰 실제 능선을 1.8배로, 눈 덮인 봉우리, 해 질 녘 분홍·주황. 엔진 hz.ex(높이 배율)·해 질 녘 빛. cities/patagonia/terrain.js(하늘만, 3KB)
 - 사용량 줄이기(2026-12-04, 사용자 요청): 인수인계 문서를 72KB에서 8KB로 줄이고 주제별 문서(decisions, game, engine, cities/<도시>, tools)로 원문 그대로 나눔. index.html 목차 docs/CODEMAP.md, 지도·three.js 읽기 금지(.claude/settings.json), CLAUDE.md에 사용량 아끼기 규칙. 게임 코드는 바뀌지 않음
+- (0.91) 차를 피하는 사람의 비명을 줄였습니다. 소리 크기를 약 40%로, 길이를 0.35초로 줄였고, 차가 80km/h를 넘을 때만 지릅니다.
+- (0.92) 비크: 전망 자리 C안(자갈 마당·VIEWPOINT 표지판·도장 4곳 $150·VÍK EXPLORER $500·미니맵 점, 카메라는 엔진 viewpoints), 시골길 가로등 끄기, 바람 밀기를 엔진 style.windPush로. 캐시 city.js v=37·extras.js v=14

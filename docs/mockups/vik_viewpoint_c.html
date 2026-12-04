@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>비크 전망 자리 시안</title>
+<style>
+body{margin:0;background:#1b1d22;color:#e8e8ea;font:15px/1.5 -apple-system,"Noto Sans KR",sans-serif}
+h1{font-size:18px;margin:16px}
+p.lead{margin:0 16px 8px;color:#b9bcc4;font-size:14px}
+.row{display:flex;gap:16px;padding:12px 16px;flex-wrap:wrap}
+.cell{width:390px;max-width:100%}
+.cap{font-size:14px;margin:8px 2px 0;color:#cfd2d8}
+.cap b{color:#ffd23f}
+svg{display:block;border-radius:22px;background:#000;width:100%;height:auto}
+</style></head><body>
+<h1>비크 전망 자리 C안 자세히 (휴대폰 세로 390×844, 그림)</h1>
+<p class="lead">C안 = 자갈 주차장·VIEWPOINT 표지판·도장(B) + 멈추면 올라가는 카메라(A). 카메라 연출은 공통 엔진 담당(Dev아키텍트 세션)이 엔진에 넣은 뒤 만든다.</p>
+<div class="row"><div class="cell" id="f1"></div><div class="cell" id="f2"></div></div>
+<div class="row"><div class="cell" id="f3"></div><div class="cell" id="f4"></div></div>
+<script>
+const W=390,H=844;
+const R=(a,b,s)=>{let x=Math.sin(s*999.1)*43758.5;return a+(x-Math.floor(x))*(b-a)};
+function sky(hz){return `<defs><linearGradient id="sk${hz}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d7fa8"/><stop offset=".75" stop-color="#e8b8a0"/><stop offset="1" stop-color="#f6d6b0"/></linearGradient></defs>
+<rect width="${W}" height="${hz+2}" fill="url(#sk${hz})"/><circle cx="120" cy="${hz-14}" r="14" fill="#ffe2a8"/>`}
+function stacks(x,y,k){const c='#141416';return `<path d="M${x} ${y} l${6*k} ${-70*k} l${6*k} ${-14*k} l${5*k} ${18*k} l${4*k} ${66*k} Z" fill="${c}"/><path d="M${x+30*k} ${y} l${4*k} ${-46*k} l${6*k} ${-8*k} l${4*k} ${54*k} Z" fill="${c}"/><path d="M${x+52*k} ${y} l${3*k} ${-28*k} l${5*k} ${-4*k} l${3*k} ${32*k} Z" fill="${c}"/>`}
+function cliff(hz){return `<path d="M390 ${hz} L390 ${hz-150} C 360 ${hz-160}, 330 ${hz-130}, 300 ${hz-60} L280 ${hz} Z" fill="#2b2a28"/><path d="M390 ${hz-150} C 370 ${hz-170}, 345 ${hz-160}, 330 ${hz-120} L340 ${hz-118} C 352 ${hz-150}, 372 ${hz-152}, 390 ${hz-140} Z" fill="#4f6338"/>
+${[...Array(9)].map((_,i)=>`<rect x="${300+i*10}" y="${hz-120+i*4}" width="3" height="${110-i*4}" fill="#1c1b1a"/>`).join('')}`}
+function sea(hz,y1,lines){let s=`<rect x="0" y="${hz}" width="${W}" height="${y1-hz}" fill="#1f2c36"/>`;
+  for(let i=0;i<lines;i++){const y=hz+8+i*i*(y1-hz-10)/(lines*lines);s+=`<path d="M0 ${y} q 100 ${-3-i} 200 0 t 190 ${2+i}" stroke="#eef5f8" stroke-opacity="${.45+i*.08}" stroke-width="${1+i*1.4}" fill="none"/>`}return s}
+function sand(y0){let s=`<rect x="0" y="${y0}" width="${W}" height="${H-y0}" fill="#141416"/>`;for(let i=0;i<120;i++)s+=`<circle cx="${R(0,W,i)}" cy="${R(y0,H,i+.3)}" r="${R(.5,1.6,i+.6)}" fill="#3a3a3e"/>`;return s}
+function hud(extra){return `<rect x="12" y="44" width="120" height="34" rx="10" fill="#000a"/><text x="24" y="67" fill="#fff" font-size="15" font-weight="700" font-family="Arial">0 km/h</text>
+<circle cx="330" cy="100" r="48" fill="#111c" stroke="#fff6" stroke-width="2"/><circle cx="330" cy="100" r="4" fill="#ffd23f"/>${extra||''}`}
+function car(x,y,k){return `<g transform="translate(${x},${y}) scale(${k})"><path d="M-45 20 L45 20 L56 44 L-56 44 Z" fill="#1aa7d8"/><rect x="-36" y="2" width="72" height="24" rx="8" fill="#22b6e8"/><rect x="-28" y="6" width="56" height="12" rx="4" fill="#1b2430"/><rect x="-50" y="34" width="22" height="6" rx="2" fill="#e33"/><rect x="28" y="34" width="22" height="6" rx="2" fill="#e33"/></g>`}
+function tag(x,y,t,c,w){return `<rect x="${x}" y="${y}" width="${w}" height="30" rx="15" fill="#000b" stroke="${c}88"/><text x="${x+w/2}" y="${y+20}" text-anchor="middle" fill="${c}" font-size="13" font-weight="800" font-family="Arial">${t}</text>`}
+function frame(id,svg,cap){document.getElementById(id).innerHTML=`<svg viewBox="0 0 ${W} ${H}">${svg}</svg><div class="cap">${cap}</div>`}
+function post(x,y,k){return `<rect x="${x-2*k}" y="${y-60*k}" width="${4*k}" height="${60*k}" fill="#777"/><rect x="${x-34*k}" y="${y-84*k}" width="${68*k}" height="${26*k}" fill="#f7f7f2" stroke="#111" stroke-width="${2*k}"/><text x="${x}" y="${y-66*k}" text-anchor="middle" font-size="${11*k}" font-weight="800" font-family="Arial" fill="#111">VIEWPOINT</text>`}
+
+
+// 1. 다가갈 때
+{const hz=372;let s=sky(hz)+sea(hz,440,4)+stacks(170,hz+3,.8)+cliff(hz+20)+sand(440);
+ s+=`<polygon points="150,${H} 240,${H} 205,470 185,470" fill="#2e2c34"/><polygon points="120,560 280,560 250,470 140,470" fill="#4a4a4c"/>`+post(285,500,.9)+car(195,730,1.4)+hud(tag(95,130,'VIEWPOINT · 120 m','#ffd23f',200));
+ frame('f1',s,'<b>1. 다가갈 때</b>: 길 끝 자갈 주차장과 흰 VIEWPOINT 표지판이 보이고, 120m 안에 들어오면 위에 "VIEWPOINT · 거리"가 떠요(미니맵에도 노란 망원경 표시).')}
+// 2. 멈추면 도장
+{const hz=372;let s=sky(hz)+sea(hz,440,4)+stacks(170,hz+3,.8)+cliff(hz+20)+sand(440);
+ s+=`<polygon points="40,${H} 350,${H} 300,560 90,560" fill="#4a4a4c"/>`+post(320,560,1.2)+car(195,700,1.4)+hud();
+ s+=`<circle cx="195" cy="250" r="34" fill="none" stroke="#fff3" stroke-width="6"/><path d="M195 216 A34 34 0 1 1 161 250" fill="none" stroke="#8dffbe" stroke-width="6" stroke-linecap="round"/><text x="195" y="256" text-anchor="middle" fill="#fff" font-size="15" font-weight="800" font-family="Arial">2s</text>`;
+ s+=`<rect x="70" y="300" width="250" height="78" rx="16" fill="#000c" stroke="#8dffbe88"/><text x="195" y="330" text-anchor="middle" fill="#8dffbe" font-size="15" font-weight="900" font-family="Arial">STAMP 1 / 4 · +$150</text><text x="195" y="356" text-anchor="middle" fill="#e8e8e8" font-size="13" font-family="Arial">REYNISFJARA</text>`;
+ frame('f2',s,'<b>2. 멈추면 도장</b>: 주차장 안에서 2초 멈추면(동그라미가 차요) 도장 1개와 $150. 같은 곳은 한 번만 돈을 줘요(여행 저장에 남음).')}
+// 3. 카메라가 올라감
+{const hz=300;let s=sky(hz)+`<path d="M0 ${hz} L0 ${hz-10} C 80 ${hz-16}, 160 ${hz-8}, 240 ${hz-6} L240 ${hz} Z" fill="#8a96a8"/>`+sea(hz,520,6)+stacks(150,hz+4,1.2)+cliff(hz+30)+sand(520);
+ s+=car(195,700,.9)+hud(tag(70,130,'REYNISFJARA · VIEWPOINT','#ffd23f',250)+`<text x="195" y="800" text-anchor="middle" fill="#fff" font-size="13" font-family="Arial" opacity=".85">Drive off any time to continue</text>`);
+ frame('f3',s,'<b>3. 카메라가 올라감</b>: 도장 뒤 카메라가 3초 동안 15m쯤 올라가며 바다 쪽으로 돌아요. 가만히 있으면 천천히 좌우로 둘러보고, 가속하면 바로 평소 카메라로. 밤에 오로라가 있으면 북쪽 하늘을 먼저 비춰요.')}
+// 4. 전망 자리 4곳
+{let s=`<rect width="${W}" height="${H}" fill="#1a1d24"/><path d="M0 560 C 80 548, 150 600, 200 620 S 300 560, 390 540 L390 ${H} L0 ${H} Z" fill="#1f2c36"/><path d="M0 560 C 80 548, 150 600, 200 620 S 300 560, 390 540" stroke="#eef5f8" stroke-opacity=".5" stroke-width="2" fill="none"/>
+<path d="M140 120 C 150 260, 170 400, 175 600" stroke="#5a5270" stroke-width="5" fill="none"/><path d="M140 120 C 220 200, 250 360, 260 470 S 330 500, 390 500" stroke="#5a5270" stroke-width="7" fill="none"/>
+<path d="M175 600 l-6 -60 l20 0 z" fill="#2b2a28"/><circle cx="170" cy="660" r="5" fill="#000"/><circle cx="182" cy="672" r="4" fill="#000"/>`;
+ const vp=[[175,598,'1 REYNISFJARA','beach & sea stacks'],[280,540,'2 BLACK BEACH','Vík shore'],[285,455,'3 CHURCH HILL','town & sea'],[140,125,'4 RING ROAD 215','valley & cliffs']];
+ for(const [x,y,t,d] of vp){const L=x>250,tx=L?x-16:x+16,an=L?"end":"start";s+=`<circle cx="${x}" cy="${y}" r="11" fill="#ffd23f"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" font-weight="900" font-family="Arial" fill="#111">${t[0]}</text><text x="${tx}" y="${y-4}" text-anchor="${an}" fill="#ffd23f" font-size="12" font-weight="800" font-family="Arial">${t.slice(2)}</text><text x="${tx}" y="${y+11}" text-anchor="${an}" fill="#cfd2d8" font-size="11" font-family="Arial">${d}</text>`}
+ s+=tag(105,40,'VIEWPOINTS 1 / 4','#8dffbe',180);
+ frame('f4',s,'<b>4. 전망 자리 4곳</b>: 레이니스퍄라 해변(215번 끝), 비크 검은 해변, 교회 언덕, 215번 갈림길 언덕. 미니맵에 노란 점으로 보이고, 4곳을 다 모으면 "VÍK EXPLORER" 한 번 더 보너스.<br>걸리는 점: 교회 언덕·갈림길 언덕은 길이 평평해서 "높은 곳"이라기보다 카메라가 올라가 높은 느낌을 내는 방식이에요.')}
+</script></body></html>

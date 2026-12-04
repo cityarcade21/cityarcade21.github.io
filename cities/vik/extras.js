@@ -213,6 +213,7 @@ const WD={t:0,warnCD:4};
 const windMS=()=>{const w=XA&&XA.ENV.wind;return w?w.s/3.6:null};   // 엔진 바람은 km/h 객체 {s,d,g}(엘 찰텐 세션과 같은 꼴). 비크는 m/s로 보여 준다
 function windStep(dt,TK){const E=XA.ENV,p=TK.player;WD.t+=dt;const w=windMS();if(w==null||TK.onFoot)return;
   if(w>=15){WD.warnCD-=dt;if(WD.warnCD<=0){WD.warnCD=90;bannerShow('STRONG WIND '+Math.round(w)+' m/s','The car drifts sideways · hold the wheel',6,'warn')}}
+  return;   // 미는 것은 엔진 표준 style.windPush(2026-12-04 사용자 선택, 엘 찰텐과 같은 돌풍 모델). 아래는 예전 비크 방식(안 씀)
   if(w<12)return;const sp=Math.hypot(p.vx,p.vz);if(sp<3)return;
   const wa=(E.wind.d||0)*D2R,tx=-Math.sin(wa),tz=Math.cos(wa),g=.65+.35*Math.sin(WD.t*.9)+.25*Math.sin(WD.t*2.3+1);   // 돌풍
   const fx=Math.sin(p.h),fz=Math.cos(p.h),dot=tx*fx+tz*fz,lx=tx-dot*fx,lz=tz-dot*fz,acc=Math.min(1.6,(w-11)*.11)*Math.max(0,g)*Math.min(1,sp/12);
@@ -228,7 +229,9 @@ CX.signs=[];
 function signsInit(X){const THREE=X.THREE;
   for(const [lo,la,deg,lines] of SIGNS){const [ax,az]=X.LL(lo,la);let best=null,bd=1e9;for(const s of SAMPLES){const d=(s[0]-ax)**2+(s[1]-az)**2;if(d<bd){bd=d;best=s}}if(!best)continue;
     const bx=Math.sin(deg*D2R),bz=-Math.cos(deg*D2R),sg=best[2]*bx+best[3]*bz>=0?1:-1,fx=best[2]*sg,fz=best[3]*sg,rx=-fz,rz=fx,off=best[4]+2.4;
-    const x=best[0]+rx*off,z=best[1]+rz*off;
+    const x=best[0]+rx*off,z=best[1]+rz*off;signAt(X,x,z,fx,fz,lines);CX.signs.push({x:Math.round(x),z:Math.round(z),text:lines.join(' / '),rx:best[0],rz:best[1],fx,fz})}}
+// 흰 판 표지판 하나: (x,z)에 세우고 앞면이 (-fx,-fz) 쪽(다가오는 운전자)을 본다
+function signAt(X,x,z,fx,fz,lines){const THREE=X.THREE;{
     const [c,g]=X.cnv(512,lines.length>1?256:160),H=c.height;g.fillStyle='#f7f7f2';g.fillRect(0,0,512,H);g.strokeStyle='#111';g.lineWidth=10;g.strokeRect(12,12,488,H-24);
     g.fillStyle='#111';g.textAlign='center';g.textBaseline='middle';
     lines.forEach((t,i)=>{const big=i===0;g.font=(big?'bold 64px':'bold 52px')+' Arial,sans-serif';g.fillText(t,256,lines.length>1?(i?175:82):H/2,460)});
@@ -237,7 +240,38 @@ function signsInit(X){const THREE=X.THREE;
     const back=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshLambertMaterial({color:0x6a6e72}));back.rotation.y=Math.PI;back.position.z=-.02;
     const grp=new THREE.Group();grp.add(board,back);const pg=new THREE.CylinderGeometry(.05,.05,2.2+h,8),pm=new THREE.MeshLambertMaterial({color:0x8a8e92});
     for(const px of [-w*.35,w*.35]){const po=new THREE.Mesh(pg,pm);po.position.set(px,-(2.2+h)/2+h/2,-.05);grp.add(po)}
-    board.position.y=0;grp.position.set(x,2.2+h/2,z);grp.rotation.y=Math.atan2(-fx,-fz);X.scene.add(grp);CX.signs.push({x:Math.round(x),z:Math.round(z),text:lines.join(' / '),rx:best[0],rz:best[1],fx,fz})}}
+    board.position.y=0;grp.position.set(x,2.2+h/2,z);grp.rotation.y=Math.atan2(-fx,-fz);X.scene.add(grp)}}
+
+// ---------- 전망 자리 C안 (2026-12-04 사용자 승인, 시안 docs/mockups/vik_viewpoint_c.html) ----------
+// 카메라는 엔진(city.js viewpoints, NATURE_PLAN 11). 여기서는 자갈 주차장·VIEWPOINT 표지판·120m 알림·2초 세기·도장($150, 한 곳 한 번)·4곳 보너스($500)·미니맵 노란 점
+const VPKEY='vik-viewpoints',VPG={got:new Set(),pts:[],told:0};
+try{for(const n of JSON.parse(localStorage.getItem(VPKEY)||'[]'))VPG.got.add(n)}catch(e){}
+function vpInit(X){const THREE=X.THREE,[gc,gx]=X.cnv(128,128);gx.fillStyle='#77736a';gx.fillRect(0,0,128,128);
+  for(let i=0;i<2500;i++){const r=Math.random();gx.fillStyle=r<.4?'rgba(40,36,30,.35)':r<.75?'rgba(210,205,195,.3)':'rgba(120,115,105,.5)';gx.fillRect(Math.random()*128,Math.random()*128,1+Math.random()*2,1+Math.random()*2)}
+  const gt=new THREE.CanvasTexture(gc);gt.wrapS=gt.wrapT=THREE.RepeatWrapping;const gm=new THREE.MeshLambertMaterial({map:gt,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+  for(const v of (window.CITY.viewpoints||[])){const [x,z]=X.LL(v.lon,v.lat);let best=null,bd=1e9,cx=0,cz=0,cn=0;
+    for(const s of SAMPLES){const d=(s[0]-x)**2+(s[1]-z)**2;if(d<bd){bd=d;best=s}if(d<30*30){cx+=s[0];cz+=s[1];cn++}}if(!best)continue;
+    let fx=best[2],fz=best[3];if(cn){cx/=cn;cz/=cn;if((x-cx)*fx+(z-cz)*fz<0){fx=-fx;fz=-fz}}   // 다가오는 방향(막다른 길이면 끝 쪽)
+    const rx=-fz,rz=fx,W=best[4];
+    // 자갈 주차장: 길 오른쪽에 붙은 둥근 마당(반지름 12m)
+    const px=best[0]+rx*(W+9),pz=best[1]+rz*(W+9),pos=[],uv=[],n=24;
+    for(let k=0;k<n;k++){const a0=k/n*6.283,a1=(k+1)/n*6.283;for(const q of [[px,pz],[px+Math.cos(a1)*12,pz+Math.sin(a1)*12],[px+Math.cos(a0)*12,pz+Math.sin(a0)*12]]){pos.push(q[0],.01,q[1]);uv.push(q[0]/6,q[1]/6)}}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();
+    const m=new THREE.Mesh(g,gm);m.renderOrder=1;X.scene.add(m);
+    signAt(X,px+rx*7+fx*4,pz+rz*7+fz*4,fx,fz,['VIEWPOINT',v.n]);
+    VPG.pts.push({n:v.n,x,z,r:v.r||30,px,pz})}
+  CX.vps=VPG.pts.length}
+CX.viewpoint=(vp,T)=>{if(VPG.got.has(vp.n))return;VPG.got.add(vp.n);try{localStorage.setItem(VPKEY,JSON.stringify([...VPG.got]))}catch(e){}
+  const k=VPG.got.size,N=VPG.pts.length;T.cash+=150;T.sfx&&T.sfx('cash');T.toast(vp.n+' · STAMP '+k+' / '+N,'+$150 · Drive off any time to continue');
+  if(k>=N)setTimeout(()=>{T.cash+=500;T.toast('VÍK EXPLORER','All '+N+' viewpoints · +$500')},3500)};
+function vpStep(TK){if(TK.onFoot||!VPG.pts.length)return;const p=TK.player,vp=window.__vp;let best=null,bd=1e9;
+  for(const v of VPG.pts){const d=Math.hypot(p.x-v.x,p.z-v.z);if(d<bd){bd=d;best=v}}
+  if(!best||bd>120||(vp&&vp.on))return;
+  if(bd>best.r)bannerShow('VIEWPOINT · '+Math.round(bd)+' m',VPG.got.has(best.n)?best.n+' · stamp collected':best.n,.3);
+  else{const t=vp?vp.t:0;bannerShow(t>0?'Hold still · '+Math.max(0,2-t).toFixed(1)+'s':'Stop here to look',best.n,.3)}}
+CX.mini=(ctx,P2,C,act)=>{ctx.font='900 13px Arial,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  VPG.pts.forEach((v,i)=>{const [x,y]=P2(v.x,v.z);if(Math.hypot(x-C,y-C)>C-12)return;const g=VPG.got.has(v.n);
+    ctx.fillStyle=g?'#8dffbe':'#ffd23f';ctx.strokeStyle='#111';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,10,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#111';ctx.fillText(g?'✓':String(i+1),x,y+.5)})};
 
 // ---------- 화면 위 알림 칸(양 떼, 센 바람) ----------
 let BN=null;
@@ -249,10 +283,19 @@ function bannerInit(){const st=document.createElement('style');st.textContent=`
 function bannerShow(a,b,t,cls){if(!BN)return;const html=a+(b?'<small>'+b+'</small>':'');if(BN.html!==html){BN.html=html;BN.innerHTML=html}BN.className=cls||'';BN.t=Math.max(BN.t,t);BN.style.opacity=1}
 function bannerStep(dt){if(!BN||BN.t<=0)return;BN.t-=dt;if(BN.t<=0)BN.style.opacity=0}
 
+// ---------- 시골길 가로등 끄기: 엔진 가로등(기둥·등·빛 웅덩이 InstancedMesh) 가운데 마을 밖 것은 크기 0으로 (엔진은 그대로) ----------
+function ruralLamps(X){const THREE=X.THREE,M=new THREE.Matrix4(),P=new THREE.Vector3(),Z=new THREE.Matrix4().makeScale(0,0,0);let off=0,keep=0;
+  const isLamp=m=>{const c=m.material&&m.material.color&&m.material.color.getHex();return c===0x2c2635&&m.geometry.type==='CylinderGeometry'||c===0xffe2b8||c===0xff9a5c&&m.material.blending===THREE.AdditiveBlending};
+  X.scene.traverse(m=>{if(!m.isInstancedMesh||!isLamp(m))return;
+    for(let i=0;i<m.count;i++){m.getMatrixAt(i,M);P.setFromMatrixPosition(M);if(Math.hypot(P.x,P.z)>TOWN_R+60){m.setMatrixAt(i,Z);off++}else keep++}
+    m.instanceMatrix.needsUpdate=true});
+  CX.lamps={off,keep}}
+
 // ---------- 엔진이 부르는 자리 ----------
 CX.init=X=>{XA=X;const THREE=X.THREE;
   if(X.GROUND.walk)X.GROUND.walk.visible=false;   // 보도 바닥 대신 땅 그물
-  CX.terrainMat=X.ground.mat;seaInit(X);SAMPLES=roadSamples(X);polesInit(X);signsInit(X);sheepInit(X);bannerInit();
+  ruralLamps(X);
+  CX.terrainMat=X.ground.mat;seaInit(X);SAMPLES=roadSamples(X);polesInit(X);signsInit(X);vpInit(X);sheepInit(X);bannerInit();
   // 교회 둔덕: 가운데는 평평하고 가장자리로 부드럽게 내려간다(길 쪽은 길 2m 앞에서 끝)
   for(const c of CX.churches){const M=c.mound,pos=[],col=[],idx=[],NR=8,NA=40,cc=new THREE.Color('#4f6338');
     for(let r=0;r<=NR;r++)for(let a=0;a<NA;a++){const an=a/NA*Math.PI*2,dx=Math.cos(an),dz=Math.sin(an);let R=M.r+r/NR*9;
@@ -265,7 +308,7 @@ CX.init=X=>{XA=X;const THREE=X.THREE;
   // 교회 밤 불빛
   for(const c of CX.churches){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:X.texGlow,color:0xffd9a0,transparent:true,opacity:.35,depthWrite:false}));sp.position.set(c.x,c.y+5,c.z);sp.scale.set(22,16,1);X.scene.add(sp);c.glow=sp}
   window.__vik={get kp(){return AUR.kp},get aurora(){return AUR.level},get sheep(){return {state:SH.state,n:SH.flock?SH.flock.count:0,hit:SH.hit,field:CX.fieldSheep,at:SH.state==='cross'?[Math.round(SH.cx),Math.round(SH.cz)]:null}},get wind(){return {w:windMS(),dir:X.ENV.wind&&X.ENV.wind.d,push:WD.push||0}},
-    poles:()=>CX.poles,signs:()=>CX.signs,stacks:()=>CX.stacks,churches:()=>CX.churches.map(c=>({id:c.id,x:Math.round(c.x),z:Math.round(c.z),y:+c.y.toFixed(1)})),sun:h=>sunAt(h??X.localHour()),skyHour:h=>X.skyHour(h),tH,spawnSheep:()=>{SH.cd=0;SH.state='wait'},seeSign:i=>{const g=CX.signs[i];WARP=[g.rx-g.fx*30,g.rz-g.fz*30,Math.PI-Math.atan2(g.fx,g.fz)]},warp:(lo,la,deg)=>{const [x,z]=X.LL(lo,la);WARP=[x,z,(deg||0)*D2R]}}};   // warp: 시험용(차를 경위도로 옮김, 방향 도: 0 북 90 동)
+    poles:()=>CX.poles,signs:()=>CX.signs,lamps:()=>CX.lamps,viewpoints:()=>VPG.pts.map(v=>({n:v.n,x:Math.round(v.x),z:Math.round(v.z),got:VPG.got.has(v.n)})),stacks:()=>CX.stacks,churches:()=>CX.churches.map(c=>({id:c.id,x:Math.round(c.x),z:Math.round(c.z),y:+c.y.toFixed(1)})),sun:h=>sunAt(h??X.localHour()),skyHour:h=>X.skyHour(h),tH,spawnSheep:()=>{SH.cd=0;SH.state='wait'},seeSign:i=>{const g=CX.signs[i];WARP=[g.rx-g.fx*30,g.rz-g.fz*30,Math.PI-Math.atan2(g.fx,g.fz)]},warp:(lo,la,deg)=>{const [x,z]=X.LL(lo,la);WARP=[x,z,(deg||0)*D2R]}}};   // warp: 시험용(차를 경위도로 옮김, 방향 도: 0 북 90 동)
 // 집 재질은 건물보다 먼저 있어야 한다: 엔진은 건물을 init보다 먼저 만든다 → 첫 building 호출 때 만든다
 const _b=CX.building;CX.building=(b,X)=>{if(!HB){XA=XA||X;const m=houseMats(X);HB={w:{p:[],n:[],c:[],u:[]},r:{p:[],n:[],c:[],u:[]},m};CX.tiledMats=[m.wall];
   CX.bigMats=[X.windowMat('#d8d8d2',X.WARM,.35,41),X.windowMat('#b9bdbf',X.WARM,.3,42),X.windowMat('#e8e4da',X.MIX,.32,43)];CX.flatRoof=new X.THREE.MeshLambertMaterial({color:0x3a3e44});CX.tiledMats.push(...CX.bigMats)}
@@ -275,7 +318,7 @@ CX.afterLandmarks=X=>{if(!HB)return;const THREE=X.THREE;
     g.computeBoundingSphere();const hm=new THREE.Mesh(g,m);hm.renderOrder=1;X.scene.add(hm)}   // renderOrder 1: 엔진 묶기(색 정보를 버림)에서 빼기
   CX.houses=HB.w.p.length/18|0};
 let WARP=null;
-CX.tick=(dt,TK)=>{if(WARP){TK.warp(WARP[0],WARP[1],Math.PI-WARP[2]);WARP=null}sheepStep(dt,TK);windStep(dt,TK);bannerStep(dt);
+CX.tick=(dt,TK)=>{if(WARP){TK.warp(WARP[0],WARP[1],Math.PI-WARP[2]);WARP=null}sheepStep(dt,TK);windStep(dt,TK);vpStep(TK);bannerStep(dt);
   const n=XA.ENV.last?1-XA.ENV.last.day:0;for(const c of CX.churches)if(c.glow)c.glow.material.opacity=.4*n};
 return CX;
 })();
