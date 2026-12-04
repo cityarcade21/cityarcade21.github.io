@@ -1061,7 +1061,11 @@ function tileCtx(K,TB,TV){const [ti,tj]=K.split(',').map(Number),E=EDGES.filter(
 function* genGround(TC){const scene=TC.G;CUR=TC.G;CURK=TC.K;try{
 {
   // 보도 (그리는 범위 전체)
-  const W=flatBuf();const TR=TC.TR;flatQuad(W,[TR.x0,TR.z0],[TR.x1,TR.z0],[TR.x1,TR.z1],[TR.x0,TR.z1],0,6);flatMesh(W,GROUND.walk=shared(TC,'walk',()=>GROUND_MIX?groundMix():new THREE.MeshLambertMaterial({map:walkTex,side:THREE.DoubleSide})),3);
+  const W=flatBuf();const TR=TC.TR;
+  {// 바닥을 600m 칸으로 잘게 나눈다(2026-12-04): 수 km짜리 삼각형 2개로 그리면 큰 지도(밸리 21km)에서 2cm 위의 차도·차선과 깊이 계산이 뒤섞여 차도가 구간째 사라져 보였다
+    const nx=Math.max(1,Math.ceil((TR.x1-TR.x0)/600)),nz=Math.max(1,Math.ceil((TR.z1-TR.z0)/600)),gx=i=>i===nx?TR.x1:TR.x0+(TR.x1-TR.x0)*i/nx,gz=j=>j===nz?TR.z1:TR.z0+(TR.z1-TR.z0)*j/nz;
+    for(let i=0;i<nx;i++)for(let j=0;j<nz;j++)flatQuad(W,[gx(i),gz(j)],[gx(i+1),gz(j)],[gx(i+1),gz(j+1)],[gx(i),gz(j+1)],0,6)}
+  flatMesh(W,GROUND.walk=shared(TC,'walk',()=>GROUND_MIX?groundMix():new THREE.MeshLambertMaterial({map:walkTex,side:THREE.DoubleSide})),3);
   // 공원 잔디, 칸 녹지(TC.V: 0.1m 좌표 다각형)
   const G=flatBuf();if(!TC.K)fillPoly(G,PARKPOLY,.01,10);
   for(const f of TC.V){const P=[];for(let i=0;i<f.length;i+=2)P.push([f[i]/10,f[i+1]/10]);let tri;try{tri=THREE.ShapeUtils.triangulateShape(P.map(q=>new THREE.Vector2(q[0],q[1])),[])}catch(e){continue}for(const t of tri)flatTri(G,P[t[0]],P[t[1]],P[t[2]],.01,10)}
