@@ -11,3 +11,5 @@
 - map.js `gravel`(자갈길), terrain.js `CITY_TERRAIN`(땅 그물, `hz` 하늘 먼 산). 도구 tools/nature/build_nature.py
 - 하늘 연결은 `CX.env(k,h)` 하나(`CX.skyTweak`은 없앰). 도시 쪽: `XAPI.sunAt`·`skyHour`·`ground`·`fuel`·`tunnels`, `TICK.ENV.gust`·`kp`·`aurora`
 - 옮긴 것(화면 전후 비교로 같음 확인): 엘 찰텐 해·바람·자갈·연료·별, 비크 해·오로라·땅, 파리 알마 터널, 로포텐 skyTweak. 로포텐의 자기 오로라·map.js terrain은 아직 로포텐 코드(로포텐 세션이 옮기면 됨)
+- 2026-12-04 사용자 승인 시안(docs/mockups/nature_requests.html) 적용: 바닥 섞기 `style.ground:'desert'`(모래 물결+흙·덤불 무작위 얼룩, `groundMix:{a,b,scale}`), 연료 카드(다음 주유소 거리 `fuel.units:'mi'`·`X.fuel.nextText()`, 휴게소 물 `fuel.water:{n,price}`, 떨어지면 견인 `fuel.tow`/걷기 기름통 `fuel.can`, 시험 `window.__fc`), 하늘 산 높이 배율 `hz.ex`·해 질 녘 봉우리 빛(엘 찰텐 terrain.js 하늘만)
+- 도시별 미션 `missions:{use:[...],add:{키:{base,tag,name,short,active,color,cargo,places,pick,done,pay,say}}}`, 미션 거리 배율 `style.jobDist`, 시험 `window.__mission`, 오로라 시험 `?aurora=1/0`
