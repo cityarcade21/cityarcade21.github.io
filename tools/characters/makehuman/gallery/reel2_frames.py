@@ -133,6 +133,20 @@ def scene_slow3():  # 3초, 천천히(2026-12-04 사용자: 천천히 움직여�
     return keys, hits, quiet, 90
 
 
+def scene_mid5():  # 5초, 중간 속도(2026-12-04 사용자: 너무 느리진 않게): 잽·크로스, 호흡, 훅, 잽·크로스. 뻗기 3~6장·복귀 9~15장
+    G = GUARD
+    keys = [(0, G, 'io'), (8, G, 'io'),
+            (14, JAB, 'out'), (16, JAB, 'lin'), (26, G, 'io'), (30, G, 'io'),
+            (35, CROSS, 'out'), (38, CROSS, 'lin'), (50, G, 'io'),
+            (60, G, 'io'), (64, HOOK_PRE, 'io'),
+            (70, HOOK, 'out'), (73, HOOK, 'lin'), (88, G, 'io'), (96, G, 'io'),
+            (102, JAB, 'out'), (104, JAB, 'lin'), (113, G, 'io'), (117, G, 'io'),
+            (122, CROSS, 'out'), (125, CROSS, 'lin'), (138, G, 'io'), (149, G, 'io')]
+    hits = [(16, 2), (37, 4), (72, 7), (104, 2), (124, 5)]
+    quiet = [(8, 28), (30, 52), (60, 90), (96, 115), (117, 140)]
+    return keys, hits, quiet, 150
+
+
 def scene_keys():  # 열쇠 자세만 한 장씩 (확인용, 늦게 출발·들썩임 없음)
     LAG[:] = 0
     ks = [GUARD, JAB, CROSS, HOOK_PRE, HOOK]
