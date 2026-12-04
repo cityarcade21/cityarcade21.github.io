@@ -3160,9 +3160,11 @@ function placeTraffic(t,first){
   t.x=t.lx;t.z=t.lz;t.h=t.lh;t.vx=t.vz=0;t.v=t.cruise*.6;
 }
 const TRAFFIC_TYPES=['sedan','hatch','suv','suv','pickup','coupe','cyber','golf'];   // cyber: 사이버트럭 닮은 차(2026-12-03 사용자 요청)
+const TAPI={THREE,scene,makeCar,body,placeTraffic,traffic,rf};   // CX.spawnTraffic(TAPI)에 넘기는 도구. 만든 차는 body(g,parts)로 만들고 half·k·cruise·v·stop을 채운다
 function spawnTraffic(){
   if(BUS&&traffic.filter(o=>o.bus).length<(BUS.n||3)&&Math.random()<.2){   // 2층버스: 도시마다 3대까지
     const c=makeBig('bus',()=>buildBus(BUS)),t=body(c.g,c.parts);t.bus=1;t.half=4.6;t.k=Math.floor(Math.random()*6);t.cruise=rf(7,10);t.v=t.cruise;t.stop=0;placeTraffic(t,true);traffic.push(t);return}
+  if(CX.spawnTraffic&&CX.spawnTraffic(TAPI))return;   // 도시 전용 교통 차량(방콕 툭툭·두 색 택시·오토바이 무리). true면 기본 차를 만들지 않는다. docs/engine.md 도시 훅
   const taxi=Math.random()<.42;let type=taxi?'sedan':pick(TRAFFIC_TYPES,Math.random);
   if(type==='cyber'&&(Math.random()<.6||traffic.some(o=>o.cyber)))type='suv';   // 사이버트럭은 드물게, 한 번에 한 대만(2026-12-04 사용자 요청)
   const c=type==='cyber'?makeBig('cyber',buildCyber):makeCar(taxi?0xf6c21c:type==='golf'?0xf4f1ea:pick(TRAFFIC_COLORS,Math.random),'traffic',type);
@@ -3170,7 +3172,7 @@ function spawnTraffic(){
   const t=body(c.g,c.parts);t.k=Math.floor(Math.random()*6);t.cruise=rf(9,14);t.v=t.cruise;t.stop=0;if(type==='cyber'){t.half=1.6;t.cyber=1}
   placeTraffic(t,true);traffic.push(t);
 }
-function trafficLogical(t){const e=t.e,p=edgeAt(e,t.dir>0?t.s:e.len-t.s),fx=p.dx*t.dir,fz=p.dz*t.dir,o=laneOff(e,t.k);
+function trafficLogical(t){const e=t.e,p=edgeAt(e,t.dir>0?t.s:e.len-t.s),fx=p.dx*t.dir,fz=p.dz*t.dir,o=laneOff(e,t.k)+(t.lo||0);   // t.lo: 차선 안 좌우 비킴(방콕 오토바이 무리, ±0.8m 안쪽)
   t.lx=p.x-fz*o;t.lz=p.z+fx*o;t.lh=Math.atan2(fx,fz);t.fx=fx;t.fz=fz}
 function updateTraffic(t,dt){
   const Dx=t.fx,Dz=t.fz,racer=t.kind==='racer';let target=t.cruise,block=false;

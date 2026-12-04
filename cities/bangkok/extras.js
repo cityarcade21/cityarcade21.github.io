@@ -154,6 +154,64 @@ CX.tick=dt=>{if(!path)return;dt=Math.min(dt,.1);
     t.s+=t.dir*t.v*dt;
     if((t.dir>0&&t.s-80>path.L)||(t.dir<0&&t.s+80<0)){t.state='wait';t.t=25+Math.random()*35}
     place(t)}};
+
+// 교통 차량(엔진 훅 CX.spawnTraffic, docs/engine.md): 툭툭, 위아래 두 색 택시, 오토바이 무리, 나머지는 보통 차. 통행은 오른쪽(엔진 그대로)
+const TAXI2=[[0xf6c21c,0x2aa35a],[0xf6c21c,0x2aa35a],[0xe8452c,0x2f5fbf],[0xff5fa8,0xff5fa8],[0xff8a1a,0xff8a1a],[0x3b7fd6,0x3b7fd6]];   // [아래, 위]. 노랑·초록이 가장 흔하다
+const CAR_COLS=[0xf4f1ea,0xd7d2c8,0x3a3f55,0x8a9099,0x1d1f24,0xb8bec6,0x7a1f2b];
+const TUK_COLS=[[0x1f5fbf,0xf2c230],[0x2aa35a,0xf4f1ea],[0xd7262e,0xf2c230],[0x101014,0xff5fa8],[0x0aa5b8,0xf4f1ea]];   // [지붕, 몸통 띠]
+const SHIRTS=[0xff7a1a,0xff7a1a,0xf4f1ea,0x2a6fb0,0x14945a,0x3a3f55,0xe83e8c,0xf2c230];   // 주황 조끼는 오토바이 택시
+let VM=null;
+const vMats=T=>{if(VM)return VM;const L=(c,e)=>new T.MeshLambertMaterial({color:c,emissive:e||0});
+  VM={dark:L(0x1b1c20),seat:L(0x5a2a2a),metal:L(0x8d9096),tire:L(0x111114),skin:L(0xc98b62),head:new T.MeshBasicMaterial({color:0xfff4c8}),tail:new T.MeshBasicMaterial({color:0xff2a3a}),col:{}};
+  VM.c=c=>VM.col[c]||(VM.col[c]=L(c,new T.Color(c).multiplyScalar(.12)));
+  VM.wheel=new T.CylinderGeometry(.3,.3,.18,10).rotateZ(Math.PI/2);VM.bwheel=new T.CylinderGeometry(.32,.32,.1,10).rotateZ(Math.PI/2);return VM};
+const bx=(T,par,w,h,d,m,x,y,z)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);par.add(o);return o};
+// 툭툭: 앞바퀴 하나, 뒷바퀴 둘, 천 지붕, 뒤 의자. 앞이 +z
+function makeTuk(A){const T=A.THREE,M=vMats(T),[rc,bc]=TUK_COLS[Math.floor(Math.random()*TUK_COLS.length)];
+  const g=new T.Group(),inner=new T.Group();g.add(inner);
+  bx(T,inner,1.3,.28,2.7,M.c(bc),0,.5,-.1);                     // 바닥
+  bx(T,inner,.62,.95,.55,M.c(rc),0,.9,1.05);                    // 앞 덮개
+  bx(T,inner,1.32,.5,.9,M.c(rc),0,.9,-1.0);                     // 뒤 몸통
+  bx(T,inner,1.2,.12,.6,M.seat,0,.98,-.9);bx(T,inner,1.2,.6,.12,M.seat,0,1.3,-1.25);   // 뒤 의자
+  bx(T,inner,.5,.1,.45,M.seat,0,1.0,.25);                        // 운전석
+  bx(T,inner,1.5,.14,2.5,M.c(rc),0,1.95,-.15);                  // 지붕
+  bx(T,inner,1.52,.1,2.52,M.c(bc),0,1.85,-.15);                 // 지붕 띠
+  for(const [x,z] of [[-.6,.85],[.6,.85],[-.6,-1.25],[.6,-1.25]])bx(T,inner,.06,1.0,.06,M.metal,x,1.35,z);
+  bx(T,inner,.9,.55,.05,M.dark,0,1.55,.85);                     // 앞 유리 틀
+  bx(T,inner,.22,.14,.06,M.head,0,1.15,1.34);
+  for(const x of [-.55,.55])bx(T,inner,.16,.1,.04,M.tail,x,.75,-1.47);
+  const wf=new T.Group(),wr=new T.Group();wf.position.set(0,.3,1.0);wr.position.set(0,.3,-1.0);inner.add(wf,wr);
+  wf.add(new T.Mesh(M.wheel,M.tire));for(const x of [-.58,.58]){const w=new T.Mesh(M.wheel,M.tire);w.position.x=x;wr.add(w)}
+  A.scene.add(g);return {g,parts:{inner,wf,wr}}}
+// 오토바이와 사람(가끔 뒤에 한 명 더)
+function makeBike(A){const T=A.THREE,M=vMats(T),g=new T.Group(),inner=new T.Group();g.add(inner);
+  const bc=[0xd7262e,0x1d1f24,0xf4f1ea,0x2a6fb0,0x8a9099][Math.floor(Math.random()*5)];
+  bx(T,inner,.28,.42,1.35,M.c(bc),0,.6,0);bx(T,inner,.3,.14,.6,M.seat,0,.88,-.2);bx(T,inner,.62,.05,.05,M.metal,0,1.12,.55);
+  bx(T,inner,.14,.1,.05,M.head,0,.85,.72);bx(T,inner,.12,.08,.04,M.tail,0,.72,-.7);
+  const rider=(z,sc)=>{const sh=M.c(sc);bx(T,inner,.42,.58,.28,sh,0,1.25,z);bx(T,inner,.36,.18,.5,M.dark,0,.98,z+.1);
+    const hd=new T.Mesh(new T.SphereGeometry(.15,8,6),M.c([0xf4f1ea,0x1d1f24,0xd7262e,0x2a6fb0,0xf2c230][Math.floor(Math.random()*5)]));hd.position.set(0,1.68,z);inner.add(hd)};
+  rider(-.12,SHIRTS[Math.floor(Math.random()*SHIRTS.length)]);if(Math.random()<.3)rider(-.5,SHIRTS[2+Math.floor(Math.random()*6)]);
+  bx(T,inner,.1,.08,.5,M.skin,-.22,1.3,.2);bx(T,inner,.1,.08,.5,M.skin,.22,1.3,.2);
+  const wf=new T.Group(),wr=new T.Group();wf.position.set(0,.32,.62);wr.position.set(0,.32,-.6);inner.add(wf,wr);
+  wf.add(new T.Mesh(M.bwheel,M.tire));wr.add(new T.Mesh(M.bwheel,M.tire));
+  A.scene.add(g);return {g,parts:{inner,wf,wr}}}
+const mk=(A,c,half,cruise)=>{const t=A.body(c.g,c.parts);t.k=Math.floor(Math.random()*6);t.cruise=cruise;t.v=cruise;t.stop=0;t.half=half;return t};
+CX.spawnTraffic=A=>{const r=Math.random(),T=A.THREE;
+  if(r<.18){const t=mk(A,makeTuk(A),.95,A.rf(8,11));A.placeTraffic(t,true);A.traffic.push(t);return true}
+  if(r<.32){   // 오토바이 무리: 3~5대가 한 차선에서 좌우로 비켜 달린다
+    const n=3+Math.floor(Math.random()*3),lead=mk(A,makeBike(A),.55,A.rf(11,14));lead.lo=A.rf(-.6,.6);A.placeTraffic(lead,true);A.traffic.push(lead);
+    for(let i=1;i<n;i++){const t=mk(A,makeBike(A),.55,lead.cruise*A.rf(.97,1.04));t.k=lead.k;t.e=lead.e;t.dir=lead.dir;t.s=Math.max(0,lead.s-i*A.rf(2.6,4));t.lo=A.rf(-.75,.75);
+      t.x=lead.x;t.z=lead.z;t.h=lead.h;t.vx=t.vz=0;A.traffic.push(t)}
+    return true}
+  if(r<.64){   // 두 색 택시: 보통 세단에 위쪽(지붕) 색을 덮고 지붕 등을 단다
+    const [lo,hi]=TAXI2[Math.floor(Math.random()*TAXI2.length)],c=A.makeCar(lo,'traffic','sedan'),M=vMats(T);
+    const bb=new T.Box3().setFromObject(c.parts.inner),w=(bb.max.x-bb.min.x)*.66,top=bb.max.y;
+    bx(T,c.parts.inner,w,.07,1.7,M.c(hi),0,top+.01,-.25);if(hi!==lo){bx(T,c.parts.inner,w+.1,.3,1.75,M.c(hi),0,top-.2,-.25)}
+    bx(T,c.parts.inner,.55,.18,.24,new T.MeshBasicMaterial({color:0xfff2b0}),0,top+.13,-.2);
+    if(c.parts.proxy)c.parts.proxy.children.forEach((o,i)=>{if(i===1)o.material=M.c(hi)});
+    const t=mk(A,c,undefined,A.rf(9,13));A.placeTraffic(t,true);A.traffic.push(t);return true}
+  const c=A.makeCar(CAR_COLS[Math.floor(Math.random()*CAR_COLS.length)],'traffic',['sedan','hatch','suv','pickup','suv'][Math.floor(Math.random()*5)]);
+  const t=mk(A,c,undefined,A.rf(9,14));A.placeTraffic(t,true);A.traffic.push(t);return true};
 // 거리 이름: 개발 사업 이름이 들어간 길은 일반 이름으로
 CX.stName=n=>(n||'').replace('One Bangkok Underpass','Rama IV Underpass');
 // 미니맵: 고가철도 연두색 선
