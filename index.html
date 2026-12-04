@@ -1718,27 +1718,36 @@ if(TC.K){CUR=SCN;yield 'props';CUR=TC.G;CURK=TC.K}
 if(TC.K){CUR=SCN;yield 'bake';CUR=TC.G;CURK=TC.K}
 /* 도시의 움직이지 않는 물체를 재질별로 한 덩어리로 합쳐 그리는 횟수를 줄인다 */
 {
+  const needUV=m=>!!(m.map||m.alphaMap||m.emissiveMap||m.lightMap||m.aoMap||m.specularMap||m.isShaderMaterial||Object.prototype.hasOwnProperty.call(m,'onBeforeCompile'));   // 그림 없는 단색 재질은 uv를 담지 않는다
+  const freeCPU=function(){this.gpuBytes=this.array.byteLength;this.array=new this.array.constructor(0)};
   const groups=new Map(),gone=[],TILED=new Set([...(CX.tiledMats||[]),...cityMats,...brickMats,...glassMats,roofMat]),FARM=new Set([shopAtlas,palMat]);   // 건물 벽·지붕만 구역으로 나눈다
   for(const o of [...scene.children]){if(TC.K&&++TC.YN%60===0){CUR=SCN;yield 'bake';CUR=TC.G;CURK=TC.K}
     if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||o.renderOrder!==0||o.children.length)continue;
     const mats=Array.isArray(o.material)?o.material:[o.material];
     if(mats.some(m=>m.transparent||m.depthWrite===false||m.side===THREE.BackSide||m.fog===false))continue;
     const g=o.geometry;if(!g.attributes.position||!g.attributes.normal||!g.attributes.uv)continue;
-    o.updateMatrix();const nm=new THREE.Matrix3().getNormalMatrix(o.matrix),idx=g.index,P=g.attributes.position,N=g.attributes.normal,U=g.attributes.uv,v=new THREE.Vector3();
+    o.updateMatrix();const remap=new Map(),nm=new THREE.Matrix3().getNormalMatrix(o.matrix),idx=g.index,P=g.attributes.position,N=g.attributes.normal,U=g.attributes.uv,v=new THREE.Vector3();
     const parts=g.groups.length?g.groups:[{start:0,count:idx?idx.count:P.count,materialIndex:0}];
     for(const gr of parts){const m=mats[Math.min(gr.materialIndex||0,mats.length-1)];
       for(let k=gr.start;k+2<gr.start+gr.count;k+=3){
         // 건물은 삼각형마다 400m 칸으로 나눠 담아, 화면 밖 칸은 통째로 그리지 않게 한다
         v.fromBufferAttribute(P,idx?idx.getX(k):k).applyMatrix4(o.matrix);const key=TILED.has(m)?m.uuid+':'+Math.floor(v.x/220)+':'+Math.floor(v.z/220):'f'+m.uuid+':'+farTile(v.x,v.z,240);   // 나머지 소품(신호등 전구, 소화전, 간판 등)도 칸으로 나눠 먼 곳은 숨긴다
-        let b=groups.get(key);if(!b){b={m,pos:[],nor:[],uv:[]};groups.set(key,b)}
-        for(let q=k;q<k+3;q++){const i=idx?idx.getX(q):q;
-          v.fromBufferAttribute(P,i).applyMatrix4(o.matrix);b.pos.push(v.x,v.y,v.z);
-          v.fromBufferAttribute(N,i).applyMatrix3(nm).normalize();b.nor.push(v.x,v.y,v.z);b.uv.push(U.getX(i),U.getY(i))}}}
+        let b=groups.get(key);if(!b){b={m,pos:[],nor:[],uv:needUV(m)?[]:null,idx:[],n:0};groups.set(key,b)}
+        // 메모리 줄이기(2026-12-04): 같은 꼭짓점은 한 번만 담고 번호(인덱스)로 가리킨다. 원본에 번호가 있으면 그 번호로, 없으면 방금 담은 6개와 견줘 찾는다(네모 면의 겹치는 두 점)
+        let rm=null;if(idx){rm=remap.get(b);if(!rm){rm=new Map();remap.set(b,rm)}}
+        for(let q=k;q<k+3;q++){const i=idx?idx.getX(q):q;let j=rm?rm.get(i):undefined;
+          if(j===undefined){v.fromBufferAttribute(P,i).applyMatrix4(o.matrix);const px=v.x,py=v.y,pz=v.z;v.fromBufferAttribute(N,i).applyMatrix3(nm).normalize();const ux=U.getX(i),uy=U.getY(i),bp=b.pos,bn=b.nor,bu=b.uv;
+            if(!rm)for(let c=b.n-1,e=Math.max(0,b.n-6);c>=e;c--){const c3=c*3;if(bp[c3]===px&&bp[c3+1]===py&&bp[c3+2]===pz&&bn[c3]===v.x&&bn[c3+1]===v.y&&bn[c3+2]===v.z&&(!bu||(bu[c*2]===ux&&bu[c*2+1]===uy))){j=c;break}}
+            if(j===undefined){j=b.n++;bp.push(px,py,pz);bn.push(v.x,v.y,v.z);if(bu)bu.push(ux,uy);if(rm)rm.set(i,j)}}
+          b.idx.push(j)}}}
     gone.push(o);
   }
   for(const o of gone)scene.remove(o);
-  for(const b of groups.values()){if(TC.K&&++TC.YN%12===0){CUR=SCN;yield 'bake2';CUR=TC.G;CURK=TC.K}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(b.pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(b.nor,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(b.uv,2));
-    g.computeBoundingSphere();const mesh=new THREE.Mesh(g,b.m);scene.add(mesh);
+  for(const b of groups.values()){if(TC.K&&++TC.YN%12===0){CUR=SCN;yield 'bake2';CUR=TC.G;CURK=TC.K}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(b.pos,3));
+    const nq=new Int16Array(b.nor.length);for(let i=0;i<nq.length;i++)nq[i]=Math.round(b.nor[i]*32767);g.setAttribute('normal',new THREE.BufferAttribute(nq,3,true));   // 법선은 16비트(-1~1)로: 화면은 같고 크기는 절반
+    if(b.uv)g.setAttribute('uv',new THREE.Float32BufferAttribute(b.uv,2));g.setIndex(new THREE.BufferAttribute(b.n>65535?new Uint32Array(b.idx):new Uint16Array(b.idx),1));
+    g.computeBoundingSphere();for(const a of [g.index,...Object.values(g.attributes)])a.onUpload(freeCPU);   // 그래픽 카드로 보낸 뒤엔 JS 쪽 사본을 버린다(그래픽이 초기화되면 어차피 새로 불러온다)
+    b.pos=b.nor=b.uv=b.idx=null;const mesh=new THREE.Mesh(g,b.m);scene.add(mesh);
     if(!TILED.has(b.m)){const c=g.boundingSphere.center;addFar(mesh,c.x,c.z,Math.min(g.boundingSphere.radius,170),!FARM.has(b.m))}
     else if(TILED.has(b.m)){g.computeBoundingBox();const bb=g.boundingBox,cx=(bb.min.x+bb.max.x)/2,cz=(bb.min.z+bb.max.z)/2,r=Math.hypot(bb.max.x-bb.min.x,bb.max.z-bb.min.z)/2;
       if(b.m.map&&b.m!==roofMat){const far=new THREE.Mesh(g,plainOf(b.m));scene.add(far);addFar(far,cx,cz,r,true);FAR_CULL[FAR_CULL.length-1].lod=2;addFar(mesh,cx,cz,r,true);FAR_CULL[FAR_CULL.length-1].lod=1}   // 먼 건물은 창문 무늬 없는 단색으로
