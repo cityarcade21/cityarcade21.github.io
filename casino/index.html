@@ -193,7 +193,9 @@ function person(body,skin,hair,legs){const g=new THREE.Group();
  if(hair){const hh=new THREE.Mesh(new THREE.SphereGeometry(.215,16,12,0,Math.PI*2,0,Math.PI*.62),L(hair));hh.position.set(0,1.76,-.02);g.add(hh);B(.4,.42,.1,L(hair),0,1.55,-.16,g)}
  for(const s of[-1,1])B(.12,.6,.14,L(body),s*.36,1.2,0,g);
  g.legs=lg;scene.add(g);return g}
-const kay=figure('Female_Adult_01','f');kay.position.set(0,0,1.5);kay.rotation.y=Math.PI;
+const kay=figure('Female_Adult_01','f');
+// Kay's hair: brighten the hair-strand material (and keep the rest) so she reads as blonde like in the main game
+kay.ready.then(()=>kay.traverse(n=>{if(n.isMesh&&n.material){const m=n.material;if(/opacity/.test(m.name))m.color.setRGB(2.5,2.35,1.75);else if(/head/.test(m.name))m.color.setRGB(1.4,1.4,1.33)}}));kay.position.set(0,0,1.5);kay.rotation.y=Math.PI;
 // tables
 const tables=[];
 function table(x,z,name,open){
