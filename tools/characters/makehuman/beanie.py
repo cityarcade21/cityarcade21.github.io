@@ -1,4 +1,4 @@
-# 챙 없는 흰 비니(아이돌이 쓰는 것처럼 눈썹 위까지 깊게, 머리에 붙게, 짧게 접은 단) (2026-12-04 사용자 요청)
+# 챙 없는 흰 비니로 야구모자를 바꾼다. 기본은 얇은 면 천 비니(눈썹 위까지 깊게, 머리에 붙게), TEX=knit이면 니트 (2026-12-04 사용자 요청)
 # python3 beanie.py 입력.json 출력.json   (그림 beanie.jpg를 입력과 같은 폴더에 쓴다)
 # 머리(몸 머리 부분 + 머리카락) 바깥 껍데기를 방향마다 재고 OFF만큼 띄워 씌운다. 아래쪽 CUFF_H 높이는 접은 단이라 더 두껍다.
 # 이름은 'cap' 그대로 둔다(줄이기·가림 계산·보기 스크립트가 이 이름을 쓴다).
@@ -7,11 +7,12 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 SRC, DST = sys.argv[1], sys.argv[2]
-OFF = float(os.environ.get('OFF', '0.04'))       # 머리 껍데기에서 띄우는 거리(0.1m 단위)
-CUFF = float(os.environ.get('CUFF', '0.04'))     # 접은 단이 더 두꺼운 만큼
-CUFF_H = float(os.environ.get('CUFF_H', '0.36')) # 접은 단 높이(약 3.6cm)
+OFF = float(os.environ.get('OFF', '0.025'))       # 머리 껍데기에서 띄우는 거리(0.1m 단위)
+CUFF = float(os.environ.get('CUFF', '0.0'))     # 접은 단이 더 두꺼운 만큼
+CUFF_H = float(os.environ.get('CUFF_H', '0.25')) # 접은 단(니트) 또는 밑단(천) 높이
 FRONT, BACK = float(os.environ.get('FRONT', '7.79')), float(os.environ.get('BACK', '7.30'))  # 모자 아래 끝 높이(이마, 뒤통수)
-CROWN = float(os.environ.get('CROWN', '0.12'))   # 정수리 쪽을 살짝 더 띄워 니트가 얹힌 느낌
+CROWN = float(os.environ.get('CROWN', '0.05'))   # 정수리 쪽을 살짝 더 띄우는 만큼
+TEX = os.environ.get('TEX', 'jersey')              # jersey: 얇은 면 천(기본, 2026-12-04 사용자: 두꺼운 털모자 말고 얇은 천 비니) / knit: 니트
 
 M = json.load(open(SRC)); g = lambda n: next(p for p in M['meshes'] if p['name'] == n)
 H = g('hair'); hp = np.array(H['pos']); B = np.array(g('body')['pos'])
@@ -65,16 +66,23 @@ for n in range(len(hp)):
 H['pos'] = hp.tolist()
 si = np.array(H['skinIndex']).reshape(-1, 4); sw = np.array(H['skinWeight']).reshape(-1, 4)
 nn = np.argmin(((pos[:, None, :] - hp[None]) ** 2).sum(2), axis=1)
-# 그림: 흰 니트 골(세로 줄), 접은 단 윗선에 옅은 그늘
-W = 1024; x = np.arange(W) / W; y = np.arange(W) / W
-rib = 0.5 + 0.5 * np.cos(2 * np.pi * x * 90)
-v = 1 - y[:, None]
-base = 236 - 16 * rib[None, :] ** 2
-fold = np.exp(-((v - 0.3) / 0.012) ** 2) * 28 + np.exp(-((v - 0.0) / 0.02) ** 2) * 18
-img = np.clip(base - fold, 0, 255)
-rgb = np.stack([img, img * 0.995, img * 0.975], -1).astype(np.uint8)
+# 그림. TEX=knit: 흰 니트 골(세로 줄)과 접은 단. TEX=jersey: 얇은 면 천(매끈), 여섯 조각 박음선, 밑단 박음질
+W = 1024; x = np.arange(W) / W; y = np.arange(W) / W; v = 1 - y[:, None]
+if TEX == 'knit':
+    rib = 0.5 + 0.5 * np.cos(2 * np.pi * x * 90)
+    base = 236 - 16 * rib[None, :] ** 2
+    fold = np.exp(-((v - 0.3) / 0.012) ** 2) * 28 + np.exp(-((v - 0.0) / 0.02) ** 2) * 18
+    img = np.clip(base - fold, 0, 255)
+else:
+    du = np.abs(((x * 6) % 1) - 0.5)[None, :]                       # 박음선 자리에서 0.5
+    seam = np.exp(-((0.5 - du) / 0.004) ** 2) * 22 * (v > 0.3)       # 여섯 조각이 정수리에서 모인다
+    seam += np.exp(-((0.5 - du) / 0.012) ** 2) * 6 * (v > 0.3)      # 박음선 옆 옅은 그늘
+    hem = np.exp(-((v - 0.3) / 0.006) ** 2) * 16 + np.exp(-((v - 0.0) / 0.03) ** 2) * 10
+    stitch = (np.exp(-((v - 0.27) / 0.003) ** 2) * ((x * 160) % 1 < 0.55)[None, :]) * 14
+    img = np.clip(244 - seam - hem - stitch + 0 * x[None, :], 0, 255)
+rgb = np.stack([img, img * 0.995, img * 0.98], -1).astype(np.uint8)
 im = Image.fromarray(rgb).filter(ImageFilter.GaussianBlur(0.6))
-noise = (np.random.default_rng(7).normal(0, 3, (W, W))).astype(np.int16)
+noise = (np.random.default_rng(7).normal(0, 3 if TEX == 'knit' else 1.5, (W, W))).astype(np.int16)
 im = Image.fromarray(np.clip(np.asarray(im).astype(np.int16) + noise[..., None], 0, 255).astype(np.uint8))
 im.save(os.path.join(os.path.dirname(os.path.abspath(DST)), 'beanie.jpg'), quality=90)
 M['meshes'] = [m for m in M['meshes'] if m['name'] != 'cap'] + [{
