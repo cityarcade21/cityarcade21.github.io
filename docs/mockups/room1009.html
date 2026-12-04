@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Room1009 시안</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#111;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#eee;padding:24px 0;display:flex;flex-direction:column;align-items:center;gap:28px}
+.cap{font-size:15px;color:#bbb;width:390px;padding:0 6px}
+.cap b{color:#f3c97a}
+.ph{width:390px;height:844px;border-radius:36px;overflow:hidden;position:relative;border:2px solid #333;
+ background:radial-gradient(ellipse at 50% 85%,#3a2a1c 0%,#16110d 55%,#0b0908 100%)}
+.top{position:absolute;top:54px;left:0;right:0;text-align:center;font-size:13px;letter-spacing:4px;color:#8a7a68}
+.door{position:absolute;left:75px;top:150px;width:240px;height:470px;background:linear-gradient(90deg,#4a2e1d,#5c3a25 50%,#4a2e1d);
+ border:6px solid #2a1a10;border-bottom:none;box-shadow:0 0 60px rgba(0,0,0,.7) inset}
+.door .p{position:absolute;left:24px;right:24px;height:150px;border:3px solid #3a2416;border-radius:4px}
+.door .p1{top:30px}.door .p2{top:210px}
+.plate{position:absolute;top:-2px;left:50%;transform:translate(-50%,-50px);background:#c9a45c;color:#2a1a10;font:700 22px Georgia,serif;
+ padding:6px 18px;border-radius:4px;box-shadow:0 2px 8px #000}
+.knob{position:absolute;right:20px;top:235px;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f1d58f,#8a6a2a)}
+.peep{position:absolute;left:50%;top:120px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#111;border:2px solid #b58f4a}
+.light{position:absolute;left:75px;width:240px;top:620px;height:6px;background:#ffcf7a;box-shadow:0 0 30px 10px rgba(255,190,100,.45)}
+.light.off{background:#222;box-shadow:none}
+.floor{position:absolute;top:626px;left:0;right:0;bottom:0;background:linear-gradient(#2a1d14,#120d0a)}
+.btn{position:absolute;left:50%;transform:translateX(-50%);bottom:70px;width:300px;padding:18px;border-radius:30px;border:1px solid #c9a45c;
+ background:rgba(201,164,92,.12);color:#f3d9a4;font-size:18px;text-align:center;letter-spacing:2px}
+.hint{position:absolute;bottom:40px;left:0;right:0;text-align:center;font-size:12px;color:#7d6e5f}
+.toast{position:absolute;left:30px;right:30px;top:690px;text-align:center;font-size:16px;line-height:1.6;color:#d8c8b4}
+.toast small{display:block;color:#857563;font-size:13px}
+.ajar{position:absolute;left:75px;top:150px;width:240px;height:470px;background:linear-gradient(90deg,#ffd896,#b77a3e 70%,#2a1a10);opacity:.9}
+.k{position:absolute;left:150px;top:250px;width:110px;height:370px}
+.k .h{width:62px;height:72px;border-radius:50% 50% 45% 45%;background:#1b1210;margin:0 auto;position:relative}
+.k .h:before{content:"";position:absolute;left:-14px;right:-14px;top:-6px;height:120px;border-radius:40px 40px 10px 10px;background:#140d0b;z-index:-1}
+.k .b{width:110px;height:290px;margin-top:-4px;border-radius:50px 50px 6px 6px;background:#1b1210}
+.dlg{position:absolute;left:18px;right:18px;bottom:24px;background:rgba(12,9,7,.92);border:1px solid #5a4632;border-radius:20px;padding:18px}
+.name{color:#f3c97a;font-size:13px;letter-spacing:3px;margin-bottom:6px}
+.say{font-size:16px;line-height:1.65;color:#eee;margin-bottom:14px}
+.ch{display:block;padding:12px 14px;margin-top:8px;border-radius:12px;border:1px solid #6b5538;color:#f0dfc2;font-size:15px}
+.ch span{color:#c9a45c;margin-right:8px}
+.card{position:absolute;left:60px;right:60px;top:120px;height:330px;border-radius:16px;border:1px solid #c9a45c;
+ background:linear-gradient(160deg,#2b1f35,#140f1c);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+ box-shadow:0 0 40px rgba(201,164,92,.25)}
+.card .sym{font-size:56px;color:#f3c97a}
+.card .t{font-size:14px;letter-spacing:4px;color:#d9c08b}
+.card .d{font-size:13px;color:#9d8c78;padding:0 18px;text-align:center;line-height:1.6}
+</style></head><body>
+
+<div class="cap"><b>① 첫 화면</b> — 어두운 복도, 1009호 문. 문 아래로 불빛이 새어 나옵니다. 문을 두드리면 시작합니다.</div>
+<div class="ph">
+ <div class="top">10층 복도 · 밤 11시 42분</div>
+ <div class="door"><div class="plate">1009</div><div class="peep"></div><div class="p p1"></div><div class="p p2"></div><div class="knob"></div></div>
+ <div class="floor"></div><div class="light"></div>
+ <div class="btn">똑 똑 똑</div>
+ <div class="hint">문을 두드려 보세요</div>
+</div>
+
+<div class="cap"><b>② K가 없거나, 없는 척할 때</b> — 불빛이 꺼지거나 아무 대답이 없습니다. 오늘은 그냥 돌아가야 합니다. (다시 두드리기는 잠시 뒤에)</div>
+<div class="ph">
+ <div class="top">10층 복도 · 밤 11시 43분</div>
+ <div class="door"><div class="plate">1009</div><div class="peep"></div><div class="p p1"></div><div class="p p2"></div><div class="knob"></div></div>
+ <div class="floor"></div><div class="light off"></div>
+ <div class="toast">……<br>방금까지 켜져 있던 불빛이 꺼졌다.<small>안에 있는 것 같기도 하고, 아닌 것 같기도 하다.</small></div>
+ <div class="btn" style="opacity:.45">조금 뒤에 다시 두드리기</div>
+</div>
+
+<div class="cap"><b>③ 문이 열렸을 때</b> — 문틈으로 K가 보입니다. 할 말을 고릅니다.</div>
+<div class="ph">
+ <div class="ajar"></div>
+ <div class="k"><div class="h"></div><div class="b"></div></div>
+ <div class="floor" style="top:620px"></div>
+ <div class="dlg">
+  <div class="name">K</div>
+  <div class="say">…늦은 시간이네요.<br>무슨 일로 왔어요?</div>
+  <div class="ch"><span>1</span>앞으로 어떻게 될지 알고 싶어요</div>
+  <div class="ch"><span>2</span>그냥… 좋은 말 한마디 듣고 싶어서요</div>
+  <div class="ch"><span>3</span>아무것도 아니에요 (돌아가기)</div>
+ </div>
+</div>
+
+<div class="cap"><b>④ "앞으로 어떻게 될지"를 골랐을 때</b> — K가 카드 한 장을 보여 주며 앞일을 말해 줍니다.</div>
+<div class="ph">
+ <div class="card"><div class="sym">☾</div><div class="t">기다림의 달</div><div class="d">서두르지 않아도 되는 일이<br>하나 있어요</div></div>
+ <div class="dlg">
+  <div class="name">K</div>
+  <div class="say">지금 붙잡고 있는 일, 이번 주엔 답이 안 와요. 그런데 걱정할 건 없어요. 다음 달 초에, 생각 못 한 쪽에서 소식이 와요.</div>
+  <div class="ch"><span>1</span>하나만 더 물어봐도 돼요?</div>
+  <div class="ch"><span>2</span>고마워요, 갈게요</div>
+ </div>
+</div>
+
+</body></html>
