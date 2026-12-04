@@ -1,0 +1,27 @@
+# 잠옷 그림: python3 tex_pajama.py 출력.jpg '#바탕' '#테두리' [크기]
+# 자리: 윗도리 v 0.02~0.40 · 소매 0.42~0.55 · 깃 0.56~0.60 · 바지 0.62~0.98 (pajama.py). 새틴 결 + 흰 테두리 선 + 앞단추 + 가슴 주머니
+import sys
+import numpy as np
+from PIL import Image, ImageDraw
+hx = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], float)
+base = hx(sys.argv[2] if len(sys.argv) > 2 else '#f3c6d6'); pip = hx(sys.argv[3] if len(sys.argv) > 3 else '#fff6fa')
+S = int(sys.argv[4]) if len(sys.argv) > 4 else 1024; rng = np.random.default_rng(9)
+u = np.linspace(0, 1, S, endpoint=False)[None, :]; v = np.linspace(0, 1, S)[:, None]
+f = np.zeros((S, S))
+for k, a in ((6, .5), (11, .3), (19, .15)):
+    ph = rng.uniform(0, 2 * np.pi); f += a * np.sin(2 * np.pi * k * u + ph + 1.4 * np.sin(5 * v + ph))
+img = base[None, None, :] * (1 + 0.07 * f)[:, :, None]
+def band(m): global img; img = np.where(m[:, :, None], pip, img)
+w = 0.006
+band((v >= 0.02) & (v < 0.02 + w))                       # 윗도리 V·목 둘레
+band((v > 0.40 - w) & (v <= 0.40))                        # 윗도리 밑단
+band((v >= 0.02) & (v <= 0.40) & (np.abs(np.abs(u - 0.5) - 0.016) < 0.0025))   # 앞여밈 양쪽 선
+band((v > 0.55 - w) & (v <= 0.55))                        # 소매 끝
+band((v > 0.592) & (v <= 0.60))                           # 깃 가장자리
+band((v > 0.98 - w) & (v <= 0.98))                        # 바지 밑단
+im = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)); d = ImageDraw.Draw(im)
+P = tuple(int(x) for x in pip)
+d.rectangle([0.555 * S, 0.10 * S, 0.605 * S, 0.155 * S], outline=P, width=max(2, S // 300))   # 가슴 주머니(K 왼쪽)
+for vb in np.arange(0.06, 0.39, 0.07):
+    r = S * 0.004; d.ellipse([0.5 * S - r, vb * S - r, 0.5 * S + r, vb * S + r], fill=P)
+im.transpose(Image.FLIP_TOP_BOTTOM).save(sys.argv[1], quality=82); print(sys.argv[1])
