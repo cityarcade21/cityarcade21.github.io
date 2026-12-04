@@ -32,13 +32,17 @@ name_id('')
 ROAD={'trunk':(0,11,20),'primary':(0,10,16),'secondary':(1,8,13),'tertiary':(1,7,11),
       'trunk_link':(1,7,8),'primary_link':(1,7,8),'secondary_link':(1,6.5,8),'tertiary_link':(1,6.5,8),
       'residential':(3,6,7),'unclassified':(3,6,7),'living_street':(3,6,6.5),'service':(3,6,6.5)}
-ways=[]
+def in_old(x,z): return -6260<=x<=8740 and -9460<=z<=9400   # 옛 지도(강남역 구역): 건물 거르기·램프 빼기를 하지 않는다(2026-12-04 사용자 선택)
+EXPRESS={'강변북로','올림픽대로','경부고속도로','내부순환로'}   # 강변 고속도로·고가: 넓힌 곳에서는 뺀다(다리와 교차점 없이 겹치므로)
+ways=[];dropped=0
 for e in els:
     t=e.get('tags',{});hw=t.get('highway')
     if hw not in ROAD: continue
     if hw=='service' and (t.get('service') in('parking_aisle','driveway','drive-through') or 'name:en' not in t): continue
     if t.get('access') in('private','no') or t.get('motor_vehicle')=='no' or t.get('tunnel') in('yes','building_passage') or t.get('area')=='yes': continue
     if t.get('layer','0').startswith('-'): continue
+    # 넓힌 곳(옛 지도 밖에만 있는 길): 램프(_link)와 강변 고속도로는 빼고, 다리는 곧게(2026-12-04 사용자 선택)
+    if (hw.endswith('_link') or t.get('name') in EXPRESS or '고가' in t.get('name','')) and not any(in_old(*P(g['lon'],g['lat'])) for g in e['geometry']): dropped+=1;continue
     ways.append(e)
 # 갈림길: 두 길 이상이 쓰는 점, 길 끝
 use={}
@@ -111,6 +115,11 @@ for e in ways:
             s=trim(run,300)
             if len(s)>=2 and s[0]!=s[-1]: edges.append([node(s[0]),node(s[-1]),round(w*10),0,nm,cls,0]+[v for p in s[1:-1] for v in p]);stubs+=1
 # 건물
+def inside_r(p,r):
+    c=False
+    for a,b in zip(r,r[1:]+r[:1]):
+        if (a[1]>p[1])!=(b[1]>p[1]) and p[0]<a[0]+(p[1]-a[1])*(b[0]-a[0])/(b[1]-a[1]): c=not c
+    return c
 def area(r):
     return abs(sum(a[0]*b[1]-b[0]*a[1] for a,b in zip(r,r[1:]+r[:1])))/200   # m2 (0.1m 단위 -> /100, /2)
 def rnd(i,k=0): return int(hashlib.md5(f'{i}:{k}'.encode()).hexdigest()[:8],16)/0xffffffff
@@ -145,7 +154,7 @@ for e in els:
     if len(rr)<3: continue
     cx=sum(q[0] for q in rr)/len(rr);cz=sum(q[1] for q in rr)/len(rr)
     if not inside((cx,cz)): continue
-    if BLD_NEAR and not near_major(cx,cz,BLD_NEAR): far+=1;continue
+    if BLD_NEAR and not in_old(cx,cz) and not near_major(cx,cz,BLD_NEAR): far+=1;continue
     a=area(rr);h=None
     try: h=float(t['height'].replace('m','').strip())
     except Exception: pass
@@ -163,10 +172,99 @@ for e in els:
         else: h=(7+round(x*6))*3.6
     if a<12 and h<5: continue
     bld.append([round(h*10)]+[v for q in rr for v in q]);bcode.append(3 if t.get('amenity')=='place_of_worship' and t.get('religion')=='christian' else KIND.get(t['building'],0))
+# 물(한강): RIVER 파일(rel natural=water, out geom)의 바깥 고리들을 이어 붙여 box(+300m)로 자른다(Sutherland-Hodgman, 사각형은 볼록이라 됨)
+water=[]
+RIVER=os.environ.get('RIVER')
+if RIVER:
+    def stitch(parts):
+        parts=[list(p) for p in parts if len(p)>=2];out=[]
+        while parts:
+            cur=parts.pop(0)
+            while cur[0]!=cur[-1]:
+                for i,p in enumerate(parts):
+                    if p[0]==cur[-1]: cur+=p[1:];break
+                    if p[-1]==cur[-1]: cur+=p[::-1][1:];break
+                    if p[-1]==cur[0]: cur=p+cur[1:];break
+                    if p[0]==cur[0]: cur=p[::-1]+cur[1:];break
+                else: break
+                parts.pop(i)
+            if cur[0]==cur[-1] and len(cur)>=4: out.append(cur)
+        return out
+    M=3000;CB=(BX0-M,BZ0-M,BX1+M,BZ1+M)
+    def cliprect(r):
+        for k,c,keep in ((0,CB[0],1),(0,CB[2],-1),(1,CB[1],1),(1,CB[3],-1)):
+            o=[]
+            for a,b in zip(r,r[1:]+r[:1]):
+                ia=(a[k]-c)*keep>=0;ib=(b[k]-c)*keep>=0
+                if ia: o.append(a)
+                if ia!=ib:
+                    t=(c-a[k])/(b[k]-a[k]);o.append((round(a[0]+(b[0]-a[0])*t),round(a[1]+(b[1]-a[1])*t)))
+            r=o
+            if len(r)<3: return []
+        return r
+    def simp(r,tol=15):   # 1.5m보다 가까운 점은 뺀다
+        if not r: return r
+        o=[r[0]]
+        for q in r[1:]:
+            if abs(q[0]-o[-1][0])+abs(q[1]-o[-1][1])>tol: o.append(q)
+        return o
+    for e in json.load(open(RIVER))['elements']:
+        if e.get('type')!='relation' or e.get('tags',{}).get('name')!='한강': continue
+        m=e.get('members',[])
+        rings=lambda role:[simp(cliprect([P(a,b) for a,b in q[:-1]])) for q in stitch([[(g['lon'],g['lat']) for g in x['geometry']] for x in m if x.get('type')=='way' and x.get('role','outer')==role and x.get('geometry')])]
+        outs=[r for r in rings('outer') if len(r)>=3];ins=[r for r in rings('inner') if len(r)>=3]
+        for o in outs:
+            water.append([[v for q in o for v in q]]+[[v for q in h for v in q] for h in ins if inside_r(h[0],o)])
+# 램프를 빼서 떨어져 나간 작은 길 조각은 지운다(차가 갇히지 않게). 가장 큰 덩어리만 남김
+UF=list(range(len(nodes)))
+def uf(a):
+    while UF[a]!=a: UF[a]=UF[UF[a]];a=UF[a]
+    return a
+for e in edges: UF[uf(e[0])]=uf(e[1])
+import collections
+BIG=collections.Counter(uf(e[0]) for e in edges if e[6]).most_common(1)[0][0]
+n0=len(edges);edges=[e for e in edges if uf(e[0])==BIG]
+used=sorted({e[k] for e in edges for k in (0,1)});RM={o:i for i,o in enumerate(used)};nodes=[nodes[o] for o in used]
+for e in edges: e[0]=RM[e[0]];e[1]=RM[e[1]]
+print('cut islands edges',n0-len(edges))
+# 다리 자리는 물을 띠 모양으로 잘라 낸다(물이 길 위를 덮지 않게, 2026-12-04). 다리 길 점들의 방향·폭으로 띠를 정하고,
+# 물 다각형을 띠 왼쪽 반평면·오른쪽 반평면으로 각각 잘라 두 조각으로 나눈다(강을 한 번만 가로지르는 곧은 다리라 됨)
+def halfclip(r,nx,nz,c):   # n·p >= c 인 쪽만
+    o=[]
+    for a,b in zip(r,r[1:]+r[:1]):
+        da=a[0]*nx+a[1]*nz-c;db=b[0]*nx+b[1]*nz-c
+        if da>=0: o.append(a)
+        if (da>=0)!=(db>=0): t=da/(da-db);o.append((round(a[0]+(b[0]-a[0])*t),round(a[1]+(b[1]-a[1])*t)))
+    return o if len(o)>=3 else []
+if water:
+    WR=[[(w[0][i],w[0][i+1]) for i in range(0,len(w[0]),2)] for w in water]
+    groups={}
+    for e in edges:
+        if not e[6]: continue
+        pts=[nodes[e[0]]]+[(e[7+i],e[8+i]) for i in range(0,len(e)-7,2)]+[nodes[e[1]]]
+        wet=[q for q in pts if any(inside_r(q,r) for r in WR)]
+        if wet: groups.setdefault({'Dongho Bridge':'Dongho-ro','Nonhyeon-ro':'Dongho-ro'}.get(names[e[4]],names[e[4]]),[]).append((wet,e[2]))
+    for nm,G in groups.items():
+        P2=[q for wet,_ in G for q in wet];hw=max(w for _,w in G)/2
+        if len(P2)<2: continue
+        mx=sum(q[0] for q in P2)/len(P2);mz=sum(q[1] for q in P2)/len(P2)   # 주성분 방향 = 다리 방향
+        sxx=sum((q[0]-mx)**2 for q in P2);szz=sum((q[1]-mz)**2 for q in P2);sxz=sum((q[0]-mx)*(q[1]-mz) for q in P2)
+        th=0.5*math.atan2(2*sxz,sxx-szz);nx,nz=-math.sin(th),math.cos(th)
+        d=[q[0]*nx+q[1]*nz for q in P2];c0=min(d)-hw-45;c1=max(d)+hw+45   # 길 가장자리 + 보도 4.5m
+        new=[]
+        for w in WR: new+= [r for r in (halfclip(w,nx,nz,c1),halfclip(w,-nx,-nz,-c0)) if r]
+        WR=new;print('bridge cut',nm,'width m',round((c1-c0)/10,1))
+    water=[[[v for q in r for v in q]] for r in WR]
+# 물 위 건물은 뺀다
+if water:
+    WR=[[(w[0][i],w[0][i+1]) for i in range(0,len(w[0]),2)] for w in water]
+    keep=[i for i,b in enumerate(bld) if not any(inside_r((sum(b[1::2])/len(b[1::2]),sum(b[2::2])/len(b[2::2])),r) for r in WR)]
+    print('bld in water',len(bld)-len(keep));bld=[bld[i] for i in keep];bcode=[bcode[i] for i in keep]
 D={'origin':[lon0,lat0],'rot':0,'box':[BX0,BZ0,BX1,BZ1],'curb':[BX0-60,BZ0-60,BX1+60,BZ1+60],'names':names,
-   'poly':[v for q in POLY for v in q],'nodes':[v for q in nodes for v in q],'edges':edges,'plaza':[],'park':[],'bld':bld,'bcode':bcode}
+   'poly':[v for q in POLY for v in q],'nodes':[v for q in nodes for v in q],'edges':edges,'plaza':[],'park':[],'bld':bld,'bcode':bcode,'water':water}
 os.makedirs(OUT,exist_ok=True)
 js='/* 서울 강남역 주변 실제 지도. 출처: © OpenStreetMap contributors (ODbL). 좌표 단위 0.1m, 북쪽이 -z, 원점 강남역 사거리. tools/seoul/build_osm_map.py로 만듦 */\nwindow.CITY_MAP='+json.dumps(D,separators=(',',':'),ensure_ascii=False)+';\n'
 open(OUT+'/map.js','w').write(js)
 de=[e for e in edges if e[6]]
-print('box m',(BX1-BX0)/10,(BZ1-BZ0)/10,'nodes',len(nodes),'edges',len(edges),'drive',len(de),'stubs',stubs,'names',len(names),'bld',len(bld),'far(dropped)',far,'height known',known,'guessed',guess,'map.js KB',len(js)//1024)
+print('water rings',len(water),'pts',sum(len(w[0])//2 for w in water),'dropped ramps/express',dropped)
+print('box m',(BX1-BX0)/10,(BZ1-BZ0)/10,'nodes',len(nodes),'edges',len(edges),'drive',len(de),'stubs',len(edges)-len(de),'names',len(names),'bld',len(bld),'far(dropped)',far,'height known',known,'guessed',guess,'map.js KB',len(js)//1024)

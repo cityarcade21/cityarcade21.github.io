@@ -58,6 +58,16 @@ window.CITY={
     {n:'SEOCHO TOWER',lon:127.02872,lat:37.49438,mm:'서초타워'},
     {n:'UNDERGROUND MALL',lon:127.02773,lat:37.49799,mm:'지하상가',noMap:1},
     {n:'CORNER PLAZA',lon:127.02856,lat:37.49784,mm:'코너프라자'},
-    {n:'IS TOWER',lon:127.02803,lat:37.49862,mm:'이즈타워'}   // big: 가까운 건물에 붙이지 않음(국기원 건물을 빼앗지 않게)
+    {n:'IS TOWER',lon:127.02803,lat:37.49862,mm:'이즈타워'},
+    // 2026-12-04 넓힌 곳(D안): 역·다리·거리(실제 지명). big: 건물에 붙이지 않고 그 자리
+    {n:'EONJU STATION',lon:127.0339,lat:37.5073,big:1,mm:'언주역'},
+    {n:'NONHYEON STATION',lon:127.0215,lat:37.5108,big:1,mm:'논현역'},
+    {n:'HAKDONG STATION',lon:127.0317,lat:37.5142,big:1,mm:'학동역'},
+    {n:'SINSA STATION',lon:127.0200,lat:37.5163,big:1,mm:'신사역'},
+    {n:'GAROSU-GIL',lon:127.0229,lat:37.5205,big:1,mm:'가로수길'},
+    {n:'APGUJEONG STATION',lon:127.0283,lat:37.5267,big:1,mm:'압구정역'},
+    {n:'HANNAM BRIDGE',lon:127.01260,lat:37.52757,big:1,mm:'한남대교'},
+    {n:'DONGHO BRIDGE',lon:127.02300,lat:37.53364,big:1,mm:'동호대교'},
+    {n:'OKSU STATION',lon:127.0173,lat:37.5416,big:1,mm:'옥수역'}   // big: 가까운 건물에 붙이지 않음(국기원 건물을 빼앗지 않게)
   ]
 };

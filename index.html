@@ -1543,12 +1543,14 @@ if(CX.afterLandmarks)CX.afterLandmarks(XAPI);   // 도시 전용(맨해튼: 링�
   const put=(g,m,x,y,z,ry)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.rotation.y=ry||0;scene.add(o);return o};
   const boardG=(w)=>{const g=new THREE.BoxGeometry(w,.24,.06),uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,uv.getX(i)*w/1.6);return g};
   // (x,z): 막는 줄의 가운데, len: 길 폭, ax: 줄이 x 방향이면 true, out: 바깥쪽 부호
-  const barricade=(x,z,len,ax,out)=>{const ry=ax?0:Math.PI/2,ux=ax?1:0,uz=ax?0:1,ox=ax?0:out,oz=ax?out:0,n=Math.max(2,Math.round(len/2.6)),w=len/n;
+  const barricade=(x,z,len,ax,out)=>barricadeD(x,z,len,ax?0:out,ax?out:0);
+  // 아무 방향: (ox,oz)는 바깥쪽 단위 방향. 판자는 그에 수직으로 선다
+  const barricadeD=(x,z,len,ox,oz)=>{const ux=-oz,uz=ox,ry=Math.atan2(-uz,ux),n=Math.max(2,Math.round(len/2.6)),w=len/n;
     for(let i=0;i<n;i++){const t=-len/2+w*(i+.5),cx=x+ux*t,cz=z+uz*t;
       for(const y of [.62,1.0])put(boardG(w*.92),boardM,cx,y,cz,ry);
       for(const e of [-.42,.42])for(const f of [-.16,.16]){const l=put(new THREE.BoxGeometry(.06,1.12,.06),legM,cx+ux*e*w+ox*f,.56,cz+uz*e*w+oz*f,ry);l.rotation.order='YXZ';l.rotation.x=f>0?.25:-.25}
       if(i%2===0)put(new THREE.SphereGeometry(.12,8,6),lampM,cx,1.22,cz)}
-    put(new THREE.PlaneGeometry(1.7,.75),signMt,x+ox*.5,1.75,z+oz*.5,ax?(out>0?Math.PI:0):(out>0?-Math.PI/2:Math.PI/2));
+    put(new THREE.PlaneGeometry(1.7,.75),signMt,x+ox*.5,1.75,z+oz*.5,Math.atan2(-ox,-oz));
     for(const e of [-.7,.7])put(new THREE.BoxGeometry(.07,1.4,.07),legM,x+ux*e+ox*.55,.7,z+uz*e+oz*.55,ry);
     for(let q=0;q<Math.max(2,n-1);q++){const t=-len/2+.8+R()*(len-1.6),cx=x+ux*t+ox*(1.4+R()*1.6),cz=z+uz*t+oz*(1.4+R()*1.6);
       put(new THREE.ConeGeometry(.24,.78,10),coneM,cx,.39,cz);put(new THREE.CylinderGeometry(.155,.185,.12,10),bandM,cx,.45,cz)}};
@@ -1560,6 +1562,11 @@ if(CX.afterLandmarks)CX.afterLandmarks(XAPI);   // 도시 전용(맨해튼: 링�
         if(along<(k?CURB.x0:CURB.z0)-2||along>(k?CURB.x1:CURB.z1)+2)continue;          // 상자 옆을 지나는 길은 제외
         if(inPark(cx+(k?0:-out*3),cz+(k?-out*3:0)))continue;                          // 센트럴 파크 안으로 이어지는 길은 돌담과 입구로
         if(k===0)barricade(c+out*1.05,cz,e.w+1,false,out);else barricade(cx,c+out*1.05,e.w+1,true,out)}}}
+  // 다각형 경계(서울 D안, map.js poly): 차도가 끝나고 바깥 토막이 이어지는 자리마다, 토막 방향에 맞춰 세운다
+  if(MT.poly)for(const e of EDGES){if(e.drive)continue;
+    for(const [ni,i0,i1] of [[e.a,0,1],[e.b,e.pts.length-1,e.pts.length-2]]){if(!NODES[ni].de.length)continue;
+      const p=e.pts[i0],q=e.pts[i1],L=Math.hypot(q[0]-p[0],q[1]-p[1])||1,ox=(q[0]-p[0])/L,oz=(q[1]-p[1])/L;
+      barricadeD(p[0]+ox*1.05,p[1]+oz*1.05,e.w+1,ox,oz)}}
   const stone=new THREE.MeshLambertMaterial({color:0x6e6470,emissive:0x110d14});
   // 공원 돌담: 경계를 따라, 산책로와 횡단도로가 지나는 자리는 입구로 비운다
   const gates=[];for(const p of PARKP)for(const q of [p.pts[0],p.pts[p.pts.length-1]])gates.push([q[0],q[1],Math.max(3,p.w/2+1.2)]);
