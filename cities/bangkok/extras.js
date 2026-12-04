@@ -87,6 +87,22 @@ const buildWet=X=>{const THREE=X.THREE,R=X.R||Math.random,cols=[0x35e0ff,0xff4fa
 const wetTick=()=>{const E=ENVX&&ENVX.ENV;if(!E||!wetM.length)return;const rain=E.wx==='rain'||E.wx==='storm',k=(rain?(E.night?.8:.3):E.night?.25:0)+'';
   if(k===wetK)return;wetK=k;const a=+k;for(const m of wetM){m.visible=a>0;m.material.opacity=a}};
 
+
+// 비 올 때 행인 우산(시안 2번, 엔진이 행인을 init 뒤에 만들므로 첫 프레임들에서 만든다): 엔진 XAPI.PED(길 행인 InstancedMesh)의 머리 자리를 읽어 60%에게 우산을 씌운다. 쓰러진 사람(머리 1m 아래)은 뺀다
+let UMB=null;
+const buildUmb=X=>{const THREE=X.THREE,P=X.PED;if(!P||!P.head)return;const n=P.head.instanceMatrix.count;
+  const cone=new THREE.ConeGeometry(.6,.3,8,1,true).translate(0,.15,0),pole=new THREE.CylinderGeometry(.015,.015,.55,4).translate(0,-.27,0),g=merge(THREE,[cone,pole]);
+  const m=new THREE.InstancedMesh(g,new THREE.MeshLambertMaterial({color:0xffffff,side:THREE.DoubleSide}),n);m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.frustumCulled=false;m.visible=false;
+  const cols=[0x1d1f24,0x1d1f24,0xd7262e,0x2a6fb0,0xf2c230,0x14945a,0xe83e8c,0xe8e4d8];
+  const use=[];for(let i=0;i<n;i++){use.push(Math.random()<.6);m.setColorAt(i,new THREE.Color(cols[Math.floor(Math.random()*cols.length)]))}
+  X.scene.add(m);UMB={m,P,use,n,M:new THREE.Matrix4(),Z:new THREE.Matrix4().makeScale(0,0,0)}};
+let umbTry=0;
+const umbTick=()=>{if(!UMB){if(umbTry++<300&&ENVX){try{buildUmb(ENVX)}catch(e){}}if(!UMB)return}const E=ENVX.ENV,rain=E&&(E.wx==='rain'||E.wx==='storm');UMB.m.visible=!!rain;if(!rain)return;
+  const H=UMB.P.head,a=H.instanceMatrix.array,cnt=H.count;
+  for(let i=0;i<UMB.n;i++){const y=a[i*16+13];if(i>=cnt||!UMB.use[i]||y<1){UMB.m.setMatrixAt(i,UMB.Z);continue}
+    UMB.M.makeTranslation(a[i*16+12],y+.5,a[i*16+14]);UMB.m.setMatrixAt(i,UMB.M)}
+  UMB.m.instanceMatrix.needsUpdate=true};
+
 CX.init=X=>{const THREE=X.THREE,L=(c,e)=>new THREE.MeshLambertMaterial({color:c,emissive:e||0}),B=c=>new THREE.MeshBasicMaterial({color:c});
   let pts=LINE.map(([lon,lat])=>X.LL(lon,lat));
   {const ext=(a,b)=>{const d=Math.hypot(a[0]-b[0],a[1]-b[1]);return [a[0]+(a[0]-b[0])/d*150,a[1]+(a[1]-b[1])/d*150]};pts=[ext(pts[0],pts[1]),...pts,ext(pts[pts.length-1],pts[pts.length-2])]}
@@ -165,7 +181,7 @@ function place(t){const hide=t.state==='wait';
     m.position.set(p.x+ox,DECK_Y+DECK_T+1.95,p.z+oz);m.rotation.y=Math.atan2(-p.dz,p.dx)}}
 CX.tick=dt=>{if(!path)return;dt=Math.min(dt,.1);
   const night=!!(ENVX&&ENVX.ENV&&ENVX.ENV.night);if(night!==lastNight&&neonM){lastNight=night;neonM[0].color.setHex(night?0x35e0ff:0x5f8f99);neonM[1].color.setHex(night?0xff4fa3:0x9a6a80);if(bulbM)bulbM.color.setHex(night?0xffd27a:0xb8a888)}
-  wetTick();
+  wetTick();umbTick();
   for(const t of trains){
     if(t.state==='wait'){t.t-=dt;if(t.t<=0){t.state='run';t.s=t.dir>0?0:path.L;t.v=VMAX;t.stops=STATIONS.map(s=>s.s).filter(s=>t.dir>0).sort((a,b)=>a-b);if(t.dir<0)t.stops=STATIONS.map(s=>s.s).sort((a,b)=>b-a)}place(t);continue}
     if(t.state==='dwell'){t.t-=dt;if(t.t<=0){t.state='run';t.stops.shift()}place(t);continue}
