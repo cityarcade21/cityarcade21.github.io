@@ -22,12 +22,13 @@ window.CITY={
   // 연료·휴게소(엔진 fuel). 지도 안 주유소는 서쪽 한 곳뿐(실제 자리 OSM amenity=fuel. 이름은 지어낸 MESA STOP)
   // 지도 끝에서 끝까지 약 25km: Hard는 한 통 25km(한 바퀴 돌면 바닥), Easy(기본)는 50km
   fuel:{stations:[[-110.2035,37.0098]],range:25000,easyRange:50000,price:.6,units:'mi',
-    water:{n:3,price:2},tow:120,can:15},
+    water:{n:3,price:2},tow:120,can:15,
+    say:{low:{line:'vr_fuel',i:[0,1]},out:{line:'vr_fuel',i:[2]},full:{line:'vr_fuel',i:[3,4]}}},   // Kay 사막 대사(엔진 LINES vr_*, docs/KAY_LINES.md)
   style:{
     ground:'desert',groundMix:{a:'#9a5230',b:'#7e5a3a',scale:45},   // 붉은 모래 물결 + 흙·덤불 얼룩
     lights:'none',lamps:false,skyline:false,street:'green',subway:false,tanks:false,
     peds:6,cars:8,racers:false,stalls:false,   // 사람·차 "수"(정수). 사막 길이라 아주 적게
-    dirt:true,gravelSay:['Dirt road','Loose sand: brake earlier, steer gently'],
+    dirt:true,gravelSay:['Dirt road','Loose sand: brake earlier, steer gently',{line:'vr_gravel',i:[0,1,2]}],
     jobDist:4,                   // 미션 거리 배율: 지도가 넓어 도시(1)보다 멀리. 지나치게 멀면 줄인다
     fuelSign:'MESA STOP',
     centerLine:0xe9c46a,pathColor:0xc98a5a,beam:[2.4,40],neonCount:0,shopReach:12,

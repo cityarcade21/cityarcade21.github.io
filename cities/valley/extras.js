@@ -55,7 +55,7 @@ function fuelTick(){if(!F||F.v==null)return;const d=hud();if(!d)return;const w=F
 
 // ---------- 지루함 끊기 (시안 valley_scenes_v2 1·2안) ----------
 // 공통: 차도 위인지(X.roadD>0), 내 차 앞 방향. 모두 내 차 근처에서만 잠깐 생겼다 사라진다(먼 곳에 늘 두지 않아 가볍다)
-const FX={weed:null,truck:null,horses:null,wT:12,tT:35,hT:25};
+const FX={weed:null,truck:null,horses:null,wT:12,tT:35,hT:25,rocks:0};
 function weedMesh(X){const THREE=X.THREE,g=new THREE.Group(),m=new THREE.MeshLambertMaterial({color:0xb08a58,wireframe:true});
   for(const r of [1,.75,.5]){const o=new THREE.Mesh(new THREE.IcosahedronGeometry(r,1),m);o.rotation.set(r*3,r*5,r*7);g.add(o)}g.visible=false;X.scene.add(g);return g}
 function truckMesh(X){const THREE=X.THREE,g=new THREE.Group(),L=c=>new THREE.MeshLambertMaterial({color:c}),B=(w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);g.add(o);return o};
@@ -76,7 +76,7 @@ function fxTick(dt,T){if(!X0||!FX.weed)return;const P=T.player,X=X0,sp=Math.hypo
   if(!W.visible&&FX.wT<=0&&driving){FX.wT=25+Math.random()*20;const ax=P.x+fx*55,az=P.z+fz*55;
     if(onRoad(X,ax,az)){const sd=Math.random()<.5?1:-1;W.position.set(ax+fz*16*sd,.9,az-fx*16*sd);W.userData={vx:-fz*sd*4.5,vz:fx*sd*4.5,t:12};W.visible=true}}
   if(W.visible){const u=W.userData;u.t-=dt;W.position.x+=u.vx*dt;W.position.z+=u.vz*dt;W.position.y=.9+Math.abs(Math.sin(u.t*5))*.5;W.rotation.x+=dt*4;W.rotation.z+=dt*3;
-    if(Math.hypot(W.position.x-P.x,W.position.z-P.z)<2.2&&!T.onFoot){W.visible=false;T.shake=.25;T.toast('Tumbleweed','Just dry brush. No harm done.')}
+    if(Math.hypot(W.position.x-P.x,W.position.z-P.z)<2.2&&!T.onFoot){W.visible=false;T.shake=.25;T.toast('Tumbleweed','Just dry brush. No harm done.',T.kay('vr_weed'))}
     if(u.t<=0)W.visible=false}
   // 맞은편 대형 트럭: 40~70초마다, 앞 350m가 곧은 차도면 맞은편 차로(내 차에서 3.6m 옆, 중앙선 건너)에서 시속 90km로 다가와 스쳐 감
   const K=FX.truck;FX.tT-=dt;
@@ -85,13 +85,15 @@ function fxTick(dt,T){if(!X0||!FX.weed)return;const P=T.player,X=X0,sp=Math.hypo
   if(K.visible){const u=K.userData;u.t-=dt;K.position.x+=u.dx*25*dt;K.position.z+=u.dz*25*dt;
     const rx=K.position.x-P.x,rz=K.position.z-P.z,along=rx*fx+rz*fz,side=rx*fz-rz*fx;   // 맞은편 차로까지 옆 거리
     if(!u.passed&&along<0&&Math.abs(along)<10){u.passed=true;const near=Math.abs(side)<3&&!T.onFoot;   // 중앙선 쪽으로 붙어 스치면
-      if(near){P.vx-=fz*1.6;P.vz+=fx*1.6;T.shake=.5;T.cash=T.cash+40;T.toast('Big rig','Close pass · +$40')}}   // 바람이 트럭 반대쪽(길가 쪽)으로 훅 민다
+      if(near){P.vx-=fz*1.6;P.vz+=fx*1.6;T.shake=.5;T.cash=T.cash+40;T.toast('Big rig','Close pass · +$40',T.kay('vr_truck'))}}   // 바람이 트럭 반대쪽(길가 쪽)으로 훅 민다
     if(u.t<=0||(u.passed&&along<-80))K.visible=false}
   // 밤 길가 말(OPEN RANGE): 저녁 8시~새벽 5시, 60~100초마다 90m 앞 길가 9m에 두 마리. 차도엔 들어오지 않음
   const H=FX.horses,hr=X.localHour?X.localHour():12,night=hr>=20||hr<5;FX.hT-=dt;
   if(!H.visible&&night&&FX.hT<=0&&driving){FX.hT=60+Math.random()*40;const ax=P.x+fx*90,az=P.z+fz*90,sd=Math.random()<.5?1:-1,hx=ax+fz*10*sd,hz=az-fx*10*sd;
-    if(onRoad(X,ax,az)&&!onRoad(X,hx,hz)){H.position.set(hx,0,hz);H.rotation.y=P.h+Math.PI/2*sd;H.userData={t:25};H.visible=true;T.toast('Open range','Horses by the road. Ease off.')}}
+    if(onRoad(X,ax,az)&&!onRoad(X,hx,hz)){H.position.set(hx,0,hz);H.rotation.y=P.h+Math.PI/2*sd;H.userData={t:25};H.visible=true;T.toast('Open range','Horses by the road. Ease off.',T.kay('vr_horse'))}}
   if(H.visible){H.userData.t-=dt;if(H.userData.t<=0||Math.hypot(H.position.x-P.x,H.position.z-P.z)>200&&H.userData.t<20)H.visible=false}
+  // 바위산이 앞쪽(±25도) 8km 안에 처음 보이면 한 번: Kay 대사(vr_rocks)
+  if(!FX.rocks&&driving)for(const c of cards){const dx=c.bx-P.x,dz=c.bz-P.z,d=Math.hypot(dx,dz);if(d<8000&&(dx*fx+dz*fz)/d>.9){FX.rocks=1;T.toast('Red rocks ahead','The buttes of the valley',T.kay('vr_rocks'));break}}
   window.__vfx={weed:W.visible,truck:K.visible,horses:H.visible}}
 CX.init=X=>{X0=X;const THREE=X.THREE;try{stationInit(X)}catch(e){console.warn('station',e)}try{fxInit(X)}catch(e){console.warn('fx',e)}
   for(const [lon,lat,h,w,kind] of BUTTES){const [bx,bz]=X.LL(lon,lat);
