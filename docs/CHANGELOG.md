@@ -251,3 +251,4 @@
 - 릴스 도구를 tools/reels/로 옮겨 도시 공용으로 나눔(capture.js·compose.py·fx.py + cities/patagonia.js·.py). 엘 찰텐 영상은 같은 장면에서 예전 도구와 프레임·소리가 같게 나옴(흔들림·잡음 난수 고정). rv/는 .gitignore
 - 릴스 도시 편(맨해튼·파리 낮, 서울 밤) 15초판·20초판(18.6초): docs/reels/citynights/citynights_15s.mp4, citynights_20s.mp4. 도구에 장면별 도시·drive(목표 보며 달리기, snap)·이동 거리 표시·판·미리보기 추가
 - 릴스 도시 편 2판(뉴욕 내려서 센트럴 파크로 / 파리 개선문 한 바퀴 / 서울 강남대로, 21초): docs/reels/city3/city3_20s.mp4. 도구: place·face·events·orbit·cut(밀기 없이 넘김)·1초마다 이동 거리
+- 릴스 맨해튼 단독(스샷 방식, 18.7초): docs/reels/manhattan/manhattan_reel.mp4. 노을~해 질 녘 네 장면(타임스스퀘어, 애비뉴 이름, 센트럴 파크 내려서 뛰기, 밤) + 끝 화면. 도구에 still·kb·케이 두 줄(wrap) 추가
