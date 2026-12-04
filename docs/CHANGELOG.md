@@ -208,3 +208,4 @@
 - (0.99) 미니맵 ⛽: 기름 25% 미만일 때 범위 밖 주유소는 가장 가까운 둘만 가장자리에
 - (0.99) 미션 sayDone(내릴 때·끝낼 때 대사, 모든 base) · 엘 찰텐 하늘 눈 선 8도→5도(terrain.js hz snow 100) · 비크 관광객·로포텐 등산객 태우기 미션(city.js missions). 캐시 city.js v=40·terrain.js v=2
 - 2026-12-04 엘 찰텐 릴스 영상 14.4초(docs/reels/patagonia), 손님 내려 줄 때 케이 대사 5줄과 목소리(배포 전, 엔진 sayDone 한 줄 필요)
+- 2026-12-04 엘 찰텐 릴스 다시 만듦: 실제 주행 30fps + 글자 효과·장면 넘김·케이 목소리(docs/reels/patagonia/elchalten_reel.mp4)
