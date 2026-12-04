@@ -6,7 +6,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 D = sys.argv[1]
-MX = float(os.environ.get('MOLE_X', '0.07')); DY = float(os.environ.get('MOLE_DY', '0')); MM = float(os.environ.get('MOLE_MM', '2.5'))
+MX = float(os.environ.get('MOLE_X', '0.07')); DY = float(os.environ.get('MOLE_DY', '0')); MM = float(os.environ.get('MOLE_MM', '0.5'))
 M = json.load(open(os.path.join(D, 'hero_game.json'))); b = next(m for m in M['meshes'] if m['name'] == 'body')
 P = np.array(b['pos']); UV = np.array(b['uv']); F = np.array(b['idx']).reshape(-1, 3)
 face = (np.abs(P[:, 0]) < 0.6) & (P[:, 1] > 6.9) & (P[:, 1] < 7.7)
@@ -28,10 +28,12 @@ im = Image.open(os.path.join(D, 'body.jpg')).convert('RGB'); W, H = im.size
 near = np.where(face & (np.linalg.norm(P - [tx, ty, z], axis=1) < 0.25))[0]  # 둘레 점들로 3D 길이 대비 그림 길이(픽셀/mm)를 잰다
 q = near[:, None], near[None, :]; d3 = np.linalg.norm(P[q[0]] - P[q[1]], axis=2); duv = np.linalg.norm((UV[q[0]] - UV[q[1]]) * [W, H], axis=2)
 k = np.median(duv[d3 > 0.03] / d3[d3 > 0.03]) / 100  # 0.1m 단위 = 100mm
-r = float(max(1.0, MM / 2 * k)); cx, cy = uv[0] * W, (1 - uv[1]) * H
+r = float(MM / 2 * k); cx, cy = uv[0] * W, (1 - uv[1]) * H
 big = Image.new('L', (W, H)); d = ImageDraw.Draw(big)
-d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=255)
-mask = big.filter(ImageFilter.GaussianBlur(0.5))
+if r >= 1:
+    d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=255); mask = big.filter(ImageFilter.GaussianBlur(0.5))
+else:  # 한 픽셀보다 작은 점: 그 픽셀 하나를 점이 덮는 넓이만큼만 진하게(0.5mm면 약 0.45픽셀 → 64%)
+    big.putpixel((int(cx), int(cy)), int(255 * min(1, np.pi * r * r))); mask = big
 im.paste(Image.new('RGB', (W, H), (52, 30, 22)), (0, 0), mask)
 im.save(os.path.join(D, 'body.jpg'), quality=90)
 print('mole at', round(tx, 3), round(ty, 3), round(z, 3), 'uv', uv.round(4), 'r px', round(r, 1))
