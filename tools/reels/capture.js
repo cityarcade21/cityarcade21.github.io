@@ -23,7 +23,11 @@ const INIT=`(()=>{const rn=performance.now.bind(performance),rr=window.requestAn
  window.__drive=(d,i)=>{const P=__me();if(i===0||window.__dh==null){let h=d.aim?__aim(d.aim[0],d.aim[1])+(d.off||0):(d.h!=null?d.h:P.h);
    if(d.snap){if(window.__h00==null)window.__h00=P.h;const r=window.__h00;h=Math.cos(h-r)>=0?r:r+Math.PI}   // snap: 목표 쪽으로 난 길 방향 그대로(길 모서리에 걸리지 않게)
    window.__dh=h}
-  const h=window.__dh+(d.turn||0)*i;P.h=h;P.vx=Math.sin(h)*d.v;P.vz=Math.cos(h)*d.v}})();`;
+  let v=d.v;if(d.until!=null&&i>=d.until){v=d.v*Math.max(0,1-(i-d.until)/(d.stop||15));if(i>d.until+(d.stop||15))return}   // until: 이 프레임부터 stop 프레임 동안 서서히 멈춤
+  const h=window.__dh+(d.turn||0)*i;P.h=h;P.vx=Math.sin(h)*v;P.vz=Math.cos(h)*v};
+ // orbit:{c:[경도,위도], r:반지름 m, v:속도 m/s, a0:시작 각도(도, 동쪽 0·북쪽 90), dir:1 반시계, yaw:머리 돌림(도)} 원을 따라 돌기(위치를 직접 정함)
+ window.__orbit=(o,i,dt)=>{const P=__me(),[cx,cz]=__ll(o.c[0],o.c[1]),w=(o.dir||1)*o.v/o.r,a=(o.a0||0)*Math.PI/180+w*dt*i;
+  P.x=cx+o.r*Math.cos(a);P.z=cz-o.r*Math.sin(a);const vx=-o.r*Math.sin(a)*w,vz=-o.r*Math.cos(a)*w;const h=Math.atan2(vx,vz)+(o.yaw||0)*Math.PI/180;P.h=h;P.vx=Math.sin(h)*o.v;P.vz=Math.cos(h)*o.v}})();`;   // yaw: 차 머리를 원 안쪽으로(드리프트처럼, 카메라가 가운데를 봄)
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 for(const s of CFG.scenes){if(ONLY&&ONLY!==s.name)continue;const dir=path.join(OUT,s.name);fs.rmSync(dir,{recursive:true,force:true});fs.mkdirSync(dir,{recursive:true});
   const ctx=await b.newContext({viewport:{width:432,height:768},deviceScaleFactor:2.5,isMobile:true,hasTouch:true});await ctx.addInitScript(INIT);
@@ -39,13 +43,20 @@ for(const s of CFG.scenes){if(ONLY&&ONLY!==s.name)continue;const dir=path.join(O
   await p.addStyleTag({content:css});
   // 위에서 내려오는 목적지 빛기둥은 홍보 화면에서 숨김
   await p.evaluate(()=>{window.__hideBeam=()=>window.__scene&&window.__scene.traverse(o=>{const m=o.material;if(o.isMesh&&m&&m.blending===2&&o.geometry&&o.geometry.type==='CylinderGeometry')o.visible=false});__hideBeam()});
+  // place:{x,z,h} 게임 좌표 또는 {at:[경도,위도], h} 로 내 차를 바로 놓기(?at=은 가장 가까운 길 가운데로 붙어서 다른 길이 될 때가 있음)
+  if(s.place)await p.evaluate(o=>{const P=__me();let x=o.x,z=o.z;if(o.at)[x,z]=__ll(o.at[0],o.at[1]);P.x=x;P.z=z;if(o.h!=null)P.h=o.h;P.vx=P.vz=0},s.place);
   if(s.setup)await p.evaluate(s.setup);
   await p.evaluate(()=>window.__manualOn());
   for(const k of s.keys||[])await p.keyboard.down(k);
-  for(let i=0;i<(s.warm||20);i++){if(s.drive)await p.evaluate(d=>__drive(d,0),s.drive);await p.evaluate(ms=>__step(ms),1000/FPS)}   // 몇 장면 미리 돌리기
+  for(let i=0;i<(s.warm||20);i++){if(s.drive)await p.evaluate(d=>__drive(d,0),s.drive);if(s.orbit)await p.evaluate(o=>__orbit(o,0,0),s.orbit);await p.evaluate(ms=>__step(ms),1000/FPS)}   // 몇 장면 미리 돌리기
   const N=Math.round(s.sec*FPS);s.__p0=await p.evaluate(()=>{const P=__me();return P?[P.x,P.z]:null});   // 움직인 거리 확인(차가 걸려 멈추면 작게 나옴)
-  for(let i=0;i<N;i++){if(s.drive)await p.evaluate(([d,i])=>__drive(d,i),[s.drive,i]);if(s.each)await p.evaluate(s.each,i);await p.evaluate(()=>__hideBeam());await p.evaluate(ms=>__step(ms),(s.speed||1)*1000/FPS);
+  const ev={};for(const e of s.events||[])(ev[e.i]=ev[e.i]||[]).push(e);   // events:[{i:프레임, down:'KeyF'} 또는 {i, up:'KeyF'}] 정해진 순간에 키
+  const seg=[];let last=s.__p0;
+  for(let i=0;i<N;i++){for(const e of ev[i]||[]){if(e.down)await p.keyboard.down(e.down);if(e.up)await p.keyboard.up(e.up)}
+    if(s.face&&i===s.face.i)await p.evaluate(f=>{const P=__me();P.h=__aim(f.aim[0],f.aim[1])},s.face);   // face:{i, aim:[경도,위도]} 내리기 전에 차를 그쪽으로(내린 사람은 차 방향을 봄)
+    if(s.drive)await p.evaluate(([d,i])=>__drive(d,i),[s.drive,i]);if(s.orbit)await p.evaluate(([o,i,dt])=>__orbit(o,i,dt),[s.orbit,i,(s.speed||1)/FPS]);
+    if(i%FPS===FPS-1){const q=await p.evaluate(()=>{const A=window.__act&&window.__act();const P=A||__me();return P?[P.x,P.z]:null});if(q&&last){seg.push(Math.hypot(q[0]-last[0],q[1]-last[1]).toFixed(0));last=q}}if(s.each)await p.evaluate(s.each,i);await p.evaluate(()=>__hideBeam());await p.evaluate(ms=>__step(ms),(s.speed||1)*1000/FPS);
     await p.screenshot({path:`${dir}/${String(i).padStart(4,'0')}.jpg`,type:'jpeg',quality:92})}
   const mv=await p.evaluate(()=>{const P=__me();return P?[P.x,P.z]:null});
-  console.log(s.name,N,'frames',mv&&s.__p0?'moved '+Math.hypot(mv[0]-s.__p0[0],mv[1]-s.__p0[1]).toFixed(1)+'m':'');await ctx.close()}
+  console.log(s.name,N,'frames',mv&&s.__p0?'moved '+Math.hypot(mv[0]-s.__p0[0],mv[1]-s.__p0[1]).toFixed(1)+'m, 1초마다 '+seg.join('/')+'m':'');await ctx.close()}
 await b.close()})();
