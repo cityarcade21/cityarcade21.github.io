@@ -3,6 +3,7 @@
    - 휴게소 MESA STOP(지어낸 이름) 건물과 연료 칸 HUD: 자리·먹기·채우기·카드는 엔진(city.js fuel), 모양과 칸은 도시 쪽(엘 찰텐과 같은 꼴)
    - 지루함 끊기(시안 valley_scenes_v2, 2026-12-04 승인): 회전초가 길을 가로질러 굴러감, 맞은편 대형 트럭이 스쳐 가며 바람으로 차를 밈(가까이 스치면 +$40), 밤엔 길가에 말(OPEN RANGE)
    - 먼지 회오리(낮), 녹색 거리 표지판(US-163 약 3km마다 양쪽, MEXICAN HAT·KAYENTA·GAS 마일), 라디오 칩(누르면 켜짐, 잔잔한 소리)
+   - 들판(시안 valley_wildlife A안): 세이지브러시·유카·작은 부채선인장, 소 무리, 까마귀, 길 건너는 코요테·산토끼 / B안: 가끔 갓길에 선 승용차와 여행자 두 명
    - tick: 카드를 늘 카메라 쪽으로 돌리고, 실제 방향·거리에 맞는 크기로 R m 앞에 둔다(하늘처럼 멀리, 안개 없이)
      크기는 실제 올려본각 × EX(하늘 그림 hz의 --ex와 같은 2.5배. 실제 크기로는 휴대폰 화면에서 너무 작다, docs/mockups/valley_buttes.html)
    승인 시안: docs/mockups/valley_buttes.html(C), docs/mockups/valley_scenes_v2.html */
@@ -139,14 +140,71 @@ function radioTick(dt,T){radioHud();const A=T.audio;if(!A)return;const {AC,maste
     if(!RAD.on&&n.g.gain.value<.002){n.osc.forEach(o=>o.stop());n.g.disconnect();RAD.nodes=null;return}
     RAD.nt-=dt;if(RAD.nt<=0){RAD.nt=1.6;const CH=[[110,164.8,277.2],[98,146.8,246.9],[123.5,185,293.7],[82.4,123.5,207.7]],c=CH[(RAD.step++)%CH.length];n.osc.forEach((o,k)=>o.frequency.setTargetAtTime(c[k],now,.08))}
     RAD.t+=dt;if(RAD.t>90){RAD.t=0;RAD.i=(RAD.i+1)%SONGS.length;radioLabel()}}}
-CX.init=X=>{X0=X;const THREE=X.THREE;try{stationInit(X)}catch(e){console.warn('station',e)}try{fxInit(X)}catch(e){console.warn('fx',e)}try{dustInit(X)}catch(e){console.warn('dust',e)}try{signsInit(X)}catch(e){console.warn('signs',e)}
+
+// ---------- 들판 식물과 동물 (2026-12-04 사용자 승인 시안 valley_wildlife.html A안, 실제 이 지역 식물) ----------
+// 식물: 세이지브러시(낮은 회록 덤불)·유카(뾰족 잎 다발)·작은 부채선인장. 길 둘레 10~260m에 드문드문(인스턴스 한 번씩 그려 가볍다)
+// 동물: 풀어 키우는 소 무리(길가 들판에 서서 풀 뜯음), 하늘의 까마귀 두 마리(내 차 위를 맴돎), 낮에 가끔 길을 건너는 코요테·산토끼(부딪혀도 달아나기만)
+let LIFE=null;
+function lifeInit(X){const THREE=X.THREE,M=X.MT,N=M.nodes;let sd=7;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  const along=[];for(const e of M.edges){if(!e[6])continue;const q=[[N[e[0]*2]/10,N[e[0]*2+1]/10]];for(let k=7;k<e.length;k+=2)q.push([e[k]/10,e[k+1]/10]);q.push([N[e[1]*2]/10,N[e[1]*2+1]/10]);
+    for(let i=1;i<q.length;i++){const [ax,az]=q[i-1],[bx,bz]=q[i],L=Math.hypot(bx-ax,bz-az);for(let t=0;t<L;t+=40)along.push([ax+(bx-ax)*t/L,az+(bz-az)*t/L,(bx-ax)/L,(bz-az)/L])}}
+  const spot=(min,max)=>{for(let k=0;k<8;k++){const a=along[(r()*along.length)|0],sdd=r()<.5?1:-1,o=(min+r()*(max-min))*sdd,x=a[0]-a[3]*o+(r()-.5)*30,z=a[1]+a[2]*o+(r()-.5)*30;if(X.roadD(x,z)<-2&&!X.inBuilding(x,z,2))return [x,z]}return null};
+  const inst=(geo,mat,n,place)=>{const im=new THREE.InstancedMesh(geo,mat,n),o=new THREE.Object3D();let c=0;for(let i=0;i<n;i++){const p=i%3?spot(4,60):spot(60,260);/* 2/3은 길 가까이 */if(!p)continue;place(o,p);o.updateMatrix();im.setMatrixAt(c++,o.matrix)}im.count=c;X.scene.add(im);return im};
+  const sage=new THREE.MeshLambertMaterial({color:0x7a8a5a}),yuc=new THREE.MeshLambertMaterial({color:0x5a7a3a}),pear=new THREE.MeshLambertMaterial({color:0x5f8a4a});
+  inst(new THREE.IcosahedronGeometry(1,0).scale(1,.55,1),sage,7000,(o,[x,z])=>{const k=.8+r()*1.4;o.position.set(x,k*.35,z);o.scale.set(k,k,k);o.rotation.set(0,r()*6,0)});
+  const yg=new THREE.BufferGeometry();{const g=[];for(let i=0;i<9;i++){const a=i/9*6.28,b=new THREE.ConeGeometry(.06,1.1,3).rotateZ(.35).rotateY(a).translate(Math.cos(a)*.18,.5,Math.sin(a)*.18);g.push(b)}
+    const pos=[];for(const b of g){const nb=b.toNonIndexed();pos.push(...nb.attributes.position.array)}yg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));yg.computeVertexNormals()}
+  inst(yg,yuc,1500,(o,[x,z])=>{const k=.7+r()*.6;o.position.set(x,0,z);o.scale.set(k,k,k);o.rotation.set(0,r()*6,0)});
+  const pg=new THREE.BufferGeometry();{const pos=[];for(const [px,py,rz] of [[0,.35,0],[.25,.7,.5],[-.22,.65,-.4]]){const b=new THREE.SphereGeometry(.28,6,4).scale(1,1.3,.35).rotateZ(rz).translate(px,py,0).toNonIndexed();pos.push(...b.attributes.position.array)}
+    pg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));pg.computeVertexNormals()}
+  inst(pg,pear,1000,(o,[x,z])=>{const k=.8+r()*.6;o.position.set(x,0,z);o.scale.set(k,k,k);o.rotation.set(0,r()*6,0)});
+  // 소 무리: 18무리 × 3~4마리, 길에서 40~200m 들판
+  const cow=(col)=>{const g=new THREE.Group(),m=new THREE.MeshLambertMaterial({color:col}),B=(w,h,d,x,y,z)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);g.add(b)};
+    B(.9,.9,2,0,1.1,0);B(.5,.55,.6,0,1.3,1.2);for(const [lx,lz] of [[-.3,-.7],[.3,-.7],[-.3,.7],[.3,.7]])B(.16,.7,.16,lx,.35,lz);return g};
+  const cows=[];for(let h=0;h<18;h++){const p=spot(40,200);if(!p)continue;const n=3+((r()*2)|0);for(let i=0;i<n;i++){const c=cow([0x5a3424,0xe8e0d0,0x2a2220,0x8a5a3a][(r()*4)|0]);c.position.set(p[0]+(r()-.5)*14,0,p[1]+(r()-.5)*14);c.rotation.y=r()*6;c.userData={t:r()*5,h:c.rotation.y};X.scene.add(c);cows.push(c)}}
+  // 까마귀 두 마리
+  const bm=new THREE.MeshBasicMaterial({color:0x111111,side:THREE.DoubleSide}),birds=[0,1].map(i=>{const g=new THREE.Group();for(const sx of [-1,1]){const w=new THREE.Mesh(new THREE.PlaneGeometry(.9,.3),bm);w.position.x=sx*.45;w.rotation.x=-Math.PI/2;g.add(w)}X.scene.add(g);return {g,a:i*3,r:30+i*12,h:28+i*8}});
+  // 길 건너는 코요테·산토끼
+  const mk=(col,sc)=>{const g=new THREE.Group(),m=new THREE.MeshLambertMaterial({color:col}),B=(w,h,d,x,y,z)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);g.add(b)};
+    B(.35,.35,.9,0,.55,0);B(.25,.25,.35,0,.72,.55);B(.08,.22,.08,-.07,.92,.55);B(.08,.22,.08,.07,.92,.55);B(.1,.1,.45,0,.6,-.6);for(const [lx,lz] of [[-.12,-.3],[.12,-.3],[-.12,.3],[.12,.3]])B(.07,.4,.07,lx,.2,lz);g.scale.setScalar(sc);g.visible=false;X.scene.add(g);return g};
+  const runner={coyote:mk(0x9a7a5a,1.15),rabbit:mk(0xb09a7a,.45),cur:null,t:0,cool:/[?&]vfx=1/.test(location.search)?5:35};
+  LIFE={cows,birds,runner};window.__life={cows:cows.length}}
+function lifeTick(dt,T){if(!LIFE)return;const P=T.player,X=X0,fx=Math.sin(P.h),fz=Math.cos(P.h),hr=X.localHour?X.localHour():12,day=hr>=6&&hr<19.5;
+  for(const c of LIFE.cows){const d=Math.abs(c.position.x-P.x)+Math.abs(c.position.z-P.z);if(d>400)continue;c.userData.t-=dt;if(c.userData.t<0){c.userData.t=4+Math.random()*6;c.userData.h+=(Math.random()-.5)*1.2}c.rotation.y+=(c.userData.h-c.rotation.y)*dt}
+  for(const b of LIFE.birds){b.a+=dt*.25;b.g.visible=day;b.g.position.set(P.x+Math.cos(b.a)*b.r,b.h,P.z+Math.sin(b.a)*b.r);b.g.rotation.y=-b.a;const f=Math.sin(performance.now()/180+b.r)*.35;b.g.children[0].rotation.z=f;b.g.children[1].rotation.z=-f}
+  const R=LIFE.runner,sp=Math.hypot(P.vx,P.vz);R.cool-=dt;
+  if(!R.cur&&day&&R.cool<=0&&!T.onFoot&&sp>8){R.cool=40+Math.random()*30;const ax=P.x+fx*55,az=P.z+fz*55;
+    if(X.roadD(ax,az)>0){const kind=Math.random()<.5?'coyote':'rabbit',g=R[kind],sd=Math.random()<.5?1:-1;g.position.set(ax+fz*14*sd,0,az-fx*14*sd);g.rotation.y=Math.atan2(-fz*sd,fx*sd);g.userData={vx:-fz*sd*(kind==='rabbit'?6:4.5),vz:fx*sd*(kind==='rabbit'?6:4.5),t:9,flee:false};g.visible=true;R.cur=g;R.kind=kind}}
+  if(R.cur){const g=R.cur,u=g.userData;u.t-=dt;g.position.x+=u.vx*dt;g.position.z+=u.vz*dt;g.position.y=Math.abs(Math.sin(u.t*(R.kind==='rabbit'?14:9)))*.15;
+    if(!u.flee&&Math.hypot(g.position.x-P.x,g.position.z-P.z)<2.5){u.flee=true;u.vx*=2.2;u.vz*=2.2;u.t=Math.min(u.t,3);T.toast(R.kind==='rabbit'?'Jackrabbit':'Coyote','It ran off. No harm done.')}
+    if(u.t<=0){g.visible=false;R.cur=null}}}
+
+// ---------- 길가에 선 승용차와 여행자 두 명 (시안 B안): 2~3분에 한 번, 180m 앞 내 차로 쪽 갓길. 한 명은 사진, 한 명은 손 흔듦. 차도엔 안 들어옴 ----------
+let STOP=null;
+function stopInit(X){const THREE=X.THREE,g=new THREE.Group(),L=c=>new THREE.MeshLambertMaterial({color:c}),B=(w,h,d,m,x,y,z,p)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);(p||g).add(b);return b};
+  B(1.9,.8,4.4,L(0xe8e2d6),0,.75,0);B(1.7,.6,2.2,L(0xc8c2b6),0,1.45,-.2);B(1.6,.45,.05,new THREE.MeshBasicMaterial({color:0x5a6a80}),0,1.45,.92);
+  const blink=[];for(const x of [-.8,.8]){blink.push(B(.25,.15,.06,new THREE.MeshBasicMaterial({color:0xff8a1a}),x,.9,-2.23))}
+  for(const [x,z] of [[-.95,1.3],[.95,1.3],[-.95,-1.3],[.95,-1.3]]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,.25,10),L(0x1a1a1a));w.rotation.z=Math.PI/2;w.position.set(x,.35,z);g.add(w)}
+  const person=(top,pants,hair,skin,ox)=>{const p=new THREE.Group();B(.42,.62,.26,L(top),0,1.18,0,p);B(.17,.82,.2,L(pants),-.1,.41,0,p);B(.17,.82,.2,L(pants),.1,.41,0,p);
+    const h=new THREE.Mesh(new THREE.SphereGeometry(.15,10,8),L(skin));h.position.y=1.66;p.add(h);B(.34,.36,.3,L(hair),0,1.62,-.05,p);
+    const arm=new THREE.Group();arm.position.set(.27,1.45,0);B(.1,.55,.1,L(top),0,-.27,0,arm);p.add(arm);B(.1,.55,.1,L(top),-.27,1.18,0,p);p.position.x=ox;g.add(p);return {p,arm}};
+  const a=person(0x2a9a8a,0x3a3a5a,0x2a1a14,0x6a4a3a,2.3),b=person(0xe8e2d0,0x5a6a90,0xc8862a,0xe8c090,3.1);
+  a.arm.rotation.x=-1.3;B(.16,.1,.08,L(0x222222),0,-.55,0,a.arm);   // 사진기 든 팔
+  g.visible=false;X.scene.add(g);STOP={g,blink,wave:b.arm,cool:/[?&]vfx=1/.test(location.search)?6:90,t:0}}
+function stopTick(dt,T){if(!STOP)return;const P=T.player,X=X0,fx=Math.sin(P.h),fz=Math.cos(P.h),S=STOP;S.cool-=dt;
+  if(!S.g.visible&&S.cool<=0&&!T.onFoot&&Math.hypot(P.vx,P.vz)>8){S.cool=120+Math.random()*60;const ax=P.x+fx*180,az=P.z+fz*180;
+    if(X.roadD(ax,az)>0){let o=3;while(o<20&&X.roadD(ax-fz*o,az+fx*o)>0)o+=.5;o+=1.6;S.g.position.set(ax-fz*o,0,az+fx*o);S.g.rotation.y=P.h;S.t=60;S.g.visible=true}}
+  if(S.g.visible){S.t-=dt;const on=Math.sin(performance.now()/300)>0;for(const b of S.blink)b.visible=on;S.wave.rotation.z=Math.PI-.4+Math.sin(performance.now()/160)*.5;
+    const rx=S.g.position.x-P.x,rz=S.g.position.z-P.z;if(S.t<=0||(rx*fx+rz*fz<-120))S.g.visible=false}
+  window.__stop=S.g.visible?Math.round(Math.hypot(S.g.position.x-P.x,S.g.position.z-P.z)):0}
+CX.init=X=>{X0=X;const THREE=X.THREE;try{stationInit(X)}catch(e){console.warn('station',e)}try{fxInit(X)}catch(e){console.warn('fx',e)}try{dustInit(X)}catch(e){console.warn('dust',e)}try{signsInit(X)}catch(e){console.warn('signs',e)}try{lifeInit(X)}catch(e){console.warn('life',e)}try{stopInit(X)}catch(e){console.warn('stop',e)}
   for(const [lon,lat,h,w,kind] of BUTTES){const [bx,bz]=X.LL(lon,lat);
     const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:draw(X,kind),transparent:true,alphaTest:.4,fog:false,depthWrite:false,side:THREE.DoubleSide}));
     m.renderOrder=-.4;m.frustumCulled=false;X.scene.add(m);cards.push({m,bx,bz,h,w})}
   window.__buttes=cards};
 // 하늘 밝기에 맞춰 바위 색을 어둡게(밤엔 거의 검은 그림자, 해 질 녘엔 붉게)
 const lightAt=h=>{const d=h<5||h>21?.12:h<6.5?.12+(h-5)/1.5*.6:h>19.5?.12+(21-h)/1.5*.6:h>17.5?.72+(19.5-h)/2*.28:1;return d};
-CX.tick=(dt,T)=>{fuelTick();try{fxTick(dt,T)}catch(e){}try{dustTick(dt,T)}catch(e){}try{radioTick(dt,T)}catch(e){}if(!X0||!cards.length)return;const cam=X0.camera;const L=lightAt(X0.localHour?X0.localHour():12);
+CX.tick=(dt,T)=>{fuelTick();try{fxTick(dt,T)}catch(e){}try{dustTick(dt,T)}catch(e){}try{radioTick(dt,T)}catch(e){}try{lifeTick(dt,T)}catch(e){}try{stopTick(dt,T)}catch(e){}if(!X0||!cards.length)return;const cam=X0.camera;const L=lightAt(X0.localHour?X0.localHour():12);
   for(const c of cards){const dx=c.bx-cam.position.x,dz=c.bz-cam.position.z,d=Math.max(200,Math.hypot(dx,dz)),ux=dx/d,uz=dz/d;
     const ang=Math.atan2(c.h,d)*EX,wang=Math.atan2(c.w,d)*EX;   // 올려본각·폭 각도를 키움
     const H=R*Math.tan(Math.min(ang,1.2)),Wd=R*Math.tan(Math.min(wang,1.4));
