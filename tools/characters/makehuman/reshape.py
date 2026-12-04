@@ -9,10 +9,10 @@ import numpy as np
 
 SRC, DST = sys.argv[1], sys.argv[2]
 D = float(os.environ.get('SHOULDER', '0.3'))   # 한쪽 어깨를 안으로 옮기는 거리(0.1m 단위)
-INFL = float(os.environ.get('INFL', '0.10'))   # 가슴을 법선 방향으로 부풀리는 거리(0.1m 단위)
-LIFT = float(os.environ.get('LIFT', '0.18'))   # 가슴을 위로 올리는 거리
-LOWER = float(os.environ.get('LOWER', '-0.5'))  # 아래쪽을 더 채우는 비율. 음수면 아래를 덜 채운다(처져 보이지 않게)
-TUCK = float(os.environ.get('TUCK', '0.8'))    # 아래쪽을 더 들어 올리는 비율
+INFL = float(os.environ.get('INFL', '0.08'))   # 가슴을 법선 방향으로 부풀리는 거리(0.1m 단위)
+LIFT = float(os.environ.get('LIFT', '0.20'))   # 가슴을 위로 올리는 거리
+LOWER = float(os.environ.get('LOWER', '-0.6'))  # 아래쪽을 더 채우는 비율. 음수면 아래를 덜 채운다(처져 보이지 않게)
+TUCK = float(os.environ.get('TUCK', '0.9'))    # 아래쪽을 더 들어 올리는 비율
 SPREAD = float(os.environ.get('SPREAD', '0.03'))  # 바깥으로 살짝
 SMOOTH = int(os.environ.get('SMOOTH', '6'))    # 끝 다듬기 횟수
 RX, RY = float(os.environ.get('RX', '0.75')), float(os.environ.get('RY', '0.85'))  # 가슴 자리 가로·세로 반지름
