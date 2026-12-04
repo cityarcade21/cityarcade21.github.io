@@ -1,0 +1,58 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Easy 견인 버튼 시안</title>
+<style>
+body{margin:0;background:#1b1b22;font:14px/1.45 system-ui,sans-serif;color:#ddd;display:flex;flex-wrap:wrap;gap:28px;justify-content:center;padding:24px 12px}
+h1{width:100%;text-align:center;font-size:20px;margin:0 0 4px;color:#fff}
+.note{width:100%;text-align:center;color:#aaa;margin:0 0 8px}
+.col{display:flex;flex-direction:column;align-items:center;gap:10px}
+.col h2{margin:0;font-size:17px;color:#ffcf6e}
+.col p{margin:0;max-width:390px;color:#bbb;font-size:13px}
+.ph{width:390px;height:844px;border-radius:34px;overflow:hidden;position:relative;border:3px solid #333;
+ background:linear-gradient(#8fb7e6 0,#c9dcf0 31%,#8d8f96 31.5%,#6f7178 100%)}
+.road{position:absolute;left:50%;bottom:0;width:560px;height:520px;transform:translateX(-50%);clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);background:#4a4b52}
+.road:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:6px;transform:translateX(-50%);background:repeating-linear-gradient(#f2c230 0 34px,transparent 34px 64px)}
+.bld{position:absolute;bottom:56.5%;background:#5d6170}
+.car{position:absolute;left:50%;bottom:170px;width:150px;height:78px;transform:translateX(-50%);background:#29d6ff;border-radius:18px 18px 10px 10px;box-shadow:inset 0 -14px 0 #1a9cc0}
+.car:before{content:"";position:absolute;left:18px;right:18px;top:-24px;height:30px;background:#1e2a33;border-radius:12px 12px 0 0}
+.cash{position:absolute;left:12px;top:12px;width:200px;height:38px;border-radius:6px;background:rgba(20,20,40,.8);color:#7dffb0;font:700 20px monospace;display:flex;align-items:center;padding-left:12px;box-sizing:border-box}
+.mm{position:absolute;left:12px;top:60px;width:200px;height:200px;border-radius:12px;background:#24203a;border:2px solid #c0306a}
+.mm i{position:absolute;left:96px;top:120px;width:0;height:0;border:8px solid transparent;border-bottom:16px solid #fff}
+.mm b{position:absolute;width:20px;height:20px;border-radius:50%;background:#ff5a4a;border:2px solid #fff;font:12px sans-serif;text-align:center;line-height:20px}
+.ring{position:absolute;left:12px;top:270px;display:flex;align-items:center;gap:8px}
+.ring .g{width:46px;height:46px;border-radius:50%;background:conic-gradient(#ff5a4a 0 2%,#333 2% 100%);display:grid;place-items:center}
+.ring .g:after{content:"0";width:34px;height:34px;border-radius:50%;background:#15151f;color:#ff8a7a;font:700 13px monospace;display:grid;place-items:center}
+.toast{position:absolute;left:50%;top:330px;transform:translateX(-50%);width:330px;text-align:center;color:#fff;text-shadow:0 2px 4px #000}
+.toast b{font:22px system-ui;font-weight:900;display:block}
+.toast small{display:block;color:#ffe;font-size:13px}
+.toast q{display:block;color:#ffd27a;font-style:italic;font-size:13px;margin-top:2px}.toast q:before,.toast q:after{content:""}
+.spd{position:absolute;left:50%;bottom:110px;transform:translateX(-50%);color:#fff;font:700 34px monospace;text-shadow:0 2px 4px #000}
+.spd small{font-size:12px;margin-left:4px}
+.tow{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;border-radius:16px;border:1.5px solid #ff5a4a;background:rgba(11,11,24,.85);color:#ff8a7a;font:700 13px system-ui;letter-spacing:.02em;white-space:nowrap}
+.tow.big{height:40px;border-radius:20px;padding:0 18px;font-size:14px}
+.tag{position:absolute;padding:2px 7px;border-radius:6px;background:#ffcf6e;color:#111;font:700 11px system-ui}
+.arrow{position:absolute;border:2px dashed #ffcf6e;border-radius:10px}
+</style></head><body>
+<h1>Easy 모드: 고를 때만 견인하는 작은 버튼</h1>
+<p class="note">기름이 바닥나면 차는 시속 20km로 굴러가고(지금과 같음), 이때만 작은 버튼이 나타납니다. 누르면 지금 있는 견인/걷기 카드가 뜹니다. 기름을 넣으면 버튼은 사라집니다.</p>
+
+<div class="col"><h2>A안 · 연료 표시 옆</h2>
+<div class="ph"><div class="bld" style="left:10px;width:70px;height:120px"></div><div class="bld" style="right:20px;width:90px;height:160px"></div><div class="bld" style="left:120px;width:40px;height:60px;background:#6a6e7c"></div>
+<div class="road"></div><div class="car"></div>
+<div class="cash">$1,240</div><div class="mm"><i></i><b style="left:6px;top:40px">⛽</b><b style="left:150px;top:6px">⛽</b></div>
+<div class="ring"><div class="g"></div><span class="tow">🚚 TOW $50</span></div>
+<div class="arrow" style="left:64px;top:264px;width:122px;height:56px"></div><div class="tag" style="left:190px;top:282px">새 버튼</div>
+<div class="toast"><b>Out of fuel</b><small>Roll to the station · GAS 0.2 km</small><q>Kay: Running on fumes. Great.</q></div>
+<div class="spd">20<small>KM/H</small></div></div>
+<p>미니맵 아래 연료 고리 바로 오른쪽. 기름이 없다는 표시와 붙어 있어 뜻이 바로 보입니다. 작아서 운전을 가리지 않지만, 엄지에서 멀어 누르기는 조금 불편합니다.</p></div>
+
+<div class="col"><h2>B안 · 화면 아래 가운데</h2>
+<div class="ph"><div class="bld" style="left:10px;width:70px;height:120px"></div><div class="bld" style="right:20px;width:90px;height:160px"></div><div class="bld" style="left:120px;width:40px;height:60px;background:#6a6e7c"></div>
+<div class="road"></div><div class="car"></div>
+<div class="cash">$1,240</div><div class="mm"><i></i><b style="left:6px;top:40px">⛽</b><b style="left:150px;top:6px">⛽</b></div>
+<div class="ring"><div class="g"></div></div>
+<div class="toast"><b>Out of fuel</b><small>Roll to the station · GAS 0.2 km</small><q>Kay: Running on fumes. Great.</q></div>
+<div class="spd">20<small>KM/H</small></div>
+<div style="position:absolute;left:50%;bottom:44px;transform:translateX(-50%)"><span class="tow big">🚚 TOW $50 · or roll on</span></div>
+<div class="arrow" style="left:70px;bottom:36px;width:250px;height:56px"></div><div class="tag" style="left:262px;bottom:96px">새 버튼</div></div>
+<p>속도 숫자 아래, 엄지가 닿는 곳. 누르기 쉽고 "굴러가도 된다"는 말까지 들어가지만, 화면 가운데라 눈에 더 띄고 운전 화면을 조금 더 가립니다.</p></div>
+</body></html>

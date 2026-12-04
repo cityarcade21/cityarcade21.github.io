@@ -3,8 +3,8 @@
    승인 시안: docs/mockups/patagonia.html (2026-12-03). 게임에 보이는 글자는 모두 영어 */
 window.CITY={
   id:'patagonia',                 // 저장 키 ca-trip-patagonia
-  name:'El Chaltén',
-  label:'EL CHALTÉN',
+  name:'Patagonia',               // 2026-12-04 사용자 결정: 큰 이름은 Patagonia(한국에서 엘 찰텐이 낯섦). 실제 마을 이름 El Chaltén은 소개·시계·거리에만
+  label:'PATAGONIA',
   area:'El Chaltén',
   tz:'America/Argentina/Rio_Gallegos',
   clock:'EL CHALTÉN',
@@ -15,7 +15,7 @@ window.CITY={
   goal:20000,
   blurb:'Real roads of El Chaltén under Fitz Roy. The live Patagonian wind pushes your car, the only gas station is out on RP 41, and guanacos cross the gravel.',
   // 시작 화면 소개 카드(2026-12-03 사용자 승인 시안 A안, docs/mockups/patagonia_title.html). svg는 아이콘(22×22)
-  intro:{name:'El Chaltén · Patagonia',line:'Real roads under Fitz Roy, at the end of the world.',items:[
+  intro:{name:'Patagonia · El Chaltén',line:'Real roads under Fitz Roy, at the end of the world.',items:[
     {text:'Live wind pushes your car',svg:'<svg viewBox="-11 -11 22 22"><circle r="10" fill="none" stroke="#9dd8ff" stroke-width="1.5"/><path d="M-6,-1 L4,-1 L1,-4 M4,-1 L1,2 M-6,3 L2,3" stroke="#cfe9ff" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>'},
     {text:'One gas station, out on RP 41',svg:'<svg viewBox="-11 -11 22 22"><circle r="10" fill="#ffb347"/><rect x="-5" y="-6" width="7" height="12" fill="#1a1a1a"/><rect x="-3.8" y="-4.5" width="4.6" height="3.4" fill="#fff"/><path d="M2,-3 L5,-1 L5,4" stroke="#1a1a1a" stroke-width="1.6" fill="none"/></svg>'},
     {text:'Guanacos cross the gravel',svg:'<svg viewBox="-11 -11 22 22"><circle r="10" fill="#b7773c"/><path d="M-5,4 L-5,-1 Q-5,-3 -2,-3 L3,-3 L3,-8 L6,-8 L5,-2 Q5,1 2,1 L2,4 M-2,1 L-2,4" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>'},
@@ -34,9 +34,10 @@ window.CITY={
   places:['a trekking hostel','the bakery on San Martín','the bus terminal','the Fitz Roy trailhead','the visitor center','a parrilla','the brewery','the campsite by the river','the climbers\' chapel'],
   // 거리 모양(엔진 STY): 낮은 마을이라 네온·옥상 물탱크 없음, 미션 빛기둥 작게, 흙빛 산책로, 이름 첫 글자만 대문자
   // 연료·주유소(엔진 NATURE_PLAN 10): 마을에 주유소가 하나뿐(실제 자리 OSM amenity=fuel, RP 41가). 한 통으로 약 7km, 1%에 $0.8
-  fuel:{stations:[[-72.87101,-49.33930]],range:7000,price:.8,
+  fuel:{stations:[[-72.87101,-49.33930]],range:7000,easyRange:30000,   // range: Hard 7km, easyRange: Easy(기본) 30km(2026-12-04 사용자 결정)
+    price:.8,
     say:{low:{line:'pg_fuel',i:[0,1]},out:{line:'pg_fuel',i:[2]},full:{line:'pg_fuel',i:[3,4]}}},   // Kay 말은 엔진 대사 목록(docs/KAY_LINES.md)
-  style:{pathColor:0xb8a27a,peds:22,cars:10,racers:false,stalls:false,skyline:false,lights:'none',crowd:{lon:-72.8865,lat:-49.3300,r:480},crowdOnly:true,
+  style:{offroad:30,pathColor:0xb8a27a,peds:22,cars:10,racers:false,stalls:false,skyline:false,lights:'none',crowd:{lon:-72.8865,lat:-49.3300,r:480},crowdOnly:true,
     windPush:1,dirt:true,gravelSay:['Ripio · gravel road','Loose stones: brake earlier, steer gently',{line:'pg_gravel',i:[0,1,2,3,4]}],   // 바람이 차를 밈·차도 밖 흙도 미끄러움·자갈길 알림(엔진 NATURE_PLAN 6·8)   // 작은 마을: 행인 22명, 차 10대, 폭주차·케밥 트럭 없음
     neonCount:0,tanks:false,beam:[1.4,28],titleCase:true,open:'ABIERTO',
     shops:{names:['PANADERÍA','HOSTEL','PARRILLA','CERVECERÍA','TREKKING GEAR','CAFÉ','ALMACÉN','EMPANADAS','HELADERÍA','FARMACIA','KIOSCO','CHOCOLATES','RENT A BIKE','LAVANDERÍA','HOSTERÍA','PIZZERÍA',

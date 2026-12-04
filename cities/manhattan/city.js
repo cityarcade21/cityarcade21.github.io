@@ -44,6 +44,7 @@ window.CITY={
     {n:'WOLLMAN RINK',x:32,z:-1126,park:1},
     {n:'SHEEP MEADOW',x:-122,z:-1333,park:1},
     {n:'BETHESDA FOUNTAIN',x:70,z:-1718,mm:'BETHESDA',park:1},
-    {n:'THE FRICK',x:501,z:-1601}
+    {n:'THE FRICK',x:501,z:-1601},
+    {n:'METLIFE',x:740,z:514,metlife:1},{n:'HELMSLEY',x:732,z:405,helmsley:1,h:45},{n:'GRAND CENTRAL',x:739,z:614,gct:1},   // 파크 애비뉴 끝(실제 자리, 게임 좌표)
   ]
 };
