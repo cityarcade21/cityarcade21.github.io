@@ -62,13 +62,19 @@ function parksInit(X){const THREE=X.THREE;let seed=7;const rnd=()=>(seed=(seed*1
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
   const nn=new Float32Array(pos.length);for(let i=1;i<nn.length;i+=3)nn[i]=1;g.setAttribute('normal',new THREE.BufferAttribute(nn,3));
   const gm=new THREE.Mesh(g,grassM);gm.renderOrder=2;X.scene.add(gm);
-  // 나무: 줄기 + 잎 두 덩어리 (한 번에 그리기)
-  const N=trees.length,trunk=new THREE.InstancedMesh(new THREE.CylinderGeometry(.16,.24,2.6,6).translate(0,1.3,0),new THREE.MeshLambertMaterial({color:0x5a3d26}),N),
-    leafA=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1.9,1),new THREE.MeshLambertMaterial({color:0x2a5e2c,emissive:0x040c06,flatShading:true}),N),
-    leafB=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1.3,1),new THREE.MeshLambertMaterial({color:0x36703a,emissive:0x040c06,flatShading:true}),N);
-  const o=new THREE.Object3D();trees.forEach(([px,pz,s,r],i)=>{CX.solids.push([px,pz,.3*s]);o.position.set(px,0,pz);o.rotation.set(0,r*6.283,0);o.scale.set(s,s,s);o.updateMatrix();trunk.setMatrixAt(i,o.matrix);
-    o.position.set(px,(2.6+1.5)*s,pz);o.scale.set(s,s*.9,s);o.updateMatrix();leafA.setMatrixAt(i,o.matrix);o.position.set(px+.6*s,(2.6+2.9)*s,pz-.4*s);o.scale.set(s,s,s);o.updateMatrix();leafB.setMatrixAt(i,o.matrix)});
-  for(const m of [trunk,leafA,leafB]){m.frustumCulled=false;X.scene.add(m)}
+  // 나무: 줄기 + 잎 두 덩어리. 160m 칸마다 따로 묶어 화면 밖 칸은 안 그리고(칸 경계 구), 먼 칸은 잎을 단순하게·더 먼 칸은 숨긴다(CX.tick) — 2026-12-04 성능
+  const tG=new THREE.CylinderGeometry(.16,.24,2.6,6).translate(0,1.3,0),aG=new THREE.IcosahedronGeometry(1.9,1),bG=new THREE.IcosahedronGeometry(1.3,1),aG0=new THREE.IcosahedronGeometry(1.9,0),bG0=new THREE.IcosahedronGeometry(1.3,0),
+    tM=new THREE.MeshLambertMaterial({color:0x5a3d26}),aM=new THREE.MeshLambertMaterial({color:0x2a5e2c,emissive:0x040c06,flatShading:true}),bM=new THREE.MeshLambertMaterial({color:0x36703a,emissive:0x040c06,flatShading:true});
+  const cells=new Map();for(const t of trees){const k=Math.floor(t[0]/160)+','+Math.floor(t[1]/160);(cells.get(k)||cells.set(k,[]).get(k)).push(t)}
+  const o=new THREE.Object3D();TREE_CH.length=0;
+  for(const list of cells.values()){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const [px,pz] of list){x0=Math.min(x0,px);x1=Math.max(x1,px);z0=Math.min(z0,pz);z1=Math.max(z1,pz)}
+    const cx=(x0+x1)/2,cz=(z0+z1)/2,sph=new THREE.Sphere(new THREE.Vector3(cx,6,cz),Math.hypot(x1-x0,z1-z0)/2+12),n=list.length;
+    const mk=(geo,mat)=>{const gg=geo.clone();gg.boundingSphere=sph;const m=new THREE.InstancedMesh(gg,mat,n);return m};
+    const trunk=mk(tG,tM),leafA=mk(aG,aM),leafB=mk(bG,bM),farA=mk(aG0,aM),farB=mk(bG0,bM);
+    list.forEach(([px,pz,s,r],i)=>{CX.solids.push([px,pz,.3*s]);o.position.set(px,0,pz);o.rotation.set(0,r*6.283,0);o.scale.set(s,s,s);o.updateMatrix();trunk.setMatrixAt(i,o.matrix);
+      o.position.set(px,(2.6+1.5)*s,pz);o.scale.set(s,s*.9,s);o.updateMatrix();leafA.setMatrixAt(i,o.matrix);farA.setMatrixAt(i,o.matrix);o.position.set(px+.6*s,(2.6+2.9)*s,pz-.4*s);o.scale.set(s,s,s);o.updateMatrix();leafB.setMatrixAt(i,o.matrix);farB.setMatrixAt(i,o.matrix)});
+    const grp=new THREE.Group(),near=new THREE.Group();near.add(leafA,leafB);grp.add(trunk,near,farA,farB);farA.visible=farB.visible=false;X.scene.add(grp);TREE_CH.push([cx,cz,grp,near,farA,farB,sph.radius])}
+  TREE_CAM=X;CX.cam=()=>X.camera;   // CX.cam: 시험용
   // 소품
   const L=(c,e)=>new THREE.MeshLambertMaterial({color:c,emissive:e||0}),stone=L(0x8f887a,0x100e0c),wood=L(0x8a5a32),yel=L(0xffcf2e,0x2a2000),red=L(0xe74c3c,0x200806),blue=L(0x2d7fd0,0x061428),iron=L(0x3c4250),glow=new THREE.MeshBasicMaterial({color:0xfff3c0});
   const G={wall:new THREE.BoxGeometry(.45,.7,1),pil:new THREE.BoxGeometry(.6,1.1,.6),post:new THREE.CylinderGeometry(.06,.08,4,6),bulb:new THREE.SphereGeometry(.22,8,6),seat:new THREE.BoxGeometry(1.6,.08,.45),back:new THREE.BoxGeometry(1.6,.4,.06),leg:new THREE.BoxGeometry(.08,.45,.4),
@@ -184,7 +190,9 @@ const lmMats=X=>{if(LM_MAT)return LM_MAT;const THREE=X.THREE,tex=(w,h,draw)=>{co
     cream:new THREE.MeshLambertMaterial({color:0xe6dfd0,emissive:0x141210}),col:new THREE.MeshLambertMaterial({color:0x8a2f2a,emissive:0x140606}),tile:new THREE.MeshLambertMaterial({color:0x3c4a55,emissive:0x080a0c}),stone:new THREE.MeshLambertMaterial({color:0xb8b1a2,emissive:0x141210})}};
 CX.lmWall=(lm,X)=>lm.shape==='hive'?lmMats(X).hive:lm.shape==='dark'?lmMats(X).dark:null;
 let BLINK=null;
-CX.tick=(dt,T)=>{if(BLINK)BLINK.visible=(performance.now()%1600)<800};   // 랜드마크타워 안테나 빨간 불 깜빡임
+const TREE_CH=[];let TREE_CAM=null,TREE_T=0;
+CX.tick=(dt,T)=>{if(BLINK)BLINK.visible=(performance.now()%1600)<800;
+  if(TREE_CAM&&(TREE_T-=dt)<=0){TREE_T=.3;const c=TREE_CAM.camera.position;for(const [x,z,g,nr,fa,fb,r] of TREE_CH){const d=Math.hypot(x-c.x,z-c.z)-r;g.visible=d<300;const n=d<90;nr.visible=n;fa.visible=fb.visible=!n}}};   // 먼 나무 칸은 잎 모양을 단순하게(90m 넘게), 아주 먼 칸(300m 넘게)은 숨김   // 랜드마크타워 안테나 빨간 불 깜빡임
 CX.landmark=(lm,b,X)=>{(window.__lmT=window.__lmT||[]).push([lm.n,Math.round(b.h)]);if(lm.shape==='crown'||lm.shape==='step'){towerTop(lm.shape,b,X);return}
   if(lm.shape!=='dark')return;const THREE=X.THREE,M=lmMats(X),f=footAxis(b.pts);   // 꼭대기 흰 띠
   const g=extrude(THREE,b.pts,f.x,f.z,4);const m=new THREE.Mesh(g,M.white);m.position.set(f.x,b.h-5,f.z);m.scale.set(1.012,1,1.012);X.scene.add(m)};
