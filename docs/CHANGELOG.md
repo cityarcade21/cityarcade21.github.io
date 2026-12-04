@@ -301,3 +301,4 @@
 - (케이) 5초 릴스(중간 속도): reel2_frames.py scene mid5(잽·크로스·훅·잽·크로스, SUB=2, 소리는 reel_sound.py hits.txt 5). 영상 preview_v3/kay_boxing_5s.mp4
 - (케이) 5초 릴스 소리 없는 판 preview_v3/kay_boxing_5s_mute.mp4 (소리가 별로라 일단 뺌, 사용자 2026-12-04)
 - (케이) 5초 릴스 방어판(점검 후 추가): reel2_frames.py scene def5(스텝인 잽·크로스 → 슬립 → 더킹 → 올라오며 훅 → 잽·크로스 → 스텝백, STEP()으로 두 발 12cm 앞으로). 소리 없음. preview_v3/kay_boxing_5s_defense.mp4
+- 2026-12-04 Room1009 옷: 잠옷 세트(pajama_01) 승인, 목록에 추가
