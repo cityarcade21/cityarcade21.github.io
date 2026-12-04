@@ -181,9 +181,9 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 .cp.on{box-shadow:inset 0 0 0 2px var(--cyan),0 0 16px rgba(63,240,255,.45)}
 .cpP{position:relative;display:block;height:96px;background:linear-gradient(180deg,#3a1d5c,#ff8a5c) center/cover no-repeat}
 .cp.on .cpP{box-shadow:inset 0 0 0 2px var(--cyan)}
-.cpW{position:absolute;left:6px;bottom:6px;display:flex;align-items:center;gap:4px;max-width:calc(100% - 12px);padding:2px 6px;border-radius:10px;background:rgba(10,6,20,.78);font:700 10px var(--f-num);color:#fff;white-space:nowrap;overflow:hidden}.cpW i{font-style:normal;font-size:11px}.cpW s{text-decoration:none;font:700 8px var(--f-num);letter-spacing:.06em;padding:1px 4px;border-radius:2px;background:#3a3f8f;color:#cfd6ff}.cpW s.d{background:var(--amber);color:#1a0716}   /* 카드 날씨(2026-12-04 사용자 선택: 시안 1) */
-@media (min-width:700px) and (min-height:501px){#cityPanel .cpIn{max-width:min(1400px,100%)}#cpList{grid-template-columns:repeat(auto-fill,minmax(max(220px,22%),1fr));gap:clamp(12px,1.2vw,20px)}.cpP{height:auto;aspect-ratio:16/9}#cityPanel h2{font-size:clamp(16px,1.8vw,24px)}.cpHd{min-height:52px;margin-bottom:16px}#cityPanel #start{padding:9px 20px;font-size:clamp(16px,1.5vw,20px)}.cpT b{font-size:clamp(15px,1.3vw,19px)}.cpT small{font-size:11px}.cpW{font-size:11px;left:8px;bottom:8px}}   /* 넓은 화면(PC·태블릿): 반응형, 폭에 맞춰 칸 수가 늘어남(2026-12-04 사용자 요청) */
-@media (orientation:landscape) and (max-height:500px){.cpW{bottom:4px;left:4px;font-size:9px;padding:1px 5px}.cpW s{display:none}}
+.cpW{display:flex;align-items:center;gap:5px;height:24px;padding:0 8px 0 6px;background:#fff;color:#1a0f30;font:700 11px var(--f-num);white-space:nowrap;overflow:hidden;border-left:6px solid #5b63d6}.cpW.d{border-left-color:#ffc65c}.cpW i{font-style:normal;font-size:13px}.cpW b{font:13px 'Bungee',var(--f-display)}.cpW span{margin-left:auto}   /* 카드 날씨: 사진과 이름 사이 흰 띠, 왼쪽 막대 노랑 낮·남색 밤(2026-12-04 사용자 선택: 흰 띠 시안 4) */
+@media (min-width:700px) and (min-height:501px){#cityPanel .cpIn{max-width:min(1400px,100%)}#cpList{grid-template-columns:repeat(auto-fill,minmax(max(220px,22%),1fr));gap:clamp(12px,1.2vw,20px)}.cpP{height:auto;aspect-ratio:16/9}#cityPanel h2{font-size:clamp(16px,1.8vw,24px)}.cpHd{min-height:52px;margin-bottom:16px}#cityPanel #start{padding:9px 20px;font-size:clamp(16px,1.5vw,20px)}.cpT b{font-size:clamp(15px,1.3vw,19px)}.cpT small{font-size:11px}.cpW{height:28px;font-size:12px}.cpW b{font-size:15px}.cpW i{font-size:15px}}   /* 넓은 화면(PC·태블릿): 반응형, 폭에 맞춰 칸 수가 늘어남(2026-12-04 사용자 요청) */
+@media (orientation:landscape) and (max-height:500px){.cpW{height:20px;font-size:10px;border-left-width:4px}.cpW b{font-size:11px}.cpW i{font-size:11px}}
 .cpT{display:flex;align-items:center;gap:7px;padding:6px 8px 8px;min-width:0}.cpT>span{min-width:0}
 .cpT b{display:block;font:15px 'Bungee',var(--f-display);letter-spacing:.02em;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cpT small{display:block;font:700 10px var(--f-num);letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
@@ -4245,7 +4245,7 @@ $('#howClose').addEventListener('click',()=>{$('#howPanel').hidden=true});
  const draw=()=>{const box=$('#cpList');box.textContent='';
    L.forEach(c=>{const b=document.createElement('button');b.type='button';b.className='cp'+(c.id===sel?' on':'');b.setAttribute('role','radio');b.setAttribute('aria-checked',c.id===sel);
      const m=cashOf(c),g=c.goal||GOAL;
-     b.innerHTML=`<span class="cpP" style="background-image:url(img/cities/${c.id}.jpg?v=2),linear-gradient(180deg,#3a1d5c,#ff8a5c)">${cpWx(c)}</span><span class="cpT">${FLAGS[c.flag]?`<span class="cpF">${FLAGS[c.flag]}</span>`:''}<span><b>${c.name}</b><small>${c.country} · <u>${fmt(m)}</u></small></span></span>`+(c.test?'<em>Beta</em>':'');
+     b.innerHTML=`<span class="cpP" style="background-image:url(img/cities/${c.id}.jpg?v=2),linear-gradient(180deg,#3a1d5c,#ff8a5c)"></span>${cpWx(c)}<span class="cpT">${FLAGS[c.flag]?`<span class="cpF">${FLAGS[c.flag]}</span>`:''}<span><b>${c.name}</b><small>${c.country} · <u>${fmt(m)}</u></small></span></span>`+(c.test?'<em>Beta</em>':'');
      b.setAttribute('aria-label',c.name+', '+c.country+', '+fmt(m)+' of '+fmt(g));
      b.addEventListener('click',()=>{sel=c.id;draw()});box.appendChild(b)});
    const n=document.createElement('div');n.className='cp soon';n.innerHTML='<span class="cpP">?</span><span class="cpT"><span><b>???</b><small>Coming soon</small></span></span>';box.appendChild(n)};
@@ -4262,7 +4262,7 @@ $('#howClose').addEventListener('click',()=>{$('#howPanel').hidden=true});
  function cpWx(c){const w=WX.d&&WX.d[c.id];if(!w||!c.tz)return '';let tm='';try{tm=new Date().toLocaleTimeString('en-US',{timeZone:c.tz,hour:'numeric',minute:'2-digit'})}catch(e){}
    const now=localISO(c.tz),hm=now&&now.slice(11),u=w.up&&w.up.slice(11),n=w.dn&&w.dn.slice(11),day=hm?(u&&n&&u!==n?(hm>=u&&hm<n):(hm>='06:00'&&hm<'18:00')):true,k=w.w;   // 시각만 비교(날짜가 바뀌어도 맞게), 해 뜨고 지는 시각이 없으면 6~18시
    const ic=k===0?(day?'☀️':'🌙'):k<=2?(day?'⛅':'☁️'):k===3?'☁️':k<=48?'🌫️':k>=95?'⛈️':(k>=71&&k<=77)||k===85||k===86?'❄️':'🌧️';
-   return `<span class="cpW"><i>${ic}</i>${w.t}°C${tm?' · '+tm:''} <s class="${day?'d':''}">${day?'DAY':'NIGHT'}</s></span>`}
+   return `<span class="cpW${day?' d':''}" title="${day?'Day':'Night'}"><i>${ic}</i><b>${w.t}°</b><span>${tm}</span></span>`}
  setInterval(()=>{if(!$('#cityPanel').hidden&&WX.d)draw()},30000);   // 열려 있으면 30초마다 시각 새로
  const open=()=>{goFullscreen();sel=L.some(c=>c.id===last)?last:CITY.id;loadWx();draw();$('#cityPanel').hidden=false};   // 도시 고르기부터 전체 화면(2026-12-04 사용자 요청)
  $('#tapStart').addEventListener('click',open);
