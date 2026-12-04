@@ -788,7 +788,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const wrapA=a=>{if(!isFinite(a))return 0;if(a>Math.PI||a<-Math.PI)a-=Math.PI*2*Math.round(a/(Math.PI*2));return a};   // 값이 엉뚱해도 끝없이 돌지 않게
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 /* 도시 설정(cities/<도시>/city.js)으로 시작 화면 글자 채우기 */
-const VERSION='0.115';
+const VERSION='0.117';
 document.title='City Arcade: '+CITY.name;
 if(CITY.intro){const I=CITY.intro,b=$('#cityIntro'),e=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));   // 도시 소개 카드(city.js intro{name,line,items:[{svg,text}]})
   b.innerHTML=`<div class="ciName">${e(I.name||CITY.label)}</div><div class="ciCard">${I.line?`<p>${e(I.line)}</p>`:''}${(I.items||[]).map(it=>`<div class="ciIt">${it.svg||''}<span>${e(it.text)}</span></div>`).join('')}</div>`;b.hidden=false;$('#title').classList.add('hasIntro')}
@@ -913,7 +913,7 @@ const ST_NAME=window.CITY_X&&CITY_X.stName||(n=>!n?'':n==='AVE OF THE AMERICAS'?
 
 /* ---------- 렌더러 ---------- */
 let renderer;
-try{ renderer=new THREE.WebGLRenderer({canvas:$('#view'),antialias:true,powerPreference:'high-performance'}); }
+try{ renderer=new THREE.WebGLRenderer({canvas:$('#view'),antialias:true,powerPreference:'high-performance'});window.__R=renderer; }   // __R: 시험 스크립트(cam_shot.js)가 같은 렌더러로 찍게(메모리 줄이기로 JS 사본을 버려서 새 렌더러로는 안 보임)
 catch(e){ $('#title').hidden=true; $('#nogl').hidden=false; return; }
 const DPR=Math.min(window.devicePixelRatio||1,1.5);
 renderer.setPixelRatio(DPR);
@@ -1544,12 +1544,14 @@ if(CX.afterLandmarks)CX.afterLandmarks(XAPI);   // 도시 전용(맨해튼: 링�
   const put=(g,m,x,y,z,ry)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.rotation.y=ry||0;scene.add(o);return o};
   const boardG=(w)=>{const g=new THREE.BoxGeometry(w,.24,.06),uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,uv.getX(i)*w/1.6);return g};
   // (x,z): 막는 줄의 가운데, len: 길 폭, ax: 줄이 x 방향이면 true, out: 바깥쪽 부호
-  const barricade=(x,z,len,ax,out)=>{const ry=ax?0:Math.PI/2,ux=ax?1:0,uz=ax?0:1,ox=ax?0:out,oz=ax?out:0,n=Math.max(2,Math.round(len/2.6)),w=len/n;
+  const barricade=(x,z,len,ax,out)=>barricadeD(x,z,len,ax?0:out,ax?out:0);
+  // 아무 방향: (ox,oz)는 바깥쪽 단위 방향. 판자는 그에 수직으로 선다
+  const barricadeD=(x,z,len,ox,oz)=>{const ux=-oz,uz=ox,ry=Math.atan2(-uz,ux),n=Math.max(2,Math.round(len/2.6)),w=len/n;
     for(let i=0;i<n;i++){const t=-len/2+w*(i+.5),cx=x+ux*t,cz=z+uz*t;
       for(const y of [.62,1.0])put(boardG(w*.92),boardM,cx,y,cz,ry);
       for(const e of [-.42,.42])for(const f of [-.16,.16]){const l=put(new THREE.BoxGeometry(.06,1.12,.06),legM,cx+ux*e*w+ox*f,.56,cz+uz*e*w+oz*f,ry);l.rotation.order='YXZ';l.rotation.x=f>0?.25:-.25}
       if(i%2===0)put(new THREE.SphereGeometry(.12,8,6),lampM,cx,1.22,cz)}
-    put(new THREE.PlaneGeometry(1.7,.75),signMt,x+ox*.5,1.75,z+oz*.5,ax?(out>0?Math.PI:0):(out>0?-Math.PI/2:Math.PI/2));
+    put(new THREE.PlaneGeometry(1.7,.75),signMt,x+ox*.5,1.75,z+oz*.5,Math.atan2(-ox,-oz));
     for(const e of [-.7,.7])put(new THREE.BoxGeometry(.07,1.4,.07),legM,x+ux*e+ox*.55,.7,z+uz*e+oz*.55,ry);
     for(let q=0;q<Math.max(2,n-1);q++){const t=-len/2+.8+R()*(len-1.6),cx=x+ux*t+ox*(1.4+R()*1.6),cz=z+uz*t+oz*(1.4+R()*1.6);
       put(new THREE.ConeGeometry(.24,.78,10),coneM,cx,.39,cz);put(new THREE.CylinderGeometry(.155,.185,.12,10),bandM,cx,.45,cz)}};
@@ -1561,6 +1563,11 @@ if(CX.afterLandmarks)CX.afterLandmarks(XAPI);   // 도시 전용(맨해튼: 링�
         if(along<(k?CURB.x0:CURB.z0)-2||along>(k?CURB.x1:CURB.z1)+2)continue;          // 상자 옆을 지나는 길은 제외
         if(inPark(cx+(k?0:-out*3),cz+(k?-out*3:0)))continue;                          // 센트럴 파크 안으로 이어지는 길은 돌담과 입구로
         if(k===0)barricade(c+out*1.05,cz,e.w+1,false,out);else barricade(cx,c+out*1.05,e.w+1,true,out)}}}
+  // 다각형 경계(서울 D안, map.js poly): 차도가 끝나고 바깥 토막이 이어지는 자리마다, 토막 방향에 맞춰 세운다
+  if(MT.poly)for(const e of EDGES){if(e.drive)continue;
+    for(const [ni,i0,i1] of [[e.a,0,1],[e.b,e.pts.length-1,e.pts.length-2]]){if(!NODES[ni].de.length)continue;
+      const p=e.pts[i0],q=e.pts[i1],L=Math.hypot(q[0]-p[0],q[1]-p[1])||1,ox=(q[0]-p[0])/L,oz=(q[1]-p[1])/L;
+      barricadeD(p[0]+ox*1.05,p[1]+oz*1.05,e.w+1,ox,oz)}}
   const stone=new THREE.MeshLambertMaterial({color:0x6e6470,emissive:0x110d14});
   // 공원 돌담: 경계를 따라, 산책로와 횡단도로가 지나는 자리는 입구로 비운다
   const gates=[];for(const p of PARKP)for(const q of [p.pts[0],p.pts[p.pts.length-1]])gates.push([q[0],q[1],Math.max(3,p.w/2+1.2)]);
@@ -1683,7 +1690,7 @@ if(TC.K){CUR=SCN;yield 'props';CUR=TC.G;CURK=TC.K}
       ok=roadDepth(ROAD_Q,px,pz,_road).d<-.2&&!inBuilding(px,pz,.3)&&px>VIEW.x0&&pz>VIEW.z0}
     if(!ok)continue;
     add(new THREE.CylinderGeometry(.09,.11,5.6,8),pole,px,2.8,pz);
-    if(eh.name)add(signG(eh.name),signAtlas,px,5.05,pz,0);if(ev.name)add(signG(ev.name),signAtlas,px,4.42,pz,Math.PI/2);   // 이름 없는 길은 표지판 없이
+    if(STY.streetSigns!==false){if(eh.name)add(signG(eh.name),signAtlas,px,5.05,pz,0);if(ev.name)add(signG(ev.name),signAtlas,px,4.42,pz,Math.PI/2)}   // 이름 없는 길은 표지판 없이. streetSigns:false면 표지판 없이 기둥·신호등만(서울, 가볍게)
     if(STY.lights==='none'){}   // 신호등 없음: 거리 이름판 기둥만(엘 찰텐 마을)
     else if(STY.lights==='bar'){   // 길 위로 뻗은 팔 끝에 가로로 긴 신호등(빨강, 노랑, 좌회전 화살표, 초록)
       const go=q%2===0,al=Math.min(7,ev.hw*.75+1.1),ax=px-sx*al;add(new THREE.BoxGeometry(al,.14,.14),pole,px-sx*al/2,5.55,pz);add(new THREE.BoxGeometry(1.5,.4,.36),dark,ax,5.3,pz);
@@ -1711,27 +1718,36 @@ if(TC.K){CUR=SCN;yield 'props';CUR=TC.G;CURK=TC.K}
 if(TC.K){CUR=SCN;yield 'bake';CUR=TC.G;CURK=TC.K}
 /* 도시의 움직이지 않는 물체를 재질별로 한 덩어리로 합쳐 그리는 횟수를 줄인다 */
 {
+  const needUV=m=>!!(m.map||m.alphaMap||m.emissiveMap||m.lightMap||m.aoMap||m.specularMap||m.isShaderMaterial||Object.prototype.hasOwnProperty.call(m,'onBeforeCompile'));   // 그림 없는 단색 재질은 uv를 담지 않는다
+  const freeCPU=function(){this.gpuBytes=this.array.byteLength;this.array=new this.array.constructor(0)};
   const groups=new Map(),gone=[],TILED=new Set([...(CX.tiledMats||[]),...cityMats,...brickMats,...glassMats,roofMat]),FARM=new Set([shopAtlas,palMat]);   // 건물 벽·지붕만 구역으로 나눈다
   for(const o of [...scene.children]){if(TC.K&&++TC.YN%60===0){CUR=SCN;yield 'bake';CUR=TC.G;CURK=TC.K}
     if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||o.renderOrder!==0||o.children.length)continue;
     const mats=Array.isArray(o.material)?o.material:[o.material];
     if(mats.some(m=>m.transparent||m.depthWrite===false||m.side===THREE.BackSide||m.fog===false))continue;
     const g=o.geometry;if(!g.attributes.position||!g.attributes.normal||!g.attributes.uv)continue;
-    o.updateMatrix();const nm=new THREE.Matrix3().getNormalMatrix(o.matrix),idx=g.index,P=g.attributes.position,N=g.attributes.normal,U=g.attributes.uv,v=new THREE.Vector3();
+    o.updateMatrix();const remap=new Map(),nm=new THREE.Matrix3().getNormalMatrix(o.matrix),idx=g.index,P=g.attributes.position,N=g.attributes.normal,U=g.attributes.uv,v=new THREE.Vector3();
     const parts=g.groups.length?g.groups:[{start:0,count:idx?idx.count:P.count,materialIndex:0}];
     for(const gr of parts){const m=mats[Math.min(gr.materialIndex||0,mats.length-1)];
       for(let k=gr.start;k+2<gr.start+gr.count;k+=3){
         // 건물은 삼각형마다 400m 칸으로 나눠 담아, 화면 밖 칸은 통째로 그리지 않게 한다
         v.fromBufferAttribute(P,idx?idx.getX(k):k).applyMatrix4(o.matrix);const key=TILED.has(m)?m.uuid+':'+Math.floor(v.x/220)+':'+Math.floor(v.z/220):'f'+m.uuid+':'+farTile(v.x,v.z,240);   // 나머지 소품(신호등 전구, 소화전, 간판 등)도 칸으로 나눠 먼 곳은 숨긴다
-        let b=groups.get(key);if(!b){b={m,pos:[],nor:[],uv:[]};groups.set(key,b)}
-        for(let q=k;q<k+3;q++){const i=idx?idx.getX(q):q;
-          v.fromBufferAttribute(P,i).applyMatrix4(o.matrix);b.pos.push(v.x,v.y,v.z);
-          v.fromBufferAttribute(N,i).applyMatrix3(nm).normalize();b.nor.push(v.x,v.y,v.z);b.uv.push(U.getX(i),U.getY(i))}}}
+        let b=groups.get(key);if(!b){b={m,pos:[],nor:[],uv:needUV(m)?[]:null,idx:[],n:0};groups.set(key,b)}
+        // 메모리 줄이기(2026-12-04): 같은 꼭짓점은 한 번만 담고 번호(인덱스)로 가리킨다. 원본에 번호가 있으면 그 번호로, 없으면 방금 담은 6개와 견줘 찾는다(네모 면의 겹치는 두 점)
+        let rm=null;if(idx){rm=remap.get(b);if(!rm){rm=new Map();remap.set(b,rm)}}
+        for(let q=k;q<k+3;q++){const i=idx?idx.getX(q):q;let j=rm?rm.get(i):undefined;
+          if(j===undefined){v.fromBufferAttribute(P,i).applyMatrix4(o.matrix);const px=v.x,py=v.y,pz=v.z;v.fromBufferAttribute(N,i).applyMatrix3(nm).normalize();const ux=U.getX(i),uy=U.getY(i),bp=b.pos,bn=b.nor,bu=b.uv;
+            if(!rm)for(let c=b.n-1,e=Math.max(0,b.n-6);c>=e;c--){const c3=c*3;if(bp[c3]===px&&bp[c3+1]===py&&bp[c3+2]===pz&&bn[c3]===v.x&&bn[c3+1]===v.y&&bn[c3+2]===v.z&&(!bu||(bu[c*2]===ux&&bu[c*2+1]===uy))){j=c;break}}
+            if(j===undefined){j=b.n++;bp.push(px,py,pz);bn.push(v.x,v.y,v.z);if(bu)bu.push(ux,uy);if(rm)rm.set(i,j)}}
+          b.idx.push(j)}}}
     gone.push(o);
   }
   for(const o of gone)scene.remove(o);
-  for(const b of groups.values()){if(TC.K&&++TC.YN%12===0){CUR=SCN;yield 'bake2';CUR=TC.G;CURK=TC.K}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(b.pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(b.nor,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(b.uv,2));
-    g.computeBoundingSphere();const mesh=new THREE.Mesh(g,b.m);scene.add(mesh);
+  for(const b of groups.values()){if(TC.K&&++TC.YN%12===0){CUR=SCN;yield 'bake2';CUR=TC.G;CURK=TC.K}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(b.pos,3));
+    const nq=new Int16Array(b.nor.length);for(let i=0;i<nq.length;i++)nq[i]=Math.round(b.nor[i]*32767);g.setAttribute('normal',new THREE.BufferAttribute(nq,3,true));   // 법선은 16비트(-1~1)로: 화면은 같고 크기는 절반
+    if(b.uv)g.setAttribute('uv',new THREE.Float32BufferAttribute(b.uv,2));g.setIndex(new THREE.BufferAttribute(b.n>65535?new Uint32Array(b.idx):new Uint16Array(b.idx),1));
+    g.computeBoundingSphere();for(const a of [g.index,...Object.values(g.attributes)])a.onUpload(freeCPU);   // 그래픽 카드로 보낸 뒤엔 JS 쪽 사본을 버린다(그래픽이 초기화되면 어차피 새로 불러온다)
+    b.pos=b.nor=b.uv=b.idx=null;const mesh=new THREE.Mesh(g,b.m);scene.add(mesh);
     if(!TILED.has(b.m)){const c=g.boundingSphere.center;addFar(mesh,c.x,c.z,Math.min(g.boundingSphere.radius,170),!FARM.has(b.m))}
     else if(TILED.has(b.m)){g.computeBoundingBox();const bb=g.boundingBox,cx=(bb.min.x+bb.max.x)/2,cz=(bb.min.z+bb.max.z)/2,r=Math.hypot(bb.max.x-bb.min.x,bb.max.z-bb.min.z)/2;
       if(b.m.map&&b.m!==roofMat){const far=new THREE.Mesh(g,plainOf(b.m));scene.add(far);addFar(far,cx,cz,r,true);FAR_CULL[FAR_CULL.length-1].lod=2;addFar(mesh,cx,cz,r,true);FAR_CULL[FAR_CULL.length-1].lod=1}   // 먼 건물은 창문 무늬 없는 단색으로
@@ -3990,11 +4006,11 @@ function navInstruction(r){
 }
 function drawMini(){
   const S=300,C=S/2,Z=MMZ.z,ALL=Z===2&&!STREAM,hd=(onFoot?walker.camYaw:player.h)-Math.PI;
-  const scale=Z===0?1.05:Z===1?.3:STREAM?S/MW:S/Math.max(VIEW.x1-VIEW.x0,VIEW.z1-VIEW.z0)*.98;   // 300m · 1km · 전체(칸 도시는 받아 둔 1.4km)
-  const ctr=ALL?{x:(VIEW.x0+VIEW.x1)/2,z:(VIEW.z0+VIEW.z1)/2}:act;   // 전체 지도는 북쪽이 위, 지도 가운데 기준
+  const scale=Z===0?1.05:Z===1?.3:STREAM?S/MW:S/Math.hypot(VIEW.x1-VIEW.x0,VIEW.z1-VIEW.z0)*.98;   // 300m · 1km · 전체(칸 도시는 받아 둔 1.4km). 전체 지도도 돌아가므로 대각선이 들어가게(2026-12-04)
+  const ctr=ALL?{x:(VIEW.x0+VIEW.x1)/2,z:(VIEW.z0+VIEW.z1)/2}:act;   // 전체 지도는 지도 가운데 기준(진행 방향이 위, 2026-12-04 사용자 요청)
   mini.clearRect(0,0,S,S);mini.save();mini.beginPath();mini.rect(0,0,S,S);mini.clip();
   mini.fillStyle='#120d1f';mini.fillRect(0,0,S,S);
-  const th=ALL?0:hd;
+  const th=hd;   // 모든 배율에서 진행 방향이 위(네비처럼)
   if(!drawMini.cp){drawMini.cp=$('#compass i');drawMini.cn=$('#compass b')}drawMini.cp.style.transform='rotate('+th.toFixed(3)+'rad)';drawMini.cn.style.transform='rotate('+(-th).toFixed(3)+'rad)';   // N 글자는 늘 똑바로   // 나침반: 빨간 바늘이 북쪽
   mini.translate(C,C);mini.rotate(th);mini.scale(scale,scale);
   if(STREAM&&(Math.hypot(act.x-MMC.x,act.z-MMC.z)>300||(TILES.mmDirty&&performance.now()-MMC.t>1500))){TILES.mmDirty=false;MMC.t=performance.now();mmRedraw(act.x,act.z)}
@@ -4026,7 +4042,7 @@ function drawMini(){
   if(onFoot)dot(player.x,player.z,'#3ff0ff',7,true);
   if(mission.cps&&mission.phase==='active')for(let k=mission.idx+1;k<mission.cps.length;k++)dot(mission.cps[k][0],mission.cps[k][1],'rgba(255,79,163,.45)',5,false);
   if(marker.g.visible)dot(mission.x,mission.z,mission.phase==='start'?MTYPE[mission.type].dot:mission.base==='race'?'#ff4fa3':mission.base==='walk'?'#ff9a5c':'#3ff0ff',9,true);
-  {const [ax,ay]=ALL?P2(act.x,act.z):[C,C];mini.save();mini.translate(ax,ay);if(ALL)mini.rotate(-hd);   // 내 화살표(전체 지도에서는 내 자리에서 가는 쪽으로)
+  {const [ax,ay]=ALL?P2(act.x,act.z):[C,C];mini.save();mini.translate(ax,ay);   // 내 화살표: 지도가 진행 방향으로 돌므로 늘 위를 향함(전체 지도에서는 내 자리에)
   mini.fillStyle='#fff';mini.strokeStyle='rgba(10,6,18,.9)';mini.lineWidth=3;mini.beginPath();mini.moveTo(0,-13);mini.lineTo(9,10);mini.lineTo(0,5);mini.lineTo(-9,10);mini.closePath();if(Z)mini.stroke();mini.fill();mini.restore()}
 }
 const MMZ={z:0};try{MMZ.z=Math.min(2,Math.max(0,+(localStorage.getItem('ca-mmzoom')||0)))}catch(e){}   // 미니맵 배율(기기에 기억)
