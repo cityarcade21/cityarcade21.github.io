@@ -296,3 +296,4 @@
 - 케이 릴스 9차: 샌드백 자리·테두리 조명·귀걸이 위치(docs/HANDOFF_KAY.md)
 - (케이) 3초 복싱 릴스 영상: tools/characters/makehuman/preview_v3/kay_boxing_3s.mp4 (1080×1920 30fps 소리 없음, reel2_frames.py test3, 90장은 30장씩 나눠 찍어야 함: 인자 길이 제한)
 - (케이) 3초 복싱 릴스 소리 입힘: preview_v3/kay_boxing_3s_sound.mp4, 소리는 gallery/reel_sound.py(hits.txt 임팩트에 타격음·바람·약한 박자, 직접 합성)
+- (케이) 3초 릴스 끊김 해결: reel2_frames.py에 SUB=2(60fps, 중간 자세 실제로 더 찍기), run.py·gallery.js는 장면을 인자 대신 파일(@경로)로 넘겨 90장 제한 없앰(30장씩 나눠 찍으면 경계마다 카메라가 튐). 영상 preview_v3/kay_boxing_3s_60fps.mp4

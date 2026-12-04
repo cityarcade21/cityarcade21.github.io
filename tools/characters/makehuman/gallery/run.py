@@ -11,5 +11,6 @@ H=open(os.path.join(D,'enh.js')).read()+H
 for e in filter(None,os.environ.get('EXTRA','').split(',')): H+=open(os.path.join(D,e)).read()  # 예: EXTRA=yoga.js 또는 EXTRA=yoga.js,fight.js
 spec=[H+";mood('night');"]+[f"mood({json.dumps(s.get('mood','night'))});snap({json.dumps(s['P'])},{json.dumps(s.get('o',{}))})" for s in shots]
 env=dict(os.environ,VW=os.environ.get('VW','720'),VH=os.environ.get('VH','1080'))
-subprocess.run(['node',os.path.join(D,'gallery.js'),REPO,MH,out,os.environ.get('MODEL','hero_v2.json'),json.dumps(spec)],env=env,check=True)
+sp=out+'_spec.json'; open(sp,'w').write(json.dumps(spec))   # 인자로 넘기면 약 130KB(장면 90장쯤)에서 OSError라 파일로 넘긴다(2026-12-04)
+subprocess.run(['node',os.path.join(D,'gallery.js'),REPO,MH,out,os.environ.get('MODEL','hero_v2.json'),'@'+sp],env=env,check=True)
 # 첫 장(_0000)은 준비용이라 버리고, _0001부터가 shots 순서다

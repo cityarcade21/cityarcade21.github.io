@@ -86,6 +86,6 @@ const types={'.html':'text/html','.js':'application/javascript','.json':'applica
   window.shot=(t,cx,cy,cz,tx,ty,tz,fov)=>{frameAt(t);{const pb=0.45+0.55*Math.pow(Math.cos(Math.PI*((t*2)%1)),8);pan.forEach((m,i)=>m.material.color.setHex([0xff2f8f,0x29c9ff,0xb05cff][i%3]).multiplyScalar(pb))}cam.fov=fov;cam.aspect=W/H;cam.updateProjectionMatrix();cam.position.set(cx,cy,cz);cam.lookAt(tx,ty,tz);r.render(sc,cam)};
  },{MODEL,VW,VH});
  await p.waitForTimeout(1500);
- const spec=JSON.parse(SPEC);let i=0;
+ const spec=JSON.parse(SPEC[0]=='@'?require('fs').readFileSync(SPEC.slice(1),'utf8'):SPEC);let i=0;
  for(const s of spec){await p.evaluate(s);await p.screenshot({path:OUT+'_'+String(i++).padStart(4,'0')+'.png'})}
  await b.close()})();

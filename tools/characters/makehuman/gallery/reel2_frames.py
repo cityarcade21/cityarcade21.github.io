@@ -5,6 +5,7 @@
 import json, math, os, sys
 import numpy as np
 
+SUB = int(os.environ.get('SUB', '1'))   # SUB=2면 60fps(30fps 장면 사이에 실제 중간 자세를 한 장씩 더 찍는다, 2026-12-04 뚝뚝 끊김 해결)
 OUT = sys.argv[1]; SCENE = sys.argv[2] if len(sys.argv) > 2 else 'test3'
 os.makedirs(OUT, exist_ok=True)
 
@@ -88,15 +89,16 @@ def timeline(keys, n):
                 return va + (vb - va) * ease(c, (t - fa) / max(1e-6, fb - fa))
         return K[-1][1]
     rows = []
-    for f in range(n):
-        v = np.array([at(f - LAG[j])[j] for j in range(N)])
+    for f in range(n * SUB):
+        v = np.array([at(f / SUB - LAG[j])[j] for j in range(N)])
         rows.append(v)
     return rows
 
 
 def bounce(rows, quiet):
     # 가드 들썩임: 14장 주기, 골반 위아래 약 1.5cm. 펀치 중(quiet 구간)에는 약하게. 주먹은 따라 살짝
-    for f, v in enumerate(rows):
+    for f0, v in enumerate(rows):
+        f = f0 / SUB
         a = 0.3 if any(a0 <= f <= a1 for a0, a1 in quiet) else 1.0
         ph = 2 * math.pi * f / 14
         v[1] += -0.15 * a * (0.5 - 0.5 * math.cos(ph))
@@ -129,15 +131,15 @@ keys, hits, quiet, n = globals()['scene_' + SCENE]()
 rows = bounce(timeline(keys, n), quiet)
 shots = []
 for f, v in enumerate(rows):
-    F = unflat(v); cam = dict(CAM)
+    F = unflat(v); cam = dict(CAM); f = f / SUB
     for hf, amp in hits:   # 임팩트: 1장 흔들고 2장에 돌아오기, 큰 한 방은 살짝 확대
         d = f - hf
         if 0 <= d < 3:
-            k = [1, 0.5, 0.2][d]; cam['sx'] = 0.004 * amp * k * (1 if hf % 2 else -1); cam['sy'] = -0.003 * amp * k
+            k = [1, 0.5, 0.2][int(d)]; cam['sx'] = 0.004 * amp * k * (1 if hf % 2 else -1); cam['sy'] = -0.003 * amp * k
         if amp >= 6 and 0 <= d < 8: cam['z'] = 1 + 0.04 * (1 - d / 8)
     F['cam'] = cam
     post = 'fight(' + json.dumps(F) + ',o)'
     shots.append({'P': {'face': {}}, 'mood': MOOD, 'o': {'yaw': YAW, 'hl': 'fist', 'hr': 'fist', 'fov': 24, 'pre': f'enableDQS({DQS_MIX})', 'post': post}})
 json.dump(shots, open(os.path.join(OUT, 'reel.json'), 'w'))
 open(os.path.join(OUT, 'hits.txt'), 'w').write('\n'.join(f'{hf}\t{hf / 30:.2f}s\t{amp}' for hf, amp in hits) + '\n')
-print(len(shots), 'frames @30fps', SCENE)
+print(len(shots), 'frames @%dfps' % (30 * SUB), SCENE)
