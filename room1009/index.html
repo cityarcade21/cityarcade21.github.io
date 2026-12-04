@@ -167,7 +167,7 @@ async function loadKay(){
   bn.position.set(bd.head[0]-ph[0],bd.head[1]-ph[1],bd.head[2]-ph[2]);if(bd.parent)BB[bd.parent].add(bn);else g2.add(bn);BB[bd.name]=bn;bones.push(bn)}
  g2.updateWorldMatrix(true,true);const skel=new T.Skeleton(bones);const L=new T.TextureLoader();const TX={};
  const tex=f=>TX[f]||(TX[f]=new Promise((res,rej)=>{const x=L.load(OD+f,()=>{x.encoding=T.sRGBEncoding;x.anisotropy=4;res(x)},undefined,rej)}));
- let bodyG=null,bodyIdx=null;
+ let bodyG=null,bodyIdx=null,BM=null;   // BM: 처음(회전 0) 붙인 기준. 갈아입을 때 K가 돌아 있어도 옷이 어긋나지 않게
  const build=async(m,tf)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(m.pos.flat(),3));g.setAttribute('uv',new T.Float32BufferAttribute(m.uv.flat(),2));g.setIndex(m.idx);
   if(m.n)g.setAttribute('normal',new T.Float32BufferAttribute(m.n,3));else g.computeVertexNormals();
   g.setAttribute('skinIndex',new T.Uint16BufferAttribute(m.skinIndex,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(m.skinWeight,4));
@@ -177,7 +177,7 @@ async function loadKay(){
   if(m.name=='body'){mat.roughness=0.52;mat.emissive=new T.Color(0x120503);mat.emissiveMap=t;bodyG=g;bodyIdx=m.idx.slice()}
   if(m.name=='earrings'){mat.metalness=0.4;mat.roughness=0.28;mat.emissive=new T.Color(0x2a1d05)}
   if(m.col){const c=[];for(const v of m.col)c.push(v,v,v);g.setAttribute('color',new T.Float32BufferAttribute(c,3));mat.vertexColors=true}
-  const add=(mt,ord)=>{const me=new T.SkinnedMesh(g,mt);me.frustumCulled=false;me.renderOrder=ord;g2.add(me);me.updateMatrixWorld(true);me.bind(skel,me.matrixWorld);out.push(me)};
+  const add=(mt,ord)=>{const me=new T.SkinnedMesh(g,mt);me.frustumCulled=false;me.renderOrder=ord;g2.add(me);me.updateMatrixWorld(true);me.bind(skel,BM||me.matrixWorld);if(!BM)BM=me.bindMatrix.clone();out.push(me)};
   if(m.name=='hair'){mat.roughness=0.42;mat.transparent=false;mat.alphaTest=0.55;mat.depthWrite=true;const soft=mat.clone();soft.transparent=true;soft.alphaTest=0.04;soft.depthWrite=false;add(soft,5)}
   add(mat,m.order||0);return out};
  for(const m of M.meshes)await build(m);
@@ -188,7 +188,7 @@ async function loadKay(){
   const hd=new Uint8Array(bodyIdx.length/3);for(let i=0;i<S.hide.length;i+=2)hd.fill(1,S.hide[i],S.hide[i]+S.hide[i+1]);
   const ix=[];for(let f=0;f<hd.length;f++)if(!hd[f])ix.push(bodyIdx[3*f],bodyIdx[3*f+1],bodyIdx[3*f+2]);bodyG.setIndex(ix);
   for(const me of worn){g2.remove(me);me.material.dispose();me.geometry.dispose()}worn=nw;wornId=o.id};
- K.nextOutfit=()=>{const c=OL.filter(x=>x.id!=wornId);return c.length?c[Math.floor(Math.random()*c.length)].id:wornId};
+ K.nextOutfit=()=>{const q=(location.search.match(/[?&]outfit=([\w-]+)/)||[])[1];if(q)return q;const c=OL.filter(x=>x.id!=wornId);return c.length?c[Math.floor(Math.random()*c.length)].id:wornId};
  await K.wear(OL[Math.floor(Math.random()*OL.length)].id);
  // 자세 (사진 찍는 도구의 setPose와 같은 방식)
  const D2R=Math.PI/180,V=(x,y,z)=>new T.Vector3(x,y,z),qa=(ax,deg)=>new T.Quaternion().setFromAxisAngle(ax.clone().normalize(),deg*D2R);
