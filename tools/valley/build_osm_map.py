@@ -2,7 +2,7 @@
 사용: BOX=36.95,-110.22,37.12,-109.95 bash tools/seoul/fetch_osm.sh 받을파일.json
       python3 tools/valley/build_osm_map.py 받을파일.json cities/valley
 - 서울과 다른 점: 이름은 name(영어 지명), 없으면 ref(US 163). 영화·사업체 이름이 붙은 길 이름은 지운다(AVOID)
-  비포장(dirt·gravel·ground·unpaved) 차도 번호를 D.unpaved에 담는다(엔진 노면 표준이 정해지면 그 꼴로 옮김). 원점은 계곡 가운데
+  비포장(dirt·gravel·ground·unpaved) 차도는 map.js gravel(엔진 자갈길 표준 [반폭, x0,z0,...])로 담는다. 원점은 계곡 가운데
 - 좌표 0.1m 정수, x 동쪽, z 남쪽(북쪽이 -z), 돌리지 않음. 원점은 강남역 사거리
 - 게임 범위는 아래 BOX(경위도 사각형). 밖으로 나가는 차도는 경계에서 30m만 남겨 바리케이드 자리로(drive=0)
 - 거리 이름은 OSM name:en(게임 글자는 영어). 없으면 이름 없음
@@ -11,7 +11,7 @@
 import json,math,sys,os,hashlib
 RAW,OUT=sys.argv[1],sys.argv[2]
 lon0,lat0=-110.1100,37.0300          # 지도 원점(계곡 가운데쯤)
-W,S,E,N=-110.185,36.975,-109.975,37.110   # US-163(공원 갈림길~북동쪽 전망 지점)과 공원 도로
+W,S,E,N=-110.215,36.975,-109.975,37.110   # US-163(공원 갈림길~북동쪽 전망 지점), 공원 도로, 서쪽 휴게소(실제 주유소 자리)
 kx=111320*math.cos(math.radians(lat0)); ky=110574
 def P(lon,lat): return (round((lon-lon0)*kx*10), round(-(lat-lat0)*ky*10))
 BX0,BZ0=P(W,N); BX1,BZ1=P(E,S)
@@ -60,9 +60,12 @@ def trim(pts,L):
         o.append(b);s+=d
     return o
 edges=[];stubs=0;UNP=[];_cur={'u':False}
+GRAV=[]   # 자갈길 표준(engine.md, map.js gravel): [반폭(0.1m), x0,z0,x1,z1,...]
 class EL(list):
     def append(self,x):
-        if _cur['u']: UNP.append(len(self))
+        if _cur['u'] and x[6]:
+            UNP.append(len(self));pts=[nodes[x[0]]]+[(x[k],x[k+1]) for k in range(7,len(x),2)]+[nodes[x[1]]]
+            GRAV.append([round(x[2]/2)]+[v for q in pts for v in q])
         super().append(x)
 edges=EL()
 for e in ways:
@@ -143,7 +146,7 @@ for e in els:
     if a<12 and h<5: continue
     bld.append([round(h*10)]+[v for q in rr for v in q])
 D={'origin':[lon0,lat0],'rot':0,'box':[BX0,BZ0,BX1,BZ1],'curb':[BX0-60,BZ0-60,BX1+60,BZ1+60],'names':names,
-   'nodes':[v for q in nodes for v in q],'edges':edges,'plaza':[],'park':[],'bld':bld,'unpaved':UNP}
+   'nodes':[v for q in nodes for v in q],'edges':edges,'plaza':[],'park':[],'bld':bld,'gravel':GRAV}
 os.makedirs(OUT,exist_ok=True)
 js='/* 모뉴먼트 밸리 US-163 실제 지도(시험판). 출처: © OpenStreetMap contributors (ODbL). 좌표 단위 0.1m, 북쪽이 -z, 원점 계곡 가운데(-110.11, 37.03). tools/valley/build_osm_map.py로 만듦 */\nwindow.CITY_MAP='+json.dumps(D,separators=(',',':'),ensure_ascii=False)+';\n'
 open(OUT+'/map.js','w').write(js)

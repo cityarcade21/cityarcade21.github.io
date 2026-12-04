@@ -12,7 +12,7 @@ h1{font:600 20px var(--body);text-align:center;margin:0 0 4px}.lead{text-align:c
 .tr{right:14px;top:14px;text-align:right}
 .lbl{left:50%;top:14px;transform:translateX(-50%);font:12px 'Bungee',var(--num);letter-spacing:.06em;color:#ffcf6e}
 .spd{left:16px;bottom:120px;text-shadow:0 0 10px rgba(54,226,255,.6)}.spd b{font-size:44px;line-height:1;display:block}.spd span{color:#36e2ff}
-.fuel{right:16px;bottom:126px;text-align:right;color:#ffcf6e;font-size:10px}.fuel i{display:block;width:92px;height:8px;border:1px solid #ffcf6e;margin-top:3px}.fuel u{display:block;height:100%}
+.fuel{left:14px;top:46px;display:flex;align-items:center;gap:6px;color:#ffcf6e;font-size:11px;background:rgba(10,8,20,.6);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:3px 8px}.fuel i{display:block;width:70px;height:7px;border:1px solid #ffcf6e}.fuel u{display:block;height:100%}.fuel span{color:#fff}
 .odo{left:50%;bottom:64px;transform:translateX(-50%);white-space:nowrap;background:rgba(10,8,20,.7);border:1px solid rgba(255,207,110,.5);padding:5px 10px;border-radius:12px;color:#ffcf6e;font-size:11px}
 .radio{left:50%;bottom:64px;transform:translateX(-50%);white-space:nowrap;background:rgba(10,8,20,.7);border:1px solid rgba(157,255,200,.45);padding:5px 10px;border-radius:12px;color:#9dffc8;font-size:11px}
 .say{left:50%;top:150px;transform:translateX(-50%);width:300px;text-align:center;font:italic 600 13px var(--body);color:#ffe27a}
@@ -24,7 +24,7 @@ h2{font:600 16px var(--body);margin:12px 0 2px}.ph p{margin:0;color:#bbb;font-si
 .note{max-width:850px;margin:30px auto 0;color:#bbb;font-size:13px}.note h3{color:#eee;font:600 15px var(--body);margin:18px 0 6px}.note li{margin:2px 0}
 </style></head><body>
 <h1>밸리 로드(모뉴먼트 밸리) 시안 2 · 지루함 끊기</h1>
-<p class="lead">앞 시안 세 장면을 고친 판. 한 코스에서 시간이 흐르며 이어지는 장면입니다. 게임 안 이름은 VALLEY ROAD</p>
+<p class="lead">2026-12-04 사용자 승인. 글자·연료 칸은 게임(0.106) 모양에 맞춤(MISSION ·, 미니맵 아래 FUEL 막대와 GAS N mi, 휴게소 카드 GAS+WATER/GAS ONLY). 앞 시안 세 장면을 고친 판. 한 코스에서 시간이 흐르며 이어지는 장면입니다. 게임 안 이름은 VALLEY ROAD</p>
 <div class="row">
 
 <!-- 1안: 해 질 녘 -->
@@ -53,7 +53,7 @@ h2{font:600 16px var(--body);margin:12px 0 2px}.ph p{margin:0;color:#bbb;font-si
 <rect x="-12" y="-46" width="66" height="48" rx="4" fill="#1d6b3a" stroke="#fff" stroke-width="1.5"/>
 <text x="21" y="-30" font-family="Chakra Petch" font-weight="700" font-size="9" fill="#fff" text-anchor="middle">MEXICAN HAT 22</text>
 <text x="21" y="-17" font-family="Chakra Petch" font-weight="700" font-size="9" fill="#fff" text-anchor="middle">KAYENTA 46</text>
-<text x="21" y="-4" font-family="Chakra Petch" font-weight="700" font-size="9" fill="#ffcf6e" text-anchor="middle">GAS 60 →</text></g>
+<text x="21" y="-4" font-family="Chakra Petch" font-weight="700" font-size="9" fill="#ffcf6e" text-anchor="middle">GAS 15 →</text></g>
 <!-- 회전초(굴러감) -->
 <g class="weed"><circle cx="330" cy="560" r="16" fill="none" stroke="#c8a070" stroke-width="2" stroke-dasharray="3 3"/><circle cx="330" cy="560" r="9" fill="none" stroke="#a88050" stroke-width="2"/></g>
 <!-- 내 차 -->
@@ -62,8 +62,8 @@ h2{font:600 16px var(--body);margin:12px 0 2px}.ph p{margin:0;color:#bbb;font-si
 <div class="hud cash">$4,280</div><div class="hud lbl">VALLEY ROAD</div><div class="hud tr">6:42 PM<br>☀ 14°C</div>
 <div class="hud say">"Nobody out here but me and that truck."</div>
 <div class="hud spd"><b>96</b><span>KM/H</span></div>
-<div class="hud fuel">FUEL<i><u style="width:46%;background:#ffcf6e"></u></i></div>
-<div class="hud odo">NEXT GAS 60 MI · TRUCK PASSED +$40</div>
+<div class="hud fuel">FUEL<i><u style="width:46%;background:#ffcf6e"></u></i><span>GAS 15.2 mi</span></div>
+<div class="hud odo">MISSION · DROP-OFF 4.2 km · TRUCK PASSED +$40</div>
 </div><h2>1안 · 해 질 녘 곧은 길 (고침)</h2><p>바위산은 실제보다 약 3배 크게. 길가 녹색 표지판이 남은 거리를 알려 주고, 마주 오는 트럭 옆을 스쳐 가면 작은 보너스. 회전초가 길을 가로질러 굴러갑니다.</p></div>
 
 <!-- 2안: 별밤 -->
@@ -91,7 +91,7 @@ h2{font:600 16px var(--body);margin:12px 0 2px}.ph p{margin:0;color:#bbb;font-si
 <div class="hud cash">$4,920</div><div class="hud lbl">VALLEY ROAD</div><div class="hud tr">9:15 PM<br>✦ 6°C</div>
 <div class="hud say">"Slow down. Horses on the road at night."</div>
 <div class="hud spd"><b>72</b><span>KM/H</span></div>
-<div class="hud fuel">FUEL<i><u style="width:28%;background:#ffcf6e"></u></i></div>
+<div class="hud fuel">FUEL<i><u style="width:28%;background:#ffcf6e"></u></i><span>GAS 9.8 mi</span></div>
 <div class="hud radio">♪ FM 88.1 · DESERT NIGHT</div>
 </div><h2>2안 · 별밤 (고침)</h2><p>네온 대신 별과 은하수. 가로등이 없어 전조등만 길을 비춥니다. OPEN RANGE 표지판 뒤로 말이 길가에 나타나 속도를 줄이게 만듭니다. 라디오 이름은 실제 방송국 호출 부호와 겹치지 않게 바꿨습니다.</p></div>
 
@@ -117,11 +117,11 @@ h2{font:600 16px var(--body);margin:12px 0 2px}.ph p{margin:0;color:#bbb;font-si
 <g transform="translate(250,720)"><rect x="-62" y="-30" width="124" height="56" rx="18" fill="#2a8fd8"/><rect x="-46" y="-48" width="92" height="26" rx="10" fill="#1d6fb0"/><rect x="-56" y="0" width="22" height="7" fill="#ff3b55"/><rect x="34" y="0" width="22" height="7" fill="#ff3b55"/><circle cx="-8" cy="-52" r="9" fill="#f2c94c"/></g>
 </svg>
 <div class="hud cash">$5,140</div><div class="hud lbl">VALLEY ROAD</div><div class="hud tr">7:58 PM<br>☾ 9°C</div>
-<div class="mis"><div class="h">LAST STOP · 60 MI TO NEXT GAS</div><div class="b">FILL UP</div><div class="t">Gas <b>$38</b> · Water ×3 <b>$6</b><br>Skip it and you may walk.</div></div>
+<div class="mis"><div class="h">MESA STOP · NO GAS FOR 15 MI</div><div class="b">FILL UP?</div><div class="t">[ GAS + WATER ×3 <b>$44</b> ]&nbsp; [ GAS ONLY <b>$38</b> ]<br>Run dry and it's tow <b>$120</b> or walk.</div></div>
 <div class="hud spd"><b>12</b><span>KM/H</span></div>
-<div class="hud fuel">FUEL<i><u style="width:12%;background:#ff5a4a"></u></i></div>
+<div class="hud fuel">FUEL<i><u style="width:12%;background:#ff5a4a"></u></i><span>LOW · GAS 0.1 mi</span></div>
 <div class="hud odo">PULL IN AT THE PINK LIGHT</div>
-</div><h2>3안 · 외딴 휴게소 (고침)</h2><p>휴게소 이름은 지어낸 "MESA STOP"(실제 사업체 이름을 쓰지 않음). 다음 주유소까지 60마일이라는 긴장. 기름을 넣고 물을 사는 건 고르는 일이고, 안 넣으면 사막에서 차가 서는 위험을 집니다.</p></div>
+</div><h2>3안 · 외딴 휴게소 (고침)</h2><p>휴게소 이름은 지어낸 "MESA STOP"(실제 사업체 이름을 쓰지 않음). 지도 안 주유소는 이곳 하나뿐이라는 긴장(실제로도 지도 범위 안 주유소는 한 곳). 기름을 넣고 물을 사는 건 고르는 일이고, 안 넣으면 사막에서 차가 서는 위험을 집니다.</p></div>
 </div>
 
 <div class="note">

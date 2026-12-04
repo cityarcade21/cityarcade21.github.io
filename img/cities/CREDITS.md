@@ -1,0 +1,12 @@
+# 도시 고르기 사진 출처
+
+모두 위키미디어 공용(Wikimedia Commons) 사진입니다. 가로 480×270으로 잘라 줄였습니다.
+
+- manhattan.jpg: "Looking north on 8th Avenue at 12th Street in Manhattan", MusikAnimal, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Looking_north_on_8th_Avenue_at_12th_Street_in_Manhattan.JPG
+- paris.jpg: "Rue de Rivoli, 75004 Paris, 20 June 2014", Almondox (Panoramio), CC BY 3.0, https://commons.wikimedia.org/wiki/File:Rue_de_Rivoli,_75004_Paris,_20_June_2014_-_panoramio.jpg
+- seoul.jpg: "Night view of Downtown Seoul along Jongno Street in 2020", 서울연구원(The Seoul Institute), CC BY 4.0, https://commons.wikimedia.org/wiki/File:Night_view_of_Downtown_Seoul_along_Jongno_Street_in_2020.jpg
+- patagonia.jpg: "El Chalten", Nestor Galina, CC BY 2.0, https://commons.wikimedia.org/wiki/File:El_Chalten.jpg (2026-12-04 사용자가 후보 10장 중 2번을 고름: 곧은 길 끝 구름 걸린 피츠로이. 예전 사진은 "El Chaltén (5470107876)", Liam Quinn)
+- vik.jpg: "Iceland route 1 between vik and hofn", Ab5602 at English Wikipedia, 퍼블릭 도메인, https://commons.wikimedia.org/wiki/File:Iceland_route_1_between_vik_and_hofn.jpg (2026-12-04 사용자 선택. 비크 동쪽 1번 순환도로, 눈 덮인 길과 노란 반사봉)
+- lofoten.jpg: "Reine---Lofoten-Islands", Peleg, 퍼블릭 도메인, https://commons.wikimedia.org/wiki/File:Reine---Lofoten-Islands.JPG (로포텐 세션)
+
+새 도시를 넣을 때는 img/cities/<id>.jpg(480×270)를 두고 여기에 출처를 한 줄 적습니다. 자유 이용 허가(CC BY, CC BY-SA, CC0, 퍼블릭 도메인) 사진만 씁니다.
