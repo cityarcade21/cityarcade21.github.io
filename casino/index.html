@@ -199,6 +199,7 @@ const kay=figure('Female_Adult_01','f');
 // Kay's hair: brighten the hair-strand material (and keep the rest) so she reads as blonde like in the main game
 kay.ready.then(()=>kay.traverse(n=>{if(n.isMesh&&n.material){const m=n.material;if(/opacity/.test(m.name))m.color.setRGB(2.5,2.35,1.75);else if(/head/.test(m.name))m.color.setRGB(1.4,1.4,1.33)}}));kay.position.set(0,0,1.5);kay.rotation.y=Math.PI;
 // tables
+let tableOpen=false;// Kay is seated at a table
 const tables=[];
 function table(x,z,name,open){
  const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
@@ -242,16 +243,18 @@ const SLOT_SPOTS=[];for(const side of[-1,1])for(let i=0;i<7;i++)SLOT_SPOTS.push(
 function startRoam(g){g.seat=null;const f=g.fig;f.visible=true;f.position.y=0;f.play('idle',1);
  const sp=SLOT_SPOTS[Math.random()*SLOT_SPOTS.length|0];
  if(Math.random()<.5){g.mode='slot';f.position.set(sp[0],0,sp[1]);f.rotation.y=sp[2]>0?Math.PI/2:-Math.PI/2;g.wait=4+Math.random()*10}
- else{g.mode='walk';const w=WP[Math.random()*WP.length|0];f.position.set(w[0],0,w[1]);g.to=WP[Math.random()*WP.length|0];g.wait=0}
+ else{g.mode='walk';const w=pickWP(g);f.position.set(w[0],0,w[1]);g.to=pickWP(g);g.wait=0}
  g.walkT=0;g.talk=0;if(!roam.includes(g))roam.push(g)}
 freeGuests().slice(0,6).forEach(startRoam);
+// while Kay sits at the blackjack table, walkers keep to their own side wall (out of the table camera)
+function pickWP(g){if(!tableOpen)return WP[Math.random()*WP.length|0];const sd=g.fig.position.x<0?-1:1,c=WP.filter(w=>w[0]*sd>=6);return c[Math.random()*c.length|0]}
 function stepGuests(dt){
  for(const g of roam){const f=g.fig;
-  if(g.mode==='slot'){g.wait-=dt;f.play('idle',1);if(g.wait<0){g.mode='walk';g.to=WP[Math.random()*WP.length|0]}continue}
+  if(g.mode==='slot'){g.wait-=dt;f.play('idle',1);if(g.wait<0){g.mode='walk';g.to=pickWP(g)}continue}
   if(g.wait>0){g.wait-=dt;f.play('idle',1);continue}
   const dx=g.to[0]-f.position.x,dz=g.to[1]-f.position.z,d=Math.hypot(dx,dz);
   if(d<.2){if(Math.random()<.35){const sp=SLOT_SPOTS[Math.random()*SLOT_SPOTS.length|0];g.mode='slot';f.position.set(sp[0],0,sp[1]);f.rotation.y=sp[2]>0?Math.PI/2:-Math.PI/2;g.wait=5+Math.random()*10}
-   else{g.to=WP[Math.random()*WP.length|0];g.wait=1+Math.random()*3}continue}
+   else{g.to=pickWP(g);g.wait=1+Math.random()*3}continue}
   const sp=Math.min(d,1.5*dt);let nx=f.position.x+dx/d*sp,nz=f.position.z+dz/d*sp;
   for(const t of tables){const ex=nx-t.x,ez=nz-t.z,e=Math.hypot(ex,ez),r=ez<0?1.1:4.2;if(e<r){nx=t.x+ex/e*r;nz=t.z+ez/e*r}}
   const kx=nx-kay.position.x,kz=nz-kay.position.z,kd=Math.hypot(kx,kz);if(kd<.8){g.wait=.6;continue}
@@ -284,7 +287,7 @@ $('joyZone').addEventListener('pointermove',e=>{if(e.pointerId===jid)joyMove(e)}
 const joyEnd=e=>{if(e.pointerId!==jid)return;jid=null;jx=jz=0;knob.style.transform=''};
 $('joyZone').addEventListener('pointerup',joyEnd);$('joyZone').addEventListener('pointercancel',joyEnd);
 
-let near=null,walkT=0,last=performance.now(),paused=false,tableOpen=false;
+let near=null,walkT=0,last=performance.now(),paused=false;
 function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?68:55;cam.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 const camPos=new THREE.Vector3(0,3.4,Z1-.4);
@@ -407,7 +410,7 @@ const LN={
  push:["A tie. Nobody's happy.","Fine. Keep your chips, I keep mine."],
 };
 function resetSeats(){seats.forEach(g=>{if(g){g.hand=[];g.shown=0;g.turn=false;setSt(g,'ready','READY')}});renderSeats()}
-function openTable(){tableOpen=true;kay.position.set(BJ_TABLE.x,-.05,BJ_TABLE.z+3.1);kay.rotation.y=Math.PI;kay.play('sit',1);if(innerWidth<innerHeight){cam.fov=62;cam.updateProjectionMatrix()}bubG=null;$('npcBub').style.display='none';$('table').style.display='block';
+function openTable(){tableOpen=true;roam.forEach(g=>{if(g.mode!=='slot')g.to=pickWP(g)});kay.position.set(BJ_TABLE.x,-.05,BJ_TABLE.z+3.1);kay.rotation.y=Math.PI;kay.play('sit',1);if(innerWidth<innerHeight){cam.fov=62;cam.updateProjectionMatrix()}bubG=null;$('npcBub').style.display='none';$('table').style.display='block';
  ['lobbyTop','joy','joyZone','sit','hint','npcBub'].forEach(i=>$(i).style.visibility='hidden');
  P=[];D=[];hole=true;renderHands();$('result').style.display='none';resetSeats();
  bet=Math.min(lastBet,S.chips);if(bet<MIN_BET)bet=0;setStage('bet');renderBet();checkBroke()}
