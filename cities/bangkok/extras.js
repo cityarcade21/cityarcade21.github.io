@@ -19,6 +19,53 @@ const mkPath=pts=>{const L=[0];for(let i=1;i<pts.length;i++)L.push(L[i-1]+Math.h
 const merge=(THREE,list)=>{const P=[],N=[],U=[];for(let g of list){if(g.index)g=g.toNonIndexed();P.push(...g.attributes.position.array);N.push(...g.attributes.normal.array);U.push(...g.attributes.uv.array)}
   const m=new THREE.BufferGeometry();m.setAttribute('position',new THREE.Float32BufferAttribute(P,3));m.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));m.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));m.computeBoundingSphere();return m};
 
+
+// 노점 골목(소이): 수쿰윗 로드에서 갈라지는 소이 몇 곳의 앞쪽 110m. 시안 3번(파라솔 노점, 전구 줄, 엉킨 전깃줄)
+// 유흥가가 있는 소이 4·23은 넣지 않는다(PO 지시)
+const SOIS=['Soi Sukhumvit 11','Soi Sukhumvit 13','Soi Sukhumvit 19','Soi Sukhumvit 12','Soi Sukhumvit 8','Soi Sukhumvit 10','Soi Sukhumvit 15','Soi Sukhumvit 5'];
+const soiLines=()=>{const M=window.CITY_MAP;if(!M)return [];const N=M.nodes,nm=M.names,si=nm.indexOf('Sukhumvit Road'),sk=new Set(),out=[];
+  M.edges.forEach(e=>{if(e[4]===si){sk.add(e[0]);sk.add(e[1])}});
+  const pts=e=>{const q=[[N[2*e[0]]/10,N[2*e[0]+1]/10]];for(let i=7;i+1<e.length;i+=2)q.push([e[i]/10,e[i+1]/10]);q.push([N[2*e[1]]/10,N[2*e[1]+1]/10]);return q};
+  for(const name of SOIS){const id=nm.indexOf(name);if(id<0)continue;const es=M.edges.filter(e=>e[4]===id);
+    for(const e0 of es){const a=sk.has(e0[0]),b=sk.has(e0[1]);if(!a&&!b)continue;
+      let line=pts(e0);if(!a)line.reverse();let end=a?e0[1]:e0[0],used=new Set([e0]),len=0;
+      for(let i=1;i<line.length;i++)len+=Math.hypot(line[i][0]-line[i-1][0],line[i][1]-line[i-1][1]);
+      while(len<110){const nx=es.find(e=>!used.has(e)&&(e[0]===end||e[1]===end));if(!nx)break;used.add(nx);let q=pts(nx);if(nx[1]===end)q.reverse();end=q===null?end:(nx[0]===end?nx[1]:nx[0]);
+        for(let i=1;i<q.length;i++){len+=Math.hypot(q[i][0]-q[i-1][0],q[i][1]-q[i-1][1]);line.push(q[i])}}
+      out.push({name,w:e0[2]/10,line})}}
+  return out};
+let bulbM=null;
+const buildSois=X=>{const THREE=X.THREE,L=(c,e)=>new THREE.MeshLambertMaterial({color:c,emissive:e||0});
+  const G={counter:[],top:[],pole:[],umb:[[],[],[],[]],bulb:[],cpole:[]},WIRE=[],R=X.R||Math.random;
+  const put=(arr,geo,x,y,z,ry)=>{const o=new THREE.Object3D();o.position.set(x,y,z);if(ry)o.rotation.y=ry;o.updateMatrix();arr.push(geo.clone().applyMatrix4(o.matrix))};
+  const cG=new THREE.BoxGeometry(1.8,.95,.9),tG=new THREE.BoxGeometry(1.9,.08,1.0),pG=new THREE.CylinderGeometry(.04,.04,2.3,5),
+    uG=new THREE.ConeGeometry(1.45,.55,4,1,true),bG=new THREE.SphereGeometry(.09,6,4),sbG=new THREE.SphereGeometry(.07,5,3),cpG=new THREE.CylinderGeometry(.14,.18,8,6);
+  const sag=(a,b,y0,y1,dip,n,fn)=>{for(let i=0;i<=n;i++){const t=i/n;fn(a[0]+(b[0]-a[0])*t,y0+(y1-y0)*t-dip*4*t*(1-t),a[1]+(b[1]-a[1])*t,i)}};
+  const wire=(a,b,y0,y1,dip)=>{let prev=null;sag(a,b,y0,y1,dip,10,(x,y,z)=>{if(prev)WIRE.push(prev[0],prev[1],prev[2],x,y,z);prev=[x,y,z]})};
+  CX.solids=CX.solids||[];
+  for(const S of soiLines()){const P=mkPath(S.line),hw=S.w/2,LEN=Math.min(110,P.L);
+    // 노점: 양쪽, 15m부터 7~10m 간격
+    for(const sd of [-1,1])for(let s=15+R()*4;s<LEN;s+=7+R()*3){const p=P.at(s),off=hw+.9,x=p.x-p.dz*sd*off,z=p.z+p.dx*sd*off;
+      if(X.inBuilding(x,z,.8))continue;const ry=Math.atan2(-p.dz,p.dx);
+      put(G.counter,cG,x,.48,z,ry);put(G.top,tG,x,1.0,z,ry);put(G.pole,pG,x,1.15,z);
+      put(G.umb[Math.floor(R()*4)],uG,x,2.45,z,ry+Math.PI/4);put(G.bulb,bG,x+p.dx*.6,2.05,z+p.dz*.6);
+      CX.solids.push([x,z,1.0])}
+    // 전봇대와 엉킨 전깃줄: 양쪽 25m마다 기둥, 기둥 사이에 4~6가닥, 가끔 길을 건너는 줄
+    const posts={'-1':[],'1':[]};
+    for(const sd of [-1,1])for(let s=8;s<LEN+1;s+=25){const p=P.at(s),off=hw+.35,x=p.x-p.dz*sd*off,z=p.z+p.dx*sd*off;put(G.cpole,cpG,x,4,z);posts[sd].push([x,z])}
+    for(const sd of [-1,1]){const ps=posts[sd];for(let i=1;i<ps.length;i++){const n=4+Math.floor(R()*3);for(let k=0;k<n;k++)wire(ps[i-1],ps[i],6.2+R()*1.4,6.2+R()*1.4,.4+R()*.9)}}
+    for(let i=0;i<posts[-1].length&&i<posts[1].length;i++)if(R()<.6)wire(posts[-1][i],posts[1][Math.min(posts[1].length-1,i+(R()<.5?1:0))],6.5+R(),6.5+R(),.5+R()*.6);
+    // 전구 줄: 길을 지그재그로 건너며 10m마다, 1.1m마다 전구
+    for(let s=14;s<LEN-6;s+=10){const a=P.at(s),b=P.at(s+10),sd=(Math.round(s/10)%2)?1:-1,off=hw+.3;
+      const A=[a.x-a.dz*sd*off,a.z+a.dx*sd*off],B=[b.x+b.dz*sd*off,b.z-b.dx*sd*off],L2=Math.hypot(B[0]-A[0],B[1]-A[1]),n=Math.max(4,Math.round(L2/1.1));
+      wire(A,B,5.4,5.4,.9);sag(A,B,5.4,5.4,.9,n,(x,y,z,i)=>{if(i&&i<n)put(G.bulb,sbG,x,y-.12,z)})}}
+  const cols=[0xe8452c,0xf2c230,0x2f6fd0,0x2aa35a];
+  const add=(arr,m)=>{if(arr.length)X.scene.add(new THREE.Mesh(merge(THREE,arr),m))};
+  add(G.counter,L(0xe9e4d6,0x1a1916));add(G.top,L(0x8a5a32,0x120c08));add(G.pole,L(0x555a60));add(G.cpole,L(0x8d8f8c,0x141414));
+  G.umb.forEach((a,i)=>add(a,new THREE.MeshLambertMaterial({color:cols[i],emissive:new THREE.Color(cols[i]).multiplyScalar(.25),side:THREE.DoubleSide})));
+  bulbM=new THREE.MeshBasicMaterial({color:0xffd27a});add(G.bulb,bulbM);
+  if(WIRE.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(WIRE,3));X.scene.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0x0c0c0e})))}};
+
 CX.init=X=>{const THREE=X.THREE,L=(c,e)=>new THREE.MeshLambertMaterial({color:c,emissive:e||0}),B=c=>new THREE.MeshBasicMaterial({color:c});
   let pts=LINE.map(([lon,lat])=>X.LL(lon,lat));
   {const ext=(a,b)=>{const d=Math.hypot(a[0]-b[0],a[1]-b[1]);return [a[0]+(a[0]-b[0])/d*150,a[1]+(a[1]-b[1])/d*150]};pts=[ext(pts[0],pts[1]),...pts,ext(pts[pts.length-1],pts[pts.length-2])]}
@@ -87,7 +134,8 @@ CX.init=X=>{const THREE=X.THREE,L=(c,e)=>new THREE.MeshLambertMaterial({color:c,
     return {cars,side,dir,s:dir>0?0:path.L,v:0,state:'wait',t:8+Math.random()*20,stopAt:null}};
   trains=[mkTrain(-1,1),mkTrain(1,-1)];
   trains.forEach(t=>place(t));
-  window.__bts={path,trains,STATIONS,scene:X.scene,LL:X.LL,roadD:X.roadD};   // 시험용
+  buildSois(X);
+  window.__bts={sois:soiLines().map(o=>mkPath(o.line)),soiNames:soiLines().map(o=>o.name),path,trains,STATIONS,scene:X.scene,LL:X.LL,roadD:X.roadD};   // 시험용
 };
 const VMAX=17,ACC=1.1;   // 최고 속도(m/s, 약 60km/h), 가감속
 function place(t){const hide=t.state==='wait';
@@ -95,7 +143,7 @@ function place(t){const hide=t.state==='wait';
     const s=t.s-t.dir*(k*20+10),p=path.at(s),ox=-p.dz*t.side*TRACK,oz=p.dx*t.side*TRACK;
     m.position.set(p.x+ox,DECK_Y+DECK_T+1.95,p.z+oz);m.rotation.y=Math.atan2(-p.dz,p.dx)}}
 CX.tick=dt=>{if(!path)return;dt=Math.min(dt,.1);
-  const night=!!(ENVX&&ENVX.ENV&&ENVX.ENV.night);if(night!==lastNight&&neonM){lastNight=night;neonM[0].color.setHex(night?0x35e0ff:0x5f8f99);neonM[1].color.setHex(night?0xff4fa3:0x9a6a80)}
+  const night=!!(ENVX&&ENVX.ENV&&ENVX.ENV.night);if(night!==lastNight&&neonM){lastNight=night;neonM[0].color.setHex(night?0x35e0ff:0x5f8f99);neonM[1].color.setHex(night?0xff4fa3:0x9a6a80);if(bulbM)bulbM.color.setHex(night?0xffd27a:0xb8a888)}
   for(const t of trains){
     if(t.state==='wait'){t.t-=dt;if(t.t<=0){t.state='run';t.s=t.dir>0?0:path.L;t.v=VMAX;t.stops=STATIONS.map(s=>s.s).filter(s=>t.dir>0).sort((a,b)=>a-b);if(t.dir<0)t.stops=STATIONS.map(s=>s.s).sort((a,b)=>b-a)}place(t);continue}
     if(t.state==='dwell'){t.t-=dt;if(t.t<=0){t.state='run';t.stops.shift()}place(t);continue}
@@ -106,6 +154,8 @@ CX.tick=dt=>{if(!path)return;dt=Math.min(dt,.1);
     t.s+=t.dir*t.v*dt;
     if((t.dir>0&&t.s-80>path.L)||(t.dir<0&&t.s+80<0)){t.state='wait';t.t=25+Math.random()*35}
     place(t)}};
+// 거리 이름: 개발 사업 이름이 들어간 길은 일반 이름으로
+CX.stName=n=>(n||'').replace('One Bangkok Underpass','Rama IV Underpass');
 // 미니맵: 고가철도 연두색 선
 CX.mini=(ctx,P2,C,act)=>{if(mmLine.length<2)return;ctx.save();ctx.strokeStyle='rgba(126,217,87,.85)';ctx.lineWidth=3;ctx.setLineDash([7,5]);ctx.beginPath();
   mmLine.forEach((p,i)=>{const [x,y]=P2(p[0],p[1]);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();ctx.restore()};
