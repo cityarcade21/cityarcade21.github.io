@@ -16,9 +16,10 @@ window.CITY={
   credit:'Map data: © OpenStreetMap contributors (ODbL) · Terrain: Copernicus DEM GLO-30 (ESA)',
   billboards:['LOFOTEN','RORBU','KAFFE','FISK','TØRRFISK','REINE'],
   // 도시별 미션(엔진 missions base:'ride', 2026-12-04 사용자 선택): 기본 넷 + 레이네브링엔 등산객 태워 어촌으로
+  // 등산로 입구는 실제 계단길 시작(람스비크 터널 북쪽 입구 옆, 입구에서 바깥으로 약 40m. 2026-12-04 로포텐 세션이 옮김)
   missions:{add:{hiker:{base:'ride',tag:'HIKER PICKUP',name:'Trailhead ride',short:'HIKER',active:'HIKER',color:0x7fd46a,
     cargo:['a tired hiker','two climbers','a backpacker','a photographer with a tripod'],
-    from:[[13.0790,67.9295,'the Reinebringen trailhead'],[13.1326,67.9461,'Hamnøy bridge']],
+    from:[[13.0828,67.9254,'the Reinebringen trailhead'],[13.1326,67.9461,'Hamnøy bridge']],
     to:[[13.0888,67.9325,'Reine harbour'],[13.1160,67.9420,'Sakrisøy fish shop'],[13.1326,67.9461,'a rorbu in Hamnøy']],
     pick:['Hiker aboard','Drive them to {place}'],done:'Dropped off',pay:1.2,
     say:['Kay: 1,566 steps down. Legs are jelly.','Kay: The view was worth it, they say.'],sayDone:['Kay: Fish soup time.','Kay: Off to a rorbu. Good choice.'],
