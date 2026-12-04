@@ -194,3 +194,4 @@
 - 사용량 줄이기(2026-12-04, 사용자 요청): 인수인계 문서를 72KB에서 8KB로 줄이고 주제별 문서(decisions, game, engine, cities/<도시>, tools)로 원문 그대로 나눔. index.html 목차 docs/CODEMAP.md, 지도·three.js 읽기 금지(.claude/settings.json), CLAUDE.md에 사용량 아끼기 규칙. 게임 코드는 바뀌지 않음
 - (0.91) 차를 피하는 사람의 비명을 줄였습니다. 소리 크기를 약 40%로, 길이를 0.35초로 줄였고, 차가 80km/h를 넘을 때만 지릅니다.
 - (0.92) 비크: 전망 자리 C안(자갈 마당·VIEWPOINT 표지판·도장 4곳 $150·VÍK EXPLORER $500·미니맵 점, 카메라는 엔진 viewpoints), 시골길 가로등 끄기, 바람 밀기를 엔진 style.windPush로. 캐시 city.js v=37·extras.js v=14
+- (번호는 배포 때) 엔진 손님 태우기 미션(city.js missions add의 base:'ride'): 정한 길가(from)에 손님이 서 있다가 옆에 차를 세우면 조수석에 타고, 목적지(to)에 세우면 내림. 경찰 별 없음. 엘 찰텐 세션 요청

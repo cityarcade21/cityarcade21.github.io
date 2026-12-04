@@ -2370,6 +2370,7 @@ function loadCrewModels(inner,parts){
 const TOON={
   hero:{skin:0xf3c9a8,shirt:0xff6fa8,pants:0xf4f1ea,shoe:0xffffff,hair:0xf5c842,lip:0xd86a7a,female:true,h:1.0},
   man:{skin:0xdba27c,shirt:0x3f6fb0,pants:0x283044,shoe:0x2a2a30,hair:0x4a2e1c,lip:0xa8605a,female:false,h:1.06}};
+TOON.rider={skin:0xe0b090,shirt:0xe8662c,pants:0x3a4a3a,shoe:0x5a4030,hair:0x3a2a1a,lip:0xa8605a,female:false,h:1.02};   // 손님(ride 미션) 기본: 주황 등산복
 const PED_STYLE=true;   // 주인공도 행인과 같은 모양(상자 몸통·둥근 머리)으로. 옷 색만 다르다
 const HERO_MATS=[];
 function makePedHero(kind){
@@ -3384,7 +3385,9 @@ const MTYPE={
    missions:{use:['delivery','hiker','race'](나올 종류, 없으면 기본 넷+더한 것), add:{hiker:{base:'delivery'(움직임: delivery·walk·race·escape),
      tag:'HIKER PICKUP',name:'Trailhead ride',short:'HIKER'(미니맵 위 글자),active:'HIKER'(실을 때 칸 글자),color:0x7fd46a,
      cargo:['a tired hiker',...],places:['Laguna Torre trailhead',...],pick:['Hiker aboard','Drive them to {place}'],done:'Dropped off',pay:1.2(보상 배율),say:{line:'pg_hiker',i:[0,1]}(케이 대사, 글자 하나나 목록도 됨)}}}
-   base의 움직임(거리·시간·보상 식)은 그대로 쓰고 글자·색·화물·장소·보상 배율만 바꾼다 */
+   base의 움직임(거리·시간·보상 식)은 그대로 쓰고 글자·색·화물·장소·보상 배율만 바꾼다
+   base:'ride'(손님 태우기, 2026-12-04 엘 찰텐 요청): from:[[경도,위도,'이름'],...] 길가에 손님이 서 있다 → 옆에 차를 세우면 조수석에 탄다 →
+     to:[[경도,위도,'이름'],...]에 세우면 내린다. from·to가 없으면 아무 길가. rider:{shirt,pants,hair}(옷 색, 기본 등산복). 시험 window.__mission */
 const CM=CITY.missions||{};
 for(const [k,v] of Object.entries(CM.add||{}))MTYPE[k]=Object.assign({tag:k.toUpperCase(),name:k,color:0xffc34d,base:'delivery'},v,{dot:v.dot||'#'+(v.color??0xffc34d).toString(16).padStart(6,'0')});
 for(const k of Object.keys(MTYPE))MTYPE[k].base=MTYPE[k].base||k;
@@ -3393,19 +3396,39 @@ const mT=m=>MTYPE[m.type]||MTYPE.delivery,mfill=(t,m)=>String(t).replace('{place
 function newMission(){
   let types=MUSE.filter(t=>t!==lastType&&(MTYPE[t].base!=='walk'||walker.P));if(!types.length)types=MUSE.filter(t=>MTYPE[t].base!=='walk'||walker.P);
   const type=pick(types,Math.random),T=MTYPE[type];lastType=type;
-  const [x,z]=roadPoint(90,220);
-  Object.assign(mission,{type,base:T.base,phase:'start',x,z,cargo:pick(T.cargo||CARGO,Math.random),place:pick(T.places||PLACES,Math.random),time:0,cps:null,idx:0});
+  let [x,z]=roadPoint(90,220),place=pick(T.places||PLACES,Math.random);
+  if(T.base==='ride'){rideClear();const f=T.from&&T.from.length?pick(T.from,Math.random):null;if(f){[x,z]=LL(f[0],f[1]);if(f[2])place=f[2]}const q=rideSnap(x,z);x=q.x;z=q.z;rideStand(type,q.sx,q.sz,q.h)}
+  Object.assign(mission,{type,base:T.base,phase:'start',x,z,cargo:pick(T.cargo||CARGO,Math.random),place,time:0,cps:null,idx:0});
   setMarkerColor(MTYPE[type].color);marker.g.visible=true;marker.g.scale.set(1,1,1);setCargo(false);
 }
+// 손님 태우기(ride): 길가 자리 찾기, 서 있는 손님, 조수석
+const RIDE={T:null,where:null,key:null,outT:0};
+function rideSnap(x,z){const rd=(a,b)=>roadDepth(ROAD_Q,a,b,_road).d;let R=null;
+  for(let r=0;r<120&&!R;r+=2)for(let a=0;a<6.28;a+=.13){const px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r;if(rd(px,pz)>.5){R=[px,pz];break}}
+  if(!R)return {x,z,sx:x+3,sz:z,h:0};let sx=R[0],sz=R[1],h=0;
+  for(let a=0;a<6.28;a+=.1){const px=R[0]+Math.cos(a)*7,pz=R[1]+Math.sin(a)*7;if(rd(px,pz)<-1.2&&!inBuilding(px,pz,1)){sx=px;sz=pz;h=Math.atan2(R[0]-px,R[1]-pz);break}}   // 길가(보도·풀밭), 길을 보고 선다
+  return {x:R[0],z:R[1],sx,sz,h}}
+function rideToon(key){const k='ride_'+key,T0=MTYPE[key]||{};if(!TOON[k])TOON[k]=Object.assign({},TOON.rider,T0.rider||{});const T=makeToon(k);return T}
+function rideStand(key,x,z,h){rideClear();const T=RIDE.T=rideToon(key);RIDE.key=key;RIDE.where='road';T.root.position.set(x,0,z);T.root.rotation.y=h;scene.add(T.root)}
+function rideBoard(){if(!RIDE.T)return;const P=player.parts,T=RIDE.T;if(!P||!P.inner)return;T.root.parent&&T.root.parent.remove(T.root);
+  const fresh=rideToon(RIDE.key);RIDE.T=fresh;toonSit(fresh);fresh.root.position.set(-.42,.74-fresh.hipY*fresh.S*fresh.LS,-.5);fresh.root.rotation.set(0,0,0);P.inner.add(fresh.root);RIDE.where='car'}
+function rideDrop(){if(!RIDE.T)return;const T=RIDE.T;T.root.parent&&T.root.parent.remove(T.root);
+  const s=rideToon(RIDE.key);RIDE.T=s;const c=Math.cos(player.h),sn=Math.sin(player.h);s.root.position.set(player.x-c*2.2,0,player.z+sn*2.2);s.root.rotation.y=player.h+Math.PI;scene.add(s.root);RIDE.where='out';RIDE.outT=4}
+function rideClear(){if(RIDE.T&&RIDE.T.root.parent)RIDE.T.root.parent.remove(RIDE.T.root);RIDE.T=null;RIDE.where=null}
+function rideStep(dt){if(RIDE.where==='out'&&(RIDE.outT-=dt)<=0)rideClear();
+  if(RIDE.where==='road'&&RIDE.T&&!onFoot){const d=Math.hypot(player.x-RIDE.T.root.position.x,player.z-RIDE.T.root.position.z);if(d<25)RIDE.T.root.rotation.y=Math.atan2(player.x-RIDE.T.root.position.x,player.z-RIDE.T.root.position.z)}}   // 다가오는 차를 본다
 const newPickup=newMission;
-window.__mission={m:mission,start:()=>startMission(),done:()=>finishMission(1000,'Delivered'),get cash(){return cash}};   // 시험용
+window.__mission={m:mission,ride:RIDE,start:()=>startMission(),done:()=>finishMission(1000,'Delivered'),get cash(){return cash}};   // 시험용
 function startMission(){
   const m=mission;m.phase='active';
-  if(m.base==='delivery'||m.base==='walk'){
-    const walk=m.base==='walk',[x,z]=roadPoint(170,330,m.x,m.z,walk?9.6:0),d=Math.hypot(x-act.x,z-act.z);
+  if(m.base==='delivery'||m.base==='walk'||m.base==='ride'){
+    const walk=m.base==='walk',T=mT(m);let [x,z]=roadPoint(170,330,m.x,m.z,walk?9.6:0);
+    if(m.base==='ride'){rideBoard();const t=T.to&&T.to.length?pick(T.to,Math.random):null;if(t){[x,z]=LL(t[0],t[1]);if(t[2])m.place=t[2]}const q=rideSnap(x,z);x=q.x;z=q.z}
+    const d=Math.hypot(x-act.x,z-act.z);
     m.x=x;m.z=z;m.time=Math.round(d/15+(walk?32:14));setMarkerColor(walk?0xff9a5c:0x3ff0ff);
     if(walk)marker.g.scale.set(.45,1,.45);
-    setCargo(true);stars=Math.min(5,stars+1);escapeT=0;
+    setCargo(true);if(m.base!=='ride'){stars=Math.min(5,stars+1);escapeT=0}   // 손님은 경찰 별 없음
+    
     {const T=mT(m);T.pick?toast(mfill(T.pick[0],m),mfill(T.pick[1]||'',m),sayOf(T.say,line(walk?'door':'cargo'))):toast('Cargo picked up',walk?`Walk it to the door at ${m.place}`:`${m.cargo} · the police picked it up on the radio`,line(walk?'door':'cargo'))}sfx('pick');
   }else if(m.base==='race'){
     m.cps=[];let px=m.x,pz=m.z,total=0;
@@ -3420,10 +3443,13 @@ function startMission(){
 function finishMission(reward,title,sub){const T=mT(mission);reward=Math.round(reward*(T.pay||1));if(T.done)title=T.done;cash+=reward;toast(title+' +'+fmt(reward),sub||'',line('done'));sfx('cash');newMission()}
 function updateMission(dt){
   const m=mission,md=Math.hypot(m.x-act.x,m.z-act.z);
-  if(m.phase==='start'){if(md<6&&!onFoot)startMission();return}
+  rideStep(dt);
+  if(m.phase==='start'){if(m.base==='ride'?(md<9&&!onFoot&&Math.hypot(player.vx,player.vz)<3):(md<6&&!onFoot))startMission();return}
   if(m.base==='escape'){m.time+=dt;if(stars===0)finishMission(Math.round(1800+Math.max(0,90-m.time)*10),'Escaped');return}
   m.time-=dt;
-  if(m.base==='delivery'){
+  if(m.base==='ride'){
+    if(md<9&&!onFoot&&Math.hypot(player.vx,player.vz)<3){rideDrop();finishMission(Math.round(500+Math.max(0,m.time)*25+stars*150),'Dropped off')}
+  }else if(m.base==='delivery'){
     if(md<6&&!onFoot)finishMission(Math.round(400+Math.max(0,m.time)*25+stars*250),'Delivered',stars?'Includes a wanted bonus':'');
   }else if(m.base==='walk'){
     if(md<2.6&&onFoot)finishMission(Math.round(700+Math.max(0,m.time)*25+stars*250),'Dropped off','Head back to your car');
@@ -3432,7 +3458,7 @@ function updateMission(dt){
       if(m.idx>=m.cps.length){finishMission(Math.round(900+Math.max(0,m.time)*30),'Race finished');return}
       m.x=m.cps[m.idx][0];m.z=m.cps[m.idx][1];m.time+=3;sfx('pick');toast(`Checkpoint ${m.idx}/${m.cps.length}`)}
   }
-  if(m.time<=0&&m.phase==='active'&&m.base!=='escape'){toast('Out of time',m.base==='race'?'Try again in the next race':'The client called another driver',line('late'));sfx('down');newMission()}
+  if(m.time<=0&&m.phase==='active'&&m.base!=='escape'){if(m.base==='ride')rideClear();toast('Out of time',m.base==='race'?'Try again in the next race':'The client called another driver',line('late'));sfx('down');newMission()}
 }
 
 /* ---------- 걸어 다니기 ---------- */
@@ -3837,13 +3863,13 @@ function updateHUD(dt){
   const m=mission,dist=Math.hypot(m.x-act.x,m.z-act.z),active=m.phase==='active';
   el.mission.classList.toggle('deliver',active);
   const tm=()=>{const t=Math.max(0,m.time);el.mtimer.textContent=Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');el.mtimer.classList.toggle('low',t<10&&m.base!=='escape')};
-  if(!active){el.mtag.textContent=MTYPE[m.type].tag;el.mtext.textContent=MTYPE[m.type].name+(m.base==='delivery'||m.base==='walk'?' · '+m.cargo:'');el.mtimer.textContent='';el.mtimer.classList.remove('low');
+  if(!active){el.mtag.textContent=MTYPE[m.type].tag;el.mtext.textContent=MTYPE[m.type].name+(m.base==='delivery'||m.base==='walk'||m.base==='ride'?' · '+m.cargo:'');el.mtimer.textContent='';el.mtimer.classList.remove('low');
     el.mdist.textContent=Math.round(dist)+' m · drive to the dot on the minimap'}
-  else if(m.base==='delivery'){el.mtag.textContent=mT(m).active||'DELIVERY';el.mtext.textContent=m.cargo+' to '+m.place;tm();el.mdist.textContent=Math.round(dist)+' m · blue dot on the minimap'}
+  else if(m.base==='delivery'||m.base==='ride'){el.mtag.textContent=mT(m).active||(m.base==='ride'?'RIDE':'DELIVERY');el.mtext.textContent=m.cargo+' to '+m.place;tm();el.mdist.textContent=Math.round(dist)+' m · blue dot on the minimap'}
   else if(m.base==='walk'){el.mtag.textContent='DOOR DROP-OFF';el.mtext.textContent=onFoot?'Walk to the marker at '+m.place:'Park near '+m.place+' and get out';tm();el.mdist.textContent=Math.round(dist)+' m · orange dot on the minimap'}
   else if(m.base==='race'){el.mtag.textContent='STREET RACE';el.mtext.textContent=`Checkpoint ${m.idx+1} / ${m.cps.length}`;tm();el.mdist.textContent=Math.round(dist)+' m · pink dot on the minimap'}
   else{el.mtag.textContent='Police escape';el.mtext.textContent='Run until every star is gone';tm();el.mdist.textContent='Stay more than 60 m from the police to drop stars'}
-  {const S=mT(m).short||{delivery:'DELIVERY',walk:'DROP-OFF',race:'RACE',escape:'ESCAPE'}[m.base];$('#mpT').textContent=(active?'':'NEW JOB · ')+S;$('#mpX').textContent=m.base==='race'&&active?` ${m.idx+1}/${m.cps.length}`:'';
+  {const S=mT(m).short||{delivery:'DELIVERY',walk:'DROP-OFF',race:'RACE',escape:'ESCAPE',ride:'RIDE'}[m.base];$('#mpT').textContent=(active?'':'NEW JOB · ')+S;$('#mpX').textContent=m.base==='race'&&active?` ${m.idx+1}/${m.cps.length}`:'';
     $('#mpD').textContent=m.base==='escape'&&active?'':Math.round(dist)+' m';$('#mpC').textContent=active?el.mtimer.textContent:''}
   el.bust.hidden=bustT<=0.05;el.bustI.style.width=(bustT/3*100).toFixed(0)+'%';
 }
