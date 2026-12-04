@@ -16,7 +16,7 @@ WALL = int(os.environ.get('WALL', 1)); NRM = int(os.environ.get('NRM', 1)); THUM
 GAP = float(os.environ.get('GAP', 0)); PULL = float(os.environ.get('PULL', 1.0)); SM = int(os.environ.get('SM', 30)); SMA = float(os.environ.get('SMA', 0.5))
 PALM = int(os.environ.get('PALM', 20)); ROOT = float(os.environ.get('ROOT', 0))   # 다듬기 4차: 손바닥 주름 펴기 반복(손가락 아닌 손바닥 쪽 점만), ROOT=엄지 뿌리까지 펴는 세기(1로 시험하니 엄지 뿌리에 톱니 모양이 생겨 끔). 엄지의 튀어나온 점만 깎는 방법도 시험했으나 엄지가 가늘게 망가져 뺌
 THUMBR = float(os.environ.get('THUMBR', 1)); TR = float(os.environ.get('TR', 0.085)); TIPR = float(os.environ.get('TIPR', 0.85)); TIPS = float(os.environ.get('TIPS', 0.72)); THENAR = float(os.environ.get('THENAR', 1)); THR = float(os.environ.get('THR', 0.3)); THN = int(os.environ.get('THN', 60))   # 다듬기 5차: 엄지 둥글게(세기, 첫 마디 굵기), 엄지 뿌리 도톰하게(세기, 굵기)
-PLUG = int(os.environ.get('PLUG', 1)); PLUGR = float(os.environ.get('PLUGR', 0.05)); PLUGD = float(os.environ.get('PLUGD', 0.03)); PLUGW = float(os.environ.get('PLUGW', 0.1)); PLUGT = float(os.environ.get('PLUGT', 0.05)); PLUGB = float(os.environ.get('PLUGB', 0.035)); PLUGG = float(os.environ.get('PLUGG', 0.45)); PLUGC = float(os.environ.get('PLUGC', 0.02)); PLUGUV = float(os.environ.get('PLUGUV', 0.07))   # 다듬기 7차: 검지 말린 속 구멍 막기(켜기, 찾는 구멍 반지름, 테두리에서 들어간 깊이, 검지 가운데에서 찾는 범위)
+PLUG = int(os.environ.get('PLUG', 1)); PLUGAO = float(os.environ.get('PLUGAO', 0.38)); PLUGR = float(os.environ.get('PLUGR', 0.05)); PLUGD = float(os.environ.get('PLUGD', 0.03)); PLUGW = float(os.environ.get('PLUGW', 0.1)); PLUGT = float(os.environ.get('PLUGT', 0.05)); PLUGB = float(os.environ.get('PLUGB', 0.035)); PLUGG = float(os.environ.get('PLUGG', 0.45)); PLUGC = float(os.environ.get('PLUGC', 0.02)); PLUGUV = float(os.environ.get('PLUGUV', 0.07))   # 다듬기 7차: 검지 말린 속 구멍 막기(켜기, 찾는 구멍 반지름, 테두리에서 들어간 깊이, 검지 가운데에서 찾는 범위)
 PSM = int(os.environ.get('PSM', 25)); DENT = int(os.environ.get('DENT', 1)); DENTM = float(os.environ.get('DENTM', 0.012)); DENTX = float(os.environ.get('DENTX', 0.06)); DENTS = int(os.environ.get('DENTS', 10)); DENTG = int(os.environ.get('DENTG', 2)); DENTF = float(os.environ.get('DENTF', 0.92))   # 다듬기 7차: 손가락에 눌린 손바닥(켜기, 손가락 겉면보다 뒤로 미는 여유, 가장 많이 미는 양, 이웃으로 번지는 횟수, 손가락 둘레로 넓히는 칸 수, 번질 때 줄어드는 비율)
 EXT = int(os.environ.get('EXT', 1)); WRIST = float(os.environ.get('WRIST', 0)); WKEEP = float(os.environ.get('WKEEP', 0.3)); SHIFT = float(os.environ.get('SHIFT', 1)); SUB = int(os.environ.get('SUB', 2)); FADE = float(os.environ.get('FADE', 0.25))   # 손가락 통째로 옮겨 붙이기(0=끔, 1=틈 가운데값만큼), 굳힌 손 면 나누기 횟수(한 번에 면 4배)
 p, bp = sys.argv[1], sys.argv[2]; M = json.load(open(p)); BK = json.load(open(bp))
@@ -362,6 +362,7 @@ if SUB:
 # 다듬기 7차(2026-12-04): 검지 말린 속 구멍 막기(PLUG). 엄지 쪽에서 보면 검지 첫 마디 뒤·둘째 마디 위·손바닥 아래가 세모난 구멍으로 뚫려 속(깊이 1~2cm)이나 배경이 비쳤다.
 # 손을 엄지 쪽에서 본 높이 지도를 만들고, 반지름 PLUGR 원으로 '닫기'(부풀렸다 깎기) 해서 좁고 깊은 구멍만 찾은 뒤, 그 자리에 테두리보다 PLUGD만큼 들어간 피부 막(새 면)을 덧댄다.
 # 막의 가장자리는 둘레 피부 속에 묻혀 안 보인다. 피부 그림 좌표는 구멍 테두리의 한 점 것을 통째로 쓴다(한 가지 살색). 주변 피부를 당겨 오므리는 방법은 손가락 마디가 울퉁불퉁해져 버렸다
+plugC = None; newC = []
 plug = None
 if PLUG:
     c_ = 0.003; n_ = 8; bc = np.array([[i, j, n_ - i - j] for i in range(n_ + 1) for j in range(n_ + 1 - i)]) / n_
@@ -402,8 +403,9 @@ if PLUG:
         tri = np.concatenate([np.stack([A_, B_, C_], 1), np.stack([A_, C_, D_], 1)]); allV = np.concatenate([X] + newX + [Vp]) if newX else np.concatenate([X, Vp])
         fnn = np.cross(allV[tri[:, 1]] - allV[tri[:, 0]], allV[tri[:, 2]] - allV[tri[:, 0]]).sum(0)
         if fnn @ -sd < 0: tri = tri[:, ::-1]                                                                                               # 면이 엄지 쪽을 보게
-        newX.append(Vp); newUV.append(np.tile(uv0, (len(Vp), 1))); newSI.append(np.tile([hb, 0, 0, 0], (len(Vp), 1))); newSW.append(np.tile([1.0, 0, 0, 0], (len(Vp), 1))); newF.append(tri); newN.append(nrm)
+        newX.append(Vp); newUV.append(np.tile(uv0, (len(Vp), 1))); newSI.append(np.tile([hb, 0, 0, 0], (len(Vp), 1))); newSW.append(np.tile([1.0, 0, 0, 0], (len(Vp), 1))); newF.append(tri); newN.append(nrm); newC.append(1 - PLUGAO * np.clip(tt[ys, xs] / 0.5, 0, 1))   # 7차 3판: 막은 자리는 안쪽으로 갈수록 어둡게(한 가지 살색이라 평평해 보이던 것). 몸 점 색(col)에 넣는다
         print(s, 'plug: hole cells', int(comp.sum()), 'depth max', round(float(diff[comp].max()), 3), 'see-through cells', int((comp & bg).sum()), 'patch verts', len(Vp), 'tris', len(tri))
+    if newX: plugC = np.concatenate(newC)
     if newX: plug = (np.concatenate(newX), np.concatenate(newUV), np.concatenate(newSI), np.concatenate(newSW), np.concatenate(newF), np.concatenate(newN))
 if NRM or SUB:   # 면 방향(빛 받는 방향)을 직접 계산해 넣는다: 같은 위치에 겹친 점(피부 그림 조각 경계)은 같은 방향으로 → 이음매 선이 안 보이게
     if Nn is None: Nn = normals(X, F, gb)
@@ -413,4 +415,5 @@ if plug:
     X = np.concatenate([X, plug[0]]); UV = np.concatenate([UV, plug[1]]); SI = np.concatenate([SI, plug[2]]); SW = np.concatenate([SW, plug[3]]); F = np.concatenate([F, plug[4]]); Nn = np.concatenate([Nn, plug[5]])
     body['uv'] = np.round(UV, 5).tolist(); body['idx'] = F.ravel().astype(int).tolist(); body['n'] = np.round(Nn, 4).ravel().tolist()
 body['pos'] = np.round(X, 5).tolist(); body['skinIndex'] = SI.ravel().astype(int).tolist(); body['skinWeight'] = np.round(SW.ravel(), 5).tolist()
+if plugC is not None and PLUGAO > 0: body['col'] = [1.0] * (len(X) - len(plugC)) + np.round(plugC, 3).tolist()   # 막은 점은 맨 끝에 붙어 있다
 json.dump(M, open(p, 'w'), separators=(',', ':'))

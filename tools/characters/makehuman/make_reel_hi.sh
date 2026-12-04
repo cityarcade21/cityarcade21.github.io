@@ -19,5 +19,7 @@ python3 palmfill.py "$O"/hero_game.json   # 주먹 쥘 때 손바닥 채우기
 python3 corrective.py "$O"/hero_game.json   # 주먹 쥘 때 마디·엄지 사이 보정
 python3 armtwist.py "$O"/hero_game.json   # 아래팔 비틀림 뼈(손목 피부 꼬임 줄이기)
 [ -n "$NOBAKE" ] || python3 bakefist.py "$O"/hero_game.json fist_bake.json   # (NOBAKE=1이면 굳히기 전 모델: 실험·fist_bake.json 다시 만들기용) 주먹 전용 손으로 굳히고 손가락 틈 좁히기
+python3 hairend.py "$O"/hero_game.json   # 옆머리 끝 둥글게(앞 가장자리 곧은 선·뾰족한 끝)
+python3 clothfit.py "$O"/hero_game.json   # 옷 다시 맞추기: 끝단 평평하게, 면 나누기, 살에서 띄우기(scipy 필요). 한 번만
 rm -f preview_v2/tmp_ra.json preview_v2/tmp_rb.json preview_v2/tmp_rb2.json preview_v2/tmp_rb3.json preview_v2/tmp_rb4.json preview_v2/tmp_rb5.json preview_v2/tmp_rb6.json
 echo "완료: MHDIR=$O MODEL=hero_game.json"

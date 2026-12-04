@@ -79,18 +79,38 @@ window.fview=(o,v,d,side,world,fill)=>{const {BB,T}=__S;side=side||'l';d=d||0.32
     for(let i=0;i<n;i++){me.boneTransform(i,q);q.applyMatrix4(me.matrixWorld);if(q.distanceTo(c)<0.07){acc.add(q);k++}}if(k)c=acc.multiplyScalar(1/k)}}const dir=world?new T.Vector3(v[0],v[1],v[2]).normalize():fw.clone().multiplyScalar(v[0]).add(up.clone().multiplyScalar(v[1])).add(sd.clone().multiplyScalar(v[2])).normalize();  // world=1이면 v는 인물 기준 방향[왼쪽, 위, 앞](주먹이 얼굴 옆에 있어 주먹 기준 방향으로는 머리카락에 걸릴 때)
  
   const cp=c.clone().add(dir.multiplyScalar(d));o.tx=c.x;o.ty=c.y;o.tz=c.z;o.ca=Math.atan2(cp.x-c.x,cp.z-c.z)*180/Math.PI;o.d=Math.hypot(cp.x-c.x,cp.z-c.z)||0.001;o.cy=cp.y;o.fov=30;if(fill){if(!window.__ffill){window.__ffill=new T.PointLight(0xfff4ea,1,0,0);__S.sc.add(__ffill)}__ffill.visible=true;__ffill.intensity=fill;__ffill.position.copy(cp).add(new T.Vector3(0,0.1,0))}};  // fill: 카메라 자리에 보조 조명(손바닥 쪽처럼 위 조명이 닿지 않는 방향을 찍을 때). fight()가 장마다 끈다
+// 옷 안쪽 면(목둘레·소매 속으로 보이는 뒷면)이 빛을 못 받아 짙은 회색으로 나오던 것: 뒷면은 옷 색의 그늘진 밝기로 섞는다 (2026-12-04)
+window.teeInside=()=>{if(window.__teeIn)return;window.__teeIn=1;__S.g2.traverse(o=>{if(o.isSkinnedMesh&&(o.name=='tee'||o.name=='shorts')){const k0=o.material.customProgramCacheKey?o.material.customProgramCacheKey():'';o.material.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );','if(!gl_FrontFacing)outgoingLight=mix(outgoingLight,diffuseColor.rgb*0.45,0.7);gl_FragColor = vec4( outgoingLight, diffuseColor.a );')};o.material.customProgramCacheKey=()=>k0+'in';o.material.needsUpdate=true}})};
 // 어두운 체육관 배경 (2026-12-04 사용자가 화면 배치 B를 고름: ¾ 샷 + 어두운 체육관, 복장은 지금 그대로)
 // 색 값이 화면에서 밝게 바뀌어 나오므로(sRGB 출력) 아주 어둡게 넣는다. mood('gym'): 위쪽 따뜻한 조명, 뒤쪽 붉은 테두리 빛, 어두운 바닥, 멀리 샌드백 두 개. 다른 mood로 바꾸면 샌드백은 숨긴다
 (()=>{const base=window.mood;window.mood=(m)=>{const {sc,k,pk,cy,pan,floor,T}=__S;
-  if(!window.__gym){const g=new T.Group();const bagM=new T.MeshStandardMaterial({color:0x0c0203,roughness:0.85});
-    for(const [x,z] of [[-0.35,-2.6],[1.5,-2.9]]){const b=new T.Mesh(new T.CylinderGeometry(0.2,0.2,1.0,20),bagM);b.position.set(x,1.45,z);g.add(b);
-      const ch=new T.Mesh(new T.CylinderGeometry(0.008,0.008,1.2,6),new T.MeshStandardMaterial({color:0x222222}));ch.position.set(x,2.55,z);g.add(ch)}
-    const wall=new T.Mesh(new T.PlaneGeometry(30,8),new T.MeshBasicMaterial({color:0x020101}));wall.position.set(0,4,-5.5);g.add(wall);
+  if(!window.__gym){const g=new T.Group();
+    const tex=(w,h,draw)=>{const cv=document.createElement('canvas');cv.width=w;cv.height=h;draw(cv.getContext('2d'),w,h);const t=new T.CanvasTexture(cv);t.encoding=T.sRGBEncoding;t.anisotropy=8;return t};
+    // 샌드백: 위아래가 둥근 가죽 자루 + 박음질 띠 + 끈 네 가닥 + 사슬. 하나는 왼쪽 가까이, 하나는 오른쪽 멀리(화면 가장자리에 걸리거나 겹치지 않게)
+    const bagT=tex(256,512,(c,w,h)=>{c.fillStyle='#2a0d0c';c.fillRect(0,0,w,h);for(let i=0;i<2600;i++){c.fillStyle='rgba('+(Math.random()<0.5?'0,0,0':'120,60,50')+','+(Math.random()*0.05)+')';c.fillRect(Math.random()*w,Math.random()*h,2+Math.random()*10,1+Math.random()*3)}
+      for(const y of [0.1,0.5,0.9]){c.fillStyle='#24090a';c.fillRect(0,h*y-9,w,18);c.fillStyle='rgba(190,150,130,0.35)';for(let x=0;x<w;x+=9){c.fillRect(x,h*y-12,5,1.5);c.fillRect(x,h*y+11,5,1.5)}}
+      c.fillStyle='#24090a';c.fillRect(w*0.5-3,0,6,h)});
+    const bagM=new T.MeshStandardMaterial({map:bagT,roughness:0.55,metalness:0.05}),dark=new T.MeshStandardMaterial({color:0x0a0a0a,roughness:0.6,metalness:0.6});
+    for(const [x,z,ry] of [[-0.02,-2.3,0.6],[1.22,-3.5,2.2]]){const b=new T.Group();b.position.set(x,0,z);b.rotation.y=ry;const R=0.19,H=1.05,Y=1.5;
+      const cyl=new T.Mesh(new T.CylinderGeometry(R,R,H,32,1,true),bagM);cyl.position.y=Y;b.add(cyl);
+      for(const sg of [1,-1]){const cap=new T.Mesh(new T.SphereGeometry(R,32,12,0,Math.PI*2,0,Math.PI/2),new T.MeshStandardMaterial({color:0x1c0707,roughness:0.6}));cap.scale.y=0.28*sg;cap.position.y=Y+sg*H/2;b.add(cap)}
+      const top=Y+H/2+0.05,ring=top+0.38;for(let k=0;k<4;k++){const a=k*Math.PI/2+0.4,p0=new T.Vector3(Math.cos(a)*R*0.8,top-0.04,Math.sin(a)*R*0.8),p1=new T.Vector3(0,ring,0);const st=new T.Mesh(new T.CylinderGeometry(0.007,0.007,p0.distanceTo(p1),6),dark);st.position.copy(p0).lerp(p1,0.5);st.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),p1.clone().sub(p0).normalize());b.add(st)}
+      const ch=new T.Mesh(new T.CylinderGeometry(0.009,0.009,3,6),dark);ch.position.y=ring+1.5;b.add(ch);g.add(b)}
+    // 벽: 벽돌 줄눈 + 인물 뒤 은은한 빛, 아래로 갈수록 바닥 먼 쪽 색과 같아져 경계선이 안 보이게
+    const wallT=tex(2048,1024,(c,w,h)=>{c.fillStyle='#070505';c.fillRect(0,0,w,h);const px=w/30,bh=0.12*px,bw=0.36*px;c.strokeStyle='rgba(0,0,0,0.55)';c.lineWidth=1.5;
+      for(let r=0;r*bh<h;r++){c.beginPath();c.moveTo(0,r*bh);c.lineTo(w,r*bh);c.stroke();for(let x=(r%2)*bw/2;x<w;x+=bw){c.beginPath();c.moveTo(x,r*bh);c.lineTo(x,(r+1)*bh);c.stroke();if(Math.random()<0.3){c.fillStyle='rgba(60,30,24,'+(0.04+Math.random()*0.07)+')';c.fillRect(x,r*bh,bw,bh)}}}
+      const cx=w/2+0.55*px,cy=h-2.1*px,gr=c.createRadialGradient(cx,cy,0,cx,cy,4.2*px);gr.addColorStop(0,'rgba(120,70,50,0.30)');gr.addColorStop(0.5,'rgba(90,40,30,0.12)');gr.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=gr;c.fillRect(0,0,w,h);
+      const lg=c.createLinearGradient(0,h-1.1*px,0,h);lg.addColorStop(0,'rgba(5,3,3,0)');lg.addColorStop(1,'rgba(5,3,3,1)');c.fillStyle=lg;c.fillRect(0,h-1.1*px,w,1.1*px)});
+    const wall=new T.Mesh(new T.PlaneGeometry(30,8),new T.MeshBasicMaterial({map:wallT}));wall.position.set(0,4,-5.5);g.add(wall);
     const top=new T.SpotLight(0xffe2c0,1.4,14,0.55,0.6);top.position.set(0.6,5.5,2.5);top.target.position.set(0.55,1,0);g.add(top);g.add(top.target);
-    const fl=new T.Mesh(new T.PlaneGeometry(30,30),new T.MeshBasicMaterial({color:0x040303}));fl.rotation.x=-Math.PI/2;fl.position.y=0.001;fl.receiveShadow=true;g.add(fl);
+    // 바닥: 인물 밑에 조명 웅덩이, 멀어질수록 벽 아래 색으로. 매트 이음선
+    const flT=tex(2048,2048,(c,w,h)=>{c.fillStyle='#050303';c.fillRect(0,0,w,h);const px=w/30,cx=w/2+0.55*px,cy=h/2-0.3*px;const gr=c.createRadialGradient(cx,cy,0,cx,cy,4.6*px);gr.addColorStop(0,'#3a302c');gr.addColorStop(0.35,'#231c1a');gr.addColorStop(1,'#050303');c.fillStyle=gr;c.fillRect(0,0,w,h);
+      c.strokeStyle='rgba(0,0,0,0.5)';c.lineWidth=2;for(let m=-15;m<=15;m++){c.beginPath();c.moveTo(w/2+m*px,0);c.lineTo(w/2+m*px,h);c.stroke();c.beginPath();c.moveTo(0,h/2+m*px);c.lineTo(w,h/2+m*px);c.stroke()}});
+    const fl=new T.Mesh(new T.PlaneGeometry(30,30),new T.MeshBasicMaterial({map:flT}));fl.rotation.x=-Math.PI/2;fl.position.y=0.001;g.add(fl);
     sc.add(g);window.__gym=g}
+  __S.r.shadowMap.type=m==='gym'?T.PCFShadowMap:T.PCFSoftShadowMap;k.shadow.radius=m==='gym'?5:1;  // 팔이 가슴에 드리우는 그림자 가장자리를 흐리게(각진 조각처럼 보이던 것)
   const hemi=sc.children.find(x=>x.isHemisphereLight);if(m!=='gym'){__gym.visible=false;floor.visible=true;if(hemi)hemi.intensity=0.7;return base(m)}if(hemi)hemi.intensity=0.32;
-  __gym.visible=true;floor.visible=false;sc.background=new T.Color(0x020101);sc.fog=new T.Fog(0x020101,7,16);
+  teeInside();  __gym.visible=true;floor.visible=false;sc.background=new T.Color(0x020101);sc.fog=new T.Fog(0x020101,7,16);
   k.color.setHex(0xfff0e0);k.intensity=0.5;k.position.set(2,5,7);pk.color.setHex(0xff3a3a);pk.intensity=1.4;pk.position.set(-0.6,2.0,-1.0);cy.intensity=0;pan.forEach(p=>p.visible=false);
   floor.material.color.setHex(0x010101);floor.material.metalness=0;floor.material.roughness=0.9}})();
 // 듀얼 쿼터니언 스키닝 (2026-12-04, 주먹 다듬기 방법 4번): 관절이 많이 꺾일 때 피부가 홀쭉하게 꺼지는 것을 줄이는 계산 방식
