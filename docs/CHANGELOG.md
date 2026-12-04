@@ -208,4 +208,4 @@
 - (0.99) 미니맵 ⛽: 기름 25% 미만일 때 범위 밖 주유소는 가장 가까운 둘만 가장자리에
 - (0.99) 미션 sayDone(내릴 때·끝낼 때 대사, 모든 base) · 엘 찰텐 하늘 눈 선 8도→5도(terrain.js hz snow 100) · 비크 관광객·로포텐 등산객 태우기 미션(city.js missions). 캐시 city.js v=40·terrain.js v=2
 - (0.100) 서울 한국 거리 모습: 한글 간판·창문 필름 글씨·세로 간판·실외기, 아파트 동 번호, 파란 유리 업무 빌딩 옥상 이름, 밤 빨간 네온 십자가 (map.js bcode, STY floorSignFont·floorFilm·floorSignStack·acUnits, CX.wallMat)
-- 서울 미니맵 명소 이름 한글(city.js landmarks mm, 엔진 STY.mmFont). 화면 위 "near" 안내는 영어 그대로
+- (0.101) 서울 미니맵 명소 이름 한글(city.js landmarks mm, 엔진 STY.mmFont). 화면 위 "near" 안내는 영어 그대로
