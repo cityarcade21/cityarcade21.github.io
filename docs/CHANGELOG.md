@@ -294,3 +294,4 @@
 - (0.143) 카지노 테이블 화면 B안: 앉으면 2D 초록 판 대신 3D 테이블을 위에서 내려다보며 딜러·손님·Kay가 보임(사용자 선택)
 - MakeHuman 여주인공 2차 최종본을 작업 브랜치로 옮겨 오고, 다양한 모습 20컷과 게임용 가벼운 모델(삼각형 9,601개, 표정 없음, 그림 0.29MB)을 만들었습니다(사용자 요청, 게임에는 넣지 않음, 작업 브랜치 claude/sweet-ramanujan-u8j4r9에만 있음).
 - 케이 릴스 9차: 샌드백 자리·테두리 조명·귀걸이 위치(docs/HANDOFF_KAY.md)
+- (케이) 3초 복싱 릴스 영상: tools/characters/makehuman/preview_v3/kay_boxing_3s.mp4 (1080×1920 30fps 소리 없음, reel2_frames.py test3, 90장은 30장씩 나눠 찍어야 함: 인자 길이 제한)
