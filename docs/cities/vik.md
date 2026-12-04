@@ -5,7 +5,7 @@
 
 ## 다른 도시 탐색: 아이슬란드 비크 (2026-12-03, 시험판)
 
-- "자연의 도시" 후보. 작업 브랜치 `claude/vik-explore`에만 있음(배포 전). 주소 `?city=vik`, 저장 키 `ca-trip-vik`, 도시 목록 `ALL`에 `test:1,extras:1,terrain:1`
+- "자연의 도시" 후보. 0.78에 배포됨(작업 브랜치 `claude/vik-explore`). 0.86부터 해·오로라·땅 그물은 공통 엔진 표준(city.js `sky:'sun'`, `aurora:true`, 엔진 GND, Dev아키텍트 세션이 옮김). 주소 `?city=vik`, 저장 키 `ca-trip-vik`, 도시 목록 `ALL`에 `test:1,extras:1,terrain:1`
 - 화면 시안: `docs/mockups/vik_look.html`(A 밤 오로라, B 짧은 낮·양 떼, C 비바람 밤). 사용자가 장치 5가지(오로라+지수 칸, 해 지는 시각+분홍빛 낮은 해, 양 떼 길 건너기, 센 바람 주의+차 밀림, 노란 반사봉)를 "전부 다" 골라 승인
 - 범위: 비크 마을 + 1번 순환도로(Austurvegur·Suðurlandsvegur) + 215번 도로(Reynishverfisvegur, 레이니스퍄라 해변 쪽 끝까지) + 바다 위 기둥 바위. 경도 -19.063~-18.958, 위도 63.3975~63.4565(약 5.2km × 6.5km). 차도 146구간이 모두 이어짐(떨어진 조각은 달리는 길에서 뺌), 건물 433채
 - 자료와 도구(모두 `tools/vik/`)
@@ -22,7 +22,8 @@
   - 노란 반사봉 732개(마을 중심 480m 밖 달리는 길 양쪽 48m마다), 들판 양 142마리, 길 건너는 양 떼(마을 밖, 차가 달릴 때 60~120초마다 차 앞 90m에 5~8마리. 부딪히면 양이 튀고 차가 느려짐 + "BAAA! Easy on the sheep")
   - 길 표지판 4개(시안 B의 흰 판·검은 글자): 서쪽·동쪽 마을 입구 "Vík í Mýrdal", 서쪽 출구 "Reynisfjara 10", 215번 갈림길 "215 / Reynisfjara 6"(거리는 지도 길 그물로 잼)
   - 시골다움: 걷는 사람 14명은 마을(crowd 반지름 420m) 길에만(`style.crowdOnly`, 엘 찰텐 세션이 넣은 것), 다른 차 14대(`style.cars`), 마을 밖 창고엔 상점 간판 없음(엔진 `b.noShop`)
-  - 센 바람: 실시간 풍속 12m/s부터 차가 옆으로 밀림(돌풍 흔들림, 최대 1.6m/s²), 15m/s부터 90초마다 "STRONG WIND" 칸. 비가 바람 쪽으로 기움
+  - 센 바람: 차 밀기는 엔진 표준 `style.windPush:1`(엘 찰텐과 같은 돌풍 모델, 2026-12-04 사용자 선택). 비크는 15m/s부터 90초마다 "STRONG WIND" 칸, 비가 바람 쪽으로 기움
+  - 시골길 가로등 끄기(2026-12-04): 엔진 가로등 InstancedMesh 가운데 마을 중심 540m 밖 것을 `ruralLamps`가 크기 0으로(엔진은 안 고침). `window.__vik.lamps()`
 - 도시 고르기 카드(0.77): 국기 IS(엔진 FLAGS에 추가), 사진 img/cities/vik.jpg는 위키미디어 실제 사진(Víkurkirkja, CC BY-SA 4.0, 배포 세션이 0.78에 넣음. 비크 세션의 게임 화면 사진 대신)
 - 공통 엔진 정리(PO 세션 docs/NATURE_PLAN.md, 브랜치 ccr-1c459944-q1natr): 새 공통 기능 엔진 연결은 만들지 않고 PO 세션에 알린다. CX.skyTweak은 나중에 CX.env(k,h)로 합칠 예정. 전망 자리 A안(카메라)은 공통 기능 11번
 - 엔진에서 함께 고친 것(다른 도시 화면은 그대로, smoke 5도시 통과): 도시 목록 `terrain:1`, 하늘 `CX.skyPaint`(없으면 `style.skyline`)·`k.sunX`·`CX.skyTweak`(`CX.skyHour`·`CX.env`는 엘 찰텐 세션과 같이 씀), 날씨 칸 `CX.wxExtra`, 비 기울기는 `style.windRain` 도시만, `style.miniPx`(미니맵 원본 배율, 비크 .3), `style.peds`(걷는 사람 수), 건물 `b.noShop`, XAPI에 `ENV`·`GROUND`·`camera`·`localHour`
@@ -30,6 +31,9 @@
   - 주의: 엔진 묶기(같은 재질 그물을 합침)는 색 정보(color)를 버린다. 꼭짓점 색을 쓰는 그물은 renderOrder를 0이 아니게 해서 빼야 한다(비크 집은 1)
   - InstancedMesh의 setColorAt은 그때의 count만큼만 색 칸을 만든다. count를 0으로 줄이기 전에 색을 넣어야 한다
 - 시험: `node tools/tests/vik_shot.js 폴더 "hour=23&kp=5"`(휴대폰 세로로 출발·주행 화면), `node tools/tests/vik_views.js 폴더`(window.__vik.warp로 해변·교회·순환도로·오로라 자리로 옮겨 찍기). 시험용 주소 `?kp=5`, `?sheep=1`(양 떼 바로), `?wind=76,270`, `?hour=13`. `window.__vik`(kp, aurora, sheep, wind, poles, signs, stacks, churches, sun, warp, seeSign)
-- 해변 전망 자리 시안: `docs/mockups/vik_viewpoint.html`(A 멈추면 카메라가 올라가 바다 쪽, B 자갈 주차장 + 도장 4곳·$150, C 둘 다). 사용자 승인 전(아직 안 넣음)
+- 전망 자리 C안(2026-12-04 사용자 승인, 시안 `docs/mockups/vik_viewpoint_c.html`, 처음 시안 `vik_viewpoint.html`): 카메라는 엔진(city.js `viewpoints`, NATURE_PLAN 11). 비크 쪽은 extras.js `vpInit`·`vpStep`·`CX.viewpoint`·`CX.mini`
+  - 4곳: REYNISFJARA(215번 끝, 방위 140·높이 20, 절벽 끝과 기둥 바위), BLACK BEACH(마을 서쪽 해변 길 끝, 기둥 바위 쪽), CHURCH HILL(교회 옆 Hátún, 방위 190, 마을과 바다), RING ROAD 215(갈림길, 방위 168, 골짜기)
+  - 길 오른쪽 둥근 자갈 마당(반지름 12m) + 흰 표지판 "VIEWPOINT / 이름", 120m 안에서 "VIEWPOINT · 거리", 안에서 "Hold still · 초", 2초 멈추면 도장 +$150(한 곳 한 번, localStorage `vik-viewpoints`), 4곳 다 모으면 3.5초 뒤 "VÍK EXPLORER" +$500, 미니맵 노란 번호 점(모으면 초록 ✓). `window.__vik.viewpoints()`
+  - 시험 주의: warp로 전망 자리끼리 바로 옮기면 엔진 카메라가 안 풀린다(실제로 달리면 풀림). 시험에선 옮기기 전에 가속을 한 번 누른다
 - 길 오르막·내리막 검토(2026-12-03): 엔진은 길·차·사람·차량·가로등·표지·건물·바닥이 모두 높이 0을 전제로 한다. 넣으려면 길 높이 함수(실제 높이를 매끄럽게) + 차·다른 차 y와 앞뒤 기울기 + 카메라 + 바닥·차선·연석 그물 높이 + 소품·건물 바닥 높이 + 땅 그물 맞춤이 필요하고, 다른 도시에 영향이 없게 `style` 켜기로 막아야 한다. 고칠 곳이 수십 군데라 큰 작업(여러 세션). 휴대폰에서 평평한 길이 어색한지 먼저 본 뒤 정하기로 함
-- 남은 문제: 길 자체는 평평해서 오르막·내리막이 없음(순환도로 고개도 평지), 바다는 카메라가 낮아 지평선 띠로만 보임(해변을 걸어 들어가면 보임), 시골길에도 엔진 행인·차가 다님, 상점 간판이 시골집에도 붙을 수 있음, 휴대폰 실기기 속도 미확인, 시골길에 엔진 가로등은 그대로 있음
+- 남은 문제: 길 자체는 평평해서 오르막·내리막이 없음(순환도로 고개도 평지), 바다는 카메라가 낮아 지평선 띠로만 보임(해변을 걸어 들어가면 보임), 휴대폰 실기기 속도 미확인, 오로라 없는 밤 시골길은 꽤 어두움
