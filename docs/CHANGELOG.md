@@ -209,3 +209,4 @@
 - (0.99) 미션 sayDone(내릴 때·끝낼 때 대사, 모든 base) · 엘 찰텐 하늘 눈 선 8도→5도(terrain.js hz snow 100) · 비크 관광객·로포텐 등산객 태우기 미션(city.js missions). 캐시 city.js v=40·terrain.js v=2
 - (0.100) 서울 한국 거리 모습: 한글 간판·창문 필름 글씨·세로 간판·실외기, 아파트 동 번호, 파란 유리 업무 빌딩 옥상 이름, 밤 빨간 네온 십자가 (map.js bcode, STY floorSignFont·floorFilm·floorSignStack·acUnits, CX.wallMat)
 - (0.101) 서울 미니맵 명소 이름 한글(city.js landmarks mm, 엔진 STY.mmFont). 화면 위 "near" 안내는 영어 그대로
+- 서울 명소 11곳 추가(미니맵·near 이름만, 가상 이름: 스카이게이트·스틸타워·랜드마크타워·N타워·캐피탈타워·사우스타워·센트럴타워·서초타워·지하상가·코너프라자·이즈타워). 모양 없는 명소 건물은 한국 거리 벽 재질 그대로(extras wallMat)
