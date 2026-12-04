@@ -363,6 +363,8 @@ function renderHands(){
  if(shownHole&&!hole&&dh.children[1])dh.replaceChild(cardEl(D[1],false,true),dh.children[1]);
  shownP=P.length;shownD=D.length;shownHole=hole;
  ph.classList.toggle('many',P.length>4);dh.classList.toggle('many',D.length>4);
+ // Kay's row sits between the guests' name tags: overlap her cards so the row stays narrow
+ {const avail=Math.max(150,$('table').clientWidth-250),n=P.length,m=n?Math.min(4,(avail/n-62)/2):4;[...ph.children].forEach(c=>c.style.margin='0 '+m+'px')}
  $('pTot').textContent=P.length?total(P):'–';
  $('dTot').textContent=!D.length?'–':hole?cv(D[0]):total(D);
 }
