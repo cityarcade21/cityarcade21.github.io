@@ -231,3 +231,4 @@
 - (0.106) window.__player(내 차, 시험·릴스 도구용, 릴스 세션 요청)
 - (0.106) 연료 난이도 DIFF(easy 기본: 한 통 2배·도시 40km·엘 찰텐 30km fuel.easyRange, 부스터 1.5배, 바닥나면 시속 20km로 굴러감·카드 없음 / hard: 예전 값). 시험 ?diff=hard
 - (0.107) job → mission 마무리(사용자 요청): How to play 설명, 미션 이름표 DELIVERY JOB → DELIVERY, 케이 대사 3개(welcome_0, rain_6, cruise_8)와 목소리 파일 다시 만듦
+- (0.107) Easy 견인 버튼(시안 A안 승인): 기름이 바닥나 굴러갈 때만 연료 표시 오른쪽 "TOW $50", 누르면 견인/걷기 카드

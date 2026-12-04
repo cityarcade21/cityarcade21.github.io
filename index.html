@@ -1839,6 +1839,7 @@ function stepFuel(dt){const F=FUEL,P=player,sp=Math.hypot(P.vx,P.vz),E=DIFF==='e
     if(F.v>=99.5){F.v=100;toast('Tank full','Back on the road',fuelSay('full','Kay: Full tank. Now where?'));sfx('cash')}}
   else F.fill=0;
   fuelWalkStep();if(FC.mode==='out'&&(F.v>0||onFoot))fuelCardHide();
+  fuelTowBtn(DIFF==='easy'&&F.v<=0&&!onFoot&&!FC.mode&&!FC.walk&&running);
   if(F.cfg.auto){const r=fuelRing,q=Math.round(F.v),st=(F.fill?'f':F.v<20?'l':'n');if(r.el&&(q!==r.q||st!==r.s)){r.q=q;r.s=st;r.fg.setAttribute('stroke-dasharray',(144.5*q/100).toFixed(1)+' 145');r.el.classList.toggle('low',st==='l');r.el.classList.toggle('fill',st==='f');r.sm.textContent=F.fill?'FUELING':q+'%'}}
   if((F.saveT-=dt)<=0){F.saveT=3;try{localStorage.setItem(F.key,JSON.stringify({v:F.v,w:FC.water}))}catch(e){}}}
 const fuelRing={el:null};if(FUEL&&FUEL.cfg.auto){fuelRing.el=$('#fuelRing');fuelRing.el.hidden=false;fuelRing.fg=fuelRing.el.querySelector('.fg');fuelRing.sm=fuelRing.el.querySelector('small')}
@@ -1869,6 +1870,17 @@ function fuelCardEl(){if(FC.el)return FC.el;const st=document.createElement('sty
   addEventListener('keydown',e=>{if(!FC.mode||!FC.cb)return;if(e.code==='Digit1'||e.code==='Numpad1')FC.cb(0);else if(e.code==='Digit2'||e.code==='Numpad2')FC.cb(1)});return FC.el=d}
 function fuelCard(mode,red,h,t,p,b1,b2,cb){const d=fuelCardEl();FC.mode=mode;FC.cb=i=>{fuelCardHide();cb(i)};d.className=red?'red':'';
   d.innerHTML=`<div class="h">${h}</div><div class="t">${t}</div><div class="p">${p}</div><div class="bt"><button class="on" data-i="0">${b1}</button><button data-i="1">${b2}</button></div>`;d.hidden=false}
+// Easy 견인 버튼(2026-12-04 사용자 승인 시안 A안, docs/mockups/tow_button.html): 기름이 바닥나 굴러갈 때만 연료 표시 오른쪽에 작은 "TOW $50". 누르면 견인/걷기 카드
+const TOWB={el:null,on:false};
+function fuelTowBtn(show){if(show===TOWB.on)return;TOWB.on=show;
+  if(!TOWB.el){const b=TOWB.el=document.createElement('button');b.type='button';b.id='towBtn';b.hidden=true;
+    b.style.cssText='position:absolute;z-index:29;height:32px;padding:0 14px;border-radius:16px;border:1.5px solid #ff5a4a;background:rgba(11,11,24,.85);color:#ff8a7a;font:700 13px var(--f-num,system-ui,sans-serif);letter-spacing:.02em;white-space:nowrap;cursor:pointer;pointer-events:auto';
+    for(const ev of ['pointerdown','touchstart'])b.addEventListener(ev,e=>e.stopPropagation(),{passive:true});
+    b.addEventListener('click',e=>{e.stopPropagation();fuelTowBtn(false);fuelOutCard()});document.body.append(b)}
+  const b=TOWB.el;if(!show){b.hidden=true;return}
+  b.textContent='🚚 TOW $'+(FUEL.cfg.tow??120);
+  const mw=$('#miniwrap'),a=fuelRing.el&&!fuelRing.el.hidden?fuelRing.el:(mw&&mw.nextElementSibling&&mw.nextElementSibling.offsetParent?mw.nextElementSibling:mw);   // 도시는 연료 고리, 엘 찰텐은 바람·연료 칸 오른쪽
+  b.hidden=false;if(a){const r=a.getBoundingClientRect();b.style.left=Math.min(innerWidth-b.offsetWidth-8,r.right+8)+'px';b.style.top=(r.top+r.height/2-16)+'px'}}
 function fuelCardHide(){if(FC.el)FC.el.hidden=true;FC.mode=null;FC.cb=null}
 function fuelStopCard(st){const F=FUEL,W=F.cfg.water,pr=F.cfg.price??.8,gas=Math.round((100-F.v)*pr),wn=Math.max(0,(W.n||3)-FC.water),wp=wn*(W.price??2),o=fuelNearest(st.nx,st.nz,st);
   fuelCard('stop',false,o?`LAST STOP · ${fuelDist(o.d).toUpperCase()} TO NEXT GAS`:'ONLY GAS ON THIS ROAD','FILL UP?',`Gas <b>$${gas}</b>${wn?` · Water ×${wn} <b>$${wp}</b>`:''}<br>Skip it and you may walk.`,wn?'GAS + WATER':'FILL UP','GAS ONLY',
