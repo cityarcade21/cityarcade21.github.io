@@ -284,3 +284,4 @@
 - 도시 고르기 세로: 날씨 흰 띠가 없는 카드는 사진을 24px 키워 같은 높이(:has)
 - 로딩 화면 배경: 도시 첫 화면 장면 사진(img/cities/<id>_ld.jpg, tools/shots/loading_shots.js로 찍음, 밸리는 US-163에서 바위산 쪽)이 천천히 확대되고 글자는 아래(승인 시안)
 - 2026-12-04 오른쪽 위 내리기(차·사람) 버튼 왼쪽에 네비 끄고 켜기 버튼(#b-nav, PC N키). 끄면 미니맵 가이드선 없음·길 계산 멈춤, 상태 기억(localStorage cx-navoff). 시안 docs/mockups/nav_toggle.html
+- 방콕 로딩 화면 사진(img/cities/bangkok_ld.jpg, loading_shots.js SHOT에 bangkok hour 20 추가)
