@@ -7,9 +7,14 @@ S = sys.argv[1]
 P = []
 
 
-def sh(name, Y, yaw, mood='day', hl='fist', hr='fist'):
-    o = {'yaw': yaw, 'zoom': 1.0, 'hl': hl, 'hr': hr, 'post': 'yoga(' + json.dumps(Y) + ',o)'}
-    P.append((name, {'P': {'face': {}}, 'mood': mood, 'o': o}))
+def sh(name, Y, yaw, mood='day', hl='fist', hr='fist', close=None):
+    post = 'yoga(' + json.dumps(Y) + ',o)'
+    if close: post += ';focus(o,"neck_01",%s,%s)' % close  # 상반신 근접: 가슴 위(목)을 보고 거리, 높이
+    o = {'yaw': yaw, 'zoom': 1.12, 'hl': hl, 'hr': hr, 'post': post}
+    (C if close else P).append((name, {'P': {'face': {}}, 'mood': mood, 'o': o}))
+
+
+C = []
 
 
 def legs(bend=1.0, wide=1.0, heel=0.0):  # 왼발 앞. wide: 앞뒤 간격, heel: 뒷발 뒤꿈치 들기
@@ -29,14 +34,17 @@ GR = dict(upperarm_r=[-0.3, -0.85, 0.42], lowerarm_r=[0.18, 0.95, 0.25], hand_r=
 HIGH_L = dict(upperarm_l=[0.2, -0.75, 0.62], lowerarm_l=[-0.15, 0.95, 0.25], hand_l=[0, 0.8, 0.5])  # 턱 바로 앞 하이가드
 HIGH_R = dict(upperarm_r=[-0.2, -0.78, 0.6], lowerarm_r=[0.15, 0.96, 0.2], hand_r=[0, 0.8, 0.5])
 
-# 범죄도시 느낌: 넓고 낮은 자세, 턱 당긴 하이가드, 피했다가 묵직한 훅·어퍼 한 방
-sh('범죄도시 1 묵직한 하이가드', dict(**legs(1.6, 1.25), **body(0.3, -15, 15, nod=12), **HIGH_L, **HIGH_R), 30, mood='night')
-sh('범죄도시 2 슬립으로 피하기', dict(**legs(1.6, 1.2), **body(0.35, -20, 15, side=-0.75, nod=10), **HIGH_L, **HIGH_R), 15, mood='night')
-sh('범죄도시 3 위빙 뒤 레프트 훅', dict(**legs(2.0, 1.2), **body(0.45, 25, -15, side=0.2, nod=8), upperarm_l=[0.85, 0.05, 0.5], lowerarm_l=[-0.7, 0.05, 0.7], hand_l=[-0.6, 0, 0.8], **HIGH_R), 25, mood='night')
-sh('범죄도시 4 라이트 훅 한 방', dict(**legs(1.4, 1.2, heel=0.4), **body(0.3, -35, 30, nod=8), **HIGH_L, upperarm_r=[-0.85, 0.08, 0.5], lowerarm_r=[0.75, 0.05, 0.65], hand_r=[0.6, 0, 0.8]), 40, mood='sunset')
-sh('범죄도시 5 뒷목 잡고 라이트 어퍼', dict(**legs(1.8, 1.2, heel=0.3), **body(0.35, 20, -15, nod=10),
-   upperarm_l=[0.1, 0.15, 1], lowerarm_l=[-0.1, 0.3, 0.95], hand_l=[0, 0.1, 1],
-   upperarm_r=[-0.25, -0.6, 0.75], lowerarm_r=[0.02, 0.98, 0.2], hand_r=[0, 0.8, 0.6]), 60, mood='sunset', hl='soft')
+# 범죄도시 느낌: 더 낮고 넓은 자세, 턱 당긴 하이가드, 피했다가 몸통을 크게 돌려 묵직한 훅·어퍼 한 방
+MB = dict(bend=2.1, wide=1.45)
+BD1 = dict(upperarm_l=[0.85, 0.05, 0.5], lowerarm_l=[-0.7, 0.05, 0.7], hand_l=[-0.6, 0, 0.8])
+BD4 = dict(upperarm_r=[-0.85, 0.08, 0.5], lowerarm_r=[0.75, 0.05, 0.65], hand_r=[0.6, 0, 0.8])
+BD5 = dict(upperarm_l=[0.1, 0.15, 1], lowerarm_l=[-0.1, 0.3, 0.95], hand_l=[0, 0.1, 1],
+           upperarm_r=[-0.25, -0.6, 0.75], lowerarm_r=[0.02, 0.98, 0.2], hand_r=[0, 0.8, 0.6])
+sh('범죄도시 1 묵직한 하이가드', dict(**legs(**MB), **body(0.45, -15, 15, nod=15), **HIGH_L, **HIGH_R), 30, mood='night')
+sh('범죄도시 2 슬립으로 피하기', dict(**legs(**MB), **body(0.45, -20, 15, side=-0.8, nod=12), **HIGH_L, **HIGH_R), 15, mood='night')
+sh('범죄도시 3 위빙 뒤 레프트 훅', dict(**legs(2.4, 1.45), **body(0.55, 45, -30, side=0.25, nod=8), **BD1, **HIGH_R), 25, mood='night')
+sh('범죄도시 4 라이트 훅 한 방', dict(**legs(1.9, 1.45, heel=0.5), **body(0.4, -55, 45, nod=8), **HIGH_L, **BD4), 40, mood='sunset')
+sh('범죄도시 5 뒷목 잡고 라이트 어퍼', dict(**legs(2.2, 1.45, heel=0.35), **body(0.4, 30, -20, nod=10), **BD5), 95, mood='sunset', hl='soft')
 # 사냥개들 느낌: 뒤꿈치 든 가벼운 스텝, 빠른 잽·원투, 바디, 레프트 훅 K.O.
 sh('사냥개들 1 가벼운 스텝 가드', dict(**legs(0.9, 0.95, heel=0.45), **body(0.1, -25, 22), **GL, **GR), 25)
 sh('사냥개들 2 잽', dict(**legs(0.8, 1.05, heel=0.45), **body(0.12, -35, 28),
@@ -46,8 +54,17 @@ sh('사냥개들 3 원투 스트레이트', dict(**legs(0.7, 1.1, heel=0.6), **b
 sh('사냥개들 4 레프트 바디', dict(**legs(2.2, 1.1, heel=0.3), **body(0.5, 15, -10, side=0.25),
    upperarm_l=[0.55, -0.7, 0.45], lowerarm_l=[-0.3, -0.1, 0.95], hand_l=[-0.2, 0, 1], **GR), 20)
 sh('사냥개들 5 레프트 훅 K.O.', dict(**legs(1.2, 1.1, heel=0.5), **body(0.18, 40, -35, side=-0.1),
-   upperarm_l=[0.4, 0.12, 0.9], lowerarm_l=[-0.95, 0.1, 0.3], hand_l=[-1, 0, 0.1], **GR), 55, mood='sunset')
+   upperarm_l=[0.4, 0.12, 0.9], lowerarm_l=[-0.95, 0.1, 0.3], hand_l=[-1, 0, 0.1], **GR), 25, mood='sunset')
 
+# 상반신 근접(주먹과 얼굴이 크게)
+sh('근접 1 범죄도시 하이가드', dict(**legs(**MB), **body(0.45, -15, 15, nod=15), **HIGH_L, **HIGH_R), 20, mood='sunset', close=(1.75, 0.05))
+sh('근접 2 범죄도시 슬립', dict(**legs(**MB), **body(0.45, -20, 15, side=-0.8, nod=12), **HIGH_L, **HIGH_R), 0, close=(1.75, 0.05))
+sh('근접 3 범죄도시 라이트 훅', dict(**legs(1.9, 1.45, heel=0.5), **body(0.4, -55, 45, nod=8), **HIGH_L, **BD4), 35, mood='sunset', close=(1.75, 0.05))
+sh('근접 4 사냥개들 잽', dict(**legs(0.8, 1.05, heel=0.45), **body(0.12, -35, 28), upperarm_l=[0.02, 0.1, 1], lowerarm_l=[-0.02, 0.08, 1], hand_l=[0, 0, 1], **GR), 22, close=(2.1, 0.05))
+sh('근접 5 사냥개들 원투', dict(**legs(0.7, 1.1, heel=0.6), **body(0.2, 30, -25), **GL, upperarm_r=[0.05, 0.12, 1], lowerarm_r=[0.08, 0.1, 1], hand_r=[0, 0, 1]), -8, close=(2.1, 0.05))
+sh('근접 6 사냥개들 레프트 훅', dict(**legs(1.2, 1.1, heel=0.5), **body(0.18, 40, -35, side=-0.1), upperarm_l=[0.4, 0.12, 0.9], lowerarm_l=[-0.95, 0.1, 0.3], hand_l=[-1, 0, 0.1], **GR), 20, mood='sunset', close=(1.75, 0.05))
+json.dump([p for _, p in C], open(S + '/boxing_close.json', 'w'), ensure_ascii=False)
+json.dump([n for n, _ in C], open(S + '/boxing_close_names.json', 'w'), ensure_ascii=False)
 json.dump([p for _, p in P], open(S + '/boxing_style.json', 'w'), ensure_ascii=False)
 json.dump([n for n, _ in P], open(S + '/boxing_style_names.json', 'w'), ensure_ascii=False)
 print(len(P))
