@@ -80,7 +80,10 @@ T=n/FPS
 # ---------- 소리 ----------
 st=[0];acc=0
 for k in range(1,len(SC)):acc+=len(SC[k-1]['frames'])-XF;st.append(acc/FPS)
-vox=[(s['vox'][0],st[k]+s['vox'][1]) for k,s in enumerate(SC) if s.get('vox')]
+vox=[]   # vox: (키, 초) 하나 또는 여러 개의 목록
+for k,s in enumerate(SC):
+  v=s.get('vox')
+  for key,tt in ([v] if v and isinstance(v[0],str) else (v or [])):vox.append((key,st[k]+tt))
 args=['ffmpeg','-loglevel','error','-y','-i',TMP]
 fc=[];mix=[]
 AMB=getattr(C,'AMBIENT',None)

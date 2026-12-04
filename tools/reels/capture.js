@@ -19,8 +19,10 @@ const INIT=`(()=>{const rn=performance.now.bind(performance),rr=window.requestAn
   const kx=111320*Math.cos(G.lat*Math.PI/180),ky=110574,t=-(G.rot||0)*Math.PI/180,c=Math.cos(t),sn=Math.sin(t),o=G.off||[0,0];
   const x=(lon-G.lon)*kx,z=-(lat-G.lat)*ky;return [x*c-z*sn+o[0],x*sn+z*c+o[1]]};
  window.__aim=(lon,lat)=>{const P=__me(),[x,z]=__ll(lon,lat);return Math.atan2(x-P.x,z-P.z)};
- // drive:{v:속도 m/s, aim:[경도,위도] 또는 h:방향, turn:프레임마다 돌 각도} 를 장면 설정에 주면 setup·each 없이 곧게 달린다
- window.__drive=(d,i)=>{const P=__me();if(i===0||window.__dh==null)window.__dh=d.aim?__aim(d.aim[0],d.aim[1])+(d.off||0):(d.h!=null?d.h:P.h);
+ // drive:{v:속도 m/s, aim:[경도,위도] 또는 h:방향, snap:true(길 방향에 맞춤), turn:프레임마다 돌 각도} 를 장면 설정에 주면 setup·each 없이 곧게 달린다
+ window.__drive=(d,i)=>{const P=__me();if(i===0||window.__dh==null){let h=d.aim?__aim(d.aim[0],d.aim[1])+(d.off||0):(d.h!=null?d.h:P.h);
+   if(d.snap){if(window.__h00==null)window.__h00=P.h;const r=window.__h00;h=Math.cos(h-r)>=0?r:r+Math.PI}   // snap: 목표 쪽으로 난 길 방향 그대로(길 모서리에 걸리지 않게)
+   window.__dh=h}
   const h=window.__dh+(d.turn||0)*i;P.h=h;P.vx=Math.sin(h)*d.v;P.vz=Math.cos(h)*d.v}})();`;
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 for(const s of CFG.scenes){if(ONLY&&ONLY!==s.name)continue;const dir=path.join(OUT,s.name);fs.rmSync(dir,{recursive:true,force:true});fs.mkdirSync(dir,{recursive:true});
@@ -41,8 +43,9 @@ for(const s of CFG.scenes){if(ONLY&&ONLY!==s.name)continue;const dir=path.join(O
   await p.evaluate(()=>window.__manualOn());
   for(const k of s.keys||[])await p.keyboard.down(k);
   for(let i=0;i<(s.warm||20);i++){if(s.drive)await p.evaluate(d=>__drive(d,0),s.drive);await p.evaluate(ms=>__step(ms),1000/FPS)}   // 몇 장면 미리 돌리기
-  const N=Math.round(s.sec*FPS);
+  const N=Math.round(s.sec*FPS);s.__p0=await p.evaluate(()=>{const P=__me();return P?[P.x,P.z]:null});   // 움직인 거리 확인(차가 걸려 멈추면 작게 나옴)
   for(let i=0;i<N;i++){if(s.drive)await p.evaluate(([d,i])=>__drive(d,i),[s.drive,i]);if(s.each)await p.evaluate(s.each,i);await p.evaluate(()=>__hideBeam());await p.evaluate(ms=>__step(ms),(s.speed||1)*1000/FPS);
     await p.screenshot({path:`${dir}/${String(i).padStart(4,'0')}.jpg`,type:'jpeg',quality:92})}
-  console.log(s.name,N,'frames');await ctx.close()}
+  const mv=await p.evaluate(()=>{const P=__me();return P?[P.x,P.z]:null});
+  console.log(s.name,N,'frames',mv&&s.__p0?'moved '+Math.hypot(mv[0]-s.__p0[0],mv[1]-s.__p0[1]).toFixed(1)+'m':'');await ctx.close()}
 await b.close()})();

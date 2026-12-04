@@ -1,4 +1,4 @@
-# 도시 편 "CITY NIGHTS"(맨해튼·파리·서울) 글자·소리. 장면 폴더는 cities/citynights.js. 판 두 개: 15초, 20초
+# 도시 편(맨해튼·파리는 낮, 서울은 밤) 글자·소리. 파일 이름은 처음 이름 citynights 그대로. 장면 폴더는 cities/citynights.js. 판 두 개: 15초, 20초
 # 사용: python3 tools/reels/compose.py citynights:15  (또는 :20). 미리보기는 끝에 --preview
 from fx import *
 def hook(L,t):
@@ -36,11 +36,15 @@ def s_rain15(L,t,i):
     kay(L,'So many lights.',t-1.3)
   else:end_card(L,t-4.2,more='+3 MORE CITIES')
 def s_rain20(L,t,i):
-  if t<2.8:
-    punch(L,475,600,'RAIN OR',F(BUN,120),WHITE,t-0.05)
-    punch(L,475,740,'NEON?',F(BUN,150),CYAN,t-0.3)
-    kay(L,'So many lights.',t-1.0)
-  else:end_card(L,t-2.8,more='+3 MORE CITIES')
+  # 서울 한 장면을 길게: 제목 → 비/네온 → 끝 화면
+  if t<2.3:
+    title(L,t-0.05,'SEOUL','GANGNAM · RAINY NIGHT',size=170)
+    kay(L,'Annyeong, Seoul.',t-0.9)
+  elif t<4.4:
+    u=t-2.3;punch(L,475,600,'RAIN OR',F(BUN,120),WHITE,u)
+    punch(L,475,740,'NEON?',F(BUN,150),CYAN,u-0.25)
+    kay(L,'So many lights.',u-0.6)
+  else:end_card(L,t-4.4,more='+3 MORE CITIES')
 VARIANTS={
  '15':dict(OUT='docs/reels/citynights/citynights_15s.mp4',SCENES=[
    dict(dir='m_tsq',frames=range(0,144),draw=m_tsq,vox=('city_manhattan_3',2.5),pv=[0.6,2.9]),
@@ -52,8 +56,7 @@ VARIANTS={
    dict(dir='m_tsq2',frames=range(0,84),draw=m_tsq2,pv=[1.0]),
    dict(dir='p_arc',frames=range(0,90),draw=p_arc_short,pv=[1.5]),
    dict(dir='p_eiffel',frames=range(0,102),draw=p_eiffel,vox=('city_paris_0',0.9),pv=[1.6]),
-   dict(dir='s_soju',frames=range(0,84),draw=s_soju,vox=('city_seoul_0',1.0),pv=[1.6]),
-   dict(dir='s_rain',frames=range(0,150),draw=s_rain20,vox=('city_seoul_2',1.0),pv=[1.6,4.4]),
+   dict(dir='s_rain',frames=range(0,198),draw=s_rain20,vox=[('city_seoul_0',0.9),('city_seoul_2',2.9)],pv=[1.6,3.3,5.9]),
  ]),
 }
 # 바탕 소리: 도시 소음(분홍 잡음을 낮게). 비 장면(15초판 3번째, 20초판 6번째)에서 조금 커짐
