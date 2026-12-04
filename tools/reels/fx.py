@@ -101,13 +101,14 @@ def darken(layer,t,alpha=170):
   # 화면 어둡게(끝 화면 등)
   layer.alpha_composite(Image.new('RGBA',(W,H),(8,4,20,int(alpha*clamp(t*3,0,1)))))
 
-def end_card(layer,u,tagline='DRIVE THE REAL WORLD',url='cityarcade21.github.io'):
-  # 끝 화면: 어둡게 + CITY ARCADE 쾅 + 한 줄 + 주소 타자
+def end_card(layer,u,tagline='DRIVE THE REAL WORLD',url='cityarcade21.github.io',more=None):
+  # 끝 화면: 어둡게 + CITY ARCADE 쾅 + 한 줄 + 주소 타자 (+ more: 맨 아래 한 줄, 예 '+3 MORE CITIES')
   darken(layer,u)
   punch(layer,475,690,'CITY',F(BUN,170),WHITE,u,start=1.9,shadow=(10,10))
   punch(layer,475,860,'ARCADE',F(BUN,170),WHITE,u-0.12,start=1.9,shadow=(10,10))
   if u>0.45:letters(layer,SAFE[0]+60,990,tagline,F(CHK,52),HOT,u-0.45,per=0.02,mode='up',stroke=4)
   if u>0.7:typew(layer,SAFE[0]+70,1080,url,F(CHK,50),MINT,u-0.7,cps=60)
+  if more and u>1.0:letters(layer,SAFE[0]+70,1190,more,F(BUN,58),AMB,u-1.0,per=0.03,mode='up',stroke=5)
 
 def progress(layer,frac):
   # 맨 위 진행 막대(가림 영역이라 장식만)

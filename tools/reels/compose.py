@@ -5,17 +5,20 @@
 import sys,os,random,subprocess,importlib
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image,ImageChops
-CITY=sys.argv[1] if len(sys.argv)>1 else sys.exit('사용: python3 tools/reels/compose.py <도시> [출력.mp4]')
+ARG=sys.argv[1] if len(sys.argv)>1 else sys.exit('사용: python3 tools/reels/compose.py <도시>[:판] [출력.mp4] [--preview]')
+CITY,_,VAR=ARG.partition(':')   # 한 설정 파일에 여러 판(VARIANTS)이 있으면 <도시>:<판>
 import fx
 from fx import W,H,FPS,progress
 C=importlib.import_module('cities.'+CITY)
 RV=os.environ.get('REEL_FRAMES',os.path.join('rv',CITY));VOX=os.environ.get('REEL_VOX','sfx/kay')
-OUT=sys.argv[2] if len(sys.argv)>2 else C.OUT
+PREVIEW='--preview' in sys.argv;POS=[a for a in sys.argv[2:] if not a.startswith('--')]
+V=C.VARIANTS[VAR] if VAR else {'SCENES':C.SCENES,'OUT':C.OUT}
+OUT=POS[0] if POS else V['OUT']
 random.seed(int(os.environ.get('REEL_SEED','1')))
 os.makedirs(os.path.dirname(OUT) or '.',exist_ok=True)
 for f in (fx.BUN,fx.CHK,fx.ITA):
   if not os.path.exists(f):sys.exit('글꼴 없음: '+f+' (sh tools/reels/fonts.sh)')
-SC=C.SCENES
+SC=V['SCENES']
 XF=getattr(C,'XF',6)   # 장면 넘김 프레임 수(빠른 옆 밀기 + 흐림)
 ZOOM=getattr(C,'ZOOM',0.035)   # 장면마다 아주 천천히 다가감
 
@@ -41,6 +44,18 @@ def scene_frames(s):
     im=base.convert('RGBA');im.alpha_composite(L);out.append(im.convert('RGB'))
   return out
 
+if PREVIEW:
+  # 미리보기: 장면마다 pv(초) 시점 한 장(찍은 프레임이 모자라면 마지막 장) + 글자. 한 줄로 이어 붙여 저장
+  shots=[]
+  for s in SC:
+    for t in s.get('pv',[1.5]):
+      j=int(t*FPS);fs=sorted(os.listdir(os.path.join(RV,s['dir'])));i=min(s['frames'][min(j,len(s['frames'])-1)],len(fs)-1)
+      base=load(s['dir'],i).convert('RGBA');L=Image.new('RGBA',(W,H),(0,0,0,0));s['draw'](L,t,j);base.alpha_composite(L);shots.append(base.convert('RGB'))
+  pw=360;sheet=Image.new('RGB',(pw*len(shots),int(H*pw/W)),(0,0,0))
+  for k,im in enumerate(shots):sheet.paste(im.resize((pw,int(H*pw/W)),Image.LANCZOS),(k*pw,0))
+  po=os.path.splitext(OUT)[0]+'_preview.jpg';sheet.save(po,quality=88)
+  for k,im in enumerate(shots):im.save(os.path.splitext(OUT)[0]+f'_preview_{k+1}.jpg',quality=88)
+  print('preview',po,len(shots));sys.exit(0)
 TMP=os.path.splitext(OUT)[0]+'_v.mp4'
 proc=subprocess.Popen(['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-',
   '-c:v','libx264','-preset','medium','-crf','19','-pix_fmt','yuv420p',TMP],stdin=subprocess.PIPE)
