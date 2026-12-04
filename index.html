@@ -182,8 +182,10 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 .cp.on{box-shadow:inset 0 0 0 2px var(--cyan),0 0 16px rgba(63,240,255,.45)}
 .cpP{position:relative;display:block;height:96px;background:linear-gradient(180deg,#3a1d5c,#ff8a5c) center/cover no-repeat}
 .cp.on .cpP{box-shadow:inset 0 0 0 2px var(--cyan)}
+.cpDN{position:absolute;left:0;top:0;width:36px;height:36px;z-index:2;background:#0f1440;clip-path:polygon(0 0,100% 0,0 100%);pointer-events:none}.cpDN.d{background:#fff}.cpDN svg{position:absolute;left:3px;top:3px;width:14px;height:14px}
 .cpW{display:flex;align-items:center;gap:5px;height:24px;padding:0 8px 0 6px;background:#fff;color:#1a0f30;font:700 11px var(--f-num);white-space:nowrap;overflow:hidden;border-left:6px solid #5b63d6}.cpW.d{border-left-color:#ffc65c}.cpW i{font-style:normal;font-size:13px}.cpW b{font:13px 'Bungee',var(--f-display)}.cpW span{margin-left:auto}   /* 카드 날씨: 사진과 이름 사이 흰 띠, 왼쪽 막대 노랑 낮·남색 밤(2026-12-04 사용자 선택: 흰 띠 시안 4) */
 @media (min-width:700px) and (min-height:501px){#cityPanel .cpIn{max-width:min(1400px,100%)}#cpList{grid-template-columns:repeat(auto-fill,minmax(max(220px,22%),1fr));gap:clamp(12px,1.2vw,20px)}.cpP{height:auto;aspect-ratio:16/9}#cityPanel h2{font-size:clamp(16px,1.8vw,24px)}.cpHd{min-height:52px;margin-bottom:16px}#cityPanel #start{padding:9px 20px;font-size:clamp(16px,1.5vw,20px)}.cpT b{font-size:clamp(15px,1.3vw,19px)}.cpT small{font-size:11px}.cpW{height:28px;font-size:12px}.cpW b{font-size:15px}.cpW i{font-size:15px}}   /* 넓은 화면(PC·태블릿): 반응형, 폭에 맞춰 칸 수가 늘어남(2026-12-04 사용자 요청) */
+@media (min-width:700px) and (min-height:501px){.cpDN{width:44px;height:44px}.cpDN svg{width:17px;height:17px;left:4px;top:4px}}@media (orientation:landscape) and (max-height:500px){.cpDN{width:30px;height:30px}.cpDN svg{width:12px;height:12px;left:2px;top:2px}}
 @media (orientation:landscape) and (max-height:500px){.cpW{height:20px;font-size:10px;border-left-width:4px}.cpW b{font-size:11px}.cpW i{font-size:11px}}
 .cpT{display:flex;align-items:center;gap:7px;padding:6px 8px 8px;min-width:0}.cpT>span{min-width:0}
 .cpT b{display:block;font:15px 'Bungee',var(--f-display);letter-spacing:.02em;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -4332,10 +4334,11 @@ const STATS=(()=>{const URL_=window.STATS_URL||'',PK='ca-player';
      WL.forEach((c,i)=>{const q=a[i];if(q&&q.current)d[c.id]={w:q.current.weather_code,t:Math.round(q.current.temperature_2m),up:q.daily&&q.daily.sunrise[0],dn:q.daily&&q.daily.sunset[0]}});
      WX.d=d;try{localStorage.setItem('ca-cpwx',JSON.stringify({t:Date.now(),d}))}catch(e){}if(!$('#cityPanel').hidden)draw()}).catch(()=>{}).finally(()=>{WX.busy=false})};
  const localISO=tz=>{try{const p={};new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).forEach(x=>p[x.type]=x.value);return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`}catch(e){return null}};
+ const CP_SUN='<svg viewBox="0 0 20 20"><g stroke="#ff9d00" stroke-width="2" stroke-linecap="round"><path d="M10 1.5v2.5M10 16v2.5M1.5 10h2.5M16 10h2.5M4 4l1.7 1.7M14.3 14.3L16 16M4 16l1.7-1.7M14.3 5.7L16 4"/></g><circle cx="10" cy="10" r="4.2" fill="#ffb800"/></svg>',CP_MOON='<svg viewBox="0 0 20 20"><path d="M13 3.2a7 7 0 1 0 3.8 11.6A6 6 0 0 1 13 3.2z" fill="#ffe6a0"/></svg>';   // 카드 왼쪽 위 낮밤 삼각(2026-12-04 사용자 승인 3번 수정 A 36px)
  function cpWx(c){const w=WX.d&&WX.d[c.id];if(!w||!c.tz)return '';let tm='';try{tm=new Date().toLocaleTimeString('en-US',{timeZone:c.tz,hour:'numeric',minute:'2-digit'})}catch(e){}
    const now=localISO(c.tz),hm=now&&now.slice(11),u=w.up&&w.up.slice(11),n=w.dn&&w.dn.slice(11),day=hm?(u&&n&&u!==n?(hm>=u&&hm<n):(hm>='06:00'&&hm<'18:00')):true,k=w.w;   // 시각만 비교(날짜가 바뀌어도 맞게), 해 뜨고 지는 시각이 없으면 6~18시
    const ic=k===0?(day?'☀️':'🌙'):k<=2?(day?'⛅':'☁️'):k===3?'☁️':k<=48?'🌫️':k>=95?'⛈️':(k>=71&&k<=77)||k===85||k===86?'❄️':'🌧️';
-   return `<span class="cpW${day?' d':''}" title="${day?'Day':'Night'}"><i>${ic}</i><b>${w.t}°</b><span>${tm}</span></span>`}
+   return `<span class="cpDN${day?' d':''}">${day?CP_SUN:CP_MOON}</span><span class="cpW${day?' d':''}" title="${day?'Day':'Night'}"><i>${ic}</i><b>${w.t}°</b><span>${tm}</span></span>`}
  setInterval(()=>{if(!$('#cityPanel').hidden&&WX.d)draw()},30000);   // 열려 있으면 30초마다 시각 새로
  const open=()=>{if(!STATS.has()){STATS.ask(open);return}goFullscreen();sel=L.some(c=>c.id===last)?last:CITY.id;loadWx();draw();$('#cityPanel').hidden=false};   // 플레이어 정보가 없으면 먼저 받는다. 도시 고르기부터 전체 화면(2026-12-04 사용자 요청)
  $('#tapStart').addEventListener('click',open);
