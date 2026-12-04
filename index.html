@@ -2638,7 +2638,8 @@ function carGeo(kind,type){
   patch(B,1,-CL,-2.17,1.4,3.4,.008,C.black);
   // 등: 하우징 + 렌즈 + 주간등
   if(T.golfLine){
-    patch(B,1,1.98,2.2,4.9,6.6,.006,C.trim);patch(B,2,2.03,2.19,5.15,6.35,.012,C.head);patch(B,2,2.0,2.19,4.95,5.08,.013,C.drl);   // 앞등이 옆으로 감싸 도는 부분
+    for(let z=2.0;z<2.245;z+=.025){const z1=Math.min(z+.027,2.247),a=(z-2.0)/.245;   // 앞등이 옆으로 감싸 도는 부분(곡면을 따라 잘게, 뒤로 갈수록 가늘게)
+      patch(B,1,z,z1,4.3+.5*(1-a),6.1,.006,C.trim);patch(B,2,Math.max(z,2.04),z1,4.6+.5*(1-a),5.85,.012,C.head);patch(B,2,Math.max(z,2.02),z1,4.35+.5*(1-a),4.55+.5*(1-a),.013,C.drl)}
     for(let z=-2.245;z<-2.0;z+=.025){const z1=Math.min(z+.027,-1.98);   // 모서리 곡면을 따라 잘게 나눠 붙인다(크게 붙이면 곡면 속으로 묻혀 끊겨 보임)
       patch(B,1,z,z1,4.4,5.9,.006,C.trim);patch(B,2,z,Math.min(z1,-2.02),4.55,5.75,.01,[.42,.03,.07]);patch(B,2,z,Math.min(z1,-2.04),5.45,5.65,.013,C.tail)}   // 뒷등 옆 부분
   }else{
@@ -2652,7 +2653,8 @@ function carGeo(kind,type){
   }
   if(T.golfLine){
     patch(B,1,-.95,1.0,2.75,3.05,.008,C.trim);              // 옆 아래 검은 띠
-    patch(B,1,T.ws0+.05,CL-.1,10.3,10.38,.004,[.55,.55,.58]); // 보닛 주름선
+    for(let z=T.ws0+.05;z<CL-.12;z+=.03){const a=(z-T.ws0+.015)/(CL-T.ws0);   // 보닛 V자 주름 두 줄: 앞유리 양끝에서 그릴 양끝으로 모인다
+      patch(B,1,z,z+.032,10.25+1.0*a,10.36+1.0*a,.005,[.5,.5,.54])}
     patch(B,1,-1.9,1.9,6.08,6.14,.005,C.trim);              // 문손잡이 높이 옆선
     B.geo(0,new THREE.BoxGeometry(1.1,.03,.14),mat(0,T.roofH-.01,T.roofEnd-.16,-.2,0,0),C.white)} // 지붕 끝 스포일러
   // 고정 부품: 립, 디퓨저, 머플러, 번호판, 사이드미러
@@ -2662,17 +2664,18 @@ function carGeo(kind,type){
   for(const x of T.sport?[-.55,.55]:[.6])B.geo(1,new THREE.CylinderGeometry(.065,.065,.18,12).rotateX(Math.PI/2),mat(x,.4+L,-2.2),C.chrome);
   const fs=secAt(CL-.01),rs=secAt(-CL+.01);
   B.geo(1,new THREE.BoxGeometry(.52,.12,.02),mat(0,(fs[0][1]+fs[6][1])/2-.02,CL+.01),C.plate);
-  if(T.golfLine){const z=CL+.005;   // 골프 얼굴: 위쪽에 앞등 두 개와 가는 그릴, 아래에 넓은 흡기구(앞 끝 면에는 patch가 닿지 않아 상자로 붙인다)
+  if(T.golfLine){const z=CL+.005;   // 골프 얼굴: 위쪽에 모서리까지 이어진 앞등과 가는 그릴, 그 사이를 가로지르는 크롬 줄, 아래 사다리꼴 흡기구(앞 끝 면에는 patch가 닿지 않아 상자로 붙인다)
     for(const sd of [1,-1]){
-      B.geo(1,new THREE.BoxGeometry(.42,.14,.04),mat(sd*.45,.725,z,0,0,sd*.07),C.trim);
-      B.geo(2,new THREE.BoxGeometry(.34,.07,.04),mat(sd*.47,.74,z+.01,0,0,sd*.07),C.head);
-      B.geo(2,new THREE.BoxGeometry(.38,.018,.04),mat(sd*.45,.672,z+.012,0,0,sd*.07),C.drl);
-      B.geo(1,new THREE.BoxGeometry(.14,.07,.04),mat(sd*.5,.46,z+.004),C.trim);              // 안개등 자리
-      B.geo(1,new THREE.BoxGeometry(.1,.035,.045),mat(sd*.5,.46,z+.01),C.chrome)}
-    B.geo(1,new THREE.BoxGeometry(.54,.09,.04),mat(0,.735,z),C.black);                          // 그릴
-    B.geo(1,new THREE.BoxGeometry(.54,.016,.045),mat(0,.7,z+.008),C.chrome);                    // 그릴 아래 크롬 줄
-    B.geo(1,new THREE.BoxGeometry(.7,.12,.03),mat(0,.43,z),C.black);                            // 아래 흡기구
-    for(const y of [.415,.445])B.geo(1,new THREE.BoxGeometry(.66,.01,.035),mat(0,y,z+.004),C.trim)}
+      B.geo(1,new THREE.BoxGeometry(.4,.15,.04),mat(sd*.455,.725,z),C.trim);
+      B.geo(2,new THREE.BoxGeometry(.33,.075,.04),mat(sd*.475,.745,z+.01),C.head);
+      B.geo(2,new THREE.BoxGeometry(.36,.016,.04),mat(sd*.465,.672,z+.012),C.drl);
+      B.geo(1,new THREE.BoxGeometry(.2,.06,.04),mat(sd*.47,.45,z+.002,0,0,sd*.18),C.black);          // 안개등 홈(바깥이 올라간 사선)
+      B.geo(1,new THREE.BoxGeometry(.07,.03,.045),mat(sd*.52,.462,z+.008,0,0,sd*.18),C.chrome)}
+    B.geo(1,new THREE.BoxGeometry(.52,.1,.04),mat(0,.735,z),C.black);                           // 그릴
+    B.geo(1,new THREE.BoxGeometry(1.0,.014,.045),mat(0,.712,z+.016),C.chrome);                  // 그릴과 앞등을 가로지르는 크롬 줄
+    B.geo(1,new THREE.BoxGeometry(.58,.11,.03),mat(0,.425,z),C.black);                          // 아래 흡기구
+    B.geo(1,new THREE.BoxGeometry(.44,.03,.03),mat(0,.495,z-.002),C.black);                     // 흡기구 위가 좁은 사다리꼴
+    for(const y of [.405,.44])B.geo(1,new THREE.BoxGeometry(.54,.01,.035),mat(0,y,z+.004),C.trim)}
   B.geo(1,new THREE.BoxGeometry(.52,.12,.02),mat(0,T.golfLine?.6:rs[0][1]+.1,-CL-.01),C.plate);
   // 뒤쪽 가로 등줄 + 검은 패널
   if(!T.golfLine){
