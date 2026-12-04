@@ -46,19 +46,21 @@ CX.landmark=(lm,b,X)=>{
         const top=new THREE.Mesh(new THREE.CircleGeometry(4,16,0,Math.PI),dark);top.position.set(cx+ox,10,z0-.2);top.rotation.y=Math.PI;X.scene.add(top)}}
 
     if(lm.gct){const [x0,z0,x1,z1]=b.bb,cx=(x0+x1)/2,fz=z1+.25,h=b.h;   // 42가 쪽(남쪽) 정면: 큰 아치 창 3개, 글자, 시계, 조각상
-      const warm=new THREE.MeshBasicMaterial({color:0xffcf7a}),frame=new THREE.MeshBasicMaterial({color:0x8a7650}),stone=gctMat();
+      const warm=new THREE.MeshBasicMaterial({color:0xffe2a0}),frame=new THREE.MeshBasicMaterial({color:0x8a7650}),stone=gctMat();
       for(const ox of [-26,0,26]){const W=13,top=Math.min(h-12,32),sh=new THREE.Shape();sh.moveTo(-W/2,6);sh.lineTo(W/2,6);sh.lineTo(W/2,top-W/2);sh.absarc(0,top-W/2,W/2,0,Math.PI,false);sh.lineTo(-W/2,6);
         const a=new THREE.Mesh(new THREE.ShapeGeometry(sh,12),warm);a.position.set(cx+ox,0,fz);X.scene.add(a);
         for(const [bw,bh,by,bx] of [[.5,top-6,(6+top)/2,0],[W,.5,(6+top)/2,0]]){const m=new THREE.Mesh(new THREE.PlaneGeometry(bw,bh),frame);m.position.set(cx+ox+bx,by,fz+.05);X.scene.add(m)}}
       for(const ox of [-39,-13,13,39]){const col=new THREE.Mesh(new THREE.BoxGeometry(3,h-6,1.2),stone);col.position.set(cx+ox,(h-6)/2,fz+.4);X.scene.add(col)}
-      const tx=textPlane(X,'GRAND CENTRAL TERMINAL',56,3.4,null,'#5a4a2a');tx.position.set(cx,h-4,fz+.3);X.scene.add(tx);
-      const ped=new THREE.Shape();ped.moveTo(-14,0);ped.lineTo(14,0);ped.lineTo(0,9);ped.lineTo(-14,0);const pm=new THREE.Mesh(new THREE.ShapeGeometry(ped),new THREE.MeshLambertMaterial({color:0xb8a374,side:THREE.DoubleSide}));pm.position.set(cx,h,fz);X.scene.add(pm);
-      const clk=new THREE.Mesh(new THREE.CircleGeometry(3.4,24),new THREE.MeshBasicMaterial({color:0xf6eed2}));clk.position.set(cx,h+3.6,fz+.15);X.scene.add(clk);
-      const ring=new THREE.Mesh(new THREE.RingGeometry(3.4,4,24),frame);ring.position.set(cx,h+3.6,fz+.16);X.scene.add(ring);
-      for(const [len,ang] of [[2.4,0],[1.7,-2.0]]){const hd=new THREE.Mesh(new THREE.PlaneGeometry(.35,len),new THREE.MeshBasicMaterial({color:0x222222}));hd.geometry.translate(0,len/2,0);hd.position.set(cx,h+3.6,fz+.2);hd.rotation.z=ang;X.scene.add(hd)}
-      const verd=new THREE.MeshLambertMaterial({color:0x7c9a84,emissive:0x1a2a20});const body=new THREE.Mesh(new THREE.ConeGeometry(3.2,7,8),verd);body.position.set(cx,h+10.5,fz-1.5);X.scene.add(body);
-      const head=new THREE.Mesh(new THREE.SphereGeometry(1.2,10,8),verd);head.position.set(cx,h+15,fz-1.5);X.scene.add(head);
-      for(const sg of [-1,1]){const fig=new THREE.Mesh(new THREE.ConeGeometry(1.8,5,8),verd);fig.position.set(cx+sg*6,h+5.5,fz-1.5);X.scene.add(fig)}}
+      // 지붕 위 장식은 실제의 약 2배(사용자 선택): 42가를 비스듬히 지나가도 보이게
+      const ped=new THREE.Shape();ped.moveTo(-28,0);ped.lineTo(28,0);ped.lineTo(0,18);ped.lineTo(-28,0);const pm=new THREE.Mesh(new THREE.ShapeGeometry(ped),new THREE.MeshLambertMaterial({color:0xd8c493,emissive:0x3a3020,side:THREE.DoubleSide}));pm.position.set(cx,h,fz);X.scene.add(pm);
+      const tx=textPlane(X,'GRAND CENTRAL',60,7,null,'#ffffff','#ffcf70');tx.material.fog=false;tx.position.set(cx,h-5,fz+.35);X.scene.add(tx);
+      const cy=h+8,R=7;const clk=new THREE.Mesh(new THREE.CircleGeometry(R,32),new THREE.MeshBasicMaterial({color:0xfff4d6,fog:false}));clk.position.set(cx,cy,fz+.15);X.scene.add(clk);
+      const ring=new THREE.Mesh(new THREE.RingGeometry(R,R+1.3,32),new THREE.MeshBasicMaterial({color:0xb08a3a,fog:false}));ring.position.set(cx,cy,fz+.16);X.scene.add(ring);
+      for(const [len,ang] of [[5,0],[3.5,-2.0]]){const hd=new THREE.Mesh(new THREE.PlaneGeometry(.7,len),new THREE.MeshBasicMaterial({color:0x222222}));hd.geometry.translate(0,len/2,0);hd.position.set(cx,cy,fz+.2);hd.rotation.z=ang;X.scene.add(hd)}
+      const verd=new THREE.MeshLambertMaterial({color:0x7c9a84,emissive:0x2a4a38});const body=new THREE.Mesh(new THREE.ConeGeometry(6,14,8),verd);body.position.set(cx,h+22,fz-2.5);X.scene.add(body);
+      const head=new THREE.Mesh(new THREE.SphereGeometry(2.4,12,8),verd);head.position.set(cx,h+31,fz-2.5);X.scene.add(head);
+      for(const sg of [-1,1]){const fig=new THREE.Mesh(new THREE.ConeGeometry(3.6,10,8),verd);fig.position.set(cx+sg*13,h+11,fz-2.5);X.scene.add(fig)}
+      const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:X.texGlow,color:0xffcf70,transparent:true,opacity:.45,depthWrite:false,blending:THREE.AdditiveBlending}));gl.position.set(cx,cy,fz+1);gl.scale.set(40,40,1);X.scene.add(gl)}
 };
 // 링컨센터 광장 분수
 CX.afterLandmarks=X=>{
