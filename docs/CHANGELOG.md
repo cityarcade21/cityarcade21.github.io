@@ -188,9 +188,9 @@
 - (0.88) 엔진 땅 높이·먼 산: terrain.js(비크 형식)를 엔진이 읽어 땅 그물을 만들고(XAPI.ground), hz가 있으면 하늘 지평선에 먼 산을 그림. 비크 땅 코드를 엔진으로 옮김(보이는 것은 같음). 공통 도구 tools/nature/build_nature.py(Copernicus 높이 자료). 캐시 city.js v=35·extras.js v=12
 - (0.89) 엔진: 도시별 미션 종류(city.js missions: use·add, 기본 움직임 delivery·walk·race·escape에 글자·색·화물·장소·보상 배율·대사만 바꿈). 미션 자리를 범위 안에서 못 찾으면 범위에 가장 가까운 자리(넓은 지도에서 17km 떨어지던 문제), style.jobDist(미션 거리 배율). 캐시 city.js v=36·extras.js v=13
 - (0.90) 엔진 시험 주소 ?aurora=1(오로라 강제)·?aurora=0(끔), 로포텐과 같은 이름
-- (번호는 배포 때) 엔진 바닥 섞기(시안 2 "둘 다 랜덤"): style.ground:'desert'면 붉은 모래 물결과 흙·덤불을 큰 얼룩으로 무작위로 섞음(모뉴먼트 밸리용, 지금 도시는 그대로)
-- (번호는 배포 때) 엔진 연료 카드(시안 4 A+B): 다음 주유소 거리 "GAS 0.5 km"(fuel.units:'mi'), 휴게소 카드 기름만/기름+물(fuel.water), 기름이 떨어지면 기어가기 대신 카드 견인(fuel.tow)/걷기(기름통 사서 돌아오기, 물 한 병마다 1km 더). 엘 찰텐 연료 칸에 다음 주유소 거리
-- (번호는 배포 때) 엘 찰텐 하늘에 피츠로이(시안 5 B안): tools/nature로 잰 실제 능선을 1.8배로, 눈 덮인 봉우리, 해 질 녘 분홍·주황. 엔진 hz.ex(높이 배율)·해 질 녘 빛. cities/patagonia/terrain.js(하늘만, 3KB)
+- (0.94) 엔진 바닥 섞기(시안 2 "둘 다 랜덤"): style.ground:'desert'면 붉은 모래 물결과 흙·덤불을 큰 얼룩으로 무작위로 섞음(모뉴먼트 밸리용, 지금 도시는 그대로)
+- (0.94) 엔진 연료 카드(시안 4 A+B): 다음 주유소 거리 "GAS 0.5 km"(fuel.units:'mi'), 휴게소 카드 기름만/기름+물(fuel.water), 기름이 떨어지면 기어가기 대신 카드 견인(fuel.tow)/걷기(기름통 사서 돌아오기, 물 한 병마다 1km 더). 엘 찰텐 연료 칸에 다음 주유소 거리
+- (0.94) 엘 찰텐 하늘에 피츠로이(시안 5 B안): tools/nature로 잰 실제 능선을 1.8배로, 눈 덮인 봉우리, 해 질 녘 분홍·주황. 엔진 hz.ex(높이 배율)·해 질 녘 빛. cities/patagonia/terrain.js(하늘만, 3KB). 캐시 city.js v=38·extras.js v=16, patagonia terrain.js v=1(새 파일)
 - 사용량 줄이기(2026-12-04, 사용자 요청): 인수인계 문서를 72KB에서 8KB로 줄이고 주제별 문서(decisions, game, engine, cities/<도시>, tools)로 원문 그대로 나눔. index.html 목차 docs/CODEMAP.md, 지도·three.js 읽기 금지(.claude/settings.json), CLAUDE.md에 사용량 아끼기 규칙. 게임 코드는 바뀌지 않음
 - (0.93) 파리 범위 좁히기(2026-12-04, 사용자 요청): 시내 전체(105km²)에서 중심부(개선문·에펠탑~루브르·노트르담, 약 5km × 3km)로. map.js 2.1MB→277KB, 건물 칸 472개(20MB)→72개(3.4MB), 메트로 출구 515→102곳. map.js 캐시 v=34, extras.js v=14. 파리 문서를 지금 상태(docs/cities/paris.md)와 예전 기록(paris_history.md)으로 나눔. CLAUDE.md 지도 규칙 문장을 도구 실행은 된다는 뜻으로 고침
 - (0.91) 차를 피하는 사람의 비명을 줄였습니다. 소리 크기를 약 40%로, 길이를 0.35초로 줄였고, 차가 80km/h를 넘을 때만 지릅니다.
