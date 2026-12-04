@@ -4445,8 +4445,10 @@ window.__cityReady=1;   // 회사 로고 화면(#splash)이 이걸 보고 몇 �
 if(QS.get('go')==='1'&&!running){try{const u=new URL(location.href);u.searchParams.delete('go');history.replaceState(null,'',u.pathname+u.search+u.hash)}catch(e){}
   const go=()=>{$('#title').hidden=true;showLoading(startGame)};if(STATS.has())go();else STATS.ask(go);document.documentElement.classList.remove('go1');
   // 누르지 않고 시작해서 소리·전체화면은 브라우저가 막는다. 첫 터치에서 켠다
-  const wake=()=>{removeEventListener('pointerdown',wake,true);removeEventListener('keydown',wake,true);goFullscreen();if(AC)AC.resume()};
-  addEventListener('pointerdown',wake,true);addEventListener('keydown',wake,true)}
+  // 휴대폰 터치는 손가락을 뗄 때(pointerup·touchend·click)만 브라우저가 '사용자 동작'으로 인정한다. pointerdown만 들으면 전체 화면이 거절돼서(2026-12-04 휴대폰에서 확인) 뗄 때도 듣고, 전체 화면이 될 때까지 계속 시도한다
+  const EV=['pointerdown','pointerup','touchend','click','keydown'],off=()=>{for(const e of EV)removeEventListener(e,wake,true)};
+  const wake=()=>{goFullscreen();if(AC)AC.resume();if(document.fullscreenElement||document.webkitFullscreenElement)off()};
+  for(const e of EV)addEventListener(e,wake,true);document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement)off()})}
 })();
 </script>
 
