@@ -1,4 +1,4 @@
-# 챙 없는 흰 피셔맨 비니(짧은 니트 모자, 접은 단)로 야구모자를 바꾼다 (2026-12-04 사용자 요청)
+# 챙 없는 흰 비니(아이돌이 쓰는 것처럼 눈썹 위까지 깊게, 머리에 붙게, 짧게 접은 단) (2026-12-04 사용자 요청)
 # python3 beanie.py 입력.json 출력.json   (그림 beanie.jpg를 입력과 같은 폴더에 쓴다)
 # 머리(몸 머리 부분 + 머리카락) 바깥 껍데기를 방향마다 재고 OFF만큼 띄워 씌운다. 아래쪽 CUFF_H 높이는 접은 단이라 더 두껍다.
 # 이름은 'cap' 그대로 둔다(줄이기·가림 계산·보기 스크립트가 이 이름을 쓴다).
@@ -7,11 +7,11 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 SRC, DST = sys.argv[1], sys.argv[2]
-OFF = float(os.environ.get('OFF', '0.08'))       # 머리 껍데기에서 띄우는 거리(0.1m 단위)
-CUFF = float(os.environ.get('CUFF', '0.07'))     # 접은 단이 더 두꺼운 만큼
-CUFF_H = float(os.environ.get('CUFF_H', '0.45')) # 접은 단 높이(약 4.5cm)
-FRONT, BACK = float(os.environ.get('FRONT', '7.84')), float(os.environ.get('BACK', '7.42'))  # 모자 아래 끝 높이(이마, 뒤통수)
-CROWN = float(os.environ.get('CROWN', '0.06'))   # 정수리 쪽을 살짝 더 띄워 니트가 얹힌 느낌
+OFF = float(os.environ.get('OFF', '0.04'))       # 머리 껍데기에서 띄우는 거리(0.1m 단위)
+CUFF = float(os.environ.get('CUFF', '0.04'))     # 접은 단이 더 두꺼운 만큼
+CUFF_H = float(os.environ.get('CUFF_H', '0.36')) # 접은 단 높이(약 3.6cm)
+FRONT, BACK = float(os.environ.get('FRONT', '7.79')), float(os.environ.get('BACK', '7.30'))  # 모자 아래 끝 높이(이마, 뒤통수)
+CROWN = float(os.environ.get('CROWN', '0.12'))   # 정수리 쪽을 살짝 더 띄워 니트가 얹힌 느낌
 
 M = json.load(open(SRC)); g = lambda n: next(p for p in M['meshes'] if p['name'] == n)
 H = g('hair'); hp = np.array(H['pos']); B = np.array(g('body')['pos'])
