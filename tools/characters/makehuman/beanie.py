@@ -14,6 +14,7 @@ FRONT, BACK = float(os.environ.get('FRONT', '7.79')), float(os.environ.get('BACK
 CROWN = float(os.environ.get('CROWN', '0.05'))   # 정수리 쪽을 살짝 더 띄우는 만큼
 SIDE = float(os.environ.get('SIDE', '0.25'))     # 옆 아래 끝을 올리는 만큼(귀를 덮으면 옆으로 넓어 보여서)
 CONE = float(os.environ.get('CONE', '8'))        # 껍데기를 잴 때 보는 방향 폭(도)
+FOREHEAD = float(os.environ.get('FOREHEAD', '0.14'))  # 이마를 뒤로 넣는 깊이(2026-12-04 사용자: 이마가 튀어나옴)
 HAT = os.environ.get('HAT', 'beanie')              # beanie / none(모자 벗기)
 ENV = os.environ.get('ENV', 'body')               # body: 머리 살 기준(갸름) / hair: 머리카락 기준(둥글게)
 HAIR_SLIM = float(os.environ.get('HAIR_SLIM', '0.5'))  # 모자 밑 머리카락 옆 폭을 줄이는 비율(2026-12-04 사용자: 머리가 옆으로 둥글다)
@@ -22,6 +23,19 @@ TEX = os.environ.get('TEX', 'jersey')              # jersey: 얇은 면 천(기�
 
 M = json.load(open(SRC)); g = lambda n: next(p for p in M['meshes'] if p['name'] == n)
 H = g('hair'); hp = np.array(H['pos']); B = np.array(g('body')['pos'])
+def ss(a, b, x):
+    t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
+
+
+def forehead(P):  # 이마를 뒤로 눕힌다: 눈썹 위부터 정수리 앞까지, 앞쪽 가운데만(관자놀이로 갈수록 0)
+    y, z, ax = P[:, 1], P[:, 2], np.abs(P[:, 0])
+    w = ss(7.74, 8.05, y) * (1 - ss(8.3, 8.5, y)) * ss(0.6, 1.0, z) * (1 - ss(0.55, 0.9, ax))
+    P[:, 2] -= FOREHEAD * w
+    return P
+
+
+if FOREHEAD:
+    bm = g('body'); B = forehead(np.array(bm['pos'])); bm['pos'] = B.tolist(); hp = forehead(hp)
 HB = B[(B[:, 1] > 6.4) & (np.abs(B[:, 0]) < 1.2)]  # 머리 부분 몸
 if ENV == 'body': E = HB[HB[:, 1] > 7.3]  # 머리 살 위에 바로 씌우고 그 밑의 머리카락은 눌러 넣는다(갸름하게)
 else: E = np.concatenate([B[B[:, 1] > 7.3], hp[hp[:, 1] > 7.3]])  # 머리카락 위에 씌운다(둥글고 크게)
