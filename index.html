@@ -1729,7 +1729,7 @@ if(STREAM){const wm=new THREE.MeshLambertMaterial({color:0x2c4a63,emissive:0x0a1
 /* 도시 기본 연료(2026-12-04 사용자 요청: 기름만 떨어지게, 주유소는 실제 자리와 관계없이 적당히): city.js에 fuel이 없으면 엔진이 켠다(fuel:false면 끔).
    한 통으로 약 20km(쉬움), 1%에 $0.5. 주유소는 지도 넓이에 맞춰 3~6곳을 길가 빈 땅에 고르게 놓고 엔진이 그린다. 연료 동그라미는 미니맵 아래 */
 const FUEL_AUTO=CITY.fuel==null;
-const FUEL_CFG=CITY.fuel||(CITY.fuel===false?null:{auto:true,range:20000,price:.5});
+const FUEL_CFG=CITY.fuel||(CITY.fuel===false?null:{auto:true,range:20000,price:.5,tow:50});
 const FUEL=FUEL_CFG?{v:100,low:false,out:false,fill:0,saveT:0,st:null,cfg:FUEL_CFG,key:'ca-fuel-'+CITY.id}:null;
 if(FUEL)try{const o=JSON.parse(localStorage.getItem(FUEL.key)||'null');if(o&&typeof o.v==='number')FUEL.v=Math.max(25,Math.min(100,o.v))}catch(e){}
 function fuelSeeds(){const N=MT.nodes,n=N.length/2;if(!n)return {seeds:[],k:0};let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;
@@ -1762,16 +1762,16 @@ const sayOf=(v,d)=>{if(!v)return d;if(v.line)return (TICK.kay(v.line,v.i)||d);re
 const fuelSay=(k,d)=>sayOf(FUEL.cfg.say&&FUEL.cfg.say[k],d);
 function stepFuel(dt){const F=FUEL,P=player,sp=Math.hypot(P.vx,P.vz),R=F.cfg.range||7000;
   if(!onFoot&&running){F.v=Math.max(0,F.v-sp*dt/R*100*(inp.boost?2:1));
-    if(F.v<=0){const m=F.cfg.auto?7:1.5;if(sp>m){P.vx*=m/sp;P.vz*=m/sp}if(!F.out){F.out=true;toast('Out of fuel',F.cfg.auto?'Crawl to the station · minimap ⛽':fuelNextText(),fuelSay('out','Running on fumes. Great.'));if(!F.cfg.auto)fuelOutCard()}}   // 도시 기본 연료(auto)는 25km/h로 기어감(0.93 승인), 자연 코스는 견인/걷기 카드(시안 4)
+    if(F.v<=0){const m=1.5;if(sp>m){P.vx*=m/sp;P.vz*=m/sp}if(!F.out){F.out=true;toast('Out of fuel',fuelNextText(),fuelSay('out','Kay: Running on fumes. Great.'));fuelOutCard()}}   // 모든 도시: 차가 서고 견인/걷기 카드(시안 4). 도시 기본 연료는 견인 $50(2026-12-04 사용자 요청)
     else F.out=false;
-    if(F.v<20&&!F.low){F.low=true;toast('Low fuel',fuelNextText()+' · minimap ⛽',fuelSay('low','Fuel light. Of course.'))}
+    if(F.v<20&&!F.low){F.low=true;toast('Low fuel',fuelNextText()+' · minimap ⛽',fuelSay('low','Kay: Fuel light. Of course.'))}
     if(F.v>30)F.low=false}
   const st=fuelStations().find(s=>Math.hypot(P.x-s.x,P.z-s.z)<24||Math.hypot(P.x-s.nx,P.z-s.nz)<16);
   if(st&&!onFoot&&sp<1.5&&F.cfg.water&&!FC.ok&&!FC.mode&&(F.v<99.5||FC.water<(F.cfg.water.n||3)))fuelStopCard(st);
   if(!st){FC.ok=false;if(FC.mode==='stop')fuelCardHide()}
   if(st&&!onFoot&&sp<1.5&&F.v<99.5&&(!F.cfg.water||FC.ok)){const add=Math.min(100-F.v,30*dt),cost=add*(F.cfg.price??.8);
     if(cash>=cost){cash-=cost;F.v+=add;F.fill=1}else if(F.v<30){F.v+=add;F.fill=1}
-    if(F.v>=99.5){F.v=100;toast('Tank full','Back on the road',fuelSay('full','Full tank. Now where?'));sfx('cash')}}
+    if(F.v>=99.5){F.v=100;toast('Tank full','Back on the road',fuelSay('full','Kay: Full tank. Now where?'));sfx('cash')}}
   else F.fill=0;
   fuelWalkStep();if(FC.mode==='out'&&(F.v>0||onFoot))fuelCardHide();
   if(F.cfg.auto){const r=fuelRing,q=Math.round(F.v),st=(F.fill?'f':F.v<20?'l':'n');if(r.el&&(q!==r.q||st!==r.s)){r.q=q;r.s=st;r.fg.setAttribute('stroke-dasharray',(144.5*q/100).toFixed(1)+' 145');r.el.classList.toggle('low',st==='l');r.el.classList.toggle('fill',st==='f');r.sm.textContent=F.fill?'FUELING':q+'%'}}
@@ -1813,13 +1813,13 @@ function fuelOutCard(){const F=FUEL,T=F.cfg.tow??120,n=fuelNearest(player.x,play
 function fuelTow(){const F=FUEL,T=F.cfg.tow??120,n=fuelNearest(player.x,player.z);if(!n)return;
   if(onFoot){onFoot=false;act=player;if(walker.P)walker.P.root.visible=false;footUI()}
   cash=Math.max(0,cash-T);const s=n.s;TICK.warp(s.nx,s.nz,s.ang+Math.PI/2);player.vx=player.vz=0;
-  F.v=Math.max(F.v,2);F.out=false;FC.walk=null;toast('Towed to the station',`-$${T} · fill up here`,fuelSay('tow','Expensive ride. Lesson learned.'));sfx('down')}
+  F.v=Math.max(F.v,2);F.out=false;FC.walk=null;toast('Towed to the station',`-$${T} · fill up here`,fuelSay('tow','Kay: Expensive ride. Lesson learned.'));sfx('down')}
 function fuelWalkStep(){const w=FC.walk,F=FUEL;if(!w)return;if(!onFoot){if(F.v>0)FC.walk=null;return}
   w.d+=Math.hypot(act.x-w.px,act.z-w.pz);w.px=act.x;w.pz=act.z;
   FC.water=Math.max(0,w.w0-Math.max(0,Math.ceil((w.d-1500)/1000)));   // 1.5km 뒤로 1km마다 물 한 병
-  if(w.d>1500+1000*w.w0){toast('Too hot to keep walking','A passing ranger tows you in');fuelTow();return}
+  if(!F.cfg.auto&&w.d>1500+1000*w.w0){toast('Too hot to keep walking','A passing ranger tows you in');fuelTow();return}
   if(!w.can&&fuelStations().some(s=>Math.hypot(act.x-s.x,act.z-s.z)<18||Math.hypot(act.x-s.nx,act.z-s.nz)<14)){const c=F.cfg.can??15;cash=Math.max(0,cash-c);w.can=true;toast('Gas can filled',`-$${c} · walk back to your car`);sfx('cash')}
-  if(w.can&&Math.hypot(act.x-w.car[0],act.z-w.car[1])<4){F.v=25;F.out=false;FC.walk=null;toast('Back in business','25% in the tank · get in the car',fuelSay('full','Full tank. Now where?'));sfx('cash')}}
+  if(w.can&&Math.hypot(act.x-w.car[0],act.z-w.car[1])<4){F.v=25;F.out=false;FC.walk=null;toast('Back in business','25% in the tank · get in the car',fuelSay('full','Kay: Full tank. Now where?'));sfx('cash')}}
 window.__fc=FC;FC.F=FUEL;
 const FUEL_SIGN={manhattan:'GAS',paris:'CARBURANT',seoul:'주유소',vik:'BENSÍN',lofoten:'DRIVSTOFF'};
 function buildFuelStations(st){const L=(c,e)=>new THREE.MeshLambertMaterial({color:c,emissive:e||0}),white=L(0xf2f2ee),red=L(0xc8261e),grey=L(0x5a5a60),pad=L(0x77777a);
