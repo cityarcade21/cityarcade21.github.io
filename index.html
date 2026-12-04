@@ -489,7 +489,7 @@ html.go1 #loading{display:flex!important}html.go1 #title{display:none!important}
     <p class="idPriv">Used only for play statistics. Not shared.</p>
   </form></div>
   <div id="howPanel" hidden><div class="howCard">
-    <p class="tag">Kay is driving her old blue convertible around the world's cities, on her own. Every city pays for the next one: earn <span id="goalTxt">$20,000</span> here to move on. <span id="blurb">Real Midtown streets, live New York time and weather.</span> Drive to the dot on the minimap to start a job. Deliveries, door drop-offs, street races and police escapes take turns. Lose the cops and your wanted stars drop one by one.</p>
+    <p class="tag">Kay is driving her old blue convertible around the world's cities, on her own. Every city pays for the next one: earn <span id="goalTxt">$20,000</span> here to move on. <span id="blurb">Real Midtown streets, live New York time and weather.</span> Drive to the dot on the minimap to start a mission. Deliveries, door drop-offs, street races and police escapes take turns. Lose the cops and your wanted stars drop one by one.</p>
     <dl class="ctrl">
       <dt class="kb">W / ↑</dt><dd class="kb">Accelerate</dd>
       <dt class="kb">S / ↓</dt><dd class="kb">Brake · Reverse</dd>
@@ -787,7 +787,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const wrapA=a=>{if(!isFinite(a))return 0;if(a>Math.PI||a<-Math.PI)a-=Math.PI*2*Math.round(a/(Math.PI*2));return a};   // 값이 엉뚱해도 끝없이 돌지 않게
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 /* 도시 설정(cities/<도시>/city.js)으로 시작 화면 글자 채우기 */
-const VERSION='0.106';
+const VERSION='0.107';
 document.title='City Arcade: '+CITY.name;
 if(CITY.intro){const I=CITY.intro,b=$('#cityIntro'),e=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));   // 도시 소개 카드(city.js intro{name,line,items:[{svg,text}]})
   b.innerHTML=`<div class="ciName">${e(I.name||CITY.label)}</div><div class="ciCard">${I.line?`<p>${e(I.line)}</p>`:''}${(I.items||[]).map(it=>`<div class="ciIt">${it.svg||''}<span>${e(it.text)}</span></div>`).join('')}</div>`;b.hidden=false;$('#title').classList.add('hasIntro')}
@@ -1840,6 +1840,7 @@ function stepFuel(dt){const F=FUEL,P=player,sp=Math.hypot(P.vx,P.vz),E=DIFF==='e
     if(F.v>=99.5){F.v=100;toast('Tank full','Back on the road',fuelSay('full','Kay: Full tank. Now where?'));sfx('cash')}}
   else F.fill=0;
   fuelWalkStep();if(FC.mode==='out'&&(F.v>0||onFoot))fuelCardHide();
+  fuelTowBtn(DIFF==='easy'&&F.v<=0&&!onFoot&&!FC.mode&&!FC.walk&&running);
   if(F.cfg.auto){const r=fuelRing,q=Math.round(F.v),st=(F.fill?'f':F.v<20?'l':'n');if(r.el&&(q!==r.q||st!==r.s)){r.q=q;r.s=st;r.fg.setAttribute('stroke-dasharray',(144.5*q/100).toFixed(1)+' 145');r.el.classList.toggle('low',st==='l');r.el.classList.toggle('fill',st==='f');r.sm.textContent=F.fill?'FUELING':q+'%'}}
   if((F.saveT-=dt)<=0){F.saveT=3;try{localStorage.setItem(F.key,JSON.stringify({v:F.v,w:FC.water}))}catch(e){}}}
 const fuelRing={el:null};if(FUEL&&FUEL.cfg.auto){fuelRing.el=$('#fuelRing');fuelRing.el.hidden=false;fuelRing.fg=fuelRing.el.querySelector('.fg');fuelRing.sm=fuelRing.el.querySelector('small')}
@@ -1870,6 +1871,17 @@ function fuelCardEl(){if(FC.el)return FC.el;const st=document.createElement('sty
   addEventListener('keydown',e=>{if(!FC.mode||!FC.cb)return;if(e.code==='Digit1'||e.code==='Numpad1')FC.cb(0);else if(e.code==='Digit2'||e.code==='Numpad2')FC.cb(1)});return FC.el=d}
 function fuelCard(mode,red,h,t,p,b1,b2,cb){const d=fuelCardEl();FC.mode=mode;FC.cb=i=>{fuelCardHide();cb(i)};d.className=red?'red':'';
   d.innerHTML=`<div class="h">${h}</div><div class="t">${t}</div><div class="p">${p}</div><div class="bt"><button class="on" data-i="0">${b1}</button><button data-i="1">${b2}</button></div>`;d.hidden=false}
+// Easy 견인 버튼(2026-12-04 사용자 승인 시안 A안, docs/mockups/tow_button.html): 기름이 바닥나 굴러갈 때만 연료 표시 오른쪽에 작은 "TOW $50". 누르면 견인/걷기 카드
+const TOWB={el:null,on:false};
+function fuelTowBtn(show){if(show===TOWB.on)return;TOWB.on=show;
+  if(!TOWB.el){const b=TOWB.el=document.createElement('button');b.type='button';b.id='towBtn';b.hidden=true;
+    b.style.cssText='position:absolute;z-index:29;height:32px;padding:0 14px;border-radius:16px;border:1.5px solid #ff5a4a;background:rgba(11,11,24,.85);color:#ff8a7a;font:700 13px var(--f-num,system-ui,sans-serif);letter-spacing:.02em;white-space:nowrap;cursor:pointer;pointer-events:auto';
+    for(const ev of ['pointerdown','touchstart'])b.addEventListener(ev,e=>e.stopPropagation(),{passive:true});
+    b.addEventListener('click',e=>{e.stopPropagation();fuelTowBtn(false);fuelOutCard()});document.body.append(b)}
+  const b=TOWB.el;if(!show){b.hidden=true;return}
+  b.textContent='🚚 TOW $'+(FUEL.cfg.tow??120);
+  const mw=$('#miniwrap'),a=fuelRing.el&&!fuelRing.el.hidden?fuelRing.el:(mw&&mw.nextElementSibling&&mw.nextElementSibling.offsetParent?mw.nextElementSibling:mw);   // 도시는 연료 고리, 엘 찰텐은 바람·연료 칸 오른쪽
+  b.hidden=false;if(a){const r=a.getBoundingClientRect();b.style.left=Math.min(innerWidth-b.offsetWidth-8,r.right+8)+'px';b.style.top=(r.top+r.height/2-16)+'px'}}
 function fuelCardHide(){if(FC.el)FC.el.hidden=true;FC.mode=null;FC.cb=null}
 function fuelStopCard(st){const F=FUEL,W=F.cfg.water,pr=F.cfg.price??.8,gas=Math.round((100-F.v)*pr),wn=Math.max(0,(W.n||3)-FC.water),wp=wn*(W.price??2),o=fuelNearest(st.nx,st.nz,st);
   fuelCard('stop',false,o?`LAST STOP · ${fuelDist(o.d).toUpperCase()} TO NEXT GAS`:'ONLY GAS ON THIS ROAD','FILL UP?',`Gas <b>$${gas}</b>${wn?` · Water ×${wn} <b>$${wp}</b>`:''}<br>Skip it and you may walk.`,wn?'GAS + WATER':'FILL UP','GAS ONLY',
@@ -3529,7 +3541,7 @@ function roadPoint(minD,maxD,fx,fz,side){
 }
 function setMarkerColor(c){marker.col.color.setHex(c);marker.ringM.color.setHex(c);marker.gem.material.color.setHex(c)}
 const MTYPE={
-  delivery:{tag:'DELIVERY JOB',name:'Cargo delivery',color:0xffc34d,dot:'#ffc34d'},
+  delivery:{tag:'DELIVERY',name:'Cargo delivery',color:0xffc34d,dot:'#ffc34d'},
   walk:{tag:'DOOR DROP-OFF',name:'Deliver on foot',color:0xff9a5c,dot:'#ff9a5c'},
   race:{tag:'STREET RACE',name:'Checkpoint race',color:0xff4fa3,dot:'#ff4fa3'},
   escape:{tag:'HOT GOODS',name:'Police escape',color:0xff3b55,dot:'#ff3b55'}
@@ -3825,7 +3837,7 @@ function toast(a,b,c){el.toast.innerHTML='';el.toast.append(a);if(b){const s=doc
   el.toast.classList.add('show');toastT=c?3.4:2.4}
 /* ---------- 케이 (세계관: 혼자 떠난 세계 도시 로드트립. 제이크는 2026-12-03에 뺐다). 미션 알림에 한 줄씩 ---------- */
 const LINES={
-  welcome:["Kay: New city, new jobs. Let's drive.", "Kay: Enough cash and I'm off to the next city.", "Kay: Okay, city. Show me what you've got.", "Kay: Full tank, empty wallet. Classic.", "Kay: Let's make some gas money.", "Kay: Same old car, brand new streets.", "Kay: Nobody knows me here. Perfect.", "Kay: Rule one: don't get lost.", "Kay: Alright, old girl. One more city.", "Kay: Map's open. Let's go."],
+  welcome:["Kay: New city, new missions. Let's drive.", "Kay: Enough cash and I'm off to the next city.", "Kay: Okay, city. Show me what you've got.", "Kay: Full tank, empty wallet. Classic.", "Kay: Let's make some gas money.", "Kay: Same old car, brand new streets.", "Kay: Nobody knows me here. Perfect.", "Kay: Rule one: don't get lost.", "Kay: Alright, old girl. One more city.", "Kay: Map's open. Let's go."],
   cargo:["Kay: It says FRAGILE. In capital letters.", "Kay: Hold on back there, little box.", "Kay: Speed limit is more of a suggestion, right?", "Kay: Mystery box. My favorite kind.", "Kay: Whatever's in there, it's riding first class.", "Kay: Box, you and me. Team.", "Kay: Heavy. Expensive? Probably.", "Kay: Seatbelt on, box.", "Kay: Nobody said how fast. So, fast.", "Kay: Signed, sealed, about to be delivered."],
   door:["Kay: Back in a minute. Nobody touch my car.", "Kay: On foot it is."],
   race:["Kay: Finally, something fun.", "Kay: This was not in the plan. Good.", "Kay: Count the checkpoints. One, two...", "Kay: Green light in my head. Go.", "Kay: Nobody passes me twice.", "Kay: Tires, don't fail me now.", "Kay: Let's see who blinks first.", "Kay: Race face: on.", "Kay: This is the part I'm good at.", "Kay: Checkpoints are just suggestions with prizes."],
@@ -3834,7 +3846,7 @@ const LINES={
   late:["Kay: Should have taken the avenue.", "Kay: Next one. I'm fine.", "Kay: Traffic one, Kay zero.", "Kay: That clock is not my friend.", "Kay: Okay. New plan: drive faster.", "Kay: They'll call someone slower. Their loss.", "Kay: Time flies when you're stuck at a light.", "Kay: I blame the pigeons.", "Kay: Shake it off, Kay.", "Kay: Next time. Definitely next time."],
   lost:["Kay: Told you. No red lights.", "Kay: My heart can't do this every day.", "Kay: And... breathe.", "Kay: Sirens? What sirens?", "Kay: Lost them. Still got it.", "Kay: Back to being a model citizen.", "Kay: Gone. Like I was never there.", "Kay: Hands at ten and two. Totally innocent.", "Kay: Note to self: maybe stop at red lights.", "Kay: That was close. Fun, though."],
   goal:["Kay: Bags packed. Next city.", "Kay: That's the trip fund. Done.", "Kay: Goodbye, city. You were fun.", "Kay: Next stop: somewhere new.", "Kay: Wallet's happy. I'm happy.", "Kay: Every mile paid for. Let's roll.", "Kay: I'll miss these streets. A little.", "Kay: Ticket money. Check.", "Kay: Time to see what's next.", "Kay: Not bad for one old car."],
-  rain:["Kay: Rain. Great. Wipers, do your thing.", "Kay: Wet roads. Easy on the brakes, Kay.", "Kay: Top's down. Of course it is.", "Kay: Smells like rain and city.", "Kay: Puddles are just tiny lakes.", "Kay: Can't see a thing. Love it.", "Kay: Rainy day jobs pay the same.", "Kay: Note to self: buy an umbrella.", "Kay: Slippery. Slow is smooth.", "Kay: Every light looks prettier in the rain."],
+  rain:["Kay: Rain. Great. Wipers, do your thing.", "Kay: Wet roads. Easy on the brakes, Kay.", "Kay: Top's down. Of course it is.", "Kay: Smells like rain and city.", "Kay: Puddles are just tiny lakes.", "Kay: Can't see a thing. Love it.", "Kay: Rainy day missions pay the same.", "Kay: Note to self: buy an umbrella.", "Kay: Slippery. Slow is smooth.", "Kay: Every light looks prettier in the rain."],
   snow:["Kay: Snow! Okay, slow down. A little.", "Kay: White roads. Not my favorite.", "Kay: My fingers are frozen to the wheel.", "Kay: Snow in a convertible. Bold choice.", "Kay: Gentle on the gas.", "Kay: The whole city went quiet.", "Kay: Sideways in the snow. Accidentally.", "Kay: Cold seat, warm heart.", "Kay: Who needs a heater? Me. I do.", "Kay: Winter mode: on."],
   night:["Kay: The city never sleeps. Neither do I.", "Kay: Empty streets. Finally.", "Kay: Night drives hit different.", "Kay: Just me and the streetlights.", "Kay: Who's awake at this hour? Me, apparently.", "Kay: Neon and nothing else.", "Kay: Quiet. Almost too quiet.", "Kay: Coffee would be nice right now.", "Kay: The best roads are the empty ones.", "Kay: Midnight, old car, open road."],
   crash:["Kay: Ow.", "Kay: That wall came out of nowhere.", "Kay: Sorry, car. Sorry.", "Kay: I meant to do that.", "Kay: Nobody saw that.", "Kay: New dent. It adds character.", "Kay: Okay. Brakes exist. Noted.", "Kay: That's coming out of my gas money.", "Kay: Ouch. My pride.", "Kay: Still runs. We're fine."],
@@ -3843,7 +3855,7 @@ const LINES={
   dodge:["Kay: Sorry! Sorry!", "Kay: I saw you! Mostly.", "Kay: Nice jump!", "Kay: Sidewalk's that way!", "Kay: Whoa. Stay safe out there.", "Kay: Close one. My bad.", "Kay: You're fine. We're fine.", "Kay: Look both ways, friend.", "Kay: I'm a careful driver. Usually.", "Kay: Yikes."],
   fight:["Kay: Whoa, take it easy, guys.", "Kay: Not my business. Not my business.", "Kay: Somebody call a referee.", "Kay: And people say I'm trouble.", "Kay: Keep driving, Kay.", "Kay: That's a lot of yelling.", "Kay: Big city, big tempers.", "Kay: Nope. Moving on.", "Kay: I'll pass on the ringside seats.", "Kay: Hope that's just a dance."],
   siren:["Kay: Make way, make way.", "Kay: Pull over, Kay.", "Kay: Somebody's having a worse day.", "Kay: Go, go, go.", "Kay: Big red coming through.", "Kay: Sirens. Not for me this time.", "Kay: Respect.", "Kay: After you.", "Kay: Hope everyone's okay.", "Kay: Fast and loud. I respect it."],
-  cruise:["Kay: Just me and the road.", "Kay: I could drive forever.", "Kay: Where to next?", "Kay: This city's not bad.", "Kay: Radio's broken. I'll hum.", "Kay: Wish I had a camera. Oh wait.", "Kay: Left or right? Left. Always left.", "Kay: Feels good to just drive.", "Kay: Okay, find a job, Kay.", "Kay: Nice day for a drive. Or night. Whatever."],
+  cruise:["Kay: Just me and the road.", "Kay: I could drive forever.", "Kay: Where to next?", "Kay: This city's not bad.", "Kay: Radio's broken. I'll hum.", "Kay: Wish I had a camera. Oh wait.", "Kay: Left or right? Left. Always left.", "Kay: Feels good to just drive.", "Kay: Okay, find a mission, Kay.", "Kay: Nice day for a drive. Or night. Whatever."],
   city_manhattan:["Kay: New York. Act like you belong.", "Kay: Yellow cabs everywhere. I'm the blue one.", "Kay: So many avenues, so little time.", "Kay: Times Square, here I come.", "Kay: The city that never sleeps. Let's not either."],
   city_paris:["Kay: Bonjour, Paris.", "Kay: Okay, Paris. Be nice.", "Kay: Round and round the Arc.", "Kay: Paris by night. Or day. Both good.", "Kay: Croissants later. Driving now."],
   city_seoul:["Kay: Annyeong, Seoul.", "Kay: Gangnam. Fancy.", "Kay: So many lights.", "Kay: Seoul traffic. Here we go.", "Kay: Busy city. I like it."],
