@@ -1,4 +1,4 @@
-# ⑥ 후드티 (2026-12-04): 엉덩이를 덮는 넉넉한 오버핏 후드티(허벅지 위쪽 길이, 집에서 원피스처럼). 둥근 목선,
+# ⑥ 후드티 (2026-12-04): 엉덩이만 덮는 넉넉한 오버핏 후드티(하의 없이, 2026-12-04 사용자 선택). 둥근 목선,
 # 등 뒤로 눕힌 모자, 앞으로 늘어진 끈 두 개, 손목까지 오는 소매와 시보리 단. 캥거루 주머니·시보리 결은 그림으로.
 # python3 hoodie.py 기본몸.json 출력.json
 # 그림 자리: 몸판 v 0.02~0.70(위→아래, u 0.5 = 앞 가운데) · 모자 v 0.72~0.84 · 소매 v 0.86~0.96 · 끈 v 0.97~0.99
@@ -11,7 +11,7 @@ from garment import (Body, grid_mesh, hide_faces, runs, mesh_json, torso_tube, s
 
 SRC, DST = sys.argv[1], sys.argv[2]
 E = lambda k, d: float(os.environ.get(k, d))
-HEM = E('HEM', -1.0); OFF = E('OFF', 0.2); NECK = E('NECK', 6.2); FDROP = E('FDROP', 0.3); RIB = E('RIB', 0.28)
+HEM = E('HEM', -0.45); OFF = E('OFF', 0.2); NECK = E('NECK', 6.2); FDROP = E('FDROP', 0.3); RIB = E('RIB', 0.28)
 HOOD = E('HOOD', 1.0)
 M = json.load(open(SRC)); B = Body(M)
 trunk = ~B.isarm & ~B.ishead
