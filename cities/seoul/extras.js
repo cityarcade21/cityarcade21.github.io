@@ -124,7 +124,8 @@ const krMats=X=>{if(KM)return KM;const THREE=X.THREE;let sd=11;const r=()=>(sd=(
     x.fillStyle='rgba(190,210,230,.4)';for(let c=0;c<=21;c++)x.fillRect(c*12,0,1.5,384)});
   KM={apt:[apt('#bfc3c0','#6f8596'),apt('#c4beb4','#72889a')],off:[off('#2e5a80','#203f5e'),off('#35668c','#244a6a'),off('#284f72','#1a3650')]};
   CX.tiledMats=(CX.tiledMats||[]).concat(KM.apt,KM.off);return KM};
-CX.wallMat=(b,h,X)=>{if(b.lm)return null;const M=krMats(X),q=hs(b);
+CX.wallMat=(b,h,X)=>{if(b.lm&&b.lm.shape)return null;   // 모양 있는 명소만 빼고, 이름만 있는 명소는 한국 거리 재질 그대로
+  const M=krMats(X),q=hs(b);
   if(b.code===1){APT.push(b);return M.apt[q<.7?0:1]}
   if(b.code===3||(h>=12&&h<=40&&q<.035))CROSS.push(b);
   if(h>=40){OFFICE.push(b);return M.off[Math.floor(q*3)]}
