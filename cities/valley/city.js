@@ -24,7 +24,7 @@ window.CITY={
   fuel:{stations:[[-110.2035,37.0098]],range:25000,easyRange:50000,price:.6,units:'mi',
     water:{n:3,price:2},tow:120,can:15,
     say:{low:{line:'vr_fuel',i:[0,1]},out:{line:'vr_fuel',i:[2]},full:{line:'vr_fuel',i:[3,4]}}},   // Kay 사막 대사(엔진 LINES vr_*, docs/KAY_LINES.md)
-  style:{
+  style:{offroad:30,
     ground:'desert',groundMix:{a:'#9a5230',b:'#7e5a3a',scale:45},   // 붉은 모래 물결 + 흙·덤불 얼룩
     lights:'none',lamps:false,skyline:false,street:'green',subway:false,tanks:false,
     peds:6,cars:8,racers:false,stalls:false,   // 사람·차 "수"(정수). 사막 길이라 아주 적게
