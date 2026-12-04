@@ -1,0 +1,62 @@
+// 격투 동작용 도구 (2026-12-04, ACTION_PATTERNS.md 10장 1~2번)
+// run.py가 EXTRA=yoga.js,fight.js 로 읽는다(yoga.js의 wdir, groundFrame을 쓴다).
+// 좌표는 인물 기준 모델 단위(약 10cm): x = 인물의 왼쪽, y = 위, z = 인물의 앞.
+// F = {pp:[골반 이동 x,y,z], py:골반 좌우 돌기(도, +는 앞이 인물 왼쪽으로), tw:허리 비틀기, ln:앞숙임, sd:옆굽힘,
+//      hy:고개 추가 돌기, nd:고개 숙임, fl/fr:[발목 목표 x,y,z], yl/yr:발끝 방향(도), el/er:뒤꿈치 들림(0~1),
+//      L/R:{c:[가슴 기준 손목 위치], d:[어깨에서 뻗는 방향(인물 기준)], r:뻗는 비율, k:둘 섞기(0=가슴 기준, 1=뻗기), e:[가슴 기준 팔꿈치 방향], u:[가슴 기준 손등 방향]},
+//      cam:{ty,cy,d,sx,sy,z}}
+// 뼈 방향 + 비틀림까지 정하기: d = 뼈가 향할 방향, up = 손등이 향할 방향(인물 기준). 손목·아래팔에 쓴다
+window.wdir2=(name,d,up,side)=>{const {BB,T,M,g2}=__S;const V=a=>new T.Vector3(a[0],a[1],a[2]);const bd=M.bones.find(x=>x.name===name);const bn=n=>V(M.bones.find(x=>x.name===n).head);
+  const r0=V(bd.tail).sub(V(bd.head)).normalize();const kn=bn('pinky_01_'+side).sub(bn('index_01_'+side)).normalize();
+  const u0=new T.Vector3().crossVectors(kn,r0).multiplyScalar(side=='l'?-1:1);u0.sub(r0.clone().multiplyScalar(u0.dot(r0))).normalize();
+  const t=V(d).normalize(),u=V(up);u.sub(t.clone().multiplyScalar(u.dot(t))).normalize();
+  const m0=new T.Matrix4().makeBasis(r0,u0,new T.Vector3().crossVectors(r0,u0)),m1=new T.Matrix4().makeBasis(t,u,new T.Vector3().crossVectors(t,u));
+  const qf=new T.Quaternion().setFromRotationMatrix(m1.multiply(m0.transpose()));
+  const b=BB[name];b.parent.updateWorldMatrix(true,false);const qp=new T.Quaternion(),qg=new T.Quaternion();b.parent.getWorldQuaternion(qp);g2.getWorldQuaternion(qg);
+  b.quaternion.copy(qg.invert().multiply(qp).invert().multiply(qf));b.updateWorldMatrix(false,true)};
+// 주먹 쥐기 (2026-12-04 사용자: 손가락이 이상함 → 손가락마다 손바닥 쪽으로 접는 축을 따로 계산)
+// P = {m:첫마디, p:둘째, d:끝마디 각도, t0,t1,t2:엄지, sg:손바닥 방향 부호}
+window.fist=(side,P)=>{const {BB,qa,T,M}=__S;P=Object.assign({m:85,p:100,d:65,t0:-60,t1:35,t2:40,tw:-30,sg:-1},window.FIST||{},P||{});
+  const V=a=>new T.Vector3(a[0],a[1],a[2]);const bh=n=>V(M.bones.find(x=>x.name===n).head),bt=n=>V(M.bones.find(x=>x.name===n).tail);
+  const h=bh('hand_'+side),n=new T.Vector3().crossVectors(bh('index_01_'+side).sub(h),bh('pinky_01_'+side).sub(h)).normalize().multiplyScalar(P.sg*(side=='l'?1:-1));
+  for(const f of ['index','middle','ring','pinky'])for(const [j,a] of [['01',P.m],['02',P.p],['03',P.d]]){const nm=f+'_'+j+'_'+side;const d=bt(nm).sub(bh(nm)).normalize();
+    BB[nm].quaternion.copy(qa(new T.Vector3().crossVectors(d,n),a))}
+  // 엄지: 검지·중지 둘째 마디 바깥쪽을 감싸도록 목표 지점을 향하게 한다
+  BB['hand_'+side].updateWorldMatrix(false,true);const g2=__S.g2;const P_=nm=>{const v=new T.Vector3();BB[nm].getWorldPosition(v);return g2.worldToLocal(v)};
+  const len=nm=>bt(nm).sub(bh(nm)).length();const pc=P_('hand_'+side).add(P_('middle_01_'+side)).multiplyScalar(0.5);
+  const seg=(a,b,t)=>P_(a).lerp(P_(b),t);const tgt=seg('index_02_'+side,'index_03_'+side,0.5).lerp(seg('middle_02_'+side,'middle_03_'+side,0.5),P.tm??0.45);
+  const out=tgt.clone().sub(pc).normalize();tgt.add(out.multiplyScalar(P.to??0.12));
+  const knb=P_('index_01_'+side).lerp(P_('hand_'+side),P.tk??0.35).add(P_('index_01_'+side).sub(pc).normalize().multiplyScalar(P.tq??0.25));
+  const aim=(nm,p)=>{const h0=P_(nm);wdir(nm,p.clone().sub(h0).toArray())};
+  aim('thumb_01_'+side,knb);aim('thumb_02_'+side,tgt);const t3=P_('thumb_03_'+side);const t2=seg('middle_02_'+side,'middle_03_'+side,0.6);t2.add(t2.clone().sub(pc).normalize().multiplyScalar(P.to??0.12));aim('thumb_03_'+side,t2);
+  BB['hand_'+side].updateWorldMatrix(false,true)};
+window.fight=(F,o)=>{const {BB,qa,T,M,g2}=__S;const V=(a)=>new T.Vector3(a[0],a[1],a[2]);const AY=new T.Vector3(0,1,0),AX=new T.Vector3(1,0,0),AZ=new T.Vector3(0,0,1);
+  const blen=n=>{const b=M.bones.find(x=>x.name===n);return V(b.tail).sub(V(b.head)).length()};
+  const toL=n=>{const v=new T.Vector3();BB[n].getWorldPosition(v);return g2.worldToLocal(v)};
+  const relQ=n=>{const q=new T.Quaternion(),qg=new T.Quaternion();BB[n].getWorldQuaternion(q);g2.getWorldQuaternion(qg);return qg.invert().multiply(q)};
+  const ik=(A,B,tgt,pole)=>{const H=toL(A);const D=tgt.clone().sub(H);const L1=blen(A),L2=blen(B);let d=D.length();const dm=(L1+L2)*0.998;if(d>dm){D.setLength(dm);d=dm}
+    const u=D.clone().normalize();const p=pole.clone().sub(u.clone().multiplyScalar(pole.dot(u))).normalize();const a=(L1*L1-L2*L2+d*d)/(2*d);const h=Math.sqrt(Math.max(0,L1*L1-a*a));
+    const K=H.clone().add(u.clone().multiplyScalar(a)).add(p.multiplyScalar(h));wdir(A,K.clone().sub(H).toArray());wdir(B,H.clone().add(D).sub(K).toArray());return D.clone().normalize()};
+  // 1) 골반
+  const pp=F.pp||[0,0,0];BB.pelvis.position.x+=pp[0];BB.pelvis.position.y+=pp[1];BB.pelvis.position.z+=pp[2];
+  BB.pelvis.quaternion.copy(qa(AY,F.py||0));BB.pelvis.updateWorldMatrix(true,true);
+  // 2) 허리, 고개 (뼈 자체 회전)
+  for(const n of ['spine_01','spine_02','spine_03'])BB[n].quaternion.copy(qa(AY,(F.tw||0)/3)).multiply(qa(AX,(F.ln||0)/3)).multiply(qa(AZ,(F.sd||0)/3));
+  const chestYaw=(F.py||0)+(F.tw||0),hy=-chestYaw*0.85+(F.hy||0);
+  BB.neck_01.quaternion.copy(qa(AY,hy*0.4)).multiply(qa(AX,(F.nd||0)*0.4));BB.head.quaternion.copy(qa(AY,hy*0.6)).multiply(qa(AX,(F.nd||0)*0.6));
+  BB.pelvis.updateWorldMatrix(true,true);
+  // 3) 다리: 발목을 목표 지점에 고정, 무릎은 발끝 쪽으로
+  for(const s of ['l','r']){const yaw=(F['y'+s]||0)*Math.PI/180,heel=F['e'+s]||0;const fwd=new T.Vector3(Math.sin(yaw),0,Math.cos(yaw));
+    const tgt=V(F['f'+s]);tgt.y+=heel*0.55;ik('thigh_'+s,'calf_'+s,tgt,fwd.clone().add(new T.Vector3(0,0.15,0)));
+    wdir('foot_'+s,[fwd.x,-0.5-heel*1.1,fwd.z])}
+  // 4) 팔: 가슴 기준 위치와 어깨에서 뻗는 위치를 섞는다
+  const cq=relQ('spine_03'),co=toL('neck_01');
+  for(const s of ['l','r']){const A=F[s.toUpperCase()];if(!A)continue;const sh=toL('upperarm_'+s);
+    const pc=V(A.c).applyQuaternion(cq).add(co);const reach=(blen('upperarm_'+s)+blen('lowerarm_'+s))*(A.r||0.95);const pw=sh.clone().add(V(A.d||[0,0,1]).normalize().multiplyScalar(reach));
+    const tgt=pc.lerp(pw,A.k||0);const pole=V(A.e||[0,-1,0]).applyQuaternion(cq);const dir=ik('upperarm_'+s,'lowerarm_'+s,tgt,pole);
+    const up=V(A.u||[0,0,1]).applyQuaternion(cq);const fa=toL('hand_'+s).sub(toL('lowerarm_'+s));
+    {const bd=M.bones.find(x=>x.name==='lowerarm_'+s);const bn=n=>V(M.bones.find(x=>x.name===n).head);const r0=V(bd.tail).sub(V(bd.head)).normalize();const kn=bn('pinky_01_'+s).sub(bn('index_01_'+s)).normalize();const u0=new T.Vector3().crossVectors(kn,r0).multiplyScalar(s=='l'?-1:1);u0.sub(r0.clone().multiplyScalar(u0.dot(r0))).normalize();const uc=u0.applyQuaternion(relQ('lowerarm_'+s));const uh=uc.clone().add(up.clone().normalize());if(uh.length()>0.2)wdir2('lowerarm_'+s,fa.toArray(),uh.normalize().toArray(),s)}wdir2('hand_'+s,[dir.x,dir.y-0.1,dir.z],up.toArray(),s);fist(s,A.f)}
+  g2.updateWorldMatrix(true,true);
+  groundFrame(o,F.pad);
+  // 5) 카메라: 첫 장의 가로 위치를 고정하고, 높이·거리·흔들림은 F.cam으로
+  if(!window.__fcam)window.__fcam={tx:o.tx,tz:o.tz};const C=F.cam||{};o.tx=__fcam.tx+(C.sx||0);o.tz=__fcam.tz;o.ty=(C.ty??1.0)+(C.sy||0);o.cy=(C.cy??0.9)+(C.sy||0);o.d=(C.d??4.2)/(C.z||1)};
