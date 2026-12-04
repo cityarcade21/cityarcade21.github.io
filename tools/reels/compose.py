@@ -1,0 +1,89 @@
+# 릴스 합성(공용): 찍은 장면(rv/<도시>/<장면>/*.jpg) + 글자 효과 + 장면 넘김 + 소리(바탕 소리, 넘길 때 휙, 케이 목소리)
+# 사용(저장소 맨 위에서): python3 tools/reels/compose.py <도시> [출력.mp4]
+#   도시 설정: tools/reels/cities/<도시>.py (SCENES, AMBIENT, OUT). 글꼴: sh tools/reels/fonts.sh (rv/fonts)
+#   환경 변수로 바꾸기: REEL_FRAMES(장면 폴더, 기본 rv/<도시>), REEL_FONTS(기본 rv/fonts), REEL_VOX(기본 sfx/kay), REEL_SEED(흔들림 난수, 기본 1)
+import sys,os,random,subprocess,importlib
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from PIL import Image,ImageChops
+CITY=sys.argv[1] if len(sys.argv)>1 else sys.exit('사용: python3 tools/reels/compose.py <도시> [출력.mp4]')
+import fx
+from fx import W,H,FPS,progress
+C=importlib.import_module('cities.'+CITY)
+RV=os.environ.get('REEL_FRAMES',os.path.join('rv',CITY));VOX=os.environ.get('REEL_VOX','sfx/kay')
+OUT=sys.argv[2] if len(sys.argv)>2 else C.OUT
+random.seed(int(os.environ.get('REEL_SEED','1')))
+os.makedirs(os.path.dirname(OUT) or '.',exist_ok=True)
+for f in (fx.BUN,fx.CHK,fx.ITA):
+  if not os.path.exists(f):sys.exit('글꼴 없음: '+f+' (sh tools/reels/fonts.sh)')
+SC=C.SCENES
+XF=getattr(C,'XF',6)   # 장면 넘김 프레임 수(빠른 옆 밀기 + 흐림)
+ZOOM=getattr(C,'ZOOM',0.035)   # 장면마다 아주 천천히 다가감
+
+def load(name,i):return Image.open(os.path.join(RV,name,f'{i:04d}.jpg')).convert('RGB')
+def shake(img,t,win):
+  if not win or not(win[0]<t<win[1]):return img
+  k=1-(t-win[0])/(win[1]-win[0]);dx=int(random.uniform(-16,16)*k);dy=int(random.uniform(-10,10)*k)
+  return img.crop((max(0,-dx),max(0,-dy),W-max(0,dx),H-max(0,dy))).resize((W,H))
+def flash(img,t,win):
+  if not win or not(win[0]<t<win[0]+0.15):return img
+  return Image.blend(img,Image.new('RGB',(W,H),(255,250,240)),0.55*(1-(t-win[0])/0.15))
+def hblur(img,amt):
+  if amt<1:return img
+  s=img.resize((max(8,int(W/amt)),H),Image.BILINEAR);return s.resize((W,H),Image.BILINEAR)
+
+def scene_frames(s):
+  out=[];rng=s['frames'];win=s.get('shake')
+  for j,i in enumerate(rng):
+    t=j/FPS;base=load(s['dir'],i);base=shake(base,t,win);base=flash(base,t,win)
+    zoom=1+ZOOM*j/len(rng)
+    if zoom>1.001:cw,ch=int(W/zoom),int(H/zoom);base=base.crop(((W-cw)//2,(H-ch)//2,(W-cw)//2+cw,(H-ch)//2+ch)).resize((W,H),Image.BICUBIC)
+    L=Image.new('RGBA',(W,H),(0,0,0,0));s['draw'](L,t,j)
+    im=base.convert('RGBA');im.alpha_composite(L);out.append(im.convert('RGB'))
+  return out
+
+TMP=os.path.splitext(OUT)[0]+'_v.mp4'
+proc=subprocess.Popen(['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-',
+  '-c:v','libx264','-preset','medium','-crf','19','-pix_fmt','yuv420p',TMP],stdin=subprocess.PIPE)
+total=sum(len(s['frames']) for s in SC)-XF*(len(SC)-1);n=0;prev=None
+def put(im):
+  global n
+  L=Image.new('RGBA',(W,H),(0,0,0,0));progress(L,n/total);im=im.convert('RGBA');im.alpha_composite(L)
+  proc.stdin.write(im.convert('RGB').tobytes());n+=1
+for k,s in enumerate(SC):
+  fr=scene_frames(s)
+  if prev:
+    tail=prev[-XF:];head=fr[:XF]
+    for m in range(XF):
+      a=(m+1)/(XF+1);A=hblur(tail[m],2+10*a);B=hblur(head[m],2+10*(1-a))
+      A=ImageChops.offset(A,-int(W*0.25*a),0);B=ImageChops.offset(B,int(W*0.25*(1-a)),0)
+      put(Image.blend(A,B,a))
+    fr=fr[XF:]
+  for im in (fr[:-XF] if k<len(SC)-1 else fr):put(im)
+  prev=fr
+proc.stdin.close();proc.wait()
+T=n/FPS
+# ---------- 소리 ----------
+st=[0];acc=0
+for k in range(1,len(SC)):acc+=len(SC[k-1]['frames'])-XF;st.append(acc/FPS)
+vox=[(s['vox'][0],st[k]+s['vox'][1]) for k,s in enumerate(SC) if s.get('vox')]
+args=['ffmpeg','-loglevel','error','-y','-i',TMP]
+fc=[];mix=[]
+AMB=getattr(C,'AMBIENT',None)
+if AMB:
+  args+=['-f','lavfi','-t',f'{T:.2f}','-i',f"anoisesrc=color={AMB.get('color','brown')}:amplitude=0.6:sample_rate=44100:seed=7"]
+  vol=str(AMB.get('vol',0.55));b=AMB.get('boost')
+  if b:vol=f"'{vol}+{b[3]}*between(t,{st[b[0]]+b[1]},{st[b[0]]+b[2]})'"
+  fc.append(f"[1:a]lowpass=f={AMB.get('lowpass',650)},highpass=f={AMB.get('highpass',70)},volume={vol}:eval=frame,afade=t=in:d=0.4,afade=t=out:st={T-1:.2f}:d=1[amb]");mix.append('[amb]')
+base=1+(1 if AMB else 0)
+for v,_ in vox:args+=['-i',os.path.join(VOX,v+'.mp3')]
+# 장면 넘김 휙: 짧은 흰 잡음을 높은 음으로
+for k,s in enumerate(st[1:]):
+  d=int((s-0.1)*1000)
+  fc.append(f"anoisesrc=color=white:amplitude=0.5:sample_rate=44100:d=0.35:seed={11+k},highpass=f=1500,lowpass=f=6000,afade=t=in:d=0.12,afade=t=out:st=0.15:d=0.2,volume=0.5,adelay={d}|{d}[w{k}]");mix.append(f'[w{k}]')
+for k,(v,tt) in enumerate(vox):
+  d=int(tt*1000);fc.append(f"[{base+k}:a]aresample=44100,volume=2.2,adelay={d}|{d}[k{k}]");mix.append(f'[k{k}]')
+fc.append(''.join(mix)+f'amix=inputs={len(mix)}:normalize=0,alimiter=limit=0.9,atrim=0:{T:.2f}[a]')
+args+=['-filter_complex',';'.join(fc),'-map','0:v','-map','[a]','-c:v','copy','-c:a','aac','-b:a','160k','-movflags','+faststart','-shortest',OUT]
+subprocess.run(args,check=True)
+os.remove(TMP)
+print('ok',OUT,n,'frames',round(T,2),'s','scene starts',[round(s,2) for s in st])
