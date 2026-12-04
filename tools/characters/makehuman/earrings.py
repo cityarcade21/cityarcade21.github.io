@@ -10,6 +10,8 @@ DST = sys.argv[1]
 R = float(os.environ.get('HOOP_R', '0.25'))     # 고리 반지름(0.1m 단위, 0.25 = 지름 5cm)
 TUBE = float(os.environ.get('HOOP_T', '0.018'))  # 고리 굵기(반지름)
 LOBE = np.array([0.80, 7.12, 0.40])
+DX = float(os.environ.get('HOOP_DX', '-0.06'))  # 귓불에서 바깥(+)/안(-)으로. 안으로 넣어 머리카락 속에 살짝 묻히게(2026-12-04 사용자)
+DZ = float(os.environ.get('HOOP_DZ', '0'))      # 앞(+)/뒤(-)
 TILT = np.radians(float(os.environ.get('HOOP_TILT', '12')))  # 얼굴 옆면을 따라 앞쪽이 살짝 안으로
 NU, NV = 48, 10
 M = json.load(open(DST)); M['meshes'] = [m for m in M['meshes'] if m['name'] != 'earrings']
@@ -17,7 +19,7 @@ head = [b['name'] for b in M['bones']].index('head')
 pos, uv, idx = [], [], []
 for side in (1, -1):
     base = len(pos)
-    c = LOBE * [side, 1, 1] + [0.03 * side, -R + TUBE, 0]
+    c = LOBE * [side, 1, 1] + [DX * side, -R + TUBE, DZ]
     e1 = np.array([0, 1, 0.0]); e2 = np.array([-side * np.sin(TILT), 0, np.cos(TILT)])  # 고리 면(세로, 앞뒤)
     nrm = np.cross(e1, e2)
     for i in range(NU + 1):
