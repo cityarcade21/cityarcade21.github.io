@@ -32,6 +32,14 @@
   }
  },
  {
+  "id": "pajama_01",
+  "shape": "pajama",
+  "name": "새틴 잠옷 세트",
+  "tex": {
+   "pajama": "pajama_01.jpg"
+  }
+ },
+ {
   "id": "tee_01",
   "shape": "tee",
   "name": "지금 옷(흰 티+분홍 반바지)",
