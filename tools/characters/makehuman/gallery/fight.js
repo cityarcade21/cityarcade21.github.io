@@ -60,10 +60,24 @@ window.fight=(F,o)=>{const {BB,qa,T,M,g2}=__S;const V=(a)=>new T.Vector3(a[0],a[
   g2.updateWorldMatrix(true,true);
   groundFrame(o,F.pad);
   // 5) 카메라: 첫 장의 가로 위치를 고정하고, 높이·거리·흔들림은 F.cam으로
-  if(!window.__fcam)window.__fcam={tx:o.tx,tz:o.tz};const C=F.cam||{};o.tx=__fcam.tx+(C.sx||0);o.tz=__fcam.tz;o.ty=(C.ty??1.0)+(C.sy||0);o.cy=(C.cy??0.9)+(C.sy||0);o.d=(C.d??4.2)/(C.z||1)};
+  if(!window.__fcam)window.__fcam={tx:o.tx,tz:o.tz};const C=F.cam||{};o.tx=__fcam.tx+(C.sx||0)+(C.bx||0);o.tz=__fcam.tz;o.ty=(C.ty??1.0)+(C.sy||0);o.cy=(C.cy??0.9)+(C.sy||0);o.d=(C.d??4.2)/(C.z||1)};
 // 주먹 확인용 카메라: 주먹 가운데를 보고, 주먹 기준 방향 v=[앞, 손등, 새끼 쪽]에서 d미터 떨어져 찍는다 (fist_test.py)
 window.fview=(o,v,d,side)=>{const {BB,T}=__S;side=side||'l';d=d||0.32;const W=n=>{const p=new T.Vector3();BB[n+'_'+side].getWorldPosition(p);return p};
   const w=W('hand'),m=W('middle_01'),fw=m.clone().sub(w).normalize(),sd=W('pinky_01').sub(W('index_01')).normalize();const up=new T.Vector3().crossVectors(sd,fw).multiplyScalar(side=='l'?-1:1).normalize();
   let c=m.clone().add(fw.clone().multiplyScalar(0.025));{const me=__S.g2.children.find(x=>x.isSkinnedMesh&&x.name=='body');if(me){me.skeleton.update();const q=new T.Vector3(),acc=new T.Vector3();let k=0;const n=me.geometry.attributes.position.count;
     for(let i=0;i<n;i++){me.boneTransform(i,q);q.applyMatrix4(me.matrixWorld);if(q.distanceTo(c)<0.07){acc.add(q);k++}}if(k)c=acc.multiplyScalar(1/k)}}const dir=fw.clone().multiplyScalar(v[0]).add(up.clone().multiplyScalar(v[1])).add(sd.clone().multiplyScalar(v[2])).normalize();
   const cp=c.clone().add(dir.multiplyScalar(d));o.tx=c.x;o.ty=c.y;o.tz=c.z;o.ca=Math.atan2(cp.x-c.x,cp.z-c.z)*180/Math.PI;o.d=Math.hypot(cp.x-c.x,cp.z-c.z)||0.001;o.cy=cp.y;o.fov=30};
+// 어두운 체육관 배경 (2026-12-04 사용자가 화면 배치 B를 고름: ¾ 샷 + 어두운 체육관, 복장은 지금 그대로)
+// 색 값이 화면에서 밝게 바뀌어 나오므로(sRGB 출력) 아주 어둡게 넣는다. mood('gym'): 위쪽 따뜻한 조명, 뒤쪽 붉은 테두리 빛, 어두운 바닥, 멀리 샌드백 두 개. 다른 mood로 바꾸면 샌드백은 숨긴다
+(()=>{const base=window.mood;window.mood=(m)=>{const {sc,k,pk,cy,pan,floor,T}=__S;
+  if(!window.__gym){const g=new T.Group();const bagM=new T.MeshStandardMaterial({color:0x0c0203,roughness:0.85});
+    for(const [x,z] of [[-0.35,-2.6],[1.5,-2.9]]){const b=new T.Mesh(new T.CylinderGeometry(0.2,0.2,1.0,20),bagM);b.position.set(x,1.45,z);g.add(b);
+      const ch=new T.Mesh(new T.CylinderGeometry(0.008,0.008,1.2,6),new T.MeshStandardMaterial({color:0x222222}));ch.position.set(x,2.55,z);g.add(ch)}
+    const wall=new T.Mesh(new T.PlaneGeometry(30,8),new T.MeshBasicMaterial({color:0x020101}));wall.position.set(0,4,-5.5);g.add(wall);
+    const top=new T.SpotLight(0xffe2c0,1.4,14,0.55,0.6);top.position.set(0.6,5.5,2.5);top.target.position.set(0.55,1,0);g.add(top);g.add(top.target);
+    const fl=new T.Mesh(new T.PlaneGeometry(30,30),new T.MeshBasicMaterial({color:0x040303}));fl.rotation.x=-Math.PI/2;fl.position.y=0.001;fl.receiveShadow=true;g.add(fl);
+    sc.add(g);window.__gym=g}
+  const hemi=sc.children.find(x=>x.isHemisphereLight);if(m!=='gym'){__gym.visible=false;floor.visible=true;if(hemi)hemi.intensity=0.7;return base(m)}if(hemi)hemi.intensity=0.32;
+  __gym.visible=true;floor.visible=false;sc.background=new T.Color(0x020101);sc.fog=new T.Fog(0x020101,7,16);
+  k.color.setHex(0xfff0e0);k.intensity=0.5;k.position.set(2,5,7);pk.color.setHex(0xff3a3a);pk.intensity=1.4;pk.position.set(-0.6,2.0,-1.0);cy.intensity=0;pan.forEach(p=>p.visible=false);
+  floor.material.color.setHex(0x010101);floor.material.metalness=0;floor.material.roughness=0.9}})();

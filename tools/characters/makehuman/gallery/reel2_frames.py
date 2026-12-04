@@ -35,7 +35,8 @@ HOOK_PRE = P(pp=[0.05, -1.15, 0.35], py=-18, tw=-2)
 HOOK = P(pp=[-0.1, -1.2, -0.15], py=-62, tw=-10, ln=14, yl=-62, el=0.55, er=0, hy=6,
          L=dict(c=[-0.3, -0.3, 3.4], k=0, e=[1, 0.05, -0.3], u=[0, 1, 0.2], t3=0.14))
 
-CAM = dict(ty=0.95, cy=0.78, d=4.3)
+CAM = dict(ty=1.0, cy=0.8, d=3.85, bx=0.05)   # 화면 배치 B(2026-12-04 사용자 선택): 무릎 위~머리가 화면 높이 약 70%, 가슴 높이에서 살짝 올려다봄, 인물을 화면 가운데보다 조금 왼쪽(오른쪽 버튼 피하기)
+MOOD = 'gym'
 YAW = 20   # 펀치가 카메라 쪽 사선(화면 왼쪽 앞)으로 나가게
 
 
@@ -134,7 +135,7 @@ for f, v in enumerate(rows):
         if amp >= 6 and 0 <= d < 8: cam['z'] = 1 + 0.04 * (1 - d / 8)
     F['cam'] = cam
     post = 'fight(' + json.dumps(F) + ',o)'
-    shots.append({'P': {'face': {}}, 'mood': 'day', 'o': {'yaw': YAW, 'hl': 'fist', 'hr': 'fist', 'fov': 24, 'post': post}})
+    shots.append({'P': {'face': {}}, 'mood': MOOD, 'o': {'yaw': YAW, 'hl': 'fist', 'hr': 'fist', 'fov': 24, 'post': post}})
 json.dump(shots, open(os.path.join(OUT, 'reel.json'), 'w'))
 open(os.path.join(OUT, 'hits.txt'), 'w').write('\n'.join(f'{hf}\t{hf / 30:.2f}s\t{amp}' for hf, amp in hits) + '\n')
 print(len(shots), 'frames @30fps', SCENE)
