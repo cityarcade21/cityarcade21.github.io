@@ -84,17 +84,35 @@ yendw = Y_END + np.abs(rng.normal(0, E('LVAR', 0.07), NCL)) + 0.05 * cen
 sidef = np.clip((np.abs(cs) - E('SIDE_X', 0.2)) / (XW - E('SIDE_X', 0.2)), 0, 1)
 wt = wt * (1 + E('SIDE_D', 0) * sidef ** 1.5); yendw = yendw - E('SIDE_L', 0) * np.clip((np.abs(cs) - E('SIDE_LX', 0.3)) / (XW - E('SIDE_LX', 0.3)), 0, 1) ** 1.5; dxs = dxs + cs * E('FAN', 0) * (0.3 + sidef) * (0 if E('SIDE_DROP', 0) else 1)   # 드리울 때는 면이 흐르므로 무늬는 흐르지 않는다(둘이 어긋나면 옆 가닥이 지워진다)
 if DROP: yendw = np.where(np.abs(cs) > DX0, ybot(np.abs(cs)) + np.abs(rng.normal(0, 0.02, NCL)), yendw)   # 옆 가닥 끝은 고르게(양쪽이 비슷하게 내려오도록)
+# NAT=1 (2026-12-05, 사용자 "앞머리가 붙인 것같이 보여서 자연스럽게"): 틈이 모두 같은 높이에서 같은 세모꼴로 벌어져 종이를 톱니로 오린 것처럼 보였다.
+#   ① 틈이 벌어지기 시작하는 높이를 가닥마다 다르게 ② 가닥 2~3개가 끝에서 한 다발로 모이게(굵은 다발과 가는 가닥이 섞인다)
+#   ③ 뿌리 폭이 줄어드는 빠르기를 가닥마다 다르게 ④ 끝을 뚝 자르지 않고 흐리게 ⑤ 더 휘게 ⑥ 사이사이에 아주 가는 잔머리
+NAT = os.environ.get('NAT') == '1'; rn = np.random.default_rng(int(E('SEED2', 5)))
+y0s = Y0 + rn.uniform(-2 * E('Y0VAR', 0.08), 0.06, NCL); rootp = rn.uniform(0.6, 1.8, NCL)   # 다듬는 면이 Y0 + 0.1까지라 틈 시작 높이는 그 위로 못 올린다
+grp = np.cumsum(rn.random(NCL) < E('CLUMP_P', 0.5)); gc = np.array([cs[grp == g].mean() for g in grp]); pull = E('CLUMP', 0.75) * (sidef < 0.5)
+amp2 = rn.normal(0, 0.02, NCL); NF = int(E('NF', 12)); fx = rn.uniform(-XW * 0.8, XW * 0.8, NF); fy = Y_END + rn.uniform(-0.03, 0.2, NF); fa = rn.normal(0, 0.03, NF); fp = rn.uniform(0, 6.28, NF)
 def pattern_wisp(x, y):
     a = np.zeros_like(x)
     for i in range(NCL):
-        t = np.clip((Y0 - y) / (Y0 - yendw[i]), 0, 1)
-        hw = sp * 0.75 * np.exp(-t / E('ROOT', 0.15)) + wt[i] * (1 - t ** 4)     # 뿌리에서는 붙어 있다가 금방 가늘어진다
-        cx = cs[i] + dxs[i] * t ** 1.5 + amp[i] * np.sin(t * 3.0 + ph[i]) * t
-        a = np.maximum(a, np.clip((hw - np.abs(x - cx)) / FEA, 0, 1) * (y > yendw[i]))
+        y0i = y0s[i] if NAT else Y0
+        t = np.clip((y0i - y) / (y0i - yendw[i]), 0, 1)
+        if NAT:
+            hw = sp * 0.75 * np.exp(-t / (E('ROOT', 0.15) * rootp[i])) + wt[i] * (1 - t ** 4)
+            cx = cs[i] + dxs[i] * t ** 1.5 + (amp[i] + amp2[i]) * np.sin(t * 3.0 + ph[i]) * t + (gc[i] - cs[i]) * pull[i] * t ** 1.3
+            tip = np.clip((y - yendw[i]) / E('TIP', 0.07), 0, 1) ** 0.7 if sidef[i] < 0.5 else (y > yendw[i])   # 끝을 흐리게(양옆 드리운 가닥은 그대로)
+            a = np.maximum(a, np.clip((hw - np.abs(x - cx)) / FEA, 0, 1) * tip)
+        else:
+            hw = sp * 0.75 * np.exp(-t / E('ROOT', 0.15)) + wt[i] * (1 - t ** 4)     # 뿌리에서는 붙어 있다가 금방 가늘어진다
+            cx = cs[i] + dxs[i] * t ** 1.5 + amp[i] * np.sin(t * 3.0 + ph[i]) * t
+            a = np.maximum(a, np.clip((hw - np.abs(x - cx)) / FEA, 0, 1) * (y > yendw[i]))
+    if NAT:
+        for j in range(NF):   # 잔머리
+            t = np.clip((Y0 - y) / (Y0 - fy[j]), 0, 1); cx = fx[j] + fa[j] * np.sin(t * 2.5 + fp[j]) * t
+            a = np.maximum(a, E('FALPHA', 0.75) * np.clip((E('FW', 0.0035) - np.abs(x - cx)) / 0.002, 0, 1) * np.clip((y - fy[j]) / 0.05, 0, 1))
     edge = np.clip((np.abs(x) - (XW - 0.03)) / 0.03, 0, 1)
     if DROP: edge = edge * np.clip((y - ybot(np.abs(x)) - 0.01) / 0.08, 0, 1)    # 드리운 바깥 끝도 뭉툭하게 잘리지 않고 가늘게 끝난다
     a = np.maximum(a, edge)
-    return np.where(y >= Y0, 1.0, a)
+    return np.where(y >= (Y0 + 0.2 if NAT else Y0), 1.0, a)
 def pattern(x, y):
     a = np.zeros_like(x)
     for i in range(NCL):
