@@ -120,7 +120,7 @@ if not CROP and E('BUST', 1) > 0:
             z_ = np.interp(y_, T['ys'], T['cz']); th_ = T['th'][c_]
             rf = ray_far(cache[ky], np.array([0, z_]), np.array([np.sin(th_), np.cos(th_)]))
             if rf <= 0: continue
-            RADM[r_, c_] = rf + E('BOFF', 0.07); WM[r_, c_] = w; ZM[r_, c_] = z_
+            RADM[r_, c_] = rf + E('BOFF', 0.1); WM[r_, c_] = w; ZM[r_, c_] = z_
     for _ in range(int(E('BSM', 2))):   # 위아래·둘레로 살짝 고르게(살 안으로는 안 들어가게 원래 값 아래로는 내리지 않음)
         m_ = WM > 0; S_ = RADM.copy()
         S_[1:-1, 1:-1] = 0.4 * RADM[1:-1, 1:-1] + 0.15 * (RADM[2:, 1:-1] + RADM[:-2, 1:-1] + RADM[1:-1, 2:] + RADM[1:-1, :-2])
@@ -133,9 +133,24 @@ if not CROP and E('BUST', 1) > 0:
             if RADM[r_, c_] < r0 or PUSH:
                 k_ = ((1 - WM[r_, c_]) * r0 + WM[r_, c_] * RADM[r_, c_]) / r0; X[r_, c_, 0] = d_[0] * k_; X[r_, c_, 2] = ZM[r_, c_] + d_[1] * k_
 B.P = P_ORIG
+# 끝부분 다듬기(2026-12-05 사용자): 목선 가장자리 몇 줄을 둘레 방향으로 고르게(들쭉날쭉·모서리 없앰)
+EW = np.clip((T['phi'] - E('EPH', 0.45)) / 0.3, 0, 1)   # 목선 옆·어깨 모서리만(가슴 쪽 바닥은 그대로: 살 조각과 맞물림)
+for r_, it_ in enumerate((int(E('ESM', 8)), 6, 4, 2)):
+    for _ in range(it_):
+        sm_ = 0.5 * X[r_] + 0.25 * (np.roll(X[r_], 1, 0) + np.roll(X[r_], -1, 0))
+        X[r_] = X[r_] + EW[:, None] * (sm_ - X[r_])
 U = np.tile(np.arange(C_) / C_, (R_, 1)); V = 0.02 + 0.28 * T['s'][:, None] * np.ones((1, C_))
 p0, u0, f0 = grid_mesh(X, U, V)
 parts = [(p0, u0, f0, np.ones(len(p0)))]
+if E('ROLL', 1) > 0:   # 목선 가장자리를 둥글게 말아 접은 단(두께 2*RR_): 겉면 → 위로 넘어 → 안쪽으로
+    RR_ = E('ROLLR', 0.028); e_ = X[0]; dv = X[1] - X[0]; dv /= np.linalg.norm(dv, axis=1)[:, None]
+    zc_ = np.interp(e_[:, 1], T['ys'], T['cz']); o_ = np.stack([e_[:, 0], np.zeros(C_), e_[:, 2] - zc_], 1)
+    o_ -= dv * (o_ * dv).sum(1)[:, None]; o_ /= np.linalg.norm(o_, axis=1)[:, None]
+    c0 = e_ - o_ * RR_; aa = np.linspace(0, np.pi, 6)
+    Xr = np.stack([c0 + o_ * RR_ * np.cos(a) - dv * RR_ * np.sin(a) for a in aa])
+    pr, ur, fr = grid_mesh(Xr, np.tile(np.arange(C_) / C_, (len(aa), 1)), np.full((len(aa), C_), 0.025))
+    parts.append((pr, ur, fr, np.full(len(pr), 0.92)))
+
 # 긴 소매: 손목까지, 끝은 골지 단으로 좁아지고 그 위로 살짝 부풂
 off = lambda t: E('SLV', 0.035) + 0.05 * np.clip(1 - t / 0.35, 0, 1) + 0.01 * np.clip(t, 0, 1.8) - 0.01 * np.clip((t - 1.8) / 0.06, 0, 1)   # 팔에 붙는 소매
 arm_in = np.zeros(len(B.P), bool)
@@ -182,7 +197,7 @@ for side in (1, -1):
     print('leg', side, 'thigh r', round(float(base_r), 2), 'hem r', round(float(rr[-1].mean()), 2))
 
 pos, uv, F, col, spans = combine(parts)
-nt = spans[0][1]; sl = np.zeros(len(pos), bool); sl[spans[1][0]:ntop] = True; pants = np.zeros(len(pos), bool); pants[ntop:] = True
+nt = spans[0][1]; sl = np.zeros(len(pos), bool); sl[spans[1 + int(E('ROLL', 1) > 0)][0]:ntop] = True; pants = np.zeros(len(pos), bool); pants[ntop:] = True
 W = near_weights(B, pos, trunk)
 W[sl] = near_weights(B, pos[sl], B.isarm | (B.bonew(('clavicle',)) > 0.3), k=6)
 sh = (np.abs(pos[:, 0]) > 1.0) & (pos[:, 1] > 4.5) & ~sl & ~pants
