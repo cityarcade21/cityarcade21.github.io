@@ -71,7 +71,7 @@ window.fight=(F,o)=>{if(window.__ffill)__ffill.visible=false;const {BB,qa,T,M,g2
   g2.updateWorldMatrix(true,true);
   groundFrame(o,F.pad);
   // 5) 카메라: 첫 장의 가로 위치를 고정하고, 높이·거리·흔들림은 F.cam으로
-  if(!window.__fcam)window.__fcam={tx:o.tx,tz:o.tz};const C=F.cam||{};o.tx=__fcam.tx+(C.sx||0)+(C.bx||0);o.tz=__fcam.tz;o.ty=(C.ty??1.0)+(C.sy||0);o.cy=(C.cy??0.9)+(C.sy||0);o.d=(C.d??4.2)/(C.z||1)};
+  if(!window.__fcam)window.__fcam={tx:o.tx,tz:o.tz};const C=F.cam||{};o.tx=__fcam.tx+(C.sx||0)+(C.bx||0);o.tz=__fcam.tz+(C.bz||0);if(C.ca!==undefined)o.ca=C.ca;o.ty=(C.ty??1.0)+(C.sy||0);o.cy=(C.cy??0.9)+(C.sy||0);o.d=(C.d??4.2)/(C.z||1)};
 // 주먹 확인용 카메라: 주먹 가운데를 보고, 주먹 기준 방향 v=[앞, 손등, 새끼 쪽]에서 d미터 떨어져 찍는다 (fist_test.py)
 window.fview=(o,v,d,side,world,fill)=>{const {BB,T}=__S;side=side||'l';d=d||0.32;const W=n=>{const p=new T.Vector3();BB[n+'_'+side].getWorldPosition(p);return p};
   const w=W('hand'),m=W('middle_01'),fw=m.clone().sub(w).normalize(),sd=W('pinky_01').sub(W('index_01')).normalize();const up=new T.Vector3().crossVectors(sd,fw).multiplyScalar(side=='l'?-1:1).normalize();

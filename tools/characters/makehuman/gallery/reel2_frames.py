@@ -295,8 +295,9 @@ def scene_base10c():  # 10초(2026-12-05 사용자: 후드티 10초): base6c를 
     WV1 = STEP(P(pp=[-0.9, -2.2, 0.1], ln=16, nd=10, py=-26, sd=-10))
     WV2 = STEP(P(pp=[0.0, -2.6, 0.2], ln=20, nd=12, py=-16, sd=0))
     WV3 = STEP(P(pp=[0.9, -2.0, 0.4], ln=12, nd=8, py=-30, sd=10))
-    J, C, HP, H = STEP(JAB), STEP(CROSS), STEP(HOOK_PRE), STEP(HOOK)
-    UP0, UP, BD = STEP(UPPER_PRE), STEP(UPPER), STEP(BODY)
+    Q = DUO_SET.get('pose', {})   # 둘이 나오는 판: 훅·어퍼컷·바디를 상대에게 닿게 더 뻗는 자세로 바꿈
+    J, C, HP, H = STEP(JAB), STEP(CROSS), STEP(HOOK_PRE), STEP(Q.get('HOOK', HOOK))
+    UP0, UP, BD = STEP(UPPER_PRE), STEP(Q.get('UPPER', UPPER)), STEP(Q.get('BODY', BODY))
     YAWK[:] = [(0, 20), (102, 20), (116, -70), (136, -70), (152, 20), (299, 20)]
     k = [(0, G, 'io'), (5, G, 'io'),
          (8, J, 'out'), (10, J, 'lin'), (14, SG, 'io'), (15, SG, 'io'), (17, C, 'out'), (20, C, 'lin'), (27, SG, 'io'), (30, SG, 'io'),
@@ -319,11 +320,17 @@ def scene_duo10():  # 10초, 둘이 나오는 판(2026-12-05 사용자: 케이�
 
 
 def scene_duo17():  # 17초, 둘이 나오는 긴 판(2026-12-05 사용자: 더 길게 해도 됨, 길이는 알아서): duo10의 앞 7초 + 새 콤보(바디·훅, 크로스, 더킹 어퍼컷, 잽잽크로스, 뒷손 훅, 슬립 훅, 페인트 바디·크로스) + 슬립 뒤 스트레이트 한 방
+    DUO_SET['pose'] = Q = dict(
+        # 가슴 기준 좌표라서, 몸통이 돈 만큼 주먹을 가슴의 왼쪽(오른쪽) 앞에 둬야 상대 정면(가운데 선)에 닿는다
+        HOOK=P(pp=[0.0, -1.2, 0.25], py=-50, tw=-8, ln=14, yl=-50, el=0.5, er=0, hy=4, L=dict(c=[3.9, -0.1, 2.5], k=0, w=0, e=[1, 0.25, -0.5], u=[0.3, 1, 0.2], t3=0.14)),
+        UPPER=P(pp=[0.1, -1.4, 0.8], py=-2, tw=0, ln=6, nd=4, er=0.8, R=dict(c=[-0.4, 0.5, 4.0], k=0, e=[-0.5, -1, 0.2], u=[0, 0.3, 1], t3=0.14)),
+        BODY=P(pp=[0.0, -2.7, 0.8], py=-34, tw=-6, ln=14, nd=10, yl=-40, el=0.4, L=dict(c=[2.95, -2.3, 3.5], k=0, e=[1, -0.2, -0.4], u=[0.3, 1, 0.1], t3=0.14)),
+        RH=P(pp=[0.1, -1.25, 0.5], py=16, tw=8, ln=14, yr=-10, er=0.8, hy=-4, R=dict(c=[-1.8, -0.1, 4.2], k=0, e=[-1, 0.25, -0.5], u=[-0.3, 1, 0.2], t3=0.14)))
     k, hits, quiet, n = scene_base10c(); YAWK[:] = []
     k = [x for x in k if x[0] <= 208]; hits = [h for h in hits if h[0] <= 208]; quiet = [q for q in quiet if q[0] < 208]
     G, SG = GUARD, STEP(GUARD); T = 208
     SLIP = STEP(P(pp=[-0.9, -1.2, 0], sd=-12, py=-20, nd=6)); DUCK = STEP(P(pp=[-0.4, -2.5, 0.2], ln=22, nd=14, py=-26, sd=-6)); FEINT = STEP(P(pp=[0.05, -1.1, 0.3], py=-40, ln=18, nd=6))
-    J, C, HP, H, UP0, UP, BD, RH = STEP(JAB), STEP(CROSS), STEP(HOOK_PRE), STEP(HOOK), STEP(UPPER_PRE), STEP(UPPER), STEP(BODY), STEP(REAR_HOOK)
+    J, C, HP, H, UP0, UP, BD, RH = STEP(JAB), STEP(CROSS), STEP(HOOK_PRE), STEP(Q['HOOK']), STEP(UPPER_PRE), STEP(Q['UPPER']), STEP(Q['BODY']), STEP(Q['RH'])
     b = [(4, SG, 'io'), (7, BD, 'out'), (9, BD, 'lin'), (15, SG, 'io'), (17, SG, 'io'), (20, HP, 'io'), (23, H, 'out'), (26, H, 'lin'), (33, SG, 'io'), (36, SG, 'io'),
          (39, C, 'out'), (42, C, 'lin'), (50, SG, 'io'), (56, SG, 'io'),
          (59, DUCK, 'io'), (63, DUCK, 'io'), (66, UP0, 'io'), (70, UP, 'out'), (72, UP, 'lin'), (80, SG, 'io'), (84, SG, 'io'),
@@ -337,6 +344,8 @@ def scene_duo17():  # 17초, 둘이 나오는 긴 판(2026-12-05 사용자: 더 
     quiet += [(212, 260), (265, 292), (295, 326), (329, 342), (349, 374), (381, 416), (423, 450)]
     DUO_SET['kinds'] = 'jab,cross,upper,body,hook,hook,cross,jab,cross,jab,jab,body,hook,cross,upper,jab,jab,cross,rhook,hook,body,cross,big'.split(',')
     DUO_SET['yev'] = [(29, 'j'), (104, 'h'), (262, 'h'), (345, 'j'), (419, 'j')]
+    # 카메라 여러 대(2026-12-05 사용자: 두 사람 얼굴이 번갈아 보이게, 줌했다가 전체로): (시작 장, 카메라). 큰 타격 2~4장 앞에서 자른다
+    DUO_SET['cuts'] = [(0, 'W'), (30, 'YK'), (64, 'KY'), (100, 'W'), (140, 'MY'), (186, 'KY'), (212, 'W'), (262, 'YK'), (292, 'KY'), (326, 'MK'), (345, 'YK'), (376, 'MK'), (416, 'YK'), (434, 'KYC'), (476, 'W')]
     return k, hits, quiet, 510
 
 
@@ -409,6 +418,12 @@ def yuki_rows(hits, kinds, n):
             if k2 not in kw: o[k2] = v
         o['fl'] = [FL[0] * S, -7.07, FL[2] * S + kw.get('dz', 0)]; o['fr'] = [FR[0] * S, -7.07, FR[2] * S + kw.get('dz', 0)]; o.pop('dz', None)
         for a in 'LR': o[a]['c'] = [c * S for c in o[a]['c']]
+        if 'L' not in kw: o['L']['c'] = [1.75, -1.0, 1.7]; o['R']['c'] = [-0.75, -0.9, 1.6]   # 가드를 턱 아래로(케이 주먹이 얼굴에 닿는 것이 보이게)
+        return o
+    OFF = {int(k2): v for k2, v in json.load(open(os.environ['DUO_OFF'])).items()} if os.environ.get('DUO_OFF') else {}   # 맞는 순간 유키 자리 보정(장 번호 → 유키 기준 [왼쪽, 위, 앞], 모델 단위): duo_fit.py가 잰 값
+    def at(pz, off):
+        o = json.loads(json.dumps(pz)); o['pp'] = [o['pp'][0] + off[0], o['pp'][1] + off[1], o['pp'][2] + off[2]]
+        for ft in ('fl', 'fr'): o[ft][0] += off[0]; o[ft][2] += off[2]
         return o
     DROP = dict(L=dict(c=[1.9, -1.6, 1.6]), R=dict(c=[-0.9, -1.4, 1.6]))
     YG = Y()
@@ -423,14 +438,18 @@ def yuki_rows(hits, kinds, n):
     YJ = Y(pp=[0.05, -1.0, 0.45], py=-38, ln=14, L=dict(d=[-0.1, 0.1, 1], r=0.9, k=1, w=0, e=[1, -0.2, 0], u=[0, 1, 0]))
     YH = Y(pp=[-0.1, -1.1, 0.1], py=-58, tw=-10, ln=12, L=dict(c=[0.4, 0.7, 2.6], e=[1, 0.1, -0.3], u=[0, 1, 0.2]))
     ev = sorted([(hf, kd) for (hf, amp), kd in zip(hits, kinds)] + [(f, 'y' + t) for f, t in DUO_SET.get('yev', ((29, 'j'), (104, 'h'), (207, 'j')))])
-    K = [(0, YG, 'io')]
+    hl = [t for t, kd in ev if kd[0] != 'y']; o0 = OFF.get(hl[0], [0, 0, 0]); cur = [o0]
+    K = [(0, at(YG, o0), 'io')]
     def put(t, pose, c):
         while K and K[-1][0] >= t: K.pop()
         K.append((t, pose, c))
     for t, kd in ev:
-        if kd[0] == 'y': Pz = YJ if kd == 'yj' else YH; put(t, YG, 'io'); put(t + 3, Pz, 'out'); put(t + 5, Pz, 'lin'); put(t + 11, YG, 'io')
-        elif kd == 'big': put(t, YG, 'io'); put(t + 2, R[kd], 'out'); put(t + 5, R[kd], 'lin'); put(t + 22, STAG, 'io'); put(n - 1, STAG, 'io')
-        else: put(t, YG, 'io'); put(t + 2, R[kd], 'out'); put(t + 4, R[kd], 'lin'); put(t + 12, YG, 'io')
+        nx = [h for h in hl if h >= t]; off = OFF.get(nx[0], [0, 0, 0]) if nx else cur[0]
+        if off != cur[0] and t - 8 > K[-1][0]: put(t - 8, K[-1][1], 'io')   # 자리 옮기기는 8장에 빠르게(스텝)
+        cur[0] = off
+        if kd[0] == 'y': Pz = YJ if kd == 'yj' else YH; put(t, at(YG, off), 'io'); put(t + 3, at(Pz, off), 'out'); put(t + 5, at(Pz, off), 'lin'); put(t + 11, at(YG, off), 'io')
+        elif kd == 'big': put(t, at(YG, off), 'io'); put(t + 2, at(R[kd], off), 'out'); put(t + 5, at(R[kd], off), 'lin'); put(t + 22, at(STAG, off), 'io'); put(n - 1, at(STAG, off), 'io')
+        else: put(t, at(YG, off), 'io'); put(t + 2, at(R[kd], off), 'out'); put(t + 4, at(R[kd], off), 'lin'); put(t + 12, at(YG, off), 'io')
     if K[-1][0] < n - 1: K.append((n - 1, K[-1][1], 'io'))
     sv = LAG.copy(); LAG[:] = 0; LAG[7] = 0.5; LAG[19:51] = 1.5
     r2 = timeline(K, n); LAG[:] = sv
@@ -442,6 +461,20 @@ def yuki_rows(hits, kinds, n):
         h = max(h, 0.75 if f > hits[-1][0] + 2 else 0)
         faces.append({k2: round(v * h, 3) for k2, v in (('eye-left-closure', 0.95), ('eye-right-closure', 0.95), ('mouth-open', 0.45), ('eyebrows-left-inner-up', 0.8), ('eyebrows-right-inner-up', 0.8), ('mouth-depression', 0.5))} if h > 0.02 else {})
     return r2, faces
+
+
+DUO_CAMS = dict(   # bx·bz: 케이 자리 기준 보는 곳(m), ca: 카메라 방위(도, +면 케이 얼굴 쪽·-면 유키 얼굴 쪽), d: 거리
+    W=dict(ca=0, bx=0.46, bz=0.05, ty=0.98, cy=1.0, d=7.6),        # 전체(옆)
+    KY=dict(ca=-50, bx=0.62, bz=0.08, ty=1.08, cy=1.3, d=4.5),     # 케이 어깨 너머 유키 얼굴
+    KYC=dict(ca=-44, bx=0.84, bz=0.08, ty=1.1, cy=1.3, d=3.7),   # 유키 얼굴 더 가까이(마지막 한 방)
+    YK=dict(ca=50, bx=0.28, bz=0.05, ty=1.12, cy=1.36, d=4.5),      # 유키 어깨 너머 케이 얼굴
+    MK=dict(ca=-28, bx=0.46, bz=0.05, ty=1.1, cy=1.2, d=6.0),      # 중간 거리, 유키 얼굴 쪽
+    MY=dict(ca=28, bx=0.46, bz=0.05, ty=1.1, cy=1.2, d=6.0))       # 중간 거리, 케이 얼굴 쪽
+
+
+def duo_cam(f):   # 그 장의 카메라: 컷 안에서 천천히 6% 밀고 들어간다
+    cuts = DUO_SET['cuts']; i = max(j for j, (t, _) in enumerate(cuts) if t <= f); t0 = cuts[i][0]; t1 = cuts[i + 1][0] if i + 1 < len(cuts) else n
+    c = dict(DUO_CAMS[cuts[i][1]]); c['d'] = c['d'] * (1 - 0.06 * (f - t0) / max(1, t1 - t0)); return c
 
 
 if DUO: rows2, faces2 = yuki_rows(hits, DUO_KINDS, n); YAW = DUO_YAW; CAM = dict(ty=0.98, cy=1.0, d=float(os.environ.get('DUO_D', '6.4')), bx=float(os.environ.get('DUO_BX', '0.36')))
@@ -474,6 +507,7 @@ for f, v in enumerate(rows):
     if RECOIL:
         rl = recoil(f / SUB); v = v.copy(); v[5] += rl[0]; v[8] += rl[1]; v[6] += rl[2]
     F = unflat(v); cam = dict(CAM); f = f / SUB
+    if DUO and DUO_SET.get('cuts') and os.environ.get('DUO_ONECAM') != '1': cam = duo_cam(f)
     if CAMX:
         cam['z'] = 1 + 0.05 * punch_push(f); sec = f / 30
         cam['sx'] = 0.006 * (math.sin(2 * math.pi * sec / 3.7) + 0.5 * math.sin(2 * math.pi * sec / 1.9 + 1)); cam['sy'] = 0.004 * math.sin(2 * math.pi * sec / 4.3 + 2)

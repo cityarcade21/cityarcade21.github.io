@@ -329,3 +329,4 @@
 - 2026-12-05 케이 릴스: 후드티 10초 흰 반바지판 3종 preview_v3/kay_hoodie_white_boxing_10s_*.mp4(사용자 요청), 두 사람 렌더 도구 gallery/duo.js·run.py DUO(유키 영상용, 시안 전)
 - 2026-12-05 케이 릴스: 케이가 유키를 치는 영상 시안(정지 사진 preview_v3/kay_vs_yuki_stills.jpg). reel2_frames.py DUO=1·scene_duo10·yuki_rows, 유키 모델은 origin/claude/yuki의 yuki/draft/p31a.json+그림을 MHDIR/yuki/에 복사. 렌더: DUO=yuki/p31a.json,1.395,0.089,264(run.py), 장면 DUO_YAW=84 DUO_D=7.6 DUO_BX=0.46. 사용자 승인 대기
 - 2026-12-05 케이 릴스: 케이 대 유키 10초 영상 3종 preview_v3/kay_vs_yuki_10s_*.mp4(사용자 승인), 후드티 영상 소리는 A로 선택됨, 17초판(scene_duo17) 렌더 중
+- 2026-12-05 케이 대 유키 17초: 카메라 여러 대(DUO_SET cuts·DUO_CAMS, fight.js cam.bz·ca), 펀치 접촉 보정(gallery/duo_fit.py → DUO_OFF=preview_v3/duo17_off.json, 훅·어퍼컷·바디는 닿는 자세로 따로), 유키 손은 살짝 편 손(duo.js)
