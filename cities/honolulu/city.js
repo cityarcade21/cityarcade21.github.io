@@ -13,7 +13,7 @@ window.CITY={
   bestKey:'honolulu-best',resumeKey:'honolulu-resume',
   goal:20000,
   blurb:'Real streets of Waikiki and Diamond Head, live Honolulu time and weather.',
-  credit:'Map data: © OpenStreetMap contributors (ODbL)',
+  credit:'Map data: © OpenStreetMap contributors (ODbL) · Terrain: Copernicus DEM GLO-30 (ESA)',
   billboards:['ALOHA','SURF','SHAVE ICE','LUAU','POKE','TIKI','HULA','SUNSET'],
   places:['Waikiki Beach','Kapiolani Park','the Ala Wai Canal','Diamond Head','Kapahulu','the zoo gate','the surf rental','the beach park'],
   // 모습(2026-12-05 승인 시안 docs/mockups/honolulu_look.html ① 흰 리조트 거리): 야자수 가로수, 물탱크 없음, 하와이식 영어 가게 이름(실제 상호 없음). 벽 재질은 extras.js

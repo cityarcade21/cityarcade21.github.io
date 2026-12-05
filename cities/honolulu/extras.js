@@ -1,6 +1,7 @@
 /* 호놀룰루 전용 코드 (2026-12-05, 승인 시안 docs/mockups/honolulu_look.html ① 흰 리조트 거리). 엔진이 부르는 자리는 cities/paris/extras.js 설명 참고
    - wallMat: 높이 20m 넘는 건물 = 흰·크림 리조트 호텔(층마다 가로 발코니 줄, 밤엔 창 불빛), 낮은 건물 = 밝은 회벽(크림·흰·모래·연회색). 유리 고층·벽돌 없음
    - init: 모래사장(map.js beach, OSM natural=beach)을 모래색 바닥으로 깔고 파라솔을 꽂는다
+   - 분화구(다이아몬드 헤드): map.js terrain(실제 지형 Copernicus GLO-30 높이 1.5배, tools/honolulu/add_terrain.py). 로포텐 terrainBuild 방식, 멀리 보이게 카메라 far
    - 야자수는 엔진 STY.palms(city.js style.palms), 옥상 물탱크는 STY.tanks:false로 끈다 */
 window.CITY_X=(()=>{
 const CX={};
@@ -28,9 +29,30 @@ const mats=X=>{if(HM)return HM;const THREE=X.THREE;let sd=7;const r=()=>(sd=(sd*
 CX.wallMat=(b,h,X)=>{if(b.lm&&b.lm.shape)return null;const M=mats(X),q=hs(b);
   return h>=20?M.hotel[Math.floor(q*3)]:M.low[Math.floor(q*5)]};
 
+// ---------- 분화구 언덕(다이아몬드 헤드, 2026-12-05 승인 시안 docs/mockups/honolulu_crater.html ②) ----------
+const HZ={c:null,L:null};let TH=null;
+CX.hAt=(x,z)=>{const T=window.CITY_MAP.terrain;if(!TH)return 0;const i=Math.round((x-T.x0)/T.step),j=Math.round((z-T.z0)/T.step);if(i<0||j<0||i>=T.nx||j>=T.nz)return 0;return TH[j*T.nx+i]};   // 시험용: 지형 높이(m), 바다 -3
+function craterBuild(X){const THREE=X.THREE,T=window.CITY_MAP&&window.CITY_MAP.terrain;if(!T)return;
+  const raw=atob(T.h),nx=T.nx,nz=T.nz,H=TH=new Float32Array(nx*nz);for(let i=0;i<nx*nz;i++){const q=raw.charCodeAt(i*2)|raw.charCodeAt(i*2+1)<<8;H[i]=q?(q-1)/4:-3}
+  const pos=new Float32Array(nx*nz*3),col=new Float32Array(nx*nz*3),c=new THREE.Color();
+  const scrub=new THREE.Color(0x6f7d45),dry=new THREE.Color(0x9a8a5c),rock=new THREE.Color(0x7d6a50),dark=new THREE.Color(0x4f5a34);   // 마른 풀·키아웨 덤불 + 갈색 응회암 비탈
+  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const k=j*nx+i,h=H[k];pos[k*3]=T.x0+i*T.step;pos[k*3+1]=h>0?h:h<0?-3:-.3;pos[k*3+2]=T.z0+j*T.step;
+    const hx=H[k+(i<nx-1?1:-1)],hz=H[k+(j<nz-1?nx:-nx)],sl=Math.hypot(hx-h,hz-h)/T.step,n=Math.sin(i*12.9898+j*78.233)*43758.5453%1;
+    c.copy(scrub).lerp(dry,Math.min(1,Math.max(0,h/260)));c.lerp(rock,Math.min(1,Math.max(0,(sl-.45)/.6)));if(sl<.25&&h>40)c.lerp(dark,.35);   // 분화구 바닥은 짙은 덤불
+    c.multiplyScalar(.62*(.9+Math.abs(n)*.18));col[k*3]=c.r;col[k*3+1]=c.g;col[k*3+2]=c.b}
+  const idx=[];for(let j=0;j<nz-1;j++)for(let i=0;i<nx-1;i++){const a=j*nx+i,b=a+1,d=a+nx,e=d+1;if(Math.max(H[a],H[b],H[d],H[e])<=0)continue;idx.push(a,d,b,b,d,e)}   // 평지·바다 칸은 안 그린다(엔진 땅이 있음)
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();
+  const M=new THREE.MeshLambertMaterial({vertexColors:true,fog:false});HZ.c={value:new THREE.Color(0xbfd8ea)};HZ.L={value:3500};
+  M.onBeforeCompile=s=>{s.uniforms.uHaze=HZ.c;s.uniforms.uHazeL=HZ.L;   // 공기 원근(엔진 안개는 수백 m에서 끝나 언덕이 안 보이므로 따로)
+    s.vertexShader='varying float vHz;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvHz=-mvPosition.z;');
+    s.fragmentShader='uniform vec3 uHaze;uniform float uHazeL;varying float vHz;\n'+s.fragmentShader.replace('#include <fog_fragment>','gl_FragColor.rgb=mix(gl_FragColor.rgb,uHaze,clamp(1.0-exp(-vHz/uHazeL),0.0,0.6));\n#include <fog_fragment>')};
+  const m=new THREE.Mesh(g,M);m.frustumCulled=false;m.receiveShadow=true;X.scene.add(m);CX.crater=m;
+  X.camera.far=Math.max(X.camera.far,6000);X.camera.updateProjectionMatrix()}
+CX.env=(k,h)=>{if(HZ.c)HZ.c.value.setHex(k.fog)};
+
 // ---------- 모래사장과 파라솔 ----------
 CX.beachAt=[];   // 시험용: 파라솔 자리
-CX.init=X=>{const THREE=X.THREE,B=(window.CITY_MAP&&window.CITY_MAP.beach)||[];if(!B.length)return;
+CX.init=X=>{craterBuild(X);const THREE=X.THREE,B=(window.CITY_MAP&&window.CITY_MAP.beach)||[];if(!B.length)return;
   const sand=new THREE.MeshLambertMaterial({color:0x9c8458}),g=new THREE.Group();
   const polys=[];
   for(const f of B){const P=[];for(let i=0;i<f.length;i+=2)P.push([f[i]/10,f[i+1]/10]);if(P.length<3)continue;polys.push(P);
