@@ -25,22 +25,22 @@ html,body{height:100%;background:#0e1420;overflow:hidden;font-family:-apple-syst
 #frame{position:absolute;left:38px;right:38px;top:96px;height:600px;background:#1d2f4a;box-shadow:0 10px 30px rgba(0,0,0,.25),inset 0 0 0 6px #24395a;perspective:1000px}
 #inside{position:absolute;left:22px;right:22px;top:22px;bottom:0;background:radial-gradient(ellipse at 50% 35%,#6a4048,#2a1a20 75%)}
 #doorL{position:absolute;left:60px;top:118px;width:270px;height:578px;perspective:717px;transform-origin:135px 304px}
-#door{position:absolute;inset:0;background:linear-gradient(90deg,#f4f1ec,#fbf9f6 50%,#efebe5);box-shadow:inset 0 0 0 1px #ddd6cc;transform-origin:0 50%;backface-visibility:visible;transform-style:preserve-3d}
-.dedge{position:absolute;left:100%;top:0;bottom:0;width:14px;background:linear-gradient(90deg,#d6cec2,#c4baac);transform-origin:0 50%;transform:rotateY(90deg)}
+#door{position:absolute;inset:0;background:linear-gradient(90deg,#3b2418,#4a2e1f 50%,#36211a);box-shadow:inset 0 0 0 1px #2a180f;transform-origin:0 50%;backface-visibility:visible;transform-style:preserve-3d}
+.dedge{position:absolute;left:100%;top:0;bottom:0;width:14px;background:linear-gradient(90deg,#2f1d13,#24150d);transform-origin:0 50%;transform:rotateY(90deg)}
 #dsh{position:absolute;inset:0;background:linear-gradient(90deg,rgba(40,30,20,.15),rgba(20,15,10,.6));opacity:0;pointer-events:none}
 #spill{position:absolute;left:30px;right:30px;top:694px;height:150px;background:radial-gradient(ellipse at 50% 0,rgba(255,196,130,.75),rgba(255,180,110,.25) 45%,transparent 70%);opacity:0;pointer-events:none}
 #door.shake{animation:sh .12s 3}
 @keyframes sh{25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}
-.pnl{position:absolute;left:24px;right:24px;border:3px solid #ddd5ca;box-shadow:inset 0 0 0 2px #fff,0 1px 0 #fff;background:
- linear-gradient(to top right,transparent 49.6%,rgba(0,0,0,.05) 50%,transparent 50.4%),linear-gradient(to top left,transparent 49.6%,rgba(0,0,0,.05) 50%,transparent 50.4%),linear-gradient(160deg,#fbfaf7,#ece7e0)}
+.pnl{position:absolute;left:24px;right:24px;border:3px solid #2e1b11;box-shadow:inset 0 0 0 2px rgba(255,220,180,.10),0 1px 0 rgba(255,220,180,.08);background:
+ linear-gradient(to top right,transparent 49.6%,rgba(0,0,0,.18) 50%,transparent 50.4%),linear-gradient(to top left,transparent 49.6%,rgba(0,0,0,.18) 50%,transparent 50.4%),linear-gradient(160deg,#4e3122,#3a2418)}
 .pnl.a{top:26px;height:250px}.pnl.b{top:300px;bottom:26px}
 .viewer{position:absolute;left:50%;top:150px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:radial-gradient(#222 40%,#c9a35a 45%)}
 .knocker{position:absolute;left:50%;top:205px;margin-left:-16px;width:32px;height:40px;border:4px solid #c49a45;border-radius:50% 50% 45% 45%;border-top-width:6px;transform-origin:50% 0}
 .lever{position:absolute;right:20px;top:300px;transform-origin:calc(100% - 6px) 50%;width:58px;height:12px;border-radius:6px;background:linear-gradient(#f2d68e,#b98a35);box-shadow:0 2px 3px rgba(0,0,0,.25)}
-.num{position:absolute;left:0;right:0;top:345px;text-align:center;font:italic 600 24px/27px Georgia,serif;color:#c09445;text-shadow:0 1px 0 #fff,0 -1px 1px rgba(80,50,10,.4)}
+.num{position:absolute;left:0;right:0;top:345px;text-align:center;font:italic 600 24px/27px Georgia,serif;color:#c09445;text-shadow:0 1px 1px rgba(0,0,0,.7)}
 .rose{position:absolute;right:14px;top:292px;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fbe7ae,#b98a35)}
-#light{position:absolute;left:22px;right:22px;bottom:-4px;height:4px;background:#ffe2a8;box-shadow:0 0 18px 6px rgba(255,210,140,.7);transition:all .4s}
-#corr.dark #light{background:#776a5c;box-shadow:none}
+#light{position:absolute;left:10px;right:10px;bottom:-3px;height:3px;background:#ffd890;box-shadow:0 2px 10px 3px rgba(255,200,110,.95),0 10px 30px 10px rgba(255,180,90,.55);transition:all .25s}
+#corr.dark #light,#light.off{background:#2a2018;box-shadow:none}
 .plate{position:absolute;right:4px;top:330px;width:30px;height:74px;border-radius:15px;background:linear-gradient(#f5efe6,#dcd2c3);box-shadow:0 2px 6px rgba(0,0,0,.2);display:flex;flex-direction:column;align-items:center;padding-top:8px;gap:8px}
 .plate b{font:700 10px Georgia,serif;color:#1d2f4a;letter-spacing:-.3px}
 .plate i{width:8px;height:8px;border-radius:50%;background:#7fd3ff;box-shadow:0 0 6px #7fd3ff;transition:all .4s}
@@ -60,15 +60,15 @@ html,body{height:100%;background:#0e1420;overflow:hidden;font-family:-apple-syst
 .edge{position:absolute;top:0;bottom:0;width:16px;background:#1d2f4a;box-shadow:0 0 0 1px #24395a}
 .edge.l{left:0}.edge.r{right:0}
 /* 단추·안내 */
-#btn{position:absolute;left:50%;transform:translateX(-50%);bottom:40px;width:290px;padding:17px;border-radius:40px;background:rgba(20,30,50,.82);border:1.5px solid #d8b56a;
- color:#f5dfa8;font-size:17px;font-weight:700;text-align:center;letter-spacing:4px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);box-shadow:0 8px 24px rgba(0,0,0,.35);font-family:inherit;cursor:pointer;transition:opacity .3s}
+#btn{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(26px + env(safe-area-inset-bottom,0px));width:290px;padding:17px;border-radius:40px;background:rgba(20,30,50,.82);border:1.5px solid #d8b56a;
+ color:#f5dfa8;font-size:17px;font-weight:700;text-align:center;letter-spacing:4px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);box-shadow:0 8px 24px rgba(0,0,0,.35);font-family:inherit;pointer-events:none;transition:opacity .3s}
 #btn:active{transform:translateX(-50%) scale(.97)}
 #btn.dim{color:#b9a98a;border-color:#6d6150;font-weight:400;letter-spacing:1px;font-size:15px;pointer-events:none}
 #btn.hide,#hint.hide{opacity:0;pointer-events:none}
 #hint{display:none}
 #msg{position:absolute;left:24px;right:24px;bottom:112px;padding:14px;border-radius:18px;background:rgba(20,30,50,.85);text-align:center;color:#f1e6cf;font-size:15px;line-height:1.6;opacity:0;transition:opacity .5s;pointer-events:none}
 #msg small{display:block;color:#b9ab90;font-size:12.5px}
-#sub{position:absolute;left:0;right:0;bottom:0;padding:70px 28px 92px;background:linear-gradient(transparent,rgba(14,8,14,.55) 35%,rgba(14,8,14,.85));text-align:center;font:italic 500 23px/1.4 "Didot","Bodoni 72",Georgia,serif;color:#fff8ec;text-shadow:0 2px 12px rgba(0,0,0,.9),0 0 3px rgba(0,0,0,.8);opacity:0;transform:translateY(8px);transition:opacity .5s,transform .5s;z-index:5;pointer-events:none}
+#sub{position:absolute;left:0;right:0;bottom:0;padding:70px 28px 162px;background:linear-gradient(transparent,rgba(14,8,14,.55) 35%,rgba(14,8,14,.85));text-align:center;font:italic 500 23px/1.4 "Didot","Bodoni 72",Georgia,serif;color:#fff8ec;text-shadow:0 2px 12px rgba(0,0,0,.9),0 0 3px rgba(0,0,0,.8);opacity:0;transform:translateY(8px);transition:opacity .5s,transform .5s;z-index:5;pointer-events:none}
 #sub.on{opacity:1;transform:none}
 #tbc{position:absolute;inset:0;background:#000;color:#d8b56a;display:flex;align-items:center;justify-content:center;font:italic 400 22px Georgia,serif;letter-spacing:3px;opacity:0;pointer-events:none;transition:opacity 1.2s;z-index:7}
 #tbc.on{opacity:1}
@@ -123,7 +123,7 @@ html,body{height:100%;background:#0e1420;overflow:hidden;font-family:-apple-syst
   <div id="shh"></div>
  </div>
  <div id="msg"></div>
- <button id="btn">KNOCK · KNOCK</button>
+ <div id="btn">TAP THE DOOR</div>
  <div id="hint">문을 두드려 보세요</div>
  <div id="sub"></div>
  <div id="tbc">To be continued…</div>
@@ -189,6 +189,11 @@ async function loadKay(){
   const nw=[];for(const m of S.meshes)nw.push(...await build(m,(o.tex||{})[m.name]));
   const hd=new Uint8Array(bodyIdx.length/3);for(let i=0;i<S.hide.length;i+=2)hd.fill(1,S.hide[i],S.hide[i]+S.hide[i+1]);
   const ix=[];for(let f=0;f<hd.length;f++)if(!hd[f])ix.push(bodyIdx[3*f],bodyIdx[3*f+1],bodyIdx[3*f+2]);bodyG.setIndex(ix);
+  // 옷마다 몸 모양(morph: [점 번호, dx,dy,dz, nx,ny,nz]×n, bind 자세 기준). 늘 원래 몸에서 다시 시작
+  {const P=bodyG.attributes.position,N=bodyG.attributes.normal;if(!bodyG.userData.p0){bodyG.userData.p0=P.array.slice();bodyG.userData.n0=N.array.slice()}
+   P.array.set(bodyG.userData.p0);N.array.set(bodyG.userData.n0);const mo=S.morph||[];
+   for(let k=0;k+6<mo.length;k+=7){const i=3*mo[k];P.array[i]+=mo[k+1];P.array[i+1]+=mo[k+2];P.array[i+2]+=mo[k+3];N.array[i]=mo[k+4];N.array[i+1]=mo[k+5];N.array[i+2]=mo[k+6]}
+   P.needsUpdate=N.needsUpdate=true;bodyG.computeBoundingSphere()}
   for(const me of worn){g2.remove(me);me.material.dispose();me.geometry.dispose()}worn=nw;wornId=o.id};
  // 옷 규칙(2026-12-05 사용자): 들어올 때 차려입은 옷 한 벌(밤 11시~새벽 5시엔 처음부터 편한 옷), 문을 3~4번째 열 때 한 번만 편한 옷으로 갈아입고 그 뒤로는 그대로
  const COMFY=new Set(['pajama_01','hoodie_01','tee_01','robe_01']),isComfy=id=>{const o=OL.find(x=>x.id==id);return o&&(o.comfy!=null?o.comfy:COMFY.has(id))};
@@ -211,11 +216,12 @@ async function loadKay(){
   const td=bt('thumb_02_'+s).sub(bh('thumb_02_'+s)).normalize();const pal=bh('middle_01_'+s).sub(bh('hand_'+s)).normalize();const tax=V(0,0,0).crossVectors(td,pal).normalize();
   BB['thumb_01_'+s].quaternion.copy(qa(pal,sg*H.t));BB['thumb_02_'+s].quaternion.copy(qa(tax,H.t*0.6));BB['thumb_03_'+s].quaternion.copy(qa(tax,H.t*0.6))};
  const setPose=P=>{for(const n in BB)BB[n].quaternion.identity();
-  const k=P.knee||0,dx=P.dx||0,ab=Math.atan2(-dx,LEG)/D2R;const kl=k+(P.kneeL||0),kr=k+(P.kneeR||0);
-  const drop=LEG*(1-Math.cos(Math.max(kl,kr)*D2R))*0.5+LEG*(1-Math.cos(Math.min(kl,kr)*D2R))*0.5;
+  const k=P.knee||0,dx=P.dx||0,ab=Math.atan2(-dx,LEG)/D2R;const kl=k+(P.kneeL||0),kr=k+(P.kneeR||0),LG=P.leg||{};
+  const drop=P.lift?LEG*(1-Math.cos((P.lift=='l'?kr:kl)*D2R)):LEG*(1-Math.cos(Math.max(kl,kr)*D2R))*0.5+LEG*(1-Math.cos(Math.min(kl,kr)*D2R))*0.5;   // lift: 그 발을 들고 다른 발로 섬
   BB.pelvis.position.set(pel0.x+dx,pel0.y-drop,pel0.z);BB.pelvis.quaternion.copy(qa(Y,P.hipTwist||0)).multiply(qa(Z,P.hipRoll||0));
   const pinv=BB.pelvis.quaternion.clone().invert();
-  const li=P.legsIn||0;for(const [s,kk] of [['l',kl],['r',kr]]){const ad=(s=='l'?-li:li);BB['thigh_'+s].quaternion.copy(pinv).multiply(qa(Z,ab+ad)).multiply(qa(X,-kk));BB['calf_'+s].quaternion.copy(qa(X,2*kk));BB['foot_'+s].quaternion.copy(qa(X,-kk)).multiply(qa(Z,-ab-ad))}
+  const li=P.legsIn||0;for(const [s,kk] of [['l',kl],['r',kr]]){const ad=(s=='l'?-li:li);const lg=LG[s]||{},hf=lg.hip||0,sd=(s=='l'?-1:1)*(lg.side||0);   // 다리마다: hip 앞으로 들기, side 옆으로 벌리기, yaw 발끝 돌리기, pt 발끝 세우기
+   BB['thigh_'+s].quaternion.copy(pinv).multiply(qa(Y,lg.yaw||0)).multiply(qa(Z,ab+ad+sd)).multiply(qa(X,-kk-hf));BB['calf_'+s].quaternion.copy(qa(X,2*kk));BB['foot_'+s].quaternion.copy(qa(X,-kk+hf+(lg.pt||0))).multiply(qa(Z,-ab-ad-sd))}
   const sp=P.spine||[0,0,0];for(const n of ['spine_01','spine_02','spine_03'])BB[n].quaternion.copy(qa(Y,sp[1]/3)).multiply(qa(Z,sp[2]/3)).multiply(qa(X,sp[0]/3));
   const hd=P.head||[0,0,0];BB.neck_01.quaternion.copy(qa(Y,hd[1]*0.4)).multiply(qa(Z,hd[2]*0.4)).multiply(qa(X,hd[0]*0.4));BB.head.quaternion.copy(qa(Y,hd[1]*0.6)).multiply(qa(Z,hd[2]*0.6)).multiply(qa(X,hd[0]*0.6));
   for(const s of ['l','r']){const a=(P.arms||{})[s]||{};const sg=s=='l'?1:-1;
@@ -229,20 +235,20 @@ async function loadKay(){
   cam.position.set(.55,K.cam.y,K.cam.d);cam.lookAt(.55,K.cam.ly,0);cam.updateMatrixWorld(true);cam.updateProjectionMatrix();
   const ray=(u,v)=>{const sx=195+(60+u-195)*SC,sy=422+(118+v-422)*SC,p=V(sx/W*2-1,1-sy/H*2,.5).unproject(cam),d=p.sub(cam.position),k=(ZD-cam.position.z)/d.z;return cam.position.clone().add(d.multiplyScalar(k))};
   const HX=ray(0,300).x,hinge=new T.Group();hinge.position.set(HX,0,ZD);sc.add(hinge);const P=(u,v)=>{const p=ray(u,v);return V(p.x-HX,p.y,0)};
-  const DW=P(270,300).x,DTOP=P(135,0).y,PX=DW/270;
+  const DW=P(270,300).x,DTOP=P(135,0).y,PX=DW/270;K.jamb={l:HX,r:HX+DW,z:ZD};
   // 앞면 그림: CSS 문과 같은 색·판·문구멍·노커·손잡이 받침(손잡이 막대는 따로 움직여야 해서 따로)
   const [cw,chh]=[1024,2048],dc=document.createElement('canvas');dc.width=cw;dc.height=chh;const x=dc.getContext('2d');x.scale(cw/270,chh/VB);
-  let g=x.createLinearGradient(0,0,270,0);g.addColorStop(0,'#f4f1ec');g.addColorStop(.5,'#fbf9f6');g.addColorStop(1,'#efebe5');x.fillStyle=g;x.fillRect(0,0,270,VB);
-  x.fillStyle='#ddd6cc';x.fillRect(0,0,270,1);x.fillRect(0,0,1,578);x.fillRect(269,0,1,578);
-  for(const [py,phh] of [[26,250],[300,252]]){const px=24,pw=222;x.fillStyle='#fff';x.fillRect(px,py+phh,pw,1);x.fillStyle='#ddd5ca';x.fillRect(px,py,pw,phh);
-   const a=160*D2R,dx=Math.sin(a),dy=-Math.cos(a),L=(Math.abs(pw*dx)+Math.abs(phh*dy))/2,cx=px+pw/2,cy=py+phh/2;g=x.createLinearGradient(cx-dx*L,cy-dy*L,cx+dx*L,cy+dy*L);g.addColorStop(0,'#fbfaf7');g.addColorStop(1,'#ece7e0');
-   x.fillStyle=g;x.fillRect(px+3,py+3,pw-6,phh-6);x.strokeStyle='rgba(0,0,0,.05)';x.lineWidth=1.6;x.beginPath();x.moveTo(px+3,py+3);x.lineTo(px+pw-3,py+phh-3);x.moveTo(px+pw-3,py+3);x.lineTo(px+3,py+phh-3);x.stroke();
-   x.strokeStyle='#fff';x.lineWidth=2;x.strokeRect(px+4,py+4,pw-8,phh-8)}
+  let g=x.createLinearGradient(0,0,270,0);g.addColorStop(0,'#3b2418');g.addColorStop(.5,'#4a2e1f');g.addColorStop(1,'#36211a');x.fillStyle=g;x.fillRect(0,0,270,VB);
+  x.fillStyle='#2a180f';x.fillRect(0,0,270,1);x.fillRect(0,0,1,578);x.fillRect(269,0,1,578);
+  for(const [py,phh] of [[26,250],[300,252]]){const px=24,pw=222;x.fillStyle='rgba(255,220,180,.08)';x.fillRect(px,py+phh,pw,1);x.fillStyle='#2e1b11';x.fillRect(px,py,pw,phh);
+   const a=160*D2R,dx=Math.sin(a),dy=-Math.cos(a),L=(Math.abs(pw*dx)+Math.abs(phh*dy))/2,cx=px+pw/2,cy=py+phh/2;g=x.createLinearGradient(cx-dx*L,cy-dy*L,cx+dx*L,cy+dy*L);g.addColorStop(0,'#4e3122');g.addColorStop(1,'#3a2418');
+   x.fillStyle=g;x.fillRect(px+3,py+3,pw-6,phh-6);x.strokeStyle='rgba(0,0,0,.18)';x.lineWidth=1.6;x.beginPath();x.moveTo(px+3,py+3);x.lineTo(px+pw-3,py+phh-3);x.moveTo(px+pw-3,py+3);x.lineTo(px+3,py+phh-3);x.stroke();
+   x.strokeStyle='rgba(255,220,180,.10)';x.lineWidth=2;x.strokeRect(px+4,py+4,pw-8,phh-8)}
   x.fillStyle='#c9a35a';x.beginPath();x.arc(135,156,6,0,7);x.fill();x.fillStyle='#222';x.beginPath();x.arc(135,156,3.6,0,7);x.fill();
   x.fillStyle='#c49a45';x.beginPath();x.ellipse(135,225,16,20,0,0,7);x.ellipse(135,226,12,15,0,0,7);x.fill('evenodd');
   g=x.createRadialGradient(240.4,300.4,0,240.4,300.4,22);g.addColorStop(0,'#fbe7ae');g.addColorStop(1,'#b98a35');x.fillStyle=g;x.beginPath();x.arc(244,304,12,0,7);x.fill();
-  x.font='italic 600 24px Georgia,serif';x.textAlign='center';x.textBaseline='alphabetic';x.save();x.shadowColor='rgba(80,50,10,.4)';x.shadowBlur=1*cw/270;x.shadowOffsetY=-1*chh/VB;x.fillStyle='#c09445';x.fillText('1009',135,366.5);x.restore();
-  x.fillStyle='#fff';x.fillText('1009',135,367.5);x.fillStyle='#c09445';x.fillText('1009',135,366.5);
+  x.font='italic 600 24px Georgia,serif';x.textAlign='center';x.textBaseline='alphabetic';x.save();x.shadowColor='rgba(0,0,0,.7)';x.shadowBlur=1*cw/270;x.shadowOffsetY=1*chh/VB;x.fillStyle='#c09445';x.fillText('1009',135,366.5);x.restore();
+  x.fillStyle='#c09445';x.fillText('1009',135,366.5);
   const dt=new T.CanvasTexture(dc);dt.encoding=T.sRGBEncoding;dt.anisotropy=8;
   const NU=8,NV=20,pos=[],uv=[],ix=[];for(let j=0;j<=NV;j++)for(let i=0;i<=NU;i++){const u=270*i/NU,v=VB*j/NV,p=P(u,v);pos.push(p.x,Math.max(0,p.y),0);uv.push(i/NU,1-j/NV)}
   for(let j=0;j<NV;j++)for(let i=0;i<NU;i++){const a=j*(NU+1)+i,b=a+1,c=a+NU+1,d=c+1;ix.push(a,c,b,b,c,d)}
@@ -252,7 +258,7 @@ async function loadKay(){
   const sc2=document.createElement('canvas');sc2.width=64;sc2.height=2;const y2=sc2.getContext('2d');g=y2.createLinearGradient(0,0,64,0);g.addColorStop(0,'rgba(40,30,20,.15)');g.addColorStop(1,'rgba(20,15,10,.6)');y2.fillStyle=g;y2.fillRect(0,0,64,2);
   const shade=new T.Mesh(fg,new T.MeshBasicMaterial({map:new T.CanvasTexture(sc2),transparent:true,opacity:0,depthWrite:false}));shade.position.z=.0015;shade.renderOrder=1;hinge.add(shade);
   // 두께(옆면)와 방 쪽 면
-  const eM=new T.MeshBasicMaterial({color:0xcdc4b7}),bM=new T.MeshStandardMaterial({color:0xe9e3da,roughness:.8});
+  const eM=new T.MeshBasicMaterial({color:0x2f1d13}),bM=new T.MeshStandardMaterial({color:0x3e271a,roughness:.8});
   const body=new T.Mesh(new T.BoxGeometry(DW-.008,DTOP-.004,TH),[eM,eM,eM,eM,bM,bM]);body.position.set(DW/2,DTOP/2,-TH/2-.002);hinge.add(body);
   // 손잡이: 복도 쪽(그림과 같은 납작한 금색 막대, 받침 가운데를 축으로 돈다)과 방 쪽(K가 잡는 것)
   const lc=document.createElement('canvas');lc.width=116;lc.height=24;const lx=lc.getContext('2d');g=lx.createLinearGradient(0,0,0,24);g.addColorStop(0,'#f2d68e');g.addColorStop(1,'#b98a35');lx.fillStyle=g;
@@ -270,33 +276,36 @@ async function loadKay(){
   // 팔 IK: 어깨에서 목표점까지 두 뼈(위팔·아래팔)를 굽혀 손목을 목표에 댄다. w: 0(평소 자세)~1(완전히 잡음)
   const REFU={},REFL={};for(const s of ['l','r']){const sg=s=='l'?1:-1;REFU[s]=qa(Y,-sg*KR.fwd).multiply(qa(Z,sg*KR.raise));REFL[s]=qa(ELB[s],KR.elbow-39)}
   const L1=len('upperarm_l')*.1,L2=len('lowerarm_l')*.1,GRIP={f:[58,62,64,66],t:26},REST={f:[4,10,18,28],t:50};
-  K.ik=(s,target,w)=>{const up=BB['upperarm_'+s],lo=BB['lowerarm_'+s];g2.updateWorldMatrix(true,true);
+  K.ik=(s,target,w,keep,pl)=>{const up=BB['upperarm_'+s],lo=BB['lowerarm_'+s];g2.updateWorldMatrix(true,true);
    const S=up.getWorldPosition(V(0,0,0)),tv=target.clone().sub(S),dn=tv.clone().normalize(),d=Math.min(Math.max(tv.length()-.075,.14),L1+L2-.004);
-   const a=(L1*L1-L2*L2+d*d)/(2*d),h=Math.sqrt(Math.max(0,L1*L1-a*a)),pole=V(s=='l'?.5:-.5,-1,-.35);pole.sub(dn.clone().multiplyScalar(pole.dot(dn))).normalize();
+   const a=(L1*L1-L2*L2+d*d)/(2*d),h=Math.sqrt(Math.max(0,L1*L1-a*a)),pole=pl?pl.clone().applyQuaternion(g2.quaternion):V(s=='l'?.5:-.5,-1,-.35);pole.sub(dn.clone().multiplyScalar(pole.dot(dn))).normalize();
    const E=S.clone().add(dn.clone().multiplyScalar(a)).add(pole.multiplyScalar(h)),Wp=S.clone().add(dn.clone().multiplyScalar(d)),d1=E.clone().sub(S).normalize(),d2=Wp.clone().sub(E).normalize();
    const pq=up.parent.getWorldQuaternion(new Q4()),ref=pq.clone().multiply(REFU[s]),qU=new Q4().setFromUnitVectors(U[s].clone().applyQuaternion(ref).normalize(),d1).multiply(ref);
    const refL=qU.clone().multiply(REFL[s]),qL=new Q4().setFromUnitVectors(FA[s].clone().applyQuaternion(refL).normalize(),d2).multiply(refL);
    up.quaternion.slerp(pq.invert().multiply(qU),w);lo.quaternion.slerp(qU.clone().invert().multiply(qL),w);
-   hand(s,{f:REST.f.map((v,i)=>lerp(v,GRIP.f[i],w)),t:lerp(REST.t,GRIP.t,w)})}}
+   if(!keep)hand(s,{f:REST.f.map((v,i)=>lerp(v,GRIP.f[i],w)),t:lerp(REST.t,GRIP.t,w)})}}
  let last=0,t0=performance.now();
  const frame=now=>{if(!K.run)return;requestAnimationFrame(frame);if(now-last<16)return;last=now;const t=(now-t0)/1000;
   const br=Math.sin(t*1.7),sw=Math.sin(t*0.45),tk=K.talk>now?Math.sin(t*7)*1.2:0;
-  setPose({legsIn:5,kneeR:12+sw*2,hipRoll:-5+sw*1.5,dx:-0.03,spine:[br*1.1,4+sw*2+(K.hy||0)*0.45,2],head:[4+tk+Math.sin(t*0.7)*1.5,8+Math.sin(t*0.37)*2+(K.hy||0),3+Math.sin(t*0.29)*2],
-   arms:{l:{raise:-32+br*0.8,fwd:6,elbow:20},r:{raise:-32+br*0.8,fwd:6,elbow:20}}});g2.position.x=0.55+(K.ox||0);g2.position.z=K.oz||0;if(K.reach>0&&K.grip)K.ik(K.grip.s,K.door.grip(K.grip.k),K.reach);g2.updateWorldMatrix(true,true);cam.position.set(0.55,K.cam.y,K.cam.d);cam.lookAt(0.55,K.cam.ly,0);r.render(sc,cam)};
+  const P={legsIn:11,kneeR:12+sw*2,hipRoll:-5+sw*1.5,dx:-0.03,spine:[br*1.1,4+sw*2+(K.hy||0)*0.45,2],head:[4+tk+Math.sin(t*0.7)*1.5,8+Math.sin(t*0.37)*2+(K.hy||0),3+Math.sin(t*0.29)*2],
+   arms:{l:{raise:-32+br*0.8,fwd:6,elbow:20},r:{raise:-32+br*0.8,fwd:6,elbow:20}}};if(K.pose)K.pose(P,now,t);setPose(P);g2.position.x=0.55+(K.ox||0)+(K.gx||0);g2.position.z=(K.oz||0)+(K.gz||0);if(K.reach>0&&K.grip)K.ik(K.grip.s,K.door.grip(K.grip.k),K.reach);if(K.post)K.post(now,t);g2.updateWorldMatrix(true,true);cam.position.set(0.55,K.cam.y,K.cam.d);cam.lookAt(0.55,K.cam.ly,0);r.render(sc,cam)};
  K.draw=()=>{const was=K.run;K.run=true;last=0;frame(performance.now());K.run=was};   // 지금 바로 한 장 그리기(CSS 문을 3D 문으로 바꾸는 순간에 씀)
  K.start=()=>{if(K.run)return;K.run=true;requestAnimationFrame(frame)};K.stop=()=>{K.run=false};
+ K.BB=BB;K.T=T;K.pt=(n,o)=>{g2.updateWorldMatrix(true,true);return BB[n].getWorldPosition(V(0,0,0)).add(V(...o).applyQuaternion(g2.quaternion))};   // 뼈 위치 + 몸 기준 오프셋(m, x=K의 왼쪽 y=위 z=앞)
+ K.V=V;
  K.ok=true;if(/[?&]dbg/.test(location.search))window.K=K;
 }
 const kayReady=loadKay().catch(e=>{console.warn('K 3D 실패, 사진으로',e)});
 
 // ---- 대사 (영어 자막 + Bella 음성 room1009/voice/<종류>_<번호>.mp3, 원본 lines_v2.json)
 const SPIN=["How do I look?","Well? Say something.","New dress. Like it?","Take a good look. Then leave.","Don't stare too long, darling."];
-const LINES={"word": ["Mm. Look who's here.", "You again... I'm not complaining.", "Took you long enough.", "Like what you see?", "Shh. Not so loud, gorgeous.", "I was just thinking about you.", "Bad timing. Good face, though.", "Don't look at me like that. I might say yes.", "Not tonight, darling.", "You're cute when you're nervous.", "Mm... maybe tomorrow. Maybe.", "Careful. I bite.", "Sweet dreams. Dream of me.", "That's it? You just came to look?", "You smell like trouble. I like trouble."], "come": ["Come in. Quickly.", "Well? Don't just stand there.", "Come in... before I change my mind.", "Just this once. Shoes off.", "Door's open. Your move."], "snap": ["Get lost, gorgeous.", "Ugh. You again?", "Seriously? It's two a.m.", "Not in this lifetime.", "Wrong door, sweetheart.", "Damn it. I was in the bath.", "Go to hell. Nicely.", "Who the hell knocks like that?", "What the hell do you want?", "Knock one more time. I dare you."]};
+const LINES={"word": ["Mm. Look who's here.", "You again... I'm not complaining.", "Took you long enough.", "Like what you see?", "Shh. Not so loud, gorgeous.", "I was just thinking about you.", "Bad timing. Good face, though.", "Don't look at me like that. I might say yes.", "Not tonight, darling.", "You're cute when you're nervous.", "Mm... maybe tomorrow. Maybe.", "Careful. I bite.", "Sweet dreams. Dream of me.", "That's it? You just came to look?", "You smell like trouble. I like trouble.", "I just got out of the shower. Bad timing... or perfect timing?", "My bed's too big for one person. Just saying.", "Your eyes keep dropping. Up here, darling... or don't.", "I'm not wearing much under this. Don't get ideas.", "You smell like trouble. My favorite kind.", "Do you always look at women like that, or am I special?", "I was lying in bed thinking about someone. Hm. Close enough.", "One more knock and I'll have to punish you.", "You can look. Touching costs extra.", "Is that a room key in your pocket, or are you just happy to see me?"], "come": ["Come in. Quickly.", "Well? Don't just stand there.", "Come in... before I change my mind.", "Just this once. Shoes off.", "Door's open. Your move."], "snap": ["Get lost, gorgeous.", "Ugh. You again?", "Seriously? It's two a.m.", "Not in this lifetime.", "Wrong door, sweetheart.", "Damn it. I was in the bath.", "Go to hell. Nicely.", "Who the hell knocks like that?", "What the hell do you want?", "Knock one more time. I dare you."], "fortune": ["The person you meet tomorrow is going to help you a lot. Be nice.", "Money's coming your way. Soon. Don't spend it on someone else.", "Tomorrow, the third woman you talk to... be careful with her.", "Next week, avoid a fight with anyone. No matter what.", "Someone's been thinking about you all day. Not me. Well... not only me.", "Don't sign anything on Thursday.", "An old friend will call you soon. Pick up.", "You're about to lose something small. Let it go. Something better's coming.", "Wear something blue tomorrow. Trust me.", "Your luck turns at midnight. Don't waste it on sleep.", "Next time you hear your name in a crowd, turn around slowly.", "Somebody owes you money. They're about to remember.", "This week, say yes to the first invitation you get.", "Be careful on the stairs this weekend. I'm serious.", "You'll come back here again. You always do.", "Check your left pocket tomorrow morning. You'll thank me.", "The next call from an unknown number? Answer it.", "Someone close to you is hiding good news. Let them tell you first.", "Don't lend money this month. Not even to family.", "You'll get a second chance at something you gave up. Take it.", "Tomorrow, take a different road home.", "A woman in red will remember your name. Be kind to her.", "Something you lost last year is closer than you think.", "Before Friday, you'll laugh harder than you have in months.", "Don't make big decisions after midnight. Except this one.", "Someone's jealous of you. Smile at them anyway.", "The number seven will follow you this week. Pay attention.", "You're going to meet someone in an elevator. Say hello.", "Your next trip will change your mind about something important.", "Keep a little cash on you tomorrow. You'll need it."]};
 const NOANS={pretend:[["The light under the door just went out.","Was that a giggle?"],["Footsteps inside. Then nothing.","Someone's pretending not to be home."],["The music inside suddenly gets quieter.","Not tonight, apparently."],["Silence.","A hint of perfume slips under the door."]],
  away:[["The lights are off.","A little card hangs on the handle: \u201cOut for a bit. K\u201d"],["Nobody's home.","Only the moon at the end of the hall."],["Your knock echoes down the empty hall.","She's really out tonight."]]};
 LINES.spin=SPIN;
-const W8=[['word',.45],['spin',.15],['snap',.20],['silent',.15],['come',.05]];
-const roll=()=>{if(/[?&]spin/.test(location.search))return 'spin';if(K.justChanged&&Math.random()<.5)return 'spin';   // 막 갈아입었으면 반은 보여 줌
+const AND=["Oh, and...", "One more thing...", "By the way..."];   // 두 마디 이을 때 사이에 하는 말(voice/and_N.mp3)
+const W8=[['word',.40],['fortune',.20],['spin',.12],['snap',.13],['silent',.10],['come',.05]];   // 2026-12-05 미래 암시(fortune) 추가
+const roll=()=>{if(/[?&]spin/.test(location.search))return 'spin';{const m=location.search.match(/[?&]kind=(\w+)/);if(m&&LINES[m[1]]||m&&m[1]=='silent')return m[1]}if(K.justChanged&&Math.random()<.5)return 'spin';   // 막 갈아입었으면 반은 보여 줌
 let x=Math.random();for(const [k,w] of W8){if((x-=w)<0)return k}return 'word'};
 const buf=async(url)=>{const a=ac();if(!a)return null;try{const r=await fetch(url);return await a.decodeAudioData(await r.arrayBuffer())}catch(e){return null}};
 const playBuf=b=>{const a=ac();if(!a||!b)return;const s=a.createBufferSource();s.buffer=b;const g=a.createGain();g.gain.value=1;s.connect(g).connect(a.destination);s.start()};
@@ -313,7 +322,7 @@ const setLever=deg=>{lever.style.transform='rotate('+(-deg)+'deg)';if(K.door)K.d
 // 줌(2026-12-05 사용자): 문 전체가 보이는 1.44배로 시작 → 문이 열리면 천천히 2.5배까지 다가감 → 닫히면 다시 물러남.
 // CSS 복도·문은 배율만큼 키우고, 3D 카메라는 같은 시선(문 가운데를 향한 직선) 위에서 앞뒤로만 움직여 둘이 어긋나지 않게 한다.
 // 3D 문 평면(z=.4)이 CSS 문과 같은 크기로 보이려면 카메라 거리 d = .4 + 2.2×2.77/배율
-const camAt=d=>({d,y:1.22+d*0.2/2.6,ly:1.22}),Z0=1.44,Z1=2.5,dOf=z=>.4+2.2*(7.2/2.6)/z,NEAR=camAt(dOf(Z1));
+const camAt=d=>({d,y:1.22+d*0.2/2.6,ly:1.22}),Z0=1.15,Z1=2.5,dOf=z=>.4+2.2*(7.2/2.6)/z,NEAR=camAt(dOf(Z1));
 const setDolly=t=>{const z=lerp(Z0,Z1,t);if(K.cam)Object.assign(K.cam,camAt(dOf(z)));
  const sc2=z;corr.style.transform=doorL.style.transform='scale('+sc2+')';$('kimg').style.transform='scale('+(0.38+0.62*t)+')'};
 const noise=(dur,type,freq,gain,t0,q)=>{const a=ac();if(!a)return;const t=a.currentTime+(t0||0),n=a.createBufferSource(),b=a.createBuffer(1,a.sampleRate*dur,a.sampleRate),d=b.getChannelData(0);
@@ -324,6 +333,8 @@ const brass=()=>{tone(160,80,.14,.7);noise(.05,'lowpass',1200,.5);tone(1480,1460
 const latch=()=>{noise(.02,'bandpass',3800,.9,0,4);noise(.025,'bandpass',2600,.7,.07,4)};
 const thud=()=>{tone(95,45,.3,.9);noise(.12,'lowpass',500,.8);latch()};
 const slamSnd=()=>{tone(80,35,.45,1);noise(.25,'lowpass',700,1.2);noise(.06,'bandpass',2200,.5,.02,2)};
+const steps=async n=>{for(let i=0;i<n;i++){const v=.2+.8*(i+1)/n;noise(.09,'lowpass',260,v);tone(90,55,.08,v*.5);await wait(R(430,520))}};   // 문 안쪽에서 다가오는 발소리(먹먹하게)
+const flick=()=>{noise(.02,'highpass',2500,.25);tone(1800,1200,.02,.05)};   // 스위치 딸깍
 const jolt=(px)=>{corr.style.translate='0 '+px+'px';doorL.style.translate='0 '+px+'px';setTimeout(()=>{corr.style.translate=doorL.style.translate=''},45)};
 async function knock(){for(let i=0;i<3;i++){await anim(120,E.out,t=>kn.style.transform='rotateX('+(-55*t)+'deg)');await anim(50,E.in,t=>kn.style.transform='rotateX('+(-55*(1-t))+'deg)');
  brass();jolt(1);await wait(i<2?150+Math.random()*70:0)}}
@@ -341,59 +352,181 @@ async function openDoor(){setDolly(0);setDoor(0);K.grip={s:'r',k:'lever'};kayAt(
  const T=1500*sp;
  anim(320,E.io,t=>setLever(30*(1-t)));   // 당기기 시작하며 손잡이 놓음
  setTimeout(()=>anim(T*.6,bez(.3,0,.3,1),t=>{kayAt(1-t);bob(t)}),T*.5);
- const zoomP=wait(T*.45).then(()=>anim(2600,bez(.45,0,.25,1),setDolly));   // 문이 열리는 동안 천천히 Kay 쪽으로 다가감   // 문이 70도쯤 지나간 뒤(3D 문에 몸이 닿지 않게) 손을 놓고 가운데로 한 걸음
+ const zoomP=wait(T*.45).then(()=>anim(5200,bez(.2,.2,.45,1),setDolly));   // 문이 열리는 동안 천천히 Kay 쪽으로 다가감   // 문이 70도쯤 지나간 뒤(3D 문에 몸이 닿지 않게) 손을 놓고 가운데로 한 걸음
  await anim(T,bez(.3,0,.12,1),t=>setDoor(c+(A+3-c)*t));   // 확 당기고 길게 느려짐
  await anim(420,E.io,t=>setDoor(A+3-3*t));   // 끝에서 살짝 되돌아와 섬
- await wait(T*.1);kayAt(0);bob(0);await zoomP;corr.style.visibility=doorL.style.visibility='hidden'}
-async function closeDoor(hard){corr.style.visibility='';if(!K.door)doorL.style.visibility='';const A=doorA;K.grip={s:'r',k:'edge'};
+ await wait(T*.1);kayAt(0);bob(0);   // 줌이 끝나기를 기다리지 않고 바로 말을 시작(2026-12-05 사용자). 카메라를 움직이는 곳(spin·closeDoor)은 K.zoomP를 먼저 기다림
+ K.zoomP=zoomP.then(()=>{corr.style.visibility=doorL.style.visibility='hidden'})}
+async function closeDoor(hard){await K.zoomP;corr.style.visibility='';if(!K.door)doorL.style.visibility='';const A=doorA;K.grip={s:'r',k:'edge'};
+ const zo=anim(hard?900:1600,E.io,t=>setDolly(1-t));   // 닫히는 동안 함께 물러남(2026-12-05 사용자: 닫힌 뒤가 아니라 동시에)
  if(hard){await anim(260,E.io,t=>kayAt(t,1));await anim(330,E.in,t=>setDoor(A*(1-t)));setDoor(0);slamSnd();jolt(3);setTimeout(()=>jolt(-2),60)}
  else{anim(650,bez(.3,0,.3,1),t=>{kayAt(t,1);bob(t)});await wait(300);   // 한 걸음 물러서며 문 모서리를 잡고, 걸음이 끝나기 전에 문이 따라 움직이기 시작한다(동작이 둘로 끊기지 않게)
   const sp=R(.9,1.1);await anim(950*sp,bez(.35,0,.55,1),t=>setDoor(A-(A-6)*t));   // 밀어서 닫다가
   await anim(140,E.in,t=>setDoor(6*(1-t)));setDoor(0);thud();   // 마지막에 딸깍 맞물림
   anim(240,t=>t,t=>setLever(9*Math.sin(Math.PI*t)))}
- doorL.style.visibility='';await wait(250);kayAt(0);bob(0);await anim(1500,E.io,t=>setDolly(1-t));   // 닫힌 뒤 천천히 물러나 문 전체가 보이게
+ await zo;doorL.style.visibility='';kayAt(0);bob(0);
 if(K.door){K.door.show(false);kglow.style.opacity=''}if(K.stop)K.stop()}
 const MID={d:4.7,y:1.0,ly:0.86};const HY=+((location.search.match(/hy=(-?\d+)/)||[])[1]||-70);
 const camTo=(A,B,t)=>{if(K.cam){K.cam.d=lerp(A.d,B.d,t);K.cam.y=lerp(A.y,B.y,t);K.cam.ly=lerp(A.ly,B.ly,t)}};
+// ---- 몸짓 층(2026-12-05 모션): frame()이 만든 서 있는 자세 위에 덧씌운다. pose(P,w)는 뼈 값, post(w)는 팔 IK(손가락 값은 안 건드림)
+const LAY=new Set();
+K.pose=(P,now,t)=>{for(const L of LAY)if(L.pose)L.pose(P,L.w,now,t)};
+K.post=(now,t)=>{for(const L of LAY)if(L.post)L.post(L.w,now,t)};
+const mixP=(P,G,w)=>{for(const k in G){const g=G[k];if(typeof g=='number')P[k]=lerp(P[k]||0,g,w);else if(Array.isArray(g))P[k]=g.map((v,i)=>lerp((P[k]||[])[i]||0,v,w));else if(typeof g=='string'){if(w>.5)P[k]=g}else{P[k]=Object.assign({},P[k]);mixP(P[k],g,w)}}};
+const addP=(P,G,w)=>{for(const k in G){const g=G[k];if(typeof g=='number')P[k]=(P[k]||0)+g*w;else if(Array.isArray(g))P[k]=g.map((v,i)=>((P[k]||[])[i]||0)+v*w);else{P[k]=Object.assign({},P[k]);addP(P[k],g,w)}}};
+const lay=o=>{o.w=o.w??0;LAY.add(o);return o};
+const fin=(L,ms=450,e=E.io)=>anim(ms,e,t=>L.w=t);
+const fout=(L,ms=450)=>{if(!LAY.has(L))return Promise.resolve();const w0=L.w;return anim(ms,E.io,t=>L.w=w0*(1-t)).then(()=>LAY.delete(L))};
+const clearLay=ms=>Promise.all([...LAY].map(L=>fout(L,ms)));
+const IK=(s,b,o,pl,w)=>{if(w>0.001)K.ik(s,K.pt(b,o),w,1,K.V(...pl))};
+const HAND={hipL:['l','pelvis',[.19,.03,0],[1,-.2,-.6]],hipR:['r','pelvis',[-.19,.03,0],[-1,-.2,-.6]],
+ crossR:['r','spine_03',[.13,-.2,.13],[-1,-.6,.2]],crossL:['l','spine_03',[-.12,-.16,.16],[1,-.6,.2]],
+ hairR:['r','head',[-.09,.07,.03],[-1,-.3,.4]]};
+const hold=(...ks)=>lay({post:w=>{for(const k of ks){const h=HAND[k];IK(h[0],h[1],h[2],h[3],w)}}});
+const sstep=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+// 발을 번갈아 옮기며 from→to(라디안)로 돈다. 어깨가 먼저, 엉덩이가 뒤따르고, 팔이 살짝 뜬다(빠를수록)
+// 걸음 종류(2026-12-05 시안 10종, ?step=1~10): n 걸음 수, kn 무릎, ht 뒤꿈치, sw 몸무게 옮김, rl 엉덩이 기울기, ez 회전 속도 곡선,
+//  bob 걸음마다 들썩임, x 발 교차, pad 한 발 축(다른 발로 밀기), toe 두 발 다 뒤꿈치 듦
+const TWOSTEP=u=>u<.5?.5*E.io(2*u):.5+.5*E.io(2*u-1);
+const STEPS=[null,
+ {n:10,kn:11,ht:14,sw:.02,rl:2.5},                        // 1 작은 걸음(지금)
+ {n:6,kn:16,ht:16,sw:.03,rl:3.5},                         // 2 여섯 걸음, 리듬
+ {n:12,kn:6,ht:8,sw:.01,rl:1.5,toe:18},                   // 3 발끝으로 종종
+ {n:6,kn:12,ht:14,sw:.035,rl:4,x:7},                      // 4 모델처럼 발 교차
+ {n:6,kn:12,ht:12,sw:.05,rl:8},                           // 5 엉덩이 흔들며
+ {n:5,kn:14,ht:18,sw:.015,rl:2,pad:1},                    // 6 한 발 축, 다른 발로 밀기
+ {n:8,kn:11,ht:14,sw:.02,rl:2.5,ez:TWOSTEP},              // 7 반 바퀴씩 두 번
+ {n:8,kn:11,ht:14,sw:.02,rl:2.5,ez:E.out},                // 8 빠르게 돌고 천천히 멈춤
+ {n:8,kn:11,ht:14,sw:.02,rl:2.5,ez:E.in2},                // 9 천천히 시작해 빨라짐
+ {n:8,kn:16,ht:10,sw:.015,rl:2,bob:.012}];                // 10 통통 튀듯
+const stepOpt=()=>STEPS[+((location.search.match(/[?&]step=(\d+)/)||[])[1]||1)]||STEPS[1];
+async function turnWalk(from,to,ms,n,o){if(!K.g)return;o=Object.assign({},STEPS[1],o||{});if(o.n&&!n)n=o.n;n=n||o.n;
+ const dir=Math.sign(to-from)||1,f0=dir>0?'l':'r',N=n+1,DG2=180/Math.PI,ez=o.ez||E.io;
+ // 딛은 발은 바닥에 그대로 두고(몸이 도는 만큼 다리를 반대로 비틂) 다른 발만 뒤꿈치를 살짝 들어 따라옴. 마지막 한 걸음은 발만 모음
+ const rot=u=>from+(to-from)*ez(Math.min(1,u*N/n));let lastK=-1;
+ const st={u:0};const L=lay({w:1,pose:(P,w)=>{const u=st.u,k=Math.min(N-1,Math.floor(u*N)),f=u*N-k,s=Math.sin(Math.PI*f);
+   if(k!=lastK){lastK=k;if(K.onStep)K.onStep(k)}
+   const li=o.pad?(f0=='l'?'r':'l'):(k%2==0)?f0:(f0=='l'?'r':'l'),sl=li=='l'?'r':'l',sg=li=='l'?-1:1,
+   r0=rot(k/N),rp=k>0?rot((k-1)/N):r0,v=Math.min(1.6,Math.abs(rot(Math.min(1,u+.01))-rot(Math.max(0,u-.01)))/.02/Math.abs(to-from));
+   const yS=o.pad?0:-(rot(u)-r0)*DG2,yM=o.pad?0:-(r0-rp)*DG2*(1-E.io(f));
+   const LK=li=='l'?'kneeL':'kneeR',SK=li=='l'?'kneeR':'kneeL',sx=(o.x||0)*s;
+   mixP(P,{knee:0,[SK]:5+(o.toe?6:0),[LK]:5+o.kn*s,dx:o.sw*sg*s,hipRoll:-sg*o.rl*s,
+    leg:{[li]:{yaw:yM,hip:2*s+sx*.5,side:-sx,pt:-o.ht*s-(o.toe||0)},[sl]:{yaw:yS,pt:-(o.toe||0)}},arms:{l:{raise:-32+v*6},r:{raise:-32+v*6}}},w);
+   if(s>.3)P.lift=li;addP(P,{spine:[0,dir*v*6,0],head:[0,dir*v*7,0]},w)}});
+ await anim(ms*N/n,t=>t,u=>{st.u=u;K.g.rotation.y=rot(u);if(o.bob)K.g.position.y=K.g.userData.y0+o.bob*Math.abs(Math.sin(Math.PI*u*N))});LAY.delete(L);K.g.rotation.y=to;K.g.position.y=K.g.userData.y0}
+// 다리 모으고 우아하게 돌기(2026-12-05 시안 5종, ?elg=1~5). 두 발을 붙인 채 발 앞꿈치로 돈다
+//  toe 뒤꿈치 듦, plie 무릎 굽혔다 폄, arm 팔 벌림(포르 드 브라), lag 고개가 늦게 따라와 정면에서 먼저 돎, sk S자(어깨 먼저), hand 한 손 자세, ez 속도 곡선, end 끝 포즈
+const ELEG=[null,
+ {ms:2700,toe:10,arm:22,lag:0,sk:6},                       // 1 발끝 들고 두 팔을 천천히 벌렸다 모음
+ {ms:2700,toe:6,plie:14,arm:8,sk:5},                       // 2 무릎을 살짝 굽혔다 펴며 솟듯이
+ {ms:2600,toe:8,lag:1,sk:8,hand:'hipL'},                   // 3 한 손 허리, 고개는 끝까지 정면을 보다 휙
+ {ms:2700,toe:8,sk:16,hand:'hairR'},                      // 4 머리를 쓸어 넘기며 S자로
+ {ms:2500,toe:7,arm:10,sk:6,ez:E.out,end:1}];              // 5 부드럽게 돌고 한 발 끝을 앞으로 뻗어 멈춤
+async function turnElegant(from,to,o){if(!K.g)return;const dir=Math.sign(to-from)||1,ez=o.ez||E.io,TAU=to-from,DG2=180/Math.PI,st={u:0};
+ // 발은 모은 채 제자리에서 잔걸음(n번): 딛은 발은 바닥에 두고 다른 발만 뒤꿈치를 들어 따라옴. 몸은 좌우로 흔들지 않음. 마지막 한 걸음은 발만 모음
+ const n=o.n||Math.max(1,Math.round(4*Math.abs(TAU)/(2*Math.PI))),N=n+1,f0=dir>0?'l':'r',kn=o.kn==null?13:o.kn,ht=o.ht==null?4:o.ht,pv=1-(o.piv==null?.4:o.piv);   // piv: 딛은 발도 앞꿈치로 조금 따라 돎(큰 걸음에서 다리가 너무 비틀리지 않게)
+ let lastK=-1;
+ const rot=u=>from+TAU*ez(Math.min(1,u*N/n));
+ const L=lay({w:1,pose:(P,w)=>{const u=st.u,ur=Math.min(1,u*N/n),b=Math.sin(Math.PI*ur),v=Math.min(1.6,Math.abs(rot(Math.min(1,u+.01))-rot(Math.max(0,u-.01)))/.02/Math.abs(TAU));
+   const up=sstep(u/.15)*sstep((1-u)/.15),k=Math.min(N-1,Math.floor(u*N)),f=u*N-k,last=k==N-1,s=last?0:Math.sin(Math.PI*f);   // 다 돈 뒤 마지막에는 발을 들지 않고 바닥에서 돌려 모음
+   if(k!=lastK){lastK=k;if(K.onStep&&!last)K.onStep(k)}
+   const li=(k%2==0)?f0:(f0=='l'?'r':'l'),sl=li=='l'?'r':'l',r0=rot(k/N),rp=k>0?rot((k-1)/N):r0,yS=-(rot(u)-r0)*DG2*pv,yM=-(r0-rp)*DG2*pv*(1-E.io(f));
+   const LK=li=='l'?'kneeL':'kneeR',SK=li=='l'?'kneeR':'kneeL',toe=0*up,pl=(o.plie||0)*Math.sin(Math.PI*Math.min(1,ur*1.6));
+   mixP(P,{legsIn:7,knee:pl,[SK]:1,[LK]:1+kn*s,dx:0,hipRoll:0,leg:{[li]:{yaw:yM,hip:1.5*s,pt:-ht*s-toe},[sl]:{yaw:yS,pt:-toe}},
+    arms:{l:{raise:-32+(o.arm||0)*b+v*3,fwd:6+(o.arm||0)*.4*b},r:{raise:-32+(o.arm||0)*b+v*3,fwd:6+(o.arm||0)*.4*b}}},w);
+   if(s>.3)P.lift=li;
+   let hy=dir*v*(o.sk||0)*.8;if(o.lag){const a=(rot(u)-from)*DG2;hy=a<200?-a*.55:-(360-a)*.55*(a<330?1:0)}
+   addP(P,{spine:[0,dir*v*(o.sk||0),0],hipTwist:-dir*v*(o.sk||0)*.4,head:[-2*b,hy,(o.sk||0)*.3*b]},w)}});
+ const H=o.hand?hold(o.hand):null;if(H)fin(H,500);
+ await anim(o.ms*N/n,t=>t,u=>{st.u=u;K.g.rotation.y=rot(u)});K.g.rotation.y=to;
+ if(o.end){const E2=lay({pose:(P,w)=>mixP(P,{dx:-.03,kneeL:0,kneeR:6,leg:{r:{hip:12,pt:-25,yaw:-10}},hipRoll:-4,head:[2,6,5],arms:{l:{raise:-26},r:{raise:-26}}},w)});await fin(E2,450);await wait(400);await fout(E2,400)}
+ LAY.delete(L);if(H)await fout(H,350)}
+if(/[?&]dbg/.test(location.search))Object.assign(window,{STEPS,turnWalk,ac,ELEG,turnElegant});   // 시험용
+// 한 발 끝을 축으로 빙글(다른 발은 뒤로 접고 팔을 살짝 벌림): 반 바퀴씩 두 번
+async function turnPivot(from,ms){if(!K.g)return;const L=lay({pose:(P,w)=>mixP(P,{knee:0,kneeL:4,kneeR:8,dx:.02,hipRoll:-3,arms:{l:{raise:-14,fwd:10},r:{raise:-14,fwd:10}},head:[-3,0,0]},w)});
+ await fin(L,350);await anim(ms,E.io,t=>K.g.rotation.y=from+2*Math.PI*t);await fout(L,300)}
+// 다 돈 뒤: 몸이 살짝 넘쳤다 돌아옴
+const settle=(r,amp,ms)=>K.g?anim(ms,t=>t,t=>K.g.rotation.y=r+amp*Math.sin(Math.PI*t)*(1-t)):0;
+// 짝다리 + 허리에 손(끝 포즈)
+const popPose=()=>{const L=lay({pose:(P,w)=>mixP(P,{dx:-.05,hipRoll:-9,kneeR:14,kneeL:0,head:[2,8,7]},w)});const H=hold('hipL');return [L,H]};
+// 옷 옆선을 양손으로 쓸어내림(카메라가 물러나는 동안)
+async function strokeDress(ms){const st={u:0};const L=lay({w:1,pose:(P,w)=>addP(P,{head:[9*Math.sin(Math.PI*st.u),0,0]},w),post:()=>{const u=st.u,w=sstep(u/.2)*sstep((1-u)/.2),y=lerp(-.08,-.42,E.io(Math.min(1,Math.max(0,(u-.15)/.75))));
+  IK('l','spine_03',[.15+.04*u,y,.07],[1,-.2,-.4],w);IK('r','spine_03',[-.15-.04*u,y,.07],[-1,-.2,-.4],w)}});
+ await anim(ms,t=>t,u=>st.u=u);LAY.delete(L)}
 async function spin(idx,bufP){   // "어때?" 하고 한 바퀴 돌며 옷과 몸매를 보여 줌
  const b=await bufP,text=LINES.spin[idx],dur=b?b.duration*1000:1500;
  sub.textContent=text;sub.classList.add('on');K.talk=performance.now()+dur;playBuf(b);
- await anim(1300,E.io,t=>camTo(NEAR,MID,t));
- const r0=K.g?K.g.rotation.y:0,q=location.search;
- const half=/[?&]half/.test(q)?true:/[?&]full/.test(q)?false:Math.random()<0.5;   // 반은 한 바퀴, 반은 반 바퀴 돌고 어깨 너머로 돌아봄
- const step=(t,n)=>K.g.position.y=K.g.userData.y0+Math.abs(Math.sin(t*Math.PI*n))*0.008;
- if(K.g&&!half)await anim(3400,E.io,t=>{K.g.rotation.y=r0+t*2*Math.PI;step(t,6)});
+ await K.zoomP;await Promise.all([anim(1300,E.io,t=>camTo(NEAR,MID,t)),strokeDress(1500)]);
+ const r0=K.g?K.g.rotation.y:0,q=location.search,TAU=2*Math.PI;
+ const half=/[?&]half/.test(q)?true:/[?&]full/.test(q)||/[?&]pivot/.test(q)?false:Math.random()<0.5;   // 반은 한 바퀴, 반은 반 바퀴 돌고 어깨 너머로 돌아봄
+ const pivot=/[?&]pivot/.test(q)?true:/[?&]full/.test(q)?false:Math.random()<0.4;   // 한 바퀴는 걸음으로 또는 한 발 축으로
+ if(K.g&&!half){if(pivot)await turnPivot(r0,1900);else await turnWalk(r0,r0+TAU,3000,0,stepOpt());
+  const [L,H]=popPose();fin(L,500);fin(H,600);await settle(r0+TAU,.09,600);await wait(1300);await Promise.all([fout(L,500),fout(H,500)])}
  if(K.g&&half){const R=135*Math.PI/180;
-  await anim(1900,E.io,t=>{K.g.rotation.y=r0+t*R;step(t,3)});
-  await anim(650,E.io,t=>K.hy=HY*t);await wait(1500);await anim(450,E.io,t=>K.hy=HY*(1-t));
-  await anim(1700,E.io,t=>{K.g.rotation.y=r0+(1-t)*R;step(t,3)});K.hy=0}
+  await turnWalk(r0,r0+R,1600,4,stepOpt());const H=hold('hipL'),L=lay({pose:(P,w)=>mixP(P,{dx:-.05,hipRoll:-8,kneeR:14,kneeL:0},w)});
+  fin(H,600);fin(L,600);await anim(650,E.io,t=>K.hy=HY*t);await wait(1500);await anim(450,E.io,t=>K.hy=HY*(1-t));
+  await Promise.all([fout(H,450),fout(L,450)]);await turnWalk(r0+R,r0,1500,4,stepOpt());K.hy=0}
  if(K.g){K.g.rotation.y=r0;K.g.position.y=K.g.userData.y0}
  sub.classList.remove('on');await wait(900);
  await anim(1100,E.io,t=>camTo(MID,NEAR,t));await wait(300)}
+// ---- 대사별 몸짓
+const GEST={
+ hip:async d=>{const [L,H]=popPose();fin(L,600);await fin(H,600);await wait(d)},
+ hair:async d=>{const H=hold('hairR'),L=lay({pose:(P,w)=>addP(P,{head:[0,-6,-9]},w)});fin(L,700);await fin(H,700);await wait(500);fout(L,900);await fout(H,900);await wait(Math.max(0,d-1200))},
+ lean:async d=>{const j=K.jamb||{r:1},gx=Math.min(.1,Math.max(0,j.r-.55-.36)),st={a:0};
+  const L=lay({pose:(P,w)=>mixP(P,{legsIn:-3,kneeL:14,kneeR:0,dx:-.02,head:[2,4,-6],spine:[0,4,-4]},w),post:w=>{K.gx=gx*w;if(K.g)K.g.rotation.z=-4*Math.PI/180*w}}),H=hold('crossR','crossL');
+  fin(L,900);await fin(H,900);await wait(d);await fout(H,600);await fout(L,700);K.gx=K.gz=0;if(K.g)K.g.rotation.z=0},
+ snap:async d=>{const H=hold('crossR','crossL'),L=lay({pose:(P,w)=>addP(P,{head:[-7,0,3],spine:[-2,0,0]},w)});fin(L,300);await fin(H,350,E.out);await wait(d);
+  const T2=lay({pose:(P,w)=>addP(P,{head:[3,-32,-4]},w)});await fin(T2,260,E.out);await wait(500)},
+ come:async d=>{const st={b:0,n:0};const N=lay({pose:(P,w)=>addP(P,{head:[6*Math.sin(Math.PI*2*st.n),-30,0]},w)});
+  await fin(N,280,E.out);await anim(500,t=>t,t=>st.n=t);await fout(N,350);
+  const B=lay({pose:(P,w)=>addP(P,{arms:{r:{wrist:-45*Math.max(0,Math.sin(Math.PI*2*st.b))}}},w),post:w=>IK('r','spine_03',[-.17,.02,.3],[-1,-1.2,-.2],w)});
+  await fin(B,400);await anim(1500,t=>t,t=>st.b=t*2);await fout(B,500);await wait(Math.max(0,d-1800))},
+ fortune:async d=>{const L=lay({pose:(P,w)=>addP(P,{head:[9,-4,8],spine:[3,0,2]},w)});await fin(L,700);await wait(Math.max(0,d-700));await fout(L,700)},   // 미래 암시: 고개를 기울이고 살짝 앞으로
+ silent:async()=>{const st={u:0};const L=lay({w:1,pose:(P,w)=>{const u=st.u;addP(P,{head:[22*Math.sin(Math.PI*Math.min(1,u/.55))-3*sstep((u-.55)/.2),8*sstep((u-.62)/.2),14*sstep((u-.62)/.2)]},w)}});
+  await anim(2600,t=>t,u=>st.u=u);await wait(500)}};
+// 기다리는 동안 가끔: 몸무게 옮기기
+const shift=()=>{const L=lay({pose:(P,w)=>mixP(P,{dx:.03,hipRoll:5,kneeR:0,kneeL:13},w)});return fin(L,900).then(()=>wait(1800+Math.random()*1500)).then(()=>fout(L,900))};
 async function meet(kind,idx,bufP){
  await wait(700+Math.random()*800);   // 잠시 쳐다봄
- if(kind=='silent'){await wait(1800);return}
+ if(kind=='silent'){await GEST.silent();await clearLay(400);return}
  if(kind=='spin')return spin(idx,bufP);
+ // 두 마디(2026-12-05 사용자): 한마디·미래 암시 중 30%는 "Oh, and..." 하고 다른 종류 한 마디를 더 함(최대 두 마디)
+ const qs=new URLSearchParams(location.search),two=(kind=='word'||kind=='fortune')&&(qs.has('two')||Math.random()<.3),k2=kind=='word'?'fortune':'word';
+ let i2=0,b2P=null,aI=0,aP=null;if(two){i2=LINES[k2].indexOf(pick(k2,LINES[k2]));b2P=buf('voice/'+k2+'_'+i2+'.mp3');aI=Math.floor(Math.random()*AND.length);aP=buf('voice/and_'+aI+'.mp3')}
  const b=await bufP,text=LINES[kind][idx],dur=b?b.duration*1000:1500+text.length*45;
  sub.textContent=text;sub.classList.add('on');K.talk=performance.now()+dur;playBuf(b);
- await wait(dur+1400);sub.classList.remove('on');await wait(300);
+ const g=kind=='word'?(qs.get('g')||['hip','hair','lean','hip'][Math.floor(Math.random()*4)]):kind;
+ const gp=GEST[g](dur);if(kind=='word'&&g!='lean'&&!two&&Math.random()<.5)setTimeout(shift,dur*.6);
+ await Promise.all([gp,wait(dur+(two?500:1400))]);
+ if(two){const ab=await aP,ad=ab?ab.duration*1000:900;sub.textContent=AND[aI];K.talk=performance.now()+ad;playBuf(ab);await wait(ad+150);
+  const b2=await b2P,t2=LINES[k2][i2],d2=b2?b2.duration*1000:1500+t2.length*45;sub.textContent=t2;K.talk=performance.now()+d2;playBuf(b2);
+  await Promise.all([GEST[k2=='fortune'?'fortune':'hair'](d2),wait(d2+1400)])}
+ sub.classList.remove('on');await wait(300);
  if(kind=='come'){tbc.classList.add('on');await wait(2600)}
-}
+ await clearLay(400)}
 function showMsg(m){msg.innerHTML=m[0]+'<small>'+m[1]+'</small>';msg.style.opacity=1}
-async function cooldown(sec){btn.classList.remove('hide');btn.classList.add('dim');for(let s=sec;s>0;s--){btn.textContent='Come back later ('+s+')';await wait(1000)}
- btn.classList.remove('dim');btn.textContent='KNOCK AGAIN'}
+let cooling=false;
+async function cooldown(sec){cooling=true;btn.classList.remove('hide');btn.classList.add('dim');for(let s=sec;s>0;s--){btn.textContent='Come back later ('+s+')';await wait(1000)}
+ btn.classList.remove('dim');btn.textContent='KNOCK AGAIN';cooling=false}
 $('visit').onclick=()=>{ac();const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(f){try{const r=f.call(d,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{})}catch(e){}}
  $('title').classList.add('go');setTimeout(()=>$('title').style.display='none',1300)};
-btn.onclick=async()=>{
- if(busy)return;busy=true;ac();msg.style.opacity=0;corr.classList.remove('dark');
+// 노크(2026-12-05 사용자): 아래 버튼 대신 문 아무 데나 톡 → 노크 소리, 두 번 이상 두드리고 잠깐 멈추면 노크로 침
+let taps=0,tapT=null;
+doorL.addEventListener('pointerdown',e=>{if(busy||cooling)return;ac();knockSnd(0);jolt(1);taps++;btn.classList.add('hide');clearTimeout(tapT);
+ tapT=setTimeout(()=>{const n=taps;taps=0;if(n>=2)go();else btn.classList.remove('hide')},650)});
+const go=async()=>{
+ if(busy)return;busy=true;ac();msg.style.opacity=0;corr.classList.remove('dark');$('light').classList.remove('off');
  btn.classList.add('hide');hint.classList.add('hide');
- await knock();
  await wait(1400+Math.random()*1400);
  const visits=LS.get('visits',0),fails=LS.get('fails',0);
  const open=visits==0||fails>=2||Math.random()<0.6;
  if(!open){LS.set('fails',fails+1);const away=Math.random()<0.3;
-  if(away){corr.classList.add('dark');showMsg(pick('away',NOANS.away))}
-  else{await wait(300);corr.classList.add('dark');showMsg(pick('pretend',NOANS.pretend))}
+  // 글 설명 없이 실제로 보여 줌(2026-12-05 사용자): 없는 척 = 안에서 발소리가 다가오다 멈추고 문틈 불이 꺼짐(또는 불만 꺼짐), 없음 = 아무 일 없음
+  const lt=$('light');
+  if(away){await wait(200)}
+  else{if(Math.random()<.65){await steps(4+Math.floor(Math.random()*3));await wait(R(500,900))}else await wait(R(300,700));
+   flick();lt.classList.add('off')}
   await cooldown(away?15:10);busy=false;return}
  LS.set('fails',0);LS.set('visits',visits+1);
  const wearP=(K.ok&&K.wear)?K.wear(K.nextOutfit()):null;

@@ -12,10 +12,9 @@
 
 ## 지금 들어 있는 것 (2026-12-04)
 
-승인된 3벌 + 지금 옷. 색은 아직 모양마다 시험 색 한 가지(색·무늬 10가지는 모양이 다 끝난 뒤).
+승인된 4벌 + 지금 옷. 색은 아직 모양마다 시험 색 한 가지(색·무늬 10가지는 모양이 다 끝난 뒤).
 
-- `slip` 슬립 원피스(와인) · `robe` 실크 가운(미드나잇 네이비) · `offknit` 오프숄더 니트(라벤더 화이트) · `tee` 지금 옷
-- 셔츠 원피스(④)는 만들었으나 승인 전이라 아직 넣지 않음
+- `slip` 슬립 원피스(와인) · `robe` 실크 가운(미드나잇 네이비) · `offknit` 오프숄더 니트(라벤더 화이트) · `shirt` 셔츠 원피스(오프화이트) · `tee` 지금 옷
 
 ## 파일 형식
 
@@ -28,7 +27,7 @@
   - 새로 쓰는 메시 값: `double: true` → 양면(`THREE.DoubleSide`), `rough` → 거칠기(없으면 0.75), `col` → 점마다 밝기 0~1(회색 vertexColors, 깃·소매끝·허리끈을 조금 어둡게), `sheen`은 무시해도 됨
 - `list.json`: `[{"id": "slip_01", "shape": "slip", "name": "슬립 원피스(끈 없음)", "tex": {"메시이름": "그림파일"}}, ...]`
   - 한 벌 = 모양 하나 + 메시마다 그림 하나. 같은 모양의 다른 색은 `tex`만 다르다(메시 파일은 한 번만 받으면 됨)
-- 크기(gzip): slip 64KB, robe 100KB, offknit 94KB, tee 351KB(예전 티를 그대로 옮겨서 목표 300KB를 조금 넘음). 그림은 한 장 10~100KB
+- 크기(gzip): slip 64KB, shirt 110KB, robe 100KB, offknit 94KB, tee 351KB(예전 티를 그대로 옮겨서 목표 300KB를 조금 넘음). 그림은 한 장 10~100KB
 
 ## 불러오는 법 (Room1009 loadKay 고칠 때)
 
@@ -55,3 +54,21 @@
 - 몸·뼈대·눈·눈썹·속눈썹: MakeHuman 기본 재료(CC0), 머리 Curled Under Bob(CC0) — `tools/characters/makehuman/README.md`
 - 옷·슬리퍼와 그 그림: 모두 직접 만듦(스크립트로 생성). 남의 옷 파일·그림 없음
 - 티·반바지: 예전 K와 같음(MakeHuman 기본 재료 CC0를 바탕으로 칠함)
+
+## 진행 상황·인수인계 (2026-12-04 끝, 다음 세션용)
+
+- 승인·포장 끝(room1009/outfits, list.json): ② slip ① robe ③ offknit ④ shirt ⑤ pajama ⑥ hoodie ⑦ cocktail ⑩ tee. Room1009 세션이 붙여 둠(새 옷 알림은 "Room1009 3" 세션 session_01CejgdDjM3wNAA9xUvXacw2로, 2026-12-05 바뀜. 칵테일 11벌은 0.172로 배포됨)(그쪽 브랜치 claude/great-davinci-okohbx, 아직 배포 전). 옷을 갈아입힐 때 bindMatrix 문제는 그쪽에서 고침
+- ⑤ pajama: 사용자 승인(2026-12-04), room1009/outfits에 넣고 list.json에 더함. Room1009 세션에 알림
+- ⑥ hoodie: 사용자 승인(2026-12-05). 엉덩이 겨우 덮는 길이, 하의 없음, 몸에 붙는 핏. 가슴 아래 물결은 고정 축 기준 볼록 껍질로 폄(hoodie.py)
+- ⑦ cocktail: 사용자 승인(2026-12-05). 처음 안(가는 끈·V목선·무릎 위 A라인)에서 사용자 요청으로 끈 없음, 일자 가슴선을 높여 가슴을 많이 덮게, 덜 퍼지는 A라인, 후드티만큼 짧게. 허리 이음선이 슬립과 구분점. cocktail.py의 NK 2~5(넓은 끈 스퀘어넥·보트넥·라운드넥·하이넥, 민소매 팔 구멍 / SLEEVE=1이면 캡 소매)는 비교 시안용으로 남김(kay_outfit_cocktail_cover5.jpg, _nosleeve.jpg). 짧은 치마는 앞으로 나온 허벅지가 밑단을 뚫어서 밑단이 허벅지를 더 따르게(HFY·HFD·PELM)
+- ⑦ 색·무늬: 1~9 사용자 승인(2026-12-05) → cocktail_01~09(에메랄드·블랙·레드·버건디 벨벳·로열 블루·샴페인 골드·블러시 핑크·블랙 물방울·실버 스팽글). 10·11도 승인: cocktail_10 네이비+아이보리 가는 가로줄, cocktail_11 회색빛 아이보리(#bdc6b0, 분홍 조명 상쇄)+검은 가는 가로줄(PAT=hstripe SP=0.7 SW=0.05 SKIP=1 — 맨 위 줄 뺌). 그림: `tex_cocktail.py` 색 + PAT(dots·sequin·floral·velvet·stripe·hstripe)·PCOL, WV=0.414(cocktail.py가 찍는 waist v). 이때 그림 v 위끝(YMAX)을 윗선 위 5.15로 고쳐 cocktail.json을 다시 넣음
+- 다음 할 일(2026-12-05 끝): 사용자가 "이미 만든 옷 색·무늬 시안"을 골랐으나 어느 옷부터인지는 아직 안 고름(슬립·가운·오프숄더·셔츠·잠옷·후드티 중, 번호 객관식으로 다시 물을 것). 칵테일처럼 10벌 시안(2칸×5줄, 390폭, 전신 앞) → 승인된 것만 포장. 그림 스크립트에 무늬가 필요하면 tex_cocktail.py의 PAT 코드(dots·sequin·floral·velvet·stripe·hstripe, UX/VY로 천 위 길이 맞춤)를 옮겨 쓸 것. 방 조명이 분홍빛이라 흰·회색 바탕은 살짝 초록 쪽으로 보정(#bdc6b0처럼)
+- 시안 찍기 팁: run.sh 같은 스크립트로 옷 생성→그림→찍기를 한 번에. view.html에 `&tex=그림.jpg`로 그림만 바꿔 찍을 수 있음. http.server는 2시간이면 멈추니 다시 켤 것(curl로 살아 있는지 확인)
+- ⑧ blouse: 사용자 승인(2026-12-05). 목에 리본(스커트색, 블라우스색이면 묻혀 안 보임) + 앞 단추 블라우스, 퍼프 반팔(사용자 요청, 처음엔 긴 비숍 소매 — LONG=1), 허리 높은 무릎길이 A라인 스커트. 한 메시 `blouse`, 그림 tex_blouse.py '#블라우스' '#스커트' ['#리본'], 높이로 v: 블라우스 v<0.3201, 허리 밴드 ~0.3435, 소매 0.80~0.95, 리본 0.96~. blouse_01 = 아이보리(#cfd3c4)+자두(#5b2a45). gzip 141KB. 차려입은 옷(comfy 없음)
+- 남은 모양: ⑨ 크롭 니트+와이드 팬츠. 그다음 모양마다 색·무늬 10가지(시안 먼저)
+- 옷 규칙 변경(2026-12-05, Room1009 세션이 알려 옴, 사용자 결정): 들어올 때 "차려입은 옷" 한 벌(밤 11시~새벽 5시엔 "편한 옷"), 문 3~4번째에 한 번만 편한 옷으로 갈아입음. 편한 옷 = pajama_01, hoodie_01, tee_01, robe_01, 나머지는 차려입은 옷. **새 옷이 편한 옷이면 list.json 항목에 `"comfy": true`를 넣을 것**(없으면 차려입은 옷). "New dress" 대사는 이제 안 나옴
+- 진행 방식(사용자 선택): 모양마다 Room1009 화면 합성 사진(포즈 1, 앞·옆·뒤 전신)을 보여 주고 승인받기
+- 작업 준비(새 컨테이너): `pip install scipy` → 작업 폴더(예: 스크래치/ow)에 `room1009/outfits/*`(base.json과 그림)와 `lib/three.min.js`, `tools/characters/makehuman/outfits/view.html`을 복사 → 그 폴더에서 `python3 -m http.server 8822 --bind 127.0.0.1`(백그라운드, 시간 한도 길게) → 옷 스크립트 `python3 <옷>.py <폴더>/base.json <폴더>/<옷>.json`, 그림 `python3 tex_*.py <폴더>/<옷>_01.jpg '#색'` → playwright로 `http://127.0.0.1:8822/view.html?w=390&h=744&base=base.json&outfit=<옷>.json&cam=room|full|side|back&t=2` 찍기(deviceScaleFactor 1, 보여 줄 것만 2). 합성 틀은 `comp_*.html`(k_room/full/side/back.png를 같은 폴더에)
+- 기본 몸을 다시 만들 일은 없음(room1009/outfits/base.json 그대로 쓸 것. hide 번호가 이 몸의 삼각형 번호라 몸을 바꾸면 모든 옷을 다시 만들어야 함)
+- 배운 것: 그림은 위아래 뒤집어 저장 / 몸 면이 성겨서 몸 숨김은 "옷 통 안쪽 판정"이 빛 선 판정보다 잘 됨 / 어깨는 shoulder_section + top_smooth, 목 윗선은 6.2(5.9면 어깨에 선반이 생김) / 소매를 어깨 위로 늘이면 뿔처럼 솟음 / 겨드랑이는 통째로 숨김
+- 2026-12-05: view.html 자세를 Room1009 0.172와 맞춤(서 있을 때 팔꿈치 펴기 elbow 20, 서 있는 손 RX f[4,10,18,28] t50). 이전 시안은 예전 자세(팔꿈치 굽힘)로 찍힌 것

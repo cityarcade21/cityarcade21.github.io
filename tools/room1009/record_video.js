@@ -24,7 +24,7 @@ const now=await p.evaluate(()=>Date.now());await p.clock.pauseAt(now+300);
 await p.evaluate(()=>{window.__T0=performance.now()});
 let k=0;const shot=()=>p.screenshot({path:path.join(tmp,String(k++).padStart(5,'0')+'.png')});
 for(let i=0;i<12;i++){await p.clock.runFor(40);await shot()}
-await p.click('#btn');let done=0;
+for(let t=0;t<3;t++){await p.click('#doorL',{position:{x:135,y:300+t*40}});for(let j=0;j<6;j++){await p.clock.runFor(40);await shot()}}let done=0;
 for(let i=0;i<1500;i++){await p.clock.runFor(40);await shot();
  const again=await p.evaluate(()=>{const b=document.getElementById('btn');return /KNOCK AGAIN/.test(b.textContent)&&!b.classList.contains('hide')});
  if(again&&++done>25)break}
