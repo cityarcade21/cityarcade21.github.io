@@ -10,5 +10,6 @@
 - lofoten.jpg: "Reine---Lofoten-Islands", Peleg, 퍼블릭 도메인, https://commons.wikimedia.org/wiki/File:Reine---Lofoten-Islands.JPG (로포텐 세션)
 - valley.jpg: "US-163-near-Monument-Valley", BenFrantzDale (English Wikipedia), CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:US-163-near-Monument-Valley.jpg (2026-12-04 사용자가 후보 10장 중 10번을 고름: US-163 남서쪽으로 곧게 뻗은 길 끝 바위산. 시안 docs/mockups/valley_card_photos.html)
 - bangkok.jpg: "BTS Skytrain Asok Station, Bangkok, Thailand (6906994988)", David McKelvey(Brisbane, Australia), CC BY 2.0, https://commons.wikimedia.org/wiki/File:BTS_Skytrain_Asok_Station,_Bangkok,_Thailand_(6906994988).jpg (2026-12-04 사용자가 후보 4장 중 1번을 고름: 밤, 고가철도 옆 육교에서 본 수쿰윗. 왼쪽 은행 간판은 잘라 냄. 시안 docs/mockups/bangkok_card_photos.html)
+- kathmandu.jpg, kathmandu_ld.jpg: "Himalayas as seen from Chandragiri Hills", Keith ss, CC0, https://commons.wikimedia.org/wiki/File:Himalayas_as_seen_from_Chandragiri_Hills.jpg (2026-12-05 사용자가 히말라야 후보 중 1번을 고름: 찬드라기리 언덕에서 본 카트만두 분지와 설산 줄기. 시안 docs/mockups/kathmandu_card_photos2.html)
 
 새 도시를 넣을 때는 img/cities/<id>.jpg(480×270)를 두고 여기에 출처를 한 줄 적습니다. 자유 이용 허가(CC BY, CC BY-SA, CC0, 퍼블릭 도메인) 사진만 씁니다.

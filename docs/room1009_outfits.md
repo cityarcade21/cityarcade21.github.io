@@ -1,0 +1,57 @@
+# Room1009 K 옷 (room1009/outfits/)
+
+2026-12-04 옷 전담 세션(브랜치 `claude/kay-outfits`)에서 만든다. 목표는 옷 모양 10가지 × 색·무늬 10가지 = 100벌. 노크할 때마다 무작위로 한 벌을 골라 그 옷만 받는다.
+
+## 정한 것 (사용자 선택)
+
+- 모양 10가지: ① 실크 가운 ② 슬립 원피스(어깨끈 없음, 하트 가슴선) ③ 오프숄더 니트(니트 미니 원피스 길이) ④ 셔츠 원피스 ⑤ 홈웨어 잠옷 세트 ⑥ 후드티 ⑦ 칵테일 드레스(가는 끈 + A라인, 슬립과 구분) ⑧ 블라우스+스커트 ⑨ 크롭 니트+와이드 팬츠 ⑩ 지금 옷(흰 티+분홍 반바지)
+- 노출은 슬립·가운·오프숄더 정도까지
+- 신발: 흰 타월 호텔 슬리퍼(모든 옷 공통, 기본 몸에 들어 있음)
+- 포즈: 1번 "다리 모아 서기"(Room1009 세션이 반영함, 그쪽 커밋 84632cd)
+- 시안: `docs/mockups/kay_outfits_shapes.html`(모양), `kay_outfit_*_try*.jpg`(3D 시험본), `kay_poses.jpg`(포즈)
+
+## 지금 들어 있는 것 (2026-12-04)
+
+승인된 3벌 + 지금 옷. 색은 아직 모양마다 시험 색 한 가지(색·무늬 10가지는 모양이 다 끝난 뒤).
+
+- `slip` 슬립 원피스(와인) · `robe` 실크 가운(미드나잇 네이비) · `offknit` 오프숄더 니트(라벤더 화이트) · `tee` 지금 옷
+- 셔츠 원피스(④)는 만들었으나 승인 전이라 아직 넣지 않음
+
+## 파일 형식
+
+- `base.json`: 옷 없는 K(몸·눈·눈썹·속눈썹·머리·귀걸이·슬리퍼) + 뼈대(`bones`). 지금 `room1009/kay/hero_game.json`과 같은 형식(meshes 항목: name, pos, uv, idx, tex, skinIndex, skinWeight, n(있으면), alpha, order, col(있으면))
+  - 몸은 몸통·발까지 다 있다(예전 몸은 티·반바지·신발 속이 지워져 있었음). 그림 파일은 같은 폴더
+  - gzip 221KB, 그림 합 약 320KB
+- `<모양>.json`: `{"shape": "...", "meshes": [...], "hide": [시작, 개수, 시작, 개수, ...]}`
+  - `meshes`: 위와 같은 형식, 같은 뼈대(base.json의 bones) 번호를 쓴다
+  - `hide`: 이 옷을 입을 때 그리지 않을 **base.json 몸(body) 삼각형 번호** 구간. 옷 속 살이 옷을 뚫고 나오지 않게 한다. 몸 `idx`에서 삼각형 f(= idx[3f..3f+2])를 빼고 그린다
+  - 새로 쓰는 메시 값: `double: true` → 양면(`THREE.DoubleSide`), `rough` → 거칠기(없으면 0.75), `col` → 점마다 밝기 0~1(회색 vertexColors, 깃·소매끝·허리끈을 조금 어둡게), `sheen`은 무시해도 됨
+- `list.json`: `[{"id": "slip_01", "shape": "slip", "name": "슬립 원피스(끈 없음)", "tex": {"메시이름": "그림파일"}}, ...]`
+  - 한 벌 = 모양 하나 + 메시마다 그림 하나. 같은 모양의 다른 색은 `tex`만 다르다(메시 파일은 한 번만 받으면 됨)
+- 크기(gzip): slip 64KB, robe 100KB, offknit 94KB, tee 351KB(예전 티를 그대로 옮겨서 목표 300KB를 조금 넘음). 그림은 한 장 10~100KB
+
+## 불러오는 법 (Room1009 loadKay 고칠 때)
+
+1. `outfits/list.json`에서 한 벌을 고른다
+2. `outfits/base.json`과 `outfits/<shape>.json`을 받는다
+3. 몸(body)의 `idx`에서 `hide` 구간의 삼각형을 뺀다
+4. base의 메시 + 옷 메시를 모두 같은 뼈대에 붙인다(지금 코드의 메시 반복문 그대로). 옷 메시의 `tex`는 list 항목의 `tex[메시이름]`으로 바꾼다
+5. 재질: `side: m.double ? DoubleSide : FrontSide`, `roughness: m.rough ?? 0.75`, `m.col`이 있으면 회색 vertexColors(지금 머리카락과 같은 방식). 옛 코드의 `['shorts','tee'].includes(m.name)` 양면 처리는 `double`로 대신한다
+6. 바닥 높이: 지금처럼 가장 낮은 점(슬리퍼 바닥)을 바닥에 둔다
+- 확인용 보기 화면: `tools/characters/makehuman/outfits/view.html?base=base.json&outfit=slip.json&cam=room` (같은 조명·카메라·포즈)
+
+## 만드는 법 (tools/characters/makehuman/outfits/)
+
+- 기본 몸: `make_base.sh`(MakeHuman 재료 필요, `../README.md` 1번). 원재료로 몸만 다시 만들어 hero_v2에 끼우고, Room1009 웹용 순서(beanie → … → clothfit)를 그대로 거친 뒤 티·반바지를 떼고 슬리퍼를 더한다
+- 옷: `slip.py`, `robe.py`, `offknit.py`, `shirt.py`(입력 base.json → 출력 옷 json). 공용 도구 `garment.py`
+  - 남의 옷 파일을 쓰지 않는다. 높이마다 몸 단면(팔 뺀 볼록 껍질)을 재서 원통 천을 짜고, 소매는 팔 뼈를 축으로 팔 단면을 잰다
+  - 치마: 두 다리 묶음값을 x 위치로 부드럽게 나눠 다리 사이에서 갈라지지 않게, 엉덩이 아래로는 천이 늘어지게
+  - 몸 숨김: 몸 점이 옷 통 안쪽이거나, 몸 법선 방향으로 가까이 옷이 있으면 숨김. 겨드랑이처럼 몸통과 소매가 만나는 곳은 통째로 숨김
+- 지금 옷: `tee.py`(make_base.sh가 남긴 원본에서 티·반바지를 떼어 숨김 구간 계산)
+- 그림: `tex_slip.py`, `tex_silk.py`, `tex_knit.py`, `tex_shirt.py`, `tex_slippers.py` — 직접 그림(numpy). **3D에서는 그림 아래쪽이 v=0이라 위아래를 뒤집어 저장**(처음에 이걸 놓쳐 가슴 위에 끈 색 띠가 생겼었음)
+
+## 라이선스
+
+- 몸·뼈대·눈·눈썹·속눈썹: MakeHuman 기본 재료(CC0), 머리 Curled Under Bob(CC0) — `tools/characters/makehuman/README.md`
+- 옷·슬리퍼와 그 그림: 모두 직접 만듦(스크립트로 생성). 남의 옷 파일·그림 없음
+- 티·반바지: 예전 K와 같음(MakeHuman 기본 재료 CC0를 바탕으로 칠함)

@@ -1,0 +1,67 @@
+[
+ {
+  "id": "slip_01",
+  "shape": "slip",
+  "name": "슬립 원피스(끈 없음)",
+  "tex": {
+   "slip": "slip_01.jpg"
+  }
+ },
+ {
+  "id": "robe_01",
+  "shape": "robe",
+  "name": "실크 가운",
+  "tex": {
+   "robe": "robe_01.jpg"
+  }
+ },
+ {
+  "id": "offknit_01",
+  "shape": "offknit",
+  "name": "오프숄더 니트",
+  "tex": {
+   "offknit": "offknit_01.jpg"
+  }
+ },
+ {
+  "id": "shirt_01",
+  "shape": "shirt",
+  "name": "셔츠 원피스",
+  "tex": {
+   "shirt": "shirt_01.jpg"
+  }
+ },
+ {
+  "id": "pajama_01",
+  "shape": "pajama",
+  "name": "새틴 잠옷 세트",
+  "tex": {
+   "pajama": "pajama_01.jpg"
+  }
+ },
+ {
+  "id": "hoodie_01",
+  "shape": "hoodie",
+  "name": "후드티(짧은 원피스)",
+  "tex": {
+   "hoodie": "hoodie_01.jpg"
+  }
+ },
+ {
+  "id": "cocktail_01",
+  "shape": "cocktail",
+  "name": "칵테일 드레스(끈 없음)",
+  "tex": {
+   "cocktail": "cocktail_01.jpg"
+  }
+ },
+ {
+  "id": "tee_01",
+  "shape": "tee",
+  "name": "지금 옷(흰 티+분홍 반바지)",
+  "tex": {
+   "shorts": "shorts.jpg",
+   "tee": "tee.jpg"
+  }
+ }
+]
