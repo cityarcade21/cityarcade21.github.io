@@ -517,9 +517,18 @@ MULTI_CUTS = [(0, 'W', 'push'), (16, 'KYC', 'crash'), (30, 'Y_CU', 'push'), (46,
               (342, 'K_LOW', 'push'), (356, 'M3', 'crash'), (376, 'M2', 'push'), (386, 'BODY', 'crash'), (400, 'BACK_M', 'push'), (414, 'K_CU', 'push'), (430, 'FIN', 'crash'), (462, 'Y_CU', 'push'), (482, 'W_R', 'pull')]
 
 
+# 12컷 판(2026-12-05 사용자 선택: 컷 수 줄이기 + 카메라 15대 이상 유지). 넷째 값이 있으면 컷 안에서 그 카메라 자리로 미끄러지듯 옮겨 간다. MULTI_SET=12로 켠다
+MULTI_CUTS12 = [(0, 'W', 'push', 'W_L'), (30, 'Y_CU', 'push'), (62, 'BODY', 'crash', 'M_LOW'), (116, 'FIST', 'crash', 'KYC'), (182, 'M_PRO', 'crash', 'HIGH'), (242, 'KY', 'crash', 'Y_K'),
+                (290, 'FIST', 'push', 'LOW'), (342, 'K_LOW', 'push', 'M3'), (386, 'BODY', 'crash', 'M2'), (430, 'FIN', 'crash'), (462, 'Y_CU', 'push', 'YK'), (482, 'W_R', 'pull')]
+if os.environ.get('MULTI_SET') == '12': MULTI_CUTS = MULTI_CUTS12
+
+
 def multi_cam(f):   # 줌: push = 컷 안에서 14% 밀기, crash = 1.7배 먼 데서 8장 만에 확 당기고 이어서 밀기, pull = 가까이서 뒤로 빠지기
-    i = max(j for j, c in enumerate(MULTI_CUTS) if c[0] <= f); t0, nm, zm = MULTI_CUTS[i]; t1 = MULTI_CUTS[i + 1][0] if i + 1 < len(MULTI_CUTS) else n
+    i = max(j for j, c in enumerate(MULTI_CUTS) if c[0] <= f); t0, nm, zm = MULTI_CUTS[i][:3]; t1 = MULTI_CUTS[i + 1][0] if i + 1 < len(MULTI_CUTS) else n
     c = dict(MULTI_CAMS[nm]); u = (f - t0) / max(1, t1 - t0); k = 1 - 0.14 * u
+    if len(MULTI_CUTS[i]) > 3:   # 컷 안 카메라 이동: 처음 자리 → 끝 자리(부드럽게 출발·도착)
+        c2 = MULTI_CAMS[MULTI_CUTS[i][3]]; w = nat.minjerk(u)
+        for key in ('bx', 'bz', 'ty', 'cy', 'ca', 'd'): c[key] = c[key] + (c2[key] - c[key]) * w
     if zm == 'crash': k *= 1 + 0.7 * (1 - nat.minjerk(min(1, (f - t0) / 8)))
     if zm == 'pull': k = 0.82 + 0.22 * nat.minjerk(u)
     c['d'] *= k; return c
