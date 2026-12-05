@@ -102,20 +102,23 @@ const buildFlags=X=>{const THREE=X.THREE,R=X.R||Math.random,M=window.CITY_MAP,F=
   window.__flags=F.reduce((a,b)=>a+b.length,0)};
 
 // ---------- 전봇대와 엉킨 전깃줄(시안 ②③⑤): 모든 길 한쪽에 38m마다 기둥, 기둥 사이 3~5가닥, 가끔 길 건너는 줄 ----------
-const buildWires=X=>{const THREE=X.THREE,R=X.R||Math.random,M=window.CITY_MAP;if(!M)return;const N=M.nodes,P=[],T=[],W=[];
+const buildWires=X=>{const THREE=X.THREE,R=X.R||Math.random,M=window.CITY_MAP;if(!M)return;const N=M.nodes;let nP=0;
+  // 240m 구역별로 나눠 담는다(2026-12-05 성능): 예전엔 도시 전체 전봇대·전깃줄이 한 덩어리라 어디서든 전부(삼각형 약 8만) 그려졌다. 이제 먼 구역은 엔진 addFar가 숨긴다
+  const CELL=new Map(),cell=(x,z)=>{const k=Math.floor(x/240)+','+Math.floor(z/240);let c=CELL.get(k);if(!c)CELL.set(k,c={P:[],T:[],W:[]});return c};let W=null;
   const poleG=new THREE.CylinderGeometry(.13,.17,9,6),trG=new THREE.CylinderGeometry(.45,.45,.9,8);
   const sag=(a,b,y0,y1,dip)=>{let prev=null;for(let i=0;i<=6;i++){const t=i/6,x=a[0]+(b[0]-a[0])*t,y=y0+(y1-y0)*t-dip*4*t*(1-t),z=a[1]+(b[1]-a[1])*t;if(prev)W.push(prev[0],prev[1],prev[2],x,y,z);prev=[x,y,z]}};
   for(const e of M.edges){if(!e[6])continue;const w=e[2]/10,q=[[N[2*e[0]]/10,N[2*e[0]+1]/10]];for(let i=7;i+1<e.length;i+=2)q.push([e[i]/10,e[i+1]/10]);q.push([N[2*e[1]]/10,N[2*e[1]+1]/10]);
     const sd=R()<.5?-1:1,posts=[];let acc=10;
     for(let i=1;i<q.length;i++){const a=q[i-1],b=q[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.1)continue;const dx=(b[0]-a[0])/L,dz=(b[1]-a[1])/L;
-      for(let s=acc;s<L;s+=38){const o=w/2+.6,x=a[0]+dx*s-dz*sd*o,z=a[1]+dz*s+dx*sd*o;if(X.inBuilding(x,z,.3))continue;posts.push([x,z,-dz*sd,dx*sd]);put(P,poleG,x,4.5,z);if(R()<.2)put(T,trG,x-dz*sd*.5,6.2,z+dx*sd*.5)}
+      for(let s=acc;s<L;s+=38){const o=w/2+.6,x=a[0]+dx*s-dz*sd*o,z=a[1]+dz*s+dx*sd*o;if(X.inBuilding(x,z,.3))continue;posts.push([x,z,-dz*sd,dx*sd]);const c=cell(x,z);nP++;put(c.P,poleG,x,4.5,z);if(R()<.2)put(c.T,trG,x-dz*sd*.5,6.2,z+dx*sd*.5)}
       acc=((acc-L)%38+38)%38}
-    for(let i=1;i<posts.length;i++){const n=3+Math.floor(R()*3);for(let k=0;k<n;k++)sag(posts[i-1],posts[i],7+R()*1.6,7+R()*1.6,.4+R()*1.1)}
-    for(const p of posts)if(R()<.18)sag(p,[p[0]-p[2]*(w+1.2),p[1]-p[3]*(w+1.2)],7.5,6+R()*2,.6)}
+    for(let i=1;i<posts.length;i++){W=cell(posts[i][0],posts[i][1]).W;const n=3+Math.floor(R()*3);for(let k=0;k<n;k++)sag(posts[i-1],posts[i],7+R()*1.6,7+R()*1.6,.4+R()*1.1)}
+    for(const p of posts)if(R()<.18)sag((W=cell(p[0],p[1]).W,p),[p[0]-p[2]*(w+1.2),p[1]-p[3]*(w+1.2)],7.5,6+R()*2,.6)}
   const L=(c,e)=>new THREE.MeshLambertMaterial({color:c,emissive:e||0});
-  if(P.length)X.scene.add(new THREE.Mesh(merge(THREE,P),L(0x7a7a74,0x121212)));if(T.length)X.scene.add(new THREE.Mesh(merge(THREE,T),L(0x3a3c3a)));
-  if(W.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(W,3));X.scene.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0x101010})))}
-  window.__wires=P.length};
+  const pm=L(0x7a7a74,0x121212),tm=L(0x3a3c3a),wm=new THREE.LineBasicMaterial({color:0x101010}),add=o=>{X.scene.add(o);const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();const c=g.boundingSphere.center;if(X.addFar)X.addFar(o,c.x,c.z,Math.min(g.boundingSphere.radius,200),true)};
+  for(const c of CELL.values()){if(c.P.length)add(new THREE.Mesh(merge(THREE,c.P),pm));if(c.T.length)add(new THREE.Mesh(merge(THREE,c.T),tm));
+    if(c.W.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(c.W,3));add(new THREE.LineSegments(g,wm))}}
+  window.__wires=nP};
 
 // ---------- 바산타푸르 비둘기(시안 ①): 광장 바닥에서 쪼다가 차·사람이 가까우면 날아오른다 ----------
 let PIG=null;
