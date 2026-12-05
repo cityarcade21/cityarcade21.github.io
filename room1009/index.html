@@ -299,11 +299,12 @@ const kayReady=loadKay().catch(e=>{console.warn('K 3D 실패, 사진으로',e)})
 
 // ---- 대사 (영어 자막 + Bella 음성 room1009/voice/<종류>_<번호>.mp3, 원본 lines_v2.json)
 const SPIN=["How do I look?","Well? Say something.","New dress. Like it?","Take a good look. Then leave.","Don't stare too long, darling."];
-const LINES={"word": ["Mm. Look who's here.", "You again... I'm not complaining.", "Took you long enough.", "Like what you see?", "Shh. Not so loud, gorgeous.", "I was just thinking about you.", "Bad timing. Good face, though.", "Don't look at me like that. I might say yes.", "Not tonight, darling.", "You're cute when you're nervous.", "Mm... maybe tomorrow. Maybe.", "Careful. I bite.", "Sweet dreams. Dream of me.", "That's it? You just came to look?", "You smell like trouble. I like trouble."], "come": ["Come in. Quickly.", "Well? Don't just stand there.", "Come in... before I change my mind.", "Just this once. Shoes off.", "Door's open. Your move."], "snap": ["Get lost, gorgeous.", "Ugh. You again?", "Seriously? It's two a.m.", "Not in this lifetime.", "Wrong door, sweetheart.", "Damn it. I was in the bath.", "Go to hell. Nicely.", "Who the hell knocks like that?", "What the hell do you want?", "Knock one more time. I dare you."]};
+const LINES={"word": ["Mm. Look who's here.", "You again... I'm not complaining.", "Took you long enough.", "Like what you see?", "Shh. Not so loud, gorgeous.", "I was just thinking about you.", "Bad timing. Good face, though.", "Don't look at me like that. I might say yes.", "Not tonight, darling.", "You're cute when you're nervous.", "Mm... maybe tomorrow. Maybe.", "Careful. I bite.", "Sweet dreams. Dream of me.", "That's it? You just came to look?", "You smell like trouble. I like trouble.", "I just got out of the shower. Bad timing... or perfect timing?", "My bed's too big for one person. Just saying.", "Your eyes keep dropping. Up here, darling... or don't.", "I'm not wearing much under this. Don't get ideas.", "You smell like trouble. My favorite kind.", "Do you always look at women like that, or am I special?", "I was lying in bed thinking about someone. Hm. Close enough.", "One more knock and I'll have to punish you.", "You can look. Touching costs extra.", "Is that a room key in your pocket, or are you just happy to see me?"], "come": ["Come in. Quickly.", "Well? Don't just stand there.", "Come in... before I change my mind.", "Just this once. Shoes off.", "Door's open. Your move."], "snap": ["Get lost, gorgeous.", "Ugh. You again?", "Seriously? It's two a.m.", "Not in this lifetime.", "Wrong door, sweetheart.", "Damn it. I was in the bath.", "Go to hell. Nicely.", "Who the hell knocks like that?", "What the hell do you want?", "Knock one more time. I dare you."], "fortune": ["The person you meet tomorrow is going to help you a lot. Be nice.", "Money's coming your way. Soon. Don't spend it on someone else.", "Tomorrow, the third woman you talk to... be careful with her.", "Next week, avoid a fight with anyone. No matter what.", "Someone's been thinking about you all day. Not me. Well... not only me.", "Don't sign anything on Thursday.", "An old friend will call you soon. Pick up.", "You're about to lose something small. Let it go. Something better's coming.", "Wear something blue tomorrow. Trust me.", "Your luck turns at midnight. Don't waste it on sleep.", "Next time you hear your name in a crowd, turn around slowly.", "Somebody owes you money. They're about to remember.", "This week, say yes to the first invitation you get.", "Be careful on the stairs this weekend. I'm serious.", "You'll come back here again. You always do.", "Check your left pocket tomorrow morning. You'll thank me.", "The next call from an unknown number? Answer it.", "Someone close to you is hiding good news. Let them tell you first.", "Don't lend money this month. Not even to family.", "You'll get a second chance at something you gave up. Take it.", "Tomorrow, take a different road home.", "A woman in red will remember your name. Be kind to her.", "Something you lost last year is closer than you think.", "Before Friday, you'll laugh harder than you have in months.", "Don't make big decisions after midnight. Except this one.", "Someone's jealous of you. Smile at them anyway.", "The number seven will follow you this week. Pay attention.", "You're going to meet someone in an elevator. Say hello.", "Your next trip will change your mind about something important.", "Keep a little cash on you tomorrow. You'll need it."]};
 const NOANS={pretend:[["The light under the door just went out.","Was that a giggle?"],["Footsteps inside. Then nothing.","Someone's pretending not to be home."],["The music inside suddenly gets quieter.","Not tonight, apparently."],["Silence.","A hint of perfume slips under the door."]],
  away:[["The lights are off.","A little card hangs on the handle: \u201cOut for a bit. K\u201d"],["Nobody's home.","Only the moon at the end of the hall."],["Your knock echoes down the empty hall.","She's really out tonight."]]};
 LINES.spin=SPIN;
-const W8=[['word',.45],['spin',.15],['snap',.20],['silent',.15],['come',.05]];
+const AND=["Oh, and...", "One more thing...", "By the way..."];   // 두 마디 이을 때 사이에 하는 말(voice/and_N.mp3)
+const W8=[['word',.40],['fortune',.20],['spin',.12],['snap',.13],['silent',.10],['come',.05]];   // 2026-12-05 미래 암시(fortune) 추가
 const roll=()=>{if(/[?&]spin/.test(location.search))return 'spin';{const m=location.search.match(/[?&]kind=(\w+)/);if(m&&LINES[m[1]]||m&&m[1]=='silent')return m[1]}if(K.justChanged&&Math.random()<.5)return 'spin';   // 막 갈아입었으면 반은 보여 줌
 let x=Math.random();for(const [k,w] of W8){if((x-=w)<0)return k}return 'word'};
 const buf=async(url)=>{const a=ac();if(!a)return null;try{const r=await fetch(url);return await a.decodeAudioData(await r.arrayBuffer())}catch(e){return null}};
@@ -481,6 +482,7 @@ const GEST={
   await fin(N,280,E.out);await anim(500,t=>t,t=>st.n=t);await fout(N,350);
   const B=lay({pose:(P,w)=>addP(P,{arms:{r:{wrist:-45*Math.max(0,Math.sin(Math.PI*2*st.b))}}},w),post:w=>IK('r','spine_03',[-.17,.02,.3],[-1,-1.2,-.2],w)});
   await fin(B,400);await anim(1500,t=>t,t=>st.b=t*2);await fout(B,500);await wait(Math.max(0,d-1800))},
+ fortune:async d=>{const L=lay({pose:(P,w)=>addP(P,{head:[9,-4,8],spine:[3,0,2]},w)});await fin(L,700);await wait(Math.max(0,d-700));await fout(L,700)},   // 미래 암시: 고개를 기울이고 살짝 앞으로
  silent:async()=>{const st={u:0};const L=lay({w:1,pose:(P,w)=>{const u=st.u;addP(P,{head:[22*Math.sin(Math.PI*Math.min(1,u/.55))-3*sstep((u-.55)/.2),8*sstep((u-.62)/.2),14*sstep((u-.62)/.2)]},w)}});
   await anim(2600,t=>t,u=>st.u=u);await wait(500)}};
 // 기다리는 동안 가끔: 몸무게 옮기기
@@ -489,11 +491,18 @@ async function meet(kind,idx,bufP){
  await wait(700+Math.random()*800);   // 잠시 쳐다봄
  if(kind=='silent'){await GEST.silent();await clearLay(400);return}
  if(kind=='spin')return spin(idx,bufP);
+ // 두 마디(2026-12-05 사용자): 한마디·미래 암시 중 30%는 "Oh, and..." 하고 다른 종류 한 마디를 더 함(최대 두 마디)
+ const qs=new URLSearchParams(location.search),two=(kind=='word'||kind=='fortune')&&(qs.has('two')||Math.random()<.3),k2=kind=='word'?'fortune':'word';
+ let i2=0,b2P=null,aI=0,aP=null;if(two){i2=LINES[k2].indexOf(pick(k2,LINES[k2]));b2P=buf('voice/'+k2+'_'+i2+'.mp3');aI=Math.floor(Math.random()*AND.length);aP=buf('voice/and_'+aI+'.mp3')}
  const b=await bufP,text=LINES[kind][idx],dur=b?b.duration*1000:1500+text.length*45;
  sub.textContent=text;sub.classList.add('on');K.talk=performance.now()+dur;playBuf(b);
- const g=kind=='word'?(new URLSearchParams(location.search).get('g')||['hip','hair','lean','hip'][Math.floor(Math.random()*4)]):kind;
- const gp=GEST[g](dur);if(kind=='word'&&g!='lean'&&Math.random()<.5)setTimeout(shift,dur*.6);
- await Promise.all([gp,wait(dur+1400)]);sub.classList.remove('on');await wait(300);
+ const g=kind=='word'?(qs.get('g')||['hip','hair','lean','hip'][Math.floor(Math.random()*4)]):kind;
+ const gp=GEST[g](dur);if(kind=='word'&&g!='lean'&&!two&&Math.random()<.5)setTimeout(shift,dur*.6);
+ await Promise.all([gp,wait(dur+(two?500:1400))]);
+ if(two){const ab=await aP,ad=ab?ab.duration*1000:900;sub.textContent=AND[aI];K.talk=performance.now()+ad;playBuf(ab);await wait(ad+150);
+  const b2=await b2P,t2=LINES[k2][i2],d2=b2?b2.duration*1000:1500+t2.length*45;sub.textContent=t2;K.talk=performance.now()+d2;playBuf(b2);
+  await Promise.all([GEST[k2=='fortune'?'fortune':'hair'](d2),wait(d2+1400)])}
+ sub.classList.remove('on');await wait(300);
  if(kind=='come'){tbc.classList.add('on');await wait(2600)}
  await clearLay(400)}
 function showMsg(m){msg.innerHTML=m[0]+'<small>'+m[1]+'</small>';msg.style.opacity=1}
