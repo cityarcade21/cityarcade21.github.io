@@ -67,6 +67,12 @@ elif PAT == 'floral':
                 dr.ellipse([x - rx, y - ry, x + rx, y + ry], fill=255)
     m = np.array(lay, float) / 255 * body
     img = img * (1 - m[:, :, None]) + pc * m[:, :, None]
+elif PAT in ('stripe', 'hstripe'):   # 세로(stripe)·가로(hstripe) 줄무늬, 줄 폭 SW, 간격 SP(천 위 길이)
+    SP = float(os.environ.get('SP', 0.3)); SW = float(os.environ.get('SW', 0.1))
+    if PAT == 'stripe': x = (u * round(UX / SP)) % 1 * SP + 0 * v
+    else: x = (v * VY) % SP + 0 * u
+    m = (np.clip((SW / 2 - np.abs(x - SP / 2)) / 0.008 + 0.5, 0, 1)) * body
+    img = img * (1 - m[:, :, None]) + pc * m[:, :, None] * (shade[:, :, None] * 0.9 + 0.1)
 elif PAT == 'velvet':
     img = img * (0.85 + 0.3 * np.clip(f * sk + 0.3, 0, 1) ** 1.5)[:, :, None]
 # 어깨끈
