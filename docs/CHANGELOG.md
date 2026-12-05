@@ -320,3 +320,4 @@
 - (2026-12-05) Room1009 손 모양 20종 시안 preview_v3/hands20_1~4.jpg(손가락별 굽힘+엄지 값 조합). 굽힘 45 이상(주먹·가리킴)은 웹 모델에서 면이 찢어져 못 씀, 힘 뺀 손(굽힘 4~30)만 쓸 만함
 - (2026-12-05) 유키 앞머리·옆머리 사이 턱진 선 없애기 시안: SEAM=1 (yuki/bangseam.py, 기본 끔). 전후 사진 docs/mockups/yuki/seam/, 설명 HANDOFF_YUKI.md
 - (2026-12-05) 유키 48차 시안: 가슴을 몸 위에 당겨 씌운 천으로 다시 계산(yuki/bustcloth.py, teenorm.py). 시안 docs/mockups/yuki_ref48.html, 모델에는 안 넣음
+- 유키 49차 시안: 48차 1번에서 옆으로 튀어나온 가슴 줄이기 후보 2개(yuki_ref49)
