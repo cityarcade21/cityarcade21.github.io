@@ -102,7 +102,7 @@ if PUSH:
     ap = ap[np.argmax(ap[:, 2])]; BX, BYc = abs(ap[0]), ap[1]
     RB = E('RB', 1.05); PX, PY, PZ = E('PX', 0.75), E('PY', 0.15), E('PZ', 0.2)
     Pd = B.P.copy(); okv = ~B.isarm & ~B.ishead & (B.P[:, 2] > 0.3)
-    FIELD = E('FIELD', 0) > 0; NCLEFT = None
+    FIELD = E('FIELD', 1) > 0; NCLEFT = None
     if FIELD:
         # 2026-12-05 어려운 일 3: 가슴 모으기를 "목표 모양에 몸 점을 얹기"로 다시 짬(FIELD=1). 예전 방식(원판 옮기기 + 집게 + 덧붙이기)은 몸 면이 구겨지고 꼭지가 원래의 두 배쯤 앞으로 나와 뾰족했다
         #  ① 가슴 없는 가슴판 base(x,y): 원래 가슴 자리(타원) 밖의 몸 점으로 얇은 판 보간
@@ -367,7 +367,7 @@ if PUSH and MODE == 'morph':
     tgt_ = np.stack([np.sign(Pd[:, 0]) * E('MNT', 0.45), np.full(len(Pd), 0.15), np.ones(len(Pd))], 1)   # 양쪽을 살짝 반대로 기울여 골 선은 남김
     Nn = (1 - am) * Nn + am * tgt_; Nn /= np.linalg.norm(Nn, axis=1)[:, None]
     if NCLEFT is not None:
-        ac = (NCLEFT * E('FCLN', 1.0))[:, None]; Nn = (1 - ac) * Nn + ac * np.array([0.0, -1.0, 0.15]); Nn /= np.linalg.norm(Nn, axis=1)[:, None]
+        ac = (NCLEFT * E('FCLN', 0.45))[:, None]; Nn = (1 - ac) * Nn + ac * np.array([0.0, -1.0, 0.15]); Nn /= np.linalg.norm(Nn, axis=1)[:, None]
     mv = np.nonzero(fpush > 1e-4)[0]; dd = Pd[mv] - P_ORIG[mv]
     extra_out['morph'] = np.round(np.concatenate([mv[:, None], dd, Nn[mv]], 1), 4).ravel().tolist()
     extra_out['morph'] = [int(x) if k % 7 == 0 else x for k, x in enumerate(extra_out['morph'])]

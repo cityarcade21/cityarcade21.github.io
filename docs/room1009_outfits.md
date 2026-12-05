@@ -82,6 +82,7 @@
   - 후보: 1 자연스럽게 `FIELD=1` / 2 더 모아서 `FIELD=1 FCX=0.5 FPZ=0.45 FMID=0.8` / 3 시안 19 그대로. 시안 docs/mockups/kay_outfit_knitwide_try21.html·.png, 그림 docs/mockups/kay_knit21/(K0 시안 19, K1, K2 × room·side·top)
   - 고르면: knitwide.py의 FIELD 기본값을 1로(2번이면 FCX·FPZ·FMID 기본값도) 바꾸고 포장. view.html로 t 0.9·4.6, full, top에서 살이 옷을 뚫지 않는 것 확인함(2번). Room1009 실제 화면에서는 아직 안 봄
   - 시안 23(2026-12-05, 사용자 '시안 19와 1번의 중간'): `FIELD=1 FCX=0.45 FPZ=0.42 FMID=0.86 FCY=0.3 FTY=-0.45 FRYU=1.3`(더 모으고·높이고·가운데 맞닿는 높이를 올려 넓은 한 덩이, 윗부분 길게). 값만 FCX·FPZ·FMID로 섞으면(시안 22) 19의 느낌이 안 났다 — 높이(FCY)와 맞닿는 높이(FMID)·윗반지름(FRYU)이 핵심. FCY를 올리면 FTY를 그만큼 내려 꼭지 색 자리를 유지(areola OK 0.21). 시안 docs/mockups/kay_outfit_knitwide_try23.html·.png(K3 = 중간). 아직 고르지 않음
+  - **결정(2026-12-05 사용자)**: 시안 21의 1번(자연스럽게) + 골 선 연하게(FCLN 1과 0.3 비교에서 '0.6과 0.3의 중간'). knitwide.py 기본값을 `FIELD 1`, `FCLN 0.45`로 바꿈(시안 19를 다시 만들려면 FIELD=0). 포장은 지퍼 색을 고른 뒤
 - 블라우스: Room1009 3 지적 — blouse_06(검은 블라우스) 리본이 검정이라 안 보임, 블라우스 앞판 부풀림. 사용자에게 고칠지 물었으나 답 없음(하지 않음)
 - 보기 화면(view.html)은 Room1009 0.172 자세(팔꿈치 펴기·서 있는 손)와 맞춤. 이미 포장한 8벌(①~⑦, ⑩)은 새 자세로 다시 확인하지 않음(사용자가 고르지 않음)
 - 남은 모양: 없음(⑨가 마지막). 그다음 모양마다 색·무늬 10가지(시안 먼저)
