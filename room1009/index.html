@@ -354,8 +354,9 @@ async function openDoor(){setDolly(0);setDoor(0);K.grip={s:'r',k:'lever'};kayAt(
  const zoomP=wait(T*.45).then(()=>anim(5200,bez(.45,0,.25,1),setDolly));   // 문이 열리는 동안 천천히 Kay 쪽으로 다가감   // 문이 70도쯤 지나간 뒤(3D 문에 몸이 닿지 않게) 손을 놓고 가운데로 한 걸음
  await anim(T,bez(.3,0,.12,1),t=>setDoor(c+(A+3-c)*t));   // 확 당기고 길게 느려짐
  await anim(420,E.io,t=>setDoor(A+3-3*t));   // 끝에서 살짝 되돌아와 섬
- await wait(T*.1);kayAt(0);bob(0);await zoomP;corr.style.visibility=doorL.style.visibility='hidden'}
-async function closeDoor(hard){corr.style.visibility='';if(!K.door)doorL.style.visibility='';const A=doorA;K.grip={s:'r',k:'edge'};
+ await wait(T*.1);kayAt(0);bob(0);   // 줌이 끝나기를 기다리지 않고 바로 말을 시작(2026-12-05 사용자). 카메라를 움직이는 곳(spin·closeDoor)은 K.zoomP를 먼저 기다림
+ K.zoomP=zoomP.then(()=>{corr.style.visibility=doorL.style.visibility='hidden'})}
+async function closeDoor(hard){await K.zoomP;corr.style.visibility='';if(!K.door)doorL.style.visibility='';const A=doorA;K.grip={s:'r',k:'edge'};
  const zo=anim(hard?900:1600,E.io,t=>setDolly(1-t));   // 닫히는 동안 함께 물러남(2026-12-05 사용자: 닫힌 뒤가 아니라 동시에)
  if(hard){await anim(260,E.io,t=>kayAt(t,1));await anim(330,E.in,t=>setDoor(A*(1-t)));setDoor(0);slamSnd();jolt(3);setTimeout(()=>jolt(-2),60)}
  else{anim(650,bez(.3,0,.3,1),t=>{kayAt(t,1);bob(t)});await wait(300);   // 한 걸음 물러서며 문 모서리를 잡고, 걸음이 끝나기 전에 문이 따라 움직이기 시작한다(동작이 둘로 끊기지 않게)
@@ -454,7 +455,7 @@ async function strokeDress(ms){const st={u:0};const L=lay({w:1,pose:(P,w)=>addP(
 async function spin(idx,bufP){   // "어때?" 하고 한 바퀴 돌며 옷과 몸매를 보여 줌
  const b=await bufP,text=LINES.spin[idx],dur=b?b.duration*1000:1500;
  sub.textContent=text;sub.classList.add('on');K.talk=performance.now()+dur;playBuf(b);
- await Promise.all([anim(1300,E.io,t=>camTo(NEAR,MID,t)),strokeDress(1500)]);
+ await K.zoomP;await Promise.all([anim(1300,E.io,t=>camTo(NEAR,MID,t)),strokeDress(1500)]);
  const r0=K.g?K.g.rotation.y:0,q=location.search,TAU=2*Math.PI;
  const half=/[?&]half/.test(q)?true:/[?&]full/.test(q)||/[?&]pivot/.test(q)?false:Math.random()<0.5;   // 반은 한 바퀴, 반은 반 바퀴 돌고 어깨 너머로 돌아봄
  const pivot=/[?&]pivot/.test(q)?true:/[?&]full/.test(q)?false:Math.random()<0.4;   // 한 바퀴는 걸음으로 또는 한 발 축으로
