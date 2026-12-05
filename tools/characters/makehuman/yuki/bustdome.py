@@ -21,7 +21,7 @@ for m in M['meshes']:
         acc = np.zeros(len(P)); cnt = np.zeros(len(P))
         for a_, b_ in ((0, 1), (1, 2), (2, 0)):
             np.add.at(acc, F[:, a_], keep[F[:, b_]]); np.add.at(cnt, F[:, a_], 1); np.add.at(acc, F[:, b_], keep[F[:, a_]]); np.add.at(cnt, F[:, b_], 1)
-        keep = np.minimum(keep, (acc / np.maximum(cnt, 1))[rep])
+        av = (acc / np.maximum(cnt, 1))[rep]; keep = np.minimum(keep, av) if _ < 4 else av   # 처음 몇 번은 안쪽으로 넓히고, 그다음은 그냥 고르게(경계가 선으로 남지 않게)
     reg = ss(E('YLO', 2.45), E('YLO', 2.45) + 0.25, y) * (1 - ss(4.7, 5.1, y)) * keep   # 아래 끝을 size.py(2.75~3.0)보다 낮게: 거기서 끊으면 원래 가슴 아랫부분이 덜 펴져 밑선에 혹이 남는다
     front = z > RIB_Z
     z = np.where(front, RIB_Z + (z - RIB_Z) * (1 - reg), z)                       # 1) 평평하게
@@ -29,7 +29,7 @@ for m in M['meshes']:
     def dome(u): r2 = np.clip(u * u + v * v, 0, 1); return (1 - r2) ** POW
     ax = np.abs(x); d = dome((ax - XC) / np.where(ax > XC, E('RXO', RX), RX))   # RXO: 바깥쪽(겨드랑이 쪽) 반지름만 따로(작으면 옆으로 처진 부분이 줄어듦)
     b = BR * np.clip(1 - v * v, 0, 1) ** POW * (1 - ss(XC - 0.15, XC + 0.05, ax)); d = (d ** 4 + b ** 4) ** 0.25   # 3) 사이 다리(부드럽게 합침: 그냥 큰 쪽을 고르면 이음매가 울퉁불퉁)
-    z = np.where(~front & (z > RIB_Z - 0.3), z + (RIB_Z - z) * reg * (1 - ss(0.9, 1.2, np.abs(x))) * np.clip(d * 5, 0, 1), z)   # 가운데 쪽에서 살짝 들어간 점(주름 자리)도 같은 면으로 올림(봉우리가 올라가는 자리에서만: 배 쪽까지 올리면 가로 주름이 생긴다)
+    # (가운데 들어간 점을 갈비뼈 면까지 올리던 줄은 뺐다: 가슴 밑 배 쪽 점까지 올라가 테두리에 턱이 생겼다. 2026-12-05 "테두리가 부자연스럽다")
     DRP = E('DRAPE', 0)   # DRAPE: 밑선 정리. 가슴 아래에서 옷이 허리 쪽(YB)으로 비스듬히 내려오게(0이면 밑이 선반처럼 꺾여 들어감)
     if DRP:
         YB = E('YB', 2.5)

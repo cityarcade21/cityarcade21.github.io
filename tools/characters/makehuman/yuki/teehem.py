@@ -17,13 +17,14 @@ P[k, 0] *= s; P[k, 2] = ZC + (P[k, 2] - ZC) * s
 # 2) 밑단이 몸에서 뜬 틈 줄이기: 옆·뒤에서 2~3cm 떠서 밑단이 삐죽 벌어져 보였다. 같은 방향·높이의 몸 반지름 + GAP(1cm)보다 바깥이면 당긴다(밑단에서 GTOP까지 서서히 풀림)
 GAP, GTOP = float(os.environ.get('HEM_GAP', 0.1)), float(os.environ.get('HEM_GTOP', 2.6))
 B = np.array([x for x in M['meshes'] if x['name'] == 'body'][0]['pos'], float); B = B[(B[:, 1] > P[:, 1].min() - 0.15) & (B[:, 1] < GTOP + 0.1) & (np.abs(B[:, 0]) < 1.3)]
+B = B[np.hypot(B[:, 0], B[:, 2] - ZC) < float(os.environ.get('HEM_RMAX', 1.05))]   # 팔·손 점은 뺀다(옆구리 밑단이 팔 반지름에 맞춰져 삐죽 남던 것)
 rb = np.hypot(B[:, 0], B[:, 2] - ZC); ab = np.arctan2(B[:, 0], B[:, 2] - ZC); n2 = 0
 r2 = np.hypot(P[k, 0], P[k, 2] - ZC); a2 = np.arctan2(P[k, 0], P[k, 2] - ZC)
 for i in range(len(k)):
     if y[i] > GTOP: continue
     d = np.abs(np.angle(np.exp(1j * (ab - a2[i])))) * 1.1 + np.abs(B[:, 1] - y[i]); j = np.argsort(d)[:4]
-    if d[j[0]] > 0.25: continue                                   # 가까운 몸 점이 없으면(옷 밑 몸 면이 지워진 곳) 그대로
-    lim = float(rb[j].max()) + GAP; w = 1 - np.clip((y[i] - (GTOP - 0.3)) / 0.3, 0, 1)
+    if d[j[0]] > 0.6: continue                                   # 가까운 몸 점이 없으면(옷 밑 몸 면이 지워진 곳) 그대로
+    lim = float(np.median(rb[j])) + GAP; w = 1 - np.clip((y[i] - (GTOP - 0.3)) / 0.3, 0, 1)
     if r2[i] > lim: s2 = (r2[i] + (lim - r2[i]) * w) / r2[i]; P[k[i], 0] *= s2; P[k[i], 2] = ZC + (P[k[i], 2] - ZC) * s2; n2 += 1
 print('teehem: gap-tightened', n2, 'pts')
 print('teehem: moved', int((r - rn > 0.01).sum()), 'pts, max %.3f' % float((r - rn).max()))
