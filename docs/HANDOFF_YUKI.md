@@ -362,6 +362,16 @@
 - 52차 게임용: 39차 만들기 순서 그대로(final.sh가 이제 bustcloth·teenorm 포함). decimate.py는 tee의 'n'을 줄이기 전 값으로 남김(지우면 더 각짐). 티셔츠 1,300개는 비스듬히 볼 때 각지고 납작 → 2,200개(TARGET의 tee)로 늘리면 사진용과 거의 같음(모델 1.15 → 1.23MB)
   - 시안 `docs/mockups/yuki_ref52.html/png`, 그림 `yuki/g52/`(O 지금 게임용, B1 1,300, B2 2,200). `yuki/game/`은 아직 그대로. 51차를 고르면 그 얼굴도 같이 넣어 다시 만들 것
 
+## 53차 시안: 만세 포즈 (2026-12-05, 어려운 일 3 세션. 사용자가 아직 고르지 않음)
+
+- 유키6이 넘김: pose10/04_cheer.jpg 개선(소매가 어깨 뽕처럼 네모남, 목둘레 네모나게 벌어짐, 팔이 뻣뻣하고 손 잘림, 혀 보임)
+- 원인: setPose는 팔 올리기를 위팔뼈 하나로만 돌린다(raise 140). 어깨뼈(clavicle)는 그대로라 어깨·소매·목둘레 천이 한쪽으로 끌려가 각진다
+- 고침(모델·코드는 안 바꿈, 찍는 값만): 올리는 각을 어깨뼈와 나눔 — `o.post`에 `BB.clavicle_l.quaternion.copy(qa(Z,25));BB.clavicle_r.quaternion.copy(qa(Z,-25))`, 위팔 raise는 95로. 팔꿈치 60으로 살짝 굽힌 V자. 표정은 cheer 대신 `{"mouth-corner-puller":0.75,"mouth-elevation":0.25,"mouth-open":0.18,"eyebrows-left-up":0.4,"eyebrows-right-up":0.4,"eye-left-slit":0.3,"eye-right-slit":0.3}`. 구도 d 4.75 ty 0.9(손 안 잘림), 가까이 d 2.3 ty 1.32
+- 후보: 1 V자 만세 `arms l·r {raise 95, elbow 60}, head [-8,0,0], spine [-4,0,0]`, 어깨뼈 25 / 2 살짝 기울여 `l {raise 102, elbow 52} r {raise 84, elbow 72, fwd 6}, head [-7,6,5], spine [-4,4,3], hipRoll -4, dx -0.03, kneeR 8`, 어깨뼈 l 27 r 22 / 3 지금 그대로
+- 시안 `docs/mockups/yuki_ref53.html`·`.png`, 그림 `docs/mockups/yuki/g53/`(P0 지금, P1, P2 × full·up). 720×1080을 (90,40,630,1040)으로 자름
+- 해 보고 버린 것: 팔꿈치를 많이 굽힌 "주먹 쥔 만세"(elbow 125)는 팔꿈치가 앞으로 꺾여 어색
+- 남은 흠: 소매 끝이 팔에서 조금 뜨고 겨드랑이 쪽 천이 살짝 각짐(티셔츠 면·묶음값을 고쳐야 함, 이번엔 안 함). 고르면 gallery/shots.json 10번째와 pose10/04_cheer.jpg를 바꾸면 됨
+
 ## 지금 상태 요약 (2026-12-05 유키5 세션) — 이어받으면 여기부터 읽는다
 
 - **가장 새 내용은 바로 위 40차 절이다.** 확정 모델은 p34a.json(턱진 선 손질 + 새 가슴, 44차 절). 삼각형 수는 ①(그대로)로 정해짐. 가슴은 43차 ② + 끝부분 정리로 넣음(44차). 밑단 정리도 넣음(45차). 답 기다리는 질문은 46차 테두리 후보(A·B). 남은 것: 게임용 다시 만들기·게임에 넣기(사용자가 "나중에 따로"). 아래 줄 가운데 "답 기다리는 질문"·"턱진 선 결과"·p32a 이야기는 지난 내용이다
