@@ -612,7 +612,7 @@ Object.assign(GEST,{silent0:GEST.silent,snap0:GEST.snap,come0:GEST.come});
 GEST.silent=d=>GEST[pickG('silent')](d||3000);GEST.snap=d=>GEST[pickG('snap')](d);GEST.come=d=>GEST[pickG('come')](d);
 Object.assign(GEST,{back1:d=>backShow(d,1),back2:d=>backShow(d,2),back:d=>backShow(d,1+Math.floor(Math.random()*2))});
 const KISS=[[-.01,-.025,.17],[-.15,-.1,.36]];
-if(/[?&]dbg/.test(location.search))Object.assign(window,{GEST,buf,playBuf,clearLay});   // 시험용
+if(/[?&]dbg/.test(location.search))Object.assign(window,{GEST,buf,playBuf,clearLay,spin});   // 시험용
 // 기다리는 동안 가끔: 몸무게 옮기기
 const shift=()=>{const L=lay({pose:(P,w)=>mixP(P,{dx:.03,hipRoll:5,kneeR:0,kneeL:13},w)});return fin(L,900).then(()=>wait(1800+Math.random()*1500)).then(()=>fout(L,900))};
 async function meet(kind,idx,bufP){
