@@ -19,7 +19,8 @@
 - `hairtex_y.py`: 머리 그림 색(HAIR_COL=brown/black)
 - `bangs_carve.py`(Fable 세션이 만듦): 원래 앞머리를 늘리고 그림 투명도를 가닥 모양으로 파서 시스루뱅. 지금 쓰는 것. `bangs_new.py`(띠 붙이기)·`bangs_thin.py`는 실패작
 - `hairbob.py`(Fable 세션, 지금 쓰는 것): 좁히지 않은 원래 머리(make_yuki.sh HT="")에서 높이별 목표 윤곽에 맞춤(귀 덮는 반폭 0.82, y 6.1 아래 안으로 말림, 뒤통수 0.57→0.47). 환경 변수 W(0.82)·BACK(0.47)·CURL(1)·Y_TOP(7.15). make_yuki.sh에서 size.py 다음 단계. hairslim 한 모델에는 쓰지 못함(hairslim이 귀 높이는 불룩, 턱 아래는 목 따라 좁게 접어서 꺾였던 것). 결과 `draft/yuki_d3.json`(앞머리 전), `draft/p.json`(d3 + bangs_carve). 이마 비침은 bangs_carve의 THIN·Y0
-- `hairshort.py`(2026-12-05, 사용자 요청 "머리가 위아래로 너무 김, 70%"): hairbob 뒤에 옆·뒷머리만 위로 당겨 전체 높이를 K(0.7)배로. 결과 `draft/yuki_d4.json` → bangs_carve → `draft/p4.json`. 6차 시안에만 씀(확정 전). 흠: 옆면이 귀 높이에서 구겨짐, 끝선이 고르지 않음
+- `headshort.py`(2026-12-05, 사용자 요청 "머리통이 위아래로 너무 김, 70%"): 눈썹 위(Y0 6.95) 두상(살+머리카락)을 K(0.7)배로 낮춤. 얼굴·머리 길이는 그대로. `python3 headshort.py draft/p.json draft/p5.json`. 7차 시안에 씀(확정 전)
+- `hairshort.py`(2026-12-05, 사용자 요청 "머리가 위아래로 너무 김, 70%"): hairbob 뒤에 옆·뒷머리만 위로 당겨 전체 높이를 K(0.7)배로. 사용자가 뜻한 것은 머리카락 길이가 아니라 머리통이어서 쓰지 않음(6차 시안 yuki_ref6은 버림, 결과 모델은 지움). 흠: 옆면이 귀 높이에서 구겨짐, 끝선이 고르지 않음
 - `hairsmooth.py`: 옆머리 꺾임 고르기 시도, 실패(시안에 안 씀)
 - `look.js`: 사진 찍을 때 머리 윤기 줄이기(`EXTRA=../yuki/look.js`로 gallery/run.py에 넣음. enh.js의 `window.HAIR_ROUGH`, 케이 기본값 0.38은 그대로)
 - `draft/yuki_d2.json` + 그림: 지금 얼굴판(앞머리 전). 앞머리: `python3 bangs_carve.py draft/yuki_d2.json draft/p.json`
@@ -27,11 +28,11 @@
 
 ## 시안 (`docs/mockups/`)
 
-- `yuki_faces.html/png`(1차, 검은 일자 단발, 얼굴 3종) → `yuki_ref.html`(2차, 참고 사진 쪽) → `yuki_ref3`(새 앞머리) → `yuki_ref4`(얼굴 덜 통통, 눈 크게, 윤기 줄임) → `yuki_ref6`(지금: 머리 길이 70%, p4.json, 사진 yuki/H_*.jpg) → `yuki_ref5`(바로 전: 옆머리 꺾임 고침, hairbob.py, 모델 draft/p.json = yuki_d3 + bangs_carve, 사진 yuki/G_*.jpg는 720×1080으로 찍어 자름)
+- `yuki_faces.html/png`(1차, 검은 일자 단발, 얼굴 3종) → `yuki_ref.html`(2차, 참고 사진 쪽) → `yuki_ref3`(새 앞머리) → `yuki_ref4`(얼굴 덜 통통, 눈 크게, 윤기 줄임) → `yuki_ref7`(지금: 두상 70%, p5.json, 사진 yuki/I_*.jpg) → `yuki_ref5`(바로 전: 옆머리 꺾임 고침, hairbob.py, 모델 draft/p.json = yuki_d3 + bangs_carve, 사진 yuki/G_*.jpg는 720×1080으로 찍어 자름)
 
 ## 남은 일
 
 - 옆머리 꺾임: Fable 세션이 hairbob.py로 고침(e438c58). 머리 부피가 조금 커짐(W 0.80 아래는 귀 자리가 튀어나옴). 5차 시안으로 사용자에게 보여 줌
-- 사용자 답 기다리는 질문: 6차 시안(머리 70%) 괜찮은지(1 확정 / 2 길이 다시 / 3 옆면·끝선 다듬기 / 4 5차로 되돌리기)
+- 사용자 답 기다리는 질문: 7차 시안(두상 70%) 괜찮은지(1 확정 / 2 더 낮게 / 3 덜 낮게 / 4 5차로 되돌리기)
 - 확정 뒤: 케이 순서(HANDOFF_KAY.md 맨 위 기록)대로 decimate.py → textures_game.py로 게임용 가벼운 모델. 케이 전용(mole.py 점, earrings.py 귀걸이, beanie.py 이마, hairframe.py)은 유키에 쓰지 않음(물어보고 결정)
 - 영상은 사용자가 말할 때까지 만들지 않는다
