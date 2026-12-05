@@ -312,3 +312,4 @@
 - K 옷 ⑨ 니트 포장: knitwide.json·knitwide_01.jpg(크림·남색, 금색 지퍼), list.json에 knitwide_01
 - 2026-12-05 ⑨ knitwide 색·무늬 10가지 시안(docs/mockups/kay_outfit_knitwide_colors.jpg), tex_knitwide.py에 STRIPE·SW(가로 줄무늬) 추가
 - 2026-12-05 ⑨ knitwide_02~06 포장(차콜·와인·슬레이트 블루·올리브·화이트)
+- 2026-12-05 ⑨ knitwide 지퍼 윗부분 이빨 뺌(ZOPEN 0), knitwide_01~06.jpg 다시 만듦

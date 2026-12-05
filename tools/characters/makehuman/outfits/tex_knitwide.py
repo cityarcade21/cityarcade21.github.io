@@ -34,7 +34,7 @@ if os.environ.get('ZIP', '1') != '0':
     tooth = body & (v > 0.03) & (adu < 0.0055) & (du * side > -0.0015) & (np.abs(ph_ % 0.5 - 0.25) < 0.17)
     tsh = 0.85 + 0.3 * (1 - np.abs(ph_ % 0.5 - 0.25) / 0.17)
     knit = np.where(tooth[:, :, None], zc[None, None, :] * tsh[:, :, None], knit)
-    zw = float(os.environ.get('ZOPEN', '0.022'))   # 지퍼를 내려 연 V: 가장자리(맨 윗줄 v 0.02~0.03)를 따라 벌어진 이빨, |u-0.5| < zw
+    zw = float(os.environ.get('ZOPEN', '0'))  # 2026-12-05 사용자: 연 V 가장자리 이빨 뺌(늘어져 들쭉날쭉). 예전 모양은 ZOPEN=0.022   # 지퍼를 내려 연 V: 가장자리(맨 윗줄 v 0.02~0.03)를 따라 벌어진 이빨, |u-0.5| < zw
     if zw > 0:
         P2 = 0.0016; ph2 = ((u - 0.5) / P2) % 1
         ot = (v > 0.0205) & (v < 0.0275) & (adu > 0.004) & (adu < zw) & (np.abs(ph2 - 0.5) < 0.3)
