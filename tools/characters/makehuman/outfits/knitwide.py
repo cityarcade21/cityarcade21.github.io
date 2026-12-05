@@ -19,10 +19,18 @@ trunk = ~B.isarm & ~B.ishead
 
 # ---- 크롭 니트: 둥근 목, 짧게. 2026-12-05 사용자: 몸에 완전히 붙게(OFF 0.08→0.03, 가슴 아래 늘어짐 없음, 소매도 팔에 붙게)
 YV = E('YV', 4.45); VK = E('VK', 0.55)                       # V 가장 낮은 곳(가슴 가운데), V 기울기
-SW_ = E('SW', 0.8)                                            # 둥근 목선 너비(앞 가운데에서 각도, 어깨 가까이)
+SW_ = E('SW', 0.85)                                            # 둥근 목선 너비(앞 가운데에서 각도, 어깨 가까이)
 if CROP: ytop = lambda p: NECK - FDROP * np.exp(-(p / 0.9) ** 2)
 elif NK == 'v': ytop = lambda p: min(NECK, YV + np.sin(min(p, np.pi / 2)) * 1.0 / VK) if p < np.pi / 2 else NECK
-else: ytop = lambda p: YV + (NECK - YV) * min(1.0, np.sin(p) / np.sin(SW_)) ** E('SPOW', 3.0) if p < SW_ else NECK   # 가로 위치(sin) 기준 x^3.5: 바닥이 둥근 U, 양 끝이 꺾이지 않게   # 옆·뒤는 6.2(낮추면 어깨에 선반)
+else:   # 둥근 목선(기본: UPOW 6, SW 0.85 — 바닥 평평한 U. UPOW=0이면 원 바닥 RC 방식): 바닥은 반지름 RC의 원(가로 위치 x 기준), 원 끝에서 그 기울기로 곧게 목 높이까지 올라간다
+    RC = E('RC', 0.8); X0 = 0.98 * RC; Y0 = YV + RC - np.sqrt(RC * RC - X0 * X0); SL = X0 / np.sqrt(RC * RC - X0 * X0)
+    UP = E('UPOW', 6)
+    def ytop(p):
+        if p >= np.pi / 2: return NECK
+        if UP > 0: return YV + (NECK - YV) * min(1.0, np.sin(p) / np.sin(SW_)) ** UP if p < SW_ else NECK   # 바닥 평평한 U(지수 UPOW)
+        x = np.sin(p) * E('XR', 1.3)
+        y = YV + RC - np.sqrt(max(RC * RC - x * x, 0)) if x < X0 else Y0 + SL * (x - X0)
+        return min(NECK, y)
 rib = lambda Y, p: -0.01 * np.clip((TOPHEM + RIB - Y) / RIB, 0, 1)
 T = torso_tube(B, ytop, TOPHEM, OFF, FLARE=0.0, C=64, R=30, top=NECK + 0.1, hem_ease=0.0, hang_from=(E('HANGY', 4.3) if E('HANGY', -1) > 0 else None), hang=0.97,
                sec=shoulder_section(B, 1.6), top_smooth=(4.9, 40), extra_r=rib)
@@ -36,7 +44,7 @@ if not CROP and E('VWRAP', 0) > 0:   # (시험, 들쭉날쭉해져서 끔) V 가
             d_, i_ = tk_.query(X[r_, c_]); tgt = TP_[i_] + TN_[i_] * E('VOFF', 0.025)
             if d_ > 0.05: X[r_, c_] = (1 - w_) * X[r_, c_] + w_ * tgt
 # 목 둘레: 높이 NB0 위로는 통 반지름을 목 굵기로 줄인다(넓은 통 안쪽 면이 목 옆으로 들여다보이지 않게, 칵테일 하이넥과 같은 방식)
-NB0 = E('NB0', 5.6); NBW = E('NBW', 0.45); FY0 = E('FY0', 4.6); FPH = E('FPH', 1.25); SEC_ = shoulder_section(B, E('XSH', 1.6)) if E('NSH', 0) > 0 else B.section
+NB0 = E('NB0', 5.6); NBW = E('NBW', 0.45); FY0 = E('FY0', 4.6); FPH = E('FPH', 1.25); SEC_ = shoulder_section(B, E('XSH', 1.6)) if E('NSH', 1) > 0 else B.section
 for r_ in range(R_):
     yy_ = X[r_, :, 1]
     if yy_.max() <= min(NB0, FY0): continue
@@ -46,8 +54,13 @@ for r_ in range(R_):
         if y_ <= NB0 and fw <= 0: continue
         z_ = np.interp(y_, T['ys'], T['cz']); q_ = SEC_(y_)
         if len(q_) < 8: continue
-        rt = hull_radius(q_, np.array([0, z_]), np.array([T['th'][c_]]))[0] + E('NOFF', 0.035)
+        rt = hull_radius(q_, np.array([0, z_]), np.array([T['th'][c_]]))[0] + E('NOFF', 0.05)
+        if fw > 0 and y_ > E('NCY', 5.2):   # 목과 어깨 사이 오목한 곳: 볼록 껍질 대신 그 방향 단면 점의 가장 먼 거리(오목한 곳을 따라감)
+            qa = np.arctan2(q_[:, 0], q_[:, 1] - z_); dth = np.abs((qa - T['th'][c_] + np.pi) % (2 * np.pi) - np.pi)
+            near_ = dth < E('NCA', 0.08)
+            if near_.sum() >= 2: rt = min(rt, np.hypot(q_[near_, 0], q_[near_, 1] - z_).max() + E('NOFF', 0.05))
         a_ = np.clip((y_ - NB0) / NBW, 0, 1); a_ = max(a_ * a_ * (3 - 2 * a_), fw * fw * (3 - 2 * fw))
+        a_ *= np.clip((E('NXL', 1.35) - abs(X[r_, c_, 0])) / 0.3, 0, 1)   # 어깨 바깥(소매와 만나는 곳)은 그대로 둬서 살이 안 보이게
         d_ = np.array([X[r_, c_, 0], X[r_, c_, 2] - z_]); r0 = np.hypot(*d_)
         if r0 > rt: k_ = ((1 - a_) * r0 + a_ * rt) / r0; X[r_, c_, 0] = d_[0] * k_; X[r_, c_, 2] = z_ + d_[1] * k_
 U = np.tile(np.arange(C_) / C_, (R_, 1)); V = 0.02 + 0.28 * T['s'][:, None] * np.ones((1, C_))
@@ -108,7 +121,7 @@ for side in (1, -1):    # 바지 다리는 그 쪽 다리 살을 따른다
     m = pants & (pos[:, 0] * side > 0)
     W[m] = near_weights(B, pos[m], trunk & (B.P[:, 0] * side > -0.1))
 
-pit = (np.abs(B.P[:, 0]) > 0.95) & (np.abs(B.P[:, 0]) < 2.15) & (B.P[:, 1] > 4.4) & (B.P[:, 1] < 5.4)
+pit = (np.abs(B.P[:, 0]) > 0.95) & (np.abs(B.P[:, 0]) < 2.2) & (B.P[:, 1] > 4.4) & (B.P[:, 1] < E('PITY', 6.0)) & ~B.ishead   # 몸에 붙는 니트라 어깨 위 살도 숨김(팔 내린 자세에서 뚫고 나옴)
 inside = T['inside'] & (np.abs(B.P[:, 0]) < 1.55)
 hid = set(hide_faces(B, pos[:nt], F[:len(f0)], inside=inside, margin_ring=False).tolist())
 hid |= set(np.nonzero((pit | arm_in | leg_in)[B.F].all(1))[0].tolist())
