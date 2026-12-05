@@ -24,3 +24,11 @@
 - 적용 화면 docs/mockups/honolulu_applied.png. 아직: 분화구 언덕, 휴대폰 확인, 도시 고르기 공개(hide:1)
 - 2026-12-05 해변 소품(승인 시안 docs/mockups/honolulu_beach_props.html, 사용자 선택 1): 파라솔 약 1,190개(처음 398개의 약 3배), 구조대 망루 18곳(바다 쪽, 250m 간격), 서핑보드 거치대 8곳(길가 쪽, 120m 간격). 확인용 CITY_X.towerAt·rackAt. 모래사장이 보도까지 덮은 곳은 파라솔이 보도 위에 설 때가 있음
 - 2026-12-05 도시 고르기에 BETA 공개(hide:1 뺌), 배포 세션에 요청
+
+## 다이아몬드 헤드 분화구 언덕 (2026-12-05, 사용자 선택 시안 docs/mockups/honolulu_crater.html ② 높이 1.5배)
+- 도구 `python3 tools/honolulu/add_terrain.py 지형.tif cities/honolulu`(지형.tif = Copernicus GLO-30 N21 W158, 받는 주소는 파일 맨 위). map.js에 terrain을 넣는다. **지도를 다시 만들면(build_honolulu.py) 이것도 다시 돌린다**
+- 분화구 둘레 사각형(경도 -157.8225~-157.7905, 위도 21.250~21.283, 32m 칸 104×115)만. 지도 동쪽 끝(-157.803) 바깥 절반은 차가 못 가는 풍경. 높이 1.5배(최고 약 306m), 안쪽 오목 그대로
+- 차도·건물 8m 안은 평평, 60m까지 서서히. 분화구 중심에서 1,200~1,500m 사이에서 0으로 줄이고 5m 아래는 버림(GLO-30은 나무·건물 높이도 들어 있어 시내에 혹이 생겼음)
+- extras.js craterBuild(로포텐 terrainBuild 방식, 자체 공기 원근, 카메라 far 6000), 확인용 CITY_X.hAt(x,z). 출처 표시 city.js credit에 Copernicus 추가
+- 확인 화면 docs/mockups/honolulu_crater_applied.png(Monsarrat Ave 게임 화면), honolulu_crater_street.png. 전체 시험 11곳 OK
+- 아직: 휴대폰 성능 확인
