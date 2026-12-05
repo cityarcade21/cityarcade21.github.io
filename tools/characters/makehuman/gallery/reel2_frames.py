@@ -503,6 +503,28 @@ DUO_CAMS = dict(   # bx·bz: 케이 자리 기준 보는 곳(m), ca: 카메라 �
     MY=dict(ca=28, bx=0.46, bz=0.05, ty=1.1, cy=1.2, d=6.0))       # 중간 거리, 케이 얼굴 쪽
 
 
+# 카메라 23대(2026-12-05 사용자: 카메라 수십 대로 다양한 각도, 줌도 많이). 세 사람 판(케이·남자·케이 뒤 유키)용. bx·bz: 보는 곳, ty: 보는 높이, cy: 카메라 높이, ca: 방위, d: 거리
+_K, _M, _Y, _C, _A = dict(bx=0.05, bz=0.05, ty=1.36), dict(bx=0.9, bz=0.08, ty=1.5), dict(bx=-0.52, bz=0.4, ty=1.18), dict(bx=0.46, bz=0.05, ty=1.15), dict(bx=0.32, bz=0.05, ty=1.06)
+MULTI_CAMS = dict(
+    W=dict(_A, ca=0, cy=1.08, d=9.4), W_L=dict(_A, ca=-22, cy=1.35, d=9.6), W_R=dict(_A, ca=22, cy=1.35, d=9.6), HIGH=dict(_C, ca=-10, cy=3.3, d=7.2), HIGH_R=dict(_A, ca=30, cy=2.7, d=8.2),
+    LOW=dict(_C, ca=8, cy=0.25, d=6.6), FEET=dict(_C, ty=0.3, ca=6, cy=0.4, d=4.6), M2=dict(_C, ca=-28, cy=1.28, d=6.6), M3=dict(_C, ca=28, cy=1.28, d=6.6),
+    KY=dict(_M, ca=-50, cy=1.72, d=4.9), KYC=dict(_M, ca=-42, cy=1.66, d=3.5), M_PRO=dict(_M, ca=0, cy=1.55, d=3.2), M_LOW=dict(_M, ca=-30, cy=0.85, d=3.7), BODY=dict(bx=0.7, bz=0.08, ty=1.02, ca=-20, cy=1.05, d=4.3), FIN=dict(bx=1.0, bz=0.08, ty=1.45, ca=-38, cy=1.6, d=4.4),
+    YK=dict(_K, ca=50, cy=1.44, d=4.5), K_CU=dict(_K, ca=34, cy=1.42, d=3.7), K_PRO=dict(_K, ca=0, cy=1.36, d=3.0), K_LOW=dict(_K, ca=28, cy=0.6, d=4.3),
+    Y_CU=dict(_Y, ca=38, cy=1.24, d=2.5), Y_K=dict(_K, ca=-68, cy=1.4, d=4.2), FIST=dict(bx=0.72, bz=0.08, ty=1.46, ca=-8, cy=1.5, d=2.7),
+    BACK_K=dict(_M, ca=-80, cy=2.1, d=5.8), BACK_M=dict(_K, ca=80, cy=1.72, d=5.3))
+MULTI_CUTS = [(0, 'W', 'push'), (16, 'KYC', 'crash'), (30, 'Y_CU', 'push'), (46, 'M_LOW', 'push'), (62, 'BODY', 'crash'), (80, 'YK', 'push'), (98, 'HIGH', 'push'), (116, 'FIST', 'crash'), (138, 'W_L', 'pull'),
+              (160, 'K_CU', 'push'), (182, 'M_PRO', 'crash'), (208, 'LOW', 'push'), (242, 'KY', 'crash'), (260, 'Y_K', 'push'), (274, 'M_LOW', 'crash'), (290, 'FIST', 'push'), (322, 'BACK_K', 'push'),
+              (342, 'K_LOW', 'push'), (356, 'M3', 'crash'), (376, 'M2', 'push'), (386, 'BODY', 'crash'), (400, 'BACK_M', 'push'), (414, 'K_CU', 'push'), (430, 'FIN', 'crash'), (462, 'Y_CU', 'push'), (482, 'W_R', 'pull')]
+
+
+def multi_cam(f):   # 줌: push = 컷 안에서 14% 밀기, crash = 1.7배 먼 데서 8장 만에 확 당기고 이어서 밀기, pull = 가까이서 뒤로 빠지기
+    i = max(j for j, c in enumerate(MULTI_CUTS) if c[0] <= f); t0, nm, zm = MULTI_CUTS[i]; t1 = MULTI_CUTS[i + 1][0] if i + 1 < len(MULTI_CUTS) else n
+    c = dict(MULTI_CAMS[nm]); u = (f - t0) / max(1, t1 - t0); k = 1 - 0.14 * u
+    if zm == 'crash': k *= 1 + 0.7 * (1 - nat.minjerk(min(1, (f - t0) / 8)))
+    if zm == 'pull': k = 0.82 + 0.22 * nat.minjerk(u)
+    c['d'] *= k; return c
+
+
 def duo_cam(f):   # 그 장의 카메라: 컷 안에서 천천히 6% 밀고 들어간다
     cuts = DUO_SET['cuts']; i = max(j for j, (t, _) in enumerate(cuts) if t <= f); t0 = cuts[i][0]; t1 = cuts[i + 1][0] if i + 1 < len(cuts) else n
     nm = cuts[i][1]; c = dict(DUO_CAMS[nm])
@@ -547,6 +569,7 @@ for f, v in enumerate(rows):
         rl = recoil(f / SUB); v = v.copy(); v[5] += rl[0]; v[8] += rl[1]; v[6] += rl[2]
     F = unflat(v); cam = dict(CAM); f = f / SUB
     if DUO and DUO_SET.get('cuts') and os.environ.get('DUO_ONECAM') != '1': cam = duo_cam(f)
+    if DUO and os.environ.get('DUO_MULTI') == '1': cam = multi_cam(f)
     if CAMX:
         cam['z'] = 1 + 0.05 * punch_push(f); sec = f / 30
         cam['sx'] = 0.006 * (math.sin(2 * math.pi * sec / 3.7) + 0.5 * math.sin(2 * math.pi * sec / 1.9 + 1)); cam['sy'] = 0.004 * math.sin(2 * math.pi * sec / 4.3 + 2)

@@ -3,3 +3,4 @@ export KINDS=jab,cross,upper,body,hook,hook,cross,jab,cross,jab,jab,body,hook,cr
 export RUNENV="DUO=man/man.json,1.495,0.099,264 EXTRA=yoga.js,fight.js,hands.js,spring.js MHDIR=/tmp/khw MODEL=hero_game.json"
 export DUO_HIDE=1
 export RUNENV="DUO=man/man.json,1.495,0.099,264;yuki/p31a.json,0.02,0.38,84 EXTRA=yoga.js,fight.js,hands.js,spring.js MHDIR=/tmp/khw MODEL=hero_game.json"
+export DUO_MULTI=1
