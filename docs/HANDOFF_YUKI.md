@@ -18,6 +18,7 @@
 - `pipe.sh`: 케이 pipe7.sh에서 MPFB 경로만 환경 변수로 바꾼 것
 - `hairtex_y.py`: 머리 그림 색(HAIR_COL=brown/black)
 - `bangs_carve.py`(Fable 세션이 만듦): 원래 앞머리를 늘리고 그림 투명도를 가닥 모양으로 파서 시스루뱅. 지금 쓰는 것. `bangs_new.py`(띠 붙이기)·`bangs_thin.py`는 실패작
+- `hairbob.py`(Fable 세션, 지금 쓰는 것): 좁히지 않은 원래 머리(make_yuki.sh HT="")에서 높이별 목표 윤곽에 맞춤(귀 덮는 반폭 0.82, y 6.1 아래 안으로 말림, 뒤통수 0.57→0.47). 환경 변수 W(0.82)·BACK(0.47)·CURL(1)·Y_TOP(7.15). make_yuki.sh에서 size.py 다음 단계. hairslim 한 모델에는 쓰지 못함(hairslim이 귀 높이는 불룩, 턱 아래는 목 따라 좁게 접어서 꺾였던 것). 결과 `draft/yuki_d3.json`(앞머리 전), `draft/p.json`(d3 + bangs_carve). 이마 비침은 bangs_carve의 THIN·Y0
 - `hairsmooth.py`: 옆머리 꺾임 고르기 시도, 실패(시안에 안 씀)
 - `look.js`: 사진 찍을 때 머리 윤기 줄이기(`EXTRA=../yuki/look.js`로 gallery/run.py에 넣음. enh.js의 `window.HAIR_ROUGH`, 케이 기본값 0.38은 그대로)
 - `draft/yuki_d2.json` + 그림: 지금 얼굴판(앞머리 전). 앞머리: `python3 bangs_carve.py draft/yuki_d2.json draft/p.json`
