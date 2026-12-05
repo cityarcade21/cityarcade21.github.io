@@ -57,7 +57,7 @@
 
 ## 진행 상황·인수인계 (2026-12-05 K 옷 전담 4 끝, 다음 세션 "K 옷 5"용)
 
-- 승인·포장 끝(room1009/outfits, list.json): ② slip ① robe ③ offknit ④ shirt ⑤ pajama ⑥ hoodie ⑦ cocktail ⑩ tee. Room1009 세션이 붙여 둠(새 옷 알림은 "Room1009 3" 세션 session_01CejgdDjM3wNAA9xUvXacw2로, 2026-12-05 바뀜. 칵테일 11벌은 0.172로 배포됨)(그쪽 브랜치 claude/great-davinci-okohbx, 아직 배포 전). 옷을 갈아입힐 때 bindMatrix 문제는 그쪽에서 고침
+- 승인·포장 끝(room1009/outfits, list.json): ② slip ① robe ③ offknit ④ shirt ⑤ pajama ⑥ hoodie ⑦ cocktail ⑩ tee. Room1009 세션이 붙여 둠(새 옷 알림은 "Room1009 4" 세션 session_01CejgdBex6Di4kjNvLFg4kB로, 2026-12-05 바뀜. 그 전은 Room1009 3. 칵테일 11벌은 0.172로 배포됨)(그쪽 브랜치 claude/great-davinci-okohbx, 아직 배포 전). 옷을 갈아입힐 때 bindMatrix 문제는 그쪽에서 고침
 - ⑤ pajama: 사용자 승인(2026-12-04), room1009/outfits에 넣고 list.json에 더함. Room1009 세션에 알림
 - ⑥ hoodie: 사용자 승인(2026-12-05). 엉덩이 겨우 덮는 길이, 하의 없음, 몸에 붙는 핏. 가슴 아래 물결은 고정 축 기준 볼록 껍질로 폄(hoodie.py)
 - ⑦ cocktail: 사용자 승인(2026-12-05). 처음 안(가는 끈·V목선·무릎 위 A라인)에서 사용자 요청으로 끈 없음, 일자 가슴선을 높여 가슴을 많이 덮게, 덜 퍼지는 A라인, 후드티만큼 짧게. 허리 이음선이 슬립과 구분점. cocktail.py의 NK 2~5(넓은 끈 스퀘어넥·보트넥·라운드넥·하이넥, 민소매 팔 구멍 / SLEEVE=1이면 캡 소매)는 비교 시안용으로 남김(kay_outfit_cocktail_cover5.jpg, _nosleeve.jpg). 짧은 치마는 앞으로 나온 허벅지가 밑단을 뚫어서 밑단이 허벅지를 더 따르게(HFY·HFD·PELM)
