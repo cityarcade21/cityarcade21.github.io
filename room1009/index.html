@@ -216,11 +216,12 @@ async function loadKay(){
   const td=bt('thumb_02_'+s).sub(bh('thumb_02_'+s)).normalize();const pal=bh('middle_01_'+s).sub(bh('hand_'+s)).normalize();const tax=V(0,0,0).crossVectors(td,pal).normalize();
   BB['thumb_01_'+s].quaternion.copy(qa(pal,sg*H.t));BB['thumb_02_'+s].quaternion.copy(qa(tax,H.t*0.6));BB['thumb_03_'+s].quaternion.copy(qa(tax,H.t*0.6))};
  const setPose=P=>{for(const n in BB)BB[n].quaternion.identity();
-  const k=P.knee||0,dx=P.dx||0,ab=Math.atan2(-dx,LEG)/D2R;const kl=k+(P.kneeL||0),kr=k+(P.kneeR||0);
-  const drop=LEG*(1-Math.cos(Math.max(kl,kr)*D2R))*0.5+LEG*(1-Math.cos(Math.min(kl,kr)*D2R))*0.5;
+  const k=P.knee||0,dx=P.dx||0,ab=Math.atan2(-dx,LEG)/D2R;const kl=k+(P.kneeL||0),kr=k+(P.kneeR||0),LG=P.leg||{};
+  const drop=P.lift?LEG*(1-Math.cos((P.lift=='l'?kr:kl)*D2R)):LEG*(1-Math.cos(Math.max(kl,kr)*D2R))*0.5+LEG*(1-Math.cos(Math.min(kl,kr)*D2R))*0.5;   // lift: 그 발을 들고 다른 발로 섬
   BB.pelvis.position.set(pel0.x+dx,pel0.y-drop,pel0.z);BB.pelvis.quaternion.copy(qa(Y,P.hipTwist||0)).multiply(qa(Z,P.hipRoll||0));
   const pinv=BB.pelvis.quaternion.clone().invert();
-  const li=P.legsIn||0;for(const [s,kk] of [['l',kl],['r',kr]]){const ad=(s=='l'?-li:li);BB['thigh_'+s].quaternion.copy(pinv).multiply(qa(Z,ab+ad)).multiply(qa(X,-kk));BB['calf_'+s].quaternion.copy(qa(X,2*kk));BB['foot_'+s].quaternion.copy(qa(X,-kk)).multiply(qa(Z,-ab-ad))}
+  const li=P.legsIn||0;for(const [s,kk] of [['l',kl],['r',kr]]){const ad=(s=='l'?-li:li);const lg=LG[s]||{},hf=lg.hip||0,sd=(s=='l'?-1:1)*(lg.side||0);   // 다리마다: hip 앞으로 들기, side 옆으로 벌리기, yaw 발끝 돌리기, pt 발끝 세우기
+   BB['thigh_'+s].quaternion.copy(pinv).multiply(qa(Y,lg.yaw||0)).multiply(qa(Z,ab+ad+sd)).multiply(qa(X,-kk-hf));BB['calf_'+s].quaternion.copy(qa(X,2*kk));BB['foot_'+s].quaternion.copy(qa(X,-kk+hf+(lg.pt||0))).multiply(qa(Z,-ab-ad-sd))}
   const sp=P.spine||[0,0,0];for(const n of ['spine_01','spine_02','spine_03'])BB[n].quaternion.copy(qa(Y,sp[1]/3)).multiply(qa(Z,sp[2]/3)).multiply(qa(X,sp[0]/3));
   const hd=P.head||[0,0,0];BB.neck_01.quaternion.copy(qa(Y,hd[1]*0.4)).multiply(qa(Z,hd[2]*0.4)).multiply(qa(X,hd[0]*0.4));BB.head.quaternion.copy(qa(Y,hd[1]*0.6)).multiply(qa(Z,hd[2]*0.6)).multiply(qa(X,hd[0]*0.6));
   for(const s of ['l','r']){const a=(P.arms||{})[s]||{};const sg=s=='l'?1:-1;
@@ -234,7 +235,7 @@ async function loadKay(){
   cam.position.set(.55,K.cam.y,K.cam.d);cam.lookAt(.55,K.cam.ly,0);cam.updateMatrixWorld(true);cam.updateProjectionMatrix();
   const ray=(u,v)=>{const sx=195+(60+u-195)*SC,sy=422+(118+v-422)*SC,p=V(sx/W*2-1,1-sy/H*2,.5).unproject(cam),d=p.sub(cam.position),k=(ZD-cam.position.z)/d.z;return cam.position.clone().add(d.multiplyScalar(k))};
   const HX=ray(0,300).x,hinge=new T.Group();hinge.position.set(HX,0,ZD);sc.add(hinge);const P=(u,v)=>{const p=ray(u,v);return V(p.x-HX,p.y,0)};
-  const DW=P(270,300).x,DTOP=P(135,0).y,PX=DW/270;
+  const DW=P(270,300).x,DTOP=P(135,0).y,PX=DW/270;K.jamb={l:HX,r:HX+DW,z:ZD};
   // 앞면 그림: CSS 문과 같은 색·판·문구멍·노커·손잡이 받침(손잡이 막대는 따로 움직여야 해서 따로)
   const [cw,chh]=[1024,2048],dc=document.createElement('canvas');dc.width=cw;dc.height=chh;const x=dc.getContext('2d');x.scale(cw/270,chh/VB);
   let g=x.createLinearGradient(0,0,270,0);g.addColorStop(0,'#f4f1ec');g.addColorStop(.5,'#fbf9f6');g.addColorStop(1,'#efebe5');x.fillStyle=g;x.fillRect(0,0,270,VB);
@@ -275,21 +276,23 @@ async function loadKay(){
   // 팔 IK: 어깨에서 목표점까지 두 뼈(위팔·아래팔)를 굽혀 손목을 목표에 댄다. w: 0(평소 자세)~1(완전히 잡음)
   const REFU={},REFL={};for(const s of ['l','r']){const sg=s=='l'?1:-1;REFU[s]=qa(Y,-sg*KR.fwd).multiply(qa(Z,sg*KR.raise));REFL[s]=qa(ELB[s],KR.elbow-39)}
   const L1=len('upperarm_l')*.1,L2=len('lowerarm_l')*.1,GRIP={f:[58,62,64,66],t:26},REST={f:[4,10,18,28],t:50};
-  K.ik=(s,target,w)=>{const up=BB['upperarm_'+s],lo=BB['lowerarm_'+s];g2.updateWorldMatrix(true,true);
+  K.ik=(s,target,w,keep,pl)=>{const up=BB['upperarm_'+s],lo=BB['lowerarm_'+s];g2.updateWorldMatrix(true,true);
    const S=up.getWorldPosition(V(0,0,0)),tv=target.clone().sub(S),dn=tv.clone().normalize(),d=Math.min(Math.max(tv.length()-.075,.14),L1+L2-.004);
-   const a=(L1*L1-L2*L2+d*d)/(2*d),h=Math.sqrt(Math.max(0,L1*L1-a*a)),pole=V(s=='l'?.5:-.5,-1,-.35);pole.sub(dn.clone().multiplyScalar(pole.dot(dn))).normalize();
+   const a=(L1*L1-L2*L2+d*d)/(2*d),h=Math.sqrt(Math.max(0,L1*L1-a*a)),pole=pl?pl.clone().applyQuaternion(g2.quaternion):V(s=='l'?.5:-.5,-1,-.35);pole.sub(dn.clone().multiplyScalar(pole.dot(dn))).normalize();
    const E=S.clone().add(dn.clone().multiplyScalar(a)).add(pole.multiplyScalar(h)),Wp=S.clone().add(dn.clone().multiplyScalar(d)),d1=E.clone().sub(S).normalize(),d2=Wp.clone().sub(E).normalize();
    const pq=up.parent.getWorldQuaternion(new Q4()),ref=pq.clone().multiply(REFU[s]),qU=new Q4().setFromUnitVectors(U[s].clone().applyQuaternion(ref).normalize(),d1).multiply(ref);
    const refL=qU.clone().multiply(REFL[s]),qL=new Q4().setFromUnitVectors(FA[s].clone().applyQuaternion(refL).normalize(),d2).multiply(refL);
    up.quaternion.slerp(pq.invert().multiply(qU),w);lo.quaternion.slerp(qU.clone().invert().multiply(qL),w);
-   hand(s,{f:REST.f.map((v,i)=>lerp(v,GRIP.f[i],w)),t:lerp(REST.t,GRIP.t,w)})}}
+   if(!keep)hand(s,{f:REST.f.map((v,i)=>lerp(v,GRIP.f[i],w)),t:lerp(REST.t,GRIP.t,w)})}}
  let last=0,t0=performance.now();
  const frame=now=>{if(!K.run)return;requestAnimationFrame(frame);if(now-last<16)return;last=now;const t=(now-t0)/1000;
   const br=Math.sin(t*1.7),sw=Math.sin(t*0.45),tk=K.talk>now?Math.sin(t*7)*1.2:0;
-  setPose({legsIn:5,kneeR:12+sw*2,hipRoll:-5+sw*1.5,dx:-0.03,spine:[br*1.1,4+sw*2+(K.hy||0)*0.45,2],head:[4+tk+Math.sin(t*0.7)*1.5,8+Math.sin(t*0.37)*2+(K.hy||0),3+Math.sin(t*0.29)*2],
-   arms:{l:{raise:-32+br*0.8,fwd:6,elbow:20},r:{raise:-32+br*0.8,fwd:6,elbow:20}}});g2.position.x=0.55+(K.ox||0);g2.position.z=K.oz||0;if(K.reach>0&&K.grip)K.ik(K.grip.s,K.door.grip(K.grip.k),K.reach);g2.updateWorldMatrix(true,true);cam.position.set(0.55,K.cam.y,K.cam.d);cam.lookAt(0.55,K.cam.ly,0);r.render(sc,cam)};
+  const P={legsIn:5,kneeR:12+sw*2,hipRoll:-5+sw*1.5,dx:-0.03,spine:[br*1.1,4+sw*2+(K.hy||0)*0.45,2],head:[4+tk+Math.sin(t*0.7)*1.5,8+Math.sin(t*0.37)*2+(K.hy||0),3+Math.sin(t*0.29)*2],
+   arms:{l:{raise:-32+br*0.8,fwd:6,elbow:20},r:{raise:-32+br*0.8,fwd:6,elbow:20}}};if(K.pose)K.pose(P,now,t);setPose(P);g2.position.x=0.55+(K.ox||0)+(K.gx||0);g2.position.z=(K.oz||0)+(K.gz||0);if(K.reach>0&&K.grip)K.ik(K.grip.s,K.door.grip(K.grip.k),K.reach);if(K.post)K.post(now,t);g2.updateWorldMatrix(true,true);cam.position.set(0.55,K.cam.y,K.cam.d);cam.lookAt(0.55,K.cam.ly,0);r.render(sc,cam)};
  K.draw=()=>{const was=K.run;K.run=true;last=0;frame(performance.now());K.run=was};   // 지금 바로 한 장 그리기(CSS 문을 3D 문으로 바꾸는 순간에 씀)
  K.start=()=>{if(K.run)return;K.run=true;requestAnimationFrame(frame)};K.stop=()=>{K.run=false};
+ K.BB=BB;K.T=T;K.pt=(n,o)=>{g2.updateWorldMatrix(true,true);return BB[n].getWorldPosition(V(0,0,0)).add(V(...o).applyQuaternion(g2.quaternion))};   // 뼈 위치 + 몸 기준 오프셋(m, x=K의 왼쪽 y=위 z=앞)
+ K.V=V;
  K.ok=true;if(/[?&]dbg/.test(location.search))window.K=K;
 }
 const kayReady=loadKay().catch(e=>{console.warn('K 3D 실패, 사진으로',e)});
@@ -301,7 +304,7 @@ const NOANS={pretend:[["The light under the door just went out.","Was that a gig
  away:[["The lights are off.","A little card hangs on the handle: \u201cOut for a bit. K\u201d"],["Nobody's home.","Only the moon at the end of the hall."],["Your knock echoes down the empty hall.","She's really out tonight."]]};
 LINES.spin=SPIN;
 const W8=[['word',.45],['spin',.15],['snap',.20],['silent',.15],['come',.05]];
-const roll=()=>{if(/[?&]spin/.test(location.search))return 'spin';if(K.justChanged&&Math.random()<.5)return 'spin';   // 막 갈아입었으면 반은 보여 줌
+const roll=()=>{if(/[?&]spin/.test(location.search))return 'spin';{const m=location.search.match(/[?&]kind=(\w+)/);if(m&&LINES[m[1]]||m&&m[1]=='silent')return m[1]}if(K.justChanged&&Math.random()<.5)return 'spin';   // 막 갈아입었으면 반은 보여 줌
 let x=Math.random();for(const [k,w] of W8){if((x-=w)<0)return k}return 'word'};
 const buf=async(url)=>{const a=ac();if(!a)return null;try{const r=await fetch(url);return await a.decodeAudioData(await r.arrayBuffer())}catch(e){return null}};
 const playBuf=b=>{const a=ac();if(!a||!b)return;const s=a.createBufferSource();s.buffer=b;const g=a.createGain();g.gain.value=1;s.connect(g).connect(a.destination);s.start()};
@@ -360,30 +363,135 @@ async function closeDoor(hard){corr.style.visibility='';if(!K.door)doorL.style.v
 if(K.door){K.door.show(false);kglow.style.opacity=''}if(K.stop)K.stop()}
 const MID={d:4.7,y:1.0,ly:0.86};const HY=+((location.search.match(/hy=(-?\d+)/)||[])[1]||-70);
 const camTo=(A,B,t)=>{if(K.cam){K.cam.d=lerp(A.d,B.d,t);K.cam.y=lerp(A.y,B.y,t);K.cam.ly=lerp(A.ly,B.ly,t)}};
+// ---- 몸짓 층(2026-12-05 모션): frame()이 만든 서 있는 자세 위에 덧씌운다. pose(P,w)는 뼈 값, post(w)는 팔 IK(손가락 값은 안 건드림)
+const LAY=new Set();
+K.pose=(P,now,t)=>{for(const L of LAY)if(L.pose)L.pose(P,L.w,now,t)};
+K.post=(now,t)=>{for(const L of LAY)if(L.post)L.post(L.w,now,t)};
+const mixP=(P,G,w)=>{for(const k in G){const g=G[k];if(typeof g=='number')P[k]=lerp(P[k]||0,g,w);else if(Array.isArray(g))P[k]=g.map((v,i)=>lerp((P[k]||[])[i]||0,v,w));else if(typeof g=='string'){if(w>.5)P[k]=g}else{P[k]=Object.assign({},P[k]);mixP(P[k],g,w)}}};
+const addP=(P,G,w)=>{for(const k in G){const g=G[k];if(typeof g=='number')P[k]=(P[k]||0)+g*w;else if(Array.isArray(g))P[k]=g.map((v,i)=>((P[k]||[])[i]||0)+v*w);else{P[k]=Object.assign({},P[k]);addP(P[k],g,w)}}};
+const lay=o=>{o.w=o.w??0;LAY.add(o);return o};
+const fin=(L,ms=450,e=E.io)=>anim(ms,e,t=>L.w=t);
+const fout=(L,ms=450)=>{if(!LAY.has(L))return Promise.resolve();const w0=L.w;return anim(ms,E.io,t=>L.w=w0*(1-t)).then(()=>LAY.delete(L))};
+const clearLay=ms=>Promise.all([...LAY].map(L=>fout(L,ms)));
+const IK=(s,b,o,pl,w)=>{if(w>0.001)K.ik(s,K.pt(b,o),w,1,K.V(...pl))};
+const HAND={hipL:['l','pelvis',[.19,.03,0],[1,-.2,-.6]],hipR:['r','pelvis',[-.19,.03,0],[-1,-.2,-.6]],
+ crossR:['r','spine_03',[.13,-.2,.13],[-1,-.6,.2]],crossL:['l','spine_03',[-.12,-.16,.16],[1,-.6,.2]],
+ hairR:['r','head',[-.09,.07,.03],[-1,-.3,.4]]};
+const hold=(...ks)=>lay({post:w=>{for(const k of ks){const h=HAND[k];IK(h[0],h[1],h[2],h[3],w)}}});
+const sstep=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+// 발을 번갈아 옮기며 from→to(라디안)로 돈다. 어깨가 먼저, 엉덩이가 뒤따르고, 팔이 살짝 뜬다(빠를수록)
+// 걸음 종류(2026-12-05 시안 10종, ?step=1~10): n 걸음 수, kn 무릎, ht 뒤꿈치, sw 몸무게 옮김, rl 엉덩이 기울기, ez 회전 속도 곡선,
+//  bob 걸음마다 들썩임, x 발 교차, pad 한 발 축(다른 발로 밀기), toe 두 발 다 뒤꿈치 듦
+const TWOSTEP=u=>u<.5?.5*E.io(2*u):.5+.5*E.io(2*u-1);
+const STEPS=[null,
+ {n:10,kn:11,ht:14,sw:.02,rl:2.5},                        // 1 작은 걸음(지금)
+ {n:6,kn:16,ht:16,sw:.03,rl:3.5},                         // 2 여섯 걸음, 리듬
+ {n:12,kn:6,ht:8,sw:.01,rl:1.5,toe:18},                   // 3 발끝으로 종종
+ {n:6,kn:12,ht:14,sw:.035,rl:4,x:7},                      // 4 모델처럼 발 교차
+ {n:6,kn:12,ht:12,sw:.05,rl:8},                           // 5 엉덩이 흔들며
+ {n:5,kn:14,ht:18,sw:.015,rl:2,pad:1},                    // 6 한 발 축, 다른 발로 밀기
+ {n:8,kn:11,ht:14,sw:.02,rl:2.5,ez:TWOSTEP},              // 7 반 바퀴씩 두 번
+ {n:8,kn:11,ht:14,sw:.02,rl:2.5,ez:E.out},                // 8 빠르게 돌고 천천히 멈춤
+ {n:8,kn:11,ht:14,sw:.02,rl:2.5,ez:E.in2},                // 9 천천히 시작해 빨라짐
+ {n:8,kn:16,ht:10,sw:.015,rl:2,bob:.012}];                // 10 통통 튀듯
+const stepOpt=()=>STEPS[+((location.search.match(/[?&]step=(\d+)/)||[])[1]||1)]||STEPS[1];
+async function turnWalk(from,to,ms,n,o){if(!K.g)return;o=Object.assign({},STEPS[1],o||{});if(o.n&&!n)n=o.n;n=n||o.n;
+ const dir=Math.sign(to-from)||1,f0=dir>0?'l':'r',N=n+1,DG2=180/Math.PI,ez=o.ez||E.io;
+ // 딛은 발은 바닥에 그대로 두고(몸이 도는 만큼 다리를 반대로 비틂) 다른 발만 뒤꿈치를 살짝 들어 따라옴. 마지막 한 걸음은 발만 모음
+ const rot=u=>from+(to-from)*ez(Math.min(1,u*N/n));let lastK=-1;
+ const st={u:0};const L=lay({w:1,pose:(P,w)=>{const u=st.u,k=Math.min(N-1,Math.floor(u*N)),f=u*N-k,s=Math.sin(Math.PI*f);
+   if(k!=lastK){lastK=k;if(K.onStep)K.onStep(k)}
+   const li=o.pad?(f0=='l'?'r':'l'):(k%2==0)?f0:(f0=='l'?'r':'l'),sl=li=='l'?'r':'l',sg=li=='l'?-1:1,
+   r0=rot(k/N),rp=k>0?rot((k-1)/N):r0,v=Math.min(1.6,Math.abs(rot(Math.min(1,u+.01))-rot(Math.max(0,u-.01)))/.02/Math.abs(to-from));
+   const yS=o.pad?0:-(rot(u)-r0)*DG2,yM=o.pad?0:-(r0-rp)*DG2*(1-E.io(f));
+   const LK=li=='l'?'kneeL':'kneeR',SK=li=='l'?'kneeR':'kneeL',sx=(o.x||0)*s;
+   mixP(P,{knee:0,[SK]:5+(o.toe?6:0),[LK]:5+o.kn*s,dx:o.sw*sg*s,hipRoll:-sg*o.rl*s,
+    leg:{[li]:{yaw:yM,hip:2*s+sx*.5,side:-sx,pt:-o.ht*s-(o.toe||0)},[sl]:{yaw:yS,pt:-(o.toe||0)}},arms:{l:{raise:-32+v*6},r:{raise:-32+v*6}}},w);
+   if(s>.3)P.lift=li;addP(P,{spine:[0,dir*v*6,0],head:[0,dir*v*7,0]},w)}});
+ await anim(ms*N/n,t=>t,u=>{st.u=u;K.g.rotation.y=rot(u);if(o.bob)K.g.position.y=K.g.userData.y0+o.bob*Math.abs(Math.sin(Math.PI*u*N))});LAY.delete(L);K.g.rotation.y=to;K.g.position.y=K.g.userData.y0}
+// 다리 모으고 우아하게 돌기(2026-12-05 시안 5종, ?elg=1~5). 두 발을 붙인 채 발 앞꿈치로 돈다
+//  toe 뒤꿈치 듦, plie 무릎 굽혔다 폄, arm 팔 벌림(포르 드 브라), lag 고개가 늦게 따라와 정면에서 먼저 돎, sk S자(어깨 먼저), hand 한 손 자세, ez 속도 곡선, end 끝 포즈
+const ELEG=[null,
+ {ms:2700,toe:10,arm:22,lag:0,sk:6},                       // 1 발끝 들고 두 팔을 천천히 벌렸다 모음
+ {ms:2700,toe:6,plie:14,arm:8,sk:5},                       // 2 무릎을 살짝 굽혔다 펴며 솟듯이
+ {ms:2600,toe:8,lag:1,sk:8,hand:'hipL'},                   // 3 한 손 허리, 고개는 끝까지 정면을 보다 휙
+ {ms:2700,toe:8,sk:16,hand:'hairR'},                      // 4 머리를 쓸어 넘기며 S자로
+ {ms:2500,toe:7,arm:10,sk:6,ez:E.out,end:1}];              // 5 부드럽게 돌고 한 발 끝을 앞으로 뻗어 멈춤
+async function turnElegant(from,to,o){if(!K.g)return;const dir=Math.sign(to-from)||1,ez=o.ez||E.io,TAU=to-from,DG2=180/Math.PI,st={u:0};
+ // 발은 모은 채 제자리에서 잔걸음(n번): 딛은 발은 바닥에 두고 다른 발만 뒤꿈치를 들어 따라옴. 몸은 좌우로 흔들지 않음. 마지막 한 걸음은 발만 모음
+ const n=o.n||Math.max(1,Math.round(4*Math.abs(TAU)/(2*Math.PI))),N=n+1,f0=dir>0?'l':'r',kn=o.kn==null?13:o.kn,ht=o.ht==null?4:o.ht,pv=1-(o.piv==null?.4:o.piv);   // piv: 딛은 발도 앞꿈치로 조금 따라 돎(큰 걸음에서 다리가 너무 비틀리지 않게)
+ let lastK=-1;
+ const rot=u=>from+TAU*ez(Math.min(1,u*N/n));
+ const L=lay({w:1,pose:(P,w)=>{const u=st.u,ur=Math.min(1,u*N/n),b=Math.sin(Math.PI*ur),v=Math.min(1.6,Math.abs(rot(Math.min(1,u+.01))-rot(Math.max(0,u-.01)))/.02/Math.abs(TAU));
+   const up=sstep(u/.15)*sstep((1-u)/.15),k=Math.min(N-1,Math.floor(u*N)),f=u*N-k,last=k==N-1,s=last?0:Math.sin(Math.PI*f);   // 다 돈 뒤 마지막에는 발을 들지 않고 바닥에서 돌려 모음
+   if(k!=lastK){lastK=k;if(K.onStep&&!last)K.onStep(k)}
+   const li=(k%2==0)?f0:(f0=='l'?'r':'l'),sl=li=='l'?'r':'l',r0=rot(k/N),rp=k>0?rot((k-1)/N):r0,yS=-(rot(u)-r0)*DG2*pv,yM=-(r0-rp)*DG2*pv*(1-E.io(f));
+   const LK=li=='l'?'kneeL':'kneeR',SK=li=='l'?'kneeR':'kneeL',toe=0*up,pl=(o.plie||0)*Math.sin(Math.PI*Math.min(1,ur*1.6));
+   mixP(P,{legsIn:7,knee:pl,[SK]:1,[LK]:1+kn*s,dx:0,hipRoll:0,leg:{[li]:{yaw:yM,hip:1.5*s,pt:-ht*s-toe},[sl]:{yaw:yS,pt:-toe}},
+    arms:{l:{raise:-32+(o.arm||0)*b+v*3,fwd:6+(o.arm||0)*.4*b},r:{raise:-32+(o.arm||0)*b+v*3,fwd:6+(o.arm||0)*.4*b}}},w);
+   if(s>.3)P.lift=li;
+   let hy=dir*v*(o.sk||0)*.8;if(o.lag){const a=(rot(u)-from)*DG2;hy=a<200?-a*.55:-(360-a)*.55*(a<330?1:0)}
+   addP(P,{spine:[0,dir*v*(o.sk||0),0],hipTwist:-dir*v*(o.sk||0)*.4,head:[-2*b,hy,(o.sk||0)*.3*b]},w)}});
+ const H=o.hand?hold(o.hand):null;if(H)fin(H,500);
+ await anim(o.ms*N/n,t=>t,u=>{st.u=u;K.g.rotation.y=rot(u)});K.g.rotation.y=to;
+ if(o.end){const E2=lay({pose:(P,w)=>mixP(P,{dx:-.03,kneeL:0,kneeR:6,leg:{r:{hip:12,pt:-25,yaw:-10}},hipRoll:-4,head:[2,6,5],arms:{l:{raise:-26},r:{raise:-26}}},w)});await fin(E2,450);await wait(400);await fout(E2,400)}
+ LAY.delete(L);if(H)await fout(H,350)}
+if(/[?&]dbg/.test(location.search))Object.assign(window,{STEPS,turnWalk,ac,ELEG,turnElegant});   // 시험용
+// 한 발 끝을 축으로 빙글(다른 발은 뒤로 접고 팔을 살짝 벌림): 반 바퀴씩 두 번
+async function turnPivot(from,ms){if(!K.g)return;const L=lay({pose:(P,w)=>mixP(P,{knee:0,kneeL:4,kneeR:8,dx:.02,hipRoll:-3,arms:{l:{raise:-14,fwd:10},r:{raise:-14,fwd:10}},head:[-3,0,0]},w)});
+ await fin(L,350);await anim(ms,E.io,t=>K.g.rotation.y=from+2*Math.PI*t);await fout(L,300)}
+// 다 돈 뒤: 몸이 살짝 넘쳤다 돌아옴
+const settle=(r,amp,ms)=>K.g?anim(ms,t=>t,t=>K.g.rotation.y=r+amp*Math.sin(Math.PI*t)*(1-t)):0;
+// 짝다리 + 허리에 손(끝 포즈)
+const popPose=()=>{const L=lay({pose:(P,w)=>mixP(P,{dx:-.05,hipRoll:-9,kneeR:14,kneeL:0,head:[2,8,7]},w)});const H=hold('hipL');return [L,H]};
+// 옷 옆선을 양손으로 쓸어내림(카메라가 물러나는 동안)
+async function strokeDress(ms){const st={u:0};const L=lay({w:1,pose:(P,w)=>addP(P,{head:[9*Math.sin(Math.PI*st.u),0,0]},w),post:()=>{const u=st.u,w=sstep(u/.2)*sstep((1-u)/.2),y=lerp(-.08,-.42,E.io(Math.min(1,Math.max(0,(u-.15)/.75))));
+  IK('l','spine_03',[.15+.04*u,y,.07],[1,-.2,-.4],w);IK('r','spine_03',[-.15-.04*u,y,.07],[-1,-.2,-.4],w)}});
+ await anim(ms,t=>t,u=>st.u=u);LAY.delete(L)}
 async function spin(idx,bufP){   // "어때?" 하고 한 바퀴 돌며 옷과 몸매를 보여 줌
  const b=await bufP,text=LINES.spin[idx],dur=b?b.duration*1000:1500;
  sub.textContent=text;sub.classList.add('on');K.talk=performance.now()+dur;playBuf(b);
- await anim(1300,E.io,t=>camTo(NEAR,MID,t));
- const r0=K.g?K.g.rotation.y:0,q=location.search;
- const half=/[?&]half/.test(q)?true:/[?&]full/.test(q)?false:Math.random()<0.5;   // 반은 한 바퀴, 반은 반 바퀴 돌고 어깨 너머로 돌아봄
- const step=(t,n)=>K.g.position.y=K.g.userData.y0+Math.abs(Math.sin(t*Math.PI*n))*0.008;
- if(K.g&&!half)await anim(3400,E.io,t=>{K.g.rotation.y=r0+t*2*Math.PI;step(t,6)});
+ await Promise.all([anim(1300,E.io,t=>camTo(NEAR,MID,t)),strokeDress(1500)]);
+ const r0=K.g?K.g.rotation.y:0,q=location.search,TAU=2*Math.PI;
+ const half=/[?&]half/.test(q)?true:/[?&]full/.test(q)||/[?&]pivot/.test(q)?false:Math.random()<0.5;   // 반은 한 바퀴, 반은 반 바퀴 돌고 어깨 너머로 돌아봄
+ const pivot=/[?&]pivot/.test(q)?true:/[?&]full/.test(q)?false:Math.random()<0.4;   // 한 바퀴는 걸음으로 또는 한 발 축으로
+ if(K.g&&!half){if(pivot)await turnPivot(r0,1900);else await turnWalk(r0,r0+TAU,3000,0,stepOpt());
+  const [L,H]=popPose();fin(L,500);fin(H,600);await settle(r0+TAU,.09,600);await wait(1300);await Promise.all([fout(L,500),fout(H,500)])}
  if(K.g&&half){const R=135*Math.PI/180;
-  await anim(1900,E.io,t=>{K.g.rotation.y=r0+t*R;step(t,3)});
-  await anim(650,E.io,t=>K.hy=HY*t);await wait(1500);await anim(450,E.io,t=>K.hy=HY*(1-t));
-  await anim(1700,E.io,t=>{K.g.rotation.y=r0+(1-t)*R;step(t,3)});K.hy=0}
+  await turnWalk(r0,r0+R,1600,4,stepOpt());const H=hold('hipL'),L=lay({pose:(P,w)=>mixP(P,{dx:-.05,hipRoll:-8,kneeR:14,kneeL:0},w)});
+  fin(H,600);fin(L,600);await anim(650,E.io,t=>K.hy=HY*t);await wait(1500);await anim(450,E.io,t=>K.hy=HY*(1-t));
+  await Promise.all([fout(H,450),fout(L,450)]);await turnWalk(r0+R,r0,1500,4,stepOpt());K.hy=0}
  if(K.g){K.g.rotation.y=r0;K.g.position.y=K.g.userData.y0}
  sub.classList.remove('on');await wait(900);
  await anim(1100,E.io,t=>camTo(MID,NEAR,t));await wait(300)}
+// ---- 대사별 몸짓
+const GEST={
+ hip:async d=>{const [L,H]=popPose();fin(L,600);await fin(H,600);await wait(d)},
+ hair:async d=>{const H=hold('hairR'),L=lay({pose:(P,w)=>addP(P,{head:[0,-6,-9]},w)});fin(L,700);await fin(H,700);await wait(500);fout(L,900);await fout(H,900);await wait(Math.max(0,d-1200))},
+ lean:async d=>{const j=K.jamb||{r:1},gx=Math.min(.1,Math.max(0,j.r-.55-.36)),st={a:0};
+  const L=lay({pose:(P,w)=>mixP(P,{legsIn:-3,kneeL:14,kneeR:0,dx:-.02,head:[2,4,-6],spine:[0,4,-4]},w),post:w=>{K.gx=gx*w;if(K.g)K.g.rotation.z=-4*Math.PI/180*w}}),H=hold('crossR','crossL');
+  fin(L,900);await fin(H,900);await wait(d);await fout(H,600);await fout(L,700);K.gx=K.gz=0;if(K.g)K.g.rotation.z=0},
+ snap:async d=>{const H=hold('crossR','crossL'),L=lay({pose:(P,w)=>addP(P,{head:[-7,0,3],spine:[-2,0,0]},w)});fin(L,300);await fin(H,350,E.out);await wait(d);
+  const T2=lay({pose:(P,w)=>addP(P,{head:[3,-32,-4]},w)});await fin(T2,260,E.out);await wait(500)},
+ come:async d=>{const st={b:0,n:0};const N=lay({pose:(P,w)=>addP(P,{head:[6*Math.sin(Math.PI*2*st.n),-30,0]},w)});
+  await fin(N,280,E.out);await anim(500,t=>t,t=>st.n=t);await fout(N,350);
+  const B=lay({pose:(P,w)=>addP(P,{arms:{r:{wrist:-45*Math.max(0,Math.sin(Math.PI*2*st.b))}}},w),post:w=>IK('r','spine_03',[-.17,.02,.3],[-1,-1.2,-.2],w)});
+  await fin(B,400);await anim(1500,t=>t,t=>st.b=t*2);await fout(B,500);await wait(Math.max(0,d-1800))},
+ silent:async()=>{const st={u:0};const L=lay({w:1,pose:(P,w)=>{const u=st.u;addP(P,{head:[22*Math.sin(Math.PI*Math.min(1,u/.55))-3*sstep((u-.55)/.2),8*sstep((u-.62)/.2),14*sstep((u-.62)/.2)]},w)}});
+  await anim(2600,t=>t,u=>st.u=u);await wait(500)}};
+// 기다리는 동안 가끔: 몸무게 옮기기
+const shift=()=>{const L=lay({pose:(P,w)=>mixP(P,{dx:.03,hipRoll:5,kneeR:0,kneeL:13},w)});return fin(L,900).then(()=>wait(1800+Math.random()*1500)).then(()=>fout(L,900))};
 async function meet(kind,idx,bufP){
  await wait(700+Math.random()*800);   // 잠시 쳐다봄
- if(kind=='silent'){await wait(1800);return}
+ if(kind=='silent'){await GEST.silent();await clearLay(400);return}
  if(kind=='spin')return spin(idx,bufP);
  const b=await bufP,text=LINES[kind][idx],dur=b?b.duration*1000:1500+text.length*45;
  sub.textContent=text;sub.classList.add('on');K.talk=performance.now()+dur;playBuf(b);
- await wait(dur+1400);sub.classList.remove('on');await wait(300);
+ const g=kind=='word'?(new URLSearchParams(location.search).get('g')||['hip','hair','lean','hip'][Math.floor(Math.random()*4)]):kind;
+ const gp=GEST[g](dur);if(kind=='word'&&g!='lean'&&Math.random()<.5)setTimeout(shift,dur*.6);
+ await Promise.all([gp,wait(dur+1400)]);sub.classList.remove('on');await wait(300);
  if(kind=='come'){tbc.classList.add('on');await wait(2600)}
-}
+ await clearLay(400)}
 function showMsg(m){msg.innerHTML=m[0]+'<small>'+m[1]+'</small>';msg.style.opacity=1}
 async function cooldown(sec){btn.classList.remove('hide');btn.classList.add('dim');for(let s=sec;s>0;s--){btn.textContent='Come back later ('+s+')';await wait(1000)}
  btn.classList.remove('dim');btn.textContent='KNOCK AGAIN'}
