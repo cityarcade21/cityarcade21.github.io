@@ -68,15 +68,15 @@ def music(style, dur=6.0, seed=4):
         y = delay(y, beat * .75, .5, .35); y = rev(y, .8, .15, 9)
     y[:int(SR * .3)] *= np.linspace(0, 1, int(SR * .3)); y[-int(SR * 1.0):] *= np.linspace(1, 0, int(SR * 1.0)); return norm(y, .8)
 def mix6(hits, style_p, style_m, dur=6.0):
-    n = int(SR * dur); m = music(style_m, dur) * .55; kinds = ['jab', 'cross', 'hook', 'body', 'jab', 'cross', 'big']
+    import os; n = int(SR * dur); m = music(style_m, dur) * .55; kinds = os.environ.get('KINDS', 'jab,cross,hook,body,jab,cross,big').split(',')   # KINDS·DUR: 6초가 아닌 장면용(2026-12-05)
     for k, ((hf, amp), kd) in enumerate(zip(hits, kinds)):
         s = punch(style_p, kd, seed=k); i = int(((hf + 2) / 30 - .2) * SR); j = min(n, i + len(s)); m[i:j] += s[:j - i] * (.5 + .45 * min(amp, 10) / 10 * 1.2)
     return norm(np.tanh(m * 1.1), .92)
 if __name__ == '__main__':
-    import sys, wave
+    import sys, wave, os
     def save(p, y):
         w = wave.open(p, 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(y, -1, 1) * 32767).astype('<i2').tobytes()); w.close()
     hits = [(int(l.split('\t')[0]), float(l.split('\t')[2])) for l in open(sys.argv[1]) if l.strip()]
     for name, sp, sm in (('A_cinema_tense', 'cinema', 'tense'), ('B_bag_lofi', 'bag', 'lofi'), ('C_arcade_synth', 'arcade', 'synth')):
-        save(f'{sys.argv[2]}/mix_{name}.wav', mix6(hits, sp, sm))
+        save(f'{sys.argv[2]}/mix_{name}.wav', mix6(hits, sp, sm, float(os.environ.get('DUR', '6'))))
     print('ok')

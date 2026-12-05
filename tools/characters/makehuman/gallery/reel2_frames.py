@@ -286,6 +286,32 @@ def scene_base6c():  # 6초(2026-12-05, 마지막 한 방을 스트레이트(크
     return k, hits, quiet, 180
 
 
+def scene_base10c():  # 10초(2026-12-05 사용자: 후드티 10초): base6c를 늘림. 원투 → 슬립·더킹 → 어퍼컷 → 바디 → 훅 → 위빙으로 측면 훅·크로스 → 페인트·원투 → 더블 잽 → 슬립 → 스트레이트 한 방 → 가드(반복 재생)
+    G, SG = GUARD, STEP(GUARD)
+    SLIP = STEP(P(pp=[-0.9, -1.2, 0], sd=-12, py=-20, nd=6))
+    DUCK = STEP(P(pp=[-0.4, -2.5, 0.2], ln=22, nd=14, py=-26, sd=-6))
+    FEINT = STEP(P(pp=[0.05, -1.1, 0.3], py=-40, ln=18, nd=6))
+    WV1 = STEP(P(pp=[-0.9, -2.2, 0.1], ln=16, nd=10, py=-26, sd=-10))
+    WV2 = STEP(P(pp=[0.0, -2.6, 0.2], ln=20, nd=12, py=-16, sd=0))
+    WV3 = STEP(P(pp=[0.9, -2.0, 0.4], ln=12, nd=8, py=-30, sd=10))
+    J, C, HP, H = STEP(JAB), STEP(CROSS), STEP(HOOK_PRE), STEP(HOOK)
+    UP0, UP, BD = STEP(UPPER_PRE), STEP(UPPER), STEP(BODY)
+    YAWK[:] = [(0, 20), (102, 20), (116, -70), (136, -70), (152, 20), (299, 20)]
+    k = [(0, G, 'io'), (5, G, 'io'),
+         (8, J, 'out'), (10, J, 'lin'), (14, SG, 'io'), (15, SG, 'io'), (17, C, 'out'), (20, C, 'lin'), (27, SG, 'io'), (30, SG, 'io'),
+         (33, SLIP, 'io'), (39, DUCK, 'io'), (42, DUCK, 'io'), (45, UP0, 'io'), (49, UP, 'out'), (51, UP, 'lin'), (59, SG, 'io'), (63, SG, 'io'),
+         (66, BD, 'out'), (68, BD, 'lin'), (75, SG, 'io'), (79, SG, 'io'),
+         (82, HP, 'io'), (85, H, 'out'), (88, H, 'lin'), (96, SG, 'io'), (100, SG, 'io'),
+         (103, WV1, 'io'), (109, WV2, 'io'), (115, WV3, 'io'), (116, HP, 'io'), (118, H, 'out'), (120, H, 'lin'), (123, C, 'out'), (125, C, 'lin'), (134, SG, 'io'), (152, SG, 'io'),
+         (155, FEINT, 'out'), (157, FEINT, 'lin'), (161, SG, 'io'), (164, J, 'out'), (166, J, 'lin'), (170, C, 'out'), (173, C, 'lin'), (181, SG, 'io'), (186, SG, 'io'),
+         (189, J, 'out'), (191, J, 'lin'), (194, SG, 'io'), (196, J, 'out'), (198, J, 'lin'), (203, SG, 'io'), (208, SG, 'io'),
+         (211, SLIP, 'io'), (217, SG, 'io'), (221, SG, 'io'), (224, C, 'out'), (228, C, 'lin'), (234, C, 'lin'),
+         (253, G, 'io'), (270, G, 'io'), (299, G, 'io')]
+    hits = [(10, 2), (20, 4), (51, 5), (68, 5), (87, 5), (120, 5), (127, 4), (166, 2), (172, 4), (191, 2), (198, 2), (226, 10)]
+    quiet = [(5, 30), (33, 63), (66, 79), (82, 100), (102, 140), (152, 186), (189, 208), (211, 238)]
+    return k, hits, quiet, 300
+
+
 def scene_newposes():  # 새 동작 확인용 정지 사진
     LAG[:] = 0
     ks = [GUARD, UPPER_PRE, UPPER, BODY, REAR_HOOK, OVER_PRE, OVER]

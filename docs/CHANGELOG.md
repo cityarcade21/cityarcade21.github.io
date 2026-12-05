@@ -323,3 +323,4 @@
 - (2026-12-05) 복싱 6초 장면 base6(reel2_frames.py): ACTION_PATTERNS 콘티 압축(잽·크로스→슬립·더킹→훅→바디→잽·크로스→슬립→오버핸드→가드), NAT=1 CAMX=1 RECOIL=1 SUB=2. 영상 preview_v3/kay_boxing_6s.mp4(소리 없음)
 - (2026-12-05) 복싱 6초 음향판 preview_v3/kay_boxing_6s_sound.mp4: gallery/sfx2.py(music, punch)를 hits.txt 시점(+2장)에 맞춰 믹스, ffmpeg로 입힘. 마지막 오버핸드가 이상하다는 사용자 의견, 환복(후드티) 시안은 아직
 - (2026-12-05) 복싱 6초 마지막 한 방을 스트레이트로(scene_base6c) + 새 소리 3종(gallery/sfx3.py: A 영화풍+긴장, B 샌드백+로파이, C 아케이드+신스웨이브) 영상 preview_v3/kay_boxing_6s_cross*.mp4. 후드티 환복 시안: gallery/dress.py(HOOD_OFF=0.18 KEEPSHORTS=1 SHORTS_RGB=28,28,32), gallery.js에 m.double, 사진 preview_v3/kay_hoodie_boxing_stills.jpg (영상 아님, 사용자 승인 대기)
+- 2026-12-05 케이 릴스: 10초 복싱 장면 scene_base10c 추가(위빙 측면 포함), sfx3.py에 KINDS·DUR(6초 아닌 장면용)
