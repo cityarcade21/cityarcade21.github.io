@@ -5,6 +5,7 @@ const OUT=process.argv[2]||'.',BASE=(process.argv[3]||'http://127.0.0.1:8802/').
 const SC=[
   ['1_durbar','hour=18&wx=clear&at=85.3082,27.7036',2],
   ['2_himal','hour=7&wx=clear',3],
+  ['2b_kanti','hour=10&wx=clear&at=85.3146,27.7060',1],
   ['3_thamel','hour=21&wx=clear&at=85.3108,27.7138',2],
   ['4_stupa','hour=22&wx=clear&at=85.3099,27.7080',1],
   ['5_rain','hour=19&wx=rain&at=85.3140,27.7100',2],
