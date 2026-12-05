@@ -20,3 +20,8 @@ python3 $Y/man_cfg.py $V $SUIT > $W/man_$N.json
 export MPFB=$W/dl/mp/mpfb/data
 cd $W && HT="" SC=${SC:-1.08} bash $R/yuki_pipe.sh $W $W/man_$N.json $N - -
 echo "done: $O/$N.json"
+python3 -c "
+import json,sys;M=json.load(open(sys.argv[1]))
+for m in M['meshes']:
+    if m['name']=='hair': m['tex']='hair_m.png'; m.pop('nrm',None)   # 머리 그림은 원본 그대로(케이용 머리 가공은 쓰지 않음)
+json.dump(M,open(sys.argv[1],'w'),separators=(',',':'))" $O/$N.json

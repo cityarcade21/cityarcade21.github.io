@@ -333,3 +333,4 @@
 - 2026-12-05 케이 릴스: 케이 11 도구를 영상에 적용(사용자 승인): hands.js(유키 손 hand2 soft), spring.js+springmorph.py(SPRING=1, 두 사람 따로, 유키는 HAIR_Y=6.85 TEE_Y=2.95), handtone.py(케이 손목 색). 렌더 EXTRA=yoga.js,fight.js,hands.js,spring.js
 - 2026-12-05 케이 릴스: 케이 대 유키 17초 영상 preview_v3/kay_vs_yuki_17s_multicam.mp4(카메라 6대 15컷, 펀치 접촉 보정, 소리 D: 얼굴 탁·바디 퍽·바람 소리 없음·긴장 음악, 사용자 선택). 만들기: reel2_frames.py duo17(DUO=1 SPRING=1 DUO_OFF=preview_v3/duo17_off.json DUO_YAW=84) → run.py(DUO=yuki/p31a.json,1.395,0.089,264) → sfx3.py(NOAIR=1 DUR=17, mix_D_real_tense)
 - 2026-12-05 케이 릴스: 실제 녹음 타격음(CC0, OpenGameArt 2묶음) gallery/sfx_cc0/ + gallery/sfx4.py(실제 녹음 믹스), 견본 preview_v3/hit_sound_real_cc0_samples.mp3. 17초판 컷 15→9, 케이 얼굴 카메라 YK ca 34
+- 2026-12-05 케이 릴스: 사용자 결정 — 유키는 맞으면 안 됨, 대신 덩치 큰 남자 캐릭터. man/make_man.sh·man_cfg.py(MakeHuman CC0 재료, 체형 A 근육질·B 근육+살집·C 살집 거구, SC=1.12), 시안 preview_v3/bigman_stills.jpg, 사용자 선택 대기. 유키가 맞는 영상(kay_vs_yuki_*)은 쓰지 않음
