@@ -467,6 +467,33 @@ def yuki_rows(hits, kinds, n):
     return r2, faces
 
 
+def hide_rows(hits, n):
+    # 유키가 남자 뒤에 숨는다(2026-12-05 사용자): 몸을 웅크리고 두 손을 가슴 앞에 모은 채 옆으로 살짝 내다보다가, 맞는 소리마다 움찔한다. 마지막에는 뒤로 물러난다
+    S, FY = 0.93, -7.07
+    def Y(dx=0.0, dz=0.0, **kw):
+        o = P(**kw); o['fl'] = [0.75 * S + dx, FY, 0.35 + dz]; o['fr'] = [-0.75 * S + dx, FY, -0.25 + dz]; o['yl'] = -8; o['yr'] = 12; o['el'] = 0; o['er'] = 0
+        o['pp'] = [o['pp'][0] + dx, o['pp'][1], o['pp'][2] + dz]; return o
+    HA = dict(L=dict(c=[1.0, -0.9, 1.5], k=0, e=[0.6, -1, -0.2], u=[0, 0.3, 1], w=0), R=dict(c=[-1.0, -0.8, 1.5], k=0, e=[-0.6, -1, -0.2], u=[0, 0.3, 1], w=0))
+    HU = dict(L=dict(c=[0.9, 0.2, 1.4], k=0, e=[0.6, -1, -0.2], u=[0, 0.3, 1], w=0), R=dict(c=[-0.9, 0.3, 1.4], k=0, e=[-0.6, -1, -0.2], u=[0, 0.3, 1], w=0))
+    PK1 = Y(pp=[0.7, -1.3, 0], py=6, tw=0, ln=18, sd=-8, hy=-6, nd=4, **HA)      # 왼쪽으로 내다보기
+    PK2 = Y(pp=[0.3, -1.5, -0.1], py=0, tw=0, ln=20, sd=-3, hy=0, nd=8, **HA)    # 덜 내다보기
+    FL_ = Y(pp=[0.1, -2.0, -0.3], py=-4, tw=0, ln=30, sd=2, hy=14, nd=20, **HU)  # 움찔: 더 웅크리고 손이 얼굴 쪽으로
+    END = Y(dx=0.2, dz=-2.2, pp=[0.2, -1.8, -0.2], py=4, ln=24, sd=-6, nd=10, **HU)
+    K = [(0, PK1, 'io')]; alt = [PK1, PK2]
+    for i, (hf, amp) in enumerate(hits):
+        last = i == len(hits) - 1
+        while K and K[-1][0] >= hf + 1: K.pop()
+        K += [(hf + 1, K[-1][1], 'io'), (hf + 4, FL_, 'out'), (hf + 7, FL_, 'lin')]
+        if last: K += [(hf + 30, END, 'io'), (n - 1, END, 'io')]
+        else: K.append((hf + 16, alt[(i + 1) % 2], 'io'))
+    sv = LAG.copy(); LAG[:] = 0; LAG[7] = 1; LAG[8] = 1; r3 = timeline(K, n); LAG[:] = sv
+    faces = []
+    for f0 in range(len(r3)):
+        f = f0 / SUB; h = max([math.exp(-(f - hf - 2) / 8) for hf, amp in hits if f >= hf + 2] + [0])
+        faces.append({'eyebrows-left-inner-up': 0.8, 'eyebrows-right-inner-up': 0.8, 'mouth-open': round(0.18 + 0.2 * h, 3), 'eye-left-closure': round(0.9 * h, 3), 'eye-right-closure': round(0.9 * h, 3), 'eye-left-opened-up': round(0.5 * (1 - h), 3), 'eye-right-opened-up': round(0.5 * (1 - h), 3)})
+    return r3, faces
+
+
 DUO_CAMS = dict(   # bx·bz: 케이 자리 기준 보는 곳(m), ca: 카메라 방위(도, +면 케이 얼굴 쪽·-면 유키 얼굴 쪽), d: 거리
     W=dict(ca=0, bx=0.46, bz=0.05, ty=0.98, cy=1.0, d=7.6),        # 전체(옆)
     KY=dict(ca=-50, bx=0.62, bz=0.08, ty=1.08, cy=1.3, d=4.5),     # 케이 어깨 너머 유키 얼굴
@@ -481,11 +508,14 @@ def duo_cam(f):   # 그 장의 카메라: 컷 안에서 천천히 6% 밀고 들�
     nm = cuts[i][1]; c = dict(DUO_CAMS[nm])
     if os.environ.get('DUO_TALL') == '1':   # 키 큰 상대: 전체 컷은 조금 멀리, 상대 얼굴 컷은 위로
         if nm == 'W': c.update(ty=1.06, cy=1.08, d=8.3)
+        if nm == 'W' and os.environ.get('DUO_HIDE') == '1': c.update(bx=0.7, d=9.0)   # 뒤에 숨은 사람까지 담기
         elif nm in ('KY', 'KYC'): c.update(ty=c['ty'] + 0.24, cy=c['cy'] + 0.3, d=c['d'] + 0.4)
         elif nm in ('MK', 'MY'): c.update(ty=1.18, cy=1.28, d=6.6)
     c['d'] = c['d'] * (1 - 0.06 * (f - t0) / max(1, t1 - t0)); return c
 
 
+HIDE = DUO and os.environ.get('DUO_HIDE') == '1'   # 셋째 인물(유키)이 둘째 인물 뒤에 숨음(run.py DUO의 둘째 항목, 키 C)
+if HIDE: rows3, faces3 = hide_rows(hits, n)
 if DUO: rows2, faces2 = yuki_rows(hits, DUO_KINDS, n); YAW = DUO_YAW; CAM = dict(ty=0.98, cy=1.0, d=float(os.environ.get('DUO_D', '6.4')), bx=float(os.environ.get('DUO_BX', '0.36')))
 CAMX = os.environ.get('CAMX') == '1'      # 카메라 움직임(2026-12-05): 큰 펀치 앞 천천히 밀고 들어가고 임팩트 뒤 풀리며, 손으로 든 듯한 미세 흔들림
 RECOIL = os.environ.get('RECOIL') == '1'  # 반동(2026-12-05): 임팩트 뒤 몸통·고개가 한 번 출렁이다 가라앉음(감쇠 진동)
@@ -528,8 +558,9 @@ for f, v in enumerate(rows):
     F['cam'] = cam
     post = 'fight(' + json.dumps(F) + ',o)'
     if os.environ.get('SPRING') == '1': post += ';window.DUO_DT=%g;springStep(%g)' % (1 / 30 / SUB, 1 / 30 / SUB)   # 머리끝·옷 밑단 스프링(spring.js, springmorph.py로 모양을 넣은 모델)
-    if DUO and os.environ.get('DUO_HANDS'): post += ';window.DUO_HAND=' + json.dumps(os.environ['DUO_HANDS'])   # 둘째 인물 손 모양(hands.js HANDS2 이름, 예: fist)
+    if DUO and os.environ.get('DUO_HANDS'): post += ';window.DUO_HAND=' + json.dumps({'B': os.environ['DUO_HANDS'], 'C': 'soft'})   # 둘째 인물 손 모양(hands.js HANDS2 이름, 예: fist)
     if DUO: post += ';duo(' + json.dumps(unflat(rows2[len(shots)])) + ',' + json.dumps(faces2[len(shots)]) + ')'
+    if HIDE: post += ';duo(' + json.dumps(unflat(rows3[len(shots)])) + ',' + json.dumps(faces3[len(shots)]) + ',"C")'
     shots.append({'P': {'face': nat.face_blink(f / 30) if NAT else {}}, 'mood': MOOD, 'o': {'yaw': round(yaw_at(f), 2), 'hl': 'fist', 'hr': 'fist', 'fov': 24, 'pre': f'enableDQS({DQS_MIX})', 'post': post}})
 json.dump(shots, open(os.path.join(OUT, 'reel.json'), 'w'))
 open(os.path.join(OUT, 'hits.txt'), 'w').write('\n'.join(f'{hf}\t{hf / 30:.2f}s\t{amp}' for hf, amp in hits) + '\n')

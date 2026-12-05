@@ -335,3 +335,4 @@
 - 2026-12-05 케이 릴스: 실제 녹음 타격음(CC0, OpenGameArt 2묶음) gallery/sfx_cc0/ + gallery/sfx4.py(실제 녹음 믹스), 견본 preview_v3/hit_sound_real_cc0_samples.mp3. 17초판 컷 15→9, 케이 얼굴 카메라 YK ca 34
 - 2026-12-05 케이 릴스: 사용자 결정 — 유키는 맞으면 안 됨, 대신 덩치 큰 남자 캐릭터. man/make_man.sh·man_cfg.py(MakeHuman CC0 재료, 체형 A 근육질·B 근육+살집·C 살집 거구, SC=1.12), 시안 preview_v3/bigman_stills.jpg, 사용자 선택 대기. 유키가 맞는 영상(kay_vs_yuki_*)은 쓰지 않음
 - 2026-12-05 케이 릴스: 남자(체형 1 근육질, 검정 티+올리브 카고, 사용자 선택) 완성 → man/make_man.sh(RETEX=1 SC=1.0, 키 약 193cm)·retex.py·finish.py. 케이 대 남자 시안 preview_v3/kay_vs_bigman_stills.jpg(DUO_TALL=1 올려치기, 설정 man/duo_env.sh, 접촉 보정 preview_v3/duo17_man_off.json). 영상은 승인 대기. 주의: run.py를 죽일 때 node gallery.js도 같이 죽일 것(pkill -f gallery.js), 남으면 다음 렌더가 느려짐
+- 2026-12-05 케이 릴스: 유키가 남자 뒤에 숨는 판(사용자 요청). duo.js·run.py가 여러 명 지원(DUO=모델1;모델2, 키 B·C), reel2_frames.py DUO_HIDE=1(hide_rows), 설정 man/duo_env.sh, 시안 preview_v3/kay_vs_bigman_yuki_stills.jpg, 영상은 승인 대기
