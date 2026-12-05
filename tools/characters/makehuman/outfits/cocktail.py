@@ -55,7 +55,7 @@ print('waist r side/front', np.round(RR[iw, [C // 4, C // 2]], 2), 'hem r side/f
 k_ = [0.0, 0.62, 1.05, 1.57, 2.35, np.pi]
 STRAPS = E('STRAPS', 0) > 0   # 2026-12-05 사용자: 끈 없이
 yv = [E('TOPC', 3.72), E('TOPS', 4.52), 4.36, 4.22, E('TOPS', 4.52) - 0.12, E('TOPB', 3.95)] if STRAPS else \
-     [E('TOPC', 3.9), E('TOPS', 4.5), 4.46, 4.36, 4.28, E('TOPB', 4.24)]   # 끈 없이 받쳐 입은 것처럼 옆·등 윗선을 올림
+     [E('TOPC', 4.46), E('TOPS', 4.46), 4.46, 4.36, 4.28, E('TOPB', 4.24)]   # 끈 없음 + 일자 가슴선(2026-12-05 사용자: 파이지 않게, 가슴을 더 덮게)
 ytop = np.interp(phi, k_, yv)
 # 앞 V는 곧은 선이 되게(끈 자리까지 선형) — interp 그대로 두면 곧다
 s = np.linspace(0, 1, R) ** 1.2
