@@ -56,8 +56,12 @@ FACES = {
 
 # D: 참고 사진 쪽(2026-12-05 사용자 "전부 다 하기"): B(동양형)에 A(둥근 동안형)를 35% 섞고 눈꼬리를 살짝 내림
 D = {k: v for k, v in FACES["B"].items() if not k.startswith("eyes/l-eye-corner") and not k.startswith("eyes/r-eye-corner")}
+import os as _os
+AMIX = float(_os.environ.get('AMIX', '0.35'))       # 둥근 동안형을 섞는 비율(2026-12-05 3차 뒤 사용자: 덜 통통하게 -> 0.2)
+EYE_ADD = float(_os.environ.get('EYE_ADD', '0'))    # 눈 크기 더하기(같은 때: 눈 조금 크게 -> 0.15)
 for k, v in FACES["A"].items():
-    if not k.startswith("macrodetails"): D[k] = round(D.get(k, 0) * 0.65 + v * 0.35, 3)
+    if not k.startswith("macrodetails"): D[k] = round(D.get(k, 0) * (1 - AMIX) + v * AMIX, 3)
+for k in ("eyes/l-eye-scale-incr", "eyes/r-eye-scale-incr"): D[k] = round(D[k] + EYE_ADD, 3)
 D.update({"eyes/l-eye-corner2-down": 0.2, "eyes/r-eye-corner2-down": 0.2})
 FACES["D"] = D
 

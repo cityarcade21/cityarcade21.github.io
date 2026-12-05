@@ -22,7 +22,7 @@ cp $R/preview_v2/*.jpg $R/preview_v2/*.png $W/out/; cp $W/out/skin_r18.jpg $W/ou
 cp $W/sys/eyes/materials/brown_eye.png $W/out/eye_brown.png
 mkdir -p $W/bt && cp $W/out/brow010.png $W/bt/brows.png && BROW_A=0.7 BROW_TINT=0.1 python3 $R/brows.py $W/bt && cp $W/bt/brows.png $W/out/brow_y.png
 HAIR_COL=brown python3 $Y/hairtex_y.py $W/sys/comm/h1689/BlondHair.png $W/out y1689
-ONLY=D CURVY=1 HAIR=1689 python3 $Y/make_cfg.py $R/hero_v2.json $W
+AMIX=0.2 EYE_ADD=0.15 ONLY=D CURVY=1 HAIR=1689 python3 $Y/make_cfg.py $R/hero_v2.json $W
 export MPFB=$W/dl/mp/mpfb/data
 cd $W && HT="0.9 8.9" SC=0.874 bash $Y/pipe.sh $W $W/yuki_D_1689.json h0 y1689 hm_y1689.png
 cd $R && HIP=0.08 python3 hips.py $W/out/h0.json $W/out/h0.json && BUST=1.1 BUTT=1.12 python3 size.py $W/out/h0.json $W/out/h0.json
