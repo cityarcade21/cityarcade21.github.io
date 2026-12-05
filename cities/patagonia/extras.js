@@ -128,26 +128,28 @@ CX.env=k=>{const day=Math.max(0,Math.min(1,(k.hi-.75)/.8));k.fog=mixN(k.fog,0xb9
    Open-Meteo 실시간 바람(엔진 ENV.wind: 속도·방위·돌풍)으로 달리는 차를 옆으로 민다. 돌풍은 6~16초마다 1.6초 동안 세게
    시험: ?wind=62,270,88 (서풍 62km/h, 돌풍 88) */
 const W={gT:4,gLeft:0,gAmp:0,toastT:0,el:null};
-function hud(){if(W.el)return W.el;const mw=document.getElementById('miniwrap');if(!mw)return null;
-  const st=document.createElement('style');st.textContent=`#pgPanel{width:0;overflow:visible;display:flex;flex-direction:column;gap:4px;font:700 11px var(--f-num);color:#e8f2ff;text-shadow:0 1px 3px #000;pointer-events:none}
-#pgPanel .row{display:flex;align-items:center;gap:6px;background:var(--glass);border:1px solid var(--line);border-radius:10px;padding:3px 8px;width:max-content}
-#pgPanel svg{width:18px;height:18px;flex:none}#pgPanel b{color:#fff;font-size:13px}#pgPanel i{font-style:normal;color:#ff9a6a}
-#pgPanel .fb{width:70px;height:7px;border:1px solid #ffcf6e;border-radius:2px;overflow:hidden}#pgPanel .fb u{display:block;height:100%;background:#ffcf6e}
-#pgPanel .fl{color:#ffcf6e}#pgPanel.low .fb u{background:#ff5a4a}#pgPanel.low .fl{color:#ff7a6a}`;document.head.append(st);
-  const d=document.createElement('div');d.id='pgPanel';
-  d.innerHTML=`<div class="row" id="pgWind"><svg viewBox="-10 -10 20 20"><g><path d="M0,-8 L4.5,1.5 L1.2,0 L1.2,8 L-1.2,8 L-1.2,0 L-4.5,1.5Z" fill="#cfe9ff"/></g></svg><span>WIND <b>--</b></span></div>
-<div class="row"><span class="fl">FUEL</span><span class="fb"><u style="width:100%"></u></span><span class="fs"></span></div>`;
-  mw.insertAdjacentElement('afterend',d);W.el=d;W.arrow=d.querySelector('g');W.path=d.querySelector('path');W.txt=d.querySelector('#pgWind span');W.fu=d.querySelector('.fb u');W.fs=d.querySelector('.fs');return d}
+// 바람·연료 표시(2026-12-05 사용자 승인 시안 B, docs/mockups/patagonia_hud.html): 연료는 엔진의 공통 연료 동그라미(#fuelRing)를 켜서 쓰고,
+// 바람은 설정 단추(#b-set) 왼쪽의 작은 동그라미(화살표 = 바람 방향, 차 앞이 위 / 아래 숫자 km/h, 돌풍 땐 주황)
+function hud(){if(W.el)return W.el;const set=document.getElementById('b-set');if(!set)return null;
+  const st=document.createElement('style');st.textContent=`#pgWind{position:fixed;z-index:6;width:40px;height:40px;border-radius:50%;background:var(--glass);border:1px solid rgba(157,220,255,.4);pointer-events:none;box-sizing:border-box}
+#pgWind svg{position:absolute;inset:3px;width:32px;height:32px}#pgWind i{position:absolute;left:-10px;right:-10px;top:41px;text-align:center;font:700 10px/1 var(--f-num);font-style:normal;color:#cfe9ff;text-shadow:0 1px 2px #000,0 0 4px #000}
+#pgWind.gust{border-color:#ff9a6a}#pgWind.gust i{color:#ff9a6a}#pgWind[hidden]{display:none}`;document.head.append(st);
+  const d=document.createElement('div');d.id='pgWind';
+  d.innerHTML=`<svg viewBox="-16 -16 32 32"><g><path d="M0,-11 L6,3 L1.5,1 L1.5,11 L-1.5,11 L-1.5,1 L-6,3Z" fill="#cfe9ff"/></g></svg><i>--</i>`;
+  document.body.append(d);W.el=d;W.arrow=d.querySelector('g');W.path=d.querySelector('path');W.txt=d.querySelector('i');W.posT=0;
+  const R=document.getElementById('fuelRing');if(R){R.hidden=false;W.ring=R;W.rfg=R.querySelector('.fg');W.rsm=R.querySelector('small')}
+  return d}
+function placeWind(dt){const d=W.el,set=document.getElementById('b-set'),hudOn=set&&set.offsetParent;d.hidden=!hudOn;if(!hudOn)return;
+  if((W.posT-=dt)>0)return;W.posT=1;const r=set.getBoundingClientRect();d.style.left=(r.left-48)+'px';d.style.top=r.top+'px'}   // 화면 돌림·크기 바뀜 대비 1초마다
 function windTick(dt,T){const P=T.player,wd=T.ENV.wind,g=T.ENV.gust||0;   // 미는 힘과 돌풍은 엔진(style.windPush, ENV.gust·gustT). 여기는 알림과 바람 칸만
   const sp=Math.hypot(P.vx,P.vz),kmh=wd?wd.s+g:0,b=((wd?wd.d:0)+180)*Math.PI/180,wx=Math.sin(b),wz=-Math.cos(b);   // 바람이 불어 가는 쪽(동쪽 +x, 북쪽 -z)
   if(wd&&!T.onFoot&&sp>10&&g>30&&(T.ENV.gustT||0)>1.2&&W.toastT<=0){W.toastT=50;T.shake=.25;T.toast('Gust! Crosswind',`The wind pushes the car · ${Math.round(kmh)} km/h`,say('pg_wind',[0,1,2,3,4]))}
   W.toastT-=dt;
-  const d=hud();if(!d)return;
-  if(!wd){W.txt.innerHTML='WIND <b>--</b>';return}
-  // 평소엔 바람 세기(돌풍 최대는 작게), 돌풍 중엔 주황 GUST
+  const d=hud();if(!d)return;placeWind(dt);
+  if(!wd){if(W.t!=='--'){W.t='--';W.txt.textContent='--'}return}
   const fx=Math.sin(P.h),fz=Math.cos(P.h),f=wx*fx+wz*fz,r=wx*-fz+wz*fx,ang=Math.atan2(r,f)*180/Math.PI;   // 차 앞이 위
-  W.arrow.setAttribute('transform',`rotate(${ang.toFixed(0)})`);W.path.setAttribute('fill',g>8?'#ff9a6a':'#cfe9ff');
-  const t=`WIND <b>${Math.round(wd.s)}</b> km/h${g>8?` <i>GUST ${Math.round(kmh)}</i>`:wd.g>wd.s+5?` · gust ${Math.round(wd.g)}`:''}`;if(t!==W.t){W.t=t;W.txt.innerHTML=t}}
+  W.arrow.setAttribute('transform',`rotate(${ang.toFixed(0)})`);const gu=g>8;W.path.setAttribute('fill',gu?'#ff9a6a':'#cfe9ff');d.classList.toggle('gust',gu);
+  const t=String(Math.round(gu?kmh:wd.s));if(t!==W.t){W.t=t;W.txt.textContent=t}}
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 // 케이 대사: 엔진 LINES의 엘 찰텐 줄(pg_wind 등). 엔진 TICK.kay가 고르고, toast에 넘기면 35%는 목소리(sfx/kay/pg_*_번호.mp3)
 const say=(k,idx)=>CX.T&&CX.T.kay?CX.T.kay(k,idx):'';
@@ -171,8 +173,9 @@ function stationInit(X){const THREE=X.THREE;F=CX.fuel=X.fuel;const S=F.st[0];con
   const sm=new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(c),emissive:0x332222});
   box(.3,6.5,.3,grey,6.8,3.25,3.6);const sg=box(2.6,1.3,.2,sm,6.8,6.4,3.6);sg.rotation.y=Math.PI/2;
   X.scene.add(g);CX.solids=(CX.solids||[]).concat([[cx,cz,1.2]])}
-function fuelTick(dt,T){const d=hud();   // 먹기·채우기·알림은 엔진. 여기는 연료 칸만
-  if(d){const w=F.v.toFixed(0)+'%';if(w!==F.last){F.last=w;W.fu.style.width=w;d.classList.toggle('low',F.v<20)}const s=F.fill?'FUELING':(F.v<20?'LOW · ':'')+(F.nextText?F.nextText():'');if(s!==W.fsT){W.fsT=s;W.fs.textContent=s}}}   // s: 다음 주유소 거리(엔진, 시안 4)
+function fuelTick(dt,T){hud();if(!W.ring)return;   // 먹기·채우기·알림은 엔진. 여기는 공통 연료 동그라미만(엔진은 auto 연료일 때만 그려서 직접 그림)
+  const q=Math.round(F.v),st=F.fill?'f':F.v<20?'l':'n',nx=F.fill?'FUELING':F.nextText?F.nextText().replace(/^GAS\s*/,''):q+'%';
+  if(q!==W.rq||st!==W.rs||nx!==W.rn){W.rq=q;W.rs=st;W.rn=nx;W.rfg.setAttribute('stroke-dasharray',(144.5*q/100).toFixed(1)+' 145');W.ring.classList.toggle('low',st==='l');W.ring.classList.toggle('fill',st==='f');W.rsm.textContent=nx}}
 
 /* ================= 과나코 (시안 1·3안) =================
    마을 밖 초원에 36마리(3~5마리 무리). 풀을 뜯다가 천천히 걷는다. 마을 밖을 달리면 25~45초마다 한 마리가 앞 길을 건너고,
