@@ -1,6 +1,6 @@
 #!/bin/bash
 # 유키 만들기(2026-12-05). 작업폴더 W 아래에 원재료를 받고 조립한다. 케이 파일은 건드리지 않는다.
-# bash make_yuki.sh <작업폴더>   → <작업폴더>/out/h0.json(지금 시안의 앞머리 전 단계, draft/yuki_d.json과 같음)
+# bash make_yuki.sh <작업폴더>   → <작업폴더>/out/h0.json(지금 시안의 앞머리 전 단계, draft/yuki_d3.json과 같음)
 set -e
 W=$(realpath -m $1); Y=$(cd $(dirname $0); pwd); R=$(dirname $Y)
 mkdir -p $W/dl $W/out; cd $W/dl
@@ -24,6 +24,8 @@ mkdir -p $W/bt && cp $W/out/brow010.png $W/bt/brows.png && BROW_A=0.7 BROW_TINT=
 HAIR_COL=brown python3 $Y/hairtex_y.py $W/sys/comm/h1689/BlondHair.png $W/out y1689
 AMIX=0.2 EYE_ADD=0.15 ONLY=D CURVY=1 HAIR=1689 python3 $Y/make_cfg.py $R/hero_v2.json $W
 export MPFB=$W/dl/mp/mpfb/data
-cd $W && HT="0.9 8.9" SC=0.874 bash $Y/pipe.sh $W $W/yuki_D_1689.json h0 y1689 hm_y1689.png
+# 머리는 hairslim(HT)으로 좁히지 않는다: 살 쪽으로 당기면 귀에서 불룩하고 턱 아래에서 꺾인다. 윤곽은 아래 hairbob.py가 잡는다(2026-12-05)
+cd $W && HT="" SC=0.874 bash $Y/pipe.sh $W $W/yuki_D_1689.json h0 y1689 hm_y1689.png
 cd $R && HIP=0.08 python3 hips.py $W/out/h0.json $W/out/h0.json && BUST=1.1 BUTT=1.12 python3 size.py $W/out/h0.json $W/out/h0.json
+python3 $Y/hairbob.py $W/out/h0.json $W/out/h0.json
 echo "done: $W/out/h0.json  (앞머리: python3 $Y/bangs_carve.py $W/out/h0.json $W/out/p.json)"
