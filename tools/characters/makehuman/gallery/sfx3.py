@@ -1,4 +1,5 @@
 # 복싱 효과음·배경음 3판 (2026-12-05, 사용자: 다른 소리로). 펀치 3종(영화풍 묵직 / 샌드백 퍽 / 아케이드 타격) × 음악 3종(로파이 / 긴장 저음 / 신스웨이브). numpy+scipy.
+import os
 import numpy as np
 from scipy.signal import butter, sosfilt, fftconvolve
 SR = 44100
@@ -27,10 +28,17 @@ def punch(style, kind='cross', seed=0, n=int(SR * .9), pre=int(SR * .2)):
     elif style == 'bag':    # 샌드백 퍽: 마른 중저음 퍽 + 가죽 털썩, 잔향 거의 없음
         y = sweep(190, 70, n, 38) * np.exp(-t * 22) * 1.0 + bp(r.standard_normal(n), 250, 1400) * np.exp(-t * 34) * 1.1 + hp(r.standard_normal(n), 3000) * np.exp(-t * 160) * .3
         y = np.tanh(y * 1.5 * w); y = rev(y, .12, .1, seed + 2)
+    elif style == 'smack':  # 살 맞는 소리(2026-12-05 사용자: 맞는 소리 추천): 짧고 선명한 '탁' + 얕은 저음 '툭', 잔향 거의 없음. 얼굴 타격용
+        y = bp(r.standard_normal(n), 700, 3800) * np.exp(-t * 70) * 1.2 + sweep(170, 75, n, 45) * np.exp(-t * 30) * 0.9 + lp(r.standard_normal(n), 500) * np.exp(-t * 40) * .5
+        y = np.tanh(y * 1.7 * w); y = rev(y, .1, .06, seed + 4)
+    elif style == 'thud':   # 몸통 맞는 소리: 낮고 둔한 '퍽', 숨이 빠지는 듯한 짧은 중음
+        y = sweep(120, 48, n, 30) * np.exp(-t * 16) * 1.3 + lp(r.standard_normal(n), 650) * np.exp(-t * 26) * 1.0 + bp(r.standard_normal(n), 900, 2200) * np.exp(-t * 60) * .25
+        y = np.tanh(y * 1.6 * w); y = rev(y, .15, .08, seed + 5)
     else:                   # 아케이드: 딱 튀는 하이트 톤 + 노이즈 + 짧은 하강음 (게임 타격감)
         y = sweep(900, 140, n, 30) * np.exp(-t * 20) * .7 + np.sign(np.sin(2 * np.pi * 110 * t)) * np.exp(-t * 25) * .3 + bp(r.standard_normal(n), 800, 6000) * np.exp(-t * 55) * .8
         y = np.tanh(y * 1.8 * w); y = rev(y, .2, .08, seed + 3)
     air = bp(r.standard_normal(pre), 1200, 5500) * np.linspace(0, 1, pre) ** 2.5 * .3 * w    # 휘익 (임팩트 직전)
+    if os.environ.get('NOAIR') == '1': air = air * 0   # 바람 소리 빼기(2026-12-05 사용자 요청)
     out = np.zeros(n + pre); out[pre:] += y; out[:pre] += air; return norm(out, .9)
 def rhodes(f, dur, vel=1.0):
     n = int(SR * dur); t = T(n); y = (np.sin(2 * np.pi * f * t) + .35 * np.sin(4 * np.pi * f * t) * np.exp(-t * 7) + .12 * np.sin(6 * np.pi * f * t) * np.exp(-t * 11)) * np.exp(-t * 1.6)
@@ -70,13 +78,14 @@ def music(style, dur=6.0, seed=4):
 def mix6(hits, style_p, style_m, dur=6.0):
     import os; n = int(SR * dur); m = music(style_m, dur) * .55; kinds = os.environ.get('KINDS', 'jab,cross,hook,body,jab,cross,big').split(',')   # KINDS·DUR: 6초가 아닌 장면용(2026-12-05)
     for k, ((hf, amp), kd) in enumerate(zip(hits, kinds)):
-        s = punch(style_p, kd, seed=k); i = int(((hf + 2) / 30 - .2) * SR); j = min(n, i + len(s)); m[i:j] += s[:j - i] * (.5 + .45 * min(amp, 10) / 10 * 1.2)
+        sp_ = style_p if style_p != 'real' else ('thud' if kd == 'body' else 'smack')   # real: 얼굴은 smack, 몸통은 thud
+        s = punch(sp_, kd, seed=k); i = int(((hf + 2) / 30 - .2) * SR); j = min(n, i + len(s)); m[i:j] += s[:j - i] * (.5 + .45 * min(amp, 10) / 10 * 1.2)
     return norm(np.tanh(m * 1.1), .92)
 if __name__ == '__main__':
     import sys, wave, os
     def save(p, y):
         w = wave.open(p, 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(y, -1, 1) * 32767).astype('<i2').tobytes()); w.close()
     hits = [(int(l.split('\t')[0]), float(l.split('\t')[2])) for l in open(sys.argv[1]) if l.strip()]
-    for name, sp, sm in (('A_cinema_tense', 'cinema', 'tense'), ('B_bag_lofi', 'bag', 'lofi'), ('C_arcade_synth', 'arcade', 'synth')):
+    for name, sp, sm in (('A_cinema_tense', 'cinema', 'tense'), ('B_bag_lofi', 'bag', 'lofi'), ('C_arcade_synth', 'arcade', 'synth'), ('D_real_tense', 'real', 'tense')):
         save(f'{sys.argv[2]}/mix_{name}.wav', mix6(hits, sp, sm, float(os.environ.get('DUR', '6'))))
     print('ok')
