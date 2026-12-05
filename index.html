@@ -4235,7 +4235,7 @@ function toggleView(){const on=!fpv();try{localStorage.setItem('cx-fpv',on?'1':'
 function fpCockpit(P){if(P.fpc)return P.fpc;const g=new THREE.Group(),dk=new THREE.MeshLambertMaterial({color:0x2a2a34,emissive:0x101016}),tr=new THREE.MeshLambertMaterial({color:0x5a5a6c,emissive:0x1c1c24}),
   face=new THREE.MeshBasicMaterial({color:0x0c0c12}),rim=new THREE.MeshBasicMaterial({color:0x9aa0b4}),nd=new THREE.MeshBasicMaterial({color:0xff4a3a}),
   glass=new THREE.MeshBasicMaterial({color:0x6a4a70}),B=(w,h,d,m,x,y,z,rx=0)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.rotation.x=rx;g.add(o);return o};
-  B(1.62,.12,.42,dk,0,.98,.44);B(1.62,.04,.5,dk,0,.97,.85);B(1.66,.15,.2,dk,0,1.25,.17);   /* 차 몸체의 앞유리 아랫부분(낮에 하얀 띠로 보임)을 계기판 색으로 덮는다 */B(1.62,.03,.06,tr,0,1.05,.24);B(.44,.08,.14,dk,.42,1.07,.33,-.35);   // 계기판, 앞 가장자리, 계기 덮개
+  B(1.62,.12,.42,dk,0,.98,.44);B(1.62,.04,.5,dk,0,.97,.85);B(1.66,.15,.2,dk,0,1.25,.17);B(1.62,.04,.86,dk,0,1.02,-.18);   /* 핸들 아래 차 몸체 윗면(낮에 하얗게 번짐)도 덮는다 */   /* 차 몸체의 앞유리 아랫부분(낮에 하얀 띠로 보임)을 계기판 색으로 덮는다 */B(1.62,.03,.06,tr,0,1.05,.24);B(.44,.08,.14,dk,.42,1.07,.33,-.35);   // 계기판, 앞 가장자리, 계기 덮개
   P.fpn=[];for(const x of [.32,.52]){const c=new THREE.Mesh(new THREE.CircleGeometry(.048,20),face);c.position.set(x,1.075,.255);c.rotation.y=Math.PI;c.rotation.x=.35;g.add(c);
     const r=new THREE.Mesh(new THREE.RingGeometry(.048,.056,20),rim);r.position.copy(c.position);r.rotation.copy(c.rotation);g.add(r);
     const n=new THREE.Mesh(new THREE.PlaneGeometry(.006,.042).translate(0,.019,0),nd);n.position.copy(c.position);n.position.z-=.004;n.rotation.copy(c.rotation);g.add(n);P.fpn.push(n)}
