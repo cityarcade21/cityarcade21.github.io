@@ -322,3 +322,4 @@
 - (2026-12-05) 유키 48차 시안: 가슴을 몸 위에 당겨 씌운 천으로 다시 계산(yuki/bustcloth.py, teenorm.py). 시안 docs/mockups/yuki_ref48.html, 모델에는 안 넣음
 - 유키 49차 시안: 48차 1번에서 옆으로 튀어나온 가슴 줄이기 후보 2개(yuki_ref49)
 - 유키 50차 시안: 가슴 솟는 방향을 앞쪽으로 기울여 옆으로 나온 양만 줄이기(bustcloth.py FWD, yuki_ref50). 모델에는 안 넣음
+- 유키 50차 1번(가슴 옆 둥글게 줄임, FWD 0.4)을 사진용 확정 모델 p34a.json에 넣음(final.sh가 bustcloth·teenorm 사용)

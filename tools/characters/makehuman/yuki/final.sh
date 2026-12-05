@@ -19,9 +19,11 @@ python3 $Y/mouthclose.py $T $T
 cd $R
 # 가슴(2026-12-05 43·44차, 사용자 선택 ② 중간 + 끝부분 정리): 티셔츠 면을 4배로 나누고(teefine) 매끈한 한 덩이 모양을 새로 올린다(bustdome). 예전 size·bustpos·bustshape(37차)는 면이 구겨져 버림
 python3 yuki/teefine.py $T $T
-UPK=1.5 DNK=0.95 POW=1.5 YC=3.62 H=${BH:-0.6} RX=0.72 XC=0.68 RXO=0.58 BRIDGE=0.8 DRAPE=${DRAPE:-0.35} python3 yuki/bustdome.py $T $T
+# 2026-12-05 48차 1번(천을 당겨 씌우는 방식) + 50차 1번(가슴 솟는 방향을 앞쪽으로 기울여 옆으로 덜 나오게, FWD 0.4) 사용자 선택. 예전 bustdome.py는 테두리 그늘 줄이 생겨 버림
+UPK=1.5 DNK=0.95 POW=1.5 YC=3.62 RX=0.72 XC=0.68 RXO=0.58 BRIDGE=0.8 TENT=0.14 TENTD=0.3 FWD=${FWD:-0.4} python3 yuki/bustcloth.py $T $T
 python3 yuki/teehem.py $T $T   # 티셔츠 밑단 정리(2026-12-05 사용자 선택): 삐죽 나온 옆구리 밑단, 몸에서 뜬 틈
 K=1.02 KY=1.02 python3 yuki/headnarrow.py $T $O; rm -f $T
+python3 yuki/teenorm.py $O $O   # 티셔츠 이음매 너머로 이어진 빛 방향(48차). 점을 옮기는 단계 뒤에
 # 앞머리 조각과 옆머리 사이 턱진 선 없애기(2026-12-05 사용자 선택, 기본 켬. SEAM=0이면 끔). 머리 그림은 <이름>_s.png로 따로 생긴다(설명은 bangseam.py)
 # 게임용(NOSUB=1)은 면이 성겨 정수리에 살이 가늘게 비치므로 투명 띠 조건을 넓힌다(SEAM_UM 0.2)
 [ -z "$NOSUB" ] || export SEAM_UM=${SEAM_UM:-0.2}
