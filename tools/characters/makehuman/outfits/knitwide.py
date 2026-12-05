@@ -24,12 +24,12 @@ if CROP: ytop = lambda p: NECK - FDROP * np.exp(-(p / 0.9) ** 2)
 elif NK == 'v': ytop = lambda p: min(NECK, YV + np.sin(min(p, np.pi / 2)) * 1.0 / VK) if p < np.pi / 2 else NECK
 else:   # 둥근 목선(기본: UPOW 6, SW 0.85 — 바닥 평평한 U. UPOW=0이면 원 바닥 RC 방식): 바닥은 반지름 RC의 원(가로 위치 x 기준), 원 끝에서 그 기울기로 곧게 목 높이까지 올라간다
     RC = E('RC', 0.8); X0 = 0.98 * RC; Y0 = YV + RC - np.sqrt(RC * RC - X0 * X0); SL = X0 / np.sqrt(RC * RC - X0 * X0)
-    UP = E('UPOW', 3.5)
+    UP = E('UPOW', 6)
     def ytop(p):
         if UP <= 0 and p >= np.pi / 2: return NECK
         if UP > 0:   # 바닥 평평한 U(지수 UPOW). 목 높이와 만나는 곳은 부드러운 최소값으로 꺾이지 않게(SK)
             yr = YV + (NECK - YV) * (np.sin(min(p, np.pi / 2)) / np.sin(SW_)) ** UP; k_ = E('SK', 0.18)
-            yr -= E('DIP', 0.45) * np.exp(-(np.sin(min(p, np.pi / 2)) / E('DIPW', 0.08)) ** 2)   # 가운데만 좁게 더 파서 가슴골이 보이게(가슴 꼭지 쪽 목선 높이는 거의 그대로)
+            yr -= E('DIP', 0) * np.exp(-(np.sin(min(p, np.pi / 2)) / E('DIPW', 0.08)) ** 2)   # 가운데만 좁게 더 파서 가슴골이 보이게(가슴 꼭지 쪽 목선 높이는 거의 그대로)
             return -k_ * np.log(np.exp(-yr / k_) + np.exp(-NECK / k_))
         x = np.sin(p) * E('XR', 1.3)
         y = YV + RC - np.sqrt(max(RC * RC - x * x, 0)) if x < X0 else Y0 + SL * (x - X0)
@@ -123,7 +123,7 @@ if PUSH:
         print('apex', np.round(q, 2), 'neckline margin', round(float(mg), 2), 'OK' if mg >= E('MARG', 0.19) else '*** 너무 드러남 ***')
 BUSTV = np.zeros(len(B.P), bool)
 if not CROP and E('BUST', 1) > 0:
-    BY0, BY1, BPH = E('BY0', 3.3), E('BY1', 5.2), E('BPH', 1.1)
+    BY0, BY1, BPH = E('BY0', 3.3), E('BY1', 5.1), E('BPH', 1.1)
     RADM = np.zeros((R_, C_)); WM = np.zeros((R_, C_)); ZM = np.zeros((R_, C_))
     cache = {}
     for r_ in range(R_):
