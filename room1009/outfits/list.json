@@ -231,5 +231,13 @@
   "tex": {
    "blouse": "blouse_11.jpg"
   }
+ },
+ {
+  "id": "knitwide_01",
+  "shape": "knitwide",
+  "name": "지퍼 니트 + 와이드 팬츠(크림·남색)",
+  "tex": {
+   "knitwide": "knitwide_01.jpg"
+  }
  }
 ]

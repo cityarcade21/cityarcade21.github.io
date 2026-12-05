@@ -309,3 +309,4 @@
 - K 옷 ⑨ 니트: 가슴 모으기를 목표 모양에 몸을 얹는 방식으로 다시 짬(knitwide.py FIELD=1, 시안 21). 아직 고르지 않음
 - K 옷 ⑨ 니트 시안 23: 시안 19와 1번의 중간 모양(FCY·FMID·FRYU)
 - K 옷 ⑨ 니트: 가슴 모양 결정(시안 21의 1번 + 골 선 연하게), knitwide.py 기본값 FIELD 1·FCLN 0.45
+- K 옷 ⑨ 니트 포장: knitwide.json·knitwide_01.jpg(크림·남색, 금색 지퍼), list.json에 knitwide_01
