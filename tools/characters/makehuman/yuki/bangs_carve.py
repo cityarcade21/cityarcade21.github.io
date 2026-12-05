@@ -27,6 +27,7 @@ h = d['hair']; P = np.array(h['pos']); I = np.array(h['idx']).reshape(-1, 3); UV
 eyes = np.array(d['eyes']['pos']); eye_y, eye_z = eyes[:, 1].mean(), eyes[:, 2].max()
 B = np.array(d['body']['pos']); HB = B[(B[:, 1] > eye_y - 0.3) & (np.abs(B[:, 0]) < 0.8)]
 FR = np.vstack([HB, np.array(d['brows']['pos']), np.array(d['lashes']['pos'])])
+FR = np.vstack([FR, B[(B[:, 1] > eye_y - 0.9) & (B[:, 1] <= eye_y - 0.3) & (np.abs(B[:, 0]) < 0.8) & (B[:, 2] > 0.3)]])   # 광대·볼(드리운 옆 가닥용)
 def front_z(x, y, r=0.05):
     s = FR[(np.abs(FR[:, 0] - x) < r) & (np.abs(FR[:, 1] - y) < r)]
     return s[:, 2].max() if len(s) else None
@@ -38,6 +39,19 @@ bv = np.unique(I[bang]); y_old = P[bv][np.abs(P[bv][:, 0]) < 0.3][:, 1].min()   
 # 1) 늘리기(양 끝은 옆머리와 이어지게 덜 늘린다)
 k = (YS - Y_END) / (YS - y_old)
 P2 = P.copy()
+# 양옆 드리우기(2026-12-05, 사용자 참고 사진: 양옆 가닥이 눈꼬리 바깥·관자놀이를 덮으며 광대 높이까지 내려와 옆머리와 이어진다)
+# SIDE_DROP > 0이면 |x| > DRAPE_X 인 앞머리 점을 옆으로 갈수록 더 길게(끝 높이 Y_END - SIDE_DROP*s^1.3) 늘리고, 내려가며 바깥으로 흐르게(SIDE_FAN) 한다.
+# 예전 SIDE_L은 늘리는 비율이 작고 얼굴에서 띄우는 처리가 양 끝에서 0이라 길게 내려오지 못했다. PU: 흐르기 전 자리(가닥 무늬는 이 자리로 계산해 면과 함께 흐른다)
+DROP, DFAN, DX0, DOFF = E('SIDE_DROP', 0), E('SIDE_FAN', 0.14), E('DRAPE_X', 0.27), E('DRAPE_OFF', 0.04)
+sside = lambda ax: np.clip((ax - DX0) / (XW + 0.05 - DX0), 0, 1)
+ybot = lambda ax: Y_END - DROP * sside(ax) ** 1.3
+PU = P.copy()
+# 앞머리 면은 양 끝으로 갈수록 원래 짧다(끝이 높다). 자리(|x|)마다 원래 끝 높이를 재서, 그 끝이 목표 높이에 닿게 늘린다
+_gx = np.arange(0, XW + 0.12, 0.03); _YO = {}
+for _sg in (1, -1):   # 머리 메시가 좌우 똑같지 않아 쪽마다 따로 잰다(한꺼번에 재면 한쪽만 덜 내려온다)
+    _q = P[bv][P[bv][:, 0] * _sg >= -0.02]; _ax = np.abs(_q[:, 0])
+    _lo = np.array([_q[np.abs(_ax - g) < 0.04][:, 1].min() if (np.abs(_ax - g) < 0.04).any() else np.nan for g in _gx]); _ok = ~np.isnan(_lo); _YO[_sg] = (_gx[_ok], _lo[_ok])
+yold_at = lambda x: np.interp(abs(x), *_YO[1 if x >= 0 else -1])
 for v in bv:
     x, y, z = P[v]
     if y >= YS: continue
@@ -46,7 +60,13 @@ for v in bv:
     wl = 1.0 if E('SIDE_L', 0) else w                                   # 옆을 길게 할 때는 양 끝도 끝까지 늘린다
     y2 = YS - (YS - y) * (1 + (k - 1) * wl) * (1 + sl / (YS - Y_END))
     fz = front_z(x, y2); z2 = z + w * (max(z, fz + OFF) - z) if fz is not None else z
-    P2[v] = [x, y2, z2]
+    if DROP and ax > DX0:
+        s_ = sside(ax); y2d = YS - (YS - y) * (YS - ybot(ax)) / max(0.05, YS - yold_at(x)); t_ = np.clip((YS - y2d) / (YS - ybot(ax)), 0, 1)
+        x2 = x + np.sign(x) * DFAN * s_ * t_ ** 1.5
+        fz = front_z(x2, y2d, 0.07); b_ = min(1.0, s_ * 4)                      # DRAPE_X 바로 바깥에서는 예전 값과 서서히 섞는다
+        zd = max(z if t_ < 0.3 else -9, fz + OFF + (DOFF - OFF) * t_) if fz is not None else z   # 얼굴(광대·눈꼬리)과 옆머리 위에 얹히게 조금 더 띄운다
+        PU[v] = [x, y2 + (y2d - y2) * b_, z]; P2[v] = [x + (x2 - x) * b_, y2 + (y2d - y2) * b_, z2 + (zd - z2) * b_]; continue
+    PU[v] = [x, y2, z2]; P2[v] = [x, y2, z2]
 print('bang faces', int(bang.sum()), 'verts', len(bv), 'bottom y', round(float(y_old), 3), '->', round(float(P2[bv][:, 1].min()), 3))
 
 # 2) 가닥 묶음 모양(실제 위치 x, y에서의 투명도)
@@ -62,7 +82,8 @@ amp = rng.normal(0, 0.012, NCL); ph = rng.uniform(0, 6.28, NCL)   # 살짝 휘�
 yendw = Y_END + np.abs(rng.normal(0, E('LVAR', 0.07), NCL)) + 0.05 * cen
 # 양옆 가닥(2026-12-05 사용자: "머리카락이 양옆으로 늘어져서 이마 양쪽을 가린다"): 가운데만 비치고, 옆으로 갈수록 굵고(빈틈 없이) 길게, 바깥쪽으로 비스듬히 흘러 옆머리와 이어진다
 sidef = np.clip((np.abs(cs) - E('SIDE_X', 0.2)) / (XW - E('SIDE_X', 0.2)), 0, 1)
-wt = wt * (1 + E('SIDE_D', 0) * sidef ** 1.5); yendw = yendw - E('SIDE_L', 0) * np.clip((np.abs(cs) - E('SIDE_LX', 0.3)) / (XW - E('SIDE_LX', 0.3)), 0, 1) ** 1.5; dxs = dxs + cs * E('FAN', 0) * (0.3 + sidef)
+wt = wt * (1 + E('SIDE_D', 0) * sidef ** 1.5); yendw = yendw - E('SIDE_L', 0) * np.clip((np.abs(cs) - E('SIDE_LX', 0.3)) / (XW - E('SIDE_LX', 0.3)), 0, 1) ** 1.5; dxs = dxs + cs * E('FAN', 0) * (0.3 + sidef) * (0 if E('SIDE_DROP', 0) else 1)   # 드리울 때는 면이 흐르므로 무늬는 흐르지 않는다(둘이 어긋나면 옆 가닥이 지워진다)
+if DROP: yendw = np.where(np.abs(cs) > DX0, ybot(np.abs(cs)) + np.abs(rng.normal(0, 0.02, NCL)), yendw)   # 옆 가닥 끝은 고르게(양쪽이 비슷하게 내려오도록)
 def pattern_wisp(x, y):
     a = np.zeros_like(x)
     for i in range(NCL):
@@ -70,7 +91,9 @@ def pattern_wisp(x, y):
         hw = sp * 0.75 * np.exp(-t / E('ROOT', 0.15)) + wt[i] * (1 - t ** 4)     # 뿌리에서는 붙어 있다가 금방 가늘어진다
         cx = cs[i] + dxs[i] * t ** 1.5 + amp[i] * np.sin(t * 3.0 + ph[i]) * t
         a = np.maximum(a, np.clip((hw - np.abs(x - cx)) / FEA, 0, 1) * (y > yendw[i]))
-    a = np.maximum(a, np.clip((np.abs(x) - (XW - 0.03)) / 0.03, 0, 1))
+    edge = np.clip((np.abs(x) - (XW - 0.03)) / 0.03, 0, 1)
+    if DROP: edge = edge * np.clip((y - ybot(np.abs(x)) - 0.01) / 0.08, 0, 1)    # 드리운 바깥 끝도 뭉툭하게 잘리지 않고 가늘게 끝난다
+    a = np.maximum(a, edge)
     return np.where(y >= Y0, 1.0, a)
 def pattern(x, y):
     a = np.zeros_like(x)
@@ -85,7 +108,7 @@ def pattern(x, y):
 
 d_ = os.path.dirname(SRC)
 tex = Image.open(os.path.join(d_, h['tex'])).convert('RGBA'); W, H = tex.size
-arr = np.array(tex).astype(float); mul = np.ones((H, W)); done = np.zeros((H, W), bool)
+arr = np.array(tex).astype(float); mul = np.ones((H, W)); done = np.zeros((H, W), bool); solid = np.zeros((H, W), bool)
 for f in I[bang]:
     t = UV[f] * [W, H]; t[:, 1] = H - t[:, 1]                     # 그림 줄은 위가 0
     x0, y0 = np.floor(t.min(0)).astype(int) - 1; x1, y1 = np.ceil(t.max(0)).astype(int) + 1
@@ -95,17 +118,25 @@ for f in I[bang]:
     l1 = ((b[1] - c[1]) * (xs - c[0]) + (c[0] - b[0]) * (ys - c[1])) / den
     l2 = ((c[1] - a[1]) * (xs - c[0]) + (a[0] - c[0]) * (ys - c[1])) / den; l3 = 1 - l1 - l2
     ins = (l1 >= -0.02) & (l2 >= -0.02) & (l3 >= -0.02)             # 면 가장자리 한 칸 더(이음매가 비치지 않게)
-    wx = l1 * P2[f[0], 0] + l2 * P2[f[1], 0] + l3 * P2[f[2], 0]; wy = l1 * P2[f[0], 1] + l2 * P2[f[1], 1] + l3 * P2[f[2], 1]
+    wx = l1 * PU[f[0], 0] + l2 * PU[f[1], 0] + l3 * PU[f[2], 0]; wy = l1 * P2[f[0], 1] + l2 * P2[f[1], 1] + l3 * P2[f[2], 1]   # x는 바깥으로 흐르기 전 자리
     pa = pattern_wisp(wx, wy) if WISP else pattern(wx, wy)
     yy = np.clip(np.arange(y0, y1 + 1), 0, H - 1); xx = np.clip(np.arange(x0, x1 + 1), 0, W - 1)
     ix = np.ix_(yy, xx); m_ = mul[ix]; dn = done[ix]
     m_[ins] = np.where(dn[ins], np.minimum(m_[ins], pa[ins]), pa[ins]); dn |= ins; mul[ix] = m_; done[ix] = dn
+    if DROP: sd = solid[ix]; sd |= ins & (np.abs(wx) > DX0) & (wy < YS); solid[ix] = sd
 # 다른 면이 같은 칸을 쓰면 그 면도 같이 파이므로 얼마나 겹치는지 알려 준다
 oth = np.zeros((H, W), bool)
 for f in I[~bang]:
     cu = UV[f].mean(0); oth[min(H - 1, int(H - cu[1] * H)), min(W - 1, int(cu[0] * W))] = True
-print('carved texels', int((mul < 0.99).sum()), '| other faces whose centre sits on a carved texel', int((oth & (mul < 0.99)).sum()))
+try: print('carved texels', int((mul < 0.99).sum()), '| other faces whose centre sits on a carved texel', int((oth & (mul < 0.99)).sum()))
+except BrokenPipeError: pass
 arr[..., 3] *= mul
+if DROP:   # 머리 그림은 가닥 끝(앞머리 면의 아래쪽)에서 원래 투명해진다. 드리운 옆 가닥은 끝까지 보여야 하므로 그 칸은 무늬 값을 그대로 알파로 쓰고,
+    # 색이 비어 있던 칸은 같은 세로줄 위쪽의 머리 색을 내려 채운다(그림에서 세로가 결 방향)
+    src = np.array(tex).astype(float); filled = src[..., :3].copy(); last = filled[0].copy(); ok0 = src[..., 3] > 200
+    for r in range(H):
+        last = np.where(ok0[r][:, None], src[r, :, :3], last); filled[r] = np.where(ok0[r][:, None], src[r, :, :3], last)
+    arr[solid, :3] = filled[solid]; arr[solid, 3] = np.maximum(arr[solid, 3], 255 * mul[solid])
 name = h['tex'].replace('.png', os.environ.get('TEXSUF', '_b') + '.png')   # TEXSUF: 다른 설정으로 팔 때 그림을 따로 저장
 Image.fromarray(arr.clip(0, 255).astype(np.uint8), 'RGBA').save(os.path.join(os.path.dirname(DST) or '.', name))
 h['tex'] = name; h['pos'] = P2.tolist()
