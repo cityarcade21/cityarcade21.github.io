@@ -1,0 +1,224 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>카트만두 장면 시안</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Chakra+Petch:wght@500;700&family=IBM+Plex+Sans+KR:wght@400;600&family=Noto+Sans+Devanagari:wght@700&display=swap">
+<style>
+:root{--f-d:'Black Han Sans','IBM Plex Sans KR',system-ui,sans-serif;--f-b:'IBM Plex Sans KR',system-ui,sans-serif;--f-n:'Chakra Petch',ui-monospace,monospace;--f-dv:'Noto Sans Devanagari',sans-serif}
+body{margin:0;background:#1b1b1f;color:#eee;font:14px/1.6 var(--f-b);padding:20px 16px 40px}
+h1{font:24px var(--f-d);margin:0 0 4px;text-align:center}.lead{text-align:center;color:#aaa;margin:0 0 20px}
+.row{display:flex;gap:28px;justify-content:center;flex-wrap:wrap}.ph{width:390px;max-width:100%}
+.fr{position:relative;width:390px;height:844px;border-radius:28px;overflow:hidden;border:2px solid #555;background:#000}
+.fr>svg{position:absolute;inset:0;width:100%;height:100%}
+.cap{margin:10px 4px 0}.cap b{font:20px var(--f-d);color:#ffd23a;margin-right:6px}.cap p{margin:2px 0;color:#ccc;font-size:13px}
+.cash{position:absolute;left:14px;top:14px;font:700 18px var(--f-n);color:#9dffc8;background:rgba(10,8,20,.72);padding:2px 12px;border-radius:10px;min-width:150px}
+.mm{position:absolute;left:14px;top:50px;width:120px;height:120px;border-radius:10px;overflow:hidden;border:2px solid rgba(255,190,80,.7);background:#1d1a17}
+.tr{position:absolute;right:14px;top:16px;text-align:right;font:700 12px/1.55 var(--f-n);color:#fff;text-shadow:0 1px 3px #000}.tr .mp{color:#ffd23a}.tr .st{font-size:17px;letter-spacing:1px}
+.spd{position:absolute;left:16px;bottom:30px;font-family:var(--f-n);color:#fff;text-shadow:0 0 10px rgba(255,170,60,.8)}.spd b{font-size:44px;line-height:1;display:block}.spd span{font-size:12px;font-weight:700;color:#ffb347}
+.btns{position:absolute;right:14px;bottom:30px;display:flex;gap:8px}.bt{width:60px;height:60px;border-radius:50%;background:rgba(214,64,52,.88);display:grid;place-items:center;font:700 11px var(--f-n);color:#fff}.bt.g{background:rgba(20,16,36,.85);border:2px solid #ffb347;font-size:20px}
+.kay{position:absolute;left:50%;transform:translateX(-50%);top:190px;white-space:nowrap;font:700 13px var(--f-n);color:#fff;background:rgba(15,10,25,.78);border:1px solid rgba(255,190,80,.6);padding:5px 12px;border-radius:14px}
+</style></head><body>
+<h1>카트만두 장면 시안</h1>
+<p class="lead">휴대폰 세로 390×844 · 게임 범위 안: 바산타푸르(더르바르 광장)~타멜~왕궁 거리<br>오른쪽 통행 · 간판만 네팔 글자+영어(방콕 규칙과 같게) · 진행 글자는 영어</p>
+<svg width="0" height="0" style="position:absolute"><defs>
+ <symbol id="car" viewBox="0 0 200 120">
+  <ellipse cx="100" cy="112" rx="96" ry="8" fill="rgba(0,0,0,.45)"/>
+  <rect x="8" y="48" width="184" height="56" rx="10" fill="#5f8fd8"/>
+  <rect x="8" y="48" width="184" height="10" rx="5" fill="#7ea8ea"/>
+  <rect x="14" y="60" width="14" height="30" rx="2" fill="#e8202a"/><rect x="172" y="60" width="14" height="30" rx="2" fill="#e8202a"/>
+  <rect x="6" y="92" width="188" height="10" rx="4" fill="#d9dde4"/>
+  <rect x="78" y="70" width="44" height="12" rx="2" fill="#f4f1e6"/>
+  <rect x="30" y="30" width="60" height="22" rx="6" fill="#f2eee4"/><rect x="110" y="30" width="60" height="22" rx="6" fill="#f2eee4"/>
+  <circle cx="60" cy="22" r="13" fill="#2a1a14"/><path d="M47 24 q13 18 26 0 v8 h-26z" fill="#2a1a14"/>
+  <rect x="18" y="98" width="26" height="18" rx="4" fill="#111"/><rect x="156" y="98" width="26" height="18" rx="4" fill="#111"/>
+ </symbol>
+</defs></svg>
+<div class="row" id="row"></div>
+<script>
+const W=390,H=844,VX=195;
+const scenes=[];
+function S(title,desc,sky,body,hud){scenes.push({title,desc,sky,body,hud})}
+// ---------- helpers ----------
+const rnd=(()=>{let s=7;return()=>{s=(s*16807)%2147483647;return s/2147483647}})();
+function grad(id,stops,vert=1){return `<linearGradient id="${id}" x1="0" y1="0" x2="${vert?0:1}" y2="${vert?1:0}">${stops.map(([o,c])=>`<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient>`}
+function road(hy,col,edge,lineCol){
+ return `<polygon points="0,${H} ${W},${H} ${VX+22},${hy} ${VX-22},${hy}" fill="${col}"/>`+
+ `<polygon points="0,${H} 40,${H} ${VX-20},${hy} ${VX-24},${hy}" fill="${edge}"/>`+
+ `<polygon points="${W},${H} ${W-40},${H} ${VX+20},${hy} ${VX+24},${hy}" fill="${edge}"/>`+
+ [0,1,2,3,4,5].map(i=>{const t0=Math.pow(i/6,1.8),t1=Math.pow((i+.45)/6,1.8);const y0=hy+(H-hy)*t0,y1=hy+(H-hy)*t1;const w0=1+t0*5,w1=1+t1*5;return `<polygon points="${VX-w0},${y0} ${VX+w0},${y0} ${VX+w1},${y1} ${VX-w1},${y1}" fill="${lineCol}"/>`}).join('')}
+function pagoda(x,base,w,tiers,o={}){ // x center, base y, w plinth width
+ let s='',y=base,pw=w;
+ const steps=o.steps??4;
+ for(let i=0;i<steps;i++){const h=w*0.07;s+=`<rect x="${x-pw/2}" y="${y-h}" width="${pw}" height="${h}" fill="${i%2?'#9a4a32':'#b25a3c'}" stroke="#5a2a1c" stroke-width=".6"/>`;y-=h;pw*=0.88}
+ let ww=pw*0.62;
+ for(let t=0;t<tiers;t++){
+  const wh=w*(t?0.13:0.18);
+  s+=`<rect x="${x-ww/2}" y="${y-wh}" width="${ww}" height="${wh}" fill="#6b3a22"/>`;
+  for(let k=0;k<3;k++)s+=`<rect x="${x-ww/2+ww*(.15+k*.27)}" y="${y-wh*.85}" width="${ww*.14}" height="${wh*.7}" fill="#2b170e"/>`;
+  y-=wh;const rw=ww*1.9,rh=w*0.11;
+  s+=`<polygon points="${x-rw/2},${y+rh*.15} ${x+rw/2},${y+rh*.15} ${x+ww*.35},${y-rh} ${x-ww*.35},${y-rh}" fill="${o.roof||'#3b2a22'}"/>`+
+     `<line x1="${x-rw/2}" y1="${y+rh*.15}" x2="${x+rw/2}" y2="${y+rh*.15}" stroke="#d8a838" stroke-width="${Math.max(1,w*.012)}"/>`;
+  // struts
+  s+=`<line x1="${x-ww/2}" y1="${y}" x2="${x-rw*.42}" y2="${y+rh*.1}" stroke="#5a2f1a" stroke-width="1"/><line x1="${x+ww/2}" y1="${y}" x2="${x+rw*.42}" y2="${y+rh*.1}" stroke="#5a2f1a" stroke-width="1"/>`;
+  y-=rh;ww*=0.72;
+ }
+ s+=`<polygon points="${x-w*.03},${y} ${x+w*.03},${y} ${x},${y-w*.14}" fill="#e8b838"/><circle cx="${x}" cy="${y-w*.04}" r="${w*.025}" fill="#ffd66a"/>`;
+ if(o.lamp)s+=`<circle cx="${x}" cy="${base-w*.3}" r="${w*.5}" fill="url(#glow)" opacity=".5"/>`;
+ return s}
+function newar(x,y,w,h,o={}){ // brick building with carved windows
+ let s=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${o.col||'#a6533a'}"/>`;
+ s+=`<rect x="${x-3}" y="${y-6}" width="${w+6}" height="8" fill="#3a2a22"/>`;
+ const fl=Math.max(2,Math.round(h/34));
+ for(let f=0;f<fl;f++){const fy=y+8+f*(h-10)/fl;const n=Math.max(1,Math.round(w/26));
+  for(let k=0;k<n;k++){const wx=x+6+k*(w-12)/n,wwid=(w-12)/n-6;
+   s+=`<rect x="${wx}" y="${fy}" width="${wwid}" height="${(h-10)/fl-10}" fill="#3a1f12" stroke="#7a4a28" stroke-width="2"/>`;
+   if(o.lit&&rnd()<o.lit)s+=`<rect x="${wx+3}" y="${fy+3}" width="${wwid-6}" height="${(h-10)/fl-16}" fill="#ffc46a" opacity=".85"/>`;
+  }}
+ return s}
+function concrete(x,y,w,h,col,o={}){let s=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${col}"/>`;
+ const fl=Math.max(2,Math.round(h/26));for(let f=0;f<fl;f++){const fy=y+6+f*(h-8)/fl;s+=`<rect x="${x+5}" y="${fy}" width="${w-10}" height="${(h-8)/fl-9}" fill="${o.lit&&rnd()<o.lit?'#ffd38a':'#28303a'}" opacity=".9"/>`}
+ if(o.tank)s+=`<rect x="${x+w*.55}" y="${y-12}" width="14" height="12" rx="2" fill="#2a2a2a"/>`;
+ if(o.rebar)for(let i=0;i<4;i++)s+=`<line x1="${x+8+i*(w-16)/3}" y1="${y}" x2="${x+8+i*(w-16)/3}" y2="${y-10}" stroke="#555" stroke-width="1"/>`;
+ return s}
+function flags(x1,y1,x2,y2,n,sag=18,sz=7){const C=['#2a6fd6','#f4f4f0','#d8302a','#2a9a4a','#f2c230'];let s=`<path d="M${x1},${y1} Q${(x1+x2)/2},${(y1+y2)/2+sag} ${x2},${y2}" stroke="#ccc" stroke-width=".7" fill="none"/>`;
+ for(let i=1;i<n;i++){const t=i/n;const x=(1-t)*(1-t)*x1+2*(1-t)*t*(x1+x2)/2+t*t*x2;const y=(1-t)*(1-t)*y1+2*(1-t)*t*((y1+y2)/2+sag)+t*t*y2;s+=`<rect x="${x-sz/2}" y="${y}" width="${sz}" height="${sz*1.1}" fill="${C[i%5]}" opacity=".95"/>`}return s}
+function wires(pts,n,col='#111'){let s='';for(let i=0;i<n;i++){const [a,b]=pts;const dy=i*3+rnd()*4;s+=`<path d="M${a[0]},${a[1]+dy} Q${(a[0]+b[0])/2+rnd()*20-10},${(a[1]+b[1])/2+20+rnd()*25} ${b[0]},${b[1]+dy*.6}" stroke="${col}" stroke-width="${.8+rnd()}" fill="none"/>`}return s}
+function pole(x,y,h){return `<rect x="${x-2.5}" y="${y-h}" width="5" height="${h}" fill="#5c5c58"/>`+`<ellipse cx="${x}" cy="${y-h*.72}" rx="9" ry="6" fill="#151515"/>`}
+function moto(x,y,s,col,helm){return `<g transform="translate(${x},${y}) scale(${s})"><ellipse cx="0" cy="2" rx="16" ry="3" fill="rgba(0,0,0,.35)"/><rect x="-4" y="-22" width="8" height="22" rx="3" fill="#222"/><rect x="-8" y="-12" width="16" height="8" rx="3" fill="${col}"/><circle cx="0" cy="-10" r="2.5" fill="#ff3a2a"/><path d="M-9 -38 q9 -6 18 0 v18 h-18z" fill="${helm?'#334':'#3a4a5a'}"/><circle cx="0" cy="-42" r="6.5" fill="${helm||'#111'}"/></g>`}
+function tempo(x,y,s){return `<g transform="translate(${x},${y}) scale(${s})"><ellipse cx="0" cy="2" rx="30" ry="4" fill="rgba(0,0,0,.35)"/><rect x="-26" y="-46" width="52" height="40" rx="5" fill="#2d9a5a"/><rect x="-22" y="-42" width="44" height="14" fill="#1b2a24"/><rect x="-26" y="-8" width="52" height="6" fill="#ccc"/><rect x="-24" y="-30" width="48" height="5" fill="#f2f2ea"/><text x="0" y="-15" fill="#fff" font-size="7" font-family="Chakra Petch" text-anchor="middle" font-weight="700">SAFA</text><rect x="-24" y="-2" width="10" height="6" fill="#111"/><rect x="14" y="-2" width="10" height="6" fill="#111"/></g>`}
+function rickshaw(x,y,s){return `<g transform="translate(${x},${y}) scale(${s})"><circle cx="-14" cy="-6" r="9" fill="none" stroke="#222" stroke-width="2"/><circle cx="14" cy="-6" r="9" fill="none" stroke="#222" stroke-width="2"/><path d="M-20 -40 q20 -14 40 0 v18 h-40z" fill="#c8202a"/><rect x="-18" y="-24" width="36" height="12" fill="#e0b040"/><path d="M-20 -40 h40" stroke="#ffd" stroke-width="2"/></g>`}
+function person(x,y,s,col,o={}){return `<g transform="translate(${x},${y}) scale(${s})"><ellipse cx="0" cy="0" rx="7" ry="2" fill="rgba(0,0,0,.3)"/><rect x="-4" y="-16" width="3" height="16" fill="#333"/><rect x="1" y="-16" width="3" height="16" fill="#333"/><rect x="-6" y="-34" width="12" height="20" rx="3" fill="${col}"/><circle cx="0" cy="-39" r="5" fill="#6a4630"/>${o.cap?'<rect x="-5" y="-45" width="10" height="4" fill="'+o.cap+'"/>':''}${o.umb?'<path d="M-14 -44 q14 -14 28 0z" fill="'+o.umb+'"/><line x1="0" y1="-44" x2="0" y2="-30" stroke="#222"/>':''}</g>`}
+function sign(x,y,w,h,bg,fg,en,dv,glow){return `<g>${glow?`<rect x="${x-4}" y="${y-4}" width="${w+8}" height="${h+8}" rx="4" fill="${bg}" opacity=".25"/>`:''}<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${bg}"/>`+
+ (dv?`<text x="${x+w/2}" y="${y+h*.46}" fill="${fg}" font-size="${h*.34}" font-family="Noto Sans Devanagari" font-weight="700" text-anchor="middle">${dv}</text><text x="${x+w/2}" y="${y+h*.86}" fill="${fg}" font-size="${h*.26}" font-family="Chakra Petch" font-weight="700" text-anchor="middle">${en}</text>`:
+ `<text x="${x+w/2}" y="${y+h*.68}" fill="${fg}" font-size="${h*.45}" font-family="Chakra Petch" font-weight="700" text-anchor="middle">${en}</text>`)+`</g>`}
+function himal(y,col,snow,scale=1){const P=[[0,y],[30,y-30],[60,y-18],[95,y-62],[120,y-40],[150,y-78],[175,y-55],[205,y-92],[235,y-60],[260,y-70],[290,y-38],[320,y-66],[350,y-34],[390,y-48],[390,y+10],[0,y+10]].map(([a,b])=>[a,y-(y-b)*scale]);
+ let s=`<polygon points="${P.map(p=>p.join(',')).join(' ')}" fill="${col}"/>`;
+ for(let i=1;i<P.length-3;i++){const [px,py]=P[i];if(py<P[i-1][1]&&py<P[i+1][1]){s+=`<polygon points="${px},${py} ${px-14},${py+16} ${px-6},${py+12} ${px},${py+20} ${px+7},${py+13} ${px+13},${py+17}" fill="${snow}"/>`}}
+ return s}
+function stupa(x,y,r,night){let s=`<ellipse cx="${x}" cy="${y+2}" rx="${r*1.5}" ry="${r*.12}" fill="#d8d2c4"/><rect x="${x-r*1.4}" y="${y-r*.12}" width="${r*2.8}" height="${r*.14}" fill="#ece6d8"/>`;
+ s+=`<path d="M${x-r},${y-r*.1} A${r},${r*.85} 0 0 1 ${x+r},${y-r*.1}z" fill="${night?'#e8e2d4':'#f6f3ea'}"/>`;
+ const hy=y-r*.95;s+=`<rect x="${x-r*.32}" y="${hy-r*.38}" width="${r*.64}" height="${r*.38}" fill="#d9a830"/>`;
+ s+=`<path d="M${x-r*.22},${hy-r*.22} q${r*.08},-${r*.08} ${r*.16},0" stroke="#2a2a6a" stroke-width="${r*.05}" fill="none"/><path d="M${x+r*.06},${hy-r*.22} q${r*.08},-${r*.08} ${r*.16},0" stroke="#2a2a6a" stroke-width="${r*.05}" fill="none"/>`;
+ let ty=hy-r*.38;for(let i=0;i<13;i++){const tw=r*(.3-i*.017);s+=`<rect x="${x-tw}" y="${ty-r*.07}" width="${tw*2}" height="${r*.06}" fill="${i%2?'#e8b838':'#c8961e'}"/>`;ty-=r*.07}
+ s+=`<path d="M${x-r*.18},${ty} q${r*.18},-${r*.16} ${r*.36},0z" fill="#e8b838"/><line x1="${x}" y1="${ty}" x2="${x}" y2="${ty-r*.3}" stroke="#e8b838" stroke-width="${r*.03}"/>`;
+ return s}
+function hud(o){return `<div class="cash">$ ${o.cash}</div><div class="mm"><svg viewBox="0 0 120 120">${o.mm}</svg></div><div class="tr"><div class="mp">${o.mission}</div><div class="st">${o.street}</div><div>${o.time}</div></div>${o.kay?`<div class="kay">KAY: ${o.kay}</div>`:''}${o.walk?'':`<div class="spd"><b>${o.spd}</b><span>KM/H</span></div>`}<div class="btns">${o.walk?'<div class="bt g">🚗</div><div class="bt">TALK</div>':'<div class="bt g">⇅</div><div class="bt">HORN</div>'}</div>`}
+const MM=(()=>{let s='<rect width="120" height="120" fill="#24201b"/>';for(let i=0;i<9;i++){s+=`<path d="M${rnd()*120},0 L${rnd()*120},120" stroke="#5a5048" stroke-width="${1+rnd()*2}"/><path d="M0,${rnd()*120} L120,${rnd()*120}" stroke="#5a5048" stroke-width="${1+rnd()*2}"/>`}
+ s+='<path d="M20,0 L35,120" stroke="#e0b060" stroke-width="3"/><rect x="70" y="70" width="18" height="14" fill="#5a7a3a"/><circle cx="60" cy="60" r="4" fill="#ffd23a" stroke="#000"/><polygon points="60,52 56,60 64,60" fill="#3ff0ff"/>';return s})();
+
+// ---------- 1. 더르바르 광장 해 질 녘 ----------
+S('① 더르바르 광장 해 질 녘','바산타푸르 광장 옆 길. 층층 지붕 사원(손으로 만든 모양 3~4채)·비둘기·자전거 릭샤. 광장 안은 걷기만, 차는 둘레 길로.',
+ grad('s1',[[0,'#3a2a6a'],[.45,'#e8784a'],[.75,'#ffc070'],[1,'#ffd9a0']]),
+ ()=>{let s=`<rect width="${W}" height="${H}" fill="url(#s1)"/><circle cx="300" cy="330" r="28" fill="#ffe0a0" opacity=".9"/>`;
+  s+=himal(420,'#8a6a8a','#f4e0e8',.55);
+  s+=`<rect y="430" width="${W}" height="40" fill="#7a4a40"/>`;
+  s+=newar(250,330,70,110,{lit:.2})+newar(310,350,80,90,{col:'#b0603e',lit:.3});
+  s+=pagoda(105,470,170,3,{lamp:1});
+  s+=pagoda(290,452,90,2);
+  s+=`<polygon points="0,${H} ${W},${H} ${W},470 0,470" fill="#8a6a58"/>`;
+  for(let i=0;i<60;i++){s+=`<rect x="${rnd()*W}" y="${470+rnd()*370}" width="${10+rnd()*14}" height="2" fill="#7a5a4a" opacity=".6"/>`}
+  s+=road(450,'#4a4038','#6a5a4c','#e8dcc0');
+  s+=flags(0,360,250,300,22,30);
+  for(let i=0;i<14;i++){const x=20+rnd()*120,y=560+rnd()*120;s+=`<path d="M${x},${y} q3,-3 6,0" stroke="#555" stroke-width="2" fill="none"/>`}
+  s+=rickshaw(305,600,1.3)+person(60,640,1.4,'#c84a3a')+person(355,700,1.6,'#3a5aa8',{cap:'#222'})+moto(230,520,.7,'#a33');
+  s+=`<use href="#car" x="95" y="660" width="200" height="120"/>`;return s},
+ {cash:'1,240',mm:MM,mission:'DELIVER ▸ MOMO BOX',street:'BASANTAPUR',time:'18:12',spd:'38',kay:'Pigeons everywhere. Slow down, Kay.'});
+
+// ---------- 2. 아침 왕궁 거리, 히말라야 ----------
+S('② 아침, 히말라야가 보이는 큰길','왕궁 거리(두르바르 마르그)·칸티 길. 북쪽 하늘에 눈 덮인 산(하늘 그림). 오토바이 떼·초록 전기 삼륜(사파 템포)·전봇대 전깃줄.',
+ grad('s2',[[0,'#6aa8e0'],[.5,'#bcd8ec'],[.62,'#e8e4d8'],[1,'#d8cfc0']]),
+ ()=>{let s=`<rect width="${W}" height="${H}" fill="url(#s2)"/>`;
+  s+=himal(410,'#9aaac4','#ffffff',1.3);
+  s+=`<rect y="405" width="${W}" height="30" fill="#c8c0b0" opacity=".7"/>`;
+  s+=concrete(0,300,90,150,'#d8cbb0',{tank:1})+concrete(85,350,70,100,'#e6a8a0',{rebar:1})+concrete(250,330,60,120,'#b8d0c0',{tank:1})+concrete(300,280,90,170,'#e8dcc4',{rebar:1});
+  s+=sign(10,380,70,26,'#d8302a','#fff','TREKKING','ट्रेकिङ')+sign(305,360,80,28,'#1a5aa8','#fff','BOOKS','किताब');
+  s+=`<polygon points="0,${H} ${W},${H} ${W},450 0,450" fill="#b8ac98"/>`;
+  s+=road(440,'#5a5652','#8a8276','#f4f0e4');
+  s+=pole(70,520,180)+pole(320,520,180)+pole(150,460,90)+pole(245,460,90);
+  s+=wires([[70,355],[150,385]],5)+wires([[320,355],[245,385]],5)+wires([[0,330],[70,350]],4)+wires([[320,350],[390,330]],4)+wires([[150,380],[245,382]],3);
+  s+=moto(150,560,1.1,'#c33','#d8302a')+moto(185,540,1,'#33a','#f2c230')+moto(215,575,1.1,'#333','#fff')+moto(250,548,.95,'#2a8','#2a6fd6')+moto(120,600,1.2,'#a63','#222');
+  s+=tempo(300,560,1.2)+tempo(110,500,.7);
+  s+=`<rect x="205" y="470" width="44" height="34" rx="4" fill="#e8e8e0"/><rect x="208" y="474" width="38" height="12" fill="#334"/><rect x="205" y="494" width="44" height="6" fill="#2a6fd6"/>`;
+  s+=`<use href="#car" x="95" y="660" width="200" height="120"/>`;return s},
+ {cash:'2,860',mm:MM,mission:'TAXI ▸ NEAR NARAYANHITI',street:'DURBAR MARG',time:'07:40',spd:'52',kay:'Mountains before breakfast. Not bad.'});
+
+// ---------- 3. 타멜 밤 골목 걷기 ----------
+S('③ 타멜 밤 골목 걷기','좁은 골목은 걷기만. 간판(네팔 글자+영어, 가상 가게)·기도 깃발·엉킨 전깃줄·작은 사당. 실제 상표 없음.',
+ grad('s3',[[0,'#0c0a1a'],[.5,'#1a1430'],[1,'#2a1e28']]),
+ ()=>{let s=`<rect width="${W}" height="${H}" fill="url(#s3)"/>`;
+  s+=`<rect x="0" y="0" width="120" height="${H}" fill="#2a1a18"/><rect x="270" y="0" width="120" height="${H}" fill="#2e1c18"/>`;
+  s+=newar(0,120,115,400,{lit:.6,col:'#6a3a2a'})+newar(275,160,115,360,{lit:.55,col:'#73402c'});
+  s+=newar(150,260,90,200,{lit:.5,col:'#5a3224'});
+  s+=`<polygon points="120,${H} 270,${H} 240,470 150,470" fill="#3a3030"/>`;
+  s+=`<polygon points="0,${H} 120,${H} 150,470 0,470" fill="#241a18"/><polygon points="${W},${H} 270,${H} 240,470 ${W},470" fill="#261c1a"/>`;
+  s+=sign(10,420,95,40,'#ffb020','#2a1200','MOMO HOUSE','मम घर',1)+sign(285,400,95,40,'#2acfa0','#05201a','TREK GEAR','ट्रेक सामान',1);
+  s+=sign(120,300,40,90,'#d8302a','#fff','',null,1)+`<text x="140" y="330" fill="#fff" font-family="Noto Sans Devanagari" font-size="16" font-weight="700" text-anchor="middle">चिया</text><text x="140" y="372" fill="#ffd" font-family="Chakra Petch" font-size="11" font-weight="700" text-anchor="middle">TEA</text>`;
+  s+=sign(240,330,40,80,'#3a6ad8','#fff','',null,1)+`<text x="260" y="360" fill="#fff" font-family="Noto Sans Devanagari" font-size="14" font-weight="700" text-anchor="middle">होटल</text><text x="260" y="395" fill="#fff" font-family="Chakra Petch" font-size="10" font-weight="700" text-anchor="middle">LODGE</text>`;
+  s+=sign(150,215,90,30,'#ff4fa3','#fff','SINGING BOWLS',null,1);
+  s+=flags(0,150,390,170,30,40)+flags(0,250,390,235,30,30,6);
+  s+=wires([[0,190],[390,200]],8,'#0a0a0a')+wires([[0,270],[390,260]],5,'#0a0a0a');
+  // little shrine
+  s+=`<rect x="58" y="585" width="40" height="44" fill="#b0402a"/><polygon points="52,588 104,588 78,566" fill="#3a2a22"/><circle cx="78" cy="608" r="7" fill="#ffd060"/><circle cx="78" cy="608" r="26" fill="url(#glow)" opacity=".7"/>`;
+  for(let i=0;i<8;i++)s+=`<circle cx="${62+i*5}" cy="${632}" r="2" fill="#ffb030"/>`;
+  s+=person(220,560,1.3,'#2a6a4a')+person(165,520,1,'#a83a3a',{cap:'#e8b838'})+person(300,600,1.5,'#4a4a8a')+moto(200,500,.75,'#c33');
+  // Kay walking from behind
+  s+=`<g transform="translate(195,770) scale(3.2)"><ellipse cx="0" cy="0" rx="9" ry="2.5" fill="rgba(0,0,0,.4)"/><rect x="-5" y="-22" width="4" height="22" fill="#222"/><rect x="1" y="-22" width="4" height="22" fill="#222"/><rect x="-8" y="-46" width="16" height="26" rx="4" fill="#c8502a"/><circle cx="0" cy="-52" r="7" fill="#2a1a14"/><path d="M-7 -52 q7 22 14 0 v10 h-14z" fill="#2a1a14"/></g>`;
+  return s},
+ {cash:'3,410',mm:MM,mission:'DROP ▸ LODGE 3F',street:'THAMEL',time:'21:30',walk:1,kay:'Momos first. Then the package.'});
+
+// ---------- 4. 카테심부 스투파 밤 ----------
+S('④ 작은 스투파 광장과 언덕 위 불빛','타멜 남쪽 카테심부 스투파(실제로 범위 안)와 버터 등불. 서쪽 언덕의 큰 스투파(스와얌부)는 멀리 보이는 배경으로만.',
+ grad('s4',[[0,'#05081a'],[.6,'#152040'],[1,'#2a2030']]),
+ ()=>{let s=`<rect width="${W}" height="${H}" fill="url(#s4)"/>`;
+  for(let i=0;i<70;i++)s+=`<circle cx="${rnd()*W}" cy="${rnd()*300}" r="${rnd()*1.2}" fill="#fff" opacity="${.3+rnd()*.6}"/>`;
+  s+=`<path d="M200,330 Q290,250 390,300 L390,360 L200,360z" fill="#141a28"/>`;
+  s+=`<g opacity=".9">${stupa(310,282,16,1)}</g>`;for(let i=0;i<14;i++)s+=`<circle cx="${250+i*9}" cy="${300+Math.sin(i)*6}" r="1.5" fill="#ffcf60"/>`;
+  s+=newar(0,250,110,230,{lit:.5,col:'#5a3020'})+newar(285,330,105,150,{lit:.5,col:'#603422'});
+  s+=`<polygon points="0,${H} ${W},${H} ${W},480 0,480" fill="#3a3238"/>`;
+  s+=stupa(185,470,95,1);
+  for(let i=0;i<8;i++){const a=-Math.PI*.9+i*Math.PI*.8/7;s+=flags(185,330,185+Math.cos(a)*240,330+Math.sin(a)*-1*-90+60,14,10,6)}
+  for(let i=0;i<40;i++){const x=70+i*6.2,y=495+(i%2)*4;s+=`<rect x="${x}" y="${y}" width="4" height="4" fill="#c8961e"/><ellipse cx="${x+2}" cy="${y-3}" rx="1.6" ry="3" fill="#ffd060"/>`}
+  s+=`<ellipse cx="185" cy="497" rx="140" ry="22" fill="url(#glow)" opacity=".6"/>`;
+  s+=person(60,620,1.4,'#8a2a2a')+person(320,600,1.3,'#c8962a')+person(110,580,1.1,'#5a5a5a',{cap:'#8a2a2a'});
+  s+=`<g transform="translate(195,780) scale(3.2)"><ellipse cx="0" cy="0" rx="9" ry="2.5" fill="rgba(0,0,0,.4)"/><rect x="-5" y="-22" width="4" height="22" fill="#222"/><rect x="1" y="-22" width="4" height="22" fill="#222"/><rect x="-8" y="-46" width="16" height="26" rx="4" fill="#c8502a"/><circle cx="0" cy="-52" r="7" fill="#2a1a14"/><path d="M-7 -52 q7 22 14 0 v10 h-14z" fill="#2a1a14"/></g>`;
+  return s},
+ {cash:'4,020',mm:MM,mission:'PICKUP ▸ NEAR STUPA SQ',street:'KATHESIMBHU',time:'22:05',walk:1,kay:'Quiet here. Nice change.'});
+
+// ---------- 5. 몬순 비 저녁 ----------
+S('⑤ 몬순 소나기 저녁','젖은 길에 불빛 반사(방콕 기능 다시 씀), 비옷 오토바이, 우산 행인. 비는 실제 날씨대로.',
+ grad('s5',[[0,'#2a3038'],[.5,'#4a5058'],[1,'#3a3a3e']]),
+ ()=>{let s=`<rect width="${W}" height="${H}" fill="url(#s5)"/>`;
+  s+=concrete(0,260,100,210,'#8a8478',{lit:.4,tank:1})+concrete(95,320,60,150,'#a07870',{lit:.3})+concrete(240,300,70,170,'#78908a',{lit:.4})+concrete(300,240,90,230,'#9a9080',{lit:.35,rebar:1});
+  s+=sign(5,400,80,30,'#ffb020','#2a1200','PHARMACY','औषधि',1)+sign(305,380,80,30,'#2acfa0','#05201a','SWEETS','मिठाई',1);
+  s+=`<polygon points="0,${H} ${W},${H} ${W},470 0,470" fill="#2e2e30"/>`;
+  s+=road(462,'#26262a','#3a3a3e','#d8d8c8');
+  for(let i=0;i<10;i++){const x=40+rnd()*310;s+=`<rect x="${x}" y="${520+rnd()*200}" width="${4+rnd()*6}" height="${40+rnd()*80}" fill="${['#ffb020','#2acfa0','#ff3a2a','#fff8d0'][i%4]}" opacity=".25"/>`}
+  s+=pole(60,520,170)+pole(330,520,170)+wires([[60,400],[330,400]],6);
+  s+=moto(160,560,1.1,'#c33','#2a6fd6')+moto(240,545,1,'#333','#d8302a')+tempo(300,580,1.15)+moto(120,610,1.25,'#2a8','#f2c230');
+  s+=`<rect x="152" y="520" width="18" height="26" fill="#2a6fd6" opacity=".7"/><rect x="232" y="506" width="18" height="24" fill="#e8c030" opacity=".7"/>`;
+  s+=person(30,640,1.5,'#555',{umb:'#d8302a'})+person(360,660,1.5,'#3a3a5a',{umb:'#2a6fd6'});
+  s+=`<use href="#car" x="95" y="660" width="200" height="120"/>`;
+  s+=`<ellipse cx="195" cy="800" rx="110" ry="14" fill="#e8202a" opacity=".2"/>`;
+  for(let i=0;i<160;i++){const x=rnd()*W,y=rnd()*H;s+=`<line x1="${x}" y1="${y}" x2="${x-3}" y2="${y+14}" stroke="#cfd8e0" stroke-width=".8" opacity=".45"/>`}
+  return s},
+ {cash:'5,180',mm:MM,mission:'RACE ▸ 01:12',street:'KANTIPATH',time:'18:50',spd:'44',kay:'Monsoon. Of course.'});
+
+// ---------- 6. 티하르 등불 밤 ----------
+S('⑥ 축제 밤(빛의 축제 티하르)','10~11월 며칠만: 건물마다 줄 전구·금잔화 목걸이·문 앞 등잔. 평소엔 꺼 두고 축제 기간에만 켜기(선택).',
+ grad('s6',[[0,'#0a0618'],[.6,'#1a1030'],[1,'#20142a']]),
+ ()=>{let s=`<rect width="${W}" height="${H}" fill="url(#s6)"/>`;
+  s+=newar(0,240,120,230,{lit:.7,col:'#5a2e22'})+newar(270,260,120,210,{lit:.7,col:'#62321f'})+newar(130,320,130,150,{lit:.6,col:'#4a281c'});
+  const LC=['#ffd060','#ff6a3a','#3ff0ff','#ff4fa3','#9dff6a'];
+  for(const [x,y,w] of [[0,240,120],[270,260,120],[130,320,130]])for(let r=0;r<5;r++)for(let i=0;i<14;i++)s+=`<circle cx="${x+4+i*w/14}" cy="${y+6+r*42+Math.sin(i)*3}" r="1.8" fill="${LC[(i+r)%5]}"/>`;
+  for(let i=0;i<9;i++){const x=10+i*42;s+=`<path d="M${x},230 q10,14 20,0" stroke="#ff9a1a" stroke-width="4" fill="none"/>`}
+  s+=`<polygon points="0,${H} ${W},${H} ${W},470 0,470" fill="#2a2228"/>`;
+  s+=road(462,'#2a2626','#4a3a34','#e8dcc0');
+  for(let i=0;i<12;i++){s+=`<circle cx="${10+i*10}" cy="${480+i*14}" r="2.5" fill="#ffcf60"/><circle cx="${380-i*10}" cy="${480+i*14}" r="2.5" fill="#ffcf60"/>`}
+  s+=`<circle cx="60" cy="520" r="18" fill="#e83a6a" opacity=".5"/><circle cx="60" cy="520" r="10" fill="#f2c230" opacity=".6"/>`;
+  s+=moto(170,560,1,'#c33','#222')+moto(225,545,.95,'#333','#e8b838')+person(330,620,1.4,'#d8302a')+person(40,650,1.5,'#e8b838');
+  s+=`<use href="#car" x="95" y="660" width="200" height="120"/>`;return s},
+ {cash:'6,700',mm:MM,mission:'DELIVER ▸ SWEETS x12',street:'ASAN TOLE',time:'20:15',spd:'30',kay:'Lights on every window. Wow.'});
+
+// ---------- render ----------
+const row=document.getElementById('row');
+scenes.forEach((sc,i)=>{const ph=document.createElement('div');ph.className='ph';ph.id='sc'+(i+1);
+ ph.innerHTML=`<div class="fr"><svg viewBox="0 0 ${W} ${H}"><defs>${sc.sky}<radialGradient id="glow"><stop offset="0" stop-color="#ffcf60" stop-opacity=".9"/><stop offset="1" stop-color="#ffcf60" stop-opacity="0"/></radialGradient></defs>${sc.body()}</svg>${hud(sc.hud)}</div><div class="cap"><b>${sc.title}</b><p>${sc.desc}</p></div>`;
+ row.appendChild(ph)});
+</script></body></html>
