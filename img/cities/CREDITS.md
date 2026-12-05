@@ -14,3 +14,4 @@
 - jamsil.jpg, jamsil_ld.jpg: "Lotte World day view 5", kallerna, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Lotte_World_day_view_5.jpg (2026-12-05 사용자가 "실제 사진" 선택: 위에서 본 석촌호수 서호와 타워. 게임 안 이름은 가상이지만 사진은 실제 풍경)
 
 새 도시를 넣을 때는 img/cities/<id>.jpg(480×270)를 두고 여기에 출처를 한 줄 적습니다. 자유 이용 허가(CC BY, CC BY-SA, CC0, 퍼블릭 도메인) 사진만 씁니다.
+- honolulu.jpg, honolulu_ld.jpg: "View towards Diamond Head from Waikiki", Daniel Ramirez, CC BY 2.0, https://commons.wikimedia.org/wiki/File:View_towards_Diamond_Head_from_Waikiki_(5216373638).jpg (2026-12-05 사용자가 후보 중 2번을 고름: 와이키키 해변·호텔 거리 너머 다이아몬드 헤드. 시안 docs/mockups/honolulu_card_photos.html)
