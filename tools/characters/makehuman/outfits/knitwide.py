@@ -107,6 +107,12 @@ if PUSH:
         d = np.hypot((B.P[:, 0] - sg * BX), (B.P[:, 1] - BYc) * 1.1) / RB
         f = np.clip(1 - d, 0, 1); f = f * f * (3 - 2 * f) * own
         Pd[:, 0] -= sg * PX * f; Pd[:, 1] += PY * f; Pd[:, 2] += PZ * f
+        if E('UPF', 0.22) > 0:   # 가슴 윗부분을 앞으로 채워 둥근 돔(옆에서 원뿔처럼 곧은 윗선이 아니게)
+            gu = np.exp(-(np.hypot((B.P[:, 0] - sg * BX) * 0.8, B.P[:, 1] - BYc - E('UPY', 0.4)) / E('UPR', 0.45)) ** 2) * own
+            Pd[:, 2] += E('UPF', 0.22) * gu; f = np.maximum(f, gu * (gu > 0.01))
+        if E('TIPF', 0) > 0:   # 2026-12-05 사용자: 가슴 끝이 뾰족하지 않게 둥글게 — 꼭지 둘레를 살짝 눌러 둥근 돔으로
+            gt = np.exp(-(np.hypot(B.P[:, 0] - sg * BX, B.P[:, 1] - BYc) / E('TIPR', 0.35)) ** 2) * own
+            Pd[:, 2] -= E('TIPF', 0) * gt; f = np.maximum(f, gt * (gt > 0.01))
         if E('GAP', 0.01) >= 0:   # 2026-12-05 사용자: 따로 둥근 가슴이 아니라 서로 눌려 한 덩이, 가운데 일자 골. 가운데 선을 못 넘고 납작하게 맞닿게
             dI = np.hypot((B.P[:, 0] - sg * BX), (B.P[:, 1] - BYc) * 1.1) / (RB * E('RBI', 1.4)); wI = np.clip(1 - dI, 0, 1); wI = wI * wI * (3 - 2 * wI)
             sI = np.clip((BX - sg * B.P[:, 0]) / 0.4, 0, 1); wI = wI * sI * sI * (3 - 2 * sI) * own
@@ -178,7 +184,7 @@ if not CROP and E('TAUT', 1) > 0:   # 2026-12-05 사용자: 가슴 때문에 옷
         ys_ = X[:, c_, 1]; d_ = np.stack([X[:, c_, 0], X[:, c_, 2] - czf(ys_)], 1); rr_ = np.hypot(d_[:, 0], d_[:, 1])
         bz = np.nonzero((ys_ > 3.4) & (ys_ < 4.9))[0]
         if len(bz) == 0: continue
-        ia = bz[np.argmax(rr_[bz])]; idx = list(range(ia, R_))
+        ia = bz[np.argmax(rr_[bz])]; idx = list(range(0 if E('TVALL', 0) > 0 else ia, R_))   # TVALL: 가슴 위쪽 오목한 곳도 펴서(둥글게)
         env = []   # (y 내림차순) 위쪽 껍질
         for i in idx:
             while len(env) >= 2:
@@ -218,6 +224,7 @@ if not CROP and E('TAUT', 1) > 0:   # 2026-12-05 사용자: 가슴 때문에 옷
             if np.isnan(rr).any(): continue
             rmax = (1 - t_) * rr[0] + t_ * rr[1] - E('TIPG', 0.03); r0 = np.hypot(q_[0], q_[2] - zc)
             if r0 > rmax: k_ = rmax / r0; Pd[i_, 0] *= k_; Pd[i_, 2] = zc + (q_[2] - zc) * k_
+if os.environ.get('DUMPX'): np.save(os.environ['DUMPX'], X)
 B.P = P_ORIG
 # 끝부분 다듬기(2026-12-05 사용자): 목선 가장자리 몇 줄을 둘레 방향으로 고르게(들쭉날쭉·모서리 없앰)
 EW = np.clip((T['phi'] - E('EPH', 0.45)) / 0.3, 0, 1)   # 목선 옆·어깨 모서리만(가슴 쪽 바닥은 그대로: 살 조각과 맞물림)
