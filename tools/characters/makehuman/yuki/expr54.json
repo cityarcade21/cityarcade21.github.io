@@ -235,5 +235,39 @@
     "eyebrows-right-up": 0.3
    }
   ]
+ },
+ "calm55": {
+  "note": "55차 화남 대신 차분한 표정 후보 1~4, 고개 [3,0,0],[3,0,0],[4,0,0],[2,0,3]",
+  "cand": [
+   {
+    "eye-left-slit": 0.15,
+    "eye-right-slit": 0.15,
+    "mouth-compression": 0.1,
+    "mouth-corner-puller": 0.08
+   },
+   {
+    "eyebrows-left-down": 0.3,
+    "eyebrows-right-down": 0.3,
+    "eye-left-slit": 0.22,
+    "eye-right-slit": 0.22,
+    "mouth-compression": 0.2
+   },
+   {
+    "eyebrows-left-down": 0.5,
+    "eyebrows-right-down": 0.5,
+    "eye-left-slit": 0.28,
+    "eye-right-slit": 0.28,
+    "mouth-compression": 0.25,
+    "mouth-depression": 0.1
+   },
+   {
+    "eyebrows-left-inner-up": 0.15,
+    "eyebrows-right-inner-up": 0.15,
+    "eye-left-slit": 0.25,
+    "eye-right-slit": 0.25,
+    "mouth-corner-puller": 0.18,
+    "mouth-compression": 0.1
+   }
+  ]
  }
 }

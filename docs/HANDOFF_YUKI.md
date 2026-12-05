@@ -385,6 +385,7 @@
 - 후보 값과 고개 각도는 `tools/characters/makehuman/yuki/expr54.json`. 시안 `docs/mockups/yuki_ref54.html/png`, 그림 `yuki/g54/<표정>_<0~3>.jpg`
 - 고르면: 사진 찍을 때 쓰는 값이라 모델은 안 바뀜. yuki용 표정 모음(예: yuki/faces.js로 window.FACES 덮어쓰기, EXTRA에 넣음)을 만들 것. 케이 enh.js는 건드리지 않는다. 게임용은 "나"가 굳어 있어 무관
 - 만세 컷(53차)은 사용자가 "일단 삭제"
+- 55차: 사용자 "화난 표정을 차분한 표정으로 개선" → 후보 4개(1 차분, 2 진지, 3 단호, 4 담담한 미소기), 값은 expr54.json의 calm55. 시안 `docs/mockups/yuki_ref55.html/png`, 그림 `yuki/g55/`(f 정면, q 비스듬히, 0 지금 화남)
 
 ## 지금 상태 요약 (2026-12-05 유키5 세션) — 이어받으면 여기부터 읽는다
 
