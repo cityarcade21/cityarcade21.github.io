@@ -337,3 +337,4 @@
 - 2026-12-05 케이 릴스: 남자(체형 1 근육질, 검정 티+올리브 카고, 사용자 선택) 완성 → man/make_man.sh(RETEX=1 SC=1.0, 키 약 193cm)·retex.py·finish.py. 케이 대 남자 시안 preview_v3/kay_vs_bigman_stills.jpg(DUO_TALL=1 올려치기, 설정 man/duo_env.sh, 접촉 보정 preview_v3/duo17_man_off.json). 영상은 승인 대기. 주의: run.py를 죽일 때 node gallery.js도 같이 죽일 것(pkill -f gallery.js), 남으면 다음 렌더가 느려짐
 - 2026-12-05 케이 릴스: 유키가 남자 뒤에 숨는 판(사용자 요청). duo.js·run.py가 여러 명 지원(DUO=모델1;모델2, 키 B·C), reel2_frames.py DUO_HIDE=1(hide_rows), 설정 man/duo_env.sh, 시안 preview_v3/kay_vs_bigman_yuki_stills.jpg, 영상은 승인 대기
 - 2026-12-05 케이 릴스: 사용자 수정 — 유키는 남자가 아니라 케이 뒤에 숨는다(yuki 자리 0.02,0.38 yaw 84), 남자 바지 얼룩무늬(CAMO 기본 1). 시안 preview_v3/kay_vs_bigman_yuki_stills.jpg 갱신, 영상 승인 대기
+- 2026-12-05 케이 릴스: 케이 대 남자(유키는 케이 뒤) 17초 preview_v3/kay_vs_bigman_17s_multicam.mp4: 카메라 23대 26컷·줌(DUO_MULTI=1), 실제 녹음 소리(sfx4.py, 긴장 음악). 만들기: . man/duo_env.sh → reel2_frames.py duo17(DUO=1 DUO_OFF=preview_v3/duo17_man_off.json) → run.py($RUNENV) → sfx4.py
