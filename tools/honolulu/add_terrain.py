@@ -50,7 +50,7 @@ edge=np.minimum.reduce([GX-X0,X0+(nx-1)*STEP-GX,GZ-Z0,Z0+(nz-1)*STEP-GZ]);fade=n
 cx,cz=P(-157.8045,21.2648);rr=np.hypot(GX-cx,GZ-cz);core=np.clip((1500-rr)/300,0,1)   # 분화구 중심에서 1200m까지 그대로(레아히 봉이 약 910m), 1500m에서 0(시내 쪽 나무·건물 자국 지우기: GLO-30은 나무 높이도 들어 있음)
 raw=np.maximum(h-5,0)*SCALE*fade*core
 def cell(x,z): return min(max(int(round((z-Z0)/STEP)),0),nz-1),min(max(int(round((x-X0)/STEP)),0),nx-1)
-HILL=os.environ.get('HILLB','1')=='1'   # 비탈 위 외딴 건물(차도에서 120m 넘게, 그 자리 언덕 60m 넘게): 둘레를 깎지 않고 지도에서 뺀다(언덕에 묻히므로). 0이면 예전처럼 둘레를 깎음
+HILL=os.environ.get('HILLB','0')=='1'   # 비탈 위 외딴 건물(차도에서 120m 넘게, 그 자리 언덕 60m 넘게): 둘레를 깎지 않고 지도에서 뺀다(언덕에 묻히므로). 기본 0 = 예전처럼 둘레를 깎음(사용자 선택 전)
 def hillside(p):
     cx,cz=p.mean(0);j,i=cell(cx,cz);return HILL and raw[j,i]>60 and droad[j,i]>120
 gone=0

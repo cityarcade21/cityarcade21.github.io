@@ -32,4 +32,4 @@
 - extras.js craterBuild(로포텐 terrainBuild 방식, 자체 공기 원근, 카메라 far 6000), 확인용 CITY_X.hAt(x,z). 출처 표시 city.js credit에 Copernicus 추가
 - 확인 화면 docs/mockups/honolulu_crater_applied.png(Monsarrat Ave 게임 화면), honolulu_crater_street.png. 전체 시험 11곳 OK
 - 0.180 배포, 실제 주소에서 언덕 보임 확인(docs/mockups/honolulu_crater_live.png). 아직: 휴대폰 성능 확인
-- 다듬기 시안 docs/mockups/honolulu_crater_tune.html(봉우리 ①~③, 남쪽 비탈 ①~③). 남쪽 비탈 벽은 비탈 중턱 외딴 건물 둘레를 깎아 생긴 구덩이(71도). 도구 옵션 SMOOTH·SLOPE·HILLB(기본 1 = 외딴 건물 10채 뺌, 아직 map.js엔 안 돌림). 사용자 선택 기다림
+- 다듬기 시안 docs/mockups/honolulu_crater_tune.html(봉우리 ①~③, 남쪽 비탈 ①~③). 남쪽 비탈 벽은 비탈 중턱 외딴 건물 둘레를 깎아 생긴 구덩이(71도). 도구 옵션 SMOOTH·SLOPE·HILLB(1이면 외딴 건물 10채 뺌, 기본 0). 사용자 선택 기다림
