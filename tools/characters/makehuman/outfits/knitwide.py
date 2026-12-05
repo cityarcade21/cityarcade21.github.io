@@ -7,7 +7,7 @@ import json, os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from garment import (Body, hull_radius, smooth_rows, grid_mesh, hide_faces, runs, mesh_json, torso_tube, sleeve,
-                     near_weights, combine, shoulder_section)
+                     near_weights, combine, shoulder_section, vnormals)
 
 SRC, DST = sys.argv[1], sys.argv[2]
 E = lambda k, d: float(os.environ.get(k, d))
@@ -63,6 +63,76 @@ for r_ in range(R_):
         a_ *= np.clip((E('NXL', 1.35) - abs(X[r_, c_, 0])) / 0.3, 0, 1)   # 어깨 바깥(소매와 만나는 곳)은 그대로 둬서 살이 안 보이게
         d_ = np.array([X[r_, c_, 0], X[r_, c_, 2] - z_]); r0 = np.hypot(*d_)
         if r0 > rt: k_ = ((1 - a_) * r0 + a_ * rt) / r0; X[r_, c_, 0] = d_[0] * k_; X[r_, c_, 2] = z_ + d_[1] * k_
+# 가슴 윤곽(2026-12-05 사용자): 앞판 가슴 높이는 볼록 껍질(가슴 사이를 다리처럼 건넘) 대신 그 방향 단면 점의 가장 먼 거리를 따라
+# 두 가슴 사이로 천이 파고들고 가슴 아래도 들어가게
+def sec_segments(y):
+    """높이 y에서 몸통(팔·머리 뺌) 삼각형이 잘린 선분들 (n,2,2) [x,z]"""
+    Fm = B.F[~(B.isarm | B.ishead)[B.F].any(1)]
+    Y = B.P[Fm, 1]; Fm = Fm[(Y.min(1) < y) & (Y.max(1) > y)]
+    segs = []
+    for f in Fm:
+        pts = []
+        for a, b in ((0, 1), (1, 2), (2, 0)):
+            pa, pb = B.P[f[a]], B.P[f[b]]
+            if (pa[1] - y) * (pb[1] - y) < 0:
+                t = (y - pa[1]) / (pb[1] - pa[1]); q = pa + (pb - pa) * t; pts.append([q[0], q[2]])
+        if len(pts) == 2: segs.append(pts)
+    return np.array(segs)
+
+def ray_far(segs, c, d):
+    """점 c에서 방향 d로 쏜 선이 선분들과 만나는 가장 먼 거리(없으면 0)"""
+    A = segs[:, 0]; Bv = segs[:, 1] - segs[:, 0]
+    den = d[0] * Bv[:, 1] - d[1] * Bv[:, 0]; ok = np.abs(den) > 1e-12
+    w = A - c; t = (w[:, 0] * Bv[:, 1] - w[:, 1] * Bv[:, 0]) / np.where(ok, den, 1); u = (w[:, 0] * d[1] - w[:, 1] * d[0]) / np.where(ok, den, 1)
+    hit = ok & (t > 0) & (u >= 0) & (u <= 1)
+    return t[hit].max() if hit.any() else 0.0
+
+# 가슴 윤곽(2026-12-05 사용자): 앞판 가슴 높이는 볼록 껍질(가슴 사이를 다리처럼 건넘) 대신 몸 겉면을 따라
+# 두 가슴 사이로 천이 파고들고 가슴 아래도 들어가게. 몸 겉면은 그 높이 단면 선분과 정확히 만나는 곳
+# 가슴 모으기(2026-12-05 사용자: "가슴을 안쪽으로 모아 윤곽이 보이게"): 옷 파일로는 몸을 못 바꾸므로
+# 가슴 둘레 살을 복사해 안쪽·위로 모은 "살 조각"(skin: true, body.jpg)을 옷에 넣고 원래 살은 숨긴다. 가장자리는 안 움직여 이음매 없음
+P_ORIG = B.P.copy(); PUSH = (not CROP) and E('PUSH', 1) > 0
+fpush = np.zeros(len(B.P))
+if PUSH:
+    ap = B.P[(np.abs(B.P[:, 0]) < 1.6) & (B.P[:, 1] > 3.3) & (B.P[:, 1] < 5.0) & ~B.isarm]
+    ap = ap[np.argmax(ap[:, 2])]; BX, BYc = abs(ap[0]), ap[1]
+    RB = E('RB', 1.05); PX, PY, PZ = E('PX', 0.28), E('PY', 0.2), E('PZ', 0.08)
+    Pd = B.P.copy(); okv = ~B.isarm & ~B.ishead & (B.P[:, 2] > 0.3)
+    for sg in (1, -1):
+        own = okv & (B.P[:, 0] * sg > -0.02)
+        d = np.hypot((B.P[:, 0] - sg * BX), (B.P[:, 1] - BYc) * 1.1) / RB
+        f = np.clip(1 - d, 0, 1); f = f * f * (3 - 2 * f) * own
+        Pd[:, 0] -= sg * PX * f; Pd[:, 1] += PY * f; Pd[:, 2] += PZ * f
+        fpush = np.maximum(fpush, f)
+    B.P = Pd                                   # 아래 니트 가슴 윤곽 계산은 모은 가슴 기준
+BUSTV = np.zeros(len(B.P), bool)
+if not CROP and E('BUST', 1) > 0:
+    BY0, BY1, BPH = E('BY0', 3.3), E('BY1', 5.0), E('BPH', 1.1)
+    RADM = np.zeros((R_, C_)); WM = np.zeros((R_, C_)); ZM = np.zeros((R_, C_))
+    cache = {}
+    for r_ in range(R_):
+        for c_ in range(C_):
+            y_ = X[r_, c_, 1]; ph_ = T['phi'][c_]
+            w = np.clip((y_ - BY0) / 0.35, 0, 1) * np.clip((BY1 - y_) / 0.35, 0, 1) * np.clip((BPH - ph_) / 0.3, 0, 1)
+            if w <= 0: continue
+            ky = round(y_, 2)
+            if ky not in cache: cache[ky] = sec_segments(ky)
+            z_ = np.interp(y_, T['ys'], T['cz']); th_ = T['th'][c_]
+            rf = ray_far(cache[ky], np.array([0, z_]), np.array([np.sin(th_), np.cos(th_)]))
+            if rf <= 0: continue
+            RADM[r_, c_] = rf + E('BOFF', 0.07); WM[r_, c_] = w; ZM[r_, c_] = z_
+    for _ in range(int(E('BSM', 2))):   # 위아래·둘레로 살짝 고르게(살 안으로는 안 들어가게 원래 값 아래로는 내리지 않음)
+        m_ = WM > 0; S_ = RADM.copy()
+        S_[1:-1, 1:-1] = 0.4 * RADM[1:-1, 1:-1] + 0.15 * (RADM[2:, 1:-1] + RADM[:-2, 1:-1] + RADM[1:-1, 2:] + RADM[1:-1, :-2])
+        full = m_.copy(); full[1:-1, 1:-1] &= m_[2:, 1:-1] & m_[:-2, 1:-1] & m_[1:-1, 2:] & m_[1:-1, :-2]
+        RADM = np.where(full, np.maximum(S_, RADM - 0.015), RADM)
+    for r_ in range(R_):
+        for c_ in range(C_):
+            if WM[r_, c_] <= 0: continue
+            d_ = np.array([X[r_, c_, 0], X[r_, c_, 2] - ZM[r_, c_]]); r0 = np.hypot(*d_)
+            if RADM[r_, c_] < r0 or PUSH:
+                k_ = ((1 - WM[r_, c_]) * r0 + WM[r_, c_] * RADM[r_, c_]) / r0; X[r_, c_, 0] = d_[0] * k_; X[r_, c_, 2] = ZM[r_, c_] + d_[1] * k_
+B.P = P_ORIG
 U = np.tile(np.arange(C_) / C_, (R_, 1)); V = 0.02 + 0.28 * T['s'][:, None] * np.ones((1, C_))
 p0, u0, f0 = grid_mesh(X, U, V)
 parts = [(p0, u0, f0, np.ones(len(p0)))]
@@ -128,5 +198,24 @@ hid |= set(np.nonzero((pit | arm_in | leg_in)[B.F].all(1))[0].tolist())
 hid = sorted(hid)
 print('knitwide verts', len(pos), 'tris', len(F), 'hidden body faces', len(hid))
 mesh = mesh_json('knitwide', pos, uv, F, W, B.NB, 'knitwide_01.jpg', {'double': True, 'rough': 0.9}, nsmooth=3)
-json.dump({'shape': 'knitwide', 'meshes': [mesh], 'hide': runs(hid)}, open(DST, 'w'), separators=(',', ':'))
+meshes = [mesh]
+if PUSH:
+    hs = set(hid)
+    cand = [i for i in np.nonzero((fpush[B.F] > 1e-4).any(1))[0] if i not in hs]
+    cc_ = Pd[B.F[cand]].mean(1); zc_ = np.interp(cc_[:, 1], T['ys'], T['cz'])
+    pc_ = np.abs(np.arctan2(cc_[:, 0], cc_[:, 2] - zc_)); yt_ = np.array([ytop(p_) for p_ in pc_])
+    under = cc_[:, 1] < yt_ - E('PUND', 0.2)                      # 목선 아래(니트 속): 살 조각에 넣지 않고 숨김
+    pf = [i for i, u_ in zip(cand, under) if not u_]; hs |= {i for i, u_ in zip(cand, under) if u_}   # 보이는 움직인 살만
+    vv = np.unique(B.F[pf]); remap = -np.ones(len(B.P), int); remap[vv] = np.arange(len(vv))
+    bm = B.mesh; I4 = np.array(bm['skinIndex']).reshape(-1, 4); W4 = np.array(bm['skinWeight']).reshape(-1, 4)
+    # 빛 방향: 움직인 몸 전체로 다시 재고, 가장자리(안 움직인 점)는 원래 몸 값
+    Nd = vnormals(Pd, B.F); N0 = np.array(bm['n']).reshape(-1, 3) if 'n' in bm else B.N
+    a = np.clip(fpush * 8, 0, 1)[:, None]; Nn = (1 - a) * N0 + a * Nd; Nn /= np.linalg.norm(Nn, axis=1)[:, None]
+    meshes.append({'name': 'knitwide_skin', 'skin': True, 'tex': bm['tex'], 'order': 0,
+                   'pos': np.round(Pd[vv], 4).ravel().tolist(), 'uv': np.array(bm['uv']).reshape(-1, 2)[vv].ravel().tolist(),
+                   'idx': remap[B.F[pf]].ravel().tolist(), 'skinIndex': I4[vv].ravel().tolist(), 'skinWeight': W4[vv].ravel().tolist(),
+                   'n': np.round(Nn[vv], 2).ravel().tolist()})
+    hid = sorted(hs | set(pf))
+    print('push-up skin patch verts', len(vv), 'tris', len(pf))
+json.dump({'shape': 'knitwide', 'meshes': meshes, 'hide': runs(hid)}, open(DST, 'w'), separators=(',', ':'))
 print('size', os.path.getsize(DST))

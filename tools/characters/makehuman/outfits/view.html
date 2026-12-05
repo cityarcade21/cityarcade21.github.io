@@ -19,7 +19,7 @@ const W=+Q.get('w')||390,H=+Q.get('h')||744;
  // 옷마다 가릴 몸 면 지우기
  if(O&&O.hide){const b=M.meshes.find(m=>m.name=='body');const kill=new Uint8Array(b.idx.length/3);for(let i=0;i<O.hide.length;i+=2)for(let j=0;j<O.hide[i+1];j++)kill[O.hide[i]+j]=1;
   const ni=[];for(let f=0;f<kill.length;f++)if(!kill[f])ni.push(b.idx[3*f],b.idx[3*f+1],b.idx[3*f+2]);b.idx=ni}
- const list=M.meshes.map(m=>[m,dir]);if(O)for(const m of O.meshes){if(Q.get('tex'))m.tex=Q.get('tex');list.push([m,odir])}
+ const list=M.meshes.map(m=>[m,dir]);if(O)for(const m of O.meshes){if(Q.get('tex')&&!m.skin)m.tex=Q.get('tex');list.push([m,odir])}
  const g2=new T.Group();g2.scale.setScalar(0.1);g2.position.x=0.55;{let mn=1e9;for(const m of M.meshes)for(const p of m.pos)mn=Math.min(mn,p[1]);g2.position.y=-mn*0.1+0.01}sc.add(g2);
  const bones=[],BB={};for(const bd of M.bones){const bn=new T.Bone();bn.name=bd.name;const ph=bd.parent?M.bones.find(x=>x.name===bd.parent).head:[0,0,0];
   bn.position.set(bd.head[0]-ph[0],bd.head[1]-ph[1],bd.head[2]-ph[2]);if(bd.parent)BB[bd.parent].add(bn);else g2.add(bn);BB[bd.name]=bn;bones.push(bn)}
@@ -30,7 +30,7 @@ const W=+Q.get('w')||390,H=+Q.get('h')||744;
   const t=await new Promise((res,rej)=>{const x=L.load(d+m.tex,()=>res(x),undefined,rej)});t.encoding=T.sRGBEncoding;t.anisotropy=4;
   const mat=new T.MeshStandardMaterial({map:t,skinning:true,roughness:m.rough??(m.name=='eyes'?0.2:0.75),side:(m.alpha||m.double||['shorts','tee'].includes(m.name))?T.DoubleSide:T.FrontSide,transparent:!!m.alpha,alphaTest:m.alpha?0.35:0,depthWrite:!m.alpha||m.name=='hair'});
   if(m.name=='tee'){mat.emissive=new T.Color(0x3a3a3a);mat.emissiveMap=t;mat.roughness=0.95}
-  if(m.name=='body'){mat.roughness=0.52;mat.emissive=new T.Color(0x120503);mat.emissiveMap=t}
+  if(m.name=='body'||m.skin){mat.roughness=0.52;mat.emissive=new T.Color(0x120503);mat.emissiveMap=t}
   if(m.name=='body'&&Q.get('clay')){mat.map=null;mat.emissiveMap=null;mat.emissive=new T.Color(0x101010);mat.color=new T.Color(0x9a9aa2);mat.roughness=0.8}
   if(m.name=='earrings'){mat.metalness=0.4;mat.roughness=0.28;mat.emissive=new T.Color(0x2a1d05)}
   if(m.emit){mat.emissive=new T.Color(m.emit);mat.emissiveMap=t}
