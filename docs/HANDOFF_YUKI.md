@@ -200,3 +200,11 @@
 - bustshape.py에 `WIDTH`(밑넓이 배율: 꼭대기 중심으로 좌우 WIDTH배, 위아래 (1+WIDTH)/2배) 추가. 값: A `BUST=0.9` + `WIDTH=0.8` / B `BUST=1.0` + `WIDTH=0.72`, 둘 다 `UP=0.115` → `IN=0.1 NARROW=0 UNDER=0.5 SMOOTH=2` → 머리 102%
 - 모델 `draft/p30a.json` · `draft/p30b.json`. 시안 `docs/mockups/yuki_ref36.html/png`, 사진 `docs/mockups/yuki/bust/va_*·vb_*`
 - 사용자에게 물은 것(답 기다림): 1 A / 2 B / 3 밑넓이 더 좁게 / 4 깊이 더(110%) / 5 가운데로 더 모으기 / 6 35차로. 고르지 않은 것은 하지 않는다. 시안 모델은 고를 때까지 p28a
+
+## 37차 시안: 밑넓이 줄이기 3배 (2026-12-05, 유키3 세션)
+
+- 사용자 "깊이는 살리고 밑넓이를 줄여 좁고 봉긋하게 x 3". 36차 A(WIDTH 0.8)의 줄인 양 20%를 3배로 읽음 → `WIDTH=0.4`, 깊이 `BUST=1.0`. 비교용 2배 `WIDTH=0.6`. 나머지는 36차와 같음
+- 모델 `draft/p31a.json`(3배) · `draft/p31b.json`(2배). 시안 `docs/mockups/yuki_ref37.html/png`, 사진 `docs/mockups/yuki/bust/wa_*·wb_*`
+- 흠: 3배는 원뿔처럼 뾰족하고 둘레에 당겨진 골이 생김
+- 사용자에게 물은 것(답 기다림): 1 3배 / 2 2배 / 3 2.5배 / 4 3배에서 꼭대기 둥글게 / 5 36차 A로. 고르지 않은 것은 하지 않는다. 시안 모델은 고를 때까지 p28a
+- 가슴 후보 모델이 많아짐(p27a, p28a, p29a/b, p30a/b, p31a/b): 정해지면 나머지는 지울 것(물어보고)
