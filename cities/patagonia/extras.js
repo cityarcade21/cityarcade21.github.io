@@ -132,8 +132,9 @@ const W={gT:4,gLeft:0,gAmp:0,toastT:0,el:null};
 // 바람은 설정 단추(#b-set) 왼쪽의 작은 동그라미(화살표 = 바람 방향, 차 앞이 위 / 아래 숫자 km/h, 돌풍 땐 주황)
 function hud(){if(W.el)return W.el;const set=document.getElementById('b-set');if(!set)return null;
   const st=document.createElement('style');st.textContent=`#pgWind{position:fixed;z-index:6;width:40px;height:40px;border-radius:50%;background:var(--glass);border:1px solid rgba(157,220,255,.4);pointer-events:none;box-sizing:border-box}
-#pgWind svg{position:absolute;inset:3px;width:32px;height:32px}#pgWind i{position:absolute;left:-10px;right:-10px;top:41px;text-align:center;font:700 10px/1 var(--f-num);font-style:normal;color:#cfe9ff;text-shadow:0 1px 2px #000,0 0 4px #000}
-#pgWind.gust{border-color:#ff9a6a}#pgWind.gust i{color:#ff9a6a}#pgWind[hidden]{display:none}`;document.head.append(st);
+#pgWind svg{position:absolute;left:9px;top:3px;width:22px;height:22px}#pgWind i{position:absolute;left:0;right:0;bottom:4px;text-align:center;font:700 12px/1 var(--f-num);font-style:normal;color:#fff;text-shadow:0 1px 2px #000}
+#pgWind.gust{border-color:#ff9a6a}#pgWind.gust i{color:#ffb38a}#pgWind[hidden]{display:none}
+#fuelRing b{place-items:start center;padding-top:7px;font-size:14px}#fuelRing small{left:0;right:0;bottom:8px;font:700 9px/1 var(--f-num);letter-spacing:0;color:#fff;text-shadow:0 1px 2px #000}#fuelRing.low small{color:#ffb0a6}   /* 2026-12-05 사용자 요청: 글씨를 원 안 아래 흰 글씨로(파타고니아 페이지에만 적용) */`;document.head.append(st);
   const d=document.createElement('div');d.id='pgWind';
   d.innerHTML=`<svg viewBox="-16 -16 32 32"><g><path d="M0,-11 L6,3 L1.5,1 L1.5,11 L-1.5,11 L-1.5,1 L-6,3Z" fill="#cfe9ff"/></g></svg><i>--</i>`;
   document.body.append(d);W.el=d;W.arrow=d.querySelector('g');W.path=d.querySelector('path');W.txt=d.querySelector('i');W.posT=0;
