@@ -25,6 +25,8 @@ for _ in range(IT):
     ax = np.maximum(ax, ax + LAM * side * (avg - ax))
 WP[:, 0] = sg * ax
 print('hairfine: filled', int((ax - ax0 > 0.005).sum()), 'pts, max', round(float((ax - ax0).max()), 3))
+if os.environ.get('NOSUB') == '1':   # 게임용(2026-12-05): 면을 나누지 않고 메우기만. 4배로 나눈 머리를 decimate.py로 9분의 1로 줄이면 뒷머리 그림이 지그재그로 일그러진다
+    h['pos'] = WP[wid].tolist(); json.dump(M, open(DST, 'w')); print('hairfine: NOSUB'); sys.exit()
 # 2) 면 나누기
 N = np.zeros((nw, 3)); fn = np.cross(WP[WI[:, 1]] - WP[WI[:, 0]], WP[WI[:, 2]] - WP[WI[:, 0]])
 for j in range(3): np.add.at(N, WI[:, j], fn)
