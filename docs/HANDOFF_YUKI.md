@@ -160,3 +160,12 @@
 - headnarrow.py에 `KY`(높이 배율, 기본 1) 추가. `K=1.02 KY=1.02 python3 headnarrow.py draft/p25a.json draft/p26a.json`(목 y 5.55 기준). 지금까지 누적: 지름 0.95×1.02, 높이는 두상 70%(headshort) 뒤 전체 1.02
 - **지금 시안 모델 `draft/p26a.json`**. 시안 `docs/mockups/yuki_ref31.html/png`, 사진 yuki/AI_*(전)·AJ_*(후)
 - 사용자에게 물은 것(답 기다림): 1 이대로 / 2 104%로 / 3 106%로 / 4 30차로 되돌리기 / 5 확정하고 게임용 모델. 고르지 않은 것은 하지 않는다
+
+## 32차 시안: 가슴 크기 90%·위로 5cm·가운데로 20% (2026-12-05, 유키3 세션)
+
+- 사용자 "가슴크기 90% 위로 5cm이동 가운데로 20%모음". 처음 위치(29차 p24a) 기준 합계로 해석해 p24a에서 다시 만듦(지금 위치 기준인지는 사용자에게 물음)
+- 만들기(makehuman 폴더에서): `BUST=0.9 BUTT=1 python3 size.py yuki/draft/p24a.json t.json` → `UP=0.572 IN=0.2 python3 yuki/bustpos.py t.json t.json`(5cm = 0.572: 단위 0.1m × 키 배율 0.874) → `K=1.02 KY=1.02 python3 yuki/headnarrow.py t.json yuki/draft/p27a.json`
+- bustpos.py 올리기 방식을 바꿈: 앞으로 나온 점만 올리면 5cm에서 면이 접혀 선반처럼 꺾임 → 앞면 전체를 높이에 따라 매끈하게 밂(가슴 꼭대기 APEX 3.55에서 UP, 밑단 2.75·목둘레 5.1에서 0). 모으기(IN)는 예전처럼 나온 만큼
+- **지금 시안 모델 `draft/p27a.json`**. 시안 `docs/mockups/yuki_ref32.html/png`, 사진 yuki/AK_*(전)·AL_*(후)
+- 흠: 가슴이 겨드랑이 높이 가까이로 높고 위아래로 길쭉함
+- 사용자에게 물은 것(답 기다림): 1 이대로 / 2 위로 3cm쯤으로 낮추기 / 3 31차 위치로 / 4 지금 위치 기준으로 더(6.3cm·30%) / 5 확정하고 게임용 모델. 고르지 않은 것은 하지 않는다

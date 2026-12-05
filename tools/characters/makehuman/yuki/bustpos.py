@@ -5,7 +5,7 @@
 import json, os, sys
 import numpy as np
 E = lambda k, v: float(os.environ.get(k, v))
-UP, IN, RIB_Z, DEPTH = E('UP', 0.15), E('IN', 0.10), 1.18, E('DEPTH', 0.3)
+UP, IN, RIB_Z, DEPTH, APEX = E('UP', 0.15), E('IN', 0.10), 1.18, E('DEPTH', 0.3), E('APEX', 3.55)
 ARM = ('upperarm', 'lowerarm', 'hand', 'index', 'middle', 'pinky', 'ring', 'thumb')
 M = json.load(open(sys.argv[1])); arm = [i for i, b in enumerate(M['bones']) if b['name'].startswith(ARM)]
 def ss(a, b, x):
@@ -16,7 +16,9 @@ for m in M['meshes']:
     keep = 1 - np.clip(sum(SW[:, j] * np.isin(SI[:, j], arm) for j in range(SI.shape[1])), 0, 1)
     x, y, z = P[:, 0], P[:, 1], P[:, 2]
     w = ss(2.75, 3.0, y) * (1 - ss(4.7, 5.1, y)) * keep * ss(RIB_Z, RIB_Z + DEPTH, z)
-    P[:, 1] = y + UP * w; P[:, 0] = x * (1 - IN * w * ss(0.05, 0.3, np.abs(x)))
+    # 올리기는 앞면 전체를 높이에 따라 매끈하게 민다(가슴 꼭대기 높이 APEX에서 UP만큼, 밑단과 목둘레에서는 0). 처음에는 앞으로 나온 점만 올렸는데, 5cm를 올리자 면이 접혀 선반처럼 꺾였다
+    g = np.where(y < APEX, ss(2.75, APEX, y), 1 - ss(APEX, 5.1, y)) * ss(0.7, 1.15, z) * keep
+    P[:, 1] = y + UP * g; P[:, 0] = x * (1 - IN * w * ss(0.05, 0.3, np.abs(x)))
     m['pos'] = P.tolist(); m.pop('n', None)
     print('bustpos:', m['name'], 'moved', int((w > 0.05).sum()), 'apex z', round(float(z[w > 0].max()), 2) if (w > 0).any() else None)
 json.dump(M, open(sys.argv[2], 'w'), separators=(',', ':'))
