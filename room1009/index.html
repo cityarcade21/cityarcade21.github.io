@@ -282,7 +282,7 @@ async function loadKay(){
  const frame=now=>{if(!K.run)return;requestAnimationFrame(frame);if(now-last<16)return;last=now;const t=(now-t0)/1000;
   const br=Math.sin(t*1.7),sw=Math.sin(t*0.45),tk=K.talk>now?Math.sin(t*7)*1.2:0;
   setPose({legsIn:5,kneeR:12+sw*2,hipRoll:-5+sw*1.5,dx:-0.03,spine:[br*1.1,4+sw*2+(K.hy||0)*0.45,2],head:[4+tk+Math.sin(t*0.7)*1.5,8+Math.sin(t*0.37)*2+(K.hy||0),3+Math.sin(t*0.29)*2],
-   arms:{l:{raise:-32+br*0.8,fwd:6},r:{raise:-32+br*0.8,fwd:6}}});g2.position.x=0.55+(K.ox||0);g2.position.z=K.oz||0;if(K.reach>0&&K.grip)K.ik(K.grip.s,K.door.grip(K.grip.k),K.reach);g2.updateWorldMatrix(true,true);cam.position.set(0.55,K.cam.y,K.cam.d);cam.lookAt(0.55,K.cam.ly,0);r.render(sc,cam)};
+   arms:{l:{raise:-32+br*0.8,fwd:6,elbow:20},r:{raise:-32+br*0.8,fwd:6,elbow:20}}});g2.position.x=0.55+(K.ox||0);g2.position.z=K.oz||0;if(K.reach>0&&K.grip)K.ik(K.grip.s,K.door.grip(K.grip.k),K.reach);g2.updateWorldMatrix(true,true);cam.position.set(0.55,K.cam.y,K.cam.d);cam.lookAt(0.55,K.cam.ly,0);r.render(sc,cam)};
  K.draw=()=>{const was=K.run;K.run=true;last=0;frame(performance.now());K.run=was};   // 지금 바로 한 장 그리기(CSS 문을 3D 문으로 바꾸는 순간에 씀)
  K.start=()=>{if(K.run)return;K.run=true;requestAnimationFrame(frame)};K.stop=()=>{K.run=false};
  K.ok=true;if(/[?&]dbg/.test(location.search))window.K=K;
