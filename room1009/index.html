@@ -518,19 +518,22 @@ let taps=0,tapT=null;
 doorL.addEventListener('pointerdown',e=>{if(busy)return;ac();knockSnd(0);jolt(1);if(cooling)return;   // 기다리는 동안은 소리만 나고 아무도 안 나옴
  taps++;btn.classList.add('hide');clearTimeout(tapT);
  tapT=setTimeout(()=>{const n=taps;taps=0;if(n>=2)go();else btn.classList.remove('hide')},650)});
+let quietUntil=0;   // 없는 척·없음은 한동안 이어짐: 그동안은 아무리 두드려도 정말 아무 반응 없음(2026-12-05 사용자)
 const go=async()=>{
- if(busy)return;busy=true;ac();msg.style.opacity=0;corr.classList.remove('dark');$('light').classList.remove('off');
+ if(busy)return;busy=true;ac();msg.style.opacity=0;corr.classList.remove('dark');
  btn.classList.add('hide');hint.classList.add('hide');
  await wait(1400+Math.random()*1400);
+ const now=Date.now(),lt=$('light');
+ if(now<quietUntil){busy=false;return}
+ lt.classList.remove('off');   // 그사이 불을 다시 켰음
  const visits=LS.get('visits',0),fails=LS.get('fails',0);
- const open=visits==0||fails>=2||Math.random()<0.6;
+ const open=visits==0||(/[?&]dbg/.test(location.search)&&fails>=2)||Math.random()<0.6;   // 시험 도구(?dbg + r9_fails=2)만 꼭 열림. 실제로는 계속 안 열릴 수도 있음
  if(!open){LS.set('fails',fails+1);const away=Math.random()<0.3;
-  // 글 설명 없이 실제로 보여 줌(2026-12-05 사용자): 없는 척 = 안에서 발소리가 다가오다 멈추고 문틈 불이 꺼짐(또는 불만 꺼짐), 없음 = 아무 일 없음
-  const lt=$('light');
-  if(away){await wait(200)}
+  // 글 설명 없이 실제로 보여 줌: 없는 척 = 안에서 발소리가 다가오다 멈추고 문틈 불이 꺼짐(또는 불만 꺼짐), 없음 = 아무 일 없음. 기다리라는 표시도 없음
+  if(away)quietUntil=now+R(30,120)*1000;
   else{if(Math.random()<.65){await steps(4+Math.floor(Math.random()*3));await wait(R(500,900))}else await wait(R(300,700));
-   flick();lt.classList.add('off')}
-  await cooldown(away?15:10);busy=false;return}
+   flick();lt.classList.add('off');quietUntil=Date.now()+R(15,60)*1000}
+  busy=false;return}
  LS.set('fails',0);LS.set('visits',visits+1);
  const wearP=(K.ok&&K.wear)?K.wear(K.nextOutfit()):null;
  const kind=roll(),pk=()=>{let t=pick(kind,LINES[kind]);for(let n=0;kind=='spin'&&/New dress/.test(t)&&n<4;n++)t=pick(kind,LINES[kind]);return t},   // 새 드레스 자랑은 안 맞으니 뺌
