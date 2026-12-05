@@ -85,3 +85,13 @@
 - 시안 `docs/mockups/yuki_ref22.html/png`, 사진 yuki/Xa_*.jpg · Xb_*.jpg
 - 사용자에게 물은 것(답 기다림): 1 A로 / 2 B로 / 3 A와 B 중간 길이 / 4 뒤통수 끝선 둥글게 / 5 머리색 밝은 갈색 / 6 4·5 전부. 고르지 않은 것은 하지 않는다
 - eartuck.py·eartuft.py·p16.json·p17.json은 남겨 둠(귀 보이는 쪽으로 돌아갈 때 씀)
+
+## 23차 시안: 입술 (2026-12-05, 유키3 세션)
+
+- 사용자가 입술 참고 사진(도톰하고 입술산이 또렷한 차분한 장밋빛, 가장자리 부드럽고 촉촉함)을 보내며 "입술 적용". 22차 A·B 질문에는 답하지 않아 머리는 미정(시안은 A 머리로 찍음)
+- 모양: 얼굴 값 덧쓰기(eyes10.py 11의 값에 더함) `mouth-upperlip-volume-decr 0, lowerlip-volume-decr 0, upperlip-volume-incr 0.25, lowerlip-volume-incr 0.45, cupidsbow-incr 0.5, scale-vert-decr 0`(가로 줄임 0.4는 그대로) → make_yuki.sh로 처음부터 조립(SHAPE=round). face14.env는 고치지 않았다(확정되면 옮길 것)
+- 색: `lips_y.py`(새 파일) `python3 lips_y.py <조립 폴더>/out/skin.jpg draft/skin_y2.jpg`. 목표 색 LIP_COL 190,112,120. 피부 그림에서 얼굴은 오른쪽에 90도 돌아가 있고 입술은 1024 기준 x 918~946, y 515~544로 아주 작다
+- 모델 `draft/p19a.json`(22차 A 머리 + 새 입술, 피부 그림 skin_y2.jpg). 조립 직후 모델은 저장소에 안 넣음(위 값으로 다시 만들 수 있음)
+- 시안 `docs/mockups/yuki_ref23.html/png`, 사진 yuki/Y_*.jpg, 입술 확대 Xa_lip.jpg(전)·Y_lip.jpg(후). 입술 확대 구도: `d 0.5 ty 1.385`를 720×1080으로 찍어 (110,240,610,600)으로 자름
+- 흠: 윤기·입술 주름 없음, 입술 사이로 이가 흰 줄로 비침(전부터), 색이 사진보다 분홍
+- 사용자에게 물은 것(답 기다림): 1 이 입술로 / 2 더 도톰하게 / 3 덜 도톰하게 / 4 색 더 진하게 / 5 이 비침 고치기 / 6 예전 입술로 / 머리: 7 A / 8 B / 9 4·5 전부. 고르지 않은 것은 하지 않는다
