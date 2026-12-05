@@ -21,6 +21,11 @@ for m in O['meshes']:
         N = [nn[i:i + 3] for i in range(0, len(nn), 3)] if isinstance(nn[0], (int, float)) else nn
         P2 = [[p[k] + off * n[k] for k in range(3)] for p, n in zip(P, N)]
         m['pos'] = [c for p in P2 for c in p] if flat else P2
+    ln = float(os.environ.get('HOOD_LEN', '0'))   # 밑단을 아래로 늘림(모델 단위, 0.3 = 3cm): 아래 30% 구간을 밑단으로 갈수록 더 내림(2026-12-05 사용자: 조금 더 길게)
+    if ln:
+        pos = m['pos']; flat = isinstance(pos[0], (int, float)); ys = pos[1::3] if flat else [q[1] for q in pos]; y1 = min(ys); y0 = y1 + 0.3 * (max(ys) - y1)
+        if flat: m['pos'] = [c - ln * (y0 - c) / (y0 - y1) if i % 3 == 1 and c < y0 else c for i, c in enumerate(pos)]
+        else: m['pos'] = [[q[0], q[1] - ln * (y0 - q[1]) / (y0 - y1) if q[1] < y0 else q[1], q[2]] for q in pos]
     m['skinIndex'] = [mp[i] if w > 0 else 0 for i, w in zip(m['skinIndex'], m['skinWeight'])]; M['meshes'].append(m)
     shutil.copy(tex, os.path.join(dst, m['tex']))
 st = os.environ.get('SHORTS_RGB')
