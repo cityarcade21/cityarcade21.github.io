@@ -315,6 +315,9 @@ MODE = os.environ.get('PUSHMODE', 'morph')   # morph: 몸 점을 옮기는 값(R
 if PUSH and MODE == 'morph':
     bm = B.mesh; Nd = vnormals(Pd, B.F); N0 = np.array(bm['n']).reshape(-1, 3) if 'n' in bm else B.N
     a = np.clip(fpush * 8, 0, 1)[:, None]; Nn = (1 - a) * N0 + a * Nd; Nn /= np.linalg.norm(Nn, axis=1)[:, None]
+    am = (np.clip(1 - np.abs(Pd[:, 0]) / E('MNX', 0.18), 0, 1) * (fpush > 1e-4))[:, None]   # 가운데 맞닿은 살 면은 빛 방향을 앞쪽으로(옆을 향해 밝은 삼각형이 생기지 않게)
+    tgt_ = np.stack([np.sign(Pd[:, 0]) * E('MNT', 0.45), np.full(len(Pd), 0.15), np.ones(len(Pd))], 1)   # 양쪽을 살짝 반대로 기울여 골 선은 남김
+    Nn = (1 - am) * Nn + am * tgt_; Nn /= np.linalg.norm(Nn, axis=1)[:, None]
     mv = np.nonzero(fpush > 1e-4)[0]; dd = Pd[mv] - P_ORIG[mv]
     extra_out['morph'] = np.round(np.concatenate([mv[:, None], dd, Nn[mv]], 1), 4).ravel().tolist()
     extra_out['morph'] = [int(x) if k % 7 == 0 else x for k, x in enumerate(extra_out['morph'])]
