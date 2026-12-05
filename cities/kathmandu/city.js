@@ -35,7 +35,7 @@ window.CITY={
                 'ROOFTOP CAFE','टेलर','क्लिनिक','थाङ्का','पुस्तक पसल','भाषा कक्षा','MASSAGE','ट्राभल्स','TRAVEL & TOURS','लज']
   },
   // 시작 자리: 왕궁 거리(두르바르 마르그) 남쪽, 북쪽을 보면 히말라야(시안 ②). 시험용 주소 ?at=경도,위도
-  start:{lon:85.3170,lat:27.7085,street:'Durbar Marg'},
+  start:{lon:85.3170,lat:27.7085,street:'Durbar Marg',face:{lon:85.3170,lat:27.80}},   // face: 북쪽 멀리(히말라야 쪽)를 보고 출발. 엔진 기본은 남쪽이라 예전엔 산을 등지고 시작했다(2026-12-05)
   titleCam:[85.3100,27.7060],
   landmarks:[   // 미니맵·안내 이름은 영어(간판만 네팔 글자). 사원 모양은 extras.js가 OSM 사원 자리에 세운다
     {n:'BASANTAPUR SQUARE',lon:85.3070,lat:27.7044,big:1},
