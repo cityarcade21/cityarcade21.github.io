@@ -62,6 +62,7 @@
 - ⑥ hoodie: 사용자 승인(2026-12-05). 엉덩이 겨우 덮는 길이, 하의 없음, 몸에 붙는 핏. 가슴 아래 물결은 고정 축 기준 볼록 껍질로 폄(hoodie.py)
 - ⑦ cocktail: 사용자 승인(2026-12-05). 처음 안(가는 끈·V목선·무릎 위 A라인)에서 사용자 요청으로 끈 없음, 일자 가슴선을 높여 가슴을 많이 덮게, 덜 퍼지는 A라인, 후드티만큼 짧게. 허리 이음선이 슬립과 구분점. cocktail.py의 NK 2~5(넓은 끈 스퀘어넥·보트넥·라운드넥·하이넥, 민소매 팔 구멍 / SLEEVE=1이면 캡 소매)는 비교 시안용으로 남김(kay_outfit_cocktail_cover5.jpg, _nosleeve.jpg). 짧은 치마는 앞으로 나온 허벅지가 밑단을 뚫어서 밑단이 허벅지를 더 따르게(HFY·HFD·PELM)
 - 남은 모양: ⑧ 블라우스+스커트 ⑨ 크롭 니트+와이드 팬츠. 그다음 모양마다 색·무늬 10가지(시안 먼저)
+- 옷 규칙 변경(2026-12-05, Room1009 세션이 알려 옴, 사용자 결정): 들어올 때 "차려입은 옷" 한 벌(밤 11시~새벽 5시엔 "편한 옷"), 문 3~4번째에 한 번만 편한 옷으로 갈아입음. 편한 옷 = pajama_01, hoodie_01, tee_01, robe_01, 나머지는 차려입은 옷. **새 옷이 편한 옷이면 list.json 항목에 `"comfy": true`를 넣을 것**(없으면 차려입은 옷). "New dress" 대사는 이제 안 나옴
 - 진행 방식(사용자 선택): 모양마다 Room1009 화면 합성 사진(포즈 1, 앞·옆·뒤 전신)을 보여 주고 승인받기
 - 작업 준비(새 컨테이너): `pip install scipy` → 작업 폴더(예: 스크래치/ow)에 `room1009/outfits/*`(base.json과 그림)와 `lib/three.min.js`, `tools/characters/makehuman/outfits/view.html`을 복사 → 그 폴더에서 `python3 -m http.server 8822 --bind 127.0.0.1`(백그라운드, 시간 한도 길게) → 옷 스크립트 `python3 <옷>.py <폴더>/base.json <폴더>/<옷>.json`, 그림 `python3 tex_*.py <폴더>/<옷>_01.jpg '#색'` → playwright로 `http://127.0.0.1:8822/view.html?w=390&h=744&base=base.json&outfit=<옷>.json&cam=room|full|side|back&t=2` 찍기(deviceScaleFactor 1, 보여 줄 것만 2). 합성 틀은 `comp_*.html`(k_room/full/side/back.png를 같은 폴더에)
 - 기본 몸을 다시 만들 일은 없음(room1009/outfits/base.json 그대로 쓸 것. hide 번호가 이 몸의 삼각형 번호라 몸을 바꾸면 모든 옷을 다시 만들어야 함)
