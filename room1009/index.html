@@ -413,16 +413,21 @@ const ELEG=[null,
  {ms:2700,toe:8,sk:16,hand:'hairR'},                      // 4 머리를 쓸어 넘기며 S자로
  {ms:2500,toe:7,arm:10,sk:6,ez:E.out,end:1}];              // 5 부드럽게 돌고 한 발 끝을 앞으로 뻗어 멈춤
 async function turnElegant(from,to,o){if(!K.g)return;const dir=Math.sign(to-from)||1,ez=o.ez||E.io,TAU=to-from,DG2=180/Math.PI,st={u:0};
- const rot=u=>from+TAU*ez(u);
- const L=lay({w:1,pose:(P,w)=>{const u=st.u,b=Math.sin(Math.PI*u),v=Math.min(1.6,Math.abs(rot(Math.min(1,u+.01))-rot(Math.max(0,u-.01)))/.02/Math.abs(TAU));
-   const up=sstep(u/.15)*sstep((1-u)/.15);
-   mixP(P,{legsIn:7,knee:(o.plie||0)*Math.sin(Math.PI*Math.min(1,u*1.6)),kneeL:0,kneeR:2,dx:0,hipRoll:0,leg:{l:{pt:-(o.toe||0)*up},r:{pt:-(o.toe||0)*up}},
+ // 발은 모은 채 제자리에서 잔걸음(n번): 딛은 발은 바닥에 두고 다른 발만 뒤꿈치를 들어 따라옴. 몸은 좌우로 흔들지 않음. 마지막 한 걸음은 발만 모음
+ const n=o.n||Math.max(2,Math.round(6*Math.abs(TAU)/(2*Math.PI))),N=n+1,f0=dir>0?'l':'r',kn=o.kn==null?9:o.kn,ht=o.ht==null?13:o.ht;let lastK=-1;
+ const rot=u=>from+TAU*ez(Math.min(1,u*N/n));
+ const L=lay({w:1,pose:(P,w)=>{const u=st.u,ur=Math.min(1,u*N/n),b=Math.sin(Math.PI*ur),v=Math.min(1.6,Math.abs(rot(Math.min(1,u+.01))-rot(Math.max(0,u-.01)))/.02/Math.abs(TAU));
+   const up=sstep(u/.15)*sstep((1-u)/.15),k=Math.min(N-1,Math.floor(u*N)),f=u*N-k,s=Math.sin(Math.PI*f);
+   if(k!=lastK){lastK=k;if(K.onStep)K.onStep(k)}
+   const li=(k%2==0)?f0:(f0=='l'?'r':'l'),sl=li=='l'?'r':'l',r0=rot(k/N),rp=k>0?rot((k-1)/N):r0,yS=-(rot(u)-r0)*DG2,yM=-(r0-rp)*DG2*(1-E.io(f));
+   const LK=li=='l'?'kneeL':'kneeR',SK=li=='l'?'kneeR':'kneeL',toe=(o.toe||0)*up,pl=(o.plie||0)*Math.sin(Math.PI*Math.min(1,ur*1.6));
+   mixP(P,{legsIn:7,knee:pl,[SK]:1,[LK]:1+kn*s,dx:0,hipRoll:0,leg:{[li]:{yaw:yM,hip:1.5*s,pt:-ht*s-toe},[sl]:{yaw:yS,pt:-toe}},
     arms:{l:{raise:-32+(o.arm||0)*b+v*3,fwd:6+(o.arm||0)*.4*b},r:{raise:-32+(o.arm||0)*b+v*3,fwd:6+(o.arm||0)*.4*b}}},w);
+   if(s>.3)P.lift=li;
    let hy=dir*v*(o.sk||0)*.8;if(o.lag){const a=(rot(u)-from)*DG2;hy=a<200?-a*.55:-(360-a)*.55*(a<330?1:0)}
-   addP(P,{spine:[0,dir*v*(o.sk||0),0],hipTwist:-dir*v*(o.sk||0)*.4,head:[-2*b,hy,(o.sk||0)*.3*b]},w);
-   if(o.bobY)0}});
+   addP(P,{spine:[0,dir*v*(o.sk||0),0],hipTwist:-dir*v*(o.sk||0)*.4,head:[-2*b,hy,(o.sk||0)*.3*b]},w)}});
  const H=o.hand?hold(o.hand):null;if(H)fin(H,500);
- await anim(o.ms,t=>t,u=>{st.u=u;K.g.rotation.y=rot(u)});K.g.rotation.y=to;
+ await anim(o.ms*N/n,t=>t,u=>{st.u=u;K.g.rotation.y=rot(u)});K.g.rotation.y=to;
  if(o.end){const E2=lay({pose:(P,w)=>mixP(P,{dx:-.03,kneeL:0,kneeR:6,leg:{r:{hip:12,pt:-25,yaw:-10}},hipRoll:-4,head:[2,6,5],arms:{l:{raise:-26},r:{raise:-26}}},w)});await fin(E2,450);await wait(400);await fout(E2,400)}
  LAY.delete(L);if(H)await fout(H,350)}
 if(/[?&]dbg/.test(location.search))Object.assign(window,{STEPS,turnWalk,ac,ELEG,turnElegant});   // 시험용
