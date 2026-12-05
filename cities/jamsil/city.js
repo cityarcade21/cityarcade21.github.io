@@ -23,7 +23,7 @@ window.CITY={
     pick:['Picked up {cargo}','Park by the footbridge, walk it to {place}'],done:'Delivered to the castle',pay:1.3,extraT:40,noStar:true,   // 경찰 별 없음(2026-12-05 사용자 선택)
     
     to:()=>window.__castleJob&&window.__castleJob()}}},
-  places:['Gangnam Station','Hongdae','a Seongsu cafe','Itaewon','COEX','Olympic Park','Yeouido','Bukchon'],
+  places:['Jamsil Station','Seokchon Station','Songpa Station','Seokchon Lake','Songpa Naru Park','Seokchon-dong Tombs','Samjeondo Monument','Olympic Park'],   // 2026-12-05 잠실 이름으로(시안 ③-3)
   // 거리 모양(엔진 STY). 상점 이름은 32개, 게임 글자는 영어
   style:{
     lakeDrop:3,   // 석촌호수 호숫가 산책로를 위쪽 길보다 낮추는 깊이(m, 2026-12-05 사용자 선택 3m. 4~5로 바꾸면 계단 단 수·옹벽·물 높이가 따라 바뀐다. 0이면 평평)
@@ -56,6 +56,8 @@ window.CITY={
     {n:'JAMSIL STATION',lon:127.1000,lat:37.5133,big:1,mm:'잠실역'},
     {n:'SEOKCHON STATION',lon:127.1068,lat:37.5053,big:1,mm:'석촌역'},
     {n:'SONGPA NARU STATION',lon:127.1121,lat:37.5103,big:1,mm:'송파나루역'},
-    {n:'SEOKCHON GOBUN STATION',lon:127.0970,lat:37.5024,big:1,mm:'석촌고분역'}
+    {n:'SEOKCHON GOBUN STATION',lon:127.0970,lat:37.5024,big:1,mm:'석촌고분역'},
+    {n:'SEOKCHON-DONG TOMBS',lon:127.10218,lat:37.5033,big:1,mm:'석촌동 고분군'},   // 2026-12-05 명소(실제 유적, extras.js relics)
+    {n:'SAMJEONDO MONUMENT',lon:127.10166,lat:37.51057,big:1,mm:'삼전도비'}
   ]
 };
