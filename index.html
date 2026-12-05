@@ -3888,7 +3888,7 @@ function startMission(){
     const d=Math.hypot(x-act.x,z-act.z);
     m.x=x;m.z=z;m.time=Math.round(d/15+(walk?32:14)+(T.extraT||0));setMarkerColor(walk?0xff9a5c:0x3ff0ff);
     if(walk)marker.g.scale.set(.45,1,.45);
-    setCargo(true);if(m.base!=='ride'){stars=Math.min(5,stars+1);escapeT=0}   // 손님은 경찰 별 없음
+    setCargo(true);if(m.base!=='ride'&&!T.noStar){stars=Math.min(5,stars+1);escapeT=0}   // noStar: 경찰 별 없음(잠실 섬 배달)   // 손님은 경찰 별 없음
     
     {const T=mT(m);T.pick?toast(mfill(T.pick[0],m),mfill(T.pick[1]||'',m),sayOf(T.say,line(walk?'door':'cargo'))):toast('Cargo picked up',walk?`Walk it to the door at ${m.place}`:`${m.cargo} · the police picked it up on the radio`,line(walk?'door':'cargo'))}sfx('pick');
   }else if(m.base==='race'){

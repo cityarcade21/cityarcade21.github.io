@@ -161,7 +161,14 @@ CX.init=X=>{const THREE=X.THREE,L=(c,e)=>new THREE.MeshLambertMaterial({color:c,
   if(RAIL.length)X.scene.add(new THREE.Mesh(merge(THREE,RAIL),L(0x8a8f99,0x1a1c22)));
   // 길 위 초록 방향 표지판(2026-12-04 시안 seoul_direction_signs.html ① 한글+영어 승인): 큰 교차로 6곳 앞 약 90m. 그림 한 장 1024×512(판 12개, 256×170 칸)
   // [서 있는 곳 경위도, 향하는 교차로 경위도, 왼쪽 판, 오른쪽 판], 판 = [화살표(u 곧장·l 왼쪽·r 오른쪽), 한글, 영어, 한글2, 영어2]
-  const GAN=[];   // 잠실 방향 표지판은 아직 없음
+  // 잠실(2026-12-05 사용자 선택, 서울과 같은 모양): 석촌역 사거리(송파대로×백제고분로) 2곳, 잠실역 사거리(송파대로×올림픽로) 4곳. 서 있는 곳은 교차로 앞 90m(지도 길에서 계산)
+  const GAN=[
+    [[127.10651,37.50583],[127.10707,37.50520],['l','올림픽공원','Olympic Park','방이','Bangi'],['u','가락시장','Garak Market','성남','Seongnam']],
+    [[127.10762,37.50456],[127.10707,37.50520],['u','잠실','Jamsil','잠실대교','Jamsil Br.'],['r','올림픽공원','Olympic Park','방이','Bangi']],
+    [[127.10084,37.51261],[127.10028,37.51326],['l','종합운동장','Sports Complex','삼성','Samseong'],['u','잠실대교','Jamsil Br.','구의','Guui']],
+    [[127.09935,37.51309],[127.10028,37.51326],['u','올림픽공원','Olympic Park','천호','Cheonho'],['r','석촌호수','Seokchon Lake','가락시장','Garak Market']],
+    [[127.10121,37.51349],[127.10028,37.51326],['l','석촌호수','Seokchon Lake','가락시장','Garak Market'],['u','종합운동장','Sports Complex','삼성','Samseong']],
+    [[127.09973,37.51400],[127.10028,37.51326],['l','올림픽공원','Olympic Park','천호','Cheonho'],['u','석촌','Seokchon','가락시장','Garak Market']]];
   const [gc,gx]=X.cnv(1024,512),PW=5.4,PH=3.6,GS=[],GB=[],GP=[];
   GAN.forEach((G,gi)=>[G[2],G[3]].forEach((p,k)=>{const i=gi*2+k,ox=(i%4)*256,oy=Math.floor(i/4)*170,[ar,k1,e1,k2,e2]=p;
     gx.fillStyle='#e8f5ec';gx.fillRect(ox,oy,256,170);gx.fillStyle='#0e7a44';gx.fillRect(ox+4,oy+4,248,162);
@@ -188,11 +195,11 @@ CX.init=X=>{const THREE=X.THREE,L=(c,e)=>new THREE.MeshLambertMaterial({color:c,
   CX.carBoxes=[];window.__busStops=[];
   const CLR=[0xd8d2c8,0x2a2a32,0xb02a3a,0x24418f,0x1f6b4a,0xd08a1f,0x7a2a8a,0xe85fb5,0x8fd3ff,0xf4f1ea],PNT=[0x23283a,0x2c3a5a,0x1a1a20,0x5a4a3a,0x6a6a70],SKN=[0xf1c9a8,0xd9a07a,0xa8704a,0xe8b896];   // 엔진 행인 색(CLOTH·PANTS·SKIN)에서
   {const CM=window.CITY_MAP,NN=CM.nodes,nd=i=>[NN[2*i]/10,NN[2*i+1]/10],GS2=[];
-   CM.edges.forEach(e=>{if(!e[6]||CM.names[e[4]]!=='Gangnam-daero')return;const p=[nd(e[0])];for(let i=7;i<e.length;i+=2)p.push([e[i]/10,e[i+1]/10]);p.push(nd(e[1]));for(let i=0;i<p.length-1;i++)GS2.push([p[i],p[i+1]])});
+   CM.edges.forEach(e=>{if(!e[6]||CM.names[e[4]]!=='Songpa-daero')return;const p=[nd(e[0])];for(let i=7;i<e.length;i+=2)p.push([e[i]/10,e[i+1]/10]);p.push(nd(e[1]));for(let i=0;i<p.length-1;i++)GS2.push([p[i],p[i+1]])});
    const tanAt=(x,z)=>{let b=1e9,t=[0,-1];for(const [a,c] of GS2){const dx=c[0]-a[0],dz=c[1]-a[1],L=dx*dx+dz*dz||1,u=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/L)),d=Math.hypot(a[0]+dx*u-x,a[1]+dz*u-z);if(d<b){b=d;const l=Math.sqrt(L);t=dz>0?[-dx/l,-dz/l]:[dx/l,dz/l]}}return t};   // 북쪽(-z)을 향하게
    const across=(x,z,rx,rz)=>{const ext=sg=>{let last=0,off=0;for(let r=.5;r<=45;r+=.5){if(X.roadD(x+rx*r*sg,z+rz*r*sg)>0){last=r;off=0}else if((off+=.5)>14)break}return last};const R=ext(1),Lf=ext(-1);return [R,Lf]};
    const DEG={};CM.edges.forEach(e=>{DEG[e[0]]=(DEG[e[0]]||0)+1;DEG[e[1]]=(DEG[e[1]]||0)+1});const JN=Object.keys(DEG).filter(k=>DEG[k]>=3).map(k=>nd(+k));   // 갈림길(횡단보도가 생기는 곳)
-   const STOPS=[],IL=40,IW=3.5;
+   const STOPS=[[127.10707,37.50520],[127.10196,37.51122]],IL=40,IW=3.5;   // 잠실: 송파대로 중앙 버스정류장(석촌역 근처, 잠실로 사거리 근처). 자리는 아래에서 찾음
    const SLAB=[],CURB=[],MET=[],GLASS=[],BLUE=[],PPL=[];
    const put=(geo,arr,cx,cz,ry,lx,y,lz)=>{const o=new THREE.Object3D();o.position.set(cx+Math.cos(ry)*lx+Math.sin(ry)*lz,y,cz-Math.sin(ry)*lx+Math.cos(ry)*lz);o.rotation.y=ry;o.updateMatrix();arr.push(geo.applyMatrix4(o.matrix))};
    for(const [lon,lat] of STOPS){const [sx,sz]=X.LL(lon,lat);let spot=null;
@@ -200,7 +207,11 @@ CX.init=X=>{const THREE=X.THREE,L=(c,e)=>new THREE.MeshLambertMaterial({color:c,
      let [R,Lf]=across(cx,cz,rx,rz);if(!R&&!Lf)continue;const sh=(R-Lf)/2;cx+=rx*sh;cz+=rz*sh;   // 길 폭 가운데로
      let ok=!GXZ.some(([gx,gz])=>Math.hypot(gx-cx,gz-cz)<IL/2+8)&&!JN.some(([jx,jz])=>{const u=(jx-cx)*dx+(jz-cz)*dz,v=(jx-cx)*rx+(jz-cz)*rz;return Math.abs(u)<IL/2+12&&Math.abs(v)<32});for(let s=-IL/2-14;s<=IL/2+14&&ok;s+=2){const [a,b]=across(cx+dx*s,cz+dz*s,rx,rz);const w=a+b;if(w>60||w<14||Math.abs(a-b)>4)ok=false}   // 앞뒤 14m(횡단보도·옆길)까지 길 폭이 고른 곳만
      if(ok){spot=[cx,cz,dx,dz];break}}
-    if(!spot)continue;const [cx,cz,dx,dz]=spot,ry=Math.atan2(dx,dz);   // 로컬 z = 길 방향, x = 가로
+    if(!spot)continue;const [scx,scz,dx,dz]=spot,rx0=-dz,rz0=dx;
+    // 잠실: 송파대로는 상·하행 차도 사이가 넓은 보도(가운데 띠)라, 가운데에 두면 차도와 떨어진다 → 띠가 넓으면 양쪽 차도 가장자리에 하나씩(파란 기둥·사람이 차도 쪽)
+    const gap=sg=>{let g=0;for(let r=0;r<=15;r+=.25){if(X.roadD(scx+rx0*r*sg,scz+rz0*r*sg)>0)break;g=r}return g},gR=gap(1),gL=gap(-1);
+    const OFFS=gR+gL>IW+1.2?[gR-IW/2-.15,-(gL-IW/2-.15)]:[0];
+    for(const of of OFFS){const cx=scx+rx0*of,cz=scz+rz0*of,ry=Math.atan2(dx,dz)+(of<0?Math.PI:0);   // 로컬 z = 길 방향, x = 가로(-x가 차도 쪽)
     put(new THREE.BoxGeometry(IW,.2,IL),SLAB,cx,cz,ry,0,.1,0);
     for(const s of [-1,1])put(new THREE.BoxGeometry(IW+.02,.22,.35),CURB,cx,cz,ry,0,.11,s*(IL/2-.17));   // 양 끝 노란 연석
     for(let z=-IL/2+5;z<=IL/2-5;z+=7.5)for(const x of [-.9,.9])put(new THREE.CylinderGeometry(.06,.06,2.9,6),MET,cx,cz,ry,x,1.65,z);
@@ -212,7 +223,7 @@ CX.init=X=>{const THREE=X.THREE,L=(c,e)=>new THREE.MeshLambertMaterial({color:c,
      const part=(g,col,x,y)=>{const o=new THREE.Object3D();o.position.set(px+Math.cos(face)*x,.2+y,pz-Math.sin(face)*x);o.rotation.y=face;o.updateMatrix();g.applyMatrix4(o.matrix);const n=g.index?g.toNonIndexed():g,c=new THREE.Color(col),A=new Float32Array(n.attributes.position.count*3);for(let i=0;i<A.length;i+=3){A[i]=c.r;A[i+1]=c.g;A[i+2]=c.b}n.setAttribute('color',new THREE.BufferAttribute(A,3));PPL.push(n)};
      part(new THREE.BoxGeometry(.15,.84,.17),pa,-.1,.42);part(new THREE.BoxGeometry(.15,.84,.17),pa,.1,.42);part(new THREE.BoxGeometry(.44,.62,.26),cl,0,1.15);
      part(new THREE.BoxGeometry(.11,.6,.11),cl,-.28,1.16);part(new THREE.BoxGeometry(.11,.6,.11),cl,.28,1.16);part(new THREE.SphereGeometry(.13,10,8),sk,0,1.6)}
-    CX.carBoxes.push([+cx.toFixed(2),+cz.toFixed(2),IL/2,IW/2,+ry.toFixed(4)]);window.__busStops.push({x:+cx.toFixed(1),z:+cz.toFixed(1)})}
+    CX.carBoxes.push([+cx.toFixed(2),+cz.toFixed(2),IL/2,IW/2,+ry.toFixed(4)]);window.__busStops.push({x:+cx.toFixed(1),z:+cz.toFixed(1)})}}
    const LM=(c,e,o)=>Object.assign(L(c,e),o||{});
    for(const [list,m] of [[SLAB,L(0x8d8f98,0x16171b)],[CURB,L(0xe2c84a,0x2a2410)],[MET,L(0xc9ced8,0x202228)],[GLASS,LM(0x8ccaf0,0x2c5578,{transparent:true,opacity:.72,depthWrite:false})],[BLUE,L(0x1f6fe0,0x0c2a66)]])
     if(list.length)X.scene.add(new THREE.Mesh(merge(THREE,list),m));
@@ -367,6 +378,7 @@ const lake=X=>{const THREE=X.THREE,MAP=window.CITY_MAP||{},WS=MAP.water||[];if(!
   for(const b of BRIDGES){const N=Math.max(1,Math.ceil(b.len/2));
     for(let n=0;n<N;n++){const t0=b.len*n/N,t1=b.len*(n+1)/N,[ax,az]=bAt(b,t0),[cx2,cz2]=bAt(b,t1),mx=(ax+cx2)/2,mz=(az+cz2)/2;
       if(X.roadD(mx,mz)>-.5||X.inBuilding(mx,mz,.2))continue;
+      if(!SH.wet([mx,mz])&&GY0(mx,mz)>-.5&&!SH.wet([ax,az])&&!SH.wet([cx2,cz2]))continue;   // 물·낮은 산책로 위만 그림(송파대로 가운데 보도 위 OSM 다리 = 땅 밑 물길 자리는 판이 떠 보여서 뺌)
       const y0=bY(b,t0),y1=bY(b,t1),L=Math.hypot(cx2-ax,cz2-az),ry=Math.atan2(cx2-ax,cz2-az),pit=-Math.atan2(y1-y0,L),ym=(y0+y1)/2;
       const o=new THREE.Object3D();o.rotation.order='YXZ';o.position.set(mx,ym-.075,mz);o.rotation.set(pit,ry,0);o.updateMatrix();BRAIL.push(new THREE.BoxGeometry(3,.25,Math.hypot(L,y1-y0)+.15).applyMatrix4(o.matrix));
       for(const sd of [-1,1]){const r=new THREE.Object3D();r.rotation.order='YXZ';r.position.set(mx+Math.cos(ry)*sd*1.45,ym+.5,mz-Math.sin(ry)*sd*1.45);r.rotation.set(pit,ry,0);r.updateMatrix();BRAIL.push(new THREE.BoxGeometry(.08,.9,Math.hypot(L,y1-y0)+.1).applyMatrix4(r.matrix))}
