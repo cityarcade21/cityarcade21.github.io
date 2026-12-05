@@ -374,3 +374,4 @@
 - (0.178) 호놀룰루 해변 소품(파라솔·구조대 망루·서핑보드)과 BETA 공개
 - (2026-12-05) 어려운 일 세션 주소를 '어려운 일 3 (Fable)'로 (CLAUDE.md)
 - Room1009: 아래 안내 글(TAP THE DOOR 등) 없앰, 기다리는 동안 두드리면 소리만
+- Room1009: 첫 화면 VISIT 위에 노크 안내 한 줄(Tap the door twice to knock., 시안 2)
