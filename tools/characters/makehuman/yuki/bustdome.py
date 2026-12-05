@@ -16,6 +16,12 @@ for m in M['meshes']:
     P = np.array(m['pos'], float); SI = np.array(m['skinIndex']).reshape(len(P), -1); SW = np.array(m['skinWeight']).reshape(len(P), -1)
     keep = 1 - np.clip(sum(SW[:, j] * np.isin(SI[:, j], arm) for j in range(SI.shape[1])), 0, 1)
     x, y, z = P[:, 0], P[:, 1], P[:, 2].copy()
+    key = {}; rep = np.array([key.setdefault(tuple(np.round(q, 4)), j) for j, q in enumerate(P)]); F = rep[np.array(m['idx']).reshape(-1, 3)]
+    for _ in range(int(E('KSM', 12))):   # 팔 쪽 경계(keep)를 이웃과 고르게: 겨드랑이 옆에서 봉우리가 뚝 끊겨 접힌 선이 보이던 것(2026-12-05 "끝부분 정리")
+        acc = np.zeros(len(P)); cnt = np.zeros(len(P))
+        for a_, b_ in ((0, 1), (1, 2), (2, 0)):
+            np.add.at(acc, F[:, a_], keep[F[:, b_]]); np.add.at(cnt, F[:, a_], 1); np.add.at(acc, F[:, b_], keep[F[:, a_]]); np.add.at(cnt, F[:, b_], 1)
+        keep = np.minimum(keep, (acc / np.maximum(cnt, 1))[rep])
     reg = ss(E('YLO', 2.45), E('YLO', 2.45) + 0.25, y) * (1 - ss(4.7, 5.1, y)) * keep   # 아래 끝을 size.py(2.75~3.0)보다 낮게: 거기서 끊으면 원래 가슴 아랫부분이 덜 펴져 밑선에 혹이 남는다
     front = z > RIB_Z
     z = np.where(front, RIB_Z + (z - RIB_Z) * (1 - reg), z)                       # 1) 평평하게
@@ -24,10 +30,14 @@ for m in M['meshes']:
     ax = np.abs(x); d = dome((ax - XC) / np.where(ax > XC, E('RXO', RX), RX))   # RXO: 바깥쪽(겨드랑이 쪽) 반지름만 따로(작으면 옆으로 처진 부분이 줄어듦)
     b = BR * np.clip(1 - v * v, 0, 1) ** POW * (1 - ss(XC - 0.15, XC + 0.05, ax)); d = (d ** 4 + b ** 4) ** 0.25   # 3) 사이 다리(부드럽게 합침: 그냥 큰 쪽을 고르면 이음매가 울퉁불퉁)
     z = np.where(~front & (z > RIB_Z - 0.3), z + (RIB_Z - z) * reg * (1 - ss(0.9, 1.2, np.abs(x))) * np.clip(d * 5, 0, 1), z)   # 가운데 쪽에서 살짝 들어간 점(주름 자리)도 같은 면으로 올림(봉우리가 올라가는 자리에서만: 배 쪽까지 올리면 가로 주름이 생긴다)
+    DRP = E('DRAPE', 0)   # DRAPE: 밑선 정리. 가슴 아래에서 옷이 허리 쪽(YB)으로 비스듬히 내려오게(0이면 밑이 선반처럼 꺾여 들어감)
+    if DRP:
+        YB = E('YB', 2.5)
+        u0 = (ax - XC) / np.where(ax > XC, E('RXO', RX), RX); c0 = np.clip(1 - u0 * u0, 0, 1) ** POW; c0 = (c0 ** 4 + (BR * (1 - ss(XC - 0.15, XC + 0.05, ax))) ** 4) ** 0.25   # 그 세로줄의 가장 높은 값(v=0)
+        dr = DRP * c0 * np.clip((y - YB) / (YC - YB), 0, 1) ** 1.5 * (y < YC); d = (d ** 4 + dr ** 4) ** 0.25
     fw = ss(RIB_Z - 0.35, RIB_Z - 0.05, z)   # 몸 앞쪽이면 다 올린다: 갈비뼈 앞면보다 살짝 들어간 점(가운데 주름 자리)을 빼면 그 자리가 패여 지그재그 그늘이 생겼다
     z = z + H * d * reg * fw; front = fw > 0
     if FIT: z = np.where(front, z - FIT * 0.1 * reg * ss(0.9, 1.3, -v) * (1 - ss(1.3, 2.2, -v)), z)   # 아래 선 또렷하게
-    key = {}; rep = np.array([key.setdefault(tuple(np.round(q, 4)), j) for j, q in enumerate(P)]); F = rep[np.array(m['idx']).reshape(-1, 3)]
     for _ in range(int(E('SMOOTH', 0))):                                           # 4) 고르기(기본 0 = 안 함. 점 간격이 고르지 않아 경사면에서 오히려 혹을 만든다. 쓰지 말 것)
         acc = np.zeros(len(P)); cnt = np.zeros(len(P))
         for a_, b_ in ((0, 1), (1, 2), (2, 0)):
