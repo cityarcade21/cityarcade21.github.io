@@ -18,13 +18,13 @@ M = json.load(open(SRC)); B = Body(M)
 trunk = ~B.isarm & ~B.ishead
 
 # ---- 크롭 니트: 둥근 목, 짧게. 2026-12-05 사용자: 몸에 완전히 붙게(OFF 0.08→0.03, 가슴 아래 늘어짐 없음, 소매도 팔에 붙게)
-YV = E('YV', 4.45); VK = E('VK', 0.55)                       # V 가장 낮은 곳(가슴 가운데), V 기울기
-SW_ = E('SW', 0.85)                                            # 둥근 목선 너비(앞 가운데에서 각도, 어깨 가까이)
+YV = E('YV', 4.0); VK = E('VK', 0.55)                       # V 가장 낮은 곳(가슴 가운데), V 기울기
+SW_ = E('SW', 0.95)                                            # 둥근 목선 너비(앞 가운데에서 각도, 어깨 가까이)
 if CROP: ytop = lambda p: NECK - FDROP * np.exp(-(p / 0.9) ** 2)
 elif NK == 'v': ytop = lambda p: min(NECK, YV + np.sin(min(p, np.pi / 2)) * 1.0 / VK) if p < np.pi / 2 else NECK
 else:   # 둥근 목선(기본: UPOW 6, SW 0.85 — 바닥 평평한 U. UPOW=0이면 원 바닥 RC 방식): 바닥은 반지름 RC의 원(가로 위치 x 기준), 원 끝에서 그 기울기로 곧게 목 높이까지 올라간다
     RC = E('RC', 0.8); X0 = 0.98 * RC; Y0 = YV + RC - np.sqrt(RC * RC - X0 * X0); SL = X0 / np.sqrt(RC * RC - X0 * X0)
-    UP = E('UPOW', 6)
+    UP = E('UPOW', 3.5)
     def ytop(p):
         if p >= np.pi / 2: return NECK
         if UP > 0: return YV + (NECK - YV) * min(1.0, np.sin(p) / np.sin(SW_)) ** UP if p < SW_ else NECK   # 바닥 평평한 U(지수 UPOW)
@@ -32,7 +32,7 @@ else:   # 둥근 목선(기본: UPOW 6, SW 0.85 — 바닥 평평한 U. UPOW=0�
         y = YV + RC - np.sqrt(max(RC * RC - x * x, 0)) if x < X0 else Y0 + SL * (x - X0)
         return min(NECK, y)
 rib = lambda Y, p: -0.01 * np.clip((TOPHEM + RIB - Y) / RIB, 0, 1)
-T = torso_tube(B, ytop, TOPHEM, OFF, FLARE=0.0, C=64, R=30, top=NECK + 0.1, hem_ease=0.0, hang_from=(E('HANGY', 4.3) if E('HANGY', -1) > 0 else None), hang=0.97,
+T = torso_tube(B, ytop, TOPHEM, OFF, FLARE=0.0, C=int(E('KC', 96)), R=30, top=NECK + 0.1, hem_ease=0.0, hang_from=(E('HANGY', 4.3) if E('HANGY', -1) > 0 else None), hang=0.97,
                sec=shoulder_section(B, 1.6), top_smooth=(4.9, 40), extra_r=rib)
 X = T['X']; R_, C_ = X.shape[:2]
 if not CROP and E('VWRAP', 0) > 0:   # (시험, 들쭉날쭉해져서 끔) V 가장자리 몇 줄은 살에 바짝(넓은 통 안쪽 면이 V로 들여다보여 어두운 조각이 생기지 않게)
