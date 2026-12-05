@@ -11,14 +11,14 @@ from garment import (Body, grid_mesh, hide_faces, runs, mesh_json, torso_tube, s
 
 SRC, DST = sys.argv[1], sys.argv[2]
 E = lambda k, d: float(os.environ.get(k, d))
-HEM = E('HEM', -0.1); OFF = E('OFF', 0.12); NECK = E('NECK', 6.2); FDROP = E('FDROP', 0.3); RIB = E('RIB', 0.28)
+HEM = E('HEM', 0.02); OFF = E('OFF', 0.09); NECK = E('NECK', 6.2); FDROP = E('FDROP', 0.3); RIB = E('RIB', 0.28)
 HOOD = E('HOOD', 1.0)
 M = json.load(open(SRC)); B = Body(M)
 trunk = ~B.isarm & ~B.ishead
 
 ytop = lambda p: NECK - FDROP * np.exp(-(p / 0.9) ** 2)            # 둥근 목선(앞만 살짝 내려감)
 rib = lambda Y, p: -0.035 * np.clip((HEM + RIB - Y) / RIB, 0, 1)   # 밑단 시보리가 살짝 조여 천이 그 위로 부풂
-T = torso_tube(B, ytop, HEM, OFF, FLARE=0.0, C=64, R=48, top=NECK + 0.1, hem_ease=0.1, hang_from=4.2, hang=0.96,
+T = torso_tube(B, ytop, HEM, OFF, FLARE=0.0, C=64, R=48, top=NECK + 0.1, hem_ease=0.1, hang_from=4.2, hang=0.94,
                sec=shoulder_section(B, 1.6), top_smooth=(4.9, 40), extra_r=rib)
 X = T['X']; R_, C_ = X.shape[:2]; th, phi, Y = T['th'], T['phi'], T['Y']
 # 가슴 아래는 몸 굴곡(허리 들어감·배·골반)을 따라 물결지지 않게: 높이-반지름 곡선의 위 볼록 껍질로 곧게 떨어뜨림
@@ -34,7 +34,7 @@ for c in range(C_):
     a = np.arctan2(X[:, c, 0], X[:, c, 2] - zc); r = np.hypot(X[:, c, 0], X[:, c, 2] - zc) + ribr(Y[:, c])
     m = Y[:, c] < HY
     if m.sum() > 3:
-        k = E('HK', 0.3) - E('HKS', 0.2) * np.sin(phi[c]) ** 2                    # 앞뒤는 많이, 옆은 덜 펴서 통짜가 되지 않게
+        k = E('HK', 0.2) - E('HKS', 0.12) * np.sin(phi[c]) ** 2                    # 앞뒤는 많이, 옆은 덜 펴서 통짜가 되지 않게
         rn = r.copy(); rn[m] = r[m] + k * (np.maximum(upper_hull(Y[m, c], r[m]), r[m]) - r[m]); rn -= ribr(Y[:, c])
         X[:, c, 0] = np.sin(a) * rn; X[:, c, 2] = zc + np.cos(a) * rn
 U = np.tile(np.arange(C_) / C_, (R_, 1)); V = 0.02 + 0.68 * T['s'][:, None] * np.ones((1, C_))
@@ -78,7 +78,7 @@ for sgn in (1, -1):
     parts.append((ps, us, fs, np.ones(len(ps))))
 
 # 소매: 넉넉하게 손목까지, 끝은 시보리로 좁아짐(그 위로 천이 살짝 부풂)
-off = lambda t: E('SLV', 0.1) + E('SHB', 0.0) * np.clip(1 - t / 0.35, 0, 1) + 0.06 * np.clip(t, 0, 1.8) + 0.04 * np.exp(-((t - 1.72) / 0.08) ** 2) - 0.13 * np.clip((t - 1.8) / 0.06, 0, 1)
+off = lambda t: E('SLV', 0.08) + E('SHB', 0.05) * np.clip(1 - t / 0.35, 0, 1) + 0.06 * np.clip(t, 0, 1.8) + 0.04 * np.exp(-((t - 1.72) / 0.08) ** 2) - 0.13 * np.clip((t - 1.8) / 0.06, 0, 1)
 arm_in = np.zeros(len(B.P), bool)
 nb = len(parts)
 for sd in ('l', 'r'):
