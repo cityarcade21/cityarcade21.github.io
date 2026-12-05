@@ -193,7 +193,9 @@ if not CROP and E('TAUT', 1) > 0:   # 2026-12-05 사용자: 가슴 때문에 옷
     def rad_(Xa):
         zc = czf(Xa[..., 1]); return np.hypot(Xa[..., 0], Xa[..., 2] - zc)
     r_lo = rad_(X_pre)
-    for _ in range(int(E('TSM', 6))):   # 줄마다 껍질이 달라 생기는 가로 줄무늬를 위아래·옆으로 고르게(몸 따라가던 원래 값 안으로는 안 들어감)
+    tipz = (X_pre[..., 1] > 3.5) & (X_pre[..., 1] < 4.8) & (T['phi'][None, :] < 0.9)
+    r_lo = r_lo - E('TIPD', 0.15) * tipz   # 가슴 끝은 몸보다 살짝 안쪽까지 둥글게 펼 수 있게(몸은 아래에서 천 안으로 넣음)
+    for _ in range(int(E('TSM', 20))):   # 줄마다 껍질이 달라 생기는 가로 줄무늬를 위아래·옆으로 고르게(몸 따라가던 원래 값 안으로는 안 들어감)
         r_ = rad_(X); rs = r_.copy()
         rs[1:-1] = 0.5 * r_[1:-1] + 0.25 * (r_[2:] + r_[:-2])
         rs = 0.6 * rs + 0.2 * (np.roll(rs, 1, 1) + np.roll(rs, -1, 1))
@@ -203,7 +205,19 @@ if not CROP and E('TAUT', 1) > 0:   # 2026-12-05 사용자: 가슴 때문에 옷
     # 목선 가장자리 근처는 살에 붙은 원래 모양으로 서서히(살에서 떠서 턱이 지지 않게)
     yt_c = np.array([ytop(p_) for p_ in T['phi']])[None, :]
     wb = np.clip((yt_c - X_pre[..., 1] - E('TNK', 0.05)) / E('TNKW', 0.45), 0, 1); wb = wb * wb * (3 - 2 * wb)
+    wp = np.clip((E('TPH', 1.3) - T['phi']) / E('TPW', 0.45), 0, 1)[None, :]; wb = wb * wp * wp * (3 - 2 * wp)   # 옆구리 쪽 경계는 서서히(비스듬한 주름선 없게)
     X = X_pre + wb[..., None] * (X - X_pre)
+    if E('TIPD', 0.15) > 0 and PUSH:   # 천보다 튀어나온 모은 가슴 살은 천 안쪽으로(morph에 반영)
+        rk = rad_(X); thc = T['th']; mvv = np.nonzero((fpush > 1e-4) & (Pd[:, 2] > 0.3))[0]
+        for i_ in mvv:
+            q_ = Pd[i_]; zc = czf(q_[1]); a_ = np.arctan2(q_[0], q_[2] - zc)
+            cf = ((a_ - np.pi) % (2 * np.pi)) / (2 * np.pi) * C_; c0 = int(cf) % C_; c1 = (c0 + 1) % C_; t_ = cf - int(cf)
+            rr = []
+            for cc in (c0, c1):
+                o_ = np.argsort(X[:, cc, 1]); rr.append(np.interp(q_[1], X[o_, cc, 1], rk[o_, cc], left=np.nan, right=np.nan))
+            if np.isnan(rr).any(): continue
+            rmax = (1 - t_) * rr[0] + t_ * rr[1] - E('TIPG', 0.03); r0 = np.hypot(q_[0], q_[2] - zc)
+            if r0 > rmax: k_ = rmax / r0; Pd[i_, 0] *= k_; Pd[i_, 2] = zc + (q_[2] - zc) * k_
 B.P = P_ORIG
 # 끝부분 다듬기(2026-12-05 사용자): 목선 가장자리 몇 줄을 둘레 방향으로 고르게(들쭉날쭉·모서리 없앰)
 EW = np.clip((T['phi'] - E('EPH', 0.45)) / 0.3, 0, 1)   # 목선 옆·어깨 모서리만(가슴 쪽 바닥은 그대로: 살 조각과 맞물림)
