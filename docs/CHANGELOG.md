@@ -315,3 +315,4 @@
 - (케이) NAT=1 개선판 영상 3개(kay_boxing_5s_nat, kay_yoga_12s_nat, kay_dance_12s_nat)와 이전 판 비교(compare_boxing/yoga/dance.mp4, 왼쪽 이전·오른쪽 개선) preview_v3
 - (케이) 새 세션을 위해 docs/HANDOFF_KAY.md에 영상 만드는 법·남은 것 정리
 - (2026-12-05) 복싱 개선 1·5·2: reel2_frames.py에 CAMX=1(카메라 밀고 당기기+미세 흔들림)·RECOIL=1(임팩트 뒤 몸통·고개 감쇠 진동) 추가, NAT=1은 8초·20초에도 이미 적용됨. 시험 영상 preview_v3/kay_boxing_8s_var_nat_cam.mp4. 효과음·배경음 시안 gallery/sfx2.py, preview_v3/sound/. 렌더 첫 프레임은 검은 화면이라 두 번째 프레임으로 대체할 것
+- (2026-12-05) Room1009 서 있는 손 시안 3종: preview_v3/room1009_hand_variants.jpg. 원인=엄지 +8(REST·RX의 t)이 앞으로 벌어짐, 엄지 -20~-30·굽힘 8~22로 자연스러워짐(사용자 선택 대기)
