@@ -28,11 +28,11 @@
 
 ## 시안 (`docs/mockups/`)
 
-- `yuki_faces.html/png`(1차, 검은 일자 단발, 얼굴 3종) → `yuki_ref.html`(2차, 참고 사진 쪽) → `yuki_ref3`(새 앞머리) → `yuki_ref4`(얼굴 덜 통통, 눈 크게, 윤기 줄임) → `yuki_ref7`(지금: 두상 70%, p5.json, 사진 yuki/I_*.jpg) → `yuki_ref5`(바로 전: 옆머리 꺾임 고침, hairbob.py, 모델 draft/p.json = yuki_d3 + bangs_carve, 사진 yuki/G_*.jpg는 720×1080으로 찍어 자름)
+- `yuki_faces.html/png`(1차, 검은 일자 단발, 얼굴 3종) → `yuki_ref.html`(2차, 참고 사진 쪽) → `yuki_ref3`(새 앞머리) → `yuki_ref4`(얼굴 덜 통통, 눈 크게, 윤기 줄임) → `yuki_ref8`(지금: 7차 + 헤어스타일 손봄. `TEXSUF=_c N=30 THIN=0.45 W0=1.3 FEA=0.008 python3 bangs_carve.py draft/yuki_d3.json draft/p6.json` → `ROUND=0.22 python3 headshort.py draft/p6.json draft/p7.json`, 사진 yuki/J_*.jpg. look.js가 머리 안쪽 면을 어둡게 함: 게임용 모델에도 같은 처리가 필요) → `yuki_ref7`(두상 70%, p5.json, 사진 yuki/I_*.jpg) → `yuki_ref5`(바로 전: 옆머리 꺾임 고침, hairbob.py, 모델 draft/p.json = yuki_d3 + bangs_carve, 사진 yuki/G_*.jpg는 720×1080으로 찍어 자름)
 
 ## 남은 일
 
 - 옆머리 꺾임: Fable 세션이 hairbob.py로 고침(e438c58). 머리 부피가 조금 커짐(W 0.80 아래는 귀 자리가 튀어나옴). 5차 시안으로 사용자에게 보여 줌
-- 사용자 답 기다리는 질문: 7차 시안(두상 70%) 괜찮은지(1 확정 / 2 더 낮게 / 3 덜 낮게 / 4 5차로 되돌리기)
+- 사용자 답 기다리는 질문: 8차 시안(헤어스타일) 괜찮은지. 사용자가 7차 질문에 번호로 답하지 않고 "이제 헤어스타일 개선"이라고 해서 두상 70%는 받아들인 것으로 보고 진행(확정이라고 말한 것은 아님)
 - 확정 뒤: 케이 순서(HANDOFF_KAY.md 맨 위 기록)대로 decimate.py → textures_game.py로 게임용 가벼운 모델. 케이 전용(mole.py 점, earrings.py 귀걸이, beanie.py 이마, hairframe.py)은 유키에 쓰지 않음(물어보고 결정)
 - 영상은 사용자가 말할 때까지 만들지 않는다

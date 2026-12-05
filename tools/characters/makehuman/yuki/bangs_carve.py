@@ -52,7 +52,7 @@ cs = np.linspace(-XW, XW, NCL) + rng.normal(0, 0.011, NCL); sp = 2 * XW / (NCL -
 cen = np.exp(-(cs / 0.12) ** 2); side = np.where(cs >= 0, 1, -1)
 dxs = side * PART * cen + cs * 0.08 + rng.normal(0, 0.008, NCL)
 yend = Y_END + np.abs(rng.normal(0, 0.03, NCL)) + 0.06 * cen + 0.09 * (np.abs(cs) / XW) ** 3   # 가운데·양 끝은 조금 짧게
-w0 = sp * rng.uniform(1.5, 1.9, NCL)     # 뿌리에서는 서로 겹쳐 틈이 없고(틈이 네모나게 시작하지 않게), 내려가며 벌어진다
+w0 = sp * rng.uniform(1.5, 1.9, NCL) * E('W0', 1.0)     # 뿌리에서는 서로 겹쳐 틈이 없고(틈이 네모나게 시작하지 않게), 내려가며 벌어진다
 thin = np.clip(THIN + rng.normal(0, 0.12, NCL), 0.35, 0.9)   # 묶음마다 가늘어지는 정도를 다르게(빗살처럼 고르면 어색하다)
 def pattern(x, y):
     a = np.zeros_like(x)
@@ -87,7 +87,7 @@ for f in I[~bang]:
     cu = UV[f].mean(0); oth[min(H - 1, int(H - cu[1] * H)), min(W - 1, int(cu[0] * W))] = True
 print('carved texels', int((mul < 0.99).sum()), '| other faces whose centre sits on a carved texel', int((oth & (mul < 0.99)).sum()))
 arr[..., 3] *= mul
-name = h['tex'].replace('.png', '_b.png')
+name = h['tex'].replace('.png', os.environ.get('TEXSUF', '_b') + '.png')   # TEXSUF: 다른 설정으로 팔 때 그림을 따로 저장
 Image.fromarray(arr.clip(0, 255).astype(np.uint8), 'RGBA').save(os.path.join(os.path.dirname(DST) or '.', name))
 h['tex'] = name; h['pos'] = P2.tolist()
 json.dump(M, open(DST, 'w'))
