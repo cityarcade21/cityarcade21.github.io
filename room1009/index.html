@@ -66,6 +66,7 @@ html,body{height:100%;background:#0e1420;overflow:hidden;font-family:-apple-syst
 #btn.dim{color:#b9a98a;border-color:#6d6150;font-weight:400;letter-spacing:1px;font-size:15px;pointer-events:none}
 #btn.hide,#hint.hide{opacity:0;pointer-events:none}
 #hint{display:none}
+#btn{display:none!important}   /* 2026-12-05 사용자: 아래 안내 글·표시 없앰(글자는 시험 도구가 상태를 읽는 데만 씀) */
 #msg{position:absolute;left:24px;right:24px;bottom:112px;padding:14px;border-radius:18px;background:rgba(20,30,50,.85);text-align:center;color:#f1e6cf;font-size:15px;line-height:1.6;opacity:0;transition:opacity .5s;pointer-events:none}
 #msg small{display:block;color:#b9ab90;font-size:12.5px}
 #sub{position:absolute;left:0;right:0;bottom:0;padding:70px 28px 162px;background:linear-gradient(transparent,rgba(14,8,14,.55) 35%,rgba(14,8,14,.85));text-align:center;font:italic 500 23px/1.4 "Didot","Bodoni 72",Georgia,serif;color:#fff8ec;text-shadow:0 2px 12px rgba(0,0,0,.9),0 0 3px rgba(0,0,0,.8);opacity:0;transform:translateY(8px);transition:opacity .5s,transform .5s;z-index:5;pointer-events:none}
@@ -104,11 +105,12 @@ html,body{height:100%;background:#0e1420;overflow:hidden;font-family:-apple-syst
 #visit{position:absolute;left:50%;bottom:120px;width:230px;margin-left:-115px;padding:17px;border:1.5px solid #d8b56a;color:#f5dfa8;text-align:center;letter-spacing:8px;font-size:17px;font-weight:600;
  background:rgba(216,181,106,.08);font-family:inherit;cursor:pointer}
 #visit:active{background:rgba(216,181,106,.25)}
+#title .hintx{position:absolute;left:0;right:0;bottom:196px;text-align:center;color:#c9bfa8;font:italic 15px "Didot","Bodoni 72",Georgia,serif;letter-spacing:1px}   /* 노크 안내(2026-12-05 사용자 시안 2) */
 #title .note{position:absolute;bottom:72px;left:0;right:0;text-align:center;color:#7d8aa3;font-size:11px;letter-spacing:2px}
 </style></head><body>
 <div id="wrap"><div id="ph">
  <div id="title"><div class="deco"></div><div class="fan"></div><div class="fl">THE 10TH FLOOR</div><h1>Room 1009</h1><div class="tag">Someone's always awake here.</div>
-  <div class="card"><b>GRAND HOTEL</b><s></s><i>1009</i></div><button id="visit">VISIT</button><div class="note">BEST WITH SOUND ON</div></div>
+  <div class="card"><b>GRAND HOTEL</b><s></s><i>1009</i></div><div class="hintx">Tap the door twice to knock.</div><button id="visit">VISIT</button><div class="note">BEST WITH SOUND ON</div></div>
  <div id="kscene"><img id="kimg" src="kay.jpg" alt=""><canvas id="kcv"></canvas><div class="kglow"></div></div>
  <div id="doorL"><div id="door"><div class="pnl a"></div><div class="pnl b"></div><div class="viewer"></div><div class="knocker" id="kn"></div><div class="num">1009</div><div class="rose"></div><div class="lever"></div><div class="dedge"></div><div id="light"></div><div id="dsh"></div></div></div>
  <div id="corr">
@@ -513,21 +515,25 @@ $('visit').onclick=()=>{ac();const d=document.documentElement,f=d.requestFullscr
  $('title').classList.add('go');setTimeout(()=>$('title').style.display='none',1300)};
 // 노크(2026-12-05 사용자): 아래 버튼 대신 문 아무 데나 톡 → 노크 소리, 두 번 이상 두드리고 잠깐 멈추면 노크로 침
 let taps=0,tapT=null;
-doorL.addEventListener('pointerdown',e=>{if(busy||cooling)return;ac();knockSnd(0);jolt(1);taps++;btn.classList.add('hide');clearTimeout(tapT);
+doorL.addEventListener('pointerdown',e=>{if(busy)return;ac();knockSnd(0);jolt(1);if(cooling)return;   // 기다리는 동안은 소리만 나고 아무도 안 나옴
+ taps++;btn.classList.add('hide');clearTimeout(tapT);
  tapT=setTimeout(()=>{const n=taps;taps=0;if(n>=2)go();else btn.classList.remove('hide')},650)});
+let quietUntil=0;   // 없는 척·없음은 한동안 이어짐: 그동안은 아무리 두드려도 정말 아무 반응 없음(2026-12-05 사용자)
 const go=async()=>{
- if(busy)return;busy=true;ac();msg.style.opacity=0;corr.classList.remove('dark');$('light').classList.remove('off');
+ if(busy)return;busy=true;ac();msg.style.opacity=0;corr.classList.remove('dark');
  btn.classList.add('hide');hint.classList.add('hide');
  await wait(1400+Math.random()*1400);
+ const now=Date.now(),lt=$('light');
+ if(now<quietUntil){busy=false;return}
+ lt.classList.remove('off');   // 그사이 불을 다시 켰음
  const visits=LS.get('visits',0),fails=LS.get('fails',0);
- const open=visits==0||fails>=2||Math.random()<0.6;
+ const open=visits==0||(/[?&]dbg/.test(location.search)&&fails>=2)||Math.random()<0.6;   // 시험 도구(?dbg + r9_fails=2)만 꼭 열림. 실제로는 계속 안 열릴 수도 있음
  if(!open){LS.set('fails',fails+1);const away=Math.random()<0.3;
-  // 글 설명 없이 실제로 보여 줌(2026-12-05 사용자): 없는 척 = 안에서 발소리가 다가오다 멈추고 문틈 불이 꺼짐(또는 불만 꺼짐), 없음 = 아무 일 없음
-  const lt=$('light');
-  if(away){await wait(200)}
+  // 글 설명 없이 실제로 보여 줌: 없는 척 = 안에서 발소리가 다가오다 멈추고 문틈 불이 꺼짐(또는 불만 꺼짐), 없음 = 아무 일 없음. 기다리라는 표시도 없음
+  if(away)quietUntil=now+R(30,120)*1000;
   else{if(Math.random()<.65){await steps(4+Math.floor(Math.random()*3));await wait(R(500,900))}else await wait(R(300,700));
-   flick();lt.classList.add('off')}
-  await cooldown(away?15:10);busy=false;return}
+   flick();lt.classList.add('off');quietUntil=Date.now()+R(15,60)*1000}
+  busy=false;return}
  LS.set('fails',0);LS.set('visits',visits+1);
  const wearP=(K.ok&&K.wear)?K.wear(K.nextOutfit()):null;
  const kind=roll(),pk=()=>{let t=pick(kind,LINES[kind]);for(let n=0;kind=='spin'&&/New dress/.test(t)&&n<4;n++)t=pick(kind,LINES[kind]);return t},   // 새 드레스 자랑은 안 맞으니 뺌
