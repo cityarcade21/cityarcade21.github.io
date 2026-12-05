@@ -291,7 +291,7 @@ if E('ROLL', 1) > 0:   # 목선 가장자리를 둥글게 말아 접은 단(두�
     RR_ = E('ROLLR', 0.028); e_ = X[0]; dv = X[1] - X[0]; dv /= np.linalg.norm(dv, axis=1)[:, None]
     zc_ = np.interp(e_[:, 1], T['ys'], T['cz']); o_ = np.stack([e_[:, 0], np.zeros(C_), e_[:, 2] - zc_], 1)
     o_ -= dv * (o_ * dv).sum(1)[:, None]; o_ /= np.linalg.norm(o_, axis=1)[:, None]
-    c0 = e_ - o_ * RR_; aa = np.linspace(0, np.pi, 6)
+    c0 = e_ - o_ * RR_; aa = np.linspace(0, E('ROLLA', 1.0) * np.pi, 6)   # ROLLA<1: 안쪽으로 덜 말아 목선 안쪽 그늘 띠가 안 보이게
     Xr = np.stack([c0 + o_ * RR_ * np.cos(a) - dv * RR_ * np.sin(a) for a in aa])
     pr, ur, fr = grid_mesh(Xr, np.tile(np.arange(C_) / C_, (len(aa), 1)), np.full((len(aa), C_), 0.025))
     parts.append((pr, ur, fr, np.full(len(pr), 0.92)))
