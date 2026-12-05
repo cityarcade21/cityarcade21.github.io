@@ -8,6 +8,7 @@ lo,hi=np.percentile(l[m],3),np.percentile(l[m],97); t=np.clip((l-lo)/(hi-lo),0,1
 import os
 PRESET = {  # HAIR_COL=black(처음 시안) / brown(2026-12-05 사용자: 참고 사진처럼 짙은 갈색)
  'black': [[0.0,(10,10,13)],[0.35,(24,22,26)],[0.75,(48,43,46)],[1.0,(92,84,86)]],
+ 'light': [[0.0,(58,36,22)],[0.35,(104,70,44)],[0.75,(152,108,72)],[1.0,(205,160,116)]],   # 밝은 갈색(2026-12-05 38차 시안)
  'brown': [[0.0,(30,19,12)],[0.35,(58,38,24)],[0.75,(96,66,44)],[1.0,(150,112,80)]]}
 stops=np.array(PRESET[os.environ.get('HAIR_COL','brown')],dtype=object)
 xs=np.array([s[0] for s in stops]); cs=np.array([s[1] for s in stops],float)
