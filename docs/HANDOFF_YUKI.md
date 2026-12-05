@@ -97,3 +97,11 @@
 - 사용자에게 물은 것(답 기다림): 1 이 입술로 / 2 더 도톰하게 / 3 덜 도톰하게 / 4 색 더 진하게 / 5 이 비침 고치기 / 6 예전 입술로 / 머리: 7 A / 8 B / 9 4·5 전부. 고르지 않은 것은 하지 않는다
 
 - 2026-12-05 사용자 "22-A": 머리는 22차 A(옆 가닥 길게, p18a.json 방식)로 정함. 입술(23차)은 아직 답 없음 → 다시 물음: 1 23차 입술 / 2 예전 입술(22차 A 그대로) / 3 더 도톰 / 4 덜 도톰 / 5 색 진하게 / 6 이 비침 고치기 / 7 5·6 전부
+
+## 24차 시안: 눈동자 작게 + 미묘한 표정 (2026-12-05, 유키3 세션)
+
+- 사용자 "눈동자를 좀 작게 하고, 지금 화난 표정인데 미묘한 표정으로". 입술 질문에는 두 번 답이 없어(그사이 "22-A"라고만 함) 23차 입술은 넣지 않고 22차 A(p18a.json, 예전 입술) 기준으로 만듦. p19a.json·lips_y.py는 남겨 둠
+- 눈동자: `IRIS=1.07 python3 eyetex_y.py draft/eye_brown.png draft/eye_dark2.png`(전에는 1.2). 모델 `draft/p20a.json` = p18a + eye_dark2.png
+- 표정(모델이 아니라 찍을 때 P.face에 넣는 값): 가 `{"mouth-corner-puller":0.32,"eyebrows-left-inner-up":0.3,"eyebrows-right-inner-up":0.3,"eyebrows-left-up":0.1,"eyebrows-right-up":0.1,"eye-left-slit":0.08,"eye-right-slit":0.08}` · 나 `{"mouth-corner-puller":0.16,"eyebrows-left-inner-up":0.45,"eyebrows-right-inner-up":0.45,"eye-left-slit":0.14,"eye-right-slit":0.14}`. 예전 "무표정"은 enh.js FACES.neutral(입꼬리 0.12)
+- 시안 `docs/mockups/yuki_ref24.html/png`, 사진 yuki/Zn_front(눈동자만)·Za_*(가)·Zb_*(나)·Xa_eye/Za_eye(눈 확대: `d 0.5 ty 1.46`을 (60,400,660,700)으로 자름)
+- 사용자에게 물은 것(답 기다림): 1 표정 가 / 2 표정 나 / 3 표정 더 뚜렷하게 / 4 눈동자 더 작게 / 5 눈동자 조금 다시 크게 / 6 눈썹 각도 펴기 / 7 이 비침 고치기 / 8 23차 입술 넣기 / 9 6·7 전부. 고르지 않은 것은 하지 않는다
