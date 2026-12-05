@@ -6,6 +6,7 @@
 set -e
 D=$(realpath $1); O=$(realpath -m $2); Y=$(cd $(dirname $0); pwd); T=$D/_fin.json
 python3 $Y/hairfine.py $D/h0.json $T > /dev/null
+[ -z "$EAR" ] || TEXSUF=_e python3 $Y/eartuck.py $T $T   # EAR=1: 귀가 보이게
 TEXSUF=_c N=${BN:-34} THIN=0.62 W0=1.15 FEA=${BFEA:-0.008} SHEER=0.75 python3 $Y/bangs_carve.py $T $T > /dev/null
 ROUND=0.22 python3 $Y/headshort.py $T $T
 python3 $Y/bangsin.py $T $T
