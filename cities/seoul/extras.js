@@ -199,6 +199,36 @@ CX.init=X=>{const THREE=X.THREE,L=(c,e)=>new THREE.MeshLambertMaterial({color:c,
     [-1,1].forEach((s,k)=>{const c=cp+s*(PW/2+.2);put(panelG(gi*2+k),GS,c,7.45,0);put(new THREE.PlaneGeometry(PW,PH),GB,c,7.45,.02,Math.PI)});
     window.__gantries.push({x:ax,z:az,w:+(R-Lf).toFixed(1)})});
   for(const [list,m] of [[GS,new THREE.MeshBasicMaterial({map:gtex})],[GB,L(0x5b616b,0x101216)],[GP,L(0x8b9099,0x15171c)]])if(list.length)X.scene.add(new THREE.Mesh(merge(THREE,list),m));
+  // 강남대로 중앙 버스정류장(2026-12-05 시안 seoul_bus_stop.html A안 승인, 버스·정류장 이름판 빼고): 역 사거리에서 70m 넘게 떨어진 길 가운데에 섬(3.5×40m) + 유리 지붕·파란 띠 + 앞 끝 파란 기둥 + 기다리는 사람
+  // 자리 찾기: 역 좌표에서 강남대로를 따라 40m부터 8m씩 앞뒤로 옮겨 가며, 섬 앞뒤 14m까지 길 폭이 고르고(옆길·횡단보도 없음) 방향 표지판과 겹치지 않는 첫 자리. 차가 부딪히는 상자는 CX.carBoxes [x,z,반길이,반폭,각도]
+  CX.carBoxes=[];window.__busStops=[];
+  {const CM=window.CITY_MAP,NN=CM.nodes,nd=i=>[NN[2*i]/10,NN[2*i+1]/10],GS2=[];
+   CM.edges.forEach(e=>{if(!e[6]||CM.names[e[4]]!=='Gangnam-daero')return;const p=[nd(e[0])];for(let i=7;i<e.length;i+=2)p.push([e[i]/10,e[i+1]/10]);p.push(nd(e[1]));for(let i=0;i<p.length-1;i++)GS2.push([p[i],p[i+1]])});
+   const tanAt=(x,z)=>{let b=1e9,t=[0,-1];for(const [a,c] of GS2){const dx=c[0]-a[0],dz=c[1]-a[1],L=dx*dx+dz*dz||1,u=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/L)),d=Math.hypot(a[0]+dx*u-x,a[1]+dz*u-z);if(d<b){b=d;const l=Math.sqrt(L);t=dz>0?[-dx/l,-dz/l]:[dx/l,dz/l]}}return t};   // 북쪽(-z)을 향하게
+   const across=(x,z,rx,rz)=>{const ext=sg=>{let last=0,off=0;for(let r=.5;r<=45;r+=.5){if(X.roadD(x+rx*r*sg,z+rz*r*sg)>0){last=r;off=0}else if((off+=.5)>14)break}return last};const R=ext(1),Lf=ext(-1);return [R,Lf]};
+   const DEG={};CM.edges.forEach(e=>{DEG[e[0]]=(DEG[e[0]]||0)+1;DEG[e[1]]=(DEG[e[1]]||0)+1});const JN=Object.keys(DEG).filter(k=>DEG[k]>=3).map(k=>nd(+k));   // 갈림길(횡단보도가 생기는 곳)
+   const STOPS=[[127.02768,37.49805],[127.02460,37.50450],[127.02143,37.51108],[127.01963,37.51615]],IL=40,IW=3.5;
+   const SLAB=[],CURB=[],MET=[],GLASS=[],BLUE=[],PPL=[[],[],[]];
+   const put=(geo,arr,cx,cz,ry,lx,y,lz)=>{const o=new THREE.Object3D();o.position.set(cx+Math.cos(ry)*lx+Math.sin(ry)*lz,y,cz-Math.sin(ry)*lx+Math.cos(ry)*lz);o.rotation.y=ry;o.updateMatrix();arr.push(geo.applyMatrix4(o.matrix))};
+   for(const [lon,lat] of STOPS){const [sx,sz]=X.LL(lon,lat);let spot=null;
+    const GXZ=GAN.map(G=>X.LL(...G[0]));for(let j=0;j<44;j++){const off=(j%2?-1:1)*(40+Math.floor(j/2)*8);const [tx,tz]=tanAt(sx,sz);let cx=sx+tx*off,cz=sz+tz*off;const [dx,dz]=tanAt(cx,cz),rx=-dz,rz=dx;
+     let [R,Lf]=across(cx,cz,rx,rz);if(!R&&!Lf)continue;const sh=(R-Lf)/2;cx+=rx*sh;cz+=rz*sh;   // 길 폭 가운데로
+     let ok=!GXZ.some(([gx,gz])=>Math.hypot(gx-cx,gz-cz)<IL/2+8)&&!JN.some(([jx,jz])=>{const u=(jx-cx)*dx+(jz-cz)*dz,v=(jx-cx)*rx+(jz-cz)*rz;return Math.abs(u)<IL/2+12&&Math.abs(v)<32});for(let s=-IL/2-14;s<=IL/2+14&&ok;s+=2){const [a,b]=across(cx+dx*s,cz+dz*s,rx,rz);const w=a+b;if(w>60||w<14||Math.abs(a-b)>4)ok=false}   // 앞뒤 14m(횡단보도·옆길)까지 길 폭이 고른 곳만
+     if(ok){spot=[cx,cz,dx,dz];break}}
+    if(!spot)continue;const [cx,cz,dx,dz]=spot,ry=Math.atan2(dx,dz);   // 로컬 z = 길 방향, x = 가로
+    put(new THREE.BoxGeometry(IW,.2,IL),SLAB,cx,cz,ry,0,.1,0);
+    for(const s of [-1,1])put(new THREE.BoxGeometry(IW+.02,.22,.35),CURB,cx,cz,ry,0,.11,s*(IL/2-.17));   // 양 끝 노란 연석
+    for(let z=-IL/2+5;z<=IL/2-5;z+=7.5)for(const x of [-.9,.9])put(new THREE.CylinderGeometry(.06,.06,2.9,6),MET,cx,cz,ry,x,1.65,z);
+    put(new THREE.BoxGeometry(3.8,.06,IL-4),GLASS,cx,cz,ry,0,3.12,0);
+    for(const s of [-1,1]){put(new THREE.BoxGeometry(.08,.3,IL-4),BLUE,cx,cz,ry,s*1.9,2.98,0);put(new THREE.BoxGeometry(3.8,.3,.08),BLUE,cx,cz,ry,0,2.98,s*(IL/2-2))}
+    for(const s of [-1,1]){put(new THREE.CylinderGeometry(.05,.05,2.2,6),MET,cx,cz,ry,-1.2,1.3,s*(IL/2-.8));put(new THREE.BoxGeometry(.5,.6,.04),BLUE,cx,cz,ry,-1.2,2.15,s*(IL/2-.8))}   // 앞뒤 끝 파란 정류장 기둥
+    for(let k=0;k<6;k++){const r=rr(),lx=(k%2?.55:-.55)+(r-.5)*.3,lz=-IL/2+6+k*5.2+r*2,h=1.55+r*.25,C=PPL[k%3];   // 기다리는 사람(몸통+머리)
+     put(new THREE.CylinderGeometry(.2,.17,h-.25,7),C,cx,cz,ry,lx,.2+(h-.25)/2,lz);put(new THREE.SphereGeometry(.12,7,5),C,cx,cz,ry,lx,.2+h-.12,lz)}
+    CX.carBoxes.push([+cx.toFixed(2),+cz.toFixed(2),IL/2,IW/2,+ry.toFixed(4)]);window.__busStops.push({x:+cx.toFixed(1),z:+cz.toFixed(1)})}
+   const LM=(c,e,o)=>Object.assign(L(c,e),o||{});
+   for(const [list,m] of [[SLAB,L(0x8d8f98,0x16171b)],[CURB,L(0xe2c84a,0x2a2410)],[MET,L(0xc9ced8,0x202228)],[GLASS,LM(0xbfe6ff,0x1d2a36,{transparent:true,opacity:.45,depthWrite:false})],[BLUE,L(0x1f6fe0,0x0c2a66)],[PPL[0],L(0xe85d75,0x1a0a0e)],[PPL[1],L(0x7fc8ff,0x0e1a22)],[PPL[2],L(0xffd27f,0x221a0c)]])
+    if(list.length)X.scene.add(new THREE.Mesh(merge(THREE,list),m))}
+  function rr(){return (rr.s=(rr.s||7)*16807%2147483647)/2147483647}
   window.__exits=CX.exits;window.__scene=X.scene;CX.cam=()=>X.camera};   // 시험용(출구 스크린샷, CX.cam은 perf.js·weight.js가 쓴다)
 // 같은 재질 조각들을 덩어리 하나로 (위치·법선·uv만)
 const merge=(THREE,list)=>{const P=[],N=[],U=[];for(let g of list){if(g.index)g=g.toNonIndexed();P.push(...g.attributes.position.array);N.push(...g.attributes.normal.array);U.push(...g.attributes.uv.array)}
