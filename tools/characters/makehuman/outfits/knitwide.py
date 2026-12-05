@@ -29,7 +29,7 @@ else:   # 둥근 목선(기본: UPOW 6, SW 0.85 — 바닥 평평한 U. UPOW=0�
         if UP <= 0 and p >= np.pi / 2: return NECK
         if UP > 0:   # 바닥 평평한 U(지수 UPOW). 목 높이와 만나는 곳은 부드러운 최소값으로 꺾이지 않게(SK)
             yr = YV + (NECK - YV) * (np.sin(min(p, np.pi / 2)) / np.sin(SW_)) ** UP; k_ = E('SK', 0.18)
-            yr -= E('ZD', 0.5) * max(0.0, 1 - np.sin(min(p, np.pi / 2)) / E('ZW', 0.14))   # 지퍼를 조금 내려 연 곧은 V(2026-12-05 사용자)
+            yr -= E('ZD', 0.25) * max(0.0, 1 - np.sin(min(p, np.pi / 2)) / E('ZW', 0.14))   # 지퍼를 조금 내려 연 곧은 V(2026-12-05 사용자)
             yr -= E('DIP', 0) * np.exp(-(np.sin(min(p, np.pi / 2)) / E('DIPW', 0.08)) ** 2)   # 가운데만 좁게 더 파서 가슴골이 보이게(가슴 꼭지 쪽 목선 높이는 거의 그대로)
             return -k_ * np.log(np.exp(-yr / k_) + np.exp(-NECK / k_))
         x = np.sin(p) * E('XR', 1.3)
@@ -161,6 +161,49 @@ if not CROP and E('BUST', 1) > 0:
             d_ = np.array([X[r_, c_, 0], X[r_, c_, 2] - ZM[r_, c_]]); r0 = np.hypot(*d_)
             if RADM[r_, c_] < r0 or PUSH:
                 k_ = ((1 - WM[r_, c_]) * r0 + WM[r_, c_] * RADM[r_, c_]) / r0; X[r_, c_, 0] = d_[0] * k_; X[r_, c_, 2] = ZM[r_, c_] + d_[1] * k_
+if not CROP and E('TAUT', 1) > 0:   # 2026-12-05 사용자: 가슴 때문에 옷이 팽팽 — 올록볼록 따라가지 않고 판판하게(가로: 단면 볼록 껍질, 세로: 가슴 꼭지 아래는 곧게)
+    from scipy.spatial import ConvexHull
+    tw_ = E('TAUT', 1); fc_ = np.nonzero(T['phi'] < E('TPH', 1.3))[0]
+    czf = lambda y: np.interp(y, T['ys'], T['cz'])
+    X_pre = X.copy()
+    for r_ in range(R_):   # 가로
+        P2 = np.stack([X[r_, :, 0], X[r_, :, 2] - czf(X[r_, :, 1])], 1)
+        hv = ConvexHull(P2).vertices; hs_ = np.array([[P2[hv[i]], P2[hv[(i + 1) % len(hv)]]] for i in range(len(hv))])
+        for c_ in fc_:
+            r0 = np.hypot(*P2[c_]); 
+            if r0 < 1e-6: continue
+            rh = ray_far(hs_, np.zeros(2), P2[c_] / r0)
+            if rh > r0: k_ = 1 + tw_ * (rh - r0) / r0; X[r_, c_, 0] *= k_; X[r_, c_, 2] = czf(X[r_, c_, 1]) + (X[r_, c_, 2] - czf(X[r_, c_, 1])) * k_
+    for c_ in fc_:   # 세로: 가슴 꼭지(가장 튀어나온 줄) 아래는 위쪽 오목 껍질로(가슴 아래로 파고들지 않음)
+        ys_ = X[:, c_, 1]; d_ = np.stack([X[:, c_, 0], X[:, c_, 2] - czf(ys_)], 1); rr_ = np.hypot(d_[:, 0], d_[:, 1])
+        bz = np.nonzero((ys_ > 3.4) & (ys_ < 4.9))[0]
+        if len(bz) == 0: continue
+        ia = bz[np.argmax(rr_[bz])]; idx = list(range(ia, R_))
+        env = []   # (y 내림차순) 위쪽 껍질
+        for i in idx:
+            while len(env) >= 2:
+                (y1, r1), (y2, r2) = (ys_[env[-2]], rr_[env[-2]]), (ys_[env[-1]], rr_[env[-1]])
+                if (r2 - r1) * (ys_[i] - y1) - (rr_[i] - r1) * (y2 - y1) <= 0: env.pop()   # 가운데 점이 직선 아래면 뺌
+                else: break
+            env.append(i)
+        ey = ys_[env][::-1]; er = rr_[env][::-1]
+        for i in idx:
+            rn = np.interp(ys_[i], ey, er)
+            if rn > rr_[i]: k_ = 1 + tw_ * (rn - rr_[i]) / rr_[i]; X[i, c_, 0] *= k_; X[i, c_, 2] = czf(ys_[i]) + (X[i, c_, 2] - czf(ys_[i])) * k_
+    def rad_(Xa):
+        zc = czf(Xa[..., 1]); return np.hypot(Xa[..., 0], Xa[..., 2] - zc)
+    r_lo = rad_(X_pre)
+    for _ in range(int(E('TSM', 6))):   # 줄마다 껍질이 달라 생기는 가로 줄무늬를 위아래·옆으로 고르게(몸 따라가던 원래 값 안으로는 안 들어감)
+        r_ = rad_(X); rs = r_.copy()
+        rs[1:-1] = 0.5 * r_[1:-1] + 0.25 * (r_[2:] + r_[:-2])
+        rs = 0.6 * rs + 0.2 * (np.roll(rs, 1, 1) + np.roll(rs, -1, 1))
+        rs = np.maximum(rs, r_lo); m_ = np.zeros(C_, bool); m_[fc_] = True
+        nk = np.where(m_[None, :] & (np.arange(R_)[:, None] > 0), rs / np.maximum(r_, 1e-6), 1.0)
+        zc = czf(X[..., 1]); X[..., 0] *= nk; X[..., 2] = zc + (X[..., 2] - zc) * nk
+    # 목선 가장자리 근처는 살에 붙은 원래 모양으로 서서히(살에서 떠서 턱이 지지 않게)
+    yt_c = np.array([ytop(p_) for p_ in T['phi']])[None, :]
+    wb = np.clip((yt_c - X_pre[..., 1] - E('TNK', 0.05)) / E('TNKW', 0.45), 0, 1); wb = wb * wb * (3 - 2 * wb)
+    X = X_pre + wb[..., None] * (X - X_pre)
 B.P = P_ORIG
 # 끝부분 다듬기(2026-12-05 사용자): 목선 가장자리 몇 줄을 둘레 방향으로 고르게(들쭉날쭉·모서리 없앰)
 EW = np.clip((T['phi'] - E('EPH', 0.45)) / 0.3, 0, 1)   # 목선 옆·어깨 모서리만(가슴 쪽 바닥은 그대로: 살 조각과 맞물림)
@@ -264,7 +307,7 @@ if PUSH and E('UNHIDE', 1) > 0:   # 목선 위(밖으로 보이는 곳)인 몸 �
     cc_ = PP_[B.F[hh_]].mean(1); zc_ = np.interp(cc_[:, 1], T['ys'], T['cz'])
     fr_ = (cc_[:, 2] > 0.3) & (np.abs(cc_[:, 0]) < 1.2)
     pc_ = np.abs(np.arctan2(cc_[:, 0], cc_[:, 2] - zc_)); yt_ = np.array([ytop(p_) for p_ in pc_])
-    keep_ = fr_ & (cc_[:, 1] > yt_ + E('UNH', 0.0))
+    keep_ = fr_ & (cc_[:, 1] > yt_ + E('UNH', -0.25))
     print('unhide', int(keep_.sum())); hid = sorted(hh_[~keep_].tolist())
 if PUSH and MODE == 'patch':
     hs = set(hid)
