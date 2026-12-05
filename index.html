@@ -560,6 +560,7 @@ if(document.documentElement.classList.contains('go1')){var m=/[?&]city=([a-z]+)/
     {id:'bangkok',lat:13.7370,lon:100.5603,tz:'Asia/Bangkok',name:'Bangkok',country:'Thailand',flag:'TH',goal:20000,test:1,extras:1},   // 방콕 수쿰윗 시험판(docs/cities/bangkok.md). 2026-12-04 사용자 선택으로 도시 고르기에 BETA, 카드 사진 후보 1번
     {id:'kathmandu',lat:27.7100,lon:85.3115,tz:'Asia/Kathmandu',name:'Kathmandu',country:'Nepal',flag:'NP',goal:20000,test:1,extras:1,terrain:1},   // 카트만두 시험판(docs/cities/kathmandu.md). 2026-12-04 시작, 2026-12-05 사용자 선택으로 카드 사진을 넣은 뒤 도시 고르기에 BETA(히말라야 사진 후보 1번)
     {id:'jamsil',lat:37.5095,lon:127.1035,tz:'Asia/Seoul',name:'Jamsil',country:'Korea',flag:'KR',goal:20000,test:1,extras:1},   // 잠실 석촌호수 시험판(docs/cities/jamsil.md). 2026-12-05 시작, 같은 날 사용자 선택으로 도시 고르기에 BETA 공개
+    {id:'honolulu',lat:21.2715,lon:-157.8225,tz:'Pacific/Honolulu',name:'Honolulu',country:'USA',flag:'US',goal:20000,test:1,hide:1},   // 호놀룰루 시험판(docs/cities/honolulu.md). 2026-12-05 시작, 도시 고르기 목록에는 아직 안 보임(?city=honolulu로만)
     {id:'valley',lat:37.03,lon:-110.11,tz:'America/Denver',name:'Valley Road',country:'USA',flag:'US',goal:20000,test:1,extras:1,terrain:1}];   // 모뉴먼트 밸리 시험판(docs/cities/valley.md). 2026-12-04 사용자 선택으로 도시 고르기에 노출(BETA), 카드 사진 img/cities/valley.jpg
   ALL.forEach(c=>{c.url='/?city='+c.id});   // 맨해튼도 ?city=manhattan(주소 '/'는 무작위 도시라서)
   window.CITY_LIST=ALL.filter(c=>!c.soon&&!c.hide);   // hide:1 = 도시 고르기 목록에서만 빼고 ?city=로는 열림(시험판, 2026-12-04 모뉴먼트 밸리 요청)
