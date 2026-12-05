@@ -345,7 +345,7 @@ def scene_duo17():  # 17초, 둘이 나오는 긴 판(2026-12-05 사용자: 더 
     DUO_SET['kinds'] = 'jab,cross,upper,body,hook,hook,cross,jab,cross,jab,jab,body,hook,cross,upper,jab,jab,cross,rhook,hook,body,cross,big'.split(',')
     DUO_SET['yev'] = [(29, 'j'), (104, 'h'), (262, 'h'), (345, 'j'), (419, 'j')]
     # 카메라 여러 대(2026-12-05 사용자: 두 사람 얼굴이 번갈아 보이게, 줌했다가 전체로): (시작 장, 카메라). 큰 타격 2~4장 앞에서 자른다
-    DUO_SET['cuts'] = [(0, 'W'), (30, 'YK'), (64, 'KY'), (100, 'W'), (140, 'MY'), (186, 'KY'), (212, 'W'), (262, 'YK'), (292, 'KY'), (326, 'MK'), (345, 'YK'), (376, 'MK'), (416, 'YK'), (434, 'KYC'), (476, 'W')]
+    DUO_SET['cuts'] = [(0, 'W'), (48, 'KY'), (100, 'W'), (186, 'MY'), (212, 'MK'), (292, 'KY'), (345, 'YK'), (430, 'KYC'), (476, 'W')]   # 15컷 → 9컷(사용자: 컷 줄이기)
     return k, hits, quiet, 510
 
 
@@ -467,7 +467,7 @@ DUO_CAMS = dict(   # bx·bz: 케이 자리 기준 보는 곳(m), ca: 카메라 �
     W=dict(ca=0, bx=0.46, bz=0.05, ty=0.98, cy=1.0, d=7.6),        # 전체(옆)
     KY=dict(ca=-50, bx=0.62, bz=0.08, ty=1.08, cy=1.3, d=4.5),     # 케이 어깨 너머 유키 얼굴
     KYC=dict(ca=-44, bx=1.0, bz=0.08, ty=1.1, cy=1.3, d=3.7),   # 유키 얼굴 더 가까이(마지막 한 방)
-    YK=dict(ca=50, bx=0.28, bz=0.05, ty=1.12, cy=1.36, d=4.5),      # 유키 어깨 너머 케이 얼굴
+    YK=dict(ca=34, bx=0.34, bz=0.05, ty=1.12, cy=1.42, d=4.7),      # 유키 어깨 너머 케이 얼굴
     MK=dict(ca=-28, bx=0.46, bz=0.05, ty=1.1, cy=1.2, d=6.0),      # 중간 거리, 유키 얼굴 쪽
     MY=dict(ca=28, bx=0.46, bz=0.05, ty=1.1, cy=1.2, d=6.0))       # 중간 거리, 케이 얼굴 쪽
 

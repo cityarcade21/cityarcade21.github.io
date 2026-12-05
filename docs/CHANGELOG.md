@@ -332,3 +332,4 @@
 - 2026-12-05 케이 대 유키 17초: 카메라 여러 대(DUO_SET cuts·DUO_CAMS, fight.js cam.bz·ca), 펀치 접촉 보정(gallery/duo_fit.py → DUO_OFF=preview_v3/duo17_off.json, 훅·어퍼컷·바디는 닿는 자세로 따로), 유키 손은 살짝 편 손(duo.js)
 - 2026-12-05 케이 릴스: 케이 11 도구를 영상에 적용(사용자 승인): hands.js(유키 손 hand2 soft), spring.js+springmorph.py(SPRING=1, 두 사람 따로, 유키는 HAIR_Y=6.85 TEE_Y=2.95), handtone.py(케이 손목 색). 렌더 EXTRA=yoga.js,fight.js,hands.js,spring.js
 - 2026-12-05 케이 릴스: 케이 대 유키 17초 영상 preview_v3/kay_vs_yuki_17s_multicam.mp4(카메라 6대 15컷, 펀치 접촉 보정, 소리 D: 얼굴 탁·바디 퍽·바람 소리 없음·긴장 음악, 사용자 선택). 만들기: reel2_frames.py duo17(DUO=1 SPRING=1 DUO_OFF=preview_v3/duo17_off.json DUO_YAW=84) → run.py(DUO=yuki/p31a.json,1.395,0.089,264) → sfx3.py(NOAIR=1 DUR=17, mix_D_real_tense)
+- 2026-12-05 케이 릴스: 실제 녹음 타격음(CC0, OpenGameArt 2묶음) gallery/sfx_cc0/ + gallery/sfx4.py(실제 녹음 믹스), 견본 preview_v3/hit_sound_real_cc0_samples.mp3. 17초판 컷 15→9, 케이 얼굴 카메라 YK ca 34
