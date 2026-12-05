@@ -414,7 +414,7 @@ const ELEG=[null,
  {ms:2500,toe:7,arm:10,sk:6,ez:E.out,end:1}];              // 5 부드럽게 돌고 한 발 끝을 앞으로 뻗어 멈춤
 async function turnElegant(from,to,o){if(!K.g)return;const dir=Math.sign(to-from)||1,ez=o.ez||E.io,TAU=to-from,DG2=180/Math.PI,st={u:0};
  // 발은 모은 채 제자리에서 잔걸음(n번): 딛은 발은 바닥에 두고 다른 발만 뒤꿈치를 들어 따라옴. 몸은 좌우로 흔들지 않음. 마지막 한 걸음은 발만 모음
- const n=o.n||Math.max(1,Math.round(2*Math.abs(TAU)/(2*Math.PI))),N=n+1,f0=dir>0?'l':'r',kn=o.kn==null?13:o.kn,ht=o.ht==null?4:o.ht,pv=1-(o.piv==null?.7:o.piv);   // piv: 딛은 발도 앞꿈치로 조금 따라 돎(큰 걸음에서 다리가 너무 비틀리지 않게)
+ const n=o.n||Math.max(1,Math.round(4*Math.abs(TAU)/(2*Math.PI))),N=n+1,f0=dir>0?'l':'r',kn=o.kn==null?13:o.kn,ht=o.ht==null?4:o.ht,pv=1-(o.piv==null?.4:o.piv);   // piv: 딛은 발도 앞꿈치로 조금 따라 돎(큰 걸음에서 다리가 너무 비틀리지 않게)
  let lastK=-1;
  const rot=u=>from+TAU*ez(Math.min(1,u*N/n));
  const L=lay({w:1,pose:(P,w)=>{const u=st.u,ur=Math.min(1,u*N/n),b=Math.sin(Math.PI*ur),v=Math.min(1.6,Math.abs(rot(Math.min(1,u+.01))-rot(Math.max(0,u-.01)))/.02/Math.abs(TAU));

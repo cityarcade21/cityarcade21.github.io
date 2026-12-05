@@ -19,7 +19,7 @@ await p.evaluate(()=>{document.getElementById('title').style.display='none';docu
  const a=ac();const nb=a.createBuffer(1,a.sampleRate*.11,a.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/d.length*7);
  K.onStep=()=>{const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=nb;f.type='lowpass';f.frequency.value=420;f.Q.value=.5;g.gain.value=.9;s.connect(f).connect(g).connect(a.destination);s.start()}});
 let k=0;const shot=()=>p.screenshot({path:path.join(tmp,String(k++).padStart(5,'0')+'.png')});
-for(let i=1;i<=CNT;i++){await p.evaluate(([i,nm])=>{document.getElementById('lb').textContent=i+'. '+nm;const r0=K.g.rotation.y;turnElegant(r0,r0+2*Math.PI,ELEG[i]).then(()=>{})},[i,NAMES[i]]);
+for(const i of (process.env.LIST||'1,2,3,4,5').split(',').map(Number)){await p.evaluate(([i,nm])=>{document.getElementById('lb').textContent=i+'. '+nm;const r0=K.g.rotation.y;turnElegant(r0,r0+2*Math.PI,ELEG[i]).then(()=>{})},[i,NAMES[i]]);
  for(let j=0;j<75;j++){await p.clock.runFor(40);await shot()}}
 const secs=k*.04;
 const wav=await p.evaluate(async secs=>{const o=window.__oac;const ab=await o.startRendering();const n=Math.min(ab.length,Math.ceil(secs*ab.sampleRate)),ch=[ab.getChannelData(0),ab.getChannelData(1)];
