@@ -107,9 +107,9 @@ if PUSH:
         d = np.hypot((B.P[:, 0] - sg * BX), (B.P[:, 1] - BYc) * 1.1) / RB
         f = np.clip(1 - d, 0, 1); f = f * f * (3 - 2 * f) * own
         Pd[:, 0] -= sg * PX * f; Pd[:, 1] += PY * f; Pd[:, 2] += PZ * f
-        if E('UPF', 0.22) > 0:   # 가슴 윗부분을 앞으로 채워 둥근 돔(옆에서 원뿔처럼 곧은 윗선이 아니게)
-            gu = np.exp(-(np.hypot((B.P[:, 0] - sg * BX) * 0.8, B.P[:, 1] - BYc - E('UPY', 0.4)) / E('UPR', 0.45)) ** 2) * own
-            Pd[:, 2] += E('UPF', 0.22) * gu; f = np.maximum(f, gu * (gu > 0.01))
+        if E('UPF', 0.45) > 0:   # 가슴 윗부분을 앞으로 채워 둥근 돔(옆에서 원뿔처럼 곧은 윗선이 아니게)
+            gu = np.exp(-(np.hypot((B.P[:, 0] - sg * BX) * 0.8, B.P[:, 1] - BYc - E('UPY', 0.35)) / E('UPR', 0.6)) ** 2) * own
+            Pd[:, 2] += E('UPF', 0.45) * gu; f = np.maximum(f, gu * (gu > 0.01))
         if E('TIPF', 0) > 0:   # 2026-12-05 사용자: 가슴 끝이 뾰족하지 않게 둥글게 — 꼭지 둘레를 살짝 눌러 둥근 돔으로
             gt = np.exp(-(np.hypot(B.P[:, 0] - sg * BX, B.P[:, 1] - BYc) / E('TIPR', 0.35)) ** 2) * own
             Pd[:, 2] -= E('TIPF', 0) * gt; f = np.maximum(f, gt * (gt > 0.01))
@@ -131,7 +131,7 @@ if PUSH:
         print('apex', np.round(q, 2), 'neckline margin', round(float(mg), 2), 'OK' if mg >= E('MARG', 0.19) else '*** 너무 드러남 ***')
 BUSTV = np.zeros(len(B.P), bool)
 if not CROP and E('BUST', 1) > 0:
-    BY0, BY1, BPH = E('BY0', 3.3), E('BY1', 5.1), E('BPH', 1.1)
+    BY0, BY1, BPH = E('BY0', 3.3), E('BY1', 5.35), E('BPH', 1.1)
     RADM = np.zeros((R_, C_)); WM = np.zeros((R_, C_)); ZM = np.zeros((R_, C_))
     cache = {}
     for r_ in range(R_):
@@ -222,7 +222,7 @@ if not CROP and E('TAUT', 1) > 0:   # 2026-12-05 사용자: 가슴 때문에 옷
             for cc in (c0, c1):
                 o_ = np.argsort(X[:, cc, 1]); rr.append(np.interp(q_[1], X[o_, cc, 1], rk[o_, cc], left=np.nan, right=np.nan))
             if np.isnan(rr).any(): continue
-            rmax = (1 - t_) * rr[0] + t_ * rr[1] - E('TIPG', 0.03); r0 = np.hypot(q_[0], q_[2] - zc)
+            rmax = (1 - t_) * rr[0] + t_ * rr[1] - E('TIPG', 0.06); r0 = np.hypot(q_[0], q_[2] - zc)
             if r0 > rmax: k_ = rmax / r0; Pd[i_, 0] *= k_; Pd[i_, 2] = zc + (q_[2] - zc) * k_
 if os.environ.get('DUMPX'): np.save(os.environ['DUMPX'], X)
 B.P = P_ORIG
