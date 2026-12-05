@@ -1,7 +1,7 @@
 // 게임 적용 시안: 게임을 열어 걷는 Kay(상자 모양)를 MakeHuman 모델로 바꿔 끼우고 찍는다. 게임 파일은 바꾸지 않는다(읽어서 찍을 때만 고침).
 // node ingame.js <저장소> <출력 접두어> '<shots JSON>'   shots: [{hour, mh:true|false, view:'game'|'close', w, h, at:[x,z]|'tsq', heading}]
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
-const [,,REPO,OUT,SPEC]=process.argv;const MH=path.join(__dirname,'../preview_v2');
+const [,,REPO,OUT,SPEC]=process.argv;const MH=process.env.MHDIR||path.join(__dirname,'../preview_v2');const MODEL=process.env.MODEL||'hero_v2.json';
 const types={'.html':'text/html','.js':'application/javascript','.json':'application/json','.png':'image/png','.jpg':'image/jpeg'};
 (async()=>{
  const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
@@ -10,21 +10,21 @@ const types={'.html':'text/html','.js':'application/javascript','.json':'applica
   const ctx=await b.newContext({viewport:{width:s.w||412,height:s.h||780},deviceScaleFactor:2,hasTouch:true,isMobile:true});const p=await ctx.newPage();
   p.on('pageerror',e=>console.log('E',e.message));p.on('console',m=>{if(m.text().startsWith('LOG'))console.log(m.text())});
   await p.route(/fonts\.|open-meteo/,r=>r.abort());
-  await p.route('http://local/**',r=>{const u=decodeURIComponent(new URL(r.request().url()).pathname);let f=u.startsWith('/mh/')?path.join(MH,u.slice(4)):path.join(REPO,u==='/'?'index.html':u);
+  await p.route('http://local/**',r=>{const u=decodeURIComponent(new URL(r.request().url()).pathname);let f=u==='/mh/model.json'?path.join(MH,MODEL):u.startsWith('/mh/')?path.join(MH,u.slice(4)):path.join(REPO,u==='/'?'index.html':u);
    if(!fs.existsSync(f))return r.fulfill({status:404,body:''});let body=fs.readFileSync(f);
    if(f===path.join(REPO,'index.html')){body=body.toString();const a='function animWalker(dt){',c='renderer.render(scene,camera);';
      if(!body.includes(a)||!body.includes(c))throw new Error('index.html 고칠 자리를 못 찾음');
-     body=body.replace(a,'window.__G={scene,walker,camera,toggleFoot,TSQ,get onFoot(){return onFoot}};'+a).replace(c,'if(window.__beforeRender)window.__beforeRender(camera);'+c)}
+     body=body.replace(a,'window.__G={scene,walker,camera,toggleFoot,TSQ,get onFoot(){return onFoot}};'+a);{const i=body.lastIndexOf(c);body=body.slice(0,i)+'if(window.__beforeRender)window.__beforeRender(camera);'+body.slice(i)}}
    r.fulfill({status:200,contentType:types[path.extname(f)]||'application/octet-stream',body})});
   await p.goto('http://local/index.html?hour='+(s.hour??14)+'&wx=clear');await p.waitForTimeout(2500);
-  await p.click('#start');await p.waitForTimeout(6000);
+  await p.evaluate(()=>{try{localStorage.setItem('nick','ClaudeTest')}catch(e){};document.getElementById('start').click()});await p.waitForTimeout(6000);
   for(let i=0;i<20&&!(await p.evaluate(()=>window.__G&&window.__G.walker.P));i++)await p.waitForTimeout(500);
   await p.evaluate(()=>__G.toggleFoot());await p.waitForTimeout(2500);
   if(s.at)await p.evaluate(at=>{const w=__G.walker;if(at==='tsq'){w.x=__G.TSQ.x+3;w.z=__G.TSQ.z}else{w.x=at[0];w.z=at[1]}},s.at);
   if(s.heading!=null)await p.evaluate(h=>{__G.walker.h=h},s.heading);
   await p.waitForTimeout(1500);
   if(s.mh)await p.evaluate(async()=>{const T=THREE,{scene,walker}=__G;
-   const M=await (await fetch('/mh/hero_v2.json')).json();const g2=new T.Group();g2.scale.setScalar(0.1);let mn=1e9;for(const m of M.meshes)for(const q of m.pos)mn=Math.min(mn,q[1]);const K=new T.Group();g2.position.y=-mn*0.1+0.01;K.add(g2);
+   const M=await (await fetch('/mh/model.json')).json();const g2=new T.Group();g2.scale.setScalar(0.1);let mn=1e9;for(const m of M.meshes)for(const q of m.pos)mn=Math.min(mn,q[1]);const K=new T.Group();g2.position.y=-mn*0.1+0.01;K.add(g2);
    const bones=[],BB={};for(const bd of M.bones){const bn=new T.Bone();bn.name=bd.name;const ph=bd.parent?M.bones.find(x=>x.name===bd.parent).head:[0,0,0];bn.position.set(bd.head[0]-ph[0],bd.head[1]-ph[1],bd.head[2]-ph[2]);if(bd.parent)BB[bd.parent].add(bn);else g2.add(bn);BB[bd.name]=bn;bones.push(bn)}
    g2.updateWorldMatrix(true,true);const skel=new T.Skeleton(bones);const L=new T.TextureLoader();let pend=0;
    await new Promise(res=>{for(const m of M.meshes){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(m.pos.flat(),3));g.setAttribute('uv',new T.Float32BufferAttribute(m.uv.flat(),2));g.setIndex(m.idx);g.computeVertexNormals();
