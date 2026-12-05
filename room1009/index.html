@@ -61,7 +61,7 @@ html,body{height:100%;background:#0e1420;overflow:hidden;font-family:-apple-syst
 .edge.l{left:0}.edge.r{right:0}
 /* 단추·안내 */
 #btn{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(110px + env(safe-area-inset-bottom,0px));width:290px;padding:17px;border-radius:40px;background:rgba(20,30,50,.82);border:1.5px solid #d8b56a;
- color:#f5dfa8;font-size:17px;font-weight:700;text-align:center;letter-spacing:4px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);box-shadow:0 8px 24px rgba(0,0,0,.35);font-family:inherit;cursor:pointer;transition:opacity .3s}
+ color:#f5dfa8;font-size:17px;font-weight:700;text-align:center;letter-spacing:4px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);box-shadow:0 8px 24px rgba(0,0,0,.35);font-family:inherit;pointer-events:none;transition:opacity .3s}
 #btn:active{transform:translateX(-50%) scale(.97)}
 #btn.dim{color:#b9a98a;border-color:#6d6150;font-weight:400;letter-spacing:1px;font-size:15px;pointer-events:none}
 #btn.hide,#hint.hide{opacity:0;pointer-events:none}
@@ -123,7 +123,7 @@ html,body{height:100%;background:#0e1420;overflow:hidden;font-family:-apple-syst
   <div id="shh"></div>
  </div>
  <div id="msg"></div>
- <button id="btn">KNOCK · KNOCK</button>
+ <div id="btn">TAP THE DOOR</div>
  <div id="hint">문을 두드려 보세요</div>
  <div id="sub"></div>
  <div id="tbc">To be continued…</div>
@@ -493,14 +493,18 @@ async function meet(kind,idx,bufP){
  if(kind=='come'){tbc.classList.add('on');await wait(2600)}
  await clearLay(400)}
 function showMsg(m){msg.innerHTML=m[0]+'<small>'+m[1]+'</small>';msg.style.opacity=1}
-async function cooldown(sec){btn.classList.remove('hide');btn.classList.add('dim');for(let s=sec;s>0;s--){btn.textContent='Come back later ('+s+')';await wait(1000)}
- btn.classList.remove('dim');btn.textContent='KNOCK AGAIN'}
+let cooling=false;
+async function cooldown(sec){cooling=true;btn.classList.remove('hide');btn.classList.add('dim');for(let s=sec;s>0;s--){btn.textContent='Come back later ('+s+')';await wait(1000)}
+ btn.classList.remove('dim');btn.textContent='KNOCK AGAIN';cooling=false}
 $('visit').onclick=()=>{ac();const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(f){try{const r=f.call(d,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{})}catch(e){}}
  $('title').classList.add('go');setTimeout(()=>$('title').style.display='none',1300)};
-btn.onclick=async()=>{
+// 노크(2026-12-05 사용자): 아래 버튼 대신 문 아무 데나 톡 → 노크 소리, 두 번 이상 두드리고 잠깐 멈추면 노크로 침
+let taps=0,tapT=null;
+doorL.addEventListener('pointerdown',e=>{if(busy||cooling)return;ac();knockSnd(0);jolt(1);taps++;btn.classList.add('hide');clearTimeout(tapT);
+ tapT=setTimeout(()=>{const n=taps;taps=0;if(n>=2)go();else btn.classList.remove('hide')},650)});
+const go=async()=>{
  if(busy)return;busy=true;ac();msg.style.opacity=0;corr.classList.remove('dark');
  btn.classList.add('hide');hint.classList.add('hide');
- await knock();
  await wait(1400+Math.random()*1400);
  const visits=LS.get('visits',0),fails=LS.get('fails',0);
  const open=visits==0||fails>=2||Math.random()<0.6;
