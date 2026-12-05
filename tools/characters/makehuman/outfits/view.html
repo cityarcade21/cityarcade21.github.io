@@ -19,6 +19,8 @@ const W=+Q.get('w')||390,H=+Q.get('h')||744;
  // 옷마다 가릴 몸 면 지우기
  if(O&&O.hide){const b=M.meshes.find(m=>m.name=='body');const kill=new Uint8Array(b.idx.length/3);for(let i=0;i<O.hide.length;i+=2)for(let j=0;j<O.hide[i+1];j++)kill[O.hide[i]+j]=1;
   const ni=[];for(let f=0;f<kill.length;f++)if(!kill[f])ni.push(b.idx[3*f],b.idx[3*f+1],b.idx[3*f+2]);b.idx=ni}
+ // 옷마다 몸 모양 바꾸기(morph: [점 번호, dx,dy,dz, nx,ny,nz]×n, 2026-12-05 니트 가슴 모으기)
+ if(O&&O.morph){const b=M.meshes.find(m=>m.name=='body');for(let k=0;k<O.morph.length;k+=7){const i=O.morph[k],p=b.pos[i];p[0]+=O.morph[k+1];p[1]+=O.morph[k+2];p[2]+=O.morph[k+3];if(b.n){b.n[3*i]=O.morph[k+4];b.n[3*i+1]=O.morph[k+5];b.n[3*i+2]=O.morph[k+6]}}}
  const list=M.meshes.map(m=>[m,dir]);if(O)for(const m of O.meshes){if(Q.get('tex')&&!m.skin)m.tex=Q.get('tex');list.push([m,odir])}
  const g2=new T.Group();g2.scale.setScalar(0.1);g2.position.x=0.55;{let mn=1e9;for(const m of M.meshes)for(const p of m.pos)mn=Math.min(mn,p[1]);g2.position.y=-mn*0.1+0.01}sc.add(g2);
  const bones=[],BB={};for(const bd of M.bones){const bn=new T.Bone();bn.name=bd.name;const ph=bd.parent?M.bones.find(x=>x.name===bd.parent).head:[0,0,0];

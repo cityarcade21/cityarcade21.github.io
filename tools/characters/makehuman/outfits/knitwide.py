@@ -26,8 +26,10 @@ else:   # 둥근 목선(기본: UPOW 6, SW 0.85 — 바닥 평평한 U. UPOW=0�
     RC = E('RC', 0.8); X0 = 0.98 * RC; Y0 = YV + RC - np.sqrt(RC * RC - X0 * X0); SL = X0 / np.sqrt(RC * RC - X0 * X0)
     UP = E('UPOW', 3.5)
     def ytop(p):
-        if p >= np.pi / 2: return NECK
-        if UP > 0: return YV + (NECK - YV) * min(1.0, np.sin(p) / np.sin(SW_)) ** UP if p < SW_ else NECK   # 바닥 평평한 U(지수 UPOW)
+        if UP <= 0 and p >= np.pi / 2: return NECK
+        if UP > 0:   # 바닥 평평한 U(지수 UPOW). 목 높이와 만나는 곳은 부드러운 최소값으로 꺾이지 않게(SK)
+            yr = YV + (NECK - YV) * (np.sin(min(p, np.pi / 2)) / np.sin(SW_)) ** UP; k_ = E('SK', 0.18)
+            return -k_ * np.log(np.exp(-yr / k_) + np.exp(-NECK / k_))
         x = np.sin(p) * E('XR', 1.3)
         y = YV + RC - np.sqrt(max(RC * RC - x * x, 0)) if x < X0 else Y0 + SL * (x - X0)
         return min(NECK, y)
@@ -213,8 +215,20 @@ hid |= set(np.nonzero((pit | arm_in | leg_in)[B.F].all(1))[0].tolist())
 hid = sorted(hid)
 print('knitwide verts', len(pos), 'tris', len(F), 'hidden body faces', len(hid))
 mesh = mesh_json('knitwide', pos, uv, F, W, B.NB, 'knitwide_01.jpg', {'double': True, 'rough': 0.9}, nsmooth=3)
-meshes = [mesh]
-if PUSH:
+meshes = [mesh]; extra_out = {}
+MODE = os.environ.get('PUSHMODE', 'morph')   # morph: 몸 점을 옮기는 값(Room1009가 적용) / patch: 살 조각 메시
+if PUSH and MODE == 'morph':
+    bm = B.mesh; Nd = vnormals(Pd, B.F); N0 = np.array(bm['n']).reshape(-1, 3) if 'n' in bm else B.N
+    a = np.clip(fpush * 8, 0, 1)[:, None]; Nn = (1 - a) * N0 + a * Nd; Nn /= np.linalg.norm(Nn, axis=1)[:, None]
+    mv = np.nonzero(fpush > 1e-4)[0]; dd = Pd[mv] - P_ORIG[mv]
+    extra_out['morph'] = np.round(np.concatenate([mv[:, None], dd, Nn[mv]], 1), 4).ravel().tolist()
+    extra_out['morph'] = [int(x) if k % 7 == 0 else x for k, x in enumerate(extra_out['morph'])]
+    print('morph verts', len(mv))
+    cand = np.nonzero((fpush[B.F] > 1e-4).any(1))[0]                    # 움직인 살 가운데 목선 아래(니트 속)는 숨김
+    cc_ = Pd[B.F[cand]].mean(1); zc_ = np.interp(cc_[:, 1], T['ys'], T['cz'])
+    pc_ = np.abs(np.arctan2(cc_[:, 0], cc_[:, 2] - zc_)); yt_ = np.array([ytop(p_) for p_ in pc_])
+    hid = sorted(set(hid) | set(cand[cc_[:, 1] < yt_ - E('PUND', 0.2)].tolist()))
+if PUSH and MODE == 'patch':
     hs = set(hid)
     cand = [i for i in np.nonzero((fpush[B.F] > 1e-4).any(1))[0] if i not in hs]
     cc_ = Pd[B.F[cand]].mean(1); zc_ = np.interp(cc_[:, 1], T['ys'], T['cz'])
@@ -232,5 +246,5 @@ if PUSH:
                    'n': np.round(Nn[vv], 2).ravel().tolist()})
     hid = sorted(hs | set(pf))
     print('push-up skin patch verts', len(vv), 'tris', len(pf))
-json.dump({'shape': 'knitwide', 'meshes': meshes, 'hide': runs(hid)}, open(DST, 'w'), separators=(',', ':'))
+json.dump({'shape': 'knitwide', 'meshes': meshes, 'hide': runs(hid), **extra_out}, open(DST, 'w'), separators=(',', ':'))
 print('size', os.path.getsize(DST))

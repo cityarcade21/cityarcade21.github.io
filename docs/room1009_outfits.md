@@ -66,7 +66,9 @@
 - 시안 찍기 팁: run.sh 같은 스크립트로 옷 생성→그림→찍기를 한 번에. view.html에 `&tex=그림.jpg`로 그림만 바꿔 찍을 수 있음. http.server는 2시간이면 멈추니 다시 켤 것(curl로 살아 있는지 확인)
 - ⑧ blouse: 사용자 승인(2026-12-05). 목에 리본(스커트색, 블라우스색이면 묻혀 안 보임) + 앞 단추 블라우스, 퍼프 반팔(사용자 요청, 처음엔 긴 비숍 소매 — LONG=1), 허리 높은 무릎길이 A라인 스커트. 한 메시 `blouse`, 그림 tex_blouse.py '#블라우스' '#스커트' ['#리본'], 높이로 v: 블라우스 v<0.3201, 허리 밴드 ~0.3435, 소매 0.80~0.95, 리본 0.96~. blouse_01 = 아이보리(#cfd3c4)+자두(#5b2a45). gzip 141KB. 차려입은 옷(comfy 없음)
 - ⑧ 색·무늬: 10가지 모두 사용자 승인(2026-12-05) → blouse_02~11(화이트·블랙 / 블러시·차콜 / 하늘·네이비 / 크림·카멜 / 블랙·와인 / 라벤더·진보라 / 아이보리·에메랄드 / 화이트·네이비 물방울 / 아이보리·회색 체크 / 블러시·네이비 잔꽃). 색 값은 `blouse_variants.txt`(번호|블라우스|스커트|리본|PAT|PCOL|env), 스커트 무늬 PAT는 tex_blouse.py(dots·floral·check·hstripe)
-- 남은 모양: ⑨ 크롭 니트+와이드 팬츠. 그다음 모양마다 색·무늬 10가지(시안 먼저)
+- ⑨ knitwide(진행 중, 2026-12-05): 크롭 니트 → V넥 → 사용자 요청으로 '가슴골 보이게 깊고 둥근 U넥 + 몸에 꼭 붙는 니트(바지 속에 넣음) + 가슴 모으기 + 목선 말린 단' + 허리 높은 와이드 팬츠. knitwide.py(NK=crop|v|scoop), tex_knitwide.py
+  - **새 형식 `morph`**: 옷 json에 `"morph": [점 번호, dx,dy,dz, nx,ny,nz, ...]`(7개씩) — 이 옷을 입을 때 base.json 몸(body) 점을 옮기고 빛 방향을 바꾼다(가슴 모으기). Room1009 loadKay가 hide 다음에 적용해야 함(view.html에 같은 코드). PUSHMODE=patch면 예전 방식(살 조각 메시 `skin: true`)
+- 남은 모양: 없음(⑨가 마지막). 그다음 모양마다 색·무늬 10가지(시안 먼저)
 - 옷 규칙 변경(2026-12-05, Room1009 세션이 알려 옴, 사용자 결정): 들어올 때 "차려입은 옷" 한 벌(밤 11시~새벽 5시엔 "편한 옷"), 문 3~4번째에 한 번만 편한 옷으로 갈아입음. 편한 옷 = pajama_01, hoodie_01, tee_01, robe_01, 나머지는 차려입은 옷. **새 옷이 편한 옷이면 list.json 항목에 `"comfy": true`를 넣을 것**(없으면 차려입은 옷). "New dress" 대사는 이제 안 나옴
 - 진행 방식(사용자 선택): 모양마다 Room1009 화면 합성 사진(포즈 1, 앞·옆·뒤 전신)을 보여 주고 승인받기
 - 작업 준비(새 컨테이너): `pip install scipy` → 작업 폴더(예: 스크래치/ow)에 `room1009/outfits/*`(base.json과 그림)와 `lib/three.min.js`, `tools/characters/makehuman/outfits/view.html`을 복사 → 그 폴더에서 `python3 -m http.server 8822 --bind 127.0.0.1`(백그라운드, 시간 한도 길게) → 옷 스크립트 `python3 <옷>.py <폴더>/base.json <폴더>/<옷>.json`, 그림 `python3 tex_*.py <폴더>/<옷>_01.jpg '#색'` → playwright로 `http://127.0.0.1:8822/view.html?w=390&h=744&base=base.json&outfit=<옷>.json&cam=room|full|side|back&t=2` 찍기(deviceScaleFactor 1, 보여 줄 것만 2). 합성 틀은 `comp_*.html`(k_room/full/side/back.png를 같은 폴더에)
