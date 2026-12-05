@@ -37,7 +37,7 @@ html,body{height:100%;background:#0e1420;overflow:hidden;font-family:-apple-syst
 .viewer{position:absolute;left:50%;top:150px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:radial-gradient(#222 40%,#c9a35a 45%)}
 .knocker{position:absolute;left:50%;top:205px;margin-left:-16px;width:32px;height:40px;border:4px solid #c49a45;border-radius:50% 50% 45% 45%;border-top-width:6px;transform-origin:50% 0}
 .lever{position:absolute;right:20px;top:300px;transform-origin:calc(100% - 6px) 50%;width:58px;height:12px;border-radius:6px;background:linear-gradient(#f2d68e,#b98a35);box-shadow:0 2px 3px rgba(0,0,0,.25)}
-.num{position:absolute;left:0;right:0;top:360px;text-align:center;font:italic 600 24px/27px Georgia,serif;color:#c09445;text-shadow:0 1px 0 #fff,0 -1px 1px rgba(80,50,10,.4)}
+.num{position:absolute;left:0;right:0;top:345px;text-align:center;font:italic 600 24px/27px Georgia,serif;color:#c09445;text-shadow:0 1px 0 #fff,0 -1px 1px rgba(80,50,10,.4)}
 .rose{position:absolute;right:14px;top:292px;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fbe7ae,#b98a35)}
 #light{position:absolute;left:22px;right:22px;bottom:-4px;height:4px;background:#ffe2a8;box-shadow:0 0 18px 6px rgba(255,210,140,.7);transition:all .4s}
 #corr.dark #light{background:#776a5c;box-shadow:none}
@@ -235,8 +235,8 @@ async function loadKay(){
   x.fillStyle='#c9a35a';x.beginPath();x.arc(135,156,6,0,7);x.fill();x.fillStyle='#222';x.beginPath();x.arc(135,156,3.6,0,7);x.fill();
   x.fillStyle='#c49a45';x.beginPath();x.ellipse(135,225,16,20,0,0,7);x.ellipse(135,226,12,15,0,0,7);x.fill('evenodd');
   g=x.createRadialGradient(240.4,300.4,0,240.4,300.4,22);g.addColorStop(0,'#fbe7ae');g.addColorStop(1,'#b98a35');x.fillStyle=g;x.beginPath();x.arc(244,304,12,0,7);x.fill();
-  x.font='italic 600 24px Georgia,serif';x.textAlign='center';x.textBaseline='alphabetic';x.save();x.shadowColor='rgba(80,50,10,.4)';x.shadowBlur=1*cw/270;x.shadowOffsetY=-1*chh/VB;x.fillStyle='#c09445';x.fillText('1009',135,381.5);x.restore();
-  x.fillStyle='#fff';x.fillText('1009',135,382.5);x.fillStyle='#c09445';x.fillText('1009',135,381.5);
+  x.font='italic 600 24px Georgia,serif';x.textAlign='center';x.textBaseline='alphabetic';x.save();x.shadowColor='rgba(80,50,10,.4)';x.shadowBlur=1*cw/270;x.shadowOffsetY=-1*chh/VB;x.fillStyle='#c09445';x.fillText('1009',135,366.5);x.restore();
+  x.fillStyle='#fff';x.fillText('1009',135,367.5);x.fillStyle='#c09445';x.fillText('1009',135,366.5);
   const dt=new T.CanvasTexture(dc);dt.encoding=T.sRGBEncoding;dt.anisotropy=8;
   const NU=8,NV=20,pos=[],uv=[],ix=[];for(let j=0;j<=NV;j++)for(let i=0;i<=NU;i++){const u=270*i/NU,v=VB*j/NV,p=P(u,v);pos.push(p.x,Math.max(0,p.y),0);uv.push(i/NU,1-j/NV)}
   for(let j=0;j<NV;j++)for(let i=0;i<NU;i++){const a=j*(NU+1)+i,b=a+1,c=a+NU+1,d=c+1;ix.push(a,c,b,b,c,d)}
