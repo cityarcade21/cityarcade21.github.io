@@ -313,3 +313,4 @@
 - (케이) 요가·춤 12초 영상(소리 없음): 영상용 모델 NOBAKE=1(손을 주먹으로 굳히기 전)로 찍어야 손이 펴진다(bakefist 모델은 손이 항상 주먹). 요가 kay_yoga_12s.mp4(30fps), 춤 kay_dance_12s.mp4(60fps, dance.js 6초 안무 2번, 6초에서 카메라가 가까이로 바뀜)
 - (케이) 자연스러움 개선판 NAT=1(gallery/nat.py: min-jerk 곡선·오버슈트·팔로우스루·숨쉬기·무게 흔들림·눈 깜빡임, reel2_frames.py·yoga_flow.py·dance.js 적용, 춤 카메라 연속 이동). 찍는 중
 - (케이) NAT=1 개선판 영상 3개(kay_boxing_5s_nat, kay_yoga_12s_nat, kay_dance_12s_nat)와 이전 판 비교(compare_boxing/yoga/dance.mp4, 왼쪽 이전·오른쪽 개선) preview_v3
+- (케이) 새 세션을 위해 docs/HANDOFF_KAY.md에 영상 만드는 법·남은 것 정리
