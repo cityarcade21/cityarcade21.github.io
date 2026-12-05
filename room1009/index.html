@@ -66,6 +66,7 @@ html,body{height:100%;background:#0e1420;overflow:hidden;font-family:-apple-syst
 #btn.dim{color:#b9a98a;border-color:#6d6150;font-weight:400;letter-spacing:1px;font-size:15px;pointer-events:none}
 #btn.hide,#hint.hide{opacity:0;pointer-events:none}
 #hint{display:none}
+#btn{display:none!important}   /* 2026-12-05 사용자: 아래 안내 글·표시 없앰(글자는 시험 도구가 상태를 읽는 데만 씀) */
 #msg{position:absolute;left:24px;right:24px;bottom:112px;padding:14px;border-radius:18px;background:rgba(20,30,50,.85);text-align:center;color:#f1e6cf;font-size:15px;line-height:1.6;opacity:0;transition:opacity .5s;pointer-events:none}
 #msg small{display:block;color:#b9ab90;font-size:12.5px}
 #sub{position:absolute;left:0;right:0;bottom:0;padding:70px 28px 162px;background:linear-gradient(transparent,rgba(14,8,14,.55) 35%,rgba(14,8,14,.85));text-align:center;font:italic 500 23px/1.4 "Didot","Bodoni 72",Georgia,serif;color:#fff8ec;text-shadow:0 2px 12px rgba(0,0,0,.9),0 0 3px rgba(0,0,0,.8);opacity:0;transform:translateY(8px);transition:opacity .5s,transform .5s;z-index:5;pointer-events:none}
@@ -513,7 +514,8 @@ $('visit').onclick=()=>{ac();const d=document.documentElement,f=d.requestFullscr
  $('title').classList.add('go');setTimeout(()=>$('title').style.display='none',1300)};
 // 노크(2026-12-05 사용자): 아래 버튼 대신 문 아무 데나 톡 → 노크 소리, 두 번 이상 두드리고 잠깐 멈추면 노크로 침
 let taps=0,tapT=null;
-doorL.addEventListener('pointerdown',e=>{if(busy||cooling)return;ac();knockSnd(0);jolt(1);taps++;btn.classList.add('hide');clearTimeout(tapT);
+doorL.addEventListener('pointerdown',e=>{if(busy)return;ac();knockSnd(0);jolt(1);if(cooling)return;   // 기다리는 동안은 소리만 나고 아무도 안 나옴
+ taps++;btn.classList.add('hide');clearTimeout(tapT);
  tapT=setTimeout(()=>{const n=taps;taps=0;if(n>=2)go();else btn.classList.remove('hide')},650)});
 const go=async()=>{
  if(busy)return;busy=true;ac();msg.style.opacity=0;corr.classList.remove('dark');$('light').classList.remove('off');
