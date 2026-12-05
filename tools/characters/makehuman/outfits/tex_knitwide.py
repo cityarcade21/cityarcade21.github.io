@@ -18,6 +18,12 @@ bandm = ((v > 0.02) & (v < 0.032)) | ((v > 0.272) & (v < 0.302)) | ((v > 0.462) 
 rib2 = np.abs(np.sin(np.pi * u * 150))
 ks = np.where(bandm, 0.86 + 0.1 * rib2 ** 0.5, ks)
 knit = kc[None, None, :] * ks[:, :, None]
+# 가로 줄무늬(2026-12-05 색 시안): STRIPE='#줄색' 이면 몸판·소매에 가로 줄(SW 줄 간격 v, 골지 단은 바탕색)
+import os
+if os.environ.get('STRIPE'):
+    sc_ = hx(os.environ['STRIPE']); sp_ = float(os.environ.get('SW', '0.018'))
+    stm = ((v % sp_) < sp_ * 0.42) & (v < 0.5) & ~bandm
+    knit = np.where(stm[:, :, None], sc_[None, None, :] * ks[:, :, None], knit)
 # 앞 지퍼(2026-12-05 사용자 "앞부분에 쟈크달기"): 몸판 앞 가운데(u 0.5), 목선(v 0.02)부터 밑단(v 0.30)까지. ZIP=0이면 없음
 import os
 if os.environ.get('ZIP', '1') != '0':

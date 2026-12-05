@@ -310,3 +310,4 @@
 - K 옷 ⑨ 니트 시안 23: 시안 19와 1번의 중간 모양(FCY·FMID·FRYU)
 - K 옷 ⑨ 니트: 가슴 모양 결정(시안 21의 1번 + 골 선 연하게), knitwide.py 기본값 FIELD 1·FCLN 0.45
 - K 옷 ⑨ 니트 포장: knitwide.json·knitwide_01.jpg(크림·남색, 금색 지퍼), list.json에 knitwide_01
+- 2026-12-05 ⑨ knitwide 색·무늬 10가지 시안(docs/mockups/kay_outfit_knitwide_colors.jpg), tex_knitwide.py에 STRIPE·SW(가로 줄무늬) 추가
