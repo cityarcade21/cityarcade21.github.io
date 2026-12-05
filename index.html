@@ -1088,12 +1088,23 @@ function* genGround(TC){const scene=TC.G;CUR=TC.G;CURK=TC.K;try{
   const W=flatBuf();const TR=TC.TR;
   {// 바닥을 600m 칸으로 잘게 나눈다(2026-12-04): 수 km짜리 삼각형 2개로 그리면 큰 지도(밸리 21km)에서 2cm 위의 차도·차선과 깊이 계산이 뒤섞여 차도가 구간째 사라져 보였다
     const nx=Math.max(1,Math.ceil((TR.x1-TR.x0)/600)),nz=Math.max(1,Math.ceil((TR.z1-TR.z0)/600)),gx=i=>i===nx?TR.x1:TR.x0+(TR.x1-TR.x0)*i/nx,gz=j=>j===nz?TR.z1:TR.z0+(TR.z1-TR.z0)*j/nz;
-    for(let i=0;i<nx;i++)for(let j=0;j<nz;j++)flatQuad(W,[gx(i),gz(j)],[gx(i+1),gz(j)],[gx(i+1),gz(j+1)],[gx(i),gz(j+1)],0,6)}
+    /* 땅에 구멍 내기(2026-12-05, 잠실 석촌호수 낮은 산책로): 도시 코드가 CX.groundHoles(도구) → [[ [x,z],... ], ...] 고리들을 주면 그 안은 바닥을 그리지 않는다
+       (그 자리의 낮은 바닥·옹벽·물은 도시 코드가 그린다). 구멍에 걸친 칸들은 한 사각형으로 묶어 구멍을 뺀 모양으로 삼각형을 나눈다. 칸 도시(TC.K)는 아직 지원하지 않는다 */
+    const GH=(!TC.K&&CX.groundHoles)?(CX.groundHoles({THREE,inBuilding,roadD:(x,z)=>roadDepth(ROAD_Q,x,z,{d:0,nx:0,nz:0,e:null}).d})||[]).filter(r=>r&&r.length>2):[];
+    let hb=null;for(const r of GH)for(const q of r){hb=hb||[1e9,1e9,-1e9,-1e9];hb[0]=Math.min(hb[0],q[0]);hb[1]=Math.min(hb[1],q[1]);hb[2]=Math.max(hb[2],q[0]);hb[3]=Math.max(hb[3],q[1])}
+    let ci=null;
+    for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){
+      if(hb&&gx(i)<hb[2]+2&&gx(i+1)>hb[0]-2&&gz(j)<hb[3]+2&&gz(j+1)>hb[1]-2){ci=ci||[i,j,i,j];ci[0]=Math.min(ci[0],i);ci[1]=Math.min(ci[1],j);ci[2]=Math.max(ci[2],i);ci[3]=Math.max(ci[3],j);continue}
+      flatQuad(W,[gx(i),gz(j)],[gx(i+1),gz(j)],[gx(i+1),gz(j+1)],[gx(i),gz(j+1)],0,6)}
+    if(ci){const R=[[gx(ci[0]),gz(ci[1])],[gx(ci[2]+1),gz(ci[1])],[gx(ci[2]+1),gz(ci[3]+1)],[gx(ci[0]),gz(ci[3]+1)]],all=R.concat(...GH),V=q=>new THREE.Vector2(q[0],q[1]);let tri=null;
+      try{tri=THREE.ShapeUtils.triangulateShape(R.map(V),GH.map(r=>r.map(V)))}catch(e){}
+      if(tri&&tri.length)for(const t of tri)flatTri(W,all[t[0]],all[t[1]],all[t[2]],0,6);else flatQuad(W,R[0],R[1],R[2],R[3],0,6)}}
   flatMesh(W,GROUND.walk=shared(TC,'walk',()=>GROUND_MIX?groundMix():new THREE.MeshLambertMaterial({map:walkTex,side:THREE.DoubleSide})),3);
   // 공원 잔디, 칸 녹지(TC.V: 0.1m 좌표 다각형)
   const G=flatBuf();if(!TC.K)fillPoly(G,PARKPOLY,.01,10);
   for(const f of TC.V){const P=[];for(let i=0;i<f.length;i+=2)P.push([f[i]/10,f[i+1]/10]);let tri;try{tri=THREE.ShapeUtils.triangulateShape(P.map(q=>new THREE.Vector2(q[0],q[1])),[])}catch(e){continue}for(const t of tri)flatTri(G,P[t[0]],P[t[1]],P[t[2]],.01,10)}
-  if(!TC.K){const Wt=flatBuf();for(const w of WATERS){if(!w.holes.length){fillPoly(Wt,w,.03,20);continue}const all=w.concat(...w.holes);let tri;try{tri=THREE.ShapeUtils.triangulateShape(w.map(q=>new THREE.Vector2(q[0],q[1])),w.holes.map(h=>h.map(q=>new THREE.Vector2(q[0],q[1]))))}catch(e){continue}for(const t of tri)flatTri(Wt,all[t[0]],all[t[1]],all[t[2]],.03,20)}   // 구멍(섬) 있는 물은 구멍을 빼고(로포텐 바다)
+  if(!TC.K){const Wt=flatBuf(),WY=STY.waterY??.03;for(const w of WATERS){if(!w.holes.length){fillPoly(Wt,w,WY,20);continue}   // style.waterY: 물 높이(잠실 낮은 산책로는 땅보다 낮다)
+   const all=w.concat(...w.holes);let tri;try{tri=THREE.ShapeUtils.triangulateShape(w.map(q=>new THREE.Vector2(q[0],q[1])),w.holes.map(h=>h.map(q=>new THREE.Vector2(q[0],q[1]))))}catch(e){continue}for(const t of tri)flatTri(Wt,all[t[0]],all[t[1]],all[t[2]],WY,20)}   // 구멍(섬) 있는 물은 구멍을 빼고(로포텐 바다)
   flatMesh(Wt,new THREE.MeshPhongMaterial({color:0x2c5a9a,emissive:0x0a1a38,specular:0xbfd8ff,shininess:80,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1.5,polygonOffsetUnits:-1.5}),2)}   // 연못
   if(!TC.K||G.p.length)flatMesh(G,GROUND.grass=shared(TC,'grass',()=>groundMat(grassTex,0xffffff,0x061008)),2);
   const PP=flatBuf();for(const p of TC.P){const c=cumOf(p.pts);stripAlong(PP,p.pts,c,0,c[c.length-1],-p.w/2,p.w/2,.02,6);for(const q of [p.pts[0],p.pts[p.pts.length-1]])disc(PP,q[0],q[1],p.w/2,.02,6,8)}
@@ -1144,7 +1155,7 @@ function* genGround(TC){const scene=TC.G;CUR=TC.G;CURK=TC.K;try{
 }
 }finally{CUR=SCN;CURK=null}}
 if(!STREAM)runGen(genGround(WHOLE));
-{const GS=STREAM?9000:6000,m=new THREE.Mesh(new THREE.PlaneGeometry(GS,GS).rotateX(-Math.PI/2),new THREE.MeshLambertMaterial({color:0x1a1421}));m.position.y=-.08;m.renderOrder=3;scene.add(m);}
+{const GS=STREAM?9000:6000,m=new THREE.Mesh(new THREE.PlaneGeometry(GS,GS).rotateX(-Math.PI/2),new THREE.MeshLambertMaterial({color:0x1a1421}));m.position.y=CX.groundHoles?Math.min(-.08,(STY.waterY||0)-1.5):-.08;m.renderOrder=3;scene.add(m);}   // 땅에 구멍을 내는 도시(잠실 낮은 산책로)는 받침 판이 구덩이를 덮지 않게 물보다 아래로
 
 // 미니맵 원본 (1m = MPX 픽셀)
 let MPX=STY.miniPx||.6,MX0=VIEW.x0,MZ0=VIEW.z0,MW=VIEW.x1-VIEW.x0,MH=VIEW.z1-VIEW.z0;const MMC={x:1e9,z:1e9,t:0};   // 칸 도시: 차 주변 1.4km (MMC: 마지막으로 그린 중심)
@@ -3233,7 +3244,7 @@ let onFoot=false,act=null;
 const walker={x:0,z:0,h:0,vx:0,vz:0,speed:0,y:0,phase:0,P:null,camYaw:0};
 const parked=[];let myParts=null;
 const player=(()=>{const c=makeCar(0x5f8fd8,'player');return body(c.g,c.parts)})();
-window.__player=player;   // 시험·릴스 도구용 내 차 접근(tools/reels)
+window.__player=player;window.__walker=walker;   // 시험·릴스 도구용 내 차 접근(tools/reels)
 act=player;myParts=player.parts;
 let cash=0,best=0;
 try{best=+localStorage.getItem(CITY.bestKey||'solmare-best')||0}catch(e){}
@@ -3946,8 +3957,10 @@ function stepWalker(dt){
   for(const s of PARKWALL){const dx=s[2]-s[0],dz=s[3]-s[1],L2=dx*dx+dz*dz||1;let t=((w.x-s[0])*dx+(w.z-s[1])*dz)/L2;if(t<0||t>1)continue;const cx=s[0]+dx*t,cz=s[1]+dz*t,d=Math.hypot(w.x-cx,w.z-cz);
     if(d<.7){const pdx=(w.px??w.x)-cx,pdz=(w.pz??w.z)-cz,pd=Math.hypot(pdx,pdz)||1;w.x=cx+pdx/pd*.71;w.z=cz+pdz/pd*.71}}   // 돌담은 입구로만
   if(CX.solids)for(const s of CX.solids){const dx=w.x-s[0],dz=w.z-s[1],m=s[2]+R;if(dx>m||dx<-m||dz>m||dz<-m)continue;const d=Math.hypot(dx,dz);if(d<m&&d>1e-4){w.x=s[0]+dx/d*m;w.z=s[1]+dz/d*m}}   // 도시 전용 둥근 기둥(서울 나무·미디어폴) [x,z,반지름]
+  /* 발밑 높이(2026-12-05): 도시 코드가 CX.groundY(x,z)를 주면 그 높이를 따라 걷는다(잠실 호숫가 낮은 산책로·계단). 한 걸음에 0.45m 넘게 높이가 바뀌는 곳(옹벽 위·아래)은 벽처럼 막는다 */
+  let gy=0;if(CX.groundY){gy=CX.groundY(w.x,w.z);if(w.px!==undefined&&Math.abs(gy-CX.groundY(w.px,w.pz))>.45){w.x=w.px;w.z=w.pz;gy=CX.groundY(w.x,w.z)}}
   w.px=w.x;w.pz=w.z;
-  w.y+=(0-w.y)*Math.min(1,dt*12);
+  w.y+=(gy-w.y)*Math.min(1,dt*12);
 
 }
 function animWalker(dt){
@@ -4539,7 +4552,8 @@ function update(dt){
   else{camN+=(0-camN)*Math.min(1,dt*3);camS+=(0-camS)*Math.min(1,dt*3)}
   tmp.set(act.x-fx*back+sideX,up,act.z-fz*back+sideZ);
   camPos.lerp(tmp,1-Math.exp(-dt*5));
-  {let k=1;if(inBuilding(camPos.x,camPos.z,.3)){k=.55;for(let q=.9;q>.56;q-=.1)if(!inBuilding(act.x+(camPos.x-act.x)*q,act.z+(camPos.z-act.z)*q,.3)){k=q;break}}
+  {const cb=(x,z)=>inBuilding(x,z,.3)||(onFoot&&CX.groundY&&CX.groundY(x,z)>camPos.y-.4);   // 건물 안이거나 땅속(낮은 산책로에서 옹벽 뒤)
+   let k=1;if(cb(camPos.x,camPos.z)){k=onFoot?.3:.55;for(let q=.9;q>(onFoot?.31:.56);q-=.1)if(!cb(act.x+(camPos.x-act.x)*q,act.z+(camPos.z-act.z)*q)){k=q;break}}
     camK+=(k-camK)*Math.min(1,dt*(k<camK?14:2.5))}
   camera.position.set(act.x+(camPos.x-act.x)*camK,camPos.y,act.z+(camPos.z-act.z)*camK);
   if(shake>0){camera.position.x+=rf(-1,1)*shake*.6;camera.position.y+=rf(-1,1)*shake*.4;shake=Math.max(0,shake-dt*2.5)}
