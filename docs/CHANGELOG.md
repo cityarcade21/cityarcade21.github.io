@@ -349,3 +349,4 @@
 - 잠실: 낮은 산책로 3m(시안 docs/mockups/jamsil_lowwalk.html ①) 사용자 선택, Fable 세션에 넘김
 - 잠실: 캐슬아일랜드 걸어서 들어가기 선택(Fable 낮은 산책로 작업 뒤에 시작)
 - 잠실: 석촌호수 낮은 산책로 3m(옹벽·난간·걸어서 오르내리는 계단 24곳, 깊이는 style.lakeDrop 값 하나). 엔진: CX.groundHoles(땅 구멍)·CX.groundY(발밑 높이)·style.waterY 추가 (2026-12-05)
+- 어려운 일 세션을 "어려운 일 2 (Fable)"(session_01CejgdDxWa2RsAeDRqXqVDs)로 옮김, CLAUDE.md 주소 바꿈 (2026-12-05 사용자 지시)
