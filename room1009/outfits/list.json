@@ -50,9 +50,89 @@
  {
   "id": "cocktail_01",
   "shape": "cocktail",
-  "name": "칵테일 드레스(끈 없음)",
+  "name": "칵테일 드레스(에메랄드)",
   "tex": {
    "cocktail": "cocktail_01.jpg"
+  }
+ },
+ {
+  "id": "cocktail_02",
+  "shape": "cocktail",
+  "name": "칵테일 드레스(블랙)",
+  "tex": {
+   "cocktail": "cocktail_02.jpg"
+  }
+ },
+ {
+  "id": "cocktail_03",
+  "shape": "cocktail",
+  "name": "칵테일 드레스(레드)",
+  "tex": {
+   "cocktail": "cocktail_03.jpg"
+  }
+ },
+ {
+  "id": "cocktail_04",
+  "shape": "cocktail",
+  "name": "칵테일 드레스(버건디 벨벳)",
+  "tex": {
+   "cocktail": "cocktail_04.jpg"
+  }
+ },
+ {
+  "id": "cocktail_05",
+  "shape": "cocktail",
+  "name": "칵테일 드레스(로열 블루)",
+  "tex": {
+   "cocktail": "cocktail_05.jpg"
+  }
+ },
+ {
+  "id": "cocktail_06",
+  "shape": "cocktail",
+  "name": "칵테일 드레스(샴페인 골드)",
+  "tex": {
+   "cocktail": "cocktail_06.jpg"
+  }
+ },
+ {
+  "id": "cocktail_07",
+  "shape": "cocktail",
+  "name": "칵테일 드레스(블러시 핑크)",
+  "tex": {
+   "cocktail": "cocktail_07.jpg"
+  }
+ },
+ {
+  "id": "cocktail_08",
+  "shape": "cocktail",
+  "name": "칵테일 드레스(블랙 물방울)",
+  "tex": {
+   "cocktail": "cocktail_08.jpg"
+  }
+ },
+ {
+  "id": "cocktail_09",
+  "shape": "cocktail",
+  "name": "칵테일 드레스(실버 스팽글)",
+  "tex": {
+   "cocktail": "cocktail_09.jpg"
+  }
+ },
+ {
+  "id": "cocktail_10",
+  "shape": "cocktail",
+  "name": "칵테일 드레스(네이비 줄무늬)",
+  "tex": {
+   "cocktail": "cocktail_10.jpg"
+  }
+ },
+ {
+  "id": "cocktail_11",
+  "shape": "cocktail",
+  "name": "칵테일 드레스(아이보리 줄무늬)",
+  "tex": {
+   "cocktail": "cocktail_11.jpg"
   }
  },
  {
