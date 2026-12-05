@@ -14,3 +14,4 @@
 - 목록: index.html ALL에 `hide:1`(도시 고르기에 안 보임, `?city=honolulu`로만 열림). 시작 자리 와이키키 Kalākaua Avenue
 - 확인: 열림·출발·거리 이름·현지 시각 OK(docs/mockups/honolulu_first_drive.png). 모양은 아직 맨해튼 기본(유리 고층·스테이크 가게 간판). 404 하나(카드 사진 img/cities/honolulu.jpg 없음으로 보임)
 - 남은 일: 장면 시안 ①(docs/mockups/honolulu.png)처럼 모습 바꾸기(야자수·모래 해변·리조트 호텔·하와이 간판), 분화구 언덕(지형), 카드 사진, 휴대폰 확인
+- 2026-12-05 모습 시안 docs/mockups/honolulu_look.html(.png): ① 흰 리조트 거리 ② 파스텔 리조트 거리. 카드 사진 후보 docs/mockups/honolulu_card_photos.html(.png) 1~4(위키미디어 공용). 사용자 선택 기다림
