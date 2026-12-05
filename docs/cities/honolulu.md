@@ -31,4 +31,6 @@
 - 차도·건물 8m 안은 평평, 60m까지 서서히. 분화구 중심에서 1,200~1,500m 사이에서 0으로 줄이고 5m 아래는 버림(GLO-30은 나무·건물 높이도 들어 있어 시내에 혹이 생겼음)
 - extras.js craterBuild(로포텐 terrainBuild 방식, 자체 공기 원근, 카메라 far 6000), 확인용 CITY_X.hAt(x,z). 출처 표시 city.js credit에 Copernicus 추가
 - 확인 화면 docs/mockups/honolulu_crater_applied.png(Monsarrat Ave 게임 화면), honolulu_crater_street.png. 전체 시험 11곳 OK
-- 아직: 휴대폰 성능 확인
+- 0.180 배포, 실제 주소에서 언덕 보임 확인(docs/mockups/honolulu_crater_live.png). 아직: 휴대폰 성능 확인
+- 다듬기 시안 docs/mockups/honolulu_crater_tune.html(봉우리 ①~③, 남쪽 비탈 ①~③). 남쪽 비탈 벽은 비탈 중턱 외딴 건물 둘레를 깎아 생긴 구덩이(71도). 도구 옵션 SMOOTH·SLOPE·HILLB(1이면 외딴 건물 10채 뺌, 기본 0). 사용자 선택 기다림
+- 2026-12-05 다듬기 사용자 선택: 봉우리 ① 그대로, 비탈 ② 외딴 건물 10채 빼기(HILLB 기본 1, tiles에서 지움). 함께 고친 문제: 지형 32m 칸 세모가 차도 위를 최대 4.8m 덮었음(0.180) → 차도 가장자리 40m까지 평평(ROADFLAT), 길·보도 위 지형 0곳 확인. 확인 화면 docs/mockups/honolulu_crater_south.png
