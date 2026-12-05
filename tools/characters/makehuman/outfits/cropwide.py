@@ -10,22 +10,22 @@ from garment import (Body, hull_radius, smooth_rows, grid_mesh, hide_faces, runs
 
 SRC, DST = sys.argv[1], sys.argv[2]
 E = lambda k, d: float(os.environ.get(k, d))
-TOPHEM = E('TOPHEM', 3.32); OFF = E('OFF', 0.08); NECK = E('NECK', 6.2); FDROP = E('FDROP', 0.25); RIB = E('RIB', 0.22)
+TOPHEM = E('TOPHEM', 3.32); OFF = E('OFF', 0.03); NECK = E('NECK', 6.2); FDROP = E('FDROP', 0.25); RIB = E('RIB', 0.22)
 WAIST = E('WAIST', 3.07); ANKLE = E('ANKLE', -6.75); POFF = E('POFF', 0.05); WIDE = E('WIDE', 0.06)
 M = json.load(open(SRC)); B = Body(M)
 trunk = ~B.isarm & ~B.ishead
 
-# ---- 크롭 니트: 둥근 목, 넉넉하지만 짧게. 밑단 골지가 살짝 조인다
+# ---- 크롭 니트: 둥근 목, 짧게. 2026-12-05 사용자: 몸에 완전히 붙게(OFF 0.08→0.03, 가슴 아래 늘어짐 없음, 소매도 팔에 붙게)
 ytop = lambda p: NECK - FDROP * np.exp(-(p / 0.9) ** 2)
-rib = lambda Y, p: -0.03 * np.clip((TOPHEM + RIB - Y) / RIB, 0, 1)
-T = torso_tube(B, ytop, TOPHEM, OFF, FLARE=0.0, C=64, R=30, top=NECK + 0.1, hem_ease=0.0, hang_from=4.3, hang=0.97,
+rib = lambda Y, p: -0.01 * np.clip((TOPHEM + RIB - Y) / RIB, 0, 1)
+T = torso_tube(B, ytop, TOPHEM, OFF, FLARE=0.0, C=64, R=30, top=NECK + 0.1, hem_ease=0.0, hang_from=(E('HANGY', 4.3) if E('HANGY', -1) > 0 else None), hang=0.97,
                sec=shoulder_section(B, 1.6), top_smooth=(4.9, 40), extra_r=rib)
 X = T['X']; R_, C_ = X.shape[:2]
 U = np.tile(np.arange(C_) / C_, (R_, 1)); V = 0.02 + 0.28 * T['s'][:, None] * np.ones((1, C_))
 p0, u0, f0 = grid_mesh(X, U, V)
 parts = [(p0, u0, f0, np.ones(len(p0)))]
 # 긴 소매: 손목까지, 끝은 골지 단으로 좁아지고 그 위로 살짝 부풂
-off = lambda t: 0.08 + 0.06 * np.clip(1 - t / 0.35, 0, 1) + 0.04 * np.clip(t, 0, 1.8) + 0.03 * np.exp(-((t - 1.72) / 0.08) ** 2) - 0.1 * np.clip((t - 1.8) / 0.06, 0, 1)
+off = lambda t: E('SLV', 0.035) + 0.05 * np.clip(1 - t / 0.35, 0, 1) + 0.01 * np.clip(t, 0, 1.8) - 0.01 * np.clip((t - 1.8) / 0.06, 0, 1)   # 팔에 붙는 소매
 arm_in = np.zeros(len(B.P), bool)
 for sd in ('l', 'r'):
     Xs, ts, ins = sleeve(B, sd, -0.04, 1.97, off, CS=26, RS=28); arm_in |= ins
