@@ -327,3 +327,4 @@
 - 2026-12-05 케이 후드티: 속 반바지 피부색(SHORTS_RGB=200,150,128, 사용자 요청), 길이 시안 0·3·6cm(dress.py HOOD_LEN), 길이는 사용자 선택 대기
 - 2026-12-05 케이 릴스: 후드티 복싱 10초 영상 3종(소리 A·B·C, 피부색 반바지, 지금 길이) preview_v3/kay_hoodie_boxing_10s_*.mp4
 - 2026-12-05 케이 릴스: 후드티 10초 흰 반바지판 3종 preview_v3/kay_hoodie_white_boxing_10s_*.mp4(사용자 요청), 두 사람 렌더 도구 gallery/duo.js·run.py DUO(유키 영상용, 시안 전)
+- 2026-12-05 케이 릴스: 케이가 유키를 치는 영상 시안(정지 사진 preview_v3/kay_vs_yuki_stills.jpg). reel2_frames.py DUO=1·scene_duo10·yuki_rows, 유키 모델은 origin/claude/yuki의 yuki/draft/p31a.json+그림을 MHDIR/yuki/에 복사. 렌더: DUO=yuki/p31a.json,1.395,0.089,264(run.py), 장면 DUO_YAW=84 DUO_D=7.6 DUO_BX=0.46. 사용자 승인 대기

@@ -312,6 +312,11 @@ def scene_base10c():  # 10초(2026-12-05 사용자: 후드티 10초): base6c를 
     return k, hits, quiet, 300
 
 
+def scene_duo10():  # 10초, 둘이 나오는 판(2026-12-05 사용자: 케이가 유키를 침): base10c에서 측면으로 돌기만 뺌(상대를 계속 마주 봄). 유키 동작은 아래 yuki_rows가 hits·KINDS에 맞춰 만든다
+    k, hits, quiet, n = scene_base10c(); YAWK[:] = []
+    return k, hits, quiet, n
+
+
 def scene_newposes():  # 새 동작 확인용 정지 사진
     LAG[:] = 0
     ks = [GUARD, UPPER_PRE, UPPER, BODY, REAR_HOOK, OVER_PRE, OVER]
@@ -367,6 +372,55 @@ def scene_keys():  # 열쇠 자세만 한 장씩 (확인용, 늦게 출발·들�
 
 keys, hits, quiet, n = globals()['scene_' + SCENE]()
 rows = bounce(timeline(keys, n), quiet)
+DUO = os.environ.get('DUO') == '1'   # 둘째 인물(유키)이 맞는 동작을 같이 만든다(gallery/duo.js, run.py의 DUO와 함께 씀)
+DUO_KINDS = os.environ.get('KINDS', 'jab,cross,upper,body,hook,hook,cross,jab,cross,jab,jab,big').split(',')
+DUO_YAW = float(os.environ.get('DUO_YAW', '62'))   # 케이가 화면 오른쪽을 보는 각도
+
+
+def yuki_rows(hits, kinds, n):
+    # 유키(키 158cm, 케이 뼈대의 약 0.93배): 가드로 서 있다가 맞는 순간 종류별로 반응하고 돌아온다. 케이가 슬립·위빙할 때는 유키가 먼저 잽·훅을 낸다(피하는 동작에 이유가 생김)
+    S = 0.93
+    def Y(**kw):
+        o = P(**kw); base = dict(pp=[0, -0.95, 0], py=-28, ln=12, nd=8)
+        for k2, v in base.items():
+            if k2 not in kw: o[k2] = v
+        o['fl'] = [FL[0] * S, -7.07, FL[2] * S + kw.get('dz', 0)]; o['fr'] = [FR[0] * S, -7.07, FR[2] * S + kw.get('dz', 0)]; o.pop('dz', None)
+        for a in 'LR': o[a]['c'] = [c * S for c in o[a]['c']]
+        return o
+    DROP = dict(L=dict(c=[1.9, -1.6, 1.6]), R=dict(c=[-0.9, -1.4, 1.6]))
+    YG = Y()
+    R = {'jab': Y(pp=[0, -0.95, -0.35], ln=6, nd=-16, hy=-6),
+         'cross': Y(pp=[0.1, -1.0, -0.7], ln=0, nd=-24, hy=-24, tw=-10, sd=4),
+         'upper': Y(pp=[0, -0.7, -0.5], ln=-6, nd=-36, hy=6),
+         'body': Y(pp=[0, -1.9, -0.6], ln=34, nd=20, sd=6, **DROP),
+         'hook': Y(pp=[0.25, -1.1, -0.3], ln=8, nd=-6, hy=34, tw=14, sd=-10),
+         'big': Y(pp=[0.2, -1.2, -1.6], ln=-12, nd=-38, hy=-32, tw=-18, sd=6, **DROP)}
+    STAG = Y(pp=[0.1, -1.9, -2.3], ln=26, nd=24, sd=-6, dz=-2.2, **DROP)
+    YJ = Y(pp=[0.05, -1.0, 0.45], py=-38, ln=14, L=dict(d=[-0.1, 0.1, 1], r=0.9, k=1, w=0, e=[1, -0.2, 0], u=[0, 1, 0]))
+    YH = Y(pp=[-0.1, -1.1, 0.1], py=-58, tw=-10, ln=12, L=dict(c=[0.4, 0.7, 2.6], e=[1, 0.1, -0.3], u=[0, 1, 0.2]))
+    ev = sorted([(hf, kd) for (hf, amp), kd in zip(hits, kinds)] + [(f, 'y' + t) for f, t in ((29, 'j'), (104, 'h'), (207, 'j'))] if n >= 300 else [(hf, kd) for (hf, amp), kd in zip(hits, kinds)])
+    K = [(0, YG, 'io')]
+    def put(t, pose, c):
+        while K and K[-1][0] >= t: K.pop()
+        K.append((t, pose, c))
+    for t, kd in ev:
+        if kd[0] == 'y': Pz = YJ if kd == 'yj' else YH; put(t, YG, 'io'); put(t + 3, Pz, 'out'); put(t + 5, Pz, 'lin'); put(t + 11, YG, 'io')
+        elif kd == 'big': put(t, YG, 'io'); put(t + 2, R[kd], 'out'); put(t + 5, R[kd], 'lin'); put(t + 22, STAG, 'io'); put(n - 1, STAG, 'io')
+        else: put(t, YG, 'io'); put(t + 2, R[kd], 'out'); put(t + 4, R[kd], 'lin'); put(t + 12, YG, 'io')
+    if K[-1][0] < n - 1: K.append((n - 1, K[-1][1], 'io'))
+    sv = LAG.copy(); LAG[:] = 0; LAG[7] = 0.5; LAG[19:51] = 1.5
+    r2 = timeline(K, n); LAG[:] = sv
+    for f0, v in enumerate(r2):
+        f = f0 / SUB; v[1] += -0.1 * (0.5 - 0.5 * math.cos(2 * math.pi * (f + 5) / 17))
+    faces = []
+    for f0 in range(len(r2)):   # 맞은 직후 얼굴: 눈 감김·입 벌어짐·눈썹 안쪽 올라감, 0.3초쯤에 풀림
+        f = f0 / SUB; h = max([math.exp(-(f - hf) / 7) * min(1, 0.45 + amp / 8) for hf, amp in hits if f >= hf] + [0])
+        h = max(h, 0.75 if f > hits[-1][0] + 2 else 0)
+        faces.append({k2: round(v * h, 3) for k2, v in (('eye-left-closure', 0.95), ('eye-right-closure', 0.95), ('mouth-open', 0.45), ('eyebrows-left-inner-up', 0.8), ('eyebrows-right-inner-up', 0.8), ('mouth-depression', 0.5))} if h > 0.02 else {})
+    return r2, faces
+
+
+if DUO: rows2, faces2 = yuki_rows(hits, DUO_KINDS, n); YAW = DUO_YAW; CAM = dict(ty=0.98, cy=1.0, d=float(os.environ.get('DUO_D', '6.4')), bx=float(os.environ.get('DUO_BX', '0.36')))
 CAMX = os.environ.get('CAMX') == '1'      # 카메라 움직임(2026-12-05): 큰 펀치 앞 천천히 밀고 들어가고 임팩트 뒤 풀리며, 손으로 든 듯한 미세 흔들림
 RECOIL = os.environ.get('RECOIL') == '1'  # 반동(2026-12-05): 임팩트 뒤 몸통·고개가 한 번 출렁이다 가라앉음(감쇠 진동)
 
@@ -406,6 +460,7 @@ for f, v in enumerate(rows):
         if amp >= 6 and 0 <= d < 8: cam['z'] = cam.get('z', 1) + 0.04 * (1 - d / 8)
     F['cam'] = cam
     post = 'fight(' + json.dumps(F) + ',o)'
+    if DUO: post += ';duo(' + json.dumps(unflat(rows2[len(shots)])) + ',' + json.dumps(faces2[len(shots)]) + ')'
     shots.append({'P': {'face': nat.face_blink(f / 30) if NAT else {}}, 'mood': MOOD, 'o': {'yaw': round(yaw_at(f), 2), 'hl': 'fist', 'hr': 'fist', 'fov': 24, 'pre': f'enableDQS({DQS_MIX})', 'post': post}})
 json.dump(shots, open(os.path.join(OUT, 'reel.json'), 'w'))
 open(os.path.join(OUT, 'hits.txt'), 'w').write('\n'.join(f'{hf}\t{hf / 30:.2f}s\t{amp}' for hf, amp in hits) + '\n')
