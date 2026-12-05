@@ -326,3 +326,4 @@
 - 2026-12-05 케이 릴스: 10초 복싱 장면 scene_base10c 추가(위빙 측면 포함), sfx3.py에 KINDS·DUR(6초 아닌 장면용)
 - 2026-12-05 케이 후드티: 속 반바지 피부색(SHORTS_RGB=200,150,128, 사용자 요청), 길이 시안 0·3·6cm(dress.py HOOD_LEN), 길이는 사용자 선택 대기
 - 2026-12-05 케이 릴스: 후드티 복싱 10초 영상 3종(소리 A·B·C, 피부색 반바지, 지금 길이) preview_v3/kay_hoodie_boxing_10s_*.mp4
+- 2026-12-05 케이 릴스: 후드티 10초 흰 반바지판 3종 preview_v3/kay_hoodie_white_boxing_10s_*.mp4(사용자 요청), 두 사람 렌더 도구 gallery/duo.js·run.py DUO(유키 영상용, 시안 전)
