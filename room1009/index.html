@@ -414,12 +414,13 @@ const ELEG=[null,
  {ms:2500,toe:7,arm:10,sk:6,ez:E.out,end:1}];              // 5 부드럽게 돌고 한 발 끝을 앞으로 뻗어 멈춤
 async function turnElegant(from,to,o){if(!K.g)return;const dir=Math.sign(to-from)||1,ez=o.ez||E.io,TAU=to-from,DG2=180/Math.PI,st={u:0};
  // 발은 모은 채 제자리에서 잔걸음(n번): 딛은 발은 바닥에 두고 다른 발만 뒤꿈치를 들어 따라옴. 몸은 좌우로 흔들지 않음. 마지막 한 걸음은 발만 모음
- const n=o.n||Math.max(2,Math.round(6*Math.abs(TAU)/(2*Math.PI))),N=n+1,f0=dir>0?'l':'r',kn=o.kn==null?9:o.kn,ht=o.ht==null?13:o.ht;let lastK=-1;
+ const n=o.n||Math.max(2,Math.round(4*Math.abs(TAU)/(2*Math.PI))),N=n+1,f0=dir>0?'l':'r',kn=o.kn==null?13:o.kn,ht=o.ht==null?18:o.ht,pv=1-(o.piv==null?.4:o.piv);   // piv: 딛은 발도 앞꿈치로 조금 따라 돎(큰 걸음에서 다리가 너무 비틀리지 않게)
+ let lastK=-1;
  const rot=u=>from+TAU*ez(Math.min(1,u*N/n));
  const L=lay({w:1,pose:(P,w)=>{const u=st.u,ur=Math.min(1,u*N/n),b=Math.sin(Math.PI*ur),v=Math.min(1.6,Math.abs(rot(Math.min(1,u+.01))-rot(Math.max(0,u-.01)))/.02/Math.abs(TAU));
    const up=sstep(u/.15)*sstep((1-u)/.15),k=Math.min(N-1,Math.floor(u*N)),f=u*N-k,s=Math.sin(Math.PI*f);
    if(k!=lastK){lastK=k;if(K.onStep)K.onStep(k)}
-   const li=(k%2==0)?f0:(f0=='l'?'r':'l'),sl=li=='l'?'r':'l',r0=rot(k/N),rp=k>0?rot((k-1)/N):r0,yS=-(rot(u)-r0)*DG2,yM=-(r0-rp)*DG2*(1-E.io(f));
+   const li=(k%2==0)?f0:(f0=='l'?'r':'l'),sl=li=='l'?'r':'l',r0=rot(k/N),rp=k>0?rot((k-1)/N):r0,yS=-(rot(u)-r0)*DG2*pv,yM=-(r0-rp)*DG2*pv*(1-E.io(f));
    const LK=li=='l'?'kneeL':'kneeR',SK=li=='l'?'kneeR':'kneeL',toe=(o.toe||0)*up,pl=(o.plie||0)*Math.sin(Math.PI*Math.min(1,ur*1.6));
    mixP(P,{legsIn:7,knee:pl,[SK]:1,[LK]:1+kn*s,dx:0,hipRoll:0,leg:{[li]:{yaw:yM,hip:1.5*s,pt:-ht*s-toe},[sl]:{yaw:yS,pt:-toe}},
     arms:{l:{raise:-32+(o.arm||0)*b+v*3,fwd:6+(o.arm||0)*.4*b},r:{raise:-32+(o.arm||0)*b+v*3,fwd:6+(o.arm||0)*.4*b}}},w);
