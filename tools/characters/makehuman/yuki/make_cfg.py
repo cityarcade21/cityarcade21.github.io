@@ -63,6 +63,7 @@ for k, v in FACES["A"].items():
     if not k.startswith("macrodetails"): D[k] = round(D.get(k, 0) * (1 - AMIX) + v * AMIX, 3)
 for k in ("eyes/l-eye-scale-incr", "eyes/r-eye-scale-incr"): D[k] = round(D[k] + EYE_ADD, 3)
 D.update({"eyes/l-eye-corner2-down": 0.2, "eyes/r-eye-corner2-down": 0.2})
+D.update(json.loads(_os.environ.get('FACE_EXTRA', '{}')))   # FACE_EXTRA: 얼굴 값 덧쓰기(JSON). 2026-12-05 14차: 볼·턱·입술·눈썹·눈꼬리
 FACES["D"] = D
 
 # 세 얼굴 공통(1차 시안에서 눈썹이 낮고 진해 화나 보였음): 눈썹을 올리고 눈을 조금 키운다

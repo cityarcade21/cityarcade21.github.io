@@ -22,6 +22,7 @@
 - `hairfine.py`(2026-12-05): hairbob 뒤에 옆머리 들어간 자리를 바깥으로만 메우고(IT 30), 머리 면을 4배로 나눠 윤곽을 둥글게. `python3 hairfine.py draft/yuki_d3.json draft/yuki_d5.json`. 게임용은 면 수를 다시 줄여야 함
 - `bangsin.py`(2026-12-05, 사용자 요청 "앞머리가 튀어나오지 않게 안으로 조금"): headshort 뒤에 앞머리를 모양 그대로 이마 쪽으로 A(0.11 = 약 1cm)만큼 밂. `python3 bangsin.py draft/p7.json draft/p8.json`. 이마와 떠 있던 거리가 0.15쯤이라 더 넣을 여유는 거의 없음
 - `headnarrow.py`(2026-12-05, 사용자 요청 "머리통 지름 길이 80%"): bangsin 뒤에 목 위(y 5.55~5.85에서 서서히) 살·머리카락·눈·이 등을 가로·앞뒤로 K(0.95)배(사용자가 80% → 90% → 95%로 바꿈). 높이 그대로, 표정 변형도 같이 줄임. `python3 headnarrow.py draft/p8.json draft/p9.json`
+- `face14.env` + `skin_y.py` + `finish.sh`(2026-12-05, 14차): 얼굴 값 덧쓰기(make_cfg.py의 FACE_EXTRA: 볼살·턱·입술·눈썹 각도·눈꼬리), 피부 밝고 매끈하게(SKIN=1), 눈썹 더 연하게(BROW_A 0.6). 처음부터 만들기: `set -a; . face14.env; set +a; bash make_yuki.sh <폴더>; bash finish.sh <폴더>/out <결과.json>`(finish.sh = hairfine → bangs_carve → headshort → bangsin → headnarrow 0.95). 원재료 받기 포함 약 2분
 - `headshort.py`(2026-12-05, 사용자 요청 "머리통이 위아래로 너무 김, 70%"): 눈썹 위(Y0 6.95) 두상(살+머리카락)을 K(0.7)배로 낮춤. 얼굴·머리 길이는 그대로. `python3 headshort.py draft/p.json draft/p5.json`. 7차 시안에 씀(확정 전)
 - `hairshort.py`(2026-12-05, 사용자 요청 "머리가 위아래로 너무 김, 70%"): hairbob 뒤에 옆·뒷머리만 위로 당겨 전체 높이를 K(0.7)배로. 사용자가 뜻한 것은 머리카락 길이가 아니라 머리통이어서 쓰지 않음(6차 시안 yuki_ref6은 버림, 결과 모델은 지움). 흠: 옆면이 귀 높이에서 구겨짐, 끝선이 고르지 않음
 - `hairsmooth.py`: 옆머리 꺾임 고르기 시도, 실패(시안에 안 씀)
@@ -31,11 +32,11 @@
 
 ## 시안 (`docs/mockups/`)
 
-- `yuki_faces.html/png`(1차, 검은 일자 단발, 얼굴 3종) → `yuki_ref.html`(2차, 참고 사진 쪽) → `yuki_ref3`(새 앞머리) → `yuki_ref4`(얼굴 덜 통통, 눈 크게, 윤기 줄임) → `yuki_ref13`(지금: 지름 95%, 사진 yuki/O_*.jpg) → `yuki_ref12`(지름 90%, 사진 yuki/N_*.jpg) → `yuki_ref11`(지름 80%: 10차 + headnarrow + 모든 컷 무표정(사용자 요청, 시안 컷은 face neutral), 모델 `draft/p9.json`, 사진 yuki/M_*.jpg) → `yuki_ref10`( 9차 + bangsin, 모델 `draft/p8.json`, 사진 yuki/L_*.jpg) → `yuki_ref9`( 사용자가 8차에서 "앞머리 더 가늘게 + 옆 윤곽·귀 뒤 접힌 자리" 고름: yuki_d3 → hairfine → yuki_d5 → `TEXSUF=_c N=34 THIN=0.62 W0=1.15 FEA=0.008 SHEER=0.75 bangs_carve` → p6 → `ROUND=0.22 headshort` → `draft/p7.json`(p6는 지움), 사진 yuki/K_*.jpg) → `yuki_ref8`(7차 + 헤어스타일 손봄. `TEXSUF=_c N=30 THIN=0.45 W0=1.3 FEA=0.008 python3 bangs_carve.py draft/yuki_d3.json draft/p6.json` → `ROUND=0.22 python3 headshort.py draft/p6.json draft/p7.json`, 사진 yuki/J_*.jpg. look.js가 머리 안쪽 면을 어둡게 함: 게임용 모델에도 같은 처리가 필요) → `yuki_ref7`(두상 70%, p5.json, 사진 yuki/I_*.jpg) → `yuki_ref5`(바로 전: 옆머리 꺾임 고침, hairbob.py, 모델 draft/p.json = yuki_d3 + bangs_carve, 사진 yuki/G_*.jpg는 720×1080으로 찍어 자름)
+- `yuki_faces.html/png`(1차, 검은 일자 단발, 얼굴 3종) → `yuki_ref.html`(2차, 참고 사진 쪽) → `yuki_ref3`(새 앞머리) → `yuki_ref4`(얼굴 덜 통통, 눈 크게, 윤기 줄임) → `yuki_ref14`(지금: 13차 + 얼굴 5가지, 모델 `draft/p10.json`(그림 skin_y.jpg, brow_y2.png, hn_y1689_c.png), 사진 yuki/P_*.jpg. 중간 모델 p5·p7~p9는 지움) → `yuki_ref13`(지름 95%, 사진 yuki/O_*.jpg) → `yuki_ref12`(지름 90%, 사진 yuki/N_*.jpg) → `yuki_ref11`(지름 80%: 10차 + headnarrow + 모든 컷 무표정(사용자 요청, 시안 컷은 face neutral), 모델 `draft/p9.json`, 사진 yuki/M_*.jpg) → `yuki_ref10`( 9차 + bangsin, 모델 `draft/p8.json`, 사진 yuki/L_*.jpg) → `yuki_ref9`( 사용자가 8차에서 "앞머리 더 가늘게 + 옆 윤곽·귀 뒤 접힌 자리" 고름: yuki_d3 → hairfine → yuki_d5 → `TEXSUF=_c N=34 THIN=0.62 W0=1.15 FEA=0.008 SHEER=0.75 bangs_carve` → p6 → `ROUND=0.22 headshort` → `draft/p7.json`(p6는 지움), 사진 yuki/K_*.jpg) → `yuki_ref8`(7차 + 헤어스타일 손봄. `TEXSUF=_c N=30 THIN=0.45 W0=1.3 FEA=0.008 python3 bangs_carve.py draft/yuki_d3.json draft/p6.json` → `ROUND=0.22 python3 headshort.py draft/p6.json draft/p7.json`, 사진 yuki/J_*.jpg. look.js가 머리 안쪽 면을 어둡게 함: 게임용 모델에도 같은 처리가 필요) → `yuki_ref7`(두상 70%, p5.json, 사진 yuki/I_*.jpg) → `yuki_ref5`(바로 전: 옆머리 꺾임 고침, hairbob.py, 모델 draft/p.json = yuki_d3 + bangs_carve, 사진 yuki/G_*.jpg는 720×1080으로 찍어 자름)
 
 ## 남은 일
 
 - 옆머리 꺾임: Fable 세션이 hairbob.py로 고침(e438c58). 머리 부피가 조금 커짐(W 0.80 아래는 귀 자리가 튀어나옴). 5차 시안으로 사용자에게 보여 줌
-- 사용자 답 기다리는 질문: 13차 시안(지름 95%) 괜찮은지. 사용자가 7차 질문에 번호로 답하지 않고 "이제 헤어스타일 개선"이라고 해서 두상 70%는 받아들인 것으로 보고 진행(확정이라고 말한 것은 아님)
+- 사용자 답 기다리는 질문: 14차 시안(얼굴) 괜찮은지. 사용자가 7차 질문에 번호로 답하지 않고 "이제 헤어스타일 개선"이라고 해서 두상 70%는 받아들인 것으로 보고 진행(확정이라고 말한 것은 아님)
 - 확정 뒤: 케이 순서(HANDOFF_KAY.md 맨 위 기록)대로 decimate.py → textures_game.py로 게임용 가벼운 모델. 케이 전용(mole.py 점, earrings.py 귀걸이, beanie.py 이마, hairframe.py)은 유키에 쓰지 않음(물어보고 결정)
 - 영상은 사용자가 말할 때까지 만들지 않는다

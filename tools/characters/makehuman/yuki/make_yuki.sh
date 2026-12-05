@@ -19,8 +19,9 @@ for a in (d.values() if isinstance(d,dict) else d):
       if k!='render': urllib.request.urlretrieve(u.replace('http://','https://'),'sy/comm/h'+n+'/'+u.split('/')[-1])"
 ln -sfn $R $W/scripts; ln -sfn $W/dl/sy $W/sys
 cp $R/preview_v2/*.jpg $R/preview_v2/*.png $W/out/; cp $W/out/skin_r18.jpg $W/out/skin.jpg   # 케이 피부(화장 포함) 그대로
+[ -z "$SKIN" ] || python3 $Y/skin_y.py $W/out/skin.jpg   # SKIN=1: 피부를 밝고 매끈하게(skin_y.py)
 cp $W/sys/eyes/materials/brown_eye.png $W/out/eye_brown.png
-mkdir -p $W/bt && cp $W/out/brow010.png $W/bt/brows.png && BROW_A=0.7 BROW_TINT=0.1 python3 $R/brows.py $W/bt && cp $W/bt/brows.png $W/out/brow_y.png
+mkdir -p $W/bt && cp $W/out/brow010.png $W/bt/brows.png && BROW_A=${BROW_A:-0.7} BROW_TINT=0.1 python3 $R/brows.py $W/bt && cp $W/bt/brows.png $W/out/brow_y.png
 HAIR_COL=brown python3 $Y/hairtex_y.py $W/sys/comm/h1689/BlondHair.png $W/out y1689
 AMIX=0.2 EYE_ADD=0.15 ONLY=D CURVY=1 HAIR=1689 python3 $Y/make_cfg.py $R/hero_v2.json $W
 export MPFB=$W/dl/mp/mpfb/data
