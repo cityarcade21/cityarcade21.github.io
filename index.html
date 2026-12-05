@@ -569,7 +569,7 @@ if(document.documentElement.classList.contains('go1')){var m=/[?&]city=([a-z]+)/
     else if(f&&!f.soon)C=f;
     else if(f)window.CITY_NOTE=f.name+' is coming soon. Opening Manhattan for now.'}catch(e){}
   const id=C.id;window.CITY_ID=id;window.CITY_DIR='cities/'+id+'/';
-  document.write('<script src="cities/'+id+'/city.js?v=53"><\/script><script src="cities/'+id+'/map.js?v=37"><\/script>'+(C.terrain?'<script src="cities/'+id+'/terrain.js?v=2"><\/script>':'')+(C.extras?'<script src="cities/'+id+'/extras.js?v=36"><\/script>':''));   // extras.js: 도시 전용 모양·소품(ENGINE_PLAN 6단계)
+  document.write('<script src="cities/'+id+'/city.js?v=53"><\/script><script src="cities/'+id+'/map.js?v=37"><\/script>'+(C.terrain?'<script src="cities/'+id+'/terrain.js?v=2"><\/script>':'')+(C.extras?'<script src="cities/'+id+'/extras.js?v=38"><\/script>':''));   // extras.js: 도시 전용 모양·소품(ENGINE_PLAN 6단계)
 })();
 </script>
 <!--/CITY-LOAD-->
@@ -812,7 +812,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const wrapA=a=>{if(!isFinite(a))return 0;if(a>Math.PI||a<-Math.PI)a-=Math.PI*2*Math.round(a/(Math.PI*2));return a};   // 값이 엉뚱해도 끝없이 돌지 않게
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 /* 도시 설정(cities/<도시>/city.js)으로 시작 화면 글자 채우기 */
-const VERSION='0.171';
+const VERSION='0.177';
 document.title='City Arcade: '+CITY.name;
 if(CITY.intro){const I=CITY.intro,b=$('#cityIntro'),e=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));   // 도시 소개 카드(city.js intro{name,line,items:[{svg,text}]})
   b.innerHTML=`<div class="ciName">${e(I.name||CITY.label)}</div><div class="ciCard">${I.line?`<p>${e(I.line)}</p>`:''}${(I.items||[]).map(it=>`<div class="ciIt">${it.svg||''}<span>${e(it.text)}</span></div>`).join('')}</div>`;b.hidden=false;$('#title').classList.add('hasIntro')}
@@ -1088,12 +1088,23 @@ function* genGround(TC){const scene=TC.G;CUR=TC.G;CURK=TC.K;try{
   const W=flatBuf();const TR=TC.TR;
   {// 바닥을 600m 칸으로 잘게 나눈다(2026-12-04): 수 km짜리 삼각형 2개로 그리면 큰 지도(밸리 21km)에서 2cm 위의 차도·차선과 깊이 계산이 뒤섞여 차도가 구간째 사라져 보였다
     const nx=Math.max(1,Math.ceil((TR.x1-TR.x0)/600)),nz=Math.max(1,Math.ceil((TR.z1-TR.z0)/600)),gx=i=>i===nx?TR.x1:TR.x0+(TR.x1-TR.x0)*i/nx,gz=j=>j===nz?TR.z1:TR.z0+(TR.z1-TR.z0)*j/nz;
-    for(let i=0;i<nx;i++)for(let j=0;j<nz;j++)flatQuad(W,[gx(i),gz(j)],[gx(i+1),gz(j)],[gx(i+1),gz(j+1)],[gx(i),gz(j+1)],0,6)}
+    /* 땅에 구멍 내기(2026-12-05, 잠실 석촌호수 낮은 산책로): 도시 코드가 CX.groundHoles(도구) → [[ [x,z],... ], ...] 고리들을 주면 그 안은 바닥을 그리지 않는다
+       (그 자리의 낮은 바닥·옹벽·물은 도시 코드가 그린다). 구멍에 걸친 칸들은 한 사각형으로 묶어 구멍을 뺀 모양으로 삼각형을 나눈다. 칸 도시(TC.K)는 아직 지원하지 않는다 */
+    const GH=(!TC.K&&CX.groundHoles)?(CX.groundHoles({THREE,inBuilding,roadD:(x,z)=>roadDepth(ROAD_Q,x,z,{d:0,nx:0,nz:0,e:null}).d})||[]).filter(r=>r&&r.length>2):[];
+    let hb=null;for(const r of GH)for(const q of r){hb=hb||[1e9,1e9,-1e9,-1e9];hb[0]=Math.min(hb[0],q[0]);hb[1]=Math.min(hb[1],q[1]);hb[2]=Math.max(hb[2],q[0]);hb[3]=Math.max(hb[3],q[1])}
+    let ci=null;
+    for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){
+      if(hb&&gx(i)<hb[2]+2&&gx(i+1)>hb[0]-2&&gz(j)<hb[3]+2&&gz(j+1)>hb[1]-2){ci=ci||[i,j,i,j];ci[0]=Math.min(ci[0],i);ci[1]=Math.min(ci[1],j);ci[2]=Math.max(ci[2],i);ci[3]=Math.max(ci[3],j);continue}
+      flatQuad(W,[gx(i),gz(j)],[gx(i+1),gz(j)],[gx(i+1),gz(j+1)],[gx(i),gz(j+1)],0,6)}
+    if(ci){const R=[[gx(ci[0]),gz(ci[1])],[gx(ci[2]+1),gz(ci[1])],[gx(ci[2]+1),gz(ci[3]+1)],[gx(ci[0]),gz(ci[3]+1)]],all=R.concat(...GH),V=q=>new THREE.Vector2(q[0],q[1]);let tri=null;
+      try{tri=THREE.ShapeUtils.triangulateShape(R.map(V),GH.map(r=>r.map(V)))}catch(e){}
+      if(tri&&tri.length)for(const t of tri)flatTri(W,all[t[0]],all[t[1]],all[t[2]],0,6);else flatQuad(W,R[0],R[1],R[2],R[3],0,6)}}
   flatMesh(W,GROUND.walk=shared(TC,'walk',()=>GROUND_MIX?groundMix():new THREE.MeshLambertMaterial({map:walkTex,side:THREE.DoubleSide})),3);
   // 공원 잔디, 칸 녹지(TC.V: 0.1m 좌표 다각형)
   const G=flatBuf();if(!TC.K)fillPoly(G,PARKPOLY,.01,10);
   for(const f of TC.V){const P=[];for(let i=0;i<f.length;i+=2)P.push([f[i]/10,f[i+1]/10]);let tri;try{tri=THREE.ShapeUtils.triangulateShape(P.map(q=>new THREE.Vector2(q[0],q[1])),[])}catch(e){continue}for(const t of tri)flatTri(G,P[t[0]],P[t[1]],P[t[2]],.01,10)}
-  if(!TC.K){const Wt=flatBuf();for(const w of WATERS){if(!w.holes.length){fillPoly(Wt,w,.03,20);continue}const all=w.concat(...w.holes);let tri;try{tri=THREE.ShapeUtils.triangulateShape(w.map(q=>new THREE.Vector2(q[0],q[1])),w.holes.map(h=>h.map(q=>new THREE.Vector2(q[0],q[1]))))}catch(e){continue}for(const t of tri)flatTri(Wt,all[t[0]],all[t[1]],all[t[2]],.03,20)}   // 구멍(섬) 있는 물은 구멍을 빼고(로포텐 바다)
+  if(!TC.K){const Wt=flatBuf(),WY=STY.waterY??.03;for(const w of WATERS){if(!w.holes.length){fillPoly(Wt,w,WY,20);continue}   // style.waterY: 물 높이(잠실 낮은 산책로는 땅보다 낮다)
+   const all=w.concat(...w.holes);let tri;try{tri=THREE.ShapeUtils.triangulateShape(w.map(q=>new THREE.Vector2(q[0],q[1])),w.holes.map(h=>h.map(q=>new THREE.Vector2(q[0],q[1]))))}catch(e){continue}for(const t of tri)flatTri(Wt,all[t[0]],all[t[1]],all[t[2]],WY,20)}   // 구멍(섬) 있는 물은 구멍을 빼고(로포텐 바다)
   flatMesh(Wt,new THREE.MeshPhongMaterial({color:0x2c5a9a,emissive:0x0a1a38,specular:0xbfd8ff,shininess:80,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1.5,polygonOffsetUnits:-1.5}),2)}   // 연못
   if(!TC.K||G.p.length)flatMesh(G,GROUND.grass=shared(TC,'grass',()=>groundMat(grassTex,0xffffff,0x061008)),2);
   const PP=flatBuf();for(const p of TC.P){const c=cumOf(p.pts);stripAlong(PP,p.pts,c,0,c[c.length-1],-p.w/2,p.w/2,.02,6);for(const q of [p.pts[0],p.pts[p.pts.length-1]])disc(PP,q[0],q[1],p.w/2,.02,6,8)}
@@ -1144,7 +1155,7 @@ function* genGround(TC){const scene=TC.G;CUR=TC.G;CURK=TC.K;try{
 }
 }finally{CUR=SCN;CURK=null}}
 if(!STREAM)runGen(genGround(WHOLE));
-{const GS=STREAM?9000:6000,m=new THREE.Mesh(new THREE.PlaneGeometry(GS,GS).rotateX(-Math.PI/2),new THREE.MeshLambertMaterial({color:0x1a1421}));m.position.y=-.08;m.renderOrder=3;scene.add(m);}
+{const GS=STREAM?9000:6000,m=new THREE.Mesh(new THREE.PlaneGeometry(GS,GS).rotateX(-Math.PI/2),new THREE.MeshLambertMaterial({color:0x1a1421}));m.position.y=CX.groundHoles?Math.min(-.08,(STY.waterY||0)-1.5):-.08;m.renderOrder=3;scene.add(m);}   // 땅에 구멍을 내는 도시(잠실 낮은 산책로)는 받침 판이 구덩이를 덮지 않게 물보다 아래로
 
 // 미니맵 원본 (1m = MPX 픽셀)
 let MPX=STY.miniPx||.6,MX0=VIEW.x0,MZ0=VIEW.z0,MW=VIEW.x1-VIEW.x0,MH=VIEW.z1-VIEW.z0;const MMC={x:1e9,z:1e9,t:0};   // 칸 도시: 차 주변 1.4km (MMC: 마지막으로 그린 중심)
@@ -3233,7 +3244,7 @@ let onFoot=false,act=null;
 const walker={x:0,z:0,h:0,vx:0,vz:0,speed:0,y:0,phase:0,P:null,camYaw:0};
 const parked=[];let myParts=null;
 const player=(()=>{const c=makeCar(0x5f8fd8,'player');return body(c.g,c.parts)})();
-window.__player=player;   // 시험·릴스 도구용 내 차 접근(tools/reels)
+window.__player=player;window.__walker=walker;   // 시험·릴스 도구용 내 차 접근(tools/reels)
 act=player;myParts=player.parts;
 let cash=0,best=0;
 try{best=+localStorage.getItem(CITY.bestKey||'solmare-best')||0}catch(e){}
@@ -3847,7 +3858,7 @@ function newMission(){
   const type=pick(types,Math.random),T=MTYPE[type];lastType=type;
   let [x,z]=roadPoint(90,220),place=pick(T.places||PLACES,Math.random);
   if(T.base==='ride'){rideClear();const f=T.from&&T.from.length?pick(T.from,Math.random):null;if(f){[x,z]=LL(f[0],f[1]);if(f[2])place=f[2]}const q=rideSnap(x,z);x=q.x;z=q.z;rideStand(type,q.sx,q.sz,q.h)}
-  Object.assign(mission,{type,base:T.base,phase:'start',x,z,cargo:pick(T.cargo||CARGO,Math.random),place,time:0,cps:null,idx:0});
+  Object.assign(mission,{type,base:T.base,phase:'start',x,z,cargo:pick(T.cargo||CARGO,Math.random),place,time:0,cps:null,idx:0,navX:undefined,navZ:undefined});
   setMarkerColor(MTYPE[type].color);marker.g.visible=true;marker.g.scale.set(1,1,1);setCargo(false);
 }
 // 손님 태우기(ride): 길가 자리 찾기, 서 있는 손님, 조수석
@@ -3873,10 +3884,11 @@ function startMission(){
   if(m.base==='delivery'||m.base==='walk'||m.base==='ride'){
     const walk=m.base==='walk',T=mT(m);let [x,z]=roadPoint(170,330,m.x,m.z,walk?9.6:0);
     if(m.base==='ride'){rideBoard();const t=T.to&&T.to.length?pick(T.to,Math.random):null;if(t){[x,z]=LL(t[0],t[1]);if(t[2])m.place=t[2]}const q=rideSnap(x,z);x=q.x;z=q.z}
+    m.navX=m.navZ=undefined;if(walk&&typeof T.to==='function'){const t=T.to();if(t){x=t.x;z=t.z;if(t.place)m.place=t.place;if(t.park){m.navX=t.park[0];m.navZ=t.park[1]}}}   // 걸어서 가는 정해진 곳(2026-12-05 잠실 캐슬아일랜드): {x,z,place,park:[차 세울 곳 x,z]}. 네비는 park로 안내
     const d=Math.hypot(x-act.x,z-act.z);
-    m.x=x;m.z=z;m.time=Math.round(d/15+(walk?32:14));setMarkerColor(walk?0xff9a5c:0x3ff0ff);
+    m.x=x;m.z=z;m.time=Math.round(d/15+(walk?32:14)+(T.extraT||0));setMarkerColor(walk?0xff9a5c:0x3ff0ff);
     if(walk)marker.g.scale.set(.45,1,.45);
-    setCargo(true);if(m.base!=='ride'){stars=Math.min(5,stars+1);escapeT=0}   // 손님은 경찰 별 없음
+    setCargo(true);if(m.base!=='ride'&&!T.noStar){stars=Math.min(5,stars+1);escapeT=0}   // noStar: 경찰 별 없음(잠실 섬 배달)   // 손님은 경찰 별 없음
     
     {const T=mT(m);T.pick?toast(mfill(T.pick[0],m),mfill(T.pick[1]||'',m),sayOf(T.say,line(walk?'door':'cargo'))):toast('Cargo picked up',walk?`Walk it to the door at ${m.place}`:`${m.cargo} · the police picked it up on the radio`,line(walk?'door':'cargo'))}sfx('pick');
   }else if(m.base==='race'){
@@ -3942,12 +3954,14 @@ function stepWalker(dt){
   const cars=[player].concat(traffic,police,parked);
   for(const c of cars){const dx=w.x-c.x,dz=w.z-c.z,d=Math.hypot(dx,dz);if(d<1.5&&d>.001){w.x=c.x+dx/d*1.5;w.z=c.z+dz/d*1.5}}
   w.x=clamp(w.x,WALK.x0,WALK.x1);w.z=clamp(w.z,WALK.z0,WALK.z1);
-  if(inWater(w.x,w.z)){w.x=w.px??w.x;w.z=w.pz??w.z}   // 연못에는 못 들어간다
+  {const wb=CX.walkBlock&&CX.walkBlock(w.x,w.z,w.y);if(wb===true||(wb!==false&&inWater(w.x,w.z))){w.x=w.px??w.x;w.z=w.pz??w.z}}   // 연못에는 못 들어간다. 도시 훅 CX.walkBlock(x,z,y): true 막음, false 물 위라도 걸음(다리), undefined 기본(2026-12-05 잠실 섬 다리)
   for(const s of PARKWALL){const dx=s[2]-s[0],dz=s[3]-s[1],L2=dx*dx+dz*dz||1;let t=((w.x-s[0])*dx+(w.z-s[1])*dz)/L2;if(t<0||t>1)continue;const cx=s[0]+dx*t,cz=s[1]+dz*t,d=Math.hypot(w.x-cx,w.z-cz);
     if(d<.7){const pdx=(w.px??w.x)-cx,pdz=(w.pz??w.z)-cz,pd=Math.hypot(pdx,pdz)||1;w.x=cx+pdx/pd*.71;w.z=cz+pdz/pd*.71}}   // 돌담은 입구로만
   if(CX.solids)for(const s of CX.solids){const dx=w.x-s[0],dz=w.z-s[1],m=s[2]+R;if(dx>m||dx<-m||dz>m||dz<-m)continue;const d=Math.hypot(dx,dz);if(d<m&&d>1e-4){w.x=s[0]+dx/d*m;w.z=s[1]+dz/d*m}}   // 도시 전용 둥근 기둥(서울 나무·미디어폴) [x,z,반지름]
+  /* 발밑 높이(2026-12-05): 도시 코드가 CX.groundY(x,z)를 주면 그 높이를 따라 걷는다(잠실 호숫가 낮은 산책로·계단). 한 걸음에 0.45m 넘게 높이가 바뀌는 곳(옹벽 위·아래)은 벽처럼 막는다 */
+  let gy=0;if(CX.groundY){gy=CX.groundY(w.x,w.z);if(w.px!==undefined&&Math.abs(gy-CX.groundY(w.px,w.pz))>.45){w.x=w.px;w.z=w.pz;gy=CX.groundY(w.x,w.z)}}
   w.px=w.x;w.pz=w.z;
-  w.y+=(0-w.y)*Math.min(1,dt*12);
+  w.y+=(gy-w.y)*Math.min(1,dt*12);
 
 }
 function animWalker(dt){
@@ -4341,7 +4355,7 @@ function updateHUD(dt){
   if(!goalDone&&cash>=GOAL){goalDone=true;$('#goal').classList.add('done');toast('Trip fund complete','Next city coming soon',line('goal'));sfx('cash')}
   $('#goalI').style.width=(goalDone?100:clamp(cash/GOAL*100,0,100))+'%';
   $('#goalT').textContent=goalDone?'NEXT CITY READY':`NEXT CITY ${Math.floor(clamp(cash/GOAL*100,0,99))}%`;
-  NAV.t-=.1;if(NAV.t<=0){NAV.t=.5;const r=marker.g.visible&&!$('#b-nav').classList.contains('off')?navRoute(mission.x,mission.z):null;NAV.pts=r&&r.pts;const ins=r&&navInstruction(r);   // 네비 안내
+  NAV.t-=.1;if(NAV.t<=0){NAV.t=.5;const r=marker.g.visible&&!$('#b-nav').classList.contains('off')?(onFoot||mission.navX===undefined?navRoute(mission.x,mission.z):navRoute(mission.navX,mission.navZ)):null;NAV.pts=r&&r.pts;const ins=r&&navInstruction(r);   // 네비 안내
     const key=ins?ins.arrow+ins.txt+Math.round(ins.m/10):'';if(key!==NAV.key){NAV.key=key;$('#nav').hidden=!ins;if(ins){$('#navA').textContent=ins.arrow;$('#navT').textContent=ins.txt;$('#navM').textContent=ins.m<1?'':ins.m<1000?Math.round(ins.m/10)*10+' m':(ins.m/1000).toFixed(1)+' km'}}}
   locT-=.1;if(locT<=0){locT=.4;const q=roadDepth(ROAD_Q,act.x,act.z,_lq);let main=q.e&&q.d>-6?q.e:null,cross=null,ld=1e9,ln=null;   // 지금 있는 거리와 가까운 명소
     if(main&&!main.cum)main=null;   // 광장 위에서는 거리 이름 대신 근처 명소만
@@ -4363,7 +4377,7 @@ function updateHUD(dt){
   if(!active){el.mtag.textContent=MTYPE[m.type].tag;el.mtext.textContent=MTYPE[m.type].name+(m.base==='delivery'||m.base==='walk'||m.base==='ride'?' · '+m.cargo:'');el.mtimer.textContent='';el.mtimer.classList.remove('low');
     el.mdist.textContent=Math.round(dist)+' m · drive to the dot on the minimap'}
   else if(m.base==='delivery'||m.base==='ride'){el.mtag.textContent=mT(m).active||(m.base==='ride'?'RIDE':'DELIVERY');el.mtext.textContent=m.cargo+' to '+m.place;tm();el.mdist.textContent=Math.round(dist)+' m · blue dot on the minimap'}
-  else if(m.base==='walk'){el.mtag.textContent='DOOR DROP-OFF';el.mtext.textContent=onFoot?'Walk to the marker at '+m.place:'Park near '+m.place+' and get out';tm();el.mdist.textContent=Math.round(dist)+' m · orange dot on the minimap'}
+  else if(m.base==='walk'){el.mtag.textContent=mT(m).active||'DOOR DROP-OFF';el.mtext.textContent=onFoot?'Walk to the marker at '+m.place:'Park near '+m.place+' and get out';tm();el.mdist.textContent=Math.round(dist)+' m · orange dot on the minimap'}
   else if(m.base==='race'){el.mtag.textContent='STREET RACE';el.mtext.textContent=`Checkpoint ${m.idx+1} / ${m.cps.length}`;tm();el.mdist.textContent=Math.round(dist)+' m · pink dot on the minimap'}
   else{el.mtag.textContent='Police escape';el.mtext.textContent='Run until every star is gone';tm();el.mdist.textContent='Stay more than 60 m from the police to drop stars'}
   {const S=mT(m).short||{delivery:'DELIVERY',walk:'DROP-OFF',race:'RACE',escape:'ESCAPE',ride:'RIDE'}[m.base];$('#mpT').textContent=(active?'':'MISSION · ')+S;$('#mpX').textContent=m.base==='race'&&active?` ${m.idx+1}/${m.cps.length}`:'';
@@ -4539,7 +4553,8 @@ function update(dt){
   else{camN+=(0-camN)*Math.min(1,dt*3);camS+=(0-camS)*Math.min(1,dt*3)}
   tmp.set(act.x-fx*back+sideX,up,act.z-fz*back+sideZ);
   camPos.lerp(tmp,1-Math.exp(-dt*5));
-  {let k=1;if(inBuilding(camPos.x,camPos.z,.3)){k=.55;for(let q=.9;q>.56;q-=.1)if(!inBuilding(act.x+(camPos.x-act.x)*q,act.z+(camPos.z-act.z)*q,.3)){k=q;break}}
+  {const cb=(x,z)=>inBuilding(x,z,.3)||(onFoot&&CX.groundY&&CX.groundY(x,z)>camPos.y-.4);   // 건물 안이거나 땅속(낮은 산책로에서 옹벽 뒤)
+   let k=1;if(cb(camPos.x,camPos.z)){k=onFoot?.3:.55;for(let q=.9;q>(onFoot?.31:.56);q-=.1)if(!cb(act.x+(camPos.x-act.x)*q,act.z+(camPos.z-act.z)*q)){k=q;break}}
     camK+=(k-camK)*Math.min(1,dt*(k<camK?14:2.5))}
   camera.position.set(act.x+(camPos.x-act.x)*camK,camPos.y,act.z+(camPos.z-act.z)*camK);
   if(shake>0){camera.position.x+=rf(-1,1)*shake*.6;camera.position.y+=rf(-1,1)*shake*.4;shake=Math.max(0,shake-dt*2.5)}

@@ -16,9 +16,17 @@ window.CITY={
   blurb:'Real streets around Seokchon Lake in Jamsil, live Seoul time and weather.',
   credit:'Map data: © OpenStreetMap contributors (ODbL)',
   billboards:['SEOUL','K-POP','LIVE','CAFE','24H','KARAOKE','TAXI','NOODLES'],
-  places:['Gangnam Station','Hongdae','a Seongsu cafe','Itaewon','COEX','Olympic Park','Yeouido','Bukchon'],
+  // 캐슬아일랜드 걸어서 배달(2026-12-05 사용자 선택 1번): 엔진 base:'walk' + to(함수). 롯데월드 쪽 길에 차를 세우고 긴 다리를 걸어 건너 성 앞 광장까지.
+  // 자리(성 앞·차 세울 곳)는 extras.js가 성을 지은 뒤 window.__castleJob()으로 준다. Kay 대사는 기본 door 대사(목소리 있음)
+  missions:{add:{castle:{base:'walk',tag:'CASTLE ISLAND',name:'Island delivery',short:'ISLAND',active:'CASTLE ISLAND',color:0xff9a5c,
+    cargo:['a box of balloons','parade costumes','a crate of popcorn','fresh churros','a bag of tickets'],
+    pick:['Picked up {cargo}','Park by the footbridge, walk it to {place}'],done:'Delivered to the castle',pay:1.3,extraT:40,noStar:true,   // 경찰 별 없음(2026-12-05 사용자 선택)
+    
+    to:()=>window.__castleJob&&window.__castleJob()}}},
+  places:['Jamsil Station','Seokchon Station','Songpa Station','Seokchon Lake','Songpa Naru Park','Seokchon-dong Tombs','Samjeondo Monument','Olympic Park'],   // 2026-12-05 잠실 이름으로(시안 ③-3)
   // 거리 모양(엔진 STY). 상점 이름은 32개, 게임 글자는 영어
   style:{
+    lakeDrop:3,   // 석촌호수 호숫가 산책로를 위쪽 길보다 낮추는 깊이(m, 2026-12-05 사용자 선택 3m. 4~5로 바꾸면 계단 단 수·옹벽·물 높이가 따라 바뀐다. 0이면 평평)
     street:'blue',lights:'bar',streetSigns:false,subway:false,crowd:{lon:127.1000,lat:37.5133,r:220},shopReach:14,
     // 위층 간판(2026-12-03 승인 시안): 높이 35m 이하·유리 아닌 건물에만, 층마다 거의 다 채우고(8%만 건너뜀), 45% 확률로 세로 돌출간판
     // 한글 간판(2026-12-04 승인 시안 docs/mockups/seoul_korean_look.html): 간판 글자만 한글(안내·미션 글자는 영어 그대로). 실제 상호·브랜드 이름은 쓰지 않는다
@@ -48,6 +56,8 @@ window.CITY={
     {n:'JAMSIL STATION',lon:127.1000,lat:37.5133,big:1,mm:'잠실역'},
     {n:'SEOKCHON STATION',lon:127.1068,lat:37.5053,big:1,mm:'석촌역'},
     {n:'SONGPA NARU STATION',lon:127.1121,lat:37.5103,big:1,mm:'송파나루역'},
-    {n:'SEOKCHON GOBUN STATION',lon:127.0970,lat:37.5024,big:1,mm:'석촌고분역'}
+    {n:'SEOKCHON GOBUN STATION',lon:127.0970,lat:37.5024,big:1,mm:'석촌고분역'},
+    {n:'SEOKCHON-DONG TOMBS',lon:127.10218,lat:37.5033,big:1,mm:'석촌동 고분군'},   // 2026-12-05 명소(실제 유적, extras.js relics)
+    {n:'SAMJEONDO MONUMENT',lon:127.10166,lat:37.51057,big:1,mm:'삼전도비'}
   ]
 };
