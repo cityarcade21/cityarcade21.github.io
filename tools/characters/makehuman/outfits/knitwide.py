@@ -18,7 +18,7 @@ M = json.load(open(SRC)); B = Body(M)
 trunk = ~B.isarm & ~B.ishead
 
 # ---- 크롭 니트: 둥근 목, 짧게. 2026-12-05 사용자: 몸에 완전히 붙게(OFF 0.08→0.03, 가슴 아래 늘어짐 없음, 소매도 팔에 붙게)
-YV = E('YV', 4.2); VK = E('VK', 0.55)                       # V 가장 낮은 곳(가슴 가운데), V 기울기
+YV = E('YV', 4.5); VK = E('VK', 0.55)                       # V 가장 낮은 곳(가슴 가운데), V 기울기
 SW_ = E('SW', 0.78)                                            # 둥근 목선 너비(앞 가운데에서 각도, 어깨 가까이)
 if CROP: ytop = lambda p: NECK - FDROP * np.exp(-(p / 0.9) ** 2)
 elif NK == 'v': ytop = lambda p: min(NECK, YV + np.sin(min(p, np.pi / 2)) * 1.0 / VK) if p < np.pi / 2 else NECK
@@ -29,7 +29,7 @@ else:   # 둥근 목선(기본: UPOW 6, SW 0.85 — 바닥 평평한 U. UPOW=0�
         if UP <= 0 and p >= np.pi / 2: return NECK
         if UP > 0:   # 바닥 평평한 U(지수 UPOW). 목 높이와 만나는 곳은 부드러운 최소값으로 꺾이지 않게(SK)
             yr = YV + (NECK - YV) * (np.sin(min(p, np.pi / 2)) / np.sin(SW_)) ** UP; k_ = E('SK', 0.18)
-            yr -= E('DIP', 0) * np.exp(-(np.sin(min(p, np.pi / 2)) / E('DIPW', 0.1)) ** 2)   # 가운데만 좁게 더 파서 가슴골이 보이게(가슴 꼭지 쪽 목선 높이는 거의 그대로)
+            yr -= E('DIP', 0.45) * np.exp(-(np.sin(min(p, np.pi / 2)) / E('DIPW', 0.08)) ** 2)   # 가운데만 좁게 더 파서 가슴골이 보이게(가슴 꼭지 쪽 목선 높이는 거의 그대로)
             return -k_ * np.log(np.exp(-yr / k_) + np.exp(-NECK / k_))
         x = np.sin(p) * E('XR', 1.3)
         y = YV + RC - np.sqrt(max(RC * RC - x * x, 0)) if x < X0 else Y0 + SL * (x - X0)
@@ -99,13 +99,21 @@ fpush = np.zeros(len(B.P))
 if PUSH:
     ap = B.P[(np.abs(B.P[:, 0]) < 1.6) & (B.P[:, 1] > 3.3) & (B.P[:, 1] < 5.0) & ~B.isarm]
     ap = ap[np.argmax(ap[:, 2])]; BX, BYc = abs(ap[0]), ap[1]
-    RB = E('RB', 1.05); PX, PY, PZ = E('PX', 0.75), E('PY', -0.15), E('PZ', 0.2)
+    RB = E('RB', 1.05); PX, PY, PZ = E('PX', 0.7), E('PY', 0.15), E('PZ', 0.2)
     Pd = B.P.copy(); okv = ~B.isarm & ~B.ishead & (B.P[:, 2] > 0.3)
     for sg in (1, -1):
         own = okv & (B.P[:, 0] * sg > -0.02)
         d = np.hypot((B.P[:, 0] - sg * BX), (B.P[:, 1] - BYc) * 1.1) / RB
         f = np.clip(1 - d, 0, 1); f = f * f * (3 - 2 * f) * own
         Pd[:, 0] -= sg * PX * f; Pd[:, 1] += PY * f; Pd[:, 2] += PZ * f
+        if E('GAP', 0.01) >= 0:   # 2026-12-05 사용자: 따로 둥근 가슴이 아니라 서로 눌려 한 덩이, 가운데 일자 골. 가운데 선을 못 넘고 납작하게 맞닿게
+            dI = np.hypot((B.P[:, 0] - sg * BX), (B.P[:, 1] - BYc) * 1.1) / (RB * E('RBI', 1.4)); wI = np.clip(1 - dI, 0, 1); wI = wI * wI * (3 - 2 * wI)
+            sI = np.clip((BX - sg * B.P[:, 0]) / 0.4, 0, 1); wI = wI * sI * sI * (3 - 2 * sI) * own
+            Pd[:, 0] -= sg * E('PXI', 0.6) * wI; f = np.maximum(f, wI)   # 꼭지 안쪽 살을 가운데로 더 밀어 맞닿게
+            g_, k_ = E('GAP', 0.01), E('GK', 0.04); xs_ = sg * Pd[:, 0]; m_ = own & (f > 0)
+            xs2 = g_ + k_ * np.logaddexp(0, (xs_ - g_) / k_)
+            Pd[m_, 0] = sg * xs2[m_]
+            Pd[m_, 2] += E('GZ', 0.0) * np.clip((g_ + 0.25 - xs_[m_]) / 0.25, 0, 1) * f[m_]   # 눌린 안쪽 살은 앞으로 살짝 밀려 나옴
         fpush = np.maximum(fpush, f)
     B.P = Pd                                   # 아래 니트 가슴 윤곽 계산은 모은 가슴 기준
     for sg in (1, -1):   # 덮임 검사: 모은 가슴 꼭지 높이가 그 자리 목선보다 충분히 아래인지(MARG 이상)
@@ -115,7 +123,7 @@ if PUSH:
         print('apex', np.round(q, 2), 'neckline margin', round(float(mg), 2), 'OK' if mg >= E('MARG', 0.19) else '*** 너무 드러남 ***')
 BUSTV = np.zeros(len(B.P), bool)
 if not CROP and E('BUST', 1) > 0:
-    BY0, BY1, BPH = E('BY0', 3.3), E('BY1', 5.0), E('BPH', 1.1)
+    BY0, BY1, BPH = E('BY0', 3.3), E('BY1', 5.5), E('BPH', 1.1)
     RADM = np.zeros((R_, C_)); WM = np.zeros((R_, C_)); ZM = np.zeros((R_, C_))
     cache = {}
     for r_ in range(R_):
