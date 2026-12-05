@@ -54,6 +54,19 @@ dxs = side * PART * cen + cs * 0.08 + rng.normal(0, 0.008, NCL)
 yend = Y_END + np.abs(rng.normal(0, 0.03, NCL)) + 0.06 * cen + 0.09 * (np.abs(cs) / XW) ** 3   # 가운데·양 끝은 조금 짧게
 w0 = sp * rng.uniform(1.5, 1.9, NCL) * E('W0', 1.0)     # 뿌리에서는 서로 겹쳐 틈이 없고(틈이 네모나게 시작하지 않게), 내려가며 벌어진다
 thin = np.clip(THIN + rng.normal(0, 0.12, NCL), 0.35, 0.9)   # 묶음마다 가늘어지는 정도를 다르게(빗살처럼 고르면 어색하다)
+WISP = os.environ.get('STYLE') == 'wisp'   # 가는 가닥 시스루뱅(2026-12-05 사용자가 보낸 앞머리 사진): 뿌리 바로 아래부터 이마가 비치고, 굵기·길이·휘는 정도가 제각각인 가는 가닥
+wt = rng.uniform(E('WT0', 0.005), E('WT1', 0.013), NCL)      # 가닥 반폭
+amp = rng.normal(0, 0.012, NCL); ph = rng.uniform(0, 6.28, NCL)   # 살짝 휘는 정도
+yendw = Y_END + np.abs(rng.normal(0, E('LVAR', 0.07), NCL)) + 0.05 * cen
+def pattern_wisp(x, y):
+    a = np.zeros_like(x)
+    for i in range(NCL):
+        t = np.clip((Y0 - y) / (Y0 - yendw[i]), 0, 1)
+        hw = sp * 0.75 * np.exp(-t / E('ROOT', 0.15)) + wt[i] * (1 - t ** 4)     # 뿌리에서는 붙어 있다가 금방 가늘어진다
+        cx = cs[i] + dxs[i] * t ** 1.5 + amp[i] * np.sin(t * 3.0 + ph[i]) * t
+        a = np.maximum(a, np.clip((hw - np.abs(x - cx)) / FEA, 0, 1) * (y > yendw[i]))
+    a = np.maximum(a, np.clip((np.abs(x) - (XW - 0.03)) / 0.03, 0, 1))
+    return np.where(y >= Y0, 1.0, a)
 def pattern(x, y):
     a = np.zeros_like(x)
     for i in range(NCL):
@@ -78,7 +91,7 @@ for f in I[bang]:
     l2 = ((c[1] - a[1]) * (xs - c[0]) + (a[0] - c[0]) * (ys - c[1])) / den; l3 = 1 - l1 - l2
     ins = (l1 >= -0.02) & (l2 >= -0.02) & (l3 >= -0.02)             # 면 가장자리 한 칸 더(이음매가 비치지 않게)
     wx = l1 * P2[f[0], 0] + l2 * P2[f[1], 0] + l3 * P2[f[2], 0]; wy = l1 * P2[f[0], 1] + l2 * P2[f[1], 1] + l3 * P2[f[2], 1]
-    pa = pattern(wx, wy)
+    pa = pattern_wisp(wx, wy) if WISP else pattern(wx, wy)
     yy = np.clip(np.arange(y0, y1 + 1), 0, H - 1); xx = np.clip(np.arange(x0, x1 + 1), 0, W - 1)
     ix = np.ix_(yy, xx); m_ = mul[ix]; dn = done[ix]
     m_[ins] = np.where(dn[ins], np.minimum(m_[ins], pa[ins]), pa[ins]); dn |= ins; mul[ix] = m_; done[ix] = dn
