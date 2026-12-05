@@ -18,8 +18,8 @@ M = json.load(open(SRC)); B = Body(M)
 trunk = ~B.isarm & ~B.ishead
 
 # ---- 크롭 니트: 둥근 목, 짧게. 2026-12-05 사용자: 몸에 완전히 붙게(OFF 0.08→0.03, 가슴 아래 늘어짐 없음, 소매도 팔에 붙게)
-YV = E('YV', 4.0); VK = E('VK', 0.55)                       # V 가장 낮은 곳(가슴 가운데), V 기울기
-SW_ = E('SW', 0.95)                                            # 둥근 목선 너비(앞 가운데에서 각도, 어깨 가까이)
+YV = E('YV', 4.35); VK = E('VK', 0.55)                       # V 가장 낮은 곳(가슴 가운데), V 기울기
+SW_ = E('SW', 0.78)                                            # 둥근 목선 너비(앞 가운데에서 각도, 어깨 가까이)
 if CROP: ytop = lambda p: NECK - FDROP * np.exp(-(p / 0.9) ** 2)
 elif NK == 'v': ytop = lambda p: min(NECK, YV + np.sin(min(p, np.pi / 2)) * 1.0 / VK) if p < np.pi / 2 else NECK
 else:   # 둥근 목선(기본: UPOW 6, SW 0.85 — 바닥 평평한 U. UPOW=0이면 원 바닥 RC 방식): 바닥은 반지름 RC의 원(가로 위치 x 기준), 원 끝에서 그 기울기로 곧게 목 높이까지 올라간다
@@ -98,7 +98,7 @@ fpush = np.zeros(len(B.P))
 if PUSH:
     ap = B.P[(np.abs(B.P[:, 0]) < 1.6) & (B.P[:, 1] > 3.3) & (B.P[:, 1] < 5.0) & ~B.isarm]
     ap = ap[np.argmax(ap[:, 2])]; BX, BYc = abs(ap[0]), ap[1]
-    RB = E('RB', 1.05); PX, PY, PZ = E('PX', 0.28), E('PY', 0.2), E('PZ', 0.08)
+    RB = E('RB', 1.05); PX, PY, PZ = E('PX', 0.5), E('PY', 0.12), E('PZ', 0.1)
     Pd = B.P.copy(); okv = ~B.isarm & ~B.ishead & (B.P[:, 2] > 0.3)
     for sg in (1, -1):
         own = okv & (B.P[:, 0] * sg > -0.02)
@@ -107,6 +107,11 @@ if PUSH:
         Pd[:, 0] -= sg * PX * f; Pd[:, 1] += PY * f; Pd[:, 2] += PZ * f
         fpush = np.maximum(fpush, f)
     B.P = Pd                                   # 아래 니트 가슴 윤곽 계산은 모은 가슴 기준
+    for sg in (1, -1):   # 덮임 검사: 모은 가슴 꼭지 높이가 그 자리 목선보다 충분히 아래인지(MARG 이상)
+        i_ = int(np.argmin(np.hypot(P_ORIG[:, 0] - sg * BX, P_ORIG[:, 1] - BYc) + 9 * ~okv)); q = Pd[i_]
+        zc_ = np.interp(q[1], np.arange(-10, 10, 0.1), np.interp(np.arange(-10, 10, 0.1), [3, 5], [0.1, 0.1]))
+        mg = ytop(abs(np.arctan2(q[0], q[2] - 0.1))) - q[1]
+        print('apex', np.round(q, 2), 'neckline margin', round(float(mg), 2), 'OK' if mg >= E('MARG', 0.19) else '*** 너무 드러남 ***')
 BUSTV = np.zeros(len(B.P), bool)
 if not CROP and E('BUST', 1) > 0:
     BY0, BY1, BPH = E('BY0', 3.3), E('BY1', 5.0), E('BPH', 1.1)
