@@ -1,0 +1,47 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>파타고니아 연료·바람 표시 시안</title>
+<style>
+body{margin:0;background:#1b1b1f;color:#eee;font:14px/1.6 system-ui,sans-serif;padding:20px 16px 40px}
+h1{font-size:20px;text-align:center;margin:0 0 6px}.lead{text-align:center;color:#aaa;margin:0 0 20px}
+.row{display:flex;gap:24px;justify-content:center;flex-wrap:wrap}.ph{width:390px;max-width:100%}
+.fr{position:relative;width:390px;height:844px;max-width:100%;border-radius:28px;overflow:hidden;border:2px solid #555;background:#000;font-family:'Chakra Petch',system-ui,sans-serif}
+.sc{position:absolute;inset:0}
+.cash{position:absolute;left:12px;top:12px;width:185px;height:30px;border-radius:4px;background:rgba(22,16,40,.75);border:1px solid rgba(255,255,255,.15);color:#9dffc8;font:700 18px monospace;padding-left:8px;line-height:30px}
+.mini{position:absolute;left:12px;top:52px;width:120px;height:120px;border-radius:12px;border:2px solid rgba(255,79,163,.6);background:#140d22}
+.zoom{position:absolute;left:12px;top:176px;display:flex;gap:4px}.zoom span{font:700 10px sans-serif;padding:4px 7px;border-radius:5px;background:rgba(22,16,40,.8);color:#ccc}.zoom span:first-child{background:#36e2ff;color:#111}
+.btns{position:absolute;right:12px;top:10px;display:flex;gap:8px}.pill{width:92px;height:44px;border-radius:22px;background:rgba(22,16,40,.8)}.cb{width:44px;height:44px;border-radius:50%;background:rgba(22,16,40,.8)}
+.mis{position:absolute;right:12px;top:62px;font:700 12px sans-serif;color:#ffcf6e;text-shadow:0 1px 3px #000}.mis b{color:#9dffc8}
+.tm{position:absolute;right:12px;top:84px;text-align:right;font:600 11px sans-serif;color:#d8e2ff;text-shadow:0 1px 3px #000;line-height:1.5}
+.gear{position:absolute;right:12px;top:136px;width:40px;height:40px;border-radius:50%;background:rgba(22,16,40,.8)}
+.stars{position:absolute;right:60px;top:185px;color:rgba(255,255,255,.25);font-size:20px;letter-spacing:3px}
+.old{position:absolute;left:12px;top:212px}.old div{display:flex;align-items:center;gap:6px;background:rgba(22,16,40,.8);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:3px 9px;margin-bottom:4px;font:700 11px sans-serif;color:#e8f2ff;width:max-content}
+.old u{display:inline-block;width:70px;height:7px;border:1px solid #ffcf6e;background:linear-gradient(90deg,#ffcf6e 70%,transparent 70%)}
+.ring{position:absolute;left:12px;top:208px;width:50px;height:50px}.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:16px}.ring small{position:absolute;left:-6px;right:-6px;bottom:-11px;text-align:center;font:700 8px sans-serif;color:#b9a9d6;letter-spacing:.08em}
+.wA{color:#cfe9ff}.wA svg{vertical-align:-3px}
+.wB{position:absolute;right:58px;top:138px;width:36px;height:36px;border-radius:50%;background:rgba(22,16,40,.8);border:1px solid rgba(157,220,255,.4)}
+.wB i{position:absolute;left:0;right:0;bottom:-14px;text-align:center;font:700 9px sans-serif;color:#cfe9ff;font-style:normal;text-shadow:0 1px 2px #000}
+.cap{position:absolute;left:0;right:0;top:300px;text-align:center;font:800 22px sans-serif;color:#fff;text-shadow:0 2px 6px #000}
+h2{font-size:16px;margin:12px 0 4px}.ph p{margin:0;color:#bbb;font-size:13px}
+.tag{position:absolute;outline:3px dashed #ff4fa3;border-radius:12px}
+</style></head><body>
+<h1>파타고니아 · 연료·바람 표시 시안</h1><p class="lead">휴대폰 세로 390×844 · 그림 시안(게임 화면 아님) · 분홍 점선이 바뀐 곳</p>
+<div class="row" id="row"></div>
+<script>
+const SCENE=`<svg class="sc" viewBox="0 0 390 844"><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fb2e0"/><stop offset="1" stop-color="#cfe0ee"/></linearGradient></defs>
+<rect width="390" height="330" fill="url(#s)"/><path d="M0,330 L40,300 L90,312 L140,270 L170,220 L182,190 L192,172 L202,192 L214,230 L240,276 L300,296 L390,284 L390,330Z" fill="#7d8796"/><path d="M170,220 L182,190 L192,172 L202,192 L214,230 L200,214 L186,222Z" fill="#eef2f8"/>
+<rect y="330" width="390" height="514" fill="#c9b47a"/><path d="M180,330 L210,330 L330,844 L60,844Z" fill="#8d8d90"/><path d="M193,330 L190,844 M198,330 L202,844" stroke="#e8c34a" stroke-width="4"/>
+<g transform="translate(195,560)"><ellipse cx="0" cy="62" rx="90" ry="12" fill="rgba(0,0,0,.3)"/><path d="M-80,58 L-84,18 L-66,-6 L66,-6 L84,18 L80,58Z" fill="#2fd0f0"/><rect x="-70" y="22" width="30" height="10" fill="#ff3b30"/><rect x="40" y="22" width="30" height="10" fill="#ff3b30"/><circle cx="-16" cy="-22" r="14" fill="#f2d14a"/></g></svg>`;
+const BASE=`<div class="cash">$0</div><div class="mini"></div><div class="zoom"><span>300m</span><span>1km</span><span>ALL</span></div><div class="btns"><div class="pill"></div><div class="cb"></div></div>
+<div class="mis">MISSION · HIKER <b>1510 m</b></div><div class="stars">★★★★★</div>`;
+const ARROW=c=>`<svg width="14" height="14" viewBox="-7 -7 14 14"><g transform="rotate(35)"><path d="M0,-6 L4,2 L1,0.5 L1,6 L-1,6 L-1,0.5 L-4,2Z" fill="${c}"/></g></svg>`;
+const RING=`<div class="ring"><svg viewBox="0 0 54 54" width="50" height="50"><circle cx="27" cy="27" r="23" fill="rgba(14,10,24,.85)" stroke="rgba(255,255,255,.15)" stroke-width="5"/><circle cx="27" cy="27" r="23" fill="none" stroke="#ffb347" stroke-width="5" stroke-linecap="round" stroke-dasharray="101 145" transform="rotate(-90 27 27)"/></svg><b>⛽</b><small>0.7 km</small></div>`;
+const NOW=SCENE+BASE+`<div class="tm">2:00 PM EL CHALTÉN<br>☀ 14°C</div><div class="gear"></div>
+<div class="old"><div>${ARROW('#cfe9ff')} WIND <b style="color:#fff">35</b> km/h · gust 52</div><div><span style="color:#ffcf6e">FUEL</span> <u></u> GAS 0.7 km</div></div>`;
+const A=SCENE+BASE+`<div class="tm">2:00 PM EL CHALTÉN<br><span class="wA">${ARROW('#cfe9ff')} 35</span> · ☀ 14°C</div><div class="gear"></div>${RING}
+<div class="tag" style="right:6px;top:100px;width:96px;height:22px"></div><div class="tag" style="left:6px;top:202px;width:62px;height:72px"></div>`;
+const B=SCENE+BASE+`<div class="tm">2:00 PM EL CHALTÉN<br>☀ 14°C</div><div class="gear"></div><div class="wB"><svg width="36" height="36" viewBox="-18 -18 36 36"><g transform="rotate(35)"><path d="M0,-11 L6,3 L1.5,1 L1.5,11 L-1.5,11 L-1.5,1 L-6,3Z" fill="#cfe9ff"/></g></svg><i>35</i></div>${RING}
+<div class="tag" style="right:52px;top:132px;width:48px;height:62px"></div><div class="tag" style="left:6px;top:202px;width:62px;height:72px"></div>`;
+const S=[[NOW,'지금(0.122)','미니맵 아래 넓은 판 두 줄(바람 · 연료 막대)이 왼쪽 시야를 가린다.'],
+ [A,'A안 · 날씨 줄에 화살표 한 개','바람은 오른쪽 위 시각 아래 날씨 줄에 "작은 화살표 + 숫자"만(돌풍 땐 주황으로 깜빡). 연료는 다른 도시와 같은 작은 동그라미(⛽, 아래에 다음 주유소 거리). 가장 간단하고 화면이 가장 넓다.'],
+ [B,'B안 · 작은 동그란 바람 단추','바람은 설정 단추 옆 작은 원(화살표가 바람 방향, 아래 숫자). 바람이 이 도시의 주인공이라 눈에 조금 더 띈다. 대신 오른쪽 위가 조금 붐빈다.']];
+document.getElementById('row').innerHTML=S.map(([h,t,d])=>`<div class="ph"><div class="fr">${h}</div><h2>${t}</h2><p>${d}</p></div>`).join('');
+</script></body></html>

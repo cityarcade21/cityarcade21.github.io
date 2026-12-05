@@ -190,7 +190,8 @@ const HZK=(()=>{const H=window.CITY_TERRAIN&&window.CITY_TERRAIN.hz;if(!H)return
   return {rim,far}})();
 CX.skyPaint=(x,k)=>{if(!HZK)return;const C=window.THREE?new THREE.Color():null,mix=(a,b,t)=>C?'#'+C.set(a).lerp(new THREE.Color(b),t).getHexString():a;
   const day=k.day??.5,haze=mix(k.s[4],k.s[5],.5),farC=mix('#5d6a8a',haze,.2+(1-day)*.3),snow=mix(k.s[3],'#ffffff',.8+day*.2),rimC=mix(k.s[5],'#0a0c0a',.5-day*.15);
-  // 히말라야
+  // 히말라야 뒤 지평선 하늘을 파랗게: 흰 눈이 밝은 하늘에 묻히지 않게(낮일수록 진하게, 시안 kathmandu_sky_blue, 2026-12-05 사용자 승인)
+  {const bA=Math.max(0,Math.min(1,(day-.15)/.5));if(bA>.01){const gb=x.createLinearGradient(0,150,0,256);gb.addColorStop(0,'rgba(120,160,215,0)');gb.addColorStop(.55,`rgba(120,160,215,${.55*bA})`);gb.addColorStop(1,`rgba(130,165,215,${.7*bA})`);x.fillStyle=gb;x.fillRect(0,150,1024,106)}}
   x.fillStyle=farC;x.beginPath();x.moveTo(0,262);for(const [px,e] of HZK.far)x.lineTo(px,256-e);x.lineTo(1024,262);x.closePath();x.fill();
   x.save();x.clip();x.fillStyle=snow;x.globalAlpha=1;
   // 눈: 봉우리 선에서 아래로, 언덕 위로 나온 높이의 절반쯤(부드럽게 들쭉날쭉)
