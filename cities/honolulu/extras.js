@@ -41,12 +41,12 @@ CX.init=X=>{const THREE=X.THREE,B=(window.CITY_MAP&&window.CITY_MAP.beach)||[];i
   const inP=(P,x,z)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const [xi,zi]=P[i],[xj,zj]=P[j];if((zi>z)!==(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)c=!c}return c};
   const COL=[0xf2c230,0xe8573d,0x1a8f8a,0x2a6fb0,0xffffff,0xe8467a];
   const top=new THREE.ConeGeometry(1.7,.7,8),pole=new THREE.CylinderGeometry(.04,.04,2.2,5),poleM=new THREE.MeshLambertMaterial({color:0xeeeeee});
-  const tops=COL.map(c=>new THREE.InstancedMesh(top,new THREE.MeshLambertMaterial({color:c}),400)),poles=new THREE.InstancedMesh(pole,poleM,2400),d=new THREE.Object3D();
+  const tops=COL.map(c=>new THREE.InstancedMesh(top,new THREE.MeshLambertMaterial({color:c}),600)),poles=new THREE.InstancedMesh(pole,poleM,3600),d=new THREE.Object3D();
   const cnt=COL.map(()=>0);let pc=0,sd=3;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
   for(const P of polys){let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(const [x,z] of P){x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)}
-    const n=Math.min(300,Math.floor((x1-x0)*(z1-z0)/35));
-    for(let k=0;k<n&&pc<2400;k++){const x=x0+r()*(x1-x0),z=z0+r()*(z1-z0);if(!inP(P,x,z)||X.inBuilding(x,z,1.5)||X.roadD(x,z)>-2)continue;
-      const ci=Math.floor(r()*COL.length);if(cnt[ci]>=400)continue;
+    const n=Math.min(2500,Math.floor((x1-x0)*(z1-z0)/12));
+    for(let k=0;k<n&&pc<3600;k++){const x=x0+r()*(x1-x0),z=z0+r()*(z1-z0);if(!inP(P,x,z)||X.inBuilding(x,z,1.5)||X.roadD(x,z)>-2)continue;
+      const ci=Math.floor(r()*COL.length);if(cnt[ci]>=600)continue;
       d.position.set(x,1.1,z);d.rotation.set(0,0,0);d.scale.set(1,1,1);d.updateMatrix();poles.setMatrixAt(pc++,d.matrix);
       d.position.set(x,2.3,z);d.rotation.set(r()*.2-.1,r()*6,r()*.2-.1);d.updateMatrix();tops[ci].setMatrixAt(cnt[ci]++,d.matrix);CX.beachAt.push([x,z])}}
   poles.count=pc;X.scene.add(poles);tops.forEach((m,i)=>{m.count=cnt[i];if(cnt[i])X.scene.add(m)})};
