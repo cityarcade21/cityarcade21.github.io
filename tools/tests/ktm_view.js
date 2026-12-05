@@ -6,6 +6,8 @@ const V=[
   ['v1_durbar','hour=17',[85.3083,27.7030,14],[85.3062,27.7044,6]],
   ['v2_north','hour=8',[85.3170,27.7065,40],[85.3170,27.7300,30]],
   ['v3_stupa','hour=21',null,null],
+  ['v5_street','hour=8',[85.3176,27.7075,2.2],[85.3176,27.7200,3]],
+  ['v6_road','hour=8',[85.3146,27.7085,2.2],[85.3146,27.7200,3]],
   ['v4_maju','hour=11',[85.3070,27.7037,8],[85.3062,27.70428,8]]];
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
   for(const [n,q,c,t] of V){if(process.env.ONLY&&!n.includes(process.env.ONLY))continue;const ctx=await b.newContext({viewport:{width:390,height:844}});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));

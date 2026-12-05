@@ -186,10 +186,10 @@ const HZK=(()=>{const H=window.CITY_TERRAIN&&window.CITY_TERRAIN.hz;if(!H)return
   const rim=[],far=[];for(let px=0;px<=1024;px+=2){const az=((768-px)/1024*360+720)%360;rim.push([px,at(H.el,az)*2.84]);
     // 히말라야: 둘레 언덕 위로 보이게 북쪽(서북서~동북동)만 키운다(실제로는 언덕에 반쯤 가림, 시안 ②처럼 보이게)
     const bb=az>180?az-360:az,wgt=ss(-75,-40,bb)*(1-ss(55,85,bb)),f=at(H.far,az);const pk=1.1*Math.abs(Math.sin(px*.19))**3+.6*Math.abs(Math.sin(px*.53+1))**4;   // 30m 자료가 뭉갠 뾰족한 봉우리를 보탠다
-    far.push([px,wgt>0?((f*1.6+2.4+pk)*wgt+at(H.el,az)*(1-wgt)*.9)*2.84:0,wgt])}
+    far.push([px,wgt>0?((f*2.1+3.8+pk*1.3)*wgt+at(H.el,az)*(1-wgt)*.9)*2.84:0,wgt])}
   return {rim,far}})();
 CX.skyPaint=(x,k)=>{if(!HZK)return;const C=window.THREE?new THREE.Color():null,mix=(a,b,t)=>C?'#'+C.set(a).lerp(new THREE.Color(b),t).getHexString():a;
-  const day=k.day??.5,haze=mix(k.s[4],k.s[5],.5),farC=mix('#6f7c98',haze,.3+(1-day)*.3),snow=mix(k.s[3],'#f7f9fd',.45+day*.55),rimC=mix(k.s[5],'#0a0c0a',.5-day*.15);
+  const day=k.day??.5,haze=mix(k.s[4],k.s[5],.5),farC=mix('#5d6a8a',haze,.2+(1-day)*.3),snow=mix(k.s[3],'#f7f9fd',.45+day*.55),rimC=mix(k.s[5],'#0a0c0a',.5-day*.15);
   // 히말라야
   x.fillStyle=farC;x.beginPath();x.moveTo(0,262);for(const [px,e] of HZK.far)x.lineTo(px,256-e);x.lineTo(1024,262);x.closePath();x.fill();
   x.save();x.clip();x.fillStyle=snow;x.globalAlpha=.9;
