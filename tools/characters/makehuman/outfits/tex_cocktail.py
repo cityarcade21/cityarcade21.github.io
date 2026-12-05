@@ -72,6 +72,7 @@ elif PAT in ('stripe', 'hstripe'):   # 세로(stripe)·가로(hstripe) 줄무늬
     if PAT == 'stripe': x = (u * round(UX / SP)) % 1 * SP + 0 * v
     else: x = (v * VY) % SP + 0 * u
     m = (np.clip((SW / 2 - np.abs(x - SP / 2)) / 0.008 + 0.5, 0, 1)) * body
+    if PAT == 'hstripe': m = m * (np.floor(v * VY / SP) >= int(os.environ.get('SKIP', 0)))   # 윗선 바로 아래 줄을 뺄 때 SKIP=1
     img = img * (1 - m[:, :, None]) + pc * m[:, :, None] * (shade[:, :, None] * 0.9 + 0.1)
 elif PAT == 'velvet':
     img = img * (0.85 + 0.3 * np.clip(f * sk + 0.3, 0, 1) ** 1.5)[:, :, None]
