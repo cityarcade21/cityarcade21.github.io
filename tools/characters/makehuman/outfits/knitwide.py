@@ -99,7 +99,7 @@ fpush = np.zeros(len(B.P))
 if PUSH:
     ap = B.P[(np.abs(B.P[:, 0]) < 1.6) & (B.P[:, 1] > 3.3) & (B.P[:, 1] < 5.0) & ~B.isarm]
     ap = ap[np.argmax(ap[:, 2])]; BX, BYc = abs(ap[0]), ap[1]
-    RB = E('RB', 1.05); PX, PY, PZ = E('PX', 0.7), E('PY', 0.15), E('PZ', 0.2)
+    RB = E('RB', 1.05); PX, PY, PZ = E('PX', 0.75), E('PY', 0.15), E('PZ', 0.2)
     Pd = B.P.copy(); okv = ~B.isarm & ~B.ishead & (B.P[:, 2] > 0.3)
     for sg in (1, -1):
         own = okv & (B.P[:, 0] * sg > -0.02)
@@ -109,7 +109,7 @@ if PUSH:
         if E('GAP', 0.01) >= 0:   # 2026-12-05 사용자: 따로 둥근 가슴이 아니라 서로 눌려 한 덩이, 가운데 일자 골. 가운데 선을 못 넘고 납작하게 맞닿게
             dI = np.hypot((B.P[:, 0] - sg * BX), (B.P[:, 1] - BYc) * 1.1) / (RB * E('RBI', 1.4)); wI = np.clip(1 - dI, 0, 1); wI = wI * wI * (3 - 2 * wI)
             sI = np.clip((BX - sg * B.P[:, 0]) / 0.4, 0, 1); wI = wI * sI * sI * (3 - 2 * sI) * own
-            Pd[:, 0] -= sg * E('PXI', 0.6) * wI; f = np.maximum(f, wI)   # 꼭지 안쪽 살을 가운데로 더 밀어 맞닿게
+            Pd[:, 0] -= sg * E('PXI', 1.0) * wI; f = np.maximum(f, wI)   # 꼭지 안쪽 살을 가운데로 더 밀어 맞닿게
             g_, k_ = E('GAP', 0.01), E('GK', 0.04); xs_ = sg * Pd[:, 0]; m_ = own & (f > 0)
             xs2 = g_ + k_ * np.logaddexp(0, (xs_ - g_) / k_)
             Pd[m_, 0] = sg * xs2[m_]
@@ -123,7 +123,7 @@ if PUSH:
         print('apex', np.round(q, 2), 'neckline margin', round(float(mg), 2), 'OK' if mg >= E('MARG', 0.19) else '*** 너무 드러남 ***')
 BUSTV = np.zeros(len(B.P), bool)
 if not CROP and E('BUST', 1) > 0:
-    BY0, BY1, BPH = E('BY0', 3.3), E('BY1', 5.5), E('BPH', 1.1)
+    BY0, BY1, BPH = E('BY0', 3.3), E('BY1', 5.2), E('BPH', 1.1)
     RADM = np.zeros((R_, C_)); WM = np.zeros((R_, C_)); ZM = np.zeros((R_, C_))
     cache = {}
     for r_ in range(R_):
@@ -137,12 +137,13 @@ if not CROP and E('BUST', 1) > 0:
             rf = ray_far(cache[ky], np.array([0, z_]), np.array([np.sin(th_), np.cos(th_)]))
             if rf <= 0: continue
             RADM[r_, c_] = rf + E('BOFF', 0.35); WM[r_, c_] = w; ZM[r_, c_] = z_
-    if E('BTOP', 0) > 0:   # 목선 가장자리 근처는 가슴 사이로 파고들지 않고 다리처럼 건너가게(둘레 방향 이웃 중 가장 바깥 값, 계단 모양 방지)
-        NB_ = int(E('BNB', 8))
+    if E('BTOP', 0) > 0 or E('BRY', 4.0) > 0:   # 목선 가장자리 근처는 가슴 사이로 파고들지 않고 다리처럼 건너가게(둘레 방향 이웃 중 가장 바깥 값, 계단 모양 방지)
+        NB_ = int(E('BNB', 12))
         for r_ in range(R_):
             for c_ in range(C_):
                 if WM[r_, c_] <= 0: continue
-                a_ = np.clip(1 - (ytop(T['phi'][c_]) - X[r_, c_, 1]) / E('BTOP', 0), 0, 1)
+                a_ = np.clip(1 - (ytop(T['phi'][c_]) - X[r_, c_, 1]) / E('BTOP', 0), 0, 1) if E('BTOP', 0) > 0 else 0.0
+                if E('BRY', 4.0) > 0: a_ = max(a_, float(np.clip((E('BRY', 4.0) - X[r_, c_, 1]) / E('BRYW', 0.35), 0, 1)))   # 가슴 아래는 골로 파고들지 않고 건너가게(일자 자국이 가슴 아래에서 끝남)
                 if a_ <= 0: continue
                 nb = [(c_ + k) % C_ for k in range(-NB_, NB_ + 1)]
                 mx = max(RADM[r_, k] for k in nb if WM[r_, k] > 0)
