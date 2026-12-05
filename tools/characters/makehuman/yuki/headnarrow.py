@@ -7,11 +7,13 @@ import numpy as np
 SRC, DST = sys.argv[1], sys.argv[2]
 E = lambda k, v: float(os.environ.get(k, v))
 K, Y0, Y1, ZC = E('K', 0.95), E('Y0', 5.55), E('Y1', 5.85), E('ZC', 0.35)
+KY = E('KY', 1.0)   # 높이 배율(2026-12-05 사용자 "머리통을 전체적으로 102%로": K=1.02 KY=1.02). 1이면 예전과 같다. 목(Y0)을 기준으로 늘린다
 M = json.load(open(SRC))
 for m in M['meshes']:
     if m['name'] in ('shorts', 'tee', 'shoes'): continue
     P = np.array(m['pos']); t = np.clip((P[:, 1] - Y0) / (Y1 - Y0), 0, 1); f = 1 + (K - 1) * t * t * (3 - 2 * t)
-    P[:, 0] *= f; P[:, 2] = ZC + (P[:, 2] - ZC) * f; m['pos'] = P.tolist()
+    fy = 1 + (KY - 1) * t * t * (3 - 2 * t)
+    P[:, 0] *= f; P[:, 2] = ZC + (P[:, 2] - ZC) * f; P[:, 1] = Y0 + (P[:, 1] - Y0) * fy; m['pos'] = P.tolist()
     for mo in (m.get('morph') or {}).values():
-        d = np.array(mo['d']).reshape(-1, 3); fi = f[np.array(mo['i'], int)]; d[:, 0] *= fi; d[:, 2] *= fi; mo['d'] = d.ravel().tolist()
-json.dump(M, open(DST, 'w')); print('headnarrow: K', K)
+        d = np.array(mo['d']).reshape(-1, 3); fi = f[np.array(mo['i'], int)]; d[:, 0] *= fi; d[:, 2] *= fi; d[:, 1] *= fy[np.array(mo['i'], int)]; mo['d'] = d.ravel().tolist()
+json.dump(M, open(DST, 'w')); print('headnarrow: K', K, 'KY', KY)
