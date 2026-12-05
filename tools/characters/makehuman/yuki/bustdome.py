@@ -21,7 +21,7 @@ for m in M['meshes']:
     ry = RX * np.where(y > YC, UPK, DNK); v = (y - YC) / ry
     def dome(u): r2 = np.clip(u * u + v * v, 0, 1); return (1 - r2) ** POW
     ax = np.abs(x); d = dome((ax - XC) / RX)
-    d = np.maximum(d, BR * np.where(ax < XC, np.clip(1 - v * v, 0, 1) ** POW, 0))  # 3) 사이 다리
+    b = BR * np.clip(1 - v * v, 0, 1) ** POW * (1 - ss(XC - 0.15, XC + 0.05, ax)); d = (d ** 4 + b ** 4) ** 0.25   # 3) 사이 다리(부드럽게 합침: 그냥 큰 쪽을 고르면 이음매가 울퉁불퉁)
     z = np.where(front, z + H * d * reg, z)
     if FIT: z = np.where(front, z - FIT * 0.1 * reg * ss(0.9, 1.3, -v) * (1 - ss(1.3, 2.2, -v)), z)   # 아래 선 또렷하게
     key = {}; rep = np.array([key.setdefault(tuple(np.round(q, 4)), j) for j, q in enumerate(P)]); F = rep[np.array(m['idx']).reshape(-1, 3)]
