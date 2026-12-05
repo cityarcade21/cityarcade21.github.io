@@ -16,10 +16,10 @@ await p.evaluate(()=>{document.getElementById('title').style.display='none';docu
  for(const id of ['corr','doorL','door','btn','hint','msg'])try{document.getElementById(id).style.visibility='hidden'}catch(e){}
  const lb=document.createElement('div');lb.id='lb';lb.style.cssText='position:fixed;left:0;right:0;top:70px;text-align:center;color:#fff;font:600 22px sans-serif;text-shadow:0 2px 6px #000;z-index:99';document.body.appendChild(lb);
  K.cam={d:4.7,y:1.0,ly:0.86};K.start();window.__T0=performance.now();
- const a=ac();const nb=a.createBuffer(1,a.sampleRate*.9,a.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/d.length)**2;
- K.onStep=()=>{const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=nb;f.type='bandpass';f.frequency.value=900;f.Q.value=.7;g.gain.value=.45;s.connect(f).connect(g).connect(a.destination);s.start()}});
+ const a=ac();const nb=a.createBuffer(1,a.sampleRate*.11,a.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/d.length*7);
+ K.onStep=()=>{const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=nb;f.type='lowpass';f.frequency.value=420;f.Q.value=.5;g.gain.value=.9;s.connect(f).connect(g).connect(a.destination);s.start()}});
 let k=0;const shot=()=>p.screenshot({path:path.join(tmp,String(k++).padStart(5,'0')+'.png')});
-for(let i=1;i<=CNT;i++){await p.evaluate(([i,nm])=>{document.getElementById('lb').textContent=i+'. '+nm;const r0=K.g.rotation.y;turnElegant(r0,r0+2*Math.PI,ELEG[i]).then(()=>{});K.onStep()},[i,NAMES[i]]);
+for(let i=1;i<=CNT;i++){await p.evaluate(([i,nm])=>{document.getElementById('lb').textContent=i+'. '+nm;const r0=K.g.rotation.y;turnElegant(r0,r0+2*Math.PI,ELEG[i]).then(()=>{})},[i,NAMES[i]]);
  for(let j=0;j<75;j++){await p.clock.runFor(40);await shot()}}
 const secs=k*.04;
 const wav=await p.evaluate(async secs=>{const o=window.__oac;const ab=await o.startRendering();const n=Math.min(ab.length,Math.ceil(secs*ab.sampleRate)),ch=[ab.getChannelData(0),ab.getChannelData(1)];
