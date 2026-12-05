@@ -296,7 +296,7 @@ def scene_base10c():  # 10초(2026-12-05 사용자: 후드티 10초): base6c를 
     WV2 = STEP(P(pp=[0.0, -2.6, 0.2], ln=20, nd=12, py=-16, sd=0))
     WV3 = STEP(P(pp=[0.9, -2.0, 0.4], ln=12, nd=8, py=-30, sd=10))
     Q = DUO_SET.get('pose', {})   # 둘이 나오는 판: 훅·어퍼컷·바디를 상대에게 닿게 더 뻗는 자세로 바꿈
-    J, C, HP, H = STEP(JAB), STEP(CROSS), STEP(HOOK_PRE), STEP(Q.get('HOOK', HOOK))
+    J, C, HP, H = STEP(Q.get('JAB', JAB)), STEP(Q.get('CROSS', CROSS)), STEP(HOOK_PRE), STEP(Q.get('HOOK', HOOK))
     UP0, UP, BD = STEP(UPPER_PRE), STEP(Q.get('UPPER', UPPER)), STEP(Q.get('BODY', BODY))
     YAWK[:] = [(0, 20), (102, 20), (116, -70), (136, -70), (152, 20), (299, 20)]
     k = [(0, G, 'io'), (5, G, 'io'),
@@ -326,11 +326,15 @@ def scene_duo17():  # 17초, 둘이 나오는 긴 판(2026-12-05 사용자: 더 
         UPPER=P(pp=[0.1, -1.4, 0.8], py=-2, tw=0, ln=6, nd=4, er=0.8, R=dict(c=[-0.4, 0.5, 4.0], k=0, e=[-0.5, -1, 0.2], u=[0, 0.3, 1], t3=0.14)),
         BODY=P(pp=[0.0, -2.7, 0.8], py=-34, tw=-6, ln=14, nd=10, yl=-40, el=0.4, L=dict(c=[2.95, -2.3, 3.5], k=0, e=[1, -0.2, -0.4], u=[0.3, 1, 0.1], t3=0.14)),
         RH=P(pp=[0.1, -1.25, 0.5], py=16, tw=8, ln=14, yr=-10, er=0.8, hy=-4, R=dict(c=[-1.8, -0.1, 4.2], k=0, e=[-1, 0.25, -0.5], u=[-0.3, 1, 0.2], t3=0.14)))
+    if os.environ.get('DUO_TALL') == '1':   # 상대가 키 큰 남자일 때: 얼굴 높이가 달라 주먹을 위로 뻗는다(2026-12-05)
+        Q['JAB'] = P(pp=[0.05, -1.0, 0.45], py=-42, tw=-6, ln=12, nd=4, L=dict(d=[-0.12, 0.8, 1], r=0.97, k=1, w=0, e=[1, -0.2, 0], u=[0, 1, 0], t3=0.2))
+        Q['CROSS'] = P(pp=[0.1, -1.1, 0.85], py=8, tw=6, ln=12, yr=-12, er=1.0, nd=4, L=dict(c=[2.1, 0.5, 1.5]), R=dict(d=[0.2, 0.78, 1], r=0.98, k=1, w=0, e=[-1, -0.25, 0], u=[0, 1, 0], t3=0.14))
+        Q['HOOK']['L']['c'][1] = 2.6; Q['RH']['R']['c'][1] = 2.6; Q['UPPER']['R']['c'][1] = 3.0; Q['HOOK']['nd'] = 2; Q['RH']['nd'] = 2
     k, hits, quiet, n = scene_base10c(); YAWK[:] = []
     k = [x for x in k if x[0] <= 208]; hits = [h for h in hits if h[0] <= 208]; quiet = [q for q in quiet if q[0] < 208]
     G, SG = GUARD, STEP(GUARD); T = 208
     SLIP = STEP(P(pp=[-0.9, -1.2, 0], sd=-12, py=-20, nd=6)); DUCK = STEP(P(pp=[-0.4, -2.5, 0.2], ln=22, nd=14, py=-26, sd=-6)); FEINT = STEP(P(pp=[0.05, -1.1, 0.3], py=-40, ln=18, nd=6))
-    J, C, HP, H, UP0, UP, BD, RH = STEP(JAB), STEP(CROSS), STEP(HOOK_PRE), STEP(Q['HOOK']), STEP(UPPER_PRE), STEP(Q['UPPER']), STEP(Q['BODY']), STEP(Q['RH'])
+    J, C, HP, H, UP0, UP, BD, RH = STEP(Q.get('JAB', JAB)), STEP(Q.get('CROSS', CROSS)), STEP(HOOK_PRE), STEP(Q['HOOK']), STEP(UPPER_PRE), STEP(Q['UPPER']), STEP(Q['BODY']), STEP(Q['RH'])
     b = [(4, SG, 'io'), (7, BD, 'out'), (9, BD, 'lin'), (15, SG, 'io'), (17, SG, 'io'), (20, HP, 'io'), (23, H, 'out'), (26, H, 'lin'), (33, SG, 'io'), (36, SG, 'io'),
          (39, C, 'out'), (42, C, 'lin'), (50, SG, 'io'), (56, SG, 'io'),
          (59, DUCK, 'io'), (63, DUCK, 'io'), (66, UP0, 'io'), (70, UP, 'out'), (72, UP, 'lin'), (80, SG, 'io'), (84, SG, 'io'),
@@ -411,12 +415,12 @@ DUO_YAW = float(os.environ.get('DUO_YAW', '62'))   # 케이가 화면 오른쪽�
 
 def yuki_rows(hits, kinds, n):
     # 유키(키 158cm, 케이 뼈대의 약 0.93배): 가드로 서 있다가 맞는 순간 종류별로 반응하고 돌아온다. 케이가 슬립·위빙할 때는 유키가 먼저 잽·훅을 낸다(피하는 동작에 이유가 생김)
-    S = 0.93
+    S = float(os.environ.get('DUO_S', '0.93')); FY = float(os.environ.get('DUO_FOOTY', '-7.07'))   # 둘째 인물 크기(케이 뼈대 대비)와 발목 높이. 유키 0.93·-7.07
     def Y(**kw):
-        o = P(**kw); base = dict(pp=[0, -0.95, 0], py=-28, ln=12, nd=8)
+        o = P(**kw); o['pp'] = [o['pp'][0] * S, o['pp'][1] * S + float(os.environ.get('DUO_CROUCH', '0')), o['pp'][2] * S]; base = dict(pp=[0, -0.95 * S + float(os.environ.get('DUO_CROUCH', '0')), 0], py=-28, ln=12, nd=8)
         for k2, v in base.items():
             if k2 not in kw: o[k2] = v
-        o['fl'] = [FL[0] * S, -7.07, FL[2] * S + kw.get('dz', 0)]; o['fr'] = [FR[0] * S, -7.07, FR[2] * S + kw.get('dz', 0)]; o.pop('dz', None)
+        o['fl'] = [FL[0] * S, FY, FL[2] * S + kw.get('dz', 0)]; o['fr'] = [FR[0] * S, FY, FR[2] * S + kw.get('dz', 0)]; o.pop('dz', None)
         for a in 'LR': o[a]['c'] = [c * S for c in o[a]['c']]
         if 'L' not in kw: o['L']['c'] = [1.75, -1.0, 1.7]; o['R']['c'] = [-0.75, -0.9, 1.6]   # 가드를 턱 아래로(케이 주먹이 얼굴에 닿는 것이 보이게)
         return o
@@ -474,7 +478,12 @@ DUO_CAMS = dict(   # bx·bz: 케이 자리 기준 보는 곳(m), ca: 카메라 �
 
 def duo_cam(f):   # 그 장의 카메라: 컷 안에서 천천히 6% 밀고 들어간다
     cuts = DUO_SET['cuts']; i = max(j for j, (t, _) in enumerate(cuts) if t <= f); t0 = cuts[i][0]; t1 = cuts[i + 1][0] if i + 1 < len(cuts) else n
-    c = dict(DUO_CAMS[cuts[i][1]]); c['d'] = c['d'] * (1 - 0.06 * (f - t0) / max(1, t1 - t0)); return c
+    nm = cuts[i][1]; c = dict(DUO_CAMS[nm])
+    if os.environ.get('DUO_TALL') == '1':   # 키 큰 상대: 전체 컷은 조금 멀리, 상대 얼굴 컷은 위로
+        if nm == 'W': c.update(ty=1.06, cy=1.08, d=8.3)
+        elif nm in ('KY', 'KYC'): c.update(ty=c['ty'] + 0.24, cy=c['cy'] + 0.3, d=c['d'] + 0.4)
+        elif nm in ('MK', 'MY'): c.update(ty=1.18, cy=1.28, d=6.6)
+    c['d'] = c['d'] * (1 - 0.06 * (f - t0) / max(1, t1 - t0)); return c
 
 
 if DUO: rows2, faces2 = yuki_rows(hits, DUO_KINDS, n); YAW = DUO_YAW; CAM = dict(ty=0.98, cy=1.0, d=float(os.environ.get('DUO_D', '6.4')), bx=float(os.environ.get('DUO_BX', '0.36')))
@@ -519,6 +528,7 @@ for f, v in enumerate(rows):
     F['cam'] = cam
     post = 'fight(' + json.dumps(F) + ',o)'
     if os.environ.get('SPRING') == '1': post += ';window.DUO_DT=%g;springStep(%g)' % (1 / 30 / SUB, 1 / 30 / SUB)   # 머리끝·옷 밑단 스프링(spring.js, springmorph.py로 모양을 넣은 모델)
+    if DUO and os.environ.get('DUO_HANDS'): post += ';window.DUO_HAND=' + json.dumps(os.environ['DUO_HANDS'])   # 둘째 인물 손 모양(hands.js HANDS2 이름, 예: fist)
     if DUO: post += ';duo(' + json.dumps(unflat(rows2[len(shots)])) + ',' + json.dumps(faces2[len(shots)]) + ')'
     shots.append({'P': {'face': nat.face_blink(f / 30) if NAT else {}}, 'mood': MOOD, 'o': {'yaw': round(yaw_at(f), 2), 'hl': 'fist', 'hr': 'fist', 'fov': 24, 'pre': f'enableDQS({DQS_MIX})', 'post': post}})
 json.dump(shots, open(os.path.join(OUT, 'reel.json'), 'w'))

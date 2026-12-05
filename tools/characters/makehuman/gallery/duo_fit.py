@@ -6,11 +6,12 @@ kinds = os.environ['KINDS'].split(','); s = json.load(open(d + '/reel.json')); S
 hits = [int(l.split()[0]) for l in open(d + '/hits.txt')]; out = [s[0]]
 for h, kd in zip(hits, kinds):   # 옆에서 들어오는 펀치(훅·바디)는 앞뒤 여러 장을 재서 주먹이 유키 정면을 지나는 장을 고른다
     for i in [h * SUB]:
-        x = json.loads(json.dumps(s[i])); x['o']['post'] += ';duolog("%d_%d")' % (h, i); out.append(x)
+        x = json.loads(json.dumps(s[i])); x['o']['post'] += ';' + os.environ.get('FIT_JS', '') + ';duolog("%d_%d")' % (h, i); out.append(x)   # FIT_JS: 얼굴·배 기준점 바꾸기(예: window.DUO_FACE=[0,0.7,1.0])
 json.dump(out, open(d + '/fit.json', 'w'))
 r = subprocess.run(['python3', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'run.py'), d + '/fit.json', d + '/fit'], env=dict(os.environ, VW='90', VH='160'), capture_output=True, text=True)
 for f in os.listdir(d):
     if f.startswith('fit_') and f.endswith('.png'): os.remove(os.path.join(d, f))
+if 'LOGD' not in r.stdout: print('측정 실패', r.stdout[-300:], r.stderr[-600:])
 off = {}; best = {}
 for l in r.stdout.splitlines():
     if not l.startswith('LOGD'): continue
@@ -21,6 +22,6 @@ for l in r.stdout.splitlines():
     if h not in best or abs(lx) < abs(best[h][1]): best[h] = (i, lx, w[1], lz, kd)
 for h, (i, lx, wy, lz, kd) in best.items():
     p0 = prev.get(str(h), [0, 0, 0, 0]); o = [p0[0] + lx, p0[1] + wy, p0[2] + lz - 0.25]   # 주먹 마디가 살에 2.5cm쯤 못 미친 자리
-    off[h] = [round(max(-1.8, min(1.8, o[0])), 2), round(max(-2.4, min(0.6, o[1])), 2), round(max(-2.5, min(4.5, o[2])), 2), round(i / SUB - h, 1)]   # 넷째 값: 닿는 장이 hits보다 몇 장 늦은지
+    off[h] = [round(max(-1.8, min(1.8, o[0])), 2), round(max(float(os.environ.get('FIT_YMIN', '-2.4')), min(0.6, o[1])), 2), round(max(-2.5, min(4.5, o[2])), 2), round(i / SUB - h, 1)]   # 넷째 값: 닿는 장이 hits보다 몇 장 늦은지
     print(h, kd, 'need', [round(v, 2) for v in (lx, wy, lz)], '->', off[h])
 json.dump(off, open(d + '/off.json', 'w'))

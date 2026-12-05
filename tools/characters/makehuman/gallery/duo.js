@@ -17,10 +17,11 @@ window.loadDuo=async(url,x,z,yaw)=>{if(window.__B)return;const A=__S,T=A.T,sc=A.
    if(m.name=='hair'){mat.roughness=0.62;mat.transparent=false;mat.alphaTest=0.55;mat.depthWrite=true;mat.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>\n if(!gl_FrontFacing) gl_FragColor.rgb*=0.45;')};const soft=mat.clone();soft.onBeforeCompile=mat.onBeforeCompile;soft.transparent=true;soft.alphaTest=0.04;soft.depthWrite=false;add(soft,5)}
    add(mat,m.order)}});
   window.__B={g2,BB,M,morphMeshes,pel0:BB.pelvis.position.clone()}};
+if(window.HANDS2)HANDS2.fist={f:[[86,96,40],[88,98,42],[90,98,44],[90,98,44]],sp:0,t:[46,30,34]};   // 말아 쥔 주먹(엄지를 손가락 위로)
 window.duo=(F,face)=>{const A=window.__S,B=window.__B;if(!B)return;window.__S=Object.assign({},A,{g2:B.g2,BB:B.BB,M:B.M,morphMeshes:B.morphMeshes});
   try{for(const n in B.BB)B.BB[n].quaternion.identity();B.BB.pelvis.position.copy(B.pel0);face=face||{};for(const [me,mk] of B.morphMeshes)me.morphTargetInfluences=mk.map(k=>face[k]||0);
     B.g2.updateWorldMatrix(true,true);fight(F,{fov:24});if(window.DUO_HAND!==0){for(const s of ['l','r'])for(const f of ['index','middle','ring','pinky','thumb'])for(const j of ['01','02','03'])B.BB[f+'_'+j+'_'+s].quaternion.identity();(window.hand2||hand)('l',window.DUO_HAND||'soft');(window.hand2||hand)('r',window.DUO_HAND||'soft');B.g2.updateWorldMatrix(true,true)}if(window.springStep&&window.DUO_DT){const k=window.__spr;window.__spr=window.__sprB||{};springStep(window.DUO_DT);window.__sprB=window.__spr;window.__spr=k}}finally{window.__S=A}};
 // 확인용: 케이 두 주먹(가운뎃손가락 뿌리)과 유키 머리·가슴 뼈의 실제 위치를 기록(펀치가 닿는지 재기)
 window.duolog=(tag)=>{const A=__S,B=__B,T=A.T;const W=(S,n)=>{const v=new T.Vector3();S.BB[n].getWorldPosition(v);return [+v.x.toFixed(3),+v.y.toFixed(3),+v.z.toFixed(3)]};
   const L=(n,a)=>{const v=new T.Vector3(a[0],a[1],a[2]);B.BB[n].localToWorld(v);return [+v.x.toFixed(3),+v.y.toFixed(3),+v.z.toFixed(3)]};
-  console.log('LOGD '+JSON.stringify({tag,yf:L('head',[0,0.6,0.85]),yb:L('spine_01',[0,0.3,0.95]),kl:W(A,'middle_01_l'),kr:W(A,'middle_01_r'),yh:W(B,'head'),yc:W(B,'spine_02'),yp:W(B,'pelvis'),kh:W(A,'head'),yl:W(B,'middle_01_l')}))};
+  console.log('LOGD '+JSON.stringify({tag,yf:L('head',window.DUO_FACE||[0,0.6,0.85]),yb:L('spine_01',window.DUO_BELLY||[0,0.3,0.95]),kl:W(A,'middle_01_l'),kr:W(A,'middle_01_r'),yh:W(B,'head'),yc:W(B,'spine_02'),yp:W(B,'pelvis'),kh:W(A,'head'),yl:W(B,'middle_01_l')}))};
