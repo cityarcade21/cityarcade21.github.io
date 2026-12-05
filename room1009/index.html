@@ -351,7 +351,7 @@ async function openDoor(){setDolly(0);setDoor(0);K.grip={s:'r',k:'lever'};kayAt(
  const T=1500*sp;
  anim(320,E.io,t=>setLever(30*(1-t)));   // 당기기 시작하며 손잡이 놓음
  setTimeout(()=>anim(T*.6,bez(.3,0,.3,1),t=>{kayAt(1-t);bob(t)}),T*.5);
- const zoomP=wait(T*.45).then(()=>anim(5200,bez(.45,0,.25,1),setDolly));   // 문이 열리는 동안 천천히 Kay 쪽으로 다가감   // 문이 70도쯤 지나간 뒤(3D 문에 몸이 닿지 않게) 손을 놓고 가운데로 한 걸음
+ const zoomP=wait(T*.45).then(()=>anim(5200,bez(.2,.2,.45,1),setDolly));   // 문이 열리는 동안 천천히 Kay 쪽으로 다가감   // 문이 70도쯤 지나간 뒤(3D 문에 몸이 닿지 않게) 손을 놓고 가운데로 한 걸음
  await anim(T,bez(.3,0,.12,1),t=>setDoor(c+(A+3-c)*t));   // 확 당기고 길게 느려짐
  await anim(420,E.io,t=>setDoor(A+3-3*t));   // 끝에서 살짝 되돌아와 섬
  await wait(T*.1);kayAt(0);bob(0);   // 줌이 끝나기를 기다리지 않고 바로 말을 시작(2026-12-05 사용자). 카메라를 움직이는 곳(spin·closeDoor)은 K.zoomP를 먼저 기다림
