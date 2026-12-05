@@ -506,6 +506,15 @@ const GEST={
  kick:async d=>{const st={k:0};const L=lay({pose:(P,w)=>{const k=st.k;mixP(P,{lift:'r',dx:.05,hipRoll:4,spine:[-8+4*k,0,0],kneeL:4,   // 5 발로 차려는 시늉(무릎 들었다가 앞으로 뻗다 멈춤)
     kneeR:lerp(48,8,k),leg:{r:{hip:lerp(38,58,k),pt:lerp(10,-18,k)}},arms:{l:{raise:-22},r:{raise:-18}}},w)}});
   await fin(L,1000,E.io);await wait(500);await anim(450,E.out,t=>st.k=t);await wait(700);await anim(800,E.io,t=>st.k=1-t);await fout(L,1000);await wait(Math.max(0,d-4500))}};
+// 뒤로 돌아 엉덩이 보여 주기(2026-12-05 모션3, 사용자 선택: 시안 1·2 무작위). 비스듬히(약 135도) 돌아서 어깨 너머로 카메라를 봄
+const BACKP=[null,{pose:{spine:[0,-30,-3],head:[12,-80,-6],hipRoll:-10,dx:-.05,kneeL:0,kneeR:15,legsIn:5},hands:['hipL']},   // 1 짝다리 + 한 손 허리
+ {pose:{spine:[18,-28,0],head:[2,-78,-4],hipRoll:-5,dx:-.03,kneeR:8,kneeL:3,legsIn:5},hands:['hipL','hipR']}],             // 2 살짝 숙여 내밀기 + 두 손 허리
+ BACK_TURN={ms:2000,sk:6,arm:5};
+async function backShow(d,n){if(!K.g)return;const o=BACKP[n],r0=K.g.rotation.y,to=r0+150*DG;
+ const c0=K.cam?{...K.cam}:null,cm=t=>{if(c0)camTo(c0,MID,t*.55)};   // 돌아서는 동안 카메라가 물러나 엉덩이까지 보이게
+ await Promise.all([turnElegant(r0,to,BACK_TURN),anim(2000,E.io,cm)]);const L=lay({pose:(P,w)=>mixP(P,o.pose,w)}),H=hold(...o.hands);
+ fin(L,1500);await fin(H,1500);await wait(Math.max(2500,d-3500));fout(H,1200);await fout(L,1200);await Promise.all([turnElegant(to,r0,BACK_TURN),anim(2000,E.io,t=>cm(1-t))]);K.g.rotation.y=r0}
+Object.assign(GEST,{back1:d=>backShow(d,1),back2:d=>backShow(d,2),back:d=>backShow(d,1+Math.floor(Math.random()*2))});
 const KISS=[[-.01,-.025,.17],[-.15,-.1,.36]];
 if(/[?&]dbg/.test(location.search))Object.assign(window,{GEST,buf,playBuf,clearLay});   // 시험용
 // 기다리는 동안 가끔: 몸무게 옮기기

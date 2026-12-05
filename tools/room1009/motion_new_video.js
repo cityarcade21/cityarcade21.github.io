@@ -1,6 +1,6 @@
 // 새 몸짓 시안 이어 붙인 영상(소리: 몸짓마다 Kay 대사 한 줄). LIST=stare,kiss node motion_new_video.js out.mp4  (2026-12-05 모션3)
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),os=require('os'),{execFileSync}=require('child_process');
-const out=path.resolve(process.argv[2]);const NAMES={stare:['1. 들이밀고 빤히','word_3'],kiss:['2. 손키스','come_0'],pout:['3. 눈 감고 입술 내밀기','word_7'],beckon:['4-1. 오라는 손짓','come_1'],shoo:['4-2. 가라는 손짓','snap_0'],kick:['5. 차려는 시늉','snap_2']};
+const out=path.resolve(process.argv[2]);const NAMES={stare:['1. 들이밀고 빤히','word_3'],kiss:['2. 손키스','come_0'],pout:['3. 눈 감고 입술 내밀기','word_7'],beckon:['4-1. 오라는 손짓','come_1'],shoo:['4-2. 가라는 손짓','snap_0'],kick:['5. 차려는 시늉','snap_2'],back1:['뒤돌기 1. 짝다리 + 한 손 허리','word_5'],back2:['뒤돌기 2. 숙여 내밀기 + 두 손 허리','word_9']};
 (async()=>{const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'stp-'));
 const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--autoplay-policy=no-user-gesture-required']});
 const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});p.on('pageerror',e=>console.log('ERR',e.message));
