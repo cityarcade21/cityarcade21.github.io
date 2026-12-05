@@ -4,8 +4,12 @@ src,out,name=sys.argv[1],sys.argv[2],sys.argv[3]
 im=Image.open(src).convert("RGBA").resize((1024,1024),Image.LANCZOS); a=np.asarray(im).astype(float)
 l=a[...,:3].mean(2)/255.; m=a[...,3]>60
 lo,hi=np.percentile(l[m],3),np.percentile(l[m],97); t=np.clip((l-lo)/(hi-lo),0,1)
-# 검은 머리: 푸른빛 도는 검정 -> 짙은 고동 결(2026-12-05 유키)
-stops=np.array([[0.0,(10,10,13)],[0.35,(24,22,26)],[0.75,(48,43,46)],[1.0,(92,84,86)]],dtype=object)
+# 유키 머리색(환경 변수 HAIR_COL)
+import os
+PRESET = {  # HAIR_COL=black(처음 시안) / brown(2026-12-05 사용자: 참고 사진처럼 짙은 갈색)
+ 'black': [[0.0,(10,10,13)],[0.35,(24,22,26)],[0.75,(48,43,46)],[1.0,(92,84,86)]],
+ 'brown': [[0.0,(30,19,12)],[0.35,(58,38,24)],[0.75,(96,66,44)],[1.0,(150,112,80)]]}
+stops=np.array(PRESET[os.environ.get('HAIR_COL','brown')],dtype=object)
 xs=np.array([s[0] for s in stops]); cs=np.array([s[1] for s in stops],float)
 rgb=np.stack([np.interp(t,xs,cs[:,k]) for k in range(3)],-1)
 o=np.dstack([rgb,a[...,3]])

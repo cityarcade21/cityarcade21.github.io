@@ -54,10 +54,23 @@ FACES = {
     },
 }
 
+# D: 참고 사진 쪽(2026-12-05 사용자 "전부 다 하기"): B(동양형)에 A(둥근 동안형)를 35% 섞고 눈꼬리를 살짝 내림
+D = {k: v for k, v in FACES["B"].items() if not k.startswith("eyes/l-eye-corner") and not k.startswith("eyes/r-eye-corner")}
+for k, v in FACES["A"].items():
+    if not k.startswith("macrodetails"): D[k] = round(D.get(k, 0) * 0.65 + v * 0.35, 3)
+D.update({"eyes/l-eye-corner2-down": 0.2, "eyes/r-eye-corner2-down": 0.2})
+FACES["D"] = D
+
 # 세 얼굴 공통(1차 시안에서 눈썹이 낮고 진해 화나 보였음): 눈썹을 올리고 눈을 조금 키운다
 COMMON = {"eyebrows/eyebrows-trans-up": 0.35}
 
+import os
+HAIR = os.environ.get('HAIR', '1669')   # 머리 자료 번호(1669 일자 단발, 1681/1685/1689 앞머리 있는 단발)
+CURVY = os.environ.get('CURVY') == '1'  # D부터: 케이 체중 그대로, 허리만 더 가늘게(가슴·엉덩이는 조립 뒤 size.py로)
+if CURVY: BODY = {"torso/measure-waist-circ-decr": 0.75}
+
 for key, face in FACES.items():
+    if os.environ.get('ONLY') and key not in os.environ['ONLY']: continue
     face = {**face, **COMMON}
     c = copy.deepcopy(kay)
     t = {k: v for k, v in c['targets'].items() if not k.startswith(FACE_PREFIX)}
@@ -70,6 +83,6 @@ for key, face in FACES.items():
         if p['name'] == 'eyes': p['tex'] = 'eye_brown.png'
         if p['name'] == 'brows': p['tex'] = 'brow_y.png'   # brows.py로 연하게 한 brow010
         if p['name'] == 'shorts': p['tex'] = 'sport_ns.jpg'
-        if p['name'] == 'hair': p['dir'] = 'comm/h1669'; p['tex'] = 'hn_y1669.png'
-    json.dump(c, open(f'{OUT}/yuki_{key}.json', 'w'), indent=1, ensure_ascii=False)
+        if p['name'] == 'hair': p['dir'] = 'comm/h' + HAIR; p['tex'] = 'hn_y' + HAIR + '.png'
+    json.dump(c, open(f'{OUT}/yuki_{key}_{HAIR}.json', 'w'), indent=1, ensure_ascii=False)
     print('cfg', key, len(t))
