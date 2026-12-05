@@ -42,6 +42,39 @@ skirt = np.where(band[:, :, None], sc * 0.92 * (1 + 0.03 * np.sin(np.pi * (v - W
 skirt *= (1 - 0.2 * np.exp(-((v - WV2) / 0.0022) ** 2) - 0.15 * np.exp(-((v - WV) / 0.0022) ** 2))[:, :, None]
 skirt *= (1 - 0.12 * ((v > 0.765) & (v < 0.768)))[:, :, None]
 
+# 스커트 무늬(PAT): dots 물방울 · floral 잔꽃 · check 격자(글렌체크 느낌) · hstripe 가로줄 (PCOL 무늬색)
+# 그림 1칸 크기(천 위 실제 길이): u 1 = 스커트 둘레 약 10, v 1 = 높이 약 12.8
+PAT = os.environ.get('PAT', ''); pc = hx(os.environ.get('PCOL', '#ffffff'))
+UX, VY = 10.0, 12.8
+skm = ((v > WV2 + 0.002) & (v <= 0.78)) * np.ones_like(u)
+if PAT == 'dots':
+    sp = float(os.environ.get('SP', 0.4)); nu = round(UX / sp)
+    gu = (u * nu) % 1 - 0.5; row = np.floor(v * VY / sp); gv = (v * VY / sp) % 1 - 0.5
+    gu = np.where(row % 2 == 1, ((u * nu + 0.5) % 1) - 0.5, gu)
+    d = np.hypot(gu * sp, gv * sp); m = np.clip((float(os.environ.get('DR', 0.06)) - d) / 0.012, 0, 1) * skm
+    skirt = skirt * (1 - m[:, :, None]) + pc * m[:, :, None]
+elif PAT == 'floral':
+    from PIL import ImageDraw
+    lay = Image.new('L', (S, S), 0); dr = ImageDraw.Draw(lay); r2 = np.random.default_rng(21)
+    for _ in range(int(UX * VY * (0.78 - WV2) / 0.16)):
+        cu, cv = r2.uniform(0, 1), r2.uniform(WV2, 0.78); rr = 0.1 * r2.uniform(0.8, 1.2); a0 = r2.uniform(0, 6.3)
+        for k in range(5):
+            a = a0 + k * 1.2566; pu = cu + np.cos(a) * rr * 0.55 / UX; pv = cv + np.sin(a) * rr * 0.55 / VY
+            for du_ in (-1, 0, 1):
+                x, y = (pu + du_) * S, pv * S; rx, ry = rr * 0.45 / UX * S, rr * 0.45 / VY * S
+                dr.ellipse([x - rx, y - ry, x + rx, y + ry], fill=255)
+    m = np.array(lay, float) / 255 * skm
+    skirt = skirt * (1 - m[:, :, None]) + pc * m[:, :, None]
+elif PAT == 'check':   # 굵은 줄 + 가는 줄이 가로세로로 겹치는 격자, 겹친 곳은 더 진하게
+    SP = float(os.environ.get('SP', 0.6)); x = (u * round(UX / SP)) % 1 * SP + 0 * v; y = (v * VY) % SP + 0 * u
+    band = lambda q, w, c0: np.clip((w / 2 - np.abs(q - c0)) / 0.01 + 0.5, 0, 1)
+    mx = 0.55 * band(x, SP * 0.3, SP / 2) + 0.45 * band(x, 0.035, 0.06); my = 0.55 * band(y, SP * 0.3, SP / 2) + 0.45 * band(y, 0.035, 0.06)
+    m = np.clip(mx + my - 0.35 * mx * my, 0, 1) * skm * float(os.environ.get('PA', 0.75))
+    skirt = skirt * (1 - m[:, :, None]) + pc * (ssh * grain)[:, :, None] * m[:, :, None]
+elif PAT == 'hstripe':
+    SP = float(os.environ.get('SP', 0.35)); SW = float(os.environ.get('SW', 0.08)); x = (v * VY) % SP + 0 * u
+    m = np.clip((SW / 2 - np.abs(x - SP / 2)) / 0.008 + 0.5, 0, 1) * skm
+    skirt = skirt * (1 - m[:, :, None]) + pc * m[:, :, None]
 img = np.where((v < WV)[:, :, None], bl, skirt)
 # 소매: 세로 결(팔 길이 방향 주름) + 손목 단
 slv = (v >= 0.795) & (v < 0.955)
