@@ -45,9 +45,35 @@ CX.init=X=>{const THREE=X.THREE,B=(window.CITY_MAP&&window.CITY_MAP.beach)||[];i
   const cnt=COL.map(()=>0);let pc=0,sd=3;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
   for(const P of polys){let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(const [x,z] of P){x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)}
     const n=Math.min(2500,Math.floor((x1-x0)*(z1-z0)/12));
-    for(let k=0;k<n&&pc<3600;k++){const x=x0+r()*(x1-x0),z=z0+r()*(z1-z0);if(!inP(P,x,z)||X.inBuilding(x,z,1.5)||X.roadD(x,z)>-2)continue;
+    for(let k=0;k<n&&pc<3600;k++){const x=x0+r()*(x1-x0),z=z0+r()*(z1-z0);if(!inP(P,x,z)||X.inBuilding(x,z,1.5)||X.roadD(x,z)>-2||r()>.36)continue;   // .36: 예전(398개)의 약 3배(2026-12-05 사용자 선택)
       const ci=Math.floor(r()*COL.length);if(cnt[ci]>=600)continue;
       d.position.set(x,1.1,z);d.rotation.set(0,0,0);d.scale.set(1,1,1);d.updateMatrix();poles.setMatrixAt(pc++,d.matrix);
       d.position.set(x,2.3,z);d.rotation.set(r()*.2-.1,r()*6,r()*.2-.1);d.updateMatrix();tops[ci].setMatrixAt(cnt[ci]++,d.matrix);CX.beachAt.push([x,z])}}
-  poles.count=pc;X.scene.add(poles);tops.forEach((m,i)=>{m.count=cnt[i];if(cnt[i])X.scene.add(m)})};
+  poles.count=pc;X.scene.add(poles);tops.forEach((m,i)=>{m.count=cnt[i];if(cnt[i])X.scene.add(m)})
+  // 구조대 망루(약 250m마다, 바다 쪽 = 차도에서 35m 넘게 먼 가장자리)와 서핑보드 거치대(약 120m마다, 길가 쪽 = 차도에서 30m 안)
+  // 2026-12-05 승인 시안 docs/mockups/honolulu_beach_props.html. 글자 없음
+  const L=c=>new THREE.MeshLambertMaterial({color:c}),yel=L(0xf2c230),blue=L(0x2a6fb0),dark=L(0x24313f),wood=L(0x7a5a3a);
+  const legG=new THREE.CylinderGeometry(.07,.07,2.4,5),cabG=new THREE.BoxGeometry(2.2,1.5,2),roofG=new THREE.ConeGeometry(1.9,.9,4),winG=new THREE.BoxGeometry(1.4,.55,.06);
+  const BOARD=[0xff7a1a,0xfbfaf6,0x0aa5b8,0xf2c230,0xe8467a,0x14945a],boardG=new THREE.SphereGeometry(1,10,6).scale(.27,1.05,.05),
+    boards=new THREE.InstancedMesh(boardG,L(0xffffff),600),postG=new THREE.BoxGeometry(.12,1.4,.12),barG=new THREE.BoxGeometry(2.2,.12,.3),
+    posts=new THREE.InstancedMesh(postG,wood,300),bars=new THREE.InstancedMesh(barG,wood,150);let bi=0,pi=0,ri=0;
+  CX.towerAt=[];CX.rackAt=[];
+  const inward=(P,x,z,nx,nz,k)=>{for(const sg of [1,-1]){const ix=x+nx*k*sg,iz=z+nz*k*sg;if(inP(P,ix,iz))return [ix,iz,nx*sg,nz*sg]}return null};
+  for(const P of polys){let acc=0,lastT=-1e9,lastR=-1e9;
+    for(let i=0;i<P.length;i++){const [ax,az]=P[i],[bx,bz]=P[(i+1)%P.length],len=Math.hypot(bx-ax,bz-az);if(len<.5)continue;const tx=(bx-ax)/len,tz=(bz-az)/len;
+      for(let t=0;t<len;t+=10){const x=ax+tx*t,z=az+tz*t,s0=acc+t;if(Math.abs(x)>1950||Math.abs(z)>1980)continue;const rd=X.roadD(x,z),far=(A,k)=>A.every(([u,v])=>Math.hypot(u-x,v-z)>k);   // 게임 범위 안만, 다른 해변 것과도 간격
+        if(rd<-35&&s0-lastT>250&&far(CX.towerAt,250)){const q=inward(P,x,z,-tz,tx,7);if(q&&!X.inBuilding(q[0],q[1],2)){lastT=s0;const [qx,qz,nx,nz]=q,o=new THREE.Group();
+          for(const [u,v] of [[-.9,-.8],[.9,-.8],[-.9,.8],[.9,.8]]){const m=new THREE.Mesh(legG,yel);m.position.set(u,1.2,v);o.add(m)}
+          const cab=new THREE.Mesh(cabG,yel);cab.position.y=3.1;o.add(cab);const rf=new THREE.Mesh(roofG,blue);rf.position.y=4.3;rf.rotation.y=Math.PI/4;o.add(rf);
+          const w=new THREE.Mesh(winG,dark);w.position.set(0,3.25,1.01);o.add(w);
+          o.position.set(qx,0,qz);o.rotation.y=Math.atan2(-nx,-nz);X.scene.add(o);CX.towerAt.push([qx,qz])}}   // 창은 바다 쪽(안쪽 반대)
+        if(rd>-30&&rd<-3&&s0-lastR>120&&far(CX.rackAt,120)&&ri<150){const q=inward(P,x,z,-tz,tx,4);if(q&&!X.inBuilding(q[0],q[1],1.5)&&X.roadD(q[0],q[1])<-2.5){lastR=s0;const [qx,qz]=q,ry=Math.atan2(tz,tx);
+          const c=Math.cos(ry),sn=Math.sin(ry),at=u=>[qx+c*u,qz-sn*u];
+          for(const u of [-1.05,1.05]){const [px,pz]=at(u);d.position.set(px,.7,pz);d.rotation.set(0,ry,0);d.scale.set(1,1,1);d.updateMatrix();posts.setMatrixAt(pi++,d.matrix)}
+          d.position.set(qx,1.3,qz);d.rotation.set(0,ry,0);d.updateMatrix();bars.setMatrixAt(ri++,d.matrix);
+          const nb=4+Math.floor(r()*3);for(let k=0;k<nb&&bi<600;k++){const [px,pz]=at(-.8+1.6*k/(nb-1));d.position.set(px,1.1,pz);d.rotation.set(-.12,ry,0);d.updateMatrix();
+            boards.setMatrixAt(bi,d.matrix);boards.setColorAt(bi++,new THREE.Color(BOARD[Math.floor(r()*BOARD.length)]))}
+          CX.rackAt.push([qx,qz])}}}
+      acc+=len}}
+  boards.count=bi;posts.count=pi;bars.count=ri;if(bi)X.scene.add(boards,posts,bars)};
 return CX})();
