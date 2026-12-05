@@ -239,5 +239,45 @@
   "tex": {
    "knitwide": "knitwide_01.jpg"
   }
+ },
+ {
+  "id": "knitwide_02",
+  "shape": "knitwide",
+  "name": "지퍼 니트 + 와이드 팬츠(차콜·회색)",
+  "tex": {
+   "knitwide": "knitwide_02.jpg"
+  }
+ },
+ {
+  "id": "knitwide_03",
+  "shape": "knitwide",
+  "name": "지퍼 니트 + 와이드 팬츠(와인·블랙)",
+  "tex": {
+   "knitwide": "knitwide_03.jpg"
+  }
+ },
+ {
+  "id": "knitwide_04",
+  "shape": "knitwide",
+  "name": "지퍼 니트 + 와이드 팬츠(슬레이트 블루·크림)",
+  "tex": {
+   "knitwide": "knitwide_04.jpg"
+  }
+ },
+ {
+  "id": "knitwide_05",
+  "shape": "knitwide",
+  "name": "지퍼 니트 + 와이드 팬츠(올리브·베이지)",
+  "tex": {
+   "knitwide": "knitwide_05.jpg"
+  }
+ },
+ {
+  "id": "knitwide_06",
+  "shape": "knitwide",
+  "name": "지퍼 니트 + 와이드 팬츠(화이트·블랙)",
+  "tex": {
+   "knitwide": "knitwide_06.jpg"
+  }
  }
 ]
