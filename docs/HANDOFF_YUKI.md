@@ -105,3 +105,12 @@
 - 표정(모델이 아니라 찍을 때 P.face에 넣는 값): 가 `{"mouth-corner-puller":0.32,"eyebrows-left-inner-up":0.3,"eyebrows-right-inner-up":0.3,"eyebrows-left-up":0.1,"eyebrows-right-up":0.1,"eye-left-slit":0.08,"eye-right-slit":0.08}` · 나 `{"mouth-corner-puller":0.16,"eyebrows-left-inner-up":0.45,"eyebrows-right-inner-up":0.45,"eye-left-slit":0.14,"eye-right-slit":0.14}`. 예전 "무표정"은 enh.js FACES.neutral(입꼬리 0.12)
 - 시안 `docs/mockups/yuki_ref24.html/png`, 사진 yuki/Zn_front(눈동자만)·Za_*(가)·Zb_*(나)·Xa_eye/Za_eye(눈 확대: `d 0.5 ty 1.46`을 (60,400,660,700)으로 자름)
 - 사용자에게 물은 것(답 기다림): 1 표정 가 / 2 표정 나 / 3 표정 더 뚜렷하게 / 4 눈동자 더 작게 / 5 눈동자 조금 다시 크게 / 6 눈썹 각도 펴기 / 7 이 비침 고치기 / 8 23차 입술 넣기 / 9 6·7 전부. 고르지 않은 것은 하지 않는다
+
+## 25차 시안: 표정 뚜렷하게 + 눈썹 펴기 + 이 비침 + 23차 입술 (2026-12-05, 유키3 세션)
+
+- 사용자가 24차에서 3·6·7·8을 고름(표정 가/나는 고르지 않아 둘 다 보여 줌)
+- 얼굴 값: `lip23.py`(새 파일) = eyes10.py 11 + 23차 입술 값 + `eyebrows-angle-down 0`. 만들기: `set -a; . face14.env; set +a; FACE_EXTRA="$(python3 lip23.py)" SHAPE=round bash make_yuki.sh <폴더>` → 22차 A finish 명령(`STYLE=wisp BN=26 BFEA=0.004 Y0=7.2 Y_END=6.64 WT0=0.008 WT1=0.018 ROOT=0.25 LVAR=0.04 SIDE_D=3 FAN=0.15 SIDE_L=0 SIDE_DROP=0.42 bash finish.sh <폴더>/out <결과>`) → `lips_y.py`로 skin_y2.jpg → 그림 이름을 p20a.json과 같게(눈 eye_dark2.png) → `mouthclose.py`
+- `mouthclose.py`(새 파일): 표정 변형 mouth-open을 -0.09만큼 기본 모양에 구워 입술을 맞닿게 함. 이를 옮기는 방법은 소용없었다(입술 틈 높이 y 6.28에 윗니가 있음)
+- 표정(P.face): 가 `{"mouth-corner-puller":0.5,"mouth-elevation":0.08,"eyebrows-left-inner-up":0.4,"eyebrows-right-inner-up":0.4,"eyebrows-left-up":0.15,"eyebrows-right-up":0.15,"eye-left-slit":0.12,"eye-right-slit":0.12}` · 나 `{"mouth-corner-puller":0.22,"eyebrows-left-inner-up":0.7,"eyebrows-right-inner-up":0.7,"eye-left-slit":0.22,"eye-right-slit":0.22}`
+- 모델 `draft/p21a.json`, 시안 `docs/mockups/yuki_ref25.html/png`, 사진 yuki/AA*.jpg
+- 사용자에게 물은 것(답 기다림): 1 표정 가 / 2 표정 나 / 3 이대로 확정하고 게임용 모델 만들기 / 4 표정 더 뚜렷하게 / 5 표정 덜하게(24차 정도) / 6 입술 색 더 진하게 / 7 눈썹이 보이게 앞머리 숱 줄이기. 고르지 않은 것은 하지 않는다
