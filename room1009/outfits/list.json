@@ -143,5 +143,13 @@
    "shorts": "shorts.jpg",
    "tee": "tee.jpg"
   }
+ },
+ {
+  "id": "blouse_01",
+  "shape": "blouse",
+  "name": "블라우스 + 스커트",
+  "tex": {
+   "blouse": "blouse_01.jpg"
+  }
  }
 ]

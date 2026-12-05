@@ -22,7 +22,7 @@ BEASE = E('BEASE', 0.1)       # 블라우스 여유
 PUFF = E('PUFF', 0.1)         # 허리 위 블라우스 부풂
 NECK = E('NECK', 6.2)
 YMAX = 6.9
-C, R = 64, 88
+C, R = 64, int(E('R', 64))   # 2026-12-05: 88→64(파일 크기)
 M = json.load(open(SRC)); B = Body(M)
 SEC = shoulder_section(B, E('XSH', 1.65))
 
@@ -132,7 +132,7 @@ def ribbon(path, wid, nrm, v0, v1, colv=1.0):
     n_ = len(path)
     p, u, f = grid_mesh(Xr, np.tile([0.3, 0.7], (n_, 1)), np.tile(np.linspace(v0, v1, n_)[:, None], (1, 2)), closed_u=False)
     add(p, u, f, np.full(len(p), colv))
-LW = E('LW', 0.5); LH = E('LH', 0.13)
+LW = E('LW', 0.85); LH = E('LH', 0.2)
 for sg in (1, -1):
     # 고리: 매듭에서 옆으로 나갔다가(앞면) 뒤쪽으로 돌아오는 납작한 고리. 폭은 세로, 끝이 넓다
     t = np.linspace(0, 2 * np.pi, 33)
@@ -145,7 +145,7 @@ for sg in (1, -1):
     ribbon(path, wid, nrm, 0.96, 0.975)
     # 끈: 매듭 아래에서 가슴 위로 늘어짐(블라우스 겉을 따라감)
     cc_ = int(np.argmin(np.abs(phi - 0.12) + 9 * (np.sign(np.sin(th)) != sg)))
-    L = E('TL', 0.85) + (0.12 if sg < 0 else 0)
+    L = E('TL', 1.3) + (0.12 if sg < 0 else 0)
     yy = np.linspace(k0[1] - 0.05, k0[1] - L, 14)
     path = np.array([surf_at(cf if j == 0 else cc_, y_, 0.06) for j, y_ in enumerate(yy)])
     path[:, 0] = k0[0] + sg * E('TSPR', 0.3) * np.linspace(0, 1, 14) ** 1.3 + sg * 0.03   # 아래로 갈수록 벌어짐
