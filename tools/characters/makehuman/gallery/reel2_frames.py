@@ -59,6 +59,7 @@ CAM = dict(ty=1.02, cy=0.82, d=4.3, bx=-0.015)   # 화면 배치 B(2026-12-04 �
 MOOD = 'gym'
 DQS_MIX = 0.45   # 피부 계산: 기존 방식 55% + 듀얼 쿼터니언 45%로 섞기(0.6·0.45·0.3 비교 후)(주먹 부피 살리고 엄지 사이 깨짐 줄이기, fight.js enableDQS)
 YAW = 20   # 펀치가 카메라 쪽 사선(화면 왼쪽 앞)으로 나가게
+DUO_SET = {}   # 둘이 나오는 장면이 채움: kinds(펀치 종류), yev(유키가 먼저 치는 장)
 YAWK = []   # 몸 돌리기(위빙 뒤 측면에서 치기, 2026-12-04 사용자): [(30fps 장, 각도)] 장면이 채운다. 음수 = 화면 왼쪽을 보며 돌아섬(-70이면 옆모습)
 
 
@@ -317,6 +318,28 @@ def scene_duo10():  # 10초, 둘이 나오는 판(2026-12-05 사용자: 케이�
     return k, hits, quiet, n
 
 
+def scene_duo17():  # 17초, 둘이 나오는 긴 판(2026-12-05 사용자: 더 길게 해도 됨, 길이는 알아서): duo10의 앞 7초 + 새 콤보(바디·훅, 크로스, 더킹 어퍼컷, 잽잽크로스, 뒷손 훅, 슬립 훅, 페인트 바디·크로스) + 슬립 뒤 스트레이트 한 방
+    k, hits, quiet, n = scene_base10c(); YAWK[:] = []
+    k = [x for x in k if x[0] <= 208]; hits = [h for h in hits if h[0] <= 208]; quiet = [q for q in quiet if q[0] < 208]
+    G, SG = GUARD, STEP(GUARD); T = 208
+    SLIP = STEP(P(pp=[-0.9, -1.2, 0], sd=-12, py=-20, nd=6)); DUCK = STEP(P(pp=[-0.4, -2.5, 0.2], ln=22, nd=14, py=-26, sd=-6)); FEINT = STEP(P(pp=[0.05, -1.1, 0.3], py=-40, ln=18, nd=6))
+    J, C, HP, H, UP0, UP, BD, RH = STEP(JAB), STEP(CROSS), STEP(HOOK_PRE), STEP(HOOK), STEP(UPPER_PRE), STEP(UPPER), STEP(BODY), STEP(REAR_HOOK)
+    b = [(4, SG, 'io'), (7, BD, 'out'), (9, BD, 'lin'), (15, SG, 'io'), (17, SG, 'io'), (20, HP, 'io'), (23, H, 'out'), (26, H, 'lin'), (33, SG, 'io'), (36, SG, 'io'),
+         (39, C, 'out'), (42, C, 'lin'), (50, SG, 'io'), (56, SG, 'io'),
+         (59, DUCK, 'io'), (63, DUCK, 'io'), (66, UP0, 'io'), (70, UP, 'out'), (72, UP, 'lin'), (80, SG, 'io'), (84, SG, 'io'),
+         (87, J, 'out'), (89, J, 'lin'), (92, SG, 'io'), (94, J, 'out'), (96, J, 'lin'), (100, SG, 'io'), (102, C, 'out'), (105, C, 'lin'), (113, SG, 'io'), (118, SG, 'io'),
+         (121, RH, 'out'), (124, RH, 'lin'), (132, SG, 'io'), (138, SG, 'io'),
+         (141, SLIP, 'io'), (147, SG, 'io'), (150, HP, 'io'), (153, H, 'out'), (156, H, 'lin'), (164, SG, 'io'), (170, SG, 'io'),
+         (173, FEINT, 'out'), (175, FEINT, 'lin'), (179, SG, 'io'), (182, BD, 'out'), (184, BD, 'lin'), (190, SG, 'io'), (192, SG, 'io'), (195, C, 'out'), (198, C, 'lin'), (206, SG, 'io'), (212, SG, 'io'),
+         (215, SLIP, 'io'), (221, SG, 'io'), (225, SG, 'io'), (228, C, 'out'), (232, C, 'lin'), (238, C, 'lin')]
+    k += [(T + f, p, c) for f, p, c in b] + [(470, G, 'io'), (509, G, 'io')]
+    hits += [(217, 5), (233, 5), (250, 4), (280, 5), (297, 2), (304, 2), (313, 4), (332, 5), (363, 5), (392, 5), (406, 4), (438, 10)]
+    quiet += [(212, 260), (265, 292), (295, 326), (329, 342), (349, 374), (381, 416), (423, 450)]
+    DUO_SET['kinds'] = 'jab,cross,upper,body,hook,hook,cross,jab,cross,jab,jab,body,hook,cross,upper,jab,jab,cross,rhook,hook,body,cross,big'.split(',')
+    DUO_SET['yev'] = [(29, 'j'), (104, 'h'), (262, 'h'), (345, 'j'), (419, 'j')]
+    return k, hits, quiet, 510
+
+
 def scene_newposes():  # 새 동작 확인용 정지 사진
     LAG[:] = 0
     ks = [GUARD, UPPER_PRE, UPPER, BODY, REAR_HOOK, OVER_PRE, OVER]
@@ -373,7 +396,7 @@ def scene_keys():  # 열쇠 자세만 한 장씩 (확인용, 늦게 출발·들�
 keys, hits, quiet, n = globals()['scene_' + SCENE]()
 rows = bounce(timeline(keys, n), quiet)
 DUO = os.environ.get('DUO') == '1'   # 둘째 인물(유키)이 맞는 동작을 같이 만든다(gallery/duo.js, run.py의 DUO와 함께 씀)
-DUO_KINDS = os.environ.get('KINDS', 'jab,cross,upper,body,hook,hook,cross,jab,cross,jab,jab,big').split(',')
+DUO_KINDS = DUO_SET.get('kinds') or os.environ.get('KINDS', 'jab,cross,upper,body,hook,hook,cross,jab,cross,jab,jab,big').split(',')
 DUO_YAW = float(os.environ.get('DUO_YAW', '62'))   # 케이가 화면 오른쪽을 보는 각도
 
 
@@ -394,11 +417,12 @@ def yuki_rows(hits, kinds, n):
          'upper': Y(pp=[0, -0.7, -0.5], ln=-6, nd=-36, hy=6),
          'body': Y(pp=[0, -1.9, -0.6], ln=34, nd=20, sd=6, **DROP),
          'hook': Y(pp=[0.25, -1.1, -0.3], ln=8, nd=-6, hy=34, tw=14, sd=-10),
+         'rhook': Y(pp=[-0.25, -1.1, -0.3], ln=8, nd=-6, hy=-34, tw=-14, sd=10),
          'big': Y(pp=[0.2, -1.2, -1.6], ln=-12, nd=-38, hy=-32, tw=-18, sd=6, **DROP)}
     STAG = Y(pp=[0.1, -1.9, -2.3], ln=26, nd=24, sd=-6, dz=-2.2, **DROP)
     YJ = Y(pp=[0.05, -1.0, 0.45], py=-38, ln=14, L=dict(d=[-0.1, 0.1, 1], r=0.9, k=1, w=0, e=[1, -0.2, 0], u=[0, 1, 0]))
     YH = Y(pp=[-0.1, -1.1, 0.1], py=-58, tw=-10, ln=12, L=dict(c=[0.4, 0.7, 2.6], e=[1, 0.1, -0.3], u=[0, 1, 0.2]))
-    ev = sorted([(hf, kd) for (hf, amp), kd in zip(hits, kinds)] + [(f, 'y' + t) for f, t in ((29, 'j'), (104, 'h'), (207, 'j'))] if n >= 300 else [(hf, kd) for (hf, amp), kd in zip(hits, kinds)])
+    ev = sorted([(hf, kd) for (hf, amp), kd in zip(hits, kinds)] + [(f, 'y' + t) for f, t in DUO_SET.get('yev', ((29, 'j'), (104, 'h'), (207, 'j')))])
     K = [(0, YG, 'io')]
     def put(t, pose, c):
         while K and K[-1][0] >= t: K.pop()
