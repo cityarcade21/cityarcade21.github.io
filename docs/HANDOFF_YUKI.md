@@ -193,3 +193,10 @@
 - bustshape.py에 `SMOOTH`(깊이를 이웃과 고르게 하는 횟수) 추가. 순서는 34차와 같고 값만: A `BUST=0.65` / B `BUST=0.55`, 둘 다 `UP=0.115`(1cm) → `IN=0.15 NARROW=0.35 UNDER=0.3 SMOOTH=3` → 머리 102%
 - 모델 `draft/p29a.json`(65%) · `draft/p29b.json`(55%). 시안 `docs/mockups/yuki_ref35.html/png`, 사진 `docs/mockups/yuki/bust/na_*·nb_*`(c로 시작하는 것은 민무늬)
 - 사용자에게 물은 것(답 기다림): 1 A / 2 B / 3 중간(60%) / 4 더 작게(45%) / 5 33차로. 고르지 않은 것은 하지 않는다. 고르면 그 모델이 시안 모델이 됨(그 전까지는 p28a)
+
+## 36차 시안: 부피감 있게, 퍼지지 않게 (2026-12-05, 유키3 세션)
+
+- 사용자가 35차를 보고 "부피감이 있어야 되는데 퍼져 있다". 까닭: size.py는 깊이만 줄여 납작하고 넓어짐
+- bustshape.py에 `WIDTH`(밑넓이 배율: 꼭대기 중심으로 좌우 WIDTH배, 위아래 (1+WIDTH)/2배) 추가. 값: A `BUST=0.9` + `WIDTH=0.8` / B `BUST=1.0` + `WIDTH=0.72`, 둘 다 `UP=0.115` → `IN=0.1 NARROW=0 UNDER=0.5 SMOOTH=2` → 머리 102%
+- 모델 `draft/p30a.json` · `draft/p30b.json`. 시안 `docs/mockups/yuki_ref36.html/png`, 사진 `docs/mockups/yuki/bust/va_*·vb_*`
+- 사용자에게 물은 것(답 기다림): 1 A / 2 B / 3 밑넓이 더 좁게 / 4 깊이 더(110%) / 5 가운데로 더 모으기 / 6 35차로. 고르지 않은 것은 하지 않는다. 시안 모델은 고를 때까지 p28a
