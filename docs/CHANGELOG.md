@@ -321,3 +321,4 @@
 - (2026-12-05) Room1009 서 있는 손 확정 요청: RX·REST f[4,10,18,28] t50, 손목 wrist -12(음수가 안쪽). 비교 preview_v3/room1009_wrist5.jpg. Room1009 세션에 적용 요청함
 - (2026-12-05) Room1009 팔꿈치 시험: setPose arms elbow(기본 39, 작을수록 폄) 5단계 preview_v3/room1009_elbow5.jpg. 손목은 취소(사용자 정정), 사용자 선택 대기
 - (2026-12-05) 복싱 6초 장면 base6(reel2_frames.py): ACTION_PATTERNS 콘티 압축(잽·크로스→슬립·더킹→훅→바디→잽·크로스→슬립→오버핸드→가드), NAT=1 CAMX=1 RECOIL=1 SUB=2. 영상 preview_v3/kay_boxing_6s.mp4(소리 없음)
+- (2026-12-05) 복싱 6초 음향판 preview_v3/kay_boxing_6s_sound.mp4: gallery/sfx2.py(music, punch)를 hits.txt 시점(+2장)에 맞춰 믹스, ffmpeg로 입힘. 마지막 오버핸드가 이상하다는 사용자 의견, 환복(후드티) 시안은 아직
