@@ -178,3 +178,11 @@
 - 사용자에게 물은 것(답 기다림): 1 이대로 / 2 조금 더 위로(3.5cm) / 3 조금 아래로(1.5cm) / 4 덜 모으기(10%) / 5 크기 100%로 / 6 확정하고 게임용 모델. 고르지 않은 것은 하지 않는다
 
 - 2026-12-05 사용자 "모양 조정하게 벗겨 보세요": 알몸은 찍지 않기로 하고(이 모델은 옷에 가려진 몸 면이 지워져 티셔츠 면이 곧 몸 모양이기도 함), 대신 티셔츠 그림을 뺀 민무늬로 모양만 보이게 찍음. `clay.js`(새 파일, `EXTRA=../yuki/look.js,../yuki/clay.js`), 구도 `d 2.2 ty 1.08` yaw 0·35·90을 (120,200,600,800)으로 자름. `docs/mockups/yuki_shape33.html/png`, 사진 yuki/AO_*. 이후 가슴 모양 시안은 이 방식으로 보여 줄 것
+
+## 34차 시안: 가슴 모양 6종 (2026-12-05, 유키3 세션)
+
+- 사용자가 민무늬 그림을 보고 2~8을 모두 고름: 바깥 폭 줄이기, 더 모으기, 아래쪽 받치기, 위로 1.5cm, 크기 80%, 후보 6종, 눈금선
+- `bustshape.py`(새 파일): IN(모으기) · NARROW(꼭대기 바깥쪽 폭 줄이기) · UNDER(아랫면 볼록 + 아래 선 또렷). 순서(makehuman 폴더): `BUST=0.8 BUTT=1 python3 size.py yuki/draft/p24a.json t.json` → `UP=0.17 IN=0 python3 yuki/bustpos.py t.json t.json` → `IN=.. NARROW=.. UNDER=.. python3 yuki/bustshape.py t.json t.json` → `K=1.02 KY=1.02 python3 yuki/headnarrow.py t.json <결과>`
+- 6종 값(IN NARROW UNDER): 1 `0.3 0.15 0` / 2 `0.3 0.15 0.5` / 3 `0.3 0.3 0.5` / 4 `0.4 0.3 0.5` / 5 `0.3 0.15 1.0` / 6 `0.4 0.4 1.0`. 모델은 저장소에 넣지 않음(값으로 다시 만든다)
+- 시안 `docs/mockups/yuki_ref34.html/png`, 사진 `docs/mockups/yuki/bust/s1~s6_{front,side,q,top}.jpg`. 구도: `d 2.2 ty 1.08` yaw 0·90·35를 (120,200,600,800)으로 자름, 위에서는 `d 1.3 ty 1.15 cy 2.5`. 눈금 5cm = 57.7px(d 2.2, 화각 24도, 세로 1080 기준 1154px/m)
+- 사용자에게 1~6 중 고르게 물음(답 기다림). 고른 번호로 모델을 만들어 draft에 넣고 티셔츠 그림을 입힌 모습도 보여 줄 것. 지금 시안 모델은 아직 `draft/p28a.json`(33차)
