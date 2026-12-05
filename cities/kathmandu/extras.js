@@ -189,14 +189,16 @@ const HZK=(()=>{const H=window.CITY_TERRAIN&&window.CITY_TERRAIN.hz;if(!H)return
     far.push([px,wgt>0?((f*2.1+3.8+pk*1.3)*wgt+at(H.el,az)*(1-wgt)*.9)*2.84:0,wgt])}
   return {rim,far}})();
 CX.skyPaint=(x,k)=>{if(!HZK)return;const C=window.THREE?new THREE.Color():null,mix=(a,b,t)=>C?'#'+C.set(a).lerp(new THREE.Color(b),t).getHexString():a;
-  const day=k.day??.5,haze=mix(k.s[4],k.s[5],.5),farC=mix('#5d6a8a',haze,.2+(1-day)*.3),snow=mix(k.s[3],'#f7f9fd',.45+day*.55),rimC=mix(k.s[5],'#0a0c0a',.5-day*.15);
+  const day=k.day??.5,haze=mix(k.s[4],k.s[5],.5),farC=mix('#5d6a8a',haze,.2+(1-day)*.3),snow=mix(k.s[3],'#ffffff',.8+day*.2),rimC=mix(k.s[5],'#0a0c0a',.5-day*.15);
   // 히말라야
   x.fillStyle=farC;x.beginPath();x.moveTo(0,262);for(const [px,e] of HZK.far)x.lineTo(px,256-e);x.lineTo(1024,262);x.closePath();x.fill();
-  x.save();x.clip();x.fillStyle=snow;x.globalAlpha=.9;
+  x.save();x.clip();x.fillStyle=snow;x.globalAlpha=1;
   // 눈: 봉우리 선에서 아래로, 언덕 위로 나온 높이의 절반쯤(부드럽게 들쭉날쭉)
   x.beginPath();x.moveTo(0,256);for(const [px,e] of HZK.far)x.lineTo(px,256-e);
-  for(let i=HZK.far.length-1;i>=0;i--){const [px,e,w]=HZK.far[i],r=HZK.rim[i][1],sn=w>.2?Math.max(0,e-r)*(.5+.18*Math.sin(px*.11)+.1*Math.sin(px*.37)):0;x.lineTo(px,256-e+sn)}
+  for(let i=HZK.far.length-1;i>=0;i--){const [px,e,w]=HZK.far[i],r=HZK.rim[i][1],sn=w>.2?Math.max(0,e-r)*(.62+.18*Math.sin(px*.11)+.1*Math.sin(px*.37)):0;x.lineTo(px,256-e+sn)}
   x.closePath();x.fill();
+  // 봉우리 오른쪽 옅은 그늘: 흰 눈을 하늘과 구분(시안 kathmandu_himal_fix, 2026-12-05)
+  x.globalAlpha=.35;x.fillStyle='#8a9ac0';x.beginPath();x.moveTo(0,256);for(const [px,e] of HZK.far)x.lineTo(px+1.5,256-e+2.5);x.lineTo(1024,256);x.closePath();x.fill();
   x.restore();
   // 둘레 언덕
   x.fillStyle=rimC;x.beginPath();x.moveTo(0,262);for(const [px,e] of HZK.rim)x.lineTo(px,256-e);x.lineTo(1024,262);x.closePath();x.fill();
