@@ -1,0 +1,129 @@
+# ⑦ 칵테일 드레스 (2026-12-05): 가는 어깨끈 + 몸에 붙는 윗판 + 허리선에서 퍼지는 A라인 치마, 무릎 위 길이.
+# 슬립과 다른 점: 앞이 V로 파인 윗선, 허리 이음선, 허리부터 종처럼 퍼지는 치마(부드러운 큰 주름), 등이 조금 파임.
+# python3 cocktail.py 기본몸.json 출력.json
+# 그림 자리: 몸판 v = 0.02 + 0.86*(YMAX-y)/(YMAX-HEM) (높이로 정함: 허리 이음선이 한 줄), 어깨끈 v 0.92~0.98
+import json, os, sys
+import numpy as np
+from scipy.spatial import cKDTree
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from garment import Body, hull_radius, smooth_rows, grid_mesh, hide_faces, runs, mesh_json
+
+SRC, DST = sys.argv[1], sys.argv[2]
+E = lambda k, d: float(os.environ.get(k, d))
+HEM = E('HEM', -2.2)          # 밑단(무릎 -3.1 위)
+OFF = E('OFF', 0.045)
+YW = E('YW', 2.8)            # 허리 이음선 높이
+FL = E('FL', 0.3)            # 엉덩이 아래 높이 1당 퍼지는 반지름(옆 기준)
+FLF = E('FLF', 1.0)           # 앞뒤 퍼짐 비율(옆=1)
+FOLD = E('FOLD', 0.16)        # 치마 큰 주름 깊이(밑단에서)
+NF = int(E('NF', 9))          # 주름 개수(둘레)
+YMAX = 4.6
+C, R = 64, 52
+M = json.load(open(SRC)); B = Body(M)
+
+ys = np.arange(HEM - 0.2, 5.0, 0.1)
+th = np.pi + 2 * np.pi * np.arange(C) / C        # u=0 등 가운데, u=0.5 앞 가운데
+phi = np.abs((th - np.pi) % (2 * np.pi) - np.pi)  # 0 앞 가운데 ~ π 등 가운데
+cz = np.array([np.median(B.section(y)[:, 1]) for y in ys])
+cz = np.convolve(np.pad(cz, 3, mode='edge'), np.ones(7) / 7, 'valid')
+# 치마는 고정 축(허리 아래 중심의 중간값)으로: 높이마다 흔들리는 중심 때문에 앞뒤 물결이 생기지 않게
+zsk = float(np.median(cz[(ys < YW) & (ys > 0)]))
+czf = np.where(ys < YW, zsk, cz); czf = np.convolve(np.pad(czf, 3, mode='edge'), np.ones(7) / 7, 'valid')
+RAW = np.array([hull_radius(B.section(y), np.array([0, z]), th) for y, z in zip(ys, czf)])
+RR = np.maximum(smooth_rows(RAW.copy(), 3), RAW)
+for _ in range(10):
+    S = RR.copy(); S[1:-1] = 0.5 * RR[1:-1] + 0.25 * (RR[2:] + RR[:-2]); RR = np.maximum(S, RAW)
+
+# A라인: 허리~엉덩이는 몸에 붙고(살짝 여유), 엉덩이 가장 넓은 곳 아래부터 곧게 퍼진다
+iw =int(np.argmin(np.abs(ys - YW)))
+side = np.sin(phi) ** 2                           # 옆 1, 앞뒤 0
+lo = (ys > 0.0) & (ys < YW)
+hipi = int(np.argmax(RR[lo].mean(1))) + int(np.nonzero(lo)[0][0]); yhip = ys[hipi]
+for c in range(C):
+    ease = E('EASE', 0.06) * np.clip((YW - ys) / (YW - yhip), 0, 1) ** 1.5   # 허리 0 → 엉덩이 EASE
+    RR[:iw, c] = RR[:iw, c] + ease[:iw]
+    rh = RR[hipi, c]
+    k = FL * (FLF + (1 - FLF) * side[c])
+    yy = ys[:hipi]; line = rh + k * (yhip - yy)
+    RR[:hipi, c] = np.maximum(line, RR[:hipi, c] * (yy > E('KY', 0.0)))      # 사타구니 아래 다리(벌린 기본자세) 반지름은 무시
+for _ in range(6):   # 엉덩이 꺾임을 둥글게(살 안으로는 안 들어감)
+    S_ = RR.copy(); S_[1:-1] = 0.5 * RR[1:-1] + 0.25 * (RR[2:] + RR[:-2]); RR = np.where((ys < YW)[:, None], np.maximum(S_, RAW * (ys > 0.0)[:, None]), RR)
+print('hip y', round(float(yhip), 2))
+print('waist r side/front', np.round(RR[iw, [C // 4, C // 2]], 2), 'hem r side/front', np.round(RR[np.searchsorted(ys, HEM), [C // 4, C // 2]], 2))
+
+# 윗선: 앞 V(가운데 가장 낮음) → 끈 자리 높게 → 옆 겨드랑이 아래 → 등 조금 파임
+k_ = [0.0, 0.62, 1.05, 1.57, 2.35, np.pi]
+yv = [E('TOPC', 3.72), E('TOPS', 4.52), 4.36, 4.22, E('TOPS', 4.52) - 0.12, E('TOPB', 3.95)]
+ytop = np.interp(phi, k_, yv)
+# 앞 V는 곧은 선이 되게(끈 자리까지 선형) — interp 그대로 두면 곧다
+s = np.linspace(0, 1, R) ** 1.2
+Y = ytop[None, :] + (HEM - ytop[None, :]) * s[:, None]
+X = np.zeros((R, C, 3))
+ph0 = np.random.default_rng(3).uniform(0, 2 * np.pi)
+for c in range(C):
+    r = np.interp(Y[:, c], ys, RR[:, c]); z0 = np.interp(Y[:, c], ys, czf)
+    # 큰 주름: 허리 아래로 내려갈수록 깊게(앞 가운데는 얕게)
+    dep = np.clip((YW - 0.3 - Y[:, c]) / (YW - 0.3 - HEM), 0, 1) ** 1.3
+    r = r + FOLD * dep * (np.sin(NF * th[c] + ph0) * (0.55 + 0.45 * side[c]) + 0.4)
+    X[:, c, 0] = np.sin(th[c]) * (r + OFF); X[:, c, 1] = Y[:, c]; X[:, c, 2] = z0 + np.cos(th[c]) * (r + OFF)
+U = np.tile(np.arange(C) / C, (R, 1)); V = 0.02 + 0.86 * np.clip((YMAX - Y) / (YMAX - HEM), 0, 1)
+pos, uv, F = grid_mesh(X, U, V)
+COL = np.ones(len(pos)); COL[:C + 1] = 0.82          # 윗선 가장자리 조금 어둡게(grid_mesh 이음매 열 포함)
+print('waist v', round(0.02 + 0.86 * (YMAX - YW) / (YMAX - HEM), 4))
+
+# 어깨끈: 앞 끈 자리 → 어깨 위 → 등 끈 자리
+trunk = ~B.isarm & ~B.ishead
+tk = cKDTree(B.P[trunk]); TP = B.P[trunk]; TN = B.N[trunk]
+sp, su, sf = [], [], []
+for sd_ in (1, -1):
+    cf = int(np.argmin(np.abs(phi - 0.62) + (np.sin(th) * sd_ < 0) * 9))
+    cb = int(np.argmin(np.abs(phi - 2.35) + (np.sin(th) * sd_ < 0) * 9))
+    a = X[0, cf]; b = X[0, cb]
+    sh = B.P[trunk & (np.abs(B.P[:, 0] - sd_ * E('SX', 0.85)) < 0.18) & (np.abs(B.P[:, 2] - 0.15) < 0.5)]
+    top = sh[np.argmax(sh[:, 1])]
+    ctrl = np.array([a, 0.5 * (a + top) + [0, 0.1, 0.25], top + [0, 0.05, 0], 0.5 * (b + top) + [0, 0.1, -0.25], b])
+    t = np.linspace(0, 1, 28); seg = np.linspace(0, 1, len(ctrl))
+    path = np.stack([np.interp(t, seg, ctrl[:, j]) for j in range(3)], 1)
+    for _ in range(6):
+        d, i = tk.query(path); n = TN[i]; q = TP[i]; sdist = ((path - q) * n).sum(1)
+        path = path + n * np.clip(OFF + 0.02 - sdist, 0, None)[:, None]
+        path[1:-1] = 0.5 * path[1:-1] + 0.25 * (path[2:] + path[:-2])
+    tg = np.gradient(path, axis=0); d, i = tk.query(path); n = TN[i]
+    wdir = np.cross(tg, n); wdir /= np.linalg.norm(wdir, axis=1)[:, None]
+    W2 = E('STRAP', 0.03)
+    base = len(pos) + sum(len(p) for p in sp)
+    pts = np.concatenate([path - wdir * W2, path + wdir * W2]); n0 = len(path)
+    sp.append(pts); su.append(np.stack([np.r_[t, t] * 0.4 + (0.05 if sd_ > 0 else 0.55), np.r_[np.full(n0, 0.92), np.full(n0, 0.98)]], 1))
+    for j in range(n0 - 1): sf += [[base + j, base + n0 + j, base + j + 1], [base + j + 1, base + n0 + j, base + n0 + j + 1]]
+pos = np.concatenate([pos] + sp); uv = np.concatenate([uv] + su); F = np.concatenate([F, np.array(sf)])
+COL = np.r_[COL, np.ones(sum(len(p) for p in sp))]
+
+# 뼈 묶음: 가까운 몸통 살. 치마는 골반을 많이 따르고(A라인이 뻣뻣하게 서 있게), 다리 사이에서 갈라지지 않게
+W = np.zeros((len(pos), B.NB))
+d, i = tk.query(pos, k=8); w = 1 / (d + 1e-3) ** 2; w /= w.sum(1)[:, None]
+W = np.einsum('nk,nkb->nb', w, B.D[np.nonzero(trunk)[0][i]])
+sy = np.clip((0.9 - pos[:, 1]) / 0.9, 0, 1)
+sx = np.clip(0.5 + pos[:, 0] / 2.4, 0, 1); sx = sx * sx * (3 - 2 * sx)
+for a, b in (('thigh_l', 'thigh_r'), ('calf_l', 'calf_r')):
+    ia, ib = B.bn.index(a), B.bn.index(b); tot = W[:, ia] + W[:, ib]
+    W[:, ia] = (1 - sy) * W[:, ia] + sy * tot * sx; W[:, ib] = (1 - sy) * W[:, ib] + sy * tot * (1 - sx)
+hh = np.clip((0.3 - pos[:, 1]) / 2.5, 0, E('HEMFOLLOW', 0.45))[:, None]
+TW = np.zeros_like(W); TW[:, B.bn.index('thigh_l')] = sx; TW[:, B.bn.index('thigh_r')] = 1 - sx
+W = (1 - hh) * W + hh * TW
+pel = B.bn.index('pelvis'); m = np.clip((1.2 - pos[:, 1]) / 2.0, 0, 0.6)
+W = W * (1 - m[:, None]); W[:, pel] += m
+
+# 가려진 몸 면: 높이마다 옷 반지름 안쪽 점
+zc = np.interp(B.P[:, 1], ys, czf)
+ph = np.arctan2(B.P[:, 0], B.P[:, 2] - zc); thn = (ph - np.pi) % (2 * np.pi) / (2 * np.pi) * C
+rb = np.hypot(B.P[:, 0], B.P[:, 2] - zc)
+c0 = np.floor(thn).astype(int) % C; c1 = (c0 + 1) % C; fr = thn - np.floor(thn)
+rg = np.array([(1 - f) * np.interp(y, ys, RR[:, a]) + f * np.interp(y, ys, RR[:, b]) for y, a, b, f in zip(B.P[:, 1], c0, c1, fr)])
+yt = (1 - fr) * ytop[c0] + fr * ytop[c1]
+inside = (B.P[:, 1] > HEM + 0.1) & (B.P[:, 1] < yt - 0.2) & (rb < rg + OFF * 0.5) & ~B.isarm
+hid = hide_faces(B, pos, F, inside=inside, margin_ring=False)
+print('dress verts', len(pos), 'tris', len(F), 'hidden body faces', len(hid))
+mesh = mesh_json('cocktail', pos, uv, F, W, B.NB, 'cocktail_01.jpg', {'double': True, 'rough': E('ROUGH', 0.5),
+                 'col': [round(float(x), 2) for x in COL]}, nsmooth=int(E('NSM', 6)))
+json.dump({'shape': 'cocktail', 'meshes': [mesh], 'hide': runs(hid)}, open(DST, 'w'), separators=(',', ':'))
+print('size', os.path.getsize(DST))
