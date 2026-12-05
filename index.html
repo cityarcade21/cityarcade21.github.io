@@ -306,6 +306,9 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 /* 설정 버튼(온도 아래)과 일시정지 메뉴 (2026-12-03) */
 #b-nav{width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:50%;background:var(--glass);border:1px solid rgba(63,240,255,.7);box-shadow:0 0 10px rgba(63,240,255,.35)}
 #b-nav i{width:22px;height:22px;background:#3ff0ff;-webkit-mask:var(--nm) center/contain no-repeat;mask:var(--nm) center/contain no-repeat;--nm:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%202%2020%2021%2012%2016.5%204%2021Z%22/%3E%3C/svg%3E")}
+#b-view{width:44px;height:44px;padding:0;border-radius:50%;background:var(--glass);border:1px solid var(--line);font:800 13px var(--f-body);color:#cfc6e0}
+#b-view.on{background:#ffd23f;border-color:#ffd23f;color:#111;box-shadow:0 0 10px rgba(255,210,63,.45)}
+@media (orientation:landscape) and (max-height:500px){#b-view{margin:-52px 52px 0 0}}   /* 가로 휴대폰: 톱니 왼쪽 옆에(아래로 두면 기어와 겹침) */
 #b-nav.off{border-color:var(--line);box-shadow:none}
 #b-nav.off i{background:#8a7fa3;--nm:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M12%202%2020%2021%2012%2016.5%204%2021Z%22/%3E%3Cpath%20d%3D%22M3%203%2021%2021%22%20stroke-width%3D%222.2%22/%3E%3C/svg%3E")}
 #b-set{width:40px;height:40px;padding:0;margin-top:-2px;display:grid;place-items:center;border-radius:50%;background:var(--glass);border:1px solid var(--line)}
@@ -2696,7 +2699,7 @@ function animCrew(b,dt,t){
   P.wheel.rotation.z=st*1.25;
   if(P.models&&P.models.length){
     b.mesh.updateWorldMatrix(true,true);
-    const ct=Math.cos(WHEEL_T),sn=Math.sin(WHEEL_T);
+    const wT=P.wheel.parent.rotation.x,ct=Math.cos(wT),sn=Math.sin(wT);
     for(const m of P.models){
       const tgt=-st*(m.drive?.45:.28)+(m.drive?0:Math.sin(t*.45)*.18);m.yaw+=(tgt-m.yaw)*Math.min(1,dt*6);
       if(m.T){m.T.neck.rotation.y=m.yaw*.8;   // 단순한 인물: 고개만 돌리고, 운전자는 두 손을 핸들에
@@ -2731,7 +2734,7 @@ function animCrew(b,dt,t){
     c.head.rotation.z=clamp(lat*.012,-.12,.12);c.head.rotation.x=-k*.04;
     if(c.hair){c.hair.rotation.x=k*.8+Math.sin(t*9.1)*.07*k+Math.sin(t*1.3)*.02;c.hair.rotation.z=Math.sin(t*6.3)*.08*k-clamp(lat*.02,-.25,.25)}
   });
-  const ct=Math.cos(WHEEL_T),sn=Math.sin(WHEEL_T),L1=.37,L2=.36;
+  const wT=P.wheel.parent.rotation.x,ct=Math.cos(wT),sn=Math.sin(wT),L1=.37,L2=.36;
   for(const A of P.arms){
     const a=A.base+st*1.25,lx=Math.cos(a)*.18,ly=Math.sin(a)*.18;
     _h.set(WHEEL_C[0]+lx,WHEEL_C[1]+ly*ct-.03,WHEEL_C[2]+ly*sn-.03);
@@ -3995,6 +3998,7 @@ addEventListener('keydown',e=>{
   if((e.code==='KeyF'||e.code==='KeyE'||e.code==='Enter')&&!e.repeat)toggleFoot();
   if(e.code==='KeyC'&&!e.repeat&&running)takeShot();
   if(e.code==='KeyN'&&!e.repeat&&running)toggleNav();
+  if(e.code==='KeyV'&&!e.repeat&&running)toggleView();
 });
 addEventListener('keyup',e=>{keys[e.code]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
@@ -4185,7 +4189,7 @@ const GOAL=CITY.goal;let goalDone=!!(trip&&trip.goal);
  const c=document.createElement('button');c.id='b-shot';c.type='button';c.setAttribute('aria-label','Screenshot');c.innerHTML='<i></i>';r.append(n,f,c);$('.tr').prepend(r,$('#wx'));c.addEventListener('click',takeShot)}
 {const g=document.createElement('button');g.id='b-set';g.type='button';g.setAttribute('aria-label','Settings');g.innerHTML='<i></i>';
  g.style.setProperty('--gear','url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>')+'")');
- $('#wx').after(g);g.addEventListener('click',()=>{if(!paused)togglePause()})}$('#hud').append($('#mpill'));   // 오른쪽 위: 내리기 아이콘, 날씨 / 맨 위 가운데: 미션 한 줄
+ const v=document.createElement('button');v.id='b-view';v.type='button';v.setAttribute('aria-label','Driver view on / off');v.textContent='1P';v.classList.toggle('on',fpv());v.addEventListener('click',toggleView);$('#wx').after(g);g.after(v);/* 1인칭 버튼은 톱니 아래(윗줄에 넣으면 좁은 휴대폰에서 돈 상자와 겹침) */g.addEventListener('click',()=>{if(!paused)togglePause()})}$('#hud').append($('#mpill'));   // 오른쪽 위: 내리기 아이콘, 날씨 / 맨 위 가운데: 미션 한 줄
 // 화면 캡처: 누르는 순간 한 번 더 그려서 바로 읽는다(버퍼 보존 옵션 없이). 안드로이드·PC는 PNG를 바로 내려받아 저장(안드로이드는 사진첩에 보임), 아이폰만 공유 창.
 function takeShot(){
   try{renderer.render(scene,camera);const v=renderer.domElement,W=v.width,H=v.height;
@@ -4209,6 +4213,30 @@ $('#view').addEventListener('webglcontextlost',e=>{e.preventDefault();toast('Gra
 $('#view').addEventListener('webglcontextrestored',()=>setTimeout(reloadKeep,200));
 /* ---------- 네비게이션: 목적지까지 가는 길(일방통행 지킴), 다음에 꺾을 곳 ---------- */
 const NAV={pts:null,t:0,txt:'',key:''};
+/* 운전자 1인칭 시점(2026-12-05 사용자 선택 A안, docs/mockups/first_person.png): 버튼 #b-view, PC는 V키. 차 안 Kay 눈 자리에서 보고 Kay 머리는 숨긴다(손은 핸들에 보임) */
+const FP_EYE=[.42,1.36,-.6],FP_WT=-.45;let fpOn=false;   // FP_WT: 1인칭 때 핸들을 눈 쪽으로 세운다(손도 따라감)
+function fpv(){try{return localStorage.getItem('cx-fpv')==='1'}catch(e){return false}}
+function toggleView(){const on=!fpv();try{localStorage.setItem('cx-fpv',on?'1':'0')}catch(e){}$('#b-view').classList.toggle('on',on)}
+// 차 안(계기판·바늘 두 개·앞유리 틀·백미러)은 1인칭일 때만 보이는 단순한 상자들. 차가 바뀌면 새 차에 다시 만든다
+function fpCockpit(P){if(P.fpc)return P.fpc;const g=new THREE.Group(),dk=new THREE.MeshLambertMaterial({color:0x2a2a34,emissive:0x101016}),tr=new THREE.MeshLambertMaterial({color:0x5a5a6c,emissive:0x1c1c24}),
+  face=new THREE.MeshBasicMaterial({color:0x0c0c12}),rim=new THREE.MeshBasicMaterial({color:0x9aa0b4}),nd=new THREE.MeshBasicMaterial({color:0xff4a3a}),
+  glass=new THREE.MeshBasicMaterial({color:0x6a4a70}),B=(w,h,d,m,x,y,z,rx=0)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.rotation.x=rx;g.add(o);return o};
+  B(1.62,.12,.42,dk,0,.98,.44);B(1.62,.04,.5,dk,0,.97,.85);B(1.62,.03,.06,tr,0,1.05,.24);B(.44,.08,.14,dk,.42,1.07,.33,-.35);   // 계기판, 앞 가장자리, 계기 덮개
+  P.fpn=[];for(const x of [.32,.52]){const c=new THREE.Mesh(new THREE.CircleGeometry(.048,20),face);c.position.set(x,1.075,.255);c.rotation.y=Math.PI;c.rotation.x=.35;g.add(c);
+    const r=new THREE.Mesh(new THREE.RingGeometry(.048,.056,20),rim);r.position.copy(c.position);r.rotation.copy(c.rotation);g.add(r);
+    const n=new THREE.Mesh(new THREE.PlaneGeometry(.006,.042).translate(0,.019,0),nd);n.position.copy(c.position);n.position.z-=.004;n.rotation.copy(c.rotation);g.add(n);P.fpn.push(n)}
+  B(1.6,.05,.05,dk,0,1.66,.28);for(const x of [-.79,.79]){const a=B(.05,.7,.05,dk,x,1.33,.45);a.rotation.x=-.5}   // 앞유리 위 틀, 양쪽 기둥
+  B(.2,.06,.02,dk,.05,1.6,.3);B(.18,.045,.01,glass,.05,1.6,.29);   // 백미러
+  if(P.wheel){const w=new THREE.Mesh(new THREE.TorusGeometry(.19,.02,8,28),new THREE.MeshLambertMaterial({color:0x6a6a7e,emissive:0x24242e}));P.wheel.add(w);P.fpw=w;w.visible=false;   // 손 두 개(10시·2시)도 핸들에 붙여 같이 돈다
+    const sk=new THREE.MeshLambertMaterial({color:0xd9a07a,emissive:0x2a1a12});for(const a of [Math.PI*.8,Math.PI*.2]){const h=new THREE.Mesh(new THREE.SphereGeometry(.033,10,8).scale(1,.8,1.5),sk);h.position.set(Math.cos(a)*.19,Math.sin(a)*.19,-.01);h.rotation.z=a;w.add(h)}}   // 1인칭 때 핸들 테두리를 밝게
+  P.inner.add(g);g.visible=false;return P.fpc=g}
+function fpSet(on){const P=player.parts;if(on&&P.inner)fpCockpit(P);
+  if(P.fpn){const v=Math.abs(player.speed);P.fpn[0].rotation.z=1.9-clamp(.3+v%13/9+inp.throttle*.5,0,3.6);P.fpn[1].rotation.z=1.9-clamp(v/22,0,3.6)}   // 왼쪽 회전수, 오른쪽 속도
+  if(on===fpOn&&P===fpCar)return;
+  if(fpCar&&fpCar!==P){if(fpCar.fpc)fpCar.fpc.visible=false;if(fpCar.fpw)fpCar.fpw.visible=false;if(fpCar.wheel)fpCar.wheel.parent.rotation.x=WHEEL_T;fpHide(fpCar,false)}
+  fpOn=on;fpCar=P;if(P.fpc)P.fpc.visible=on;if(P.fpw)P.fpw.visible=on;if(P.wheel)P.wheel.parent.rotation.x=on?FP_WT:WHEEL_T;fpHide(P,on);camera.near=on?.05:.5;camera.updateProjectionMatrix()}
+let fpCar=null;
+function fpHide(P,on){const m=P.models&&P.models[0];if(!m||!m.T)return;m.T.neck.visible=!on;for(const o of m.T.torso.children)if(o.isMesh)o.visible=!on;m.T.la.sh.visible=m.T.ra.sh.visible=!on}   // 몸통·팔은 숨기고 핸들에 붙인 손만 보인다
 function navOff(){try{return localStorage.getItem('cx-navoff')==='1'}catch(e){return false}}
 function toggleNav(){const off=!navOff();try{localStorage.setItem('cx-navoff',off?'1':'0')}catch(e){}$('#b-nav').classList.toggle('off',off);NAV.t=0;NAV.key='';if(off)NAV.pts=null}
 const MM_PL=[];   // 미니맵 거리 이름: 이미 쓴 이름 자리(겹치지 않게, 파리판에서 가져옴)
@@ -4485,6 +4513,7 @@ function update(dt){
   marker.g.position.set(mission.x,0,mission.z);marker.gem.rotation.y+=dt*2;marker.gem.position.y=3.2+Math.sin(elapsed*3)*.4;
 
   // 카메라
+  const fp=fpv()&&!onFoot&&player.parts.inner&&!VP.k;fpSet(fp);
   const cyaw=onFoot?walker.camYaw:player.h,fx=Math.sin(cyaw),fz=Math.cos(cyaw),sp=onFoot?0:player.speed;
   const back=onFoot?4.4:8.6+sp*.06,up=onFoot?2.5+walker.y:3.5+sp*.025;
   tmp.set(act.x-fx*back,up,act.z-fz*back);
@@ -4495,8 +4524,12 @@ function update(dt){
   if(VP.k>0){const v=VP.on||VP.last,e=VP.k*VP.k*(3-2*VP.k);if(VP.on)VP.last=VP.on;   // 전망 카메라: 차 뒤 위쪽에서 바라볼 곳으로
     if(v){tmp.set(player.x-v.dx*22,v.h,player.z-v.dz*22);camera.position.lerp(tmp,e);
       camLook.lerp(tmp.set(player.x+v.dx*70,2,player.z+v.dz*70),e)}}
+  if(fp){const I=player.parts.inner;I.updateWorldMatrix(true,false);   // 1인칭: Kay 눈 자리에서 앞을 본다
+    camera.position.set(FP_EYE[0],FP_EYE[1],FP_EYE[2]);I.localToWorld(camera.position);camPos.copy(camera.position);
+    if(shake>0){camera.position.y+=rf(-1,1)*shake*.08;shake=Math.max(0,shake-dt*2.5)}
+    camLook.set(FP_EYE[0]-player.steer*1.2,FP_EYE[1]-12*(camera.aspect<1?.2:.12),FP_EYE[2]+12);I.localToWorld(camLook)}   // 세로 화면은 아래를 더 내려다봐 핸들이 화면 버튼 위로 오게
   camera.lookAt(camLook);
-  const fov=62+sp*.22+(inp.boost?8:0);if(Math.abs(camera.fov-fov)>.05){camera.fov+=(fov-camera.fov)*Math.min(1,dt*4);camera.updateProjectionMatrix()}
+  const fov=(fp?70:62)+sp*(fp?.12:.22)+(inp.boost?8:0);if(Math.abs(camera.fov-fov)>.05){camera.fov+=(fov-camera.fov)*Math.min(1,dt*4);camera.updateProjectionMatrix()}
   window.__sky.position.copy(camera.position);
 
   // 소리
