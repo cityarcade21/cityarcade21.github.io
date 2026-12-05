@@ -305,13 +305,11 @@ def on_road(i):
     return False
 keep=[i for i in range(len(bld)) if not on_road(i)]
 print('bld on road',len(bld)-len(keep));bld=[bld[i] for i in keep];bcode=[bcode[i] for i in keep]
-# 큰 섬(가장 큰 안쪽 고리) 위 건물은 뺀다: 놀이기구 건물이 상자 빌딩으로 나와 성(extras.js)을 가림
+# 섬(모든 안쪽 고리) 위 건물은 뺀다: 놀이기구 건물이 상자 빌딩으로 나와 성(extras.js)을 가림. 2026-12-05 가장 큰 섬 → 모든 섬(성 섬 위 십자 건물)
 if water:
-    isl=max((h for w in water for h in w[1:]),key=lambda h:area([(h[i],h[i+1]) for i in range(0,len(h),2)]),default=None)
-    if isl:
-        IR=[(isl[i],isl[i+1]) for i in range(0,len(isl),2)]
-        keep=[i for i,b in enumerate(bld) if not inside_r((sum(b[1::2])/len(b[1::2]),sum(b[2::2])/len(b[2::2])),IR)]
-        print('bld on island',len(bld)-len(keep));bld=[bld[i] for i in keep];bcode=[bcode[i] for i in keep]
+    IRS=[[(h[i],h[i+1]) for i in range(0,len(h),2)] for w in water for h in w[1:]]
+    keep=[i for i,b in enumerate(bld) if not any(inside_r((sum(b[1::2])/len(b[1::2]),sum(b[2::2])/len(b[2::2])),IR) for IR in IRS)]
+    print('bld on island',len(bld)-len(keep));bld=[bld[i] for i in keep];bcode=[bcode[i] for i in keep]
 # 걷는 길(호수 둘레 60m 안): extras.js가 산책로·계단을 그린다
 walk=[]
 if RIVER and water:

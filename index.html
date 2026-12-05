@@ -3858,7 +3858,7 @@ function newMission(){
   const type=pick(types,Math.random),T=MTYPE[type];lastType=type;
   let [x,z]=roadPoint(90,220),place=pick(T.places||PLACES,Math.random);
   if(T.base==='ride'){rideClear();const f=T.from&&T.from.length?pick(T.from,Math.random):null;if(f){[x,z]=LL(f[0],f[1]);if(f[2])place=f[2]}const q=rideSnap(x,z);x=q.x;z=q.z;rideStand(type,q.sx,q.sz,q.h)}
-  Object.assign(mission,{type,base:T.base,phase:'start',x,z,cargo:pick(T.cargo||CARGO,Math.random),place,time:0,cps:null,idx:0});
+  Object.assign(mission,{type,base:T.base,phase:'start',x,z,cargo:pick(T.cargo||CARGO,Math.random),place,time:0,cps:null,idx:0,navX:undefined,navZ:undefined});
   setMarkerColor(MTYPE[type].color);marker.g.visible=true;marker.g.scale.set(1,1,1);setCargo(false);
 }
 // 손님 태우기(ride): 길가 자리 찾기, 서 있는 손님, 조수석
@@ -3884,8 +3884,9 @@ function startMission(){
   if(m.base==='delivery'||m.base==='walk'||m.base==='ride'){
     const walk=m.base==='walk',T=mT(m);let [x,z]=roadPoint(170,330,m.x,m.z,walk?9.6:0);
     if(m.base==='ride'){rideBoard();const t=T.to&&T.to.length?pick(T.to,Math.random):null;if(t){[x,z]=LL(t[0],t[1]);if(t[2])m.place=t[2]}const q=rideSnap(x,z);x=q.x;z=q.z}
+    m.navX=m.navZ=undefined;if(walk&&typeof T.to==='function'){const t=T.to();if(t){x=t.x;z=t.z;if(t.place)m.place=t.place;if(t.park){m.navX=t.park[0];m.navZ=t.park[1]}}}   // 걸어서 가는 정해진 곳(2026-12-05 잠실 캐슬아일랜드): {x,z,place,park:[차 세울 곳 x,z]}. 네비는 park로 안내
     const d=Math.hypot(x-act.x,z-act.z);
-    m.x=x;m.z=z;m.time=Math.round(d/15+(walk?32:14));setMarkerColor(walk?0xff9a5c:0x3ff0ff);
+    m.x=x;m.z=z;m.time=Math.round(d/15+(walk?32:14)+(T.extraT||0));setMarkerColor(walk?0xff9a5c:0x3ff0ff);
     if(walk)marker.g.scale.set(.45,1,.45);
     setCargo(true);if(m.base!=='ride'){stars=Math.min(5,stars+1);escapeT=0}   // 손님은 경찰 별 없음
     
@@ -3953,7 +3954,7 @@ function stepWalker(dt){
   const cars=[player].concat(traffic,police,parked);
   for(const c of cars){const dx=w.x-c.x,dz=w.z-c.z,d=Math.hypot(dx,dz);if(d<1.5&&d>.001){w.x=c.x+dx/d*1.5;w.z=c.z+dz/d*1.5}}
   w.x=clamp(w.x,WALK.x0,WALK.x1);w.z=clamp(w.z,WALK.z0,WALK.z1);
-  if(inWater(w.x,w.z)){w.x=w.px??w.x;w.z=w.pz??w.z}   // 연못에는 못 들어간다
+  {const wb=CX.walkBlock&&CX.walkBlock(w.x,w.z,w.y);if(wb===true||(wb!==false&&inWater(w.x,w.z))){w.x=w.px??w.x;w.z=w.pz??w.z}}   // 연못에는 못 들어간다. 도시 훅 CX.walkBlock(x,z,y): true 막음, false 물 위라도 걸음(다리), undefined 기본(2026-12-05 잠실 섬 다리)
   for(const s of PARKWALL){const dx=s[2]-s[0],dz=s[3]-s[1],L2=dx*dx+dz*dz||1;let t=((w.x-s[0])*dx+(w.z-s[1])*dz)/L2;if(t<0||t>1)continue;const cx=s[0]+dx*t,cz=s[1]+dz*t,d=Math.hypot(w.x-cx,w.z-cz);
     if(d<.7){const pdx=(w.px??w.x)-cx,pdz=(w.pz??w.z)-cz,pd=Math.hypot(pdx,pdz)||1;w.x=cx+pdx/pd*.71;w.z=cz+pdz/pd*.71}}   // 돌담은 입구로만
   if(CX.solids)for(const s of CX.solids){const dx=w.x-s[0],dz=w.z-s[1],m=s[2]+R;if(dx>m||dx<-m||dz>m||dz<-m)continue;const d=Math.hypot(dx,dz);if(d<m&&d>1e-4){w.x=s[0]+dx/d*m;w.z=s[1]+dz/d*m}}   // 도시 전용 둥근 기둥(서울 나무·미디어폴) [x,z,반지름]
@@ -4354,7 +4355,7 @@ function updateHUD(dt){
   if(!goalDone&&cash>=GOAL){goalDone=true;$('#goal').classList.add('done');toast('Trip fund complete','Next city coming soon',line('goal'));sfx('cash')}
   $('#goalI').style.width=(goalDone?100:clamp(cash/GOAL*100,0,100))+'%';
   $('#goalT').textContent=goalDone?'NEXT CITY READY':`NEXT CITY ${Math.floor(clamp(cash/GOAL*100,0,99))}%`;
-  NAV.t-=.1;if(NAV.t<=0){NAV.t=.5;const r=marker.g.visible&&!$('#b-nav').classList.contains('off')?navRoute(mission.x,mission.z):null;NAV.pts=r&&r.pts;const ins=r&&navInstruction(r);   // 네비 안내
+  NAV.t-=.1;if(NAV.t<=0){NAV.t=.5;const r=marker.g.visible&&!$('#b-nav').classList.contains('off')?(onFoot||mission.navX===undefined?navRoute(mission.x,mission.z):navRoute(mission.navX,mission.navZ)):null;NAV.pts=r&&r.pts;const ins=r&&navInstruction(r);   // 네비 안내
     const key=ins?ins.arrow+ins.txt+Math.round(ins.m/10):'';if(key!==NAV.key){NAV.key=key;$('#nav').hidden=!ins;if(ins){$('#navA').textContent=ins.arrow;$('#navT').textContent=ins.txt;$('#navM').textContent=ins.m<1?'':ins.m<1000?Math.round(ins.m/10)*10+' m':(ins.m/1000).toFixed(1)+' km'}}}
   locT-=.1;if(locT<=0){locT=.4;const q=roadDepth(ROAD_Q,act.x,act.z,_lq);let main=q.e&&q.d>-6?q.e:null,cross=null,ld=1e9,ln=null;   // 지금 있는 거리와 가까운 명소
     if(main&&!main.cum)main=null;   // 광장 위에서는 거리 이름 대신 근처 명소만
@@ -4376,7 +4377,7 @@ function updateHUD(dt){
   if(!active){el.mtag.textContent=MTYPE[m.type].tag;el.mtext.textContent=MTYPE[m.type].name+(m.base==='delivery'||m.base==='walk'||m.base==='ride'?' · '+m.cargo:'');el.mtimer.textContent='';el.mtimer.classList.remove('low');
     el.mdist.textContent=Math.round(dist)+' m · drive to the dot on the minimap'}
   else if(m.base==='delivery'||m.base==='ride'){el.mtag.textContent=mT(m).active||(m.base==='ride'?'RIDE':'DELIVERY');el.mtext.textContent=m.cargo+' to '+m.place;tm();el.mdist.textContent=Math.round(dist)+' m · blue dot on the minimap'}
-  else if(m.base==='walk'){el.mtag.textContent='DOOR DROP-OFF';el.mtext.textContent=onFoot?'Walk to the marker at '+m.place:'Park near '+m.place+' and get out';tm();el.mdist.textContent=Math.round(dist)+' m · orange dot on the minimap'}
+  else if(m.base==='walk'){el.mtag.textContent=mT(m).active||'DOOR DROP-OFF';el.mtext.textContent=onFoot?'Walk to the marker at '+m.place:'Park near '+m.place+' and get out';tm();el.mdist.textContent=Math.round(dist)+' m · orange dot on the minimap'}
   else if(m.base==='race'){el.mtag.textContent='STREET RACE';el.mtext.textContent=`Checkpoint ${m.idx+1} / ${m.cps.length}`;tm();el.mdist.textContent=Math.round(dist)+' m · pink dot on the minimap'}
   else{el.mtag.textContent='Police escape';el.mtext.textContent='Run until every star is gone';tm();el.mdist.textContent='Stay more than 60 m from the police to drop stars'}
   {const S=mT(m).short||{delivery:'DELIVERY',walk:'DROP-OFF',race:'RACE',escape:'ESCAPE',ride:'RIDE'}[m.base];$('#mpT').textContent=(active?'':'MISSION · ')+S;$('#mpX').textContent=m.base==='race'&&active?` ${m.idx+1}/${m.cps.length}`:'';

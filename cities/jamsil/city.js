@@ -16,6 +16,12 @@ window.CITY={
   blurb:'Real streets around Seokchon Lake in Jamsil, live Seoul time and weather.',
   credit:'Map data: © OpenStreetMap contributors (ODbL)',
   billboards:['SEOUL','K-POP','LIVE','CAFE','24H','KARAOKE','TAXI','NOODLES'],
+  // 캐슬아일랜드 걸어서 배달(2026-12-05 사용자 선택 1번): 엔진 base:'walk' + to(함수). 롯데월드 쪽 길에 차를 세우고 긴 다리를 걸어 건너 성 앞 광장까지.
+  // 자리(성 앞·차 세울 곳)는 extras.js가 성을 지은 뒤 window.__castleJob()으로 준다. Kay 대사는 기본 door 대사(목소리 있음)
+  missions:{add:{castle:{base:'walk',tag:'CASTLE ISLAND',name:'Island delivery',short:'ISLAND',active:'CASTLE ISLAND',color:0xff9a5c,
+    cargo:['a box of balloons','parade costumes','a crate of popcorn','fresh churros','a bag of tickets'],
+    pick:['Picked up {cargo}','Park by the footbridge, walk it to {place}'],done:'Delivered to the castle',pay:1.3,extraT:40,
+    to:()=>window.__castleJob&&window.__castleJob()}}},
   places:['Gangnam Station','Hongdae','a Seongsu cafe','Itaewon','COEX','Olympic Park','Yeouido','Bukchon'],
   // 거리 모양(엔진 STY). 상점 이름은 32개, 게임 글자는 영어
   style:{
