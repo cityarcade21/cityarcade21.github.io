@@ -21,7 +21,8 @@ NK = int(E('NK', 0))          # 덮는 단계: 0 끈 없음 일자, 2 넓은 끈
 YMAX = {0: 4.6, 2: 5.3}.get(NK, 6.9)
 C, R = 64, (52 if NK < 3 else 64)
 M = json.load(open(SRC)); B = Body(M)
-SEC = shoulder_section(B, E('XSH', 1.65)) if NK >= 3 else B.section
+SLEEVE = E('SLEEVE', 0) > 0   # 2026-12-05 사용자: 3~5단계 팔(소매) 없이
+SEC = shoulder_section(B, E('XSH', 1.65)) if (NK >= 3 and SLEEVE) else B.section
 
 ys = np.arange(HEM - 0.2, {0: 5.0, 2: 5.6}.get(NK, 7.0), 0.1)
 th = np.pi + 2 * np.pi * np.arange(C) / C        # u=0 등 가운데, u=0.5 앞 가운데
@@ -88,6 +89,25 @@ for c in range(C):
 U = np.tile(np.arange(C) / C, (R, 1)); V = 0.02 + 0.86 * np.clip((YMAX - Y) / (YMAX - HEM), 0, 1)
 pos, uv, F = grid_mesh(X, U, V)
 COL = np.ones(len(pos)); COL[:C + 1] = 0.82          # 윗선 가장자리 조금 어둡게(grid_mesh 이음매 열 포함)
+if NK >= 3 and not SLEEVE:   # 민소매 팔 구멍: 팔 살에 닿거나 묻히는 천을 도려내고 가장자리 선을 고르게
+    ak = cKDTree(B.P[B.isarm]); cen = pos[F].mean(1); da, _ = ak.query(cen)
+    cut = (da < E('AHD', 0.3)) & (cen[:, 1] > 4.0) & (cen[:, 1] < 6.1) & (np.abs(cen[:, 0]) > 0.7)
+    F = F[~cut]
+    for _ in range(3):   # 혼자 튀어나온 면 깎기
+        e = np.sort(np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]), 1)
+        ue, inv, cnt = np.unique(e, axis=0, return_inverse=True, return_counts=True)
+        nb_ = (cnt[inv.ravel()] == 2).reshape(3, -1).sum(0); cc_ = pos[F].mean(1)
+        F = F[~((nb_ <= 1) & (cc_[:, 1] > 4.0) & (cc_[:, 1] < 6.1) & (np.abs(cc_[:, 0]) > 0.7))]
+    e = np.sort(np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]), 1)
+    ue, cnt = np.unique(e, axis=0, return_counts=True); be = ue[cnt == 1]
+    be = be[~np.isin(be, np.arange(C + 1)).any(1) & (pos[be].mean(1)[:, 1] > 3.9)]
+    nbr = {}
+    for a_, b_ in be: nbr.setdefault(a_, []).append(b_); nbr.setdefault(b_, []).append(a_)
+    vs = np.array([v for v in nbr if len(nbr[v]) == 2])
+    for _ in range(int(E('AHSM', 20))):
+        pos[vs] = 0.5 * pos[vs] + 0.5 * np.array([pos[nbr[v]].mean(0) for v in vs])
+    COL[vs] = 0.85
+    print('armhole cut', int(cut.sum()), 'edge verts', len(vs))
 print('waist v', round(0.02 + 0.86 * (YMAX - YW) / (YMAX - HEM), 4))
 
 # 어깨끈: 앞 끈 자리 → 어깨 위 → 등 끈 자리
@@ -117,7 +137,7 @@ for sd_ in ((1, -1) if STRAPS else ()):
 if sp: pos = np.concatenate([pos] + sp); uv = np.concatenate([uv] + su); F = np.concatenate([F, np.array(sf)])
 COL = np.r_[COL, np.ones(sum(len(p) for p in sp))]
 nbody = len(pos); arm_in = np.zeros(len(B.P), bool)
-if NK >= 3:   # 짧은 캡 소매: 몸판과 팔이 만나는 곳을 덮는다(후드티 소매와 같은 방식, 길이 CAP)
+if NK >= 3 and SLEEVE:   # 짧은 캡 소매: 몸판과 팔이 만나는 곳을 덮는다(후드티 소매와 같은 방식, 길이 CAP)
     offs = lambda t: E('SLV', 0.05) + E('SHB', 0.12) * np.clip(1 - t / 0.35, 0, 1)
     for sd in ('l', 'r'):
         Xs, ts, ins = sleeve(B, sd, E('CAP0', -0.1), E('CAP', 0.32), offs, CS=28, RS=8); arm_in |= ins
@@ -140,7 +160,7 @@ TW = np.zeros_like(W); TW[:, B.bn.index('thigh_l')] = sx; TW[:, B.bn.index('thig
 W = (1 - hh) * W + hh * TW
 pel = B.bn.index('pelvis'); m = np.clip((1.2 - pos[:, 1]) / 2.0, 0, E('PELM', 0.25))
 W = W * (1 - m[:, None]); W[:, pel] += m
-if NK >= 3:
+if NK >= 3 and SLEEVE:
     sl = np.arange(len(pos)) >= nbody
     W[sl] = near_weights(B, pos[sl], B.isarm | (B.bonew(('clavicle',)) > 0.3), k=6)
     shm = (np.abs(pos[:, 0]) > 1.0) & (pos[:, 1] > 4.5) & ~sl
@@ -154,8 +174,10 @@ c0 = np.floor(thn).astype(int) % C; c1 = (c0 + 1) % C; fr = thn - np.floor(thn)
 rg = np.array([(1 - f) * np.interp(y, ys, RR[:, a]) + f * np.interp(y, ys, RR[:, b]) for y, a, b, f in zip(B.P[:, 1], c0, c1, fr)])
 yt = (1 - fr) * ytop[c0] + fr * ytop[c1]
 inside = (B.P[:, 1] > HEM + 0.1) & (B.P[:, 1] < yt - 0.2) & (rb < rg + OFF * 0.5) & ~B.isarm
+if NK >= 3 and not SLEEVE:   # 도려낸 팔 구멍 아래 살은 숨기지 않음(구멍으로 비어 보이지 않게)
+    used = np.unique(F); dcl, _ = cKDTree(pos[used]).query(B.P); inside &= dcl < E('HIDED', 0.25)
 hid = hide_faces(B, pos, F, inside=inside, margin_ring=False)
-if NK >= 3:
+if NK >= 3 and SLEEVE:
     pit = (np.abs(B.P[:, 0]) > 0.95) & (np.abs(B.P[:, 0]) < 2.15) & (B.P[:, 1] > 4.4) & (B.P[:, 1] < 5.4)
     hid = np.array(sorted(set(np.asarray(hid).tolist()) | set(np.nonzero((pit | arm_in)[B.F].all(1))[0].tolist())))
 print('dress verts', len(pos), 'tris', len(F), 'hidden body faces', len(hid))
