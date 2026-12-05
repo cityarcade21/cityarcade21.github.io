@@ -25,5 +25,5 @@ import json,sys;M=json.load(open(sys.argv[1]))
 for m in M['meshes']:
     if m['name']=='hair': m['tex']='hair_m.png'; m.pop('nrm',None)   # 머리 그림은 원본 그대로(케이용 머리 가공은 쓰지 않음)
 json.dump(M,open(sys.argv[1],'w'),separators=(',',':'))" $O/$N.json
-[ -z "$RETEX" ] || python3 $Y/retex.py $S/clothes/$SUIT/${SUIT}_diffuse.png $O/suit_m.png   # RETEX=1: 검정 티 + 올리브 카고(CAMO=1이면 얼룩무늬)
+[ -z "$RETEX" ] || CAMO=${CAMO:-1} python3 $Y/retex.py $S/clothes/$SUIT/${SUIT}_diffuse.png $O/suit_m.png   # RETEX=1: 검정 티 + 올리브 카고(CAMO=1이면 얼룩무늬)
 [ -z "$RETEX" ] || python3 $Y/finish.py $O/$N.json $O/suit_m.png

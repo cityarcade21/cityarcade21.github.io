@@ -2,4 +2,4 @@ export DUO_YAW=84 DUO_D=7.6 DUO_BX=0.46 NAT=1 CAMX=1 RECOIL=1 SUB=2 SPRING=1 DUO
 export KINDS=jab,cross,upper,body,hook,hook,cross,jab,cross,jab,jab,body,hook,cross,upper,jab,jab,cross,rhook,hook,body,cross,big
 export RUNENV="DUO=man/man.json,1.495,0.099,264 EXTRA=yoga.js,fight.js,hands.js,spring.js MHDIR=/tmp/khw MODEL=hero_game.json"
 export DUO_HIDE=1
-export RUNENV="DUO=man/man.json,1.495,0.099,264;yuki/p31a.json,1.98,0.40,264 EXTRA=yoga.js,fight.js,hands.js,spring.js MHDIR=/tmp/khw MODEL=hero_game.json"
+export RUNENV="DUO=man/man.json,1.495,0.099,264;yuki/p31a.json,0.02,0.38,84 EXTRA=yoga.js,fight.js,hands.js,spring.js MHDIR=/tmp/khw MODEL=hero_game.json"
