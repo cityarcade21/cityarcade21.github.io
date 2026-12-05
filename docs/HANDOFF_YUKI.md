@@ -77,3 +77,11 @@
 - 시안 `docs/mockups/yuki_ref21.html/png`(20차와 전후 비교), 모델 `draft/p17.json`, 사진 yuki/W_*.jpg
 - 흠: 다발 바깥 가장자리가 또렷해 붙인 조각처럼 보일 수 있음, 색이 주변과 조금 다름, 정면은 거의 차이 없음
 - 사용자에게 물은 것(답 기다림): 1 21차로 가기 / 2 다발 가장자리 흐리게·색 맞추기 / 3 다발 가늘게 / 4 다발 빼고 20차로 / 5 양옆 가닥 짧고 가늘게 / 6 뒤통수 끝선 둥글게 / 7 머리색 밝은 갈색 / 8 2·5·6·7 전부. 고르지 않은 것은 하지 않는다
+
+## 22차 시안: 귀 다시 덮기 (2026-12-05, 유키3 세션)
+
+- 사용자가 21차(귀 뒤 다발)를 보고 "귀를 다시 덮는 걸로" → EAR=1과 eartuft를 뺌. 둥근 윤곽(h0_f15r.json)은 그대로
+- 모델 `draft/p18a.json`(옆 가닥 길게: 16차 값 + `SIDE_D=3 FAN=0.15 SIDE_L=0 SIDE_DROP=0.42`, 머리 그림 hn_y1689_g.png) · `draft/p18b.json`(옆 가닥 예전 길이: `SIDE_L=0.3`, hn_y1689_h.png). 만든 법: h0_f15r.json을 h0.json으로 복사한 폴더에서 finish.sh(EAR 없이) → 그림 이름을 p16.json과 같게 바꿈(skin_y.jpg, eye_dark.png, brow_y2.png)
+- 시안 `docs/mockups/yuki_ref22.html/png`, 사진 yuki/Xa_*.jpg · Xb_*.jpg
+- 사용자에게 물은 것(답 기다림): 1 A로 / 2 B로 / 3 A와 B 중간 길이 / 4 뒤통수 끝선 둥글게 / 5 머리색 밝은 갈색 / 6 4·5 전부. 고르지 않은 것은 하지 않는다
+- eartuck.py·eartuft.py·p16.json·p17.json은 남겨 둠(귀 보이는 쪽으로 돌아갈 때 씀)
