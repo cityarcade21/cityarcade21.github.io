@@ -109,7 +109,8 @@ if PUSH:
         if E('GAP', 0.01) >= 0:   # 2026-12-05 사용자: 따로 둥근 가슴이 아니라 서로 눌려 한 덩이, 가운데 일자 골. 가운데 선을 못 넘고 납작하게 맞닿게
             dI = np.hypot((B.P[:, 0] - sg * BX), (B.P[:, 1] - BYc) * 1.1) / (RB * E('RBI', 1.4)); wI = np.clip(1 - dI, 0, 1); wI = wI * wI * (3 - 2 * wI)
             sI = np.clip((BX - sg * B.P[:, 0]) / 0.4, 0, 1); wI = wI * sI * sI * (3 - 2 * sI) * own
-            Pd[:, 0] -= sg * E('PXI', 1.0) * wI; f = np.maximum(f, wI)   # 꼭지 안쪽 살을 가운데로 더 밀어 맞닿게
+            Pd[:, 0] -= sg * E('PXI', 1.0) * wI; Pd[:, 1] += E('PYI', 0.6) * wI;   # 안쪽 살만 위로(꼭지 높이는 그대로 → 목선 위로 골이 길게)
+            f = np.maximum(f, wI)   # 꼭지 안쪽 살을 가운데로 더 밀어 맞닿게
             g_, k_ = E('GAP', 0.01), E('GK', 0.04); xs_ = sg * Pd[:, 0]; m_ = own & (f > 0)
             xs2 = g_ + k_ * np.logaddexp(0, (xs_ - g_) / k_)
             Pd[m_, 0] = sg * xs2[m_]
