@@ -25,11 +25,11 @@
 
 ## 시안 (`docs/mockups/`)
 
-- `yuki_faces.html/png`(1차, 검은 일자 단발, 얼굴 3종) → `yuki_ref.html`(2차, 참고 사진 쪽) → `yuki_ref3`(새 앞머리) → `yuki_ref4`(지금: 얼굴 덜 통통, 눈 크게, 윤기 줄임)
+- `yuki_faces.html/png`(1차, 검은 일자 단발, 얼굴 3종) → `yuki_ref.html`(2차, 참고 사진 쪽) → `yuki_ref3`(새 앞머리) → `yuki_ref4`(얼굴 덜 통통, 눈 크게, 윤기 줄임) → `yuki_ref5`(지금: 옆머리 꺾임 고침, hairbob.py, 모델 draft/p.json = yuki_d3 + bangs_carve, 사진 yuki/G_*.jpg는 720×1080으로 찍어 자름)
 
 ## 남은 일
 
-- 옆머리가 정면에서 광대~볼 높이에서 바깥으로 꺾임: 2026-12-05 "어려운 일 (Fable)" 세션(session_01CejgdB86T2KXDgCHVWbT49)에 넘김(커밋 c35febd 기준). 결과 커밋이 오면 시안 다시 찍기
-- 사용자 답 기다리는 질문: 4차 시안 괜찮은지(1 확정 후 사진용·게임용 모델 / 2 얼굴 더 / 3 옆머리 보고 정하기)
+- 옆머리 꺾임: Fable 세션이 hairbob.py로 고침(e438c58). 머리 부피가 조금 커짐(W 0.80 아래는 귀 자리가 튀어나옴). 5차 시안으로 사용자에게 보여 줌
+- 사용자 답 기다리는 질문: 5차 시안 괜찮은지(1 확정 후 사진용·게임용 모델 / 2 얼굴 더 / 3 머리 더)
 - 확정 뒤: 케이 순서(HANDOFF_KAY.md 맨 위 기록)대로 decimate.py → textures_game.py로 게임용 가벼운 모델. 케이 전용(mole.py 점, earrings.py 귀걸이, beanie.py 이마, hairframe.py)은 유키에 쓰지 않음(물어보고 결정)
 - 영상은 사용자가 말할 때까지 만들지 않는다
