@@ -439,6 +439,7 @@ def yuki_rows(hits, kinds, n):
          'rhook': Y(pp=[-0.25, -1.1, -0.3], ln=8, nd=-6, hy=-34, tw=-14, sd=10),
          'big': Y(pp=[0.2, -1.2, -1.6], ln=-12, nd=-38, hy=-32, tw=-18, sd=6, **DROP)}
     STAG = Y(pp=[0.1, -1.9, -2.3], ln=26, nd=24, sd=-6, dz=-2.2, **DROP)
+    if os.environ.get('STAG_SOFT') == '1': STAG = Y(pp=[0.1, -1.35, -2.3], ln=9, nd=8, sd=-6, dz=-2.2, **DROP)   # 마지막 한 방 뒤 덜 숙임(2026-12-05 사용자 선택: 10번 컷 끝)
     YJ = Y(pp=[0.05, -1.0, 0.45], py=-38, ln=14, L=dict(d=[-0.1, 0.1, 1], r=0.9, k=1, w=0, e=[1, -0.2, 0], u=[0, 1, 0]))
     YH = Y(pp=[-0.1, -1.1, 0.1], py=-58, tw=-10, ln=12, L=dict(c=[0.4, 0.7, 2.6], e=[1, 0.1, -0.3], u=[0, 1, 0.2]))
     ev = sorted([(hf, kd) for (hf, amp), kd in zip(hits, kinds)] + [(f, 'y' + t) for f, t in DUO_SET.get('yev', ((29, 'j'), (104, 'h'), (207, 'j')))])
@@ -518,9 +519,11 @@ MULTI_CUTS = [(0, 'W', 'push'), (16, 'KYC', 'crash'), (30, 'Y_CU', 'push'), (46,
 
 
 # 12컷 판(2026-12-05 사용자 선택: 컷 수 줄이기 + 카메라 15대 이상 유지). 넷째 값이 있으면 컷 안에서 그 카메라 자리로 미끄러지듯 옮겨 간다. MULTI_SET=12로 켠다
-MULTI_CUTS12 = [(0, 'W', 'push', 'W_L'), (30, 'Y_CU', 'push'), (62, 'BODY', 'crash', 'M_LOW'), (116, 'FIST', 'crash', 'KYC'), (182, 'M_PRO', 'crash', 'HIGH'), (242, 'KY', 'crash', 'YK'),
-                (290, 'FIST', 'push', 'LOW'), (342, 'K_LOW', 'push', 'M3'), (386, 'BODY', 'crash', 'M2'), (430, 'FIN', 'crash'), (462, 'Y_CU', 'push', 'YK'), (482, 'W_R', 'pull')]
+MULTI_CUTS12 = [(0, 'W', 'push', 'W_L'), (30, 'K_PRO', 'push', 'YK'), (62, 'BODY', 'crash', 'LOW'), (116, 'FIST', 'crash', 'M3'), (182, 'M_PRO', 'crash', 'HIGH'), (242, 'KYC', 'crash', 'BACK_M'),
+                (290, 'FIST', 'push', 'K_LOW'), (342, 'BACK_M', 'push', 'K_CU'), (386, 'M_LOW', 'crash', 'M3'), (430, 'FIN', 'crash'), (462, 'HIGH_R', 'push'), (482, 'W_R', 'pull')]
+# 2차(2026-12-05 사용자): 유키 클로즈업 삭제, 유키는 전체 화면(W·W_L·W_R·HIGH·HIGH_R)에서만 보이게. 나머지 카메라는 유키가 안 잡히는 각도로 고름
 if os.environ.get('MULTI_SET') == '12': MULTI_CUTS = MULTI_CUTS12
+if os.environ.get('MULTI_CUTS_JSON'): MULTI_CUTS = [tuple(c) for c in json.loads(os.environ['MULTI_CUTS_JSON'])]   # 시험용: 컷 목록을 직접 넘김
 
 
 def multi_cam(f):   # 줌: push = 컷 안에서 14% 밀기, crash = 1.7배 먼 데서 8장 만에 확 당기고 이어서 밀기, pull = 가까이서 뒤로 빠지기
