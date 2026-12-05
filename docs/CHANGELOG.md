@@ -335,3 +335,4 @@
 - (0.166) Room1009: Kay 얼굴이 카메라 정면을 보게(고개 -4→+8°, 흔들림 줄임)
 - (0.166) Room1009: 옷 규칙 — 들어올 때 차려입은 옷 1벌(밤 11시~새벽 5시는 편한 옷), 문 3~4번째에 한 번만 편한 옷으로 갈아입음, 막 갈아입으면 반은 '어때?', 'New dress' 대사 뺌
 - (0.167) 카트만두: 히말라야 뒤 지평선 하늘을 파랗게(낮일수록), 카드 사진을 설산 쪽으로 바짝 자름(2026-12-05 사용자 승인, 시안 kathmandu_sky_blue) (extras 캐시 36·카드 사진 ?v=4: 35는 0.165 서울이 이미 씀)
+- 잠실(석촌호수) 시험판 시작: cities/jamsil(map·city·extras), tools/jamsil/build_osm_map.py, 도시 목록에 숨김으로 추가, cities_smoke.js에 ONLY= 추가 (docs/cities/jamsil.md)

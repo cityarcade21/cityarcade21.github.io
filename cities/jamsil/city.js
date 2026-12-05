@@ -1,0 +1,53 @@
+/* 도시 설정: 잠실 석촌호수 주변 (시험판, 2026-12-05 시작). 서울(cities/seoul/city.js)을 복사해 바꿈. 지도는 같은 폴더의 map.js
+   map.js는 tools/jamsil/build_osm_map.py가 OSM 자료로 만든다. 주소 ?city=jamsil. 간판 글자는 서울처럼 한글, 안내 글자는 영어
+   실제 상호(롯데월드타워·매직아일랜드 등)는 쓰지 않는다: 모양만, 이름은 가상 */
+window.CITY={
+  id:'jamsil',
+  name:'Jamsil',
+  label:'JAMSIL',
+  area:'Seokchon Lake',
+  tz:'Asia/Seoul',
+  clock:'SEOUL',
+  lat:37.5095,lon:127.1035,
+  // 보행 광장·센트럴 파크 같은 공원은 없다. 명소는 미니맵 이름표만
+  features:{plaza:false,park:false,landmarks:true},
+  bestKey:'jamsil-best',resumeKey:'jd-resume',   // 서울(강남)과 따로 저장
+  goal:20000,
+  blurb:'Real streets around Seokchon Lake in Jamsil, live Seoul time and weather.',
+  credit:'Map data: © OpenStreetMap contributors (ODbL)',
+  billboards:['SEOUL','K-POP','LIVE','CAFE','24H','KARAOKE','TAXI','NOODLES'],
+  places:['Gangnam Station','Hongdae','a Seongsu cafe','Itaewon','COEX','Olympic Park','Yeouido','Bukchon'],
+  // 거리 모양(엔진 STY). 상점 이름은 32개, 게임 글자는 영어
+  style:{
+    street:'blue',lights:'bar',streetSigns:false,subway:false,crowd:{lon:127.1000,lat:37.5133,r:220},shopReach:14,
+    // 위층 간판(2026-12-03 승인 시안): 높이 35m 이하·유리 아닌 건물에만, 층마다 거의 다 채우고(8%만 건너뜀), 45% 확률로 세로 돌출간판
+    // 한글 간판(2026-12-04 승인 시안 docs/mockups/seoul_korean_look.html): 간판 글자만 한글(안내·미션 글자는 영어 그대로). 실제 상호·브랜드 이름은 쓰지 않는다
+    floorSignMaxH:35,floorSignChance:.85,floorSignSkip:.08,floorSignVertical:.45,floorSignStack:true,acUnits:true,
+    mmFont:'"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif',   // 미니맵 명소 이름(한글)
+    floorSignFont:'"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif',
+    floorFilm:['상담환영','수강생모집','진료중','예약환영','1:1 상담'],
+    neon:['노래방','PC방','24시','호프','소주','고기','카페','노래연습장','치킨','라이브'],
+    open:'영업중',
+    shops:{
+      names:['24시 편의점','치킨 호프','떡볶이','김밥','삼겹살','베이커리','카페','약국','휴대폰','화장품','미용실','안경','분식','국수','만두','버블티',
+             'PC방','노래방','포차','은행','치과','서점','신발','아이스크림','빙수','인생사진','김밥 전문','돈까스','호떡','통닭','문구','마트'],
+      bands:['#f4f1ea','#d7262e','#1f5fbf','#f2c230','#14945a','#ff7a1a','#101014','#e83e8c','#0aa5b8','#7b2fbf','#ffffff','#c2185b','#2a6fb0','#e8e2d0','#ff5a1f','#1a8f3c'],
+      fonts:['900 24px "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif','bold 25px "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif','900 23px "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif','bold 24px "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif']
+    },
+    floorSigns:['치과의원','영어학원','필라테스','노래연습장','PC방','호프','피부과','수학학원','카페','스크린골프','안과','법률사무소','헤어샵','당구장','요가','부동산',
+                '한의원','스터디카페','네일아트','성형외과','복싱','피아노학원','세무사','내과','댄스학원','마사지','안경','고깃집','소주방','모텔','사진관','코인노래방']
+  },
+  // 시작 자리: 잠실역 남쪽 송파대로. 시험용 주소 ?at=경도,위도
+  start:{lon:127.1037,lat:37.5070,street:'Songpa-daero'},
+  titleCam:[127.1035,37.5095],
+  // 이름은 모두 가상(실제 상호 피함). 역 이름은 실제 지명
+  landmarks:[
+    {n:'SEOKCHON LAKE',lon:127.1035,lat:37.5100,big:1,park:1,mm:'석촌호수'},
+    {n:'SKY NEEDLE TOWER',lon:127.10254,lat:37.51256,mm:'스카이니들타워'},
+    {n:'CASTLE ISLAND',lon:127.0999,lat:37.5090,big:1,mm:'캐슬아일랜드'},
+    {n:'JAMSIL STATION',lon:127.1000,lat:37.5133,big:1,mm:'잠실역'},
+    {n:'SEOKCHON STATION',lon:127.1068,lat:37.5053,big:1,mm:'석촌역'},
+    {n:'SONGPA NARU STATION',lon:127.1121,lat:37.5103,big:1,mm:'송파나루역'},
+    {n:'SEOKCHON GOBUN STATION',lon:127.0970,lat:37.5024,big:1,mm:'석촌고분역'}
+  ]
+};
