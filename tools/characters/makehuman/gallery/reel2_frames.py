@@ -248,6 +248,25 @@ def scene_fast8():  # 8초 쉐도우복싱, 빠르게(2026-12-04 사용자: 속�
     return k, hits, quiet, 240
 
 
+def scene_base6():  # 6초(2026-12-05 사용자: ACTION_PATTERNS 기준): 11장 콘티를 압축. 잽 → 크로스(원투) → 슬립·더킹 → 올라오며 훅 → 바디 → 잽·크로스 → 슬립 → 오버핸드 한 방 → 가드(첫 장과 비슷, 반복 재생)
+    G, SG = GUARD, STEP(GUARD)
+    SLIP = STEP(P(pp=[-0.9, -1.2, 0], sd=-12, py=-20, nd=6))
+    DUCK = STEP(P(pp=[-0.4, -2.5, 0.2], ln=22, nd=14, py=-26, sd=-6))
+    J, C, HP, H = STEP(JAB), STEP(CROSS), STEP(HOOK_PRE), STEP(HOOK)
+    BD, OP, OV = STEP(BODY), STEP(OVER_PRE), STEP(OVER)
+    k = [(0, G, 'io'), (5, G, 'io'),
+         (8, J, 'out'), (10, J, 'lin'), (14, SG, 'io'), (15, SG, 'io'),
+         (17, C, 'out'), (20, C, 'lin'), (27, SG, 'io'), (28, SG, 'io'),
+         (31, SLIP, 'io'), (37, DUCK, 'io'), (39, DUCK, 'io'), (42, HP, 'io'), (45, H, 'out'), (48, H, 'lin'), (56, SG, 'io'), (57, SG, 'io'),
+         (60, BD, 'out'), (62, BD, 'lin'), (68, SG, 'io'), (69, SG, 'io'),
+         (72, J, 'out'), (74, J, 'lin'), (78, C, 'out'), (81, C, 'lin'), (88, SG, 'io'), (90, SG, 'io'),
+         (93, SLIP, 'io'), (99, OP, 'io'), (102, OP, 'io'), (106, OV, 'out'), (110, OV, 'lin'), (116, OV, 'lin'),
+         (135, G, 'io'), (150, G, 'io'), (179, G, 'io')]
+    hits = [(10, 2), (20, 4), (47, 5), (62, 5), (74, 2), (80, 4), (108, 10)]
+    quiet = [(5, 30), (31, 58), (60, 70), (72, 90), (93, 120)]
+    return k, hits, quiet, 180
+
+
 def scene_newposes():  # 새 동작 확인용 정지 사진
     LAG[:] = 0
     ks = [GUARD, UPPER_PRE, UPPER, BODY, REAR_HOOK, OVER_PRE, OVER]
