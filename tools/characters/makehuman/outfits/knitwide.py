@@ -18,7 +18,7 @@ M = json.load(open(SRC)); B = Body(M)
 trunk = ~B.isarm & ~B.ishead
 
 # ---- 크롭 니트: 둥근 목, 짧게. 2026-12-05 사용자: 몸에 완전히 붙게(OFF 0.08→0.03, 가슴 아래 늘어짐 없음, 소매도 팔에 붙게)
-YV = E('YV', 4.35); VK = E('VK', 0.55)                       # V 가장 낮은 곳(가슴 가운데), V 기울기
+YV = E('YV', 4.2); VK = E('VK', 0.55)                       # V 가장 낮은 곳(가슴 가운데), V 기울기
 SW_ = E('SW', 0.78)                                            # 둥근 목선 너비(앞 가운데에서 각도, 어깨 가까이)
 if CROP: ytop = lambda p: NECK - FDROP * np.exp(-(p / 0.9) ** 2)
 elif NK == 'v': ytop = lambda p: min(NECK, YV + np.sin(min(p, np.pi / 2)) * 1.0 / VK) if p < np.pi / 2 else NECK
@@ -29,12 +29,13 @@ else:   # 둥근 목선(기본: UPOW 6, SW 0.85 — 바닥 평평한 U. UPOW=0�
         if UP <= 0 and p >= np.pi / 2: return NECK
         if UP > 0:   # 바닥 평평한 U(지수 UPOW). 목 높이와 만나는 곳은 부드러운 최소값으로 꺾이지 않게(SK)
             yr = YV + (NECK - YV) * (np.sin(min(p, np.pi / 2)) / np.sin(SW_)) ** UP; k_ = E('SK', 0.18)
+            yr -= E('DIP', 0) * np.exp(-(np.sin(min(p, np.pi / 2)) / E('DIPW', 0.1)) ** 2)   # 가운데만 좁게 더 파서 가슴골이 보이게(가슴 꼭지 쪽 목선 높이는 거의 그대로)
             return -k_ * np.log(np.exp(-yr / k_) + np.exp(-NECK / k_))
         x = np.sin(p) * E('XR', 1.3)
         y = YV + RC - np.sqrt(max(RC * RC - x * x, 0)) if x < X0 else Y0 + SL * (x - X0)
         return min(NECK, y)
 rib = lambda Y, p: -0.01 * np.clip((TOPHEM + RIB - Y) / RIB, 0, 1)
-T = torso_tube(B, ytop, TOPHEM, OFF, FLARE=0.0, C=int(E('KC', 96)), R=30, top=NECK + 0.1, hem_ease=0.0, hang_from=(E('HANGY', 4.3) if E('HANGY', -1) > 0 else None), hang=0.97,
+T = torso_tube(B, ytop, TOPHEM, OFF, FLARE=0.0, C=int(E('KC', 192)), R=30, top=NECK + 0.1, hem_ease=0.0, hang_from=(E('HANGY', 4.3) if E('HANGY', -1) > 0 else None), hang=0.97,
                sec=shoulder_section(B, 1.6), top_smooth=(4.9, 40), extra_r=rib)
 X = T['X']; R_, C_ = X.shape[:2]
 if not CROP and E('VWRAP', 0) > 0:   # (시험, 들쭉날쭉해져서 끔) V 가장자리 몇 줄은 살에 바짝(넓은 통 안쪽 면이 V로 들여다보여 어두운 조각이 생기지 않게)
@@ -98,7 +99,7 @@ fpush = np.zeros(len(B.P))
 if PUSH:
     ap = B.P[(np.abs(B.P[:, 0]) < 1.6) & (B.P[:, 1] > 3.3) & (B.P[:, 1] < 5.0) & ~B.isarm]
     ap = ap[np.argmax(ap[:, 2])]; BX, BYc = abs(ap[0]), ap[1]
-    RB = E('RB', 1.05); PX, PY, PZ = E('PX', 0.5), E('PY', 0.12), E('PZ', 0.1)
+    RB = E('RB', 1.05); PX, PY, PZ = E('PX', 0.75), E('PY', -0.15), E('PZ', 0.2)
     Pd = B.P.copy(); okv = ~B.isarm & ~B.ishead & (B.P[:, 2] > 0.3)
     for sg in (1, -1):
         own = okv & (B.P[:, 0] * sg > -0.02)
@@ -127,7 +128,17 @@ if not CROP and E('BUST', 1) > 0:
             z_ = np.interp(y_, T['ys'], T['cz']); th_ = T['th'][c_]
             rf = ray_far(cache[ky], np.array([0, z_]), np.array([np.sin(th_), np.cos(th_)]))
             if rf <= 0: continue
-            RADM[r_, c_] = rf + E('BOFF', 0.1); WM[r_, c_] = w; ZM[r_, c_] = z_
+            RADM[r_, c_] = rf + E('BOFF', 0.35); WM[r_, c_] = w; ZM[r_, c_] = z_
+    if E('BTOP', 0) > 0:   # 목선 가장자리 근처는 가슴 사이로 파고들지 않고 다리처럼 건너가게(둘레 방향 이웃 중 가장 바깥 값, 계단 모양 방지)
+        NB_ = int(E('BNB', 8))
+        for r_ in range(R_):
+            for c_ in range(C_):
+                if WM[r_, c_] <= 0: continue
+                a_ = np.clip(1 - (ytop(T['phi'][c_]) - X[r_, c_, 1]) / E('BTOP', 0), 0, 1)
+                if a_ <= 0: continue
+                nb = [(c_ + k) % C_ for k in range(-NB_, NB_ + 1)]
+                mx = max(RADM[r_, k] for k in nb if WM[r_, k] > 0)
+                RADM[r_, c_] = RADM[r_, c_] + a_ * (mx - RADM[r_, c_])
     for _ in range(int(E('BSM', 2))):   # 위아래·둘레로 살짝 고르게(살 안으로는 안 들어가게 원래 값 아래로는 내리지 않음)
         m_ = WM > 0; S_ = RADM.copy()
         S_[1:-1, 1:-1] = 0.4 * RADM[1:-1, 1:-1] + 0.15 * (RADM[2:, 1:-1] + RADM[:-2, 1:-1] + RADM[1:-1, 2:] + RADM[1:-1, :-2])
@@ -232,13 +243,13 @@ if PUSH and MODE == 'morph':
     cand = np.nonzero((fpush[B.F] > 1e-4).any(1))[0]                    # 움직인 살 가운데 목선 아래(니트 속)는 숨김
     cc_ = Pd[B.F[cand]].mean(1); zc_ = np.interp(cc_[:, 1], T['ys'], T['cz'])
     pc_ = np.abs(np.arctan2(cc_[:, 0], cc_[:, 2] - zc_)); yt_ = np.array([ytop(p_) for p_ in pc_])
-    hid = sorted(set(hid) | set(cand[cc_[:, 1] < yt_ - E('PUND', 0.2)].tolist()))
+    hid = sorted(set(hid) | set(cand[cc_[:, 1] < yt_ - E('PUND', 0.9)].tolist()))
 if PUSH and MODE == 'patch':
     hs = set(hid)
     cand = [i for i in np.nonzero((fpush[B.F] > 1e-4).any(1))[0] if i not in hs]
     cc_ = Pd[B.F[cand]].mean(1); zc_ = np.interp(cc_[:, 1], T['ys'], T['cz'])
     pc_ = np.abs(np.arctan2(cc_[:, 0], cc_[:, 2] - zc_)); yt_ = np.array([ytop(p_) for p_ in pc_])
-    under = cc_[:, 1] < yt_ - E('PUND', 0.2)                      # 목선 아래(니트 속): 살 조각에 넣지 않고 숨김
+    under = cc_[:, 1] < yt_ - E('PUND', 0.9)                      # 목선 아래(니트 속): 살 조각에 넣지 않고 숨김
     pf = [i for i, u_ in zip(cand, under) if not u_]; hs |= {i for i, u_ in zip(cand, under) if u_}   # 보이는 움직인 살만
     vv = np.unique(B.F[pf]); remap = -np.ones(len(B.P), int); remap[vv] = np.arange(len(vv))
     bm = B.mesh; I4 = np.array(bm['skinIndex']).reshape(-1, 4); W4 = np.array(bm['skinWeight']).reshape(-1, 4)
