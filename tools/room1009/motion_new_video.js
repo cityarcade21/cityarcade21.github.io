@@ -1,6 +1,6 @@
 // 새 몸짓 시안 이어 붙인 영상(소리: 몸짓마다 Kay 대사 한 줄). LIST=stare,kiss node motion_new_video.js out.mp4  (2026-12-05 모션3)
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),os=require('os'),{execFileSync}=require('child_process');
-const out=path.resolve(process.argv[2]);const NAMES={stare:['1. 들이밀고 빤히','word_3'],kiss:['2. 손키스','come_0'],pout:['3. 눈 감고 입술 내밀기','word_7'],beckon:['4-1. 오라는 손짓','come_1'],shoo:['4-2. 가라는 손짓','snap_0'],kick:['5. 차려는 시늉','snap_2'],back1:['뒤돌기 1. 짝다리 + 한 손 허리','word_5'],back2:['뒤돌기 2. 숙여 내밀기 + 두 손 허리','word_9'],nod:['1. 고개 까딱','word_2'],sway:['2. 엉덩이 살랑','word_4'],sline:['3. 옆으로 S라인','word_6'],headback:['4. 고개 젖히고 눈 감기','word_8'],walkaway:['7. 걸어 들어가다 돌아보기','word_10']};
+const out=path.resolve(process.argv[2]);const NAMES={stare:['1. 들이밀고 빤히','word_3'],kiss:['2. 손키스','come_0'],pout:['3. 눈 감고 입술 내밀기','word_7'],beckon:['4-1. 오라는 손짓','come_1'],shoo:['4-2. 가라는 손짓','snap_0'],kick:['5. 차려는 시늉','snap_2'],back1:['뒤돌기 1. 짝다리 + 한 손 허리','word_5'],back2:['뒤돌기 2. 숙여 내밀기 + 두 손 허리','word_9'],back:['뒤돌기','word_9'],nod:['1. 고개 까딱','word_2'],sway:['2. 엉덩이 살랑','word_4'],sline:['3. 옆으로 S라인','word_6'],headback:['4. 고개 젖히고 눈 감기','word_8'],walkaway:['7. 걸어 들어가다 돌아보기','word_10']};
 (async()=>{const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'stp-'));
 const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--autoplay-policy=no-user-gesture-required']});
 const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});p.on('pageerror',e=>console.log('ERR',e.message));
@@ -16,13 +16,14 @@ await p.evaluate(()=>{document.getElementById('title').style.display='none';docu
  for(const id of ['corr','doorL','door','btn','hint','msg'])try{document.getElementById(id).style.visibility='hidden'}catch(e){}
  const lb=document.createElement('div');lb.id='lb';lb.style.cssText='position:fixed;left:0;right:0;top:70px;text-align:center;color:#fff;font:600 22px sans-serif;text-shadow:0 2px 6px #000;z-index:99';document.body.appendChild(lb);
  K.cam={d:2.84,y:1.44,ly:1.22};K.start();window.__T0=performance.now()});
+if(process.env.NOLABEL)await p.evaluate(()=>{window.__nolabel=1});
 let k=0;const shot=()=>p.screenshot({path:path.join(tmp,String(k++).padStart(5,'0')+'.png')});
 for(let i=0;i<10;i++){await p.clock.runFor(40);await shot()}
 for(const g of (process.env.LIST||'stare,kiss,pout,beckon,shoo,kick').split(',')){const [nm,v]=NAMES[g];
- await p.evaluate(([g,nm,v])=>{document.getElementById('lb').textContent=nm;window.__done=false;
+ await p.evaluate(([g,nm,v])=>{if(!window.__nolabel)document.getElementById('lb').textContent=nm;window.__done=false;
   buf('voice/'+v+'.mp3').then(b=>{playBuf(b);return GEST[g](b?b.duration*1000:1500)}).then(()=>clearLay(300)).then(()=>{window.__done=true})},[g,nm,v]);
  for(let j=0;j<500;j++){await p.clock.runFor(40);await p.waitForTimeout(5);await shot();if(await p.evaluate(()=>window.__done))break}
- for(let j=0;j<12;j++){await p.clock.runFor(40);await shot()}}
+ for(let j=0;j<(+process.env.GAP||12);j++){await p.clock.runFor(40);await shot()}}
 const secs=k*.04;
 const wav=await p.evaluate(async secs=>{const o=window.__oac;const ab=await o.startRendering();const n=Math.min(ab.length,Math.ceil(secs*ab.sampleRate)),ch=[ab.getChannelData(0),ab.getChannelData(1)];
  const buf=new ArrayBuffer(44+n*4),v=new DataView(buf),w=(o2,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o2+i,s.charCodeAt(i))};

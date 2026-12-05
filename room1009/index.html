@@ -462,11 +462,13 @@ async function spin(idx,bufP){   // "어때?" 하고 한 바퀴 돌며 옷과 �
  sub.textContent=text;sub.classList.add('on');K.talk=performance.now()+dur;playBuf(b);
  await Promise.all([anim(1300,E.io,t=>camTo(NEAR,MID,t)),strokeDress(1500)]);
  const r0=K.g?K.g.rotation.y:0,q=location.search,TAU=2*Math.PI;
+ const show=/[?&](half|full|pivot)/.test(q)?null:(/[?&]g=(back|sway|sline|nod)\b/.test(q)||Math.random()<.5)?pickG('show'):null;   // 반은 돌기 대신 뒤돌아 보여 주기
+ if(show)await GEST[show](dur);
  const half=/[?&]half/.test(q)?true:/[?&]full/.test(q)||/[?&]pivot/.test(q)?false:Math.random()<0.5;   // 반은 한 바퀴, 반은 반 바퀴 돌고 어깨 너머로 돌아봄
  const pivot=/[?&]pivot/.test(q)?true:/[?&]full/.test(q)?false:Math.random()<0.4;   // 한 바퀴는 걸음으로 또는 한 발 축으로
- if(K.g&&!half){if(pivot)await turnPivot(r0,1900);else await turnElegant(r0,r0+TAU,elegOpt());   // 다리 모으고 네 걸음, 5종 중 무작위(2026-12-05 사용자 승인)
+ if(K.g&&!show&&!half){if(pivot)await turnPivot(r0,1900);else await turnElegant(r0,r0+TAU,elegOpt());   // 다리 모으고 네 걸음, 5종 중 무작위(2026-12-05 사용자 승인)
   const [L,H]=popPose();fin(L,500);fin(H,600);await settle(r0+TAU,.09,600);await wait(1300);await Promise.all([fout(L,500),fout(H,500)])}
- if(K.g&&half){const R=135*Math.PI/180;
+ if(K.g&&!show&&half){const R=135*Math.PI/180;
   await turnElegant(r0,r0+R,ELEG_HALF);const H=hold('hipL'),L=lay({pose:(P,w)=>mixP(P,{dx:-.05,hipRoll:-8,kneeR:14,kneeL:0},w)});
   fin(H,600);fin(L,600);await anim(650,E.io,t=>K.hy=HY*t);await wait(1500);await anim(450,E.io,t=>K.hy=HY*(1-t));
   await Promise.all([fout(H,450),fout(L,450)]);await turnElegant(r0+R,r0,ELEG_HALF);K.hy=0}
@@ -505,11 +507,11 @@ const GEST={
   await fin(B,900);await anim(2800,t=>t,t=>st.b=t*2.5);await fout(B,1000);await wait(Math.max(0,d-4700))},
  kick:async d=>{const st={k:0};const L=lay({pose:(P,w)=>{const k=st.k;mixP(P,{lift:'r',dx:.05,hipRoll:4,spine:[-8+4*k,0,0],kneeL:4,   // 5 발로 차려는 시늉(무릎 들었다가 앞으로 뻗다 멈춤)
     kneeR:lerp(48,8,k),leg:{r:{hip:lerp(38,58,k),pt:lerp(10,-18,k)}},arms:{l:{raise:-22},r:{raise:-18}}},w)}});
-  await fin(L,1000,E.io);await wait(500);await anim(450,E.out,t=>st.k=t);await wait(700);await anim(800,E.io,t=>st.k=1-t);await fout(L,1000);await wait(Math.max(0,d-4500))}};
+  await fin(L,1000,E.io);await wait(500);await anim(700,E.io,t=>st.k=t);await wait(800);await anim(1000,E.io,t=>st.k=1-t);await fout(L,1000);await wait(Math.max(0,d-4500))}};
 // 뒤로 돌아 엉덩이 보여 주기(2026-12-05 모션3, 사용자 선택: 시안 1·2 무작위). 비스듬히(약 135도) 돌아서 어깨 너머로 카메라를 봄
 const BACKP=[null,{pose:{spine:[0,-30,-3],head:[12,-80,-6],hipRoll:-10,dx:-.05,kneeL:0,kneeR:15,legsIn:5},hands:['hipL']},   // 1 짝다리 + 한 손 허리
  {pose:{spine:[18,-28,0],head:[2,-78,-4],hipRoll:-5,dx:-.03,kneeR:8,kneeL:3,legsIn:5},hands:['hipL','hipR']}],             // 2 살짝 숙여 내밀기 + 두 손 허리
- BACK_TURN={ms:2000,sk:6,arm:5};
+ BACK_TURN={ms:2400,sk:6,arm:5};
 async function backShow(d,n){if(!K.g)return;const o=BACKP[n],r0=K.g.rotation.y,to=r0+150*DG;
  const c0=K.cam?{...K.cam}:null,cm=t=>{if(c0)camTo(c0,MID,t*.55)};   // 돌아서는 동안 카메라가 물러나 엉덩이까지 보이게
  await Promise.all([turnElegant(r0,to,BACK_TURN),anim(2000,E.io,cm)]);const L=lay({pose:(P,w)=>mixP(P,o.pose,w)}),H=hold(...o.hands);
@@ -533,6 +535,11 @@ const LIKEB={
  headback:{ang:72,cam:.25,pose:{spine:[-8,-10,0],head:[-22,-25,8],kneeL:10,kneeR:0,dx:.03,legsIn:5},face:[1,.35],ms:3200},   // 4 고개 젖히고 눈 감기
  walkaway:{ang:172,cam:.85,walk:-.8,pose:{spine:[0,-35,0],head:[10,-85,-4],kneeL:22,kneeR:0,leg:{l:{hip:12}},legsIn:5}}};   // 7 걸어 들어가다 멈춰 돌아보기
 for(const k in LIKEB)GEST[k]=d=>turnShow(d,LIKEB[k]);
+// 장면별로 몸짓 고르기(2026-12-05 모션3, 사용자 승인: 말 없음·들어오라·핀잔에 새 몸짓을 섞고, "어때?"는 반은 돌기 반은 뒤돌아 보여 주기). ?g=이름으로 고정
+const PICK={silent:['silent0','stare','pout','headback'],come:['kiss','beckon','walkaway'],snap:['snap0','shoo','kick'],show:['back','sway','sline','nod']};
+const pickG=k=>{const m=location.search.match(/[?&]g=(\w+)/),a=PICK[k];return m&&a.includes(m[1])?m[1]:a[Math.floor(Math.random()*a.length)]};
+Object.assign(GEST,{silent0:GEST.silent,snap0:GEST.snap,come0:GEST.come});
+GEST.silent=d=>GEST[pickG('silent')](d||3000);GEST.snap=d=>GEST[pickG('snap')](d);GEST.come=d=>GEST[pickG('come')](d);
 Object.assign(GEST,{back1:d=>backShow(d,1),back2:d=>backShow(d,2),back:d=>backShow(d,1+Math.floor(Math.random()*2))});
 const KISS=[[-.01,-.025,.17],[-.15,-.1,.36]];
 if(/[?&]dbg/.test(location.search))Object.assign(window,{GEST,buf,playBuf,clearLay});   // 시험용
