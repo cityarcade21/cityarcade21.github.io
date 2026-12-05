@@ -43,7 +43,7 @@ window.CITY={
   // 이름은 모두 가상(실제 상호 피함). 역 이름은 실제 지명
   landmarks:[
     {n:'SEOKCHON LAKE',lon:127.1035,lat:37.5100,big:1,park:1,mm:'석촌호수'},
-    {n:'SKY NEEDLE TOWER',lon:127.10254,lat:37.51256,mm:'스카이니들타워'},
+    {n:'SKY NEEDLE TOWER',lon:127.10266,lat:37.51255,mm:'스카이니들타워',shape:'needle'},
     {n:'CASTLE ISLAND',lon:127.0999,lat:37.5090,big:1,mm:'캐슬아일랜드'},
     {n:'JAMSIL STATION',lon:127.1000,lat:37.5133,big:1,mm:'잠실역'},
     {n:'SEOKCHON STATION',lon:127.1068,lat:37.5053,big:1,mm:'석촌역'},

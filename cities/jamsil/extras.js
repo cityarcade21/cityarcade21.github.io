@@ -222,4 +222,97 @@ CX.init=X=>{const THREE=X.THREE,L=(c,e)=>new THREE.MeshLambertMaterial({color:c,
 // 같은 재질 조각들을 덩어리 하나로 (위치·법선·uv만)
 const merge=(THREE,list)=>{const P=[],N=[],U=[];for(let g of list){if(g.index)g=g.toNonIndexed();P.push(...g.attributes.position.array);N.push(...g.attributes.normal.array);U.push(...g.attributes.uv.array)}
   const m=new THREE.BufferGeometry();m.setAttribute('position',new THREE.Float32BufferAttribute(P,3));m.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));m.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));m.computeBoundingSphere();return m};
+
+// ---------- 석촌호수 (2026-12-05 시안 docs/mockups/jamsil_lake.html, 사용자가 "전부 다" 고름) ----------
+// ① 호숫가 산책로: 물가 돌 테두리 + 철제 난간 + 붉은 벽돌 길(차도·건물에 닿으면 좁힘) + 벚나무 + 가로등. 계단은 OSM 계단(map.js walk 종류 1) 자리에 모양만(땅은 평평)
+// ② 스카이니들타워(city.js shape:'needle'): 위로 갈수록 좁아지는 흰 유리 탑 + 갈라진 왕관 + 밤 꼭대기 불빛
+// ③ 캐슬아일랜드: 큰 섬(호수 안쪽 고리 중 가장 큰 것) 잔디 + 크림색 성(지붕은 시안의 파랑 대신 빨강, 사용자 선택 ⑤) + 대관람차 + 섬 다리(walk 종류 10+)
+CX.building=(prev=>(b,X)=>{if(b.lm&&b.lm.shape==='needle'){needle(b,X);return true}return prev(b,X)})(CX.building);
+const needle=(b,X)=>{const THREE=X.THREE,P=b.pts,cx=P.reduce((a,q)=>a+q[0],0)/P.length,cz=P.reduce((a,q)=>a+q[1],0)/P.length,H=b.h*.9,N=36;
+  const sc=t=>1-.74*Math.pow(t,1.7),pos=[],nor=[],uv=[],n=P.length;
+  for(let i=0;i<N;i++){const t0=i/N,t1=(i+1)/N,s0=sc(t0),s1=sc(t1);
+    for(let k=0;k<n;k++){const a=P[k],c=P[(k+1)%n],q=(p,s,t)=>[cx+(p[0]-cx)*s,t*H,cz+(p[1]-cz)*s];
+      const A=q(a,s0,t0),B=q(c,s0,t0),C=q(c,s1,t1),D=q(a,s1,t1),ex=c[0]-a[0],ez=c[1]-a[1],L=Math.hypot(ex,ez)||1,nx=ez/L,nz=-ex/L;
+      for(const v of [A,B,C,A,C,D]){pos.push(...v);nor.push(nx,.15,nz);uv.push(k/n*8,v[1]/48)}}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();
+  const [c0,x]=X.cnv(128,256);x.fillStyle='#b8c8da';x.fillRect(0,0,128,256);for(let i=0;i<32;i++){x.fillStyle='rgba(90,120,160,.45)';x.fillRect(0,i*8,128,1.5)}for(let j=0;j<8;j++){x.fillStyle='rgba(140,165,195,.4)';x.fillRect(j*16,0,1,256)}
+  const tx=new THREE.CanvasTexture(c0);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;const M=new THREE.MeshLambertMaterial({map:tx,emissive:0x141a24,side:THREE.DoubleSide});
+  const m=new THREE.Mesh(g,M);X.CUR.add(m);
+  // 꼭대기 왕관: 좁아진 윗면 둘레에서 네 갈래로 솟는 가는 뿔 + 가운데 세로 이음선
+  const r=Math.min(...P.map(p=>Math.hypot(p[0]-cx,p[1]-cz)))*sc(1),G=new THREE.Group();
+  for(let k=0;k<4;k++){const a=k/4*6.283+.785,sp=new THREE.Mesh(new THREE.ConeGeometry(r*.32,b.h*.1,4),M);sp.position.set(Math.cos(a)*r*.55,H+b.h*.05,Math.sin(a)*r*.55);G.add(sp)}
+  const top=new THREE.Mesh(new THREE.SphereGeometry(1.6,10,8),new THREE.MeshBasicMaterial({color:0xfff3b0}));top.position.y=H+b.h*.09;G.add(top);NEEDLE_TOP=top;
+  for(const k of [0,1]){const sm=new THREE.Mesh(new THREE.BoxGeometry(k?.6:r*2.05,H*.97,k?r*2.05:.6),new THREE.MeshLambertMaterial({color:0x9db1c9,emissive:0x1a2028}));sm.position.y=H*.485;sm.scale.set(1,1,1);G.add(sm)}
+  G.children.slice(-2).forEach(o=>o.visible=false);   // 이음선은 탑 모양과 어긋나 숨김(탑 무늬 세로줄로 대신)
+  G.position.set(cx,0,cz);X.CUR.add(G)};
+let NEEDLE_TOP=null;
+CX.tick=(prev=>(dt,T)=>{prev&&prev(dt,T);if(NEEDLE_TOP)NEEDLE_TOP.visible=(performance.now()%2000)<1000})(CX.tick);
+CX.init=(prev=>X=>{prev(X);try{lake(X)}catch(e){console.warn('lake',e)}})(CX.init);
+const B=()=>({p:[],n:[],u:[]});
+const lake=X=>{const THREE=X.THREE,MAP=window.CITY_MAP||{},WS=MAP.water||[];if(!WS.length)return;
+  const ring=r=>{const o=[];for(let i=0;i<r.length;i+=2)o.push([r[i]/10,r[i+1]/10]);return o},OUT=WS.map(w=>ring(w[0])),HOLES=[].concat(...WS.map(w=>w.slice(1).map(ring)));   // 호수 조각마다(송파대로가 동호·서호를 나눔)
+  const inR=(p,r)=>{let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if((a[1]>p[1])!=(b[1]>p[1])&&p[0]<a[0]+(p[1]-a[1])*(b[0]-a[0])/(b[1]-a[1]))c=!c}return c};
+  const wet=p=>OUT.some(r=>inR(p,r))&&!HOLES.some(h=>inR(p,h));
+  const free=(x,z)=>X.roadD(x,z)<-1&&!X.inBuilding(x,z,.6)&&!wet([x,z]);
+  // 물가를 2m 간격으로 다시 찍고 땅 쪽 방향(n)을 구한다
+  const BR=B(),ST=B(),RAIL=[],POST=[],TRUNK=[],CROWN=[],LAMP=[],BULB=[];let NW=0;
+  const tri=(G,a,b,c)=>{for(const v of [a,b,c]){G.p.push(v[0],v[1],v[2]);G.n.push(0,1,0);G.u.push(v[0]/4,v[2]/4)}};
+  const put=(geo,arr,x,y,z,ry)=>{const o=new THREE.Object3D();o.position.set(x,y,z);o.rotation.y=ry||0;o.updateMatrix();arr.push(geo.clone().applyMatrix4(o.matrix))};
+  const postG=new THREE.CylinderGeometry(.05,.05,1,6),trunkG=new THREE.CylinderGeometry(.18,.26,2.6,6),crownG=new THREE.IcosahedronGeometry(2.4,0),poleG=new THREE.CylinderGeometry(.07,.09,4.2,6),bulbG=new THREE.SphereGeometry(.28,8,6);
+  const mk=G=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(G.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(G.n,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(G.u,2));return g};
+  for(const R of OUT){
+  const S=[];for(let i=0;i<R.length;i++){const a=R[i],b=R[(i+1)%R.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]),k=Math.max(1,Math.round(L/2));for(let j=0;j<k;j++)S.push([a[0]+(b[0]-a[0])*j/k,a[1]+(b[1]-a[1])*j/k])}
+  const NS=S.length,pts=S.map((p,i)=>{const a=S[(i-1+NS)%NS],b=S[(i+1)%NS];let tx=b[0]-a[0],tz=b[1]-a[1];const l=Math.hypot(tx,tz)||1;tx/=l;tz/=l;let nx=tz,nz=-tx;if(wet([p[0]+nx*1.5,p[1]+nz*1.5])){nx=-nx;nz=-nz}
+    let w=0;for(let d=1;d<=7;d+=1){if(!free(p[0]+nx*d,p[1]+nz*d))break;w=d}return {x:p[0],z:p[1],nx,nz,w}});
+  // 너비가 갑자기 튀지 않게 고르기
+  for(let it=0;it<2;it++)pts.forEach((q,i)=>{const a=pts[(i-1+NS)%NS].w,b=pts[(i+1)%NS].w;q.w2=Math.min(q.w,(a+b+q.w*2)/4)});pts.forEach(q=>q.w=q.w2);
+  for(let i=0;i<NS;i++){const a=pts[i],b=pts[(i+1)%NS];if(a.w<1.5||b.w<1.5)continue;
+    const o=(q,d,y)=>[q.x+q.nx*d,y,q.z+q.nz*d];
+    tri(ST,o(a,0,.05),o(b,0,.05),o(b,.7,.05));tri(ST,o(a,0,.05),o(b,.7,.05),o(a,.7,.05));   // 돌 테두리
+    tri(BR,o(a,.7,.04),o(b,.7,.04),o(b,b.w,.04));tri(BR,o(a,.7,.04),o(b,b.w,.04),o(a,a.w,.04));   // 벽돌 길
+    const [rx,,rz]=o(a,.35,0),[sx,,sz]=o(b,.35,0),L=Math.hypot(sx-rx,sz-rz);   // 난간 윗대
+    put(new THREE.BoxGeometry(.07,.07,L+.02),RAIL,(rx+sx)/2,1.0,(rz+sz)/2,Math.atan2(sx-rx,sz-rz));put(new THREE.BoxGeometry(.04,.04,L+.02),RAIL,(rx+sx)/2,.5,(rz+sz)/2,Math.atan2(sx-rx,sz-rz));
+    if(i%2===0)put(postG,POST,rx,.5,rz);
+    if(i%7===0&&a.w>=5){const [tx,,tz]=o(a,Math.min(a.w-1.5,4.2),0);put(trunkG,TRUNK,tx,1.3,tz);put(crownG,CROWN,tx,3.6,tz,i);CX.solids.push([+tx.toFixed(2),+tz.toFixed(2),.3])}
+    if(i%15===3&&a.w>=3){const [lx,,lz]=o(a,a.w-.6,0);put(poleG,LAMP,lx,2.1,lz);put(bulbG,BULB,lx,4.3,lz);CX.solids.push([+lx.toFixed(2),+lz.toFixed(2),.15])}}
+  NW+=pts.filter(q=>q.w>=1.5).length;window.__lakeN=(window.__lakeN||0)+NS}
+  // 섬: 큰 섬은 잔디, 작은 고리(섬 안 연못)는 물로 남긴다
+  const area=r=>Math.abs(r.reduce((s,a,i)=>{const b=r[(i+1)%r.length];return s+a[0]*b[1]-b[0]*a[1]},0))/2;
+  const isl=HOLES.slice().sort((a,b)=>area(b)-area(a))[0],GR=B();
+  if(isl){const inner=HOLES.filter(h=>h!==isl&&inR(h[0],isl));const all=isl.concat(...inner);
+    try{for(const t of THREE.ShapeUtils.triangulateShape(isl.map(q=>new THREE.Vector2(q[0],q[1])),inner.map(h=>h.map(q=>new THREE.Vector2(q[0],q[1])))))tri(GR,[all[t[0]][0],.06,all[t[0]][1]],[all[t[1]][0],.06,all[t[1]][1]],[all[t[2]][0],.06,all[t[2]][1]])}catch(e){}
+    castle(X,isl,inR)}
+  // 계단(모양만): OSM 계단 길의 가운데에 낮은 단 4개를 길 방향으로
+  const STEP=[],BRG=B(),BRAIL=[];
+  for(const w of MAP.walk||[]){const k=w[0],q=[];for(let i=1;i<w.length;i+=2)q.push([w[i]/10,w[i+1]/10]);if(q.length<2)continue;
+    if(k===1){const a=q[0],b=q[q.length-1],mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2;if(X.roadD(mx,mz)>-1||X.inBuilding(mx,mz,.3))continue;const ry=Math.atan2(b[0]-a[0],b[1]-a[1]);
+      for(let s=0;s<4;s++)put(new THREE.BoxGeometry(2.6,.09+s*.09,.45),STEP,mx+Math.sin(ry)*(s-1.5)*.45,(.09+s*.09)/2,mz+Math.cos(ry)*(s-1.5)*.45,ry)}
+    if(k>=10){for(let i=0;i<q.length-1;i++){const a=q[i],b=q[i+1],ry=Math.atan2(b[0]-a[0],b[1]-a[1]),L=Math.hypot(b[0]-a[0],b[1]-a[1]),mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2;   // 섬 다리
+      put(new THREE.BoxGeometry(3,.25,L+.3),BRAIL,mx,.35,mz,ry);for(const sd of [-1,1])put(new THREE.BoxGeometry(.08,.9,L+.1),BRAIL,mx+Math.cos(ry)*sd*1.45,.9,mz-Math.sin(ry)*sd*1.45,ry)}}}
+  const add=(G,m,ro)=>{if(!G.p.length)return;const me=new THREE.Mesh(mk(G),m);me.renderOrder=ro||0;X.scene.add(me)};
+  const L=(c,e,o)=>Object.assign(new THREE.MeshLambertMaterial({color:c,emissive:e||0}),o||{}),OFF={polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,side:THREE.DoubleSide};   // 양면: 위에서 보이게(삼각형 방향이 제각각)
+  const [bc,bx]=X.cnv(64,64);bx.fillStyle='#a8665a';bx.fillRect(0,0,64,64);bx.fillStyle='#8d5148';for(let y=0;y<64;y+=16){bx.fillRect(0,y,64,2);for(let xx=(y/16%2)*16;xx<64;xx+=32)bx.fillRect(xx,y,2,16)}
+  const bt=new THREE.CanvasTexture(bc);bt.wrapS=bt.wrapT=THREE.RepeatWrapping;
+  add(BR,L(0xffffff,0x1a0c0a,Object.assign({map:bt},OFF)),4);add(ST,L(0xb9b2a6,0x141210,OFF),5);add(GR,L(0x4c7a45,0x0a140a,OFF),4);
+  for(const [list,m] of [[RAIL,L(0x2e3238,0x08090a)],[POST,L(0x2e3238,0x08090a)],[TRUNK,L(0x5a3b2e,0x0c0806)],[CROWN,L(0xf4b6c8,0x3a2030,{flatShading:true})],[LAMP,L(0x2a2a30,0x060608)],[BULB,new THREE.MeshBasicMaterial({color:0xffe7a0})],[STEP,L(0xcfc8bc,0x181614)],[BRAIL,L(0xd9d2c4,0x181614)]])
+    if(list.length)X.scene.add(new THREE.Mesh(merge(THREE,list),m));
+  window.__lake={samples:window.__lakeN,walk:NW,trees:TRUNK.length,lamps:LAMP.length,steps:STEP.length/4,bridge:BRAIL.length}};
+// 캐슬아일랜드: 섬 가운데 크림색 성(빨간 뾰족 지붕) + 섬 동쪽 끝 대관람차. 모양은 지어낸 것
+const castle=(X,isl,inR)=>{const THREE=X.THREE,cx=isl.reduce((a,q)=>a+q[0],0)/isl.length,cz=isl.reduce((a,q)=>a+q[1],0)/isl.length,G=new THREE.Group();
+  const wall=new THREE.MeshLambertMaterial({color:0xf1ebe0,emissive:0x2a2620}),roof=new THREE.MeshLambertMaterial({color:0xc8443a,emissive:0x2a0a08}),win=new THREE.MeshLambertMaterial({color:0x4a5a7a,emissive:0x101828});
+  const bx=(geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);G.add(o);return o};
+  bx(new THREE.BoxGeometry(30,16,20),wall,0,8,0);
+  for(const [x,z] of [[-15,-10],[15,-10],[-15,10],[15,10]]){bx(new THREE.CylinderGeometry(3.4,3.6,24,12),wall,x,12,z);bx(new THREE.ConeGeometry(4.4,10,12),roof,x,29,z)}
+  bx(new THREE.CylinderGeometry(4.6,5,36,12),wall,0,18,0);bx(new THREE.ConeGeometry(6,15,12),roof,0,43.5,0);
+  bx(new THREE.BoxGeometry(4,7,.4),win,0,3.5,10.1);for(const x of [-8,8])bx(new THREE.BoxGeometry(2,3,.4),win,x,10,10.1);
+  G.position.set(cx,0,cz);X.scene.add(G);CX.solids.push([+cx.toFixed(2),+cz.toFixed(2),16]);
+  // 대관람차: 섬에서 성과 가장 먼 쪽 점 근처
+  let far=isl[0],fd=0;for(const q of isl){const d=Math.hypot(q[0]-cx,q[1]-cz);if(d>fd){fd=d;far=q}}
+  const ux=(far[0]-cx)/fd,uz=(far[1]-cz)/fd,wx=cx+ux*fd*.7,wz=cz+uz*fd*.7,Wg=new THREE.Group(),pink=new THREE.MeshLambertMaterial({color:0xe85fb5,emissive:0x401030});
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(16,.45,6,40),pink);Wg.add(rim);
+  for(let k=0;k<12;k++){const a=k/12*6.283,sp=new THREE.Mesh(new THREE.BoxGeometry(.25,16,.25),pink);sp.position.set(Math.cos(a)*8,Math.sin(a)*8,0);sp.rotation.z=a-Math.PI/2;Wg.add(sp);
+    const cab=new THREE.Mesh(new THREE.BoxGeometry(1.6,1.6,1.6),wall);cab.position.set(Math.cos(a)*16,Math.sin(a)*16-1.2,0);Wg.add(cab)}
+  for(const s of [-1,1]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.6,19,.6),pink);leg.position.set(s*4.5,-8.5,0);leg.rotation.z=s*.25;Wg.add(leg)}
+  Wg.position.set(wx,18,wz);Wg.rotation.y=Math.atan2(ux,uz)+Math.PI/2;X.scene.add(Wg);WHEEL=rim.parent;CX.solids.push([+wx.toFixed(2),+wz.toFixed(2),3])};
+let WHEEL=null;
 return CX})();

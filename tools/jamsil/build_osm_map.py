@@ -255,14 +255,19 @@ def halfclip(r,nx,nz,c):   # n·p >= c 인 쪽만
         if da>=0: o.append(a)
         if (da>=0)!=(db>=0): t=da/(da-db);o.append((round(a[0]+(b[0]-a[0])*t),round(a[1]+(b[1]-a[1])*t)))
     return o if len(o)>=3 else []
-bridges=[]
+bridges=[];cutinfo=[]   # 잠실은 진짜 다리가 아니라 땅 밑 물길이라 난간 정보(bridges)는 내보내지 않는다
+HOLES0=[h for w in water for h in w[1:]]
 if water:
     WR=[[(w[0][i],w[0][i+1]) for i in range(0,len(w[0]),2)] for w in water]
     groups={}
     for e in edges:
         if not e[6]: continue
         pts=[nodes[e[0]]]+[(e[7+i],e[8+i]) for i in range(0,len(e)-7,2)]+[nodes[e[1]]]
-        wet=[q for q in pts if any(inside_r(q,r) for r in WR)]
+        dense=[]
+        for u,v in zip(pts,pts[1:]):
+            n=max(1,int(math.hypot(v[0]-u[0],v[1]-u[1])//20))
+            dense+=[(u[0]+(v[0]-u[0])*k/n,u[1]+(v[1]-u[1])*k/n) for k in range(n)]
+        wet=[q for q in dense+[pts[-1]] if any(inside_r(q,r) for r in WR)]   # 2m마다 찍어 본다(잠실: 꼭짓점이 물 밖인 짧은 물길)
         if wet: groups.setdefault({'Dongho Bridge':'Dongho-ro','Nonhyeon-ro':'Dongho-ro'}.get(names[e[4]],names[e[4]]),[]).append((wet,e[2]))
     for nm,G in groups.items():
         P2=[q for wet,_ in G for q in wet];hw=max(w for _,w in G)/2
@@ -273,11 +278,12 @@ if water:
         d=[q[0]*nx+q[1]*nz for q in P2];c0=min(d)-hw-45;c1=max(d)+hw+45   # 길 가장자리 + 보도 4.5m
         # 다리 정보(extras.js가 난간·가운데 분리대를 세운다): 방향(tx,tz), 가로 위치 c0·c1(난간), 가운데 cm(분리대, 없으면 null), 세로 범위 s0~s1(물 위 + 양쪽 15m). 단위 0.1m
         tx,tz=nz,-nx;sv=[q[0]*tx+q[1]*tz for q in P2];ds=sorted(set(round(v) for v in d));gap=max(((b-a,(a+b)/2) for a,b in zip(ds,ds[1:])),default=(0,0))
-        bridges.append([round(tx,4),round(tz,4),round(c0+20),round(c1-20),round(gap[1]) if gap[0]>60 else None,round(min(sv)-150),round(max(sv)+150)])
+        cutinfo.append([round(tx,4),round(tz,4),round(c0+20),round(c1-20),round(gap[1]) if gap[0]>60 else None,round(min(sv)-150),round(max(sv)+150)])
         new=[]
         for w in WR: new+= [r for r in (halfclip(w,nx,nz,c1),halfclip(w,-nx,-nz,-c0)) if r]
-        WR=new;print('bridge cut',nm,'width m',round((c1-c0)/10,1),'info',bridges[-1])
-    if bridges: water=[[[v for q in r for v in q]] for r in WR]   # 다리로 자른 경우에만(섬 고리를 잃지 않게)
+        WR=new;print('water cut',nm,'width m',round((c1-c0)/10,1))
+    if cutinfo:   # 자른 조각마다 그 안에 든 섬 고리를 다시 붙인다
+        water=[[[v for q in r for v in q]]+[h for h in HOLES0 if inside_r((h[0],h[1]),r)] for r in WR]
 # 물 위 건물은 뺀다
 if water:
     WH=[[[(r[i],r[i+1]) for i in range(0,len(r),2)] for r in w] for w in water]   # 섬(안쪽 고리) 위 건물은 남긴다
@@ -299,6 +305,13 @@ def on_road(i):
     return False
 keep=[i for i in range(len(bld)) if not on_road(i)]
 print('bld on road',len(bld)-len(keep));bld=[bld[i] for i in keep];bcode=[bcode[i] for i in keep]
+# 큰 섬(가장 큰 안쪽 고리) 위 건물은 뺀다: 놀이기구 건물이 상자 빌딩으로 나와 성(extras.js)을 가림
+if water:
+    isl=max((h for w in water for h in w[1:]),key=lambda h:area([(h[i],h[i+1]) for i in range(0,len(h),2)]),default=None)
+    if isl:
+        IR=[(isl[i],isl[i+1]) for i in range(0,len(isl),2)]
+        keep=[i for i,b in enumerate(bld) if not inside_r((sum(b[1::2])/len(b[1::2]),sum(b[2::2])/len(b[2::2])),IR)]
+        print('bld on island',len(bld)-len(keep));bld=[bld[i] for i in keep];bcode=[bcode[i] for i in keep]
 # 걷는 길(호수 둘레 60m 안): extras.js가 산책로·계단을 그린다
 walk=[]
 if RIVER and water:
@@ -316,6 +329,12 @@ if RIVER and water:
         if k==2 and t.get('layer','0')!='0': continue
         walk.append([k+ (10 if t.get('bridge') else 0)]+[v for p in q for v in p])
     print('walk ways',len(walk))
+# 같은 윤곽이 두 번 있으면(타워 외곽선이 길·관계 양쪽에 있음) 높은 것 하나만
+seen={}
+for i,b in enumerate(bld):
+    k=tuple(b[1:]);j=seen.get(k)
+    if j is None or bld[j][0]<b[0]: seen[k]=i
+keep=sorted(seen.values());print('dup outlines',len(bld)-len(keep));bld=[bld[i] for i in keep];bcode=[bcode[i] for i in keep]
 D={'origin':[lon0,lat0],'rot':0,'box':[BX0,BZ0,BX1,BZ1],'curb':[BX0-60,BZ0-60,BX1+60,BZ1+60],'names':names,
    'poly':[v for q in POLY for v in q],'nodes':[v for q in nodes for v in q],'edges':edges,'plaza':[],'park':[],'bld':bld,'bcode':bcode,'water':water,'bridges':bridges,'walk':walk}
 os.makedirs(OUT,exist_ok=True)
