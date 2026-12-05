@@ -26,4 +26,4 @@ ONLY=D CURVY=1 HAIR=1689 python3 $Y/make_cfg.py $R/hero_v2.json $W
 export MPFB=$W/dl/mp/mpfb/data
 cd $W && HT="0.9 8.9" SC=0.874 bash $Y/pipe.sh $W $W/yuki_D_1689.json h0 y1689 hm_y1689.png
 cd $R && HIP=0.08 python3 hips.py $W/out/h0.json $W/out/h0.json && BUST=1.1 BUTT=1.12 python3 size.py $W/out/h0.json $W/out/h0.json
-echo "done: $W/out/h0.json  (앞머리: python3 $Y/bangs_new.py $W/out/h0.json $W/out/p.json)"
+echo "done: $W/out/h0.json  (앞머리: python3 $Y/bangs_carve.py $W/out/h0.json $W/out/p.json)"

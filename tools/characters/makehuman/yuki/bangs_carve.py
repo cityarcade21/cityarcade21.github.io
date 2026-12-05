@@ -1,0 +1,95 @@
+# 시스루뱅 만들기 2 (2026-12-05, bangs_new.py 대신): 원래 앞머리 면을 그대로 쓰고, 길이만 늘린 뒤 머리 그림의 투명도를 가닥 모양으로 파낸다
+# python3 bangs_carve.py 입력.json 출력.json
+# 왜: 띠를 새로 붙이는 방식(bangs_new.py)은 띠가 울퉁불퉁한 기존 머리 겉면에서 이마로 꺾이고 서로 겹쳐, 면마다 빛 방향·깊이가 달라 얼룩지고
+#     자른 자리에 살이 비쳤다. 원래 앞머리 면은 색·결·윤기(노멀맵)·그늘 값이 이미 나머지 머리와 이어져 있다
+# 1) 앞머리 점(앞쪽, YS 아래)을 아래로 늘려 끝이 Y_END(눈썹 아래)까지 오게 하고, 얼굴(이마·눈썹·속눈썹)에서 OFF만큼 띄운다
+# 2) 앞머리 면이 쓰는 그림 칸마다 그 자리의 실제 위치(x, y)를 구해, 가닥 묶음 모양(가운데 살짝 가르고 끝이 가늘게 갈라짐)으로 투명도를 곱한다
+# 그림은 <이름>_b.png로 따로 저장(원본 그대로), 노멀맵은 그대로 쓴다. 단위는 모델 그대로(0.1m)
+import json, os, sys
+import numpy as np
+from PIL import Image
+
+SRC, DST = sys.argv[1], sys.argv[2]
+E = lambda k, v: float(os.environ.get(k, v))
+Y0 = E('Y0', 7.14)          # 이 높이부터 가닥 사이가 벌어지기 시작
+Y_END = E('Y_END', 6.71)    # 가닥 끝(눈썹 아래)
+YS = E('YS', 7.05)          # 이 높이 아래를 늘린다
+XW = E('XW', 0.47)          # 앞머리 양 끝
+NCL = int(E('N', 26))       # 가닥 묶음 수
+PART = E('PART', 0.05)      # 가운데 가르마: 가운데 묶음 끝이 옆으로 벌어지는 만큼
+THIN = E('THIN', 0.62)      # 끝으로 갈수록 가늘어지는 정도(클수록 더 비침)
+OFF = E('OFF', 0.045)       # 얼굴에서 띄우는 거리
+FEA = E('FEA', 0.004)       # 가닥 가장자리 부드럽게
+rng = np.random.default_rng(int(E('SEED', 11)))
+
+M = json.load(open(SRC)); d = {m['name']: m for m in M['meshes']}
+h = d['hair']; P = np.array(h['pos']); I = np.array(h['idx']).reshape(-1, 3); UV = np.array(h['uv'])
+eyes = np.array(d['eyes']['pos']); eye_y, eye_z = eyes[:, 1].mean(), eyes[:, 2].max()
+B = np.array(d['body']['pos']); HB = B[(B[:, 1] > eye_y - 0.3) & (np.abs(B[:, 0]) < 0.8)]
+FR = np.vstack([HB, np.array(d['brows']['pos']), np.array(d['lashes']['pos'])])
+def front_z(x, y, r=0.05):
+    s = FR[(np.abs(FR[:, 0] - x) < r) & (np.abs(FR[:, 1] - y) < r)]
+    return s[:, 2].max() if len(s) else None
+
+# 앞머리 면: 얼굴 앞쪽, 눈 위, Y0보다 조금 위까지
+C = P[I].mean(1)
+bang = (C[:, 2] > eye_z - 0.15) & (C[:, 1] > eye_y) & (C[:, 1] < Y0 + 0.1) & (np.abs(C[:, 0]) < XW + 0.05)
+bv = np.unique(I[bang]); y_old = P[bv][np.abs(P[bv][:, 0]) < 0.3][:, 1].min()   # 가운데 쪽 앞머리 끝(양옆 머리는 더 길어서 빼고 잰다)
+# 1) 늘리기(양 끝은 옆머리와 이어지게 덜 늘린다)
+k = (YS - Y_END) / (YS - y_old)
+P2 = P.copy()
+for v in bv:
+    x, y, z = P[v]
+    if y >= YS: continue
+    ax = abs(x); w = 1 - np.clip((ax - 0.28) / (XW - 0.28), 0, 1) ** 1.5   # 양 끝으로 갈수록 덜 늘린다(관자놀이 쪽 옆머리와 턱지지 않게)
+    y2 = YS - (YS - y) * (1 + (k - 1) * w)
+    fz = front_z(x, y2); z2 = z + w * (max(z, fz + OFF) - z) if fz is not None else z
+    P2[v] = [x, y2, z2]
+print('bang faces', int(bang.sum()), 'verts', len(bv), 'bottom y', round(float(y_old), 3), '->', round(float(P2[bv][:, 1].min()), 3))
+
+# 2) 가닥 묶음 모양(실제 위치 x, y에서의 투명도)
+cs = np.linspace(-XW, XW, NCL) + rng.normal(0, 0.011, NCL); sp = 2 * XW / (NCL - 1)
+cen = np.exp(-(cs / 0.12) ** 2); side = np.where(cs >= 0, 1, -1)
+dxs = side * PART * cen + cs * 0.08 + rng.normal(0, 0.008, NCL)
+yend = Y_END + np.abs(rng.normal(0, 0.03, NCL)) + 0.06 * cen + 0.09 * (np.abs(cs) / XW) ** 3   # 가운데·양 끝은 조금 짧게
+w0 = sp * rng.uniform(1.5, 1.9, NCL)     # 뿌리에서는 서로 겹쳐 틈이 없고(틈이 네모나게 시작하지 않게), 내려가며 벌어진다
+thin = np.clip(THIN + rng.normal(0, 0.12, NCL), 0.35, 0.9)   # 묶음마다 가늘어지는 정도를 다르게(빗살처럼 고르면 어색하다)
+def pattern(x, y):
+    a = np.zeros_like(x)
+    for i in range(NCL):
+        t = np.clip((Y0 - y) / (Y0 - yend[i]), 0, 1)
+        hw = w0[i] / 2 * (1 - thin[i] * t ** 0.6) * (1 - t ** 5)
+        cx = cs[i] + dxs[i] * t ** 1.6
+        a = np.maximum(a, np.clip((hw - np.abs(x - cx)) / FEA, 0, 1) * (y > yend[i]))
+    a = np.maximum(a, np.clip((np.abs(x) - (XW - 0.03)) / 0.03, 0, 1))   # 앞머리 바깥(옆머리)은 파지 않는다
+    return np.where(y >= Y0, 1.0, a)
+
+d_ = os.path.dirname(SRC)
+tex = Image.open(os.path.join(d_, h['tex'])).convert('RGBA'); W, H = tex.size
+arr = np.array(tex).astype(float); mul = np.ones((H, W)); done = np.zeros((H, W), bool)
+for f in I[bang]:
+    t = UV[f] * [W, H]; t[:, 1] = H - t[:, 1]                     # 그림 줄은 위가 0
+    x0, y0 = np.floor(t.min(0)).astype(int) - 1; x1, y1 = np.ceil(t.max(0)).astype(int) + 1
+    xs, ys = np.meshgrid(np.arange(x0, x1 + 1) + .5, np.arange(y0, y1 + 1) + .5)
+    a, b, c = t; den = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1])
+    if abs(den) < 1e-9: continue
+    l1 = ((b[1] - c[1]) * (xs - c[0]) + (c[0] - b[0]) * (ys - c[1])) / den
+    l2 = ((c[1] - a[1]) * (xs - c[0]) + (a[0] - c[0]) * (ys - c[1])) / den; l3 = 1 - l1 - l2
+    ins = (l1 >= -0.02) & (l2 >= -0.02) & (l3 >= -0.02)             # 면 가장자리 한 칸 더(이음매가 비치지 않게)
+    wx = l1 * P2[f[0], 0] + l2 * P2[f[1], 0] + l3 * P2[f[2], 0]; wy = l1 * P2[f[0], 1] + l2 * P2[f[1], 1] + l3 * P2[f[2], 1]
+    pa = pattern(wx, wy)
+    yy = np.clip(np.arange(y0, y1 + 1), 0, H - 1); xx = np.clip(np.arange(x0, x1 + 1), 0, W - 1)
+    ix = np.ix_(yy, xx); m_ = mul[ix]; dn = done[ix]
+    m_[ins] = np.where(dn[ins], np.minimum(m_[ins], pa[ins]), pa[ins]); dn |= ins; mul[ix] = m_; done[ix] = dn
+# 다른 면이 같은 칸을 쓰면 그 면도 같이 파이므로 얼마나 겹치는지 알려 준다
+oth = np.zeros((H, W), bool)
+for f in I[~bang]:
+    cu = UV[f].mean(0); oth[min(H - 1, int(H - cu[1] * H)), min(W - 1, int(cu[0] * W))] = True
+print('carved texels', int((mul < 0.99).sum()), '| other faces whose centre sits on a carved texel', int((oth & (mul < 0.99)).sum()))
+arr[..., 3] *= mul
+name = h['tex'].replace('.png', '_b.png')
+Image.fromarray(arr.clip(0, 255).astype(np.uint8), 'RGBA').save(os.path.join(os.path.dirname(DST) or '.', name))
+h['tex'] = name; h['pos'] = P2.tolist()
+json.dump(M, open(DST, 'w'))
+try: print('saved', DST, name)
+except BrokenPipeError: pass
