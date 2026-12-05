@@ -29,6 +29,7 @@ else:   # 둥근 목선(기본: UPOW 6, SW 0.85 — 바닥 평평한 U. UPOW=0�
         if UP <= 0 and p >= np.pi / 2: return NECK
         if UP > 0:   # 바닥 평평한 U(지수 UPOW). 목 높이와 만나는 곳은 부드러운 최소값으로 꺾이지 않게(SK)
             yr = YV + (NECK - YV) * (np.sin(min(p, np.pi / 2)) / np.sin(SW_)) ** UP; k_ = E('SK', 0.18)
+            yr -= E('ZD', 0.5) * max(0.0, 1 - np.sin(min(p, np.pi / 2)) / E('ZW', 0.14))   # 지퍼를 조금 내려 연 곧은 V(2026-12-05 사용자)
             yr -= E('DIP', 0) * np.exp(-(np.sin(min(p, np.pi / 2)) / E('DIPW', 0.08)) ** 2)   # 가운데만 좁게 더 파서 가슴골이 보이게(가슴 꼭지 쪽 목선 높이는 거의 그대로)
             return -k_ * np.log(np.exp(-yr / k_) + np.exp(-NECK / k_))
         x = np.sin(p) * E('XR', 1.3)
@@ -168,6 +169,10 @@ for r_, it_ in enumerate((int(E('ESM', 8)), 6, 4, 2)):
         sm_ = 0.5 * X[r_] + 0.25 * (np.roll(X[r_], 1, 0) + np.roll(X[r_], -1, 0))
         X[r_] = X[r_] + EW[:, None] * (sm_ - X[r_])
 U = np.tile(np.arange(C_) / C_, (R_, 1)); V = 0.02 + 0.28 * T['s'][:, None] * np.ones((1, C_))
+if E('ZVY', 1) > 0:   # 지퍼 천 자리(앞 가운데 몇 줄)는 v를 높이로 맞춤(줄마다 높이가 달라 지퍼 그림이 비스듬히 번지지 않게)
+    cm_ = C_ // 2; yc_ = X[:, cm_, 1]; o_ = np.argsort(yc_)
+    for c_ in range(cm_ - int(E('ZVN', 3)), cm_ + int(E('ZVN', 3)) + 1):
+        V[:, c_] = np.maximum(np.interp(X[:, c_, 1], yc_[o_], V[o_, cm_]), V[0, c_] if c_ != cm_ else 0)
 p0, u0, f0 = grid_mesh(X, U, V)
 parts = [(p0, u0, f0, np.ones(len(p0)))]
 if E('ROLL', 1) > 0:   # 목선 가장자리를 둥글게 말아 접은 단(두께 2*RR_): 겉면 → 위로 넘어 → 안쪽으로
@@ -254,6 +259,13 @@ if PUSH and MODE == 'morph':
     cc_ = Pd[B.F[cand]].mean(1); zc_ = np.interp(cc_[:, 1], T['ys'], T['cz'])
     pc_ = np.abs(np.arctan2(cc_[:, 0], cc_[:, 2] - zc_)); yt_ = np.array([ytop(p_) for p_ in pc_])
     hid = sorted(set(hid) | set(cand[cc_[:, 1] < yt_ - E('PUND', 0.9)].tolist()))
+if PUSH and E('UNHIDE', 1) > 0:   # 목선 위(밖으로 보이는 곳)인 몸 면은 숨기지 않음(가슴골 틈으로 니트 안쪽이 비치지 않게)
+    PP_ = Pd if MODE == 'morph' else P_ORIG; hh_ = np.array(hid, int)
+    cc_ = PP_[B.F[hh_]].mean(1); zc_ = np.interp(cc_[:, 1], T['ys'], T['cz'])
+    fr_ = (cc_[:, 2] > 0.3) & (np.abs(cc_[:, 0]) < 1.2)
+    pc_ = np.abs(np.arctan2(cc_[:, 0], cc_[:, 2] - zc_)); yt_ = np.array([ytop(p_) for p_ in pc_])
+    keep_ = fr_ & (cc_[:, 1] > yt_ + E('UNH', 0.0))
+    print('unhide', int(keep_.sum())); hid = sorted(hh_[~keep_].tolist())
 if PUSH and MODE == 'patch':
     hs = set(hid)
     cand = [i for i in np.nonzero((fpush[B.F] > 1e-4).any(1))[0] if i not in hs]
