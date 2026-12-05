@@ -1,6 +1,7 @@
-# ⑨ 크롭 니트 + 와이드 팬츠 (2026-12-05): 배꼽 위까지 오는 짧은 니트(둥근 목, 긴 소매, 골지 단) +
-# 허리 높은 통 넓은 바지(발목까지). 니트 밑단과 바지 허리 사이로 허리 맨살이 2~3cm 보인다.
-# python3 cropwide.py 기본몸.json 출력.json
+# ⑨ V넥 니트 + 와이드 팬츠 (2026-12-05): 몸에 꼭 붙는 니트(가슴 가운데까지 깊게 파인 V넥, 긴 소매) +
+# 허리 높은 통 넓은 바지(발목까지). 니트 끝은 바지 허리 속에 넣어 입는다.
+# 처음 안은 크롭 니트(배꼽 위, 허리 맨살 2~3cm) → 사용자 요청으로 크롭 대신 깊은 V넥(CROP=1이면 처음 안)
+# python3 vwide.py 기본몸.json 출력.json
 # 그림 자리: 니트 몸판 v 0.02~0.30(위→아래, u 0.5 = 앞 가운데) · 소매 v 0.32~0.48 · 바지 v 0.52~0.98(위→아래, u 0 = 다리 앞)
 import json, os, sys
 import numpy as np
@@ -10,17 +11,42 @@ from garment import (Body, hull_radius, smooth_rows, grid_mesh, hide_faces, runs
 
 SRC, DST = sys.argv[1], sys.argv[2]
 E = lambda k, d: float(os.environ.get(k, d))
-TOPHEM = E('TOPHEM', 3.32); OFF = E('OFF', 0.03); NECK = E('NECK', 6.2); FDROP = E('FDROP', 0.25); RIB = E('RIB', 0.22)
+CROP = E('CROP', 0) > 0
+TOPHEM = E('TOPHEM', 3.32 if CROP else 2.9); OFF = E('OFF', 0.03); NECK = E('NECK', 6.2); FDROP = E('FDROP', 0.25); RIB = E('RIB', 0.22)
 WAIST = E('WAIST', 3.07); ANKLE = E('ANKLE', -6.75); POFF = E('POFF', 0.05); WIDE = E('WIDE', 0.06)
 M = json.load(open(SRC)); B = Body(M)
 trunk = ~B.isarm & ~B.ishead
 
 # ---- 크롭 니트: 둥근 목, 짧게. 2026-12-05 사용자: 몸에 완전히 붙게(OFF 0.08→0.03, 가슴 아래 늘어짐 없음, 소매도 팔에 붙게)
-ytop = lambda p: NECK - FDROP * np.exp(-(p / 0.9) ** 2)
+YV = E('YV', 4.45); VK = E('VK', 0.55)                       # V 가장 낮은 곳(가슴 가운데), V 기울기
+ytop = (lambda p: NECK - FDROP * np.exp(-(p / 0.9) ** 2)) if CROP else \
+       (lambda p: min(NECK, YV + np.sin(min(p, np.pi / 2)) * 1.0 / VK) if p < np.pi / 2 else NECK)   # 옆·뒤는 6.2(낮추면 어깨에 선반)
 rib = lambda Y, p: -0.01 * np.clip((TOPHEM + RIB - Y) / RIB, 0, 1)
 T = torso_tube(B, ytop, TOPHEM, OFF, FLARE=0.0, C=64, R=30, top=NECK + 0.1, hem_ease=0.0, hang_from=(E('HANGY', 4.3) if E('HANGY', -1) > 0 else None), hang=0.97,
                sec=shoulder_section(B, 1.6), top_smooth=(4.9, 40), extra_r=rib)
 X = T['X']; R_, C_ = X.shape[:2]
+if not CROP and E('VWRAP', 0) > 0:   # (시험, 들쭉날쭉해져서 끔) V 가장자리 몇 줄은 살에 바짝(넓은 통 안쪽 면이 V로 들여다보여 어두운 조각이 생기지 않게)
+    from scipy.spatial import cKDTree
+    tk_ = cKDTree(B.P[trunk]); TP_, TN_ = B.P[trunk], B.N[trunk]
+    for r_, w_ in enumerate((1.0, 0.85, 0.6, 0.35, 0.15)):
+        for c_ in range(C_):
+            if T['phi'][c_] > np.pi / 2 + 0.4: continue
+            d_, i_ = tk_.query(X[r_, c_]); tgt = TP_[i_] + TN_[i_] * E('VOFF', 0.025)
+            if d_ > 0.05: X[r_, c_] = (1 - w_) * X[r_, c_] + w_ * tgt
+# 목 둘레: 높이 NB0 위로는 통 반지름을 목 굵기로 줄인다(넓은 통 안쪽 면이 목 옆으로 들여다보이지 않게, 칵테일 하이넥과 같은 방식)
+NB0 = E('NB0', 5.6); NBW = E('NBW', 0.45)
+for r_ in range(R_):
+    yy_ = X[r_, :, 1]
+    if yy_.max() <= NB0: continue
+    for c_ in range(C_):
+        y_ = X[r_, c_, 1]
+        if y_ <= NB0: continue
+        z_ = np.interp(y_, T['ys'], T['cz']); q_ = B.section(y_)
+        if len(q_) < 8: continue
+        rt = hull_radius(q_, np.array([0, z_]), np.array([T['th'][c_]]))[0] + E('NOFF', 0.035)
+        a_ = np.clip((y_ - NB0) / NBW, 0, 1); a_ = a_ * a_ * (3 - 2 * a_)
+        d_ = np.array([X[r_, c_, 0], X[r_, c_, 2] - z_]); r0 = np.hypot(*d_)
+        if r0 > rt: k_ = ((1 - a_) * r0 + a_ * rt) / r0; X[r_, c_, 0] = d_[0] * k_; X[r_, c_, 2] = z_ + d_[1] * k_
 U = np.tile(np.arange(C_) / C_, (R_, 1)); V = 0.02 + 0.28 * T['s'][:, None] * np.ones((1, C_))
 p0, u0, f0 = grid_mesh(X, U, V)
 parts = [(p0, u0, f0, np.ones(len(p0)))]
@@ -59,7 +85,7 @@ for side in (1, -1):
         rr[i] = 0.6 * rr[i] + 0.4 * rr[i].mean()              # 둥근 통으로
     Xl = np.zeros((RL, CL, 3))
     for i, y in enumerate(ys):
-        r = rr[i] + POFF + 0.06 * np.clip((0.6 - y) / 2.0, 0, 1)
+        r = rr[i] + POFF + 0.06 * np.clip((0.6 - y) / 2.0, 0, 1) + (0 if CROP else E('TUCK', 0.05) * np.clip((y - TOPHEM + 0.3) / 0.3, 0, 1))   # 니트 끝을 덮게
         Xl[i, :, 0] = cen[i, 0] + np.sin(ang) * r; Xl[i, :, 1] = y; Xl[i, :, 2] = cen[i, 1] + np.cos(ang) * r
     Ul = np.tile(np.arange(CL) / CL, (RL, 1)); Vl = np.tile(np.linspace(0.52, 0.98, RL)[:, None], (1, CL))
     p, u, f = grid_mesh(Xl, Ul, Vl); parts.append((p, u, f, np.ones(len(p))))
@@ -84,7 +110,7 @@ inside = T['inside'] & (np.abs(B.P[:, 0]) < 1.55)
 hid = set(hide_faces(B, pos[:nt], F[:len(f0)], inside=inside, margin_ring=False).tolist())
 hid |= set(np.nonzero((pit | arm_in | leg_in)[B.F].all(1))[0].tolist())
 hid = sorted(hid)
-print('cropwide verts', len(pos), 'tris', len(F), 'hidden body faces', len(hid))
-mesh = mesh_json('cropwide', pos, uv, F, W, B.NB, 'cropwide_01.jpg', {'double': True, 'rough': 0.9}, nsmooth=3)
-json.dump({'shape': 'cropwide', 'meshes': [mesh], 'hide': runs(hid)}, open(DST, 'w'), separators=(',', ':'))
+print('vwide verts', len(pos), 'tris', len(F), 'hidden body faces', len(hid))
+mesh = mesh_json('vwide', pos, uv, F, W, B.NB, 'vwide_01.jpg', {'double': True, 'rough': 0.9}, nsmooth=3)
+json.dump({'shape': 'vwide', 'meshes': [mesh], 'hide': runs(hid)}, open(DST, 'w'), separators=(',', ':'))
 print('size', os.path.getsize(DST))
