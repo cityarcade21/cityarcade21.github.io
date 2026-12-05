@@ -10,12 +10,12 @@ from garment import Body, hull_radius, smooth_rows, grid_mesh, hide_faces, runs,
 
 SRC, DST = sys.argv[1], sys.argv[2]
 E = lambda k, d: float(os.environ.get(k, d))
-HEM = E('HEM', -2.2)          # 밑단(무릎 -3.1 위)
+HEM = E('HEM', 0.02)          # 밑단: 후드티만큼 엉덩이 겨우 덮는 길이(2026-12-05 사용자)
 OFF = E('OFF', 0.045)
 YW = E('YW', 2.8)            # 허리 이음선 높이
-FL = E('FL', 0.3)            # 엉덩이 아래 높이 1당 퍼지는 반지름(옆 기준)
-FLF = E('FLF', 1.0)           # 앞뒤 퍼짐 비율(옆=1)
-FOLD = E('FOLD', 0.16)        # 치마 큰 주름 깊이(밑단에서)
+FL = E('FL', 0.15)           # 엉덩이 아래 높이 1당 퍼지는 반지름(옆 기준)
+FLF = E('FLF', 1.9)           # 앞뒤 퍼짐 비율(옆=1): 앞으로 나온 허벅지가 안 뚫리게
+FOLD = E('FOLD', 0.08)        # 치마 큰 주름 깊이(밑단에서)
 NF = int(E('NF', 9))          # 주름 개수(둘레)
 YMAX = 4.6
 C, R = 64, 52
@@ -53,7 +53,9 @@ print('waist r side/front', np.round(RR[iw, [C // 4, C // 2]], 2), 'hem r side/f
 
 # 윗선: 앞 V(가운데 가장 낮음) → 끈 자리 높게 → 옆 겨드랑이 아래 → 등 조금 파임
 k_ = [0.0, 0.62, 1.05, 1.57, 2.35, np.pi]
-yv = [E('TOPC', 3.72), E('TOPS', 4.52), 4.36, 4.22, E('TOPS', 4.52) - 0.12, E('TOPB', 3.95)]
+STRAPS = E('STRAPS', 0) > 0   # 2026-12-05 사용자: 끈 없이
+yv = [E('TOPC', 3.72), E('TOPS', 4.52), 4.36, 4.22, E('TOPS', 4.52) - 0.12, E('TOPB', 3.95)] if STRAPS else \
+     [E('TOPC', 3.9), E('TOPS', 4.5), 4.46, 4.36, 4.28, E('TOPB', 4.24)]   # 끈 없이 받쳐 입은 것처럼 옆·등 윗선을 올림
 ytop = np.interp(phi, k_, yv)
 # 앞 V는 곧은 선이 되게(끈 자리까지 선형) — interp 그대로 두면 곧다
 s = np.linspace(0, 1, R) ** 1.2
@@ -75,7 +77,7 @@ print('waist v', round(0.02 + 0.86 * (YMAX - YW) / (YMAX - HEM), 4))
 trunk = ~B.isarm & ~B.ishead
 tk = cKDTree(B.P[trunk]); TP = B.P[trunk]; TN = B.N[trunk]
 sp, su, sf = [], [], []
-for sd_ in (1, -1):
+for sd_ in ((1, -1) if STRAPS else ()):
     cf = int(np.argmin(np.abs(phi - 0.62) + (np.sin(th) * sd_ < 0) * 9))
     cb = int(np.argmin(np.abs(phi - 2.35) + (np.sin(th) * sd_ < 0) * 9))
     a = X[0, cf]; b = X[0, cb]
@@ -95,7 +97,7 @@ for sd_ in (1, -1):
     pts = np.concatenate([path - wdir * W2, path + wdir * W2]); n0 = len(path)
     sp.append(pts); su.append(np.stack([np.r_[t, t] * 0.4 + (0.05 if sd_ > 0 else 0.55), np.r_[np.full(n0, 0.92), np.full(n0, 0.98)]], 1))
     for j in range(n0 - 1): sf += [[base + j, base + n0 + j, base + j + 1], [base + j + 1, base + n0 + j, base + n0 + j + 1]]
-pos = np.concatenate([pos] + sp); uv = np.concatenate([uv] + su); F = np.concatenate([F, np.array(sf)])
+if sp: pos = np.concatenate([pos] + sp); uv = np.concatenate([uv] + su); F = np.concatenate([F, np.array(sf)])
 COL = np.r_[COL, np.ones(sum(len(p) for p in sp))]
 
 # 뼈 묶음: 가까운 몸통 살. 치마는 골반을 많이 따르고(A라인이 뻣뻣하게 서 있게), 다리 사이에서 갈라지지 않게
@@ -107,10 +109,10 @@ sx = np.clip(0.5 + pos[:, 0] / 2.4, 0, 1); sx = sx * sx * (3 - 2 * sx)
 for a, b in (('thigh_l', 'thigh_r'), ('calf_l', 'calf_r')):
     ia, ib = B.bn.index(a), B.bn.index(b); tot = W[:, ia] + W[:, ib]
     W[:, ia] = (1 - sy) * W[:, ia] + sy * tot * sx; W[:, ib] = (1 - sy) * W[:, ib] + sy * tot * (1 - sx)
-hh = np.clip((0.3 - pos[:, 1]) / 2.5, 0, E('HEMFOLLOW', 0.45))[:, None]
+hh = np.clip((E('HFY', 1.0) - pos[:, 1]) / E('HFD', 1.0), 0, E('HEMFOLLOW', 0.45))[:, None]
 TW = np.zeros_like(W); TW[:, B.bn.index('thigh_l')] = sx; TW[:, B.bn.index('thigh_r')] = 1 - sx
 W = (1 - hh) * W + hh * TW
-pel = B.bn.index('pelvis'); m = np.clip((1.2 - pos[:, 1]) / 2.0, 0, 0.6)
+pel = B.bn.index('pelvis'); m = np.clip((1.2 - pos[:, 1]) / 2.0, 0, E('PELM', 0.25))
 W = W * (1 - m[:, None]); W[:, pel] += m
 
 # 가려진 몸 면: 높이마다 옷 반지름 안쪽 점
