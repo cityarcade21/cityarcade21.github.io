@@ -1,7 +1,8 @@
 """호놀룰루(와이키키~다이아몬드 헤드) 게임 지도 만들기 (2026-12-05, 범위는 사용자 선택 ③: docs/mockups/honolulu_range3.png)
 사용:
   BOX=21.250,-157.850,21.300,-157.790 bash tools/lofoten/fetch_osm.sh 받은파일.json   (mail.ru 서버가 잘 됨)
-  python3 tools/honolulu/build_honolulu.py 받은파일.json cities/honolulu
+  해변(natural=beach): Overpass에 [out:json];(way["natural"="beach"](21.245,-157.85,21.30,-157.79);relation["natural"="beach"](같은 범위););out body geom; -> beach.json
+  BEACH=beach.json python3 tools/honolulu/build_honolulu.py 받은파일.json cities/honolulu
 하는 일:
   1. 알라와이 운하 바깥(북쪽·북동쪽) 주택가 건물을 뺀다(휴대폰 성능, 3,554채 -> 약 2,400채). 길은 남긴다
   2. tools/city/build_osm_city.py로 길·건물·녹지·물(운하)을 만든다(칸 파일 tiles/)
@@ -121,5 +122,14 @@ g10=lambda x,y:[round(x*10),round(-y*10)]
 E=60   # 바깥 사각형을 자른 범위보다 조금 크게(땅 고리가 바깥 고리에 닿으면 삼각형 나누기가 깨진다)
 sea=[[v for p in [(X0-E,YB0-E),(X1+E,YB0-E),(X1+E,YB1+E),(X0-E,YB1+E)] for v in g10(*p)]]+[[v for p in r for v in g10(*p)] for r in land]   # 납작한 [x,z,x,z...] (0.1m)
 D['water']=[sea]+D['water']
+# ---------- 4. 모래사장 (map.js beach: [[x,z,x,z...](0.1m)], extras.js가 모래색 바닥과 파라솔로 그린다) ----------
+D['beach']=[]
+if os.environ.get('BEACH'):
+  for e in json.load(open(os.environ['BEACH']))['elements']:
+    gs=[e['geometry']] if e['type']=='way' else [m['geometry'] for m in e.get('members',[]) if m.get('role')=='outer' and 'geometry' in m]
+    for g in gs:
+      r=[P(q['lon'],q['lat']) for q in g]
+      if any(X0<x<X1 and Z0<z<Z1 for x,z in r): D['beach'].append([v for x,z in r[:-1] if True for v in (round(x*10),round(z*10))])
+  print('모래사장',len(D['beach']))
 open(OUT+'/map.js','w').write(head.replace('*/','바다: tools/honolulu/build_honolulu.py */',1)+'window.CITY_MAP='+json.dumps(D,separators=(',',':'),ensure_ascii=False)+';\n')
 print('map.js KB',os.path.getsize(OUT+'/map.js')//1024)

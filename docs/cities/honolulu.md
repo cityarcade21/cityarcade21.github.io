@@ -15,3 +15,10 @@
 - 확인: 열림·출발·거리 이름·현지 시각 OK(docs/mockups/honolulu_first_drive.png). 모양은 아직 맨해튼 기본(유리 고층·스테이크 가게 간판). 404 하나(카드 사진 img/cities/honolulu.jpg 없음으로 보임)
 - 남은 일: 장면 시안 ①(docs/mockups/honolulu.png)처럼 모습 바꾸기(야자수·모래 해변·리조트 호텔·하와이 간판), 분화구 언덕(지형), 카드 사진, 휴대폰 확인
 - 2026-12-05 모습 시안 docs/mockups/honolulu_look.html(.png): ① 흰 리조트 거리 ② 파스텔 리조트 거리. 카드 사진 후보 docs/mockups/honolulu_card_photos.html(.png) 1~4(위키미디어 공용). 사용자 선택 기다림
+
+## 모습 적용 (2026-12-05, 사용자 선택: 시안 ① 흰 리조트 거리, 카드 사진 2번)
+- 카드·로딩 사진: img/cities/honolulu.jpg·honolulu_ld.jpg ("View towards Diamond Head from Waikiki", Daniel Ramirez, CC BY 2.0, CREDITS.md)
+- extras.js: 20m 넘는 건물 = 흰·크림 리조트 벽(층마다 발코니 줄), 낮은 건물 = 밝은 회벽 5색. 조명이 밝아 색에 .62를 곱함(안 하면 하얗게 날아감). 모래사장(map.js beach, OSM natural=beach 13곳, 지도 도구에서 BEACH=파일)은 모래색 바닥(y .02, 물 밑) + 색 파라솔(확인용 CITY_X.beachAt)
+- 엔진(index.html) 추가: `style.palms` 켜면 가까운 가로수가 야자수(잎 8장, 높이 6~10m, 줄기 밝은 갈색), 가로수 심는 길 폭 기준 14m → 9m, 심는 비율 32% → 50%. 다른 도시는 그대로(전체 시험 10곳 OK)
+- city.js: tanks:false(물탱크 없음), 가게·네온 이름 하와이식 영어(실제 상호 없음, SPAM은 상표라 MUSUBI)
+- 적용 화면 docs/mockups/honolulu_applied.png. 아직: 분화구 언덕, 휴대폰 확인, 도시 고르기 공개(hide:1)

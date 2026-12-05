@@ -16,7 +16,17 @@ window.CITY={
   credit:'Map data: © OpenStreetMap contributors (ODbL)',
   billboards:['ALOHA','SURF','SHAVE ICE','LUAU','POKE','TIKI','HULA','SUNSET'],
   places:['Waikiki Beach','Kapiolani Park','the Ala Wai Canal','Diamond Head','Kapahulu','the zoo gate','the surf rental','the beach park'],
-  style:{},
+  // 모습(2026-12-05 승인 시안 docs/mockups/honolulu_look.html ① 흰 리조트 거리): 야자수 가로수, 물탱크 없음, 하와이식 영어 가게 이름(실제 상호 없음). 벽 재질은 extras.js
+  style:{
+    palms:true,tanks:false,
+    neon:['ALOHA','SURF','POKE','TIKI BAR','OPEN','SHAVE ICE','LUAU','HULA','MAI TAI','SUNSET'],
+    shops:{
+      names:['SURF RENTAL','SHAVE ICE','POKE BOWL','ALOHA SHIRTS','MUSUBI','LEI STAND','MALASADAS','PLATE LUNCH','UKULELE','TIKI BAR','SUNSCREEN','SNORKEL',
+             'BEACH GEAR','ACAI BOWL','COCONUT','MAHALO MART','ISLAND COFFEE','HULA GIFTS','PINEAPPLE','SANDALS','SWIMWEAR','BOARD SHOP','BBQ CHICKEN','NOODLE HOUSE'],
+      bands:['#1a8f8a','#e8573d','#f2c230','#2a6fb0','#f7f4ee','#14945a','#ff7a1a','#e8467a','#0aa5b8','#7b2fbf'],
+      fonts:['bold 26px Arial,sans-serif','900 24px "Arial Black",Arial,sans-serif','bold 25px Georgia,serif']
+    }
+  },
   start:{lon:-157.8277,lat:21.2771,street:'Kalākaua Avenue'},
   titleCam:[-157.8260,21.2765],
   landmarks:[
