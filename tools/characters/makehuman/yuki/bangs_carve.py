@@ -42,7 +42,9 @@ for v in bv:
     x, y, z = P[v]
     if y >= YS: continue
     ax = abs(x); w = 1 - np.clip((ax - 0.28) / (XW - 0.28), 0, 1) ** 1.5   # 양 끝으로 갈수록 덜 늘린다(관자놀이 쪽 옆머리와 턱지지 않게)
-    y2 = YS - (YS - y) * (1 + (k - 1) * w)
+    sl = np.clip((ax - E('SIDE_LX', 0.3)) / (XW - E('SIDE_LX', 0.3)), 0, 1) ** 1.5 * E('SIDE_L', 0)   # 양옆은 더 길게(옆머리 쪽으로 늘어지게)
+    wl = 1.0 if E('SIDE_L', 0) else w                                   # 옆을 길게 할 때는 양 끝도 끝까지 늘린다
+    y2 = YS - (YS - y) * (1 + (k - 1) * wl) * (1 + sl / (YS - Y_END))
     fz = front_z(x, y2); z2 = z + w * (max(z, fz + OFF) - z) if fz is not None else z
     P2[v] = [x, y2, z2]
 print('bang faces', int(bang.sum()), 'verts', len(bv), 'bottom y', round(float(y_old), 3), '->', round(float(P2[bv][:, 1].min()), 3))
@@ -58,6 +60,9 @@ WISP = os.environ.get('STYLE') == 'wisp'   # 가는 가닥 시스루뱅(2026-12-
 wt = rng.uniform(E('WT0', 0.005), E('WT1', 0.013), NCL)      # 가닥 반폭
 amp = rng.normal(0, 0.012, NCL); ph = rng.uniform(0, 6.28, NCL)   # 살짝 휘는 정도
 yendw = Y_END + np.abs(rng.normal(0, E('LVAR', 0.07), NCL)) + 0.05 * cen
+# 양옆 가닥(2026-12-05 사용자: "머리카락이 양옆으로 늘어져서 이마 양쪽을 가린다"): 가운데만 비치고, 옆으로 갈수록 굵고(빈틈 없이) 길게, 바깥쪽으로 비스듬히 흘러 옆머리와 이어진다
+sidef = np.clip((np.abs(cs) - E('SIDE_X', 0.2)) / (XW - E('SIDE_X', 0.2)), 0, 1)
+wt = wt * (1 + E('SIDE_D', 0) * sidef ** 1.5); yendw = yendw - E('SIDE_L', 0) * np.clip((np.abs(cs) - E('SIDE_LX', 0.3)) / (XW - E('SIDE_LX', 0.3)), 0, 1) ** 1.5; dxs = dxs + cs * E('FAN', 0) * (0.3 + sidef)
 def pattern_wisp(x, y):
     a = np.zeros_like(x)
     for i in range(NCL):
