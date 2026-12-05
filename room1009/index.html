@@ -412,6 +412,8 @@ const ELEG=[null,
  {ms:2600,toe:8,lag:1,sk:8,hand:'hipL'},                   // 3 한 손 허리, 고개는 끝까지 정면을 보다 휙
  {ms:2700,toe:8,sk:16,hand:'hairR'},                      // 4 머리를 쓸어 넘기며 S자로
  {ms:2500,toe:7,arm:10,sk:6,ez:E.out,end:1}];              // 5 부드럽게 돌고 한 발 끝을 앞으로 뻗어 멈춤
+const ELEG_HALF={ms:1300,sk:6,arm:5};   // 반 바퀴용(두 걸음)
+const elegOpt=()=>ELEG[+((location.search.match(/[?&]elg=(\d+)/)||[])[1]||0)]||ELEG[1+Math.floor(Math.random()*5)];
 async function turnElegant(from,to,o){if(!K.g)return;const dir=Math.sign(to-from)||1,ez=o.ez||E.io,TAU=to-from,DG2=180/Math.PI,st={u:0};
  // 발은 모은 채 제자리에서 잔걸음(n번): 딛은 발은 바닥에 두고 다른 발만 뒤꿈치를 들어 따라옴. 몸은 좌우로 흔들지 않음. 마지막 한 걸음은 발만 모음
  const n=o.n||Math.max(1,Math.round(4*Math.abs(TAU)/(2*Math.PI))),N=n+1,f0=dir>0?'l':'r',kn=o.kn==null?13:o.kn,ht=o.ht==null?4:o.ht,pv=1-(o.piv==null?.4:o.piv);   // piv: 딛은 발도 앞꿈치로 조금 따라 돎(큰 걸음에서 다리가 너무 비틀리지 않게)
@@ -450,12 +452,12 @@ async function spin(idx,bufP){   // "어때?" 하고 한 바퀴 돌며 옷과 �
  const r0=K.g?K.g.rotation.y:0,q=location.search,TAU=2*Math.PI;
  const half=/[?&]half/.test(q)?true:/[?&]full/.test(q)||/[?&]pivot/.test(q)?false:Math.random()<0.5;   // 반은 한 바퀴, 반은 반 바퀴 돌고 어깨 너머로 돌아봄
  const pivot=/[?&]pivot/.test(q)?true:/[?&]full/.test(q)?false:Math.random()<0.4;   // 한 바퀴는 걸음으로 또는 한 발 축으로
- if(K.g&&!half){if(pivot)await turnPivot(r0,1900);else await turnWalk(r0,r0+TAU,3000,0,stepOpt());
+ if(K.g&&!half){if(pivot)await turnPivot(r0,1900);else await turnElegant(r0,r0+TAU,elegOpt());   // 다리 모으고 네 걸음, 5종 중 무작위(2026-12-05 사용자 승인)
   const [L,H]=popPose();fin(L,500);fin(H,600);await settle(r0+TAU,.09,600);await wait(1300);await Promise.all([fout(L,500),fout(H,500)])}
  if(K.g&&half){const R=135*Math.PI/180;
-  await turnWalk(r0,r0+R,1600,4,stepOpt());const H=hold('hipL'),L=lay({pose:(P,w)=>mixP(P,{dx:-.05,hipRoll:-8,kneeR:14,kneeL:0},w)});
+  await turnElegant(r0,r0+R,ELEG_HALF);const H=hold('hipL'),L=lay({pose:(P,w)=>mixP(P,{dx:-.05,hipRoll:-8,kneeR:14,kneeL:0},w)});
   fin(H,600);fin(L,600);await anim(650,E.io,t=>K.hy=HY*t);await wait(1500);await anim(450,E.io,t=>K.hy=HY*(1-t));
-  await Promise.all([fout(H,450),fout(L,450)]);await turnWalk(r0+R,r0,1500,4,stepOpt());K.hy=0}
+  await Promise.all([fout(H,450),fout(L,450)]);await turnElegant(r0+R,r0,ELEG_HALF);K.hy=0}
  if(K.g){K.g.rotation.y=r0;K.g.position.y=K.g.userData.y0}
  sub.classList.remove('on');await wait(900);
  await anim(1100,E.io,t=>camTo(MID,NEAR,t));await wait(300)}
