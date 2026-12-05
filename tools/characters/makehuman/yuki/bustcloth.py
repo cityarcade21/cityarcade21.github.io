@@ -84,13 +84,19 @@ def samp(G, ss_, yy):
     u = np.clip((ss_ - gs[0]) / h, 0, NS - 1.001); t = np.clip((yy - gy[0]) / h, 0, NY - 1.001); i, j = u.astype(int), t.astype(int); a, b_ = u - i, t - j
     return G[j, i] * (1 - a) * (1 - b_) + G[j, i + 1] * a * (1 - b_) + G[j + 1, i] * (1 - a) * b_ + G[j + 1, i + 1] * a * b_
 th2 = s / EA; R = np.hypot(EA * np.sin(th2), EB * np.cos(th2))
+# 봉우리를 올리는 방향(2026-12-05 50차): FWD 0이면 몸통 둘레의 바깥 방향 그대로(48차), 1이면 똑바로 앞(+z). 사이 값은 바깥 방향의 각을 (1-FWD)배로 앞쪽으로 기울인다.
+# 바깥 방향 그대로면 가슴 바깥쪽 절반이 옆(+x)으로 밀려 정면에서 몸통 옆선 밖으로 나온다. 앞으로 기울이면 둥근 꼴·앞으로 나온 정도는 그대로이고 옆으로 나온 양만 준다
+FWD = E('FWD', 0); psi = np.arctan2(EA * np.sin(th2), EB * np.cos(th2)) * (1 - FWD); dx, dz = np.sin(psi), np.cos(psi)
+def place(o):
+    rb = rho * (1 - w) + samp(Bs, s, y) * w; oo = samp(o, s, y) * w
+    return EA * rb * np.sin(th2) + oo * dx, ZC + EB * rb * np.cos(th2) + oo * dz
 ZA = E('ZAPEX', 1.77)   # 꼭대기 앞뒤 자리(지금 확정 모델과 같게). 몸통 면이 평평한 판보다 깊어서 H를 그대로 쓰면 작아진다 → 꼭대기가 ZA에 오도록 높이를 맞춘다(0이면 H 그대로)
 for _ in range(3 if ZA else 1):
-    o = cloth(H * g1); rn = samp(Bs, s, y) + samp(o, s, y) / R; rf = rho * (1 - w) + rn * w; zz = ZC + EB * rf * np.cos(th2)
-    if ZA: k_ = w > 0.5; j_ = np.argmax(np.where(k_, zz, -9)); zb = ZC + EB * samp(Bs, s[j_:j_ + 1], y[j_:j_ + 1])[0] * np.cos(th2[j_]); H = H * (ZA - zb) / max(1e-6, zz[j_] - zb)
-o = cloth(H * g1); rn = samp(Bs, s, y) + samp(o, s, y) / R; rf = rho * (1 - w) + rn * w
+    o = cloth(H * g1); xx, zz = place(o)
+    if ZA: k_ = w > 0.5; j_ = np.argmax(np.where(k_, zz, -9)); zb = place(o * 0)[1][j_]; H = H * (ZA - zb) / max(1e-6, zz[j_] - zb)
+o = cloth(H * g1); xx, zz = place(o)
 if os.environ.get('DBG'): np.savez(os.environ['DBG'], gs=gs, gy=gy, Bs=Bs, Bf=Bf, g=H * g1, o=o, known=known)
-P[:, 0] = EA * rf * np.sin(th2); P[:, 2] = ZC + EB * rf * np.cos(th2); P[:, 1] = y
+P[:, 0] = xx; P[:, 2] = zz; P[:, 1] = y
 P = P[rep]; m['pos'] = P.tolist(); m.pop('n', None)
 print('bustcloth: H %.3f' % H, 'TENT', TENT, 'TENTD', TENTD, 'apex z %.2f' % P[w > 0.5][:, 2].max(), 'moved pts', int((w > 0.01).sum()))
 json.dump(M, open(sys.argv[2], 'w'), separators=(',', ':'))

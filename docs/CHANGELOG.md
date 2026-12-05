@@ -321,3 +321,4 @@
 - (2026-12-05) 유키 앞머리·옆머리 사이 턱진 선 없애기 시안: SEAM=1 (yuki/bangseam.py, 기본 끔). 전후 사진 docs/mockups/yuki/seam/, 설명 HANDOFF_YUKI.md
 - (2026-12-05) 유키 48차 시안: 가슴을 몸 위에 당겨 씌운 천으로 다시 계산(yuki/bustcloth.py, teenorm.py). 시안 docs/mockups/yuki_ref48.html, 모델에는 안 넣음
 - 유키 49차 시안: 48차 1번에서 옆으로 튀어나온 가슴 줄이기 후보 2개(yuki_ref49)
+- 유키 50차 시안: 가슴 솟는 방향을 앞쪽으로 기울여 옆으로 나온 양만 줄이기(bustcloth.py FWD, yuki_ref50). 모델에는 안 넣음
