@@ -190,8 +190,14 @@ async function loadKay(){
   const hd=new Uint8Array(bodyIdx.length/3);for(let i=0;i<S.hide.length;i+=2)hd.fill(1,S.hide[i],S.hide[i]+S.hide[i+1]);
   const ix=[];for(let f=0;f<hd.length;f++)if(!hd[f])ix.push(bodyIdx[3*f],bodyIdx[3*f+1],bodyIdx[3*f+2]);bodyG.setIndex(ix);
   for(const me of worn){g2.remove(me);me.material.dispose();me.geometry.dispose()}worn=nw;wornId=o.id};
- K.nextOutfit=()=>{const q=(location.search.match(/[?&]outfit=([\w-]+)/)||[])[1];if(q)return q;const c=OL.filter(x=>x.id!=wornId);return c.length?c[Math.floor(Math.random()*c.length)].id:wornId};
- await K.wear(OL[Math.floor(Math.random()*OL.length)].id);
+ // 옷 규칙(2026-12-05 사용자): 들어올 때 차려입은 옷 한 벌(밤 11시~새벽 5시엔 처음부터 편한 옷), 문을 3~4번째 열 때 한 번만 편한 옷으로 갈아입고 그 뒤로는 그대로
+ const COMFY=new Set(['pajama_01','hoodie_01','tee_01','robe_01']),isComfy=id=>{const o=OL.find(x=>x.id==id);return o&&(o.comfy!=null?o.comfy:COMFY.has(id))};
+ const qO=(location.search.match(/[?&]outfit=([\w-]+)/)||[])[1],anyOf=a=>a[Math.floor(Math.random()*a.length)].id;
+ const hr=new Date().getHours(),late=hr>=23||hr<5;let opens=0,changed=false;const changeAt=3+(Math.random()<.5?1:0);
+ K.nextOutfit=()=>{K.justChanged=false;if(qO)return qO;opens++;
+  if(!changed&&opens>=changeAt&&!isComfy(wornId)){const c=OL.filter(x=>isComfy(x.id));if(c.length){changed=true;K.justChanged=true;return anyOf(c)}}
+  return wornId};
+ {const pool=OL.filter(x=>!!isComfy(x.id)==late);await K.wear(qO||anyOf(pool.length?pool:OL))}
  // 자세 (사진 찍는 도구의 setPose와 같은 방식)
  const D2R=Math.PI/180,V=(x,y,z)=>new T.Vector3(x,y,z),qa=(ax,deg)=>new T.Quaternion().setFromAxisAngle(ax.clone().normalize(),deg*D2R);
  const X=V(1,0,0),Y=V(0,1,0),Z=V(0,0,1);const bd=n=>M.bones.find(x=>x.name===n);
@@ -290,7 +296,8 @@ const NOANS={pretend:[["The light under the door just went out.","Was that a gig
  away:[["The lights are off.","A little card hangs on the handle: \u201cOut for a bit. K\u201d"],["Nobody's home.","Only the moon at the end of the hall."],["Your knock echoes down the empty hall.","She's really out tonight."]]};
 LINES.spin=SPIN;
 const W8=[['word',.45],['spin',.15],['snap',.20],['silent',.15],['come',.05]];
-const roll=()=>{if(/[?&]spin/.test(location.search))return 'spin';let x=Math.random();for(const [k,w] of W8){if((x-=w)<0)return k}return 'word'};
+const roll=()=>{if(/[?&]spin/.test(location.search))return 'spin';if(K.justChanged&&Math.random()<.5)return 'spin';   // 막 갈아입었으면 반은 보여 줌
+let x=Math.random();for(const [k,w] of W8){if((x-=w)<0)return k}return 'word'};
 const buf=async(url)=>{const a=ac();if(!a)return null;try{const r=await fetch(url);return await a.decodeAudioData(await r.arrayBuffer())}catch(e){return null}};
 const playBuf=b=>{const a=ac();if(!a||!b)return;const s=a.createBufferSource();s.buffer=b;const g=a.createGain();g.gain.value=1;s.connect(g).connect(a.destination);s.start()};
 const slam=()=>{const a=ac();if(!a)return;const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(40,t+.25);
@@ -385,7 +392,8 @@ btn.onclick=async()=>{
   await cooldown(away?15:10);busy=false;return}
  LS.set('fails',0);LS.set('visits',visits+1);
  const wearP=(K.ok&&K.wear)?K.wear(K.nextOutfit()):null;
- const kind=roll(),idx=kind=='silent'?0:LINES[kind].indexOf(pick(kind,LINES[kind])),bufP=kind=='silent'?null:buf('voice/'+kind+'_'+idx+'.mp3');
+ const kind=roll(),pk=()=>{let t=pick(kind,LINES[kind]);for(let n=0;kind=='spin'&&/New dress/.test(t)&&n<4;n++)t=pick(kind,LINES[kind]);return t},   // 새 드레스 자랑은 안 맞으니 뺌
+ idx=kind=='silent'?0:LINES[kind].indexOf(pk()),bufP=kind=='silent'?null:buf('voice/'+kind+'_'+idx+'.mp3');
  // 문 열기
  await kayReady;if(K.ok&&K.wear){try{await wearP}catch(e){}}const use3d=K.ok;if(use3d)$('kcv').style.opacity=1;else $('kimg').style.opacity=1;
  await openDoor();
