@@ -1,0 +1,35 @@
+# 인수인계: 유키 (케이를 복제한 두 번째 MakeHuman 인물)
+
+유키 작업을 이어 갈 때만 읽는 문서입니다. 브랜치 `claude/yuki`(케이 영상 브랜치에서 갈라짐, main과 합치면 index.html·HANDOFF에서 충돌 → 합치지 않음). 케이 파일(preview_v2, game, room1009 등)은 건드리지 않는다.
+
+## 사용자가 고른 모습 (2026-12-05)
+
+- 참고 사진 6장(사용자가 보낸 AI 사진, 저장소에는 없음) 쪽으로 "전부 다 하기": 얼굴형은 케이와 다르게, 동양 얼굴형 + 둥근 동안형(지금 20%), 눈꼬리 살짝 내림, 눈 조금 크게
+- 머리: 짙은 갈색 단발(끝이 안으로 말림, 자료 1689 Curled Under Bob with Bangs, CC0, MargaretToigo), 가는 시스루 앞머리(가운데 살짝 가름, 눈썹 아래까지)
+- 피부는 케이 것(skin_r18.jpg) 그대로, 눈은 갈색(brown_eye.png), 눈썹은 케이 눈썹을 연하게(brow_y.png)
+- 키 약 158cm(SC 0.874), 허리 가늘게, 가슴·엉덩이 케이보다 조금 크게(size.py BUST 1.1 BUTT 1.12)
+- 옷: 케이와 같은 흰 티 + 핑크 반바지 + 흰 운동화. 다른 옷(남색 니트 + 줄무늬 스카프, 하늘색 셔츠 + 흰 치마)은 나중에
+- 용도: 사진용 + 게임용 가벼운 모델 둘 다(아직 안 만듦)
+
+## 파일 (`tools/characters/makehuman/yuki/`)
+
+- `make_yuki.sh <작업폴더>`: 원재료(약 330MB) 받기부터 조립까지. 결과 `<작업폴더>/out/h0.json`(앞머리 전 단계)
+- `make_cfg.py`: 케이 설정(hero_v2.json)에서 유키 설정 만들기. 얼굴 후보 A(둥근 동안)·B(동양형)·C(고양이상)·D(지금 쓰는 것). 환경 변수 ONLY, HAIR, CURVY, AMIX, EYE_ADD
+- `pipe.sh`: 케이 pipe7.sh에서 MPFB 경로만 환경 변수로 바꾼 것
+- `hairtex_y.py`: 머리 그림 색(HAIR_COL=brown/black)
+- `bangs_carve.py`(Fable 세션이 만듦): 원래 앞머리를 늘리고 그림 투명도를 가닥 모양으로 파서 시스루뱅. 지금 쓰는 것. `bangs_new.py`(띠 붙이기)·`bangs_thin.py`는 실패작
+- `hairsmooth.py`: 옆머리 꺾임 고르기 시도, 실패(시안에 안 씀)
+- `look.js`: 사진 찍을 때 머리 윤기 줄이기(`EXTRA=../yuki/look.js`로 gallery/run.py에 넣음. enh.js의 `window.HAIR_ROUGH`, 케이 기본값 0.38은 그대로)
+- `draft/yuki_d2.json` + 그림: 지금 얼굴판(앞머리 전). 앞머리: `python3 bangs_carve.py draft/yuki_d2.json draft/p.json`
+- 찍기(저장소 루트): `EXTRA=../yuki/look.js VW=360 VH=540 MHDIR=<폴더> MODEL=p.json python3 tools/characters/makehuman/gallery/run.py <shots.json> <접두어>`. 얼굴 정면 컷 `"o":{"d":1.1,"ty":1.42}`, 전신 `"o":{"d":4.6,"ty":0.8}`
+
+## 시안 (`docs/mockups/`)
+
+- `yuki_faces.html/png`(1차, 검은 일자 단발, 얼굴 3종) → `yuki_ref.html`(2차, 참고 사진 쪽) → `yuki_ref3`(새 앞머리) → `yuki_ref4`(지금: 얼굴 덜 통통, 눈 크게, 윤기 줄임)
+
+## 남은 일
+
+- 옆머리가 정면에서 광대~볼 높이에서 바깥으로 꺾임: 2026-12-05 "어려운 일 (Fable)" 세션(session_01CejgdB86T2KXDgCHVWbT49)에 넘김(커밋 c35febd 기준). 결과 커밋이 오면 시안 다시 찍기
+- 사용자 답 기다리는 질문: 4차 시안 괜찮은지(1 확정 후 사진용·게임용 모델 / 2 얼굴 더 / 3 옆머리 보고 정하기)
+- 확정 뒤: 케이 순서(HANDOFF_KAY.md 맨 위 기록)대로 decimate.py → textures_game.py로 게임용 가벼운 모델. 케이 전용(mole.py 점, earrings.py 귀걸이, beanie.py 이마, hairframe.py)은 유키에 쓰지 않음(물어보고 결정)
+- 영상은 사용자가 말할 때까지 만들지 않는다

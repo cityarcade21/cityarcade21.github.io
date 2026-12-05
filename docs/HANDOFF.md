@@ -24,6 +24,7 @@
 - `docs/tools.md`: tools 폴더 스크립트 주의 사항
 - `docs/STATS.md`: 플레이어 데이터(처음 시작할 때 닉네임 필수·국가·연령대 선택, 플레이 기록)를 구글 시트에 쌓고 관리자 페이지(/admin/)에서 본다. `stats-config.js`, `admin/`, `tools/stats/Code.gs`. 많아지면 파이어베이스로 옮김(2026-12-03~04 사용자 승인)
 - `docs/casino.md`: 카지노(/casino/, 블랙잭. 3D로 걸어 다님, 돈은 시티 아케이드와 따로, 2026-12-04)
+- `docs/HANDOFF_YUKI.md`: 유키(케이를 복제한 두 번째 MakeHuman 인물, 브랜치 claude/yuki). 유키 작업 때만 읽기
 - `docs/CHANGELOG.md`: 개선 기록. 읽지 말고 맨 아래에 한 줄만 이어 적는다
 
 ## 파일 구성
