@@ -120,6 +120,22 @@
   }
  },
  {
+  "id": "cocktail_10",
+  "shape": "cocktail",
+  "name": "칵테일 드레스(네이비 줄무늬)",
+  "tex": {
+   "cocktail": "cocktail_10.jpg"
+  }
+ },
+ {
+  "id": "cocktail_11",
+  "shape": "cocktail",
+  "name": "칵테일 드레스(아이보리 줄무늬)",
+  "tex": {
+   "cocktail": "cocktail_11.jpg"
+  }
+ },
+ {
   "id": "tee_01",
   "shape": "tee",
   "name": "지금 옷(흰 티+분홍 반바지)",
