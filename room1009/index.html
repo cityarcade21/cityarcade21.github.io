@@ -25,22 +25,22 @@ html,body{height:100%;background:#0e1420;overflow:hidden;font-family:-apple-syst
 #frame{position:absolute;left:38px;right:38px;top:96px;height:600px;background:#1d2f4a;box-shadow:0 10px 30px rgba(0,0,0,.25),inset 0 0 0 6px #24395a;perspective:1000px}
 #inside{position:absolute;left:22px;right:22px;top:22px;bottom:0;background:radial-gradient(ellipse at 50% 35%,#6a4048,#2a1a20 75%)}
 #doorL{position:absolute;left:60px;top:118px;width:270px;height:578px;perspective:717px;transform-origin:135px 304px}
-#door{position:absolute;inset:0;background:linear-gradient(90deg,#f4f1ec,#fbf9f6 50%,#efebe5);box-shadow:inset 0 0 0 1px #ddd6cc;transform-origin:0 50%;backface-visibility:visible;transform-style:preserve-3d}
-.dedge{position:absolute;left:100%;top:0;bottom:0;width:14px;background:linear-gradient(90deg,#d6cec2,#c4baac);transform-origin:0 50%;transform:rotateY(90deg)}
+#door{position:absolute;inset:0;background:linear-gradient(90deg,#3b2418,#4a2e1f 50%,#36211a);box-shadow:inset 0 0 0 1px #2a180f;transform-origin:0 50%;backface-visibility:visible;transform-style:preserve-3d}
+.dedge{position:absolute;left:100%;top:0;bottom:0;width:14px;background:linear-gradient(90deg,#2f1d13,#24150d);transform-origin:0 50%;transform:rotateY(90deg)}
 #dsh{position:absolute;inset:0;background:linear-gradient(90deg,rgba(40,30,20,.15),rgba(20,15,10,.6));opacity:0;pointer-events:none}
 #spill{position:absolute;left:30px;right:30px;top:694px;height:150px;background:radial-gradient(ellipse at 50% 0,rgba(255,196,130,.75),rgba(255,180,110,.25) 45%,transparent 70%);opacity:0;pointer-events:none}
 #door.shake{animation:sh .12s 3}
 @keyframes sh{25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}
-.pnl{position:absolute;left:24px;right:24px;border:3px solid #ddd5ca;box-shadow:inset 0 0 0 2px #fff,0 1px 0 #fff;background:
- linear-gradient(to top right,transparent 49.6%,rgba(0,0,0,.05) 50%,transparent 50.4%),linear-gradient(to top left,transparent 49.6%,rgba(0,0,0,.05) 50%,transparent 50.4%),linear-gradient(160deg,#fbfaf7,#ece7e0)}
+.pnl{position:absolute;left:24px;right:24px;border:3px solid #2e1b11;box-shadow:inset 0 0 0 2px rgba(255,220,180,.10),0 1px 0 rgba(255,220,180,.08);background:
+ linear-gradient(to top right,transparent 49.6%,rgba(0,0,0,.18) 50%,transparent 50.4%),linear-gradient(to top left,transparent 49.6%,rgba(0,0,0,.18) 50%,transparent 50.4%),linear-gradient(160deg,#4e3122,#3a2418)}
 .pnl.a{top:26px;height:250px}.pnl.b{top:300px;bottom:26px}
 .viewer{position:absolute;left:50%;top:150px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:radial-gradient(#222 40%,#c9a35a 45%)}
 .knocker{position:absolute;left:50%;top:205px;margin-left:-16px;width:32px;height:40px;border:4px solid #c49a45;border-radius:50% 50% 45% 45%;border-top-width:6px;transform-origin:50% 0}
 .lever{position:absolute;right:20px;top:300px;transform-origin:calc(100% - 6px) 50%;width:58px;height:12px;border-radius:6px;background:linear-gradient(#f2d68e,#b98a35);box-shadow:0 2px 3px rgba(0,0,0,.25)}
-.num{position:absolute;left:0;right:0;top:345px;text-align:center;font:italic 600 24px/27px Georgia,serif;color:#c09445;text-shadow:0 1px 0 #fff,0 -1px 1px rgba(80,50,10,.4)}
+.num{position:absolute;left:0;right:0;top:345px;text-align:center;font:italic 600 24px/27px Georgia,serif;color:#c09445;text-shadow:0 1px 1px rgba(0,0,0,.7)}
 .rose{position:absolute;right:14px;top:292px;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fbe7ae,#b98a35)}
-#light{position:absolute;left:22px;right:22px;bottom:-4px;height:4px;background:#ffe2a8;box-shadow:0 0 18px 6px rgba(255,210,140,.7);transition:all .4s}
-#corr.dark #light{background:#776a5c;box-shadow:none}
+#light{position:absolute;left:10px;right:10px;bottom:-3px;height:3px;background:#ffd890;box-shadow:0 2px 10px 3px rgba(255,200,110,.95),0 10px 30px 10px rgba(255,180,90,.55);transition:all .25s}
+#corr.dark #light,#light.off{background:#2a2018;box-shadow:none}
 .plate{position:absolute;right:4px;top:330px;width:30px;height:74px;border-radius:15px;background:linear-gradient(#f5efe6,#dcd2c3);box-shadow:0 2px 6px rgba(0,0,0,.2);display:flex;flex-direction:column;align-items:center;padding-top:8px;gap:8px}
 .plate b{font:700 10px Georgia,serif;color:#1d2f4a;letter-spacing:-.3px}
 .plate i{width:8px;height:8px;border-radius:50%;background:#7fd3ff;box-shadow:0 0 6px #7fd3ff;transition:all .4s}
@@ -60,15 +60,16 @@ html,body{height:100%;background:#0e1420;overflow:hidden;font-family:-apple-syst
 .edge{position:absolute;top:0;bottom:0;width:16px;background:#1d2f4a;box-shadow:0 0 0 1px #24395a}
 .edge.l{left:0}.edge.r{right:0}
 /* 단추·안내 */
-#btn{position:absolute;left:50%;transform:translateX(-50%);bottom:40px;width:290px;padding:17px;border-radius:40px;background:rgba(20,30,50,.82);border:1.5px solid #d8b56a;
- color:#f5dfa8;font-size:17px;font-weight:700;text-align:center;letter-spacing:4px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);box-shadow:0 8px 24px rgba(0,0,0,.35);font-family:inherit;cursor:pointer;transition:opacity .3s}
+#btn{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(26px + env(safe-area-inset-bottom,0px));width:290px;padding:17px;border-radius:40px;background:rgba(20,30,50,.82);border:1.5px solid #d8b56a;
+ color:#f5dfa8;font-size:17px;font-weight:700;text-align:center;letter-spacing:4px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);box-shadow:0 8px 24px rgba(0,0,0,.35);font-family:inherit;pointer-events:none;transition:opacity .3s}
 #btn:active{transform:translateX(-50%) scale(.97)}
 #btn.dim{color:#b9a98a;border-color:#6d6150;font-weight:400;letter-spacing:1px;font-size:15px;pointer-events:none}
 #btn.hide,#hint.hide{opacity:0;pointer-events:none}
 #hint{display:none}
+#btn{display:none!important}   /* 2026-12-05 사용자: 아래 안내 글·표시 없앰(글자는 시험 도구가 상태를 읽는 데만 씀) */
 #msg{position:absolute;left:24px;right:24px;bottom:112px;padding:14px;border-radius:18px;background:rgba(20,30,50,.85);text-align:center;color:#f1e6cf;font-size:15px;line-height:1.6;opacity:0;transition:opacity .5s;pointer-events:none}
 #msg small{display:block;color:#b9ab90;font-size:12.5px}
-#sub{position:absolute;left:0;right:0;bottom:0;padding:70px 28px 92px;background:linear-gradient(transparent,rgba(14,8,14,.55) 35%,rgba(14,8,14,.85));text-align:center;font:italic 500 23px/1.4 "Didot","Bodoni 72",Georgia,serif;color:#fff8ec;text-shadow:0 2px 12px rgba(0,0,0,.9),0 0 3px rgba(0,0,0,.8);opacity:0;transform:translateY(8px);transition:opacity .5s,transform .5s;z-index:5;pointer-events:none}
+#sub{position:absolute;left:0;right:0;bottom:0;padding:70px 28px 162px;background:linear-gradient(transparent,rgba(14,8,14,.55) 35%,rgba(14,8,14,.85));text-align:center;font:italic 500 23px/1.4 "Didot","Bodoni 72",Georgia,serif;color:#fff8ec;text-shadow:0 2px 12px rgba(0,0,0,.9),0 0 3px rgba(0,0,0,.8);opacity:0;transform:translateY(8px);transition:opacity .5s,transform .5s;z-index:5;pointer-events:none}
 #sub.on{opacity:1;transform:none}
 #tbc{position:absolute;inset:0;background:#000;color:#d8b56a;display:flex;align-items:center;justify-content:center;font:italic 400 22px Georgia,serif;letter-spacing:3px;opacity:0;pointer-events:none;transition:opacity 1.2s;z-index:7}
 #tbc.on{opacity:1}
@@ -104,11 +105,12 @@ html,body{height:100%;background:#0e1420;overflow:hidden;font-family:-apple-syst
 #visit{position:absolute;left:50%;bottom:120px;width:230px;margin-left:-115px;padding:17px;border:1.5px solid #d8b56a;color:#f5dfa8;text-align:center;letter-spacing:8px;font-size:17px;font-weight:600;
  background:rgba(216,181,106,.08);font-family:inherit;cursor:pointer}
 #visit:active{background:rgba(216,181,106,.25)}
+#title .hintx{position:absolute;left:0;right:0;bottom:196px;text-align:center;color:#c9bfa8;font:italic 15px "Didot","Bodoni 72",Georgia,serif;letter-spacing:1px}   /* 노크 안내(2026-12-05 사용자 시안 2) */
 #title .note{position:absolute;bottom:72px;left:0;right:0;text-align:center;color:#7d8aa3;font-size:11px;letter-spacing:2px}
 </style></head><body>
 <div id="wrap"><div id="ph">
  <div id="title"><div class="deco"></div><div class="fan"></div><div class="fl">THE 10TH FLOOR</div><h1>Room 1009</h1><div class="tag">Someone's always awake here.</div>
-  <div class="card"><b>GRAND HOTEL</b><s></s><i>1009</i></div><button id="visit">VISIT</button><div class="note">BEST WITH SOUND ON</div></div>
+  <div class="card"><b>GRAND HOTEL</b><s></s><i>1009</i></div><div class="hintx">Tap the door twice to knock.</div><button id="visit">VISIT</button><div class="note">BEST WITH SOUND ON</div></div>
  <div id="kscene"><img id="kimg" src="kay.jpg" alt=""><canvas id="kcv"></canvas><div class="kglow"></div></div>
  <div id="doorL"><div id="door"><div class="pnl a"></div><div class="pnl b"></div><div class="viewer"></div><div class="knocker" id="kn"></div><div class="num">1009</div><div class="rose"></div><div class="lever"></div><div class="dedge"></div><div id="light"></div><div id="dsh"></div></div></div>
  <div id="corr">
@@ -123,7 +125,7 @@ html,body{height:100%;background:#0e1420;overflow:hidden;font-family:-apple-syst
   <div id="shh"></div>
  </div>
  <div id="msg"></div>
- <button id="btn">KNOCK · KNOCK</button>
+ <div id="btn">TAP THE DOOR</div>
  <div id="hint">문을 두드려 보세요</div>
  <div id="sub"></div>
  <div id="tbc">To be continued…</div>
@@ -201,6 +203,11 @@ async function loadKay(){
   const nw=[];for(const m of S.meshes)nw.push(...await build(m,(o.tex||{})[m.name]));
   const hd=new Uint8Array(bodyIdx.length/3);for(let i=0;i<S.hide.length;i+=2)hd.fill(1,S.hide[i],S.hide[i]+S.hide[i+1]);
   const ix=[];for(let f=0;f<hd.length;f++)if(!hd[f])ix.push(bodyIdx[3*f],bodyIdx[3*f+1],bodyIdx[3*f+2]);bodyG.setIndex(ix);
+  // 옷마다 몸 모양(morph: [점 번호, dx,dy,dz, nx,ny,nz]×n, bind 자세 기준). 늘 원래 몸에서 다시 시작
+  {const P=bodyG.attributes.position,N=bodyG.attributes.normal;if(!bodyG.userData.p0){bodyG.userData.p0=P.array.slice();bodyG.userData.n0=N.array.slice()}
+   P.array.set(bodyG.userData.p0);N.array.set(bodyG.userData.n0);const mo=S.morph||[];
+   for(let k=0;k+6<mo.length;k+=7){const i=3*mo[k];P.array[i]+=mo[k+1];P.array[i+1]+=mo[k+2];P.array[i+2]+=mo[k+3];N.array[i]=mo[k+4];N.array[i+1]=mo[k+5];N.array[i+2]=mo[k+6]}
+   P.needsUpdate=N.needsUpdate=true;bodyG.computeBoundingSphere()}
   for(const me of worn){g2.remove(me);me.material.dispose();me.geometry.dispose()}worn=nw;wornId=o.id};
  // 옷 규칙(2026-12-05 사용자): 들어올 때 차려입은 옷 한 벌(밤 11시~새벽 5시엔 처음부터 편한 옷), 문을 3~4번째 열 때 한 번만 편한 옷으로 갈아입고 그 뒤로는 그대로
  const COMFY=new Set(['pajama_01','hoodie_01','tee_01','robe_01']),isComfy=id=>{const o=OL.find(x=>x.id==id);return o&&(o.comfy!=null?o.comfy:COMFY.has(id))};
@@ -245,17 +252,17 @@ async function loadKay(){
   const DW=P(270,300).x,DTOP=P(135,0).y,PX=DW/270;K.jamb={l:HX,r:HX+DW,z:ZD};
   // 앞면 그림: CSS 문과 같은 색·판·문구멍·노커·손잡이 받침(손잡이 막대는 따로 움직여야 해서 따로)
   const [cw,chh]=[1024,2048],dc=document.createElement('canvas');dc.width=cw;dc.height=chh;const x=dc.getContext('2d');x.scale(cw/270,chh/VB);
-  let g=x.createLinearGradient(0,0,270,0);g.addColorStop(0,'#f4f1ec');g.addColorStop(.5,'#fbf9f6');g.addColorStop(1,'#efebe5');x.fillStyle=g;x.fillRect(0,0,270,VB);
-  x.fillStyle='#ddd6cc';x.fillRect(0,0,270,1);x.fillRect(0,0,1,578);x.fillRect(269,0,1,578);
-  for(const [py,phh] of [[26,250],[300,252]]){const px=24,pw=222;x.fillStyle='#fff';x.fillRect(px,py+phh,pw,1);x.fillStyle='#ddd5ca';x.fillRect(px,py,pw,phh);
-   const a=160*D2R,dx=Math.sin(a),dy=-Math.cos(a),L=(Math.abs(pw*dx)+Math.abs(phh*dy))/2,cx=px+pw/2,cy=py+phh/2;g=x.createLinearGradient(cx-dx*L,cy-dy*L,cx+dx*L,cy+dy*L);g.addColorStop(0,'#fbfaf7');g.addColorStop(1,'#ece7e0');
-   x.fillStyle=g;x.fillRect(px+3,py+3,pw-6,phh-6);x.strokeStyle='rgba(0,0,0,.05)';x.lineWidth=1.6;x.beginPath();x.moveTo(px+3,py+3);x.lineTo(px+pw-3,py+phh-3);x.moveTo(px+pw-3,py+3);x.lineTo(px+3,py+phh-3);x.stroke();
-   x.strokeStyle='#fff';x.lineWidth=2;x.strokeRect(px+4,py+4,pw-8,phh-8)}
+  let g=x.createLinearGradient(0,0,270,0);g.addColorStop(0,'#3b2418');g.addColorStop(.5,'#4a2e1f');g.addColorStop(1,'#36211a');x.fillStyle=g;x.fillRect(0,0,270,VB);
+  x.fillStyle='#2a180f';x.fillRect(0,0,270,1);x.fillRect(0,0,1,578);x.fillRect(269,0,1,578);
+  for(const [py,phh] of [[26,250],[300,252]]){const px=24,pw=222;x.fillStyle='rgba(255,220,180,.08)';x.fillRect(px,py+phh,pw,1);x.fillStyle='#2e1b11';x.fillRect(px,py,pw,phh);
+   const a=160*D2R,dx=Math.sin(a),dy=-Math.cos(a),L=(Math.abs(pw*dx)+Math.abs(phh*dy))/2,cx=px+pw/2,cy=py+phh/2;g=x.createLinearGradient(cx-dx*L,cy-dy*L,cx+dx*L,cy+dy*L);g.addColorStop(0,'#4e3122');g.addColorStop(1,'#3a2418');
+   x.fillStyle=g;x.fillRect(px+3,py+3,pw-6,phh-6);x.strokeStyle='rgba(0,0,0,.18)';x.lineWidth=1.6;x.beginPath();x.moveTo(px+3,py+3);x.lineTo(px+pw-3,py+phh-3);x.moveTo(px+pw-3,py+3);x.lineTo(px+3,py+phh-3);x.stroke();
+   x.strokeStyle='rgba(255,220,180,.10)';x.lineWidth=2;x.strokeRect(px+4,py+4,pw-8,phh-8)}
   x.fillStyle='#c9a35a';x.beginPath();x.arc(135,156,6,0,7);x.fill();x.fillStyle='#222';x.beginPath();x.arc(135,156,3.6,0,7);x.fill();
   x.fillStyle='#c49a45';x.beginPath();x.ellipse(135,225,16,20,0,0,7);x.ellipse(135,226,12,15,0,0,7);x.fill('evenodd');
   g=x.createRadialGradient(240.4,300.4,0,240.4,300.4,22);g.addColorStop(0,'#fbe7ae');g.addColorStop(1,'#b98a35');x.fillStyle=g;x.beginPath();x.arc(244,304,12,0,7);x.fill();
-  x.font='italic 600 24px Georgia,serif';x.textAlign='center';x.textBaseline='alphabetic';x.save();x.shadowColor='rgba(80,50,10,.4)';x.shadowBlur=1*cw/270;x.shadowOffsetY=-1*chh/VB;x.fillStyle='#c09445';x.fillText('1009',135,366.5);x.restore();
-  x.fillStyle='#fff';x.fillText('1009',135,367.5);x.fillStyle='#c09445';x.fillText('1009',135,366.5);
+  x.font='italic 600 24px Georgia,serif';x.textAlign='center';x.textBaseline='alphabetic';x.save();x.shadowColor='rgba(0,0,0,.7)';x.shadowBlur=1*cw/270;x.shadowOffsetY=1*chh/VB;x.fillStyle='#c09445';x.fillText('1009',135,366.5);x.restore();
+  x.fillStyle='#c09445';x.fillText('1009',135,366.5);
   const dt=new T.CanvasTexture(dc);dt.encoding=T.sRGBEncoding;dt.anisotropy=8;
   const NU=8,NV=20,pos=[],uv=[],ix=[];for(let j=0;j<=NV;j++)for(let i=0;i<=NU;i++){const u=270*i/NU,v=VB*j/NV,p=P(u,v);pos.push(p.x,Math.max(0,p.y),0);uv.push(i/NU,1-j/NV)}
   for(let j=0;j<NV;j++)for(let i=0;i<NU;i++){const a=j*(NU+1)+i,b=a+1,c=a+NU+1,d=c+1;ix.push(a,c,b,b,c,d)}
@@ -265,7 +272,7 @@ async function loadKay(){
   const sc2=document.createElement('canvas');sc2.width=64;sc2.height=2;const y2=sc2.getContext('2d');g=y2.createLinearGradient(0,0,64,0);g.addColorStop(0,'rgba(40,30,20,.15)');g.addColorStop(1,'rgba(20,15,10,.6)');y2.fillStyle=g;y2.fillRect(0,0,64,2);
   const shade=new T.Mesh(fg,new T.MeshBasicMaterial({map:new T.CanvasTexture(sc2),transparent:true,opacity:0,depthWrite:false}));shade.position.z=.0015;shade.renderOrder=1;hinge.add(shade);
   // 두께(옆면)와 방 쪽 면
-  const eM=new T.MeshBasicMaterial({color:0xcdc4b7}),bM=new T.MeshStandardMaterial({color:0xe9e3da,roughness:.8});
+  const eM=new T.MeshBasicMaterial({color:0x2f1d13}),bM=new T.MeshStandardMaterial({color:0x3e271a,roughness:.8});
   const body=new T.Mesh(new T.BoxGeometry(DW-.008,DTOP-.004,TH),[eM,eM,eM,eM,bM,bM]);body.position.set(DW/2,DTOP/2,-TH/2-.002);hinge.add(body);
   // 손잡이: 복도 쪽(그림과 같은 납작한 금색 막대, 받침 가운데를 축으로 돈다)과 방 쪽(K가 잡는 것)
   const lc=document.createElement('canvas');lc.width=116;lc.height=24;const lx=lc.getContext('2d');g=lx.createLinearGradient(0,0,0,24);g.addColorStop(0,'#f2d68e');g.addColorStop(1,'#b98a35');lx.fillStyle=g;
@@ -294,7 +301,7 @@ async function loadKay(){
  let last=0,t0=performance.now();
  const frame=now=>{if(!K.run)return;requestAnimationFrame(frame);if(now-last<16)return;last=now;const t=(now-t0)/1000;
   const br=Math.sin(t*1.7),sw=Math.sin(t*0.45),tk=K.talk>now?Math.sin(t*7)*1.2:0;
-  const P={legsIn:5,kneeR:12+sw*2,hipRoll:-5+sw*1.5,dx:-0.03,spine:[br*1.1,4+sw*2+(K.hy||0)*0.45,2],head:[4+tk+Math.sin(t*0.7)*1.5,8+Math.sin(t*0.37)*2+(K.hy||0),3+Math.sin(t*0.29)*2],
+  const P={legsIn:11,kneeR:12+sw*2,hipRoll:-5+sw*1.5,dx:-0.03,spine:[br*1.1,4+sw*2+(K.hy||0)*0.45,2],head:[4+tk+Math.sin(t*0.7)*1.5,8+Math.sin(t*0.37)*2+(K.hy||0),3+Math.sin(t*0.29)*2],
    arms:{l:{raise:-32+br*0.8,fwd:6,elbow:20},r:{raise:-32+br*0.8,fwd:6,elbow:20}}};if(K.pose)K.pose(P,now,t);setPose(P);g2.position.x=0.55+(K.ox||0)+(K.gx||0);g2.position.z=(K.oz||0)+(K.gz||0);if(K.reach>0&&K.grip)K.ik(K.grip.s,K.door.grip(K.grip.k),K.reach);if(K.post)K.post(now,t);g2.updateWorldMatrix(true,true);cam.position.set(0.55,K.cam.y,K.cam.d);cam.lookAt(0.55,K.cam.ly,0);r.render(sc,cam)};
  K.draw=()=>{const was=K.run;K.run=true;last=0;frame(performance.now());K.run=was};   // 지금 바로 한 장 그리기(CSS 문을 3D 문으로 바꾸는 순간에 씀)
  K.start=()=>{if(K.run)return;K.run=true;requestAnimationFrame(frame)};K.stop=()=>{K.run=false};
@@ -306,11 +313,12 @@ const kayReady=loadKay().catch(e=>{console.warn('K 3D 실패, 사진으로',e)})
 
 // ---- 대사 (영어 자막 + Bella 음성 room1009/voice/<종류>_<번호>.mp3, 원본 lines_v2.json)
 const SPIN=["How do I look?","Well? Say something.","New dress. Like it?","Take a good look. Then leave.","Don't stare too long, darling."];
-const LINES={"word": ["Mm. Look who's here.", "You again... I'm not complaining.", "Took you long enough.", "Like what you see?", "Shh. Not so loud, gorgeous.", "I was just thinking about you.", "Bad timing. Good face, though.", "Don't look at me like that. I might say yes.", "Not tonight, darling.", "You're cute when you're nervous.", "Mm... maybe tomorrow. Maybe.", "Careful. I bite.", "Sweet dreams. Dream of me.", "That's it? You just came to look?", "You smell like trouble. I like trouble."], "come": ["Come in. Quickly.", "Well? Don't just stand there.", "Come in... before I change my mind.", "Just this once. Shoes off.", "Door's open. Your move."], "snap": ["Get lost, gorgeous.", "Ugh. You again?", "Seriously? It's two a.m.", "Not in this lifetime.", "Wrong door, sweetheart.", "Damn it. I was in the bath.", "Go to hell. Nicely.", "Who the hell knocks like that?", "What the hell do you want?", "Knock one more time. I dare you."]};
+const LINES={"word": ["Mm. Look who's here.", "You again... I'm not complaining.", "Took you long enough.", "Like what you see?", "Shh. Not so loud, gorgeous.", "I was just thinking about you.", "Bad timing. Good face, though.", "Don't look at me like that. I might say yes.", "Not tonight, darling.", "You're cute when you're nervous.", "Mm... maybe tomorrow. Maybe.", "Careful. I bite.", "Sweet dreams. Dream of me.", "That's it? You just came to look?", "You smell like trouble. I like trouble.", "I just got out of the shower. Bad timing... or perfect timing?", "My bed's too big for one person. Just saying.", "Your eyes keep dropping. Up here, darling... or don't.", "I'm not wearing much under this. Don't get ideas.", "You smell like trouble. My favorite kind.", "Do you always look at women like that, or am I special?", "I was lying in bed thinking about someone. Hm. Close enough.", "One more knock and I'll have to punish you.", "You can look. Touching costs extra.", "Is that a room key in your pocket, or are you just happy to see me?"], "come": ["Come in. Quickly.", "Well? Don't just stand there.", "Come in... before I change my mind.", "Just this once. Shoes off.", "Door's open. Your move."], "snap": ["Get lost, gorgeous.", "Ugh. You again?", "Seriously? It's two a.m.", "Not in this lifetime.", "Wrong door, sweetheart.", "Damn it. I was in the bath.", "Go to hell. Nicely.", "Who the hell knocks like that?", "What the hell do you want?", "Knock one more time. I dare you."], "fortune": ["The person you meet tomorrow is going to help you a lot. Be nice.", "Money's coming your way. Soon. Don't spend it on someone else.", "Tomorrow, the third woman you talk to... be careful with her.", "Next week, avoid a fight with anyone. No matter what.", "Someone's been thinking about you all day. Not me. Well... not only me.", "Don't sign anything on Thursday.", "An old friend will call you soon. Pick up.", "You're about to lose something small. Let it go. Something better's coming.", "Wear something blue tomorrow. Trust me.", "Your luck turns at midnight. Don't waste it on sleep.", "Next time you hear your name in a crowd, turn around slowly.", "Somebody owes you money. They're about to remember.", "This week, say yes to the first invitation you get.", "Be careful on the stairs this weekend. I'm serious.", "You'll come back here again. You always do.", "Check your left pocket tomorrow morning. You'll thank me.", "The next call from an unknown number? Answer it.", "Someone close to you is hiding good news. Let them tell you first.", "Don't lend money this month. Not even to family.", "You'll get a second chance at something you gave up. Take it.", "Tomorrow, take a different road home.", "A woman in red will remember your name. Be kind to her.", "Something you lost last year is closer than you think.", "Before Friday, you'll laugh harder than you have in months.", "Don't make big decisions after midnight. Except this one.", "Someone's jealous of you. Smile at them anyway.", "The number seven will follow you this week. Pay attention.", "You're going to meet someone in an elevator. Say hello.", "Your next trip will change your mind about something important.", "Keep a little cash on you tomorrow. You'll need it."]};
 const NOANS={pretend:[["The light under the door just went out.","Was that a giggle?"],["Footsteps inside. Then nothing.","Someone's pretending not to be home."],["The music inside suddenly gets quieter.","Not tonight, apparently."],["Silence.","A hint of perfume slips under the door."]],
  away:[["The lights are off.","A little card hangs on the handle: \u201cOut for a bit. K\u201d"],["Nobody's home.","Only the moon at the end of the hall."],["Your knock echoes down the empty hall.","She's really out tonight."]]};
 LINES.spin=SPIN;
-const W8=[['word',.45],['spin',.15],['snap',.20],['silent',.15],['come',.05]];
+const AND=["Oh, and...", "One more thing...", "By the way..."];   // 두 마디 이을 때 사이에 하는 말(voice/and_N.mp3)
+const W8=[['word',.40],['fortune',.20],['spin',.12],['snap',.13],['silent',.10],['come',.05]];   // 2026-12-05 미래 암시(fortune) 추가
 const roll=()=>{if(/[?&]spin/.test(location.search))return 'spin';{const m=location.search.match(/[?&]kind=(\w+)/);if(m&&LINES[m[1]]||m&&m[1]=='silent')return m[1]}if(K.justChanged&&Math.random()<.5)return 'spin';   // 막 갈아입었으면 반은 보여 줌
 let x=Math.random();for(const [k,w] of W8){if((x-=w)<0)return k}return 'word'};
 const buf=async(url)=>{const a=ac();if(!a)return null;try{const r=await fetch(url);return await a.decodeAudioData(await r.arrayBuffer())}catch(e){return null}};
@@ -328,7 +336,7 @@ const setLever=deg=>{lever.style.transform='rotate('+(-deg)+'deg)';if(K.door)K.d
 // 줌(2026-12-05 사용자): 문 전체가 보이는 1.44배로 시작 → 문이 열리면 천천히 2.5배까지 다가감 → 닫히면 다시 물러남.
 // CSS 복도·문은 배율만큼 키우고, 3D 카메라는 같은 시선(문 가운데를 향한 직선) 위에서 앞뒤로만 움직여 둘이 어긋나지 않게 한다.
 // 3D 문 평면(z=.4)이 CSS 문과 같은 크기로 보이려면 카메라 거리 d = .4 + 2.2×2.77/배율
-const camAt=d=>({d,y:1.22+d*0.2/2.6,ly:1.22}),Z0=1.44,Z1=2.5,dOf=z=>.4+2.2*(7.2/2.6)/z,NEAR=camAt(dOf(Z1));
+const camAt=d=>({d,y:1.22+d*0.2/2.6,ly:1.22}),Z0=1.15,Z1=2.5,dOf=z=>.4+2.2*(7.2/2.6)/z,NEAR=camAt(dOf(Z1));
 const setDolly=t=>{const z=lerp(Z0,Z1,t);if(K.cam)Object.assign(K.cam,camAt(dOf(z)));
  const sc2=z;corr.style.transform=doorL.style.transform='scale('+sc2+')';$('kimg').style.transform='scale('+(0.38+0.62*t)+')'};
 const noise=(dur,type,freq,gain,t0,q)=>{const a=ac();if(!a)return;const t=a.currentTime+(t0||0),n=a.createBufferSource(),b=a.createBuffer(1,a.sampleRate*dur,a.sampleRate),d=b.getChannelData(0);
@@ -339,6 +347,60 @@ const brass=()=>{tone(160,80,.14,.7);noise(.05,'lowpass',1200,.5);tone(1480,1460
 const latch=()=>{noise(.02,'bandpass',3800,.9,0,4);noise(.025,'bandpass',2600,.7,.07,4)};
 const thud=()=>{tone(95,45,.3,.9);noise(.12,'lowpass',500,.8);latch()};
 const slamSnd=()=>{tone(80,35,.45,1);noise(.25,'lowpass',700,1.2);noise(.06,'bandpass',2200,.5,.02,2)};
+const steps=async n=>{for(let i=0;i<n;i++){const v=.2+.8*(i+1)/n;noise(.09,'lowpass',260,v);tone(90,55,.08,v*.5);await wait(R(430,520))}};   // 문 안쪽에서 다가오는 발소리(먹먹하게)
+const flick=()=>{noise(.02,'highpass',2500,.25);tone(1800,1200,.02,.05)};   // 스위치 딸깍
+// ---- 방 안 소리(2026-12-05 사용자): 음악·라디오·통화 중 하나가 무작위로 들림. 문틈엔 작고 먹먹하게, 문 열리면 크고 또렷하게
+// 없는 척하면 뚝 끊김(통화는 "I'll call you back." 하고 끊음), 열어 줄 때 통화는 "Hold on. Someone's at the door." ?room=music|radio|phone 로 고정 시험
+const ROOM={on:false,mode:null,next:0,step:0,clip:null,bufs:null,lvl:'closed',gen:0};
+const mtof=m=>440*Math.pow(2,(m-69)/12);
+const ROOM_LV={music:{closed:{g:.22,f:600},open:{g:.28,f:6000}},radio:{closed:{g:.45,f:1100},open:{g:.45,f:6000}},phone:{closed:{g:.8,f:1000},open:{g:.6,f:5000}}};   // 문 열면 또렷해지되 대사보다 작게
+const SONG={
+ music:{spb:60/72,swing:true,ch:[[38,53,57,60,64],[43,53,59,64,69],[36,52,55,59,62],[45,55,61,64,70]]},   // Dm9 G13 Cmaj9 A7b9, 느린 재즈
+ radio:{spb:60/92,swing:false,ch:[[45,55,60,64,67],[38,54,57,60,64],[43,55,59,62,66],[40,55,59,62,64]]}}; // Am7 D9 Gmaj7 Em7, 옛 라디오
+function roomNodes(){const a=ac();if(!a)return null;if(ROOM.out)return a;
+ const m=a.createGain();m.gain.value=0;const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=520;lp.Q.value=.5;
+ const rh=a.createBiquadFilter();rh.type='highpass';rh.frequency.value=40;   // 라디오일 때 450으로 올려 작은 스피커 소리
+ const nb=a.createBuffer(1,a.sampleRate*2,a.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+ rh.connect(lp).connect(m).connect(a.destination);Object.assign(ROOM,{out:m,lp,rh,nb,bus:rh});return a}
+function roomLevel(name,sec){const a=AC;if(!a||!ROOM.out)return;ROOM.lvl=name;const L=ROOM_LV[ROOM.mode||'music'][name],t=a.currentTime,s=sec||.01;
+ const g=ROOM.out.gain,f=ROOM.lp.frequency;g.cancelScheduledValues(t);f.cancelScheduledValues(t);g.setValueAtTime(ROOM.gNow==null?0:ROOM.gNow,t);f.setValueAtTime(ROOM.fNow||520,t);
+ const tg=ROOM.on?L.g:0;g.linearRampToValueAtTime(tg,t+s);f.exponentialRampToValueAtTime(L.f,t+s);ROOM.gNow=tg;ROOM.fNow=L.f}
+// 악기: 전자 피아노, 베이스, 브러시, 킥, 비브라폰
+const rNote=(t,f,dur,g,type,att)=>{const a=AC,o=a.createOscillator(),v=a.createGain();o.type=type||'sine';o.frequency.value=f;
+ v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(g,t+(att||.012));v.gain.exponentialRampToValueAtTime(g*.35,t+dur*.4);v.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(v).connect(ROOM.bus);o.start(t);o.stop(t+dur+.05)};
+const rEP=(t,m,dur,g)=>{const f=mtof(m);rNote(t,f,dur,g);rNote(t,f*2.005,dur*.5,g*.18)};
+const rNoise=(t,dur,type,freq,g,q)=>{const a=AC,n=a.createBufferSource(),fl=a.createBiquadFilter(),v=a.createGain();n.buffer=ROOM.nb;fl.type=type;fl.frequency.value=freq;if(q)fl.Q.value=q;
+ v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.0001,t+dur);n.connect(fl).connect(v).connect(ROOM.bus);n.start(t,Math.random()*1.5);n.stop(t+dur+.02)};
+const rKick=(t,g)=>{const a=AC,o=a.createOscillator(),v=a.createGain();o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(45,t+.14);
+ v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.0001,t+.22);o.connect(v).connect(ROOM.bus);o.start(t);o.stop(t+.25)};
+function roomBeat(t,s){const S=SONG[ROOM.mode],spb=S.spb,b=s%4,ch=S.ch[Math.floor(s/4)%4],off=S.swing?spb*.66:spb*.5;
+ if(b==0)ch.slice(1).forEach((m,i)=>rEP(t+i*.012,m,spb*2.6,.05));
+ if(ROOM.mode=='music'&&b==2)ch.slice(1).forEach(m=>rEP(t+off,m,spb*.9,.035));
+ if(ROOM.mode=='radio'&&(b==1||b==3))ch.slice(1).forEach(m=>rEP(t,m,spb*.6,.04));
+ rNote(t,mtof(ch[0]+(b==2?7:b==3&&ROOM.mode=='radio'?12:0)),spb*.9,.22,'triangle',.02);   // 베이스
+ rNoise(t,.09,'bandpass',4500,b%2?.05:.025,.8);rNoise(t+off,.06,'bandpass',5200,.018,.8);   // 브러시
+ if(b==0||b==2)rKick(t,b==0?.35:.2);
+ if(Math.random()<(ROOM.mode=='radio'?.55:.4)){const m=ch[1+(Math.random()*4|0)]+12,tt=t+(Math.random()<.5?0:off);rNote(tt,mtof(m),spb*1.4,.05,'triangle',.008)}   // 비브라폰 가락
+ if(ROOM.mode=='radio'&&Math.random()<.5)rNoise(t+Math.random()*spb,.015,'highpass',2000,.06)}   // 지직
+const CALL=[0,1,2,3,4,5,6,7],CALL_HOLD=8,CALL_BACK=9;
+function roomClip(i){const a=AC,b=ROOM.bufs&&ROOM.bufs[i];if(!a||!b)return 0;const s=a.createBufferSource();s.buffer=b;s.connect(ROOM.bus);s.start();ROOM.clip=s;ROOM.clipEnd=a.currentTime+b.duration;return b.duration}
+function roomTick(){const a=AC;if(!a||!ROOM.on)return;
+ if(ROOM.mode=='phone'){if(!(a.currentTime<ROOM.clipEnd)&&!ROOM.hold&&a.currentTime>ROOM.next&&ROOM.bufs){const d=roomClip(pick('call',CALL));ROOM.next=a.currentTime+d+R(2.5,6)}return}
+ while(ROOM.next<a.currentTime+.6){roomBeat(Math.max(ROOM.next,a.currentTime),ROOM.step);ROOM.next+=SONG[ROOM.mode].spb;ROOM.step++}}
+setInterval(roomTick,120);if(/[?&]dbg/.test(location.search))window.ROOM=ROOM;
+async function roomStart(fade){const a=roomNodes();if(!a)return;const q=location.search.match(/[?&]room=(music|radio|phone)/);
+ let m=q?q[1]:['music','radio','phone'][Math.random()*3|0];if(!q&&m==ROOM.mode)m=['music','radio','phone'][(['music','radio','phone'].indexOf(m)+1+(Math.random()*2|0))%3];
+ ROOM.mode=m;ROOM.step=0;ROOM.next=a.currentTime+.3;ROOM.hold=false;ROOM.rh.frequency.value=m=='radio'?450:40;
+ if(m=='phone'&&!ROOM.bufs){ROOM.bufs=[];await Promise.all([...CALL,CALL_HOLD,CALL_BACK].map(async i=>{ROOM.bufs[i]=await buf('voice/call_'+i+'.mp3')}))}
+ if(m=='radio'){const hs=a.createBufferSource(),hg=a.createGain();hs.buffer=ROOM.nb;hs.loop=true;hg.gain.value=.012;hs.connect(hg).connect(ROOM.bus);hs.start();ROOM.hiss=hs;
+  const o=a.createOscillator(),v=a.createGain(),t=a.currentTime;o.frequency.setValueAtTime(2400,t);o.frequency.exponentialRampToValueAtTime(600,t+.7);v.gain.setValueAtTime(.03,t);v.gain.linearRampToValueAtTime(0,t+.8);o.connect(v).connect(ROOM.bus);o.start(t);o.stop(t+.85)}   // 주파수 맞추는 소리
+ ROOM.on=true;roomLevel(ROOM.lvl,fade||2)}
+function roomCut(sec){const a=AC;if(!a||!ROOM.on)return;ROOM.on=false;roomLevel(ROOM.lvl,sec||.25);
+ const c=ROOM.clip,h=ROOM.hiss;setTimeout(()=>{try{c&&c.stop()}catch(e){}try{h&&h.stop()}catch(e){}},(sec||.25)*1000+100);ROOM.clip=null;ROOM.clipEnd=0;ROOM.hiss=null}
+// 노크를 들었을 때 통화 중이면 말을 멈추고 기다림(잠깐 조용)
+function roomHeard(){if(ROOM.mode!='phone'||!ROOM.on)return;ROOM.hold=true;const c=ROOM.clip;if(c&&AC.currentTime<ROOM.clipEnd){ROOM.clipEnd=0;const a=AC,t=a.currentTime;ROOM.out.gain.setValueAtTime(ROOM.gNow,t);ROOM.out.gain.linearRampToValueAtTime(0,t+.2);setTimeout(()=>{try{c.stop()}catch(e){}ROOM.clip=null;roomLevel(ROOM.lvl,.05)},250)}}
+async function roomSay(i){if(ROOM.mode!='phone'||!ROOM.on)return;const d=roomClip(i);await wait(d*1000+300)}
+function roomResume(ms){clearTimeout(ROOM.rt);ROOM.rt=setTimeout(()=>{if(busy)return roomResume(3000);if(ROOM.on){if(ROOM.mode=='phone'&&ROOM.hold){ROOM.hold=false;ROOM.next=AC.currentTime+R(1,3)}return}roomStart(3)},ms)}
 const jolt=(px)=>{corr.style.translate='0 '+px+'px';doorL.style.translate='0 '+px+'px';setTimeout(()=>{corr.style.translate=doorL.style.translate=''},45)};
 async function knock(){for(let i=0;i<3;i++){await anim(120,E.out,t=>kn.style.transform='rotateX('+(-55*t)+'deg)');await anim(50,E.in,t=>kn.style.transform='rotateX('+(-55*(1-t))+'deg)');
  brass();jolt(1);await wait(i<2?150+Math.random()*70:0)}}
@@ -356,17 +418,19 @@ async function openDoor(){setDolly(0);setDoor(0);K.grip={s:'r',k:'lever'};kayAt(
  const T=1500*sp;
  anim(320,E.io,t=>setLever(30*(1-t)));   // 당기기 시작하며 손잡이 놓음
  setTimeout(()=>anim(T*.6,bez(.3,0,.3,1),t=>{kayAt(1-t);bob(t)}),T*.5);
- const zoomP=wait(T*.45).then(()=>anim(2600,bez(.45,0,.25,1),setDolly));   // 문이 열리는 동안 천천히 Kay 쪽으로 다가감   // 문이 70도쯤 지나간 뒤(3D 문에 몸이 닿지 않게) 손을 놓고 가운데로 한 걸음
+ const zoomP=wait(T*.45).then(()=>anim(5200,bez(.2,.2,.45,1),setDolly));   // 문이 열리는 동안 천천히 Kay 쪽으로 다가감   // 문이 70도쯤 지나간 뒤(3D 문에 몸이 닿지 않게) 손을 놓고 가운데로 한 걸음
  await anim(T,bez(.3,0,.12,1),t=>setDoor(c+(A+3-c)*t));   // 확 당기고 길게 느려짐
  await anim(420,E.io,t=>setDoor(A+3-3*t));   // 끝에서 살짝 되돌아와 섬
- await wait(T*.1);kayAt(0);bob(0);await zoomP;corr.style.visibility=doorL.style.visibility='hidden'}
-async function closeDoor(hard){corr.style.visibility='';if(!K.door)doorL.style.visibility='';const A=doorA;K.grip={s:'r',k:'edge'};
+ await wait(T*.1);kayAt(0);bob(0);   // 줌이 끝나기를 기다리지 않고 바로 말을 시작(2026-12-05 사용자). 카메라를 움직이는 곳(spin·closeDoor)은 K.zoomP를 먼저 기다림
+ K.zoomP=zoomP.then(()=>{corr.style.visibility=doorL.style.visibility='hidden'})}
+async function closeDoor(hard){await K.zoomP;corr.style.visibility='';if(!K.door)doorL.style.visibility='';const A=doorA;K.grip={s:'r',k:'edge'};
+ const zo=anim(hard?900:1600,E.io,t=>setDolly(1-t));   // 닫히는 동안 함께 물러남(2026-12-05 사용자: 닫힌 뒤가 아니라 동시에)
  if(hard){await anim(260,E.io,t=>kayAt(t,1));await anim(330,E.in,t=>setDoor(A*(1-t)));setDoor(0);slamSnd();jolt(3);setTimeout(()=>jolt(-2),60)}
  else{anim(650,bez(.3,0,.3,1),t=>{kayAt(t,1);bob(t)});await wait(300);   // 한 걸음 물러서며 문 모서리를 잡고, 걸음이 끝나기 전에 문이 따라 움직이기 시작한다(동작이 둘로 끊기지 않게)
   const sp=R(.9,1.1);await anim(950*sp,bez(.35,0,.55,1),t=>setDoor(A-(A-6)*t));   // 밀어서 닫다가
   await anim(140,E.in,t=>setDoor(6*(1-t)));setDoor(0);thud();   // 마지막에 딸깍 맞물림
   anim(240,t=>t,t=>setLever(9*Math.sin(Math.PI*t)))}
- doorL.style.visibility='';await wait(250);kayAt(0);bob(0);await anim(1500,E.io,t=>setDolly(1-t));   // 닫힌 뒤 천천히 물러나 문 전체가 보이게
+ await zo;doorL.style.visibility='';kayAt(0);bob(0);
 if(K.door){K.door.show(false);kglow.style.opacity=''}if(K.stop)K.stop()}
 const MID={d:4.7,y:1.0,ly:0.86};const HY=+((location.search.match(/hy=(-?\d+)/)||[])[1]||-70);
 const camTo=(A,B,t)=>{if(K.cam){K.cam.d=lerp(A.d,B.d,t);K.cam.y=lerp(A.y,B.y,t);K.cam.ly=lerp(A.ly,B.ly,t)}};
@@ -460,7 +524,7 @@ async function strokeDress(ms){const st={u:0};const L=lay({w:1,pose:(P,w)=>addP(
 async function spin(idx,bufP){   // "어때?" 하고 한 바퀴 돌며 옷과 몸매를 보여 줌
  const b=await bufP,text=LINES.spin[idx],dur=b?b.duration*1000:1500;
  sub.textContent=text;sub.classList.add('on');K.talk=performance.now()+dur;playBuf(b);
- await Promise.all([anim(1300,E.io,t=>camTo(NEAR,MID,t)),strokeDress(1500)]);
+ await K.zoomP;await Promise.all([anim(1300,E.io,t=>camTo(NEAR,MID,t)),strokeDress(1500)]);
  const r0=K.g?K.g.rotation.y:0,q=location.search,TAU=2*Math.PI;
  const show=/[?&](half|full|pivot)/.test(q)?null:(/[?&]g=(back|sway|sline|nod)\b/.test(q)||Math.random()<.5)?pickG('show'):null;   // 반은 돌기 대신 뒤돌아 보여 주기
  if(show)await GEST[show](dur);
@@ -488,6 +552,7 @@ const GEST={
   await fin(N,280,E.out);await anim(500,t=>t,t=>st.n=t);await fout(N,350);
   const B=lay({pose:(P,w)=>addP(P,{arms:{r:{wrist:-45*Math.max(0,Math.sin(Math.PI*2*st.b))}}},w),post:w=>IK('r','spine_03',[-.17,.02,.3],[-1,-1.2,-.2],w)});
   await fin(B,400);await anim(1500,t=>t,t=>st.b=t*2);await fout(B,500);await wait(Math.max(0,d-1800))},
+ fortune:async d=>{const L=lay({pose:(P,w)=>addP(P,{head:[9,-4,8],spine:[3,0,2]},w)});await fin(L,700);await wait(Math.max(0,d-700));await fout(L,700)},   // 미래 암시: 고개를 기울이고 살짝 앞으로
  silent:async()=>{const st={u:0};const L=lay({w:1,pose:(P,w)=>{const u=st.u;addP(P,{head:[22*Math.sin(Math.PI*Math.min(1,u/.55))-3*sstep((u-.55)/.2),8*sstep((u-.62)/.2),14*sstep((u-.62)/.2)]},w)}});
   await anim(2600,t=>t,u=>st.u=u);await wait(500)},
  // ---- 새 몸짓 시안(2026-12-05 모션3, 사용자 요청 5가지, 승인 전: ?g=이름으로만 나옴)
@@ -554,38 +619,58 @@ async function meet(kind,idx,bufP){
  await wait(700+Math.random()*800);   // 잠시 쳐다봄
  if(kind=='silent'){await GEST.silent();await clearLay(400);return}
  if(kind=='spin')return spin(idx,bufP);
+ // 두 마디(2026-12-05 사용자): 한마디·미래 암시 중 30%는 "Oh, and..." 하고 다른 종류 한 마디를 더 함(최대 두 마디)
+ const qs=new URLSearchParams(location.search),two=(kind=='word'||kind=='fortune')&&(qs.has('two')||Math.random()<.3),k2=kind=='word'?'fortune':'word';
+ let i2=0,b2P=null,aI=0,aP=null;if(two){i2=LINES[k2].indexOf(pick(k2,LINES[k2]));b2P=buf('voice/'+k2+'_'+i2+'.mp3');aI=Math.floor(Math.random()*AND.length);aP=buf('voice/and_'+aI+'.mp3')}
  const b=await bufP,text=LINES[kind][idx],dur=b?b.duration*1000:1500+text.length*45;
  sub.textContent=text;sub.classList.add('on');K.talk=performance.now()+dur;playBuf(b);
- const g=kind=='word'?(new URLSearchParams(location.search).get('g')||['hip','hair','hip'][Math.floor(Math.random()*3)]):kind;
- const gp=GEST[g](dur);if(kind=='word'&&(g=='hip'||g=='hair')&&Math.random()<.5)setTimeout(shift,dur*.6);
- await Promise.all([gp,wait(dur+1400)]);sub.classList.remove('on');await wait(300);
+ const g=kind=='word'?(qs.get('g')||['hip','hair','hip'][Math.floor(Math.random()*3)]):kind;
+ const gp=GEST[g](dur);if(kind=='word'&&(g=='hip'||g=='hair')&&!two&&Math.random()<.5)setTimeout(shift,dur*.6);
+ await Promise.all([gp,wait(dur+(two?500:1400))]);
+ if(two){const ab=await aP,ad=ab?ab.duration*1000:900;sub.textContent=AND[aI];K.talk=performance.now()+ad;playBuf(ab);await wait(ad+150);
+  const b2=await b2P,t2=LINES[k2][i2],d2=b2?b2.duration*1000:1500+t2.length*45;sub.textContent=t2;K.talk=performance.now()+d2;playBuf(b2);
+  await Promise.all([GEST[k2=='fortune'?'fortune':'hair'](d2),wait(d2+1400)])}
+ sub.classList.remove('on');await wait(300);
  if(kind=='come'){tbc.classList.add('on');await wait(2600)}
  await clearLay(400)}
 function showMsg(m){msg.innerHTML=m[0]+'<small>'+m[1]+'</small>';msg.style.opacity=1}
-async function cooldown(sec){btn.classList.remove('hide');btn.classList.add('dim');for(let s=sec;s>0;s--){btn.textContent='Come back later ('+s+')';await wait(1000)}
- btn.classList.remove('dim');btn.textContent='KNOCK AGAIN'}
-$('visit').onclick=()=>{ac();const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(f){try{const r=f.call(d,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{})}catch(e){}}
+let cooling=false;
+async function cooldown(sec){cooling=true;btn.classList.remove('hide');btn.classList.add('dim');for(let s=sec;s>0;s--){btn.textContent='Come back later ('+s+')';await wait(1000)}
+ btn.classList.remove('dim');btn.textContent='KNOCK AGAIN';cooling=false}
+$('visit').onclick=()=>{ac();roomStart(2.5);const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(f){try{const r=f.call(d,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{})}catch(e){}}
  $('title').classList.add('go');setTimeout(()=>$('title').style.display='none',1300)};
-btn.onclick=async()=>{
+// 노크(2026-12-05 사용자): 아래 버튼 대신 문 아무 데나 톡 → 노크 소리, 두 번 이상 두드리고 잠깐 멈추면 노크로 침
+let taps=0,tapT=null;
+doorL.addEventListener('pointerdown',e=>{if(busy)return;ac();knockSnd(0);jolt(1);if(cooling)return;   // 기다리는 동안은 소리만 나고 아무도 안 나옴
+ taps++;btn.classList.add('hide');clearTimeout(tapT);
+ tapT=setTimeout(()=>{const n=taps;taps=0;if(n>=2)go();else btn.classList.remove('hide')},650)});
+let quietUntil=0;   // 없는 척·없음은 한동안 이어짐: 그동안은 아무리 두드려도 정말 아무 반응 없음(2026-12-05 사용자)
+const go=async()=>{
  if(busy)return;busy=true;ac();msg.style.opacity=0;corr.classList.remove('dark');
  btn.classList.add('hide');hint.classList.add('hide');
- await knock();
+ if(Date.now()>=quietUntil)roomHeard();
  await wait(1400+Math.random()*1400);
+ const now=Date.now(),lt=$('light');
+ if(now<quietUntil){busy=false;return}
+ lt.classList.remove('off');   // 그사이 불을 다시 켰음
  const visits=LS.get('visits',0),fails=LS.get('fails',0);
- const open=visits==0||fails>=2||Math.random()<0.6;
+ const open=visits==0||(/[?&]dbg/.test(location.search)&&fails>=2)||Math.random()<0.6;   // 시험 도구(?dbg + r9_fails=2)만 꼭 열림. 실제로는 계속 안 열릴 수도 있음
  if(!open){LS.set('fails',fails+1);const away=Math.random()<0.3;
-  if(away){corr.classList.add('dark');showMsg(pick('away',NOANS.away))}
-  else{await wait(300);corr.classList.add('dark');showMsg(pick('pretend',NOANS.pretend))}
-  await cooldown(away?15:10);busy=false;return}
+  // 글 설명 없이 실제로 보여 줌: 없는 척 = 안에서 발소리가 다가오다 멈추고 문틈 불이 꺼짐(또는 불만 꺼짐), 없음 = 아무 일 없음. 기다리라는 표시도 없음
+  if(away){quietUntil=now+R(30,120)*1000;roomResume(R(2000,5000))}   // 없음: 음악은 그대로, 통화는 다시 이어감
+  else{if(ROOM.mode=='phone')await roomSay(CALL_BACK);roomCut(.25);await wait(R(300,600));if(Math.random()<.65){await steps(4+Math.floor(Math.random()*3));await wait(R(500,900))}else await wait(R(300,700));
+   flick();lt.classList.add('off');quietUntil=Date.now()+R(15,60)*1000;roomResume(quietUntil-Date.now()+R(1000,4000))}
+  busy=false;return}
  LS.set('fails',0);LS.set('visits',visits+1);
  const wearP=(K.ok&&K.wear)?K.wear(K.nextOutfit()):null;
  const kind=roll(),pk=()=>{let t=pick(kind,LINES[kind]);for(let n=0;kind=='spin'&&/New dress/.test(t)&&n<4;n++)t=pick(kind,LINES[kind]);return t},   // 새 드레스 자랑은 안 맞으니 뺌
  idx=kind=='silent'?0:LINES[kind].indexOf(pk()),bufP=kind=='silent'?null:buf('voice/'+kind+'_'+idx+'.mp3');
  // 문 열기
+ await roomSay(CALL_HOLD);
  await kayReady;if(K.ok&&K.wear){try{await wearP}catch(e){}}const use3d=K.ok;if(use3d)$('kcv').style.opacity=1;else $('kimg').style.opacity=1;
- await openDoor();
+ roomLevel('open',1.6);await openDoor();
  await meet(kind,idx,bufP);
- await closeDoor(kind=='snap');tbc.classList.remove('on');
+ roomLevel('closed',kind=='snap'?.3:1.2);await closeDoor(kind=='snap');roomResume(R(2500,5000));tbc.classList.remove('on');
  btn.textContent='KNOCK AGAIN';btn.classList.remove('hide');hint.classList.remove('hide');busy=false};
 })();
 </script>

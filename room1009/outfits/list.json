@@ -143,5 +143,101 @@
    "shorts": "shorts.jpg",
    "tee": "tee.jpg"
   }
+ },
+ {
+  "id": "blouse_01",
+  "shape": "blouse",
+  "name": "블라우스 + 스커트",
+  "tex": {
+   "blouse": "blouse_01.jpg"
+  }
+ },
+ {
+  "id": "blouse_02",
+  "shape": "blouse",
+  "name": "블라우스 + 스커트(화이트·블랙)",
+  "tex": {
+   "blouse": "blouse_02.jpg"
+  }
+ },
+ {
+  "id": "blouse_03",
+  "shape": "blouse",
+  "name": "블라우스 + 스커트(블러시 핑크·차콜)",
+  "tex": {
+   "blouse": "blouse_03.jpg"
+  }
+ },
+ {
+  "id": "blouse_04",
+  "shape": "blouse",
+  "name": "블라우스 + 스커트(하늘색·네이비)",
+  "tex": {
+   "blouse": "blouse_04.jpg"
+  }
+ },
+ {
+  "id": "blouse_05",
+  "shape": "blouse",
+  "name": "블라우스 + 스커트(크림·카멜)",
+  "tex": {
+   "blouse": "blouse_05.jpg"
+  }
+ },
+ {
+  "id": "blouse_06",
+  "shape": "blouse",
+  "name": "블라우스 + 스커트(블랙·와인)",
+  "tex": {
+   "blouse": "blouse_06.jpg"
+  }
+ },
+ {
+  "id": "blouse_07",
+  "shape": "blouse",
+  "name": "블라우스 + 스커트(라벤더·진보라)",
+  "tex": {
+   "blouse": "blouse_07.jpg"
+  }
+ },
+ {
+  "id": "blouse_08",
+  "shape": "blouse",
+  "name": "블라우스 + 스커트(아이보리·에메랄드)",
+  "tex": {
+   "blouse": "blouse_08.jpg"
+  }
+ },
+ {
+  "id": "blouse_09",
+  "shape": "blouse",
+  "name": "블라우스 + 스커트(화이트·네이비 물방울)",
+  "tex": {
+   "blouse": "blouse_09.jpg"
+  }
+ },
+ {
+  "id": "blouse_10",
+  "shape": "blouse",
+  "name": "블라우스 + 스커트(아이보리·회색 체크)",
+  "tex": {
+   "blouse": "blouse_10.jpg"
+  }
+ },
+ {
+  "id": "blouse_11",
+  "shape": "blouse",
+  "name": "블라우스 + 스커트(블러시·네이비 잔꽃)",
+  "tex": {
+   "blouse": "blouse_11.jpg"
+  }
+ },
+ {
+  "id": "knitwide_01",
+  "shape": "knitwide",
+  "name": "지퍼 니트 + 와이드 팬츠(크림·남색)",
+  "tex": {
+   "knitwide": "knitwide_01.jpg"
+  }
  }
 ]
