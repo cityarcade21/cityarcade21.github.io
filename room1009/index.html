@@ -356,12 +356,13 @@ async function openDoor(){setDolly(0);setDoor(0);K.grip={s:'r',k:'lever'};kayAt(
  await anim(420,E.io,t=>setDoor(A+3-3*t));   // 끝에서 살짝 되돌아와 섬
  await wait(T*.1);kayAt(0);bob(0);await zoomP;corr.style.visibility=doorL.style.visibility='hidden'}
 async function closeDoor(hard){corr.style.visibility='';if(!K.door)doorL.style.visibility='';const A=doorA;K.grip={s:'r',k:'edge'};
+ const zo=anim(hard?900:1600,E.io,t=>setDolly(1-t));   // 닫히는 동안 함께 물러남(2026-12-05 사용자: 닫힌 뒤가 아니라 동시에)
  if(hard){await anim(260,E.io,t=>kayAt(t,1));await anim(330,E.in,t=>setDoor(A*(1-t)));setDoor(0);slamSnd();jolt(3);setTimeout(()=>jolt(-2),60)}
  else{anim(650,bez(.3,0,.3,1),t=>{kayAt(t,1);bob(t)});await wait(300);   // 한 걸음 물러서며 문 모서리를 잡고, 걸음이 끝나기 전에 문이 따라 움직이기 시작한다(동작이 둘로 끊기지 않게)
   const sp=R(.9,1.1);await anim(950*sp,bez(.35,0,.55,1),t=>setDoor(A-(A-6)*t));   // 밀어서 닫다가
   await anim(140,E.in,t=>setDoor(6*(1-t)));setDoor(0);thud();   // 마지막에 딸깍 맞물림
   anim(240,t=>t,t=>setLever(9*Math.sin(Math.PI*t)))}
- doorL.style.visibility='';await wait(250);kayAt(0);bob(0);await anim(1500,E.io,t=>setDolly(1-t));   // 닫힌 뒤 천천히 물러나 문 전체가 보이게
+ await zo;doorL.style.visibility='';kayAt(0);bob(0);
 if(K.door){K.door.show(false);kglow.style.opacity=''}if(K.stop)K.stop()}
 const MID={d:4.7,y:1.0,ly:0.86};const HY=+((location.search.match(/hy=(-?\d+)/)||[])[1]||-70);
 const camTo=(A,B,t)=>{if(K.cam){K.cam.d=lerp(A.d,B.d,t);K.cam.y=lerp(A.y,B.y,t);K.cam.ly=lerp(A.ly,B.ly,t)}};
