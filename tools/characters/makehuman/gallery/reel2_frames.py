@@ -303,14 +303,43 @@ def scene_keys():  # 열쇠 자세만 한 장씩 (확인용, 늦게 출발·들�
 
 keys, hits, quiet, n = globals()['scene_' + SCENE]()
 rows = bounce(timeline(keys, n), quiet)
+CAMX = os.environ.get('CAMX') == '1'      # 카메라 움직임(2026-12-05): 큰 펀치 앞 천천히 밀고 들어가고 임팩트 뒤 풀리며, 손으로 든 듯한 미세 흔들림
+RECOIL = os.environ.get('RECOIL') == '1'  # 반동(2026-12-05): 임팩트 뒤 몸통·고개가 한 번 출렁이다 가라앉음(감쇠 진동)
+
+
+def punch_push(f):  # 큰 펀치(amp>=4) 앞 6장에 밀고, 뒤 18장에 풀기. 값 0~1
+    best = 0.0
+    for hf, amp in hits:
+        if amp < 4: continue
+        d = f - hf
+        if -6 <= d < 0: x = nat.minjerk((d + 6) / 6)
+        elif 0 <= d < 18: x = 1 - nat.minjerk(d / 18)
+        else: continue
+        best = max(best, x * min(1.0, amp / 5))
+    return best
+
+
+def recoil(f):  # (앞숙임 도, 고개 끄덕 도, 옆 기울기 도): 마지막 임팩트 이후 감쇠 진동
+    lean = nod = sd = 0.0
+    for hf, amp in hits:
+        d = f - hf
+        if 0 <= d < 24:
+            e = math.exp(-d / 6.0) * min(1.5, amp / 4); w = 2 * math.pi * d / 10
+            lean += -2.2 * e * math.sin(w); nod += 2.0 * e * math.sin(w - 0.9); sd += 0.8 * e * math.sin(w + 0.5) * (1 if hf % 2 else -1)
+    return lean, nod, sd
 shots = []
 for f, v in enumerate(rows):
+    if RECOIL:
+        rl = recoil(f / SUB); v = v.copy(); v[5] += rl[0]; v[8] += rl[1]; v[6] += rl[2]
     F = unflat(v); cam = dict(CAM); f = f / SUB
+    if CAMX:
+        cam['z'] = 1 + 0.05 * punch_push(f); sec = f / 30
+        cam['sx'] = 0.006 * (math.sin(2 * math.pi * sec / 3.7) + 0.5 * math.sin(2 * math.pi * sec / 1.9 + 1)); cam['sy'] = 0.004 * math.sin(2 * math.pi * sec / 4.3 + 2)
     for hf, amp in hits:   # 임팩트: 1장 흔들고 2장에 돌아오기, 큰 한 방은 살짝 확대
         d = f - hf
         if 0 <= d < 3:
-            k = [1, 0.5, 0.2][int(d)]; cam['sx'] = 0.004 * amp * k * (1 if hf % 2 else -1); cam['sy'] = -0.003 * amp * k
-        if amp >= 6 and 0 <= d < 8: cam['z'] = 1 + 0.04 * (1 - d / 8)
+            k = [1, 0.5, 0.2][int(d)]; cam['sx'] = cam.get('sx', 0) + 0.004 * amp * k * (1 if hf % 2 else -1); cam['sy'] = cam.get('sy', 0) - 0.003 * amp * k
+        if amp >= 6 and 0 <= d < 8: cam['z'] = cam.get('z', 1) + 0.04 * (1 - d / 8)
     F['cam'] = cam
     post = 'fight(' + json.dumps(F) + ',o)'
     shots.append({'P': {'face': nat.face_blink(f / 30) if NAT else {}}, 'mood': MOOD, 'o': {'yaw': round(yaw_at(f), 2), 'hl': 'fist', 'hr': 'fist', 'fov': 24, 'pre': f'enableDQS({DQS_MIX})', 'post': post}})
