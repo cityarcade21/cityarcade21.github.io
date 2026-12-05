@@ -11,7 +11,7 @@ from garment import (Body, grid_mesh, hide_faces, runs, mesh_json, torso_tube, s
 
 SRC, DST = sys.argv[1], sys.argv[2]
 E = lambda k, d: float(os.environ.get(k, d))
-HEM = E('HEM', -0.45); OFF = E('OFF', 0.2); NECK = E('NECK', 6.2); FDROP = E('FDROP', 0.3); RIB = E('RIB', 0.28)
+HEM = E('HEM', -0.25); OFF = E('OFF', 0.2); NECK = E('NECK', 6.2); FDROP = E('FDROP', 0.3); RIB = E('RIB', 0.28)
 HOOD = E('HOOD', 1.0)
 M = json.load(open(SRC)); B = Body(M)
 trunk = ~B.isarm & ~B.ishead
@@ -21,6 +21,22 @@ rib = lambda Y, p: -0.035 * np.clip((HEM + RIB - Y) / RIB, 0, 1)   # 밑단 시�
 T = torso_tube(B, ytop, HEM, OFF, FLARE=0.0, C=64, R=48, top=NECK + 0.1, hem_ease=0.1, hang_from=4.2, hang=0.99,
                sec=shoulder_section(B, 1.6), top_smooth=(4.9, 40), extra_r=rib)
 X = T['X']; R_, C_ = X.shape[:2]; th, phi, Y = T['th'], T['phi'], T['Y']
+# 가슴 아래는 몸 굴곡(허리 들어감·배·골반)을 따라 물결지지 않게: 높이-반지름 곡선의 위 볼록 껍질로 곧게 떨어뜨림
+def upper_hull(y, r):
+    o = np.argsort(y); y, r = y[o], r[o]; H = []
+    for p in zip(y, r):
+        while len(H) >= 2 and (H[-1][0] - H[-2][0]) * (p[1] - H[-2][1]) - (H[-1][1] - H[-2][1]) * (p[0] - H[-2][0]) >= 0: H.pop()
+        H.append(p)
+    H = np.array(H); return np.interp(y, H[:, 0], H[:, 1])[np.argsort(o)]
+HY = E('HULLY', 4.3); ribr = lambda yy: 0.035 * np.clip((HEM + RIB - yy) / RIB, 0, 1)
+zc = np.median(T['cz'][T['ys'] < HY])                              # 고정 축(몸 중심이 높이마다 흔들리는 것까지 물결이 되지 않게)
+for c in range(C_):
+    a = np.arctan2(X[:, c, 0], X[:, c, 2] - zc); r = np.hypot(X[:, c, 0], X[:, c, 2] - zc) + ribr(Y[:, c])
+    m = Y[:, c] < HY
+    if m.sum() > 3:
+        k = E('HK', 0.75) - E('HKS', 0.45) * np.sin(phi[c]) ** 2                    # 앞뒤는 많이, 옆은 덜 펴서 통짜가 되지 않게
+        rn = r.copy(); rn[m] = r[m] + k * (np.maximum(upper_hull(Y[m, c], r[m]), r[m]) - r[m]); rn -= ribr(Y[:, c])
+        X[:, c, 0] = np.sin(a) * rn; X[:, c, 2] = zc + np.cos(a) * rn
 U = np.tile(np.arange(C_) / C_, (R_, 1)); V = 0.02 + 0.68 * T['s'][:, None] * np.ones((1, C_))
 p0, u0, f0 = grid_mesh(X, U, V)
 parts = [(p0, u0, f0, np.ones(len(p0)))]
