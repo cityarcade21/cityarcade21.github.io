@@ -18,6 +18,22 @@ bandm = ((v > 0.02) & (v < 0.032)) | ((v > 0.272) & (v < 0.302)) | ((v > 0.462) 
 rib2 = np.abs(np.sin(np.pi * u * 150))
 ks = np.where(bandm, 0.86 + 0.1 * rib2 ** 0.5, ks)
 knit = kc[None, None, :] * ks[:, :, None]
+# 앞 지퍼(2026-12-05 사용자 "앞부분에 쟈크달기"): 몸판 앞 가운데(u 0.5), 목선(v 0.02)부터 밑단(v 0.30)까지. ZIP=0이면 없음
+import os
+if os.environ.get('ZIP', '1') != '0':
+    zc = hx(os.environ.get('ZIPC', '#c9c6bd')); du = u - 0.5; adu = np.abs(du); body = (v > 0.02) & (v < 0.30)
+    tape = body & (adu < 0.0095)
+    knit = np.where(tape[:, :, None], knit * 0.82, knit)                                   # 지퍼 천(니트보다 조금 어둡게)
+    P_ = 0.005; ph_ = (v / P_) % 1; side = np.where(ph_ < 0.5, -1, 1)                      # 이빨: 왼쪽·오른쪽 번갈아 맞물림
+    tooth = body & (v > 0.03) & (adu < 0.0055) & (du * side > -0.0015) & (np.abs(ph_ % 0.5 - 0.25) < 0.17)
+    tsh = 0.85 + 0.3 * (1 - np.abs(ph_ % 0.5 - 0.25) / 0.17)
+    knit = np.where(tooth[:, :, None], zc[None, None, :] * tsh[:, :, None], knit)
+    # 손잡이(목선 바로 아래): 몸통(slider) + 아래로 늘어진 고리(pull tab)
+    sl = (v > 0.024) & (v < 0.037) & (adu < 0.0085)
+    tab = (v > 0.037) & (v < 0.066) & (adu < 0.0045 + 0.0012 * (v - 0.037) / 0.029)
+    hole = (v > 0.05) & (v < 0.058) & (adu < 0.0018)
+    knit = np.where((sl | (tab & ~hole))[:, :, None], zc[None, None, :] * (1.05 - 5 * (v - 0.024))[:, :, None], knit)
+    knit = np.where(hole[:, :, None], knit * 0.55, knit)
 # 바지
 f = np.zeros((S, S))
 for k, a in ((5, .5), (9, .3)):
