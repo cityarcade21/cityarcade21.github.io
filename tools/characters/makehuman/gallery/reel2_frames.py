@@ -519,8 +519,8 @@ MULTI_CUTS = [(0, 'W', 'push'), (16, 'KYC', 'crash'), (30, 'Y_CU', 'push'), (46,
 
 
 # 12컷 판(2026-12-05 사용자 선택: 컷 수 줄이기 + 카메라 15대 이상 유지). 넷째 값이 있으면 컷 안에서 그 카메라 자리로 미끄러지듯 옮겨 간다. MULTI_SET=12로 켠다
-MULTI_CUTS12 = [(0, 'W', 'push', 'W_L'), (30, 'YK', 'push', 'K_CU'), (62, 'BODY', 'crash', 'LOW'), (116, 'FIST', 'crash', 'M3'), (182, 'M_PRO', 'crash', 'HIGH'), (242, 'KYC', 'crash', 'BACK_M'),
-                (290, 'FIST', 'push', 'K_LOW'), (342, 'M3', 'push', 'YK'), (386, 'M_LOW', 'crash', 'M3'), (430, 'FIN', 'crash'), (462, 'HIGH_R', 'push'), (482, 'W_R', 'pull')]
+MULTI_CUTS12 = [(0, 'W', 'push', 'W_L'), (30, 'K_CU', 'push'), (62, 'BODY', 'crash', 'LOW'), (116, 'FIST', 'crash', 'M3'), (182, 'M_PRO', 'crash', 'HIGH'), (242, 'KYC', 'crash', 'M3'),
+                (290, 'FIST', 'push', 'K_LOW'), (342, 'M3', 'push', 'LOW'), (386, 'M_LOW', 'crash', 'M3'), (430, 'FIN', 'crash'), (462, 'HIGH_R', 'push'), (482, 'W_R', 'pull')]
 # 2차(2026-12-05 사용자): 유키 클로즈업 삭제, 유키는 전체 화면(W·W_L·W_R·HIGH·HIGH_R)에서만 보이게. 나머지 카메라는 유키가 안 잡히는 각도로 고름
 if os.environ.get('MULTI_SET') == '12': MULTI_CUTS = MULTI_CUTS12
 if os.environ.get('MULTI_CUTS_JSON'): MULTI_CUTS = [tuple(c) for c in json.loads(os.environ['MULTI_CUTS_JSON'])]   # 시험용: 컷 목록을 직접 넘김
