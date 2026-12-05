@@ -313,3 +313,4 @@
 - 2026-12-05 ⑨ knitwide 색·무늬 10가지 시안(docs/mockups/kay_outfit_knitwide_colors.jpg), tex_knitwide.py에 STRIPE·SW(가로 줄무늬) 추가
 - 2026-12-05 ⑨ knitwide_02~06 포장(차콜·와인·슬레이트 블루·올리브·화이트)
 - 2026-12-05 ⑨ knitwide 지퍼 윗부분 이빨 뺌(ZOPEN 0), knitwide_01~06.jpg 다시 만듦
+- K 옷 ⑨ 니트: 목선 가장자리가 살에서 뜨던 틈 고침(knitwide.py BOFFE·BEW), knitwide.json 다시 포장

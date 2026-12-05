@@ -192,7 +192,10 @@ if not CROP and E('BUST', 1) > 0:
             z_ = np.interp(y_, T['ys'], T['cz']); th_ = T['th'][c_]
             rf = ray_far(cache[ky], np.array([0, z_]), np.array([np.sin(th_), np.cos(th_)]))
             if rf <= 0: continue
-            RADM[r_, c_] = rf + E('BOFF', 0.35); WM[r_, c_] = w; ZM[r_, c_] = z_
+            # 목선 가장자리에서는 살에 붙게(BOFFE), 아래로 BEW만큼 내려가며 원래 여유(BOFF)로. 가장자리까지 BOFF면 니트가 살에서 3cm 떠서 그 틈으로 안쪽 면이 보였다(2026-12-05 어려운 일 3, FIELD일 때만)
+            be_ = np.clip((ytop(ph_) - y_) / E('BEW', 0.4), 0, 1); be_ = be_ * be_ * (3 - 2 * be_)
+            bo_ = E('BOFF', 0.35) if not (PUSH and FIELD) else E('BOFFE', 0.07) + (E('BOFF', 0.35) - E('BOFFE', 0.07)) * be_
+            RADM[r_, c_] = rf + bo_; WM[r_, c_] = w; ZM[r_, c_] = z_
     if E('BTOP', 0) > 0 or E('BRY', 4.0) > 0:   # 목선 가장자리 근처는 가슴 사이로 파고들지 않고 다리처럼 건너가게(둘레 방향 이웃 중 가장 바깥 값, 계단 모양 방지)
         NB_ = int(E('BNB', 12))
         for r_ in range(R_):
