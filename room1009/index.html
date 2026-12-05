@@ -370,15 +370,18 @@ const HAND={hipL:['l','pelvis',[.19,.03,0],[1,-.2,-.6]],hipR:['r','pelvis',[-.19
 const hold=(...ks)=>lay({post:w=>{for(const k of ks){const h=HAND[k];IK(h[0],h[1],h[2],h[3],w)}}});
 const sstep=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
 // 발을 번갈아 옮기며 from→to(라디안)로 돈다. 어깨가 먼저, 엉덩이가 뒤따르고, 팔이 살짝 뜬다(빠를수록)
-async function turnWalk(from,to,ms,n){if(!K.g)return;const dir=Math.sign(to-from)||1,f0=dir>0?'l':'r';
- const rot=u=>{const k=Math.min(n-1,Math.floor(u*n)),f=u*n-k;return from+(to-from)*(.88*E.io(u)+.12*(k+E.io(f))/n)};
- const st={u:0};const L=lay({w:1,pose:(P,w)=>{const u=st.u,k=Math.min(n-1,Math.floor(u*n)),f=u*n-k,s=Math.sin(Math.PI*f),
-   li=(k%2==0)?f0:(f0=='l'?'r':'l'),sg=li=='l'?-1:1,v=Math.min(1.6,Math.abs(rot(Math.min(1,u+.01))-rot(Math.max(0,u-.01)))/.02/Math.abs(to-from));
+async function turnWalk(from,to,ms,n){if(!K.g)return;const dir=Math.sign(to-from)||1,f0=dir>0?'l':'r',N=n+1,DG2=180/Math.PI;
+ // 딛은 발은 바닥에 그대로 두고(몸이 도는 만큼 다리를 반대로 비틂) 다른 발만 뒤꿈치를 살짝 들어 따라옴. 마지막 한 걸음은 발만 모음
+ const rot=u=>from+(to-from)*E.io(Math.min(1,u*N/n));
+ const st={u:0};const L=lay({w:1,pose:(P,w)=>{const u=st.u,k=Math.min(N-1,Math.floor(u*N)),f=u*N-k,s=Math.sin(Math.PI*f),
+   li=(k%2==0)?f0:(f0=='l'?'r':'l'),sl=li=='l'?'r':'l',sg=li=='l'?-1:1,
+   r0=rot(k/N),r1=rot((k+1)/N),rp=k>0?rot((k-1)/N):r0,v=Math.min(1.6,Math.abs(rot(Math.min(1,u+.01))-rot(Math.max(0,u-.01)))/.02/Math.abs(to-from));
+   const yS=-(rot(u)-r0)*DG2,yM=-(r0-rp)*DG2*(1-E.io(f));
    const LK=li=='l'?'kneeL':'kneeR',SK=li=='l'?'kneeR':'kneeL';
-   mixP(P,{knee:0,[SK]:5,[LK]:6,dx:.012*sg*s,hipRoll:-sg*1.5*s,hipTwist:-dir*v*5,
-    leg:{[li]:{yaw:dir*(li=='l'?1:-1)*5*s}},arms:{l:{raise:-32+v*7},r:{raise:-32+v*7}}},w);
-   addP(P,{spine:[0,dir*v*6,0],head:[0,dir*v*7,0]},w)}});
- await anim(ms,t=>t,u=>{st.u=u;K.g.rotation.y=rot(u)});LAY.delete(L);K.g.rotation.y=to}
+   mixP(P,{knee:0,[SK]:5,[LK]:5+11*s,dx:.02*sg*s,hipRoll:-sg*2.5*s,
+    leg:{[li]:{yaw:yM,hip:2*s,pt:-14*s},[sl]:{yaw:yS}},arms:{l:{raise:-32+v*6},r:{raise:-32+v*6}}},w);
+   if(s>.3)P.lift=li;addP(P,{spine:[0,dir*v*6,0],head:[0,dir*v*7,0]},w)}});
+ await anim(ms*N/n,t=>t,u=>{st.u=u;K.g.rotation.y=rot(u)});LAY.delete(L);K.g.rotation.y=to}
 // 한 발 끝을 축으로 빙글(다른 발은 뒤로 접고 팔을 살짝 벌림): 반 바퀴씩 두 번
 async function turnPivot(from,ms){if(!K.g)return;const L=lay({pose:(P,w)=>mixP(P,{knee:0,kneeL:4,kneeR:8,dx:.02,hipRoll:-3,arms:{l:{raise:-14,fwd:10},r:{raise:-14,fwd:10}},head:[-3,0,0]},w)});
  await fin(L,350);await anim(ms,E.io,t=>K.g.rotation.y=from+2*Math.PI*t);await fout(L,300)}
@@ -397,7 +400,7 @@ async function spin(idx,bufP){   // "어때?" 하고 한 바퀴 돌며 옷과 �
  const r0=K.g?K.g.rotation.y:0,q=location.search,TAU=2*Math.PI;
  const half=/[?&]half/.test(q)?true:/[?&]full/.test(q)||/[?&]pivot/.test(q)?false:Math.random()<0.5;   // 반은 한 바퀴, 반은 반 바퀴 돌고 어깨 너머로 돌아봄
  const pivot=/[?&]pivot/.test(q)?true:/[?&]full/.test(q)?false:Math.random()<0.4;   // 한 바퀴는 걸음으로 또는 한 발 축으로
- if(K.g&&!half){if(pivot)await turnPivot(r0,1900);else await turnWalk(r0,r0+TAU,3000,8);
+ if(K.g&&!half){if(pivot)await turnPivot(r0,1900);else await turnWalk(r0,r0+TAU,3000,10);
   const [L,H]=popPose();fin(L,500);fin(H,600);await settle(r0+TAU,.09,600);await wait(1300);await Promise.all([fout(L,500),fout(H,500)])}
  if(K.g&&half){const R=135*Math.PI/180;
   await turnWalk(r0,r0+R,1600,4);const H=hold('hipL'),L=lay({pose:(P,w)=>mixP(P,{dx:-.05,hipRoll:-8,kneeR:14,kneeL:0},w)});
