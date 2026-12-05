@@ -466,7 +466,7 @@ def yuki_rows(hits, kinds, n):
 DUO_CAMS = dict(   # bx·bz: 케이 자리 기준 보는 곳(m), ca: 카메라 방위(도, +면 케이 얼굴 쪽·-면 유키 얼굴 쪽), d: 거리
     W=dict(ca=0, bx=0.46, bz=0.05, ty=0.98, cy=1.0, d=7.6),        # 전체(옆)
     KY=dict(ca=-50, bx=0.62, bz=0.08, ty=1.08, cy=1.3, d=4.5),     # 케이 어깨 너머 유키 얼굴
-    KYC=dict(ca=-44, bx=0.84, bz=0.08, ty=1.1, cy=1.3, d=3.7),   # 유키 얼굴 더 가까이(마지막 한 방)
+    KYC=dict(ca=-44, bx=1.0, bz=0.08, ty=1.1, cy=1.3, d=3.7),   # 유키 얼굴 더 가까이(마지막 한 방)
     YK=dict(ca=50, bx=0.28, bz=0.05, ty=1.12, cy=1.36, d=4.5),      # 유키 어깨 너머 케이 얼굴
     MK=dict(ca=-28, bx=0.46, bz=0.05, ty=1.1, cy=1.2, d=6.0),      # 중간 거리, 유키 얼굴 쪽
     MY=dict(ca=28, bx=0.46, bz=0.05, ty=1.1, cy=1.2, d=6.0))       # 중간 거리, 케이 얼굴 쪽
@@ -518,6 +518,7 @@ for f, v in enumerate(rows):
         if amp >= 6 and 0 <= d < 8: cam['z'] = cam.get('z', 1) + 0.04 * (1 - d / 8)
     F['cam'] = cam
     post = 'fight(' + json.dumps(F) + ',o)'
+    if os.environ.get('SPRING') == '1': post += ';window.DUO_DT=%g;springStep(%g)' % (1 / 30 / SUB, 1 / 30 / SUB)   # 머리끝·옷 밑단 스프링(spring.js, springmorph.py로 모양을 넣은 모델)
     if DUO: post += ';duo(' + json.dumps(unflat(rows2[len(shots)])) + ',' + json.dumps(faces2[len(shots)]) + ')'
     shots.append({'P': {'face': nat.face_blink(f / 30) if NAT else {}}, 'mood': MOOD, 'o': {'yaw': round(yaw_at(f), 2), 'hl': 'fist', 'hr': 'fist', 'fov': 24, 'pre': f'enableDQS({DQS_MIX})', 'post': post}})
 json.dump(shots, open(os.path.join(OUT, 'reel.json'), 'w'))
