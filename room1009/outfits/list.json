@@ -40,6 +40,22 @@
   }
  },
  {
+  "id": "hoodie_01",
+  "shape": "hoodie",
+  "name": "후드티(짧은 원피스)",
+  "tex": {
+   "hoodie": "hoodie_01.jpg"
+  }
+ },
+ {
+  "id": "cocktail_01",
+  "shape": "cocktail",
+  "name": "칵테일 드레스(끈 없음)",
+  "tex": {
+   "cocktail": "cocktail_01.jpg"
+  }
+ },
+ {
   "id": "tee_01",
   "shape": "tee",
   "name": "지금 옷(흰 티+분홍 반바지)",

@@ -24,8 +24,9 @@ html,body{height:100%;background:#0e1420;overflow:hidden;font-family:-apple-syst
 #corr.dark .sc .lamp{background:#9c8a70;box-shadow:none}
 #frame{position:absolute;left:38px;right:38px;top:96px;height:600px;background:#1d2f4a;box-shadow:0 10px 30px rgba(0,0,0,.25),inset 0 0 0 6px #24395a;perspective:1000px}
 #inside{position:absolute;left:22px;right:22px;top:22px;bottom:0;background:radial-gradient(ellipse at 50% 35%,#6a4048,#2a1a20 75%)}
-#doorL{position:absolute;left:60px;top:118px;width:270px;height:578px;perspective:1100px;transform-origin:135px 304px}
-#door{position:absolute;inset:0;background:linear-gradient(90deg,#f4f1ec,#fbf9f6 50%,#efebe5);box-shadow:inset 0 0 0 1px #ddd6cc;transform-origin:0 50%;backface-visibility:visible}
+#doorL{position:absolute;left:60px;top:118px;width:270px;height:578px;perspective:717px;transform-origin:135px 304px}
+#door{position:absolute;inset:0;background:linear-gradient(90deg,#f4f1ec,#fbf9f6 50%,#efebe5);box-shadow:inset 0 0 0 1px #ddd6cc;transform-origin:0 50%;backface-visibility:visible;transform-style:preserve-3d}
+.dedge{position:absolute;left:100%;top:0;bottom:0;width:14px;background:linear-gradient(90deg,#d6cec2,#c4baac);transform-origin:0 50%;transform:rotateY(90deg)}
 #dsh{position:absolute;inset:0;background:linear-gradient(90deg,rgba(40,30,20,.15),rgba(20,15,10,.6));opacity:0;pointer-events:none}
 #spill{position:absolute;left:30px;right:30px;top:694px;height:150px;background:radial-gradient(ellipse at 50% 0,rgba(255,196,130,.75),rgba(255,180,110,.25) 45%,transparent 70%);opacity:0;pointer-events:none}
 #door.shake{animation:sh .12s 3}
@@ -36,6 +37,7 @@ html,body{height:100%;background:#0e1420;overflow:hidden;font-family:-apple-syst
 .viewer{position:absolute;left:50%;top:150px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:radial-gradient(#222 40%,#c9a35a 45%)}
 .knocker{position:absolute;left:50%;top:205px;margin-left:-16px;width:32px;height:40px;border:4px solid #c49a45;border-radius:50% 50% 45% 45%;border-top-width:6px;transform-origin:50% 0}
 .lever{position:absolute;right:20px;top:300px;transform-origin:calc(100% - 6px) 50%;width:58px;height:12px;border-radius:6px;background:linear-gradient(#f2d68e,#b98a35);box-shadow:0 2px 3px rgba(0,0,0,.25)}
+.num{position:absolute;left:0;right:0;top:345px;text-align:center;font:italic 600 24px/27px Georgia,serif;color:#c09445;text-shadow:0 1px 0 #fff,0 -1px 1px rgba(80,50,10,.4)}
 .rose{position:absolute;right:14px;top:292px;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fbe7ae,#b98a35)}
 #light{position:absolute;left:22px;right:22px;bottom:-4px;height:4px;background:#ffe2a8;box-shadow:0 0 18px 6px rgba(255,210,140,.7);transition:all .4s}
 #corr.dark #light{background:#776a5c;box-shadow:none}
@@ -108,7 +110,7 @@ html,body{height:100%;background:#0e1420;overflow:hidden;font-family:-apple-syst
  <div id="title"><div class="deco"></div><div class="fan"></div><div class="fl">THE 10TH FLOOR</div><h1>Room 1009</h1><div class="tag">Someone's always awake here.</div>
   <div class="card"><b>GRAND HOTEL</b><s></s><i>1009</i></div><button id="visit">VISIT</button><div class="note">BEST WITH SOUND ON</div></div>
  <div id="kscene"><img id="kimg" src="kay.jpg" alt=""><canvas id="kcv"></canvas><div class="kglow"></div></div>
- <div id="doorL"><div id="door"><div class="pnl a"></div><div class="pnl b"></div><div class="viewer"></div><div class="knocker" id="kn"></div><div class="rose"></div><div class="lever"></div><div id="light"></div><div id="dsh"></div></div></div>
+ <div id="doorL"><div id="door"><div class="pnl a"></div><div class="pnl b"></div><div class="viewer"></div><div class="knocker" id="kn"></div><div class="num">1009</div><div class="rose"></div><div class="lever"></div><div class="dedge"></div><div id="light"></div><div id="dsh"></div></div></div>
  <div id="corr">
   <div class="ceil"><div class="dl" style="left:90px"></div><div class="dl" style="left:284px"></div></div>
   <div class="wall"></div><div class="pan l"></div><div class="pan r"></div>
@@ -150,7 +152,7 @@ const chime=(up)=>{const a=ac();if(!a)return;const ns=up?[659,784,988,1319]:[988
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
 // ---- 3D K (게임용 Kay 모델, 무표정)
-const K={ok:false,run:false,talk:0};
+const K={ok:false,run:false,talk:0,ox:0,reach:0};const KR={raise:48,fwd:22,elbow:18};   // 문 모서리를 잡은 왼팔
 async function loadKay(){
  if(!window.THREE)throw 0;const T=THREE,cv=$('kcv'),W=390,H=844,DPR=Math.min(1.5,devicePixelRatio||1);
  const r=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});r.setPixelRatio(DPR);r.setSize(W,H,false);r.outputEncoding=T.sRGBEncoding;r.setClearColor(0x1a1014,1);
@@ -188,8 +190,14 @@ async function loadKay(){
   const hd=new Uint8Array(bodyIdx.length/3);for(let i=0;i<S.hide.length;i+=2)hd.fill(1,S.hide[i],S.hide[i]+S.hide[i+1]);
   const ix=[];for(let f=0;f<hd.length;f++)if(!hd[f])ix.push(bodyIdx[3*f],bodyIdx[3*f+1],bodyIdx[3*f+2]);bodyG.setIndex(ix);
   for(const me of worn){g2.remove(me);me.material.dispose();me.geometry.dispose()}worn=nw;wornId=o.id};
- K.nextOutfit=()=>{const q=(location.search.match(/[?&]outfit=([\w-]+)/)||[])[1];if(q)return q;const c=OL.filter(x=>x.id!=wornId);return c.length?c[Math.floor(Math.random()*c.length)].id:wornId};
- await K.wear(OL[Math.floor(Math.random()*OL.length)].id);
+ // 옷 규칙(2026-12-05 사용자): 들어올 때 차려입은 옷 한 벌(밤 11시~새벽 5시엔 처음부터 편한 옷), 문을 3~4번째 열 때 한 번만 편한 옷으로 갈아입고 그 뒤로는 그대로
+ const COMFY=new Set(['pajama_01','hoodie_01','tee_01','robe_01']),isComfy=id=>{const o=OL.find(x=>x.id==id);return o&&(o.comfy!=null?o.comfy:COMFY.has(id))};
+ const qO=(location.search.match(/[?&]outfit=([\w-]+)/)||[])[1],anyOf=a=>a[Math.floor(Math.random()*a.length)].id;
+ const hr=new Date().getHours(),late=hr>=23||hr<5;let opens=0,changed=false;const changeAt=3+(Math.random()<.5?1:0);
+ K.nextOutfit=()=>{K.justChanged=false;if(qO)return qO;opens++;
+  if(!changed&&opens>=changeAt&&!isComfy(wornId)){const c=OL.filter(x=>isComfy(x.id));if(c.length){changed=true;K.justChanged=true;return anyOf(c)}}
+  return wornId};
+ {const pool=OL.filter(x=>!!isComfy(x.id)==late);await K.wear(qO||anyOf(pool.length?pool:OL))}
  // 자세 (사진 찍는 도구의 setPose와 같은 방식)
  const D2R=Math.PI/180,V=(x,y,z)=>new T.Vector3(x,y,z),qa=(ax,deg)=>new T.Quaternion().setFromAxisAngle(ax.clone().normalize(),deg*D2R);
  const X=V(1,0,0),Y=V(0,1,0),Z=V(0,0,1);const bd=n=>M.bones.find(x=>x.name===n);
@@ -214,14 +222,70 @@ async function loadKay(){
    BB['upperarm_'+s].quaternion.copy(qa(Y,-sg*(a.fwd||0))).multiply(qa(Z,sg*(a.raise||0))).multiply(qa(U[s],sg*(a.twist||0)));
    BB['lowerarm_'+s].quaternion.copy(qa(ELB[s],(a.elbow||39)-39)).multiply(qa(FA[s],sg*(a.fore||0)));BB['hand_'+s].quaternion.copy(qa(Z,sg*(a.wrist||0)))}
   const RX={f:[12,16,20,24],t:8};hand('l',RX);hand('r',RX)};
- g2.rotation.y=-12*D2R;K.g=g2;K.cam={d:7.2,y:1.5,ly:1.01};
+ g2.rotation.y=-12*D2R;K.g=g2;K.cam={d:2.6,y:1.42,ly:1.22};
+ /* ---- 3D 문(2026-12-05): 여는 순간부터 닫힐 때까지는 CSS 문 대신 이 문을 그린다. 닫힌 모습이 CSS 문과 화면에서 겹치도록,
+    CSS 문(270×578px, 화면에서 2.77배)의 점마다 카메라 광선을 문 평면(z=ZD)에 쏘아 꼭짓점을 놓는다. 경첩은 화면 왼쪽, 방 안쪽(-z)으로 열린다 */
+ {const ZD=.4,TH=.05,SC=7.2/2.6,VB=704,Q4=T.Quaternion;
+  cam.position.set(.55,K.cam.y,K.cam.d);cam.lookAt(.55,K.cam.ly,0);cam.updateMatrixWorld(true);cam.updateProjectionMatrix();
+  const ray=(u,v)=>{const sx=195+(60+u-195)*SC,sy=422+(118+v-422)*SC,p=V(sx/W*2-1,1-sy/H*2,.5).unproject(cam),d=p.sub(cam.position),k=(ZD-cam.position.z)/d.z;return cam.position.clone().add(d.multiplyScalar(k))};
+  const HX=ray(0,300).x,hinge=new T.Group();hinge.position.set(HX,0,ZD);sc.add(hinge);const P=(u,v)=>{const p=ray(u,v);return V(p.x-HX,p.y,0)};
+  const DW=P(270,300).x,DTOP=P(135,0).y,PX=DW/270;
+  // 앞면 그림: CSS 문과 같은 색·판·문구멍·노커·손잡이 받침(손잡이 막대는 따로 움직여야 해서 따로)
+  const [cw,chh]=[1024,2048],dc=document.createElement('canvas');dc.width=cw;dc.height=chh;const x=dc.getContext('2d');x.scale(cw/270,chh/VB);
+  let g=x.createLinearGradient(0,0,270,0);g.addColorStop(0,'#f4f1ec');g.addColorStop(.5,'#fbf9f6');g.addColorStop(1,'#efebe5');x.fillStyle=g;x.fillRect(0,0,270,VB);
+  x.fillStyle='#ddd6cc';x.fillRect(0,0,270,1);x.fillRect(0,0,1,578);x.fillRect(269,0,1,578);
+  for(const [py,phh] of [[26,250],[300,252]]){const px=24,pw=222;x.fillStyle='#fff';x.fillRect(px,py+phh,pw,1);x.fillStyle='#ddd5ca';x.fillRect(px,py,pw,phh);
+   const a=160*D2R,dx=Math.sin(a),dy=-Math.cos(a),L=(Math.abs(pw*dx)+Math.abs(phh*dy))/2,cx=px+pw/2,cy=py+phh/2;g=x.createLinearGradient(cx-dx*L,cy-dy*L,cx+dx*L,cy+dy*L);g.addColorStop(0,'#fbfaf7');g.addColorStop(1,'#ece7e0');
+   x.fillStyle=g;x.fillRect(px+3,py+3,pw-6,phh-6);x.strokeStyle='rgba(0,0,0,.05)';x.lineWidth=1.6;x.beginPath();x.moveTo(px+3,py+3);x.lineTo(px+pw-3,py+phh-3);x.moveTo(px+pw-3,py+3);x.lineTo(px+3,py+phh-3);x.stroke();
+   x.strokeStyle='#fff';x.lineWidth=2;x.strokeRect(px+4,py+4,pw-8,phh-8)}
+  x.fillStyle='#c9a35a';x.beginPath();x.arc(135,156,6,0,7);x.fill();x.fillStyle='#222';x.beginPath();x.arc(135,156,3.6,0,7);x.fill();
+  x.fillStyle='#c49a45';x.beginPath();x.ellipse(135,225,16,20,0,0,7);x.ellipse(135,226,12,15,0,0,7);x.fill('evenodd');
+  g=x.createRadialGradient(240.4,300.4,0,240.4,300.4,22);g.addColorStop(0,'#fbe7ae');g.addColorStop(1,'#b98a35');x.fillStyle=g;x.beginPath();x.arc(244,304,12,0,7);x.fill();
+  x.font='italic 600 24px Georgia,serif';x.textAlign='center';x.textBaseline='alphabetic';x.save();x.shadowColor='rgba(80,50,10,.4)';x.shadowBlur=1*cw/270;x.shadowOffsetY=-1*chh/VB;x.fillStyle='#c09445';x.fillText('1009',135,366.5);x.restore();
+  x.fillStyle='#fff';x.fillText('1009',135,367.5);x.fillStyle='#c09445';x.fillText('1009',135,366.5);
+  const dt=new T.CanvasTexture(dc);dt.encoding=T.sRGBEncoding;dt.anisotropy=8;
+  const NU=8,NV=20,pos=[],uv=[],ix=[];for(let j=0;j<=NV;j++)for(let i=0;i<=NU;i++){const u=270*i/NU,v=VB*j/NV,p=P(u,v);pos.push(p.x,Math.max(0,p.y),0);uv.push(i/NU,1-j/NV)}
+  for(let j=0;j<NV;j++)for(let i=0;i<NU;i++){const a=j*(NU+1)+i,b=a+1,c=a+NU+1,d=c+1;ix.push(a,c,b,b,c,d)}
+  const fg=new T.BufferGeometry();fg.setAttribute('position',new T.Float32BufferAttribute(pos,3));fg.setAttribute('uv',new T.Float32BufferAttribute(uv,2));fg.setIndex(ix);
+  const front=new T.Mesh(fg,new T.MeshBasicMaterial({map:dt}));hinge.add(front);
+  // 열릴수록 어두워지는 그늘(CSS #dsh와 같은 값)
+  const sc2=document.createElement('canvas');sc2.width=64;sc2.height=2;const y2=sc2.getContext('2d');g=y2.createLinearGradient(0,0,64,0);g.addColorStop(0,'rgba(40,30,20,.15)');g.addColorStop(1,'rgba(20,15,10,.6)');y2.fillStyle=g;y2.fillRect(0,0,64,2);
+  const shade=new T.Mesh(fg,new T.MeshBasicMaterial({map:new T.CanvasTexture(sc2),transparent:true,opacity:0,depthWrite:false}));shade.position.z=.0015;shade.renderOrder=1;hinge.add(shade);
+  // 두께(옆면)와 방 쪽 면
+  const eM=new T.MeshBasicMaterial({color:0xcdc4b7}),bM=new T.MeshStandardMaterial({color:0xe9e3da,roughness:.8});
+  const body=new T.Mesh(new T.BoxGeometry(DW-.008,DTOP-.004,TH),[eM,eM,eM,eM,bM,bM]);body.position.set(DW/2,DTOP/2,-TH/2-.002);hinge.add(body);
+  // 손잡이: 복도 쪽(그림과 같은 납작한 금색 막대, 받침 가운데를 축으로 돈다)과 방 쪽(K가 잡는 것)
+  const lc=document.createElement('canvas');lc.width=116;lc.height=24;const lx=lc.getContext('2d');g=lx.createLinearGradient(0,0,0,24);g.addColorStop(0,'#f2d68e');g.addColorStop(1,'#b98a35');lx.fillStyle=g;
+  lx.beginPath();lx.moveTo(12,0);lx.lineTo(104,0);lx.arc(104,12,12,-Math.PI/2,Math.PI/2);lx.lineTo(12,24);lx.arc(12,12,12,Math.PI/2,Math.PI*1.5);lx.fill();const lt=new T.CanvasTexture(lc);lt.encoding=T.sRGBEncoding;
+  const lvF=new T.Group(),pv=P(244,306);lvF.position.set(pv.x,pv.y,.004);const lf=new T.Mesh(new T.PlaneGeometry(58*PX,12*PX),new T.MeshBasicMaterial({map:lt,transparent:true}));lf.position.x=-23*PX;lf.renderOrder=2;lvF.add(lf);hinge.add(lvF);
+  const gold=new T.MeshStandardMaterial({color:0xd9b25c,metalness:.6,roughness:.35,emissive:0x3a2a08});
+  const lvB=new T.Group();lvB.position.set(pv.x,pv.y,-TH-.004);const stem=new T.Mesh(new T.CylinderGeometry(.012,.012,.05,10),gold);stem.rotation.x=Math.PI/2;stem.position.z=-.025;lvB.add(stem);
+  const bar=new T.Mesh(new T.BoxGeometry(.15,.02,.018),gold);bar.position.set(-.065,0,-.05);lvB.add(bar);const rs=new T.Mesh(new T.CylinderGeometry(.034,.034,.008,20),gold);rs.rotation.x=Math.PI/2;lvB.add(rs);hinge.add(lvB);
+  // 문틀 옆 벽(카메라가 물러나는 "어때?" 장면에서 문 옆이 비어 보이지 않게)
+  const wM=new T.MeshStandardMaterial({color:0x1d2f4a,roughness:.9});for(const [x0,x1] of [[-2,HX-.012],[HX+DW+.012,3]]){const w=new T.Mesh(new T.BoxGeometry(x1-x0,2.6,.1),wM);w.position.set((x0+x1)/2,1.3,ZD-.03);sc.add(w)}
+  hinge.visible=false;
+  const GP={lever:V(pv.x-.075,pv.y,-TH-.058),edge:V(DW-.01,1.16,-TH/2)};
+  K.door={set(a){hinge.rotation.y=a*D2R;shade.material.opacity=Math.min(1,a/80)},lever(deg){lvF.rotation.z=deg*D2R;lvB.rotation.z=deg*D2R},show(v){hinge.visible=v},
+   grip(k){hinge.updateWorldMatrix(true,false);return GP[k].clone().applyMatrix4(hinge.matrixWorld)}};
+  // 팔 IK: 어깨에서 목표점까지 두 뼈(위팔·아래팔)를 굽혀 손목을 목표에 댄다. w: 0(평소 자세)~1(완전히 잡음)
+  const REFU={},REFL={};for(const s of ['l','r']){const sg=s=='l'?1:-1;REFU[s]=qa(Y,-sg*KR.fwd).multiply(qa(Z,sg*KR.raise));REFL[s]=qa(ELB[s],KR.elbow-39)}
+  const L1=len('upperarm_l')*.1,L2=len('lowerarm_l')*.1,GRIP={f:[58,62,64,66],t:26},REST={f:[12,16,20,24],t:8};
+  K.ik=(s,target,w)=>{const up=BB['upperarm_'+s],lo=BB['lowerarm_'+s];g2.updateWorldMatrix(true,true);
+   const S=up.getWorldPosition(V(0,0,0)),tv=target.clone().sub(S),dn=tv.clone().normalize(),d=Math.min(Math.max(tv.length()-.075,.14),L1+L2-.004);
+   const a=(L1*L1-L2*L2+d*d)/(2*d),h=Math.sqrt(Math.max(0,L1*L1-a*a)),pole=V(s=='l'?.5:-.5,-1,-.35);pole.sub(dn.clone().multiplyScalar(pole.dot(dn))).normalize();
+   const E=S.clone().add(dn.clone().multiplyScalar(a)).add(pole.multiplyScalar(h)),Wp=S.clone().add(dn.clone().multiplyScalar(d)),d1=E.clone().sub(S).normalize(),d2=Wp.clone().sub(E).normalize();
+   const pq=up.parent.getWorldQuaternion(new Q4()),ref=pq.clone().multiply(REFU[s]),qU=new Q4().setFromUnitVectors(U[s].clone().applyQuaternion(ref).normalize(),d1).multiply(ref);
+   const refL=qU.clone().multiply(REFL[s]),qL=new Q4().setFromUnitVectors(FA[s].clone().applyQuaternion(refL).normalize(),d2).multiply(refL);
+   up.quaternion.slerp(pq.invert().multiply(qU),w);lo.quaternion.slerp(qU.clone().invert().multiply(qL),w);
+   hand(s,{f:REST.f.map((v,i)=>lerp(v,GRIP.f[i],w)),t:lerp(REST.t,GRIP.t,w)})}}
  let last=0,t0=performance.now();
  const frame=now=>{if(!K.run)return;requestAnimationFrame(frame);if(now-last<16)return;last=now;const t=(now-t0)/1000;
   const br=Math.sin(t*1.7),sw=Math.sin(t*0.45),tk=K.talk>now?Math.sin(t*7)*1.2:0;
-  setPose({legsIn:5,kneeR:12+sw*2,hipRoll:-5+sw*1.5,dx:-0.03,spine:[br*1.1,4+sw*2+(K.hy||0)*0.45,2],head:[4+tk+Math.sin(t*0.7)*1.5,-4+Math.sin(t*0.37)*5+(K.hy||0),5+Math.sin(t*0.29)*3],
-   arms:{l:{raise:-32+br*0.8,fwd:6},r:{raise:-32+br*0.8,fwd:6}}});g2.updateWorldMatrix(true,true);cam.position.set(0.55,K.cam.y,K.cam.d);cam.lookAt(0.55,K.cam.ly,0);r.render(sc,cam)};
+  setPose({legsIn:5,kneeR:12+sw*2,hipRoll:-5+sw*1.5,dx:-0.03,spine:[br*1.1,4+sw*2+(K.hy||0)*0.45,2],head:[4+tk+Math.sin(t*0.7)*1.5,8+Math.sin(t*0.37)*2+(K.hy||0),3+Math.sin(t*0.29)*2],
+   arms:{l:{raise:-32+br*0.8,fwd:6},r:{raise:-32+br*0.8,fwd:6}}});g2.position.x=0.55+(K.ox||0);g2.position.z=K.oz||0;if(K.reach>0&&K.grip)K.ik(K.grip.s,K.door.grip(K.grip.k),K.reach);g2.updateWorldMatrix(true,true);cam.position.set(0.55,K.cam.y,K.cam.d);cam.lookAt(0.55,K.cam.ly,0);r.render(sc,cam)};
+ K.draw=()=>{const was=K.run;K.run=true;last=0;frame(performance.now());K.run=was};   // 지금 바로 한 장 그리기(CSS 문을 3D 문으로 바꾸는 순간에 씀)
  K.start=()=>{if(K.run)return;K.run=true;requestAnimationFrame(frame)};K.stop=()=>{K.run=false};
- K.ok=true;
+ K.ok=true;if(/[?&]dbg/.test(location.search))window.K=K;
 }
 const kayReady=loadKay().catch(e=>{console.warn('K 3D 실패, 사진으로',e)});
 
@@ -232,7 +296,8 @@ const NOANS={pretend:[["The light under the door just went out.","Was that a gig
  away:[["The lights are off.","A little card hangs on the handle: \u201cOut for a bit. K\u201d"],["Nobody's home.","Only the moon at the end of the hall."],["Your knock echoes down the empty hall.","She's really out tonight."]]};
 LINES.spin=SPIN;
 const W8=[['word',.45],['spin',.15],['snap',.20],['silent',.15],['come',.05]];
-const roll=()=>{if(/[?&]spin/.test(location.search))return 'spin';let x=Math.random();for(const [k,w] of W8){if((x-=w)<0)return k}return 'word'};
+const roll=()=>{if(/[?&]spin/.test(location.search))return 'spin';if(K.justChanged&&Math.random()<.5)return 'spin';   // 막 갈아입었으면 반은 보여 줌
+let x=Math.random();for(const [k,w] of W8){if((x-=w)<0)return k}return 'word'};
 const buf=async(url)=>{const a=ac();if(!a)return null;try{const r=await fetch(url);return await a.decodeAudioData(await r.arrayBuffer())}catch(e){return null}};
 const playBuf=b=>{const a=ac();if(!a||!b)return;const s=a.createBufferSource();s.buffer=b;const g=a.createGain();g.gain.value=1;s.connect(g).connect(a.destination);s.start()};
 const slam=()=>{const a=ac();if(!a)return;const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(40,t+.25);
@@ -242,7 +307,9 @@ const doorL=$('doorL'),dsh=$('dsh'),spill=$('spill'),lever=document.querySelecto
 const E={io:t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,out:t=>1-Math.pow(1-t,3),in:t=>t*t*t,in2:t=>t*t};
 const anim=(ms,e,fn)=>new Promise(r=>{const t0=performance.now();const st=now=>{const t=Math.min(1,(now-t0)/ms);fn(e(t));if(t<1)requestAnimationFrame(st);else r()};requestAnimationFrame(st)});
 const lerp=(a,b,t)=>a+(b-a)*t;
-const setDoor=a=>{door.style.transform='rotateY('+a+'deg)';dsh.style.opacity=Math.min(1,a/80);spill.style.opacity=Math.min(1,a/35)};
+const kglow=document.querySelector('.kglow');
+let doorA=0;const setDoor=a=>{doorA=a;door.style.transform='rotateY('+a+'deg)';dsh.style.opacity=Math.min(1,a/80);spill.style.opacity=Math.min(1,a/35);if(K.door){K.door.set(a);kglow.style.opacity=Math.max(0,Math.min(1,(a-22)/30))}};
+const setLever=deg=>{lever.style.transform='rotate('+(-deg)+'deg)';if(K.door)K.door.lever(deg)};
 const FAR={d:7.2,y:1.5,ly:1.01},NEAR={d:2.6,y:1.42,ly:1.22};
 const setDolly=t=>{if(K.cam){K.cam.d=lerp(FAR.d,NEAR.d,t);K.cam.y=lerp(FAR.y,NEAR.y,t);K.cam.ly=lerp(FAR.ly,NEAR.ly,t)}
  const sc2=FAR.d/lerp(FAR.d,NEAR.d,t);corr.style.transform=doorL.style.transform='scale('+sc2+')';$('kimg').style.transform='scale('+(0.38+0.62*t)+')'};
@@ -257,16 +324,30 @@ const slamSnd=()=>{tone(80,35,.45,1);noise(.25,'lowpass',700,1.2);noise(.06,'ban
 const jolt=(px)=>{corr.style.translate='0 '+px+'px';doorL.style.translate='0 '+px+'px';setTimeout(()=>{corr.style.translate=doorL.style.translate=''},45)};
 async function knock(){for(let i=0;i<3;i++){await anim(120,E.out,t=>kn.style.transform='rotateX('+(-55*t)+'deg)');await anim(50,E.in,t=>kn.style.transform='rotateX('+(-55*(1-t))+'deg)');
  brass();jolt(1);await wait(i<2?150+Math.random()*70:0)}}
-async function openDoor(){setDolly(0);setDoor(0);if(K.start)K.start();
- latch();await anim(170,E.out,t=>lever.style.transform='rotate('+(-30*t)+'deg)');
- await anim(450,E.out,t=>setDoor(8*t));anim(260,E.io,t=>lever.style.transform='rotate('+(-30*(1-t))+'deg)');await wait(450+Math.random()*300);
- await anim(1150,E.io,t=>setDoor(8+82*t));await wait(150);
- await anim(1500,E.io,setDolly);corr.style.visibility=doorL.style.visibility='hidden'}
-async function closeDoor(hard){corr.style.visibility=doorL.style.visibility='';
- await anim(hard?650:1300,E.io,t=>setDolly(1-t));
- if(hard){await anim(330,E.in,t=>setDoor(90*(1-t)));setDoor(0);slamSnd();jolt(3);setTimeout(()=>jolt(-2),60)}
- else{await anim(1250,t=>t<.75?E.io(t/.75)*.93:.93+.07*((t-.75)/.25),t=>setDoor(90*(1-t)));setDoor(0);thud()}
- await wait(250);if(K.stop)K.stop()}
+const bez=(x1,y1,x2,y2)=>t=>{let u=t;for(let i=0;i<8;i++){const v=1-u,x=3*v*v*u*x1+3*v*u*u*x2+u*u*u-t,dx=3*v*v*x1+6*v*u*(x2-x1)+3*u*u*(1-x2);if(Math.abs(dx)<1e-6)break;u=Math.min(1,Math.max(0,u-x/dx))}const v=1-u;return 3*v*v*u*y1+3*v*u*u*y2+u*u*u};
+const R=(a,b)=>a+Math.random()*(b-a),DG=Math.PI/180;
+// t=1: 문이 휘둘러 지나가는 자리 뒤로 한 걸음 물러서 문을 잡고 있음, 0: 문간 가운데. shut: 닫으러 갈 때(문이 있는 화면 왼쪽으로 몸을 돌림)
+const kayAt=(t,shut)=>{if(!K.g)return;K.ox=(shut?.07:.05)*t;K.oz=-.45*t;K.reach=t;K.g.rotation.y=(-12+(shut?-20:22)*t)*DG};
+const bob=t=>{if(K.g)K.g.position.y=K.g.userData.y0+Math.abs(Math.sin(t*Math.PI*2))*0.01};
+setDolly(1);   // 처음부터 당겨 둔 채 시작(문 열린 뒤 줌 없음)
+async function openDoor(){setDolly(1);setDoor(0);K.grip={s:'r',k:'lever'};kayAt(1);if(K.door){K.door.show(true);K.door.lever(0);K.draw();doorL.style.visibility='hidden'}if(K.start)K.start();
+ const sp=R(.85,1.15),A=R(72,80),c=R(2,3.5);   // 열 때마다 빠르기·각도가 조금씩 다름
+ latch();await anim(160,E.out,t=>setLever(30*t));
+ await anim(220*sp,E.out,t=>setDoor(c*t));   // 걸쇠만 풀리고 살짝 틈
+ await wait(R(180,420));
+ const T=1500*sp;
+ anim(320,E.io,t=>setLever(30*(1-t)));   // 당기기 시작하며 손잡이 놓음
+ setTimeout(()=>anim(T*.6,bez(.3,0,.3,1),t=>{kayAt(1-t);bob(t)}),T*.5);   // 문이 70도쯤 지나간 뒤(3D 문에 몸이 닿지 않게) 손을 놓고 가운데로 한 걸음
+ await anim(T,bez(.3,0,.12,1),t=>setDoor(c+(A+3-c)*t));   // 확 당기고 길게 느려짐
+ await anim(420,E.io,t=>setDoor(A+3-3*t));   // 끝에서 살짝 되돌아와 섬
+ await wait(T*.1);kayAt(0);bob(0);corr.style.visibility=doorL.style.visibility='hidden'}
+async function closeDoor(hard){corr.style.visibility='';if(!K.door)doorL.style.visibility='';const A=doorA;K.grip={s:'r',k:'edge'};
+ if(hard){await anim(260,E.io,t=>kayAt(t,1));await anim(330,E.in,t=>setDoor(A*(1-t)));setDoor(0);slamSnd();jolt(3);setTimeout(()=>jolt(-2),60)}
+ else{anim(650,bez(.3,0,.3,1),t=>{kayAt(t,1);bob(t)});await wait(300);   // 한 걸음 물러서며 문 모서리를 잡고, 걸음이 끝나기 전에 문이 따라 움직이기 시작한다(동작이 둘로 끊기지 않게)
+  const sp=R(.9,1.1);await anim(950*sp,bez(.35,0,.55,1),t=>setDoor(A-(A-6)*t));   // 밀어서 닫다가
+  await anim(140,E.in,t=>setDoor(6*(1-t)));setDoor(0);thud();   // 마지막에 딸깍 맞물림
+  anim(240,t=>t,t=>setLever(9*Math.sin(Math.PI*t)))}
+ doorL.style.visibility='';await wait(250);kayAt(0);bob(0);if(K.door){K.door.show(false);kglow.style.opacity=''}if(K.stop)K.stop()}
 const MID={d:4.7,y:1.0,ly:0.86};const HY=+((location.search.match(/hy=(-?\d+)/)||[])[1]||-70);
 const camTo=(A,B,t)=>{if(K.cam){K.cam.d=lerp(A.d,B.d,t);K.cam.y=lerp(A.y,B.y,t);K.cam.ly=lerp(A.ly,B.ly,t)}};
 async function spin(idx,bufP){   // "어때?" 하고 한 바퀴 돌며 옷과 몸매를 보여 줌
@@ -311,7 +392,8 @@ btn.onclick=async()=>{
   await cooldown(away?15:10);busy=false;return}
  LS.set('fails',0);LS.set('visits',visits+1);
  const wearP=(K.ok&&K.wear)?K.wear(K.nextOutfit()):null;
- const kind=roll(),idx=kind=='silent'?0:LINES[kind].indexOf(pick(kind,LINES[kind])),bufP=kind=='silent'?null:buf('voice/'+kind+'_'+idx+'.mp3');
+ const kind=roll(),pk=()=>{let t=pick(kind,LINES[kind]);for(let n=0;kind=='spin'&&/New dress/.test(t)&&n<4;n++)t=pick(kind,LINES[kind]);return t},   // 새 드레스 자랑은 안 맞으니 뺌
+ idx=kind=='silent'?0:LINES[kind].indexOf(pk()),bufP=kind=='silent'?null:buf('voice/'+kind+'_'+idx+'.mp3');
  // 문 열기
  await kayReady;if(K.ok&&K.wear){try{await wearP}catch(e){}}const use3d=K.ok;if(use3d)$('kcv').style.opacity=1;else $('kimg').style.opacity=1;
  await openDoor();
