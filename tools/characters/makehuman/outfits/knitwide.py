@@ -102,7 +102,55 @@ if PUSH:
     ap = ap[np.argmax(ap[:, 2])]; BX, BYc = abs(ap[0]), ap[1]
     RB = E('RB', 1.05); PX, PY, PZ = E('PX', 0.75), E('PY', 0.15), E('PZ', 0.2)
     Pd = B.P.copy(); okv = ~B.isarm & ~B.ishead & (B.P[:, 2] > 0.3)
-    for sg in (1, -1):
+    FIELD = E('FIELD', 0) > 0; NCLEFT = None
+    if FIELD:
+        # 2026-12-05 어려운 일 3: 가슴 모으기를 "목표 모양에 몸 점을 얹기"로 다시 짬(FIELD=1). 예전 방식(원판 옮기기 + 집게 + 덧붙이기)은 몸 면이 구겨지고 꼭지가 원래의 두 배쯤 앞으로 나와 뾰족했다
+        #  ① 가슴 없는 가슴판 base(x,y): 원래 가슴 자리(타원) 밖의 몸 점으로 얇은 판 보간
+        #  ② 목표 봉우리 h(|x|,y): 가운데 쪽은 완만해서(FRXI) 두 봉우리가 가운데 선에서 높이 FMID배로 맞닿음 → 한 덩이 + 일자 골. 위쪽 반지름을 길게(FRYU) 해 옆에서 둥근 돔
+        #  ③ 몸 점의 (x,y)를 꼭지째 안쪽·위로 옮기고(꼭지 둘레는 그대로 따라감 → 그림의 꼭지 자리가 봉우리 꼭대기) 나머지는 고르게 펴서 겹친 면을 없앤 뒤 z = base + h
+        #  ④ 골: 가운데 선 점은 가슴판 높이에 두고, 바로 옆 점을 가운데로 바짝 붙임(FGW) → 좁고 깊은 틈. 가운데 선 점의 빛 방향을 아래로 돌려 어두운 선으로 보이게(FCLN)
+        from scipy.interpolate import RBFInterpolator
+        P0 = B.P; u0 = np.abs(P0[:, 0]); sgn = np.where(P0[:, 0] >= 0, 1.0, -1.0)
+        CX, CY = E('FCX', 0.6), BYc + E('FCY', 0.15); RXI, RXO, RYU, RYD, FP = CX / np.sqrt(1 - E('FMID', 0.72) ** (1 / E('FPOW', 1.5))), E('FRXO', 0.85), E('FRYU', 1.15), E('FRYD', 0.8), E('FPOW', 1.5)
+        def mound(u_, y_):
+            a_ = (u_ - CX) / np.where(u_ > CX, RXO, RXI); b_ = (y_ - CY) / np.where(y_ > CY, RYU, RYD); return np.clip(1 - a_ * a_ - b_ * b_, 0, 1) ** FP
+        inmask = lambda u_, y_: ((u_ - BX) / E('FMX', 0.78)) ** 2 + ((y_ - BYc) / np.where(y_ > BYc, E('FMYU', 0.85), E('FMYD', 0.8))) ** 2 < 1
+        fr = ~B.isarm & ~B.ishead & (P0[:, 2] > 0.3)
+        mid = fr & (u0 < 0.02)
+        kn = ~B.isarm & ~B.ishead & (P0[:, 2] > 0.0) & (u0 < 1.9) & (P0[:, 1] > 2.6) & (P0[:, 1] < 6.4) & ~inmask(u0, P0[:, 1])
+        kx = np.stack([u0[kn], P0[kn, 1]], 1); _, ki = np.unique(np.round(kx, 3), axis=0, return_index=True)
+        base = RBFInterpolator(kx[ki], P0[kn, 2][ki], kernel='thin_plate_spline', smoothing=E('FBSM', 0.002))
+        R2 = fr & ~mid & (inmask(u0, P0[:, 1]) | (mound(u0, P0[:, 1]) > 0))
+        # 같은 자리 점(그림 이음매) 묶기 + 이웃
+        g_ = np.unique(np.round(P0, 4), axis=0, return_inverse=True)[1].ravel(); NG = g_.max() + 1
+        ed = np.concatenate([B.F[:, [0, 1]], B.F[:, [1, 2]], B.F[:, [2, 0]]]); eg = np.unique(np.sort(g_[ed], 1), axis=0); eg = eg[eg[:, 0] != eg[:, 1]]
+        def gavg(val):
+            acc = np.zeros((NG,) + val.shape[1:]); cnt = np.zeros(NG); vg = np.zeros((NG,) + val.shape[1:]); vg[g_] = val
+            np.add.at(acc, eg[:, 0], vg[eg[:, 1]]); np.add.at(acc, eg[:, 1], vg[eg[:, 0]]); np.add.at(cnt, eg[:, 0], 1); np.add.at(cnt, eg[:, 1], 1)
+            return (acc / np.maximum(cnt, 1).reshape((-1,) + (1,) * (val.ndim - 1)))[g_]
+        # ③ (u, y) 옮기기: 꼭지 둘레는 통째로, 멀어질수록 덜
+        d0 = np.hypot(u0 - BX, P0[:, 1] - BYc); fw_ = np.clip(1 - d0 / E('FRB', 1.0), 0, 1); fw_ = fw_ * fw_ * (3 - 2 * fw_)
+        Q = np.stack([u0 + (CX - BX) * fw_, P0[:, 1] + (CY + E('FTY', -0.3) - BYc) * fw_], 1)   # FTY: 그림의 꼭지 자리는 봉우리 꼭대기보다 아래에(목선에서 멀리); Q[~R2] = np.stack([u0, P0[:, 1]], 1)[~R2]
+        core = np.clip(1 - d0 / E('FCORE', 0.3), 0, 1); stepw = (R2 * (1 - core * core * (3 - 2 * core)))[:, None]
+        sx = sgn[:, None] * np.array([1.0, 0.0]) + np.array([0.0, 1.0])
+        for _ in range(int(E('FRELAX', 40))):
+            Qs = Q * sx; Qs = Qs + (gavg(Qs) - Qs) * 0.5 * stepw; Q = Qs * sx
+        Q[:, 0] = np.where(R2, np.maximum(Q[:, 0], 0.03), Q[:, 0])
+        # ④ 골: 가운데 선 점의 이웃을 가운데로 바짝
+        midg = np.zeros(NG, bool); midg[g_[mid]] = True; nbm = np.zeros(NG, bool); nbm[eg[midg[eg[:, 1]], 0]] = True; nbm[eg[midg[eg[:, 0]], 1]] = True
+        ring = R2 & nbm[g_]; cst = lambda y_: np.clip(mound(np.zeros_like(y_), y_) / E('FCS', 0.25), 0, 1)
+        c_ = cst(Q[:, 1]) * ring; Q[:, 0] = Q[:, 0] * (1 - c_) + E('FGW', 0.07) * c_
+        Hf = (ap[2] + E('FPZ', 0.3) - base(np.array([[CX, CY]]))[0])
+        Pd = P0.copy(); zz = base(Q[R2]) + Hf * mound(Q[R2, 0], Q[R2, 1])
+        Pd[R2, 0] = sgn[R2] * Q[R2, 0]; Pd[R2, 1] = Q[R2, 1]; Pd[R2, 2] = zz
+        cm = cst(P0[:, 1]) * mid; Pd[:, 2] += Hf * mound(np.zeros(len(P0)), P0[:, 1]) * (1 - E('FCLD', 1.0)) * mid
+        fpush = np.maximum(R2.astype(float), (cm > 0).astype(float)); NCLEFT = cm
+        A2 = lambda X_, F_: 0.5 * ((X_[F_[:, 1], 0] - X_[F_[:, 0], 0]) * (X_[F_[:, 2], 1] - X_[F_[:, 0], 1]) - (X_[F_[:, 2], 0] - X_[F_[:, 0], 0]) * (X_[F_[:, 1], 1] - X_[F_[:, 0], 1]))
+        Fm_ = B.F[R2[B.F].any(1) & fr[B.F].all(1)]; print('field: H %.2f' % Hf, 'verts', int(R2.sum()), 'flipped faces', int((A2(Pd, Fm_) * A2(P0, Fm_) < 0).sum()), '/', len(Fm_), 'cleft verts', int((cm > 0).sum()), 'ring', int(ring.sum()))
+    if FIELD:   # 덮임 검사(그림의 꼭지 색 범위 = 원래 꼭지에서 0.2 안): 가장 높은 곳이 그 자리 목선보다 얼마나 아래인지
+        ar = np.nonzero(R2 & (d0 < 0.2))[0]; mg_ = min(ytop(abs(np.arctan2(Pd[i, 0], Pd[i, 2] - 0.1))) - Pd[i, 1] for i in ar)
+        print('areola top below neckline %.2f' % mg_, 'OK' if mg_ >= E('AMARG', 0.15) else '*** 꼭지 색이 드러남 ***')
+    for sg in ((1, -1) if not FIELD else ()):
         own = okv & (B.P[:, 0] * sg > -0.02)
         d = np.hypot((B.P[:, 0] - sg * BX), (B.P[:, 1] - BYc) * 1.1) / RB
         f = np.clip(1 - d, 0, 1); f = f * f * (3 - 2 * f) * own
@@ -315,9 +363,11 @@ MODE = os.environ.get('PUSHMODE', 'morph')   # morph: 몸 점을 옮기는 값(R
 if PUSH and MODE == 'morph':
     bm = B.mesh; Nd = vnormals(Pd, B.F); N0 = np.array(bm['n']).reshape(-1, 3) if 'n' in bm else B.N
     a = np.clip(fpush * 8, 0, 1)[:, None]; Nn = (1 - a) * N0 + a * Nd; Nn /= np.linalg.norm(Nn, axis=1)[:, None]
-    am = (np.clip(1 - np.abs(Pd[:, 0]) / E('MNX', 0.18), 0, 1) * (fpush > 1e-4))[:, None]   # 가운데 맞닿은 살 면은 빛 방향을 앞쪽으로(옆을 향해 밝은 삼각형이 생기지 않게)
+    am = (np.clip(1 - np.abs(Pd[:, 0]) / E('MNX', 0.18), 0, 1) * (fpush > 1e-4) * (NCLEFT is None))[:, None]   # 가운데 맞닿은 살 면은 빛 방향을 앞쪽으로(옆을 향해 밝은 삼각형이 생기지 않게)
     tgt_ = np.stack([np.sign(Pd[:, 0]) * E('MNT', 0.45), np.full(len(Pd), 0.15), np.ones(len(Pd))], 1)   # 양쪽을 살짝 반대로 기울여 골 선은 남김
     Nn = (1 - am) * Nn + am * tgt_; Nn /= np.linalg.norm(Nn, axis=1)[:, None]
+    if NCLEFT is not None:
+        ac = (NCLEFT * E('FCLN', 1.0))[:, None]; Nn = (1 - ac) * Nn + ac * np.array([0.0, -1.0, 0.15]); Nn /= np.linalg.norm(Nn, axis=1)[:, None]
     mv = np.nonzero(fpush > 1e-4)[0]; dd = Pd[mv] - P_ORIG[mv]
     extra_out['morph'] = np.round(np.concatenate([mv[:, None], dd, Nn[mv]], 1), 4).ravel().tolist()
     extra_out['morph'] = [int(x) if k % 7 == 0 else x for k, x in enumerate(extra_out['morph'])]
@@ -326,7 +376,12 @@ if PUSH and MODE == 'morph':
     cc_ = Pd[B.F[cand]].mean(1); zc_ = np.interp(cc_[:, 1], T['ys'], T['cz'])
     pc_ = np.abs(np.arctan2(cc_[:, 0], cc_[:, 2] - zc_)); yt_ = np.array([ytop(p_) for p_ in pc_])
     hid = sorted(set(hid) | set(cand[cc_[:, 1] < yt_ - E('PUND', 0.9)].tolist()))
-if PUSH and E('UNHIDE', 1) > 0:   # 목선 위(밖으로 보이는 곳)인 몸 면은 숨기지 않음(가슴골 틈으로 니트 안쪽이 비치지 않게)
+if PUSH and MODE == 'morph' and NCLEFT is not None:   # FIELD: 움직인 몸 면은 옮긴 자리로 다시 판단 — 세 꼭짓점이 모두 목선보다 FHM 넘게 아래일 때만 숨김(원래 자리로 판단하면 목선 가장자리에 구멍이 남)
+    mvf = np.nonzero((fpush[B.F] > 1e-4).any(1))[0]; q_ = Pd[B.F[mvf]]; zc_ = np.interp(q_[..., 1], T['ys'], T['cz'])
+    pv_ = np.abs(np.arctan2(q_[..., 0], q_[..., 2] - zc_)); yt_ = np.vectorize(ytop)(pv_)
+    under = (q_[..., 1] < yt_ - E('FHM', 0.12)).all(1)
+    hid = sorted((set(hid) - set(mvf.tolist())) | set(mvf[under].tolist())); print('field hide', int(under.sum()), '/', len(mvf))
+if PUSH and NCLEFT is None and E('UNHIDE', 1) > 0:   # 목선 위(밖으로 보이는 곳)인 몸 면은 숨기지 않음(가슴골 틈으로 니트 안쪽이 비치지 않게)
     PP_ = Pd if MODE == 'morph' else P_ORIG; hh_ = np.array(hid, int)
     cc_ = PP_[B.F[hh_]].mean(1); zc_ = np.interp(cc_[:, 1], T['ys'], T['cz'])
     fr_ = (cc_[:, 2] > 0.3) & (np.abs(cc_[:, 0]) < 1.2)
