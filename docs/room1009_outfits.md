@@ -70,3 +70,4 @@
 - 작업 준비(새 컨테이너): `pip install scipy` → 작업 폴더(예: 스크래치/ow)에 `room1009/outfits/*`(base.json과 그림)와 `lib/three.min.js`, `tools/characters/makehuman/outfits/view.html`을 복사 → 그 폴더에서 `python3 -m http.server 8822 --bind 127.0.0.1`(백그라운드, 시간 한도 길게) → 옷 스크립트 `python3 <옷>.py <폴더>/base.json <폴더>/<옷>.json`, 그림 `python3 tex_*.py <폴더>/<옷>_01.jpg '#색'` → playwright로 `http://127.0.0.1:8822/view.html?w=390&h=744&base=base.json&outfit=<옷>.json&cam=room|full|side|back&t=2` 찍기(deviceScaleFactor 1, 보여 줄 것만 2). 합성 틀은 `comp_*.html`(k_room/full/side/back.png를 같은 폴더에)
 - 기본 몸을 다시 만들 일은 없음(room1009/outfits/base.json 그대로 쓸 것. hide 번호가 이 몸의 삼각형 번호라 몸을 바꾸면 모든 옷을 다시 만들어야 함)
 - 배운 것: 그림은 위아래 뒤집어 저장 / 몸 면이 성겨서 몸 숨김은 "옷 통 안쪽 판정"이 빛 선 판정보다 잘 됨 / 어깨는 shoulder_section + top_smooth, 목 윗선은 6.2(5.9면 어깨에 선반이 생김) / 소매를 어깨 위로 늘이면 뿔처럼 솟음 / 겨드랑이는 통째로 숨김
+- 2026-12-05: view.html 자세를 Room1009 0.172와 맞춤(서 있을 때 팔꿈치 펴기 elbow 20, 서 있는 손 RX f[4,10,18,28] t50). 이전 시안은 예전 자세(팔꿈치 굽힘)로 찍힌 것
