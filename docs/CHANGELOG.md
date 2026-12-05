@@ -337,3 +337,4 @@
 - (0.167) 카트만두: 히말라야 뒤 지평선 하늘을 파랗게(낮일수록), 카드 사진을 설산 쪽으로 바짝 자름(2026-12-05 사용자 승인, 시안 kathmandu_sky_blue) (extras 캐시 36·카드 사진 ?v=4: 35는 0.165 서울이 이미 씀)
 - 잠실(석촌호수) 시험판 시작: cities/jamsil(map·city·extras), tools/jamsil/build_osm_map.py, 도시 목록에 숨김으로 추가, cities_smoke.js에 ONLY= 추가 (docs/cities/jamsil.md)
 - 잠실: 호숫가 산책로·난간·벚나무·계단, 스카이니들타워, 캐슬아일랜드, 카드 사진, 송파대로 밑 물길 자르기
+- 잠실: 도시 고르기 목록에 BETA 공개(사용자 선택)
