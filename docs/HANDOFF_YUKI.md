@@ -114,3 +114,10 @@
 - 표정(P.face): 가 `{"mouth-corner-puller":0.5,"mouth-elevation":0.08,"eyebrows-left-inner-up":0.4,"eyebrows-right-inner-up":0.4,"eyebrows-left-up":0.15,"eyebrows-right-up":0.15,"eye-left-slit":0.12,"eye-right-slit":0.12}` · 나 `{"mouth-corner-puller":0.22,"eyebrows-left-inner-up":0.7,"eyebrows-right-inner-up":0.7,"eye-left-slit":0.22,"eye-right-slit":0.22}`
 - 모델 `draft/p21a.json`, 시안 `docs/mockups/yuki_ref25.html/png`, 사진 yuki/AA*.jpg
 - 사용자에게 물은 것(답 기다림): 1 표정 가 / 2 표정 나 / 3 이대로 확정하고 게임용 모델 만들기 / 4 표정 더 뚜렷하게 / 5 표정 덜하게(24차 정도) / 6 입술 색 더 진하게 / 7 눈썹이 보이게 앞머리 숱 줄이기. 고르지 않은 것은 하지 않는다
+
+## 26차 시안: 표정 나 + 입술 진하게 + 앞머리 숱 줄이기 (2026-12-05, 유키3 세션)
+
+- 사용자가 25차에서 2·6·7을 고름. 표정은 "나"(25차 값)로 정해짐: 시안은 모두 이 표정으로 찍는다(게임·영상의 기본 표정 후보)
+- 25차 만들기에서 바뀐 값: finish 명령의 `BN=26 WT0=0.008 WT1=0.018` → `BN=18 WT0=0.006 WT1=0.013`(머리 그림 hn_y1689_i.png), 입술 `LIP_COL=176,92,102 python3 lips_y.py ... draft/skin_y3.jpg`
+- 모델 `draft/p22a.json`, 시안 `docs/mockups/yuki_ref26.html/png`, 사진 yuki/AC_*.jpg(후)·AB_*.jpg(전, p21a를 표정 나로)
+- 사용자에게 물은 것(답 기다림): 1 이대로 확정하고 게임용 모델 만들기 / 2 눈썹 진하게 / 3 앞머리 숱 25차와 중간 / 4 앞머리 숱 더 줄이기 / 5 입술 색 25차와 중간 / 6 머리색 밝은 갈색 / 7 뒤통수 끝선 둥글게. 고르지 않은 것은 하지 않는다
