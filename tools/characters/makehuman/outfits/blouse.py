@@ -1,4 +1,4 @@
-# ⑧ 블라우스 + 스커트 (2026-12-05): 목에 리본을 매는 하늘하늘한 블라우스(부푼 소매, 손목 주름 단) +
+# ⑧ 블라우스 + 스커트 (2026-12-05): 목에 리본을 매는 하늘하늘한 블라우스(퍼프 반팔) +
 # 허리 높은 무릎길이 A라인 스커트. 블라우스는 스커트 허리에 넣어 입어 허리 위로 살짝 부푼다.
 # python3 blouse.py 기본몸.json 출력.json
 # 그림 자리: 몸판 v = 0.02 + 0.76*(YMAX-y)/(YMAX-HEM) (높이로 정함: v < WV 블라우스, v > WV 스커트, u 0.5 = 앞 가운데)
@@ -95,23 +95,30 @@ def add(p, u, f, c):
     global pos, uv, F, COL
     F = np.concatenate([F, f + len(pos)]); pos = np.concatenate([pos, p]); uv = np.concatenate([uv, u]); COL = np.r_[COL, c]
 
-# 소매: 어깨가 둥글게 부풀고, 아래팔로 갈수록 넉넉해져 손목 단에서 주름지며 모인다(비숍 소매)
-TS1 = E('TS1', 1.97)
-off = lambda t: (0.05 + E('SHB', 0.08) * np.clip(1 - t / 0.4, 0, 1) + E('SP1', 0.07) * np.exp(-((t - 0.25) / 0.25) ** 2)
-                 + E('SP2', 0.13) * np.clip((t - 0.6) / 1.1, 0, 1) ** 1.3 - E('CUF', 0.2) * np.clip((t - 1.78) / 0.05, 0, 1))
+# 소매(2026-12-05 사용자: 반팔): 어깨가 둥글게 부푼 퍼프 반팔, 위팔 가운데쯤 끝단이 고무줄처럼 모인다.
+# LONG=1이면 처음 시안(손목 단에서 모이는 긴 비숍 소매)
+LONG = E('LONG', 0) > 0
+TS1 = E('TS1', 1.97 if LONG else 0.5); CT = E('CT', 1.78 if LONG else 0.41)   # 소매 끝, 단 시작
+if LONG:
+    off = lambda t: (0.05 + E('SHB', 0.08) * np.clip(1 - t / 0.4, 0, 1) + E('SP1', 0.07) * np.exp(-((t - 0.25) / 0.25) ** 2)
+                     + E('SP2', 0.13) * np.clip((t - 0.6) / 1.1, 0, 1) ** 1.3 - E('CUF', 0.2) * np.clip((t - CT) / 0.05, 0, 1))
+else:
+    off = lambda t: (0.05 + E('SHB', 0.08) * np.clip(1 - t / 0.4, 0, 1) + E('SP1', 0.16) * np.sin(np.pi * np.clip((t + 0.1) / (CT + 0.1), 0, 1)) ** 0.8
+                     - E('CUF', 0.02) * np.clip((t - CT) / 0.03, 0, 1))
 arm_in = np.zeros(len(B.P), bool)
 sl0 = len(pos)
 for sd in ('l', 'r'):
-    Xs, ts, ins = sleeve(B, sd, E('CAP0', -0.1), TS1, off, CS=32, RS=40); arm_in |= ins
+    Xs, ts, ins = sleeve(B, sd, E('CAP0', -0.1), TS1, off, CS=32, RS=40 if LONG else 18); arm_in |= ins
     RS_, CS_ = Xs.shape[:2]
-    # 주름: 어깨 위(부푼 머리)와 손목 단 위에서 둘레 방향 물결
+    # 주름: 어깨 위(부푼 머리)와 끝단 위에서 둘레 방향 물결
     ang = 2 * np.pi * np.arange(CS_) / CS_
     for i, t in enumerate(ts):
-        a = 0.02 * np.exp(-((t - 0.05) / 0.15) ** 2) + 0.03 * np.exp(-((t - 1.68) / 0.12) ** 2) * (t < 1.79)
+        a = 0.02 * np.exp(-((t - 0.05) / 0.15) ** 2) * LONG + E('GA', 0.03) * np.exp(-((t - (CT - 0.1)) / (0.12 if LONG else 0.1)) ** 2) * (t < CT + 0.01)
         if a > 1e-4:
             cen = Xs[i].mean(0); Xs[i] = cen + (Xs[i] - cen) * (1 + a / 0.3 * np.sin(12 * ang + 0.7))[:, None]
-    p, u, f = grid_mesh(Xs, np.tile(np.arange(CS_) / CS_, (RS_, 1)), np.tile(np.linspace(0.80, 0.95, RS_)[:, None], (1, CS_)))
-    cc = np.ones((RS_, CS_ + 1)); cc[ts > 1.79] = 0.9
+    vv = np.where(ts < CT, 0.80 + 0.138 * (ts - ts[0]) / (CT - ts[0]), 0.938 + 0.012 * (ts - CT) / max(TS1 - CT, 1e-3))   # 단은 v 0.938~0.95
+    p, u, f = grid_mesh(Xs, np.tile(np.arange(CS_) / CS_, (RS_, 1)), np.tile(vv[:, None], (1, CS_)))
+    cc = np.ones((RS_, CS_ + 1)); cc[ts > CT + 0.01] = 0.9
     add(p, u, f, cc.ravel())
 sl1 = len(pos)
 
