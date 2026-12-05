@@ -61,6 +61,7 @@ def pattern(x, y):
         hw = w0[i] / 2 * (1 - thin[i] * t ** 0.6) * (1 - t ** 5)
         cx = cs[i] + dxs[i] * t ** 1.6
         a = np.maximum(a, np.clip((hw - np.abs(x - cx)) / FEA, 0, 1) * (y > yend[i]))
+    a = a * (1 - E('SHEER', 0) * np.clip((Y0 - y) / (Y0 - Y_END), 0, 1) ** 1.5)   # SHEER: 끝으로 갈수록 반투명하게(사진에서는 부드러운 겹으로만 그려져 비친다)
     a = np.maximum(a, np.clip((np.abs(x) - (XW - 0.03)) / 0.03, 0, 1))   # 앞머리 바깥(옆머리)은 파지 않는다
     return np.where(y >= Y0, 1.0, a)
 
