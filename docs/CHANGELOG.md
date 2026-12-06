@@ -361,3 +361,4 @@
 - 2026-12-06 유키 77차 1번 선택: 이마 줄 없앰은 치마 작업 끝난 뒤 반영(대기).
 - 2026-12-06 유키 78차: 앞머리 5종 시안(yuki/bangs78.txt, docs/mockups/yuki_ref78.png).
 - 2026-12-06 유키 78차 7번 선택: 앞머리 그대로 유지(시안만 기록).
+- (유키, 배포 없음) 치마 한 통 2탄 후보: 치마 도움 뼈 skirt_f·skirt_b + 어두운 안감(yuki/skirtbones.py·js, skirtcands.py), 시안 docs/mockups/yuki/skirt_onepiece_cands.jpg. 모델 파일은 아직 그대로
