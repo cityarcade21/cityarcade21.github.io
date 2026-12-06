@@ -383,5 +383,13 @@
   "tex": {
    "knitwide": "knitwide_06.jpg"
   }
+ },
+ {
+  "id": "towel_01",
+  "shape": "towel",
+  "name": "수건",
+  "tex": {
+   "towel": "towel_01.jpg"
+  }
  }
 ]

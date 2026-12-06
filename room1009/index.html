@@ -201,7 +201,7 @@ async function loadKay(){
   const add=(mt,ord)=>{const me=new T.SkinnedMesh(g,mt);me.frustumCulled=false;me.renderOrder=ord;g2.add(me);me.updateMatrixWorld(true);me.bind(skel,BM||me.matrixWorld);if(!BM)BM=me.bindMatrix.clone();out.push(me)};
   if(m.name=='hair'){mat.roughness=0.42;mat.transparent=false;mat.alphaTest=0.55;mat.depthWrite=true;const soft=mat.clone();soft.transparent=true;soft.alphaTest=0.04;soft.depthWrite=false;add(soft,5)}
   add(mat,m.order||0);return out};
- let lashG=null;for(const m of M.meshes){const o=await build(m);if(m.name=='lashes')lashG=o[0].geometry}
+ let lashG=null;const baseMs={};for(const m of M.meshes){const o=await build(m);baseMs[m.name]=o;if(m.name=='lashes')lashG=o[0].geometry}
  // 표정(2026-12-05 모션3): 모델에 표정 장치가 없어 얼굴 살 점을 직접 옮긴다. K.face(감기 0~1, 입술 내밀기 0~1). 단위는 모델 기준(1=10cm)
  {const EYE=[[.256,7.55],[-.273,7.55]],MY=7.065,sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
   const prep=g=>{const p=g.attributes.position,o=p.array.slice(),L=[];
@@ -225,7 +225,8 @@ async function loadKay(){
    P.array.set(bodyG.userData.p0);N.array.set(bodyG.userData.n0);const mo=S.morph||[];
    for(let k=0;k+6<mo.length;k+=7){const i=3*mo[k];P.array[i]+=mo[k+1];P.array[i+1]+=mo[k+2];P.array[i+2]+=mo[k+3];N.array[i]=mo[k+4];N.array[i+1]=mo[k+5];N.array[i+2]=mo[k+6]}
    P.needsUpdate=N.needsUpdate=true;bodyG.computeBoundingSphere();bodyG.userData.pb=P.array.slice();FACE.apply()}
-  for(const me of worn){g2.remove(me);me.material.dispose();me.geometry.dispose()}worn=nw;wornId=o.id};
+  for(const me of worn){g2.remove(me);me.material.dispose();me.geometry.dispose()}worn=nw;wornId=o.id;
+  const nb=S.noBase||[];for(const n in baseMs)for(const me of baseMs[n])me.visible=!nb.includes(n);K.towel=o.shape=='towel'};   // noBase: 그 옷을 입으면 기본 몸의 그 메시(슬리퍼 등)를 숨김
  // 옷 규칙(2026-12-05 사용자): 들어올 때 차려입은 옷 한 벌(밤 11시~새벽 5시엔 처음부터 편한 옷), 문을 3~4번째 열 때 한 번만 편한 옷으로 갈아입고 그 뒤로는 그대로
  const COMFY=new Set(['pajama','hoodie','tee','robe','towel']),isComfy=id=>{const o=OL.find(x=>x.id==id);return o&&(o.comfy!=null?o.comfy:COMFY.has(o.shape))};   // 편한 옷은 모양으로(색 바꾼 가운·잠옷도 함께, 2026-12-06)
  const qO=(location.search.match(/[?&]outfit=([\w-]+)/)||[])[1],anyOf=a=>a[Math.floor(Math.random()*a.length)].id;
@@ -260,7 +261,7 @@ async function loadKay(){
   for(const s of ['l','r']){const a=(P.arms||{})[s]||{};const sg=s=='l'?1:-1;
    BB['upperarm_'+s].quaternion.copy(qa(Y,-sg*(a.fwd||0))).multiply(qa(Z,sg*(a.raise||0))).multiply(qa(U[s],sg*(a.twist||0)));
    BB['lowerarm_'+s].quaternion.copy(qa(ELB[s],(a.elbow||39)-39)).multiply(qa(FA[s],sg*(a.fore||0)));BB['hand_'+s].quaternion.copy(qa(Z,sg*(a.wrist||0)))}
-  const RX={f:[4,10,18,28],t:50};hand('l',RX);hand('r',RX)};
+  const RX={f:[4,10,18,28],t:50};hand('l',P.handL||RX);hand('r',P.handR||RX)};
  g2.rotation.y=-12*D2R;K.g=g2;K.cam={d:2.6,y:1.42,ly:1.22};   // 3D 문은 이 기준 카메라(화면 2.77배)로 만든 뒤, 줌은 setDolly가 같은 시선 위에서 맞춘다
  /* ---- 3D 문(2026-12-05): 여는 순간부터 닫힐 때까지는 CSS 문 대신 이 문을 그린다. 닫힌 모습이 CSS 문과 화면에서 겹치도록,
     CSS 문(270×578px, 화면에서 2.77배)의 점마다 카메라 광선을 문 평면(z=ZD)에 쏘아 꼭짓점을 놓는다. 경첩은 화면 왼쪽, 방 안쪽(-z)으로 열린다 */
@@ -322,7 +323,9 @@ async function loadKay(){
   const br=Math.sin(t*1.7),sw=Math.sin(t*0.45),tk=K.talk>now?Math.sin(t*7)*1.2:0;
   const P={legsIn:11,kneeR:6+sw*2,hipRoll:-2.5+sw*1.5,dx:-0.025,spine:[br*1.1,4+sw*2+(K.hy||0)*0.45,1.5],   // 덜 삐딱·팔꿈치 펴기(2026-12-06 사용자, 어려운 일 3 교정값)
    head:[4+tk+Math.sin(t*0.7)*1.5,8+Math.sin(t*0.37)*2+(K.hy||0),3+Math.sin(t*0.29)*2],
-   arms:{l:{raise:-31+br*0.8,fwd:4,elbow:6,twist:20},r:{raise:-31+br*0.8,fwd:4,elbow:6,twist:20}}};if(K.pose)K.pose(P,now,t);setPose(P);g2.position.x=0.55+(K.ox||0)+(K.gx||0);g2.position.z=(K.oz||0)+(K.gz||0);if(K.reach>0&&K.grip)K.ik(K.grip.s,K.door.grip(K.grip.k),K.reach);if(K.post)K.post(now,t);g2.updateWorldMatrix(true,true);cam.position.set(0.55,K.cam.y,K.cam.d);cam.lookAt(0.55,K.cam.ly,0);r.render(sc,cam)};
+   arms:{l:{raise:-31+br*0.8,fwd:4,elbow:6,twist:20},r:{raise:-31+br*0.8,fwd:4,elbow:6,twist:20}}};
+  if(K.towel){P.arms.l={raise:-9,fwd:13,elbow:124,twist:20,fore:-5,wrist:-35};P.handL={f:[40,50,58,65],t:30}}   // 수건: 왼손으로 가슴 앞 끝자락을 감싸쥠(2026-12-06 사용자, 하드1 값)
+  if(K.pose)K.pose(P,now,t);setPose(P);g2.position.x=0.55+(K.ox||0)+(K.gx||0);g2.position.z=(K.oz||0)+(K.gz||0);if(K.reach>0&&K.grip)K.ik(K.grip.s,K.door.grip(K.grip.k),K.reach);if(K.post)K.post(now,t);g2.updateWorldMatrix(true,true);cam.position.set(0.55,K.cam.y,K.cam.d);cam.lookAt(0.55,K.cam.ly,0);r.render(sc,cam)};
  K.draw=()=>{const was=K.run;K.run=true;last=0;frame(performance.now());K.run=was};   // 지금 바로 한 장 그리기(CSS 문을 3D 문으로 바꾸는 순간에 씀)
  K.start=()=>{if(K.run)return;K.run=true;requestAnimationFrame(frame)};K.stop=()=>{K.run=false};
  K.BB=BB;K.T=T;K.pt=(n,o)=>{g2.updateWorldMatrix(true,true);return BB[n].getWorldPosition(V(0,0,0)).add(V(...o).applyQuaternion(g2.quaternion))};   // 뼈 위치 + 몸 기준 오프셋(m, x=K의 왼쪽 y=위 z=앞)
@@ -375,7 +378,7 @@ const dullKnock=()=>{tone(110,55,.22,.45);noise(.12,'lowpass',380,.6)};   // 먹
 const flick=()=>{noise(.02,'highpass',2500,.25);tone(1800,1200,.02,.05)};   // 스위치 딸깍
 // ---- 방 안 소리(2026-12-05 사용자): 음악·라디오·통화 중 하나가 무작위로 들림. 문틈엔 작고 먹먹하게, 문 열리면 크고 또렷하게
 // 없는 척하면 뚝 끊김(통화는 "I'll call you back." 하고 끊음), 열어 줄 때 통화는 "Hold on. Someone's at the door." ?room=music|radio|phone 로 고정 시험
-const SHOWER_ON=false;   // 샤워 장면: 수건 옷이 오면 true로(2026-12-06 사용자: 그때 함께 배포). ?room=shower 시험은 늘 됨
+const SHOWER_ON=true;   // 샤워 장면: 수건 옷이 오면 true로(2026-12-06 사용자: 그때 함께 배포). ?room=shower 시험은 늘 됨
 const ROOM={on:false,mode:null,next:0,step:0,clip:null,bufs:null,lvl:'closed',gen:0};
 const mtof=m=>440*Math.pow(2,(m-69)/12);
 const ROOM_LV={shower:{closed:{g:.5,f:2600},open:{g:.3,f:6000}},music:{closed:{g:.22,f:600},open:{g:.28,f:6000}},radio:{closed:{g:.45,f:1100},open:{g:.45,f:6000}},phone:{closed:{g:.8,f:1000},open:{g:.6,f:5000}}};   // 문 열면 또렷해지되 대사보다 작게
