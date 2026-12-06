@@ -1,0 +1,140 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@500;700;800&display=swap">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#222;display:flex;gap:30px;padding:30px;font-family:Inter;color:#fff;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:10px;align-items:center}
+.cap{font:800 18px Inter;color:#ffd24a}.sub{font:600 13px Inter;color:#fffa;width:390px;text-align:center;line-height:1.4}
+.ph{width:390px;height:844px;position:relative;overflow:hidden;border-radius:28px;
+ background:radial-gradient(ellipse 90% 30% at 50% 20%,#5a2a3a,transparent),linear-gradient(#2a1420,#160c14 30%,#0e3a2a 38%,#0b2f22 70%,#07150f)}
+.room:before{content:"";position:absolute;left:-40px;right:-40px;top:300px;height:420px;border-radius:50% 50% 0 0/40% 40% 0 0;background:radial-gradient(ellipse at 50% 30%,#14614a,#0b3a2b 70%);box-shadow:inset 0 6px 0 #6b3b1d,inset 0 10px 0 #3c200f}
+.dealer{position:absolute;left:50%;top:170px;width:70px;margin-left:-35px}
+.dealer .h{width:34px;height:40px;border-radius:50%;background:#c99a7c;margin:0 auto}
+.dealer .b{width:66px;height:80px;border-radius:30px 30px 0 0;background:#111;margin:-4px auto 0}
+.guest{position:absolute;width:54px}
+.guest .h{width:28px;height:32px;border-radius:50%;background:#b98a6c;margin:0 auto}
+.guest .b{width:54px;height:62px;border-radius:24px 24px 0 0;margin-top:-4px}
+.shade{position:absolute;inset:0;background:linear-gradient(to bottom,#0005,#0002 40%,#0009 75%,#000d)}
+.top{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.chips{background:#0008;border:2px solid #ffd24a;border-radius:20px;padding:6px 14px;font:16px Bungee;color:#ffd24a}
+.btn{background:#0008;border:2px solid #fff4;border-radius:12px;padding:8px 10px;font:700 12px Inter}
+/* name tags */
+.tag{position:absolute;background:#000b;border:2px solid #fff3;border-radius:10px;padding:4px 8px;text-align:center;min-width:76px}
+.tag b{font:800 12px Inter;display:block}.tag span{font:800 12px Inter;color:#ffd24a}
+.tag i{display:block;font:700 10px Inter;font-style:normal;margin-top:2px}
+.tag.act{border-color:#ffd24a;box-shadow:0 0 14px #ffd24a99}
+.tag.fold{opacity:.45}
+.act-raise{color:#ff6b6b}.act-call{color:#6bd0ff}.act-check{color:#bbb}.act-fold{color:#888}
+.bub{position:absolute;background:#fff;color:#111;font:700 12px Inter;padding:5px 9px;border-radius:12px;white-space:nowrap}
+.bub:after{content:"";position:absolute;left:14px;bottom:-6px;border:6px solid transparent;border-top-color:#fff;border-bottom:0}
+.dbtn{position:absolute;width:22px;height:22px;border-radius:50%;background:#fff;color:#111;font:800 11px Inter;display:flex;align-items:center;justify-content:center;border:2px solid #999}
+/* cards */
+.card{width:46px;height:66px;border-radius:6px;background:#fff;color:#111;font:800 18px Inter;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;box-shadow:0 3px 8px #0008}
+.card.r{color:#d0102a}.card.back{background:repeating-linear-gradient(45deg,#8a1020 0 5px,#a8182c 5px 10px);border:3px solid #fff}
+.card.dim{background:#fff2;box-shadow:none;border:2px dashed #fff3}
+.card.big{width:62px;height:88px;font-size:24px}
+.card.sm{width:22px;height:31px;font-size:10px;border-radius:3px}
+.board{position:absolute;left:0;right:0;display:flex;justify-content:center;gap:6px}
+.pot{position:absolute;left:0;right:0;text-align:center;font:15px Bungee;color:#ffd24a}
+.pot span{display:block;font:700 10px Inter;color:#fff9}
+.stage{position:absolute;left:0;right:0;text-align:center;font:800 11px Inter;color:#fff8;letter-spacing:2px}
+.mine{position:absolute;left:0;right:0;display:flex;justify-content:center;gap:8px}
+.hand{position:absolute;left:0;right:0;text-align:center;font:800 13px Inter;color:#3ddc84}
+.kaybub{position:absolute;left:50%;transform:translateX(-50%);background:#fff;color:#111;font:700 12px Inter;padding:6px 10px;border-radius:12px;white-space:nowrap}
+/* actions */
+.acts{position:absolute;left:12px;right:12px;bottom:22px;display:grid;gap:8px}
+.ab{height:54px;border-radius:14px;font:15px Bungee;display:flex;flex-direction:column;align-items:center;justify-content:center;border:3px solid}
+.ab span{font:700 10px Inter;opacity:.8;margin-top:1px}
+.ab.f{border-color:#888;color:#ccc;background:#0007}
+.ab.c{border-color:#29a9ff;color:#29a9ff;background:#29a9ff22}
+.ab.r{border-color:#ff3d5a;color:#fff;background:#ff3d5a}
+.ab.a{border-color:#ffd24a;color:#111;background:#ffd24a}
+.sizes{position:absolute;left:12px;right:12px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.sz{height:38px;border-radius:10px;border:2px solid #fff4;background:#0008;font:800 12px Inter;display:flex;align-items:center;justify-content:center}
+.sz.on{border-color:#ffd24a;color:#ffd24a}
+.slider{position:absolute;left:12px;right:12px;height:58px;background:#000a;border:2px solid #fff3;border-radius:14px;padding:8px 12px}
+.slider .tr{position:absolute;left:14px;right:90px;top:34px;height:6px;border-radius:3px;background:#fff3}
+.slider .fl{position:absolute;left:0;top:0;bottom:0;width:38%;border-radius:3px;background:#ff3d5a}
+.slider .kn{position:absolute;left:38%;top:-8px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:#fff;box-shadow:0 2px 6px #000}
+.slider .v{position:absolute;right:12px;top:14px;font:18px Bungee;color:#ffd24a}
+.slider .l{font:700 10px Inter;color:#fff9}
+.chiprow{position:absolute;left:12px;right:12px;display:flex;justify-content:space-between}
+.chip{width:50px;height:50px;border-radius:50%;border:5px dashed #fff;display:flex;align-items:center;justify-content:center;font:800 12px Inter;box-shadow:0 3px 6px #0008}
+.bets{position:absolute;font:800 11px Inter;color:#ffd24a;background:#0009;border-radius:9px;padding:2px 7px}
+.note{position:absolute;left:12px;right:12px;font:700 10px Inter;color:#fff8;text-align:center}
+</style></head><body>
+
+<!-- A: guests around the top in an arc, slider -->
+<div class="col"><div class="cap">A · 반원 배치 + 밀어서 금액</div>
+<div class="ph room">
+ <div class="dealer"><div class="h"></div><div class="b"></div></div>
+ <div class="guest" style="left:30px;top:300px"><div class="h"></div><div class="b" style="background:#2b5fb0"></div></div>
+ <div class="guest" style="left:168px;top:262px;transform:scale(.85)"><div class="h"></div><div class="b" style="background:#a0306a"></div></div>
+ <div class="guest" style="right:30px;top:300px"><div class="h"></div><div class="b" style="background:#3c7a3c"></div></div>
+ <div class="shade"></div>
+ <div class="top"><div class="btn">✕ LEAVE</div><div class="chips">$1,240</div><div class="btn">👁 3P</div></div>
+ <div class="stage" style="top:64px">BLINDS $5 / $10 · FLOP</div>
+ <div class="tag fold" style="left:12px;top:380px"><b>MARCO</b><span>$860</span><i class="act-fold">FOLD</i></div>
+ <div class="tag" style="left:157px;top:228px"><b>ROSE</b><span>$1,410</span><i class="act-call">CALL $40</i></div>
+ <div class="tag act" style="right:12px;top:380px"><b>OMAR</b><span>$2,050</span><i class="act-raise">RAISE $40</i></div>
+ <div class="bub" style="right:24px;top:342px">Let's make it interesting.</div>
+ <div class="dbtn" style="left:240px;top:286px">D</div>
+ <div class="pot" style="top:440px">POT $135<span>Kay to act · $40 to call</span></div>
+ <div class="board" style="top:484px"><div class="card">A<small>♠</small></div><div class="card r">K<small>♥</small></div><div class="card">7<small>♣</small></div><div class="card dim"></div><div class="card dim"></div></div>
+ <div class="mine" style="top:568px"><div class="card big">A<small>♣</small></div><div class="card big r">Q<small>♦</small></div></div>
+ <div class="hand" style="top:662px">ONE PAIR · ACES</div>
+ <div class="slider" style="bottom:88px"><div class="l">RAISE TO</div><div class="tr"><div class="fl"></div><div class="kn"></div></div><div class="v">$120</div></div>
+ <div class="acts" style="grid-template-columns:1fr 1.2fr 1.2fr"><div class="ab f">FOLD</div><div class="ab c">CALL<span>$40</span></div><div class="ab r">RAISE<span>to $120</span></div></div>
+</div>
+<div class="sub">손님 3명이 딜러 양옆과 맞은편에 반원으로 앉음.<br>막대를 밀어 금액을 정하고, 끝까지 밀면 ALL IN.<br>세밀하게 고를 수 있지만 엄지로 밀기 조금 번거로움</div></div>
+
+<!-- B: guests row at top, preset size buttons -->
+<div class="col"><div class="cap">B · 위쪽 한 줄 + 금액 버튼 (추천)</div>
+<div class="ph room">
+ <div class="dealer"><div class="h"></div><div class="b"></div></div>
+ <div class="guest" style="left:42px;top:280px"><div class="h"></div><div class="b" style="background:#2b5fb0"></div></div>
+ <div class="guest" style="right:42px;top:280px"><div class="h"></div><div class="b" style="background:#3c7a3c"></div></div>
+ <div class="guest" style="left:168px;top:300px;transform:scale(.9)"><div class="h"></div><div class="b" style="background:#a0306a"></div></div>
+ <div class="shade"></div>
+ <div class="top"><div class="btn">✕ LEAVE</div><div class="chips">$1,240</div><div class="btn">👁 3P</div></div>
+ <div class="stage" style="top:64px">BLINDS $5 / $10</div>
+ <div style="position:absolute;left:10px;right:10px;top:86px;display:flex;justify-content:space-between">
+  <div class="tag fold" style="position:static"><b>MARCO</b><span>$860</span><i class="act-fold">FOLD</i></div>
+  <div class="tag" style="position:static"><b>ROSE <small style="background:#fff;color:#111;border-radius:6px;padding:0 4px">D</small></b><span>$1,410</span><i class="act-call">CALL $40</i></div>
+  <div class="tag act" style="position:static"><b>OMAR</b><span>$2,050</span><i class="act-raise">RAISE $40</i></div>
+ </div>
+ <div class="bub" style="right:20px;top:152px">Let's make it interesting.</div>
+ <div class="stage" style="top:398px">— FLOP —</div>
+ <div class="board" style="top:416px"><div class="card">A<small>♠</small></div><div class="card r">K<small>♥</small></div><div class="card">7<small>♣</small></div><div class="card dim"></div><div class="card dim"></div></div>
+ <div class="pot" style="top:492px">POT $135<span>$40 to call</span></div>
+ <div class="mine" style="top:540px"><div class="card big">A<small>♣</small></div><div class="card big r">Q<small>♦</small></div></div>
+ <div class="hand" style="top:634px">ONE PAIR · ACES</div>
+ <div class="sizes" style="bottom:88px"><div class="sz">MIN $80</div><div class="sz on">½ POT</div><div class="sz">POT</div><div class="sz" style="color:#ffd24a">ALL IN</div></div>
+ <div class="acts" style="grid-template-columns:1fr 1.2fr 1.2fr"><div class="ab f">FOLD</div><div class="ab c">CALL<span>$40</span></div><div class="ab r">RAISE<span>to $108</span></div></div>
+</div>
+<div class="sub">손님 이름표를 맨 위 한 줄에 모아 3D 테이블이 넓게 보임.<br>금액은 MIN · ½ POT · POT · ALL IN 네 버튼 중 하나를 누르고 RAISE.<br>엄지 한 번으로 끝나서 휴대폰에서 가장 빠름</div></div>
+
+<!-- C: first-person-ish, chips to tap -->
+<div class="col"><div class="cap">C · 블랙잭처럼 칩 쌓기</div>
+<div class="ph room">
+ <div class="dealer"><div class="h"></div><div class="b"></div></div>
+ <div class="guest" style="left:20px;top:310px"><div class="h"></div><div class="b" style="background:#2b5fb0"></div></div>
+ <div class="guest" style="left:168px;top:262px;transform:scale(.85)"><div class="h"></div><div class="b" style="background:#a0306a"></div></div>
+ <div class="guest" style="right:20px;top:310px"><div class="h"></div><div class="b" style="background:#3c7a3c"></div></div>
+ <div class="shade"></div>
+ <div class="top"><div class="btn">✕ LEAVE</div><div class="chips">$1,240</div><div class="btn">👁 3P</div></div>
+ <div class="stage" style="top:64px">BLINDS $5 / $10 · FLOP</div>
+ <div class="tag fold" style="left:8px;top:392px"><b>MARCO</b><span>$860</span><i class="act-fold">FOLD</i></div>
+ <div class="tag" style="left:157px;top:228px"><b>ROSE</b><span>$1,410</span><i class="act-call">CALL $40</i></div>
+ <div class="tag act" style="right:8px;top:392px"><b>OMAR</b><span>$2,050</span><i class="act-raise">RAISE $40</i></div>
+ <div class="bets" style="left:150px;top:300px">$40</div><div class="bets" style="right:96px;top:360px">$40</div>
+ <div class="pot" style="top:448px">POT $135</div>
+ <div class="board" style="top:476px"><div class="card">A<small>♠</small></div><div class="card r">K<small>♥</small></div><div class="card">7<small>♣</small></div><div class="card dim"></div><div class="card dim"></div></div>
+ <div class="mine" style="top:556px"><div class="card big">A<small>♣</small></div><div class="card big r">Q<small>♦</small></div></div>
+ <div class="kaybub" style="top:652px">Ace on the flop… nice.</div>
+ <div class="chiprow" style="bottom:94px"><div class="chip" style="background:#e8e8e8;color:#111;border-color:#999">10</div><div class="chip" style="background:#2a8a3a">25</div><div class="chip" style="background:#1a1a1a;border-color:#ffd24a;color:#ffd24a">100</div><div class="chip" style="background:#7a2fa0">500</div><div class="chip" style="background:#ffd24a;color:#111;border-color:#111;font-size:10px">ALL</div></div>
+ <div class="note" style="bottom:150px">칩을 눌러 더함 · 지금 $120</div>
+ <div class="acts" style="grid-template-columns:1fr 1.2fr 1.2fr"><div class="ab f">FOLD</div><div class="ab c">CALL<span>$40</span></div><div class="ab r">RAISE<span>$120</span></div></div>
+</div>
+<div class="sub">블랙잭과 같은 칩 버튼으로 금액을 쌓음(배운 그대로라 익숙함).<br>손님이 건 돈이 테이블 위에 칩 숫자로 보임.<br>큰 금액은 여러 번 눌러야 함, 패 이름 대신 Kay 말풍선</div></div>
+
+</body></html>
