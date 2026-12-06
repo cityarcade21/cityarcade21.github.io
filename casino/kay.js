@@ -5,11 +5,11 @@
 (function(){
 const T=THREE,DEG=Math.PI/180,clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const _kX=new T.Vector3(1,0,0),_kY=new T.Vector3(0,1,0),_kZ=new T.Vector3(0,0,1),_kq=new T.Quaternion();
-// KC: 크기(모델 단위→m)와 색. sc .11이면 키 약 1.84m(머리카락·신발 포함, 본 게임과 같음)
-const KC=window.__KC={sc:.11,emi:0x343434,bright:1};
+// KC: 크기(모델 단위→m)와 색. sc .102 = 키 약 1.71m(2026-12-06 사용자 선택 ②, 시안 docs/mockups/casino_kay.png. 본 게임 .11은 약 1.84m)
+const KC=window.__KC={sc:.102,emi:0x343434,bright:1};
 // KSIT: 의자 앉은 자세. seat 엉덩이 아래 의자 높이(m, 카지노 의자 윗면 .59), lean 상체 앞으로(도), hx·hz·hy 두 손 자리(몸 기준 m), knee 무릎 벌림(도), cross 다리 꼬기(1), lap 왼손을 무릎에(1), head 고개 숙임(도)
-const KSIT=window.__KSIT={seat:.59,lean:4,hx:.17,hz:.5,hy:.97,knee:6,cross:0,lap:0,head:6,back:0,fwd:.1};
-const KW={A:.36,add:5,bob:.65,len:1.5};
+const KSIT=window.__KSIT={seat:.59,lean:4,hx:.17,hz:.5,hy:.97,knee:6,cross:0,lap:2,head:3,back:3,fwd:.1};   // 2026-12-06 사용자 선택 D(두 손 무릎 위)
+const KW={A:.36,add:5,bob:.65,len:1.5*.102/.11};   // 한 걸음 주기 길이: 본 게임 값을 키에 맞춰 줄임
 const JIG={K:170,C:9,max:.0315,acc:.2,amax:6,walk:.6};
 let MP=null;
 function model(){const dir='../chars/kay/';
