@@ -387,5 +387,5 @@
 - (0.189) Room1009 21번(엉덩이 보여 주기 1) 시안: 상체 꼿꼿하게(spineLow 새 값), 치마 밑단·앞 갈라짐 없게 골반 13도 + 다리 -5도. 전후 docs/mockups/room1009_back1_cmp.jpg
 - (0.189) Room1009: 첫 자세(서 있기) 덜 삐딱하게·팔꿈치 펴기·손바닥 허벅지 쪽(어려운 일 3 교정값, 손가락은 그대로)
 - 2026-12-06 Room1009: 미래 암시(fortune) 대사는 하루 한 번만(r9_fortuneDay, 이미 했으면 한마디로 바뀌고 두 마디의 미래 암시도 없음, ?kind=fortune 시험은 예외) — 배포 전
-- 2026-12-06 Room1009: 방 안 소리에 샤워 추가(4가지 중 무작위, ?room=shower, 실제 녹음 voice/shower_loop.mp3 50KB — CC0 Wikimedia Commons "Shower Sound Ambience" Wilfredo Rodríguez, 40~50.6초를 10초 반복으로). 샤워 중 노크 → 물 잠금·물소리 멈춤·발소리 → 수건(없으면 가운) 차림으로 나와 샤워 대사 5종(voice/shower_0~4). 샤워 중엔 없는 척 대신 못 들음. record_video.js가 stop()도 지금 시각으로(긴 반복 소리가 영상에서 사라지던 것) — 배포 전
+- 2026-12-06 Room1009: 방 안 소리에 샤워 추가(4가지 중 무작위, ?room=shower, 실제 녹음 voice/shower_loop.mp3 50KB — CC0 Wikimedia Commons "Shower Sound Ambience" Wilfredo Rodríguez, 40~50.6초를 10초 반복으로). 샤워 중 노크 → 물 잠금·물소리 멈춤·발소리 → 수건(없으면 가운) 차림으로 나와 샤워 대사 5종(voice/shower_0~4). 샤워 중엔 없는 척 대신 못 들음. record_video.js가 stop()도 지금 시각으로(긴 반복 소리가 영상에서 사라지던 것) — 무작위에서는 꺼 둠(SHOWER_ON=false, 수건 옷 오면 켬)
 - 2026-12-06 Room1009: 오프숄더 니트 색 9벌(offknit_02~10), 셔츠 원피스 삭제, knitwide.json 가슴골 선 연하게(K 옷 7 a4b8d71) → 옷 48벌 — 배포 전

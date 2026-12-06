@@ -362,6 +362,7 @@ const steps=async n=>{for(let i=0;i<n;i++){const v=.2+.8*(i+1)/n;noise(.09,'lowp
 const flick=()=>{noise(.02,'highpass',2500,.25);tone(1800,1200,.02,.05)};   // 스위치 딸깍
 // ---- 방 안 소리(2026-12-05 사용자): 음악·라디오·통화 중 하나가 무작위로 들림. 문틈엔 작고 먹먹하게, 문 열리면 크고 또렷하게
 // 없는 척하면 뚝 끊김(통화는 "I'll call you back." 하고 끊음), 열어 줄 때 통화는 "Hold on. Someone's at the door." ?room=music|radio|phone 로 고정 시험
+const SHOWER_ON=false;   // 샤워 장면: 수건 옷이 오면 true로(2026-12-06 사용자: 그때 함께 배포). ?room=shower 시험은 늘 됨
 const ROOM={on:false,mode:null,next:0,step:0,clip:null,bufs:null,lvl:'closed',gen:0};
 const mtof=m=>440*Math.pow(2,(m-69)/12);
 const ROOM_LV={shower:{closed:{g:.5,f:2600},open:{g:.3,f:6000}},music:{closed:{g:.22,f:600},open:{g:.28,f:6000}},radio:{closed:{g:.45,f:1100},open:{g:.45,f:6000}},phone:{closed:{g:.8,f:1000},open:{g:.6,f:5000}}};   // 문 열면 또렷해지되 대사보다 작게
@@ -400,8 +401,8 @@ function roomTick(){const a=AC;if(!a||!ROOM.on)return;
  if(ROOM.mode=='phone'){if(!(a.currentTime<ROOM.clipEnd)&&!ROOM.hold&&a.currentTime>ROOM.next&&ROOM.bufs){const d=roomClip(pick('call',CALL));ROOM.next=a.currentTime+d+R(2.5,6)}return}
  while(ROOM.next<a.currentTime+.6){roomBeat(Math.max(ROOM.next,a.currentTime),ROOM.step);ROOM.next+=SONG[ROOM.mode].spb;ROOM.step++}}
 setInterval(roomTick,120);if(/[?&]dbg/.test(location.search))window.ROOM=ROOM;
-async function roomStart(fade){const a=roomNodes();if(!a)return;const q=location.search.match(/[?&]room=(music|radio|phone|shower)/),MODES=['music','radio','phone','shower'];
- let m=q?q[1]:MODES[Math.random()*4|0];if(!q&&m==ROOM.mode)m=MODES[(MODES.indexOf(m)+1+(Math.random()*3|0))%4];
+async function roomStart(fade){const a=roomNodes();if(!a)return;const q=location.search.match(/[?&]room=(music|radio|phone|shower)/),MODES=['music','radio','phone'].concat(SHOWER_ON?['shower']:[]);
+ const N=MODES.length;let m=q?q[1]:MODES[Math.random()*N|0];if(!q&&m==ROOM.mode)m=MODES[(MODES.indexOf(m)+1+(Math.random()*(N-1)|0))%N];
  ROOM.mode=m;ROOM.step=0;ROOM.next=a.currentTime+.3;ROOM.hold=false;ROOM.rh.frequency.value=m=='radio'?450:40;
  if(m=='phone'&&!ROOM.bufs){ROOM.bufs=[];await Promise.all([...CALL,CALL_HOLD,CALL_BACK].map(async i=>{ROOM.bufs[i]=await buf('voice/call_'+i+'.mp3')}))}
  if(m=='shower'){if(!ROOM.shBuf)ROOM.shBuf=await buf('voice/shower_loop.mp3');const hs=a.createBufferSource(),hg=a.createGain();hs.buffer=ROOM.shBuf;hs.loop=true;
