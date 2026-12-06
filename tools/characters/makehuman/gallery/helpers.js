@@ -1,0 +1,7 @@
+window.mood=(m)=>{const {sc,k,pk,cy,pan,floor,T}=__S;
+ if(m=='day'){sc.background=new T.Color(0xbcd4ea);sc.fog=new T.Fog(0xbcd4ea,8,22);k.intensity=1.0;pk.intensity=0;cy.intensity=0;pan.forEach(p=>p.visible=false);floor.material.color.setHex(0x84868f);floor.material.metalness=0;floor.material.roughness=0.9}
+ else if(m=='sunset'){sc.background=new T.Color(0xf0a070);sc.fog=new T.Fog(0xf0a070,7,20);k.color.setHex(0xffc08a);k.intensity=1.0;k.position.set(-5,2.5,6);pk.intensity=0.4;cy.intensity=0;pan.forEach(p=>p.visible=false);floor.material.color.setHex(0x6a5a5a);floor.material.metalness=0.1}
+ else {sc.background=new T.Color(0x14131f);sc.fog=new T.Fog(0x14131f,6,16);k.color.setHex(0xfff2e6);k.intensity=0.85;k.position.set(3,6,8);pk.intensity=1.3;cy.intensity=1.1;pan.forEach(p=>p.visible=true);floor.material.color.setHex(0x1c1b28);floor.material.metalness=0.3;floor.material.roughness=0.35}};
+window.snap=(P,o)=>{const {r,sc,cam,g2}=__S;o=o||{};g2.rotation.y=(o.yaw||0)*Math.PI/180;setPose(P);if(o.post){const {BB,qa,X,Y,Z}=__S;eval(o.post)}if(o.face){const F=o.face;}g2.updateWorldMatrix(true,true);
+ if(o.at){const v=new __S.T.Vector3();__S.BB[o.at].getWorldPosition(v);o.ty=v.y;o.tx=v.x;o.tz=v.z}const tx=o.tx??0.55,tz=o.tz??0;const ty=o.ty??1.0,d=o.d??3.6,cy=o.cy??ty,ca=(o.ca||0)*Math.PI/180;cam.fov=o.fov||24;cam.aspect=__S.W/__S.H;cam.updateProjectionMatrix();
+ cam.position.set(tx+Math.sin(ca)*d,o.at?ty+(o.cy0||0):cy,tz+Math.cos(ca)*d);cam.lookAt(tx,ty,tz);r.render(sc,cam)};
