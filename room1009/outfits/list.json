@@ -224,14 +224,6 @@
   }
  },
  {
-  "id": "shirt_01",
-  "shape": "shirt",
-  "name": "셔츠 원피스",
-  "tex": {
-   "shirt": "shirt_01.jpg"
-  }
- },
- {
   "id": "pajama_01",
   "shape": "pajama",
   "name": "새틴 잠옷 세트",

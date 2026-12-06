@@ -103,3 +103,4 @@
 - ③ offknit 색(2026-12-06): 시안 docs/mockups/kay_outfit_offknit_colors.jpg 2~10 모두 승인 → offknit_02~10(블랙 #1d1b20·크림 #cdd0b4·카멜 #a87a52·와인 #6a1c38·차콜 #3e3f46·더스티 핑크 #c48a90·하늘색 #8fb0c8·올리브 #6b6e45·레드 #a8232e, `tex_knit.py '#색'`)
 - 보기 화면 자세 바꿈(2026-12-06 사용자 선택): view.html 기본 자세 = 교정된 서 있는 자세(MOTION_TOOLS.md "서 있는 기본 자세", kneeL 6·hipRoll 2.5·dx 0.025·다리 모음 3·팔 raise -31 fwd 4 elbow 6 twist 20·편 손 f[2,3,4,5]). 예전 자세는 `&pose=old`. 들어간 9모양 다시 확인 docs/mockups/kay_outfit_newpose_all.jpg. 이 자세는 kay-11 브랜치 값이라 Room1009 게임 자세와 같은지는 Room1009 쪽 확인 필요
 - 연락처 바뀜(2026-12-06): 어려운 일은 "어려운 일 4 (Fable)" session_01CejgdE9yeEDSUjm4nQSNz5로 보낸다(어려운 일 3 session_01CejgdESb2cF9tExRBF3job은 끝남). 옷 연락처 Room1009 4(session_01CejgdBex6Di4kjNvLFg4kB)는 그대로
+- ④ shirt 전체 삭제(2026-12-06 사용자 요청, 색 시안 kay_outfit_shirt_colors.jpg를 본 뒤): shirt.json·shirt_01.jpg와 list.json 항목을 뺌. 스크립트(shirt.py·tex_shirt.py)는 tools에 남김
