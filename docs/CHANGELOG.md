@@ -396,3 +396,5 @@
 - (0.191) 피지 모양(구역별: 읍내 상가·바닷가 나무집·양철 지붕 집, 야자수, 풀밭 바닥)과 미션 4개 (claude/fiji-mockup)
 - 2026-12-06 엔진: 어두운 밑판(-0.08)을 48×48칸으로 나눔. 통판은 원점에서 먼 곳에서 깊이 오차가 10cm를 넘어 위의 바닥을 덮어 보랏빛으로 보였음(피지 시작점). 피지 풀밭 판은 깊이 밀기(polygonOffset)를 빼고 높이 -0.03
 - 2026-12-06 파비콘·홈 화면 아이콘을 첫 화면 로고 CITY ARCADE 두 줄로 교체(시안 docs/mockups/favicon.html B안, 사용자 선택). 캐시 때문에 ?v=2 (PO)
+- 2026-12-06 Room1009: 방 안 소리에 샤워 추가(4가지 중 무작위, ?room=shower, 실제 녹음 voice/shower_loop.mp3 50KB — CC0 Wikimedia Commons "Shower Sound Ambience" Wilfredo Rodríguez, 40~50.6초를 10초 반복으로). 샤워 중 노크 → 물 잠금·물소리 멈춤·발소리 → 수건(없으면 가운) 차림으로 나와 샤워 대사 5종(voice/shower_0~4). 샤워 중엔 없는 척 대신 못 들음. record_video.js가 stop()도 지금 시각으로(긴 반복 소리가 영상에서 사라지던 것) — 무작위에서는 꺼 둠(SHOWER_ON=false, 수건 옷 오면 켬)
+- 2026-12-06 Room1009: 오프숄더 니트 색 9벌(offknit_02~10), 셔츠 원피스 삭제, knitwide.json 가슴골 선 연하게(K 옷 7 a4b8d71) → 옷 48벌 — 배포 전
