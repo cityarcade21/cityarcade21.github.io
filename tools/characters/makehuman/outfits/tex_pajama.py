@@ -27,6 +27,6 @@ band((v > 0.98 - w) & (v <= 0.98))                        # 바지 밑단
 im = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)); d = ImageDraw.Draw(im)
 P = tuple(int(x) for x in pip)
 if BN == 0: d.rectangle([0.555 * S, 0.10 * S, 0.605 * S, 0.155 * S], outline=P, width=max(2, S // 300))   # 가슴 주머니(K 왼쪽). 단추 푼 잠옷(BN)은 V 끝 근처로 늘어나 흰 조각이 되어 뺌
-for vb in (np.arange(0.06, 0.39, 0.07) if BN == 0 else np.linspace(0.375, 0.335, BN)):
+for vb in (np.arange(0.06, 0.39, 0.07) if BN == 0 else np.linspace(0.375, 0.375 - 0.04 * (BN - 1), BN)):
     r = S * 0.004; d.ellipse([0.5 * S - r, vb * S - r, 0.5 * S + r, vb * S + r], fill=P)
 im.transpose(Image.FLIP_TOP_BOTTOM).save(sys.argv[1], quality=82); print(sys.argv[1])
