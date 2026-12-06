@@ -394,7 +394,7 @@
 - CLAUDE.md: 시안은 3~4개 후보를 한 장에, 작은 변경은 모아서 배포(약 1시간에 한 번) 규칙 추가(2026-12-06)
 - (0.191) 2026-12-06 걷는 주인공을 케이 MakeHuman 모델로(시험, 사용자 "넣어 보고 이상하면 원복"): chars/kay/(모델 0.9MB+그림 0.37MB, 출발 뒤 뒤에서 받아 레고 모양과 바꿔 끼움), index.html 걸어 다니기 구역 loadKay·kayWalk(서 있는 자세는 케이 11 승인 값, 걷기·달리기는 속도에 맞춘 계산식). 끄기 ?kay=0(기억됨)·켜기 ?kay=1, 기본값은 KAY_DEF. 차 안 운전자는 레고 그대로. 확인 node tools/tests/kay_shot.js, 사진 docs/mockups/kay_ingame.jpg
 - (0.191) 피지 모양(구역별: 읍내 상가·바닷가 나무집·양철 지붕 집, 야자수, 풀밭 바닥)과 미션 4개 (claude/fiji-mockup)
-- 2026-12-06 엔진: 어두운 밑판(-0.08)을 48×48칸으로 나눔. 통판은 원점에서 먼 곳에서 깊이 오차가 10cm를 넘어 위의 바닥을 덮어 보랏빛으로 보였음(피지 시작점). 피지 풀밭 판은 깊이 밀기(polygonOffset)를 빼고 높이 -0.03
-- 2026-12-06 파비콘·홈 화면 아이콘을 첫 화면 로고 CITY ARCADE 두 줄로 교체(시안 docs/mockups/favicon.html B안, 사용자 선택). 캐시 때문에 ?v=2 (PO)
-- 2026-12-06 Room1009: 방 안 소리에 샤워 추가(4가지 중 무작위, ?room=shower, 실제 녹음 voice/shower_loop.mp3 50KB — CC0 Wikimedia Commons "Shower Sound Ambience" Wilfredo Rodríguez, 40~50.6초를 10초 반복으로). 샤워 중 노크 → 물 잠금·물소리 멈춤·발소리 → 수건(없으면 가운) 차림으로 나와 샤워 대사 5종(voice/shower_0~4). 샤워 중엔 없는 척 대신 못 들음. record_video.js가 stop()도 지금 시각으로(긴 반복 소리가 영상에서 사라지던 것) — 무작위에서는 꺼 둠(SHOWER_ON=false, 수건 옷 오면 켬)
-- 2026-12-06 Room1009: 오프숄더 니트 색 9벌(offknit_02~10), 셔츠 원피스 삭제, knitwide.json 가슴골 선 연하게(K 옷 7 a4b8d71) → 옷 48벌 — 배포 전
+- (0.192) 2026-12-06 엔진: 어두운 밑판(-0.08)을 48×48칸으로 나눔. 통판은 원점에서 먼 곳에서 깊이 오차가 10cm를 넘어 위의 바닥을 덮어 보랏빛으로 보였음(피지 시작점). 피지 풀밭 판은 깊이 밀기(polygonOffset)를 빼고 높이 -0.03
+- (0.192) 2026-12-06 파비콘·홈 화면 아이콘을 첫 화면 로고 CITY ARCADE 두 줄로 교체(시안 docs/mockups/favicon.html B안, 사용자 선택). 캐시 때문에 ?v=2 (PO)
+- (0.192) 2026-12-06 Room1009: 방 안 소리에 샤워 추가(4가지 중 무작위, ?room=shower, 실제 녹음 voice/shower_loop.mp3 50KB — CC0 Wikimedia Commons "Shower Sound Ambience" Wilfredo Rodríguez, 40~50.6초를 10초 반복으로). 샤워 중 노크 → 물 잠금·물소리 멈춤·발소리 → 수건(없으면 가운) 차림으로 나와 샤워 대사 5종(voice/shower_0~4). 샤워 중엔 없는 척 대신 못 들음. record_video.js가 stop()도 지금 시각으로(긴 반복 소리가 영상에서 사라지던 것) — 무작위에서는 꺼 둠(SHOWER_ON=false, 수건 옷 오면 켬)
+- (0.192) 2026-12-06 Room1009: 오프숄더 니트 색 9벌(offknit_02~10), 셔츠 원피스 삭제, knitwide.json 가슴골 선 연하게(K 옷 7 a4b8d71) → 옷 48벌 — 배포 전
