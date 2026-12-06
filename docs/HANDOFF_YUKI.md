@@ -396,6 +396,15 @@
 - 흠: 가슴은 MakeHuman 원래 모양(50차 가슴은 tee 면에만 있음). 1번 원래 그림 파일(sari1.jpg)이 자료에 없음. 큰 자세는 시험 안 함
 - 시안 `docs/mockups/yuki_ref57.html`(캡처는 길어서 57a·57b 두 장), 그림 `yuki/g57/o<번호>_<f 앞|b 뒤|u 상체>.jpg`
 
+## 58차 시안: 똑바로 선 자세 + 차분한 표정 (2026-12-06, 어려운 일 3 세션. 사용자가 아직 고르지 않음)
+
+- 사용자 말: "서 있는 자세가 너무 삐딱하다. 똑바로 서고, 다리 모으고, 팔꿈치 펴고, 손도 펴고, 표정은 차분하고 평온한 표정"
+- 자세(1·2번 같음): P `{"arms": {"l": {"raise": -30, "elbow": 6, "fwd": 4, "twist": 25}, "r": {"raise": -30, "elbow": 6, "fwd": 4, "twist": 25}}}` + 손 `hl·hr "open"` + 다리 모으기 `o.post` = `BB.thigh_l.quaternion.multiply(qa(Z,-8));BB.thigh_r.quaternion.multiply(qa(Z,8));BB.foot_l.quaternion.multiply(qa(Z,8));BB.foot_r.quaternion.multiply(qa(Z,-8))`
+  - 옛 자세의 kneeL·hipRoll(삐딱함)을 뺌. elbow는 0을 주면 기본값(39, 굽음)으로 떨어지므로 6으로. twist 25는 손바닥이 허벅지를 보게. 다리는 setPose에 모으는 값이 없어 post로 허벅지를 8도 안쪽으로 돌리고 발은 되돌림(7이면 틈이 남고 9면 신발이 겹침)
+- 표정(P.face, 모델에 굽지 않음): 1 차분 `{"eye-left-slit": 0.1, "eye-right-slit": 0.1, "mouth-corner-puller": 0.12}` / 2 평온 `{"eye-left-slit": 0.2, "eye-right-slit": 0.2, "mouth-corner-puller": 0.28, "mouth-compression": 0.06, "eyebrows-left-inner-up": 0.2, "eyebrows-right-inner-up": 0.2}`
+- 시안 `docs/mockups/yuki_ref58.html`·`.png`, 그림 `docs/mockups/yuki/g58/`(S0 지금, S1, S2 × f 앞·s 옆·face). 구도: 전신 d 4.6 ty 0.8 yaw 0·90을 (180,90,540,1010), 얼굴 `{"d":1.25,"at":"head"}`를 (135,195,585,885)
+- 고르면 유키6이 57차 의상 10벌을 이 값으로 다시 찍는다. p34a.json·게임용 모델은 그대로
+
 ## 지금 상태 요약 (2026-12-05 유키5 세션) — 이어받으면 여기부터 읽는다
 
 - **가장 새 내용은 바로 위 40차 절이다.** 확정 모델은 p34a.json(턱진 선 손질 + 새 가슴, 44차 절). 삼각형 수는 ①(그대로)로 정해짐. 가슴은 43차 ② + 끝부분 정리로 넣음(44차). 밑단 정리도 넣음(45차). 답 기다리는 질문은 46차 테두리 후보(A·B). 남은 것: 게임용 다시 만들기·게임에 넣기(사용자가 "나중에 따로"). 아래 줄 가운데 "답 기다리는 질문"·"턱진 선 결과"·p32a 이야기는 지난 내용이다
