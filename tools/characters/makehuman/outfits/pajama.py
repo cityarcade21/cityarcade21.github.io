@@ -92,6 +92,10 @@ pit = (np.abs(B.P[:, 0]) > 0.95) & (np.abs(B.P[:, 0]) < 2.15) & (B.P[:, 1] > 4.4
 inside = T['inside'] & (np.abs(B.P[:, 0]) < 1.55)
 hid = set(hide_faces(B, pos[:nt], F[:len(f0)], inside=inside, margin_ring=False).tolist())
 hid |= set(np.nonzero((pit | arm_in | leg_in)[B.F].all(1))[0].tolist())
+if VW > 0:   # 단추 푼 V 안쪽(V 끝 바로 아래까지)의 몸 면은 숨기지 않는다 — 구멍 너머 옷 안쪽이 비치지 않게
+    vy = np.array([ytop(abs(np.arctan2(x, z))) for x, z in B.P[:, [0, 2]]])
+    keep = (B.P[:, 2] > 0.3) & (B.P[:, 1] > vy - E('VHM', 0.25)) & ~B.isarm
+    hid -= set(np.nonzero(keep[B.F].all(1))[0].tolist())
 hid = sorted(hid)
 print('pajama verts', len(pos), 'tris', len(F), 'hidden body faces', len(hid))
 mesh = mesh_json('pajama', pos, uv, F, W, B.NB, 'pajama_01.jpg', {'double': True, 'rough': 0.45}, nsmooth=3)

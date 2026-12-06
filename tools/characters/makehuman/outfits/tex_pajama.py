@@ -15,13 +15,15 @@ def band(m): global img; img = np.where(m[:, :, None], pip, img)
 w = 0.006
 band((v >= 0.02) & (v < 0.02 + w))                       # 윗도리 V·목 둘레
 band((v > 0.40 - w) & (v <= 0.40))                        # 윗도리 밑단
-band((v >= 0.02) & (v <= 0.40) & (np.abs(np.abs(u - 0.5) - 0.016) < 0.0025))   # 앞여밈 양쪽 선
+BN0 = int(__import__('os').environ.get('BN', 0))
+band((v >= (0.02 if BN0 == 0 else 0.09)) & (v <= 0.40) & (np.abs(np.abs(u - 0.5) - 0.016) < 0.0025))   # 단추 푼 잠옷은 V 끝에서 떼어 흰 덩어리가 안 생기게   # 앞여밈 양쪽 선
 band((v > 0.55 - w) & (v <= 0.55))                        # 소매 끝
 band((v > 0.592) & (v <= 0.60))                           # 깃 가장자리
 band((v > 0.98 - w) & (v <= 0.98))                        # 바지 밑단
 im = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)); d = ImageDraw.Draw(im)
 P = tuple(int(x) for x in pip)
 d.rectangle([0.555 * S, 0.10 * S, 0.605 * S, 0.155 * S], outline=P, width=max(2, S // 300))   # 가슴 주머니(K 왼쪽)
-for vb in np.arange(0.06, 0.39, 0.07):
+BN = int(__import__('os').environ.get('BN', 0))   # 2026-12-06 단추 푼 잠옷: 남은 단추 수(0이면 예전 5개 자리)
+for vb in (np.arange(0.06, 0.39, 0.07) if BN == 0 else 0.02 + 0.38 * (np.arange(BN) + 0.55) / BN):
     r = S * 0.004; d.ellipse([0.5 * S - r, vb * S - r, 0.5 * S + r, vb * S + r], fill=P)
 im.transpose(Image.FLIP_TOP_BOTTOM).save(sys.argv[1], quality=82); print(sys.argv[1])
