@@ -78,6 +78,17 @@ html,body{height:100%;background:#0e1420;overflow:hidden;font-family:-apple-syst
 #sub.on{opacity:1;transform:none}
 #tbc{position:absolute;inset:0;background:#000;color:#d8b56a;display:flex;align-items:center;justify-content:center;font:italic 400 22px Georgia,serif;letter-spacing:3px;opacity:0;pointer-events:none;transition:opacity 1.2s;z-index:7}
 #tbc.on{opacity:1}
+/* 방 안 장면(2026-12-06 사용자 C안, 방 4개 무작위, 물건 3개씩) */
+#rbg{position:absolute;inset:0;width:100%;height:100%;display:none}
+#ph.inroom #rbg{display:block}#ph.inroom #corr,#ph.inroom #doorL,#ph.inroom .kglow,#ph.inroom #light,#ph.inroom #msg{display:none!important}
+#ph.inroom #sub{padding-bottom:34px}
+#hots{position:absolute;inset:0;pointer-events:none;z-index:6}
+#hots i{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:2.5px solid #ffd98a;background:rgba(255,217,138,.16);pointer-events:auto;cursor:pointer;animation:hp 1.6s ease-in-out infinite;transition:opacity .5s,transform .5s}
+#hots i:after{content:'';position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px;border-radius:50%;background:#ffd98a}
+#hots i.done{opacity:0;transform:scale(.4);pointer-events:none}
+@keyframes hp{0%,100%{box-shadow:0 0 0 0 rgba(255,217,138,.55)}50%{box-shadow:0 0 0 12px rgba(255,217,138,0)}}
+#rhint{position:absolute;left:0;right:0;top:54px;text-align:center;color:#ffd98a;font-size:12px;letter-spacing:3px;text-shadow:0 1px 4px #000;opacity:0;transition:opacity .6s;z-index:6;pointer-events:none}
+#rhint.on{opacity:.9}
 #dlg{display:none;position:absolute;left:14px;right:14px;bottom:22px;background:rgba(22,14,26,.86);border:1.5px solid #d8b56a;border-radius:22px;padding:18px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
  transform:translateY(30px);opacity:0;pointer-events:none;transition:all .4s;z-index:5}
 #dlg.on{transform:none;opacity:1;pointer-events:auto}
@@ -116,7 +127,7 @@ html,body{height:100%;background:#0e1420;overflow:hidden;font-family:-apple-syst
 <div id="wrap"><div id="ph">
  <div id="title"><div class="deco"></div><div class="fan"></div><div class="fl">THE 10TH FLOOR</div><h1>Room 1009</h1><div class="tag">Someone's always awake here.</div>
   <div class="card"><b>GRAND HOTEL</b><s></s><i>1009</i></div><div class="hintx">Tap the door twice to knock.</div><button id="visit">VISIT</button><div class="note">BEST WITH SOUND ON</div></div>
- <div id="kscene"><img id="kimg" src="kay.jpg" alt=""><canvas id="kcv"></canvas><div class="kglow"></div></div>
+ <div id="kscene"><img id="rbg" alt=""><img id="kimg" src="kay.jpg" alt=""><canvas id="kcv"></canvas><div class="kglow"></div></div>
  <div id="doorL"><div id="door"><div class="pnl a"></div><div class="pnl b"></div><div class="viewer"></div><div class="knocker" id="kn"></div><div class="num">1009</div><div class="rose"></div><div class="lever"></div><div class="dedge"></div><div id="light"></div><div id="dsh"></div></div></div>
  <div id="corr">
   <div class="ceil"><div class="dl" style="left:90px"></div><div class="dl" style="left:284px"></div></div>
@@ -133,6 +144,7 @@ html,body{height:100%;background:#0e1420;overflow:hidden;font-family:-apple-syst
  <div id="btn">TAP THE DOOR</div>
  <div id="hint">문을 두드려 보세요</div>
  <div id="sub"></div>
+ <div id="hots"></div><div id="rhint">TAP TO LOOK AROUND</div>
  <div id="tbc">To be continued…</div>
 </div></div>
 <script src="../lib/three.min.js"></script>
@@ -180,7 +192,7 @@ async function loadKay(){
  {const fl=new T.Mesh(new T.PlaneGeometry(6,8),new T.MeshStandardMaterial({color:0x22160f,roughness:.55}));fl.rotation.x=-Math.PI/2;fl.position.set(.55,0,-1);sc.add(fl);
   const wl=new T.Mesh(new T.PlaneGeometry(6,4),new T.MeshStandardMaterial({color:0x2a1a1c,roughness:1}));wl.position.set(.55,2,-2.2);sc.add(wl);
   const lamp=new T.PointLight(0xffc68a,1.4,7);lamp.position.set(1.8,1.9,-1.2);sc.add(lamp);
-  const glow=new T.Mesh(new T.CircleGeometry(.18,24),new T.MeshBasicMaterial({color:0xffe2b0}));glow.position.set(1.9,1.6,-2.18);sc.add(glow)}
+  const glow=new T.Mesh(new T.CircleGeometry(.18,24),new T.MeshBasicMaterial({color:0xffe2b0}));glow.position.set(1.9,1.6,-2.18);sc.add(glow);K.env=[fl,wl,glow];K.clear=a=>r.setClearColor(0x1a1014,a)}
  const OD='outfits/',getJ=async u=>(await fetch(OD+u+'?v=hi3')).json();   /* v: 몸·옷 파일을 한꺼번에 바꿀 때 올린다(옛 몸과 새 옷이 섞여 받아지면 숨김 번호가 어긋남) */
  const [M,OL]=await Promise.all([getJ('base.json'),getJ('list.json')]);const g2=new T.Group();g2.scale.setScalar(0.1);g2.position.x=0.55;{let mn=1e9;for(const m of M.meshes)for(const p of m.pos)mn=Math.min(mn,p[1]);g2.position.y=-mn*0.1+0.01}g2.userData.y0=g2.position.y;sc.add(g2);
  const bones=[],BB={};for(const bd of M.bones){const bn=new T.Bone();bn.name=bd.name;const ph=bd.parent?M.bones.find(x=>x.name===bd.parent).head:[0,0,0];
@@ -302,7 +314,7 @@ async function loadKay(){
   const lvB=new T.Group();lvB.position.set(pv.x,pv.y,-TH-.004);const stem=new T.Mesh(new T.CylinderGeometry(.012,.012,.05,10),gold);stem.rotation.x=Math.PI/2;stem.position.z=-.025;lvB.add(stem);
   const bar=new T.Mesh(new T.BoxGeometry(.15,.02,.018),gold);bar.position.set(-.065,0,-.05);lvB.add(bar);const rs=new T.Mesh(new T.CylinderGeometry(.034,.034,.008,20),gold);rs.rotation.x=Math.PI/2;lvB.add(rs);hinge.add(lvB);
   // 문틀 옆 벽(카메라가 물러나는 "어때?" 장면에서 문 옆이 비어 보이지 않게)
-  const wM=new T.MeshStandardMaterial({color:0x1d2f4a,roughness:.9});for(const [x0,x1] of [[-2,HX-.012],[HX+DW+.012,3]]){const w=new T.Mesh(new T.BoxGeometry(x1-x0,2.6,.1),wM);w.position.set((x0+x1)/2,1.3,ZD-.03);sc.add(w)}
+  const wM=new T.MeshStandardMaterial({color:0x1d2f4a,roughness:.9});for(const [x0,x1] of [[-2,HX-.012],[HX+DW+.012,3]]){const w=new T.Mesh(new T.BoxGeometry(x1-x0,2.6,.1),wM);w.position.set((x0+x1)/2,1.3,ZD-.03);sc.add(w);K.env.push(w)}
   hinge.visible=false;
   const GP={lever:V(pv.x-.075,pv.y,-TH-.058),edge:V(DW-.01,1.16,-TH/2)};
   K.door={set(a){hinge.rotation.y=a*D2R;shade.material.opacity=Math.min(1,a/80)},lever(deg){lvF.rotation.z=deg*D2R;lvB.rotation.z=deg*D2R},show(v){hinge.visible=v},
@@ -669,8 +681,35 @@ async function meet(kind,idx,bufP){
   const b2=await b2P,t2=LINES[k2][i2],d2=b2?b2.duration*1000:1500+t2.length*45;sub.textContent=t2;K.talk=performance.now()+d2;playBuf(b2);FACE.to(k2);
   await Promise.all([GEST[k2=='fortune'?'fortune':'hair'](d2),wait(d2+1400)])}
  sub.classList.remove('on');FACE.to(null,500);await wait(300);
- if(kind=='come'){tbc.classList.add('on');await wait(2600)}
+ if(kind=='come'){await clearLay(400);if(K.ok&&K.env)await enterRoom();else{tbc.classList.add('on');await wait(2600)}return}
  await clearLay(400)}
+// ---- 방 안 장면(2026-12-06 사용자: C안 "방 둘러보기", 방 4개 무작위, 물건마다 대사 2개 중 하나, 다 보거나 20초면 끝) ----
+// 방 그림 rooms/<id>.svg(390×844), 사람은 3D K. x·hy·s = 시안에서 K 머리 중심 x·y와 크기 → 카메라·위치로 맞춤. 물건 [x,y] 시안 좌표
+// 음성 voice/room_N.mp3(원문 tools/room1009/voice_lines_room.json): 0~3 첫마디, 4+r*6+o*2+v 물건, 28·29 끝
+const RMS=[{id:'macau',x:150,hy:330,s:.95,o:[[70,560],[315,550],[110,250]]},{id:'deco',x:195,hy:250,s:1,o:[[90,615],[340,470],[262,612]]},
+ {id:'velvet',x:150,hy:320,s:.95,o:[[300,570],[56,466],[336,672]]},{id:'pent',x:285,hy:330,s:1,o:[[100,650],[345,676],[195,520]]}];
+const RLINES=["Welcome to my side of the city.","Shoes off. The floor is marble.","Close the door. Red suits this room.","You took the private elevator? Good.","Don't read that. ...Fine. Read it.","It's a phone number. Not yours.","Let it ring. He'll call again.","Don't you dare pick that up.","Somewhere out there, someone's losing everything.","Pretty, isn't it? From a distance.","Silk. Try not to drool on it.","I take them off for special people.","Smell it. Now you'll think of me all night.","It's called 'Trouble.' Fitting.","The Lovers. Don't get excited.","Death. Relax, it means change.","Play something. Badly, if you must.","Only one song. You know which.","Something slow. Always something slow.","Don't touch the needle. It's older than you.","It says you'll leave soon. Sadly.","Cloudy. Like your intentions.","Pour two. Don't spill.","It's warm. Like my patience.","Everyone looks small from up here.","Don't lean. It's a long way down.","That? A friend's. Don't ask.","He left in a hurry. They always do.","Time's up.","That's enough snooping. Out."];
+async function rSay(i,g){const b=await buf('voice/room_'+i+'.mp3'),t=RLINES[i],d=b?b.duration*1000:1500+t.length*45;sub.textContent=t;sub.classList.add('on');K.talk=performance.now()+d;playBuf(b);FACE.to('word');
+ await Promise.all([GEST[g||'hip'](d),wait(d+900)]);sub.classList.remove('on');FACE.to(null,500);await clearLay(300)}
+async function enterRoom(){const ph=$('ph'),q=location.search.match(/[?&]rm=(\w+)/),ri=q?Math.max(0,RMS.findIndex(r=>r.id==q[1])):Math.floor(Math.random()*RMS.length),R0=RMS[ri];
+ const rbg=$('rbg');rbg.src='rooms/'+R0.id+'.svg';const bgP=new Promise(r=>{rbg.onload=rbg.onerror=r});
+ tbc.textContent='';tbc.classList.add('on');await wait(1300);await bgP;
+ const sv={cam:{...K.cam},reach:K.reach,grip:K.grip,ox:K.ox,oz:K.oz,gx:K.gx,gz:K.gz,ry:K.g.rotation.y};
+ // 카메라: K(키 약 1.7m)가 시안 크기(머리~발 약 430*s px)로, 시안 자리에 서게
+ const hpx=430*R0.s,ppm=hpx/1.72,d=844/(ppm*2*Math.tan(12*Math.PI/180)),mid=R0.hy-55*R0.s+hpx/2;
+ const ly=.86+(mid-422)/ppm;Object.assign(K.cam,{d,y:ly,ly});K.reach=0;K.grip=null;K.ox=0;K.oz=0;K.gz=0;K.gx=(R0.x-195)/ppm;K.g.rotation.y=-8*Math.PI/180;
+ K.env.forEach(m=>m.visible=false);K.clear(0);if(K.door)K.door.show(false);ph.classList.add('inroom');roomLevel('open',1);
+ await wait(200);tbc.classList.remove('on');await wait(1300);
+ await rSay(ri,'hip');
+ const hots=$('hots'),rh=$('rhint');let left=3,busy2=false,done=null;const fin=new Promise(r=>done=r);
+ R0.o.forEach(([x,y],o)=>{const e=document.createElement('i');e.style.left=x+'px';e.style.top=y+'px';hots.appendChild(e);
+  e.onclick=async()=>{if(busy2||e.classList.contains('done'))return;busy2=true;e.classList.add('done');rh.classList.remove('on');clearTimeout(tm);
+   await rSay(4+ri*6+o*2+(Math.random()<.5?0:1),o%2?'hair':'hip');busy2=false;if(--left==0)done();else tm=setTimeout(idle,20000)}});
+ const idle=()=>{if(!busy2)done();else tm=setTimeout(idle,1500)};let tm=setTimeout(idle,20000);rh.classList.add('on');
+ await fin;rh.classList.remove('on');hots.querySelectorAll('i').forEach(e=>e.classList.add('done'));
+ await rSay(28+(Math.random()<.5?0:1),'shoo');
+ tbc.classList.add('on');await wait(1300);hots.innerHTML='';ph.classList.remove('inroom');K.env.forEach(m=>m.visible=true);K.clear(1);if(K.door)K.door.show(true);
+ Object.assign(K.cam,sv.cam);Object.assign(K,{reach:sv.reach,grip:sv.grip,ox:sv.ox,oz:sv.oz,gx:sv.gx,gz:sv.gz});K.g.rotation.y=sv.ry}   // 검은 화면(tbc, 글자 없음)은 문이 닫힌 뒤 걷힘(아래 흐름)
 function showMsg(m){msg.innerHTML=m[0]+'<small>'+m[1]+'</small>';msg.style.opacity=1}
 let cooling=false;
 async function cooldown(sec){cooling=true;btn.classList.remove('hide');btn.classList.add('dim');for(let s=sec;s>0;s--){btn.textContent='Come back later ('+s+')';await wait(1000)}
@@ -709,7 +748,7 @@ const go=async()=>{
  await kayReady;if(K.ok&&K.wear){try{await wearP}catch(e){}}const use3d=K.ok;if(use3d)$('kcv').style.opacity=1;else $('kimg').style.opacity=1;
  roomLevel('open',1.6);await openDoor();
  await meet(kind,idx,bufP);
- roomLevel('closed',kind=='snap'?.3:1.2);await closeDoor(kind=='snap');ROOM.wasOn=false;roomResume(R(2500,5000));tbc.classList.remove('on');
+ roomLevel('closed',kind=='snap'?.3:1.2);await closeDoor(kind=='snap');ROOM.wasOn=false;roomResume(R(2500,5000));tbc.classList.remove('on');setTimeout(()=>tbc.textContent='To be continued…',1400);
  btn.textContent='KNOCK AGAIN';btn.classList.remove('hide');hint.classList.remove('hide');busy=false};
 })();
 </script>
