@@ -370,7 +370,7 @@ if PUSH and MODE == 'morph':
     tgt_ = np.stack([np.sign(Pd[:, 0]) * E('MNT', 0.45), np.full(len(Pd), 0.15), np.ones(len(Pd))], 1)   # 양쪽을 살짝 반대로 기울여 골 선은 남김
     Nn = (1 - am) * Nn + am * tgt_; Nn /= np.linalg.norm(Nn, axis=1)[:, None]
     if NCLEFT is not None:
-        ac = (NCLEFT * E('FCLN', 0.45))[:, None]; Nn = (1 - ac) * Nn + ac * np.array([0.0, -1.0, 0.15]); Nn /= np.linalg.norm(Nn, axis=1)[:, None]
+        ac = (NCLEFT * E('FCLN', 0.15))[:, None]; Nn = (1 - ac) * Nn + ac * np.array([0.0, -1.0, 0.15]); Nn /= np.linalg.norm(Nn, axis=1)[:, None]
     mv = np.nonzero(fpush > 1e-4)[0]; dd = Pd[mv] - P_ORIG[mv]
     extra_out['morph'] = np.round(np.concatenate([mv[:, None], dd, Nn[mv]], 1), 4).ravel().tolist()
     extra_out['morph'] = [int(x) if k % 7 == 0 else x for k, x in enumerate(extra_out['morph'])]
