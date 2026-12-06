@@ -847,7 +847,7 @@ function hRender(){showChips();hRenderTags();hRenderBoard();hRenderMine();
  $('hPot').innerHTML=(hPot?'POT '+fmt(hPot):'')+'<span>'+(my&&hToCall(k)>0?fmt(hToCall(k))+' to call':my?'Your move':'')+'</span>';
  $('hActs').style.display=my?'grid':'none';$('hSizes').style.display=my?'grid':'none';$('hDealActs').style.display=hst==='done'?'grid':'none';
  $('hLeave').disabled=hst!=='done';$('hLeave').textContent=hst==='done'?'✕ LEAVE':'IN HAND';
- if(my){const c=hToCall(k);$('hFold').disabled=c===0;const canR=k.stack>c&&HP.some(p=>!p.fold&&!p.allin&&!p.kay);
+ if(my){const c=hToCall(k);$('hFold').disabled=false;const canR=k.stack>c&&HP.some(p=>!p.fold&&!p.allin&&!p.kay);
   $('hCall').innerHTML=c===0?'CHECK<span>&nbsp;</span>':c>=k.stack?'ALL IN<span>'+fmt(c)+'</span>':'CALL<span>'+fmt(c)+'</span>';
   const to=hSizeTo(k,hSize);$('hRaise').innerHTML=(to>=k.bet+k.stack?'ALL IN':hCurBet?'RAISE':'BET')+'<span>'+(hCurBet?'to ':'')+fmt(to)+'</span>';$('hRaise').disabled=!canR;
   document.querySelectorAll('#hSizes button').forEach(b=>{b.classList.toggle('on',b.dataset.s===hSize);b.disabled=!canR;if(b.dataset.s==='min')b.textContent='MIN '+fmt(hSizeTo(k,'min'))})}}
