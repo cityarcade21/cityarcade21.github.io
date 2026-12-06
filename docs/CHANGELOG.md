@@ -396,3 +396,4 @@
 - (0.191) 피지 모양(구역별: 읍내 상가·바닷가 나무집·양철 지붕 집, 야자수, 풀밭 바닥)과 미션 4개 (claude/fiji-mockup)
 - 2026-12-06 Room1009: 방 안 소리에 샤워 추가(4가지 중 무작위, ?room=shower, 실제 녹음 voice/shower_loop.mp3 50KB — CC0 Wikimedia Commons "Shower Sound Ambience" Wilfredo Rodríguez, 40~50.6초를 10초 반복으로). 샤워 중 노크 → 물 잠금·물소리 멈춤·발소리 → 수건(없으면 가운) 차림으로 나와 샤워 대사 5종(voice/shower_0~4). 샤워 중엔 없는 척 대신 못 들음. record_video.js가 stop()도 지금 시각으로(긴 반복 소리가 영상에서 사라지던 것) — 무작위에서는 꺼 둠(SHOWER_ON=false, 수건 옷 오면 켬)
 - 2026-12-06 Room1009: 오프숄더 니트 색 9벌(offknit_02~10), 셔츠 원피스 삭제, knitwide.json 가슴골 선 연하게(K 옷 7 a4b8d71) → 옷 48벌 — 배포 전
+- 2026-12-06 Room1009: 방 안 음악·라디오는 최대 10초(7.5초부터 2.5초 동안 서서히 꺼짐, 통화·샤워는 그대로), 먹히지 않는 노크(문 열린 중)는 낮고 둔탁한 다른 소리(dullKnock) — 배포 전
