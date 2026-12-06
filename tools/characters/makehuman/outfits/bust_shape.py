@@ -25,6 +25,12 @@ w=sm((R1-d)/(R1-R0))*sm(z/0.6)*sm((E('XO',2.1)-u)/0.35)*trunk
 t=np.array([-TX,TY,E('TZ',0)])
 D=Q-c; D[:,2]=np.maximum(D[:,2],0)   # 가슴 밑면보다 뒤쪽 살은 뒤로 밀지 않음
 Q2=Q+w[:,None]*(D*np.array([S-1,S-1,SZ-1])+t)
+# 봉긋하게: 가슴 점을 공(중심 cs, 반지름 RR) 쪽으로 당겨 둥글게(ROUND 0~1)
+RO=E('ROUND',0)
+if RO>0:
+    cs=c+t+np.array([0,E('RCY',0),E('RCZ',0)]); RR=E('RR',0.5*(0.65*S+0.45*SZ))
+    be=w*sm((z-c[2]-0.03)/0.15); V=Q2-cs; L=np.linalg.norm(V,axis=1)+1e-9
+    Q2=Q2+(RO*be)[:,None]*(cs+V/L[:,None]*RR-Q2)
 # 가슴판 살은 원래 표면으로 되돌림(가장 가까운 원래 가슴판 점의 접평면)
 RB=E('RB',0.72); wall=trunk&((d>RB) if E('OMZ',1)<=0 else ((z-c[2]<0.05)|(d>1.0))); tr=cKDTree(Q[wall]); Nm=N0*np.stack([sg,np.ones(len(P)),np.ones(len(P))],1)
 om=np.maximum(1-sm((z-c[2]-E('ZW',0.05))/E('ZWW',0.12)),sm((d-1.0)/0.3)) if E('OMZ',1)>0 else sm((d-RB*0.85)/(RB*0.3)); mv=(w>1e-4)&(om>0)
