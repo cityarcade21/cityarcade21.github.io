@@ -478,4 +478,4 @@
 - (0.225) 2026-12-07 어려운 일 세션을 8(session_01CejgdCyVqF4raB89gxm86V)로 옮김(CLAUDE.md, docs/HANDOFF_HARD.md)
 - Room1009 오프숄더 니트 등 허리 들뜸 고침 반영(offknit_backfix.py GAP=0.08, 새 가슴 몸 기준, 10색 모두)
 - 게임 속 K 1.1배(걷는 K·운전석 K) 사용자 승인, 출렁임과 함께 어려운 일 6(Fable)에 넘김
-- 2026-12-06 Room1009 옷: 삼각 비키니 4색(흰색·네이비·하늘·코랄) 추가, 차려입은 옷 후보(K 의상 11, room1009/outfits/bikini.json, 새 도구 bikini.py)
+- (0.226) 2026-12-06 Room1009 옷: 삼각 비키니 4색(흰색·네이비·하늘·코랄) 추가, 차려입은 옷 후보(K 의상 11, room1009/outfits/bikini.json, 새 도구 bikini.py)
