@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>Room1009 첫 화면 시안</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#111;font-family:-apple-system,"Noto Sans KR",sans-serif;padding:24px;display:flex;gap:28px;flex-wrap:wrap;justify-content:center}
+.col{display:flex;flex-direction:column;gap:10px}.cap{color:#ccc;font-size:14px;width:390px}
+.ph{width:390px;height:844px;border-radius:40px;overflow:hidden;position:relative}
+.serif{font-family:"Didot","Bodoni 72",Georgia,serif}
+/* A: 아르데코 열쇠 카드 */
+#a{background:radial-gradient(ellipse at 50% 35%,#24395a,#111b2e 60%,#0a0f1a)}
+#a .deco{position:absolute;inset:26px;border:1px solid rgba(216,181,106,.55)}
+#a .deco:before{content:"";position:absolute;inset:8px;border:1px solid rgba(216,181,106,.25)}
+#a .fan{position:absolute;left:50%;top:92px;width:180px;height:90px;margin-left:-90px;border-radius:90px 90px 0 0;
+ background:repeating-conic-gradient(from -90deg at 50% 100%,rgba(216,181,106,.55) 0 1.2deg,transparent 1.2deg 12deg);-webkit-mask:radial-gradient(circle at 50% 100%,transparent 30px,#000 31px)}
+#a .fl{position:absolute;top:200px;left:0;right:0;text-align:center;color:#d8b56a;font-size:11px;letter-spacing:6px}
+#a h1{position:absolute;top:222px;left:0;right:0;text-align:center;color:#f5dfa8;font-size:58px;font-weight:400;letter-spacing:2px;font-style:italic}
+#a .tag{position:absolute;top:310px;left:0;right:0;text-align:center;color:#c9bfa8;font-size:15px;font-style:italic;letter-spacing:1px}
+#a .card{position:absolute;left:75px;top:390px;width:240px;height:150px;border-radius:14px;background:linear-gradient(135deg,#f6e7bd,#d8b56a 45%,#a77f33);
+ box-shadow:0 20px 40px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.4);transform:rotate(-6deg)}
+#a .card b{position:absolute;left:18px;top:16px;font:italic 700 15px Georgia;color:#3a2a10;letter-spacing:2px}
+#a .card i{position:absolute;right:18px;bottom:14px;font:700 34px Georgia;color:#3a2a10;font-style:normal}
+#a .card s{position:absolute;left:18px;bottom:22px;width:34px;height:26px;border-radius:5px;background:linear-gradient(135deg,#fff3c8,#b9923f);text-decoration:none}
+#a .btn{position:absolute;left:50%;bottom:120px;width:230px;margin-left:-115px;padding:17px;border:1.5px solid #d8b56a;color:#f5dfa8;text-align:center;letter-spacing:8px;font-size:17px;font-weight:600;background:rgba(216,181,106,.08)}
+#a .note{position:absolute;bottom:72px;left:0;right:0;text-align:center;color:#7d8aa3;font-size:11px;letter-spacing:2px}
+/* B: 문틈 불빛 */
+#b{background:#07070a}
+#b .door{position:absolute;left:95px;top:170px;width:200px;height:420px;background:linear-gradient(90deg,#16161c,#1d1d25);box-shadow:inset 0 0 0 1px #24242c}
+#b .gap{position:absolute;left:288px;top:170px;width:7px;height:420px;background:linear-gradient(#ffe0b0,#ffc98a);box-shadow:0 0 30px 10px rgba(255,190,120,.45)}
+#b .floor{position:absolute;left:60px;top:590px;width:330px;height:120px;background:radial-gradient(ellipse at 70% 0,rgba(255,190,120,.35),transparent 60%)}
+#b .num{position:absolute;left:0;right:0;top:96px;text-align:center;color:#e8d3b0;font-size:13px;letter-spacing:10px}
+#b h1{position:absolute;left:0;right:0;top:612px;text-align:center;color:#fff1dc;font-size:46px;font-weight:400;font-style:italic;letter-spacing:1px}
+#b .tag{position:absolute;left:0;right:0;top:672px;text-align:center;color:#a89a86;font-size:14px;font-style:italic}
+#b .btn{position:absolute;left:50%;bottom:50px;width:230px;margin-left:-115px;padding:16px;border-radius:40px;background:#fff1dc;color:#1a1410;text-align:center;letter-spacing:8px;font-size:16px;font-weight:700}
+</style></head><body>
+<div class="col"><div class="cap">A. 아르데코 호텔 열쇠 카드 (금색·남색, 복도와 같은 색)</div>
+<div class="ph" id="a"><div class="deco"></div><div class="fan"></div>
+ <div class="fl">THE 10TH FLOOR</div><h1 class="serif">Room 1009</h1><div class="tag serif">Someone's always awake here.</div>
+ <div class="card"><b>GRAND HOTEL</b><s></s><i>1009</i></div>
+ <div class="btn">VISIT</div><div class="note">BEST WITH SOUND ON</div></div></div>
+<div class="col"><div class="cap">B. 어두운 복도, 문틈으로 새는 불빛</div>
+<div class="ph" id="b"><div class="num serif">1 0 0 9</div><div class="door"></div><div class="gap"></div><div class="floor"></div>
+ <h1 class="serif">Room 1009</h1><div class="tag serif">She might open. She might not.</div>
+ <div class="btn">VISIT</div></div></div>
+</body></html>
