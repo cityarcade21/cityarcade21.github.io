@@ -61,7 +61,7 @@ html,body{height:100%;background:#0e1420;overflow:hidden;font-family:-apple-syst
 #kscene.on{opacity:1}
 #kimg,#kcv{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0}
 #kimg{object-fit:cover;object-position:top}
-.kglow{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,transparent 40%,rgba(30,10,20,.5) 100%),linear-gradient(transparent 55%,rgba(20,8,16,.85))}
+.kglow{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,transparent 40%,rgba(30,10,20,.5) 100%)}   /* 2026-12-06 사용자: 아래 음영 삭제(자막 띠·아래 어둡게 둘 다), 자막은 글자 그림자로 */
 .edge{position:absolute;top:0;bottom:0;width:16px;background:#1d2f4a;box-shadow:0 0 0 1px #24395a}
 .edge.l{left:0}.edge.r{right:0}
 /* 단추·안내 */
@@ -74,7 +74,7 @@ html,body{height:100%;background:#0e1420;overflow:hidden;font-family:-apple-syst
 #btn{display:none!important}   /* 2026-12-05 사용자: 아래 안내 글·표시 없앰(글자는 시험 도구가 상태를 읽는 데만 씀) */
 #msg{position:absolute;left:24px;right:24px;bottom:112px;padding:14px;border-radius:18px;background:rgba(20,30,50,.85);text-align:center;color:#f1e6cf;font-size:15px;line-height:1.6;opacity:0;transition:opacity .5s;pointer-events:none}
 #msg small{display:block;color:#b9ab90;font-size:12.5px}
-#sub{position:absolute;left:0;right:0;bottom:0;padding:70px 28px 162px;background:linear-gradient(transparent,rgba(14,8,14,.55) 35%,rgba(14,8,14,.85));text-align:center;font:italic 500 23px/1.4 "Didot","Bodoni 72",Georgia,serif;color:#fff8ec;text-shadow:0 2px 12px rgba(0,0,0,.9),0 0 3px rgba(0,0,0,.8);opacity:0;transform:translateY(8px);transition:opacity .5s,transform .5s;z-index:5;pointer-events:none}
+#sub{position:absolute;left:0;right:0;bottom:0;padding:70px 28px 162px;background:none;text-align:center;font:italic 500 23px/1.4 "Didot","Bodoni 72",Georgia,serif;color:#fff8ec;text-shadow:0 2px 12px rgba(0,0,0,.95),0 0 4px rgba(0,0,0,.95),0 1px 2px #000;opacity:0;transform:translateY(8px);transition:opacity .5s,transform .5s;z-index:5;pointer-events:none}
 #sub.on{opacity:1;transform:none}
 #tbc{position:absolute;inset:0;background:#000;color:#d8b56a;display:flex;align-items:center;justify-content:center;font:italic 400 22px Georgia,serif;letter-spacing:3px;opacity:0;pointer-events:none;transition:opacity 1.2s;z-index:7}
 #tbc.on{opacity:1}
