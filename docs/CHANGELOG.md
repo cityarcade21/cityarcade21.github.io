@@ -342,3 +342,4 @@
 - 2026-12-06 유키 65차: 회색 치마 진하기 시안 2개(88·64 밝기)(docs/mockups/yuki_ref65.png).
 - 2026-12-06 유키 66차: 회색 치마 밝기 108(64차 128과 65차-1 88 사이) 시안(docs/mockups/yuki_ref66.png).
 - 2026-12-06 유키 66차 반영: 회색 미니스커트를 사진용·게임용 모델에 넣음(final.sh 끝 skirtswap.py, 게임 shorts 700).
+- 유키 67차 시안: 치마 옆모습 엉덩이 둥글게(yuki/skirtround.py, yuki_ref67)
