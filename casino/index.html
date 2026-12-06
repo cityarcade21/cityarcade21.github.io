@@ -354,9 +354,11 @@ table(5,-15,"HOLD'EM · SOON",false);
 const keys={};addEventListener('keydown',e=>{keys[e.code]=1;if(tableOpen)tableKey(e)});addEventListener('keyup',e=>keys[e.code]=0);
 let jx=0,jz=0,jid=null;const joy=$('joy'),knob=$('knob');
 function joyMove(e){const r=joy.getBoundingClientRect();let dx=e.clientX-(r.left+60),dy=e.clientY-(r.top+60);const d=Math.hypot(dx,dy),m=48;if(d>m){dx*=m/d;dy*=m/d}knob.style.transform=`translate(${dx}px,${dy}px)`;jx=dx/m;jz=dy/m}
-$('joyZone').addEventListener('pointerdown',e=>{jid=e.pointerId;$('joyZone').setPointerCapture(jid);joyMove(e)});
+// the joystick base jumps to where the finger lands (an off-center touch read as a hard turn in first person)
+$('joyZone').addEventListener('pointerdown',e=>{jid=e.pointerId;$('joyZone').setPointerCapture(jid);
+ joy.style.left=Math.max(4,Math.min(innerWidth-124,e.clientX-60))+'px';joy.style.top=Math.max(4,Math.min(innerHeight-124,e.clientY-60))+'px';joy.style.bottom='auto';joyMove(e)});
 $('joyZone').addEventListener('pointermove',e=>{if(e.pointerId===jid)joyMove(e)});
-const joyEnd=e=>{if(e.pointerId!==jid)return;jid=null;jx=jz=0;knob.style.transform=''};
+const joyEnd=e=>{if(e.pointerId!==jid)return;jid=null;jx=jz=0;knob.style.transform='';joy.style.left=joy.style.top=joy.style.bottom=''};
 $('joyZone').addEventListener('pointerup',joyEnd);$('joyZone').addEventListener('pointercancel',joyEnd);
 
 let near=null,walkT=0,last=performance.now(),paused=false;
@@ -381,7 +383,8 @@ function moveKay(nx,nz){nx=Math.max(X0+1.6,Math.min(X1-1.6,nx));nz=Math.max(Z0+.
 function stepFP(dt){
  let mx=jx,mz=jz;if(keys.KeyA||keys.ArrowLeft)mx-=1;if(keys.KeyD||keys.ArrowRight)mx+=1;if(keys.KeyW||keys.ArrowUp)mz-=1;if(keys.KeyS||keys.ArrowDown)mz+=1;
  // joystick/keys: up-down walks, left-right turns
- yaw-=Math.max(-1,Math.min(1,mx))*2.2*dt;const f=-Math.max(-1,Math.min(1,mz));
+ // small sideways lean does not turn, so pushing roughly up walks straight
+ let tx=Math.max(-1,Math.min(1,mx));tx=Math.abs(tx)<.3?0:(tx-Math.sign(tx)*.3)/.7;yaw-=tx*2.2*dt;const f=-Math.max(-1,Math.min(1,mz));
  if(Math.abs(f)>.08){const sp=2.3*f*dt;moveKay(kay.position.x+Math.sin(yaw)*sp,kay.position.z+Math.cos(yaw)*sp);kay.play('walk',.5+1.25*Math.abs(f))}else kay.play('idle',1);
  kay.rotation.y=yaw;
  const dx=Math.sin(yaw),dz=Math.cos(yaw);
