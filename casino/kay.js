@@ -12,12 +12,13 @@ const KSIT=window.__KSIT={seat:.59,lean:4,hx:.17,hz:.5,hy:.97,knee:6,cross:0,lap
 const KW={A:.36,add:5,bob:.65,len:1.5*.102/.11};   // 한 걸음 주기 길이: 본 게임 값을 키에 맞춰 줄임
 const JIG={K:170,C:9,max:.0315,acc:.2,amax:6,walk:.6};
 let MP=null;
-// 카지노 K 옷(2026-12-06 사용자 선택: 본 게임 새 옷 중 목폴라·칵테일 드레스·장교 군복만). ?fit=<id>면 그 옷, 'tee'면 티+반바지
-const FIT_SHAPES=['turtleneck','cocktail','officer'];
-function fit(dir){const want=new URLSearchParams(location.search).get('fit');if(!want)return Promise.resolve(null);   // 시안 단계: ?fit= 있을 때만 입힘
+// 카지노 K 옷(2026-12-06 사용자 선택 1·1, 시안 docs/mockups/casino_kay_outfits.jpg): 티+반바지·목폴라·칵테일 드레스·장교 군복 4모양 중 무작위, 색도 무작위.
+// ?fit=<id>면 그 옷, 'tee'면 티+반바지. 오프숄더·후드 등 다른 본편 옷은 쓰지 않는다
+const FIT_SHAPES=['tee','turtleneck','cocktail','officer'];
+function fit(dir){const want=new URLSearchParams(location.search).get('fit');
  return fetch(dir+'outfits/list.json').then(r=>r.json()).then(Ls=>{Ls=Ls.filter(o=>FIT_SHAPES.includes(o.shape));let it=want&&Ls.find(o=>o.id===want);
   if(!it){const sh=[...new Set(Ls.map(o=>o.shape))],s1=sh[Math.random()*sh.length|0],c=Ls.filter(o=>o.shape===s1);it=c[Math.random()*c.length|0]}
-  if(!it)return null;return fetch(dir+'outfits/'+it.shape+'.json').then(r=>r.json()).then(O=>({O,tex:it.tex,id:it.id}))}).catch(()=>null)}
+  if(!it||it.shape==='tee')return null;return fetch(dir+'outfits/'+it.shape+'.json').then(r=>r.json()).then(O=>({O,tex:it.tex,id:it.id}))}).catch(()=>null)}
 function model(){const dir='../chars/kay/';
  return MP||(MP=Promise.all([fetch(dir+'hero_game.json').then(r=>r.json()),fit(dir)]).then(([M,F])=>new Promise((res,rej)=>{const L=new T.TextureLoader();let pend=0;M.G=[];window.__kayFit=F?F.id:'tee';
   // 옷을 입으면(본 게임 kayModel과 같은 방식): 티·반바지를 빼고, 옷에 가려질 몸 삼각형(F.O.hide [시작,개수])도 빼고, 옷 메시와 'skin'(몸 그림) 메시를 더한다
