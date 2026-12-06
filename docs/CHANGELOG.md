@@ -347,3 +347,4 @@
 - 2026-12-06 유키 68차: 치마 엉덩이 더 완만하게 시안 2개(skirtround SY0.3 TAUT0.7 INMAX0.12 / SY0.38 TAUT0.9 INMAX0.16, 67차 전 치마에서)(docs/mockups/yuki_ref68.png).
 - 유키 69차 시안: 치마 엉덩이 더 많이 완만하게(yuki/skirtflat.py, yuki_ref69)
 - 유키 치마 엉덩이: 아주 조금만 더 완만하게(skirtflat K 0.9)를 사진용·게임용·skirt64.json에 반영, final.sh에 몸 면 지우는 단계 추가
+- 2026-12-06 유키 70차: 치마 아랫단 톱니 원인(skirthem.py가 낮은 점만 올림) → skirthem2.py로 아랫단 높이 통일 시안(docs/mockups/yuki_ref70.png).
