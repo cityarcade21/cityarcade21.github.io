@@ -9,7 +9,7 @@ await p.addInitScript(()=>{const SR=44100;window.__T0=null;
   Object.defineProperty(o,'currentTime',{get:()=>window.__T0==null?0:Math.max(0,(performance.now()-window.__T0)/1000)});
   Object.defineProperty(o,'state',{get:()=>'running'});o.resume=()=>Promise.resolve();return o};
  for(const P of [AudioScheduledSourceNode.prototype,AudioBufferSourceNode.prototype]){const st=P.start;P.start=function(w,...r){const c=this.context.currentTime;return st.call(this,(w==null||w<c)?c:w,...r)}}});
-await p.clock.install();await p.goto('http://127.0.0.1:8811/room1009/?dbg&outfit=slip_01');
+await p.clock.install();await p.goto('http://127.0.0.1:8811/room1009/?dbg&outfit='+(process.env.OUTFIT||'slip_01')+(process.env.Q?'&'+process.env.Q:''));
 for(let i=0;i<120;i++){await p.clock.runFor(500);await p.waitForTimeout(150);if(await p.evaluate(()=>window.K&&K.ok))break}
 const now=await p.evaluate(()=>Date.now());await p.clock.pauseAt(now+300);
 await p.evaluate(()=>{document.getElementById('title').style.display='none';document.getElementById('kcv').style.opacity=1;
