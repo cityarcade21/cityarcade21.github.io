@@ -40,9 +40,11 @@ const types={'.html':'text/html','.js':'application/javascript','.json':'applica
    // 서 있는 자세(2026-12-06 사용자 "조금만": 팔꿈치·손 펴고 다리 조금 모음). gallery.js setPose의 팔 값 raise -31·fwd 4·elbow 6·twist 20과 같은 계산
    {const Y=new T.Vector3(0,1,0),bd=n=>M.bones.find(x=>x.name===n),dir=n=>{const b=bd(n);return new T.Vector3(b.tail[0]-b.head[0],b.tail[1]-b.head[1],b.tail[2]-b.head[2]).normalize()};
     for(const s of ['l','r']){const sg=s=='l'?1:-1,U=dir('upperarm_'+s),E=U.clone().cross(Z);
-     BB['upperarm_'+s].quaternion.copy(qa(Y,-sg*4)).multiply(qa(Z,sg*-31)).multiply(qa(U,sg*20));BB['lowerarm_'+s].quaternion.copy(qa(E,6-39));
-     BB['thigh_'+s].quaternion.copy(qa(Z,-sg*3));BB['foot_'+s].quaternion.copy(qa(Z,sg*3))}}
-   for(const s of ['l','r'])for(const f of ['index','middle','ring','pinky']){const i=['index','middle','ring','pinky'].indexOf(f),c=2+i;const bh=nm=>new T.Vector3(...M.bones.find(x=>x.name===nm).head);const kn=bh('pinky_01_'+s).sub(bh('index_01_'+s)).normalize();const sg=s=='l'?1:-1;for(const [j,k] of [['01',.9],['02',1.1],['03',.8]])BB[f+'_'+j+'_'+s].quaternion.copy(qa(kn,sg*c*k))}
+     const A=s=='l'?{r:-29,f:6,e:14,t:25}:{r:-30,f:5,e:12,t:22};   // 2026-12-06 사용자 승인(케이 11): 다리 6도·발끝 바깥·손 힘 빼기·팔꿈치 살짝·고개 조금 숙이고 턱 당김
+     BB['upperarm_'+s].quaternion.copy(qa(Y,-sg*A.f)).multiply(qa(Z,sg*A.r)).multiply(qa(U,sg*A.t));BB['lowerarm_'+s].quaternion.copy(qa(E,A.e-39));
+     BB['thigh_'+s].quaternion.copy(qa(Z,-sg*6)).multiply(qa(Y,sg*4));BB['foot_'+s].quaternion.copy(qa(Z,sg*6)).multiply(qa(Y,sg*6))}
+    const X=new T.Vector3(1,0,0);BB.neck_01.quaternion.copy(qa(Y,-1.2)).multiply(qa(X,0.2));BB.head.quaternion.copy(qa(Y,-1.8)).multiply(qa(X,2.4))}
+   for(const s of ['l','r'])for(const f of ['index','middle','ring','pinky']){const i=['index','middle','ring','pinky'].indexOf(f),c=12+4*i;const bh=nm=>new T.Vector3(...M.bones.find(x=>x.name===nm).head);const kn=bh('pinky_01_'+s).sub(bh('index_01_'+s)).normalize();const sg=s=='l'?1:-1;for(const [j,k] of [['01',.9],['02',1.1],['03',.8]])BB[f+'_'+j+'_'+s].quaternion.copy(qa(kn,sg*c*k))}
    scene.add(K);window.__K=K;walker.P.root.traverse(o=>{if(o.isMesh)o.visible=false});console.log('LOG mh in');});
   await p.evaluate(v=>{const {walker}=__G;const T=THREE;window.__beforeRender=cam=>{if(window.__K){__K.position.set(walker.x,walker.y,walker.z);__K.rotation.y=walker.h;}
     if(v==='close'){const fx=Math.sin(walker.h),fz=Math.cos(walker.h),a=walker.h+0.5;cam.position.set(walker.x+Math.sin(a)*3.6,walker.y+1.35,walker.z+Math.cos(a)*3.6);cam.lookAt(walker.x,walker.y+0.95,walker.z);}}},s.view||'game');

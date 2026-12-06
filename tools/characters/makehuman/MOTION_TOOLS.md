@@ -50,3 +50,6 @@
 ## 엉덩이·허벅지·종아리(2026-12-06 사용자 승인: 엉덩이 1cm·허벅지 5mm·종아리 7mm)
 - `glute.py 모델 0.1`(좌우 꼭대기를 평균으로 맞춤), `thigh.py 모델 0.05`, `calf.py 모델 0.07`. `make_reel_hi.sh`가 clothfit 뒤에 돌리고, `game/hero_game.json`에도 한 번 적용함. 확인 `preview_v3/k11_legs_applied.jpg`(위: 게임 전, 가운데: 게임 후, 아래: 영상용).
 - 게임 모델 반바지 오른쪽 밑단의 찢어진 조각은 예전부터 있던 것(이번 변경과 무관).
+
+## 서 있는 자세 2차(2026-12-06 사용자 승인, 케이 11)
+- shots.json 0·1·2·3·14번과 ingame.js: 다리 모으기 6도, 발끝 바깥(허벅지 Y 4도·발 Y 6도), 손 relax, 팔 왼 {raise -29, fwd 6, elbow 14, twist 25}·오른 {-30, 5, 12, 22}, 고개 x +6(정면은 [4,-3,1]) + 목 X -1.4(턱 당김). 확인 `preview_v3/k11_stand_applied.jpg`.

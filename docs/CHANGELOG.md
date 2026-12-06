@@ -333,3 +333,4 @@
 - 2026-12-06 케이 11: 엉덩이 1cm + 허벅지 근육(thigh.py 5mm·9mm) 비교 preview_v3/k11_glute1_thigh.jpg(모델 안 바꿈)
 - 2026-12-06 케이 11: 엉덩이 1cm + 허벅지(5·9mm) + 종아리(calf.py 4·7mm) 비교 preview_v3/k11_legs_calf.jpg(모델 안 바꿈)
 - 2026-12-06 케이 11: 엉덩이 1cm·허벅지 5mm·종아리 7mm 적용(make_reel_hi.sh, game/hero_game.json)
+- 2026-12-06 케이 11: 서 있는 자세 2차(다리 6도·발끝 바깥·손 힘 빼기·팔꿈치 살짝·고개 조금 숙임) shots.json 0·1·2·3·14, ingame.js
