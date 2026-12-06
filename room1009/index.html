@@ -161,7 +161,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 // ---- 3D K (게임용 Kay 모델, 무표정)
 // ---- 표정(2026-12-06 사용자 시안 A·B·C·D, A·C는 세게, D는 입 덜 벌림): 말할 때 0.3초에 걸쳐 바뀌고 끝나면 무표정으로
 const FACE={gs:[],w:{},
- SET:{word:{'mouth-corner-puller':.95,'mouth-elevation':.25,'eye-left-slit':.3,'eye-right-slit':.3,'eyebrows-left-extern-up':.3,'eyebrows-right-extern-up':.3},
+ SET:{word:{'mouth-corner-puller':.45,'mouth-elevation':.08,'eye-left-slit':.3,'eye-right-slit':.3,'eyebrows-left-extern-up':.3,'eyebrows-right-extern-up':.3},
   snap:{'eye-left-slit':.65,'eye-right-slit':.65,'eyebrows-left-down':.5,'eyebrows-right-down':.5,'mouth-compression':.35,'mouth-corner-puller':.25,'nose-left-elevation':.2},
   fortune:{'eyebrows-left-up':1,'eyebrows-right-up':1,'eye-left-opened-up':.5,'eye-right-opened-up':.5,'mouth-pursing':.35},
   come:{'eye-left-closure':.45,'eye-right-closure':.45,'mouth-parling':.15,'mouth-corner-puller':.4,'eyebrows-left-inner-up':.25,'eyebrows-right-inner-up':.25}},
@@ -598,9 +598,11 @@ const GEST={
  shoo:async d=>{const st={b:0};const sw=()=>Math.max(0,Math.sin(Math.PI*2*st.b));   // 4-2 가라는 손짓(손등으로 내쫓고 고개 돌림)
   const B=lay({pose:(P,w)=>addP(P,{head:[-3,-26,-4],spine:[-3,-6,0],arms:{r:{wrist:45*sw()}}},w),post:w=>IK('r','spine_03',[-.08-.16*sw(),-.06,.24+.12*sw()],[-1,-.8,.2],w)});
   await fin(B,900);await anim(2800,t=>t,t=>st.b=t*2.5);await fout(B,1000);await wait(Math.max(0,d-4700))},
- kick:async d=>{const st={k:0};const L=lay({pose:(P,w)=>{const k=st.k;mixP(P,{lift:'r',dx:.05,hipRoll:4,spine:[-8+4*k,0,0],kneeL:4,   // 5 발로 차려는 시늉(무릎 들었다가 앞으로 뻗다 멈춤)
-    kneeR:lerp(48,8,k),leg:{r:{hip:lerp(38,58,k),pt:lerp(10,-18,k)}},arms:{l:{raise:-22},r:{raise:-18}}},w)}});
-  await fin(L,1000,E.io);await wait(500);await anim(700,E.io,t=>st.k=t);await wait(800);await anim(1000,E.io,t=>st.k=1-t);await fout(L,1000);await wait(Math.max(0,d-4500))}};
+ kick:async d=>{const KK=Object.assign({hip:92,lean:-14,turn:1},/[?&]dbg/.test(location.search)&&window.__KICK||{});   // 2026-12-06 사용자: 발 2배 높이, 정면(카메라 쪽)으로
+  const st={k:0},r0=K.g?K.g.rotation.y:0;const L=lay({pose:(P,w)=>{const k=st.k;mixP(P,{lift:'r',dx:.05,hipRoll:4,spine:[-8+(KK.lean+8)*k,0,0],kneeL:4,   // 5 발로 차려는 시늉(무릎 들었다가 정면으로 높이 뻗다 멈춤)
+    kneeR:lerp(60,4,k),leg:{r:{hip:lerp(45,KK.hip,k),pt:0}},arms:{l:{raise:-22},r:{raise:-18}}},w)}});
+  const turn=t=>{if(K.g&&KK.turn)K.g.rotation.y=lerp(r0,0,t)};
+  await anim(1000,E.io,t=>{L.w=t;turn(t)});await wait(500);await anim(700,E.io,t=>st.k=t);await wait(800);await anim(1000,E.io,t=>st.k=1-t);await fout(L,1000);if(K.g&&KK.turn)K.g.rotation.y=r0;await wait(Math.max(0,d-4500))}};
 // 뒤로 돌아 엉덩이 보여 주기(2026-12-05 모션3, 사용자 선택: 시안 1·2 무작위). 비스듬히(약 135도) 돌아서 어깨 너머로 카메라를 봄
 // 카메라 눈맞춤(2026-12-05 사용자 요청 "돌아보는 모션은 카메라를 봐야"): 몸이 돌아간 만큼 허리 30%·고개 나머지로 카메라를 향하고, 높이 차이만큼 고개를 숙이거나 듦
 const aimCam=(P,w)=>{if(!K.g||!K.cam||w<=0)return;let a=-K.g.rotation.y*180/Math.PI;a=((a+180)%360+360)%360-180;
