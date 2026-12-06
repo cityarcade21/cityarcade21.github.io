@@ -13,6 +13,7 @@
 
 ## 케이 게임 코드 지도(index.html, `grep -n`으로 찾기)
 - `kayModel`(모델·그림 한 번 받기) → `kayInst`(인스턴스. 걷는 케이와 운전석 케이가 geometry·material 공유) → `loadKay`(걷는 케이), `kaySeat`/`kayDrive`/`kayReach`(운전석)
+- 옷 랜덤: `kayFit`(list.json에서 모양→색 고르기, `?fit=<id>`로 지정, 고른 것은 window.__kayFit) → `kayModel`이 티·반바지를 빼고 몸 삼각형 hide를 뺀 뒤 옷·살 조각을 붙임. 옷 파일 chars/kay/outfits/, 만드는 도구 tools/characters/makehuman/outfits/game_outfit.py(K 의상 세션 담당)
 - 값: `KSC` 크기, `KS` 운전석 자리, `KR` 달리기, `KW` 걷기(walk 브랜치), `JIG` 출렁임. KR·KW·JIG는 window.__KR·__KW·__JIG로 시험에서 바꿀 수 있음
 - 한 줄 끝에 `//` 주석을 붙일 때 같은 줄 뒤에 다른 선언이 있으면 통째로 주석이 됨(출렁임 작업 때 실제로 겪음). 주석은 줄을 따로
 
