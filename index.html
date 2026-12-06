@@ -3975,7 +3975,7 @@ function loadKay(){
 }
 /* 운전석 케이(2026-12-06 사용자 선택): 차 안 레고 모양 운전자 대신 같은 케이 모델을 앉은 자세로. 두 손은 운전대를 따라 움직이고 고개는 도는 쪽으로. ?kay=0이면 레고 그대로.
    KS: 앉는 자리 값(y 높이 더하기, z 앞뒤, back 등받이 기울기(도), one 왼팔을 문에 걸침) */
-const KS=Object.assign({y:0,z:0,back:8,one:0},[{}, {z:.13,back:5}, {z:.09,back:14,y:-.02}, {z:.09,back:14,y:-.02,one:1}, {z:.11,back:10,y:.06}][+QS.get('kseat')||0]||{});
+const KS={y:-.02,z:.09,back:14,one:0};   // 2026-12-06 사용자 선택 2번(살짝 기대어 앉음). 시안 docs/mockups/kay_drive_cands.jpg
 function kaySeat(inner,parts,m){
   kayModel().then(M=>{const I=kayInst(M),K=I.K,B=K.B,q=_kq,old=m.P.root;
     I.root.position.set(.42,.74-K.g2.position.y-(B.Root.position.y+K.py)*.1+KS.y,-.5+KS.z);I.root.visible=old.visible;inner.add(I.root);inner.remove(old);m.P.root=I.root;m.KD=I;m.T0=m.T;m.T=null;
