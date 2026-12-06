@@ -4003,7 +4003,7 @@ function kayDrive(m,P,st,ct,sn){
     P.inner.localToWorld(_h);_p.transformDirection(P.inner.matrixWorld);kayReach(K,s,_h,_p)}
 }
 // 걸음: 속도에 맞춰 다리·팔을 흔든다. 서 있을 때는 승인된 서 있는 자세. 골반 높이는 디딘 발이 땅에 닿도록 다리 각도로 계산한다
-const KR=window.__KR={A:.2,bias:.16,add:8,tw:0,lean:.24,len:1.9,el:62,sw:.5,kb:.3};   // 2026-12-06 사용자 선택 2번(폭 좁힘 + 보폭 조금 줄임). 예전 값: A .36, add 0, tw 25, lean .15, len 2.25, kb 0   // 달리기 값: 보폭 더하기·앞쪽 치우침·다리 모으기(도)·팔 비틀기(도)·숙이기·한 주기 길이 더하기·팔꿈치 굽힘·팔 흔들기
+const KR=window.__KR={A:.2,bias:.16,add:8,tw:0,lean:.24,len:1.9,el:62,sw:.5,kb:.3,fist:0};   // fist: 달릴 때 손가락 쥐는 각도(0이면 힘 뺀 손 그대로)   // 2026-12-06 사용자 선택 2번(폭 좁힘 + 보폭 조금 줄임). 예전 값: A .36, add 0, tw 25, lean .15, len 2.25, kb 0   // 달리기 값: 보폭 더하기·앞쪽 치우침·다리 모으기(도)·팔 비틀기(도)·숙이기·한 주기 길이 더하기·팔꿈치 굽힘·팔 흔들기
 function kayWalk(K,dt,sp){
   if(window.__kf){const f=window.__kf;sp=f.sp;dt=0;K.mv=clamp(sp/1.2,0,1);K.run=clamp((sp-2.2)/3,0,1);K.ph=f.ph}   // 시험용: 자세를 멈춰 찍기(tools/tests/kay_run_sheet.js)
   const B=K.B,q=_kq;K.mv+=(clamp(sp/1.2,0,1)-K.mv)*Math.min(1,dt*9);K.run+=(clamp((sp-2.2)/3,0,1)-K.run)*Math.min(1,dt*7);
@@ -4018,6 +4018,8 @@ function kayWalk(K,dt,sp){
     const R=K.arm[s],S=s==='l'?{r:-29,f:6,e:14,t:25}:{r:-30,f:5,e:12,t:22},sw=sn*(.34+KR.sw*run)*mv,el=S.e+(10+KR.el*run)*mv+Math.max(0,-sn)*14*mv,tw=S.t+(KR.tw-25)*rm;
     B['upperarm_'+s].quaternion.setFromAxisAngle(_kX,sw+.1*run*mv).multiply(q.setFromAxisAngle(_kY,-sg*S.f*DEG)).multiply(q.setFromAxisAngle(_kZ,sg*S.r*DEG)).multiply(q.setFromAxisAngle(R.U,sg*tw*DEG));
     B['lowerarm_'+s].quaternion.setFromAxisAngle(R.E,(el-39)*DEG)}
+  const fc=Math.round(rm*20)/20;if(fc!==K.fc&&KR.fist){K.fc=fc;   // 달릴 때 손을 가볍게 쥔다(걷기·서기는 힘 뺀 손 그대로, 속도에 따라 섞음)
+    for(const s of ['l','r']){const sg=s==='l'?1:-1;['index','middle','ring','pinky'].forEach((f,i)=>{[['01',.9,.85],['02',1.1,1.15],['03',.8,.8]].forEach(([j,k,kf])=>B[f+'_'+j+'_'+s].quaternion.setFromAxisAngle(K.fk[s],sg*((12+4*i)*k*(1-fc)+(KR.fist+3*i)*kf*fc)*DEG))});}}
   const tw=Math.sin(p)*mv;
   B.pelvis.position.y=K.py-(K.Lt+K.Lc-reach)+.25*run*mv*Math.abs(Math.sin(p));
   B.pelvis.quaternion.setFromAxisAngle(_kY,tw*.07);
