@@ -545,3 +545,9 @@
 - 남은 흠(고치지 않음): ① 앞 비스듬에서 걸을 때 들린 앞판 밑으로 어두운 안감이 보임(속바지처럼 보임) ② 안감에 살색 작은 구멍이 한 점 보일 때가 있음(다리를 70도 들 때) ③ 의자 앉기(허벅지 85도)에서는 뒤판이 허벅지 밑으로 자루처럼 처져 의자가 있으면 뚫고 내려감 → 의자 장면은 그 포즈에서만 `M.skirt.backK=1`(다리에 감김)로 바꿔 찍으면 됨(shots의 post 맨 앞에 `__S.M.skirt.backK=1;`. 시험해 봄, 뒤판이 허벅지에 붙음. 값이 남으므로 다음 컷 post에서 0.6으로 되돌릴 것)
 - 게임에 넣을 때 필요한 것은 위 2탄 항목 그대로(걷기 코드에 skirtFix 계산, shorts의 col 지원). 아직 게임 코드에는 안 넣음
 - 77차 이마 줄 반영(치마 한 통 뒤, 2026-12-06): 사진용 p34a.json에 hairpad(PAD 40) → 머리 그림 hn_y1689_m_s_p.png, 줄 사라짐 확인. final.sh 맨 끝에 hairpad 줄(HAIRPAD=0이면 끔). 게임용은 hair.png만 같은 처리로 바꿈(json 그대로) → **옅은 줄 2개가 조금 남음**(채우기 전보다 약간 옅어짐, PAD 120도 같음). 게임용은 원인이 다름(512px로 줄인 그림·줄인 면의 이음매로 짐작, 확인 안 함)
+
+## 82차 턱 짧게 적용 (2026-12-06, 사용자 선택 1번)
+- final.env의 `chin/chin-height-decr` 0.2 → 0.5. 사진용 p34a.json은 final.sh 전체로 다시 만들어 교체(머리 그림 hn_y1689_m*.png도 새로 만든 것으로)
+- 게임용 yuki_game.json도 새 얼굴로 다시 만듦. 순서: `NOSUB=1 SKIRTBONES=0 final.sh` → bakeface → decimate(shorts 700) → textures_game → **그 뒤** `CAND=2 python3 yuki/skirtbones.py`(치마 475점+안감 143, 면 893) → hair.png에 hairpad(PAD 40, json 그대로)
+- final.sh에 `SKIRTBONES=0` 스위치 추가: decimate 앞에서 안감을 붙이면 `lining` 번호가 줄인 점 수보다 커져 안감이 깨지므로 게임용은 꼭 끄고 만들 것
+- 확인 그림 docs/mockups/yuki/chin82_applied.jpg (윗줄 예전 게임용, 가운데 새 게임용, 아래 새 사진용)

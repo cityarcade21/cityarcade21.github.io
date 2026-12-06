@@ -368,3 +368,4 @@
 - 2026-12-06 유키 77차 반영: 이마 줄 없앰(사진용 완전, 게임용은 옅게 남음), final.sh 끝 hairpad.
 - 2026-12-06 유키 81차: K팝 춤 6초 영상(동작 작게, yuki/dance81.py, docs/mockups/yuki/video/dance81.mp4).
 - 2026-12-06 유키 82차: 턱 길이 3종 시안(chin-height-decr 0.2→0.5·0.8·1.0, docs/mockups/yuki_ref82.png).
+- 유키 82차 턱 짧게(chin-height-decr 0.5) 사진용·게임용 반영, final.sh에 SKIRTBONES=0 스위치
