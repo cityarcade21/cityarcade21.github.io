@@ -159,7 +159,7 @@ const fit=()=>{const s=Math.min(innerWidth/390,innerHeight/844);ph.style.transfo
 const clock=()=>{const d=new Date();let h=d.getHours(),m=d.getMinutes();const ap=h<12?'AM':'PM';h=h%12||12;$('top').textContent='10F · '+ap+' '+h+':'+String(m).padStart(2,'0')};clock();setInterval(clock,20000);
 // ---- 저장 (방문 횟수, 연속 허탕, 겹치지 않게 뽑기)
 const LS={get:(k,d)=>{try{const v=localStorage.getItem('r9_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem('r9_'+k,JSON.stringify(v))}catch(e){}}};
-const pick=(name,arr)=>{let bag=LS.get('bag_'+name,[]).filter(i=>i<arr.length);if(!bag.length){bag=arr.map((_,i)=>i);for(let i=bag.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[bag[i],bag[j]]=[bag[j],bag[i]]}}const i=bag.pop();LS.set('bag_'+name,bag);return arr[i]};
+const pick=(name,arr)=>{let bag=LS.get('bag_'+name,[]).filter(i=>i<arr.length);if(!bag.length){bag=arr.map((_,i)=>i);for(let i=bag.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[bag[i],bag[j]]=[bag[j],bag[i]]}}let i=bag.pop();if(/out of the shower/.test(arr[i])&&Math.random()<.5&&bag.length)i=bag.pop();LS.set('bag_'+name,bag);return arr[i]};   // 샤워 대사는 너무 자주 나와서 절반만(2026-12-06 사용자)
 // ---- 소리 (직접 만든 짧은 소리)
 let AC=null;const ac=()=>{if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state=='suspended')AC.resume();return AC};
 const knockSnd=(t0)=>{const a=ac();if(!a)return;const t=a.currentTime+t0;const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(70,t+.12);
