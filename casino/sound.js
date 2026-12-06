@@ -3,7 +3,7 @@
 // CasinoSound(ctx, dest, {style:'lounge'|'ambient', music, crowd}) -> {start(), stop(), set(name, vol)}
 (function(){
 function CasinoSound(ac,dest,opt){
- opt=Object.assign({style:'lounge',music:.5,crowd:.5},opt||{});
+ opt=Object.assign({style:'lounge',music:.5,crowd:.5,voices:9,pause:[.8,4],phrase:[1,4.5],firstWait:0},opt||{});
  const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
  const mf=n=>440*Math.pow(2,(n-69)/12);
  const out=ac.createGain();out.gain.value=1;out.connect(dest);
@@ -73,20 +73,22 @@ function CasinoSound(ac,dest,opt){
   const lvl=rnd(.35,1);if(pan){pan.pan.value=rnd(-.8,.8);amp.connect(pan);pan.connect(crowdG)}else amp.connect(crowdG);
   o.start();br.start(0,rnd(0,1.5));nodes.push(o,br);
   let phraseEnd=0;
-  (function syl(){const t=ac.currentTime+.03;
+  const syl=function(){const t=ac.currentTime+.03;
    if(t>phraseEnd){ // pause, then a new phrase
-    if(phraseEnd){amp.gain.setTargetAtTime(0,t,.05);phraseEnd=t+rnd(.8,4);later(()=>{phraseEnd=ac.currentTime+rnd(1,4.5);syl()},(phraseEnd-t)*1000);return}
-    phraseEnd=t+rnd(1,4.5)}
+    if(phraseEnd){amp.gain.setTargetAtTime(0,t,.05);phraseEnd=t+rnd(opt.pause[0],opt.pause[1]);later(()=>{phraseEnd=ac.currentTime+rnd(opt.phrase[0],opt.phrase[1]);syl()},(phraseEnd-t)*1000);return}
+    phraseEnd=t+rnd(opt.phrase[0],opt.phrase[1])}
    const d=rnd(.09,.24),v=pick(VOW),s=male?1:1.15;
    f1.frequency.setTargetAtTime(v[0]*s,t,.02);f2.frequency.setTargetAtTime(v[1]*s,t,.02);
    o.frequency.setTargetAtTime(base*rnd(.88,1.18),t,.06);
    const a=lvl*rnd(.5,1);amp.gain.setTargetAtTime(a,t,.02);amp.gain.setTargetAtTime(a*.15,t+d*.65,.03);
-   later(syl,d*1000)})()}
+   later(syl,d*1000)};
+  // optionally start quiet: the first phrase comes after a random wait
+  if(opt.firstWait)later(syl,rnd(0,opt.firstWait)*1000);else syl()}
  function room(){// soft room hiss under everything
   const s=noise(),f=ac.createBiquadFilter(),g=ac.createGain();f.type='lowpass';f.frequency.value=900;g.gain.value=.05;s.connect(f);f.connect(g);g.connect(crowdG);s.start();nodes.push(s)}
 
  return{
-  start(){if(alive)return;alive=true;bar=0;musicBar();room();for(let i=0;i<9;i++)later(voice,i*rnd(80,500))},
+  start(){if(alive)return;alive=true;bar=0;musicBar();room();for(let i=0;i<opt.voices;i++)later(voice,i*rnd(80,500))},
   stop(){alive=false;timers.forEach(clearTimeout);timers=[];nodes.forEach(n=>{try{n.stop()}catch(e){}});nodes=[];out.gain.setTargetAtTime(0,ac.currentTime,.1)},
   set(k,v){if(k==='music')musicG.gain.setTargetAtTime(v,ac.currentTime,.2);if(k==='crowd')crowdG.gain.setTargetAtTime(v,ac.currentTime,.2);if(k==='all')out.gain.setTargetAtTime(v,ac.currentTime,.2)}
  }}
