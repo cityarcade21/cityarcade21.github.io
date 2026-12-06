@@ -215,3 +215,4 @@
 - K 의상 11: 비키니 색 사용자 승인 = 네이비·하늘·코랄(+흰색). 파일 넣음: room1009/outfits/bikini.json(`python3 bikini.py base.json bikini.json` 기본값, 0.58MB) + bikini_01 흰 #ecece6 · 02 네이비 #26324f · 03 하늘 #8fc1e3 · 04 코랄 #f08070(시안 번호 04·05·06을 02~04로 다시 매김). **list.json에는 아직 안 넣음**: 넣으면 Room1009에서 들어올 때 차려입은 옷(또는 comfy:true면 편한 옷) 무작위 후보가 되므로 어디서 나올지 사용자에게 물음
 - K 의상 11: 비키니 4색 list.json에 넣음(사용자 선택 1 = 차려입은 옷 후보, comfy 값 없음). id bikini_01~04 "삼각 비키니(흰색/네이비/하늘/코랄)". 로컬 Room1009 ?outfit=bikini_02로 문 장면 확인함. 배포 전
 - 잠옷 흰 테두리 빼기(2026-12-06 K 잠옷, 사용자 선택 2): 그림 `NOEDGE=1 NOEND=1 BN=-1 python3 tex_pajama.py pajama_0N.jpg '#바탕' '#ffffff'`로 01·02·03·05·06·07·09·10 다시 만듦. 샴페인(04)·에메랄드(08)는 list.json과 파일에서 삭제 → 8색. 시안 docs/mockups/kay_outfit_pajama_noedge.jpg
+- 잠옷 광택(2026-12-06 K 잠옷, 사용자 선택 ①): pajama.json rough 0.45→0.6. 면(COTTON=1)·비치는 천(ALPHA) 시안은 고르지 않음(비치는 천은 몸 가리기를 끄면 가슴이 비쳐 밴도 필요, png 0.66MB, 앞뒤 나눠 그리기 필요)
