@@ -67,3 +67,23 @@ for name in os.environ.get('CLOTH','tee').split(','):
         push=mv&(off<want)&(np.linalg.norm(G2-P1[j],axis=1)<0.5); G2[push]+=((want-off)[push])[:,None]*N1[j][push]
     renorm(m,G,G2,mv); m['pos']=np.round(G2,5).tolist(); print(name,'moved',int(mv.sum()),'max',round(float(np.linalg.norm(G2-G,axis=1).max()),3))
 json.dump(M,open(dst,'w'),separators=(',',':'))
+# RIG=1: 출렁임 뼈(breast_l·r, 새 몸과 같은 자리)를 뼈 목록 맨 뒤에 붙이고, 옷(티) 점에 가까운 새 몸 점의 breast 가중치를 옮김
+if E('RIG',1)>0:
+    Mn=json.load(open(new)); nb=[b['name'] for b in Mn['bones']]; bnb=next(m for m in Mn['meshes'] if m['name']=='body')
+    In=np.array(bnb['skinIndex']).reshape(-1,4); Wn=np.array(bnb['skinWeight'],float).reshape(-1,4)
+    bi=[]
+    for s in ('l','r'):
+        bd=next(b for b in Mn['bones'] if b['name']=='breast_'+s); M['bones'].append(dict(bd)); bi.append((nb.index('breast_'+s),len(M['bones'])-1))
+    trn=cKDTree(P1)
+    for name in os.environ.get('CLOTH','tee').split(','):
+        m=next(x for x in M['meshes'] if x['name']==name); G=np.array(m['pos'],float)
+        d,j=trn.query(G,8); w=1/(d+1e-3)**2; w/=w.sum(1,keepdims=True)
+        wb=np.stack([((Wn[j]*(In[j]==src_)).sum(2)*w).sum(1) for src_,_ in bi],1)*(d[:,0]<0.35)[:,None]
+        SI=np.array(m['skinIndex']).reshape(-1,4); SW=np.array(m['skinWeight'],float).reshape(-1,4); n_=0
+        for v in np.nonzero(wb.sum(1)>0.01)[0]:
+            s_=SW[v]*(1-wb[v].sum()); order=list(np.argsort(s_))
+            for t,(_,dst_) in enumerate(bi):
+                if wb[v,t]>0.005: k_=order.pop(0); s_[k_]=wb[v,t]; SI[v,k_]=dst_
+            SW[v]=s_/s_.sum(); n_+=1
+        m['skinIndex']=SI.ravel().tolist(); m['skinWeight']=np.round(SW,4).ravel().tolist(); print(name,'breast-weighted',n_)
+    json.dump(M,open(dst,'w'),separators=(',',':')); print('bones',len(M['bones']))
