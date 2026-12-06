@@ -580,7 +580,7 @@ const GEST={
   await fin(N,280,E.out);await anim(500,t=>t,t=>st.n=t);await fout(N,350);
   const B=lay({pose:(P,w)=>addP(P,{arms:{r:{wrist:-45*Math.max(0,Math.sin(Math.PI*2*st.b))}}},w),post:w=>IK('r','spine_03',[-.17,.02,.3],[-1,-1.2,-.2],w)});
   await fin(B,400);await anim(1500,t=>t,t=>st.b=t*2);await fout(B,500);await wait(Math.max(0,d-1800))},
- fortune:async d=>{const st={b:0,l:0};const L=lay({pose:(P,w)=>{addP(P,{head:[24*st.b,0,0],spine:[6*st.b,0,0]},w);if(st.l>0)aimCam(P,w*st.l)}});   // 미래 암시(2026-12-06 사용자): 고개를 숙였다가 들어 카메라를 똑바로 봄
+ fortune:async d=>{const st={b:0,l:0};const L=lay({pose:(P,w)=>{addP(P,{head:[12*st.b,0,0],spine:[3*st.b,0,0]},w);if(st.l>0)aimCam(P,w*st.l)}});   // 미래 암시(2026-12-06 사용자): 고개를 숙였다가 들어 카메라를 똑바로 봄
   await fin(L,300);await anim(800,E.io,t=>st.b=t);await wait(500);await anim(700,E.io,t=>{st.b=1-t;st.l=t});await wait(Math.max(0,d-2300));await fout(L,700)},
  silent:async()=>{const st={u:0};const L=lay({w:1,pose:(P,w)=>{const u=st.u;addP(P,{head:[22*Math.sin(Math.PI*Math.min(1,u/.55))-3*sstep((u-.55)/.2),8*sstep((u-.62)/.2),14*sstep((u-.62)/.2)]},w)}});
   await anim(2600,t=>t,u=>st.u=u);await wait(500)},
