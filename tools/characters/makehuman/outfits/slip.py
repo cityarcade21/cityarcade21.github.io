@@ -73,7 +73,7 @@ yv = [E('TOPC', 4.10), 4.47, E('TOPS', 4.56), 4.42, 4.22, 4.0, E('TOPB', 3.9)] i
 if os.environ.get('YVS'): yv = [float(t) for t in os.environ['YVS'].split(',')]   # 2026-12-06 브래지어: 윗선 높이 7곳을 직접(앞 가운데→컵→옆→등)
 ytop = np.interp(phi, k, yv)
 s = np.linspace(0, 1, R) ** 1.25          # 위쪽 줄을 촘촘하게
-hemc = HEM + E('HEMB', 0) * np.clip(-np.cos(th), 0, 1) ** E('HEMBP', 1.5)   # 2026-12-06 수건: 엉덩이에 걸려 뒤쪽 밑단이 조금 올라감
+hemc = HEM + E('HEMB', 0) * np.clip(-np.cos(th), 0, 1) ** E('HEMBP', 1.5) + E('HEMS', 0) * np.abs(np.sin(th)) ** 2   # 2026-12-06 수건: 엉덩이에 걸려 뒤쪽 밑단이 조금 올라감
 Y = ytop[None, :] + (hemc[None, :] - ytop[None, :]) * s[:, None]
 X = np.zeros((R, C, 3))
 for c in range(C):
