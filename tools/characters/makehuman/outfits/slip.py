@@ -59,7 +59,7 @@ if E('ENV', 0) > 0:   # 2026-12-06 수건(사용자: 위에서 아래로 완전�
         hang = np.maximum.accumulate(RR[m, c][::-1])[::-1]   # 위에서 걸려 곧게 늘어진 천: 위쪽에서 가장 나온 곳 아래로는 세로로 떨어짐
         kb = 1 - (1 - E('BK', 1)) * np.clip(-np.cos(th[c]), 0, 1) ** E('BKP', 1.0)   # 등 쪽은 BK만큼만 비스듬한 직선 쪽으로(0이면 등은 세로로 떨어지다 엉덩이만 나옴)
         if E('HANG', 0) > 0: line = hang + kb * (np.maximum(line, hang) - hang)
-        RR[m, c] += ev * (1 - E('BACKFIT', 0) * np.clip(-np.cos(th[c]), 0, 1) ** E('BACKFITP', 0.6)) * (line - RR[m, c])   # BACKFIT: 등 쪽은 곧게 펴지 않고 몸을 따라 붙임(엉덩이가 더 나와 보임)
+        RR[m, c] += ev * (1 - E('BACKFIT', 0) * np.clip(-np.cos(th[c]), 0, 1) ** E('BACKFITP', 0.6)) * (1 - E('SIDEFIT', 0) * np.abs(np.sin(th[c])) ** E('SIDEFITP', 1.5)) * (line - RR[m, c])   # SIDEFIT(2026-12-06 사용자: 앞은 안 붙고 양옆만): 옆구리 쪽은 곧게 펴지 않고 몸 선을 따름   # BACKFIT: 등 쪽은 곧게 펴지 않고 몸을 따라 붙임(엉덩이가 더 나와 보임)
     vt = E('VERT', 0)   # 옆선을 세로로(원통): 옆 열일수록 그 열의 가장 큰 반지름 쪽으로
     if vt > 0:
         wv = vt * np.abs(np.sin(th)) ** E('VERTP', 1.0) * (1 - E('BACKFIT', 0) * (np.cos(th) < 0) * np.clip(-np.cos(th), 0, 1) ** 0.5)
