@@ -45,3 +45,4 @@
 - elbow에 0을 주면 기본값 39(굽음)로 떨어지므로 6. twist 20은 손바닥이 허벅지를 보게. setPose에는 다리 모으는 값이 없어 post로 한다
 - `gallery/ingame.js`(게임 거리 사진)도 같은 팔·손·다리 값. 골반 기울임은 넣지 않음(원래도 없었음)
 - 시안·전후 그림 `docs/mockups/kay_stand.html`, `docs/mockups/kay_stand/`(after.jpg = 적용 뒤). 똑바로 선 값(2번)은 kneeL·hipRoll·dx·spine 0, 다리 6도
+- 같은 날 사용자 "서 있는 장면만 모두 바꾸기": shots.json 1·2·3·14번(팔 내리고 서 있는 장면)도 기울임 절반 + 같은 팔·손·다리 값. 손짓·허리 손 장면(4~8·10·19)은 그대로. 전후 `docs/mockups/kay_stand/all_before_after.jpg`
