@@ -26,17 +26,27 @@ t=np.array([-TX,TY,E('TZ',0)])
 D=Q-c; D[:,2]=np.maximum(D[:,2],0)   # 가슴 밑면보다 뒤쪽 살은 뒤로 밀지 않음
 Q2=Q+w[:,None]*(D*np.array([S-1,S-1,SZ-1])+t)
 # 가슴판 살은 원래 표면으로 되돌림(가장 가까운 원래 가슴판 점의 접평면)
-RB=E('RB',0.72); wall=trunk&(d>RB); tr=cKDTree(Q[wall]); Nm=N0*np.stack([sg,np.ones(len(P)),np.ones(len(P))],1)
-om=sm((d-RB*0.85)/(RB*0.3)); mv=(w>1e-4)&(om>0)
+RB=E('RB',0.72); wall=trunk&((d>RB) if E('OMZ',1)<=0 else ((z-c[2]<0.05)|(d>1.0))); tr=cKDTree(Q[wall]); Nm=N0*np.stack([sg,np.ones(len(P)),np.ones(len(P))],1)
+om=np.maximum(1-sm((z-c[2]-E('ZW',0.05))/E('ZWW',0.12)),sm((d-1.0)/0.3)) if E('OMZ',1)>0 else sm((d-RB*0.85)/(RB*0.3)); mv=(w>1e-4)&(om>0)
 _,j=tr.query(Q2[mv]); qj=Q[wall][j]; nj=Nm[wall][j]
 off=((Q2[mv]-qj)*nj).sum(1); Q2[mv]-=(om[mv]*off)[:,None]*nj
 # 가운데 선: 넘지 않게 부드럽게 눌러 붙임
 x2=Q2[:,0]; k=w>1e-4; x2[k]=G*np.logaddexp(0,x2[k]/G)-G*np.log(2)*np.exp(-np.maximum(x2[k],0)/G)   # u=0은 0에 남음
 P2=np.stack([sg*Q2[:,0],Q2[:,1],Q2[:,2]],1); P2[~k]=P[~k]
+# 늘어난 면의 모난 곳을 둥글게: 가슴 점만 이웃 평균으로 살짝(같은 자리 점은 묶어서)
+gw=np.unique(np.round(P,4),axis=0,return_inverse=True)[1].ravel(); NG=gw.max()+1; Fg=gw[B.F]
+ed=np.concatenate([Fg[:,[0,1]],Fg[:,[1,2]],Fg[:,[2,0]]]); ed=np.unique(np.sort(ed,1),axis=0); ed=ed[ed[:,0]!=ed[:,1]]
+sw=(w*sm((z-c[2]-0.02)/0.1))[:,None]*E('LAP',0.5)
+for _ in range(int(E('LAPN',3))):
+    Pg=np.zeros((NG,3)); Pg[gw]=P2; acc=np.zeros((NG,3)); cnt=np.zeros(NG)
+    np.add.at(acc,ed[:,0],Pg[ed[:,1]]); np.add.at(acc,ed[:,1],Pg[ed[:,0]]); np.add.at(cnt,ed[:,0],1); np.add.at(cnt,ed[:,1],1)
+    avg=(acc/np.maximum(cnt,1)[:,None])[gw]; x0=np.abs(P2[:,0]).copy(); P2=P2+(avg-P2)*sw
+    mid=(u<1e-4); P2[mid,0]=0
 print('c',np.round(c,2),'R1',round(R1,2),'moved',int(k.sum()),'max move',round(float(np.linalg.norm(P2-P,axis=1).max()),2))
 F=B.F; fn=np.cross(P2[F[:,1]]-P2[F[:,0]],P2[F[:,2]]-P2[F[:,0]]); N=np.zeros_like(P2)
 for i in range(3): np.add.at(N,F[:,i],fn)
 g=np.unique(np.round(P,4),axis=0,return_inverse=True)[1].ravel(); a=np.zeros((g.max()+1,3)); np.add.at(a,g,N); N=a[g]; N/=np.linalg.norm(N,axis=1)[:,None]+1e-12
 b=B.mesh; Nb=np.array(b['n'],float).reshape(-1,3); s=sm(w/0.03)[:,None]; Nn=Nb*(1-s)+N*s; Nn/=np.linalg.norm(Nn,axis=1)[:,None]+1e-12
+cl=k&(np.abs(P2[:,0])<E('MIDN',0.05)); Nn[cl,0]*=0.3; Nn[cl]/=np.linalg.norm(Nn[cl],axis=1)[:,None]+1e-12
 b['pos']=np.round(P2,5).tolist(); b['n']=np.round(Nn,3).ravel().tolist()
 json.dump(M,open(sys.argv[2],'w'),separators=(',',':'))
