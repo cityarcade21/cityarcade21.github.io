@@ -151,6 +151,7 @@ body.fp #bHands{top:38%}
 /* title screen: casino front at night (A안, docs/mockups/casino_title.html); a 390x844 scene scaled to fit, ENTER = full screen + sound */
 #ttl{position:fixed;inset:0;z-index:50;background:linear-gradient(#0b0820,#1d1238 40%,#2a1530);overflow:hidden;transition:opacity .5s}
 #ttl.out{opacity:0;pointer-events:none}
+#exitBtn{border-color:#ffd24a;color:#ffd24a;display:flex;align-items:center;padding:8px 10px}/* door: back to the title screen (2026-12-06 user choice A) */
 #ttl .sc{position:absolute;left:50%;top:50%;width:390px;height:844px;margin:-422px 0 0 -195px;transform-origin:50% 50%}
 #ttl .sky{position:absolute;inset:-400px -3000px;background:radial-gradient(1px 1px at 20% 30%,#fff,transparent),radial-gradient(1px 1px at 70% 28%,#fff,transparent),radial-gradient(1px 1px at 45% 34%,#fffa,transparent),radial-gradient(1px 1px at 88% 36%,#fff8,transparent),radial-gradient(1px 1px at 8% 40%,#fff8,transparent)}
 #ttl .bld{position:absolute;left:18px;right:18px;top:150px;bottom:180px;background:linear-gradient(#3a1d2e,#26121e);border-radius:8px 8px 0 0;box-shadow:0 0 60px #ff3a6a33}
@@ -188,7 +189,7 @@ body.fp #bHands{top:38%}
  <button id="ttlGo" type="button">ENTER</button><div class="hint" id="ttlHint">TAP ENTER · FULL SCREEN</div><div class="ios" id="ttlIos" hidden>On iPhone: Share → Add to Home Screen<br>to play in full screen</div>
 </div></div>
 
-<div class="top" id="lobbyTop"><div class="chips" id="chips1">◉ $1,000</div><div class="tr"><button class="btn vbtn">👁 1P</button><button class="btn" id="menuBtn">☰</button></div></div>
+<div class="top" id="lobbyTop"><div class="chips" id="chips1">◉ $1,000</div><div class="tr"><button class="btn vbtn">👁 1P</button><button class="btn" id="menuBtn">☰</button><button class="btn" id="exitBtn" aria-label="Exit to the entrance" title="Exit"><svg viewBox="0 0 18 20" width="16" height="18"><path d="M3 19V2.5L11 1v18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M11 2.5h4V19M1 19h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="8.5" cy="10.5" r="1.2" fill="currentColor"/></svg></button></div></div>
 <div id="hint"></div>
 <div id="npcBub"></div>
 <div id="joyZone"></div>
@@ -199,6 +200,7 @@ body.fp #bHands{top:38%}
  <h1>CITY ARCADE CASINO</h1>
  <button class="big pink" id="resume">RESUME</button>
  <button class="big dark" id="sndBtn">SOUND: ON</button>
+ <button class="big" id="menuExit" style="background:linear-gradient(#ffe680,#ffb800);color:#2a1400"><svg viewBox="0 0 18 20" width="16" height="18" style="vertical-align:-2px;margin-right:8px"><path d="M3 19V2.5L11 1v18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M11 2.5h4V19M1 19h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="8.5" cy="10.5" r="1.2" fill="currentColor"/></svg>EXIT</button>
  <a class="big dark" href="../">BACK TO CITY ARCADE</a>
 </div>
 
@@ -559,7 +561,11 @@ document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidd
  let open=true;const go=()=>{if(!open)return;open=false;const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;
   if(f&&!document.fullscreenElement){try{const r=f.call(d,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{})}catch(e){}}
   soundStart();t.classList.add('out');setTimeout(()=>{t.style.display='none';dispatchEvent(new Event('resize'))},550)};
- $('ttlGo').onclick=go;addEventListener('keydown',e=>{if(open&&(e.code==='Enter'||e.code==='Space')){e.preventDefault();e.stopImmediatePropagation();go()}},true)})();
+ $('ttlGo').onclick=go;
+ // door button (top right) and menu EXIT: back to the entrance; full screen and sound stay as they are (2026-12-06 user choice)
+ const toTitle=e=>{e.stopPropagation();if(tableOpen)return;paused=false;$('menu').style.display='none';$('ttlChips').textContent='◉ '+fmt(S.chips);t.style.display='';void t.offsetWidth;t.classList.remove('out');open=true;fit()};
+ $('exitBtn').onclick=toTitle;$('menuExit').onclick=toTitle;/* door icon top right + EXIT in the ☰ menu (2026-12-06 user choice A+C) */
+ addEventListener('keydown',e=>{if(open&&(e.code==='Enter'||e.code==='Space')){e.preventDefault();e.stopImmediatePropagation();go()}},true)})();
 const sitDown=()=>{if(!near||!near.open)return;if(near.name==='BACCARAT')openBac();else if(near.name==="HOLD'EM")openHold();else openTable()};
 $('sit').onclick=sitDown;
 addEventListener('keydown',e=>{if(e.code==='Enter'&&!tableOpen&&near&&near.open)sitDown()});
