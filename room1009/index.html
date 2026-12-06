@@ -580,7 +580,8 @@ const GEST={
   await fin(N,280,E.out);await anim(500,t=>t,t=>st.n=t);await fout(N,350);
   const B=lay({pose:(P,w)=>addP(P,{arms:{r:{wrist:-45*Math.max(0,Math.sin(Math.PI*2*st.b))}}},w),post:w=>IK('r','spine_03',[-.17,.02,.3],[-1,-1.2,-.2],w)});
   await fin(B,400);await anim(1500,t=>t,t=>st.b=t*2);await fout(B,500);await wait(Math.max(0,d-1800))},
- fortune:async d=>{const L=lay({pose:(P,w)=>addP(P,{head:[9,-4,8],spine:[3,0,2]},w)});await fin(L,700);await wait(Math.max(0,d-700));await fout(L,700)},   // 미래 암시: 고개를 기울이고 살짝 앞으로
+ fortune:async d=>{const st={b:0,l:0};const L=lay({pose:(P,w)=>{addP(P,{head:[24*st.b,0,0],spine:[6*st.b,0,0]},w);if(st.l>0)aimCam(P,w*st.l)}});   // 미래 암시(2026-12-06 사용자): 고개를 숙였다가 들어 카메라를 똑바로 봄
+  await fin(L,300);await anim(800,E.io,t=>st.b=t);await wait(500);await anim(700,E.io,t=>{st.b=1-t;st.l=t});await wait(Math.max(0,d-2300));await fout(L,700)},
  silent:async()=>{const st={u:0};const L=lay({w:1,pose:(P,w)=>{const u=st.u;addP(P,{head:[22*Math.sin(Math.PI*Math.min(1,u/.55))-3*sstep((u-.55)/.2),8*sstep((u-.62)/.2),14*sstep((u-.62)/.2)]},w)}});
   await anim(2600,t=>t,u=>st.u=u);await wait(500)},
  // ---- 새 몸짓 시안(2026-12-05 모션3, 사용자 요청 5가지, 승인 전: ?g=이름으로만 나옴)
@@ -598,7 +599,7 @@ const GEST={
  shoo:async d=>{const st={b:0};const sw=()=>Math.max(0,Math.sin(Math.PI*2*st.b));   // 4-2 가라는 손짓(손등으로 내쫓고 고개 돌림)
   const B=lay({pose:(P,w)=>addP(P,{head:[-3,-26,-4],spine:[-3,-6,0],arms:{r:{wrist:45*sw()}}},w),post:w=>IK('r','spine_03',[-.08-.16*sw(),-.06,.24+.12*sw()],[-1,-.8,.2],w)});
   await fin(B,900);await anim(2800,t=>t,t=>st.b=t*2.5);await fout(B,1000);await wait(Math.max(0,d-4700))},
- kick:async d=>{const KK=Object.assign({hip:92,lean:-14,turn:1},/[?&]dbg/.test(location.search)&&window.__KICK||{});   // 2026-12-06 사용자: 발 2배 높이, 정면(카메라 쪽)으로
+ kick:async d=>{const KK=Object.assign({hip:100,lean:-16,turn:1},/[?&]dbg/.test(location.search)&&window.__KICK||{});   // 2026-12-06 사용자: 발 2배 높이, 정면(카메라 쪽)으로
   const st={k:0},r0=K.g?K.g.rotation.y:0;const L=lay({pose:(P,w)=>{const k=st.k;mixP(P,{lift:'r',dx:.05,hipRoll:4,spine:[-8+(KK.lean+8)*k,0,0],kneeL:4,   // 5 발로 차려는 시늉(무릎 들었다가 정면으로 높이 뻗다 멈춤)
     kneeR:lerp(60,4,k),leg:{r:{hip:lerp(45,KK.hip,k),pt:0}},arms:{l:{raise:-22},r:{raise:-18}}},w)}});
   const turn=t=>{if(K.g&&KK.turn)K.g.rotation.y=lerp(r0,0,t)};
