@@ -28,3 +28,5 @@ python3 yuki/teenorm.py $O $O   # 티셔츠 이음매 너머로 이어진 빛 �
 # 게임용(NOSUB=1)은 면이 성겨 정수리에 살이 가늘게 비치므로 투명 띠 조건을 넓힌다(SEAM_UM 0.2)
 [ -z "$NOSUB" ] || export SEAM_UM=${SEAM_UM:-0.2}
 [ "$SEAM" = 0 ] || python3 yuki/bangseam.py $O $O
+# 반바지 대신 짧은 회색 미니스커트(66차, 2026-12-06 사용자 선택). SKIRT=0이면 반바지 그대로
+[ "$SKIRT" = 0 ] || python3 yuki/skirtswap.py $O $O

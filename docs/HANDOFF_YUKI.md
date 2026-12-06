@@ -375,7 +375,7 @@
 ## 52차 결정: 게임용에 새 가슴 + 티셔츠 2,200개 (2026-12-05, 유키6 세션)
 
 - 사용자가 52차 **2번** 선택. `yuki/game/yuki_game.json` + 그림 8장을 새로 만듦: 삼각형 13,895개(몸 4,999 · 머리 4,976 · 티셔츠 2,200 · 나머지 그대로), 모델 1.23MB + 그림 0.27MB. 얼굴은 확정 사진용과 같음(51차는 아직 안 고름)
-- 만들기(makehuman 폴더): `NOSUB=1 bash yuki/final.sh <out> t.json` → `python3 yuki/bakeface.py t.json t.json` → `HEADY=5.6 TARGET='{"body":5000,"eyes":320,"brows":192,"lashes":368,"shorts":360,"tee":2200,"shoes":480,"hair":4976}' python3 decimate.py t.json pre.json` → `LIPS=0 SHARP=0 BROW=1 python3 textures_game.py pre.json yuki/game/` → hero_game.json을 yuki_game.json으로. 티셔츠의 'n'(줄이기 전 빛 방향)은 그대로 둘 것(지우면 각짐)
+- 만들기(makehuman 폴더): `NOSUB=1 bash yuki/final.sh <out> t.json` → `python3 yuki/bakeface.py t.json t.json` → `HEADY=5.6 TARGET='{"body":5000,"eyes":320,"brows":192,"lashes":368,"shorts":700,"tee":2200,"shoes":480,"hair":4976}' python3 decimate.py t.json pre.json` → `LIPS=0 SHARP=0 BROW=1 python3 textures_game.py pre.json yuki/game/` → hero_game.json을 yuki_game.json으로. 티셔츠의 'n'(줄이기 전 빛 방향)은 그대로 둘 것(지우면 각짐)
 - 게임(index.html)에는 아직 넣지 않음
 - 남은 질문: 51차(이마 줄·눈썹), 53차 만세(사용자가 만세 컷을 "일단 삭제", 시안은 기록으로 남김)
 
@@ -445,3 +445,12 @@
 - 찍는 값: 상체 `d 2.6 ty 1.12`(yaw 0·30·90)를 (120,140,600,740)으로, 민무늬 `d 2.2 ty 1.08`(yaw 0·90·35)를 (120,200,600,800)으로, 전신 `d 4.6 ty 0.8`을 (180,90,540,1010)으로 자름. 시안 페이지는 `docs/mockups/yuki_ref37.html`을 베껴 만든다(390 너비, 배율 2 전체 캡처)
 - (유키6) 47~50차는 끝남: 확정 가슴은 50차 1번(위 절). 남은 일은 게임용 모델을 사용자가 요청할 때만
 - (유키5 끝, 지난 내용) 남은 일: 47차 질문의 답 받기(1 선만 없앰 / 2 선 없앰+완만 / 3 지금 유지) → 고른 것만 사진용 모델에 넣기. 게임용 모델은 "나중에 따로"(사용자 말)라서 요청이 있을 때만. 확정 모델은 `draft/p34a.json`(p32a 아님)
+
+## 64~66차 하의: 짧은 회색 미니스커트 (2026-12-06 사용자 선택)
+
+- 원래 흰 티셔츠는 그대로, 반바지 자리에 짧은 회색 미니스커트(밝기 108, 64차 128과 65차-1 88 사이). 사진용 `draft/p34a.json`·게임용 `game/yuki_game.json` 모두 반영
+- 치마는 커뮤니티 c421(Black Mini Skirt, CC-BY punkduck)을 회색으로 칠하고, `skirttight.py`로 몸 윤곽(+0.1)에 붙이고, 엉덩이 바로 아래(y -0.8)까지 줄이고, `skirthem.py`로 아랫단을 고름. 결과 모양은 `yuki/skirt64.json`, 그림은 `draft/skirt.jpg`
+- `final.sh` 끝에 `skirtswap.py`(SKIRT=0이면 반바지). 이름은 게임 코드와 맞추려고 `shorts` 그대로
+- 게임용은 TARGET의 shorts를 700으로(360이면 뒤 아랫단이 찢어진 듯 보임). 14,235개, 1.24MB
+- 남은 흠: 옆모습에서 엉덩이가 뾰족하게 튀어나와 보임 → 어려운 일 3에 넘김(사용자 요청). 앞 아랫단 양 끝이 살짝 각짐
+- 61·62차 의상 시안(10벌, 흰 크롭티+아이보리 치마)은 쓰지 않음
