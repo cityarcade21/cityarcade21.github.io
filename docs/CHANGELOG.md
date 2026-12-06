@@ -412,3 +412,4 @@
 - (0.200) Room1009 지퍼 니트 가슴골 피부 얼룩 고침: 몸 변형 값(morph)을 새 몸에서 다시 만든 것으로 바꿈(옷 모양은 그대로), getJ ?v=hi3
 - 0.199 실제 주소 확인(수건 옷·샤워 장면, 소리 있는 영상), Room1009 5 세션
 - 2026-12-06 Room1009: 대사 "You smell like trouble. I like trouble." 삭제(word 24개, 음성 번호 당김)
+- 2026-12-06 Room1009: 통화 50줄·다음 줄만 미리 받기, Mm/Hm 발음 고침, 'You smell like trouble. My favorite kind.' 삭제
