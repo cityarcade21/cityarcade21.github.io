@@ -539,10 +539,10 @@ async function spin(idx,bufP){   // "어때?" 하고 한 바퀴 돌며 옷과 �
  const pivot=/[?&]pivot/.test(q)?true:/[?&]full/.test(q)?false:Math.random()<0.4;   // 한 바퀴는 걸음으로 또는 한 발 축으로
  if(K.g&&!show&&!half){if(pivot)await turnPivot(r0,1900);else await turnElegant(r0,r0+TAU,elegOpt());   // 다리 모으고 네 걸음, 5종 중 무작위(2026-12-05 사용자 승인)
   const [L,H]=popPose();fin(L,500);fin(H,600);await settle(r0+TAU,.09,600);await wait(1300);await Promise.all([fout(L,500),fout(H,500)])}
- if(K.g&&!show&&half){const R=135*Math.PI/180;
-  await turnElegant(r0,r0+R,ELEG_HALF);const H=hold('hipL'),L=lay({pose:(P,w)=>mixP(P,{dx:-.05,hipRoll:-8,kneeR:14,kneeL:0},w)});
-  fin(H,600);fin(L,600);await anim(650,E.io,t=>K.hy=HY*t);await wait(1500);await anim(450,E.io,t=>K.hy=HY*(1-t));
-  await Promise.all([fout(H,450),fout(L,450)]);await turnElegant(r0+R,r0,ELEG_HALF);K.hy=0}
+ if(K.g&&!show&&half){const R=175*Math.PI/180;   // 21번처럼 175도, 돌아보지 않음(2026-12-06 사용자)
+  await turnElegant(r0,r0+R,BACK_TURN);const H=hold('hipL'),L=lay({pose:(P,w)=>mixP(P,BACKP[1].pose,w)});
+  fin(H,600);fin(L,600);await wait(2600);
+  await Promise.all([fout(H,450),fout(L,450)]);await turnElegant(r0+R,r0,BACK_TURN);K.hy=0}
  if(K.g){K.g.rotation.y=r0;K.g.position.y=K.g.userData.y0}
  sub.classList.remove('on');await wait(900);
  await anim(1100,E.io,t=>camTo(MID,NEAR,t));await wait(300)}
@@ -587,9 +587,9 @@ const aimCam=(P,w)=>{if(!K.g||!K.cam||w<=0)return;let a=-K.g.rotation.y*180/Math
   pd=Math.atan2(h.y-K.cam.y,Math.hypot(K.cam.d-h.z,h.x-.55))*180/Math.PI,sp=P.spine||[0,0,0],hd=P.head||[0,0,0];
  mixP(P,{spine:[sp[0],sy,sp[2]],head:[pd-sp[0],hy,hd[2]]},w)};
 const BACKP=[null,{pose:{hipPitch:13,spineLow:-12,spine:[0,0,0],head:[6,-25,0],hipRoll:0,dx:0,kneeL:2,kneeR:2,legsIn:5,leg:{l:{hip:-5},r:{hip:-5}},dz:.074,dy:.003},hands:['hipL'],noAim:1},   // 2026-12-06 어려운 일 3: 골반 13도 + 허리 맨 아래 마디만 -12(상체 꼿꼿) + 다리를 5도 뒤로 기울여 허벅지와 골반 사이 굽힘을 8도로(11도부터 치마 앞으로 허벅지가 뚫고 나옴). dz는 발이 제자리에 있게 // 1 짝다리 + 한 손 허리
- {pose:{spine:[18,-28,0],head:[2,-78,-4],hipRoll:-5,dx:-.03,kneeR:8,kneeL:3,legsIn:5},hands:['hipL','hipR']}],             // 2 살짝 숙여 내밀기 + 두 손 허리
+ {pose:{spine:[18,0,0],head:[-12,-25,0],hipRoll:0,dx:0,kneeR:4,kneeL:4,legsIn:5},hands:['hipL','hipR'],noAim:1}],             // 2 살짝 숙여 내밀기 + 두 손 허리
  BACK_TURN={ms:3000,sk:5,arm:4,n:4,kn:5,ht:1.5};   // 잔걸음 네 번, 무릎·발을 낮게(뒤뚱거림 줄임, 2026-12-05 사용자 요청)
-async function backShow(d,n){if(!K.g)return;const o=BACKP[n],r0=K.g.rotation.y,to=r0+(n==1?175:132)*DG;   // 21번(1)은 175도, 눈맞춤 없이 옆얼굴만 살짝(2026-12-06 사용자 요청)
+async function backShow(d,n){if(!K.g)return;const o=BACKP[n],r0=K.g.rotation.y,to=r0+175*DG;   // 21번(1)은 175도, 눈맞춤 없이 옆얼굴만 살짝(2026-12-06 사용자 요청)
  const c0=K.cam?{...K.cam}:null,cm=t=>{if(c0)camTo(c0,MID,t*.55)};   // 돌아서는 동안 카메라가 물러나 엉덩이까지 보이게
  await Promise.all([turnElegant(r0,to,BACK_TURN),anim(2000,E.io,cm)]);const L=lay({pose:(P,w)=>{mixP(P,o.pose,w);if(!o.noAim)aimCam(P,w)}}),H=hold(...o.hands);
  fin(L,1500);await fin(H,1500);await wait(Math.max(2500,d-3500));fout(H,1200);await fout(L,1200);await Promise.all([turnElegant(to,r0,BACK_TURN),anim(2000,E.io,t=>cm(1-t))]);K.g.rotation.y=r0}
@@ -606,9 +606,9 @@ async function turnShow(d,o){if(!K.g)return;const r0=K.g.rotation.y,to=r0+o.ang*
  if(W)LAY.delete(W);K.gz=0;K.g.rotation.y=r0}
 const sn=x=>Math.sin(Math.PI*2*x);
 const LIKEB={
- nod:{ang:132,aim:1,pose:{spine:[0,-30,-3],head:[12,-80,-6],dx:-.03,kneeR:8,kneeL:0,legsIn:5},add:u=>({head:[12*Math.max(0,sn(u*2)),0,-5*Math.max(0,sn(u*2))]}),ms:3000},   // 1 어깨 너머로 보며 고개 까딱 두 번
- sway:{ang:132,aim:1,pose:{spine:[0,-22,0],head:[12,-75,-6],kneeR:8,kneeL:8,legsIn:5,hipRoll:0,dx:0},add:u=>({hipRoll:14*sn(u*2),dx:.08*sn(u*2),spine:[0,0,-5*sn(u*2)],kneeR:10*sn(u*2),kneeL:-10*sn(u*2)}),ms:4200},   // 2 엉덩이 좌우로 살랑
- sline:{ang:117,aim:1,pose:{spine:[-12,-28,0],head:[10,-62,-4],hipRoll:-6,dx:-.03,kneeR:14,kneeL:0,legsIn:5},hands:['hipL']},   // 3 옆으로 서서 S라인
+ nod:{ang:175,pose:{spine:[0,0,0],head:[6,-25,0],dx:-.03,kneeR:8,kneeL:0,legsIn:5},add:u=>({head:[12*Math.max(0,sn(u*2)),0,-5*Math.max(0,sn(u*2))]}),ms:3000},   // 1 어깨 너머로 보며 고개 까딱 두 번
+ sway:{ang:175,pose:{spine:[0,0,0],head:[6,-25,0],kneeR:8,kneeL:8,legsIn:5,hipRoll:0,dx:0},add:u=>({hipRoll:14*sn(u*2),dx:.08*sn(u*2),spine:[0,0,-5*sn(u*2)],kneeR:10*sn(u*2),kneeL:-10*sn(u*2)}),ms:4200},   // 2 엉덩이 좌우로 살랑
+ sline:{ang:175,pose:{spine:[-12,0,0],head:[6,-25,0],hipRoll:-6,dx:-.03,kneeR:14,kneeL:0,legsIn:5},hands:['hipL']},   // 3 옆으로 서서 S라인
  headback:{ang:72,cam:.25,pose:{spine:[-8,-10,0],head:[-22,-25,8],kneeL:10,kneeR:0,dx:.03,legsIn:5},face:[1,.35],ms:3200},   // 4 고개 젖히고 눈 감기
  walkaway:{ang:180,cam:.6,pose:{spine:[0,0,0],head:[2,0,0],kneeL:0,kneeR:12,hipRoll:-6,dx:-.03,legsIn:5},ms:3000}};   // 7 뒤돌아 서 있기(걸어가기는 어색해 뺌, 2026-12-05 사용자 요청)
 for(const k in LIKEB)GEST[k]=d=>turnShow(d,LIKEB[k]);
@@ -631,12 +631,12 @@ async function meet(kind,idx,bufP){
  let i2=0,b2P=null,aI=0,aP=null;if(two){i2=LINES[k2].indexOf(pick(k2,LINES[k2]));b2P=buf('voice/'+k2+'_'+i2+'.mp3');aI=Math.floor(Math.random()*AND.length);aP=buf('voice/and_'+aI+'.mp3')}
  const b=await bufP,text=LINES[kind][idx],dur=b?b.duration*1000:1500+text.length*45;
  sub.textContent=text;sub.classList.add('on');K.talk=performance.now()+dur;playBuf(b);
- const g=kind=='word'?(qs.get('g')||['hip','hair','hip'][Math.floor(Math.random()*3)]):kind;
+ const g=kind=='word'?(qs.get('g')||'hip'):kind;
  const gp=GEST[g](dur);if(kind=='word'&&(g=='hip'||g=='hair')&&!two&&Math.random()<.5)setTimeout(shift,dur*.6);
  await Promise.all([gp,wait(dur+(two?500:1400))]);
  if(two){const ab=await aP,ad=ab?ab.duration*1000:900;sub.textContent=AND[aI];K.talk=performance.now()+ad;playBuf(ab);await wait(ad+150);
   const b2=await b2P,t2=LINES[k2][i2],d2=b2?b2.duration*1000:1500+t2.length*45;sub.textContent=t2;K.talk=performance.now()+d2;playBuf(b2);
-  await Promise.all([GEST[k2=='fortune'?'fortune':'hair'](d2),wait(d2+1400)])}
+  await Promise.all([GEST[k2=='fortune'?'fortune':'hip'](d2),wait(d2+1400)])}
  sub.classList.remove('on');await wait(300);
  if(kind=='come'){tbc.classList.add('on');await wait(2600)}
  await clearLay(400)}
