@@ -19,7 +19,9 @@ Ks = Kt * np.exp(-0.5 * ((y[:, None] - y[None, :]) / SY) ** 2); rs = (Ks * r[Non
 rn = base + K * np.maximum(rs - base, 0); rn = np.where(rs < base, rs, rn)
 wb = np.clip((BACK - np.abs(th)) / 0.6, 0, 1); wb = wb * wb * (3 - 2 * wb)
 wy = np.clip((y1 - 0.1 - y) / 0.5, 0, 1) * np.clip((y - y0) / 0.25, 0, 1); wy = wy * wy * (3 - 2 * wy)
-w = wb * wy; rf = r + w * (rn - r); k = rf / np.maximum(r, 1e-6)
+w = wb * wy; rf = r + w * (rn - r)
+if E('NOMOVE', 0) > 0: rf = r.copy()   # NOMOVE=1: 치마는 그대로 두고(이미 줄인 모양) 밖에 남는 몸 면만 지운다(final.sh에서 skirtswap 뒤에 씀)
+k = rf / np.maximum(r, 1e-6)
 P[:, 0] *= k; P[:, 2] = ZC + (P[:, 2] - ZC) * k
 m['pos'] = P.tolist() if isinstance(m['pos'][0], list) else np.round(P, 4).ravel().tolist(); m.pop('n', None)
 # 줄인 치마 밖에 남는 몸 면 지우기
