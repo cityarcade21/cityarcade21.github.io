@@ -2153,6 +2153,7 @@ function applyEnv(dt){
     for(const c in paintCache){const m=paintCache[c];m.color.setHex(+c).multiplyScalar(1-.55*k.day);m.specular.setScalar(1-.8*k.day)}}
   if(LAMPS.spill)LAMPS.spill.opacity=.62*k.lamp;
   PED_GLOW.value=.5*(1-k.day);for(const m of HERO_MATS)m.emissiveIntensity=.12+.45*(1-k.day);   // 밤에 사람 밝히기
+  kayLit(k.day);
   if(LAMPS.pool){LAMPS.pool.opacity=.6*k.lamp;LAMPS.head.color.setHex(k.lamp>.3?0xffe2b8:0x8a8490)}
   const wet=ENV.wx==='rain'||ENV.wx==='storm',sn=ENV.wx==='snow';
   if(GROUND.road){GROUND.road.color.setHex(wet?0x8a8ca0:0xffffff);GROUND.road.emissive.setHex(sn?0x55586a:0);GROUND.walk.color.setHex(wet?0xa8a8bc:0xffffff);GROUND.walk.emissive.setHex(sn?0x70748a:0);GROUND.grass.emissive.setHex(sn?0x8a909c:0x061008)}   // 젖은 길은 어둡게, 눈 오면 하얗게
@@ -3947,6 +3948,8 @@ const _kX=new THREE.Vector3(1,0,0),_kY=new THREE.Vector3(0,1,0),_kZ=new THREE.Ve
 let kayMP=null;
 /* 케이 옷 랜덤(2026-12-06 사용자 결정, K 의상 9 → 어려운 일 7): 접속할 때마다 chars/kay/outfits/list.json에서 한 벌을 골라 걷는 케이·운전석 케이가 같은 옷을 입는다.
    모양(티+반바지·오프숄더 니트·후드 원피스·칵테일·니트+와이드)을 먼저 고르고 그 안에서 색을 고른다. 옷 파일은 고른 한 벌만 받고, 못 받으면 티+반바지 그대로. 시험: ?fit=<list.json의 id> */
+// 케이 낮 밝기(2026-12-07 사용자 선택 3번, 햇빛 75%): 낮 햇빛에 흰 옷·피부가 하얗게 날아가서, 낮일수록 바탕색을 75%까지 낮추고 스스로 빛나는 값도 줄인다. 밤은 예전 그대로(바탕 100%, 발광 .204)
+function kayLit(d){if(d!==undefined)kayLit.d=d;const k=kayLit.d||0;for(const m of kayLit.M||[]){m.color.setScalar(1-.25*k);m.emissive.setScalar(.204-.154*k)}}
 function kayFit(dir){
   const want=QS.get('fit');
   return fetch(dir+'outfits/list.json').then(r=>r.json()).then(Ls=>{let it=want&&Ls.find(o=>o.id===want);
@@ -3972,7 +3975,7 @@ function kayModel(){   // 모델·그림은 한 번만 받아 걷는 케이와 �
         if(m.col)mat.vertexColors=true}
       if(m.col){const c=[];for(const v of m.col)c.push(v,v,v);g.setAttribute('color',new T.Float32BufferAttribute(c,3))}
       M.G.push({g,mat,order:m.order||0})}
-    done()})))}
+    kayLit.M=Object.values(MC);kayLit();done()})))}
 const KSC=.11;   // 케이 크기(모델 단위→m). 2026-12-06 사용자 승인: 행인보다 작아 보여 1.1배(.1 → .11), 걷는 케이·운전석 케이 모두
 function kayInst(M){
     const T=THREE,root=new T.Group(),g2=new T.Group();g2.scale.setScalar(KSC);
