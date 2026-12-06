@@ -576,10 +576,10 @@ const ELEG=[null,
  {ms:2700,toe:10,arm:22,lag:0,sk:6},                       // 1 발끝 들고 두 팔을 천천히 벌렸다 모음
  {ms:2700,toe:6,plie:14,arm:8,sk:5},                       // 2 무릎을 살짝 굽혔다 펴며 솟듯이
  {ms:2600,toe:8,lag:1,sk:8,hand:'hipL'},                   // 3 한 손 허리, 고개는 끝까지 정면을 보다 휙
- {ms:2700,toe:8,sk:16,hand:'hairR'},                      // 4 머리를 쓸어 넘기며 S자로
+ {ms:2700,toe:8,sk:16},                                   // 4 S자로(머리에 손 올리기는 2026-12-06 사용자 요청으로 뺌)
  {ms:2500,toe:7,arm:10,sk:6,ez:E.out,end:1}];              // 5 부드럽게 돌고 한 발 끝을 앞으로 뻗어 멈춤
 const ELEG_HALF={ms:1300,sk:6,arm:5};   // 반 바퀴용(두 걸음)
-const elegOpt=()=>ELEG[+((location.search.match(/[?&]elg=(\d+)/)||[])[1]||0)]||ELEG[2+Math.floor(Math.random()*4)];   // 1번(두 팔 벌렸다 모음)은 빠짐(2026-12-05 사용자 요청), ?elg=1로만 볼 수 있음
+const elegOpt=()=>ELEG[+((location.search.match(/[?&]elg=(\d+)/)||[])[1]||0)]||ELEG[[2,3,5][Math.floor(Math.random()*3)]];   // 1번(두 팔 벌렸다 모음)은 빠짐(2026-12-05 사용자 요청), ?elg=1로만 볼 수 있음
 async function turnElegant(from,to,o){if(!K.g)return;const dir=Math.sign(to-from)||1,ez=o.ez||E.io,TAU=to-from,DG2=180/Math.PI,st={u:0};
  // 발은 모은 채 제자리에서 잔걸음(n번): 딛은 발은 바닥에 두고 다른 발만 뒤꿈치를 들어 따라옴. 몸은 좌우로 흔들지 않음. 마지막 한 걸음은 발만 모음
  const n=o.n||Math.max(1,Math.round(4*Math.abs(TAU)/(2*Math.PI))),N=n+1,f0=dir>0?'l':'r',kn=o.kn==null?13:o.kn,ht=o.ht==null?4:o.ht,pv=1-(o.piv==null?.4:o.piv);   // piv: 딛은 발도 앞꿈치로 조금 따라 돎(큰 걸음에서 다리가 너무 비틀리지 않게)
@@ -632,7 +632,6 @@ async function spin(idx,bufP){   // "어때?" 하고 한 바퀴 돌며 옷과 �
 // ---- 대사별 몸짓
 const GEST={
  hip:async d=>{const [L,H]=popPose();fin(L,600);await fin(H,600);await wait(d)},
- hair:async d=>{const H=hold('hairR'),L=lay({pose:(P,w)=>addP(P,{head:[0,-6,-9]},w)});fin(L,700);await fin(H,700);await wait(500);fout(L,900);await fout(H,900);await wait(Math.max(0,d-1200))},
  lean:async d=>{const j=K.jamb||{r:1},gx=Math.min(.1,Math.max(0,j.r-.55-.36)),st={a:0};
   const L=lay({pose:(P,w)=>mixP(P,{legsIn:-3,kneeL:14,kneeR:0,dx:-.02,head:[2,4,-6],spine:[0,4,-4]},w),post:w=>{K.gx=gx*w;if(K.g)K.g.rotation.z=-4*Math.PI/180*w}}),H=lay({});   // 팔짱은 뺌(2026-12-05 사용자 요청)
   fin(L,900);await fin(H,900);await wait(d);await fout(H,600);await fout(L,700);K.gx=K.gz=0;if(K.g)K.g.rotation.z=0},
@@ -719,7 +718,7 @@ async function meet(kind,idx,bufP){
  const b=await bufP,text=LINES[kind][idx],dur=b?b.duration*1000:1500+text.length*45;
  sub.textContent=text;sub.classList.add('on');K.talk=performance.now()+dur;playBuf(b);FACE.to(kind);
  const g=kind=='word'?(qs.get('g')||'hip'):kind=='shower'?'hip':SCN[kind]?SCN[kind].g:kind;
- const gp=GEST[g](dur);if(kind=='word'&&(g=='hip'||g=='hair')&&!two&&Math.random()<.5)setTimeout(shift,dur*.6);
+ const gp=(GEST[g]||GEST.hip)(dur);if(kind=='word'&&g=='hip'&&!two&&Math.random()<.5)setTimeout(shift,dur*.6);
  await Promise.all([gp,wait(dur+(two?500:1400))]);
  if(two){const ab=await aP,ad=ab?ab.duration*1000:900;sub.textContent=AND[aI];K.talk=performance.now()+ad;playBuf(ab);await wait(ad+150);
   const b2=await b2P,t2=LINES[k2][i2],d2=b2?b2.duration*1000:1500+t2.length*45;sub.textContent=t2;K.talk=performance.now()+d2;playBuf(b2);FACE.to(k2);
