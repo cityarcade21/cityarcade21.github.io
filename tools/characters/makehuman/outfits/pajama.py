@@ -11,11 +11,15 @@ SRC, DST = sys.argv[1], sys.argv[2]
 E = lambda k, d: float(os.environ.get(k, d))
 TOPHEM = E('TOPHEM', 0.55); OFF = E('OFF', 0.13); NECK = E('NECK', 6.2); YV = E('YV', 4.6); VK = E('VK', 0.5)
 WAIST = E('WAIST', 1.5); ANKLE = E('ANKLE', -6.55); POFF = E('POFF', 0.12)
+SLV = E('SLV', 1.97)   # 소매 끝(팔 위치 t, 1.97 = 손목 긴 소매). 2026-12-06 반팔 시안: 0.5 안팎
 M = json.load(open(SRC)); B = Body(M)
 trunk = ~B.isarm & ~B.ishead
 
 # ---- 윗도리
 ytop = lambda p: min(NECK, YV + np.sin(min(p, np.pi / 2)) * 1.0 / VK) if p < np.pi / 2 else NECK
+VW = E('VW', 0); VPOW = E('VPOW', 1.0); COLLAR = E('COLLAR', 1)
+if VW > 0:   # 2026-12-06 단추 푼 시안: 앞 각도 VW에서 목 높이에 닿는 V(어깨 쪽이 벌어지지 않게), 깃 없이 테두리 선만
+    ytop = lambda p: min(NECK, YV + (NECK - YV) * min(1.0, np.sin(min(p, np.pi / 2)) / np.sin(VW)) ** VPOW)
 T = torso_tube(B, ytop, TOPHEM, OFF, FLARE=0.0, C=64, R=34, top=NECK + 0.1, hem_ease=0.12, hang_from=4.0, hang=0.985,
                sec=shoulder_section(B, 1.6), top_smooth=(4.9, 40))
 X = T['X']; R_, C_ = X.shape[:2]; th, phi = T['th'], T['phi']
@@ -30,12 +34,13 @@ r1 = top + rad * 0.03 + [0, 0.1, 0]
 r2 = top + rad * (0.14 + 0.12 * front[:, None]) - np.array([0, 1, 0]) * (0.3 + 0.32 * front)[:, None]
 n = len(cs); pc, uc, fc = grid_mesh(np.stack([top, r1, r2]), np.tile(np.linspace(0, 1, n), (3, 1)),
                                     np.tile(np.array([0.565, 0.575, 0.595])[:, None], (1, n)), closed_u=False)
-parts.append((pc, uc, fc, np.ones(len(pc))))
+if COLLAR: parts.append((pc, uc, fc, np.ones(len(pc))))
 # 긴 소매(손목까지, 끝은 살짝 좁게)
 off = lambda t: 0.12 + 0.05 * np.clip(t, 0, 1) - 0.08 * np.clip((t - 1.85) / 0.15, 0, 1)
+if SLV < 1.5: off = lambda t: 0.13 + 0.06 * np.clip(t / max(SLV, 0.1), 0, 1)   # 반팔: 끝으로 갈수록 살짝 벌어짐
 arm_in = np.zeros(len(B.P), bool)
 for sd in ('l', 'r'):
-    Xs, ts, ins = sleeve(B, sd, -0.04, 1.97, off, CS=26, RS=26); arm_in |= ins
+    Xs, ts, ins = sleeve(B, sd, -0.04, SLV, off, CS=26, RS=26); arm_in |= ins
     RS, CS = Xs.shape[:2]
     p, u, f = grid_mesh(Xs, np.tile(np.arange(CS) / CS, (RS, 1)), np.tile(np.linspace(0.42, 0.55, RS)[:, None], (1, CS)))
     parts.append((p, u, f, np.ones(len(p))))
@@ -74,7 +79,7 @@ for side in (1, -1):
     leg_in |= sel & (np.hypot(d[:, 0], d[:, 1]) < rr[yi, ai] + POFF * 0.5)
 
 pos, uv, F, col, spans = combine(parts)
-nt = spans[0][1]; sl = np.zeros(len(pos), bool); sl[spans[2][0]:ntop] = True; pants = np.zeros(len(pos), bool); pants[ntop:] = True
+nt = spans[0][1]; sl = np.zeros(len(pos), bool); sl[spans[2 if COLLAR else 1][0]:ntop] = True; pants = np.zeros(len(pos), bool); pants[ntop:] = True
 W = near_weights(B, pos, trunk)
 W[sl] = near_weights(B, pos[sl], B.isarm | (B.bonew(('clavicle',)) > 0.3), k=6)
 sh = (np.abs(pos[:, 0]) > 1.0) & (pos[:, 1] > 4.5) & ~sl & ~pants
