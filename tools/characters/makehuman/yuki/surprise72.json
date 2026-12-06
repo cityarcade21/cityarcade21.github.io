@@ -37,5 +37,35 @@
   "eyebrows-right-up": 0.55,
   "mouth-open": 0.2,
   "mouth-pursing": 0.6
+ },
+ "74_1": {
+  "eye-left-opened-up": 0.9,
+  "eye-right-opened-up": 0.9,
+  "eyebrows-left-inner-up": 1.2,
+  "eyebrows-right-inner-up": 1.2,
+  "eyebrows-left-up": 0.55,
+  "eyebrows-right-up": 0.55,
+  "mouth-open": 0.13,
+  "mouth-pursing": 0.6
+ },
+ "74_2": {
+  "eye-left-opened-up": 0.9,
+  "eye-right-opened-up": 0.9,
+  "eyebrows-left-inner-up": 1.2,
+  "eyebrows-right-inner-up": 1.2,
+  "eyebrows-left-up": 0.55,
+  "eyebrows-right-up": 0.55,
+  "mouth-open": 0.08,
+  "mouth-pursing": 0.7
+ },
+ "74_3": {
+  "eye-left-opened-up": 0.9,
+  "eye-right-opened-up": 0.9,
+  "eyebrows-left-inner-up": 1.2,
+  "eyebrows-right-inner-up": 1.2,
+  "eyebrows-left-up": 0.55,
+  "eyebrows-right-up": 0.55,
+  "mouth-open": 0.18,
+  "mouth-pursing": 0.75
  }
 }
