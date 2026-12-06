@@ -417,6 +417,60 @@
   }
  },
  {
+  "id": "tee_02",
+  "shape": "tee",
+  "name": "지금 옷(흰 티+블랙 반바지)",
+  "tex": {
+   "shorts": "shorts_02.jpg",
+   "tee": "tee_02.jpg"
+  }
+ },
+ {
+  "id": "tee_03",
+  "shape": "tee",
+  "name": "지금 옷(회색 티+블랙 반바지)",
+  "tex": {
+   "shorts": "shorts_03.jpg",
+   "tee": "tee_03.jpg"
+  }
+ },
+ {
+  "id": "tee_04",
+  "shape": "tee",
+  "name": "지금 옷(올블랙)",
+  "tex": {
+   "shorts": "shorts_04.jpg",
+   "tee": "tee_04.jpg"
+  }
+ },
+ {
+  "id": "tee_05",
+  "shape": "tee",
+  "name": "지금 옷(연분홍 티+흰 반바지)",
+  "tex": {
+   "shorts": "shorts_05.jpg",
+   "tee": "tee_05.jpg"
+  }
+ },
+ {
+  "id": "tee_06",
+  "shape": "tee",
+  "name": "지금 옷(라벤더 티+회색 반바지)",
+  "tex": {
+   "shorts": "shorts_06.jpg",
+   "tee": "tee_06.jpg"
+  }
+ },
+ {
+  "id": "tee_07",
+  "shape": "tee",
+  "name": "지금 옷(크림 티+카키 반바지)",
+  "tex": {
+   "shorts": "shorts_07.jpg",
+   "tee": "tee_07.jpg"
+  }
+ },
+ {
   "id": "knitwide_01",
   "shape": "knitwide",
   "name": "지퍼 니트 + 와이드 팬츠(크림·남색)",
