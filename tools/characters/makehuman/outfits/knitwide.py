@@ -303,7 +303,7 @@ if E('ROLL', 1) > 0:   # 목선 가장자리를 둥글게 말아 접은 단(두�
 off = lambda t: E('SLV', 0.035) + 0.05 * np.clip(1 - t / 0.35, 0, 1) + 0.01 * np.clip(t, 0, 1.8) - 0.01 * np.clip((t - 1.8) / 0.06, 0, 1)   # 팔에 붙는 소매
 arm_in = np.zeros(len(B.P), bool)
 for sd in ('l', 'r'):
-    Xs, ts, ins = sleeve(B, sd, -0.04, 1.97, off, CS=26, RS=28); arm_in |= ins
+    Xs, ts, ins = sleeve(B, sd, -0.04, E('SLEND', 1.97), off, CS=26, RS=int(28 * E('SLEND', 1.97) / 1.97) + 4); arm_in |= ins   # SLEND: 소매 끝(0.5 = 반팔, 2026-12-06 크롭티)
     RS, CS = Xs.shape[:2]
     p, u, f = grid_mesh(Xs, np.tile(np.arange(CS) / CS, (RS, 1)), np.tile(np.linspace(0.32, 0.48, RS)[:, None], (1, CS)))
     parts.append((p, u, f, np.ones(len(p))))
@@ -330,11 +330,12 @@ for side in (1, -1):
     hp = int(np.searchsorted(-ys, -0.3))                     # 사타구니 조금 아래부터 넓은 통
     base_r = rr[hp].mean()
     for i in range(hp + 1, RL):
+        if E('SKINNY', 0) > 0: continue                       # 2026-12-06 스키니진: 다리 단면 그대로(넓히지 않음)
         rr[i] = np.maximum(rr[i], np.maximum(rr[i - 1], base_r) + WIDE * (ys[i - 1] - ys[i]) * 0.2)
         rr[i] = 0.6 * rr[i] + 0.4 * rr[i].mean()              # 둥근 통으로
     Xl = np.zeros((RL, CL, 3))
     for i, y in enumerate(ys):
-        r = rr[i] + POFF + 0.06 * np.clip((0.6 - y) / 2.0, 0, 1) + (0 if CROP else E('TUCK', 0.05) * np.clip((y - TOPHEM + 0.3) / 0.3, 0, 1))   # 니트 끝을 덮게
+        r = rr[i] + POFF + E('LOOSE', 0.06) * np.clip((0.6 - y) / 2.0, 0, 1) + (0 if CROP else E('TUCK', 0.05) * np.clip((y - TOPHEM + 0.3) / 0.3, 0, 1))   # 니트 끝을 덮게
         Xl[i, :, 0] = cen[i, 0] + np.sin(ang) * r; Xl[i, :, 1] = y; Xl[i, :, 2] = cen[i, 1] + np.cos(ang) * r
     Ul = np.tile(np.arange(CL) / CL, (RL, 1)); Vl = np.tile(np.linspace(0.52, 0.98, RL)[:, None], (1, CL))
     p, u, f = grid_mesh(Xl, Ul, Vl); parts.append((p, u, f, np.ones(len(p))))
@@ -360,7 +361,8 @@ hid = set(hide_faces(B, pos[:nt], F[:len(f0)], inside=inside, margin_ring=False)
 hid |= set(np.nonzero((pit | arm_in | leg_in)[B.F].all(1))[0].tolist())
 hid = sorted(hid)
 print('knitwide verts', len(pos), 'tris', len(F), 'hidden body faces', len(hid))
-mesh = mesh_json('knitwide', pos, uv, F, W, B.NB, 'knitwide_01.jpg', {'double': True, 'rough': 0.9}, nsmooth=3)
+NAME = os.environ.get('NAME', 'knitwide')
+mesh = mesh_json(NAME, pos, uv, F, W, B.NB, NAME + '_01.jpg', {'double': True, 'rough': 0.9}, nsmooth=3)
 meshes = [mesh]; extra_out = {}
 MODE = os.environ.get('PUSHMODE', 'morph')   # morph: 몸 점을 옮기는 값(Room1009가 적용) / patch: 살 조각 메시
 if PUSH and MODE == 'morph':
@@ -409,5 +411,5 @@ if PUSH and MODE == 'patch':
                    'n': np.round(Nn[vv], 2).ravel().tolist()})
     hid = sorted(hs | set(pf))
     print('push-up skin patch verts', len(vv), 'tris', len(pf))
-json.dump({'shape': 'knitwide', 'meshes': meshes, 'hide': runs(hid), **extra_out}, open(DST, 'w'), separators=(',', ':'))
+json.dump({'shape': NAME, 'meshes': meshes, 'hide': runs(hid), **extra_out}, open(DST, 'w'), separators=(',', ':'))
 print('size', os.path.getsize(DST))
