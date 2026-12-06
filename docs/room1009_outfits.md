@@ -166,3 +166,4 @@
   - 파일 모양: Room1009 옷과 같음(meshes, hide). hide = 게임 몸 body 삼각형 [시작,개수] 줄. skinIndex는 hero_game.json 뼈 순서. 'n' 없음(computeVertexNormals). double:true인 옷은 DoubleSide
   - 게임에 넣을 것(index.html, 이 브랜치에서는 안 고침): 운전석 케이(kaySeat)만 옷 고르기 → tee가 아니면 tee·shorts 메시 빼고, body 삼각형 index에서 hide 줄 빼고(걷는 케이와 geometry를 같이 쓰니 운전석용 body geometry를 따로), 옷·skin 메시를 같은 skeleton에 붙임. 운전석 K 삼각형이 약 0.7만 → 약 1.9만으로 늘어나니 휴대폰 확인 필요
   - 남은 흠: 앉으면 와이드 팬츠 엉덩이 뒤에 작은 자국(바지끼리 겹침, 가중치 고르게·몸 가림 2번 해도 남음, 등받이에 가려 안 보일 것), 칵테일 치마 옆선 작은 턱
+- 새 옷 모양 4가지 시안(2026-12-06 K 의상 9, 사용자가 후보 1·4·6·8 고름, 승인 전): docs/mockups/kay_outfits_new4.html·.jpg — ① 홀터넥 드레스 ④ 캐미솔+긴 니트 카디건(편한 옷) ⑥ 트렌치코트 ⑧ 남자 셔츠 한 벌(편한 옷). 사용자는 처음에 3가지를 요청함
