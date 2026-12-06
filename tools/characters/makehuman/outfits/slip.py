@@ -15,7 +15,7 @@ FLARE = E('FLARE', 0.09)      # 엉덩이 아래로 내려갈수록 퍼지는 �
 COWL = E('COWL', 0.03)        # 앞 가운데 넥이 늘어지는 정도
 NAME_ = os.environ.get('NAME', 'slip')
 SXM = E('SXM', 2.2)   # 2026-12-06 새 몸: 손가락 살이 팔로 안 잡혀(벌린 기본 자세에서 손이 x 3~4) 몸통 단면·묶음에서 뺀다
-C, R = 56, 44                 # 둘레 칸, 세로 칸
+C, R = 56, int(E('R', 44))                 # 둘레 칸, 세로 칸
 M = json.load(open(SRC)); B = Body(M)
 
 # 1) 높이마다 단면 볼록 껍질 반지름
@@ -35,10 +35,12 @@ RR = np.maximum(RR, RAW)
 for _ in range(int(E('VSM', 10))):
     S = RR.copy(); S[1:-1] = 0.5 * RR[1:-1] + 0.25 * (RR[2:] + RR[:-2]); RR = np.maximum(S, RAW)
 # 엉덩이 가장 넓은 곳 아래는 천이 떨어진다: 아래로 갈수록 줄지 않고, 조금씩 퍼진다
-hipi = np.argmax(RR[(ys > 0.2) & (ys < 2.0)].mean(1)) + np.nonzero(ys > 0.2)[0][0]
-yhip = ys[hipi]
-for i in range(hipi - 1, -1, -1):
-    RR[i] = np.maximum(RR[i], RR[i + 1]) + FLARE * 0.1
+if HEM < 1.9:   # 엉덩이 아래로 내려오는 옷만(브래지어처럼 짧은 띠는 건너뜀)
+    hipi = np.argmax(RR[(ys > 0.2) & (ys < 2.0)].mean(1)) + np.nonzero(ys > 0.2)[0][0]
+    yhip = ys[hipi]
+    for i in range(hipi - 1, -1, -1):
+        RR[i] = np.maximum(RR[i], RR[i + 1]) + FLARE * 0.1
+else: hipi = 0; yhip = float(ys[0])
 print('hip y', round(float(yhip), 2), 'hem r front/side', np.round(RR[0, [C // 2, C // 4]], 2))
 
 if E('STRAIGHT', 0) > 0:   # 2026-12-06 수건: 가슴(YB)과 엉덩이 가장 넓은 곳 사이를 곧게(허리를 따라가지 않음). 1이면 직선, 0.5면 반쯤
@@ -68,6 +70,7 @@ k = [0.0, 0.33, 0.62, 1.05, 1.57, 2.3, np.pi]
 STRAPS = os.environ.get('STRAPS', '0') == '1'   # 2026-12-04 사용자: 어깨끈 없는 쪽으로
 yv = [E('TOPC', 4.10), 4.47, E('TOPS', 4.56), 4.42, 4.22, 4.0, E('TOPB', 3.9)] if STRAPS else \
      [E('TOPC', 4.10), 4.47, E('TOPS', 4.56), 4.48, 4.36, 4.28, E('TOPB', 4.24)]   # 끈 없이 받쳐 입은 것처럼 옆·등 윗선을 올림
+if os.environ.get('YVS'): yv = [float(t) for t in os.environ['YVS'].split(',')]   # 2026-12-06 브래지어: 윗선 높이 7곳을 직접(앞 가운데→컵→옆→등)
 ytop = np.interp(phi, k, yv)
 s = np.linspace(0, 1, R) ** 1.25          # 위쪽 줄을 촘촘하게
 hemc = HEM + E('HEMB', 0) * np.clip(-np.cos(th), 0, 1) ** E('HEMBP', 1.5)   # 2026-12-06 수건: 엉덩이에 걸려 뒤쪽 밑단이 조금 올라감
@@ -163,8 +166,13 @@ if E('HEMVIS', 0) > 0:   # 2026-12-06 수건: 밑단 바로 위 살은 지우지
     hid = np.array([f for f in hid if not keep[B.F[f]].any()], int)
 print('dress verts', len(pos), 'tris', len(F), 'hidden body faces', len(hid))
 NAME = NAME_   # 2026-12-06 수건 옷(towel)도 이 모양으로: NAME=towel이면 천이 두툼하고 광택 없이, 신발(slippers)을 뺌(맨발)
-mat = {'double': True, 'rough': 0.42, 'sheen': 1} if NAME == 'slip' else {'double': True, 'rough': 0.95}
-mesh = mesh_json(NAME, pos, uv, F, W, B.NB, NAME + '_01.jpg', mat, nsmooth=int(E('NSM', 6)))
+mat = {'double': True, 'rough': 0.42, 'sheen': 1} if NAME == 'slip' else ({'double': True, 'rough': 0.6, 'alpha': True} if NAME == 'bra' else {'double': True, 'rough': 0.95})
+# 2026-12-06 레이스 없는 브래지어: BRATEX=bra_01.jpg(그림 이름, jpg면 투명 처리 끔) · ROUGH=거칠기 · SHEEN=1(새틴 광택)
+TEXN = os.environ.get('BRATEX', NAME + ('_01.png' if NAME == 'bra' else '_01.jpg'))
+if NAME == 'bra' and not TEXN.endswith('.png'): mat.pop('alpha')
+if 'ROUGH' in os.environ: mat['rough'] = E('ROUGH', 0.6)
+if E('SHEEN', 0) > 0: mat['sheen'] = 1
+mesh = mesh_json(NAME, pos, uv, F, W, B.NB, TEXN, mat, nsmooth=int(E('NSM', 6)))
 out = {'shape': NAME, 'meshes': [mesh], 'hide': runs(hid)}
 if NAME == 'towel': out['noBase'] = ['slippers']   # 이 옷을 입으면 기본 몸의 슬리퍼를 그리지 않는다(맨발)
 json.dump(out, open(DST, 'w'), separators=(',', ':'))

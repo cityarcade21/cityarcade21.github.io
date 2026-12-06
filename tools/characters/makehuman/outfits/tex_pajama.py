@@ -24,6 +24,11 @@ if not NOEND: band((v > 0.40 - w) & (v <= 0.40))                        # 윗도
 BN0 = int(__import__('os').environ.get('BN', 0))
 if BN0 >= 0: band((v >= (0.02 if BN0 == 0 else 0.31)) & (v <= 0.40) & (np.abs(np.abs(u - 0.5) - 0.016) < 0.0025))   # 단추 푼 잠옷은 V 끝에서 떼어 흰 덩어리가 안 생기게   # 앞여밈 양쪽 선
 if not NOEND: band((v > 0.55 - w) & (v <= 0.55))                        # 소매 끝
+EDGEU = __import__('os').environ.get('EDGEU')   # 2026-12-06 하드1: 윤곽선 방식(pajama_cut.py OPENSPEC) 열린 앞 가장자리 흰 선 — 'u왼,u오,v끝,폭'(가장자리 열의 u, 목에서 v끝까지)
+if EDGEU and not NOEDGE:
+    ul, ur, ve, wu = [float(t) for t in EDGEU.split(',')]
+    wt = wu * np.clip((ve - v) / 0.06, 0, 1)   # 끝은 가늘어지며 사라지게(뚝 끊기면 계단처럼 보임)
+    band((v >= 0.02) & (v < ve) & (((u >= ur) & (u < ur + wt)) | ((u <= ul) & (u > ul - wt))))
 if not NOEDGE: band((v > 0.592) & (v <= 0.60))                           # 깃 가장자리
 if not NOEND: band((v > 0.98 - w) & (v <= 0.98))                        # 바지 밑단
 im = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)); d = ImageDraw.Draw(im)
