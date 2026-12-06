@@ -32,5 +32,6 @@ python3 yuki/teenorm.py $O $O   # 티셔츠 이음매 너머로 이어진 빛 �
 [ "$HAIRLIGHT" = 0 ] || python3 yuki/hairlight.py $O   # 머리색을 조금 밝은 갈색으로(2026-12-06 얼굴 8번). 머리 그림 파일을 그 자리에서 밝힘
 # 반바지 대신 짧은 회색 미니스커트(66차, 2026-12-06 사용자 선택). SKIRT=0이면 반바지 그대로
 [ "$SKIRT" = 0 ] || python3 yuki/skirtswap.py $O $O
+[ "$SKIRT" = 0 ] || python3 yuki/skirthem2.py $O $O   # 치마 아랫단 톱니 없애기(70차 아랫단, 2026-12-06 사용자 선택)
 # 치마 엉덩이를 줄인 뒤(2026-12-06, skirt64.json에 이미 들어 있음) 치마 밖에 남는 몸 면을 지운다(안 지우면 살이 치마를 뚫음)
 [ "$SKIRT" = 0 ] || NOMOVE=1 python3 yuki/skirtflat.py $O $O

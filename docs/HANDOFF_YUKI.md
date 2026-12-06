@@ -510,3 +510,12 @@
 - **사진용 `yuki/draft/p34a.json`을 make_yuki.sh → final.sh로 처음부터 다시 조립함**(가슴 50차 1번·치마·치마 엉덩이 K 0.9·몸 면 67개 지움 모두 그대로 나옴). 확인 그림 `docs/mockups/yuki/g70/final_face8.jpg`(앞·옆·뒤·얼굴·상체, 59차 수줍게 자세)
 - **게임용 `yuki/game/yuki_game.json`은 아직 옛 얼굴이다.** 39차 순서(NOSUB=1 final.sh → bakeface → decimate …)로 다시 만들어야 함. 의상 10벌 사진도 새 얼굴로 다시 찍어야 함
 - face60·61·62·62b·62c·63.json은 시안 값(지나온 단계)이라 지워도 됨. 참고 사진은 저장소에 없음(공개 저장소에 올리지 않음)
+
+## 70차 아랫단·71차 새 얼굴로 다시 만들기 (2026-12-06, 유키6, 사용자 선택 5 "전부")
+
+- 치마 아랫단 톱니: 원인은 64차 skirthem.py가 가운데값보다 낮은 점만 올려 높은 점(-0.67)과 낮은 점(-0.8)이 번갈아 남은 것. 새 `yuki/skirthem2.py`가 아랫단 둘레를 모두 가장 낮은 높이로 맞춤. `final.sh`에서 skirtswap 바로 뒤. 사진용 p34a.json에는 그 자리에서 돌림
+- 게임용 `game/yuki_game.json`: 새 얼굴(8번)로 39차 순서 그대로 다시 만듦(make_yuki.sh → NOSUB=1 final.sh → bakeface → decimate shorts 700 → textures_game). 몸 5,000·치마 700·티 2,200, 1.25MB. 원재료 폴더에 skin_y3.jpg·eye_dark2.png가 없으면 textures_game.py가 멈추므로 draft/에서 복사해 둘 것
+- 포즈 사진 `docs/mockups/yuki/pose10/` 9장 새 얼굴로 다시 찍음(자르기 90,40,630,1040 / 얼굴 컷은 자르지 않음)
+- 의상 10벌 새 얼굴: `docs/mockups/yuki_ref71a/b.png`(59차 수줍게 자세)
+- **남은 흠(확인함)**: 걷기·쪼그려 앉기 포즈에서 치마가 다리 따라 갈라져 반바지처럼 보임. 치마가 반바지 묶음값(다리 뼈)을 그대로 쓰기 때문. 고치려면 치마 묶음값을 골반 위주로 다시 줘야 함(게임에서 걸을 때도 같은 문제)
+- 놀람 얼굴 컷(09)은 새 얼굴에서 화난 듯 보임
