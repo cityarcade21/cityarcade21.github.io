@@ -15,3 +15,4 @@
 - room1009/index.html의 getJ 주소 끝 `?v=hi1`: 몸과 옷 파일을 한꺼번에 바꿀 때 올린다
 - 확인: 옷 모양 8가지 앞·옆·뒤(vshot), 실제 페이지 문 열기(pshot) 오류 없음. knitwide 바지 엉덩이 옆에 아주 작은 살 점이 남음(옛 몸에서도 있던 정도)
 - 숨김 보정(0.195 뒤): `GARMENT=<outfits/garment.py 폴더> python3 hidefix.py room1009/outfits` — 그 자리 밑단보다 0.08(약 0.8cm) 위부터 허리(YMAX 1.5)까지의 다리·엉덩이 면을 모두 숨긴다. 골반을 기울이고 허리에 손 얹는 자세에서 슬립 치마 앞으로 허벅지 살 조각이 뚫려 보이던 것을 고침. 새 옷을 새 몸으로 만든 뒤에도 치마·바지 속 살이 비치면 이걸 돌린다(다리 트임이 있는 옷은 제외)
+- 지퍼 니트 가슴골 피부 얼룩(2026-12-06 어려운 일 6): 원인은 r9hi.py가 옛 몸용 몸 변형(morph)을 가까운 점 4개 평균으로 옮겨 가슴 살 표면이 울퉁불퉁해진 것. knitwide.py를 새 base.json으로 다시 돌린 결과에서 **morph만** 가져와 바꿈(`remorph.py`, 옷 모양·hide는 그대로. 옷까지 새로 만든 것을 쓰면 목선·어깨가 깨짐). getJ `?v=hi3`. 전후 `docs/mockups/kay_knitwide_blotch_fix.jpg`(왼쪽 전, 오른쪽 후 / 위 실제 화면, 아래 view.html). morph가 있는 다른 옷을 r9hi로 옮긴 경우에도 같은 방법을 쓸 것
