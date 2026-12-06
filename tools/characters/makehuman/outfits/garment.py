@@ -6,7 +6,7 @@ from collections import defaultdict
 import numpy as np
 from scipy.spatial import ConvexHull, cKDTree
 
-ARMB = ('upperarm', 'lowerarm', 'hand', 'thumb', 'index', 'middle', 'ring', 'pinky')
+ARMB = ('upperarm', 'lowerarm', 'lowertwist', 'hand', 'thumb', 'index', 'middle', 'ring', 'pinky')   # lowertwist: 새 고해상도 몸의 아래팔 비틀림 뼈(2026-12-06). 빠지면 아래팔이 몸통 단면에 섞여 옷이 프릴처럼 벌어진다
 
 
 class Body:
@@ -233,7 +233,7 @@ def sleeve(B, side, t0, t1, off_of_t, CS=28, RS=24):
     def axis(t):   # 팔꿈치 둘레에서는 두 방향을 섞는다
         d1 = (p1 - p0) / np.linalg.norm(p1 - p0); d2 = (p2 - p1) / np.linalg.norm(p2 - p1)
         w = np.clip((t - 0.85) / 0.3, 0, 1); d = (1 - w) * d1 + w * d2; return d / np.linalg.norm(d)
-    armw = B.bonew(('upperarm_' + side, 'lowerarm_' + side)) > 0.3
+    armw = B.bonew(('upperarm_' + side, 'lowerarm_' + side) + tuple(n for n in B.bn if n.startswith('lowertwist') and n.endswith('_' + side))) > 0.3
     Fa = B.F[armw[B.F].all(1)]
     ts = np.linspace(t0, t1, RS); ang = 2 * np.pi * np.arange(CS) / CS
     rs = []; frames = []
