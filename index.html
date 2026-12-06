@@ -1157,7 +1157,7 @@ function* genGround(TC){const scene=TC.G;CUR=TC.G;CURK=TC.K;try{
 }
 }finally{CUR=SCN;CURK=null}}
 if(!STREAM)runGen(genGround(WHOLE));
-{const GS=STREAM?9000:6000,m=new THREE.Mesh(new THREE.PlaneGeometry(GS,GS).rotateX(-Math.PI/2),new THREE.MeshLambertMaterial({color:0x1a1421}));m.position.y=CX.groundHoles?Math.min(-.08,(STY.waterY||0)-1.5):-.08;m.renderOrder=3;scene.add(m);}   // 땅에 구멍을 내는 도시(잠실 낮은 산책로)는 받침 판이 구덩이를 덮지 않게 물보다 아래로
+{const GS=STREAM?9000:6000,m=new THREE.Mesh(new THREE.PlaneGeometry(GS,GS,48,48).rotateX(-Math.PI/2),new THREE.MeshLambertMaterial({color:0x1a1421}));m.position.y=CX.groundHoles?Math.min(-.08,(STY.waterY||0)-1.5):-.08;m.renderOrder=3;scene.add(m);}   // 땅에 구멍을 내는 도시(잠실 낮은 산책로)는 받침 판이 구덩이를 덮지 않게 물보다 아래로. 판은 48×48칸으로 나눈다: 삼각형 2개짜리 통판은 원점에서 먼 곳(피지 시작점 1.3km)에서 깊이 오차가 10cm를 넘어 위의 바닥을 덮고 보랏빛으로 보였다(2026-12-06)
 
 // 미니맵 원본 (1m = MPX 픽셀)
 let MPX=STY.miniPx||.6,MX0=VIEW.x0,MZ0=VIEW.z0,MW=VIEW.x1-VIEW.x0,MH=VIEW.z1-VIEW.z0;const MMC={x:1e9,z:1e9,t:0};   // 칸 도시: 차 주변 1.4km (MMC: 마지막으로 그린 중심)
