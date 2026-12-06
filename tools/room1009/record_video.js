@@ -16,7 +16,9 @@ await p.addInitScript(()=>{try{localStorage.setItem('r9_fails','2')}catch(e){}
   Object.defineProperty(o,'currentTime',{get:()=>window.__T0==null?0:Math.max(0,(performance.now()-window.__T0)/1000)});
   Object.defineProperty(o,'state',{get:()=>'running'});o.resume=()=>Promise.resolve();return o};
  // start()를 시간 없이 부르면 오프라인에선 0초에 울리므로 지금 시각으로 바꿔 줌(AudioBufferSourceNode는 start를 따로 가짐)
- for(const P of [AudioScheduledSourceNode.prototype,AudioBufferSourceNode.prototype]){const st=P.start;P.start=function(w,...r){const c=this.context.currentTime;return st.call(this,(w==null||w<c)?c:w,...r)}}});
+ for(const P of [AudioScheduledSourceNode.prototype,AudioBufferSourceNode.prototype]){const st=P.start;P.start=function(w,...r){const c=this.context.currentTime;return st.call(this,(w==null||w<c)?c:w,...r)}}
+ // stop()도 시간 없이 부르면 오프라인에선 0초에 멈춰 소리가 통째로 사라짐(긴 반복 소리: 샤워·라디오 지직) → 지금 시각으로
+ for(const P of [AudioScheduledSourceNode.prototype,AudioBufferSourceNode.prototype]){const sp=P.stop;P.stop=function(w){const c=this.context.currentTime;return sp.call(this,(w==null||w<c)?c:w)}}});
 await p.clock.install();
 await p.goto(base+'?dbg'+(q?'&'+q:''));
 for(let i=0;i<120;i++){await p.clock.runFor(500);await p.waitForTimeout(150);if(await p.evaluate(()=>window.K&&K.ok))break}
