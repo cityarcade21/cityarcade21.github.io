@@ -232,7 +232,7 @@ async function loadKay(){
  const setPose=P=>{for(const n in BB)BB[n].quaternion.identity();
   const k=P.knee||0,dx=P.dx||0,ab=Math.atan2(-dx,LEG)/D2R;const kl=k+(P.kneeL||0),kr=k+(P.kneeR||0),LG=P.leg||{};
   const drop=P.lift?LEG*(1-Math.cos((P.lift=='l'?kr:kl)*D2R)):LEG*(1-Math.cos(Math.max(kl,kr)*D2R))*0.5+LEG*(1-Math.cos(Math.min(kl,kr)*D2R))*0.5;   // lift: 그 발을 들고 다른 발로 섬
-  BB.pelvis.position.set(pel0.x+dx,pel0.y-drop,pel0.z);BB.pelvis.quaternion.copy(qa(Y,P.hipTwist||0)).multiply(qa(Z,P.hipRoll||0)).multiply(qa(X,P.hipPitch||0));   // hipPitch: 골반 앞으로 기울이기(엉덩이 들기, 2026-12-06)
+  BB.pelvis.position.set(pel0.x+dx,pel0.y-drop-(P.dy||0),pel0.z+(P.dz||0));BB.pelvis.quaternion.copy(qa(Y,P.hipTwist||0)).multiply(qa(Z,P.hipRoll||0)).multiply(qa(X,P.hipPitch||0));   // hipPitch: 골반 앞으로 기울이기(엉덩이 들기, 2026-12-06)
   const pinv=BB.pelvis.quaternion.clone().invert();
   const li=P.legsIn||0;for(const [s,kk] of [['l',kl],['r',kr]]){const ad=(s=='l'?-li:li);const lg=LG[s]||{},hf=lg.hip||0,sd=(s=='l'?-1:1)*(lg.side||0);   // 다리마다: hip 앞으로 들기, side 옆으로 벌리기, yaw 발끝 돌리기, pt 발끝 세우기
    BB['thigh_'+s].quaternion.copy(pinv).multiply(qa(Y,lg.yaw||0)).multiply(qa(Z,ab+ad+sd)).multiply(qa(X,-kk-hf));BB['calf_'+s].quaternion.copy(qa(X,2*kk));BB['foot_'+s].quaternion.copy(qa(X,-kk+hf+(lg.pt||0))).multiply(qa(Z,-ab-ad-sd))}
@@ -579,7 +579,7 @@ const aimCam=(P,w)=>{if(!K.g||!K.cam||w<=0)return;let a=-K.g.rotation.y*180/Math
  const sy=Math.max(-35,Math.min(35,a*.3)),hy=Math.max(-88,Math.min(88,a-sy)),h=K.pt('head',[0,.1,.06]),
   pd=Math.atan2(h.y-K.cam.y,Math.hypot(K.cam.d-h.z,h.x-.55))*180/Math.PI,sp=P.spine||[0,0,0],hd=P.head||[0,0,0];
  mixP(P,{spine:[sp[0],sy,sp[2]],head:[pd-sp[0],hy,hd[2]]},w)};
-const BACKP=[null,{pose:{hipPitch:54,leg:{l:{hip:54},r:{hip:54}},spine:[-60,0,0],head:[6,-25,0],hipRoll:0,dx:0,kneeL:4,kneeR:4,legsIn:5},hands:['hipL'],noAim:1},   // 1 짝다리 + 한 손 허리
+const BACKP=[null,{pose:{hipPitch:36,spine:[-42,0,0],head:[6,-25,0],hipRoll:0,dx:0,kneeL:4,kneeR:4,legsIn:5},hands:['hipL'],noAim:1},   // 1 짝다리 + 한 손 허리
  {pose:{spine:[18,-28,0],head:[2,-78,-4],hipRoll:-5,dx:-.03,kneeR:8,kneeL:3,legsIn:5},hands:['hipL','hipR']}],             // 2 살짝 숙여 내밀기 + 두 손 허리
  BACK_TURN={ms:3000,sk:5,arm:4,n:4,kn:5,ht:1.5};   // 잔걸음 네 번, 무릎·발을 낮게(뒤뚱거림 줄임, 2026-12-05 사용자 요청)
 async function backShow(d,n){if(!K.g)return;const o=BACKP[n],r0=K.g.rotation.y,to=r0+(n==1?175:132)*DG;   // 21번(1)은 175도, 눈맞춤 없이 옆얼굴만 살짝(2026-12-06 사용자 요청)
@@ -612,7 +612,7 @@ Object.assign(GEST,{silent0:GEST.silent,snap0:GEST.snap,come0:GEST.come});
 GEST.silent=d=>GEST[pickG('silent')](d||3000);GEST.snap=d=>GEST[pickG('snap')](d);GEST.come=d=>GEST[pickG('come')](d);
 Object.assign(GEST,{back1:d=>backShow(d,1),back2:d=>backShow(d,2),back:d=>backShow(d,1+Math.floor(Math.random()*2))});
 const KISS=[[-.01,-.025,.17],[-.15,-.1,.36]];
-if(/[?&]dbg/.test(location.search))Object.assign(window,{GEST,buf,playBuf,clearLay,spin});   // 시험용
+if(/[?&]dbg/.test(location.search))Object.assign(window,{GEST,buf,playBuf,clearLay,spin,lay,mixP});   // 시험용
 // 기다리는 동안 가끔: 몸무게 옮기기
 const shift=()=>{const L=lay({pose:(P,w)=>mixP(P,{dx:.03,hipRoll:5,kneeR:0,kneeL:13},w)});return fin(L,900).then(()=>wait(1800+Math.random()*1500)).then(()=>fout(L,900))};
 async function meet(kind,idx,bufP){
