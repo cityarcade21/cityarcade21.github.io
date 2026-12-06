@@ -363,8 +363,8 @@ let near=null,walkT=0,last=performance.now(),paused=false;
 function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?68:55;cam.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 const camPos=new THREE.Vector3(0,3.4,Z1-.4);
-// ---------- view: first person (Kay's eyes, 2026-12-06 user choice) or third person, top-right button ----------
-let FP=localStorage.getItem('ca-casino-view')!=='tp',yaw=Math.PI;
+// ---------- view: first person (Kay's eyes) or third person (default), top-right button ----------
+let FP=localStorage.getItem('ca-casino-view')==='fp',yaw=Math.PI;// default third person; first person by the button (2026-12-06 user choice)
 function viewUI(){document.querySelectorAll('.vbtn').forEach(b=>b.textContent=FP?'👁 1P':'👁 3P');kay.visible=!FP;document.body.classList.toggle('fp',FP)}
 function setView(fp){FP=fp;try{localStorage.setItem('ca-casino-view',FP?'fp':'tp')}catch(e){}
  if(FP)yaw=kay.rotation.y;else camPos.set(kay.position.x*.85,3.4,kay.position.z+5.6);viewUI()}
