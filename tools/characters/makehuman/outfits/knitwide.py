@@ -20,7 +20,10 @@ trunk = ~B.isarm & ~B.ishead
 # ---- 크롭 니트: 둥근 목, 짧게. 2026-12-05 사용자: 몸에 완전히 붙게(OFF 0.08→0.03, 가슴 아래 늘어짐 없음, 소매도 팔에 붙게)
 YV = E('YV', 4.5); VK = E('VK', 0.55)                       # V 가장 낮은 곳(가슴 가운데), V 기울기
 SW_ = E('SW', 0.78)                                            # 둥근 목선 너비(앞 가운데에서 각도, 어깨 가까이)
-if CROP: ytop = lambda p: NECK - FDROP * np.exp(-(p / 0.9) ** 2)
+if CROP and E('CREW', 0) > 0:   # 둥근 크루넥(2026-12-06 사용자 "라운드넥 정리"): 앞 가운데 FDROP만큼 둥글게 파이고 너비 CW(각도)에서 목 높이와 부드럽게 만남
+    CW = E('CW', 1.05); CP = E('CPOW', 0.55)
+    ytop = lambda p: NECK - FDROP * (0.5 + 0.5 * np.cos(np.pi * min(p, CW) / CW)) ** CP   # 코사인 곡선: 바닥 둥글고 양 끝이 목 높이에 꺾임 없이 닿음
+elif CROP: ytop = lambda p: NECK - FDROP * np.exp(-(p / 0.9) ** 2)
 elif NK == 'v': ytop = lambda p: min(NECK, YV + np.sin(min(p, np.pi / 2)) * 1.0 / VK) if p < np.pi / 2 else NECK
 else:   # 둥근 목선(기본: UPOW 6, SW 0.85 — 바닥 평평한 U. UPOW=0이면 원 바닥 RC 방식): 바닥은 반지름 RC의 원(가로 위치 x 기준), 원 끝에서 그 기울기로 곧게 목 높이까지 올라간다
     RC = E('RC', 0.8); X0 = 0.98 * RC; Y0 = YV + RC - np.sqrt(RC * RC - X0 * X0); SL = X0 / np.sqrt(RC * RC - X0 * X0)
