@@ -35,3 +35,5 @@ python3 yuki/teenorm.py $O $O   # 티셔츠 이음매 너머로 이어진 빛 �
 [ "$SKIRT" = 0 ] || python3 yuki/skirthem2.py $O $O   # 치마 아랫단 톱니 없애기(70차 아랫단, 2026-12-06 사용자 선택)
 # 치마 엉덩이를 줄인 뒤(2026-12-06, skirt64.json에 이미 들어 있음) 치마 밖에 남는 몸 면을 지운다(안 지우면 살이 치마를 뚫음)
 [ "$SKIRT" = 0 ] || NOMOVE=1 python3 yuki/skirtflat.py $O $O
+# 치마가 걷기·앉기에서 다리 따라 둘로 갈라지지 않게 허벅지 묶음값을 좌우로 부드럽게 섞는다(2026-12-06 사용자 선택 3번: BL 0.95, PV 0. BL 1.3 이상·PV>0은 허벅지가 치마를 뚫음)
+[ "$SKIRT" = 0 ] || BL=0.95 PV=0 python3 yuki/skirtweight.py $O $O
