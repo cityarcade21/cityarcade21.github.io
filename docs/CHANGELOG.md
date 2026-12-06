@@ -316,3 +316,4 @@
 - K 옷 ⑨ 니트: 목선 가장자리가 살에서 뜨던 틈 고침(knitwide.py BOFFE·BEW), knitwide.json 다시 포장
 - 2026-12-06 K 옷 7: 슬립·가운·오프숄더·티 색 추가, 블라우스·셔츠 삭제, 시안 자세 교정, 새 몸 대응(docs/room1009_outfits.md)
 - 케이 얼굴 앳되게 시안(2026-12-06 하드2, 케이 11이 넘김, 승인 전): tools/characters/makehuman/youth.py(S=세기), 시안 docs/mockups/kay_face_young.jpg(지금/0.6/1.0/1.4). claude/kay-11의 make_reel_hi.sh 결과에 적용해 찍음. 게임·Room1009 모델은 안 바꿈
+- 케이 얼굴 2차 시안(2026-12-06 하드웍스1, 승인 전): 사용자가 1차(youth.py 3단계)를 "어려 보이지 않는다"고 함. tools/characters/makehuman/facesoft.py(굴곡 부드럽게·볼 채우기·눈썹·입술 연하게·입꼬리) 뒤에 S=1.2 JAW=0 youth.py. 시안 docs/mockups/kay_face_young2.jpg. 모델 파일은 안 바꿈
