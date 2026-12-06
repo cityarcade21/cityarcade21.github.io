@@ -3955,9 +3955,10 @@ function kayModel(){   // 모델·그림은 한 번만 받아 걷는 케이와 �
       const hair=m.name==='hair',mat=new T.MeshLambertMaterial({map:t,skinning:true,side:(m.alpha||['shorts','tee'].includes(m.name))?T.DoubleSide:T.FrontSide,transparent:!!m.alpha&&!hair,alphaTest:hair?.55:m.alpha?.35:0,depthWrite:!m.alpha||hair,emissive:0x343434,emissiveMap:t});
       if(m.col){const c=[];for(const v of m.col)c.push(v,v,v);g.setAttribute('color',new T.Float32BufferAttribute(c,3));mat.vertexColors=true}
       M.G.push({g,mat,order:m.order||0})}})))}
+const KSC=.11;   // 케이 크기(모델 단위→m). 2026-12-06 사용자 승인: 행인보다 작아 보여 1.1배(.1 → .11), 걷는 케이·운전석 케이 모두
 function kayInst(M){
-    const T=THREE,root=new T.Group(),g2=new T.Group();g2.scale.setScalar(.1);
-    let mn=1e9;for(const m of M.meshes)for(const q of m.pos)if(q[1]<mn)mn=q[1];g2.position.y=-mn*.1+.01;root.add(g2);
+    const T=THREE,root=new T.Group(),g2=new T.Group();g2.scale.setScalar(KSC);
+    let mn=1e9;for(const m of M.meshes)for(const q of m.pos)if(q[1]<mn)mn=q[1];g2.position.y=-mn*KSC+.01;root.add(g2);
     const bones=[],B={},BD={};
     for(const bd of M.bones){const bn=new T.Bone();bn.name=bd.name;BD[bd.name]=bd;const ph=bd.parent?BD[bd.parent].head:[0,0,0];bn.position.set(bd.head[0]-ph[0],bd.head[1]-ph[1],bd.head[2]-ph[2]);(bd.parent?B[bd.parent]:g2).add(bn);B[bd.name]=bn;bones.push(bn)}
     root.updateMatrixWorld(true);const skel=new T.Skeleton(bones);
@@ -3978,9 +3979,9 @@ function loadKay(){
 const KS={y:-.02,z:.09,back:14,one:0};   // 2026-12-06 사용자 선택 2번(살짝 기대어 앉음). 시안 docs/mockups/kay_drive_cands.jpg
 function kaySeat(inner,parts,m){
   kayModel().then(M=>{const I=kayInst(M),K=I.K,B=K.B,q=_kq,old=m.P.root;
-    I.root.position.set(.42,.74-K.g2.position.y-(B.Root.position.y+K.py)*.1+KS.y,-.5+KS.z);I.root.visible=old.visible;inner.add(I.root);inner.remove(old);m.P.root=I.root;m.KD=I;m.T0=m.T;m.T=null;
+    I.root.position.set(.42,.74-K.g2.position.y-(B.Root.position.y+K.py)*KSC+KS.y,-.5+KS.z);I.root.visible=old.visible;inner.add(I.root);inner.remove(old);m.P.root=I.root;m.KD=I;m.T0=m.T;m.T=null;
     for(const s of ['l','r']){const sg=s==='l'?1:-1;
-      B['thigh_'+s].quaternion.setFromAxisAngle(_kX,-82*DEG).multiply(q.setFromAxisAngle(_kZ,-sg*3*DEG));B['calf_'+s].quaternion.setFromAxisAngle(_kX,62*DEG);B['foot_'+s].quaternion.setFromAxisAngle(_kX,-12*DEG);
+      B['thigh_'+s].quaternion.setFromAxisAngle(_kX,-88*DEG).multiply(q.setFromAxisAngle(_kZ,-sg*3*DEG));B['calf_'+s].quaternion.setFromAxisAngle(_kX,36*DEG);B['foot_'+s].quaternion.setFromAxisAngle(_kX,-30*DEG);   // 다리를 앞으로 뻗어 발이 차 바닥 아래로 나오지 않게(1.1배에서 신발이 차 밑으로 보였음)
       ['index','middle','ring','pinky'].forEach(f=>{for(const j of ['01','02','03'])B[f+'_'+j+'_'+s].quaternion.setFromAxisAngle(K.fk[s],sg*((KS.one&&s==='l')?18:55)*DEG)})}
     B.spine_01.quaternion.setFromAxisAngle(_kX,-KS.back*DEG);B.spine_03.quaternion.setFromAxisAngle(_kX,KS.back*.35*DEG);B.neck_01.quaternion.setFromAxisAngle(_kX,KS.back*.4*DEG);
   }).catch(()=>{});
