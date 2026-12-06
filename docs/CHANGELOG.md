@@ -329,3 +329,4 @@
 - 2026-12-06 케이 11: 뒤돌아선 10장 더 딱 붙게(TIGHT=0.035 MIN=0.02, 차이 거의 없음)·살구색 불투명 반바지 판 preview_v3/k11_back10_tight.jpg, k11_back10_peach.jpg(시안, 모델 안 바꿈)
 - 케이 서 있는 기본 자세: 덜 삐딱하게·다리 조금 모음·팔꿈치와 손 폄(gallery/shots.json 0번, ingame.js). 모델 파일은 그대로
 - 케이 서 있는 장면 1·2·3·14번도 덜 삐딱하게(shots.json)
+- 2026-12-06 케이 11: 엉덩이 크게 시안 glute.py(2.5cm·4.5cm) preview_v3/k11_glute_bigger.jpg(모델 안 바꿈)
