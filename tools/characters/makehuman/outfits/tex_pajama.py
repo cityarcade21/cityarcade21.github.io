@@ -20,13 +20,13 @@ BN = int(__import__('os').environ.get('BN', 0))   # 2026-12-06 단추 푼 잠옷
 band((v >= 0.02) & (v < 0.02 + w) & ((BN == 0) | (np.abs(u - 0.5) > 0.05)))   # 윗도리 V·목 둘레(단추 푼 잠옷은 V 끝 가운데 빼기: 늘어나 흰 조각이 됨)
 band((v > 0.40 - w) & (v <= 0.40))                        # 윗도리 밑단
 BN0 = int(__import__('os').environ.get('BN', 0))
-band((v >= (0.02 if BN0 == 0 else 0.31)) & (v <= 0.40) & (np.abs(np.abs(u - 0.5) - 0.016) < 0.0025))   # 단추 푼 잠옷은 V 끝에서 떼어 흰 덩어리가 안 생기게   # 앞여밈 양쪽 선
+if BN0 >= 0: band((v >= (0.02 if BN0 == 0 else 0.31)) & (v <= 0.40) & (np.abs(np.abs(u - 0.5) - 0.016) < 0.0025))   # 단추 푼 잠옷은 V 끝에서 떼어 흰 덩어리가 안 생기게   # 앞여밈 양쪽 선
 band((v > 0.55 - w) & (v <= 0.55))                        # 소매 끝
 band((v > 0.592) & (v <= 0.60))                           # 깃 가장자리
 band((v > 0.98 - w) & (v <= 0.98))                        # 바지 밑단
 im = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)); d = ImageDraw.Draw(im)
 P = tuple(int(x) for x in pip)
 if BN == 0: d.rectangle([0.555 * S, 0.10 * S, 0.605 * S, 0.155 * S], outline=P, width=max(2, S // 300))   # 가슴 주머니(K 왼쪽). 단추 푼 잠옷(BN)은 V 끝 근처로 늘어나 흰 조각이 되어 뺌
-for vb in (np.arange(0.06, 0.39, 0.07) if BN == 0 else np.linspace(0.375, 0.375 - 0.04 * (BN - 1), BN)):
+for vb in (np.arange(0.06, 0.39, 0.07) if BN == 0 else np.linspace(0.375, 0.375 - 0.04 * (BN - 1), BN) if BN > 0 else []):   # BN=-1: 단추·앞여밈 선 없음(2026-12-06 사용자 선택)
     r = S * 0.004; d.ellipse([0.5 * S - r, vb * S - r, 0.5 * S + r, vb * S + r], fill=P)
 im.transpose(Image.FLIP_TOP_BOTTOM).save(sys.argv[1], quality=82); print(sys.argv[1])
