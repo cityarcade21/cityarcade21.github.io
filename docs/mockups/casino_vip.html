@@ -1,0 +1,76 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@500;700;800&display=swap"><style>
+*{box-sizing:border-box}body{margin:0;background:#1a1a1a;padding:24px;font-family:Inter;color:#fff}
+h2{font:800 22px Inter;color:#fff;margin:6px 0 16px}
+.row{display:flex;gap:24px;margin-bottom:34px}
+.col{display:flex;flex-direction:column;align-items:center;gap:10px}.cap{font:800 19px Inter;color:#ffd24a}.sub{font:500 13px Inter;color:#bbb;width:390px;text-align:center;line-height:1.5}
+.ph{width:390px;height:844px;position:relative;overflow:hidden;border-radius:28px;border:3px solid #444;background:linear-gradient(#1a0816,#3a0c26 30%,#5a1436 60%,#3a0c22)}
+.floor{position:absolute;left:0;right:0;bottom:0;height:560px;background:radial-gradient(circle,#e0a04055 3px,transparent 4px) 0 0/40px 40px,linear-gradient(#5a1436,#3a0a22)}
+.slots{position:absolute;top:250px;display:flex;gap:6px}.slot{width:34px;height:70px;border-radius:8px 8px 3px 3px;background:linear-gradient(#ff4a7a 0 18%,#222 18% 60%,#8a1a40 60%);box-shadow:0 0 10px #ff4a7a88}
+.tbl{position:absolute;width:150px;height:60px;border-radius:80px 80px 20px 20px;background:#0a6a3a;border:5px solid #6a3a10}
+.pillar{position:absolute;width:18px;height:200px;background:linear-gradient(90deg,#a07010,#ffd24a,#a07010)}
+.p{position:absolute;width:26px;height:84px;border-radius:13px 13px 4px 4px}
+.p .nm{position:absolute;top:-22px;left:50%;transform:translateX(-50%);font:700 11px Inter;background:#000a;padding:2px 6px;border-radius:6px;white-space:nowrap}
+.kay{position:absolute;width:40px;height:130px;border-radius:20px 20px 6px 6px;background:linear-gradient(#f0d0b0 0 22%,#fff 22% 60%,#e86a9a 60%)}
+.top{position:absolute;top:30px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center}
+.chips{background:#0008;border:2px solid #ffd24a;border-radius:20px;padding:6px 14px;font:16px Bungee;color:#ffd24a}
+.btn{background:#0008;border:2px solid #fff4;border-radius:12px;padding:8px 12px;font:700 13px Inter;color:#fff;height:38px}
+.joy{position:absolute;left:40px;bottom:70px;width:110px;height:110px;border-radius:50%;border:2px solid #fff3;background:#fff1}
+.joy:after{content:'';position:absolute;left:35px;top:35px;width:40px;height:40px;border-radius:50%;background:#fff4}
+.bub{position:absolute;background:#fff;color:#222;font:700 14px Inter;padding:10px 12px;border-radius:14px;line-height:1.35}
+.bub:after{content:'';position:absolute;bottom:-8px;left:22px;border:8px solid transparent;border-top-color:#fff;border-bottom:0}
+.modal{position:absolute;inset:0;background:#000b;display:flex;align-items:center;justify-content:center}
+.box{width:310px;background:#2a0a1c;border:2px solid #ffd24a;border-radius:18px;padding:22px 18px;text-align:center}
+.box h1{font:400 22px Bungee;color:#ffd24a;margin:0 0 10px}.box p{font:500 14px Inter;color:#ddd;line-height:1.5;margin:0 0 16px}
+.big{display:block;width:100%;padding:13px 0;border-radius:12px;font:400 16px Bungee;text-align:center;border:0;margin-top:10px}
+.pink{background:#ff3a7a;color:#fff}.gray{background:#333;color:#ccc}.gold{background:linear-gradient(#ffe680,#ffb800);color:#2a1400}
+.new{outline:3px solid #7cff8a;outline-offset:3px}
+.card{position:absolute;top:82px;left:14px;right:14px;background:#000c;border:2px solid #ffd24a;border-radius:14px;padding:10px 14px;display:flex;align-items:center;gap:12px}
+.card .ic{font-size:26px}.card b{font:800 14px Inter;color:#ffd24a;display:block}.card span{font:600 12px Inter;color:#ccc}
+.card .tip{margin-left:auto;font:16px Bungee;color:#7cff8a}
+.mark{position:absolute;width:30px;height:30px;border-radius:50%;background:#ffd24a;color:#2a1400;font:900 20px Inter;display:flex;align-items:center;justify-content:center;box-shadow:0 0 14px #ffd24a}
+.edge{position:absolute;width:0;height:0;border:18px solid transparent;border-left:30px solid #ffd24a;filter:drop-shadow(0 0 6px #ffd24a)}
+.dot{position:absolute;width:14px;height:8px;border-radius:50%;background:#ffd24a;box-shadow:0 0 8px #ffd24a}
+.ring{position:absolute;width:80px;height:26px;border-radius:50%;border:3px solid #ffd24a;box-shadow:0 0 14px #ffd24a}
+.mini{position:absolute;top:82px;right:14px;width:110px;height:110px;border-radius:12px;background:#000a;border:2px solid #fff4}
+.mini i{position:absolute;width:8px;height:8px;border-radius:50%}
+.pop{position:absolute;left:50%;transform:translateX(-50%);font:28px Bungee;color:#7cff8a;text-shadow:0 0 12px #7cff8a}
+.lab{position:absolute;bottom:12px;width:100%;text-align:center;font:700 12px Inter;color:#7cff8a}
+
+.sofa{position:absolute;width:150px;height:46px;border-radius:14px 14px 8px 8px;background:linear-gradient(#7a1030,#4a0820);border:3px solid #c89a30}
+.rope{position:absolute;height:4px;background:#b01030;border-radius:2px}.post{position:absolute;width:8px;height:40px;background:linear-gradient(90deg,#a07010,#ffd24a,#a07010);border-radius:4px}
+.vip{position:absolute;width:30px;height:92px;border-radius:15px 15px 4px 4px;background:linear-gradient(#e0b090 0 24%,#111 24% 70%,#222 70%)}
+.vip .nm{position:absolute;top:-24px;left:50%;transform:translateX(-50%);font:800 11px Inter;background:#2a1400;color:#ffd24a;border:1px solid #ffd24a;padding:2px 6px;border-radius:6px;white-space:nowrap}
+.crown{position:absolute;font-size:24px;filter:drop-shadow(0 0 8px #ffd24a)}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:2px solid #ddd;border-radius:10px;padding:8px 10px;font:700 13px Inter;color:#222;margin-top:6px}
+.opt.sel{border-color:#0a8a3a;background:#eaffef}
+.meter{position:absolute;top:82px;left:14px;right:14px;background:#000c;border:2px solid #ffd24a;border-radius:14px;padding:8px 12px}
+.meter b{font:800 13px Inter;color:#ffd24a}.meter .bar{height:10px;border-radius:5px;background:#333;margin-top:6px;overflow:hidden}.meter .bar i{display:block;height:100%;background:linear-gradient(90deg,#ff3a7a,#ffd24a)}
+.hint{font:600 11px Inter;color:#888;margin-top:6px}
+.bjt{position:absolute;left:45px;top:300px;width:300px;height:150px;border-radius:150px 150px 30px 30px;background:#0a6a3a;border:7px solid #6a3a10}
+.cardc{position:absolute;width:30px;height:42px;background:#fff;border-radius:4px;color:#c00;font:800 14px Inter;display:flex;align-items:center;justify-content:center}
+.hf{position:absolute;font-size:34px}
+.wall{position:absolute;top:150px;height:250px;background:linear-gradient(#2a0618,#4a0c28);border:2px solid #c89a30}
+</style></head><body>
+<h2>VIP 말상대 + 행운의 동반자 시안 — 흐름</h2>
+<div class="row">
+<div class="col"><div class="cap">① VIP 라운지에서 초대</div><div class="ph"><div class="floor"></div><div class="top"><div class="chips">$120</div><div class="btn">👁 3P &nbsp;☰</div></div><div class="post" style="left:30px;top:380px"></div><div class="post" style="left:350px;top:380px"></div><div class="rope" style="left:36px;right:36px;top:384px"></div><div class="sofa" style="left:120px;top:330px"></div><div class="vip" style="left:165px;top:265px"><span class="nm">👑 MR. VANCE</span></div><div class="crown" style="left:166px;top:218px">✨</div><div class="bub" style="left:60px;top:120px;width:270px">Ah, Kay. Sit with me a while? I could use some company.<div style="display:flex;gap:8px;margin-top:8px"><button class="big gold" style="margin:0;padding:9px 0;font-size:14px">SIT</button><button class="big gray" style="margin:0;padding:9px 0;font-size:14px">LATER</button></div></div><div class="kay" style="left:175px;top:520px"></div><div class="joy"></div></div><div class="sub">로비 한쪽에 붉은 줄로 막은 <b>VIP 라운지</b>(소파)가 생기고, VIP 한 명이 앉아 있습니다(이름표에 👑). 가까이 가면 같이 앉자고 합니다.</div></div>
+<div class="col"><div class="cap">② 대화 고르기</div><div class="ph"><div class="floor"></div><div class="top"><div class="chips">$120</div><div class="btn">👁 3P &nbsp;☰</div></div><div class="post" style="left:30px;top:380px"></div><div class="post" style="left:350px;top:380px"></div><div class="rope" style="left:36px;right:36px;top:384px"></div><div class="sofa" style="left:120px;top:330px"></div><div class="vip" style="left:140px;top:265px"><span class="nm">👑 MR. VANCE</span></div><div class="kay" style="left:210px;top:275px"></div><div class="meter"><b>MR. VANCE · MOOD</b><div class="bar"><i style="width:40%"></i></div></div>
+<div class="bub" style="left:14px;top:440px;width:362px;background:#fffdf4">“I just sold my third yacht. Bit of a nuisance, honestly.”
+<button class="opt">😂 “Only three? Amateur.”</button>
+<button class="opt sel">😮 “Three! Tell me about the first one.”</button>
+<button class="opt">🎲 “Want to hear casino gossip instead?”</button>
+<div class="hint">Mr. Vance likes: bragging · Rose likes: jokes · Otto likes: gossip</div></div><div class="joy"></div></div><div class="sub">SIT을 누르면 Kay가 옆에 앉습니다(조금 떨어져서, 몸이 닿지 않음). VIP가 말을 걸면 대답 3개 중 하나를 고릅니다. 취향에 맞으면 위쪽 <b>기분 게이지</b>가 오르고 팁 $20~60, 틀리면 게이지만 조금 내려갑니다. 한 번에 3문제.</div></div>
+<div class="col"><div class="cap">③ 게이지가 다 차면</div><div class="ph"><div class="floor"></div><div class="top"><div class="chips">$180</div><div class="btn">👁 3P &nbsp;☰</div></div><div class="post" style="left:30px;top:380px"></div><div class="post" style="left:350px;top:380px"></div><div class="rope" style="left:36px;right:36px;top:384px"></div><div class="sofa" style="left:120px;top:330px"></div><div class="vip" style="left:140px;top:265px"><span class="nm">👑 MR. VANCE</span></div><div class="kay" style="left:210px;top:275px"></div><div class="meter"><b>MR. VANCE · MOOD</b><div class="bar"><i style="width:100%"></i></div></div>
+<div class="pop" style="top:200px">+$60</div>
+<div class="bub" style="left:30px;top:440px;width:330px">You're good company, Kay. Come — bring me luck at the blackjack table.<div style="display:flex;gap:8px;margin-top:8px"><button class="big gold" style="margin:0;padding:9px 0;font-size:14px">LET'S GO</button><button class="big gray" style="margin:0;padding:9px 0;font-size:14px">NOT NOW</button></div></div><div class="joy"></div></div><div class="sub">기분이 가득 차면 큰 팁(+$60)과 함께 블랙잭 테이블로 같이 가자고 합니다. 여기서 끝내도 됩니다.</div></div>
+<div class="col"><div class="cap">④ 행운의 동반자</div><div class="ph"><div class="floor"></div><div class="top"><div class="chips">$225</div><div class="btn">👁 3P &nbsp;☰</div></div><div class="bjt"></div><div class="cardc" style="left:170px;top:320px">K</div><div class="cardc" style="left:204px;top:320px">7</div>
+<div class="cardc" style="left:160px;top:400px">A</div><div class="cardc" style="left:194px;top:400px;color:#000">K</div><div class="vip" style="left:180px;top:470px"><span class="nm">👑 MR. VANCE</span></div><div class="kay" style="left:250px;top:440px"></div><div class="hf" style="left:300px;top:420px">🙌</div>
+<div class="pop" style="top:160px">BLACKJACK!</div><div class="pop" style="top:205px;font-size:22px;white-space:nowrap">Your share +$45</div>
+<div class="bub" style="left:30px;top:600px;width:200px">Ha! You're my lucky charm!</div><div class="joy"></div></div><div class="sub">VIP가 블랙잭 자리에 앉고 Kay는 의자 옆에 섭니다(돈을 걸지 않음). VIP가 이기면 하이파이브 🙌와 함께 딴 돈의 <b>30%</b>를 나눠 줍니다. 지면 "다음엔 되겠지" 정도. 5판 뒤 VIP가 일어나고, 하루 3번까지.</div></div>
+</div>
+<h2>VIP 라운지 자리 — 하나를 골라 주세요</h2>
+<div class="row">
+<div class="col"><div class="cap">A. 로비 구석 소파 + 붉은 줄</div><div class="ph"><div class="floor"></div><div class="top"><div class="chips">$120</div><div class="btn">👁 3P &nbsp;☰</div></div><div class="post" style="left:30px;top:380px"></div><div class="post" style="left:350px;top:380px"></div><div class="rope" style="left:36px;right:36px;top:384px"></div><div class="sofa" style="left:120px;top:330px"></div><div class="vip" style="left:165px;top:265px"><span class="nm">👑 MR. VANCE</span></div><div class="kay" style="left:175px;top:520px"></div><div class="joy"></div></div><div class="sub">가장 가볍습니다(소파·기둥·줄만 더함). 로비에서 바로 보여 찾기 쉽습니다. 다만 특별한 방이라는 느낌은 약합니다.</div></div>
+<div class="col"><div class="cap">B. 벽으로 나눈 VIP 방</div><div class="ph"><div class="floor"></div><div class="top"><div class="chips">$120</div><div class="btn">👁 3P &nbsp;☰</div></div><div class="wall" style="left:0;width:390px"></div><div style="position:absolute;left:150px;top:190px;font:24px Bungee;color:#ffd24a;text-shadow:0 0 10px #ffd24a">VIP</div><div style="position:absolute;left:155px;top:250px;width:80px;height:150px;background:#000;border:3px solid #ffd24a;border-radius:40px 40px 0 0"></div><div class="kay" style="left:175px;top:520px"></div><div class="joy"></div></div><div class="sub">금색 VIP 글자가 있는 문을 지나면 따로 있는 방에 소파와 VIP 전용 블랙잭이 있습니다. 가장 고급스럽지만, 방과 테이블을 새로 만들어야 해서 일이 2배쯤 됩니다.</div></div>
+<div class="col"><div class="cap">C. 바 카운터 의자</div><div class="ph"><div class="floor"></div><div class="top"><div class="chips">$120</div><div class="btn">👁 3P &nbsp;☰</div></div><div style="position:absolute;left:20px;right:20px;top:330px;height:50px;background:linear-gradient(#6a3a10,#3a1a08);border-top:6px solid #c89a30;border-radius:6px"></div><div style="position:absolute;left:30px;right:30px;top:250px;height:60px;background:repeating-linear-gradient(90deg,#3a8a6a 0 10px,transparent 10px 24px)"></div><div class="vip" style="left:150px;top:300px"><span class="nm">👑 MR. VANCE</span></div><div class="kay" style="left:175px;top:520px"></div><div class="joy"></div></div><div class="sub">로비 벽 쪽에 술병 선반과 바 카운터를 두고, VIP가 높은 의자에 앉아 있습니다. 분위기는 좋지만 음료가 나와 '칵테일 호스트'처럼 보일 수 있습니다.</div></div>
+</div></body></html>
