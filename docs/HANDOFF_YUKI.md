@@ -405,7 +405,7 @@
 - 시안 `docs/mockups/yuki_ref58.html`·`.png`, 그림 `docs/mockups/yuki/g58/`(S0 지금, S1, S2 × f 앞·s 옆·face). 구도: 전신 d 4.6 ty 0.8 yaw 0·90을 (180,90,540,1010), 얼굴 `{"d":1.25,"at":"head"}`를 (135,195,585,885)
 - 고르면 유키6이 57차 의상 10벌을 이 값으로 다시 찍는다. p34a.json·게임용 모델은 그대로
 
-## 59차 시안: 부드러운 표정 5가지 (2026-12-06, 어려운 일 3 세션. 사용자가 이 세션에 직접 요청, 아직 고르지 않음)
+## 59차 시안: 부드러운 표정 5가지 (2026-12-06, 어려운 일 3 세션. 사용자가 이 세션에 직접 요청. 4번으로 결정)
 
 - 58차 자세 그대로, 표정(P.face)과 고개(P.head)만 다름. 모델에 굽지 않음
 - 1 옅은 미소: face `{"mouth-corner-puller": 0.32, "eye-left-slit": 0.2, "eye-right-slit": 0.2}`, head `[0, 0, 0]`
@@ -413,6 +413,7 @@
 - 3 다정하게: face `{"mouth-corner-puller": 0.3, "eye-left-slit": 0.25, "eye-right-slit": 0.25, "eyebrows-left-inner-up": 0.4, "eyebrows-right-inner-up": 0.4}`, head `[2, 0, 4]`
 - 4 수줍게: face `{"mouth-corner-puller": 0.26, "mouth-compression": 0.15, "eye-left-slit": 0.32, "eye-right-slit": 0.32, "eyebrows-left-inner-up": 0.25, "eyebrows-right-inner-up": 0.25}`, head `[7, -5, 4]`
 - 5 포근하게: face `{"mouth-corner-puller": 0.42, "mouth-open": 0.07, "mouth-elevation": 0.08, "eye-left-slit": 0.26, "eye-right-slit": 0.26, "eyebrows-left-up": 0.12, "eyebrows-right-up": 0.12}`, head `[-2, 0, -3]`
+- **결정(2026-12-06 사용자)**: 4번 "수줍게"(고개를 조금 숙이고 입을 다문 미소). 사진용 서 있는 표정은 이 값 + head [7,-5,4] + 58차 자세. 모델에는 굽지 않음
 - 시안 `docs/mockups/yuki_ref59.html`·`.png`, 그림 `docs/mockups/yuki/g59/`(F1~F5 × face·up). 얼굴 `{"d":1.25,"at":"head"}` → (135,195,585,885), 상체 d 2.6 ty 1.12 yaw 0 → (135,140,585,830)
 
 ## 60차 시안: 참고 사진 쪽으로 얼굴 다시 (2026-12-06, 어려운 일 3 세션. 사용자가 이 세션에 직접 요청, 아직 고르지 않음)
