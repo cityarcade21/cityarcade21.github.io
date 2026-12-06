@@ -486,3 +486,4 @@
 - (0.228) 2026-12-07 Room1009: 옛 영화(movie) 방 안 상황과 대사·음성(movie_*, moviem_*) 삭제 (2026-12-06 사용자 요청)
 - (0.229) 2026-12-07 Room1009: 손 머리에 올리는 동작 삭제(한마디 몸짓 hair, 돌기 4번 머리 손, 사용자 요청)
 - 운전석 새 옷(목폴라·장교 군복) 앉은 시안 1 docs/mockups/kay_seat_newfits_try1.jpg, 사진 도구 tools/tests/kay_seat_shot.js
+- 게임 K 옷에 목폴라 4색·장교 군복 2색 추가(운전석·걷는 K, list.json 36개 7모양)
