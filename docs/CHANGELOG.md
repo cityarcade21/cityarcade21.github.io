@@ -332,3 +332,4 @@
 - 2026-12-06 케이 11: 엉덩이 크게 시안 glute.py(2.5cm·4.5cm) preview_v3/k11_glute_bigger.jpg(모델 안 바꿈)
 - 2026-12-06 케이 11: 엉덩이 1cm + 허벅지 근육(thigh.py 5mm·9mm) 비교 preview_v3/k11_glute1_thigh.jpg(모델 안 바꿈)
 - 2026-12-06 케이 11: 엉덩이 1cm + 허벅지(5·9mm) + 종아리(calf.py 4·7mm) 비교 preview_v3/k11_legs_calf.jpg(모델 안 바꿈)
+- 2026-12-06 케이 11: 엉덩이 1cm·허벅지 5mm·종아리 7mm 적용(make_reel_hi.sh, game/hero_game.json)

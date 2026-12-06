@@ -46,3 +46,7 @@
 - `gallery/ingame.js`(게임 거리 사진)도 같은 팔·손·다리 값. 골반 기울임은 넣지 않음(원래도 없었음)
 - 시안·전후 그림 `docs/mockups/kay_stand.html`, `docs/mockups/kay_stand/`(after.jpg = 적용 뒤). 똑바로 선 값(2번)은 kneeL·hipRoll·dx·spine 0, 다리 6도
 - 같은 날 사용자 "서 있는 장면만 모두 바꾸기": shots.json 1·2·3·14번(팔 내리고 서 있는 장면)도 기울임 절반 + 같은 팔·손·다리 값. 손짓·허리 손 장면(4~8·10·19)은 그대로. 전후 `docs/mockups/kay_stand/all_before_after.jpg`
+
+## 엉덩이·허벅지·종아리(2026-12-06 사용자 승인: 엉덩이 1cm·허벅지 5mm·종아리 7mm)
+- `glute.py 모델 0.1`(좌우 꼭대기를 평균으로 맞춤), `thigh.py 모델 0.05`, `calf.py 모델 0.07`. `make_reel_hi.sh`가 clothfit 뒤에 돌리고, `game/hero_game.json`에도 한 번 적용함. 확인 `preview_v3/k11_legs_applied.jpg`(위: 게임 전, 가운데: 게임 후, 아래: 영상용).
+- 게임 모델 반바지 오른쪽 밑단의 찢어진 조각은 예전부터 있던 것(이번 변경과 무관).

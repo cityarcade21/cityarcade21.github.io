@@ -8,7 +8,9 @@ M=json.load(open(sys.argv[1])); g=lambda n: next(m for m in M['meshes'] if m['na
 S=np.array(g('shorts')['pos'])
 cs=[]
 for sd in (1,-1):
-    k=np.where((S[:,0]*sd>0.2)&(S[:,1]>0.3)&(S[:,1]<0.95))[0]; p=S[k[np.argmin(S[k,2])]]; cs.append(p); print('꼭대기',sd,p.round(2))
+    k=np.where((S[:,0]*sd>0.2)&(S[:,1]>0.3)&(S[:,1]<0.95))[0]; cs.append(S[k[np.argmin(S[k,2])]])
+m=(np.abs(cs[0])+np.abs(cs[1]))/2; m[2]=-m[2] if cs[0][2]<0 else m[2]   # 면이 적은 모델은 좌우 꼭대기가 어긋나 좌우 평균으로 맞춤
+cs=[np.array([m[0],m[1],m[2]]),np.array([-m[0],m[1],m[2]])]; print('꼭대기(좌우 맞춤)',cs[0].round(2))
 for nm in ['body','shorts','tee']:
     me=g(nm); P=np.array(me['pos']); D=np.zeros_like(P)
     for p in cs:
