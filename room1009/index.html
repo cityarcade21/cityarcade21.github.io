@@ -434,7 +434,7 @@ function roomTick(){const a=AC;if(!a||!ROOM.on)return;
  while(ROOM.next<a.currentTime+.6){roomBeat(Math.max(ROOM.next,a.currentTime),ROOM.step);ROOM.next+=SONG[ROOM.mode].spb;ROOM.step++}}
 setInterval(roomTick,120);if(/[?&]dbg/.test(location.search))window.ROOM=ROOM;
 async function roomStart(fade){const a=roomNodes();if(!a)return;const q=location.search.match(/[?&]room=(music|radio|phone|shower)/),MODES=['music','radio','phone'].concat(SHOWER_ON?['shower']:[]);
- const N=MODES.length;let m=q?q[1]:MODES[Math.random()*N|0];if(!q&&m==ROOM.mode)m=MODES[(MODES.indexOf(m)+1+(Math.random()*(N-1)|0))%N];
+ const ot=MODES.filter(x=>x!='shower'&&x!=ROOM.mode);let m=q?q[1]:(SHOWER_ON&&ROOM.mode!='shower'&&Math.random()<.05)?'shower':ot[Math.random()*ot.length|0];   // 샤워는 5%만(2026-12-06 사용자), 나머지는 직전과 다른 것 고르게
  ROOM.mode=m;ROOM.step=0;ROOM.next=a.currentTime+.3;ROOM.hold=false;ROOM.rh.frequency.value=m=='radio'?450:40;
  if(m=='phone'){if(!ROOM.bufs){ROOM.bufs=[];callLoad(CALL_HOLD);callLoad(CALL_BACK)}await callNext()}
  if(m=='shower'){if(!ROOM.shBuf)ROOM.shBuf=await buf('voice/shower_loop.mp3');const hs=a.createBufferSource(),hg=a.createGain();hs.buffer=ROOM.shBuf;hs.loop=true;
