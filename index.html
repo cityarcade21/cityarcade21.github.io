@@ -4005,7 +4005,7 @@ function kayDrive(m,P,st,ct,sn,dt){
   kayJig(K,dt);
 }
 // 걸음: 속도에 맞춰 다리·팔을 흔든다. 서 있을 때는 승인된 서 있는 자세. 골반 높이는 디딘 발이 땅에 닿도록 다리 각도로 계산한다
-const KR=window.__KR={A:.2,bias:.16,add:8,tw:0,lean:.24,len:1.9,el:62,sw:.5,kb:.3,fist:45};   // fist: 달릴 때 손가락 쥐는 각도(0이면 힘 뺀 손 그대로). 2026-12-06 사용자 선택 1번(느슨하게 쥠)   // 2026-12-06 사용자 선택 2번(폭 좁힘 + 보폭 조금 줄임). 예전 값: A .36, add 0, tw 25, lean .15, len 2.25, kb 0   // 달리기 값: 보폭 더하기·앞쪽 치우침·다리 모으기(도)·팔 비틀기(도)·숙이기·한 주기 길이 더하기·팔꿈치 굽힘·팔 흔들기
+const KR=window.__KR={A:.2,bias:.16,add:8,tw:0,lean:.24,len:1.9,el:62,sw:.5,kb:.3,fist:45,sp:7,gnd:1,hop:.25};   // fist: 달릴 때 손가락 쥐는 각도(0이면 힘 뺀 손 그대로). 2026-12-06 사용자 선택 1번(느슨하게 쥠)   // 2026-12-06 사용자 선택 2번(폭 좁힘 + 보폭 조금 줄임). 예전 값: A .36, add 0, tw 25, lean .15, len 2.25, kb 0   // 달리기 값: 보폭 더하기·앞쪽 치우침·다리 모으기(도)·팔 비틀기(도)·숙이기·한 주기 길이 더하기·팔꿈치 굽힘·팔 흔들기
 const KW=window.__KW={A:.36,add:5,bob:.65,len:1.5,sp:2};   // 2026-12-06 사용자 선택 2번(자세 고침 + 시속 약 7km). 예전 값: A .42, add 0, bob 1, len 1.35, sp 1.6
 //   // 걷기 값: 허벅지 흔들기·다리 모으기 더하기(도)·골반 오르내림 배율(1 그대로)·한 주기 길이(m)·걷는 속도(m/s)
 function kayWalk(K,dt,sp){
@@ -4015,7 +4015,9 @@ function kayWalk(K,dt,sp){
   const p=K.ph,A=(KW.A+(.42+KR.A-KW.A)*run)*mv,rm=run*mv,wk=mv*(1-run),LA=[0,0],LK=[0,0];let reach=0;
   for(let i=0;i<2;i++){const ps=i?p+Math.PI:p,cs=Math.cos(ps-.35);LA[i]=-A*Math.sin(ps)-KR.bias*rm;LK[i]=(.06+KR.kb*run+Math.pow(Math.max(0,cs),1.4)*(.85+.95*run))*mv;reach=Math.max(reach,K.Lt*Math.cos(LA[i])+K.Lc*Math.cos(LA[i]+LK[i]))}
   // 걷기: 골반이 통통 튀지 않게 오르내림을 KW.bob배로 줄이고, 줄인 만큼은 무릎을 살짝 굽혀 발이 땅에 닿게 한다
-  const LL=K.Lt+K.Lc,drop=LL-reach,sh=(1-KW.bob)*wk*Math.max(0,LL*(1-Math.cos(A))-drop),kx=Math.sqrt(2*sh*LL/(K.Lt*K.Lc));
+  const LL=K.Lt+K.Lc,drop=LL-reach,sh=(1-KW.bob)*wk*Math.max(0,LL*(1-Math.cos(A))-drop);
+  // 달리기: 골반이 발 닿는 높이를 그대로 따라가면 크게 출렁이므로(약 13cm), 다리 모은 순간(d0)을 기준으로 KR.gnd배만 따라가고 뜨는 순간에 KR.hop만큼 부드럽게 올린다
+  const d0=LL-K.Lt*Math.cos(KR.bias*rm)-K.Lc*Math.cos(-KR.bias*rm+(.06+KR.kb*run)*mv),dE=drop+(d0+KR.gnd*(drop-d0)-drop)*rm,kx=Math.sqrt(2*sh*LL/(K.Lt*K.Lc));
   for(const s of ['l','r']){const sg=s==='l'?1:-1,i=s==='l'?0:1,ps=i?p+Math.PI:p,sn=Math.sin(ps);
     const a=LA[i]-kx*K.Lc/LL,k=LK[i]+kx,ft=clamp(-(a+k)*.55,-.5,.3);
     B['thigh_'+s].quaternion.setFromAxisAngle(_kX,a).multiply(q.setFromAxisAngle(_kZ,-sg*(6-4*mv+KW.add*wk+KR.add*rm)*DEG)).multiply(q.setFromAxisAngle(_kY,sg*4*DEG));
@@ -4027,7 +4029,7 @@ function kayWalk(K,dt,sp){
   const fc=Math.round(rm*20)/20;if(fc!==K.fc&&KR.fist){K.fc=fc;   // 달릴 때 손을 가볍게 쥔다(걷기·서기는 힘 뺀 손 그대로, 속도에 따라 섞음)
     for(const s of ['l','r']){const sg=s==='l'?1:-1;['index','middle','ring','pinky'].forEach((f,i)=>{[['01',.9,.85],['02',1.1,1.15],['03',.8,.8]].forEach(([j,k,kf])=>B[f+'_'+j+'_'+s].quaternion.setFromAxisAngle(K.fk[s],sg*((12+4*i)*k*(1-fc)+(KR.fist+3*i)*kf*fc)*DEG))});}}
   const tw=Math.sin(p)*mv;
-  B.pelvis.position.y=K.py-drop-sh+.25*run*mv*Math.abs(Math.sin(p));
+  B.pelvis.position.y=K.py-dE-sh+KR.hop*rm*Math.sin(p)*Math.sin(p);
   B.pelvis.quaternion.setFromAxisAngle(_kY,tw*.07);
   B.spine_01.quaternion.setFromAxisAngle(_kX,(.03+KR.lean*run)*mv+Math.sin(elapsed*1.6)*.008*(1-mv)).multiply(q.setFromAxisAngle(_kY,-tw*.1));
   B.spine_03.quaternion.setFromAxisAngle(_kY,-tw*.07);
@@ -4065,7 +4067,7 @@ function stepWalker(dt){
     // 화면 기준 방향: 위 = 카메라가 보는 쪽, 오른쪽 = 화면 오른쪽
     const cf=Math.sin(w.camYaw),cz=Math.cos(w.camYaw),dx=cf*iy-cz*ix,dz=cz*iy+cf*ix,L=Math.hypot(dx,dz);
     const th=Math.atan2(dx,dz);w.h=wrapA(w.h+wrapA(th-w.h)*Math.min(1,dt*11));
-    sp=(run?7:KW.sp)*mag;w.x+=dx/L*sp*dt;w.z+=dz/L*sp*dt;
+    sp=(run?KR.sp:KW.sp)*mag;w.x+=dx/L*sp*dt;w.z+=dz/L*sp*dt;
     const df=wrapA(w.h-w.camYaw),c2=Math.cos(df/2);w.camYaw=wrapA(w.camYaw+df*dt*1.5*c2*c2);
   }
   w.speed=sp;w.fwdSp=sp;
