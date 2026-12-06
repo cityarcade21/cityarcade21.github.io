@@ -3,7 +3,10 @@
 import json, sys, numpy as np
 d = json.load(open(sys.argv[1]))
 rule = {'offsh': lambda P: (P[:, 1].min() > 4.2) & (np.abs(P[:, 0]).max() < 1.0),
-        'offpt': lambda P: P[:, 1].min() < 2.4}
+        'offpt': lambda P: P[:, 1].min() < 2.4,
+        # 2026-12-06 K 의상 12 정장: 재킷 V(YV 3.5) 아래·소매 속 셔츠, 재킷 밑단(2.05) 위 치마 허리는 안 보임
+        'sshirt': lambda P: (P[:, 1].min() > 3.3) & (np.abs(P[:, 0]).max() < 1.0),
+        'skirt': lambda P: P[:, 1].min() < 2.3}
 for m in d['meshes']:
     if m['name'] not in rule: continue
     P = np.array(m['pos']).reshape(-1, 3); F = np.array(m['idx']).reshape(-1, 3)
