@@ -489,3 +489,5 @@
 - (0.231) 2026-12-07 Room1009 잠옷: 흰 테두리(목선·앞단·소매 끝·밑단) 모두 빼고, 샴페인·에메랄드 빼서 8색(pajama_04·08 삭제) (사용자 선택, 시안 kay_outfit_pajama_noedge.jpg)
 - (0.232) 2026-12-07 Room1009 잠옷: 광택 줄임(거칠기 0.45→0.6, 사용자 선택 ①, 시안 kay_outfit_pajama_gloss.jpg)
 - (0.233) 2026-12-07 게임 속 케이(걷는·운전석) 옷: 지퍼 니트+와이드 팬츠 6색 삭제(chars/kay/outfits knitwide, 사용자 선택 2. Room1009 방 옷은 그대로)
+- (0.234) 2026-12-07 운전석 새 옷(목폴라·장교 군복) 앉은 시안 1 docs/mockups/kay_seat_newfits_try1.jpg, 사진 도구 tools/tests/kay_seat_shot.js
+- (0.234) 2026-12-07 게임 K 옷에 목폴라 4색·장교 군복 2색 추가(운전석·걷는 K, list.json 30개 6모양, knitwide 삭제 반영)
