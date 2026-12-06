@@ -426,6 +426,33 @@
 - 찍기: 표정 `{"mouth-corner-puller":0.24,"eye-left-slit":0.2,"eye-right-slit":0.2,"mouth-compression":0.08}`, head [0,0,-2], `{"d":1.15,"at":"head"}` yaw 0·30 → (120,230,600,728)
 - 시안 `docs/mockups/yuki_ref60.html`·`.png`, 그림 `docs/mockups/yuki/g60/`(R0 지금, R1, R2 × f·q). **확정 모델 p34a.json·final.env는 그대로**
 
+## 61차: 60차 얼굴 더 다듬기 (2026-12-06, 어려운 일 3 세션. 사용자가 아직 고르지 않음)
+
+- 사용자: 60차 "4 더 다듬기" + "얼굴형 좀 더 갸름하게, 눈 사이 조금 멀게, 눈 가로 길이 조금 짧게, 입 가로 길이 조금 더 길게"
+- 값 `yuki/face61.json`(face60에서: head-round 0.25→0.08, head-oval 0.3→0.5, head-scale-horiz-decr 0.2, head-fat-decr 0.1, 볼 채움 0, chin-width-decr 0.55 / eye-trans-in 0.3→0.12 / eye-scale-incr 0.8→0.62 + height2-incr 0.22(눈 가로만 줄이는 값이 없어 전체를 줄이고 세로를 되살림) / mouth-scale-horiz-decr 0.5→0.3)
+- 비교 그림은 참고 사진이 들어 있어 저장소에 넣지 않음(사용자에게 직접 보냄). 앞머리·머리색(60차 2번)은 아직 안 정함
+
+## 62차: 더 세게 + 가는 앞머리·밝은 머리색 (2026-12-06, 어려운 일 3 세션. 사용자가 아직 고르지 않음)
+
+- 사용자: 61차에서 "2번(같은 방향으로 더 세게)에 3번(가는 앞머리·밝은 머리색) 추가"
+- 값 `yuki/face62.json`(face61에서: head-round 0, head-oval 0.6, head-scale-horiz-decr 0.35, head-fat-decr 0.2, chin-width-decr 0.7 / eye-scale-incr 0.48 + height2-incr 0.32 / mouth-scale-horiz-decr 0.12). 눈 사이(eye-trans-in 0.12)는 61차 그대로
+- 앞머리 `BN=28 WT0=0.003 WT1=0.006`, 머리 그림 RGB × (1.2,1.12,1.04) + (8,5,2), 눈썹 그림은 60차 절의 것. 비교 그림은 참고 사진이 있어 저장소에 넣지 않음
+
+## 63차: 눈꼬리·눈 사이·코와 입 사이 + 앞머리 다듬기 (2026-12-06, 어려운 일 3 세션. 사용자가 아직 고르지 않음)
+
+- 사용자: 62차에서 "2(앞머리 세로 틈 다듬기) + 눈꼬리 내리기, 눈 사이 좀 더 멀게, 코랑 입 사이 좀 더 가깝게"
+- 값 `yuki/face63.json`(face62에서: eye-corner2-down 0.1→0.45 / eye-trans-in 0.12→0 + eye-trans-out 0.25 / mouth-trans-up 0.45 + nose-trans-down 0.15)
+- 앞머리: `BN=24 Y0=7.0 Y0VAR=0.12 WT0=0.003 WT1=0.007 LVAR=0.08`(가닥이 갈라지기 시작하는 높이 Y0를 7.2→7.0으로 낮추고 가닥마다 높이·길이를 더 다르게 → 긴 세로 틈이 없어지고 끝만 갈라짐. 이마는 62차보다 덜 비침). 머리색·눈썹은 62차와 같음
+
+## 62차로 되돌리고 눈 사이만 더 멀게 (2026-12-06, 어려운 일 3 세션. 사용자가 아직 확정하지 않음)
+
+- 사용자: 63차를 보고 "얼굴은 62차로, 눈 사이 더 멀게". 63차(눈꼬리 내림·코와 입 가깝게·앞머리 다듬기)는 버림
+- 값 `yuki/face62b.json`(face62에서 eye-trans-in 0.12→0, eye-trans-out 0.35만). 앞머리·머리색·눈썹은 62차와 같음(`BN=28 WT0=0.003 WT1=0.006`)
+
+- 이어서(같은 날): "눈 사이 더 멀게(끝까지) + 인중 더 짧게" → `yuki/face62c.json`(face62b에서 eye-trans-out 0.35→1.0, mouth-trans-up 0.55, mouth-upperlip-height-incr 0.2). 아직 확정 전
+
+- 이어서: face62c는 "눈 사이 너무 멀고 인중 너무 짧다" → 62b와 62c의 중간 `yuki/face62d.json`(eye-trans-out 0.65, mouth-trans-up 0.27, mouth-upperlip-height-incr 0.1). 아직 확정 전
+
 ## 지금 상태 요약 (2026-12-05 유키5 세션) — 이어받으면 여기부터 읽는다
 
 - **가장 새 내용은 바로 위 40차 절이다.** 확정 모델은 p34a.json(턱진 선 손질 + 새 가슴, 44차 절). 삼각형 수는 ①(그대로)로 정해짐. 가슴은 43차 ② + 끝부분 정리로 넣음(44차). 밑단 정리도 넣음(45차). 답 기다리는 질문은 46차 테두리 후보(A·B). 남은 것: 게임용 다시 만들기·게임에 넣기(사용자가 "나중에 따로"). 아래 줄 가운데 "답 기다리는 질문"·"턱진 선 결과"·p32a 이야기는 지난 내용이다
@@ -475,3 +502,11 @@
 - 시안 `docs/mockups/yuki_ref69.html`·`.png`, 그림 `docs/mockups/yuki/g69/`(J0 지금, J1, J2 × s·q·b). 찍기: 59차 자세, d 2.6 ty 0.72 yaw 90·150·180 → (150,200,570,800)
 - **아직 모델·skirt64.json은 67차 2번 그대로.** 고르면 사진용·게임용에 skirtflat을 돌리고 skirt64.json pos를 바꾼다. 몸 면을 지우는 단계는 final.sh에 없으므로(skirtswap 뒤에 skirtflat을 K=1로 돌리면 치마는 그대로 두고 몸 면만 지움) 그때 final.sh 끝에 넣을 것
 - **결정·반영(2026-12-06)**: 사용자가 "많이 말고 조금만" → "아주 조금만 완만하게" → `K=0.9`로 `yuki/draft/p34a.json`(몸 면 67개 지움), `yuki/game/yuki_game.json`(지울 면 없음), `yuki/skirt64.json`(pos)에 반영. final.sh의 skirtswap 뒤에 `NOMOVE=1 skirtflat.py`(치마는 그대로, 몸 면만 지움)를 넣음. K=0.9라도 고르기(SY 0.2) 때문에 꼭대기는 0.2쯤 낮아진다. skirt64.json에 skirtround·skirtflat(NOMOVE 없이)를 다시 돌리지 말 것. 반영 뒤 그림 `docs/mockups/yuki/g69/after.jpg`(위 이전, 가운데 사진용, 아래 게임용). 밑단 들쭉날쭉은 사용자가 고르지 않아 그대로
+
+## 70차: 새 얼굴 확정·반영 (2026-12-06, 어려운 일 3 세션)
+
+- 사용자가 얼굴 후보 모음(1~9)에서 **8번**을 고름 = `yuki/face62d.json`(60→61→62차로 다듬은 얼굴에 눈 사이·인중을 중간으로) + 이마가 비치는 가는 앞머리 + 조금 밝은 갈색 머리 + 도톰한 갈색 일자 눈썹
+- 반영: `yuki/final.env`의 FACE_EXTRA에 face62d를 합침 / `yuki/final.sh` 앞머리 기본값 BN 28·WT0 0.003·WT1 0.006(예전 14·0.004·0.009), 눈썹 그림 `brow_y4.png`(새 `yuki/browthick.py`가 brow010.png에서 만듦), 머리색 밝히기(새 `yuki/hairlight.py`, bangseam 뒤. HAIRLIGHT=0이면 끔)
+- **사진용 `yuki/draft/p34a.json`을 make_yuki.sh → final.sh로 처음부터 다시 조립함**(가슴 50차 1번·치마·치마 엉덩이 K 0.9·몸 면 67개 지움 모두 그대로 나옴). 확인 그림 `docs/mockups/yuki/g70/final_face8.jpg`(앞·옆·뒤·얼굴·상체, 59차 수줍게 자세)
+- **게임용 `yuki/game/yuki_game.json`은 아직 옛 얼굴이다.** 39차 순서(NOSUB=1 final.sh → bakeface → decimate …)로 다시 만들어야 함. 의상 10벌 사진도 새 얼굴로 다시 찍어야 함
+- face60·61·62·62b·62c·63.json은 시안 값(지나온 단계)이라 지워도 됨. 참고 사진은 저장소에 없음(공개 저장소에 올리지 않음)
