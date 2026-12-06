@@ -2,6 +2,7 @@
 // 쓰는 법: 저장소 맨 위에서 python3 -m http.server 8811 --bind 127.0.0.1 을 띄운 뒤
 //   node tools/room1009/record_video.js <저장할.mp4> [주소 뒤 쿼리, 예: "spin&outfit=cocktail_05"] [기본 주소]
 //   (실제 사이트: 세 번째 인자에 https://cityarcade21.github.io/room1009/)
+//   노크 전에 기다릴 초는 PRE=6 처럼 앞에 붙임(방 안 소리 들려 줄 때)
 // 방식: 브라우저 시계를 멈춰 40ms씩 넘기며 화면을 찍고(25fps), 소리는 AudioContext를 OfflineAudioContext로 바꿔
 //   같은 가짜 시계에 맞춰 예약된 소리(노크·걸쇠·문·목소리)를 끝에 한꺼번에 렌더링 → ffmpeg로 합침. 노크부터 KNOCK AGAIN까지 전체.
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),os=require('os'),{execFileSync}=require('child_process');
@@ -23,8 +24,8 @@ await p.click('#visit');await p.clock.runFor(1500);
 const now=await p.evaluate(()=>Date.now());await p.clock.pauseAt(now+300);
 await p.evaluate(()=>{window.__T0=performance.now()});
 let k=0;const shot=()=>p.screenshot({path:path.join(tmp,String(k++).padStart(5,'0')+'.png')});
-for(let i=0;i<12;i++){await p.clock.runFor(40);await shot()}
-await p.click('#btn');let done=0;
+const pre=process.env.PRE?Math.round(+process.env.PRE*25):12;for(let i=0;i<pre;i++){await p.clock.runFor(40);await shot()}   // PRE=초: 노크 전에 방 안 소리를 듣는 시간
+for(let t=0;t<3;t++){await p.click('#doorL',{position:{x:135,y:300+t*40}});for(let j=0;j<6;j++){await p.clock.runFor(40);await shot()}}let done=0;
 for(let i=0;i<1500;i++){await p.clock.runFor(40);await shot();
  const again=await p.evaluate(()=>{const b=document.getElementById('btn');return /KNOCK AGAIN/.test(b.textContent)&&!b.classList.contains('hide')});
  if(again&&++done>25)break}

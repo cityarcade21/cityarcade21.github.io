@@ -8,11 +8,139 @@
   }
  },
  {
+  "id": "slip_02",
+  "shape": "slip",
+  "name": "슬립 원피스(블랙)",
+  "tex": {
+   "slip": "slip_02.jpg"
+  }
+ },
+ {
+  "id": "slip_03",
+  "shape": "slip",
+  "name": "슬립 원피스(샴페인)",
+  "tex": {
+   "slip": "slip_03.jpg"
+  }
+ },
+ {
+  "id": "slip_04",
+  "shape": "slip",
+  "name": "슬립 원피스(에메랄드)",
+  "tex": {
+   "slip": "slip_04.jpg"
+  }
+ },
+ {
+  "id": "slip_05",
+  "shape": "slip",
+  "name": "슬립 원피스(네이비)",
+  "tex": {
+   "slip": "slip_05.jpg"
+  }
+ },
+ {
+  "id": "slip_06",
+  "shape": "slip",
+  "name": "슬립 원피스(더스티 핑크)",
+  "tex": {
+   "slip": "slip_06.jpg"
+  }
+ },
+ {
+  "id": "slip_07",
+  "shape": "slip",
+  "name": "슬립 원피스(아이보리)",
+  "tex": {
+   "slip": "slip_07.jpg"
+  }
+ },
+ {
+  "id": "slip_08",
+  "shape": "slip",
+  "name": "슬립 원피스(라벤더)",
+  "tex": {
+   "slip": "slip_08.jpg"
+  }
+ },
+ {
   "id": "robe_01",
   "shape": "robe",
   "name": "실크 가운",
   "tex": {
    "robe": "robe_01.jpg"
+  }
+ },
+ {
+  "id": "robe_02",
+  "shape": "robe",
+  "name": "실크 가운(블랙)",
+  "tex": {
+   "robe": "robe_02.jpg"
+  }
+ },
+ {
+  "id": "robe_03",
+  "shape": "robe",
+  "name": "실크 가운(와인)",
+  "tex": {
+   "robe": "robe_03.jpg"
+  }
+ },
+ {
+  "id": "robe_04",
+  "shape": "robe",
+  "name": "실크 가운(샴페인)",
+  "tex": {
+   "robe": "robe_04.jpg"
+  }
+ },
+ {
+  "id": "robe_05",
+  "shape": "robe",
+  "name": "실크 가운(에메랄드)",
+  "tex": {
+   "robe": "robe_05.jpg"
+  }
+ },
+ {
+  "id": "robe_06",
+  "shape": "robe",
+  "name": "실크 가운(더스티 핑크)",
+  "tex": {
+   "robe": "robe_06.jpg"
+  }
+ },
+ {
+  "id": "robe_07",
+  "shape": "robe",
+  "name": "실크 가운(아이보리)",
+  "tex": {
+   "robe": "robe_07.jpg"
+  }
+ },
+ {
+  "id": "robe_08",
+  "shape": "robe",
+  "name": "실크 가운(라벤더)",
+  "tex": {
+   "robe": "robe_08.jpg"
+  }
+ },
+ {
+  "id": "robe_09",
+  "shape": "robe",
+  "name": "실크 가운(모카 브라운)",
+  "tex": {
+   "robe": "robe_09.jpg"
+  }
+ },
+ {
+  "id": "robe_10",
+  "shape": "robe",
+  "name": "실크 가운(실버 그레이)",
+  "tex": {
+   "robe": "robe_10.jpg"
   }
  },
  {
@@ -142,6 +270,54 @@
   "tex": {
    "shorts": "shorts.jpg",
    "tee": "tee.jpg"
+  }
+ },
+ {
+  "id": "knitwide_01",
+  "shape": "knitwide",
+  "name": "지퍼 니트 + 와이드 팬츠(크림·남색)",
+  "tex": {
+   "knitwide": "knitwide_01.jpg"
+  }
+ },
+ {
+  "id": "knitwide_02",
+  "shape": "knitwide",
+  "name": "지퍼 니트 + 와이드 팬츠(차콜·회색)",
+  "tex": {
+   "knitwide": "knitwide_02.jpg"
+  }
+ },
+ {
+  "id": "knitwide_03",
+  "shape": "knitwide",
+  "name": "지퍼 니트 + 와이드 팬츠(와인·블랙)",
+  "tex": {
+   "knitwide": "knitwide_03.jpg"
+  }
+ },
+ {
+  "id": "knitwide_04",
+  "shape": "knitwide",
+  "name": "지퍼 니트 + 와이드 팬츠(슬레이트 블루·크림)",
+  "tex": {
+   "knitwide": "knitwide_04.jpg"
+  }
+ },
+ {
+  "id": "knitwide_05",
+  "shape": "knitwide",
+  "name": "지퍼 니트 + 와이드 팬츠(올리브·베이지)",
+  "tex": {
+   "knitwide": "knitwide_05.jpg"
+  }
+ },
+ {
+  "id": "knitwide_06",
+  "shape": "knitwide",
+  "name": "지퍼 니트 + 와이드 팬츠(화이트·블랙)",
+  "tex": {
+   "knitwide": "knitwide_06.jpg"
   }
  }
 ]
