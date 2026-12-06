@@ -525,5 +525,37 @@
   "tex": {
    "towel": "towel_01.jpg"
   }
+ },
+ {
+  "id": "bikini_01",
+  "shape": "bikini",
+  "name": "삼각 비키니(흰색)",
+  "tex": {
+   "bikini": "bikini_01.jpg"
+  }
+ },
+ {
+  "id": "bikini_02",
+  "shape": "bikini",
+  "name": "삼각 비키니(네이비)",
+  "tex": {
+   "bikini": "bikini_02.jpg"
+  }
+ },
+ {
+  "id": "bikini_03",
+  "shape": "bikini",
+  "name": "삼각 비키니(하늘)",
+  "tex": {
+   "bikini": "bikini_03.jpg"
+  }
+ },
+ {
+  "id": "bikini_04",
+  "shape": "bikini",
+  "name": "삼각 비키니(코랄)",
+  "tex": {
+   "bikini": "bikini_04.jpg"
+  }
  }
 ]
