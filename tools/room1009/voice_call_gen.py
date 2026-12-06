@@ -8,6 +8,7 @@ import sys,re,json,numpy as np,soundfile as sf
 from kokoro_onnx import Kokoro
 M,O,J,KEY,SP=sys.argv[1:6];ONLY=set(sys.argv[6:])
 FIX=[(r'\bShh+\b','ʃːː'),(r'\bMm-hm\b','mˈhmː'),(r'\bMm\b','mːː'),(r'\bHm\b','hmː')]
+import os;VO=os.environ.get('VOICE','af_bella')   # 다른 목소리: VOICE=am_michael 등
 k=Kokoro(M+'/kokoro-v1.0.onnx',M+'/voices-v1.0.bin')
 def ph(t):
   pat='|'.join(f'(?:{p})' for p,_ in FIX);out=[];pos=0
@@ -19,7 +20,7 @@ def ph(t):
 L=json.load(open(J))[KEY]
 for i,t in enumerate(L):
   if ONLY and str(i) not in ONLY:continue
-  if re.search(r'\b(Mm|Hm|Shh)',t):a,sr=k.create(ph(t),voice='af_bella',speed=float(SP),is_phonemes=True);print(i,ph(t))
-  else:a,sr=k.create(t,voice='af_bella',speed=float(SP),lang='en-us')
+  if re.search(r'\b(Mm|Hm|Shh)',t):a,sr=k.create(ph(t),voice=VO,speed=float(SP),is_phonemes=True);print(i,ph(t))
+  else:a,sr=k.create(t,voice=VO,speed=float(SP),lang='en-us')
   sf.write(f'{O}/{KEY}_{i}.wav',np.concatenate([a,np.zeros(int(sr*.1),dtype=a.dtype)]),sr)
 print('ok')
