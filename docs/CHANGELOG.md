@@ -357,3 +357,4 @@
 - 2026-12-06 유키 75차: 새 얼굴 웃음(grin)·슬픔 표정 시안(yuki/expr75.json, docs/mockups/yuki_ref75.png).
 - 2026-12-06 유키 75차 슬픔 2번 반영(pose10/10), 76차 웃을 때 입꼬리 내리기 시안(docs/mockups/yuki_ref76.png).
 - 2026-12-06 유키 76차 반영: 입꼬리 내린 웃음·미소로 pose10 01·02·08 다시 찍음.
+- 2026-12-06 유키 77차: 새 얼굴에도 이마 가운데 세로 줄 남음 → hairpad.py(PAD 40) 시안(docs/mockups/yuki_ref77.png). 51차 눈썹은 얼굴 8번 brow_y4로 대신함.
