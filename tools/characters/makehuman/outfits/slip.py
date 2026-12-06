@@ -26,6 +26,7 @@ for y in ys:
     pts = B.section(y, xmin=-SXM, xmax=SXM); c = np.array([0.0, np.median(pts[:, 1])]); cz.append(c[1]); RR.append(hull_radius(pts, c, th))
 cz = np.array(cz); RR = np.array(RR)
 cz = np.convolve(np.pad(cz, 3, mode='edge'), np.ones(7) / 7, 'valid')   # 중심이 들쭉날쭉하지 않게
+if 'CZ' in os.environ: cz[:] = E('CZ', 0.45)   # 2026-12-06 수건: 중심을 고정(높이마다 중심이 흔들리면 '반지름으로 곧은 선'이 실제로는 볼록해짐)
 RR = np.array([hull_radius(B.section(y, xmin=-SXM, xmax=SXM), np.array([0, z]), th) for y, z in zip(ys, cz)])
 RAW = RR.copy()
 RR = smooth_rows(RR, 3)
@@ -45,6 +46,22 @@ if E('STRAIGHT', 0) > 0:   # 2026-12-06 수건: 가슴(YB)과 엉덩이 가장 �
     for i in range(hipi, ib + 1):
         t = (ys[i] - yhip) / (ys[ib] - yhip); line = RR[hipi] * (1 - t) + RR[ib] * t
         RR[i] = np.maximum(RR[i], RR[i] + st * (line - RR[i]))
+if E('ENV', 0) > 0:   # 2026-12-06 수건(사용자: 위에서 아래로 완전히 일자, 엉덩이만 조금): 열마다 팽팽한 천(위로 볼록한 껍질)으로 — 가슴·엉덩이 사이 오목을 모두 직선으로 메움
+    ev = E('ENV', 0); m = np.nonzero((ys >= HEM - 0.05) & (ys <= E('ENVTOP', 4.6)))[0]
+    for c in range(C):
+        h = []
+        for i in m:
+            while len(h) >= 2 and (RR[h[-1], c] - RR[h[-2], c]) * (ys[i] - ys[h[-2]]) <= (RR[i, c] - RR[h[-2], c]) * (ys[h[-1]] - ys[h[-2]]): h.pop()
+            h.append(i)
+        line = np.maximum(np.interp(ys[m], ys[h], RR[h, c]), RR[m, c])
+        hang = np.maximum.accumulate(RR[m, c][::-1])[::-1]   # 위에서 걸려 곧게 늘어진 천: 위쪽에서 가장 나온 곳 아래로는 세로로 떨어짐
+        kb = 1 - (1 - E('BK', 1)) * np.clip(-np.cos(th[c]), 0, 1) ** E('BKP', 1.0)   # 등 쪽은 BK만큼만 비스듬한 직선 쪽으로(0이면 등은 세로로 떨어지다 엉덩이만 나옴)
+        if E('HANG', 0) > 0: line = hang + kb * (np.maximum(line, hang) - hang)
+        RR[m, c] += ev * (line - RR[m, c])
+    vt = E('VERT', 0)   # 옆선을 세로로(원통): 옆 열일수록 그 열의 가장 큰 반지름 쪽으로
+    if vt > 0:
+        wv = vt * np.abs(np.sin(th)) ** E('VERTP', 1.0)
+        RR[m] += wv[None, :] * (RR[m].max(0)[None, :] - RR[m])
 # 2) 윗선: 앞 가운데 살짝 처짐(카울), 끈 자리 높게, 옆구리 낮게, 등 더 낮게
 phi = np.abs((th - np.pi) % (2 * np.pi) - np.pi)    # 앞에서 잰 각: 0=앞 가운데, π=등 가운데
 k = [0.0, 0.33, 0.62, 1.05, 1.57, 2.3, np.pi]
@@ -53,11 +70,12 @@ yv = [E('TOPC', 4.10), 4.47, E('TOPS', 4.56), 4.42, 4.22, 4.0, E('TOPB', 3.9)] i
      [E('TOPC', 4.10), 4.47, E('TOPS', 4.56), 4.48, 4.36, 4.28, E('TOPB', 4.24)]   # 끈 없이 받쳐 입은 것처럼 옆·등 윗선을 올림
 ytop = np.interp(phi, k, yv)
 s = np.linspace(0, 1, R) ** 1.25          # 위쪽 줄을 촘촘하게
-Y = ytop[None, :] + (HEM - ytop[None, :]) * s[:, None]
+hemc = HEM + E('HEMB', 0) * np.clip(-np.cos(th), 0, 1) ** E('HEMBP', 1.5)   # 2026-12-06 수건: 엉덩이에 걸려 뒤쪽 밑단이 조금 올라감
+Y = ytop[None, :] + (hemc[None, :] - ytop[None, :]) * s[:, None]
 X = np.zeros((R, C, 3))
 for c in range(C):
     r = np.interp(Y[:, c], ys, RR[:, c]); z0 = np.interp(Y[:, c], ys, cz)
-    r = r + E('HEMEASE', 0.2) * np.clip((Y[:, c] - (HEM + 1.0)) / -1.0, 0, 1) ** 1.5   # 밑단 가까이 살짝 여유
+    r = r + E('HEMEASE', 0.2) * np.clip((Y[:, c] - (hemc[c] + 1.0)) / -1.0, 0, 1) ** 1.5   # 밑단 가까이 살짝 여유
     X[:, c, 0] = np.sin(th[c]) * (r + OFF); X[:, c, 1] = Y[:, c]; X[:, c, 2] = z0 + np.cos(th[c]) * (r + OFF)
 # 카울: 앞 가운데 윗부분을 조금 앞·아래로 늘어뜨림
 fw = np.exp(-(phi / 0.45) ** 2)
@@ -131,10 +149,14 @@ rb = np.hypot(B.P[:, 0], B.P[:, 2] - np.interp(B.P[:, 1], ys, cz))
 c0 = np.floor(thn).astype(int) % C; c1 = (c0 + 1) % C; fr = thn - np.floor(thn)
 rg = np.array([(1 - f) * np.interp(y, ys, RR[:, a]) + f * np.interp(y, ys, RR[:, b]) for y, a, b, f in zip(B.P[:, 1], c0, c1, fr)])
 yt = (1 - fr) * ytop[c0] + fr * ytop[c1]
-inside = (B.P[:, 1] > HEM + 0.1) & (B.P[:, 1] < yt - 0.2) & (rb < rg + OFF * 0.5)
+yh = (1 - fr) * hemc[c0] + fr * hemc[c1]
+inside = (B.P[:, 1] > yh + 0.1) & (B.P[:, 1] < yt - 0.2) & (rb < rg + OFF * 0.5)
 if os.environ.get("DBG"):
     s_ = (B.P[:, 1] > -1.8) & (B.P[:, 1] < -1) & ~B.isarm; print("dbg n", s_.sum(), "inside", inside[s_].sum(), "rb-rg", np.round(np.percentile((rb - rg)[s_], [10, 50, 90]), 2))
 hid = hide_faces(B, pos, F, inside=inside, margin_ring=False)   # 몸 면이 커서(줄인 모델) 한 줄 남기면 허벅지가 통째로 남는다
+if E('TOPGAP', 0) > 0:   # 2026-12-06 수건(일자): 윗선에서 천이 살과 떨어진 곳은 위에서 들여다보이므로 살을 지우지 않는다
+    keep = (B.P[:, 1] > yt - E('TOPVIS', 1.0)) & (rg + OFF - rb > E('TOPGAP', 0))
+    hid = np.array([f for f in hid if not keep[B.F[f]].any()], int)
 print('dress verts', len(pos), 'tris', len(F), 'hidden body faces', len(hid))
 NAME = NAME_   # 2026-12-06 수건 옷(towel)도 이 모양으로: NAME=towel이면 천이 두툼하고 광택 없이, 신발(slippers)을 뺌(맨발)
 mat = {'double': True, 'rough': 0.42, 'sheen': 1} if NAME == 'slip' else {'double': True, 'rough': 0.95}

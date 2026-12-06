@@ -35,6 +35,13 @@ tuck = (v > 0.02) & (v < 0.5) & (os.environ.get('NOTUCK', '0') != '1')   # 끝�
 fadev = np.clip((0.5 - v) / 0.15, 0, 1)
 img *= (1 - (0.22 * np.exp(-(d / 0.0025) ** 2) + 0.10 * np.exp(-(np.clip(d, 0, None) / 0.012) ** 2) * (d > 0)) * tuck * fadev)[:, :, None]
 img *= (1 + 0.05 * np.exp(-(np.clip(-d, 0, None) / 0.01) ** 2) * (d < 0) * tuck * fadev)[:, :, None]   # 겹친 끝자락 가장자리 살짝 도톰
+# 2026-12-06 모양으로 만든 끝자락(slip.py FLAP)의 뜬 가장자리 아래에 그늘: 흰 수건에서 겹친 자락이 보이게. FLSH=세기, FLD·FLV는 slip.py와 같은 값
+FLSH = float(os.environ.get('FLSH', 0))
+if FLSH > 0:
+    FLD = float(os.environ.get('FLD', 0.05)); FLV = float(os.environ.get('FLV', 0.30))
+    d2 = u - (TU + FLD * np.clip((v - 0.02) / (FLV - 0.02), 0, 1)); m2 = (v > 0.02) & (v < FLV + 0.01)
+    img *= (1 - FLSH * (np.exp(-(np.clip(d2, 0, None) / 0.014) ** 2) * (d2 > 0) + 0.8 * np.exp(-(d2 / 0.002) ** 2)) * m2)[:, :, None]
+    img *= (1 + 0.04 * np.exp(-(np.clip(-d2, 0, None) / 0.012) ** 2) * (d2 < 0) * m2)[:, :, None]
 im = Image.fromarray(np.clip(img[::-1], 0, 255).astype(np.uint8))
 im.filter(ImageFilter.GaussianBlur(0.4 * S / 512)).save(sys.argv[1], quality=82)
 print(sys.argv[1], os.path.getsize(sys.argv[1]))
