@@ -158,6 +158,9 @@ hid = hide_faces(B, pos, F, inside=inside, margin_ring=False)   # 몸 면이 커
 if E('TOPGAP', 0) > 0:   # 2026-12-06 수건(일자): 윗선에서 천이 살과 떨어진 곳은 위에서 들여다보이므로 살을 지우지 않는다
     keep = (B.P[:, 1] > yt - E('TOPVIS', 1.0)) & (rg + OFF - rb > E('TOPGAP', 0))
     hid = np.array([f for f in hid if not keep[B.F[f]].any()], int)
+if E('HEMVIS', 0) > 0:   # 2026-12-06 수건: 밑단 바로 위 살은 지우지 않는다(짧은 밑단 가장자리에서 구멍이 보이지 않게)
+    keep = B.P[:, 1] < yh + E('HEMVIS', 0)
+    hid = np.array([f for f in hid if not keep[B.F[f]].any()], int)
 print('dress verts', len(pos), 'tris', len(F), 'hidden body faces', len(hid))
 NAME = NAME_   # 2026-12-06 수건 옷(towel)도 이 모양으로: NAME=towel이면 천이 두툼하고 광택 없이, 신발(slippers)을 뺌(맨발)
 mat = {'double': True, 'rough': 0.42, 'sheen': 1} if NAME == 'slip' else {'double': True, 'rough': 0.95}
