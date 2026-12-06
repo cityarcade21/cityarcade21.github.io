@@ -465,3 +465,12 @@
 - 시안 `docs/mockups/yuki_ref67.html`·`.png`, 그림 `docs/mockups/yuki/g67/`(H0 지금, H1, H2 × s 옆·q 비스듬히 뒤·b 뒤). 찍기: 59차 자세·표정, d 2.4 ty 0.95 yaw 90·135·180 → (90,180,630,900)
 - **결정·반영(2026-12-06 사용자 "더 완만하게")**: 2번 값(`SY=0.22 TAUT=0.5 INMAX=0.08`)으로 `yuki/draft/p34a.json`, `yuki/game/yuki_game.json`에 skirtround.py를 돌렸고, `yuki/skirt64.json`의 pos도 새 모양으로 바꿈(final.sh → skirtswap.py가 그대로 새 치마를 넣음. skirt64.json에 skirtround를 다시 돌리지 말 것). 게임용은 면이 성겨 비스듬히 볼 때 등 쪽에 옅은 골이 조금 보임. 적용 뒤 그림 `docs/mockups/yuki/g67/after.jpg`(위 사진용, 아래 게임용)
 - 고르면: `python3 yuki/skirtround.py p34a.json p34a.json`(또는 skirt64.json을 새 모양으로 다시 저장해 skirtswap이 쓰게) → 게임용도 같은 식으로. **아직 모델·skirt64.json은 그대로**
+
+## 69차 시안: 치마 엉덩이 더 많이 완만하게 (2026-12-06, 어려운 일 3 세션. 사용자가 아직 고르지 않음)
+
+- 사용자: 67차 2번 뒤 "더 많이 완만하게". 유키6의 68차(skirtround 세기만 올림)는 볼록함이 남거나 허리띠 밑에 모서리가 생김
+- 원인: skirtround는 고르기만 해서 볼록함 자체는 남는다. 또 치마는 살 밖에만 둘 수 있어(허리~엉덩이 위쪽에 몸 면이 남아 있음) 더 줄일 수 없었다
+- 새 도구 `yuki/skirtflat.py`(skirtround를 거친 모델에 씀): 뒤쪽 점마다 허리띠~밑단을 곧게 잇는 선을 기준으로, 그 선에서 볼록 나온 만큼을 K배로(1 그대로, 0 곧은 선). 줄인 치마 밖에 남는 몸 면은 지움(치마 속이라 안 보이는 면. 밑단에서 HEMKEEP 0.4 안쪽은 남김 — 0.1이면 들쭉날쭉한 밑단 틈으로 구멍이 보였다)
+- 후보: 1 많이 완만하게 `K=0.55`(몸 면 127개 지움) / 2 거의 곧게 `K=0.3`(158개) / 3 지금(67차 2번)
+- 시안 `docs/mockups/yuki_ref69.html`·`.png`, 그림 `docs/mockups/yuki/g69/`(J0 지금, J1, J2 × s·q·b). 찍기: 59차 자세, d 2.6 ty 0.72 yaw 90·150·180 → (150,200,570,800)
+- **아직 모델·skirt64.json은 67차 2번 그대로.** 고르면 사진용·게임용에 skirtflat을 돌리고 skirt64.json pos를 바꾼다. 몸 면을 지우는 단계는 final.sh에 없으므로(skirtswap 뒤에 skirtflat을 K=1로 돌리면 치마는 그대로 두고 몸 면만 지움) 그때 final.sh 끝에 넣을 것
