@@ -240,6 +240,14 @@
   }
  },
  {
+  "id": "hoodie_02",
+  "shape": "hoodie",
+  "name": "후드티(네이비)",
+  "tex": {
+   "hoodie": "hoodie_02.jpg"
+  }
+ },
+ {
   "id": "cocktail_01",
   "shape": "cocktail",
   "name": "칵테일 드레스(에메랄드)",

@@ -31,7 +31,7 @@ for vl in (0.788, 0.832):
 TU = float(os.environ.get('TU', 0.56))
 edge = TU + 0.02 * np.clip(0.3 - v, 0, 0.3) / 0.3
 d = u - edge
-tuck = (v > 0.02) & (v < 0.5)
+tuck = (v > 0.02) & (v < 0.5) & (os.environ.get('NOTUCK', '0') != '1')   # 끝자락을 모양으로 만들면(slip.py FLAP) 그림 선은 끔
 fadev = np.clip((0.5 - v) / 0.15, 0, 1)
 img *= (1 - (0.22 * np.exp(-(d / 0.0025) ** 2) + 0.10 * np.exp(-(np.clip(d, 0, None) / 0.012) ** 2) * (d > 0)) * tuck * fadev)[:, :, None]
 img *= (1 + 0.05 * np.exp(-(np.clip(-d, 0, None) / 0.01) ** 2) * (d < 0) * tuck * fadev)[:, :, None]   # 겹친 끝자락 가장자리 살짝 도톰

@@ -13,6 +13,7 @@ HEM = E('HEM', -2.0)          # 밑단 높이(무릎 -3.1, 사타구니 약 0.3)
 OFF = E('OFF', 0.05)          # 살에서 띄우는 거리(0.1m 단위 → 5mm)
 FLARE = E('FLARE', 0.09)      # 엉덩이 아래로 내려갈수록 퍼지는 정도(0.1 단위 높이당)
 COWL = E('COWL', 0.03)        # 앞 가운데 넥이 늘어지는 정도
+NAME_ = os.environ.get('NAME', 'slip')
 SXM = E('SXM', 2.2)   # 2026-12-06 새 몸: 손가락 살이 팔로 안 잡혀(벌린 기본 자세에서 손이 x 3~4) 몸통 단면·묶음에서 뺀다
 C, R = 56, 44                 # 둘레 칸, 세로 칸
 M = json.load(open(SRC)); B = Body(M)
@@ -85,6 +86,21 @@ for side in ((1, -1) if STRAPS else ()):
     pts = np.concatenate([path - wdir * W2, path + wdir * W2]); n0 = len(path)
     sp.append(pts); su.append(np.stack([np.r_[t, t] * 0.4 + (0.05 if side > 0 else 0.55), np.r_[np.full(n0, 0.92), np.full(n0, 0.98)]], 1))
     for j in range(n0 - 1): sf += [[base + j, base + n0 + j, base + j + 1], [base + j + 1, base + n0 + j, base + n0 + j + 1]]
+if NAME_ == 'towel' and E('FLAP', 1) > 0:   # 2026-12-06 수건 끝자락: 가슴 앞(u TU)에서 앞 가운데 쪽으로 겹쳐 끼운 삼각 자락(살짝 떠 있는 겹)
+    TU = E('TU', 0.56); ce = TU * C; wc = E('FLW', 0.11) * C; kr = int(np.searchsorted(V[:, 0], E('FLV', 0.30))); nm = 8
+    ring = lambda r, f: (lambda i0, t: X[r, i0 % C] * (1 - t) + X[r, (i0 + 1) % C] * t)(int(np.floor(f)), f - np.floor(f))
+    base = len(pos) + sum(len(p) for p in sp); pts, uvs = [], []
+    for r in range(kr + 1):
+        wl = wc * (1 - r / max(kr, 1)) ** 0.8 + 0.3
+        for j in range(nm + 1):
+            fe = ce + E('FLD', 0.05) * C * r / max(kr, 1)   # 겹친 가장자리: 아래로 갈수록 옆으로 비스듬히
+            f = fe - wl * (1 - j / nm); q = ring(r, f); thf = np.pi + 2 * np.pi * f / C
+            q = q + np.array([np.sin(thf), 0, np.cos(thf)]) * E('FLO', 0.06) * (1 - 0.6 * r / max(kr, 1)) * (0.4 + 0.6 * j / nm) + np.array([0, E('FLY', 0.05) * (r == 0), 0])
+            pts.append(q); uvs.append([f / C, V[r, 0]])
+    sp.append(np.array(pts)); su.append(np.array(uvs))
+    for r in range(kr):
+        for j in range(nm):
+            a0 = base + r * (nm + 1) + j; sf += [[a0, a0 + nm + 1, a0 + 1], [a0 + 1, a0 + nm + 1, a0 + nm + 2]]
 if sp: pos = np.concatenate([pos] + sp); uv = np.concatenate([uv] + su); F = np.concatenate([F, np.array(sf)])
 
 # 4) 뼈 묶음: 가까운 몸통 살을 따른다. 사타구니 아래 치마는 골반에 더 묶어 두 다리 사이에서 찢어지지 않게
@@ -115,7 +131,7 @@ if os.environ.get("DBG"):
     s_ = (B.P[:, 1] > -1.8) & (B.P[:, 1] < -1) & ~B.isarm; print("dbg n", s_.sum(), "inside", inside[s_].sum(), "rb-rg", np.round(np.percentile((rb - rg)[s_], [10, 50, 90]), 2))
 hid = hide_faces(B, pos, F, inside=inside, margin_ring=False)   # 몸 면이 커서(줄인 모델) 한 줄 남기면 허벅지가 통째로 남는다
 print('dress verts', len(pos), 'tris', len(F), 'hidden body faces', len(hid))
-NAME = os.environ.get('NAME', 'slip')   # 2026-12-06 수건 옷(towel)도 이 모양으로: NAME=towel이면 천이 두툼하고 광택 없이, 신발(slippers)을 뺌(맨발)
+NAME = NAME_   # 2026-12-06 수건 옷(towel)도 이 모양으로: NAME=towel이면 천이 두툼하고 광택 없이, 신발(slippers)을 뺌(맨발)
 mat = {'double': True, 'rough': 0.42, 'sheen': 1} if NAME == 'slip' else {'double': True, 'rough': 0.95}
 mesh = mesh_json(NAME, pos, uv, F, W, B.NB, NAME + '_01.jpg', mat, nsmooth=int(E('NSM', 6)))
 out = {'shape': NAME, 'meshes': [mesh], 'hide': runs(hid)}
