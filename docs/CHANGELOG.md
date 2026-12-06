@@ -453,3 +453,4 @@
 - (0.211) 2026-12-06 카지노 1인칭 블랙잭: 손님 이름표를 딜러 카드와 Kay 카드 사이로 내려 딜러 카드가 많아도 안 겹치게
 - K 가슴 바꿈 반영: room1009/outfits/base.json(새 가슴 + 출렁임 뼈 breast_l·r)과 옷 9모양(65벌) 함께 옮김(bust_outfit_move.py)
 - 게임 속 K 새 가슴 시안 1(docs/mockups/kay_game_bust_try1.jpg, 티만 바뀜 — 게임 몸은 티 아래 살이 없음), 도구 bust_game_move.py. 승인 전
+- 게임 속 K 새 가슴 넣음(chars/kay/hero_game.json: 티 모양 + breast_l·r 뼈 53→55, 티 44점에 가중치, 사용자 선택 2번 = 출렁임도). 출렁임 코드는 Fable 세션. 운전석·걷는 K 1.1배 시안 docs/mockups/kay_drive_scale_try1.jpg(승인 전)
