@@ -184,7 +184,7 @@ body.fp #bHands{top:38%}
 <script src="../lib/three.min.js"></script>
 <script src="../lib/GLTFLoader.js"></script>
 <script src="meshopt_decoder.js"></script>
-<script src="sound.js?v=1"></script>
+<script src="sound.js?v=2"></script>
 <script>
 'use strict';
 // ---------- chips (saved in this browser) ----------
@@ -436,7 +436,7 @@ $('resume').onclick=()=>{paused=false;$('menu').style.display='none'};
 // ---------- sound: lounge music + quiet crowd murmur (casino/sound.js), starts on the first tap ----------
 let AC=null,SND=null,soundOn=localStorage.getItem('ca-casino-sound')!=='off';
 function soundUI(){$('sndBtn').textContent='SOUND: '+(soundOn?'ON':'OFF')}soundUI();
-function soundStart(){if(!soundOn||SND||!window.CasinoSound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();SND=CasinoSound(AC,AC.destination,{style:'lounge',music:.5,crowd:.25});SND.start()}catch(e){}}
+function soundStart(){if(!soundOn||SND||!window.CasinoSound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();SND=CasinoSound(AC,AC.destination,{style:'lounge',music:.5,crowd:.12,voices:3,pause:[10,30],phrase:[.8,2.5],firstWait:15}/* chatter only now and then, quiet (2026-12-06 user request) */);SND.start()}catch(e){}}
 function soundStop(){if(SND){SND.stop();SND=null}}
 addEventListener('pointerdown',soundStart);addEventListener('keydown',soundStart);
 $('sndBtn').onclick=e=>{e.stopPropagation();soundOn=!soundOn;localStorage.setItem('ca-casino-sound',soundOn?'on':'off');soundUI();if(soundOn)soundStart();else soundStop()};
