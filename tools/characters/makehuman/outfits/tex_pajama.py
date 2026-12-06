@@ -14,7 +14,7 @@ img = base[None, None, :] * (1 + 0.07 * f)[:, :, None]
 def band(m): global img; img = np.where(m[:, :, None], pip, img)
 if int(__import__('os').environ.get('BN', 0)) > 0:   # 단추 푼 잠옷: V 끝 아래 위를 향한 천이 빛을 받아 하얗게 떠 보여 그 자리(가운데 줄 v<0.31)만 어둡게
     dk = np.exp(-(np.abs(u - 0.5) / 0.03) ** 2) * np.clip((0.31 - v) / 0.1, 0, 1) * (v > 0.02)
-    img = img * (1 - float(__import__('os').environ.get('VDK', 0.3)) * dk)[:, :, None]
+    img = img * (1 - float(__import__('os').environ.get('VDK', 0)) * dk)[:, :, None]
 w = 0.006
 BN = int(__import__('os').environ.get('BN', 0))   # 2026-12-06 단추 푼 잠옷: 남은 단추 수(0이면 예전 5개 자리)
 band((v >= 0.02) & (v < 0.02 + w) & ((BN == 0) | (np.abs(u - 0.5) > 0.05)))   # 윗도리 V·목 둘레(단추 푼 잠옷은 V 끝 가운데 빼기: 늘어나 흰 조각이 됨)
