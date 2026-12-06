@@ -75,7 +75,7 @@ CX.init=X=>{const THREE=X.THREE,g=new THREE.Group();
    for(let i=0;i<14;i++){const px=r()*256,py=r()*256,rr=10+r()*30,gr=cx.createRadialGradient(px,py,2,px,py,rr);gr.addColorStop(0,'rgba(120,70,40,.38)');gr.addColorStop(1,'rgba(120,70,40,0)');cx.fillStyle=gr;cx.fillRect(px-rr,py-rr,rr*2,rr*2)}
    for(let i=0;i<5000;i++){cx.fillStyle=r()<.5?'rgba(20,50,10,.2)':'rgba(140,180,90,.08)';cx.fillRect(r()*256,r()*256,1.2,1+r()*2.5)}
    const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(w/40,d/40);t.anisotropy=X.aniso;
-   const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d).rotateX(-Math.PI/2),new THREE.MeshLambertMaterial({map:t,polygonOffset:true,polygonOffsetFactor:2,polygonOffsetUnits:4}));m.position.set((B[0]+B[2])/2,0,(B[1]+B[3])/2);m.renderOrder=0;g.add(m)}   // 엔진 바닥(높이 0)과 같은 높이, 깊이를 살짝 뒤로 밀어 차도·보도가 위에 그려지게
+   const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d).rotateX(-Math.PI/2),new THREE.MeshLambertMaterial({map:t}));m.position.set((B[0]+B[2])/2,-.03,(B[1]+B[3])/2);g.add(m)}   // 엔진 바닥(0)과 밑판(-0.08) 사이. polygonOffset은 쓰지 않는다(비스듬히 보면 깊이가 8cm보다 더 밀려 밑판 뒤로 숨어 보랏빛이 됐음, 2026-12-06 어려운 일 4)
   const town=new THREE.Mesh(new THREE.CircleGeometry(TOWN_R,48).rotateX(-Math.PI/2),new THREE.MeshLambertMaterial({color:0xb9a582}));town.position.set(TOWN[0],.012,TOWN[1]);town.receiveShadow=false;g.add(town);
   const sand=new THREE.MeshLambertMaterial({color:0xb89e6a});
   for(const f of ((M0.nat||{}).beach||[])){const P=[];for(let i=0;i+1<f.length;i+=2)P.push(new THREE.Vector2(f[i]/10,-f[i+1]/10));if(P.length<3)continue;
