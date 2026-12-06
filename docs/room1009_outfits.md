@@ -160,3 +160,9 @@
   - 복싱 영상: 12월 4일 도구(HANDOFF_KAY 16~30줄)로 새로 만들 것. "K 복싱 영상 재제작" 세션이 따로 열렸었음(상태는 그 세션 확인)
   - 사진 찍는 법: view.html에 `window.__A={setPose,BB,g2,r,sc,cam,qa,X,Y,Z,pel0,T,hand}`를 마지막 render 앞에 넣은 view_anim.html을 한 번만 열고 `__A.setPose(P)`·`__A.cam`·`__A.g2.rotation.y`를 바꿔 가며 `__A.r.render` → 한 장 0.3초. 흰 방은 `sc.background`와 MeshBasicMaterial 판(바닥 0xd2d2cf, 벽 0xeeeeec/0xe0e0dd), 빛은 더하지 않음(더하면 하얗게 날아감). 쪼그려 앉기 손은 무릎 위 팔 값 raise -10 fwd 50 elbow 54 twist -20. 손가락 뼈만 접으면 주먹이 안 됨
   - 영상을 보낼 때는 소리를 넣거나 못 넣는 까닭을 먼저 말할 것(CLAUDE.md, 이 세션은 두 번 어김)
+- **게임 운전석 K 옷 랜덤(2026-12-06 K 의상 9, 사용자 선택)** — 잠옷·수건 빼고, 앉은 시안에서 슬립·가운은 치마가 허벅지에 뚫려 빼고 5벌(티+반바지, 오프숄더 니트, 후드 원피스, 칵테일, 지퍼 니트+와이드)
+  - 게임 몸(chars/kay/hero_game.json)은 Room1009 몸에서 점을 골라 낸 것(3,718점 중 3,482점이 같은 자리·같은 uv, 뼈 같음 + Room1009에만 lowertwist 6개)이고 **티 밑 몸통 살이 없다**. 그래서 옷 자리는 옮기지 않고, 옷이 가리지 않는데 게임 몸에 없는 살(어깨·가슴 위·허벅지 위)을 Room1009 몸에서 잘라 옷 파일 안 'skin' 조각(그림 ../body.jpg)으로 같이 넣음. 게임 몸 겉면까지 옷을 옮기는 방식(MOVE=1)은 가슴이 상자처럼 돼서 버림
+  - 만드는 법: `python3 tools/characters/makehuman/outfits/game_outfit.py room1009/outfits/base.json chars/kay/hero_game.json room1009/outfits/옷.json chars/kay/outfits/옷.json 3500`(옷 점 3,500 넘으면 줄임). 결과 chars/kay/outfits/{offknit,hoodie,cocktail,knitwide}.json(각 0.7~0.8MB, 삼각형 1.2~1.35만 = 옷 + 살 조각) + 색 그림 29장 + list.json(30개, tee는 hero_game.json 안 옷)
+  - 파일 모양: Room1009 옷과 같음(meshes, hide). hide = 게임 몸 body 삼각형 [시작,개수] 줄. skinIndex는 hero_game.json 뼈 순서. 'n' 없음(computeVertexNormals). double:true인 옷은 DoubleSide
+  - 게임에 넣을 것(index.html, 이 브랜치에서는 안 고침): 운전석 케이(kaySeat)만 옷 고르기 → tee가 아니면 tee·shorts 메시 빼고, body 삼각형 index에서 hide 줄 빼고(걷는 케이와 geometry를 같이 쓰니 운전석용 body geometry를 따로), 옷·skin 메시를 같은 skeleton에 붙임. 운전석 K 삼각형이 약 0.7만 → 약 1.9만으로 늘어나니 휴대폰 확인 필요
+  - 남은 흠: 앉으면 와이드 팬츠 엉덩이 뒤에 작은 자국(바지끼리 겹침, 가중치 고르게·몸 가림 2번 해도 남음, 등받이에 가려 안 보일 것), 칵테일 치마 옆선 작은 턱
