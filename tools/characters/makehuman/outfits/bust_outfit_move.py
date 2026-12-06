@@ -70,7 +70,8 @@ for m in O['meshes']:
     G2=G+dG
     mv=np.linalg.norm(dG,axis=1)>1e-4
     tr1=cKDTree(P1)
-    for it in range(3):
+    push=np.zeros(len(G),bool)
+    for it in range(3 if E('PUSH',1)>0 else 0):   # PUSH=0: 밀어내기 끔(영상용 몸은 티 속에 살이 없어 필요 없고 주름만 생김)
         _,jn=tr1.query(G2); off=((G2-P1[jn])*N1[jn]).sum(1)
         want=np.maximum(np.minimum(off0,0.08),CL)
         push=mv&(off<want)&(np.linalg.norm(G2-P1[jn],axis=1)<0.5)
