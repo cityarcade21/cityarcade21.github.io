@@ -1,0 +1,41 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>파비콘 시안</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<style>
+:root{--hot:#ff4fa3;--pur:#3a1c6e;--cyan:#3ff0ff;--amber:#ffc34d;--bg:#07061a}
+*{box-sizing:border-box}body{margin:0;background:#14121c;color:#eee;font:14px/1.55 'IBM Plex Sans KR',sans-serif;width:390px;padding:18px 16px 30px}
+h1{font:700 20px 'IBM Plex Sans KR';margin:0 0 2px}.lead{color:#aaa;margin:0 0 14px;font-size:13px}
+.opt{background:#1e1b29;border:1px solid #2e2a3d;border-radius:16px;padding:14px;margin-bottom:16px}
+.opt h2{margin:0 0 10px;font:700 16px 'IBM Plex Sans KR'}.opt h2 b{display:inline-block;background:var(--hot);color:#fff;border-radius:6px;padding:0 8px;margin-right:6px}
+.sizes{display:flex;align-items:flex-end;gap:14px}.sz{text-align:center;font-size:10px;color:#999}
+.ic{position:relative;width:180px;height:180px;border-radius:40px;background:var(--bg);overflow:hidden;display:grid;place-items:center;transform-origin:0 0}
+.w{display:inline-block;overflow:hidden;border-radius:4px}
+.tab{margin-top:12px;background:#2b2838;border-radius:10px 10px 0 0;padding:7px 10px;display:flex;align-items:center;gap:8px;width:220px;font-size:12px;color:#ddd}
+.home{margin-top:10px;display:flex;gap:16px;justify-content:center;background:linear-gradient(160deg,#3b5b9a,#7a4f8f);border-radius:14px;padding:14px 0}
+.app{text-align:center;font-size:10px;color:#fff;width:60px}.app .w{border-radius:13px}.dummy{width:56px;height:56px;border-radius:13px;background:rgba(255,255,255,.35)}
+.note{font-size:12.5px;color:#bbb;margin:10px 0 0}.note b{color:#9dffc8}.note i{color:#ff9db8;font-style:normal}
+/* 글자 */
+.t{font-family:Bungee;color:#fff;line-height:.9;text-align:center}
+.A .t{font-size:92px;letter-spacing:-4px;text-shadow:6px 6px 0 var(--hot),11px 11px 0 var(--pur);margin:-12px 0 0 -12px}
+.B .t{font-size:38px;text-shadow:3px 3px 0 var(--hot),6px 6px 0 var(--pur);margin:-6px 0 0 -6px}
+.C .t{font-size:150px;text-shadow:8px 8px 0 var(--hot),15px 15px 0 var(--pur);margin:-10px 0 0 -16px}
+.D .ic{background:var(--bg)}.D .fr{position:absolute;inset:18px;border:7px solid var(--cyan);border-radius:28px;box-shadow:0 0 18px rgba(63,240,255,.6),inset 0 0 14px rgba(63,240,255,.4)}
+.D .t{font-size:78px;letter-spacing:-3px;color:var(--amber);text-shadow:5px 5px 0 var(--hot);margin:-4px 0 0 -4px}
+</style></head><body>
+<h1>파비콘 시안 · 첫 화면 로고 모양</h1><p class="lead">홈 화면 아이콘(180) · 크게(64) · 탭(32) · 아주 작게(16) 실제 크기로 비교</p>
+<div id="L"></div>
+<script>
+const O=[
+ ['A','CA 두 글자','<div class="t">CA</div>','<b>추천.</b> 첫 화면 로고와 같은 글꼴·분홍·보라 그림자. 16px에서도 두 글자가 읽힘.','두 글자라 “CITY ARCADE”가 바로 떠오르진 않음.'],
+ ['B','CITY ARCADE 두 줄','<div class="t">CITY<br>ARCADE</div>','로고 그대로. 홈 화면 아이콘으로는 가장 알아보기 쉬움.','<i>탭(16·32px)에서는 글자가 뭉개져 안 읽힘.</i>'],
+ ['C','C 한 글자','<div class="t">C</div>','가장 굵고 단순해서 작은 크기에서 제일 또렷함.','C만으로는 무슨 게임인지 알기 어려움.'],
+ ['D','네온 테두리 CA','<div class="fr"></div><div class="t">CA</div>','TAP TO START 버튼처럼 하늘색 네온 테두리 + 노란 글자. 오락실 느낌이 강함.','작게 보면 테두리 때문에 글자가 더 작아짐.'],
+];
+const S=[180,64,32,16];
+L.innerHTML=O.map(([k,n,inner,good,bad])=>{
+ const ic=s=>`<span class="w" style="width:${s}px;height:${s}px;border-radius:${s*.22}px"><div class="ic" style="transform:scale(${s/180})">${inner}</div></span>`;
+ return `<div class="opt ${k}"><h2><b>${k}</b>${n}</h2>
+ <div class="sizes">${S.map(s=>`<div class="sz">${ic(s)}<div>${s}</div></div>`).join('')}</div>
+ <div class="tab">${ic(16)}<span>City Arcade</span><span style="margin-left:auto;color:#888">✕</span></div>
+ <div class="home"><div class="app"><div class="dummy"></div>지도</div><div class="app">${ic(56)}<div>City Arcade</div></div><div class="app"><div class="dummy"></div>사진</div></div>
+ <p class="note">+ ${good}<br>− ${bad}</p></div>`}).join('');
+</script></body></html>
