@@ -450,7 +450,7 @@ function stepTalk(dt){bubCool-=dt;const el=$('npcBub');
  for(const g of all){const d=g.fig.position.distanceTo(kay.position);if(d<3.2){bubG=g;bubTime=2.8;bubCool=7+Math.random()*5;el.textContent=pick(LOBBY_LINES);break}}}
 
 table(-5,-15,'BACCARAT',true,['Police_Male_06','m']);// young man dealer (2026-12-04 user choice, docs/mockups/casino_bac_dealer3.png #3)
-table(5,-15,"HOLD'EM",true,null,HOLD_A);// same dealer outfit as blackjack (no separate pick yet)
+table(5,-15,"HOLD'EM",true,['Female_Adult_07_dealer','f'],HOLD_A);// young woman, wine vest + white shirt (2026-12-06 user choice #9, docs/mockups/casino_holdem_dealer_all.jpg)
 // colors above were picked by eye in sRGB: convert once so the room looks the same with sRGB output
 {const seen=new Set();scene.traverse(n=>{const ms=n.material?[].concat(n.material):[];ms.forEach(m=>{if(seen.has(m))return;seen.add(m);
  if(m.color)m.color.convertSRGBToLinear();if(m.emissive)m.emissive.convertSRGBToLinear();if(m.map)m.map.encoding=THREE.sRGBEncoding})});

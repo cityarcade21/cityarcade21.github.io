@@ -495,3 +495,4 @@
 - (0.234) 2026-12-07 운전석 새 옷(목폴라·장교 군복) 앉은 시안 1 docs/mockups/kay_seat_newfits_try1.jpg, 사진 도구 tools/tests/kay_seat_shot.js
 - (0.234) 2026-12-07 게임 K 옷에 목폴라 4색·장교 군복 2색 추가(운전석·걷는 K, list.json 30개 6모양, knitwide 삭제 반영)
 - 2026-12-06 카지노 K 옷: 티+반바지·목폴라·칵테일 드레스·장교 군복 중 무작위(색도 무작위), ?fit=<id>로 고정
+- 2026-12-06 홀덤 딜러: Rocketbox Female_Adult_07(젊은 여성), 와인 조끼+흰 셔츠(사용자 선택 9·2, casino/models/Female_Adult_07_dealer.glb 0.8MB, 도구 tools/casino/dealer07.py)
