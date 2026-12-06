@@ -57,10 +57,10 @@ if E('ENV', 0) > 0:   # 2026-12-06 수건(사용자: 위에서 아래로 완전�
         hang = np.maximum.accumulate(RR[m, c][::-1])[::-1]   # 위에서 걸려 곧게 늘어진 천: 위쪽에서 가장 나온 곳 아래로는 세로로 떨어짐
         kb = 1 - (1 - E('BK', 1)) * np.clip(-np.cos(th[c]), 0, 1) ** E('BKP', 1.0)   # 등 쪽은 BK만큼만 비스듬한 직선 쪽으로(0이면 등은 세로로 떨어지다 엉덩이만 나옴)
         if E('HANG', 0) > 0: line = hang + kb * (np.maximum(line, hang) - hang)
-        RR[m, c] += ev * (line - RR[m, c])
+        RR[m, c] += ev * (1 - E('BACKFIT', 0) * np.clip(-np.cos(th[c]), 0, 1) ** E('BACKFITP', 0.6)) * (line - RR[m, c])   # BACKFIT: 등 쪽은 곧게 펴지 않고 몸을 따라 붙임(엉덩이가 더 나와 보임)
     vt = E('VERT', 0)   # 옆선을 세로로(원통): 옆 열일수록 그 열의 가장 큰 반지름 쪽으로
     if vt > 0:
-        wv = vt * np.abs(np.sin(th)) ** E('VERTP', 1.0)
+        wv = vt * np.abs(np.sin(th)) ** E('VERTP', 1.0) * (1 - E('BACKFIT', 0) * (np.cos(th) < 0) * np.clip(-np.cos(th), 0, 1) ** 0.5)
         RR[m] += wv[None, :] * (RR[m].max(0)[None, :] - RR[m])
 # 2) 윗선: 앞 가운데 살짝 처짐(카울), 끈 자리 높게, 옆구리 낮게, 등 더 낮게
 phi = np.abs((th - np.pi) % (2 * np.pi) - np.pi)    # 앞에서 잰 각: 0=앞 가운데, π=등 가운데
@@ -83,6 +83,7 @@ dv = np.exp(-((Y - ytop[None, :]) / 0.45) ** 2)
 X[:, :, 2] += COWL * fw[None, :] * dv
 X[:, :, 1] -= COWL * 0.4 * fw[None, :] * dv
 U = np.tile(np.arange(C) / C, (R, 1)); V = 0.02 + 0.86 * s[:, None] * np.ones((1, C))
+if os.environ.get('DUMP'): np.save(os.environ['DUMP'], X)   # 자세 맞추기용: 천 격자(줄×칸×3)
 pos, uv, F = grid_mesh(X, U, V)
 
 # 3) 어깨끈: 앞 끈 자리 → 어깨 위 → 등 끈 자리. 몸에서 OFF+ 띄운 띠
