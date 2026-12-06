@@ -15,7 +15,7 @@ const [,,OUT,BASE='http://127.0.0.1:8802/',KAY='1',HOUR='14',CITY='seoul',EX='']
  if(process.env.CLOSE){   // 가까이 찍기: 차 기준 자리에 따로 둔 카메라로 그린다(앞 비스듬·옆·뒤 비스듬·위)
   await p.evaluate(()=>{const o=__R.render.bind(__R);__R.render=(s,c)=>o(s,window.__cam||c);window.__setCam=(a,b)=>{if(!a){window.__cam=null;return}const T=THREE,c=window.__cam||(window.__cam=new T.PerspectiveCamera(34,390/844,.05,3000));
     const m=__player.mesh;m.updateWorldMatrix(true,true);c.position.copy(m.localToWorld(new T.Vector3(...a)));c.lookAt(m.localToWorld(new T.Vector3(...b)));c.updateMatrixWorld()}});
-  const V={front:[[2.2,1.9,2.6],[.42,1.15,-.3]],side:[[3.6,1.3,-.2],[.42,1.1,-.2]],rear:[[1.9,2.0,-3.0],[.42,1.15,-.2]],top:[[.9,3.4,-1.6],[.42,1.0,-.2]]};
+  const V={front:[[2.2,1.9,2.6],[.42,1.15,-.3]],side:[[3.6,1.3,-.2],[.42,1.1,-.2]],rear:[[1.9,2.0,-3.0],[.42,1.15,-.2]],top:[[.9,3.4,-1.6],[.42,1.0,-.2]],low:[[2.6,.35,1.6],[.42,.5,.2]],under:[[.42,-1.2,.3],[.42,.6,.1]]};
   for(const st of ['','A']){if(st)await p.keyboard.down('KeyA');for(const k in V){await p.evaluate(v=>window.__setCam(v[0],v[1]),V[k]);await p.waitForTimeout(250);await p.screenshot({path:`${OUT}_c_${k}${st}.png`,clip:{x:0,y:200,width:390,height:440}})}if(st)await p.keyboard.up('KeyA')}
   await p.evaluate(()=>window.__setCam(null))}
  await p.keyboard.down('KeyW');await p.waitForTimeout(1800);await p.screenshot({path:`${OUT}_1_go.png`});
