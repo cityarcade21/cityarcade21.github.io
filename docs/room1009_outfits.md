@@ -192,3 +192,10 @@
   - 셔츠 `NAME=offsh` + 정장 시안 5 셔츠 조절값, `tex_shirt.py offsh_base.jpg '#b3a679'` → `tex_bake3d.py ... officer_shirt`(넥타이 TIE·TW0·TW1·KY0·KY1)
   - 바지 `NAME=offpt NK=crop TOPHEM=4.2 SLEND=0.5 SKINNY=1 POFF=0.07 LOOSE=0.2 WAIST=3.0 PUSH=0 knitwide.py`(POFF 0.12면 재킷을 뚫음), 그림 `tex_knitwide.py offpt_01.jpg '#55603a' '#55603a'`
   - 흠: 합친 파일 2.5MB(바지 파일에 안 보이는 니트 윗옷이 들어 있음 → 바지만 내는 조절값 필요), 바지 앞 세로 이음선, 셔츠가 살색처럼 보임, 모자 없음
+- **K 의상 10 끝(2026-12-06) → 다음 세션 "K 의상 11"용 요약**
+  - 브랜치 ccr-e6c2463d-y5swg0(K 의상 9 브랜치 claude/kay-outfits-9-4btg8r를 합침). 위 "K 의상 10" 줄들에 명령·조절값이 다 있음
+  - ① 크롭티: 사용자 승인(시안 2), 포장(room1009/outfits + list.json) 아직 안 함. 1.27MB라 줄여야 함
+  - ② 정장: 시안 5(kay_outfit_suit_try5.jpg) 보냄, 승인 여부는 사용자가 아직 안 고름(알아서 승인 처리하지 말 것)
+  - ③ 남자 장교 군복: 시안 1(kay_outfit_officer_try1.jpg)에 사용자 요청 = **"어깨는 각지고 전체적으로 몸에 딱 붙게"** → 다음 할 일. 각진 어깨는 shirt.py PAD를 키우거나(0.2→0.3~0.35) 어깨 끝을 더 평평하게, 몸에 붙게는 재킷 OFF 0.16→0.06~0.08·SLO 0.07→0.03, 바지 LOOSE 0.2→0·POFF 0.04(재킷을 뚫는지 꼭 확인, 셔츠 OFF도 재킷보다 작게). 남은 흠: 2.5MB(바지만 내는 조절값 필요), 바지 앞 세로 이음선, 셔츠 살색처럼 보임, 모자 없음
+  - 시안 규칙: 한 장에 위 몸통·앞·옆·뒤 4장 붙여 1장(배율 2 → 1560×744로 줄임), docs/mockups/에 저장해서 보냄. 찍기 스크립트는 스크래치에 shot.js(playwright, view.html?w=390&h=744&t=2&base=base.json&outfit=X.json&cam=room|full|side|back, 가까이는 cam=back3&ry=-12&cd=1.3&cy=1.5&ly=1.42)
+  - 작업 준비: 스크래치 ws에 `cp -r room1009/outfits/. ws/`, view.html 복사, three.min.js는 복사가 막혀 있어 `ln -s`로, `pip install scipy`, ws에서 http.server 8822(끝나면 끌 것)
