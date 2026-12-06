@@ -21,7 +21,7 @@ VW = E('VW', 0); VPOW = E('VPOW', 1.0); COLLAR = E('COLLAR', 1)
 if VW > 0:   # 2026-12-06 단추 푼 시안: 앞 각도 VW에서 목 높이에 닿는 V(어깨 쪽이 벌어지지 않게), 깃 없이 테두리 선만
     VFL = E('VFL', 0.12)   # V 끝 평평한 폭(가운데 한 줄만 뾰족하면 가는 면이 하얗게 번쩍임)
     ytop = lambda p: min(NECK, YV + (NECK - YV) * np.clip((np.sin(min(p, np.pi / 2)) / np.sin(VW) - VFL) / (1 - VFL), 0, 1) ** VPOW)
-T = torso_tube(B, ytop, TOPHEM, OFF, FLARE=0.0, C=64, R=34, top=NECK + 0.1, hem_ease=0.12, hang_from=4.0, hang=0.985,
+T = torso_tube(B, ytop, TOPHEM, OFF, FLARE=0.0, C=int(E('TC', 64)), R=34, top=NECK + 0.1, hem_ease=0.12, hang_from=4.0, hang=0.985,
                sec=shoulder_section(B, 1.6), top_smooth=(4.9, 40))
 X = T['X']; R_, C_ = X.shape[:2]; th, phi = T['th'], T['phi']
 SPL = E('SPL', 0); SPY = E('SPY', 3.6)   # 2026-12-06 열린 앞판이 아래로 갈수록 더 벌어지게: 밑단에서 SPL 라디안만큼 옆으로 밀고, SPY 높이부터 시작
