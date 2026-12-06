@@ -1,0 +1,38 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#0b0814;font-family:system-ui,sans-serif;color:#eee;padding:20px;display:flex;gap:24px}
+.col{display:flex;flex-direction:column;align-items:center;gap:10px}.cap{font:800 22px system-ui;color:#ffd23f}.sub{font:14px system-ui;color:#cfc6e0;width:390px;text-align:center;line-height:1.45}
+.ph{width:390px;height:844px;position:relative;overflow:hidden;border-radius:28px;border:2px solid #3a2f55;background:#4b3f66;
+ background-image:linear-gradient(90deg,transparent 0 44%,#26222f 44% 56%,transparent 56%),linear-gradient(0deg,transparent 0 44%,#26222f 44% 56%,transparent 56%);background-size:70px 100%,100% 64px}
+.bt{position:absolute;top:12px;background:#1c1630cc;border:1px solid #fff3;border-radius:20px;padding:9px 14px;font:800 13px system-ui}
+.alt{position:absolute;right:16px;top:60px;font:800 12px system-ui;color:#cfc6e0}
+.joy{position:absolute;left:24px;bottom:28px;width:120px;height:120px;border-radius:50%;border:2px solid #fff5;background:#fff1}
+.ud{position:absolute;right:24px;width:56px;height:56px;border-radius:50%;background:#1c1630cc;border:1px solid #fff4;display:flex;align-items:center;justify-content:center;font:900 20px system-ui}
+.mm{position:absolute;background:#120d1f;border:2px solid #c03a8f;border-radius:12px;overflow:hidden;
+ background-image:linear-gradient(90deg,transparent 0 40%,#3a3354 40% 60%,transparent 60%),linear-gradient(0deg,transparent 0 40%,#3a3354 40% 60%,transparent 60%);background-size:22px 100%,100% 20px}
+.mm .nv{position:absolute;height:5px;background:#3ff0ff;border-radius:3px}
+.bird{position:absolute;width:0;height:0;border:9px solid transparent;border-bottom:16px solid #ffd23f;transform:translate(-50%,-70%)}
+.cone{position:absolute;width:0;height:0;border-left:40px solid transparent;border-right:40px solid transparent;border-bottom:60px solid #ffd23f33;transform:translate(-50%,-100%)}
+.car{position:absolute;width:12px;height:12px;border-radius:50%;background:#29d6ff;box-shadow:0 0 8px #29d6ff;transform:translate(-50%,-50%)}
+.zm{position:absolute;display:flex;gap:4px}.zm div{background:#1c1630;border:1px solid #fff3;border-radius:6px;padding:5px 8px;font:800 11px system-ui}.zm .on{background:#3ff0ff;color:#111}
+.lg{position:absolute;font:700 11px system-ui;color:#fff;background:#0009;padding:3px 6px;border-radius:6px}
+</style></head><body>
+<div class="col"><div class="cap">A · 왼쪽 위 (운전 때와 같은 자리)</div><div class="ph">
+<div class="bt" style="left:12px">✕ BACK TO CAR</div><div class="bt" style="right:12px;background:#ffd23f;color:#111">BIRD</div><div class="alt">ALT 120 m</div>
+<div class="mm" style="left:12px;top:62px;width:152px;height:152px"><div class="nv" style="left:40px;top:110px;width:70px"></div><div class="cone" style="left:76px;top:76px"></div><div class="bird" style="left:76px;top:76px"></div><div class="car" style="left:120px;top:128px"></div></div>
+<div class="zm" style="left:12px;top:222px"><div>300m</div><div class="on">1km</div><div>ALL</div></div>
+<div class="joy"></div><div class="ud" style="bottom:94px">▲</div><div class="ud" style="bottom:28px">▼</div></div>
+<div class="sub">운전 화면과 같은 자리·크기 · 새가 가운데, 보는 방향이 위<br>노란 화살표 = 새(보는 쪽 부채꼴), 하늘색 점 = 내 차<br>배율 300m·1km·ALL 그대로</div></div>
+
+<div class="col"><div class="cap">B · 아래 가운데 크게</div><div class="ph">
+<div class="bt" style="left:12px">✕ BACK TO CAR</div><div class="bt" style="right:12px;background:#ffd23f;color:#111">BIRD</div><div class="alt">ALT 120 m</div>
+<div class="mm" style="left:155px;bottom:28px;width:110px;height:120px;border-radius:12px;display:none"></div>
+<div class="mm" style="left:110px;top:560px;width:170px;height:170px"><div class="cone" style="left:85px;top:85px"></div><div class="bird" style="left:85px;top:85px"></div><div class="car" style="left:40px;top:140px"></div></div>
+<div class="joy"></div><div class="ud" style="bottom:94px">▲</div><div class="ud" style="bottom:28px">▼</div></div>
+<div class="sub">조이스틱과 ▲▼ 사이 위쪽에 크게 · 손가락 근처라 보기 쉬움<br>대신 도시 아래쪽을 조금 가림 · 배율 버튼 없음(1km 고정)</div></div>
+
+<div class="col"><div class="cap">C · 왼쪽 위, 전체 지도(북쪽 위)</div><div class="ph">
+<div class="bt" style="left:12px">✕ BACK TO CAR</div><div class="bt" style="right:12px;background:#ffd23f;color:#111">BIRD</div><div class="alt">ALT 120 m</div>
+<div class="mm" style="left:12px;top:62px;width:180px;height:180px;background-size:12px 100%,100% 11px"><div class="cone" style="left:110px;top:70px;transform:translate(-50%,-100%) rotate(30deg);transform-origin:50% 100%"></div><div class="bird" style="left:110px;top:70px;transform:translate(-50%,-70%) rotate(30deg)"></div><div class="car" style="left:60px;top:140px"></div><div class="lg" style="left:6px;top:6px">N ↑</div></div>
+<div class="joy"></div><div class="ud" style="bottom:94px">▲</div><div class="ud" style="bottom:28px">▼</div></div>
+<div class="sub">도시 전체가 한눈에, 북쪽이 늘 위 · 새 화살표가 돌아감<br>지금 도시 어디쯤 날고 있는지 알기 쉬움<br>대신 가까운 길은 작게 보임</div></div>
+</body></html>
