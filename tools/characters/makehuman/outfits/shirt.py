@@ -30,8 +30,38 @@ r1 = top + rad * 0.03 + [0, 0.13, 0]
 r2 = top + rad * (E('CW', 0.11) + 0.1 * front[:, None]) - np.array([0, 1, 0]) * (E('CD', 0.24) + 0.3 * front)[:, None]   # 목 가까이 접혀 내려옴, 앞 깃 끝은 길고 뾰족하게
 Xc = np.stack([top, r1, r2]); n = len(cs)
 Uc = np.tile(np.linspace(0, 1, n), (3, 1)); Vc = np.tile(np.array([0.988, 0.99, 0.995])[:, None], (1, n))
+if E('LAPEL', 0) > 0:   # 2026-12-06 정장 재킷: 서 있는 상자 깃 대신 가슴 위에 납작하게 눕는 노치드 라펠 + 목 뒤로 눕는 깃
+    # 깃 = 몸판 윗선 바로 아래 띠를 몸판 결 그대로 따라 겉으로 조금 띄운 것(그래서 가슴에 붙어 누움). 띠 깊이(세로) dv가 라펠 너비
+    cs = [c for c in list(range(C_ // 2 + 1, C_)) + list(range(0, C_ // 2)) if phi[c] > 0.02]
+    LW, LCD, PN, NW, LOFF, K_ = E('LW', 0.7), E('LCD', 0.32), E('PN', 0.75), E('NW', 0.07), E('LOFF', 0.035), 7
+    def wl(p_):   # 라펠 너비(윗선에 수직, 몸 위 길이): V 바닥 0 → LW, 노치(PN)에서 홈, 그 뒤는 깃 LCD
+        d = LW * np.clip(p_ / E('LTIP', 0.35), 0, 1) ** 1.2 if p_ < PN else LCD
+        return d * (1 - 0.8 * np.exp(-((p_ - PN) / NW) ** 2))
+    ysT, czT = T['ys'], T['cz']
+    def surf(P):   # 점 P를 몸판 겉면(같은 높이·같은 둘레 각도)으로 옮김
+        y = P[1]; tv = np.arctan2(P[0], P[2] - np.interp(y, ysT, czT)); cf = ((tv - th[0]) % (2 * np.pi)) / (2 * np.pi) * C_
+        c0 = int(np.floor(cf)) % C_; c1 = (c0 + 1) % C_; f = cf - np.floor(cf); out = []
+        for c in (c0, c1):
+            cy_ = X[:, c, 1]; out.append(np.array([np.interp(-y, -cy_, X[:, c, k]) for k in range(3)]))
+        q = (1 - f) * out[0] + f * out[1]; return q + np.array([np.sin(tv), 0, np.cos(tv)]) * LOFF
+    E0 = X[0, cs]; rows = [[] for _ in range(K_ + 1)]
+    for i, c in enumerate(cs):
+        t_ = E0[min(i + 1, len(cs) - 1)] - E0[max(i - 1, 0)]; nrm = np.array([np.sin(th[c]), 0, np.cos(th[c])])
+        o_ = np.cross(t_, nrm); o_ = o_ / (np.linalg.norm(o_) + 1e-9)
+        if o_[1] > 0: o_ = -o_
+        w = wl(phi[c])
+        for j in range(K_ + 1):
+            q = surf(E0[i] + o_ * w * j / K_)
+            if j == 0: q = q + nrm * 0.02 + [0, 0.03, 0]   # 접힌 앞선은 살짝 둥글게 들림
+            rows[j].append(q)
+    Xc = np.array(rows); n = len(cs)
+    Uc = np.tile(np.linspace(0, 1, n), (K_ + 1, 1)); Vc = np.tile(np.linspace(0.988, 0.995, K_ + 1)[:, None], (1, n))
 pc, uc, fc = grid_mesh(Xc, Uc, Vc, closed_u=False)
-parts.append((pc, uc, fc, np.full(len(pc), 0.94)))
+if E('LAPEL', 0) > 0:   # 라펠이 검정 위 검정이라 묻히지 않게: 접힌 앞선은 밝게, 바깥 끝선은 어둡게(점 밝기, 1보다 크면 그림보다 밝음)
+    sh_ = np.full((K_ + 1, n), E('LBR', 1.6)); sh_[0] = E('LFOLD', 2.6); sh_[1] = 2.0; sh_[-1] = 0.6
+    parts.append((pc, uc, fc, sh_.ravel()))
+else:
+    parts.append((pc, uc, fc, np.full(len(pc), 0.94)))
 
 # 소매: 떨어진 어깨에서 팔꿈치 위까지, 끝은 두 번 걷어 올린 두툼한 단
 SL1 = E('SL1', 1.0)   # 2026-12-06 남자 셔츠: 소매 끝(1 팔꿈치, 2 손목). 끝 단은 SL1-0.07에 두툼하게
