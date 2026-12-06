@@ -355,3 +355,4 @@
 - 2026-12-06 유키 74차: 놀람 표정 이 더 덜 보이게 시안 3개(docs/mockups/yuki_ref74.png).
 - 2026-12-06 유키 74차 1번 반영: 놀란 얼굴 사진(pose10/09) 새 값으로 바꿈.
 - 2026-12-06 유키 75차: 새 얼굴 웃음(grin)·슬픔 표정 시안(yuki/expr75.json, docs/mockups/yuki_ref75.png).
+- 2026-12-06 유키 75차 슬픔 2번 반영(pose10/10), 76차 웃을 때 입꼬리 내리기 시안(docs/mockups/yuki_ref76.png).
