@@ -520,3 +520,5 @@
 - **남은 흠(확인함)**: 걷기·쪼그려 앉기 포즈에서 치마가 다리 따라 갈라져 반바지처럼 보임. 치마가 반바지 묶음값(다리 뼈)을 그대로 쓰기 때문. 고치려면 치마 묶음값을 골반 위주로 다시 줘야 함(게임에서 걸을 때도 같은 문제)
 - 놀람 얼굴 컷(09)은 새 얼굴에서 화난 듯 보임
 - 72~74차 놀람 표정(사용자 선택 74차 1번): 새 얼굴은 눈썹이 도톰·바깥 올라간 모양이라 원래 surprise 값이면 화나 보임. 눈썹 안쪽 1.2·전체 0.55, 눈 0.9, 입 open 0.13·pursing 0.6(이 살짝). 값은 `yuki/surprise72.json`의 "74_1". pose10/09_face_surprise.jpg 바꿈
+- 75차 슬픔 2번 확정(사용자 선택): 눈썹 안쪽 1.5, 눈 0.45, 입 depression 0.45·compression 0.45·pursing 0.15. 값은 `yuki/expr75.json` sad[2]. pose10/10_face_sad.jpg 바꿈
+- 76차(사용자 선택 5): 웃을 때 입꼬리 내림. 활짝 웃음 = grin에서 corner 0.6·elevation 0.12·open 0.14·retraction 0.12(`expr75.json` grin76[1]) → pose10/02_wave, 08_face_grin. 미소 = corner 0.42·elevation 0.03·slit 0.2(smile76[1]) → pose10/01_smile

@@ -1,1 +1,90 @@
-{"grin": ["grin", {"mouth-corner-puller": 0.9, "mouth-elevation": 0.3, "mouth-open": 0.14, "mouth-upward-retraction": 0.12, "eye-left-slit": 0.45, "eye-right-slit": 0.45, "eyebrows-left-up": 0.2, "eyebrows-right-up": 0.2}, {"mouth-corner-puller": 0.8, "mouth-elevation": 0.25, "mouth-open": 0.06, "eye-left-slit": 0.5, "eye-right-slit": 0.5, "eyebrows-left-inner-up": 0.5, "eyebrows-right-inner-up": 0.5}], "sad": ["sad", {"eyebrows-left-inner-up": 1.7, "eyebrows-right-inner-up": 1.7, "eye-left-slit": 0.3, "eye-right-slit": 0.3, "mouth-depression": 0.6, "mouth-compression": 0.3}, {"eyebrows-left-inner-up": 1.5, "eyebrows-right-inner-up": 1.5, "eye-left-slit": 0.45, "eye-right-slit": 0.45, "mouth-depression": 0.45, "mouth-compression": 0.45, "mouth-pursing": 0.15}]}
+{
+ "grin": [
+  "grin",
+  {
+   "mouth-corner-puller": 0.9,
+   "mouth-elevation": 0.3,
+   "mouth-open": 0.14,
+   "mouth-upward-retraction": 0.12,
+   "eye-left-slit": 0.45,
+   "eye-right-slit": 0.45,
+   "eyebrows-left-up": 0.2,
+   "eyebrows-right-up": 0.2
+  },
+  {
+   "mouth-corner-puller": 0.8,
+   "mouth-elevation": 0.25,
+   "mouth-open": 0.06,
+   "eye-left-slit": 0.5,
+   "eye-right-slit": 0.5,
+   "eyebrows-left-inner-up": 0.5,
+   "eyebrows-right-inner-up": 0.5
+  }
+ ],
+ "sad": [
+  "sad",
+  {
+   "eyebrows-left-inner-up": 1.7,
+   "eyebrows-right-inner-up": 1.7,
+   "eye-left-slit": 0.3,
+   "eye-right-slit": 0.3,
+   "mouth-depression": 0.6,
+   "mouth-compression": 0.3
+  },
+  {
+   "eyebrows-left-inner-up": 1.5,
+   "eyebrows-right-inner-up": 1.5,
+   "eye-left-slit": 0.45,
+   "eye-right-slit": 0.45,
+   "mouth-depression": 0.45,
+   "mouth-compression": 0.45,
+   "mouth-pursing": 0.15
+  }
+ ],
+ "grin76": [
+  {
+   "mouth-open": 0.14,
+   "mouth-upward-retraction": 0.12,
+   "eye-left-slit": 0.45,
+   "eye-right-slit": 0.45,
+   "eyebrows-left-up": 0.2,
+   "eyebrows-right-up": 0.2,
+   "mouth-corner-puller": 0.9,
+   "mouth-elevation": 0.3
+  },
+  {
+   "mouth-open": 0.14,
+   "mouth-upward-retraction": 0.12,
+   "eye-left-slit": 0.45,
+   "eye-right-slit": 0.45,
+   "eyebrows-left-up": 0.2,
+   "eyebrows-right-up": 0.2,
+   "mouth-corner-puller": 0.6,
+   "mouth-elevation": 0.12
+  },
+  {
+   "mouth-open": 0.14,
+   "mouth-upward-retraction": 0.12,
+   "eye-left-slit": 0.45,
+   "eye-right-slit": 0.45,
+   "eyebrows-left-up": 0.2,
+   "eyebrows-right-up": 0.2,
+   "mouth-corner-puller": 0.42,
+   "mouth-elevation": 0.0
+  }
+ ],
+ "smile76": [
+  {
+   "mouth-corner-puller": 0.65,
+   "mouth-elevation": 0.15,
+   "eye-left-slit": 0.15,
+   "eye-right-slit": 0.15
+  },
+  {
+   "mouth-corner-puller": 0.42,
+   "mouth-elevation": 0.03,
+   "eye-left-slit": 0.2,
+   "eye-right-slit": 0.2
+  }
+ ]
+}
