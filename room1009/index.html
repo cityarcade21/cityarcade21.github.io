@@ -637,7 +637,7 @@ async function turnShow(d,o){if(!K.g)return;const r0=K.g.rotation.y,to=r0+o.ang*
 const sn=x=>Math.sin(Math.PI*2*x);
 const LIKEB={
  nod:{ang:175,pose:{spine:[0,0,0],head:[6,-25,0],dx:-.03,kneeR:8,kneeL:0,legsIn:5},add:u=>({head:[12*Math.max(0,sn(u*2)),0,-5*Math.max(0,sn(u*2))]}),ms:3000},   // 1 어깨 너머로 보며 고개 까딱 두 번
- sway:{ang:175,pose:{spine:[0,0,0],head:[6,-25,0],kneeR:8,kneeL:8,legsIn:5,hipRoll:0,dx:0},add:(u,T)=>{const t=u*T/1000-.7,I=.85,sp=x=>x<=0?0:1-Math.exp(-x/.12)*Math.cos(x*18),k=Math.floor(t/I),seq=[1,-1,1,-1,0];let v=0;if(t>0){const j=Math.min(k,4),pr=j?seq[j-1]:0;v=pr+(seq[j]-pr)*sp(t-j*I)}   /* 팍 팍 탄력 있게: 오른쪽·왼쪽·오른쪽·왼쪽, 0.85초 간격(2026-12-06 사용자) */return {hipRoll:18*v,dx:.035*v,spine:[0,0,-20*v],kneeR:12*v,kneeL:-12*v}},ms:4800},   // 2 엉덩이 좌우로 살랑
+ sway:{ang:175,pose:{spine:[0,0,0],head:[6,-25,0],kneeR:8,kneeL:8,legsIn:5,hipRoll:0,dx:0},add:(u,T)=>{const t=u*T/1000-.7,I=.85,sp=x=>x<=0?0:1-Math.exp(-x/.12)*Math.cos(x*18),k=Math.floor(t/I),seq=[1,-1,1,-1,0];let v=0;if(t>0){const j=Math.min(k,4),pr=j?seq[j-1]:0;v=pr+(seq[j]-pr)*sp(t-j*I)}   /* 팍 팍 탄력 있게: 오른쪽·왼쪽·오른쪽·왼쪽, 0.85초 간격(2026-12-06 사용자) */return {hipRoll:12.6*v,dx:.0245*v,spine:[0,0,-14*v],kneeR:8.4*v,kneeL:-8.4*v}},ms:4800},   // 2 엉덩이 좌우로 살랑
  sline:{ang:175,pose:{spine:[-12,0,0],head:[6,-25,0],hipRoll:-6,dx:-.03,kneeR:14,kneeL:0,legsIn:5},hands:['hipL']},   // 3 옆으로 서서 S라인
  headback:{ang:72,cam:.25,pose:{spine:[-8,-10,0],head:[-22,-25,8],kneeL:10,kneeR:0,dx:.03,legsIn:5},face:[1,.35],ms:3200},   // 4 고개 젖히고 눈 감기
  walkaway:{ang:180,cam:.6,pose:{spine:[0,0,0],head:[2,0,0],kneeL:0,kneeR:12,hipRoll:-6,dx:-.03,legsIn:5},ms:3000}};   // 7 뒤돌아 서 있기(걸어가기는 어색해 뺌, 2026-12-05 사용자 요청)
