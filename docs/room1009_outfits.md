@@ -107,4 +107,4 @@
 - ⑨ 가슴골 선 더 연하게(2026-12-06 사용자 승인): knitwide.py FCLN 기본 0.45 → 0.15, knitwide.json 다시 포장(그림 knitwide_01~06은 그대로). 비교 docs/mockups/kay_outfit_knitwide_cleft_soft.jpg
 - 연락처 바뀜(2026-12-06 오후): 어려운 일은 "어려운 일 5 (Fable)" session_01CejgdDAYqsqUJkvjqy89yj로(어려운 일 4가 옮김). 잠옷 V 끝 흰 조각(27704d0)은 어려운 일 5가 이어받음 — 답 올 때까지 pajama.py·tex_pajama.py 고치지 않기. Room1009 고해상도 몸은 아직 시안 단계(claude/r1009-hi-hard4), 바뀌면 옷은 다시 만들지 않고 r9hi.py로 몸 차이만 옮길 계획
 - **몸 바뀜(2026-12-06, 어려운 일 5, claude/r1009-hi-hard5 @ 4a6339fb)**: room1009/outfits/base.json = 고해상도 새 몸(body 14,517점, 뼈 59, 엉덩이·골반 조금 큼). 옷 8모양 json은 어려운 일 5가 새 몸으로 옮긴 것을 이 브랜치에 가져옴(body.jpg·teeth·tongue 포함). 옛 몸 옷 json을 새 몸과 섞어 쓰지 말 것(hide·morph 번호가 다름). tools/room1009/hi/r9hi.py는 옛 몸 옷을 한 번만 옮기는 도구(옮긴 파일에 다시 돌리지 말 것)
-  - knitwide.py를 새 몸에서 돌리면 허리 밑단·바지 허리가 프릴처럼 뒤집혀 깨짐 → 어려운 일 5에 넘김(가슴골 연하게 FCLN 0.15를 새 몸으로). 지금 이 브랜치 knitwide.json은 옮긴 것(골 선 0.45 그대로). 잠옷 열린 긴팔도 새 몸으로 어려운 일 5가 만들기로
+  - 새 몸은 0.195로 배포됨. knitwide.json(옮긴 것)은 가슴골 연하게(a4b8d71→main 904a4ff)가 이미 들어간 판. 단 knitwide.py를 새 몸에서 처음부터 돌리면 허리 밑단·바지 허리가 프릴처럼 뒤집혀 깨짐(기록만, 어려운 일 5에 알림). 잠옷 열린 긴팔은 어려운 일 5가 새 몸으로 만들기로
