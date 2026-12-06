@@ -34,14 +34,15 @@ pc, uc, fc = grid_mesh(Xc, Uc, Vc, closed_u=False)
 parts.append((pc, uc, fc, np.full(len(pc), 0.94)))
 
 # 소매: 떨어진 어깨에서 팔꿈치 위까지, 끝은 두 번 걷어 올린 두툼한 단
-off = lambda t: 0.14 + 0.04 * t + 0.07 * np.exp(-((t - 0.93) / 0.06) ** 2)
+SL1 = E('SL1', 1.0)   # 2026-12-06 남자 셔츠: 소매 끝(1 팔꿈치, 2 손목). 끝 단은 SL1-0.07에 두툼하게
+off = lambda t: E('SLO', 0.14) + 0.04 * t + 0.07 * np.exp(-((t - (SL1 - 0.07)) / 0.06) ** 2)
 arm_in = np.zeros(len(B.P), bool)
 for sd in ('l', 'r'):
-    Xs, ts, ins = sleeve(B, sd, -0.04, 1.0, off, CS=28, RS=22); arm_in |= ins
+    Xs, ts, ins = sleeve(B, sd, -0.04, SL1, off, CS=28, RS=int(22 * max(1, SL1))); arm_in |= ins
     RS, CS = Xs.shape[:2]
     Us = np.tile(np.arange(CS) / CS, (RS, 1)); Vs = np.tile(np.linspace(0.80, 0.98, RS)[:, None], (1, CS))
     p, u, f = grid_mesh(Xs, Us, Vs)
-    cl = np.ones((RS, CS + 1)); cl[ts > 0.86] = 0.9
+    cl = np.ones((RS, CS + 1)); cl[ts > SL1 - 0.14] = 0.9
     parts.append((p, u, f, cl.ravel()))
 pos, uv, F, col, spans = combine(parts)
 nt = spans[0][1]; nc = spans[1][1]; sl = np.zeros(len(pos), bool); sl[nc:] = True
@@ -58,6 +59,7 @@ hid = set(hide_faces(B, pos[:nt], F[:len(f0)], inside=inside, margin_ring=False)
 hid |= set(np.nonzero((pit | arm_in)[B.F].all(1))[0].tolist())
 hid = sorted(hid)
 print('shirt verts', len(pos), 'tris', len(F), 'hidden body faces', len(hid))
-mesh = mesh_json('shirt', pos, uv, F, W, B.NB, 'shirt_01.jpg', {'double': True, 'rough': 0.9, 'col': np.round(col, 2).tolist()}, nsmooth=3)
-json.dump({'shape': 'shirt', 'meshes': [mesh], 'hide': runs(hid)}, open(DST, 'w'), separators=(',', ':'))
+NAME = os.environ.get('NAME', 'shirt')
+mesh = mesh_json(NAME, pos, uv, F, W, B.NB, NAME + '_01.jpg', {'double': True, 'rough': 0.9, 'col': np.round(col, 2).tolist()}, nsmooth=3)
+json.dump({'shape': NAME, 'meshes': [mesh], 'hide': runs(hid)}, open(DST, 'w'), separators=(',', ':'))
 print('size', os.path.getsize(DST))
