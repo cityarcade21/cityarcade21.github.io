@@ -325,3 +325,4 @@
 - (2026-12-05) 복싱 6초 마지막 한 방을 스트레이트로(scene_base6c) + 새 소리 3종(gallery/sfx3.py: A 영화풍+긴장, B 샌드백+로파이, C 아케이드+신스웨이브) 영상 preview_v3/kay_boxing_6s_cross*.mp4. 후드티 환복 시안: gallery/dress.py(HOOD_OFF=0.18 KEEPSHORTS=1 SHORTS_RGB=28,28,32), gallery.js에 m.double, 사진 preview_v3/kay_hoodie_boxing_stills.jpg (영상 아님, 사용자 승인 대기)
 - 2026-12-05 케이 11: 영상 밖 케이 도구 시안(손 모양 2판, 손목 색, 앞머리, 바닥 붙이기, 게임 모델 표정, 게임 거리 촬영 고침, 모션캡처 걷기, 스프링). 정리 tools/characters/makehuman/MOTION_TOOLS.md, 사진 preview_v3/k11_*.jpg
 - 2026-12-06 케이 11: 사용자 승인 1·2·4·5 적용(손 모양 2판 기본, 손목 색 make_reel_hi·game, 앉기 바닥 붙이기, 게임 모델 표정 17개)
+- 2026-12-06 케이 11: 엉덩이 크기 확인용 뒤돌아선 사진 10장 preview_v3/k11_back10.jpg(지금 분홍 반바지)
