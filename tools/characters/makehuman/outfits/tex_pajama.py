@@ -16,14 +16,15 @@ if int(__import__('os').environ.get('BN', 0)) > 0:   # 단추 푼 잠옷: V 끝 
     dk = np.exp(-(np.abs(u - 0.5) / 0.03) ** 2) * np.clip((0.31 - v) / 0.1, 0, 1) * (v > 0.02)
     img = img * (1 - float(__import__('os').environ.get('VDK', 0)) * dk)[:, :, None]
 w = 0.006
+NOEDGE = __import__('os').environ.get('NOEDGE', '0') == '1'   # 2026-12-06 사용자: 앞판 가장자리(목선·열린 앞) 흰 선도 빼기
 NOEND = __import__('os').environ.get('NOEND', '0') == '1'   # 2026-12-06 사용자: 끝부분(윗도리 밑단·소매 끝·바지 밑단) 흰 띠 빼기
 BN = int(__import__('os').environ.get('BN', 0))   # 2026-12-06 단추 푼 잠옷: 남은 단추 수(0이면 예전 5개 자리)
-band((v >= 0.02) & (v < 0.02 + w) & ((BN == 0) | (np.abs(u - 0.5) > 0.05)))   # 윗도리 V·목 둘레(단추 푼 잠옷은 V 끝 가운데 빼기: 늘어나 흰 조각이 됨)
+if not NOEDGE: band((v >= 0.02) & (v < 0.02 + w) & ((BN == 0) | (np.abs(u - 0.5) > 0.05)))   # 윗도리 V·목 둘레(단추 푼 잠옷은 V 끝 가운데 빼기: 늘어나 흰 조각이 됨)
 if not NOEND: band((v > 0.40 - w) & (v <= 0.40))                        # 윗도리 밑단
 BN0 = int(__import__('os').environ.get('BN', 0))
 if BN0 >= 0: band((v >= (0.02 if BN0 == 0 else 0.31)) & (v <= 0.40) & (np.abs(np.abs(u - 0.5) - 0.016) < 0.0025))   # 단추 푼 잠옷은 V 끝에서 떼어 흰 덩어리가 안 생기게   # 앞여밈 양쪽 선
 if not NOEND: band((v > 0.55 - w) & (v <= 0.55))                        # 소매 끝
-band((v > 0.592) & (v <= 0.60))                           # 깃 가장자리
+if not NOEDGE: band((v > 0.592) & (v <= 0.60))                           # 깃 가장자리
 if not NOEND: band((v > 0.98 - w) & (v <= 0.98))                        # 바지 밑단
 im = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)); d = ImageDraw.Draw(im)
 P = tuple(int(x) for x in pip)
