@@ -1,0 +1,66 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#0b0814;font-family:system-ui,sans-serif;color:#eee;padding:20px;display:flex;gap:24px}
+.col{display:flex;flex-direction:column;align-items:center;gap:10px}
+.cap{font:800 22px system-ui;color:#ffd23f}.sub{font:14px system-ui;color:#cfc6e0;width:390px;text-align:center;line-height:1.4}
+.ph{width:390px;height:844px;position:relative;overflow:hidden;border-radius:28px;border:2px solid #3a2f55;background:#1a1426}
+.scene{position:absolute;inset:0;overflow:hidden}
+.ground{position:absolute;left:-400px;top:-400px;width:1190px;height:1644px;background:
+ linear-gradient(90deg,transparent 0 46%,#2b2838 46% 54%,transparent 54%) 0 0/297px 100%,
+ linear-gradient(0deg,transparent 0 46%,#2b2838 46% 54%,transparent 54%) 0 0/100% 300px,#3a2f4f}
+.blk{position:absolute;background:#4b3f66;border:2px solid #5d4f80;border-radius:4px}
+.tilt .ground{transform:perspective(500px) rotateX(38deg);transform-origin:50% 60%}
+.car{position:absolute;left:177px;top:520px;width:36px;height:70px;background:#5f8fd8;border-radius:12px 12px 8px 8px;box-shadow:0 0 18px #29d6ff88}
+.car:before{content:'';position:absolute;left:6px;right:6px;top:20px;height:22px;background:#efe6d6;border-radius:4px}
+.ped{position:absolute;width:10px;height:10px;border-radius:50%;background:#ff4fa3}
+.hud{position:absolute;inset:0;font:800 13px system-ui}
+.money{position:absolute;left:12px;top:10px;width:152px;height:32px;background:#0008;border:1px solid #fff3;border-radius:8px;color:#4cff8a;font-size:18px;padding:4px 10px;box-sizing:border-box}
+.mm{position:absolute;left:12px;top:50px;width:152px;height:152px;background:#0009;border:2px solid #c03a8f;border-radius:12px}
+.rb{position:absolute;width:44px;height:44px;border-radius:50%;background:#1c1630cc;border:1px solid #ffffff33;display:flex;align-items:center;justify-content:center;color:#cfc6e0;box-sizing:border-box}
+.on{background:#ffd23f!important;border-color:#ffd23f!important;color:#111!important;box-shadow:0 0 10px #ffd23f88}
+.new{outline:3px dashed #29d6ff;outline-offset:4px}
+.tg{position:absolute;left:232px;top:10px;width:92px;height:44px;border-radius:22px;background:#1c1630cc;border:1px solid #fff3}
+.speed{position:absolute;left:16px;top:580px;font:900 40px system-ui;color:#fff}
+.seg{position:absolute;left:334px;top:150px;width:44px;border-radius:22px;background:#1c1630cc;border:1px solid #fff3;overflow:hidden}
+.seg div{height:40px;display:flex;align-items:center;justify-content:center;color:#cfc6e0;font:800 12px system-ui}
+.pill{position:absolute;right:12px;top:240px;background:#1c1630cc;border:1px solid #fff3;border-radius:22px;display:flex;overflow:hidden}
+.pill div{padding:12px 10px;color:#cfc6e0;font:800 12px system-ui}
+svg{display:block}
+</style></head><body>
+<!-- 공통 장면 -->
+<template id="city"><div class="ground"></div></template>
+
+<div class="col"><div class="cap">A · 따로 버튼 (바로 위)</div>
+<div class="ph"><div class="scene" id="s1"></div><div class="hud">
+<div class="money">$0</div><div class="mm"></div><div class="rb" style="left:178px;top:10px">➤</div><div class="tg"></div><div class="rb" style="left:334px;top:10px">📷</div>
+<div class="rb" style="left:334px;top:140px">⚙</div><div class="rb" style="left:334px;top:188px">1P</div>
+<div class="rb on new" style="left:334px;top:236px"><svg width="24" height="24" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="none" stroke="#111" stroke-width="2"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5" stroke="#111" stroke-width="2"/></svg></div>
+<div class="speed">42</div></div></div>
+<div class="sub">1P 아래 새 동그란 버튼(위에서 본 네모 아이콘)<br>시점: 거의 수직(약 80°), 높이 60m</div></div>
+
+<div class="col"><div class="cap">B · 1P 버튼 돌려 쓰기</div>
+<div class="ph"><div class="scene tilt" id="s2"></div><div class="hud">
+<div class="money">$0</div><div class="mm"></div><div class="rb" style="left:178px;top:10px">➤</div><div class="tg"></div><div class="rb" style="left:334px;top:10px">📷</div>
+<div class="rb" style="left:334px;top:140px">⚙</div><div class="rb on new" style="left:334px;top:188px">TOP</div>
+<div class="speed">42</div></div></div>
+<div class="sub">버튼 하나로 뒤 → 1P → TOP → 뒤 순서로 바뀜<br>시점: 비스듬히(약 55°), 높이 40m · 버튼 늘지 않음</div></div>
+
+<div class="col"><div class="cap">C · 세로 3칸 스위치</div>
+<div class="ph"><div class="scene" id="s3"></div><div class="hud">
+<div class="money">$0</div><div class="mm"></div><div class="rb" style="left:178px;top:10px">➤</div><div class="tg"></div><div class="rb" style="left:334px;top:10px">📷</div>
+<div class="rb" style="left:334px;top:96px">⚙</div>
+<div class="seg new" style="top:148px"><div>3P</div><div>1P</div><div class="on">TOP</div></div>
+<div class="speed">42</div></div></div>
+<div class="sub">톱니 아래 3칸 세로 스위치, 지금 시점이 노랗게<br>시점: 수직(90°), 높이 80m · 북쪽 고정(지도처럼)</div></div>
+
+<div class="col"><div class="cap">D · 미니맵 옆 BIRD 버튼</div>
+<div class="ph"><div class="scene tilt" id="s4"></div><div class="hud">
+<div class="money">$0</div><div class="mm"></div><div class="rb on new" style="left:172px;top:158px;width:52px;border-radius:12px;font-size:11px">BIRD</div><div class="rb" style="left:178px;top:10px">➤</div><div class="tg"></div><div class="rb" style="left:334px;top:10px">📷</div>
+<div class="rb" style="left:334px;top:140px">⚙</div><div class="rb" style="left:334px;top:188px">1P</div>
+<div class="speed">42</div></div></div>
+<div class="sub">미니맵 오른쪽 아래 네모 버튼 (지도 관련끼리 모음)<br>시점: 비스듬히(약 60°), 높이 50m · 차 방향 따라 회전</div></div>
+<script>
+for(const id of ['s1','s2','s3','s4']){const s=document.getElementById(id);s.append(document.getElementById('city').content.cloneNode(true));
+ const g=s.querySelector('.ground');for(let i=0;i<4;i++)for(let j=0;j<6;j++){const b=document.createElement('div');b.className='blk';b.style.left=(i*297+30)+'px';b.style.top=(j*300+30)+'px';b.style.width='222px';b.style.height='225px';g.append(b)}
+ const c=document.createElement('div');c.className='car';s.append(c);
+ for(const [x,y] of [[140,430],[250,470],[120,610],[260,300]]){const p=document.createElement('div');p.className='ped';p.style.left=x+'px';p.style.top=y+'px';s.append(p)}}
+</script></body></html>
