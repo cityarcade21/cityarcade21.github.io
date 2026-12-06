@@ -100,3 +100,4 @@
 - ② slip 색(2026-12-06 K 옷 7): 시안 docs/mockups/kay_outfit_slip_colors.jpg 중 2~8 승인 → slip_02~08(블랙 #1d1b20·샴페인 #c9a27a·에메랄드 #1f6b5a·네이비 #26324f·더스티 핑크 #c48a90·아이보리 #cdd0b4·라벤더 #9486b4, `tex_slip.py '#색'`). 9 잔꽃·10 레오파드는 빠짐 → **사용자 정책: 잔꽃·레오파드처럼 촘촘한 전면 무늬는 앞으로 시안에서 뺀다**. 허벅지 밑단 근처 살 비침(지금 벌에도 있음)은 사용자가 고르지 않아 그대로
 - ① robe 색(2026-12-06): 시안 docs/mockups/kay_outfit_robe_colors.jpg 2~10 모두 승인 → robe_02~10(블랙 #1d1b20·와인 #6a1c38·샴페인 #c9a27a·에메랄드 #1f6b5a·더스티 핑크 #c48a90·아이보리 #cdd0b4·라벤더 #9486b4·모카 #5a3e32·실버 그레이 #9a9e94, `tex_silk.py '#색'`)
 - ⑧ blouse 전체 삭제(2026-12-06 사용자 요청): room1009/outfits의 blouse.json·blouse_01~11.jpg와 list.json 항목을 뺌. 만드는 스크립트(blouse.py·tex_blouse.py)는 tools에 남김
+- ③ offknit 색(2026-12-06): 시안 docs/mockups/kay_outfit_offknit_colors.jpg 2~10 모두 승인 → offknit_02~10(블랙 #1d1b20·크림 #cdd0b4·카멜 #a87a52·와인 #6a1c38·차콜 #3e3f46·더스티 핑크 #c48a90·하늘색 #8fb0c8·올리브 #6b6e45·레드 #a8232e, `tex_knit.py '#색'`)
