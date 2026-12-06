@@ -490,11 +490,11 @@ const lay=o=>{o.w=o.w??0;LAY.add(o);return o};
 const fin=(L,ms=450,e=E.io)=>anim(ms,e,t=>L.w=t);
 const fout=(L,ms=450)=>{if(!LAY.has(L))return Promise.resolve();const w0=L.w;return anim(ms,E.io,t=>L.w=w0*(1-t)).then(()=>LAY.delete(L))};
 const clearLay=ms=>Promise.all([...LAY].map(L=>fout(L,ms)));
-const IK=(s,b,o,pl,w)=>{if(w>0.001)K.ik(s,K.pt(b,o),w,1,K.V(...pl))};
+const IK=(s,b,o,pl,w)=>{if(w>0.001&&!(K.towel&&s=='l'))K.ik(s,K.pt(b,o),w,1,K.V(...pl))};
 const HAND={hipL:['l','pelvis',[.19,.03,0],[1,-.2,-.6]],hipR:['r','pelvis',[-.19,.03,0],[-1,-.2,-.6]],
  crossR:['r','spine_03',[.13,-.2,.13],[-1,-.6,.2]],crossL:['l','spine_03',[-.12,-.16,.16],[1,-.6,.2]],
  hairR:['r','head',[-.09,.07,.03],[-1,-.3,.4]]};
-const hold=(...ks)=>lay({post:w=>{for(const k of ks){const h=HAND[k];IK(h[0],h[1],h[2],h[3],w)}}});
+const hold=(...ks)=>lay({post:w=>{for(let k of ks){if(K.towel&&k=='hipL')k='hipR';const h=HAND[k];IK(h[0],h[1],h[2],h[3],w)}}});
 const sstep=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
 // 발을 번갈아 옮기며 from→to(라디안)로 돈다. 어깨가 먼저, 엉덩이가 뒤따르고, 팔이 살짝 뜬다(빠를수록)
 // 걸음 종류(2026-12-05 시안 10종, ?step=1~10): n 걸음 수, kn 무릎, ht 뒤꿈치, sw 몸무게 옮김, rl 엉덩이 기울기, ez 회전 속도 곡선,
