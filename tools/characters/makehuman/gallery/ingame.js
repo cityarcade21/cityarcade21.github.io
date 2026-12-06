@@ -37,8 +37,12 @@ const types={'.html':'text/html','.js':'application/javascript','.json':'applica
     if(m.name=='hair'){mat.transparent=false;mat.alphaTest=0.55;mat.depthWrite=true}
     const me=new T.SkinnedMesh(g,mat);me.frustumCulled=false;me.renderOrder=m.order||0;g2.add(me);me.updateMatrixWorld(true);me.bind(skel,me.matrixWorld)}});
    const qa=(ax,d)=>new T.Quaternion().setFromAxisAngle(ax,d*Math.PI/180),Z=new T.Vector3(0,0,1);
-   BB.upperarm_l.quaternion.copy(qa(Z,-33));BB.upperarm_r.quaternion.copy(qa(Z,33));
-   for(const s of ['l','r'])for(const f of ['index','middle','ring','pinky']){const i=['index','middle','ring','pinky'].indexOf(f),c=12+4*i;const bh=nm=>new T.Vector3(...M.bones.find(x=>x.name===nm).head);const kn=bh('pinky_01_'+s).sub(bh('index_01_'+s)).normalize();const sg=s=='l'?1:-1;for(const [j,k] of [['01',.9],['02',1.1],['03',.8]])BB[f+'_'+j+'_'+s].quaternion.copy(qa(kn,sg*c*k))}
+   // 서 있는 자세(2026-12-06 사용자 "조금만": 팔꿈치·손 펴고 다리 조금 모음). gallery.js setPose의 팔 값 raise -31·fwd 4·elbow 6·twist 20과 같은 계산
+   {const Y=new T.Vector3(0,1,0),bd=n=>M.bones.find(x=>x.name===n),dir=n=>{const b=bd(n);return new T.Vector3(b.tail[0]-b.head[0],b.tail[1]-b.head[1],b.tail[2]-b.head[2]).normalize()};
+    for(const s of ['l','r']){const sg=s=='l'?1:-1,U=dir('upperarm_'+s),E=U.clone().cross(Z);
+     BB['upperarm_'+s].quaternion.copy(qa(Y,-sg*4)).multiply(qa(Z,sg*-31)).multiply(qa(U,sg*20));BB['lowerarm_'+s].quaternion.copy(qa(E,6-39));
+     BB['thigh_'+s].quaternion.copy(qa(Z,-sg*3));BB['foot_'+s].quaternion.copy(qa(Z,sg*3))}}
+   for(const s of ['l','r'])for(const f of ['index','middle','ring','pinky']){const i=['index','middle','ring','pinky'].indexOf(f),c=2+i;const bh=nm=>new T.Vector3(...M.bones.find(x=>x.name===nm).head);const kn=bh('pinky_01_'+s).sub(bh('index_01_'+s)).normalize();const sg=s=='l'?1:-1;for(const [j,k] of [['01',.9],['02',1.1],['03',.8]])BB[f+'_'+j+'_'+s].quaternion.copy(qa(kn,sg*c*k))}
    scene.add(K);window.__K=K;walker.P.root.traverse(o=>{if(o.isMesh)o.visible=false});console.log('LOG mh in');});
   await p.evaluate(v=>{const {walker}=__G;const T=THREE;window.__beforeRender=cam=>{if(window.__K){__K.position.set(walker.x,walker.y,walker.z);__K.rotation.y=walker.h;}
     if(v==='close'){const fx=Math.sin(walker.h),fz=Math.cos(walker.h),a=walker.h+0.5;cam.position.set(walker.x+Math.sin(a)*3.6,walker.y+1.35,walker.z+Math.cos(a)*3.6);cam.lookAt(walker.x,walker.y+0.95,walker.z);}}},s.view||'game');

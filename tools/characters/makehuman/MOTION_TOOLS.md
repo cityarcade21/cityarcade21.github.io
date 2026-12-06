@@ -38,3 +38,10 @@
 - 손목 색: `make_reel_hi.sh`가 clothfit 뒤에 `handtone.py`를 돌린다. `game/body.jpg`에도 적용.
 - 앉기: `shots.json` 13번(쪼그려 앉기)에 `standGround(1)`. 다른 자세는 post에 직접 넣는다(자동 아님: 복싱 장면의 발 고정과 겹치지 않게).
 - 게임 모델 표정: `game/hero_game.json`에 17개(0.96→1.02MB). 실제 게임은 이 모델을 아직 쓰지 않아 배포 없음. 확인 `preview_v3/k11_applied.jpg`. 흠: 게임 모델은 면이 적어 가리키기처럼 손가락을 많이 굽히면 손가락이 찢어져 보인다.
+
+## 서 있는 기본 자세 (2026-12-06 사용자 선택 "조금만", 어려운 일 3 세션)
+
+- `gallery/shots.json` 0번: kneeL 6, hipRoll 2.5, dx 0.025, spine [0,0,-1.5], head [-2,0,1.5], 팔 l·r `{raise -31, fwd 4, elbow 6, twist 20}`, 손 `hl·hr "open"`, 다리 모으기 3도(`o.post`에서 허벅지를 안쪽으로 돌리고 발은 되돌린 뒤 standGround(1))
+- elbow에 0을 주면 기본값 39(굽음)로 떨어지므로 6. twist 20은 손바닥이 허벅지를 보게. setPose에는 다리 모으는 값이 없어 post로 한다
+- `gallery/ingame.js`(게임 거리 사진)도 같은 팔·손·다리 값. 골반 기울임은 넣지 않음(원래도 없었음)
+- 시안·전후 그림 `docs/mockups/kay_stand.html`, `docs/mockups/kay_stand/`(after.jpg = 적용 뒤). 똑바로 선 값(2번)은 kneeL·hipRoll·dx·spine 0, 다리 6도
