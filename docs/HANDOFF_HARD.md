@@ -4,7 +4,7 @@
 
 ## 남은 일
 - **케이 옷 랜덤 + 낮 밝기 75% 배포 확인**: `claude/kay-light-hard7`(옷 랜덤 `claude/kay-outfit-game-hard7` 포함)로 배포 세션에 요청함. 완료 알림은 어려운 일 7 주소로 갈 수 있으니, 실제 주소 index.html에 `function kayFit`·`function kayLit`이 있는지 직접 보고, `FIT=cocktail_05 node tools/tests/kay_shot.js <접두어> https://cityarcade21.github.io/ 1 14 seoul`(낮)과 hour 22(밤)를 찍어 본 뒤 사용자에게 완료를 알릴 것. 끝나면 케이12(session_01CejgdDgKVN1USSjz6q6Tk1, 밝기 제보를 넘긴 곳)와 K 의상 9(session_01Cejgd9qjftoDiCqgfSY1YQ, 옷을 넘긴 곳)에도 알릴 것
-- **사용자 답 대기(묻지 않은 채 진행하지 말 것)**: ① 달리기 0.218이 괜찮은지(아직 튀면 더 매끈한 후보, 더 빠르게면 33·36km 후보를 kay_run_video.js 영상으로) ② 와이드 팬츠(knitwide)를 그대로 둘지, 고쳐질 때까지 뺄지(달릴 때 접힌 다리 쪽 바지 아래가 통째로 들림. 옷 파일 문제라 K 의상 9에 알림. 빼려면 kayFit에서 shape 'knitwide'를 거르면 됨)
+- 사용자 답 받음(2026-12-07, 어려운 일 8): 달리기 0.218 그대로 좋음 / 와이드 팬츠(knitwide)는 빼지 않고 그대로 둠(달릴 때 바지 아래가 들리는 것은 옷 파일 문제, K 의상 9가 고칠 일). 더 할 일 없음
 - 실제 휴대폰 성능은 못 쟀음(옷을 입으면 케이 삼각형 약 0.7만 → 1.9만). 사용자가 느려졌다고 하면 옷 파일의 skin 조각 줄이기(game_outfit.py, K 의상 쪽)
 - 끝난 것: 케이 걷기 0.217(사용자 "완벽"), 케이 달리기 0.218(사용자 선택 1번: 시속 30km·튐 줄임, 실제 주소 확인)
 - 유키 치마 한 통(사용자 선택 2번): `claude/yuki-skirt2-hard6` @ d8b5470 을 유키6(session_01CejgdBdCf6CRRs6YJK7dLC)에 넘김. 게임 코드에는 아직 안 넣음(걷기 코드에 skirtFix 계산, shorts의 col 지원 필요). 자세한 것은 docs/HANDOFF_YUKI.md 맨 아래(유키 브랜치)
