@@ -44,4 +44,9 @@ P = tuple(int(x) for x in pip)
 if BN == 0: d.rectangle([0.555 * S, 0.10 * S, 0.605 * S, 0.155 * S], outline=P, width=max(2, S // 300))   # 가슴 주머니(K 왼쪽). 단추 푼 잠옷(BN)은 V 끝 근처로 늘어나 흰 조각이 되어 뺌
 for vb in (np.arange(0.06, 0.39, 0.07) if BN == 0 else np.linspace(0.375, 0.375 - 0.04 * (BN - 1), BN) if BN > 0 else []):   # BN=-1: 단추·앞여밈 선 없음(2026-12-06 사용자 선택)
     r = S * 0.004; d.ellipse([0.5 * S - r, vb * S - r, 0.5 * S + r, vb * S + r], fill=P)
-im.transpose(Image.FLIP_TOP_BOTTOM).save(sys.argv[1], quality=82); print(sys.argv[1])
+ALPHA = __import__('os').environ.get('ALPHA')   # 2026-12-06 사용자: 살짝 비치는 얇은 천 — 불투명도(0~1), png(RGBA)로 저장, 옷 json에 alpha:true
+if ALPHA:
+    a = float(ALPHA) * (1 + 0.04 * np.clip(f, -1.5, 1.5))   # 천 결 따라 아주 조금 고르지 않게
+    a = np.where(v >= 0.61, 1.0, a)   # 바지(v 0.62~)는 비치지 않게
+    im = Image.fromarray(np.dstack([np.asarray(im), np.clip(a * 255, 0, 255).astype(np.uint8)]), 'RGBA')
+im.transpose(Image.FLIP_TOP_BOTTOM).save(sys.argv[1], **({} if ALPHA else {'quality': 82})); print(sys.argv[1])
