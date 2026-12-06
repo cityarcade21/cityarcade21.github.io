@@ -330,3 +330,4 @@
 - 케이 서 있는 기본 자세: 덜 삐딱하게·다리 조금 모음·팔꿈치와 손 폄(gallery/shots.json 0번, ingame.js). 모델 파일은 그대로
 - 케이 서 있는 장면 1·2·3·14번도 덜 삐딱하게(shots.json)
 - 2026-12-06 케이 11: 엉덩이 크게 시안 glute.py(2.5cm·4.5cm) preview_v3/k11_glute_bigger.jpg(모델 안 바꿈)
+- 2026-12-06 케이 11: 엉덩이 1cm + 허벅지 근육(thigh.py 5mm·9mm) 비교 preview_v3/k11_glute1_thigh.jpg(모델 안 바꿈)
