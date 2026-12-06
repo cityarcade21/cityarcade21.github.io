@@ -364,3 +364,4 @@
 - (유키, 배포 없음) 치마 한 통 2탄 후보: 치마 도움 뼈 skirt_f·skirt_b + 어두운 안감(yuki/skirtbones.py·js, skirtcands.py), 시안 docs/mockups/yuki/skirt_onepiece_cands.jpg. 모델 파일은 아직 그대로
 - 2026-12-06 유키 79차: 포즈 사진 20장(docs/mockups/yuki/pose20/, 모음 yuki_ref79a/b.png).
 - 2026-12-06 유키 80차: K팝 춤 장면 5장(docs/mockups/yuki/kpop/, yuki_ref80.png, 설정 yuki/kpop80_shots.json).
+- 유키 치마 한 통 적용(사용자 선택 2번): 도움 뼈 skirt_f·skirt_b와 어두운 안감을 사진용·게임용 모델과 final.sh에 넣음. 사진은 EXTRA에 skirtbones.js 필요

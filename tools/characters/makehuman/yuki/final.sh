@@ -37,3 +37,5 @@ python3 yuki/teenorm.py $O $O   # 티셔츠 이음매 너머로 이어진 빛 �
 [ "$SKIRT" = 0 ] || NOMOVE=1 python3 yuki/skirtflat.py $O $O
 # 치마가 걷기·앉기에서 다리 따라 둘로 갈라지지 않게 허벅지 묶음값을 좌우로 부드럽게 섞는다(2026-12-06 사용자 선택 3번: BL 0.95, PV 0. BL 1.3 이상·PV>0은 허벅지가 치마를 뚫음)
 [ "$SKIRT" = 0 ] || BL=0.95 PV=0 python3 yuki/skirtweight.py $O $O
+# 치마 한 통(2026-12-06 사용자 선택 2번: 앉으면 뒤가 조금 늘어짐). 도움 뼈 skirt_f·skirt_b와 어두운 안감. 이 뒤 사진은 EXTRA에 ../yuki/skirtbones.js를 넣어 찍을 것
+[ "$SKIRT" = 0 ] || CAND=2 python3 yuki/skirtbones.py $O $O
