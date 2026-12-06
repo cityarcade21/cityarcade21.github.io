@@ -607,7 +607,7 @@ async function turnShow(d,o){if(!K.g)return;const r0=K.g.rotation.y,to=r0+o.ang*
 const sn=x=>Math.sin(Math.PI*2*x);
 const LIKEB={
  nod:{ang:175,pose:{spine:[0,0,0],head:[6,-25,0],dx:-.03,kneeR:8,kneeL:0,legsIn:5},add:u=>({head:[12*Math.max(0,sn(u*2)),0,-5*Math.max(0,sn(u*2))]}),ms:3000},   // 1 어깨 너머로 보며 고개 까딱 두 번
- sway:{ang:175,pose:{spine:[0,0,0],head:[6,-25,0],kneeR:8,kneeL:8,legsIn:5,hipRoll:0,dx:0},add:u=>({hipRoll:14*sn(u*2),dx:.03*sn(u*2),spine:[0,0,-16*sn(u*2)],kneeR:10*sn(u*2),kneeL:-10*sn(u*2)}),ms:4200},   // 2 엉덩이 좌우로 살랑
+ sway:{ang:175,pose:{spine:[0,0,0],head:[6,-25,0],kneeR:8,kneeL:8,legsIn:5,hipRoll:0,dx:0},add:u=>({hipRoll:22*sn(u*4),dx:.04*sn(u*4),spine:[0,0,-25*sn(u*4)],kneeR:14*sn(u*4),kneeL:-14*sn(u*4)}),ms:4200},   // 2 엉덩이 좌우로 살랑
  sline:{ang:175,pose:{spine:[-12,0,0],head:[6,-25,0],hipRoll:-6,dx:-.03,kneeR:14,kneeL:0,legsIn:5},hands:['hipL']},   // 3 옆으로 서서 S라인
  headback:{ang:72,cam:.25,pose:{spine:[-8,-10,0],head:[-22,-25,8],kneeL:10,kneeR:0,dx:.03,legsIn:5},face:[1,.35],ms:3200},   // 4 고개 젖히고 눈 감기
  walkaway:{ang:180,cam:.6,pose:{spine:[0,0,0],head:[2,0,0],kneeL:0,kneeR:12,hipRoll:-6,dx:-.03,legsIn:5},ms:3000}};   // 7 뒤돌아 서 있기(걸어가기는 어색해 뺌, 2026-12-05 사용자 요청)
