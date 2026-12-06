@@ -325,7 +325,7 @@ async function loadKay(){
    head:[4+tk+Math.sin(t*0.7)*1.5,8+Math.sin(t*0.37)*2+(K.hy||0),3+Math.sin(t*0.29)*2],
    arms:{l:{raise:-31+br*0.8,fwd:4,elbow:6,twist:20},r:{raise:-31+br*0.8,fwd:4,elbow:6,twist:20}}};
   if(K.towel){P.arms.l={raise:-9,fwd:13,elbow:124,twist:20,fore:-5,wrist:-35};P.handL={f:[40,50,58,65],t:30}}   // 수건: 왼손으로 가슴 앞 끝자락을 감싸쥠(2026-12-06 사용자, 하드1 값)
-  if(K.pose)K.pose(P,now,t);setPose(P);g2.position.x=0.55+(K.ox||0)+(K.gx||0);g2.position.z=(K.oz||0)+(K.gz||0);if(K.reach>0&&K.grip)K.ik(K.grip.s,K.door.grip(K.grip.k),K.reach);if(K.post)K.post(now,t);g2.updateWorldMatrix(true,true);cam.position.set(0.55,K.cam.y,K.cam.d);cam.lookAt(0.55,K.cam.ly,0);r.render(sc,cam)};
+  if(K.pose)K.pose(P,now,t);if(K.towel){P.arms=Object.assign({},P.arms,{l:{raise:-9,fwd:13,elbow:124,twist:20,fore:-5,wrist:-35}});P.handL={f:[40,50,58,65],t:30}}/*수건: 어떤 동작에서도 왼손은 수건을 쥠(2026-12-06 사용자 1번)*/setPose(P);g2.position.x=0.55+(K.ox||0)+(K.gx||0);g2.position.z=(K.oz||0)+(K.gz||0);if(K.reach>0&&K.grip)K.ik(K.grip.s,K.door.grip(K.grip.k),K.reach);if(K.post)K.post(now,t);g2.updateWorldMatrix(true,true);cam.position.set(0.55,K.cam.y,K.cam.d);cam.lookAt(0.55,K.cam.ly,0);r.render(sc,cam)};
  K.draw=()=>{const was=K.run;K.run=true;last=0;frame(performance.now());K.run=was};   // 지금 바로 한 장 그리기(CSS 문을 3D 문으로 바꾸는 순간에 씀)
  K.start=()=>{if(K.run)return;K.run=true;requestAnimationFrame(frame)};K.stop=()=>{K.run=false};
  K.BB=BB;K.T=T;K.pt=(n,o)=>{g2.updateWorldMatrix(true,true);return BB[n].getWorldPosition(V(0,0,0)).add(V(...o).applyQuaternion(g2.quaternion))};   // 뼈 위치 + 몸 기준 오프셋(m, x=K의 왼쪽 y=위 z=앞)
@@ -583,7 +583,7 @@ const GEST={
   await fin(N,280,E.out);await anim(500,t=>t,t=>st.n=t);await fout(N,350);
   const B=lay({pose:(P,w)=>addP(P,{arms:{r:{wrist:-45*Math.max(0,Math.sin(Math.PI*2*st.b))}}},w),post:w=>IK('r','spine_03',[-.17,.02,.3],[-1,-1.2,-.2],w)});
   await fin(B,400);await anim(1500,t=>t,t=>st.b=t*2);await fout(B,500);await wait(Math.max(0,d-1800))},
- fortune:async d=>{const st={b:0,l:0};const L=lay({pose:(P,w)=>{addP(P,{head:[12*st.b,0,0],spine:[3*st.b,0,0]},w);if(st.l>0)aimCam(P,w*st.l)}});   // 미래 암시(2026-12-06 사용자): 고개를 숙였다가 들어 카메라를 똑바로 봄
+ fortune:async d=>{const st={b:0,l:0};const L=lay({pose:(P,w)=>{addP(P,{head:[4.8*st.b,16*st.b,0],spine:[1.2*st.b,0,0]},w);if(st.l>0)aimCam(P,w*st.l)}});   // 미래 암시(2026-12-06 사용자): 고개를 살짝(처음의 20%) 숙이며 옆을 봤다가 들어 카메라를 똑바로 봄
   await fin(L,300);await anim(800,E.io,t=>st.b=t);await wait(500);await anim(700,E.io,t=>{st.b=1-t;st.l=t});await wait(Math.max(0,d-2300));await fout(L,700)},
  silent:async()=>{const st={u:0};const L=lay({w:1,pose:(P,w)=>{const u=st.u;addP(P,{head:[22*Math.sin(Math.PI*Math.min(1,u/.55))-3*sstep((u-.55)/.2),8*sstep((u-.62)/.2),14*sstep((u-.62)/.2)]},w)}});
   await anim(2600,t=>t,u=>st.u=u);await wait(500)},
