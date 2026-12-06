@@ -32,3 +32,9 @@
 
 ## 머리카락·옷 스프링 `springmorph.py` + `gallery/spring.js`
 - `python3 springmorph.py 폴더/hero_game.json`: 머리끝(귀 아래)과 티셔츠 밑단에 x·y·z로 미는 모양 3개. post에 `springStep(0)`(정지: 기울기만큼 처짐) 또는 장마다 `springStep(1/30)`(관성·감쇠). 정수리까지 움직이면 두피가 보여서 머리끝만 움직인다. 정지 사진에서는 차이가 작다(`k11_spring_pose.jpg`, `k11_spring_turn.jpg`). 판단은 영상에서 해야 한다.
+
+## 2026-12-06 사용자 승인으로 적용한 것(1·2·4·5번)
+- 손 모양 2판 기본: `hands.js` 끝에서 `hand()`가 HANDS2에 있는 이름이면 `hand2`를 쓴다(fist 등은 예전 그대로). `run.py`가 yoga.js·hands.js·ground.js를 늘 함께 넣는다(함수 정의만).
+- 손목 색: `make_reel_hi.sh`가 clothfit 뒤에 `handtone.py`를 돌린다. `game/body.jpg`에도 적용.
+- 앉기: `shots.json` 13번(쪼그려 앉기)에 `standGround(1)`. 다른 자세는 post에 직접 넣는다(자동 아님: 복싱 장면의 발 고정과 겹치지 않게).
+- 게임 모델 표정: `game/hero_game.json`에 17개(0.96→1.02MB). 실제 게임은 이 모델을 아직 쓰지 않아 배포 없음. 확인 `preview_v3/k11_applied.jpg`. 흠: 게임 모델은 면이 적어 가리키기처럼 손가락을 많이 굽히면 손가락이 찢어져 보인다.

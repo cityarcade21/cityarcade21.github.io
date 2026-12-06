@@ -18,3 +18,5 @@ window.hand2=(s,name)=>{const {BB,qa,T,M}=__S;const H=HANDS2[name]||HANDS2.relax
  const pal=bh('middle_01_'+s).sub(h).normalize();
  ['01','02','03'].forEach((j,k)=>{const nm='thumb_'+j+'_'+s;const d=bt(nm).sub(bh(nm)).normalize();const ax=k==0?pal:new T.Vector3().crossVectors(d,n).normalize();BB[nm].quaternion.copy(qa(ax,(k==0?sd:1)*H.t[k]))});
  BB['hand_'+s].updateWorldMatrix(false,true)};
+// 2026-12-06 사용자 승인(케이 11): 사진용 손 동작은 2판이 기본. HANDS2에 있는 이름은 hand2로, 없는 이름(fist 등)은 예전 hand()로.
+if(!window.__hand1){window.__hand1=window.hand;window.hand=(s,n)=>HANDS2[n]?hand2(s,n):__hand1(s,n)}
