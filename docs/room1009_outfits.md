@@ -200,3 +200,4 @@
   - 시안 규칙: 한 장에 위 몸통·앞·옆·뒤 4장 붙여 1장(배율 2 → 1560×744로 줄임), docs/mockups/에 저장해서 보냄. 찍기 스크립트는 스크래치에 shot.js(playwright, view.html?w=390&h=744&t=2&base=base.json&outfit=X.json&cam=room|full|side|back, 가까이는 cam=back3&ry=-12&cd=1.3&cy=1.5&ly=1.42)
   - 작업 준비: 스크래치 ws에 `cp -r room1009/outfits/. ws/`, view.html 복사, three.min.js는 복사가 막혀 있어 `ln -s`로, `pip install scipy`, ws에서 http.server 8822(끝나면 끌 것)
 - K 의상 11: ③ 장교 군복 시안 2 docs/mockups/kay_outfit_officer_try2.jpg(사용자 "어깨 각지고 몸에 딱 붙게", 승인 전). 시안 1 명령에서 재킷 `OFF=0.07 SLO=0.03 PAD=0.32`, 셔츠 `OFF=0.025`, 바지 `LOOSE=0 POFF=0.04`. 합친 뒤 `officer_trim.py`로 재킷 속에 가려진 셔츠(y<4.2 또는 |x|>1.0)·바지(y>2.4) 삼각형을 잘라 냄 → 위팔·허리에서 셔츠가 재킷을 뚫던 띠 없어짐, 2.5MB→1.2MB. 남은 흠: 바지 앞 세로 이음선, 셔츠 살색처럼 보임, 모자 없음
+- K 의상 11: ③ 장교 군복 시안 2 사용자 승인(2026-12-06, 아직 포장 전 — room1009/outfits·list.json에 넣지 않음). ① 크롭티도 승인·포장 전, ② 정장 시안 5는 답 대기
