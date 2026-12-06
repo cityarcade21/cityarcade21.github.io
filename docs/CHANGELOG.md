@@ -367,3 +367,4 @@
 - 유키 치마 한 통 적용(사용자 선택 2번): 도움 뼈 skirt_f·skirt_b와 어두운 안감을 사진용·게임용 모델과 final.sh에 넣음. 사진은 EXTRA에 skirtbones.js 필요
 - 2026-12-06 유키 77차 반영: 이마 줄 없앰(사진용 완전, 게임용은 옅게 남음), final.sh 끝 hairpad.
 - 2026-12-06 유키 81차: K팝 춤 6초 영상(동작 작게, yuki/dance81.py, docs/mockups/yuki/video/dance81.mp4).
+- 2026-12-06 유키 82차: 턱 길이 3종 시안(chin-height-decr 0.2→0.5·0.8·1.0, docs/mockups/yuki_ref82.png).
