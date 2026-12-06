@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>Kay 자막 시안</title>
+<style>
+body{margin:0;background:#16161c;font-family:system-ui,sans-serif;color:#eee;padding:20px;display:flex;gap:24px;flex-wrap:wrap}
+.col{display:flex;flex-direction:column;gap:8px;align-items:center}
+.col h2{margin:0;font-size:18px}.col p{margin:0;font-size:13px;color:#aaa;width:390px;text-align:center}
+.ph{position:relative;width:390px;height:844px;border-radius:28px;overflow:hidden;
+ background:linear-gradient(#0b1030 0%,#2a1a4a 38%,#3a2440 52%,#1a1a22 52%,#2a2a30 100%)}
+.bld{position:absolute;bottom:48%;width:60px;background:#111528;box-shadow:inset 0 0 0 2px #1d2340}
+.bld:after{content:"";position:absolute;inset:10px;background:repeating-linear-gradient(#ffd98a33 0 4px,transparent 4px 14px)}
+.road{position:absolute;left:50%;bottom:0;width:0;height:0;transform:translateX(-50%);border-left:200px solid transparent;border-right:200px solid transparent;border-bottom:400px solid #33333b}
+.lane{position:absolute;left:50%;bottom:0;width:6px;height:400px;transform:translateX(-50%);background:repeating-linear-gradient(transparent 0 30px,#ddd8 30px 60px)}
+.car{position:absolute;left:50%;bottom:250px;transform:translateX(-50%);width:110px;height:56px;background:#2f6fe0;border-radius:18px 18px 10px 10px;box-shadow:0 8px 0 #111}
+.car:before{content:"";position:absolute;left:14px;right:14px;top:-16px;height:20px;background:#1b3f86;border-radius:10px 10px 0 0}
+.pill{position:absolute;top:56px;left:50%;transform:translateX(-50%);font:700 12px system-ui;white-space:nowrap;text-shadow:0 1px 3px #000}
+.pill b{color:#ffb84d;margin-right:6px}.pill i{font-style:normal;color:#9dffc8}
+.cash{position:absolute;top:52px;left:14px;font:700 20px monospace;color:#7dffb0;text-shadow:0 1px 3px #000}
+.tr{position:absolute;top:52px;right:14px;display:flex;flex-direction:column;gap:8px}
+.tr i{width:36px;height:36px;border-radius:50%;background:#0007;border:1px solid #fff4;display:block}
+.mm{position:absolute;bottom:200px;left:14px;width:96px;height:96px;border-radius:50%;background:#0b1a22cc;border:2px solid #fff5}
+.joy{position:absolute;bottom:56px;left:30px;width:120px;height:120px;border-radius:50%;border:2px solid #fff4;background:#fff1}
+.btn{position:absolute;bottom:60px;right:30px;width:74px;height:74px;border-radius:50%;background:#ff4fa344;border:2px solid #ff4fa3aa}
+.btn2{position:absolute;bottom:150px;right:40px;width:54px;height:54px;border-radius:50%;background:#26e6ff33;border:2px solid #26e6ffaa}
+.spd{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);font:700 22px monospace;text-shadow:0 1px 3px #000}
+/* 자막 */
+.sub{position:absolute;left:50%;transform:translateX(-50%);max-width:300px;text-align:center;font:italic 600 13px system-ui;color:#ffe08a;
+ text-shadow:0 1px 3px #000,0 0 8px #000}
+.sub b{font-style:normal;color:#ffd23f;margin-right:5px}
+.subA{bottom:330px}
+.subB{top:80px}
+.subC{bottom:330px;background:#000a;padding:5px 12px;border-radius:12px;text-shadow:none}
+.tag{position:absolute;outline:2px dashed #ff4fa3;outline-offset:6px;border-radius:12px}
+</style></head><body>
+<script>
+const scene=(cls,txt)=>`<div class="ph">
+<div class="bld" style="left:10px;height:180px"></div><div class="bld" style="left:80px;height:240px"></div><div class="bld" style="right:20px;height:210px"></div><div class="bld" style="right:90px;height:150px"></div>
+<div class="road"></div><div class="lane"></div><div class="car"></div>
+<div class="cash">$4,280</div><div class="pill"><b>DELIVERY</b>Pick up near Times Sq <i>320m</i></div>
+<div class="tr"><i></i><i></i><i></i></div><div class="mm"></div><div class="joy"></div><div class="btn"></div><div class="btn2"></div><div class="spd">62 km/h</div>
+<div class="sub ${cls}"><b>Kay:</b>${txt}</div></div>`;
+const opts=[
+ ['A. 차 위, 글자만','차 바로 위에 작은 노란 글씨(지금 알림 속 Kay 대사와 같은 모양). 3초 뒤 사라짐','subA','Rain. Great. Wipers, do your thing.'],
+ ['B. 맨 위, 미션 줄 아래','미션 한 줄 바로 아래 작은 글씨. 운전 시야를 안 가림','subB','Rain. Great. Wipers, do your thing.'],
+ ['C. 차 위, 반투명 띠','A와 같은 자리에 어두운 띠를 깔아 밝은 배경에서도 잘 읽힘','subC','Rain. Great. Wipers, do your thing.']];
+document.body.innerHTML=opts.map(o=>`<div class="col"><h2>${o[0]}</h2><p>${o[1]}</p>${scene(o[2],o[3])}</div>`).join('');
+</script></body></html>

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>호놀룰루 모습 시안</title>
+<style>
+:root{--bg:#1c1b20;--fg:#f1efe9;--sub:#b9b5ab}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 "Noto Sans KR",sans-serif;padding:24px 16px}
+h1{text-align:center;font-size:24px;margin:0 0 4px}.lead{text-align:center;color:var(--sub);margin:0 0 22px;font-size:14px}
+.row{display:flex;gap:28px;justify-content:center;flex-wrap:wrap}
+.col{width:390px}
+.phone{width:390px;height:844px;border-radius:28px;overflow:hidden;position:relative;border:3px solid #444}
+.cap{margin-top:12px;font-size:16px;font-weight:700}.cap b{display:inline-block;border:2px solid #f2c230;color:#f2c230;border-radius:50%;width:24px;height:24px;text-align:center;line-height:20px;margin-right:6px}
+.desc{color:var(--sub);font-size:14px;margin:4px 0 0}
+.hud{position:absolute;left:14px;top:14px;background:#13202ecc;color:#7dffb0;font:700 20px sans-serif;padding:6px 14px;border-radius:10px;width:140px}
+.loc{position:absolute;right:14px;top:14px;text-align:right;font:700 12px sans-serif;color:#ffd75a;text-shadow:0 1px 2px #000}
+.loc i{display:block;color:#fff;font-style:normal;font-size:18px}
+.mm{position:absolute;left:14px;top:62px;width:120px;height:120px;border:2px solid #c8a060;border-radius:10px;overflow:hidden}
+.spd{position:absolute;left:18px;bottom:40px;font:900 52px sans-serif;color:#ffe9b0;text-shadow:0 0 8px #ff9a3c}
+.btn{position:absolute;bottom:42px;width:64px;height:64px;border-radius:50%;background:#d8453a;color:#fff;font:700 13px sans-serif;display:flex;align-items:center;justify-content:center}
+.note{max-width:808px;margin:26px auto 0;background:#26252b;border-radius:14px;padding:14px 18px;font-size:14px;color:#ddd}
+.note li{margin:3px 0}
+</style></head><body>
+<h1>호놀룰루 모습 시안</h1>
+<p class="lead">휴대폰 세로 390×844 · 실제 게임 화면이 아닌 그림 · 와이키키 해변길(오후) · 실제 상호 없음</p>
+<div class="row">
+
+<!-- ① 흰 리조트 -->
+<div class="col"><div class="phone">
+<svg width="390" height="844" viewBox="0 0 390 844">
+ <defs><linearGradient id="sk1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4aa3e8"/><stop offset="1" stop-color="#bfe3fb"/></linearGradient></defs>
+ <rect width="390" height="844" fill="url(#sk1)"/>
+ <!-- 분화구 -->
+ <path d="M150 470 Q230 330 330 360 Q370 380 400 470Z" fill="#7d8a4c"/><path d="M230 372 L262 410 L290 368" fill="none" stroke="#5f6b37" stroke-width="5"/>
+ <!-- 바다 -->
+ <rect y="460" width="390" height="40" fill="#1d7fc4"/>
+ <!-- 흰 리조트 고층 (오른쪽) -->
+ <g>
+  <rect x="250" y="250" width="80" height="250" fill="#f4f1ea"/><rect x="318" y="200" width="80" height="300" fill="#fbfaf6"/>
+  <g fill="#9fc8e6"><rect x="256" y="262" width="68" height="6"/><rect x="256" y="282" width="68" height="6"/><rect x="256" y="302" width="68" height="6"/><rect x="256" y="322" width="68" height="6"/><rect x="256" y="342" width="68" height="6"/><rect x="256" y="362" width="68" height="6"/><rect x="256" y="382" width="68" height="6"/><rect x="256" y="402" width="68" height="6"/><rect x="256" y="422" width="68" height="6"/></g>
+  <g fill="#d9d4c8"><rect x="324" y="214" width="70" height="4"/><rect x="324" y="234" width="70" height="4"/><rect x="324" y="254" width="70" height="4"/><rect x="324" y="274" width="70" height="4"/><rect x="324" y="294" width="70" height="4"/><rect x="324" y="314" width="70" height="4"/><rect x="324" y="334" width="70" height="4"/><rect x="324" y="354" width="70" height="4"/><rect x="324" y="374" width="70" height="4"/><rect x="324" y="394" width="70" height="4"/><rect x="324" y="414" width="70" height="4"/><rect x="324" y="434" width="70" height="4"/></g>
+  <!-- 낮은 상가 -->
+  <rect x="250" y="440" width="140" height="60" fill="#efe6d4"/><rect x="250" y="440" width="140" height="14" fill="#1a8f8a"/>
+  <text x="320" y="451" font-family="sans-serif" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">SURF RENTAL · SHAVE ICE</text>
+ </g>
+ <!-- 모래 해변 (왼쪽) -->
+ <path d="M0 500 L170 500 L60 844 L0 844Z" fill="#f0dca8"/>
+ <path d="M0 500 L90 500 L0 600Z" fill="#2aa3c9"/>
+ <!-- 길 -->
+ <path d="M170 500 L240 500 L390 844 L60 844Z" fill="#3a3a40"/>
+ <path d="M240 500 L260 500 L390 760 L390 844Z" fill="#cfc8b8"/>
+ <path d="M205 510 L205 530 M200 560 L198 600 M192 640 L188 700 M182 740 L176 820" stroke="#fff" stroke-width="4"/>
+ <!-- 야자수 -->
+ <g stroke="#6b4a2b" stroke-width="7" fill="none" stroke-linecap="round"><path d="M110 760 Q100 600 130 470"/><path d="M300 820 Q320 640 290 500"/><path d="M160 560 Q155 500 168 440"/></g>
+ <g fill="#2f8a3c"><path d="M130 470 q-60 -10 -90 30 q50 -15 90 -30z M130 470 q60 -15 90 25 q-50 -15 -90 -25z M130 470 q-20 -40 -60 -50 q40 20 60 50z M130 470 q30 -45 70 -45 q-45 15 -70 45z"/>
+ <path d="M290 500 q-60 -10 -90 30 q50 -15 90 -30z M290 500 q60 -15 90 25 q-50 -15 -90 -25z M290 500 q-20 -40 -60 -50 q40 20 60 50z M290 500 q30 -45 70 -45 q-45 15 -70 45z"/>
+ <path d="M168 440 q-35 -5 -55 18 q30 -9 55 -18z M168 440 q35 -8 55 15 q-30 -9 -55 -15z M168 440 q15 -28 45 -28 q-28 10 -45 28z"/></g>
+ <!-- 파라솔 -->
+ <path d="M20 640 q30 -26 60 0z" fill="#f2c230"/><line x1="50" y1="640" x2="50" y2="690" stroke="#666" stroke-width="3"/>
+ <path d="M60 560 q22 -18 44 0z" fill="#e8573d"/><line x1="82" y1="560" x2="82" y2="596" stroke="#666" stroke-width="3"/>
+ <!-- 차 -->
+ <rect x="120" y="680" width="150" height="56" rx="10" fill="#6a8fd8"/><rect x="138" y="664" width="114" height="22" rx="6" fill="#f2efe6"/><rect x="126" y="694" width="12" height="22" fill="#e33"/><rect x="252" y="694" width="12" height="22" fill="#e33"/>
+</svg>
+<div class="hud">$ 18,920</div><div class="loc">KALĀKAUA AVENUE<i>4:10 PM</i>HONOLULU</div>
+<div class="mm"><svg width="120" height="120"><rect width="120" height="120" fill="#1d7fc4"/><path d="M40 0 L120 0 L120 120 L70 120 Q50 70 40 0Z" fill="#3c5a3a"/><circle cx="95" cy="95" r="18" fill="#7d8a4c"/><path d="M55 0 Q60 60 85 120" stroke="#ccc" stroke-width="3" fill="none"/><circle cx="62" cy="55" r="5" fill="#ffd75a"/></svg></div>
+<div class="spd">48</div><div class="btn" style="right:92px">BRAKE</div><div class="btn" style="right:18px">GAS</div>
+</div>
+<div class="cap"><b>1</b>흰 리조트 거리</div>
+<p class="desc">큰길가 고층은 흰색·크림색 호텔(가로 발코니 줄무늬, 유리 빌딩 없앰). 길가에 야자수, 바닷가 쪽 모래·파라솔. 1층 가게는 하와이 이름 영어 간판.</p>
+</div>
+
+<!-- ② 파스텔 -->
+<div class="col"><div class="phone">
+<svg width="390" height="844" viewBox="0 0 390 844">
+ <defs><linearGradient id="sk2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4aa3e8"/><stop offset="1" stop-color="#bfe3fb"/></linearGradient></defs>
+ <rect width="390" height="844" fill="url(#sk2)"/>
+ <path d="M150 470 Q230 330 330 360 Q370 380 400 470Z" fill="#7d8a4c"/><path d="M230 372 L262 410 L290 368" fill="none" stroke="#5f6b37" stroke-width="5"/>
+ <rect y="460" width="390" height="40" fill="#1d7fc4"/>
+ <!-- 파스텔 건물 -->
+ <rect x="250" y="300" width="70" height="200" fill="#f6c9b5"/><rect x="315" y="240" width="80" height="260" fill="#bfe6d8"/>
+ <g fill="#ffffffaa"><rect x="258" y="312" width="54" height="7"/><rect x="258" y="334" width="54" height="7"/><rect x="258" y="356" width="54" height="7"/><rect x="258" y="378" width="54" height="7"/><rect x="258" y="400" width="54" height="7"/><rect x="258" y="422" width="54" height="7"/>
+ <rect x="322" y="254" width="66" height="7"/><rect x="322" y="278" width="66" height="7"/><rect x="322" y="302" width="66" height="7"/><rect x="322" y="326" width="66" height="7"/><rect x="322" y="350" width="66" height="7"/><rect x="322" y="374" width="66" height="7"/><rect x="322" y="398" width="66" height="7"/><rect x="322" y="422" width="66" height="7"/></g>
+ <rect x="250" y="440" width="70" height="60" fill="#fbe7a1"/><rect x="320" y="440" width="70" height="60" fill="#c9b6e4"/>
+ <path d="M250 440 h70 v12 h-70z" fill="#e8573d"/><path d="M320 440 h70 v12 h-70z" fill="#1a8f8a"/>
+ <text x="285" y="450" font-family="sans-serif" font-size="9" font-weight="700" fill="#fff" text-anchor="middle">POKE</text><text x="355" y="450" font-family="sans-serif" font-size="9" font-weight="700" fill="#fff" text-anchor="middle">ALOHA SHIRTS</text>
+ <path d="M0 500 L170 500 L60 844 L0 844Z" fill="#f0dca8"/><path d="M0 500 L90 500 L0 600Z" fill="#2aa3c9"/>
+ <path d="M170 500 L240 500 L390 844 L60 844Z" fill="#3a3a40"/><path d="M240 500 L260 500 L390 760 L390 844Z" fill="#cfc8b8"/>
+ <path d="M205 510 L205 530 M200 560 L198 600 M192 640 L188 700 M182 740 L176 820" stroke="#fff" stroke-width="4"/>
+ <g stroke="#6b4a2b" stroke-width="7" fill="none" stroke-linecap="round"><path d="M110 760 Q100 600 130 470"/><path d="M300 820 Q320 640 290 500"/><path d="M160 560 Q155 500 168 440"/><path d="M350 700 Q370 560 345 470"/></g>
+ <g fill="#2f8a3c"><path d="M130 470 q-60 -10 -90 30 q50 -15 90 -30z M130 470 q60 -15 90 25 q-50 -15 -90 -25z M130 470 q-20 -40 -60 -50 q40 20 60 50z M130 470 q30 -45 70 -45 q-45 15 -70 45z"/>
+ <path d="M290 500 q-60 -10 -90 30 q50 -15 90 -30z M290 500 q60 -15 90 25 q-50 -15 -90 -25z M290 500 q-20 -40 -60 -50 q40 20 60 50z M290 500 q30 -45 70 -45 q-45 15 -70 45z"/>
+ <path d="M345 470 q-45 -8 -70 22 q38 -12 70 -22z M345 470 q30 -30 55 -30 q-35 12 -55 30z"/>
+ <path d="M168 440 q-35 -5 -55 18 q30 -9 55 -18z M168 440 q35 -8 55 15 q-30 -9 -55 -15z M168 440 q15 -28 45 -28 q-28 10 -45 28z"/></g>
+ <!-- 꽃 덤불 -->
+ <g fill="#e8467a"><circle cx="262" cy="520" r="5"/><circle cx="275" cy="540" r="5"/><circle cx="290" cy="565" r="6"/><circle cx="308" cy="600" r="6"/></g>
+ <path d="M20 640 q30 -26 60 0z" fill="#f2c230"/><line x1="50" y1="640" x2="50" y2="690" stroke="#666" stroke-width="3"/>
+ <path d="M60 560 q22 -18 44 0z" fill="#e8573d"/><line x1="82" y1="560" x2="82" y2="596" stroke="#666" stroke-width="3"/>
+ <rect x="120" y="680" width="150" height="56" rx="10" fill="#6a8fd8"/><rect x="138" y="664" width="114" height="22" rx="6" fill="#f2efe6"/><rect x="126" y="694" width="12" height="22" fill="#e33"/><rect x="252" y="694" width="12" height="22" fill="#e33"/>
+</svg>
+<div class="hud">$ 18,920</div><div class="loc">KALĀKAUA AVENUE<i>4:10 PM</i>HONOLULU</div>
+<div class="mm"><svg width="120" height="120"><rect width="120" height="120" fill="#1d7fc4"/><path d="M40 0 L120 0 L120 120 L70 120 Q50 70 40 0Z" fill="#3c5a3a"/><circle cx="95" cy="95" r="18" fill="#7d8a4c"/><path d="M55 0 Q60 60 85 120" stroke="#ccc" stroke-width="3" fill="none"/><circle cx="62" cy="55" r="5" fill="#ffd75a"/></svg></div>
+<div class="spd">48</div><div class="btn" style="right:92px">BRAKE</div><div class="btn" style="right:18px">GAS</div>
+</div>
+<div class="cap"><b>2</b>파스텔 리조트 거리</div>
+<p class="desc">고층도 연한 산호·민트·노랑·보라 파스텔. 야자수가 더 많고 길가에 꽃 덤불. ①보다 밝고 장난스러운 느낌, 다른 도시와 확실히 달라 보임.</p>
+</div>
+</div>
+
+<div class="note"><b>두 안 모두 같은 것</b>
+<ul>
+<li>유리 고층 빌딩·맨해튼 물탱크 없앰. 높이는 OSM 그대로(리조트 고층은 남음)</li>
+<li>야자수: 큰길(Kalākaua·Kūhiō·Ala Wai·Kapahulu·Diamond Head Rd) 길가에 일정 간격</li>
+<li>해변: 바다와 맞닿은 땅에 모래색 띠 + 파라솔</li>
+<li>1층 간판(영어, 실제 상호 없음): SURF RENTAL, SHAVE ICE, POKE, ALOHA SHIRTS, MUSUBI, LEI STAND, MALASADAS, PLATE LUNCH, UKULELE, TIKI BAR, SUNSCREEN, SNORKEL 등</li>
+<li>밤에는 창문 불빛과 횃불(티키 토치) 느낌의 주황 가로등</li>
+</ul></div>
+</body></html>

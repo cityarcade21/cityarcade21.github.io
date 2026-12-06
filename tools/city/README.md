@@ -32,3 +32,7 @@
 
 지도 출처 표시는 `credit:'Map data: © OpenStreetMap contributors (ODbL)'` (시작용 city.js에 들어 있음).
 2026-12-03에 시부야 둘레(1.6×1.8km, 건물 7,700채, 칸 25개, 644KB)로 만들어 엔진에서 열고 달려 봄.
+
+## 건물이 차도 안으로 들어온 도시 (오래된 골목 동네)
+
+`python3 tools/city/clip_buildings.py cities/<id>` (`--dry`로 먼저 수만 보기). 길 둘레 띠(반폭 + 0.4m)를 건물 윤곽에서 빼낸다. 지도를 다시 만들 때마다 다시 돌린다. shapely 필요. 카트만두에 적용(2026-12-05), 방콕은 14%쯤 겹침(적용 안 함)
