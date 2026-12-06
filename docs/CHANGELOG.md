@@ -447,3 +447,4 @@
 - (0.222) 2026-12-06 카지노 Kay를 본 게임 MakeHuman Kay로 바꿈(키 약 1.71m, 앉기 D 두 손 무릎 위, casino/kay.js)
 - 2026-12-06 홀덤: 체크할 수 있을 때도 FOLD 가능(사용자 선택 2번)
 - 2026-12-06 홀덤 목소리: 손님 8명 각자 목소리(Kokoro, 남4·여4) + 케이 Bella. 폴드·벳·레이즈·올인은 늘, 체크·콜은 40%, 말풍선 대사도 목소리로. casino/voice 249개 2.0MB, 처음 쓸 때 받음, SOUND OFF면 꺼짐. 도구 tools/voice/casino_holdem.py
+- 2026-12-06 카지노 첫 화면(A안 건물 정면, docs/mockups/casino_title.png): ENTER(또는 Enter·Space)로 전체화면+소리 켜고 들어감, 아이폰은 '홈 화면에 추가' 안내

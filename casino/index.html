@@ -6,7 +6,7 @@
 <title>City Arcade Casino</title>
 <link rel="icon" href="icon/favicon.svg?v=1" type="image/svg+xml"><link rel="icon" href="icon/favicon-32.png?v=1" sizes="32x32" type="image/png"><link rel="icon" href="icon/favicon-16.png?v=1" sizes="16x16" type="image/png"><link rel="apple-touch-icon" href="icon/apple-touch-icon.png?v=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Bungee+Shade&family=Inter:wght@500;700;800&display=swap">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;height:100%;overflow:hidden;background:#0d0a14;color:#fff;font-family:Inter,system-ui,sans-serif;touch-action:none}
@@ -148,9 +148,45 @@ body.fp #bHands{top:38%}
  #hSizes{left:8px;right:auto;width:44%;bottom:10px;gap:4px}#hSizes button{height:46px;font-size:10px}
  #hActs,#hDealActs{left:calc(44% + 14px);right:8px;bottom:10px;gap:6px}#hActs button{padding:6px 0;font-size:13px}#hDealActs button{padding:14px 0}
  #hBubble{left:auto;right:8px;width:180px;top:236px;bottom:auto;font-size:12px;padding:6px 10px}#hResult{font-size:18px}#hResult small{font-size:12px}}
+/* title screen: casino front at night (A안, docs/mockups/casino_title.html); a 390x844 scene scaled to fit, ENTER = full screen + sound */
+#ttl{position:fixed;inset:0;z-index:50;background:linear-gradient(#0b0820,#1d1238 40%,#2a1530);overflow:hidden;transition:opacity .5s}
+#ttl.out{opacity:0;pointer-events:none}
+#ttl .sc{position:absolute;left:50%;top:50%;width:390px;height:844px;margin:-422px 0 0 -195px;transform-origin:50% 50%}
+#ttl .sky{position:absolute;inset:-400px -3000px;background:radial-gradient(1px 1px at 20% 30%,#fff,transparent),radial-gradient(1px 1px at 70% 28%,#fff,transparent),radial-gradient(1px 1px at 45% 34%,#fffa,transparent),radial-gradient(1px 1px at 88% 36%,#fff8,transparent),radial-gradient(1px 1px at 8% 40%,#fff8,transparent)}
+#ttl .bld{position:absolute;left:18px;right:18px;top:150px;bottom:180px;background:linear-gradient(#3a1d2e,#26121e);border-radius:8px 8px 0 0;box-shadow:0 0 60px #ff3a6a33}
+#ttl .marq{position:absolute;left:4px;right:4px;top:-30px;height:150px;background:#120810;border-radius:10px;border:4px solid #ffd24a;box-shadow:0 0 24px #ffd24a88;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#ttl .bulbs{position:absolute;inset:-4px;border-radius:10px;padding:7px;background:radial-gradient(circle,#fff4b0 2.2px,transparent 3px) 0 0/16px 16px;-webkit-mask:linear-gradient(#000,#000) content-box,linear-gradient(#000,#000);-webkit-mask-composite:xor;mask-composite:exclude;animation:tbulb 1.2s steps(2) infinite}
+@keyframes tbulb{50%{background-position:8px 8px}}
+#ttl .t1{font:400 22px Bungee;color:#ff4a7a;text-shadow:0 0 10px #ff4a7a,0 0 22px #ff4a7a;letter-spacing:3px}
+#ttl .t2{font:400 50px 'Bungee Shade',Bungee;color:#ffd24a;text-shadow:0 0 14px #ffb800;line-height:1}
+#ttl .suits{font:700 18px Inter;color:#fff;letter-spacing:12px;margin-top:6px;text-shadow:0 0 8px #fff}
+#ttl .door{position:absolute;bottom:0;width:120px;height:210px;left:50%;margin-left:-60px;background:linear-gradient(#ffcf6a,#ff9a3a);border:6px solid #c9a040;border-bottom:0;border-radius:60px 60px 0 0;box-shadow:0 0 50px #ffb84a;animation:tdoor 3s ease-in-out infinite}
+@keyframes tdoor{50%{box-shadow:0 0 80px #ffc86a}}
+#ttl .door:after{content:'';position:absolute;left:50%;top:0;bottom:0;width:4px;margin-left:-2px;background:#a07020}
+#ttl .win{position:absolute;bottom:70px;width:56px;height:100px;background:linear-gradient(#ffb84a88,#ff6a3a55);border:3px solid #c9a040;border-radius:28px 28px 0 0}
+#ttl .pal{position:absolute;bottom:0;width:22px;height:290px;background:linear-gradient(90deg,#c9a040,#fff0a0,#c9a040)}
+#ttl .street{position:absolute;bottom:-400px;left:-3000px;right:-3000px;height:580px;background:linear-gradient(#2a2030,#151018 180px)}
+#ttl .carpet{position:absolute;bottom:-400px;left:50%;width:140px;margin-left:-70px;height:580px;background:linear-gradient(#b0102a,#e0203a 180px);clip-path:polygon(20% 0,80% 0,100% 31%,100% 100%,0 100%,0 31%)}
+#ttl .rope{position:absolute;bottom:200px;width:60px;height:4px;background:#d02040;border-radius:2px}
+#ttl .post{position:absolute;bottom:170px;width:6px;height:36px;background:#e8c050;border-radius:3px}
+#ttl .tchips{position:absolute;top:54px;left:50%;transform:translateX(-50%);font:800 14px Inter;background:#000a;border:2px solid #ffd24a;border-radius:20px;padding:6px 14px;color:#ffd24a;white-space:nowrap}
+#ttlGo{position:absolute;left:50%;margin-left:-125px;bottom:92px;width:250px;padding:18px 0;border:0;border-radius:16px;font:400 28px Bungee;color:#2a1400;cursor:pointer;
+ background:linear-gradient(#ffe680,#ffb800);box-shadow:0 0 0 3px #fff6 inset,0 0 30px #ffb80099,0 6px 0 #a06800;letter-spacing:2px}
+#ttlGo:active{transform:translateY(4px);box-shadow:0 0 0 3px #fff6 inset,0 0 30px #ffb80099,0 2px 0 #a06800}
+#ttl .hint{position:absolute;bottom:58px;width:100%;text-align:center;font:700 12px Inter;color:#fff9;letter-spacing:1px}
+#ttl .ios{position:absolute;bottom:18px;left:30px;right:30px;text-align:center;font:600 12px Inter;color:#ffd24a;line-height:1.4}
 </style>
 </head><body>
 <canvas id="c"></canvas>
+<div id="ttl"><div class="sc"><div class="sky"></div>
+ <div class="bld"><div class="marq"><div class="bulbs"></div><div class="t1">CITY ARCADE</div><div class="t2">CASINO</div><div class="suits">♠♥♦♣</div></div>
+  <div class="pal" style="left:16px"></div><div class="pal" style="right:16px"></div><div class="win" style="left:52px"></div><div class="win" style="right:52px"></div><div class="door"></div></div>
+ <div class="street"></div><div class="carpet"></div>
+ <div class="post" style="left:100px"></div><div class="rope" style="left:104px"></div><div class="post" style="left:162px"></div>
+ <div class="post" style="right:100px"></div><div class="rope" style="right:104px"></div><div class="post" style="right:162px"></div>
+ <div class="tchips" id="ttlChips"></div>
+ <button id="ttlGo" type="button">ENTER</button><div class="hint" id="ttlHint">TAP ENTER · FULL SCREEN</div><div class="ios" id="ttlIos" hidden>On iPhone: Share → Add to Home Screen<br>to play in full screen</div>
+</div></div>
 
 <div class="top" id="lobbyTop"><div class="chips" id="chips1">◉ $1,000</div><div class="tr"><button class="btn vbtn">👁 1P</button><button class="btn" id="menuBtn">☰</button></div></div>
 <div id="hint"></div>
@@ -515,6 +551,15 @@ function soundStop(){if(SND){SND.stop();SND=null}}
 addEventListener('pointerdown',soundStart);addEventListener('keydown',soundStart);
 $('sndBtn').onclick=e=>{e.stopPropagation();soundOn=!soundOn;localStorage.setItem('ca-casino-sound',soundOn?'on':'off');soundUI();if(soundOn)soundStart();else soundStop()};
 document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend();else if(soundOn)AC.resume()});
+// ---------- title screen: ENTER goes full screen, starts the sound and opens the casino ----------
+(()=>{const t=$('ttl'),sc=t.querySelector('.sc');$('ttlChips').textContent='◉ '+fmt(S.chips);
+ const fit=()=>{sc.style.transform='scale('+Math.min(innerWidth/390,innerHeight/844)+')'};fit();addEventListener('resize',fit);
+ const iph=/iPhone|iPod/.test(navigator.userAgent)&&!navigator.standalone&&!document.documentElement.requestFullscreen;
+ if(iph){$('ttlIos').hidden=false;$('ttlHint').textContent='TAP ENTER'}
+ let open=true;const go=()=>{if(!open)return;open=false;const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;
+  if(f&&!document.fullscreenElement){try{const r=f.call(d,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{})}catch(e){}}
+  soundStart();t.classList.add('out');setTimeout(()=>{t.style.display='none';dispatchEvent(new Event('resize'))},550)};
+ $('ttlGo').onclick=go;addEventListener('keydown',e=>{if(open&&(e.code==='Enter'||e.code==='Space')){e.preventDefault();e.stopImmediatePropagation();go()}},true)})();
 const sitDown=()=>{if(!near||!near.open)return;if(near.name==='BACCARAT')openBac();else if(near.name==="HOLD'EM")openHold();else openTable()};
 $('sit').onclick=sitDown;
 addEventListener('keydown',e=>{if(e.code==='Enter'&&!tableOpen&&near&&near.open)sitDown()});
