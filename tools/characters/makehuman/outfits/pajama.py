@@ -24,8 +24,25 @@ if VW > 0:   # 2026-12-06 단추 푼 시안: 앞 각도 VW에서 목 높이에 �
 T = torso_tube(B, ytop, TOPHEM, OFF, FLARE=0.0, C=64, R=34, top=NECK + 0.1, hem_ease=0.12, hang_from=4.0, hang=0.985,
                sec=shoulder_section(B, 1.6), top_smooth=(4.9, 40))
 X = T['X']; R_, C_ = X.shape[:2]; th, phi = T['th'], T['phi']
+SPL = E('SPL', 0); SPY = E('SPY', 3.6)   # 2026-12-06 열린 앞판이 아래로 갈수록 더 벌어지게: 밑단에서 SPL 라디안만큼 옆으로 밀고, SPY 높이부터 시작
+wsp = lambda y: np.clip((SPY - y) / (SPY - TOPHEM), 0, 1) ** 1.3
+if SPL > 0:
+    sa = ((th - np.pi) % (2 * np.pi)) - np.pi; dth = 2 * np.pi / C_
+    fade = np.clip(1 - np.abs(sa) / 1.5, 0, 1)            # 앞 가운데 쪽일수록 많이, 옆구리(1.5 라디안)에서 0
+    X2 = X.copy()
+    for r in range(R_):
+        ring = np.vstack([X[r], X[r][:1]])
+        for c in range(C_):
+            fi = c + np.sign(sa[c]) * SPL * wsp(X[r, c, 1]) * fade[c] / dth   # 앞에서 멀어지는 쪽(열 번호가 앞 C/2에서 멀어짐)
+            fi = fi % C_; i0 = int(np.floor(fi)); t = fi - i0
+            X2[r, c] = ring[i0] * (1 - t) + ring[i0 + 1] * t
+    X = X2
 U = np.tile(np.arange(C_) / C_, (R_, 1)); V = 0.02 + 0.38 * T['s'][:, None] * np.ones((1, C_))
 p0, u0, f0 = grid_mesh(X, U, V)
+if VW > 0 and YV < TOPHEM + 0.3:   # 앞이 밑단까지 열린 잠옷: 위끝이 밑단 근처인 가운데 열은 짧은 띠로 남아 아래를 이어 버려서 뺀다
+    dead = np.array([ytop(phi[c]) < TOPHEM + E('DEADM', 0.35) for c in range(C_)] + [False])
+    col = f0 % (C_ + 1); col = np.where(col == C_, 0, col)
+    f0 = f0[~dead[col].any(1)]
 parts = [(p0, u0, f0, np.ones(len(p0)))]
 # 깃(셔츠와 같은 방식, 조금 넓게 눕힌 파자마 깃)
 cs = [c for c in list(range(C_ // 2 + 4, C_)) + list(range(0, C_ // 2 - 3)) if phi[c] > 0.3]
@@ -97,7 +114,7 @@ if VW > 0:   # 단추 푼 V 안쪽(V 끝 바로 아래까지)의 몸 면은 숨�
     # 몸 면이 커서 꼭짓점만 보면 V 사이로 보이는 면을 놓친다(구멍이 나 옷 안쪽이 하얗게 비침, 2026-12-06) → 면 위 여러 점으로 잰다
     bw = np.array([[a, b, 6 - a - b] for a in range(7) for b in range(7 - a)]) / 6.0
     Q = np.einsum('sk,fkd->fsd', bw, B.P[B.F])
-    vy = np.vectorize(lambda x, z: ytop(abs(np.arctan2(x, z))))(Q[..., 0], Q[..., 2])
+    vy = np.vectorize(lambda x, y, z: ytop(max(0.0, abs(np.arctan2(x, z)) - SPL * wsp(y))))(Q[..., 0], Q[..., 1], Q[..., 2])   # 벌어진 만큼(SPL) 열린 자리도 넓게
     keep = ((Q[..., 2] > 0.3) & (Q[..., 1] > vy - E('VHM', 0.25))).any(1) & ~B.isarm[B.F].any(1)
     hid -= set(np.nonzero(keep)[0].tolist())
 hid = sorted(hid)
