@@ -40,6 +40,11 @@ for i in range(hipi - 1, -1, -1):
     RR[i] = np.maximum(RR[i], RR[i + 1]) + FLARE * 0.1
 print('hip y', round(float(yhip), 2), 'hem r front/side', np.round(RR[0, [C // 2, C // 4]], 2))
 
+if E('STRAIGHT', 0) > 0:   # 2026-12-06 수건: 가슴(YB)과 엉덩이 가장 넓은 곳 사이를 곧게(허리를 따라가지 않음). 1이면 직선, 0.5면 반쯤
+    YB = E('YB', 3.9); ib = int(np.argmin(np.abs(ys - YB))); st = E('STRAIGHT', 0)
+    for i in range(hipi, ib + 1):
+        t = (ys[i] - yhip) / (ys[ib] - yhip); line = RR[hipi] * (1 - t) + RR[ib] * t
+        RR[i] = np.maximum(RR[i], RR[i] + st * (line - RR[i]))
 # 2) 윗선: 앞 가운데 살짝 처짐(카울), 끈 자리 높게, 옆구리 낮게, 등 더 낮게
 phi = np.abs((th - np.pi) % (2 * np.pi) - np.pi)    # 앞에서 잰 각: 0=앞 가운데, π=등 가운데
 k = [0.0, 0.33, 0.62, 1.05, 1.57, 2.3, np.pi]
