@@ -314,4 +314,5 @@
 - 2026-12-05 ⑨ knitwide_02~06 포장(차콜·와인·슬레이트 블루·올리브·화이트)
 - 2026-12-05 ⑨ knitwide 지퍼 윗부분 이빨 뺌(ZOPEN 0), knitwide_01~06.jpg 다시 만듦
 - K 옷 ⑨ 니트: 목선 가장자리가 살에서 뜨던 틈 고침(knitwide.py BOFFE·BEW), knitwide.json 다시 포장
+- 2026-12-06 K 옷 7: 슬립·가운·오프숄더·티 색 추가, 블라우스·셔츠 삭제, 시안 자세 교정, 새 몸 대응(docs/room1009_outfits.md)
 - 케이 얼굴 앳되게 시안(2026-12-06 하드2, 케이 11이 넘김, 승인 전): tools/characters/makehuman/youth.py(S=세기), 시안 docs/mockups/kay_face_young.jpg(지금/0.6/1.0/1.4). claude/kay-11의 make_reel_hi.sh 결과에 적용해 찍음. 게임·Room1009 모델은 안 바꿈
