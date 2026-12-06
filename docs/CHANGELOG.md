@@ -350,3 +350,4 @@
 - 2026-12-06 유키 70차: 치마 아랫단 톱니 원인(skirthem.py가 낮은 점만 올림) → skirthem2.py로 아랫단 높이 통일 시안(docs/mockups/yuki_ref70.png).
 - 유키 새 얼굴 확정(후보 8번: face62d + 가는 앞머리·밝은 머리색·도톰한 눈썹), final.env·final.sh에 넣고 사진용 p34a.json 다시 조립. 게임용은 아직
 - 2026-12-06 유키 70·71차 반영: 치마 아랫단 skirthem2(final.sh), 게임용 새 얼굴로 다시 만듦, 포즈 9장·의상 10벌(yuki_ref71a/b) 새 얼굴로 다시 찍음.
+- 2026-12-06 유키 72차: 새 얼굴 놀람 표정 시안(눈썹 안쪽 크게 올림, yuki/surprise72.json, docs/mockups/yuki_ref72.png). 치마 갈라짐은 어려운 일 4에 넘김.
