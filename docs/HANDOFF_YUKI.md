@@ -523,3 +523,4 @@
 - 75차 슬픔 2번 확정(사용자 선택): 눈썹 안쪽 1.5, 눈 0.45, 입 depression 0.45·compression 0.45·pursing 0.15. 값은 `yuki/expr75.json` sad[2]. pose10/10_face_sad.jpg 바꿈
 - 76차(사용자 선택 5): 웃을 때 입꼬리 내림. 활짝 웃음 = grin에서 corner 0.6·elevation 0.12·open 0.14·retraction 0.12(`expr75.json` grin76[1]) → pose10/02_wave, 08_face_grin. 미소 = corner 0.42·elevation 0.03·slit 0.2(smile76[1]) → pose10/01_smile
 - 치마 갈라짐 고침(2026-12-06 어려운 일 5, 사용자 선택 3번): 치마 점의 허벅지 묶음값을 x 위치로 좌우에 부드럽게 섞음(`yuki/skirtweight.py`, BL 0.95·PV 0). `draft/p34a.json`·`game/yuki_game.json`의 shorts 메시에 적용했고 `final.sh`에도 한 줄 넣음. BL 1.3 이상이나 PV>0은 앞으로 나온 허벅지가 치마를 뚫음. 시안 `docs/mockups/yuki/skirt76_weight.jpg`. 포즈 사진(pose10 등)은 다시 찍지 않았음
+- 77차 이마 줄(사용자 선택 1, 2026-12-06): 새 얼굴에도 미간 위 가는 세로 줄 남음(원인 51차와 같음, 머리 그림 이음매). `PAD=40 python3 yuki/hairpad.py`로 없어짐(시안 yuki_ref77·77b). **치마 갈라짐(어려운 일 5에 다시 맡김) 끝난 뒤** 사진용·게임용에 반영하고 final.sh 끝(bangseam·hairlight 뒤)에 넣을 것. 지금은 아직 안 넣음
