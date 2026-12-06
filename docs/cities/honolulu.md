@@ -34,3 +34,7 @@
 - 0.180 배포, 실제 주소에서 언덕 보임 확인(docs/mockups/honolulu_crater_live.png). 아직: 휴대폰 성능 확인
 - 다듬기 시안 docs/mockups/honolulu_crater_tune.html(봉우리 ①~③, 남쪽 비탈 ①~③). 남쪽 비탈 벽은 비탈 중턱 외딴 건물 둘레를 깎아 생긴 구덩이(71도). 도구 옵션 SMOOTH·SLOPE·HILLB(1이면 외딴 건물 10채 뺌, 기본 0). 사용자 선택 기다림
 - 2026-12-05 다듬기 사용자 선택: 봉우리 ① 그대로, 비탈 ② 외딴 건물 10채 빼기(HILLB 기본 1, tiles에서 지움). 함께 고친 문제: 지형 32m 칸 세모가 차도 위를 최대 4.8m 덮었음(0.180) → 차도 가장자리 40m까지 평평(ROADFLAT), 길·보도 위 지형 0곳 확인. 확인 화면 docs/mockups/honolulu_crater_south.png
+
+## 길 넓히기 (2026-12-06 사용자 요청: 차가 한 대밖에 못 지나감)
+- `python3 tools/honolulu/widen_roads.py cities/honolulu`: 양방향 길 최소 10m, 일방통행 최소 8m(공통 도구는 동네 길 6~7m). 1,298구간 중 892구간 넓힘. 넓힌 길 안으로 들어간 건물 꼭짓점 84개는 길 가장자리 밖으로 밀어냄. 지도를 다시 만들면 build_honolulu.py → widen_roads.py → add_terrain.py 순서
+- 9m 넘는 길이 늘어 야자수도 늘었음(엔진 style.palms 기준). 화면 안 삼각형 17.5만 → 16.4만으로 성능 차이 없음. 전후 화면 docs/mockups/honolulu_narrow_before.png, honolulu_wide_roads.png
