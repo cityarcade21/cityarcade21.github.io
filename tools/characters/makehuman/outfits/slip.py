@@ -13,6 +13,7 @@ HEM = E('HEM', -2.0)          # 밑단 높이(무릎 -3.1, 사타구니 약 0.3)
 OFF = E('OFF', 0.05)          # 살에서 띄우는 거리(0.1m 단위 → 5mm)
 FLARE = E('FLARE', 0.09)      # 엉덩이 아래로 내려갈수록 퍼지는 정도(0.1 단위 높이당)
 COWL = E('COWL', 0.03)        # 앞 가운데 넥이 늘어지는 정도
+SXM = E('SXM', 2.2)   # 2026-12-06 새 몸: 손가락 살이 팔로 안 잡혀(벌린 기본 자세에서 손이 x 3~4) 몸통 단면·묶음에서 뺀다
 C, R = 56, 44                 # 둘레 칸, 세로 칸
 M = json.load(open(SRC)); B = Body(M)
 
@@ -21,10 +22,10 @@ ys = np.arange(HEM - 0.2, 5.0, 0.1)
 th = np.pi + 2 * np.pi * np.arange(C) / C       # u=0 이 등 가운데, u=0.5 가 앞 가운데
 cz = []; RR = []
 for y in ys:
-    pts = B.section(y); c = np.array([0.0, np.median(pts[:, 1])]); cz.append(c[1]); RR.append(hull_radius(pts, c, th))
+    pts = B.section(y, xmin=-SXM, xmax=SXM); c = np.array([0.0, np.median(pts[:, 1])]); cz.append(c[1]); RR.append(hull_radius(pts, c, th))
 cz = np.array(cz); RR = np.array(RR)
 cz = np.convolve(np.pad(cz, 3, mode='edge'), np.ones(7) / 7, 'valid')   # 중심이 들쭉날쭉하지 않게
-RR = np.array([hull_radius(B.section(y), np.array([0, z]), th) for y, z in zip(ys, cz)])
+RR = np.array([hull_radius(B.section(y, xmin=-SXM, xmax=SXM), np.array([0, z]), th) for y, z in zip(ys, cz)])
 RAW = RR.copy()
 RR = smooth_rows(RR, 3)
 RR = np.maximum(RR, RAW)
@@ -61,7 +62,7 @@ U = np.tile(np.arange(C) / C, (R, 1)); V = 0.02 + 0.86 * s[:, None] * np.ones((1
 pos, uv, F = grid_mesh(X, U, V)
 
 # 3) 어깨끈: 앞 끈 자리 → 어깨 위 → 등 끈 자리. 몸에서 OFF+ 띄운 띠
-trunk = ~B.isarm & ~B.ishead
+trunk = ~B.isarm & ~B.ishead & (np.abs(B.P[:, 0]) < SXM)
 tk = cKDTree(B.P[trunk]); TP = B.P[trunk]; TN = B.N[trunk]
 sp, su, sf = [], [], []
 for side in ((1, -1) if STRAPS else ()):
@@ -114,6 +115,10 @@ if os.environ.get("DBG"):
     s_ = (B.P[:, 1] > -1.8) & (B.P[:, 1] < -1) & ~B.isarm; print("dbg n", s_.sum(), "inside", inside[s_].sum(), "rb-rg", np.round(np.percentile((rb - rg)[s_], [10, 50, 90]), 2))
 hid = hide_faces(B, pos, F, inside=inside, margin_ring=False)   # 몸 면이 커서(줄인 모델) 한 줄 남기면 허벅지가 통째로 남는다
 print('dress verts', len(pos), 'tris', len(F), 'hidden body faces', len(hid))
-mesh = mesh_json('slip', pos, uv, F, W, B.NB, 'slip_01.jpg', {'double': True, 'rough': 0.42, 'sheen': 1}, nsmooth=int(E('NSM', 6)))
-json.dump({'shape': 'slip', 'meshes': [mesh], 'hide': runs(hid)}, open(DST, 'w'), separators=(',', ':'))
+NAME = os.environ.get('NAME', 'slip')   # 2026-12-06 수건 옷(towel)도 이 모양으로: NAME=towel이면 천이 두툼하고 광택 없이, 신발(slippers)을 뺌(맨발)
+mat = {'double': True, 'rough': 0.42, 'sheen': 1} if NAME == 'slip' else {'double': True, 'rough': 0.95}
+mesh = mesh_json(NAME, pos, uv, F, W, B.NB, NAME + '_01.jpg', mat, nsmooth=int(E('NSM', 6)))
+out = {'shape': NAME, 'meshes': [mesh], 'hide': runs(hid)}
+if NAME == 'towel': out['noBase'] = ['slippers']   # 이 옷을 입으면 기본 몸의 슬리퍼를 그리지 않는다(맨발)
+json.dump(out, open(DST, 'w'), separators=(',', ':'))
 print('size', os.path.getsize(DST))
