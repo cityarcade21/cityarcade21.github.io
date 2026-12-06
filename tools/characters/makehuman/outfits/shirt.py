@@ -60,6 +60,9 @@ if E('LAPEL', 0) > 0:   # 2026-12-06 정장 재킷: 서 있는 상자 깃 대신
             rows[j].append(q)
     Xc = np.array(rows); n = len(cs)
     Uc = np.tile(np.linspace(0, 1, n), (K_ + 1, 1)); Vc = np.tile(np.linspace(0.988, 0.995, K_ + 1)[:, None], (1, n))
+if E('CSM', 0) > 0:   # 깃 윗선·끝선 들쭉날쭉 펴기: 둘레 방향으로 이웃 점과 평균(끝 점은 그대로)
+    for _ in range(int(E('CSM', 0))):
+        Xc[:, 1:-1] = 0.25 * Xc[:, :-2] + 0.5 * Xc[:, 1:-1] + 0.25 * Xc[:, 2:]
 pc, uc, fc = grid_mesh(Xc, Uc, Vc, closed_u=False)
 if E('LAPEL', 0) > 0:   # 라펠이 검정 위 검정이라 묻히지 않게: 접힌 앞선은 밝게, 바깥 끝선은 어둡게(점 밝기, 1보다 크면 그림보다 밝음)
     sh_ = np.full((K_ + 1, n), E('LBR', 1.6)); sh_[0] = E('LFOLD', 2.6); sh_[1] = 2.0; sh_[-1] = 0.6
