@@ -1,0 +1,95 @@
+{
+"1": {
+"legsIn": 5,
+"kneeR": 12,
+"hipRoll": -5,
+"dx": -0.03,
+"arms": {
+"l": {
+"raise": -32,
+"fwd": 6
+},
+"r": {
+"raise": -32,
+"fwd": 6
+}
+}
+},
+"2": {
+"legsIn": 5,
+"kneeL": 12,
+"hipRoll": 5,
+"dx": 0.03,
+"arms": {
+"r": {
+"raise": -34,
+"fwd": 6
+},
+"l": {
+"raise": -8,
+"fwd": -12,
+"elbow": 120,
+"twist": 90
+}
+}
+},
+"3": {
+"legsIn": 5,
+"kneeR": 12,
+"hipRoll": -5,
+"arms": {
+"l": {
+"raise": -40,
+"fwd": 35,
+"elbow": 135,
+"twist": 0
+},
+"r": {
+"raise": -32,
+"fwd": 6
+}
+},
+"head": [
+6,
+6,
+8
+]
+},
+"4": {
+"legsIn": 5,
+"kneeR": 10,
+"hipRoll": -4,
+"arms": {
+"l": {
+"raise": -42,
+"fwd": 28,
+"elbow": 105,
+"twist": 20
+},
+"r": {
+"raise": -42,
+"fwd": 28,
+"elbow": 105,
+"twist": 20
+}
+}
+},
+"5": {
+"legsIn": 5,
+"kneeL": 12,
+"hipRoll": 5,
+"dx": 0.03,
+"arms": {
+"r": {
+"raise": -34,
+"fwd": 6
+},
+"l": {
+"raise": -8,
+"fwd": -12,
+"elbow": 120,
+"twist": -90
+}
+}
+}
+}

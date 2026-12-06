@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>K 옷 모양 10가지</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#0b0710;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#f6e6ef;padding:24px;display:flex;flex-wrap:wrap;gap:24px;justify-content:center}
+.ph{width:390px;height:844px;border-radius:40px;overflow:hidden;position:relative;background:#120a14;flex:none}
+.room{position:absolute;left:0;right:0;top:0;height:640px;background:
+ radial-gradient(ellipse at 30% 18%,rgba(255,196,140,.35),transparent 45%),
+ radial-gradient(ellipse at 80% 60%,rgba(255,90,170,.18),transparent 50%),
+ linear-gradient(#3a2230,#1d1019 70%,#140a12)}
+.frame{position:absolute;left:14px;right:14px;top:70px;height:570px;border:10px solid #f3efe8;border-bottom:none;box-shadow:inset 0 0 40px rgba(0,0,0,.6)}
+.no{position:absolute;top:26px;left:0;right:0;text-align:center;font:500 12px Georgia,serif;letter-spacing:6px;color:#e8cfa6}
+svg.big{position:absolute;left:24px;top:80px;width:342px;height:560px}
+svg.mini{position:absolute;right:20px;top:470px;width:62px;height:160px;background:rgba(20,10,18,.75);border:1px solid rgba(255,220,235,.25);border-radius:8px}
+.mini-l{position:absolute;right:20px;top:452px;width:62px;text-align:center;font-size:10px;color:#cfb1c2}
+.card{position:absolute;left:14px;right:14px;bottom:16px;top:652px;background:rgba(35,18,32,.92);border:1px solid rgba(255,190,225,.25);border-radius:22px;padding:14px 16px}
+.card h2{font-size:19px;color:#ffd6ec;margin-bottom:6px}
+.card h2 b{display:inline-block;width:28px;height:28px;border-radius:50%;background:#ff6fb5;color:#fff;text-align:center;line-height:28px;font-size:15px;margin-right:8px}
+.card p{font-size:13px;line-height:1.55;color:#e8d3df}
+.card .t{color:#ffb4d9}
+.head{width:100%;text-align:center;margin-bottom:-6px}
+.head h1{font-size:22px;color:#ffd6ec}.head p{font-size:13px;color:#cfb1c2;margin-top:6px;line-height:1.6}
+</style></head><body>
+<div class="head"><h1>K 옷 모양 10가지 (시안)</h1><p>큰 그림 = Room1009에서 실제로 보이는 범위(머리~허벅지 중간), 오른쪽 작은 그림 = 전신<br>색은 모양을 구분하려고 임시로 칠한 것. 색·무늬 10가지는 모양이 정해진 뒤 따로 시안을 드립니다</p></div>
+<div id="out" style="display:contents"></div>
+<script>
+// 몸 좌표: 머리 꼭대기 y=0, 발 y=560, 가운데 x=100 (키 약 165cm → 1단위 ≈ 0.3cm)
+const SK='#f2d2c2',SKD='#d9ae9c',HAIR='#efd28a',HAIRD='#c9a65a';
+function cr(pts,closed=true){ // Catmull-Rom → Bezier
+  const n=pts.length;let d=`M${pts[0][0]},${pts[0][1]}`;
+  const P=i=>closed?pts[(i+n)%n]:pts[Math.max(0,Math.min(n-1,i))];
+  const last=closed?n:n-1;
+  for(let i=0;i<last;i++){const p0=P(i-1),p1=P(i),p2=P(i+1),p3=P(i+2);
+    if(p1[2]||p2[2]==='s'){d+=`L${p2[0]},${p2[1]}`;continue}
+    d+=`C${(p1[0]+(p2[0]-p0[0])/6).toFixed(1)},${(p1[1]+(p2[1]-p0[1])/6).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])/6).toFixed(1)},${(p2[1]-(p3[1]-p1[1])/6).toFixed(1)} ${p2[0]},${p2[1]}`}
+  return d+(closed?'Z':'')}
+// 오른쪽 반 점 목록(가운데 위 → 가운데 아래) 을 좌우 대칭으로
+function sym(r){const L=r.slice(1,-1).reverse().map(p=>[200-p[0],p[1],p[2]]);return cr(r.concat(L))}
+const path=(d,f,s,sw,extra='')=>`<path d="${d}" fill="${f}" ${s?`stroke="${s}" stroke-width="${sw||1.2}"`:''} ${extra}/>`;
+const line=(pts,s,w,extra='')=>`<path d="${cr(pts,false)}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
+const both=f=>f(1)+f(-1); // 좌우 둘 다
+const mx=(x,s)=>s>0?x:200-x;
+
+// 맨몸
+function body(){
+  let g='';
+  // 팔
+  g+=both(s=>line([[mx(140,s),118],[mx(150,s),165],[mx(153,s),208]],SK,21)+line([[mx(153,s),208],[mx(154,s),250],[mx(150,s),292]],SK,15)
+    +`<ellipse cx="${mx(150,s)}" cy="307" rx="8" ry="15" fill="${SK}"/>`);
+  // 몸통+다리
+  g+=path(sym([[100,84],[110,84],[112,100],[134,108],[146,118],[146,140],[142,160],[134,182],[130,202],[136,226],[141,248],[142,270],[138,300],[133,340],[128,380],[124,412],[123,450],[120,500],[117,535],[118,548,'s'],[104,550],[104,536],[104,490],[104,450],[104,412],[103,360],[101,300],[100,292]]),SK);
+  // 가슴 음영
+  g+=both(s=>`<path d="M${mx(104,s)},160 Q${mx(122,s)},170 ${mx(138,s)},152" fill="none" stroke="${SKD}" stroke-width="1.2" opacity=".6"/>`);
+  return g}
+function head(){
+  let g='';
+  g+=`<path d="M60,40 C58,0 142,0 140,40 L146,92 C130,100 118,96 116,88 L84,88 C82,96 70,100 54,92Z" fill="${HAIRD}"/>`; // 뒷머리
+  g+=`<rect x="91" y="70" width="18" height="34" rx="6" fill="${SK}"/>`;
+  g+=`<ellipse cx="100" cy="46" rx="28" ry="36" fill="${SK}"/>`;
+  g+=`<path d="M72,34 C70,0 130,0 128,34 C120,20 104,16 86,24 C80,28 76,30 72,34Z" fill="${HAIR}"/>`;
+  g+=`<path d="M72,34 C64,52 64,76 74,90 C66,84 60,70 62,50Z M128,34 C136,52 136,76 126,90 C134,84 140,70 138,50Z" fill="${HAIR}"/>`;
+  g+=`<ellipse cx="89" cy="46" rx="5" ry="2.6" fill="#3d6b8f"/><ellipse cx="111" cy="46" rx="5" ry="2.6" fill="#3d6b8f"/>`;
+  g+=`<path d="M82,39 Q89,35 96,38 M104,38 Q111,35 118,39" stroke="#a98049" stroke-width="1.6" fill="none"/>`;
+  g+=`<path d="M93,68 Q100,72 107,68" stroke="#c76f7a" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+  g+=`<circle cx="71" cy="64" r="5" fill="none" stroke="#e7b852" stroke-width="1.4"/><circle cx="129" cy="64" r="5" fill="none" stroke="#e7b852" stroke-width="1.4"/>`;
+  return g}
+
+// 옷 10가지
+const S={
+robe:{n:'실크 가운 (로브)',c:'#7e1f3d',hi:'#b2405f',
+ note:'무릎 길이, 허리 끈, 깊지 않은 V넥, 팔꿈치까지 넓은 소매. 안에는 슬립(같은 색 띠만 살짝 보임).',
+ hide:'몸통·윗팔·허벅지 숨김, 가슴 위 V 부분과 아랫다리는 보임',
+ draw:o=>{let g='';
+  g+=both(s=>path(cr([[mx(138,s),112],[mx(160,s),120],[mx(176,s),214],[mx(146,s),220],[mx(142,s),150]]),o.c,o.hi,1));
+  g+=path(sym([[100,176],[108,100],[118,98],[146,116],[146,140],[138,186],[134,204],[144,240],[150,300],[154,404,'s'],[100,404]]),o.c,o.hi,1);
+  g+=`<path d="M108,100 L100,176 L92,100" fill="none" stroke="${o.hi}" stroke-width="5"/>`;
+  g+=`<path d="M100,176 L110,404" stroke="${o.hi}" stroke-width="1.4"/>`;
+  g+=`<rect x="64" y="198" width="72" height="9" rx="3" fill="${o.hi}"/><path d="M116,206 l-6,38 l6,2 l4,-38 M122,206 l8,34 l5,-2 l-6,-32" fill="${o.hi}"/>`;
+  g+=`<path d="M95,170 Q100,160 105,170" fill="none" stroke="#5a1029" stroke-width="2"/>`;
+  return g}},
+slip:{n:'슬립 원피스',c:'#c9a27a',hi:'#ead2b4',
+ note:'가는 끈, 가슴 위 살짝 늘어지는(카울) 넥, 몸에 붙는 실크, 무릎 위 길이. 팔·어깨 맨살.',
+ hide:'가슴 아래~허벅지만 숨김. 가슴 위·어깨·팔은 몸이 그대로 보여야 함(구멍 주의 1순위)',
+ draw:o=>{let g='';
+  g+=both(s=>`<path d="M${mx(112,s)},100 L${mx(122,s)},142" stroke="${o.hi}" stroke-width="2"/>`);
+  g+=path(sym([[100,150],[112,144],[124,140],[140,146],[140,166],[133,190],[130,206],[138,232],[143,262],[144,300],[142,372,'s'],[100,376]]),o.c,o.hi,1);
+  g+=`<path d="M74,146 Q100,168 126,146" fill="none" stroke="${o.hi}" stroke-width="1.6"/><path d="M80,154 Q100,172 120,154" fill="none" stroke="${o.hi}" stroke-width="1" opacity=".7"/>`;
+  g+=`<path d="M118,230 Q122,300 120,370 M84,240 Q80,300 82,370" stroke="${o.hi}" stroke-width="1" opacity=".5" fill="none"/>`;
+  return g}},
+offknit:{n:'오프숄더 니트',c:'#e7dbe9',hi:'#b9a4bf',
+ note:'어깨선 아래로 내려온 넓은 목, 손등까지 오는 긴 소매, 엉덩이 아래까지 오는 넉넉한 길이(니트 미니 원피스처럼). 쇄골·어깨 맨살.',
+ hide:'가슴~엉덩이·팔 전체 숨김. 어깨·쇄골·가슴 윗부분은 몸이 보여야 함',
+ draw:o=>{let g='';
+  g+=both(s=>line([[mx(146,s),130],[mx(158,s),210],[mx(156,s),298]],o.c,25)+line([[mx(146,s),130],[mx(158,s),210],[mx(156,s),298]],o.hi,25,'opacity=".18" stroke-dasharray="1 5"'));
+  g+=path(sym([[100,130],[124,128],[146,124],[152,140],[146,170],[144,210],[148,250],[150,290],[150,312,'s'],[100,316]]),o.c,o.hi,1);
+  g+=`<path d="M48,126 Q100,138 152,126" fill="none" stroke="${o.hi}" stroke-width="6" stroke-dasharray="2 3"/>`;
+  g+=`<path d="M50,306 L150,306" stroke="${o.hi}" stroke-width="6" stroke-dasharray="2 3"/>`;
+  for(let x=70;x<=130;x+=12)g+=`<path d="M${x},140 L${x},300" stroke="${o.hi}" stroke-width="1" opacity=".45"/>`;
+  return g}},
+shirt:{n:'셔츠 원피스 (큰 남자 셔츠)',c:'#f4f2ee',hi:'#a9b4c8',
+ note:'어깨가 떨어지는 큰 흰 셔츠, 윗단추 두 개 풀림, 소매 걷어 올림, 앞뒤가 둥근 밑단(허벅지 중간).',
+ hide:'몸통·윗팔·허벅지 윗부분 숨김. 목 아래 단추 풀린 곳은 몸이 보임',
+ draw:o=>{let g='';
+  g+=both(s=>path(cr([[mx(134,s),110],[mx(162,s),128],[mx(170,s),214],[mx(144,s),218],[mx(142,s),150]]),o.c,o.hi,1)+`<rect x="${s>0?144:34}" y="200" width="22" height="16" rx="4" fill="#e6e3dc" stroke="${o.hi}"/>`);
+  g+=path(sym([[100,150],[106,104],[116,100],[148,118],[150,160],[146,210],[150,260],[152,320],[140,334],[118,320],[100,330]]),o.c,o.hi,1);
+  g+=`<path d="M100,150 L106,104 L120,96 L114,116 Z M100,150 L94,104 L80,96 L86,116 Z" fill="#fff" stroke="${o.hi}"/>`;
+  g+=`<path d="M100,150 L100,330" stroke="${o.hi}"/>`;for(let y=170;y<330;y+=34)g+=`<circle cx="103" cy="${y}" r="2" fill="${o.hi}"/>`;
+  return g}},
+pajama:{n:'홈웨어 잠옷 세트',c:'#f3c6d6',hi:'#fff6fa',
+ note:'깃이 있는 새틴 잠옷 위·아래, 테두리 흰 선(파이핑), 긴 소매, 발목까지 긴 바지. 단정하고 러블리.',
+ hide:'목 아래 V 부분만 빼고 몸통·팔·다리 전부 숨김(가장 쉬움)',
+ draw:o=>{let g='';
+  g+=both(s=>line([[mx(142,s),122],[mx(154,s),208],[mx(152,s),290]],o.c,22)+`<path d="M${mx(144,s)},286 L${mx(160,s)},286" stroke="${o.hi}" stroke-width="3"/>`);
+  g+=path(sym([[100,104],[112,100],[146,118],[146,160],[140,200],[144,250],[142,276],[138,330],[132,420],[128,540,'s'],[104,540],[104,420],[101,300],[100,292]]),o.c,null);
+  g+=path(sym([[100,150],[108,100],[118,98],[146,118],[146,160],[140,200],[146,250],[148,282,'s'],[100,282]]),o.c,o.hi,2);
+  g+=`<path d="M100,150 L108,100 L122,106 L112,126 Z M100,150 L92,100 L78,106 L88,126 Z" fill="${o.c}" stroke="${o.hi}" stroke-width="2"/>`;
+  g+=`<rect x="122" y="168" width="16" height="16" rx="2" fill="none" stroke="${o.hi}" stroke-width="2"/>`;
+  for(let y=170;y<280;y+=30)g+=`<circle cx="100" cy="${y}" r="2.2" fill="${o.hi}"/>`;
+  return g}},
+hoodie:{n:'후드티',c:'#9b8fb8',hi:'#d9d2ea',
+ note:'헐렁한 오버사이즈 후드, 모자는 등 뒤로, 끈 두 개, 앞주머니, 엉덩이를 덮는 길이. 아래는 짧은 반바지(거의 안 보임).',
+ hide:'몸통·팔 전체·엉덩이 숨김. 목만 보임',
+ draw:o=>{let g='';
+  g+=`<path d="M64,98 C60,128 140,128 136,98 C128,90 72,90 64,98Z" fill="${o.hi}" opacity=".9"/>`;
+  g+=both(s=>line([[mx(146,s),122],[mx(160,s),210],[mx(156,s),286]],o.c,28)+`<rect x="${mx(156,s)-11}" y="280" width="22" height="12" rx="4" fill="${o.hi}"/>`);
+  g+=path(sym([[100,104],[118,100],[150,120],[154,170],[150,230],[152,300,'s'],[100,304]]),o.c,o.hi,1);
+  g+=`<path d="M70,240 L130,240 L138,290 L62,290Z" fill="none" stroke="${o.hi}" stroke-width="1.5"/>`;
+  g+=`<path d="M94,110 L92,160 M106,110 L108,158" stroke="${o.hi}" stroke-width="2.4" stroke-linecap="round"/>`;
+  g+=`<rect x="54" y="292" width="92" height="8" fill="${o.hi}" opacity=".7"/>`;
+  return g}},
+cocktail:{n:'칵테일 드레스',c:'#111014',hi:'#8a6a9a',
+ note:'하트 모양 가슴선 + 가는 어깨끈, 허리 잘록, 무릎 위 A라인 치마. 밤 호텔에 가장 "섹시"한 쪽(노출은 슬립 원피스 수준).',
+ hide:'가슴~허벅지 숨김. 어깨·팔·가슴 윗부분은 몸이 보여야 함',
+ draw:o=>{let g='';
+  g+=both(s=>`<path d="M${mx(114,s)},100 L${mx(126,s)},142" stroke="${o.c}" stroke-width="2.4"/>`);
+  g+=path(cr([[100,156],[110,142],[126,140],[140,148],[138,176],[130,204],[142,240],[160,330],[156,344,'s'],[100,350],[44,344,'s'],[40,330],[58,240],[70,204],[62,176],[60,148],[74,140],[90,142]]),o.c,o.hi,1.2);
+  g+=`<path d="M130,206 L70,206" stroke="${o.hi}" stroke-width="1.4"/>`;
+  g+=`<path d="M100,210 Q96,280 80,344 M100,210 Q104,280 122,346 M118,212 Q130,280 146,340 M82,212 Q70,280 56,340" stroke="${o.hi}" stroke-width=".8" opacity=".6" fill="none"/>`;
+  return g}},
+blouse:{n:'블라우스 + 스커트',c:'#fbf0f2',hi:'#c9a1ad',c2:'#5b2a45',
+ note:'목에 리본 매는 하늘하늘한 블라우스(부푼 소매, 손목 주름) + 허리 높은 무릎길이 스커트. 단정한데 미스테리한 쪽.',
+ hide:'목 아래부터 무릎까지·팔 전체 숨김',
+ draw:o=>{let g='';
+  g+=both(s=>line([[mx(142,s),122],[mx(160,s),180],[mx(156,s),210]],o.c,30)+line([[mx(156,s),210],[mx(156,s),250],[mx(151,s),288]],o.c,18)+`<path d="M${mx(143,s)},288 L${mx(159,s)},288" stroke="${o.hi}" stroke-width="4"/>`);
+  g+=path(sym([[100,100],[112,98],[146,118],[146,160],[136,196],[132,206,'s'],[100,206]]),o.c,o.hi,1);
+  g+=path(sym([[100,196],[132,196],[140,240],[146,300],[150,420,'s'],[100,422]]),o.c2,'#8a4d6c',1.2);
+  g+=`<path d="M100,108 C84,110 80,126 92,126 C96,126 98,116 100,112 C102,116 104,126 108,126 C120,126 116,110 100,108Z M98,114 L88,160 M102,114 L114,158" fill="${o.c}" stroke="${o.hi}" stroke-width="1.6"/>`;
+  return g}},
+cropwide:{n:'크롭 니트 + 와이드 팬츠',c:'#efe3d0',hi:'#b9a688',c2:'#2c2a3a',
+ note:'배꼽 위까지 오는 짧은 니트(긴 소매) + 허리 높은 통 넓은 바지(발목까지). 허리 맨살이 2~3cm만 보임.',
+ hide:'가슴·팔·허리 아래 다리 숨김. 허리 맨살 띠는 몸이 보여야 함',
+ draw:o=>{let g='';
+  g+=both(s=>line([[mx(142,s),122],[mx(154,s),208],[mx(152,s),292]],o.c,22));
+  g+=path(sym([[100,206],[132,204],[142,240],[146,280],[150,380],[156,548,'s'],[104,548],[104,420],[102,300],[100,294]]),o.c2,'#4a4760',1);
+  g+=path(sym([[100,100],[112,98],[146,118],[148,160],[140,188],[138,192,'s'],[100,194]]),o.c,o.hi,1);
+  g+=`<path d="M62,188 L138,188" stroke="${o.hi}" stroke-width="5" stroke-dasharray="2 2"/>`;
+  g+=`<path d="M86,100 Q100,112 114,100" fill="none" stroke="${o.hi}" stroke-width="4" stroke-dasharray="2 2"/>`;
+  g+=`<path d="M100,206 L102,548" stroke="#4a4760"/>`;
+  return g}},
+tee:{n:'지금 옷 (흰 티 + 분홍 반바지)',c:'#fbfbfb',hi:'#cfcfd6',c2:'#ef7fb2',
+ note:'지금 Room1009 K가 입은 그대로. 10가지 모양 중 하나로 남김(이미 맞춰져 있어 새로 만들 것 없음).',
+ hide:'지금 몸 그대로 사용',
+ draw:o=>{let g='';
+  g+=path(sym([[100,214],[132,212],[140,240],[142,270],[140,300],[136,324,'s'],[104,326],[102,300],[100,294]]),o.c2,'#c9558c',1);
+  g+=both(s=>path(cr([[mx(136,s),112],[mx(156,s),124],[mx(162,s),168],[mx(140,s),172]]),o.c,o.hi,1));
+  g+=path(sym([[100,102],[112,98],[146,118],[146,160],[136,190],[134,214,'s'],[100,216]]),o.c,o.hi,1);
+  g+=`<path d="M88,100 Q100,110 112,100" fill="none" stroke="${o.hi}" stroke-width="2"/>`;
+  return g}},
+};
+const ORDER=['robe','slip','offknit','shirt','pajama','hoodie','cocktail','blouse','cropwide','tee'];
+function figure(k){return `<g>${body()}${S[k].draw(S[k])}${head()}</g>`}
+let html='';
+ORDER.forEach((k,i)=>{const o=S[k];
+ html+=`<div class="ph"><div class="room"></div><div class="no">ROOM 1009</div><div class="frame"></div>
+ <svg class="big" viewBox="2 -14 196 320">${figure(k)}</svg>
+ <div class="mini-l">전신</div><svg class="mini" viewBox="-10 -10 220 580">${figure(k)}</svg>
+ <div class="card"><h2><b>${i+1}</b>${o.n}</h2><p>${o.note}</p><p class="t" style="margin-top:6px">몸 숨김: ${o.hide}</p></div></div>`});
+document.getElementById('out').innerHTML=html;
+</script>
+</body></html>
