@@ -598,16 +598,16 @@ async function turnShow(d,o){if(!K.g)return;const r0=K.g.rotation.y,to=r0+o.ang*
  const st={u:0,g:0};const W=o.walk?lay({pose:(P,w)=>{const s=Math.sin(Math.PI*4*st.g);mixP(P,{kneeL:16*Math.max(0,s),kneeR:16*Math.max(0,-s),leg:{l:{hip:10*Math.max(0,s)},r:{hip:10*Math.max(0,-s)}}},w*Math.sin(Math.PI*st.g))}}):null;
  const walk=async(a,b)=>{st.g=0;W.w=1;await anim(2600,E.io,t=>{st.g=t;K.gz=lerp(a,b,t)});W.w=0};
  await Promise.all([turnElegant(r0,to,BACK_TURN),anim(2000,E.io,cm)]);if(o.walk)await walk(0,o.walk);
- const L=lay({pose:(P,w)=>{mixP(P,o.pose,w);if(o.aim)aimCam(P,w);if(o.add)addP(P,o.add(st.u),w)}}),H=o.hands?hold(...o.hands):null;
+ const L=lay({pose:(P,w)=>{mixP(P,o.pose,w);if(o.aim)aimCam(P,w);if(o.add)addP(P,o.add(st.u,o.T||3000),w)}}),H=o.hands?hold(...o.hands):null;
  if(H)fin(H,1500);if(o.face)anim(1500,E.io,t=>K.face(o.face[0]*t,o.face[1]*t));await fin(L,1500);
- await anim(Math.max(o.ms||2800,d-3000),t=>t,u=>st.u=u);
+ o.T=Math.max(o.ms||2800,d-3000);await anim(o.T,t=>t,u=>st.u=u);
  if(H)fout(H,1200);if(o.face)anim(1200,E.io,t=>K.face(o.face[0]*(1-t),o.face[1]*(1-t)));await fout(L,1200);K.face(0,0);
  if(o.walk){await turnElegant(to,r0,BACK_TURN);await Promise.all([walk(o.walk,0),anim(2600,E.io,t=>cm(1-t))])}else await Promise.all([turnElegant(to,r0,BACK_TURN),anim(2000,E.io,t=>cm(1-t))]);   // 돌아오며 카메라도 같이 돌아옴
  if(W)LAY.delete(W);K.gz=0;K.g.rotation.y=r0}
 const sn=x=>Math.sin(Math.PI*2*x);
 const LIKEB={
  nod:{ang:175,pose:{spine:[0,0,0],head:[6,-25,0],dx:-.03,kneeR:8,kneeL:0,legsIn:5},add:u=>({head:[12*Math.max(0,sn(u*2)),0,-5*Math.max(0,sn(u*2))]}),ms:3000},   // 1 어깨 너머로 보며 고개 까딱 두 번
- sway:{ang:175,pose:{spine:[0,0,0],head:[6,-25,0],kneeR:8,kneeL:8,legsIn:5,hipRoll:0,dx:0},add:u=>({hipRoll:22*sn(u*4),dx:.04*sn(u*4),spine:[0,0,-25*sn(u*4)],kneeR:14*sn(u*4),kneeL:-14*sn(u*4)}),ms:4200},   // 2 엉덩이 좌우로 살랑
+ sway:{ang:175,pose:{spine:[0,0,0],head:[6,-25,0],kneeR:8,kneeL:8,legsIn:5,hipRoll:0,dx:0},add:(u,T)=>{const v=sn(Math.max(0,Math.min(1,(u*T/1000-.7)/1.05)));   /* 한 번만 빠르게(2026-12-06 사용자) */return {hipRoll:18*v,dx:.035*v,spine:[0,0,-20*v],kneeR:12*v,kneeL:-12*v}},ms:2600},   // 2 엉덩이 좌우로 살랑
  sline:{ang:175,pose:{spine:[-12,0,0],head:[6,-25,0],hipRoll:-6,dx:-.03,kneeR:14,kneeL:0,legsIn:5},hands:['hipL']},   // 3 옆으로 서서 S라인
  headback:{ang:72,cam:.25,pose:{spine:[-8,-10,0],head:[-22,-25,8],kneeL:10,kneeR:0,dx:.03,legsIn:5},face:[1,.35],ms:3200},   // 4 고개 젖히고 눈 감기
  walkaway:{ang:180,cam:.6,pose:{spine:[0,0,0],head:[2,0,0],kneeL:0,kneeR:12,hipRoll:-6,dx:-.03,legsIn:5},ms:3000}};   // 7 뒤돌아 서 있기(걸어가기는 어색해 뺌, 2026-12-05 사용자 요청)
