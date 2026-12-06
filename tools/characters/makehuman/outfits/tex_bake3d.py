@@ -61,7 +61,7 @@ def officer_shirt(Q, N):
     x, y, z = Q[:, 0], Q[:, 1], Q[:, 2]; ax = np.abs(x); front = z > 0
     col = np.zeros((len(Q), 3)); a = np.zeros(len(Q)); tie = hx(OPT.get('TIE', '#3a3f27'))
     ky0, ky1 = float(OPT.get('KY0', 5.6)), float(OPT.get('KY1', 5.88))          # 매듭
-    knot = front & (y > ky0) & (y < ky1) & (ax < 0.07 + 0.04 * (y - ky0) / (ky1 - ky0))
+    knot = front & (y > ky0) & (y < ky1 - float(OPT.get('KR', 0)) * (ax / 0.11) ** 2) & (ax < 0.07 + 0.04 * (y - ky0) / (ky1 - ky0))   # KR: 매듭 윗선을 둥글게(2026-12-06, 위가 보풀처럼 잘려 보여서)
     t = np.clip((ky0 - y) / 2.6, 0, 1); w = float(OPT.get('TW0', 0.08)) + float(OPT.get('TW1', 0.09)) * t                            # 날: 아래로 갈수록 넓어짐
     tip = ky0 - 2.6
     blade = front & (y <= ky0) & (y > tip - 0.12) & (ax < np.minimum(w, w * (y - (tip - 0.12)) / 0.12 + 0.0))
