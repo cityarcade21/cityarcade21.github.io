@@ -502,3 +502,11 @@
 - 시안 `docs/mockups/yuki_ref69.html`·`.png`, 그림 `docs/mockups/yuki/g69/`(J0 지금, J1, J2 × s·q·b). 찍기: 59차 자세, d 2.6 ty 0.72 yaw 90·150·180 → (150,200,570,800)
 - **아직 모델·skirt64.json은 67차 2번 그대로.** 고르면 사진용·게임용에 skirtflat을 돌리고 skirt64.json pos를 바꾼다. 몸 면을 지우는 단계는 final.sh에 없으므로(skirtswap 뒤에 skirtflat을 K=1로 돌리면 치마는 그대로 두고 몸 면만 지움) 그때 final.sh 끝에 넣을 것
 - **결정·반영(2026-12-06)**: 사용자가 "많이 말고 조금만" → "아주 조금만 완만하게" → `K=0.9`로 `yuki/draft/p34a.json`(몸 면 67개 지움), `yuki/game/yuki_game.json`(지울 면 없음), `yuki/skirt64.json`(pos)에 반영. final.sh의 skirtswap 뒤에 `NOMOVE=1 skirtflat.py`(치마는 그대로, 몸 면만 지움)를 넣음. K=0.9라도 고르기(SY 0.2) 때문에 꼭대기는 0.2쯤 낮아진다. skirt64.json에 skirtround·skirtflat(NOMOVE 없이)를 다시 돌리지 말 것. 반영 뒤 그림 `docs/mockups/yuki/g69/after.jpg`(위 이전, 가운데 사진용, 아래 게임용). 밑단 들쭉날쭉은 사용자가 고르지 않아 그대로
+
+## 70차: 새 얼굴 확정·반영 (2026-12-06, 어려운 일 3 세션)
+
+- 사용자가 얼굴 후보 모음(1~9)에서 **8번**을 고름 = `yuki/face62d.json`(60→61→62차로 다듬은 얼굴에 눈 사이·인중을 중간으로) + 이마가 비치는 가는 앞머리 + 조금 밝은 갈색 머리 + 도톰한 갈색 일자 눈썹
+- 반영: `yuki/final.env`의 FACE_EXTRA에 face62d를 합침 / `yuki/final.sh` 앞머리 기본값 BN 28·WT0 0.003·WT1 0.006(예전 14·0.004·0.009), 눈썹 그림 `brow_y4.png`(새 `yuki/browthick.py`가 brow010.png에서 만듦), 머리색 밝히기(새 `yuki/hairlight.py`, bangseam 뒤. HAIRLIGHT=0이면 끔)
+- **사진용 `yuki/draft/p34a.json`을 make_yuki.sh → final.sh로 처음부터 다시 조립함**(가슴 50차 1번·치마·치마 엉덩이 K 0.9·몸 면 67개 지움 모두 그대로 나옴). 확인 그림 `docs/mockups/yuki/g70/final_face8.jpg`(앞·옆·뒤·얼굴·상체, 59차 수줍게 자세)
+- **게임용 `yuki/game/yuki_game.json`은 아직 옛 얼굴이다.** 39차 순서(NOSUB=1 final.sh → bakeface → decimate …)로 다시 만들어야 함. 의상 10벌 사진도 새 얼굴로 다시 찍어야 함
+- face60·61·62·62b·62c·63.json은 시안 값(지나온 단계)이라 지워도 됨. 참고 사진은 저장소에 없음(공개 저장소에 올리지 않음)

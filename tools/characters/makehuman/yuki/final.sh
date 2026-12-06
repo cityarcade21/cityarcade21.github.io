@@ -2,16 +2,17 @@
 # 확정 유키(2026-12-05, draft/p34a.json = 턱진 선 손질 + 새 가슴)를 조립 직후 모델(h0.json)에서 다시 만드는 순서 전체
 # bash final.sh <h0.json이 있는 폴더(make_yuki.sh의 out)> <결과.json> [머리 그림 이름(기본 hn_y1689_m.png)]
 # 먼저: set -a; . final.env; set +a; bash make_yuki.sh <폴더>.  그림(머리 그림 등)은 결과.json 옆 폴더에 있어야 한다(draft/)
-# 앞머리 값은 환경 변수로 바꿀 수 있다(BN WT0 WT1 SIDE_D ...). 턱진 선 없애기(bangseam.py)는 기본으로 켜짐(SEAM=0이면 끔, 머리 그림은 <이름>_s.png). 표정 "나"는 모델이 아니라 찍을 때 넣는다(HANDOFF_YUKI.md 25차)
+# 앞머리 값은 환경 변수로 바꿀 수 있다(BN WT0 WT1 SIDE_D ...). 2026-12-06 얼굴 8번부터 기본은 이마가 비치는 가는 앞머리(BN 28, WT0 0.003, WT1 0.006. 예전은 14·0.004·0.009). 턱진 선 없애기(bangseam.py)는 기본으로 켜짐(SEAM=0이면 끔, 머리 그림은 <이름>_s.png). 표정 "나"는 모델이 아니라 찍을 때 넣는다(HANDOFF_YUKI.md 25차)
 set -e
 D=$(realpath $1); O=$(realpath -m $2); HN=${3:-hn_y1689_m.png}; Y=$(cd $(dirname $0); pwd); R=$(dirname $Y); T=$D/_final.json
-NAT=${NAT-1} Y0VAR=${Y0VAR:-0.05} STYLE=wisp BN=${BN:-14} BFEA=0.004 Y0=${Y0:-7.2} Y_END=${Y_END:-6.64} WT0=${WT0:-0.004} WT1=${WT1:-0.009} ROOT=0.25 LVAR=0.04 \
+NAT=${NAT-1} Y0VAR=${Y0VAR:-0.05} STYLE=wisp BN=${BN:-28} BFEA=0.004 Y0=${Y0:-7.2} Y_END=${Y_END:-6.64} WT0=${WT0:-0.003} WT1=${WT1:-0.006} ROOT=0.25 LVAR=0.04 \
   SIDE_D=${SIDE_D:-3} FAN=0.15 SIDE_L=0 SIDE_DROP=0.42 bash $Y/finish.sh $D $T
 cp $D/hn_y1689_c.png $(dirname $O)/$HN
+python3 $Y/browthick.py $D/brow010.png $(dirname $O)/brow_y4.png   # 도톰한 갈색 일자 눈썹 그림(2026-12-06 얼굴 8번)
 python3 - $T $HN <<'P'
 import json,sys
 M=json.load(open(sys.argv[1]));d={m['name']:m for m in M['meshes']}
-d['body']['tex']='skin_y3.jpg';d['eyes']['tex']='eye_dark2.png';d['brows']['tex']='brow_y2.png';d['hair']['tex']=sys.argv[2]
+d['body']['tex']='skin_y3.jpg';d['eyes']['tex']='eye_dark2.png';d['brows']['tex']='brow_y4.png';d['hair']['tex']=sys.argv[2]
 json.dump(M,open(sys.argv[1],'w'),separators=(',',':'))
 P
 python3 $Y/mouthclose.py $T $T
@@ -28,6 +29,7 @@ python3 yuki/teenorm.py $O $O   # 티셔츠 이음매 너머로 이어진 빛 �
 # 게임용(NOSUB=1)은 면이 성겨 정수리에 살이 가늘게 비치므로 투명 띠 조건을 넓힌다(SEAM_UM 0.2)
 [ -z "$NOSUB" ] || export SEAM_UM=${SEAM_UM:-0.2}
 [ "$SEAM" = 0 ] || python3 yuki/bangseam.py $O $O
+[ "$HAIRLIGHT" = 0 ] || python3 yuki/hairlight.py $O   # 머리색을 조금 밝은 갈색으로(2026-12-06 얼굴 8번). 머리 그림 파일을 그 자리에서 밝힘
 # 반바지 대신 짧은 회색 미니스커트(66차, 2026-12-06 사용자 선택). SKIRT=0이면 반바지 그대로
 [ "$SKIRT" = 0 ] || python3 yuki/skirtswap.py $O $O
 # 치마 엉덩이를 줄인 뒤(2026-12-06, skirt64.json에 이미 들어 있음) 치마 밖에 남는 몸 면을 지운다(안 지우면 살이 치마를 뚫음)
