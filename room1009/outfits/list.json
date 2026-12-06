@@ -8,11 +8,139 @@
   }
  },
  {
+  "id": "slip_02",
+  "shape": "slip",
+  "name": "슬립 원피스(블랙)",
+  "tex": {
+   "slip": "slip_02.jpg"
+  }
+ },
+ {
+  "id": "slip_03",
+  "shape": "slip",
+  "name": "슬립 원피스(샴페인)",
+  "tex": {
+   "slip": "slip_03.jpg"
+  }
+ },
+ {
+  "id": "slip_04",
+  "shape": "slip",
+  "name": "슬립 원피스(에메랄드)",
+  "tex": {
+   "slip": "slip_04.jpg"
+  }
+ },
+ {
+  "id": "slip_05",
+  "shape": "slip",
+  "name": "슬립 원피스(네이비)",
+  "tex": {
+   "slip": "slip_05.jpg"
+  }
+ },
+ {
+  "id": "slip_06",
+  "shape": "slip",
+  "name": "슬립 원피스(더스티 핑크)",
+  "tex": {
+   "slip": "slip_06.jpg"
+  }
+ },
+ {
+  "id": "slip_07",
+  "shape": "slip",
+  "name": "슬립 원피스(아이보리)",
+  "tex": {
+   "slip": "slip_07.jpg"
+  }
+ },
+ {
+  "id": "slip_08",
+  "shape": "slip",
+  "name": "슬립 원피스(라벤더)",
+  "tex": {
+   "slip": "slip_08.jpg"
+  }
+ },
+ {
   "id": "robe_01",
   "shape": "robe",
   "name": "실크 가운",
   "tex": {
    "robe": "robe_01.jpg"
+  }
+ },
+ {
+  "id": "robe_02",
+  "shape": "robe",
+  "name": "실크 가운(블랙)",
+  "tex": {
+   "robe": "robe_02.jpg"
+  }
+ },
+ {
+  "id": "robe_03",
+  "shape": "robe",
+  "name": "실크 가운(와인)",
+  "tex": {
+   "robe": "robe_03.jpg"
+  }
+ },
+ {
+  "id": "robe_04",
+  "shape": "robe",
+  "name": "실크 가운(샴페인)",
+  "tex": {
+   "robe": "robe_04.jpg"
+  }
+ },
+ {
+  "id": "robe_05",
+  "shape": "robe",
+  "name": "실크 가운(에메랄드)",
+  "tex": {
+   "robe": "robe_05.jpg"
+  }
+ },
+ {
+  "id": "robe_06",
+  "shape": "robe",
+  "name": "실크 가운(더스티 핑크)",
+  "tex": {
+   "robe": "robe_06.jpg"
+  }
+ },
+ {
+  "id": "robe_07",
+  "shape": "robe",
+  "name": "실크 가운(아이보리)",
+  "tex": {
+   "robe": "robe_07.jpg"
+  }
+ },
+ {
+  "id": "robe_08",
+  "shape": "robe",
+  "name": "실크 가운(라벤더)",
+  "tex": {
+   "robe": "robe_08.jpg"
+  }
+ },
+ {
+  "id": "robe_09",
+  "shape": "robe",
+  "name": "실크 가운(모카 브라운)",
+  "tex": {
+   "robe": "robe_09.jpg"
+  }
+ },
+ {
+  "id": "robe_10",
+  "shape": "robe",
+  "name": "실크 가운(실버 그레이)",
+  "tex": {
+   "robe": "robe_10.jpg"
   }
  },
  {
@@ -24,19 +152,75 @@
   }
  },
  {
-  "id": "shirt_01",
-  "shape": "shirt",
-  "name": "셔츠 원피스",
+  "id": "offknit_02",
+  "shape": "offknit",
+  "name": "오프숄더 니트(블랙)",
   "tex": {
-   "shirt": "shirt_01.jpg"
+   "offknit": "offknit_02.jpg"
   }
  },
  {
-  "id": "pajama_01",
-  "shape": "pajama",
-  "name": "새틴 잠옷 세트",
+  "id": "offknit_03",
+  "shape": "offknit",
+  "name": "오프숄더 니트(크림)",
   "tex": {
-   "pajama": "pajama_01.jpg"
+   "offknit": "offknit_03.jpg"
+  }
+ },
+ {
+  "id": "offknit_04",
+  "shape": "offknit",
+  "name": "오프숄더 니트(카멜)",
+  "tex": {
+   "offknit": "offknit_04.jpg"
+  }
+ },
+ {
+  "id": "offknit_05",
+  "shape": "offknit",
+  "name": "오프숄더 니트(와인)",
+  "tex": {
+   "offknit": "offknit_05.jpg"
+  }
+ },
+ {
+  "id": "offknit_06",
+  "shape": "offknit",
+  "name": "오프숄더 니트(차콜)",
+  "tex": {
+   "offknit": "offknit_06.jpg"
+  }
+ },
+ {
+  "id": "offknit_07",
+  "shape": "offknit",
+  "name": "오프숄더 니트(더스티 핑크)",
+  "tex": {
+   "offknit": "offknit_07.jpg"
+  }
+ },
+ {
+  "id": "offknit_08",
+  "shape": "offknit",
+  "name": "오프숄더 니트(하늘색)",
+  "tex": {
+   "offknit": "offknit_08.jpg"
+  }
+ },
+ {
+  "id": "offknit_09",
+  "shape": "offknit",
+  "name": "오프숄더 니트(올리브)",
+  "tex": {
+   "offknit": "offknit_09.jpg"
+  }
+ },
+ {
+  "id": "offknit_10",
+  "shape": "offknit",
+  "name": "오프숄더 니트(레드)",
+  "tex": {
+   "offknit": "offknit_10.jpg"
   }
  },
  {
@@ -142,6 +326,196 @@
   "tex": {
    "shorts": "shorts.jpg",
    "tee": "tee.jpg"
+  }
+ },
+ {
+  "id": "tee_02",
+  "shape": "tee",
+  "name": "지금 옷(흰 티+블랙 반바지)",
+  "tex": {
+   "shorts": "shorts_02.jpg",
+   "tee": "tee_02.jpg"
+  }
+ },
+ {
+  "id": "tee_03",
+  "shape": "tee",
+  "name": "지금 옷(회색 티+블랙 반바지)",
+  "tex": {
+   "shorts": "shorts_03.jpg",
+   "tee": "tee_03.jpg"
+  }
+ },
+ {
+  "id": "tee_04",
+  "shape": "tee",
+  "name": "지금 옷(올블랙)",
+  "tex": {
+   "shorts": "shorts_04.jpg",
+   "tee": "tee_04.jpg"
+  }
+ },
+ {
+  "id": "tee_05",
+  "shape": "tee",
+  "name": "지금 옷(연분홍 티+흰 반바지)",
+  "tex": {
+   "shorts": "shorts_05.jpg",
+   "tee": "tee_05.jpg"
+  }
+ },
+ {
+  "id": "tee_06",
+  "shape": "tee",
+  "name": "지금 옷(라벤더 티+회색 반바지)",
+  "tex": {
+   "shorts": "shorts_06.jpg",
+   "tee": "tee_06.jpg"
+  }
+ },
+ {
+  "id": "tee_07",
+  "shape": "tee",
+  "name": "지금 옷(크림 티+카키 반바지)",
+  "tex": {
+   "shorts": "shorts_07.jpg",
+   "tee": "tee_07.jpg"
+  }
+ },
+ {
+  "id": "knitwide_01",
+  "shape": "knitwide",
+  "name": "지퍼 니트 + 와이드 팬츠(크림·남색)",
+  "tex": {
+   "knitwide": "knitwide_01.jpg"
+  }
+ },
+ {
+  "id": "knitwide_02",
+  "shape": "knitwide",
+  "name": "지퍼 니트 + 와이드 팬츠(차콜·회색)",
+  "tex": {
+   "knitwide": "knitwide_02.jpg"
+  }
+ },
+ {
+  "id": "knitwide_03",
+  "shape": "knitwide",
+  "name": "지퍼 니트 + 와이드 팬츠(와인·블랙)",
+  "tex": {
+   "knitwide": "knitwide_03.jpg"
+  }
+ },
+ {
+  "id": "knitwide_04",
+  "shape": "knitwide",
+  "name": "지퍼 니트 + 와이드 팬츠(슬레이트 블루·크림)",
+  "tex": {
+   "knitwide": "knitwide_04.jpg"
+  }
+ },
+ {
+  "id": "knitwide_05",
+  "shape": "knitwide",
+  "name": "지퍼 니트 + 와이드 팬츠(올리브·베이지)",
+  "tex": {
+   "knitwide": "knitwide_05.jpg"
+  }
+ },
+ {
+  "id": "knitwide_06",
+  "shape": "knitwide",
+  "name": "지퍼 니트 + 와이드 팬츠(화이트·블랙)",
+  "tex": {
+   "knitwide": "knitwide_06.jpg"
+  }
+ },
+ {
+  "id": "towel_01",
+  "shape": "towel",
+  "name": "수건",
+  "tex": {
+   "towel": "towel_01.jpg"
+  }
+ },
+ {
+  "id": "pajama_01",
+  "shape": "pajama",
+  "name": "새틴 잠옷 세트(핑크)",
+  "tex": {
+   "pajama": "pajama_01.jpg"
+  }
+ },
+ {
+  "id": "pajama_02",
+  "shape": "pajama",
+  "name": "새틴 잠옷 세트(네이비)",
+  "tex": {
+   "pajama": "pajama_02.jpg"
+  }
+ },
+ {
+  "id": "pajama_03",
+  "shape": "pajama",
+  "name": "새틴 잠옷 세트(블랙)",
+  "tex": {
+   "pajama": "pajama_03.jpg"
+  }
+ },
+ {
+  "id": "pajama_04",
+  "shape": "pajama",
+  "name": "새틴 잠옷 세트(샴페인)",
+  "tex": {
+   "pajama": "pajama_04.jpg"
+  }
+ },
+ {
+  "id": "pajama_05",
+  "shape": "pajama",
+  "name": "새틴 잠옷 세트(라벤더)",
+  "tex": {
+   "pajama": "pajama_05.jpg"
+  }
+ },
+ {
+  "id": "pajama_06",
+  "shape": "pajama",
+  "name": "새틴 잠옷 세트(하늘)",
+  "tex": {
+   "pajama": "pajama_06.jpg"
+  }
+ },
+ {
+  "id": "pajama_07",
+  "shape": "pajama",
+  "name": "새틴 잠옷 세트(와인)",
+  "tex": {
+   "pajama": "pajama_07.jpg"
+  }
+ },
+ {
+  "id": "pajama_08",
+  "shape": "pajama",
+  "name": "새틴 잠옷 세트(에메랄드)",
+  "tex": {
+   "pajama": "pajama_08.jpg"
+  }
+ },
+ {
+  "id": "pajama_09",
+  "shape": "pajama",
+  "name": "새틴 잠옷 세트(아이보리)",
+  "tex": {
+   "pajama": "pajama_09.jpg"
+  }
+ },
+ {
+  "id": "pajama_10",
+  "shape": "pajama",
+  "name": "새틴 잠옷 세트(차콜)",
+  "tex": {
+   "pajama": "pajama_10.jpg"
   }
  }
 ]

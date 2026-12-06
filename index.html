@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="An open world driving game: cruise, deliver, race and escape the police through real Midtown Manhattan in live New York time and weather">
 <title>City Arcade: Manhattan</title>
-<link rel="icon" href="img/icon/favicon.svg" type="image/svg+xml"><link rel="icon" href="img/icon/favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="img/icon/favicon-16.png" sizes="16x16" type="image/png"><link rel="apple-touch-icon" href="img/icon/apple-touch-icon.png">
+<link rel="icon" href="img/icon/favicon.svg?v=3" type="image/svg+xml"><link rel="icon" href="img/icon/favicon-32.png?v=3" sizes="32x32" type="image/png"><link rel="icon" href="img/icon/favicon-16.png?v=3" sizes="16x16" type="image/png"><link rel="apple-touch-icon" href="img/icon/apple-touch-icon.png?v=3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Bungee&family=Chakra+Petch:ital,wght@0,500;0,700;1,700&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
 <style>
@@ -560,6 +560,8 @@ if(document.documentElement.classList.contains('go1')){var m=/[?&]city=([a-z]+)/
     {id:'bangkok',lat:13.7370,lon:100.5603,tz:'Asia/Bangkok',name:'Bangkok',country:'Thailand',flag:'TH',goal:20000,test:1,extras:1},   // 방콕 수쿰윗 시험판(docs/cities/bangkok.md). 2026-12-04 사용자 선택으로 도시 고르기에 BETA, 카드 사진 후보 1번
     {id:'kathmandu',lat:27.7100,lon:85.3115,tz:'Asia/Kathmandu',name:'Kathmandu',country:'Nepal',flag:'NP',goal:20000,test:1,extras:1,terrain:1},   // 카트만두 시험판(docs/cities/kathmandu.md). 2026-12-04 시작, 2026-12-05 사용자 선택으로 카드 사진을 넣은 뒤 도시 고르기에 BETA(히말라야 사진 후보 1번)
     {id:'jamsil',lat:37.5095,lon:127.1035,tz:'Asia/Seoul',name:'Jamsil',country:'Korea',flag:'KR',goal:20000,test:1,extras:1},   // 잠실 석촌호수 시험판(docs/cities/jamsil.md). 2026-12-05 시작, 같은 날 사용자 선택으로 도시 고르기에 BETA 공개
+    {id:'fiji',lat:-18.1420,lon:177.5080,tz:'Pacific/Fiji',name:'Fiji',country:'Fiji',flag:'FJ',goal:20000,test:1,extras:1,terrain:1},   // 피지 시가토카·코럴 코스트 시험판(docs/cities/fiji.md). 2026-12-05 시작
+    {id:'honolulu',lat:21.2715,lon:-157.8225,tz:'Pacific/Honolulu',name:'Honolulu',country:'USA',flag:'US',goal:20000,test:1,extras:1},   // 호놀룰루 시험판(docs/cities/honolulu.md). 2026-12-05 시작, 같은 날 사용자 선택으로 도시 고르기에 BETA 공개
     {id:'valley',lat:37.03,lon:-110.11,tz:'America/Denver',name:'Valley Road',country:'USA',flag:'US',goal:20000,test:1,extras:1,terrain:1}];   // 모뉴먼트 밸리 시험판(docs/cities/valley.md). 2026-12-04 사용자 선택으로 도시 고르기에 노출(BETA), 카드 사진 img/cities/valley.jpg
   ALL.forEach(c=>{c.url='/?city='+c.id});   // 맨해튼도 ?city=manhattan(주소 '/'는 무작위 도시라서)
   window.CITY_LIST=ALL.filter(c=>!c.soon&&!c.hide);   // hide:1 = 도시 고르기 목록에서만 빼고 ?city=로는 열림(시험판, 2026-12-04 모뉴먼트 밸리 요청)
@@ -569,7 +571,7 @@ if(document.documentElement.classList.contains('go1')){var m=/[?&]city=([a-z]+)/
     else if(f&&!f.soon)C=f;
     else if(f)window.CITY_NOTE=f.name+' is coming soon. Opening Manhattan for now.'}catch(e){}
   const id=C.id;window.CITY_ID=id;window.CITY_DIR='cities/'+id+'/';
-  document.write('<script src="cities/'+id+'/city.js?v=53"><\/script><script src="cities/'+id+'/map.js?v=37"><\/script>'+(C.terrain?'<script src="cities/'+id+'/terrain.js?v=2"><\/script>':'')+(C.extras?'<script src="cities/'+id+'/extras.js?v=38"><\/script>':''));   // extras.js: 도시 전용 모양·소품(ENGINE_PLAN 6단계)
+  document.write('<script src="cities/'+id+'/city.js?v=53"><\/script><script src="cities/'+id+'/map.js?v=40"><\/script>'+(C.terrain?'<script src="cities/'+id+'/terrain.js?v=2"><\/script>':'')+(C.extras?'<script src="cities/'+id+'/extras.js?v=40"><\/script>':''));   // extras.js: 도시 전용 모양·소품(ENGINE_PLAN 6단계)
 })();
 </script>
 <!--/CITY-LOAD-->
@@ -812,7 +814,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const wrapA=a=>{if(!isFinite(a))return 0;if(a>Math.PI||a<-Math.PI)a-=Math.PI*2*Math.round(a/(Math.PI*2));return a};   // 값이 엉뚱해도 끝없이 돌지 않게
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 /* 도시 설정(cities/<도시>/city.js)으로 시작 화면 글자 채우기 */
-const VERSION='0.177';
+const VERSION='0.206';
 document.title='City Arcade: '+CITY.name;
 if(CITY.intro){const I=CITY.intro,b=$('#cityIntro'),e=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));   // 도시 소개 카드(city.js intro{name,line,items:[{svg,text}]})
   b.innerHTML=`<div class="ciName">${e(I.name||CITY.label)}</div><div class="ciCard">${I.line?`<p>${e(I.line)}</p>`:''}${(I.items||[]).map(it=>`<div class="ciIt">${it.svg||''}<span>${e(it.text)}</span></div>`).join('')}</div>`;b.hidden=false;$('#title').classList.add('hasIntro')}
@@ -1080,7 +1082,7 @@ const SHM={},shared=(TC,k,f)=>{if(!TC.K)return f();let m=SHM[k];if(!m){m=SHM[k]=
 const runGen=g=>{for(;;){const r=g.next();if(r.done)return r.value}};
 const WHOLE={K:null,G:scene,TR:VIEW,B:BLDS,E:EDGES,N:DNODES,P:PARKP,V:[],LE:EDGES,TREE:EDGES.filter(e=>e.cls===2),PZ:PLAZAS,YN:0};
 function tileCtx(K,TB,TV){const [ti,tj]=K.split(',').map(Number),E=EDGES.filter(e=>e.tk===K),DE=E.filter(e=>e.drive);
-  return {K,G:new THREE.Group(),TR:{x0:ti*TSZ,z0:tj*TSZ,x1:(ti+1)*TSZ,z1:(tj+1)*TSZ},B:TB,E,N:DNODES.filter(n=>n.tk===K),P:PARKP.filter(p=>p.tk===K),V:TV||[],LE:DE,TREE:DE.filter(e=>e.w>=14),
+  return {K,G:new THREE.Group(),TR:{x0:ti*TSZ,z0:tj*TSZ,x1:(ti+1)*TSZ,z1:(tj+1)*TSZ},B:TB,E,N:DNODES.filter(n=>n.tk===K),P:PARKP.filter(p=>p.tk===K),V:TV||[],LE:DE,TREE:DE.filter(e=>e.w>=(STY.palms?9:14)),
     PZ:PLAZAS.filter(p=>TKEY(p.pts[0][0],p.pts[0][1])===K),YN:0}}
 function* genGround(TC){const scene=TC.G;CUR=TC.G;CURK=TC.K;try{
 {
@@ -1155,7 +1157,7 @@ function* genGround(TC){const scene=TC.G;CUR=TC.G;CURK=TC.K;try{
 }
 }finally{CUR=SCN;CURK=null}}
 if(!STREAM)runGen(genGround(WHOLE));
-{const GS=STREAM?9000:6000,m=new THREE.Mesh(new THREE.PlaneGeometry(GS,GS).rotateX(-Math.PI/2),new THREE.MeshLambertMaterial({color:0x1a1421}));m.position.y=CX.groundHoles?Math.min(-.08,(STY.waterY||0)-1.5):-.08;m.renderOrder=3;scene.add(m);}   // 땅에 구멍을 내는 도시(잠실 낮은 산책로)는 받침 판이 구덩이를 덮지 않게 물보다 아래로
+{const GS=STREAM?9000:6000,m=new THREE.Mesh(new THREE.PlaneGeometry(GS,GS,48,48).rotateX(-Math.PI/2),new THREE.MeshLambertMaterial({color:0x1a1421}));m.position.y=CX.plateY!=null?CX.plateY:CX.groundHoles?Math.min(-.08,(STY.waterY||0)-1.5):-.08;m.renderOrder=3;scene.add(m);}   // 땅에 구멍을 내는 도시(잠실 낮은 산책로)는 받침 판이 구덩이를 덮지 않게 물보다 아래로. 판은 48×48칸으로 나눈다: 삼각형 2개짜리 통판은 원점에서 먼 곳(피지 시작점 1.3km)에서 깊이 오차가 10cm를 넘어 위의 바닥을 덮고 보랏빛으로 보였다(2026-12-06)
 
 // 미니맵 원본 (1m = MPX 픽셀)
 let MPX=STY.miniPx||.6,MX0=VIEW.x0,MZ0=VIEW.z0,MW=VIEW.x1-VIEW.x0,MH=VIEW.z1-VIEW.z0;const MMC={x:1e9,z:1e9,t:0};   // 칸 도시: 차 주변 1.4km (MMC: 마지막으로 그린 중심)
@@ -1642,8 +1644,8 @@ const PL=TC.K?[]:palms;   // 이 칸의 나무
   const nearPath=(x,z)=>{for(const p of PARKP)for(let i=1;i<p.pts.length;i++){const a=p.pts[i-1],b=p.pts[i],dx=b[0]-a[0],dz=b[1]-a[1],L2=dx*dx+dz*dz||1;let t=((x-a[0])*dx+(z-a[1])*dz)/L2;t=t<0?0:t>1?1:t;if(Math.hypot(a[0]+dx*t-x,a[1]+dz*t-z)<p.w/2+2.5)return true}return false};
   for(let k=0,KN=TC.K?0:4500;k<KN;k++){const x=rr(PARK.x0,PARK.x1),z=rr(PARK.z0,PARK.z1);if(!inPark(x,z)||inWater(x,z)||nearPath(x,z)||inBuilding(x,z,2))continue;PL.push({x,z,h:rr(3.6,6.5),y:0,big:1})}
   for(const e of TC.TREE){
-    for(const sd of [-1,1])for(let s=14;s<e.len-14;s+=rr(9,13)){if(R()<.68)continue;const p=edgeAt(e,s),o=sd*(e.hw+1.6),x=p.x-p.dz*o,z=p.z+p.dx*o;
-      if(inBuilding(x,z,1.4)||x<VIEW.x0||x>VIEW.x1)continue;PL.push({x,z,h:rr(2.8,4),y:0})}}
+    for(const sd of [-1,1])for(let s=14;s<e.len-14;s+=rr(9,13)){if(R()<(STY.palms?.5:.68))continue;const p=edgeAt(e,s),o=sd*(e.hw+1.6),x=p.x-p.dz*o,z=p.z+p.dx*o;
+      if(inBuilding(x,z,1.4)||x<VIEW.x0||x>VIEW.x1)continue;PL.push({x,z,h:STY.palms?rr(6,10):rr(2.8,4),y:0})}}
 }
 
 if(TC.K){CUR=SCN;yield 'trees';CUR=TC.G;CURK=TC.K}
@@ -1654,18 +1656,23 @@ for(const f of TC.V){const P=[];let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(let i=0;i<
 {
   const trunkG=new THREE.CylinderGeometry(.16,.24,1,6).translate(0,.5,0);
   // 공원 숲은 멀리서 보이므로 잎을 더 단순한 모양으로 (그리는 양 줄이기)
-  const trunkM=new THREE.MeshLambertMaterial({color:0x3e322c}),leafM=new THREE.MeshLambertMaterial({color:0x245a3c,emissive:0x06160d});
-  const leafN=new THREE.IcosahedronGeometry(1,1),leafF=new THREE.IcosahedronGeometry(1,0),d=new THREE.Object3D(),tiles=new Map();
+  const trunkM=new THREE.MeshLambertMaterial({color:STY.palms?0x7a6450:0x3e322c}),leafM=new THREE.MeshLambertMaterial({color:0x245a3c,emissive:0x06160d}),palmM=STY.palms&&new THREE.MeshLambertMaterial({color:0x2f7a3a,emissive:0x07180c,side:THREE.DoubleSide});
+  // STY.palms(호놀룰루, 2026-12-05 승인 시안 docs/mockups/honolulu_look.html ①): 가로수(가까운 나무)를 야자수로. 잎 8장이 둥글게 늘어진 모양
+  const palmG=STY.palms&&(()=>{const v=[];for(let i=0;i<8;i++){const a=i*Math.PI/4+.2,c=Math.cos(a),s=Math.sin(a),P=(u,y,w)=>[u*c-w*s,y,u*s+w*c];
+    const b=[0,0,0],l=P(.5,.12,.16),r=P(.5,.12,-.16),t=P(1,-.38,0);v.push(...b,...l,...t,...b,...t,...r)}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.computeVertexNormals();return g})();
+  const leafN=STY.palms?palmG:new THREE.IcosahedronGeometry(1,1),leafF=new THREE.IcosahedronGeometry(1,0),d=new THREE.Object3D(),tiles=new Map();
   for(const p of PL){const k=farTile(p.x,p.z,240);let t=tiles.get(k);if(!t)tiles.set(k,t=[]);t.push(p)}
   for(const list of tiles.values()){   // 칸마다 따로 만들어, 먼 칸은 통째로 숨긴다
     const near=list.filter(p=>!p.big),far=list.filter(p=>p.big);
-    const trunk=new THREE.InstancedMesh(trunkG,trunkM,list.length),LN=new THREE.InstancedMesh(leafN,leafM,Math.max(1,near.length)),LF=new THREE.InstancedMesh(leafF,leafM,Math.max(1,far.length*2));
+    const trunk=new THREE.InstancedMesh(trunkG,trunkM,list.length),LN=new THREE.InstancedMesh(leafN,palmM||leafM,Math.max(1,near.length)),LF=new THREE.InstancedMesh(leafF,leafM,Math.max(1,far.length*2));
     LN.count=near.length;LF.count=far.length*2;let ti=0,cx=0,cz=0;
     for(const [ls,L] of [[near,LN],[far,LF]]){let li=0;
       for(const p of ls){cx+=p.x;cz+=p.z;
         d.position.set(p.x,p.y,p.z);d.rotation.set(0,0,0);d.scale.set(1,p.h,1);d.updateMatrix();trunk.setMatrixAt(ti++,d.matrix);
         const r=rr(1.6,2.4)*(p.big?1.25:1.15);d.rotation.set(0,rr(0,6),0);
-        d.position.set(p.x,p.y+p.h+r*.55,p.z);d.scale.set(r,r*.85,r);d.updateMatrix();L.setMatrixAt(li++,d.matrix);
+        if(palmM&&!p.big){d.position.set(p.x,p.y+p.h,p.z);d.scale.set(r*1.5,r*1.2,r*1.5)}else{
+        d.position.set(p.x,p.y+p.h+r*.55,p.z);d.scale.set(r,r*.85,r)}d.updateMatrix();L.setMatrixAt(li++,d.matrix);
         if(p.big){d.position.set(p.x+rr(-.8,.8),p.y+p.h+r*1.15,p.z+rr(-.8,.8));d.scale.set(r*.7,r*.6,r*.7);d.updateMatrix();L.setMatrixAt(li++,d.matrix)}
       }}
     cx/=list.length;cz/=list.length;
@@ -3928,6 +3935,62 @@ const WLIMBS=['LThigh','RThigh','LCalf','RCalf','LUpperArm','RUpperArm','LForear
 function loadWalker(){
   if(walker.loading)return;walker.loading=true;
   const T=makeToon('hero');T.root.visible=false;scene.add(T.root);walker.P={root:T.root,T};
+  setTimeout(()=>{if(KAYMH)loadKay()},0);   // 이 함수는 아래 KAYMH 줄보다 먼저 불릴 수 있어 한 박자 미룬다
+}
+/* 케이 MakeHuman 모델(시험, 2026-12-06 사용자 요청 "게임에 넣어 보고 이상하면 원복"): 걸어 다니는 주인공을 레고 모양 대신 chars/kay/ 모델(삼각형 약 1.1만, 뼈 53개)로 바꾼다.
+   모델은 출발 뒤 뒤에서 받아 오고, 다 받으면 레고 모양과 바꿔 끼운다(못 받으면 레고 그대로). 끄기: 주소 ?kay=0(기억됨), 다시 켜기 ?kay=1. 통째로 되돌리기: KAY_DEF를 '0'으로.
+   서 있는 자세 값은 2026-12-06 사용자 승인(케이 11, tools/characters/makehuman/gallery/ingame.js와 같은 계산). 표정(morph)은 게임 거리에서 안 보여 싣지 않는다 */
+const KAY_DEF='1';
+const KAYMH=(()=>{const q=QS.get('kay');try{if(q==='0'||q==='1')localStorage.setItem('ca-kay',q);return (q==='0'||q==='1'?q:localStorage.getItem('ca-kay')||KAY_DEF)==='1'}catch(e){return (q||KAY_DEF)==='1'}})();
+const _kX=new THREE.Vector3(1,0,0),_kY=new THREE.Vector3(0,1,0),_kZ=new THREE.Vector3(0,0,1),_kq=new THREE.Quaternion(),DEG=Math.PI/180;
+function loadKay(){
+  const dir='chars/kay/';
+  fetch(dir+'hero_game.json').then(r=>r.json()).then(M=>{
+    const T=THREE,root=new T.Group(),g2=new T.Group();g2.scale.setScalar(.1);
+    let mn=1e9;for(const m of M.meshes)for(const q of m.pos)if(q[1]<mn)mn=q[1];g2.position.y=-mn*.1+.01;root.add(g2);
+    const bones=[],B={},BD={};
+    for(const bd of M.bones){const bn=new T.Bone();bn.name=bd.name;BD[bd.name]=bd;const ph=bd.parent?BD[bd.parent].head:[0,0,0];bn.position.set(bd.head[0]-ph[0],bd.head[1]-ph[1],bd.head[2]-ph[2]);(bd.parent?B[bd.parent]:g2).add(bn);B[bd.name]=bn;bones.push(bn)}
+    root.updateMatrixWorld(true);const skel=new T.Skeleton(bones),L=new T.TextureLoader();let pend=0,dead=false;
+    const dirOf=n=>{const b=BD[n];return new T.Vector3(b.tail[0]-b.head[0],b.tail[1]-b.head[1],b.tail[2]-b.head[2])};
+    const K={B,ph:0,mv:0,run:0,py:B.pelvis.position.y,Lt:dirOf('thigh_l').length(),Lc:dirOf('calf_l').length(),arm:{}};
+    for(const s of ['l','r']){const U=dirOf('upperarm_'+s).normalize();K.arm[s]={U,E:U.clone().cross(_kZ)}}
+    // 손가락: 힘 뺀 채 살짝 굽힘
+    for(const s of ['l','r']){const sg=s==='l'?1:-1,h=n=>new T.Vector3().fromArray(BD[n].head),kn=h('pinky_01_'+s).sub(h('index_01_'+s)).normalize();
+      ['index','middle','ring','pinky'].forEach((f,i)=>{for(const [j,k] of [['01',.9],['02',1.1],['03',.8]])B[f+'_'+j+'_'+s].quaternion.setFromAxisAngle(kn,sg*(12+4*i)*k*DEG)})}
+    const done=()=>{if(dead||--pend>0)return;
+      const old=walker.P;root.visible=!!(old&&old.root.visible);scene.add(root);if(old)scene.remove(old.root);walker.P={root,K};kayWalk(K,0,0)};
+    for(const m of M.meshes){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(m.pos.flat(),3));g.setAttribute('uv',new T.Float32BufferAttribute(m.uv.flat(),2));g.setIndex(m.idx);
+      if(m.n)g.setAttribute('normal',new T.Float32BufferAttribute(m.n,3));else g.computeVertexNormals();
+      g.setAttribute('skinIndex',new T.Uint16BufferAttribute(m.skinIndex,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(m.skinWeight,4));
+      pend++;const t=L.load(dir+m.tex,done,undefined,()=>{dead=true});t.anisotropy=Math.min(4,aniso);
+      const hair=m.name==='hair',mat=new T.MeshLambertMaterial({map:t,skinning:true,side:(m.alpha||['shorts','tee'].includes(m.name))?T.DoubleSide:T.FrontSide,transparent:!!m.alpha&&!hair,alphaTest:hair?.55:m.alpha?.35:0,depthWrite:!m.alpha||hair,emissive:0x343434,emissiveMap:t});
+      if(m.col){const c=[];for(const v of m.col)c.push(v,v,v);g.setAttribute('color',new T.Float32BufferAttribute(c,3));mat.vertexColors=true}
+      const me=new T.SkinnedMesh(g,mat);me.frustumCulled=false;me.renderOrder=m.order||0;g2.add(me);me.updateMatrixWorld(true);me.bind(skel,me.matrixWorld)}
+  }).catch(()=>{});
+}
+// 걸음: 속도에 맞춰 다리·팔을 흔든다. 서 있을 때는 승인된 서 있는 자세. 골반 높이는 디딘 발이 땅에 닿도록 다리 각도로 계산한다
+const KR=window.__KR={A:.2,bias:.16,add:8,tw:0,lean:.24,len:1.9,el:62,sw:.5,kb:.3};   // 2026-12-06 사용자 선택 2번(폭 좁힘 + 보폭 조금 줄임). 예전 값: A .36, add 0, tw 25, lean .15, len 2.25, kb 0   // 달리기 값: 보폭 더하기·앞쪽 치우침·다리 모으기(도)·팔 비틀기(도)·숙이기·한 주기 길이 더하기·팔꿈치 굽힘·팔 흔들기
+function kayWalk(K,dt,sp){
+  if(window.__kf){const f=window.__kf;sp=f.sp;dt=0;K.mv=clamp(sp/1.2,0,1);K.run=clamp((sp-2.2)/3,0,1);K.ph=f.ph}   // 시험용: 자세를 멈춰 찍기(tools/tests/kay_run_sheet.js)
+  const B=K.B,q=_kq;K.mv+=(clamp(sp/1.2,0,1)-K.mv)*Math.min(1,dt*9);K.run+=(clamp((sp-2.2)/3,0,1)-K.run)*Math.min(1,dt*7);
+  const mv=K.mv,run=K.run;if(sp>.1)K.ph+=dt*sp/(1.35+KR.len*run)*6.2832;
+  const p=K.ph,A=(.42+KR.A*run)*mv,rm=run*mv;let reach=0;
+  for(const s of ['l','r']){const sg=s==='l'?1:-1,ps=s==='l'?p:p+Math.PI,sn=Math.sin(ps),cs=Math.cos(ps-.35);
+    const a=-A*sn-KR.bias*rm,k=(.06+KR.kb*run+Math.pow(Math.max(0,cs),1.4)*(.85+.95*run))*mv,ft=clamp(-(a+k)*.55,-.5,.3);
+    reach=Math.max(reach,K.Lt*Math.cos(a)+K.Lc*Math.cos(a+k));
+    B['thigh_'+s].quaternion.setFromAxisAngle(_kX,a).multiply(q.setFromAxisAngle(_kZ,-sg*(6-4*mv+KR.add*rm)*DEG)).multiply(q.setFromAxisAngle(_kY,sg*4*DEG));
+    B['calf_'+s].quaternion.setFromAxisAngle(_kX,k);
+    B['foot_'+s].quaternion.setFromAxisAngle(_kX,ft).multiply(q.setFromAxisAngle(_kZ,sg*6*DEG*(1-mv))).multiply(q.setFromAxisAngle(_kY,sg*6*DEG));
+    const R=K.arm[s],S=s==='l'?{r:-29,f:6,e:14,t:25}:{r:-30,f:5,e:12,t:22},sw=sn*(.34+KR.sw*run)*mv,el=S.e+(10+KR.el*run)*mv+Math.max(0,-sn)*14*mv,tw=S.t+(KR.tw-25)*rm;
+    B['upperarm_'+s].quaternion.setFromAxisAngle(_kX,sw+.1*run*mv).multiply(q.setFromAxisAngle(_kY,-sg*S.f*DEG)).multiply(q.setFromAxisAngle(_kZ,sg*S.r*DEG)).multiply(q.setFromAxisAngle(R.U,sg*tw*DEG));
+    B['lowerarm_'+s].quaternion.setFromAxisAngle(R.E,(el-39)*DEG)}
+  const tw=Math.sin(p)*mv;
+  B.pelvis.position.y=K.py-(K.Lt+K.Lc-reach)+.25*run*mv*Math.abs(Math.sin(p));
+  B.pelvis.quaternion.setFromAxisAngle(_kY,tw*.07);
+  B.spine_01.quaternion.setFromAxisAngle(_kX,(.03+KR.lean*run)*mv+Math.sin(elapsed*1.6)*.008*(1-mv)).multiply(q.setFromAxisAngle(_kY,-tw*.1));
+  B.spine_03.quaternion.setFromAxisAngle(_kY,-tw*.07);
+  B.neck_01.quaternion.setFromAxisAngle(_kY,-1.2*DEG).multiply(q.setFromAxisAngle(_kX,.2*DEG-.06*run*mv));
+  B.head.quaternion.setFromAxisAngle(_kY,-1.8*DEG+tw*.05).multiply(q.setFromAxisAngle(_kX,2.4*DEG*(1-mv)-.07*run*mv));
 }
 const _wq=new THREE.Quaternion(),_wa=new THREE.Vector3();
 function stepWalker(dt){
@@ -3968,6 +4031,7 @@ function animWalker(dt){
   const w=walker,P=w.P;if(!P||!P.root.visible)return;
   P.root.position.set(w.x,w.y,w.z);P.root.rotation.y=w.h;
   if(P.T){toonWalk(P.T,dt,w.speed);return}
+  if(P.K){kayWalk(P.K,dt,w.speed);return}
   if(!P.mixer)return;
   const s=w.speed,tg=s<.15?'idle':s<2.6?'walk':'run',k=Math.min(1,dt*9);
   for(const n in P.wt){P.wt[n]+=((n===tg?1:0)-P.wt[n])*k;P.acts[n].setEffectiveWeight(P.wt[n])}
@@ -4741,6 +4805,7 @@ const STATS=(()=>{const URL_=window.STATS_URL||'',PK='ca-player';
   IS:'<svg viewBox="0 0 25 18"><rect width="25" height="18" fill="#02529c"/><path d="M0 9h25M9 0v18" stroke="#fff" stroke-width="4"/><path d="M0 9h25M9 0v18" stroke="#dc1e35" stroke-width="2"/></svg>',
   TH:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#a51931"/><rect y="3.33" width="30" height="13.34" fill="#f4f5f8"/><rect y="6.67" width="30" height="6.66" fill="#2d2a4a"/></svg>',NO:'<svg viewBox="0 0 22 16"><rect width="22" height="16" fill="#ba0c2f"/><path d="M0 8h22M8 0v16" stroke="#fff" stroke-width="4"/><path d="M0 8h22M8 0v16" stroke="#00205b" stroke-width="2"/></svg>',   // 노르웨이(로포텐)
   NP:'<svg viewBox="0 0 30 20"><path d="M10 1L23 9.6H14L23 19H10z" fill="#dc143c" stroke="#003893" stroke-width="1.2" stroke-linejoin="round"/><path d="M12.2 6.4a2.4 2.4 0 0 0 4.4 0a2.2 1.6 0 0 1-4.4 0z" fill="#fff"/><circle cx="14.2" cy="14.4" r="1.7" fill="#fff"/></svg>',
+  FJ:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#68bfe5"/><rect width="15" height="10" fill="#012169"/><path d="M0 0l15 10M15 0L0 10" stroke="#fff" stroke-width="2"/><path d="M0 0l15 10M15 0L0 10" stroke="#c8102e" stroke-width=".8"/><path d="M7.5 0v10M0 5h15" stroke="#fff" stroke-width="3"/><path d="M7.5 0v10M0 5h15" stroke="#c8102e" stroke-width="1.6"/><path d="M19 6h6v6.5q0 3.5-3 4.5q-3-1-3-4.5z" fill="#fff" stroke="#c8102e" stroke-width=".5"/><path d="M19 8.4h6M22 6v11" stroke="#c8102e" stroke-width=".9"/></svg>',   // 피지(2026-12-05, 단순화: 하늘색 바탕·유니언 잭·방패)
   BR:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#009c3b"/><path d="M15 2l12 8-12 8-12-8z" fill="#ffdf00"/><circle cx="15" cy="10" r="4" fill="#002776"/></svg>'};
  const draw=()=>{const box=$('#cpList');box.textContent='';
    L.forEach(c=>{const b=document.createElement('button');b.type='button';b.className='cp'+(c.id===sel?' on':'');b.setAttribute('role','radio');b.setAttribute('aria-checked',c.id===sel);
