@@ -551,3 +551,8 @@
 - 게임용 yuki_game.json도 새 얼굴로 다시 만듦. 순서: `NOSUB=1 SKIRTBONES=0 final.sh` → bakeface → decimate(shorts 700) → textures_game → **그 뒤** `CAND=2 python3 yuki/skirtbones.py`(치마 475점+안감 143, 면 893) → hair.png에 hairpad(PAD 40, json 그대로)
 - final.sh에 `SKIRTBONES=0` 스위치 추가: decimate 앞에서 안감을 붙이면 `lining` 번호가 줄인 점 수보다 커져 안감이 깨지므로 게임용은 꼭 끄고 만들 것
 - 확인 그림 docs/mockups/yuki/chin82_applied.jpg (윗줄 예전 게임용, 가운데 새 게임용, 아래 새 사진용)
+
+## 83차 웃는 얼굴·눈썹 적용 (2026-12-06, 사용자 선택 2·7번)
+- 웃는 얼굴: 이 조금 덜 보이게(mouth-open 0.14→0.10, retraction 0.12→0.08). expr75.json에 `grin83` 추가, pose20_shots.json의 활짝 웃는 장(2장)도 같은 값으로
+- 눈썹: final.env `eyebrows/eyebrows-angle-up` 0.4 → 0.1(눈썹이 평평해지고 바깥이 내려감). 사진용 p34a.json·게임용 yuki_game.json 모두 다시 만듦(82차와 같은 순서, SKIRTBONES=0 → decimate 뒤 skirtbones → hair.png hairpad)
+- 시안 docs/mockups/yuki/yuki_ref83_grin.png, yuki_ref83_brow.png, 적용 확인 yuki83_applied.png(윗줄 사진용, 아랫줄 게임용. 게임용은 이 메시가 없어 웃어도 이가 안 보임)

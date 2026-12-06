@@ -86,5 +86,17 @@
    "eye-left-slit": 0.2,
    "eye-right-slit": 0.2
   }
+ ],
+ "grin83": [
+  {
+   "mouth-open": 0.1,
+   "mouth-upward-retraction": 0.08,
+   "eye-left-slit": 0.45,
+   "eye-right-slit": 0.45,
+   "eyebrows-left-up": 0.2,
+   "eyebrows-right-up": 0.2,
+   "mouth-corner-puller": 0.6,
+   "mouth-elevation": 0.12
+  }
  ]
 }

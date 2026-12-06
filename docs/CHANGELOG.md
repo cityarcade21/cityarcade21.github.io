@@ -370,3 +370,4 @@
 - 2026-12-06 유키 82차: 턱 길이 3종 시안(chin-height-decr 0.2→0.5·0.8·1.0, docs/mockups/yuki_ref82.png).
 - 유키 82차 턱 짧게(chin-height-decr 0.5) 사진용·게임용 반영, final.sh에 SKIRTBONES=0 스위치
 - 유키 포즈 20장 새 턱 얼굴로 다시 찍음(docs/mockups/yuki/pose20, 모아 보기 pose20_sheet_chin82.jpg)
+- 유키 83차: 웃을 때 이 덜 보이게(grin83), 눈썹 평평하게(angle-up 0.1) 사진용·게임용 반영
