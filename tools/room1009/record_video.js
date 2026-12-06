@@ -28,7 +28,8 @@ await p.evaluate(()=>{window.__T0=performance.now()});
 let k=0;const shot=()=>p.screenshot({path:path.join(tmp,String(k++).padStart(5,'0')+'.png')});
 const pre=process.env.PRE?Math.round(+process.env.PRE*25):12;for(let i=0;i<pre;i++){await p.clock.runFor(40);await shot()}   // PRE=초: 노크 전에 방 안 소리를 듣는 시간
 for(let t=0;t<3;t++){await p.click('#doorL',{position:{x:135,y:300+t*40}});for(let j=0;j<6;j++){await p.clock.runFor(40);await shot()}}let done=0;
-for(let i=0;i<1500;i++){await p.clock.runFor(40);await shot();
+for(let i=0;i<3000;i++){await p.clock.runFor(40);await shot();
+ if(process.env.TAP&&i%25==0){const h=await p.$('#hots i:not(.done)');if(h&&!(await p.evaluate(()=>document.getElementById('sub').classList.contains('on'))))await h.click({force:true})}   // TAP=1: 방 안 장면에서 물건을 차례로 누름
  const again=await p.evaluate(()=>{const b=document.getElementById('btn');return /KNOCK AGAIN/.test(b.textContent)&&!b.classList.contains('hide')});
  if(again&&++done>25)break}
 const secs=k*0.04;
