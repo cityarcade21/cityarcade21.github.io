@@ -167,7 +167,12 @@ if E('HEMVIS', 0) > 0:   # 2026-12-06 수건: 밑단 바로 위 살은 지우지
 print('dress verts', len(pos), 'tris', len(F), 'hidden body faces', len(hid))
 NAME = NAME_   # 2026-12-06 수건 옷(towel)도 이 모양으로: NAME=towel이면 천이 두툼하고 광택 없이, 신발(slippers)을 뺌(맨발)
 mat = {'double': True, 'rough': 0.42, 'sheen': 1} if NAME == 'slip' else ({'double': True, 'rough': 0.6, 'alpha': True} if NAME == 'bra' else {'double': True, 'rough': 0.95})
-mesh = mesh_json(NAME, pos, uv, F, W, B.NB, NAME + ('_01.png' if NAME == 'bra' else '_01.jpg'), mat, nsmooth=int(E('NSM', 6)))
+# 2026-12-06 레이스 없는 브래지어: BRATEX=bra_01.jpg(그림 이름, jpg면 투명 처리 끔) · ROUGH=거칠기 · SHEEN=1(새틴 광택)
+TEXN = os.environ.get('BRATEX', NAME + ('_01.png' if NAME == 'bra' else '_01.jpg'))
+if NAME == 'bra' and not TEXN.endswith('.png'): mat.pop('alpha')
+if 'ROUGH' in os.environ: mat['rough'] = E('ROUGH', 0.6)
+if E('SHEEN', 0) > 0: mat['sheen'] = 1
+mesh = mesh_json(NAME, pos, uv, F, W, B.NB, TEXN, mat, nsmooth=int(E('NSM', 6)))
 out = {'shape': NAME, 'meshes': [mesh], 'hide': runs(hid)}
 if NAME == 'towel': out['noBase'] = ['slippers']   # 이 옷을 입으면 기본 몸의 슬리퍼를 그리지 않는다(맨발)
 json.dump(out, open(DST, 'w'), separators=(',', ':'))
