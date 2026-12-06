@@ -445,3 +445,5 @@
 - 2026-12-06 카지노: 홀덤 테이블 열기(AI 손님 3명과 노 리밋, 시안 B안). 자세한 건 docs/casino.md
 - 카지노 Kay를 본 게임 MakeHuman Kay로 바꿈(키 약 1.71m, 앉기 D 두 손 무릎 위, casino/kay.js)
 - 카지노(/casino/) 파비콘을 트럼프 카드 A♠·K♥ 두 장 겹침으로 추가(시안 3, 2026-12-06 사용자 선택). casino/icon/
+- (0.222) 2026-12-06 카지노: 홀덤 테이블 열기(AI 손님 3명과 노 리밋, 시안 B안). 자세한 건 docs/casino.md
+- (0.222) 2026-12-06 카지노 Kay를 본 게임 MakeHuman Kay로 바꿈(키 약 1.71m, 앉기 D 두 손 무릎 위, casino/kay.js)
