@@ -215,7 +215,7 @@ async function loadKay(){
    P.needsUpdate=N.needsUpdate=true;bodyG.computeBoundingSphere()}
   for(const me of worn){g2.remove(me);me.material.dispose();me.geometry.dispose()}worn=nw;wornId=o.id};
  // 옷 규칙(2026-12-05 사용자): 들어올 때 차려입은 옷 한 벌(밤 11시~새벽 5시엔 처음부터 편한 옷), 문을 3~4번째 열 때 한 번만 편한 옷으로 갈아입고 그 뒤로는 그대로
- const COMFY=new Set(['pajama_01','hoodie_01','tee_01','robe_01']),isComfy=id=>{const o=OL.find(x=>x.id==id);return o&&(o.comfy!=null?o.comfy:COMFY.has(id))};
+ const COMFY=new Set(['pajama','hoodie','tee','robe']),isComfy=id=>{const o=OL.find(x=>x.id==id);return o&&(o.comfy!=null?o.comfy:COMFY.has(o.shape))};   // 편한 옷은 모양으로(색 바꾼 가운·잠옷도 함께, 2026-12-06)
  const qO=(location.search.match(/[?&]outfit=([\w-]+)/)||[])[1],anyOf=a=>a[Math.floor(Math.random()*a.length)].id;
  const hr=new Date().getHours(),late=hr>=23||hr<5;let opens=0,changed=false;const changeAt=3+(Math.random()<.5?1:0);
  K.nextOutfit=()=>{K.justChanged=false;if(qO)return qO;opens++;
