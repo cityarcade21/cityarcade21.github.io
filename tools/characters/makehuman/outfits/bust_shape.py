@@ -25,15 +25,28 @@ w=sm((R1-d)/(R1-R0))*sm(z/0.6)*sm((E('XO',2.1)-u)/0.35)*trunk
 t=np.array([-TX,TY,E('TZ',0)])
 D=Q-c; D[:,2]=np.maximum(D[:,2],0)   # 가슴 밑면보다 뒤쪽 살은 뒤로 밀지 않음
 Q2=Q+w[:,None]*(D*np.array([S-1,S-1,SZ-1])+t)
+om=np.maximum(1-sm((z-c[2]-E('ZW',0.05))/E('ZWW',0.12)),sm((d-1.0)/0.3)) if E('OMZ',1)>0 else sm((d-RB*0.85)/(RB*0.3))
+# 가슴판 살은 가운데 선 가까이에서 안쪽으로 덜 끌려가게(가운데에 점이 몰려 생기는 흠 방지)
+dx=Q2[:,0]-u; Q2[:,0]=u+dx*((1-om**4)+om**4*sm(u/E('MIDW',0.4)))
 # 봉긋하게: 가슴 점을 공(중심 cs, 반지름 RR) 쪽으로 당겨 둥글게(ROUND 0~1)
 RO=E('ROUND',0)
 if RO>0:
     cs=c+t+np.array([0,E('RCY',0),E('RCZ',0)]); RR=E('RR',0.5*(0.65*S+0.45*SZ))
     be=w*sm((z-c[2]-0.03)/0.15); V=Q2-cs; L=np.linalg.norm(V,axis=1)+1e-9
     Q2=Q2+(RO*be)[:,None]*(cs+V/L[:,None]*RR-Q2)
+    gq=np.unique(np.round(P,4),axis=0,return_inverse=True)[1].ravel(); NGq=gq.max()+1; Fq=gq[B.F]
+    eq=np.concatenate([Fq[:,[0,1]],Fq[:,[1,2]],Fq[:,[2,0]]]); eq=np.unique(np.sort(eq,1),axis=0); eq=eq[eq[:,0]!=eq[:,1]]
+    msk=(sg>0)[eq[:,0]]==(sg>0)[eq[:,1]] if False else np.ones(len(eq),bool)
+    sgn3=np.stack([sg,np.ones(len(P)),np.ones(len(P))],1)
+    for _ in range(int(E('RELAX',0))):
+        X=Q2*sgn3; Pg=np.zeros((NGq,3)); Pg[gq]=X; acc=np.zeros((NGq,3)); cnt=np.zeros(NGq)
+        np.add.at(acc,eq[:,0],Pg[eq[:,1]]); np.add.at(acc,eq[:,1],Pg[eq[:,0]]); np.add.at(cnt,eq[:,0],1); np.add.at(cnt,eq[:,1],1)
+        avg=(acc/np.maximum(cnt,1)[:,None])[gq]*sgn3
+        Q2=Q2+(avg-Q2)*(0.5*be)[:,None]
+        V=Q2-cs; L=np.linalg.norm(V,axis=1)+1e-9; Q2=Q2+(RO*be)[:,None]*(cs+V/L[:,None]*RR-Q2)
 # 가슴판 살은 원래 표면으로 되돌림(가장 가까운 원래 가슴판 점의 접평면)
 RB=E('RB',0.72); wall=trunk&((d>RB) if E('OMZ',1)<=0 else ((z-c[2]<0.05)|(d>1.0))); tr=cKDTree(Q[wall]); Nm=N0*np.stack([sg,np.ones(len(P)),np.ones(len(P))],1)
-om=np.maximum(1-sm((z-c[2]-E('ZW',0.05))/E('ZWW',0.12)),sm((d-1.0)/0.3)) if E('OMZ',1)>0 else sm((d-RB*0.85)/(RB*0.3)); mv=(w>1e-4)&(om>0)
+mv=(w>1e-4)&(om>0)
 _,j=tr.query(Q2[mv]); qj=Q[wall][j]; nj=Nm[wall][j]
 off=((Q2[mv]-qj)*nj).sum(1); Q2[mv]-=(om[mv]*off)[:,None]*nj
 # 가운데 선: 넘지 않게 부드럽게 눌러 붙임
@@ -42,7 +55,7 @@ P2=np.stack([sg*Q2[:,0],Q2[:,1],Q2[:,2]],1); P2[~k]=P[~k]
 # 늘어난 면의 모난 곳을 둥글게: 가슴 점만 이웃 평균으로 살짝(같은 자리 점은 묶어서)
 gw=np.unique(np.round(P,4),axis=0,return_inverse=True)[1].ravel(); NG=gw.max()+1; Fg=gw[B.F]
 ed=np.concatenate([Fg[:,[0,1]],Fg[:,[1,2]],Fg[:,[2,0]]]); ed=np.unique(np.sort(ed,1),axis=0); ed=ed[ed[:,0]!=ed[:,1]]
-sw=(w*sm((z-c[2]-0.02)/0.1))[:,None]*E('LAP',0.5)
+sw=(w*np.maximum(sm((z-c[2]-0.02)/0.1),E('LAPW',0)))[:,None]*E('LAP',0.5)
 for _ in range(int(E('LAPN',3))):
     Pg=np.zeros((NG,3)); Pg[gw]=P2; acc=np.zeros((NG,3)); cnt=np.zeros(NG)
     np.add.at(acc,ed[:,0],Pg[ed[:,1]]); np.add.at(acc,ed[:,1],Pg[ed[:,0]]); np.add.at(cnt,ed[:,0],1); np.add.at(cnt,ed[:,1],1)
