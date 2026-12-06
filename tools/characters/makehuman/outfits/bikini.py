@@ -69,10 +69,23 @@ def fields(P, N, trunk, head):   # 점마다 천 안쪽 정도(위, 아래). 몸
     zc = np.interp(y, [5.0, 5.6, 6.3], [0.8, 0.3, 0.0])
     hf = np.where(z > zc, SW - seg2(ax, y, fpts), -9); hb = np.where(z <= zc, SW - seg2(ax, y, bpts), -9)
     hal = np.where((ax < 1.0) & (y > CT - 0.3) & (y < 6.5), np.maximum(hf, hb), -9)   # 쇄골 쪽 살은 팔 뼈에 붙어 있어 몸통 조건을 쓰면 끈이 끊김
+    TOP = os.environ.get('TOP', 'tri')
+    zf = np.clip((z - 0.0) / 0.8, 0, 1)   # 0 뒤 ~ 1 앞(옆은 그 사이)
+    if TOP == 'bandeau':   # 끈 없는 튜브 탑: 가슴 아래 BBOT ~ 앞 윗선 BTF(가운데는 BTC만큼 낮게)·뒤 윗선 BTB
+        yt = E('BTB', 3.98) + (E('BTF', 4.62) - E('BTB', 3.98)) * zf - E('BTC', 0.12) * np.exp(-(ax / 0.35) ** 2) * zf
+        cup = np.where(trunk & (y > 3.0) & (y < 5.2), np.minimum(yt - y, y - E('BBOT', 3.56)), -9); hal = band = np.full(len(y), -9.0)
+    elif TOP == 'sport':   # 스포티 크롭 탑: 둥근 앞목(SNF)·등(SNB), 어깨 위로 넘어가는 넓은 끈(SX0~SX1)
+        yn = E('SNB', 4.55) + (E('SNF', 4.72) - E('SNB', 4.55)) * zf + E('SNK', 0.9) * np.clip(ax / 1.0, 0, 1.3) ** 2
+        X0, X1 = E('SX0', 0.6), E('SX1', 0.98)
+        okm = np.where(y > E('SARM', 4.7), ax < 1.6, trunk)   # 어깨 쪽 살은 팔 뼈에 붙어 있어 몸통 조건 대신 매끈한 진동둘레(arm)로 자름
+        arm = X1 + E('SAK', 0.6) * np.clip(5.25 - y, 0, 1) - ax
+        body_ = np.where(okm & (y > 3.0) & (y < 6.0), np.minimum.reduce([yn - y, y - E('SBOT', 3.5), arm]), -9)
+        strap = np.where((y > 4.5) & (y < 6.4) & (ax < 1.6), np.minimum(ax - X0, X1 - ax), -9)
+        cup = np.maximum(body_, strap); hal = band = np.full(len(y), -9.0)
     s_top = np.maximum.reduce([cup, band, hal])
 
     # ---- 아래(팬티) ----
-    pel = (trunk) & (y < 2.4) & (y > -0.6)
+    pel = (trunk) & (y < 2.8) & (y > -0.6)
     back = z < E('ZC', 0.1)
     K = np.where(back, E('KB', 1.35), E('KF', 1.0))
     TOPF, TOPB = E('TOPF', 1.7), E('TOPB', 1.82)
@@ -81,7 +94,9 @@ def fields(P, N, trunk, head):   # 점마다 천 안쪽 정도(위, 아래). 몸
     s1 = np.minimum(ytop - y, hw - ax)
     s2 = np.minimum(ytop - y, y - (ytop - E('SBAND', 0.13)))
     s_bot = np.where(pel, np.maximum(s1, s2), -9)
-    return s_top, s_bot, np.maximum(band, hal)   # 셋째: 가는 끈(밑 끈·홀터)만 — 잘게 나눌 곳
+    thin = np.maximum(band, hal)
+    if E('SBAND', 0.13) < 0.1: thin = np.maximum(thin, np.where(pel, s2, -9))   # 옆 끈 팬티: 옆 끈도 잘게
+    return s_top, s_bot, thin   # 셋째: 가는 끈(밑 끈·홀터)만 — 잘게 나눌 곳
 
 def subdivide(P, N, UV, D, tr, hd, F, it=int(E('SUB', 2)), band=E('SUBB', 0.03)):
     """천 테두리 가까운 몸 면만 잘게(한 번에 변을 반으로). 가는 끈이 몸 점 사이에 빠지지 않게"""
@@ -105,6 +120,7 @@ def subdivide(P, N, UV, D, tr, hd, F, it=int(E('SUB', 2)), band=E('SUBB', 0.03))
                 if gk(a, b) in split:
                     kk = (a, b) if a < b else (b, a)
                     if kk not in mids: mids[kk] = len(P) + len(mids)
+        if not mids: break
         ks = list(mids.keys()); A_ = np.array([k[0] for k in ks]); B2 = np.array([k[1] for k in ks])
         P = np.concatenate([P, (P[A_] + P[B2]) / 2]); N = np.concatenate([N, (N[A_] + N[B2]) / 2])
         N /= np.linalg.norm(N, axis=1)[:, None] + 1e-12
@@ -152,7 +168,13 @@ def build(s, off, name_part, P, N, UV, D, F):
             if (s[i] > 0) != (s[j] > 0): poly.append(cut(i, j))
         for k in range(1, len(poly) - 1): out.append([poly[0], poly[k], poly[k + 1]])
     pos = np.array(pos); nrm = np.array(nrm); nrm /= np.linalg.norm(nrm, axis=1)[:, None] + 1e-12
-    pos = pos + nrm * off; W = np.array(W); uv = np.array(uv); sv = np.array(sv); out = np.array(out)
+    pos = pos + nrm * off
+    if name_part == 'top' and E('BRIDGE', 0) > 0:   # 가슴 사이 골로 파고들지 않고 건너가게(밴도·스포티): 같은 높이 가슴 앞 끝에서 가운데로 갈수록 BRIDGE만큼 낮춘 면보다 앞으로
+        ys_ = np.linspace(3.3, 5.0, 35); zA = np.array([P[(np.abs(P[:, 1] - yy) < 0.05) & (np.abs(P[:, 0]) > 0.5) & (np.abs(P[:, 0]) < 1.2), 2].max() for yy in ys_])
+        ax_ = np.abs(pos[:, 0]); zb = np.interp(pos[:, 1], ys_, zA) + off - E('BRIDGE', 0) * np.clip((0.88 - ax_) / 0.88, 0, 1) ** 2
+        m_ = (pos[:, 2] > 0.3) & (ax_ < 0.88) & (pos[:, 1] > 3.3) & (pos[:, 1] < 5.0)
+        pos[m_, 2] = np.maximum(pos[m_, 2], zb[m_])
+    W = np.array(W); uv = np.array(uv); sv = np.array(sv); out = np.array(out)
     print(name_part, 'verts', len(pos), 'tris', len(out))
     return pos, uv, W, out, sv
 
@@ -161,8 +183,8 @@ s_top, s_bot, _ = fields(P, N, trunk, B.ishead)
 P2, N2, UV2, D2, tr2, hd2, F2 = subdivide(P, N, UV, B.D, trunk.astype(float), B.ishead.astype(float), B.F)
 st2, sb2, _ = fields(P2, N2, tr2 > 0.5, hd2 > 0.5)
 parts = []
-for s, off in ((st2, E('OFFT', 0.03)), (sb2, E('OFFB', 0.022))):
-    parts.append(build(s, off, 'part', P2, N2, UV2, D2, F2))
+for s, off, nm in ((st2, E('OFFT', 0.03), 'top'), (sb2, E('OFFB', 0.022), 'bottom')):
+    parts.append(build(s, off, nm, P2, N2, UV2, D2, F2))
 off_ = 0; pos, uv, W, Fs, sv = [], [], [], [], []
 for p_, u_, w_, f_, s_ in parts:
     pos.append(p_); uv.append(u_); W.append(w_); Fs.append(f_ + off_); sv.append(s_); off_ += len(p_)
