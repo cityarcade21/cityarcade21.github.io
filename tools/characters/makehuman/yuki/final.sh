@@ -39,3 +39,5 @@ python3 yuki/teenorm.py $O $O   # 티셔츠 이음매 너머로 이어진 빛 �
 [ "$SKIRT" = 0 ] || BL=0.95 PV=0 python3 yuki/skirtweight.py $O $O
 # 치마 한 통(2026-12-06 사용자 선택 2번: 앉으면 뒤가 조금 늘어짐). 도움 뼈 skirt_f·skirt_b와 어두운 안감. 이 뒤 사진은 EXTRA에 ../yuki/skirtbones.js를 넣어 찍을 것
 [ "$SKIRT" = 0 ] || CAND=2 python3 yuki/skirtbones.py $O $O
+# 이마 가운데 가는 세로 줄 없애기(77차, 2026-12-06 사용자 선택): 머리 그림의 면 밖 칸을 이웃 칸 값으로 채움(<이름>_p.png). 게임용은 textures_game 뒤 hair.png에 같은 처리
+[ "$HAIRPAD" = 0 ] || PAD=40 python3 yuki/hairpad.py $O $O

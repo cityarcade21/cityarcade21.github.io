@@ -365,3 +365,4 @@
 - 2026-12-06 유키 79차: 포즈 사진 20장(docs/mockups/yuki/pose20/, 모음 yuki_ref79a/b.png).
 - 2026-12-06 유키 80차: K팝 춤 장면 5장(docs/mockups/yuki/kpop/, yuki_ref80.png, 설정 yuki/kpop80_shots.json).
 - 유키 치마 한 통 적용(사용자 선택 2번): 도움 뼈 skirt_f·skirt_b와 어두운 안감을 사진용·게임용 모델과 final.sh에 넣음. 사진은 EXTRA에 skirtbones.js 필요
+- 2026-12-06 유키 77차 반영: 이마 줄 없앰(사진용 완전, 게임용은 옅게 남음), final.sh 끝 hairpad.
