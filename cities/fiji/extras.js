@@ -68,6 +68,7 @@ CX.walkTex=tileTex=>{let sd=13;const r=()=>(sd=(sd*16807)%2147483647)/2147483647
 CX.asphaltTex=tileTex=>{let sd=17;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
   return tileTex(x=>{x.fillStyle='#4b4844';x.fillRect(0,0,256,256);for(let i=0;i<4000;i++){x.fillStyle=r()<.5?'rgba(0,0,0,.16)':'rgba(255,240,220,.07)';x.fillRect(r()*256,r()*256,1.5,1.5)}})};
 // 읍내 회색 포장 + 바닷가 모래
+CX.plateY=-2;   // 엔진의 어두운 밑판을 2m 아래로: 풀밭 판(-0.03)과 5cm 차이로는 먼 거리(시작 화면 높은 카메라, 수백 m)에서 깊이 정밀도가 모자라 밑판이 얼룩덜룩 비쳤다(2026-12-06 어려운 일 5)
 CX.init=X=>{const THREE=X.THREE,g=new THREE.Group();
   // 범위 전체 풀밭 바닥(땅 그물 -0.03과 엔진 바닥 0 사이): 엔진 바닥이 비는 곳에 어두운 밑판(보랏빛)이 보이던 것을 덮는다
   {const B=(M0.box||[-20000,-8000,56000,48000]).map(v=>v/10),pad=400,w=B[2]-B[0]+pad*2,d=B[3]-B[1]+pad*2;
@@ -75,9 +76,9 @@ CX.init=X=>{const THREE=X.THREE,g=new THREE.Group();
    for(let i=0;i<14;i++){const px=r()*256,py=r()*256,rr=10+r()*30,gr=cx.createRadialGradient(px,py,2,px,py,rr);gr.addColorStop(0,'rgba(120,70,40,.38)');gr.addColorStop(1,'rgba(120,70,40,0)');cx.fillStyle=gr;cx.fillRect(px-rr,py-rr,rr*2,rr*2)}
    for(let i=0;i<5000;i++){cx.fillStyle=r()<.5?'rgba(20,50,10,.2)':'rgba(140,180,90,.08)';cx.fillRect(r()*256,r()*256,1.2,1+r()*2.5)}
    const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(w/40,d/40);t.anisotropy=X.aniso;
-   const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d).rotateX(-Math.PI/2),new THREE.MeshLambertMaterial({map:t}));m.position.set((B[0]+B[2])/2,-.03,(B[1]+B[3])/2);g.add(m)}   // 엔진 바닥(0)과 밑판(-0.08) 사이. polygonOffset은 쓰지 않는다(비스듬히 보면 깊이가 8cm보다 더 밀려 밑판 뒤로 숨어 보랏빛이 됐음, 2026-12-06 어려운 일 4)
-  const town=new THREE.Mesh(new THREE.CircleGeometry(TOWN_R,48).rotateX(-Math.PI/2),new THREE.MeshLambertMaterial({color:0xb9a582}));town.position.set(TOWN[0],.012,TOWN[1]);town.receiveShadow=false;g.add(town);
-  const sand=new THREE.MeshLambertMaterial({color:0xb89e6a});
+   const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d,Math.ceil(w/200),Math.ceil(d/200)).rotateX(-Math.PI/2),new THREE.MeshLambertMaterial({map:t}));m.position.set((B[0]+B[2])/2,-.03,(B[1]+B[3])/2);g.add(m)}   // 엔진 바닥(0)과 밑판(-0.08) 사이. polygonOffset은 쓰지 않는다(비스듬히 보면 깊이가 8cm보다 더 밀려 밑판 뒤로 숨어 보랏빛이 됐음, 2026-12-06 어려운 일 4)
+  const town=new THREE.Mesh(new THREE.RingGeometry(.01,TOWN_R,48,12).rotateX(-Math.PI/2),new THREE.MeshLambertMaterial({color:0xb9a582,polygonOffset:true,polygonOffsetFactor:-.5,polygonOffsetUnits:-.5}));town.position.set(TOWN[0],.012,TOWN[1]);town.receiveShadow=false;g.add(town);
+  const sand=new THREE.MeshLambertMaterial({color:0xb89e6a,polygonOffset:true,polygonOffsetFactor:-.5,polygonOffsetUnits:-.5});
   for(const f of ((M0.nat||{}).beach||[])){const P=[];for(let i=0;i+1<f.length;i+=2)P.push(new THREE.Vector2(f[i]/10,-f[i+1]/10));if(P.length<3)continue;
     const geo=new THREE.ShapeGeometry(new THREE.Shape(P));geo.rotateX(-Math.PI/2);const m=new THREE.Mesh(geo,sand);m.position.y=.016;m.receiveShadow=false;g.add(m)}
   X.scene.add(g)};
