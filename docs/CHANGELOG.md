@@ -362,3 +362,4 @@
 - 2026-12-06 유키 78차: 앞머리 5종 시안(yuki/bangs78.txt, docs/mockups/yuki_ref78.png).
 - 2026-12-06 유키 78차 7번 선택: 앞머리 그대로 유지(시안만 기록).
 - 2026-12-06 유키 79차: 포즈 사진 20장(docs/mockups/yuki/pose20/, 모음 yuki_ref79a/b.png).
+- 2026-12-06 유키 80차: K팝 춤 장면 5장(docs/mockups/yuki/kpop/, yuki_ref80.png, 설정 yuki/kpop80_shots.json).
