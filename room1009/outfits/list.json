@@ -152,11 +152,75 @@
   }
  },
  {
-  "id": "shirt_01",
-  "shape": "shirt",
-  "name": "셔츠 원피스",
+  "id": "offknit_02",
+  "shape": "offknit",
+  "name": "오프숄더 니트(블랙)",
   "tex": {
-   "shirt": "shirt_01.jpg"
+   "offknit": "offknit_02.jpg"
+  }
+ },
+ {
+  "id": "offknit_03",
+  "shape": "offknit",
+  "name": "오프숄더 니트(크림)",
+  "tex": {
+   "offknit": "offknit_03.jpg"
+  }
+ },
+ {
+  "id": "offknit_04",
+  "shape": "offknit",
+  "name": "오프숄더 니트(카멜)",
+  "tex": {
+   "offknit": "offknit_04.jpg"
+  }
+ },
+ {
+  "id": "offknit_05",
+  "shape": "offknit",
+  "name": "오프숄더 니트(와인)",
+  "tex": {
+   "offknit": "offknit_05.jpg"
+  }
+ },
+ {
+  "id": "offknit_06",
+  "shape": "offknit",
+  "name": "오프숄더 니트(차콜)",
+  "tex": {
+   "offknit": "offknit_06.jpg"
+  }
+ },
+ {
+  "id": "offknit_07",
+  "shape": "offknit",
+  "name": "오프숄더 니트(더스티 핑크)",
+  "tex": {
+   "offknit": "offknit_07.jpg"
+  }
+ },
+ {
+  "id": "offknit_08",
+  "shape": "offknit",
+  "name": "오프숄더 니트(하늘색)",
+  "tex": {
+   "offknit": "offknit_08.jpg"
+  }
+ },
+ {
+  "id": "offknit_09",
+  "shape": "offknit",
+  "name": "오프숄더 니트(올리브)",
+  "tex": {
+   "offknit": "offknit_09.jpg"
+  }
+ },
+ {
+  "id": "offknit_10",
+  "shape": "offknit",
+  "name": "오프숄더 니트(레드)",
+  "tex": {
+   "offknit": "offknit_10.jpg"
   }
  },
  {
