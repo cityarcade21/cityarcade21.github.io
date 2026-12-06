@@ -62,7 +62,7 @@ const W=+Q.get('w')||390,H=+Q.get('h')||744;
   for(const s of ['l','r']){const a=(P.arms||{})[s]||{};const sg=s=='l'?1:-1;
    BB['upperarm_'+s].quaternion.copy(qa(Y,-sg*(a.fwd||0))).multiply(qa(Z,sg*(a.raise||0))).multiply(qa(U[s],sg*(a.twist||0)));
    BB['lowerarm_'+s].quaternion.copy(qa(ELB[s],(a.elbow||39)-39)).multiply(qa(FA[s],sg*(a.fore||0)));BB['hand_'+s].quaternion.copy(qa(Z,sg*(a.wrist||0)))}
-  const RX={f:[4,10,18,28],t:50};hand('l',RX);hand('r',RX)};
+  const RX=P.open?{f:[2,3,4,5],t:50}:{f:[4,10,18,28],t:50};hand('l',RX);hand('r',RX)};
  const camv=Q.get('cam')||'room';
  g2.rotation.y=-12*D2R;cam.position.set(0.55,1.42,2.6);cam.lookAt(0.55,1.33,0);
  if(camv=='full'){cam.fov=24;cam.position.set(0.55,0.95,5.0);cam.lookAt(0.55,0.88,0)}
@@ -73,7 +73,9 @@ const W=+Q.get('w')||390,H=+Q.get('h')||744;
  cam.updateProjectionMatrix();
  const t=+(Q.get('t')||0);const br=Math.sin(t*1.7),sw=Math.sin(t*0.45);
  if(Q.get('P')){const PP=JSON.parse(Q.get('P'));const br_=br;setPose(Object.assign({spine:[br_*1.1,4+sw*2,2],head:[4,-4,5]},PP))}
- else if(Q.get('pose')!='rest')setPose({legsIn:5,kneeR:12+sw*2,hipRoll:-5+sw*1.5,dx:-0.03,spine:[br*1.1,4+sw*2,2],head:[4+Math.sin(t*0.7)*1.5,-4+Math.sin(t*0.37)*5,5+Math.sin(t*0.29)*3],
+ else if(Q.get('pose')!='rest'&&Q.get('pose')!='old')setPose({open:1,kneeL:6,hipRoll:2.5,dx:0.025,legsIn:3,spine:[br*1.1,0,-1.5],head:[-2+Math.sin(t*0.7)*1.5,Math.sin(t*0.37)*5,1.5+Math.sin(t*0.29)*3],
+   arms:{l:{raise:-31+br*0.8,fwd:4,elbow:6,twist:20},r:{raise:-31+br*0.8,fwd:4,elbow:6,twist:20}}});   // 2026-12-06 사용자 선택: 교정된 서 있는 자세(MOTION_TOOLS.md, 덜 삐딱·다리 모음·팔꿈치·손 펴기). 예전 자세는 pose=old
+ else if(Q.get('pose')=='old')setPose({legsIn:5,kneeR:12+sw*2,hipRoll:-5+sw*1.5,dx:-0.03,spine:[br*1.1,4+sw*2,2],head:[4+Math.sin(t*0.7)*1.5,-4+Math.sin(t*0.37)*5,5+Math.sin(t*0.29)*3],
    arms:{l:{raise:-32+br*0.8,fwd:6,elbow:20},r:{raise:-32+br*0.8,fwd:6,elbow:20}}});   // 2026-12-05 Room1009 0.172와 맞춤: 팔꿈치 펴기·서 있는 손   // 2026-12-04 사용자 선택: 포즈 1 다리 모아 서기
  g2.updateWorldMatrix(true,true);r.render(sc,cam);document.title='done';
 })().catch(e=>{document.title='err '+e});
