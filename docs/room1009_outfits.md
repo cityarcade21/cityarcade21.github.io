@@ -105,3 +105,4 @@
 - 연락처 바뀜(2026-12-06): 어려운 일은 "어려운 일 4 (Fable)" session_01CejgdE9yeEDSUjm4nQSNz5로 보낸다(어려운 일 3 session_01CejgdESb2cF9tExRBF3job은 끝남). 옷 연락처 Room1009 4(session_01CejgdBex6Di4kjNvLFg4kB)는 그대로
 - ④ shirt 전체 삭제(2026-12-06 사용자 요청, 색 시안 kay_outfit_shirt_colors.jpg를 본 뒤): shirt.json·shirt_01.jpg와 list.json 항목을 뺌. 스크립트(shirt.py·tex_shirt.py)는 tools에 남김
 - ⑨ 가슴골 선 더 연하게(2026-12-06 사용자 승인): knitwide.py FCLN 기본 0.45 → 0.15, knitwide.json 다시 포장(그림 knitwide_01~06은 그대로). 비교 docs/mockups/kay_outfit_knitwide_cleft_soft.jpg
+- 연락처 바뀜(2026-12-06 오후): 어려운 일은 "어려운 일 5 (Fable)" session_01CejgdDAYqsqUJkvjqy89yj로(어려운 일 4가 옮김). 잠옷 V 끝 흰 조각(27704d0)은 어려운 일 5가 이어받음 — 답 올 때까지 pajama.py·tex_pajama.py 고치지 않기. Room1009 고해상도 몸은 아직 시안 단계(claude/r1009-hi-hard4), 바뀌면 옷은 다시 만들지 않고 r9hi.py로 몸 차이만 옮길 계획
