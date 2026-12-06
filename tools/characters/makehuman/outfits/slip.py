@@ -5,7 +5,7 @@ import json, os, sys
 import numpy as np
 from scipy.spatial import cKDTree
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from garment import Body, hull_radius, smooth_rows, grid_mesh, hide_faces, runs, mesh_json
+from garment import Body, hull_radius, smooth_rows, grid_mesh, hide_faces, runs, mesh_json, near_weights
 
 SRC, DST = sys.argv[1], sys.argv[2]
 E = lambda k, d: float(os.environ.get(k, d))
@@ -93,6 +93,10 @@ pos, uv, F = grid_mesh(X, U, V)
 trunk = ~B.isarm & ~B.ishead & (np.abs(B.P[:, 0]) < SXM)
 tk = cKDTree(B.P[trunk]); TP = B.P[trunk]; TN = B.N[trunk]
 sp, su, sf = [], [], []
+HALTER = E('HALTER', 0) > 0
+skm = (~B.isarm & (np.abs(B.P[:, 0]) < SXM) & (B.P[:, 1] < 6.6)) if HALTER else trunk   # 홀터 끈은 목 살에도 붙인다
+sk = cKDTree(B.P[skm]); SP_ = B.P[skm]; SN = B.N[skm]
+nstrap0 = len(pos)
 for side in ((1, -1) if STRAPS else ()):
     cf = int(np.argmin(np.abs(phi - 0.62) + (np.sin(th) * side < 0) * 9))      # 앞쪽 끈 자리 열
     cb = int(np.argmin(np.abs(phi - 2.35) + (np.sin(th) * side < 0) * 9))      # 등쪽
@@ -100,15 +104,20 @@ for side in ((1, -1) if STRAPS else ()):
     sh = B.P[trunk & (np.abs(B.P[:, 0] - side * 0.95) < 0.18) & (np.abs(B.P[:, 2] - 0.15) < 0.5)]
     top = sh[np.argmax(sh[:, 1])]
     ctrl = np.array([a, 0.5 * (a + top) + [0, 0.1, 0.25], top + [0, 0.05, 0], 0.5 * (b + top) + [0, 0.1, -0.25], b])
-    t = np.linspace(0, 1, 28); seg = np.linspace(0, 1, len(ctrl))
+    if HALTER:   # 2026-12-06 홀터넥: 앞 끈 자리 → 목 옆 → 목 뒤 가운데(좌우 끈이 목 뒤에서 만남)
+        NY = E('NECKY', 6.1); nk = B.P[~B.isarm & (np.abs(B.P[:, 1] - NY) < 0.08)]
+        nzc = float(np.median(nk[:, 2])); nrx = float(np.percentile(np.abs(nk[:, 0]), 95)); nzb = float(nk[:, 2].min()); nzf = float(nk[:, 2].max())
+        ctrl = np.array([a, 0.6 * a + 0.4 * np.array([side * 0.5, NY - 0.3, nzf]), [side * 0.5, NY - 0.3, nzf - 0.02], [side * nrx * 0.85, NY, nzc + 0.25], [side * nrx, NY + 0.05, nzc - 0.1], [side * nrx * 0.6, NY + 0.05, nzb + 0.08], [0, NY + 0.05, nzb]])
+    t = np.linspace(0, 1, 28 if not HALTER else 48); seg = np.linspace(0, 1, len(ctrl))
     path = np.stack([np.interp(t, seg, ctrl[:, j]) for j in range(3)], 1)
     for _ in range(6):    # 몸에 붙이기: 가장 가까운 살에서 OFF 만큼 밖
-        d, i = tk.query(path); n = TN[i]; q = TP[i]; sd = ((path - q) * n).sum(1)
+        d, i = sk.query(path); n = SN[i]; q = SP_[i]; sd = ((path - q) * n).sum(1)
         path = path + n * np.clip(OFF + 0.02 - sd, 0, None)[:, None]
         path[1:-1] = 0.5 * path[1:-1] + 0.25 * (path[2:] + path[:-2])
-    tg = np.gradient(path, axis=0); d, i = tk.query(path); n = TN[i]
+    tg = np.gradient(path, axis=0); d, i = sk.query(path); n = SN[i]
     wdir = np.cross(tg, n); wdir /= np.linalg.norm(wdir, axis=1)[:, None]
     W2 = E('STRAP', 0.045)
+    if HALTER: path[-1, 0] = 0.0
     base = len(pos) + sum(len(p) for p in sp)
     pts = np.concatenate([path - wdir * W2, path + wdir * W2]); n0 = len(path)
     sp.append(pts); su.append(np.stack([np.r_[t, t] * 0.4 + (0.05 if side > 0 else 0.55), np.r_[np.full(n0, 0.92), np.full(n0, 0.98)]], 1))
@@ -146,6 +155,9 @@ TW = np.zeros_like(W); TW[:, B.bn.index('thigh_l')] = sx; TW[:, B.bn.index('thig
 W = (1 - hh) * W + hh * TW
 pel = B.bn.index('pelvis'); m = np.clip((0.6 - pos[:, 1]) / 2.4, 0, 0.5)
 W = W * (1 - m[:, None]); W[:, pel] += m
+if HALTER and len(pos) > nstrap0:   # 홀터 끈: 목 위쪽은 목 뼈를 따르게
+    sl = np.arange(len(pos)) >= nstrap0; ws = near_weights(B, pos[sl], skm, k=6)
+    bl = np.clip((pos[sl, 1] - 5.3) / 0.5, 0, 1)[:, None]; W[sl] = (1 - bl) * W[sl] + bl * ws
 # 5) 가려진 몸 면
 # 치마 안에 들어간 점(다리 안쪽처럼 옷 쪽을 보지 않는 살도): 높이마다 옷 반지름보다 안쪽이면 덮인 것
 ph = np.arctan2(B.P[:, 0], B.P[:, 2] - np.interp(B.P[:, 1], ys, cz)); thn = (ph - np.pi) % (2 * np.pi) / (2 * np.pi) * C
@@ -157,7 +169,7 @@ yh = (1 - fr) * hemc[c0] + fr * hemc[c1]
 inside = (B.P[:, 1] > yh + 0.1) & (B.P[:, 1] < yt - 0.2) & (rb < rg + OFF * 0.5)
 if os.environ.get("DBG"):
     s_ = (B.P[:, 1] > -1.8) & (B.P[:, 1] < -1) & ~B.isarm; print("dbg n", s_.sum(), "inside", inside[s_].sum(), "rb-rg", np.round(np.percentile((rb - rg)[s_], [10, 50, 90]), 2))
-hid = hide_faces(B, pos, F, inside=inside, margin_ring=False)   # 몸 면이 커서(줄인 모델) 한 줄 남기면 허벅지가 통째로 남는다
+hid = hide_faces(B, pos[:nstrap0], F[(F < nstrap0).all(1)], inside=inside, margin_ring=False) if HALTER else hide_faces(B, pos, F, inside=inside, margin_ring=False)   # 몸 면이 커서(줄인 모델) 한 줄 남기면 허벅지가 통째로 남는다
 if E('TOPGAP', 0) > 0:   # 2026-12-06 수건(일자): 윗선에서 천이 살과 떨어진 곳은 위에서 들여다보이므로 살을 지우지 않는다
     keep = (B.P[:, 1] > yt - E('TOPVIS', 1.0)) & (rg + OFF - rb > E('TOPGAP', 0))
     hid = np.array([f for f in hid if not keep[B.F[f]].any()], int)
