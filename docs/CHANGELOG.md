@@ -501,3 +501,4 @@
 - (0.236) Room1009·게임 장교 군복: 셔츠 깃 앞 끝 계단 없앰(shirt.py CTAP=8, 시안 kay_officer_collar_try1.jpg 3번)
 - 2026-12-06 카지노 음료바 시안 A·B·C(docs/mockups/casino_bar.html·.png, 승인 전)
 - 2026-12-06 카지노 음료바(뒷벽, MIA 바텐더, 대화·음료 6가지, 손님 0~2명)
+- 2026-12-06 카지노 음료바 목소리(MIA af_nova·Kay af_bella·바 손님)

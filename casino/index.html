@@ -1084,27 +1084,30 @@ const TOPICS=[
  ["Know the city well?","Every street. Drive north and the lights never stop."],
  ["Who plays the music?","A guy named Sal. He knows three songs. You've heard all three."]];
 const BARG=["Another one, Mia.","This place never closes.","I came for one drink. Three hours ago.","Mia makes the best Mule in town.","Don't tell my wife I'm here.","Cheers, Kay.","The slots took my rent. Worth it."];
+const BAR_EXTRA={mia:["Coming up.","Not driving after this, right?","Tab's closed, Kay. Win something first."],kay:["Taking a cab. Promise."],guest:["Mind if I sit?"]};
+const MIA_V='af_nova';// MIA's voice (2026-12-06 user choice #7), lines made by tools/voice/casino_bar.py
 let barTop=[],barT=null,barKT=null,barGT=null,barGlass=null,barBusy=false;
-function barSay(t){$('barSayT').textContent=t;$('barSay').style.opacity=1}
-function barKay(t,d){clearTimeout(barKT);barKT=setTimeout(()=>{const b=$('barK');b.textContent='Kay: "'+t+'"';b.style.opacity=1;barKT=setTimeout(()=>b.style.opacity=0,2800)},d||0)}
-function barGuest(){const gs=[0,1].filter(i=>barSeats[i]);if(!gs.length)return;const i=pick(gs),g=barSeats[i],el=$('barG');
- el.innerHTML='<b>'+g.name+'</b>'+pick(BARG);el.style.left=i?'auto':'8px';el.style.right=i?'8px':'auto';el.style.opacity=1;clearTimeout(barGT);barGT=setTimeout(()=>el.style.opacity=0,2600)}
+function barSay(t){$('barSayT').textContent=t;$('barSay').style.opacity=1;hVoice(MIA_V,t)}
+function barKay(t,d){clearTimeout(barKT);barKT=setTimeout(()=>{const b=$('barK');b.textContent='Kay: "'+t+'"';b.style.opacity=1;hVoice('af_bella',t);barKT=setTimeout(()=>b.style.opacity=0,2800)},d||0)}
+function barGuest(){const gs=[0,1].filter(i=>barSeats[i]);if(!gs.length)return;const i=pick(gs),g=barSeats[i];barGSay(i,g,pick(BARG))}
+function barGSay(i,g,t){const el=$('barG');hVoice(g.v,t);
+ el.innerHTML='<b>'+g.name+'</b>'+t;el.style.left=i?'auto':'8px';el.style.right=i?'8px':'auto';el.style.opacity=1;clearTimeout(barGT);barGT=setTimeout(()=>el.style.opacity=0,2600)}
 function barTalkUI(){$('barTalk').innerHTML='';barTop.forEach((t,j)=>{const b=document.createElement('button');b.textContent='"'+t[0]+'"';b.onclick=()=>barAsk(j);$('barTalk').appendChild(b)})}
 function barMenuUI(){$('barMenu').innerHTML='';DRINKS.forEach((d,j)=>{const b=document.createElement('button');b.className=S.chips<d.p?'no':'';b.innerHTML='<i>'+d.i+'</i>'+d.n+'<span>$'+d.p+'</span>';b.onclick=()=>barOrder(j);$('barMenu').appendChild(b)})}
 function barMode(menu){$('bar').classList.toggle('menu',menu);$('barTtl').textContent=menu?'DRINK MENU':'TALK';$('barSwap').textContent=menu?'💬 BACK TO TALK':'🍸 DRINK MENU';if(menu)barMenuUI()}
 function barPickTopics(){const pool=TOPICS.filter(t=>!barTop.includes(t)).sort(()=>Math.random()-.5);while(barTop.length<3)barTop.push(pool.pop())}
 function barAsk(j){if(barBusy)return;const t=barTop[j];barKay(t[0]);barBusy=true;
- setTimeout(()=>{barSay(t[1]);barBusy=false;const pool=TOPICS.filter(x=>!barTop.includes(x));barTop[j]=pool[Math.random()*pool.length|0];barTalkUI();if(Math.random()<.25)setTimeout(barGuest,1800)},900)}
+ setTimeout(()=>{barSay(t[1]);barBusy=false;const pool=TOPICS.filter(x=>!barTop.includes(x));barTop[j]=pool[Math.random()*pool.length|0];barTalkUI();if(Math.random()<.25)setTimeout(barGuest,700+t[1].length*60)},600+t[0].length*60)}// wait for the spoken line to end
 function barOrder(j){if(barBusy)return;const d=DRINKS[j];
- if(S.chips<d.p){barSay("Tab's closed, Kay. Win something first.");return}
- S.chips-=d.p;save();showChips();barMenuUI();barBusy=true;const ask=d.a&&Math.random()<.35;barSay(ask?"Not driving after this, right?":"Coming up.");if(ask)barKay("Taking a cab. Promise.",450);
- setTimeout(()=>{barSay(d.s);barGlassOn(d.c,d.a);barBusy=false;barKay(d.k,1500);barChurn()},ask?2200:1300)}
+ if(S.chips<d.p){barSay(BAR_EXTRA.mia[2]);return}
+ S.chips-=d.p;save();showChips();barMenuUI();barBusy=true;const ask=d.a&&Math.random()<.35;barSay(BAR_EXTRA.mia[ask?1:0]);if(ask)barKay(BAR_EXTRA.kay[0],1900);
+ setTimeout(()=>{barSay(d.s);barGlassOn(d.c,d.a);barBusy=false;barKay(d.k,500+d.s.length*60);barChurn()},ask?3400:1300)}
 function barGlassOn(c,tall){if(barGlass)scene.remove(barGlass);const g=new THREE.Group();const col=new THREE.Color(c).convertSRGBToLinear();
  const liq=new THREE.Mesh(new THREE.CylinderGeometry(.045,.04,tall?.12:.1,10),new THREE.MeshBasicMaterial({color:col}));liq.position.y=.06;g.add(liq);
  const gl=new THREE.Mesh(new THREE.CylinderGeometry(.055,.048,tall?.16:.13,10,1,true),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.25,side:THREE.DoubleSide}));gl.position.y=.075;g.add(gl);
  g.position.set(.38,1.08,-17.9);scene.add(g);barGlass=g}
 // guests come and go after each drink (like the tables: 15% leave, 30% fill)
-function barChurn(){for(let i=0;i<2;i++){const g=barSeats[i];if(g&&Math.random()<.15){barSeats[i]=null;startRoam(g)}else if(!g&&Math.random()<.3){const c=roam[Math.random()*roam.length|0];if(c){roam.splice(roam.indexOf(c),1);seatBar(i,c);setTimeout(()=>{const el=$('barG');el.innerHTML='<b>'+c.name+'</b>Mind if I sit?';el.style.left=i?'auto':'8px';el.style.right=i?'8px':'auto';el.style.opacity=1;clearTimeout(barGT);barGT=setTimeout(()=>el.style.opacity=0,2400)},600)}}}}
+function barChurn(){for(let i=0;i<2;i++){const g=barSeats[i];if(g&&Math.random()<.15){barSeats[i]=null;startRoam(g)}else if(!g&&Math.random()<.3){const c=roam[Math.random()*roam.length|0];if(c){roam.splice(roam.indexOf(c),1);seatBar(i,c);setTimeout(()=>barGSay(i,c,'Mind if I sit?'),600)}}}}
 function openBar(){barMan();CUR={kind:'bar',T:BAR};tableOpen=true;roam.forEach(g=>{if(g.mode!=='slot')g.to=pickWP(g)});
  kay.position.set(BAR.x,-.05,BAR.z);kay.rotation.y=Math.PI;kay.play('sit',1);
  if(innerWidth<innerHeight){cam.fov=62;cam.updateProjectionMatrix()}bubG=null;$('npcBub').style.display='none';$('bar').style.display='block';
