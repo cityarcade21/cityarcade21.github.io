@@ -166,7 +166,7 @@ const FACE={gs:[],w:{},
   fortune:{'eyebrows-left-up':1,'eyebrows-right-up':1,'eye-left-opened-up':.5,'eye-right-opened-up':.5,'mouth-pursing':.35},
   come:{'eye-left-closure':.45,'eye-right-closure':.45,'mouth-parling':.15,'mouth-corner-puller':.4,'eyebrows-left-inner-up':.25,'eyebrows-right-inner-up':.25}},
  apply(){for(const g of this.gs){const P=g.attributes.position,a=P.array,mo=g.userData.mo;a.set(g.userData.pb);
-  for(const k in this.w){const v=this.w[k],M=mo[k];if(!M||!v)continue;const I=M.i,D=M.d;for(let j=0;j<I.length;j++){const o=I[j]*3;a[o]+=D[j*3]*v;a[o+1]+=D[j*3+1]*v;a[o+2]+=D[j*3+2]*v}}P.needsUpdate=true}if(K._ho)K.hip(K._ho)},
+  for(const k in this.w){const v=this.w[k],M=mo[k];if(!M||!v)continue;const I=M.i,D=M.d;for(let j=0;j<I.length;j++){const o=I[j]*3;a[o]+=D[j*3]*v;a[o+1]+=D[j*3+1]*v;a[o+2]+=D[j*3+2]*v}}P.needsUpdate=true}},
  to(kind,ms=300){const T=this.SET[kind]||{},S={...this.w},keys=new Set([...Object.keys(S),...Object.keys(T)]),t0=performance.now();clearInterval(this.iv);if(!this.gs.length)return;
   this.iv=setInterval(()=>{const u=Math.min(1,(performance.now()-t0)/ms),e=u*u*(3-2*u);for(const k of keys)this.w[k]=(S[k]||0)+((T[k]||0)-(S[k]||0))*e;this.apply();if(u>=1)clearInterval(this.iv)},33)}};
 FACE.SET.shower=FACE.SET.word;FACE.SET.spin=FACE.SET.word;
@@ -214,19 +214,6 @@ async function loadKay(){
   const F=[bodyG,lashG].filter(Boolean).map(prep);
   K.face=(cl,po)=>{for(const {p,o,L} of F){const a=p.array;for(const [i,ey,ez,m] of L){const j=3*i;
     a[j]=o[j]*(1-.4*m*po);a[j+1]=o[j+1]+ey*cl+(MY-o[j+1])*.15*m*po;a[j+2]=o[j+2]+ez*cl+.36*m*m*po}p.needsUpdate=true}}}
- // 엉덩이 내밀기(2026-12-06 하드3 시안, 승인 전): 골반을 더 기울이면 허벅지가 치마 앞을 뚫으므로, 뒤쪽 엉덩이 살 점과 그 위 옷 점을 같은 양만큼 뒤로 옮긴다.
- // K.hip(양, 모델 단위 1=10cm). 자세의 hipOut 값으로 쓴다. 치마(HANG)는 엉덩이 아래로도 60%를 유지해 밑단이 엉덩이에서 곧게 늘어지게
- const HIPD=[0,.04,-1],HANG=new Set(['slip','cocktail']),sm01=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
- const hipW=(x,y,z,cl)=>{const dy=y-.75,lo=Math.exp(-((dy/.75)**2)),wy=dy>0?Math.exp(-((dy/1.05)**2)):(cl?.7+.3*Math.exp(-((dy/1.2)**2)):lo),ax=Math.abs(x);
-  return wy*sm01((.35-z)/.9)*sm01((1.85-ax)/.8)*(.85+.15*Math.exp(-(((ax-.7)/.45)**2)))};
- let HIPL=[];const hipPrep=(g,cl,ob)=>{const p=g.attributes.position,n=g.attributes.normal,o=ob||p.array.slice(),no=n.array.slice(),L=[],h=.02;
-  for(let i=0;i<p.count;i++){const x=o[3*i],y=o[3*i+1],z=o[3*i+2];if(y>3.2||z>.35||(!cl&&y<-1.2))continue;const w=hipW(x,y,z,cl);if(w<.004)continue;
-   L.push(i,w,(hipW(x+h,y,z,cl)-hipW(x-h,y,z,cl))/(2*h),(hipW(x,y+h,z,cl)-hipW(x,y-h,z,cl))/(2*h),(hipW(x,y,z+h,cl)-hipW(x,y,z-h,cl))/(2*h))}
-  return {p,n,o,no,L}};
- K.hip=a=>{K._ho=a;const [dx,dy,dz]=HIPD;for(const {p,n,o,no,L} of HIPL){const A=p.array,N=n.array;
-   for(let k=0;k<L.length;k+=5){const j=3*L[k],w=L[k+1]*a,gx=L[k+2]*a,gy=L[k+3]*a,gz=L[k+4]*a;A[j]=o[j]+dx*w;A[j+1]=o[j+1]+dy*w;A[j+2]=o[j+2]+dz*w;
-    const nx=no[j],ny=no[j+1],nz=no[j+2],s=(dx*nx+dy*ny+dz*nz)/(1+dx*gx+dy*gy+dz*gz),X=nx-gx*s,Y=ny-gy*s,Z=nz-gz*s,l=Math.hypot(X,Y,Z)||1;N[j]=X/l;N[j+1]=Y/l;N[j+2]=Z/l}
-   p.needsUpdate=n.needsUpdate=true}};
  // 옷 갈아입기: list.json에서 한 벌 → 모양 파일 받고, 옷 속 몸 면(hide)은 빼고 그림
  const SH={},shape=n=>SH[n]||(SH[n]=getJ(n+'.json'));let worn=[],wornId=null;
  K.outfits=OL;K.wear=async id=>{const o=OL.find(x=>x.id==id)||OL[0];if(o.id==wornId)return;const S=await shape(o.shape);
@@ -239,7 +226,6 @@ async function loadKay(){
    for(let k=0;k+6<mo.length;k+=7){const i=3*mo[k];P.array[i]+=mo[k+1];P.array[i+1]+=mo[k+2];P.array[i+2]+=mo[k+3];N.array[i]=mo[k+4];N.array[i+1]=mo[k+5];N.array[i+2]=mo[k+6]}
    P.needsUpdate=N.needsUpdate=true;bodyG.computeBoundingSphere();bodyG.userData.pb=P.array.slice();FACE.apply()}
   for(const me of worn){g2.remove(me);me.material.dispose();me.geometry.dispose()}worn=nw;wornId=o.id;
-  HIPL=[hipPrep(bodyG,0,bodyG.userData.pb),...nw.map(me=>hipPrep(me.geometry,HANG.has(o.shape)))];if(K._ho)K.hip(K._ho);
   const nb=S.noBase||[];for(const n in baseMs)for(const me of baseMs[n])me.visible=!nb.includes(n);K.towel=o.shape=='towel'};   // noBase: 그 옷을 입으면 기본 몸의 그 메시(슬리퍼 등)를 숨김
  // 옷 규칙(2026-12-05 사용자): 들어올 때 차려입은 옷 한 벌(밤 11시~새벽 5시엔 처음부터 편한 옷), 문을 3~4번째 열 때 한 번만 편한 옷으로 갈아입고 그 뒤로는 그대로
  const COMFY=new Set(['pajama','hoodie','tee','robe','towel']),isComfy=id=>{const o=OL.find(x=>x.id==id);return o&&(o.comfy!=null?o.comfy:COMFY.has(o.shape))};   // 편한 옷은 모양으로(색 바꾼 가운·잠옷도 함께, 2026-12-06)
@@ -265,7 +251,6 @@ async function loadKay(){
  const setPose=P=>{for(const n in BB)BB[n].quaternion.identity();
   const k=P.knee||0,dx=P.dx||0,ab=Math.atan2(-dx,LEG)/D2R;const kl=k+(P.kneeL||0),kr=k+(P.kneeR||0),LG=P.leg||{};
   const drop=P.lift?LEG*(1-Math.cos((P.lift=='l'?kr:kl)*D2R)):LEG*(1-Math.cos(Math.max(kl,kr)*D2R))*0.5+LEG*(1-Math.cos(Math.min(kl,kr)*D2R))*0.5;   // lift: 그 발을 들고 다른 발로 섬
-  if((P.hipOut||0)!==(K._ho||0))K.hip(P.hipOut||0);
   BB.pelvis.position.set(pel0.x+dx,pel0.y-drop-(P.dy||0),pel0.z+(P.dz||0));BB.pelvis.quaternion.copy(qa(Y,P.hipTwist||0)).multiply(qa(Z,P.hipRoll||0)).multiply(qa(X,P.hipPitch||0));   // hipPitch: 골반 앞으로 기울이기(엉덩이 들기, 2026-12-06)
   const pinv=BB.pelvis.quaternion.clone().invert();
   const li=P.legsIn||0;for(const [s,kk] of [['l',kl],['r',kr]]){const ad=(s=='l'?-li:li);const lg=LG[s]||{},hf=lg.hip||0,sd=(s=='l'?-1:1)*(lg.side||0);   // 다리마다: hip 앞으로 들기, side 옆으로 벌리기, yaw 발끝 돌리기, pt 발끝 세우기
@@ -634,7 +619,6 @@ const aimCam=(P,w)=>{if(!K.g||!K.cam||w<=0)return;let a=-K.g.rotation.y*180/Math
 const BACKP=[null,{pose:{hipPitch:13,spineLow:-12,spine:[0,0,0],head:[6,-25,0],hipRoll:0,dx:0,kneeL:2,kneeR:2,legsIn:5,leg:{l:{hip:-5},r:{hip:-5}},dz:.074,dy:.003},hands:['hipL'],noAim:1},   // 2026-12-06 어려운 일 3: 골반 13도 + 허리 맨 아래 마디만 -12(상체 꼿꼿) + 다리를 5도 뒤로 기울여 허벅지와 골반 사이 굽힘을 8도로(11도부터 치마 앞으로 허벅지가 뚫고 나옴). dz는 발이 제자리에 있게 // 1 짝다리 + 한 손 허리
  {pose:{spine:[18,0,0],head:[-12,-25,0],hipRoll:0,dx:0,kneeR:4,kneeL:4,legsIn:5},hands:['hipL','hipR'],noAim:1}],             // 2 살짝 숙여 내밀기 + 두 손 허리
  BACK_TURN={ms:3000,sk:5,arm:4,n:4,kn:5,ht:1.5};   // 잔걸음 네 번, 무릎·발을 낮게(뒤뚱거림 줄임, 2026-12-05 사용자 요청)
-{const h=(location.search.match(/[?&]hip=([\d.]+)/)||[])[1];if(h)BACKP[1].pose.hipOut=+h}   // 엉덩이 내밀기 시안(?hip=0.25|0.45|0.65, 승인 전. 하드3 2026-12-06)
 async function backShow(d,n){if(!K.g)return;const o=BACKP[n],r0=K.g.rotation.y,to=r0+175*DG;   // 21번(1)은 175도, 눈맞춤 없이 옆얼굴만 살짝(2026-12-06 사용자 요청)
  const c0=K.cam?{...K.cam}:null,cm=t=>{if(c0)camTo(c0,MID,t*.55)};   // 돌아서는 동안 카메라가 물러나 엉덩이까지 보이게
  await Promise.all([turnElegant(r0,to,BACK_TURN),anim(2000,E.io,cm)]);const L=lay({pose:(P,w)=>{mixP(P,o.pose,w);if(!o.noAim)aimCam(P,w)}}),H=hold(...o.hands);
