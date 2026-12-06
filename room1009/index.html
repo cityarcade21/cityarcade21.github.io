@@ -582,7 +582,7 @@ const aimCam=(P,w)=>{if(!K.g||!K.cam||w<=0)return;let a=-K.g.rotation.y*180/Math
 const BACKP=[null,{pose:{spine:[0,-30,-3],head:[12,-80,-6],hipRoll:-10,dx:-.05,kneeL:0,kneeR:15,legsIn:5},hands:['hipL']},   // 1 짝다리 + 한 손 허리
  {pose:{spine:[18,-28,0],head:[2,-78,-4],hipRoll:-5,dx:-.03,kneeR:8,kneeL:3,legsIn:5},hands:['hipL','hipR']}],             // 2 살짝 숙여 내밀기 + 두 손 허리
  BACK_TURN={ms:3000,sk:5,arm:4,n:4,kn:5,ht:1.5};   // 잔걸음 네 번, 무릎·발을 낮게(뒤뚱거림 줄임, 2026-12-05 사용자 요청)
-async function backShow(d,n){if(!K.g)return;const o=BACKP[n],r0=K.g.rotation.y,to=r0+132*DG;
+async function backShow(d,n){if(!K.g)return;const o=BACKP[n],r0=K.g.rotation.y,to=r0+(n==1?160:132)*DG;   // 21번(1)은 160도(2026-12-06 사용자 선택)
  const c0=K.cam?{...K.cam}:null,cm=t=>{if(c0)camTo(c0,MID,t*.55)};   // 돌아서는 동안 카메라가 물러나 엉덩이까지 보이게
  await Promise.all([turnElegant(r0,to,BACK_TURN),anim(2000,E.io,cm)]);const L=lay({pose:(P,w)=>{mixP(P,o.pose,w);aimCam(P,w)}}),H=hold(...o.hands);
  fin(L,1500);await fin(H,1500);await wait(Math.max(2500,d-3500));fout(H,1200);await fout(L,1200);await Promise.all([turnElegant(to,r0,BACK_TURN),anim(2000,E.io,t=>cm(1-t))]);K.g.rotation.y=r0}
