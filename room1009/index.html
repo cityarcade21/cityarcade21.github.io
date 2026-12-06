@@ -579,7 +579,7 @@ const aimCam=(P,w)=>{if(!K.g||!K.cam||w<=0)return;let a=-K.g.rotation.y*180/Math
  const sy=Math.max(-35,Math.min(35,a*.3)),hy=Math.max(-88,Math.min(88,a-sy)),h=K.pt('head',[0,.1,.06]),
   pd=Math.atan2(h.y-K.cam.y,Math.hypot(K.cam.d-h.z,h.x-.55))*180/Math.PI,sp=P.spine||[0,0,0],hd=P.head||[0,0,0];
  mixP(P,{spine:[sp[0],sy,sp[2]],head:[pd-sp[0],hy,hd[2]]},w)};
-const BACKP=[null,{pose:{spine:[0,-15,-3],head:[6,-45,-6],hipRoll:-10,dx:-.05,kneeL:0,kneeR:15,legsIn:5},hands:['hipL'],noAim:1},   // 1 짝다리 + 한 손 허리
+const BACKP=[null,{pose:{spine:[12,0,0],head:[-10,-25,0],hipRoll:0,dx:0,kneeL:5,kneeR:5,legsIn:5},hands:['hipL'],noAim:1},   // 1 짝다리 + 한 손 허리
  {pose:{spine:[18,-28,0],head:[2,-78,-4],hipRoll:-5,dx:-.03,kneeR:8,kneeL:3,legsIn:5},hands:['hipL','hipR']}],             // 2 살짝 숙여 내밀기 + 두 손 허리
  BACK_TURN={ms:3000,sk:5,arm:4,n:4,kn:5,ht:1.5};   // 잔걸음 네 번, 무릎·발을 낮게(뒤뚱거림 줄임, 2026-12-05 사용자 요청)
 async function backShow(d,n){if(!K.g)return;const o=BACKP[n],r0=K.g.rotation.y,to=r0+(n==1?175:132)*DG;   // 21번(1)은 175도, 눈맞춤 없이 옆얼굴만 살짝(2026-12-06 사용자 요청)
