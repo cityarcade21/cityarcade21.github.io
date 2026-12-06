@@ -417,7 +417,7 @@ function stepTable(dt){FIGS.forEach(f=>{if(f.mixer&&f.visible)f.mixer.update(dt)
  // guest name tags and speech bubbles sit just above each 3D guest's head
  const tb=$(CUR.ov),W=tb.clientWidth,Hh=tb.clientHeight,ox=tb.getBoundingClientRect().left;// name tags may sit outside the centered column
  // first person: the guests sit beside Kay, out of view; their tags keep fixed spots at the sides
- if(FP){for(let i=0;i<2;i++){const el=$(CUR.seat+i),bb=$(CUR.bub[i]);el.style.left=el.style.right=el.style.top='';bb.style.top=bb.style.left=bb.style.right='';if(CUR.kind==='bac'){el.style.top='57%';bb.style.top='calc(57% + 44px)'}}return}
+ if(FP){for(let i=0;i<2;i++){const el=$(CUR.seat+i),bb=$(CUR.bub[i]);el.style.left=el.style.right=el.style.top='';bb.style.top=bb.style.left=bb.style.right='';if(CUR.kind==='bac'){el.style.top='57%';bb.style.top='calc(57% + 44px)'}else{el.style.top='40%';bb.style.top='calc(40% + 112px)'}}return}
  for(let i=0;i<2;i++){const a=SEAT_A[i],el=$(CUR.seat+i),bb=$(CUR.bub[i]);
   const sx=T.x+Math.sin(a)*3.1,sz=T.z+Math.cos(a)*3.1;
   V3.set(sx,0,sz).project(cam);const x=(V3.x+1)/2*innerWidth-ox,y=(1-V3.y)/2*Hh;// under the stool
