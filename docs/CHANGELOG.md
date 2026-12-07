@@ -523,6 +523,8 @@
 - (0.244) 2026-12-07 Room1009 칵테일 원피스(11벌 공통) 앞단을 일자로 7.5cm 내림(사용자 8cm 선택, 8cm는 유륜 끝이 비쳐 5mm 올림). tools/room1009/cocktail_neck.py FLAT=2 WRAP=0 DEPTH=0.75, 시안 docs/mockups/r1009_neck_flat.png, ?v=hi7
 - (0.244) 2026-12-07 Room1009 칵테일 앞단 7.5cm→6cm(사용자 요청, DEPTH=0.6), 물방울 원피스(cocktail_08) 간격 1.5배·물방울 조금 작게(tex_cocktail.py PAT=dots DSP=0.48 DR=0.06 '#1c1a1f' PCOL #f2efe8), ?v=hi8
 - (0.244) 2026-12-07 Room1009 칵테일 앞단 6cm→7.6cm(사용자 요청, DEPTH=0.76), ?v=hi9
-- (작업 브랜치, 카지노5) 카지노 인물 전부(VIP 12명·로비 손님·딜러·바텐더)에 Rocketbox 굴곡(노멀)·광택(거칠기) 그림을 되살림, 세기 3번 보통(사용자 선택, 시안 docs/mockups/casino_vip_normal.png). casino/models/nm/, index.html figNM
-- (작업 브랜치, 카지노5) 카지노 인물 26개 얼굴 그림 다듬기: 피부 매끈+입술·눈매·볼 화장(여자), 매끈만(남자). 사용자 선택 3, 시안 docs/mockups/casino_vip_face.png, 눈매 그늘은 시안보다 조금 옅게(눈이 졸려 보여서). 도구 tools/casino/face_fix.py·glbimg.py
+- (0.245) 2026-12-07 카지노 인물 전부(VIP 12명·로비 손님·딜러·바텐더)에 Rocketbox 굴곡(노멀)·광택(거칠기) 그림을 되살림, 세기 3번 보통(사용자 선택, 시안 docs/mockups/casino_vip_normal.png). casino/models/nm/, index.html figNM
+- (0.245) 2026-12-07 카지노 인물 26개 얼굴 그림 다듬기: 피부 매끈+입술·눈매·볼 화장(여자), 매끈만(남자). 사용자 선택 3, 시안 docs/mockups/casino_vip_face.png, 눈매 그늘은 시안보다 조금 옅게(눈이 졸려 보여서). 도구 tools/casino/face_fix.py·glbimg.py
+- (0.246) 2026-12-07 Room1009 칵테일 윗단 가운데 작은 검은 점(가슴골 깊은 몸 면이 숨김 상태로 남아 생긴 빈틈) 없앰: cocktail_neck.py 가운데 숨김 해제 여유 CMARG 0.25, ?v=hi10
+- (0.247) 2026-12-07 잠실 석촌호수 가운데 잘못 잘린 땅 띠를 물로 되돌리고 송파대로 밑 굴다리(물길+산책로, 콘크리트 상판·기둥·천장 등)로 서호·동호를 이음, 호숫가 벤치 40m마다
 - (작업 브랜치, 카지노인물들1) 카지노 인물 한 명씩 다듬기: 머리카락 보라색 얼룩 없앰(재질), 6명 얼굴 그림 손질·Hale 화장·16번 손님 머리 갈색, 어두운 얼굴 밝게, 놀란 눈(눈꺼풀 살짝 내림). 진단표·시안 docs/mockups/casino_people_*.png, 도구 tools/casino/people_fix.py
