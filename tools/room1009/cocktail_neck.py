@@ -7,6 +7,8 @@ import json, os, sys, numpy as np
 from scipy.spatial import cKDTree
 E = lambda k, d: float(os.environ.get(k, d))
 DEPTH, W, CLR, BAND, K = E('DEPTH', .5), E('W', .35), E('CLR', .025), E('BAND', .45), int(E('K', 20))
+# FLAT=1: 일자(앞판 전체를 같은 깊이로, |x|가 XF를 넘으면 FW 폭에 걸쳐 원래 높이로), 가운데를 가슴골로 당기지 않음(WRAP 0)
+FLAT, XF, FW, WRAP = int(E('FLAT', 0)), E('XF', .7), E('FW', .35), E('WRAP', 1)
 b = json.load(open(sys.argv[1])); B = b['meshes'][0]; BP = np.array(B['pos']); BI = np.array(B['idx']).reshape(-1, 3)
 d = json.load(open(sys.argv[2])); m = d['meshes'][0]
 P = np.array(m['pos']); U = np.array(m['uv'], float); N = np.array(m['n'], float).reshape(-1, 3)
@@ -15,14 +17,20 @@ C = 65; R = len(P) // C
 id_ = lambda i, j: i * C + j
 P2, U2, N2, SI2, SW2 = P.copy(), U.copy(), N.copy(), SI.copy(), SW.copy()
 drop = np.zeros(C)
+YTOP = max(P[id_(0, j), 1] for j in range(C)) - DEPTH   # FLAT=2: 몸 둘레 전체를 이 높이에서 수평으로 자름(진짜 일자)
 for j in range(C):
     x0, z0 = P[id_(0, j), 0], P[id_(0, j), 2]
-    if z0 <= 0.3: continue
-    dj = DEPTH * np.exp(-(x0 / W) ** 2)
+    if FLAT == 2:
+        dj = max(0., P[id_(0, j), 1] - YTOP)
+    elif z0 <= 0.3: continue
+    else: dj = DEPTH * (np.clip((XF + FW - abs(x0)) / FW, 0, 1) if FLAT else np.exp(-(x0 / W) ** 2))
     if dj < 1e-3: continue
     drop[j] = dj
     col = [id_(i, j) for i in range(K + 1)]
     s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P[col], axis=0), axis=1))]
+    if FLAT == 2:   # 열을 따라 내려가다 높이가 YTOP이 되는 자리(경사진 가슴 위에서도 정확히 수평)
+        ys = P[col, 1]; k = np.argmax(ys < YTOP)
+        dj = s[k - 1] + (s[k] - s[k - 1]) * (ys[k - 1] - YTOP) / (ys[k - 1] - ys[k]) if k > 0 else 0.
     sn = dj + (s[-1] - dj) * s / s[-1]
     for i, t in enumerate(sn):
         k = min(np.searchsorted(s, t, 'right') - 1, K - 1); f = (t - s[k]) / (s[k + 1] - s[k])
@@ -34,7 +42,7 @@ for j in range(C):
 front = BP[:, 2] > 0.6; FP = BP[front]; tree = cKDTree(FP[:, :2])
 top_y = np.array([P2[id_(0, j), 1] for j in range(C)])
 for j in range(C):
-    if drop[j] <= 0: continue
+    if drop[j] <= 0 or not WRAP: continue
     w0 = np.exp(-(P[id_(0, j), 0] / (W * 1.4)) ** 2)
     for i in range(K):
         v = id_(i, j); y = P2[v, 1]; w = w0 * np.clip(1 - (top_y[j] - y) / BAND, 0, 1) ** 1.5
@@ -55,10 +63,14 @@ changed = np.abs(P2 - P).sum(1) > 1e-6
 N2[changed] = vn[changed]
 # hide: (시작, 개수) 쌍. 새 윗단보다 위로 드러난 앞 몸 면을 뺌
 H = np.array(d['hide']).reshape(-1, 2); F = np.concatenate([np.arange(a, a + n) for a, n in H])
-cen = BP[BI[F]].mean(1); xs = np.array([P[id_(0, j), 0] for j in range(C) if drop[j] > 0])
-ys = np.array([top_y[j] for j in range(C) if drop[j] > 0]); o = np.argsort(xs)
-lim = np.interp(cen[:, 0], xs[o], ys[o], left=9, right=9)
-keep = ~((cen[:, 2] > 0.6) & (cen[:, 1] > lim - 0.04) & (np.abs(cen[:, 0]) < xs.max()))
+cen = BP[BI[F]].mean(1)
+# 각도(몸 가운데 축 기준)로 열마다 새 윗단 높이를 찾아, 그보다 0.04 아래까지 드러난 몸 면을 숨김에서 뺌
+ax, az = P[:, 0].mean(), P[:, 2].mean()
+ang = lambda x, z: np.arctan2(x - ax, z - az)
+ca = np.array([ang(P2[id_(0, j), 0], P2[id_(0, j), 2]) for j in range(C)]); o = np.argsort(ca)
+lim = np.interp(ang(cen[:, 0], cen[:, 2]), ca[o], top_y[o], period=2 * np.pi)
+orig = np.interp(ang(cen[:, 0], cen[:, 2]), ca[o], np.array([P[id_(0, j), 1] for j in range(C)])[o], period=2 * np.pi)
+keep = ~((cen[:, 1] > lim - 0.04) & (cen[:, 1] < orig + 0.6) & (lim < orig - 1e-3))
 F = np.sort(F[keep]); runs = []
 for f in F:
     if runs and runs[-1][0] + runs[-1][1] == f: runs[-1][1] += 1
