@@ -545,3 +545,4 @@
 - (0.254) 2026-12-07 운전게임·카지노 K 옷에 longtee(목폴라 반팔 롱드레스, 옆트임 게임용) 9색 추가(chars/kay/outfits 40벌, casino/kay.js FIT_SHAPES에 longtee)
 - (0.255) 2026-12-07 Room1009 칵테일 앞단 7.6→7.0cm + 옆 윗단 삐죽함 고침(11벌 공통, 옷 파일 ?v=hi11)
 - (0.256) 2026-12-07 운전게임 K 롱드레스 앉기 손봄: 치마 따라가기를 엉덩이 아래만(YF), 무릎 아래 무게 고르게(가운데 접힘 줄임)
+- 2026-12-07 운전석 K 롱드레스(longtee) 흠 고침: 앞 허리 계단, 종아리가 뒤판 뚫는 것, 옆트임 꼭대기 이빨 모양(도구 game_lap_crease.py·game_calf_back.py·game_slit_v.py, 자세한 건 docs/room1009_outfits.md 맨 아래)
