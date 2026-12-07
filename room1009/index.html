@@ -673,11 +673,11 @@ const GEST={
  shoo:async d=>{const st={b:0};const sw=()=>Math.max(0,Math.sin(Math.PI*2*st.b));   // 4-2 가라는 손짓(손등으로 내쫓고 고개 돌림)
   const B=lay({pose:(P,w)=>addP(P,{head:[-3,-26,-4],spine:[-3,-6,0],arms:{r:{wrist:45*sw()}}},w),post:w=>IK('r','spine_03',[-.08-.16*sw(),-.06,.24+.12*sw()],[-1,-.8,.2],w)});
   await fin(B,900);await anim(2800,t=>t,t=>st.b=t*2.5);await fout(B,1000);await wait(Math.max(0,d-4700))},
- kick:async d=>{const KK=Object.assign({T:88,Tc:122,kc:60,yaw:9,pt:-80,lean:-14,ms:1150,cam:.7,fb:3},/[?&]dbg/.test(location.search)&&window.__KICK||{});   // 5 정면 밀어 차기(2026-12-07 사용자 후보 4: 발바닥이 보이게, 정면으로, 고개는 똑바로 카메라, 끊기지 않고 한 번에 탄력 있게)
+ kick:async d=>{const KK=Object.assign({T:88,Tc:135,kc:66,bk:3.2,yaw:9,pt:-80,lean:-14,ms:1150,cam:.7,fb:3},/[?&]dbg/.test(location.search)&&window.__KICK||{});   // 5 정면 밀어 차기(2026-12-07 사용자 후보 4: 발바닥이 보이게, 정면으로, 고개는 똑바로 카메라, 끊기지 않고 한 번에 탄력 있게)
   const st={T:0,kn:0,pt:0},r0=K.g?K.g.rotation.y:0,c0=K.cam?{...K.cam}:null,cm=t=>{if(c0)camTo(c0,MID,t*KK.cam)};   // 카메라를 물려 다리 전체가 보이게
   const L=lay({pose:(P,w)=>{const u=Math.min(1,st.T/KK.T),on=st.T>55;const f=Math.round(10*(st.T<35?lerp(1,KK.fb,Math.min(1,st.T/20)):lerp(KK.fb,.2,E.io(Math.min(1,(st.T-35)/45)))))/10;if(st.go&&(on!==!!st.on||f!==st.f)){st.on=on;st.f=f;K.leg('r',true,{show:on,f})}   // 다리 살은 치마 밖으로 나올 만큼 들었을 때만, 치마는 높이 들수록 다리를 덜 따라가게(낮을 땐 그대로 따라가야 무릎이 치마를 안 뚫음)
    mixP(P,{lift:'r',dx:.03,hipRoll:0,spine:[KK.lean*u,0,0],head:[-KK.lean*u*1.25,0,0],kneeL:3+2*u,kneeR:st.kn,leg:{r:{hip:st.T-st.kn,yaw:KK.yaw*u,pt:st.pt}},arms:{l:{raise:-22+12*u},r:{raise:-18+10*u}}},w)}});
-  const turn=t=>{if(K.g)K.g.rotation.y=lerp(r0,0,t)},back=t=>{const c=1.70158,x=t-1;return 1+(c+1)*x*x*x+c*x*x};   // back: 끝에서 살짝 넘쳤다 돌아오는 탄력
+  const turn=t=>{if(K.g)K.g.rotation.y=lerp(r0,0,t)},back=t=>{const c=KK.bk,x=t-1;return 1+(c+1)*x*x*x+c*x*x};   // back: 끝에서 살짝 넘쳤다 돌아오는 탄력
   await anim(900,E.io,t=>{L.w=t;turn(t);cm(t)});st.go=1;   // 치마 처리는 차는 내내, 다리 살은 높이 들었을 때만
   await anim(KK.ms,t=>t,t=>{if(t<.42){const a=E.out(t/.42);st.T=KK.Tc*a;st.kn=KK.kc*a;st.pt=0}else{const b=back((t-.42)/.58);st.T=lerp(KK.Tc,KK.T,b);st.kn=Math.max(0,lerp(KK.kc,2,b));st.pt=KK.pt*Math.min(1,b)}});   // 2026-12-07 사용자: 무릎을 높이 접어 올렸다가(Tc·kc) 내리면서 발바닥으로 밀어 차기, 멈춤 없이 한 동작
   await wait(700);
