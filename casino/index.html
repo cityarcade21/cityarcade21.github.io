@@ -608,6 +608,7 @@ const vc=(lx,y,lz)=>{const p=VW(lx,lz);return[p.x,y,p.z]};
 table(VT.x,VT.z,'VIP BLACKJACK',true,null,[0]);{const t=tables[tables.length-1];t.vip=true;t.r=VROT;t.g.rotation.y=VROT}
 const vipF=figure('Business_Male_01_vip','m');
 {const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:texText('MR. VANCE','#ffd24a','44px Bungee',512,80,8),transparent:true,depthTest:false,fog:false}));sp.scale.set(1.5,.235,1);sp.position.y=1.72;sp.renderOrder=8;vipF.add(sp);vipF.tag=sp}
+const VGAP={sofa:1.5,table:1.05};// Kay's distance from Mr. Vance (sofa seat, standing at the table). No touching
 function vipToSofa(){VP(vipF,SL.x-.75,-.13,SL.z+.08,0);vipF.play('sit',1)}
 function vipToTable(){VP(vipF,TL.x,-.05,TL.z+3.1,Math.PI);vipF.play('sit',1)}
 vipToSofa();
@@ -631,7 +632,7 @@ let vipMode=null,vipCool=0,vipNo=false,vipMood=0,vipDeck=[],vipHop=0,vipBusy=fal
 const vwait=ms=>new Promise(r=>setTimeout(r,ms));
 function vipShow(){erOff();$('vipAsk').style.display='none';bubG=null;near=null;vipUI.forEach(i=>$(i).style.visibility='hidden');$('vip').style.display='block';showChips()}
 function vipFade(f){const v=$('vipFade');v.style.opacity=1;setTimeout(()=>{f();v.style.opacity=0},320)}
-function vipSit(){if(vipMode)return;vipMode='talk';vipShow();kay.visible=true;VP(kay,SL.x+.75,-.13,SL.z+.08,0);kay.play('sit',1);
+function vipSit(){if(vipMode)return;vipMode='talk';vipShow();kay.visible=true;VP(kay,SL.x-.75+VGAP.sofa,-.13,SL.z+.08,0);kay.play('sit',1);
  vipMood=20;vipBar();$('vipMood').style.display='block';$('vipBox').style.display='block';$('vipTable').style.display='none';vipQ()}
 function vipBar(){$('vipBar').style.width=Math.max(0,Math.min(100,vipMood))+'%'}
 function vipBtns(list){const o=$('vipOpts');o.innerHTML='';list.forEach(([t,c,f],i)=>{const b=document.createElement('button');b.textContent=t;if(c)b.className=c;b.onclick=f;o.appendChild(b)})}
@@ -649,7 +650,7 @@ function vipAns(k,a){if(vipBusy||vipMode!=='talk')return;vipBusy=true;
   else vipQ()},1500)}
 function vipEnd(cool){vipMode=null;vipCool=cool||0;vipNo=true;vipToSofa();$('vip').style.display='none';vipUI.forEach(i=>$(i).style.visibility='');
  VP(kay,SL.x+.75,0,SL.z+1.7,Math.PI);kay.play('idle',1);yaw=kay.rotation.y;camSnap();viewUI();resize();last=performance.now()}
-function vipComp(){if(vipMode!=='talk')return;vipMode='comp';vipFade(()=>{vipToTable();VP(kay,TL.x+1.05,0,TL.z+3.35);kay.rotation.y=Math.atan2(VT.x-kay.position.x,VT.z-kay.position.z);kay.play('idle',1);
+function vipComp(){if(vipMode!=='talk')return;vipMode='comp';vipFade(()=>{vipToTable();VP(kay,TL.x+VGAP.table,0,TL.z+3.35);kay.rotation.y=Math.atan2(VT.x-kay.position.x,VT.z-kay.position.z);kay.play('idle',1);
  $('vipMood').style.display='none';$('vipBox').style.display='none';$('vipTable').style.display='block';vipRounds()})}
 function vipCards(id,h,hole){const el=$(id);el.innerHTML='';h.forEach((c,i)=>el.appendChild(cardEl(c,hole&&i===1)))}
 async function vipRounds(){
