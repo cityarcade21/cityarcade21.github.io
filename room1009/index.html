@@ -193,7 +193,7 @@ async function loadKay(){
   const wl=new T.Mesh(new T.PlaneGeometry(6,4),new T.MeshStandardMaterial({color:0x2a1a1c,roughness:1}));wl.position.set(.55,2,-2.2);sc.add(wl);
   const lamp=new T.PointLight(0xffc68a,1.4,7);lamp.position.set(1.8,1.9,-1.2);sc.add(lamp);
   const glow=new T.Mesh(new T.CircleGeometry(.18,24),new T.MeshBasicMaterial({color:0xffe2b0}));glow.position.set(1.9,1.6,-2.18);sc.add(glow);K.env=[fl,wl,glow];K.clear=a=>r.setClearColor(0x1a1014,a)}
- const OD='outfits/',getJ=async u=>(await fetch(OD+u+'?v=hi5')).json();   /* v: 몸·옷 파일을 한꺼번에 바꿀 때 올린다(옛 몸과 새 옷이 섞여 받아지면 숨김 번호가 어긋남) */
+ const OD='outfits/',getJ=async u=>(await fetch(OD+u+'?v=hi6')).json();   /* v: 몸·옷 파일을 한꺼번에 바꿀 때 올린다(옛 몸과 새 옷이 섞여 받아지면 숨김 번호가 어긋남) */
  const [M,OL]=await Promise.all([getJ('base.json'),getJ('list.json')]);const g2=new T.Group();g2.scale.setScalar(0.1);g2.position.x=0.55;{let mn=1e9;for(const m of M.meshes)for(const p of m.pos)mn=Math.min(mn,p[1]);g2.position.y=-mn*0.1+0.01}g2.userData.y0=g2.position.y;sc.add(g2);
  const bones=[],BB={};for(const bd of M.bones){const bn=new T.Bone();bn.name=bd.name;const ph=bd.parent?M.bones.find(x=>x.name===bd.parent).head:[0,0,0];
   bn.position.set(bd.head[0]-ph[0],bd.head[1]-ph[1],bd.head[2]-ph[2]);if(bd.parent)BB[bd.parent].add(bn);else g2.add(bn);BB[bd.name]=bn;bones.push(bn)}
@@ -476,7 +476,7 @@ function roomTick(){const a=AC;if(!a||!ROOM.on)return;
  while(ROOM.next<a.currentTime+.6){roomBeat(Math.max(ROOM.next,a.currentTime),ROOM.step);ROOM.next+=SONG[ROOM.mode].spb;ROOM.step++}}
 setInterval(roomTick,120);if(/[?&]dbg/.test(location.search))window.ROOM=ROOM;
 async function roomStart(fade){const a=roomNodes();if(!a)return;const q=location.search.match(/[?&]room=(music|radio|phone|shower|party|sleep|cry|dance|letter|pack|guest|piano|dark)/),MODES=['music','radio','phone'].concat(SHOWER_ON?['shower']:[],Object.keys(SCN));
- const ot=MODES.filter(x=>x!='shower'&&x!=ROOM.mode);let m=q?q[1]:(SHOWER_ON&&ROOM.mode!='shower'&&Math.random()<.05)?'shower':ot[Math.random()*ot.length|0];   // 샤워는 5%만(2026-12-06 사용자), 나머지는 직전과 다른 것 고르게
+ const ot=MODES.filter(x=>x!='shower'&&x!=ROOM.mode);let m=q?q[1]:(SHOWER_ON&&ROOM.mode!='shower'&&Math.random()<.03)?'shower':ot[Math.random()*ot.length|0];   // 샤워는 3%만(2026-12-07 사용자, 처음 5%), 나머지는 직전과 다른 것 고르게
  ROOM.mode=m;ROOM.step=0;ROOM.pi=0;ROOM.next=a.currentTime+.3;ROOM.hold=false;{const lt=$('light');if(lt&&(m=='dark'||lt.dataset.dk)){lt.classList.toggle('off',m=='dark');lt.dataset.dk=m=='dark'?1:''}}   // 정전이면 문틈 불도 꺼짐
  if(m=='guest')scBuf('guestm',6);ROOM.rh.frequency.value=m=='radio'?450:40;
  if(m=='phone'){if(!ROOM.bufs){ROOM.bufs=[];callLoad(CALL_HOLD);callLoad(CALL_BACK)}await callNext()}
