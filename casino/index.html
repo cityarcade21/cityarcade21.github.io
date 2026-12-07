@@ -620,7 +620,8 @@ function vipHand(){if(vipMode!=='comp'||!vipF.mixer){kay.hand=null;return}vipF.u
  let t;if(VHAND==='near')t=near.clone().add(new THREE.Vector3(0,.07,0));
  else if(VHAND==='back')t=near.clone().lerp(_vn,.45).addScaledVector(back,.09).add(new THREE.Vector3(0,.05,0));
  else t=far.clone().addScaledVector(back,.03).add(new THREE.Vector3(0,.07,0));
- kay.hand={s:'l',t,p:_vp.clone().add(new THREE.Vector3(0,-1,0)).normalize()}}// Kay's distance from Mr. Vance (sofa seat, standing at the table). No touching
+ const fw=new THREE.Vector3(Math.sin(vipF.rotation.y),0,Math.cos(vipF.rotation.y)),rd=new THREE.Vector3(t.x-kay.position.x,0,t.z-kay.position.z).normalize();
+ kay.hand={s:'l',t,p:_vp.clone().add(new THREE.Vector3(0,-1,0)).normalize(),f:rd.multiplyScalar(1-KHAND.fwd).addScaledVector(fw,KHAND.fwd).normalize()}}// fingers over the shoulder toward his front// Kay's distance from Mr. Vance (sofa seat, standing at the table). No touching
 function vipToSofa(){VP(vipF,SL.x-.75,-.13,SL.z+.08,0);vipF.play('sit',1)}
 function vipToTable(){VP(vipF,TL.x,-.05,TL.z+3.1,Math.PI);vipF.play('sit',1)}
 vipToSofa();

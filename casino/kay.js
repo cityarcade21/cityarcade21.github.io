@@ -44,19 +44,28 @@ function inst(M,g){
  const K={B,BD,g2,root,ph:0,mv:0,py:B.pelvis.position.y,pz:B.pelvis.position.z,mn,Lt:dirOf('thigh_l').length(),Lc:dirOf('calf_l').length(),arm:{},fk:{}};
  for(const s of ['l','r']){const U=dirOf('upperarm_'+s),F=dirOf('lowerarm_'+s);K.arm[s]={La:U.length(),Lb:F.length(),U:U.normalize(),F:F.normalize(),E:U.clone().cross(_kZ)}}
  for(const s of ['l','r']){const sg=s==='l'?1:-1,h=n=>new T.Vector3().fromArray(BD[n].head),kn=h('pinky_01_'+s).sub(h('index_01_'+s)).normalize();K.fk[s]=kn}
+ K.palm={};for(const s of ['l','r']){const h=n=>new T.Vector3().fromArray(BD[n].head),f=h('middle_01_'+s).sub(h('hand_'+s)).normalize(),n=new T.Vector3().crossVectors(K.fk[s],f);if(s==='r')n.negate();n.addScaledVector(f,-n.dot(f)).normalize();K.palm[s]={inv:new T.Matrix4().makeBasis(f,n,new T.Vector3().crossVectors(f,n)).invert()}}
  fingers(K,0);
  for(const o of M.G){const me=new T.SkinnedMesh(o.g,o.mat);me.frustumCulled=false;me.renderOrder=o.order;g2.add(me);me.updateMatrixWorld(true);me.bind(skel,me.matrixWorld)}
  return K}
 function fingers(K,c){const B=K.B;for(const s of ['l','r']){const sg=s==='l'?1:-1;['index','middle','ring','pinky'].forEach((f,i)=>{for(const [j,k] of [['01',.9],['02',1.1],['03',.8]])B[f+'_'+j+'_'+s].quaternion.setFromAxisAngle(K.fk[s],sg*((12+4*i)*k+c)*DEG)})}}
 function resetBones(K){for(const n in K.B){const b=K.B[n];if(!/^(index|middle|ring|pinky|thumb)/.test(n))b.quaternion.identity()}K.B.pelvis.position.set(K.B.pelvis.position.x,K.py,K.pz);K.g2.position.z=0}
 const _ks=new T.Vector3(),_kd=new T.Vector3(),_ke=new T.Vector3(),_kp=new T.Vector3(),_kv=new T.Vector3(),_kpq=new T.Quaternion(),_kq2=new T.Quaternion();
-function reach(K,s,target,pole){const B=K.B,R=K.arm[s],up=B['upperarm_'+s],lo=B['lowerarm_'+s],sc=_kv.setFromMatrixScale(K.g2.matrixWorld).x,a=R.La*sc,b=R.Lb*sc;
+function reach(K,s,target,pole,fdir){const B=K.B,R=K.arm[s],up=B['upperarm_'+s],lo=B['lowerarm_'+s],sc=_kv.setFromMatrixScale(K.g2.matrixWorld).x,a=R.La*sc,b=R.Lb*sc;
  up.getWorldPosition(_ks);B['clavicle_'+s].getWorldQuaternion(_kpq);
  const d=_kd.subVectors(target,_ks),D=Math.min(d.length(),a+b-.002);d.normalize();const ca=(a*a+D*D-b*b)/(2*a*D),sa=Math.sqrt(Math.max(0,1-ca*ca));
  _kp.copy(pole).addScaledVector(d,-pole.dot(d)).normalize();_ke.copy(d).multiplyScalar(ca*a).addScaledVector(_kp,sa*a);
  const lw=_kv.copy(d).multiplyScalar(D).sub(_ke).normalize();
  up.quaternion.setFromUnitVectors(R.U,_ke.normalize().applyQuaternion(_kq2.copy(_kpq).invert()));
- lo.quaternion.setFromUnitVectors(R.F,lw.applyQuaternion(_kq2.copy(_kpq).multiply(up.quaternion).invert()))}
+ lo.quaternion.setFromUnitVectors(R.F,lw.applyQuaternion(_kq2.copy(_kpq).multiply(up.quaternion).invert()));
+ // hand lies palm-down on the shoulder, fingers forward over it and tipped down (2026-12-07: the hand stood on edge before)
+ const H=B['hand_'+s],P=K.palm[s],fh=fdir?_kd.set(fdir.x,0,fdir.z).normalize():_kd.set(target.x-_ks.x,0,target.z-_ks.z).normalize(),tilt=KHAND.tilt*DEG;
+ const fT=_kv.copy(fh).multiplyScalar(Math.cos(tilt)).add(_ke.set(0,-Math.sin(tilt),0)).normalize();
+ const nT=_ke.set(0,-1,0).addScaledVector(fT,fT.y).normalize(),bT=_kp.crossVectors(fT,nT);
+ _km.makeBasis(fT,nT,bT).multiply(P.inv);_kq2.setFromRotationMatrix(_km);
+ lo.updateWorldMatrix(true,false);lo.getWorldQuaternion(_kpq);H.quaternion.copy(_kpq.invert().multiply(_kq2));
+ ['index','middle','ring','pinky'].forEach((f,i)=>{for(const [j,k] of [['01',1.2],['02',1.3],['03',1]])B[f+'_'+j+'_'+s].quaternion.setFromAxisAngle(K.fk[s],(s==='l'?1:-1)*(KHAND.curl+3*i)*k*DEG)})}
+const KHAND=window.KHAND={tilt:35,curl:22,fwd:.6},_km=new T.Matrix4();
 let clock=0;
 function walk(K,dt,sp){
  const B=K.B,q=_kq;K.mv+=(clamp(sp/1.2,0,1)-K.mv)*Math.min(1,dt*9);
@@ -119,6 +128,6 @@ window.makeKay=function(scene){
    sitK='';const x=g.position.x,z=g.position.z;let sp=0;if(lx!==null&&dt>0)sp=Math.min(3,Math.hypot(x-lx,z-lz)/dt);lx=x;lz=z;
    if(g.want!=='walk')sp=0;K.spF=(K.spF||0)+(sp-(K.spF||0))*Math.min(1,dt*10);
    walk(K,dt,K.spF<.05?0:K.spF);jig(K,dt,JIG.walk);
-   if(g.hand)reach(K,g.hand.s,g.hand.t,g.hand.p)}};g.mixer.update(0)}).catch(e=>console.warn('kay',e));
+   if(g.hand){reach(K,g.hand.s,g.hand.t,g.hand.p,g.hand.f);K.hOn=1}else if(K.hOn){K.hOn=0;K.B.hand_l.quaternion.identity();K.B.hand_r.quaternion.identity();fingers(K,0)}}};g.mixer.update(0)}).catch(e=>console.warn('kay',e));
  return g};
 })();
