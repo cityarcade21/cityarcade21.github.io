@@ -696,9 +696,9 @@ const GEST={
   const turn=t=>{if(K.g)K.g.rotation.y=lerp(r0,0,t)},back=t=>{const c=KK.bk,x=t-1;return 1+(c+1)*x*x*x+c*x*x};   // back: 끝에서 살짝 넘쳤다 돌아오는 탄력
   await anim(900,E.io,t=>{L.w=t;turn(t);cm(t)});st.go=1;   // 치마 처리는 차는 내내, 다리 살은 높이 들었을 때만
   await anim(KK.ms,t=>t,t=>{if(t<.42){const a=E.out(t/.42);st.T=KK.Tc*a;st.kn=KK.kc*a;st.pt=0}else{const b=back((t-.42)/.58);st.T=lerp(KK.Tc,KK.T,b);st.kn=Math.max(0,lerp(KK.kc,2,b));st.pt=KK.pt*Math.min(1,b)}});   // 2026-12-07 사용자: 무릎을 높이 접어 올렸다가(Tc·kc) 내리면서 발바닥으로 밀어 차기, 멈춤 없이 한 동작
-  await wait(200);   // 찬 뒤 멈춤(2026-12-07 사용자 0.2초)
+  // 찬 뒤 멈춤 없음(2026-12-07 사용자 0초): 출렁임이 멎자 바로 내림
   await anim(800,t=>t,t=>{st.T=KK.T*(1-E.io(t));st.kn=2+24*Math.sin(Math.PI*t);st.pt=KK.pt*(1-E.io(t))});st.go=0;K.leg('r',false)
-  await anim(900,E.io,t=>{L.w=1-t;turn(1-t);cm(1-t)});LAY.delete(L);if(K.g)K.g.rotation.y=r0;if(c0)Object.assign(K.cam,c0);await wait(Math.max(0,d-4000))}};
+  await anim(900,E.io,t=>{L.w=1-t;turn(1-t);cm(1-t)});LAY.delete(L);if(K.g)K.g.rotation.y=r0;if(c0)Object.assign(K.cam,c0);await wait(Math.max(0,d-3800))}};
 // 뒤로 돌아 엉덩이 보여 주기(2026-12-05 모션3, 사용자 선택: 시안 1·2 무작위). 비스듬히(약 135도) 돌아서 어깨 너머로 카메라를 봄
 // 카메라 눈맞춤(2026-12-05 사용자 요청 "돌아보는 모션은 카메라를 봐야"): 몸이 돌아간 만큼 허리 30%·고개 나머지로 카메라를 향하고, 높이 차이만큼 고개를 숙이거나 듦
 const aimCam=(P,w)=>{if(!K.g||!K.cam||w<=0)return;let a=-K.g.rotation.y*180/Math.PI;a=((a+180)%360+360)%360-180;
