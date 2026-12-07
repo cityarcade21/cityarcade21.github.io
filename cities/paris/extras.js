@@ -382,6 +382,20 @@ function hallBuild(b,X){if(!hallMatch(b))return false;const THREE=X.THREE,G=new 
   {const sh=new THREE.Shape();sh.moveTo(-W/2,SP);for(let i=0;i<=N;i++){const [a,bb]=arc(Math.PI*i/N);sh.lineTo(a,bb)}sh.lineTo(-W/2,SP);
     const g=new THREE.ShapeGeometry(sh),m=new THREE.Mesh(g,M.glass);m.position.z=0;G.add(m);
     for(const v of [-50,-31.25,-12.5,12.5,31.25,50])box(1.6,SP,1.6,M.stone,v,SP/2,0);box(W+2,1.2,1.8,M.stone,0,SP+.2,0)}
+  // 밤 조명(2026-12-08 사용자 선택: 시안 paris_stlazare_night ② 긴 흰 조명 줄): 플랫폼 위 6.5m에 5m짜리 흰 등을 9m마다, 아치까지 매단 줄 둘, 바닥에 차가운 빛 웅덩이
+  //   진짜 조명은 쓰지 않는다(휴대폰 무게). 등·웅덩이는 emissive를 CX.tiledMats에 넣어 밤에만 밝아진다(엔진이 낮 .12 ~ 밤 1)
+  if(!M.strip){M.strip=L(0x5a5e66,{emissive:0xeef6ff});
+    const [pc,px]=X.cnv(64,64),gr=px.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'#fff');gr.addColorStop(.5,'#666');gr.addColorStop(1,'#000');px.fillStyle=gr;px.fillRect(0,0,64,64);
+    M.pool=new THREE.MeshLambertMaterial({color:0,emissive:0x9ab4d8,emissiveMap:new THREE.CanvasTexture(pc),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false});
+    CX.tiledMats.push(M.strip,M.pool)}
+  {const SL=[];for(const l of HALL_LANES)if(l.plat)for(let u=C+5;u<HL-4;u+=9)SL.push([(l.v0+l.v1)/2,u+2.5]);
+    const st=new THREE.InstancedMesh(new THREE.BoxGeometry(.3,.12,5),M.strip,SL.length),hg=new THREE.InstancedMesh(new THREE.BoxGeometry(.04,1,.04),M.iron,SL.length*2),
+      pl=new THREE.InstancedMesh(new THREE.PlaneGeometry(5,8).rotateX(-Math.PI/2),M.pool,SL.length);
+    SL.forEach(([v,u],i)=>{o.rotation.set(0,0,0);o.scale.set(1,1,1);o.position.set(v,6.5,u);o.updateMatrix();st.setMatrixAt(i,o.matrix);
+      o.position.set(v,.33,u);o.updateMatrix();pl.setMatrixAt(i,o.matrix);
+      const top=SP+RISE*Math.sqrt(Math.max(0,1-(v/(W/2))**2)),h=top-6.56;
+      for(const d of [-2,2]){o.position.set(v,6.56+h/2,u+d);o.scale.set(1,h,1);o.updateMatrix();hg.setMatrixAt(i*2+(d>0),o.matrix)}});
+    pl.renderOrder=1;G.add(st,hg,pl)}
   // 기차
   const cvs=document.createElement('canvas');cvs.width=512;cvs.height=128;
   for(const [li,u0,u1,stripe] of HALL_TRAINS){const l=HALL_LANES[li],cv=(l.v0+l.v1)/2,len=u1-u0,cu=(u0+u1)/2,st=L(stripe);
