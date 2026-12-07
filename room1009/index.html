@@ -476,7 +476,7 @@ function roomTick(){const a=AC;if(!a||!ROOM.on)return;
  while(ROOM.next<a.currentTime+.6){roomBeat(Math.max(ROOM.next,a.currentTime),ROOM.step);ROOM.next+=SONG[ROOM.mode].spb;ROOM.step++}}
 setInterval(roomTick,120);if(/[?&]dbg/.test(location.search))window.ROOM=ROOM;
 async function roomStart(fade){const a=roomNodes();if(!a)return;const q=location.search.match(/[?&]room=(music|radio|phone|shower|party|sleep|cry|dance|letter|pack|guest|piano|dark)/),MODES=['music','radio','phone'].concat(SHOWER_ON?['shower']:[],Object.keys(SCN));
- const ot=MODES.filter(x=>x!='shower'&&x!=ROOM.mode);let m=q?q[1]:(SHOWER_ON&&ROOM.mode!='shower'&&Math.random()<.05)?'shower':ot[Math.random()*ot.length|0];   // 샤워는 5%만(2026-12-06 사용자), 나머지는 직전과 다른 것 고르게
+ const ot=MODES.filter(x=>x!='shower'&&x!=ROOM.mode);let m=q?q[1]:(SHOWER_ON&&ROOM.mode!='shower'&&Math.random()<.03)?'shower':ot[Math.random()*ot.length|0];   // 샤워는 3%만(2026-12-07 사용자, 처음 5%), 나머지는 직전과 다른 것 고르게
  ROOM.mode=m;ROOM.step=0;ROOM.pi=0;ROOM.next=a.currentTime+.3;ROOM.hold=false;{const lt=$('light');if(lt&&(m=='dark'||lt.dataset.dk)){lt.classList.toggle('off',m=='dark');lt.dataset.dk=m=='dark'?1:''}}   // 정전이면 문틈 불도 꺼짐
  if(m=='guest')scBuf('guestm',6);ROOM.rh.frequency.value=m=='radio'?450:40;
  if(m=='phone'){if(!ROOM.bufs){ROOM.bufs=[];callLoad(CALL_HOLD);callLoad(CALL_BACK)}await callNext()}
