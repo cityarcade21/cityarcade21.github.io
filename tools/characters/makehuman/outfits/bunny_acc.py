@@ -71,7 +71,7 @@ for sx in (1, -1):
 CY, CH = E('CY', 6.05), E('CH', 0.22)
 nk = B.P[(np.abs(B.P[:, 1] - CY) < 0.08) & (np.abs(B.P[:, 0]) < 0.9) & (np.abs(B.P[:, 2]) < 1.2)]
 cx, cz = 0.0, (nk[:, 2].max() + nk[:, 2].min()) / 2; rx = np.abs(nk[:, 0]).max() + E('COFF', 0.05); rz = (nk[:, 2].max() - nk[:, 2].min()) / 2 + E('COFF', 0.05)
-X, uv, F = ring(cx, cz, rx, rz, CY - CH / 2, CY + CH / 2); W = near_weights(B, X, ~B.isarm, 6); add('bunny_white.jpg', X, uv, F, W)
+if E('COLLAR', 1): X, uv, F = ring(cx, cz, rx, rz, CY - CH / 2, CY + CH / 2); W = near_weights(B, X, ~B.isarm, 6); add('bunny_white.jpg', X, uv, F, W)   # COLLAR=0: 목깃 뺌(2026-12-07 사용자)
 fz = cz + rz * 1.05; bc = np.array([0, CY - 0.02, fz + 0.04])
 for sx in ((1, -1) if E('BOW', 1) else ()):
     X, uv, F = ellipsoid(bc + np.array([sx * 0.16, 0, 0]), 0.15, 0.1, 0.04, rot((0, 0, 1), sx * 8))
