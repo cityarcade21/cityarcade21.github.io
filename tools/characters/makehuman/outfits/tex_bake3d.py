@@ -10,7 +10,7 @@ src, mname, tin, tout, design = sys.argv[1:6]
 OPT = dict(a.split('=', 1) for a in sys.argv[6:])
 hx = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], float)
 m = [x for x in json.load(open(src))['meshes'] if x['name'] == mname][0]
-P = np.array(m['pos'], float); UV = np.array(m['uv'], float); F = np.array(m['idx']).reshape(-1, 3)
+P = np.array(m['pos'], float).reshape(-1, 3); UV = np.array(m['uv'], float).reshape(-1, 2); F = np.array(m['idx']).reshape(-1, 3)
 Nn = np.array(m['n'], float).reshape(-1, 3)
 im = np.array(Image.open(tin).convert('RGB'), float); H, W = im.shape[:2]
 
@@ -71,7 +71,39 @@ def officer_shirt(Q, N):
     return col, a
 
 
-fn = {'officer_jacket': officer_jacket, 'officer_shirt': officer_shirt}[design]
+def belt(Q, N):
+    # 얇은 허리띠(2026-12-07 K 의상 14, 롱드레스): BY 가운데 높이, BW 폭, BELT 색, BK 버클(0 없음, 1 금 네모 고리, 2 금 동그라미), CHAIN=1 금 사슬 무늬, TIE=1 앞에서 묶은 끈 매듭
+    x, y, z = Q[:, 0], Q[:, 1], Q[:, 2]; ax = np.abs(x); front = z > 0.0
+    col = np.zeros((len(Q), 3)); a = np.zeros(len(Q))
+    by, bw = float(OPT.get('BY', 3.0)), float(OPT.get('BW', 0.15)); c = hx(OPT.get('BELT', '#1c1a1a'))
+    B0, B1 = by - bw / 2, by + bw / 2; bl = (y > B0) & (y < B1) & (ax < float(OPT.get('AXM', 1.6)))
+    def put(mask, cc):
+        col[mask] = cc; a[mask] = 1
+    if OPT.get('CHAIN') == '1':
+        ang = np.arctan2(x, z); ph = (ang * float(OPT.get('LINKS', 34)) / (2 * np.pi)) % 1.0
+        put(bl, GOLD); put(bl & ((ph < 0.12) | (np.abs(y - by) < bw * 0.12)), GOLDD)
+    else:
+        put(bl, c); e = float(OPT.get('EDGE', 0.012))
+        put(bl & ((y - B0 < e) | (B1 - y < e)), c * 0.6 + 6)
+    bk = OPT.get('BK', '0')
+    if bk == '1':
+        hw, hh, t = float(OPT.get('BKW', 0.11)), bw / 2 + 0.03, 0.022
+        ins = front & (ax < hw) & (np.abs(y - by) < hh); inner = ins & (ax < hw - t) & (np.abs(y - by) < hh - t)
+        put(ins & ~inner, GOLD); put(ins & ~inner & ((np.abs(ax - hw) < 0.006) | (np.abs(np.abs(y - by) - hh) < 0.006)), GOLDD)
+        put(front & (np.abs(x - 0.0) < 0.008) & (np.abs(y - by) < hh - t), GOLD)   # 핀
+    elif bk == '2':
+        r = bw / 2 + 0.035; d = np.sqrt(x ** 2 + (y - by) ** 2); ring = front & (d < r) & (d > r - 0.03)
+        put(ring, GOLD); put(front & (np.abs(d - r) < 0.006), GOLDD)
+    if OPT.get('TIE') == '1':    # 앞 가운데 매듭 + 늘어진 끈 두 가닥
+        put(front & (ax < 0.07) & (np.abs(y - by) < bw / 2 + 0.02), c * 0.8)
+        L = float(OPT.get('TL', 0.9))
+        for sx, sk in ((-0.05, -0.06), (0.06, 0.05)):
+            xs = sx + sk * (by - y)
+            put(front & (y < by) & (y > by - L - sx * 0.6) & (np.abs(x - xs) < bw * 0.28), c * 0.9)
+    return col, a
+
+
+fn = {'belt': belt, 'officer_jacket': officer_jacket, 'officer_shirt': officer_shirt}[design]
 for f in F:
     if UV[f, 1].max() > float(OPT.get('VMAX', 0.985)): continue    # 깃·라펠 띠는 칠하지 않음(VMAX=0.79면 소매도 뺌)
     px = UV[f, 0] * W; py = (1 - UV[f, 1]) * H                     # 그림은 위아래 뒤집혀 저장됨
