@@ -541,7 +541,7 @@ function stepTalk(dt){bubCool-=dt;const el=$('npcBub');
   if(V3.z>1){el.style.display='none'}else{el.style.display='block';const hw=el.offsetWidth/2+8;el.style.left=Math.max(hw,Math.min(innerWidth-hw,(V3.x+1)/2*innerWidth))+'px';el.style.top=((1-V3.y)/2*innerHeight)+'px'}}return}
  if(bubCool>0)return;
  const all=roam.concat(seats.filter(Boolean)).filter(g=>!g.errHold);
- for(const g of all){const d=g.fig.position.distanceTo(kay.position);if(d<3.2){bubG=g;bubTime=2.8;bubCool=7+Math.random()*5;el.textContent=pick(LOBBY_LINES);break}}}
+ for(const g of all){const d=g.fig.position.distanceTo(kay.position);if(d<3.2){bubG=g;bubTime=2.8;bubCool=7+Math.random()*5;el.textContent=pick(LOBBY_LINES);if(Math.random()<.4)hVoice(g.v,el.textContent);/* sometimes out loud (2026-12-07 user request) */break}}}
 
 // ---------- errands (2026-12-06 user choice, mockup docs/mockups/casino_errand.html, guide A): a guest with a gold ! asks Kay
 // to take something to another guest for a $20-60 tip. Only while chips < $200 (2026-12-07 user choice), no count limit. Guide: ! over the guest + edge arrow
