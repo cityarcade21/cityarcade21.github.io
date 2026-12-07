@@ -17,7 +17,7 @@ function dealerShape(me,o){o=Object.assign({amt:5.5,rx:11,ry:10.5,cy:128,fwd:.35
   // 허리: 가운데 축(x 0, z 약 -1)으로 당김
   if(o.waist){const wf=o.waist*Math.exp(-Math.pow((y-106)/8,2));if(wf>.001){d.x+=-x*wf;d.z+=-(z+1)*wf*.8}}
   // 재킷을 벌린 자리: 원래 깃 턱의 옆면이 어둡게 선처럼 보이지 않게 빛 방향을 앞쪽(둥근 가슴 방향)으로 편다
-  const jwv=y<o.cy?2+(o.open-2)*sstep(112,o.cy,y):o.open+(4.5-o.open)*sstep(o.cy,141,y),inOpen=y>110&&y<141&&z>0&&Math.abs(x)<jwv+1.2;
+  const jwv=o.open<=0?-9:y<o.cy?2+(o.open-2)*sstep(112,o.cy,y):o.open+(4.5-o.open)*sstep(o.cy,141,y),inOpen=y>110&&y<141&&z>0&&Math.abs(x)<jwv+1.2;
   if(inOpen){const S=Sm[i];m3.setFromMatrix4(S);nm.copy(m3).invert().transpose();nv.set(on[i*3],on[i*3+1],on[i*3+2]).applyMatrix3(nm).normalize();
    t.set(0,.15,1);if(rad.lengthSq())t.addScaledVector(rad.clone().normalize(),.8);t.normalize();const k=1-sstep(jwv,jwv+1.2,Math.abs(x));nv.lerp(t,.85*k).normalize();
    nv.applyMatrix3(m3.clone().transpose()).normalize();on[i*3]=nv.x;on[i*3+1]=nv.y;on[i*3+2]=nv.z;if(!d.lengthSq())continue;F=0}
@@ -30,7 +30,12 @@ function dealerShape(me,o){o=Object.assign({amt:5.5,rx:11,ry:10.5,cy:128,fwd:.35
  const us=UV.normalized?1/65535:1,ix=g.index.array;
  const skin=[206,150,121],shirt=[236,232,226],lap=[70,8,22];
  const jw=y=>y<o.cy?2+(o.open-2)*sstep(112,o.cy,y):o.open+(4.5-o.open)*sstep(o.cy,141,y), neck=x=>o.neckY+.035*x*x;
- function col(x,y,z,j){if(y<108||y>141||Math.abs(x)>16||z<0)return;const w=jw(y);if(Math.abs(x)>w+1)return;
+ const WINE=[92,14,32];
+ function taut(x,y,z,j){if(O[j]<=O[j+1]*1.8)return;let best=0,by=0;for(const sx of[-9,9]){const dx=(x-sx)/(o.rx+1.5),dy=(y-o.cy)/(o.ry+1.5),r2=dx*dx+dy*dy;if(r2<1&&1-r2>best){best=1-r2;by=dy}}if(!best)return;
+  const f=sstep(0,.35,best)*o.taut,L=(O[j]+O[j+1]+O[j+2])/3,Lm=(WINE[0]+WINE[1]+WINE[2])/3;// 주름 명암을 평균 쪽으로 눌러 펴고
+  const hi=Math.max(0,best-.3)*Math.max(0,.2-by)*.55*o.taut,lo=sstep(.15,.55,-by)*sstep(0,.5,best)*.22*o.taut;// 윗부분 빛, 아랫부분 그늘
+  for(let c=0;c<3;c++){const flat=O[j+c]*(1-f)+(O[j+c]*Lm/Math.max(L,1)*.5+WINE[c]*1.05*.5)*f;D[j+c]=Math.min(255,flat*(1+hi-lo)+hi*40)}PM[j>>2]=1}
+ function col(x,y,z,j){if(o.open<=0){taut(x,y,z,j);return}if(y<108||y>141||Math.abs(x)>16||z<0)return;const w=jw(y);if(Math.abs(x)>w+1)return;
   if(Math.abs(x)>w){if(O[j]>O[j+1]*1.8)for(let c=0;c<3;c++)D[j+c]=lap[c];return}// 깃 테두리(원래 재킷 색 위에만)
   const ny=neck(x);let c;
   if(y>ny+.35){// 피부: 가슴골 그늘, 위로 갈수록 옅게, 깃 가까이 그늘
