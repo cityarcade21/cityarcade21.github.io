@@ -1,0 +1,73 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#1b1626;font-family:'IBM Plex Sans KR',sans-serif;color:#fff;padding:24px}
+h1{font-size:22px;margin:0 0 4px}.sub{color:#b9a9d6;font-size:14px;margin:0 0 18px}
+.row{display:flex;gap:22px}
+.col{width:390px}.cap{font:700 18px 'IBM Plex Sans KR';margin:10px 0 2px}.cap b{color:#ffd23f}.desc{font-size:13px;color:#c8bfe0;line-height:1.5}
+.ph{position:relative;width:390px;height:844px;border-radius:28px;overflow:hidden;
+background:linear-gradient(#0b0820 0,#22163f 38%,#3a2350 52%,#1a1424 53%,#26222e 100%)}
+.bld{position:absolute;bottom:47%;background:#120e22;box-shadow:inset 0 0 0 1px #2a2144}
+.bld i{position:absolute;width:6px;height:8px;background:#ffcf6e;opacity:.7}
+.road{position:absolute;left:50%;bottom:0;width:0;height:0;border-left:260px solid transparent;border-right:260px solid transparent;border-bottom:400px solid #2d2a36;transform:translateX(-50%)}
+.lane{position:absolute;left:50%;width:6px;background:#ffd23f;transform:translateX(-50%)}
+.car{position:absolute;left:50%;bottom:170px;transform:translateX(-50%);width:150px;height:64px;border-radius:30px 30px 14px 14px;background:linear-gradient(#5aa0ff,#1f4fae);box-shadow:0 10px 20px #0008}
+.car:before{content:'';position:absolute;left:24px;right:24px;top:-12px;height:22px;border-radius:12px 12px 0 0;background:#0e1838}
+.car .h{position:absolute;top:-22px;width:18px;height:18px;border-radius:50%;background:#e8b48a}
+.cash{position:absolute;top:56px;left:12px;padding:3px 9px;background:rgba(14,10,24,.72);border:1px solid rgba(255,255,255,.16);border-radius:4px;font:700 18px 'Chakra Petch';color:#9dffc8;text-shadow:0 0 12px rgba(80,255,170,.45)}
+.mini{position:absolute;top:92px;left:12px;width:120px;height:120px;border-radius:6px;background:#0e0a18cc;border:1px solid #ffffff30}
+.mini:after{content:'';position:absolute;left:56px;top:56px;border:6px solid transparent;border-bottom:12px solid #3ff0ff;transform:translateY(-8px)}
+.mini .d{position:absolute;width:10px;height:10px;border-radius:50%;background:#ffd23f;box-shadow:0 0 8px #ffd23f}
+.pill{position:absolute;top:62px;right:12px;font:700 12px 'IBM Plex Sans KR';text-shadow:0 1px 3px #000,0 0 8px #000;white-space:nowrap}
+.pill b{font-weight:800;font-size:11px;letter-spacing:.08em;color:#ffb627}.pill em{font-style:normal;color:#9dffc8;font-family:'Chakra Petch'}
+.ctl{position:absolute;bottom:26px;width:74px;height:74px;border-radius:50%;background:#ffffff14;border:1px solid #ffffff30}
+.tag{position:absolute;top:14px;left:14px;font:700 13px 'IBM Plex Sans KR';background:#ffd23f;color:#1a1020;padding:3px 10px;border-radius:12px}
+.pop{position:absolute;font:700 'Chakra Petch';}
+.res{position:absolute;left:24px;right:24px;bottom:430px;padding:14px 16px;border-radius:12px;background:rgba(14,10,24,.88);border:1px solid #3ff0ff80;box-shadow:0 0 18px #3ff0ff33;font-size:14px}
+.res .t{font:800 12px 'IBM Plex Sans KR';letter-spacing:.1em;color:#ffb627}
+.res .r{display:flex;justify-content:space-between;margin-top:6px}.res .r span:last-child{font-family:'Chakra Petch';color:#9dffc8}
+.res .tot{border-top:1px solid #ffffff30;margin-top:8px;padding-top:8px;font-weight:700}
+.small{font-size:11px;color:#c8bfe0}
+</style></head><body>
+<h1>손님 태우기 미션 · 만족도 팁 시안</h1>
+<p class="sub">휴대폰 세로 390×844. 위: 손님을 태우고 가는 중 (방금 부딪친 순간) · 아래 상자: 내려 줄 때 결과 · 미터기 없음</p>
+<div class="row" id="row"></div>
+<script>
+const C=[
+ {n:'A',t:'별 5개',d:'미션 한 줄 아래에 별 5개. 부딪치거나 급정거하면 별이 하나씩 꺼짐. 가장 단순하고 작음.',
+  ui:`<div class="pill" style="top:62px"><b>PASSENGER</b> → Times Sq <em>640 m</em></div>
+  <div style="position:absolute;top:84px;right:12px;font-size:20px;letter-spacing:2px;text-shadow:0 0 8px #000"><span style="color:#ffd23f">★★★</span><span style="color:#ffffff40">★★</span></div>
+  <div style="position:absolute;top:112px;right:12px;font:700 13px 'Chakra Petch';color:#ff6b6b;text-shadow:0 1px 3px #000">−1 ★  BUMP!</div>`},
+ {n:'B',t:'손님 말풍선',d:'차 위에 손님 얼굴과 한마디가 잠깐 뜸. 얼굴 표정으로 기분을 보여 줌. 이야기 느낌이 가장 강함.',
+  ui:`<div class="pill"><b>PASSENGER</b> → Times Sq <em>640 m</em></div>
+  <div style="position:absolute;left:50%;bottom:262px;transform:translateX(-50%);background:#fff;color:#1a1020;padding:8px 12px 8px 8px;border-radius:16px;display:flex;align-items:center;gap:8px;font:700 14px 'IBM Plex Sans KR';white-space:nowrap;box-shadow:0 4px 12px #0008">
+  <span style="font-size:26px">😠</span>Hey! Watch the road!</div>
+  <div style="position:absolute;left:50%;bottom:250px;transform:translateX(-50%);border:8px solid transparent;border-top:10px solid #fff;margin-top:-1px"></div>`},
+ {n:'C',t:'팁 막대',d:'미션 한 줄 아래에 팁 금액과 줄어드는 막대. 초록→노랑→빨강. 돈이 얼마 남았는지 바로 보임.',
+  ui:`<div class="pill"><b>PASSENGER</b> → Times Sq <em>640 m</em></div>
+  <div style="position:absolute;top:86px;right:12px;width:150px">
+   <div style="display:flex;justify-content:space-between;font:700 11px 'IBM Plex Sans KR';text-shadow:0 1px 3px #000"><span style="color:#c8bfe0;letter-spacing:.08em">TIP</span><span style="font-family:'Chakra Petch';color:#ffd23f;font-size:13px">$18</span></div>
+   <div style="height:7px;border-radius:4px;background:#ffffff25;margin-top:3px;overflow:hidden"><div style="width:60%;height:100%;background:linear-gradient(90deg,#ff6b6b,#ffd23f)"></div></div>
+   <div style="text-align:right;font:700 12px 'Chakra Petch';color:#ff6b6b;margin-top:3px;text-shadow:0 1px 3px #000">−$6</div></div>`},
+ {n:'D',t:'B + C 섞기',d:'평소에는 팁 막대만, 부딪칠 때만 짧은 말풍선. 정보와 재미를 함께. 화면은 조금 더 복잡.',
+  ui:`<div class="pill"><b>PASSENGER</b> → Times Sq <em>640 m</em></div>
+  <div style="position:absolute;top:86px;right:12px;width:150px">
+   <div style="display:flex;justify-content:space-between;font:700 11px 'IBM Plex Sans KR';text-shadow:0 1px 3px #000"><span style="color:#c8bfe0;letter-spacing:.08em">😐 TIP</span><span style="font-family:'Chakra Petch';color:#ffd23f;font-size:13px">$18</span></div>
+   <div style="height:7px;border-radius:4px;background:#ffffff25;margin-top:3px;overflow:hidden"><div style="width:60%;height:100%;background:linear-gradient(90deg,#ff6b6b,#ffd23f)"></div></div></div>
+  <div style="position:absolute;left:50%;bottom:262px;transform:translateX(-50%);background:#fff;color:#1a1020;padding:6px 12px;border-radius:14px;font:700 13px 'IBM Plex Sans KR';white-space:nowrap">Ouch! −$6</div>`}
+];
+const row=document.getElementById('row');
+for(const c of C){
+ let b='';[[0,60,110],[70,50,150],[130,80,95],[220,60,170],[290,100,120]].forEach(([x,w,h])=>{let w2='';for(let i=0;i<6;i++)w2+=`<i style="left:${8+(i%3)*16}px;top:${12+Math.floor(i/3)*24}px"></i>`;b+=`<div class="bld" style="left:${x}px;width:${w}px;height:${h}px">${w2}</div>`});
+ row.innerHTML+=`<div class="col"><div class="ph">${b}<div class="road"></div>
+ <div class="lane" style="bottom:330px;height:30px;width:3px"></div><div class="lane" style="bottom:250px;height:44px;width:5px"></div><div class="lane" style="bottom:130px;height:70px;width:8px"></div>
+ <div class="car"><div class="h" style="left:38px"></div><div class="h" style="left:92px;background:#c98d62"></div></div>
+ <div class="cash">$1,240</div><div class="mini"><div class="d" style="left:80px;top:20px"></div></div>
+ <div class="ctl" style="left:22px"></div><div class="ctl" style="left:110px"></div><div class="ctl" style="right:22px;width:90px;height:90px"></div>
+ <div class="tag">${c.n}</div>${c.ui}
+ <div class="res"><div class="t">DROP-OFF · TIMES SQ</div>
+ <div class="r"><span>Fare</span><span>$40</span></div><div class="r"><span>Tip ${c.n=='A'?'★★★☆☆':c.n=='B'?'😐':'(60%)'}</span><span>+$18</span></div>
+ <div class="r tot"><span>Total</span><span>+$58</span></div><div class="small" style="margin-top:6px">“Thanks… I guess.”</div></div>
+ </div><div class="cap"><b>${c.n}</b> · ${c.t}</div><div class="desc">${c.d}</div></div>`;
+}
+</script></body></html>
