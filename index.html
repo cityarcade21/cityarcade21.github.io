@@ -3859,7 +3859,7 @@ const MTYPE={
 const CM=CITY.missions||{};
 for(const [k,v] of Object.entries(CM.add||{}))MTYPE[k]=Object.assign({tag:k.toUpperCase(),name:k,color:0xffc34d,base:'delivery'},v,{dot:v.dot||'#'+(v.color??0xffc34d).toString(16).padStart(6,'0')});
 for(const k of Object.keys(MTYPE))MTYPE[k].base=MTYPE[k].base||k;
-const MUSE=(CM.use||Object.keys(MTYPE)).filter(k=>MTYPE[k]);
+const MUSE=(CM.use||Object.keys(MTYPE).filter(k=>k!=='walk'&&k!=='race')).filter(k=>MTYPE[k]);   // 기본 문 앞 배달·체크포인트 레이스는 뺌(2026-12-07 사용자 요청). 움직임(base)은 도시 미션이 쓰므로 남김
 const mT=m=>MTYPE[m.type]||MTYPE.delivery,mfill=(t,m)=>String(t).replace('{place}',m.place).replace('{cargo}',m.cargo);
 function newMission(){
   let types=MUSE.filter(t=>t!==lastType&&(MTYPE[t].base!=='walk'||walker.P));if(!types.length)types=MUSE.filter(t=>MTYPE[t].base!=='walk'||walker.P);
