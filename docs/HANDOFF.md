@@ -56,6 +56,7 @@
 ## MakeHuman 여주인공·복싱 릴스 (게임에는 넣지 않음)
 
 - 기록이 길어 `docs/HANDOFF_KAY.md`로 옮겼다(2026-12-04). 케이 사진·릴스 작업을 할 때만 그 문서를 읽는다. 다른 작업 세션은 읽지 않아도 된다
+- 남자 캐릭터 잭(2026-12-07, 케이와 같은 방식): `tools/characters/makehuman/jack/README.md`
 - 요약: 스크립트·모델은 `tools/characters/makehuman/`. 게임용 가벼운 모델은 `game/hero_game.json`(게임에 넣을지는 정하지 않음). 영상용 고해상도 모델은 `bash make_reel_hi.sh 출력폴더`. 영상은 사용자가 말할 때까지 만들지 않는다
 
 ## 확인 방법
