@@ -77,6 +77,21 @@ rl=[]
 for f in sorted(hid):
   if rl and rl[-2]+rl[-1]==f: rl[-1]+=1
   else: rl+=[f,1]
+SLY=float(os.environ.get('SLY','-99'))
+if SLY>-90:   # 2026-12-07 게임용 옆트임: 밑단~SLY 높이까지 양옆(각 ±90°) 삼각형을 뺌
+  V0=np.array(m2['pos']).reshape(-1,3);F0=np.array(m2['idx']).reshape(-1,3);cen=V0[F0].mean(1)
+  low=cen[:,1]<SLY;cz=np.median(V0[V0[:,1]<SLY][:,2]) if (V0[:,1]<SLY).any() else 0
+  ang=np.arctan2(np.abs(cen[:,0]),cen[:,2]-cz)
+  SW=float(os.environ.get('SLW','0.18'))*np.clip((SLY-cen[:,1])/0.6,0,1)**0.5   # 위끝은 뾰족하게
+  U=np.array(m2['uv']).reshape(-1,2)[:,0][F0]   # 세로 줄(u)로 잘라 가장자리가 곧게
+  cut=np.zeros(len(F0),bool)
+  for sg in (1,-1):
+    near=low&(np.abs(ang-np.pi/2)<0.15)&(np.sign(cen[:,0])==sg)
+    if not near.any(): continue
+    us=np.median(U[near].mean(1));du=float(os.environ.get('SLU','0.02'))
+    cut|=low&(np.sign(cen[:,0])==sg)&(np.abs(U.mean(1)-us)<du*np.clip((SLY-cen[:,1])/0.5,0.3,1))
+    print('side',sg,'u',round(us,3))
+  m2['idx']=F0[~cut].ravel().tolist();print('slit cut',int(cut.sum()))
 WSM=int(os.environ.get('WSM','0'))
 if WSM:
   V0=np.array(m2['pos']).reshape(-1,3);F0=np.array(m2['idx']).reshape(-1,3);nv=len(V0)
