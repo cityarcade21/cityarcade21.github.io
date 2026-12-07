@@ -520,6 +520,6 @@
 - (0.241) 2026-12-07 카지노 VIP 옷 색 매번 무작위(vipTint)
 - (0.242) 2026-12-07 카지노 VIP 소파에 앉을 때 무릎이 끊겨 보이던 것 고침(앞으로 .25m·아래로 .05m, vipToSofa)
 - (0.243) 2026-12-07 카지노 VIP 옷 색: 갈색 재킷도 바뀌게(인물별 피부 자리 지정), 치마·청바지 얼룩 없앰
-- Room1009 칵테일 원피스(11벌 공통) 앞단을 일자로 7.5cm 내림(사용자 8cm 선택, 8cm는 유륜 끝이 비쳐 5mm 올림). tools/room1009/cocktail_neck.py FLAT=2 WRAP=0 DEPTH=0.75, 시안 docs/mockups/r1009_neck_flat.png, ?v=hi7
-- Room1009 칵테일 앞단 7.5cm→6cm(사용자 요청, DEPTH=0.6), 물방울 원피스(cocktail_08) 간격 1.5배·물방울 조금 작게(tex_cocktail.py PAT=dots DSP=0.48 DR=0.06 '#1c1a1f' PCOL #f2efe8), ?v=hi8
-- Room1009 칵테일 앞단 6cm→7.6cm(사용자 요청, DEPTH=0.76), ?v=hi9
+- (0.244) 2026-12-07 Room1009 칵테일 원피스(11벌 공통) 앞단을 일자로 7.5cm 내림(사용자 8cm 선택, 8cm는 유륜 끝이 비쳐 5mm 올림). tools/room1009/cocktail_neck.py FLAT=2 WRAP=0 DEPTH=0.75, 시안 docs/mockups/r1009_neck_flat.png, ?v=hi7
+- (0.244) 2026-12-07 Room1009 칵테일 앞단 7.5cm→6cm(사용자 요청, DEPTH=0.6), 물방울 원피스(cocktail_08) 간격 1.5배·물방울 조금 작게(tex_cocktail.py PAT=dots DSP=0.48 DR=0.06 '#1c1a1f' PCOL #f2efe8), ?v=hi8
+- (0.244) 2026-12-07 Room1009 칵테일 앞단 6cm→7.6cm(사용자 요청, DEPTH=0.76), ?v=hi9
