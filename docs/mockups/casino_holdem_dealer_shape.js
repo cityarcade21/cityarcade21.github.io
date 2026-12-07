@@ -30,9 +30,10 @@ function dealerShape(me,o){o=Object.assign({amt:5.5,rx:11,ry:10.5,cy:128,fwd:.35
   if(Math.abs(x)>w){for(let c=0;c<3;c++)D[j+c]=lap[c];return}// 깃 테두리
   const ny=neck(x);let c;
   if(y>ny+.35){// 피부: 가슴골 그늘, 위로 갈수록 옅게, 깃 가까이 그늘
-   const cl=Math.exp(-Math.pow(x/1.1,2))*(1-sstep(o.cy-1,o.cy+5,y))*.5,ed=Math.exp(-Math.pow((w-Math.abs(x))/1.2,2))*.25,lo=Math.exp(-Math.pow((y-ny)/1.2,2))*.18;
-   const k=1-cl-ed-lo;c=skin.map(v=>v*k)}
-  else if(y>ny-.35)c=[150,140,135];// 옷 테두리 선
+   const cl=Math.exp(-Math.pow(x/(.9+o.amt*.08),2))*(1-sstep(o.cy-3,o.cy+4,y))*.32,ed=Math.exp(-Math.pow((w-Math.abs(x))/1.5,2))*.18,lo=Math.exp(-Math.pow((y-ny)/1.6,2))*.12;
+   const bx=(Math.abs(x)-9)/o.rx,by=(y-o.cy)/o.ry,br=Math.min(1,bx*bx+by*by),rim=sstep(.45,1,br)*.06*(by<0?1.6:1),hi=Math.max(0,1-br)*Math.max(0,by+.3)*.05;
+   const k=1-cl-ed-lo-rim+hi;c=skin.map(v=>v*k)}
+  else if(y>ny-.3){const e=(y-(ny-.3))/.65;c=shirt.map((v,q)=>v*(1-.22*(1-Math.abs(e*2-1)))*.96)}// 옷 테두리(부드러운 접힌 선)
   else{const k=1-Math.exp(-Math.pow(x/1.4,2))*.12-Math.exp(-Math.pow((w-Math.abs(x))/1.2,2))*.3;c=shirt.map(v=>v*k)}
   for(let q=0;q<3;q++)D[j+q]=c[q]}
  for(let f=0;f<ix.length;f+=3){const I=[ix[f],ix[f+1],ix[f+2]];if(I.some(i=>arm[i]))continue;let inr=false;for(const i of I){const x=A[i*3],y=A[i*3+1],z=A[i*3+2];if(y>106&&y<144&&Math.abs(x)<18&&z>0)inr=true}if(!inr)continue;
