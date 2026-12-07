@@ -417,12 +417,21 @@ const ANIM={};const FIGS=[];
 const animReady=Promise.all(['f','m'].map(sx=>loadGLB('models/anim_'+sx+'.glb').then(g=>{
  g.animations.forEach(c=>{const t=c.tracks.find(t=>t.name==='Bip01.position');if(t){const v=t.values;for(let k=3;k<v.length;k+=3){v[k]=v[0];v[k+2]=v[2]}}});
  ANIM[sx]=g.animations})));
+// Rocketbox normal + roughness maps (2026-12-07 user choice 3 "medium", docs/mockups/casino_vip_normal.png): models/nm/<name>_<body|head>_<n|r>.jpg, 512px, V flipped like the GLB textures
+const NM_SRC={Business_Male_01_vip:'Business_Male_01',Female_Adult_01_bartender:'Female_Adult_01',Female_Adult_07_dealer:'Female_Adult_07',Female_Adult_13_dealer2:'Female_Adult_13',
+ vip_roux:'Business_Female_02',vip_lou:'Male_Adult_17',vip_aldridge:'Business_Male_04',vip_vivian:'Business_Female_04',vip_count:'Business_Male_05',vip_hale:'Business_Female_03',vip_lin:'Business_Female_01',vip_brandt:'Pilot_Male_03',vip_rosa:'Female_Adult_11',vip_tex:'Business_Male_07',vip_pemberton:'Female_Adult_09'};
+const NM_TEX={},NM_TL=new THREE.TextureLoader();
+function nmTex(u){if(!NM_TEX[u]){const t=NM_TEX[u]=NM_TL.load(u);t.flipY=false}return NM_TEX[u]}
+function figNM(o,file){const nm=NM_SRC[file]||file;o.traverse(n=>{if(!n.isMesh)return;(Array.isArray(n.material)?n.material:[n.material]).forEach(m=>{
+ const p=/head/i.test(m.name)?'head':/body/i.test(m.name)?'body':null;if(!p)return;
+ m.normalMap=nmTex('models/nm/'+nm+'_'+p+'_n.jpg');m.normalScale.set(-1.2,1.2);m.roughnessMap=nmTex('models/nm/'+nm+'_'+p+'_r.jpg');m.roughness=.9;m.needsUpdate=true})})}
 function figure(file,sex){const g=new THREE.Group();scene.add(g);g.legs=[{rotation:{x:0}},{rotation:{x:0}}];g.want='idle';g.speed=1;g.sex=sex;FIGS.push(g);
  g.play=(n,sp)=>{g.want=n;if(sp!==undefined)g.speed=sp;if(!g.mixer)return;const a=g.acts[n];if(g.cur!==a){if(g.cur)g.cur.fadeOut(.25);a.reset().fadeIn(.25).play();a.time=Math.random()*a.getClip().duration;g.cur=a}a.timeScale=g.speed};
  g.load=(file,sex)=>{const tk=g.tk=(g.tk||0)+1;return animReady.then(()=>loadGLB('models/'+file+'.glb')).then(m=>{if(tk!==g.tk)return;const o=m.scene;
   if(file==='Female_Adult_07_dealer')try{o.updateMatrixWorld(true);dealerShape(o.getObjectByName('mesh_0'),{amt:4.2,rx:11.5,ry:10.5,fwd:.15,waist:.12,open:0,taut:.9,vneck:131})}catch(e){console.warn('dealerShape',e)}// 2026-12-07 user choice: jacket closed, taut #2 + white top lowered a little #1 (docs/mockups/casino_holdem_dealer_taut.png, _vneck.png)
   o.scale.setScalar(.01);
   o.traverse(n=>{if(n.isMesh){n.frustumCulled=false;if(n.material){n.material.metalness=0;n.material.roughness=1;n.material.color.setScalar(1.15);if(n.material.map)n.material.map.encoding=THREE.sRGBEncoding}}});
+  figNM(o,file);
   if(g.model){g.remove(g.model);g.mixer.stopAllAction();g.model.traverse(n=>{if(n.isMesh){n.geometry.dispose();(Array.isArray(n.material)?n.material:[n.material]).forEach(x=>{if(x.map)x.map.dispose();x.dispose()})}})}
   g.model=o;g.sex=sex;g.cur=null;g.add(o);g.mixer=new THREE.AnimationMixer(o);g.acts={};ANIM[sex].forEach(c=>g.acts[c.name]=g.mixer.clipAction(c));g.play(g.want)}).catch(e=>console.warn('model',file,e))};
  g.ready=g.load(file,sex);
