@@ -15,7 +15,7 @@ if os.path.exists(RAW+'/commune.json'):
   g=json.load(open(RAW+'/commune.json'))['features'][0]['geometry']
   RINGS=[[P(c) for c in r] for poly in (g['coordinates'] if g['type']=='MultiPolygon' else [g['coordinates']]) for r in poly]
 else:
-  _b=[float(v) for v in os.environ.get('BOX','48.8435,2.2860,48.8770,2.3550').split(',')]   # 받은 범위와 같은 BOX=위도0,경도0,위도1,경도1 (2026-12-07 남쪽을 48.8510→48.8435로 넓힘: 뤽상부르 공원·팡테옹)
+  _b=[float(v) for v in os.environ.get('BOX','48.8435,2.2860,48.8795,2.3550').split(',')]   # 받은 범위와 같은 BOX=위도0,경도0,위도1,경도1 (2026-12-07 남쪽을 48.8510→48.8435로 넓힘: 뤽상부르 공원·팡테옹)
   x0,x1=round((_b[1]-lon0)*kx*10),round((_b[3]-lon0)*kx*10);z0,z1=round(-(_b[2]-lat0)*ky*10),round(-(_b[0]-lat0)*ky*10)
   RINGS=[[(x0,z0),(x1,z0),(x1,z1),(x0,z1),(x0,z0)]]
 GX0=min(q[0] for r in RINGS for q in r)-2000;GZ0=min(q[1] for r in RINGS for q in r)-2000

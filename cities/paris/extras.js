@@ -282,7 +282,7 @@ const CROWD_SPOTS=[
   {k:'eiffel',lon:2.29452,lat:48.85826,r:45,n:80},{k:'trocadero',lon:2.2886,lat:48.8619,r:42,n:80},{k:'arc',lon:2.29502,lat:48.87378,r:30,r0:9,n:80},
   {k:'louvre',lon:2.3358,lat:48.8610,r:60,n:80},{k:'notredame',lon:2.3478,lat:48.8536,r:42,n:80},{k:'opera',lon:2.3317,lat:48.8715,r:26,n:80},
   {k:'stmichel',lon:2.3437,lat:48.8532,r:26,n:80},{k:'concorde',lon:2.3212,lat:48.8656,r:60,n:80},
-  {k:'luxembourg',lon:2.3372,lat:48.8467,r:110,n:80},   // 뤽상부르 공원 연못 둘레·궁전 앞(2026-12-07 지도 남쪽 넓힘)
+  {k:'luxembourg',lon:2.3372,lat:48.8467,r:110,n:80},{k:'stlazare',lon:2.3250,lat:48.8758,r:38,n:80},   // 뤽상부르 공원 연못 둘레·궁전 앞, 생라자르역 앞 광장(2026-12-07 지도 남·북쪽 넓힘)
   {k:'champs',line:[[2.2965,48.8733],[2.3030,48.8714],[2.3100,48.8692]],w:30,n:80},{k:'rivoli',line:[[2.3240,48.8655],[2.3335,48.8628],[2.3420,48.8600],[2.3470,48.8584]],w:25,n:80}];
 let CRW=null;
 function crowdInit(X){const THREE=X.THREE,mat=new THREE.MeshLambertMaterial({color:0xffffff}),
