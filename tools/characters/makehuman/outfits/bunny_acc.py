@@ -1,0 +1,100 @@
+# 바니걸 소품(2026-12-07 K 의상 14): 토끼 귀(머리띠) · 흰 목깃 + 검은 나비넥타이 · 흰 손목 커프스를 옷 json에 조각으로 더한다.
+# python3 bunny_acc.py 기본몸.json 옷.json 출력.json   (그림: 귀 바깥 EARTEX, 귀 안 bunny_pink.jpg, 흰 것 bunny_white.jpg, 넥타이 EARTEX)
+# 조절값: EL 귀 길이 · EW 귀 폭 · ET 귀 두께 · EX 귀 좌우 자리 · ETILT 바깥으로 기울기(도) · EBACK 뒤로 젖힘(도) · CH 목깃 높이 · CY 목깃 가운데 높이 · KY 커프스 자리(아래팔 0~1)
+import json, os, sys
+import numpy as np
+from garment import Body, mesh_json, near_weights
+
+SRC, OUTF, DST = sys.argv[1:4]
+E = lambda k, d: float(os.environ.get(k, d))
+M = json.load(open(SRC)); B = Body(M); O = json.load(open(OUTF))
+BN = {b['name']: np.array(b['head'], float) for b in M['bones']}; bi = {b['name']: i for i, b in enumerate(M['bones'])}
+EARTEX = os.environ.get('EARTEX', 'leo_01.jpg')
+
+
+def ellipsoid(c, ax, ay, az, R, nu=24, nv=16):   # 타원체(R: 3x3 회전) — 점·uv·삼각형
+    u = np.linspace(0, 2 * np.pi, nu, endpoint=False); v = np.linspace(0, np.pi, nv)
+    U, V = np.meshgrid(u, v)
+    X = np.stack([ax * np.sin(V) * np.cos(U), ay * np.cos(V), az * np.sin(V) * np.sin(U)], -1).reshape(-1, 3)
+    X = X @ R.T + c
+    uv = np.stack([U.ravel() / (2 * np.pi), 1 - V.ravel() / np.pi], 1)
+    F = []
+    for j in range(nv - 1):
+        for i in range(nu):
+            a, b = j * nu + i, j * nu + (i + 1) % nu; c_, d = a + nu, b + nu
+            F += [[a, c_, b], [b, c_, d]]
+    return X, uv, np.array(F)
+
+
+def ring(cx, cz, rx, rz, y0, y1, nu=40, thick=0.03):   # 두께 있는 띠(바깥·안·윗단·아랫단)
+    u = np.linspace(0, 2 * np.pi, nu, endpoint=False); P, F = [], []
+    for k, (s, y) in enumerate([(1, y0), (1, y1), (0, y1), (0, y0)]):
+        r = 1 + (thick if s else 0)
+        P.append(np.stack([cx + rx * r * np.sin(u), np.full(nu, y), cz + rz * r * np.cos(u)], 1))
+    P = np.concatenate(P); uv = np.stack([np.tile(u / (2 * np.pi), 4), np.repeat([0.1, 0.9, 0.9, 0.1], nu)], 1)
+    for k in range(4):
+        k2 = (k + 1) % 4
+        for i in range(nu):
+            a, b = k * nu + i, k * nu + (i + 1) % nu; c, d = k2 * nu + i, k2 * nu + (i + 1) % nu
+            F += [[a, b, c], [b, d, c]]
+    return P, uv, np.array(F)
+
+
+def rot(axis, deg):
+    a = np.radians(deg); c, s = np.cos(a), np.sin(a); x, y, z = axis
+    return np.array([[c + x * x * (1 - c), x * y * (1 - c) - z * s, x * z * (1 - c) + y * s],
+                     [y * x * (1 - c) + z * s, c + y * y * (1 - c), y * z * (1 - c) - x * s],
+                     [z * x * (1 - c) - y * s, z * y * (1 - c) + x * s, c + z * z * (1 - c)]])
+
+
+def bone_w(n, name):
+    W = np.zeros((n, B.NB)); W[:, bi[name]] = 1; return W
+
+
+parts = {}   # 그림 이름 → [점, uv, 삼각형, 무게]
+def add(tex, P, uv, F, W):
+    parts.setdefault(tex, []).append((P, uv, F, W))
+
+
+# 1) 토끼 귀: 머리카락 꼭대기 위에 세움(머리 뼈에 딱 붙음)
+hair = next(m for m in M['meshes'] if m['name'] == 'hair'); HP = np.array(hair['pos'], float).reshape(-1, 3)
+EL, EW, ET, EX = E('EL', 1.0), E('EW', 0.24), E('ET', 0.06), E('EX', 0.38)
+for sx in (1, -1):
+    near = HP[(np.abs(HP[:, 0] - sx * EX) < 0.12) & (np.abs(HP[:, 2] - E('EZ', 0.25)) < 0.3)]
+    base = np.array([sx * EX, near[:, 1].max() - 0.12, E('EZ', 0.25)])
+    R = rot((0, 0, 1), -sx * E('ETILT', 10)) @ rot((1, 0, 0), -E('EBACK', 8))
+    c = base + R @ np.array([0, EL, 0])
+    X, uv, F = ellipsoid(c, EW, EL, ET, R); add(EARTEX, X, uv, F, bone_w(len(X), 'head'))
+    X, uv, F = ellipsoid(c + R @ np.array([0, -0.05, ET * 0.75]), EW * 0.62, EL * 0.8, ET * 0.4, R); add('bunny_pink.jpg', X, uv, F, bone_w(len(X), 'head'))
+
+# 2) 흰 목깃 + 검은 나비넥타이: 목 단면(몸 점)에서 타원을 재서 감싼다
+CY, CH = E('CY', 6.05), E('CH', 0.22)
+nk = B.P[(np.abs(B.P[:, 1] - CY) < 0.08) & (np.abs(B.P[:, 0]) < 0.9) & (np.abs(B.P[:, 2]) < 1.2)]
+cx, cz = 0.0, (nk[:, 2].max() + nk[:, 2].min()) / 2; rx = np.abs(nk[:, 0]).max() + E('COFF', 0.05); rz = (nk[:, 2].max() - nk[:, 2].min()) / 2 + E('COFF', 0.05)
+X, uv, F = ring(cx, cz, rx, rz, CY - CH / 2, CY + CH / 2); W = near_weights(B, X, ~B.isarm, 6); add('bunny_white.jpg', X, uv, F, W)
+fz = cz + rz * 1.05; bc = np.array([0, CY - 0.02, fz + 0.04])
+for sx in (1, -1):
+    X, uv, F = ellipsoid(bc + np.array([sx * 0.16, 0, 0]), 0.15, 0.1, 0.04, rot((0, 0, 1), sx * 8))
+    add(EARTEX, X, uv, F, near_weights(B, X, ~B.isarm, 6))
+X, uv, F = ellipsoid(bc + np.array([0, 0, 0.02]), 0.05, 0.065, 0.045, np.eye(3)); add(EARTEX, X, uv, F, near_weights(B, X, ~B.isarm, 6))
+
+# 3) 손목 커프스: 아래팔 뼈 → 손 뼈 사이 KY 자리에서 팔 단면을 재서 감싼 짧은 통
+for s in ('l', 'r'):
+    a, b = BN['lowerarm_' + s], BN['hand_' + s]; ax_ = (b - a) / np.linalg.norm(b - a)
+    p0 = a + (b - a) * E('KY', 0.8)
+    near = B.P[(np.abs((B.P - p0) @ ax_) < 0.06) & (np.linalg.norm(B.P - p0, axis=1) < 0.6)]
+    r = np.linalg.norm((near - p0) - np.outer((near - p0) @ ax_, ax_), axis=1).max() + E('KOFF', 0.04)
+    X, uv, F = ring(0, 0, r, r, -E('KH', 0.28), 0, 32)
+    # 띠는 y축 둘레로 만들었으니 팔 축으로 돌려 놓는다
+    yv = np.array([0, 1.0, 0]); v = np.cross(yv, ax_); sn = np.linalg.norm(v); cs = yv @ ax_
+    Rm = rot(v / sn, np.degrees(np.arctan2(sn, cs))) if sn > 1e-6 else np.eye(3)
+    X = X @ Rm.T + p0 + ax_ * E('KH', 0.28)
+    add('bunny_white.jpg', X, uv, F, near_weights(B, X, B.isarm, 6))
+
+for tex, L in parts.items():
+    P = np.concatenate([l[0] for l in L]); UV = np.concatenate([l[1] for l in L]); W = np.concatenate([l[3] for l in L])
+    Fs, o = [], 0
+    for l in L: Fs.append(l[2] + o); o += len(l[0])
+    O['meshes'].append(mesh_json('bunny_' + tex.split('.')[0].replace('bunny_', ''), P, UV, np.concatenate(Fs), W, B.NB, tex, {'rough': 0.45, 'double': True}))
+json.dump(O, open(DST, 'w'), separators=(',', ':'))
+print('meshes', [m['name'] for m in O['meshes']], 'size', os.path.getsize(DST))
