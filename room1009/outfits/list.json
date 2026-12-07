@@ -248,14 +248,6 @@
   }
  },
  {
-  "id": "pajama_04",
-  "shape": "pajama",
-  "name": "새틴 잠옷 세트(샴페인)",
-  "tex": {
-   "pajama": "pajama_04.jpg"
-  }
- },
- {
   "id": "pajama_05",
   "shape": "pajama",
   "name": "새틴 잠옷 세트(라벤더)",
@@ -277,14 +269,6 @@
   "name": "새틴 잠옷 세트(와인)",
   "tex": {
    "pajama": "pajama_07.jpg"
-  }
- },
- {
-  "id": "pajama_08",
-  "shape": "pajama",
-  "name": "새틴 잠옷 세트(에메랄드)",
-  "tex": {
-   "pajama": "pajama_08.jpg"
   }
  },
  {
@@ -618,6 +602,78 @@
    "offjk": "offjk_02.jpg",
    "offsh": "offsh_02.jpg",
    "offpt": "offpt_02.jpg"
+  }
+ },
+ {
+  "id": "longtee_01",
+  "shape": "longtee",
+  "name": "목폴라 반팔 롱드레스(중회색)",
+  "tex": {
+   "longtee": "longtee_01.jpg"
+  }
+ },
+ {
+  "id": "longtee_02",
+  "shape": "longtee",
+  "name": "목폴라 반팔 롱드레스(연회색)",
+  "tex": {
+   "longtee": "longtee_02.jpg"
+  }
+ },
+ {
+  "id": "longtee_03",
+  "shape": "longtee",
+  "name": "목폴라 반팔 롱드레스(아이보리)",
+  "tex": {
+   "longtee": "longtee_03.jpg"
+  }
+ },
+ {
+  "id": "longtee_04",
+  "shape": "longtee",
+  "name": "목폴라 반팔 롱드레스(오트밀)",
+  "tex": {
+   "longtee": "longtee_04.jpg"
+  }
+ },
+ {
+  "id": "longtee_05",
+  "shape": "longtee",
+  "name": "목폴라 반팔 롱드레스(카멜)",
+  "tex": {
+   "longtee": "longtee_05.jpg"
+  }
+ },
+ {
+  "id": "longtee_06",
+  "shape": "longtee",
+  "name": "목폴라 반팔 롱드레스(초콜릿)",
+  "tex": {
+   "longtee": "longtee_06.jpg"
+  }
+ },
+ {
+  "id": "longtee_07",
+  "shape": "longtee",
+  "name": "목폴라 반팔 롱드레스(올리브 카키)",
+  "tex": {
+   "longtee": "longtee_07.jpg"
+  }
+ },
+ {
+  "id": "longtee_08",
+  "shape": "longtee",
+  "name": "목폴라 반팔 롱드레스(세이지)",
+  "tex": {
+   "longtee": "longtee_08.jpg"
+  }
+ },
+ {
+  "id": "longtee_09",
+  "shape": "longtee",
+  "name": "목폴라 반팔 롱드레스(더스티 블루)",
+  "tex": {
+   "longtee": "longtee_09.jpg"
   }
  }
 ]

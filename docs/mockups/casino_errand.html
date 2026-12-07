@@ -1,0 +1,110 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@500;700;800&display=swap"><style>
+*{box-sizing:border-box}body{margin:0;background:#1a1a1a;padding:24px;font-family:Inter;color:#fff}
+h2{font:800 22px Inter;color:#fff;margin:6px 0 16px}
+.row{display:flex;gap:24px;margin-bottom:34px}
+.col{display:flex;flex-direction:column;align-items:center;gap:10px}.cap{font:800 19px Inter;color:#ffd24a}.sub{font:500 13px Inter;color:#bbb;width:390px;text-align:center;line-height:1.5}
+.ph{width:390px;height:844px;position:relative;overflow:hidden;border-radius:28px;border:3px solid #444;background:linear-gradient(#1a0816,#3a0c26 30%,#5a1436 60%,#3a0c22)}
+.floor{position:absolute;left:0;right:0;bottom:0;height:560px;background:radial-gradient(circle,#e0a04055 3px,transparent 4px) 0 0/40px 40px,linear-gradient(#5a1436,#3a0a22)}
+.slots{position:absolute;top:250px;display:flex;gap:6px}.slot{width:34px;height:70px;border-radius:8px 8px 3px 3px;background:linear-gradient(#ff4a7a 0 18%,#222 18% 60%,#8a1a40 60%);box-shadow:0 0 10px #ff4a7a88}
+.tbl{position:absolute;width:150px;height:60px;border-radius:80px 80px 20px 20px;background:#0a6a3a;border:5px solid #6a3a10}
+.pillar{position:absolute;width:18px;height:200px;background:linear-gradient(90deg,#a07010,#ffd24a,#a07010)}
+.p{position:absolute;width:26px;height:84px;border-radius:13px 13px 4px 4px}
+.p .nm{position:absolute;top:-22px;left:50%;transform:translateX(-50%);font:700 11px Inter;background:#000a;padding:2px 6px;border-radius:6px;white-space:nowrap}
+.kay{position:absolute;width:40px;height:130px;border-radius:20px 20px 6px 6px;background:linear-gradient(#f0d0b0 0 22%,#fff 22% 60%,#e86a9a 60%)}
+.top{position:absolute;top:30px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center}
+.chips{background:#0008;border:2px solid #ffd24a;border-radius:20px;padding:6px 14px;font:16px Bungee;color:#ffd24a}
+.btn{background:#0008;border:2px solid #fff4;border-radius:12px;padding:8px 12px;font:700 13px Inter;color:#fff;height:38px}
+.joy{position:absolute;left:40px;bottom:70px;width:110px;height:110px;border-radius:50%;border:2px solid #fff3;background:#fff1}
+.joy:after{content:'';position:absolute;left:35px;top:35px;width:40px;height:40px;border-radius:50%;background:#fff4}
+.bub{position:absolute;background:#fff;color:#222;font:700 14px Inter;padding:10px 12px;border-radius:14px;line-height:1.35}
+.bub:after{content:'';position:absolute;bottom:-8px;left:22px;border:8px solid transparent;border-top-color:#fff;border-bottom:0}
+.modal{position:absolute;inset:0;background:#000b;display:flex;align-items:center;justify-content:center}
+.box{width:310px;background:#2a0a1c;border:2px solid #ffd24a;border-radius:18px;padding:22px 18px;text-align:center}
+.box h1{font:400 22px Bungee;color:#ffd24a;margin:0 0 10px}.box p{font:500 14px Inter;color:#ddd;line-height:1.5;margin:0 0 16px}
+.big{display:block;width:100%;padding:13px 0;border-radius:12px;font:400 16px Bungee;text-align:center;border:0;margin-top:10px}
+.pink{background:#ff3a7a;color:#fff}.gray{background:#333;color:#ccc}.gold{background:linear-gradient(#ffe680,#ffb800);color:#2a1400}
+.new{outline:3px solid #7cff8a;outline-offset:3px}
+.card{position:absolute;top:82px;left:14px;right:14px;background:#000c;border:2px solid #ffd24a;border-radius:14px;padding:10px 14px;display:flex;align-items:center;gap:12px}
+.card .ic{font-size:26px}.card b{font:800 14px Inter;color:#ffd24a;display:block}.card span{font:600 12px Inter;color:#ccc}
+.card .tip{margin-left:auto;font:16px Bungee;color:#7cff8a}
+.mark{position:absolute;width:30px;height:30px;border-radius:50%;background:#ffd24a;color:#2a1400;font:900 20px Inter;display:flex;align-items:center;justify-content:center;box-shadow:0 0 14px #ffd24a}
+.edge{position:absolute;width:0;height:0;border:18px solid transparent;border-left:30px solid #ffd24a;filter:drop-shadow(0 0 6px #ffd24a)}
+.dot{position:absolute;width:14px;height:8px;border-radius:50%;background:#ffd24a;box-shadow:0 0 8px #ffd24a}
+.ring{position:absolute;width:80px;height:26px;border-radius:50%;border:3px solid #ffd24a;box-shadow:0 0 14px #ffd24a}
+.mini{position:absolute;top:82px;right:14px;width:110px;height:110px;border-radius:12px;background:#000a;border:2px solid #fff4}
+.mini i{position:absolute;width:8px;height:8px;border-radius:50%}
+.pop{position:absolute;left:50%;transform:translateX(-50%);font:28px Bungee;color:#7cff8a;text-shadow:0 0 12px #7cff8a}
+.lab{position:absolute;bottom:12px;width:100%;text-align:center;font:700 12px Inter;color:#7cff8a}
+</style></head><body>
+
+<h2>손님 심부름 시안 — 흐름 (칩이 다 떨어졌을 때)</h2>
+<div class="row">
+ <div class="col"><div class="cap">① 칩이 바닥났을 때</div>
+  <div class="ph"><div class="floor"></div>
+   <div class="top"><div class="chips">$4</div><div class="btn">☰</div></div>
+   <div class="modal"><div class="box"><h1>OUT OF CHIPS</h1>
+    <p>No more free chips today.<br>The guests might tip you for a hand, though.</p>
+    <button class="big gold new">RUN ERRANDS</button>
+    <button class="big gray">CLOSE</button></div></div>
+  </div>
+  <div class="sub">지금의 '칩 없음' 창에 금색 <b>RUN ERRANDS</b>(초록 테두리가 새로 생기는 것)를 넣습니다. 누르면 로비로 나가고, 부탁할 손님 머리 위에 ! 표시가 뜹니다.</div></div>
+
+ <div class="col"><div class="cap">② 손님이 부탁함</div>
+  <div class="ph"><div class="floor"></div>
+   <div class="top"><div class="chips">$4</div><div class="btn">☰</div></div>
+   <div class="slots" style="left:14px"><div class="slot"></div><div class="slot"></div><div class="slot"></div></div>
+   <div class="p" style="left:240px;top:430px;background:linear-gradient(#e0b090 0 25%,#3a6ad0 25%)"><span class="nm">MARCO</span></div>
+   <div class="bub" style="left:140px;top:270px;width:236px">Kay! Take this note to <span style="color:#d0306a">ROSE</span> by the slots? I'll tip you <span style="color:#0a8a3a">$40</span>.<div style="display:flex;gap:8px;margin-top:8px"><button class="big gold" style="margin:0;padding:9px 0;font-size:14px">SURE</button><button class="big gray" style="margin:0;padding:9px 0;font-size:14px">NOT NOW</button></div></div>
+   <div class="kay" style="left:175px;top:520px"></div>
+   <div class="joy"></div>
+  </div>
+  <div class="sub">Kay가 ! 손님 가까이(3.2m, 지금 말풍선 거리) 가면 부탁 말풍선과 두 버튼이 뜹니다. 손님마다 말투를 다르게 씁니다.</div></div>
+
+ <div class="col"><div class="cap">③ 전하면 팁</div>
+  <div class="ph"><div class="floor"></div>
+   <div class="top"><div class="chips">$44</div><div class="btn">☰</div></div>
+   <div class="slots" style="left:14px"><div class="slot"></div><div class="slot"></div><div class="slot"></div></div>
+   <div class="p" style="left:120px;top:420px;background:linear-gradient(#f0c8a8 0 25%,#d0306a 25%)"><span class="nm">ROSE</span></div>
+   <div class="bub" style="left:90px;top:330px;width:190px">From Marco? How sweet. Here, take this.</div>
+   <div class="pop" style="top:250px">+$40</div>
+   <div class="kay" style="left:200px;top:520px"></div>
+   <div class="joy"></div>
+  </div>
+  <div class="sub">받는 손님 앞에 가면 저절로 전해지고 위쪽 칩 숫자에 +$40이 올라갑니다. 칩이 최소 베팅($10)을 넘으면 테이블로 돌아갈 수 있습니다.</div></div>
+</div>
+
+<h2>길 안내 방법 후보 — 하나를 골라 주세요</h2>
+<div class="row">
+ <div class="col"><div class="cap">A. 머리 위 ! + 가장자리 화살표</div>
+  <div class="ph"><div class="floor"></div>
+   <div class="top"><div class="chips">$4</div><div class="btn">☰</div></div>
+   <div class="tbl" style="left:120px;top:330px"></div><div class="pillar" style="left:60px;top:300px"></div>
+   <div class="p" style="left:300px;top:380px;background:linear-gradient(#f0c8a8 0 25%,#d0306a 25%)"><span class="nm">ROSE</span></div>
+   <div class="mark" style="left:298px;top:325px">!</div>
+   <div class="edge" style="right:4px;top:560px"></div>
+   <div class="kay" style="left:175px;top:520px"></div><div class="joy"></div>
+   <div class="lab">화면 밖이면 가장자리 화살표가 그쪽을 가리킴</div></div>
+  <div class="sub">가장 가볍습니다(표시 2개). 1인칭에서도 잘 보입니다. 다만 기둥이나 테이블 뒤에 있으면 어떻게 돌아가야 하는지는 알려 주지 않습니다.</div></div>
+
+ <div class="col"><div class="cap">B. 바닥 금색 발자국 길</div>
+  <div class="ph"><div class="floor"></div>
+   <div class="top"><div class="chips">$4</div><div class="btn">☰</div></div>
+   <div class="tbl" style="left:120px;top:330px"></div>
+   <div class="p" style="left:300px;top:380px;background:linear-gradient(#f0c8a8 0 25%,#d0306a 25%)"><span class="nm">ROSE</span></div>
+   <div class="ring" style="left:273px;top:455px"></div>
+   <div class="dot" style="left:200px;top:660px"></div><div class="dot" style="left:222px;top:630px"></div><div class="dot" style="left:244px;top:600px"></div><div class="dot" style="left:262px;top:570px"></div><div class="dot" style="left:278px;top:540px"></div><div class="dot" style="left:292px;top:510px"></div>
+   <div class="kay" style="left:175px;top:540px"></div><div class="joy"></div>
+   <div class="lab">바닥 점들이 테이블을 돌아 손님까지 이어짐</div></div>
+  <div class="sub">길을 잃을 일이 없고 보기에도 예쁩니다. 대신 테이블을 피해 가는 길 계산이 필요하고, 점 수십 개를 그려야 해서 A보다 조금 무겁습니다.</div></div>
+
+ <div class="col"><div class="cap">C. 위쪽 할 일 카드 + 작은 지도</div>
+  <div class="ph"><div class="floor"></div>
+   <div class="top"><div class="chips">$4</div><div class="btn">☰</div></div>
+   <div class="card" style="right:136px"><div class="ic">✉️</div><div><b>Note → ROSE</b><span>12 m · slots, left</span></div></div>
+   <div class="mini"><i style="left:50px;top:70px;background:#fff"></i><i style="left:16px;top:30px;background:#ffd24a;box-shadow:0 0 6px #ffd24a"></i><i style="left:80px;top:40px;background:#888"></i><i style="left:30px;top:85px;background:#888"></i></div>
+   <div class="tbl" style="left:120px;top:330px"></div>
+   <div class="kay" style="left:175px;top:520px"></div><div class="joy"></div>
+   <div class="lab">카드에 할 일·남은 거리, 지도에 금색 점</div></div>
+  <div class="sub">무엇을 하는 중인지 늘 보입니다. 하지만 화면 위쪽이 꽉 차고(시점·나가기 버튼과 겹침), 작은 지도는 새로 만들어야 합니다.</div></div>
+</div>
+</body></html>
