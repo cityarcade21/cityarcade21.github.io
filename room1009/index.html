@@ -226,12 +226,16 @@ async function loadKay(){
   const F=[bodyG,lashG].filter(Boolean).map(prep);
   K.face=(cl,po)=>{for(const {p,o,L} of F){const a=p.array;for(const [i,ey,ez,m] of L){const j=3*i;
     a[j]=o[j]*(1-.4*m*po);a[j+1]=o[j+1]+ey*cl+(MY-o[j+1])*.15*m*po;a[j+2]=o[j+2]+ez*cl+.36*m*m*po}p.needsUpdate=true}}}
+ // 차는 다리 보이기(2026-12-07 발차기 개선): 옷 속 몸 면은 숨기는데, 다리를 들면 허벅지가 치마 밖으로 나와도 안 보였음. 그 다리 허벅지·종아리 뼈가 주로 움직이는 면만 잠깐 다시 그림
+ K.leg=(s,on)=>{if(!bodyG||!K._hd)return;const hd=K._hd;let sh=null;if(on){const SI=bodyG.attributes.skinIndex.array,SW=bodyG.attributes.skinWeight.array,bi=new Set(['thigh_','calf_'].map(n=>bones.indexOf(BB[n+s])));
+  const w=v=>{let a=0;for(let j=0;j<4;j++)if(bi.has(SI[4*v+j]))a+=SW[4*v+j];return a};sh=new Uint8Array(hd.length);for(let f=0;f<hd.length;f++)if(hd[f]&&w(bodyIdx[3*f])+w(bodyIdx[3*f+1])+w(bodyIdx[3*f+2])>1.5)sh[f]=1}
+  const ix=[];for(let f=0;f<hd.length;f++)if(!hd[f]||(sh&&sh[f]))ix.push(bodyIdx[3*f],bodyIdx[3*f+1],bodyIdx[3*f+2]);bodyG.setIndex(ix)};
  // 옷 갈아입기: list.json에서 한 벌 → 모양 파일 받고, 옷 속 몸 면(hide)은 빼고 그림
  const SH={},shape=n=>SH[n]||(SH[n]=getJ(n+'.json'));let worn=[],wornId=null;
  K.outfits=OL;K.wear=async id=>{const o=OL.find(x=>x.id==id)||OL[0];if(o.id==wornId)return;K.jig=null;const S=await shape(o.shape);
   const nw=[];for(const m of S.meshes)nw.push(...await build(m,(o.tex||{})[m.name]));
   const hd=new Uint8Array(bodyIdx.length/3);for(let i=0;i<S.hide.length;i+=2)hd.fill(1,S.hide[i],S.hide[i]+S.hide[i+1]);
-  const ix=[];for(let f=0;f<hd.length;f++)if(!hd[f])ix.push(bodyIdx[3*f],bodyIdx[3*f+1],bodyIdx[3*f+2]);bodyG.setIndex(ix);
+  const ix=[];for(let f=0;f<hd.length;f++)if(!hd[f])ix.push(bodyIdx[3*f],bodyIdx[3*f+1],bodyIdx[3*f+2]);bodyG.setIndex(ix);K._hd=hd;
   // 옷마다 몸 모양(morph: [점 번호, dx,dy,dz, nx,ny,nz]×n, bind 자세 기준). 늘 원래 몸에서 다시 시작
   {const P=bodyG.attributes.position,N=bodyG.attributes.normal;if(!bodyG.userData.p0){bodyG.userData.p0=P.array.slice();bodyG.userData.n0=N.array.slice()}
    P.array.set(bodyG.userData.p0);N.array.set(bodyG.userData.n0);const mo=S.morph||[];
