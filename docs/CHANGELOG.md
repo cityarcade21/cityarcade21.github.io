@@ -526,3 +526,4 @@
 - (0.245) 2026-12-07 카지노 인물 전부(VIP 12명·로비 손님·딜러·바텐더)에 Rocketbox 굴곡(노멀)·광택(거칠기) 그림을 되살림, 세기 3번 보통(사용자 선택, 시안 docs/mockups/casino_vip_normal.png). casino/models/nm/, index.html figNM
 - (0.245) 2026-12-07 카지노 인물 26개 얼굴 그림 다듬기: 피부 매끈+입술·눈매·볼 화장(여자), 매끈만(남자). 사용자 선택 3, 시안 docs/mockups/casino_vip_face.png, 눈매 그늘은 시안보다 조금 옅게(눈이 졸려 보여서). 도구 tools/casino/face_fix.py·glbimg.py
 - (0.246) 2026-12-07 Room1009 칵테일 윗단 가운데 작은 검은 점(가슴골 깊은 몸 면이 숨김 상태로 남아 생긴 빈틈) 없앰: cocktail_neck.py 가운데 숨김 해제 여유 CMARG 0.25, ?v=hi10
+- Room1009 K 새 옷 longtee(목폴라 반팔 발목 롱드레스) 9색 추가: 중회색·연회색·아이보리·오트밀·카멜·초콜릿·올리브 카키·세이지·더스티 블루(list.json 83벌)
