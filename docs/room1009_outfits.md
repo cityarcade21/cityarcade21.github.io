@@ -224,3 +224,4 @@
 - 장교 군복 넥타이 매듭: 사용자 1번 '그대로 두기'(2026-12-06). 그림 안 바꿈(tex_bake3d.py KR은 기본 0이라 영향 없음)
 - 정장(suit_01) 게임·카지노용 시도(2026-12-06, 사용자 '카지노에 보낼 옷' 5번): `game_outfit.py ... suit.json 출력 3500` + 군복처럼 3장 합친 그림(jacket 왼쪽 위, sshirt 오른쪽 위, skirt 왼쪽 아래). 앉으면 치마(slip.py 방식)가 허벅지를 따라가지 않고 아래로 떨어져 허벅지 위가 드러나고 앞이 뚫림(docs/mockups/kay_seat_suit_try1.png). 치마 무게를 가까운 게임 몸 점 무게로 바꾸는 tools/characters/makehuman/outfits/game_skirt_follow.py로도 그대로 → 어려운 일 8(Fable)로 넘김. 저장소에는 안 넣음
 - 정장 게임·카지노용은 사용자 결정으로 하지 않음(2026-12-06, "안 되는 건 제외하고 되는 것만"). Fable 요청 취소함. 카지노2 세션에는 목폴라·칵테일·장교 군복 3모양만 보냄
+- 칵테일 앞단 일자로 7.5cm 내림(2026-12-07 사용자, 8cm 고름 → 유륜 비침으로 0.75). 다시 만들 때: FLAT=2 WRAP=0 DEPTH=0.75 python3 tools/room1009/cocktail_neck.py base.json <u 고친 cocktail.json> <출력>. 1.0(10cm)부터 유두가 드러남

@@ -502,3 +502,4 @@
 - Room1009·게임 장교 군복: 셔츠 깃 앞 끝 계단 없앰(shirt.py CTAP=8, 시안 kay_officer_collar_try1.jpg 3번)
 - Room1009 칵테일 원피스: 가슴 사이 무늬가 눌려 골처럼 보이던 것 고침(u를 둘레 길이로, tools/room1009/cocktail_uv.py), 파일 주소 ?v=hi6
 - Room1009 방 안 소리 샤워 확률 5%→3%(사용자 요청)
+- Room1009 칵테일 원피스(11벌 공통) 앞단을 일자로 7.5cm 내림(사용자 8cm 선택, 8cm는 유륜 끝이 비쳐 5mm 올림). tools/room1009/cocktail_neck.py FLAT=2 WRAP=0 DEPTH=0.75, 시안 docs/mockups/r1009_neck_flat.png, ?v=hi7
