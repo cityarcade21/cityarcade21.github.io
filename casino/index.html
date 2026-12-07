@@ -22,6 +22,28 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d0a14;color:#fff;fon
 #sit{position:fixed;right:30px;bottom:calc(80px + env(safe-area-inset-bottom));width:110px;height:110px;border-radius:50%;background:#ff3d8b;font:18px Bungee;display:none;align-items:center;justify-content:center;text-align:center;box-shadow:0 0 24px #ff3d8b;line-height:1.1;z-index:5;cursor:pointer;border:0;color:#fff}
 #hint{position:fixed;left:0;right:0;bottom:calc(215px + env(safe-area-inset-bottom));text-align:center;font:800 14px Inter;text-shadow:0 2px 4px #000;z-index:4;pointer-events:none;opacity:0;transition:opacity .3s}
 #npcBub{position:fixed;z-index:4;transform:translate(-50%,-100%);background:#000b;border-radius:10px;padding:5px 9px;font:700 12px Inter;white-space:nowrap;display:none;pointer-events:none}
+#errBub,#vipAsk{position:fixed;z-index:6;transform:translate(-50%,-100%);background:#fff;color:#222;border-radius:14px;padding:10px 12px;font:700 14px Inter;width:236px;line-height:1.35;display:none;text-align:left}
+#errBub b,#vipAsk b{color:#d0306a}#errBub i{font-style:normal;color:#0a8a3a}#errBub div,#vipAsk div{display:flex;gap:8px;margin-top:8px}
+#errBub button,#vipAsk button{flex:1;border:0;border-radius:10px;padding:9px 0;font:14px Bungee;cursor:pointer}#errYes,#vipYes{background:linear-gradient(#ffe680,#ffb800);color:#2a1400}#errNo,#vipNo{background:#333;color:#ccc}
+#vip{position:fixed;inset:0;z-index:5;display:none;pointer-events:none}#vip>*{pointer-events:auto}
+#vipTop{position:absolute;top:calc(14px + env(safe-area-inset-top));left:14px;right:14px;display:flex;justify-content:space-between;align-items:center}
+#vipLeave{background:rgba(0,0,0,.55);border:2px solid #fff4;border-radius:12px;padding:8px 12px;font:700 13px Inter;color:#fff;cursor:pointer}
+#vipMood{position:absolute;top:calc(62px + env(safe-area-inset-top));left:14px;right:14px;max-width:420px;margin:0 auto;background:#000c;border:2px solid #ffd24a;border-radius:14px;padding:8px 12px;font:800 13px Inter;color:#ffd24a}
+#vipMood .bar{height:10px;border-radius:5px;background:#333;margin-top:6px;overflow:hidden}#vipBar{display:block;height:100%;width:20%;background:linear-gradient(90deg,#ff3a7a,#ffd24a);transition:width .5s}
+#vipBox,#vipTable{position:absolute;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:440px;margin:0 auto;border-radius:16px;padding:12px}
+#vipHearts{float:right;color:#ff6b9a;letter-spacing:1px}#vipNew{position:absolute;top:calc(126px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#ff3a7a;color:#fff;font:800 12px Inter;padding:5px 10px;border-radius:20px;white-space:nowrap;display:none}
+#vipBox{background:#fffdf4;color:#222;font:700 15px Inter;line-height:1.35}
+#vipOpts button{display:block;width:100%;text-align:left;background:#fff;border:2px solid #ddd;border-radius:10px;padding:10px;font:700 14px Inter;color:#222;margin-top:8px;cursor:pointer}
+#vipOpts button.gold{background:linear-gradient(#ffe680,#ffb800);border:0;text-align:center;font:15px Bungee;color:#2a1400}#vipOpts button.gray{background:#333;border:0;text-align:center;font:15px Bungee;color:#ccc}
+#vipOpts button.g{border-color:#0a8a3a;background:#eaffef}#vipOpts button.b{border-color:#d0102a;background:#ffecec}#vipOpts button:disabled{cursor:default}
+#vipTable{background:#000b;border:2px solid #ffd24a;display:none}#vipInfo{font:14px Bungee;color:#ffd24a;text-align:center}
+.vh{display:flex;align-items:center;gap:8px;margin-top:8px}.vh>span{font:800 11px Inter;color:#bbb;width:62px;flex:none}.vh .hand{position:static;height:64px;justify-content:flex-start}
+.vh .card{width:44px;height:62px;font-size:17px;padding:3px 5px;margin:0 3px}.vh .card small{font-size:18px;right:5px;bottom:3px}
+#vipRes{font:700 14px Inter;color:#fff;text-align:center;min-height:38px;margin-top:8px;line-height:1.35}#vipRes b{color:#7cff8a}
+#vipHF{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) scale(0);font-size:72px;transition:transform .25s;pointer-events:none}
+#vipFade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:7;transition:opacity .3s}
+#errArrow{position:fixed;z-index:4;left:0;top:0;width:0;height:0;margin:-16px 0 0 -13px;border:16px solid transparent;border-left:26px solid #ffd24a;border-right:0;filter:drop-shadow(0 0 6px #ffd24a);display:none;pointer-events:none}
+#errPop{position:fixed;left:50%;top:22%;transform:translateX(-50%);font:30px Bungee;color:#7cff8a;text-shadow:0 0 12px #7cff8a;z-index:6;pointer-events:none;opacity:0;transition:opacity .4s,top 1s}
 #menu,#broke{position:fixed;inset:0;background:rgba(5,3,10,.8);z-index:20;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;text-align:center;padding:24px}
 #menu h1,#broke h1{font:26px Bungee;color:#ff3d8b;margin:0 0 8px;text-shadow:0 0 12px #ff3d8b}
 .big{min-width:240px;border-radius:14px;padding:16px 20px;font:16px Bungee;border:0;color:#fff;cursor:pointer;text-decoration:none;display:inline-block}
@@ -101,6 +123,26 @@ body.fp #bHands{top:38%}
 #bResult{position:absolute;left:0;right:0;top:calc(66% + 40px);text-align:center;font:30px Bungee;color:#ffd24a;text-shadow:0 0 16px #000,0 3px 0 #000;display:none;pointer-events:none}
 #bResult small{display:block;font:800 15px Inter;color:#fff;margin-top:4px}
 #result small{display:block;font:800 16px Inter;color:#fff;margin-top:4px}
+/* drink bar (2026-12-06 user choice: back wall under the neon sign, talk first like mockup C, docs/mockups/casino_bar.png) */
+#bar{position:fixed;inset:0;z-index:10;display:none;background:linear-gradient(to bottom,#0006,#0000 22%,#0000 48%,#000a 66%,#000e);overflow:hidden}
+@media (min-aspect-ratio:1/1){#bar{left:calc(50% - 260px);right:calc(50% - 260px);box-shadow:0 0 0 100vmax #0006;overflow:visible}}
+#barSay{position:absolute;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);width:min(300px,80%);background:#fff;color:#222;border-radius:14px;padding:8px 12px;font:700 14px Inter;line-height:1.3;transition:opacity .3s}
+#barSay b{display:block;font:800 10px Inter;letter-spacing:1px;color:#c79a3a;margin-bottom:2px}
+#barSay:after{content:'';position:absolute;bottom:-8px;left:50%;margin-left:-8px;border:8px solid transparent;border-top-color:#fff;border-bottom:0}
+#barG{position:absolute;top:34%;max-width:46%;background:#000b;border:1px solid #fff4;border-radius:12px;padding:6px 10px;font:700 13px Inter;opacity:0;transition:opacity .3s;pointer-events:none}
+#barG b{color:#ffd24a;font-size:10px;letter-spacing:1px;display:block}
+#barK{bottom:calc(282px + env(safe-area-inset-bottom))}
+#barPanel{position:absolute;left:0;right:0;bottom:0;background:#0d0a14e8;border-top:2px solid #c79a3a;padding:12px 14px calc(16px + env(safe-area-inset-bottom))}
+#barTtl{font:18px Bungee;color:#ffd24a;text-align:center;margin-bottom:8px}
+#barTalk{display:flex;flex-direction:column;gap:7px}
+#barTalk button{text-align:left;background:#3b2a52;border:1px solid #c79a3a;border-radius:12px;padding:11px 14px;font:700 14px Inter;color:#fff;cursor:pointer}
+#barMenu{display:none;grid-template-columns:1fr 1fr 1fr;gap:7px}
+#barMenu button{background:#2a1838;border:1px solid #5a3a72;border-radius:12px;padding:6px 2px;font:700 12px Inter;color:#fff;cursor:pointer}
+#barMenu button i{display:block;font-style:normal;font-size:26px;line-height:32px}#barMenu button span{display:block;color:#ffd24a;font-weight:800}
+#barMenu button.no{opacity:.4}
+#barSwap{display:block;width:100%;margin-top:8px;border:0;border-radius:12px;padding:12px 0;font:15px Bungee;background:#c79a3a;color:#1a1020;cursor:pointer}
+#bar.menu #barTalk{display:none}#bar.menu #barMenu{display:grid}
+@media (min-aspect-ratio:1/1) and (max-height:500px){#barSay{top:52px}#barK{bottom:130px}#barPanel{padding:8px 10px calc(8px + env(safe-area-inset-bottom))}#barTtl{display:none}#barTalk{flex-direction:row}#barTalk button{flex:1;padding:7px 8px;font-size:12px}#barMenu{grid-template-columns:repeat(6,1fr)}#barMenu button i{font-size:18px;line-height:22px}#barSwap{padding:8px 0;margin-top:6px}}
 /* hold'em (2026-12-06 user choice: layout B, docs/mockups/casino_holdem.png) */
 #hold{position:fixed;inset:0;z-index:10;display:none;background:linear-gradient(to bottom,#0007,#0002 30%,#0003 45%,#0009 70%,#000d);overflow:hidden}
 @media (min-aspect-ratio:1/1){#hold{left:calc(50% - 260px);right:calc(50% - 260px);box-shadow:0 0 0 100vmax #0006;overflow:visible}}
@@ -192,6 +234,16 @@ body.fp #bHands{top:38%}
 <div class="top" id="lobbyTop"><div class="chips" id="chips1">◉ $1,000</div><div class="tr"><button class="btn vbtn">👁 1P</button><button class="btn" id="menuBtn">☰</button><button class="btn" id="exitBtn" aria-label="Exit to the entrance" title="Exit"><svg viewBox="0 0 18 20" width="16" height="18"><path d="M3 19V2.5L11 1v18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M11 2.5h4V19M1 19h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="8.5" cy="10.5" r="1.2" fill="currentColor"/></svg></button></div></div>
 <div id="hint"></div>
 <div id="npcBub"></div>
+<div id="errBub"><span id="errTxt"></span><div><button id="errYes">SURE</button><button id="errNo">NOT NOW</button></div></div>
+<div id="errArrow"></div><div id="errPop"></div>
+<div id="vipAsk"><span id="vipAskTxt"></span><div><button id="vipYes">SIT</button><button id="vipNo">LATER</button></div></div>
+<div id="vip"><div id="vipTop"><div class="chips" id="chips5">◉ $1,000</div><button id="vipLeave">LEAVE ✕</button></div>
+ <div id="vipMood"><span id="vipName">MR. VANCE</span> · MOOD <span id="vipHearts"></span><div class="bar"><i id="vipBar"></i></div></div>
+ <div id="vipNew"></div>
+ <div id="vipBox"><div id="vipLine"></div><div id="vipOpts"></div></div>
+ <div id="vipTable"><div id="vipInfo"></div><div class="vh"><span>DEALER</span><div class="hand" id="vipD"></div></div><div class="vh"><span id="vipWho">MR. VANCE</span><div class="hand" id="vipP"></div></div><div id="vipRes"></div></div>
+ <div id="vipHF">🙌</div></div>
+<div id="vipFade"></div>
 <div id="joyZone"></div>
 <div id="joy"><div id="knob"></div></div>
 <button id="sit">SIT<br>▶</button>
@@ -208,6 +260,7 @@ body.fp #bHands{top:38%}
  <h1>OUT OF CHIPS</h1>
  <p id="brokeMsg"></p>
  <button class="big pink" id="refill">GET $1,000</button>
+ <button class="big" id="errands" style="background:linear-gradient(#ffe680,#ffb800);color:#2a1400">RUN ERRANDS</button>
  <button class="big dark" id="brokeClose">OK</button>
 </div>
 
@@ -283,9 +336,19 @@ body.fp #bHands{top:38%}
  <div class="acts" id="hDealActs" style="grid-template-columns:1fr"><button class="pink" id="hDeal">DEAL ▶</button></div>
 </div>
 
+<div id="bar">
+ <div class="top"><div class="chips" id="chips5">◉ $1,000</div><div class="tr"><button class="btn vbtn">👁 1P</button><button class="btn" id="barLeave">✕ LEAVE</button></div></div>
+ <div id="barSay"><b>MIA · BARTENDER</b><span id="barSayT"></span></div>
+ <div id="barG"></div>
+ <div id="barK" class="bbl"></div>
+ <div id="barPanel"><div id="barTtl">TALK</div><div id="barTalk"></div><div id="barMenu"></div><button id="barSwap">🍸 DRINK MENU</button></div>
+</div>
+
 <script src="../lib/three.min.js"></script>
 <script src="../lib/GLTFLoader.js"></script>
 <script src="kay.js"></script>
+<script src="vip.js?v=3"></script>
+<script src="dealer_shape.js"></script>
 <script src="meshopt_decoder.js"></script>
 <script src="sound.js?v=2"></script>
 <script>
@@ -297,7 +360,7 @@ let S;try{S=JSON.parse(localStorage.getItem(SAVE))}catch(e){}
 if(!S||typeof S.chips!=='number')S={chips:START,refill:''};
 const save=()=>{try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}};
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
-function showChips(){document.getElementById('chips1').textContent='◉ '+fmt(S.chips);document.getElementById('chips2').textContent='◉ '+fmt(S.chips);document.getElementById('chips3').textContent='◉ '+fmt(S.chips);document.getElementById('chips4').textContent='◉ '+fmt(S.chips)}
+function showChips(){document.getElementById('chips1').textContent='◉ '+fmt(S.chips);document.getElementById('chips2').textContent='◉ '+fmt(S.chips);document.getElementById('chips3').textContent='◉ '+fmt(S.chips);document.getElementById('chips4').textContent='◉ '+fmt(S.chips);document.getElementById('chips5').textContent='◉ '+fmt(S.chips)}
 save();showChips();
 const $=id=>document.getElementById(id);
 
@@ -322,7 +385,9 @@ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat
 const f=new THREE.Mesh(new THREE.PlaneGeometry(X1-X0,Z1-Z0),new THREE.MeshLambertMaterial({map:t}));f.rotation.x=-Math.PI/2;f.position.set(0,0,(Z0+Z1)/2);scene.add(f)}
 // walls & ceiling
 const wallM=L(0x2a1838),ceilM=L(0x1a1020);
-B(X1-X0,H,.2,wallM,0,H/2,Z0);B(X1-X0,H,.2,wallM,0,H/2,Z1);B(.2,H,Z1-Z0,wallM,X0,H/2,(Z0+Z1)/2);B(.2,H,Z1-Z0,wallM,X1,H/2,(Z0+Z1)/2);
+const DOOR=1.3,DH=2.45,VZC=-4.7;// doorway in the left wall to the VIP room (2026-12-07 user choice, docs/mockups/casino_vip_left.html)
+B(X1-X0,H,.2,wallM,0,H/2,Z0);B(X1-X0,H,.2,wallM,0,H/2,Z1);
+{const a=VZC-DOOR-Z0,b=Z1-(VZC+DOOR);B(.2,H,a,wallM,X0,H/2,Z0+a/2);B(.2,H,b,wallM,X0,H/2,Z1-b/2);B(.2,H-DH,2*DOOR,wallM,X0,(H+DH)/2,VZC)}B(.2,H,Z1-Z0,wallM,X1,H/2,(Z0+Z1)/2);
 B(X1-X0,.2,Z1-Z0,ceilM,0,H,(Z0+Z1)/2);
 // ceiling light panels + gold columns
 const lampM=new THREE.MeshBasicMaterial({color:0xffe1a0});
@@ -338,7 +403,8 @@ B(9,.08,.05,new THREE.MeshBasicMaterial({color:0x29d6ff}),0,3.2,Z0+.15)}
 // slot machines along side walls
 const slots=[];
 const slotCols=[0x29d6ff,0xffd24a,0xff3d8b,0x7cff8a];
-for(const side of[-1,1])for(let i=0;i<7;i++){const z=3-i*3.1,x=side*(X1-.7);
+for(const side of[-1,1])for(let i=0;i<7;i++){if(side<0&&(i===2||i===3))continue;// the VIP door
+ const z=3-i*3.1,x=side*(X1-.7);
  const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=-side*Math.PI/2;scene.add(g);
  B(1,1.9,.8,L(0x3b2a52),0,.95,0,g);B(1.05,.25,.85,goldM,0,1.98,0,g);
  const sm=new THREE.MeshBasicMaterial({color:slotCols[(i+(side>0?2:0))%4]});
@@ -353,9 +419,13 @@ const animReady=Promise.all(['f','m'].map(sx=>loadGLB('models/anim_'+sx+'.glb').
  ANIM[sx]=g.animations})));
 function figure(file,sex){const g=new THREE.Group();scene.add(g);g.legs=[{rotation:{x:0}},{rotation:{x:0}}];g.want='idle';g.speed=1;g.sex=sex;FIGS.push(g);
  g.play=(n,sp)=>{g.want=n;if(sp!==undefined)g.speed=sp;if(!g.mixer)return;const a=g.acts[n];if(g.cur!==a){if(g.cur)g.cur.fadeOut(.25);a.reset().fadeIn(.25).play();a.time=Math.random()*a.getClip().duration;g.cur=a}a.timeScale=g.speed};
- g.ready=animReady.then(()=>loadGLB('models/'+file+'.glb')).then(m=>{const o=m.scene;o.scale.setScalar(.01);
+ g.load=(file,sex)=>{const tk=g.tk=(g.tk||0)+1;return animReady.then(()=>loadGLB('models/'+file+'.glb')).then(m=>{if(tk!==g.tk)return;const o=m.scene;
+  if(file==='Female_Adult_07_dealer')try{o.updateMatrixWorld(true);dealerShape(o.getObjectByName('mesh_0'),{amt:4.2,rx:11.5,ry:10.5,fwd:.15,waist:.12,open:0,taut:.9,vneck:131})}catch(e){console.warn('dealerShape',e)}// 2026-12-07 user choice: jacket closed, taut #2 + white top lowered a little #1 (docs/mockups/casino_holdem_dealer_taut.png, _vneck.png)
+  o.scale.setScalar(.01);
   o.traverse(n=>{if(n.isMesh){n.frustumCulled=false;if(n.material){n.material.metalness=0;n.material.roughness=1;n.material.color.setScalar(1.15);if(n.material.map)n.material.map.encoding=THREE.sRGBEncoding}}});
-  g.add(o);g.mixer=new THREE.AnimationMixer(o);g.acts={};ANIM[sex].forEach(c=>g.acts[c.name]=g.mixer.clipAction(c));g.play(g.want)}).catch(e=>console.warn('model',file,e));
+  if(g.model){g.remove(g.model);g.mixer.stopAllAction();g.model.traverse(n=>{if(n.isMesh){n.geometry.dispose();(Array.isArray(n.material)?n.material:[n.material]).forEach(x=>{if(x.map)x.map.dispose();x.dispose()})}})}
+  g.model=o;g.sex=sex;g.cur=null;g.add(o);g.mixer=new THREE.AnimationMixer(o);g.acts={};ANIM[sex].forEach(c=>g.acts[c.name]=g.mixer.clipAction(c));g.play(g.want)}).catch(e=>console.warn('model',file,e))};
+ g.ready=g.load(file,sex);
  return g}
 function person(body,skin,hair,legs){const g=new THREE.Group();
  const lg=[];for(const s of[-1,1]){const p=new THREE.Group();p.position.set(s*.13,.82,0);const l=B(.18,.82,.2,L(legs),0,-.41,0,p);g.add(p);lg.push(p)}
@@ -380,7 +450,8 @@ function table(x,z,name,open,dealer,stools){
   for(const a of stools||[-.5,0,.5]){const s=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.08,12),L(0xd0102a));s.position.set(Math.sin(a)*3.1,.55,Math.cos(a)*3.1);g.add(s);const p=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.55,6),goldM);p.position.set(Math.sin(a)*3.1,.275,Math.cos(a)*3.1);g.add(p)}}
  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:texText(name,open?'#ffd24a':'#999999','56px Bungee',640,100,open?10:0),transparent:true}));
  sp.scale.set(3.6,.56,1);sp.position.set(0,2.75,0);g.add(sp);
- tables.push({x,z,name,open});}
+ tables.push({x,z,name,open,g,r:0});}
+const tBack=(t,dx,dz)=>dx*Math.sin(t.r)+dz*Math.cos(t.r)<0;// behind the dealer, in the table's own frame
 table(0,-6,'BLACKJACK',true);
 // ---------- AI guests ----------
 const GUESTS=[
@@ -410,6 +481,10 @@ function seatAt(T,arr,i,g){arr[i]=g;g.seat=i;const a=SEAT_A[i],f=g.fig;f.visible
 function seatBac(i,g){seatAt(BAC_TABLE,bseats,i,g)}
 function seatGuest(i,g){seats[i]=g;g.seat=i;const a=SEAT_A[i],f=g.fig;f.visible=true;
  f.position.set(BJ_TABLE.x+Math.sin(a)*3.1,.0,BJ_TABLE.z+Math.cos(a)*3.1);f.rotation.y=a+Math.PI;f.position.y=-.05;f.play('sit',1)}
+// drink bar seats (left, right of Kay's middle stool)
+const BAR={x:0,z:-17.2},BAR_X=[-1.2,1.2];let barSeats=[null,null];
+function seatBar(i,g){barSeats[i]=g;g.seat='bar'+i;const f=g.fig;f.visible=true;f.position.set(BAR.x+BAR_X[i],-.05,BAR.z);f.rotation.y=Math.PI;f.play('sit',1)}
+function pickRoam(){const c=roam.filter(g=>!g.errHold);return c[Math.random()*c.length|0]}
 function freeGuests(){return GUESTS.filter(g=>g.seat===undefined||g.seat===null).filter(g=>!roam.includes(g))}
 // first seating: 0-2 guests
 {const n=Math.random()<.5?1:2;const pool=GUESTS.slice().sort(()=>Math.random()-.5);
@@ -419,25 +494,28 @@ function freeGuests(){return GUESTS.filter(g=>g.seat===undefined||g.seat===null)
  // hold'em: 1-2 guests
  const hs=[0,1,3].sort(()=>Math.random()-.5),hn=Math.random()<.5?1:2;for(let k=0;k<hn;k++)seatHold(hs[k],pool[4+k])}
 // the rest walk around or stand at slot machines
-const WP=[[-6,1],[-6,-4],[-6,-10],[6,1],[6,-4],[6,-10],[0,-11],[-3,2],[3,2],[0,-17]];
-const SLOT_SPOTS=[];for(const side of[-1,1])for(let i=0;i<7;i++)SLOT_SPOTS.push([side*(X1-1.7),3-i*3.1,side]);
+const WP=[[-6,1],[-6,-4],[-6,-10],[6,1],[6,-4],[6,-10],[0,-11],[-3,2],[3,2],[0,-15.6]];
+const SLOT_SPOTS=[];for(const side of[-1,1])for(let i=0;i<7;i++)if(!(side<0&&(i===2||i===3)))SLOT_SPOTS.push([side*(X1-1.7),3-i*3.1,side]);
 function startRoam(g){g.seat=null;const f=g.fig;f.visible=true;f.position.y=0;f.play('idle',1);
  const sp=SLOT_SPOTS[Math.random()*SLOT_SPOTS.length|0];
  if(Math.random()<.5){g.mode='slot';f.position.set(sp[0],0,sp[1]);f.rotation.y=sp[2]>0?Math.PI/2:-Math.PI/2;g.wait=4+Math.random()*10}
  else{g.mode='walk';const w=pickWP(g);f.position.set(w[0],0,w[1]);g.to=pickWP(g);g.wait=0}
  g.walkT=0;g.talk=0;if(!roam.includes(g))roam.push(g)}
+{const f=freeGuests().sort(()=>Math.random()-.5),n=Math.random()*3|0;for(let k=0;k<Math.min(n,f.length);k++)seatBar(k,f[k])}
 freeGuests().slice(0,6).forEach(startRoam);
 // while Kay sits at the blackjack table, walkers keep to their own side wall (out of the table camera)
-function pickWP(g){if(!tableOpen)return WP[Math.random()*WP.length|0];if(CUR.kind==='bac'){const c=WP.filter(w=>w[0]>=6);return c[Math.random()*c.length|0]}if(CUR.kind==='hold'){const c=WP.filter(w=>w[0]<=-6);return c[Math.random()*c.length|0]}const sd=g.fig.position.x<0?-1:1,c=WP.filter(w=>w[0]*sd>=6);return c[Math.random()*c.length|0]}
+function pickWP(g){if(!tableOpen)return WP[Math.random()*WP.length|0];if(CUR.kind==='bar'){const c=WP.filter(w=>w[1]>-12);return c[Math.random()*c.length|0]}if(CUR.kind==='bac'){const c=WP.filter(w=>w[0]>=6);return c[Math.random()*c.length|0]}if(CUR.kind==='hold'){const c=WP.filter(w=>w[0]<=-6);return c[Math.random()*c.length|0]}const sd=g.fig.position.x<0?-1:1,c=WP.filter(w=>w[0]*sd>=6);return c[Math.random()*c.length|0]}
 function stepGuests(dt){
  for(const g of roam){const f=g.fig;
+  if(g.errHold){f.play('idle',1);const kx=kay.position.x-f.position.x,kz=kay.position.z-f.position.z;if(Math.hypot(kx,kz)<5)f.rotation.y=Math.atan2(kx,kz);continue}
   if(g.mode==='slot'){g.wait-=dt;f.play('idle',1);if(g.wait<0){g.mode='walk';g.to=pickWP(g)}continue}
   if(g.wait>0){g.wait-=dt;f.play('idle',1);continue}
   const dx=g.to[0]-f.position.x,dz=g.to[1]-f.position.z,d=Math.hypot(dx,dz);
   if(d<.2){if(Math.random()<.35){const sp=SLOT_SPOTS[Math.random()*SLOT_SPOTS.length|0];g.mode='slot';f.position.set(sp[0],0,sp[1]);f.rotation.y=sp[2]>0?Math.PI/2:-Math.PI/2;g.wait=5+Math.random()*10}
    else{g.to=pickWP(g);g.wait=1+Math.random()*3}continue}
   const sp=Math.min(d,1.5*dt);let nx=f.position.x+dx/d*sp,nz=f.position.z+dz/d*sp;
-  for(const t of tables){const ex=nx-t.x,ez=nz-t.z,e=Math.hypot(ex,ez),r=ez<0?1.1:4.2;if(e<r){nx=t.x+ex/e*r;nz=t.z+ez/e*r}}
+  for(const t of tables){const ex=nx-t.x,ez=nz-t.z,e=Math.hypot(ex,ez),r=tBack(t,ex,ez)?1.1:4.2;if(e<r){nx=t.x+ex/e*r;nz=t.z+ez/e*r}}
+  if(Math.abs(nx)<3.6&&nz<-16.4)nz=-16.4;// the bar counter and stools
   const kx=nx-kay.position.x,kz=nz-kay.position.z,kd=Math.hypot(kx,kz);if(kd<.8){g.wait=.6;continue}
   f.position.x=nx;f.position.z=nz;f.rotation.y=Math.atan2(dx,dz);f.play('walk',1.1)}
 }
@@ -448,11 +526,181 @@ function stepTalk(dt){bubCool-=dt;const el=$('npcBub');
   V3.set(0,2.15,0);bubG.fig.localToWorld(V3);V3.project(cam);
   if(V3.z>1){el.style.display='none'}else{el.style.display='block';const hw=el.offsetWidth/2+8;el.style.left=Math.max(hw,Math.min(innerWidth-hw,(V3.x+1)/2*innerWidth))+'px';el.style.top=((1-V3.y)/2*innerHeight)+'px'}}return}
  if(bubCool>0)return;
- const all=roam.concat(seats.filter(Boolean));
+ const all=roam.concat(seats.filter(Boolean)).filter(g=>!g.errHold);
  for(const g of all){const d=g.fig.position.distanceTo(kay.position);if(d<3.2){bubG=g;bubTime=2.8;bubCool=7+Math.random()*5;el.textContent=pick(LOBBY_LINES);break}}}
+
+// ---------- errands (2026-12-06 user choice, mockup docs/mockups/casino_errand.html, guide A): a guest with a gold ! asks Kay
+// to take something to another guest for a $20-60 tip. Only while chips < $200 (2026-12-07 user choice), no count limit. Guide: ! over the guest + edge arrow
+const ER_ITEMS=['note','lighter','lucky chip','room key','sunglasses','phone'];
+const ER_THX=[(f,i)=>`From ${f}? How sweet.`,(f,i)=>`My ${i}! Thanks, Kay.`,(f,i)=>`${f} sent this? Ha. Thank you!`,(f,i)=>`Oh, perfect timing.`];
+let ER=null,erCool=3,erPopT=0;
+const errMark=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.shadowColor='#ffd24a';g.shadowBlur=18;g.fillStyle='#ffd24a';g.beginPath();g.arc(64,64,44,0,7);g.fill();g.shadowBlur=0;g.fillStyle='#2a1400';g.font='900 64px Inter, Arial';g.textAlign='center';g.textBaseline='middle';g.fillText('!',64,68);
+ const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:false,fog:false}));sp.scale.set(.6,.6,1);sp.renderOrder=9;sp.visible=false;scene.add(sp);return sp})();
+const erSeated=()=>seats.concat(bseats,hseats).filter(Boolean);
+const erOK=x=>x.fig.visible&&(roam.includes(x)||erSeated().includes(x));
+const ER_MAX=200;// 2026-12-07 user choice: errands only while chips are under $200
+function erNew(){if(S.chips>=ER_MAX)return false;const r=roam.filter(g=>g.fig.visible).sort((a,b)=>a.fig.position.distanceTo(kay.position)-b.fig.position.distanceTo(kay.position));if(!r.length)return false;
+ const g=r[Math.random()*Math.min(3,r.length)|0];let pool=r.filter(x=>x!==g);if(!pool.length)pool=erSeated();if(!pool.length)return false;
+ const far=pool.filter(x=>x.fig.position.distanceTo(g.fig.position)>5),P=far.length?far:pool;
+ ER={g,to:P[Math.random()*P.length|0],tip:(4+Math.random()*9|0)*5,item:pick(ER_ITEMS),st:'ask',no:false};g.errHold=1;return true}
+function erOff(){errMark.visible=false;$('errBub').style.display='none';$('errArrow').style.display='none'}
+function erEnd(){if(ER){ER.g.errHold=0;ER.to.errHold=0}ER=null;erCool=5+Math.random()*5;erOff()}
+function erYes(){if(!ER||ER.st!=='ask')return;ER.st='go';ER.g.errHold=0;ER.to.errHold=1;$('errBub').style.display='none';bubG=ER.g;bubTime=1.8;bubCool=4;$('npcBub').textContent='Thanks, Kay!'}
+function erNo(){if(ER){ER.no=true;$('errBub').style.display='none'}}
+$('errYes').onclick=erYes;$('errNo').onclick=erNo;
+addEventListener('keydown',e=>{if(tableOpen||$('errBub').style.display!=='block')return;if(e.code==='KeyY')erYes();else if(e.code==='KeyN')erNo()});
+function erPop(n){const p=$('errPop');p.textContent='+'+fmt(n);p.style.transition='none';p.style.top='22%';p.style.opacity=1;void p.offsetWidth;p.style.transition='';erPopT=1.6}
+function stepErrand(dt){
+ if(erPopT>0&&(erPopT-=dt)<=1){const p=$('errPop');p.style.opacity=0;p.style.top='17%'}
+ if(!ER){if((erCool-=dt)>0||!erNew()){if(erCool<=0)erCool=3;erOff();return}}
+ if(!erOK(ER.g)||!erOK(ER.to)||(ER.st==='ask'&&S.chips>=ER_MAX)){erEnd();return}
+ const T=ER.st==='ask'?ER.g:ER.to,f=T.fig,sat=T.seat!==null&&T.seat!==undefined,hy=sat?1.75:2.35;
+ errMark.visible=true;errMark.position.set(f.position.x,hy+.12*Math.sin(performance.now()/250),f.position.z);
+ const d=Math.hypot(kay.position.x-f.position.x,kay.position.z-f.position.z),bub=$('errBub');
+ if(ER.st==='ask'){if(d>5)ER.no=false;
+  if(d<3.2&&!ER.no){if(bub.style.display!=='block'){$('errTxt').innerHTML=`Kay! Take this ${ER.item} to <b>${ER.to.name}</b>? I'll tip you <i>${fmt(ER.tip)}</i>.`;bub.style.display='block';if(bubG===T){bubG=null;$('npcBub').style.display='none'}}
+   V3.set(f.position.x,hy-.1,f.position.z);V3.project(cam);const hw=bub.offsetWidth/2+8;
+   bub.style.left=Math.max(hw,Math.min(innerWidth-hw,(V3.x+1)/2*innerWidth))+'px';bub.style.top=Math.max(bub.offsetHeight+70,Math.min(innerHeight*.6,(1-V3.y)/2*innerHeight))+'px'}
+  else bub.style.display='none'}
+ else if(d<(sat?2.7:2.2)){const tip=ER.tip;S.chips+=tip;save();showChips();erPop(tip);
+  bubG=ER.to;bubTime=3;bubCool=6;$('npcBub').textContent=pick(ER_THX)(ER.g.name.charAt(0)+ER.g.name.slice(1).toLowerCase(),ER.item);erEnd();return}
+ // edge arrow when the guest is off screen (behind the camera counts too)
+ const a=$('errArrow');V3.copy(errMark.position);V3.project(cam);let x=V3.x,y=V3.y;const back=V3.z>1;if(back){x=-x;y=-y}
+ const m=.86;if(!back&&Math.abs(x)<m&&Math.abs(y)<m){a.style.display='none';return}
+ let k=Math.max(Math.abs(x),Math.abs(y))/m;if(k<1e-3){x=0;y=-m;k=1}x/=k;y/=k;
+ a.style.display='block';a.style.transform=`translate(${(x+1)/2*innerWidth}px,${(1-y)/2*innerHeight}px) rotate(${Math.atan2(-y,x)}rad)`}
 
 table(-5,-15,'BACCARAT',true,['Police_Male_06','m']);// young man dealer (2026-12-04 user choice, docs/mockups/casino_bac_dealer3.png #3)
 table(5,-15,"HOLD'EM",true,['Female_Adult_07_dealer','f'],HOLD_A);// young woman, wine vest + white shirt (2026-12-06 user choice #9, docs/mockups/casino_holdem_dealer_all.jpg)
+// ---------- drink bar (2026-12-06 user choice A spot + C screen, docs/mockups/casino_bar.png) ----------
+const BAR_SPOT={name:'BAR',open:true,x:0,z:-17.2};
+{const bm=L(0x1d1430),top=L(0xc79a3a,{emissive:0x3a2600});
+ B(6.4,1.0,.7,bm,0,.5,-18.1);B(6.6,.08,.86,top,0,1.04,-18.1);
+ B(6.4,.04,.04,new THREE.MeshBasicMaterial({color:0xffc860}),0,.96,-17.74);// warm glow line under the top
+ B(6.6,2.0,.06,new THREE.MeshBasicMaterial({color:0x24123a}),0,2.0,-19.86);// back panel
+ for(const y of[1.45,2.05,2.65])B(6.2,.05,.3,goldM,0,y,-19.7);
+ const bc=[0x29d6ff,0xffd24a,0xff3d8b,0x7cff8a,0xa070ff,0xff8a3a];const bg=new THREE.CylinderGeometry(.06,.07,.3,8);
+ let i=0;for(const y of[1.45,2.05,2.65])for(let x=-2.9;x<=2.9;x+=.34){const h=.75+((i*7)%5)*.12;const m=new THREE.Mesh(bg,new THREE.MeshBasicMaterial({color:bc[(i*5)%6]}));m.scale.y=h;m.position.set(x,y+.025+.15*h,-19.7);scene.add(m);i++}
+ for(const x of[-1.2,0,1.2]){const s=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.08,12),L(0xd0102a));s.position.set(x,.55,BAR.z);scene.add(s);const p=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.55,6),goldM);p.position.set(x,.275,BAR.z);scene.add(p)}
+ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:texText('DRINK BAR','#29d6ff','56px Bungee',640,100,14),transparent:true}));sp.scale.set(2.8,.44,1);sp.position.set(0,3.0,-19.6);scene.add(sp)}
+// bartender MIA: the old Kay model with bartender colors (tools/casino/bartender.py), loaded when Kay walks toward the back
+let barMIA=null;function barMan(){if(barMIA)return;barMIA=figure('Female_Adult_01_bartender','f');barMIA.position.set(0,0,-19.05);barMIA.rotation.y=0;barMIA.play('idle',1)}
+// ---------- VIP room (2026-12-07 user choice: room B behind the back wall, talk + lucky companion,
+// tips $30-100, 40% share, no limit. Mockup docs/mockups/casino_vip.html). No touching: Kay sits apart.
+// Moved behind the left wall (2026-12-07 user choice, docs/mockups/casino_vip_left.html). Built in the old local frame
+// (lx across, lz from the door at Z0 inward) and turned 90°: VW maps local to world, VP/VB place objects.
+const VX=7,ZV=-33,VROT=Math.PI/2,VW=(lx,lz)=>({x:X0+(lz-Z0),z:VZC-lx}),SL={x:-3.5,z:ZV+1.3},TL={x:3.5,z:-28.6},SOFA=VW(SL.x,SL.z),VT=VW(TL.x,TL.z);
+const VP=(o,lx,y,lz,ry)=>{const p=VW(lx,lz);o.position.set(p.x,y,p.z);o.rotation.y=(ry||0)+VROT;return o};
+const VB=(w,h,d,m,lx,y,lz)=>{const p=VW(lx,lz);return B(d,h,w,m,p.x,y,p.z)};
+const vc=(lx,y,lz)=>{const p=VW(lx,lz);return[p.x,y,p.z]};
+{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.fillStyle='#1c0a16';g.fillRect(0,0,64,64);g.fillStyle='#c79a3a';for(const[x,y]of[[16,16],[48,48]]){g.beginPath();g.arc(x,y,2.5,0,7);g.fill()}g.strokeStyle='#3a1428';g.lineWidth=2;g.strokeRect(1,1,62,62);
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set((Z0-ZV)/2,VX);
+ const f=new THREE.Mesh(new THREE.PlaneGeometry(Z0-ZV,2*VX),new THREE.MeshLambertMaterial({map:t}));f.rotation.x=-Math.PI/2;f.position.set(X0-(Z0-ZV)/2,.001,VZC);scene.add(f)}
+{const vw=L(0x3a0c24),zc=(Z0+ZV)/2,dz=Z0-ZV;
+ VB(.2,H,dz,vw,-VX,H/2,zc);VB(.2,H,dz,vw,VX,H/2,zc);VB(2*VX,H,.2,vw,0,H/2,ZV);VB(2*VX,.2,dz,ceilM,0,H,zc);
+ for(const x of[-VX+.12,VX-.12])VB(.05,.08,dz,goldM,x,1.05,zc);VB(2*VX,.08,.05,goldM,0,1.05,ZV+.12);
+ for(const z of[-23,-29])VB(3,.05,1.2,lampM,0,H-.12,z);
+ const lt=new THREE.PointLight(0xffc880,1.1,20);VP(lt,0,5,-26);scene.add(lt);
+ const sg=new THREE.Mesh(new THREE.PlaneGeometry(8,1.33),new THREE.MeshBasicMaterial({map:texText('VIP LOUNGE','#ffd24a','64px Bungee',1024,170,22),transparent:true}));VP(sg,0,4.1,ZV+.15);scene.add(sg);
+ // gold door frame + VIP sign on the lobby side
+ for(const s of[-1,1])VB(.16,DH,.34,goldM,s*(DOOR+.06),DH/2,Z0);VB(2*DOOR+.44,.16,.34,goldM,0,DH+.08,Z0);
+ const vs=new THREE.Mesh(new THREE.PlaneGeometry(1.35,.45),new THREE.MeshBasicMaterial({map:texText('VIP','#ffd24a','72px Bungee',300,100,14),transparent:true}));VP(vs,0,2.92,Z0+.2);scene.add(vs);
+ // sofa + low table
+ const sm=L(0x7a1030),{x:sx,z:sz}=SL;
+ VB(3.2,.45,1,sm,sx,.225,sz);VB(3.2,.9,.25,sm,sx,.75,sz-.5);for(const s of[-1,1])VB(.25,.65,1,sm,sx+s*1.6,.33,sz);VB(3.3,.06,1.04,goldM,sx,.03,sz);
+ const ct=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.06,20),goldM);VP(ct,sx,.42,sz+1.5);scene.add(ct);
+ const cl=new THREE.Mesh(new THREE.CylinderGeometry(.06,.12,.4,8),L(0x2a1a0c));VP(cl,sx,.2,sz+1.5);scene.add(cl)}
+table(VT.x,VT.z,'VIP BLACKJACK',true,null,[0]);{const t=tables[tables.length-1];t.vip=true;t.r=VROT;t.g.rotation.y=VROT}
+let VIP=VIPS[Math.random()*VIPS.length|0],vipWasIn=false;const vipF=figure(VIP.file,VIP.sex);vipF.ready.then(()=>vipTint(vipF.model,VIP.skin));
+{const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:texText(VIP.name,'#ffd24a','44px Bungee',512,80,8),transparent:true,depthTest:false,fog:false}));sp.scale.set(1.5,.235,1);sp.position.y=1.72;sp.renderOrder=8;vipF.add(sp);vipF.tag=sp}
+const VGAP={sofa:.7,table:.55};// 2026-12-07 user choice: as close as possible
+// at the VIP table Kay rests a hand on Mr. Vance's shoulder (user choice; his hand on Kay was declined: public site)
+let VHAND='near';const VK={back:.25,turn:0};/* Kay half a step behind him, turned toward him */const _vh=new THREE.Vector3(),_vh2=new THREE.Vector3(),_vn=new THREE.Vector3(),_vp=new THREE.Vector3();
+function vipHand(){if(vipMode!=='comp'||!vipF.mixer){kay.hand=null;return}vipF.updateMatrixWorld(true);
+ const L=vipF.getObjectByName('Bip01_L_UpperArm'),Rr=vipF.getObjectByName('Bip01_R_UpperArm'),N=vipF.getObjectByName('Bip01_Neck');if(!L||!Rr||!N)return;
+ L.getWorldPosition(_vh);Rr.getWorldPosition(_vh2);N.getWorldPosition(_vn);
+ const kp=kay.position,near=_vh.distanceTo(kp)<_vh2.distanceTo(kp)?_vh:_vh2,far=near===_vh?_vh2:_vh;
+ _vp.set(kp.x-vipF.position.x,0,kp.z-vipF.position.z).normalize();// from him toward Kay
+ const back=new THREE.Vector3(Math.sin(vipF.rotation.y),0,Math.cos(vipF.rotation.y)).multiplyScalar(-1);// behind his back
+ let t;if(VHAND==='near')t=near.clone().add(new THREE.Vector3(0,.07,0));
+ else if(VHAND==='back')t=near.clone().lerp(_vn,.45).addScaledVector(back,.09).add(new THREE.Vector3(0,.05,0));
+ else t=far.clone().addScaledVector(back,.03).add(new THREE.Vector3(0,.07,0));
+ const fw=new THREE.Vector3(Math.sin(vipF.rotation.y),0,Math.cos(vipF.rotation.y)),rd=new THREE.Vector3(t.x-kay.position.x,0,t.z-kay.position.z).normalize();
+ kay.hand={s:'l',t,p:_vp.clone().add(new THREE.Vector3(0,-1,0)).normalize(),f:rd.multiplyScalar(1-KHAND.fwd).addScaledVector(fw,KHAND.fwd).normalize()}}// fingers over the shoulder toward his front// Kay's distance from Mr. Vance (sofa seat, standing at the table). No touching
+function vipToSofa(){VP(vipF,SL.x-.75,-.18,SL.z+.33,0);/* 2026-12-07: forward so the knees clear the seat front (they were cut off) */vipF.play('sit',1)}
+function vipToTable(){VP(vipF,TL.x,-.05,TL.z+3.1,Math.PI);vipF.play('sit',1)}
+vipToSofa();
+// VIP cast lives in vip.js (2026-12-07 user choice: 12 VIPs, one random per visit)
+const vipMeet=()=>((S.vipMeet||{})[VIP.id]||0),vipShort=v=>({vivian:'VIVIAN',rosa:'ROSA',tex:'TEX'})[v.id]||v.name.split(' ').pop();
+const vipRand=([a,b],u)=>Math.round((a+Math.random()*(b-a))/u)*u;
+function vipLabels(){$('vipName').textContent=VIP.name;$('vipWho').textContent=VIP.name}
+function vipNext(){VIP=pick(VIPS.filter(v=>v!==VIP));vipDeck=[];vipCool=0;vipNo=false;vipF.load(VIP.file,VIP.sex).then(()=>vipTint(vipF.model,VIP.skin));
+ const m=vipF.tag.material;m.map.dispose();m.map=texText(VIP.name,'#ffd24a','44px Bungee',512,80,8);m.needsUpdate=true;vipLabels()}
+let vipFresh=-1;
+function vipMeetUp(){S.vipMeet=S.vipMeet||{};const m=S.vipMeet[VIP.id]=(S.vipMeet[VIP.id]||0)+1;save();vipDeck=[];
+ const h=Math.min(m,4);$('vipHearts').textContent='♥'.repeat(h)+'♡'.repeat(4-h);
+ const n=$('vipNew');vipFresh=m===2?6:m===4?7:-1;
+ if(vipFresh>=0){n.textContent='♥ MEETING #'+m+' — NEW STORY UNLOCKED';n.style.display='block';setTimeout(()=>n.style.display='none',3500)}else n.style.display='none'}
+let vipMode=null,vipCool=0,vipNo=false,vipMood=0,vipDeck=[],vipHop=0,vipBusy=false;const vipUI=['lobbyTop','joy','joyZone','sit','hint','npcBub'];
+const vwait=ms=>new Promise(r=>setTimeout(r,ms));
+function vipShow(){erOff();$('vipAsk').style.display='none';bubG=null;near=null;vipUI.forEach(i=>$(i).style.visibility='hidden');$('vip').style.display='block';showChips()}
+function vipFade(f){const v=$('vipFade');v.style.opacity=1;setTimeout(()=>{f();v.style.opacity=0},320)}
+function vipSit(){if(vipMode)return;vipMode='talk';vipMeetUp();vipLabels();vipShow();kay.visible=true;VP(kay,SL.x-.75+VGAP.sofa,-.13,SL.z+.08,0);kay.play('sit',1);
+ vipMood=20;vipBar();$('vipMood').style.display='block';$('vipBox').style.display='block';$('vipTable').style.display='none';vipQ()}
+function vipBar(){$('vipBar').style.width=Math.max(0,Math.min(100,vipMood))+'%'}
+function vipBtns(list){const o=$('vipOpts');o.innerHTML='';list.forEach(([t,c,f],i)=>{const b=document.createElement('button');b.textContent=t;if(c)b.className=c;b.onclick=f;o.appendChild(b)})}
+function vipQ(){const m=vipMeet(),Q=VIP.q.concat(VIP.qF.slice(0,m>=4?2:m>=2?1:0));
+ if(!vipDeck.length){vipDeck=Q.map((q,i)=>i).sort(()=>Math.random()-.5);if(vipFresh>=0){vipDeck=vipDeck.filter(i=>i!==vipFresh);vipDeck.push(vipFresh);vipFresh=-1}}const q=Q[vipDeck.pop()];
+ $('vipLine').textContent='“'+q[0]+'”';const a=[['g',q[1]],['o',q[2]],['b',q[3]]].sort(()=>Math.random()-.5);vipBusy=false;
+ vipBtns(a.map(([k,t],i)=>[(i+1)+'. “'+t+'”','',()=>vipAns(k,a)]))}
+function vipAns(k,a){if(vipBusy||vipMode!=='talk')return;vipBusy=true;
+ [...$('vipOpts').children].forEach((b,i)=>{b.disabled=true;if(a[i][0]===k)b.className=k==='o'?'':k});
+ $('vipLine').textContent='“'+pick(VIP.r[k])+'”';vipMood+=VIP.mood[k==='g'?0:k==='o'?1:2];vipBar();
+ if(k==='g'){const tip=vipRand(VIP.tip,5);S.chips+=tip;save();showChips();erPop(tip)}
+ setTimeout(()=>{if(vipMode!=='talk')return;
+  if(vipMood>=100){const tip=VIP.fin;S.chips+=tip;save();showChips();erPop(tip);$('vipLine').textContent='“'+VIP.up+'”';
+   vipBtns([["LET'S GO",'gold',vipComp],['NOT NOW','gray',()=>vipEnd(15)]])}
+  else if(vipMood<=0){$('vipLine').textContent='“'+VIP.down+'”';vipBtns([]);setTimeout(()=>vipEnd(30),1600)}
+  else vipQ()},1500)}
+function vipEnd(cool){vipMode=null;kay.hand=null;vipCool=cool||0;vipNo=true;vipToSofa();$('vip').style.display='none';vipUI.forEach(i=>$(i).style.visibility='');
+ VP(kay,SL.x+.75,0,SL.z+1.7,Math.PI);kay.play('idle',1);yaw=kay.rotation.y;camSnap();viewUI();resize();last=performance.now()}
+function vipComp(){if(vipMode!=='talk')return;vipMode='comp';vipFade(()=>{vipToTable();VP(kay,TL.x+VGAP.table,0,TL.z+3.1+VK.back);{const ax=VT.x+(vipF.position.x-VT.x)*VK.turn,az=VT.z+(vipF.position.z-VT.z)*VK.turn;kay.rotation.y=Math.atan2(ax-kay.position.x,az-kay.position.z)}kay.play('idle',1);
+ $('vipMood').style.display='none';$('vipBox').style.display='none';$('vipTable').style.display='block';vipRounds()})}
+function vipCards(id,h,hole){const el=$(id);el.innerHTML='';h.forEach((c,i)=>el.appendChild(cardEl(c,hole&&i===1)))}
+async function vipRounds(){
+ for(let n=1;n<=5;n++){if(vipMode!=='comp')return;if(shoe.length<60)newShoe();
+  const bet=vipRand(VIP.bet,10);$('vipInfo').textContent='HAND '+n+'/5 · BET '+fmt(bet);$('vipRes').textContent='';
+  const p=[draw(),draw()],d=[draw(),draw()];vipCards('vipP',p);vipCards('vipD',d,true);await vwait(1000);
+  if(!isBJ(p)&&!isBJ(d))while(total(p)<12||(total(p)<17&&cv(d[0])>=7)){if(vipMode!=='comp')return;p.push(draw());vipCards('vipP',p);await vwait(750)}
+  vipCards('vipD',d);await vwait(650);
+  if(total(p)<=21&&!isBJ(p))while(total(d)<17){if(vipMode!=='comp')return;d.push(draw());vipCards('vipD',d);await vwait(650)}
+  if(vipMode!=='comp')return;
+  const pt=total(p),dt=total(d);let w;
+  if(isBJ(p)&&!isBJ(d))w=bet*1.5;else if(pt>21)w=-bet;else if(isBJ(d)&&!isBJ(p))w=-bet;else if(dt>21||pt>dt)w=bet;else if(pt<dt)w=-bet;else w=0;
+  if(w>0){const sh=Math.max(5,Math.round(w*VIP.comp/5)*5);S.chips+=sh;save();showChips();erPop(sh);vipHop=.5;const hf=$('vipHF');hf.style.transform='translate(-50%,-50%) scale(1)';setTimeout(()=>hf.style.transform='',900);
+   $('vipRes').innerHTML=(isBJ(p)?'BLACKJACK! ':'')+vipShort(VIP)+' WINS '+fmt(w)+' · YOUR SHARE <b>+'+fmt(sh)+'</b><br>“'+pick(VIP.win)+'”'}
+  else if(w<0)$('vipRes').innerHTML=vipShort(VIP)+' LOSES '+fmt(-w)+'<br>“'+pick(VIP.lose)+'”';else $('vipRes').innerHTML='PUSH';
+  await vwait(2400)}
+ if(vipMode!=='comp')return;$('vipInfo').textContent='';$('vipRes').innerHTML='“'+VIP.bye+'”';await vwait(1900);
+ if(vipMode==='comp')vipFade(()=>vipEnd(20))}
+$('vipLeave').onclick=()=>{if(vipMode)vipFade(()=>vipEnd(vipMode==='comp'?20:5))};
+$('vipYes').onclick=vipSit;$('vipNo').onclick=()=>{vipNo=true;$('vipAsk').style.display='none'};
+addEventListener('keydown',e=>{const k=e.code;
+ if(vipMode==='talk'&&/^Digit[123]$/.test(k)){const b=$('vipOpts').children[+k.slice(5)-1];if(b&&!b.disabled)b.click()}
+ if(vipMode&&k==='Escape')$('vipLeave').click();
+ if(!vipMode&&!tableOpen&&$('vipAsk').style.display==='block'){if(k==='KeyY')vipSit();else if(k==='KeyN')$('vipNo').click()}});
+function stepVipLobby(dt){if(kay.position.x<X0)vipWasIn=true;else if(vipWasIn&&kay.position.x>X0+2){vipWasIn=false;vipNext()}
+ vipCool-=dt;const ask=$('vipAsk'),d=Math.hypot(kay.position.x-vipF.position.x,kay.position.z-vipF.position.z);if(d>4.5)vipNo=false;
+ if(d<3&&vipCool<=0&&!vipNo){if(ask.style.display!=='block'){$('vipAskTxt').textContent=pick(vipMeet()>=2?VIP.hiF.concat(VIP.hi):VIP.hi);ask.style.display='block'}
+  V3.set(vipF.position.x,1.7,vipF.position.z);V3.project(cam);const hw=ask.offsetWidth/2+8;
+  ask.style.left=Math.max(hw,Math.min(innerWidth-hw,(V3.x+1)/2*innerWidth))+'px';ask.style.top=Math.max(ask.offsetHeight+70,Math.min(innerHeight*.6,(1-V3.y)/2*innerHeight))+'px'}
+ else ask.style.display='none'}
+function stepVip(dt){vipHand();FIGS.forEach(f=>{if(f.mixer&&f.visible)f.mixer.update(dt)});stepGuests(dt);erOff();
+ if(vipHop>0){vipHop-=dt;kay.position.y=Math.max(0,Math.sin((.5-vipHop)/.5*Math.PI))*.18}else if(vipMode==='comp')kay.position.y=0;
+ const port=innerWidth<innerHeight;
+ if(vipMode==='talk'){cam.position.set(...vc(SL.x+.1,2.2,SL.z+(port?4.6:3.6)));cam.lookAt(...vc(SL.x,.8,SL.z+.2))}
+ else{cam.position.set(...vc(TL.x+.4,port?5.4:4.4,TL.z+(port?7.6:6.4)));cam.lookAt(...vc(TL.x,.4,TL.z+(port?2.2:1.8)))}}
+
 // colors above were picked by eye in sRGB: convert once so the room looks the same with sRGB output
 {const seen=new Set();scene.traverse(n=>{const ms=n.material?[].concat(n.material):[];ms.forEach(m=>{if(seen.has(m))return;seen.add(m);
  if(m.color)m.color.convertSRGBToLinear();if(m.emissive)m.emissive.convertSRGBToLinear();if(m.map)m.map.encoding=THREE.sRGBEncoding})});
@@ -470,15 +718,23 @@ $('joyZone').addEventListener('pointermove',e=>{if(e.pointerId===jid)joyMove(e)}
 const joyEnd=e=>{if(e.pointerId!==jid)return;jid=null;jx=jz=0;knob.style.transform='';joy.style.left=joy.style.top=joy.style.bottom=''};
 $('joyZone').addEventListener('pointerup',joyEnd);$('joyZone').addEventListener('pointercancel',joyEnd);
 
-let near=null,walkT=0,last=performance.now(),paused=false;
+let ctrlV=0,near=null,walkT=0,last=performance.now(),paused=false;
 function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?68:55;cam.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
-const camPos=new THREE.Vector3(0,3.4,Z1-.4);
+const camPos=new THREE.Vector3(0,3.4,Z1-.4),camLook=new THREE.Vector3(0,1.2,Z1-4.4);
+// third person: lobby camera looks toward the back wall (-z); in the VIP room it looks into the room (-x)
+// near the VIP door (lobby side) it swings left so the door is on screen
+const doorW=p=>Math.max(0,Math.min(1,(5-Math.hypot(p.x-X0,p.z-VZC))/2.5));
+function camTgt(){const p=kay.position;if(p.x<X0)return new THREE.Vector3(Math.min(X0-.6,p.x+5.6),3.4,VZC+(p.z-VZC)*.85);
+ const w=doorW(p);return new THREE.Vector3(p.x*.85+(p.x+3.5-p.x*.85)*w,3.4,Math.min(Z1-.4,p.z+5.6-1.1*w))}
+function camAim(){const p=kay.position;if(p.x<X0)return new THREE.Vector3(p.x-4,1.2,VZC+(p.z-VZC)*.9);
+ const w=doorW(p);return new THREE.Vector3(p.x*.9+(p.x-4-p.x*.9)*w,1.2,p.z-4+1.5*w)}
+function camSnap(){camPos.copy(camTgt());camLook.copy(camAim())}
 // ---------- view: first person (Kay's eyes) or third person (default), top-right button ----------
 let FP=localStorage.getItem('ca-casino-view')==='fp',yaw=Math.PI;// default third person; first person by the button (2026-12-06 user choice)
 function viewUI(){document.querySelectorAll('.vbtn').forEach(b=>b.textContent=FP?'👁 1P':'👁 3P');kay.visible=!FP;document.body.classList.toggle('fp',FP)}
 function setView(fp){FP=fp;try{localStorage.setItem('ca-casino-view',FP?'fp':'tp')}catch(e){}
- if(FP)yaw=kay.rotation.y;else camPos.set(kay.position.x*.85,3.4,kay.position.z+5.6);viewUI()}
+ if(FP)yaw=kay.rotation.y;else camSnap();viewUI()}
 document.querySelectorAll('.vbtn').forEach(b=>b.onclick=e=>{e.stopPropagation();setView(!FP)});
 addEventListener('keydown',e=>{if(e.code==='KeyV')setView(!FP)});
 // drag anywhere outside the joystick to look around (first person, walking)
@@ -486,8 +742,13 @@ addEventListener('keydown',e=>{if(e.code==='KeyV')setView(!FP)});
  c.addEventListener('pointerdown',e=>{if(lid===null){lid=e.pointerId;lx=e.clientX}});
  c.addEventListener('pointermove',e=>{if(e.pointerId!==lid)return;if(FP&&!tableOpen)yaw-=(e.clientX-lx)*.006;lx=e.clientX});
  const up=e=>{if(e.pointerId===lid)lid=null};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up)}
-function moveKay(nx,nz){nx=Math.max(X0+1.6,Math.min(X1-1.6,nx));nz=Math.max(Z0+.8,Math.min(2.5,nz));
- for(const t of tables){const dx=nx-t.x,dz=nz-t.z,d=Math.hypot(dx,dz),r=dz<0?1.1:3.5;if(d<r){nx=t.x+dx/d*r;nz=t.z+dz/d*r}}
+function moveKay(nx,nz){const DW=DOOR-.35,inDoor=Math.abs(kay.position.z-VZC)<=DW+1e-6,cl=v=>Math.max(VZC-DW,Math.min(VZC+DW,v));
+ const nearDoor=Math.abs(nx-X0)<1.6&&Math.abs(nz-VZC)<DW+.8&&(nx-kay.position.x)*(X0-kay.position.x)>0;if(nearDoor)nz+=(cl(nz)-nz)*.25;// funnel into the doorway
+ if(kay.position.x<X0){nz=Math.max(VZC-VX+.6,Math.min(VZC+VX-.6,nz));nx=Math.max(X0-(Z0-ZV)+.6,nx);if(nx>X0-.5){if(inDoor)nz=cl(nz);else nx=X0-.5}
+  if(nx<SOFA.x+.8&&Math.abs(nz-SOFA.z)<2)nx=SOFA.x+.8}// VIP room (behind the left wall)
+ else{nx=Math.min(X1-1.6,nx);nz=Math.max(Z0+.8,Math.min(2.5,nz));if(nx<X0+1.6){if(inDoor)nz=cl(nz);else nx=X0+1.6}}
+ for(const t of tables){const dx=nx-t.x,dz=nz-t.z,d=Math.hypot(dx,dz),r=tBack(t,dx,dz)?1.1:3.5;if(d<r){nx=t.x+dx/d*r;nz=t.z+dz/d*r}}
+ if(Math.abs(nx)<3.5&&nz<-16.6)nz=-16.6;// bar counter and stools
  kay.position.x=nx;kay.position.z=nz}
 function stepFP(dt){
  let mx=jx,mz=jz;if(keys.KeyA||keys.ArrowLeft)mx-=1;if(keys.KeyD||keys.ArrowRight)mx+=1;if(keys.KeyW||keys.ArrowUp)mz-=1;if(keys.KeyS||keys.ArrowDown)mz+=1;
@@ -502,28 +763,31 @@ function step(dt){
  if(FP){stepFP(dt);stepLobby(dt);return}
  let mx=jx,mz=jz;if(keys.KeyA||keys.ArrowLeft)mx-=1;if(keys.KeyD||keys.ArrowRight)mx+=1;if(keys.KeyW||keys.ArrowUp)mz-=1;if(keys.KeyS||keys.ArrowDown)mz+=1;
  const m=Math.min(1,Math.hypot(mx,mz));
- if(m>.08){const sp=2.3*m*dt,a=Math.atan2(mx,mz);let nx=kay.position.x+Math.sin(a)*sp,nz=kay.position.z+Math.cos(a)*sp;
+ // stick frame follows the camera, but only switches once the stick is let go (holding left through the door keeps going)
+ if(m<=.08)ctrlV=Math.atan2(camPos.x-camLook.x,camPos.z-camLook.z);// camera yaw: 0 lobby, PI/2 VIP room
+ if(m>.08){const sp=2.3*m*dt,c=Math.cos(ctrlV),s=Math.sin(ctrlV),a=Math.atan2(mx*c+mz*s,mz*c-mx*s);let nx=kay.position.x+Math.sin(a)*sp,nz=kay.position.z+Math.cos(a)*sp;
   moveKay(nx,nz);
   let dr=a-kay.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));kay.rotation.y+=dr*Math.min(1,dt*10);
   walkT+=dt*9*m}else walkT*=.8;
  if(m>.08)kay.play('walk',.5+1.25*m);else kay.play('idle',1);
  FIGS.forEach(f=>{if(f.mixer&&f.visible)f.mixer.update(dt)});
  // camera behind (fixed direction toward the back wall)
- const tgt=new THREE.Vector3(kay.position.x*.85,3.4,Math.min(Z1-.4,kay.position.z+5.6));camPos.lerp(tgt,Math.min(1,dt*4));cam.position.copy(camPos);
- cam.lookAt(kay.position.x*.9,1.2,kay.position.z-4);
+ const ck=Math.min(1,dt*4);camPos.lerp(camTgt(),ck);cam.position.copy(camPos);camLook.lerp(camAim(),ck);cam.lookAt(camLook);
  stepLobby(dt)}
 function stepLobby(dt){if(FP)FIGS.forEach(f=>{if(f.mixer&&f.visible)f.mixer.update(dt)});
  // near table?
- stepGuests(dt);stepTalk(dt);
- near=null;for(const t of tables){const d=Math.hypot(kay.position.x-t.x,kay.position.z-t.z);if(d<4.3&&kay.position.z>t.z)near=t}
+ stepGuests(dt);stepTalk(dt);stepErrand(dt);stepVipLobby(dt);
+ near=null;for(const t of tables){if(t.vip)continue;const d=Math.hypot(kay.position.x-t.x,kay.position.z-t.z);if(d<4.3&&kay.position.z>t.z)near=t}
+ if(Math.abs(kay.position.x-BAR.x)<3&&kay.position.z<BAR.z+3&&kay.position.z>BAR.z-1)near=BAR_SPOT;if(kay.position.z<-8)barMan();
  $('sit').style.display=near&&near.open?'flex':'none';
- const h=$('hint');if(near){const n=(near.name==='BACCARAT'?bseats:near.name==="HOLD'EM"?hseats:seats).filter(Boolean).length;h.textContent=near.open?(near.name+' · '+(n?n+(n>1?' PLAYERS':' PLAYER'):'EMPTY TABLE')+' · TAP SIT'):'COMING SOON';h.style.opacity=1}else h.style.opacity=0;
+ const h=$('hint');if(near){const n=(near.name==='BACCARAT'?bseats:near.name==="HOLD'EM"?hseats:seats).filter(Boolean).length;h.textContent=near===BAR_SPOT?('DRINK BAR · '+(barSeats.filter(Boolean).length?barSeats.filter(Boolean).length+' AT THE BAR':'MIA IS FREE')+' · TAP SIT'):near.open?(near.name+' · '+(n?n+(n>1?' PLAYERS':' PLAYER'):'EMPTY TABLE')+' · TAP SIT'):'COMING SOON';h.style.opacity=1}else h.style.opacity=0;
  const tt=performance.now()/1000;slots.forEach((s,i)=>s.color.setHSL(((i*.13+tt*.05)%1),.9,.55+.1*Math.sin(tt*3+i)).convertSRGBToLinear());
 }
 // seated at the table: camera above and behind Kay, whole table in view (option B, 2026-12-04)
 let CUR={kind:'bj',T:BJ_TABLE,ov:'table',seat:'seat',bub:['gbubL','gbubR']};
-function stepTable(dt){FIGS.forEach(f=>{if(f.mixer&&f.visible)f.mixer.update(dt)});stepGuests(dt);
+function stepTable(dt){erOff();FIGS.forEach(f=>{if(f.mixer&&f.visible)f.mixer.update(dt)});stepGuests(dt);
  const k=innerWidth>innerHeight?.72:1,T=CUR.T;// wide screens: closer so the seats spread out
+ if(CUR.kind==='bar'){if(FP){cam.position.set(0,1.32,-17.05);cam.lookAt(0,1.45,-19.6)}else{cam.position.set(0,1.3+1.8*k,-12.9-1.2*(1-k));cam.lookAt(0,.95,-19.6)}cam.updateMatrixWorld();return}
  if(CUR.kind==='hold'){const a=HOLD_A[KSEAT];// tags sit in a fixed row at the top, nothing to project
   if(FP){cam.position.set(T.x+Math.sin(a)*2.95,1.3,T.z+Math.cos(a)*2.95);cam.lookAt(T.x,.5,T.z-.3)}
   else{cam.position.set(T.x+.5,.2+5.2*k,T.z+2.6+4.8*k);cam.lookAt(T.x+.2,.2,T.z+1.6-(1-k)*1.6)}cam.updateMatrixWorld();return}
@@ -540,7 +804,7 @@ function stepTable(dt){FIGS.forEach(f=>{if(f.mixer&&f.visible)f.mixer.update(dt)
   el.style.left=Math.max(4-ox,Math.min(W+ox-116,x-56))+'px';el.style.right='auto';el.style.top=(y+14)+'px';
   bb.style.top=(hy-30)+'px';if(i)bb.style.right=Math.max(8-ox,W-x-70)+'px';else bb.style.left=Math.max(8-ox,x-70)+'px'}}
 viewUI();
-function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;if(paused||document.hidden)return;if(tableOpen)stepTable(dt);else step(dt);R.render(scene,cam)}
+function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;if(paused||document.hidden)return;if(vipMode)stepVip(dt);else if(tableOpen)stepTable(dt);else step(dt);R.render(scene,cam)}
 requestAnimationFrame(loop);
 
 $('menuBtn').onclick=()=>{paused=true;$('menu').style.display='flex'};
@@ -562,19 +826,20 @@ document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidd
   if(f&&!document.fullscreenElement){try{const r=f.call(d,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{})}catch(e){}}
   soundStart();t.classList.add('out');setTimeout(()=>{t.style.display='none';dispatchEvent(new Event('resize'))},550)};
  $('ttlGo').onclick=go;
- // door button (top right) and menu EXIT: back to the entrance; full screen and sound stay as they are (2026-12-06 user choice)
- const toTitle=e=>{e.stopPropagation();if(tableOpen)return;paused=false;$('menu').style.display='none';$('ttlChips').textContent='◉ '+fmt(S.chips);t.style.display='';void t.offsetWidth;t.classList.remove('out');open=true;fit()};
+ // door button (top right) and menu EXIT: back to the entrance and leave full screen (2026-12-07 user request; ENTER goes full screen again), sound stays
+ const toTitle=e=>{e.stopPropagation();if(tableOpen)return;const xf=document.exitFullscreen||document.webkitExitFullscreen;if(xf&&(document.fullscreenElement||document.webkitFullscreenElement)){try{const r=xf.call(document);if(r&&r.catch)r.catch(()=>{})}catch(_){}}paused=false;$('menu').style.display='none';$('ttlChips').textContent='◉ '+fmt(S.chips);t.style.display='';void t.offsetWidth;t.classList.remove('out');open=true;fit()};
  $('exitBtn').onclick=toTitle;$('menuExit').onclick=toTitle;/* door icon top right + EXIT in the ☰ menu (2026-12-06 user choice A+C) */
  addEventListener('keydown',e=>{if(open&&(e.code==='Enter'||e.code==='Space')){e.preventDefault();e.stopImmediatePropagation();go()}},true)})();
-const sitDown=()=>{if(!near||!near.open)return;if(near.name==='BACCARAT')openBac();else if(near.name==="HOLD'EM")openHold();else openTable()};
+const sitDown=()=>{if(!near||!near.open)return;if(near===BAR_SPOT)openBar();else if(near.name==='BACCARAT')openBac();else if(near.name==="HOLD'EM")openHold();else openTable()};
 $('sit').onclick=sitDown;
 addEventListener('keydown',e=>{if(e.code==='Enter'&&!tableOpen&&near&&near.open)sitDown()});
 
 // ---------- out of chips ----------
 function checkBroke(){if(S.chips>=MIN_BET)return false;
- const can=S.refill!==today();$('brokeMsg').textContent=can?'Kay checks her pockets. The casino gives out free chips once a day.':'No more free chips today. Come back tomorrow for another $1,000.';
+ const can=S.refill!==today();$('brokeMsg').textContent=can?'Kay checks her pockets. The casino gives out free chips once a day.':'No more free chips today. The guests might tip you for a hand, though.';
  $('refill').style.display=can?'inline-block':'none';$('broke').style.display='flex';return true}
 $('refill').onclick=()=>{S.chips+=START;S.refill=today();save();showChips();$('broke').style.display='none';renderBet();renderBac();hRender()};
+$('errands').onclick=()=>{$('brokeClose').onclick();if(!ER)erNew();if(ER)ER.no=false};
 $('brokeClose').onclick=()=>{$('broke').style.display='none';if(S.chips<MIN_BET&&tableOpen){if(CUR.kind==='bac')closeBac();else if(CUR.kind==='hold')closeHold();else closeTable()}}
 
 // ---------- blackjack ----------
@@ -656,7 +921,7 @@ function openTable(){CUR={kind:'bj',T:BJ_TABLE,ov:'table',seat:'seat',bub:['gbub
  bet=Math.min(lastBet,S.chips);if(bet<MIN_BET)bet=0;setStage('bet');renderBet();checkBroke()}
 function closeTable(){tableOpen=false;$('table').style.display='none';
  ['lobbyTop','joy','joyZone','sit','hint','npcBub'].forEach(i=>$(i).style.visibility='');last=performance.now();
- kay.position.set(BJ_TABLE.x,0,BJ_TABLE.z+3.6);kay.play('idle',1);yaw=Math.PI;camPos.set(kay.position.x*.85,3.4,kay.position.z+5.6);resize()}
+ kay.position.set(BJ_TABLE.x,0,BJ_TABLE.z+3.6);kay.play('idle',1);yaw=Math.PI;camSnap();resize()}
 $('leave').onclick=()=>{if(st==='bet'||st==='done')closeTable()};
 document.querySelectorAll('#chipRow .chip').forEach(c=>c.onclick=()=>{const v=+c.dataset.v;if(st!=='bet'||bet+v>S.chips)return;bet+=v;renderBet()});
 $('clear').onclick=()=>{bet=0;renderBet()};
@@ -719,11 +984,11 @@ function settle(){
 function shuffleSeats(){
  for(let i=0;i<2;i++){const g=seats[i];
   if(g&&Math.random()<.15){gsay(i,pick(GL.leave));seats[i]=null;startRoam(g)}
-  else if(!g&&Math.random()<.3){const c=roam[Math.random()*roam.length|0];if(c){roam.splice(roam.indexOf(c),1);seatGuest(i,c);gsay(i,pick(GL.join))}}}}
+  else if(!g&&Math.random()<.3){const c=pickRoam();if(c){roam.splice(roam.indexOf(c),1);seatGuest(i,c);gsay(i,pick(GL.join))}}}}
 $('next').onclick=()=>{if(st!=='done')return;P=[];D=[];hole=true;renderHands();$('result').style.display='none';
  shuffleSeats();resetSeats();
  bet=lastBet<=S.chips?lastBet:0;setStage('bet');renderBet();checkBroke()};
-function tableKey(e){const k=e.code;if(CUR.kind==='bac'){bacKey(e);return}if(CUR.kind==='hold'){holdKey(e);return}
+function tableKey(e){const k=e.code;if(CUR.kind==='bar'){barKey(e);return}if(CUR.kind==='bac'){bacKey(e);return}if(CUR.kind==='hold'){holdKey(e);return}
  if(st==='play'){if(k==='KeyH')$('hit').click();if(k==='KeyS')$('stand').click();if(k==='KeyD')$('dbl').click()}
  else if(st==='bet'&&k==='Enter')$('deal').click();else if(st==='done'&&k==='Enter')$('next').click();
  if(k==='Escape')$('leave').click()}
@@ -784,7 +1049,7 @@ function openBac(){CUR={kind:'bac',T:BAC_TABLE,ov:'bac',seat:'bseat',bub:['bgbub
  bStage('bet');renderBac();renderRoad();checkBroke()}
 function closeBac(){tableOpen=false;$('bac').style.display='none';bacPillar(true);
  ['lobbyTop','joy','joyZone','sit','hint','npcBub'].forEach(i=>$(i).style.visibility='');last=performance.now();
- kay.position.set(BAC_TABLE.x,0,BAC_TABLE.z+3.6);kay.play('idle',1);yaw=Math.PI;camPos.set(kay.position.x*.85,3.4,kay.position.z+5.6);resize()}
+ kay.position.set(BAC_TABLE.x,0,BAC_TABLE.z+3.6);kay.play('idle',1);yaw=Math.PI;camSnap();resize()}
 $('bLeave').onclick=()=>{if(bst==='bet'||bst==='done')closeBac()};
 document.querySelectorAll('#bChipRow .chip').forEach(c=>c.onclick=()=>{bChip=+c.dataset.v;renderBac()});
 document.querySelectorAll('.bx').forEach(x=>x.onclick=()=>{if(bst!=='bet')return;const k=x.dataset.k;if(bSum(bBets)+bChip>S.chips)return;bBets[k]+=bChip;renderBac()});
@@ -820,7 +1085,7 @@ function bSettle(H){const w=H.win;ROAD.push(w);renderRoad();
  renderBSeats();bStage('done')}
 function bShuffleSeats(){for(let i=0;i<2;i++){const g=bseats[i];
  if(g&&Math.random()<.15){bgsay(i,pick(GLB.leave));bseats[i]=null;startRoam(g)}
- else if(!g&&Math.random()<.3){const c=roam[Math.random()*roam.length|0];if(c){roam.splice(roam.indexOf(c),1);seatBac(i,c);bgsay(i,pick(GLB.join))}}}}
+ else if(!g&&Math.random()<.3){const c=pickRoam();if(c){roam.splice(roam.indexOf(c),1);seatBac(i,c);bgsay(i,pick(GLB.join))}}}}
 $('bNext').onclick=()=>{if(bst!=='done')return;bShuffleSeats();bResetSeats();
  bBets=bLast&&bSum(bLast)<=S.chips?Object.assign({},bLast):{p:0,t:0,b:0};bStage('bet');renderBac();checkBroke()};
 function bacKey(e){const k=e.code;
@@ -989,7 +1254,7 @@ function hFill(){const f=hFirst;hFirst=false;for(const i of[0,1,3]){const g=hsea
   if(g&&(g.hstack<BB||!f&&Math.random()<.12)){hgsay(i,pick(g.hstack<BB?GLH.bust:GLH.leave));hseats[i]=null;g.hstack=0;g.hs='';startRoam(g)}
   else if(!g&&Math.random()<.3)hJoin(i)}
  if(!hseats.some(Boolean))hJoin([0,1,3][Math.random()*3|0]);hRenderTags()}
-function hJoin(i){const c=roam[Math.random()*roam.length|0];if(!c)return;roam.splice(roam.indexOf(c),1);c.hs='';c.hc='';seatHold(i,c);hgsay(i,pick(GLH.join))}
+function hJoin(i){const c=pickRoam();if(!c)return;roam.splice(roam.indexOf(c),1);c.hs='';c.hc='';seatHold(i,c);hgsay(i,pick(GLH.join))}
 function openHold(){CUR={kind:'hold',T:HOLD_TABLE,ov:'hold'};tableOpen=true;
  roam.forEach(g=>{if(g.mode!=='slot')g.to=pickWP(g)});const a=HOLD_A[KSEAT];
  kay.position.set(HOLD_TABLE.x+Math.sin(a)*3.1,-.05,HOLD_TABLE.z+Math.cos(a)*3.1);kay.rotation.y=a+Math.PI;kay.play('sit',1);
@@ -1000,7 +1265,7 @@ function openHold(){CUR={kind:'hold',T:HOLD_TABLE,ov:'hold'};tableOpen=true;
  hFirst=true;hseats.forEach(g=>{if(g){g.hs='';g.hc=''}});HP=[];hBoard=[];hPot=0;hStreet='';hShow=false;hst='done';$('hResult').style.display='none';hRender();checkBroke()}
 function closeHold(){tableOpen=false;$('hold').style.display='none';holdPillar(true);
  ['lobbyTop','joy','joyZone','sit','hint','npcBub'].forEach(i=>$(i).style.visibility='');last=performance.now();
- kay.position.set(HOLD_TABLE.x,0,HOLD_TABLE.z+3.6);kay.rotation.y=Math.PI;kay.play('idle',1);yaw=Math.PI;camPos.set(kay.position.x*.85,3.4,kay.position.z+5.6);resize()}
+ kay.position.set(HOLD_TABLE.x,0,HOLD_TABLE.z+3.6);kay.rotation.y=Math.PI;kay.play('idle',1);yaw=Math.PI;camSnap();resize()}
 $('hLeave').onclick=()=>{if(hst==='done')closeHold()};
 $('hDeal').onclick=()=>hPlay();
 $('hFold').onclick=()=>{if(hst!=='kay'||$('hFold').disabled)return;const r=hKayRes;hKayRes=null;r(['fold'])};
@@ -1011,6 +1276,68 @@ function holdKey(e){const k=e.code;
  if(hst==='kay'){if(k==='KeyF')$('hFold').click();if(k==='KeyC')$('hCall').click();if(k==='KeyR')$('hRaise').click();const m={Digit1:'min',Digit2:'half',Digit3:'pot',Digit4:'all'}[k];if(m){hSize=m;hRender()}}
  else if(hst==='done'&&k==='Enter')$('hDeal').click();
  if(k==='Escape')$('hLeave').click()}
+
+// ---------- drink bar: talk first, drink menu on a button; 0-2 guests come and go ----------
+const DRINKS=[
+ {id:'mule',n:'Neon Mule',i:'🍸',p:25,c:0x7cff8a,a:1,s:"One Neon Mule. It glows in the dark.",k:"Tastes like the city at 2 a.m."},
+ {id:'lucky',n:'Lucky 7',i:'🍹',p:30,c:0xff3d8b,a:1,s:"Lucky 7. Seven things in it, zero guarantees.",k:"If this doesn't work, nothing will."},
+ {id:'roller',n:'High Roller',i:'🥃',p:50,c:0xd08a2a,a:1,s:"High Roller, neat. For the big spenders.",k:"Smooth. Like losing slowly."},
+ {id:'cola',n:'Cherry Cola',i:'🥤',p:10,c:0x8a1a2a,s:"Cherry Cola, extra ice.",k:"Sugar. Exactly what I needed."},
+ {id:'esp',n:'Espresso',i:'☕',p:10,c:0x3a2010,s:"Espresso. You'll need it.",k:"Okay. Now I'm awake."},
+ {id:'water',n:'Sparkling',i:'💧',p:5,c:0x9adfff,s:"Sparkling water. Smart choice.",k:"Hydrated and still lucky."}];
+const BAR_HI=["What'll it be, Kay?","Back again?","Rough night at the tables?","Kay! The usual?","Sit anywhere. Well, sit there."];
+const TOPICS=[
+ ["Any tips for blackjack?","Never take insurance. And never trust a dealer who smiles."],
+ ["Busy night?","Busy enough. The slots are louder than the band."],
+ ["Who's winning big tonight?","Some guy at hold'em. He tips in pennies."],
+ ["What's good here?","The Neon Mule. Ginger, lime and one bad decision."],
+ ["Do you ever play?","Once. Lost my car. Now I mix drinks."],
+ ["How long have you worked here?","Six years. The carpet is older than me."],
+ ["Seen any cheaters?","One. Security walked him out the back. Nobody asked twice."],
+ ["Is the baccarat dealer single?","Ha. Ask him yourself, Kay."],
+ ["Why is it always night in here?","No clocks, no windows. Time is bad for business."],
+ ["Long night. Make it strong.","Strong it is. And the water's on the house."],
+ ["Know the city well?","Every street. Drive north and the lights never stop."],
+ ["Who plays the music?","A guy named Sal. He knows three songs. You've heard all three."]];
+const BARG=["Another one, Mia.","This place never closes.","I came for one drink. Three hours ago.","Mia makes the best Mule in town.","Don't tell my wife I'm here.","Cheers, Kay.","The slots took my rent. Worth it."];
+const BAR_EXTRA={mia:["Coming up.","Not driving after this, right?","Tab's closed, Kay. Win something first."],kay:["Taking a cab. Promise."],guest:["Mind if I sit?"]};
+const MIA_V='af_nova';// MIA's voice (2026-12-06 user choice #7), lines made by tools/voice/casino_bar.py
+let barTop=[],barT=null,barKT=null,barGT=null,barGlass=null,barBusy=false;
+function barSay(t){$('barSayT').textContent=t;$('barSay').style.opacity=1;hVoice(MIA_V,t)}
+function barKay(t,d){clearTimeout(barKT);barKT=setTimeout(()=>{const b=$('barK');b.textContent='Kay: "'+t+'"';b.style.opacity=1;hVoice('af_bella',t);barKT=setTimeout(()=>b.style.opacity=0,2800)},d||0)}
+function barGuest(){const gs=[0,1].filter(i=>barSeats[i]);if(!gs.length)return;const i=pick(gs),g=barSeats[i];barGSay(i,g,pick(BARG))}
+function barGSay(i,g,t){const el=$('barG');hVoice(g.v,t);
+ el.innerHTML='<b>'+g.name+'</b>'+t;el.style.left=i?'auto':'8px';el.style.right=i?'8px':'auto';el.style.opacity=1;clearTimeout(barGT);barGT=setTimeout(()=>el.style.opacity=0,2600)}
+function barTalkUI(){$('barTalk').innerHTML='';barTop.forEach((t,j)=>{const b=document.createElement('button');b.textContent='"'+t[0]+'"';b.onclick=()=>barAsk(j);$('barTalk').appendChild(b)})}
+function barMenuUI(){$('barMenu').innerHTML='';DRINKS.forEach((d,j)=>{const b=document.createElement('button');b.className=S.chips<d.p?'no':'';b.innerHTML='<i>'+d.i+'</i>'+d.n+'<span>$'+d.p+'</span>';b.onclick=()=>barOrder(j);$('barMenu').appendChild(b)})}
+function barMode(menu){$('bar').classList.toggle('menu',menu);$('barTtl').textContent=menu?'DRINK MENU':'TALK';$('barSwap').textContent=menu?'💬 BACK TO TALK':'🍸 DRINK MENU';if(menu)barMenuUI()}
+function barPickTopics(){const pool=TOPICS.filter(t=>!barTop.includes(t)).sort(()=>Math.random()-.5);while(barTop.length<3)barTop.push(pool.pop())}
+function barAsk(j){if(barBusy)return;const t=barTop[j];barKay(t[0]);barBusy=true;
+ setTimeout(()=>{barSay(t[1]);barBusy=false;const pool=TOPICS.filter(x=>!barTop.includes(x));barTop[j]=pool[Math.random()*pool.length|0];barTalkUI();if(Math.random()<.25)setTimeout(barGuest,700+t[1].length*60)},600+t[0].length*60)}// wait for the spoken line to end
+function barOrder(j){if(barBusy)return;const d=DRINKS[j];
+ if(S.chips<d.p){barSay(BAR_EXTRA.mia[2]);return}
+ S.chips-=d.p;save();showChips();barMenuUI();barBusy=true;const ask=d.a&&Math.random()<.35;barSay(BAR_EXTRA.mia[ask?1:0]);if(ask)barKay(BAR_EXTRA.kay[0],1900);
+ setTimeout(()=>{barSay(d.s);barGlassOn(d.c,d.a);barBusy=false;barKay(d.k,500+d.s.length*60);barChurn()},ask?3400:1300)}
+function barGlassOn(c,tall){if(barGlass)scene.remove(barGlass);const g=new THREE.Group();const col=new THREE.Color(c).convertSRGBToLinear();
+ const liq=new THREE.Mesh(new THREE.CylinderGeometry(.045,.04,tall?.12:.1,10),new THREE.MeshBasicMaterial({color:col}));liq.position.y=.06;g.add(liq);
+ const gl=new THREE.Mesh(new THREE.CylinderGeometry(.055,.048,tall?.16:.13,10,1,true),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.25,side:THREE.DoubleSide}));gl.position.y=.075;g.add(gl);
+ g.position.set(.38,1.08,-17.9);scene.add(g);barGlass=g}
+// guests come and go after each drink (like the tables: 15% leave, 30% fill)
+function barChurn(){for(let i=0;i<2;i++){const g=barSeats[i];if(g&&Math.random()<.15){barSeats[i]=null;startRoam(g)}else if(!g&&Math.random()<.3){const c=pickRoam();if(c){roam.splice(roam.indexOf(c),1);seatBar(i,c);setTimeout(()=>barGSay(i,c,'Mind if I sit?'),600)}}}}
+function openBar(){barMan();CUR={kind:'bar',T:BAR};tableOpen=true;roam.forEach(g=>{if(g.mode!=='slot')g.to=pickWP(g)});
+ kay.position.set(BAR.x,-.05,BAR.z);kay.rotation.y=Math.PI;kay.play('sit',1);
+ if(innerWidth<innerHeight){cam.fov=62;cam.updateProjectionMatrix()}bubG=null;$('npcBub').style.display='none';$('bar').style.display='block';
+ ['lobbyTop','joy','joyZone','sit','hint','npcBub'].forEach(i=>$(i).style.visibility='hidden');
+ barTop=[];barPickTopics();barTalkUI();barMode(false);barSay(pick(BAR_HI));$('barK').style.opacity=0;$('barG').style.opacity=0;if(Math.random()<.4)setTimeout(barGuest,2200)}
+function closeBar(){tableOpen=false;$('bar').style.display='none';clearTimeout(barKT);clearTimeout(barGT);barBusy=false;
+ if(barGlass){scene.remove(barGlass);barGlass=null}
+ ['lobbyTop','joy','joyZone','sit','hint','npcBub'].forEach(i=>$(i).style.visibility='');last=performance.now();
+ kay.position.set(BAR.x,0,-15.9);kay.rotation.y=Math.PI;kay.play('idle',1);yaw=Math.PI;camSnap();resize()}
+$('barLeave').onclick=closeBar;
+$('barSwap').onclick=()=>barMode(!$('bar').classList.contains('menu'));
+function barKey(e){const k=e.code,m=$('bar').classList.contains('menu'),n=+k.replace('Digit','');
+ if(k==='Escape')closeBar();else if(k==='KeyM'||k==='Tab'){e.preventDefault();barMode(!m)}
+ else if(n>=1){if(m&&n<=6)barOrder(n-1);else if(!m&&n<=3)barAsk(n-1)}}
 
 addEventListener('pagehide',save);
 </script>

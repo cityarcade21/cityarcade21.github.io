@@ -1,0 +1,67 @@
+<!doctype html><html><head><meta charset="utf-8"><title>VIP cast</title>
+<style>
+body{margin:0;background:#1a1a1a;font-family:Inter,Arial,sans-serif;display:flex;gap:28px;padding:24px;align-items:flex-start}
+.ph{width:390px;height:844px;border-radius:34px;overflow:hidden;position:relative;background:#120c08;box-shadow:0 0 0 8px #333}
+.cap{position:absolute;top:-2px;left:0;right:0;text-align:center;color:#fff;font:800 14px Arial;background:#c2185b;padding:6px 0;z-index:9}
+.room{position:absolute;inset:0;background:linear-gradient(#2a1410 0 55%,#3b1d12 55% 100%)}
+.room:before{content:"";position:absolute;left:0;right:0;top:0;height:55%;background:repeating-linear-gradient(90deg,#3a1a14 0 38px,#2d130f 38px 40px)}
+.lamp{position:absolute;top:120px;width:120px;height:120px;border-radius:50%;background:radial-gradient(#ffcf7a55,transparent 70%)}
+.sofa{position:absolute;left:20px;right:20px;top:430px;height:120px;border-radius:30px 30px 10px 10px;background:#5a0f1c;box-shadow:inset 0 -30px 0 #430b15}
+.p{position:absolute;bottom:310px;width:70px}
+.p .h{width:38px;height:44px;border-radius:50%;margin:0 auto}
+.p .b{width:70px;height:110px;border-radius:26px 26px 8px 8px;margin-top:4px}
+.tag{position:absolute;left:50%;transform:translateX(-50%);top:-26px;white-space:nowrap;font:800 11px Arial;color:#ffd24a;background:#000a;padding:2px 6px;border-radius:6px}
+.mood{position:absolute;top:56px;left:14px;right:14px;background:#000c;border:2px solid #ffd24a;border-radius:14px;padding:8px 12px;font:800 13px Arial;color:#ffd24a}
+.mood .bar{height:10px;border-radius:5px;background:#333;margin-top:6px;overflow:hidden}.mood i{display:block;height:100%;background:linear-gradient(90deg,#ff3a7a,#ffd24a)}
+.hearts{float:right;color:#ff6b9a;letter-spacing:1px}
+.box{position:absolute;left:12px;right:12px;bottom:16px;border-radius:16px;padding:12px;background:#fffdf4;color:#222;font:700 15px Arial;line-height:1.35}
+.opt{display:block;margin-top:8px;padding:9px 10px;border-radius:10px;background:#f1e6c8;font:700 14px Arial}
+.opt b{display:inline-block;width:20px;color:#a07400}
+.new{position:absolute;top:126px;left:50%;transform:translateX(-50%);background:#ff3a7a;color:#fff;font:800 12px Arial;padding:5px 10px;border-radius:20px;white-space:nowrap}
+.list{position:absolute;inset:40px 0 0 0;padding:12px;overflow:hidden}
+.card{display:flex;gap:10px;background:#000b;border:1px solid #ffd24a66;border-radius:12px;padding:8px;margin-bottom:7px;color:#eee;font:12px/1.3 Arial}
+.av{flex:0 0 46px;height:60px;border-radius:10px;position:relative;overflow:hidden}
+.av:before{content:"";position:absolute;left:12px;top:6px;width:22px;height:24px;border-radius:50%;background:var(--s)}
+.av:after{content:"";position:absolute;left:5px;top:32px;width:36px;height:40px;border-radius:14px 14px 0 0;background:var(--c)}
+.card b{color:#ffd24a;font-size:13px}.card em{color:#ff9ab8;font-style:normal}
+.card .q{color:#bbb;font-style:italic}
+.rule{background:#ffd24a;color:#222;border-radius:12px;padding:8px 10px;font:700 12px/1.35 Arial;margin-top:4px}
+</style></head><body>
+
+<!-- 1: 출연진 -->
+<div class="ph"><div class="cap">① VIP 6명 (들어갈 때마다 1명 랜덤)</div>
+<div class="room"></div>
+<div class="list">
+<div class="card"><div class="av" style="--s:#e0b48c;--c:#2b2b3a"></div><div><b>MR. VANCE</b> · 요트 부자 할아버지<br><em>좋아함:</em> 이야기에 관심 보이기<br><span class="q">"I just sold my third yacht."</span><br>팁 $30~100 · 동반 40%</div></div>
+<div class="card"><div class="av" style="--s:#f1cdb0;--c:#6a1b4d"></div><div><b>MADAME ROUX</b> · 프랑스 미술 수집가<br><em>좋아함:</em> 솔직한 말 (아부는 싫어함)<br><span class="q">"Is this painting a fake, darling?"</span><br>팁 드물지만 큼 $80~200</div></div>
+<div class="card"><div class="av" style="--s:#c99470;--c:#1e88e5"></div><div><b>LUCKY LOU</b> · 젊은 벼락부자<br><em>좋아함:</em> 농담·맞장구<br><span class="q">"Bro, I bought a gold toilet."</span><br>팁 자주·작게 $20~60 · 베팅 크게</div></div>
+<div class="card"><div class="av" style="--s:#eed2bc;--c:#3e4a2f"></div><div><b>SIR ALDRIDGE</b> · 영국 노신사<br><em>좋아함:</em> 예의·재치<br><span class="q">"One does not rush tea, Miss Kay."</span><br>팁 꾸준히 $50~80</div></div>
+<div class="card"><div class="av" style="--s:#f3d1bd;--c:#b71c1c"></div><div><b>VIVIAN SHAW</b> · 숨어 쉬는 배우<br><em>좋아함:</em> 모른 척해 주기<br><span class="q">"You don't recognize me? Good."</span><br>팁 $40~120 · 기분 빨리 식음</div></div>
+<div class="card"><div class="av" style="--s:#d9c3a8;--c:#111"></div><div><b>THE COUNT</b> · 말수 적은 손님<br><em>좋아함:</em> 짧고 묘한 대답<br><span class="q">"The moon is late tonight."</span><br>팁 가장 큼 $150~300 · 맞추기 어려움</div></div>
+<div class="rule">랜덤: 누가 나올지(바로 전 사람은 빼고) · 질문 순서 · 대답 순서 · 인사·반응 대사 · 팁 금액<br>한 명당 질문 12개 · 만날수록 ♥ (3·6번째 만남에 새 대사)</div>
+</div></div>
+
+<!-- 2: 대화 -->
+<div class="ph"><div class="cap">② 대화 — 사람마다 좋은 대답이 다름</div>
+<div class="room"><div class="lamp" style="left:30px"></div><div class="lamp" style="right:30px"></div><div class="sofa"></div>
+<div class="p" style="left:110px"><span class="tag">MADAME ROUX</span><div class="h" style="background:#f1cdb0"></div><div class="b" style="background:#6a1b4d"></div></div>
+<div class="p" style="left:200px"><span class="tag">KAY</span><div class="h" style="background:#f0c7a6"></div><div class="b" style="background:#0d47a1"></div></div></div>
+<div class="mood">MADAME ROUX · MOOD <span class="hearts">♥♥♥♡♡♡</span><div class="bar"><i style="width:45%"></i></div></div>
+<div class="new">♥ 3번째 만남 — 새 이야기 열림</div>
+<div class="box">“Kay, darling. Be honest — is this painting a fake?”
+<span class="opt"><b>1</b>The frame is real. The painting... not so sure.</span>
+<span class="opt"><b>2</b>I don't know much about art.</span>
+<span class="opt"><b>3</b>It's beautiful! A masterpiece!</span>
+<div style="font:700 11px Arial;color:#a07400;margin-top:8px">※ VANCE라면 3번이 좋은 대답, ROUX는 아부라서 나쁜 대답</div></div>
+</div>
+
+<!-- 3: 블랙잭 동반 -->
+<div class="ph"><div class="cap">③ 동반 블랙잭 — 사람마다 이긴·진 대사</div>
+<div class="room" style="background:linear-gradient(#2a1410 0 45%,#0b5e3a 45% 100%)"><div class="lamp" style="left:135px"></div>
+<div class="p" style="left:120px;bottom:420px"><span class="tag">LUCKY LOU</span><div class="h" style="background:#c99470"></div><div class="b" style="background:#1e88e5"></div></div>
+<div class="p" style="left:196px;bottom:400px"><span class="tag">KAY</span><div class="h" style="background:#f0c7a6"></div><div class="b" style="background:#0d47a1"></div></div></div>
+<div class="mood">LUCKY LOU · HAND 3/5 <span class="hearts">♥♡♡♡♡♡</span></div>
+<div class="box" style="text-align:center">BET $900 · <span style="color:#0b7a3e">WIN!</span><br>“LET'S GOOO! Kay, you're my good luck charm, no cap!”<br><span style="font-size:22px">🙌</span> <b style="color:#a07400">+$360</b>
+<div style="font:700 11px Arial;color:#888;margin-top:6px">VANCE: "Told you. Lucky!" · ROUX: "Magnifique." · COUNT: "...As expected."</div></div>
+</div>
+</body></html>
