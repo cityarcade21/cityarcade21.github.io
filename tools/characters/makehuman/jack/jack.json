@@ -13,7 +13,15 @@
   "chin/chin-width-incr": 0.2,
   "neck/neck-scale-horiz-incr": 0.2,
   "nose/nose-hump-incr": 0.25,
-  "nose/nose-scale-vert-incr": 0.15
+  "nose/nose-scale-vert-incr": 0.15,
+  "torso/measure-shoulder-dist-decr": 1.0,
+  "arms/l-upperarm-shoulder-muscle-decr": 1.0,
+  "arms/l-upperarm-scale-horiz-decr": 0.3,
+  "arms/r-upperarm-shoulder-muscle-decr": 1.0,
+  "arms/r-upperarm-scale-horiz-decr": 0.3,
+  "torso/torso-muscle-dorsi-decr": 0.6,
+  "torso/torso-vshape-decr": 0.6,
+  "torso/torso-scale-horiz-decr": 0.1
  },
  "parts": [
   {
