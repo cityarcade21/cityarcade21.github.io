@@ -552,3 +552,4 @@
 - (0.239) 운전게임 케이 가슴 깊이 70%(사용자 선택, 시안 docs/mockups/kay_bust.html): chars/kay/hero_game.json과 옷 5벌(cocktail·hoodie·officer·offknit·turtleneck)에 tools/characters/makehuman/bust_game.py BUST=0.7 적용. 되돌리기는 git 이전 파일 또는 BUST=1.4286으로 다시 돌리기
 - (0.239) 운전게임 케이 가슴 모양 다듬기(사용자 선택 2번, 시안 docs/mockups/kay_bust_shape.html): 가운데로 약 1.5cm·위로 1cm·둥글게. hero_game.json과 옷 5벌에 tools/characters/makehuman/bust_shape.py(IN=0.15 LIFT=0.1 ROUND=0.35) 한 번 적용
 - 운전게임 케이 가슴 출렁임 절반(사용자 요청, index.html JIG.g=.5, 걷기·운전석 둘 다)
+- (0.240) 2026-12-07 운전게임 케이 가슴 출렁임 절반(사용자 요청, index.html JIG.g=.5, 걷기·운전석 둘 다)
