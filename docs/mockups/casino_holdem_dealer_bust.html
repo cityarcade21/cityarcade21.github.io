@@ -1,0 +1,48 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>홀덤 딜러 가슴 크기 시안</title>
+<style>html,body{margin:0;background:#140a10;color:#f3e6d8;font-family:system-ui,sans-serif}
+#wrap{position:relative;width:390px;height:844px;margin:0 auto;overflow:hidden}
+h1{position:absolute;top:14px;left:0;right:0;margin:0;text-align:center;font-size:17px;color:#ffd24a;letter-spacing:.5px}
+p.sub{position:absolute;top:40px;left:0;right:0;margin:0;text-align:center;font-size:12px;opacity:.7}
+canvas{position:absolute;left:0;top:0}
+.lb{position:absolute;width:195px;text-align:center;font-size:14px;font-weight:700}
+.lb b{display:inline-block;width:24px;height:24px;line-height:24px;border-radius:50%;background:#ffd24a;color:#3a2200;margin-right:6px}
+.lb span{display:block;font-size:11px;font-weight:400;opacity:.7;margin-top:2px}</style></head><body>
+<div id="wrap"><canvas id="c"></canvas><h1>HOLD'EM 딜러 · 가슴 크기</h1><p class="sub">비스듬히 본 모습 · 서 있는 자세(idle)</p><div id="labels"></div></div>
+<script src="../../lib/three.min.js"></script><script src="../../lib/GLTFLoader.js"></script><script src="../../casino/meshopt_decoder.js"></script>
+<script>
+// 가슴 부풀리기: 쉬는 자세에서 가슴 둘레 점을 바깥(주로 앞)으로 민다(amt cm). 빛 방향도 둥근 모양에 맞춰 바꾼다
+function bust(me,amt){if(!amt)return;const g=me.geometry,P=g.attributes.position,N=g.attributes.normal,SI=g.attributes.skinIndex,SW=g.attributes.skinWeight,sk=me.skeleton;
+ me.parent.updateMatrixWorld(true);const M=sk.bones.map((b,i)=>new THREE.Matrix4().multiplyMatrices(b.matrixWorld,sk.boneInverses[i]).multiply(me.bindMatrix));
+ const sc=P.normalized?1/32767:1,ws=1/255,out=new Float32Array(P.count*3),on=new Float32Array(P.count*3),v=new THREE.Vector3(),a=new THREE.Vector3(),t=new THREE.Vector3(),d=new THREE.Vector3(),
+  n=new THREE.Vector3(),rad=new THREE.Vector3(),S=new THREE.Matrix4(),m3=new THREE.Matrix3(),nm=new THREE.Matrix3();
+ for(let i=0;i<P.count;i++){v.set(P.getX(i)*sc,P.getY(i)*sc,P.getZ(i)*sc);out[i*3]=v.x;out[i*3+1]=v.y;out[i*3+2]=v.z;
+  n.set(N.getX(i),N.getY(i),N.getZ(i)).normalize();on[i*3]=n.x;on[i*3+1]=n.y;on[i*3+2]=n.z;
+  a.set(0,0,0);S.set(0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0);
+  const si=[SI.getX(i),SI.getY(i),SI.getZ(i),SI.getW(i)],sw=[SW.getX(i),SW.getY(i),SW.getZ(i),SW.getW(i)];
+  for(let k=0;k<4;k++){const w=sw[k]*(SW.normalized?ws:1);if(!w)continue;const mm=M[si[k]];a.addScaledVector(t.copy(v).applyMatrix4(mm),w);for(let e=0;e<16;e++)S.elements[e]+=mm.elements[e]*w}
+  if(a.z<2||Math.abs(a.x)>16)continue;
+  d.set(0,0,0);rad.set(0,0,0);let F=0;for(const sx of[-9,9]){const dx=(a.x-sx)/10.5,dy=(a.y-124)/10,r2=dx*dx+dy*dy;if(r2>=1)continue;const f=Math.pow(1-r2,2.2);
+   t.set(a.x-sx,a.y-124.5,a.z+2).normalize();rad.addScaledVector(t,f);t.x*=.35;t.z+=1.1;t.y-=.2;t.normalize();d.addScaledVector(t,f*amt);F=Math.max(F,f)}
+  if(!F)continue;m3.setFromMatrix4(S);nm.copy(m3).invert().transpose();
+  n.applyMatrix3(nm).normalize();const bw=Math.min(1,F*1.6)*Math.min(1,amt/6);n.lerp(rad.normalize(),bw*.6).normalize();n.applyMatrix3(m3.clone().transpose()).normalize();on[i*3]=n.x;on[i*3+1]=n.y;on[i*3+2]=n.z;
+  m3.invert();d.applyMatrix3(m3);out[i*3]+=d.x;out[i*3+1]+=d.y;out[i*3+2]+=d.z}
+ g.setAttribute('position',new THREE.BufferAttribute(out,3));g.setAttribute('normal',new THREE.BufferAttribute(on,3))}
+const LV=[[3,'조금','+3cm'],[5,'보통','+5cm'],[7,'많이','+7cm'],[9,'아주 많이','+9cm']];
+const W=390,H=844,ren=new THREE.WebGLRenderer({canvas:c,antialias:true});ren.setPixelRatio(devicePixelRatio);ren.setSize(W,H);ren.outputEncoding=THREE.sRGBEncoding;ren.setScissorTest(true);
+const L=new THREE.GLTFLoader();L.setMeshoptDecoder(MeshoptDecoder);const ld=u=>new Promise(r=>L.load(u,r));
+(async()=>{const an=await ld('../../casino/models/anim_f.glb');const idle=an.animations.find(c=>c.name==='idle');
+ const views=[];for(let i=0;i<4;i++){const m=await ld('../../casino/models/Female_Adult_07_dealer.glb');const o=m.scene;
+  const sc=new THREE.Scene();sc.background=new THREE.Color(0x2a1018);sc.add(new THREE.HemisphereLight(0xfff2e0,0x3a1a20,.9));const dl=new THREE.DirectionalLight(0xffffff,.8);dl.position.set(-2,3,3);sc.add(dl);
+  o.traverse(n=>{if(n.isMesh){n.frustumCulled=false;n.material.metalness=0;n.material.roughness=1;n.material.color.setScalar(1.15);if(n.material.map)n.material.map.encoding=THREE.sRGBEncoding}});
+  o.scale.setScalar(.01);sc.add(o);const mx=new THREE.AnimationMixer(o);const ac=mx.clipAction(idle);ac.play();mx.update(0);
+  const body=o.getObjectByName('mesh_0');// 쉬는 자세 기준으로 계산하려고 애니메이션 전 뼈로 변형
+  mx.stopAllAction();
+  views.push({sc,o,mx,ac,body,amt:LV[i][0]})}
+ // 변형은 처음 불러온 쉬는 자세(바인드)에서 해야 하므로, 애니메이션을 멈춘 상태에서 다시 불러와 적용
+ for(const vw of views){const m=await ld('../../casino/models/Female_Adult_07_dealer.glb');const o=m.scene;o.updateMatrixWorld(true);const b=o.getObjectByName('mesh_0');bust(b,vw.amt);vw.body.geometry=b.geometry;vw.ac.play();vw.mx.update(1.2)}
+ const cam=new THREE.PerspectiveCamera(30,195/380,.1,20);cam.position.set(1.45,1.38,1.25);cam.lookAt(0,1.12,0);
+ const top=64,ph=380;views.forEach((vw,i)=>{const x=(i%2)*195,y=top+Math.floor(i/2)*(ph+10);const yb=H-y-ph;ren.setViewport(x,yb,195,ph);ren.setScissor(x,yb,195,ph);ren.render(vw.sc,cam);
+  const d=document.createElement('div');d.className='lb';d.style.left=x+'px';d.style.top=(y+ph-48)+'px';d.innerHTML='<b>'+(i+1)+'</b>'+LV[i][1]+'<span>'+LV[i][2]+'</span>';labels.appendChild(d)});
+ document.title+=' ✓'})();
+</script></body></html>
