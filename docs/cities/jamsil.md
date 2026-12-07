@@ -57,3 +57,9 @@
 - 명소(extras.js relics, city.js landmarks): 석촌동 고분군(계단 돌무덤 3기 30·17·15m, 잔디·나무 울타리, OSM 2·3·4호분 자리), 삼전도비(돌 기단·빨간 기둥 비각·초록 단청·기와지붕·흰 비석). 미니맵 한글 이름표. window.__relics
 - 미션 장소 이름(city.js places): Jamsil Station, Seokchon Station, Songpa Station, Seokchon Lake, Songpa Naru Park, Seokchon-dong Tombs, Samjeondo Monument, Olympic Park
 - 적용 화면 docs/mockups/jamsil_applied_bridge·plaza·tomb·pav.png. 낮 햇빛에서는 돌색이 베이지로 보임
+
+## 잠실 세션 → 잠실2 인수인계 (2026-12-07)
+- 0.175에 배포·실제 주소 확인 끝: 캐슬아일랜드 걸어서 배달(castle), 섬 다리 나무 모양, 성 앞 분수 광장, 방향 표지판 6, 버스정류장 4, 명소 석촌동 고분군·삼전도비, 잠실 미션 장소
+- 사용자가 아직 고르지 않은 질문(마지막으로 물은 것): ① 휴대폰에서 잠실 속도 확인용 측정(물체가 많이 늘어 걱정) ② 오늘 작업을 HANDOFF.md에 정리 ③ 전부 다 하기 ④ 지금은 하지 않기
+- 시험 경로(차 세울 곳 → 성 앞): 차 (window.__isl.park) → F → (-369.4,-48.1)(-366.4,-34.5)(-320.9,49.3)(-324,68)(-319,81.5)(-305.1,81.2). 배달 자리는 window.__castleJob() (완료 거리 2.6m)
+- 남은 아쉬움: 낮 햇빛에 고분군 돌이 베이지로 보임, 왼쪽 꽃밭이 탑 발치에 붙음, 휴대폰 실기 확인 못 함
