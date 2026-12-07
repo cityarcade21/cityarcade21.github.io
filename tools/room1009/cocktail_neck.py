@@ -70,7 +70,8 @@ ang = lambda x, z: np.arctan2(x - ax, z - az)
 ca = np.array([ang(P2[id_(0, j), 0], P2[id_(0, j), 2]) for j in range(C)]); o = np.argsort(ca)
 lim = np.interp(ang(cen[:, 0], cen[:, 2]), ca[o], top_y[o], period=2 * np.pi)
 orig = np.interp(ang(cen[:, 0], cen[:, 2]), ca[o], np.array([P[id_(0, j), 1] for j in range(C)])[o], period=2 * np.pi)
-keep = ~((cen[:, 1] > lim - 0.04) & (cen[:, 1] < orig + 0.6) & (lim < orig - 1e-3))
+MG = 0.04 + E('CMARG', .25) * np.exp(-(cen[:, 0] / .2) ** 2)   # 가운데(가슴골)는 옷 다리 밑 깊은 면도 드러남 → 더 아래까지 숨김 해제(옷 뒤라 안 보임)
+keep = ~((cen[:, 1] > lim - MG) & (cen[:, 1] < orig + 0.6) & (lim < orig - 1e-3))
 F = np.sort(F[keep]); runs = []
 for f in F:
     if runs and runs[-1][0] + runs[-1][1] == f: runs[-1][1] += 1
