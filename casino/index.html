@@ -31,6 +31,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d0a14;color:#fff;fon
 #vipMood{position:absolute;top:calc(62px + env(safe-area-inset-top));left:14px;right:14px;max-width:420px;margin:0 auto;background:#000c;border:2px solid #ffd24a;border-radius:14px;padding:8px 12px;font:800 13px Inter;color:#ffd24a}
 #vipMood .bar{height:10px;border-radius:5px;background:#333;margin-top:6px;overflow:hidden}#vipBar{display:block;height:100%;width:20%;background:linear-gradient(90deg,#ff3a7a,#ffd24a);transition:width .5s}
 #vipBox,#vipTable{position:absolute;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:440px;margin:0 auto;border-radius:16px;padding:12px}
+#vipHearts{float:right;color:#ff6b9a;letter-spacing:1px}#vipNew{position:absolute;top:calc(126px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#ff3a7a;color:#fff;font:800 12px Inter;padding:5px 10px;border-radius:20px;white-space:nowrap;display:none}
 #vipBox{background:#fffdf4;color:#222;font:700 15px Inter;line-height:1.35}
 #vipOpts button{display:block;width:100%;text-align:left;background:#fff;border:2px solid #ddd;border-radius:10px;padding:10px;font:700 14px Inter;color:#222;margin-top:8px;cursor:pointer}
 #vipOpts button.gold{background:linear-gradient(#ffe680,#ffb800);border:0;text-align:center;font:15px Bungee;color:#2a1400}#vipOpts button.gray{background:#333;border:0;text-align:center;font:15px Bungee;color:#ccc}
@@ -237,9 +238,10 @@ body.fp #bHands{top:38%}
 <div id="errArrow"></div><div id="errPop"></div>
 <div id="vipAsk"><span id="vipAskTxt"></span><div><button id="vipYes">SIT</button><button id="vipNo">LATER</button></div></div>
 <div id="vip"><div id="vipTop"><div class="chips" id="chips5">◉ $1,000</div><button id="vipLeave">LEAVE ✕</button></div>
- <div id="vipMood">MR. VANCE · MOOD<div class="bar"><i id="vipBar"></i></div></div>
+ <div id="vipMood"><span id="vipName">MR. VANCE</span> · MOOD <span id="vipHearts"></span><div class="bar"><i id="vipBar"></i></div></div>
+ <div id="vipNew"></div>
  <div id="vipBox"><div id="vipLine"></div><div id="vipOpts"></div></div>
- <div id="vipTable"><div id="vipInfo"></div><div class="vh"><span>DEALER</span><div class="hand" id="vipD"></div></div><div class="vh"><span>MR. VANCE</span><div class="hand" id="vipP"></div></div><div id="vipRes"></div></div>
+ <div id="vipTable"><div id="vipInfo"></div><div class="vh"><span>DEALER</span><div class="hand" id="vipD"></div></div><div class="vh"><span id="vipWho">MR. VANCE</span><div class="hand" id="vipP"></div></div><div id="vipRes"></div></div>
  <div id="vipHF">🙌</div></div>
 <div id="vipFade"></div>
 <div id="joyZone"></div>
@@ -345,6 +347,7 @@ body.fp #bHands{top:38%}
 <script src="../lib/three.min.js"></script>
 <script src="../lib/GLTFLoader.js"></script>
 <script src="kay.js"></script>
+<script src="vip.js?v=3"></script>
 <script src="dealer_shape.js"></script>
 <script src="meshopt_decoder.js"></script>
 <script src="sound.js?v=2"></script>
@@ -414,13 +417,24 @@ const ANIM={};const FIGS=[];
 const animReady=Promise.all(['f','m'].map(sx=>loadGLB('models/anim_'+sx+'.glb').then(g=>{
  g.animations.forEach(c=>{const t=c.tracks.find(t=>t.name==='Bip01.position');if(t){const v=t.values;for(let k=3;k<v.length;k+=3){v[k]=v[0];v[k+2]=v[2]}}});
  ANIM[sx]=g.animations})));
+// Rocketbox normal + roughness maps (2026-12-07 user choice 3 "medium", docs/mockups/casino_vip_normal.png): models/nm/<name>_<body|head>_<n|r>.jpg, 512px, V flipped like the GLB textures
+const NM_SRC={Business_Male_01_vip:'Business_Male_01',Female_Adult_01_bartender:'Female_Adult_01',Female_Adult_07_dealer:'Female_Adult_07',Female_Adult_13_dealer2:'Female_Adult_13',
+ vip_roux:'Business_Female_02',vip_lou:'Male_Adult_17',vip_aldridge:'Business_Male_04',vip_vivian:'Business_Female_04',vip_count:'Business_Male_05',vip_hale:'Business_Female_03',vip_lin:'Business_Female_01',vip_brandt:'Pilot_Male_03',vip_rosa:'Female_Adult_11',vip_tex:'Business_Male_07',vip_pemberton:'Female_Adult_09'};
+const NM_TEX={},NM_TL=new THREE.TextureLoader();
+function nmTex(u){if(!NM_TEX[u]){const t=NM_TEX[u]=NM_TL.load(u);t.flipY=false}return NM_TEX[u]}
+function figNM(o,file){const nm=NM_SRC[file]||file;o.traverse(n=>{if(!n.isMesh)return;(Array.isArray(n.material)?n.material:[n.material]).forEach(m=>{
+ const p=/head/i.test(m.name)?'head':/body/i.test(m.name)?'body':null;if(!p)return;
+ m.normalMap=nmTex('models/nm/'+nm+'_'+p+'_n.jpg');m.normalScale.set(-1.2,1.2);m.roughnessMap=nmTex('models/nm/'+nm+'_'+p+'_r.jpg');m.roughness=.9;m.needsUpdate=true})})}
 function figure(file,sex){const g=new THREE.Group();scene.add(g);g.legs=[{rotation:{x:0}},{rotation:{x:0}}];g.want='idle';g.speed=1;g.sex=sex;FIGS.push(g);
  g.play=(n,sp)=>{g.want=n;if(sp!==undefined)g.speed=sp;if(!g.mixer)return;const a=g.acts[n];if(g.cur!==a){if(g.cur)g.cur.fadeOut(.25);a.reset().fadeIn(.25).play();a.time=Math.random()*a.getClip().duration;g.cur=a}a.timeScale=g.speed};
- g.ready=animReady.then(()=>loadGLB('models/'+file+'.glb')).then(m=>{const o=m.scene;
+ g.load=(file,sex)=>{const tk=g.tk=(g.tk||0)+1;return animReady.then(()=>loadGLB('models/'+file+'.glb')).then(m=>{if(tk!==g.tk)return;const o=m.scene;
   if(file==='Female_Adult_07_dealer')try{o.updateMatrixWorld(true);dealerShape(o.getObjectByName('mesh_0'),{amt:4.2,rx:11.5,ry:10.5,fwd:.15,waist:.12,open:0,taut:.9,vneck:131})}catch(e){console.warn('dealerShape',e)}// 2026-12-07 user choice: jacket closed, taut #2 + white top lowered a little #1 (docs/mockups/casino_holdem_dealer_taut.png, _vneck.png)
   o.scale.setScalar(.01);
   o.traverse(n=>{if(n.isMesh){n.frustumCulled=false;if(n.material){n.material.metalness=0;n.material.roughness=1;n.material.color.setScalar(1.15);if(n.material.map)n.material.map.encoding=THREE.sRGBEncoding}}});
-  g.add(o);g.mixer=new THREE.AnimationMixer(o);g.acts={};ANIM[sex].forEach(c=>g.acts[c.name]=g.mixer.clipAction(c));g.play(g.want)}).catch(e=>console.warn('model',file,e));
+  figNM(o,file);
+  if(g.model){g.remove(g.model);g.mixer.stopAllAction();g.model.traverse(n=>{if(n.isMesh){n.geometry.dispose();(Array.isArray(n.material)?n.material:[n.material]).forEach(x=>{if(x.map)x.map.dispose();x.dispose()})}})}
+  g.model=o;g.sex=sex;g.cur=null;g.add(o);g.mixer=new THREE.AnimationMixer(o);g.acts={};ANIM[sex].forEach(c=>g.acts[c.name]=g.mixer.clipAction(c));g.play(g.want)}).catch(e=>console.warn('model',file,e))};
+ g.ready=g.load(file,sex);
  return g}
 function person(body,skin,hair,legs){const g=new THREE.Group();
  const lg=[];for(const s of[-1,1]){const p=new THREE.Group();p.position.set(s*.13,.82,0);const l=B(.18,.82,.2,L(legs),0,-.41,0,p);g.add(p);lg.push(p)}
@@ -606,8 +620,8 @@ const vc=(lx,y,lz)=>{const p=VW(lx,lz);return[p.x,y,p.z]};
  const ct=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.06,20),goldM);VP(ct,sx,.42,sz+1.5);scene.add(ct);
  const cl=new THREE.Mesh(new THREE.CylinderGeometry(.06,.12,.4,8),L(0x2a1a0c));VP(cl,sx,.2,sz+1.5);scene.add(cl)}
 table(VT.x,VT.z,'VIP BLACKJACK',true,null,[0]);{const t=tables[tables.length-1];t.vip=true;t.r=VROT;t.g.rotation.y=VROT}
-const vipF=figure('Business_Male_01_vip','m');
-{const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:texText('MR. VANCE','#ffd24a','44px Bungee',512,80,8),transparent:true,depthTest:false,fog:false}));sp.scale.set(1.5,.235,1);sp.position.y=1.72;sp.renderOrder=8;vipF.add(sp);vipF.tag=sp}
+let VIP=VIPS[Math.random()*VIPS.length|0],vipWasIn=false;const vipF=figure(VIP.file,VIP.sex);vipF.ready.then(()=>vipTint(vipF.model,VIP.skin));
+{const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:texText(VIP.name,'#ffd24a','44px Bungee',512,80,8),transparent:true,depthTest:false,fog:false}));sp.scale.set(1.5,.235,1);sp.position.y=1.72;sp.renderOrder=8;vipF.add(sp);vipF.tag=sp}
 const VGAP={sofa:.7,table:.55};// 2026-12-07 user choice: as close as possible
 // at the VIP table Kay rests a hand on Mr. Vance's shoulder (user choice; his hand on Kay was declined: public site)
 let VHAND='near';const VK={back:.25,turn:0};/* Kay half a step behind him, turned toward him */const _vh=new THREE.Vector3(),_vh2=new THREE.Vector3(),_vn=new THREE.Vector3(),_vp=new THREE.Vector3();
@@ -620,45 +634,42 @@ function vipHand(){if(vipMode!=='comp'||!vipF.mixer){kay.hand=null;return}vipF.u
  let t;if(VHAND==='near')t=near.clone().add(new THREE.Vector3(0,.07,0));
  else if(VHAND==='back')t=near.clone().lerp(_vn,.45).addScaledVector(back,.09).add(new THREE.Vector3(0,.05,0));
  else t=far.clone().addScaledVector(back,.03).add(new THREE.Vector3(0,.07,0));
- kay.hand={s:'l',t,p:_vp.clone().add(new THREE.Vector3(0,-1,0)).normalize()}}// Kay's distance from Mr. Vance (sofa seat, standing at the table). No touching
-function vipToSofa(){VP(vipF,SL.x-.75,-.13,SL.z+.08,0);vipF.play('sit',1)}
+ const fw=new THREE.Vector3(Math.sin(vipF.rotation.y),0,Math.cos(vipF.rotation.y)),rd=new THREE.Vector3(t.x-kay.position.x,0,t.z-kay.position.z).normalize();
+ kay.hand={s:'l',t,p:_vp.clone().add(new THREE.Vector3(0,-1,0)).normalize(),f:rd.multiplyScalar(1-KHAND.fwd).addScaledVector(fw,KHAND.fwd).normalize()}}// fingers over the shoulder toward his front// Kay's distance from Mr. Vance (sofa seat, standing at the table). No touching
+function vipToSofa(){VP(vipF,SL.x-.75,-.18,SL.z+.33,0);/* 2026-12-07: forward so the knees clear the seat front (they were cut off) */vipF.play('sit',1)}
 function vipToTable(){VP(vipF,TL.x,-.05,TL.z+3.1,Math.PI);vipF.play('sit',1)}
 vipToSofa();
-const VQ=[
- ["I just sold my third yacht. Bit of a nuisance, honestly.","Three! Tell me about the first one.","Must be nice.","Only three? Amateur."],
- ["My daughter wants to be a jazz singer. I told her to study law.","Have you heard her sing? Maybe she's good.","Law pays the bills.","Jazz is just noise anyway."],
- ["Do you think luck is real, Kay?","Tonight, sitting here? I'm starting to.","I think math is real.","Luck is for losers."],
- ["This watch was my father's. It hasn't kept time in years.","Then it keeps something better.","You could get it fixed.","Sell it. Buy a new one."],
- ["I'm thinking of buying this casino. Would you work here?","Only if the jazz stays.","Depends on the pay.","This place? It's falling apart."],
- ["Everyone in this room wants something from me.","I just wanted to hear the yacht story.","Comes with the money, I guess.","Well... a tip would be nice."],
- ["I lost a fortune in Monaco once. Laughed all night.","Ha! That's the only way to lose.","How much was it?","That sounds irresponsible."],
- ["My wife says I talk too much.","I haven't heard enough yet.","Maybe a little.","She's right."],
- ["What would you do with a million dollars?","Buy a blue convertible and drive to the coast.","Save it, probably.","Ask you for another."],
- ["The dealer here never smiles at me.","Win a hand. She'll smile.","She never smiles at anyone.","Can you blame her?"],
- ["I started with a hot dog cart in Brooklyn.","No way. Best hot dog in Brooklyn?","Everyone starts somewhere.","I don't eat hot dogs."],
- ["Do you play piano, Kay? This place needs music.","A little. Badly. With feeling.","No, sorry.","Music is boring."]];
-const VR={g:["Ha! I like you, Kay.","Exactly what I was thinking.","You get it.","Now that's an answer."],o:["Hm. I suppose.","Fair enough.","Mm-hm."],b:["...Right.","Not the answer I hoped for.","Ouch."]};
-const VHI=["Ah, Kay. Sit with me a while? I could use some company.","Kay! Just the person. Sit, sit.","Care to keep an old man company?"];
-const VWIN=["Ha! You're my lucky charm!","High five, Kay!","Told you. Lucky!"],VLOSE=["Next one's ours.","Bah. Doesn't matter.","Shake it off."];
+// VIP cast lives in vip.js (2026-12-07 user choice: 12 VIPs, one random per visit)
+const vipMeet=()=>((S.vipMeet||{})[VIP.id]||0),vipShort=v=>({vivian:'VIVIAN',rosa:'ROSA',tex:'TEX'})[v.id]||v.name.split(' ').pop();
+const vipRand=([a,b],u)=>Math.round((a+Math.random()*(b-a))/u)*u;
+function vipLabels(){$('vipName').textContent=VIP.name;$('vipWho').textContent=VIP.name}
+function vipNext(){VIP=pick(VIPS.filter(v=>v!==VIP));vipDeck=[];vipCool=0;vipNo=false;vipF.load(VIP.file,VIP.sex).then(()=>vipTint(vipF.model,VIP.skin));
+ const m=vipF.tag.material;m.map.dispose();m.map=texText(VIP.name,'#ffd24a','44px Bungee',512,80,8);m.needsUpdate=true;vipLabels()}
+let vipFresh=-1;
+function vipMeetUp(){S.vipMeet=S.vipMeet||{};const m=S.vipMeet[VIP.id]=(S.vipMeet[VIP.id]||0)+1;save();vipDeck=[];
+ const h=Math.min(m,4);$('vipHearts').textContent='♥'.repeat(h)+'♡'.repeat(4-h);
+ const n=$('vipNew');vipFresh=m===2?6:m===4?7:-1;
+ if(vipFresh>=0){n.textContent='♥ MEETING #'+m+' — NEW STORY UNLOCKED';n.style.display='block';setTimeout(()=>n.style.display='none',3500)}else n.style.display='none'}
 let vipMode=null,vipCool=0,vipNo=false,vipMood=0,vipDeck=[],vipHop=0,vipBusy=false;const vipUI=['lobbyTop','joy','joyZone','sit','hint','npcBub'];
 const vwait=ms=>new Promise(r=>setTimeout(r,ms));
 function vipShow(){erOff();$('vipAsk').style.display='none';bubG=null;near=null;vipUI.forEach(i=>$(i).style.visibility='hidden');$('vip').style.display='block';showChips()}
 function vipFade(f){const v=$('vipFade');v.style.opacity=1;setTimeout(()=>{f();v.style.opacity=0},320)}
-function vipSit(){if(vipMode)return;vipMode='talk';vipShow();kay.visible=true;VP(kay,SL.x-.75+VGAP.sofa,-.13,SL.z+.08,0);kay.play('sit',1);
+function vipSit(){if(vipMode)return;vipMode='talk';vipMeetUp();vipLabels();vipShow();kay.visible=true;VP(kay,SL.x-.75+VGAP.sofa,-.13,SL.z+.08,0);kay.play('sit',1);
  vipMood=20;vipBar();$('vipMood').style.display='block';$('vipBox').style.display='block';$('vipTable').style.display='none';vipQ()}
 function vipBar(){$('vipBar').style.width=Math.max(0,Math.min(100,vipMood))+'%'}
 function vipBtns(list){const o=$('vipOpts');o.innerHTML='';list.forEach(([t,c,f],i)=>{const b=document.createElement('button');b.textContent=t;if(c)b.className=c;b.onclick=f;o.appendChild(b)})}
-function vipQ(){if(!vipDeck.length)vipDeck=VQ.map((q,i)=>i).sort(()=>Math.random()-.5);const q=VQ[vipDeck.pop()];
+function vipQ(){const m=vipMeet(),Q=VIP.q.concat(VIP.qF.slice(0,m>=4?2:m>=2?1:0));
+ if(!vipDeck.length){vipDeck=Q.map((q,i)=>i).sort(()=>Math.random()-.5);if(vipFresh>=0){vipDeck=vipDeck.filter(i=>i!==vipFresh);vipDeck.push(vipFresh);vipFresh=-1}}const q=Q[vipDeck.pop()];
  $('vipLine').textContent='“'+q[0]+'”';const a=[['g',q[1]],['o',q[2]],['b',q[3]]].sort(()=>Math.random()-.5);vipBusy=false;
  vipBtns(a.map(([k,t],i)=>[(i+1)+'. “'+t+'”','',()=>vipAns(k,a)]))}
 function vipAns(k,a){if(vipBusy||vipMode!=='talk')return;vipBusy=true;
  [...$('vipOpts').children].forEach((b,i)=>{b.disabled=true;if(a[i][0]===k)b.className=k==='o'?'':k});
- $('vipLine').textContent='“'+pick(VR[k])+'”';vipMood+=k==='g'?35:k==='o'?10:-15;vipBar();
- if(k==='g'){const tip=(6+Math.random()*15|0)*5;S.chips+=tip;save();showChips();erPop(tip)}
+ $('vipLine').textContent='“'+pick(VIP.r[k])+'”';vipMood+=VIP.mood[k==='g'?0:k==='o'?1:2];vipBar();
+ if(k==='g'){const tip=vipRand(VIP.tip,5);S.chips+=tip;save();showChips();erPop(tip)}
  setTimeout(()=>{if(vipMode!=='talk')return;
-  if(vipMood>=100){const tip=100;S.chips+=tip;save();showChips();erPop(tip);$('vipLine').textContent="“You're good company, Kay. Come — bring me luck at the blackjack table.”";
+  if(vipMood>=100){const tip=VIP.fin;S.chips+=tip;save();showChips();erPop(tip);$('vipLine').textContent='“'+VIP.up+'”';
    vipBtns([["LET'S GO",'gold',vipComp],['NOT NOW','gray',()=>vipEnd(15)]])}
-  else if(vipMood<=0){$('vipLine').textContent="“I need some air. Later, Kay.”";vipBtns([]);setTimeout(()=>vipEnd(30),1600)}
+  else if(vipMood<=0){$('vipLine').textContent='“'+VIP.down+'”';vipBtns([]);setTimeout(()=>vipEnd(30),1600)}
   else vipQ()},1500)}
 function vipEnd(cool){vipMode=null;kay.hand=null;vipCool=cool||0;vipNo=true;vipToSofa();$('vip').style.display='none';vipUI.forEach(i=>$(i).style.visibility='');
  VP(kay,SL.x+.75,0,SL.z+1.7,Math.PI);kay.play('idle',1);yaw=kay.rotation.y;camSnap();viewUI();resize();last=performance.now()}
@@ -667,7 +678,7 @@ function vipComp(){if(vipMode!=='talk')return;vipMode='comp';vipFade(()=>{vipToT
 function vipCards(id,h,hole){const el=$(id);el.innerHTML='';h.forEach((c,i)=>el.appendChild(cardEl(c,hole&&i===1)))}
 async function vipRounds(){
  for(let n=1;n<=5;n++){if(vipMode!=='comp')return;if(shoe.length<60)newShoe();
-  const bet=(20+Math.random()*61|0)*10;$('vipInfo').textContent='HAND '+n+'/5 · BET '+fmt(bet);$('vipRes').textContent='';
+  const bet=vipRand(VIP.bet,10);$('vipInfo').textContent='HAND '+n+'/5 · BET '+fmt(bet);$('vipRes').textContent='';
   const p=[draw(),draw()],d=[draw(),draw()];vipCards('vipP',p);vipCards('vipD',d,true);await vwait(1000);
   if(!isBJ(p)&&!isBJ(d))while(total(p)<12||(total(p)<17&&cv(d[0])>=7)){if(vipMode!=='comp')return;p.push(draw());vipCards('vipP',p);await vwait(750)}
   vipCards('vipD',d);await vwait(650);
@@ -675,11 +686,11 @@ async function vipRounds(){
   if(vipMode!=='comp')return;
   const pt=total(p),dt=total(d);let w;
   if(isBJ(p)&&!isBJ(d))w=bet*1.5;else if(pt>21)w=-bet;else if(isBJ(d)&&!isBJ(p))w=-bet;else if(dt>21||pt>dt)w=bet;else if(pt<dt)w=-bet;else w=0;
-  if(w>0){const sh=Math.max(5,Math.round(w*.4/5)*5);S.chips+=sh;save();showChips();erPop(sh);vipHop=.5;const hf=$('vipHF');hf.style.transform='translate(-50%,-50%) scale(1)';setTimeout(()=>hf.style.transform='',900);
-   $('vipRes').innerHTML=(isBJ(p)?'BLACKJACK! ':'')+'VANCE WINS '+fmt(w)+' · YOUR SHARE <b>+'+fmt(sh)+'</b><br>“'+pick(VWIN)+'”'}
-  else if(w<0)$('vipRes').innerHTML='VANCE LOSES '+fmt(-w)+'<br>“'+pick(VLOSE)+'”';else $('vipRes').innerHTML='PUSH';
+  if(w>0){const sh=Math.max(5,Math.round(w*VIP.comp/5)*5);S.chips+=sh;save();showChips();erPop(sh);vipHop=.5;const hf=$('vipHF');hf.style.transform='translate(-50%,-50%) scale(1)';setTimeout(()=>hf.style.transform='',900);
+   $('vipRes').innerHTML=(isBJ(p)?'BLACKJACK! ':'')+vipShort(VIP)+' WINS '+fmt(w)+' · YOUR SHARE <b>+'+fmt(sh)+'</b><br>“'+pick(VIP.win)+'”'}
+  else if(w<0)$('vipRes').innerHTML=vipShort(VIP)+' LOSES '+fmt(-w)+'<br>“'+pick(VIP.lose)+'”';else $('vipRes').innerHTML='PUSH';
   await vwait(2400)}
- if(vipMode!=='comp')return;$('vipInfo').textContent='';$('vipRes').innerHTML="“That's enough for tonight. Thank you, Kay.”";await vwait(1900);
+ if(vipMode!=='comp')return;$('vipInfo').textContent='';$('vipRes').innerHTML='“'+VIP.bye+'”';await vwait(1900);
  if(vipMode==='comp')vipFade(()=>vipEnd(20))}
 $('vipLeave').onclick=()=>{if(vipMode)vipFade(()=>vipEnd(vipMode==='comp'?20:5))};
 $('vipYes').onclick=vipSit;$('vipNo').onclick=()=>{vipNo=true;$('vipAsk').style.display='none'};
@@ -687,8 +698,9 @@ addEventListener('keydown',e=>{const k=e.code;
  if(vipMode==='talk'&&/^Digit[123]$/.test(k)){const b=$('vipOpts').children[+k.slice(5)-1];if(b&&!b.disabled)b.click()}
  if(vipMode&&k==='Escape')$('vipLeave').click();
  if(!vipMode&&!tableOpen&&$('vipAsk').style.display==='block'){if(k==='KeyY')vipSit();else if(k==='KeyN')$('vipNo').click()}});
-function stepVipLobby(dt){vipCool-=dt;const ask=$('vipAsk'),d=Math.hypot(kay.position.x-vipF.position.x,kay.position.z-vipF.position.z);if(d>4.5)vipNo=false;
- if(d<3&&vipCool<=0&&!vipNo){if(ask.style.display!=='block'){$('vipAskTxt').textContent=pick(VHI);ask.style.display='block'}
+function stepVipLobby(dt){if(kay.position.x<X0)vipWasIn=true;else if(vipWasIn&&kay.position.x>X0+2){vipWasIn=false;vipNext()}
+ vipCool-=dt;const ask=$('vipAsk'),d=Math.hypot(kay.position.x-vipF.position.x,kay.position.z-vipF.position.z);if(d>4.5)vipNo=false;
+ if(d<3&&vipCool<=0&&!vipNo){if(ask.style.display!=='block'){$('vipAskTxt').textContent=pick(vipMeet()>=2?VIP.hiF.concat(VIP.hi):VIP.hi);ask.style.display='block'}
   V3.set(vipF.position.x,1.7,vipF.position.z);V3.project(cam);const hw=ask.offsetWidth/2+8;
   ask.style.left=Math.max(hw,Math.min(innerWidth-hw,(V3.x+1)/2*innerWidth))+'px';ask.style.top=Math.max(ask.offsetHeight+70,Math.min(innerHeight*.6,(1-V3.y)/2*innerHeight))+'px'}
  else ask.style.display='none'}
@@ -823,8 +835,8 @@ document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidd
   if(f&&!document.fullscreenElement){try{const r=f.call(d,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{})}catch(e){}}
   soundStart();t.classList.add('out');setTimeout(()=>{t.style.display='none';dispatchEvent(new Event('resize'))},550)};
  $('ttlGo').onclick=go;
- // door button (top right) and menu EXIT: back to the entrance; full screen and sound stay as they are (2026-12-06 user choice)
- const toTitle=e=>{e.stopPropagation();if(tableOpen)return;paused=false;$('menu').style.display='none';$('ttlChips').textContent='◉ '+fmt(S.chips);t.style.display='';void t.offsetWidth;t.classList.remove('out');open=true;fit()};
+ // door button (top right) and menu EXIT: back to the entrance and leave full screen (2026-12-07 user request; ENTER goes full screen again), sound stays
+ const toTitle=e=>{e.stopPropagation();if(tableOpen)return;const xf=document.exitFullscreen||document.webkitExitFullscreen;if(xf&&(document.fullscreenElement||document.webkitFullscreenElement)){try{const r=xf.call(document);if(r&&r.catch)r.catch(()=>{})}catch(_){}}paused=false;$('menu').style.display='none';$('ttlChips').textContent='◉ '+fmt(S.chips);t.style.display='';void t.offsetWidth;t.classList.remove('out');open=true;fit()};
  $('exitBtn').onclick=toTitle;$('menuExit').onclick=toTitle;/* door icon top right + EXIT in the ☰ menu (2026-12-06 user choice A+C) */
  addEventListener('keydown',e=>{if(open&&(e.code==='Enter'||e.code==='Space')){e.preventDefault();e.stopImmediatePropagation();go()}},true)})();
 const sitDown=()=>{if(!near||!near.open)return;if(near===BAR_SPOT)openBar();else if(near.name==='BACCARAT')openBac();else if(near.name==="HOLD'EM")openHold();else openTable()};
