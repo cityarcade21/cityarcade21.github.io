@@ -108,6 +108,7 @@ function jig(K,dt,gain){
   for(let i=0;i<n;i++){_jv.subVectors(a,S.p).multiplyScalar(JIG.K).addScaledVector(S.v,-JIG.C).sub(_ja);S.v.addScaledVector(_jv,h);S.p.addScaledVector(S.v,h)}
   _jv.subVectors(S.p,a);if(_jv.length()>m){_jv.setLength(m);S.p.copy(a).add(_jv);S.v.multiplyScalar(.5)}
   bn.position.copy(bn.parent.worldToLocal(R.localToWorld(_jv.multiplyScalar(gain||1).add(a))))}}
+// g.hand={s:'l'|'r',t:world target,p:elbow pole}: one arm reaches a point (VIP shoulder, 2026-12-07)
 window.makeKay=function(scene){
  const g=new T.Group();scene.add(g);g.legs=[{rotation:{x:0}},{rotation:{x:0}}];g.want='idle';g.speed=1;
  let K=null,lx=null,lz=null,sitK='';
@@ -117,6 +118,7 @@ window.makeKay=function(scene){
    if(g.want==='sit'){const k=JSON.stringify(KSIT)+g.position.y+g.rotation.y+KC.sc;if(sitK!==k||K.mv>0){K.mv=0;sit(K,g);sitK=k}lx=null;jig(K,dt,.4);return}
    sitK='';const x=g.position.x,z=g.position.z;let sp=0;if(lx!==null&&dt>0)sp=Math.min(3,Math.hypot(x-lx,z-lz)/dt);lx=x;lz=z;
    if(g.want!=='walk')sp=0;K.spF=(K.spF||0)+(sp-(K.spF||0))*Math.min(1,dt*10);
-   walk(K,dt,K.spF<.05?0:K.spF);jig(K,dt,JIG.walk)}};g.mixer.update(0)}).catch(e=>console.warn('kay',e));
+   walk(K,dt,K.spF<.05?0:K.spF);jig(K,dt,JIG.walk);
+   if(g.hand)reach(K,g.hand.s,g.hand.t,g.hand.p)}};g.mixer.update(0)}).catch(e=>console.warn('kay',e));
  return g};
 })();
