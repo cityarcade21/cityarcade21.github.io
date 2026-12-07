@@ -356,7 +356,7 @@ let hallColDone=false;
 function hallMatch(b){if(b.code!==0||bArea(b)<20000)return false;const c=bCen(b);return near(c,[320,-1500],90)&&hallIn(...HALL.F)}
 function hallBuild(b,X){if(!hallMatch(b))return false;const THREE=X.THREE,G=new THREE.Group(),L=(c,o)=>new THREE.MeshLambertMaterial(Object.assign({color:c},o||{}));
   b.open=(x,z)=>hallIn(x,z,1.2);   // 아치 안은 건물이 아님
-  if(!HALL.M){HALL.M={iron:L(0x3d4652),glass:L(0xcfe3f2,{transparent:true,opacity:.32,side:THREE.DoubleSide,emissive:0xc8a868,depthWrite:false}),plat:L(0xa39a8a),ball:L(0x4a443c,{side:THREE.DoubleSide}),rail:L(0x8a8a90),body:L(0xf1f1ee),roofT:L(0xc9ccd2),win:L(0x1c2533,{emissive:0x8a7a50}),yel:L(0xe8d24a),stone:L(0x8f8574)};
+  if(!HALL.M){HALL.M={iron:L(0x3d4652),glass:L(0xcfe3f2,{transparent:true,opacity:.32,side:THREE.DoubleSide,emissive:0xc8a868,depthWrite:false}),plat:L(0x3c3833),ball:L(0x4a443c,{side:THREE.DoubleSide}),rail:L(0x8a8a90),body:L(0xf1f1ee),roofT:L(0xc9ccd2),win:L(0x1c2533,{emissive:0x8a7a50}),yel:L(0x8a7a2a),stone:L(0x463f36)};
     CX.tiledMats.push(HALL.M.glass,HALL.M.win)}
   const M=HALL.M,{W,L:HL,C}=HALL;
   // 역 땅 전체: 자갈 바닥(역 모양 그대로)
