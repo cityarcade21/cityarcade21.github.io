@@ -40,6 +40,29 @@ if NI:
     for it in range(nb):
       for lam in (0.5,-0.53):
         L=Ab@V/np.maximum(db,1)[:,None]-V;L[~bd|lo]=0;V=V+lam*L
+  PUSHD=float(os.environ.get('PUSHD','0'))
+  if PUSHD>0:
+    from scipy.spatial import cKDTree
+    Bd=json.load(open(W+'/base.json'));bm=[x for x in Bd['meshes'] if x['name']=='body'][0]
+    BPp=np.array(bm['pos']).reshape(-1,3);BF=np.array(bm['idx']).reshape(-1,3)
+    BN=np.zeros_like(BPp);fn=np.cross(BPp[BF[:,1]]-BPp[BF[:,0]],BPp[BF[:,2]]-BPp[BF[:,0]])
+    for j in range(3): np.add.at(BN,BF[:,j],fn)
+    BN/=np.linalg.norm(BN,axis=1,keepdims=True)+1e-9
+    tb=cKDTree(BPp);dd,jj=tb.query(V,k=6)
+    dn=np.einsum('ikj,ikj->ik',V[:,None,:]-BPp[jj],BN[jj]).min(1)
+    nn=BN[jj[:,0]];mv=np.clip(PUSHD-dn,0,None);mv[dd[:,0]>0.4]=0;mv[V[:,1]<4.0]=0
+    V=V+mv[:,None]*nn;print('pushed',int((mv>0).sum()))
+  SNR=float(os.environ.get('SNR','0'))
+  if SNR>0:
+    from scipy.spatial import cKDTree
+    labw=lab[used][wid];panel=labw==0
+    tr=cKDTree(V[panel]);PV=V[panel]
+    sl=np.nonzero(~panel)[0];dd,jj=tr.query(V[sl])
+    # 소매 윗머리(몸판 가까이)만: 몸판 점 바깥 0.012로 붙임
+    w=np.clip(1-dd/SNR,0,1)**1.5
+    tgt=PV[jj]+(V[sl]-PV[jj])/np.maximum(dd,1e-6)[:,None]*float(os.environ.get('SNO','0.012'))
+    V[sl]=V[sl]+w[:,None]*(tgt-V[sl])
+    print('snap',int((w>0).sum()))
   N=np.zeros_like(V);fn=np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]])
   for j in range(3): np.add.at(N,F[:,j],fn)
   N/=np.linalg.norm(N,axis=1,keepdims=True)+1e-9
@@ -54,4 +77,20 @@ rl=[]
 for f in sorted(hid):
   if rl and rl[-2]+rl[-1]==f: rl[-1]+=1
   else: rl+=[f,1]
+WSM=int(os.environ.get('WSM','0'))
+if WSM:
+  V0=np.array(m2['pos']).reshape(-1,3);F0=np.array(m2['idx']).reshape(-1,3);nv=len(V0)
+  SI=np.array(m2['skinIndex']).reshape(-1,4).astype(int);SW=np.array(m2['skinWeight']).reshape(-1,4)
+  nb=SI.max()+1;Wd=np.zeros((nv,nb))
+  for j in range(4): np.add.at(Wd,(np.arange(nv),SI[:,j]),SW[:,j])
+  key=np.round(V0/0.002).astype(np.int64);_,inv=np.unique(key,axis=0,return_inverse=True);inv=inv.ravel()
+  e=np.r_[F0[:,[0,1]],F0[:,[1,2]],F0[:,[2,0]]];e=np.r_[e,e[:,::-1]];e=np.r_[e,np.c_[np.arange(nv),np.arange(nv)]]
+  A=coo_matrix((np.ones(len(e)),(e[:,0],e[:,1])),shape=(nv,nv)).tocsr();A.data[:]=1
+  # 같은 자리 점끼리도 잇기
+  G=coo_matrix((np.ones(nv),(np.arange(nv),inv)),shape=(nv,inv.max()+1)).tocsr();A=A+G@G.T;A.data[:]=1
+  deg=np.asarray(A.sum(1)).ravel()
+  msk=np.clip((float(os.environ.get('WY','0.5'))-V0[:,1])/0.8,0,1)[:,None]   # 엉덩이 아래만
+  for it in range(WSM): Wd=Wd+msk*(A@Wd/deg[:,None]-Wd)
+  o=np.argsort(-Wd,1)[:,:4];w=np.take_along_axis(Wd,o,1);w/=w.sum(1,keepdims=True)
+  m2['skinIndex']=o.ravel().tolist();m2['skinWeight']=w.round(4).ravel().tolist();print('wsm',WSM)
 json.dump({'shape':'longtee','meshes':[m2],'hide':rl},open(W+'/lt2.json','w'));print('keep',keep)
