@@ -20,6 +20,7 @@
 ## 결과
 
 - `preview/jack_v1.jpg`: 1차 시안(혼혈, 근육 적당)
+- `preview/jack_shoulder.jpg`: 어깨 줄이기 후보(0 지금 / 1 조금: 어깨 거리 0.7·어깨 근육 0.6·등 0.4·V자 0.3·위팔 0.15 / 2 보통: 1.0·1.0·0.6·0.6·0.3·상체 폭 0.1 / 3 많이: 1.0·1.0·0.8·1.0·0.45·상체 폭 0.25, 모두 decr 목표). 고른 뒤 jack.json에 넣는다. 다른 설정으로 만들기: `CFG=<설정.json> bash make_jack.sh ...`
 - `preview/jack_hair.jpg`: 머리 후보 4개(안경 뺀 뒤), `preview/jack_kay.jpg`: 최신 케이(Room1009 고해상도 몸 + tee_01 옷, `kay_latest.py`로 합침)와 키 비교
 - `preview/jack_v2.jpg`: 2차 시안(이탈리아인, 근육 줄임). 같은 순서: 정면, 3/4, 옆, 뒤, 얼굴 정면, 얼굴 3/4 미소
 

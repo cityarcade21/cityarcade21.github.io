@@ -8,7 +8,7 @@ M=$R/mpfb/mpfb/data
 python3 jack/tex_jack.py $R/sys $O >/dev/null
 python3 -c "import json,sys;d=json.load(open(sys.argv[1]));h=[p for p in d['parts'] if p['name']=='hair'][0];H=sys.argv[3]
 if H: h['dir']={'short02':'hair/short02','short04':'hair/short04','h2445':'comm/h2445','h2809':'comm/h2809'}[H]; h['tex']='hair_'+H+'.png'
-json.dump(d,open(sys.argv[2],'w'))" jack/jack.json $O/cfg.json "$HAIR"
+json.dump(d,open(sys.argv[2],'w'))" ${CFG:-jack/jack.json} $O/cfg.json "$HAIR"
 python3 -I build.py $M $R/sys $O $O/cfg.json | tail -1
 python3 -I rig.py $M $O $O/model.json $O/j.r.json >/dev/null
 python3 -I expr.py $M $O $O/model.json $O/j.r.json $O/jack.json >/dev/null
