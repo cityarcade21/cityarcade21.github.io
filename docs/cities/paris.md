@@ -26,5 +26,6 @@
   - 크기: map.js 277KB → 373KB(압축 100KB → 138KB), 차도 3,728 → 5,122구간, 거리 이름 894 → 1,232개, 건물 칸 72 → 108개(3.4MB → 5.0MB), 파리 폴더 3.7MB → 5.4MB
   - 불러오기·메모리(로컬 서버, 그래픽 카드 없는 자동 브라우저 390×844, 기본 시작 자리, 2번씩): 시작 버튼이 뜨기까지 1.90·1.75초 → 2.34·1.88초, 출발 9초 뒤 JS 힙 164·186MB → 181·202MB(약 +17MB, 잴 때마다 ±20MB 흔들림). 건물 칸은 가까운 것만 그때그때 받으므로 늘어난 것은 주로 map.js(차도·이름). 실제 휴대폰에서는 재지 못함
   - 안 한 것: 새 구역 메트로 출구(extras.js /*METRO*/ 목록은 예전 범위 102곳 그대로, tools/paris/metro.py로 다시 뽑아야 함), 팡테옹 돔 모양(지금은 보통 건물)
+- 생라자르역 대합실(2026-12-07 사용자 승인 시안 docs/mockups/paris_stlazare_hall.html ① 큰 아치): extras.js HALL·hallBuild. 지도의 역 건물(t_0_-4, 2.7만㎡)을 대신해 아치(폭 100m·길이 125m·꼭대기 27m)를 세움. 앞 14m 대합실, 플랫폼 7·선로 6, 기차 5대(XAPI.bldAdd로 막음). 아치 안은 b.open으로 걸어 다님(엔진 inBuilding이 b.open(x,z)이면 건너뜀), 나머지 역 땅은 자갈(못 들어감). 바닥·플랫폼 30cm(CX.groundY). 관광객 'lazarehall' 80명은 플랫폼·대합실에만(hallPlat). 시험: window.__hallW(u,v), 확인 화면 docs/mockups/paris_stlazare_hall_day.png·_night.png
 - 남은 할 일: 예전 질문(시작 자리 150m 당기기, 앵발리드 돔 밤 조명, 개선문 근처 미니맵 이름)은 사용자가 고르지 않아 보류. 관광객 무리의 휴대폰 실기기 속도 확인
 - 시험 요령: 자동 브라우저는 시작 버튼 전에 운전자 ID 창이 뜬다(#idName에 ClaudeTest 입력 → #idGo). 랜드마크 확인은 index.html 사본에 `if(window.__camOv)window.__camOv(camera);`를 `window.__sky.position.copy(camera.position);` 앞에 넣고 카메라를 옮겨 찍는다(실제 주소는 Playwright route로 같은 한 줄만 넣어 확인)

@@ -226,12 +226,41 @@ async function loadKay(){
   const F=[bodyG,lashG].filter(Boolean).map(prep);
   K.face=(cl,po)=>{for(const {p,o,L} of F){const a=p.array;for(const [i,ey,ez,m] of L){const j=3*i;
     a[j]=o[j]*(1-.4*m*po);a[j+1]=o[j+1]+ey*cl+(MY-o[j+1])*.15*m*po;a[j+2]=o[j+2]+ez*cl+.36*m*m*po}p.needsUpdate=true}}}
+ // 차는 다리 보이기(2026-12-07 발차기 개선): 옷 속 몸 면은 숨기는데, 다리를 들면 허벅지가 치마 밖으로 나와도 안 보였음. 그 다리 허벅지·종아리 뼈가 주로 움직이는 면만 잠깐 다시 그림
+ K.leg=(s,on,o={})=>{if(!bodyG||!K._hd)return;const hd=K._hd,thr=o.thr??.3,ti=bones.indexOf(BB['thigh_'+s]),ci=bones.indexOf(BB['calf_'+s]),to=bones.indexOf(BB['thigh_'+(s=='r'?'l':'r')]),bi=new Set([ti,ci]),pv=bones.indexOf(BB.pelvis),sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+  if(on){for(const me of worn){const A=me.geometry.userData.si0||me.geometry.attributes.skinIndex.array,B=me.geometry.userData.sw0||me.geometry.attributes.skinWeight.array;for(let v=0;v<A.length;v++)if(A[v]==ci&&B[v]>.3)return;const P=me.geometry.attributes.position.array,hy=M.bones.find(b=>b.name=='thigh_'+s).head[1];let cr=0;for(let v=0;v<P.length;v+=3)if(Math.abs(P[v])<.25&&P[v+2]>-.5&&P[v+2]<.8&&P[v+1]<hy)cr++;if(cr>20)return}}   // 바지·긴 치마(종아리까지 덮는 옷)와 가랑이가 있는 옷(반바지·파자마·비키니)은 다리를 그대로 따라가야 하므로 손대지 않음
+  const show=!!(on&&(o.show??true));
+  if(show!==!!K._lsh){K._lsh=show;let sh=null;if(show){const SI=bodyG.attributes.skinIndex.array,SW=bodyG.attributes.skinWeight.array;
+    const w=v=>{let a=0;for(let j=0;j<4;j++)if(bi.has(SI[4*v+j]))a+=SW[4*v+j];return a};sh=new Uint8Array(hd.length);for(let f2=0;f2<hd.length;f2++)if(hd[f2]&&w(bodyIdx[3*f2])+w(bodyIdx[3*f2+1])+w(bodyIdx[3*f2+2])>thr)sh[f2]=1}
+   const ix=[];for(let f2=0;f2<hd.length;f2++)if(!hd[f2]||(sh&&sh[f2]))ix.push(bodyIdx[3*f2],bodyIdx[3*f2+1],bodyIdx[3*f2+2]);bodyG.setIndex(ix)}
+  // 치마 무게(2026-12-07 어려운 일 9, 낮게 들 때 앞자락이 톱니처럼 갈라지던 것 고침). 두 상태를 점마다 섞는다.
+  //  높이 든 상태(BH): 옷의 허벅지 몫을 0.2만 남기고 골반에 붙임 → 치마는 제자리, 다리가 치마 앞으로 나옴(사용자 확정 모습)
+  //  덮은 상태(W1): 허벅지 앞쪽 치마 점이 허벅지를 그대로 따라감. 무게는 이웃 몸 점에서 따오지 않고 위치로만 정함(높이 G × 앞뒤 F × 가운데 X) → 이웃 점끼리 값이 이어져 갈라지지 않음
+  //  다리 각도 ang이 ta→tb로 커지는 동안 밑단에서 골반 쪽으로 차례로 놓아 줌(c). 살과 치마가 만나는 선이 허벅지를 가로지르는 한 줄로만 생김
+  const hB=M.bones.find(b=>b.name=='thigh_'+s).head,kB=M.bones.find(b=>b.name=='calf_'+s).head,ax=[kB[0]-hB[0],kB[1]-hB[1],kB[2]-hB[2]],L2=ax[0]*ax[0]+ax[1]*ax[1]+ax[2]*ax[2],sg=Math.sign(hB[0])||1;
+  for(const me of worn){const g=me.geometry,A=g.attributes.skinIndex,B=g.attributes.skinWeight,U=g.userData;if(!U.sw0){U.sw0=B.array.slice();U.si0=A.array.slice()}
+   if(!on){A.array.set(U.si0);B.array.set(U.sw0);A.needsUpdate=B.needsUpdate=true;continue}
+   let C=U['kl'+s];if(!C){const P=g.attributes.position.array,n=A.count,AH=U.si0.slice(),BH=U.sw0.slice(),act=[],W1=[],lam=[],sv=[],kt=[];let smax=-9;
+    for(let v=0;v<n;v++){const o4=4*v;let mv=0,q=0;for(let j=0;j<4;j++){const b=AH[o4+j];if(b==pv||b==ti||b==to)q+=BH[o4+j];if(bi.has(b)){mv+=BH[o4+j]*.8;BH[o4+j]*=.2}}
+     if(mv>0){let k=-1;for(let j=0;j<4;j++)if(AH[o4+j]==pv)k=j;if(k<0){let mn=9;for(let j=0;j<4;j++)if(!bi.has(AH[o4+j])&&BH[o4+j]<mn){mn=BH[o4+j];k=j}if(k>=0){BH[o4+k]=0;AH[o4+k]=pv}}if(k>=0)BH[o4+k]+=mv}
+     const x=P[3*v],y=P[3*v+1],z=P[3*v+2],sA=((x-hB[0])*ax[0]+(y-hB[1])*ax[1]+(z-hB[2])*ax[2])/L2,rz=z-(hB[2]+ax[2]*sA);
+     const w1=sm((q-.3)/.4)*sm((hB[1]+.6-y)/1.2)*sm((rz+1.2)/1.4)*(1-sm((.2-sg*x)/1.8));let la=0,k2=-1;for(let j=0;j<4;j++)if(bi.has(AH[o4+j])){la+=BH[o4+j];if(AH[o4+j]==ti)k2=j}
+     if(w1<la+.01)continue;
+     if(k2<0){let mn=9;for(let j=0;j<4;j++)if(!bi.has(AH[o4+j])&&AH[o4+j]!=pv&&BH[o4+j]<mn){mn=BH[o4+j];k2=j}if(k2<0)continue;
+      const lost=BH[o4+k2];AH[o4+k2]=ti;BH[o4+k2]=0;if(lost>0&&lost<1){let kp=-1;for(let j=0;j<4;j++)if(AH[o4+j]==pv)kp=j;if(kp>=0)BH[o4+kp]+=lost;else for(let j=0;j<4;j++)BH[o4+j]/=1-lost}}
+     act.push(v);W1.push(w1);lam.push(la);sv.push(sA);kt.push(k2);if(sA>smax)smax=sA}
+    C=U['kl'+s]={AH,BH,act,W1,lam,sv,kt,smax}}
+   A.array.set(C.AH);B.array.set(C.BH);const a=B.array;
+   if(o.ang!=null&&C.act.length){const ta=o.ta??4,tb=o.tb??48,bd=o.band??.25,R=lerp(C.smax+.12,-.45,sm((o.ang-ta)/(tb-ta)));
+    for(let i=0;i<C.act.length;i++){const c=sm((R-C.sv[i])/bd);if(c<=0)continue;const o4=4*C.act[i],la=C.lam[i],tau=la+c*(C.W1[i]-la),r=(1-tau)/(1-la);
+     for(let j=0;j<4;j++)if(!bi.has(C.AH[o4+j]))a[o4+j]*=r;a[o4+C.kt[i]]+=tau-la}}
+   A.needsUpdate=B.needsUpdate=true}};
  // 옷 갈아입기: list.json에서 한 벌 → 모양 파일 받고, 옷 속 몸 면(hide)은 빼고 그림
  const SH={},shape=n=>SH[n]||(SH[n]=getJ(n+'.json'));let worn=[],wornId=null;
  K.outfits=OL;K.wear=async id=>{const o=OL.find(x=>x.id==id)||OL[0];if(o.id==wornId)return;K.jig=null;const S=await shape(o.shape);
   const nw=[];for(const m of S.meshes)nw.push(...await build(m,(o.tex||{})[m.name]));
   const hd=new Uint8Array(bodyIdx.length/3);for(let i=0;i<S.hide.length;i+=2)hd.fill(1,S.hide[i],S.hide[i]+S.hide[i+1]);
-  const ix=[];for(let f=0;f<hd.length;f++)if(!hd[f])ix.push(bodyIdx[3*f],bodyIdx[3*f+1],bodyIdx[3*f+2]);bodyG.setIndex(ix);
+  const ix=[];for(let f=0;f<hd.length;f++)if(!hd[f])ix.push(bodyIdx[3*f],bodyIdx[3*f+1],bodyIdx[3*f+2]);bodyG.setIndex(ix);K._hd=hd;K._lsh=false;
   // 옷마다 몸 모양(morph: [점 번호, dx,dy,dz, nx,ny,nz]×n, bind 자세 기준). 늘 원래 몸에서 다시 시작
   {const P=bodyG.attributes.position,N=bodyG.attributes.normal;if(!bodyG.userData.p0){bodyG.userData.p0=P.array.slice();bodyG.userData.n0=N.array.slice()}
    P.array.set(bodyG.userData.p0);N.array.set(bodyG.userData.n0);const mo=S.morph||[];
@@ -661,11 +690,16 @@ const GEST={
  shoo:async d=>{const st={b:0};const sw=()=>Math.max(0,Math.sin(Math.PI*2*st.b));   // 4-2 가라는 손짓(손등으로 내쫓고 고개 돌림)
   const B=lay({pose:(P,w)=>addP(P,{head:[-3,-26,-4],spine:[-3,-6,0],arms:{r:{wrist:45*sw()}}},w),post:w=>IK('r','spine_03',[-.08-.16*sw(),-.06,.24+.12*sw()],[-1,-.8,.2],w)});
   await fin(B,900);await anim(2800,t=>t,t=>st.b=t*2.5);await fout(B,1000);await wait(Math.max(0,d-4700))},
- kick:async d=>{const KK=Object.assign({hip:100,lean:-16,turn:1},/[?&]dbg/.test(location.search)&&window.__KICK||{});   // 2026-12-06 사용자: 발 2배 높이, 정면(카메라 쪽)으로
-  const st={k:0},r0=K.g?K.g.rotation.y:0;const L=lay({pose:(P,w)=>{const k=st.k;mixP(P,{lift:'r',dx:.05,hipRoll:4,spine:[-8+(KK.lean+8)*k,0,0],kneeL:4,   // 5 발로 차려는 시늉(무릎 들었다가 정면으로 높이 뻗다 멈춤)
-    kneeR:lerp(60,4,k),leg:{r:{hip:lerp(45,KK.hip,k),pt:0}},arms:{l:{raise:-22},r:{raise:-18}}},w)}});
-  const turn=t=>{if(K.g&&KK.turn)K.g.rotation.y=lerp(r0,0,t)};
-  await anim(1000,E.io,t=>{L.w=t;turn(t)});await wait(500);await anim(700,E.io,t=>st.k=t);await wait(800);await anim(1000,E.io,t=>st.k=1-t);await fout(L,1000);if(K.g&&KK.turn)K.g.rotation.y=r0;await wait(Math.max(0,d-4500))}};
+ kick:async d=>{const KK=Object.assign({T:88,Tc:135,kc:66,bk:3.2,yaw:9,pt:-80,lean:-14,ms:1150,cam:.7,ta:4,tb:48},/[?&]dbg/.test(location.search)&&window.__KICK||{});   // 5 정면 밀어 차기(2026-12-07 사용자 후보 4: 발바닥이 보이게, 정면으로, 고개는 똑바로 카메라, 끊기지 않고 한 번에 탄력 있게)
+  const st={T:0,kn:0,pt:0},r0=K.g?K.g.rotation.y:0,c0=K.cam?{...K.cam}:null,cm=t=>{if(c0)camTo(c0,MID,t*KK.cam)};   // 카메라를 물려 다리 전체가 보이게
+  const L=lay({pose:(P,w)=>{const u=Math.min(1,st.T/KK.T);if(st.go)K.leg('r',true,{show:st.T>KK.ta-1,ang:st.T,ta:KK.ta,tb:KK.tb})   // 치마는 낮을 때 허벅지를 덮고, 다리 각도 ta→tb 사이에 밑단부터 차례로 놓아 줌(K.leg 설명 참고). 다리 살은 놓기 시작할 때부터 보임
+   mixP(P,{lift:'r',dx:.03,hipRoll:0,spine:[KK.lean*u,0,0],head:[-KK.lean*u*1.25,0,0],kneeL:3+2*u,kneeR:st.kn,leg:{r:{hip:st.T-st.kn,yaw:KK.yaw*u,pt:st.pt}},arms:{l:{raise:-22+12*u},r:{raise:-18+10*u}}},w)}});
+  const turn=t=>{if(K.g)K.g.rotation.y=lerp(r0,0,t)},back=t=>{const c=KK.bk,x=t-1;return 1+(c+1)*x*x*x+c*x*x};   // back: 끝에서 살짝 넘쳤다 돌아오는 탄력
+  await anim(900,E.io,t=>{L.w=t;turn(t);cm(t)});st.go=1;   // 치마 처리는 차는 내내, 다리 살은 높이 들었을 때만
+  await anim(KK.ms,t=>t,t=>{if(t<.42){const a=E.out(t/.42);st.T=KK.Tc*a;st.kn=KK.kc*a;st.pt=0}else{const b=back((t-.42)/.58);st.T=lerp(KK.Tc,KK.T,b);st.kn=Math.max(0,lerp(KK.kc,2,b));st.pt=KK.pt*Math.min(1,b)}});   // 2026-12-07 사용자: 무릎을 높이 접어 올렸다가(Tc·kc) 내리면서 발바닥으로 밀어 차기, 멈춤 없이 한 동작
+  // 찬 뒤 멈춤 없음(2026-12-07 사용자 0초): 출렁임이 멎자 바로 내림
+  await anim(800,t=>t,t=>{st.T=KK.T*(1-E.io(t));st.kn=2+24*Math.sin(Math.PI*t);st.pt=KK.pt*(1-E.io(t))});st.go=0;K.leg('r',false)
+  await anim(900,E.io,t=>{L.w=1-t;turn(1-t);cm(1-t)});LAY.delete(L);if(K.g)K.g.rotation.y=r0;if(c0)Object.assign(K.cam,c0);await wait(Math.max(0,d-3800))}};
 // 뒤로 돌아 엉덩이 보여 주기(2026-12-05 모션3, 사용자 선택: 시안 1·2 무작위). 비스듬히(약 135도) 돌아서 어깨 너머로 카메라를 봄
 // 카메라 눈맞춤(2026-12-05 사용자 요청 "돌아보는 모션은 카메라를 봐야"): 몸이 돌아간 만큼 허리 30%·고개 나머지로 카메라를 향하고, 높이 차이만큼 고개를 숙이거나 듦
 const aimCam=(P,w)=>{if(!K.g||!K.cam||w<=0)return;let a=-K.g.rotation.y*180/Math.PI;a=((a+180)%360+360)%360-180;
