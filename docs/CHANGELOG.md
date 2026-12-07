@@ -509,3 +509,4 @@
 - 2026-12-07 홀덤 딜러 몸 모양: 가슴 둥글게(3.3)·허리 -12%·흰 옷 목선 올리고 가슴골 살짝(사용자 선택 3번, docs/mockups/casino_holdem_dealer_neck.png). casino/dealer_shape.js, figure()에서 불러온 직후 적용
 - 2026-12-07 홀덤 딜러: 재킷 닫고 팽팽하게(가슴 4.2·허리 -12%·주름 펴기, 사용자 선택 2번, docs/mockups/casino_holdem_dealer_taut.png)로 바꿈
 - 2026-12-07 홀덤 딜러: 재킷 닫은 채 흰 옷 윗선을 131cm로 살짝 내려 짧은 가슴골(사용자 선택 1번, docs/mockups/casino_holdem_dealer_vneck.png, dealerShape vneck)
+- 2026-12-07 카지노 손님 심부름: 칩 $100 미만일 때만 새 부탁(ER_MAX), 대기 중 부탁은 $100 이상이 되면 취소
