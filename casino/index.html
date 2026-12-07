@@ -421,7 +421,7 @@ const animReady=Promise.all(['f','m'].map(sx=>loadGLB('models/anim_'+sx+'.glb').
 // Rocketbox normal + roughness maps (2026-12-07 user choice 3 "medium", docs/mockups/casino_vip_normal.png): models/nm/<name>_<body|head>_<n|r>.jpg, 512px, V flipped like the GLB textures
 const NM_SRC={Business_Male_01_vip:'Business_Male_01',Female_Adult_01_bartender:'Female_Adult_01',Female_Adult_07_dealer:'Female_Adult_07',Female_Adult_13_dealer2:'Female_Adult_13',
  vip_roux:'Business_Female_02',vip_lou:'Male_Adult_17',vip_aldridge:'Business_Male_04',vip_vivian:'Business_Female_04',vip_count:'Business_Male_05',vip_hale:'Business_Female_03',vip_lin:'Business_Female_01',vip_brandt:'Pilot_Male_03',vip_rosa:'Female_Adult_11',vip_tex:'Business_Male_07',vip_pemberton:'Female_Adult_09'};
-const LID=window.__LID!==undefined?window.__LID:0;
+const LID=window.__LID!==undefined?window.__LID:.2;// 2026-12-07 user choice 2 "a little" (docs/mockups/casino_people_eyes.png)
 const FIG_GAIN={Male_Adult_12:1.5};
 const NM_TEX={},NM_TL=new THREE.TextureLoader();
 function nmTex(u){if(!NM_TEX[u]){const t=NM_TEX[u]=NM_TL.load(u);t.flipY=false}return NM_TEX[u]}
