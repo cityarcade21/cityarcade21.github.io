@@ -73,10 +73,10 @@ nk = B.P[(np.abs(B.P[:, 1] - CY) < 0.08) & (np.abs(B.P[:, 0]) < 0.9) & (np.abs(B
 cx, cz = 0.0, (nk[:, 2].max() + nk[:, 2].min()) / 2; rx = np.abs(nk[:, 0]).max() + E('COFF', 0.05); rz = (nk[:, 2].max() - nk[:, 2].min()) / 2 + E('COFF', 0.05)
 X, uv, F = ring(cx, cz, rx, rz, CY - CH / 2, CY + CH / 2); W = near_weights(B, X, ~B.isarm, 6); add('bunny_white.jpg', X, uv, F, W)
 fz = cz + rz * 1.05; bc = np.array([0, CY - 0.02, fz + 0.04])
-for sx in (1, -1):
+for sx in ((1, -1) if E('BOW', 1) else ()):
     X, uv, F = ellipsoid(bc + np.array([sx * 0.16, 0, 0]), 0.15, 0.1, 0.04, rot((0, 0, 1), sx * 8))
     add(EARTEX, X, uv, F, near_weights(B, X, ~B.isarm, 6))
-X, uv, F = ellipsoid(bc + np.array([0, 0, 0.02]), 0.05, 0.065, 0.045, np.eye(3)); add(EARTEX, X, uv, F, near_weights(B, X, ~B.isarm, 6))
+if E('BOW', 1): X, uv, F = ellipsoid(bc + np.array([0, 0, 0.02]), 0.05, 0.065, 0.045, np.eye(3)); add(EARTEX, X, uv, F, near_weights(B, X, ~B.isarm, 6))
 
 # 3) 손목 커프스: 아래팔 뼈 → 손 뼈 사이 KY 자리에서 팔 단면을 재서 감싼 짧은 통
 for s in ('l', 'r'):
@@ -90,6 +90,55 @@ for s in ('l', 'r'):
     Rm = rot(v / sn, np.degrees(np.arctan2(sn, cs))) if sn > 1e-6 else np.eye(3)
     X = X @ Rm.T + p0 + ax_ * E('KH', 0.28)
     add('bunny_white.jpg', X, uv, F, near_weights(B, X, B.isarm, 6))
+
+# 4) 망사 uv 다시 펴기(NETUV=1): 몸 uv는 허벅지·종아리 칸 크기가 제각각이라, 다리마다 둘레 각도(u)·높이(v)로 편다
+for m in O['meshes'] if E('NETUV', 0) else []:
+    if m['name'] != 'tights': continue
+    P = np.array(m['pos'], float).reshape(-1, 3); F = np.array(m['idx']).reshape(-1, 3); sd = np.sign(P[:, 0]) + (P[:, 0] == 0)
+    xc = np.zeros(len(P)); zc = np.zeros(len(P))
+    for s_ in (1, -1):
+        k = sd == s_; yb = np.round(P[k, 1] / 0.25)
+        ub = np.unique(yb); ys = ub * 0.25
+        mx = np.array([P[k, 0][yb == b_].mean() for b_ in ub]); mz = np.array([P[k, 2][yb == b_].mean() for b_ in ub])
+        ker = np.ones(5) / 5; mx = np.convolve(np.pad(mx, 2, 'edge'), ker, 'valid'); mz = np.convolve(np.pad(mz, 2, 'edge'), ker, 'valid')
+        xc[k] = np.interp(P[k, 1], ys, mx); zc[k] = np.interp(P[k, 1], ys, mz)   # 높이 따라 매끈한 다리 중심(층마다 끊기면 망사 줄이 튐)
+    ang = np.arctan2(P[:, 0] - xc, P[:, 2] - zc) * sd   # 앞 가운데 0, 뒤에서 이음
+    u = (ang / (2 * np.pi)) % 1.0; v = (P[:, 1] - E('NVY0', -8.2)) / E('NVL', 10.0)
+    pos = list(P); uvl = [[a, b] for a, b in zip(u, v)]; Fn = F.copy()
+    for t, f in enumerate(F):   # 이음매를 건너는 삼각형은 점을 복사해 u+1로
+        if u[f].max() - u[f].min() > 0.5:
+            for j, vi in enumerate(f):
+                if u[vi] < 0.5:
+                    pos.append(P[vi]); uvl.append([u[vi] + 1, v[vi]]); Fn[t, j] = len(pos) - 1
+    sw = np.array(m['skinWeight']).reshape(len(P), -1); si = np.array(m['skinIndex']).reshape(len(P), -1)
+    src = []
+    for t, f in enumerate(F):
+        for j, vi in enumerate(f):
+            if Fn[t, j] >= len(P): src.append((Fn[t, j], vi))
+    src = dict(src); order = [src[i] for i in range(len(P), len(pos))]
+    m['pos'] = np.round(np.array(pos), 4).tolist(); m['uv'] = np.round(np.array(uvl) / [2, 1], 4).tolist(); m['idx'] = Fn.ravel().tolist()
+    m['skinIndex'] = np.concatenate([si, si[order]]).ravel().tolist(); m['skinWeight'] = np.concatenate([sw, sw[order]]).ravel().tolist()
+    if 'n' in m: n_ = np.array(m['n']).reshape(len(P), 3); m['n'] = np.concatenate([n_, n_[order]]).ravel().tolist()
+    if 'col' in m: c_ = np.array(m['col']); m['col'] = np.concatenate([c_, c_[order]]).tolist()
+
+# 5) 구두 매끈하게(SHOESM 번): 발가락 모양이 드러나지 않게 다듬고 그만큼 바깥으로
+for m in O['meshes'] if E('SHOESM', 0) else []:
+    if m['name'] != 'shoes': continue
+    P = np.array(m['pos'], float).reshape(-1, 3); F = np.array(m['idx']).reshape(-1, 3)
+    key = np.unique(np.round(P, 4), axis=0, return_inverse=True)[1].ravel(); G = np.zeros((key.max() + 1, 3)); cnt = np.zeros(key.max() + 1)
+    np.add.at(G, key, P); np.add.at(cnt, key, 1); G /= cnt[:, None]; Fg = key[F]
+    e = np.concatenate([Fg[:, [0, 1]], Fg[:, [1, 2]], Fg[:, [2, 0]]]); e = np.concatenate([e, e[:, ::-1]])
+    deg = np.bincount(e[:, 0], minlength=len(G)); top = G[:, 1] > G[:, 1].max() - 0.06   # 윗선은 고정
+    G0 = G.copy()
+    for it in range(int(E('SHOESM', 0))):
+        A = np.zeros_like(G); np.add.at(A, e[:, 0], G[e[:, 1]]); Gn = A / deg[:, None]
+        G = np.where(top[:, None], G0, G + 0.6 * (Gn - G))
+    d = G - G0; c = G0.mean(0)
+    out_ = (G0 - c); out_[:, 1] = 0; out_ /= np.linalg.norm(out_, axis=1)[:, None] + 1e-9
+    shrink = np.maximum(0, -(d * out_).sum(1))   # 안으로 줄어든 만큼 다시 밀어 냄
+    G = G + out_ * (shrink + E('SHOEPAD', 0.02))[:, None] * (~top)[:, None]
+    m['pos'] = np.round(G[key], 4).tolist()
+    m.pop('n', None)
 
 for tex, L in parts.items():
     P = np.concatenate([l[0] for l in L]); UV = np.concatenate([l[1] for l in L]); W = np.concatenate([l[3] for l in L])
