@@ -43,7 +43,7 @@ button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 #cash{font:700 22px var(--f-num);color:#9dffc8;font-variant-numeric:tabular-nums;text-shadow:0 0 12px rgba(80,255,170,.45)}
 #miniwrap{position:relative;align-self:flex-start;line-height:0}
 #mmZoom{display:flex;gap:4px;margin-top:5px;line-height:1;pointer-events:auto}#mmZoom button{flex:1;min-width:0;padding:5px 0;border-radius:5px;background:rgba(14,10,24,.8);border:1px solid rgba(255,255,255,.18);font:700 10px var(--f-body);color:#b9a9d6;cursor:pointer}#mmZoom button.on{background:#3ff0ff;color:#0c0618;border-color:#3ff0ff}   /* 미니맵 네모·나침반 안쪽·배율 버튼(2026-12-04 사용자 승인, 300m·1km·ALL) */
-#fuelRing{position:relative;width:50px;height:50px;margin:2px 0 12px;align-self:flex-start;line-height:1}#fuelRing svg{position:absolute;inset:0;width:100%;height:100%}#fuelRing .bg{fill:rgba(14,10,24,.85);stroke:rgba(255,255,255,.15);stroke-width:5}#fuelRing .fg{fill:none;stroke:#ffb347;stroke-width:5;stroke-linecap:round;stroke-dasharray:144.5 145;transition:stroke-dasharray .4s}#fuelRing b{position:absolute;inset:0;display:grid;place-items:center;font:16px/1 sans-serif}#fuelRing small{position:absolute;left:-6px;right:-6px;bottom:-11px;text-align:center;font:700 8px var(--f-body);color:#b9a9d6;letter-spacing:.08em;text-shadow:0 1px 2px #000}#fuelRing.low .fg{stroke:#ff4a3d}#fuelRing.low small{color:#ff8a7a}#fuelRing.fill .fg{stroke:#7dffb0}   /* 연료 동그라미(2026-12-04 사용자 요청, 시안 A) */
+#fuelRing{position:relative;width:50px;height:50px;margin:2px 0 12px;align-self:flex-start;line-height:1}#fuelRing svg{position:absolute;inset:0;width:100%;height:100%}#fuelRing .bg{fill:rgba(14,10,24,.85);stroke:rgba(255,255,255,.15);stroke-width:5}#fuelRing .fg{fill:none;stroke:#ffb347;stroke-width:5;stroke-linecap:round;stroke-dasharray:144.5 145;transition:stroke-dasharray .4s}#fuelRing b{position:absolute;inset:0;display:grid;place-items:start center;padding-top:7px;font:14px/1 sans-serif}#fuelRing small{position:absolute;left:0;right:0;bottom:8px;text-align:center;font:700 9px/1 var(--f-num);color:#fff;letter-spacing:0;text-shadow:0 1px 2px #000}#fuelRing.fill small{font-size:7px;bottom:9px}#fuelRing.low .fg{stroke:#ff4a3d}#fuelRing.low small{color:#ffb0a6}#fuelRing.fill .fg{stroke:#7dffb0}   /* 연료 동그라미(2026-12-04 사용자 요청, 시안 A) */
 #compass{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;background:rgba(14,10,24,.85);border:1px solid rgba(255,255,255,.35);box-shadow:0 0 8px rgba(0,0,0,.5);pointer-events:none}
 #compass i{position:absolute;inset:0;display:block}
 #compass i::before{content:'';position:absolute;left:50%;top:3px;margin-left:-4px;border:4px solid transparent;border-bottom:9px solid #ff3b55;border-top:0}
@@ -584,7 +584,7 @@ if(document.documentElement.classList.contains('go1')){var m=/[?&]city=([a-z]+)/
     else if(f&&!f.soon)C=f;
     else if(f)window.CITY_NOTE=f.name+' is coming soon. Opening Manhattan for now.'}catch(e){}
   const id=C.id;window.CITY_ID=id;window.CITY_DIR='cities/'+id+'/';
-  document.write('<script src="cities/'+id+'/city.js?v=53"><\/script><script src="cities/'+id+'/map.js?v=40"><\/script>'+(C.terrain?'<script src="cities/'+id+'/terrain.js?v=2"><\/script>':'')+(C.extras?'<script src="cities/'+id+'/extras.js?v=40"><\/script>':''));   // extras.js: 도시 전용 모양·소품(ENGINE_PLAN 6단계)
+  document.write('<script src="cities/'+id+'/city.js?v=55"><\/script><script src="cities/'+id+'/map.js?v=42"><\/script>'+(C.terrain?'<script src="cities/'+id+'/terrain.js?v=2"><\/script>':'')+(C.extras?'<script src="cities/'+id+'/extras.js?v=45"><\/script>':''));   // extras.js: 도시 전용 모양·소품(ENGINE_PLAN 6단계)
 })();
 </script>
 <!--/CITY-LOAD-->
@@ -827,7 +827,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const wrapA=a=>{if(!isFinite(a))return 0;if(a>Math.PI||a<-Math.PI)a-=Math.PI*2*Math.round(a/(Math.PI*2));return a};   // 값이 엉뚱해도 끝없이 돌지 않게
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 /* 도시 설정(cities/<도시>/city.js)으로 시작 화면 글자 채우기 */
-const VERSION='0.227';
+const VERSION='0.265';
 document.title='City Arcade: '+CITY.name;
 if(CITY.intro){const I=CITY.intro,b=$('#cityIntro'),e=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));   // 도시 소개 카드(city.js intro{name,line,items:[{svg,text}]})
   b.innerHTML=`<div class="ciName">${e(I.name||CITY.label)}</div><div class="ciCard">${I.line?`<p>${e(I.line)}</p>`:''}${(I.items||[]).map(it=>`<div class="ciIt">${it.svg||''}<span>${e(it.text)}</span></div>`).join('')}</div>`;b.hidden=false;$('#title').classList.add('hasIntro')}
@@ -933,6 +933,7 @@ const BLD_Q=(x,z)=>BLD_H.get(BLD_K(Math.floor(x/30),Math.floor(z/30)))||BLD_E;
 function inPoly(pts,x,z){let c=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const a=pts[i],b=pts[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
 function inBuilding(x,z,pad){
   for(const b of BLD_Q(x,z)){if(x<b.bb[0]-pad||x>b.bb[2]+pad||z<b.bb[1]-pad||z>b.bb[3]+pad)continue;
+    if(b.open&&b.open(x,z))continue;   // 도시 전용: 안으로 걸어 들어가는 건물(파리 생라자르역 대합실). open(x,z)가 true면 그 자리는 건물이 아님
     if(inPoly(b.pts,x,z))return b;
     if(pad>0)for(let i=0,j=b.pts.length-1;i<b.pts.length;j=i++){const a=b.pts[j],c=b.pts[i],dx=c[0]-a[0],dz=c[1]-a[1],L2=dx*dx+dz*dz||1;let t=((x-a[0])*dx+(z-a[1])*dz)/L2;t=t<0?0:t>1?1:t;
       if(Math.hypot(a[0]+dx*t-x,a[1]+dz*t-z)<pad)return b}}
@@ -1477,7 +1478,7 @@ function groundBuild(){const T=GND.T;if(!GND.ok||T.mesh===false)return;const TH=
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
     g.setIndex(idx);g.computeVertexNormals();g.computeBoundingSphere();const m=new THREE.Mesh(g,mat);m.renderOrder=2;scene.add(m)}}
 window.__gnd=GND;
-const XAPI={addFar,ground:GND,sunAt,skyHour:skyHourOf,get tunnels(){return TUNS},get fuel(){return FUEL&&(fuelStations(),FUEL.nextText=fuelNextText,FUEL)},THREE,get CUR(){return CUR},scene,windowMat,WARM,MIX,COOL,stoneMat,spireMat,roofMat,cnv,pick:a=>pick(a),R,rr,LL,MT,STY,aniso,ironMat,buildingGeo,texGlow,inBuilding,roadD:(x,z)=>roadDepth(ROAD_Q,x,z,_road).d,get LANDMARKS(){return LANDMARKS},get ENV(){return ENV},get GROUND(){return GROUND},get camera(){return camera},localHour:()=>localHour(),get PED(){return PED}};   // extras.js가 쓰는 엔진 도구. PED: 길 행인 InstancedMesh 묶음(읽기만, 방콕 우산)
+const XAPI={addFar,ground:GND,sunAt,skyHour:skyHourOf,get tunnels(){return TUNS},get fuel(){return FUEL&&(fuelStations(),FUEL.nextText=fuelNextText,FUEL)},THREE,get CUR(){return CUR},scene,windowMat,WARM,MIX,COOL,stoneMat,spireMat,roofMat,cnv,pick:a=>pick(a),R,rr,LL,MT,STY,aniso,ironMat,buildingGeo,texGlow,inBuilding,inWater,bldAdd,roadD:(x,z)=>roadDepth(ROAD_Q,x,z,_road).d,get LANDMARKS(){return LANDMARKS},get ENV(){return ENV},get GROUND(){return GROUND},get camera(){return camera},localHour:()=>localHour(),get PED(){return PED}};   // extras.js가 쓰는 엔진 도구. PED: 길 행인 InstancedMesh 묶음(읽기만, 방콕 우산)
 /* 망사르 지붕 도우미 (도시 전용 CX.mansard(b,h,X) → {mh:지붕 높이, ins:안쪽으로 들어가는 폭, dormer:지붕창 벽 재질, win:지붕창 유리 재질, chim:굴뚝 재질, gap:지붕창 간격} 또는 null) */
 function mansardPlan(P,sg,MS){let Q=P.slice(),ch=true;const tol=1;   // 거의 일직선인 점과 아주 짧은 변을 지워 1m 안쪽으로 다듬는다
   while(ch&&Q.length>3){ch=false;for(let i=0;i<Q.length&&Q.length>3;i++){const a=Q[(i+Q.length-1)%Q.length],b=Q[i],c=Q[(i+1)%Q.length],L=Math.hypot(c[0]-a[0],c[1]-a[1])||1;
@@ -3861,7 +3862,14 @@ const MTYPE={
   delivery:{tag:'DELIVERY',name:'Cargo delivery',color:0xffc34d,dot:'#ffc34d'},
   walk:{tag:'DOOR DROP-OFF',name:'Deliver on foot',color:0xff9a5c,dot:'#ff9a5c'},
   race:{tag:'STREET RACE',name:'Checkpoint race',color:0xff4fa3,dot:'#ff4fa3'},
-  escape:{tag:'HOT GOODS',name:'Police escape',color:0xff3b55,dot:'#ff3b55'}
+  escape:{tag:'HOT GOODS',name:'Police escape',color:0xff3b55,dot:'#ff3b55'},
+  // 손님 태우기(2026-12-07 사용자 승인, PO2 전달, 시안 docs/mockups/passenger_1.png B안): 미터기 없이 고정 요금 + 만족도 팁(최대 50%).
+  // 타 있는 동안 부딪치기·급정거·과속마다 만족도가 떨어지고 차 위에 얼굴+한마디. 내리면 Fare·Tip·Total 상자. 손님 옷은 riders에서 하나
+  passenger:{tag:'PASSENGER',name:'Passenger ride',short:'PASSENGER',active:'PASSENGER',color:0x5ad8ff,dot:'#5ad8ff',base:'ride',tipBox:true,
+    cargo:['a commuter','a tourist','a businesswoman','two friends','a student','a night-shift nurse'],pick:['Passenger aboard','Drive them to {place}'],done:'Dropped off',
+    riders:[{shirt:0x2c3e66,pants:0x26262e,hair:0x1e1a18},{shirt:0xe8e4da,pants:0x3a4a6a,hair:0x5a3a22,female:true},{shirt:0xc8343c,pants:0x2a2a30,hair:0x2a1e16},
+      {shirt:0x6a8a5a,pants:0xb8a888,hair:0xd8b060,female:true},{shirt:0x3a3a40,pants:0x1e1e24,hair:0x0e0e10},
+      {shirt:0xd8642a,pants:0x4a4a3a,hair:0x3a2a1a},{shirt:0x2a7aa8,pants:0x5a5040,hair:0x8a5a30,female:true}]}   // 끝 둘: 여행자·바람막이(자연 코스에도 어울리게)
 };
 /* 도시별 미션(2026-12-04, 사용자 요청: 엘 찰텐 등산객 태워 주기·캠핑장 배달, 모뉴먼트 밸리 휴게소). city.js
    missions:{use:['delivery','hiker','race'](나올 종류, 없으면 기본 넷+더한 것), add:{hiker:{base:'delivery'(움직임: delivery·walk·race·escape),
@@ -3873,7 +3881,8 @@ const MTYPE={
 const CM=CITY.missions||{};
 for(const [k,v] of Object.entries(CM.add||{}))MTYPE[k]=Object.assign({tag:k.toUpperCase(),name:k,color:0xffc34d,base:'delivery'},v,{dot:v.dot||'#'+(v.color??0xffc34d).toString(16).padStart(6,'0')});
 for(const k of Object.keys(MTYPE))MTYPE[k].base=MTYPE[k].base||k;
-const MUSE=(CM.use||Object.keys(MTYPE)).filter(k=>MTYPE[k]);
+const PAX_OK=CM.passenger!==false;   // 손님 미션: 모든 도시·코스에서 켬(2026-12-07 사용자 결정, PO2 전달 "아무 손님이나 다 받음"). 자기 손님 미션(hiker 등)과 함께 나옴. city.js missions.passenger:false로만 끔
+const MUSE=(CM.use||Object.keys(MTYPE).filter(k=>k!=='walk'&&k!=='race'&&(k!=='passenger'||PAX_OK))).filter(k=>MTYPE[k]);   // 기본 문 앞 배달·체크포인트 레이스는 뺌(2026-12-07 사용자 요청). 움직임(base)은 도시 미션이 쓰므로 남김
 const mT=m=>MTYPE[m.type]||MTYPE.delivery,mfill=(t,m)=>String(t).replace('{place}',m.place).replace('{cargo}',m.cargo);
 function newMission(){
   let types=MUSE.filter(t=>t!==lastType&&(MTYPE[t].base!=='walk'||walker.P));if(!types.length)types=MUSE.filter(t=>MTYPE[t].base!=='walk'||walker.P);
@@ -3887,11 +3896,11 @@ function newMission(){
 const RIDE={T:null,where:null,key:null,outT:0};
 function rideSnap(x,z){const rd=(a,b)=>roadDepth(ROAD_Q,a,b,_road).d;let R=null;
   for(let r=0;r<120&&!R;r+=2)for(let a=0;a<6.28;a+=.13){const px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r;if(rd(px,pz)>.5){R=[px,pz];break}}
-  if(!R)return {x,z,sx:x+3,sz:z,h:0};let sx=R[0],sz=R[1],h=0;
+  if(!R){window.__rideFail=(window.__rideFail||0)+1;return {x,z,sx:x+3,sz:z,h:0}}let sx=R[0],sz=R[1],h=0;   // __rideFail: 시험용, 길을 못 찾은 횟수
   for(let a=0;a<6.28;a+=.1){const px=R[0]+Math.cos(a)*7,pz=R[1]+Math.sin(a)*7;if(rd(px,pz)<-1.2&&!inBuilding(px,pz,1)){sx=px;sz=pz;h=Math.atan2(R[0]-px,R[1]-pz);break}}   // 길가(보도·풀밭), 길을 보고 선다
   return {x:R[0],z:R[1],sx,sz,h}}
-function rideToon(key){const k='ride_'+key,T0=MTYPE[key]||{};if(!TOON[k])TOON[k]=Object.assign({},TOON.rider,T0.rider||{});const T=makeToon(k);return T}
-function rideStand(key,x,z,h){rideClear();const T=RIDE.T=rideToon(key);RIDE.key=key;RIDE.where='road';T.root.position.set(x,0,z);T.root.rotation.y=h;scene.add(T.root)}
+function rideToon(key){const k='ride_'+key,T0=MTYPE[key]||{};if(!TOON[k]||T0.riders)TOON[k]=Object.assign({},TOON.rider,T0.riders?RIDE.look||T0.riders[0]:T0.rider||{});const T=makeToon(k);return T}
+function rideStand(key,x,z,h){rideClear();const T0=MTYPE[key]||{};RIDE.look=T0.riders?pick(T0.riders,Math.random):null;const T=RIDE.T=rideToon(key);RIDE.key=key;RIDE.where='road';T.root.position.set(x,0,z);T.root.rotation.y=h;scene.add(T.root)}
 function rideBoard(){if(!RIDE.T)return;const P=player.parts,T=RIDE.T;if(!P||!P.inner)return;T.root.parent&&T.root.parent.remove(T.root);
   const fresh=rideToon(RIDE.key);RIDE.T=fresh;toonSit(fresh);fresh.root.position.set(-.42,.74-fresh.hipY*fresh.S*fresh.LS,-.5);fresh.root.rotation.set(0,0,0);P.inner.add(fresh.root);RIDE.where='car'}
 function rideDrop(){if(!RIDE.T)return;const T=RIDE.T;T.root.parent&&T.root.parent.remove(T.root);
@@ -3899,18 +3908,49 @@ function rideDrop(){if(!RIDE.T)return;const T=RIDE.T;T.root.parent&&T.root.paren
 function rideClear(){if(RIDE.T&&RIDE.T.root.parent)RIDE.T.root.parent.remove(RIDE.T.root);RIDE.T=null;RIDE.where=null}
 function rideStep(dt){if(RIDE.where==='out'&&(RIDE.outT-=dt)<=0)rideClear();
   if(RIDE.where==='road'&&RIDE.T&&!onFoot){const d=Math.hypot(player.x-RIDE.T.root.position.x,player.z-RIDE.T.root.position.z);if(d<25)RIDE.T.root.rotation.y=Math.atan2(player.x-RIDE.T.root.position.x,player.z-RIDE.T.root.position.z)}}   // 다가오는 차를 본다
+/* 손님 만족도(tipBox 미션). PAX.sat 1→0. 부딪침(속도가 한 번에 5m/s 넘게 바뀜) -0.25(세면 -0.35), 급정거(시속 40km 넘게 달리다 초당 25m/s 넘게 줄임) -0.12,
+   과속(시속 120km 넘게 2초) -0.1. 같은 종류는 1.2~4초에 한 번만. 팁 = 요금 × 0.5 × 만족도. 시험 window.__pax */
+const PAX={on:false,sat:1,pv:null,dec:0,fast:0,cd:{},bub:null,bubT:0,box:null,boxT:0};window.__pax=PAX;
+const PAX_SAY={crash:['Hey! Watch the road!','Ouch! My neck!','Are you kidding me?!','We hit something!'],brake:['Whoa, easy on the brakes!','My coffee!','Gentle, please.'],
+  speed:['Slow down!','This isn\'t a race!','I want to live!'],ok:['Smooth ride. Thanks!','Nice driving. Keep the change.','Five stars from me.'],meh:['Not bad. Thanks.','Okay, we made it.'],bad:['Thanks... I guess.','I\'ll walk next time.'],awful:['Never again.','Worst ride ever.']};
+const paxFace=s=>s>.66?'😀':s>.33?'😐':'😠';
+function paxEl(){if(PAX.bub)return;const st=document.createElement('style');
+  st.textContent=`#paxBub{position:absolute;z-index:28;transform:translate(-50%,-100%);display:flex;align-items:center;gap:8px;padding:7px 12px 7px 8px;border-radius:14px;background:#fff;color:#111;font:700 14px system-ui,sans-serif;white-space:nowrap;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.35);transition:opacity .2s}
+#paxBub:after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#fff}#paxBub i{font-style:normal;font-size:22px;line-height:1}
+#paxBox{position:absolute;left:50%;top:39%;transform:translateX(-50%);z-index:28;width:min(350px,calc(100% - 32px));box-sizing:border-box;padding:14px 18px 12px;border-radius:14px;background:rgba(10,12,26,.93);border:1px solid #3ff0ff;box-shadow:0 0 18px rgba(63,240,255,.35);color:#e8e8ee;font:15px/1.5 system-ui,sans-serif;pointer-events:none}
+#paxBox .h{font:700 12px var(--f-num,monospace);color:#ffcf6e;letter-spacing:.08em;margin-bottom:6px}#paxBox .r{display:flex;justify-content:space-between}#paxBox .r b{color:#7dffb0;font-weight:700}
+#paxBox .t{border-top:1px solid rgba(255,255,255,.18);margin-top:7px;padding-top:6px;font-weight:700}#paxBox .q{margin-top:4px;font-size:13px;color:#bbb;font-style:italic}`;document.head.append(st);
+  PAX.bub=document.createElement('div');PAX.bub.id='paxBub';PAX.bub.hidden=true;PAX.box=document.createElement('div');PAX.box.id='paxBox';PAX.box.hidden=true;document.body.append(PAX.bub,PAX.box)}
+function paxStart(){Object.assign(PAX,{on:true,sat:1,pv:null,dec:0,fast:0,cd:{}})}
+function paxHit(kind,amt){if((PAX.cd[kind]||0)>0)return;PAX.cd[kind]=kind==='speed'?4:kind==='brake'?2.5:1.2;PAX.sat=Math.max(0,PAX.sat-amt);paxEl();
+  PAX.bub.innerHTML=`<i>${paxFace(PAX.sat)}</i>${pick(PAX_SAY[kind],Math.random)}`;PAX.bub.hidden=false;PAX.bub.style.opacity=1;PAX.bubT=1.8}
+const _pxv=new THREE.Vector3();
+function paxStep(dt){for(const k in PAX.cd)PAX.cd[k]-=dt;
+  if(PAX.bubT>0&&(PAX.bubT-=dt)<=0)PAX.bub.hidden=true;
+  if(PAX.boxT>0&&(PAX.boxT-=dt)<=0)PAX.box.hidden=true;
+  if(PAX.bub&&!PAX.bub.hidden){_pxv.set(player.x,2.6,player.z).project(camera);const r=renderer.domElement.getBoundingClientRect();PAX.bub.style.left=Math.max(110,Math.min(r.width-110,r.left+(_pxv.x+1)/2*r.width))+'px';PAX.bub.style.top=(r.top+(1-_pxv.y)/2*r.height-8)+'px'}
+  if(!PAX.on||RIDE.where!=='car'||mission.phase!=='active')return;
+  const sp=Math.hypot(player.vx,player.vz),pv=PAX.pv;PAX.pv=[player.vx,player.vz,sp];if(!pv||dt<=0)return;
+  const dv=Math.hypot(player.vx-pv[0],player.vz-pv[1]);
+  if(dv>5){paxHit('crash',dv>12?.35:.25);PAX.dec=0;PAX.cd.brake=Math.max(PAX.cd.brake||0,1.5);return}   // 부딪친 직후 감속은 급정거로 세지 않음
+  PAX.dec=PAX.dec*.8+((pv[2]-sp)/dt)*.2;if(PAX.dec>25&&pv[2]>11)paxHit('brake',.12);
+  PAX.fast=sp>33.4?PAX.fast+dt:0;if(PAX.fast>2){PAX.fast=0;paxHit('speed',.1)}}
+function paxFinish(fare){const m=mission,T=mT(m),s=PAX.sat;PAX.on=false;try{STATS.job(m.type)}catch(e){}
+  fare=Math.round(fare*(T.pay||1));const tip=Math.round(fare*.5*s),q=pick(PAX_SAY[s>.8?'ok':s>.5?'meh':s>.2?'bad':'awful'],Math.random);cash+=fare+tip;paxEl();
+  PAX.box.innerHTML=`<div class="h">DROP-OFF · ${String(m.place).toUpperCase()}</div><div class="r"><span>Fare</span><b>${fmt(fare)}</b></div><div class="r"><span>Tip ${paxFace(s)}</span><b>+${fmt(tip)}</b></div><div class="r t"><span>Total</span><b>+${fmt(fare+tip)}</b></div><div class="q">“${q}”</div>`;
+  PAX.box.hidden=false;PAX.boxT=4;PAX.bub&&(PAX.bub.hidden=true);sfx('cash');newMission()}
 const newPickup=newMission;
 window.__mission={m:mission,ride:RIDE,start:()=>startMission(),done:()=>finishMission(1000,'Delivered'),get cash(){return cash}};   // 시험용
 function startMission(){
   const m=mission;m.phase='active';
   if(m.base==='delivery'||m.base==='walk'||m.base==='ride'){
     const walk=m.base==='walk',T=mT(m);let [x,z]=roadPoint(170,330,m.x,m.z,walk?9.6:0);
-    if(m.base==='ride'){rideBoard();const t=T.to&&T.to.length?pick(T.to,Math.random):null;if(t){[x,z]=LL(t[0],t[1]);if(t[2])m.place=t[2]}const q=rideSnap(x,z);x=q.x;z=q.z}
+    if(m.base==='ride'){rideBoard();if(T.tipBox)paxStart();const t=T.to&&T.to.length?pick(T.to,Math.random):null;if(t){[x,z]=LL(t[0],t[1]);if(t[2])m.place=t[2]}const q=rideSnap(x,z);x=q.x;z=q.z}
     m.navX=m.navZ=undefined;if(walk&&typeof T.to==='function'){const t=T.to();if(t){x=t.x;z=t.z;if(t.place)m.place=t.place;if(t.park){m.navX=t.park[0];m.navZ=t.park[1]}}}   // 걸어서 가는 정해진 곳(2026-12-05 잠실 캐슬아일랜드): {x,z,place,park:[차 세울 곳 x,z]}. 네비는 park로 안내
     const d=Math.hypot(x-act.x,z-act.z);
     m.x=x;m.z=z;m.time=Math.round(d/15+(walk?32:14)+(T.extraT||0));setMarkerColor(walk?0xff9a5c:0x3ff0ff);
     if(walk)marker.g.scale.set(.45,1,.45);
-    setCargo(true);if(m.base!=='ride'&&!T.noStar){stars=Math.min(5,stars+1);escapeT=0}   // noStar: 경찰 별 없음(잠실 섬 배달)   // 손님은 경찰 별 없음
+    setCargo(m.base!=='ride');if(m.base!=='ride'&&!T.noStar){stars=Math.min(5,stars+1);escapeT=0}   // noStar: 경찰 별 없음(잠실 섬 배달)   // 손님은 경찰 별 없음
     
     {const T=mT(m);T.pick?toast(mfill(T.pick[0],m),mfill(T.pick[1]||'',m),sayOf(T.say,line(walk?'door':'cargo'))):toast('Cargo picked up',walk?`Walk it to the door at ${m.place}`:`${m.cargo} · the police picked it up on the radio`,line(walk?'door':'cargo'))}sfx('pick');
   }else if(m.base==='race'){
@@ -3926,12 +3966,12 @@ function startMission(){
 function finishMission(reward,title,sub){const T=mT(mission);try{STATS.job(mission.type)}catch(e){}reward=Math.round(reward*(T.pay||1));if(T.done)title=T.done;cash+=reward;toast(title+' +'+fmt(reward),sub||'',sayOf(T.sayDone,line('done')));sfx('cash');newMission()}
 function updateMission(dt){
   const m=mission,md=Math.hypot(m.x-act.x,m.z-act.z);
-  rideStep(dt);
+  rideStep(dt);paxStep(dt);
   if(m.phase==='start'){if(m.base==='ride'?(md<9&&!onFoot&&Math.hypot(player.vx,player.vz)<3):(md<6&&!onFoot))startMission();return}
   if(m.base==='escape'){m.time+=dt;if(stars===0)finishMission(Math.round(1800+Math.max(0,90-m.time)*10),'Escaped');return}
   m.time-=dt;
   if(m.base==='ride'){
-    if(md<9&&!onFoot&&Math.hypot(player.vx,player.vz)<3){rideDrop();finishMission(Math.round(500+Math.max(0,m.time)*25+stars*150),'Dropped off')}
+    if(md<9&&!onFoot&&Math.hypot(player.vx,player.vz)<3){rideDrop();const f=Math.round(500+Math.max(0,m.time)*25+stars*150);if(mT(m).tipBox)paxFinish(f);else finishMission(f,'Dropped off')}
   }else if(m.base==='delivery'){
     if(md<6&&!onFoot)finishMission(Math.round(400+Math.max(0,m.time)*25+stars*250),'Delivered',stars?'Includes a wanted bonus':'');
   }else if(m.base==='walk'){
@@ -3941,7 +3981,7 @@ function updateMission(dt){
       if(m.idx>=m.cps.length){finishMission(Math.round(900+Math.max(0,m.time)*30),'Race finished');return}
       m.x=m.cps[m.idx][0];m.z=m.cps[m.idx][1];m.time+=3;sfx('pick');toast(`Checkpoint ${m.idx}/${m.cps.length}`)}
   }
-  if(m.time<=0&&m.phase==='active'&&m.base!=='escape'){if(m.base==='ride')rideClear();toast('Out of time',m.base==='race'?'Try again in the next race':'The client called another driver',line('late'));sfx('down');newMission()}
+  if(m.time<=0&&m.phase==='active'&&m.base!=='escape'){if(m.base==='ride'){rideClear();PAX.on=false}toast('Out of time',m.base==='race'?'Try again in the next race':'The client called another driver',line('late'));sfx('down');newMission()}
 }
 
 /* ---------- 걸어 다니기 ---------- */
@@ -4075,7 +4115,7 @@ function kayWalk(K,dt,sp){
 /* 가슴 출렁임(2026-12-06 사용자 승인 세기, Room1009와 같음: 용수철 170·감쇠 9, 1/240초 간격, 최대 벗어남 약 3cm). 모델의 breast_l·breast_r 뼈(티셔츠 점만 묶여 있음)를 움직인다.
    몸(root) 기준 자리에서 계산해 그냥 달리거나 차가 일정하게 달릴 때는 뒤로 쏠리지 않고, 걸음·몸 흔들림과 root의 가속(출발·급정거·차 흔들림)만 느낀다. 걷는 케이와 운전석 케이는 상태(K.J)가 따로다 */
 // acc·amax: root 가속을 느끼는 정도와 상한, walk: 걷는 케이의 출렁임 배율(걸음 박자가 용수철 박자(약 2Hz)와 겹쳐 매 걸음 최대치까지 튀어서 줄임)
-const JIG=window.__JIG={K:170,C:9,max:.0315,acc:.2,amax:6,walk:.6};const _jw=new THREE.Vector3(),_jv=new THREE.Vector3(),_ja=new THREE.Vector3(),_jp=new THREE.Vector3(),_jq=new THREE.Quaternion();
+const JIG=window.__JIG={K:170,C:9,max:.0315,acc:.2,amax:6,walk:.6,g:.5};const _jw=new THREE.Vector3(),_jv=new THREE.Vector3(),_ja=new THREE.Vector3(),_jp=new THREE.Vector3(),_jq=new THREE.Quaternion();   // JIG.g: 전체 출렁임 크기(2026-12-07 사용자 요청으로 절반)
 function kayJig(K,dt,gain){
   const B=K.B,R=K.root;if(!B.breast_l||!(dt>0)||!R.visible)return;dt=Math.min(.1,dt);
   const J=K.J||(K.J={s:{},w:new THREE.Vector3(),v:new THREE.Vector3(),g:new THREE.Vector3(),ok:false});
@@ -4088,7 +4128,7 @@ function kayJig(K,dt,gain){
   for(const sd of ['l','r']){const bn=B['breast_'+sd],S=J.s[sd],a=R.worldToLocal(bn.getWorldPosition(_jp));if(!S.p)S.p=a.clone();
     for(let i=0;i<n;i++){_jv.subVectors(a,S.p).multiplyScalar(JIG.K).addScaledVector(S.v,-JIG.C).sub(_ja);S.v.addScaledVector(_jv,h);S.p.addScaledVector(S.v,h)}
     _jv.subVectors(S.p,a);if(_jv.length()>m){_jv.setLength(m);S.p.copy(a).add(_jv);S.v.multiplyScalar(.5)}
-    bn.position.copy(bn.parent.worldToLocal(R.localToWorld(_jv.multiplyScalar(gain||1).add(a))))}
+    bn.position.copy(bn.parent.worldToLocal(R.localToWorld(_jv.multiplyScalar((gain||1)*JIG.g).add(a))))}
 }
 const _wq=new THREE.Quaternion(),_wa=new THREE.Vector3();
 function stepWalker(dt){
@@ -4114,7 +4154,8 @@ function stepWalker(dt){
       const x=p[0]+dx*t,z=p[1]+dz*t,d=Math.hypot(x-w.x,z-w.z);if(d<bd){bd=d;cx=x;cz=z}}
     const ins=inPoly(b.pts,w.x,w.z),ux=(ins?cx-w.x:w.x-cx)/(bd||1),uz=(ins?cz-w.z:w.z-cz)/(bd||1);w.x=cx+ux*R*1.01;w.z=cz+uz*R*1.01}
   const cars=[player].concat(traffic,police,parked);
-  for(const c of cars){const dx=w.x-c.x,dz=w.z-c.z,d=Math.hypot(dx,dz);if(d<1.5&&d>.001){w.x=c.x+dx/d*1.5;w.z=c.z+dz/d*1.5}}
+  for(const c of cars){const dx=w.x-c.x,dz=w.z-c.z,d=Math.hypot(dx,dz);if(d<1.5&&d>.001&&Math.abs(w.y)<1.5){   // 낮은 산책로(굴다리 밑)를 걸을 때는 위 차도의 차에 밀리지 않는다(2026-12-07 잠실)
+   w.x=c.x+dx/d*1.5;w.z=c.z+dz/d*1.5}}
   w.x=clamp(w.x,WALK.x0,WALK.x1);w.z=clamp(w.z,WALK.z0,WALK.z1);
   {const wb=CX.walkBlock&&CX.walkBlock(w.x,w.z,w.y);if(wb===true||(wb!==false&&inWater(w.x,w.z))){w.x=w.px??w.x;w.z=w.pz??w.z}}   // 연못에는 못 들어간다. 도시 훅 CX.walkBlock(x,z,y): true 막음, false 물 위라도 걸음(다리), undefined 기본(2026-12-05 잠실 섬 다리)
   for(const s of PARKWALL){const dx=s[2]-s[0],dz=s[3]-s[1],L2=dx*dx+dz*dz||1;let t=((w.x-s[0])*dx+(w.z-s[1])*dz)/L2;if(t<0||t>1)continue;const cx=s[0]+dx*t,cz=s[1]+dz*t,d=Math.hypot(w.x-cx,w.z-cz);
@@ -4753,6 +4794,7 @@ function update(dt){
   else{camN+=(0-camN)*Math.min(1,dt*3);camS+=(0-camS)*Math.min(1,dt*3)}
   tmp.set(act.x-fx*back+sideX,up,act.z-fz*back+sideZ);
   camPos.lerp(tmp,1-Math.exp(-dt*5));
+  if(onFoot&&CX.camTop){const t=CX.camTop(camPos.x,camPos.z,walker.y);if(t!=null&&camPos.y>t)camPos.y=t}   // 도시 훅 CX.camTop(x,z,걷는높이): 카메라 최고 높이(2026-12-07 잠실 송파대로 굴다리 밑)
   {const cb=(x,z)=>inBuilding(x,z,.3)||(onFoot&&CX.groundY&&CX.groundY(x,z)>camPos.y-.4);   // 건물 안이거나 땅속(낮은 산책로에서 옹벽 뒤)
    let k=1;if(cb(camPos.x,camPos.z)){k=onFoot?.3:.55;for(let q=.9;q>(onFoot?.31:.56);q-=.1)if(!cb(act.x+(camPos.x-act.x)*q,act.z+(camPos.z-act.z)*q)){k=q;break}}
     camK+=(k-camK)*Math.min(1,dt*(k<camK?14:2.5))}

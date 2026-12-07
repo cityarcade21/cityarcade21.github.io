@@ -12,13 +12,25 @@ const KSIT=window.__KSIT={seat:.59,lean:4,hx:.17,hz:.5,hy:.97,knee:6,cross:0,lap
 const KW={A:.36,add:5,bob:.65,len:1.5*.102/.11};   // 한 걸음 주기 길이: 본 게임 값을 키에 맞춰 줄임
 const JIG={K:170,C:9,max:.0315,acc:.2,amax:6,walk:.6};
 let MP=null;
+// 카지노 K 옷(2026-12-06 사용자 선택 1·1, 시안 docs/mockups/casino_kay_outfits.jpg): 티+반바지·목폴라·칵테일 드레스·장교 군복 4모양 중 무작위, 색도 무작위.
+// ?fit=<id>면 그 옷, 'tee'면 티+반바지. 오프숄더·후드 등 다른 본편 옷은 쓰지 않는다
+const FIT_SHAPES=['tee','turtleneck','cocktail','officer','longtee'];   // longtee 목폴라 반팔 롱드레스(옆트임 게임용) 2026-12-07 사용자 추가
+function fit(dir){const want=new URLSearchParams(location.search).get('fit');
+ return fetch(dir+'outfits/list.json').then(r=>r.json()).then(Ls=>{Ls=Ls.filter(o=>FIT_SHAPES.includes(o.shape));let it=want&&Ls.find(o=>o.id===want);
+  if(!it){const sh=[...new Set(Ls.map(o=>o.shape))],s1=sh[Math.random()*sh.length|0],c=Ls.filter(o=>o.shape===s1);it=c[Math.random()*c.length|0]}
+  if(!it||it.shape==='tee')return null;return fetch(dir+'outfits/'+it.shape+'.json').then(r=>r.json()).then(O=>({O,tex:it.tex,id:it.id}))}).catch(()=>null)}
 function model(){const dir='../chars/kay/';
- return MP||(MP=fetch(dir+'hero_game.json').then(r=>r.json()).then(M=>new Promise((res,rej)=>{const L=new T.TextureLoader();let pend=0;M.G=[];
-  for(const m of M.meshes){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(m.pos.flat(),3));g.setAttribute('uv',new T.Float32BufferAttribute(m.uv.flat(),2));g.setIndex(m.idx);
+ return MP||(MP=Promise.all([fetch(dir+'hero_game.json').then(r=>r.json()),fit(dir)]).then(([M,F])=>new Promise((res,rej)=>{const L=new T.TextureLoader();let pend=0;M.G=[];window.__kayFit=F?F.id:'tee';
+  // 옷을 입으면(본 게임 kayModel과 같은 방식): 티·반바지를 빼고, 옷에 가려질 몸 삼각형(F.O.hide [시작,개수])도 빼고, 옷 메시와 'skin'(몸 그림) 메시를 더한다
+  const MS=[];for(const m of M.meshes){if(F&&(m.name==='tee'||m.name==='shorts'))continue;let idx=m.idx;
+   if(F&&m.name==='body'){const hd=new Uint8Array(idx.length/3),H=F.O.hide;for(let k=0;k<H.length;k+=2)hd.fill(1,H[k],H[k]+H[k+1]);idx=[];for(let t=0;t<hd.length;t++)if(!hd[t])idx.push(m.idx[t*3],m.idx[t*3+1],m.idx[t*3+2])}
+   MS.push(Object.assign({},m,{idx,ds:!!m.alpha||['shorts','tee'].includes(m.name)}))}
+  if(F)for(const m of F.O.meshes)MS.push(Object.assign({},m,{tex:m.name==='skin'?'body.jpg':'outfits/'+F.tex,ds:!!m.double}));
+  for(const m of MS){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(m.pos.flat(),3));g.setAttribute('uv',new T.Float32BufferAttribute(m.uv.flat(),2));g.setIndex(m.idx);
    if(m.n)g.setAttribute('normal',new T.Float32BufferAttribute(m.n,3));else g.computeVertexNormals();
    g.setAttribute('skinIndex',new T.Uint16BufferAttribute(m.skinIndex,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(m.skinWeight,4));
    pend++;const t=L.load(dir+m.tex,()=>{if(--pend===0)res(M)},undefined,rej);t.encoding=T.sRGBEncoding;t.anisotropy=4;
-   const hair=m.name==='hair',mat=new T.MeshLambertMaterial({map:t,skinning:true,side:(m.alpha||['shorts','tee'].includes(m.name))?T.DoubleSide:T.FrontSide,transparent:!!m.alpha&&!hair,alphaTest:hair?.55:m.alpha?.35:0,depthWrite:!m.alpha||hair,emissive:KC.emi,emissiveMap:t});
+   const hair=m.name==='hair',mat=new T.MeshLambertMaterial({map:t,skinning:true,side:m.ds?T.DoubleSide:T.FrontSide,transparent:!!m.alpha&&!hair,alphaTest:hair?.55:m.alpha?.35:0,depthWrite:!m.alpha||hair,emissive:KC.emi,emissiveMap:t});
    mat.color.setScalar(KC.bright);
    if(m.col){const c=[];for(const v of m.col)c.push(v,v,v);g.setAttribute('color',new T.Float32BufferAttribute(c,3));mat.vertexColors=true}
    M.G.push({g,mat,order:m.order||0})}})))}
@@ -32,19 +44,28 @@ function inst(M,g){
  const K={B,BD,g2,root,ph:0,mv:0,py:B.pelvis.position.y,pz:B.pelvis.position.z,mn,Lt:dirOf('thigh_l').length(),Lc:dirOf('calf_l').length(),arm:{},fk:{}};
  for(const s of ['l','r']){const U=dirOf('upperarm_'+s),F=dirOf('lowerarm_'+s);K.arm[s]={La:U.length(),Lb:F.length(),U:U.normalize(),F:F.normalize(),E:U.clone().cross(_kZ)}}
  for(const s of ['l','r']){const sg=s==='l'?1:-1,h=n=>new T.Vector3().fromArray(BD[n].head),kn=h('pinky_01_'+s).sub(h('index_01_'+s)).normalize();K.fk[s]=kn}
+ K.palm={};for(const s of ['l','r']){const h=n=>new T.Vector3().fromArray(BD[n].head),f=h('middle_01_'+s).sub(h('hand_'+s)).normalize(),n=new T.Vector3().crossVectors(K.fk[s],f);if(s==='r')n.negate();n.addScaledVector(f,-n.dot(f)).normalize();K.palm[s]={inv:new T.Matrix4().makeBasis(f,n,new T.Vector3().crossVectors(f,n)).invert()}}
  fingers(K,0);
  for(const o of M.G){const me=new T.SkinnedMesh(o.g,o.mat);me.frustumCulled=false;me.renderOrder=o.order;g2.add(me);me.updateMatrixWorld(true);me.bind(skel,me.matrixWorld)}
  return K}
 function fingers(K,c){const B=K.B;for(const s of ['l','r']){const sg=s==='l'?1:-1;['index','middle','ring','pinky'].forEach((f,i)=>{for(const [j,k] of [['01',.9],['02',1.1],['03',.8]])B[f+'_'+j+'_'+s].quaternion.setFromAxisAngle(K.fk[s],sg*((12+4*i)*k+c)*DEG)})}}
 function resetBones(K){for(const n in K.B){const b=K.B[n];if(!/^(index|middle|ring|pinky|thumb)/.test(n))b.quaternion.identity()}K.B.pelvis.position.set(K.B.pelvis.position.x,K.py,K.pz);K.g2.position.z=0}
 const _ks=new T.Vector3(),_kd=new T.Vector3(),_ke=new T.Vector3(),_kp=new T.Vector3(),_kv=new T.Vector3(),_kpq=new T.Quaternion(),_kq2=new T.Quaternion();
-function reach(K,s,target,pole){const B=K.B,R=K.arm[s],up=B['upperarm_'+s],lo=B['lowerarm_'+s],sc=_kv.setFromMatrixScale(K.g2.matrixWorld).x,a=R.La*sc,b=R.Lb*sc;
+function reach(K,s,target,pole,fdir){const B=K.B,R=K.arm[s],up=B['upperarm_'+s],lo=B['lowerarm_'+s],sc=_kv.setFromMatrixScale(K.g2.matrixWorld).x,a=R.La*sc,b=R.Lb*sc;
  up.getWorldPosition(_ks);B['clavicle_'+s].getWorldQuaternion(_kpq);
  const d=_kd.subVectors(target,_ks),D=Math.min(d.length(),a+b-.002);d.normalize();const ca=(a*a+D*D-b*b)/(2*a*D),sa=Math.sqrt(Math.max(0,1-ca*ca));
  _kp.copy(pole).addScaledVector(d,-pole.dot(d)).normalize();_ke.copy(d).multiplyScalar(ca*a).addScaledVector(_kp,sa*a);
  const lw=_kv.copy(d).multiplyScalar(D).sub(_ke).normalize();
  up.quaternion.setFromUnitVectors(R.U,_ke.normalize().applyQuaternion(_kq2.copy(_kpq).invert()));
- lo.quaternion.setFromUnitVectors(R.F,lw.applyQuaternion(_kq2.copy(_kpq).multiply(up.quaternion).invert()))}
+ lo.quaternion.setFromUnitVectors(R.F,lw.applyQuaternion(_kq2.copy(_kpq).multiply(up.quaternion).invert()));
+ // hand lies palm-down on the shoulder, fingers forward over it and tipped down (2026-12-07: the hand stood on edge before)
+ const H=B['hand_'+s],P=K.palm[s],fh=fdir?_kd.set(fdir.x,0,fdir.z).normalize():_kd.set(target.x-_ks.x,0,target.z-_ks.z).normalize(),tilt=KHAND.tilt*DEG;
+ const fT=_kv.copy(fh).multiplyScalar(Math.cos(tilt)).add(_ke.set(0,-Math.sin(tilt),0)).normalize();
+ const nT=_ke.set(0,-1,0).addScaledVector(fT,fT.y).normalize(),bT=_kp.crossVectors(fT,nT);
+ _km.makeBasis(fT,nT,bT).multiply(P.inv);_kq2.setFromRotationMatrix(_km);
+ lo.updateWorldMatrix(true,false);lo.getWorldQuaternion(_kpq);H.quaternion.copy(_kpq.invert().multiply(_kq2));
+ ['index','middle','ring','pinky'].forEach((f,i)=>{for(const [j,k] of [['01',1.2],['02',1.3],['03',1]])B[f+'_'+j+'_'+s].quaternion.setFromAxisAngle(K.fk[s],(s==='l'?1:-1)*(KHAND.curl+3*i)*k*DEG)})}
+const KHAND=window.KHAND={tilt:18,curl:15,fwd:.6},_km=new T.Matrix4();
 let clock=0;
 function walk(K,dt,sp){
  const B=K.B,q=_kq;K.mv+=(clamp(sp/1.2,0,1)-K.mv)*Math.min(1,dt*9);
@@ -71,7 +92,7 @@ function walk(K,dt,sp){
 const _h=new T.Vector3(),_p=new T.Vector3();
 function sit(K,g){const B=K.B,q=_kq,P=KSIT,sc=KC.sc;resetBones(K);
  // 엉덩이: 골반 뼈를 의자 높이에 맞춘다(엉덩이 살 두께 약 .1m). g(바깥 그룹)의 y는 카지노 코드가 -.05로 둔다
- const hipW=P.seat+.1-g.position.y;B.pelvis.position.y=(hipW-K.g2.position.y)/sc-B.Root.position.y;B.pelvis.position.z=K.pz;K.g2.position.z=P.fwd||0;
+ const hipW=(g.seat!=null?g.seat:P.seat)+.1-g.position.y;/* g.seat: 의자 대신 다른 높이(VIP 소파 2026-12-07) */B.pelvis.position.y=(hipW-K.g2.position.y)/sc-B.Root.position.y;B.pelvis.position.z=K.pz;K.g2.position.z=P.fwd||0;
  for(const s of ['l','r']){const sg=s==='l'?1:-1,cr=P.cross&&s==='r';
   if(cr){B['thigh_'+s].quaternion.setFromAxisAngle(_kX,-100*DEG).multiply(q.setFromAxisAngle(_kZ,20*DEG));B['calf_'+s].quaternion.setFromAxisAngle(_kX,84*DEG).multiply(q.setFromAxisAngle(_kZ,-8*DEG));B['foot_'+s].quaternion.setFromAxisAngle(_kX,20*DEG)}
   else{B['thigh_'+s].quaternion.setFromAxisAngle(_kX,-(84-(P.cross?4:0))*DEG).multiply(q.setFromAxisAngle(_kZ,-sg*(P.knee-(P.cross&&s==='l'?3:0))*DEG));B['calf_'+s].quaternion.setFromAxisAngle(_kX,(80+(P.cross?6:0))*DEG);B['foot_'+s].quaternion.setFromAxisAngle(_kX,-6*DEG)}}
@@ -96,15 +117,18 @@ function jig(K,dt,gain){
   for(let i=0;i<n;i++){_jv.subVectors(a,S.p).multiplyScalar(JIG.K).addScaledVector(S.v,-JIG.C).sub(_ja);S.v.addScaledVector(_jv,h);S.p.addScaledVector(S.v,h)}
   _jv.subVectors(S.p,a);if(_jv.length()>m){_jv.setLength(m);S.p.copy(a).add(_jv);S.v.multiplyScalar(.5)}
   bn.position.copy(bn.parent.worldToLocal(R.localToWorld(_jv.multiplyScalar(gain||1).add(a))))}}
+// g.hand={s:'l'|'r',t:world target,p:elbow pole}: one arm reaches a point (VIP shoulder, 2026-12-07)
 window.makeKay=function(scene){
  const g=new T.Group();scene.add(g);g.legs=[{rotation:{x:0}},{rotation:{x:0}}];g.want='idle';g.speed=1;
  let K=null,lx=null,lz=null,sitK='';
  g.play=(n,sp)=>{g.want=n;if(sp!==undefined)g.speed=sp};
  g.mixer=null;
  g.ready=model().then(M=>{K=inst(M,g);g.K=K;g.mixer={update(dt){clock+=dt;
-   if(g.want==='sit'){const k=JSON.stringify(KSIT)+g.position.y+g.rotation.y+KC.sc;if(sitK!==k||K.mv>0){K.mv=0;sit(K,g);sitK=k}lx=null;jig(K,dt,.4);return}
-   sitK='';const x=g.position.x,z=g.position.z;let sp=0;if(lx!==null&&dt>0)sp=Math.min(3,Math.hypot(x-lx,z-lz)/dt);lx=x;lz=z;
+   if(g.want==='sit'){const k=JSON.stringify(KSIT)+g.seat+g.position.y+g.rotation.y+KC.sc;if(sitK!==k||K.mv>0){K.mv=0;sit(K,g);sitK=k}lx=null;jig(K,dt,.4);return}
+   if(sitK){sitK='';K.B.hand_l.quaternion.identity();K.B.hand_r.quaternion.identity();fingers(K,0)}   // 일어서면 앉을 때 돌린 손목을 되돌린다(2026-12-07: 테이블에서 일어선 뒤 손바닥이 뒤를 향했음)
+   const x=g.position.x,z=g.position.z;let sp=0;if(lx!==null&&dt>0)sp=Math.min(3,Math.hypot(x-lx,z-lz)/dt);lx=x;lz=z;
    if(g.want!=='walk')sp=0;K.spF=(K.spF||0)+(sp-(K.spF||0))*Math.min(1,dt*10);
-   walk(K,dt,K.spF<.05?0:K.spF);jig(K,dt,JIG.walk)}};g.mixer.update(0)}).catch(e=>console.warn('kay',e));
+   walk(K,dt,K.spF<.05?0:K.spF);jig(K,dt,JIG.walk);
+   if(g.hand){reach(K,g.hand.s,g.hand.t,g.hand.p,g.hand.f);K.hOn=1}else if(K.hOn){K.hOn=0;K.B.hand_l.quaternion.identity();K.B.hand_r.quaternion.identity();fingers(K,0)}}};g.mixer.update(0)}).catch(e=>console.warn('kay',e));
  return g};
 })();

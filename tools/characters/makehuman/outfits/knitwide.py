@@ -318,18 +318,21 @@ ang = 2 * np.pi * np.arange(CL) / CL
 leg_in = np.zeros(len(B.P), bool)
 for side in (1, -1):
     ys = np.linspace(WAIST, ANKLE, RL)
-    cen = []; rr = []
+    cen = []; rr = []; qs_ = []
     for y in ys:
         q = B.section(y); q = q[q[:, 0] * side > -0.02]
         ov = E('OVL', 0.14) * np.clip((y + 0.2) / 0.8, 0, 1)        # 엉덩이 위: 가운데를 조금 넘어가 두 통이 겹치게(앞뒤 가운데가 갈라지지 않게)
         if y > -0.2: q = np.vstack([q, [[-side * ov, q[:, 1].min()], [-side * ov, q[:, 1].max()]]])
         c = np.array([np.median(q[:, 0]) if y < 0.6 else side * 0.55, np.median(q[:, 1])])
-        cen.append(c); rr.append(hull_radius(q, c, ang))
+        cen.append(c); rr.append(hull_radius(q, c, ang)); qs_.append(q)
     cen = np.array(cen); rr = np.array(rr)
     for k in range(4): cen = np.vstack([cen[:1], 0.5 * cen[1:-1] + 0.25 * (cen[2:] + cen[:-2]), cen[-1:]])
+    if E('FOLLOW', 0) > 0: rr = np.array([hull_radius(q, c, ang) for q, c in zip(qs_, cen)])   # 2026-12-06: 옮긴 중심에서 반지름을 다시 잼(엉덩이 아래 바지가 뒤로 밀려 불룩하던 것)
     rr = np.maximum(smooth_rows(rr.copy(), 2), rr)
+    raw_ = rr.copy()
     for _ in range(6):
-        S = rr.copy(); S[1:-1] = 0.5 * rr[1:-1] + 0.25 * (rr[2:] + rr[:-2]); rr = np.maximum(S, rr)
+        S = rr.copy(); S[1:-1] = 0.5 * rr[1:-1] + 0.25 * (rr[2:] + rr[:-2])
+        rr = np.maximum(S, raw_) if E('FOLLOW', 0) > 0 else np.maximum(S, rr)   # FOLLOW=1(2026-12-06 스키니진): 엉덩이 아래 접힘을 따라 들어감(예전엔 위아래로 큰 값만 남아 엉덩이 뒤가 불룩)
     hp = int(np.searchsorted(-ys, -0.3))                     # 사타구니 조금 아래부터 넓은 통
     base_r = rr[hp].mean()
     for i in range(hp + 1, RL):
@@ -346,6 +349,7 @@ for side in (1, -1):
     yi = np.clip(np.interp(-B.P[:, 1], -ys, np.arange(RL)), 0, RL - 1).astype(int)
     d = B.P[:, [0, 2]] - cen[yi]; a = np.arctan2(d[:, 0], d[:, 1]) % (2 * np.pi); ai = np.round(a / (2 * np.pi) * CL).astype(int) % CL
     leg_in |= sel & (np.hypot(d[:, 0], d[:, 1]) < rr[yi, ai] + POFF * 0.5)
+    if E('FOLLOW', 0) > 0: leg_in |= sel   # 스키니진: 허리~발목 다리 살은 모두 숨김(몸에 붙어 살이 점처럼 비치던 것)
     print('leg', side, 'thigh r', round(float(base_r), 2), 'hem r', round(float(rr[-1].mean()), 2))
 
 pos, uv, F, col, spans = combine(parts)

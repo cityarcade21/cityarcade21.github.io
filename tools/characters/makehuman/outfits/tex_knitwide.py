@@ -56,7 +56,18 @@ psh = psh * (1 - 0.1 * np.exp(-(d0 / 0.004) ** 2)) + 0.05 * np.exp(-((d0 - 0.01)
 pb = (v >= 0.52) & (v < 0.545)                                     # 허리 밴드
 psh = np.where(pb, 0.93, psh) * (1 - 0.18 * np.exp(-((v - 0.545) / 0.002) ** 2))
 psh *= 1 - 0.1 * ((v > 0.968) & (v < 0.971))                       # 밑단
-pants = pc[None, None, :] * psh[:, :, None]
+if os.environ.get('DENIM', '0') != '0':   # 2026-12-06 크롭티 스키니진: 청바지 결(다리 길이 방향 실 줄) + 앞쪽 바램, 주름선 없음
+    sl_ = np.array(Image.fromarray(rng.normal(128, 50, (S // 16, S)).clip(0, 255).astype(np.uint8)).resize((S, S), Image.BICUBIC), float)
+    fade = float(os.environ.get('FADE', '0.22')) * np.exp(-(d0 / 0.16) ** 2) * np.clip((v - 0.56) / 0.1, 0, 1) * (0.6 + 0.4 * np.exp(-((v - 0.66) / 0.08) ** 2))
+    psh = grain * (1 + float(os.environ.get('SLUB', '0.035')) * (sl_ - 128) / 50) * (1 + fade)
+    psh = np.where(pb, 0.9, psh) * (1 - 0.18 * np.exp(-((v - 0.545) / 0.002) ** 2))
+    psh *= 1 - 0.15 * ((v > 0.966) & (v < 0.972))
+    ds_ = np.abs(np.minimum(np.abs(u - 0.25), np.abs(u - 0.75)))   # 옆 솔기(실 색 줄)
+    sc2 = hx(os.environ.get('STITCH', '#b8875a'))
+    pants = pc[None, None, :] * psh[:, :, None]
+    pants = np.where(((ds_ < 0.004) & (v > 0.55))[:, :, None], pants * 0.75 + sc2 * 0.25, pants)
+else:
+    pants = pc[None, None, :] * psh[:, :, None]
 img = np.where((v < 0.5)[:, :, None], knit, pants)
 Image.fromarray(np.clip(img[::-1], 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(S / 1500)).save(sys.argv[1], quality=82)
 print(sys.argv[1])

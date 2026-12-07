@@ -31,6 +31,9 @@ cs = [c for c in list(range(C_ // 2 + 4, C_)) + list(range(0, C_ // 2 - 3)) if p
 top = X[0, cs]; rad = np.stack([np.sin(th[cs]), np.zeros(len(cs)), np.cos(th[cs])], 1)
 front = np.exp(-(phi[cs] / 0.8) ** 2)                            # 앞쪽 깃 끝은 더 길게(뾰족한 깃)
 r1 = top + rad * 0.03 + [0, 0.13, 0]
+if E('CTAP', 0) > 0:   # 2026-12-06 군복 셔츠: 깃 앞 끝에서 선 깃(r1)이 갑자기 끊겨 계단처럼 보여서, 끝 CTAP칸 동안 서서히 낮춤
+    k_ = np.arange(len(cs)); tq = np.clip(np.minimum(k_, len(cs) - 1 - k_) / E('CTAP', 0), 0, 1); tq = tq * tq * (3 - 2 * tq)
+    r1 = top + rad * 0.03 * tq[:, None] + np.array([0, 0.13, 0]) * (E('CTMIN', 0.0) + (1 - E('CTMIN', 0.0)) * tq)[:, None]
 r2 = top + rad * (E('CW', 0.11) + 0.1 * front[:, None]) - np.array([0, 1, 0]) * (E('CD', 0.24) + E('CPT', 0.3) * front)[:, None]   # 목 가까이 접혀 내려옴, 앞 깃 끝은 길고 뾰족하게
 Xc = np.stack([top, r1, r2]); n = len(cs)
 Uc = np.tile(np.linspace(0, 1, n), (3, 1)); Vc = np.tile(np.array([0.988, 0.99, 0.995])[:, None], (1, n))
