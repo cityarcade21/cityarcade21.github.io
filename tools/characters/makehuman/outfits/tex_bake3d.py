@@ -11,7 +11,7 @@ OPT = dict(a.split('=', 1) for a in sys.argv[6:])
 hx = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], float)
 m = [x for x in json.load(open(src))['meshes'] if x['name'] == mname][0]
 P = np.array(m['pos'], float).reshape(-1, 3); UV = np.array(m['uv'], float).reshape(-1, 2); F = np.array(m['idx']).reshape(-1, 3)
-Nn = np.array(m['n'], float).reshape(-1, 3)
+Nn = np.array(m['n'] if 'n' in m else np.zeros(len(P) * 3), float).reshape(-1, 3)
 im = np.array(Image.open(tin).convert('RGB'), float); H, W = im.shape[:2]
 
 GOLD, GOLDD = hx(OPT.get('GOLD', '#c9a243')), hx(OPT.get('GOLDD', '#7a5c1c'))
