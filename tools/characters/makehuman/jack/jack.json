@@ -1,18 +1,19 @@
 {
  "targets": {
-  "macrodetails/universal-male-young-averagemuscle-averageweight": 0.225,
-  "macrodetails/height/male-young-averagemuscle-averageweight-maxheight": 0.0675,
-  "macrodetails/universal-male-young-averagemuscle-maxweight": 0.275,
-  "macrodetails/height/male-young-averagemuscle-maxweight-maxheight": 0.0825,
-  "macrodetails/universal-male-young-maxmuscle-averageweight": 0.225,
-  "macrodetails/height/male-young-maxmuscle-averageweight-maxheight": 0.0675,
-  "macrodetails/universal-male-young-maxmuscle-maxweight": 0.275,
-  "macrodetails/height/male-young-maxmuscle-maxweight-maxheight": 0.0825,
-  "macrodetails/caucasian-male-young": 0.5,
-  "macrodetails/asian-male-young": 0.5,
+  "macrodetails/universal-male-young-averagemuscle-averageweight": 0.3825,
+  "macrodetails/height/male-young-averagemuscle-averageweight-maxheight": 0.1147,
+  "macrodetails/universal-male-young-averagemuscle-maxweight": 0.4675,
+  "macrodetails/height/male-young-averagemuscle-maxweight-maxheight": 0.1403,
+  "macrodetails/universal-male-young-maxmuscle-averageweight": 0.0675,
+  "macrodetails/height/male-young-maxmuscle-averageweight-maxheight": 0.0202,
+  "macrodetails/universal-male-young-maxmuscle-maxweight": 0.0825,
+  "macrodetails/height/male-young-maxmuscle-maxweight-maxheight": 0.0248,
+  "macrodetails/caucasian-male-young": 1.0,
   "macrodetails/proportions/male-young-averagemuscle-averageweight-idealproportions": 1.0,
   "chin/chin-width-incr": 0.2,
-  "neck/neck-scale-horiz-incr": 0.2
+  "neck/neck-scale-horiz-incr": 0.2,
+  "nose/nose-hump-incr": 0.25,
+  "nose/nose-scale-vert-incr": 0.15
  },
  "parts": [
   {

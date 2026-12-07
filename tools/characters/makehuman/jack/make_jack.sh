@@ -10,7 +10,8 @@ python3 -I build.py $M $R/sys $O jack/jack.json | tail -1
 python3 -I rig.py $M $O $O/model.json $O/j.r.json >/dev/null
 python3 -I expr.py $M $O $O/model.json $O/j.r.json $O/jack.json >/dev/null
 python3 jack/glasses.py $O/jack.json
-python3 scale.py $O/jack.json $O/jack.json 0.945   # 맨발 키 19.05 → 18.0(180cm)
+SC=$(python3 -c "import numpy as np,sys;b=np.load(sys.argv[1])[:13380];print(18.0/(b[:,1].max()-b[:,1].min()))" $O/base.npy)
+python3 scale.py $O/jack.json $O/jack.json $SC   # 맨발 키를 18.0(180cm)으로 맞춤
 rm -f $O/j.r.json
 mkdir -p $O/game && HEADY=7.9 TARGET='{"body":5200,"eyes":320,"brows":192,"lashes":368,"suit":1500,"shoes":480,"hair":1100,"glasses":800}' python3 decimate.py $O/jack.json $O/tmp_game.json && python3 textures_game.py $O/tmp_game.json $O/game/ && rm -f $O/tmp_game.json
 [ -f $O/game/hero_game.json ] && mv $O/game/hero_game.json $O/game/jack_game.json

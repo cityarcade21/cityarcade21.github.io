@@ -1,5 +1,5 @@
 # 잭 그림 만들기: python3 tex_jack.py <기본재료 sys> <출력>
-# 피부 = 백인·아시아 남성 피부 반반, 흰 셔츠 + 검은 슬랙스(male_casualsuit01 다시 칠함), 검은 구두, 검은 머리, 갈색 눈
+# 피부 = 백인 남성 피부에 올리브빛, 흰 셔츠 + 검은 슬랙스(male_casualsuit01 다시 칠함), 검은 구두, 검은 머리, 갈색 눈
 import sys, numpy as np
 from PIL import Image, ImageFilter
 S,OUT=sys.argv[1],sys.argv[2]
@@ -12,7 +12,7 @@ def save(a,fn,mode="RGB"):
 # 피부: 두 피부를 반씩 섞고 살짝 따뜻하게
 c=L("skins/young_caucasian_male/young_lightskinned_male_diffuse.png",size=(1024,1024))
 a=L("skins/young_asian_male/young_lightskinned_male_diffuse3.png",size=(1024,1024))
-sk=c*0.5+a*0.5; sk*=np.array([1.0,0.97,0.93]); save(sk,"skin.jpg")
+sk=c*np.array([1.0,0.96,0.86]); save(sk,"skin.jpg")   # 이탈리아인: 백인 피부에 올리브빛(노랑 쪽으로)
 # 옷
 o=L("clothes/male_casualsuit01/male_casualsuit01_diffuse.png"); H,W,_=o.shape
 lum=o.mean(2)/255.
