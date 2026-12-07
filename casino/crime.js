@@ -34,6 +34,15 @@ function figs(){if(F)return F;F={thief:figure(CR.thief,'m'),creep:figure(CR.cree
  for(const k in F){const f=F[k];f.visible=false;if(k!=='guard')f.ready.then(()=>vipTint(f.model,SKIN_M))}
  {const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:texText('SECURITY','#29d6ff','40px Bungee',512,80,8),transparent:true,depthTest:false,fog:false}));sp.scale.set(1.2,.19,1);sp.position.y=2.05;sp.renderOrder=8;F.guard.add(sp)}
  return F}
+// hat / sunglasses so they don't look like the lobby guests (2026-12-07 user choice 3). Placed once in the idle pose, then parented to the head bone.
+const GEAR={beanie:{y:.133,z:.0,r:.114,tilt:-.32},shades:{y:.103,z:.118}};
+function gear(f,kind){if(f.gear||!f.model)return;const h=f.model.getObjectByName('Bip01_Head');if(!h)return;f.updateMatrixWorld(true);
+ const p=new THREE.Vector3();h.getWorldPosition(p);const g=new THREE.Group(),G=GEAR[kind],blk=new THREE.MeshLambertMaterial({color:0x0a0a0d});
+ if(kind==='beanie'){const m=new THREE.Mesh(new THREE.SphereGeometry(G.r,16,10,0,Math.PI*2,0,Math.PI*.55),blk);m.scale.set(1,.95,1.08);g.add(m);
+  const rim=new THREE.Mesh(new THREE.CylinderGeometry(G.r*1.01,G.r*1.03,.04,16,1,true),new THREE.MeshLambertMaterial({color:0x16161a,side:THREE.DoubleSide}));rim.position.y=-.005;rim.scale.z=1.08;g.add(rim)}
+ else{const gl=new THREE.MeshLambertMaterial({color:0x050507});for(const x of[-.036,.036]){const l=new THREE.Mesh(new THREE.BoxGeometry(.056,.032,.01),gl);l.position.x=x;g.add(l)}
+  const br=new THREE.Mesh(new THREE.BoxGeometry(.15,.008,.008),gl);br.position.y=.012;g.add(br);for(const x of[-.073,.073]){const a=new THREE.Mesh(new THREE.BoxGeometry(.006,.006,.11),gl);a.position.set(x,.01,-.055);g.add(a)}}
+ const fw=new THREE.Vector3(Math.sin(f.rotation.y),0,Math.cos(f.rotation.y));g.position.copy(p).addScaledVector(fw,G.z);g.position.y+=G.y;g.rotation.set(G.tilt||0,f.rotation.y,0,'YXZ');scene.add(g);h.attach(g);f.gear=g}
 const ready=f=>!!f.model;
 function walk(f,tx,tz,sp,dt){const dx=tx-f.position.x,dz=tz-f.position.z,d=Math.hypot(dx,dz);if(d<.15){f.play('idle',1);return true}
  const s=Math.min(d,sp*dt);let nx=f.position.x+dx/d*s,nz=f.position.z+dz/d*s;
@@ -47,7 +56,7 @@ function spawnFar(f,from){let best=null,bd=0;for(const w of WP){const d=Math.hyp
  if(!best)best=WP[Math.random()*WP.length|0];f.position.set(best[0],0,best[1]);f.visible=true}
 // ---- events ----
 function start(kind,victim){const f=figs()[kind==='pick'?'thief':'creep'];if(!ready(f)||!ready(F.guard))return false;
- E={kind,victim,f,st:'come',t:0,amt:0};spawnFar(f,victim==='kay'?kay:victim.fig);if(victim!=='kay')victim.errHold=1;return true}
+ E={kind,victim,f,st:'come',t:0,amt:0};spawnFar(f,victim==='kay'?kay:victim.fig);f.play('idle',1);f.mixer.update(0);gear(f,kind==='pick'?'beanie':'shades');if(victim!=='kay')victim.errHold=1;return true}
 function end(){if(E){if(E.victim!=='kay')E.victim.errHold=0;E.f.visible=false;F.guard.visible=false}E=null;hideUI()}
 function leave(fig,dt,sp){const x=EXIT.reduce((a,b)=>Math.hypot(b[0]-fig.position.x,b[1]-fig.position.z)<Math.hypot(a[0]-fig.position.x,a[1]-fig.position.z)?b:a);return walk(fig,x[0],x[1],sp,dt)}
 function caught(){if(!E)return;const g=F.guard,f=E.f;g.position.set(f.position.x+(kay.position.x>f.position.x?1:-1)*1.1,0,f.position.z+.5);/* on Kay's side so he stays on screen */g.visible=true;g.rotation.y=Math.atan2(f.position.x-g.position.x,f.position.z-g.position.z);
@@ -91,5 +100,5 @@ function step(dt){
  if(E.st==='gone'){hideUI();if(leave(f,dt,E.kind==='pick'?4.2:1.8)||E.t>12)end()}}
 // pause/clean up when Kay sits down or enters the VIP room mid-event
 (function watch(){requestAnimationFrame(watch);if(E&&(tableOpen||vipMode)){end()}else if(!E&&btn.style.display==='block')hideUI()})();
-window.stepCrime=step;window.__crime={CR,start:(k,v)=>{if(E)end();figs();return F.guard.ready.then(()=>Promise.all([F.thief.ready,F.creep.ready])).then(()=>start(k,v==='guest'?roam.find(g=>g.fig.visible&&!g.errHold):'kay'))},get E(){return E},get F(){return F}};
+window.stepCrime=step;window.__crime={CR,start:(k,v)=>{if(E)end();figs();return F.guard.ready.then(()=>Promise.all([F.thief.ready,F.creep.ready])).then(()=>start(k,v==='guest'?roam.find(g=>g.fig.visible&&!g.errHold):'kay'))},get E(){return E},get F(){return F},GEAR,gear};
 })();
