@@ -521,16 +521,4 @@
 - (0.241) 2026-12-07 VIP 어깨 손: 손바닥이 어깨를 덮고 손가락이 앞으로 살짝 넘어가게(사용자 선택 1번 살짝 얹기+손가락 조금 굽힘, KHAND tilt 18·curl 15, 시안 docs/mockups/casino_vip_hand.png)
 - (0.241) 2026-12-07 카지노 VIP 12명(랜덤 1명, casino/vip.js, models/vip_*.glb)
 - (0.241) 2026-12-07 카지노 VIP 옷 색 매번 무작위(vipTint)
-- 2026-12-07 홀덤 딜러 몸 모양: 가슴 둥글게(3.3)·허리 -12%·흰 옷 목선 올리고 가슴골 살짝(사용자 선택 3번, docs/mockups/casino_holdem_dealer_neck.png). casino/dealer_shape.js, figure()에서 불러온 직후 적용
-- 2026-12-07 홀덤 딜러: 재킷 닫고 팽팽하게(가슴 4.2·허리 -12%·주름 펴기, 사용자 선택 2번, docs/mockups/casino_holdem_dealer_taut.png)로 바꿈
-- 2026-12-07 홀덤 딜러: 재킷 닫은 채 흰 옷 윗선을 131cm로 살짝 내려 짧은 가슴골(사용자 선택 1번, docs/mockups/casino_holdem_dealer_vneck.png, dealerShape vneck)
-- 2026-12-07 카지노 손님 심부름: 칩 $100 미만일 때만 새 부탁(ER_MAX), 대기 중 부탁은 $100 이상이 되면 취소
-- 2026-12-07 카지노 VIP 방을 왼쪽 벽 너머로 옮김(뒷벽 문 막음, 슬롯 2대 뺌, 방 안 카메라는 방 안쪽을 봄, 시안 docs/mockups/casino_vip_left.png)
-- 2026-12-07 카지노 심부름 기준 $100→$300 미만
-- 2026-12-07 카지노 심부름 기준 $300→$200 미만
-- 2026-12-07 카지노 VIP: Kay를 손님 옆에 더 가까이(소파 0.7m·테이블 0.55m), 블랙잭에서 Kay 손을 Vance 어깨에 얹음(사용자 선택 4·4·1)
-- 2026-12-07 카지노 나가기(문 버튼·메뉴 EXIT): 입구 화면으로 가면서 전체 화면도 풂(사용자 요청, ENTER 누르면 다시 전체 화면)
-- 2026-12-07 VIP 어깨 손: 손바닥이 어깨를 덮고 손가락이 앞으로 살짝 넘어가게(사용자 선택 1번 살짝 얹기+손가락 조금 굽힘, KHAND tilt 18·curl 15, 시안 docs/mockups/casino_vip_hand.png)
-- 2026-12-07 카지노 VIP 12명(랜덤 1명, casino/vip.js, models/vip_*.glb)
-- 2026-12-07 카지노 VIP 옷 색 매번 무작위(vipTint)
-- 2026-12-07 카지노 VIP 소파에 앉을 때 무릎이 끊겨 보이던 것 고침(앞으로 .25m·아래로 .05m, vipToSofa)
+- (0.242) 2026-12-07 카지노 VIP 소파에 앉을 때 무릎이 끊겨 보이던 것 고침(앞으로 .25m·아래로 .05m, vipToSofa)
