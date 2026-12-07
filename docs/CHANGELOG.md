@@ -524,3 +524,4 @@
 - (0.242) 2026-12-07 카지노 VIP 소파에 앉을 때 무릎이 끊겨 보이던 것 고침(앞으로 .25m·아래로 .05m, vipToSofa)
 - (0.243) 2026-12-07 카지노 VIP 옷 색: 갈색 재킷도 바뀌게(인물별 피부 자리 지정), 치마·청바지 얼룩 없앰
 - (작업 브랜치, 카지노5) 카지노 인물 전부(VIP 12명·로비 손님·딜러·바텐더)에 Rocketbox 굴곡(노멀)·광택(거칠기) 그림을 되살림, 세기 3번 보통(사용자 선택, 시안 docs/mockups/casino_vip_normal.png). casino/models/nm/, index.html figNM
+- (작업 브랜치, 카지노5) 카지노 인물 26개 얼굴 그림 다듬기: 피부 매끈+입술·눈매·볼 화장(여자), 매끈만(남자). 사용자 선택 3, 시안 docs/mockups/casino_vip_face.png, 눈매 그늘은 시안보다 조금 옅게(눈이 졸려 보여서). 도구 tools/casino/face_fix.py·glbimg.py
