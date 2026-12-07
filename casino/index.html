@@ -382,8 +382,9 @@ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat
 const f=new THREE.Mesh(new THREE.PlaneGeometry(X1-X0,Z1-Z0),new THREE.MeshLambertMaterial({map:t}));f.rotation.x=-Math.PI/2;f.position.set(0,0,(Z0+Z1)/2);scene.add(f)}
 // walls & ceiling
 const wallM=L(0x2a1838),ceilM=L(0x1a1020);
-const DOOR=1.3,DH=2.45;// doorway in the back wall to the VIP room
-B(X1-DOOR,H,.2,wallM,-(DOOR+X1)/2,H/2,Z0);B(X1-DOOR,H,.2,wallM,(DOOR+X1)/2,H/2,Z0);B(2*DOOR,H-DH,.2,wallM,0,(H+DH)/2,Z0);B(X1-X0,H,.2,wallM,0,H/2,Z1);B(.2,H,Z1-Z0,wallM,X0,H/2,(Z0+Z1)/2);B(.2,H,Z1-Z0,wallM,X1,H/2,(Z0+Z1)/2);
+const DOOR=1.3,DH=2.45,VZC=-4.7;// doorway in the left wall to the VIP room (2026-12-07 user choice, docs/mockups/casino_vip_left.html)
+B(X1-X0,H,.2,wallM,0,H/2,Z0);B(X1-X0,H,.2,wallM,0,H/2,Z1);
+{const a=VZC-DOOR-Z0,b=Z1-(VZC+DOOR);B(.2,H,a,wallM,X0,H/2,Z0+a/2);B(.2,H,b,wallM,X0,H/2,Z1-b/2);B(.2,H-DH,2*DOOR,wallM,X0,(H+DH)/2,VZC)}B(.2,H,Z1-Z0,wallM,X1,H/2,(Z0+Z1)/2);
 B(X1-X0,.2,Z1-Z0,ceilM,0,H,(Z0+Z1)/2);
 // ceiling light panels + gold columns
 const lampM=new THREE.MeshBasicMaterial({color:0xffe1a0});
@@ -399,7 +400,8 @@ B(9,.08,.05,new THREE.MeshBasicMaterial({color:0x29d6ff}),0,3.2,Z0+.15)}
 // slot machines along side walls
 const slots=[];
 const slotCols=[0x29d6ff,0xffd24a,0xff3d8b,0x7cff8a];
-for(const side of[-1,1])for(let i=0;i<7;i++){const z=3-i*3.1,x=side*(X1-.7);
+for(const side of[-1,1])for(let i=0;i<7;i++){if(side<0&&(i===2||i===3))continue;// the VIP door
+ const z=3-i*3.1,x=side*(X1-.7);
  const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=-side*Math.PI/2;scene.add(g);
  B(1,1.9,.8,L(0x3b2a52),0,.95,0,g);B(1.05,.25,.85,goldM,0,1.98,0,g);
  const sm=new THREE.MeshBasicMaterial({color:slotCols[(i+(side>0?2:0))%4]});
@@ -443,7 +445,8 @@ function table(x,z,name,open,dealer,stools){
   for(const a of stools||[-.5,0,.5]){const s=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.08,12),L(0xd0102a));s.position.set(Math.sin(a)*3.1,.55,Math.cos(a)*3.1);g.add(s);const p=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.55,6),goldM);p.position.set(Math.sin(a)*3.1,.275,Math.cos(a)*3.1);g.add(p)}}
  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:texText(name,open?'#ffd24a':'#999999','56px Bungee',640,100,open?10:0),transparent:true}));
  sp.scale.set(3.6,.56,1);sp.position.set(0,2.75,0);g.add(sp);
- tables.push({x,z,name,open});}
+ tables.push({x,z,name,open,g,r:0});}
+const tBack=(t,dx,dz)=>dx*Math.sin(t.r)+dz*Math.cos(t.r)<0;// behind the dealer, in the table's own frame
 table(0,-6,'BLACKJACK',true);
 // ---------- AI guests ----------
 const GUESTS=[
@@ -487,7 +490,7 @@ function freeGuests(){return GUESTS.filter(g=>g.seat===undefined||g.seat===null)
  const hs=[0,1,3].sort(()=>Math.random()-.5),hn=Math.random()<.5?1:2;for(let k=0;k<hn;k++)seatHold(hs[k],pool[4+k])}
 // the rest walk around or stand at slot machines
 const WP=[[-6,1],[-6,-4],[-6,-10],[6,1],[6,-4],[6,-10],[0,-11],[-3,2],[3,2],[0,-15.6]];
-const SLOT_SPOTS=[];for(const side of[-1,1])for(let i=0;i<7;i++)SLOT_SPOTS.push([side*(X1-1.7),3-i*3.1,side]);
+const SLOT_SPOTS=[];for(const side of[-1,1])for(let i=0;i<7;i++)if(!(side<0&&(i===2||i===3)))SLOT_SPOTS.push([side*(X1-1.7),3-i*3.1,side]);
 function startRoam(g){g.seat=null;const f=g.fig;f.visible=true;f.position.y=0;f.play('idle',1);
  const sp=SLOT_SPOTS[Math.random()*SLOT_SPOTS.length|0];
  if(Math.random()<.5){g.mode='slot';f.position.set(sp[0],0,sp[1]);f.rotation.y=sp[2]>0?Math.PI/2:-Math.PI/2;g.wait=4+Math.random()*10}
@@ -506,7 +509,7 @@ function stepGuests(dt){
   if(d<.2){if(Math.random()<.35){const sp=SLOT_SPOTS[Math.random()*SLOT_SPOTS.length|0];g.mode='slot';f.position.set(sp[0],0,sp[1]);f.rotation.y=sp[2]>0?Math.PI/2:-Math.PI/2;g.wait=5+Math.random()*10}
    else{g.to=pickWP(g);g.wait=1+Math.random()*3}continue}
   const sp=Math.min(d,1.5*dt);let nx=f.position.x+dx/d*sp,nz=f.position.z+dz/d*sp;
-  for(const t of tables){const ex=nx-t.x,ez=nz-t.z,e=Math.hypot(ex,ez),r=ez<0?1.1:4.2;if(e<r){nx=t.x+ex/e*r;nz=t.z+ez/e*r}}
+  for(const t of tables){const ex=nx-t.x,ez=nz-t.z,e=Math.hypot(ex,ez),r=tBack(t,ex,ez)?1.1:4.2;if(e<r){nx=t.x+ex/e*r;nz=t.z+ez/e*r}}
   if(Math.abs(nx)<3.6&&nz<-16.4)nz=-16.4;// the bar counter and stools
   const kx=nx-kay.position.x,kz=nz-kay.position.z,kd=Math.hypot(kx,kz);if(kd<.8){g.wait=.6;continue}
   f.position.x=nx;f.position.z=nz;f.rotation.y=Math.atan2(dx,dz);f.play('walk',1.1)}
@@ -578,29 +581,34 @@ const BAR_SPOT={name:'BAR',open:true,x:0,z:-17.2};
 let barMIA=null;function barMan(){if(barMIA)return;barMIA=figure('Female_Adult_01_bartender','f');barMIA.position.set(0,0,-19.05);barMIA.rotation.y=0;barMIA.play('idle',1)}
 // ---------- VIP room (2026-12-07 user choice: room B behind the back wall, talk + lucky companion,
 // tips $30-100, 40% share, no limit. Mockup docs/mockups/casino_vip.html). No touching: Kay sits apart.
-const VX=7,ZV=-33,SOFA={x:-3.5,z:ZV+1.3},VT={x:3.5,z:-28.6};
+// Moved behind the left wall (2026-12-07 user choice, docs/mockups/casino_vip_left.html). Built in the old local frame
+// (lx across, lz from the door at Z0 inward) and turned 90°: VW maps local to world, VP/VB place objects.
+const VX=7,ZV=-33,VROT=Math.PI/2,VW=(lx,lz)=>({x:X0+(lz-Z0),z:VZC-lx}),SL={x:-3.5,z:ZV+1.3},TL={x:3.5,z:-28.6},SOFA=VW(SL.x,SL.z),VT=VW(TL.x,TL.z);
+const VP=(o,lx,y,lz,ry)=>{const p=VW(lx,lz);o.position.set(p.x,y,p.z);o.rotation.y=(ry||0)+VROT;return o};
+const VB=(w,h,d,m,lx,y,lz)=>{const p=VW(lx,lz);return B(d,h,w,m,p.x,y,p.z)};
+const vc=(lx,y,lz)=>{const p=VW(lx,lz);return[p.x,y,p.z]};
 {const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.fillStyle='#1c0a16';g.fillRect(0,0,64,64);g.fillStyle='#c79a3a';for(const[x,y]of[[16,16],[48,48]]){g.beginPath();g.arc(x,y,2.5,0,7);g.fill()}g.strokeStyle='#3a1428';g.lineWidth=2;g.strokeRect(1,1,62,62);
- const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(VX,(Z0-ZV)/2);
- const f=new THREE.Mesh(new THREE.PlaneGeometry(2*VX,Z0-ZV),new THREE.MeshLambertMaterial({map:t}));f.rotation.x=-Math.PI/2;f.position.set(0,.001,(Z0+ZV)/2);scene.add(f)}
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set((Z0-ZV)/2,VX);
+ const f=new THREE.Mesh(new THREE.PlaneGeometry(Z0-ZV,2*VX),new THREE.MeshLambertMaterial({map:t}));f.rotation.x=-Math.PI/2;f.position.set(X0-(Z0-ZV)/2,.001,VZC);scene.add(f)}
 {const vw=L(0x3a0c24),zc=(Z0+ZV)/2,dz=Z0-ZV;
- B(.2,H,dz,vw,-VX,H/2,zc);B(.2,H,dz,vw,VX,H/2,zc);B(2*VX,H,.2,vw,0,H/2,ZV);B(2*VX,.2,dz,ceilM,0,H,zc);
- for(const x of[-VX+.12,VX-.12])B(.05,.08,dz,goldM,x,1.05,zc);B(2*VX,.08,.05,goldM,0,1.05,ZV+.12);
- for(const z of[-23,-29])B(3,.05,1.2,lampM,0,H-.12,z);
- const lt=new THREE.PointLight(0xffc880,1.1,20);lt.position.set(0,5,-26);scene.add(lt);
- const sg=new THREE.Mesh(new THREE.PlaneGeometry(8,1.33),new THREE.MeshBasicMaterial({map:texText('VIP LOUNGE','#ffd24a','64px Bungee',1024,170,22),transparent:true}));sg.position.set(0,4.1,ZV+.15);scene.add(sg);
+ VB(.2,H,dz,vw,-VX,H/2,zc);VB(.2,H,dz,vw,VX,H/2,zc);VB(2*VX,H,.2,vw,0,H/2,ZV);VB(2*VX,.2,dz,ceilM,0,H,zc);
+ for(const x of[-VX+.12,VX-.12])VB(.05,.08,dz,goldM,x,1.05,zc);VB(2*VX,.08,.05,goldM,0,1.05,ZV+.12);
+ for(const z of[-23,-29])VB(3,.05,1.2,lampM,0,H-.12,z);
+ const lt=new THREE.PointLight(0xffc880,1.1,20);VP(lt,0,5,-26);scene.add(lt);
+ const sg=new THREE.Mesh(new THREE.PlaneGeometry(8,1.33),new THREE.MeshBasicMaterial({map:texText('VIP LOUNGE','#ffd24a','64px Bungee',1024,170,22),transparent:true}));VP(sg,0,4.1,ZV+.15);scene.add(sg);
  // gold door frame + VIP sign on the lobby side
- for(const s of[-1,1])B(.16,DH,.34,goldM,s*(DOOR+.06),DH/2,Z0);B(2*DOOR+.44,.16,.34,goldM,0,DH+.08,Z0);
- const vs=new THREE.Mesh(new THREE.PlaneGeometry(1.35,.45),new THREE.MeshBasicMaterial({map:texText('VIP','#ffd24a','72px Bungee',300,100,14),transparent:true}));vs.position.set(0,2.92,Z0+.2);scene.add(vs);
+ for(const s of[-1,1])VB(.16,DH,.34,goldM,s*(DOOR+.06),DH/2,Z0);VB(2*DOOR+.44,.16,.34,goldM,0,DH+.08,Z0);
+ const vs=new THREE.Mesh(new THREE.PlaneGeometry(1.35,.45),new THREE.MeshBasicMaterial({map:texText('VIP','#ffd24a','72px Bungee',300,100,14),transparent:true}));VP(vs,0,2.92,Z0+.2);scene.add(vs);
  // sofa + low table
- const sm=L(0x7a1030),{x:sx,z:sz}=SOFA;
- B(3.2,.45,1,sm,sx,.225,sz);B(3.2,.9,.25,sm,sx,.75,sz-.5);for(const s of[-1,1])B(.25,.65,1,sm,sx+s*1.6,.33,sz);B(3.3,.06,1.04,goldM,sx,.03,sz);
- const ct=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.06,20),goldM);ct.position.set(sx,.42,sz+1.5);scene.add(ct);
- const cl=new THREE.Mesh(new THREE.CylinderGeometry(.06,.12,.4,8),L(0x2a1a0c));cl.position.set(sx,.2,sz+1.5);scene.add(cl)}
-table(VT.x,VT.z,'VIP BLACKJACK',true,null,[0]);tables[tables.length-1].vip=true;
+ const sm=L(0x7a1030),{x:sx,z:sz}=SL;
+ VB(3.2,.45,1,sm,sx,.225,sz);VB(3.2,.9,.25,sm,sx,.75,sz-.5);for(const s of[-1,1])VB(.25,.65,1,sm,sx+s*1.6,.33,sz);VB(3.3,.06,1.04,goldM,sx,.03,sz);
+ const ct=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.06,20),goldM);VP(ct,sx,.42,sz+1.5);scene.add(ct);
+ const cl=new THREE.Mesh(new THREE.CylinderGeometry(.06,.12,.4,8),L(0x2a1a0c));VP(cl,sx,.2,sz+1.5);scene.add(cl)}
+table(VT.x,VT.z,'VIP BLACKJACK',true,null,[0]);{const t=tables[tables.length-1];t.vip=true;t.r=VROT;t.g.rotation.y=VROT}
 const vipF=figure('Business_Male_01_vip','m');
 {const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:texText('MR. VANCE','#ffd24a','44px Bungee',512,80,8),transparent:true,depthTest:false,fog:false}));sp.scale.set(1.5,.235,1);sp.position.y=1.72;sp.renderOrder=8;vipF.add(sp);vipF.tag=sp}
-function vipToSofa(){vipF.position.set(SOFA.x-.75,-.13,SOFA.z+.08);vipF.rotation.y=0;vipF.play('sit',1)}
-function vipToTable(){vipF.position.set(VT.x,-.05,VT.z+3.1);vipF.rotation.y=Math.PI;vipF.play('sit',1)}
+function vipToSofa(){VP(vipF,SL.x-.75,-.13,SL.z+.08,0);vipF.play('sit',1)}
+function vipToTable(){VP(vipF,TL.x,-.05,TL.z+3.1,Math.PI);vipF.play('sit',1)}
 vipToSofa();
 const VQ=[
  ["I just sold my third yacht. Bit of a nuisance, honestly.","Three! Tell me about the first one.","Must be nice.","Only three? Amateur."],
@@ -622,7 +630,7 @@ let vipMode=null,vipCool=0,vipNo=false,vipMood=0,vipDeck=[],vipHop=0,vipBusy=fal
 const vwait=ms=>new Promise(r=>setTimeout(r,ms));
 function vipShow(){erOff();$('vipAsk').style.display='none';bubG=null;near=null;vipUI.forEach(i=>$(i).style.visibility='hidden');$('vip').style.display='block';showChips()}
 function vipFade(f){const v=$('vipFade');v.style.opacity=1;setTimeout(()=>{f();v.style.opacity=0},320)}
-function vipSit(){if(vipMode)return;vipMode='talk';vipShow();kay.visible=true;kay.position.set(SOFA.x+.75,-.13,SOFA.z+.08);kay.rotation.y=0;kay.play('sit',1);
+function vipSit(){if(vipMode)return;vipMode='talk';vipShow();kay.visible=true;VP(kay,SL.x+.75,-.13,SL.z+.08,0);kay.play('sit',1);
  vipMood=20;vipBar();$('vipMood').style.display='block';$('vipBox').style.display='block';$('vipTable').style.display='none';vipQ()}
 function vipBar(){$('vipBar').style.width=Math.max(0,Math.min(100,vipMood))+'%'}
 function vipBtns(list){const o=$('vipOpts');o.innerHTML='';list.forEach(([t,c,f],i)=>{const b=document.createElement('button');b.textContent=t;if(c)b.className=c;b.onclick=f;o.appendChild(b)})}
@@ -639,8 +647,8 @@ function vipAns(k,a){if(vipBusy||vipMode!=='talk')return;vipBusy=true;
   else if(vipMood<=0){$('vipLine').textContent="“I need some air. Later, Kay.”";vipBtns([]);setTimeout(()=>vipEnd(30),1600)}
   else vipQ()},1500)}
 function vipEnd(cool){vipMode=null;vipCool=cool||0;vipNo=true;vipToSofa();$('vip').style.display='none';vipUI.forEach(i=>$(i).style.visibility='');
- kay.position.set(SOFA.x+.75,0,SOFA.z+1.7);kay.rotation.y=Math.PI;kay.play('idle',1);yaw=Math.PI;camPos.set(kay.position.x*.85,3.4,Math.min(Z0-.6,kay.position.z+5.6));viewUI();resize();last=performance.now()}
-function vipComp(){if(vipMode!=='talk')return;vipMode='comp';vipFade(()=>{vipToTable();kay.position.set(VT.x+1.05,0,VT.z+3.35);kay.rotation.y=Math.atan2(VT.x-kay.position.x,VT.z-kay.position.z);kay.play('idle',1);
+ VP(kay,SL.x+.75,0,SL.z+1.7,Math.PI);kay.play('idle',1);yaw=kay.rotation.y;camSnap();viewUI();resize();last=performance.now()}
+function vipComp(){if(vipMode!=='talk')return;vipMode='comp';vipFade(()=>{vipToTable();VP(kay,TL.x+1.05,0,TL.z+3.35);kay.rotation.y=Math.atan2(VT.x-kay.position.x,VT.z-kay.position.z);kay.play('idle',1);
  $('vipMood').style.display='none';$('vipBox').style.display='none';$('vipTable').style.display='block';vipRounds()})}
 function vipCards(id,h,hole){const el=$(id);el.innerHTML='';h.forEach((c,i)=>el.appendChild(cardEl(c,hole&&i===1)))}
 async function vipRounds(){
@@ -673,8 +681,8 @@ function stepVipLobby(dt){vipCool-=dt;const ask=$('vipAsk'),d=Math.hypot(kay.pos
 function stepVip(dt){FIGS.forEach(f=>{if(f.mixer&&f.visible)f.mixer.update(dt)});stepGuests(dt);erOff();
  if(vipHop>0){vipHop-=dt;kay.position.y=Math.max(0,Math.sin((.5-vipHop)/.5*Math.PI))*.18}else if(vipMode==='comp')kay.position.y=0;
  const port=innerWidth<innerHeight;
- if(vipMode==='talk'){cam.position.set(SOFA.x+.1,2.2,SOFA.z+(port?4.6:3.6));cam.lookAt(SOFA.x,.8,SOFA.z+.2)}
- else{cam.position.set(VT.x+.4,port?5.4:4.4,VT.z+(port?7.6:6.4));cam.lookAt(VT.x,.4,VT.z+(port?2.2:1.8))}}
+ if(vipMode==='talk'){cam.position.set(...vc(SL.x+.1,2.2,SL.z+(port?4.6:3.6)));cam.lookAt(...vc(SL.x,.8,SL.z+.2))}
+ else{cam.position.set(...vc(TL.x+.4,port?5.4:4.4,TL.z+(port?7.6:6.4)));cam.lookAt(...vc(TL.x,.4,TL.z+(port?2.2:1.8)))}}
 
 // colors above were picked by eye in sRGB: convert once so the room looks the same with sRGB output
 {const seen=new Set();scene.traverse(n=>{const ms=n.material?[].concat(n.material):[];ms.forEach(m=>{if(seen.has(m))return;seen.add(m);
@@ -693,15 +701,23 @@ $('joyZone').addEventListener('pointermove',e=>{if(e.pointerId===jid)joyMove(e)}
 const joyEnd=e=>{if(e.pointerId!==jid)return;jid=null;jx=jz=0;knob.style.transform='';joy.style.left=joy.style.top=joy.style.bottom=''};
 $('joyZone').addEventListener('pointerup',joyEnd);$('joyZone').addEventListener('pointercancel',joyEnd);
 
-let near=null,walkT=0,last=performance.now(),paused=false;
+let ctrlV=0,near=null,walkT=0,last=performance.now(),paused=false;
 function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?68:55;cam.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
-const camPos=new THREE.Vector3(0,3.4,Z1-.4);
+const camPos=new THREE.Vector3(0,3.4,Z1-.4),camLook=new THREE.Vector3(0,1.2,Z1-4.4);
+// third person: lobby camera looks toward the back wall (-z); in the VIP room it looks into the room (-x)
+// near the VIP door (lobby side) it swings left so the door is on screen
+const doorW=p=>Math.max(0,Math.min(1,(5-Math.hypot(p.x-X0,p.z-VZC))/2.5));
+function camTgt(){const p=kay.position;if(p.x<X0)return new THREE.Vector3(Math.min(X0-.6,p.x+5.6),3.4,VZC+(p.z-VZC)*.85);
+ const w=doorW(p);return new THREE.Vector3(p.x*.85+(p.x+3.5-p.x*.85)*w,3.4,Math.min(Z1-.4,p.z+5.6-1.1*w))}
+function camAim(){const p=kay.position;if(p.x<X0)return new THREE.Vector3(p.x-4,1.2,VZC+(p.z-VZC)*.9);
+ const w=doorW(p);return new THREE.Vector3(p.x*.9+(p.x-4-p.x*.9)*w,1.2,p.z-4+1.5*w)}
+function camSnap(){camPos.copy(camTgt());camLook.copy(camAim())}
 // ---------- view: first person (Kay's eyes) or third person (default), top-right button ----------
 let FP=localStorage.getItem('ca-casino-view')==='fp',yaw=Math.PI;// default third person; first person by the button (2026-12-06 user choice)
 function viewUI(){document.querySelectorAll('.vbtn').forEach(b=>b.textContent=FP?'👁 1P':'👁 3P');kay.visible=!FP;document.body.classList.toggle('fp',FP)}
 function setView(fp){FP=fp;try{localStorage.setItem('ca-casino-view',FP?'fp':'tp')}catch(e){}
- if(FP)yaw=kay.rotation.y;else camPos.set(kay.position.x*.85,3.4,kay.position.z+5.6);viewUI()}
+ if(FP)yaw=kay.rotation.y;else camSnap();viewUI()}
 document.querySelectorAll('.vbtn').forEach(b=>b.onclick=e=>{e.stopPropagation();setView(!FP)});
 addEventListener('keydown',e=>{if(e.code==='KeyV')setView(!FP)});
 // drag anywhere outside the joystick to look around (first person, walking)
@@ -709,11 +725,12 @@ addEventListener('keydown',e=>{if(e.code==='KeyV')setView(!FP)});
  c.addEventListener('pointerdown',e=>{if(lid===null){lid=e.pointerId;lx=e.clientX}});
  c.addEventListener('pointermove',e=>{if(e.pointerId!==lid)return;if(FP&&!tableOpen)yaw-=(e.clientX-lx)*.006;lx=e.clientX});
  const up=e=>{if(e.pointerId===lid)lid=null};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up)}
-function moveKay(nx,nz){const DW=DOOR-.35,inDoor=Math.abs(kay.position.x)<=DW+1e-6,cl=v=>Math.max(-DW,Math.min(DW,v));
- if(kay.position.z<Z0){nx=Math.max(-VX+.6,Math.min(VX-.6,nx));nz=Math.max(ZV+.6,nz);if(nz>Z0-.5){if(inDoor)nx=cl(nx);else nz=Z0-.5}
-  if(nz<SOFA.z+.8&&Math.abs(nx-SOFA.x)<2)nz=SOFA.z+.8}// VIP room
- else{nx=Math.max(X0+1.6,Math.min(X1-1.6,nx));nz=Math.min(2.5,nz);if(nz<Z0+.8){if(inDoor)nx=cl(nx);else nz=Z0+.8}}
- for(const t of tables){const dx=nx-t.x,dz=nz-t.z,d=Math.hypot(dx,dz),r=dz<0?1.1:3.5;if(d<r){nx=t.x+dx/d*r;nz=t.z+dz/d*r}}
+function moveKay(nx,nz){const DW=DOOR-.35,inDoor=Math.abs(kay.position.z-VZC)<=DW+1e-6,cl=v=>Math.max(VZC-DW,Math.min(VZC+DW,v));
+ const nearDoor=Math.abs(nx-X0)<1.6&&Math.abs(nz-VZC)<DW+.8&&(nx-kay.position.x)*(X0-kay.position.x)>0;if(nearDoor)nz+=(cl(nz)-nz)*.25;// funnel into the doorway
+ if(kay.position.x<X0){nz=Math.max(VZC-VX+.6,Math.min(VZC+VX-.6,nz));nx=Math.max(X0-(Z0-ZV)+.6,nx);if(nx>X0-.5){if(inDoor)nz=cl(nz);else nx=X0-.5}
+  if(nx<SOFA.x+.8&&Math.abs(nz-SOFA.z)<2)nx=SOFA.x+.8}// VIP room (behind the left wall)
+ else{nx=Math.min(X1-1.6,nx);nz=Math.max(Z0+.8,Math.min(2.5,nz));if(nx<X0+1.6){if(inDoor)nz=cl(nz);else nx=X0+1.6}}
+ for(const t of tables){const dx=nx-t.x,dz=nz-t.z,d=Math.hypot(dx,dz),r=tBack(t,dx,dz)?1.1:3.5;if(d<r){nx=t.x+dx/d*r;nz=t.z+dz/d*r}}
  if(Math.abs(nx)<3.5&&nz<-16.6)nz=-16.6;// bar counter and stools
  kay.position.x=nx;kay.position.z=nz}
 function stepFP(dt){
@@ -729,15 +746,16 @@ function step(dt){
  if(FP){stepFP(dt);stepLobby(dt);return}
  let mx=jx,mz=jz;if(keys.KeyA||keys.ArrowLeft)mx-=1;if(keys.KeyD||keys.ArrowRight)mx+=1;if(keys.KeyW||keys.ArrowUp)mz-=1;if(keys.KeyS||keys.ArrowDown)mz+=1;
  const m=Math.min(1,Math.hypot(mx,mz));
- if(m>.08){const sp=2.3*m*dt,a=Math.atan2(mx,mz);let nx=kay.position.x+Math.sin(a)*sp,nz=kay.position.z+Math.cos(a)*sp;
+ // stick frame follows the camera, but only switches once the stick is let go (holding left through the door keeps going)
+ if(m<=.08)ctrlV=Math.atan2(camPos.x-camLook.x,camPos.z-camLook.z);// camera yaw: 0 lobby, PI/2 VIP room
+ if(m>.08){const sp=2.3*m*dt,c=Math.cos(ctrlV),s=Math.sin(ctrlV),a=Math.atan2(mx*c+mz*s,mz*c-mx*s);let nx=kay.position.x+Math.sin(a)*sp,nz=kay.position.z+Math.cos(a)*sp;
   moveKay(nx,nz);
   let dr=a-kay.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));kay.rotation.y+=dr*Math.min(1,dt*10);
   walkT+=dt*9*m}else walkT*=.8;
  if(m>.08)kay.play('walk',.5+1.25*m);else kay.play('idle',1);
  FIGS.forEach(f=>{if(f.mixer&&f.visible)f.mixer.update(dt)});
  // camera behind (fixed direction toward the back wall)
- const inV=kay.position.z<Z0,tgt=new THREE.Vector3(kay.position.x*.85,3.4,inV?Math.min(Z0-.6,kay.position.z+5.6):Math.min(Z1-.4,kay.position.z+5.6));camPos.lerp(tgt,Math.min(1,dt*4));cam.position.copy(camPos);
- cam.lookAt(kay.position.x*.9,1.2,kay.position.z-4);
+ const ck=Math.min(1,dt*4);camPos.lerp(camTgt(),ck);cam.position.copy(camPos);camLook.lerp(camAim(),ck);cam.lookAt(camLook);
  stepLobby(dt)}
 function stepLobby(dt){if(FP)FIGS.forEach(f=>{if(f.mixer&&f.visible)f.mixer.update(dt)});
  // near table?
@@ -886,7 +904,7 @@ function openTable(){CUR={kind:'bj',T:BJ_TABLE,ov:'table',seat:'seat',bub:['gbub
  bet=Math.min(lastBet,S.chips);if(bet<MIN_BET)bet=0;setStage('bet');renderBet();checkBroke()}
 function closeTable(){tableOpen=false;$('table').style.display='none';
  ['lobbyTop','joy','joyZone','sit','hint','npcBub'].forEach(i=>$(i).style.visibility='');last=performance.now();
- kay.position.set(BJ_TABLE.x,0,BJ_TABLE.z+3.6);kay.play('idle',1);yaw=Math.PI;camPos.set(kay.position.x*.85,3.4,kay.position.z+5.6);resize()}
+ kay.position.set(BJ_TABLE.x,0,BJ_TABLE.z+3.6);kay.play('idle',1);yaw=Math.PI;camSnap();resize()}
 $('leave').onclick=()=>{if(st==='bet'||st==='done')closeTable()};
 document.querySelectorAll('#chipRow .chip').forEach(c=>c.onclick=()=>{const v=+c.dataset.v;if(st!=='bet'||bet+v>S.chips)return;bet+=v;renderBet()});
 $('clear').onclick=()=>{bet=0;renderBet()};
@@ -1014,7 +1032,7 @@ function openBac(){CUR={kind:'bac',T:BAC_TABLE,ov:'bac',seat:'bseat',bub:['bgbub
  bStage('bet');renderBac();renderRoad();checkBroke()}
 function closeBac(){tableOpen=false;$('bac').style.display='none';bacPillar(true);
  ['lobbyTop','joy','joyZone','sit','hint','npcBub'].forEach(i=>$(i).style.visibility='');last=performance.now();
- kay.position.set(BAC_TABLE.x,0,BAC_TABLE.z+3.6);kay.play('idle',1);yaw=Math.PI;camPos.set(kay.position.x*.85,3.4,kay.position.z+5.6);resize()}
+ kay.position.set(BAC_TABLE.x,0,BAC_TABLE.z+3.6);kay.play('idle',1);yaw=Math.PI;camSnap();resize()}
 $('bLeave').onclick=()=>{if(bst==='bet'||bst==='done')closeBac()};
 document.querySelectorAll('#bChipRow .chip').forEach(c=>c.onclick=()=>{bChip=+c.dataset.v;renderBac()});
 document.querySelectorAll('.bx').forEach(x=>x.onclick=()=>{if(bst!=='bet')return;const k=x.dataset.k;if(bSum(bBets)+bChip>S.chips)return;bBets[k]+=bChip;renderBac()});
@@ -1230,7 +1248,7 @@ function openHold(){CUR={kind:'hold',T:HOLD_TABLE,ov:'hold'};tableOpen=true;
  hFirst=true;hseats.forEach(g=>{if(g){g.hs='';g.hc=''}});HP=[];hBoard=[];hPot=0;hStreet='';hShow=false;hst='done';$('hResult').style.display='none';hRender();checkBroke()}
 function closeHold(){tableOpen=false;$('hold').style.display='none';holdPillar(true);
  ['lobbyTop','joy','joyZone','sit','hint','npcBub'].forEach(i=>$(i).style.visibility='');last=performance.now();
- kay.position.set(HOLD_TABLE.x,0,HOLD_TABLE.z+3.6);kay.rotation.y=Math.PI;kay.play('idle',1);yaw=Math.PI;camPos.set(kay.position.x*.85,3.4,kay.position.z+5.6);resize()}
+ kay.position.set(HOLD_TABLE.x,0,HOLD_TABLE.z+3.6);kay.rotation.y=Math.PI;kay.play('idle',1);yaw=Math.PI;camSnap();resize()}
 $('hLeave').onclick=()=>{if(hst==='done')closeHold()};
 $('hDeal').onclick=()=>hPlay();
 $('hFold').onclick=()=>{if(hst!=='kay'||$('hFold').disabled)return;const r=hKayRes;hKayRes=null;r(['fold'])};
@@ -1297,7 +1315,7 @@ function openBar(){barMan();CUR={kind:'bar',T:BAR};tableOpen=true;roam.forEach(g
 function closeBar(){tableOpen=false;$('bar').style.display='none';clearTimeout(barKT);clearTimeout(barGT);barBusy=false;
  if(barGlass){scene.remove(barGlass);barGlass=null}
  ['lobbyTop','joy','joyZone','sit','hint','npcBub'].forEach(i=>$(i).style.visibility='');last=performance.now();
- kay.position.set(BAR.x,0,-15.9);kay.rotation.y=Math.PI;kay.play('idle',1);yaw=Math.PI;camPos.set(kay.position.x*.85,3.4,kay.position.z+5.6);resize()}
+ kay.position.set(BAR.x,0,-15.9);kay.rotation.y=Math.PI;kay.play('idle',1);yaw=Math.PI;camSnap();resize()}
 $('barLeave').onclick=closeBar;
 $('barSwap').onclick=()=>barMode(!$('bar').classList.contains('menu'));
 function barKey(e){const k=e.code,m=$('bar').classList.contains('menu'),n=+k.replace('Digit','');

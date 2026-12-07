@@ -35,4 +35,4 @@
   - 배경 말소리(0.215에서 줄임)와 1인칭 걷기 조작감은 사용자가 휴대폰으로 들어 보고 해 본 뒤 의견을 줄 수 있음
   - 시험 스크립트는 작업 세션 임시 폴더에 있었음(남지 않음). 실제 주소 확인은 playwright로 /casino/ 열고 kay.position.set(...)·sitDown()·openBac()·closeTable() 등을 evaluate로 부르면 빠름
 
-- 남은 일(2026-12-07 사용자 승인, 시안 docs/mockups/casino_vip_left.png): 음료바를 뒷벽 가운데(처음 자리, 지금 코드의 BAR 그대로)에 두고 뒷벽 VIP 문은 막는다. VIP 방은 왼쪽 벽 가운데(z 약 -4.7, 슬롯 2대 뺌) 너머(x -10~-23)로 옮긴다. 방 크기·소파·VIP 블랙잭 배치는 같고 90도 돌린 모양. VIP 방 안 카메라, moveKay 경계, 심부름 길, stepVipLobby를 함께 고친다
+- VIP 방 왼쪽 벽으로 옮김(2026-12-07 사용자 승인, 시안 docs/mockups/casino_vip_left.png): 뒷벽 VIP 문·금색 틀·VIP 글자는 빼고 벽을 채움(음료바 BAR 뒷벽 가운데 그대로). 왼쪽 벽(x -10) 가운데 VZC -4.7에 문(폭 2×DOOR, 금색 틀·VIP 글자는 로비 쪽으로 옮겨 닮), 그 자리 슬롯 2대(z -3.2, -6.3) 뺌(slots·SLOT_SPOTS). 방은 x -10~-23, z -11.7~2.3. 예전 좌표(lx, lz; 문 (0,Z0))를 VW(lx,lz)=(X0+(lz-Z0), VZC-lx)로 옮기고 회전 +90도(VROT). VP·VB·vc 도우미, SL·TL은 예전 좌표, SOFA·VT는 실제 좌표. VIP 블랙잭 테이블도 90도 돌림(tables의 r, 뒤쪽 판정 tBack). 3인칭 카메라는 camTgt·camAim·camSnap: 로비는 -z, VIP 방 안은 -x(방 안쪽)를 봄. 로비에서 문 5m 안이면 문이 보이게 카메라가 왼쪽으로 돎. 조이스틱 방향은 카메라 방향(ctrlV)을 따르되 손을 뗄 때만 바뀜(왼쪽 누른 채 문을 지나도 그대로 감). 문 앞 1.6m 안에서 문 쪽으로 걸으면 문 폭으로 살짝 끌어 줌. 1인칭에서도 문 통과·방 안 걷기 확인
