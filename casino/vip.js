@@ -3,7 +3,7 @@
 // tip: good-answer tip range ($); fin: tip when the mood bar fills; comp: share of winnings at the blackjack table; bet: bet range ($);
 // mood: change per good/okay/bad answer (VANCE is the old default 35/10/-15).
 const VIPS=[
-{id:'vance',name:'MR. VANCE',file:'Business_Male_01_vip',sex:'m',tip:[30,100],fin:100,comp:.4,bet:[200,800],mood:[35,10,-15],
+{id:'vance',skin:[[0,0,128,96],[384,0,512,96]],name:'MR. VANCE',file:'Business_Male_01_vip',sex:'m',tip:[30,100],fin:100,comp:.4,bet:[200,800],mood:[35,10,-15],
  hi:["Ah, Kay. Sit with me a while? I could use some company.","Kay! Just the person. Sit, sit.","Care to keep an old man company?"],
  hiF:["Kay! I saved you the good side of the sofa.","There she is. My favorite person in this building."],
  q:[["I just sold my third yacht. Bit of a nuisance, honestly.","Three! Tell me about the first one.","Must be nice.","Only three? Amateur."],
@@ -18,7 +18,7 @@ const VIPS=[
  win:["Ha! You're my lucky charm!","High five, Kay!","Told you. Lucky!"],lose:["Next one's ours.","Bah. Doesn't matter.","Shake it off."],
  up:"You're good company, Kay. Come — bring me luck at the blackjack table.",down:"I need some air. Later, Kay.",bye:"That's enough for tonight. Thank you, Kay."},
 
-{id:'roux',name:'MADAME ROUX',file:'vip_roux',sex:'f',tip:[80,200],fin:120,comp:.4,bet:[300,900],mood:[35,5,-20],
+{id:'roux',skin:[[0,380,128,512],[384,380,512,512]],name:'MADAME ROUX',file:'vip_roux',sex:'f',tip:[80,200],fin:120,comp:.4,bet:[300,900],mood:[35,5,-20],
  hi:["Kay, darling. Sit. Tell me something true.","Ah, the honest one. Come, sit.","Sit with me, chérie. Everyone else here flatters me."],
  hiF:["Kay! Finally, someone who won't lie to me.","My favorite critic. Sit, darling."],
  q:[["Be honest — is this painting a fake?","The frame is real. The painting... not so sure.","I don't know much about art.","It's beautiful! A masterpiece!"],
@@ -33,7 +33,7 @@ const VIPS=[
  win:["Magnifique.","Voilà! Again, darling.","Ha! Art and luck."],lose:["Tant pis.","Money is only paint.","Bof. Again."],
  up:"You're the only one here who tells me the truth. Come, darling — the table.",down:"I've heard enough sweet nothings for one night.",bye:"Merci, Kay. That was almost honest of the cards."},
 
-{id:'lou',name:'LUCKY LOU',file:'vip_lou',sex:'m',tip:[20,60],fin:80,comp:.4,bet:[100,1000],mood:[35,10,-15],
+{id:'lou',skin:[[0,0,128,108],[384,0,512,108]],name:'LUCKY LOU',file:'vip_lou',sex:'m',tip:[20,60],fin:80,comp:.4,bet:[100,1000],mood:[35,10,-15],
  hi:["Kay! KAY! Sit down, you gotta hear this.","Yo, it's Kay! Best person in the building.","Kay, sit! I'm on a streak tonight, no cap."],
  hiF:["KAY! My lucky charm is back!","Bro— I mean, Kay! Sit, sit, sit!"],
  q:[["I bought a gold toilet. Is that too much?","Only if it doesn't flush in gold.","A bit much, maybe.","That's tacky."],
@@ -48,7 +48,7 @@ const VIPS=[
  win:["LET'S GOOO! Kay, you're my good luck charm, no cap!","EZ! Too easy!","Stonks! Up only!"],lose:["Pfft. Down bad, but whatever.","That's just a dip!","I'll buy the dip."],
  up:"Okay, you're officially my lucky charm. Blackjack. Now. Let's gooo!",down:"Not feeling the vibe. Later, Kay.",bye:"That was a whole movie! Thanks, Kay!"},
 
-{id:'aldridge',name:'SIR ALDRIDGE',file:'vip_aldridge',sex:'m',tip:[50,80],fin:100,comp:.4,bet:[200,600],mood:[35,10,-15],
+{id:'aldridge',skin:[[0,0,128,108],[384,0,512,108]],name:'SIR ALDRIDGE',file:'vip_aldridge',sex:'m',tip:[50,80],fin:100,comp:.4,bet:[200,600],mood:[35,10,-15],
  hi:["Good evening, Miss Kay. Would you join me?","Ah, Miss Kay. A seat, if you'd be so kind.","One does not rush tea, Miss Kay. Do sit."],
  hiF:["Miss Kay. The evening improves at once.","Splendid. My favorite conversationalist."],
  q:[["One does not rush tea, Miss Kay.","Nor good company, sir.","I prefer coffee.","Tea is just leaf water."],
@@ -63,7 +63,7 @@ const VIPS=[
  win:["Jolly good!","Splendid hand.","Ha! Rule, Britannia."],lose:["Steady on.","A gentleman loses gracefully.","Pity."],
  up:"Miss Kay, you are a delight. Shall we try our luck at the tables?",down:"I fear I must retire. Good evening.",bye:"A most agreeable evening. Thank you, Miss Kay."},
 
-{id:'vivian',name:'VIVIAN SHAW',file:'vip_vivian',sex:'f',tip:[40,120],fin:100,comp:.4,bet:[200,700],mood:[35,5,-25],
+{id:'vivian',skin:[[0,380,128,512],[384,380,512,512],[215,212,290,297]],name:'VIVIAN SHAW',file:'vip_vivian',sex:'f',tip:[40,120],fin:100,comp:.4,bet:[200,700],mood:[35,5,-25],
  hi:["You don't recognize me? Good. Sit.","Shh. Sit down before anyone sees me.","Hey. You. Sit with me so I look busy."],
  hiF:["Kay! The only person who treats me like a person.","Thank goodness. Sit, sit — act normal."],
  q:[["You don't recognize me? Good.","Should I? Are you a dentist?","Maybe from somewhere?","Oh my gosh, you're Vivian Shaw!"],
@@ -78,7 +78,7 @@ const VIPS=[
  win:["Ha! Don't tell the tabloids.","Action! ...and cut. We won.","Oscar-worthy hand."],lose:["Bad review. Moving on.","Reshoot.","Eh. Flops happen."],
  up:"You're the first normal person I've met in months. Come, let's play cards like regular people.",down:"I think someone saw me. I have to go.",bye:"That was nice. Normal-nice. Thanks, Kay."},
 
-{id:'count',name:'THE COUNT',file:'vip_count',sex:'m',tip:[150,300],fin:150,comp:.4,bet:[400,1000],mood:[25,5,-20],
+{id:'count',skin:[[0,0,128,108],[384,0,512,108]],name:'THE COUNT',file:'vip_count',sex:'m',tip:[150,300],fin:150,comp:.4,bet:[400,1000],mood:[25,5,-20],
  hi:["...Sit.","The moon is late tonight. Sit.","You. Sit. Quietly."],
  hiF:["...Kay. Good.","Sit. I was waiting."],
  q:[["The moon is late tonight.","It is waiting for someone.","Is it?","The moon doesn't move like that."],
@@ -93,7 +93,7 @@ const VIPS=[
  win:["...As expected.","Mm.","The cards remember."],lose:["...","Of course.","Interesting."],
  up:"...You may accompany me to the table.",down:"...Leave me.",bye:"...Enough. Thank you, Kay."},
 
-{id:'hale',name:'DR. HALE',file:'vip_hale',sex:'f',tip:[50,90],fin:100,comp:.4,bet:[200,600],mood:[35,10,-15],
+{id:'hale',skin:[[0,380,128,512],[384,380,512,512],[225,250,290,322],[40,0,200,132],[330,0,480,132]],name:'DR. HALE',file:'vip_hale',sex:'f',tip:[50,90],fin:100,comp:.4,bet:[200,600],mood:[35,10,-15],
  hi:["Kay. Sit. Your posture is terrible, by the way.","Ah, Kay. Sit down, you look tired.","Sit, dear. Doctor's orders."],
  hiF:["Kay. Pulse normal, smile excellent. Sit.","My favorite patient who isn't a patient."],
  q:[["Steady hands, Kay. That's all life is.","And a steady heart.","I guess.","My hands shake when I'm nervous."],
@@ -108,7 +108,7 @@ const VIPS=[
  win:["Clean work.","Textbook.","Steady hands!"],lose:["Complications happen.","Stay calm.","Next."],
  up:"Steady company. Let's see if your hands are lucky too.",down:"I need to rest. Doctor's orders.",bye:"Good work tonight, Kay. Now go sleep."},
 
-{id:'lin',name:'MISS LIN',file:'vip_lin',sex:'f',tip:[40,100],fin:100,comp:.4,bet:[300,700],mood:[35,10,-15],
+{id:'lin',skin:[[0,380,128,512],[384,380,512,512]],name:'MISS LIN',file:'vip_lin',sex:'f',tip:[40,100],fin:100,comp:.4,bet:[300,700],mood:[35,10,-15],
  hi:["Kay. Sit. I'm calculating something.","Oh good, a human. Sit.","Kay, sit. Quick question: what's 17 times 23?"],
  hiF:["Kay! The variance just got better.","Sit, Kay. You raise my expected value."],
  q:[["Card counting isn't cheating. It's paying attention.","Agreed. Memory isn't a crime.","Casinos don't like it.","It's definitely cheating."],
@@ -123,7 +123,7 @@ const VIPS=[
  win:["As calculated.","Positive expected value.","Q.E.D."],lose:["Variance.","Within the margin.","Noted."],
  up:"Your answers have low error. Come — let's test the odds together.",down:"This conversation has negative value. Goodbye.",bye:"Good sample size. Thank you, Kay."},
 
-{id:'brandt',name:'CAPTAIN BRANDT',file:'vip_brandt',sex:'m',tip:[30,120],fin:100,comp:.4,bet:[100,900],mood:[35,10,-15],
+{id:'brandt',skin:[[0,0,150,187],[362,0,512,187]],name:'CAPTAIN BRANDT',file:'vip_brandt',sex:'m',tip:[30,120],fin:100,comp:.4,bet:[100,900],mood:[35,10,-15],
  hi:["Ahoy, Kay! Sit, sit — have I told you about the squid?","Kay! Come aboard, the sofa's dry.","Ahoy there! Sit with an old sailor."],
  hiF:["KAY! My first mate! Sit!","Ahoy, Kay! I saved my best story for you."],
  q:[["I once wrestled a squid the size of this room.","Who won?","That's a big squid.","Squids aren't that big."],
@@ -138,7 +138,7 @@ const VIPS=[
  win:["HAR! Full sails!","Treasure!","Ha! The sea provides!"],lose:["Rough waters.","Batten down!","Just a wave."],
  up:"Kay, you've got sea legs! To the table — full speed ahead!",down:"Storm's coming. I'll be on deck.",bye:"Smooth sailing tonight. Thank you, first mate."},
 
-{id:'rosa',name:'ROSA DELGADO',file:'vip_rosa',sex:'f',tip:[60,110],fin:100,comp:.4,bet:[200,700],mood:[35,10,-15],
+{id:'rosa',skin:[[0,380,128,512],[384,380,512,512],[220,192,290,272],[0,0,175,212],[340,0,512,212]],name:'ROSA DELGADO',file:'vip_rosa',sex:'f',tip:[60,110],fin:100,comp:.4,bet:[200,700],mood:[35,10,-15],
  hi:["Kay! Come, sit, the night is young.","Ay, Kay! Sit with me, cariño.","Life is a dance, cariño. Sit!"],
  hiF:["Kay! My favorite partner. Sit, sit!","¡Mira! Kay is here. Now the night begins."],
  q:[["Life is a dance, cariño. Don't step on my feet.","Then lead, and I'll follow.","I'm not a good dancer.","I don't really dance."],
@@ -153,7 +153,7 @@ const VIPS=[
  win:["¡Olé!","Dance with me!","Ay, magnificent!"],lose:["¡Ay!","Bah, next!","The music goes on."],
  up:"You have fire, Kay! Come — the cards are waiting to dance.",down:"Ay, you're putting me to sleep. Later.",bye:"What a night! Gracias, Kay."},
 
-{id:'tex',name:'BIG TEX HOLLIS',file:'vip_tex',sex:'m',tip:[70,150],fin:120,comp:.4,bet:[300,1000],mood:[35,-5,-15],
+{id:'tex',skin:[[0,0,128,108],[384,0,512,108]],name:'BIG TEX HOLLIS',file:'vip_tex',sex:'m',tip:[70,150],fin:120,comp:.4,bet:[300,1000],mood:[35,-5,-15],
  hi:["Kay! Get over here, darlin'!","Well howdy, Kay! Sit down!","Yes or no, darlin' — you sittin'?"],
  hiF:["KAY! My favorite person in this whole state!","Darlin'! Saved you a seat, sit down!"],
  q:[["Yes or no, darlin'. Don't make me wait.","Yes.","Um... maybe?","Can I think about it?"],
@@ -168,7 +168,7 @@ const VIPS=[
  win:["YEEHAW!","Bigger than Texas!","Hot dang!"],lose:["Aw, shoot.","Plenty more oil.","Ride on!"],
  up:"You talk straight, Kay. Let's go win somethin' big!",down:"I ain't got all night, darlin'.",bye:"Hot dang, that was fun! Thank ya, Kay."},
 
-{id:'pemberton',name:'MRS. PEMBERTON',file:'vip_pemberton',sex:'f',tip:[20,60],fin:80,comp:.6,bet:[100,500],mood:[35,10,-15],
+{id:'pemberton',skin:[[0,380,128,512],[384,380,512,512],[215,212,295,297]],name:'MRS. PEMBERTON',file:'vip_pemberton',sex:'f',tip:[20,60],fin:80,comp:.6,bet:[100,500],mood:[35,10,-15],
  hi:["Oh, hello dear! Sit with an old lady?","Kay, dear! I brought cookies. Sit!","Hello, sweetheart. Would you keep me company?"],
  hiF:["Kay! My favorite girl. Have a cookie.","Oh good, it's you, dear. Sit, sit."],
  q:[["Oh, I just play for fun, dear.","Fun is the best reason.","Me too.","Then why are you in the VIP room?"],
@@ -186,17 +186,18 @@ const VIPS=[
 // Random outfit colors every visit (2026-12-07 user choice 3: fully random colors). Recolors the body texture's clothes, keeps skin.
 // Colored cloth: hue shifted by a random amount (items keep their contrast). Grey/black/white cloth: tinted with a second random color.
 const VIP_TEX={};
-function vipTint(model){if(!model)return;model.traverse(n=>{if(!n.isMesh)return;(Array.isArray(n.material)?n.material:[n.material]).forEach(m=>{
+// skin: texture rectangles (in 512px units) where skin can be; only there skin-colored pixels are kept, everything else is cloth (brown jackets used to pass as skin)
+function vipTint(model,skin){if(!model)return;skin=skin||[];model.traverse(n=>{if(!n.isMesh)return;(Array.isArray(n.material)?n.material:[n.material]).forEach(m=>{
  if(!m.map||!/body/i.test(m.name))return;const key=m.name;let src=VIP_TEX[key];
  if(!src){const im=m.map.image;if(!im||!im.width)return;const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);src=VIP_TEX[key]=g.getImageData(0,0,c.width,c.height)}
  const w=src.width,h=src.height,d=new Uint8ClampedArray(src.data),dh=Math.random(),th=Math.random(),ts=.3+Math.random()*.45,tk=.35+Math.random()*.3;
  for(let i=0;i<d.length;i+=4){let r=d[i]/255,gg=d[i+1]/255,b=d[i+2]/255;const mx=Math.max(r,gg,b),mn=Math.min(r,gg,b),l=(mx+mn)/2,dl=mx-mn,s=dl<1e-4?0:dl/(1-Math.abs(2*l-1));
-  if(r>gg&&gg>b&&mx>.42&&s>.12&&s<.75&&r-gg>.05&&(r-gg)<.4)continue;// skin
+  const px=(i>>2)%w*512/w,py=((i>>2)/w|0)*512/h;let inS=false;for(const q of skin)if(px>=q[0]&&px<q[2]&&py>=q[1]&&py<q[3]){inS=true;break}
+  if(inS&&r>gg&&gg>b&&mx>.3&&s>.1&&s<.8)continue;// skin
   let H=0;if(dl>1e-4){H=mx===r?((gg-b)/dl+6)%6:mx===gg?(b-r)/dl+2:(r-gg)/dl+4;H/=6}
-  let nh,ns,L=l;if(s>.18){nh=(H+dh)%1;ns=s}else{nh=th;if(l<.32){L=l*1.5+.05;ns=ts+.15}else ns=ts*tk*(l>.7?.6:1)}
-  const q=(1-Math.abs(2*L-1))*ns,x=q*(1-Math.abs((nh*6)%2-1)),o=L-q/2,k=(nh*6)|0;
-  const [R,G,B]=k===0?[q,x,0]:k===1?[x,q,0]:k===2?[0,q,x]:k===3?[0,x,q]:k===4?[x,0,q]:[q,0,x];
-  d[i]=(R+o)*255;d[i+1]=(G+o)*255;d[i+2]=(B+o)*255}
+  const hsl=(nh,ns,L)=>{const q=(1-Math.abs(2*L-1))*ns,x=q*(1-Math.abs((nh*6)%2-1)),o=L-q/2,k=(nh*6)|0;const c=k===0?[q,x,0]:k===1?[x,q,0]:k===2?[0,q,x]:k===3?[0,x,q]:k===4?[x,0,q]:[q,0,x];return[c[0]+o,c[1]+o,c[2]+o]};
+  const A=hsl((H+dh)%1,s,l),L=l<.32?l*1.5+.05:l,Bc=hsl(th,l<.32?ts+.15:ts*tk*(l>.7?.6:1),L),wt=Math.max(0,Math.min(1,(s-.1)/.25));// blend: colored cloth -> hue shift, grey cloth -> tint
+  d[i]=(A[0]*wt+Bc[0]*(1-wt))*255;d[i+1]=(A[1]*wt+Bc[1]*(1-wt))*255;d[i+2]=(A[2]*wt+Bc[2]*(1-wt))*255}
  const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').putImageData(new ImageData(d,w,h),0,0);
  const t=new THREE.CanvasTexture(c);t.flipY=m.map.flipY;t.encoding=m.map.encoding;t.wrapS=m.map.wrapS;t.wrapT=m.map.wrapT;
  if(m.map._vipTint)m.map.dispose();t._vipTint=1;m.map=t;m.needsUpdate=true})})}
