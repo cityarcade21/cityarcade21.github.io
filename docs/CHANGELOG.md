@@ -525,3 +525,4 @@
 - (0.244) 2026-12-07 Room1009 칵테일 앞단 6cm→7.6cm(사용자 요청, DEPTH=0.76), ?v=hi9
 - (작업 브랜치, 카지노5) 카지노 인물 전부(VIP 12명·로비 손님·딜러·바텐더)에 Rocketbox 굴곡(노멀)·광택(거칠기) 그림을 되살림, 세기 3번 보통(사용자 선택, 시안 docs/mockups/casino_vip_normal.png). casino/models/nm/, index.html figNM
 - (작업 브랜치, 카지노5) 카지노 인물 26개 얼굴 그림 다듬기: 피부 매끈+입술·눈매·볼 화장(여자), 매끈만(남자). 사용자 선택 3, 시안 docs/mockups/casino_vip_face.png, 눈매 그늘은 시안보다 조금 옅게(눈이 졸려 보여서). 도구 tools/casino/face_fix.py·glbimg.py
+- (작업 브랜치, 카지노인물들1) 카지노 인물 한 명씩 다듬기: 머리카락 보라색 얼룩 없앰(재질), 6명 얼굴 그림 손질·Hale 화장·16번 손님 머리 갈색, 어두운 얼굴 밝게, 놀란 눈(눈꺼풀 살짝 내림). 진단표·시안 docs/mockups/casino_people_*.png, 도구 tools/casino/people_fix.py
