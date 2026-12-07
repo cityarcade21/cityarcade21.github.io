@@ -790,7 +790,7 @@ function step(dt){
  stepLobby(dt)}
 function stepLobby(dt){if(FP)FIGS.forEach(f=>{if(f.mixer&&f.visible)f.mixer.update(dt)});
  // near table?
- stepGuests(dt);stepTalk(dt);stepErrand(dt);stepVipLobby(dt);
+ stepGuests(dt);stepTalk(dt);stepErrand(dt);stepVipLobby(dt);if(window.stepCrime)stepCrime(dt);
  near=null;for(const t of tables){if(t.vip)continue;const d=Math.hypot(kay.position.x-t.x,kay.position.z-t.z);if(d<4.3&&kay.position.z>t.z)near=t}
  if(Math.abs(kay.position.x-BAR.x)<3&&kay.position.z<BAR.z+3&&kay.position.z>BAR.z-1)near=BAR_SPOT;if(kay.position.z<-8)barMan();
  $('sit').style.display=near&&near.open?'flex':'none';
@@ -1355,4 +1355,5 @@ function barKey(e){const k=e.code,m=$('bar').classList.contains('menu'),n=+k.rep
 
 addEventListener('pagehide',save);
 </script>
+<script src="crime.js?v=1"></script>
 </body></html>
