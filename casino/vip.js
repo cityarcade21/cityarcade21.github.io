@@ -182,3 +182,21 @@ const VIPS=[
  r:{g:["Oh, you're a sweetheart.","Bless you, dear.","Aren't you lovely!"],o:["Oh, alright dear.","Hm, I see.","That's nice."],b:["Oh my.","Well, that's not very kind.","Tsk tsk."]},
  win:["Oh my, did I win again?","Beginner's luck, dear!","Oh, how fun!"],lose:["Oh well, dear.","Just a little bad luck.","Cookie?"],
  up:"You're such a dear. Shall we play a few hands? Just for fun, of course.",down:"I think it's time for my nap, dear.",bye:"Thank you, dear. Here — take a cookie for the road."}];
+
+// Random outfit colors every visit (2026-12-07 user choice 3: fully random colors). Recolors the body texture's clothes, keeps skin.
+// Colored cloth: hue shifted by a random amount (items keep their contrast). Grey/black/white cloth: tinted with a second random color.
+const VIP_TEX={};
+function vipTint(model){if(!model)return;model.traverse(n=>{if(!n.isMesh)return;(Array.isArray(n.material)?n.material:[n.material]).forEach(m=>{
+ if(!m.map||!/body/i.test(m.name))return;const key=m.name;let src=VIP_TEX[key];
+ if(!src){const im=m.map.image;if(!im||!im.width)return;const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);src=VIP_TEX[key]=g.getImageData(0,0,c.width,c.height)}
+ const w=src.width,h=src.height,d=new Uint8ClampedArray(src.data),dh=Math.random(),th=Math.random(),ts=.3+Math.random()*.45,tk=.35+Math.random()*.3;
+ for(let i=0;i<d.length;i+=4){let r=d[i]/255,gg=d[i+1]/255,b=d[i+2]/255;const mx=Math.max(r,gg,b),mn=Math.min(r,gg,b),l=(mx+mn)/2,dl=mx-mn,s=dl<1e-4?0:dl/(1-Math.abs(2*l-1));
+  if(r>gg&&gg>b&&mx>.42&&s>.12&&s<.75&&r-gg>.05&&(r-gg)<.4)continue;// skin
+  let H=0;if(dl>1e-4){H=mx===r?((gg-b)/dl+6)%6:mx===gg?(b-r)/dl+2:(r-gg)/dl+4;H/=6}
+  let nh,ns,L=l;if(s>.18){nh=(H+dh)%1;ns=s}else{nh=th;if(l<.32){L=l*1.5+.05;ns=ts+.15}else ns=ts*tk*(l>.7?.6:1)}
+  const q=(1-Math.abs(2*L-1))*ns,x=q*(1-Math.abs((nh*6)%2-1)),o=L-q/2,k=(nh*6)|0;
+  const [R,G,B]=k===0?[q,x,0]:k===1?[x,q,0]:k===2?[0,q,x]:k===3?[0,x,q]:k===4?[x,0,q]:[q,0,x];
+  d[i]=(R+o)*255;d[i+1]=(G+o)*255;d[i+2]=(B+o)*255}
+ const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').putImageData(new ImageData(d,w,h),0,0);
+ const t=new THREE.CanvasTexture(c);t.flipY=m.map.flipY;t.encoding=m.map.encoding;t.wrapS=m.map.wrapS;t.wrapT=m.map.wrapT;
+ if(m.map._vipTint)m.map.dispose();t._vipTint=1;m.map=t;m.needsUpdate=true})})}

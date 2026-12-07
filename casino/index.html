@@ -347,7 +347,7 @@ body.fp #bHands{top:38%}
 <script src="../lib/three.min.js"></script>
 <script src="../lib/GLTFLoader.js"></script>
 <script src="kay.js"></script>
-<script src="vip.js?v=1"></script>
+<script src="vip.js?v=2"></script>
 <script src="dealer_shape.js"></script>
 <script src="meshopt_decoder.js"></script>
 <script src="sound.js?v=2"></script>
@@ -611,7 +611,7 @@ const vc=(lx,y,lz)=>{const p=VW(lx,lz);return[p.x,y,p.z]};
  const ct=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.06,20),goldM);VP(ct,sx,.42,sz+1.5);scene.add(ct);
  const cl=new THREE.Mesh(new THREE.CylinderGeometry(.06,.12,.4,8),L(0x2a1a0c));VP(cl,sx,.2,sz+1.5);scene.add(cl)}
 table(VT.x,VT.z,'VIP BLACKJACK',true,null,[0]);{const t=tables[tables.length-1];t.vip=true;t.r=VROT;t.g.rotation.y=VROT}
-let VIP=VIPS[Math.random()*VIPS.length|0],vipWasIn=false;const vipF=figure(VIP.file,VIP.sex);
+let VIP=VIPS[Math.random()*VIPS.length|0],vipWasIn=false;const vipF=figure(VIP.file,VIP.sex);vipF.ready.then(()=>vipTint(vipF.model));
 {const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:texText(VIP.name,'#ffd24a','44px Bungee',512,80,8),transparent:true,depthTest:false,fog:false}));sp.scale.set(1.5,.235,1);sp.position.y=1.72;sp.renderOrder=8;vipF.add(sp);vipF.tag=sp}
 const VGAP={sofa:.7,table:.55};// 2026-12-07 user choice: as close as possible
 // at the VIP table Kay rests a hand on Mr. Vance's shoulder (user choice; his hand on Kay was declined: public site)
@@ -634,7 +634,7 @@ vipToSofa();
 const vipMeet=()=>((S.vipMeet||{})[VIP.id]||0),vipShort=v=>({vivian:'VIVIAN',rosa:'ROSA',tex:'TEX'})[v.id]||v.name.split(' ').pop();
 const vipRand=([a,b],u)=>Math.round((a+Math.random()*(b-a))/u)*u;
 function vipLabels(){$('vipName').textContent=VIP.name;$('vipWho').textContent=VIP.name}
-function vipNext(){VIP=pick(VIPS.filter(v=>v!==VIP));vipDeck=[];vipCool=0;vipNo=false;vipF.load(VIP.file,VIP.sex);
+function vipNext(){VIP=pick(VIPS.filter(v=>v!==VIP));vipDeck=[];vipCool=0;vipNo=false;vipF.load(VIP.file,VIP.sex).then(()=>vipTint(vipF.model));
  const m=vipF.tag.material;m.map.dispose();m.map=texText(VIP.name,'#ffd24a','44px Bungee',512,80,8);m.needsUpdate=true;vipLabels()}
 let vipFresh=-1;
 function vipMeetUp(){S.vipMeet=S.vipMeet||{};const m=S.vipMeet[VIP.id]=(S.vipMeet[VIP.id]||0)+1;save();vipDeck=[];
