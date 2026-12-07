@@ -529,3 +529,4 @@
 - 2026-12-07 VIP 어깨 손: 손바닥이 어깨를 덮고 손가락이 앞으로 살짝 넘어가게(사용자 선택 1번 살짝 얹기+손가락 조금 굽힘, KHAND tilt 18·curl 15, 시안 docs/mockups/casino_vip_hand.png)
 - 2026-12-07 카지노 VIP 12명(랜덤 1명, casino/vip.js, models/vip_*.glb)
 - 2026-12-07 카지노 VIP 옷 색 매번 무작위(vipTint)
+- 2026-12-07 카지노 VIP 소파에 앉을 때 무릎이 끊겨 보이던 것 고침(앞으로 .25m·아래로 .05m, vipToSofa)
