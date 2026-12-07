@@ -659,7 +659,7 @@ let vipMode=null,vipCool=0,vipNo=false,vipMood=0,vipDeck=[],vipHop=0,vipBusy=fal
 const vwait=ms=>new Promise(r=>setTimeout(r,ms));
 function vipShow(){erOff();$('vipAsk').style.display='none';bubG=null;near=null;vipUI.forEach(i=>$(i).style.visibility='hidden');$('vip').style.display='block';showChips()}
 function vipFade(f){const v=$('vipFade');v.style.opacity=1;setTimeout(()=>{f();v.style.opacity=0},320)}
-function vipSit(){if(vipMode)return;vipMode='talk';vipMeetUp();vipLabels();vipShow();kay.visible=true;VP(kay,SL.x-.75+VGAP.sofa,-.13,SL.z+.21,0);kay.seat=.43;/* 2026-12-07: sofa height (not the .59 chair) so the feet reach the floor; level with the VIP */kay.play('sit',1);
+function vipSit(){if(vipMode)return;vipMode='talk';vipMeetUp();vipLabels();vipShow();kay.visible=true;VP(kay,SL.x-.75+VGAP.sofa,-.03,SL.z+.33,0);kay.seat=.43;/* 2026-12-07 user choice ②: same height and row as the VIP (was -.13, +.21: looked smaller) *//* 2026-12-07: sofa height (not the .59 chair) so the feet reach the floor; level with the VIP */kay.play('sit',1);
  vipMood=20;vipBar();$('vipMood').style.display='block';$('vipBox').style.display='block';$('vipTable').style.display='none';vipQ()}
 function vipBar(){$('vipBar').style.width=Math.max(0,Math.min(100,vipMood))+'%'}
 function vipBtns(list){const o=$('vipOpts');o.innerHTML='';list.forEach(([t,c,f],i)=>{const b=document.createElement('button');b.textContent=t;if(c)b.className=c;b.onclick=f;o.appendChild(b)})}
@@ -676,7 +676,7 @@ function vipAns(k,a){if(vipBusy||vipMode!=='talk')return;vipBusy=true;
    vipBtns([["LET'S GO",'gold',vipComp],['NOT NOW','gray',()=>vipEnd(15)]])}
   else if(vipMood<=0){$('vipLine').textContent='“'+VIP.down+'”';vipBtns([]);setTimeout(()=>vipEnd(30),1600)}
   else vipQ()},1500)}
-function vipEnd(cool){vipMode=null;kay.seat=null;kay.hand=null;vipCool=cool||0;vipNo=true;vipToSofa();$('vip').style.display='none';vipUI.forEach(i=>$(i).style.visibility='');
+function vipEnd(cool){vipMode=null;vipF.tag.visible=true;kay.seat=null;kay.hand=null;vipCool=cool||0;vipNo=true;vipToSofa();$('vip').style.display='none';vipUI.forEach(i=>$(i).style.visibility='');
  VP(kay,SL.x+.75,0,SL.z+1.7,Math.PI);kay.play('idle',1);yaw=kay.rotation.y;camSnap();viewUI();resize();last=performance.now()}
 function vipComp(){if(vipMode!=='talk')return;vipMode='comp';kay.seat=null;vipFade(()=>{vipToTable();VP(kay,TL.x+VGAP.table,0,TL.z+3.1+VK.back);{const ax=VT.x+(vipF.position.x-VT.x)*VK.turn,az=VT.z+(vipF.position.z-VT.z)*VK.turn;kay.rotation.y=Math.atan2(ax-kay.position.x,az-kay.position.z)}kay.play('idle',1);
  $('vipMood').style.display='none';$('vipBox').style.display='none';$('vipTable').style.display='block';vipRounds()})}
@@ -712,7 +712,9 @@ function stepVipLobby(dt){if(kay.position.x<X0)vipWasIn=true;else if(vipWasIn&&k
 function stepVip(dt){vipHand();FIGS.forEach(f=>{if(f.mixer&&f.visible)f.mixer.update(dt)});stepGuests(dt);erOff();
  if(vipHop>0){vipHop-=dt;kay.position.y=Math.max(0,Math.sin((.5-vipHop)/.5*Math.PI))*.18}else if(vipMode==='comp')kay.position.y=0;
  const port=innerWidth<innerHeight;
- if(vipMode==='talk'){cam.position.set(...vc(SL.x+.1,2.2,SL.z+(port?4.6:3.6)));cam.lookAt(...vc(SL.x,.8,SL.z+.2))}
+ vipF.tag.visible=!(vipMode==='talk'&&port);// the mood bar already names the VIP; the tag would sit on it with the close camera
+ if(vipMode==='talk'){if(port){const cx=SL.x-.47;cam.position.set(...vc(cx+.05,1.5,SL.z+3));cam.lookAt(...vc(cx,.45,SL.z+.3))}// 2026-12-07 user choice A: knees up, ~1.6x (was 4.6m away, docs/mockups/casino_vip_talk_cam.png)
+  else{cam.position.set(...vc(SL.x+.1,2.2,SL.z+3.6));cam.lookAt(...vc(SL.x,.8,SL.z+.2))}}
  else{cam.position.set(...vc(TL.x+.4,port?5.4:4.4,TL.z+(port?7.6:6.4)));cam.lookAt(...vc(TL.x,.4,TL.z+(port?2.2:1.8)))}}
 
 // colors above were picked by eye in sRGB: convert once so the room looks the same with sRGB output
