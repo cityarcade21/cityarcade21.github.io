@@ -288,7 +288,7 @@ let CRW=null;
 function crowdInit(X){const THREE=X.THREE,mat=new THREE.MeshLambertMaterial({color:0xffffff}),
   G={torso:new THREE.BoxGeometry(.44,.62,.26).translate(0,.31,0),head:new THREE.SphereGeometry(.13,8,6),legL:new THREE.BoxGeometry(.15,.84,.17).translate(0,-.42,0),legR:new THREE.BoxGeometry(.15,.84,.17).translate(0,-.42,0),
     armL:new THREE.BoxGeometry(.11,.6,.11).translate(0,-.3,0),armR:new THREE.BoxGeometry(.11,.6,.11).translate(0,-.3,0),phone:new THREE.BoxGeometry(.09,.15,.02)};
-  CRW={X,THREE,mat,G,spots:CROWD_SPOTS.map(c=>{const o=Object.assign({},c);if(c.line){o.pts=c.line.map(([a,b])=>X.LL(a,b));o.x=o.pts[0][0];o.z=o.pts[0][1]}else{const [x,z]=c.k==='eiffel'&&X.MT.eiffel?[X.MT.eiffel[0]/10,X.MT.eiffel[1]/10]:X.LL(c.lon,c.lat);o.x=x;o.z=z}return o}),
+  CRW={X,THREE,mat,G,spots:CROWD_SPOTS.map(c=>{const o=Object.assign({},c);if(c.line){o.pts=c.line.map(([a,b])=>X.LL(a,b));o.x=o.pts[0][0];o.z=o.pts[0][1]}else if(c.hall){const [x,z]=hallW(HALL.L/2,0);o.x=x;o.z=z;o.r=HALL.L/2;o.ok=hallPlat}else{const [x,z]=c.k==='eiffel'&&X.MT.eiffel?[X.MT.eiffel[0]/10,X.MT.eiffel[1]/10]:X.LL(c.lon,c.lat);o.x=x;o.z=z}return o}),
     _o:new THREE.Object3D(),_c:new THREE.Object3D(),_m:new THREE.Matrix4()};window.__crowd={};window.__crowdSpots=CRW.spots}
 const CL_SHIRT=[0xd94a4a,0x3a6fd8,0xf2c14e,0xf4f1ea,0x2a2a2e,0x4caf7a,0xe8833a,0x9b59b6,0x1abc9c,0xd8d2c8,0x8fd3ff,0xe85fb5,0x7a2a3a,0x24418f],CL_PANTS=[0x23283a,0x2c3a5a,0x1a1a20,0x5a4a3a,0x6a6a70,0xc8b898,0x3a5a8a],CL_SKIN=[0xf1c9a8,0xd9a07a,0xa8704a,0x6a4430,0xe8b896];
 const crowdFree=(X,x,z)=>X.roadD(x,z)<-.6&&!X.inBuilding(x,z,.5)&&!(X.inWater&&(X.inWater(x,z)||X.inWater(x+1,z)||X.inWater(x-1,z)||X.inWater(x,z+1)||X.inWater(x,z-1)));
@@ -299,7 +299,7 @@ function crowdSpotPlace(S,q,X,R,near){   // 사람 하나 자리 잡기. 줄은 
   for(let k=0;k<30;k++){let x,z,h;
     if(S.pts){const L=S.len,t=Math.min(1,Math.max(0,near+(R()-.5)*300/L)),p=linePt(S,t),o=(R()<.5?-1:1)*(8+R()*(S.w-8));x=p.x-p.dz*o;z=p.z+p.dx*o;h=Math.atan2(p.dx,p.dz)+(R()<.5?0:Math.PI)}
     else{const a=R()*6.283,d=(S.r0||0)+Math.pow(R(),.8)*(S.r-(S.r0||0));x=S.x+Math.cos(a)*d;z=S.z+Math.sin(a)*d;h=R()*6.283}
-    if(crowdFree(X,x,z)){Object.assign(q,{hx:x,hz:z,x,z,h,ok:true});return true}}
+    if(crowdFree(X,x,z)&&(!S.ok||S.ok(x,z))){Object.assign(q,{hx:x,hz:z,x,z,h,ok:true});return true}}
   q.ok=false;return false}
 function crowdBuild(S){const {X,THREE,mat,G}=CRW,N=S.n,M={};for(const k in G){const m=new THREE.InstancedMesh(G[k],mat,N);m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.frustumCulled=false;X.scene.add(m);M[k]=m}
   const R=Math.random,c=new THREE.Color();S.M=M;S.ppl=[];if(S.pts){S.len=linePt(S,1).L}
@@ -327,10 +327,10 @@ function crowdTick(dt,T){if(!CRW)return;const P=T.player;if(!P)return;const {X,_
         if(crowdFree(X,nx,nz)){q.x=nx;q.z=nz;walk=1}else{q.h+=Math.PI}}
       else{const bx=q.hx-q.x,bz=q.hz-q.z,bd=Math.hypot(bx,bz);
         if(bd>.6){q.h=Math.atan2(bx,bz);const v=Math.min(1.1,bd);q.x+=bx/bd*v*dt;q.z+=bz/bd*v*dt;walk=1}
-        else if(q.kind==='mill'){q.ph2=(q.ph2||0)+dt;if(q.ph2>4+q.i%5){q.ph2=0;const a=Math.random()*6.283;const nx=q.hx+Math.cos(a)*2.5,nz=q.hz+Math.sin(a)*2.5;if(crowdFree(X,nx,nz)){q.hx=nx;q.hz=nz}}}}
+        else if(q.kind==='mill'){q.ph2=(q.ph2||0)+dt;if(q.ph2>4+q.i%5){q.ph2=0;const a=Math.random()*6.283;const nx=q.hx+Math.cos(a)*2.5,nz=q.hz+Math.sin(a)*2.5;if(crowdFree(X,nx,nz)&&(!S.ok||S.ok(nx,nz))){q.hx=nx;q.hz=nz}}}}
       q.ph+=dt*(walk?5.5*walk/1.4:1.2);
       const sw=walk?Math.sin(q.ph)*.55*Math.min(1.6,walk):0,breath=walk?0:Math.sin(q.ph)*.04,fl=q.flee>0;
-      _o.position.set(q.x,0,q.z);_o.rotation.set(0,q.h+(walk?0:Math.sin(q.ph*.3+q.i)*.25),0);_o.updateMatrix();
+      _o.position.set(q.x,S.hall&&hallPlat(q.x,q.z)?.3:0,q.z);_o.rotation.set(0,q.h+(walk?0:Math.sin(q.ph*.3+q.i)*.25),0);_o.updateMatrix();
       const part=(m,x,y,z,rx)=>{_c.position.set(x,y,z);_c.rotation.set(rx,0,0);_c.updateMatrix();_m.multiplyMatrices(_o.matrix,_c.matrix);m.setMatrixAt(q.i,_m)};
       const M=S.M,ph=!fl&&!walk&&q.kind==='photo';
       part(M.torso,0,.86,0,0);part(M.head,0,1.62,0,breath);part(M.legL,-.1,.86,0,sw);part(M.legR,.1,.86,0,-sw);
@@ -339,4 +339,65 @@ function crowdTick(dt,T){if(!CRW)return;const P=T.player;if(!P)return;const {X,_
     for(const k in S.M)S.M[k].instanceMatrix.needsUpdate=true}}
 {const i0=CX.init;CX.init=X=>{i0(X);crowdInit(X)}}
 CX.tick=(prev=>(dt,T)=>{prev&&prev(dt,T);crowdTick(dt,T)})(CX.tick);
+/* ---------- 생라자르역 대합실(2026-12-07 사용자 승인 시안 docs/mockups/paris_stlazare_hall.html ① 큰 아치 지붕 하나) ----------
+   지도의 역 건물(칸 t_0_-4, 면적 약 2.7만㎡, 앞면 (247,-1373)~(448,-1409))을 대신해 철골 아치 지붕(폭 100m, 길이 125m, 꼭대기 27m)을 세운다
+   앞(남쪽) 14m는 대합실 바닥, 그 뒤로 플랫폼 7줄·선로 6줄, 기차 5대. 아치 안(b.open)은 걸어 다닐 수 있고 기차는 따로 건물로 넣어 막는다(엔진 inBuilding의 open, XAPI.bldAdd)
+   아치 밖 나머지 역 땅은 자갈 바닥(들어갈 수 없음). 유리는 밤에 안쪽 빛(CX.tiledMats) */
+const HALL={F:[347.5,-1394],th:Math.atan2(-.176,-.985),W:100,L:125,C:14};
+HALL.s=Math.sin(HALL.th);HALL.c=Math.cos(HALL.th);
+const hallW=(u,v)=>[HALL.F[0]+HALL.s*u+HALL.c*v,HALL.F[1]+HALL.c*u-HALL.s*v];
+const hallL=(x,z)=>{const dx=x-HALL.F[0],dz=z-HALL.F[1];return [dx*HALL.s+dz*HALL.c,dx*HALL.c-dz*HALL.s]};
+const hallIn=(x,z,m)=>{const [u,v]=hallL(x,z);m=m||0;return u>-2-m&&u<HALL.L+m&&Math.abs(v)<HALL.W/2+m};
+// 플랫폼·선로 줄(가로 v): 가장자리 4m, 플랫폼 8m와 선로 6m 번갈아
+const HALL_LANES=(()=>{const a=[];let v=-HALL.W/2+4;for(let i=0;i<13;i++){const w=i%2?6:8;a.push({v0:v,v1:v+w,plat:!(i%2)});v+=w}return a})();
+const hallPlat=(x,z)=>{const [u,v]=hallL(x,z);if(u<-2||u>HALL.L||Math.abs(v)>HALL.W/2)return false;if(u<HALL.C)return true;for(const l of HALL_LANES)if(v>=l.v0&&v<l.v1)return l.plat;return true};
+const HALL_TRAINS=[[1,22,110,0x1f4fa8],[3,30,118,0x2a8a5a],[5,18,104,0x1f4fa8],[9,26,112,0xc43a3a],[11,34,120,0x1f4fa8]];   // [선로 줄 번호, 앞 u, 뒤 u, 띠 색]
+let hallColDone=false;
+function hallMatch(b){if(b.code!==0||bArea(b)<20000)return false;const c=bCen(b);return near(c,[320,-1500],90)&&hallIn(...HALL.F)}
+function hallBuild(b,X){if(!hallMatch(b))return false;const THREE=X.THREE,G=new THREE.Group(),L=(c,o)=>new THREE.MeshLambertMaterial(Object.assign({color:c},o||{}));
+  b.open=(x,z)=>hallIn(x,z,1.2);   // 아치 안은 건물이 아님
+  if(!HALL.M){HALL.M={iron:L(0x3d4652),glass:L(0xcfe3f2,{transparent:true,opacity:.32,side:THREE.DoubleSide,emissive:0xc8a868,depthWrite:false}),plat:L(0xa39a8a),ball:L(0x4a443c,{side:THREE.DoubleSide}),rail:L(0x8a8a90),body:L(0xf1f1ee),roofT:L(0xc9ccd2),win:L(0x1c2533,{emissive:0x8a7a50}),yel:L(0xe8d24a),stone:L(0x8f8574)};
+    CX.tiledMats.push(HALL.M.glass,HALL.M.win)}
+  const M=HALL.M,{W,L:HL,C}=HALL;
+  // 역 땅 전체: 자갈 바닥(역 모양 그대로)
+  {const sh=new THREE.Shape(b.pts.map(p=>new THREE.Vector2(p[0],-p[1])));const g=new THREE.ShapeGeometry(sh);g.rotateX(-Math.PI/2);const m=new THREE.Mesh(g,M.ball);m.position.y=.03;X.CUR.add(m)}
+  // 아치 안은 지역 좌표(u 앞뒤, v 옆)로 만든다
+  G.position.set(HALL.F[0],0,HALL.F[1]);G.rotation.y=HALL.th;
+  const box=(w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);G.add(o);return o};
+  // 바닥: 대합실 + 플랫폼(조금 높게), 노란 선
+  box(W,.3,C+2,M.stone,0,.15,C/2-1);
+  for(const l of HALL_LANES){const cv=(l.v0+l.v1)/2,w=l.v1-l.v0;
+    if(l.plat){box(w,.3,HL-C,M.plat,cv,.15,C+(HL-C)/2);for(const e of [l.v0+.25,l.v1-.25])box(.4,.31,HL-C,M.yel,e,.155,C+(HL-C)/2)}
+    else for(const r of [-.72,.72])box(.08,.12,HL-C,M.rail,cv+r,.12,C+(HL-C)/2);box(6,.05,HL-C,M.ball,cv,.06,C+(HL-C)/2)}
+  // 아치: 반타원(폭 W, 기둥 9m 위로 18m 솟음). 갈빗대 10m마다, 세로 도리 16줄, 유리 껍질
+  const SP=9,RISE=18,arc=t=>[-Math.cos(t)*W/2,SP+Math.sin(t)*RISE];
+  {const g=new THREE.CylinderGeometry(1,1,HL,32,1,true,-Math.PI/2,Math.PI);g.rotateX(-Math.PI/2);g.scale(W/2,RISE,1);const m=new THREE.Mesh(g,M.glass);m.position.set(0,SP,HL/2);m.renderOrder=2;G.add(m)}
+  const N=24,ribs=Math.floor(HL/10)+1,rib=new THREE.InstancedMesh(new THREE.BoxGeometry(.5,.7,.5),M.iron,ribs*N+17*1+ribs*2),o=new THREE.Object3D();let k=0;
+  for(let r=0;r<ribs;r++){const u=Math.min(HL,r*10);for(let i=0;i<N;i++){const [a0,b0]=arc(Math.PI*i/N),[a1,b1]=arc(Math.PI*(i+1)/N),len=Math.hypot(a1-a0,b1-b0);
+      o.position.set((a0+a1)/2,(b0+b1)/2,u);o.rotation.set(0,0,Math.atan2(b1-b0,a1-a0));o.scale.set(len/.5,1,1);o.updateMatrix();rib.setMatrixAt(k++,o.matrix)}
+    for(const sd of [-1,1]){o.position.set(sd*W/2,SP/2,u);o.rotation.set(0,0,0);o.scale.set(1.4,SP/.7,1.4);o.updateMatrix();rib.setMatrixAt(k++,o.matrix)}}   // 기둥
+  for(let i=0;i<=16;i++){const [a,bb]=arc(Math.PI*i/16);o.position.set(a,bb+.3,HL/2);o.rotation.set(0,0,0);o.scale.set(.6,.5,HL/.5);o.updateMatrix();rib.setMatrixAt(k++,o.matrix)}   // 도리
+  rib.count=k;G.add(rib);
+  // 앞(남쪽) 박공: 아치 아래 높이 9m 위는 유리 부채, 아래는 돌 기둥 사이로 열림
+  {const sh=new THREE.Shape();sh.moveTo(-W/2,SP);for(let i=0;i<=N;i++){const [a,bb]=arc(Math.PI*i/N);sh.lineTo(a,bb)}sh.lineTo(-W/2,SP);
+    const g=new THREE.ShapeGeometry(sh),m=new THREE.Mesh(g,M.glass);m.position.z=0;G.add(m);
+    for(const v of [-50,-31.25,-12.5,12.5,31.25,50])box(1.6,SP,1.6,M.stone,v,SP/2,0);box(W+2,1.2,1.8,M.stone,0,SP+.2,0)}
+  // 기차
+  const cvs=document.createElement('canvas');cvs.width=512;cvs.height=128;
+  for(const [li,u0,u1,stripe] of HALL_TRAINS){const l=HALL_LANES[li],cv=(l.v0+l.v1)/2,len=u1-u0,cu=(u0+u1)/2,st=L(stripe);
+    box(3,3.9,len,M.body,cv,.35+1.95,cu);box(2.6,.35,len,M.roofT,cv,4.42,cu);
+    for(const sd of [-1,1]){box(.05,.45,len,st,cv+sd*1.51,1.45,cu);for(let u=u0+3;u<u1-3;u+=6.5)box(.05,1.1,3.6,M.win,cv+sd*1.51,2.9,u+1.8)}
+    box(2.2,1.1,.06,M.win,cv,3,u0-.02);box(3,.45,.05,st,cv,1.45,u0-.03);
+    if(!hallColDone){const P=[[-1.6,u0-.3],[1.6,u0-.3],[1.6,u1],[-1.6,u1]].map(([dv,u])=>hallW(u,cv+dv));X.bldAdd({h:4.5,code:0,pts:P})}}
+  hallColDone=true;
+  // 출발 안내판(양면)
+  {const [c,x]=X.cnv(512,160);x.fillStyle='#0b1220';x.fillRect(0,0,512,160);x.strokeStyle='#556';x.lineWidth=6;x.strokeRect(3,3,506,154);x.fillStyle='#ffd23f';x.font='bold 30px monospace';x.fillText('DEPARTURES',22,40);
+    x.fillStyle='#fff';x.font='22px monospace';['14:05  ROUEN       2','14:12  VERSAILLES  5','14:20  LE HAVRE    8','14:31  CERGY      11'].forEach((t,i)=>x.fillText(t,22,72+i*24));
+    const tx=new THREE.CanvasTexture(c),m=new THREE.MeshBasicMaterial({map:tx,side:THREE.DoubleSide}),p=new THREE.Mesh(new THREE.PlaneGeometry(9,2.8),m);p.position.set(0,7.6,10);G.add(p);
+    box(.08,4,.08,M.iron,-3.5,11,10);box(.08,4,.08,M.iron,3.5,11,10)}
+  X.CUR.add(G);return true}
+window.__hallW=hallW;   // 시험용: 대합실 지역 좌표 → 게임 좌표
+{const b0=CX.building;CX.building=(b,X)=>hallBuild(b,X)||b0(b,X)}
+{const g0=CX.groundY;CX.groundY=(x,z)=>hallPlat(x,z)?.3:g0?g0(x,z):0}   // 대합실 바닥·플랫폼은 30cm 높음(선로로 내려설 수 있음)
+CROWD_SPOTS.push({k:'lazarehall',hall:1,n:80});
 return CX})();
