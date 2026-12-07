@@ -77,7 +77,7 @@ N = M.get('nat') or {}
 def polys(v):
     if not v: return []
     return [v] if isinstance(v[0], (int, float)) else v
-for key, k in (('rock', 1), ('sea', 3), ('stack', 3), ('beach', 2)):
+for key, k in (('rock', 1), ('sea', 3), ('stack', 3)):
     for f in polys(N.get(key)):
         if len(f) >= 6: d.polygon(P(f), fill=k)
 for w in M.get('water') or []:   # 물: 납작한 배열 또는 [바깥, 구멍...]
@@ -86,6 +86,8 @@ for w in M.get('water') or []:   # 물: 납작한 배열 또는 [바깥, 구멍.
         for h in w[1:]:
             if len(h) >= 6: d.polygon(P(h), fill=A.base)
     elif len(w) >= 6: d.polygon(P(w), fill=3)
+for f in polys(N.get('beach')):   # 모래는 물(바다 구멍=땅) 다음에 칠한다(2026-12-05 피지: 바다 고리의 땅 구멍이 모래를 덮던 것)
+    if len(f) >= 6: d.polygon(P(f), fill=2)
 C = np.array(cls, dtype=np.uint8)
 C[(C == 3) & (H > 2.5)] = 1   # 거친 해안선 그림이 땅을 바다로 칠한 곳은 바위로
 

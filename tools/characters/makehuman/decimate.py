@@ -64,10 +64,10 @@ def ray_hits(p, d, T, grid, far, reach):
 def remove_hidden_body(body, covers, hair):
     P = np.array(body['pos']); F = np.array(body['idx']).reshape(-1, 3)
     VN = np.array(body['n'])
-    T, grid = build(covers); TH, gridH = build(hair) if hair else (None, None)
+    T, grid = build(covers) if covers else (None, None); TH, gridH = build(hair) if hair else (None, None)
     hidden = np.zeros(len(P), bool)
     for i, (p, d) in enumerate(zip(P, VN)):
-        if ray_hits(p, d, T, grid, HIDE, 1): hidden[i] = True
+        if T is not None and ray_hits(p, d, T, grid, HIDE, 1): hidden[i] = True
         elif TH is not None and p[1] > HEADY and ray_hits(p, d, TH, gridH, HAIR_HIDE, 2) >= HAIR_LAYERS: hidden[i] = True
     fh = hidden[F].all(1)
     vis = np.zeros(len(P), bool); vis[F[~fh].ravel()] = True
@@ -173,7 +173,7 @@ def decimate(m, target):
 
 for m in meshes: m['n'] = smooth_normals(m).tolist()
 body = next(m for m in meshes if m['name'] == 'body')
-covers = [m for m in meshes if m['name'] in ('tee', 'shorts', 'shoes', 'cap')]
+covers = [m for m in meshes if m['name'] in os.environ.get('COVERS', 'tee,shorts,shoes,cap').split(',')]  # 옷마다 몸을 따로 숨길 때(outfits/)는 COVERS=shoes,cap
 before = sum(len(m['idx'])//3 for m in M['meshes'])
 print('hidden body faces removed', remove_hidden_body(body, covers, [m for m in meshes if m['name'] == 'hair'] if os.environ.get('HAIR_HIDE_OFF') != '1' else []))
 total = 0

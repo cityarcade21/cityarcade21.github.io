@@ -1,0 +1,28 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Room1009 안내 시안</title><style>
+body{margin:0;background:#1a1a1a;display:flex;gap:24px;padding:24px;font-family:-apple-system,"Helvetica Neue",Arial,sans-serif}
+.wrap{display:flex;flex-direction:column;gap:10px} .lab{color:#fff;font:600 22px sans-serif}
+.ph{width:390px;height:844px;position:relative;overflow:hidden;border-radius:28px}
+#title{position:absolute;inset:0;overflow:hidden;z-index:20;background:radial-gradient(ellipse at 50% 35%,#24395a,#111b2e 60%,#0a0f1a);transition:opacity .9s,transform 1.2s cubic-bezier(.5,.05,.3,1)}
+#title.go{opacity:0;transform:scale(1.08);pointer-events:none}
+#title .deco{position:absolute;inset:26px;border:1px solid rgba(216,181,106,.55)}
+#title .deco:before{content:"";position:absolute;inset:8px;border:1px solid rgba(216,181,106,.25)}
+#title .fan{position:absolute;left:50%;top:92px;width:180px;height:90px;margin-left:-90px;border-radius:90px 90px 0 0;
+ background:repeating-conic-gradient(from -90deg at 50% 100%,rgba(216,181,106,.55) 0 1.2deg,transparent 1.2deg 12deg);-webkit-mask:radial-gradient(circle at 50% 100%,transparent 30px,#000 31px);mask:radial-gradient(circle at 50% 100%,transparent 30px,#000 31px)}
+#title .fl{position:absolute;top:200px;left:0;right:0;text-align:center;color:#d8b56a;font-size:11px;letter-spacing:6px}
+#title h1{position:absolute;top:222px;left:0;right:0;text-align:center;color:#f5dfa8;font:italic 400 58px "Didot","Bodoni 72",Georgia,serif;letter-spacing:2px}
+#title .tag{position:absolute;top:310px;left:0;right:0;text-align:center;color:#c9bfa8;font:italic 15px "Didot","Bodoni 72",Georgia,serif;letter-spacing:1px}
+#title .card{position:absolute;left:75px;top:390px;width:240px;height:150px;border-radius:14px;background:linear-gradient(135deg,#f6e7bd,#d8b56a 45%,#a77f33);
+ box-shadow:0 20px 40px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.4);transform:rotate(-6deg);animation:fl 5s ease-in-out infinite}
+@keyframes fl{50%{transform:rotate(-4deg) translateY(-6px)}}
+#title .card b{position:absolute;left:18px;top:16px;font:italic 700 15px Georgia,serif;color:#3a2a10;letter-spacing:2px}
+#title .card i{position:absolute;right:18px;bottom:14px;font:700 34px Georgia,serif;color:#3a2a10;font-style:normal}
+#title .card s{position:absolute;left:18px;bottom:22px;width:34px;height:26px;border-radius:5px;background:linear-gradient(135deg,#fff3c8,#b9923f)}
+#visit{position:absolute;left:50%;bottom:120px;width:230px;margin-left:-115px;padding:17px;border:1.5px solid #d8b56a;color:#f5dfa8;text-align:center;letter-spacing:8px;font-size:17px;font-weight:600;
+ background:rgba(216,181,106,.08);font-family:inherit;cursor:pointer}
+#visit:active{background:rgba(216,181,106,.25)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{padding:24px}
+#title .note{position:absolute;bottom:72px;left:0;right:0;text-align:center;color:#7d8aa3;font-size:11px;letter-spacing:2px}
+#title .hintx{position:absolute;left:0;right:0;bottom:196px;text-align:center;color:#c9bfa8;font:italic 15px "Didot","Bodoni 72",Georgia,serif;letter-spacing:1px}
+#title .card em{position:absolute;left:62px;bottom:24px;font:italic 600 14px Georgia,serif;color:#5a4318;letter-spacing:1px}
+</style></head><body><div class="wrap"><div class="lab">1. 아래 작은 글을 바꿈</div><div class="ph"><div id="title"><div class="deco"></div><div class="fan"></div><div class="fl">THE 10TH FLOOR</div><h1>Room 1009</h1><div class="tag">Someone's always awake here.</div><div class="card"><b>GRAND HOTEL</b><s></s><i>1009</i></div><button id="visit">VISIT</button><div class="note">KNOCK TWICE · SOUND ON</div></div></div></div><div class="wrap"><div class="lab">2. VISIT 위에 한 줄</div><div class="ph"><div id="title"><div class="deco"></div><div class="fan"></div><div class="fl">THE 10TH FLOOR</div><h1>Room 1009</h1><div class="tag">Someone's always awake here.</div><div class="card"><b>GRAND HOTEL</b><s></s><i>1009</i></div><div class="hintx">Tap the door twice to knock.</div><button id="visit">VISIT</button><div class="note">BEST WITH SOUND ON</div></div></div></div><div class="wrap"><div class="lab">3. 열쇠 카드에 새김</div><div class="ph"><div id="title"><div class="deco"></div><div class="fan"></div><div class="fl">THE 10TH FLOOR</div><h1>Room 1009</h1><div class="tag">Someone's always awake here.</div><div class="card"><b>GRAND HOTEL</b><s></s><i>1009</i><em>Knock twice.</em></div><button id="visit">VISIT</button><div class="note">BEST WITH SOUND ON</div></div></div></div></body></html>
