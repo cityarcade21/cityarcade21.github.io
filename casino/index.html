@@ -432,6 +432,7 @@ function figure(file,sex){const g=new THREE.Group();scene.add(g);g.legs=[{rotati
   o.scale.setScalar(.01);
   o.traverse(n=>{if(n.isMesh){n.frustumCulled=false;if(n.material){n.material.metalness=0;n.material.roughness=1;n.material.color.setScalar(1.15);if(n.material.map)n.material.map.encoding=THREE.sRGBEncoding}}});
   figNM(o,file);
+  o.traverse(n=>{if(n.isMesh&&n.material&&/opacity/i.test(n.material.name)){const m=n.material;n.material=new THREE.MeshLambertMaterial({name:m.name,map:m.map,alphaTest:.5,side:THREE.DoubleSide,skinning:true});n.material.color.setScalar(1.15);m.dispose()}});// hair cards: matte (2026-12-07, the standard material's sheen showed as purple patches on dark hair under the pink lights)
   if(g.model){g.remove(g.model);g.mixer.stopAllAction();g.model.traverse(n=>{if(n.isMesh){n.geometry.dispose();(Array.isArray(n.material)?n.material:[n.material]).forEach(x=>{if(x.map)x.map.dispose();x.dispose()})}})}
   g.model=o;g.sex=sex;g.cur=null;g.add(o);g.mixer=new THREE.AnimationMixer(o);g.acts={};ANIM[sex].forEach(c=>g.acts[c.name]=g.mixer.clipAction(c));g.play(g.want)}).catch(e=>console.warn('model',file,e))};
  g.ready=g.load(file,sex);
