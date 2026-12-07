@@ -413,13 +413,16 @@ for(const side of[-1,1])for(let i=0;i<7;i++){if(side<0&&(i===2||i===3))continue;
 // ---------- Rocketbox characters (MIT, models/LICENSE.txt) ----------
 const GLTF=new THREE.GLTFLoader();GLTF.setMeshoptDecoder(MeshoptDecoder);
 const loadGLB=u=>new Promise((res,rej)=>GLTF.load(u,res,undefined,rej));
-const ANIM={};const FIGS=[];
+const ANIM={};const FIGS=[];const LIDV={};
 const animReady=Promise.all(['f','m'].map(sx=>loadGLB('models/anim_'+sx+'.glb').then(g=>{
  g.animations.forEach(c=>{const t=c.tracks.find(t=>t.name==='Bip01.position');if(t){const v=t.values;for(let k=3;k<v.length;k+=3){v[k]=v[0];v[k+2]=v[2]}}});
+ if(LID)g.animations.forEach(c=>c.tracks.forEach(t=>{if(!/EyeBlinkTop\.position/.test(t.name))return;const v=t.values;let m=0,d=[0,0,0];for(let k=3;k<v.length;k+=3){const e=[v[k]-v[0],v[k+1]-v[1],v[k+2]-v[2]],l=Math.hypot(...e);if(l>m){m=l;d=e}}c.name==='idle'&&(LIDV[sx+t.name]=d);const u=LIDV[sx+t.name]||d;for(let k=0;k<v.length;k+=3){v[k]+=u[0]*LID;v[k+1]+=u[1]*LID;v[k+2]+=u[2]*LID}}));// lower the upper eyelids by a fraction of a blink: the Rocketbox open-eye pose stares wide-eyed
  ANIM[sx]=g.animations})));
 // Rocketbox normal + roughness maps (2026-12-07 user choice 3 "medium", docs/mockups/casino_vip_normal.png): models/nm/<name>_<body|head>_<n|r>.jpg, 512px, V flipped like the GLB textures
 const NM_SRC={Business_Male_01_vip:'Business_Male_01',Female_Adult_01_bartender:'Female_Adult_01',Female_Adult_07_dealer:'Female_Adult_07',Female_Adult_13_dealer2:'Female_Adult_13',
  vip_roux:'Business_Female_02',vip_lou:'Male_Adult_17',vip_aldridge:'Business_Male_04',vip_vivian:'Business_Female_04',vip_count:'Business_Male_05',vip_hale:'Business_Female_03',vip_lin:'Business_Female_01',vip_brandt:'Pilot_Male_03',vip_rosa:'Female_Adult_11',vip_tex:'Business_Male_07',vip_pemberton:'Female_Adult_09'};
+const LID=window.__LID!==undefined?window.__LID:.2;// 2026-12-07 user choice 2 "a little" (docs/mockups/casino_people_eyes.png)
+const FIG_GAIN={Male_Adult_12:1.5};
 const NM_TEX={},NM_TL=new THREE.TextureLoader();
 function nmTex(u){if(!NM_TEX[u]){const t=NM_TEX[u]=NM_TL.load(u);t.flipY=false}return NM_TEX[u]}
 function figNM(o,file){const nm=NM_SRC[file]||file;o.traverse(n=>{if(!n.isMesh)return;(Array.isArray(n.material)?n.material:[n.material]).forEach(m=>{
@@ -432,6 +435,8 @@ function figure(file,sex){const g=new THREE.Group();scene.add(g);g.legs=[{rotati
   o.scale.setScalar(.01);
   o.traverse(n=>{if(n.isMesh){n.frustumCulled=false;if(n.material){n.material.metalness=0;n.material.roughness=1;n.material.color.setScalar(1.15);if(n.material.map)n.material.map.encoding=THREE.sRGBEncoding}}});
   figNM(o,file);
+  if(FIG_GAIN[file])o.traverse(n=>{if(n.isMesh&&n.material)n.material.color.setScalar(FIG_GAIN[file])});if(file==='Male_Adult_06')o.traverse(n=>{if(n.isMesh&&/head/i.test(n.material.name)){n.material.roughnessMap=null;n.material.needsUpdate=true}});// per-person touch-ups (2026-12-07, docs/mockups/casino_people_diag_etc.png): face too dark / shiny forehead
+  o.traverse(n=>{if(n.isMesh&&n.material&&/opacity/i.test(n.material.name)){const m=n.material;n.material=new THREE.MeshLambertMaterial({name:m.name,map:m.map,alphaTest:.5,side:THREE.DoubleSide,skinning:true});n.material.color.setScalar(1.15);m.dispose()}});// hair cards: matte (2026-12-07, the standard material's sheen showed as purple patches on dark hair under the pink lights)
   if(g.model){g.remove(g.model);g.mixer.stopAllAction();g.model.traverse(n=>{if(n.isMesh){n.geometry.dispose();(Array.isArray(n.material)?n.material:[n.material]).forEach(x=>{if(x.map)x.map.dispose();x.dispose()})}})}
   g.model=o;g.sex=sex;g.cur=null;g.add(o);g.mixer=new THREE.AnimationMixer(o);g.acts={};ANIM[sex].forEach(c=>g.acts[c.name]=g.mixer.clipAction(c));g.play(g.want)}).catch(e=>console.warn('model',file,e))};
  g.ready=g.load(file,sex);
