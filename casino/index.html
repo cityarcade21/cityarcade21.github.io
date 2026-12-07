@@ -525,7 +525,7 @@ function stepTalk(dt){bubCool-=dt;const el=$('npcBub');
  for(const g of all){const d=g.fig.position.distanceTo(kay.position);if(d<3.2){bubG=g;bubTime=2.8;bubCool=7+Math.random()*5;el.textContent=pick(LOBBY_LINES);break}}}
 
 // ---------- errands (2026-12-06 user choice, mockup docs/mockups/casino_errand.html, guide A): a guest with a gold ! asks Kay
-// to take something to another guest for a $20-60 tip. Only while chips < $100 (2026-12-07 user choice), no count limit. Guide: ! over the guest + edge arrow
+// to take something to another guest for a $20-60 tip. Only while chips < $300 (2026-12-07 user choice), no count limit. Guide: ! over the guest + edge arrow
 const ER_ITEMS=['note','lighter','lucky chip','room key','sunglasses','phone'];
 const ER_THX=[(f,i)=>`From ${f}? How sweet.`,(f,i)=>`My ${i}! Thanks, Kay.`,(f,i)=>`${f} sent this? Ha. Thank you!`,(f,i)=>`Oh, perfect timing.`];
 let ER=null,erCool=3,erPopT=0;
@@ -533,7 +533,7 @@ const errMark=(()=>{const c=document.createElement('canvas');c.width=c.height=12
  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:false,fog:false}));sp.scale.set(.6,.6,1);sp.renderOrder=9;sp.visible=false;scene.add(sp);return sp})();
 const erSeated=()=>seats.concat(bseats,hseats).filter(Boolean);
 const erOK=x=>x.fig.visible&&(roam.includes(x)||erSeated().includes(x));
-const ER_MAX=100;// 2026-12-07 user choice: errands only while chips are under $100
+const ER_MAX=300;// 2026-12-07 user choice: errands only while chips are under $300
 function erNew(){if(S.chips>=ER_MAX)return false;const r=roam.filter(g=>g.fig.visible).sort((a,b)=>a.fig.position.distanceTo(kay.position)-b.fig.position.distanceTo(kay.position));if(!r.length)return false;
  const g=r[Math.random()*Math.min(3,r.length)|0];let pool=r.filter(x=>x!==g);if(!pool.length)pool=erSeated();if(!pool.length)return false;
  const far=pool.filter(x=>x.fig.position.distanceTo(g.fig.position)>5),P=far.length?far:pool;
