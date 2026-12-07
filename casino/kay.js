@@ -125,7 +125,8 @@ window.makeKay=function(scene){
  g.mixer=null;
  g.ready=model().then(M=>{K=inst(M,g);g.K=K;g.mixer={update(dt){clock+=dt;
    if(g.want==='sit'){const k=JSON.stringify(KSIT)+g.position.y+g.rotation.y+KC.sc;if(sitK!==k||K.mv>0){K.mv=0;sit(K,g);sitK=k}lx=null;jig(K,dt,.4);return}
-   sitK='';const x=g.position.x,z=g.position.z;let sp=0;if(lx!==null&&dt>0)sp=Math.min(3,Math.hypot(x-lx,z-lz)/dt);lx=x;lz=z;
+   if(sitK){sitK='';K.B.hand_l.quaternion.identity();K.B.hand_r.quaternion.identity();fingers(K,0)}   // 일어서면 앉을 때 돌린 손목을 되돌린다(2026-12-07: 테이블에서 일어선 뒤 손바닥이 뒤를 향했음)
+   const x=g.position.x,z=g.position.z;let sp=0;if(lx!==null&&dt>0)sp=Math.min(3,Math.hypot(x-lx,z-lz)/dt);lx=x;lz=z;
    if(g.want!=='walk')sp=0;K.spF=(K.spF||0)+(sp-(K.spF||0))*Math.min(1,dt*10);
    walk(K,dt,K.spF<.05?0:K.spF);jig(K,dt,JIG.walk);
    if(g.hand){reach(K,g.hand.s,g.hand.t,g.hand.p,g.hand.f);K.hOn=1}else if(K.hOn){K.hOn=0;K.B.hand_l.quaternion.identity();K.B.hand_r.quaternion.identity();fingers(K,0)}}};g.mixer.update(0)}).catch(e=>console.warn('kay',e));
