@@ -6,7 +6,7 @@
 <title>City Arcade Casino</title>
 <link rel="icon" href="icon/favicon.svg?v=1" type="image/svg+xml"><link rel="icon" href="icon/favicon-32.png?v=1" sizes="32x32" type="image/png"><link rel="icon" href="icon/favicon-16.png?v=1" sizes="16x16" type="image/png"><link rel="apple-touch-icon" href="icon/apple-touch-icon.png?v=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Bungee+Shade&family=Inter:wght@500;700;800&display=swap">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;height:100%;overflow:hidden;background:#0d0a14;color:#fff;font-family:Inter,system-ui,sans-serif;touch-action:none}
@@ -148,11 +148,48 @@ body.fp #bHands{top:38%}
  #hSizes{left:8px;right:auto;width:44%;bottom:10px;gap:4px}#hSizes button{height:46px;font-size:10px}
  #hActs,#hDealActs{left:calc(44% + 14px);right:8px;bottom:10px;gap:6px}#hActs button{padding:6px 0;font-size:13px}#hDealActs button{padding:14px 0}
  #hBubble{left:auto;right:8px;width:180px;top:236px;bottom:auto;font-size:12px;padding:6px 10px}#hResult{font-size:18px}#hResult small{font-size:12px}}
+/* title screen: casino front at night (A안, docs/mockups/casino_title.html); a 390x844 scene scaled to fit, ENTER = full screen + sound */
+#ttl{position:fixed;inset:0;z-index:50;background:linear-gradient(#0b0820,#1d1238 40%,#2a1530);overflow:hidden;transition:opacity .5s}
+#ttl.out{opacity:0;pointer-events:none}
+#exitBtn{border-color:#ffd24a;color:#ffd24a;display:flex;align-items:center;padding:8px 10px}/* door: back to the title screen (2026-12-06 user choice A) */
+#ttl .sc{position:absolute;left:50%;top:50%;width:390px;height:844px;margin:-422px 0 0 -195px;transform-origin:50% 50%}
+#ttl .sky{position:absolute;inset:-400px -3000px;background:radial-gradient(1px 1px at 20% 30%,#fff,transparent),radial-gradient(1px 1px at 70% 28%,#fff,transparent),radial-gradient(1px 1px at 45% 34%,#fffa,transparent),radial-gradient(1px 1px at 88% 36%,#fff8,transparent),radial-gradient(1px 1px at 8% 40%,#fff8,transparent)}
+#ttl .bld{position:absolute;left:18px;right:18px;top:150px;bottom:180px;background:linear-gradient(#3a1d2e,#26121e);border-radius:8px 8px 0 0;box-shadow:0 0 60px #ff3a6a33}
+#ttl .marq{position:absolute;left:4px;right:4px;top:-30px;height:150px;background:#120810;border-radius:10px;border:4px solid #ffd24a;box-shadow:0 0 24px #ffd24a88;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#ttl .bulbs{position:absolute;inset:-4px;border-radius:10px;padding:7px;background:radial-gradient(circle,#fff4b0 2.2px,transparent 3px) 0 0/16px 16px;-webkit-mask:linear-gradient(#000,#000) content-box,linear-gradient(#000,#000);-webkit-mask-composite:xor;mask-composite:exclude;animation:tbulb 1.2s steps(2) infinite}
+@keyframes tbulb{50%{background-position:8px 8px}}
+#ttl .t1{font:400 22px Bungee;color:#ff4a7a;text-shadow:0 0 10px #ff4a7a,0 0 22px #ff4a7a;letter-spacing:3px}
+#ttl .t2{font:400 50px 'Bungee Shade',Bungee;color:#ffd24a;text-shadow:0 0 14px #ffb800;line-height:1}
+#ttl .suits{font:700 18px Inter;color:#fff;letter-spacing:12px;margin-top:6px;text-shadow:0 0 8px #fff}
+#ttl .door{position:absolute;bottom:0;width:120px;height:210px;left:50%;margin-left:-60px;background:linear-gradient(#ffcf6a,#ff9a3a);border:6px solid #c9a040;border-bottom:0;border-radius:60px 60px 0 0;box-shadow:0 0 50px #ffb84a;animation:tdoor 3s ease-in-out infinite}
+@keyframes tdoor{50%{box-shadow:0 0 80px #ffc86a}}
+#ttl .door:after{content:'';position:absolute;left:50%;top:0;bottom:0;width:4px;margin-left:-2px;background:#a07020}
+#ttl .win{position:absolute;bottom:70px;width:56px;height:100px;background:linear-gradient(#ffb84a88,#ff6a3a55);border:3px solid #c9a040;border-radius:28px 28px 0 0}
+#ttl .pal{position:absolute;bottom:0;width:22px;height:290px;background:linear-gradient(90deg,#c9a040,#fff0a0,#c9a040)}
+#ttl .street{position:absolute;bottom:-400px;left:-3000px;right:-3000px;height:580px;background:linear-gradient(#2a2030,#151018 180px)}
+#ttl .carpet{position:absolute;bottom:-400px;left:50%;width:140px;margin-left:-70px;height:580px;background:linear-gradient(#b0102a,#e0203a 180px);clip-path:polygon(20% 0,80% 0,100% 31%,100% 100%,0 100%,0 31%)}
+#ttl .rope{position:absolute;bottom:200px;width:60px;height:4px;background:#d02040;border-radius:2px}
+#ttl .post{position:absolute;bottom:170px;width:6px;height:36px;background:#e8c050;border-radius:3px}
+#ttl .tchips{position:absolute;top:54px;left:50%;transform:translateX(-50%);font:800 14px Inter;background:#000a;border:2px solid #ffd24a;border-radius:20px;padding:6px 14px;color:#ffd24a;white-space:nowrap}
+#ttlGo{position:absolute;left:50%;margin-left:-125px;bottom:92px;width:250px;padding:18px 0;border:0;border-radius:16px;font:400 28px Bungee;color:#2a1400;cursor:pointer;
+ background:linear-gradient(#ffe680,#ffb800);box-shadow:0 0 0 3px #fff6 inset,0 0 30px #ffb80099,0 6px 0 #a06800;letter-spacing:2px}
+#ttlGo:active{transform:translateY(4px);box-shadow:0 0 0 3px #fff6 inset,0 0 30px #ffb80099,0 2px 0 #a06800}
+#ttl .hint{position:absolute;bottom:58px;width:100%;text-align:center;font:700 12px Inter;color:#fff9;letter-spacing:1px}
+#ttl .ios{position:absolute;bottom:18px;left:30px;right:30px;text-align:center;font:600 12px Inter;color:#ffd24a;line-height:1.4}
 </style>
 </head><body>
 <canvas id="c"></canvas>
+<div id="ttl"><div class="sc"><div class="sky"></div>
+ <div class="bld"><div class="marq"><div class="bulbs"></div><div class="t1">CITY ARCADE</div><div class="t2">CASINO</div><div class="suits">♠♥♦♣</div></div>
+  <div class="pal" style="left:16px"></div><div class="pal" style="right:16px"></div><div class="win" style="left:52px"></div><div class="win" style="right:52px"></div><div class="door"></div></div>
+ <div class="street"></div><div class="carpet"></div>
+ <div class="post" style="left:100px"></div><div class="rope" style="left:104px"></div><div class="post" style="left:162px"></div>
+ <div class="post" style="right:100px"></div><div class="rope" style="right:104px"></div><div class="post" style="right:162px"></div>
+ <div class="tchips" id="ttlChips"></div>
+ <button id="ttlGo" type="button">ENTER</button><div class="hint" id="ttlHint">TAP ENTER · FULL SCREEN</div><div class="ios" id="ttlIos" hidden>On iPhone: Share → Add to Home Screen<br>to play in full screen</div>
+</div></div>
 
-<div class="top" id="lobbyTop"><div class="chips" id="chips1">◉ $1,000</div><div class="tr"><button class="btn vbtn">👁 1P</button><button class="btn" id="menuBtn">☰</button></div></div>
+<div class="top" id="lobbyTop"><div class="chips" id="chips1">◉ $1,000</div><div class="tr"><button class="btn vbtn">👁 1P</button><button class="btn" id="menuBtn">☰</button><button class="btn" id="exitBtn" aria-label="Exit to the entrance" title="Exit"><svg viewBox="0 0 18 20" width="16" height="18"><path d="M3 19V2.5L11 1v18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M11 2.5h4V19M1 19h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="8.5" cy="10.5" r="1.2" fill="currentColor"/></svg></button></div></div>
 <div id="hint"></div>
 <div id="npcBub"></div>
 <div id="joyZone"></div>
@@ -163,6 +200,7 @@ body.fp #bHands{top:38%}
  <h1>CITY ARCADE CASINO</h1>
  <button class="big pink" id="resume">RESUME</button>
  <button class="big dark" id="sndBtn">SOUND: ON</button>
+ <button class="big" id="menuExit" style="background:linear-gradient(#ffe680,#ffb800);color:#2a1400"><svg viewBox="0 0 18 20" width="16" height="18" style="vertical-align:-2px;margin-right:8px"><path d="M3 19V2.5L11 1v18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M11 2.5h4V19M1 19h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="8.5" cy="10.5" r="1.2" fill="currentColor"/></svg>EXIT</button>
  <a class="big dark" href="../">BACK TO CITY ARCADE</a>
 </div>
 
@@ -346,14 +384,14 @@ function table(x,z,name,open,dealer,stools){
 table(0,-6,'BLACKJACK',true);
 // ---------- AI guests ----------
 const GUESTS=[
- {name:'MARCO',file:'Male_Adult_06',sex:'m',body:0x2aa070,skin:0x8a5a3a,hair:0x1a1010,style:'careful'},
- {name:'ROSE',file:'Female_Party_02',sex:'f',body:0xd8d0c0,skin:0xf0c8a0,hair:0x9a9a9a,style:'bold'},
- {name:'YUKI',file:'Female_Adult_08',sex:'f',body:0xe05a8a,skin:0xf0d0b0,hair:0x111111,style:'careful'},
- {name:'OMAR',file:'Male_Adult_12',sex:'m',body:0xe07a2a,skin:0x9a6a4a,hair:0x222222,style:'bold'},
- {name:'LENA',file:'Female_Party_01',sex:'f',body:0x7c4ad8,skin:0xf0c8a0,hair:0xd8b040,style:'careful'},
- {name:'DEV',file:'Male_Adult_13',sex:'m',body:0x3a6ad8,skin:0xa87a5a,hair:0x111111,style:'bold'},
- {name:'NINA',file:'Female_Adult_03',sex:'f',body:0xffd24a,skin:0xe9b48c,hair:0x6a2a1a,style:'bold'},
- {name:'OTTO',file:'Male_Adult_09',sex:'m',body:0x555566,skin:0xf0d0b0,hair:0xc0c0c0,style:'careful'},
+ {name:'MARCO',file:'Male_Adult_06',sex:'m',v:'am_michael',body:0x2aa070,skin:0x8a5a3a,hair:0x1a1010,style:'careful'},
+ {name:'ROSE',file:'Female_Party_02',sex:'f',v:'bf_emma',body:0xd8d0c0,skin:0xf0c8a0,hair:0x9a9a9a,style:'bold'},
+ {name:'YUKI',file:'Female_Adult_08',sex:'f',v:'af_sarah',body:0xe05a8a,skin:0xf0d0b0,hair:0x111111,style:'careful'},
+ {name:'OMAR',file:'Male_Adult_12',sex:'m',v:'am_fenrir',body:0xe07a2a,skin:0x9a6a4a,hair:0x222222,style:'bold'},
+ {name:'LENA',file:'Female_Party_01',sex:'f',v:'bf_isabella',body:0x7c4ad8,skin:0xf0c8a0,hair:0xd8b040,style:'careful'},
+ {name:'DEV',file:'Male_Adult_13',sex:'m',v:'bm_george',body:0x3a6ad8,skin:0xa87a5a,hair:0x111111,style:'bold'},
+ {name:'NINA',file:'Female_Adult_03',sex:'f',v:'af_heart',body:0xffd24a,skin:0xe9b48c,hair:0x6a2a1a,style:'bold'},
+ {name:'OTTO',file:'Male_Adult_09',sex:'m',v:'bm_lewis',body:0x555566,skin:0xf0d0b0,hair:0xc0c0c0,style:'careful'},
 ];
 const LOBBY_LINES=["Nice shoes, Kay.","The slots hate me today.","Blackjack table's lucky tonight.","Ever seen the dealer smile? Me neither.","Where's the buffet?","I'm up twenty bucks. Retiring soon.","Drive safe out there.","Hey, is that your blue convertible outside?"];
 GUESTS.forEach(g=>{g.fig=figure(g.file,g.sex);g.fig.visible=false});
@@ -414,7 +452,7 @@ function stepTalk(dt){bubCool-=dt;const el=$('npcBub');
  for(const g of all){const d=g.fig.position.distanceTo(kay.position);if(d<3.2){bubG=g;bubTime=2.8;bubCool=7+Math.random()*5;el.textContent=pick(LOBBY_LINES);break}}}
 
 table(-5,-15,'BACCARAT',true,['Police_Male_06','m']);// young man dealer (2026-12-04 user choice, docs/mockups/casino_bac_dealer3.png #3)
-table(5,-15,"HOLD'EM",true,null,HOLD_A);// same dealer outfit as blackjack (no separate pick yet)
+table(5,-15,"HOLD'EM",true,['Female_Adult_07_dealer','f'],HOLD_A);// young woman, wine vest + white shirt (2026-12-06 user choice #9, docs/mockups/casino_holdem_dealer_all.jpg)
 // colors above were picked by eye in sRGB: convert once so the room looks the same with sRGB output
 {const seen=new Set();scene.traverse(n=>{const ms=n.material?[].concat(n.material):[];ms.forEach(m=>{if(seen.has(m))return;seen.add(m);
  if(m.color)m.color.convertSRGBToLinear();if(m.emissive)m.emissive.convertSRGBToLinear();if(m.map)m.map.encoding=THREE.sRGBEncoding})});
@@ -515,6 +553,19 @@ function soundStop(){if(SND){SND.stop();SND=null}}
 addEventListener('pointerdown',soundStart);addEventListener('keydown',soundStart);
 $('sndBtn').onclick=e=>{e.stopPropagation();soundOn=!soundOn;localStorage.setItem('ca-casino-sound',soundOn?'on':'off');soundUI();if(soundOn)soundStart();else soundStop()};
 document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend();else if(soundOn)AC.resume()});
+// ---------- title screen: ENTER goes full screen, starts the sound and opens the casino ----------
+(()=>{const t=$('ttl'),sc=t.querySelector('.sc');$('ttlChips').textContent='◉ '+fmt(S.chips);
+ const fit=()=>{sc.style.transform='scale('+Math.min(innerWidth/390,innerHeight/844)+')'};fit();addEventListener('resize',fit);
+ const iph=/iPhone|iPod/.test(navigator.userAgent)&&!navigator.standalone&&!document.documentElement.requestFullscreen;
+ if(iph){$('ttlIos').hidden=false;$('ttlHint').textContent='TAP ENTER'}
+ let open=true;const go=()=>{if(!open)return;open=false;const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;
+  if(f&&!document.fullscreenElement){try{const r=f.call(d,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{})}catch(e){}}
+  soundStart();t.classList.add('out');setTimeout(()=>{t.style.display='none';dispatchEvent(new Event('resize'))},550)};
+ $('ttlGo').onclick=go;
+ // door button (top right) and menu EXIT: back to the entrance; full screen and sound stay as they are (2026-12-06 user choice)
+ const toTitle=e=>{e.stopPropagation();if(tableOpen)return;paused=false;$('menu').style.display='none';$('ttlChips').textContent='◉ '+fmt(S.chips);t.style.display='';void t.offsetWidth;t.classList.remove('out');open=true;fit()};
+ $('exitBtn').onclick=toTitle;$('menuExit').onclick=toTitle;/* door icon top right + EXIT in the ☰ menu (2026-12-06 user choice A+C) */
+ addEventListener('keydown',e=>{if(open&&(e.code==='Enter'||e.code==='Space')){e.preventDefault();e.stopImmediatePropagation();go()}},true)})();
 const sitDown=()=>{if(!near||!near.open)return;if(near.name==='BACCARAT')openBac();else if(near.name==="HOLD'EM")openHold();else openTable()};
 $('sit').onclick=sitDown;
 addEventListener('keydown',e=>{if(e.code==='Enter'&&!tableOpen&&near&&near.open)sitDown()});
@@ -820,10 +871,14 @@ const LNH={good:["Oh, I like these.","Now we're talking.","Keep a straight face,
 const GLH={think:["Hmm...","Let me think.","Decisions, decisions.","What do you have, Kay?"],raise:["Let's make it interesting.","Raise.","I like my cards."],call:["I'll see that.","Call.","Sure, why not."],
  check:["Check.","Your move."],fold:["Not this time.","Too rich for me.","I'm out."],allin:["All in!","Everything. Right now."],win:["Ship it!","Read you like a book, Kay.","Thank you, thank you."],
  bust:["I'm busted. Good game.","That's my night."],join:["Deal me in.","Mind if I sit?"],leave:["Good luck, Kay.","I'm cashing out."]};
+// voices (Kokoro, tools/voice/casino_holdem.py): Kay af_bella, each guest its own g.v; files casino/voice/<v>/<slug>.mp3, fetched on first use
+const HWORD={check:"Check.",call:"Call.",bet:"Bet.",raise:"Raise.",fold:"Fold.",allin:"All in!"};
+const hVC={};function hVoice(v,t){if(!soundOn||!v||!t)return;const u='voice/'+v+'/'+t.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')+'.mp3';
+ try{const a=hVC[u]||(hVC[u]=new Audio(u));a.currentTime=0;a.volume=.9;const r=a.play();if(r)r.catch(()=>{})}catch(e){}}
 let hst='done',HP=[],hBoard=[],hPot=0,hCurBet=0,hMinR=BB,hBtn=-1,hTurn=-1,hSize='half',hKayRes=null,hDeck=[],hStreet='',hShow=false,hKayLast='';
 const hbT={};
-function hgsay(i,t,p){if(p!==undefined&&Math.random()>p)return;const b=document.querySelector('#htag'+i+' .hbub');if(!b)return;b.textContent=t;b.style.opacity=1;clearTimeout(hbT[i]);hbT[i]=setTimeout(()=>{const x=document.querySelector('#htag'+i+' .hbub');if(x)x.style.opacity=0},2000)}
-let hkT;function hsay(t,p){if(p!==undefined&&Math.random()>p)return;const b=$('hBubble');b.textContent='Kay: "'+t+'"';b.style.opacity=1;clearTimeout(hkT);hkT=setTimeout(()=>b.style.opacity=0,2600)}
+function hgsay(i,t,p){if(p!==undefined&&Math.random()>p)return;const b=document.querySelector('#htag'+i+' .hbub');if(!b)return;hVoice(hseats[i]&&hseats[i].v,t);b.textContent=t;b.style.opacity=1;clearTimeout(hbT[i]);hbT[i]=setTimeout(()=>{const x=document.querySelector('#htag'+i+' .hbub');if(x)x.style.opacity=0},2000);return 1}
+let hkT;function hsay(t,p){if(p!==undefined&&Math.random()>p)return;hVoice('af_bella',t);const b=$('hBubble');b.textContent='Kay: "'+t+'"';b.style.opacity=1;clearTimeout(hkT);hkT=setTimeout(()=>b.style.opacity=0,2600);return 1}
 const kayP=()=>HP.find(p=>p.kay);
 const tmEl=(c,back)=>'<div class="tm'+(back?' b':red(c)?' r':'')+'">'+(back?'':c.r+'<small>'+c.s+'</small>')+'</div>';
 function hRenderTags(){[0,1,3].forEach(i=>{const el=$('htag'+i),g=hseats[i],p=HP.find(q=>q.i===i);
@@ -847,7 +902,7 @@ function hRender(){showChips();hRenderTags();hRenderBoard();hRenderMine();
  $('hPot').innerHTML=(hPot?'POT '+fmt(hPot):'')+'<span>'+(my&&hToCall(k)>0?fmt(hToCall(k))+' to call':my?'Your move':'')+'</span>';
  $('hActs').style.display=my?'grid':'none';$('hSizes').style.display=my?'grid':'none';$('hDealActs').style.display=hst==='done'?'grid':'none';
  $('hLeave').disabled=hst!=='done';$('hLeave').textContent=hst==='done'?'✕ LEAVE':'IN HAND';
- if(my){const c=hToCall(k);$('hFold').disabled=c===0;const canR=k.stack>c&&HP.some(p=>!p.fold&&!p.allin&&!p.kay);
+ if(my){const c=hToCall(k);$('hFold').disabled=false;const canR=k.stack>c&&HP.some(p=>!p.fold&&!p.allin&&!p.kay);
   $('hCall').innerHTML=c===0?'CHECK<span>&nbsp;</span>':c>=k.stack?'ALL IN<span>'+fmt(c)+'</span>':'CALL<span>'+fmt(c)+'</span>';
   const to=hSizeTo(k,hSize);$('hRaise').innerHTML=(to>=k.bet+k.stack?'ALL IN':hCurBet?'RAISE':'BET')+'<span>'+(hCurBet?'to ':'')+fmt(to)+'</span>';$('hRaise').disabled=!canR;
   document.querySelectorAll('#hSizes button').forEach(b=>{b.classList.toggle('on',b.dataset.s===hSize);b.disabled=!canR;if(b.dataset.s==='min')b.textContent='MIN '+fmt(hSizeTo(k,'min'))})}}
@@ -881,8 +936,11 @@ async function hRound(start){const n=HP.length;let pos=start;
   else{p.g.hs='THINKING…';p.g.hc='';hRender();const k=kayP();if(Math.random()<.18)hgsay(p.i,pick(GLH.think));
    await wait(k.fold?600:1500+Math.random()*900);if(!tableOpen)return;act=hGuest(p)}
   hApply(p,act[0],act[1]);
-  if(!p.kay){const t=p.allin&&act[0]!=='fold'?'allin':act[0]==='call'?(p.g.hs==='CHECK'?'check':'call'):act[0];hgsay(p.i,pick(GLH[t]),t==='allin'?.9:.35)}
-  else if(act[0]==='fold')hsay(pick(LNH.fold),.5);else if(p.allin)hsay(pick(LNH.allin),.8);
+  {const s=p.kay?hKayLast:p.g.hs,t=/^ALL/.test(s)?'allin':s==='CHECK'?'check':/^CALL/.test(s)?'call':/^BET/.test(s)?'bet':/^RAISE/.test(s)?'raise':'fold';let said;
+  if(!p.kay)said=hgsay(p.i,pick(GLH[t==='bet'?'raise':t]),t==='allin'?.9:.35);
+  else if(t==='fold')said=hsay(pick(LNH.fold),.5);else if(t==='allin')said=hsay(pick(LNH.allin),.8);
+  // no spoken line: say the plain word (check/call only now and then so it doesn't get noisy)
+  if(!said&&(t!=='check'&&t!=='call'||Math.random()<.4))hVoice(p.kay?'af_bella':p.g.v,HWORD[t])}
   hTurn=-1;hRender();await wait(250)}}
 const hDraw=()=>hDeck.pop();
 function hNextSeat(from){for(let k=1;k<=4;k++){const i=(from+k)%4;if(HP.some(p=>p.i===i))return i}return from}

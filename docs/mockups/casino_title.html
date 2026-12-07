@@ -1,0 +1,96 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Bungee+Shade&family=Inter:wght@500;700;800&display=swap">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#1a1a1a;display:flex;gap:28px;padding:28px;font-family:Inter;color:#fff;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:10px;align-items:center}.cap{font:800 20px Inter;color:#ffd24a}.sub{font:500 13px Inter;color:#aaa;width:390px;text-align:center}
+.ph{width:390px;height:844px;position:relative;overflow:hidden;border-radius:30px;border:3px solid #444}
+.enter{position:absolute;left:50%;transform:translateX(-50%);bottom:92px;width:250px;padding:18px 0;border-radius:16px;font:400 28px Bungee;color:#2a1400;
+ background:linear-gradient(#ffe680,#ffb800);box-shadow:0 0 0 3px #fff6 inset,0 0 30px #ffb80099,0 6px 0 #a06800;text-align:center;letter-spacing:2px}
+.hint{position:absolute;bottom:58px;width:100%;text-align:center;font:700 12px Inter;color:#fff9;letter-spacing:1px}
+.chips{position:absolute;top:54px;left:50%;transform:translateX(-50%);font:800 14px Inter;background:#000a;border:2px solid #ffd24a;border-radius:20px;padding:6px 14px;color:#ffd24a}
+/* stars */
+.sky{position:absolute;inset:0;background:radial-gradient(1px 1px at 20% 8%,#fff,transparent),radial-gradient(1px 1px at 70% 5%,#fff,transparent),radial-gradient(1px 1px at 45% 14%,#fffa,transparent),radial-gradient(1px 1px at 88% 16%,#fff8,transparent)}
+/* A: front entrance */
+.A{background:linear-gradient(#0b0820,#1d1238 40%,#2a1530)}
+.A .bld{position:absolute;left:18px;right:18px;top:150px;bottom:180px;background:linear-gradient(#3a1d2e,#26121e);border-radius:8px 8px 0 0;box-shadow:0 0 60px #ff3a6a33}
+.A .marq{position:absolute;left:4px;right:4px;top:-30px;height:150px;background:#120810;border-radius:10px;border:4px solid #ffd24a;
+ box-shadow:0 0 24px #ffd24a88;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.A .bulbs{position:absolute;inset:-4px;border-radius:10px;background:radial-gradient(circle,#fff4b0 2.2px,transparent 3px) 0 0/16px 16px;
+ -webkit-mask:linear-gradient(#000,#000) content-box,linear-gradient(#000,#000);-webkit-mask-composite:xor;padding:7px}
+.A .t1{font:400 22px Bungee;color:#ff4a7a;text-shadow:0 0 10px #ff4a7a,0 0 22px #ff4a7a;letter-spacing:3px}
+.A .t2{font:400 50px 'Bungee Shade';color:#ffd24a;text-shadow:0 0 14px #ffb800;line-height:1}
+.A .suits{font:700 18px Inter;color:#fff;letter-spacing:12px;margin-top:6px;text-shadow:0 0 8px #fff}
+.A .door{position:absolute;bottom:0;width:120px;height:210px;left:50%;transform:translateX(-50%);background:linear-gradient(#ffcf6a,#ff9a3a);border:6px solid #c9a040;border-bottom:0;
+ border-radius:60px 60px 0 0;box-shadow:0 0 50px #ffb84a}
+.A .door:after{content:'';position:absolute;left:50%;top:0;bottom:0;width:4px;background:#a07020}
+.A .win{position:absolute;bottom:70px;width:56px;height:100px;background:linear-gradient(#ffb84a88,#ff6a3a55);border:3px solid #c9a040;border-radius:28px 28px 0 0}
+.A .pal{position:absolute;bottom:0;width:22px;height:290px;background:linear-gradient(90deg,#c9a040,#fff0a0,#c9a040)}
+.A .carpet{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:140px;height:180px;background:linear-gradient(#b0102a,#e0203a);clip-path:polygon(20% 0,80% 0,100% 100%,0 100%)}
+.A .street{position:absolute;bottom:0;left:0;right:0;height:180px;background:linear-gradient(#2a2030,#151018)}
+.A .rope{position:absolute;bottom:200px;width:60px;height:4px;background:#d02040;border-radius:2px}
+.A .post{position:absolute;bottom:170px;width:6px;height:36px;background:#e8c050;border-radius:3px}
+/* B: neon sign close-up */
+.B{background:radial-gradient(ellipse at 50% 35%,#3a0c2a,#0c0612 70%)}
+.B .brick{position:absolute;inset:0;opacity:.18;background:repeating-linear-gradient(#0000 0 26px,#000 26px 28px),repeating-linear-gradient(90deg,#5a2a30 0 60px,#000 60px 62px)}
+.B .sign{position:absolute;top:170px;left:30px;right:30px;text-align:center}
+.B .n1{font:400 30px Bungee;color:#fff;text-shadow:0 0 6px #4af,0 0 18px #4af,0 0 40px #4af;letter-spacing:6px}
+.B .n2{font:400 62px 'Bungee Shade';color:#ff3a7a;text-shadow:0 0 10px #ff3a7a,0 0 30px #ff3a7a,0 0 60px #ff0050;line-height:1.05}
+.B .n3{display:inline-block;margin-top:14px;font:800 16px Inter;color:#ffd24a;border:2px solid #ffd24a;border-radius:30px;padding:6px 18px;box-shadow:0 0 14px #ffd24a,inset 0 0 10px #ffd24a66;text-shadow:0 0 8px #ffd24a;letter-spacing:4px}
+.B .cards{position:absolute;top:470px;left:50%;transform:translateX(-50%);width:200px;height:130px}
+.B .cd{position:absolute;width:74px;height:104px;background:#fff;border-radius:8px;font:800 26px Inter;padding:6px 8px;box-shadow:0 8px 20px #000a}
+.B .chip{position:absolute;width:56px;height:56px;border-radius:50%;border:7px dashed #fff;box-shadow:0 4px 10px #000a}
+/* C: doors opening, warm light, Kay silhouette */
+.C{background:linear-gradient(#120a18,#1e1426)}
+.C .wall{position:absolute;inset:0;background:repeating-linear-gradient(90deg,#24182c 0 64px,#2a1d33 64px 66px)}
+.C .glow{position:absolute;left:50%;top:150px;transform:translateX(-50%);width:420px;height:600px;background:radial-gradient(ellipse at 50% 55%,#ffcf7a99,#ff9a3a33 40%,transparent 70%)}
+.C .frame{position:absolute;left:55px;right:55px;top:250px;height:420px;border:10px solid #c9a040;border-bottom:0;border-radius:140px 140px 0 0;background:linear-gradient(#ffe0a0,#ffb860);overflow:hidden}
+.C .in{position:absolute;inset:0;background:radial-gradient(circle at 30% 40%,#ff4a7a 0 6px,transparent 7px),radial-gradient(circle at 70% 30%,#4af 0 5px,transparent 6px),radial-gradient(circle at 55% 50%,#7f7 0 4px,transparent 5px),
+ linear-gradient(transparent 60%,#7a1020 60%)}
+.C .dl,.C .dr{position:absolute;top:0;bottom:0;width:38%;background:linear-gradient(90deg,#5a1a24,#8a2a34);border:3px solid #c9a040}
+.C .dl{left:0;transform:perspective(400px) rotateY(50deg);transform-origin:left}.C .dr{right:0;transform:perspective(400px) rotateY(-50deg);transform-origin:right}
+.C .kay{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:70px;height:190px}
+.C .kay i{position:absolute;background:#1a0c14;display:block}
+.C .title{position:absolute;top:100px;width:100%;text-align:center}
+.C .c1{font:400 18px Bungee;color:#ffd24a;letter-spacing:5px}.C .c2{font:400 40px 'Bungee Shade';color:#fff;text-shadow:0 0 16px #ffb84a;line-height:1.05}
+.C .floor{position:absolute;bottom:0;left:0;right:0;height:174px;background:linear-gradient(#3a1018,#1a0810)}
+</style></head><body>
+
+<div class="col"><div class="cap">A안 · 건물 정면</div>
+<div class="ph A"><div class="sky"></div>
+ <div class="bld">
+  <div class="marq"><div class="bulbs"></div><div class="t1">CITY ARCADE</div><div class="t2">CASINO</div><div class="suits">♠♥♦♣</div></div>
+  <div class="pal" style="left:16px"></div><div class="pal" style="right:16px"></div>
+  <div class="win" style="left:52px"></div><div class="win" style="right:52px"></div>
+  <div class="door"></div>
+ </div>
+ <div class="street"></div><div class="carpet"></div>
+ <div class="post" style="left:100px"></div><div class="rope" style="left:104px"></div><div class="post" style="left:162px"></div>
+ <div class="post" style="right:100px"></div><div class="rope" style="right:104px"></div><div class="post" style="right:162px"></div>
+ <div class="chips">◉ $1,000</div>
+ <div class="enter">ENTER</div><div class="hint">TAP ENTER · FULL SCREEN</div>
+</div><div class="sub">밤거리, 전구 테두리 간판, 빛나는 금색 문과 빨간 카펫</div></div>
+
+<div class="col"><div class="cap">B안 · 네온 간판</div>
+<div class="ph B"><div class="brick"></div>
+ <div class="sign"><div class="n1">CITY ARCADE</div><div class="n2">CASINO</div><div class="n3">OPEN 24H</div></div>
+ <div class="cards">
+  <div class="cd" style="left:30px;top:10px;transform:rotate(-14deg);color:#111">A<br>♠</div>
+  <div class="cd" style="left:92px;top:4px;transform:rotate(10deg);color:#d02040">K<br>♥</div>
+  <div class="chip" style="left:0;top:80px;background:#d02040"></div><div class="chip" style="left:150px;top:86px;background:#2a6ad8"></div>
+ </div>
+ <div class="chips">◉ $1,000</div>
+ <div class="enter">ENTER</div><div class="hint">TAP ENTER · FULL SCREEN</div>
+</div><div class="sub">벽돌 벽 위 큰 네온 글씨가 깜빡임, A♠·K♥ 카드와 칩(파비콘과 같은 짝)</div></div>
+
+<div class="col"><div class="cap">C안 · 열리는 문 앞의 Kay</div>
+<div class="ph C"><div class="wall"></div><div class="glow"></div>
+ <div class="title"><div class="c1">WELCOME TO</div><div class="c2">CITY ARCADE<br>CASINO</div></div>
+ <div class="frame"><div class="in"></div><div class="dl"></div><div class="dr"></div>
+  <div class="kay"><i style="left:22px;top:0;width:26px;height:30px;border-radius:50%"></i><i style="left:12px;top:26px;width:46px;height:80px;border-radius:14px 14px 6px 6px"></i>
+   <i style="left:18px;top:100px;width:14px;height:90px"></i><i style="left:38px;top:100px;width:14px;height:90px"></i><i style="left:14px;top:4px;width:42px;height:44px;border-radius:50% 50% 30% 30%"></i></div></div>
+ <div class="floor"></div>
+ <div class="chips">◉ $1,000</div>
+ <div class="enter">ENTER</div><div class="hint">TAP ENTER · FULL SCREEN</div>
+</div><div class="sub">문이 열리며 안쪽 불빛이 쏟아지고, Kay 뒷모습이 들어가려는 장면. ENTER를 누르면 문이 활짝 열리는 짧은 효과</div></div>
+
+</body></html>
