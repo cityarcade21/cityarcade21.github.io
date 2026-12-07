@@ -65,7 +65,7 @@ function reach(K,s,target,pole,fdir){const B=K.B,R=K.arm[s],up=B['upperarm_'+s],
  _km.makeBasis(fT,nT,bT).multiply(P.inv);_kq2.setFromRotationMatrix(_km);
  lo.updateWorldMatrix(true,false);lo.getWorldQuaternion(_kpq);H.quaternion.copy(_kpq.invert().multiply(_kq2));
  ['index','middle','ring','pinky'].forEach((f,i)=>{for(const [j,k] of [['01',1.2],['02',1.3],['03',1]])B[f+'_'+j+'_'+s].quaternion.setFromAxisAngle(K.fk[s],(s==='l'?1:-1)*(KHAND.curl+3*i)*k*DEG)})}
-const KHAND=window.KHAND={tilt:35,curl:22,fwd:.6},_km=new T.Matrix4();
+const KHAND=window.KHAND={tilt:18,curl:15,fwd:.6},_km=new T.Matrix4();
 let clock=0;
 function walk(K,dt,sp){
  const B=K.B,q=_kq;K.mv+=(clamp(sp/1.2,0,1)-K.mv)*Math.min(1,dt*9);
