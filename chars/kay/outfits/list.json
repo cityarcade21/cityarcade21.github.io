@@ -231,5 +231,19 @@
   "shape": "longtee",
   "name": "목폴라 반팔 롱드레스(더스티 블루)",
   "tex": "longtee_09.jpg"
+ },
+ {
+  "id": "bunny_01",
+  "shape": "bunny",
+  "name": "바니걸(블랙)",
+  "tex": "bunny_01.png",
+  "casinoOnly": true
+ },
+ {
+  "id": "bunny_02",
+  "shape": "bunny",
+  "name": "바니걸(화이트)",
+  "tex": "bunny_02.png",
+  "casinoOnly": true
  }
 ]
