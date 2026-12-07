@@ -40,11 +40,11 @@ body = (v >= 0.02) & (v <= 0.88)
 # 그림 1칸 크기(천 위 실제 길이): u 1 = 둘레 약 7.5, v 1 = 높이 약 6.0 → 무늬가 찌그러지지 않게 따로 잰다
 UX, VY = 7.5, 6.0
 if PAT == 'dots':
-    sp = 0.32; nu = round(UX / sp)
+    sp = float(os.environ.get('DSP', 0.32)); nu = round(UX / sp)   # 물방울 간격 DSP·반지름 DR(2026-12-07 덜 촘촘한 시안)
     gu = (u * nu) % 1 - 0.5; row = np.floor(v * VY / sp); gv = (v * VY / sp) % 1 - 0.5
     gu = np.where(row % 2 == 1, ((u * nu + 0.5) % 1) - 0.5, gu)
     d = np.hypot(gu * sp, gv * sp)
-    m = np.clip((0.07 - d) / 0.012, 0, 1) * body
+    m = np.clip((float(os.environ.get('DR', 0.07)) - d) / 0.012, 0, 1) * body
     img = img * (1 - m[:, :, None]) + pc * m[:, :, None]
 elif PAT == 'sequin':
     cell = 0.045; nu = round(UX / cell)
