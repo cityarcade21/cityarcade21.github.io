@@ -506,3 +506,4 @@
 - (0.238) 2026-12-07 카지노 VIP 방: 뒷벽 문 너머 VIP LOUNGE, MR. VANCE와 대화 고르기(팁 $30~100) → 기분 가득 차면 VIP 블랙잭 행운의 동반자(5판, 딴 돈 40%), 횟수 제한 없음(시안 casino_vip, 방 B·금액 3)
 - (0.238) Room1009 칵테일 원피스: 가슴 사이 무늬가 눌려 골처럼 보이던 것 고침(u를 둘레 길이로, tools/room1009/cocktail_uv.py), 파일 주소 ?v=hi6
 - (0.238) Room1009 방 안 소리 샤워 확률 5%→3%(사용자 요청)
+- 2026-12-07 홀덤 딜러 몸 모양: 가슴 둥글게(3.3)·허리 -12%·흰 옷 목선 올리고 가슴골 살짝(사용자 선택 3번, docs/mockups/casino_holdem_dealer_neck.png). casino/dealer_shape.js, figure()에서 불러온 직후 적용
