@@ -177,11 +177,5 @@
   "shape": "officer",
   "name": "장교 군복(차콜 블랙)",
   "tex": "officer_02.jpg"
- },
- {
-  "id": "suit_01",
-  "shape": "suit",
-  "name": "블랙 정장+흰 드레스셔츠+블랙 미니스커트",
-  "tex": "suit_01.jpg"
  }
 ]
