@@ -537,3 +537,4 @@
 - (0.238) 2026-12-07 카지노 VIP 방: 뒷벽 문 너머 VIP LOUNGE, MR. VANCE와 대화 고르기(팁 $30~100) → 기분 가득 차면 VIP 블랙잭 행운의 동반자(5판, 딴 돈 40%), 횟수 제한 없음(시안 casino_vip, 방 B·금액 3)
 - (0.238) Room1009 칵테일 원피스: 가슴 사이 무늬가 눌려 골처럼 보이던 것 고침(u를 둘레 길이로, tools/room1009/cocktail_uv.py), 파일 주소 ?v=hi6
 - (0.238) Room1009 방 안 소리 샤워 확률 5%→3%(사용자 요청)
+- 운전게임 케이 가슴 모양 다듬기(사용자 선택 2번, 시안 docs/mockups/kay_bust_shape.html): 가운데로 약 1.5cm·위로 1cm·둥글게. hero_game.json과 옷 5벌에 tools/characters/makehuman/bust_shape.py(IN=0.15 LIFT=0.1 ROUND=0.35) 한 번 적용
