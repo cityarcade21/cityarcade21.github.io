@@ -4005,7 +4005,7 @@ let kayMP=null;
 function kayLit(d){if(d!==undefined)kayLit.d=d;const k=kayLit.d||0;for(const m of kayLit.M||[]){m.color.setScalar(1-.25*k);m.emissive.setScalar(.204-.154*k)}}
 function kayFit(dir){
   const want=QS.get('fit');
-  return fetch(dir+'outfits/list.json').then(r=>r.json()).then(Ls=>{let it=want&&Ls.find(o=>o.id===want);
+  return fetch(dir+'outfits/list.json').then(r=>r.json()).then(Ls=>{Ls=Ls.filter(o=>!o.casinoOnly);/* casinoOnly: 카지노에서만 입는 옷(바니걸, 2026-12-07) */let it=want&&Ls.find(o=>o.id===want);
     if(!it){const sh=[...new Set(Ls.map(o=>o.shape))],s1=sh[Math.random()*sh.length|0],c=Ls.filter(o=>o.shape===s1);it=c[Math.random()*c.length|0]}
     if(!it||it.shape==='tee')return null;
     return fetch(dir+'outfits/'+it.shape+'.json').then(r=>r.json()).then(O=>({O,tex:it.tex,id:it.id}))}).catch(()=>null);
