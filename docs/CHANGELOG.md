@@ -532,3 +532,4 @@
 - (0.237) 2026-12-06 카지노 나가기: 위쪽 오른쪽 문 아이콘(#exitBtn) + ☰ 메뉴의 EXIT(#menuExit) → 첫 화면, 전체화면·소리는 그대로(사용자 선택 A+C)
 - (0.235) 2026-12-06 카지노 K 옷: 티+반바지·목폴라·칵테일 드레스·장교 군복 중 무작위(색도 무작위), ?fit=<id>로 고정
 - (0.236) Room1009·게임 장교 군복: 셔츠 깃 앞 끝 계단 없앰(shirt.py CTAP=8, 시안 kay_officer_collar_try1.jpg 3번)
+- 운전게임 케이 가슴 깊이 70%(사용자 선택, 시안 docs/mockups/kay_bust.html): chars/kay/hero_game.json과 옷 5벌(cocktail·hoodie·officer·offknit·turtleneck)에 tools/characters/makehuman/bust_game.py BUST=0.7 적용. 되돌리기는 git 이전 파일 또는 BUST=1.4286으로 다시 돌리기
