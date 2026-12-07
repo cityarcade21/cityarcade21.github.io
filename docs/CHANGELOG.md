@@ -292,6 +292,30 @@
 - (0.141) 맨해튼 월도프: 건물 높이 70m로 낮추고 쌍둥이 뾰족탑을 파크 애비뉴 쪽으로 옮겨 길에서 보이게(사용자 선택, MetLife 방식)
 - (0.142) 카지노 Kay 머리 더 밝게: Kay만 머리카락 재질 색 (2.5,2.35,1.75), 머리 재질 (1.4,1.4,1.33)(0.139에서도 밝은 갈색으로 보인다는 확인, docs/mockups/casino_kay_hair2.png)
 - (0.143) 카지노 테이블 화면 B안: 앉으면 2D 초록 판 대신 3D 테이블을 위에서 내려다보며 딜러·손님·Kay가 보임(사용자 선택)
+- MakeHuman 여주인공 2차 최종본을 작업 브랜치로 옮겨 오고, 다양한 모습 20컷과 게임용 가벼운 모델(삼각형 9,601개, 표정 없음, 그림 0.29MB)을 만들었습니다(사용자 요청, 게임에는 넣지 않음, 작업 브랜치 claude/sweet-ramanujan-u8j4r9에만 있음).
+- 케이 릴스 9차: 샌드백 자리·테두리 조명·귀걸이 위치(docs/HANDOFF_KAY.md)
+- (케이) 3초 복싱 릴스 영상: tools/characters/makehuman/preview_v3/kay_boxing_3s.mp4 (1080×1920 30fps 소리 없음, reel2_frames.py test3, 90장은 30장씩 나눠 찍어야 함: 인자 길이 제한)
+- (케이) 3초 복싱 릴스 소리 입힘: preview_v3/kay_boxing_3s_sound.mp4, 소리는 gallery/reel_sound.py(hits.txt 임팩트에 타격음·바람·약한 박자, 직접 합성)
+- (케이) 3초 릴스 끊김 해결: reel2_frames.py에 SUB=2(60fps, 중간 자세 실제로 더 찍기), run.py·gallery.js는 장면을 인자 대신 파일(@경로)로 넘겨 90장 제한 없앰(30장씩 나눠 찍으면 경계마다 카메라가 튐). 영상 preview_v3/kay_boxing_3s_60fps.mp4
+- (케이) 3초 릴스 느린 판: reel2_frames.py scene slow3(잽·크로스 2번, 뻗기 6장·복귀 12장, SUB=2), 소리는 reel_sound.py(바람 0.3초). 영상 preview_v3/kay_boxing_3s_slow.mp4
+- (케이) 5초 릴스(중간 속도): reel2_frames.py scene mid5(잽·크로스·훅·잽·크로스, SUB=2, 소리는 reel_sound.py hits.txt 5). 영상 preview_v3/kay_boxing_5s.mp4
+- (케이) 5초 릴스 소리 없는 판 preview_v3/kay_boxing_5s_mute.mp4 (소리가 별로라 일단 뺌, 사용자 2026-12-04)
+- (케이) 5초 릴스 방어판(점검 후 추가): reel2_frames.py scene def5(스텝인 잽·크로스 → 슬립 → 더킹 → 올라오며 훅 → 잽·크로스 → 스텝백, STEP()으로 두 발 12cm 앞으로). 소리 없음. preview_v3/kay_boxing_5s_defense.mp4
+- 2026-12-04 Room1009 옷: 잠옷 세트(pajama_01) 승인, 목록에 추가
+- 2026-12-05 Room1009 옷: 후드티(hoodie_01) 승인, 목록에 추가
+- 2026-12-05 Room1009 K 옷 ⑦ 칵테일 드레스(끈 없음 일자, A라인 미니) 추가
+- 2026-12-05 Room1009 K 옷 칵테일 드레스 색·무늬 9벌(cocktail_01~09)
+- 2026-12-05 Room1009 K 옷 칵테일 드레스 줄무늬 2벌(cocktail_10·11)
+- K 옷 ⑨ 니트: 가슴 모으기를 목표 모양에 몸을 얹는 방식으로 다시 짬(knitwide.py FIELD=1, 시안 21). 아직 고르지 않음
+- K 옷 ⑨ 니트 시안 23: 시안 19와 1번의 중간 모양(FCY·FMID·FRYU)
+- K 옷 ⑨ 니트: 가슴 모양 결정(시안 21의 1번 + 골 선 연하게), knitwide.py 기본값 FIELD 1·FCLN 0.45
+- K 옷 ⑨ 니트 포장: knitwide.json·knitwide_01.jpg(크림·남색, 금색 지퍼), list.json에 knitwide_01
+- 2026-12-05 ⑨ knitwide 색·무늬 10가지 시안(docs/mockups/kay_outfit_knitwide_colors.jpg), tex_knitwide.py에 STRIPE·SW(가로 줄무늬) 추가
+- 2026-12-05 ⑨ knitwide_02~06 포장(차콜·와인·슬레이트 블루·올리브·화이트)
+- 2026-12-05 ⑨ knitwide 지퍼 윗부분 이빨 뺌(ZOPEN 0), knitwide_01~06.jpg 다시 만듦
+- K 옷 ⑨ 니트: 목선 가장자리가 살에서 뜨던 틈 고침(knitwide.py BOFFE·BEW), knitwide.json 다시 포장
+- 2026-12-06 K 옷 7: 슬립·가운·오프숄더·티 색 추가, 블라우스·셔츠 삭제, 시안 자세 교정, 새 몸 대응(docs/room1009_outfits.md)
+- 케이 얼굴 앳되게 시안(2026-12-06 하드2, 케이 11이 넘김, 승인 전): tools/characters/makehuman/youth.py(S=세기), 시안 docs/mockups/kay_face_young.jpg(지금/0.6/1.0/1.4). claude/kay-11의 make_reel_hi.sh 결과에 적용해 찍음. 게임·Room1009 모델은 안 바꿈
 - (0.144) 골프 후미등을 다시 그렸습니다(시안 15 승인). 뭉툭한 안쪽 끝, 3cm L자 빛줄 하나, 옆 등과 한 줄로 이음, 키 18cm. 시안 찍는 도구 tools/tests/golf_shot.js
 - (0.144) 골프 앞모습을 다듬었습니다(시안 17 승인). 앞등을 키우고 옆 등과 하나로 이음, ㄷ자 주간등, 아래 흡기구를 가운데와 안개등 자리로 나눔.
 - (0.144) 골프 뒷모습을 다듬었습니다(시안 18 승인). 뒷유리를 위가 좁은 사다리꼴로, 뒤 기둥을 굵게, 뒤 범퍼를 정리.
@@ -374,7 +398,6 @@
 - (0.181) Room1009: 아래 안내 글(TAP THE DOOR 등) 없앰, 기다리는 동안 두드리면 소리만
 - (0.181) Room1009: 첫 화면 VISIT 위에 노크 안내 한 줄(Tap the door twice to knock., 시안 2)
 - (0.181) Room1009: 대답 없음은 정말 아무 반응 없음. 없는 척은 15~60초, 없음은 30~120초 이어져 그동안은 아무리 두드려도 반응 없음, 기다리는 표시 없음. 두 번 실패하면 꼭 열리던 규칙 없앰(시험 도구 ?dbg + r9_fails=2만 꼭 열림, 첫 방문은 그대로 꼭 열림)
-- 호놀룰루 분화구 다듬기: 비탈 중턱 외딴 건물 10채 빼서 구덩이 없앰, 지형이 차도를 덮던 곳(최대 4.8m) 고침
 - (0.191) 호놀룰루 좁은 길 넓히기(양방향 최소 10m, 일방통행 8m, tools/honolulu/widen_roads.py)
 - (0.182) 호놀룰루 분화구 다듬기: 비탈 중턱 외딴 건물 10채 빼서 구덩이 없앰, 지형이 차도를 덮던 곳(최대 4.8m) 고침
 - (0.183) 2026-12-05 Room1009: 방 안 소리(음악·라디오·통화 무작위, 문틈엔 먹먹하게·열면 크게·없는 척이면 끊김, 통화 음성 voice/call_0~9.mp3), record_video.js에 PRE=초 추가 — 배포 전
@@ -427,6 +450,9 @@
 - (0.209) 2026-12-06 운전석 케이(사용자 선택 2번 살짝 기대어 앉음): 내 차 운전석의 레고 모양 대신 케이 모델이 앉아 두 손으로 운전대를 돌리고 고개를 돌림. 걷는 케이와 모델·그림 공유(kayModel·kayInst), 1인칭에서는 숨김, ?kay=0이면 레고. 값 index.html KS, 확인 도구 tools/tests/kay_drive_shot.js
 - (0.210) 2026-12-06 카지노 1인칭 시점: 오른쪽 위 👁 버튼으로 3인칭(기본)과 1인칭(Kay 눈높이) 바꾸기, 걷기·앉기 모두
 - (0.211) 2026-12-06 카지노 1인칭 블랙잭: 손님 이름표를 딜러 카드와 Kay 카드 사이로 내려 딜러 카드가 많아도 안 겹치게
+- K 가슴 바꿈 반영: room1009/outfits/base.json(새 가슴 + 출렁임 뼈 breast_l·r)과 옷 9모양(65벌) 함께 옮김(bust_outfit_move.py)
+- 게임 속 K 새 가슴 시안 1(docs/mockups/kay_game_bust_try1.jpg, 티만 바뀜 — 게임 몸은 티 아래 살이 없음), 도구 bust_game_move.py. 승인 전
+- 게임 속 K 새 가슴 넣음(chars/kay/hero_game.json: 티 모양 + breast_l·r 뼈 53→55, 티 44점에 가중치, 사용자 선택 2번 = 출렁임도). 출렁임 코드는 Fable 세션. 운전석·걷는 K 1.1배 시안 docs/mockups/kay_drive_scale_try1.jpg(승인 전)
 - (0.212) 2026-12-06 케이 달릴 때 손을 느슨하게 쥠(사용자 선택 1번, KR.fist 45). 걷기·서기는 힘 뺀 손 그대로, 속도에 따라 섞음. 엄지는 그대로
 - (0.212) 2026-12-06 Room1009: K 새 가슴 몸(base 15,515점, breast 뼈)·옷 9모양(K 반영 1 4753f4a), 가슴 출렁임(용수철 K170 C9), getJ ?v=hi4
 - (0.213) 2026-12-06 Room1009: 후드티 네이비(hoodie_02) 추가
@@ -444,4 +470,61 @@
 - (0.221) 2026-12-06 Room1009: 방 안 상황 10개 추가(파티·자다 깸·울던 중·춤·편지·짐 싸기·손님·영화·피아노·정전), 상황 대사 30개+방 안 목소리 10개, 상황 옷으로 나왔다가 다음엔 원래 옷.
 - (0.222) 2026-12-06 카지노: 홀덤 테이블 열기(AI 손님 3명과 노 리밋, 시안 B안). 자세한 건 docs/casino.md
 - (0.222) 2026-12-06 카지노 Kay를 본 게임 MakeHuman Kay로 바꿈(키 약 1.71m, 앉기 D 두 손 무릎 위, casino/kay.js)
+- (0.235) 2026-12-06 홀덤: 체크할 수 있을 때도 FOLD 가능(사용자 선택 2번)
+- (0.235) 2026-12-06 홀덤 목소리: 손님 8명 각자 목소리(Kokoro, 남4·여4) + 케이 Bella. 폴드·벳·레이즈·올인은 늘, 체크·콜은 40%, 말풍선 대사도 목소리로. casino/voice 249개 2.0MB, 처음 쓸 때 받음, SOUND OFF면 꺼짐. 도구 tools/voice/casino_holdem.py
+- (0.235) 2026-12-06 카지노 첫 화면(A안 건물 정면, docs/mockups/casino_title.png): ENTER(또는 Enter·Space)로 전체화면+소리 켜고 들어감, 아이폰은 '홈 화면에 추가' 안내
+- (0.223) 2026-12-06 카지노(/casino/) 파비콘을 트럼프 카드 A♠·K♥ 두 장 겹침으로 추가(시안 3, 사용자 선택). casino/icon/
+- (0.224) 2026-12-06 버드뷰: 일시정지 메뉴 Bird view(PC B키)로 새가 되어 도시 위를 난다. 조이스틱 날기·끌기 고개·▲▼ 오르내리기(PC WASD·마우스·E/Q·Esc), 게임은 계속, 차는 사이드 브레이크로 섬, 높을수록 안개 걷힘(최대 220m)
+- (0.225) 2026-12-07 케이 옷 랜덤(사용자 결정, K 의상 9 → 어려운 일 7): 접속할 때마다 chars/kay/outfits/list.json에서 모양(티+반바지·오프숄더 니트·후드 원피스·칵테일·니트+와이드) → 색 순으로 한 벌을 골라 걷는 케이·운전석 케이가 같은 옷. 고른 한 벌만 받고 못 받으면 티 그대로. index.html kayFit·kayModel, 시험 ?fit=<id>(FIT=<id> kay_shot.js). 남은 흠: 와이드 팬츠가 달릴 때 종아리 쪽이 들려 통처럼 보임(옷 가중치, K 의상 쪽)
+- (0.225) 2026-12-07 케이 낮 밝기(사용자 선택 3번, 햇빛 75%): 낮에 흰 옷·피부가 하얗게 날아가던 것을 낮일수록 바탕색 75%·발광 .05로 낮춤, 밤은 그대로. index.html kayLit. 도구 tools/tests/kay_light_sheet.js
+- (0.225) 2026-12-07 어려운 일 세션을 8(session_01CejgdCyVqF4raB89gxm86V)로 옮김(CLAUDE.md, docs/HANDOFF_HARD.md)
+- Room1009 오프숄더 니트 등 허리 들뜸 고침 반영(offknit_backfix.py GAP=0.08, 새 가슴 몸 기준, 10색 모두)
+- 게임 속 K 1.1배(걷는 K·운전석 K) 사용자 승인, 출렁임과 함께 어려운 일 6(Fable)에 넘김
+- (0.226) 2026-12-06 Room1009 옷: 삼각 비키니 4색(흰색·네이비·하늘·코랄) 추가, 차려입은 옷 후보(K 의상 11, room1009/outfits/bikini.json, 새 도구 bikini.py)
+- (0.227) 2026-12-07 버드뷰에 미니맵(A안, docs/mockups/bird_minimap.png): 운전 때와 같은 왼쪽 위 미니맵을 옮겨 씀. 새가 가운데·보는 쪽이 위, 노란 화살표+부채꼴, 내 차는 하늘색 점, 배율 그대로
+- (0.228) 2026-12-07 Room1009: 옛 영화(movie) 방 안 상황과 대사·음성(movie_*, moviem_*) 삭제 (2026-12-06 사용자 요청)
+- (0.229) 2026-12-07 Room1009: 손 머리에 올리는 동작 삭제(한마디 몸짓 hair, 돌기 4번 머리 손, 사용자 요청)
+- (0.230) 2026-12-07 Room1009 새 옷 7벌: 목폴라 크롭 니트+스키니진 4색(금 십자가 목걸이), 블랙 정장+흰 셔츠+미니스커트, 장교 군복 2색(올리브·차콜 블랙)(K 의상 12, 사용자 승인)
+- (0.231) 2026-12-07 Room1009: 남은 '머리' 동작(잠자기 장면·방 물건 대사)을 엉덩이 동작으로 바꿈. 방 물건 대사에서 GEST.hair가 없어 나던 오류 막음(rSay 대체 동작 추가).
+- (0.231) 2026-12-07 Room1009 잠옷: 흰 테두리(목선·앞단·소매 끝·밑단) 모두 빼고, 샴페인·에메랄드 빼서 8색(pajama_04·08 삭제) (사용자 선택, 시안 kay_outfit_pajama_noedge.jpg)
+- (0.232) 2026-12-07 Room1009 잠옷: 광택 줄임(거칠기 0.45→0.6, 사용자 선택 ①, 시안 kay_outfit_pajama_gloss.jpg)
+- (0.233) 2026-12-07 게임 속 케이(걷는·운전석) 옷: 지퍼 니트+와이드 팬츠 6색 삭제(chars/kay/outfits knitwide, 사용자 선택 2. Room1009 방 옷은 그대로)
+- (0.234) 2026-12-07 운전석 새 옷(목폴라·장교 군복) 앉은 시안 1 docs/mockups/kay_seat_newfits_try1.jpg, 사진 도구 tools/tests/kay_seat_shot.js
+- (0.234) 2026-12-07 게임 K 옷에 목폴라 4색·장교 군복 2색 추가(운전석·걷는 K, list.json 30개 6모양, knitwide 삭제 반영)
+- (0.237) 2026-12-06 홀덤 딜러: Rocketbox Female_Adult_07(젊은 여성), 와인 조끼+흰 셔츠(사용자 선택 9·2, casino/models/Female_Adult_07_dealer.glb 0.8MB, 도구 tools/casino/dealer07.py)
+- (0.237) 2026-12-06 홀덤 딜러 소매도 몸통과 같은 와인색(사용자 요청)
+- (0.237) 2026-12-06 카지노 나가기: 위쪽 오른쪽 문 아이콘(#exitBtn) + ☰ 메뉴의 EXIT(#menuExit) → 첫 화면, 전체화면·소리는 그대로(사용자 선택 A+C)
+- (0.235) 2026-12-06 카지노 K 옷: 티+반바지·목폴라·칵테일 드레스·장교 군복 중 무작위(색도 무작위), ?fit=<id>로 고정
+- (0.236) Room1009·게임 장교 군복: 셔츠 깃 앞 끝 계단 없앰(shirt.py CTAP=8, 시안 kay_officer_collar_try1.jpg 3번)
+- (0.239) 2026-12-06 카지노 음료바 시안 A·B·C(docs/mockups/casino_bar.html·.png, 승인 전)
+- (0.239) 2026-12-06 카지노 음료바(뒷벽, MIA 바텐더, 대화·음료 6가지, 손님 0~2명)
+- (0.239) 2026-12-06 카지노 음료바 목소리(MIA af_nova·Kay af_bella·바 손님)
+- (0.238) 2026-12-06 카지노 손님 심부름: ! 손님 부탁 → 다른 손님에게 전하면 팁 $20~60, 칩 없음 창 RUN ERRANDS(시안 casino_errand, 길 안내 A)
+- (0.238) 2026-12-07 카지노 VIP 방: 뒷벽 문 너머 VIP LOUNGE, MR. VANCE와 대화 고르기(팁 $30~100) → 기분 가득 차면 VIP 블랙잭 행운의 동반자(5판, 딴 돈 40%), 횟수 제한 없음(시안 casino_vip, 방 B·금액 3)
+- (0.238) Room1009 칵테일 원피스: 가슴 사이 무늬가 눌려 골처럼 보이던 것 고침(u를 둘레 길이로, tools/room1009/cocktail_uv.py), 파일 주소 ?v=hi6
+- (0.238) Room1009 방 안 소리 샤워 확률 5%→3%(사용자 요청)
+- (0.239) 2026-12-07 홀덤 딜러 몸 모양: 가슴 둥글게(3.3)·허리 -12%·흰 옷 목선 올리고 가슴골 살짝(사용자 선택 3번, docs/mockups/casino_holdem_dealer_neck.png). casino/dealer_shape.js, figure()에서 불러온 직후 적용
+- (0.239) 2026-12-07 홀덤 딜러: 재킷 닫고 팽팽하게(가슴 4.2·허리 -12%·주름 펴기, 사용자 선택 2번, docs/mockups/casino_holdem_dealer_taut.png)로 바꿈
+- (0.239) 2026-12-07 홀덤 딜러: 재킷 닫은 채 흰 옷 윗선을 131cm로 살짝 내려 짧은 가슴골(사용자 선택 1번, docs/mockups/casino_holdem_dealer_vneck.png, dealerShape vneck)
+- (0.239) 2026-12-07 카지노 손님 심부름: 칩 $100 미만일 때만 새 부탁(ER_MAX), 대기 중 부탁은 $100 이상이 되면 취소
+- (0.239) 2026-12-07 카지노 VIP 방을 왼쪽 벽 너머로 옮김(뒷벽 문 막음, 슬롯 2대 뺌, 방 안 카메라는 방 안쪽을 봄, 시안 docs/mockups/casino_vip_left.png)
+- (0.239) 2026-12-07 카지노 심부름 기준 $100→$300 미만
+- (0.239) 2026-12-07 카지노 심부름 기준 $300→$200 미만
+- (0.239) 2026-12-07 카지노 VIP: Kay를 손님 옆에 더 가까이(소파 0.7m·테이블 0.55m), 블랙잭에서 Kay 손을 Vance 어깨에 얹음(사용자 선택 4·4·1)
+- (0.239) 운전게임 케이 가슴 깊이 70%(사용자 선택, 시안 docs/mockups/kay_bust.html): chars/kay/hero_game.json과 옷 5벌(cocktail·hoodie·officer·offknit·turtleneck)에 tools/characters/makehuman/bust_game.py BUST=0.7 적용. 되돌리기는 git 이전 파일 또는 BUST=1.4286으로 다시 돌리기
+- (0.239) 운전게임 케이 가슴 모양 다듬기(사용자 선택 2번, 시안 docs/mockups/kay_bust_shape.html): 가운데로 약 1.5cm·위로 1cm·둥글게. hero_game.json과 옷 5벌에 tools/characters/makehuman/bust_shape.py(IN=0.15 LIFT=0.1 ROUND=0.35) 한 번 적용
+- (0.240) 2026-12-07 운전게임 케이 가슴 출렁임 절반(사용자 요청, index.html JIG.g=.5, 걷기·운전석 둘 다)
+- (0.241) 2026-12-07 카지노 나가기(문 버튼·메뉴 EXIT): 입구 화면으로 가면서 전체 화면도 풂(사용자 요청, ENTER 누르면 다시 전체 화면)
+- (0.241) 2026-12-07 VIP 어깨 손: 손바닥이 어깨를 덮고 손가락이 앞으로 살짝 넘어가게(사용자 선택 1번 살짝 얹기+손가락 조금 굽힘, KHAND tilt 18·curl 15, 시안 docs/mockups/casino_vip_hand.png)
+- (0.241) 2026-12-07 카지노 VIP 12명(랜덤 1명, casino/vip.js, models/vip_*.glb)
+- (0.241) 2026-12-07 카지노 VIP 옷 색 매번 무작위(vipTint)
+- (0.242) 2026-12-07 카지노 VIP 소파에 앉을 때 무릎이 끊겨 보이던 것 고침(앞으로 .25m·아래로 .05m, vipToSofa)
+- (0.243) 2026-12-07 카지노 VIP 옷 색: 갈색 재킷도 바뀌게(인물별 피부 자리 지정), 치마·청바지 얼룩 없앰
+- (0.244) 2026-12-07 Room1009 칵테일 원피스(11벌 공통) 앞단을 일자로 7.5cm 내림(사용자 8cm 선택, 8cm는 유륜 끝이 비쳐 5mm 올림). tools/room1009/cocktail_neck.py FLAT=2 WRAP=0 DEPTH=0.75, 시안 docs/mockups/r1009_neck_flat.png, ?v=hi7
+- (0.244) 2026-12-07 Room1009 칵테일 앞단 7.5cm→6cm(사용자 요청, DEPTH=0.6), 물방울 원피스(cocktail_08) 간격 1.5배·물방울 조금 작게(tex_cocktail.py PAT=dots DSP=0.48 DR=0.06 '#1c1a1f' PCOL #f2efe8), ?v=hi8
+- (0.244) 2026-12-07 Room1009 칵테일 앞단 6cm→7.6cm(사용자 요청, DEPTH=0.76), ?v=hi9
+- (0.245) 2026-12-07 카지노 인물 전부(VIP 12명·로비 손님·딜러·바텐더)에 Rocketbox 굴곡(노멀)·광택(거칠기) 그림을 되살림, 세기 3번 보통(사용자 선택, 시안 docs/mockups/casino_vip_normal.png). casino/models/nm/, index.html figNM
+- (0.245) 2026-12-07 카지노 인물 26개 얼굴 그림 다듬기: 피부 매끈+입술·눈매·볼 화장(여자), 매끈만(남자). 사용자 선택 3, 시안 docs/mockups/casino_vip_face.png, 눈매 그늘은 시안보다 조금 옅게(눈이 졸려 보여서). 도구 tools/casino/face_fix.py·glbimg.py
+- (0.246) 2026-12-07 Room1009 칵테일 윗단 가운데 작은 검은 점(가슴골 깊은 몸 면이 숨김 상태로 남아 생긴 빈틈) 없앰: cocktail_neck.py 가운데 숨김 해제 여유 CMARG 0.25, ?v=hi10
+- (0.247) 2026-12-07 잠실 석촌호수 가운데 잘못 잘린 땅 띠를 물로 되돌리고 송파대로 밑 굴다리(물길+산책로, 콘크리트 상판·기둥·천장 등)로 서호·동호를 이음, 호숫가 벤치 40m마다
 - 2026-12-07 기본 미션에서 문 앞 배달(walk)·체크포인트 레이스(race) 뺌(사용자 요청). 기본은 화물 배달·경찰 따돌리기 + 도시 미션. 도시 미션의 base:'walk'(잠실 성 섬 배달)는 그대로 둠. 손님 태우기 미션은 시안 B(손님 말풍선, 미터기 없음, 만족도 팁) 승인, docs/mockups/passenger_1.png

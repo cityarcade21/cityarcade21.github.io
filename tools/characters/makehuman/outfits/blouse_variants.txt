@@ -1,0 +1,10 @@
+01|#d8dcd0|#1c1a1e|#1c1a1e|||
+02|#e2c9c6|#3e3f46|#c98f98|||
+03|#b9cbd6|#1f2a4a|#1f2a4a|||
+04|#d6d3bd|#8a6038|#5a3a22|||
+05|#2a2629|#5a1426|#2a2629|||
+06|#c6bfd6|#3e2a5a|#3e2a5a|||
+07|#cfd3c4|#1d5a4a|#1d5a4a|||
+08|#d8dcd0|#1f2a4a|#1f2a4a|dots|#d8dcd0|
+09|#cfd3c4|#3a3a3e|#1c1a1e|check|#9a9aa0|SP=0.55
+10|#e2c9c6|#24263e|#24263e|floral|#c9a3b0|

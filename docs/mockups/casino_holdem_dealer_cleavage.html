@@ -1,0 +1,27 @@
+<!-- 가슴골·허리 후보 1~3 시안. /casino/_v.html?fit=tee로 두고 열어야 그려짐(kay.js 경로 때문). _shape.js = docs/mockups/casino_holdem_dealer_shape.js -->
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>html,body{margin:0;background:#140a10;color:#f3e6d8;font-family:system-ui,sans-serif}
+#w{position:relative;width:390px;height:844px;overflow:hidden}h1{position:absolute;top:14px;width:100%;margin:0;text-align:center;font-size:17px;color:#ffd24a}
+.s{position:absolute;top:40px;width:100%;text-align:center;font-size:12px;opacity:.7;margin:0}canvas{position:absolute;left:0;top:0}
+.lb{position:absolute;width:97px;text-align:center;font-size:12px;font-weight:700}.lb b{display:inline-block;width:22px;height:22px;line-height:22px;border-radius:50%;background:#ffd24a;color:#3a2200;margin-right:4px}.lb.ref b{background:#7cc4ff}
+.lb span{display:block;font-size:11px;font-weight:400;opacity:.7}.rw{position:absolute;left:8px;font-size:11px;opacity:.6}</style></head><body>
+<div id="w"><canvas id="c"></canvas><h1>HOLD'EM 딜러 · 가슴골·허리</h1><p class="s">위: 정면 확대 · 가운데: 비스듬히 · 아래: 옆</p><div id="lbs"></div></div>
+<script src="/lib/three.min.js"></script><script src="/lib/GLTFLoader.js"></script><script src="/casino/meshopt_decoder.js"></script><script src="/casino/kay.js"></script><script src="/casino/_shape.js"></script>
+<script>
+const W=390,H=844,ren=new THREE.WebGLRenderer({canvas:c,antialias:true});ren.setPixelRatio(devicePixelRatio);ren.setSize(W,H);ren.outputEncoding=THREE.sRGBEncoding;ren.setScissorTest(true);
+const L=new THREE.GLTFLoader();L.setMeshoptDecoder(MeshoptDecoder);const ld=u=>new Promise(r=>L.load(u,r));
+function scn(){const sc=new THREE.Scene();sc.background=new THREE.Color(0x2a1018);sc.add(new THREE.HemisphereLight(0xfff2e0,0x3a1a20,.6));const dl=new THREE.DirectionalLight(0xffffff,.8);dl.position.set(-2,3,3);sc.add(dl);const kl=new THREE.DirectionalLight(0xfff0e0,.7);kl.position.set(3,2.5,.8);sc.add(kl);return sc}
+(async()=>{const an=await ld('/casino/models/anim_f.glb');const idle=an.animations.find(c=>c.name==='idle');const P=[];
+ const k=makeKay(scn());await k.ready;k.play('idle');for(let i=0;i<30;i++)k.mixer.update(1/30);
+ const ks=k.parent;let kh=0;k.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(k);kh=bb.max.y;P.push({sc:ks,h:1.71,lab:['케이','기준'],ref:1});
+ for(const [l1,l2,op] of [['1','허리 -8%·얕게',{waist:.08,neckY:125,open:8}],['2','허리 -12%·보통',{waist:.12,neckY:123.5,open:9.5}],['3','허리 -16%·깊게',{waist:.16,neckY:122,open:11}]]){const m=await ld('/casino/models/Female_Adult_07_dealer.glb');const o=m.scene;o.updateMatrixWorld(true);dealerShape(o.getObjectByName('mesh_0'),op);o.scale.setScalar(.01);
+  o.traverse(n=>{if(n.isMesh){n.frustumCulled=false;n.material.metalness=0;n.material.roughness=1;n.material.color.setScalar(1.15);if(n.material.map)n.material.map.encoding=THREE.sRGBEncoding}});
+  const sc=scn();sc.add(o);const mx=new THREE.AnimationMixer(o);mx.clipAction(idle).play();mx.update(1.2);P.push({sc,h:1.72,lab:[l1,l2],root:o})}
+ // 키를 같게: 각 인물의 높이로 카메라 거리·높이 비율 조정
+ const top=62,ph=246;P.forEach((p,i)=>{const s=p.h/1.72;[[0,0],[1,.62],[2,1.4]].forEach(([row,ang])=>{
+  const cam=new THREE.PerspectiveCamera(26,97/ph,.1,20);const r=(row==0?1.55:3.2)*s,y=(row==0?1.28:1.12)*s;
+  // 케이는 +z를 보고, 딜러도 +z를 봄(Rocketbox 회전 포함). 앞쪽이 화면 왼쪽으로 오게
+  const face=p.ref?1:1;cam.position.set(Math.sin(ang)*r,y+(row==0?.05:.25)*s,Math.cos(ang)*r*face);cam.lookAt(0,y,0);
+  const x=i*97,yy=top+row*(ph+8),yb=H-yy-ph;ren.setViewport(x,yb,97,ph);ren.setScissor(x,yb,97,ph);ren.render(p.sc,cam)});
+  const d=document.createElement('div');d.className='lb'+(p.ref?' ref':'');d.style.left=i*97+'px';d.style.top=(top+3*ph+16-40)+'px';d.innerHTML='<b>'+(p.ref?'K':i)+'</b>'+'<span>'+p.lab[1]+'</span>';lbs.appendChild(d)});
+ document.title='ok ✓'})().catch(e=>document.title='ERR ✓ '+e.message);
+</script></body></html>
