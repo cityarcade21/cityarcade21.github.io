@@ -608,7 +608,19 @@ const vc=(lx,y,lz)=>{const p=VW(lx,lz);return[p.x,y,p.z]};
 table(VT.x,VT.z,'VIP BLACKJACK',true,null,[0]);{const t=tables[tables.length-1];t.vip=true;t.r=VROT;t.g.rotation.y=VROT}
 const vipF=figure('Business_Male_01_vip','m');
 {const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:texText('MR. VANCE','#ffd24a','44px Bungee',512,80,8),transparent:true,depthTest:false,fog:false}));sp.scale.set(1.5,.235,1);sp.position.y=1.72;sp.renderOrder=8;vipF.add(sp);vipF.tag=sp}
-const VGAP={sofa:1.5,table:1.05};// Kay's distance from Mr. Vance (sofa seat, standing at the table). No touching
+const VGAP={sofa:.7,table:.55};// 2026-12-07 user choice: as close as possible
+// at the VIP table Kay rests a hand on Mr. Vance's shoulder (user choice; his hand on Kay was declined: public site)
+let VHAND='near';const VK={back:.25,turn:0};/* Kay half a step behind him, turned toward him */const _vh=new THREE.Vector3(),_vh2=new THREE.Vector3(),_vn=new THREE.Vector3(),_vp=new THREE.Vector3();
+function vipHand(){if(vipMode!=='comp'||!vipF.mixer){kay.hand=null;return}vipF.updateMatrixWorld(true);
+ const L=vipF.getObjectByName('Bip01_L_UpperArm'),Rr=vipF.getObjectByName('Bip01_R_UpperArm'),N=vipF.getObjectByName('Bip01_Neck');if(!L||!Rr||!N)return;
+ L.getWorldPosition(_vh);Rr.getWorldPosition(_vh2);N.getWorldPosition(_vn);
+ const kp=kay.position,near=_vh.distanceTo(kp)<_vh2.distanceTo(kp)?_vh:_vh2,far=near===_vh?_vh2:_vh;
+ _vp.set(kp.x-vipF.position.x,0,kp.z-vipF.position.z).normalize();// from him toward Kay
+ const back=new THREE.Vector3(Math.sin(vipF.rotation.y),0,Math.cos(vipF.rotation.y)).multiplyScalar(-1);// behind his back
+ let t;if(VHAND==='near')t=near.clone().add(new THREE.Vector3(0,.07,0));
+ else if(VHAND==='back')t=near.clone().lerp(_vn,.45).addScaledVector(back,.09).add(new THREE.Vector3(0,.05,0));
+ else t=far.clone().addScaledVector(back,.03).add(new THREE.Vector3(0,.07,0));
+ kay.hand={s:'l',t,p:_vp.clone().add(new THREE.Vector3(0,-1,0)).normalize()}}// Kay's distance from Mr. Vance (sofa seat, standing at the table). No touching
 function vipToSofa(){VP(vipF,SL.x-.75,-.13,SL.z+.08,0);vipF.play('sit',1)}
 function vipToTable(){VP(vipF,TL.x,-.05,TL.z+3.1,Math.PI);vipF.play('sit',1)}
 vipToSofa();
@@ -648,9 +660,9 @@ function vipAns(k,a){if(vipBusy||vipMode!=='talk')return;vipBusy=true;
    vipBtns([["LET'S GO",'gold',vipComp],['NOT NOW','gray',()=>vipEnd(15)]])}
   else if(vipMood<=0){$('vipLine').textContent="“I need some air. Later, Kay.”";vipBtns([]);setTimeout(()=>vipEnd(30),1600)}
   else vipQ()},1500)}
-function vipEnd(cool){vipMode=null;vipCool=cool||0;vipNo=true;vipToSofa();$('vip').style.display='none';vipUI.forEach(i=>$(i).style.visibility='');
+function vipEnd(cool){vipMode=null;kay.hand=null;vipCool=cool||0;vipNo=true;vipToSofa();$('vip').style.display='none';vipUI.forEach(i=>$(i).style.visibility='');
  VP(kay,SL.x+.75,0,SL.z+1.7,Math.PI);kay.play('idle',1);yaw=kay.rotation.y;camSnap();viewUI();resize();last=performance.now()}
-function vipComp(){if(vipMode!=='talk')return;vipMode='comp';vipFade(()=>{vipToTable();VP(kay,TL.x+VGAP.table,0,TL.z+3.35);kay.rotation.y=Math.atan2(VT.x-kay.position.x,VT.z-kay.position.z);kay.play('idle',1);
+function vipComp(){if(vipMode!=='talk')return;vipMode='comp';vipFade(()=>{vipToTable();VP(kay,TL.x+VGAP.table,0,TL.z+3.1+VK.back);{const ax=VT.x+(vipF.position.x-VT.x)*VK.turn,az=VT.z+(vipF.position.z-VT.z)*VK.turn;kay.rotation.y=Math.atan2(ax-kay.position.x,az-kay.position.z)}kay.play('idle',1);
  $('vipMood').style.display='none';$('vipBox').style.display='none';$('vipTable').style.display='block';vipRounds()})}
 function vipCards(id,h,hole){const el=$(id);el.innerHTML='';h.forEach((c,i)=>el.appendChild(cardEl(c,hole&&i===1)))}
 async function vipRounds(){
@@ -680,7 +692,7 @@ function stepVipLobby(dt){vipCool-=dt;const ask=$('vipAsk'),d=Math.hypot(kay.pos
   V3.set(vipF.position.x,1.7,vipF.position.z);V3.project(cam);const hw=ask.offsetWidth/2+8;
   ask.style.left=Math.max(hw,Math.min(innerWidth-hw,(V3.x+1)/2*innerWidth))+'px';ask.style.top=Math.max(ask.offsetHeight+70,Math.min(innerHeight*.6,(1-V3.y)/2*innerHeight))+'px'}
  else ask.style.display='none'}
-function stepVip(dt){FIGS.forEach(f=>{if(f.mixer&&f.visible)f.mixer.update(dt)});stepGuests(dt);erOff();
+function stepVip(dt){vipHand();FIGS.forEach(f=>{if(f.mixer&&f.visible)f.mixer.update(dt)});stepGuests(dt);erOff();
  if(vipHop>0){vipHop-=dt;kay.position.y=Math.max(0,Math.sin((.5-vipHop)/.5*Math.PI))*.18}else if(vipMode==='comp')kay.position.y=0;
  const port=innerWidth<innerHeight;
  if(vipMode==='talk'){cam.position.set(...vc(SL.x+.1,2.2,SL.z+(port?4.6:3.6)));cam.lookAt(...vc(SL.x,.8,SL.z+.2))}
