@@ -3867,7 +3867,8 @@ const MTYPE={
   passenger:{tag:'PASSENGER',name:'Passenger ride',short:'PASSENGER',active:'PASSENGER',color:0x5ad8ff,dot:'#5ad8ff',base:'ride',tipBox:true,
     cargo:['a commuter','a tourist','a businesswoman','two friends','a student','a night-shift nurse'],pick:['Passenger aboard','Drive them to {place}'],done:'Dropped off',
     riders:[{shirt:0x2c3e66,pants:0x26262e,hair:0x1e1a18},{shirt:0xe8e4da,pants:0x3a4a6a,hair:0x5a3a22,female:true},{shirt:0xc8343c,pants:0x2a2a30,hair:0x2a1e16},
-      {shirt:0x6a8a5a,pants:0xb8a888,hair:0xd8b060,female:true},{shirt:0x3a3a40,pants:0x1e1e24,hair:0x0e0e10}]}
+      {shirt:0x6a8a5a,pants:0xb8a888,hair:0xd8b060,female:true},{shirt:0x3a3a40,pants:0x1e1e24,hair:0x0e0e10},
+      {shirt:0xd8642a,pants:0x4a4a3a,hair:0x3a2a1a},{shirt:0x2a7aa8,pants:0x5a5040,hair:0x8a5a30,female:true}]}   // 끝 둘: 여행자·바람막이(자연 코스에도 어울리게)
 };
 /* 도시별 미션(2026-12-04, 사용자 요청: 엘 찰텐 등산객 태워 주기·캠핑장 배달, 모뉴먼트 밸리 휴게소). city.js
    missions:{use:['delivery','hiker','race'](나올 종류, 없으면 기본 넷+더한 것), add:{hiker:{base:'delivery'(움직임: delivery·walk·race·escape),
@@ -3879,7 +3880,7 @@ const MTYPE={
 const CM=CITY.missions||{};
 for(const [k,v] of Object.entries(CM.add||{}))MTYPE[k]=Object.assign({tag:k.toUpperCase(),name:k,color:0xffc34d,base:'delivery'},v,{dot:v.dot||'#'+(v.color??0xffc34d).toString(16).padStart(6,'0')});
 for(const k of Object.keys(MTYPE))MTYPE[k].base=MTYPE[k].base||k;
-const PAX_OK=CM.passenger!=null?!!CM.passenger:!(STY.crowdOnly||Object.values(CM.add||{}).some(v=>v.base==='ride'));   // 손님 미션: 자연 코스(작은 마을 crowdOnly)·자기 손님 미션이 있는 도시는 뺌. city.js missions.passenger:true/false로 바꿈
+const PAX_OK=CM.passenger!==false;   // 손님 미션: 모든 도시·코스에서 켬(2026-12-07 사용자 결정, PO2 전달 "아무 손님이나 다 받음"). 자기 손님 미션(hiker 등)과 함께 나옴. city.js missions.passenger:false로만 끔
 const MUSE=(CM.use||Object.keys(MTYPE).filter(k=>k!=='walk'&&k!=='race'&&(k!=='passenger'||PAX_OK))).filter(k=>MTYPE[k]);   // 기본 문 앞 배달·체크포인트 레이스는 뺌(2026-12-07 사용자 요청). 움직임(base)은 도시 미션이 쓰므로 남김
 const mT=m=>MTYPE[m.type]||MTYPE.delivery,mfill=(t,m)=>String(t).replace('{place}',m.place).replace('{cargo}',m.cargo);
 function newMission(){
@@ -3894,7 +3895,7 @@ function newMission(){
 const RIDE={T:null,where:null,key:null,outT:0};
 function rideSnap(x,z){const rd=(a,b)=>roadDepth(ROAD_Q,a,b,_road).d;let R=null;
   for(let r=0;r<120&&!R;r+=2)for(let a=0;a<6.28;a+=.13){const px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r;if(rd(px,pz)>.5){R=[px,pz];break}}
-  if(!R)return {x,z,sx:x+3,sz:z,h:0};let sx=R[0],sz=R[1],h=0;
+  if(!R){window.__rideFail=(window.__rideFail||0)+1;return {x,z,sx:x+3,sz:z,h:0}}let sx=R[0],sz=R[1],h=0;   // __rideFail: 시험용, 길을 못 찾은 횟수
   for(let a=0;a<6.28;a+=.1){const px=R[0]+Math.cos(a)*7,pz=R[1]+Math.sin(a)*7;if(rd(px,pz)<-1.2&&!inBuilding(px,pz,1)){sx=px;sz=pz;h=Math.atan2(R[0]-px,R[1]-pz);break}}   // 길가(보도·풀밭), 길을 보고 선다
   return {x:R[0],z:R[1],sx,sz,h}}
 function rideToon(key){const k='ride_'+key,T0=MTYPE[key]||{};if(!TOON[k]||T0.riders)TOON[k]=Object.assign({},TOON.rider,T0.riders?RIDE.look||T0.riders[0]:T0.rider||{});const T=makeToon(k);return T}
