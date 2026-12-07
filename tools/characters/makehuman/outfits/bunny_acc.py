@@ -91,6 +91,51 @@ for s in ('l', 'r'):
     X = X @ Rm.T + p0 + ax_ * E('KH', 0.28)
     add('bunny_white.jpg', X, uv, F, near_weights(B, X, B.isarm, 6))
 
+# 3b) 하이힐 굽(HEEL 길이 > 0): 발 뼈에 붙은 가는 굽. 발을 HA도 세우면(발끝 아래) 굽이 똑바로 서도록 쉬는 자세에서는 앞으로 기울여 둔다
+#     몸 전체는 보는 쪽에서 굽 높이만큼 올려야 함(view.html lift, 발 세우기 P.foot = HA)
+if E('HEEL', 0) > 0:
+    t = np.radians(E('HA', 40)); dr = np.array([0, -np.cos(t), np.sin(t)])
+    for s, sx in (('l', 1), ('r', -1)):
+        Lf = B.P[(B.P[:, 0] * sx > 0.8) & (B.P[:, 1] < -6.8)]
+        hl = Lf[Lf[:, 2] < Lf[:, 2].min() + 0.25]; hb = hl[hl[:, 1].argmin()].copy(); hb[2] += E('HZ', 0.08); hb[1] -= 0.02
+        nu, nv = 16, 8; u = np.linspace(0, 2 * np.pi, nu, endpoint=False); X, uv, F = [], [], []
+        e1 = np.array([1.0, 0, 0]); e2 = np.cross(dr, e1)
+        for j in range(nv + 1):
+            tt = j / nv; r = E('HR0', 0.1) * (1 - tt) + E('HR1', 0.035) * tt
+            c = hb + dr * E('HEEL', 1.05) * tt
+            for i in range(nu):
+                X.append(c + r * (np.cos(u[i]) * e1 + np.sin(u[i]) * e2)); uv.append([i / nu, tt])
+        for j in range(nv):
+            for i in range(nu):
+                a_, b_ = j * nu + i, j * nu + (i + 1) % nu; F += [[a_, a_ + nu, b_], [b_, a_ + nu, b_ + nu]]
+        X = np.array(X); tip = len(X); X = np.vstack([X, hb + dr * E('HEEL', 1.05)]); uv.append([0.5, 1])
+        F += [[nv * nu + i, tip, nv * nu + (i + 1) % nu] for i in range(nu)]
+        add(os.environ.get('HEELTEX', 'shoes_01.jpg'), X, np.array(uv), np.array(F), bone_w(len(X), 'foot_' + s))
+
+# 3c) 구두 껍데기(SHOEHULL=1): 발 점들의 볼록 껍질로 만들어 발가락 윤곽이 안 보이게. 윗선(뒤 SHB, 앞 SHF) 위 삼각형은 버림
+if E('SHOEHULL', 0):
+    from scipy.spatial import ConvexHull
+    O['meshes'] = [m for m in O['meshes'] if m['name'] != 'shoes']
+    for sx in (1, -1):
+        idx = np.nonzero((B.P[:, 0] * sx > 0.6) & (B.P[:, 1] < -6.9))[0]; Q = B.P[idx]
+        h = ConvexHull(Q); V = Q[np.unique(h.simplices)]; remap = {v: i for i, v in enumerate(np.unique(h.simplices))}
+        Fh = np.vectorize(remap.get)(h.simplices)
+        c = V.mean(0); Fh = np.array([f if np.cross(V[f[1]] - V[f[0]], V[f[2]] - V[f[0]]) @ (V[f].mean(0) - c) > 0 else f[::-1] for f in Fh])
+        for it in range(int(E('SHSUB', 3))):   # 잘게 나누기(뼈 무게·윗선 자르기가 고와지게)
+            ed = {}; NF = []; V = list(V)
+            def mid(a_, b_):
+                k = (min(a_, b_), max(a_, b_))
+                if k not in ed: V.append((V[a_] + V[b_]) / 2); ed[k] = len(V) - 1
+                return ed[k]
+            for f in Fh:
+                ab, bc, ca = mid(f[0], f[1]), mid(f[1], f[2]), mid(f[2], f[0]); NF += [[f[0], ab, ca], [ab, f[1], bc], [ca, bc, f[2]], [ab, bc, ca]]
+            V = np.array(V); Fh = np.array(NF)
+        d = V - c; d[:, 1] *= 0.3; V = V + d / (np.linalg.norm(d, axis=1)[:, None] + 1e-9) * E('SHOFF', 0.03)
+        cen = V[Fh].mean(1); yt = E('SHB', -7.25) + (E('SHF', -7.75) - E('SHB', -7.25)) * np.clip((cen[:, 2] - 0.3) / 1.2, 0, 1)
+        yt = np.where(cen[:, 2] > E('VZ', 1.15), 99, yt)   # 앞코(발가락 쪽)는 다 덮음
+        Fh = Fh[cen[:, 1] < yt]
+        add(os.environ.get('HEELTEX', 'shoes_01.jpg'), V, np.stack([V[:, 0] * 0.3 % 1, V[:, 2] * 0.3 % 1], 1), Fh, near_weights(B, V, ~B.isarm, 6))
+
 # 4) 망사 uv 다시 펴기(NETUV=1): 몸 uv는 허벅지·종아리 칸 크기가 제각각이라, 다리마다 둘레 각도(u)·높이(v)로 편다
 for m in O['meshes'] if E('NETUV', 0) else []:
     if m['name'] != 'tights': continue
