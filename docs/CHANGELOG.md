@@ -499,18 +499,19 @@
 - (0.237) 2026-12-06 카지노 나가기: 위쪽 오른쪽 문 아이콘(#exitBtn) + ☰ 메뉴의 EXIT(#menuExit) → 첫 화면, 전체화면·소리는 그대로(사용자 선택 A+C)
 - (0.235) 2026-12-06 카지노 K 옷: 티+반바지·목폴라·칵테일 드레스·장교 군복 중 무작위(색도 무작위), ?fit=<id>로 고정
 - (0.236) Room1009·게임 장교 군복: 셔츠 깃 앞 끝 계단 없앰(shirt.py CTAP=8, 시안 kay_officer_collar_try1.jpg 3번)
-- 2026-12-06 카지노 음료바 시안 A·B·C(docs/mockups/casino_bar.html·.png, 승인 전)
-- 2026-12-06 카지노 음료바(뒷벽, MIA 바텐더, 대화·음료 6가지, 손님 0~2명)
-- 2026-12-06 카지노 음료바 목소리(MIA af_nova·Kay af_bella·바 손님)
+- (0.239) 2026-12-06 카지노 음료바 시안 A·B·C(docs/mockups/casino_bar.html·.png, 승인 전)
+- (0.239) 2026-12-06 카지노 음료바(뒷벽, MIA 바텐더, 대화·음료 6가지, 손님 0~2명)
+- (0.239) 2026-12-06 카지노 음료바 목소리(MIA af_nova·Kay af_bella·바 손님)
 - (0.238) 2026-12-06 카지노 손님 심부름: ! 손님 부탁 → 다른 손님에게 전하면 팁 $20~60, 칩 없음 창 RUN ERRANDS(시안 casino_errand, 길 안내 A)
 - (0.238) 2026-12-07 카지노 VIP 방: 뒷벽 문 너머 VIP LOUNGE, MR. VANCE와 대화 고르기(팁 $30~100) → 기분 가득 차면 VIP 블랙잭 행운의 동반자(5판, 딴 돈 40%), 횟수 제한 없음(시안 casino_vip, 방 B·금액 3)
 - (0.238) Room1009 칵테일 원피스: 가슴 사이 무늬가 눌려 골처럼 보이던 것 고침(u를 둘레 길이로, tools/room1009/cocktail_uv.py), 파일 주소 ?v=hi6
 - (0.238) Room1009 방 안 소리 샤워 확률 5%→3%(사용자 요청)
-- 2026-12-07 홀덤 딜러 몸 모양: 가슴 둥글게(3.3)·허리 -12%·흰 옷 목선 올리고 가슴골 살짝(사용자 선택 3번, docs/mockups/casino_holdem_dealer_neck.png). casino/dealer_shape.js, figure()에서 불러온 직후 적용
-- 2026-12-07 홀덤 딜러: 재킷 닫고 팽팽하게(가슴 4.2·허리 -12%·주름 펴기, 사용자 선택 2번, docs/mockups/casino_holdem_dealer_taut.png)로 바꿈
-- 2026-12-07 홀덤 딜러: 재킷 닫은 채 흰 옷 윗선을 131cm로 살짝 내려 짧은 가슴골(사용자 선택 1번, docs/mockups/casino_holdem_dealer_vneck.png, dealerShape vneck)
-- 2026-12-07 카지노 손님 심부름: 칩 $100 미만일 때만 새 부탁(ER_MAX), 대기 중 부탁은 $100 이상이 되면 취소
-- 2026-12-07 카지노 VIP 방을 왼쪽 벽 너머로 옮김(뒷벽 문 막음, 슬롯 2대 뺌, 방 안 카메라는 방 안쪽을 봄, 시안 docs/mockups/casino_vip_left.png)
-- 2026-12-07 카지노 심부름 기준 $100→$300 미만
-- 2026-12-07 카지노 심부름 기준 $300→$200 미만
-- 2026-12-07 카지노 VIP: Kay를 손님 옆에 더 가까이(소파 0.7m·테이블 0.55m), 블랙잭에서 Kay 손을 Vance 어깨에 얹음(사용자 선택 4·4·1)
+- (0.239) 2026-12-07 홀덤 딜러 몸 모양: 가슴 둥글게(3.3)·허리 -12%·흰 옷 목선 올리고 가슴골 살짝(사용자 선택 3번, docs/mockups/casino_holdem_dealer_neck.png). casino/dealer_shape.js, figure()에서 불러온 직후 적용
+- (0.239) 2026-12-07 홀덤 딜러: 재킷 닫고 팽팽하게(가슴 4.2·허리 -12%·주름 펴기, 사용자 선택 2번, docs/mockups/casino_holdem_dealer_taut.png)로 바꿈
+- (0.239) 2026-12-07 홀덤 딜러: 재킷 닫은 채 흰 옷 윗선을 131cm로 살짝 내려 짧은 가슴골(사용자 선택 1번, docs/mockups/casino_holdem_dealer_vneck.png, dealerShape vneck)
+- (0.239) 2026-12-07 카지노 손님 심부름: 칩 $100 미만일 때만 새 부탁(ER_MAX), 대기 중 부탁은 $100 이상이 되면 취소
+- (0.239) 2026-12-07 카지노 VIP 방을 왼쪽 벽 너머로 옮김(뒷벽 문 막음, 슬롯 2대 뺌, 방 안 카메라는 방 안쪽을 봄, 시안 docs/mockups/casino_vip_left.png)
+- (0.239) 2026-12-07 카지노 심부름 기준 $100→$300 미만
+- (0.239) 2026-12-07 카지노 심부름 기준 $300→$200 미만
+- (0.239) 2026-12-07 카지노 VIP: Kay를 손님 옆에 더 가까이(소파 0.7m·테이블 0.55m), 블랙잭에서 Kay 손을 Vance 어깨에 얹음(사용자 선택 4·4·1)
+- (0.239) 운전게임 케이 가슴 깊이 70%(사용자 선택, 시안 docs/mockups/kay_bust.html): chars/kay/hero_game.json과 옷 5벌(cocktail·hoodie·officer·offknit·turtleneck)에 tools/characters/makehuman/bust_game.py BUST=0.7 적용. 되돌리기는 git 이전 파일 또는 BUST=1.4286으로 다시 돌리기
