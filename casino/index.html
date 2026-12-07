@@ -823,8 +823,8 @@ document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidd
   if(f&&!document.fullscreenElement){try{const r=f.call(d,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{})}catch(e){}}
   soundStart();t.classList.add('out');setTimeout(()=>{t.style.display='none';dispatchEvent(new Event('resize'))},550)};
  $('ttlGo').onclick=go;
- // door button (top right) and menu EXIT: back to the entrance; full screen and sound stay as they are (2026-12-06 user choice)
- const toTitle=e=>{e.stopPropagation();if(tableOpen)return;paused=false;$('menu').style.display='none';$('ttlChips').textContent='◉ '+fmt(S.chips);t.style.display='';void t.offsetWidth;t.classList.remove('out');open=true;fit()};
+ // door button (top right) and menu EXIT: back to the entrance and leave full screen (2026-12-07 user request; ENTER goes full screen again), sound stays
+ const toTitle=e=>{e.stopPropagation();if(tableOpen)return;const xf=document.exitFullscreen||document.webkitExitFullscreen;if(xf&&(document.fullscreenElement||document.webkitFullscreenElement)){try{const r=xf.call(document);if(r&&r.catch)r.catch(()=>{})}catch(_){}}paused=false;$('menu').style.display='none';$('ttlChips').textContent='◉ '+fmt(S.chips);t.style.display='';void t.offsetWidth;t.classList.remove('out');open=true;fit()};
  $('exitBtn').onclick=toTitle;$('menuExit').onclick=toTitle;/* door icon top right + EXIT in the ☰ menu (2026-12-06 user choice A+C) */
  addEventListener('keydown',e=>{if(open&&(e.code==='Enter'||e.code==='Space')){e.preventDefault();e.stopImmediatePropagation();go()}},true)})();
 const sitDown=()=>{if(!near||!near.open)return;if(near===BAR_SPOT)openBar();else if(near.name==='BACCARAT')openBac();else if(near.name==="HOLD'EM")openHold();else openTable()};
