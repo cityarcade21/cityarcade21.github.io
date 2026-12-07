@@ -675,5 +675,23 @@
   "tex": {
    "longtee": "longtee_09.jpg"
   }
+ },
+ {
+  "id": "bunny_01",
+  "shape": "bunny",
+  "name": "바니걸(블랙)",
+  "tex": {
+   "bunny": "bunny_01.jpg",
+   "ears": "bunny_01.jpg"
+  }
+ },
+ {
+  "id": "bunny_02",
+  "shape": "bunny",
+  "name": "바니걸(화이트)",
+  "tex": {
+   "bunny": "bunny_02.jpg",
+   "ears": "bunny_02.jpg"
+  }
  }
 ]
