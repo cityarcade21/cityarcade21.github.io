@@ -183,5 +183,59 @@
   "shape": "suit",
   "name": "블랙 정장+흰 드레스셔츠+블랙 미니스커트",
   "tex": "suit_01.jpg"
+ },
+ {
+  "id": "longtee_01",
+  "shape": "longtee",
+  "name": "목폴라 반팔 롱드레스(중회색)",
+  "tex": "longtee_01.jpg"
+ },
+ {
+  "id": "longtee_02",
+  "shape": "longtee",
+  "name": "목폴라 반팔 롱드레스(연회색)",
+  "tex": "longtee_02.jpg"
+ },
+ {
+  "id": "longtee_03",
+  "shape": "longtee",
+  "name": "목폴라 반팔 롱드레스(아이보리)",
+  "tex": "longtee_03.jpg"
+ },
+ {
+  "id": "longtee_04",
+  "shape": "longtee",
+  "name": "목폴라 반팔 롱드레스(오트밀)",
+  "tex": "longtee_04.jpg"
+ },
+ {
+  "id": "longtee_05",
+  "shape": "longtee",
+  "name": "목폴라 반팔 롱드레스(카멜)",
+  "tex": "longtee_05.jpg"
+ },
+ {
+  "id": "longtee_06",
+  "shape": "longtee",
+  "name": "목폴라 반팔 롱드레스(초콜릿)",
+  "tex": "longtee_06.jpg"
+ },
+ {
+  "id": "longtee_07",
+  "shape": "longtee",
+  "name": "목폴라 반팔 롱드레스(올리브 카키)",
+  "tex": "longtee_07.jpg"
+ },
+ {
+  "id": "longtee_08",
+  "shape": "longtee",
+  "name": "목폴라 반팔 롱드레스(세이지)",
+  "tex": "longtee_08.jpg"
+ },
+ {
+  "id": "longtee_09",
+  "shape": "longtee",
+  "name": "목폴라 반팔 롱드레스(더스티 블루)",
+  "tex": "longtee_09.jpg"
  }
 ]

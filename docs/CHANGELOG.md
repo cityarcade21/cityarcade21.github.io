@@ -536,3 +536,4 @@
 - (0.250) 운전게임 케이 엉덩이 뒤로 나온 정도 85%(사용자 선택, 80·85·90% 비교 스샷): hero_game.json과 옷 5벌에 tools/characters/makehuman/glute_game.py GLUTE=0.85 한 번 적용. 되돌리기는 git 이전 파일 또는 GLUTE=1.1765
 - (0.250) 2026-12-07 케이 13: 카지노 테이블에서 일어선 뒤 케이 손목이 앉은 자세로 남아 손바닥이 뒤를 향하던 것 고침(casino/kay.js, 일어설 때 손목·손가락 되돌림)
 - Room1009 K 새 옷 longtee(목폴라 반팔 발목 롱드레스) 9색 추가: 중회색·연회색·아이보리·오트밀·카멜·초콜릿·올리브 카키·세이지·더스티 블루(list.json 83벌)
+- 운전게임·카지노 K 옷에 longtee(목폴라 반팔 롱드레스, 옆트임 게임용) 9색 추가(chars/kay/outfits 40벌, casino/kay.js FIT_SHAPES에 longtee)
