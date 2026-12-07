@@ -179,12 +179,6 @@
   "tex": "officer_02.jpg"
  },
  {
-  "id": "suit_01",
-  "shape": "suit",
-  "name": "블랙 정장+흰 드레스셔츠+블랙 미니스커트",
-  "tex": "suit_01.jpg"
- },
- {
   "id": "longtee_01",
   "shape": "longtee",
   "name": "목폴라 반팔 롱드레스(중회색)",

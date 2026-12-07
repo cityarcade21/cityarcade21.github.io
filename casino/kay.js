@@ -92,7 +92,7 @@ function walk(K,dt,sp){
 const _h=new T.Vector3(),_p=new T.Vector3();
 function sit(K,g){const B=K.B,q=_kq,P=KSIT,sc=KC.sc;resetBones(K);
  // 엉덩이: 골반 뼈를 의자 높이에 맞춘다(엉덩이 살 두께 약 .1m). g(바깥 그룹)의 y는 카지노 코드가 -.05로 둔다
- const hipW=P.seat+.1-g.position.y;B.pelvis.position.y=(hipW-K.g2.position.y)/sc-B.Root.position.y;B.pelvis.position.z=K.pz;K.g2.position.z=P.fwd||0;
+ const hipW=(g.seat!=null?g.seat:P.seat)+.1-g.position.y;/* g.seat: 의자 대신 다른 높이(VIP 소파 2026-12-07) */B.pelvis.position.y=(hipW-K.g2.position.y)/sc-B.Root.position.y;B.pelvis.position.z=K.pz;K.g2.position.z=P.fwd||0;
  for(const s of ['l','r']){const sg=s==='l'?1:-1,cr=P.cross&&s==='r';
   if(cr){B['thigh_'+s].quaternion.setFromAxisAngle(_kX,-100*DEG).multiply(q.setFromAxisAngle(_kZ,20*DEG));B['calf_'+s].quaternion.setFromAxisAngle(_kX,84*DEG).multiply(q.setFromAxisAngle(_kZ,-8*DEG));B['foot_'+s].quaternion.setFromAxisAngle(_kX,20*DEG)}
   else{B['thigh_'+s].quaternion.setFromAxisAngle(_kX,-(84-(P.cross?4:0))*DEG).multiply(q.setFromAxisAngle(_kZ,-sg*(P.knee-(P.cross&&s==='l'?3:0))*DEG));B['calf_'+s].quaternion.setFromAxisAngle(_kX,(80+(P.cross?6:0))*DEG);B['foot_'+s].quaternion.setFromAxisAngle(_kX,-6*DEG)}}
@@ -124,7 +124,7 @@ window.makeKay=function(scene){
  g.play=(n,sp)=>{g.want=n;if(sp!==undefined)g.speed=sp};
  g.mixer=null;
  g.ready=model().then(M=>{K=inst(M,g);g.K=K;g.mixer={update(dt){clock+=dt;
-   if(g.want==='sit'){const k=JSON.stringify(KSIT)+g.position.y+g.rotation.y+KC.sc;if(sitK!==k||K.mv>0){K.mv=0;sit(K,g);sitK=k}lx=null;jig(K,dt,.4);return}
+   if(g.want==='sit'){const k=JSON.stringify(KSIT)+g.seat+g.position.y+g.rotation.y+KC.sc;if(sitK!==k||K.mv>0){K.mv=0;sit(K,g);sitK=k}lx=null;jig(K,dt,.4);return}
    if(sitK){sitK='';K.B.hand_l.quaternion.identity();K.B.hand_r.quaternion.identity();fingers(K,0)}   // 일어서면 앉을 때 돌린 손목을 되돌린다(2026-12-07: 테이블에서 일어선 뒤 손바닥이 뒤를 향했음)
    const x=g.position.x,z=g.position.z;let sp=0;if(lx!==null&&dt>0)sp=Math.min(3,Math.hypot(x-lx,z-lz)/dt);lx=x;lz=z;
    if(g.want!=='walk')sp=0;K.spF=(K.spF||0)+(sp-(K.spF||0))*Math.min(1,dt*10);

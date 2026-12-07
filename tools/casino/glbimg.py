@@ -14,6 +14,15 @@ def put(f,data,out):
   bv['byteLength']=len(data);js=json.dumps(j,separators=(',',':')).encode();js+=b' '*((4-len(js)%4)%4)
   oldjl=struct.unpack('<I',b[12:16])[0];rest=bytes(b[20+oldjl:]);tot=12+8+len(js)+len(rest)
   open(out,'wb').write(b'glTF'+struct.pack('<II',2,tot)+struct.pack('<I',len(js))+b'JSON'+js+rest)
+def get_i(f,i):
+  b,j,bs,bl=load(f);im=j['images'][i];bv=j['bufferViews'][im['bufferView']];o=bs+bv.get('byteOffset',0);return b[o:o+bv['byteLength']]
+def put_i(f,i,data,out):  # same slot, so the new file must not be bigger than the old one
+  b,j,bs,bl=load(f);im=j['images'][i];bv=j['bufferViews'][im['bufferView']]
+  if len(data)>bv['byteLength']:raise Exception('too big %d>%d'%(len(data),bv['byteLength']))
+  o=bs+bv.get('byteOffset',0);b=bytearray(b);b[o:o+len(data)]=data;b[o+len(data):o+bv['byteLength']]=b'\0'*(bv['byteLength']-len(data))
+  bv['byteLength']=len(data);js=json.dumps(j,separators=(',',':')).encode();js+=b' '*((4-len(js)%4)%4)
+  oldjl=struct.unpack('<I',b[12:16])[0];rest=bytes(b[20+oldjl:]);tot=12+8+len(js)+len(rest)
+  open(out,'wb').write(b'glTF'+struct.pack('<II',2,tot)+struct.pack('<I',len(js))+b'JSON'+js+rest)
 if __name__=='__main__':
   import glob,os
   for f in sorted(glob.glob('/home/user/cityarcade21.github.io/casino/models/*.glb')):

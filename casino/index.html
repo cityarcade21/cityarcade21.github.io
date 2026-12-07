@@ -346,7 +346,7 @@ body.fp #bHands{top:38%}
 
 <script src="../lib/three.min.js"></script>
 <script src="../lib/GLTFLoader.js"></script>
-<script src="kay.js"></script>
+<script src="kay.js?v=2"></script>
 <script src="vip.js?v=3"></script>
 <script src="dealer_shape.js"></script>
 <script src="meshopt_decoder.js"></script>
@@ -413,13 +413,16 @@ for(const side of[-1,1])for(let i=0;i<7;i++){if(side<0&&(i===2||i===3))continue;
 // ---------- Rocketbox characters (MIT, models/LICENSE.txt) ----------
 const GLTF=new THREE.GLTFLoader();GLTF.setMeshoptDecoder(MeshoptDecoder);
 const loadGLB=u=>new Promise((res,rej)=>GLTF.load(u,res,undefined,rej));
-const ANIM={};const FIGS=[];
+const ANIM={};const FIGS=[];const LIDV={};
 const animReady=Promise.all(['f','m'].map(sx=>loadGLB('models/anim_'+sx+'.glb').then(g=>{
  g.animations.forEach(c=>{const t=c.tracks.find(t=>t.name==='Bip01.position');if(t){const v=t.values;for(let k=3;k<v.length;k+=3){v[k]=v[0];v[k+2]=v[2]}}});
+ if(LID)g.animations.forEach(c=>c.tracks.forEach(t=>{if(!/EyeBlinkTop\.position/.test(t.name))return;const v=t.values;let m=0,d=[0,0,0];for(let k=3;k<v.length;k+=3){const e=[v[k]-v[0],v[k+1]-v[1],v[k+2]-v[2]],l=Math.hypot(...e);if(l>m){m=l;d=e}}c.name==='idle'&&(LIDV[sx+t.name]=d);const u=LIDV[sx+t.name]||d;for(let k=0;k<v.length;k+=3){v[k]+=u[0]*LID;v[k+1]+=u[1]*LID;v[k+2]+=u[2]*LID}}));// lower the upper eyelids by a fraction of a blink: the Rocketbox open-eye pose stares wide-eyed
  ANIM[sx]=g.animations})));
 // Rocketbox normal + roughness maps (2026-12-07 user choice 3 "medium", docs/mockups/casino_vip_normal.png): models/nm/<name>_<body|head>_<n|r>.jpg, 512px, V flipped like the GLB textures
 const NM_SRC={Business_Male_01_vip:'Business_Male_01',Female_Adult_01_bartender:'Female_Adult_01',Female_Adult_07_dealer:'Female_Adult_07',Female_Adult_13_dealer2:'Female_Adult_13',
  vip_roux:'Business_Female_02',vip_lou:'Male_Adult_17',vip_aldridge:'Business_Male_04',vip_vivian:'Business_Female_04',vip_count:'Business_Male_05',vip_hale:'Business_Female_03',vip_lin:'Business_Female_01',vip_brandt:'Pilot_Male_03',vip_rosa:'Female_Adult_11',vip_tex:'Business_Male_07',vip_pemberton:'Female_Adult_09'};
+const LID=window.__LID!==undefined?window.__LID:.2;// 2026-12-07 user choice 2 "a little" (docs/mockups/casino_people_eyes.png)
+const FIG_GAIN={Male_Adult_12:1.5};
 const NM_TEX={},NM_TL=new THREE.TextureLoader();
 function nmTex(u){if(!NM_TEX[u]){const t=NM_TEX[u]=NM_TL.load(u);t.flipY=false}return NM_TEX[u]}
 function figNM(o,file){const nm=NM_SRC[file]||file;o.traverse(n=>{if(!n.isMesh)return;(Array.isArray(n.material)?n.material:[n.material]).forEach(m=>{
@@ -432,6 +435,8 @@ function figure(file,sex){const g=new THREE.Group();scene.add(g);g.legs=[{rotati
   o.scale.setScalar(.01);
   o.traverse(n=>{if(n.isMesh){n.frustumCulled=false;if(n.material){n.material.metalness=0;n.material.roughness=1;n.material.color.setScalar(1.15);if(n.material.map)n.material.map.encoding=THREE.sRGBEncoding}}});
   figNM(o,file);
+  if(FIG_GAIN[file])o.traverse(n=>{if(n.isMesh&&n.material)n.material.color.setScalar(FIG_GAIN[file])});if(file==='Male_Adult_06')o.traverse(n=>{if(n.isMesh&&/head/i.test(n.material.name)){n.material.roughnessMap=null;n.material.needsUpdate=true}});// per-person touch-ups (2026-12-07, docs/mockups/casino_people_diag_etc.png): face too dark / shiny forehead
+  o.traverse(n=>{if(n.isMesh&&n.material&&/opacity/i.test(n.material.name)){const m=n.material;n.material=new THREE.MeshLambertMaterial({name:m.name,map:m.map,alphaTest:.5,side:THREE.DoubleSide,skinning:true});n.material.color.setScalar(1.15);m.dispose()}});// hair cards: matte (2026-12-07, the standard material's sheen showed as purple patches on dark hair under the pink lights)
   if(g.model){g.remove(g.model);g.mixer.stopAllAction();g.model.traverse(n=>{if(n.isMesh){n.geometry.dispose();(Array.isArray(n.material)?n.material:[n.material]).forEach(x=>{if(x.map)x.map.dispose();x.dispose()})}})}
   g.model=o;g.sex=sex;g.cur=null;g.add(o);g.mixer=new THREE.AnimationMixer(o);g.acts={};ANIM[sex].forEach(c=>g.acts[c.name]=g.mixer.clipAction(c));g.play(g.want)}).catch(e=>console.warn('model',file,e))};
  g.ready=g.load(file,sex);
@@ -536,7 +541,7 @@ function stepTalk(dt){bubCool-=dt;const el=$('npcBub');
   if(V3.z>1){el.style.display='none'}else{el.style.display='block';const hw=el.offsetWidth/2+8;el.style.left=Math.max(hw,Math.min(innerWidth-hw,(V3.x+1)/2*innerWidth))+'px';el.style.top=((1-V3.y)/2*innerHeight)+'px'}}return}
  if(bubCool>0)return;
  const all=roam.concat(seats.filter(Boolean)).filter(g=>!g.errHold);
- for(const g of all){const d=g.fig.position.distanceTo(kay.position);if(d<3.2){bubG=g;bubTime=2.8;bubCool=7+Math.random()*5;el.textContent=pick(LOBBY_LINES);break}}}
+ for(const g of all){const d=g.fig.position.distanceTo(kay.position);if(d<3.2){bubG=g;bubTime=2.8;bubCool=7+Math.random()*5;el.textContent=pick(LOBBY_LINES);if(Math.random()<.4)hVoice(g.v,el.textContent);/* sometimes out loud (2026-12-07 user request) */break}}}
 
 // ---------- errands (2026-12-06 user choice, mockup docs/mockups/casino_errand.html, guide A): a guest with a gold ! asks Kay
 // to take something to another guest for a $20-60 tip. Only while chips < $200 (2026-12-07 user choice), no count limit. Guide: ! over the guest + edge arrow
@@ -622,7 +627,7 @@ const vc=(lx,y,lz)=>{const p=VW(lx,lz);return[p.x,y,p.z]};
 table(VT.x,VT.z,'VIP BLACKJACK',true,null,[0]);{const t=tables[tables.length-1];t.vip=true;t.r=VROT;t.g.rotation.y=VROT}
 let VIP=VIPS[Math.random()*VIPS.length|0],vipWasIn=false;const vipF=figure(VIP.file,VIP.sex);vipF.ready.then(()=>vipTint(vipF.model,VIP.skin));
 {const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:texText(VIP.name,'#ffd24a','44px Bungee',512,80,8),transparent:true,depthTest:false,fog:false}));sp.scale.set(1.5,.235,1);sp.position.y=1.72;sp.renderOrder=8;vipF.add(sp);vipF.tag=sp}
-const VGAP={sofa:.7,table:.55};// 2026-12-07 user choice: as close as possible
+const VGAP={sofa:.55,table:.55};// sofa .7→.55 (2026-12-07 user: right next to him)// 2026-12-07 user choice: as close as possible
 // at the VIP table Kay rests a hand on Mr. Vance's shoulder (user choice; his hand on Kay was declined: public site)
 let VHAND='near';const VK={back:.25,turn:0};/* Kay half a step behind him, turned toward him */const _vh=new THREE.Vector3(),_vh2=new THREE.Vector3(),_vn=new THREE.Vector3(),_vp=new THREE.Vector3();
 function vipHand(){if(vipMode!=='comp'||!vipF.mixer){kay.hand=null;return}vipF.updateMatrixWorld(true);
@@ -636,7 +641,7 @@ function vipHand(){if(vipMode!=='comp'||!vipF.mixer){kay.hand=null;return}vipF.u
  else t=far.clone().addScaledVector(back,.03).add(new THREE.Vector3(0,.07,0));
  const fw=new THREE.Vector3(Math.sin(vipF.rotation.y),0,Math.cos(vipF.rotation.y)),rd=new THREE.Vector3(t.x-kay.position.x,0,t.z-kay.position.z).normalize();
  kay.hand={s:'l',t,p:_vp.clone().add(new THREE.Vector3(0,-1,0)).normalize(),f:rd.multiplyScalar(1-KHAND.fwd).addScaledVector(fw,KHAND.fwd).normalize()}}// fingers over the shoulder toward his front// Kay's distance from Mr. Vance (sofa seat, standing at the table). No touching
-function vipToSofa(){VP(vipF,SL.x-.75,-.18,SL.z+.33,0);/* 2026-12-07: forward so the knees clear the seat front (they were cut off) */vipF.play('sit',1)}
+function vipToSofa(){VP(vipF,SL.x-.75,-.03,SL.z+.33,0);/* 2026-12-07: y -.18→-.03, feet were under the floor *//* 2026-12-07: forward so the knees clear the seat front (they were cut off) */vipF.play('sit',1)}
 function vipToTable(){VP(vipF,TL.x,-.05,TL.z+3.1,Math.PI);vipF.play('sit',1)}
 vipToSofa();
 // VIP cast lives in vip.js (2026-12-07 user choice: 12 VIPs, one random per visit)
@@ -654,7 +659,7 @@ let vipMode=null,vipCool=0,vipNo=false,vipMood=0,vipDeck=[],vipHop=0,vipBusy=fal
 const vwait=ms=>new Promise(r=>setTimeout(r,ms));
 function vipShow(){erOff();$('vipAsk').style.display='none';bubG=null;near=null;vipUI.forEach(i=>$(i).style.visibility='hidden');$('vip').style.display='block';showChips()}
 function vipFade(f){const v=$('vipFade');v.style.opacity=1;setTimeout(()=>{f();v.style.opacity=0},320)}
-function vipSit(){if(vipMode)return;vipMode='talk';vipMeetUp();vipLabels();vipShow();kay.visible=true;VP(kay,SL.x-.75+VGAP.sofa,-.13,SL.z+.08,0);kay.play('sit',1);
+function vipSit(){if(vipMode)return;vipMode='talk';vipMeetUp();vipLabels();vipShow();kay.visible=true;VP(kay,SL.x-.75+VGAP.sofa,-.13,SL.z+.21,0);kay.seat=.43;/* 2026-12-07: sofa height (not the .59 chair) so the feet reach the floor; level with the VIP */kay.play('sit',1);
  vipMood=20;vipBar();$('vipMood').style.display='block';$('vipBox').style.display='block';$('vipTable').style.display='none';vipQ()}
 function vipBar(){$('vipBar').style.width=Math.max(0,Math.min(100,vipMood))+'%'}
 function vipBtns(list){const o=$('vipOpts');o.innerHTML='';list.forEach(([t,c,f],i)=>{const b=document.createElement('button');b.textContent=t;if(c)b.className=c;b.onclick=f;o.appendChild(b)})}
@@ -671,9 +676,9 @@ function vipAns(k,a){if(vipBusy||vipMode!=='talk')return;vipBusy=true;
    vipBtns([["LET'S GO",'gold',vipComp],['NOT NOW','gray',()=>vipEnd(15)]])}
   else if(vipMood<=0){$('vipLine').textContent='“'+VIP.down+'”';vipBtns([]);setTimeout(()=>vipEnd(30),1600)}
   else vipQ()},1500)}
-function vipEnd(cool){vipMode=null;kay.hand=null;vipCool=cool||0;vipNo=true;vipToSofa();$('vip').style.display='none';vipUI.forEach(i=>$(i).style.visibility='');
+function vipEnd(cool){vipMode=null;kay.seat=null;kay.hand=null;vipCool=cool||0;vipNo=true;vipToSofa();$('vip').style.display='none';vipUI.forEach(i=>$(i).style.visibility='');
  VP(kay,SL.x+.75,0,SL.z+1.7,Math.PI);kay.play('idle',1);yaw=kay.rotation.y;camSnap();viewUI();resize();last=performance.now()}
-function vipComp(){if(vipMode!=='talk')return;vipMode='comp';vipFade(()=>{vipToTable();VP(kay,TL.x+VGAP.table,0,TL.z+3.1+VK.back);{const ax=VT.x+(vipF.position.x-VT.x)*VK.turn,az=VT.z+(vipF.position.z-VT.z)*VK.turn;kay.rotation.y=Math.atan2(ax-kay.position.x,az-kay.position.z)}kay.play('idle',1);
+function vipComp(){if(vipMode!=='talk')return;vipMode='comp';kay.seat=null;vipFade(()=>{vipToTable();VP(kay,TL.x+VGAP.table,0,TL.z+3.1+VK.back);{const ax=VT.x+(vipF.position.x-VT.x)*VK.turn,az=VT.z+(vipF.position.z-VT.z)*VK.turn;kay.rotation.y=Math.atan2(ax-kay.position.x,az-kay.position.z)}kay.play('idle',1);
  $('vipMood').style.display='none';$('vipBox').style.display='none';$('vipTable').style.display='block';vipRounds()})}
 function vipCards(id,h,hole){const el=$(id);el.innerHTML='';h.forEach((c,i)=>el.appendChild(cardEl(c,hole&&i===1)))}
 async function vipRounds(){
@@ -785,7 +790,7 @@ function step(dt){
  stepLobby(dt)}
 function stepLobby(dt){if(FP)FIGS.forEach(f=>{if(f.mixer&&f.visible)f.mixer.update(dt)});
  // near table?
- stepGuests(dt);stepTalk(dt);stepErrand(dt);stepVipLobby(dt);
+ stepGuests(dt);stepTalk(dt);stepErrand(dt);stepVipLobby(dt);if(window.stepCrime)stepCrime(dt);
  near=null;for(const t of tables){if(t.vip)continue;const d=Math.hypot(kay.position.x-t.x,kay.position.z-t.z);if(d<4.3&&kay.position.z>t.z)near=t}
  if(Math.abs(kay.position.x-BAR.x)<3&&kay.position.z<BAR.z+3&&kay.position.z>BAR.z-1)near=BAR_SPOT;if(kay.position.z<-8)barMan();
  $('sit').style.display=near&&near.open?'flex':'none';
@@ -1350,4 +1355,5 @@ function barKey(e){const k=e.code,m=$('bar').classList.contains('menu'),n=+k.rep
 
 addEventListener('pagehide',save);
 </script>
+<script src="crime.js?v=2"></script>
 </body></html>
