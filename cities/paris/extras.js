@@ -274,4 +274,68 @@ const MSH=n=>n.length>18&&/ [-–—] /.test(n)?n.split(/ [-–—] /)[0]:n,MSHN
 const MSHORT=n=>{const k=MSH(n);return MSHN[k]>1&&k!==n?n:k};   // 줄인 이름이 다른 역과 겹치면(Boulogne, Michel-Ange) 전체 이름
 CX.locExtra=(x,z)=>{let b=null,bd=60;for(const m of MET){const d=Math.hypot(m.x-x,m.z-z);if(d<bd){bd=d;b=m}}return b?' · Ⓜ '+MSHORT(b.n):''};
 {const p0=CX.props;let XX=null;const i0=CX.init;CX.init=X=>{i0(X);XX=X;metroInit(X)};CX.props=function*(TC,A){yield* p0(TC,A);yield* metroProps(TC,A,XX)}}
+/* ---------- 관광객 무리(2026-12-07 사용자 승인 시안 docs/mockups/paris_crowds.html ②: 명소마다 약 80명 고르게, 차가 다가오면 흩어져 피함) ----------
+   점(spot): 중심 둘레 r 안 빈 땅(차도·건물 밖)에 서성이는 사람. 줄(line): 거리 인도를 따라 걷는 사람, 내 근처 150m 안에서만 돌려 쓴다
+   명소마다 InstancedMesh 묶음을 따로 두고 내 차에서 320m 넘으면 숨기고 움직이지 않는다(휴대폰 부담). 칸(tiles) 건물이 들어온 뒤 만들려고 230m 안에 들어오면 만든다
+   시험: window.__crowd (명소별 사람 수) */
+const CROWD_SPOTS=[
+  {k:'eiffel',lon:2.29452,lat:48.85826,r:45,n:80},{k:'trocadero',lon:2.2886,lat:48.8619,r:42,n:80},{k:'arc',lon:2.29502,lat:48.87378,r:30,r0:9,n:80},
+  {k:'louvre',lon:2.3358,lat:48.8610,r:60,n:80},{k:'notredame',lon:2.3478,lat:48.8536,r:42,n:80},{k:'opera',lon:2.3317,lat:48.8715,r:26,n:80},
+  {k:'stmichel',lon:2.3437,lat:48.8532,r:26,n:80},{k:'concorde',lon:2.3212,lat:48.8656,r:60,n:80},
+  {k:'champs',line:[[2.2965,48.8733],[2.3030,48.8714],[2.3100,48.8692]],w:30,n:80},{k:'rivoli',line:[[2.3240,48.8655],[2.3335,48.8628],[2.3420,48.8600],[2.3470,48.8584]],w:25,n:80}];
+let CRW=null;
+function crowdInit(X){const THREE=X.THREE,mat=new THREE.MeshLambertMaterial({color:0xffffff}),
+  G={torso:new THREE.BoxGeometry(.44,.62,.26).translate(0,.31,0),head:new THREE.SphereGeometry(.13,8,6),legL:new THREE.BoxGeometry(.15,.84,.17).translate(0,-.42,0),legR:new THREE.BoxGeometry(.15,.84,.17).translate(0,-.42,0),
+    armL:new THREE.BoxGeometry(.11,.6,.11).translate(0,-.3,0),armR:new THREE.BoxGeometry(.11,.6,.11).translate(0,-.3,0),phone:new THREE.BoxGeometry(.09,.15,.02)};
+  CRW={X,THREE,mat,G,spots:CROWD_SPOTS.map(c=>{const o=Object.assign({},c);if(c.line){o.pts=c.line.map(([a,b])=>X.LL(a,b));o.x=o.pts[0][0];o.z=o.pts[0][1]}else{const [x,z]=c.k==='eiffel'&&X.MT.eiffel?[X.MT.eiffel[0]/10,X.MT.eiffel[1]/10]:X.LL(c.lon,c.lat);o.x=x;o.z=z}return o}),
+    _o:new THREE.Object3D(),_c:new THREE.Object3D(),_m:new THREE.Matrix4()};window.__crowd={};window.__crowdSpots=CRW.spots}
+const CL_SHIRT=[0xd94a4a,0x3a6fd8,0xf2c14e,0xf4f1ea,0x2a2a2e,0x4caf7a,0xe8833a,0x9b59b6,0x1abc9c,0xd8d2c8,0x8fd3ff,0xe85fb5,0x7a2a3a,0x24418f],CL_PANTS=[0x23283a,0x2c3a5a,0x1a1a20,0x5a4a3a,0x6a6a70,0xc8b898,0x3a5a8a],CL_SKIN=[0xf1c9a8,0xd9a07a,0xa8704a,0x6a4430,0xe8b896];
+const crowdFree=(X,x,z)=>X.roadD(x,z)<-.6&&!X.inBuilding(x,z,.5)&&!(X.inWater&&(X.inWater(x,z)||X.inWater(x+1,z)||X.inWater(x-1,z)||X.inWater(x,z+1)||X.inWater(x,z-1)));
+function linePt(S,t){const P=S.pts;let L=0;const seg=[];for(let i=1;i<P.length;i++){const l=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);seg.push(l);L+=l}
+  let d=t*L;for(let i=0;i<seg.length;i++){if(d<=seg[i]||i===seg.length-1){const u=Math.min(1,d/seg[i]),a=P[i],b=P[i+1],dx=(b[0]-a[0])/seg[i],dz=(b[1]-a[1])/seg[i];return {x:a[0]+(b[0]-a[0])*u,z:a[1]+(b[1]-a[1])*u,dx,dz,L}}d-=seg[i]}}
+function lineNear(S,x,z){let best=null;for(let k=0;k<=60;k++){const p=linePt(S,k/60),d=Math.hypot(p.x-x,p.z-z);if(!best||d<best.d)best={t:k/60,d,L:p.L}}return best}
+function crowdSpotPlace(S,q,X,R,near){   // 사람 하나 자리 잡기. 줄은 near(내 근처 t) 둘레 ±150m
+  for(let k=0;k<30;k++){let x,z,h;
+    if(S.pts){const L=S.len,t=Math.min(1,Math.max(0,near+(R()-.5)*300/L)),p=linePt(S,t),o=(R()<.5?-1:1)*(8+R()*(S.w-8));x=p.x-p.dz*o;z=p.z+p.dx*o;h=Math.atan2(p.dx,p.dz)+(R()<.5?0:Math.PI)}
+    else{const a=R()*6.283,d=(S.r0||0)+Math.pow(R(),.8)*(S.r-(S.r0||0));x=S.x+Math.cos(a)*d;z=S.z+Math.sin(a)*d;h=R()*6.283}
+    if(crowdFree(X,x,z)){Object.assign(q,{hx:x,hz:z,x,z,h,ok:true});return true}}
+  q.ok=false;return false}
+function crowdBuild(S){const {X,THREE,mat,G}=CRW,N=S.n,M={};for(const k in G){const m=new THREE.InstancedMesh(G[k],mat,N);m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.frustumCulled=false;X.scene.add(m);M[k]=m}
+  const R=Math.random,c=new THREE.Color();S.M=M;S.ppl=[];if(S.pts){S.len=linePt(S,1).L}
+  const near=S.pts?lineNear(S,CRW.px,CRW.pz).t:0;let ok=0;
+  for(let i=0;i<N;i++){const q={i,ph:R()*6.3,sp:S.pts?.9+R()*.5:0,kind:S.pts?'walk':R()<.3?'photo':R()<.55?'mill':'stand',dir:R()<.5?-1:1,fx:0,fz:0,flee:0};
+    crowdSpotPlace(S,q,X,R,near);if(q.ok)ok++;S.ppl.push(q);
+    const sh=CL_SHIRT[(R()*CL_SHIRT.length)|0];M.torso.setColorAt(i,c.setHex(sh));M.armL.setColorAt(i,c);M.armR.setColorAt(i,c);
+    const pa=CL_PANTS[(R()*CL_PANTS.length)|0];M.legL.setColorAt(i,c.setHex(pa));M.legR.setColorAt(i,c);M.head.setColorAt(i,c.setHex(CL_SKIN[(R()*CL_SKIN.length)|0]));M.phone.setColorAt(i,c.setHex(0x111114))}
+  for(const k in M)if(M[k].instanceColor)M[k].instanceColor.needsUpdate=true;
+  window.__crowd[S.k]=ok}
+function crowdTick(dt,T){if(!CRW)return;const P=T.player;if(!P)return;const {X,_o,_c,_m}=CRW,px=CRW.px=P.x,pz=CRW.pz=P.z,car=!T.onFoot,spd=Math.hypot(P.vx||0,P.vz||0),fx=spd>.5?P.vx/spd:Math.sin(P.h),fz=spd>.5?P.vz/spd:Math.cos(P.h);
+  dt=Math.min(dt,.1);
+  for(const S of CRW.spots){let d;if(S.pts){const n=lineNear(S,px,pz);d=n.d;S._near=n.t}else d=Math.hypot(S.x-px,S.z-pz)-(S.r||0);
+    if(!S.M){if(d<230&&(S.wait=(S.wait||0)+dt)>1.2)crowdBuild(S);continue}
+    const vis=d<320;if(S.M.torso.visible!==vis)for(const k in S.M)S.M[k].visible=vis;if(!vis)continue;
+    for(const q of S.ppl){
+      if(S.pts&&(!q.ok||Math.hypot(q.x-px,q.z-pz)>170)){crowdSpotPlace(S,q,X,Math.random,S._near);if(q.ok&&Math.hypot(q.x-px,q.z-pz)<60)q.ok=false}
+      if(!q.ok){_o.position.set(0,-50,0);_o.scale.set(.001,.001,.001);_o.updateMatrix();for(const k in S.M)S.M[k].setMatrixAt(q.i,_o.matrix);_o.scale.set(1,1,1);continue}
+      // 차가 다가오면 옆으로 흩어짐: 내 차 앞 22m·옆 3.5m 안, 또는 6m 안
+      const rx=q.x-px,rz=q.z-pz,ahead=rx*fx+rz*fz,side=rx*fz-rz*fx;
+      if(car&&spd>2&&((ahead>-2&&ahead<22&&Math.abs(side)<3.5)||Math.hypot(rx,rz)<6)){const s=side>=0?1:-1;q.fx=fz*s;q.fz=-fx*s;q.flee=1.4;q.up=Math.random()<.5}
+      let walk=0;
+      if(q.flee>0){q.flee-=dt;const v=4.5;const nx=q.x+q.fx*v*dt,nz=q.z+q.fz*v*dt;if(crowdFree(X,nx,nz)||!crowdFree(X,q.x,q.z)){q.x=nx;q.z=nz}q.h=Math.atan2(q.fx,q.fz);walk=2.2}
+      else if(S.pts){const hd=q.h;const nx=q.x+Math.sin(hd)*q.sp*dt,nz=q.z+Math.cos(hd)*q.sp*dt;
+        if(crowdFree(X,nx,nz)){q.x=nx;q.z=nz;walk=1}else{q.h+=Math.PI}}
+      else{const bx=q.hx-q.x,bz=q.hz-q.z,bd=Math.hypot(bx,bz);
+        if(bd>.6){q.h=Math.atan2(bx,bz);const v=Math.min(1.1,bd);q.x+=bx/bd*v*dt;q.z+=bz/bd*v*dt;walk=1}
+        else if(q.kind==='mill'){q.ph2=(q.ph2||0)+dt;if(q.ph2>4+q.i%5){q.ph2=0;const a=Math.random()*6.283;const nx=q.hx+Math.cos(a)*2.5,nz=q.hz+Math.sin(a)*2.5;if(crowdFree(X,nx,nz)){q.hx=nx;q.hz=nz}}}}
+      q.ph+=dt*(walk?5.5*walk/1.4:1.2);
+      const sw=walk?Math.sin(q.ph)*.55*Math.min(1.6,walk):0,breath=walk?0:Math.sin(q.ph)*.04,fl=q.flee>0;
+      _o.position.set(q.x,0,q.z);_o.rotation.set(0,q.h+(walk?0:Math.sin(q.ph*.3+q.i)*.25),0);_o.updateMatrix();
+      const part=(m,x,y,z,rx)=>{_c.position.set(x,y,z);_c.rotation.set(rx,0,0);_c.updateMatrix();_m.multiplyMatrices(_o.matrix,_c.matrix);m.setMatrixAt(q.i,_m)};
+      const M=S.M,ph=!fl&&!walk&&q.kind==='photo';
+      part(M.torso,0,.86,0,0);part(M.head,0,1.62,0,breath);part(M.legL,-.1,.86,0,sw);part(M.legR,.1,.86,0,-sw);
+      part(M.armL,-.29,1.44,0,fl&&q.up?2.6:-sw*.8);part(M.armR,.29,1.44,0,fl&&q.up?2.8:ph?-2.2:sw*.8);
+      if(ph)part(M.phone,.3,1.9,.42,-.3);else{_c.position.set(0,-50,0);_c.updateMatrix();_m.multiplyMatrices(_o.matrix,_c.matrix);M.phone.setMatrixAt(q.i,_m)}}
+    for(const k in S.M)S.M[k].instanceMatrix.needsUpdate=true}}
+{const i0=CX.init;CX.init=X=>{i0(X);crowdInit(X)}}
+CX.tick=(prev=>(dt,T)=>{prev&&prev(dt,T);crowdTick(dt,T)})(CX.tick);
 return CX})();
