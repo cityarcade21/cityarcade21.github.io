@@ -31,7 +31,13 @@ function dealerShape(me,o){o=Object.assign({amt:5.5,rx:11,ry:10.5,cy:128,fwd:.35
  const skin=[206,150,121],shirt=[236,232,226],lap=[70,8,22];
  const jw=y=>y<o.cy?2+(o.open-2)*sstep(112,o.cy,y):o.open+(4.5-o.open)*sstep(o.cy,141,y), neck=x=>o.neckY+.035*x*x;
  const WINE=[92,14,32];
- function taut(x,y,z,j){if(O[j]<=O[j+1]*1.8)return;let best=0,by=0;for(const sx of[-9,9]){const dx=(x-sx)/(o.rx+1.5),dy=(y-o.cy)/(o.ry+1.5),r2=dx*dx+dy*dy;if(r2<1&&1-r2>best){best=1-r2;by=dy}}if(!best)return;
+ // 재킷 V자 안 흰 옷: o.vneck(높이 cm)보다 위는 피부로 칠하고 가운데 가슴골 그늘(재킷은 닫은 채)
+ function vskin(x,y,j){const lum=(O[j]+O[j+1]+O[j+2])/3,sat=Math.max(O[j],O[j+1],O[j+2])-Math.min(O[j],O[j+1],O[j+2]);if(lum<150||sat>60)return false;
+  if(y<o.vneck-.3)return false;let c;
+  if(y<o.vneck+.35){const e=(y-(o.vneck-.3))/.65;c=shirt.map(v=>v*(1-.22*(1-Math.abs(e*2-1)))*.96)}
+  else{const cl=Math.exp(-Math.pow(x/.9,2))*(1-sstep(o.vneck,o.vneck+4.5,y))*.35,lo=Math.exp(-Math.pow((y-o.vneck)/1.4,2))*.12;c=skin.map(v=>v*(1-cl-lo))}
+  for(let q=0;q<3;q++)D[j+q]=c[q];PM[j>>2]=1;return true}
+ function taut(x,y,z,j){if(o.vneck&&Math.abs(x)<6&&y>o.vneck-1&&y<141&&vskin(x,y,j))return;if(O[j]<=O[j+1]*1.8)return;let best=0,by=0;for(const sx of[-9,9]){const dx=(x-sx)/(o.rx+1.5),dy=(y-o.cy)/(o.ry+1.5),r2=dx*dx+dy*dy;if(r2<1&&1-r2>best){best=1-r2;by=dy}}if(!best)return;
   const f=sstep(0,.35,best)*o.taut,L=(O[j]+O[j+1]+O[j+2])/3,Lm=(WINE[0]+WINE[1]+WINE[2])/3;// 주름 명암을 평균 쪽으로 눌러 펴고
   const hi=Math.max(0,best-.3)*Math.max(0,.2-by)*.55*o.taut,lo=sstep(.15,.55,-by)*sstep(0,.5,best)*.22*o.taut;// 윗부분 빛, 아랫부분 그늘
   for(let c=0;c<3;c++){const flat=O[j+c]*(1-f)+(O[j+c]*Lm/Math.max(L,1)*.5+WINE[c]*1.05*.5)*f;D[j+c]=Math.min(255,flat*(1+hi-lo)+hi*40)}PM[j>>2]=1}
