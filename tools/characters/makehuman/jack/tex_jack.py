@@ -27,8 +27,10 @@ save(out,"suit.jpg")
 s=L("clothes/shoes04/shoes04_diffuse.png"); sl=s.mean(2)/255.
 save(np.clip(sl/np.median(sl),0.4,2.2)[...,None]*np.array([26,25,25]),"shoes.jpg")
 # 머리: 검은색
-for h in ["short02","short04"]:
-    b=L(f"hair/{h}/{h}_diffuse.png","RGBA"); l=b[...,:3].mean(2)/255.; m=b[...,3]>40
+for h,f in [("short02","hair/short02/short02_diffuse.png"),("short04","hair/short04/short04_diffuse.png"),("h2445","comm/h2445/hair_05.png"),("h2809","comm/h2809/short_messy_diff.png")]:
+    import os
+    if not os.path.exists(S+"/"+f): continue   # 커뮤니티 머리는 sys/comm/h<번호>에 받아 둔 때만
+    b=L(f,"RGBA"); l=b[...,:3].mean(2)/255.; m=b[...,3]>40
     lo,hi=np.percentile(l[m],5),np.percentile(l[m],95); l=np.clip((l-lo)/(hi-lo),0,1)
     b[...,:3]=(0.55+0.6*l)[...,None]*np.array([30,27,26]); save(b,f"hair_{h}.png","RGBA")
 for src,dst in [("eyes/materials/brown_eye.png","eye.png"),("eyebrows/eyebrow001/eyebrow001.png","brow.png"),("eyelashes/eyelashes01/eyelashes01.png","lash.png")]:

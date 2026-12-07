@@ -7,7 +7,8 @@
 - 이탈리아인(2026-12-07 2차, 처음엔 미국·한국 혼혈): `caucasian-male-young` 1.0, 콧대 조금 높고 길게(`nose-hump-incr` 0.25, `nose-scale-vert-incr` 0.15), 피부는 백인 남성 피부에 올리브빛
 - 키 180cm(맨발, `make_jack.sh`가 크기를 자동 계산), 체중 90kg: 체중 평균→최대 55%, 근육은 2차에서 줄임(평균→최대 50%→15%)
 - 검은 머리(`short02`를 검게 칠함), 갈색 눈(`brown_eye`), 진한 눈썹
-- 뿔테 안경: 직접 만듦(`glasses.py`, 머리뼈에 붙음, 렌즈 없음). 크기는 환경 변수 GL_W·GL_H·GL_RIM·GL_Z·GL_DY
+- 안경: 2026-12-07 사용자 요청으로 뺌. 뿔테 안경 스크립트(`glasses.py`)는 남겨 두었고 `GLASSES=1`이면 다시 씌운다
+- 머리 후보(`HAIR=`): short02(기본, 짧은 머리), short04(옆으로 넘긴 머리), h2445(커뮤니티 "Hair 05", culturalibre, CC0, 웨이브), h2809(커뮤니티 "Short Messy Hair", Cortu, CC0). 커뮤니티 머리는 `sys/comm/h<번호>/`에 받아 둔다(받는 법은 ../README.md 1번). "male short hair"(220)와 "mhair02"(2892)는 파일 머리글이 AGPL3라 쓰지 않음
 - 흰 와이셔츠 + 검은 슬랙스: 기본 `male_casualsuit01`(셔츠+청바지)을 다시 칠함(`tex_jack.py`), 검은 구두 `shoes04`
 
 ## 만들기
@@ -19,6 +20,7 @@
 ## 결과
 
 - `preview/jack_v1.jpg`: 1차 시안(혼혈, 근육 적당)
+- `preview/jack_hair.jpg`: 머리 후보 4개(안경 뺀 뒤), `preview/jack_kay.jpg`: 케이(165cm)와 키 비교
 - `preview/jack_v2.jpg`: 2차 시안(이탈리아인, 근육 줄임). 같은 순서: 정면, 3/4, 옆, 뒤, 얼굴 정면, 얼굴 3/4 미소
 
 ## 알려진 한계
