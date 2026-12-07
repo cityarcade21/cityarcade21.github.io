@@ -82,7 +82,25 @@ def fields(P, N, trunk, head):   # 점마다 천 안쪽 정도(위, 아래). 몸
         body_ = np.where(okm & (y > 3.0) & (y < 6.0), np.minimum.reduce([yn - y, y - E('SBOT', 3.5), arm]), -9)
         strap = np.where((y > 4.5) & (y < 6.4) & (ax < 1.6), np.minimum(ax - X0, X1 - ax), -9)
         cup = np.maximum(body_, strap); hal = band = np.full(len(y), -9.0)
+    elif TOP == 'bra':   # 끈 달린 발코넷 브라(2026-12-07 K 의상 15 란제리): bandeau 식 컵(가운데 BTC만큼 깊게 파임) + 어깨 끈(BX0~BX1, 앞·뒤로 넘어감)
+        yt = E('BTB', 3.98) + (E('BTF', 4.62) - E('BTB', 3.98)) * zf - E('BTC', 0.12) * np.exp(-(ax / E('BTCW', 0.35)) ** 2) * zf
+        cup = np.where(trunk & (y > 3.0) & (y < 5.2), np.minimum(yt - y, y - E('BBOT', 3.56)), -9)
+        X0, X1 = E('BX0', 0.66), E('BX1', 0.74)
+        okm = np.where(y > 4.7, ax < 1.6, trunk)
+        strap = np.where(okm & (y > yt - 0.08) & (y < 6.5), np.minimum(ax - X0, X1 - ax), -9)
+        hal = strap; band = np.full(len(y), -9.0)
     s_top = np.maximum.reduce([cup, band, hal])
+    if TOP == 'garter':    # 가터벨트(K 의상 15): 허리 띠(GB0~GB1) + 앞·뒤 가는 끈(GXF·GXB 둘레, GSW 폭)이 스타킹 윗단 GEND까지
+        belt = np.where(trunk & (y > 1.0) & (y < 3.2), np.minimum(y - E('GB0', 1.85), E('GB1', 2.3) - y), -9)
+        GSW = E('GSW', 0.035); GEND = E('GEND', -1.45)
+        leg = trunk & (y < E('GB0', 1.85) + 0.05) & (y > GEND)
+        # 다리마다 중심 x(높이 따라)에서 앞 끈은 GXF만큼 바깥, 뒤 끈은 GXB만큼 바깥
+        xc = np.interp(y, [-2.0, -1.0, 0.0, 1.0, 2.0], E('XC', 0.0) + np.array([0.95, 0.95, 0.9, 0.85, 0.85]))
+        fr = np.where(leg & (z > E('GZF', 0.45)), GSW - np.abs(ax - (xc + E('GXF', -0.12))), -9)
+        bk = np.where(leg & (z < E('GZB', 0.0)), GSW - np.abs(ax - (xc + E('GXB', 0.1))), -9)
+        endc = np.minimum(y - GEND, 9)
+        s = np.maximum(belt, np.minimum(np.maximum(fr, bk), endc))
+        return s, np.full(len(y), -9.0), np.maximum(fr, bk)
     if TOP == 'leotard':   # 바니걸 레오타드(2026-12-07 K 의상 14): 끈 없는 하트 윗선(bandeau 식) ~ 옆 LOWY까지 통 + 그 아래는 하이컷 삼각
         yt = E('BTB', 4.0) + (E('BTF', 4.7) - E('BTB', 4.0)) * zf - E('BTC', 0.14) * np.exp(-(ax / 0.35) ** 2) * zf
         LOWY = E('LOWY', 2.05)

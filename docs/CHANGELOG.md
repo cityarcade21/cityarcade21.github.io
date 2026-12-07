@@ -567,3 +567,4 @@
 - (0.265) 파리 생라자르역 대합실 바닥·플랫폼·노란 선 색 낮춤(낮에 하얗게 뜨던 것), extras.js 캐시 v=45
 - (0.266) Room1009 통화 상황 확률 절반(약 4%)
 - (0.267) 파리 생라자르역 대합실 밤 조명: 플랫폼 위 긴 흰 조명 줄 + 바닥 빛 웅덩이(시안 ② 사용자 선택, extras.js v=46)
+- K 의상 15: 란제리·바니 클래식·천사 날개 시안 1 (bikini.py TOP=bra·garter, bunny_acc.py BOWTEX·TAIL, 새 wings.py·tex_lace.py)
