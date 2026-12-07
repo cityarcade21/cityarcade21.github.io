@@ -12,7 +12,8 @@ canvas{position:absolute;left:0;top:0}
 <script src="../../lib/three.min.js"></script><script src="../../lib/GLTFLoader.js"></script><script src="../../casino/meshopt_decoder.js"></script>
 <script>
 // 가슴 부풀리기: 쉬는 자세에서 가슴 둘레 점을 바깥(주로 앞)으로 민다(amt cm). 빛 방향도 둥근 모양에 맞춰 바꾼다
-function bust(me,amt){if(!amt)return;const g=me.geometry,P=g.attributes.position,N=g.attributes.normal,SI=g.attributes.skinIndex,SW=g.attributes.skinWeight,sk=me.skeleton;
+// o: rx·ry 가슴 반지름(cm), cy 가슴 중심 높이(cm), fwd 앞쪽 치우침(0=공 모양 그대로 바깥, 클수록 앞으로)
+function bust(me,amt,o){if(!amt)return;o=Object.assign({rx:11,ry:10.5,cy:128,fwd:.35},o);const g=me.geometry,P=g.attributes.position,N=g.attributes.normal,SI=g.attributes.skinIndex,SW=g.attributes.skinWeight,sk=me.skeleton;
  me.parent.updateMatrixWorld(true);const M=sk.bones.map((b,i)=>new THREE.Matrix4().multiplyMatrices(b.matrixWorld,sk.boneInverses[i]).multiply(me.bindMatrix));
  const sc=P.normalized?1/32767:1,ws=1/255,out=new Float32Array(P.count*3),on=new Float32Array(P.count*3),v=new THREE.Vector3(),a=new THREE.Vector3(),t=new THREE.Vector3(),d=new THREE.Vector3(),
   n=new THREE.Vector3(),rad=new THREE.Vector3(),S=new THREE.Matrix4(),m3=new THREE.Matrix3(),nm=new THREE.Matrix3();
@@ -22,8 +23,8 @@ function bust(me,amt){if(!amt)return;const g=me.geometry,P=g.attributes.position
   const si=[SI.getX(i),SI.getY(i),SI.getZ(i),SI.getW(i)],sw=[SW.getX(i),SW.getY(i),SW.getZ(i),SW.getW(i)];
   for(let k=0;k<4;k++){const w=sw[k]*(SW.normalized?ws:1);if(!w)continue;const mm=M[si[k]];a.addScaledVector(t.copy(v).applyMatrix4(mm),w);for(let e=0;e<16;e++)S.elements[e]+=mm.elements[e]*w}
   if(a.z<2||Math.abs(a.x)>16)continue;
-  d.set(0,0,0);rad.set(0,0,0);let F=0;for(const sx of[-9,9]){const dx=(a.x-sx)/10.5,dy=(a.y-128)/10,r2=dx*dx+dy*dy;if(r2>=1)continue;const f=Math.pow(1-r2,2.2);
-   t.set(a.x-sx,a.y-128,a.z+2).normalize();rad.addScaledVector(t,f);t.x*=.35;t.z+=1.1;t.y+=.05;t.normalize();d.addScaledVector(t,f*amt);F=Math.max(F,f)}
+  d.set(0,0,0);rad.set(0,0,0);let F=0;for(const sx of[-9,9]){const dx=(a.x-sx)/o.rx,dy=(a.y-o.cy)/o.ry,r2=dx*dx+dy*dy;if(r2>=1)continue;const f=Math.sqrt(1-r2)*(1-r2*r2*r2);
+   t.set(a.x-sx,a.y-o.cy,a.z+4).normalize();rad.addScaledVector(t,f);t.x*=.6;t.z+=o.fwd;t.normalize();d.addScaledVector(t,f*amt);F=Math.max(F,f)}
   if(!F)continue;m3.setFromMatrix4(S);nm.copy(m3).invert().transpose();
   n.applyMatrix3(nm).normalize();const bw=Math.min(1,F*1.6)*Math.min(1,amt/6);n.lerp(rad.normalize(),bw*.6).normalize();n.applyMatrix3(m3.clone().transpose()).normalize();on[i*3]=n.x;on[i*3+1]=n.y;on[i*3+2]=n.z;
   m3.invert();d.applyMatrix3(m3);out[i*3]+=d.x;out[i*3+1]+=d.y;out[i*3+2]+=d.z}
