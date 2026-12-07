@@ -417,7 +417,7 @@ const animReady=Promise.all(['f','m'].map(sx=>loadGLB('models/anim_'+sx+'.glb').
 function figure(file,sex){const g=new THREE.Group();scene.add(g);g.legs=[{rotation:{x:0}},{rotation:{x:0}}];g.want='idle';g.speed=1;g.sex=sex;FIGS.push(g);
  g.play=(n,sp)=>{g.want=n;if(sp!==undefined)g.speed=sp;if(!g.mixer)return;const a=g.acts[n];if(g.cur!==a){if(g.cur)g.cur.fadeOut(.25);a.reset().fadeIn(.25).play();a.time=Math.random()*a.getClip().duration;g.cur=a}a.timeScale=g.speed};
  g.ready=animReady.then(()=>loadGLB('models/'+file+'.glb')).then(m=>{const o=m.scene;
-  if(file==='Female_Adult_07_dealer')try{o.updateMatrixWorld(true);dealerShape(o.getObjectByName('mesh_0'),{amt:4.2,rx:11.5,ry:10.5,fwd:.15,waist:.12,open:0,taut:.9})}catch(e){console.warn('dealerShape',e)}// 2026-12-07 user choice: jacket closed, taut #2 (docs/mockups/casino_holdem_dealer_taut.png)
+  if(file==='Female_Adult_07_dealer')try{o.updateMatrixWorld(true);dealerShape(o.getObjectByName('mesh_0'),{amt:4.2,rx:11.5,ry:10.5,fwd:.15,waist:.12,open:0,taut:.9,vneck:131})}catch(e){console.warn('dealerShape',e)}// 2026-12-07 user choice: jacket closed, taut #2 + white top lowered a little #1 (docs/mockups/casino_holdem_dealer_taut.png, _vneck.png)
   o.scale.setScalar(.01);
   o.traverse(n=>{if(n.isMesh){n.frustumCulled=false;if(n.material){n.material.metalness=0;n.material.roughness=1;n.material.color.setScalar(1.15);if(n.material.map)n.material.map.encoding=THREE.sRGBEncoding}}});
   g.add(o);g.mixer=new THREE.AnimationMixer(o);g.acts={};ANIM[sex].forEach(c=>g.acts[c.name]=g.mixer.clipAction(c));g.play(g.want)}).catch(e=>console.warn('model',file,e));
