@@ -72,7 +72,7 @@ if NI:
   print('smoothed',NI,'has n','n' in m2);m2['tex']='ltop_01.jpg'
 B=json.load(open(W+'/base.json'));body=[x for x in B['meshes'] if x['name']=='body'][0]
 BP=np.array(body['pos']).reshape(-1,3);BI=np.array(body['idx']).reshape(-1,3);cy=BP[BI].mean(1)[:,1]
-h=d['hide'];hid=[f for s,cn in zip(h[0::2],h[1::2]) for f in range(s,s+cn) if True]
+h=d['hide'];hid=[f for s,cn in zip(h[0::2],h[1::2]) for f in range(s,s+cn) if cy[f]>=float(os.environ.get('HY','-99'))]
 rl=[]
 for f in sorted(hid):
   if rl and rl[-2]+rl[-1]==f: rl[-1]+=1
