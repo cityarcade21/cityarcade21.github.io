@@ -4075,7 +4075,7 @@ function kayWalk(K,dt,sp){
 /* 가슴 출렁임(2026-12-06 사용자 승인 세기, Room1009와 같음: 용수철 170·감쇠 9, 1/240초 간격, 최대 벗어남 약 3cm). 모델의 breast_l·breast_r 뼈(티셔츠 점만 묶여 있음)를 움직인다.
    몸(root) 기준 자리에서 계산해 그냥 달리거나 차가 일정하게 달릴 때는 뒤로 쏠리지 않고, 걸음·몸 흔들림과 root의 가속(출발·급정거·차 흔들림)만 느낀다. 걷는 케이와 운전석 케이는 상태(K.J)가 따로다 */
 // acc·amax: root 가속을 느끼는 정도와 상한, walk: 걷는 케이의 출렁임 배율(걸음 박자가 용수철 박자(약 2Hz)와 겹쳐 매 걸음 최대치까지 튀어서 줄임)
-const JIG=window.__JIG={K:170,C:9,max:.0315,acc:.2,amax:6,walk:.6,g:.5};   // g: 전체 출렁임 크기(2026-12-07 사용자 요청으로 절반)const _jw=new THREE.Vector3(),_jv=new THREE.Vector3(),_ja=new THREE.Vector3(),_jp=new THREE.Vector3(),_jq=new THREE.Quaternion();
+const JIG=window.__JIG={K:170,C:9,max:.0315,acc:.2,amax:6,walk:.6,g:.5};const _jw=new THREE.Vector3(),_jv=new THREE.Vector3(),_ja=new THREE.Vector3(),_jp=new THREE.Vector3(),_jq=new THREE.Quaternion();   // JIG.g: 전체 출렁임 크기(2026-12-07 사용자 요청으로 절반)
 function kayJig(K,dt,gain){
   const B=K.B,R=K.root;if(!B.breast_l||!(dt>0)||!R.visible)return;dt=Math.min(.1,dt);
   const J=K.J||(K.J={s:{},w:new THREE.Vector3(),v:new THREE.Vector3(),g:new THREE.Vector3(),ok:false});
