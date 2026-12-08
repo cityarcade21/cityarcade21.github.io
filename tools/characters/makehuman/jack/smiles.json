@@ -38,5 +38,15 @@
   "eye-right-slit": 0.55,
   "eyebrows-left-up": 0.25,
   "eyebrows-right-up": 0.25
+ },
+ "b2": {
+  "mouth-corner-puller": 0.9,
+  "mouth-elevation": 0.35,
+  "eyebrows-left-up": 0.7,
+  "eyebrows-right-up": 0.7,
+  "eyebrows-left-extern-up": 0.3,
+  "eyebrows-right-extern-up": 0.3,
+  "eye-left-opened-up": 0.4,
+  "eye-right-opened-up": 0.4
  }
 }
