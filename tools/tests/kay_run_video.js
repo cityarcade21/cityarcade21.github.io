@@ -7,7 +7,7 @@ const out=path.resolve(process.argv[2]||'kayrun.mp4'),BASE=process.argv[3]||'htt
  const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--autoplay-policy=no-user-gesture-required']});
  const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,hasTouch:true,isMobile:true});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
  await p.route(/fonts\.|open-meteo|script\.google|googleusercontent/,r=>r.abort());
- await p.addInitScript(()=>{try{localStorage.setItem('ca-player',JSON.stringify({pid:'qa0',name:'ClaudeTest',sent:1}))}catch(e){}
+ await p.addInitScript(()=>{try{localStorage.setItem('ca-player',JSON.stringify({char:'kay',pid:'qa0',name:'ClaudeTest',sent:1}))}catch(e){}
   const SR=44100;window.__T0=null;
   window.AudioContext=window.webkitAudioContext=function(){const o=new OfflineAudioContext(2,SR*180,SR);window.__oac=o;
    Object.defineProperty(o,'currentTime',{get:()=>window.__T0==null?0:Math.max(0,(performance.now()-window.__T0)/1000)});

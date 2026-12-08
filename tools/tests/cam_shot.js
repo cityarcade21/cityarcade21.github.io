@@ -4,7 +4,7 @@ const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const [q,shots]=[process.argv[2],JSON.parse(process.argv[3])];
 const p=await b.newPage({viewport:{width:900,height:600}});const e=[];p.on('pageerror',x=>e.push(x.message));p.on('console',m=>{if(m.type()==='error')e.push(m.text())});
-await p.route(/fonts\.|open-meteo|script\.google|googleusercontent/,r=>r.abort());await p.addInitScript(()=>{try{localStorage.setItem('ca-player',JSON.stringify({pid:'qa0',name:'qa',sent:1}))}catch(e){}});
+await p.route(/fonts\.|open-meteo|script\.google|googleusercontent/,r=>r.abort());await p.addInitScript(()=>{try{localStorage.setItem('ca-player',JSON.stringify({char:'kay',pid:'qa0',name:'qa',sent:1}))}catch(e){}});
 await p.goto((process.argv[5]||'http://127.0.0.1:8765/')+q);await p.waitForTimeout(5000);
 await p.click('#tapStart').catch(()=>{});await p.waitForTimeout(800);await p.click('#start').catch(()=>{});await p.waitForTimeout(6000);
 const info=await p.evaluate(()=>({parks:(window.__parks||[]).map(o=>o.name+':'+o.trees+(o.big?'B':'')).join(' '),media:(window.__media||[]).length,exits:(window.__exits||[]).length}));

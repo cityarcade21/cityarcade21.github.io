@@ -82,7 +82,39 @@ def fields(P, N, trunk, head):   # 점마다 천 안쪽 정도(위, 아래). 몸
         body_ = np.where(okm & (y > 3.0) & (y < 6.0), np.minimum.reduce([yn - y, y - E('SBOT', 3.5), arm]), -9)
         strap = np.where((y > 4.5) & (y < 6.4) & (ax < 1.6), np.minimum(ax - X0, X1 - ax), -9)
         cup = np.maximum(body_, strap); hal = band = np.full(len(y), -9.0)
+    elif TOP == 'bra':   # 끈 달린 발코넷 브라(2026-12-07 K 의상 15 란제리): bandeau 식 컵(가운데 BTC만큼 깊게 파임) + 어깨 끈(BX0~BX1, 앞·뒤로 넘어감)
+        yt = E('BTB', 3.98) + (E('BTF', 4.62) - E('BTB', 3.98)) * zf - E('BTC', 0.12) * np.exp(-(ax / E('BTCW', 0.35)) ** 2) * zf
+        cup = np.where(trunk & (y > 3.0) & (y < 5.2), np.minimum(yt - y, y - E('BBOT', 3.56)), -9)
+        X0, X1 = E('BX0', 0.66), E('BX1', 0.74)
+        okm = np.where(y > 4.7, ax < 1.6, trunk)
+        strap = np.where(okm & (y > yt - 0.08) & (y < 6.5), np.minimum(ax - X0, X1 - ax), -9)
+        hal = strap; band = np.full(len(y), -9.0)
     s_top = np.maximum.reduce([cup, band, hal])
+    if TOP == 'garter':    # 가터벨트(K 의상 15): 허리 띠(GB0~GB1) + 앞·뒤 가는 끈(GXF·GXB 둘레, GSW 폭)이 스타킹 윗단 GEND까지
+        belt = np.where(trunk & (y > 1.0) & (y < 3.2), np.minimum(y - E('GB0', 1.85), E('GB1', 2.3) - y), -9)
+        GSW = E('GSW', 0.035); GEND = E('GEND', -1.45)
+        leg = trunk & (y < E('GB0', 1.85) + 0.05) & (y > GEND)
+        # 다리마다 중심 x(높이 따라)에서 앞 끈은 GXF만큼 바깥, 뒤 끈은 GXB만큼 바깥
+        xc = np.interp(y, [-2.0, -1.0, 0.0, 1.0, 2.0], E('XC', 0.0) + np.array([0.95, 0.95, 0.9, 0.85, 0.85]))
+        fr = np.where(leg & (z > E('GZF', 0.45)), GSW - np.abs(ax - (xc + E('GXF', -0.12))), -9)
+        bk = np.where(leg & (z < E('GZB', 0.0)), GSW - np.abs(ax - (xc + E('GXB', 0.1))), -9)
+        endc = np.minimum(y - GEND, 9)
+        s = np.maximum(belt, np.minimum(np.maximum(fr, bk), endc))
+        return s, np.full(len(y), -9.0), np.maximum(fr, bk)
+    if TOP == 'leotard':   # 바니걸 레오타드(2026-12-07 K 의상 14): 끈 없는 하트 윗선(bandeau 식) ~ 옆 LOWY까지 통 + 그 아래는 하이컷 삼각
+        yt = E('BTB', 4.0) + (E('BTF', 4.7) - E('BTB', 4.0)) * zf - E('BTC', 0.14) * np.exp(-(ax / 0.35) ** 2) * zf
+        LOWY = E('LOWY', 2.05)
+        tube = np.where(trunk & (y > 1.0) & (y < 5.3), np.minimum(yt - y, y - LOWY), -9)
+        pel = trunk & (y < LOWY + 0.4) & (y > -0.6); back = z < E('ZC', 0.1)
+        hw = E('HW0', 0.2) + (y - E('YC', 0.25)) * np.where(back, E('KB', 1.35), E('KF', 0.95))
+        tri = np.where(pel, np.minimum(LOWY + 0.3 - y, hw - ax), -9)
+        return np.maximum(tube, tri), np.full(len(y), -9.0), np.full(len(y), -9.0)
+    if TOP == 'shoes':     # 굽 낮은 구두(펌프스): 발등 앞쪽이 깊게 파인 윗선(뒤 SHB, 앞 SHF)
+        yt = E('SHB', -7.25) + (E('SHF', -7.75) - E('SHB', -7.25)) * np.clip((z - 0.3) / 1.2, 0, 1)
+        return np.where(trunk & (y < -6.5), yt - y, -9), np.full(len(y), -9.0), np.full(len(y), -9.0)
+    if TOP == 'tights':    # 스타킹: 다리 전체 + 골반(레오타드 아래) — 망사는 투명 그림(ALPHA=1)
+        st = np.where(trunk & (y < E('TTOP', 1.6)) & (y > E('TANK', -6.3)), np.minimum(E('TTOP', 1.6) - y, y - E('TANK', -6.3)), -9)
+        return st, np.full(len(y), -9.0), np.full(len(y), -9.0)
 
     # ---- 아래(팬티) ----
     pel = (trunk) & (y < 2.8) & (y > -0.6)
@@ -184,6 +216,7 @@ P2, N2, UV2, D2, tr2, hd2, F2 = subdivide(P, N, UV, B.D, trunk.astype(float), B.
 st2, sb2, _ = fields(P2, N2, tr2 > 0.5, hd2 > 0.5)
 parts = []
 for s, off, nm in ((st2, E('OFFT', 0.03), 'top'), (sb2, E('OFFB', 0.022), 'bottom')):
+    if (s > 0).sum() == 0: continue
     parts.append(build(s, off, nm, P2, N2, UV2, D2, F2))
 off_ = 0; pos, uv, W, Fs, sv = [], [], [], [], []
 for p_, u_, w_, f_, s_ in parts:
@@ -191,7 +224,8 @@ for p_, u_, w_, f_, s_ in parts:
 pos, uv, W, F, sv = map(np.concatenate, (pos, uv, W, Fs, sv))
 col = np.round(E('EDGEDK', 0.82) + (1 - E('EDGEDK', 0.82)) * np.clip(sv / E('EDGEW', 0.035), 0, 1), 3)   # 가장자리 박음질: 테두리 가까이 살짝 어둡게
 mat = {'double': True, 'rough': E('ROUGH', 0.55), 'col': col.tolist()}
-mesh = mesh_json(NAME, pos, uv, F, W, B.NB, NAME + '_01.jpg', mat, nsmooth=0)
+if os.environ.get('ALPHA') == '1': mat['alpha'] = True
+mesh = mesh_json(NAME, pos, uv, F, W, B.NB, NAME + os.environ.get('TEXSUF', '_01.jpg'), mat, nsmooth=0)
 s_all = np.maximum(s_top, s_bot)
 hid = np.nonzero((s_all[B.F] > E('HIDEIN', 0.02)).all(1))[0]
 out = {'shape': NAME, 'meshes': [mesh], 'hide': runs(hid.tolist()), 'noBase': ['slippers']}

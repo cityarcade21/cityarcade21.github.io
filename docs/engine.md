@@ -15,6 +15,7 @@
 - 연료 난이도 `DIFF`(easy 기본 | hard, localStorage `ca-diff`, 시험 `?diff=hard`): easy는 한 통 `fuel.easyRange`(없으면 range×2)·부스터 1.5배·바닥나면 시속 20km로 굴러감(카드 없음), hard는 range·부스터 2배·서고 견인/걷기 카드
 - 2026-12-04 사용자 승인 시안(docs/mockups/nature_requests.html) 적용: 바닥 섞기 `style.ground:'desert'`(모래 물결+흙·덤불 무작위 얼룩, `groundMix:{a,b,scale}`), 연료 카드(다음 주유소 거리 `fuel.units:'mi'`·`X.fuel.nextText()`, 휴게소 물 `fuel.water:{n,price}`, 떨어지면 견인 `fuel.tow`/걷기 기름통 `fuel.can`, 시험 `window.__fc`), 하늘 산 높이 배율 `hz.ex`·해 질 녘 봉우리 빛(엘 찰텐 terrain.js 하늘만)
 - 도시별 미션 `missions:{use:[...],add:{키:{base,tag,name,short,active,color,cargo,places,pick,done,pay,say}}}`. base:'ride'(손님 태우기)는 from·to:[[경도,위도,'이름']], rider:{shirt,pants,hair}, 대사 say(태울 때)·sayDone(끝낼 때), 미션 거리 배율 `style.jobDist`, 시험 `window.__mission`, 오로라 시험 `?aurora=1/0`
+- 기본 손님 미션 `passenger`(2026-12-07): base:'ride'+`tipBox:true`(고정 요금 + 만족도 팁 최대 50%, 부딪침 -0.25~0.35·급정거 -0.12·과속 120km/h 2초 -0.1, 차 위 얼굴 말풍선 #paxBub, 내릴 때 #paxBox), 손님 옷 `riders:[...]` 중 하나. 모든 도시·코스에서 나오고(2026-12-07 사용자 결정 "아무 손님이나 다 받음", 자기 ride 미션과 함께), city.js `missions.passenger:false`로만 끔. 시험 `window.__rideFail`(rideSnap이 길을 못 찾은 횟수). 시험 `window.__pax`
 
 ## 도시 훅: 교통 차량 (2026-12-04, 방콕 세션, Dev 세션 승인)
 

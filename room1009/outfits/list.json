@@ -603,5 +603,104 @@
    "offsh": "offsh_02.jpg",
    "offpt": "offpt_02.jpg"
   }
+ },
+ {
+  "id": "longtee_01",
+  "shape": "longtee",
+  "name": "목폴라 반팔 롱드레스(중회색)",
+  "tex": {
+   "longtee": "longtee_01.jpg"
+  }
+ },
+ {
+  "id": "longtee_02",
+  "shape": "longtee",
+  "name": "목폴라 반팔 롱드레스(연회색)",
+  "tex": {
+   "longtee": "longtee_02.jpg"
+  }
+ },
+ {
+  "id": "longtee_03",
+  "shape": "longtee",
+  "name": "목폴라 반팔 롱드레스(아이보리)",
+  "tex": {
+   "longtee": "longtee_03.jpg"
+  }
+ },
+ {
+  "id": "longtee_04",
+  "shape": "longtee",
+  "name": "목폴라 반팔 롱드레스(오트밀)",
+  "tex": {
+   "longtee": "longtee_04.jpg"
+  }
+ },
+ {
+  "id": "longtee_05",
+  "shape": "longtee",
+  "name": "목폴라 반팔 롱드레스(카멜)",
+  "tex": {
+   "longtee": "longtee_05.jpg"
+  }
+ },
+ {
+  "id": "longtee_06",
+  "shape": "longtee",
+  "name": "목폴라 반팔 롱드레스(초콜릿)",
+  "tex": {
+   "longtee": "longtee_06.jpg"
+  }
+ },
+ {
+  "id": "longtee_07",
+  "shape": "longtee",
+  "name": "목폴라 반팔 롱드레스(올리브 카키)",
+  "tex": {
+   "longtee": "longtee_07.jpg"
+  }
+ },
+ {
+  "id": "longtee_08",
+  "shape": "longtee",
+  "name": "목폴라 반팔 롱드레스(세이지)",
+  "tex": {
+   "longtee": "longtee_08.jpg"
+  }
+ },
+ {
+  "id": "longtee_09",
+  "shape": "longtee",
+  "name": "목폴라 반팔 롱드레스(더스티 블루)",
+  "tex": {
+   "longtee": "longtee_09.jpg"
+  }
+ },
+ {
+  "id": "bunny_01",
+  "shape": "bunny",
+  "name": "바니걸(블랙)",
+  "tex": {
+   "bunny": "bunny_01.jpg",
+   "ears": "bunny_01.jpg"
+  }
+ },
+ {
+  "id": "bunny_02",
+  "shape": "bunny",
+  "name": "바니걸(화이트)",
+  "tex": {
+   "bunny": "bunny_02.jpg",
+   "ears": "bunny_02.jpg"
+  }
+ },
+ {
+  "id": "kal_01",
+  "shape": "kal",
+  "name": "승무원 유니폼(청자·아이보리)",
+  "tex": {
+   "jacket": "kal_jacket_01.jpg",
+   "skirt": "kal_skirt_01.jpg"
+  }
  }
 ]
