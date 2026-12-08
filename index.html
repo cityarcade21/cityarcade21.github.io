@@ -4134,7 +4134,7 @@ const KR=window.__KR={A:.2,bias:.16,add:8,tw:0,lean:.24,len:3.04,el:62,sw:.5,kb:
 const KW=window.__KW={A:.36,add:5,bob:.65,len:1.5,sp:2};   // 2026-12-06 사용자 선택 2번(자세 고침 + 시속 약 7km). 예전 값: A .42, add 0, bob 1, len 1.35, sp 1.6
 //   // 걷기 값: 허벅지 흔들기·다리 모으기 더하기(도)·골반 오르내림 배율(1 그대로)·한 주기 길이(m)·걷는 속도(m/s)
 // 서 있을 때 팔 값(r 옆으로 들기·f 앞뒤·e 팔꿈치·t 비틀기, cl 쇄골 내림, 도). 잭은 사진용 확정 자세(tools/characters/makehuman/jack/README.md: 쇄골 7도 내림, raise -21·fwd -3·twist 0·elbow 8). 케이 값(비틀기 25)을 그대로 쓰면 잭 셔츠 어깨가 뾰족하게 솟았음(2026-12-08 사용자 "어깨가 이상함")
-const KA=window.__KA={kay:{l:{r:-29,f:6,e:14,t:25},r:{r:-30,f:5,e:12,t:22},cl:0},jack:{l:{r:-21,f:-3,e:8,t:0},r:{r:-21,f:-3,e:8,t:0},cl:-7}};
+const KA=window.__KA={kay:{l:{r:-29,f:6,e:14,t:25},r:{r:-30,f:5,e:12,t:22},cl:0},jack:{l:{r:-21,f:-3,e:8,t:0},r:{r:-21,f:-3,e:8,t:0},cl:-7,fz:-18}};   // fz: 아래팔을 안쪽으로 접는 각도(2026-12-08 사용자 선택 2번 "팔꿈치 안 벌어지게 일자로", 시안 docs/mockups/jack_elbow_cands.jpg)
 function kayWalk(K,dt,sp){
   if(window.__kf){const f=window.__kf;sp=f.sp;dt=0;K.mv=clamp(sp/1.2,0,1);K.run=clamp((sp-KW.sp-.6)/3,0,1);K.ph=f.ph}   // 시험용: 자세를 멈춰 찍기(tools/tests/kay_run_sheet.js)
   const B=K.B,q=_kq;K.mv+=(clamp(sp/1.2,0,1)-K.mv)*Math.min(1,dt*9);K.run+=(clamp((sp-KW.sp-.6)/3,0,1)-K.run)*Math.min(1,dt*7);
