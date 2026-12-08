@@ -4451,7 +4451,7 @@ const LINES={
   vr_horse:["Kay: Horses. Slow down, Kay.", "Kay: Open range. Eyes open."],
   vr_rocks:["Kay: Look at those rocks.", "Kay: They look like giant mittens."]};
 /* 잭 대사(2026-12-08 사용자 승인, docs/JACK_LINES.md, 목소리 Kokoro am_onyx → sfx/jack/<상황>_<번호>.mp3). 잭을 고르면 LINES를 이것으로 바꾼다.
-   잭 대사가 없는 상황(도시 전용 city_*·pg_*·vr_* 등)은 LINES에서 빠져 잭은 그 상황에 말하지 않는다. 도시 대사는 "잭 도시 대사" 세션이 쓰는 중 */
+   도시 전용 city_*·pg_*·vr_*도 잭 대사가 있다(2026-12-08 "잭 도시 대사" 세션, 사용자 승인). 잭 대사가 없는 상황은 LINES에서 빠져 잭은 그 상황에 말하지 않는다 */
 const JLINES={
   welcome:["Jack: New city. I already checked the map.", "Jack: Make the money, then move on. Simple.", "Jack: Okay. Let's see the shortcuts here.", "Jack: Tank's full. Wallet isn't. Yet.", "Jack: One city at a time.", "Jack: Same car. Different traffic.", "Jack: Nobody waiting for me here. Good.", "Jack: Rule one: know where you're going.", "Jack: Easy, old girl. We've done this before.", "Jack: Engine's warm. Let's work."],
   cargo:["Jack: Fragile, huh. Noted.", "Jack: Stay put back there.", "Jack: I know a faster way.", "Jack: Don't tell me what's inside. Better that way.", "Jack: Box is in. Doors locked. Go.", "Jack: Heavy. That means good money.", "Jack: Strapped in. Let's not test it.", "Jack: Shortest route. Fewest lights.", "Jack: Delivered on time. Always.", "Jack: Hold tight. I'm taking the alley."],
@@ -4471,7 +4471,25 @@ const JLINES={
   dodge:["Jack: Sorry! My bad!", "Jack: Look both ways!", "Jack: Close one.", "Jack: Missed you. On purpose.", "Jack: That's a sidewalk. Got it.", "Jack: Sorry. Late for work.", "Jack: Nobody's hurt. Good.", "Jack: Careful out there.", "Jack: Whoa. Easy.", "Jack: Okay. Slowing down."],
   fight:["Jack: Not my business.", "Jack: Keep driving.", "Jack: Nope.", "Jack: Someone call somebody.", "Jack: Bad night for them.", "Jack: Eyes on the road.", "Jack: Glad I'm in the car.", "Jack: Not stopping.", "Jack: Over a parking spot, probably.", "Jack: Big city things."],
   siren:["Jack: Pull over. Let them through.", "Jack: Somebody's bad day.", "Jack: Go, go.", "Jack: Making room.", "Jack: Hope everyone's okay.", "Jack: They have the right of way.", "Jack: Fast and loud. Respect.", "Jack: Clear the lane.", "Jack: Hope it's nothing big.", "Jack: Good luck."],
-  cruise:["Jack: Nice and easy.", "Jack: Could drive like this all day.", "Jack: Good road.", "Jack: This is the part I like.", "Jack: Window down. Mind off.", "Jack: No plan. For once.", "Jack: Just driving.", "Jack: Quiet engine. Quiet head.", "Jack: Where to next?", "Jack: Not a bad life."]};
+  cruise:["Jack: Nice and easy.", "Jack: Could drive like this all day.", "Jack: Good road.", "Jack: This is the part I like.", "Jack: Window down. Mind off.", "Jack: No plan. For once.", "Jack: Just driving.", "Jack: Quiet engine. Quiet head.", "Jack: Where to next?", "Jack: Not a bad life."],
+  city_manhattan:["Jack: Grid city. Easy to plan.", "Jack: Manhattan. I know a few shortcuts.", "Jack: Avenues run north. Don't overthink it.", "Jack: Yellow cabs. Not my lane.", "Jack: Times Square is a trap. Avoid it."],
+  city_paris:["Jack: Paris. Roundabouts first.", "Jack: Narrow streets. Slow hands.", "Jack: The Arc has twelve exits. Pick one.", "Jack: Croissants after the job.", "Jack: Nice city. Bad parking."],
+  city_seoul:["Jack: Seoul. Everything's lit up.", "Jack: Gangnam. Stay in your lane.", "Jack: Good roads. Bad timing, probably.", "Jack: So many signs. I'll read later.", "Jack: Busy city. Needs a plan."],
+  city_patagonia:["Jack: Patagonia. No map needed.", "Jack: Fitz Roy. Not bad.", "Jack: One road. Easy plan.", "Jack: Far from everything. Good.", "Jack: Wind and gravel. Fine."],
+  city_valley:["Jack: Red rock. Open road.", "Jack: No buildings. Good.", "Jack: Long road. Short plan.", "Jack: Desert. Plan for water.", "Jack: Nobody here. Perfect."],
+  pg_wind:["Jack: Wind. Both hands.", "Jack: Steady. It'll pass.", "Jack: Patagonia's greeting. Rude.", "Jack: The wind wants the wheel. No.", "Jack: Stay on the road."],
+  pg_gravel:["Jack: Gravel. Slow and steady.", "Jack: Ripio. Easy on the throttle.", "Jack: Rattle. Expected.", "Jack: Tires will survive. Probably.", "Jack: Dust. Windows up."],
+  pg_guanaco:["Jack: Guanaco. Wait for it.", "Jack: Wild one. Let it pass.", "Jack: After you.", "Jack: Sorry, friend.", "Jack: That was close."],
+  pg_fuel:["Jack: Fuel light. Should've planned.", "Jack: Low on gas. Noted.", "Jack: Empty. My mistake.", "Jack: Full tank. Good.", "Jack: Okay. Back to work."],
+  pg_ride:["Jack: Hop in. Long hike?", "Jack: Fitz Roy's clear today. Lucky.", "Jack: Seatbelt. The road's rough.", "Jack: Nice boots. Muddy.", "Jack: Where to? I know a shortcut."],
+  pg_drop:["Jack: Here you go.", "Jack: Dry your socks.", "Jack: Enjoy the beer.", "Jack: Safe trip.", "Jack: Careful out there."],
+  pg_stars:["Jack: Look at that sky.", "Jack: Southern Cross. There.", "Jack: No city lights. Nice.", "Jack: One minute. Then back to work.", "Jack: Quiet. Clear. Good night."],
+  vr_fuel:["Jack: Fuel's low. Nothing out here.", "Jack: Next gas? Far.", "Jack: Empty. In the desert. Bad plan.", "Jack: Full tank. Ready.", "Jack: Water, gas. All set."],
+  vr_gravel:["Jack: Sand. Slow down.", "Jack: Dust. Windows up.", "Jack: Easy on the dirt."],
+  vr_truck:["Jack: Big rig. Stay right.", "Jack: Whole car shook.", "Jack: Just me and that truck."],
+  vr_weed:["Jack: Tumbleweed. Really.", "Jack: Just a weed. Relax."],
+  vr_horse:["Jack: Horses. Slow down.", "Jack: Open range. Eyes up."],
+  vr_rocks:["Jack: Look at those rocks.", "Jack: Like giant mittens. Fine, I see it."]};
 const KLINES=Object.assign({},LINES);
 function heroLines(){const J=heroChar()==='jack';if(heroLines.ch===(J?'jack':'kay'))return;heroLines.ch=J?'jack':'kay';
   for(const k of Object.keys(LINES))delete LINES[k];Object.assign(LINES,J?JLINES:KLINES);

@@ -223,3 +223,108 @@
 8. Quiet engine. Quiet head. (조용한 엔진. 조용한 머리)
 9. Where to next? (다음엔 어디로?)
 10. Not a bad life. (나쁘지 않은 인생이야)
+
+# 잭 도시 전용 대사 (2026-12-08 사용자 승인, 77줄)
+
+케이의 도시 대사와 같은 키·상황이다. 엔진 LINES의 `city_*`, `pg_*`, `vr_*`에 `Jack:` 대사로 넣는다(PO2가 연결). 도시 전용 키가 없는 도시(비크·로포텐·방콕·카트만두·잠실)는 만들지 않았다. 케이의 "Kay" 호명은 뺐다.
+
+## 도시 도착 city_* (25)
+맨해튼 (city_manhattan)
+1. Grid city. Easy to plan.
+2. Manhattan. I know a few shortcuts.
+3. Avenues run north. Don't overthink it.
+4. Yellow cabs. Not my lane.
+5. Times Square is a trap. Avoid it.
+파리 (city_paris)
+6. Paris. Roundabouts first.
+7. Narrow streets. Slow hands.
+8. The Arc has twelve exits. Pick one.
+9. Croissants after the job.
+10. Nice city. Bad parking.
+서울 (city_seoul)
+11. Seoul. Everything's lit up.
+12. Gangnam. Stay in your lane.
+13. Good roads. Bad timing, probably.
+14. So many signs. I'll read later.
+15. Busy city. Needs a plan.
+엘 찰텐 (city_patagonia)
+16. Patagonia. No map needed.
+17. Fitz Roy. Not bad.
+18. One road. Easy plan.
+19. Far from everything. Good.
+20. Wind and gravel. Fine.
+모뉴먼트 밸리 (city_valley)
+21. Red rock. Open road.
+22. No buildings. Good.
+23. Long road. Short plan.
+24. Desert. Plan for water.
+25. Nobody here. Perfect.
+
+## 엘 찰텐 상황 pg_* (35)
+바람 (pg_wind)
+26. Wind. Both hands.
+27. Steady. It'll pass.
+28. Patagonia's greeting. Rude.
+29. The wind wants the wheel. No.
+30. Stay on the road.
+자갈길 (pg_gravel)
+31. Gravel. Slow and steady.
+32. Ripio. Easy on the throttle.
+33. Rattle. Expected.
+34. Tires will survive. Probably.
+35. Dust. Windows up.
+과나코 (pg_guanaco: 1~3 길 건널 때, 4~5 부딪쳤을 때)
+36. Guanaco. Wait for it.
+37. Wild one. Let it pass.
+38. After you.
+39. Sorry, friend.
+40. That was close.
+연료 (pg_fuel: 1~2 부족, 3 바닥, 4~5 가득)
+41. Fuel light. Should've planned.
+42. Low on gas. Noted.
+43. Empty. My mistake.
+44. Full tank. Good.
+45. Okay. Back to work.
+손님 탈 때 (pg_ride)
+46. Hop in. Long hike?
+47. Fitz Roy's clear today. Lucky.
+48. Seatbelt. The road's rough.
+49. Nice boots. Muddy.
+50. Where to? I know a shortcut.
+손님 내릴 때 (pg_drop)
+51. Here you go.
+52. Dry your socks.
+53. Enjoy the beer.
+54. Safe trip.
+55. Careful out there.
+별밤 (pg_stars)
+56. Look at that sky.
+57. Southern Cross. There.
+58. No city lights. Nice.
+59. One minute. Then back to work.
+60. Quiet. Clear. Good night.
+
+## 모뉴먼트 밸리 상황 vr_* (17)
+연료 (vr_fuel: 1~2 부족, 3 바닥, 4~5 가득)
+61. Fuel's low. Nothing out here.
+62. Next gas? Far.
+63. Empty. In the desert. Bad plan.
+64. Full tank. Ready.
+65. Water, gas. All set.
+모래·흙길 (vr_gravel)
+66. Sand. Slow down.
+67. Dust. Windows up.
+68. Easy on the dirt.
+맞은편 트럭 (vr_truck)
+69. Big rig. Stay right.
+70. Whole car shook.
+71. Just me and that truck.
+회전초 (vr_weed)
+72. Tumbleweed. Really.
+73. Just a weed. Relax.
+밤 길가 말 (vr_horse)
+74. Horses. Slow down.
+75. Open range. Eyes up.
+바위산 (vr_rocks)
+76. Look at those rocks.
+77. Like giant mittens. Fine, I see it.

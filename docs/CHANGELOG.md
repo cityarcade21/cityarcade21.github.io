@@ -572,3 +572,4 @@
 - (0.269) 잭(남자 캐릭터) 확정(2026-12-07~08): MakeHuman, 이탈리아인 180cm·90kg·근육 적게, 짧은 검은 머리, 어깨 보통, 안경 없음, 흰 셔츠·검은 슬랙스, 기본 자세(팔 간격 8cm·아래팔 일자)와 은은한 미소. tools/characters/makehuman/jack/ (게임에는 안 넣음)
 - 캐릭터 고르기(케이·잭) → 플레이어 정보(Player info) 순서, 처음 한 번만. 지도 고르기 창에 캐릭터·이름 줄과 Change 버튼. 통계 players·sessions에 char 열(Code.gs 다시 배포 필요). 잭 3D 모습은 시안 jack_look 고르는 중(2026-12-07 PO2)
 - 잭 게임 연결(2026-12-08 PO2): 고른 캐릭터가 잭이면 운전석·걷는 인물을 chars/jack(확정 모델 복사)으로, 고른 뒤 바꿔 끼움. 잭 대사 JLINES 182줄·목소리 sfx/jack(am_onyx, tools/voice/jack_lines.py), 도시 전용 상황은 잭이 말 안 함. 캐릭터 카드 잭 그림을 확정 모습으로. 시험 도구 ca-player에 char:'kay'. 시험 주소 ?char=jack
+- 잭 도시 전용 대사 77줄(city_*·pg_*·vr_*, "잭 도시 대사" 세션 승인)을 JLINES에 넣고 목소리 sfx/jack 77개 추가(모두 259개) (PO2)
