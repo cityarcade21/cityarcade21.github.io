@@ -1,0 +1,39 @@
+# 잭 (남자 캐릭터, 2026-12-07~08 확정, 게임에는 넣지 않음)
+
+케이(`../README.md`)와 같은 MakeHuman 스크립트로 만든 남자 캐릭터입니다.
+
+## 정한 모습 (사용자 요청 2026-12-07)
+
+- 이탈리아인(2026-12-07 2차, 처음엔 미국·한국 혼혈): `caucasian-male-young` 1.0, 콧대 조금 높고 길게(`nose-hump-incr` 0.25, `nose-scale-vert-incr` 0.15), 피부는 백인 남성 피부에 올리브빛
+- 키 180cm(맨발, `make_jack.sh`가 크기를 자동 계산), 체중 90kg: 체중 평균→최대 55%, 근육은 2차에서 줄임(평균→최대 50%→15%)
+- 어깨: 2026-12-07 사용자 선택 "2 보통"(어깨 거리 1.0·어깨 근육 1.0·등 0.6·V자 0.6·위팔 0.3·상체 폭 0.1 decr, jack.json에 넣음)
+- 검은 짧은 머리(`short02`를 검게 칠함, 2026-12-07 후보 4개 중 사용자 확정), 갈색 눈(`brown_eye`), 진한 눈썹
+- 안경: 2026-12-07 사용자 요청으로 뺌. 뿔테 안경 스크립트(`glasses.py`)는 남겨 두었고 `GLASSES=1`이면 다시 씌운다
+- 머리 후보(`HAIR=`): short02(기본, 짧은 머리), short04(옆으로 넘긴 머리), h2445(커뮤니티 "Hair 05", culturalibre, CC0, 웨이브), h2809(커뮤니티 "Short Messy Hair", Cortu, CC0). 커뮤니티 머리는 `sys/comm/h<번호>/`에 받아 둔다(받는 법은 ../README.md 1번). "male short hair"(220)와 "mhair02"(2892)는 파일 머리글이 AGPL3라 쓰지 않음
+- 흰 와이셔츠 + 검은 슬랙스: 기본 `male_casualsuit01`(셔츠+청바지)을 다시 칠함(`tex_jack.py`), 검은 구두 `shoes04`
+
+## 만들기
+
+- `bash make_jack.sh <재료폴더> <출력폴더>`(15초쯤). 재료 받는 곳은 `../README.md` 1번. 결과: 고해상도 `jack.json`(뼈대 53개, 표정 34개, 이·혀, 안경)과 가벼운 `game/jack_game.json`(삼각형 10,606개, 표정 없음)
+- 저장소에는 가벼운 모델 `game/`만 둔다(그림 포함 약 1.1MB). 고해상도는 스크립트로 다시 만든다
+- 사진: `MHDIR=<출력> MODEL=jack.json python3 ../gallery/run.py <shots.json> <접두어>`
+
+## 결과
+
+- `preview/jack_v1.jpg`: 1차 시안(혼혈, 근육 적당)
+- 기본 서 있는 자세(2026-12-07 사용자 선택, 여러 번 다듬음): 다리 5.5도 모음, 쇄골 7도 내림, 위팔 raise -21·twist 0·fwd -3(어깨로만 몸에서 뗌. 사용자 기준 -18=10cm, -33=붙음으로 보고 8cm), 아래팔은 장면 post 끝에서 손목이 팔꿈치 바로 아래로 오도록 직접 돌려 위아래 일자로 세움(위팔을 105도 돌려 팔꿈치를 안으로 접는 방법은 셔츠 위팔이 크게 부풀어 버림), 손 mid(조금 오므림). 6컷 설정 `stand_shots.json`, 결과 `preview/jack_v8.jpg`(10cm jack_v6.jpg, 5cm jack_v7.jpg), 전후 `preview/jack_forearm.jpg`·`preview/jack_gap.jpg`
+- 기본 미소: `smiles.json`의 s1 "은은한 미소"(2026-12-08 사용자 선택). `stand_shots.json`의 웃는 컷에 넣음, 결과 `preview/jack_v9.jpg`
+- `preview/jack_smile.jpg`: 따뜻한 미소 후보 4개(표정 값 `smiles.json` s1~s4: 은은한·따뜻한·살짝 이 보이는·활짝 눈웃음). 장면의 P.face에 그 객체를 넣어 찍는다
+- `preview/jack_arms.jpg`: 팔 떼기 후보(팔꿈치는 굽히지 않고 어깨만 써서: twist 0·elbow 8·fwd -3, raise 0 지금 -33(twist -15) / 1 -18 / 2 -11 / 3 -4). 팔꿈치 높이에서 팔 안쪽 면과 셔츠 옆선 사이를 4·7·10cm로 계산함(셔츠 옆선 몸 중심에서 16.9cm, 소매 반지름 약 4cm로 어림. 팔꿈치 x = 몸 중심 + 0.185 + 0.0045×(raise+33)m)
+- `preview/jack_pose.jpg`: 서 있는 자세 후보(다리 모으기 0·4·7·10도, 팔꿈치 39(그대로)·25·15·6, 손 relax·c1·c2·c3 조금씩 더 오므림). 장면 설정 `pose_shots.json`(다리는 장면의 post에서 허벅지를 안으로 돌리고 발은 되돌림, 손 모양은 pre에서 HANDS에 더함). 찍기: `MHDIR=<출력> MODEL=jack.json python3 ../gallery/run.py pose_shots.json <접두어>`
+- `preview/jack_shoulder.jpg`: 어깨 줄이기 후보(0 지금 / 1 조금: 어깨 거리 0.7·어깨 근육 0.6·등 0.4·V자 0.3·위팔 0.15 / 2 보통: 1.0·1.0·0.6·0.6·0.3·상체 폭 0.1 / 3 많이: 1.0·1.0·0.8·1.0·0.45·상체 폭 0.25, 모두 decr 목표). 고른 뒤 jack.json에 넣는다. 다른 설정으로 만들기: `CFG=<설정.json> bash make_jack.sh ...`
+- `preview/jack_hair.jpg`: 머리 후보 4개(안경 뺀 뒤), `preview/jack_kay.jpg`: 최신 케이(Room1009 고해상도 몸 + tee_01 옷, `kay_latest.py`로 합침)와 키 비교
+- `preview/jack_v3.jpg`: 3차 확정본(이탈리아인, 근육 적게, 안경 없음, 짧은 머리, 어깨 보통). 가벼운 모델 삼각형 9,852개
+- `preview/jack_v2.jpg`: 2차 시안(이탈리아인, 근육 줄임). 같은 순서: 정면, 3/4, 옆, 뒤, 얼굴 정면, 얼굴 3/4 미소
+
+## 알려진 한계
+
+- 셔츠 그림이 원래 청바지 세트라 셔츠가 바지 밖으로 나와 있고 조금 헐렁하다(넣어 입은 모습 아님)
+- 머리카락 가장자리(이마 위)에 두피가 밝게 비친다
+- 정면 사진의 허벅지 검은 무늬는 손 그림자다(팔을 벌리면 사라짐)
+- 가벼운 모델은 안경테가 조금 각지고, 셔츠 깃 옆에 살이 살짝 비친다

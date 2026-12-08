@@ -1,0 +1,33 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>음료바 자리 후보</title>
+<style>html,body{margin:0;background:#140a10;color:#f3e6d8;font-family:system-ui,sans-serif}#w{width:390px;height:844px;margin:0 auto;position:relative}
+h1{margin:0;padding:14px 0 2px;text-align:center;font-size:17px;color:#ffd24a}.s{text-align:center;font-size:11.5px;opacity:.75;margin:0 0 6px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 8px}.c{background:#1f0f1a;border-radius:10px;padding:6px 4px 8px;text-align:center}
+.c b{display:inline-block;width:22px;height:22px;line-height:22px;border-radius:50%;background:#ffd24a;color:#3a2200;margin-right:4px;font-size:13px}
+.t{font-size:13px;font-weight:700}.n{font-size:10.5px;opacity:.75;margin-top:3px;line-height:1.35;padding:0 4px}
+.lg{display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:center;font-size:10.5px;opacity:.8;padding:8px 10px 0}.lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:3px;vertical-align:-1px}</style></head><body>
+<div id="w"><h1>음료바 새 자리 후보</h1><p class="s">위에서 본 로비 · 위쪽이 뒷벽(VIP 문) · Kay는 아래에서 시작</p><div class="g" id="g"></div>
+<div class="lg"><span><i style="background:#29d6ff"></i>음료바</span><span><i style="background:#ffd24a"></i>VIP 문</span><span><i style="background:#3a6"></i>게임 테이블</span><span><i style="background:#6a4a8a"></i>슬롯머신</span></div></div>
+<script>
+const S=8,PX=x=>(x+10)*S+6,PZ=z=>(z+20)*S+6;// 20m x 27m
+const C=[
+ {t:'왼쪽 벽 앞',n:'입구 쪽 왼편. 들어오자마자 보임. 슬롯 2대 뺌',side:-1,zc:1.4},
+ {t:'오른쪽 벽 앞',n:'입구 쪽 오른편. 들어오자마자 보임. 슬롯 2대 뺌',side:1,zc:1.4},
+ {t:'왼쪽 벽 가운데',n:'블랙잭 왼편, 바카라 가는 길. 슬롯 2대 뺌',side:-1,zc:-4.7},
+ {t:'오른쪽 벽 가운데',n:'블랙잭 오른편, 홀덤 가는 길. 슬롯 2대 뺌',side:1,zc:-4.7}];
+const slotsZ=[...Array(7)].map((_,i)=>3-i*3.1);
+C.forEach((c,k)=>{const L=5.6,z0=c.zc-L/2,z1=c.zc+L/2;let s=`<svg width="172" height="230" viewBox="0 0 172 230">`;
+ s+=`<rect x="6" y="6" width="160" height="216" fill="#5a1430" stroke="#2a1838" stroke-width="3"/>`;
+ s+=`<rect x="${PX(-1.3)}" y="2" width="${2.6*S}" height="7" fill="#ffd24a"/><text x="86" y="20" fill="#ffd24a" font-size="8" text-anchor="middle" font-weight="700">VIP</text>`;
+ for(const sd of[-1,1])slotsZ.forEach(z=>{const off=sd===c.side&&z>z0-.8&&z<z1+.8;if(off)return;s+=`<rect x="${PX(sd*9.3)-5}" y="${PZ(z)-5}" width="10" height="10" rx="2" fill="${off?'#555':'#6a4a8a'}" ${off?'stroke="#f55" stroke-width="1.2"':''}/>`;if(off)s+=`<path d="M${PX(sd*9.3)-5} ${PZ(z)-5}l10 10M${PX(sd*9.3)+5} ${PZ(z)-5}l-10 10" stroke="#f55" stroke-width="1.2"/>`});
+ for(const [x,z] of[[0,-6],[-5,-15],[5,-15]])s+=`<path d="M${PX(x)-20} ${PZ(z)}a20 20 0 0 0 40 0z" fill="#3a6"/><circle cx="${PX(x)}" cy="${PZ(z)-4}" r="3" fill="#fff8"/>`;
+ s+=`<text x="${PX(0)}" y="${PZ(-6)+11}" fill="#cfe" font-size="7" text-anchor="middle">BLACKJACK</text><text x="${PX(-5)}" y="${PZ(-15)+11}" fill="#cfe" font-size="7" text-anchor="middle">BACCARAT</text><text x="${PX(5)}" y="${PZ(-15)+11}" fill="#cfe" font-size="7" text-anchor="middle">HOLD'EM</text>`;
+ for(const x of[-4.5,4.5])for(const z of[-1,-11])s+=`<circle cx="${PX(x)}" cy="${PZ(z)}" r="2.6" fill="#c79a3a"/>`;
+ // bar along the side wall: back shelf at wall, counter, 3 stools
+ const wx=c.side*9.75,cx=c.side*8.4,sx=c.side*7.4;
+ s+=`<rect x="${Math.min(PX(wx),PX(wx)-c.side*0)-2}" y="${PZ(z0)}" width="4" height="${L*S}" fill="#a070ff"/>`;
+ s+=`<rect x="${PX(cx)-4}" y="${PZ(z0)}" width="8" height="${L*S}" rx="2" fill="#29d6ff"/>`;
+ for(const d of[-1.2,0,1.2])s+=`<circle cx="${PX(sx)}" cy="${PZ(c.zc+d)}" r="3.2" fill="#d0102a" stroke="#ffd24a" stroke-width=".8"/>`;
+ s+=`<text x="${PX(c.side*6.2)}" y="${PZ(c.zc)+3}" fill="#29d6ff" font-size="8" font-weight="700" text-anchor="middle" transform="rotate(${-c.side*90} ${PX(c.side*6.2)} ${PZ(c.zc)})">BAR</text>`;
+ s+=`<circle cx="${PX(0)}" cy="${PZ(1.5)}" r="4" fill="#ff3d8b"/><text x="${PX(0)}" y="${PZ(1.5)+13}" fill="#ff9cc4" font-size="7.5" text-anchor="middle">Kay</text>`;
+ s+=`</svg>`;g.insertAdjacentHTML('beforeend',`<div class="c">${s}<div class="t"><b>${k+1}</b>${c.t}</div><div class="n">${c.n}</div></div>`)});
+</script></body></html>

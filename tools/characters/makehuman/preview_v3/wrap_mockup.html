@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>케이 손 붕대 시안</title>
+<style>
+:root{--bg:#f4f3ef;--fg:#1d1c22;--muted:#6b6875;--card:#fff;--line:#dedbe4;--acc:#d6334b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15141b;--fg:#ecebf2;--muted:#a19eae;--card:#201f28;--line:#34323f}}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+header{padding:20px 16px 8px;max-width:1280px;margin:auto}h1{font-size:20px;margin:0 0 6px}p{margin:4px 0;color:var(--muted)}
+.grid{display:flex;flex-wrap:wrap;gap:24px;justify-content:center;padding:12px 16px 40px;max-width:1280px;margin:auto}
+.col{width:390px;max-width:100%}
+.phone{width:390px;max-width:100%;aspect-ratio:390/844;border-radius:28px;overflow:hidden;background:#000;box-shadow:0 8px 28px rgba(0,0,0,.25)}
+.phone svg{width:100%;height:100%;display:block}
+.cap{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:12px}.cap b{font-size:16px}.cap ul{margin:6px 0 0;padding-left:18px}
+.tag{display:inline-block;font-size:12px;background:var(--acc);color:#fff;border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+</style></head><body>
+<header><h1>케이 손 붕대 시안 (휴대폰 세로 390×844)</h1>
+<p>배치는 고르신 B(¾ 샷, 어두운 체육관, 지금 복장)입니다. 위는 릴스 화면에서 보이는 크기, 아래 동그라미는 주먹 확대입니다.</p>
+<p>실제로는 손 피부 그림에 붕대 무늬를 칠하고 아주 살짝(1~2mm) 두께를 더하는 방식으로 만듭니다.</p></header>
+<div class="grid" id="g"></div>
+<script>
+const V=[
+ {id:'A',name:'빨간 붕대, 손목~손가락 뿌리',tag:'추천',c:'#c8343e',d:'#8e1f27',full:true,notes:['어두운 배경과 흰 티 사이에서 주먹이 가장 잘 보임','시안 B에서 처음 보여 드린 색','손목부터 손등·손가락 뿌리 마디까지, 엄지 뿌리 한 바퀴']},
+ {id:'B',name:'검정 붕대, 손목~손가락 뿌리',tag:'',c:'#2a2a30',d:'#111114',full:true,notes:['진지하고 묵직한 느낌','어두운 배경에 묻혀 펀치 궤적이 덜 보임']},
+ {id:'C',name:'흰 붕대, 손목~손가락 뿌리',tag:'',c:'#f2f0ea',d:'#c9c5bb',full:true,notes:['정통 복싱 느낌, 흰 티와 어울림','빛을 받으면 피부와 구분이 약간 덜함']},
+ {id:'D',name:'빨간 붕대, 손목만',tag:'',c:'#c8343e',d:'#8e1f27',full:false,notes:['손목에 두세 바퀴만, 주먹 모양은 그대로 보임','가볍지만 "붕대 감은 손" 느낌은 약함']},
+];
+const skin='#f0c9a8';
+function fistSvg(v,x,y,s){ // 주먹 옆모습: 팔뚝 → 손목 → 손등 → 마디
+ const W=v.c,D=v.d;let o=`<g transform="translate(${x},${y}) scale(${s})">`;
+ o+=`<rect x="-260" y="-40" width="200" height="90" rx="30" fill="${skin}"/>`; // 팔뚝
+ o+=`<path d="M-80,-60 L60,-75 Q110,-75 120,-40 L130,40 Q120,80 70,85 L-80,70 Z" fill="${v.full?W:skin}"/>`; // 손등·손바닥
+ for(let i=0;i<4;i++)o+=`<rect x="${100+i*0}" y="${-62+i*34}" width="55" height="32" rx="14" fill="${skin}" stroke="#d9ae8c" stroke-width="3"/>`; // 손가락(붕대는 손가락 뿌리 마디까지만, 손가락은 맨살)
+ o+=`<path d="M-40,40 Q20,95 95,60" stroke="${skin}" stroke-width="34" fill="none" stroke-linecap="round"/>`; // 엄지
+ if(v.full){o+=`<path d="M-40,40 Q-20,62 0,70" stroke="${W}" stroke-width="36" fill="none" stroke-linecap="round"/>`;
+  for(let i=0;i<6;i++)o+=`<line x1="${-70+i*28}" y1="-66" x2="${-40+i*28}" y2="76" stroke="${D}" stroke-width="4" opacity=".55"/>`}
+ o+=`<rect x="-110" y="-52" width="50" height="116" rx="10" fill="${W}"/>`; // 손목 감기
+ for(let i=0;i<3;i++)o+=`<line x1="${-108+i*16}" y1="-50" x2="${-92+i*16}" y2="62" stroke="${D}" stroke-width="4" opacity=".6"/>`;
+ return o+'</g>'}
+function scene(v){
+ let o=`<defs><radialGradient id="gl${v.id}" cx="50%" cy="28%" r="70%"><stop offset="0" stop-color="#3a2a2c"/><stop offset="1" stop-color="#070506"/></radialGradient></defs>
+ <rect width="1080" height="1920" fill="url(#gl${v.id})"/><rect y="1380" width="1080" height="540" fill="#0a0808"/>
+ <rect x="90" y="400" width="70" height="440" rx="30" fill="#3b0f13" opacity=".8"/><rect x="930" y="380" width="70" height="460" rx="30" fill="#3b0f13" opacity=".8"/>`;
+ // 인물 (B 배치)
+ const L=(p,w,c)=>`<polyline points="${p.map(q=>q.join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+ o+=`<g transform="translate(500,2010) scale(1.04)">${L([[-70,-880],[-190,-470],[-150,-50]],120,skin)}${L([[80,-880],[170,-480],[240,-50]],120,skin)}
+  <path d="M-170,-980 L170,-980 L200,-760 L30,-740 L0,-800 L-30,-740 L-200,-760 Z" fill="#ef6fa8"/>
+  <path d="M-200,-1330 Q0,-1370 200,-1330 L170,-960 L-170,-960 Z" fill="#f7f7f5"/><rect x="-38" y="-1420" width="76" height="100" fill="${skin}"/>
+  ${L([[-195,-1310],[-235,-1090],[-130,-1360]],78,skin)}${L([[195,-1310],[250,-1080],[180,-1410]],78,skin)}
+  ${L([[-150,-1330],[-125,-1395]],82,v.c)}${L([[200,-1380],[175,-1440]],82,v.c)}
+  <circle cx="-120" cy="-1415" r="62" fill="${v.full?v.c:skin}"/><circle cx="170" cy="-1462" r="62" fill="${v.full?v.c:skin}"/>
+  <ellipse cx="0" cy="-1520" rx="92" ry="112" fill="${skin}"/><path d="M-100,-1540 Q-95,-1660 0,-1655 Q100,-1660 102,-1540 Q80,-1610 0,-1600 Q-70,-1610 -100,-1540Z" fill="#e2c06e"/>
+  <ellipse cx="-34" cy="-1525" rx="12" ry="8" fill="#2c5d4a"/><ellipse cx="34" cy="-1525" rx="12" ry="8" fill="#2c5d4a"/><path d="M-30,-1460 Q0,-1452 30,-1460" stroke="#b14b55" stroke-width="10" fill="none" stroke-linecap="round"/></g>`;
+ // 주먹 확대 동그라미
+ o+=`<circle cx="475" cy="1640" r="230" fill="#1c1517" stroke="#fff" stroke-opacity=".5" stroke-width="5"/>${fistSvg(v,500,1640,1.15)}
+ <text x="475" y="1905" text-anchor="middle" font-size="40" fill="#fff" opacity=".7" font-family="sans-serif">주먹 확대</text>`;
+ return o}
+const g=document.getElementById('g');
+for(const v of V){const c=document.createElement('div');c.className='col';
+ c.innerHTML=`<div class="phone"><svg viewBox="0 0 1080 1920" preserveAspectRatio="xMidYMid slice">${scene(v)}</svg></div>
+ <div class="cap"><b>${v.id}. ${v.name}</b>${v.tag?`<span class="tag">${v.tag}</span>`:''}<ul>${v.notes.map(n=>`<li>${n}</li>`).join('')}</ul></div>`;g.appendChild(c)}
+</script></body></html>

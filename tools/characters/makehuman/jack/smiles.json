@@ -1,0 +1,42 @@
+{
+ "s1": {
+  "mouth-corner-puller": 0.5,
+  "mouth-elevation": 0.15,
+  "eye-left-slit": 0.25,
+  "eye-right-slit": 0.25,
+  "eyebrows-left-inner-up": 0.15,
+  "eyebrows-right-inner-up": 0.15
+ },
+ "s2": {
+  "mouth-corner-puller": 0.7,
+  "mouth-elevation": 0.2,
+  "eye-left-slit": 0.35,
+  "eye-right-slit": 0.35,
+  "eyebrows-left-inner-up": 0.2,
+  "eyebrows-right-inner-up": 0.2,
+  "eyebrows-left-up": 0.1,
+  "eyebrows-right-up": 0.1
+ },
+ "s3": {
+  "mouth-corner-puller": 0.8,
+  "mouth-elevation": 0.25,
+  "mouth-open": 0.12,
+  "mouth-upward-retraction": 0.25,
+  "eye-left-slit": 0.4,
+  "eye-right-slit": 0.4,
+  "eyebrows-left-up": 0.15,
+  "eyebrows-right-up": 0.15,
+  "eyebrows-left-inner-up": 0.15,
+  "eyebrows-right-inner-up": 0.15
+ },
+ "s4": {
+  "mouth-corner-puller": 0.95,
+  "mouth-elevation": 0.3,
+  "mouth-open": 0.2,
+  "mouth-upward-retraction": 0.4,
+  "eye-left-slit": 0.55,
+  "eye-right-slit": 0.55,
+  "eyebrows-left-up": 0.25,
+  "eyebrows-right-up": 0.25
+ }
+}

@@ -1,0 +1,5 @@
+Characters: Microsoft Rocketbox Avatar Library (https://github.com/microsoft/Microsoft-Rocketbox)
+MIT License, Copyright (c) Microsoft Corporation.
+Converted to GLB (textures 512px, meshopt) for City Arcade Casino.
+
+meshopt_decoder.js: meshoptimizer, MIT License, Copyright (c) 2016-2020 Arseny Kapoulkine

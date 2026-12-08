@@ -1,0 +1,191 @@
+# 복싱 릴스 2판: 골반 이동·발 고정·주먹 목표 지점(fight.js)으로 이어지는 움직임 만들기 (2026-12-04, ACTION_PATTERNS.md 기준)
+# python3 reel2_frames.py 출력폴더 [장면이름]  → 출력폴더/reel.json, 출력폴더/hits.txt(임팩트 장 번호, 소리 맞추기용)
+# 찍기: VW=720 VH=1280 EXTRA=yoga.js,fight.js MHDIR=../game MODEL=hero_game.json python3 run.py 출력폴더/reel.json 출력폴더/f
+# 엄지 끝(t3)은 동작마다: 가드 0.1(삐져나오지 않게), 잽 0.2·크로스와 훅 0.14(엄지가 보이되 주먹 아래로 나오지 않게). 30fps 기준. 부위마다 늦게 출발(골반 0, 허리 1, 팔·고개 2장)해서 힘이 발 → 골반 → 몸통 → 팔로 전달되게 한다.
+import json, math, os, sys
+import numpy as np
+
+SUB = int(os.environ.get('SUB', '1'))   # SUB=2면 60fps(30fps 장면 사이에 실제 중간 자세를 한 장씩 더 찍는다, 2026-12-04 뚝뚝 끊김 해결)
+OUT = sys.argv[1]; SCENE = sys.argv[2] if len(sys.argv) > 2 else 'test3'
+os.makedirs(OUT, exist_ok=True)
+
+# ---- 자세 정의 (모델 단위 약 10cm, 인물 기준 x=왼쪽 y=위 z=앞) ----
+FL, FR = [0.75, -7.37, 1.75], [-0.95, -7.37, -1.75]   # 앞발(왼발), 뒷발 발목 위치: 어깨너비 약 1.3배
+GUARD = dict(pp=[0, -1.05, 0], py=-32, tw=-4, ln=14, sd=0, hy=0, nd=10,
+             fl=FL, fr=FR, yl=-22, yr=-50, el=0, er=0.25,
+             L=dict(c=[1.85, 0.2, 2.0], d=[0, 0, 1], r=0.95, k=0, e=[0.25, -1, -0.1], u=[0, 0.2, 1], w=8),
+             R=dict(c=[-0.68, 0.25, 1.9], d=[0, 0, 1], r=0.95, k=0, e=[-0.3, -1, -0.1], u=[0, 0.2, 1], w=8))
+
+
+def P(**kw):
+    o = json.loads(json.dumps(GUARD))
+    for k, v in kw.items():
+        if k in ('L', 'R'): o[k].update(v)
+        else: o[k] = v
+    return o
+
+
+# 잽: 골반 조금, 앞발 쪽 체중, 왼팔 뻗기
+JAB = P(pp=[0.05, -1.1, 0.45], py=-42, tw=-6, ln=16, L=dict(d=[-0.12, 0.12, 1], r=0.97, k=1, w=0, e=[1, -0.2, 0], u=[0, 1, 0], t3=0.2))
+# 크로스: 골반·몸통이 돌고(앞 기준 -32 → +12), 뒷발 뒤꿈치 들림·회전, 체중 앞으로, 머리 살짝 낮게
+CROSS = P(pp=[0.1, -1.25, 0.85], py=8, tw=6, ln=16, yr=-12, er=1.0, nd=12,
+          L=dict(c=[2.1, 0.5, 1.5]),   # 가드 주먹을 바깥·위로 조금 빼서 뻗은 주먹과 화면에서 겹치지 않게(전에는 두 주먹이 한 덩어리로 보였다)
+          R=dict(d=[0.2, 0.09, 1], r=0.98, k=1, w=0, e=[-1, -0.25, 0], u=[0, 1, 0], t3=0.14))
+# 리드 훅 예비동작: 반대로 살짝 감기
+HOOK_PRE = P(pp=[0.05, -1.15, 0.35], py=-18, tw=-2)
+# 리드 훅: 팔꿈치 90도, 몸통이 뒤쪽으로 크게 돈다. 앞발 뒤꿈치가 바깥으로, 체중 뒤로
+HOOK = P(pp=[-0.1, -1.2, -0.15], py=-62, tw=-10, ln=14, yl=-62, el=0.55, er=0, hy=6,
+         L=dict(c=[-0.3, -0.3, 3.4], k=0, w=0, e=[1, 0.05, -0.3], u=[0, 1, 0.2], t3=0.14))
+
+CAM = dict(ty=1.02, cy=0.82, d=4.3, bx=-0.015)   # 화면 배치 B(2026-12-04 사용자 선택): 무릎 위~머리가 화면 높이 약 70%, 가슴 높이에서 살짝 올려다봄. 얼굴은 안전 영역 안, 훅 주먹이 왼쪽 끝에 잘리지 않게(크로스 때 가드 주먹은 오른쪽 버튼 밑을 잠깐 지나감)
+MOOD = 'gym'
+DQS_MIX = 0.45   # 피부 계산: 기존 방식 55% + 듀얼 쿼터니언 45%로 섞기(0.6·0.45·0.3 비교 후)(주먹 부피 살리고 엄지 사이 깨짐 줄이기, fight.js enableDQS)
+YAW = 20   # 펀치가 카메라 쪽 사선(화면 왼쪽 앞)으로 나가게
+
+
+def ease(name, t):
+    if name == 'out': return 1 - (1 - t) ** 3
+    if name == 'io': return t * t * (3 - 2 * t)
+    return t
+
+
+def flat(Pz):  # 자세 → 숫자 목록 (섞기용)
+    v = Pz['pp'] + [Pz[k] for k in ('py', 'tw', 'ln', 'sd', 'hy', 'nd', 'yl', 'yr', 'el', 'er')] + Pz['fl'] + Pz['fr']
+    for s in 'LR':
+        A = Pz[s]; v += A['c'] + list(np.array(A['d']) / np.linalg.norm(A['d'])) + [A['r'], A['k']] + list(np.array(A['e']) / np.linalg.norm(A['e'])) + list(np.array(A['u']) / np.linalg.norm(A['u'])) + [A.get('t3', 0.1), A.get('w', 0)]
+    return np.array(v, float)
+
+
+def unflat(v):
+    v = list(v); o = {}
+    o['pp'] = v[0:3]
+    for i, k in enumerate(('py', 'tw', 'ln', 'sd', 'hy', 'nd', 'yl', 'yr', 'el', 'er')): o[k] = v[3 + i]
+    o['fl'] = v[13:16]; o['fr'] = v[16:19]; i = 19
+    for s in 'LR':
+        o[s] = dict(c=v[i:i + 3], d=v[i + 3:i + 6], r=v[i + 6], k=v[i + 7], e=v[i + 8:i + 11], u=v[i + 11:i + 14], f={'t3': v[i + 14]}, w=v[i + 15]); i += 16
+    def rnd(x):
+        if isinstance(x, dict): return {k: rnd(v) for k, v in x.items()}
+        if isinstance(x, (list, np.ndarray)): return np.round(np.array(x, float), 4).tolist()
+        return round(float(x), 4)
+    return rnd(o)
+
+
+# 부위별 늦게 출발: 숫자 목록의 칸마다 몇 장 늦게 따라올지
+N = len(flat(GUARD)); LAG = np.zeros(N)
+LAG[4] = 1; LAG[5] = 1                        # 허리 비틀기, 앞숙임
+LAG[7] = 2; LAG[8] = 2                        # 고개
+LAG[19:51] = 2                                # 두 팔
+
+
+def timeline(keys, n):
+    # keys: [(장, 자세, 곡선)] 곡선은 그 장으로 들어오는 구간의 곡선
+    K = [(f, flat(p), c) for f, p, c in keys]
+
+    def at(t):
+        t = max(0, min(t, K[-1][0]))
+        for i in range(len(K) - 1):
+            fa, va, _ = K[i]; fb, vb, c = K[i + 1]
+            if fa <= t <= fb:
+                return va + (vb - va) * ease(c, (t - fa) / max(1e-6, fb - fa))
+        return K[-1][1]
+    rows = []
+    for f in range(n * SUB):
+        v = np.array([at(f / SUB - LAG[j])[j] for j in range(N)])
+        rows.append(v)
+    return rows
+
+
+def bounce(rows, quiet):
+    # 가드 들썩임: 14장 주기, 골반 위아래 약 1.5cm. 펀치 중(quiet 구간)에는 약하게. 주먹은 따라 살짝
+    for f0, v in enumerate(rows):
+        f = f0 / SUB
+        a = 0.3 if any(a0 <= f <= a1 for a0, a1 in quiet) else 1.0
+        ph = 2 * math.pi * f / 14
+        v[1] += -0.15 * a * (0.5 - 0.5 * math.cos(ph))
+        v[0] += 0.04 * a * math.sin(ph / 2)
+        v[20] += 0.06 * a * math.sin(ph - 0.8); v[36] += 0.06 * a * math.sin(ph - 1.0)
+    return rows
+
+
+def scene_test3():
+    G = GUARD
+    keys = [(0, G, 'io'), (12, G, 'io'),
+            (15, JAB, 'out'), (16, JAB, 'lin'), (21, G, 'io'),
+            (28, G, 'io'),
+            (32, CROSS, 'out'), (33, CROSS, 'lin'), (39, G, 'io'),
+            (44, G, 'io'), (47, HOOK_PRE, 'io'),
+            (51, HOOK, 'out'), (53, HOOK, 'lin'), (60, G, 'io'),
+            (89, G, 'io')]
+    hits = [(17, 2), (34, 4), (53, 7)]   # (팔이 2장 늦으니 임팩트는 열쇠+2), 흔들림 크기(픽셀 비슷한 값)
+    quiet = [(12, 24), (28, 42), (44, 62)]
+    return keys, hits, quiet, 90
+
+
+def scene_slow3():  # 3초, 천천히(2026-12-04 사용자: 천천히 움직여도 괜찮음): 잽 → 크로스 2번만, 뻗기 6장·돌아오기 12장
+    G = GUARD
+    keys = [(0, G, 'io'), (10, G, 'io'),
+            (16, JAB, 'out'), (18, JAB, 'lin'), (30, G, 'io'),
+            (37, G, 'io'),
+            (44, CROSS, 'out'), (47, CROSS, 'lin'), (64, G, 'io'),
+            (89, G, 'io')]
+    hits = [(18, 2), (46, 5)]
+    quiet = [(10, 32), (37, 66)]
+    return keys, hits, quiet, 90
+
+
+def scene_mid5():  # 5초, 중간 속도(2026-12-04 사용자: 너무 느리진 않게): 잽·크로스, 호흡, 훅, 잽·크로스. 뻗기 3~6장·복귀 9~15장
+    G = GUARD
+    keys = [(0, G, 'io'), (8, G, 'io'),
+            (14, JAB, 'out'), (16, JAB, 'lin'), (26, G, 'io'), (30, G, 'io'),
+            (35, CROSS, 'out'), (38, CROSS, 'lin'), (50, G, 'io'),
+            (60, G, 'io'), (64, HOOK_PRE, 'io'),
+            (70, HOOK, 'out'), (73, HOOK, 'lin'), (88, G, 'io'), (96, G, 'io'),
+            (102, JAB, 'out'), (104, JAB, 'lin'), (113, G, 'io'), (117, G, 'io'),
+            (122, CROSS, 'out'), (125, CROSS, 'lin'), (138, G, 'io'), (149, G, 'io')]
+    hits = [(16, 2), (37, 4), (72, 7), (104, 2), (124, 5)]
+    quiet = [(8, 28), (30, 52), (60, 90), (96, 115), (117, 140)]
+    return keys, hits, quiet, 150
+
+
+def STEP(p, dz=1.2):  # 스텝인: 두 발을 dz(모델 단위, 1.2 = 12cm) 앞으로, 골반도 절반쯤 따라간다
+    o = json.loads(json.dumps(p)); o['fl'][2] += dz; o['fr'][2] += dz; o['pp'][2] += dz / 2; return o
+
+
+def scene_def5():  # 5초, 방어 추가(2026-12-04 점검: 문서 6장 "콤보 2개마다 방어", 5장 스텝인·스텝백): 스텝인 잽·크로스 → 슬립 → 더킹 → 올라오며 훅 → 잽·크로스 → 스텝백
+    G, SG = GUARD, STEP(GUARD)
+    SLIP = STEP(P(pp=[-0.9, -1.2, 0], sd=-12, py=-20, nd=6))
+    DUCK = STEP(P(pp=[-0.4, -2.5, 0.2], ln=22, nd=14, py=-26, sd=-6))
+    keys = [(0, G, 'io'), (8, G, 'io'),
+            (14, STEP(JAB), 'out'), (16, STEP(JAB), 'lin'), (26, SG, 'io'), (30, SG, 'io'),
+            (35, STEP(CROSS), 'out'), (38, STEP(CROSS), 'lin'), (50, SG, 'io'),
+            (56, SLIP, 'io'), (64, DUCK, 'io'), (70, DUCK, 'io'), (73, STEP(HOOK_PRE), 'io'),
+            (77, STEP(HOOK), 'out'), (80, STEP(HOOK), 'lin'), (94, SG, 'io'), (100, SG, 'io'),
+            (104, STEP(JAB), 'out'), (106, STEP(JAB), 'lin'), (114, SG, 'io'), (117, SG, 'io'),
+            (122, STEP(CROSS), 'out'), (125, STEP(CROSS), 'lin'), (136, SG, 'io'), (146, G, 'io'), (149, G, 'io')]
+    hits = [(16, 2), (37, 4), (79, 7), (106, 2), (124, 5)]
+    quiet = [(8, 28), (30, 52), (52, 96), (100, 115), (117, 140)]
+    return keys, hits, quiet, 150
+
+
+def scene_keys():  # 열쇠 자세만 한 장씩 (확인용, 늦게 출발·들썩임 없음)
+    LAG[:] = 0
+    ks = [GUARD, JAB, CROSS, HOOK_PRE, HOOK]
+    return [(i, p, 'lin') for i, p in enumerate(ks)], [], [(0, 99)], len(ks)
+
+
+keys, hits, quiet, n = globals()['scene_' + SCENE]()
+rows = bounce(timeline(keys, n), quiet)
+shots = []
+for f, v in enumerate(rows):
+    F = unflat(v); cam = dict(CAM); f = f / SUB
+    for hf, amp in hits:   # 임팩트: 1장 흔들고 2장에 돌아오기, 큰 한 방은 살짝 확대
+        d = f - hf
+        if 0 <= d < 3:
+            k = [1, 0.5, 0.2][int(d)]; cam['sx'] = 0.004 * amp * k * (1 if hf % 2 else -1); cam['sy'] = -0.003 * amp * k
+        if amp >= 6 and 0 <= d < 8: cam['z'] = 1 + 0.04 * (1 - d / 8)
+    F['cam'] = cam
+    post = 'fight(' + json.dumps(F) + ',o)'
+    shots.append({'P': {'face': {}}, 'mood': MOOD, 'o': {'yaw': YAW, 'hl': 'fist', 'hr': 'fist', 'fov': 24, 'pre': f'enableDQS({DQS_MIX})', 'post': post}})
+json.dump(shots, open(os.path.join(OUT, 'reel.json'), 'w'))
+open(os.path.join(OUT, 'hits.txt'), 'w').write('\n'.join(f'{hf}\t{hf / 30:.2f}s\t{amp}' for hf, amp in hits) + '\n')
+print(len(shots), 'frames @%dfps' % (30 * SUB), SCENE)

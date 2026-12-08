@@ -23,7 +23,8 @@ window.CITY={
   // 도시별 미션(엔진 missions, 2026-12-04 사용자 선택): 기본 넷 + 등산객 태워 주기(base:'ride'). 등산로 입구·캠핑장에서 태워 터미널·캠핑장·양조장으로
   missions:{add:{hiker:{base:'ride',tag:'HIKER PICKUP',name:'Trailhead ride',short:'HIKER',active:'HIKER',color:0x7fd46a,
     cargo:['a tired hiker','two climbers','a backpacker','a trail runner'],
-    from:[[-72.8940,-49.3223,'the Fitz Roy trailhead'],[-72.88959,-49.32440,'El Mochilero campsite'],[-72.89446,-49.33111,'La Torcida campsite']],
+    // from 좌표는 차도에서 120m 안이어야 한다(엔진 rideSnap). El Mochilero는 캠핑장 자리가 길에서 163m라 가장 가까운 San Martín 길가로 옮김(2026-12-07)
+    from:[[-72.8940,-49.3223,'the Fitz Roy trailhead'],[-72.89119,-49.32544,'El Mochilero campsite'],[-72.89446,-49.33111,'La Torcida campsite']],
     to:[[-72.88291,-49.33360,'the bus terminal'],[-72.88259,-49.32979,'Camping El Paredón'],[-72.88134,-49.33753,'the visitor center'],[-72.88813,-49.33154,'the brewery on San Martín']],
     pick:['Hiker aboard','Drive them to {place}'],done:'Dropped off',pay:1.2,say:{line:'pg_ride',i:[0,1,2,3,4]},sayDone:{line:'pg_drop',i:[0,1,2,3,4]},rider:{shirt:0xe8662c,pants:0x3a4a3a,hair:0x3a2a1a}}}},
   walkTip:'Get out with the button at the top right and walk to the Fitz Roy trailhead',
@@ -37,7 +38,7 @@ window.CITY={
   fuel:{stations:[[-72.87101,-49.33930]],range:7000,easyRange:30000,   // range: Hard 7km, easyRange: Easy(기본) 30km(2026-12-04 사용자 결정)
     price:.8,
     say:{low:{line:'pg_fuel',i:[0,1]},out:{line:'pg_fuel',i:[2]},full:{line:'pg_fuel',i:[3,4]}}},   // Kay 말은 엔진 대사 목록(docs/KAY_LINES.md)
-  style:{pathColor:0xb8a27a,peds:22,cars:10,racers:false,stalls:false,skyline:false,lights:'none',crowd:{lon:-72.8865,lat:-49.3300,r:480},crowdOnly:true,
+  style:{offroad:30,pathColor:0xb8a27a,peds:22,cars:10,racers:false,stalls:false,skyline:false,lights:'none',crowd:{lon:-72.8865,lat:-49.3300,r:480},crowdOnly:true,
     windPush:1,dirt:true,gravelSay:['Ripio · gravel road','Loose stones: brake earlier, steer gently',{line:'pg_gravel',i:[0,1,2,3,4]}],   // 바람이 차를 밈·차도 밖 흙도 미끄러움·자갈길 알림(엔진 NATURE_PLAN 6·8)   // 작은 마을: 행인 22명, 차 10대, 폭주차·케밥 트럭 없음
     neonCount:0,tanks:false,beam:[1.4,28],titleCase:true,open:'ABIERTO',
     shops:{names:['PANADERÍA','HOSTEL','PARRILLA','CERVECERÍA','TREKKING GEAR','CAFÉ','ALMACÉN','EMPANADAS','HELADERÍA','FARMACIA','KIOSCO','CHOCOLATES','RENT A BIKE','LAVANDERÍA','HOSTERÍA','PIZZERÍA',
@@ -45,7 +46,7 @@ window.CITY={
       bands:['#c0392b','#1f4e79','#2e7d6b','#d35400','#5d4a3a','#8e44ad','#27632a','#c27c0e','#f2e3c4','#1a1a1a','#b03a2e','#e6dcc6','#2c3e50','#7a4a2a','#3c6e8f','#a0522d'],
       fonts:['bold 21px Georgia,serif','900 21px "Arial Black",Arial,sans-serif','bold 22px "Trebuchet MS",Arial,sans-serif','italic bold 22px Georgia,serif']}},
   // 시작 자리(2026-12-03 사용자 선택): 마을 남동쪽 1km 밖 RP 41. 사람이 없고, 마을과 피츠로이 쪽으로 들어오며 시작
-  start:{lon:-72.8760,lat:-49.3385,street:'Ruta Provincial 41'},
+  start:{lon:-72.8760,lat:-49.3385,street:'Ruta Provincial 41',face:{lon:-73.0431,lat:-49.2714}},   // face: 피츠로이 쪽을 보고 출발(2026-12-04 사용자 요청: 산이 더 멋있게)
   titleCam:[-72.8878,-49.3290],
   // 명소(미니맵 이름표). 자리는 OSM 건물(2026-12-03 받은 자료)
   landmarks:[
