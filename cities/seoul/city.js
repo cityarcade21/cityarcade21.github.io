@@ -64,6 +64,7 @@ window.CITY={
     // 2026-12-08 승인 시안 seoul_gangnam4.html ②③: 모양은 extras.js(map.js bcode 4·5·6). 회사 이름 대신 가상 이름
     {n:'SEOCHO TOWERS',lon:127.02690,lat:37.49658,mm:'서초사옥'},
     {n:'BRICK TWIN TOWER',lon:127.02412,lat:37.50378,mm:'벽돌타워'},
+    {n:'SKY GARDEN TOWER',lon:127.02459,lat:37.49747,mm:'정원타워'},   // 부띠크모나코 자리(시안 ④ A안), 모양은 extras.js bcode 7
     // 2026-12-04 넓힌 곳(D안): 역·다리·거리(실제 지명). big: 건물에 붙이지 않고 그 자리
     {n:'EONJU STATION',lon:127.0339,lat:37.5073,big:1,mm:'언주역'},
     {n:'NONHYEON STATION',lon:127.0215,lat:37.5108,big:1,mm:'논현역'},
