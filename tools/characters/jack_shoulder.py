@@ -51,6 +51,7 @@ def fix(mesh):
         A2,T2=skin(W,P0,SI2,W2);Q=np.einsum('nij,nj->ni',A2,P0)+T2
         # 어깨 모서리: 셔츠 어깨 꼭대기가 소매보다 불룩해, 팔을 내리면 모서리 아래가 안으로 들어가 보인다 → 모서리 둘레만 매끈하게 고른다
         Jp=W['upperarm_'+side][1];C=Jp+np.array([(1 if side=='l' else -1)*.45,.3,0]);m=np.clip((R1-np.linalg.norm(Q-C,axis=1))/(R1-R0),0,1);m=m*m*(3-2*m)
+        m=m*np.clip(((1 if side=='l' else -1)*(Q[:,0]-Jp[0])+.6)/.5,0,1)   # 목 옆 어깨선은 그대로(내리면 살이 비침), 바깥 모서리와 소매 위만
         if mesh['name']=='suit' and CH:   # (시험용, 기본 끔) 가슴 사선 주름도 같이 고르면 셔츠가 안으로 들어가 살이 비쳤다
             sx=(1 if side=='l' else -1)*Q[:,0];f=lambda v,a,b:np.clip((v-a)/(b-a),0,1)
             m=np.maximum(m,CH*f(Q[:,2],.2,.7)*f(sx,.05,.5)*f(-sx,-2.3,-1.7)*f(Q[:,1],4.6,5.4)*f(-Q[:,1],-7.6,-6.9))
@@ -65,13 +66,22 @@ def fix(mesh):
             for _ in range(IT):
                 avg=np.array([Qw[list(nb[i])].mean(0) for i in act]);Qw[act]+=.5*mw[act][:,None]*(avg-Qw[act])
             Q=Q+(Qw-wl(Q))[wid]
-        elif mesh['name']=='body':mb=np.clip((R1+.7-np.linalg.norm(Q-C,axis=1))/.7,0,1);Q=Q+(mb*(1-SHR))[:,None]*(Jp+np.array([0,-.3,0])-Q)   # 셔츠보다 넓게, 관절 조금 아래쪽으로 줄인다
+            # 다듬은 셔츠가 몸 안으로 들어가지 않게: 가장 가까운 몸 점의 바깥 방향으로 MARG 만큼 떨어뜨린다
+            BQ,BN=BODY[side]
+            for j in np.nonzero(m>0)[0]:
+                k=int(np.argmin(((BQ-Q[j])**2).sum(1)));dep=(Q[j]-BQ[k])@BN[k]
+                if dep<MARG:Q[j]=Q[j]+(MARG-dep)*BN[k]
+        elif mesh['name']=='body':
+            wb=lambda nm:(SW*(SI==names.index(nm))).sum(1);mb=np.clip((R1+.7-np.linalg.norm(Q-C,axis=1))/.7,0,1)*np.clip(1-wb('head')/.1,0,1)*np.clip(1-(wb('neck_01')-.5)/.3,0,1);   # 머리와 목 위쪽에 묶인 살은 그대로(얼굴이 일그러짐), 목 옆 어깨살은 같이 줄인다
+            Q=Q+(mb*(1-SHR))[:,None]*(Jp+np.array([0,-.3,0])-Q)
+            NB=np.einsum('nij,nj->ni',A2,np.array(mesh['n'],float).reshape(-1,3));BODY[side]=(Q.copy(),NB/np.linalg.norm(NB,axis=1)[:,None])   # 셔츠보다 넓게, 관절 조금 아래쪽으로 줄인다
         dp=Q-P;db=np.einsum('nij,nj->ni',np.linalg.inv(A),dp)
         ii=[j for j in range(n) if np.linalg.norm(db[j])>.004]
         out.append({'s':side,'i':ii,'d':[round(float(v),4) for j in ii for v in db[j]]})
         print(mesh['name'],side,'점',len(ii),'최대 이동',round(float(np.linalg.norm(dp,axis=1).max()),3))
     return out
-RES={nm:fix(next(m for m in M['meshes'] if m['name']==nm)) for nm in ['suit','body']}   # 몸도 같이 옮겨 셔츠 밖으로 살이 비치지 않게
+BODY={};MARG=.17
+RES={nm:fix(next(m for m in M['meshes'] if m['name']==nm)) for nm in ['body','suit']}   # 몸도 같이 옮겨 셔츠 밖으로 살이 비치지 않게
 for f in FILES:
     D=json.load(open(f))
     for m in D['meshes']:
