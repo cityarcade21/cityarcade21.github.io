@@ -240,8 +240,8 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 #chGo{margin-top:auto;padding:16px;width:100%;font:24px 'Bungee',var(--f-display);text-transform:uppercase;position:sticky;bottom:0}
 #idMe{display:flex;align-items:center;gap:12px;width:100%;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:rgba(255,79,163,.1);color:var(--text);text-align:left}
 #idMe svg{width:44px;height:62px;flex:none}#idMe b{display:block;font:18px 'Bungee',var(--f-display)}#idMe small{font-size:12px;color:var(--dim)}
-#cpMe{display:flex;align-items:center;justify-content:center;gap:10px;margin:-4px 0 10px;font-size:13px;color:var(--dim)}#cpMe b{color:#fff;font-weight:700}
-#cpChg{background:none;border:1px solid var(--line);border-radius:4px;padding:4px 10px;font:700 12px var(--f-num);color:var(--cyan);text-transform:uppercase}
+/* 캐릭터 바꾸기: 오른쪽 위 사람 아이콘 동그라미(2026-12-08 사용자 선택 시안 1, docs/mockups/city_player_button.html). 예전 '캐릭터 · 닉네임 Change' 줄은 지움 */
+#cpChar{position:absolute;right:0;top:50%;transform:translateY(-50%);width:40px;height:40px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid var(--cyan);background:rgba(63,240,255,.1);color:var(--cyan)}#cpChar svg{width:21px;height:21px}
 @media (orientation:landscape) and (max-height:500px){#chPanel .cpIn{max-width:600px}#chPanel h2{font-size:20px;margin:0}#chPanel .idSub{margin:0 0 8px}.idStep{margin-top:0}#chList svg{max-width:84px}#chList .chF{height:130px}#chSoon{display:none}#chGo{padding:9px;font-size:17px;margin-top:10px}#idMe{grid-area:pm;padding:4px 8px}#idMe svg{width:30px;height:42px}#idPanel .idStep{grid-area:st;text-align:left}}
 /* 가로 휴대폰(2026-12-04 사용자 선택 B안): LET'S DRIVE를 오른쪽 위로, 국가·연령대는 두 칸. 키보드가 아래를 덮어도 버튼이 보인다 */
 @media (orientation:landscape) and (max-height:500px){
@@ -564,8 +564,7 @@ if(window.EMBED){try{parent.__shell.ready()}catch(e){}}</script>
   </div>
   <p class="arcFoot"><span id="credit"></span> · <span id="ver"></span></p>
   <div id="cityPanel" hidden><div class="cpIn">
-    <div class="cpHd"><button class="cpBack" id="cpBack" type="button">‹ Back</button><h2>Select city</h2></div>
-    <p id="cpMe" hidden><span id="cpMeT"></span><button id="cpChg" type="button">Change</button></p>
+    <div class="cpHd"><button class="cpBack" id="cpBack" type="button">‹ Back</button><h2>Select city</h2><button id="cpChar" type="button" aria-label="Change player"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4.5 4.5-6 8-6s6.5 1.5 8 6"/></svg></button></div>
     <div id="cpList" role="radiogroup" aria-label="Cities"></div>
     <div class="cpGo"><button class="go" id="start" type="button">Go ▶</button></div>
   </div></div>
@@ -5173,10 +5172,10 @@ const STATS=(()=>{const URL_=window.STATS_URL||'',PK='ca-player';
    const ic=k===0?(day?'☀️':'🌙'):k<=2?(day?'⛅':'☁️'):k===3?'☁️':k<=48?'🌫️':k>=95?'⛈️':(k>=71&&k<=77)||k===85||k===86?'❄️':'🌧️';
    return `<span class="cpDN${day?' d':''}">${day?CP_SUN:CP_MOON}</span><span class="cpW${day?' d':''}" title="${day?'Day':'Night'}"><i>${ic}</i><b>${w.t}°</b><span>${tm}</span></span>`}
  setInterval(()=>{if(!$('#cityPanel').hidden&&WX.d)draw()},30000);   // 열려 있으면 30초마다 시각 새로
- const open=()=>{try{window.__logoSfx&&window.__logoSfx()}catch(e){}goFullscreen();if(!STATS.has()){STATS.ask(open);return}sel=L.some(c=>c.id===last)?last:CITY.id;loadWx();draw();const w=STATS.who();$('#cpMe').hidden=!w;if(w)$('#cpMeT').innerHTML='<b>'+w.char+'</b> · '+w.name.replace(/[<>&]/g,'');$('#cityPanel').hidden=false};   // 플레이어 정보가 없으면 먼저 받는다. 도시 고르기부터 전체 화면(2026-12-04 사용자 요청)
+ const open=()=>{try{window.__logoSfx&&window.__logoSfx()}catch(e){}goFullscreen();if(!STATS.has()){STATS.ask(open);return}sel=L.some(c=>c.id===last)?last:CITY.id;loadWx();draw();$('#cityPanel').hidden=false};   // 플레이어 정보가 없으면 먼저 받는다. 도시 고르기부터 전체 화면(2026-12-04 사용자 요청)
  $('#tapStart').addEventListener('click',open);
  $('#cpBack').addEventListener('click',()=>{$('#cityPanel').hidden=true});
- $('#cpChg').addEventListener('click',()=>{$('#cityPanel').hidden=true;STATS.change(open)});   // 캐릭터·플레이어 정보 바꾸기(2026-12-07 사용자 선택)
+ $('#cpChar').addEventListener('click',()=>{$('#cityPanel').hidden=true;STATS.change(open)});   // 캐릭터·플레이어 정보 바꾸기(2026-12-07 사용자 선택)
  $('#title').addEventListener('click',ev=>{if(ev.target.closest('button,a,#howPanel,#cityPanel,#idPanel,#chPanel,#saved'))return;open()});   // 오락실처럼 화면 아무 데나 눌러도
  $('#start').addEventListener('click',ev=>{if(sel===CITY.id)return;ev.stopImmediatePropagation();const c=L.find(x=>x.id===sel);if(c){$('#ldCity').textContent=String(c.name).toUpperCase();if(window.ldPhoto)ldPhoto(c.id);$('#ldTip').textContent='';$('#loading').hidden=false;$('#cityPanel').hidden=true;navTo(c.url+(c.url.includes('?')?'&':'?')+'go=1',c.url)}},true);   // 다른 도시면 로딩 화면을 먼저 띄우고 그 주소로
  addEventListener('pageshow',e=>{if(e.persisted&&!running){$('#loading').hidden=true}});   // 뒤로 가기로 돌아오면 로딩 화면을 걷는다   // 다른 도시면 출발 대신 그 주소로(go=1: 가서 바로 출발)
