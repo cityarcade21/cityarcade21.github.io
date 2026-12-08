@@ -76,6 +76,10 @@ fz = cz + rz * 1.05; bc = np.array([E('BOWX', 0), CY - 0.02, fz + 0.04 - E('BOWB
 for sx in ((1, -1) if E('BOW', 1) else ()):
     X, uv, F = ellipsoid(bc + np.array([sx * 0.16, 0, 0]), 0.15, 0.1, 0.04, rot((0, 0, 1), sx * 8))
     add(BOWTEX, X, uv, F, near_weights(B, X, ~B.isarm, 6))
+for ang in ((E('ST1', 55), E('ST2', -25)) if E('SCTAIL', 0) else ()):   # SCTAIL=1: 매듭에서 옆으로 펼쳐진 스카프 끝자락 2개(각도 ST1·ST2, 길이 STL)
+    R_ = rot((0, 0, 1), (90 - ang) * (1 if bc[0] >= 0 else -1)) @ rot((0, 1, 0), -15 * (1 if bc[0] >= 0 else -1)); L_ = E('STL', 0.42)
+    X, uv, F = ellipsoid(bc + R_ @ np.array([0, L_ * 0.55, 0]) * np.array([1, 1, 1]) + np.array([0, 0, 0.02]), 0.11, L_ * 0.6, 0.025, R_)
+    add(BOWTEX, X, uv, F, near_weights(B, X, ~B.isarm, 6))
 if E('BOW', 1): X, uv, F = ellipsoid(bc + np.array([0, 0, 0.02]), 0.05, 0.065, 0.045, np.eye(3)); add(BOWTEX, X, uv, F, near_weights(B, X, ~B.isarm, 6))
 
 # 2b) 꼬리(TAIL=1, K 의상 15): 엉덩이 위 가운데 뒤에 솜뭉치(울퉁불퉁한 공), 골반 뼈에 붙음
