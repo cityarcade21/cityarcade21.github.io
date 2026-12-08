@@ -618,3 +618,4 @@
 - (0.288) 맨해튼 콜럼버스 서클 B안: 가운데 화강암 기둥+하얀 조각상+둥근 분수·벤치·나무, 서쪽 쌍둥이 유리 탑(받침 48m 위 150m, 실제보다 낮게), 북쪽 은색 지구본 조각(간판 없음), 공원 모퉁이 메인 기념비(금색 조각·분수) (extras 캐시는 파리와 겹쳐 v=53)
 - (0.289) 잠실: 호수 바깥 끝 모서리 4곳 계단광장(폭 14m 계단 + 물 위 반원 데크), 스탠드 21곳
 - (0.289) paris5: 생미셸 분수(시안 paris_stmichel_shakespeare A③, 밤 금빛)·셰익스피어 서점(B②) 추가, 미니맵 ST-MICHEL·SHAKESPEARE. extras.js smWall·fountainSM·shakespeareSM(지도 건물의 가까운 벽 앞에 붙임, 건물은 엔진 그대로). city.js v=58·extras.js v=54. paris_live_shots.js에 HOUR 환경 변수
+- 2026-12-08 paris6: 리볼리 거리(차도·울타리·가로수 등) 작업 사용자 취소. 지도 변경 없음
