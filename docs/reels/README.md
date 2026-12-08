@@ -63,3 +63,11 @@
 - 확정본: `docs/reels/story3/s12_sky_aurora.mp4`(30.0초). 다시 만들기: `REEL_FRAMES=rv/story3 python3 tools/reels/compose.py story3:s12`(MUSIC=m1_lofi 등으로 음악 바꿈). 위아래 화면은 `python3 tools/reels/story3_make.py`(가운데가 아니라 860~1820줄을 잘라 씀)
 - 남은 아쉬운 점: 케이 옷이 장면마다 바뀜(s2b 파랑, s2c 빨강), 오로라 장면에 케이가 안 보임, 뉴욕은 하늘이 좁음
 - 다음: 시나리오 5(잭의 엽서)를 새 원칙으로
+- (이어서) 시나리오 1 15초판: 사용자가 뉴욕 → 센트럴파크 아침 → **타임스스퀘어 밤(03:24 = 서울 17:24)**으로 결정. 서울 s1b·s1d는 17:24로 다시 찍어 rv/story3에 있음(저장소 밖이라 새 세션에선 다시 찍어야 함)
+- 장면 넘김 소리는 없애기로 결정(story3.py WHOOSH=False). 효과음 후보 tr_*, tr2_*는 안 씀
+- 음악은 시네마틱(m3_cine)이 기본
+
+## 릴스5 → 릴스6로 넘김(2026-12-08)
+- 할 일: '맨해튼5' 세션(session_01CejgdCzMRJP2bK3MwqpG8q)이 타임스스퀘어 패치를 끝내면(main에 들어갔는지 `git fetch origin main`, 아니면 그 세션의 작업 브랜치) claude/reels에 합치고, 시나리오 1(s1a·s1b·s1c·s1d, 설정은 이미 타임스스퀘어 밤)을 찍어 `python3 tools/reels/story3_make.py` → `REEL_FRAMES=rv/story3 python3 tools/reels/compose.py story3:s1 --preview`로 **스크린샷만** 보여 주기(영상 X)
+- 찍기: 서버 `python3 -m http.server 8802 --bind 127.0.0.1` → `REEL_OUT=rv node tools/reels/capture.js story3 <장면>`(2개씩 동시에 돌려도 됨) → 끝나면 서버 끄기. 글꼴 `sh tools/reels/fonts.sh`
+- 그 뒤: 시나리오 5(잭의 엽서)를 새 원칙으로
