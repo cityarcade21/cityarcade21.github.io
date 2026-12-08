@@ -73,6 +73,9 @@ window.CITY={
     {n:'SONGPA-GU OFFICE',x:224,z:-562,free:1,mm:'송파구청'},
     {n:'BANGI FOOD ALLEY',x:335,z:-480,free:1,mm:'방이 먹자골목'},
     {n:'GIANT DUCK',x:-196,z:26,free:1,noMap:1,mm:'노란 오리'},
-    {n:'HOTEL LAKE',x:-215,z:291,free:1,mm:'호텔 레이크'}
+    {n:'HOTEL LAKE',x:-215,z:291,free:1,mm:'호텔 레이크'},
+    // 2026-12-08 송파대로 가게 2곳(시안 jamsil_bk_lg.html 둘 다 1번, 실명 사용자 선택, extras.js lm8)
+    {n:'BURGER KING',x:136,z:147,free:1,mm:'버거킹'},
+    {n:'LG BEST SHOP',x:90,z:79,free:1,mm:'LG베스트샵'}
   ]
 };
