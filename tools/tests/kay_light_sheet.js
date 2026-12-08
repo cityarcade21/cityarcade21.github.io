@@ -5,7 +5,7 @@ const [,,OUT,BASE='http://127.0.0.1:8802/',CITY='patagonia',HOUR='13.7',WX='clou
 (async()=>{const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'kls-'));const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,hasTouch:true,isMobile:true});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
  await p.route(/fonts\.|open-meteo|script\.google|googleusercontent/,r=>r.abort());
- await p.addInitScript(()=>{try{localStorage.setItem('ca-player',JSON.stringify({pid:'qa0',name:'ClaudeTest',sent:1}))}catch(e){}});
+ await p.addInitScript(()=>{try{localStorage.setItem('ca-player',JSON.stringify({char:'kay',pid:'qa0',name:'ClaudeTest',sent:1}))}catch(e){}});
  await p.goto(`${BASE}?city=${CITY}&hour=${HOUR}&wx=${WX}&kay=1`);
  await p.waitForSelector('#tapStart',{state:'visible',timeout:60000}).catch(()=>{});await p.click('#tapStart').catch(()=>{});await p.waitForTimeout(800);await p.click('#start').catch(()=>{});
  await p.waitForFunction(()=>{const L=document.querySelector('#loading');return !L||L.hidden},null,{timeout:120000,polling:100}).catch(()=>{});await p.waitForTimeout(3000);

@@ -1,0 +1,52 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>걷기 1인칭 시안</title>
+<style>
+body{margin:0;background:#e9e9ee;font-family:'WenQuanYi Zen Hei',sans-serif}
+.row{display:flex;gap:20px;padding:20px}
+.cap{font-size:20px;font-weight:700;margin:8px 4px 0;width:390px}
+.cap small{display:block;font-weight:400;font-size:15px;color:#444;margin-top:4px;line-height:1.35}
+.ph{position:relative;width:390px;height:844px;overflow:hidden;border-radius:18px;background:#6c6678}
+svg.w{position:absolute;inset:0}
+.hud{position:absolute;color:#fff;font-weight:700}
+.money{left:12px;top:10px;width:120px;height:30px;background:#2a2a34cc;border-radius:6px;color:#3ff08f;padding:3px 8px;box-sizing:border-box;font-size:18px}
+.map{left:12px;top:50px;width:120px;height:120px;background:#1d1a28;border:2px solid #c0306a;border-radius:10px}
+.tog{left:230px;top:10px;width:96px;height:42px;background:#2a2a34;border-radius:22px}
+.tog i{position:absolute;right:3px;top:3px;width:46px;height:36px;border-radius:18px;background:#ffc23a}
+.p1{left:334px;top:188px;width:44px;height:44px;border-radius:50%;background:#ffd21a;color:#222;font-size:15px;display:flex;align-items:center;justify-content:center}
+.spd{left:16px;top:590px;font-size:40px;color:#fff;text-shadow:2px 2px #e040a0,-1px -1px #3ff0ff}
+.walk{left:16px;top:632px;font-size:12px}.walk b{border:1px solid #3ff0ff;padding:3px 8px;margin-left:8px;border-radius:4px}
+.joy{left:14px;top:696px;width:134px;height:134px;border-radius:50%;background:#1e1a2a99}
+.joy i{position:absolute;left:34px;top:34px;width:66px;height:66px;border-radius:50%;background:#d070a0cc}
+.act{left:310px;top:714px;width:64px;height:62px;border-radius:12px;background:#3a3a46;border:2px solid #666}
+.hand{position:absolute;width:120px;height:150px;border-radius:46% 46% 30% 30%;background:linear-gradient(#e0ad86,#b97f5c)}
+.sleeve{position:absolute;width:150px;height:120px;background:linear-gradient(#f2f2f4,#c9c9d2);border-radius:30px 30px 0 0}
+.cross{position:absolute;left:189px;top:400px;width:12px;height:12px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #0006}
+.tag{position:absolute;left:150px;top:330px;background:#000a;color:#fff;font-size:12px;padding:3px 7px;border-radius:5px}
+</style></head><body>
+<div class="row" id="row"></div>
+<template id="scene">
+<svg class="w" viewBox="0 0 390 844"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f86a8"/><stop offset="1" stop-color="#c9b8c8"/></linearGradient></defs>
+<rect width="390" height="400" fill="url(#sky)"/>
+<rect x="120" y="190" width="150" height="160" fill="#a9a2b8"/><rect x="160" y="250" width="70" height="100" fill="#8f879f"/>
+<rect x="0" y="230" width="80" height="140" fill="#7c7590"/><rect x="320" y="210" width="70" height="160" fill="#7c7590"/>
+<polygon points="0,370 390,370 390,844 0,844" fill="#4a4452"/>
+<polygon points="0,372 120,372 0,470" fill="#9a94a0"/><polygon points="390,372 270,372 390,470" fill="#9a94a0"/>
+<g fill="#fff"><polygon points="193,380 197,380 199,420 191,420"/><polygon points="190,450 200,450 204,520 186,520"/><polygon points="184,570 206,570 214,700 176,700"/></g>
+<g fill="#2a2630"><rect x="60" y="340" width="6" height="34"/><rect x="330" y="336" width="7" height="38"/><rect x="250" y="345" width="5" height="28"/></g>
+</svg>
+<div class="hud money">$0</div><div class="hud map"></div><div class="hud tog"><i></i></div><div class="hud p1">1P</div>
+<div class="hud spd">0</div><div class="hud walk">KM/H<b>WALK</b></div><div class="hud joy"><i></i></div><div class="hud act"></div>
+</template>
+<script>
+const C=[
+ ['1안: 눈높이만','몸은 안 보이고 눈높이(1.62m)에서 앞만 봄. 가장 가볍고 단순. 걷는 느낌은 약함',''],
+ ['2안: 손 보임','아래 양쪽에 손·소매가 살짝 보이고 걸을 때 흔들림. 몸이 있는 느낌. 손 모델·동작을 따로 만들어야 함','hands'],
+ ['3안: 손 + 조준점','2안에 화면 가운데 작은 원을 더해, 싸움·말 걸기 대상을 원에 맞춰 고름','hands cross'],
+ ['4안: 어깨 너머','머리 바로 뒤에서 봄(반 1인칭). 오른쪽 어깨가 보임. 엄밀히는 1인칭이 아니지만 내 캐릭터 옷이 보임','shoulder']];
+const row=document.getElementById('row'),T=document.getElementById('scene');
+for(const [t,d,f] of C){const w=document.createElement('div');const ph=document.createElement('div');ph.className='ph';ph.appendChild(T.content.cloneNode(true));
+ if(f.includes('hands')){ph.insertAdjacentHTML('beforeend','<div class="sleeve" style="left:-30px;top:770px;transform:rotate(18deg)"></div><div class="hand" style="left:10px;top:640px;transform:rotate(18deg)"></div><div class="sleeve" style="left:270px;top:770px;transform:rotate(-18deg)"></div><div class="hand" style="left:260px;top:650px;transform:rotate(-18deg)"></div>');
+   ph.querySelector('.joy').style.zIndex=2;ph.querySelector('.act').style.zIndex=2}
+ if(f.includes('cross'))ph.insertAdjacentHTML('beforeend','<div class="cross"></div><div class="tag">TALK · FIGHT</div>');
+ if(f.includes('shoulder'))ph.insertAdjacentHTML('beforeend','<div style="position:absolute;left:230px;top:520px;width:260px;height:420px;border-radius:120px 0 0 0;background:linear-gradient(100deg,#f4f4f6,#bcbcc8)"></div><div style="position:absolute;left:250px;top:430px;width:120px;height:130px;border-radius:50%;background:#1b1716"></div>');
+ w.appendChild(ph);w.insertAdjacentHTML('beforeend',`<div class="cap">${t}<small>${d}</small></div>`);row.appendChild(w)}
+</script></body></html>

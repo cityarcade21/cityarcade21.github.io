@@ -8,6 +8,7 @@
 <link rel="icon" href="img/icon/favicon.svg?v=3" type="image/svg+xml"><link rel="icon" href="img/icon/favicon-32.png?v=3" sizes="32x32" type="image/png"><link rel="icon" href="img/icon/favicon-16.png?v=3" sizes="16x16" type="image/png"><link rel="apple-touch-icon" href="img/icon/apple-touch-icon.png?v=3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Bungee&family=Chakra+Petch:ital,wght@0,500;0,700;1,700&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen&text=PRESNT&display=block">   <!-- 회사 로고 PRESENTS 글꼴(2026-12-08 사용자 선택 1번). 그 글자만 받아 가볍게, 다른 글꼴로 비쳤다 바뀌지 않게 block -->
 <style>
 /* 레이아웃: 화면 전체가 3D 도시, 네 모서리에 얇은 HUD, 터치 기기는 아래쪽에 조작 패드 */
 :root{
@@ -43,7 +44,7 @@ button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 #cash{font:700 22px var(--f-num);color:#9dffc8;font-variant-numeric:tabular-nums;text-shadow:0 0 12px rgba(80,255,170,.45)}
 #miniwrap{position:relative;align-self:flex-start;line-height:0}
 #mmZoom{display:flex;gap:4px;margin-top:5px;line-height:1;pointer-events:auto}#mmZoom button{flex:1;min-width:0;padding:5px 0;border-radius:5px;background:rgba(14,10,24,.8);border:1px solid rgba(255,255,255,.18);font:700 10px var(--f-body);color:#b9a9d6;cursor:pointer}#mmZoom button.on{background:#3ff0ff;color:#0c0618;border-color:#3ff0ff}   /* 미니맵 네모·나침반 안쪽·배율 버튼(2026-12-04 사용자 승인, 300m·1km·ALL) */
-#fuelRing{position:relative;width:50px;height:50px;margin:2px 0 12px;align-self:flex-start;line-height:1}#fuelRing svg{position:absolute;inset:0;width:100%;height:100%}#fuelRing .bg{fill:rgba(14,10,24,.85);stroke:rgba(255,255,255,.15);stroke-width:5}#fuelRing .fg{fill:none;stroke:#ffb347;stroke-width:5;stroke-linecap:round;stroke-dasharray:144.5 145;transition:stroke-dasharray .4s}#fuelRing b{position:absolute;inset:0;display:grid;place-items:center;font:16px/1 sans-serif}#fuelRing small{position:absolute;left:-6px;right:-6px;bottom:-11px;text-align:center;font:700 8px var(--f-body);color:#b9a9d6;letter-spacing:.08em;text-shadow:0 1px 2px #000}#fuelRing.low .fg{stroke:#ff4a3d}#fuelRing.low small{color:#ff8a7a}#fuelRing.fill .fg{stroke:#7dffb0}   /* 연료 동그라미(2026-12-04 사용자 요청, 시안 A) */
+#fuelRing{position:relative;width:50px;height:50px;margin:2px 0 12px;align-self:flex-start;line-height:1}#fuelRing svg{position:absolute;inset:0;width:100%;height:100%}#fuelRing .bg{fill:rgba(14,10,24,.85);stroke:rgba(255,255,255,.15);stroke-width:5}#fuelRing .fg{fill:none;stroke:#ffb347;stroke-width:5;stroke-linecap:round;stroke-dasharray:144.5 145;transition:stroke-dasharray .4s}#fuelRing b{position:absolute;inset:0;display:grid;place-items:start center;padding-top:7px;font:14px/1 sans-serif}#fuelRing small{position:absolute;left:0;right:0;bottom:8px;text-align:center;font:700 9px/1 var(--f-num);color:#fff;letter-spacing:0;text-shadow:0 1px 2px #000}#fuelRing.fill small{font-size:7px;bottom:9px}#fuelRing.low .fg{stroke:#ff4a3d}#fuelRing.low small{color:#ffb0a6}#fuelRing.fill .fg{stroke:#7dffb0}   /* 연료 동그라미(2026-12-04 사용자 요청, 시안 A) */
 #compass{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;background:rgba(14,10,24,.85);border:1px solid rgba(255,255,255,.35);box-shadow:0 0 8px rgba(0,0,0,.5);pointer-events:none}
 #compass i{position:absolute;inset:0;display:block}
 #compass i::before{content:'';position:absolute;left:50%;top:3px;margin-left:-4px;border:4px solid transparent;border-bottom:9px solid #ff3b55;border-top:0}
@@ -174,7 +175,7 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 #cityIntro .ciIt{display:flex;align-items:center;gap:10px;font:700 12px var(--f-num);color:#fff;margin:6px 0}#cityIntro .ciIt svg{flex:none;width:22px;height:22px}
 #title.hasIntro .tap{margin-top:22px}
 @media (prefers-reduced-motion:reduce){#title .tap{animation:none}}
-#cityPanel{position:fixed;inset:0;display:flex;overflow-y:auto;padding:calc(var(--st) + 12px) max(16px,var(--sr)) calc(var(--sb) + 16px) max(16px,var(--sl));background:linear-gradient(180deg,#1c1036,#0c0618)}
+#cityPanel{position:fixed;inset:0;display:flex;overflow-y:auto;padding:calc(var(--st) + 12px) max(16px,var(--sr)) calc(var(--sb) + 96px) max(16px,var(--sl));background:linear-gradient(180deg,#1c1036,#0c0618)}
 #cityPanel[hidden]{display:none}
 .cpIn{max-width:460px;width:100%;margin:0 auto;display:flex;flex-direction:column;min-height:100%}
 .cpBack{align-self:flex-start;background:none;border:0;padding:8px 0;font:700 14px var(--f-num);color:var(--dim);text-transform:uppercase}
@@ -182,14 +183,14 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 .cpHd{position:relative;display:flex;align-items:center;justify-content:center;min-height:40px;margin-bottom:10px}.cpHd .cpBack{position:absolute;left:0;top:50%;transform:translateY(-50%);font-size:12px}
 .cpSub{display:none}
 #cpList{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
-@media (orientation:portrait) and (max-width:699px){#cityPanel .cpP{height:clamp(80px,calc((100svh - var(--st) - var(--sb) - 78px - 30px) / 3.5 - 71px),200px)}#cityPanel .cp:not(:has(.cpW)) .cpP{height:clamp(80px,calc((100svh - var(--st) - var(--sb) - 78px - 30px) / 3.5 - 47px),224px)}}   /* 날씨를 못 받아 흰 띠가 없는 카드는 그만큼 사진을 키워 같은 높이로 */   /* 휴대폰 세로: 카드 6장(3줄)이 다 보이고 다음 줄은 반만 보이게(2026-12-04 사용자 요청) */
+@media (orientation:portrait) and (max-width:699px){#cityPanel .cpP{height:clamp(80px,calc((100svh - var(--st) - var(--sb) - 188px - 30px) / 3.5 - 71px),200px)}#cityPanel .cp:not(:has(.cpW)) .cpP{height:clamp(80px,calc((100svh - var(--st) - var(--sb) - 188px - 30px) / 3.5 - 47px),224px)}}   /* 날씨를 못 받아 흰 띠가 없는 카드는 그만큼 사진을 키워 같은 높이로 */   /* 휴대폰 세로: 카드 6장(3줄)이 다 보이고 다음 줄은 반만 보이게(2026-12-04 사용자 요청) */
 .cp{box-sizing:border-box;position:relative;display:block;width:100%;padding:0;text-align:left;background:#1b1235;border:0;border-radius:10px;overflow:hidden;color:var(--text);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
 .cp.on{box-shadow:inset 0 0 0 2px var(--cyan),0 0 16px rgba(63,240,255,.45)}
 .cpP{position:relative;display:block;height:96px;background:linear-gradient(180deg,#3a1d5c,#ff8a5c) center/cover no-repeat}
 .cp.on .cpP{box-shadow:inset 0 0 0 2px var(--cyan)}
 .cpDN{position:absolute;left:0;top:0;width:36px;height:36px;z-index:2;background:#0f1440;clip-path:polygon(0 0,100% 0,0 100%);pointer-events:none}.cpDN.d{background:#fff}.cpDN svg{position:absolute;left:3px;top:3px;width:14px;height:14px}
 .cpW{display:flex;align-items:center;gap:5px;height:24px;padding:0 8px 0 6px;background:#fff;color:#1a0f30;font:700 11px var(--f-num);white-space:nowrap;overflow:hidden;border-left:6px solid #5b63d6}.cpW.d{border-left-color:#ffc65c}.cpW i{font-style:normal;font-size:13px}.cpW b{font:13px 'Bungee',var(--f-display)}.cpW span{margin-left:auto}   /* 카드 날씨: 사진과 이름 사이 흰 띠, 왼쪽 막대 노랑 낮·남색 밤(2026-12-04 사용자 선택: 흰 띠 시안 4) */
-@media (min-width:700px) and (min-height:501px){#cityPanel .cpIn{max-width:min(1400px,100%)}#cpList{grid-template-columns:repeat(auto-fill,minmax(max(220px,22%),1fr));gap:clamp(12px,1.2vw,20px)}.cpP{height:auto;aspect-ratio:16/9}#cityPanel h2{font-size:clamp(16px,1.8vw,24px)}.cpHd{min-height:52px;margin-bottom:16px}#cityPanel #start{padding:9px 20px;font-size:clamp(16px,1.5vw,20px)}.cpT b{font-size:clamp(15px,1.3vw,19px)}.cpT small{font-size:11px}.cpW{height:28px;font-size:12px}.cpW b{font-size:15px}.cpW i{font-size:15px}}   /* 넓은 화면(PC·태블릿): 반응형, 폭에 맞춰 칸 수가 늘어남(2026-12-04 사용자 요청) */
+@media (min-width:700px) and (min-height:501px){#cityPanel .cpIn{max-width:min(1400px,100%)}#cpList{grid-template-columns:repeat(auto-fill,minmax(max(220px,22%),1fr));gap:clamp(12px,1.2vw,20px)}.cpP{height:auto;aspect-ratio:16/9}#cityPanel h2{font-size:clamp(16px,1.8vw,24px)}.cpHd{min-height:52px;margin-bottom:16px}#cityPanel #start{max-width:min(520px,100%);padding:14px;font-size:clamp(18px,1.6vw,24px)}.cpT b{font-size:clamp(15px,1.3vw,19px)}.cpT small{font-size:11px}.cpW{height:28px;font-size:12px}.cpW b{font-size:15px}.cpW i{font-size:15px}}   /* 넓은 화면(PC·태블릿): 반응형, 폭에 맞춰 칸 수가 늘어남(2026-12-04 사용자 요청) */
 @media (min-width:700px) and (min-height:501px){.cpDN{width:44px;height:44px}.cpDN svg{width:17px;height:17px;left:4px;top:4px}}@media (orientation:landscape) and (max-height:500px){.cpDN{width:30px;height:30px}.cpDN svg{width:12px;height:12px;left:2px;top:2px}}
 @media (orientation:landscape) and (max-height:500px){.cpW{height:20px;font-size:10px;border-left-width:4px}.cpW b{font-size:11px}.cpW i{font-size:11px}}
 .cpT{display:flex;align-items:center;gap:7px;padding:6px 8px 8px;min-width:0}.cpT>span{min-width:0}
@@ -200,8 +201,12 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 .cp em{position:absolute;top:6px;right:6px;font:700 8px var(--f-num);font-style:normal;letter-spacing:.1em;text-transform:uppercase;padding:1px 4px;border-radius:2px;background:var(--amber);color:#1a0716}
 .cp.soon .cpP{display:grid;place-items:center;background:repeating-linear-gradient(135deg,#1b1235 0 10px,#221842 10px 20px);font:30px 'Bungee',var(--f-display);color:rgba(255,255,255,.25)}
 .cp.soon{opacity:.6;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
-@media (orientation:landscape) and (max-height:500px){#cityPanel .cpIn{max-width:720px}#cpList{grid-template-columns:repeat(4,1fr);gap:8px}.cpP{height:64px}.cpHd{min-height:30px;margin-bottom:6px}#cityPanel #start{padding:5px 12px;font-size:14px}}
-#cityPanel #start{position:absolute;right:0;top:50%;transform:translateY(-50%);padding:7px 14px;font:16px 'Bungee',var(--f-display);text-transform:uppercase;border-radius:6px;box-shadow:0 0 14px rgba(255,79,163,.55)}   /* GO: 오른쪽 위(2026-12-03 사용자 선택: 시안 1). 아래에 두면 도시가 늘 때 카드를 가렸다 */
+@media (orientation:landscape) and (max-height:500px){#cityPanel .cpIn{max-width:720px}#cpList{grid-template-columns:repeat(4,1fr);gap:8px}.cpP{height:64px}.cpHd{min-height:30px;margin-bottom:6px}}
+/* GO: 아래 고정 칸 전체(2026-12-08 사용자 선택: 시안 A, docs/mockups/city_go_button.html. 예전 오른쪽 위는 엄지가 닿기 어려움) */
+.cpGo{position:fixed;left:0;right:0;bottom:0;z-index:3;padding:10px max(16px,var(--sr)) calc(var(--sb) + 14px) max(16px,var(--sl));background:#0c0618;border-top:1px solid rgba(255,255,255,.1)}
+#cityPanel #start{display:block;width:100%;max-width:460px;margin:0 auto;padding:15px;font:22px 'Bungee',var(--f-display);text-transform:uppercase;border-radius:8px;box-shadow:0 0 18px rgba(255,79,163,.5)}
+.cpGo #cityNote{max-width:460px;margin:0 auto 8px;text-align:center}
+@media (orientation:landscape) and (max-height:500px){#cityPanel{padding-bottom:calc(var(--sb) + 62px)}.cpGo{padding-top:7px;padding-bottom:calc(var(--sb) + 8px)}#cityPanel #start{padding:8px;font-size:17px;max-width:720px}}
 /* 처음 한 번 받는 플레이어 정보(닉네임·국가·연령대). 보낸 값은 docs/STATS.md */
 #idPanel{position:fixed;inset:0;display:flex;overflow-y:auto;padding:calc(var(--st) + 12px) max(16px,var(--sr)) calc(var(--sb) + 16px) max(16px,var(--sl));background:linear-gradient(180deg,#1c1036,#0c0618);z-index:2}
 #idPanel[hidden]{display:none}
@@ -220,10 +225,29 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 #idGo{margin-top:auto;padding:16px;width:100%;font:24px 'Bungee',var(--f-display);text-transform:uppercase;position:sticky;bottom:0}
 #idGo:disabled{opacity:.45;box-shadow:none}
 #idPanel .idPriv{font-size:11px;color:#8a7fa6;text-align:center;margin:12px 0 0;line-height:1.5}
+/* 캐릭터 고르기(2026-12-07 사용자 선택: 시안 char_select2 1안). 처음 한 번만 캐릭터 → 플레이어 정보 순서, 지도 고르기 창의 Change로 다시 */
+#chPanel{position:fixed;inset:0;display:flex;overflow-y:auto;padding:calc(var(--st) + 12px) max(16px,var(--sr)) calc(var(--sb) + 16px) max(16px,var(--sl));background:linear-gradient(180deg,#1c1036,#0c0618);z-index:2}
+#chPanel[hidden]{display:none}
+#chPanel h2{font:28px 'Bungee',var(--f-display);margin:6px 0 4px;text-align:center;text-transform:uppercase;color:#fff;text-shadow:3px 3px 0 var(--hot)}
+#chPanel .idSub{margin:0 0 18px;text-align:center;color:var(--dim);font-size:14px}
+.idStep{font:700 11px var(--f-num);letter-spacing:.2em;color:var(--amber);text-align:center;margin-top:18px}
+#chList{display:flex;gap:10px}
+#chList button{flex:1;position:relative;border:2px solid var(--line);border-radius:8px;padding:8px 6px 10px;text-align:center;background:rgba(255,255,255,.03);color:var(--text)}
+#chList button[aria-checked="true"]{border-color:var(--hot);background:rgba(255,79,163,.14);box-shadow:0 0 16px rgba(255,79,163,.45)}
+#chList button[aria-checked="true"]::after{content:'✓';position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:var(--hot);font-size:14px;line-height:22px;color:#fff}
+#chList svg{width:100%;max-width:150px;height:auto;aspect-ratio:120/170;display:block;margin:0 auto}#chList .chF{display:flex;justify-content:center;align-items:flex-end;height:min(300px,40vh);margin:4px -6px 0;-webkit-mask:linear-gradient(180deg,#000 82%,transparent);mask:linear-gradient(180deg,#000 82%,transparent)}#chList .chF img{height:100%;max-width:100%;object-fit:contain;object-position:50% 100%;transform-origin:50% 100%;animation:chBreath 4s ease-in-out infinite}#chList button+button .chF img{animation-delay:-1.7s}@keyframes chBreath{0%,100%{transform:scale(1,1)}50%{transform:scale(1.008,1.018)}}@media (prefers-reduced-motion:reduce){#chList .chF img{animation:none}}
+#chList b{display:block;font:20px 'Bungee',var(--f-display);margin-top:4px}#chList i{font-style:normal;font-size:11px;color:var(--dim)}
+#chSoon{border:1px dashed var(--line);border-radius:8px;padding:10px;text-align:center;color:#8a7fa6;font-size:12px;margin-top:10px}
+#chGo{margin-top:auto;padding:16px;width:100%;font:24px 'Bungee',var(--f-display);text-transform:uppercase;position:sticky;bottom:0}
+#idMe{display:flex;align-items:center;gap:12px;width:100%;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:rgba(255,79,163,.1);color:var(--text);text-align:left}
+#idMe svg{width:44px;height:62px;flex:none}#idMe b{display:block;font:18px 'Bungee',var(--f-display)}#idMe small{font-size:12px;color:var(--dim)}
+/* 캐릭터 바꾸기: 오른쪽 위 사람 아이콘 동그라미(2026-12-08 사용자 선택 시안 1, docs/mockups/city_player_button.html). 예전 '캐릭터 · 닉네임 Change' 줄은 지움 */
+#cpChar{position:absolute;right:0;top:50%;transform:translateY(-50%);width:40px;height:40px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid var(--cyan);background:rgba(63,240,255,.1);color:var(--cyan)}#cpChar svg{width:21px;height:21px}
+@media (orientation:landscape) and (max-height:500px){#chPanel .cpIn{max-width:600px}#chPanel h2{font-size:20px;margin:0}#chPanel .idSub{margin:0 0 8px}.idStep{margin-top:0}#chList svg{max-width:84px}#chList .chF{height:130px}#chSoon{display:none}#chGo{padding:9px;font-size:17px;margin-top:10px}#idMe{grid-area:pm;padding:4px 8px}#idMe svg{width:30px;height:42px}#idPanel .idStep{grid-area:st;text-align:left}}
 /* 가로 휴대폰(2026-12-04 사용자 선택 B안): LET'S DRIVE를 오른쪽 위로, 국가·연령대는 두 칸. 키보드가 아래를 덮어도 버튼이 보인다 */
 @media (orientation:landscape) and (max-height:500px){
   #idForm{display:grid;grid-template-columns:1fr 1fr;column-gap:20px;max-width:720px;align-content:start;min-height:0;
-    grid-template-areas:"h go" "sub go" "nl nl" "ni ni" "cl al" "cs ag" "err err" "pv pv"}
+    grid-template-areas:"st go" "h go" "sub go" "pm pm" "nl nl" "ni ni" "cl al" "cs ag" "err err" "pv pv"}
   #idPanel h2{grid-area:h;margin:4px 0 0;font-size:22px;text-align:left}
   #idPanel .idSub{grid-area:sub;margin:0;text-align:left;font-size:13px}
   #idPanel label[for=idName]{grid-area:nl;margin:10px 0 6px}#idName{grid-area:ni;padding:9px 12px;font-size:15px}
@@ -312,15 +336,15 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 /* 버드뷰(2026-12-06 사용자 선택: 게임식 비행 B, 일시정지 메뉴에서 켬, 나는 동안 게임은 계속, docs/mockups/bird_fly.png) */
 body.birdOn #hud,body.birdOn #touch{display:none!important}
 #bird{position:fixed;inset:0;z-index:30;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
-#bird .bt{position:absolute;top:calc(12px + env(safe-area-inset-top));background:#1c1630cc;border:1px solid #ffffff33;border-radius:20px;padding:9px 14px;font:800 13px var(--f-body);color:#fff}
+#bird .bt{position:absolute;top:calc(12px + var(--st));background:#1c1630cc;border:1px solid #ffffff33;border-radius:20px;padding:9px 14px;font:800 13px var(--f-body);color:#fff}
 #birdBack{left:12px}#birdTag{right:12px;background:#ffd23f!important;border-color:#ffd23f!important;color:#111!important;pointer-events:none}
-#birdAlt{position:absolute;right:16px;top:calc(60px + env(safe-area-inset-top));font:800 12px var(--f-body);color:#cfc6e0;text-shadow:0 1px 3px #000;pointer-events:none}
-#bjoy{position:absolute;left:24px;bottom:calc(28px + env(safe-area-inset-bottom));width:120px;height:120px;border-radius:50%;border:2px solid #ffffff55;background:#ffffff14}
+#birdAlt{position:absolute;right:16px;top:calc(60px + var(--st));font:800 12px var(--f-body);color:#cfc6e0;text-shadow:0 1px 3px #000;pointer-events:none}
+#bjoy{position:absolute;left:24px;bottom:calc(28px + var(--sb));width:120px;height:120px;border-radius:50%;border:2px solid #ffffff55;background:#ffffff14}
 #bjk{position:absolute;left:38px;top:38px;width:44px;height:44px;border-radius:50%;background:#ffffff66;pointer-events:none}
 #bird .ud{position:absolute;right:24px;width:56px;height:56px;border-radius:50%;background:#1c1630cc;border:1px solid #ffffff44;color:#fff;font:900 20px var(--f-body);padding:0}
-#bUp{bottom:calc(94px + env(safe-area-inset-bottom))}#bDn{bottom:calc(28px + env(safe-area-inset-bottom))}#bird .ud.on{background:#ffd23f;color:#111}
+#bUp{bottom:calc(94px + var(--sb))}#bDn{bottom:calc(28px + var(--sb))}#bird .ud.on{background:#ffd23f;color:#111}
 #birdHelp{position:absolute;left:0;right:0;bottom:18px;text-align:center;font:700 12px var(--f-body);color:#cfc6e0;text-shadow:0 1px 3px #000;pointer-events:none}
-#bird #miniwrap{position:absolute;left:12px;top:calc(60px + env(safe-area-inset-top))}
+#bird #miniwrap{position:absolute;left:12px;top:calc(60px + var(--st))}
 #bird.pc #bjoy,#bird.pc .ud{display:none}#bird:not(.pc) #birdHelp{display:none}   /* 가로 휴대폰: 톱니 왼쪽 옆에(아래로 두면 기어와 겹침) */
 #b-nav.off{border-color:var(--line);box-shadow:none}
 #b-nav.off i{background:#8a7fa3;--nm:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M12%202%2020%2021%2012%2016.5%204%2021Z%22/%3E%3Cpath%20d%3D%22M3%203%2021%2021%22%20stroke-width%3D%222.2%22/%3E%3C/svg%3E")}
@@ -419,6 +443,9 @@ html.go1 #loading{display:flex!important}html.go1 #title{display:none!important}
 .spC i{background:#9dffc8}.spC u{background:transparent}
 .spW .spC{animation:spPop .34s steps(4) forwards}
 .spP .spC{animation:spPop .16s steps(2) forwards}
+#spP{zoom:1;align-items:center;font:400 11px/1 'Silkscreen',monospace;letter-spacing:.32em;color:#9dffc8;filter:drop-shadow(0 0 4px rgba(157,255,200,.7))}   /* PRESENTS: Silkscreen 글꼴, 지금의 약 65% 크기(2026-12-08 사용자 선택 1번, 시안 docs/mockups/splash_presents_font.html) */
+#spP b{font-weight:400;opacity:0;animation:spTy .01s forwards}@keyframes spTy{to{opacity:1}}
+#spP .spCur{width:.6em;height:.9em;margin-left:.2em}
 @keyframes spPop{0%{transform:scale(0) translateY(40%)}50%{transform:scale(1.55) translateY(-25%)}75%{transform:scale(.85)}100%{transform:scale(1)}}
 
 .spCur{width:calc(var(--c)*3);height:calc(var(--c)*5 + var(--gp)*4);background:#9dffc8;margin-left:var(--g);animation:spBl .5s steps(1) infinite;opacity:0}
@@ -431,6 +458,23 @@ html.go1 #loading{display:flex!important}html.go1 #title{display:none!important}
 #spPct{animation:spBl 1s steps(1) infinite}
 </style>
 <script>
+/* 같은 페이지에서 도시 바꾸기(2026-12-08 사용자 요청, docs/decisions.md "도시 바꾸기"): 전체 화면은 맨 위 문서에 걸려 있어서 주소를 새로 열면 풀린다.
+   그래서 전체 화면인 채 도시를 바꾸거나 다시 불러올 때는 맨 위 문서가 엔진을 치우고 껍데기(shell)가 되어, 게임을 틀(iframe, 주소 끝 embed=1) 안에서 연다(엔진 navTo·toShell).
+   EMBED: 내가 그 틀 안인가. __rec: 껍데기가 될 때 떼어 낼 창·문서 이벤트 목록(엔진이 통째로 메모리에 남지 않게) */
+window.__mkShell=function(src,ld){var B=document.body,f=document.createElement('iframe');f.id='shellF';f.title='City Arcade';f.setAttribute('allow','fullscreen; autoplay; gamepad; accelerometer; gyroscope; screen-wake-lock');f.setAttribute('allowfullscreen','');
+  f.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;border:0;background:#000;z-index:1';
+  var foc=function(){try{f.contentWindow.focus()}catch(e){}},off=function(){if(ld){ld.remove();ld=null}};
+  window.__shell={ready:function(){requestAnimationFrame(function(){requestAnimationFrame(off)})}};   // 틀 안 페이지가 로딩 화면을 그릴 준비가 되면 덮개를 걷는다
+  f.addEventListener('load',function(){off();foc()});addEventListener('focus',foc);f.src=src;B.appendChild(f)};
+window.EMBED=false;try{window.EMBED=/[?&]embed=1/.test(location.search)&&parent!==window&&!!parent.__shell}catch(e){}
+if(window.EMBED){(function(){   // 틀 안에서는 env(safe-area-*)가 0이라 맨 위 문서에서 재서 --st·--sb·--sl·--sr로 넣는다
+  var sa=function(){try{var d=parent.document,p=d.createElement('div');p.style.cssText='position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';d.body.appendChild(p);
+    var c=parent.getComputedStyle(p),s=document.documentElement.style;s.setProperty('--st',c.paddingTop);s.setProperty('--sr',c.paddingRight);s.setProperty('--sb',c.paddingBottom);s.setProperty('--sl',c.paddingLeft);p.remove()}catch(e){}};
+  sa();addEventListener('resize',sa)})()}
+else{(function(){var R=window.__rec=[],A=EventTarget.prototype.addEventListener;
+  EventTarget.prototype.addEventListener=function(t,f,o){var T=this||window;if(!R.off&&(T===window||T===document||T===document.documentElement||T===document.body||(window.visualViewport&&T===window.visualViewport)))R.push([T,t,f,o]);return A.call(T,t,f,o)}})()}
+</script>
+<script>
 (function(){var S=document.getElementById('splash');
  if(/[?&]go=1/.test(location.search)){document.documentElement.classList.add('go1');S.remove();return}   // 도시 바꾸기로 넘어온 경우: 로고 대신 처음부터 출발 로딩 화면을 보인다(첫 화면이 잠깐 비치지 않게)
  var F={E:'1111110000111101000011111',C:'0111110000100001000001111',O:'0111010001100011000101110',N:'1000111001101011001110001',P:'1111010001111101000010000',L:'1000010000100001000011111',R:'1111010001111101010010010',S:'0111110000011100000111110',T:'1111100100001000010000100'};   // 5×5 정사각형 도트 글자(2026-12-04 사용자 승인 시안 A)
@@ -439,8 +483,20 @@ html.go1 #loading{display:flex!important}html.go1 #title{display:none!important}
    b.innerHTML=F[ch].split('').map(function(v){return v==='1'?'<i></i>':'<u></u>'}).join('');el.appendChild(b)});return d0+txt.length*dt}
  var w=Math.min(innerWidth,520),c=Math.max(4,Math.floor((w-48)/53)-1);
  word(document.getElementById('spW'),'ECONOPOLE',c,1,c+1,.25,.16);
- var pc=c*.3,pP=document.getElementById('spP'),t1=word(pP,'PRESENTS',pc,.6,pc+1,1.85,.09);   // PRESENTS는 0.3배(2026-12-04 사용자 승인)
+ var pP=document.getElementById('spP'),t1=1.85+8*.09;pP.innerHTML='PRESENTS'.split('').map(function(ch,k){return '<b style="animation-delay:'+(1.85+k*.09).toFixed(2)+'s">'+ch+'</b>'}).join('');   // 글자가 한 자씩 찍힌다
  var cur=document.createElement('div');cur.className='spCur';cur.style.animationDelay=t1+'s';pP.appendChild(cur);
+ // 효과음: 낮은 쿵 + 글자마다 반짝 + 끝에 차임(2026-12-08 사용자 선택 3번). 로고 화면에선 브라우저가 허용할 때만 나고,
+ // 막혔으면 처음 TAP TO START를 누를 때 짧게 줄여 한 번 낸다(2026-12-08 사용자 요청). 로고에서 이미 났으면 다시 안 낸다
+ var played=false;
+ function logoSnd(A,dl,dp,end){var bp=function(t,f,len,v,ty,f2){var o=A.createOscillator(),g=A.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+len);
+   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.005);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g);g.connect(A.destination);o.start(t);o.stop(t+len+.02)};
+  var t0=A.currentTime+.02;played=true;bp(t0+dl,90,.6,.35,'sine',45);
+  for(var i=0;i<9;i++)bp(t0+dl+.135+i*dp,1200+i*90,.12,.04,'triangle');
+  var e=t0+end;[1047,1319,1568,2093].forEach(function(f,i){bp(e+i*.06,f,.6,.06,'sine')});setTimeout(function(){A.close()},(end+1.2)*1000)}
+ try{var A=new (window.AudioContext||window.webkitAudioContext)();
+  var go=function(){if(A.state!=='running'){A.close();return}logoSnd(A,.2,.16,t1+.1)};
+  A.state==='running'?go():Promise.race([A.resume(),new Promise(function(r){setTimeout(r,150)})]).then(go,go)}catch(e){}
+ window.__logoSfx=function(){if(played)return;played=true;try{var B=new (window.AudioContext||window.webkitAudioContext)();B.resume();logoSnd(B,0,.04,.5)}catch(e){}};
  var t0=performance.now(),frames=-1,done=false;
  function tick(now){if(done)return;var ready=window.__cityReady;if(ready)frames++;
   var el=(now-t0)/1000;
@@ -497,7 +553,8 @@ html.go1 #loading{display:flex!important}html.go1 #title{display:none!important}
     <div class="ldroad"><div class="ldbar"></div><div class="ldcar"></div></div><div class="ldtip" id="ldTip"></div></div>
 </div>
 <script>window.ldPhoto=function(id){var L=document.getElementById('loading'),P=document.getElementById('ldPh');if(!L||!P||!id)return;L.classList.remove('ph');var im=new Image();im.onload=function(){P.style.backgroundImage='url('+im.src+')';L.classList.add('ph')};im.src='img/cities/'+id+'_ld.jpg?v=1'};   // 로딩 배경 사진(없으면 예전 노을 그림 그대로)
-if(document.documentElement.classList.contains('go1')){var m=/[?&]city=([a-z]+)/.exec(location.search);ldPhoto(m?m[1]:'manhattan');document.getElementById('ldCity').textContent=(m?m[1]:'manhattan').toUpperCase()}</script>
+if(document.documentElement.classList.contains('go1')){var m=/[?&]city=([a-z]+)/.exec(location.search);ldPhoto(m?m[1]:'manhattan');document.getElementById('ldCity').textContent=(m?m[1]:'manhattan').toUpperCase()}
+if(window.EMBED){try{parent.__shell.ready()}catch(e){}}</script>
 <div id="title" class="over">
   <div class="arcTop"><span id="arcCredit">Credit $0</span><span>Goal <span id="goalTop">$20,000</span></span></div>
   <div class="card">
@@ -510,11 +567,23 @@ if(document.documentElement.classList.contains('go1')){var m=/[?&]city=([a-z]+)/
   </div>
   <p class="arcFoot"><span id="credit"></span> · <span id="ver"></span></p>
   <div id="cityPanel" hidden><div class="cpIn">
-    <div class="cpHd"><button class="cpBack" id="cpBack" type="button">‹ Back</button><h2>Select city</h2><button class="go" id="start" type="button">Go ▶</button></div>
+    <div class="cpHd"><button class="cpBack" id="cpBack" type="button">‹ Back</button><h2>Select city</h2><button id="cpChar" type="button" aria-label="Change player"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4.5 4.5-6 8-6s6.5 1.5 8 6"/></svg></button></div>
     <div id="cpList" role="radiogroup" aria-label="Cities"></div>
+    <div class="cpGo"><button class="go" id="start" type="button">Go ▶</button></div>
+  </div></div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+   <symbol id="ch-kay" viewBox="0 0 120 170"><path d="M30 70Q24 20 60 16Q96 20 90 70L94 120Q60 128 26 120Z" fill="#2b1a14"/><rect x="52" y="78" width="16" height="16" fill="#e8b896"/><ellipse cx="60" cy="58" rx="22" ry="27" fill="#f0c3a1"/><path d="M37 54Q40 26 62 28Q84 30 84 56Q74 38 56 40Q44 44 37 54Z" fill="#2b1a14"/><circle cx="51" cy="60" r="2.6" fill="#2a1d1a"/><circle cx="69" cy="60" r="2.6" fill="#2a1d1a"/><path d="M54 73Q60 77 66 73" stroke="#c4566c" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M24 170Q26 100 60 94Q94 100 96 170Z" fill="#ff4fa3"/><path d="M48 96L60 112L72 96" fill="#f0c3a1"/></symbol>
+   <symbol id="ch-jack" viewBox="0 0 120 170"><rect x="51" y="78" width="18" height="18" fill="#c9966e"/><ellipse cx="60" cy="56" rx="22" ry="27" fill="#dcaa82"/><path d="M37 52Q35 26 60 25Q86 25 83 51Q81 39 72 36Q60 40 47 36Q40 42 37 52Z" fill="#161412"/><circle cx="51" cy="58" r="2.6" fill="#3b2516"/><circle cx="69" cy="58" r="2.6" fill="#3b2516"/><path d="M45 50L56 49M64 49L75 50" stroke="#161412" stroke-width="2.6"/><path d="M60 58L58 67L62 67" stroke="#b78562" stroke-width="1.6" fill="none"/><path d="M53 73Q60 77 67 73" stroke="#9a5a48" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M20 170Q22 102 60 96Q98 102 100 170Z" fill="#f4f3f0"/><path d="M50 97L60 114L70 97Z" fill="#dcaa82"/><path d="M47 96L56 116L60 104M73 96L64 116L60 104" stroke="#cfcdc8" stroke-width="2" fill="#fbfbfa"/><path d="M60 116V170" stroke="#dddbd6" stroke-width="1.6"/></symbol>
+  </defs></svg>
+  <div id="chPanel" hidden><div class="cpIn">
+    <div class="idStep">STEP 1 / 2</div><h2>Choose player</h2><p class="idSub">Who's behind the wheel?</p>
+    <div id="chList" role="radiogroup" aria-label="Players"></div>
+    <p id="chSoon">More players coming soon</p>
+    <button class="go" id="chGo" type="button">Next ▶</button>
   </div></div>
   <div id="idPanel" hidden><form class="cpIn" id="idForm" novalidate>
-    <h2>Driver ID</h2><p class="idSub">Who's behind the wheel?</p>
+    <div class="idStep">STEP 2 / 2</div><h2>Player info</h2><p class="idSub">Tell us about you</p>
+    <button type="button" id="idMe"><svg><use href="#ch-kay"/></svg><span><b>KAY</b><small>‹ Change player</small></span></button>
     <label for="idName">NAME</label><input id="idName" maxlength="16" autocomplete="nickname" placeholder="Nickname" enterkeyhint="next">
     <label for="idCountry">COUNTRY <small>Optional</small></label><select id="idCountry"></select>
     <span class="idL" id="idAgeL">AGE <small>Optional</small></span><div id="idAge" role="radiogroup" aria-labelledby="idAgeL"></div>
@@ -584,7 +653,7 @@ if(document.documentElement.classList.contains('go1')){var m=/[?&]city=([a-z]+)/
     else if(f&&!f.soon)C=f;
     else if(f)window.CITY_NOTE=f.name+' is coming soon. Opening Manhattan for now.'}catch(e){}
   const id=C.id;window.CITY_ID=id;window.CITY_DIR='cities/'+id+'/';
-  document.write('<script src="cities/'+id+'/city.js?v=54"><\/script><script src="cities/'+id+'/map.js?v=40"><\/script>'+(C.terrain?'<script src="cities/'+id+'/terrain.js?v=2"><\/script>':'')+(C.extras?'<script src="cities/'+id+'/extras.js?v=40"><\/script>':''));   // extras.js: 도시 전용 모양·소품(ENGINE_PLAN 6단계)
+  document.write('<script src="cities/'+id+'/city.js?v=56"><\/script><script src="cities/'+id+'/map.js?v=42"><\/script>'+(C.terrain?'<script src="cities/'+id+'/terrain.js?v=2"><\/script>':'')+(C.extras?'<script src="cities/'+id+'/extras.js?v=49"><\/script>':''));   // extras.js: 도시 전용 모양·소품(ENGINE_PLAN 6단계)
 })();
 </script>
 <!--/CITY-LOAD-->
@@ -815,6 +884,7 @@ window.Crew={setup,saveRest,toRest,sit,reach,curl,aim,turnW,rotW,faceInit,face,l
 (function(){
 'use strict';
 const $=s=>document.querySelector(s);
+const EMB=!!window.EMBED,FSD=EMB?parent.document:document,fsOn=()=>!!(FSD.fullscreenElement||FSD.webkitFullscreenElement);let DEAD=false;   // EMB: 껍데기 안 틀에서 도는 중(전체 화면은 맨 위 문서 FSD에 건다). DEAD: 껍데기가 되어 엔진을 치운 뒤
 if(!window.THREE){ $('#title').hidden=true; $('#nogl').hidden=false; return; }
 
 /* ---------- 유틸 ---------- */
@@ -827,7 +897,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const wrapA=a=>{if(!isFinite(a))return 0;if(a>Math.PI||a<-Math.PI)a-=Math.PI*2*Math.round(a/(Math.PI*2));return a};   // 값이 엉뚱해도 끝없이 돌지 않게
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 /* 도시 설정(cities/<도시>/city.js)으로 시작 화면 글자 채우기 */
-const VERSION='0.249';
+const VERSION='0.285';
 document.title='City Arcade: '+CITY.name;
 if(CITY.intro){const I=CITY.intro,b=$('#cityIntro'),e=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));   // 도시 소개 카드(city.js intro{name,line,items:[{svg,text}]})
   b.innerHTML=`<div class="ciName">${e(I.name||CITY.label)}</div><div class="ciCard">${I.line?`<p>${e(I.line)}</p>`:''}${(I.items||[]).map(it=>`<div class="ciIt">${it.svg||''}<span>${e(it.text)}</span></div>`).join('')}</div>`;b.hidden=false;$('#title').classList.add('hasIntro')}
@@ -933,6 +1003,7 @@ const BLD_Q=(x,z)=>BLD_H.get(BLD_K(Math.floor(x/30),Math.floor(z/30)))||BLD_E;
 function inPoly(pts,x,z){let c=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const a=pts[i],b=pts[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
 function inBuilding(x,z,pad){
   for(const b of BLD_Q(x,z)){if(x<b.bb[0]-pad||x>b.bb[2]+pad||z<b.bb[1]-pad||z>b.bb[3]+pad)continue;
+    if(b.open&&b.open(x,z))continue;   // 도시 전용: 안으로 걸어 들어가는 건물(파리 생라자르역 대합실). open(x,z)가 true면 그 자리는 건물이 아님
     if(inPoly(b.pts,x,z))return b;
     if(pad>0)for(let i=0,j=b.pts.length-1;i<b.pts.length;j=i++){const a=b.pts[j],c=b.pts[i],dx=c[0]-a[0],dz=c[1]-a[1],L2=dx*dx+dz*dz||1;let t=((x-a[0])*dx+(z-a[1])*dz)/L2;t=t<0?0:t>1?1:t;
       if(Math.hypot(a[0]+dx*t-x,a[1]+dz*t-z)<pad)return b}}
@@ -1477,7 +1548,7 @@ function groundBuild(){const T=GND.T;if(!GND.ok||T.mesh===false)return;const TH=
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
     g.setIndex(idx);g.computeVertexNormals();g.computeBoundingSphere();const m=new THREE.Mesh(g,mat);m.renderOrder=2;scene.add(m)}}
 window.__gnd=GND;
-const XAPI={addFar,ground:GND,sunAt,skyHour:skyHourOf,get tunnels(){return TUNS},get fuel(){return FUEL&&(fuelStations(),FUEL.nextText=fuelNextText,FUEL)},THREE,get CUR(){return CUR},scene,windowMat,WARM,MIX,COOL,stoneMat,spireMat,roofMat,cnv,pick:a=>pick(a),R,rr,LL,MT,STY,aniso,ironMat,buildingGeo,texGlow,inBuilding,roadD:(x,z)=>roadDepth(ROAD_Q,x,z,_road).d,get LANDMARKS(){return LANDMARKS},get ENV(){return ENV},get GROUND(){return GROUND},get camera(){return camera},localHour:()=>localHour(),get PED(){return PED}};   // extras.js가 쓰는 엔진 도구. PED: 길 행인 InstancedMesh 묶음(읽기만, 방콕 우산)
+const XAPI={addFar,ground:GND,sunAt,skyHour:skyHourOf,get tunnels(){return TUNS},get fuel(){return FUEL&&(fuelStations(),FUEL.nextText=fuelNextText,FUEL)},THREE,get CUR(){return CUR},scene,windowMat,WARM,MIX,COOL,stoneMat,spireMat,roofMat,cnv,pick:a=>pick(a),R,rr,LL,MT,STY,aniso,ironMat,buildingGeo,texGlow,inBuilding,inWater,bldAdd,roadD:(x,z)=>roadDepth(ROAD_Q,x,z,_road).d,get LANDMARKS(){return LANDMARKS},get ENV(){return ENV},get GROUND(){return GROUND},get camera(){return camera},localHour:()=>localHour(),get PED(){return PED}};   // extras.js가 쓰는 엔진 도구. PED: 길 행인 InstancedMesh 묶음(읽기만, 방콕 우산)
 /* 망사르 지붕 도우미 (도시 전용 CX.mansard(b,h,X) → {mh:지붕 높이, ins:안쪽으로 들어가는 폭, dormer:지붕창 벽 재질, win:지붕창 유리 재질, chim:굴뚝 재질, gap:지붕창 간격} 또는 null) */
 function mansardPlan(P,sg,MS){let Q=P.slice(),ch=true;const tol=1;   // 거의 일직선인 점과 아주 짧은 변을 지워 1m 안쪽으로 다듬는다
   while(ch&&Q.length>3){ch=false;for(let i=0;i<Q.length&&Q.length>3;i++){const a=Q[(i+Q.length-1)%Q.length],b=Q[i],c=Q[(i+1)%Q.length],L=Math.hypot(c[0]-a[0],c[1]-a[1])||1;
@@ -3327,13 +3398,26 @@ function spawnTraffic(){
 }
 function trafficLogical(t){const e=t.e,p=edgeAt(e,t.dir>0?t.s:e.len-t.s),fx=p.dx*t.dir,fz=p.dz*t.dir,o=laneOff(e,t.k)+(t.lo||0);   // t.lo: 차선 안 좌우 비킴(방콕 오토바이 무리, ±0.8m 안쪽)
   t.lx=p.x-fz*o;t.lz=p.z+fx*o;t.lh=Math.atan2(fx,fz);t.fx=fx;t.fz=fz}
+let TUID=0;window.__traffic=traffic;   // __traffic: 시험용(tools/tests/ktm_stall.js)
 function updateTraffic(t,dt){
   const Dx=t.fx,Dz=t.fz,racer=t.kind==='racer';let target=t.cruise,block=false;
-  const check=(o,ped,gap)=>{const dx=o.x-t.x,dz=o.z-t.z,ah=dx*Dx+dz*Dz,side=Math.abs(dx*-Dz+dz*Dx),far=racer?(ped?34:28):ped?15+(t.fast?8:0):(gap?gap+6:11)+(t.fast?8:0);if(ah>0&&ah<far&&side<2.6){if(racer&&!ped)block=true;else target=Math.min(target,Math.max(0,(ah-(racer?8:gap||5))*(racer?1.2:1.5)))}};
+  /* 교통끼리 얽혀 서는 것 막기(2026-12-08 카트만두 휴대폰 신고: 좁은 길에서 오토바이 무리가 길 가운데 서서 안 움직임. 엔진 공통).
+     tr=1 다른 교통 차, tr=2 세워 둔 차. ① 마주 오는 차(진행 방향이 반대)는 앞차로 보지 않는다(좁은 길에서 옆 차선이 2.6m 안이라 서로 보고 섬)
+     ② 서로를 앞차로 보는 쌍(교차로에서 엇갈림)은 번호(uid)가 작은 쪽이 먼저 간다 ③ 그래도 교통·세워 둔 차 때문에 5초 넘게 서 있으면 3초 동안 그 차들을 무시하고 빠져나간다(t.free). 내 차·사람·경찰 앞에서는 그대로 선다.
+     t.hold: 내 차·사람·경찰·정차 때문에 선 차와 그 뒤에 줄 선 차. 이런 줄은 정상이라 ③으로 풀지 않는다(풀면 앞차 속으로 겹쳐 들어간다) */
+  let jam=false,hold=false;const uid=t.uid||(t.uid=++TUID);
+  const check=(o,ped,gap,tr)=>{const dx=o.x-t.x,dz=o.z-t.z,ah=dx*Dx+dz*Dz,side=Math.abs(dx*-Dz+dz*Dx),far=racer?(ped?34:28):ped?15+(t.fast?8:0):(gap?gap+6:11)+(t.fast?8:0);if(ah>0&&ah<far&&side<2.6){
+    if(tr&&!racer){const stp=(ah-(gap||5))*1.5<1;if(o.hold){if(stp)hold=true}else{if(t.free>0)return;
+      if(tr===1&&o.fx!==undefined){if(o.fx*Dx+o.fz*Dz<-.5)return;
+        const a2=-(dx*o.fx+dz*o.fz),s2=Math.abs(dx*o.fz-dz*o.fx);if(a2>0&&a2<11&&s2<2.6&&uid<(o.uid||(o.uid=++TUID)))return}
+      if(stp)jam=true}}
+    else if(!racer&&(ah-(gap||5))*1.5<1)hold=true;
+    if(racer&&!ped)block=true;else target=Math.min(target,Math.max(0,(ah-(racer?8:gap||5))*(racer?1.2:1.5)))}};
   check(player,false,onFoot?0:13);   // 내 차 뒤에서는 13m 떨어져 선다(카메라가 8.6m 뒤에 있어 5m에 서면 화면 아래를 가린다)
-  if(onFoot)check(walker);for(const p of police)check(p);for(const c of parked)check(c);for(const o of traffic)if(o!==t)check(o);
+  if(onFoot)check(walker);for(const p of police)check(p);for(const c of parked)check(c,false,0,2);for(const o of traffic)if(o!==t)check(o,false,0,1);
   for(const q of peds)if(q.state!=='dead'&&(q.transit||(q.attn||racer)&&(q.state==='cross'||Math.abs(q.off)<t.e.hw+.3)))check(q,true);   // 폭주차도 사람은 보고 선다   // 사람 앞에서는 멈춘다(가끔 못 보는 운전자도 있다)
   if(racer){t.lc=(t.lc||0)-dt;if(block){if(t.lc<=0){t.k++;t.lc=.7}else target=Math.min(target,16)}}   // 폭주차: 막히면 차선을 바꾼다
+  t.hold=hold||t.stop>0;if(t.free>0)t.free-=dt;if(jam&&!t.hold&&t.v<.3){t.jam=(t.jam||0)+dt;if(t.jam>5){t.free=3;t.jam=0}}else t.jam=0;
   if(t.stop>0){t.stop-=dt;target=0}
   t.v+=clamp(target-t.v,(racer?-26:-14)*dt,(racer?6:t.fast?3.2:2.2)*dt);   // 출발은 부드럽게(예전 6m/s²라 멈췄다가 확 빨라 보였다)
   t.s+=t.v*dt;
@@ -4004,14 +4088,16 @@ let kayMP=null;
 function kayLit(d){if(d!==undefined)kayLit.d=d;const k=kayLit.d||0;for(const m of kayLit.M||[]){m.color.setScalar(1-.25*k);m.emissive.setScalar(.204-.154*k)}}
 function kayFit(dir){
   const want=QS.get('fit');
-  return fetch(dir+'outfits/list.json').then(r=>r.json()).then(Ls=>{let it=want&&Ls.find(o=>o.id===want);
+  return fetch(dir+'outfits/list.json').then(r=>r.json()).then(Ls=>{Ls=Ls.filter(o=>!o.casinoOnly);/* casinoOnly: 카지노에서만 입는 옷(바니걸, 2026-12-07) */let it=want&&Ls.find(o=>o.id===want);
     if(!it){const sh=[...new Set(Ls.map(o=>o.shape))],s1=sh[Math.random()*sh.length|0],c=Ls.filter(o=>o.shape===s1);it=c[Math.random()*c.length|0]}
     if(!it||it.shape==='tee')return null;
     return fetch(dir+'outfits/'+it.shape+'.json').then(r=>r.json()).then(O=>({O,tex:it.tex,id:it.id}))}).catch(()=>null);
 }
+// 고른 캐릭터(2026-12-07 사용자 선택: KAY·JACK). 시험은 주소 ?char=jack. 잭은 "Jack 남자캐릭터 설정" 세션 확정 모델(chars/jack/, 원본 tools/characters/makehuman/jack/), 옷 갈아입기 없음
+function heroChar(){const q=QS.get('char');if(q==='jack'||q==='kay')return q;try{return STATS.char()}catch(e){return 'kay'}}
 function kayModel(){   // 모델·그림은 한 번만 받아 걷는 케이와 운전석 케이가 함께 쓴다(geometry·material 공유)
-  const dir='chars/kay/';
-  return kayMP||(kayMP=Promise.all([fetch(dir+'hero_game.json').then(r=>r.json()),kayFit(dir)]).then(([M,F])=>new Promise((res,rej)=>{const T=THREE,L=new T.TextureLoader();let pend=1;M.G=[];window.__kayFit=F?F.id:'tee';
+  if(kayMP)return kayMP;const J=heroChar()==='jack',dir=J?'chars/jack/':'chars/kay/';kayModel.ch=J?'jack':'kay';
+  return (kayMP=Promise.all([fetch(dir+(J?'jack_game.json':'hero_game.json')).then(r=>r.json()),J?null:kayFit(dir)]).then(([M,F])=>new Promise((res,rej)=>{const T=THREE,L=new T.TextureLoader();let pend=1;M.G=[];window.__kayFit=F?F.id:'tee';
     const done=()=>{if(--pend===0)res(M)},MC={},MS=[];
     // 옷을 입으면: 티·반바지는 빼고, 옷 속에 가려질 몸 삼각형(hide: [시작,개수] 줄)도 빼서 뚫고 나오지 않게 한다. 옷 파일의 'skin'은 게임 몸에 없는 살(어깨·허벅지 위)이라 몸 그림을 그대로 쓴다
     for(const m of M.meshes){if(F&&(m.name==='tee'||m.name==='shorts'))continue;let idx=m.idx;
@@ -4052,13 +4138,17 @@ function loadKay(){
 const KS={y:-.02,z:.09,back:14,one:0};   // 2026-12-06 사용자 선택 2번(살짝 기대어 앉음). 시안 docs/mockups/kay_drive_cands.jpg
 function kaySeat(inner,parts,m){
   kayModel().then(M=>{const I=kayInst(M),K=I.K,B=K.B,q=_kq,old=m.P.root;
-    I.root.position.set(.42,.74-K.g2.position.y-(B.Root.position.y+K.py)*KSC+KS.y,-.5+KS.z);I.root.visible=old.visible;inner.add(I.root);inner.remove(old);m.P.root=I.root;m.KD=I;m.T0=m.T;m.T=null;
+    I.root.position.set(.42,.74-K.g2.position.y-(B.Root.position.y+K.py)*KSC+KS.y,-.5+KS.z);I.root.visible=old.visible;inner.add(I.root);inner.remove(old);m.P.root=I.root;m.KD=I;if(m.T)m.T0=m.T;m.T=null;if(!kaySeat.L.some(a=>a[2]===m))kaySeat.L.push([inner,parts,m]);
     for(const s of ['l','r']){const sg=s==='l'?1:-1;
       B['thigh_'+s].quaternion.setFromAxisAngle(_kX,-88*DEG).multiply(q.setFromAxisAngle(_kZ,-sg*3*DEG));B['calf_'+s].quaternion.setFromAxisAngle(_kX,36*DEG);B['foot_'+s].quaternion.setFromAxisAngle(_kX,-30*DEG);   // 다리를 앞으로 뻗어 발이 차 바닥 아래로 나오지 않게(1.1배에서 신발이 차 밑으로 보였음)
       ['index','middle','ring','pinky'].forEach(f=>{for(const j of ['01','02','03'])B[f+'_'+j+'_'+s].quaternion.setFromAxisAngle(K.fk[s],sg*((KS.one&&s==='l')?18:55)*DEG)})}
     B.spine_01.quaternion.setFromAxisAngle(_kX,-KS.back*DEG);B.spine_03.quaternion.setFromAxisAngle(_kX,KS.back*.35*DEG);B.neck_01.quaternion.setFromAxisAngle(_kX,KS.back*.4*DEG);
   }).catch(()=>{});
 }
+kaySeat.L=[];
+// 캐릭터를 바꾸면(처음 고를 때 포함, 페이지는 케이로 먼저 불러 둠) 걷는 인물·운전석 인물을 새 모델로 바꿔 끼운다
+function heroSwap(){if(!KAYMH||!kayMP||kayModel.ch===heroChar())return;kayMP=null;loadKay();for(const a of kaySeat.L)kaySeat(...a)}
+addEventListener('ca-char',()=>{heroSwap();heroLines()});
 const _ks=new THREE.Vector3(),_kd=new THREE.Vector3(),_ke=new THREE.Vector3(),_kp=new THREE.Vector3(),_kv=new THREE.Vector3(),_kpq=new THREE.Quaternion(),_kq2=new THREE.Quaternion();
 function kayReach(K,s,target,pole){   // 어깨에서 목표(월드 좌표)까지 팔 두 마디를 편다. pole: 팔꿈치가 향할 쪽
   const B=K.B,R=K.arm[s],up=B['upperarm_'+s],lo=B['lowerarm_'+s],sc=_kv.setFromMatrixScale(K.g2.matrixWorld).x,a=R.La*sc,b=R.Lb*sc;
@@ -4082,6 +4172,8 @@ const KR=window.__KR={A:.2,bias:.16,add:8,tw:0,lean:.24,len:3.04,el:62,sw:.5,kb:
 // 2026-12-07 사용자 선택 1번(달리기 시속 30km, 통통 튐 줄임). sp 달리는 속도(m/s)·gnd 골반이 발 높이를 따라가는 정도(1 그대로)·hop 뜰 때 올림. 예전 값: len 1.9, sp 7, gnd 1
 const KW=window.__KW={A:.36,add:5,bob:.65,len:1.5,sp:2};   // 2026-12-06 사용자 선택 2번(자세 고침 + 시속 약 7km). 예전 값: A .42, add 0, bob 1, len 1.35, sp 1.6
 //   // 걷기 값: 허벅지 흔들기·다리 모으기 더하기(도)·골반 오르내림 배율(1 그대로)·한 주기 길이(m)·걷는 속도(m/s)
+// 서 있을 때 팔 값(r 옆으로 들기·f 앞뒤·e 팔꿈치·t 비틀기, cl 쇄골 내림, 도). 잭은 사진용 확정 자세(tools/characters/makehuman/jack/README.md: 쇄골 7도 내림, raise -21·fwd -3·twist 0·elbow 8). 케이 값(비틀기 25)을 그대로 쓰면 잭 셔츠 어깨가 뾰족하게 솟았음(2026-12-08 사용자 "어깨가 이상함")
+const KA=window.__KA={kay:{l:{r:-29,f:6,e:14,t:25},r:{r:-30,f:5,e:12,t:22},cl:0},jack:{l:{r:-21,f:-3,e:8,t:0},r:{r:-21,f:-3,e:8,t:0},cl:-7,fz:-18}};   // fz: 아래팔을 안쪽으로 접는 각도(2026-12-08 사용자 선택 2번 "팔꿈치 안 벌어지게 일자로", 시안 docs/mockups/jack_elbow_cands.jpg)
 function kayWalk(K,dt,sp){
   if(window.__kf){const f=window.__kf;sp=f.sp;dt=0;K.mv=clamp(sp/1.2,0,1);K.run=clamp((sp-KW.sp-.6)/3,0,1);K.ph=f.ph}   // 시험용: 자세를 멈춰 찍기(tools/tests/kay_run_sheet.js)
   const B=K.B,q=_kq;K.mv+=(clamp(sp/1.2,0,1)-K.mv)*Math.min(1,dt*9);K.run+=(clamp((sp-KW.sp-.6)/3,0,1)-K.run)*Math.min(1,dt*7);
@@ -4097,9 +4189,9 @@ function kayWalk(K,dt,sp){
     B['thigh_'+s].quaternion.setFromAxisAngle(_kX,a).multiply(q.setFromAxisAngle(_kZ,-sg*(6-4*mv+KW.add*wk+KR.add*rm)*DEG)).multiply(q.setFromAxisAngle(_kY,sg*4*DEG));
     B['calf_'+s].quaternion.setFromAxisAngle(_kX,k);
     B['foot_'+s].quaternion.setFromAxisAngle(_kX,ft).multiply(q.setFromAxisAngle(_kZ,sg*6*DEG*(1-mv))).multiply(q.setFromAxisAngle(_kY,sg*6*DEG));
-    const R=K.arm[s],S=s==='l'?{r:-29,f:6,e:14,t:25}:{r:-30,f:5,e:12,t:22},sw=sn*(.34+KR.sw*run)*mv,el=S.e+(10+KR.el*run)*mv+Math.max(0,-sn)*14*mv,tw=S.t+(KR.tw-25)*rm;
+    const R=K.arm[s],KA=window.__KA[kayModel.ch==='jack'?'jack':'kay'],S=KA[s],sw=sn*(.34+KR.sw*run)*mv,el=S.e+(10+KR.el*run)*mv+Math.max(0,-sn)*14*mv,tw=S.t+(KR.tw-25)*rm;
     B['upperarm_'+s].quaternion.setFromAxisAngle(_kX,sw+.1*run*mv).multiply(q.setFromAxisAngle(_kY,-sg*S.f*DEG)).multiply(q.setFromAxisAngle(_kZ,sg*S.r*DEG)).multiply(q.setFromAxisAngle(R.U,sg*tw*DEG));
-    B['lowerarm_'+s].quaternion.setFromAxisAngle(R.E,(el-39)*DEG)}
+    B['lowerarm_'+s].quaternion.setFromAxisAngle(_kZ,sg*(KA.fz||0)*DEG).multiply(q.setFromAxisAngle(R.E,(el-39)*DEG));B['clavicle_'+s].quaternion.setFromAxisAngle(_kZ,sg*KA.cl*DEG)}
   const fc=Math.round(rm*20)/20;if(fc!==K.fc&&KR.fist){K.fc=fc;   // 달릴 때 손을 가볍게 쥔다(걷기·서기는 힘 뺀 손 그대로, 속도에 따라 섞음)
     for(const s of ['l','r']){const sg=s==='l'?1:-1;['index','middle','ring','pinky'].forEach((f,i)=>{[['01',.9,.85],['02',1.1,1.15],['03',.8,.8]].forEach(([j,k,kf])=>B[f+'_'+j+'_'+s].quaternion.setFromAxisAngle(K.fk[s],sg*((12+4*i)*k*(1-fc)+(KR.fist+3*i)*kf*fc)*DEG))});}}
   const tw=Math.sin(p)*mv;
@@ -4138,7 +4230,12 @@ function stepWalker(dt){
   let mag=Math.min(1,Math.hypot(ix,iy));if(mag<.18)mag=0;
   const run=(k.ShiftLeft||k.ShiftRight||tGas)&&mag>0;
   let sp=0;
-  if(mag){
+  if(fpWalk()){   // 걷기 1인칭(2026-12-08): 보는 쪽이 곧 몸 방향이라 좌우는 몸을 돌리고 앞뒤로만 걷는다(3인칭 방식 그대로면 옆으로 밀 때 제자리에서 빙빙 돈다)
+    if(Math.abs(ix)>.12)w.h=wrapA(w.h-ix*(.5+.5*Math.abs(ix))*2.4*dt);w.camYaw=w.h;
+    const f=Math.abs(iy)<.18?0:clamp(iy,-1,1);
+    if(f){sp=((k.ShiftLeft||k.ShiftRight||tGas)&&f>0?KR.sp:KW.sp)*Math.abs(f)*(f<0?.6:1);const d=f<0?-1:1;w.x+=Math.sin(w.h)*sp*dt*d;w.z+=Math.cos(w.h)*sp*dt*d}
+    w.bob=(w.bob||0)+sp*dt;
+  }else if(mag){
     // 화면 기준 방향: 위 = 카메라가 보는 쪽, 오른쪽 = 화면 오른쪽
     const cf=Math.sin(w.camYaw),cz=Math.cos(w.camYaw),dx=cf*iy-cz*ix,dz=cz*iy+cf*ix,L=Math.hypot(dx,dz);
     const th=Math.atan2(dx,dz);w.h=wrapA(w.h+wrapA(th-w.h)*Math.min(1,dt*11));
@@ -4286,7 +4383,7 @@ let gameIsOff=false;
 function gameOff(){try{saveTrip()}catch(e){}try{STATS.flush()}catch(e){}   // 탭이 안 닫혀도 마지막 플레이 기록을 보낸다(docs/STATS.md)
   gameIsOff=true;running=false;paused=false;$('#paused').hidden=true;$('#howPanel').hidden=true;
   try{if(AC)AC.close()}catch(e){}
-  try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}
+  try{if(fsOn())FSD.exitFullscreen()}catch(e){}
   try{window.close()}catch(e){}
   setTimeout(()=>{$('#offScreen').hidden=false},250)}
 $('#pmBird').addEventListener('click',()=>{togglePause();birdSet(true)});
@@ -4305,7 +4402,7 @@ $('#pmBird').addEventListener('click',()=>{togglePause();birdSet(true)});
  const je=e=>{if(e.pointerId!==jid)return;jid=null;BIRD.jx=BIRD.jy=0;K.style.transform=''};J.addEventListener('pointerup',je);J.addEventListener('pointercancel',je);
  const LK=new Map();   // 빈 화면 끌기: 고개 돌리기(손가락 여러 개도 따로)
  d.addEventListener('pointerdown',e=>{if(e.target!==d)return;e.preventDefault();try{d.setPointerCapture(e.pointerId)}catch(_){};LK.set(e.pointerId,[e.clientX,e.clientY])});
- d.addEventListener('pointermove',e=>{const p=LK.get(e.pointerId);if(!p)return;BIRD.yaw-=(e.clientX-p[0])*.005;BIRD.pit=clamp(BIRD.pit-(e.clientY-p[1])*.004,-1.5,.35);p[0]=e.clientX;p[1]=e.clientY});
+ d.addEventListener('pointermove',e=>{const p=LK.get(e.pointerId);if(!p)return;BIRD.yaw+=(e.clientX-p[0])*.005;BIRD.pit=clamp(BIRD.pit+(e.clientY-p[1])*.004,-1.5,.35);/* 끄는 대로 화면이 손가락을 따라감(스트리트뷰 방식, 2026-12-08 사용자 선택) */p[0]=e.clientX;p[1]=e.clientY});
  const le=e=>LK.delete(e.pointerId);d.addEventListener('pointerup',le);d.addEventListener('pointercancel',le)}
 function birdSet(on){if(on===BIRD.on)return;if(on&&(!running||paused))return;BIRD.on=on;document.body.classList.toggle('birdOn',on);$('#bird').hidden=!on;
   if(on){const h=onFoot?walker.camYaw:player.h,fx=Math.sin(h),fz=Math.cos(h);BIRD.yaw=h;BIRD.pit=-.75;BIRD.x=act.x-fx*60;BIRD.z=act.z-fz*60;BIRD.y=60;BIRD.jx=BIRD.jy=BIRD.ud=0;
@@ -4326,7 +4423,7 @@ $('#pmHow').addEventListener('click',()=>{const h=$('#howPanel');if(h.parentNode
 $('#pmOff').addEventListener('click',()=>{$('#pmMain').hidden=true;$('#pmAsk').hidden=false});
 $('#pmNo').addEventListener('click',togglePause);
 $('#pmYes').addEventListener('click',gameOff);
-$('#offScreen').addEventListener('click',()=>location.reload());
+$('#offScreen').addEventListener('click',()=>navTo(null));
 
 /* ---------- 소리 ---------- */
 let AC=null,master,eng,siren,esiren=null,muted=false,screamBuf=null,sfxVol=1;
@@ -4412,6 +4509,50 @@ const LINES={
   vr_weed:["Kay: Tumbleweed! Seriously?", "Kay: Just a tumbleweed. Breathe."],
   vr_horse:["Kay: Horses. Slow down, Kay.", "Kay: Open range. Eyes open."],
   vr_rocks:["Kay: Look at those rocks.", "Kay: They look like giant mittens."]};
+/* 잭 대사(2026-12-08 사용자 승인, docs/JACK_LINES.md, 목소리 Kokoro am_onyx → sfx/jack/<상황>_<번호>.mp3). 잭을 고르면 LINES를 이것으로 바꾼다.
+   도시 전용 city_*·pg_*·vr_*도 잭 대사가 있다(2026-12-08 "잭 도시 대사" 세션, 사용자 승인). 잭 대사가 없는 상황은 LINES에서 빠져 잭은 그 상황에 말하지 않는다 */
+const JLINES={
+  welcome:["Jack: New city. I already checked the map.", "Jack: Make the money, then move on. Simple.", "Jack: Okay. Let's see the shortcuts here.", "Jack: Tank's full. Wallet isn't. Yet.", "Jack: One city at a time.", "Jack: Same car. Different traffic.", "Jack: Nobody waiting for me here. Good.", "Jack: Rule one: know where you're going.", "Jack: Easy, old girl. We've done this before.", "Jack: Engine's warm. Let's work."],
+  cargo:["Jack: Fragile, huh. Noted.", "Jack: Stay put back there.", "Jack: I know a faster way.", "Jack: Don't tell me what's inside. Better that way.", "Jack: Box is in. Doors locked. Go.", "Jack: Heavy. That means good money.", "Jack: Strapped in. Let's not test it.", "Jack: Shortest route. Fewest lights.", "Jack: Delivered on time. Always.", "Jack: Hold tight. I'm taking the alley."],
+  door:["Jack: Two minutes. Don't touch the car.", "Jack: Walking. Fine."],
+  race:["Jack: Racing? Alright. I know these streets.", "Jack: Don't need to be fastest. Just first.", "Jack: Watch the corners, not the cars.", "Jack: Let them burn their tires.", "Jack: Green light. Breathe. Go.", "Jack: Inside line. Every time.", "Jack: They don't know the shortcut.", "Jack: Okay. Now it's fun.", "Jack: Smooth is fast.", "Jack: See you at the finish. Me first."],
+  escape:["Jack: That light was yellow. Mostly.", "Jack: Okay. Plan B.", "Jack: Cops. Of course.", "Jack: Stay calm. Find a side street.", "Jack: Lose them in the turns.", "Jack: Not today, officer.", "Jack: Left, left, right. Gone.", "Jack: I really should stop doing that.", "Jack: Sirens. Great. Fine.", "Jack: They don't know the alleys. I do."],
+  done:["Jack: Done. Next.", "Jack: Right on time.", "Jack: Told you I knew a shortcut.", "Jack: Clean job.", "Jack: Money's in.", "Jack: Easy. Mostly.", "Jack: One more down.", "Jack: That's how it's done.", "Jack: No scratches. Almost.", "Jack: Good work, old girl."],
+  late:["Jack: Wrong turn. My fault.", "Jack: Traffic wins this one.", "Jack: That shortcut wasn't short.", "Jack: Next time.", "Jack: Okay. Lesson learned.", "Jack: Too many red lights.", "Jack: Missed it. Moving on.", "Jack: Not my best route.", "Jack: Should've gone left.", "Jack: Late. Never again."],
+  lost:["Jack: Gone. Told you.", "Jack: Back to work.", "Jack: Quiet again. Nice.", "Jack: Alleys never fail.", "Jack: And breathe.", "Jack: That's enough excitement.", "Jack: Nobody behind me. Good.", "Jack: Lost them. Like always.", "Jack: Slow down. Look normal.", "Jack: Okay. I'll behave. For now."],
+  goal:["Jack: That's enough. Next city.", "Jack: Paid for the trip. Let's go.", "Jack: Plan worked. As usual.", "Jack: This city's done.", "Jack: Ticket money. Check.", "Jack: Pack up, old girl. We're leaving.", "Jack: Good city. Time to go.", "Jack: Next stop. I already have the map.", "Jack: Enough. Somewhere new.", "Jack: Not bad. Not bad at all."],
+  rain:["Jack: Wet roads. Easy on the brakes.", "Jack: Rain. Wipers. Patience.", "Jack: Everyone drives worse in the rain.", "Jack: Good thing the roof works. Sort of.", "Jack: Slow in the corners.", "Jack: Rain's just loud quiet.", "Jack: Puddles hide potholes.", "Jack: Nice weather for ducks.", "Jack: Keep your distance.", "Jack: I like the rain. Fewer people."],
+  snow:["Jack: Snow. Gentle on the gas.", "Jack: Wrong tires for this.", "Jack: Pretty. Also slippery.", "Jack: Steer into the slide.", "Jack: Cold hands, warm engine.", "Jack: Nobody's in a hurry today. Good.", "Jack: Easy. Easy.", "Jack: Should've packed a jacket.", "Jack: Quiet roads in the snow.", "Jack: Keep it smooth."],
+  night:["Jack: City's asleep. Roads are mine.", "Jack: Best time to drive.", "Jack: Just me and the streetlights.", "Jack: Empty roads. Finally.", "Jack: Coffee would help.", "Jack: Everything's easier at night.", "Jack: Quiet. I like it.", "Jack: Green lights all the way.", "Jack: Nobody watching. Behave anyway.", "Jack: Night shift. My favorite."],
+  crash:["Jack: Ow. That was me.", "Jack: Didn't see that.", "Jack: Sorry, old girl.", "Jack: That's going on the bill.", "Jack: Okay. Focus.", "Jack: Walls don't move. Remember that.", "Jack: That'll leave a mark.", "Jack: Who put that there?", "Jack: Fine. I'm fine.", "Jack: Bad angle."],
+  drift:["Jack: Sideways. On purpose.", "Jack: Still got it.", "Jack: Smooth.", "Jack: Clean line.", "Jack: That's the good kind of slide.", "Jack: Don't try this at home.", "Jack: Tires are crying. I'm not.", "Jack: Okay, that was fun.", "Jack: Right where I wanted it.", "Jack: Practice pays."],
+  boost:["Jack: Hold on.", "Jack: Here we go.", "Jack: Just this once.", "Jack: Gap's open. Taking it.", "Jack: Little push.", "Jack: Now.", "Jack: Saved that for this.", "Jack: Fast. Very fast.", "Jack: Don't blink.", "Jack: Okay, that's quick."],
+  dodge:["Jack: Sorry! My bad!", "Jack: Look both ways!", "Jack: Close one.", "Jack: Missed you. On purpose.", "Jack: That's a sidewalk. Got it.", "Jack: Sorry. Late for work.", "Jack: Nobody's hurt. Good.", "Jack: Careful out there.", "Jack: Whoa. Easy.", "Jack: Okay. Slowing down."],
+  fight:["Jack: Not my business.", "Jack: Keep driving.", "Jack: Nope.", "Jack: Someone call somebody.", "Jack: Bad night for them.", "Jack: Eyes on the road.", "Jack: Glad I'm in the car.", "Jack: Not stopping.", "Jack: Over a parking spot, probably.", "Jack: Big city things."],
+  siren:["Jack: Pull over. Let them through.", "Jack: Somebody's bad day.", "Jack: Go, go.", "Jack: Making room.", "Jack: Hope everyone's okay.", "Jack: They have the right of way.", "Jack: Fast and loud. Respect.", "Jack: Clear the lane.", "Jack: Hope it's nothing big.", "Jack: Good luck."],
+  cruise:["Jack: Nice and easy.", "Jack: Could drive like this all day.", "Jack: Good road.", "Jack: This is the part I like.", "Jack: Window down. Mind off.", "Jack: No plan. For once.", "Jack: Just driving.", "Jack: Quiet engine. Quiet head.", "Jack: Where to next?", "Jack: Not a bad life."],
+  city_manhattan:["Jack: Grid city. Easy to plan.", "Jack: Manhattan. I know a few shortcuts.", "Jack: Avenues run north. Don't overthink it.", "Jack: Yellow cabs. Not my lane.", "Jack: Times Square is a trap. Avoid it."],
+  city_paris:["Jack: Paris. Roundabouts first.", "Jack: Narrow streets. Slow hands.", "Jack: The Arc has twelve exits. Pick one.", "Jack: Croissants after the job.", "Jack: Nice city. Bad parking."],
+  city_seoul:["Jack: Seoul. Everything's lit up.", "Jack: Gangnam. Stay in your lane.", "Jack: Good roads. Bad timing, probably.", "Jack: So many signs. I'll read later.", "Jack: Busy city. Needs a plan."],
+  city_patagonia:["Jack: Patagonia. No map needed.", "Jack: Fitz Roy. Not bad.", "Jack: One road. Easy plan.", "Jack: Far from everything. Good.", "Jack: Wind and gravel. Fine."],
+  city_valley:["Jack: Red rock. Open road.", "Jack: No buildings. Good.", "Jack: Long road. Short plan.", "Jack: Desert. Plan for water.", "Jack: Nobody here. Perfect."],
+  pg_wind:["Jack: Wind. Both hands.", "Jack: Steady. It'll pass.", "Jack: Patagonia's greeting. Rude.", "Jack: The wind wants the wheel. No.", "Jack: Stay on the road."],
+  pg_gravel:["Jack: Gravel. Slow and steady.", "Jack: Ripio. Easy on the throttle.", "Jack: Rattle. Expected.", "Jack: Tires will survive. Probably.", "Jack: Dust. Windows up."],
+  pg_guanaco:["Jack: Guanaco. Wait for it.", "Jack: Wild one. Let it pass.", "Jack: After you.", "Jack: Sorry, friend.", "Jack: That was close."],
+  pg_fuel:["Jack: Fuel light. Should've planned.", "Jack: Low on gas. Noted.", "Jack: Empty. My mistake.", "Jack: Full tank. Good.", "Jack: Okay. Back to work."],
+  pg_ride:["Jack: Hop in. Long hike?", "Jack: Fitz Roy's clear today. Lucky.", "Jack: Seatbelt. The road's rough.", "Jack: Nice boots. Muddy.", "Jack: Where to? I know a shortcut."],
+  pg_drop:["Jack: Here you go.", "Jack: Dry your socks.", "Jack: Enjoy the beer.", "Jack: Safe trip.", "Jack: Careful out there."],
+  pg_stars:["Jack: Look at that sky.", "Jack: Southern Cross. There.", "Jack: No city lights. Nice.", "Jack: One minute. Then back to work.", "Jack: Quiet. Clear. Good night."],
+  vr_fuel:["Jack: Fuel's low. Nothing out here.", "Jack: Next gas? Far.", "Jack: Empty. In the desert. Bad plan.", "Jack: Full tank. Ready.", "Jack: Water, gas. All set."],
+  vr_gravel:["Jack: Sand. Slow down.", "Jack: Dust. Windows up.", "Jack: Easy on the dirt."],
+  vr_truck:["Jack: Big rig. Stay right.", "Jack: Whole car shook.", "Jack: Just me and that truck."],
+  vr_weed:["Jack: Tumbleweed. Really.", "Jack: Just a weed. Relax."],
+  vr_horse:["Jack: Horses. Slow down.", "Jack: Open range. Eyes up."],
+  vr_rocks:["Jack: Look at those rocks.", "Jack: Like giant mittens. Fine, I see it."]};
+const KLINES=Object.assign({},LINES);
+function heroLines(){const J=heroChar()==='jack';if(heroLines.ch===(J?'jack':'kay'))return;heroLines.ch=J?'jack':'kay';
+  for(const k of Object.keys(LINES))delete LINES[k];Object.assign(LINES,J?JLINES:KLINES);
+  for(const k in lineBag)delete lineBag[k];for(const k in kayBuf)delete kayBuf[k]}
 let lastLine='',lastKey='';
 /* 같은 상황 대사는 한 바퀴 다 나오기 전엔 다시 안 나온다(섞은 순서대로 꺼냄). 새로 섞을 때 방금 한 말이 맨 앞에 오지 않게 한다 */
 const lineBag={},lineLast={};
@@ -4426,7 +4567,7 @@ let kayT=-1e9;const kayKeyT={};
 function kaySay(key){
   if(!AC||muted)return;
   const b=kayBuf[key];
-  if(!b){if(b!==null){kayBuf[key]=null;const t0=performance.now();fetch('sfx/kay/'+key+'.mp3').then(r=>r.arrayBuffer()).then(x=>AC.decodeAudioData(x)).then(x=>{kayBuf[key]=x;if(running&&lastKey===key&&performance.now()-t0<1500)kaySay(key)}).catch(()=>{delete kayBuf[key]})}return}
+  if(!b){if(b!==null){kayBuf[key]=null;const t0=performance.now();fetch((heroLines.ch==='jack'?'sfx/jack/':'sfx/kay/')+key+'.mp3').then(r=>r.arrayBuffer()).then(x=>AC.decodeAudioData(x)).then(x=>{kayBuf[key]=x;if(running&&lastKey===key&&performance.now()-t0<1500)kaySay(key)}).catch(()=>{delete kayBuf[key]})}return}
   kayT=performance.now();
   try{if(kaySrc)kaySrc.stop()}catch(e){}
   const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;g.gain.value=1.1;s.connect(g);g.connect(master);s.start();kaySrc=s}
@@ -4434,7 +4575,7 @@ function kaySay(key){
    같은 상황은 cd초(기본 120초)에 한 번, 어떤 대사든 20초에 한 번까지. 그때도 35%만 말한다 */
 /* 2026-12-04 사용자 선택: 혼잣말도 차 위에 작은 자막(#ksub)으로 보여 준다. 소리를 꺼 둬도 자막은 나온다 */
 let ksubT=0;
-function kaySub(c){const e=$('#ksub'),i=c.indexOf(': '),w=document.createElement('b');w.textContent='Kay:';e.innerHTML='';e.append(w,i<0?c:c.slice(i+2));e.classList.add('show');ksubT=3.2}
+function kaySub(c){const e=$('#ksub'),i=c.indexOf(': '),w=document.createElement('b');w.textContent=(i<0?(heroLines.ch==='jack'?'Jack':'Kay'):c.slice(0,i))+':';e.innerHTML='';e.append(w,i<0?c:c.slice(i+2));e.classList.add('show');ksubT=3.2}
 function kayMurmur(k,cd=120){
   if(!running||!LINES[k])return;const now=performance.now();
   if(now-kayT<20000||now-(kayKeyT[k]||-1e9)<cd*1000)return;kayKeyT[k]=now;
@@ -4475,13 +4616,13 @@ const UI=1;
 const mini=$('#mini').getContext('2d');
 // 그래픽이 다시 살아났는데 무늬 재료가 비어 있으면(드문 경우) 페이지를 다시 불러온다
 // 휴대폰이 그래픽을 끊으면(메모리 부족 등) 화면이 굳는다. 돈을 저장해 두고 다시 불러와 이어서 하게 한다
-const reloadKeep=()=>{try{sessionStorage.setItem(CITY.resumeKey||'md-resume',JSON.stringify({cash,t:Date.now()}))}catch(e){}location.reload()};
-$('#view').addEventListener('webglcontextlost',e=>{e.preventDefault();toast('Graphics reset','Reloading…');setTimeout(reloadKeep,2500)});
-$('#view').addEventListener('webglcontextrestored',()=>setTimeout(reloadKeep,200));
+const reloadKeep=()=>{try{sessionStorage.setItem(CITY.resumeKey||'md-resume',JSON.stringify({cash,t:Date.now()}))}catch(e){}navTo(null)};
+$('#view').addEventListener('webglcontextlost',e=>{if(DEAD)return;e.preventDefault();toast('Graphics reset','Reloading…');setTimeout(reloadKeep,2500)});
+$('#view').addEventListener('webglcontextrestored',()=>{if(!DEAD)setTimeout(reloadKeep,200)});
 /* ---------- 네비게이션: 목적지까지 가는 길(일방통행 지킴), 다음에 꺾을 곳 ---------- */
 const NAV={pts:null,t:0,txt:'',key:''};
 /* 운전자 1인칭 시점(2026-12-05 사용자 선택 A안, docs/mockups/first_person.png): 버튼 #b-view, PC는 V키. 차 안 Kay 눈 자리에서 보고 Kay 머리는 숨긴다(손은 핸들에 보임) */
-const FP_EYE=[.42,1.36,-.6],FP_WT=-.45;let fpOn=false;   // FP_WT: 1인칭 때 핸들을 눈 쪽으로 세운다(손도 따라감)
+const FP_EYE=[.42,1.62,-.6],FP_WT=-.45;let fpOn=false;   // FP_WT: 1인칭 때 핸들을 눈 쪽으로 세운다(손도 따라감)
 function fpv(){try{return localStorage.getItem('cx-fpv')==='1'}catch(e){return false}}
 function toggleView(){const on=!fpv();try{localStorage.setItem('cx-fpv',on?'1':'0')}catch(e){}$('#b-view').classList.toggle('on',on)}
 // 차 안(계기판·바늘 두 개·앞유리 틀·백미러)은 1인칭일 때만 보이는 단순한 상자들. 차가 바뀌면 새 차에 다시 만든다
@@ -4492,17 +4633,21 @@ function fpCockpit(P){if(P.fpc)return P.fpc;const g=new THREE.Group(),dk=new THR
   P.fpn=[];for(const x of [.32,.52]){const c=new THREE.Mesh(new THREE.CircleGeometry(.048,20),face);c.position.set(x,1.075,.255);c.rotation.y=Math.PI;c.rotation.x=.35;g.add(c);
     const r=new THREE.Mesh(new THREE.RingGeometry(.048,.056,20),rim);r.position.copy(c.position);r.rotation.copy(c.rotation);g.add(r);
     const n=new THREE.Mesh(new THREE.PlaneGeometry(.006,.042).translate(0,.019,0),nd);n.position.copy(c.position);n.position.z-=.004;n.rotation.copy(c.rotation);g.add(n);P.fpn.push(n)}
-  B(1.6,.05,.05,dk,0,1.66,.28);for(const x of [-.79,.79]){const a=B(.05,.7,.05,dk,x,1.33,.45);a.rotation.x=-.5}   // 앞유리 위 틀, 양쪽 기둥
-  B(.2,.06,.02,dk,.05,1.6,.3);B(.18,.045,.01,glass,.05,1.6,.29);   // 백미러
+  B(1.6,.05,.05,dk,0,1.92,.28);for(const x of [-.79,.79]){const a=B(.05,0.96,.05,dk,x,1.46,.45);a.rotation.x=-.5}   // 앞유리 위 틀, 양쪽 기둥
+  B(.2,.06,.02,dk,.05,1.86,.3);B(.18,.045,.01,glass,.05,1.86,.29);   // 백미러
   if(P.wheel){const w=new THREE.Mesh(new THREE.TorusGeometry(.19,.02,8,28),new THREE.MeshLambertMaterial({color:0x6a6a7e,emissive:0x24242e}));P.wheel.add(w);P.fpw=w;w.visible=false;   // 손 두 개(10시·2시)도 핸들에 붙여 같이 돈다
     const sk=new THREE.MeshLambertMaterial({color:0xd9a07a,emissive:0x2a1a12});for(const a of [Math.PI*.8,Math.PI*.2]){const h=new THREE.Mesh(new THREE.SphereGeometry(.033,10,8).scale(1,.8,1.5),sk);h.position.set(Math.cos(a)*.19,Math.sin(a)*.19,-.01);h.rotation.z=a;w.add(h)}}   // 1인칭 때 핸들 테두리를 밝게
   P.inner.add(g);g.visible=false;return P.fpc=g}
 function fpSet(on){const P=player.parts;if(on&&P.inner)fpCockpit(P);
   if(P.fpn){const v=Math.abs(player.speed);P.fpn[0].rotation.z=1.9-clamp(.3+v%13/9+inp.throttle*.5,0,3.6);P.fpn[1].rotation.z=1.9-clamp(v/22,0,3.6)}   // 왼쪽 회전수, 오른쪽 속도
   if(on===fpOn&&P===fpCar)return;
-  if(fpCar&&fpCar!==P){if(fpCar.fpc)fpCar.fpc.visible=false;if(fpCar.fpw)fpCar.fpw.visible=false;if(fpCar.wheel)fpCar.wheel.parent.rotation.x=WHEEL_T;fpHide(fpCar,false)}
-  fpOn=on;fpCar=P;if(P.fpc)P.fpc.visible=on;if(P.fpw)P.fpw.visible=on;if(P.wheel)P.wheel.parent.rotation.x=on?FP_WT:WHEEL_T;fpHide(P,on);camera.near=on?.05:.5;camera.updateProjectionMatrix()}
-let fpCar=null;
+  if(fpCar&&fpCar!==P){if(fpCar.fpc)fpCar.fpc.visible=false;if(fpCar.fpw)fpCar.fpw.visible=false;if(fpCar.inner)fpGloss(fpCar,false);if(fpCar.wheel){fpCar.wheel.visible=true;fpCar.wheel.parent.rotation.x=WHEEL_T}fpHide(fpCar,false)}
+  fpOn=on;fpCar=P;if(P.inner)fpGloss(P,on);if(P.wheel)P.wheel.visible=!on||camera.aspect>=1;if(P.fpc)P.fpc.visible=on;if(P.fpw)P.fpw.visible=on;if(P.wheel)P.wheel.parent.rotation.x=on?FP_WT:WHEEL_T;fpHide(P,on);camera.near=on?.05:.5;camera.updateProjectionMatrix()}
+let fpCar=null,fpWk=false;
+/* 걷기 1인칭(2026-12-08 사용자 승인 1안): 1P가 켜진 채 걸으면 눈높이 시점. 버드 모드·전망 카메라 동안은 3인칭으로 돌아가고 몸도 다시 보인다 */
+function fpWalk(){return onFoot&&!!walker.P&&fpv()&&!VP.k&&!BIRD.on}
+function fpFoot(on){if(onFoot&&walker.P)walker.P.root.visible=!on;if(on===fpWk)return;fpWk=on;camera.near=on||fpOn?.05:.5;camera.updateProjectionMatrix()}
+function fpGloss(P,on){let r=P.inner;while(r.parent&&!r.parent.isScene)r=r.parent;r.traverse(o=>{if(!o.isMesh||!o.material)return;if(on){if(o.__fm)return;o.__fm=o.material;const cl=m=>{if(!m.specular&&m.roughness===undefined)return m;const c=m.clone();c.__fp=1;if(Object.prototype.hasOwnProperty.call(m,"onBeforeCompile")){c.onBeforeCompile=m.onBeforeCompile;c.customProgramCacheKey=m.customProgramCacheKey}if(c.specular)c.specular.setRGB(0,0,0);if(c.roughness!==undefined){c.roughness=1;c.metalness=0}return c};o.material=Array.isArray(o.material)?o.material.map(cl):cl(o.material)}else if(o.__fm){for(const m of [].concat(o.material))if(m.__fp)m.dispose();o.material=o.__fm;delete o.__fm}})}   // 1인칭 동안 내 차 재질만 복사해 반사를 끈다(보닛 하얀 번짐). 같은 색 다른 차와 2초마다 도는 낮밤 광택 조정은 원본 재질이라 영향 없음
 function fpHide(P,on){const m=P.models&&P.models[0];if(m&&m.KD){m.KD.K.g2.visible=!on;return}if(!m||!m.T)return;m.T.neck.visible=!on;for(const o of m.T.torso.children)if(o.isMesh)o.visible=!on;m.T.la.sh.visible=m.T.ra.sh.visible=!on}   // 몸통·팔은 숨기고 핸들에 붙인 손만 보인다
 function navOff(){try{return localStorage.getItem('cx-navoff')==='1'}catch(e){return false}}
 function toggleNav(){const off=!navOff();try{localStorage.setItem('cx-navoff',off?'1':'0')}catch(e){}$('#b-nav').classList.toggle('off',off);NAV.t=0;NAV.key='';if(off)NAV.pts=null}
@@ -4782,7 +4927,7 @@ function update(dt){
   marker.g.position.set(mission.x,0,mission.z);marker.gem.rotation.y+=dt*2;marker.gem.position.y=3.2+Math.sin(elapsed*3)*.4;
 
   // 카메라
-  const fp=fpv()&&!onFoot&&player.parts.inner&&!VP.k&&!BIRD.on;fpSet(fp);
+  const fp=fpv()&&!onFoot&&player.parts.inner&&!VP.k&&!BIRD.on;fpSet(fp);const fw=fpWalk();fpFoot(fw);
   const cyaw=onFoot?walker.camYaw:player.h,fx=Math.sin(cyaw),fz=Math.cos(cyaw),sp=onFoot?0:player.speed;
   let back=onFoot?4.4:8.6+sp*.06,up=onFoot?2.5+walker.y:3.5+sp*.025;
   /* 좁은 골목 카메라(2026-12-05, 카트만두 타멜·방콕 소이): 차가 벽 쪽에 붙어 달리면 바로 뒤 카메라도 벽에 붙어 벽이 화면 절반을 가렸다.
@@ -4804,11 +4949,15 @@ function update(dt){
     if(v){tmp.set(player.x-v.dx*22,v.h,player.z-v.dz*22);camera.position.lerp(tmp,e);
       camLook.lerp(tmp.set(player.x+v.dx*70,2,player.z+v.dz*70),e)}}
   if(fp){const I=player.parts.inner;I.updateWorldMatrix(true,false);   // 1인칭: Kay 눈 자리에서 앞을 본다
-    camera.position.set(FP_EYE[0],FP_EYE[1],FP_EYE[2]);I.localToWorld(camera.position);camPos.copy(camera.position);
+    {const W=player.parts.wheel;if(W)W.visible=camera.aspect>=1}camera.position.set(FP_EYE[0],FP_EYE[1],FP_EYE[2]);I.localToWorld(camera.position);camPos.copy(camera.position);
     if(shake>0){camera.position.y+=rf(-1,1)*shake*.08;shake=Math.max(0,shake-dt*2.5)}
-    camLook.set(FP_EYE[0]-player.steer*1.2,FP_EYE[1]-12*(camera.aspect<1?.2:.12),FP_EYE[2]+12);I.localToWorld(camLook)}   // 세로 화면은 아래를 더 내려다봐 핸들이 화면 버튼 위로 오게
+    camLook.set(FP_EYE[0]-player.steer*1.2,FP_EYE[1]-12*(camera.aspect<1?0.12:.12),FP_EYE[2]+12);I.localToWorld(camLook)}   // 세로 화면은 아래를 더 내려다봐 핸들이 화면 버튼 위로 오게
+  if(fw){const ey=walker.y+FP_EYE[1]+Math.sin((walker.bob||0)*4.4)*.012;   // 걷기 1인칭: 몸은 숨기고 눈높이에서 몸이 향한 쪽을 본다(시안 docs/mockups/walk_fpv.png 1안)
+    camera.position.set(walker.x+fx*.1,ey,walker.z+fz*.1);camPos.copy(camera.position);
+    if(shake>0){camera.position.y+=rf(-1,1)*shake*.08;shake=Math.max(0,shake-dt*2.5)}
+    camLook.set(walker.x+fx*12,ey-.7,walker.z+fz*12)}
   camera.lookAt(camLook);
-  const fov=(fp?70:62)+sp*(fp?.12:.22)+(inp.boost?8:0);if(Math.abs(camera.fov-fov)>.05){camera.fov+=(fov-camera.fov)*Math.min(1,dt*4);camera.updateProjectionMatrix()}
+  const fov=(fp||fw?70:62)+sp*(fp?.12:.22)+(inp.boost?8:0);if(Math.abs(camera.fov-fov)>.05){camera.fov+=(fov-camera.fov)*Math.min(1,dt*4);camera.updateProjectionMatrix()}
   if(BIRD.on)birdCam(dt);
   window.__sky.position.copy(camera.position);
 
@@ -4832,7 +4981,7 @@ let last=performance.now(),revK=0;
 /* 시작 화면 카메라가 도는 중심 (ENGINE_PLAN 7단계 일부). city.js titleCam:[경도,위도]. 없으면 광장 가운데, 광장도 없으면 지도 가운데 */
 const TITLE_C=CITY.titleCam?LL(CITY.titleCam[0],CITY.titleCam[1]):!TSQ.none?[TSQ.x,TSQ.z]:[(BOX.x0+BOX.x1)/2,(BOX.z0+BOX.z1)/2];
 function frame(now){
-  if(gameIsOff)return;   // 끈 뒤에는 그리기도 멈춘다
+  if(gameIsOff||DEAD)return;   // 끈 뒤에는 그리기도 멈춘다
   requestAnimationFrame(frame);
   let dt=Math.min(.05,(now-last)/1000);last=now;
   applyEnv(dt);
@@ -4877,7 +5026,7 @@ function boot(data){
   if(data&&data.running)startGame();
 }
 function startGame(){
-  if(running)return;running=true;try{localStorage.setItem('ca-last-city',CITY.id)}catch(e){}$('#title').hidden=true;$('#hud').hidden=false;$('#touch').hidden=!isTouch;
+  if(running)return;running=true;try{localStorage.setItem('ca-last-city',CITY.id)}catch(e){}heroLines();heroSwap();$('#title').hidden=true;$('#hud').hidden=false;$('#touch').hidden=!isTouch;
   if(!AC)initAudio();else AC.resume();
   camPos.set(player.x,6,player.z+10);
   STATS.start();
@@ -4885,7 +5034,32 @@ function startGame(){
 }
 // 시작 버튼: 전체화면으로 바꾸고, 잠깐 로딩 화면을 보여 준 뒤 시작한다
 const TIPS=['Tap the gear stick to switch between D and R','Tap BOOSTER once for 3 seconds of speed',CITY.walkTip||'Get out with the button at the top right and walk into Central Park','Lose the police to drop your wanted stars','Earn $20,000 to move on to the next city'];
-function goFullscreen(){const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(f&&!document.fullscreenElement){try{const r=f.call(d,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{})}catch(e){}}}   // 화면 방향은 고정하지 않는다(사용자가 든 방향 그대로)
+/* 주소 옮기기·다시 불러오기는 모두 여기로(2026-12-08 사용자 요청: Tap에서 켠 전체 화면이 끝까지 유지되게, 어떤 경로로도 맨 위 페이지를 새로 열지 않기).
+   url: 갈 주소('/?city=paris&go=1'), 없으면 지금 도시 다시 불러오기. top: 주소창에 보일 주소('/?city=paris')
+   틀 안(EMB)이면 틀만 바꾼다(맨 위 문서는 그대로라 전체 화면 유지). 맨 위 문서이고 전체 화면이면 toShell로 껍데기가 된다. 전체 화면이 아니면(아이폰·PC 창) 예전처럼 주소를 연다 */
+function navTo(url,top){
+  if(EMB){if(url){try{parent.history.replaceState(null,'',top||url)}catch(e){}location.replace(url+(url.includes('?')?'&':'?')+'embed=1')}else location.reload();return}
+  if(fsOn()){const q=new URLSearchParams(location.search);q.set('city',CITY.id);q.delete('go');const u=url||location.pathname+'?'+q;
+    try{toShell(u+(u.includes('?')?'&':'?')+'embed=1');try{if(url)history.replaceState(null,'',top||url)}catch(e){}return}catch(e){console.warn(e)}}
+  if(url)location.href=url;else location.reload()}
+/* 맨 위 문서를 껍데기로: 엔진을 멈추고(그리기·타이머·창 이벤트·소리) 3D 자원을 풀고 화면 요소를 지운 뒤, 화면 가득한 틀에 게임을 연다.
+   로딩 화면(#loading)은 틀 안의 로딩 화면이 뜰 때까지 덮개로 남긴다(검은 화면이 비치지 않게). 그 뒤 도시 바꾸기·다시 불러오기는 틀 안에서만 일어난다 */
+function toShell(src){
+  try{dispatchEvent(new Event('pagehide'))}catch(e){}   // 통계 마지막 기록·달리던 여행 저장(진짜 pagehide가 오지 않으므로)
+  DEAD=true;running=false;
+  const R=window.__rec||[];R.off=1;for(const [t,e,f,o] of R){try{t.removeEventListener(e,f,o)}catch(_){}}R.length=0;
+  const n=setTimeout(()=>{},0);for(let i=Math.max(1,n-5000);i<=n;i++){clearTimeout(i);clearInterval(i)}
+  const m=requestAnimationFrame(()=>{});for(let i=Math.max(1,m-300);i<=m;i++)cancelAnimationFrame(i);
+  try{if(AC)AC.close()}catch(e){}AC=null;
+  try{scene.traverse(o=>{if(o.geometry)o.geometry.dispose();const M=o.material;if(M)(Array.isArray(M)?M:[M]).forEach(mt=>{for(const k in mt){const v=mt[k];if(v&&v.isTexture)v.dispose()}mt.dispose()})});
+    while(scene.children.length)scene.remove(scene.children[0]);renderer.dispose();renderer.forceContextLoss()}catch(e){}
+  const ld=$('#loading'),B=document.body;
+  for(const c of [...B.children])if(c!==ld)c.remove();
+  for(const c of document.querySelectorAll('head script'))c.remove();   // 엔진이 나중에 넣은 스크립트(chars/idle.js 등)의 onload가 엔진을 붙잡는다
+  B.className='';B.style.background='#000';if(ld.hidden)ld.remove();else ld.style.zIndex='2';
+  window.__mkShell(src,ld);   // 틀·덮개는 엔진 밖 함수가 만든다(엔진 안에서 만들면 그 함수가 엔진 전체를 메모리에 붙잡는다)
+  for(const k of Object.keys(window)){if((/^(__|CITY)/.test(k)&&k!=='__shell'&&k!=='__mkShell')||k==='Crew'||k==='ldPhoto'||k==='CharIdle'){try{delete window[k]}catch(e){try{window[k]=null}catch(_){}}}}}
+function goFullscreen(){const d=FSD.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(f&&!fsOn()){try{const r=f.call(d,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{})}catch(e){}}}   // 화면 방향은 고정하지 않는다(사용자가 든 방향 그대로)
 // 출발 로딩 막대가 차는 동안 따뜻한 화음(2026-12-03 사용자 선택: 로딩 소리 6종 중 2번): 부드러운 화음이 천천히 밝아졌다 사라진다
 function loadChime(){if(!AC||muted)return;try{const t0=AC.currentTime+.05,out=AC.createGain(),lp=AC.createBiquadFilter(),dl=AC.createDelay(),fb=AC.createGain(),f=AC.createBiquadFilter();
   lp.type='lowpass';lp.frequency.value=2600;out.gain.value=.5;dl.delayTime.value=.18;fb.gain.value=.1;out.connect(lp);lp.connect(master);lp.connect(dl);dl.connect(fb);fb.connect(dl);fb.connect(master);
@@ -4926,7 +5100,7 @@ const STATS=(()=>{const URL_=window.STATS_URL||'',PK='ca-player';
       fetch(URL_,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain'},body}).catch(()=>{})}catch(e){}};
   const send=(o,beacon)=>{if(me)post(Object.assign({pid:me.pid},o),beacon)};
   const env={device,browser,screen:scr,tz,lang:navigator.language||'',ref};
-  const sendMe=()=>{if(!URL_)return;send(Object.assign({type:'player',name:me.name,country:me.country,age:me.age},env));me.sent=1;saveMe()};
+  const sendMe=()=>{if(!URL_)return;send(Object.assign({type:'player',name:me.name,country:me.country,age:me.age,char:me.char||''},env));me.sent=1;saveMe()};
   if(me&&!me.sent)sendMe();   // 주소가 없던 때 입력했으면 주소가 생긴 뒤 보낸다
   // 방문: 페이지를 열 때마다 한 줄. 어디까지 갔는지(title → signup → started)와 머문 시간을 고쳐 보낸다
   const visId=rid(),t0=Date.now();let stage='title';
@@ -4937,7 +5111,7 @@ const STATS=(()=>{const URL_=window.STATS_URL||'',PK='ca-player';
   const ping=b=>{if(!sid)return;lastSent=play;const J=k=>jobs[k]||0,jt=Object.values(jobs).reduce((a,v)=>a+v,0);
     send(Object.assign({type:'session',sid,city:CITY.id,version:VERSION,playSec:Math.round(play),cashStart:cash0,cash:Math.round(cash),
       orient:orient(),localHour:hour0,jobs:jt,jobsDelivery:J('delivery'),jobsWalk:J('walk'),jobsRace:J('race'),jobsEscape:J('escape'),jobsOther:jt-J('delivery')-J('walk')-J('race')-J('escape'),
-      busted:bust,maxStars,distKm:Math.round(dist/100)/10,goal:goalDone?1:0},env),b)};
+      busted:bust,maxStars,distKm:Math.round(dist/100)/10,goal:goalDone?1:0,char:me.char||''},env),b)};
   setInterval(()=>{if(!sid||!running||paused||document.hidden)return;play++;maxStars=Math.max(maxStars,stars||0);
     const a=(onFoot&&act)?act:player;if(a&&isFinite(a.x)){if(lx!==null){const d=Math.hypot(a.x-lx,a.z-lz);if(d<120)dist+=d}lx=a.x;lz=a.z}   // 1초에 120m 넘게 옮기면 순간이동으로 보고 빼기
     if(play-lastSent>=120)ping()},1000);
@@ -4960,10 +5134,31 @@ const STATS=(()=>{const URL_=window.STATS_URL||'',PK='ca-player';
       const name=$('#idName').value.replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,16),country=sel.value;
       const err=!name?'Enter a nickname':'';   // 닉네임만 필수(국가·연령대는 골라도 되고 안 골라도 됨)
       $('#idErr').textContent=err;if(err)return;
-      me={pid:vid,name,country,age,sent:0};saveMe();sendMe();stage='signup';visit();
-      $('#idPanel').hidden=true;const f=after;after=null;f&&f()})};
-  return{has:()=>!!me,
-    ask(then){build();after=then;$('#idErr').textContent='';$('#idPanel').hidden=false;$('#title').hidden=false;setTimeout(()=>{if(!isTouch)$('#idName').focus()},50)},
+      const was=!!me;me={pid:me?me.pid:vid,name,country,age,char,sent:0};saveMe();dispatchEvent(new Event('ca-char'));sendMe();if(!was){stage='signup';visit()}
+      $('#idPanel').hidden=true;const f=after;after=null;f&&f()});
+    $('#idMe').addEventListener('click',()=>{$('#idPanel').hidden=true;$('#chPanel').hidden=false});
+    // 캐릭터 카드. 늘릴 때는 CHARS에 한 줄 더하고 #ch-<id> 그림을 넣는다
+    const cl=$('#chList');CHARS.forEach(c=>{const b=document.createElement('button');b.type='button';b.dataset.id=c.id;b.setAttribute('role','radio');
+      // 실사 그림(2026-12-08 사용자 선택 A 숨쉬기, 시안 docs/mockups/char_select_real.html): 게임 모델을 찍은 img/chars/<id>.webp. 못 읽으면 예전 그림
+      b.innerHTML=`<span class="chF"><img src="img/chars/${c.id}.webp" alt=""></span><b>${c.name}</b><i>${c.tag}</i>`;b.querySelector('img').onerror=function(){this.parentNode.outerHTML=`<svg><use href="#ch-${c.id}"/></svg>`};
+      b.addEventListener('click',()=>{char=c.id;for(const x of cl.children)x.setAttribute('aria-checked',String(x===b))});cl.appendChild(b)});
+    $('#chGo').addEventListener('click',()=>{const c=CHARS.find(x=>x.id===char)||CHARS[0];char=c.id;
+      $('#idMe').querySelector('use').setAttribute('href','#ch-'+c.id);$('#idMe').querySelector('b').textContent=c.name;
+      $('#chPanel').hidden=true;
+      if(me&&!me.char&&!edit){me.char=char;saveMe();dispatchEvent(new Event('ca-char'));sendMe();const f=after;after=null;f&&f();return}   // 예전 플레이어: 정보는 있으니 캐릭터만 받는다
+      $('#idErr').textContent='';$('#idPanel').hidden=false;setTimeout(()=>{if(!isTouch)$('#idName').focus()},50)})};
+  // 잭이 먼저·처음 골라진 값(2026-12-08 사용자 요청). 이미 정보를 넣은 예전 플레이어(char 없음)는 그대로 케이
+  const CHARS=[{id:'jack',name:'JACK',tag:'Knows every shortcut'},{id:'kay',name:'KAY',tag:'Loves the open road'}];
+  let char='jack',edit=false;
+  // 카드 대기 동작(2026-12-08 사용자 선택: 잭 목 풀기, 케이 허리 돌리기): 고르기 창을 처음 열 때 chars/idle.js와 두 모델을 받아 카드 사진 자리에 직접 그린다. 못 받으면 사진 그대로. 움직임 줄이기 설정이면 하지 않는다
+  let idleOn=0;const chIdle=()=>{if(idleOn||matchMedia('(prefers-reduced-motion:reduce)').matches)return;idleOn=1;const sc=document.createElement('script');sc.src='chars/idle.js?v=275';
+    sc.onload=()=>{for(const x of $('#chList').children){const f=x.querySelector('.chF');if(f&&window.CharIdle)CharIdle(f,x.dataset.id)}};document.head.appendChild(sc)};
+  const showCh=()=>{char=(me&&me.char)||char;for(const x of $('#chList').children)x.setAttribute('aria-checked',String(x.dataset.id===char));$('#chPanel').hidden=false;$('#title').hidden=false;chIdle()};
+  return{has:()=>!!(me&&me.char),
+    char:()=>(me&&me.char)||'kay',
+    who:()=>me?{name:me.name,char:(CHARS.find(c=>c.id===me.char)||CHARS[0]).name}:null,
+    ask(then){build();after=then;edit=false;showCh()},
+    change(then){build();after=then;edit=true;if(me){$('#idName').value=me.name;$('#idCountry').value=me.country||'';age=me.age||'';for(const x of $('#idAge').children)x.setAttribute('aria-checked',String(AGES[[...x.parentNode.children].indexOf(x)][0]===age))}showCh()},
     flush(){ping(true)},
     job(t){if(sid){t=String(t||'other');jobs[t]=(jobs[t]||0)+1}},
     bust(){if(sid)bust++},
@@ -5008,11 +5203,12 @@ const STATS=(()=>{const URL_=window.STATS_URL||'',PK='ca-player';
    const ic=k===0?(day?'☀️':'🌙'):k<=2?(day?'⛅':'☁️'):k===3?'☁️':k<=48?'🌫️':k>=95?'⛈️':(k>=71&&k<=77)||k===85||k===86?'❄️':'🌧️';
    return `<span class="cpDN${day?' d':''}">${day?CP_SUN:CP_MOON}</span><span class="cpW${day?' d':''}" title="${day?'Day':'Night'}"><i>${ic}</i><b>${w.t}°</b><span>${tm}</span></span>`}
  setInterval(()=>{if(!$('#cityPanel').hidden&&WX.d)draw()},30000);   // 열려 있으면 30초마다 시각 새로
- const open=()=>{if(!STATS.has()){STATS.ask(open);return}goFullscreen();sel=L.some(c=>c.id===last)?last:CITY.id;loadWx();draw();$('#cityPanel').hidden=false};   // 플레이어 정보가 없으면 먼저 받는다. 도시 고르기부터 전체 화면(2026-12-04 사용자 요청)
+ const open=()=>{try{window.__logoSfx&&window.__logoSfx()}catch(e){}goFullscreen();if(!STATS.has()){STATS.ask(open);return}sel=L.some(c=>c.id===last)?last:CITY.id;loadWx();draw();$('#cityPanel').hidden=false};   // 플레이어 정보가 없으면 먼저 받는다. 도시 고르기부터 전체 화면(2026-12-04 사용자 요청)
  $('#tapStart').addEventListener('click',open);
  $('#cpBack').addEventListener('click',()=>{$('#cityPanel').hidden=true});
- $('#title').addEventListener('click',ev=>{if(ev.target.closest('button,a,#howPanel,#cityPanel,#idPanel,#saved'))return;open()});   // 오락실처럼 화면 아무 데나 눌러도
- $('#start').addEventListener('click',ev=>{if(sel===CITY.id)return;ev.stopImmediatePropagation();const c=L.find(x=>x.id===sel);if(c){$('#ldCity').textContent=String(c.name).toUpperCase();if(window.ldPhoto)ldPhoto(c.id);$('#ldTip').textContent='';$('#loading').hidden=false;$('#cityPanel').hidden=true;location.href=c.url+(c.url.includes('?')?'&':'?')+'go=1'}},true);   // 다른 도시면 로딩 화면을 먼저 띄우고 그 주소로
+ $('#cpChar').addEventListener('click',()=>{$('#cityPanel').hidden=true;STATS.change(open)});   // 캐릭터·플레이어 정보 바꾸기(2026-12-07 사용자 선택)
+ $('#title').addEventListener('click',ev=>{if(ev.target.closest('button,a,#howPanel,#cityPanel,#idPanel,#chPanel,#saved'))return;open()});   // 오락실처럼 화면 아무 데나 눌러도
+ $('#start').addEventListener('click',ev=>{if(sel===CITY.id)return;ev.stopImmediatePropagation();const c=L.find(x=>x.id===sel);if(c){$('#ldCity').textContent=String(c.name).toUpperCase();if(window.ldPhoto)ldPhoto(c.id);$('#ldTip').textContent='';$('#loading').hidden=false;$('#cityPanel').hidden=true;navTo(c.url+(c.url.includes('?')?'&':'?')+'go=1',c.url)}},true);   // 다른 도시면 로딩 화면을 먼저 띄우고 그 주소로
  addEventListener('pageshow',e=>{if(e.persisted&&!running){$('#loading').hidden=true}});   // 뒤로 가기로 돌아오면 로딩 화면을 걷는다   // 다른 도시면 출발 대신 그 주소로(go=1: 가서 바로 출발)
 }
 $('#start').addEventListener('click',()=>{if(running)return;goFullscreen();if(!AC)initAudio();$('#title').hidden=true;showLoading(startGame)});
@@ -5025,8 +5221,8 @@ if(QS.get('go')==='1'&&!running){try{const u=new URL(location.href);u.searchPara
   // 누르지 않고 시작해서 소리·전체화면은 브라우저가 막는다. 첫 터치에서 켠다
   // 휴대폰 터치는 손가락을 뗄 때(pointerup·touchend·click)만 브라우저가 '사용자 동작'으로 인정한다. pointerdown만 들으면 전체 화면이 거절돼서(2026-12-04 휴대폰에서 확인) 뗄 때도 듣고, 전체 화면이 될 때까지 계속 시도한다
   const EV=['pointerdown','pointerup','touchend','click','keydown'],off=()=>{for(const e of EV)removeEventListener(e,wake,true)};
-  const wake=()=>{goFullscreen();if(AC)AC.resume();if(document.fullscreenElement||document.webkitFullscreenElement)off()};
-  for(const e of EV)addEventListener(e,wake,true);document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement)off()})}
+  const wake=()=>{goFullscreen();if(AC)AC.resume();if(fsOn())off()};
+  for(const e of EV)addEventListener(e,wake,true);if(!EMB)document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement)off()})}
 })();
 </script>
 
