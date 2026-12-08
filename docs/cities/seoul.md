@@ -93,3 +93,4 @@
 
 ## seoul3(2026-12-08)
 - 먼 탑 3개 만듦(시안 seoul_far_towers 3번, 사용자가 seoul2 대화에서 고름): cities/seoul/extras.js 끝. 안개 밖이라 매 프레임 카메라에서 진짜 방향 1000m에 두고 크기를 거리 비율×1.5로. 하늘(renderOrder -1) 바로 다음(-0.9, 깊이 안 씀)에 그려 건물·땅이 덮는다. 주의: 묶음(Group)에 renderOrder를 주면 하늘보다 먼저 그려져 하늘에 덮인다 → 자식에만 준다. 시험용 창: window.__farT
+- 강남역 5번 출구 도넛 가게(시안 seoul_dunkin 2번): extras.js function dunkin. 출구에서 가장 가까운 건물 벽(map bld)에 붙임. inBuilding은 init 때 비어 있어 못 씀(첫 프레임에 만들어도 안 됨) → 지도 bld를 직접 본다. 간판은 엔진 1층 선반(4m) 위 4.8m

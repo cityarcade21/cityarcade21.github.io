@@ -353,6 +353,33 @@ const GN_B=[];let GN_SCR=[],GN_T=0,GN_K=0;
     X.scene.add(new THREE.Mesh(merge(THREE,FR),new THREE.MeshLambertMaterial({color:0xc9ced8,emissive:0x202228})))}
   window.__gnCanopy=GL.length}}
 {const tk=CX.tick;CX.tick=(dt,T)=>{tk(dt,T);if(GN_SCR.length&&(GN_T+=dt)>4){GN_T=0;GN_K++;CX._gnCells()}}}
+// ---------- 강남역 5번 출구 뒤 도넛 가게 (2026-12-08 사용자 승인 시안 docs/mockups/seoul_dunkin.html 2번) ----------
+// 출구 기둥에서 차도 반대쪽으로 가다 처음 닿는 건물 벽 1층에: 흰 띠 간판(주황 DUNKIN + 분홍 따옴표), 도넛 진열 유리창, 주황·분홍 줄무늬 차양, 2층 높이 큰 분홍 도넛
+{let DK=null;const ini=CX.init;CX.init=X=>{ini(X);DK=X};   // 건물 찾기 칸(inBuilding)은 init 뒤에 채워져서 첫 프레임에 만든다
+const tk=CX.tick;CX.tick=(dt,T0)=>{tk(dt,T0);if(DK){const X=DK;DK=null;dunkin(X)}};
+function dunkin(X){const THREE=X.THREE,e=CX.exits.find(v=>v.name==='GANGNAM Exit 5');if(!e)return;
+  // 출구에서 가장 가까운 건물 벽(지도 bld: [높이, x,z,...] 0.1m 단위)을 찾아 그 벽 가운데쯤에 바깥을 보게 붙인다
+  let bd=1e9,wx=0,wz=0,nx=0,nz=1;for(const b of window.CITY_MAP.bld){const L=(b.length-1)/2;for(let i=0;i<L;i++){const j=(i+1)%L,ax=b[1+2*i]/10,az=b[2+2*i]/10,cx=b[1+2*j]/10,cz=b[2+2*j]/10,dx=cx-ax,dz=cz-az,len=Math.hypot(dx,dz);
+    if(len<9)continue;let t=((e.x-ax)*dx+(e.z-az)*dz)/(len*len);t=Math.max(4.5/len,Math.min(1-4.5/len,t));const px=ax+dx*t,pz=az+dz*t,d=Math.hypot(px-e.x,pz-e.z);
+    if(d<bd){bd=d;wx=px;wz=pz;nx=-dz/len;nz=dx/len;if(nx*(e.x-px)+nz*(e.z-pz)<0){nx=-nx;nz=-nz}}}}
+  if(bd>30)return;wx+=nx*.12;wz+=nz*.12;
+  const tex=(w,h,draw)=>{const [c,x]=X.cnv(w,h);draw(x,w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=X.aniso;return t};
+  const B=(map,extra)=>new THREE.MeshBasicMaterial(Object.assign({map},extra||{}));
+  const sign=tex(512,64,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);x.font='900 50px "Arial Rounded MT Bold",Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';
+    const a=x.measureText('DUNKIN').width,b=x.measureText("'").width,s0=w/2-(a+b)/2;x.textAlign='left';x.fillStyle='#ff671f';x.fillText('DUNKIN',s0,h/2+3);x.fillStyle='#e11383';x.fillText("'",s0+a,h/2+3)});
+  const win=tex(256,96,(x,w,h)=>{x.fillStyle='#ffd9a0';x.fillRect(0,0,w,h);x.fillStyle='rgba(150,120,90,.45)';x.fillRect(112,6,30,h-6);
+    x.fillStyle='#e8cfa6';x.fillRect(6,62,w-12,6);const C=['#ff6fa8','#8a4a2a','#ffb02e','#ff6fa8','#f4f1ea','#8a4a2a','#ffb02e','#ff6fa8'];
+    C.forEach((c,i)=>{const cx=18+i*31,cy=52;x.fillStyle=c;x.beginPath();x.arc(cx,cy,10,0,7);x.fill();x.fillStyle='#ffd9a0';x.beginPath();x.arc(cx,cy,3.5,0,7);x.fill()})});
+  const awn=tex(256,32,(x,w,h)=>{for(let i=0;i<16;i++){x.fillStyle=i%2?'#e11383':'#ff671f';x.fillRect(i*16,0,16,h)}});
+  const g=new THREE.Group();g.position.set(wx,0,wz);g.rotation.y=Math.atan2(nx,nz);   // 앞(+z)이 차도 쪽
+  const W=8,pl=(w,h,m,y,z)=>{const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);o.position.set(0,y,z);g.add(o);return o};
+  pl(W+.6,5.5,new THREE.MeshBasicMaterial({color:0xcfc6b8}),2.75,.02);   // 가게 앞 벽(엔진 1층 무늬를 덮음)
+  pl(W,1.1,B(sign),4.8,.1);pl(W-1.2,2.8,B(win),1.75,.08);   // 간판은 엔진 1층 선반(4m 높이) 위
+  const aw=pl(W,1.1,B(awn,{side:THREE.DoubleSide}),3.0,.55);aw.rotation.x=.75;
+  const d=new THREE.Mesh(new THREE.TorusGeometry(1.1,.48,12,24),new THREE.MeshLambertMaterial({color:0xff7ab4,emissive:0xa83a70}));d.position.set(W/2-.4,7,.7);g.add(d);
+  const sp=new THREE.MeshBasicMaterial({color:0xffffff});for(let i=0;i<10;i++){const a=i/10*6.283,q=new THREE.Mesh(new THREE.BoxGeometry(.28,.07,.07),sp);q.position.set(W/2-.4+Math.cos(a)*1.1,7+Math.sin(a)*1.1,.7+.46);q.rotation.z=a*2.3;g.add(q)}
+  const arm=new THREE.Mesh(new THREE.BoxGeometry(.12,.12,.7),new THREE.MeshLambertMaterial({color:0x555560}));arm.position.set(W/2-.4,5.8,.35);g.add(arm);
+  X.scene.add(g);window.__dunkin={x:wx,z:wz,nx,nz}}}
 // ---------- 먼 탑 3개 (2026-12-08 사용자 승인 시안 docs/mockups/seoul_far_towers.html 3번: 실제 색 + 빨간 항공 불·꼭대기 빛) ----------
 // 롯데월드타워(동 7km)·N서울타워(남산 위, 북 7km)·63빌딩(서 9km). 안개(330m)·카메라(1600m) 밖이라 진짜 자리에 못 둔다 →
 // 하늘 다음 첫째로 그리고(깊이 안 씀) 건물·땅이 그 위를 덮는다. 매 프레임 카메라에서 진짜 방향으로 FD(1000m, 하늘 공 1100m 안)에 두고 FD/진짜 거리만큼 줄이되 1.5배(진짜 크기면 손톱만 해서). 판은 늘 카메라를 본다
