@@ -193,7 +193,7 @@ async function loadKay(){
   const wl=new T.Mesh(new T.PlaneGeometry(6,4),new T.MeshStandardMaterial({color:0x2a1a1c,roughness:1}));wl.position.set(.55,2,-2.2);sc.add(wl);
   const lamp=new T.PointLight(0xffc68a,1.4,7);lamp.position.set(1.8,1.9,-1.2);sc.add(lamp);
   const glow=new T.Mesh(new T.CircleGeometry(.18,24),new T.MeshBasicMaterial({color:0xffe2b0}));glow.position.set(1.9,1.6,-2.18);sc.add(glow);K.env=[fl,wl,glow];K.clear=a=>r.setClearColor(0x1a1014,a)}
- const OD='outfits/',getJ=async u=>(await fetch(OD+u+'?v=hi14')).json();   /* v: 몸·옷 파일을 한꺼번에 바꿀 때 올린다(옛 몸과 새 옷이 섞여 받아지면 숨김 번호가 어긋남) */
+ const OD='outfits/',getJ=async u=>(await fetch(OD+u+'?v=hi15')).json();   /* v: 몸·옷 파일을 한꺼번에 바꿀 때 올린다(옛 몸과 새 옷이 섞여 받아지면 숨김 번호가 어긋남) */
  const [M,OL]=await Promise.all([getJ('base.json'),getJ('list.json')]);const g2=new T.Group();g2.scale.setScalar(0.1);g2.position.x=0.55;{let mn=1e9;for(const m of M.meshes)for(const p of m.pos)mn=Math.min(mn,p[1]);g2.position.y=-mn*0.1+0.01}g2.userData.y0=g2.userData.yb=g2.position.y;sc.add(g2);
  const bones=[],BB={};for(const bd of M.bones){const bn=new T.Bone();bn.name=bd.name;const ph=bd.parent?M.bones.find(x=>x.name===bd.parent).head:[0,0,0];
   bn.position.set(bd.head[0]-ph[0],bd.head[1]-ph[1],bd.head[2]-ph[2]);if(bd.parent)BB[bd.parent].add(bn);else g2.add(bn);BB[bd.name]=bn;bones.push(bn)}
@@ -261,12 +261,12 @@ async function loadKay(){
   const pk=v=>Array.isArray(v)?v[Math.random()*v.length|0]:v;   // 그림 이름이 목록이면 입을 때마다 하나 무작위(2026-12-08 승무원 하이힐 색)
   const nw=[];for(const m of S.meshes)nw.push(...await build(m,pk((o.tex||{})[m.name])));
   // 차려입은 옷 하이힐 무작위(2026-12-08 사용자): 편한 옷·맨발 옷(noBase slippers)·이미 하이힐인 옷이 아니면 75%로 바니걸 하이힐 조각을 색 4가지 중 하나로 신김
-  let hz=null;if(!S.heel&&!(S.noBase||[]).includes('slippers')&&!isComfy(o.id)&&Math.random()<0.75){const Bs=await shape('bunny'),hm=Bs.meshes.find(m=>m.name=='heels');if(hm){nw.push(...await build(hm,pk(['kal_heels.jpg','kal_heels_black.jpg','kal_heels_red.jpg','kal_heels_nude.jpg'])));hz=Bs.heel}}
+  let hz=null,hs=S.heel?S:null;   /* hs: 하이힐 조각을 가진 모양(발을 구두 속으로 넣는 footMorph를 함께 씀) */if(!S.heel&&!(S.noBase||[]).includes('slippers')&&!isComfy(o.id)&&Math.random()<0.75){const Bs=await shape('bunny'),hm=Bs.meshes.find(m=>m.name=='heels');if(hm){nw.push(...await build(hm,pk(['kal_heels.jpg','kal_heels_black.jpg','kal_heels_red.jpg','kal_heels_nude.jpg'])));hz=Bs.heel;hs=Bs}}
   const hd=new Uint8Array(bodyIdx.length/3);for(let i=0;i<S.hide.length;i+=2)hd.fill(1,S.hide[i],S.hide[i]+S.hide[i+1]);
   const ix=[];for(let f=0;f<hd.length;f++)if(!hd[f])ix.push(bodyIdx[3*f],bodyIdx[3*f+1],bodyIdx[3*f+2]);bodyG.setIndex(ix);K._hd=hd;K._lsh=false;
   // 옷마다 몸 모양(morph: [점 번호, dx,dy,dz, nx,ny,nz]×n, bind 자세 기준). 늘 원래 몸에서 다시 시작
   {const P=bodyG.attributes.position,N=bodyG.attributes.normal;if(!bodyG.userData.p0){bodyG.userData.p0=P.array.slice();bodyG.userData.n0=N.array.slice()}
-   P.array.set(bodyG.userData.p0);N.array.set(bodyG.userData.n0);const mo=S.morph||[];
+   P.array.set(bodyG.userData.p0);N.array.set(bodyG.userData.n0);const mo=(S.morph||[]).concat(hs&&hs.footMorph||[]);
    for(let k=0;k+6<mo.length;k+=7){const i=3*mo[k];P.array[i]+=mo[k+1];P.array[i+1]+=mo[k+2];P.array[i+2]+=mo[k+3];N.array[i]=mo[k+4];N.array[i+1]=mo[k+5];N.array[i+2]=mo[k+6]}
    P.needsUpdate=N.needsUpdate=true;bodyG.computeBoundingSphere();bodyG.userData.pb=P.array.slice();FACE.apply()}
   K.heel=S.heel||hz||null;g2.userData.y0=g2.userData.yb+(K.heel?K.heel.lift:0);g2.position.y=g2.userData.y0;   // heel: 하이힐 옷이면 발끝 세우기(foot 도)·몸 올리기(lift, 2026-12-07 바니걸)
@@ -300,7 +300,7 @@ async function loadKay(){
   BB.pelvis.position.set(pel0.x+dx,pel0.y-drop-(P.dy||0),pel0.z+(P.dz||0));BB.pelvis.quaternion.copy(qa(Y,P.hipTwist||0)).multiply(qa(Z,P.hipRoll||0)).multiply(qa(X,P.hipPitch||0));   // hipPitch: 골반 앞으로 기울이기(엉덩이 들기, 2026-12-06)
   const pinv=BB.pelvis.quaternion.clone().invert();
   const li=P.legsIn||0;for(const [s,kk] of [['l',kl],['r',kr]]){const ad=(s=='l'?-li:li);const lg=LG[s]||{},hf=lg.hip||0,sd=(s=='l'?-1:1)*(lg.side||0);   // 다리마다: hip 앞으로 들기, side 옆으로 벌리기, yaw 발끝 돌리기, pt 발끝 세우기
-   BB['thigh_'+s].quaternion.copy(pinv).multiply(qa(Y,lg.yaw||0)).multiply(qa(Z,ab+ad+sd)).multiply(qa(X,-kk-hf));BB['calf_'+s].quaternion.copy(qa(X,2*kk));BB['foot_'+s].quaternion.copy(qa(X,-kk+hf+(lg.pt||0))).multiply(qa(Z,-ab-ad-sd));if(K.heel)BB['foot_'+s].quaternion.multiply(qa(X,K.heel.foot))}
+   BB['thigh_'+s].quaternion.copy(pinv).multiply(qa(Y,lg.yaw||0)).multiply(qa(Z,ab+ad+sd)).multiply(qa(X,-kk-hf));BB['calf_'+s].quaternion.copy(qa(X,2*kk));BB['foot_'+s].quaternion.copy(qa(X,-kk+hf+(lg.pt||0))).multiply(qa(Z,-ab-ad-sd));if(K.heel)BB['foot_'+s].quaternion.multiply(qa(X,K.heel.foot));BB['ball_'+s].quaternion.copy(qa(X,K.heel&&K.heel.toe?-K.heel.toe:0))}   /* toe: 하이힐이면 발끝 뼈를 되꺾어 발 앞쪽이 바닥에 평평(펌프스 2026-12-09) */
   const sp=P.spine||[0,0,0];for(const n of ['spine_01','spine_02','spine_03'])BB[n].quaternion.copy(qa(Y,sp[1]/3)).multiply(qa(Z,sp[2]/3)).multiply(qa(X,sp[0]/3));
   if(P.spineLow)BB.spine_01.quaternion.multiply(qa(X,P.spineLow));   // spineLow: 허리 맨 아래 마디만 더 젖히기/숙이기(골반을 기울여도 상체는 꼿꼿하게, 2026-12-06)
   const hd=P.head||[0,0,0];BB.neck_01.quaternion.copy(qa(Y,hd[1]*0.4)).multiply(qa(Z,hd[2]*0.4)).multiply(qa(X,hd[0]*0.4));BB.head.quaternion.copy(qa(Y,hd[1]*0.6)).multiply(qa(Z,hd[2]*0.6)).multiply(qa(X,hd[0]*0.6));
