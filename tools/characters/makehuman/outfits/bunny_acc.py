@@ -59,7 +59,7 @@ def add(tex, P, uv, F, W):
 # 1) 토끼 귀: 머리카락 꼭대기 위에 세움(머리 뼈에 딱 붙음)
 hair = next(m for m in M['meshes'] if m['name'] == 'hair'); HP = np.array(hair['pos'], float).reshape(-1, 3)
 EL, EW, ET, EX = E('EL', 1.0), E('EW', 0.24), E('ET', 0.06), E('EX', 0.38)
-for sx in (1, -1):
+for sx in ((1, -1) if E('EARS', 1) else ()):   # EARS=0: 귀 뺌(K 의상 15 스튜어디스 소품에도 씀)
     near = HP[(np.abs(HP[:, 0] - sx * EX) < 0.12) & (np.abs(HP[:, 2] - E('EZ', 0.25)) < 0.3)]
     base = np.array([sx * EX, near[:, 1].max() - 0.12, E('EZ', 0.25)])
     R = rot((0, 0, 1), -sx * E('ETILT', 10)) @ rot((1, 0, 0), -E('EBACK', 8))
@@ -71,7 +71,7 @@ for sx in (1, -1):
 CY, CH = E('CY', 6.05), E('CH', 0.22)
 nk = B.P[(np.abs(B.P[:, 1] - CY) < 0.08) & (np.abs(B.P[:, 0]) < 0.9) & (np.abs(B.P[:, 2]) < 1.2)]
 cx, cz = 0.0, (nk[:, 2].max() + nk[:, 2].min()) / 2; rx = np.abs(nk[:, 0]).max() + E('COFF', 0.05); rz = (nk[:, 2].max() - nk[:, 2].min()) / 2 + E('COFF', 0.05)
-if E('COLLAR', 1): X, uv, F = ring(cx, cz, rx, rz, CY - CH / 2, CY + CH / 2); W = near_weights(B, X, ~B.isarm, 6); add('bunny_white.jpg', X, uv, F, W)   # COLLAR=0: 목깃 뺌(2026-12-07 사용자)
+if E('COLLAR', 1): X, uv, F = ring(cx, cz, rx, rz, CY - CH / 2, CY + CH / 2); W = near_weights(B, X, ~B.isarm, 6); add(os.environ.get('COLLARTEX', 'bunny_white.jpg'), X, uv, F, W)   # COLLARTEX: 목깃(스카프) 그림. COLLAR=0: 목깃 뺌(2026-12-07 사용자)
 fz = cz + rz * 1.05; bc = np.array([0, CY - 0.02, fz + 0.04])
 for sx in ((1, -1) if E('BOW', 1) else ()):
     X, uv, F = ellipsoid(bc + np.array([sx * 0.16, 0, 0]), 0.15, 0.1, 0.04, rot((0, 0, 1), sx * 8))
@@ -86,8 +86,21 @@ if E('TAIL', 0):
     X = c + d * (E('TR', 0.28) * bump)[:, None]
     W = np.zeros((len(X), B.NB)); W[:, bi['pelvis']] = 1; add('bunny_white.jpg', X, uv, F, W)
 
+# 2c) 필박스 모자(HAT=1, K 의상 15 스튜어디스): 머리카락 꼭대기 앞쪽에 낮은 원통 + 윗면, HTILT도 뒤로 기울임, 머리 뼈
+if E('HAT', 0):
+    hair_ = next(m for m in M['meshes'] if m['name'] == 'hair'); HP_ = np.array(hair_['pos'], float).reshape(-1, 3)
+    HZ_ = E('HATZ', 0.35); top = HP_[(np.abs(HP_[:, 0]) < 0.2) & (np.abs(HP_[:, 2] - HZ_) < 0.2), 1].max()
+    HR, HH = E('HATR', 0.55), E('HATH', 0.32); c0 = np.array([E('HATX', 0.15), top - E('HATSINK', 0.12), HZ_])
+    X, uv, F = ring(0, 0, HR, HR * 0.92, 0, HH, 40, 0.0)
+    nu_ = 40; u_ = np.linspace(0, 2 * np.pi, nu_, endpoint=False)
+    cap = np.vstack([np.stack([HR * np.sin(u_), np.full(nu_, HH), HR * 0.92 * np.cos(u_)], 1), [[0, HH, 0]]])
+    k0 = len(X); X = np.vstack([X, cap]); uv = np.vstack([uv, np.full((nu_ + 1, 2), 0.5)])
+    F = np.vstack([F, [[k0 + i, k0 + (i + 1) % nu_, k0 + nu_] for i in range(nu_)]])
+    R = rot((0, 0, 1), -E('HROLL', 8)) @ rot((1, 0, 0), -E('HTILT', 12)); X = X @ R.T + c0
+    add(os.environ.get('HATTEX', 'hat.jpg'), X, uv, F, bone_w(len(X), 'head'))
+
 # 3) 손목 커프스: 아래팔 뼈 → 손 뼈 사이 KY 자리에서 팔 단면을 재서 감싼 짧은 통
-for s in ('l', 'r'):
+for s in (('l', 'r') if E('CUFFS', 1) else ()):
     a, b = BN['lowerarm_' + s], BN['hand_' + s]; ax_ = (b - a) / np.linalg.norm(b - a)
     p0 = a + (b - a) * E('KY', 0.8)
     near = B.P[(np.abs((B.P - p0) @ ax_) < 0.06) & (np.linalg.norm(B.P - p0, axis=1) < 0.6)]
