@@ -183,51 +183,59 @@ function fuelTick(dt,T){hud();if(!W.ring)return;   // 먹기·채우기·알림�
    부딪치면 과나코는 놀라 달아나고 차는 속도를 잃는다(다치는 장면 없음) */
 const G=[],GN=36;let GM=null,GX=null,crossT=20;
 function guanacoInit(X){const THREE=X.THREE;GX=X;
-  const fur=new THREE.MeshLambertMaterial({color:0xb7773c}),belly=new THREE.MeshLambertMaterial({color:0xeee4d2}),face=new THREE.MeshLambertMaterial({color:0x5e5048});
+  const fur=new THREE.MeshLambertMaterial({color:0x9a5f33}),belly=new THREE.MeshLambertMaterial({color:0xeee4d2}),face=new THREE.MeshLambertMaterial({color:0x6f6862}),dark=new THREE.MeshLambertMaterial({color:0x2c2420});   // 2026-12-08 사용자 선택 시안 C(docs/mockups/patagonia_guanaco.html): 긴 목·긴 귀·잿빛 얼굴·흰 다리 아래·새끼
   const ell=(a,b,c,ox=0,oy=0,oz=0)=>new THREE.SphereGeometry(1,12,8).scale(a,b,c).translate(ox,oy,oz);   // 둥근 몸(타원체)
   const part=(geo,m)=>{const im=new THREE.InstancedMesh(geo,m,GN);im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);im.frustumCulled=false;X.scene.add(im);return im};
   // 뼈대(보이지 않는 틀): 몸 → 목 → 머리, 다리 넷
   const root=new THREE.Object3D(),body=new THREE.Object3D(),bel=new THREE.Object3D(),neck=new THREE.Object3D(),neckM=new THREE.Object3D(),head=new THREE.Object3D(),tail=new THREE.Object3D();
   body.position.set(0,1.3,0);bel.position.set(0,-.2,0);root.add(body);body.add(bel);
-  neck.position.set(0,.2,.66);body.add(neck);neckM.position.set(0,.5,0);neck.add(neckM);head.position.set(0,1.02,.1);neck.add(head);tail.position.set(0,.12,-.72);body.add(tail);
+  neck.position.set(0,.2,.64);body.add(neck);neckM.position.set(0,.55,0);neck.add(neckM);head.position.set(0,1.14,.1);neck.add(head);tail.position.set(0,.12,-.72);body.add(tail);
   const legs=[[-.22,.55],[.22,.55],[-.22,-.55],[.22,-.55]].map(([x,z])=>{const hip=new THREE.Object3D();hip.position.set(x,-.3,z);body.add(hip);const m=new THREE.Object3D();m.position.y=-.5;hip.add(m);return {hip,m}});
   GM={root,body,bel,neck,neckM,head,tail,legs,
-    im:{body:part(ell(.34,.38,.82),fur),bel:part(ell(.27,.1,.62,0,-.16),belly),neck:part(new THREE.CylinderGeometry(.09,.13,1.1,8),fur),
-      head:part(ell(.12,.13,.25,0,0,.06),face),tail:part(ell(.07,.16,.07,0,-.05),fur),legs:[0,1,2,3].map(()=>part(new THREE.CylinderGeometry(.055,.075,1.0,6),fur)),ears:part(new THREE.ConeGeometry(.04,.16,4).translate(0,.17,-.06),face)}};
+    im:{body:part(ell(.32,.36,.8),fur),bel:part(ell(.29,.12,.66,0,-.17),belly),neck:part(new THREE.CylinderGeometry(.07,.11,1.2,8).translate(0,.05,0),fur),
+      neckW:part(new THREE.CylinderGeometry(.045,.07,1.1,6).translate(0,0,.05),belly),
+      head:part(ell(.11,.12,.26,0,0,.07),face),muz:part(ell(.065,.06,.06,0,-.02,.3),dark),tail:part(ell(.06,.12,.06,0,-.04),dark),
+      legs:[0,1,2,3].map(()=>part(new THREE.CylinderGeometry(.05,.065,.55,6).translate(0,.225,0),fur)),legsW:[0,1,2,3].map(()=>part(new THREE.CylinderGeometry(.04,.05,.5,6).translate(0,-.25,0),belly)),
+      earL:part(new THREE.ConeGeometry(.035,.24,4).rotateZ(.2).translate(-.05,.2,-.07),face),earR:part(new THREE.ConeGeometry(.035,.24,4).rotateZ(-.2).translate(.05,.2,-.07),face)}};
   // 자리: 지도 범위 안, 마을(원점) 450m 밖, 차도 4m 밖
   const MT=window.CITY_MAP,bx=MT.box.map(v=>v/10);let s=5;const r=()=>(s=(s*16807)%2147483647)/2147483647;
   for(let tries=0;G.length<GN&&tries<4000;tries++){const x=bx[0]+r()*(bx[2]-bx[0]),z=bx[1]+r()*(bx[3]-bx[1]);if(Math.hypot(x,z)<450||X.roadD(x,z)>-4)continue;
-    const n=Math.min(GN-G.length,3+Math.floor(r()*3));for(let k=0;k<n;k++){const gx=x+(r()-.5)*24,gz=z+(r()-.5)*24;if(X.roadD(gx,gz)>-3)continue;G.push({x:gx,z:gz,h:r()*6.28,st:'graze',t:r()*8,ph:r()*6,sp:0})}}
-  while(G.length<GN)G.push({x:9e3,z:9e3,h:0,st:'graze',t:9,ph:0,sp:0});
+    const n=Math.min(GN-G.length,3+Math.floor(r()*3));let mom=-1;for(let k=0;k<n;k++){const gx=x+(r()-.5)*24,gz=z+(r()-.5)*24;if(X.roadD(gx,gz)>-3)continue;
+      const q={x:gx,z:gz,h:r()*6.28,st:'graze',t:r()*8,ph:r()*6,sp:0,s:.92+r()*.14};
+      if(k===n-1&&n>=3&&mom>=0){q.s=.6;q.mom=mom;G[mom].kid=G.length;q.x=G[mom].x-1.8;q.z=G[mom].z}else if(mom<0)mom=G.length;G.push(q)}}
+  while(G.length<GN)G.push({x:9e3,z:9e3,h:0,st:'graze',t:9,ph:0,sp:0,s:1});
   window.__guanacos=G}
 function guanacoTick(dt,T){if(!GM)return;const P=T.player,X=GX,spP=Math.hypot(P.vx,P.vz);
   // 길 건너기: 마을 밖을 달릴 때, 70m 앞이 차도면 옆 14m에서 한 마리를 건너게
   crossT-=dt;if(crossT<=0&&!T.onFoot&&spP>8&&Math.hypot(P.x,P.z)>550){crossT=25+Math.random()*20;
     const fx=Math.sin(P.h),fz=Math.cos(P.h),ax=P.x+fx*70,az=P.z+fz*70;
-    if(X.roadD(ax,az)>0){let b=null,bd=-1;for(const q of G){if(q.st==='cross')continue;const d=Math.hypot(q.x-P.x,q.z-P.z);if(d>bd&&d>150){bd=d;b=q}}   // 화면 밖 먼 놈을 데려온다
-      if(b){const sd=Math.random()<.5?1:-1;b.x=ax+fz*14*sd;b.z=az-fx*14*sd;b.h=Math.atan2(-fz*sd,fx*sd);b.st='cross';b.t=18;b.sp=1.7;
+    if(X.roadD(ax,az)>0){let b=null,bd=-1;for(const q of G){if(q.st==='cross'||q.mom!=null)continue;const d=Math.hypot(q.x-P.x,q.z-P.z);if(d>bd&&d>150){bd=d;b=q}}   // 화면 밖 먼 놈을 데려온다
+      if(b){const sd=Math.random()<.5?1:-1;b.x=ax+fz*14*sd;b.z=az-fx*14*sd;b.h=Math.atan2(-fz*sd,fx*sd);b.st='cross';b.t=18;b.sp=1.7;if(b.kid!=null){const c=G[b.kid];c.x=b.x-Math.sin(b.h)*1.4+Math.cos(b.h)*1.6;c.z=b.z-Math.cos(b.h)*1.4-Math.sin(b.h)*1.6}
         guanacoCall(T,30);T.toast('Guanaco crossing','Slow down',say('pg_guanaco',[0,1,2]))}}}
   const {root,body,neck,head,tail,legs,im}=GM;
   for(let i=0;i<G.length;i++){const q=G[i];q.t-=dt;
-    if(q.st==='graze'&&q.t<=0){q.st='walk';q.t=3+Math.random()*5;q.h+=(Math.random()-.5)*1.6;q.sp=.9}
+    if(q.mom!=null){const m=G[q.mom],tx=m.x-Math.sin(m.h)*1.4+Math.cos(m.h)*1.6,tz=m.z-Math.cos(m.h)*1.4-Math.sin(m.h)*1.6,dx=tx-q.x,dz=tz-q.z,dd=Math.hypot(dx,dz);   // 새끼: 어미 왼쪽 뒤에 붙어 다님
+      if(dd>.4){q.h=Math.atan2(dx,dz);q.sp=Math.min(11,Math.max(m.sp*1.15,dd*1.6));q.st=m.st==='graze'&&dd<1.2?'graze':'walk'}else{q.sp=0;q.h=m.h;q.st=m.st==='graze'?'graze':'walk'}q.t=1}
+    else if(q.st==='graze'&&q.t<=0){q.st='walk';q.t=3+Math.random()*5;q.h+=(Math.random()-.5)*1.6;q.sp=.9}
     else if(q.st==='walk'&&q.t<=0){q.st='graze';q.t=5+Math.random()*10;q.sp=0}
     else if((q.st==='flee'||q.st==='cross')&&q.t<=0){q.st='graze';q.t=4;q.sp=0}
-    if(q.st==='walk'&&X.roadD(q.x+Math.sin(q.h)*2,q.z+Math.cos(q.h)*2)>-2)q.h+=Math.PI;   // 산책 중엔 차도로 안 들어감
+    if(q.mom==null&&q.st==='walk'&&X.roadD(q.x+Math.sin(q.h)*2,q.z+Math.cos(q.h)*2)>-2)q.h+=Math.PI;   // 산책 중엔 차도로 안 들어감
     q.x+=Math.sin(q.h)*q.sp*dt;q.z+=Math.cos(q.h)*q.sp*dt;q.ph+=dt*q.sp*3.2;
     // 차와 부딪침
     const d=Math.hypot(q.x-P.x,q.z-P.z);
-    if(!T.onFoot&&d<2.4&&spP>4&&q.st!=='flee'){guanacoCall(T,0);q.st='flee';q.t=4;q.sp=9;q.h=Math.atan2(q.x-P.x,q.z-P.z);P.vx*=.45;P.vz*=.45;T.shake=.5;T.sfx('crash');
+    const Q=q.mom!=null?G[q.mom]:q;
+    if(!T.onFoot&&d<2.4*q.s&&spP>4&&Q.st!=='flee'){guanacoCall(T,0);Q.st='flee';Q.t=4;Q.sp=9;Q.h=Math.atan2(Q.x-P.x,Q.z-P.z);P.vx*=.45;P.vz*=.45;T.shake=.5;T.sfx('crash');
       T.toast('Whoa, guanaco!','It ran off, unhurt · you lost speed',say('pg_guanaco',[3,4]))}
-    else if(q.st!=='flee'&&d<9&&spP>6&&q.st!=='cross'){if(Math.random()<.5)guanacoCall(T,d);q.st='flee';q.t=3;q.sp=7;q.h=Math.atan2(q.x-P.x,q.z-P.z)}   // 가까이 오면 놀라서 뜀
-    root.position.set(q.x,0,q.z);root.rotation.y=q.h;
+    else if(Q.st!=='flee'&&d<9&&spP>6&&Q.st!=='cross'){if(Math.random()<.5)guanacoCall(T,d);Q.st='flee';Q.t=3;Q.sp=7;Q.h=Math.atan2(Q.x-P.x,Q.z-P.z)}   // 가까이 오면 놀라서 뜀
+    root.position.set(q.x,0,q.z);root.rotation.y=q.h;root.scale.setScalar(q.s||1);
     const sw=q.sp>0?Math.sin(q.ph)*Math.min(.6,q.sp*.12):0,graze=q.st==='graze'?1:0;
     neck.rotation.x=graze?2.35+Math.sin(q.t*1.3)*0.06:.22+Math.min(.5,q.sp*.06);head.rotation.x=graze?-.9:-.25;   // 풀 뜯을 땐 목을 앞아래로(머리가 땅에)tail.rotation.x=.4+sw*.3;
     body.position.y=1.3+Math.abs(sw)*.06;
     legs[0].hip.rotation.x=sw;legs[3].hip.rotation.x=sw;legs[1].hip.rotation.x=-sw;legs[2].hip.rotation.x=-sw;
     root.updateMatrixWorld(true);
-    im.body.setMatrixAt(i,body.matrixWorld);im.bel.setMatrixAt(i,GM.bel.matrixWorld);im.neck.setMatrixAt(i,GM.neckM.matrixWorld);im.head.setMatrixAt(i,head.matrixWorld);im.ears.setMatrixAt(i,head.matrixWorld);im.tail.setMatrixAt(i,tail.matrixWorld);
-    legs.forEach((l,k)=>im.legs[k].setMatrixAt(i,l.m.matrixWorld))}
-  for(const k of ['body','bel','neck','head','tail','ears'])im[k].instanceMatrix.needsUpdate=true;for(const l of im.legs)l.instanceMatrix.needsUpdate=true}
+    im.body.setMatrixAt(i,body.matrixWorld);im.bel.setMatrixAt(i,GM.bel.matrixWorld);im.neck.setMatrixAt(i,GM.neckM.matrixWorld);im.neckW.setMatrixAt(i,GM.neckM.matrixWorld);im.head.setMatrixAt(i,head.matrixWorld);im.muz.setMatrixAt(i,head.matrixWorld);im.earL.setMatrixAt(i,head.matrixWorld);im.earR.setMatrixAt(i,head.matrixWorld);im.tail.setMatrixAt(i,tail.matrixWorld);
+    legs.forEach((l,k)=>{im.legs[k].setMatrixAt(i,l.m.matrixWorld);im.legsW[k].setMatrixAt(i,l.m.matrixWorld)})}
+  for(const k of ['body','bel','neck','neckW','head','muz','tail','earL','earR'])im[k].instanceMatrix.needsUpdate=true;for(const l of [...im.legs,...im.legsW])l.instanceMatrix.needsUpdate=true}
 
 /* ================= 자갈길 (시안 1안 RIPIO) =================
    OSM에서 surface가 자갈·흙·다짐인 차도(tools/patagonia/gravel.py가 아래 목록을 채움): [반폭(0.1m), x0,z0,x1,z1,...]
