@@ -72,7 +72,7 @@ CY, CH = E('CY', 6.05), E('CH', 0.22)
 nk = B.P[(np.abs(B.P[:, 1] - CY) < 0.08) & (np.abs(B.P[:, 0]) < 0.9) & (np.abs(B.P[:, 2]) < 1.2)]
 cx, cz = 0.0, (nk[:, 2].max() + nk[:, 2].min()) / 2; rx = np.abs(nk[:, 0]).max() + E('COFF', 0.05); rz = (nk[:, 2].max() - nk[:, 2].min()) / 2 + E('COFF', 0.05)
 if E('COLLAR', 1): X, uv, F = ring(cx, cz, rx, rz, CY - CH / 2, CY + CH / 2); W = near_weights(B, X, ~B.isarm, 6); add(os.environ.get('COLLARTEX', 'bunny_white.jpg'), X, uv, F, W)   # COLLARTEX: 목깃(스카프) 그림. COLLAR=0: 목깃 뺌(2026-12-07 사용자)
-fz = cz + rz * 1.05; bc = np.array([0, CY - 0.02, fz + 0.04])
+fz = cz + rz * 1.05; bc = np.array([E('BOWX', 0), CY - 0.02, fz + 0.04 - E('BOWBK', 0)])   # BOWX·BOWBK: 리본을 옆으로(스카프 옆 매듭)
 for sx in ((1, -1) if E('BOW', 1) else ()):
     X, uv, F = ellipsoid(bc + np.array([sx * 0.16, 0, 0]), 0.15, 0.1, 0.04, rot((0, 0, 1), sx * 8))
     add(BOWTEX, X, uv, F, near_weights(B, X, ~B.isarm, 6))
@@ -108,6 +108,24 @@ if E('HRIB', 0):
         X, uv, F = ellipsoid(rc + np.array([sx * 0.2, 0, -0.03]), 0.2, 0.13, 0.05, rot((0, 0, 1), sx * 10))
         add(os.environ.get('HRIBTEX', 'ribbon.jpg'), X, uv, F, bone_w(len(X), 'head'))
     X, uv, F = ellipsoid(rc + np.array([0, 0, -0.06]), 0.07, 0.09, 0.06, np.eye(3)); add(os.environ.get('HRIBTEX', 'ribbon.jpg'), X, uv, F, bone_w(len(X), 'head'))
+
+# 2e) 머리 핀(HPIN=1, 승무원 올림머리 핀): 뒤통수 위에서 위·뒤로 솟은 가는 막대 + 끝 구슬, 머리 뼈
+if E('HPIN', 0):
+    hair_ = next(m for m in M['meshes'] if m['name'] == 'hair'); HP_ = np.array(hair_['pos'], float).reshape(-1, 3)
+    py_ = E('HPY', 7.9); sel = HP_[(np.abs(HP_[:, 0] - E('HPX', 0.25)) < 0.15) & (np.abs(HP_[:, 1] - py_) < 0.12)]
+    p0 = np.array([E('HPX', 0.25), py_, sel[:, 2].min() + 0.05]); R = rot((0, 0, 1), -E('HPROLL', 25)) @ rot((1, 0, 0), -E('HPBACK', 35))
+    L_ = E('HPL', 0.9); X, uv, F = ellipsoid(p0 + R @ np.array([0, L_ / 2, 0]), 0.035, L_ / 2, 0.035, R, 12, 10)
+    add(os.environ.get('HPINTEX', 'pin.jpg'), X, uv, F, bone_w(len(X), 'head'))
+    X, uv, F = ellipsoid(p0 + R @ np.array([0, L_, 0]), 0.07, 0.07, 0.07, np.eye(3), 12, 8); add(os.environ.get('HPINTEX', 'pin.jpg'), X, uv, F, bone_w(len(X), 'head'))
+
+# 2f) 가슴 배지(BADGE=1): 왼쪽 가슴 겉옷(BADGEMESH) 위 작은 금색 날개 모양(납작한 타원 2개)
+if E('BADGE', 0):
+    jm = next(m for m in O['meshes'] if m['name'] == os.environ.get('BADGEMESH', 'jacket')); JP = np.array(jm['pos'], float).reshape(-1, 3)
+    bx, by_ = E('BGX', 0.72), E('BGY', 5.05); cand = JP[(np.abs(JP[:, 0] - bx) < 0.08) & (np.abs(JP[:, 1] - by_) < 0.08)]
+    p0 = np.array([bx, by_, cand[:, 2].max() + 0.02])
+    for sx in (1, -1):
+        X, uv, F = ellipsoid(p0 + np.array([sx * 0.1, 0.01, 0]), 0.12, 0.035, 0.015, rot((0, 0, 1), -sx * 12), 16, 8)
+        add(os.environ.get('BADGETEX', 'gold.jpg'), X, uv, F, near_weights(B, X, ~B.isarm, 6))
 
 # 3) 손목 커프스: 아래팔 뼈 → 손 뼈 사이 KY 자리에서 팔 단면을 재서 감싼 짧은 통
 for s in (('l', 'r') if E('CUFFS', 1) else ()):
