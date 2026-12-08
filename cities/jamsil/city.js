@@ -59,6 +59,20 @@ window.CITY={
     {n:'SONGPA NARU STATION',lon:127.1121,lat:37.5103,big:1,mm:'송파나루역'},
     {n:'SEOKCHON GOBUN STATION',lon:127.0970,lat:37.5024,big:1,mm:'석촌고분역'},
     {n:'SEOKCHON-DONG TOMBS',lon:127.10218,lat:37.5033,big:1,mm:'석촌동 고분군'},   // 2026-12-05 명소(실제 유적, extras.js relics)
-    {n:'SAMJEONDO MONUMENT',lon:127.10166,lat:37.51057,big:1,mm:'삼전도비'}
+    {n:'SAMJEONDO MONUMENT',lon:127.10166,lat:37.51057,big:1,mm:'삼전도비'},
+    // 2026-12-08 명소 5곳(시안 jamsil_landmarks5.html 1번, extras.js lm5). free: 건물에 붙이지 않고 미니맵 이름만. 상업 건물 이름은 지어낸 것
+    {n:'SKY NEEDLE MALL',x:81,z:-465,free:1,mm:'스카이니들몰'},
+    {n:'CASTLE WORLD',x:-469,z:-175,free:1,mm:'캐슬월드'},
+    {n:'LAKE CROWN HOTEL',x:-323,z:-205,free:1,mm:'레이크크라운호텔'},
+    {n:'SEOUL NORI MADANG',x:-467,z:14,free:1,mm:'서울놀이마당'},
+    {n:'LAKESIDE STAGE',x:-230,z:-55,free:1,mm:'수변무대'},
+    // 2026-12-08 명소 7곳 더(시안 jamsil_landmarks7.html, extras.js lm7). 호텔 레이크·송파구청은 실명(사용자 선택·공공시설)
+    {n:'NEEDLE DEPT STORE',x:-130,z:-363,free:1,mm:'니들백화점'},
+    {n:'CASTLE GOLD TOWER',x:-268,z:-539,free:1,mm:'캐슬골드타워'},
+    {n:'PALACE TWINS',x:-842,z:-170,free:1,mm:'팰리스트윈스'},
+    {n:'SONGPA-GU OFFICE',x:224,z:-562,free:1,mm:'송파구청'},
+    {n:'BANGI FOOD ALLEY',x:335,z:-480,free:1,mm:'방이 먹자골목'},
+    {n:'GIANT DUCK',x:-196,z:26,free:1,noMap:1,mm:'노란 오리'},
+    {n:'HOTEL LAKE',x:-215,z:291,free:1,mm:'호텔 레이크'}
   ]
 };

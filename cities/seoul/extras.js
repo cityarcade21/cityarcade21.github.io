@@ -238,4 +238,223 @@ CX.init=X=>{const THREE=X.THREE,L=(c,e)=>new THREE.MeshLambertMaterial({color:c,
 // 같은 재질 조각들을 덩어리 하나로 (위치·법선·uv만)
 const merge=(THREE,list)=>{const P=[],N=[],U=[];for(let g of list){if(g.index)g=g.toNonIndexed();P.push(...g.attributes.position.array);N.push(...g.attributes.normal.array);U.push(...g.attributes.uv.array)}
   const m=new THREE.BufferGeometry();m.setAttribute('position',new THREE.Float32BufferAttribute(P,3));m.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));m.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));m.computeBoundingSphere();return m};
+// ---------- 강남대로 명소 3곳(2026-12-08 사용자 승인 시안 docs/mockups/seoul_gangnam4.html ①②③ A안) ----------
+// 건물 자리: map.js bcode 4 서초사옥 유리 탑, 5 붉은 벽돌 탑, 6 벽돌 탑 사이 유리(tools/seoul/add_lm_blds.py가 넣음)
+let GM=null;
+const gMats=X=>{if(GM)return GM;const THREE=X.THREE,tex=(w,h,draw,rx,ry)=>{const [c,x]=X.cnv(w,h);draw(x,w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=X.aniso;return t};
+  // 서초사옥 벽: 짙은 파란 유리, 4m마다 흰 세로 핀, 층(4m)마다 옅은 가로 줄. 그림 한 장 = 8m×8m
+  const sam=tex(128,128,(x,w,h)=>{const g=x.createLinearGradient(0,0,w,0);g.addColorStop(0,'#2c5a82');g.addColorStop(.5,'#4f86b2');g.addColorStop(1,'#2c5a82');x.fillStyle=g;x.fillRect(0,0,w,h);
+    x.fillStyle='rgba(190,215,235,.35)';x.fillRect(0,62,w,4);x.fillRect(0,126,w,2);x.fillStyle='#dfeaf3';x.fillRect(0,0,5,h);x.fillRect(64,0,5,h)},1/8,1/8);
+  const samE=tex(128,128,(x,w,h)=>{x.fillStyle='#000';x.fillRect(0,0,w,h);x.fillStyle='#bcd8f0';x.fillRect(8,8,52,46);x.fillStyle='#3a5a78';x.fillRect(72,72,52,46);x.fillStyle='#5a7c9a';x.fillRect(0,0,5,h);x.fillRect(64,0,5,h)},1/8,1/8);
+  // 붉은 벽돌: 그림 한 장 = 4m×4m, 가운데 좁은 창 한 줄
+  const brick=tex(128,128,(x,w,h)=>{x.fillStyle='#8c3a2c';x.fillRect(0,0,w,h);x.fillStyle='#6e2a20';for(let r=0;r<16;r++){x.fillRect(0,r*8,w,1.4);for(let c=0;c<8;c++)x.fillRect(c*16+(r%2?8:0),r*8,1.4,8)}
+    x.fillStyle='rgba(255,255,255,.05)';for(let i=0;i<40;i++)x.fillRect((i*37)%w,(i*53)%h,16,7);x.fillStyle='#2a2430';x.fillRect(56,10,16,44);x.fillRect(56,74,16,44)},1/4,1/4);
+  const brickE=tex(128,128,(x,w,h)=>{x.fillStyle='#000';x.fillRect(0,0,w,h);x.fillStyle='#ffd9a0';x.fillRect(58,12,12,40);x.fillStyle='#6a5030';x.fillRect(58,76,12,40)},1/4,1/4);
+  // 어반하이브 안쪽 유리: 3m 칸 4×4 = 12m 그림, 몇 칸만 노란 불
+  const hw=tex(128,128,(x,w,h)=>{x.fillStyle='#2b2f3a';x.fillRect(0,0,w,h);x.fillStyle='#3a4250';for(let i=0;i<4;i++)x.fillRect(0,i*32,w,3)},1/12,1/12);
+  const hwE=tex(128,128,(x,w,h)=>{x.fillStyle='#000';x.fillRect(0,0,w,h);for(let i=0;i<16;i++)if((i*7)%5<2){x.fillStyle='#ffd88a';x.fillRect((i%4)*32+6,Math.floor(i/4)*32+8,20,20)}},1/12,1/12);
+  // 강남역 검은 유리 탑(STEP TOWER, 시안 seoul_step_tower.html 1번): 검은 유리에 2.5m마다 가는 흰 세로줄. 그림 한 장 = 10m×8m
+  const blk=tex(128,128,(x,w,h)=>{x.fillStyle='#141a26';x.fillRect(0,0,w,h);x.fillStyle='rgba(90,120,150,.35)';x.fillRect(0,62,w,2);x.fillRect(0,126,w,2);x.fillStyle='#dfe9f3';for(let i=0;i<4;i++)x.fillRect(i*32,0,2.5,h)},1/10,1/8);
+  const blkE=tex(128,128,(x,w,h)=>{x.fillStyle='#000';x.fillRect(0,0,w,h);x.fillStyle='#5a6878';for(let i=0;i<4;i++)x.fillRect(i*32,0,2.5,h);x.fillStyle='#8a7450';x.fillRect(40,10,20,40);x.fillStyle='#3a3020';x.fillRect(72,74,20,40)},1/10,1/8);
+  const L=(o)=>new THREE.MeshLambertMaterial(o);
+  return GM={sam:L({map:sam,emissiveMap:samE,emissive:0xffffff,emissiveIntensity:.35}),lobby:L({color:0xd6e8f4,emissive:0x8aa8c0}),line:new THREE.MeshBasicMaterial({color:0xf2f8ff}),
+    brick:L({map:brick,emissiveMap:brickE,emissive:0xffffff,emissiveIntensity:.4}),cap:L({color:0x6a6a74,emissive:0x16161a}),kglass:L({color:0x8fc0e0,emissive:0x2a4a66}),
+    gold:new THREE.MeshBasicMaterial({color:0xffd88a}),glow:new THREE.MeshBasicMaterial({color:0xffe2a8}),
+    monaco:L({color:0xece8e0,emissive:0x2a2824}),warm:L({color:0x6a5a48,emissive:0xb08850}),tree:L({color:0x2f8f4e,emissive:0x0c2414}),
+    black:L({map:blk,emissiveMap:blkE,emissive:0xffffff,emissiveIntensity:.7}),
+    hshell:L({color:0xefece6,emissive:0x2c2a28}),hcore:L({color:0x2b2f3a,map:hw,emissiveMap:hwE,emissive:0xffffff,emissiveIntensity:.6})}};
+const lmBuild=(b,X)=>{const THREE=X.THREE,M=gMats(X),f=footAxis(b.pts),P=b.pts,ca=Math.cos(f.ang),sa=Math.sin(f.ang);
+  const add=(g,m,y)=>{const o=new THREE.Mesh(g,m);o.position.set(f.x,y||0,f.z);X.CUR.add(o);return o};
+  const beam=(a,c,t,m)=>{const v=new THREE.Vector3(c[0]-a[0],c[1]-a[1],c[2]-a[2]),o=new THREE.Mesh(new THREE.BoxGeometry(t,t,v.length()+t),m);o.position.set((a[0]+c[0])/2,(a[1]+c[1])/2,(a[2]+c[2])/2);o.lookAt(c[0],c[1],c[2]);X.CUR.add(o)};
+  if(b.code===4){   // 서초사옥: 밝은 1층 로비 + 파란 유리 몸통, 꼭대기는 긴 쪽으로 비스듬히 잘리고 그 테두리에 흰 빛 선
+    const lob=6,top=Math.min(26,b.h*.13),H=b.h-lob,g=extrude(THREE,P,f.x,f.z,H),pa=g.attributes.position;let u0=1e9,u1=-1e9;
+    for(const p of P){const u=(p[0]-f.x)*ca+(p[1]-f.z)*sa;u0=Math.min(u0,u);u1=Math.max(u1,u)}
+    const yAt=(x,z)=>H-top+top*(((x*ca+z*sa)-u0)/(u1-u0));   // 몸통 기준(가운데 원점) 높이
+    for(let i=0;i<pa.count;i++)if(pa.getY(i)>H-.01)pa.setY(i,yAt(pa.getX(i),pa.getZ(i)));g.computeVertexNormals();
+    add(g,M.sam,lob);add(extrude(THREE,P,f.x,f.z,lob),M.lobby,0);
+    for(let i=0;i<P.length;i++){const a=P[i],c=P[(i+1)%P.length];beam([a[0],lob+yAt(a[0]-f.x,a[1]-f.z)+.3,a[1]],[c[0],lob+yAt(c[0]-f.x,c[1]-f.z)+.3,c[1]],.7,M.line)}
+    return true}
+  if(b.code===5){   // 붉은 벽돌 탑 + 회색 지붕 띠 + 긴 두 면 가운데 세로 빛 띠
+    add(extrude(THREE,P,f.x,f.z,b.h-3),M.brick,0);const cp=add(extrude(THREE,P,f.x,f.z,3),M.cap,b.h-3);cp.scale.set(1.02,1,1.02);
+    const px=-sa,pz=ca;for(const s of [1,-1]){const cx=f.x+px*s*(f.d/2+.3),cz=f.z+pz*s*(f.d/2+.3);if(!X.inBuilding(f.x+px*s*(f.d/2-1.5),f.z+pz*s*(f.d/2-1.5),0))continue;
+      const o=new THREE.Mesh(new THREE.BoxGeometry(1.6,b.h-16,.5),M.glow);o.position.set(cx,8+(b.h-16)/2,cz);o.rotation.y=-f.ang;X.CUR.add(o)}
+    return true}
+  if(b.code===7){   // 정원 구멍 탑(부띠크모나코 자리, 시안 seoul_gangnam4 ④ A안): 흰 겉벽(깊이 5m)에 여러 층 높이 네모 구멍을 뚫고 구멍 바닥에 나무, 안쪽은 따뜻한 빛 유리
+    const w=f.w,d=f.d,h=b.h,D=5,FH=4,nv=Math.floor(h/FH),SH=[],CO=[],TR=[],o=new THREE.Object3D();o.position.set(f.x,0,f.z);o.rotation.y=-f.ang;o.updateMatrix();
+    let sd=b.pts.length*977+Math.round(h);const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+    const box=(arr,sx,sy,sz,x,y,z)=>arr.push(new THREE.BoxGeometry(sx,sy,sz).translate(x,y,z).applyMatrix4(o.matrix));
+    box(CO,w-2*D+.4,h-.5,d-2*D+.4,0,h/2,0);
+    const faces=[[w,0,(d-D)/2,1],[w,0,-(d-D)/2,1],[d-2*D,(w-D)/2,0,0],[d-2*D,-(w-D)/2,0,0]];   // [길이, 가운데 x, 가운데 z, 긴 쪽(x 방향)인지]
+    for(const [len,cx,cz,alongX] of faces){const nc=Math.max(2,Math.round(len/8)),cw=len/nc,hole=[...Array(nv)].map(()=>Array(nc).fill(false)),voids=[];
+      for(let k=0;k<(nc>3?3:2);k++){const c0=Math.floor(rnd()*(nc-1)),cn=nc>3&&rnd()<.6?2:1,f0=3+Math.floor(rnd()*(nv-10)),fn=3+Math.floor(rnd()*3);voids.push([c0,cn,f0]);
+        for(let fy=f0;fy<Math.min(nv-2,f0+fn);fy++)for(let c=c0;c<c0+cn;c++)hole[fy][c]=true}
+      for(let fy=0;fy<nv;fy++){let c=0;while(c<nc){if(hole[fy][c]){c++;continue}let e=c;while(e<nc&&!hole[fy][e])e++;const L=(e-c)*cw,m=-len/2+(c+e)/2*cw,top=fy===nv-1?h-fy*FH:FH;
+          if(alongX)box(SH,L,top,D,cx+m,fy*FH+top/2,cz);else box(SH,D,top,L,cx,fy*FH+top/2,cz+m);c=e}}
+      for(const [c0,cn,f0] of voids){const m=-len/2+(c0+cn/2)*cw;for(const s of cn>1?[-.25,.25]:[0]){const r=1.3+rnd()*.5,a=m+s*cw*cn;
+        const g=new THREE.SphereGeometry(r,8,6).translate(alongX?cx+a:cx,f0*FH+r*.9,alongX?cz:cz+a);TR.push(g.applyMatrix4(o.matrix))}}}
+    X.CUR.add(new THREE.Mesh(merge(THREE,SH),M.monaco));X.CUR.add(new THREE.Mesh(merge(THREE,CO),M.warm));X.CUR.add(new THREE.Mesh(merge(THREE,TR),M.tree));return true}
+  // 6: 두 탑 사이 유리 + 꼭대기 금빛 띠
+  add(extrude(THREE,P,f.x,f.z,b.h-2),M.kglass,0);add(extrude(THREE,P,f.x,f.z,2),M.gold,b.h-2);
+  for(let y=8;y<b.h-4;y+=8){const o=add(extrude(THREE,P,f.x,f.z,.35),M.cap,y);o.scale.set(1.01,1,1.01)}
+  return true};
+// 어반하이브(시안 seoul_hive2.html A안): 안쪽 어두운 유리 몸통 + 0.8m 밖에 두께 0.6m 흰 겉벽, 동그란 구멍을 실제로 뚫음. 모서리는 둥근 기둥, 꼭대기 흰 테
+const hiveBuild=(b,X)=>{const THREE=X.THREE,M=gMats(X),P=b.pts,n=P.length,h=b.h,f=footAxis(P),SH=[];let A=0;for(let i=0;i<n;i++){const a=P[i],c=P[(i+1)%n];A+=a[0]*c[1]-c[0]*a[1]}const sg=A>0?1:-1;
+  const m=new THREE.Mesh(extrude(THREE,P,f.x,f.z,h),M.hcore);m.position.set(f.x,0,f.z);X.CUR.add(m);const G=.8,S=2.8,R=1.05;
+  const sq=new THREE.Shape([new THREE.Vector2(-S/2,-S/2),new THREE.Vector2(S/2,-S/2),new THREE.Vector2(S/2,S/2),new THREE.Vector2(-S/2,S/2)]),hp=new THREE.Path();hp.absarc(0,0,R,0,Math.PI*2,true);sq.holes.push(hp);
+  const TILE=new THREE.ExtrudeGeometry(sq,{depth:.6,bevelEnabled:false,curveSegments:8}).toNonIndexed();
+  for(let i=0;i<n;i++){let a=P[i],c=P[(i+1)%n];if(sg>0)[a,c]=[c,a];const dx=c[0]-a[0],dz=c[1]-a[1],L=Math.hypot(dx,dz);if(L<4)continue;const ux=dx/L,uz=dz/L,nx=-uz,nz=ux;
+    const nc=Math.floor((L-1)/S),nr=Math.floor((h-3)/S),x0=(L-(nc-1)*S)/2,y0=2.2,mt=new THREE.Matrix4().makeBasis(new THREE.Vector3(ux,0,uz),new THREE.Vector3(0,1,0),new THREE.Vector3(nx,0,nz));
+    mt.setPosition(a[0]+nx*G,0,a[1]+nz*G);const pc=(g,x,y)=>SH.push(g.clone().translate(x,y,0).applyMatrix4(mt));   // 구멍 하나짜리 조각을 줄줄이 + 가장자리 띠
+    for(let r=0;r<nr;r++)for(let k=0;k<nc;k++)pc(TILE,x0+k*S,y0+r*S);
+    const xl=x0-S/2,xr=x0+(nc-.5)*S,yb=y0-S/2,yt=y0+(nr-.5)*S;
+    if(xl>.05)pc(new THREE.BoxGeometry(xl,h,.6),xl/2,h/2,0);if(L-xr>.05)pc(new THREE.BoxGeometry(L-xr,h,.6),(L+xr)/2,h/2,0);
+    pc(new THREE.BoxGeometry(xr-xl,yb,.6),(xl+xr)/2,yb/2,0);if(h-yt>.05)pc(new THREE.BoxGeometry(xr-xl,h-yt,.6),(xl+xr)/2,(h+yt)/2,0)}
+  for(let i=0;i<n;i++){const p=P[i],q=P[(i+n-1)%n],r=P[(i+1)%n],v1=[p[0]-q[0],p[1]-q[1]],v2=[r[0]-p[0],r[1]-p[1]],l1=Math.hypot(...v1),l2=Math.hypot(...v2);if(l1<.1||l2<.1)continue;
+    let bx=sg*v1[1]/l1+sg*v2[1]/l2,bz=-sg*v1[0]/l1-sg*v2[0]/l2;const bl=Math.hypot(bx,bz)||1;SH.push(new THREE.CylinderGeometry(1,1,h,10).translate(p[0]+bx/bl*G,h/2,p[1]+bz/bl*G))}
+  const cap=new THREE.Mesh(extrude(THREE,P,f.x,f.z,1.2),M.hshell);cap.position.set(f.x,h,f.z);cap.scale.set(1.1,1,1.1);X.CUR.add(cap);
+  X.CUR.add(new THREE.Mesh(merge(THREE,SH),M.hshell));return true};
+const blackBuild=(b,X)=>{const THREE=X.THREE,M=gMats(X),f=footAxis(b.pts),P=b.pts,add=(g,m,y)=>{const o=new THREE.Mesh(g,m);o.position.set(f.x,y,f.z);X.CUR.add(o);return o};
+  add(extrude(THREE,P,f.x,f.z,6),M.lobby,0);add(extrude(THREE,P,f.x,f.z,b.h-7.5),M.black,6);add(extrude(THREE,P,f.x,f.z,1.5),M.line,b.h-1.5).scale.set(1.02,1,1.02);return true};
+{const cb=CX.building;CX.building=(b,X)=>b.code>=4&&b.code<=7?lmBuild(b,X):b.lm&&b.lm.shape==='hive'?hiveBuild(b,X):b.lm&&b.lm.shape==='black'?blackBuild(b,X):cb(b,X)}
+// ① 강남역 사거리: 모퉁이 건물 3곳 벽에 큰 전광판(4초마다 바뀜) + 강남역 출구에 둥근 유리 지붕
+const GN_B=[];let GN_SCR=[],GN_T=0,GN_K=0;
+{const wm=CX.wallMat;CX.wallMat=(b,h,X)=>{if(h>=28){let x=0,z=0;for(const p of b.pts){x+=p[0];z+=p[1]}x/=b.pts.length;z/=b.pts.length;const [gx,gz]=X.LL(127.0276,37.4979);if(Math.hypot(x-gx,z-gz)<150)GN_B.push(b)}return wm(b,h,X)}}
+{const al=CX.afterLandmarks;CX.afterLandmarks=X=>{al(X);const THREE=X.THREE,[gx,gz]=X.LL(127.0276,37.4979);
+  // 전광판 그림: 2×2칸(칸 256×512), 광고 4개. 판마다 다른 칸에서 시작해 4초마다 다음 칸
+  const AD=[['#ff3b8a','K-POP','LIVE 21:00','#fff'],['#22c4ff','카페','NEW MENU','#fff'],['#ffd23f','SALE','50%','#1a1a1a'],['#7b2fbf','SEOUL','NIGHT','#ffe08a']];
+  const [c,x]=X.cnv(512,1024);AD.forEach(([bg,t1,t2,fg],i)=>{const ox=(i%2)*256,oy=Math.floor(i/2)*512,g=x.createLinearGradient(0,oy,0,oy+512);g.addColorStop(0,bg);g.addColorStop(1,'#140f24');x.fillStyle=g;x.fillRect(ox,oy,256,512);
+    x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';x.font='900 64px '+KF;x.fillText(t1,ox+128,oy+210,236);x.font='bold 34px '+KF;x.fillText(t2,ox+128,oy+290,236);
+    x.fillStyle='rgba(255,255,255,.18)';for(let k=0;k<6;k++)x.fillRect(ox+20+k*40,oy+400,24,24)});
+  const tex=new THREE.CanvasTexture(c);tex.anisotropy=X.aniso;const scrM=new THREE.MeshBasicMaterial({map:tex}),frM=new THREE.MeshLambertMaterial({color:0x15151a});
+  const cand=[];for(const b of GN_B){const P=b.pts,n=P.length;let A=0;for(let i=0;i<n;i++){const a=P[i],q=P[(i+1)%n];A+=a[0]*q[1]-q[0]*a[1]}const sg=A>0?1:-1;
+    for(let i=0;i<n;i++){const a=P[i],q=P[(i+1)%n],dx=q[0]-a[0],dz=q[1]-a[1],Lf=Math.hypot(dx,dz);if(Lf<12)continue;const nx=sg*dz/Lf,nz=-sg*dx/Lf,mx=(a[0]+q[0])/2,mz=(a[1]+q[1])/2,tx=gx-mx,tz=gz-mz,d=Math.hypot(tx,tz);
+      if(d<25||d>120||(nx*tx+nz*tz)/d<.72)continue;cand.push({b,mx,mz,nx,nz,Lf,d,q:(mx>gx?1:0)+(mz>gz?2:0)})}}
+  const best=[0,1,2,3].map(q=>cand.filter(o=>o.q===q).sort((a,b)=>a.d-b.d)[0]).filter(Boolean).sort((a,b)=>a.d-b.d).slice(0,3);
+  best.forEach((o,k)=>{const w=Math.min(o.Lf*.75,16),hh=Math.min(w*1.3,o.b.h-14);if(hh<8)return;const y=o.b.h-4-hh/2,ry=Math.atan2(o.nx,o.nz);
+    const fr=new THREE.Mesh(new THREE.BoxGeometry(w+.8,hh+.8,.3),frM);fr.position.set(o.mx+o.nx*.2,y,o.mz+o.nz*.2);fr.rotation.y=ry;X.scene.add(fr);
+    const g=new THREE.PlaneGeometry(w,hh),m=new THREE.Mesh(g,scrM);m.position.set(o.mx+o.nx*.4,y,o.mz+o.nz*.4);m.rotation.y=ry;X.scene.add(m);GN_SCR.push({g,k})});
+  const setCells=()=>{for(const s of GN_SCR){const i=(s.k+GN_K)%4,u0=(i%2)/2,v1=1-Math.floor(i/2)/2,uv=s.g.attributes.uv;uv.setXY(0,u0,v1);uv.setXY(1,u0+.5,v1);uv.setXY(2,u0,v1-.5);uv.setXY(3,u0+.5,v1-.5);uv.needsUpdate=true}};setCells();CX._gnCells=setCells;
+  window.__gnScreens=best.map(o=>[Math.round(o.mx),Math.round(o.mz),Math.round(o.d)]);
+  }}
+// 출구 유리 지붕은 출구(CX.init)가 생긴 뒤에
+{const ini=CX.init;CX.init=X=>{ini(X);const THREE=X.THREE;
+  // 출구 유리 지붕: 강남역 출구 기둥 옆(차도 반대쪽)에 길이 3.6m 반원 유리 + 금속 갈비 3개 + 기둥 4개
+  const GL=[],FR=[];
+  for(const e of CX.exits){if(!/^GANGNAM /.test(e.name))continue;let best=1e9,nx=0,nz=1;
+    for(let a=0;a<16;a++){const dx=Math.cos(a/16*6.283),dz=Math.sin(a/16*6.283);for(let r=1;r<=14;r++){if(X.roadD(e.x+dx*r,e.z+dz*r)>0){if(r<best){best=r;nx=dx;nz=dz}break}}}
+    const ry=Math.atan2(nx,nz)+Math.PI/2,tx=-nz,tz=nx;let ox=0,oz=0,ok=false;   // 기둥 뒤(차도 반대) → 길 따라 앞뒤 순서로 빈 보도를 찾는다
+    for(const [a,t] of [[1.9,0],[.4,2.6],[.4,-2.6],[1.2,2.6],[1.2,-2.6]]){ox=e.x-nx*a+tx*t;oz=e.z-nz*a+tz*t;if(!X.inBuilding(ox,oz,1.3)&&X.roadD(ox,oz)<-1.2){ok=true;break}}if(!ok)continue;
+    const g=new THREE.Group();g.position.set(ox,0,oz);g.rotation.y=ry;g.updateMatrixWorld(true);
+    const put=(geo,arr,px,py,pz)=>{const o=new THREE.Object3D();o.position.set(px,py,pz);g.add(o);g.updateMatrixWorld(true);arr.push(geo.applyMatrix4(o.matrixWorld))};
+    put(new THREE.CylinderGeometry(1.5,1.5,3.6,12,1,true,Math.PI/2,Math.PI).rotateX(Math.PI/2),GL,0,1.1,0);
+    for(const z of [-1.8,0,1.8])put(new THREE.TorusGeometry(1.5,.05,4,12,Math.PI),FR,0,1.1,z);
+    for(const xx of [-1.5,1.5])for(const z of [-1.8,1.8])put(new THREE.CylinderGeometry(.05,.05,1.1,6),FR,xx,.55,z);CX.solids.push([ox,oz,1.6])}
+  if(GL.length){X.scene.add(new THREE.Mesh(merge(THREE,GL),new THREE.MeshLambertMaterial({color:0x9fd8f5,emissive:0x2a5a78,transparent:true,opacity:.45,side:THREE.DoubleSide,depthWrite:false})));
+    X.scene.add(new THREE.Mesh(merge(THREE,FR),new THREE.MeshLambertMaterial({color:0xc9ced8,emissive:0x202228})))}
+  window.__gnCanopy=GL.length}}
+{const tk=CX.tick;CX.tick=(dt,T)=>{tk(dt,T);if(GN_SCR.length&&(GN_T+=dt)>4){GN_T=0;GN_K++;CX._gnCells()}}}
+// ---------- 강남역 5번 출구 뒤 도넛 가게 (2026-12-08 사용자 승인 시안 docs/mockups/seoul_dunkin.html 2번) ----------
+// 출구 기둥에서 차도 반대쪽으로 가다 처음 닿는 건물 벽 1층에: 흰 띠 간판(주황 DUNKIN + 분홍 따옴표), 도넛 진열 유리창, 주황·분홍 줄무늬 차양, 2층 높이 큰 분홍 도넛
+{let DK=null;const ini=CX.init;CX.init=X=>{ini(X);DK=X};   // 건물 찾기 칸(inBuilding)은 init 뒤에 채워져서 첫 프레임에 만든다
+const tk=CX.tick;CX.tick=(dt,T0)=>{tk(dt,T0);if(DK){const X=DK;DK=null;dunkin(X)}};
+function dunkin(X){const THREE=X.THREE,e=CX.exits.find(v=>v.name==='GANGNAM Exit 5');if(!e)return;
+  // 출구에서 가장 가까운 건물 벽(지도 bld: [높이, x,z,...] 0.1m 단위)을 찾아 그 벽 가운데쯤에 바깥을 보게 붙인다
+  let bd=1e9,wx=0,wz=0,nx=0,nz=1;for(const b of window.CITY_MAP.bld){const L=(b.length-1)/2;for(let i=0;i<L;i++){const j=(i+1)%L,ax=b[1+2*i]/10,az=b[2+2*i]/10,cx=b[1+2*j]/10,cz=b[2+2*j]/10,dx=cx-ax,dz=cz-az,len=Math.hypot(dx,dz);
+    if(len<9)continue;let t=((e.x-ax)*dx+(e.z-az)*dz)/(len*len);t=Math.max(4.5/len,Math.min(1-4.5/len,t));const px=ax+dx*t,pz=az+dz*t,d=Math.hypot(px-e.x,pz-e.z);
+    if(d<bd){bd=d;wx=px;wz=pz;nx=-dz/len;nz=dx/len;if(nx*(e.x-px)+nz*(e.z-pz)<0){nx=-nx;nz=-nz}}}}
+  if(bd>30)return;wx+=nx*.12;wz+=nz*.12;
+  const tex=(w,h,draw)=>{const [c,x]=X.cnv(w,h);draw(x,w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=X.aniso;return t};
+  const B=(map,extra)=>new THREE.MeshBasicMaterial(Object.assign({map},extra||{}));
+  const sign=tex(512,64,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);x.font='900 50px "Arial Rounded MT Bold",Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';
+    const a=x.measureText('DUNKIN').width,b=x.measureText("'").width,s0=w/2-(a+b)/2;x.textAlign='left';x.fillStyle='#ff671f';x.fillText('DUNKIN',s0,h/2+3);x.fillStyle='#e11383';x.fillText("'",s0+a,h/2+3)});
+  const win=tex(256,96,(x,w,h)=>{x.fillStyle='#ffd9a0';x.fillRect(0,0,w,h);x.fillStyle='rgba(150,120,90,.45)';x.fillRect(112,6,30,h-6);
+    x.fillStyle='#e8cfa6';x.fillRect(6,62,w-12,6);const C=['#ff6fa8','#8a4a2a','#ffb02e','#ff6fa8','#f4f1ea','#8a4a2a','#ffb02e','#ff6fa8'];
+    C.forEach((c,i)=>{const cx=18+i*31,cy=52;x.fillStyle=c;x.beginPath();x.arc(cx,cy,10,0,7);x.fill();x.fillStyle='#ffd9a0';x.beginPath();x.arc(cx,cy,3.5,0,7);x.fill()})});
+  const awn=tex(256,32,(x,w,h)=>{for(let i=0;i<16;i++){x.fillStyle=i%2?'#e11383':'#ff671f';x.fillRect(i*16,0,16,h)}});
+  const g=new THREE.Group();g.position.set(wx,0,wz);g.rotation.y=Math.atan2(nx,nz);   // 앞(+z)이 차도 쪽
+  const W=8,pl=(w,h,m,y,z)=>{const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);o.position.set(0,y,z);g.add(o);return o};
+  pl(W+.6,5.5,new THREE.MeshBasicMaterial({color:0xcfc6b8}),2.75,.02);   // 가게 앞 벽(엔진 1층 무늬를 덮음)
+  pl(W,1.1,B(sign),4.8,.1);pl(W-1.2,2.8,B(win),1.75,.08);   // 간판은 엔진 1층 선반(4m 높이) 위
+  const aw=pl(W,1.1,B(awn,{side:THREE.DoubleSide}),3.0,.55);aw.rotation.x=.75;
+  const d=new THREE.Mesh(new THREE.TorusGeometry(1.1,.48,12,24),new THREE.MeshLambertMaterial({color:0xff7ab4,emissive:0xa83a70}));d.position.set(W/2-.4,7,.7);g.add(d);
+  const sp=new THREE.MeshBasicMaterial({color:0xffffff});for(let i=0;i<10;i++){const a=i/10*6.283,q=new THREE.Mesh(new THREE.BoxGeometry(.28,.07,.07),sp);q.position.set(W/2-.4+Math.cos(a)*1.1,7+Math.sin(a)*1.1,.7+.46);q.rotation.z=a*2.3;g.add(q)}
+  const arm=new THREE.Mesh(new THREE.BoxGeometry(.12,.12,.7),new THREE.MeshLambertMaterial({color:0x555560}));arm.position.set(W/2-.4,5.8,.35);g.add(arm);
+  X.scene.add(g);window.__dunkin={x:wx,z:wz,nx,nz}}}
+// ---------- 강남대로 가게 3곳 (2026-12-08 사용자 승인: 지오다노 시안 seoul_cgv_giordano 2번, CGV 2번, 파이브가이즈 시안 seoul_fiveguys 2번) ----------
+// 자리(OSM 건물): 지오다노 = 강남대로65길 1 효봉빌딩 1층, 파이브가이즈 = 강남대로 435 주류성빌딩 1층, CGV = 강남대로 438 스타플렉스
+// 건물은 지도 bld에서 주소 좌표에 가장 가까운 것, 붙일 벽은 그 건물에서 강남대로(이름 번호)에 가장 가까운 벽
+{let SX=null;const ini=CX.init;CX.init=X=>{ini(X);SX=X};
+const tk=CX.tick;CX.tick=(dt,T0)=>{tk(dt,T0);if(SX){const X=SX;SX=null;try{shops3(X)}catch(err){console.warn('shops3',err)}}};
+const W2=(lon,lat)=>[(lon-127.0276)*88316,-(lat-37.49795)*110574];
+function roadEdge(px,pz,road){const M=window.CITY_MAP,N=M.nodes,rid=M.names.indexOf(road),RS=[];
+  for(const e of M.edges)if(e[4]===rid){const ax=N[2*e[0]]/10,az=N[2*e[0]+1]/10,bx=N[2*e[1]]/10,bz=N[2*e[1]+1]/10;if(Math.hypot(ax-px,az-pz)<400)RS.push([ax,az,bx,bz])}
+  const dSeg=(x,z,[ax,az,bx,bz])=>{const dx=bx-ax,dz=bz-az,L2=dx*dx+dz*dz||1;let t=((x-ax)*dx+(z-az)*dz)/L2;t=t<0?0:t>1?1:t;return Math.hypot(ax+dx*t-x,az+dz*t-z)};
+  const dRoad=(x,z)=>Math.min(...RS.map(r=>dSeg(x,z,r)));
+  const edgeOf=bb=>{const L=(bb.length-1)/2;let best=null;
+    for(let i=0;i<L;i++){const j=(i+1)%L,ax=bb[1+2*i]/10,az=bb[2+2*i]/10,bx=bb[1+2*j]/10,bz=bb[2+2*j]/10,dx=bx-ax,dz=bz-az,len=Math.hypot(dx,dz);if(len<7)continue;
+      const mx=(ax+bx)/2,mz=(az+bz)/2,d=dRoad(mx,mz);if(!best||d<best.d){let nx=-dz/len,nz=dx/len;if(dRoad(mx+nx*3,mz+nz*3)>d){nx=-nx;nz=-nz}best={d,x:mx+nx*.12,z:mz+nz*.12,nx,nz,len,h:bb[0]/10}}}return best};
+  if(!RS.length)return null;const C=[];for(const b of M.bld){const L=(b.length-1)/2;let cx=0,cz=0;for(let i=0;i<L;i++){cx+=b[1+2*i]/10;cz+=b[2+2*i]/10}const d=Math.hypot(cx/L-px,cz/L-pz);if(d<45)C.push([d,b])}
+  C.sort((a,b)=>a[0]-b[0]);if(!C.length)return null;let best=edgeOf(C[0][1]);
+  if(!best||best.d>32)for(const [,b] of C){const e=edgeOf(b);if(e&&(!best||e.d<best.d))best=e}   // 가장 가까운 건물이 큰길에서 멀면(지도에 빠진 건물) 근처에서 큰길에 가장 가까운 벽
+  return best}
+function shops3(X){const THREE=X.THREE,KF='"Arial","Helvetica",sans-serif',done={};
+  const tex=(w,h,draw)=>{const [c,x]=X.cnv(w,h);draw(x,w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=X.aniso;return t};
+  const B=(map)=>new THREE.MeshBasicMaterial({map});
+  const mk=(E)=>{const g=new THREE.Group();g.position.set(E.x,0,E.z);g.rotation.y=Math.atan2(E.nx,E.nz);X.scene.add(g);
+    const pl=(w,h,m,y,z)=>{const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);o.position.set(0,y,z);g.add(o);return o};return {g,pl}};
+  const txt=(x,w,h,s,font,col,ls)=>{x.font=font;x.fillStyle=col;x.textAlign='center';x.textBaseline='middle';if(ls&&'letterSpacing' in x)x.letterSpacing=ls;x.fillText(s,w/2,h/2+2)};
+  const shopFront=(pl,W,signTex,winTex,wallCol)=>{pl(W+.6,5.5,new THREE.MeshBasicMaterial({color:wallCol}),2.75,.02);pl(W,1.1,B(signTex),4.8,.1);pl(W-1.2,2.8,B(winTex),1.75,.08)};   // 간판은 엔진 1층 선반(4m) 위
+  // 지오다노: 남색 띠 + 흰 글자, 창 안 마네킹 3개(빨강·흰·파랑 옷)
+  let E=roadEdge(...W2(127.0258541,37.5004779),'Gangnam-daero');
+  if(E){const W=Math.min(10,E.len-1),{pl}=mk(E);
+    shopFront(pl,W,tex(512,56,(x,w,h)=>{x.fillStyle='#14275a';x.fillRect(0,0,w,h);txt(x,w,h,'GIORDANO','900 34px '+KF,'#fff','6px')}),
+      tex(320,112,(x,w,h)=>{x.fillStyle='#ffe7c4';x.fillRect(0,0,w,h);x.fillStyle='#f3d6ae';x.fillRect(0,96,w,16);
+        ['#d7262e','#f4f1ea','#1f5fbf'].forEach((c,i)=>{const cx=70+i*90;x.fillStyle='#d9c2a8';x.beginPath();x.arc(cx,24,9,0,7);x.fill();x.fillStyle=c;x.fillRect(cx-13,34,26,36);x.fillStyle='#333';x.fillRect(cx-10,70,8,26);x.fillRect(cx+2,70,8,26)})}),0xe8e4dc);done.giordano=E}
+  // 파이브가이즈: 흰 간판 + 빨간 글자, 위아래 빨강·흰 체크 띠, 빨간 창틀, 창 안 빨간 종이봉투
+  E=roadEdge(...W2(127.0255524,37.5011620),'Gangnam-daero');
+  if(E){const W=Math.min(10,E.len-1),{pl}=mk(E),red=new THREE.MeshBasicMaterial({color:0xd7262e});
+    const chk=tex(256,8,(x,w,h)=>{for(let i=0;i<64;i++){x.fillStyle=i%2?'#fff':'#d7262e';x.fillRect(i*4,0,4,4);x.fillStyle=i%2?'#d7262e':'#fff';x.fillRect(i*4,4,4,4)}});
+    shopFront(pl,W,tex(512,56,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);txt(x,w,h,'FIVE GUYS','900 38px '+KF,'#d7262e')}),
+      tex(320,112,(x,w,h)=>{x.fillStyle='#ffe2b8';x.fillRect(0,0,w,h);x.fillStyle='#f0cfa0';x.fillRect(0,80,w,32);for(let i=0;i<8;i++){x.fillStyle='#d7262e';x.fillRect(18+i*38,58,22,22);x.fillStyle='#fff';x.fillRect(18+i*38,52,22,6)}}),0xf4f1ea);
+    pl(W,.35,B(chk),5.5,.11);pl(W,.35,B(chk),4.08,.11);
+    for(const [w,h,xx,y] of [[W-1.2,.15,0,3.12],[W-1.2,.15,0,.38],[.15,2.8,-(W-1.2)/2,1.75],[.15,2.8,(W-1.2)/2,1.75]]){const o=pl(w,h,red,y,.1);o.position.x=xx}done.fiveguys=E}
+  // CGV: 높은 곳 빨간 상자 간판, 영화 포스터 3장, 1층 매표 창
+  E=roadEdge(...W2(127.0263548,37.5016555),'Gangnam-daero');
+  if(E){const {g,pl}=mk(E),H=Math.max(20,E.h);
+    const sg=new THREE.Mesh(new THREE.BoxGeometry(10,4.2,.6),new THREE.MeshBasicMaterial({color:0xe71a0f}));sg.position.set(0,H-4,.3);g.add(sg);
+    pl(9,3.4,B(tex(256,96,(x,w,h)=>{x.fillStyle='#e71a0f';x.fillRect(0,0,w,h);txt(x,w,h,'CGV','900 78px '+KF,'#fff')})),H-4,.61);
+    const P=[['#1f5fbf','#9fd8ff'],['#c2185b','#ffd1e6'],['#f2a30a','#fff2c0']];
+    P.forEach(([a,b],i)=>{pl(3.6,6.2,B(tex(96,160,(x,w,h)=>{const gr=x.createLinearGradient(0,0,0,h);gr.addColorStop(0,a);gr.addColorStop(1,'#111');x.fillStyle=gr;x.fillRect(0,0,w,h);
+      x.fillStyle=b;x.beginPath();x.arc(w/2,62,22+i*3,0,7);x.fill();x.fillRect(16,118,w-32,8);x.fillRect(26,132,w-52,6)})),Math.min(H-10,15),.15).position.x=(i-1)*4.2});
+    shopFront(pl,8,tex(512,56,(x,w,h)=>{x.fillStyle='#e71a0f';x.fillRect(0,0,w,h);txt(x,w,h,'CGV  CINEMA','900 34px '+KF,'#fff','4px')}),
+      tex(320,112,(x,w,h)=>{x.fillStyle='#ffd2c8';x.fillRect(0,0,w,h);txt(x,w,52,'TICKETS','bold 30px '+KF,'#e71a0f');x.fillStyle='#e8b8ac';for(let i=0;i<4;i++)x.fillRect(20+i*75,64,60,40)}),0xd8d4d0);done.cgv=E}
+  window.__shops3=done}}
+// ---------- 먼 탑 3개 (2026-12-08 사용자 승인 시안 docs/mockups/seoul_far_towers.html 3번: 실제 색 + 빨간 항공 불·꼭대기 빛) ----------
+// 롯데월드타워(동 7km)·N서울타워(남산 위, 북 7km)·63빌딩(서 9km). 안개(330m)·카메라(1600m) 밖이라 진짜 자리에 못 둔다 →
+// 하늘 다음 첫째로 그리고(깊이 안 씀) 건물·땅이 그 위를 덮는다. 매 프레임 카메라에서 진짜 방향으로 FD(1000m, 하늘 공 1100m 안)에 두고 FD/진짜 거리만큼 줄이되 1.5배(진짜 크기면 손톱만 해서). 판은 늘 카메라를 본다
+{const ini=CX.init,FD=1000;let FT=null;
+CX.init=X=>{ini(X);const THREE=X.THREE;
+  const B=c=>new THREE.MeshBasicMaterial({color:c,fog:false,depthTest:false,depthWrite:false}),M={gold:B(0xd9b45a),goldT:B(0xf0d488),silver:B(0xb8c4d8),silverT:B(0xe6ecf6),slit:B(0x2a1d52),hill:B(0x1c1636),shaft:B(0xd8dce6),deck:B(0x6a5aa0),band:B(0xffe08a),red:B(0xff3344),top:B(0xfff6d8)};
+  const shp=(pts,mat,z)=>{const sh=new THREE.Shape();sh.moveTo(pts[0][0],pts[0][1]);for(const q of pts.slice(1))sh.lineTo(q[0],q[1]);const m=new THREE.Mesh(new THREE.ShapeGeometry(sh,8),mat);m.position.z=z||0;return m};
+  const box=(w,h,y,mat,z)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat);m.position.set(0,y+h/2,z||0);return m};
+  const dot=(r,y,mat,z)=>{const m=new THREE.Mesh(new THREE.CircleGeometry(r,12),mat);m.position.set(0,y,z||0);return m};
+  const T=[];const add=(lon,lat,base,parts,lights)=>{const g=new THREE.Group();for(const p of parts)g.add(p);g.scale.setScalar(1);let n=0;g.frustumCulled=false;for(const o of g.children){o.frustumCulled=false;o.renderOrder=-.9+(n++)*.001}   // 하늘 바로 다음, 다른 모든 것보다 먼저 그려 가까운 건물·땅이 덮는다
+   X.scene.add(g);T.push({g,x:(lon-127.0276)*88316,z:-(lat-37.49795)*110574,base,lights})};
+  // 롯데월드타워 555m: 가운데 세로 틈으로 나뉜 은빛 두 쪽, 꼭대기로 갈수록 좁고 뾰족
+  const lr=[box(4,540,0,M.slit,-.2),dot(5,566,M.red,1),box(10,14,538,M.top,.5)];
+  for(const s of [-1,1]){lr.push(shp([[s*2,0],[s*34,0],[s*13,505],[s*2,555]],M.silver));lr.push(shp([[s*2,420],[s*17,420],[s*13,505],[s*2,555]],M.silverT,.2))}
+  add(127.1025,37.5126,0,lr,[lr[1],lr[2]]);
+  // N서울타워: 어두운 남산(262m) 위 흰 탑 236m, 전망대 띠 불빛, 빨간 꼭대기 불
+  const ns=[];{const P=[[-900,-5]];for(let i=0;i<=24;i++){const t=i/24,x=-900+1800*t;P.push([x,262*Math.pow(Math.sin(Math.PI*t),1.6)])}P.push([900,-5]);ns.push(shp(P,M.hill))}
+  ns.push(box(10,236,262,M.shaft,.3),box(36,22,262+130,M.deck,.6),box(36,6,262+142,M.band,.9),box(3,40,262+236,M.shaft,.3),dot(5,262+278,M.red,1.2));
+  add(126.9882,37.5512,0,ns,[ns[3],ns[5]]);
+  // 63빌딩 249m: 금빛 유리, 위로 살짝 좁아지는 판
+  const sx=[shp([[-34,0],[34,0],[26,249],[-24,240]],M.gold),shp([[-30,180],[29,180],[26,249],[-24,240]],M.goldT,.2),dot(4,258,M.red,.6)];
+  add(126.9402,37.5198,0,sx,[sx[2]]);
+  FT={T,X,M,cam:X.camera,fc:new THREE.Color(),c:new THREE.Color(),base:{gold:0xd9b45a,goldT:0xf0d488,silver:0xb8c4d8,silverT:0xe6ecf6,hill:0x1c1636,shaft:0xd8dce6,deck:0x6a5aa0},k:0};window.__farT=T}
+const tk=CX.tick;CX.tick=(dt,T0)=>{tk(dt,T0);if(!FT)return;const cam=FT.cam,cp=cam.position;
+  for(const t of FT.T){const dx=t.x-cp.x,dz=t.z-cp.z,d=Math.hypot(dx,dz)||1,s=FD/d;t.g.position.set(cp.x+dx*s,cp.y+(t.base-cp.y)*s,cp.z+dz*s);t.g.scale.setScalar(s*1.5);t.g.rotation.y=Math.atan2(-dx,-dz);t.g.visible=d>1500}
+  const night=FT.X.ENV&&FT.X.ENV.night,on=night&&(performance.now()%2000)<1200;for(const t of FT.T)for(const l of t.lights)l.visible=night?(l.material===FT.M.red?on:true):l.material===FT.M.red;
+  if((FT.k-=dt)>0)return;FT.k=1;const fog=FT.X.scene.fog;if(!fog)return;FT.fc.copy(fog.color);const L=FT.X.ENV.last,br=Math.max(.35,Math.min(1,(L?L.hi:1)/1.3));   // 1초마다: 하늘 밝기만큼 어둡게, 안개 색으로 조금 흐리게
+  for(const k in FT.base)FT.M[k].color.copy(FT.c.setHex(FT.base[k]).multiplyScalar(k==='hill'?1:br).lerp(FT.fc,night?.25:.4))}}
 return CX})();
