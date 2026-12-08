@@ -230,7 +230,7 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 #chList button{flex:1;position:relative;border:2px solid var(--line);border-radius:8px;padding:8px 6px 10px;text-align:center;background:rgba(255,255,255,.03);color:var(--text)}
 #chList button[aria-checked="true"]{border-color:var(--hot);background:rgba(255,79,163,.14);box-shadow:0 0 16px rgba(255,79,163,.45)}
 #chList button[aria-checked="true"]::after{content:'✓';position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:var(--hot);font-size:14px;line-height:22px;color:#fff}
-#chList svg{width:100%;max-width:150px;height:auto;aspect-ratio:120/170;display:block;margin:0 auto}
+#chList svg{width:100%;max-width:150px;height:auto;aspect-ratio:120/170;display:block;margin:0 auto}#chList .chF{display:flex;justify-content:center;align-items:flex-end;height:min(300px,40vh);margin:4px -6px 0;-webkit-mask:linear-gradient(180deg,#000 82%,transparent);mask:linear-gradient(180deg,#000 82%,transparent)}#chList .chF img{height:100%;max-width:100%;object-fit:contain;object-position:50% 100%;transform-origin:50% 100%;animation:chBreath 4s ease-in-out infinite}#chList button+button .chF img{animation-delay:-1.7s}@keyframes chBreath{0%,100%{transform:scale(1,1)}50%{transform:scale(1.008,1.018)}}@media (prefers-reduced-motion:reduce){#chList .chF img{animation:none}}
 #chList b{display:block;font:20px 'Bungee',var(--f-display);margin-top:4px}#chList i{font-style:normal;font-size:11px;color:var(--dim)}
 #chSoon{border:1px dashed var(--line);border-radius:8px;padding:10px;text-align:center;color:#8a7fa6;font-size:12px;margin-top:10px}
 #chGo{margin-top:auto;padding:16px;width:100%;font:24px 'Bungee',var(--f-display);text-transform:uppercase;position:sticky;bottom:0}
@@ -238,7 +238,7 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 #idMe svg{width:44px;height:62px;flex:none}#idMe b{display:block;font:18px 'Bungee',var(--f-display)}#idMe small{font-size:12px;color:var(--dim)}
 #cpMe{display:flex;align-items:center;justify-content:center;gap:10px;margin:-4px 0 10px;font-size:13px;color:var(--dim)}#cpMe b{color:#fff;font-weight:700}
 #cpChg{background:none;border:1px solid var(--line);border-radius:4px;padding:4px 10px;font:700 12px var(--f-num);color:var(--cyan);text-transform:uppercase}
-@media (orientation:landscape) and (max-height:500px){#chPanel .cpIn{max-width:600px}#chPanel h2{font-size:20px;margin:0}#chPanel .idSub{margin:0 0 8px}.idStep{margin-top:0}#chList svg{max-width:84px}#chSoon{display:none}#chGo{padding:9px;font-size:17px;margin-top:10px}#idMe{grid-area:pm;padding:4px 8px}#idMe svg{width:30px;height:42px}#idPanel .idStep{grid-area:st;text-align:left}}
+@media (orientation:landscape) and (max-height:500px){#chPanel .cpIn{max-width:600px}#chPanel h2{font-size:20px;margin:0}#chPanel .idSub{margin:0 0 8px}.idStep{margin-top:0}#chList svg{max-width:84px}#chList .chF{height:130px}#chSoon{display:none}#chGo{padding:9px;font-size:17px;margin-top:10px}#idMe{grid-area:pm;padding:4px 8px}#idMe svg{width:30px;height:42px}#idPanel .idStep{grid-area:st;text-align:left}}
 /* 가로 휴대폰(2026-12-04 사용자 선택 B안): LET'S DRIVE를 오른쪽 위로, 국가·연령대는 두 칸. 키보드가 아래를 덮어도 버튼이 보인다 */
 @media (orientation:landscape) and (max-height:500px){
   #idForm{display:grid;grid-template-columns:1fr 1fr;column-gap:20px;max-width:720px;align-content:start;min-height:0;
@@ -5047,7 +5047,8 @@ const STATS=(()=>{const URL_=window.STATS_URL||'',PK='ca-player';
     $('#idMe').addEventListener('click',()=>{$('#idPanel').hidden=true;$('#chPanel').hidden=false});
     // 캐릭터 카드. 늘릴 때는 CHARS에 한 줄 더하고 #ch-<id> 그림을 넣는다
     const cl=$('#chList');CHARS.forEach(c=>{const b=document.createElement('button');b.type='button';b.dataset.id=c.id;b.setAttribute('role','radio');
-      b.innerHTML=`<svg><use href="#ch-${c.id}"/></svg><b>${c.name}</b><i>${c.tag}</i>`;
+      // 실사 그림(2026-12-08 사용자 선택 A 숨쉬기, 시안 docs/mockups/char_select_real.html): 게임 모델을 찍은 img/chars/<id>.webp. 못 읽으면 예전 그림
+      b.innerHTML=`<span class="chF"><img src="img/chars/${c.id}.webp" alt=""></span><b>${c.name}</b><i>${c.tag}</i>`;b.querySelector('img').onerror=function(){this.parentNode.outerHTML=`<svg><use href="#ch-${c.id}"/></svg>`};
       b.addEventListener('click',()=>{char=c.id;for(const x of cl.children)x.setAttribute('aria-checked',String(x===b))});cl.appendChild(b)});
     $('#chGo').addEventListener('click',()=>{const c=CHARS.find(x=>x.id===char)||CHARS[0];char=c.id;
       $('#idMe').querySelector('use').setAttribute('href','#ch-'+c.id);$('#idMe').querySelector('b').textContent=c.name;
