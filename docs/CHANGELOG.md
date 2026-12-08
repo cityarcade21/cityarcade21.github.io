@@ -629,3 +629,4 @@
 - 릴스5: 1+2 30초 음악은 시네마틱(m3) 확정 → docs/reels/story3/s12_sky_aurora.mp4
 - 릴스5: 시나리오 1 15초판을 뉴욕 센트럴파크 08:30 = 서울 22:30으로 바꿔 미리보기만 만듦(docs/reels/story3/s1_same_sky_preview.jpg)
 - 릴스5: 장면 넘김 효과음 후보 6개(tools/reels/music/sfx_trans.py → tools/reels/vox/tr_1~6, 모아 듣기 tr_all)
+- 릴스5: 장면 넘김 효과음 2차 10개(잔향·부드러운 끝, tools/reels/music/sfx_trans2.py → vox/tr2_1~10, 번호 화면 모아 듣기 docs/reels/story3/sfx_trans10.mp4). 1차 mp3가 휴대폰에서 안 들린다고 해서 mp4로
