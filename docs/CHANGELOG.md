@@ -597,3 +597,4 @@
 - (0.281) 시티 아케이드 고등학교(/school/) 취소로 지움(school 폴더·docs/school.md 삭제, 사용자 요청)
 - 2026-12-08 paris4: 오벨리스크 시안(docs/mockups/paris_obelisk.html·png 4개), 라이브 확인 스크립트 tools/tests/paris_live_shots.js(CHOOSE PLAYER→정보 입력→GO 넘기고 차를 옮겨 카메라 고정 촬영). 0.281 실제 주소에서 프렝탕·오데옹·레 알 확인, 오류 없음
 - 2026-12-08 paris4: 파리 메트로 표지판 2배+M 기둥 5m, 콩코르드 오벨리스크(분수 2·등 기둥, 시안 ③), extras.js v=48
+- paris5: 새 구역 메트로 출구(tools/paris/metro.py 다시 실행, 102곳 → 142곳·역 78곳, 기존 출구는 그대로, extras.js v=49), paris_live_shots.js에 오벨리스크·콩코르드 출구 촬영과 SHOTS 환경 변수·서버 없는 http://local.test/ 확인 추가
