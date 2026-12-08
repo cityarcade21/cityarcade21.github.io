@@ -99,6 +99,16 @@ if E('HAT', 0):
     R = rot((0, 0, 1), -E('HROLL', 8)) @ rot((1, 0, 0), -E('HTILT', 12)); X = X @ R.T + c0
     add(os.environ.get('HATTEX', 'hat.jpg'), X, uv, F, bone_w(len(X), 'head'))
 
+# 2d) 뒷머리 리본(HRIB=1, K 의상 15 승무원 헤어 리본): 뒤통수 머리카락 겉에 나비 모양 리본 + 매듭, 머리 뼈, 그림 HRIBTEX
+if E('HRIB', 0):
+    hair_ = next(m for m in M['meshes'] if m['name'] == 'hair'); HP_ = np.array(hair_['pos'], float).reshape(-1, 3)
+    ry = E('HRY', 7.3); bz = HP_[(np.abs(HP_[:, 0]) < 0.15) & (np.abs(HP_[:, 1] - ry) < 0.12), 2].min() - 0.06
+    rc = np.array([0, ry, bz])
+    for sx in (1, -1):
+        X, uv, F = ellipsoid(rc + np.array([sx * 0.2, 0, -0.03]), 0.2, 0.13, 0.05, rot((0, 0, 1), sx * 10))
+        add(os.environ.get('HRIBTEX', 'ribbon.jpg'), X, uv, F, bone_w(len(X), 'head'))
+    X, uv, F = ellipsoid(rc + np.array([0, 0, -0.06]), 0.07, 0.09, 0.06, np.eye(3)); add(os.environ.get('HRIBTEX', 'ribbon.jpg'), X, uv, F, bone_w(len(X), 'head'))
+
 # 3) 손목 커프스: 아래팔 뼈 → 손 뼈 사이 KY 자리에서 팔 단면을 재서 감싼 짧은 통
 for s in (('l', 'r') if E('CUFFS', 1) else ()):
     a, b = BN['lowerarm_' + s], BN['hand_' + s]; ax_ = (b - a) / np.linalg.norm(b - a)
