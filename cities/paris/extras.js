@@ -224,6 +224,82 @@ function lmBuild(b,X){if(!LM)return false;const THREE=X.THREE,c=bCen(b),A=bArea(
 {const m0=CX.mansard;CX.mansard=(b,h,X)=>isGP(b)?null:m0(b,h,X)}
 {const init0=CX.init;CX.init=X=>{init0(X);almaBuild(X);bigInit(X);lmInit(X)}}
 
+/* ---------- 대형 건물 3곳(2026-12-08 사용자 선택, 시안 docs/mockups/paris_bigbuildings.html: 레 알 ① · 프렝탕 ② · 오데옹 ②) ----------
+   레 알: 지도의 포럼 건물(1.7만㎡)을 유리 2층 건물 + 노란 잎 지붕 15장(높이 12~17m)으로 바꾼다. 밤에 유리 안쪽 불빛
+   프렝탕: 오스만 대로 쪽 서쪽 건물(벽·지붕은 엔진 그대로) 위에 모서리 큰 돔 2개 + 가운데 작은 돔(회색 아연 + 금 줄)
+   오데옹: 지도 건물을 돌 극장으로 바꾼다. 북쪽 광장 쪽 기둥 8개 현관 + 글씨, 양옆 1층 아치 회랑, 회색 지붕. 부딪힘은 지도 모양 그대로 */
+const BB={};
+function bbMats(X){if(BB.M)return BB.M;const THREE=X.THREE,L=(c,o)=>new THREE.MeshLambertMaterial(Object.assign({color:c},o||{}));
+  const tex=(w,h,f,rx,ry)=>{const [c,x]=X.cnv(w,h);f(x,w,h);const t=new THREE.CanvasTexture(c);if(rx){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry)}return t};
+  // 오데옹 벽: 창 2줄(낮 지도 / 밤 창만 빛나는 emissiveMap)
+  const ow=(night)=>tex(128,128,(x,w,h)=>{x.fillStyle=night?'#000':'#d8cdb6';x.fillRect(0,0,w,h);for(const y of [18,72]){x.fillStyle=night?'#f0b860':'#4a5260';x.fillRect(48,y,32,40)}if(!night){x.fillStyle='#c4b89e';x.fillRect(0,62,w,5)}},1,1);
+  const domeT=tex(256,64,(x,w,h)=>{x.fillStyle='#5a6a78';x.fillRect(0,0,w,h);x.fillStyle='#d8b048';for(let i=0;i<12;i++)x.fillRect(i*w/12,0,4,h);x.fillRect(0,h-8,w,8)});
+  const lt=tex(64,64,(x,w,h)=>{x.fillStyle='#000';x.fillRect(0,0,w,h);x.fillStyle='#f0c070';for(let i=0;i<4;i++)x.fillRect(4+i*15,8,10,48)},1,1);
+  BB.M={leaf:L(0x6e6026,{transparent:true,opacity:.9,side:THREE.DoubleSide,emissive:0x3a2c0c,emissiveIntensity:.3}),
+    hGlass:L(0x6a7c86,{emissive:0xd8a860,emissiveMap:lt}),hFloor:L(0xb7ad98),post:L(0x5a5a5a),
+    stone:L(0xe2d8c4),oWall:L(0xffffff,{map:ow(0),emissive:0xffffff,emissiveMap:ow(1)}),oRoof:L(0x4a5262),dark:L(0x2a2a30),
+    dome:L(0xffffff,{map:domeT,emissive:0x302410}),drum:L(0xd8c9a6),gold:L(0xe0b040,{emissive:0x4a3408})};
+  for(const k in BB.M)BB.M[k].userData.shared=1;
+  CX.tiledMats.push(BB.M.hGlass,BB.M.oWall,BB.M.dome,BB.M.gold);   // 밤에만 빛(엔진이 낮 .12 ~ 밤 1)
+  return BB.M}
+const BB_HALLES=[1955,235],BB_PRINT=[531,-1104],BB_ODEON=[1337,1599];
+function bbBuild(b,X){if(b.code!==0)return false;const c=bCen(b),A=bArea(b);
+  if(A>15000&&A<20000&&near(c,BB_HALLES,15))return hallesBuild(b,X);
+  if(A>2400&&A<3300&&near(c,BB_PRINT,12)){printempsBuild(b,X);return false}
+  if(A>1800&&A<2300&&near(c,BB_ODEON,10))return odeonBuild(b,X);
+  return false}
+function hallesBuild(b,X){const THREE=X.THREE,M=bbMats(X),G=new THREE.Group(),P=b.pts;
+  // 가장 긴 변 방향으로 지역 축(u 길이, v 폭)을 잡는다
+  const ang=bAng(b),ux=Math.cos(ang),uz=Math.sin(ang);let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9;
+  for(const p of P){const u=p[0]*ux+p[1]*uz,v=-p[0]*uz+p[1]*ux;u0=Math.min(u0,u);u1=Math.max(u1,u);v0=Math.min(v0,v);v1=Math.max(v1,v)}
+  const cu=(u0+u1)/2,cv=(v0+v1)/2,cx=cu*ux-cv*uz,cz=cu*uz+cv*ux;
+  // 유리 2층 건물: 지도 모양 그대로 10m, 층 띠 2줄
+  const sh=new THREE.Shape(P.map(p=>new THREE.Vector2(p[0],-p[1])));
+  const eg=new THREE.ExtrudeGeometry(sh,{depth:10,bevelEnabled:false});eg.rotateX(-Math.PI/2);X.CUR.add(new THREE.Mesh(eg,M.hGlass));
+  for(const y of [3.4,6.8,10]){const fg=new THREE.ExtrudeGeometry(sh,{depth:.4,bevelEnabled:false});fg.rotateX(-Math.PI/2);const f=new THREE.Mesh(fg,M.hFloor);f.position.y=y;X.CUR.add(f)}
+  // 잎 지붕: 지역 좌표(x=u, z=v)에서 15장
+  G.position.set(cx,0,cz);G.rotation.y=-ang;
+  const RW=(u1-u0)*.98,RD=(v1-v0)*.98,N=15;
+  for(let i=0;i<N;i++){const zz=-RD/2+RD*(i+.5)/N,dz=Math.abs(zz)/(RD/2);
+    const geo=new THREE.PlaneGeometry(RW*(1-.25*dz*dz),RD/N*1.25,24,2),Q=geo.attributes.position;
+    for(let k=0;k<Q.count;k++){const px=Q.getX(k),py=Q.getY(k),u=px/(RW/2);Q.setXYZ(k,px,16-3.5*(1-u*u)+Math.sin(u*Math.PI*1.5+i*.7)*1.2+py*.35,zz+py*.6)}
+    geo.computeVertexNormals();G.add(new THREE.Mesh(geo,M.leaf))}
+  const pg=new THREE.CylinderGeometry(.5,.7,13,8);
+  for(const x of [-.4,-.15,.15,.4])for(const z of [-.38,.38]){const o=new THREE.Mesh(pg,M.post);o.position.set(x*RW,6.5,z*RD);G.add(o)}
+  X.CUR.add(G);return true}
+function printempsBuild(b,X){const THREE=X.THREE,M=bbMats(X),G=new THREE.Group(),H=b.h;
+  // 오스만 대로 쪽(남) 둥근 모서리 두 곳 + 앞면 가운데(지도 모양에서 잼)
+  const dome=(x,z,r,hh)=>{const add=(g,m,y)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);G.add(o);return o};
+    add(new THREE.CylinderGeometry(r,r,hh*.45,20),M.drum,H+hh*.22);
+    add(new THREE.SphereGeometry(r,20,10,0,Math.PI*2,0,Math.PI/2),M.dome,H+hh*.45).scale.y=hh*.9/r;
+    add(new THREE.CylinderGeometry(r*.22,r*.25,hh*.35,10),M.gold,H+hh*1.53);
+    add(new THREE.ConeGeometry(r*.12,hh*.3,8),M.gold,H+hh*1.85)};
+  dome(499,-1097,7,15);dome(565,-1085,7,15);dome(533,-1094,4.5,9);
+  X.CUR.add(G)}
+function odeonBuild(b,X){const THREE=X.THREE,M=bbMats(X),G=new THREE.Group();
+  const box=(x0,x1,y0,y1,z0,z1,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),m);o.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);G.add(o);return o};
+  const X0=1318,X1=1353,Z0=1578,Z1=1634,H=15;
+  // 벽 창 텍스처를 면 크기에 맞게(창 약 4m 간격)
+  const wall=(w,h)=>{const m=M.oWall.clone();m.map=M.oWall.map.clone();m.emissiveMap=M.oWall.emissiveMap.clone();for(const t of [m.map,m.emissiveMap]){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(Math.max(1,Math.round(w/4)),1);t.needsUpdate=true}CX.tiledMats.push(m);return m};
+  const ws=wall(Z1-Z0,8),wf=wall(X1-X0,8);
+  // 1층은 안쪽(양옆 3m 회랑), 2층부터 전체 폭
+  box(X0+3,X1-3,0,7,Z0,Z1,M.stone);
+  const up=box(X0,X1,7,H,Z0,Z1,[ws,ws,M.stone,M.stone,wf,wf]);up.material=[ws,ws,M.stone,M.stone,wf,wf];
+  box(X0-.4,X1+.4,H,H+.8,Z0-.4,Z1+.4,M.stone);
+  box(X0+3,X0+3.05,.5,6,Z0+1,Z1-1,M.dark);box(X1-3.05,X1-3,.5,6,Z0+1,Z1-1,M.dark);   // 회랑 안 그늘
+  const col=new THREE.CylinderGeometry(.5,.55,6,10);
+  for(const x of [X0+.6,X1-.6])for(let z=Z0+1;z<=Z1-1;z+=6.2){const o=new THREE.Mesh(col,M.stone);o.position.set(x,3,z);G.add(o)}
+  // 지붕
+  const rf=new THREE.Mesh(new THREE.CylinderGeometry(.5,1,1,4,1).rotateY(Math.PI/4),M.oRoof);rf.scale.set((X1-X0)*.72,6,(Z1-Z0)*.72);rf.position.set((X0+X1)/2,H+.8+3,(Z0+Z1)/2);G.add(rf);
+  // 현관(북쪽): 기둥 8개, 위 돌보 + 글씨, 계단
+  const PX0=1322,PX1=1349,PZ=1574.6,pc=new THREE.CylinderGeometry(.8,.9,11.4,12);
+  for(let i=0;i<8;i++){const o=new THREE.Mesh(pc,M.stone);o.position.set(PX0+1+i*(PX1-PX0-2)/7,5.7+.4,PZ+.9);G.add(o)}
+  box(PX0,PX1,11.8,13.6,PZ,Z0,M.stone);box(PX0-1,PX1+1,0,.4,PZ-2,Z0,M.stone);box(PX0,PX1,.4,.8,PZ-1,Z0,M.stone);
+  {const [c,x]=X.cnv(512,48);x.fillStyle='#e2d8c4';x.fillRect(0,0,512,48);x.fillStyle='#3a3226';x.font='bold 30px serif';x.textAlign='center';x.fillText("THÉÂTRE DE L'ODÉON",256,35);
+    const p=new THREE.Mesh(new THREE.PlaneGeometry(PX1-PX0-4,1.4),new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(c)}));p.rotation.y=Math.PI;p.position.set((PX0+PX1)/2,12.7,PZ-.03);G.add(p)}
+  X.CUR.add(G);return true}
+{const b0=CX.building;CX.building=(b,X)=>bbBuild(b,X)||b0(b,X)}
+
 /* 메트로 출구 (2026-12-03 사용자 승인, 역마다 2개씩): 실제 자리(OSM, tools/paris/metro.py가 아래 METRO를 채운다)
    문화재 출구는 기마르 아치(초록 쇠 난간·기둥, 빨간 등, METROPOLITAIN 판), 나머지는 돌 난간 + 파란 MÉTRO 판 + 노란 테두리 M 기둥.
    둘 다 옆에 역 이름판. 미니맵에 M(15m 안 같은 역은 하나), 출구 60m 안이면 위치 표시 뒤에 "· Ⓜ 역 이름" */
@@ -382,6 +458,20 @@ function hallBuild(b,X){if(!hallMatch(b))return false;const THREE=X.THREE,G=new 
   {const sh=new THREE.Shape();sh.moveTo(-W/2,SP);for(let i=0;i<=N;i++){const [a,bb]=arc(Math.PI*i/N);sh.lineTo(a,bb)}sh.lineTo(-W/2,SP);
     const g=new THREE.ShapeGeometry(sh),m=new THREE.Mesh(g,M.glass);m.position.z=0;G.add(m);
     for(const v of [-50,-31.25,-12.5,12.5,31.25,50])box(1.6,SP,1.6,M.stone,v,SP/2,0);box(W+2,1.2,1.8,M.stone,0,SP+.2,0)}
+  // 밤 조명(2026-12-08 사용자 선택: 시안 paris_stlazare_night ② 긴 흰 조명 줄): 플랫폼 위 6.5m에 5m짜리 흰 등을 9m마다, 아치까지 매단 줄 둘, 바닥에 차가운 빛 웅덩이
+  //   진짜 조명은 쓰지 않는다(휴대폰 무게). 등·웅덩이는 emissive를 CX.tiledMats에 넣어 밤에만 밝아진다(엔진이 낮 .12 ~ 밤 1)
+  if(!M.strip){M.strip=L(0x5a5e66,{emissive:0xeef6ff});
+    const [pc,px]=X.cnv(64,64),gr=px.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'#fff');gr.addColorStop(.5,'#666');gr.addColorStop(1,'#000');px.fillStyle=gr;px.fillRect(0,0,64,64);
+    M.pool=new THREE.MeshLambertMaterial({color:0,emissive:0x9ab4d8,emissiveMap:new THREE.CanvasTexture(pc),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false});
+    CX.tiledMats.push(M.strip,M.pool)}
+  {const SL=[];for(const l of HALL_LANES)if(l.plat)for(let u=C+5;u<HL-4;u+=9)SL.push([(l.v0+l.v1)/2,u+2.5]);
+    const st=new THREE.InstancedMesh(new THREE.BoxGeometry(.3,.12,5),M.strip,SL.length),hg=new THREE.InstancedMesh(new THREE.BoxGeometry(.04,1,.04),M.iron,SL.length*2),
+      pl=new THREE.InstancedMesh(new THREE.PlaneGeometry(5,8).rotateX(-Math.PI/2),M.pool,SL.length);
+    SL.forEach(([v,u],i)=>{o.rotation.set(0,0,0);o.scale.set(1,1,1);o.position.set(v,6.5,u);o.updateMatrix();st.setMatrixAt(i,o.matrix);
+      o.position.set(v,.33,u);o.updateMatrix();pl.setMatrixAt(i,o.matrix);
+      const top=SP+RISE*Math.sqrt(Math.max(0,1-(v/(W/2))**2)),h=top-6.56;
+      for(const d of [-2,2]){o.position.set(v,6.56+h/2,u+d);o.scale.set(1,h,1);o.updateMatrix();hg.setMatrixAt(i*2+(d>0),o.matrix)}});
+    pl.renderOrder=1;G.add(st,hg,pl)}
   // 기차
   const cvs=document.createElement('canvas');cvs.width=512;cvs.height=128;
   for(const [li,u0,u1,stripe] of HALL_TRAINS){const l=HALL_LANES[li],cv=(l.v0+l.v1)/2,len=u1-u0,cu=(u0+u1)/2,st=L(stripe);
