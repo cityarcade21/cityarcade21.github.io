@@ -1,0 +1,60 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=390">
+<title>월도프 높이 후보</title>
+<style>
+body{margin:0;width:390px;height:844px;background:#1b1d26;font-family:-apple-system,"Noto Sans KR",sans-serif;color:#fff;overflow:hidden}
+h1{font-size:16px;margin:0;padding:12px 14px 2px}
+p.s{font-size:11px;color:#b9bdd0;margin:0 14px 8px;line-height:1.4}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 10px}
+.c{background:#2a2d3a;border-radius:10px;overflow:hidden}
+.c b{display:block;font-size:13px;padding:6px 8px 0}
+.c i{display:block;font-style:normal;font-size:10.5px;color:#c9cde0;padding:2px 8px 6px;line-height:1.35;min-height:28px}
+svg{display:block;width:100%;height:auto}
+</style></head><body>
+<h1>월도프 높이 후보 (약 190m)</h1>
+<p class="s">파크 애비뉴 건너편(서쪽 50번가 모퉁이)에서 월도프를 올려다본 모습. 뒤쪽 파란 빌딩(175m)은 그대로입니다. 게임 지도 좌표로 원근 계산.</p>
+<div class="g" id="g"></div>
+<script>
+const W=180,H=300;
+const CAM=[650,1.6,-10],LOOK=[815,95,90],F=140;
+function basis(){const f=[LOOK[0]-CAM[0],LOOK[1]-CAM[1],LOOK[2]-CAM[2]],l=Math.hypot(...f);f.forEach((v,i)=>f[i]=v/l);
+ let r=[-f[2],0,f[0]];const rl=Math.hypot(...r);r=r.map(v=>v/rl);   // 오른쪽
+ const u=[r[1]*f[2]-r[2]*f[1],r[2]*f[0]-r[0]*f[2],r[0]*f[1]-r[1]*f[0]];return {f,r,u}}
+const B=basis();
+function P([x,y,z]){const d=[x-CAM[0],y-CAM[1],z-CAM[2]],zf=d[0]*B.f[0]+d[1]*B.f[1]+d[2]*B.f[2],xr=d[0]*B.r[0]+d[1]*B.r[1]+d[2]*B.r[2],yu=d[0]*B.u[0]+d[1]*B.u[1]+d[2]*B.u[2];return [W/2-F*xr/zf,H*.5-F*yu/zf]}
+// 오른쪽 벡터 부호 확인용: x가 큰 쪽(동쪽)이 화면 오른쪽이 되게 아래에서 맞춘다
+const sgn=(()=>{const a=P([700,0,90]),b=P([900,0,90]);return b[0]>a[0]?1:-1})();
+function Q(p){const q=P(p);return sgn>0?q:[W-q[0],q[1]]}
+// 상자 → 면 목록
+function faces([x0,x1,z0,z1,y0,y1],col,win){const v=(x,y,z)=>[x,y,z],L=[];
+ const F_=[[[x0,y0,z0],[x0,y1,z0],[x0,y1,z1],[x0,y0,z1],[-1,0,0],.82],[[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1],[1,0,0],.6],
+  [[x0,y0,z1],[x0,y1,z1],[x1,y1,z1],[x1,y0,z1],[0,0,1],1],[[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],[x1,y0,z0],[0,0,-1],.55],
+  [[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1],[0,1,0],1.12]];
+ for(const [a,b,c,d,n,sh] of F_){const cx=(a[0]+c[0])/2,cy=(a[1]+c[1])/2,cz=(a[2]+c[2])/2;if((CAM[0]-cx)*n[0]+(CAM[1]-cy)*n[1]+(CAM[2]-cz)*n[2]<=0)continue;
+  L.push({pts:[a,b,c,d],dist:Math.hypot(CAM[0]-cx,CAM[1]-cy,CAM[2]-cz),col,sh,win:win&&n[1]===0})}
+ return L}
+function shade(hex,k){const n=parseInt(hex.slice(1),16);return `rgb(${[16,8,0].map(s=>Math.min(255,Math.round(((n>>s)&255)*k))).join(',')})`}
+function draw(L){L.sort((a,b)=>b.dist-a.dist);let s='';
+ for(const f of L){const q=f.pts.map(Q);s+=`<polygon points="${q.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')}" fill="${shade(f.col,f.sh)}"/>`;
+  if(f.win){const [a,b,c,d]=f.pts;const hgt=b[1]-a[1];const rows=Math.max(2,Math.round(hgt/9)),cols=Math.max(2,Math.round(Math.hypot(d[0]-a[0],d[2]-a[2])/9));
+   for(let i=0;i<rows;i++)for(let j=0;j<cols;j++){const t=(i+.5)/rows,u=(j+.5)/cols;const p=[a[0]+(d[0]-a[0])*u,a[1]+hgt*t,a[2]+(d[2]-a[2])*u];const r=Q(p);s+=`<circle cx="${r[0].toFixed(1)}" cy="${r[1].toFixed(1)}" r=".55" fill="${(i*7+j*3)%4?'#f3d27a':'#8a7650'}"/>`}}}
+ return s}
+const CREAM='#d6c8a2',BLUE='#34528a';
+function spire(cx,cz,y,L){L.push({pts:null,spire:[cx,cz,y],dist:Math.hypot(CAM[0]-cx,CAM[2]-cz)-1})}
+function scene(kind){let L=[],sp=[];
+ const add=(b,c=CREAM,w=true)=>L.push(...faces(b,c,w));
+ // 이웃: 파란 빌딩(남쪽, 175m), 세인트 바트(북쪽 낮음), 뒤쪽 회색 빌딩
+ add([764,809,144,191,0,175],BLUE,false);add([766,830,-22,38,0,22],'#c27a58',false);add([761,884,-160,-30,0,95],'#a9b0c4',false);add([900,960,40,140,0,120],'#9ea6bc',false);
+ const T=[[800,812,82,94],[830,842,82,94]];   // 쌍둥이 탑 자리(가운데)
+ if(kind==='A'){add([761,884,57,118,0,62]);add([776,868,64,111,62,105]);add([786,858,70,105,105,140]);add([794,848,76,100,140,165]);T.forEach(([a,b,c,d])=>{add([a,b,c,d,165,178]);sp.push([(a+b)/2,(c+d)/2,178])})}
+ if(kind==='B'){add([761,884,57,118,0,62]);add([790,852,72,103,62,165]);T.forEach(([a,b,c,d])=>{add([a,b,c,d,165,178]);sp.push([(a+b)/2,(c+d)/2,178])})}
+ if(kind==='C'){add([761,884,57,118,0,165]);T.forEach(([a,b,c,d])=>{add([a,b,c,d,165,178]);sp.push([(a+b)/2,(c+d)/2,178])})}
+ if(kind==='D'){add([761,884,57,118,0,62]);add([776,868,64,111,62,95]);add([788,856,72,103,95,118]);T.forEach(([a,b,c,d])=>{add([a,b,c,d,118,130]);sp.push([(a+b)/2,(c+d)/2,130])})}
+ let s=`<svg viewBox="0 0 ${W} ${H}"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5f98e0"/><stop offset="1" stop-color="#dbe5f2"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#sky)"/>`;
+ const g=[[700,0,300],[1000,0,300],[1000,0,-300],[700,0,-300]].map(Q);s+=`<rect y="${Q([CAM[0]+4000,1.6,CAM[2]-2600])[1].toFixed(1)}" width="${W}" height="${H}" fill="#6a6480"/>`;
+ s+=draw(L);
+ for(const [x,z,y] of sp){const b1=Q([x-6,y,z+6]),b2=Q([x+6,y,z+6]),t=Q([x,y+14,z]);s+=`<polygon points="${b1.join(',')} ${b2.join(',')} ${t.join(',')}" fill="#e8edf4"/><circle cx="${t[0].toFixed(1)}" cy="${t[1].toFixed(1)}" r="1.5" fill="#fff"/>`}
+ const lb=Q([786,150,191]);s+=`<text x="${(lb[0]+3).toFixed(1)}" y="${Math.max(10,lb[1]).toFixed(1)}" font-size="8" fill="#cfe0ff">175m</text>`;
+ return s+'</svg>'}
+const C=[['1. 계단식 (실제와 가장 비슷)','넓은 받침→3번 좁아짐→쌍둥이 탑, 끝 약 190m','A'],['2. 받침 + 가운데 탑','받침 위 한 덩어리 탑, 끝 약 190m','B'],['3. 통째로 올림','상자 그대로 올림, 끝 약 190m (투박함)','C'],['4. 중간 높이 계단식','1번 모양을 끝 약 145m로 (파란 빌딩보다 낮음)','D']];
+document.getElementById('g').innerHTML=C.map(([t,d,k])=>`<div class="c"><b>${t}</b><i>${d}</i>${scene(k)}</div>`).join('');
+</script></body></html>
