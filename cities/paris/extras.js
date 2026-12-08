@@ -326,8 +326,9 @@ function plateMat(X,name){const THREE=X.THREE,[c,x]=X.cnv(512,168);x.fillStyle='
 // M 기둥 꼭대기 아래 역 이름 띠판(2026-12-08 사용자 선택, 시안 paris_metro_names ③): 남색 바탕, 노란 테두리, 흰 역 이름(긴 이름은 두 줄). 기마르 출구는 따로 이름판
 function bandMat(X,name){const THREE=X.THREE,[c,x]=X.cnv(512,160);x.fillStyle='#1b2f6b';x.fillRect(0,0,512,160);x.strokeStyle='#f2c230';x.lineWidth=12;x.strokeRect(6,6,500,148);
   x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';const w=name.split(/ ?[-–—] ?/);
-  if(w.length>1&&name.length>14){x.font='bold 50px Arial,sans-serif';x.fillText(w[0].trim(),256,54,476);x.fillText(w.slice(1).join(' - ').trim(),256,110,476)}
-  else{x.font='bold 64px Arial,sans-serif';x.fillText(name,256,84,476)}
+  const F=z=>'900 '+z+'px Roboto,"Helvetica Neue",Helvetica,Arial,sans-serif';   // 굵게·1.2배·잘 읽히는 글씨체(2026-12-08 사용자 요청)
+  if(w.length>1&&name.length>14){x.font=F(60);x.fillText(w[0].trim(),256,50,484);x.fillText(w.slice(1).join(' - ').trim(),256,114,484)}
+  else{x.font=F(77);x.fillText(name,256,84,484)}
   return new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)})}
 function* metroProps(TC,A,X){if(!MM||!X)return;const THREE=X.THREE,TR=TC.TR,plates={},boards={};let yn=0;
   for(const m of MET){if(m.x<TR.x0||m.x>=TR.x1||m.z<TR.z0||m.z>=TR.z1)continue;if(++yn%6===0)yield 'metro';
