@@ -4,12 +4,11 @@
 벨트 위(셔츠)만 몸 가운데(x=0)에서 자르고 한쪽(기본 l: 잭의 왼쪽 = 화면에서 오른쪽, 사용자 선택)만 남겨 거울로 뒤집어 반대쪽을 만든다.
 그림 자리(uv)와 뼈 묶임도 같이 뒤집는다. 벨트·바지는 그대로 둔다(바지는 가랑이 솔기가 가운데가 아니라서 뒤집으면 걸을 때 천이 늘어졌음).
 벨트 위 자른 자리(y=Y0)에서 뒤집힌 쪽 셔츠 끝은 원래 아래쪽 테두리에 붙여 틈이 없게 한다.
-한 번 돌리면 suit.sym 에 남긴 쪽을 적고, 다시 돌리면 건너뛴다. 돌린 뒤에는 jack_shoulder.py 를 다시 돌려야 한다(점 번호가 바뀜)."""
+항상 원본(tools/characters/makehuman/jack/game/jack_game.json)에서 읽어 chars/jack/jack_game.json 을 새로 쓴다. 돌린 뒤에는 jack_shoulder.py 를 이어서 돌린다."""
 import json,sys,numpy as np
 KEEP=sys.argv[1] if len(sys.argv)>1 else 'l';SG=-1 if KEEP=='r' else 1;EPS=1e-4;Y0=3.42;XA=2.6   # Y0: 벨트 바로 위, XA: 이보다 바깥은 팔(높이와 상관없이 셔츠)
-FILES=['chars/jack/jack_game.json','tools/characters/makehuman/jack/game/jack_game.json']
-D=json.load(open(FILES[0]));names=[b['name'] for b in D['bones']];m=next(x for x in D['meshes'] if x['name']=='suit')
-if m.get('sym'):print('이미 맞춤:',m['sym']);sys.exit()
+SRC,DST='tools/characters/makehuman/jack/game/jack_game.json','chars/jack/jack_game.json'   # 원본(손대지 않음) → 게임이 쓰는 파일
+D=json.load(open(SRC));names=[b['name'] for b in D['bones']];m=next(x for x in D['meshes'] if x['name']=='suit')
 def sw(n):return n[:-2]+('_r' if n.endswith('_l') else '_l') if n[-2:] in('_l','_r') else n
 SWAP=[names.index(sw(n)) for n in names]
 n=len(m['pos']);V=[{'p':list(m['pos'][i]),'uv':list(m['uv'][i]),'w':{m['skinIndex'][i*4+k]:m['skinWeight'][i*4+k] for k in range(4) if m['skinWeight'][i*4+k]>0}} for i in range(n)]
@@ -77,5 +76,6 @@ for v in P:
     for b,x in it[:4]:si.append(b);wt.append(round(x,4))
 out={'pos':[[round(c,5) for c in v['p']] for v in P],'uv':[[round(c,5) for c in v['uv']] for v in P],'idx':idx,'skinIndex':si,'skinWeight':wt,'sym':KEEP}
 print('점',n,'→',len(P),'삼각형',len(tris),'→',len(idx)//3,'허리 붙임 최대 거리',round(mx,3))
-for f in FILES:
-    D=json.load(open(f));s=next(x for x in D['meshes'] if x['name']=='suit');s.pop('mph',None);s.pop('n',None);s.update(out);json.dump(D,open(f,'w'),separators=(',',':'))
+m.pop('mph',None);m.pop('n',None);m.update(out)
+for x in D['meshes']:x.pop('mph',None)
+json.dump(D,open(DST,'w'),separators=(',',':'))
