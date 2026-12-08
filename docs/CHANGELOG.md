@@ -619,3 +619,4 @@
 - (0.289) 잠실: 호수 바깥 끝 모서리 4곳 계단광장(폭 14m 계단 + 물 위 반원 데크), 스탠드 21곳
 - (0.289) paris5: 생미셸 분수(시안 paris_stmichel_shakespeare A③, 밤 금빛)·셰익스피어 서점(B②) 추가, 미니맵 ST-MICHEL·SHAKESPEARE. extras.js smWall·fountainSM·shakespeareSM(지도 건물의 가까운 벽 앞에 붙임, 건물은 엔진 그대로). city.js v=58·extras.js v=54. paris_live_shots.js에 HOUR 환경 변수
 - (0.290) 서울: 서초사옥~강남역~신논현역(구멍 빌딩) 강남대로에 사람 많게(행인 90→120, 그 길 쪽 비율 .7). 엔진 style.crowd가 목록도 받고 style.crowdShare 추가(2026-12-08)
+- (0.291) 카지노 K 옷에 승무원 유니폼 3벌(청자·블랙·회색, 앉기용 치마, 하이힐 색 무작위) 추가, 운전게임은 아직(casinoOnly) — K 의상 16
