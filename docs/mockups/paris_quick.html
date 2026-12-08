@@ -1,0 +1,49 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>뤽상부르역 Quick 시안</title>
+<style>
+body{margin:0;background:#15131c;font-family:Arial,sans-serif;color:#eee}
+h1{font-size:22px;margin:18px 20px 4px}p.s{margin:0 20px 14px;color:#aab;font-size:14px}
+.row{display:flex;gap:16px;padding:0 16px 20px}.ph{width:390px;flex:none}.ph h2{font-size:16px;margin:0 0 4px}.ph .d{font-size:13px;color:#bbc;height:56px;line-height:1.35}
+svg{display:block;border-radius:22px}
+</style></head><body>
+<h1>맥도날드 건너편 단층 건물: Quick 시안</h1>
+<p class="s">맥도날드 앞 보도에서 길 건너(북쪽)를 본 모습. 단층 건물 뒤로 큰 건물이 서 있다. 왼쪽 아래 빨간 차양이 맥도날드.</p>
+<div class="row" id="row"></div>
+<script>
+const W=390,H=844,RED='#e2231a';
+const C=[
+ ['① 단층 매장','맥도날드와 같은 단층 매장. 빨간 띠에 흰 QUICK 글씨, 통유리 진열창.'],
+ ['② ① + 지붕 간판','①에 지붕 위 빨간 큰 간판 상자를 올림. 멀리서도 잘 보이고, 밤에는 빛남.'],
+ ['③ ① + 테라스','①에 앞 보도 테라스(빨간 의자·탁자, 흰 파라솔 2개)를 둠.'],
+ ['④ ②+③ (밤)','지붕 간판과 테라스를 모두 넣은 모습을 밤에 본 것. 간판·진열창이 빛남.']];
+function scene(k){
+ const n=k==3,roofSign=k==1||k==3,terr=k==2||k==3;
+ const sky=n?'#131a35':'#a9cbe6',wall=n?'#4a4252':'#d9c6a0',win=n?'#f3c76a':'#56627a';
+ let s=`<rect width="${W}" height="${H}" fill="${sky}"/>`;
+ // 뒤쪽 큰 건물(오스만식 6층)
+ s+=`<rect x="0" y="120" width="${W}" height="430" fill="${wall}"/><rect x="0" y="108" width="${W}" height="16" fill="${n?'#262b3a':'#4a5266'}"/>`;
+ for(let r=0;r<5;r++){for(let i=0;i<9;i++)s+=`<rect x="${14+i*43}" y="${140+r*62}" width="18" height="36" fill="${n&&(i+r)%3?'#f3c76a':win}"/>`;s+=`<line x1="0" y1="${182+r*62}" x2="${W}" y2="${182+r*62}" stroke="#222" stroke-width="2"/>`}
+ // 단층 매장
+ const y0=430,y1=560;
+ s+=`<rect x="30" y="${y0}" width="330" height="${y1-y0}" fill="#3a3236"/><rect x="26" y="${y0-8}" width="338" height="10" fill="${RED}"/>`;
+ s+=`<rect x="30" y="${y0+2}" width="330" height="34" fill="${RED}"/>`;
+ for(const x of [70,230])s+=`<text x="${x}" y="${y0+29}" font-size="26" font-weight="bold" font-style="italic" fill="#fff">QUICK</text>`;
+ s+=`<rect x="40" y="${y0+44}" width="310" height="80" fill="${n?'#ffe9b8':'#cfe3ee'}" opacity="${n?.95:.9}"/>`;
+ for(const x of [117,195,273])s+=`<rect x="${x}" y="${y0+44}" width="5" height="80" fill="#3a3236"/>`;
+ if(n)s+=`<rect x="26" y="${y0-8}" width="338" height="46" fill="#ff5a4a" opacity=".18"/>`;
+ // 지붕 간판
+ if(roofSign){s+=`<rect x="120" y="${y0-70}" width="150" height="56" rx="6" fill="${RED}" stroke="#fff" stroke-width="4"/><text x="195" y="${y0-32}" font-size="34" font-weight="bold" font-style="italic" fill="#fff" text-anchor="middle">QUICK</text><rect x="150" y="${y0-14}" width="6" height="8" fill="#333"/><rect x="234" y="${y0-14}" width="6" height="8" fill="#333"/>`;
+  if(n)s+=`<rect x="110" y="${y0-80}" width="170" height="76" rx="12" fill="#ff4a3a" opacity=".25"/>`}
+ // 보도
+ s+=`<rect x="0" y="${y1}" width="${W}" height="70" fill="${n?'#3b3744':'#b9b2a6'}"/><rect x="0" y="${y1+66}" width="${W}" height="6" fill="#ddd"/>`;
+ // 테라스
+ if(terr){for(const x of [95,285]){s+=`<rect x="${x-2}" y="${y1-50}" width="4" height="100" fill="#ccc"/><polygon points="${x-55},${y1-40} ${x},${y1-62} ${x+55},${y1-40}" fill="#fafafa" stroke="#bbb"/>`;
+  s+=`<rect x="${x-18}" y="${y1+28}" width="36" height="5" fill="${RED}"/><rect x="${x-2}" y="${y1+33}" width="4" height="18" fill="#555"/>`;
+  for(const d of [-32,26])s+=`<rect x="${x+d}" y="${y1+30}" width="8" height="22" fill="${RED}"/><rect x="${x+d}" y="${y1+38}" width="14" height="4" fill="${RED}"/>`}}
+ // 길과 건널목
+ s+=`<rect x="0" y="${y1+72}" width="${W}" height="${H-y1-72}" fill="${n?'#25232c':'#5d5b63'}"/>`;
+ for(let i=0;i<7;i++)s+=`<polygon points="${40+i*50},${y1+90} ${70+i*50},${y1+90} ${60+i*58},${H-90} ${20+i*58},${H-90}" fill="${n?'#77737f':'#e9e9e9'}"/>`;
+ // 맥도날드 차양 조각(왼쪽 아래, 이쪽 편)
+ s+=`<polygon points="0,${H-70} 150,${H-60} 150,${H} 0,${H}" fill="#d81f26"/><text x="14" y="${H-28}" font-size="20" font-weight="bold" fill="#ffc72c">McDonald's</text>`;
+ return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${s}</svg>`}
+document.getElementById('row').innerHTML=C.map((c,k)=>`<div class="ph"><h2>${c[0]}</h2><div class="d">${c[1]}</div>${scene(k)}</div>`).join('');
+</script></body></html>
