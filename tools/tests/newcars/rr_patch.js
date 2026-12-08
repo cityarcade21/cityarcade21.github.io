@@ -47,7 +47,7 @@ function rrWheel(W,v){   // 큰 휠(림이 타이어 가까이까지), 살 많�
 `;
 module.exports=[
  ['// 바퀴 두 개가 붙은 축 (회전용)',RR_FN+'// 바퀴 두 개가 붙은 축 (회전용)'],
- ['    if(T.dp)win(T.dp,T.cp-.07,7.25,9.55);','    if(T.rr){patch(B,1,T.rearEnd+.03,T.cp-.03,7.13,9.67,.006,C.black);win(T.dp,T.cp-.1,7.25,9.55);patch(B,1,T.rearEnd+.012,T.roofEnd-.02,9.67,12,.006,C.trim);patch(B,1,T.rearEnd+.03,T.roofEnd-.04,9.8,12,.012,C.glass)}else if(T.dp)win(T.dp,T.cp-.07,7.25,9.55);'],
+ ['    if(T.dp)win(T.dp,T.cp-.07,7.25,9.55);','    if(T.rr){patch(B,1,T.rearEnd+.03,T.ws0-.21,7.13,9.67,.005,C.black);win(T.dp,T.cp-.1,7.25,9.55);patch(B,1,T.rearEnd+.012,T.roofEnd-.02,9.67,12,.006,C.trim);patch(B,1,T.rearEnd+.03,T.roofEnd-.04,9.8,12,.012,C.glass)}else if(T.dp)win(T.dp,T.cp-.07,7.25,9.55);'],
  ['  patch(B,1,1.93,2.21,4.6,6.75,.006,C.trim);','  if(T.rr)rrParts(B,T.rr,L);else{patch(B,1,1.93,2.21,4.6,6.75,.006,C.trim);'],
  ['  patch(B,2,-2.2,-2.02,4.15,4.45,.012,C.tailDim);','  patch(B,2,-2.2,-2.02,4.15,4.45,.012,C.tailDim);}'],
  ['  B.geo(1,new THREE.BoxGeometry(1.36,.16,.03),','  if(!T.rr)B.geo(1,new THREE.BoxGeometry(1.36,.16,.03),'],
