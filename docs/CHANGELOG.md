@@ -619,3 +619,4 @@
 - (0.289) 잠실: 호수 바깥 끝 모서리 4곳 계단광장(폭 14m 계단 + 물 위 반원 데크), 스탠드 21곳
 - (0.289) paris5: 생미셸 분수(시안 paris_stmichel_shakespeare A③, 밤 금빛)·셰익스피어 서점(B②) 추가, 미니맵 ST-MICHEL·SHAKESPEARE. extras.js smWall·fountainSM·shakespeareSM(지도 건물의 가까운 벽 앞에 붙임, 건물은 엔진 그대로). city.js v=58·extras.js v=54. paris_live_shots.js에 HOUR 환경 변수
 - 카지노 K 옷에 승무원 유니폼 3벌(청자·블랙·회색, 앉기용 치마, 하이힐 색 무작위) 추가, 운전게임은 아직(casinoOnly) — K 의상 16
+- (번호 없음, 배포 전) 운전게임 K 하이힐 옷: casino/kay.js의 noBase(운동화 빼기)·heel(몸 올림 lift, 발끝 세움 foot)·하이힐 색 무작위(list.json heels)를 index.html kayFit·kayModel·kayInst·kayWalk·kaySeat로 옮김. casinoOnly 옷은 무작위로는 안 나오고 ?fit=<id>로만 입음(casinoOnly 빼기는 사용자 승인 뒤). 같은 그림을 쓰는 불투명·비치는 메시가 재질을 나눠 쓰던 것 고침(바니걸 망사 스타킹이 검게 뭉개짐), 비치는 옷은 깊이를 앞으로 당겨 그림(살 뚫림 줄임). 시험 도구 tools/tests/kay_heel_shot.js, 시안 docs/mockups/kay_heels_game_kal.jpg·kay_heels_game_bunny.jpg. 남은 것(옷 파일 쪽): 운전석에서 승무원 치마 밑단 안쪽이 톱니처럼 파임, 하이힐 발목 윗단이 뾰족하게 솟음, 앉으면 망사 사이로 허벅지·무릎 살이 조금 뚫림 (어려운 일 11)
