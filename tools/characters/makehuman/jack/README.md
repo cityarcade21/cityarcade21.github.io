@@ -44,3 +44,9 @@
 - 잭 도시 대사 77줄: `docs/JACK_LINES.md`, 브랜치 `claude/jack-city-lines` 커밋 f2a0ee1b(미배포). 음성·게임 연결은 PO 쪽(PO3 세션)이 엔진 연결 때 맡기로 함
 - 다시 만들기: `bash make_jack.sh <재료> <출력>` → 사진 `MHDIR=<출력> MODEL=jack.json python3 ../gallery/run.py stand_shots.json <접두어>`. 재료(MakeHuman 자산)는 컨테이너가 바뀌면 다시 받아야 함(위 "만드는 법" 참고)
 - 남은 일: 사용자가 새로 정함. 알려진 한계(셔츠가 바지 밖, 이마 두피 비침)가 후보
+
+## 벨트·밝은 표정 시안 (2026-12-08, "잭2" 세션, 사용자 선택 전)
+
+- 벨트: `python3 belt_jack.py <jack.json> <벨트 없는 suit.jpg> <출력 suit.jpg>` — 셔츠 끝단 선을 따라 검은 가죽 벨트(폭 3.4cm) + 은색 네모 버클을 옷 그림에 칠한다. make_jack.sh에는 아직 안 넣음(승인 뒤 넣기)
+- 밝은 표정 후보 5개: `bright.json` b1 입 다문 활짝 미소 / b2 눈썹 올린 밝은 얼굴 / b3 이 살짝 / b4 환한 미소 / b5 활짝 웃음. 시안 `preview/jack_belt_smile.jpg`
+- 이 그림이 회색이라 웃으면 칙칙해서 `tex_jack.py`가 이를 상아색으로 밝힌다(잇몸은 그대로)
