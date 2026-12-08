@@ -269,4 +269,95 @@ CX.mansard=b=>{if(!(b.lm&&b.lm.plazaH))return null;if(!_MSP){const d=new THREE.M
     for(const [sx,sz] of [[1,1],[1,-1],[-1,1],[-1,-1]])add(new THREE.BoxGeometry(2.4,top-h-4,2.4),dark,cx+sx*(w/2-.9),(top+h+4)/2,cz+sz*(d/2-.9));
     const band=new THREE.MeshLambertMaterial({color:0xd8c8a0,emissive:0xffd98a,emissiveIntensity:.05});NIGHT.mats.push(band);add(new THREE.BoxGeometry(x1-x0+.6,.8,z1-z0+.6),band,cx,h-.4,cz)}
 }}
+/* ---- 2026-12-09 타임스퀘어 개선(시안 docs/mockups/ny_tsq_*.png, 사용자 선택: 밤 바닥 2안·전광판 3안·TKTS 3안·원 타임스스퀘어 3안·소품 2안) ----
+   전광판: 엔진이 광장 둘레 상점 면마다 CX.tsqFace를 부름 → 큰 화면·세로 띠·흐르는 글자 띠를 재질별로 모았다가 afterLandmarks에서 한 덩어리로.
+   밤 바닥: 전광판 앞 분홍·파랑 빛 웅덩이 + 광장 가운데 흰빛 + 화면 색 반사 줄(NIGHT.op, 밤에만). TKTS: 더피 광장(47번가 쪽) 빨간 계단 + 앉은 사람 + 매표소.
+   원 타임스스퀘어: 지도 건물(4m)을 110m 탑으로, 모든 면을 화면으로 + 뉴스 띠 + 꼭대기 볼 빛. 소품: 빨간 탁자·의자, 노점 카트 2, NYPD 초소 */
+NIGHT.op=[];{const E0=CX.env;CX.env=k=>{E0(k);for(const [m,o] of NIGHT.op)m.opacity=o*k.win}}
+const mergeG=gs=>{let n=0;gs=gs.map(g=>{g=g.index?g.toNonIndexed():g;n+=g.attributes.position.count;return g});const r=new THREE.BufferGeometry();
+  for(const [k,s] of [['position',3],['normal',3],['uv',2]]){const A=new Float32Array(n*s);let o=0;for(const g of gs){A.set(g.attributes[k].array,o);o+=g.attributes[k].array.length}r.setAttribute(k,new THREE.BufferAttribute(A,s))}return r};
+const TSG=new Map(),tsAdd=(m,g,mat4)=>{if(mat4)g.applyMatrix4(mat4);let l=TSG.get(m);if(!l)TSG.set(m,l=[]);l.push(g)};
+const TSW=['BROADWAY','NYC','LIVE','SHOW','JAZZ','TONIGHT','24H','NEWS','HITS','DANCE'],TSC=[['#ff2f6d','#ffd23f'],['#00d1ff','#2a3cff'],['#ffe14a','#ff5a1f'],['#b04dff','#ff4fd8'],['#00e08a','#00a0c8'],['#ff4040','#ff9a1f'],['#ffffff','#e0002a'],['#2af0ff','#7a2aff']];
+let _ads=null;const tsAds=X=>_ads||(_ads=(()=>{const bm=c=>{const t=new THREE.CanvasTexture(c);t.anisotropy=X.aniso;return new THREE.MeshBasicMaterial({map:t})},big=[],strip=[];
+  for(let k=0;k<10;k++){const [c,x]=X.cnv(512,320),cc=TSC[k%TSC.length],g=x.createLinearGradient(0,0,512,320);g.addColorStop(0,cc[0]);g.addColorStop(1,cc[1]);x.fillStyle=g;x.fillRect(0,0,512,320);   // 큰 화면
+    if(k%3===0){x.fillStyle='rgba(255,255,255,.22)';x.beginPath();x.arc(400,170,120,0,7);x.fill();x.fillStyle='rgba(0,0,0,.18)';x.beginPath();x.arc(400,190,70,0,7);x.fill()}   // 사진 같은 둥근 덩어리
+    else for(let q=0;q<6;q++){x.fillStyle=`rgba(255,255,255,${.1+Math.random()*.18})`;x.beginPath();x.arc(Math.random()*512,Math.random()*320,30+Math.random()*80,0,7);x.fill()}
+    const w=TSW[k%TSW.length];x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=14;x.font='900 '+(w.length>5?84:120)+'px "Arial Black",Impact,sans-serif';x.fillText(w,k%3===0?200:256,170,k%3===0?360:480);
+    x.shadowBlur=0;x.fillStyle='rgba(255,255,255,.85)';x.fillRect(k%3===0?90:186,232,k%3===0?220:140,10);big.push(bm(c))}
+  for(let k=0;k<6;k++){const [c,x]=X.cnv(128,512),cc=TSC[(k+3)%TSC.length],g=x.createLinearGradient(0,0,0,512);g.addColorStop(0,cc[0]);g.addColorStop(1,cc[1]);x.fillStyle=g;x.fillRect(0,0,128,512);   // 세로 띠
+    const w=TSW[(k+2)%TSW.length].slice(0,6);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font='900 72px "Arial Black",Impact,sans-serif';[...w].forEach((ch,i)=>x.fillText(ch,64,46+i*(420/Math.max(4,w.length))));strip.push(bm(c))}
+  const [c,x]=X.cnv(2048,64);x.fillStyle='#06070d';x.fillRect(0,0,2048,64);x.fillStyle='#ffd23f';x.font='900 44px Arial,sans-serif';x.textBaseline='middle';   // 흐르는 글자 띠
+  const msg=' ▸ LIVE NOW  ▸ BROADWAY TONIGHT  ▸ NYC 24H  ▸ JAZZ  ▸ BREAKING NEWS  ▸ SHOW TIME ';let px=0;while(px<2048){x.fillText(msg,px,34);px+=x.measureText(msg).width}
+  const tt=new THREE.CanvasTexture(c);tt.wrapS=THREE.RepeatWrapping;tt.anisotropy=X.aniso;return {big,strip,tick:new THREE.MeshBasicMaterial({map:tt}),tt}})());
+const TSF=[];   // 전광판 붙은 면(밤 바닥 빛 자리)
+CX.tsqFace=(b,mx,mz,nx,nz,fw,h,X)=>{if(b.lm&&b.lm.ball)return true;   // 원 타임스스퀘어는 명소 코드에서 따로
+  const A=tsAds(X),top=Math.min(h-1,80),tx=nz,tz=-nx,ry=Math.atan2(nx,nz);
+  const put=(m,w,hh,off,y,out,rep)=>{const g=new THREE.PlaneGeometry(w,hh);if(rep){const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,uv.getX(i)*rep)}tsAdd(m,g,M4(mx+tx*off+nx*out,y,mz+tz*off+nz*out,ry))};
+  const W=fw*.96;if(top>9)put(A.tick,W,1.3,0,6.6,.2,W/40);   // 1층 차양 위 흐르는 띠
+  const y0=8.2;if(top<y0+5){TSF.push([mx,mz,nx,nz,fw]);return true}
+  let sw=W>=16?Math.min(W*.38,13):0;const ns=sw?Math.max(1,Math.round(sw/4.2)):0,side=X.R()<.5?1:-1,bw=W-sw-(sw?.6:0);
+  for(let i=0;i<ns;i++){const w=sw/ns;put(X.pick(A.strip),w-.35,top-y0,side*(W/2-sw+(i+.5)*w),(top+y0)/2,.17)}   // 세로 띠(한쪽 끝)
+  const cols=Math.max(1,Math.ceil(bw/30)),cw=bw/cols,c0=-side*(W/2)+side*cw/2;
+  for(let c=0;c<cols;c++){let y=y0;while(y<top-2){const hh=Math.min(X.rr(10,20),top-y);if(hh<3)break;put(X.pick(A.big),cw-.5,hh-.4,c0+side*c*cw,y+hh/2,.15);y+=hh}}
+  TSF.push([mx,mz,nx,nz,fw]);return true};
+{const T0=CX.tick;CX.tick=(dt,K)=>{T0&&T0(dt,K);if(_ads)_ads.tt.offset.x=(_ads.tt.offset.x+dt*.045)%1}}
+// 원 타임스스퀘어: 110m 탑, 모든 면 화면 + 뉴스 띠, 볼은 꼭대기
+const OTS_H=110;
+{const L1=CX.landmark;CX.landmark=(lm,b,X)=>{if(!lm.ball)return L1(lm,b,X);const [x0,z0,x1,z1]=b.bb,cx=(x0+x1)/2,cz=(z0+z1)/2,w=x1-x0,d=z1-z0,A=tsAds(X);
+  const body=new THREE.Mesh(new THREE.BoxGeometry(w,OTS_H,d),new THREE.MeshLambertMaterial({color:0x1c1a28}));body.position.set(cx,OTS_H/2,cz);X.scene.add(body);
+  const crown=new THREE.Mesh(new THREE.BoxGeometry(w+.6,2,d+.6),new THREE.MeshLambertMaterial({color:0x3a3848,emissive:0x9fd8ff,emissiveIntensity:.05}));NIGHT.mats.push(crown.material);crown.position.set(cx,OTS_H-1,cz);X.scene.add(crown);
+  const faces=[[0,1,d,x1],[0,-1,d,x0],[1,0,w,z1],[-1,0,w,z0]];   // [nz,nx,폭,자리]
+  const tkY=OTS_H*.42;
+  for(const [fz,fx,fw,pos] of faces){const ry=Math.atan2(fx,fz),px=fx?pos+fx*.2:cx,pz=fz?pos+fz*.2:cz;
+    const put=(m,ww,hh,y,rep)=>{const g=new THREE.PlaneGeometry(ww,hh);if(rep){const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,uv.getX(i)*rep)}tsAdd(m,g,M4(px,y,pz,ry))};
+    put(A.tick,fw+.3,2.2,tkY,fw/30);
+    let y=5,k=0;while(y<OTS_H-10){const hh=Math.min(k%3===1?16:X.rr(9,14),OTS_H-10-y);if(y<tkY+1.3&&y+hh>tkY-1.3){y=tkY+1.4;continue}const h2=Math.min(hh,y<tkY?tkY-1.3-y:hh);if(h2<2.5){y+=h2+.1;continue}
+      put(X.pick(A.big),fw-.3,h2-.3,y+h2/2);y+=h2;k++}}
+  const h0=b.h;b.h=OTS_H;L1(lm,b,X);b.h=h0;   // 엔진 볼(막대·공·빛)을 탑 꼭대기에
+  glow(X,0xbfe6ff,70,.6,cx,OTS_H+9.5,cz,1).material.fog=false}}
+const tsPlane=(X,col,o,add)=>{const m=new THREE.MeshBasicMaterial({map:X.texGlow,color:col,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending});NIGHT.op.push([m,o]);return m};
+let _fade=null;const fadeTex=X=>_fade||(_fade=(()=>{const [c,x]=X.cnv(16,128),g=x.createLinearGradient(0,0,0,128);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,16,128);return new THREE.CanvasTexture(c)})());
+{const A1=CX.afterLandmarks;CX.afterLandmarks=X=>{A1&&A1(X);const T=X.TSQ;if(T.none)return;const pick=X.pick,rr=X.rr;
+  const ground=(m,w,l,x,z,ry,y)=>{const g=new THREE.PlaneGeometry(w,l).rotateX(-Math.PI/2);tsAdd(m,g,M4(x,y||.19,z,ry))};
+  // ① 밤 바닥 빛
+  const pink=tsPlane(X,0xff4fb0,.55),blue=tsPlane(X,0x36c8ff,.55),white=tsPlane(X,0xfff0d8,.4),str=TSC.map(c=>{const m=new THREE.MeshBasicMaterial({map:fadeTex(X),color:new THREE.Color(c[0]),transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending});NIGHT.op.push([m,.3]);return m});
+  TSF.forEach(([mx,mz,nx,nz,fw],i)=>{const ry=Math.atan2(nx,nz);ground(i%2?blue:pink,fw*1.15,16,mx+nx*7,mz+nz*7,ry);
+    for(let s=-fw/2+3;s<fw/2-2;s+=rr(4,7)){const L=rr(8,14);ground(pick(str),1.1,L,mx+nz*s+nx*(L/2+.5),mz-nx*s+nz*(L/2+.5),ry+Math.PI,.2)}});   // 반사 줄: 벽에서 밖으로 흐려짐
+  const PL=X.PLAZAS.filter(p=>p.name==='BROADWAY');
+  for(const p of PL)for(let i=1;i<p.pts.length;i++){const a=p.pts[i-1],c=p.pts[i],L=Math.hypot(c[0]-a[0],c[1]-a[1]),ry=Math.atan2(c[0]-a[0],c[1]-a[1]);
+    for(let t=12;t<L;t+=26){const f=t/L;ground(white,22,26,a[0]+(c[0]-a[0])*f,a[1]+(c[1]-a[1])*f,ry,.06)}}
+  // 광장 가운데 선 위의 자리(f: 남→북 0~1). 광장 선은 남쪽(42번가)에서 북쪽(47번가)
+  const seg=PL.map(p=>[p.pts[0],p.pts[p.pts.length-1]]).sort((s,t)=>Math.min(t[0][1],t[1][1])-Math.min(s[0][1],s[1][1]));   // 남쪽부터
+  const at=(z)=>{for(const [a,c] of seg){const lo=Math.min(a[1],c[1]),hi=Math.max(a[1],c[1]);if(z>=lo&&z<=hi){const f=(z-a[1])/(c[1]-a[1]);return {x:a[0]+(c[0]-a[0])*f,z,dx:(c[0]-a[0]),dz:(c[1]-a[1])}}}return null};
+  const dirOf=q=>{const L=Math.hypot(q.dx,q.dz);let dx=q.dx/L,dz=q.dz/L;if(dz<0){dx=-dx;dz=-dz}return [dx,dz]};   // 남쪽(+z) 방향
+  CX.solids=CX.solids||[];
+  // ③ TKTS 빨간 계단(더피 광장, 북쪽 끝에서 약 22m)
+  const q=at(T.z0+22);if(q){const [dx,dz]=dirOf(q),ry=Math.atan2(dx,dz),SW=10,N=14,SH=.35,SD=1;const c0=new THREE.MeshLambertMaterial({color:0xc81e2c,emissive:0xff1a2a,emissiveIntensity:.05}),c1=new THREE.MeshLambertMaterial({color:0xe23a48,emissive:0xff3a48,emissiveIntensity:.05});NIGHT.mats.push(c0,c1);
+    const L=(lx,y,lz)=>M4(q.x+dz*lx+dx*lz,y,q.z-dx*lx+dz*lz,ry);   // 계단 좌표: lx 옆, lz 남쪽(+)
+    for(let i=0;i<N;i++){const hh=(i+1)*SH;tsAdd(i%2?c1:c0,new THREE.BoxGeometry(SW,hh,SD),L(0,hh/2,N*SD/2-(i+.5)*SD))}
+    const kiosk=new THREE.MeshLambertMaterial({color:0x2a2a33}),win=new THREE.MeshLambertMaterial({color:0x6a5a2a,emissive:0xffd23f,emissiveIntensity:.05});NIGHT.mats.push(win);
+    tsAdd(kiosk,new THREE.BoxGeometry(5,2.6,1.8),L(0,1.3,N*SD/2+1.4));tsAdd(win,new THREE.PlaneGeometry(4.4,.9),L(0,1.7,N*SD/2+2.31));
+    const sg=textPlane(X,'TKTS',5.2,1.6,null,'#ffffff','#ff2a3a');sg.position.set(q.x-dx*(N*SD/2-.4),N*SH+1.1,q.z-dz*(N*SD/2-.4));sg.rotation.y=ry;X.scene.add(sg);
+    const cols=[0x2b3a67,0x7a2d3a,0x2d5a3a,0x3a3a3a,0xc8a020,0xe8e4dc].map(c=>new THREE.MeshLambertMaterial({color:c})),skin=new THREE.MeshLambertMaterial({color:0xc99a7e});
+    for(let k=0;k<24;k++){const i=2+Math.floor(X.R()*(N-2)),lx=rr(-SW/2+.6,SW/2-.6),lz=N*SD/2-(i+.5)*SD+.15,y=(i+1)*SH,m=pick(cols);   // 계단에 앉은 사람(남쪽=광장을 봄)
+      tsAdd(m,new THREE.BoxGeometry(.42,.55,.28),L(lx,y+.3,lz));tsAdd(m,new THREE.BoxGeometry(.38,.16,.5),L(lx,y+.1,lz+.3));tsAdd(skin,new THREE.SphereGeometry(.12,8,6),L(lx,y+.72,lz))}
+    for(const lx of [-3.5,0,3.5])for(const lz of [-5,-1.5,2,5.5])CX.solids.push([q.x+dz*lx+dx*lz,q.z-dx*lx+dz*lz,1.9]);
+    CX.solids.push([q.x+dx*(N*SD/2+1.4),q.z+dz*(N*SD/2+1.4),1.6]);
+    glow(X,0xff2d40,34,.5,q.x,2.5,q.z,1);window.__tkts=[q.x,q.z,ry]}
+  // ⑤ 소품: 빨간 탁자·의자(TKTS 남쪽부터 42번가까지), 노점 카트 2, NYPD 초소
+  const red=new THREE.MeshLambertMaterial({color:0xd42a3a}),dred=new THREE.MeshLambertMaterial({color:0x8a1824});
+  for(let z=T.z0+52;z<T.z1-14;z+=rr(13,18)){const p=at(z);if(!p)continue;const [dx,dz]=dirOf(p);for(const s of [-1,1]){if(X.R()<.25)continue;const o=s*rr(4.5,6.5),x=p.x+dz*o,zz=p.z-dx*o;
+    tsAdd(red,new THREE.CylinderGeometry(.5,.5,.05,12),M4(x,.74,zz));tsAdd(dred,new THREE.CylinderGeometry(.05,.05,.72,6),M4(x,.37,zz));
+    for(let c=0;c<3;c++){const a=X.R()*6.28+c*2.1,cx=x+Math.sin(a)*.85,cz=zz+Math.cos(a)*.85;tsAdd(red,new THREE.BoxGeometry(.42,.05,.42),M4(cx,.45,cz,a));tsAdd(red,new THREE.BoxGeometry(.42,.45,.05),M4(cx+Math.sin(a)*.2,.68,cz+Math.cos(a)*.2,a));tsAdd(dred,new THREE.CylinderGeometry(.03,.03,.45,5),M4(cx,.22,cz))}
+    CX.solids.push([x,zz,1.1])}}
+  const steel=new THREE.MeshLambertMaterial({color:0xc9ccd4}),umb=new THREE.MeshLambertMaterial({color:0xf0b020,emissive:0x3a2400});
+  for(const zf of [.42,.7]){const p=at(T.z0+(T.z1-T.z0)*zf);if(!p)continue;const [dx,dz]=dirOf(p),x=p.x+dz*-6.5,z=p.z-dx*-6.5,ry=Math.atan2(dx,dz);
+    tsAdd(steel,new THREE.BoxGeometry(1.2,1.1,2.2),M4(x,.85,z,ry));tsAdd(dred,new THREE.CylinderGeometry(.04,.04,1.6,5),M4(x,2.2,z));tsAdd(umb,new THREE.ConeGeometry(1.7,.6,10),M4(x,3.1,z));
+    for(const s of [-1,1])tsAdd(dred,new THREE.CylinderGeometry(.3,.3,.12,10).rotateZ(Math.PI/2),M4(x+dz*s*.62,.3,z-dx*s*.62,0));
+    glow(X,0xffd56a,8,.5,x,2,z,1);CX.solids.push([x,z,1.4])}
+  const p=at(T.z1-38);if(p){const [dx,dz]=dirOf(p),ry=Math.atan2(dx,dz),wht=new THREE.MeshLambertMaterial({color:0xe8ecf4}),nb=new THREE.MeshLambertMaterial({color:0x1d3c8f}),gl=new THREE.MeshLambertMaterial({color:0x6a7da0,emissive:0xffe9a0,emissiveIntensity:.05});NIGHT.mats.push(gl);
+    tsAdd(wht,new THREE.BoxGeometry(3.2,3,3.2),M4(p.x,1.5,p.z,ry));tsAdd(nb,new THREE.BoxGeometry(3.3,.7,3.3),M4(p.x,2.75,p.z,ry));
+    for(let k=0;k<4;k++){const a=ry+k*Math.PI/2;tsAdd(gl,new THREE.PlaneGeometry(2.2,1.1),M4(p.x+Math.sin(a)*1.62,1.6,p.z+Math.cos(a)*1.62,a));const t=textPlane(X,'NYPD',2.2,.55,'#1d3c8f','#ffffff');t.position.set(p.x+Math.sin(a)*1.67,2.75,p.z+Math.cos(a)*1.67);t.rotation.y=a;X.scene.add(t)}
+    CX.solids.push([p.x,p.z,2.3])}
+  for(const [m,l] of TSG){const o=new THREE.Mesh(mergeG(l),m);X.scene.add(o);X.addFar(o,T.x,T.z,260)}TSG.clear()}}
 return CX})();

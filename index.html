@@ -1582,7 +1582,7 @@ function groundBuild(){const T=GND.T;if(!GND.ok||T.mesh===false)return;const TH=
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
     g.setIndex(idx);g.computeVertexNormals();g.computeBoundingSphere();const m=new THREE.Mesh(g,mat);m.renderOrder=2;scene.add(m)}}
 window.__gnd=GND;
-const XAPI={addFar,ground:GND,sunAt,skyHour:skyHourOf,get tunnels(){return TUNS},get fuel(){return FUEL&&(fuelStations(),FUEL.nextText=fuelNextText,FUEL)},THREE,get CUR(){return CUR},scene,windowMat,WARM,MIX,COOL,stoneMat,spireMat,roofMat,cnv,pick:a=>pick(a),R,rr,LL,MT,STY,aniso,ironMat,buildingGeo,texGlow,inBuilding,inWater,bldAdd,roadD:(x,z)=>roadDepth(ROAD_Q,x,z,_road).d,get LANDMARKS(){return LANDMARKS},get ENV(){return ENV},get GROUND(){return GROUND},get camera(){return camera},localHour:()=>localHour(),get PED(){return PED}};   // extras.js가 쓰는 엔진 도구. PED: 길 행인 InstancedMesh 묶음(읽기만, 방콕 우산)
+const XAPI={addFar,ground:GND,sunAt,skyHour:skyHourOf,get tunnels(){return TUNS},get fuel(){return FUEL&&(fuelStations(),FUEL.nextText=fuelNextText,FUEL)},THREE,get CUR(){return CUR},scene,windowMat,WARM,MIX,COOL,stoneMat,spireMat,roofMat,cnv,pick:a=>pick(a),R,rr,LL,MT,STY,aniso,ironMat,buildingGeo,texGlow,inBuilding,inWater,bldAdd,roadD:(x,z)=>roadDepth(ROAD_Q,x,z,_road).d,get LANDMARKS(){return LANDMARKS},get ENV(){return ENV},get GROUND(){return GROUND},get camera(){return camera},localHour:()=>localHour(),get PED(){return PED},get TSQ(){return TSQ},get PLAZAS(){return PLAZAS}};   // extras.js가 쓰는 엔진 도구. PED: 길 행인 InstancedMesh 묶음(읽기만, 방콕 우산)
 /* 망사르 지붕 도우미 (도시 전용 CX.mansard(b,h,X) → {mh:지붕 높이, ins:안쪽으로 들어가는 폭, dormer:지붕창 벽 재질, win:지붕창 유리 재질, chim:굴뚝 재질, gap:지붕창 간격} 또는 null) */
 function mansardPlan(P,sg,MS){let Q=P.slice(),ch=true;const tol=1;   // 거의 일직선인 점과 아주 짧은 변을 지워 1m 안쪽으로 다듬는다
   while(ch&&Q.length>3){ch=false;for(let i=0;i<Q.length&&Q.length>3;i++){const a=Q[(i+Q.length-1)%Q.length],b=Q[i],c=Q[(i+1)%Q.length],L=Math.hypot(c[0]-a[0],c[1]-a[1])||1;
@@ -1645,8 +1645,8 @@ let neonLeft=STY.neonCount!=null?STY.neonCount:70;   // 네온 간판 수 style.
           for(let q=0;q<ns;q++){const k=R()<.25?k0:Math.floor(R()*SHOP_N),off=-fw/2+sw*(q+.5);placeOnFace(new THREE.Mesh(shopGeo(sw,k),shopAtlas),mx+nz*off,mz-nx*off,nx,nz,.07,1.85)}
           if(FLOOR_SIGN&&h>=9&&h<=(STY.floorSignMaxH||1e9)&&!glassMats.includes(mat)&&fw>=6&&R()<(STY.floorSignChance||.75))FLOOR_SIGN.put(mx,mz,nx,nz,fw,h);   // style.floorSignMaxH: 이보다 높은 건물·유리 건물엔 안 붙임
           const aw=placeOnFace(new THREE.Mesh(palGeo(new THREE.BoxGeometry(fw*.94,.1,1.15),Math.floor(R()*6)),palMat),mx,mz,nx,nz,.55,3.85);aw.rotation.order='YXZ';aw.rotation.x=.3;
-          if(nearTS(mx,mz)){   // 타임스스퀘어: 벽을 덮는 전광판
-            let y=5;const top=Math.min(h-1,72);while(y+5<top){const bh=rr(6,13),bw=Math.min(fw*rr(.7,1),34);placeOnFace(new THREE.Mesh(new THREE.PlaneGeometry(bw,Math.min(bh,top-y)),pick(adMats)),mx,mz,nx,nz,.15,y+Math.min(bh,top-y)/2);y+=bh+rr(.4,1.8)}
+          if(nearTS(mx,mz)){if(CX.tsqFace&&CX.tsqFace(b,mx,mz,nx,nz,fw,h,XAPI));else{   // 타임스스퀘어: 벽을 덮는 전광판. CX.tsqFace가 true를 주면 도시 전용 전광판(맨해튼)
+            let y=5;const top=Math.min(h-1,72);while(y+5<top){const bh=rr(6,13),bw=Math.min(fw*rr(.7,1),34);placeOnFace(new THREE.Mesh(new THREE.PlaneGeometry(bw,Math.min(bh,top-y)),pick(adMats)),mx,mz,nx,nz,.15,y+Math.min(bh,top-y)/2);y+=bh+rr(.4,1.8)}}
           }else if(neonLeft>0&&h>8&&R()<.16){neonLeft--;
             const s=new THREE.Mesh(signGeo,signMat(pick(SIGNS),pick(NEON)));placeOnFace(s,mx,mz,nx,nz,.1,rr(4.5,Math.min(9,h-2)))}
         }}
