@@ -628,3 +628,4 @@
 - 릴스5: 시나리오 1을 파리→뉴욕(타임스스퀘어 03:24 = 서울 17:24)으로 바꿈, 1+2 30초에 음악 후보 3개(tools/reels/music/story12_3.py: 로파이·신스 팝·시네마틱) → docs/reels/story3/s12_m1_lofi·m2_synth·m3_cine.mp4
 - 릴스5: 1+2 30초 음악은 시네마틱(m3) 확정 → docs/reels/story3/s12_sky_aurora.mp4
 - 릴스5: 시나리오 1 15초판을 뉴욕 센트럴파크 08:30 = 서울 22:30으로 바꿔 미리보기만 만듦(docs/reels/story3/s1_same_sky_preview.jpg)
+- 릴스5: 장면 넘김 효과음 후보 6개(tools/reels/music/sfx_trans.py → tools/reels/vox/tr_1~6, 모아 듣기 tr_all)
