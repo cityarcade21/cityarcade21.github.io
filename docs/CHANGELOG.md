@@ -592,3 +592,6 @@
 - 걷기 1인칭(2026-12-08, 사용자 승인 1안 docs/mockups/walk_fpv.png): 1P를 켠 채 걸으면 몸은 숨기고 눈높이 1.62m에서 몸이 향한 쪽을 본다. 조작은 좌우=몸 돌리기, 앞뒤=걷기(뒤로는 0.6배). 버드 모드·전망 카메라 동안은 3인칭. 차에 타고 내려도 1P 유지. 케이·잭 확인, 12도시 시험 통과 (index.html fpWalk·fpFoot)
 - 회사 로고 PRESENTS: Silkscreen 글꼴로, 약 65% 크기(2026-12-08 사용자 선택)
 - 롱드레스 허리띠 절반 두께(1.5→0.75cm), 9색 Room1009·게임·카지노
+- 잭 벨트(검은 가죽·은색 네모 버클, 게임 옷 그림 chars/jack/suit.jpg) + 사진용 기본 미소를 "눈썹 올린 밝은 얼굴"로(2026-12-08 사용자 선택, 잭2 세션)
+- 잭 게임 어깨 고침: 서 있는·걷는 팔 값을 케이 것(비틀기 25) 대신 잭 확정 자세(쇄골 7도 내림, raise -21·fwd -3·twist 0·elbow 8)로. 셔츠 어깨가 뾰족하게 솟던 문제(전후 docs/mockups/jack_shoulder_fix.png)
+- 잭 팔꿈치 일자로: 아래팔을 안쪽으로 18도 접음(KA.jack.fz, 사용자 선택 2번, 시안 docs/mockups/jack_elbow_cands.jpg, 결과 jack_elbow_fix.png)
