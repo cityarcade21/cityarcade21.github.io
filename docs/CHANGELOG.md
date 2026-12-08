@@ -610,3 +610,4 @@
 - paris5: 메트로 역 이름을 MÉTRO 판 안으로(시안 paris_metro_names ④, 사용자 선택): 판 3.6×1.27m, 위 노란 MÉTRO·아래 흰 역 이름·노란 테두리, 글씨 그림 512픽셀. 보통 출구의 따로 이름판은 없앰(기마르만 남김, 그 판도 512픽셀로 선명하게). extras.js v=50
 - paris5: 역 이름판을 ③(M 기둥 꼭대기 아래 띠판, 2.7×0.84m, 노란 테두리, 512픽셀)으로 바꿈. 사용자가 ③을 고른 것을 ④로 잘못 받아 다시 고침. MÉTRO 판은 원래대로. extras.js v=51
 - paris5: 역 이름 띠판 글씨 900 굵기·1.2배(77/60px)·Roboto 계열(사용자 요청). extras.js v=52
+- paris5: 생미셸 분수(시안 paris_stmichel_shakespeare A③, 밤 금빛)·셰익스피어 서점(B②) 추가, 미니맵 ST-MICHEL·SHAKESPEARE. extras.js smWall·fountainSM·shakespeareSM(지도 건물의 가까운 벽 앞에 붙임, 건물은 엔진 그대로). city.js v=58·extras.js v=54. paris_live_shots.js에 HOUR 환경 변수

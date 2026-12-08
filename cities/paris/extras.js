@@ -536,4 +536,67 @@ function obeliskBuild(X){const THREE=X.THREE,G=new THREE.Group(),L=(c,o)=>new TH
     for(const s of [-1,1])add(new THREE.SphereGeometry(.45,8,6),globe,x+s*.9,8.3,z);add(new THREE.SphereGeometry(.5,8,6),globe,x,8.9,z);CX.solids.push([x,z,.6])}
   X.scene.add(G);window.__obl={x:ox,z:oz,lamps:nl,fount:fpos,on:[[ox,oz],X.LL(...OBL.fN),X.LL(...OBL.fS)].map(([x,z])=>+X.roadD(x,z).toFixed(1))}}   // 시험용
 {const i0=CX.init;CX.init=X=>{i0(X);obeliskBuild(X)}}
+// ---------- 생미셸 분수(시안 paris_stmichel_shakespeare A③: 돌 정면·붉은 기둥 4·청동 미카엘·바위 폭포·날개 용 2·수반, 밤 금빛) + 셰익스피어 서점(B②: 초록 가게 앞면·노란 간판·책 창·2층 덧문·책 수레·벤치·나무) (2026-12-08 사용자 선택) ----------
+// 지도 건물의 가장 가까운 벽(점 P에서 3m 안)을 찾아 그 벽 앞에 붙인다. 지역 축: x=벽 따라, z=바깥쪽, y=위. 건물은 엔진 그대로 둠
+const SM_F={p:[1698.8,1197],w:15},SM_S={p:[1949,1261.5],w:11};
+function smWall(b,P,need){const Q=b.pts,c=bCen(b);let best=null,bd=3;
+  for(let i=0;i<Q.length;i++){const a=Q[i],e=Q[(i+1)%Q.length],dx=e[0]-a[0],dz=e[1]-a[1],L=Math.hypot(dx,dz);if(L<need*.6)continue;
+    let t=((P[0]-a[0])*dx+(P[1]-a[1])*dz)/(L*L);t=Math.max(0,Math.min(1,t));const qx=a[0]+dx*t,qz=a[1]+dz*t,d=Math.hypot(P[0]-qx,P[1]-qz);
+    if(d<bd){bd=d;let nx=dz/L,nz=-dx/L;const mx=(a[0]+e[0])/2,mz=(a[1]+e[1])/2;if((c[0]-mx)*nx+(c[1]-mz)*nz>0){nx=-nx;nz=-nz}
+      const tc=Math.max(need/2/L,Math.min(1-need/2/L,t));best={x:a[0]+dx*tc,z:a[1]+dz*tc,nx,nz,L}}}
+  return best}
+function smGroup(X,w){const G=new X.THREE.Group();G.position.set(w.x,0,w.z);G.rotation.y=Math.atan2(w.nx,w.nz);X.CUR.add(G);return G}   // 지역 +z가 바깥쪽
+let SMM=null;
+function smMats(X){if(SMM)return SMM;const THREE=X.THREE,L=(c,o)=>new THREE.MeshLambertMaterial(Object.assign({color:c},o||{}));
+  const [sc,sx]=X.cnv(1024,128);sx.fillStyle='#1f5a3a';sx.fillRect(0,0,1024,128);sx.strokeStyle='#e9c23a';sx.lineWidth=8;sx.strokeRect(8,8,1008,112);
+  sx.fillStyle='#f2c230';sx.font='bold 64px Georgia,"Times New Roman",serif';sx.textAlign='center';sx.textBaseline='middle';sx.fillText('SHAKESPEARE AND COMPANY',512,68,980);
+  const [bc,bx]=X.cnv(256,256);bx.fillStyle='#3a2c22';bx.fillRect(0,0,256,256);const BC=['#b5523b','#3b6fb5','#e0c060','#6a9a5a','#8a4a8a','#d8d0c0','#2a4a6a'];
+  for(let r=0;r<4;r++){bx.fillStyle='#7a5a3a';bx.fillRect(0,r*64+56,256,8);for(let x=4,k=r*3;x<250;k++){const w=6+(k*7)%7;bx.fillStyle=BC[k%7];bx.fillRect(x,r*64+8+(k%3)*3,w,48-(k%3)*3);x+=w+1}}
+  const [uc,ux]=X.cnv(256,128);ux.fillStyle='#d9c6a0';ux.fillRect(0,0,256,128);for(const x of [24,104,184]){ux.fillStyle='#1f5a3a';ux.fillRect(x-14,24,12,80);ux.fillRect(x+50,24,12,80);ux.fillStyle='#4e5a70';ux.fillRect(x,24,48,80);ux.fillStyle='#e8e0cc';ux.fillRect(x-4,104,56,6)}
+  const books=L(0xffffff,{map:new THREE.CanvasTexture(bc),emissive:0xffb860});
+  SMM={stone:L(0xc4b392,{emissive:0x7a5a2a}),stone2:L(0xab9a78,{emissive:0x6a4a20}),red:L(0x9b3b33,{emissive:0x3a1208}),bronze:L(0x3f5a4c,{emissive:0x1a2418}),rock:L(0x8f8778,{emissive:0x3a3020}),
+    water:L(0x6aa8d6,{transparent:true,opacity:.85,emissive:0x2a5a80}),fall:new THREE.MeshBasicMaterial({color:0xd8ecf8,transparent:true,opacity:.55,side:THREE.DoubleSide,depthWrite:false}),
+    green:L(0x1f5a3a),sign:new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sc)}),books,upper:L(0xffffff,{map:new THREE.CanvasTexture(uc)}),wood:L(0x7a5a3a),trunk:L(0x5a4630),leaf:L(0x3fae74),iron:L(0x2a2a2e)};
+  CX.tiledMats.push(SMM.stone,SMM.stone2,SMM.red,SMM.bronze,SMM.rock,SMM.water,books);   // 밤에만 금빛(분수)·창 불빛(서점), 엔진이 낮 .12 ~ 밤 1
+  for(const v of Object.values(SMM))v.userData.shared=1;return SMM}
+function fountainSM(X,w){const THREE=X.THREE,M=smMats(X),G=smGroup(X,w),W=Math.min(15,w.L);
+  const box=(sx,sy,sz,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);G.add(o);return o};
+  const add=(g,m,x,y,z)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);G.add(o);return o};
+  box(W,21,.6,M.stone,0,10.5,.3);box(W+.6,1.2,1.1,M.stone2,0,21.4,.55);box(W+.2,.6,1,M.stone2,0,3.3,.5);   // 정면 판·위 띠·아래 띠
+  const ps=new THREE.Shape();ps.moveTo(-W/2-.3,0);ps.lineTo(W/2+.3,0);ps.lineTo(0,3.6);ps.lineTo(-W/2-.3,0);const pg=new THREE.ExtrudeGeometry(ps,{depth:.9,bevelEnabled:false});add(pg,M.stone2,0,22,.1);   // 박공
+  box(2.6,1.2,.2,M.bronze,0,23.2,1.05);   // 꼭대기 문장판
+  const ns=new THREE.Shape();ns.moveTo(-3.4,0);ns.lineTo(3.4,0);ns.lineTo(3.4,12);ns.absarc(0,12,3.4,0,Math.PI,false);ns.lineTo(-3.4,0);add(new THREE.ExtrudeGeometry(ns,{depth:.1,bevelEnabled:false}),M.stone2,0,3.6,.62);   // 아치 니치
+  for(const dx of [-W/2+1.4,-W/2+3.4,W/2-3.4,W/2-1.4]){add(new THREE.CylinderGeometry(.45,.5,16.4,12),M.red,dx,12,1.1);box(1.3,.5,1.3,M.stone2,dx,20.5,1.1);box(1.3,.5,1.3,M.stone2,dx,3.8,1.1);
+    add(new THREE.SphereGeometry(.5,8,8),M.bronze,dx,22.8,1.1).scale.y=2.2}   // 붉은 기둥 4 + 위 조각
+  // 청동 미카엘: 몸·머리·날개 2·칼, 발밑 악마
+  add(new THREE.SphereGeometry(.9,12,10),M.bronze,0,12.4,1).scale.y=2.4;add(new THREE.SphereGeometry(.5,10,8),M.bronze,0,15.2,1);
+  for(const s of [-1,1]){const wg=box(3.2,.9,.15,M.bronze,s*1.7,14.6,.9);wg.rotation.z=s*.55}
+  box(.12,4,.12,M.bronze,1.1,15,1.2).rotation.z=-.35;add(new THREE.SphereGeometry(1.4,12,8),M.bronze,0,9.4,1.1).scale.set(1.3,.6,.8);
+  // 바위 폭포 + 물줄기
+  const rk=add(new THREE.CylinderGeometry(1.2,3.4,5.6,6),M.rock,0,6.3,1.4);rk.scale.z=.5;
+  for(let i=0;i<5;i++)box(.35,5,.05,M.fall,-1.6+i*.8,6,2.2);
+  // 수반 2단 + 물
+  box(11,.8,2.6,M.stone2,0,.4,1.9);box(W-1,.7,5,M.stone2,0,.35,3.6);box(W-1.8,.1,4.2,M.water,0,.72,3.6);
+  // 날개 용 2마리 + 물 뿜기
+  for(const s of [-1,1]){const dx=s*(W/2-1.8);add(new THREE.SphereGeometry(.9,10,8),M.bronze,dx,1.5,3.6).scale.set(1.6,.8,1);add(new THREE.SphereGeometry(.45,8,6),M.bronze,dx-s*1.5,2.1,3.8);
+    const wg=box(.12,1.8,1.2,M.bronze,dx+s*.3,2.6,3.4);wg.rotation.z=-s*.4;
+    const cv=new THREE.QuadraticBezierCurve3(new THREE.Vector3(dx-s*1.9,2.1,3.9),new THREE.Vector3(dx-s*3.4,3.4,4.2),new THREE.Vector3(dx-s*4.2,.8,4.4));
+    G.add(new THREE.Mesh(new THREE.TubeGeometry(cv,10,.09,5),M.fall))}
+  CX.solids=CX.solids||[];if(!fountainSM.done){fountainSM.done=1;for(const u of [-4.5,0,4.5]){const lx=u,lz=3.6;CX.solids.push([w.x+lx*w.nz+lz*w.nx,w.z-lx*w.nx+lz*w.nz,2.6])}}
+  window.__fsm={x:+w.x.toFixed(1),z:+w.z.toFixed(1),nx:+w.nx.toFixed(2),nz:+w.nz.toFixed(2),L:+w.L.toFixed(1)}}
+function shakespeareSM(X,w){const THREE=X.THREE,M=smMats(X),G=smGroup(X,w),W=Math.min(11,w.L-.4);
+  const box=(sx,sy,sz,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);G.add(o);return o};
+  box(W,4.4,.3,M.green,0,2.2,.15);box(W-.3,.8,.12,M.sign,0,3.85,.36);   // 초록 앞면 + 간판
+  const n=3,ww=(W-1.2)/n;for(let i=0;i<n;i++){const x=-W/2+.6+ww*(i+.5);box(ww-.5,2.5,.06,M.books,x,1.85,.33)}   // 책 창 3칸(밤에 불빛)
+  box(W,3.4,.2,M.upper,0,6.1,.1);   // 2층 덧문 창
+  // 책 수레·초록 벤치·작은 나무(인도 쪽)
+  box(2.2,.9,.9,M.wood,-W/2+1.8,.9,1.3);box(2.1,.35,.8,M.books,-W/2+1.8,1.5,1.3);for(const s of [-1,1])box(.08,.9,.08,M.iron,-W/2+1.8+s*.9,.45,1.3);
+  box(2,.12,.5,M.green,1,.55,1.4);box(2,.5,.08,M.green,1,.9,1.15);for(const s of [-1,1])box(.08,.55,.4,M.iron,1+s*.9,.27,1.4);
+  const tr=new THREE.Mesh(new THREE.CylinderGeometry(.12,.16,3,6),M.trunk);tr.position.set(W/2-.6,1.5,2.2);G.add(tr);
+  const lf=new THREE.Mesh(new THREE.IcosahedronGeometry(1.4,0),M.leaf);lf.position.set(W/2-.6,3.6,2.2);G.add(lf);
+  window.__ssm={x:+w.x.toFixed(1),z:+w.z.toFixed(1),nx:+w.nx.toFixed(2),nz:+w.nz.toFixed(2),L:+w.L.toFixed(1)}}
+{const b0=CX.building;CX.building=(b,X)=>{const c=bCen(b);
+  if(near(c,SM_F.p,25)){const w=smWall(b,SM_F.p,SM_F.w);if(w)fountainSM(X,w)}
+  if(near(c,SM_S.p,25)){const w=smWall(b,SM_S.p,SM_S.w);if(w)shakespeareSM(X,w)}
+  return b0(b,X)}}
 return CX})();
