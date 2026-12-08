@@ -896,7 +896,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const wrapA=a=>{if(!isFinite(a))return 0;if(a>Math.PI||a<-Math.PI)a-=Math.PI*2*Math.round(a/(Math.PI*2));return a};   // 값이 엉뚱해도 끝없이 돌지 않게
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 /* 도시 설정(cities/<도시>/city.js)으로 시작 화면 글자 채우기 */
-const VERSION='0.303';
+const VERSION='0.305';
 document.title='City Arcade: '+CITY.name;
 if(CITY.intro){const I=CITY.intro,b=$('#cityIntro'),e=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));   // 도시 소개 카드(city.js intro{name,line,items:[{svg,text}]})
   b.innerHTML=`<div class="ciName">${e(I.name||CITY.label)}</div><div class="ciCard">${I.line?`<p>${e(I.line)}</p>`:''}${(I.items||[]).map(it=>`<div class="ciIt">${it.svg||''}<span>${e(it.text)}</span></div>`).join('')}</div>`;b.hidden=false;$('#title').classList.add('hasIntro')}
@@ -4223,7 +4223,7 @@ function kaySeat(inner,parts,m){
   kayModel().then(M=>{const I=kayInst(M),K=I.K,B=K.B,q=_kq,old=m.P.root;
     I.root.position.set(.42,.74-K.g2.position.y-(B.Root.position.y+K.py)*KSC+KS.y,-.5+KS.z);I.root.visible=old.visible;inner.add(I.root);inner.remove(old);m.P.root=I.root;m.KD=I;if(m.T)m.T0=m.T;m.T=null;if(!kaySeat.L.some(a=>a[2]===m))kaySeat.L.push([inner,parts,m]);
     for(const s of ['l','r']){const sg=s==='l'?1:-1;
-      B['thigh_'+s].quaternion.setFromAxisAngle(_kX,-88*DEG).multiply(q.setFromAxisAngle(_kZ,-sg*3*DEG));B['calf_'+s].quaternion.setFromAxisAngle(_kX,36*DEG);B['foot_'+s].quaternion.setFromAxisAngle(_kX,(-30+(K.heel?K.heel.foot:0))*DEG);   // 다리를 앞으로 뻗어 발이 차 바닥 아래로 나오지 않게(1.1배에서 신발이 차 밑으로 보였음)
+      B['thigh_'+s].quaternion.setFromAxisAngle(_kX,-88*DEG).multiply(q.setFromAxisAngle(_kZ,-sg*3*DEG));B['calf_'+s].quaternion.setFromAxisAngle(_kX,36*DEG);B['foot_'+s].quaternion.setFromAxisAngle(_kX,(-30+(K.heel?K.heel.foot:0))*DEG);if(K.heel&&K.heel.toe)B['ball_'+s].quaternion.setFromAxisAngle(_kX,-K.heel.toe*DEG);   // 다리를 앞으로 뻗어 발이 차 바닥 아래로 나오지 않게(1.1배에서 신발이 차 밑으로 보였음)
       ['index','middle','ring','pinky'].forEach(f=>{for(const j of ['01','02','03'])B[f+'_'+j+'_'+s].quaternion.setFromAxisAngle(K.fk[s],sg*((KS.one&&s==='l')?18:55)*DEG)})}
     B.spine_01.quaternion.setFromAxisAngle(_kX,-KS.back*DEG);B.spine_03.quaternion.setFromAxisAngle(_kX,KS.back*.35*DEG);B.neck_01.quaternion.setFromAxisAngle(_kX,KS.back*.4*DEG);
   }).catch(()=>{});
@@ -4276,7 +4276,7 @@ function kayWalk(K,dt,sp){
     const a=LA[i]-kx*K.Lc/LL,k=LK[i]+kx,ft=clamp(-(a+k)*.55,-.5,.3);
     B['thigh_'+s].quaternion.setFromAxisAngle(_kX,a).multiply(q.setFromAxisAngle(_kZ,-sg*(6-4*mv+KW.add*wk+KR.add*rm)*DEG)).multiply(q.setFromAxisAngle(_kY,sg*4*DEG));
     B['calf_'+s].quaternion.setFromAxisAngle(_kX,k);
-    B['foot_'+s].quaternion.setFromAxisAngle(_kX,ft).multiply(q.setFromAxisAngle(_kZ,sg*6*DEG*(1-mv))).multiply(q.setFromAxisAngle(_kY,sg*6*DEG));if(K.heel)B['foot_'+s].quaternion.multiply(q.setFromAxisAngle(_kX,K.heel.foot*DEG));   // 하이힐 옷: 발끝 세우기
+    B['foot_'+s].quaternion.setFromAxisAngle(_kX,ft).multiply(q.setFromAxisAngle(_kZ,sg*6*DEG*(1-mv))).multiply(q.setFromAxisAngle(_kY,sg*6*DEG));if(K.heel)B['foot_'+s].quaternion.multiply(q.setFromAxisAngle(_kX,K.heel.foot*DEG));if(K.heel&&K.heel.toe)B['ball_'+s].quaternion.setFromAxisAngle(_kX,-K.heel.toe*DEG);/* toe: 발끝 뼈를 되꺾어 발 앞쪽이 바닥에 평평(펌프스 모양 2026-12-09) */   // 하이힐 옷: 발끝 세우기
     const R=K.arm[s],KA=window.__KA[kayModel.ch==='jack'?'jack':'kay'],S=KA[s],sw=sn*(.34+KR.sw*run)*mv,el=S.e+(10+KR.el*run)*mv+Math.max(0,-sn)*14*mv,tw=S.t+(KR.tw-25)*rm;
     B['upperarm_'+s].quaternion.setFromAxisAngle(_kX,sw+.1*run*mv).multiply(q.setFromAxisAngle(_kY,-sg*S.f*DEG)).multiply(q.setFromAxisAngle(_kZ,sg*S.r*DEG)).multiply(q.setFromAxisAngle(R.U,sg*tw*DEG));
     B['lowerarm_'+s].quaternion.setFromAxisAngle(_kZ,sg*(KA.fz||0)*DEG).multiply(q.setFromAxisAngle(R.E,(el-39)*DEG));B['clavicle_'+s].quaternion.setFromAxisAngle(_kZ,sg*KA.cl*DEG)}
