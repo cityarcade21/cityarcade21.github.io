@@ -9,7 +9,7 @@ chars/jack/jack_game.json 의 suit.mph 에 적는다(왼·오른 따로). 게임
 import json,sys,math,numpy as np
 arg=lambda k,d:float(sys.argv[k]) if len(sys.argv)>k else d
 T0,T1=arg(1,-.4),arg(2,1.5)
-IT,R0,R1,SHR=int(arg(3,6)),arg(4,.7),arg(5,1.4),arg(6,.8)   # 어깨 모서리 둘레(R0 안 전부~R1 밖 0)를 IT번 매끈하게, 몸은 그 안에서 SHR배로 줄여 셔츠 속에 둔다   # 모델 단위(1≈11cm), 관절에서 팔 방향으로 잰 거리
+IT,R0,R1,SHR=int(arg(3,14)),arg(4,.9),arg(5,1.8),arg(6,.8)   # 어깨 모서리 둘레(R0 안 전부~R1 밖 0)를 IT번 매끈하게, 몸은 그 안에서 SHR배로 줄여 셔츠 속에 둔다   # 모델 단위(1≈11cm), 관절에서 팔 방향으로 잰 거리
 CL,RAISE,FWD=-7,-21,-3          # index.html KA.jack 과 같은 값
 FILES=['chars/jack/jack_game.json','tools/characters/makehuman/jack/game/jack_game.json']
 M=json.load(open(FILES[0]));BD={b['name']:b for b in M['bones']};names=[b['name'] for b in M['bones']]
