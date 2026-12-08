@@ -4612,7 +4612,7 @@ $('#view').addEventListener('webglcontextrestored',()=>{if(!DEAD)setTimeout(relo
 /* ---------- 네비게이션: 목적지까지 가는 길(일방통행 지킴), 다음에 꺾을 곳 ---------- */
 const NAV={pts:null,t:0,txt:'',key:''};
 /* 운전자 1인칭 시점(2026-12-05 사용자 선택 A안, docs/mockups/first_person.png): 버튼 #b-view, PC는 V키. 차 안 Kay 눈 자리에서 보고 Kay 머리는 숨긴다(손은 핸들에 보임) */
-const FP_EYE=[.42,1.36,-.6],FP_WT=-.45;let fpOn=false;   // FP_WT: 1인칭 때 핸들을 눈 쪽으로 세운다(손도 따라감)
+const FP_EYE=[.42,1.62,-.6],FP_WT=-.45;let fpOn=false;   // FP_WT: 1인칭 때 핸들을 눈 쪽으로 세운다(손도 따라감)
 function fpv(){try{return localStorage.getItem('cx-fpv')==='1'}catch(e){return false}}
 function toggleView(){const on=!fpv();try{localStorage.setItem('cx-fpv',on?'1':'0')}catch(e){}$('#b-view').classList.toggle('on',on)}
 // 차 안(계기판·바늘 두 개·앞유리 틀·백미러)은 1인칭일 때만 보이는 단순한 상자들. 차가 바뀌면 새 차에 다시 만든다
@@ -4623,17 +4623,18 @@ function fpCockpit(P){if(P.fpc)return P.fpc;const g=new THREE.Group(),dk=new THR
   P.fpn=[];for(const x of [.32,.52]){const c=new THREE.Mesh(new THREE.CircleGeometry(.048,20),face);c.position.set(x,1.075,.255);c.rotation.y=Math.PI;c.rotation.x=.35;g.add(c);
     const r=new THREE.Mesh(new THREE.RingGeometry(.048,.056,20),rim);r.position.copy(c.position);r.rotation.copy(c.rotation);g.add(r);
     const n=new THREE.Mesh(new THREE.PlaneGeometry(.006,.042).translate(0,.019,0),nd);n.position.copy(c.position);n.position.z-=.004;n.rotation.copy(c.rotation);g.add(n);P.fpn.push(n)}
-  B(1.6,.05,.05,dk,0,1.66,.28);for(const x of [-.79,.79]){const a=B(.05,.7,.05,dk,x,1.33,.45);a.rotation.x=-.5}   // 앞유리 위 틀, 양쪽 기둥
-  B(.2,.06,.02,dk,.05,1.6,.3);B(.18,.045,.01,glass,.05,1.6,.29);   // 백미러
+  B(1.6,.05,.05,dk,0,1.92,.28);for(const x of [-.79,.79]){const a=B(.05,0.96,.05,dk,x,1.46,.45);a.rotation.x=-.5}   // 앞유리 위 틀, 양쪽 기둥
+  B(.2,.06,.02,dk,.05,1.86,.3);B(.18,.045,.01,glass,.05,1.86,.29);   // 백미러
   if(P.wheel){const w=new THREE.Mesh(new THREE.TorusGeometry(.19,.02,8,28),new THREE.MeshLambertMaterial({color:0x6a6a7e,emissive:0x24242e}));P.wheel.add(w);P.fpw=w;w.visible=false;   // 손 두 개(10시·2시)도 핸들에 붙여 같이 돈다
     const sk=new THREE.MeshLambertMaterial({color:0xd9a07a,emissive:0x2a1a12});for(const a of [Math.PI*.8,Math.PI*.2]){const h=new THREE.Mesh(new THREE.SphereGeometry(.033,10,8).scale(1,.8,1.5),sk);h.position.set(Math.cos(a)*.19,Math.sin(a)*.19,-.01);h.rotation.z=a;w.add(h)}}   // 1인칭 때 핸들 테두리를 밝게
   P.inner.add(g);g.visible=false;return P.fpc=g}
 function fpSet(on){const P=player.parts;if(on&&P.inner)fpCockpit(P);
   if(P.fpn){const v=Math.abs(player.speed);P.fpn[0].rotation.z=1.9-clamp(.3+v%13/9+inp.throttle*.5,0,3.6);P.fpn[1].rotation.z=1.9-clamp(v/22,0,3.6)}   // 왼쪽 회전수, 오른쪽 속도
   if(on===fpOn&&P===fpCar)return;
-  if(fpCar&&fpCar!==P){if(fpCar.fpc)fpCar.fpc.visible=false;if(fpCar.fpw)fpCar.fpw.visible=false;if(fpCar.wheel)fpCar.wheel.parent.rotation.x=WHEEL_T;fpHide(fpCar,false)}
-  fpOn=on;fpCar=P;if(P.fpc)P.fpc.visible=on;if(P.fpw)P.fpw.visible=on;if(P.wheel)P.wheel.parent.rotation.x=on?FP_WT:WHEEL_T;fpHide(P,on);camera.near=on?.05:.5;camera.updateProjectionMatrix()}
+  if(fpCar&&fpCar!==P){if(fpCar.fpc)fpCar.fpc.visible=false;if(fpCar.fpw)fpCar.fpw.visible=false;if(fpCar.inner)fpGloss(fpCar,false);if(fpCar.wheel){fpCar.wheel.visible=true;fpCar.wheel.parent.rotation.x=WHEEL_T}fpHide(fpCar,false)}
+  fpOn=on;fpCar=P;if(P.inner)fpGloss(P,on);if(P.wheel)P.wheel.visible=!on||camera.aspect>=1;if(P.fpc)P.fpc.visible=on;if(P.fpw)P.fpw.visible=on;if(P.wheel)P.wheel.parent.rotation.x=on?FP_WT:WHEEL_T;fpHide(P,on);camera.near=on?.05:.5;camera.updateProjectionMatrix()}
 let fpCar=null;
+function fpGloss(P,on){let r=P.inner;while(r.parent&&!r.parent.isScene)r=r.parent;r.traverse(o=>{if(!o.isMesh||!o.material)return;if(on){if(o.__fm)return;o.__fm=o.material;const cl=m=>{if(!m.specular&&m.roughness===undefined)return m;const c=m.clone();c.__fp=1;if(Object.prototype.hasOwnProperty.call(m,"onBeforeCompile")){c.onBeforeCompile=m.onBeforeCompile;c.customProgramCacheKey=m.customProgramCacheKey}if(c.specular)c.specular.setRGB(0,0,0);if(c.roughness!==undefined){c.roughness=1;c.metalness=0}return c};o.material=Array.isArray(o.material)?o.material.map(cl):cl(o.material)}else if(o.__fm){for(const m of [].concat(o.material))if(m.__fp)m.dispose();o.material=o.__fm;delete o.__fm}})}   // 1인칭 동안 내 차 재질만 복사해 반사를 끈다(보닛 하얀 번짐). 같은 색 다른 차와 2초마다 도는 낮밤 광택 조정은 원본 재질이라 영향 없음
 function fpHide(P,on){const m=P.models&&P.models[0];if(m&&m.KD){m.KD.K.g2.visible=!on;return}if(!m||!m.T)return;m.T.neck.visible=!on;for(const o of m.T.torso.children)if(o.isMesh)o.visible=!on;m.T.la.sh.visible=m.T.ra.sh.visible=!on}   // 몸통·팔은 숨기고 핸들에 붙인 손만 보인다
 function navOff(){try{return localStorage.getItem('cx-navoff')==='1'}catch(e){return false}}
 function toggleNav(){const off=!navOff();try{localStorage.setItem('cx-navoff',off?'1':'0')}catch(e){}$('#b-nav').classList.toggle('off',off);NAV.t=0;NAV.key='';if(off)NAV.pts=null}
@@ -4935,9 +4936,9 @@ function update(dt){
     if(v){tmp.set(player.x-v.dx*22,v.h,player.z-v.dz*22);camera.position.lerp(tmp,e);
       camLook.lerp(tmp.set(player.x+v.dx*70,2,player.z+v.dz*70),e)}}
   if(fp){const I=player.parts.inner;I.updateWorldMatrix(true,false);   // 1인칭: Kay 눈 자리에서 앞을 본다
-    camera.position.set(FP_EYE[0],FP_EYE[1],FP_EYE[2]);I.localToWorld(camera.position);camPos.copy(camera.position);
+    {const W=player.parts.wheel;if(W)W.visible=camera.aspect>=1}camera.position.set(FP_EYE[0],FP_EYE[1],FP_EYE[2]);I.localToWorld(camera.position);camPos.copy(camera.position);
     if(shake>0){camera.position.y+=rf(-1,1)*shake*.08;shake=Math.max(0,shake-dt*2.5)}
-    camLook.set(FP_EYE[0]-player.steer*1.2,FP_EYE[1]-12*(camera.aspect<1?.2:.12),FP_EYE[2]+12);I.localToWorld(camLook)}   // 세로 화면은 아래를 더 내려다봐 핸들이 화면 버튼 위로 오게
+    camLook.set(FP_EYE[0]-player.steer*1.2,FP_EYE[1]-12*(camera.aspect<1?0.12:.12),FP_EYE[2]+12);I.localToWorld(camLook)}   // 세로 화면은 아래를 더 내려다봐 핸들이 화면 버튼 위로 오게
   camera.lookAt(camLook);
   const fov=(fp?70:62)+sp*(fp?.12:.22)+(inp.boost?8:0);if(Math.abs(camera.fov-fov)>.05){camera.fov+=(fov-camera.fov)*Math.min(1,dt*4);camera.updateProjectionMatrix()}
   if(BIRD.on)birdCam(dt);
