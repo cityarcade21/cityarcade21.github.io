@@ -20,4 +20,5 @@
 
 - `CX.spawnTraffic(TAPI)`: spawnTraffic()에서 버스 다음에 불린다. 도시가 차를 직접 만들어 `TAPI.traffic`에 넣고 true를 돌려주면 기본 차를 만들지 않는다(false면 기본 차). `TAPI={THREE,scene,makeCar,body,placeTraffic,traffic,rf}`. 만든 차는 `body(g,parts)`로 만들고(parts에 inner·wf·wr) `half·k·cruise·v·stop`을 채운 뒤 `placeTraffic(t,true)`. 예: cities/bangkok/extras.js(툭툭·두 색 택시·오토바이 무리)
 - `t.lo`: 교통 차량이 차선 가운데에서 좌우로 비키는 거리(m). trafficLogical에서 laneOff에 더한다. ±0.8m 안쪽(넘으면 옆 차선 차와 겹침)
+- `style.crowd`는 {lon,lat,r} 하나 또는 그 목록(2026-12-08). `style.crowdShare`: 행인을 crowd 쪽 길에 둘 비율(기본 .35)
 - `XAPI.PED`(2026-12-04, 방콕 세션, Dev 세션 승인): 길 행인 InstancedMesh 묶음(torso·head·legL·legR·armL·armR). 도시는 읽기만 한다. CX.init 때는 아직 없으니(초기화 전 접근 오류) tick에서 읽는다. 방콕은 비 올 때 head 자리 위에 우산을 얹는다(머리 높이 1m 아래 = 쓰러진 사람은 뺌). 공원 군중(crowd 공원 walkers)은 여기 없다

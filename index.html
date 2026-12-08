@@ -3530,8 +3530,8 @@ function setupStalls(){
 }
 
 /* ---------- 거리의 사람들: 보도를 걷고, 가끔 무단횡단하고, 차에 치이면 쓰러진다 ---------- */
-const CROWD=STY.crowd?(([x,z])=>({x,z,r:STY.crowd.r||230}))(LL(STY.crowd.lon,STY.crowd.lat)):{x:TSQ.x,z:TSQ.z,r:230};   // 사람이 몰리는 곳: 타임스스퀘어, 또는 style.crowd{lon,lat,r}(서울 강남역)
-const PED_N=STY.peds??90,peds=[],TS_EDGES=EDGES.filter(e=>{const m=edgeAt(e,e.len/2);return Math.hypot(m.x-CROWD.x,m.z-CROWD.z)<CROWD.r});
+const CROWDS=STY.crowd?[].concat(STY.crowd).map(c=>(([x,z])=>({x,z,r:c.r||230}))(LL(c.lon,c.lat))):[{x:TSQ.x,z:TSQ.z,r:230}],CROWD=CROWDS[0];   // 사람이 몰리는 곳: 타임스스퀘어, 또는 style.crowd{lon,lat,r} 또는 그 목록(서울 강남역~신논현역 강남대로)
+const PED_N=STY.peds??90,peds=[],TS_EDGES=EDGES.filter(e=>{const m=edgeAt(e,e.len/2);return CROWDS.some(c=>Math.hypot(m.x-c.x,m.z-c.z)<c.r)});
 // 밤에 사람이 어둠에 묻히지 않게: 옷 색 그대로 은은하게 스스로 밝힌다(밤일수록 세게)
 const PED_GLOW={value:0};const pedMat=new THREE.MeshLambertMaterial({color:0xffffff});
 pedMat.onBeforeCompile=sh=>{sh.uniforms.uGlow=PED_GLOW;sh.fragmentShader='uniform float uGlow;\n'+sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += diffuseColor.rgb * uGlow;')};
@@ -3543,7 +3543,7 @@ const CLOTH=[0xd8d2c8,0x2a2a32,0xb02a3a,0x24418f,0x1f6b4a,0xd08a1f,0x7a2a8a,0xe8
 for(const e of EDGES){const m=n=>{let w=0;for(const o of NODES[n].e)if(o!==e)w=Math.max(w,o.hw);return w?w+1.6:0};e.pa=Math.min(e.len*.45,m(e.a));e.pb=Math.min(e.len*.45,m(e.b))}
 function pedOffset(e,side){for(const extra of [2.4,1.6,3.2,1.1]){const o=side*(e.hw+extra),p=edgeAt(e,e.len/2);if(!inBuilding(p.x-p.dz*o,p.z+p.dx*o,.35))return o}return side*(e.hw+1.1)}
 function placePed(q,near){
-  for(let k=0;k<40;k++){const e=TS_EDGES.length&&(STY.crowdOnly||Math.random()<.35)?pick(TS_EDGES,Math.random):randEdge(),   // style.crowdOnly: 사람은 crowd 둘레 길에만(엘 찰텐 마을)
+  for(let k=0;k<40;k++){const e=TS_EDGES.length&&(STY.crowdOnly||Math.random()<(STY.crowdShare??.35))?pick(TS_EDGES,Math.random):randEdge(),   // style.crowdOnly: 사람은 crowd 둘레 길에만(엘 찰텐 마을), style.crowdShare: crowd 쪽 비율(기본 .35)
 s=e.pa+Math.random()*Math.max(0,e.len-e.pa-e.pb),side=Math.random()<.5?-1:1,o=pedOffset(e,side),p=edgeAt(e,s),x=p.x-p.dz*o,z=p.z+p.dx*o,d=Math.hypot(x-act.x,z-act.z);
     if((near?d<95:(d>40&&d<105))&&!inBuilding(x,z,.3)||k===39){Object.assign(q,{e,s,dir:Math.random()<.5?-1:1,off:o,toff:o,x,z,state:'walk',t:0,fall:0,vx:0,vz:0});return}}
 }
