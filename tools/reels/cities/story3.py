@@ -85,4 +85,5 @@ VARIANTS={
    dict(dir='s5d',frames=range(0,90),draw=S5d,pv=[2.0]),
    dict(dir='s5d',frames=[89]*75,draw=endc('WHERE WOULD YOU GO?'),cut=True,pv=[2.0])]},
 }
+WHOOSH=False   # 장면 넘김 소리 없음(2026-12-08 사용자 결정)
 AMBIENT=dict(color='brown',lowpass=900,highpass=80,vol=0.3)

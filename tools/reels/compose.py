@@ -105,7 +105,7 @@ base=1+(1 if AMB else 0)
 for v,_ in vox:args+=['-i',(v if '/' in v else os.path.join(VOX,v))+'.mp3']   # 키에 /가 있으면 저장소 기준 경로(예: tools/reels/vox/ko_gangnam)
 # 장면 넘김 휙: 짧은 흰 잡음을 높은 음으로
 for k,s in enumerate(st[1:]):
-  if not BL[k+1]:continue
+  if not BL[k+1] or not V.get('WHOOSH',getattr(C,'WHOOSH',True)):continue   # WHOOSH=False면 넘김 소리 없음
   d=int((s-0.1)*1000)
   fc.append(f"anoisesrc=color=white:amplitude=0.5:sample_rate=44100:d=0.35:seed={11+k},highpass=f=1500,lowpass=f=6000,afade=t=in:d=0.12,afade=t=out:st=0.15:d=0.2,volume=0.5,adelay={d}|{d}[w{k}]");mix.append(f'[w{k}]')
 for k,(v,tt) in enumerate(vox):
