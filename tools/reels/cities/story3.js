@@ -3,13 +3,13 @@
 const K='char=kay&',J='char=jack&',D='date=2026-12-08&',S=+(process.env.SEC||0);
 const stay={drive:{v:0,until:0,stop:1}},walk={...stay,events:[{i:4,down:'KeyF'},{i:6,up:'KeyF'},{i:14,down:'KeyW'}]},halt=(n)=>({...stay,events:[...walk.events,{i:n,up:'KeyW'}]});   // halt: n프레임에 멈춰 섬
 const at=(c,r,a)=>({place:{ring:[c[0],c[1],r,a]}});
-const ARC=[2.29502,48.87378],EIF=[2.29452,48.85826],NEE=[127.10266,37.51255],HAM=[13.1326,67.9461],REI=[13.0888,67.9325],VIK=[-19.00282,63.42051],TAL=[85.30792,27.70495];
+const TSQ=[-73.98647,40.75638],ARC=[2.29502,48.87378],EIF=[2.29452,48.85826],NEE=[127.10266,37.51255],HAM=[13.1326,67.9461],REI=[13.0888,67.9325],VIK=[-19.00282,63.42051],TAL=[85.30792,27.70495];
 const sc=(name,city,q,o,sec)=>Object.assign({name,city,q,sec:S||sec,warm:150},o);
 module.exports={scenes:[
-// 1. 같은 시간 다른 하늘(파리 09:24 = 서울 17:24)
-sc('s1a','paris',J+D+'hour=9.4&wx=clear',{...at(ARC,45,-75),...stay,cam:{me:1,k:[14,1.4],dy:[90,1],ly:[0,5]}},4),     // 하늘에서 잭의 차로 내려옴
+// 1. 같은 시간 다른 하늘(뉴욕 03:24 = 서울 17:24, 2026-12-08 사용자 요청으로 파리에서 바꿈)
+sc('s1a','manhattan',J+D+'hour=3.4&wx=clear',{...at(TSQ,60,-100),...stay,cam:{me:1,k:[14,1.4],dy:[90,1],ly:[0,5]}},4),     // 하늘에서 잭의 차로 내려옴
 sc('s1b','jamsil',K+D+'hour=17.4&wx=clear',{...at(NEE,320,45),...halt(26),cam:{k:[1.15,2.6],dy:[-0.5,1.5],ly:[5,13],fov:75}},4),   // 케이가 내려 서서 타워 뒤 노을을 봄(뒷모습), 카메라는 뒤로 빠짐
-sc('s1c','paris',J+D+'hour=9.4&wx=clear',{...at(ARC,90,-75),...halt(50),cam:{k:[1.15,1.3],dy:-0.6,ly:6.5,fov:78}},3.4),                  // 잭이 내려서 하늘을 봄
+sc('s1c','manhattan',J+D+'hour=3.4&wx=clear',{...at(TSQ,60,-100),...halt(50),cam:{k:[1.15,1.3],dy:-0.6,ly:6.5,fov:78}},3.4),                  // 잭이 내려서 하늘을 봄
 sc('s1d','jamsil',K+D+'hour=17.4&wx=clear',{...at(NEE,320,45),...halt(50),cam:{k:[1.15,1.3],dy:-0.6,ly:6.5,fov:78}},3.4),               // 케이가 내려서 하늘을 봄
 sc('s1e','jamsil',K+D+'hour=17.45&wx=clear',{...at(NEE,150,-100),...stay,cam:{rlon:NEE[0],rlat:NEE[1],ra:[35,60],rR:[320,1100],rH:[20,380],rY:[200,120],fov:55}},5), // 서울 하늘로 크게 빠짐
 // 2. 케이, 오로라를 기다리다(로포텐 12월)

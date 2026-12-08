@@ -38,10 +38,10 @@ def note(L,t,lines):
 def endc(tag_):
   return lambda L,t,i:end_card(L,t,tagline=tag_)
 HOLD=lambda n,last:list(range(0,n))+[last]*36   # 1.2초 멈춤(사진 되는 시간)
-def S1a(L,t,i):tag(L,t-0.3,'PARIS  09:24');bubble(L,t-1.5,'Morning! Just got to Paris.',who='JACK')
-def S1b(L,t,i):tag(L,t-0.3,'SEOUL  17:24');bubble(L,t-1.1,"Morning?? It's sunset here.",right=True,who='KAY')
+def S1a(L,t,i):tag(L,t-0.3,'NEW YORK  03:24');bubble(L,t-1.5,"Can't sleep. It's 3 AM here.",who='JACK')
+def S1b(L,t,i):tag(L,t-0.3,'SEOUL  17:24');bubble(L,t-1.1,"3 AM?? I'm watching the sunset.",right=True,who='KAY')
 def S1c(L,t,i):
-  tag(L,t-0.1,'09:24 PARIS',y=80);tag(L,t-0.1,'17:24 SEOUL',y=1000)
+  tag(L,t-0.1,'03:24 NEW YORK',y=80);tag(L,t-0.1,'17:24 SEOUL',y=1000)
   if t>1.4:punch(L,540,1130,'SAME MOMENT.',F(BUN,96),(255,204,0),t-1.4,start=9)
 def S1e(L,t,i):
   if t<1.6:punch(L,540,1130,'REAL TIME. REAL SKY.',F(BUN,74),WHITE,t,start=9)
@@ -56,7 +56,7 @@ def S1x(L,t,i):punch(L,540,1130,'REAL TIME. REAL SKY.',F(BUN,74),WHITE,t,start=9
 VARIANTS={
  # 1+2 이어 붙인 30초(2026-12-08 사용자 요청): 1의 끝 화면 빼고, 옆 밀기로 2로 넘어감. 배경 음악 tools/reels/music/story12.mp3
  's12':{'OUT':'docs/reels/story3/s12_sky_aurora.mp4','AMBIENT':dict(color='brown',lowpass=900,highpass=80,vol=0.16),'SCENES':[
-   dict(dir='s1a',frames=range(0,120),draw=S1a,vox=[('tools/reels/music/story12',0),('tools/reels/vox/sfx_msg',1.5)],pv=[2.6]),
+   dict(dir='s1a',frames=range(0,120),draw=S1a,vox=[('tools/reels/music/'+__import__('os').environ.get('MUSIC','story12'),0),('tools/reels/vox/sfx_msg',1.5)],pv=[2.6]),
    dict(dir='s1b',frames=range(12,120),draw=S1b,vox=('tools/reels/vox/sfx_msg',1.1),pv=[2.6]),
    dict(dir='s1cd',frames=range(0,102),draw=S1c,pv=[2.6]),
    dict(dir='s1cd',frames=[101]*48,draw=S1x,cut=True,pv=[0.9]),

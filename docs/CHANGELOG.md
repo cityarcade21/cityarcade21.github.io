@@ -625,3 +625,4 @@
 - 릴스5: 시나리오 1 같은 하늘 새 원칙(차·줌인 s1a 1개, s1b 케이 내려 서서 뒷모습+뒤로 빠짐, s1c·s1d 하늘 보이게, 말풍선 알림음)으로 다시 찍어 영상 docs/reels/story3/s1_same_sky.mp4(14.1초, 소리 있음)
 - 릴스5: 시나리오 2 오로라 새 원칙(차·줌인 s2a 1개, s2b 내려 서서 바라봄, s2c 줌인 대신 천천히 돌기, 노르웨이어 목소리 no_derer 추가)으로 영상 docs/reels/story3/s2_aurora.mp4(18초, 소리 있음)
 - 릴스5: 시나리오 1+2 이어 붙인 30초 docs/reels/story3/s12_sky_aurora.mp4(직접 합성한 배경 음악 tools/reels/music/story12.py, 알림음·노르웨이어 목소리), compose.py 판마다 AMBIENT 따로 줄 수 있게
+- 릴스5: 시나리오 1을 파리→뉴욕(타임스스퀘어 03:24 = 서울 17:24)으로 바꿈, 1+2 30초에 음악 후보 3개(tools/reels/music/story12_3.py: 로파이·신스 팝·시네마틱) → docs/reels/story3/s12_m1_lofi·m2_synth·m3_cine.mp4
