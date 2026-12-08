@@ -289,7 +289,10 @@ const B=()=>({p:[],n:[],u:[]});
    - 걷는 높이는 CX.groundY(x,z): 구덩이 안은 -DROP, 계단 위는 비탈, 섬과 바깥은 0. 엔진이 0.45m 넘는 높이 차를 벽처럼 막으므로 계단으로만 오르내린다(차는 원래 차도 밖으로 못 나온다)
    - 계단은 OSM 계단(map.js walk 종류 1) 가까운 물가에, 옹벽에 붙여 벽과 나란히 내려간다(단 높이 0.2m → 3m면 15단). 위쪽에는 평평한 참(1.4m)이 있어 그리로 드나든다
    lakeDrop이 0이면 예전처럼 평평하다 */
-const DROP=Math.max(0,+((window.CITY||{}).style||{}).lakeDrop||0),WDROP=.35,RISE=.2,RUN=.3,LAND=1.4,SWID=1.5,STW=[12,10,8],SD=5.4,SK=6,SCW=1.6;
+const DROP=Math.max(0,+((window.CITY||{}).style||{}).lakeDrop||0),WDROP=.35,RISE=.2,RUN=.3,LAND=1.4,SWID=1.5,STW=[12,10,8],SD=5.4,SK=6,SCW=1.6,PN=10,PW=[14,12,10,8],PR=[9,7,5];
+/* 모서리 계단광장(2026-12-08 사용자 선택, 시안 docs/mockups/jamsil_corner_plaza.html 위치 1·모양 3): 호수 바깥 끝 모서리 4곳(서호 서쪽 끝 2, 동호 동쪽 끝 2)에
+   위쪽 땅에서 산책로로 걸어 내려가는 넓은 계단(PN단, 단 높이 DROP/PN) + 산책로에서 물 위로 나간 반원 나무 데크(반지름 PR 중 물에 들어가는 만큼, 난간 둘레) */
+const CORNERS=[[300,-385],[328,-272],[-484,112],[-462,258]];
 if(DROP&&window.CITY&&window.CITY.style)window.CITY.style.waterY=-(DROP+WDROP);
 const inR=(p,r)=>{let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if((a[1]>p[1])!=(b[1]>p[1])&&p[0]<a[0]+(p[1]-a[1])*(b[0]-a[0])/(b[1]-a[1]))c=!c}return c};
 let SHORE=null;
@@ -333,12 +336,13 @@ const shore=X=>{if(SHORE)return SHORE;const MAP=window.CITY_MAP||{},WS=MAP.water
      구덩이 고리에 그 사각형만큼 홈을 낸다(옹벽·위 난간·땅 구멍이 저절로 따라감). 뒤쪽 가장자리(위쪽 땅에서 들어오는 곳)는 난간을 비운다(e[3]=1) */
   const stairs=[];
   if(DROP){const allL=[].concat(...rings.map(r=>r.loops)),inAny=(x,z)=>allL.some(L=>inR([x,z],L));
+    const near=(mx,mz,bd)=>{let best=null;for(const r of rings)for(let i=0;i<r.NS;i++){const a=r.pts[i],d=Math.hypot(a.x-mx,a.z-mz);if(d<bd&&a.we>=1.5){bd=d;best=[r,i]}}return best};
+    const cand=[];for(const c of CORNERS){const b=near(c[0],c[1],45);if(b)cand.push([b[0],b[1],1])}   // 모서리 광장이 먼저 자리를 잡는다
     for(const w of MAP.walk||[]){if(w[0]!==1)continue;const q0=[];for(let i=1;i<w.length;i+=2)q0.push([w[i]/10,w[i+1]/10]);if(q0.length<2)continue;
-      const mx=(q0[0][0]+q0[q0.length-1][0])/2,mz=(q0[0][1]+q0[q0.length-1][1])/2;let best=null,bd=30;
-      for(const r of rings)for(let i=0;i<r.NS;i++){const a=r.pts[i],d=Math.hypot(a.x-mx,a.z-mz);if(d<bd&&a.we>=1.5){bd=d;best=[r,i]}}
-      if(!best)continue;const [r,i]=best,q=r.pts[i],bx=q.x+q.nx*q.we,bz=q.z+q.nz*q.we,tx=q.tx,tz=q.tz,nx=q.nx,nz=q.nz;
+      const b=near((q0[0][0]+q0[q0.length-1][0])/2,(q0[0][1]+q0[q0.length-1][1])/2,30);if(b)cand.push([b[0],b[1],0])}
+    for(const [r,i,plaza] of cand){const q=r.pts[i],bx=q.x+q.nx*q.we,bz=q.z+q.nz*q.we,tx=q.tx,tz=q.tz,nx=q.nx,nz=q.nz;
       if(inDeck(bx,bz,SD+6)||stairs.some(t=>Math.hypot(t.x-bx,t.z-bz)<t.W/2+20))continue;
-      let W=0;for(const ww of STW){let ok=true;for(let a=-ww/2-1;a<=ww/2+1&&ok;a+=1)for(let d=.6;d<=SD+1;d+=.5){const x=bx+tx*a+nx*d,z=bz+tz*a+nz*d;if(X.inBuilding(x,z,.3)||X.roadD(x,z)>-1.5||wet([x,z])||inAny(x,z)||inDeck(x,z,2)){ok=false;break}}if(ok){W=ww;break}}
+      let W=0;for(const ww of plaza?PW:STW){let ok=true;for(let a=-ww/2-1;a<=ww/2+1&&ok;a+=1)for(let d=.6;d<=SD+1;d+=.5){const x=bx+tx*a+nx*d,z=bz+tz*a+nz*d;if(X.inBuilding(x,z,.3)||X.roadD(x,z)>-1.5||wet([x,z])||inAny(x,z)||inDeck(x,z,2)){ok=false;break}}if(ok){W=ww;break}}
       if(!W)continue;
       // 고리 홈: 이 물가 쪽 고리에서 |a|≤W/2, |d|<3 인 연속 구간을 찾아 뒤쪽 사각형으로 바꾼다
       const loc=e=>[(e[0]-bx)*tx+(e[1]-bz)*tz,(e[0]-bx)*nx+(e[1]-bz)*nz],at=(a,d)=>[bx+tx*a+nx*d,bz+tz*a+nz*d];let done=null;
@@ -352,13 +356,18 @@ const shore=X=>{if(SHORE)return SHORE;const MAP=window.CITY_MAP||{},WS=MAP.water
         const NL=[[A[0],A[1],A[2],0,[tx*sA,tz*sA]],[c1[0],c1[1],A[2],1,[(tx*sA+nx)/1.414,(tz*sA+nz)/1.414]],[c2[0],c2[1],Z[2],0,[(tx*sZ+nx)/1.414,(tz*sZ+nz)/1.414]],[Z[0],Z[1],Z[2],0,[tx*sZ,tz*sZ]]];   // [x,z,물가점 번호, 난간 비움, 위쪽 길 바깥 방향]
         for(let k=kE+1;k<kS+n;k++)NL.push(L[((k%n)+n)%n]);L.length=0;L.push(...NL);done=[Math.min(aA,aZ),Math.max(aA,aZ)];break}
       if(!done)continue;
-      stairs.push({x:bx,z:bz,tx,tz,nx,nz,W,a0:done[0],a1:done[1],ac:(done[0]+done[1])/2,ring:r,i})}}
+      const t={x:bx,z:bz,tx,tz,nx,nz,W,a0:done[0],a1:done[1],ac:(done[0]+done[1])/2,ring:r,i,plaza};
+      if(plaza){const cx=q.x+tx*t.ac,cz=q.z+tz*t.ac;   // 데크: 물가 점에서 물 쪽(-n)으로 반원. 반원 전체가 물 위인 가장 큰 반지름
+        for(const R of PR){let ok=true;for(let k=0;k<=12&&ok;k++){const th=Math.PI*k/12,ca=Math.cos(th),sa=Math.sin(th);for(const f of [.4,.75,1]){const x=cx+(tx*ca-nx*sa)*R*f,z=cz+(tz*ca-nz*sa)*R*f;if(sa>.35&&f*R>1.2&&!wet([x,z])){ok=false;break}}}
+          if(ok){t.deck={x:cx,z:cz,R};break}}}
+      stairs.push(t)}}
   let bb=[1e9,1e9,-1e9,-1e9];const LOOPS=[].concat(...rings.map(r=>r.loops));for(const L of LOOPS)for(const e of L){bb[0]=Math.min(bb[0],e[0]);bb[1]=Math.min(bb[1],e[1]);bb[2]=Math.max(bb[2],e[0]);bb[3]=Math.max(bb[3],e[1])}
   return SHORE={OUT,HOLES,wet,free,rings,stairs,bb,LOOPS,deck,inDeck}};
 if(DROP){
   CX.groundHoles=X=>shore(X).LOOPS.map(L=>L.map(e=>[e[0],e[1]]));
   // 스탠드 위 높이: 가운데 걷는 단은 산책로(-DROP)에서 위쪽 땅(0)까지 비탈, 양옆 앉는 단은 단마다 DROP/SK씩(0.5m라 걸어서는 못 오름). 스탠드 밖이면 null
   const stairY=(t,x,z)=>{const dx=x-t.x,dz=z-t.z,a=dx*t.tx+dz*t.tz,d=dx*t.nx+dz*t.nz;if(a<t.a0-.3||a>t.a1+.3||d<0||d>SD+.05)return null;
+    if(t.plaza)return -DROP+DROP/PN*Math.min(PN,Math.floor(d/(SD/PN))+1);   // 광장 계단: 폭 전체를 걸어서 오르내림
     if(Math.abs(a-t.ac)<=SCW/2+.15)return -DROP+DROP*Math.min(1,d/SD);
     return -DROP+DROP/SK*Math.min(SK,Math.floor(d/(SD/SK))+1)};
   CX.groundY=(x,z)=>{const S=SHORE;if(!S||x<S.bb[0]||x>S.bb[2]||z<S.bb[1]||z>S.bb[3])return 0;
@@ -383,8 +392,8 @@ const lake=X=>{const THREE=X.THREE,MAP=window.CITY_MAP||{},WS=MAP.water||[];if(!
     tri(ST,o(a,0,Y0+.05),o(b,0,Y0+.05),o(b,.7,Y0+.05));tri(ST,o(a,0,Y0+.05),o(b,.7,Y0+.05),o(a,.7,Y0+.05));   // 돌 테두리
     tri(BR,o(a,.7,Y0+.04),o(b,.7,Y0+.04),o(b,b.w,Y0+.04));tri(BR,o(a,.7,Y0+.04),o(b,b.w,Y0+.04),o(a,a.w,Y0+.04));   // 벽돌 길
     if(DROP)vquad(WALL,[a.x,a.z],[b.x,b.z],Y0+.05,Y0-WDROP-.3);                                       // 물가 돌 턱(산책로에서 물까지)
-    const [rx,,rz]=o(a,.35,0),[sx,,sz]=o(b,.35,0);rail(rx,rz,sx,sz,Y0);   // 물가 난간
-    if(i%2===0)put(postG,POST,rx,Y0+.5,rz);
+    const [rx,,rz]=o(a,.35,0),[sx,,sz]=o(b,.35,0);const gap=SH.stairs.some(t=>t.deck&&Math.min(Math.hypot(rx-t.deck.x,rz-t.deck.z),Math.hypot(sx-t.deck.x,sz-t.deck.z))<t.deck.R+.3);if(!gap)rail(rx,rz,sx,sz,Y0);   // 물가 난간(광장 데크로 드나드는 곳은 비움)
+    if(i%2===0&&!gap)put(postG,POST,rx,Y0+.5,rz);
     if(i%7===0&&a.w>=5&&!used.has(i)&&!under){const [tx,,tz]=o(a,Math.min(a.w-1.5,4.2),0);put(trunkG,TRUNK,tx,Y0+1.3,tz);put(crownG,CROWN,tx,Y0+3.6,tz,i);CX.solids.push([+tx.toFixed(2),+tz.toFixed(2),.3])}
     if(i%15===3&&a.w>=3&&!used.has(i)&&!under){const [lx,,lz]=o(a,a.w-.6,0);put(poleG,LAMP,lx,Y0+2.1,lz);put(bulbG,BULB,lx,Y0+4.3,lz);CX.solids.push([+lx.toFixed(2),+lz.toFixed(2),.15])}
     // 벤치(2026-12-07 사용자 선택: 40m마다, 굴다리 밑은 빼고): 물을 보고 앉는다. 등받이는 땅 쪽
@@ -395,8 +404,14 @@ const lake=X=>{const THREE=X.THREE,MAP=window.CITY_MAP||{},WS=MAP.water||[];if(!
       if(!a[3]&&!SH.inDeck((a[0]+b[0])/2,(a[1]+b[1])/2,1)){rail(a[0],a[1],b[0],b[1],0);if(k%2===0)put(postG,POST,a[0],.5,a[1])}}}
   NW+=pts.filter(q=>q.w>=1.5).length;window.__lakeN=(window.__lakeN||0)+NS}
   // 스탠드: 양옆 앉는 단(단마다 상자 하나, 아래는 산책로 높이까지) + 가운데 걷는 작은 단 12개. 재질은 아래에서(나무 무늬)
-  const STAND=[];
+  const STAND=[],PLZP=[];
   for(const t of SH.stairs){const ry=Math.atan2(t.nx,t.nz),RB=SD/SK,box=(a,d,w,dep,y0,y1)=>{const x=t.x+t.tx*a+t.nx*d,z=t.z+t.tz*a+t.nz*d;put(new THREE.BoxGeometry(w,y1-y0,dep),STAND,x,(y0+y1)/2,z,ry)};
+    if(t.plaza){for(let k=1;k<=PN;k++)box(t.ac,(k-.5)*SD/PN,t.a1-t.a0,SD/PN+.01,-DROP,-DROP+DROP/PN*k);
+      const D=t.deck;if(D){put(new THREE.CylinderGeometry(D.R,D.R,.3,28,1,false,Math.PI/2,Math.PI),STAND,D.x,Y0-.08,D.z,ry);   // 반원 데크(윗면 산책로보다 7cm 위)
+        const P=(f,th)=>{const ca=Math.cos(th),sa=Math.sin(th);return [D.x+(t.tx*ca-t.nx*sa)*D.R*f,D.z+(t.tz*ca-t.nz*sa)*D.R*f]};
+        for(let k=0;k<16;k++){const a=P(.97,Math.PI*k/16),b=P(.97,Math.PI*(k+1)/16);rail(a[0],a[1],b[0],b[1],Y0+.07);put(postG,POST,a[0],Y0+.57,a[1])}
+        for(const [f,th] of [[.6,.5],[.6,1.57],[.6,2.64],[.95,.2],[.95,1.57],[.95,2.94]]){const c=P(f,th);put(new THREE.CylinderGeometry(.16,.16,WDROP+.4,6),PLZP,c[0],Y0-.23-(WDROP+.4)/2,c[1])}}   // 물속 기둥
+      continue}
     const sw=(t.a1-t.a0-SCW)/2;
     for(let k=1;k<=SK;k++)for(const sd of [-1,1]){const ac=sd<0?t.a0+sw/2:t.a1-sw/2;box(ac,(k-.5)*RB,sw,RB+.01,-DROP,-DROP+DROP/SK*k)}
     const NC=12;for(let j=1;j<=NC;j++)box(t.ac,(j-.5)*SD/NC,SCW,SD/NC+.01,-DROP,-DROP+DROP/NC*j)}
@@ -499,9 +514,9 @@ const lake=X=>{const THREE=X.THREE,MAP=window.CITY_MAP||{},WS=MAP.water||[];if(!
     add(BOT,L(0x8d8a93,0x3c3a40,{side:THREE.DoubleSide}));add(FAS,L(0x9a97a0,0x3a383e,{side:THREE.DoubleSide}));
     if(PIL.length)X.scene.add(new THREE.Mesh(merge(THREE,PIL),L(0x9b98a1,0x141316)));if(CL.length)X.scene.add(new THREE.Mesh(merge(THREE,CL),new THREE.MeshBasicMaterial({color:0xfff6c8})));
     window.__deck={T0:+T0.toFixed(1),T1:+T1.toFixed(1),len:+(T1-T0).toFixed(1),water:[w0,w1],pillars:DPIL.length,lights:CL.length}}
-  for(const [list,m] of [[RAIL,L(0x2e3238,0x08090a)],[POST,L(0x2e3238,0x08090a)],[TRUNK,L(0x5a3b2e,0x0c0806)],[CROWN,L(0xf4b6c8,0x3a2030,{flatShading:true})],[LAMP,L(0x2a2a30,0x060608)],[BULB,new THREE.MeshBasicMaterial({color:0xffe7a0})],[STEP,L(0xcfc8bc,0x181614)],[BRAIL,L(0xb4ada2,0x141210)],[WOOD,L(0x8a7868,0x120c08,{map:woodT})],[WRAIL,L(0xf4f4f2,0x202020)],[STAND,L(0xa89a88,0x0a0806,{map:woodT})],[BENCH,L(0x7a5132,0x140c06)]])
+  for(const [list,m] of [[RAIL,L(0x2e3238,0x08090a)],[POST,L(0x2e3238,0x08090a)],[TRUNK,L(0x5a3b2e,0x0c0806)],[CROWN,L(0xf4b6c8,0x3a2030,{flatShading:true})],[LAMP,L(0x2a2a30,0x060608)],[BULB,new THREE.MeshBasicMaterial({color:0xffe7a0})],[STEP,L(0xcfc8bc,0x181614)],[BRAIL,L(0xb4ada2,0x141210)],[WOOD,L(0x8a7868,0x120c08,{map:woodT})],[WRAIL,L(0xf4f4f2,0x202020)],[STAND,L(0xa89a88,0x0a0806,{map:woodT})],[PLZP,L(0x6f6a64,0x0c0b0a)],[BENCH,L(0x7a5132,0x140c06)]])
     if(list.length)X.scene.add(new THREE.Mesh(merge(THREE,list),m));
-  window.__lake={samples:window.__lakeN,walk:NW,benches:NB,trees:TRUNK.length,lamps:LAMP.length,steps:DROP?SH.stairs.length:STEP.length/4,bridge:BRAIL.length,drop:DROP,stairs:SH.stairs.map(t=>[+t.x.toFixed(1),+t.z.toFixed(1),t.W,+(t.a1-t.a0).toFixed(1),+t.nx.toFixed(2),+t.nz.toFixed(2)])}};
+  window.__lake={samples:window.__lakeN,walk:NW,benches:NB,trees:TRUNK.length,lamps:LAMP.length,steps:DROP?SH.stairs.length:STEP.length/4,bridge:BRAIL.length,drop:DROP,plazas:SH.stairs.filter(t=>t.plaza).map(t=>[+t.x.toFixed(1),+t.z.toFixed(1),t.W,t.deck?t.deck.R:0]),stairs:SH.stairs.filter(t=>!t.plaza).map(t=>[+t.x.toFixed(1),+t.z.toFixed(1),t.W,+(t.a1-t.a0).toFixed(1),+t.nx.toFixed(2),+t.nz.toFixed(2)])}};
 // 캐슬아일랜드: 섬 가운데 크림색 성(빨간 뾰족 지붕) + 섬 동쪽 끝 대관람차. 모양은 지어낸 것
 const castle=(X,isl,inR)=>{const THREE=X.THREE,cx=isl.reduce((a,q)=>a+q[0],0)/isl.length,cz=isl.reduce((a,q)=>a+q[1],0)/isl.length,G=new THREE.Group();
   const wall=new THREE.MeshLambertMaterial({color:0xf1ebe0,emissive:0x2a2620}),roof=new THREE.MeshLambertMaterial({color:0xc8443a,emissive:0x2a0a08}),win=new THREE.MeshLambertMaterial({color:0x4a5a7a,emissive:0x101828});
@@ -533,6 +548,7 @@ const GY0=CX.groundY||(()=>0);
 const onDeck=(x,z,y)=>SHORE&&SHORE.inDeck(x,z)&&(y===undefined||y>-1.5);
 CX.groundY=(x,z)=>{const w=window.__walker;if(onDeck(x,z,w?w.y:undefined))return 0;const h=BRIDGES.length?onBridge(x,z,w?w.y:undefined):null;return h!==null?h:GY0(x,z)};
 CX.walkBlock=(x,z,y)=>{if(onDeck(x,z,y))return false;if(SHORE&&SHORE.inDeck(x,z)&&DPIL.some(p=>Math.abs(p[0]-x)<.75&&Math.abs(p[1]-z)<.75))return true;return BRIDGES.length&&onBridge(x,z,y)!==null?false:undefined};
+{const wb0=CX.walkBlock;CX.walkBlock=(x,z,y)=>{if(SHORE&&(y===undefined||y<-1.5))for(const t of SHORE.stairs){const D=t.deck;if(!D)continue;const dx=x-D.x,dz=z-D.z;if(dx*dx+dz*dz<(D.R-.45)**2&&dx*t.nx+dz*t.nz<.5)return false}return wb0(x,z,y)}}   // 광장 데크 위는 물 위라도 걷는다(난간 안쪽까지)
 CX.camTop=(x,z,y)=>SHORE&&SHORE.inDeck(x,z,.6)&&y<-1.5?-.8:null;   // 굴다리 밑을 걸을 때 카메라가 상판(아랫면 -0.45)을 뚫지 않게   // 다리 위는 물 위라도 걷는다
 
 /* 호숫가 사람(2026-12-07 사용자 요청 "호수 산책로에 사람이 없다, 위쪽 길에도 사람 많게"): 엔진 행인은 차도 옆 보도만 걷는다.
@@ -541,7 +557,7 @@ CX.camTop=(x,z,y)=>SHORE&&SHORE.inDeck(x,z,.6)&&y<-1.5?-.8:null;   // 굴다리 
 let LAKEX=null;window.__jsh=()=>({S:SHORE,X:LAKEX});   // 시험용(계단 자리 재기)
 const LBENCH=[],LP={tried:0,ms:null,list:[]};
 const lakePeopleInit=()=>{const X=LAKEX,S=SHORE;if(!X||!S||!X.PED||!X.PED.torso)return false;const THREE=X.THREE,PED=X.PED,PARTS=['torso','head','legL','legR','armL','armR'];
-  const LOWN=180,UPN=110,SITN=Math.min(30,Math.ceil(LBENCH.length*.45)),STN=S.stairs.length*3,N=LOWN+UPN+SITN+STN;let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647,pk=a=>a[Math.floor(rnd()*a.length)];
+  const LOWN=180,UPN=110,SITN=Math.min(30,Math.ceil(LBENCH.length*.45)),STN=S.stairs.length*6,N=LOWN+UPN+SITN+STN;let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647,pk=a=>a[Math.floor(rnd()*a.length)];
   const ms={};for(const k of PARTS){const m=new THREE.InstancedMesh(PED[k].geometry,PED[k].material,N);m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.frustumCulled=false;X.scene.add(m);ms[k]=m}
   const CL=[0xe8e4dc,0x2b3a55,0xc8443a,0x4c7a45,0xf2c14e,0x6a4c93,0x1f1f24,0xf4b6c8,0x7fb3d5,0xd98c5f],PA=[0x23262c,0x2b3a55,0x5a5048,0xc9c2b2,0x3d4f6b],SKN=[0xf1d3b5,0xe0b896,0xc89a74,0xf6dcc4];
   // 길: 점마다 가로 범위(lo~hi, 물가 또는 옹벽에서 바깥으로 m). 범위가 없으면 그 점에서 돌아선다
@@ -555,10 +571,13 @@ const lakePeopleInit=()=>{const X=LAKEX,S=SHORE;if(!X||!S||!X.PED||!X.PED.torso)
   place(lowP,LOWN);if(upP.length)place(upP,UPN);
   for(let k=0;k<SITN;k++){const b=LBENCH[Math.floor(k/SITN*LBENCH.length)];if(!b)break;const ox=(rnd()-.5)*.8;add({sit:1,x:b[0]+Math.cos(b[2])*ox,z:b[1]-Math.sin(b[2])*ox,h:b[2],y:-DROP})}
   // 스탠드 단에 앉은 사람(곳마다 1~3명, 가운데 걷는 단은 비움): 호수를 보고, 다리는 아래 단 쪽으로
-  for(const t of S.stairs){const n=1+Math.floor(rnd()*3),RB=SD/SK,sw=(t.a1-t.a0-SCW)/2;for(let m=0;m<n;m++){const k=1+Math.floor(rnd()*SK),side=rnd()<.5?-1:1,a=side<0?t.a0+.4+rnd()*(sw-.8):t.a1-.4-rnd()*(sw-.8),d=(k-1)*RB+.3;
+  for(const t of S.stairs.filter(t=>t.plaza)){const D=t.deck,face=Math.atan2(-t.nx,-t.nz);
+    if(D)for(let m=0;m<4;m++){const th=.3+rnd()*2.5,f=.55+rnd()*.3,ca=Math.cos(th),sa=Math.sin(th);add({stand:1,x:D.x+(t.tx*ca-t.nx*sa)*D.R*f,z:D.z+(t.tz*ca-t.nz*sa)*D.R*f,h:face+(rnd()-.5)*.8,y:-DROP+.07})}
+    for(let m=0;m<2;m++){const k=2+Math.floor(rnd()*(PN-3)),a=t.a0+.6+rnd()*(t.a1-t.a0-1.2),d=(k-1)*SD/PN+.25;add({sit:1,x:t.x+t.tx*a+t.nx*d,z:t.z+t.tz*a+t.nz*d,h:face,y:-DROP+DROP/PN*k})}}
+  for(const t of S.stairs.filter(t=>!t.plaza)){const n=1+Math.floor(rnd()*3),RB=SD/SK,sw=(t.a1-t.a0-SCW)/2;for(let m=0;m<n;m++){const k=1+Math.floor(rnd()*SK),side=rnd()<.5?-1:1,a=side<0?t.a0+.4+rnd()*(sw-.8):t.a1-.4-rnd()*(sw-.8),d=(k-1)*RB+.3;
     add({sit:1,x:t.x+t.tx*a+t.nx*d,z:t.z+t.tz*a+t.nz*d,h:Math.atan2(-t.nx,-t.nz),y:-DROP+DROP/SK*k})}}
   for(const k of PARTS){ms[k].count=LP.list.length;if(ms[k].instanceColor)ms[k].instanceColor.needsUpdate=true}
-  LP.ms=ms;window.__lakePeople={walk:LP.list.filter(o=>!o.sit).length,low:LP.list.filter(o=>o.P&&!o.P.up).length,up:LP.list.filter(o=>o.P&&o.P.up).length,sit:LP.list.filter(o=>o.sit).length,stands:S.stairs.length,sitAt:LP.list.filter(o=>o.sit).slice(-2).map(o=>[o.x,o.z,o.y]),paths:paths.length};return true};
+  LP.ms=ms;window.__lakePeople={walk:LP.list.filter(o=>!o.sit).length,low:LP.list.filter(o=>o.P&&!o.P.up).length,up:LP.list.filter(o=>o.P&&o.P.up).length,sit:LP.list.filter(o=>o.sit).length,stands:S.stairs.filter(t=>!t.plaza).length,plazaPeople:LP.list.filter(o=>o.stand).length,sitAt:LP.list.filter(o=>o.sit).slice(-2).map(o=>[o.x,o.z,o.y]),paths:paths.length};return true};
 const rf2=(a,b,r)=>a+(b-a)*r();
 const _lo=[],_lm=[];
 const lakePeopleTick=dt=>{if(!LP.ms){if(LP.tried++<600&&LAKEX&&SHORE){try{lakePeopleInit()}catch(e){console.warn('lakePeople',e);LP.tried=1e9}}if(!LP.ms)return}
@@ -568,7 +587,7 @@ const lakePeopleTick=dt=>{if(!LP.ms){if(LP.tried++<600&&LAKEX&&SHORE){try{lakePe
   const O=_lo[0],C=_lo[1],M=_lm[0];dt=Math.min(dt||.016,.1);
   const cx=cam.position.x,cz=cam.position.z;
   for(const q of LP.list){let x,z,y,h,sw=0,P=null;let st=dt;if(q.dr!==undefined&&Math.abs(q.lx-cx)+Math.abs(q.lz-cz)>300){if((q.dr+=dt)<1)continue;st=q.dr}   // 먼 사람(300m 밖)은 1초에 한 번만 움직인다
-    if(q.sit){x=q.x;z=q.z;y=q.y-.39;h=q.h}
+    if(q.sit||q.stand){x=q.x;z=q.z;y=q.y-(q.sit?.39:0);h=q.h}
     else{P=q.P;const n=P.p.length;const a=P.p[((Math.floor(q.s)%n)+n)%n],c=P.p[((Math.floor(q.s)+1)%n+n)%n],seg=Math.hypot(c.x-a.x,c.z-a.z)||2;
       q.s+=q.dir*q.sp*st/seg;const nxt=q.dir>0?Math.floor(q.s)+1:Math.floor(q.s);if(!(P.p[((nxt%n)+n)%n].hi>=P.p[((nxt%n)+n)%n].lo)){q.dir=-q.dir;q.s=q.dir>0?Math.floor(q.s)+.01:Math.floor(q.s)+.99}
       q.s=((q.s%n)+n)%n;const i=Math.floor(q.s),t=q.s-i,A=P.p[i],B2=P.p[(i+1)%n],ofs=p=>p.lo+(p.hi-p.lo)*q.f,oa=ofs(A),ob=ofs(B2);
