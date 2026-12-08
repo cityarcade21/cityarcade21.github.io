@@ -248,7 +248,7 @@ function makeRick(A){const T=A.THREE,M=vMats(T),g=new T.Group(),inner=new T.Grou
   bx(T,inner,.06,.06,1.1,M.metal,0,.7,.35);bx(T,inner,.36,.55,.26,M.c(SHIRTS[Math.floor(Math.random()*8)]),0,1.4,.55);const hd=new T.Mesh(new T.SphereGeometry(.13,8,6),M.dark);hd.position.set(0,1.82,.55);inner.add(hd);
   const w=wheels(A,inner,M,M.rwheel,.85,-.55,{f:[0],r:[-.55,.55]},.36);A.scene.add(g);return {g,parts:{inner,...w}}}
 const mk=(A,c,half,cruise)=>{const t=A.body(c.g,c.parts);t.k=Math.floor(Math.random()*6);t.cruise=cruise;t.v=cruise;t.stop=0;t.half=half;return t};
-CX.spawnTraffic=A=>{const r=Math.random(),T=A.THREE;
+CX.spawnTraffic=A=>{const r=Math.random(),T=A.THREE;window.__ktmTr=A.traffic;   // 시험용
   if(r<.36){   // 오토바이 무리: 3~6대가 한 차선에서 좌우로 비켜 달린다
     const n=3+Math.floor(Math.random()*4),lead=mk(A,makeBike(A),.55,A.rf(10,13));lead.lo=A.rf(-.6,.6);A.placeTraffic(lead,true);A.traffic.push(lead);
     for(let i=1;i<n;i++){const t=mk(A,makeBike(A),.55,lead.cruise*A.rf(.97,1.04));t.k=lead.k;t.e=lead.e;t.dir=lead.dir;t.s=Math.max(0,lead.s-i*A.rf(2.4,3.8));t.lo=A.rf(-.75,.75);

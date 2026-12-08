@@ -174,7 +174,7 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 #cityIntro .ciIt{display:flex;align-items:center;gap:10px;font:700 12px var(--f-num);color:#fff;margin:6px 0}#cityIntro .ciIt svg{flex:none;width:22px;height:22px}
 #title.hasIntro .tap{margin-top:22px}
 @media (prefers-reduced-motion:reduce){#title .tap{animation:none}}
-#cityPanel{position:fixed;inset:0;display:flex;overflow-y:auto;padding:calc(var(--st) + 12px) max(16px,var(--sr)) calc(var(--sb) + 16px) max(16px,var(--sl));background:linear-gradient(180deg,#1c1036,#0c0618)}
+#cityPanel{position:fixed;inset:0;display:flex;overflow-y:auto;padding:calc(var(--st) + 12px) max(16px,var(--sr)) calc(var(--sb) + 96px) max(16px,var(--sl));background:linear-gradient(180deg,#1c1036,#0c0618)}
 #cityPanel[hidden]{display:none}
 .cpIn{max-width:460px;width:100%;margin:0 auto;display:flex;flex-direction:column;min-height:100%}
 .cpBack{align-self:flex-start;background:none;border:0;padding:8px 0;font:700 14px var(--f-num);color:var(--dim);text-transform:uppercase}
@@ -182,14 +182,14 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 .cpHd{position:relative;display:flex;align-items:center;justify-content:center;min-height:40px;margin-bottom:10px}.cpHd .cpBack{position:absolute;left:0;top:50%;transform:translateY(-50%);font-size:12px}
 .cpSub{display:none}
 #cpList{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
-@media (orientation:portrait) and (max-width:699px){#cityPanel .cpP{height:clamp(80px,calc((100svh - var(--st) - var(--sb) - 108px - 30px) / 3.5 - 71px),200px)}#cityPanel .cp:not(:has(.cpW)) .cpP{height:clamp(80px,calc((100svh - var(--st) - var(--sb) - 108px - 30px) / 3.5 - 47px),224px)}}   /* 날씨를 못 받아 흰 띠가 없는 카드는 그만큼 사진을 키워 같은 높이로 */   /* 휴대폰 세로: 카드 6장(3줄)이 다 보이고 다음 줄은 반만 보이게(2026-12-04 사용자 요청) */
+@media (orientation:portrait) and (max-width:699px){#cityPanel .cpP{height:clamp(80px,calc((100svh - var(--st) - var(--sb) - 188px - 30px) / 3.5 - 71px),200px)}#cityPanel .cp:not(:has(.cpW)) .cpP{height:clamp(80px,calc((100svh - var(--st) - var(--sb) - 188px - 30px) / 3.5 - 47px),224px)}}   /* 날씨를 못 받아 흰 띠가 없는 카드는 그만큼 사진을 키워 같은 높이로 */   /* 휴대폰 세로: 카드 6장(3줄)이 다 보이고 다음 줄은 반만 보이게(2026-12-04 사용자 요청) */
 .cp{box-sizing:border-box;position:relative;display:block;width:100%;padding:0;text-align:left;background:#1b1235;border:0;border-radius:10px;overflow:hidden;color:var(--text);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
 .cp.on{box-shadow:inset 0 0 0 2px var(--cyan),0 0 16px rgba(63,240,255,.45)}
 .cpP{position:relative;display:block;height:96px;background:linear-gradient(180deg,#3a1d5c,#ff8a5c) center/cover no-repeat}
 .cp.on .cpP{box-shadow:inset 0 0 0 2px var(--cyan)}
 .cpDN{position:absolute;left:0;top:0;width:36px;height:36px;z-index:2;background:#0f1440;clip-path:polygon(0 0,100% 0,0 100%);pointer-events:none}.cpDN.d{background:#fff}.cpDN svg{position:absolute;left:3px;top:3px;width:14px;height:14px}
 .cpW{display:flex;align-items:center;gap:5px;height:24px;padding:0 8px 0 6px;background:#fff;color:#1a0f30;font:700 11px var(--f-num);white-space:nowrap;overflow:hidden;border-left:6px solid #5b63d6}.cpW.d{border-left-color:#ffc65c}.cpW i{font-style:normal;font-size:13px}.cpW b{font:13px 'Bungee',var(--f-display)}.cpW span{margin-left:auto}   /* 카드 날씨: 사진과 이름 사이 흰 띠, 왼쪽 막대 노랑 낮·남색 밤(2026-12-04 사용자 선택: 흰 띠 시안 4) */
-@media (min-width:700px) and (min-height:501px){#cityPanel .cpIn{max-width:min(1400px,100%)}#cpList{grid-template-columns:repeat(auto-fill,minmax(max(220px,22%),1fr));gap:clamp(12px,1.2vw,20px)}.cpP{height:auto;aspect-ratio:16/9}#cityPanel h2{font-size:clamp(16px,1.8vw,24px)}.cpHd{min-height:52px;margin-bottom:16px}#cityPanel #start{padding:9px 20px;font-size:clamp(16px,1.5vw,20px)}.cpT b{font-size:clamp(15px,1.3vw,19px)}.cpT small{font-size:11px}.cpW{height:28px;font-size:12px}.cpW b{font-size:15px}.cpW i{font-size:15px}}   /* 넓은 화면(PC·태블릿): 반응형, 폭에 맞춰 칸 수가 늘어남(2026-12-04 사용자 요청) */
+@media (min-width:700px) and (min-height:501px){#cityPanel .cpIn{max-width:min(1400px,100%)}#cpList{grid-template-columns:repeat(auto-fill,minmax(max(220px,22%),1fr));gap:clamp(12px,1.2vw,20px)}.cpP{height:auto;aspect-ratio:16/9}#cityPanel h2{font-size:clamp(16px,1.8vw,24px)}.cpHd{min-height:52px;margin-bottom:16px}#cityPanel #start{max-width:min(520px,100%);padding:14px;font-size:clamp(18px,1.6vw,24px)}.cpT b{font-size:clamp(15px,1.3vw,19px)}.cpT small{font-size:11px}.cpW{height:28px;font-size:12px}.cpW b{font-size:15px}.cpW i{font-size:15px}}   /* 넓은 화면(PC·태블릿): 반응형, 폭에 맞춰 칸 수가 늘어남(2026-12-04 사용자 요청) */
 @media (min-width:700px) and (min-height:501px){.cpDN{width:44px;height:44px}.cpDN svg{width:17px;height:17px;left:4px;top:4px}}@media (orientation:landscape) and (max-height:500px){.cpDN{width:30px;height:30px}.cpDN svg{width:12px;height:12px;left:2px;top:2px}}
 @media (orientation:landscape) and (max-height:500px){.cpW{height:20px;font-size:10px;border-left-width:4px}.cpW b{font-size:11px}.cpW i{font-size:11px}}
 .cpT{display:flex;align-items:center;gap:7px;padding:6px 8px 8px;min-width:0}.cpT>span{min-width:0}
@@ -200,8 +200,12 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 .cp em{position:absolute;top:6px;right:6px;font:700 8px var(--f-num);font-style:normal;letter-spacing:.1em;text-transform:uppercase;padding:1px 4px;border-radius:2px;background:var(--amber);color:#1a0716}
 .cp.soon .cpP{display:grid;place-items:center;background:repeating-linear-gradient(135deg,#1b1235 0 10px,#221842 10px 20px);font:30px 'Bungee',var(--f-display);color:rgba(255,255,255,.25)}
 .cp.soon{opacity:.6;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
-@media (orientation:landscape) and (max-height:500px){#cityPanel .cpIn{max-width:720px}#cpList{grid-template-columns:repeat(4,1fr);gap:8px}.cpP{height:64px}.cpHd{min-height:30px;margin-bottom:6px}#cityPanel #start{padding:5px 12px;font-size:14px}}
-#cityPanel #start{position:absolute;right:0;top:50%;transform:translateY(-50%);padding:7px 14px;font:16px 'Bungee',var(--f-display);text-transform:uppercase;border-radius:6px;box-shadow:0 0 14px rgba(255,79,163,.55)}   /* GO: 오른쪽 위(2026-12-03 사용자 선택: 시안 1). 아래에 두면 도시가 늘 때 카드를 가렸다 */
+@media (orientation:landscape) and (max-height:500px){#cityPanel .cpIn{max-width:720px}#cpList{grid-template-columns:repeat(4,1fr);gap:8px}.cpP{height:64px}.cpHd{min-height:30px;margin-bottom:6px}}
+/* GO: 아래 고정 칸 전체(2026-12-08 사용자 선택: 시안 A, docs/mockups/city_go_button.html. 예전 오른쪽 위는 엄지가 닿기 어려움) */
+.cpGo{position:fixed;left:0;right:0;bottom:0;z-index:3;padding:10px max(16px,var(--sr)) calc(var(--sb) + 14px) max(16px,var(--sl));background:#0c0618;border-top:1px solid rgba(255,255,255,.1)}
+#cityPanel #start{display:block;width:100%;max-width:460px;margin:0 auto;padding:15px;font:22px 'Bungee',var(--f-display);text-transform:uppercase;border-radius:8px;box-shadow:0 0 18px rgba(255,79,163,.5)}
+.cpGo #cityNote{max-width:460px;margin:0 auto 8px;text-align:center}
+@media (orientation:landscape) and (max-height:500px){#cityPanel{padding-bottom:calc(var(--sb) + 62px)}.cpGo{padding-top:7px;padding-bottom:calc(var(--sb) + 8px)}#cityPanel #start{padding:8px;font-size:17px;max-width:720px}}
 /* 처음 한 번 받는 플레이어 정보(닉네임·국가·연령대). 보낸 값은 docs/STATS.md */
 #idPanel{position:fixed;inset:0;display:flex;overflow-y:auto;padding:calc(var(--st) + 12px) max(16px,var(--sr)) calc(var(--sb) + 16px) max(16px,var(--sl));background:linear-gradient(180deg,#1c1036,#0c0618);z-index:2}
 #idPanel[hidden]{display:none}
@@ -331,15 +335,15 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 /* 버드뷰(2026-12-06 사용자 선택: 게임식 비행 B, 일시정지 메뉴에서 켬, 나는 동안 게임은 계속, docs/mockups/bird_fly.png) */
 body.birdOn #hud,body.birdOn #touch{display:none!important}
 #bird{position:fixed;inset:0;z-index:30;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
-#bird .bt{position:absolute;top:calc(12px + env(safe-area-inset-top));background:#1c1630cc;border:1px solid #ffffff33;border-radius:20px;padding:9px 14px;font:800 13px var(--f-body);color:#fff}
+#bird .bt{position:absolute;top:calc(12px + var(--st));background:#1c1630cc;border:1px solid #ffffff33;border-radius:20px;padding:9px 14px;font:800 13px var(--f-body);color:#fff}
 #birdBack{left:12px}#birdTag{right:12px;background:#ffd23f!important;border-color:#ffd23f!important;color:#111!important;pointer-events:none}
-#birdAlt{position:absolute;right:16px;top:calc(60px + env(safe-area-inset-top));font:800 12px var(--f-body);color:#cfc6e0;text-shadow:0 1px 3px #000;pointer-events:none}
-#bjoy{position:absolute;left:24px;bottom:calc(28px + env(safe-area-inset-bottom));width:120px;height:120px;border-radius:50%;border:2px solid #ffffff55;background:#ffffff14}
+#birdAlt{position:absolute;right:16px;top:calc(60px + var(--st));font:800 12px var(--f-body);color:#cfc6e0;text-shadow:0 1px 3px #000;pointer-events:none}
+#bjoy{position:absolute;left:24px;bottom:calc(28px + var(--sb));width:120px;height:120px;border-radius:50%;border:2px solid #ffffff55;background:#ffffff14}
 #bjk{position:absolute;left:38px;top:38px;width:44px;height:44px;border-radius:50%;background:#ffffff66;pointer-events:none}
 #bird .ud{position:absolute;right:24px;width:56px;height:56px;border-radius:50%;background:#1c1630cc;border:1px solid #ffffff44;color:#fff;font:900 20px var(--f-body);padding:0}
-#bUp{bottom:calc(94px + env(safe-area-inset-bottom))}#bDn{bottom:calc(28px + env(safe-area-inset-bottom))}#bird .ud.on{background:#ffd23f;color:#111}
+#bUp{bottom:calc(94px + var(--sb))}#bDn{bottom:calc(28px + var(--sb))}#bird .ud.on{background:#ffd23f;color:#111}
 #birdHelp{position:absolute;left:0;right:0;bottom:18px;text-align:center;font:700 12px var(--f-body);color:#cfc6e0;text-shadow:0 1px 3px #000;pointer-events:none}
-#bird #miniwrap{position:absolute;left:12px;top:calc(60px + env(safe-area-inset-top))}
+#bird #miniwrap{position:absolute;left:12px;top:calc(60px + var(--st))}
 #bird.pc #bjoy,#bird.pc .ud{display:none}#bird:not(.pc) #birdHelp{display:none}   /* 가로 휴대폰: 톱니 왼쪽 옆에(아래로 두면 기어와 겹침) */
 #b-nav.off{border-color:var(--line);box-shadow:none}
 #b-nav.off i{background:#8a7fa3;--nm:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M12%202%2020%2021%2012%2016.5%204%2021Z%22/%3E%3Cpath%20d%3D%22M3%203%2021%2021%22%20stroke-width%3D%222.2%22/%3E%3C/svg%3E")}
@@ -450,6 +454,23 @@ html.go1 #loading{display:flex!important}html.go1 #title{display:none!important}
 #spPct{animation:spBl 1s steps(1) infinite}
 </style>
 <script>
+/* 같은 페이지에서 도시 바꾸기(2026-12-08 사용자 요청, docs/decisions.md "도시 바꾸기"): 전체 화면은 맨 위 문서에 걸려 있어서 주소를 새로 열면 풀린다.
+   그래서 전체 화면인 채 도시를 바꾸거나 다시 불러올 때는 맨 위 문서가 엔진을 치우고 껍데기(shell)가 되어, 게임을 틀(iframe, 주소 끝 embed=1) 안에서 연다(엔진 navTo·toShell).
+   EMBED: 내가 그 틀 안인가. __rec: 껍데기가 될 때 떼어 낼 창·문서 이벤트 목록(엔진이 통째로 메모리에 남지 않게) */
+window.__mkShell=function(src,ld){var B=document.body,f=document.createElement('iframe');f.id='shellF';f.title='City Arcade';f.setAttribute('allow','fullscreen; autoplay; gamepad; accelerometer; gyroscope; screen-wake-lock');f.setAttribute('allowfullscreen','');
+  f.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;border:0;background:#000;z-index:1';
+  var foc=function(){try{f.contentWindow.focus()}catch(e){}},off=function(){if(ld){ld.remove();ld=null}};
+  window.__shell={ready:function(){requestAnimationFrame(function(){requestAnimationFrame(off)})}};   // 틀 안 페이지가 로딩 화면을 그릴 준비가 되면 덮개를 걷는다
+  f.addEventListener('load',function(){off();foc()});addEventListener('focus',foc);f.src=src;B.appendChild(f)};
+window.EMBED=false;try{window.EMBED=/[?&]embed=1/.test(location.search)&&parent!==window&&!!parent.__shell}catch(e){}
+if(window.EMBED){(function(){   // 틀 안에서는 env(safe-area-*)가 0이라 맨 위 문서에서 재서 --st·--sb·--sl·--sr로 넣는다
+  var sa=function(){try{var d=parent.document,p=d.createElement('div');p.style.cssText='position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';d.body.appendChild(p);
+    var c=parent.getComputedStyle(p),s=document.documentElement.style;s.setProperty('--st',c.paddingTop);s.setProperty('--sr',c.paddingRight);s.setProperty('--sb',c.paddingBottom);s.setProperty('--sl',c.paddingLeft);p.remove()}catch(e){}};
+  sa();addEventListener('resize',sa)})()}
+else{(function(){var R=window.__rec=[],A=EventTarget.prototype.addEventListener;
+  EventTarget.prototype.addEventListener=function(t,f,o){var T=this||window;if(!R.off&&(T===window||T===document||T===document.documentElement||T===document.body||(window.visualViewport&&T===window.visualViewport)))R.push([T,t,f,o]);return A.call(T,t,f,o)}})()}
+</script>
+<script>
 (function(){var S=document.getElementById('splash');
  if(/[?&]go=1/.test(location.search)){document.documentElement.classList.add('go1');S.remove();return}   // 도시 바꾸기로 넘어온 경우: 로고 대신 처음부터 출발 로딩 화면을 보인다(첫 화면이 잠깐 비치지 않게)
  var F={E:'1111110000111101000011111',C:'0111110000100001000001111',O:'0111010001100011000101110',N:'1000111001101011001110001',P:'1111010001111101000010000',L:'1000010000100001000011111',R:'1111010001111101010010010',S:'0111110000011100000111110',T:'1111100100001000010000100'};   // 5×5 정사각형 도트 글자(2026-12-04 사용자 승인 시안 A)
@@ -529,7 +550,8 @@ html.go1 #loading{display:flex!important}html.go1 #title{display:none!important}
     <div class="ldroad"><div class="ldbar"></div><div class="ldcar"></div></div><div class="ldtip" id="ldTip"></div></div>
 </div>
 <script>window.ldPhoto=function(id){var L=document.getElementById('loading'),P=document.getElementById('ldPh');if(!L||!P||!id)return;L.classList.remove('ph');var im=new Image();im.onload=function(){P.style.backgroundImage='url('+im.src+')';L.classList.add('ph')};im.src='img/cities/'+id+'_ld.jpg?v=1'};   // 로딩 배경 사진(없으면 예전 노을 그림 그대로)
-if(document.documentElement.classList.contains('go1')){var m=/[?&]city=([a-z]+)/.exec(location.search);ldPhoto(m?m[1]:'manhattan');document.getElementById('ldCity').textContent=(m?m[1]:'manhattan').toUpperCase()}</script>
+if(document.documentElement.classList.contains('go1')){var m=/[?&]city=([a-z]+)/.exec(location.search);ldPhoto(m?m[1]:'manhattan');document.getElementById('ldCity').textContent=(m?m[1]:'manhattan').toUpperCase()}
+if(window.EMBED){try{parent.__shell.ready()}catch(e){}}</script>
 <div id="title" class="over">
   <div class="arcTop"><span id="arcCredit">Credit $0</span><span>Goal <span id="goalTop">$20,000</span></span></div>
   <div class="card">
@@ -542,9 +564,10 @@ if(document.documentElement.classList.contains('go1')){var m=/[?&]city=([a-z]+)/
   </div>
   <p class="arcFoot"><span id="credit"></span> · <span id="ver"></span></p>
   <div id="cityPanel" hidden><div class="cpIn">
-    <div class="cpHd"><button class="cpBack" id="cpBack" type="button">‹ Back</button><h2>Select city</h2><button class="go" id="start" type="button">Go ▶</button></div>
+    <div class="cpHd"><button class="cpBack" id="cpBack" type="button">‹ Back</button><h2>Select city</h2></div>
     <p id="cpMe" hidden><span id="cpMeT"></span><button id="cpChg" type="button">Change</button></p>
     <div id="cpList" role="radiogroup" aria-label="Cities"></div>
+    <div class="cpGo"><button class="go" id="start" type="button">Go ▶</button></div>
   </div></div>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
    <symbol id="ch-kay" viewBox="0 0 120 170"><path d="M30 70Q24 20 60 16Q96 20 90 70L94 120Q60 128 26 120Z" fill="#2b1a14"/><rect x="52" y="78" width="16" height="16" fill="#e8b896"/><ellipse cx="60" cy="58" rx="22" ry="27" fill="#f0c3a1"/><path d="M37 54Q40 26 62 28Q84 30 84 56Q74 38 56 40Q44 44 37 54Z" fill="#2b1a14"/><circle cx="51" cy="60" r="2.6" fill="#2a1d1a"/><circle cx="69" cy="60" r="2.6" fill="#2a1d1a"/><path d="M54 73Q60 77 66 73" stroke="#c4566c" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M24 170Q26 100 60 94Q94 100 96 170Z" fill="#ff4fa3"/><path d="M48 96L60 112L72 96" fill="#f0c3a1"/></symbol>
@@ -859,6 +882,7 @@ window.Crew={setup,saveRest,toRest,sit,reach,curl,aim,turnW,rotW,faceInit,face,l
 (function(){
 'use strict';
 const $=s=>document.querySelector(s);
+const EMB=!!window.EMBED,FSD=EMB?parent.document:document,fsOn=()=>!!(FSD.fullscreenElement||FSD.webkitFullscreenElement);let DEAD=false;   // EMB: 껍데기 안 틀에서 도는 중(전체 화면은 맨 위 문서 FSD에 건다). DEAD: 껍데기가 되어 엔진을 치운 뒤
 if(!window.THREE){ $('#title').hidden=true; $('#nogl').hidden=false; return; }
 
 /* ---------- 유틸 ---------- */
@@ -871,7 +895,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const wrapA=a=>{if(!isFinite(a))return 0;if(a>Math.PI||a<-Math.PI)a-=Math.PI*2*Math.round(a/(Math.PI*2));return a};   // 값이 엉뚱해도 끝없이 돌지 않게
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 /* 도시 설정(cities/<도시>/city.js)으로 시작 화면 글자 채우기 */
-const VERSION='0.275';
+const VERSION='0.278';
 document.title='City Arcade: '+CITY.name;
 if(CITY.intro){const I=CITY.intro,b=$('#cityIntro'),e=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));   // 도시 소개 카드(city.js intro{name,line,items:[{svg,text}]})
   b.innerHTML=`<div class="ciName">${e(I.name||CITY.label)}</div><div class="ciCard">${I.line?`<p>${e(I.line)}</p>`:''}${(I.items||[]).map(it=>`<div class="ciIt">${it.svg||''}<span>${e(it.text)}</span></div>`).join('')}</div>`;b.hidden=false;$('#title').classList.add('hasIntro')}
@@ -3372,13 +3396,26 @@ function spawnTraffic(){
 }
 function trafficLogical(t){const e=t.e,p=edgeAt(e,t.dir>0?t.s:e.len-t.s),fx=p.dx*t.dir,fz=p.dz*t.dir,o=laneOff(e,t.k)+(t.lo||0);   // t.lo: 차선 안 좌우 비킴(방콕 오토바이 무리, ±0.8m 안쪽)
   t.lx=p.x-fz*o;t.lz=p.z+fx*o;t.lh=Math.atan2(fx,fz);t.fx=fx;t.fz=fz}
+let TUID=0;window.__traffic=traffic;   // __traffic: 시험용(tools/tests/ktm_stall.js)
 function updateTraffic(t,dt){
   const Dx=t.fx,Dz=t.fz,racer=t.kind==='racer';let target=t.cruise,block=false;
-  const check=(o,ped,gap)=>{const dx=o.x-t.x,dz=o.z-t.z,ah=dx*Dx+dz*Dz,side=Math.abs(dx*-Dz+dz*Dx),far=racer?(ped?34:28):ped?15+(t.fast?8:0):(gap?gap+6:11)+(t.fast?8:0);if(ah>0&&ah<far&&side<2.6){if(racer&&!ped)block=true;else target=Math.min(target,Math.max(0,(ah-(racer?8:gap||5))*(racer?1.2:1.5)))}};
+  /* 교통끼리 얽혀 서는 것 막기(2026-12-08 카트만두 휴대폰 신고: 좁은 길에서 오토바이 무리가 길 가운데 서서 안 움직임. 엔진 공통).
+     tr=1 다른 교통 차, tr=2 세워 둔 차. ① 마주 오는 차(진행 방향이 반대)는 앞차로 보지 않는다(좁은 길에서 옆 차선이 2.6m 안이라 서로 보고 섬)
+     ② 서로를 앞차로 보는 쌍(교차로에서 엇갈림)은 번호(uid)가 작은 쪽이 먼저 간다 ③ 그래도 교통·세워 둔 차 때문에 5초 넘게 서 있으면 3초 동안 그 차들을 무시하고 빠져나간다(t.free). 내 차·사람·경찰 앞에서는 그대로 선다.
+     t.hold: 내 차·사람·경찰·정차 때문에 선 차와 그 뒤에 줄 선 차. 이런 줄은 정상이라 ③으로 풀지 않는다(풀면 앞차 속으로 겹쳐 들어간다) */
+  let jam=false,hold=false;const uid=t.uid||(t.uid=++TUID);
+  const check=(o,ped,gap,tr)=>{const dx=o.x-t.x,dz=o.z-t.z,ah=dx*Dx+dz*Dz,side=Math.abs(dx*-Dz+dz*Dx),far=racer?(ped?34:28):ped?15+(t.fast?8:0):(gap?gap+6:11)+(t.fast?8:0);if(ah>0&&ah<far&&side<2.6){
+    if(tr&&!racer){const stp=(ah-(gap||5))*1.5<1;if(o.hold){if(stp)hold=true}else{if(t.free>0)return;
+      if(tr===1&&o.fx!==undefined){if(o.fx*Dx+o.fz*Dz<-.5)return;
+        const a2=-(dx*o.fx+dz*o.fz),s2=Math.abs(dx*o.fz-dz*o.fx);if(a2>0&&a2<11&&s2<2.6&&uid<(o.uid||(o.uid=++TUID)))return}
+      if(stp)jam=true}}
+    else if(!racer&&(ah-(gap||5))*1.5<1)hold=true;
+    if(racer&&!ped)block=true;else target=Math.min(target,Math.max(0,(ah-(racer?8:gap||5))*(racer?1.2:1.5)))}};
   check(player,false,onFoot?0:13);   // 내 차 뒤에서는 13m 떨어져 선다(카메라가 8.6m 뒤에 있어 5m에 서면 화면 아래를 가린다)
-  if(onFoot)check(walker);for(const p of police)check(p);for(const c of parked)check(c);for(const o of traffic)if(o!==t)check(o);
+  if(onFoot)check(walker);for(const p of police)check(p);for(const c of parked)check(c,false,0,2);for(const o of traffic)if(o!==t)check(o,false,0,1);
   for(const q of peds)if(q.state!=='dead'&&(q.transit||(q.attn||racer)&&(q.state==='cross'||Math.abs(q.off)<t.e.hw+.3)))check(q,true);   // 폭주차도 사람은 보고 선다   // 사람 앞에서는 멈춘다(가끔 못 보는 운전자도 있다)
   if(racer){t.lc=(t.lc||0)-dt;if(block){if(t.lc<=0){t.k++;t.lc=.7}else target=Math.min(target,16)}}   // 폭주차: 막히면 차선을 바꾼다
+  t.hold=hold||t.stop>0;if(t.free>0)t.free-=dt;if(jam&&!t.hold&&t.v<.3){t.jam=(t.jam||0)+dt;if(t.jam>5){t.free=3;t.jam=0}}else t.jam=0;
   if(t.stop>0){t.stop-=dt;target=0}
   t.v+=clamp(target-t.v,(racer?-26:-14)*dt,(racer?6:t.fast?3.2:2.2)*dt);   // 출발은 부드럽게(예전 6m/s²라 멈췄다가 확 빨라 보였다)
   t.s+=t.v*dt;
@@ -4339,7 +4376,7 @@ let gameIsOff=false;
 function gameOff(){try{saveTrip()}catch(e){}try{STATS.flush()}catch(e){}   // 탭이 안 닫혀도 마지막 플레이 기록을 보낸다(docs/STATS.md)
   gameIsOff=true;running=false;paused=false;$('#paused').hidden=true;$('#howPanel').hidden=true;
   try{if(AC)AC.close()}catch(e){}
-  try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}
+  try{if(fsOn())FSD.exitFullscreen()}catch(e){}
   try{window.close()}catch(e){}
   setTimeout(()=>{$('#offScreen').hidden=false},250)}
 $('#pmBird').addEventListener('click',()=>{togglePause();birdSet(true)});
@@ -4379,7 +4416,7 @@ $('#pmHow').addEventListener('click',()=>{const h=$('#howPanel');if(h.parentNode
 $('#pmOff').addEventListener('click',()=>{$('#pmMain').hidden=true;$('#pmAsk').hidden=false});
 $('#pmNo').addEventListener('click',togglePause);
 $('#pmYes').addEventListener('click',gameOff);
-$('#offScreen').addEventListener('click',()=>location.reload());
+$('#offScreen').addEventListener('click',()=>navTo(null));
 
 /* ---------- 소리 ---------- */
 let AC=null,master,eng,siren,esiren=null,muted=false,screamBuf=null,sfxVol=1;
@@ -4572,9 +4609,9 @@ const UI=1;
 const mini=$('#mini').getContext('2d');
 // 그래픽이 다시 살아났는데 무늬 재료가 비어 있으면(드문 경우) 페이지를 다시 불러온다
 // 휴대폰이 그래픽을 끊으면(메모리 부족 등) 화면이 굳는다. 돈을 저장해 두고 다시 불러와 이어서 하게 한다
-const reloadKeep=()=>{try{sessionStorage.setItem(CITY.resumeKey||'md-resume',JSON.stringify({cash,t:Date.now()}))}catch(e){}location.reload()};
-$('#view').addEventListener('webglcontextlost',e=>{e.preventDefault();toast('Graphics reset','Reloading…');setTimeout(reloadKeep,2500)});
-$('#view').addEventListener('webglcontextrestored',()=>setTimeout(reloadKeep,200));
+const reloadKeep=()=>{try{sessionStorage.setItem(CITY.resumeKey||'md-resume',JSON.stringify({cash,t:Date.now()}))}catch(e){}navTo(null)};
+$('#view').addEventListener('webglcontextlost',e=>{if(DEAD)return;e.preventDefault();toast('Graphics reset','Reloading…');setTimeout(reloadKeep,2500)});
+$('#view').addEventListener('webglcontextrestored',()=>{if(!DEAD)setTimeout(reloadKeep,200)});
 /* ---------- 네비게이션: 목적지까지 가는 길(일방통행 지킴), 다음에 꺾을 곳 ---------- */
 const NAV={pts:null,t:0,txt:'',key:''};
 /* 운전자 1인칭 시점(2026-12-05 사용자 선택 A안, docs/mockups/first_person.png): 버튼 #b-view, PC는 V키. 차 안 Kay 눈 자리에서 보고 Kay 머리는 숨긴다(손은 핸들에 보임) */
@@ -4929,7 +4966,7 @@ let last=performance.now(),revK=0;
 /* 시작 화면 카메라가 도는 중심 (ENGINE_PLAN 7단계 일부). city.js titleCam:[경도,위도]. 없으면 광장 가운데, 광장도 없으면 지도 가운데 */
 const TITLE_C=CITY.titleCam?LL(CITY.titleCam[0],CITY.titleCam[1]):!TSQ.none?[TSQ.x,TSQ.z]:[(BOX.x0+BOX.x1)/2,(BOX.z0+BOX.z1)/2];
 function frame(now){
-  if(gameIsOff)return;   // 끈 뒤에는 그리기도 멈춘다
+  if(gameIsOff||DEAD)return;   // 끈 뒤에는 그리기도 멈춘다
   requestAnimationFrame(frame);
   let dt=Math.min(.05,(now-last)/1000);last=now;
   applyEnv(dt);
@@ -4982,7 +5019,32 @@ function startGame(){
 }
 // 시작 버튼: 전체화면으로 바꾸고, 잠깐 로딩 화면을 보여 준 뒤 시작한다
 const TIPS=['Tap the gear stick to switch between D and R','Tap BOOSTER once for 3 seconds of speed',CITY.walkTip||'Get out with the button at the top right and walk into Central Park','Lose the police to drop your wanted stars','Earn $20,000 to move on to the next city'];
-function goFullscreen(){const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(f&&!document.fullscreenElement){try{const r=f.call(d,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{})}catch(e){}}}   // 화면 방향은 고정하지 않는다(사용자가 든 방향 그대로)
+/* 주소 옮기기·다시 불러오기는 모두 여기로(2026-12-08 사용자 요청: Tap에서 켠 전체 화면이 끝까지 유지되게, 어떤 경로로도 맨 위 페이지를 새로 열지 않기).
+   url: 갈 주소('/?city=paris&go=1'), 없으면 지금 도시 다시 불러오기. top: 주소창에 보일 주소('/?city=paris')
+   틀 안(EMB)이면 틀만 바꾼다(맨 위 문서는 그대로라 전체 화면 유지). 맨 위 문서이고 전체 화면이면 toShell로 껍데기가 된다. 전체 화면이 아니면(아이폰·PC 창) 예전처럼 주소를 연다 */
+function navTo(url,top){
+  if(EMB){if(url){try{parent.history.replaceState(null,'',top||url)}catch(e){}location.replace(url+(url.includes('?')?'&':'?')+'embed=1')}else location.reload();return}
+  if(fsOn()){const q=new URLSearchParams(location.search);q.set('city',CITY.id);q.delete('go');const u=url||location.pathname+'?'+q;
+    try{toShell(u+(u.includes('?')?'&':'?')+'embed=1');try{if(url)history.replaceState(null,'',top||url)}catch(e){}return}catch(e){console.warn(e)}}
+  if(url)location.href=url;else location.reload()}
+/* 맨 위 문서를 껍데기로: 엔진을 멈추고(그리기·타이머·창 이벤트·소리) 3D 자원을 풀고 화면 요소를 지운 뒤, 화면 가득한 틀에 게임을 연다.
+   로딩 화면(#loading)은 틀 안의 로딩 화면이 뜰 때까지 덮개로 남긴다(검은 화면이 비치지 않게). 그 뒤 도시 바꾸기·다시 불러오기는 틀 안에서만 일어난다 */
+function toShell(src){
+  try{dispatchEvent(new Event('pagehide'))}catch(e){}   // 통계 마지막 기록·달리던 여행 저장(진짜 pagehide가 오지 않으므로)
+  DEAD=true;running=false;
+  const R=window.__rec||[];R.off=1;for(const [t,e,f,o] of R){try{t.removeEventListener(e,f,o)}catch(_){}}R.length=0;
+  const n=setTimeout(()=>{},0);for(let i=Math.max(1,n-5000);i<=n;i++){clearTimeout(i);clearInterval(i)}
+  const m=requestAnimationFrame(()=>{});for(let i=Math.max(1,m-300);i<=m;i++)cancelAnimationFrame(i);
+  try{if(AC)AC.close()}catch(e){}AC=null;
+  try{scene.traverse(o=>{if(o.geometry)o.geometry.dispose();const M=o.material;if(M)(Array.isArray(M)?M:[M]).forEach(mt=>{for(const k in mt){const v=mt[k];if(v&&v.isTexture)v.dispose()}mt.dispose()})});
+    while(scene.children.length)scene.remove(scene.children[0]);renderer.dispose();renderer.forceContextLoss()}catch(e){}
+  const ld=$('#loading'),B=document.body;
+  for(const c of [...B.children])if(c!==ld)c.remove();
+  for(const c of document.querySelectorAll('head script'))c.remove();   // 엔진이 나중에 넣은 스크립트(chars/idle.js 등)의 onload가 엔진을 붙잡는다
+  B.className='';B.style.background='#000';if(ld.hidden)ld.remove();else ld.style.zIndex='2';
+  window.__mkShell(src,ld);   // 틀·덮개는 엔진 밖 함수가 만든다(엔진 안에서 만들면 그 함수가 엔진 전체를 메모리에 붙잡는다)
+  for(const k of Object.keys(window)){if((/^(__|CITY)/.test(k)&&k!=='__shell'&&k!=='__mkShell')||k==='Crew'||k==='ldPhoto'||k==='CharIdle'){try{delete window[k]}catch(e){try{window[k]=null}catch(_){}}}}}
+function goFullscreen(){const d=FSD.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(f&&!fsOn()){try{const r=f.call(d,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{})}catch(e){}}}   // 화면 방향은 고정하지 않는다(사용자가 든 방향 그대로)
 // 출발 로딩 막대가 차는 동안 따뜻한 화음(2026-12-03 사용자 선택: 로딩 소리 6종 중 2번): 부드러운 화음이 천천히 밝아졌다 사라진다
 function loadChime(){if(!AC||muted)return;try{const t0=AC.currentTime+.05,out=AC.createGain(),lp=AC.createBiquadFilter(),dl=AC.createDelay(),fb=AC.createGain(),f=AC.createBiquadFilter();
   lp.type='lowpass';lp.frequency.value=2600;out.gain.value=.5;dl.delayTime.value=.18;fb.gain.value=.1;out.connect(lp);lp.connect(master);lp.connect(dl);dl.connect(fb);fb.connect(dl);fb.connect(master);
@@ -5126,12 +5188,12 @@ const STATS=(()=>{const URL_=window.STATS_URL||'',PK='ca-player';
    const ic=k===0?(day?'☀️':'🌙'):k<=2?(day?'⛅':'☁️'):k===3?'☁️':k<=48?'🌫️':k>=95?'⛈️':(k>=71&&k<=77)||k===85||k===86?'❄️':'🌧️';
    return `<span class="cpDN${day?' d':''}">${day?CP_SUN:CP_MOON}</span><span class="cpW${day?' d':''}" title="${day?'Day':'Night'}"><i>${ic}</i><b>${w.t}°</b><span>${tm}</span></span>`}
  setInterval(()=>{if(!$('#cityPanel').hidden&&WX.d)draw()},30000);   // 열려 있으면 30초마다 시각 새로
- const open=()=>{try{window.__logoSfx&&window.__logoSfx()}catch(e){}if(!STATS.has()){STATS.ask(open);return}goFullscreen();sel=L.some(c=>c.id===last)?last:CITY.id;loadWx();draw();const w=STATS.who();$('#cpMe').hidden=!w;if(w)$('#cpMeT').innerHTML='<b>'+w.char+'</b> · '+w.name.replace(/[<>&]/g,'');$('#cityPanel').hidden=false};   // 플레이어 정보가 없으면 먼저 받는다. 도시 고르기부터 전체 화면(2026-12-04 사용자 요청)
+ const open=()=>{try{window.__logoSfx&&window.__logoSfx()}catch(e){}goFullscreen();if(!STATS.has()){STATS.ask(open);return}sel=L.some(c=>c.id===last)?last:CITY.id;loadWx();draw();const w=STATS.who();$('#cpMe').hidden=!w;if(w)$('#cpMeT').innerHTML='<b>'+w.char+'</b> · '+w.name.replace(/[<>&]/g,'');$('#cityPanel').hidden=false};   // 플레이어 정보가 없으면 먼저 받는다. 도시 고르기부터 전체 화면(2026-12-04 사용자 요청)
  $('#tapStart').addEventListener('click',open);
  $('#cpBack').addEventListener('click',()=>{$('#cityPanel').hidden=true});
  $('#cpChg').addEventListener('click',()=>{$('#cityPanel').hidden=true;STATS.change(open)});   // 캐릭터·플레이어 정보 바꾸기(2026-12-07 사용자 선택)
  $('#title').addEventListener('click',ev=>{if(ev.target.closest('button,a,#howPanel,#cityPanel,#idPanel,#chPanel,#saved'))return;open()});   // 오락실처럼 화면 아무 데나 눌러도
- $('#start').addEventListener('click',ev=>{if(sel===CITY.id)return;ev.stopImmediatePropagation();const c=L.find(x=>x.id===sel);if(c){$('#ldCity').textContent=String(c.name).toUpperCase();if(window.ldPhoto)ldPhoto(c.id);$('#ldTip').textContent='';$('#loading').hidden=false;$('#cityPanel').hidden=true;location.href=c.url+(c.url.includes('?')?'&':'?')+'go=1'}},true);   // 다른 도시면 로딩 화면을 먼저 띄우고 그 주소로
+ $('#start').addEventListener('click',ev=>{if(sel===CITY.id)return;ev.stopImmediatePropagation();const c=L.find(x=>x.id===sel);if(c){$('#ldCity').textContent=String(c.name).toUpperCase();if(window.ldPhoto)ldPhoto(c.id);$('#ldTip').textContent='';$('#loading').hidden=false;$('#cityPanel').hidden=true;navTo(c.url+(c.url.includes('?')?'&':'?')+'go=1',c.url)}},true);   // 다른 도시면 로딩 화면을 먼저 띄우고 그 주소로
  addEventListener('pageshow',e=>{if(e.persisted&&!running){$('#loading').hidden=true}});   // 뒤로 가기로 돌아오면 로딩 화면을 걷는다   // 다른 도시면 출발 대신 그 주소로(go=1: 가서 바로 출발)
 }
 $('#start').addEventListener('click',()=>{if(running)return;goFullscreen();if(!AC)initAudio();$('#title').hidden=true;showLoading(startGame)});
@@ -5144,8 +5206,8 @@ if(QS.get('go')==='1'&&!running){try{const u=new URL(location.href);u.searchPara
   // 누르지 않고 시작해서 소리·전체화면은 브라우저가 막는다. 첫 터치에서 켠다
   // 휴대폰 터치는 손가락을 뗄 때(pointerup·touchend·click)만 브라우저가 '사용자 동작'으로 인정한다. pointerdown만 들으면 전체 화면이 거절돼서(2026-12-04 휴대폰에서 확인) 뗄 때도 듣고, 전체 화면이 될 때까지 계속 시도한다
   const EV=['pointerdown','pointerup','touchend','click','keydown'],off=()=>{for(const e of EV)removeEventListener(e,wake,true)};
-  const wake=()=>{goFullscreen();if(AC)AC.resume();if(document.fullscreenElement||document.webkitFullscreenElement)off()};
-  for(const e of EV)addEventListener(e,wake,true);document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement)off()})}
+  const wake=()=>{goFullscreen();if(AC)AC.resume();if(fsOn())off()};
+  for(const e of EV)addEventListener(e,wake,true);if(!EMB)document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement)off()})}
 })();
 </script>
 
