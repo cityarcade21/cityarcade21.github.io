@@ -3,7 +3,7 @@
    실제 상호(롯데월드타워·매직아일랜드 등)는 쓰지 않는다: 모양만, 이름은 가상 */
 window.CITY={
   id:'jamsil',
-  name:'Jamsil',
+  name:'Seoul Jamsil',
   label:'JAMSIL',
   area:'Seokchon Lake',
   tz:'Asia/Seoul',
