@@ -55,3 +55,11 @@
   - 5 엽서: 차 = s5d 케이 출발, 줌인 = s5c 카트만두. s5a 파리·s5b 비크는 잭이 건물 앞에 서서 카메라 쪽을 보게(사진 안에 잭이 있어야 함). 방법 생각: 차를 건물 반대쪽으로 돌려 세우고(setup에서 P.h+=Math.PI) F로 내림 → 사람은 차 방향을 봄, cam yaw:180으로 사람 앞에서 찍으면 건물이 사람 뒤에 옴(시험 전)
 - 합성: `REEL_FRAMES=rv/story3 python3 tools/reels/compose.py story3:s1|s2|s5 [--preview]`. rv/는 저장소 밖이라 새 세션에서는 `capture.js story3 <장면>`으로 다시 찍어야 함(서버 8802, 끝나면 끄기). 글꼴 `sh tools/reels/fonts.sh`
 - 2 오로라의 노르웨이어 목소리 "Der er det!"는 아직 안 만듦(vox/make_local_vox.py, edge-tts)
+
+## 릴스5에서 한 일(2026-12-08)
+- 새 원칙(차·줌인 1개씩, 나머지는 내려 서 있기)으로 시나리오 1·2 다시 찍음. s2b 멈춰 서서 바라봄, s2c 줌인 대신 천천히 돌기, 노르웨이어 목소리 `tools/reels/vox/no_derer.mp3`(edge-tts)
+- 사용자 요청: 1+2를 이어 30초로, 파리 → 뉴욕(타임스스퀘어 03:24 = 서울 17:24, "Can't sleep. It's 3 AM here.")
+- 음악 후보 3개를 코드로 직접 만듦(`tools/reels/music/story12_3.py`: m1 로파이, m2 신스 팝, m3 시네마틱) → 사용자가 3 시네마틱을 고름
+- 확정본: `docs/reels/story3/s12_sky_aurora.mp4`(30.0초). 다시 만들기: `REEL_FRAMES=rv/story3 python3 tools/reels/compose.py story3:s12`(MUSIC=m1_lofi 등으로 음악 바꿈). 위아래 화면은 `python3 tools/reels/story3_make.py`(가운데가 아니라 860~1820줄을 잘라 씀)
+- 남은 아쉬운 점: 케이 옷이 장면마다 바뀜(s2b 파랑, s2c 빨강), 오로라 장면에 케이가 안 보임, 뉴욕은 하늘이 좁음
+- 다음: 시나리오 5(잭의 엽서)를 새 원칙으로
