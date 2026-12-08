@@ -317,18 +317,17 @@ function metroInit(X){const THREE=X.THREE,L=(c,e)=>new THREE.MeshLambertMaterial
     mSign:tm(c),metroSign:tm(c2),guiSign:tm(c3),
     holeG:new THREE.BoxGeometry(1.7,.02,3.2),barG:new THREE.BoxGeometry(.09,.09,3.4),balG:new THREE.BoxGeometry(.05,.8,.05),railB:new THREE.BoxGeometry(1.88,1,.08),postG:new THREE.CylinderGeometry(.06,.09,3.9,8),budG:new THREE.SphereGeometry(.23,10,8),
     wallG:new THREE.BoxGeometry(.22,1,3.4),wallB:new THREE.BoxGeometry(2.12,1,.22),capG:new THREE.BoxGeometry(.3,.08,3.5),thinG:new THREE.CylinderGeometry(.04,.04,1,6),
-    poleG:new THREE.CylinderGeometry(.06,.07,5,8),discG:new THREE.CircleGeometry(.8,24),plateG:new THREE.PlaneGeometry(2.6,.84),guiG:new THREE.PlaneGeometry(3.5,.66),metroG:new THREE.PlaneGeometry(3,.76),boardG:new THREE.PlaneGeometry(3.6,1.27)};
+    poleG:new THREE.CylinderGeometry(.06,.07,5,8),discG:new THREE.CircleGeometry(.8,24),plateG:new THREE.PlaneGeometry(2.6,.84),guiG:new THREE.PlaneGeometry(3.5,.66),metroG:new THREE.PlaneGeometry(3,.76),bandG:new THREE.PlaneGeometry(2.7,.84)};
   MM.budG.scale(1,1.5,1);
   for(const v of Object.values(MM))if(v.isMaterial||v.isBufferGeometry)v.userData.shared=1}
 function plateMat(X,name){const THREE=X.THREE,[c,x]=X.cnv(512,168);x.fillStyle='#1b2f6b';x.fillRect(0,0,512,168);x.strokeStyle='#fff';x.lineWidth=8;x.strokeRect(8,8,496,152);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';
   const w=name.split(/[-–]/);if(w.length>1){x.font='bold 52px Arial,sans-serif';x.fillText(w[0].trim(),256,56,472);x.fillText(w.slice(1).join('-').trim(),256,116,472)}else{x.font='bold 56px Arial,sans-serif';x.fillText(name,256,86,472)}
   return new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)})}
-// MÉTRO 판에 역 이름(2026-12-08 사용자 선택, 시안 paris_metro_names ④): 위 노란 MÉTRO, 아래 흰 역 이름, 노란 테두리. 따로 붙은 이름판은 기마르 출구에만
-function boardMat(X,name){const THREE=X.THREE,[c,x]=X.cnv(512,180);x.fillStyle='#1b2f6b';x.fillRect(0,0,512,180);x.strokeStyle='#f2c230';x.lineWidth=10;x.strokeRect(5,5,502,170);
-  x.textAlign='center';x.textBaseline='middle';x.fillStyle='#f2c230';x.font='800 34px Arial,sans-serif';x.fillText('M É T R O',256,38);
-  x.fillStyle='#fff';const w=name.split(/ [-–—] /);
-  if(w.length>1&&name.length>16){x.font='bold 40px Arial,sans-serif';x.fillText(w[0].trim(),256,92,480);x.fillText(w.slice(1).join(' - ').trim(),256,140,480)}
-  else{x.font='bold 54px Arial,sans-serif';x.fillText(name,256,114,484)}
+// M 기둥 꼭대기 아래 역 이름 띠판(2026-12-08 사용자 선택, 시안 paris_metro_names ③): 남색 바탕, 노란 테두리, 흰 역 이름(긴 이름은 두 줄). 기마르 출구는 따로 이름판
+function bandMat(X,name){const THREE=X.THREE,[c,x]=X.cnv(512,160);x.fillStyle='#1b2f6b';x.fillRect(0,0,512,160);x.strokeStyle='#f2c230';x.lineWidth=12;x.strokeRect(6,6,500,148);
+  x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';const w=name.split(/ ?[-–—] ?/);
+  if(w.length>1&&name.length>14){x.font='bold 50px Arial,sans-serif';x.fillText(w[0].trim(),256,54,476);x.fillText(w.slice(1).join(' - ').trim(),256,110,476)}
+  else{x.font='bold 64px Arial,sans-serif';x.fillText(name,256,84,476)}
   return new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)})}
 function* metroProps(TC,A,X){if(!MM||!X)return;const THREE=X.THREE,TR=TC.TR,plates={},boards={};let yn=0;
   for(const m of MET){if(m.x<TR.x0||m.x>=TR.x1||m.z<TR.z0||m.z>=TR.z1)continue;if(++yn%6===0)yield 'metro';
@@ -342,8 +341,8 @@ function* metroProps(TC,A,X){if(!MM||!X)return;const THREE=X.THREE,TR=TC.TR,plat
       for(const e of [-.9,.9]){put(MM.postG,MM.iron,e,1.95,-1.7,0,-e*.12);put(MM.budG,MM.red,e*.68,4,-1.7)}
       card(MM.guiG,MM.guiSign,0,3.5,-1.72)}
     else{for(const e of [-.95,.95]){put(MM.wallG,MM.stone,e,.5,0);put(MM.capG,MM.stone,e,1.03,0)}put(MM.wallB,MM.stone,0,.5,1.7);
-      const bm=boards[m.n]||(boards[m.n]=boardMat(X,m.n));for(const e of [-.75,.75])put(MM.thinG,MM.pole,e,1.25,1.7).scale.y=2.5;card(MM.boardG,bm,0,2.75,1.7);
-      put(MM.poleG,MM.pole,1.45,2.5,-1.6);card(MM.discG,MM.mSign,1.45,5.7,-1.6)}
+      for(const e of [-.6,.6])put(MM.thinG,MM.pole,e,1.17,1.7).scale.y=2.33;card(MM.metroG,MM.metroSign,0,2.33,1.7);
+      put(MM.poleG,MM.pole,1.45,2.5,-1.6);card(MM.discG,MM.mSign,1.45,5.7,-1.6);card(MM.bandG,boards[m.n]||(boards[m.n]=bandMat(X,m.n)),1.45,4.42,-1.6)}
     if(m.g){const pl=plates[m.n]||(plates[m.n]=plateMat(X,m.n));   // 기마르 출구만 따로 이름판(표지판 2배, 2026-12-08 시안 paris_metro_signs ③)
       put(MM.thinG,MM.pole,1.95,1.43,-1.6).scale.y=2.85;card(MM.plateG,pl,1.85,2.85,-1.6)}
     g.position.set(px,0,pz);g.rotation.y=Math.atan2(-Math.sin(ba),Math.cos(ba));   // 계단 긴 쪽을 차도와 나란히

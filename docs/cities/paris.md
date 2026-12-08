@@ -40,4 +40,4 @@
 - 남은 할 일(paris4 → paris5 인수인계, 2026-12-08):
   1. 메트로 표지판·오벨리스크 배포 요청을 보냄(커밋은 CHANGELOG 맨 아래 paris4 줄). 배포되면 실제 주소에서 확인: `node tools/tests/paris_live_shots.js <폴더>`에 오벨리스크 카메라(게임 좌표 약 (103,3,-154)→(47.6,15,-163.6))와 메트로 출구를 더해 찍는다. 확인 전에는 완료라고 말하지 않는다
   2. 사용자가 고르지 않아 보류: 오벨리스크 밤 조명(시안 ④), 프렝탕 동쪽 건물(630,-1095) 돔, 오데옹 밤 조명, 시작 자리 150m 당기기, 앵발리드 돔 밤 조명, 역 손님 태우기 미션, 팡테옹 돔
-- 2026-12-08 paris5: 역 이름을 MÉTRO 판 안으로(시안 docs/mockups/paris_metro_names ④, extras.js boardMat, 기마르 출구만 따로 이름판). 새 구역 메트로 출구(metro.py 다시 실행, 102 → 142곳, 기존 자리 그대로·40곳 추가: 몽파르나스·렌·생플라시드·클뤼니·모베르·생조르주·테른 등). 확인은 `SHOTS=... node tools/tests/paris_live_shots.js <폴더> http://local.test/`(서버 없이 저장소 파일을 넘김)
+- 2026-12-08 paris5: 역 이름은 M 기둥 꼭대기 아래 띠판(시안 docs/mockups/paris_metro_names ③, extras.js bandMat, 기마르 출구만 따로 이름판). 새 구역 메트로 출구(metro.py 다시 실행, 102 → 142곳, 기존 자리 그대로·40곳 추가: 몽파르나스·렌·생플라시드·클뤼니·모베르·생조르주·테른 등). 확인은 `SHOTS=... node tools/tests/paris_live_shots.js <폴더> http://local.test/`(서버 없이 저장소 파일을 넘김)
