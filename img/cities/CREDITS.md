@@ -8,5 +8,11 @@
 - patagonia.jpg: "El Chalten", Nestor Galina, CC BY 2.0, https://commons.wikimedia.org/wiki/File:El_Chalten.jpg (2026-12-04 사용자가 후보 10장 중 2번을 고름: 곧은 길 끝 구름 걸린 피츠로이. 예전 사진은 "El Chaltén (5470107876)", Liam Quinn)
 - vik.jpg: "Iceland route 1 between vik and hofn", Ab5602 at English Wikipedia, 퍼블릭 도메인, https://commons.wikimedia.org/wiki/File:Iceland_route_1_between_vik_and_hofn.jpg (2026-12-04 사용자 선택. 비크 동쪽 1번 순환도로, 눈 덮인 길과 노란 반사봉)
 - lofoten.jpg: "Reine---Lofoten-Islands", Peleg, 퍼블릭 도메인, https://commons.wikimedia.org/wiki/File:Reine---Lofoten-Islands.JPG (로포텐 세션)
+- valley.jpg: "US-163-near-Monument-Valley", BenFrantzDale (English Wikipedia), CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:US-163-near-Monument-Valley.jpg (2026-12-04 사용자가 후보 10장 중 10번을 고름: US-163 남서쪽으로 곧게 뻗은 길 끝 바위산. 시안 docs/mockups/valley_card_photos.html)
+- bangkok.jpg: "BTS Skytrain Asok Station, Bangkok, Thailand (6906994988)", David McKelvey(Brisbane, Australia), CC BY 2.0, https://commons.wikimedia.org/wiki/File:BTS_Skytrain_Asok_Station,_Bangkok,_Thailand_(6906994988).jpg (2026-12-04 사용자가 후보 4장 중 1번을 고름: 밤, 고가철도 옆 육교에서 본 수쿰윗. 왼쪽 은행 간판은 잘라 냄. 시안 docs/mockups/bangkok_card_photos.html)
+- kathmandu.jpg, kathmandu_ld.jpg: "Himalayas as seen from Chandragiri Hills", Keith ss, CC0, https://commons.wikimedia.org/wiki/File:Himalayas_as_seen_from_Chandragiri_Hills.jpg (2026-12-05 사용자가 히말라야 후보 중 1번을 고름: 찬드라기리 언덕에서 본 카트만두 분지와 설산 줄기. 시안 docs/mockups/kathmandu_card_photos2.html)
+- jamsil.jpg, jamsil_ld.jpg: "Lotte World day view 5", kallerna, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Lotte_World_day_view_5.jpg (2026-12-05 사용자가 "실제 사진" 선택: 위에서 본 석촌호수 서호와 타워. 게임 안 이름은 가상이지만 사진은 실제 풍경)
+- fiji.jpg, fiji_ld.jpg: Contains modified Copernicus Sentinel data 2022-2025 (Sentinel-2 L2A, 자유 이용·출처 표시), 같은 자리 여러 날 사진의 가운데 값으로 구름을 빼고 밝기만 올림, 시가토카 자리에 분홍 점과 SIGATOKA 글자를 더함 (2026-12-06 사용자 선택: 위성 사진 시안 docs/mockups/fiji_card_photos4.html 3번)
 
 새 도시를 넣을 때는 img/cities/<id>.jpg(480×270)를 두고 여기에 출처를 한 줄 적습니다. 자유 이용 허가(CC BY, CC BY-SA, CC0, 퍼블릭 도메인) 사진만 씁니다.
+- honolulu.jpg, honolulu_ld.jpg: "View towards Diamond Head from Waikiki", Daniel Ramirez, CC BY 2.0, https://commons.wikimedia.org/wiki/File:View_towards_Diamond_Head_from_Waikiki_(5216373638).jpg (2026-12-05 사용자가 후보 중 2번을 고름: 와이키키 해변·호텔 거리 너머 다이아몬드 헤드. 시안 docs/mockups/honolulu_card_photos.html)

@@ -1,0 +1,30 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VIP 방 왼쪽 이동</title>
+<style>html,body{margin:0;background:#140a10;color:#f3e6d8;font-family:system-ui,sans-serif}#w{width:390px;height:844px;margin:0 auto}
+h1{margin:0;padding:16px 0 2px;text-align:center;font-size:17px;color:#ffd24a}.s{text-align:center;font-size:11.5px;opacity:.75;margin:0 0 10px}
+ul{font-size:12.5px;line-height:1.55;margin:12px 16px 0;padding-left:18px}li b{color:#ffd24a}.lg{display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:center;font-size:10.5px;opacity:.8;margin-top:8px}.lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:3px;vertical-align:-1px}</style></head><body>
+<div id="w"><h1>새 배치: 음료바 뒷벽 · VIP 왼쪽</h1><p class="s">위에서 본 모습 · 위쪽이 뒷벽 · Kay는 아래에서 시작</p><div style="text-align:center" id="m"></div>
+<div class="lg"><span><i style="background:#29d6ff"></i>음료바</span><span><i style="background:#ffd24a"></i>VIP 문</span><span><i style="background:#3a6"></i>게임 테이블</span><span><i style="background:#6a4a8a"></i>슬롯머신</span><span><i style="background:#7a1030"></i>VIP 소파</span></div>
+<ul><li><b>음료바</b>: VIP 문이 있던 뒷벽 가운데로 돌아감(처음 자리). 뒷벽 문은 막음</li>
+<li><b>VIP 문</b>: 왼쪽 벽 가운데(블랙잭 왼편). 그 자리 슬롯 2대 뺌</li>
+<li><b>VIP 방</b>: 왼쪽 벽 너머, 크기는 지금과 같음(14m×13m). 소파는 문 맞은편 벽, VIP 블랙잭은 뒷벽 쪽</li>
+<li>VIP 방 안 카메라·걷기 경계·심부름 길은 새 자리에 맞춰 고침</li></ul></div>
+<script>
+const S=10.6,ox=4,PX=x=>(x+23)*S+ox,PZ=z=>(z+20)*S+4;let s=`<svg width="${36*S}" height="${28*S}">`;
+s+=`<rect x="${PX(-10)}" y="${PZ(-20)}" width="${20*S}" height="${27*S}" fill="#5a1430" stroke="#2a1838" stroke-width="3"/>`;
+const zc=-4.7;s+=`<rect x="${PX(-23)}" y="${PZ(zc-7)}" width="${13*S}" height="${14*S}" fill="#3a0c24" stroke="#2a1838" stroke-width="3"/>`;
+s+=`<text x="${PX(-16.5)}" y="${PZ(zc-7)+16}" fill="#ffd24a" font-size="11" font-weight="700" text-anchor="middle">VIP LOUNGE</text>`;
+s+=`<rect x="${PX(-10)-4}" y="${PZ(zc-1.3)}" width="8" height="${2.6*S}" fill="#ffd24a"/>`;
+for(const sd of[-1,1])for(let i=0;i<7;i++){const z=3-i*3.1;if(sd<0&&z<zc+2.4&&z>zc-2.4)continue;s+=`<rect x="${PX(sd*9.3)-5}" y="${PZ(z)-5}" width="10" height="10" rx="2" fill="#6a4a8a"/>`}
+for(const [x,z,n] of[[0,-6,'BLACKJACK'],[-5,-15,'BACCARAT'],[5,-15,"HOLD'EM"]])s+=`<path d="M${PX(x)-26} ${PZ(z)}a26 26 0 0 0 52 0z" fill="#3a6"/><text x="${PX(x)}" y="${PZ(z)+14}" fill="#cfe" font-size="8" text-anchor="middle">${n}</text>`;
+for(const x of[-4.5,4.5])for(const z of[-1,-11])s+=`<circle cx="${PX(x)}" cy="${PZ(z)}" r="3" fill="#c79a3a"/>`;
+s+=`<rect x="${PX(-3.3)}" y="${PZ(-19.9)}" width="${6.6*S}" height="5" fill="#a070ff"/><rect x="${PX(-3.2)}" y="${PZ(-18.45)}" width="${6.4*S}" height="8" rx="2" fill="#29d6ff"/>`;
+for(const x of[-1.2,0,1.2])s+=`<circle cx="${PX(x)}" cy="${PZ(-17.2)}" r="3.4" fill="#d0102a" stroke="#ffd24a" stroke-width=".8"/>`;
+s+=`<text x="${PX(0)}" y="${PZ(-16)+6}" fill="#29d6ff" font-size="9" font-weight="700" text-anchor="middle">DRINK BAR</text>`;
+// VIP interior: sofa against far (left) wall facing the door, VIP table toward the back
+s+=`<rect x="${PX(-22.4)}" y="${PZ(zc+3.5-1.6)}" width="${1*S}" height="${3.2*S}" rx="3" fill="#7a1030"/><circle cx="${PX(-20.4)}" cy="${PZ(zc+3.5)}" r="4.5" fill="#c79a3a"/>`;
+s+=`<path d="M${PX(-16)} ${PZ(zc-3.2)-26}a26 26 0 0 1 0 52z" transform="rotate(0)" fill="#3a6"/><text x="${PX(-14.5)}" y="${PZ(zc-3.2)+3}" fill="#cfe" font-size="8" text-anchor="middle">VIP</text><text x="${PX(-14.5)}" y="${PZ(zc-3.2)+12}" fill="#cfe" font-size="8" text-anchor="middle">BLACKJACK</text>`;
+s+=`<text x="${PX(-19.4)}" y="${PZ(zc+5.6)}" fill="#e8a0b8" font-size="8" text-anchor="middle">소파</text>`;
+s+=`<circle cx="${PX(0)}" cy="${PZ(1.5)}" r="4.5" fill="#ff3d8b"/><text x="${PX(0)}" y="${PZ(1.5)+14}" fill="#ff9cc4" font-size="8.5" text-anchor="middle">Kay</text>`;
+s+=`<path d="M${PX(-7)} ${PZ(zc)}l-${2.2*S} 0" stroke="#ffd24a" stroke-width="1.5" stroke-dasharray="3 3" marker-end="url(#a)"/><defs><marker id="a" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0 0L6 3L0 6z" fill="#ffd24a"/></marker></defs>`;
+m.innerHTML=s+'</svg>';
+</script></body></html>

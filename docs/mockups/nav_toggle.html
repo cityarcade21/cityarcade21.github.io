@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+:root{--glass:rgba(18,12,34,.74);--line:rgba(255,214,240,.16);--amber:#ffc34d;--cyan:#3ff0ff}
+body{margin:0;background:#222;display:flex;gap:24px;padding:20px;font-family:system-ui,sans-serif}
+.ph{width:390px;height:844px;position:relative;overflow:hidden;border-radius:28px;background:linear-gradient(#1a1030,#0b0716 40%,#231236);}
+.ph:before{content:"";position:absolute;inset:300px 0 0;background:repeating-linear-gradient(90deg,#160f26 0 40px,#1d1433 40px 80px);opacity:.7}
+.cap{position:absolute;bottom:20px;left:0;right:0;text-align:center;color:#fff;font:700 22px system-ui}
+.mini{position:absolute;top:58px;left:12px;width:112px;height:112px;border-radius:10px;border:2px solid rgba(255,79,163,.55);background:#120d1f;overflow:hidden}
+.mini svg{width:100%;height:100%}
+.cash{position:absolute;top:12px;left:12px;padding:3px 9px;border-radius:10px;background:var(--glass);border:1px solid var(--line);color:#9dffc8;font:800 18px system-ui}
+.tr{position:absolute;top:12px;right:12px;display:flex;gap:8px;align-items:center}
+.b{width:44px;height:44px;border-radius:50%;background:var(--glass);border:1px solid var(--line);display:grid;place-items:center;box-sizing:border-box}
+.foot{width:96px;height:44px;border-radius:22px;background:var(--glass);border:1px solid rgba(255,195,77,.6);position:relative;display:flex;align-items:center;justify-content:space-around}
+.knob{position:absolute;top:3px;left:3px;width:44px;height:36px;border-radius:18px;background:var(--amber)}
+.foot svg{position:relative;width:24px;height:24px}
+.nav.on{border-color:rgba(63,240,255,.7);box-shadow:0 0 10px rgba(63,240,255,.35)}
+.pill{position:absolute;top:80px;right:12px;color:#fff;font:700 12px system-ui;text-shadow:0 1px 3px #000}.pill b{color:var(--amber)}
+.hl{position:absolute;top:6px;right:166px;width:56px;height:56px;border:2px dashed #ff4fa3;border-radius:50%}
+.note{position:absolute;top:120px;right:12px;color:#ff9fcf;font:600 13px system-ui;text-align:right}
+</style></head><body>
+<!-- 켜짐 -->
+<div class="ph"><div class="cash">$1,240</div>
+<div class="mini"><svg viewBox="0 0 112 112"><g stroke="#3a2d55" stroke-width="5"><path d="M0 30H112M0 70H112M30 0V112M75 0V112"/></g><path d="M56 60V30H75V8" fill="none" stroke="#3ff0ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="56" cy="60" r="5" fill="#ffc34d"/><circle cx="75" cy="8" r="5" fill="#ff4fa3"/></svg></div>
+<div class="tr">
+ <div class="b nav on"><svg width="22" height="22" viewBox="0 0 24 24" fill="#3ff0ff"><path d="M12 2 20 21 12 16.5 4 21Z"/></svg></div>
+ <div class="foot"><div class="knob"></div><svg viewBox="0 0 24 24" fill="#1a0716"><path d="M3 15.5v-3l2-4.5h14l2 4.5v3z"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="15" cy="4" r="2" fill="#fff"/><path d="M13.5 7.5 11 13l3.5 2.5-1.5 5.5M11 13l-3 3H4.5M13.5 8l2.5 3 3 .5"/></svg></div>
+ <div class="b"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M3 8.5h4l1.6-2.5h6.8L17 8.5h4v11H3z"/><circle cx="12" cy="13.5" r="3.6"/></svg></div>
+</div><div class="hl"></div>
+<div class="pill"><b>DELIVERY</b> 420 m</div>
+<div class="cap">① 네비 켜짐 (하늘색, 미니맵에 길 선)</div></div>
+<!-- 꺼짐 -->
+<div class="ph"><div class="cash">$1,240</div>
+<div class="mini"><svg viewBox="0 0 112 112"><g stroke="#3a2d55" stroke-width="5"><path d="M0 30H112M0 70H112M30 0V112M75 0V112"/></g><circle cx="56" cy="60" r="5" fill="#ffc34d"/><circle cx="75" cy="8" r="5" fill="#ff4fa3"/></svg></div>
+<div class="tr">
+ <div class="b nav"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 2 20 21 12 16.5 4 21Z" fill="none" stroke="#8a7fa3" stroke-width="2" stroke-linejoin="round"/><path d="M3 3 21 21" stroke="#8a7fa3" stroke-width="2.2" stroke-linecap="round"/></svg></div>
+ <div class="foot"><div class="knob"></div><svg viewBox="0 0 24 24" fill="#1a0716"><path d="M3 15.5v-3l2-4.5h14l2 4.5v3z"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="15" cy="4" r="2" fill="#fff"/><path d="M13.5 7.5 11 13l3.5 2.5-1.5 5.5M11 13l-3 3H4.5M13.5 8l2.5 3 3 .5"/></svg></div>
+ <div class="b"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M3 8.5h4l1.6-2.5h6.8L17 8.5h4v11H3z"/><circle cx="12" cy="13.5" r="3.6"/></svg></div>
+</div><div class="hl"></div>
+<div class="pill"><b>DELIVERY</b> 420 m</div>
+<div class="cap">② 네비 꺼짐 (회색 빗금, 길 선 없음)</div></div>
+</body></html>

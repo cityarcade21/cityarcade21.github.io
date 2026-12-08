@@ -17,7 +17,8 @@ const BASE=(process.argv[2]||'http://127.0.0.1:8802/').replace(/\/?$/,'/');
     return {ctx,p,errs,miss}};
   // 목록 읽기
   const L=await open('');await L.p.waitForTimeout(1500);
-  const list=await L.p.evaluate(()=>(window.CITY_LIST||[]).map(c=>({id:c.id,url:c.url})));await L.ctx.close();
+  let list=await L.p.evaluate(()=>(window.CITY_LIST||[]).map(c=>({id:c.id,url:c.url})));await L.ctx.close();
+  if(process.env.ONLY)list=process.env.ONLY.split(',').map(id=>({id,url:'/?city='+id}));   // ONLY=jamsil: 이 도시만(숨긴 도시도 됨)
   if(!list.length){console.log('FAIL: CITY_LIST가 비었음');process.exit(1)}
   let bad=0;
   for(const c of list){

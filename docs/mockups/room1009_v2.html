@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>Room1009 시안 2 (고급 호텔 복도)</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#111;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;padding:24px;display:flex;gap:28px;flex-wrap:wrap;justify-content:center}
+.ph{width:390px;height:844px;border-radius:40px;overflow:hidden;position:relative;background:#efeae3}
+/* 천장·벽 */
+.ceil{position:absolute;left:0;right:0;top:0;height:70px;background:linear-gradient(#f7f3ee,#e9e3da);border-bottom:2px solid #d9d0c4}
+.dl{position:absolute;top:30px;width:16px;height:16px;border-radius:50%;background:#fffbe8;box-shadow:0 0 18px 8px rgba(255,236,190,.7)}
+.wall{position:absolute;left:0;right:0;top:72px;bottom:150px;background:linear-gradient(90deg,#e6ded2,#f3eee7 30%,#f3eee7 70%,#e3dbcf)}
+.pan{position:absolute;top:96px;width:26px;height:560px;border:3px solid #1d2f4a;background:#b9c6d6}
+.pan.l{left:-8px}.pan.r{right:-8px}
+/* 벽등 */
+.sc{position:absolute;left:22px;top:150px;width:30px;height:60px}
+.sc .arm{position:absolute;left:12px;top:0;width:6px;height:22px;background:#8a6a2e;border-radius:3px}
+.sc .lamp{position:absolute;left:3px;top:16px;width:24px;height:38px;border:2px solid #8a6a2e;border-radius:10px 10px 4px 4px;background:radial-gradient(#fff8dc,#ffd98a 60%,#d9a44a);box-shadow:0 0 30px 14px rgba(255,214,140,.55)}
+.sc.off .lamp{background:#9c8a70;box-shadow:none}
+/* 문틀·문 */
+.frame{position:absolute;left:38px;right:38px;top:96px;height:600px;background:#1d2f4a;border-radius:2px;box-shadow:0 10px 30px rgba(0,0,0,.25),inset 0 0 0 6px #24395a}
+.door{position:absolute;left:22px;right:22px;top:22px;bottom:0;background:linear-gradient(90deg,#f4f1ec,#fbf9f6 50%,#efebe5);box-shadow:inset 0 0 0 1px #ddd6cc}
+.pnl{position:absolute;left:24px;right:24px;border:3px solid #ddd5ca;box-shadow:inset 0 0 0 2px #fff,0 1px 0 #fff;background:
+  linear-gradient(to top right,transparent 49.6%,rgba(0,0,0,.05) 50%,transparent 50.4%),linear-gradient(to top left,transparent 49.6%,rgba(0,0,0,.05) 50%,transparent 50.4%),
+  linear-gradient(160deg,#fbfaf7,#ece7e0)}
+.pnl.a{top:26px;height:250px}.pnl.b{top:300px;bottom:26px}
+.viewer{position:absolute;left:50%;top:150px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:radial-gradient(#222 40%,#c9a35a 45%)}
+.lever{position:absolute;right:20px;top:300px;width:58px;height:12px;border-radius:6px;background:linear-gradient(#f2d68e,#b98a35);transform-origin:right center;box-shadow:0 2px 3px rgba(0,0,0,.25)}
+.rose{position:absolute;right:14px;top:292px;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fbe7ae,#b98a35)}
+.knocker{position:absolute;left:50%;top:205px;margin-left:-16px;width:32px;height:40px;border:4px solid #c49a45;border-radius:50% 50% 45% 45%;border-top-width:6px}
+.under{position:absolute;left:22px;right:22px;bottom:-4px;height:4px;background:#ffe2a8;box-shadow:0 0 18px 6px rgba(255,210,140,.7)}
+.under.off{background:#776a5c;box-shadow:none}
+/* 호수판 */
+.plate{position:absolute;right:4px;top:330px;width:30px;height:74px;border-radius:15px;background:linear-gradient(#f5efe6,#dcd2c3);box-shadow:0 2px 6px rgba(0,0,0,.2);display:flex;flex-direction:column;align-items:center;padding-top:8px;gap:8px}
+.plate b{font:700 10px Georgia,serif;color:#1d2f4a;letter-spacing:-.3px}
+.plate i{width:8px;height:8px;border-radius:50%;background:#7fd3ff;box-shadow:0 0 6px #7fd3ff}
+/* 바닥 */
+.marble{position:absolute;left:0;right:0;top:694px;height:22px;background:linear-gradient(#fff,#e7e3de);border-top:1px solid #d6d0c8}
+.carpet{position:absolute;left:0;right:0;top:716px;bottom:0;background-color:#1f3558;
+ background-image:radial-gradient(circle at 50% 50%,#f3f1ec 0 9px,transparent 10px),radial-gradient(circle at 0 0,transparent 15px,#f3f1ec 16px 20px,transparent 21px),radial-gradient(circle at 50% 50%,transparent 22px,#f3f1ec 23px 26px,transparent 27px);
+ background-size:56px 40px}
+.logo{position:absolute;top:44px;left:0;right:0;text-align:center;font:italic 600 15px "Didot","Bodoni 72",Georgia,serif;letter-spacing:4px;color:#8a6a2e;z-index:3}
+.btn{position:absolute;left:50%;transform:translateX(-50%);bottom:40px;width:290px;padding:17px;border-radius:40px;background:rgba(20,30,50,.82);border:1.5px solid #d8b56a;
+ color:#f5dfa8;font-size:17px;font-weight:700;text-align:center;letter-spacing:4px;backdrop-filter:blur(4px);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.btn.dim{color:#b9a98a;border-color:#6d6150;font-weight:400;letter-spacing:1px;font-size:15px}
+.toast{position:absolute;left:24px;right:24px;bottom:112px;padding:14px;border-radius:18px;background:rgba(20,30,50,.85);text-align:center;color:#f1e6cf;font-size:15px;line-height:1.6}
+.toast small{display:block;color:#b9ab90;font-size:12.5px}
+/* K 화면 */
+.kbg{position:absolute;inset:0;background:url(room1009_kayfull.jpg) center top/cover}
+.kglow{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,transparent 40%,rgba(30,10,20,.5) 100%),linear-gradient(transparent 55%,rgba(20,8,16,.85))}
+.edge{position:absolute;top:0;bottom:0;width:16px;background:#1d2f4a}
+.edge.l{left:0}.edge.r{right:0}
+.dlg{position:absolute;left:14px;right:14px;bottom:22px;background:rgba(22,14,26,.86);border:1.5px solid #d8b56a;border-radius:22px;padding:18px;backdrop-filter:blur(6px)}
+.name{display:inline-block;color:#1d1408;background:linear-gradient(90deg,#f5dfa8,#d8b56a);font-size:13px;font-weight:800;letter-spacing:2px;padding:3px 14px;border-radius:20px;margin-bottom:8px}
+.say{font-size:16px;line-height:1.65;color:#fff7ea;margin-bottom:8px}
+.ch{padding:11px 14px;margin-top:8px;border-radius:14px;background:rgba(216,181,106,.12);border:1px solid rgba(216,181,106,.5);color:#f8ecd2;font-size:15px}
+.ch b{color:#e9c87d;margin-right:8px}
+.cap{width:390px;color:#ccc;font-size:14px;margin-bottom:-18px}
+.col{display:flex;flex-direction:column;gap:24px}
+</style></head><body>
+
+<div class="col"><div class="cap">① 첫 화면: 문이 화면을 거의 가득 채움</div>
+<div class="ph" id="s1">
+ <div class="ceil"><div class="dl" style="left:90px"></div><div class="dl" style="left:284px"></div></div>
+ <div class="wall"></div><div class="pan l"></div><div class="pan r"></div>
+ <div class="logo">ROOM 1009</div>
+ <div class="frame"><div class="door"><div class="pnl a"></div><div class="pnl b"></div><div class="viewer"></div><div class="knocker"></div><div class="rose"></div><div class="lever"></div><div class="under"></div></div></div>
+ <div class="sc"><div class="arm"></div><div class="lamp"></div></div>
+ <div class="plate"><b>1009</b><i></i></div>
+ <div class="marble"></div><div class="carpet"></div>
+ <div class="btn">똑 · 똑 · 똑</div>
+</div></div>
+
+<div class="col"><div class="cap">② 없는 척: 문 아래 불빛과 벽등이 꺼짐</div>
+<div class="ph" id="s2">
+ <div class="ceil"><div class="dl" style="left:90px;opacity:.5"></div><div class="dl" style="left:284px;opacity:.5"></div></div>
+ <div class="wall" style="filter:brightness(.8)"></div><div class="pan l"></div><div class="pan r"></div>
+ <div class="logo">ROOM 1009</div>
+ <div class="frame" style="filter:brightness(.82)"><div class="door"><div class="pnl a"></div><div class="pnl b"></div><div class="viewer"></div><div class="knocker"></div><div class="rose"></div><div class="lever"></div><div class="under off"></div></div></div>
+ <div class="sc off"><div class="arm"></div><div class="lamp"></div></div>
+ <div class="plate"><b>1009</b><i style="background:#555;box-shadow:none"></i></div>
+ <div class="marble"></div><div class="carpet"></div>
+ <div class="toast">……<br>방금까지 새어 나오던 불빛이 꺼졌어요.<small>안에서 작게 웃는 소리가 난 것 같기도 하고…</small></div>
+ <div class="btn dim">조금 뒤에 다시 올게요 (10)</div>
+</div></div>
+
+<div class="col"><div class="cap">③ 문이 열리면: K가 화면 가득</div>
+<div class="ph" id="s3">
+ <div class="kbg"></div><div class="kglow"></div><div class="edge l"></div><div class="edge r"></div>
+ <div class="dlg"><span class="name">K</span>
+  <div class="say">어머, 이 시간에?<br>…들어오진 말고, 거기서 얘기해요.</div>
+  <div class="ch"><b>1</b>앞으로 어떻게 될지 알고 싶어요</div>
+  <div class="ch"><b>2</b>기분 좋아지는 말 한마디만 해 주세요</div>
+  <div class="ch"><b>3</b>아, 그냥 얼굴 보러 왔어요</div>
+ </div>
+</div></div>
+</body></html>

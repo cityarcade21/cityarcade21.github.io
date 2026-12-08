@@ -36,7 +36,7 @@ window.CITY={
     {n:'ONE57',x:-74,z:-560},
     {n:'HEARST TOWER',x:-488,z:-483},
     {n:'ED SULLIVAN',x:-268,z:-228,sign:'ED SULLIVAN THEATER',st:'marquee'},
-    {n:'COLUMBUS CIRCLE',x:-432,z:-688},
+    {n:'COLUMBUS CIRCLE',x:-430,z:-684,ccircle:1,free:1},{n:'COLUMBUS CIRCLE',x:-536,z:-695,ccTwin:1,h:48,noMap:1},{n:'COLUMBUS CIRCLE',x:-458,z:-772,ccGlobe:1,free:1,noMap:1},{n:'MAINE MONUMENT',x:-354,z:-736,mm:'MAINE MON.',maine:1,free:1},   // 콜럼버스 서클(가운데 기념탑·분수, 서쪽 쌍둥이 유리 탑, 북쪽 지구본, 공원 모퉁이 메인 기념비)
     {n:'CENTRAL PARK',x:-60,z:-1240,big:1,park:1},
     {n:'LINCOLN CENTER',x:-786,z:-1055,sign:'LINCOLN CENTER',st:'plaza',fountain:1},
     {n:'THE DAKOTA',x:-457,z:-1732,dakota:1},
@@ -46,5 +46,7 @@ window.CITY={
     {n:'BETHESDA FOUNTAIN',x:70,z:-1718,mm:'BETHESDA',park:1},
     {n:'THE FRICK',x:501,z:-1601},
     {n:'METLIFE',x:740,z:514,metlife:1},{n:'HELMSLEY',x:732,z:405,helmsley:1,h:45},{n:'GRAND CENTRAL',x:739,z:614,gct:1},   // 파크 애비뉴 끝(실제 자리, 게임 좌표)
+    {n:'WALDORF ASTORIA',x:782,z:109,mm:'WALDORF',waldorf:1,h:70},{n:"ST. BART'S",x:807,z:-19,stbart:1,mat:'brick',h:20},
+    {n:'APPLE 5TH AVE',x:485,z:-637,mm:'APPLE',apple:1,free:1},{n:'PULITZER FOUNTAIN',x:374,z:-664,mm:'PULITZER',pulitzer:1,free:1},{n:'ROCKEFELLER RINK',x:310,z:91,mm:'RINK',rink:1,free:1},   // free: 건물에 안 붙이고 빈 자리에 세움
   ]
 };

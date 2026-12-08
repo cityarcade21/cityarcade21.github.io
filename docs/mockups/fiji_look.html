@@ -1,0 +1,67 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=390">
+<title>피지 모양 시안</title>
+<style>body{margin:0;background:#0b0a14;color:#fff;font-family:"Chakra Petch",Arial,sans-serif;width:390px}
+h1{font-size:13px;letter-spacing:.18em;text-align:center;margin:14px 0 4px;color:#9aa}
+p.n{font-size:11.5px;color:#aab;text-align:center;margin:0 10px 10px;line-height:1.45}
+.c{margin:0 14px 10px;background:#171527;border:1px solid #2b2840;border-radius:12px;overflow:hidden;position:relative}
+.c svg{display:block;width:100%;height:auto}
+.c i{position:absolute;top:6px;left:6px;background:#ff4fa3;font-style:normal;font-weight:700;font-size:16px;width:26px;height:26px;border-radius:50%;text-align:center;line-height:26px}
+.c .d{font-size:11.5px;color:#cfd;padding:6px 10px 8px;line-height:1.45}.c .d b{color:#fff}</style>
+<h1>FIJI · 피지 모양 후보 4</h1>
+<p class="n">같은 자리(읍내 밖 퀸스 로드) 운전 화면. 차·길 표시는 그대로, 길가·집·나무·땅만 다르게</p>
+<div id="L"></div>
+<script>
+const V=[
+ {t:'수수한 시골',d:'<b>길가</b> 풀 둑(보도 없음) · <b>집</b> 흰·하늘색 단층, 회색 양철 지붕 · <b>나무</b> 야자수 드문드문 · <b>땅</b> 초록 풀',
+  sky:['#7fc4ef','#d7eefa'],verge:'#5d9a3e',ground:'#4f8a3a',walls:['#f1efe6','#bfe0ee','#e8e3d2'],roofs:['#9aa3a8','#8d969b'],palms:4,houses:3,stilts:0,shop:0,flowers:0},
+ {t:'알록달록 열대',d:'<b>길가</b> 붉은 흙 갓길 + 풀 · <b>집</b> 분홍·노랑·민트 벽, 빨강·초록 양철 지붕 · <b>나무</b> 야자수 많이, 히비스커스 · <b>땅</b> 밝은 연두',
+  sky:['#4fb3ee','#c9ecff'],verge:'#b8643a',ground:'#6aae3c',walls:['#f6b3c8','#ffe27a','#9de3cf'],roofs:['#c8312e','#2e8b57'],palms:8,houses:3,stilts:0,shop:0,flowers:1},
+ {t:'바닷가 마을',d:'<b>길가</b> 모래 갓길 · <b>집</b> 낮은 기둥 위 나무집(부레 느낌), 짙은 갈색 지붕 · <b>나무</b> 기울어진 야자수 · <b>땅</b> 모래색, 멀리 바다',
+  sky:['#5cc0f0','#e2f6ff'],verge:'#e3cf9a',ground:'#d9c58c',walls:['#c9a77a','#e8dcc0','#b98c5c'],roofs:['#5a4030','#6b4a32'],palms:6,houses:3,stilts:1,shop:0,flowers:0,sea:1},
+ {t:'읍내 상가',d:'<b>길가</b> 회색 보도 + 처마 그늘 · <b>집</b> 2층 콘크리트 상가, 1층 차양·간판(가짜 상호) · <b>나무</b> 길 가운데 야자수 · <b>땅</b> 풀',
+  sky:['#86c8ee','#e4f3fb'],verge:'#9a9a94',ground:'#5f9440',walls:['#f3f0e8','#f4d35e','#e86a5c'],roofs:['#d9d6cc','#bfbbb0'],palms:3,houses:0,stilts:0,shop:1,flowers:0}
+];
+const W=358,H=200,HZ=88,VX=179;
+function palm(x,y,s,lean){const tx=x+lean*s*14,ty=y-46*s;let g=`<path d="M${x} ${y}Q${x+lean*s*6} ${y-24*s} ${tx} ${ty}" stroke="#7a5a3a" stroke-width="${3.2*s}" fill="none"/>`;
+ for(const a of [-160,-120,-70,-25,20,60,200]){const r=a*Math.PI/180,ex=tx+Math.cos(r)*20*s,ey=ty+Math.sin(r)*11*s+6*s;g+=`<path d="M${tx} ${ty}Q${(tx+ex)/2} ${ty-7*s} ${ex} ${ey}" stroke="#2f8a3a" stroke-width="${3*s}" fill="none" stroke-linecap="round"/>`}
+ return g+`<circle cx="${tx}" cy="${ty+2*s}" r="${2.2*s}" fill="#6b4b2a"/>`}
+function house(x,y,s,v,i){const w=46*s,h=22*s,wall=v.walls[i%3],roof=v.roofs[i%2];let g='';const by=v.stilts?y-7*s:y;
+ if(v.stilts)for(const px of [x+3*s,x+w-5*s,x+w/2])g+=`<rect x="${px}" y="${by}" width="${2*s}" height="${7*s}" fill="#5a4030"/>`;
+ g+=`<rect x="${x}" y="${by-h}" width="${w}" height="${h}" fill="${wall}"/>`;
+ g+=v.stilts?`<path d="M${x-5*s} ${by-h}L${x+w/2} ${by-h-16*s}L${x+w+5*s} ${by-h}Z" fill="${roof}"/>`:`<path d="M${x-3*s} ${by-h}L${x+6*s} ${by-h-9*s}L${x+w-6*s} ${by-h-9*s}L${x+w+3*s} ${by-h}Z" fill="${roof}"/>`+[1,2,3,4,5].map(k=>`<line x1="${x+k*w/6}" y1="${by-h-8*s}" x2="${x+k*w/6}" y2="${by-h}" stroke="#0002" stroke-width="${.6*s}"/>`).join('');
+ g+=`<rect x="${x+6*s}" y="${by-h+6*s}" width="${8*s}" height="${7*s}" fill="#3b4a55"/><rect x="${x+w-14*s}" y="${by-h+6*s}" width="${8*s}" height="${7*s}" fill="#3b4a55"/><rect x="${x+w/2-4*s}" y="${by-h+8*s}" width="${8*s}" height="${h-8*s}" fill="#7a5236"/>`;
+ return g}
+function shop(x,y,s,v,i){const w=64*s,h=40*s;const c=v.walls[i%3];const names=['BULA MART','ROTI HOUSE','KAVA BAR','SIGA STORE'];
+ return `<rect x="${x}" y="${y-h}" width="${w}" height="${h}" fill="${c}"/><rect x="${x}" y="${y-h-3*s}" width="${w}" height="${3*s}" fill="${v.roofs[0]}"/>`+
+ [0,1,2].map(k=>`<rect x="${x+5*s+k*20*s}" y="${y-h+5*s}" width="${13*s}" height="${9*s}" fill="#5b7080"/>`).join('')+
+ `<rect x="${x-2*s}" y="${y-h/2+2*s}" width="${w+4*s}" height="${5*s}" fill="#2e6fa8"/><text x="${x+w/2}" y="${y-h/2+0.5*s}" font-size="${6.5*s}" fill="#222" text-anchor="middle" font-weight="700" font-family="Arial">${names[i%4]}</text>`+
+ `<rect x="${x+4*s}" y="${y-h/2+7*s}" width="${w-8*s}" height="${h/2-7*s}" fill="#2a2a2a" opacity=".55"/>`}
+function flowers(x,y,s){let g='';for(let k=0;k<7;k++){const fx=x+k*6*s,fy=y-3*s-(k%2)*3*s;g+=`<circle cx="${fx}" cy="${fy}" r="${3.6*s}" fill="#2f7a35"/><circle cx="${fx+1*s}" cy="${fy-1*s}" r="${1.6*s}" fill="${k%2?'#e8344a':'#ff7aa8'}"/>`}return g}
+function scene(v,ix){let g=`<defs><linearGradient id="sky${ix}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${v.sky[0]}"/><stop offset="1" stop-color="${v.sky[1]}"/></linearGradient></defs>`;
+ g+=`<rect width="${W}" height="${HZ}" fill="url(#sky${ix})"/><circle cx="300" cy="22" r="9" fill="#fff7d6"/>`;
+ g+=`<path d="M0 ${HZ}L40 ${HZ-18}L90 ${HZ-8}L140 ${HZ-26}L200 ${HZ-10}L250 ${HZ-22}L310 ${HZ-6}L358 ${HZ-16}L358 ${HZ}Z" fill="#6f9a7a" opacity=".8"/>`;
+ if(v.sea)g+=`<rect x="0" y="${HZ-4}" width="130" height="10" fill="#26b3c8"/><rect x="0" y="${HZ-4}" width="130" height="2" fill="#bff3f6"/>`;
+ g+=`<rect y="${HZ}" width="${W}" height="${H-HZ}" fill="${v.ground}"/>`;
+ // 길가(갓길/보도)와 차도
+ g+=`<path d="M${VX-14} ${HZ}L${VX+14} ${HZ}L${W+60} ${H}L-60 ${H}Z" fill="${v.verge}"/>`;
+ g+=`<path d="M${VX-9} ${HZ}L${VX+9} ${HZ}L${W-10} ${H}L10 ${H}Z" fill="#4a4a52"/>`;
+ g+=`<path d="M${VX-1} ${HZ}L${VX+1} ${HZ}L${VX+3} ${H}L${VX-3} ${H}Z" fill="#f2c230"/><path d="M${VX+2} ${HZ}L${VX+3} ${HZ}L${VX+9} ${H}L${VX+5} ${H}Z" fill="#f2c230"/>`;
+ g+=`<path d="M${VX-8} ${HZ}L${VX-7} ${HZ}L20 ${H}L14 ${H}Z" fill="#eee" opacity=".8"/><path d="M${VX+7} ${HZ}L${VX+8} ${HZ}L${W-14} ${H}L${W-20} ${H}Z" fill="#eee" opacity=".8"/>`;
+ // 양쪽 물건(먼 것부터)
+ const items=[];const depth=[0.35,0.55,0.8,1.15];
+ depth.forEach((s,k)=>{const yb=HZ+(H-HZ)*((s-0.3)/1.0)*0.9+4;const off=(28+120*s);
+  for(const side of [-1,1]){const x=side<0?VX-off-(v.shop?64:46)*s:VX+off;
+   if(v.shop&&k<3)items.push([yb,shop(x,yb,s,v,k+(side>0?1:0))]);
+   else if(v.houses&&k<3&&(k+(side>0))%2==0)items.push([yb,house(x,yb,s,v,k+(side>0?2:0))]);
+   if(v.flowers&&k>=1&&k<3)items.push([yb+1,flowers(side<0?x+10*s:x,yb+2,s)]);}});
+ const np=v.palms;for(let k=0;k<np;k++){const s=v.shop?0.4+0.35*(k/np):0.45+0.8*(k/np);const yb=HZ+(H-HZ)*((s-0.3)/1.0)*0.9+8;const side=k%2?1:-1;
+  const x=v.shop?VX+side*(2):(side<0?VX-(40+110*s)-(k%3)*8:VX+(40+110*s)+(k%3)*8);const lean=v.sea?(side<0?-.8:.6):(k%3-1)*.35;
+  items.push([yb+.5,palm(x,yb,s*(v.shop?0.9:1),lean)])}
+ items.sort((a,b)=>a[0]-b[0]).forEach(it=>g+=it[1]);
+ // 플레이어 차(엔진 그대로)
+ g+=`<g transform="translate(${VX-30} ${H-48})"><rect x="4" y="10" width="52" height="26" rx="5" fill="#2c5fb8"/><rect x="10" y="2" width="40" height="13" rx="4" fill="#dfe8f2"/><rect x="6" y="20" width="10" height="5" fill="#ffd23f"/><rect x="44" y="20" width="10" height="5" fill="#ffd23f"/><rect x="0" y="34" width="60" height="7" rx="2" fill="#222"/></g>`;
+ // 화면 글자(엔진 표시 흉내)
+ g+=`<rect x="36" y="6" width="60" height="16" rx="3" fill="#000a"/><text x="42" y="18" font-size="9" fill="#9f9" font-family="Arial" font-weight="700">CASH $0</text><text x="${W-8}" y="17" font-size="8" fill="#fff" text-anchor="end" font-family="Arial">10:00 AM SIGATOKA</text>`;
+ return `<svg viewBox="0 0 ${W} ${H}">${g}</svg>`}
+document.getElementById('L').innerHTML=V.map((v,i)=>`<div class="c"><i>${i+1}</i>${scene(v,i)}<div class="d"><b>${v.t}</b> — ${v.d}</div></div>`).join('');
+</script>

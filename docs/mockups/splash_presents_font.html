@@ -1,0 +1,47 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>시안: PRESENTS 글꼴 5가지</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Chakra+Petch:wght@700&family=Press+Start+2P&family=Silkscreen&family=VT323&display=block">
+<style>
+body{margin:0;background:#1a1a22;color:#ddd;font:14px/1.5 sans-serif;padding:16px}
+h1{font-size:18px;margin:0 0 4px}p.d{margin:0 0 14px;color:#aaa}
+.row{display:flex;gap:22px;flex-wrap:wrap}
+.ph{width:390px;height:844px;position:relative;border-radius:28px;overflow:hidden;border:3px solid #333}
+.cap{font-weight:700;margin:0 0 6px;font-size:15px}
+.sp{position:absolute;inset:0;background:#05030c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;overflow:hidden}
+.sp:after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.55) 0 2px,transparent 2px 4px),radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.75) 100%)}
+.spW,.spP{display:flex;filter:drop-shadow(0 0 6px rgba(157,255,200,.75));zoom:.5;gap:var(--g)}
+.spC{display:grid;grid-template-columns:repeat(5,var(--c));grid-auto-rows:var(--c);gap:var(--gp);transform:scale(0)}
+.spC i{background:#9dffc8}.spC u{background:transparent}
+.spW .spC{animation:spPop .34s steps(4) forwards}
+.spP .spC{animation:spPop .16s steps(2) forwards}
+@keyframes spPop{0%{transform:scale(0) translateY(40%)}50%{transform:scale(1.55) translateY(-25%)}75%{transform:scale(.85)}100%{transform:scale(1)}}
+.spL{display:flex;align-items:center;gap:10px;margin-top:60px;font:700 12px/1 monospace;color:#5d8f75;letter-spacing:.15em}
+.bar{width:117px;height:9px;background:repeating-linear-gradient(90deg,#1b3a2b 0 9px,transparent 9px 12px)}
+.tx{display:flex;align-items:center;color:#9dffc8;filter:drop-shadow(0 0 4px rgba(157,255,200,.7));line-height:1}
+.tx b{font-weight:inherit;opacity:0;animation:ty .01s forwards}
+.tx .cur{display:inline-block;width:.6em;height:.9em;background:#9dffc8;margin-left:.2em;opacity:0;animation:bl .5s steps(1) infinite}
+@keyframes ty{to{opacity:1}}@keyframes bl{0%{opacity:1}50%{opacity:0}}
+.f1{font:400 11px 'Silkscreen';letter-spacing:.32em}
+.f2{font:400 17px 'VT323';letter-spacing:.3em}
+.f3{font:400 8px 'Press Start 2P';letter-spacing:.3em}
+.f4{font:700 11px 'Chakra Petch';letter-spacing:.55em}
+.f5{font:400 10px 'Bungee';letter-spacing:.4em}
+button{font:700 14px sans-serif;padding:10px 14px;margin:0 0 16px;border-radius:8px;border:0;background:#9dffc8;color:#05030c}
+</style></head><body>
+<h1>PRESENTS 글꼴 시안 5가지 (휴대폰 세로 390×844)</h1>
+<p class="d">ECONOPOLE은 그대로 두었습니다. PRESENTS는 지금보다 작게(지금의 약 65%) 줄이고 글꼴만 바꿨습니다. 0번은 비교용으로 넣은 지금 모습입니다.</p>
+<button onclick="build()">애니메이션 다시 보기</button>
+<div class="row" id="row"></div>
+<script>
+var F={E:'1111110000111101000011111',C:'0111110000100001000001111',O:'0111010001100011000101110',N:'1000111001101011001110001',P:'1111010001111101000010000',L:'1000010000100001000011111',R:'1111010001111101010010010',S:'0111110000011100000111110',T:'1111100100001000010000100'};
+function word(el,txt,c,gp,g,d0,dt){el.style.setProperty('--c',c+'px');el.style.setProperty('--gp',gp+'px');el.style.setProperty('--g',g+'px');
+ txt.split('').forEach(function(ch,k){var b=document.createElement('div');b.className='spC';b.style.animationDelay=(d0+k*dt)+'s';
+  b.innerHTML=F[ch].split('').map(function(v){return v==='1'?'<i></i>':'<u></u>'}).join('');el.appendChild(b)})}
+var OPT=[['0. 지금 (비교용, 줄이기 전)',null],['1. Silkscreen: 작은 도트 글꼴, 가장 깔끔함','f1'],['2. VT323: 옛날 컴퓨터 화면 글씨','f2'],['3. Press Start 2P: 오락실 게임 글씨','f3'],['4. Chakra Petch: 지금 게임 글자와 같은 글꼴, 자간 넓게','f4'],['5. Bungee: 굵고 둥근 간판 글씨','f5']];
+function build(){var row=document.getElementById('row');row.innerHTML='';
+ OPT.forEach(function(o){var w=document.createElement('div');w.innerHTML='<div class="cap">'+o[0]+'</div><div class="ph"><div class="sp"><div class="spW"></div><div class="pp"></div><div class="spL"><span class="bar"></span><b>LOADING</b></div></div></div>';row.appendChild(w);
+  var c=5;word(w.querySelector('.spW'),'ECONOPOLE',c,1,c+1,.25,.16);var pp=w.querySelector('.pp');
+  if(!o[1]){pp.className='spP';word(pp,'PRESENTS',4,1,5,1.85,.09)}
+  else{pp.className='tx '+o[1];pp.innerHTML='PRESENTS'.split('').map(function(ch,k){return '<b style="animation-delay:'+(1.85+k*.09)+'s">'+ch+'</b>'}).join('')+'<span class="cur" style="animation-delay:2.6s"></span>'}})}
+document.fonts.ready.then(build);
+</script></body></html>
