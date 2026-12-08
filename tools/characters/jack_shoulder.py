@@ -9,7 +9,7 @@ chars/jack/jack_game.json 의 suit.mph 에 적는다(왼·오른 따로). 게임
 import json,sys,math,numpy as np
 arg=lambda k,d:float(sys.argv[k]) if len(sys.argv)>k else d
 T0,T1=arg(1,-.4),arg(2,1.5)
-IT,R0,R1,SHR=int(arg(3,14)),arg(4,.9),arg(5,1.8),arg(6,.8)   # 어깨 모서리 둘레(R0 안 전부~R1 밖 0)를 IT번 매끈하게, 몸은 그 안에서 SHR배로 줄여 셔츠 속에 둔다   # 모델 단위(1≈11cm), 관절에서 팔 방향으로 잰 거리
+IT,R0,R1,SHR,CH=int(arg(3,6)),arg(4,.7),arg(5,1.4),arg(6,.8),arg(7,0)   # 어깨 모서리 둘레(R0 안 전부~R1 밖 0)를 IT번 매끈하게, 몸은 그 안에서 SHR배로 줄여 셔츠 속에 둔다   # 모델 단위(1≈11cm), 관절에서 팔 방향으로 잰 거리
 CL,RAISE,FWD=-7,-21,-3          # index.html KA.jack 과 같은 값
 FILES=['chars/jack/jack_game.json','tools/characters/makehuman/jack/game/jack_game.json']
 M=json.load(open(FILES[0]));BD={b['name']:b for b in M['bones']};names=[b['name'] for b in M['bones']]
@@ -51,6 +51,9 @@ def fix(mesh):
         A2,T2=skin(W,P0,SI2,W2);Q=np.einsum('nij,nj->ni',A2,P0)+T2
         # 어깨 모서리: 셔츠 어깨 꼭대기가 소매보다 불룩해, 팔을 내리면 모서리 아래가 안으로 들어가 보인다 → 모서리 둘레만 매끈하게 고른다
         Jp=W['upperarm_'+side][1];C=Jp+np.array([(1 if side=='l' else -1)*.45,.3,0]);m=np.clip((R1-np.linalg.norm(Q-C,axis=1))/(R1-R0),0,1);m=m*m*(3-2*m)
+        if mesh['name']=='suit' and CH:   # (시험용, 기본 끔) 가슴 사선 주름도 같이 고르면 셔츠가 안으로 들어가 살이 비쳤다
+            sx=(1 if side=='l' else -1)*Q[:,0];f=lambda v,a,b:np.clip((v-a)/(b-a),0,1)
+            m=np.maximum(m,CH*f(Q[:,2],.2,.7)*f(sx,.05,.5)*f(-sx,-2.3,-1.7)*f(Q[:,1],4.6,5.4)*f(-Q[:,1],-7.6,-6.9))
         if mesh['name']=='suit' and IT:
             key={};wid=np.array([key.setdefault(tuple(np.round(q,4)),len(key)) for q in P0]);nw=len(key);cnt=np.bincount(wid,minlength=nw)[:,None]
             wl=lambda V:(lambda o:(np.add.at(o,wid,V),o/cnt)[1])(np.zeros((nw,V.shape[1])))
