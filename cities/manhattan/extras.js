@@ -1,7 +1,7 @@
 /* 맨해튼 전용 코드 (ENGINE_PLAN 6단계). 엔진 index.html이 city.js·map.js 다음에 읽는다.
    엔진은 window.CITY_X의 자리만 부른다 (cities/paris/extras.js 설명 참고)
    - lmWall(lm,X): 명소 건물 벽 재질 (다코타 노란 벽돌). 없으면 엔진 기본
-   - landmark(lm,b,X): 명소 건물에 붙이는 모양 (새해 공, 다코타 지붕·탑, 성당 첨탑·장미창, 메트라이프 타워, 헬름슬리 지붕, 그랜드 센트럴 정면, 월도프 쌍둥이 지붕, 세인트 바트 돔, 콜럼버스 서클 쌍둥이 유리 탑). city.js landmarks의 ball·dakota·cathedral·metlife·helmsley·gct
+   - landmark(lm,b,X): 명소 건물에 붙이는 모양 (새해 공, 다코타 지붕·탑, 성당 첨탑·장미창, 메트라이프 타워, 헬름슬리 지붕, 그랜드 센트럴 정면, 월도프 쌍둥이 지붕, 세인트 바트 돔, 콜럼버스 서클 쌍둥이 유리 탑, 크라이슬러 왕관, 공공도서관 정면·사자·분수). city.js landmarks의 ball·dakota·cathedral·metlife·helmsley·gct
    - afterLandmarks(X): 명소를 다 만든 뒤 한 번 (링컨센터 광장 분수, 애플 큐브, 퓰리처 분수, 록펠러 스케이트장, 콜럼버스 서클 기념탑·지구본·메인 기념비. landmarks의 fountain·apple·pulitzer·rink·ccircle·ccGlobe·maine) */
 window.CITY_X=(()=>{
 const CX={};
@@ -10,7 +10,26 @@ let _dak=null;const dakotaMat=X=>_dak||(_dak=(()=>{const m=X.windowMat('#b89a62'
 let _gct=null;const gctMat=()=>_gct||(_gct=new THREE.MeshLambertMaterial({color:0xcdb98c,emissive:0x2a2418}));   // 그랜드 센트럴 크림색 돌
 let _wal=null;const waldorfMat=X=>_wal||(_wal=(()=>{const m=X.windowMat('#a89a78',X.WARM,.5,53);m.color.setHex(0xd6c8a2);return m})());   // 월도프 크림색 돌
 let _ccg=null;const ccGlass=X=>_ccg||(_ccg=(()=>{const m=X.windowMat('#4a6a8c',X.COOL,.35,91);m.color.setHex(0x9cc4e4);return m})());   // 콜럼버스 서클 쌍둥이 탑 유리
-CX.lmWall=(lm,X)=>lm.dakota?dakotaMat(X):lm.gct?gctMat():lm.waldorf?waldorfMat(X):lm.ccTwin?ccGlass(X):null;
+const NIGHT={mats:[],spr:[]};   // 밤에만 켜는 것(2026-12-08 시안 3·6): mats는 emissiveIntensity, spr는 불빛 스프라이트 opacity를 k.win에 맞춤
+const tiled=m=>{NIGHT.mats.push(m);return m};   // 낮엔 창 불빛을 줄이고 밤엔 켬(엔진 tiledMats에 넣으면 먼 건물 단색 처리와 섞여 넣지 않음)
+let _mar=null;const marbleMat=X=>_mar||(_mar=tiled((()=>{const W=256,H=384,[a,x]=X.cnv(W,H),[b,y]=X.cnv(W,H);   // 세인트 패트릭 하얀 대리석 + 뾰족 아치 창(창은 밤에 빛남)
+  x.fillStyle='#e9e4d8';x.fillRect(0,0,W,H);y.fillStyle='#000';y.fillRect(0,0,W,H);
+  for(let r=0;r<H;r+=12){x.fillStyle='rgba(90,80,60,.12)';x.fillRect(0,r,W,1.5);for(let c=(r/12)%2*16;c<W;c+=32)x.fillRect(c,r,1.5,12)}
+  for(let i=0;i<900;i++){x.fillStyle=Math.random()<.5?'rgba(0,0,0,.05)':'rgba(255,255,255,.08)';x.fillRect(Math.random()*W,Math.random()*H,2,2)}
+  const arch=(c,cx,top,w,h)=>{c.beginPath();c.moveTo(cx-w/2,top+h);c.lineTo(cx-w/2,top+w*.6);c.quadraticCurveTo(cx-w/2,top,cx,top-w*.35);c.quadraticCurveTo(cx+w/2,top,cx+w/2,top+w*.6);c.lineTo(cx+w/2,top+h);c.closePath();c.fill()};
+  for(const cx of [64,192]){x.fillStyle='#c9c1ae';arch(x,cx,146,48,178);x.fillStyle='#3a3a5a';arch(x,cx,150,40,170);y.fillStyle='#ffc070';arch(y,cx,150,40,170)}
+  const t1=new THREE.CanvasTexture(a),t2=new THREE.CanvasTexture(b);for(const t of [t1,t2]){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=X.aniso}
+  return new THREE.MeshLambertMaterial({map:t1,emissive:0xffffff,emissiveMap:t2,color:0xcfcabe})})()));
+let _lib=null;const libMat=X=>_lib||(_lib=tiled((()=>{const m=X.windowMat('#dcd5c4',X.WARM,.22,61);m.color.setHex(0xd8d3c8);return m})()));   // 공공도서관 하얀 대리석
+let _chr=null;const chrMat=X=>_chr||(_chr=tiled((()=>{const m=X.windowMat('#9a9eac',X.MIX,.4,67);m.color.setHex(0xdfe2ea);return m})()));   // 크라이슬러 회백색 벽돌·창
+CX.lmWall=(lm,X)=>lm.dakota?dakotaMat(X):lm.gct?gctMat():lm.waldorf?waldorfMat(X):lm.ccTwin?ccGlass(X):lm.cathedral?marbleMat(X):lm.nypl?libMat(X):lm.chrysler?chrMat(X):null;
+const glow=(X,col,sc,o,x,y,z,night)=>{const g=new THREE.Sprite(new THREE.SpriteMaterial({map:X.texGlow,color:col,transparent:true,opacity:night?0:o,depthWrite:false,blending:THREE.AdditiveBlending}));g.position.set(x,y,z);g.scale.set(sc,sc,1);if(night){g.userData.o=o;NIGHT.spr.push(g)}X.scene.add(g);return g};
+// 여러 조각을 한 덩어리로(그리는 횟수 줄이기)
+const merge=parts=>{let n=0;const gs=parts.map(([g,m])=>{g=g.index?g.toNonIndexed():g;g.applyMatrix4(m);n+=g.attributes.position.count;return g});
+  const P=new Float32Array(n*3),N=new Float32Array(n*3);let o=0;for(const g of gs){P.set(g.attributes.position.array,o*3);N.set(g.attributes.normal.array,o*3);o+=g.attributes.position.count}
+  const r=new THREE.BufferGeometry();r.setAttribute('position',new THREE.BufferAttribute(P,3));r.setAttribute('normal',new THREE.BufferAttribute(N,3));return r};
+const M4=(x,y,z,ry,rz)=>new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,ry||0,rz||0)),new THREE.Vector3(1,1,1));
+CX.env=(k)=>{const w=k.win;for(const m of NIGHT.mats)m.emissiveIntensity=.05+w*1.1;for(const g of NIGHT.spr)g.material.opacity=g.userData.o*w};
 // 글자판: 어두운 띠에 흰 글자(밤에도 보이게 늘 밝게)
 const textPlane=(X,txt,w,h,bg,fg,glow)=>{const W=1024,H=Math.round(W*h/w),[c,x]=X.cnv(W,H);if(bg){x.fillStyle=bg;x.fillRect(0,0,W,H)}
   x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';x.font='900 '+Math.round(H*.62)+'px "Arial Black",Arial,sans-serif';if(glow){x.shadowColor=glow;x.shadowBlur=H*.18}
@@ -26,13 +45,15 @@ CX.landmark=(lm,b,X)=>{
         const c=new THREE.Mesh(new THREE.ConeGeometry(3.6,7,4).rotateY(Math.PI/4),cu);c.position.set(cx,h+7.5,cz);X.scene.add(c)}
       for(let k=0;k<5;k++){const gx=x0+w*(.18+k*.16);for(const gz of [z0+.3,z1-.3]){const gb=new THREE.Mesh(new THREE.CylinderGeometry(0,2.4,3.2,3).rotateX(gz<z0+1?-Math.PI/2:Math.PI/2).rotateZ(Math.PI/2),cu);gb.position.set(gx,h+1.6,gz);X.scene.add(gb)}}}
 
-    if(lm.cathedral){const [x0,z0,x1,z1]=b.bb,wx=x0+5.5;   // 5번가 쪽(서쪽)에 첨탑 두 개, 장미창
-      for(const tz of [z0+6,z1-6]){const tw=new THREE.Mesh(X.buildingGeo(9,64,9),[X.stoneMat,X.stoneMat,X.spireMat,X.spireMat,X.stoneMat,X.stoneMat]);tw.position.set(wx,0,tz);X.scene.add(tw);
-        const sp=new THREE.Mesh(new THREE.ConeGeometry(5.4,40,8),X.spireMat);sp.position.set(wx,64+20,tz);X.scene.add(sp);
-        for(const [ox,oz] of [[-4,-4],[4,-4],[-4,4],[4,4]]){const pn=new THREE.Mesh(new THREE.ConeGeometry(.7,7,6),X.spireMat);pn.position.set(wx+ox,64+3.5,tz+oz);X.scene.add(pn)}}
-      {const roof=new THREE.Mesh(new THREE.CylinderGeometry(0,(z1-z0)/2*.75,14,4,1).rotateY(Math.PI/4).scale(1,1,1),X.spireMat);}
+    if(lm.cathedral){const [x0,z0,x1,z1]=b.bb,wx=x0+5.5,sm=marbleMat(X),spm=new THREE.MeshLambertMaterial({color:0xd8d1c0,emissive:0x2a2620}),gold=new THREE.MeshBasicMaterial({color:0xe8c46a});   // 5번가 쪽(서쪽)에 첨탑 두 개(끝 약 104m), 작은 뾰족탑, 금색 십자가, 장미창(2026-12-08 시안 3: 하얀 대리석 + 밤 조명)
+      for(const tz of [z0+6,z1-6]){const tw=new THREE.Mesh(X.buildingGeo(9,64,9),[sm,sm,spm,spm,sm,sm]);tw.position.set(wx,0,tz);X.scene.add(tw);
+        const sp=new THREE.Mesh(new THREE.ConeGeometry(5.4,40,8),spm);sp.position.set(wx,64+20,tz);X.scene.add(sp);
+        for(const [ox,oz] of [[-4,-4],[4,-4],[-4,4],[4,4]]){const pn=new THREE.Mesh(new THREE.ConeGeometry(.8,9,6),spm);pn.position.set(wx+ox,64+4.5,tz+oz);X.scene.add(pn)}
+        const cv=new THREE.Mesh(new THREE.BoxGeometry(.35,4.2,.35),gold);cv.position.set(wx,104+2,tz);X.scene.add(cv);const ch=new THREE.Mesh(new THREE.BoxGeometry(.35,.35,2.4),gold);ch.position.set(wx,104+2.8,tz);X.scene.add(ch);
+        glow(X,0xfff0c8,30,.5,x0-6,40,tz,1)}
       const rose=new THREE.Mesh(new THREE.CircleGeometry(4.2,24),new THREE.MeshBasicMaterial({color:0xffb46a}));rose.position.set(x0-.15,30,(z0+z1)/2);rose.rotation.y=-Math.PI/2;X.scene.add(rose);
-      const door=new THREE.Mesh(new THREE.PlaneGeometry(5,9),new THREE.MeshBasicMaterial({color:0xffd9a0}));door.position.set(x0-.15,4.5,(z0+z1)/2);door.rotation.y=-Math.PI/2;X.scene.add(door)}
+      const door=new THREE.Mesh(new THREE.PlaneGeometry(5,9),new THREE.MeshBasicMaterial({color:0xffd9a0}));door.position.set(x0-.15,4.5,(z0+z1)/2);door.rotation.y=-Math.PI/2;X.scene.add(door);
+      glow(X,0xfff0c8,46,.45,x0-8,22,(z0+z1)/2,1);glow(X,0xffd070,14,.6,x0-.6,30,(z0+z1)/2,1)}   // 밤: 정면을 비추는 빛, 장미창 번짐
     if(lm.metlife){const [x0,z0,x1,z1]=b.bb,cx=(x0+x1)/2,cz=(z0+z1)/2,rx=(x1-x0)*.42,rz=Math.min(20,(z1-z0)*.2),H=62,y0=b.h;   // 실제(246m)보다 낮게: 낮은 운전 카메라에서 꼭대기 글자가 화면에 들어오게(사용자 선택)   // 넓은 팔각 판 모양 타워, 꼭대기 MetLife 글자(남북 양쪽)
       const oct=(r1,h)=>new THREE.CylinderGeometry(1,1,h,8).rotateY(Math.PI/8);
       const t=new THREE.Mesh(oct(1,H),X.windowMat('#77748a',X.COOL,.55,77));t.scale.set(rx,1,rz);t.position.set(cx,y0+H/2,cz);X.scene.add(t);
@@ -78,6 +99,34 @@ CX.landmark=(lm,b,X)=>{
     if(lm.ccTwin){const [x0,z0,x1,z1]=b.bb,h=b.h,TH=150;   // 콜럼버스 서클 서쪽 쌍둥이 유리 탑: 낮은 유리 받침(lm.h) 위 서쪽에 탑 둘(실제 229m, 운전 화면에 들어오게 낮춤)
       for(const tz of [z0+(z1-z0)*.22,z0+(z1-z0)*.78]){const tw=Math.min(48,(x1-x0)*.38),td=Math.min(34,(z1-z0)*.3),t=new THREE.Mesh(new THREE.BoxGeometry(tw,TH,td),ccGlass(X));t.position.set(x0+tw/2+6,h+TH/2,tz);X.scene.add(t);
         const cap=new THREE.Mesh(new THREE.BoxGeometry(tw+1,1.2,td+1),new THREE.MeshLambertMaterial({color:0xd8e4ee}));cap.position.set(x0+tw/2+6,h+TH+.6,tz);X.scene.add(cap)}}
+    if(lm.chrysler){const [x0,z0,x1,z1]=b.bb,cx=(x0+x1)/2,cz=(z0+z1)/2,h=b.h,silver=new THREE.MeshPhongMaterial({color:0x8a92a2,emissive:0x22252e,specular:0x606878,shininess:40}),   // 크라이슬러(2026-12-08 시안 6): 받침(lm.h) → 탑 → 61층 독수리 → 은색 아치 왕관 6단 + 삼각 창(밤에 빛남) + 바늘, 끝 약 319m(실제)
+        tri=new THREE.MeshLambertMaterial({color:0x2c3550,emissive:0xfff4d8,emissiveIntensity:.05});NIGHT.mats.push(tri);
+      const blk=(w,ht,d,y0)=>{const g=new THREE.BoxGeometry(w,ht,d),uv=g.attributes.uv;for(let f=0;f<6;f++){if(f===2||f===3)continue;const fw=f<2?d:w;for(let k=0;k<4;k++){const n=f*4+k;uv.setXY(n,uv.getX(n)*fw/48,uv.getY(n)*ht/56)}}
+        const m=new THREE.Mesh(g,chrMat(X));m.position.set(cx,y0+ht/2,cz);X.scene.add(m)};
+      blk(44,130,44,h);blk(36,30,36,200);   // 탑(70→200m), 위 탑(200→230m)
+      const eg=[];for(const [sx,sz] of [[1,1],[1,-1],[-1,1],[-1,-1]]){const ry=Math.atan2(sx,sz);eg.push([new THREE.BoxGeometry(1.6,1.4,6),M4(cx+sx*22,201,cz+sz*22,ry)],[new THREE.ConeGeometry(.9,3,4),M4(cx+sx*24.8,201.4,cz+sz*24.8,ry,0)])}   // 61층 모서리 독수리(밖으로 내민 은색 장식)
+      X.scene.add(new THREE.Mesh(merge(eg),silver));
+      const ar=[],tr=[];let y=230,w=36;
+      for(let i=0;i<6;i++){const th=8,r=w/2*.92,nw=w*.84;ar.push([new THREE.BoxGeometry(w,th,w),M4(cx,y+th/2,cz)]);
+        for(let f=0;f<4;f++){const ry=f*Math.PI/2,ox=Math.sin(ry),oz=Math.cos(ry),d=w/2+.3;
+          ar.push([new THREE.CylinderGeometry(r,r,.8,18,1,false,Math.PI/2,Math.PI).rotateX(Math.PI/2).scale(1,.62,1),M4(cx+ox*d,y+th,cz+oz*d,ry)]);   // 해살 모양 아치
+          for(let j=-2;j<=2;j++){const a=j*.5,px=Math.sin(a)*r*.68,py=Math.cos(a)*r*.68*.62;   // 아치 안쪽 삼각 창 5개
+            tr.push([new THREE.CircleGeometry(1.3,3).rotateZ(Math.PI/2).scale(.8,1.4,1),new THREE.Matrix4().multiplyMatrices(M4(cx+ox*(d+.45),y+th,cz+oz*(d+.45),ry),new THREE.Matrix4().makeTranslation(px,py,0))])}}
+        y+=th;w=nw}
+      X.scene.add(new THREE.Mesh(merge(ar),silver));X.scene.add(new THREE.Mesh(merge(tr),tri));
+      const nd=new THREE.Mesh(new THREE.ConeGeometry(1.4,319-y,8),silver);nd.position.set(cx,y+(319-y)/2,cz);X.scene.add(nd);
+      glow(X,0xfff6dc,60,.45,cx,y-18,cz,1)}   // 밤: 왕관 번짐
+    if(lm.nypl){const [x0,z0,x1,z1]=b.bb,cz=(z0+z1)/2,h=b.h,fx=x1,mar=new THREE.MeshLambertMaterial({color:0xddd8cc,emissive:0x3a3830}),dark=new THREE.MeshLambertMaterial({color:0x3e4258,emissive:0x0c0d14}),   // 뉴욕 공공도서관(2026-12-08 시안 8): 5번가(동쪽) 정면 기둥 6개·아치 3개, 넓은 계단, 사자상 둘, 양쪽 분수
+        step=[0xe0dacb,0xd6cfbf,0xccc5b3,0xc2bba8].map(c=>new THREE.MeshLambertMaterial({color:c})),water=new THREE.MeshLambertMaterial({color:0x8fc4f0,emissive:0x1a4a7a}),jet=new THREE.MeshBasicMaterial({color:0xdff0ff,transparent:true,opacity:.8});
+      const add=(g,m,x,y,z,ry)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);if(ry)o.rotation.y=ry;X.scene.add(o);return o};
+      add(new THREE.BoxGeometry(7,h+6,44),mar,fx+1.5,(h+6)/2,cz);add(new THREE.BoxGeometry(8,1.4,46),mar,fx+1.5,h+6.7,cz);   // 가운데 정면(앞으로 나오고 조금 높음) + 처마
+      for(let i=0;i<3;i++){const az=cz+(i-1)*12;add(new THREE.PlaneGeometry(7,12),dark,fx+5.05,7.5,az,Math.PI/2);add(new THREE.CircleGeometry(3.5,16,0,Math.PI),dark,fx+5.05,13.5,az,Math.PI/2)}   // 아치 3개
+      const cg=[];for(let i=0;i<6;i++)cg.push([new THREE.CylinderGeometry(.85,.95,h+2,10),M4(fx+6.6,(h+2)/2+1,cz-18+i*7.2)]);add(merge(cg),mar,0,0,0);   // 기둥 6개
+      for(let k=0;k<4;k++)add(new THREE.BoxGeometry(2.2,.5*(4-k),50+k*6),step[k],fx+6+k*2.2,.25*(4-k),cz);   // 계단 4단
+      for(const sg of [-1,1]){const lz=cz+sg*29,lx=fx+12;add(new THREE.BoxGeometry(3.4,3.2,6.4),step[1],lx,1.6,lz);   // 사자상: 받침 + 엎드린 몸 + 머리·갈기(5번가 쪽을 봄)
+        add(new THREE.BoxGeometry(5,1.5,1.9),mar,lx,4,lz);add(new THREE.SphereGeometry(1.15,10,8),mar,lx+2.4,5.1,lz);add(new THREE.BoxGeometry(1.4,.9,1),mar,lx+3.3,4.9,lz)}
+      for(const sg of [-1,1]){const qz=cz+sg*47,qx=fx+9;add(new THREE.CylinderGeometry(4.2,4.4,.9,20),step[2],qx,.45,qz);add(new THREE.CylinderGeometry(3.7,3.7,.1,20),water,qx,.92,qz);   // 분수: 돌 수반 + 물 + 물줄기
+        add(new THREE.ConeGeometry(.7,4.5,8),jet,qx,3.2,qz)}}
 };
 // 링컨센터 광장 분수
 CX.afterLandmarks=X=>{
