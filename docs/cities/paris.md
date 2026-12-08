@@ -35,3 +35,8 @@
   4. 휴대폰 실기기 속도 확인(관광객 무리 + 넓힌 지도 + 대합실)
   - 시험 스크립트(paris2가 쓴 것, 세션 임시 폴더라 없어졌을 수 있음): 역 안 걷기 = 운전자 ID 건너뛰기 후 ?at=2.3262,48.8755 로 시작 → KeyF로 내림 → window.__walker의 x,z를 window.__hallW(-8,0)으로, h=atan2(-.176,-.985) → ArrowUp
 - 시험 요령: 자동 브라우저는 시작 버튼 전에 운전자 ID 창이 뜬다(#idName에 ClaudeTest 입력 → #idGo). 랜드마크 확인은 index.html 사본에 `if(window.__camOv)window.__camOv(camera);`를 `window.__sky.position.copy(camera.position);` 앞에 넣고 카메라를 옮겨 찍는다(실제 주소는 Playwright route로 같은 한 줄만 넣어 확인)
+
+- 2026-12-08 paris4: 메트로 표지판 2배 + M 기둥 5m(시안 paris_metro_signs ③, 사용자 선택), 콩코르드 오벨리스크(시안 paris_obelisk ③: 분홍 화강암 23m + 금 꼭대기 + 받침 9m 금 그림 + 울타리, 분수 2개, 금빛 등 기둥 7개(8개 중 차도 위 1개 뺌), 밤에는 등·분수 물만 밝음). 코드는 extras.js `obeliskBuild`(CX.init에서 한 번, 걷기 막힘 CX.solids). 실제 남쪽 분수 자리가 게임 지도에서 차도라, 광장 안 북쪽 분수와 가장 먼 빈자리로 옮겨 놓음(`window.__obl`로 자리 확인). 확인 스크립트 tools/tests/paris_live_shots.js(라이브, 새 시작 화면 넘김 + 차를 옮겨 그 주변을 불러온 뒤 카메라 고정)
+- 남은 할 일(paris4 → paris5 인수인계, 2026-12-08):
+  1. 메트로 표지판·오벨리스크 배포 요청을 보냄(커밋은 CHANGELOG 맨 아래 paris4 줄). 배포되면 실제 주소에서 확인: `node tools/tests/paris_live_shots.js <폴더>`에 오벨리스크 카메라(게임 좌표 약 (103,3,-154)→(47.6,15,-163.6))와 메트로 출구를 더해 찍는다. 확인 전에는 완료라고 말하지 않는다
+  2. 사용자가 고르지 않아 보류: 오벨리스크 밤 조명(시안 ④), 프렝탕 동쪽 건물(630,-1095) 돔, 오데옹 밤 조명, 시작 자리 150m 당기기, 앵발리드 돔 밤 조명, 역 손님 태우기 미션, 팡테옹 돔, 새 구역 메트로 출구

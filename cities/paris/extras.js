@@ -315,9 +315,9 @@ function metroInit(X){const THREE=X.THREE,L=(c,e)=>new THREE.MeshLambertMaterial
   const tm=cv=>new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),transparent:true});   // 앞면만: 뒤에서는 같은 판을 하나 더 돌려 붙여 글씨가 뒤집히지 않게
   MM={iron:L(0x2f5a3a,0x081a10),stone:L(0x9c9384),pole:L(0x3b3a40),hole:L(0x0c0a10),red:B(0xff4a2a),
     mSign:tm(c),metroSign:tm(c2),guiSign:tm(c3),
-    holeG:new THREE.BoxGeometry(1.7,.02,3.2),barG:new THREE.BoxGeometry(.09,.09,3.4),balG:new THREE.BoxGeometry(.05,.8,.05),railB:new THREE.BoxGeometry(1.88,1,.08),postG:new THREE.CylinderGeometry(.06,.09,3,8),budG:new THREE.SphereGeometry(.16,10,8),
+    holeG:new THREE.BoxGeometry(1.7,.02,3.2),barG:new THREE.BoxGeometry(.09,.09,3.4),balG:new THREE.BoxGeometry(.05,.8,.05),railB:new THREE.BoxGeometry(1.88,1,.08),postG:new THREE.CylinderGeometry(.06,.09,3.9,8),budG:new THREE.SphereGeometry(.23,10,8),
     wallG:new THREE.BoxGeometry(.22,1,3.4),wallB:new THREE.BoxGeometry(2.12,1,.22),capG:new THREE.BoxGeometry(.3,.08,3.5),thinG:new THREE.CylinderGeometry(.04,.04,1,6),
-    poleG:new THREE.CylinderGeometry(.06,.07,3.3,8),discG:new THREE.CircleGeometry(.4,24),plateG:new THREE.PlaneGeometry(1.3,.42),guiG:new THREE.PlaneGeometry(1.75,.33),metroG:new THREE.PlaneGeometry(1.5,.38)};
+    poleG:new THREE.CylinderGeometry(.06,.07,5,8),discG:new THREE.CircleGeometry(.8,24),plateG:new THREE.PlaneGeometry(2.6,.84),guiG:new THREE.PlaneGeometry(3.5,.66),metroG:new THREE.PlaneGeometry(3,.76)};
   MM.budG.scale(1,1.5,1);
   for(const v of Object.values(MM))if(v.isMaterial||v.isBufferGeometry)v.userData.shared=1}
 function plateMat(X,name){const THREE=X.THREE,[c,x]=X.cnv(256,84);x.fillStyle='#1b2f6b';x.fillRect(0,0,256,84);x.strokeStyle='#fff';x.lineWidth=4;x.strokeRect(4,4,248,76);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';
@@ -332,14 +332,14 @@ function* metroProps(TC,A,X){if(!MM||!X)return;const THREE=X.THREE,TR=TC.TR,plat
       card=(geo,mat,x,y,z)=>{for(const r of [0,Math.PI]){const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);o.rotation.y=r;g.add(o)}};   // 양면 글씨판
     put(MM.holeG,MM.hole,0,.03,0);
     if(m.g){for(const e of [-.9,.9]){put(MM.barG,MM.iron,e,1,0);put(MM.barG,MM.iron,e,.15,0);for(let k=-3;k<=3;k++)put(MM.balG,MM.iron,e,.57,k*.55)}put(MM.railB,MM.iron,0,.5,1.7);   // 쇠 난간: 위아래 띠 + 가는 살
-      for(const e of [-.9,.9]){put(MM.postG,MM.iron,e,1.5,-1.7,0,-e*.12);put(MM.budG,MM.red,e*.74,3.1,-1.7)}
-      card(MM.guiG,MM.guiSign,0,2.6,-1.72)}
+      for(const e of [-.9,.9]){put(MM.postG,MM.iron,e,1.95,-1.7,0,-e*.12);put(MM.budG,MM.red,e*.68,4,-1.7)}
+      card(MM.guiG,MM.guiSign,0,3.5,-1.72)}
     else{for(const e of [-.95,.95]){put(MM.wallG,MM.stone,e,.5,0);put(MM.capG,MM.stone,e,1.03,0)}put(MM.wallB,MM.stone,0,.5,1.7);
-      for(const e of [-.6,.6])put(MM.thinG,MM.pole,e,1.45,1.7);card(MM.metroG,MM.metroSign,0,2.05,1.7);
-      put(MM.poleG,MM.pole,1.45,1.65,-1.6);card(MM.discG,MM.mSign,1.45,3.45,-1.6)}
+      for(const e of [-.6,.6])put(MM.thinG,MM.pole,e,1.17,1.7).scale.y=2.33;card(MM.metroG,MM.metroSign,0,2.33,1.7);
+      put(MM.poleG,MM.pole,1.45,2.5,-1.6);card(MM.discG,MM.mSign,1.45,5.7,-1.6)}
     const pl=plates[m.n]||(plates[m.n]=plateMat(X,m.n));
-    if(m.g)put(MM.thinG,MM.pole,1.55,1.1,-1.6).scale.y=2.2;
-    card(MM.plateG,pl,1.45,m.g?2.35:2.75,-1.6);
+    if(m.g)put(MM.thinG,MM.pole,1.95,1.43,-1.6).scale.y=2.85;   // 표지판 2배 + M 기둥 5m(2026-12-08 사용자 선택, 시안 paris_metro_signs ③)
+    card(MM.plateG,pl,1.85,m.g?2.85:3.35,-1.6);
     g.position.set(px,0,pz);g.rotation.y=Math.atan2(-Math.sin(ba),Math.cos(ba));   // 계단 긴 쪽을 차도와 나란히
     X.CUR.add(g);PROPS_AT.push(['metro',px,pz,m.n])}}
 CX.mini=(ctx,P2,C,act)=>{ctx.font='900 15px Arial,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
@@ -490,4 +490,44 @@ window.__hallW=hallW;   // 시험용: 대합실 지역 좌표 → 게임 좌표
 {const b0=CX.building;CX.building=(b,X)=>hallBuild(b,X)||b0(b,X)}
 {const g0=CX.groundY;CX.groundY=(x,z)=>hallPlat(x,z)?.3:g0?g0(x,z):0}   // 대합실 바닥·플랫폼은 30cm 높음(선로로 내려설 수 있음)
 CROWD_SPOTS.push({k:'lazarehall',hall:1,n:80});
+// ---------- 콩코르드 광장 오벨리스크(2026-12-08 사용자 선택, 시안 paris_obelisk ③): 분홍 화강암 23m + 금 꼭대기 + 받침 9m(금 그림) + 울타리, 남북 분수 2개, 금빛 등 기둥 8개 ----------
+const OBL={lon:2.32115,lat:48.86548,fN:[2.32122,48.86605],fS:[2.32110,48.86490]};
+function obeliskBuild(X){const THREE=X.THREE,G=new THREE.Group(),L=(c,o)=>new THREE.MeshLambertMaterial(Object.assign({color:c},o||{})),[ox,oz]=X.LL(OBL.lon,OBL.lat);
+  const add=(g,m,x,y,z)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);G.add(o);return o};
+  const [gc,gx]=X.cnv(64,512);gx.fillStyle='#b8806a';gx.fillRect(0,0,64,512);gx.fillStyle='rgba(60,30,20,.55)';
+  for(const cx of [14,32,50])for(let y=10;y<506;y+=9){const k=(y*7+cx*3)%6;if(k==0)gx.fillRect(cx-3,y,6,6);else if(k==1){gx.beginPath();gx.arc(cx,y+3,3,0,7);gx.fill()}else if(k==2)gx.fillRect(cx-4,y+2,8,2);
+    else if(k==3){gx.beginPath();gx.moveTo(cx-3,y+6);gx.lineTo(cx,y);gx.lineTo(cx+3,y+6);gx.fill()}else if(k==4)gx.fillRect(cx-1,y,2,7);else gx.fillRect(cx-3,y+1,6,4)}
+  gx.fillStyle='rgba(90,50,35,.35)';gx.fillRect(22,0,2,512);gx.fillRect(41,0,2,512);
+  const [bc,bx]=X.cnv(128,128);bx.fillStyle='#8a8a8c';bx.fillRect(0,0,128,128);bx.strokeStyle=bx.fillStyle='#d8b048';bx.lineWidth=2;bx.strokeRect(16,18,96,84);
+  bx.beginPath();bx.moveTo(30,85);bx.lineTo(98,85);bx.stroke();bx.fillRect(58,38,8,46);bx.beginPath();bx.moveTo(58,38);bx.lineTo(62,30);bx.lineTo(66,38);bx.fill();for(let i=0;i<5;i++){bx.beginPath();bx.arc(34+i*15,92,3,0,7);bx.fill()}
+  const gold=L(0xd8b048,{emissive:0x302408}),grey=L(0x8a8a8c),base=L(0xffffff,{map:new THREE.CanvasTexture(bc)}),ob=L(0xffffff,{map:new THREE.CanvasTexture(gc)}),iron=L(0x1a1c1e),st=L(0x6a6a6a),
+    water=L(0x6a9ab8,{transparent:true,opacity:.85,emissive:0x1a3a58}),fall=new THREE.MeshBasicMaterial({color:0xc8e0f0,transparent:true,opacity:.3,side:THREE.DoubleSide,depthWrite:false}),
+    lampM=L(0x1e2a22),globe=L(0xf0e8d0,{emissive:0xffd890}),fig=L(0x2a3a30);
+  CX.tiledMats.push(globe,water);   // 밤에만 등·분수 물이 밝게(엔진이 낮 .12 ~ 밤 1)
+  // 받침 3단 + 기둥 + 금 꼭대기
+  add(new THREE.BoxGeometry(9,1,9),grey,ox,.5,oz);add(new THREE.BoxGeometry(7.4,1,7.4),grey,ox,1.5,oz);add(new THREE.BoxGeometry(5,5.6,5),base,ox,4.8,oz);
+  add(new THREE.BoxGeometry(6,.8,6),grey,ox,8,oz);add(new THREE.BoxGeometry(4.2,.8,4.2),grey,ox,8.8,oz);
+  const H=23,y0=9.2;add(new THREE.CylinderGeometry(1.55/Math.SQRT2,2.4/Math.SQRT2,H,4,1,true).rotateY(Math.PI/4),ob,ox,y0+H/2,oz);
+  add(new THREE.ConeGeometry(1.55/Math.SQRT2,2.2,4).rotateY(Math.PI/4),gold,ox,y0+H+1.1,oz);
+  for(let i=0;i<32;i++){const a=i/32*Math.PI*2;add(new THREE.CylinderGeometry(.06,.06,1.1,4),iron,ox+Math.cos(a)*7.5,.55,oz+Math.sin(a)*7.5)}
+  const rr=add(new THREE.TorusGeometry(7.5,.05,4,48),iron,ox,1.05,oz);rr.rotation.x=Math.PI/2;
+  CX.solids=CX.solids||[];CX.solids.push([ox,oz,7.6]);
+  const off=(x,z,r)=>{try{return X.roadD(x,z)<-r}catch(e){return true}};
+  // 분수(남·북): 3단 물받이, 금 기둥, 둘레 인물상 6개, 물줄기
+  const fpos=[];for(const [lo,la] of [OBL.fN,OBL.fS]){let [fx,fz]=X.LL(lo,la),ok=off(fx,fz,8.6);   // 차도에 걸리면 오벨리스크 쪽·바깥쪽으로 2m씩 옮겨 봄, 끝내 안 되면 뺌
+    if(!ok){const dx=fx-ox,dz=fz-oz,d=Math.hypot(dx,dz);for(const t of [-2,2,-4,4,-6,6,-8,8,-10,10,-12,12,-14,14,-16,16,-18,18,-20,20]){const x=fx+dx/d*t,z=fz+dz/d*t;if(Math.hypot(x-ox,z-oz)>18&&off(x,z,8.6)){fx=x;fz=z;ok=true;break}}}
+    if(!ok&&fpos.length){let bd=0;for(let r=30;r<=60;r+=5)for(let k=0;k<24;k++){const an=k/24*Math.PI*2,x=ox+Math.cos(an)*r,z=oz+Math.sin(an)*r,d=Math.hypot(x-fpos[0][0],z-fpos[0][1]);if(d>bd&&off(x,z,8.6)){bd=d;fx=x;fz=z;ok=true}}}   // 남쪽 자리가 차도면 광장 안에서 북쪽 분수와 가장 먼 빈자리
+    if(!ok)continue;fpos.push([+fx.toFixed(1),+fz.toFixed(1)]);
+    add(new THREE.CylinderGeometry(8,8.2,.9,32),st,fx,.45,fz);add(new THREE.CylinderGeometry(7.6,7.6,.1,32),water,fx,.85,fz);
+    add(new THREE.CylinderGeometry(.6,.9,4,12),st,fx,2.6,fz);add(new THREE.CylinderGeometry(3.4,1.2,.8,24),st,fx,4.6,fz);
+    add(new THREE.CylinderGeometry(.35,.5,2.4,10),gold,fx,6.1,fz);add(new THREE.CylinderGeometry(1.8,.6,.6,20),gold,fx,7.4,fz);
+    for(let i=0;i<6;i++){const a=i/6*Math.PI*2;add(new THREE.CylinderGeometry(.35,.5,1.8,6),fig,fx+Math.cos(a)*6.4,1.8,fz+Math.sin(a)*6.4)}
+    add(new THREE.ConeGeometry(.5,2.2,8,1,true),water,fx,8.8,fz);add(new THREE.CylinderGeometry(3.4,3.6,3.6,24,1,true),fall,fx,2.6,fz);
+    CX.solids.push([fx,fz,8.3])}
+  // 등 기둥 8개: 오벨리스크 둘레, 차도 위면 건너뜀
+  let nl=0;for(let i=0;i<8;i++){const a=i/8*Math.PI*2+Math.PI/8;let x=ox+Math.cos(a)*22,z=oz+Math.sin(a)*22;if(!off(x,z,1))continue;nl++;
+    add(new THREE.CylinderGeometry(.35,.5,8,10),lampM,x,4,z);add(new THREE.CylinderGeometry(.42,.42,.8,10),gold,x,5,z);
+    for(const s of [-1,1])add(new THREE.SphereGeometry(.45,8,6),globe,x+s*.9,8.3,z);add(new THREE.SphereGeometry(.5,8,6),globe,x,8.9,z);CX.solids.push([x,z,.6])}
+  X.scene.add(G);window.__obl={x:ox,z:oz,lamps:nl,fount:fpos,on:[[ox,oz],X.LL(...OBL.fN),X.LL(...OBL.fS)].map(([x,z])=>+X.roadD(x,z).toFixed(1))}}   // 시험용
+{const i0=CX.init;CX.init=X=>{i0(X);obeliskBuild(X)}}
 return CX})();
