@@ -45,7 +45,7 @@ window.CITY={
     {n:'GANGNAM STATION',lon:127.0276,lat:37.4979,big:1,mm:'강남역'},
     {n:'FINANCE CENTER',lon:127.03655,lat:37.49996,mm:'파이낸스센터',shape:'dark'},
     {n:'WAVE TOWER',lon:127.02593,lat:37.49802,shape:'wave',mm:'물결타워'},
-    {n:'STEP TOWER',lon:127.02857,lat:37.49711,mm:'계단타워'},
+    {n:'STEP TOWER',lon:127.02857,lat:37.49711,mm:'계단타워',shape:'black'},
     {n:'KUKKIWON',lon:127.03016,lat:37.50200,shape:'kuk',mm:'국기원'},
     {n:'HIVE BUILDING',lon:127.02475,lat:37.50487,mm:'벌집빌딩',shape:'hive'},
     {n:'CHILDREN YOUTH LIBRARY',lon:127.02956,lat:37.50097,mm:'도서관'},
@@ -61,6 +61,10 @@ window.CITY={
     {n:'UNDERGROUND MALL',lon:127.02773,lat:37.49799,mm:'지하상가',noMap:1},
     {n:'CORNER PLAZA',lon:127.02856,lat:37.49784,mm:'코너프라자'},
     {n:'IS TOWER',lon:127.02803,lat:37.49862,mm:'이즈타워'},
+    // 2026-12-08 승인 시안 seoul_gangnam4.html ②③: 모양은 extras.js(map.js bcode 4·5·6). 회사 이름 대신 가상 이름
+    {n:'SEOCHO TOWERS',lon:127.02690,lat:37.49658,mm:'서초사옥'},
+    {n:'BRICK TWIN TOWER',lon:127.02412,lat:37.50378,mm:'벽돌타워'},
+    {n:'SKY GARDEN TOWER',lon:127.02459,lat:37.49747,mm:'정원타워'},   // 부띠크모나코 자리(시안 ④ A안), 모양은 extras.js bcode 7
     // 2026-12-04 넓힌 곳(D안): 역·다리·거리(실제 지명). big: 건물에 붙이지 않고 그 자리
     {n:'EONJU STATION',lon:127.0339,lat:37.5073,big:1,mm:'언주역'},
     {n:'NONHYEON STATION',lon:127.0215,lat:37.5108,big:1,mm:'논현역'},

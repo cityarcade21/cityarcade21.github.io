@@ -3,6 +3,12 @@
 새 대화에서 먼저 읽는 문서입니다. 작업 규칙은 `CLAUDE.md`에 있습니다.
 2026-12-04에 사용량을 줄이려고 짧게 나눴습니다. **이 문서만 읽고 시작하고, 아래 "주제별 문서"는 그 주제를 고칠 때만 읽습니다.**
 
+## 어려운 일 10 → 11 인수인계 (2026-12-08)
+
+- 잭 어깨·팔(브랜치 `claude/po2-passenger-mission`, 배포 전, 사용자 확인 중). 한 일: ① 캐릭터 고르기 카드(`chars/idle.js`)에도 아래팔 18도 안쪽 접기(fz) ② 셔츠만 좌우 맞춤(화면 오른쪽 팔 = 잭의 왼쪽을 거울로 뒤집음, 벨트·바지는 그대로) ③ 케이 어깨의 뼈 묶임을 잭 셔츠 어깨에 옮김(사용자 "케이어깨 참조") ④ 어깨 끝만 살짝 다듬기(사용자 선택 "후보 2의 절반": 4번·반경 .35~.8). 다시 만드는 순서: `python3 tools/characters/jack_mirror.py l` → `python3 tools/characters/jack_shoulder.py` → `python3 tools/characters/jack_shoulder_morph.py -9 -8 4 0.35 0.8 1`. 원본은 `tools/characters/makehuman/jack/game/jack_game.json`(손대지 않음), 결과는 `chars/jack/jack_game.json`. 모서리 이동량(`suit.mph`)은 팔을 내린 만큼 섞음(index.html `kayShoulder`·`SHF`, idle.js `shw`)
+- 잭 남은 것: 운전석에 앉은 잭 확인 안 함(kay_seat_shot.js는 케이 옷용). 가슴 사선 주름이 좌우에 생겨 게임 정면에서 V자로 보임(펴면 셔츠가 안으로 들어가 되돌림). 달릴 때 가랑이 천 늘어짐은 원래 모델부터 있던 것. 잭은 셔츠 속에 어깨·팔 몸이 없음(목·가슴 위와 손만). 손바닥이 앞을 향함·손가락 펴짐·걸을 때 손 모양은 사용자가 아직 고르지 않음. 배포 요청은 사용자가 고르면 보냄
+- 받은 어려운 일(아직 시작 안 함): "K 의상 16"(session_01CejgdAvH3Ge3bhMs2Rp1QB) 요청, 브랜치 `ccr-5f71f659-525y55` @ 048280c. 운전게임(index.html)의 걷는·운전석 K가 하이힐 옷을 입게 하기: casino/kay.js의 noBase(기본 운동화 빼기, 25줄)·heel {foot:40, lift:0.083}(g2 높이 올림 39줄, heelFeet로 발끝 세움 84·94·101줄)·하이힐 색 무작위(list.json heels, fit())를 index.html로 옮김. 그다음 승무원(kal_01~03)·가능하면 바니걸(bunny_01·02)을 운전게임에서 시험(list.json casinoOnly: true라 index.html 약 4091줄 `Ls.filter(o=>!o.casinoOnly)`에서 빠짐. casinoOnly 빼기는 사용자 승인 뒤). 확인: `node tools/tests/kay_seat_shot.js <접두어> kal_01,kal_02,bunny_01`(서버 8802) + 걷는 K(발끝·몸 높이, 운동화 안 겹침). 운전석에서 치마 밑단·무릎이 뚫리면 game_calf_back.py·game_lap_crease.py. 결과 사진은 K 의상 16에 send_message로 보내면 그 세션이 사용자에게 시안으로 보여 줌(요청 세션이 그렇게 부탁함). K 의상 16은 그동안 index.html을 건드리지 않음
+
 ## 지금 상태
 
 - 실행 주소: https://cityarcade21.github.io/ (2026-12-03에 trimarrai/nightdrive에서 옮김. 저장소 cityarcade21/cityarcade21.github.io. 예전 주소 trimarrai.github.io/nightdrive/와 /nightdrive/paris/는 새 주소로 넘겨 준다. 넘겨 주는 페이지는 새 저장소를 만들지 않고 사용자의 기존 사이트 저장소 trimarrai/trimarrai.github.io의 nightdrive/ 폴더에 두었다(새 저장소는 비공개로만 만들 수 있어 무료 Pages가 안 되므로). 예전 주소에 저장된 돈은 넘어가지 않는다)
@@ -38,13 +44,19 @@
 - 도시 목록: index.html `<!--CITY-LOAD-->` 안 `ALL` 한 곳
 - `lib/`: three.js r128, GLTFLoader / `sfx/`: 소리(Kay 목소리 `sfx/kay/`) / `img/cities/`: 도시 카드 사진 / `tools/`: 도구와 시험 스크립트 / `docs/mockups/`: 시안
 
+## 맨해튼2 → 맨해튼3 인수인계 (2026-12-08)
+
+- 브랜치 `claude/cool-meitner-e3u47p`. 최신 main 합침
+- 콜럼버스 서클 B안(c6ba6b96)은 배포 요청만 됨. 사용자가 "그대로 배포 대기"를 고름. 실제 주소 `cities/manhattan/extras.js`에 ccircle이 들어갔는지 확인하고, 들어갔으면 화면 보고(작업 브랜치 화면은 이미 보여 줌)
+- 월도프 앞 파란 빌딩(지도 bld 735, 175m, 실제 299 파크 애비뉴)은 낮추지 않기로 함. 대신 월도프를 실제 높이로: 사용자가 시안 `docs/mockups/waldorf_tall.png` 1번 계단식을 고름 → 넣음(city.js h:62 받침 + extras.js 계단 3단·쌍둥이 탑, 끝 약 200m). 게임 화면 `docs/mockups/waldorf_tall_ingame.png`. 이번 커밋으로 배포 요청함. 배포 뒤 실제 주소에서 확인 필요
+- 화면 찍기: `node tools/tests/cam_shot.js '?city=manhattan&hour=15&at=-73.9739,40.7564' '[["n",[740,3,-60],[805,95,100]]]' 저장앞글자` (서버 8765, 끝나면 끔). 카메라가 건물 안에 있으면 한 색으로만 나옴 → 파크 애비뉴 가운데(x≈738)에 둔다
+
 ## 맨해튼 → 맨해튼2 인수인계 (2026-12-08)
 
 - 브랜치 `claude/cool-meitner-e3u47p`. 맨해튼 명소 코드는 `cities/manhattan/extras.js`(landmark·afterLandmarks), 목록은 `cities/manhattan/city.js` landmarks. 엔진 LANDMARKS에 `free`(건물에 안 붙이고 빈 자리에 세움) 있음
 - 이번에 넣은 것(모두 배포됨, 0.112~0.141): MetLife·헬름슬리·그랜드 센트럴, 월도프(높이 70m, 탑은 파크 애비뉴 쪽), 세인트 바트 돔, 애플 큐브, 퓰리처 분수, 록펠러 스케이트장(트리 늘 켬). 립스틱 빌딩은 지도 밖이라 뺌
 - 하던 일: 콜럼버스 서클 B안(가운데 기둥·분수·벤치·나무, 서쪽 쌍둥이 유리 탑, 북쪽 지구본, 메인 기념비). 커밋 c6ba6b96 배포 요청함(city.js v=57, extras.js v=51). **실제 주소에서 화면 확인은 아직 안 함** — 8번가에서 북쪽으로 들어가면 정면에 기둥, 센트럴 파크 사우스에서 서쪽을 보면 기둥 뒤 유리 탑
 - 화면 확인 요령: 실제 주소는 `?at=lon,lat`로 출발하면 가까운 길 한가운데에 놓여 원하는 방향이 잘 안 나온다. 로컬에서는 index.html의 `placeOnEdge(player,e7,...)` 뒤에 임시로 `xzTMP=x,z&hdTMP=각도`(앞 방향 = sin h, cos h; h=3.14가 북쪽) 코드를 넣고 찍은 뒤 커밋 전에 꼭 지운다. 시작 화면은 `window.__cityReady` 뒤 `#start`를 click()
-- 사용자가 아직 답 안 한 것: 월도프 앞 파란 유리 빌딩 낮추기(시안 먼저) 여부
 - 주의: extras.js?v 번호는 모든 도시가 같이 쓴다. main을 합칠 때 번호가 겹치면 하나 올린다. CHANGELOG 합칠 때 이미 번호 붙은 줄이 번호 없이 중복으로 남지 않게 본다
 
 ## PO3 → PO4 인수인계 (2026-12-08)

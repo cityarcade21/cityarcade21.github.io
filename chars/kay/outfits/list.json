@@ -251,7 +251,6 @@
   "shape": "kal",
   "name": "승무원 유니폼(청자·아이보리)",
   "tex": "kal_01.jpg",
-  "casinoOnly": true,
   "heels": [
    "kal_heels.jpg"
   ]
@@ -261,7 +260,6 @@
   "shape": "kal",
   "name": "승무원 유니폼(블랙·빨강 스카프)",
   "tex": "kal_02.jpg",
-  "casinoOnly": true,
   "heels": [
    "kal_heels.jpg",
    "kal_heels_black.jpg",
@@ -274,7 +272,6 @@
   "shape": "kal",
   "name": "승무원 유니폼(회색·하늘 스카프)",
   "tex": "kal_03.jpg",
-  "casinoOnly": true,
   "heels": [
    "kal_heels.jpg",
    "kal_heels_black.jpg",
