@@ -30,6 +30,7 @@ window.CITY={
     {n:'ROCKEFELLER CTR',x:222,z:88,sign:'30 ROCKEFELLER PLAZA',st:'rock'},
     {n:'MoMA',x:241,z:-217,sign:'MoMA',sub:'THE MUSEUM OF MODERN ART',st:'moma'},
     {n:"ST. PATRICK'S",x:520,z:1,cathedral:1},
+    {n:'CHRYSLER BUILDING',x:937,z:645,mm:'CHRYSLER',chrysler:1,h:70},{n:'NY PUBLIC LIBRARY',x:346,z:771,mm:'LIBRARY',nypl:1,h:22},   // 렉싱턴 동쪽·42번가 남쪽(지도 밖, 보이기만 함. 2026-12-08 시안 6·8)
     {n:'THE PLAZA',x:315,z:-658,sign:'THE PLAZA',st:'plaza'},
     {n:'CENTRAL PARK TOWER',x:-277,z:-566,mm:'CENTRAL PARK TWR'},
     {n:'STEINWAY TOWER',x:58,z:-560},
