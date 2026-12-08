@@ -596,3 +596,4 @@
 - (0.279) 잭 팔꿈치 일자로: 아래팔을 안쪽으로 18도 접음(KA.jack.fz, 사용자 선택 2번, 시안 docs/mockups/jack_elbow_cands.jpg, 결과 jack_elbow_fix.png)
 - (0.281) 시티 아케이드 고등학교(/school/) 취소로 지움(school 폴더·docs/school.md 삭제, 사용자 요청)
 - Room1009 새 옷: 승무원 유니폼(청자 재킷·아이보리 타이트 스커트·스카프·핀·배지·하이힐) kal_01
+- (0.282) Room1009 새 옷 승무원 유니폼(청자·아이보리) kal_01 추가(K 의상 15 세션)
