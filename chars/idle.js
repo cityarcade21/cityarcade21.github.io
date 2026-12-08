@@ -1,12 +1,13 @@
-/* 캐릭터 고르기 카드의 대기 동작(2026-12-08, 어려운 일 9): 카드 안에 게임 모델을 직접 그려 숨쉬기·무게 옮기기를 하다가 가끔 스트레칭 하나를 랜덤으로 한다.
+/* 캐릭터 고르기 카드의 대기 동작(2026-12-08, 어려운 일 9): 카드 안에 게임 모델을 직접 그려 숨쉬기·무게 옮기기를 하다가 4~9초마다 스트레칭을 한다.
+   2026-12-08 사용자 선택: 잭은 목 풀기, 케이는 허리 돌리기(WHO의 acts. 여러 개를 적으면 그중에서 랜덤, 시안 docs/mockups/char_idle_stretch.mp4에 5가지가 있다).
    CharIdle(상자, 'jack'|'kay') → 상자 안 img 위에 canvas를 얹는다(모델을 다 받으면 img를 숨김). 못 받거나 WebGL이 없으면 사진 그대로.
    lib/three.min.js가 먼저 있어야 한다. 시험: window.__idle={t:초, act:'reach'|'neck'|'roll'|'side'|'twist', u:0~1}을 두면 그 순간에 멈춘다 */
 (function(){
 const T=THREE,D=Math.PI/180,X=new T.Vector3(1,0,0),Y=new T.Vector3(0,1,0),Z=new T.Vector3(0,0,1),_q=new T.Quaternion();
 const qa=(ax,deg)=>new T.Quaternion().setFromAxisAngle(ax,deg*D),sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
 // 사람마다: 모델 파일, 서 있는 자세(팔 내림·팔꿈치·다리 벌림·어깨 내림·손가락 굽힘), 화면에 담을 곳(머리 위~허벅지: 그림과 같은 비율)
-const WHO={jack:{file:'jack_game.json',arm:-21,fwd:-3,el:8,leg:5.5,clav:-7,hang:1,fin:34,asp:309/583,cut:.50},
-           kay:{file:'hero_game.json',arm:-31,fwd:0,el:10,leg:0,clav:0,hang:0,fin:16,asp:284/531,cut:.47}};
+const WHO={jack:{acts:['neck'],file:'jack_game.json',arm:-21,fwd:-3,el:8,leg:5.5,clav:-7,hang:1,fin:34,asp:309/583,cut:.50},
+           kay:{acts:['twist'],file:'hero_game.json',arm:-31,fwd:0,el:10,leg:0,clav:0,hang:0,fin:16,asp:284/531,cut:.47}};
 const ACTS=['reach','neck','roll','side','twist'],DUR={reach:5.2,neck:5.5,roll:4.2,side:7,twist:5.5};
 const cache={};
 function load(id){const W=WHO[id],dir='chars/'+id+'/';
@@ -60,14 +61,14 @@ window.CharIdle=function(box,id){const W=WHO[id],img=box.querySelector('img');if
     const WIDE=1.9,TALL=1.3,y1=K.top+.25,y0=K.hipY-(K.hipY-K.kneeY)*W.cut,h=y1-y0,cam=new T.PerspectiveCamera(13,1,1,400),dist=h/2/Math.tan(6.5*D);
     cam.position.set(0,(y0+y1)/2+h*(TALL-1)/2,dist);cam.lookAt(0,(y0+y1)/2+h*(TALL-1)/2,0);cam.fov=2*Math.atan(Math.tan(6.5*D)*TALL)/D;
     cv.style.cssText='position:absolute;bottom:0;left:50%;height:'+TALL*100+'%;transform:translateX(-50%);pointer-events:none';box.style.position='relative';
-    const fit=()=>{const H=box.clientHeight;if(!H)return false;const dpr=Math.min(2,window.devicePixelRatio||1),w=H*W.asp*WIDE;r.setPixelRatio(dpr);r.setSize(w,H*TALL,false);cv.style.width=w+'px';cam.aspect=w/(H*TALL);cam.updateProjectionMatrix();return true};
+    const fit=()=>{const H=box.clientHeight;if(!H)return false;const dpr=Math.min(2,window.devicePixelRatio||1),w=Math.min(box.clientWidth||1e9,H*W.asp*WIDE);r.setPixelRatio(dpr);r.setSize(w,H*TALL,false);cv.style.width=w+'px';cam.aspect=w/(H*TALL);cam.updateProjectionMatrix();return true};
     const ph=id==='kay'?1.9:0;let t0=0,last=0,act=null,at=0,next=2.5+Math.random()*3+(id==='kay'?3.5:0),prev='',shown=false,size=0;
     const tick=ms=>{requestAnimationFrame(tick);if(!box.isConnected||!box.offsetParent)return;if(ms-last<30)return;const dt=Math.min(.1,(ms-last)/1000);last=ms;
       if(size!==box.clientHeight){if(!fit())return;size=box.clientHeight}
       let t=t0+=dt,a=act,u=0;const F=window.__idle;
       if(F){t=F.t||0;a=F.act||null;u=F.u||0}
       else if(act){u=(t-at)/DUR[act];if(u>=1){act=a=null;u=0;next=t+4+Math.random()*5}}
-      else if(t>next){do{act=ACTS[Math.random()*ACTS.length|0]}while(act===prev);prev=act;at=t;a=act;u=0}
+      else if(t>next){const L=W.acts||ACTS;do{act=L[Math.random()*L.length|0]}while(L.length>1&&act===prev);prev=act;at=t;a=act;u=0}
       pose(K,W,t,a,u,ph);r.render(sc,cam);if(!shown){shown=true;box.appendChild(cv);if(img)img.style.visibility='hidden'}};
     requestAnimationFrame(tick)}).catch(()=>{})};
 })();
