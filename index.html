@@ -194,7 +194,7 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 @media (min-width:700px) and (min-height:501px){.cpDN{width:44px;height:44px}.cpDN svg{width:17px;height:17px;left:4px;top:4px}}@media (orientation:landscape) and (max-height:500px){.cpDN{width:30px;height:30px}.cpDN svg{width:12px;height:12px;left:2px;top:2px}}
 @media (orientation:landscape) and (max-height:500px){.cpW{height:20px;font-size:10px;border-left-width:4px}.cpW b{font-size:11px}.cpW i{font-size:11px}}
 .cpT{display:flex;align-items:center;gap:7px;padding:6px 8px 8px;min-width:0}.cpT>span{min-width:0}
-.cpT b{display:block;font:15px 'Bungee',var(--f-display);letter-spacing:.02em;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cpT b{display:block;font:15px 'Bungee',var(--f-display);letter-spacing:.02em;color:#fff;line-height:1.05;overflow-wrap:normal}   /* 긴 이름(Seoul Gangnam 등)은 두 줄로(2026-12-08 시안 2안) */
 .cpT small{display:block;font:700 10px var(--f-num);letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
 .cpT small u{text-decoration:none;color:#9dffc8}
 .cpF{flex:none;width:22px;height:15px;border-radius:2px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.35)}.cpF svg{display:block;width:100%;height:100%}
@@ -635,13 +635,13 @@ if(window.EMBED){try{parent.__shell.ready()}catch(e){}}</script>
   const ALL=[
     {id:'manhattan',lat:40.7614,lon:-73.9776,tz:'America/New_York',name:'Manhattan',country:'USA',flag:'US',goal:20000,extras:1},
     {id:'paris',lat:48.8640,lon:2.3205,tz:'Europe/Paris',name:'Paris',country:'France',flag:'FR',goal:20000,extras:1},
-    {id:'seoul',lat:37.4979,lon:127.0276,tz:'Asia/Seoul',name:'Seoul',country:'Korea',flag:'KR',goal:20000,extras:1},
+    {id:'seoul',lat:37.4979,lon:127.0276,tz:'Asia/Seoul',name:'Seoul Gangnam',country:'Korea',flag:'KR',goal:20000,extras:1},
     {id:'patagonia',lat:-49.3305,lon:-72.8878,tz:'America/Argentina/Rio_Gallegos',terrain:1,name:'Patagonia',country:'Argentina',flag:'AR',goal:20000,test:1,extras:1},
     {id:'vik',lat:63.4188,lon:-19.0055,tz:'Atlantic/Reykjavik',name:'Vík',country:'Iceland',flag:'IS',goal:20000,test:1,extras:1,terrain:1},
     {id:'lofoten',lat:67.933,lon:13.089,tz:'Europe/Oslo',name:'Lofoten',country:'Norway',flag:'NO',goal:20000,test:1,extras:1},
     {id:'bangkok',lat:13.7370,lon:100.5603,tz:'Asia/Bangkok',name:'Bangkok',country:'Thailand',flag:'TH',goal:20000,test:1,extras:1},   // 방콕 수쿰윗 시험판(docs/cities/bangkok.md). 2026-12-04 사용자 선택으로 도시 고르기에 BETA, 카드 사진 후보 1번
     {id:'kathmandu',lat:27.7100,lon:85.3115,tz:'Asia/Kathmandu',name:'Kathmandu',country:'Nepal',flag:'NP',goal:20000,test:1,extras:1,terrain:1},   // 카트만두 시험판(docs/cities/kathmandu.md). 2026-12-04 시작, 2026-12-05 사용자 선택으로 카드 사진을 넣은 뒤 도시 고르기에 BETA(히말라야 사진 후보 1번)
-    {id:'jamsil',lat:37.5095,lon:127.1035,tz:'Asia/Seoul',name:'Jamsil',country:'Korea',flag:'KR',goal:20000,test:1,extras:1},   // 잠실 석촌호수 시험판(docs/cities/jamsil.md). 2026-12-05 시작, 같은 날 사용자 선택으로 도시 고르기에 BETA 공개
+    {id:'jamsil',lat:37.5095,lon:127.1035,tz:'Asia/Seoul',name:'Seoul Jamsil',country:'Korea',flag:'KR',goal:20000,test:1,extras:1},   // 잠실 석촌호수 시험판(docs/cities/jamsil.md). 2026-12-05 시작, 같은 날 사용자 선택으로 도시 고르기에 BETA 공개
     {id:'fiji',lat:-18.1420,lon:177.5080,tz:'Pacific/Fiji',name:'Fiji',country:'Fiji',flag:'FJ',goal:20000,test:1,extras:1,terrain:1},   // 피지 시가토카·코럴 코스트 시험판(docs/cities/fiji.md). 2026-12-05 시작
     {id:'honolulu',lat:21.2715,lon:-157.8225,tz:'Pacific/Honolulu',name:'Honolulu',country:'USA',flag:'US',goal:20000,test:1,extras:1},   // 호놀룰루 시험판(docs/cities/honolulu.md). 2026-12-05 시작, 같은 날 사용자 선택으로 도시 고르기에 BETA 공개
     {id:'valley',lat:37.03,lon:-110.11,tz:'America/Denver',name:'Valley Road',country:'USA',flag:'US',goal:20000,test:1,extras:1,terrain:1}];   // 모뉴먼트 밸리 시험판(docs/cities/valley.md). 2026-12-04 사용자 선택으로 도시 고르기에 노출(BETA), 카드 사진 img/cities/valley.jpg
@@ -653,7 +653,7 @@ if(window.EMBED){try{parent.__shell.ready()}catch(e){}}</script>
     else if(f&&!f.soon)C=f;
     else if(f)window.CITY_NOTE=f.name+' is coming soon. Opening Manhattan for now.'}catch(e){}
   const id=C.id;window.CITY_ID=id;window.CITY_DIR='cities/'+id+'/';
-  document.write('<script src="cities/'+id+'/city.js?v=56"><\/script><script src="cities/'+id+'/map.js?v=42"><\/script>'+(C.terrain?'<script src="cities/'+id+'/terrain.js?v=2"><\/script>':'')+(C.extras?'<script src="cities/'+id+'/extras.js?v=47"><\/script>':''));   // extras.js: 도시 전용 모양·소품(ENGINE_PLAN 6단계)
+  document.write('<script src="cities/'+id+'/city.js?v=56"><\/script><script src="cities/'+id+'/map.js?v=42"><\/script>'+(C.terrain?'<script src="cities/'+id+'/terrain.js?v=2"><\/script>':'')+(C.extras?'<script src="cities/'+id+'/extras.js?v=49"><\/script>':''));   // extras.js: 도시 전용 모양·소품(ENGINE_PLAN 6단계)
 })();
 </script>
 <!--/CITY-LOAD-->
@@ -897,7 +897,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const wrapA=a=>{if(!isFinite(a))return 0;if(a>Math.PI||a<-Math.PI)a-=Math.PI*2*Math.round(a/(Math.PI*2));return a};   // 값이 엉뚱해도 끝없이 돌지 않게
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 /* 도시 설정(cities/<도시>/city.js)으로 시작 화면 글자 채우기 */
-const VERSION='0.279';
+const VERSION='0.285';
 document.title='City Arcade: '+CITY.name;
 if(CITY.intro){const I=CITY.intro,b=$('#cityIntro'),e=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));   // 도시 소개 카드(city.js intro{name,line,items:[{svg,text}]})
   b.innerHTML=`<div class="ciName">${e(I.name||CITY.label)}</div><div class="ciCard">${I.line?`<p>${e(I.line)}</p>`:''}${(I.items||[]).map(it=>`<div class="ciIt">${it.svg||''}<span>${e(it.text)}</span></div>`).join('')}</div>`;b.hidden=false;$('#title').classList.add('hasIntro')}

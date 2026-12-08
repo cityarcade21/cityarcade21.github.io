@@ -59,7 +59,7 @@ def add(tex, P, uv, F, W):
 # 1) 토끼 귀: 머리카락 꼭대기 위에 세움(머리 뼈에 딱 붙음)
 hair = next(m for m in M['meshes'] if m['name'] == 'hair'); HP = np.array(hair['pos'], float).reshape(-1, 3)
 EL, EW, ET, EX = E('EL', 1.0), E('EW', 0.24), E('ET', 0.06), E('EX', 0.38)
-for sx in (1, -1):
+for sx in ((1, -1) if E('EARS', 1) else ()):   # EARS=0: 귀 뺌(K 의상 15 스튜어디스 소품에도 씀)
     near = HP[(np.abs(HP[:, 0] - sx * EX) < 0.12) & (np.abs(HP[:, 2] - E('EZ', 0.25)) < 0.3)]
     base = np.array([sx * EX, near[:, 1].max() - 0.12, E('EZ', 0.25)])
     R = rot((0, 0, 1), -sx * E('ETILT', 10)) @ rot((1, 0, 0), -E('EBACK', 8))
@@ -71,10 +71,14 @@ for sx in (1, -1):
 CY, CH = E('CY', 6.05), E('CH', 0.22)
 nk = B.P[(np.abs(B.P[:, 1] - CY) < 0.08) & (np.abs(B.P[:, 0]) < 0.9) & (np.abs(B.P[:, 2]) < 1.2)]
 cx, cz = 0.0, (nk[:, 2].max() + nk[:, 2].min()) / 2; rx = np.abs(nk[:, 0]).max() + E('COFF', 0.05); rz = (nk[:, 2].max() - nk[:, 2].min()) / 2 + E('COFF', 0.05)
-if E('COLLAR', 1): X, uv, F = ring(cx, cz, rx, rz, CY - CH / 2, CY + CH / 2); W = near_weights(B, X, ~B.isarm, 6); add('bunny_white.jpg', X, uv, F, W)   # COLLAR=0: 목깃 뺌(2026-12-07 사용자)
-fz = cz + rz * 1.05; bc = np.array([0, CY - 0.02, fz + 0.04])
+if E('COLLAR', 1): X, uv, F = ring(cx, cz, rx, rz, CY - CH / 2, CY + CH / 2); W = near_weights(B, X, ~B.isarm, 6); add(os.environ.get('COLLARTEX', 'bunny_white.jpg'), X, uv, F, W)   # COLLARTEX: 목깃(스카프) 그림. COLLAR=0: 목깃 뺌(2026-12-07 사용자)
+fz = cz + rz * 1.05; bc = np.array([E('BOWX', 0), CY - 0.02, fz + 0.04 - E('BOWBK', 0)])   # BOWX·BOWBK: 리본을 옆으로(스카프 옆 매듭)
 for sx in ((1, -1) if E('BOW', 1) else ()):
     X, uv, F = ellipsoid(bc + np.array([sx * 0.16, 0, 0]), 0.15, 0.1, 0.04, rot((0, 0, 1), sx * 8))
+    add(BOWTEX, X, uv, F, near_weights(B, X, ~B.isarm, 6))
+for ang in ((E('ST1', 55), E('ST2', -25)) if E('SCTAIL', 0) else ()):   # SCTAIL=1: 매듭에서 옆으로 펼쳐진 스카프 끝자락 2개(각도 ST1·ST2, 길이 STL)
+    R_ = rot((0, 0, 1), (90 - ang) * (1 if bc[0] >= 0 else -1)) @ rot((0, 1, 0), -15 * (1 if bc[0] >= 0 else -1)); L_ = E('STL', 0.42)
+    X, uv, F = ellipsoid(bc + R_ @ np.array([0, L_ * 0.55, 0]) * np.array([1, 1, 1]) + np.array([0, 0, 0.02]), 0.11, L_ * 0.6, 0.025, R_)
     add(BOWTEX, X, uv, F, near_weights(B, X, ~B.isarm, 6))
 if E('BOW', 1): X, uv, F = ellipsoid(bc + np.array([0, 0, 0.02]), 0.05, 0.065, 0.045, np.eye(3)); add(BOWTEX, X, uv, F, near_weights(B, X, ~B.isarm, 6))
 
@@ -86,8 +90,49 @@ if E('TAIL', 0):
     X = c + d * (E('TR', 0.28) * bump)[:, None]
     W = np.zeros((len(X), B.NB)); W[:, bi['pelvis']] = 1; add('bunny_white.jpg', X, uv, F, W)
 
+# 2c) 필박스 모자(HAT=1, K 의상 15 스튜어디스): 머리카락 꼭대기 앞쪽에 낮은 원통 + 윗면, HTILT도 뒤로 기울임, 머리 뼈
+if E('HAT', 0):
+    hair_ = next(m for m in M['meshes'] if m['name'] == 'hair'); HP_ = np.array(hair_['pos'], float).reshape(-1, 3)
+    HZ_ = E('HATZ', 0.35); top = HP_[(np.abs(HP_[:, 0]) < 0.2) & (np.abs(HP_[:, 2] - HZ_) < 0.2), 1].max()
+    HR, HH = E('HATR', 0.55), E('HATH', 0.32); c0 = np.array([E('HATX', 0.15), top - E('HATSINK', 0.12), HZ_])
+    X, uv, F = ring(0, 0, HR, HR * 0.92, 0, HH, 40, 0.0)
+    nu_ = 40; u_ = np.linspace(0, 2 * np.pi, nu_, endpoint=False)
+    cap = np.vstack([np.stack([HR * np.sin(u_), np.full(nu_, HH), HR * 0.92 * np.cos(u_)], 1), [[0, HH, 0]]])
+    k0 = len(X); X = np.vstack([X, cap]); uv = np.vstack([uv, np.full((nu_ + 1, 2), 0.5)])
+    F = np.vstack([F, [[k0 + i, k0 + (i + 1) % nu_, k0 + nu_] for i in range(nu_)]])
+    R = rot((0, 0, 1), -E('HROLL', 8)) @ rot((1, 0, 0), -E('HTILT', 12)); X = X @ R.T + c0
+    add(os.environ.get('HATTEX', 'hat.jpg'), X, uv, F, bone_w(len(X), 'head'))
+
+# 2d) 뒷머리 리본(HRIB=1, K 의상 15 승무원 헤어 리본): 뒤통수 머리카락 겉에 나비 모양 리본 + 매듭, 머리 뼈, 그림 HRIBTEX
+if E('HRIB', 0):
+    hair_ = next(m for m in M['meshes'] if m['name'] == 'hair'); HP_ = np.array(hair_['pos'], float).reshape(-1, 3)
+    ry = E('HRY', 7.3); bz = HP_[(np.abs(HP_[:, 0]) < 0.15) & (np.abs(HP_[:, 1] - ry) < 0.12), 2].min() - 0.06
+    rc = np.array([0, ry, bz])
+    for sx in (1, -1):
+        X, uv, F = ellipsoid(rc + np.array([sx * 0.2, 0, -0.03]), 0.2, 0.13, 0.05, rot((0, 0, 1), sx * 10))
+        add(os.environ.get('HRIBTEX', 'ribbon.jpg'), X, uv, F, bone_w(len(X), 'head'))
+    X, uv, F = ellipsoid(rc + np.array([0, 0, -0.06]), 0.07, 0.09, 0.06, np.eye(3)); add(os.environ.get('HRIBTEX', 'ribbon.jpg'), X, uv, F, bone_w(len(X), 'head'))
+
+# 2e) 머리 핀(HPIN=1, 승무원 올림머리 핀): 뒤통수 위에서 위·뒤로 솟은 가는 막대 + 끝 구슬, 머리 뼈
+if E('HPIN', 0):
+    hair_ = next(m for m in M['meshes'] if m['name'] == 'hair'); HP_ = np.array(hair_['pos'], float).reshape(-1, 3)
+    py_ = E('HPY', 7.9); sel = HP_[(np.abs(HP_[:, 0] - E('HPX', 0.25)) < 0.15) & (np.abs(HP_[:, 1] - py_) < 0.12)]
+    p0 = np.array([E('HPX', 0.25), py_, sel[:, 2].min() + 0.05]); R = rot((0, 0, 1), -E('HPROLL', 25)) @ rot((1, 0, 0), -E('HPBACK', 35))
+    L_ = E('HPL', 0.9); X, uv, F = ellipsoid(p0 + R @ np.array([0, L_ / 2, 0]), 0.035, L_ / 2, 0.035, R, 12, 10)
+    add(os.environ.get('HPINTEX', 'pin.jpg'), X, uv, F, bone_w(len(X), 'head'))
+    X, uv, F = ellipsoid(p0 + R @ np.array([0, L_, 0]), 0.07, 0.07, 0.07, np.eye(3), 12, 8); add(os.environ.get('HPINTEX', 'pin.jpg'), X, uv, F, bone_w(len(X), 'head'))
+
+# 2f) 가슴 배지(BADGE=1): 왼쪽 가슴 겉옷(BADGEMESH) 위 작은 금색 날개 모양(납작한 타원 2개)
+if E('BADGE', 0):
+    jm = next(m for m in O['meshes'] if m['name'] == os.environ.get('BADGEMESH', 'jacket')); JP = np.array(jm['pos'], float).reshape(-1, 3)
+    bx, by_ = E('BGX', 0.72), E('BGY', 5.05); cand = JP[(np.abs(JP[:, 0] - bx) < 0.08) & (np.abs(JP[:, 1] - by_) < 0.08)]
+    p0 = np.array([bx, by_, cand[:, 2].max() + 0.02])
+    for sx in (1, -1):
+        X, uv, F = ellipsoid(p0 + np.array([sx * 0.1, 0.01, 0]), 0.12, 0.035, 0.015, rot((0, 0, 1), -sx * 12), 16, 8)
+        add(os.environ.get('BADGETEX', 'gold.jpg'), X, uv, F, near_weights(B, X, ~B.isarm, 6))
+
 # 3) 손목 커프스: 아래팔 뼈 → 손 뼈 사이 KY 자리에서 팔 단면을 재서 감싼 짧은 통
-for s in ('l', 'r'):
+for s in (('l', 'r') if E('CUFFS', 1) else ()):
     a, b = BN['lowerarm_' + s], BN['hand_' + s]; ax_ = (b - a) / np.linalg.norm(b - a)
     p0 = a + (b - a) * E('KY', 0.8)
     near = B.P[(np.abs((B.P - p0) @ ax_) < 0.06) & (np.linalg.norm(B.P - p0, axis=1) < 0.6)]
