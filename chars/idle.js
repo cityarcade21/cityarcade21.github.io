@@ -6,8 +6,8 @@
 const T=THREE,D=Math.PI/180,X=new T.Vector3(1,0,0),Y=new T.Vector3(0,1,0),Z=new T.Vector3(0,0,1),_q=new T.Quaternion();
 const qa=(ax,deg)=>new T.Quaternion().setFromAxisAngle(ax,deg*D),sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
 // 사람마다: 모델 파일, 서 있는 자세(팔 내림·팔꿈치·다리 벌림·어깨 내림·손가락 굽힘), 화면에 담을 곳(머리 위~허벅지: 그림과 같은 비율)
-const WHO={jack:{acts:['neck','twist'],tw:22,tuck:0,tf:0,file:'jack_game.json',arm:-21,fwd:-3,el:8,leg:5.5,clav:-7,hang:1,fin:34,asp:309/583,cut:.50},
-           kay:{acts:['neck','twist'],tw:20,tuck:9,tf:0,file:'hero_game.json',arm:-31,fwd:0,el:10,leg:0,clav:0,hang:0,fin:16,asp:284/531,cut:.47}};
+const WHO={jack:{acts:['neck','twist'],tw:22,tuck:0,tf:0,file:'jack_game.json',arm:-21,fwd:-3,el:8,leg:5.5,clav:-7,hang:0,fz:-18,fin:34,asp:309/583,cut:.50},
+           kay:{acts:['neck','twist'],tw:20,tuck:9,tf:0,file:'hero_game.json',arm:-31,fwd:0,el:10,leg:0,clav:0,hang:0,fz:0,fin:16,asp:284/531,cut:.47}};
 const ACTS=['reach','neck','roll','side','twist'],DUR={reach:5.2,neck:5.5,roll:4.2,side:7,twist:5.5};
 const cache={};
 function load(id){const W=WHO[id],dir='chars/'+id+'/';
@@ -40,13 +40,13 @@ function pose(K,W,t,a,u,ph){const B=K.B,e=a?sm(u/.22)*sm((1-u)/.22):0;
   else if(a==='neck'){const k=Math.sin(u*6.2832)*e;hd[2]+=24*k;hd[1]+=4*k;sp[2]-=2*k;cl.l[0]-=3*Math.max(0,k);cl.r[0]-=3*Math.max(0,-k)}   // 목 풀기: 좌우로 기울임
   else if(a==='roll'){const g=u*12.566;for(const n of ['l','r']){cl[n][0]+=9*Math.sin(g)*e+4*e;cl[n][1]+=10*Math.cos(g)*e}sp[0]-=2*Math.sin(g)*e;hd[0]+=2*Math.sin(g)*e}   // 어깨 돌리기 두 번
   else if(a==='side'){const k0=Math.sin(u*6.2832),k=Math.sign(k0)*sm(Math.abs(k0)*1.6)*e,up=k>0?'l':'r',m=Math.abs(k);                  // 옆구리 늘리기: 한 팔 위로, 몸은 반대쪽으로
-    A[up].r+=(128-W.arm)*m;A[up].f+=8*m+50*Math.sin(Math.PI*m);A[up].e+=(72-W.el)*m;cl[up][0]+=12*m;sp[2]-=11*k;hd[2]-=6*k;dx+=.1*k;roll+=1.5*k;if(up==='l'&&W.hang)hang=[1-m,1];else if(W.hang)hang=[1,1-m]}
+    A[up].r+=(128-W.arm)*m;A[up].f+=8*m+50*Math.sin(Math.PI*m);A[up].e+=(72-W.el)*m;cl[up][0]+=12*m;sp[2]-=11*k;hd[2]-=6*k;dx+=.1*k;roll+=1.5*k;if(up==='l')hang=[1-m,1];else hang=[1,1-m]}
   else if(a==='twist'){const k=Math.sin(u*6.2832)*e;sp[1]+=W.tw*k;hd[1]+=9*k;for(const n of ['l','r']){A[n].r-=W.tuck*e;A[n].f-=(n==='l'?1:-1)*W.tf*k}}   // 허리 돌리기
   for(const n in B)B[n].quaternion.identity();
   const ab=Math.atan2(-dx,K.LEG)/D;B.pelvis.position.set(K.pel.x+dx,K.pel.y,K.pel.z);B.pelvis.quaternion.copy(qa(Z,roll));const pinv=B.pelvis.quaternion.clone().invert();
   for(const [n,sg] of [['l',1],['r',-1]]){B['thigh_'+n].quaternion.copy(pinv).multiply(qa(Z,ab-sg*W.leg));B['foot_'+n].quaternion.copy(qa(Z,-ab+sg*W.leg));
     B['clavicle_'+n].quaternion.copy(qa(Z,sg*(W.clav+cl[n][0]))).multiply(qa(Y,sg*cl[n][1]));
-    const a2=A[n];B['upperarm_'+n].quaternion.copy(qa(Y,-sg*a2.f)).multiply(qa(Z,sg*a2.r)).multiply(qa(K.U[n],sg*a2.t));B['lowerarm_'+n].quaternion.copy(qa(K.E[n],a2.e-39));
+    const a2=A[n];B['upperarm_'+n].quaternion.copy(qa(Y,-sg*a2.f)).multiply(qa(Z,sg*a2.r)).multiply(qa(K.U[n],sg*a2.t));B['lowerarm_'+n].quaternion.copy(qa(Z,sg*W.fz*(Array.isArray(hang)?hang[n==='l'?0:1]:1))).multiply(qa(K.E[n],a2.e-39));   // fz: 아래팔을 안쪽으로 접음(게임 KA.jack.fz와 같은 값, 팔꿈치가 벌어져 보이지 않게)
     ['index','middle','ring','pinky'].forEach((f,i)=>{for(const [j,k] of [['01',.9],['02',1.1],['03',.8]])B[f+'_'+j+'_'+n].quaternion.setFromAxisAngle(K.fk[n],sg*(fin+3*i)*k*D)})}
   for(const n of ['spine_01','spine_02','spine_03'])B[n].quaternion.copy(qa(Y,sp[1]/3)).multiply(qa(Z,sp[2]/3)).multiply(qa(X,sp[0]/3));
   B.neck_01.quaternion.copy(qa(Y,hd[1]*.4)).multiply(qa(Z,hd[2]*.4)).multiply(qa(X,hd[0]*.4));B.head.quaternion.copy(qa(Y,hd[1]*.6)).multiply(qa(Z,hd[2]*.6)).multiply(qa(X,hd[0]*.6));

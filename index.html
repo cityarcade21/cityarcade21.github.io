@@ -5151,7 +5151,7 @@ const STATS=(()=>{const URL_=window.STATS_URL||'',PK='ca-player';
   const CHARS=[{id:'jack',name:'JACK',tag:'Knows every shortcut'},{id:'kay',name:'KAY',tag:'Loves the open road'}];
   let char='jack',edit=false;
   // 카드 대기 동작(2026-12-08 사용자 선택: 잭 목 풀기, 케이 허리 돌리기): 고르기 창을 처음 열 때 chars/idle.js와 두 모델을 받아 카드 사진 자리에 직접 그린다. 못 받으면 사진 그대로. 움직임 줄이기 설정이면 하지 않는다
-  let idleOn=0;const chIdle=()=>{if(idleOn||matchMedia('(prefers-reduced-motion:reduce)').matches)return;idleOn=1;const sc=document.createElement('script');sc.src='chars/idle.js?v=275';
+  let idleOn=0;const chIdle=()=>{if(idleOn||matchMedia('(prefers-reduced-motion:reduce)').matches)return;idleOn=1;const sc=document.createElement('script');sc.src='chars/idle.js?v=280';
     sc.onload=()=>{for(const x of $('#chList').children){const f=x.querySelector('.chF');if(f&&window.CharIdle)CharIdle(f,x.dataset.id)}};document.head.appendChild(sc)};
   const showCh=()=>{char=(me&&me.char)||char;for(const x of $('#chList').children)x.setAttribute('aria-checked',String(x.dataset.id===char));$('#chPanel').hidden=false;$('#title').hidden=false;chIdle()};
   return{has:()=>!!(me&&me.char),
