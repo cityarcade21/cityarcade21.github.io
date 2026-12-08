@@ -230,7 +230,7 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 #chPanel[hidden]{display:none}
 #chPanel h2{font:28px 'Bungee',var(--f-display);margin:6px 0 4px;text-align:center;text-transform:uppercase;color:#fff;text-shadow:3px 3px 0 var(--hot)}
 #chPanel .idSub{margin:0 0 18px;text-align:center;color:var(--dim);font-size:14px}
-.idStep{font:700 11px var(--f-num);letter-spacing:.2em;color:var(--amber);text-align:center;margin-top:18px}
+.idStep{font:700 11px var(--f-num);letter-spacing:.2em;color:var(--amber);text-align:center;margin-top:18px}.idHd{margin-top:8px;margin-bottom:0}.idHd .idStep{margin-top:0}   /* 캐릭터 칸 지우고 STEP 옆 Back(2026-12-08 사용자 선택 1) */
 #chList{display:flex;gap:10px}
 #chList button{flex:1;position:relative;border:2px solid var(--line);border-radius:8px;padding:8px 6px 10px;text-align:center;background:rgba(255,255,255,.03);color:var(--text)}
 #chList button[aria-checked="true"]{border-color:var(--hot);background:rgba(255,79,163,.14);box-shadow:0 0 16px rgba(255,79,163,.45)}
@@ -582,8 +582,7 @@ if(window.EMBED){try{parent.__shell.ready()}catch(e){}}</script>
     <button class="go" id="chGo" type="button">Next ▶</button>
   </div></div>
   <div id="idPanel" hidden><form class="cpIn" id="idForm" novalidate>
-    <div class="idStep">STEP 2 / 2</div><h2>Player info</h2><p class="idSub">Tell us about you</p>
-    <button type="button" id="idMe"><svg><use href="#ch-kay"/></svg><span><b>KAY</b><small>‹ Change player</small></span></button>
+    <div class="cpHd idHd"><button class="cpBack" id="idBack" type="button">‹ Back</button><div class="idStep">STEP 2 / 2</div></div><h2>Player info</h2><p class="idSub">Tell us about you</p>
     <label for="idName">NAME</label><input id="idName" maxlength="16" autocomplete="nickname" placeholder="Nickname" enterkeyhint="next">
     <label for="idCountry">COUNTRY <small>Optional</small></label><select id="idCountry"></select>
     <span class="idL" id="idAgeL">AGE <small>Optional</small></span><div id="idAge" role="radiogroup" aria-labelledby="idAgeL"></div>
@@ -653,7 +652,7 @@ if(window.EMBED){try{parent.__shell.ready()}catch(e){}}</script>
     else if(f&&!f.soon)C=f;
     else if(f)window.CITY_NOTE=f.name+' is coming soon. Opening Manhattan for now.'}catch(e){}
   const id=C.id;window.CITY_ID=id;window.CITY_DIR='cities/'+id+'/';
-  document.write('<script src="cities/'+id+'/city.js?v=64"><\/script><script src="cities/'+id+'/map.js?v=44"><\/script>'+(C.terrain?'<script src="cities/'+id+'/terrain.js?v=2"><\/script>':'')+(C.extras?'<script src="cities/'+id+'/extras.js?v=63"><\/script>':''));   // extras.js: 도시 전용 모양·소품(ENGINE_PLAN 6단계)
+  document.write('<script src="cities/'+id+'/city.js?v=65"><\/script><script src="cities/'+id+'/map.js?v=45"><\/script>'+(C.terrain?'<script src="cities/'+id+'/terrain.js?v=2"><\/script>':'')+(C.extras?'<script src="cities/'+id+'/extras.js?v=64"><\/script>':''));   // extras.js: 도시 전용 모양·소품(ENGINE_PLAN 6단계)
 })();
 </script>
 <!--/CITY-LOAD-->
@@ -897,7 +896,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const wrapA=a=>{if(!isFinite(a))return 0;if(a>Math.PI||a<-Math.PI)a-=Math.PI*2*Math.round(a/(Math.PI*2));return a};   // 값이 엉뚱해도 끝없이 돌지 않게
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 /* 도시 설정(cities/<도시>/city.js)으로 시작 화면 글자 채우기 */
-const VERSION='0.298';
+const VERSION='0.299';
 document.title='City Arcade: '+CITY.name;
 if(CITY.intro){const I=CITY.intro,b=$('#cityIntro'),e=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));   // 도시 소개 카드(city.js intro{name,line,items:[{svg,text}]})
   b.innerHTML=`<div class="ciName">${e(I.name||CITY.label)}</div><div class="ciCard">${I.line?`<p>${e(I.line)}</p>`:''}${(I.items||[]).map(it=>`<div class="ciIt">${it.svg||''}<span>${e(it.text)}</span></div>`).join('')}</div>`;b.hidden=false;$('#title').classList.add('hasIntro')}
@@ -5225,14 +5224,14 @@ const STATS=(()=>{const URL_=window.STATS_URL||'',PK='ca-player';
       $('#idErr').textContent=err;if(err)return;
       const was=!!me;me={pid:me?me.pid:vid,name,country,age,char,sent:0};saveMe();dispatchEvent(new Event('ca-char'));sendMe();if(!was){stage='signup';visit()}
       $('#idPanel').hidden=true;const f=after;after=null;f&&f()});
-    $('#idMe').addEventListener('click',()=>{$('#idPanel').hidden=true;$('#chPanel').hidden=false});
+    $('#idBack').addEventListener('click',()=>{$('#idPanel').hidden=true;$('#chPanel').hidden=false});
     // 캐릭터 카드. 늘릴 때는 CHARS에 한 줄 더하고 #ch-<id> 그림을 넣는다
     const cl=$('#chList');CHARS.forEach(c=>{const b=document.createElement('button');b.type='button';b.dataset.id=c.id;b.setAttribute('role','radio');
       // 실사 그림(2026-12-08 사용자 선택 A 숨쉬기, 시안 docs/mockups/char_select_real.html): 게임 모델을 찍은 img/chars/<id>.webp. 못 읽으면 예전 그림
       b.innerHTML=`<span class="chF"><img src="img/chars/${c.id}.webp" alt=""></span><b>${c.name}</b><i>${c.tag}</i>`;b.querySelector('img').onerror=function(){this.parentNode.outerHTML=`<svg><use href="#ch-${c.id}"/></svg>`};
       b.addEventListener('click',()=>{char=c.id;for(const x of cl.children)x.setAttribute('aria-checked',String(x===b))});cl.appendChild(b)});
     $('#chGo').addEventListener('click',()=>{const c=CHARS.find(x=>x.id===char)||CHARS[0];char=c.id;
-      $('#idMe').querySelector('use').setAttribute('href','#ch-'+c.id);$('#idMe').querySelector('b').textContent=c.name;
+      
       $('#chPanel').hidden=true;
       if(me&&!me.char&&!edit){me.char=char;saveMe();dispatchEvent(new Event('ca-char'));sendMe();const f=after;after=null;f&&f();return}   // 예전 플레이어: 정보는 있으니 캐릭터만 받는다
       $('#idErr').textContent='';$('#idPanel').hidden=false;setTimeout(()=>{if(!isTouch)$('#idName').focus()},50)})};
