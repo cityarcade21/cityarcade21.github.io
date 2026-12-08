@@ -81,3 +81,5 @@
 - 길 위 방향 표지판(2026-12-04 사용자 선택 ①): 한글+영어 함께(실제 서울처럼). 큰 교차로 6곳에만, cities/seoul/extras.js GAN. 거리 이름판(streetSigns)은 메모리 +42MB라 계속 끔
 - 중앙 버스정류장(2026-12-05 사용자 승인: 시안 A, 버스·이름판 빼고): extras.js init, 강남대로 4곳. 자리는 역에서 40m부터 앞뒤로 찾고 갈림길·방향 표지판에서 떨어진 곳. 차가 부딪힐 상자 CX.carBoxes [x,z,반길이,반폭,각도]. 엔진 차 충돌은 Fable 세션에 넘김(window.__busStops로 자리 확인)
 - 사람 많은 길(2026-12-08 사용자 요청): city.js style.crowd를 원 5개 목록(서초사옥·강남역·중간 2곳·신논현역)으로, peds 120, crowdShare .7. 80m 안 행인 수(전→후): 중간 35→81, 강남역 81→112, 신논현 48→103
+- 강남대로 명소 3곳(2026-12-08 사용자 승인 시안 docs/mockups/seoul_gangnam4.html ①②③ A안): OSM에서 묶음 건물(relation)은 build_osm_map.py가 빼먹어서 서초사옥 B·C동, 신논현 벽돌 쌍둥이 탑(교보타워 자리)이 지도에 없었다 → tools/seoul/add_lm_blds.py로 map.js에 넣음(bcode 4 서초사옥, 5 벽돌 탑, 6 탑 사이 유리). 지도를 다시 만들면 이 도구를 다시 돌려야 한다. 모양은 extras.js 끝 lmBuild(CX.building 감쌈). 강남역 전광판(CX.wallMat로 역 150m 안 28m 넘는 건물을 모아 사분면마다 역을 보는 벽, 가까운 3곳)·출구 유리 지붕(CX.init 뒤, GANGNAM 출구 12곳). 이름은 회사 이름 대신 SEOCHO TOWERS/서초사옥, BRICK TWIN TOWER/벽돌타워
+- ④ "구멍 뚫린 빌딩"은 게임의 HIVE BUILDING = 실제 어반하이브(동그란 구멍). 처음 시안 ④는 부티크모나코(네모 구멍) 모습으로 잘못 그려서 다시 물음
