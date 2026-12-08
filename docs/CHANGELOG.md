@@ -645,3 +645,4 @@
 - 2026-12-08 K 의상 17: 게임 하이힐 윗단 톱니 펴기(game_heels_rim.py, 85a684e6, kal·bunny) + 옆면 세로 주름선은 사용자 지시로 어려운 일 11에 넘김(배포도 그 세션이 요청)
 - 2026-12-08 K 의상 17: 잠옷 등 고침 실제 주소(0.300) 확인, motion_pose_shot.js에 BASE 환경 변수, CLAUDE.md에 마무리 보기 빼기 규칙, K 의상 18로 인수인계
 - K 의상 18 Room1009 작은 점 2개 지움(2026-12-08 사용자 4번): 티+반바지 뒤 허리 오른쪽 검은 점 = 반바지 윗단 위로 나온 몸 면 8146이 숨김 처리돼 구멍 → tee.json hide에서 뺌. 정장 치마 앞 왼쪽 아래 살 = 서 있는 자세 굽힌 무릎 허벅지가 뚫음 → 새 도구 `A=0.06 python3 tools/characters/makehuman/outfits/skirt_front_ease.py suit.json 출력`(치마 앞 아래 6cm 앞으로, 좌우 같게). 옷 캐시 hi14
+- K 의상 18 운전게임 옷 앉기·걷기 점검(2026-12-08): 그림 docs/mockups/kay_flaws_scan2.jpg. 흠 = 앉기 밑단 톱니·찢어짐(tee 반바지, offknit, hoodie, cocktail), 후드 위 떠 있는 흰 점 2개·앞 주머니 검은 선, 청바지(turtleneck) 앞 검은 얼룩, 롱드레스(longtee) 걷기·달리기 다리 사이 큰 판, 승무원 달리기 치마 뒤 삼각형(예전부터). officer는 깨끗. 카지노는 같은 옷 파일이라 따로 안 찍음. 와이드 바지 엉덩이 후보 docs/mockups/kay_knitwide_butt_cand.jpg(pants_back_round.py IT=15/40/90, 승인 전, knitwide.json은 그대로)
