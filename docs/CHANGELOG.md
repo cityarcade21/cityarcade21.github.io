@@ -596,8 +596,10 @@
 - (0.279) 잭 팔꿈치 일자로: 아래팔을 안쪽으로 18도 접음(KA.jack.fz, 사용자 선택 2번, 시안 docs/mockups/jack_elbow_cands.jpg, 결과 jack_elbow_fix.png)
 - (0.281) 시티 아케이드 고등학교(/school/) 취소로 지움(school 폴더·docs/school.md 삭제, 사용자 요청)
 - Room1009 새 옷: 승무원 유니폼(청자 재킷·아이보리 타이트 스커트·스카프·핀·배지·하이힐) kal_01
+- (0.284) Room1009 승무원 유니폼 치마를 몸에 딱 붙는 타이트 스커트로
 - (0.282) Room1009 새 옷 승무원 유니폼(청자·아이보리) kal_01 추가(K 의상 15 세션)
 - 2026-12-08 paris4: 오벨리스크 시안(docs/mockups/paris_obelisk.html·png 4개), 라이브 확인 스크립트 tools/tests/paris_live_shots.js(CHOOSE PLAYER→정보 입력→GO 넘기고 차를 옮겨 카메라 고정 촬영). 0.281 실제 주소에서 프렝탕·오데옹·레 알 확인, 오류 없음
-- paris5: 새 구역 메트로 출구(tools/paris/metro.py 다시 실행, 102곳 → 142곳·역 78곳, 기존 출구는 그대로, extras.js v=49), paris_live_shots.js에 오벨리스크·콩코르드 출구 촬영과 SHOTS 환경 변수·서버 없는 http://local.test/ 확인 추가
+- (0.284) paris5: 새 구역 메트로 출구(tools/paris/metro.py 다시 실행, 102곳 → 142곳·역 78곳, 기존 출구는 그대로, extras.js v=49), paris_live_shots.js에 오벨리스크·콩코르드 출구 촬영과 SHOTS 환경 변수·서버 없는 http://local.test/ 확인 추가
 - (0.283) 2026-12-08 paris4: 파리 메트로 표지판 2배+M 기둥 5m, 콩코르드 오벨리스크(분수 2·등 기둥, 시안 ③), extras.js v=48
 - paris5: 메트로 역 이름을 MÉTRO 판 안으로(시안 paris_metro_names ④, 사용자 선택): 판 3.6×1.27m, 위 노란 MÉTRO·아래 흰 역 이름·노란 테두리, 글씨 그림 512픽셀. 보통 출구의 따로 이름판은 없앰(기마르만 남김, 그 판도 512픽셀로 선명하게). extras.js v=50
+- (0.284) Room1009 승무원 재킷도 몸에 붙게(어깨 패드·소매 줄임)
