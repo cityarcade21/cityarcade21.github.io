@@ -61,8 +61,8 @@ VARIANTS={
  's2':{'OUT':'docs/reels/story3/s2_aurora.mp4','SCENES':[
    dict(dir='s2a',frames=range(0,120),draw=S2a,pv=[2.4]),
    dict(dir='s2b',frames=range(0,120),draw=lambda L,t,i:None,pv=[2.6]),
-   dict(dir='s2c',frames=range(0,90),draw=S2c,cut=True,pv=[2.0]),
-   dict(dir='s2d',frames=range(0,150),draw=S2d,cut=True,pv=[1.0,3.0]),
+   dict(dir='s2c',frames=range(8,90),draw=S2c,cut=True,pv=[2.0]),
+   dict(dir='s2d',frames=range(0,150),draw=S2d,cut=True,vox=('tools/reels/vox/no_derer',1.45),pv=[1.0,3.0]),
    dict(dir='s2d',frames=[149]*75,draw=endc('CHASE THE AURORA'),cut=True,pv=[2.0])]},
  's5':{'OUT':'docs/reels/story3/s5_postcards.mp4','SCENES':[
    dict(dir='s5a',frames=HOLD(120,119),draw=S5('Paris'),pv=[2.0,4.9]),

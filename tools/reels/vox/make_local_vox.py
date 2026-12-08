@@ -10,6 +10,6 @@ def _init(self,*a,**k):
   k['trust_env']=True;_orig(self,*a,**k)
 aiohttp.ClientSession.__init__=_init
 async def main():
-  for v,r,t,o in [('ko-KR-SunHiNeural','+8%','여기가 진짜 강남역!','ko_gangnam'),('nb-NO-PernilleNeural','+5%','Kaldt, men vakkert.','no_kaldt'),('is-IS-GudrunNeural','+5%','Þetta reddast.','is_reddast')]:
+  for v,r,t,o in [('ko-KR-SunHiNeural','+8%','여기가 진짜 강남역!','ko_gangnam'),('nb-NO-PernilleNeural','+5%','Kaldt, men vakkert.','no_kaldt'),('is-IS-GudrunNeural','+5%','Þetta reddast.','is_reddast'),('nb-NO-PernilleNeural','+0%','Der er det!','no_derer')]:
     await edge_tts.Communicate(t,v,rate=r).save(f'tools/reels/vox/{o}.mp3')
 asyncio.run(main())

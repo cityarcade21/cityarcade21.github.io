@@ -14,8 +14,8 @@ sc('s1d','jamsil',K+D+'hour=17.4&wx=clear',{...at(NEE,320,45),...halt(50),cam:{k
 sc('s1e','jamsil',K+D+'hour=17.45&wx=clear',{...at(NEE,150,-100),...stay,cam:{rlon:NEE[0],rlat:NEE[1],ra:[35,60],rR:[320,1100],rH:[20,380],rY:[200,120],fov:55}},5), // 서울 하늘로 크게 빠짐
 // 2. 케이, 오로라를 기다리다(로포텐 12월)
 sc('s2a','lofoten',K+'date=2026-12-20&hour=12&wx=clear',{...at(REI,40,-60),...stay,cam:{me:1,k:[16,1.4],dy:[130,1],ly:[0,3]}},4),
-sc('s2b','lofoten',K+'date=2026-12-20&hour=14.5&wx=clear',{...at(HAM,30,-120),...walk,cam:{k:[0.9,1.5],ly:[1,3]}},4),
-sc('s2c','lofoten',K+'date=2026-12-20&hour=15.2&wx=clear',{...at(HAM,30,-120),...halt(40),cam:{k:[1.2,0.7],ly:[1,3]}},3),
+sc('s2b','lofoten',K+'date=2026-12-20&hour=14.5&wx=clear',{...at(HAM,30,-120),...halt(30),cam:{k:[1.0,1.6],dy:[0,1],ly:[2,3.5]}},4),   // 케이가 내려 서서 바다·산을 바라봄, 카메라 뒤로 빠짐
+sc('s2c','lofoten',K+'date=2026-12-20&hour=15.2&wx=clear',{...at(HAM,30,-120),...halt(30),cam:{k:1.3,yaw:[-20,15],ly:[2,3]}},3),   // 기다림: 카메라 천천히 돎(줌인 대신)
 sc('s2d','lofoten',K+'date=2026-12-20&hour=22&wx=clear&aurora=1&kp=7',{...at(HAM,30,-120),...halt(40),cam:{k:[0.6,6],dy:[0,30],ly:[4,45]},warm:45},5),
 // 5. 잭이 보낸 엽서
 sc('s5a','paris',J+D+'hour=14&wx=clear',{...at(EIF,200,-120),...walk,cam:{k:[1,2],dy:[0,3],ly:[1,12]}},5),
