@@ -1,0 +1,31 @@
+# 릴스 작업 인수인계 (릴스 세션 → 릴스2, 2026-12-08)
+
+작업 브랜치 `claude/reels`. 도구 설명은 `tools/reels/README.md`. 규칙: 한국어로 답하고, 영상 속 글자와 자막은 영어로 쓴다. 장면 미리보기를 먼저 보여 주고 승인을 받은 뒤 영상을 만든다. main과 버전 번호는 건드리지 않는다(영상은 저장소에만 둔다).
+
+## 도구 (tools/reels/)
+- `capture.js <설정> [장면]`: 실제 게임 장면 찍기. 로컬 서버 `python3 -m http.server 8802 --bind 127.0.0.1`(저장소 맨 위), 출력 `rv/<설정>/<장면>/0000.jpg`(1080×1920, 30fps, 게임 시계를 직접 넘김)
+  - 장면 키: `city`, `q`(주소 조건: `char=kay|jack`, `hour`, `wx=clear|rain|snow|fog|cloudy|storm`, `at=경도,위도`, `aurora=1`, `kp`, `date`, `wind`), `sec`, `warm`, `keys`, `drive{v,aim,snap,h,until,stop}`, `orbit{c,r,v,a0,yaw}`, `place{x,z,h}`, `face{i,aim}`, `events[{i,down|up}]`(F 내리기, ShiftLeft+W 뛰기), `title`+`titleCam`(첫 화면 하늘 카메라), `speed`(빨리 감기), `cam{k,dy,yaw,fov,ly,me}`(카메라 효과: 찍을 때만 렌더러 window.__R을 감싸서 옮기고 되돌림. [처음,끝]이면 장면 동안 바뀜), `hideDust`, `setup`·`each`(브라우저 안 함수, 내 차는 `__me()`)
+  - 끝에 차가 실제로 움직인 거리와 1초마다 이동 거리를 출력한다(차가 걸려 멈추는지 확인)
+- `compose.py <설정>[:판] [출력] [--preview]`: 글자 효과와 소리 합성. 설정 `cities/<이름>.py`(SCENES·AMBIENT·OUT 또는 VARIANTS). 장면 키: `dir`(rv/<설정> 기준, ../로 다른 폴더), `frames`, `draw`, `vox`(키 또는 [(키,초)…], /가 있으면 저장소 경로), `shake`, `still`+`kb`(스샷 방식), `cut`(밀기 없이 넘김), `pv`(미리보기 시점)
+- `fx.py`: 글자 효과(letters·punch·typew·counter·underline·warn_sign·kay·kay_local·end_card·local), 글꼴 `sh tools/reels/fonts.sh`(rv/fonts: Bungee, Chakra Petch, IBM Plex Sans Italic, Black Han Sans 한국어)
+- `vox/`: 현지어 목소리(edge-tts, make_local_vox.py). 상업 사용 약관이 분명하지 않다고 사용자에게 알림
+- `covers_aerial.py`, `covers_scenic.py`: 커버 그림
+
+## 만든 영상 (docs/reels/)
+- `patagonia/elchalten_reel.mp4`: 파타고니아 단독(14.7초). 사용자가 손대지 말라고 함
+- `citynights/`: 도시 편 15·20초(맨해튼·파리 낮, 서울 밤). 사용자가 "실제 영상 엉망"이라 평가
+- `city3/city3_20s.mp4`: 뉴욕 내려서 공원, 파리 개선문 한 바퀴, 서울(21초). 같은 평가
+- `manhattan/manhattan_reel.mp4`: 맨해튼 스샷 방식(18.7초)
+- `aerial/aerial_reel.mp4`(14초), `aerial/aerial_reel_30s.mp4`(29초, 맨해튼·파리·서울·로포텐·비크 첫 화면 하늘 카메라 + 타임스스퀘어 달리기. 서울·로포텐·비크는 케이 대사 자리에 현지어 + 영어 해석, 목소리 현지어. 서울 "진짜 아름다워요" Emma, 로포텐 "Kaldt, men vakkert" Pernille, 비크 "Þetta reddast" Gudrun)
+- 커버: `aerial/covers/cover_1~5`(글자 큰 것), `cover_6~15`(풍경 위주, 글자 작게 아래), 캡션 `aerial/captions_en.md`
+
+## 지금 하던 일
+- 장면 시안 20(직접 그린 그림 `docs/mockups/reels_storyboard.html`, 사용자 요청 "게임에서 찍지 말고 직접 그려")을 실제 게임으로 찍음. 케이 10(홀수)·잭 10(짝수). 설정 `tools/reels/cities/show20.js`, 미리보기 `docs/reels/show20/show20_1.jpg`·`_2.jpg`
+- 사용자에게 물어본 것(답 전): 1) 20장으로 약 30초 릴스 만들기 2) 약한 장면(04 망원 느낌 약함, 11 비크 어두운 들판, 12 비크 오로라 안 나옴, 13 양 떼 없음) 다시 찍기 3) 뺄 장면 고르기 4) 전부(2→1)
+- 알아낸 것: 비크는 `aurora=1`·`kp=7`·오래 미리 돌려도 오로라가 안 보였다(로포텐은 extras 자체 오로라라 잘 나옴). 밸리 밤의 큰 빛 기둥은 은하수. 밸리 낮엔 먼지 회오리(hideDust로 숨김). 07 케이 얼굴 근접은 게임 인물에 얼굴이 없어 차 앞모습으로 대신
+
+## 사용자 취향(이번 대화에서)
+- 실제 주행 영상은 차가 걸리거나 행인이 빨라 보여 싫어함 → 스샷·하늘 카메라·멈춘 순간 위주가 반응 좋음
+- 밤은 잘 안 보인다고 함(노을·해 질 녘 선호). 파타고니아는 마을 말고 자연
+- 글자는 줄이고 영상 위주. 케이 대사 자리에 현지어 + 아래 영어 해석
+- 답이 영어로 나가면 "한글로"라고 다시 요청함(반드시 한국어)
