@@ -9,8 +9,10 @@ def mk(n):os.makedirs(f'{R}/{n}',exist_ok=True)
 mk('s1cd');A,B=frames('s1c'),frames('s1d')
 for i in range(min(len(A),len(B))):
   a=Image.open(f'{R}/s1c/{A[i]}');b=Image.open(f'{R}/s1d/{B[i]}');o=Image.new('RGB',(W,H))
-  o.paste(a.crop((0,560,W,1520)),(0,0));o.paste(b.crop((0,560,W,1520)),(0,960))
+  o.paste(a.crop((0,860,W,1820)),(0,0));o.paste(b.crop((0,860,W,1820)),(0,960))
   ImageDraw.Draw(o).rectangle([0,954,W,966],fill=(255,255,255));o.save(f'{R}/s1cd/{i:04d}.jpg',quality=92)
+import sys
+if not all(os.path.isdir(f'{R}/{n}') for n in ('s5a','s5b','s5c')):print('s1cd ok (s5 장면 없음, 엽서 건너뜀)');sys.exit()
 # 2) 엽서 3장이 책상 위로 떨어짐(0.35초 간격), 마지막 엽서 뒷면 글은 합성에서 씀
 mk('s5e');desk=Image.new('RGB',(W,H),(58,40,30));d=ImageDraw.Draw(desk)
 for y in range(0,H,120):d.line([0,y,W,y+30],fill=(50,34,25),width=6)

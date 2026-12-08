@@ -42,9 +42,9 @@ def S1a(L,t,i):tag(L,t-0.3,'PARIS  09:24');bubble(L,t-1.5,'Morning! Just got to 
 def S1b(L,t,i):tag(L,t-0.3,'SEOUL  17:24');bubble(L,t-1.1,"Morning?? It's sunset here.",right=True,who='KAY')
 def S1c(L,t,i):
   tag(L,t-0.1,'09:24 PARIS',y=80);tag(L,t-0.1,'17:24 SEOUL',y=1000)
-  if t>1.4:punch(L,475,880,'SAME MOMENT.',F(BUN,96),(255,204,0),t-1.4,start=9)
+  if t>1.4:punch(L,540,1130,'SAME MOMENT.',F(BUN,96),(255,204,0),t-1.4,start=9)
 def S1e(L,t,i):
-  if t<1.6:punch(L,475,880,'REAL TIME. REAL SKY.',F(BUN,74),WHITE,t,start=9)
+  if t<1.6:punch(L,540,1130,'REAL TIME. REAL SKY.',F(BUN,74),WHITE,t,start=9)
   else:end_card(L,t-1.6,more='EVERY CITY, LIVE')
 def S2a(L,t,i):tag(L,t-0.2,'LOFOTEN, NORWAY');kay(L,"They said tonight's the night.",t-1.2)
 def S2c(L,t,i):kay(L,'...nothing yet.',t-0.8)
@@ -54,8 +54,8 @@ def S5e(L,t,i):note(L,t-1.2,['Next one —',"you're coming.",'— J'])
 def S5d(L,t,i):kay(L,'On my way.',t-0.6)
 VARIANTS={
  's1':{'OUT':'docs/reels/story3/s1_same_sky.mp4','SCENES':[
-   dict(dir='s1a',frames=range(0,120),draw=S1a,pv=[2.6]),
-   dict(dir='s1b',frames=range(0,120),draw=S1b,pv=[2.6]),
+   dict(dir='s1a',frames=range(0,120),draw=S1a,vox=('tools/reels/vox/sfx_msg',1.5),pv=[2.6]),
+   dict(dir='s1b',frames=range(12,120),draw=S1b,vox=('tools/reels/vox/sfx_msg',1.1),pv=[2.6]),
    dict(dir='s1cd',frames=range(0,102),draw=S1c,pv=[2.6]),
    dict(dir='s1cd',frames=[101]*105,draw=S1e,cut=True,pv=[0.9,3.2])]},
  's2':{'OUT':'docs/reels/story3/s2_aurora.mp4','SCENES':[
