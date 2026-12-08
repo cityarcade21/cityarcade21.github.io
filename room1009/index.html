@@ -623,14 +623,14 @@ async function turnElegant(from,to,o){if(!K.g)return;const dir=Math.sign(to-from
     arms:{l:{raise:-32+(o.arm||0)*b+v*3,fwd:6+(o.arm||0)*.4*b},r:{raise:-32+(o.arm||0)*b+v*3,fwd:6+(o.arm||0)*.4*b}}},w);
    if(s>.3)P.lift=li;
    let hy=dir*v*(o.sk||0)*.8;if(o.lag){const a=(rot(u)-from)*DG2;hy=a<200?-a*.55:-(360-a)*.55*(a<330?1:0)}
-   addP(P,{spine:[0,dir*v*(o.sk||0),0],hipTwist:-dir*v*(o.sk||0)*.4,head:[(o.hd==null?16:o.hd)*b/*돌 때 턱 당김 16(2026-12-08 사용자 3번, 전엔 -2로 턱이 들림)*/,hy,(o.sk||0)*.3*b]},w)}});
+   addP(P,{spine:[0,dir*v*(o.sk||0),0],hipTwist:-dir*v*(o.sk||0)*.4,head:[(o.hd==null?11:o.hd)*b/*돌 때 턱 당김 11(2026-12-08 사용자 3번 뒤 조금 덜, 전엔 -2로 턱이 들림)*/,hy,(o.sk||0)*.3*b]},w)}});
  const H=o.hand?hold(o.hand):null;if(H)fin(H,500);
  await anim(o.ms*N/n,t=>t,u=>{st.u=u;K.g.rotation.y=rot(u)});K.g.rotation.y=to;
  if(o.end){const E2=lay({pose:(P,w)=>mixP(P,{dx:-.03,kneeL:0,kneeR:6,leg:{r:{hip:12,pt:-25,yaw:-10}},hipRoll:-4,head:[2,6,5],arms:{l:{raise:-26},r:{raise:-26}}},w)});await fin(E2,450);await wait(400);await fout(E2,400)}
  LAY.delete(L);if(H)await fout(H,350)}
 if(/[?&]dbg/.test(location.search))Object.assign(window,{STEPS,turnWalk,ac,ELEG,turnElegant});   // 시험용
 // 한 발 끝을 축으로 빙글(다른 발은 뒤로 접고 팔을 살짝 벌림): 반 바퀴씩 두 번
-async function turnPivot(from,ms){if(!K.g)return;const L=lay({pose:(P,w)=>mixP(P,{knee:0,kneeL:4,kneeR:8,dx:.02,hipRoll:-3,arms:{l:{raise:-14,fwd:10},r:{raise:-14,fwd:10}},head:[18,0,0]},w)});
+async function turnPivot(from,ms){if(!K.g)return;const L=lay({pose:(P,w)=>mixP(P,{knee:0,kneeL:4,kneeR:8,dx:.02,hipRoll:-3,arms:{l:{raise:-14,fwd:10},r:{raise:-14,fwd:10}},head:[13,0,0]},w)});
  await fin(L,350);await anim(ms,E.io,t=>K.g.rotation.y=from+2*Math.PI*t);await fout(L,300)}
 // 다 돈 뒤: 몸이 살짝 넘쳤다 돌아옴
 const settle=(r,amp,ms)=>K.g?anim(ms,t=>t,t=>K.g.rotation.y=r+amp*Math.sin(Math.PI*t)*(1-t)):0;
