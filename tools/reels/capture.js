@@ -19,7 +19,9 @@ const INIT=`(()=>{const rn=performance.now.bind(performance),rr=window.requestAn
   RR.render=function(sc,cam){const F=window.__camFx;if(!F||!cam||!cam.isPerspectiveCamera)return R.call(this,sc,cam);
    const p0=cam.position.clone(),q0=cam.quaternion.clone(),f0=cam.fov,d=new T.Vector3();cam.getWorldDirection(d);
    const t=d.y<-0.02?(1.0-p0.y)/d.y:30;let tg=p0.clone().add(d.multiplyScalar(t));   // 원래 카메라가 보던 땅 위 지점(걷는 사람)
-   if(F.me&&window.__me&&__me())tg=new T.Vector3(__me().x,1.0,__me().z);   // me:1 이면 내 차를 가운데로(달리는 장면 옆·앞에서 볼 때)
+   if(F.me&&window.__me&&__me())tg=new T.Vector3(__me().x,1.0,__me().z);
+   if(F.rlon!=null){const [x,z]=__ll(F.rlon,F.rlat),A=(F.ra||0)*Math.PI/180;cam.position.set(x+F.rR*Math.cos(A),F.rH,z-F.rR*Math.sin(A));cam.lookAt(x,F.rY||0,z);if(F.fov){cam.fov=F.fov;cam.updateProjectionMatrix()}
+    const r=R.call(this,sc,cam);cam.position.copy(p0);cam.quaternion.copy(q0);if(F.fov){cam.fov=f0;cam.updateProjectionMatrix()}return r}   // 드론: rlon·rlat 건물 둘레 반지름 rR, 높이 rH, 바라보는 높이 rY, 각도 ra(도, 동쪽 0·북쪽 90, [처음,끝])   // me:1 이면 내 차를 가운데로(달리는 장면 옆·앞에서 볼 때)
    const v=p0.clone().sub(tg),a=(F.yaw||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a);v.set(v.x*c-v.z*s,v.y,v.x*s+v.z*c).multiplyScalar(F.k||1);v.y+=F.dy||0;
    cam.position.copy(tg).add(v);cam.lookAt(tg.x,tg.y+(F.ly||0),tg.z);if(F.fov){cam.fov=F.fov;cam.updateProjectionMatrix()}
    const r=R.call(this,sc,cam);cam.position.copy(p0);cam.quaternion.copy(q0);if(F.fov){cam.fov=f0;cam.updateProjectionMatrix()}return r}};
@@ -55,8 +57,8 @@ for(const s of CFG.scenes){if(ONLY&&ONLY!==s.name)continue;const dir=path.join(O
   await p.addStyleTag({content:css});
   // 위에서 내려오는 목적지 빛기둥은 홍보 화면에서 숨김
   await p.evaluate(()=>{window.__hideBeam=()=>window.__scene&&window.__scene.traverse(o=>{const m=o.material;if(o.isMesh&&m&&m.blending===2&&o.geometry&&o.geometry.type==='CylinderGeometry')o.visible=false});__hideBeam()});
-  // place:{x,z,h} 게임 좌표 또는 {at:[경도,위도], h} 로 내 차를 바로 놓기(?at=은 가장 가까운 길 가운데로 붙어서 다른 길이 될 때가 있음)
-  if(s.place)await p.evaluate(o=>{const P=__me();let x=o.x,z=o.z;if(o.at)[x,z]=__ll(o.at[0],o.at[1]);P.x=x;P.z=z;if(o.h!=null)P.h=o.h;P.vx=P.vz=0},s.place);
+  // place:{x,z,h} 게임 좌표 또는 {at:[경도,위도], h} 또는 {ring:[경도,위도,반지름,각도]}(건물을 바라보게) 로 내 차를 바로 놓기(?at=은 가장 가까운 길 가운데로 붙어서 다른 길이 될 때가 있음)
+  if(s.place)await p.evaluate(o=>{const P=__me();let x=o.x,z=o.z;if(o.at)[x,z]=__ll(o.at[0],o.at[1]);if(o.ring){const [cx,cz]=__ll(o.ring[0],o.ring[1]),A=o.ring[3]*Math.PI/180;x=cx+o.ring[2]*Math.cos(A);z=cz-o.ring[2]*Math.sin(A);o.h=Math.atan2(cx-x,cz-z)}P.x=x;P.z=z;if(o.h!=null)P.h=o.h;P.vx=P.vz=0},s.place);
   if(s.setup)await p.evaluate(s.setup);
   await p.evaluate(()=>window.__manualOn());
   if(s.cam){const F={};for(const [k,v] of Object.entries(s.cam))F[k]=Array.isArray(v)?v[0]:v;await p.evaluate(f=>{window.__camFx=f},F)}
