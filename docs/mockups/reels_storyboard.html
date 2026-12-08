@@ -1,0 +1,148 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>릴스 장면 시안 20</title>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0d0818;color:#eee;font-family:'Noto Sans KR',sans-serif}
+h1{font-family:Bungee;font-weight:400;margin:24px 24px 4px;font-size:28px;color:#ff4fa3}
+p.lead{margin:0 24px 20px;color:#aab;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(5,390px);gap:24px;padding:0 24px 32px}
+.card{width:390px}
+.card svg{display:block;width:390px;height:844px;border-radius:18px;overflow:hidden;background:#000}
+.cap{padding:10px 4px 0;font-size:15px;line-height:1.5}
+.cap b{font-family:Bungee;font-weight:400;color:#36e2ff;font-size:16px;margin-right:6px}
+.tag{display:inline-block;margin:4px 4px 0 0;padding:2px 8px;border-radius:10px;background:#251a3d;color:#ffcf6e;font-size:13px}
+</style></head><body>
+<h1>REELS STORYBOARD · 20</h1>
+<p class="lead">릴스 장면 시안(직접 그린 그림, 게임 화면 아님). 장소 · 각도 · 줌 · 시간대 · 날씨가 모두 다르게. 화면 비율 9:16(390×844)</p>
+<div class="grid" id="g"></div>
+<script>
+const W=390,H=844;let uid=0;
+const id=()=>'d'+(uid++);
+// ---------- 그리기 도구 ----------
+function sky(stops){const i=id();return `<defs><linearGradient id="${i}" x1="0" y1="0" x2="0" y2="1">${stops.map((c,k)=>`<stop offset="${k/(stops.length-1)}" stop-color="${c}"/>`).join('')}</linearGradient></defs><rect width="${W}" height="${H}" fill="url(#${i})"/>`}
+function rect(x,y,w,h,f,o=1,r=0){return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" opacity="${o}" rx="${r}"/>`}
+function poly(pts,f,o=1){return `<polygon points="${pts.map(p=>p.join(',')).join(' ')}" fill="${f}" opacity="${o}"/>`}
+function circ(x,y,r,f,o=1){return `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" opacity="${o}"/>`}
+function glow(x,y,r,c,o=.6){const i=id();return `<defs><radialGradient id="${i}"><stop offset="0" stop-color="${c}" stop-opacity="${o}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient></defs><circle cx="${x}" cy="${y}" r="${r}" fill="url(#${i})"/>`}
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+function stars(n,y1,o=.9){let s='';for(let k=0;k<n;k++)s+=circ(rnd()*W,rnd()*y1,rnd()*1.4+.3,'#fff',o*rnd());return s}
+function mountains(base,peaks,col,snow){let s='';for(const [x,h,w] of peaks){s+=poly([[x-w,base],[x,base-h],[x+w,base]],col);if(snow)s+=poly([[x-w*.28,base-h*.72],[x,base-h],[x+w*.28,base-h*.72],[x+w*.1,base-h*.66],[x-w*.08,base-h*.7]],snow)}return s}
+function skyline(base,n,c1,win,hmin=120,hmax=420,x0=0,x1=W){let s='';const w=(x1-x0)/n;for(let k=0;k<n;k++){const h=hmin+rnd()*(hmax-hmin),x=x0+k*w;s+=rect(x,base-h,w-2,h,c1);if(win)for(let yy=base-h+10;yy<base-10;yy+=14)for(let xx=x+5;xx<x+w-8;xx+=9)if(rnd()<.55)s+=rect(xx,yy,4,6,win,.85)}return s}
+function road(vx,vy,wb,col,line){let s=poly([[W/2-wb,H],[vx-4,vy],[vx+4,vy],[W/2+wb,H]],col);if(line)for(let t=.1;t<1;t+=.13){const y=vy+(H-vy)*t*t,y2=vy+(H-vy)*(t+.05)*(t+.05),x=vx+(W/2-vx)*t*t,x2=vx+(W/2-vx)*(t+.05)*(t+.05);s+=`<line x1="${x}" y1="${y}" x2="${x2}" y2="${y2}" stroke="${line}" stroke-width="${1+t*7}" />`}return s}
+// 케이 차 뒷모습(파란 컨버터블, 금발에 분홍 옷)
+function carRear(x,y,sc=1,lights=true){const g=`<g transform="translate(${x},${y}) scale(${sc})">`+
+ (lights?glow(0,22,90,'#36e2ff',.45):'')+rect(-62,-6,124,40,'#2b5fd9',1,12)+rect(-56,-26,112,26,'#3b74f0',1,10)+rect(-48,2,96,7,'#ff3355',1,3)+
+ circ(-12,-40,12,'#f6d36b')+rect(-20,-34,16,12,'#ff6fb8',1,4)+circ(14,-36,9,'#6b4a2f')+rect(-70,26,20,14,'#111',1,4)+rect(50,26,20,14,'#111',1,4)+`</g>`;return g}
+function carSide(x,y,sc=1,flip=1){return `<g transform="translate(${x},${y}) scale(${sc*flip},${sc})">`+rect(-80,-18,160,30,'#2b5fd9',1,14)+rect(-30,-38,60,22,'#3b74f0',1,8)+
+ circ(-6,-48,11,'#f6d36b')+rect(-14,-40,14,14,'#ff6fb8',1,4)+circ(-48,14,16,'#111')+circ(48,14,16,'#111')+circ(-48,14,7,'#888')+circ(48,14,7,'#888')+rect(70,-10,10,8,'#fff6b0',.9,2)+`</g>`}
+function carTop(x,y,sc=1,rot=0){return `<g transform="translate(${x},${y}) rotate(${rot}) scale(${sc})">`+rect(-14,-26,28,52,'#2b5fd9',1,8)+rect(-11,-6,22,14,'#16234a',1,4)+circ(0,0,5,'#f6d36b')+`</g>`}
+// 케이(서 있는 모습): 금발, 분홍 윗옷, 흰 바지
+function kay(x,y,sc=1,run=0){return `<g transform="translate(${x},${y}) scale(${sc})">`+rect(-9,-8,7,40,'#f4f0ea',1,3)+rect(2,-8+run,7,40-run,'#f4f0ea',1,3)+rect(-14,-52,28,46,'#ff6fb8',1,8)+
+ rect(-22,-48,8,34,'#ff6fb8',1,4)+rect(14,-48,8,34,'#ff6fb8',1,4)+circ(0,-66,14,'#f1c9a5')+`<path d="M-15,-66 Q0,-90 15,-66 L16,-40 L10,-46 L10,-66 L-10,-66 L-10,-46 L-16,-40Z" fill="#f6d36b"/>`+`</g>`}
+function kayFace(x,y,sc=1){return `<g transform="translate(${x},${y}) scale(${sc})">`+`<path d="M-80,-40 Q0,-170 80,-40 L92,120 L60,90 L60,-30 L-60,-30 L-60,90 L-92,120Z" fill="#f6d36b"/>`+circ(0,-10,62,'#f1c9a5')+
+ circ(-22,-14,7,'#2a1a33')+circ(22,-14,7,'#2a1a33')+`<path d="M-18,22 Q0,36 18,22" stroke="#b0476a" stroke-width="5" fill="none"/>`+rect(-34,-34,26,6,'#7a5a3a',1,3)+rect(8,-34,26,6,'#7a5a3a',1,3)+
+ `<path d="M-95,90 Q0,40 95,90 L120,240 L-120,240Z" fill="#ff6fb8"/>`+`</g>`}
+function person(x,y,sc,c){return `<g transform="translate(${x},${y}) scale(${sc})">`+rect(-6,0,5,22,'#333')+rect(1,0,5,22,'#333')+rect(-9,-26,18,28,c,1,4)+circ(0,-34,8,'#e7b58f')+`</g>`}
+function people(n,y1,y2,sc=.6){let s='';const C=['#ff6f6f','#ffd84a','#6fd0ff','#9dffc8','#c49bff','#ff9f5a','#fff'];for(let k=0;k<n;k++){const yy=y1+rnd()*(y2-y1);s+=person(rnd()*W,yy,sc*(.6+.8*(yy-y1)/(y2-y1+1)),C[k%C.length])}return s}
+function rain(n,c='#cfe3ff',o=.45){let s='';for(let k=0;k<n;k++){const x=rnd()*W,y=rnd()*H;s+=`<line x1="${x}" y1="${y}" x2="${x-6}" y2="${y+26}" stroke="${c}" stroke-width="1.4" opacity="${o}"/>`}return s}
+function snow(n,o=.9){let s='';for(let k=0;k<n;k++)s+=circ(rnd()*W,rnd()*H,rnd()*2.6+.6,'#fff',o*(.4+.6*rnd()));return s}
+function fog(y,h,c,o){const i=id();return `<defs><linearGradient id="${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity="0"/><stop offset=".5" stop-color="${c}" stop-opacity="${o}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs><rect x="0" y="${y}" width="${W}" height="${h}" fill="url(#${i})"/>`}
+function aurora(y,amp,c1='#5dffb0',c2='#36e2ff'){const i=id(),f=id();let s=`<defs><linearGradient id="${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c2}" stop-opacity="0"/><stop offset=".6" stop-color="${c1}" stop-opacity=".75"/><stop offset="1" stop-color="${c1}" stop-opacity="0"/></linearGradient><filter id="${f}"><feGaussianBlur stdDeviation="6"/></filter></defs>`;
+ for(let b=0;b<3;b++){let d=`M-20,${y+b*40}`;for(let x=0;x<=W+40;x+=40)d+=` Q${x+20},${y+b*40-amp*(rnd()-.3)} ${x+40},${y+b*40+amp*.3*(rnd()-.5)}`;s+=`<path d="${d} L${W+40},${y+b*40+160} L-20,${y+b*40+160}Z" fill="url(#${i})" filter="url(#${f})" opacity="${.9-b*.25}"/>`}return s}
+function billboards(x,y,w,h,n){const C=['#ff4fa3','#36e2ff','#ffd84a','#ff7a3a','#9dffc8','#a06bff'];let s='';for(let k=0;k<n;k++){const yy=y+k*(h/n);s+=rect(x,yy+3,w,h/n-6,C[(k+Math.floor(x))%C.length],.95,4)+glow(x+w/2,yy+h/n/2,w*1.1,C[(k+Math.floor(x))%C.length],.25)}return s}
+function water(y,c1,c2){const i=id();return `<defs><linearGradient id="${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>`+rect(0,y,W,H-y,`url(#${i})`)}
+function house(x,y,w,h,c,roof='#2a2a33',lit=true){return rect(x,y-h,w,h,c)+poly([[x-4,y-h],[x+w/2,y-h-w*.45],[x+w+4,y-h]],roof)+(lit?rect(x+w*.3,y-h*.6,w*.18,h*.25,'#ffd27a',.95)+rect(x+w*.6,y-h*.6,w*.18,h*.25,'#ffd27a',.95):'')}
+function arc(x,y,s,c){return `<g transform="translate(${x},${y}) scale(${s})">`+rect(-60,-110,120,110,c)+rect(-66,-122,132,16,c)+`<path d="M-26,0 L-26,-50 Q0,-80 26,-50 L26,0Z" fill="rgba(0,0,0,.55)"/>`+rect(-60,-100,120,6,'#000',.25)+`</g>`}
+function eiffel(x,y,s,c){return `<g transform="translate(${x},${y}) scale(${s})" fill="none" stroke="${c}" stroke-width="4">`+`<path d="M-70,0 Q-30,-120 -6,-300 L0,-340 L6,-300 Q30,-120 70,0"/><path d="M-40,0 Q0,-60 40,0"/><line x1="-52" y1="-80" x2="52" y2="-80"/><line x1="-26" y1="-170" x2="26" y2="-170"/><path d="M-48,-80 L-10,-170 M48,-80 L10,-170 M-20,-170 L0,-260 M20,-170 L0,-260"/></g>`}
+function butte(x,y,w,h,c){return poly([[x-w*.7,y],[x-w*.5,y-h*.35],[x-w*.4,y-h*.36],[x-w*.36,y-h],[x+w*.36,y-h],[x+w*.4,y-h*.36],[x+w*.5,y-h*.35],[x+w*.7,y]],c)}
+function mitten(x,y,s,c){return `<g transform="translate(${x},${y}) scale(${s})">`+poly([[-90,0],[-70,-60],[-50,-62],[-48,-200],[20,-200],[22,-62],[40,-60],[60,0]],c)+rect(30,-170,16,110,c)+`</g>`}
+function guanaco(x,y,s){return `<g transform="translate(${x},${y}) scale(${s})" fill="#c98a4e">`+rect(-40,-50,70,32,'#c98a4e',1,14)+`<path d="M20,-40 L34,-120 L50,-118 L40,-38Z"/>`+rect(30,-138,34,18,'#c98a4e',1,8)+rect(-34,-22,7,40,'#9a6436')+rect(-20,-22,7,40,'#9a6436')+rect(8,-22,7,40,'#9a6436')+rect(20,-22,7,40,'#9a6436')+rect(-30,-46,40,16,'#f1e4cf',1,8)+circ(58,-132,3,'#222')+`</g>`}
+function sheep(x,y,s){return `<g transform="translate(${x},${y}) scale(${s})">`+circ(0,0,22,'#f4f1ea')+circ(-14,-6,16,'#f4f1ea')+circ(14,-6,16,'#f4f1ea')+rect(20,-14,16,18,'#2a2a2a',1,6)+rect(-12,14,5,16,'#2a2a2a')+rect(8,14,5,16,'#2a2a2a')+`</g>`}
+function horse(x,y,s,c='#1a1020'){return `<g transform="translate(${x},${y}) scale(${s})" fill="${c}">`+rect(-40,-50,80,30,c,1,12)+`<path d="M30,-46 L52,-96 L70,-90 L48,-40Z"/>`+rect(52,-104,30,16,c,1,6)+rect(-34,-24,7,40,c)+rect(-20,-24,7,40,c)+rect(16,-24,7,40,c)+rect(28,-24,7,40,c)+`<path d="M-40,-46 Q-60,-30 -54,0" stroke="${c}" stroke-width="7" fill="none"/></g>`}
+function tumble(x,y,r){let s=circ(x,y,r,'none');for(let k=0;k<9;k++){const a=k*.7;s+=`<path d="M${x+Math.cos(a)*r},${y+Math.sin(a)*r} Q${x},${y} ${x-Math.cos(a+1)*r},${y-Math.sin(a+1)*r}" stroke="#b98a52" stroke-width="2" fill="none"/>`}return s}
+function vignette(o=.5){const i=id();return `<defs><radialGradient id="${i}" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="${o}"/></radialGradient></defs><rect width="${W}" height="${H}" fill="url(#${i})"/>`}
+function frameMark(t){return `<g font-family="Bungee" font-size="13" fill="#fff" opacity=".85"><text x="16" y="28">${t}</text></g>`+rect(0,0,W,H,'none')}
+// 줌 표시(카메라 움직임 화살표)
+function zoomMark(kind){const m={in:'⤢ ZOOM IN',out:'⤡ ZOOM OUT',pan:'⟷ PAN',orbit:'⟲ ORBIT',down:'⤓ DRONE DOWN',up:'⤒ CRANE UP',track:'⇢ TRACK',tilt:'⤒ TILT UP',still:'■ HOLD'}[kind];return `<g font-family="Bungee" font-size="12"><rect x="${W-138}" y="12" width="124" height="24" rx="12" fill="rgba(10,6,24,.6)"/><text x="${W-128}" y="29" fill="#ffcf6e">${m}</text></g>`}
+// ---------- 장면 20 ----------
+const S=[];
+function add(title,tags,desc,fn){S.push({title,tags,desc,fn})}
+add('MANHATTAN',['드론 하강','탑다운→기울기','밤','맑음'],'타임스스퀘어를 바로 위에서 내려다보다 천천히 기울며 내려온다. 전광판 사이로 작은 파란 차.',()=>{seed=11;let s=sky(['#07051a','#120a30']);
+ for(let k=0;k<9;k++)for(let j=0;j<14;j++){const x=k*48-10,y=j*64-20;if(k==4)continue;s+=rect(x,y,40,56,['#1b1440','#231a52','#151033'][(k+j)%3],1,3);if(rnd()<.5)s+=rect(x+4,y+4,32,10,['#ff4fa3','#36e2ff','#ffd84a','#ff7a3a'][(k*j)%4],.9,2)}
+ s+=rect(178,0,34,H,'#2a1f44')+rect(193,0,4,H,'#ffd84a',.6);for(let j=0;j<12;j++)s+=rect(150,j*70+30,90,6,'#fff',.25);
+ s+=carTop(195,520,1.2)+glow(195,520,60,'#36e2ff',.5)+people(30,0,H,.35)+vignette();return s+zoomMark('down')});
+add('TIMES SQUARE',['로우앵글','바닥 높이','비 오는 밤','네온 반사'],'카메라를 길바닥에 붙여 차를 올려다본다. 젖은 바닥에 전광판 빛이 번진다.',()=>{seed=21;let s=sky(['#0a0620','#1d0f3d']);
+ s+=billboards(0,40,110,560,6)+billboards(290,20,100,600,6)+skyline(620,6,'#140d30','#ffd27a',300,560,110,290);
+ s+=rect(0,620,W,224,'#120a24');for(let k=0;k<14;k++)s+=rect(rnd()*W,630+rnd()*200,30+rnd()*60,4,['#ff4fa3','#36e2ff','#ffd84a'][k%3],.5,2);
+ s+=carRear(200,700,1.9)+rain(160)+vignette(.6);return s+zoomMark('tilt')});
+add('CENTRAL PARK',['와이드','눈높이','골든아워','맑음'],'케이가 차에서 내려 공원 잔디로 걸어간다. 뒤로 노을빛 빌딩 숲.',()=>{seed=31;let s=sky(['#ffb36b','#ff7f9e','#6a4a9a']);
+ s+=glow(300,430,180,'#ffd27a',.7)+skyline(470,10,'#4a2f63','#ffd27a',80,300)+rect(0,470,W,374,'#4f8a3c');
+ for(let k=0;k<8;k++){const x=rnd()*W,y=480+rnd()*80;s+=rect(x-4,y,8,40,'#5a3a22')+circ(x,y-10,30+rnd()*14,['#e08a2e','#c9542a','#e8b84a','#6f9a3a'][k%4])}
+ s+=`<path d="M0,760 Q200,640 390,690 L390,720 Q200,670 0,790Z" fill="#d9c49a"/>`+kay(170,720,1.4)+carSide(330,800,.8,-1)+vignette(.35);return s+zoomMark('track')});
+add('7TH AVENUE',['망원 줌인','압축된 빌딩','해 질 녘','옅은 안개'],'멀리서 망원으로 당겨 빌딩이 겹겹이 붙어 보이게. 안개 속 신호등과 차 불빛.',()=>{seed=41;let s=sky(['#f2a37e','#c96a8e','#3a2a5a']);
+ for(let L=0;L<4;L++)s+=skyline(700-L*40,7,['#3b2550','#4b2e62','#5f3a73','#7a4a85'][L],L<2?'#ffd27a':null,200-L*30,600-L*60);
+ s+=fog(380,300,'#f4c6c0',.55)+rect(0,700,W,144,'#2a1d3a');for(let k=0;k<10;k++)s+=circ(80+k*24,690+k*4,3,'#ff3355')+circ(300-k*20,690+k*4,3,'#fff6b0');
+ s+=rect(186,560,6,90,'#222')+circ(189,570,6,'#ff3355')+carRear(195,780,.6)+vignette(.4);return s+zoomMark('in')});
+add('ARC DE TRIOMPHE',['헬기 궤도','위 45도','블루아워','맑음'],'개선문 둘레를 비스듬히 위에서 한 바퀴 돈다. 열두 갈래 길로 불빛이 퍼진다.',()=>{seed=51;let s=sky(['#1c2a5a','#3b3a7a','#6a4a8a']);
+ s+=skyline(330,12,'#2a2550','#ffd27a',40,120)+rect(0,330,W,514,'#2c2448');
+ for(let k=0;k<12;k++){const a=k*Math.PI/6;s+=`<line x1="195" y1="560" x2="${195+Math.cos(a)*420}" y2="${560+Math.sin(a)*260}" stroke="#41365f" stroke-width="34"/><line x1="195" y1="560" x2="${195+Math.cos(a)*420}" y2="${560+Math.sin(a)*260}" stroke="#ffd27a" stroke-width="2" stroke-dasharray="4 14" opacity=".7"/>`}
+ s+=`<ellipse cx="195" cy="560" rx="170" ry="100" fill="#41365f"/><ellipse cx="195" cy="560" rx="100" ry="58" fill="#3a5a3a"/>`+arc(195,575,.9,'#d8c9a6')+glow(195,520,120,'#ffd27a',.3);
+ s+=carTop(320,560,1,80)+carTop(80,600,1,-60);return s+vignette(.45)+zoomMark('orbit')});
+add('EIFFEL TOWER',['측면 트래킹','강변 따라','새벽','안개'],'세느강 둑길을 옆에서 따라가며 찍는다. 안개 너머 에펠탑이 천천히 드러난다.',()=>{seed=61;let s=sky(['#9aa6c9','#e9c4c9','#f6dcc4']);
+ s+=glow(90,330,160,'#fff0d0',.7)+eiffel(250,520,1.15,'#6b5a7a')+fog(300,300,'#f1e6ea',.75)+skyline(540,9,'#8a7a9a',null,30,90);
+ s+=water(540,'#b7b5cf','#7a7a9e')+rect(0,640,W,26,'#cbb8a0');for(let k=0;k<12;k++)s+=rect(k*36,650,3,24,'#5a4a3a');s+=rect(0,666,W,178,'#5a5466')+carSide(190,740,1.1);return s+vignette(.3)+zoomMark('track')});
+add('CHAMPS-ÉLYSÉES',['초근접','앞유리 너머','한낮','맑음'],'케이 얼굴을 앞에서 크게. 선글라스, 바람에 날리는 머리, 뒤로 흐릿한 개선문.',()=>{seed=71;let s=sky(['#7fc4ff','#bfe4ff']);
+ s+=arc(195,420,.9,'#e6dcc6')+fog(300,200,'#fff',.4)+rect(0,430,W,414,'#9aa3ad');
+ s+=kayFace(195,560,1.3)+rect(138,530,50,22,'#111',.92,8)+rect(202,530,50,22,'#111',.92,8)+rect(186,536,18,5,'#111',.92)+rect(0,760,W,84,'#2b5fd9')+rect(0,740,W,24,'#cfe9ff',.4);return s+vignette(.3)+zoomMark('in')});
+add('GANGNAM-DAERO',['뒤에서 추격','차 높이','비 오는 밤','네온'],'강남대로를 차 바로 뒤에서 따라간다. 세로 간판, 빗줄기, 젖은 길에 빨간 불빛.',()=>{seed=81;let s=sky(['#050314','#1a0b33']);
+ s+=skyline(560,4,'#110a26','#9fd8ff',300,520,0,120)+skyline(560,4,'#110a26','#9fd8ff',300,520,270,390);
+ for(let k=0;k<7;k++){s+=rect(96,80+k*64,26,56,['#ff4fa3','#36e2ff','#ffd84a','#ff7a3a','#9dffc8'][k%5],.95,3);s+=rect(268,60+k*70,26,60,['#36e2ff','#ff4fa3','#ffd84a'][k%3],.95,3)}
+ s+=road(195,560,240,'#15102a','#ffd84a');for(let k=0;k<12;k++)s+=rect(130+rnd()*130,600+rnd()*200,4,40+rnd()*40,['#ff4fa3','#36e2ff','#ff3355'][k%3],.4);
+ s+=carRear(195,720,1.3)+people(14,560,640,.5)+rain(220)+vignette(.55);return s+zoomMark('track')});
+add('GANGNAM STATION',['탑다운','바로 위','저녁','맑음'],'강남역 사거리를 바로 위에서. 횡단보도를 건너는 사람 수십 명, 그 사이를 지나는 파란 차.',()=>{seed=91;let s=rect(0,0,W,H,'#262036');
+ s+=rect(0,330,W,180,'#3a3350')+rect(150,0,90,H,'#3a3350');for(let k=0;k<10;k++){s+=rect(150+k*9,300,5,30,'#fff',.85)+rect(150+k*9,510,5,30,'#fff',.85)+rect(120,340+k*16,30,5,'#fff',.85)+rect(240,340+k*16,30,5,'#fff',.85)}
+ for(let k=0;k<4;k++)for(const [x,y] of [[0,0],[250,0],[0,550],[250,550]])s+=rect(x+8,y+8+k*70,130,60,['#30284a','#3a2f58'][k%2],1,4)+rect(x+14,y+14+k*70,50,10,['#ff4fa3','#36e2ff','#ffd84a'][k%3],.9);
+ for(let k=0;k<60;k++){const x=120+rnd()*150,y=290+rnd()*260;s+=circ(x,y,4,['#ff6f6f','#ffd84a','#6fd0ff','#fff','#9dffc8'][k%5])}
+ s+=carTop(195,430,1.4,0)+glow(195,430,50,'#36e2ff',.4)+vignette(.4);return s+zoomMark('down')});
+add('SEOUL · SNOW',['줌아웃','케이→빌딩숲','눈 오는 밤','첫눈'],'눈 맞는 케이 얼굴에서 시작해 빌딩 숲 전체로 크게 빠진다.',()=>{seed=101;let s=sky(['#0d1030','#2a2a55']);
+ s+=skyline(620,9,'#1b1a3a','#ffe9a8',180,520)+rect(0,620,W,224,'#d8dcef');for(let k=0;k<6;k++)s+=rect(k*70,600,60,22,'#ff4fa3',.5,4);
+ s+=kay(195,760,1.2)+carSide(300,800,.7,-1)+snow(260)+`<rect x="120" y="610" width="150" height="190" fill="none" stroke="#ffcf6e" stroke-width="2" stroke-dasharray="6 6"/>`+vignette(.45);return s+zoomMark('out')});
+add('VÍK · BLACK SAND',['와이드','절벽 위','오후','강풍·파도'],'검은 모래 해변과 바다 기둥(레이니스드랑가르)을 절벽 위에서 넓게. 파도가 하얗게 부서진다.',()=>{seed=111;let s=sky(['#7d8a99','#aab4bf','#cfd3d6']);
+ s+=water(430,'#4a5a6e','#2c3846')+poly([[250,430],[262,300],[280,300],[290,430]],'#1d1d22')+poly([[300,430],[306,350],[318,350],[326,430]],'#1d1d22')+poly([[220,430],[226,380],[236,380],[242,430]],'#1d1d22');
+ for(let k=0;k<6;k++)s+=`<path d="M0,${500+k*28} Q100,${490+k*28} 200,${505+k*28} T390,${498+k*28}" stroke="#fff" stroke-width="${3+k}" opacity=".7" fill="none"/>`;
+ s+=rect(0,660,W,184,'#16161b')+poly([[0,430],[0,844],[120,844],[150,620],[80,440]],'#2f3a2c')+road(60,520,40,'#2a2a30',null)+carRear(70,760,.5,false)+rain(60,'#fff',.25)+vignette(.4);return s+zoomMark('pan')});
+add('VÍK · AURORA',['고정','차 멈춤','한밤','맑음·별'],'차를 세우고 케이가 차 위에 앉아 하늘을 본다. 초록 오로라가 화면 위를 덮는다.',()=>{seed=121;let s=sky(['#020617','#06123a','#0b1d3d']);
+ s+=stars(160,520)+aurora(120,90)+aurora(240,60,'#9dffc8','#7a5cff')+mountains(620,[[80,160,140],[300,200,170]],'#0b1222','#cfe0ff')+rect(0,620,W,224,'#0e1626');
+ s+=carSide(195,740,1.3)+kay(170,650,.8)+glow(195,740,120,'#5dffb0',.15);return s+vignette(.5)+zoomMark('still')});
+add('VÍK · SHEEP',['눈높이','길 위','흐린 낮','비바람'],'1번 순환도로에 양 떼가 건너 차가 멈춘다. 빗방울이 비스듬히 날린다.',()=>{seed=131;let s=sky(['#8d97a3','#b3bac2']);
+ s+=mountains(480,[[100,170,180],[330,140,150]],'#56624f','#e4e8ea')+rect(0,480,W,364,'#5e7a4a')+road(195,480,230,'#3a3a40','#ffd84a');
+ for(let k=0;k<9;k++)s+=sheep(70+rnd()*250,560+rnd()*90,.7+rnd()*.5);s+=carRear(195,770,1.1,false)+rain(180,'#e6eef5',.5)+vignette(.35);return s+zoomMark('still')});
+add('LOFOTEN · BRIDGE',['측면','다리 위','한낮 분홍 박명','눈'],'극야의 한낮, 해가 지평선 아래에 있어 하늘 전체가 분홍. 피오르 다리를 옆에서.',()=>{seed=141;let s=sky(['#2c2f5a','#a66b9a','#f3a7a0']);
+ s+=mountains(470,[[60,260,120],[200,330,130],[350,240,110]],'#3a3a5c','#f1eef7')+water(470,'#6a6a9a','#2c2c4a');
+ s+=`<path d="M-20,560 Q195,470 410,560" stroke="#d8d8e8" stroke-width="12" fill="none"/>`;for(let k=0;k<9;k++){const x=k*48;s+=`<line x1="${x}" y1="${560-Math.sin(k/8*Math.PI)*70}" x2="${x}" y2="640" stroke="#c9c9da" stroke-width="5"/>`}
+ s+=carSide(195,505,.55)+snow(140,.8)+vignette(.35);return s+zoomMark('track')});
+add('REINE · AURORA',['로우앵글','바닷가','밤','맑음'],'빨간 어부 오두막(로르부) 사이 바닷가에서 올려다본다. 물에 비친 오로라.',()=>{seed=151;let s=sky(['#020617','#0a1633']);
+ s+=stars(120,420)+aurora(90,110)+mountains(470,[[120,280,150],[320,220,120]],'#0c1324','#dfe8ff');
+ s+=water(470,'#0f2a3a','#050d18')+aurora(560,40,'#5dffb0','#36e2ff');for(let k=0;k<5;k++)s+=house(20+k*78,470,52,48,'#a8282b','#2a1416')+rect(30+k*78,470,6,60,'#3a2a1a');
+ s+=carRear(195,770,.9)+vignette(.5);return s+zoomMark('tilt')});
+add('LOFOTEN · MIDNIGHT SUN',['드론 와이드','높이','백야 자정','맑음'],'6월 자정, 해가 지지 않고 바다 위에 걸린다. 높이서 꼬불꼬불한 해안 길 전체.',()=>{seed=161;let s=sky(['#ffcf8a','#ffb36b','#f58a6a']);
+ s+=glow(195,300,200,'#fff2c0',.9)+circ(195,300,26,'#fff5d0')+water(330,'#f3a46e','#3a4a7a');
+ for(let k=0;k<5;k++)s+=poly([[k*90-30,844],[k*90+20,500+rnd()*100],[k*90+80,844]],['#4a5a6a','#56667a','#3e4e60'][k%3]);
+ s+=`<path d="M40,844 Q120,700 90,620 Q60,540 200,520 Q330,500 300,420" stroke="#2a2a30" stroke-width="10" fill="none"/>`+carTop(160,527,.7,80)+vignette(.3);return s+zoomMark('up')});
+add('FITZ ROY',['로우앵글','길바닥','해돋이','맑음'],'해 뜨는 순간 피츠로이 봉우리만 분홍으로 타오른다(알펜글로). 곧은 국도 끝에.',()=>{seed=171;let s=sky(['#3a4a8a','#c98aa8','#ffb38a']);
+ s+=poly([[120,480],[160,300],[175,210],[188,160],[200,140],[212,170],[226,240],[248,310],[290,480]],'#4a4f6a')+poly([[160,300],[175,210],[188,160],[200,140],[212,170],[226,240],[214,260],[200,210],[186,250]],'#ff9f8a');
+ s+=mountains(500,[[40,140,110],[350,160,120]],'#3f4560','#f3e9ef')+rect(0,500,W,344,'#b49a6a')+road(195,500,200,'#5a4f4a','#fff');s+=carRear(195,760,1,false);return s+vignette(.35)+zoomMark('tilt')});
+add('GUANACO',['초근접','과나코 얼굴','한낮','강풍·먼지'],'과나코 얼굴을 화면 가득. 뒤로 흐릿한 파란 차, 바람에 먼지가 옆으로 날린다.',()=>{seed=181;let s=sky(['#8fc3e8','#d9e6ee']);
+ s+=mountains(470,[[120,160,180],[320,130,150]],'#7a7f8a','#fff')+rect(0,470,W,374,'#c9b07a')+carRear(110,560,.5,false)+fog(450,200,'#e7d3a8',.7);
+ s+=guanaco(120,900,3.2);for(let k=0;k<40;k++){const y=rnd()*H,x=rnd()*W;s+=`<line x1="${x}" y1="${y}" x2="${x+60}" y2="${y+6}" stroke="#e7d3a8" stroke-width="2" opacity=".5"/>`}return s+vignette(.3)+zoomMark('in')});
+add('VALLEY ROAD',['초광각','길 한가운데','골든아워','맑음·긴 그림자'],'붉은 바위산 사이로 끝없이 뻗은 길. 회전초가 굴러 지나가고 그림자가 길게 늘어진다.',()=>{seed=191;let s=sky(['#ffb26b','#ff8a5a','#c8503a']);
+ s+=glow(330,430,140,'#fff0b0',.8)+mitten(80,470,.9,'#9a3d22')+mitten(310,470,.7,'#a8462a')+butte(200,470,140,110,'#8a3520')+rect(0,470,W,374,'#c8653a')+road(195,470,230,'#5a3a30','#fff');
+ s+=poly([[195,780],[380,700],[390,740]],'#000',.25)+tumble(320,640,22)+carRear(195,780,1,false);return s+vignette(.35)+zoomMark('out')});
+add('VALLEY · NIGHT',['고정 와이드','실루엣','한밤','맑음·은하수'],'은하수 아래 바위산 실루엣. 길가에 말 두 마리, 멀리 전조등 두 개가 다가온다.',()=>{seed=201;let s=sky(['#02030f','#0d0a2a','#2a1630']);
+ const i=id();s+=`<defs><linearGradient id="${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9fb4ff" stop-opacity="0"/><stop offset=".5" stop-color="#d8c8ff" stop-opacity=".35"/><stop offset="1" stop-color="#9fb4ff" stop-opacity="0"/></linearGradient></defs><path d="M-40,80 L120,40 L430,520 L300,560Z" fill="url(#${i})"/>`+stars(260,560);
+ s+=mitten(90,560,.9,'#0a0612')+mitten(300,560,.75,'#0a0612')+rect(0,560,W,284,'#0a0612')+road(195,560,200,'#120c1a',null)+horse(80,700,.9,'#4a2f63')+horse(140,724,.8,'#3a2452')+glow(195,580,40,'#fff6b0',.9)+circ(188,580,3,'#fff')+circ(202,580,3,'#fff');return s+vignette(.5)+zoomMark('still')});
+// ---------- 그리기 ----------
+const g=document.getElementById('g');
+S.forEach((sc,k)=>{const d=document.createElement('div');d.className='card';d.id='c'+(k+1);
+ d.innerHTML=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${sc.fn()}${frameMark(String(k+1).padStart(2,'0')+' · '+sc.title)}</svg><div class="cap"><b>${String(k+1).padStart(2,'0')}</b>${sc.desc}<br>${sc.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>`;g.appendChild(d)});
+</script></body></html>
