@@ -4152,7 +4152,7 @@ function kayWalk(K,dt,sp){
     B['foot_'+s].quaternion.setFromAxisAngle(_kX,ft).multiply(q.setFromAxisAngle(_kZ,sg*6*DEG*(1-mv))).multiply(q.setFromAxisAngle(_kY,sg*6*DEG));
     const R=K.arm[s],KA=window.__KA[kayModel.ch==='jack'?'jack':'kay'],S=KA[s],sw=sn*(.34+KR.sw*run)*mv,el=S.e+(10+KR.el*run)*mv+Math.max(0,-sn)*14*mv,tw=S.t+(KR.tw-25)*rm;
     B['upperarm_'+s].quaternion.setFromAxisAngle(_kX,sw+.1*run*mv).multiply(q.setFromAxisAngle(_kY,-sg*S.f*DEG)).multiply(q.setFromAxisAngle(_kZ,sg*S.r*DEG)).multiply(q.setFromAxisAngle(R.U,sg*tw*DEG));
-    B['lowerarm_'+s].quaternion.setFromAxisAngle(R.E,(el-39)*DEG);B['clavicle_'+s].quaternion.setFromAxisAngle(_kZ,sg*KA.cl*DEG)}
+    B['lowerarm_'+s].quaternion.setFromAxisAngle(_kZ,sg*(KA.fz||0)*DEG).multiply(q.setFromAxisAngle(R.E,(el-39)*DEG));B['clavicle_'+s].quaternion.setFromAxisAngle(_kZ,sg*KA.cl*DEG)}
   const fc=Math.round(rm*20)/20;if(fc!==K.fc&&KR.fist){K.fc=fc;   // 달릴 때 손을 가볍게 쥔다(걷기·서기는 힘 뺀 손 그대로, 속도에 따라 섞음)
     for(const s of ['l','r']){const sg=s==='l'?1:-1;['index','middle','ring','pinky'].forEach((f,i)=>{[['01',.9,.85],['02',1.1,1.15],['03',.8,.8]].forEach(([j,k,kf])=>B[f+'_'+j+'_'+s].quaternion.setFromAxisAngle(K.fk[s],sg*((12+4*i)*k*(1-fc)+(KR.fist+3*i)*kf*fc)*DEG))});}}
   const tw=Math.sin(p)*mv;
