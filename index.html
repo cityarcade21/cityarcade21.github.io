@@ -5055,8 +5055,9 @@ const STATS=(()=>{const URL_=window.STATS_URL||'',PK='ca-player';
       $('#chPanel').hidden=true;
       if(me&&!me.char&&!edit){me.char=char;saveMe();dispatchEvent(new Event('ca-char'));sendMe();const f=after;after=null;f&&f();return}   // 예전 플레이어: 정보는 있으니 캐릭터만 받는다
       $('#idErr').textContent='';$('#idPanel').hidden=false;setTimeout(()=>{if(!isTouch)$('#idName').focus()},50)})};
-  const CHARS=[{id:'kay',name:'KAY',tag:'Loves the open road'},{id:'jack',name:'JACK',tag:'Knows every shortcut'}];
-  let char='kay',edit=false;
+  // 잭이 먼저·처음 골라진 값(2026-12-08 사용자 요청). 이미 정보를 넣은 예전 플레이어(char 없음)는 그대로 케이
+  const CHARS=[{id:'jack',name:'JACK',tag:'Knows every shortcut'},{id:'kay',name:'KAY',tag:'Loves the open road'}];
+  let char='jack',edit=false;
   const showCh=()=>{char=(me&&me.char)||char;for(const x of $('#chList').children)x.setAttribute('aria-checked',String(x.dataset.id===char));$('#chPanel').hidden=false;$('#title').hidden=false};
   return{has:()=>!!(me&&me.char),
     char:()=>(me&&me.char)||'kay',
