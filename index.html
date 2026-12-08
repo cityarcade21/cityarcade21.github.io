@@ -8,6 +8,7 @@
 <link rel="icon" href="img/icon/favicon.svg?v=3" type="image/svg+xml"><link rel="icon" href="img/icon/favicon-32.png?v=3" sizes="32x32" type="image/png"><link rel="icon" href="img/icon/favicon-16.png?v=3" sizes="16x16" type="image/png"><link rel="apple-touch-icon" href="img/icon/apple-touch-icon.png?v=3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Bungee&family=Chakra+Petch:ital,wght@0,500;0,700;1,700&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen&text=PRESNT&display=block">   <!-- 회사 로고 PRESENTS 글꼴(2026-12-08 사용자 선택 1번). 그 글자만 받아 가볍게, 다른 글꼴로 비쳤다 바뀌지 않게 block -->
 <style>
 /* 레이아웃: 화면 전체가 3D 도시, 네 모서리에 얇은 HUD, 터치 기기는 아래쪽에 조작 패드 */
 :root{
@@ -442,6 +443,9 @@ html.go1 #loading{display:flex!important}html.go1 #title{display:none!important}
 .spC i{background:#9dffc8}.spC u{background:transparent}
 .spW .spC{animation:spPop .34s steps(4) forwards}
 .spP .spC{animation:spPop .16s steps(2) forwards}
+#spP{zoom:1;align-items:center;font:400 11px/1 'Silkscreen',monospace;letter-spacing:.32em;color:#9dffc8;filter:drop-shadow(0 0 4px rgba(157,255,200,.7))}   /* PRESENTS: Silkscreen 글꼴, 지금의 약 65% 크기(2026-12-08 사용자 선택 1번, 시안 docs/mockups/splash_presents_font.html) */
+#spP b{font-weight:400;opacity:0;animation:spTy .01s forwards}@keyframes spTy{to{opacity:1}}
+#spP .spCur{width:.6em;height:.9em;margin-left:.2em}
 @keyframes spPop{0%{transform:scale(0) translateY(40%)}50%{transform:scale(1.55) translateY(-25%)}75%{transform:scale(.85)}100%{transform:scale(1)}}
 
 .spCur{width:calc(var(--c)*3);height:calc(var(--c)*5 + var(--gp)*4);background:#9dffc8;margin-left:var(--g);animation:spBl .5s steps(1) infinite;opacity:0}
@@ -479,8 +483,7 @@ else{(function(){var R=window.__rec=[],A=EventTarget.prototype.addEventListener;
    b.innerHTML=F[ch].split('').map(function(v){return v==='1'?'<i></i>':'<u></u>'}).join('');el.appendChild(b)});return d0+txt.length*dt}
  var w=Math.min(innerWidth,520),c=Math.max(4,Math.floor((w-48)/53)-1);
  word(document.getElementById('spW'),'ECONOPOLE',c,1,c+1,.25,.16);
- var pc=Math.max(4,Math.round(c*.8)),   /* PRESENTS 0.3배→0.8배(2026-12-08 사용자 선택, 시안 docs/mockups/splash_presents_sound.html 2안) */
- pP=document.getElementById('spP'),t1=word(pP,'PRESENTS',pc,1,pc+1,1.85,.09);
+ var pP=document.getElementById('spP'),t1=1.85+8*.09;pP.innerHTML='PRESENTS'.split('').map(function(ch,k){return '<b style="animation-delay:'+(1.85+k*.09).toFixed(2)+'s">'+ch+'</b>'}).join('');   // 글자가 한 자씩 찍힌다
  var cur=document.createElement('div');cur.className='spCur';cur.style.animationDelay=t1+'s';pP.appendChild(cur);
  // 효과음: 낮은 쿵 + 글자마다 반짝 + 끝에 차임(2026-12-08 사용자 선택 3번). 로고 화면에선 브라우저가 허용할 때만 나고,
  // 막혔으면 처음 TAP TO START를 누를 때 짧게 줄여 한 번 낸다(2026-12-08 사용자 요청). 로고에서 이미 났으면 다시 안 낸다
