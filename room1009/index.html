@@ -623,7 +623,7 @@ async function turnElegant(from,to,o){if(!K.g)return;const dir=Math.sign(to-from
     arms:{l:{raise:-32+(o.arm||0)*b+v*3,fwd:6+(o.arm||0)*.4*b},r:{raise:-32+(o.arm||0)*b+v*3,fwd:6+(o.arm||0)*.4*b}}},w);
    if(s>.3)P.lift=li;
    let hy=dir*v*(o.sk||0)*.8;if(o.lag){const a=(rot(u)-from)*DG2;hy=a<200?-a*.55:-(360-a)*.55*(a<330?1:0)}
-   addP(P,{spine:[0,dir*v*(o.sk||0),0],hipTwist:-dir*v*(o.sk||0)*.4,head:[-2*b,hy,(o.sk||0)*.3*b]},w)}});
+   addP(P,{spine:[0,dir*v*(o.sk||0),0],hipTwist:-dir*v*(o.sk||0)*.4,head:[(o.hd==null?-2:o.hd)*b,hy,(o.sk||0)*.3*b]},w)}});
  const H=o.hand?hold(o.hand):null;if(H)fin(H,500);
  await anim(o.ms*N/n,t=>t,u=>{st.u=u;K.g.rotation.y=rot(u)});K.g.rotation.y=to;
  if(o.end){const E2=lay({pose:(P,w)=>mixP(P,{dx:-.03,kneeL:0,kneeR:6,leg:{r:{hip:12,pt:-25,yaw:-10}},hipRoll:-4,head:[2,6,5],arms:{l:{raise:-26},r:{raise:-26}}},w)});await fin(E2,450);await wait(400);await fout(E2,400)}
