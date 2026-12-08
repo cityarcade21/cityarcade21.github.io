@@ -784,4 +784,45 @@ function mcdKiosk(b,X){if(b.h>12&&near(bCen(b),[1506,1876],3))b.noShop=true;   /
     pl(len-.5,2.8,glass,1.5,.03);pl(len,.95,band(len),3.75,.03)}
   X.CUR.add(G);window.__mcdK=1;return true}
 {const b0=CX.building;CX.building=(b,X)=>mcdKiosk(b,X)||b0(b,X)}
+// ---------- 맥도날드 길 건너편(북쪽) 단층 건물을 Quick으로(2026-12-08 사용자 선택, 시안 paris_quick ④): 빨간 띠·흰 QUICK 글씨·진열창,
+//   지붕 위 빨간 간판 상자, 앞 보도 테라스(흰 파라솔·빨간 의자). 보도가 좁으면 테라스는 들어가는 만큼만. 간판·진열창은 밤에 빛남 ----------
+const QK={cen:[1513.1,1831.5],face:[[1509.9,1836.1],[1522.3,1840.1]]};let QKK=null;
+function qkBuild(X){const THREE=X.THREE,G=new THREE.Group(),L=(c,o)=>new THREE.MeshLambertMaterial(Object.assign({color:c},o||{}));
+  const add=(g,m,x,y,z,ry)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.rotation.y=ry||0;G.add(o);return o};
+  const tex=(w,h,f)=>{const [c,x]=X.cnv(w,h);f(x,w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=X.aniso;return t};
+  const RED='#e2231a',word=(x,cx,cy,fs)=>{x.fillStyle='#fff';x.font=`italic bold ${fs}px Arial,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText('QUICK',cx,cy)};
+  const band=(len)=>{const n=Math.max(1,Math.round(len/6)),t=tex(256*n,40,(x,w,h)=>{x.fillStyle=RED;x.fillRect(0,0,w,h);for(let i=0;i<n;i++)word(x,i*256+128,22,28)});
+    const m=L(0xffffff,{map:t,emissive:0xffffff,emissiveMap:t});CX.tiledMats.push(m);return m};
+  const glassT=tex(128,64,(x,w,h)=>{x.fillStyle='#9fb6c4';x.fillRect(0,0,w,h);x.fillStyle=RED;x.fillRect(8,8,48,10);x.fillRect(72,8,48,10);x.fillStyle='#3a2a2a';x.fillRect(0,48,w,16);x.fillStyle='#2a2d33';for(let i=0;i<=4;i++)x.fillRect(i*31,0,3,h)});
+  const glowT=tex(128,64,(x,w,h)=>{x.fillStyle='#000';x.fillRect(0,0,w,h);x.fillStyle='#ffe2b0';x.fillRect(4,4,w-8,h-8);x.fillStyle='#000';for(let i=0;i<=4;i++)x.fillRect(i*31,0,3,h)});
+  const glass=L(0xffffff,{map:glassT,emissive:0xffffff,emissiveMap:glowT});CX.tiledMats.push(glass);
+  const awn=L(0xe2231a),iron=L(0x1c1d20);QKK={band,glass,awn,L};
+  const [A,B]=QK.face;let dx=B[0]-A[0],dz=B[1]-A[1];const len=Math.hypot(dx,dz);dx/=len;dz/=len;const nx=-dz,nz=dx,ry=Math.atan2(nx,nz),mx=(A[0]+B[0])/2,mz=(A[1]+B[1])/2;
+  // 지붕 간판: 앞면 위 지붕에 다리 2개로 세운 빨간 상자(앞뒤 QUICK)
+  const sT=tex(256,80,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);x.fillStyle=RED;x.fillRect(7,7,w-14,h-14);word(x,128,42,54)});
+  const sM=L(0xffffff,{map:sT,emissive:0xffffff,emissiveMap:sT});CX.tiledMats.push(sM);
+  const sx=mx-nx*1.4,sz=mz-nz*1.4,SY=4.55+1.6;
+  add(new THREE.BoxGeometry(5.2,1.6,.35),[awn,awn,awn,awn,sM,sM],sx,SY,sz,ry);
+  for(const k of [-1.7,1.7])add(new THREE.BoxGeometry(.12,.9,.12),iron,sx+dx*k,4.55+.4,sz+dz*k);
+  // 테라스: 파라솔 2개(탁자 1·의자 2). 보도 한가운데쯤 두고 차도·건물과 겹치면 뺀다
+  const rd=(x,z)=>{try{return X.roadD(x,z)}catch(e){return -99}};let placed=0;
+  const pole=L(0xd8d8d8),cloth=L(0xf7f7f2,{side:THREE.DoubleSide}),chair=L(0xe2231a);
+  for(const t of [.28,.72]){let ok=null;for(const o of [2.2,1.9,1.6]){const x=A[0]+(B[0]-A[0])*t+nx*o,z=A[1]+(B[1]-A[1])*t+nz*o;if(rd(x,z)<-1.4&&rd(x+nx*1.1,z+nz*1.1)<-.4&&!X.inBuilding(x,z,1.0)){ok=[x,z];break}}
+    if(!ok)continue;const [x,z]=ok;placed++;
+    add(new THREE.CylinderGeometry(.04,.04,2.4,6),pole,x,1.2,z);add(new THREE.ConeGeometry(1.35,.5,8,1,true),cloth,x,2.45,z);
+    add(new THREE.CylinderGeometry(.38,.38,.04,12),chair,x,.74,z);
+    for(const s of [-1,1]){const cx=x+dx*.62*s,cz=z+dz*.62*s;add(new THREE.BoxGeometry(.42,.05,.42),chair,cx,.45,cz,ry);add(new THREE.BoxGeometry(.06,.45,.42),chair,cx+dx*.2*s,.68,cz+dz*.2*s,ry);
+      for(const q of [[-.17,-.17],[.17,-.17],[-.17,.17],[.17,.17]])add(new THREE.BoxGeometry(.03,.45,.03),iron,cx+dx*q[0]+nx*q[1],.22,cz+dz*q[0]+nz*q[1])}
+    CX.solids.push([x,z,.5])}
+  X.scene.add(G);window.__qk={terrace:placed}}
+{const i0=CX.init;CX.init=X=>{i0(X);try{qkBuild(X)}catch(e){console.error('qk',e)}}}
+function qkKiosk(b,X){if(!QKK||b.h>12||!near(bCen(b),QK.cen,2.5))return false;const THREE=X.THREE,G=new THREE.Group(),P=b.pts,{band,glass,awn,L}=QKK,H=4.3;
+  const inP=(x,z)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],q=P[j];if((a[1]>z)!=(q[1]>z)&&x<(q[0]-a[0])*(z-a[1])/(q[1]-a[1])+a[0])c=!c}return c};
+  const sh=new THREE.Shape(P.map(p=>new THREE.Vector2(p[0],-p[1])));G.add(new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:H,bevelEnabled:false}).rotateX(-Math.PI/2),L(0x3a3236)));
+  const roof=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.25,bevelEnabled:false}).rotateX(-Math.PI/2),awn);roof.position.y=H;G.add(roof);
+  for(let i=0;i<P.length;i++){const A=P[i],B=P[(i+1)%P.length];let dx=B[0]-A[0],dz=B[1]-A[1];const len=Math.hypot(dx,dz);if(len<2.5)continue;dx/=len;dz/=len;let nx=-dz,nz=dx;const mx=(A[0]+B[0])/2,mz=(A[1]+B[1])/2;if(inP(mx+nx*.3,mz+nz*.3)){nx=-nx;nz=-nz}
+    const ry=Math.atan2(nx,nz),pl=(w,h,m,y,o)=>{const q=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);q.position.set(mx+nx*o,y,mz+nz*o);q.rotation.y=ry;G.add(q)};
+    pl(len-.5,2.8,glass,1.5,.03);pl(len,.95,band(len),3.75,.03)}
+  X.CUR.add(G);window.__qkK=1;return true}
+{const b0=CX.building;CX.building=(b,X)=>qkKiosk(b,X)||b0(b,X)}
 return CX})();
