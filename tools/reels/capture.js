@@ -12,7 +12,17 @@ const FPS=30;
 const OUT=path.join(process.env.REEL_OUT||'rv',CITY);
 const INIT=`(()=>{const rn=performance.now.bind(performance),rr=window.requestAnimationFrame.bind(window);let man=false,vn=0,q=[];
  performance.now=()=>man?vn:rn();window.requestAnimationFrame=cb=>{if(!man)return rr(cb);q.push(cb);return q.length};
- window.__manualOn=()=>{vn=rn();man=true};window.__step=ms=>{vn+=ms;const a=q;q=[];for(const f of a)try{f(vn)}catch(e){console.error(e)}};
+ window.__manualOn=()=>{vn=rn();man=true};window.__step=ms=>{window.__camPatch&&window.__camPatch();vn+=ms;const a=q;q=[];for(const f of a)try{f(vn)}catch(e){console.error(e)}};
+ // 카메라 효과(찍을 때만): 그리기 직전에 게임 카메라를 옮기고, 그린 뒤 되돌림(게임 동작은 그대로)
+ // __camFx={k:거리 배율(1보다 작으면 다가감), dy:높이 더함(m), yaw:대상 둘레로 돌기(도, 180이면 앞에서), fov:시야각, ly:바라보는 높이(m)}
+ window.__camFx=null;window.__camPatch=()=>{const T=window.THREE,RR=window.__R;if(!T||!RR||RR.__reelPatched)return;RR.__reelPatched=1;const R=RR.render;   // three r128은 render가 렌더러마다 따로 있음(엔진의 시험용 window.__R)
+  RR.render=function(sc,cam){const F=window.__camFx;if(!F||!cam||!cam.isPerspectiveCamera)return R.call(this,sc,cam);
+   const p0=cam.position.clone(),q0=cam.quaternion.clone(),f0=cam.fov,d=new T.Vector3();cam.getWorldDirection(d);
+   const t=d.y<-0.02?(1.0-p0.y)/d.y:30;let tg=p0.clone().add(d.multiplyScalar(t));   // 원래 카메라가 보던 땅 위 지점(걷는 사람)
+   if(F.me&&window.__me&&__me())tg=new T.Vector3(__me().x,1.0,__me().z);   // me:1 이면 내 차를 가운데로(달리는 장면 옆·앞에서 볼 때)
+   const v=p0.clone().sub(tg),a=(F.yaw||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a);v.set(v.x*c-v.z*s,v.y,v.x*s+v.z*c).multiplyScalar(F.k||1);v.y+=F.dy||0;
+   cam.position.copy(tg).add(v);cam.lookAt(tg.x,tg.y+(F.ly||0),tg.z);if(F.fov){cam.fov=F.fov;cam.updateProjectionMatrix()}
+   const r=R.call(this,sc,cam);cam.position.copy(p0);cam.quaternion.copy(q0);if(F.fov){cam.fov=f0;cam.updateProjectionMatrix()}return r}};
  window.__me=()=>window.__player||(window.CITY_X&&window.CITY_X.me)||null;
  // 경위도 → 게임 좌표(엔진 LL과 같은 식), 내 차에서 그 자리를 보는 방향
  window.__ll=(lon,lat)=>{const M=window.CITY_MAP,G=(window.CITY&&CITY.geo)||{lon:M.origin[0],lat:M.origin[1],rot:M.rot||0,off:[0,0]};
@@ -49,12 +59,14 @@ for(const s of CFG.scenes){if(ONLY&&ONLY!==s.name)continue;const dir=path.join(O
   if(s.place)await p.evaluate(o=>{const P=__me();let x=o.x,z=o.z;if(o.at)[x,z]=__ll(o.at[0],o.at[1]);P.x=x;P.z=z;if(o.h!=null)P.h=o.h;P.vx=P.vz=0},s.place);
   if(s.setup)await p.evaluate(s.setup);
   await p.evaluate(()=>window.__manualOn());
+  if(s.cam){const F={};for(const [k,v] of Object.entries(s.cam))F[k]=Array.isArray(v)?v[0]:v;await p.evaluate(f=>{window.__camFx=f},F)}
   for(const k of s.keys||[])await p.keyboard.down(k);
   for(let i=0;i<(s.warm||20);i++){if(s.drive)await p.evaluate(d=>__drive(d,0),s.drive);if(s.orbit)await p.evaluate(o=>__orbit(o,0,0),s.orbit);await p.evaluate(ms=>__step(ms),1000/FPS)}   // 몇 장면 미리 돌리기
   const N=Math.round(s.sec*FPS);s.__p0=await p.evaluate(()=>{const P=__me();return P?[P.x,P.z]:null});   // 움직인 거리 확인(차가 걸려 멈추면 작게 나옴)
   const ev={};for(const e of s.events||[])(ev[e.i]=ev[e.i]||[]).push(e);   // events:[{i:프레임, down:'KeyF'} 또는 {i, up:'KeyF'}] 정해진 순간에 키
   const seg=[];let last=s.__p0;
   for(let i=0;i<N;i++){for(const e of ev[i]||[]){if(e.down)await p.keyboard.down(e.down);if(e.up)await p.keyboard.up(e.up)}
+    if(s.cam){const u=N>1?i/(N-1):0,e=u*u*(3-2*u),F={};for(const [k,v] of Object.entries(s.cam))F[k]=Array.isArray(v)?v[0]+(v[1]-v[0])*e:v;await p.evaluate(f=>{window.__camFx=f},F)}   // cam: 카메라 효과, [처음,끝]이면 장면 동안 바뀜(줌인·줌아웃·돌기)
     if(s.face&&i===s.face.i)await p.evaluate(f=>{const P=__me();P.h=__aim(f.aim[0],f.aim[1])},s.face);   // face:{i, aim:[경도,위도]} 내리기 전에 차를 그쪽으로(내린 사람은 차 방향을 봄)
     if(s.drive)await p.evaluate(([d,i])=>__drive(d,i),[s.drive,i]);if(s.orbit)await p.evaluate(([o,i,dt])=>__orbit(o,i,dt),[s.orbit,i,(s.speed||1)/FPS]);
     if(i%FPS===FPS-1){const q=await p.evaluate(()=>{const A=window.__act&&window.__act();const P=A||__me();return P?[P.x,P.z]:null});if(q&&last){seg.push(Math.hypot(q[0]-last[0],q[1]-last[1]).toFixed(0));last=q}}if(s.each)await p.evaluate(s.each,i);await p.evaluate(()=>__hideBeam());await p.evaluate(ms=>__step(ms),(s.speed||1)*1000/FPS);
