@@ -621,6 +621,8 @@
 - (0.288) 맨해튼 콜럼버스 서클 B안: 가운데 화강암 기둥+하얀 조각상+둥근 분수·벤치·나무, 서쪽 쌍둥이 유리 탑(받침 48m 위 150m, 실제보다 낮게), 북쪽 은색 지구본 조각(간판 없음), 공원 모퉁이 메인 기념비(금색 조각·분수) (extras 캐시는 파리와 겹쳐 v=53)
 - (0.289) 잠실: 호수 바깥 끝 모서리 4곳 계단광장(폭 14m 계단 + 물 위 반원 데크), 스탠드 21곳
 - (0.289) paris5: 생미셸 분수(시안 paris_stmichel_shakespeare A③, 밤 금빛)·셰익스피어 서점(B②) 추가, 미니맵 ST-MICHEL·SHAKESPEARE. extras.js smWall·fountainSM·shakespeareSM(지도 건물의 가까운 벽 앞에 붙임, 건물은 엔진 그대로). city.js v=58·extras.js v=54. paris_live_shots.js에 HOUR 환경 변수
+- 카지노 K 옷에 승무원 유니폼 3벌(청자·블랙·회색, 앉기용 치마, 하이힐 색 무작위) 추가, 운전게임은 아직(casinoOnly) — K 의상 16
+- (번호 없음, 배포 전) 운전게임 K 하이힐 옷: casino/kay.js의 noBase(운동화 빼기)·heel(몸 올림 lift, 발끝 세움 foot)·하이힐 색 무작위(list.json heels)를 index.html kayFit·kayModel·kayInst·kayWalk·kaySeat로 옮김. casinoOnly 옷은 무작위로는 안 나오고 ?fit=<id>로만 입음(casinoOnly 빼기는 사용자 승인 뒤). 같은 그림을 쓰는 불투명·비치는 메시가 재질을 나눠 쓰던 것 고침(바니걸 망사 스타킹이 검게 뭉개짐), 비치는 옷은 깊이를 앞으로 당겨 그림(살 뚫림 줄임). 시험 도구 tools/tests/kay_heel_shot.js, 시안 docs/mockups/kay_heels_game_kal.jpg·kay_heels_game_bunny.jpg. 남은 것(옷 파일 쪽): 운전석에서 승무원 치마 밑단 안쪽이 톱니처럼 파임, 하이힐 발목 윗단이 뾰족하게 솟음, 앉으면 망사 사이로 허벅지·무릎 살이 조금 뚫림 (어려운 일 11)
 - (0.295) 2026-12-08 paris6: 리볼리 거리(차도·울타리·가로수 등) 작업 사용자 취소. 지도 변경 없음
 - (0.290) 서울: 서초사옥~강남역~신논현역(구멍 빌딩) 강남대로에 사람 많게(행인 90→120, 그 길 쪽 비율 .7). 엔진 style.crowd가 목록도 받고 style.crowdShare 추가(2026-12-08)
 - (0.291) 카지노 K 옷에 승무원 유니폼 3벌(청자·블랙·회색, 앉기용 치마, 하이힐 색 무작위) 추가, 운전게임은 아직(casinoOnly) — K 의상 16
@@ -631,3 +633,4 @@
 - (0.295) 2026-12-08 paris6: 뤽상부르 공원 꾸미기(시안 ④) — 자갈·잔디·연못 테두리·분수·돛단배·궁전 돔·마로니에·의자·꽃·석상·가로등·밤 조명. extras.js 58
 - (0.296) 서울: 강남역 남동쪽 STEP TOWER(메리츠타워 자리) 검은 유리+흰 세로줄+흰 꼭대기 테+밝은 1층(시안 seoul_step_tower 1번, city.js shape:'black')(2026-12-08)
 - 2026-12-08 paris6: 뤽상부르역 앞 맥도날드(빨간 간판, 모퉁이 단층 매장 2곳) + RER 입구(계단·난간·RER·B 표지). extras.js 61
+- 2026-12-08 K 의상 17: 운전게임에 승무원 유니폼 kal_01~03 넣음(list.json casinoOnly 뺌, 사용자 2번 선택). 바니걸은 카지노 전용 유지
