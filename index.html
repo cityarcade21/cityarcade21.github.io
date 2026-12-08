@@ -4379,7 +4379,7 @@ $('#pmBird').addEventListener('click',()=>{togglePause();birdSet(true)});
  const je=e=>{if(e.pointerId!==jid)return;jid=null;BIRD.jx=BIRD.jy=0;K.style.transform=''};J.addEventListener('pointerup',je);J.addEventListener('pointercancel',je);
  const LK=new Map();   // 빈 화면 끌기: 고개 돌리기(손가락 여러 개도 따로)
  d.addEventListener('pointerdown',e=>{if(e.target!==d)return;e.preventDefault();try{d.setPointerCapture(e.pointerId)}catch(_){};LK.set(e.pointerId,[e.clientX,e.clientY])});
- d.addEventListener('pointermove',e=>{const p=LK.get(e.pointerId);if(!p)return;BIRD.yaw-=(e.clientX-p[0])*.005;BIRD.pit=clamp(BIRD.pit-(e.clientY-p[1])*.004,-1.5,.35);p[0]=e.clientX;p[1]=e.clientY});
+ d.addEventListener('pointermove',e=>{const p=LK.get(e.pointerId);if(!p)return;BIRD.yaw+=(e.clientX-p[0])*.005;BIRD.pit=clamp(BIRD.pit+(e.clientY-p[1])*.004,-1.5,.35);/* 끄는 대로 화면이 손가락을 따라감(스트리트뷰 방식, 2026-12-08 사용자 선택) */p[0]=e.clientX;p[1]=e.clientY});
  const le=e=>LK.delete(e.pointerId);d.addEventListener('pointerup',le);d.addEventListener('pointercancel',le)}
 function birdSet(on){if(on===BIRD.on)return;if(on&&(!running||paused))return;BIRD.on=on;document.body.classList.toggle('birdOn',on);$('#bird').hidden=!on;
   if(on){const h=onFoot?walker.camYaw:player.h,fx=Math.sin(h),fz=Math.cos(h);BIRD.yaw=h;BIRD.pit=-.75;BIRD.x=act.x-fx*60;BIRD.z=act.z-fz*60;BIRD.y=60;BIRD.jx=BIRD.jy=BIRD.ud=0;
