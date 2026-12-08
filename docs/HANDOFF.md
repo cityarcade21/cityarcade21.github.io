@@ -38,13 +38,19 @@
 - 도시 목록: index.html `<!--CITY-LOAD-->` 안 `ALL` 한 곳
 - `lib/`: three.js r128, GLTFLoader / `sfx/`: 소리(Kay 목소리 `sfx/kay/`) / `img/cities/`: 도시 카드 사진 / `tools/`: 도구와 시험 스크립트 / `docs/mockups/`: 시안
 
+## 맨해튼2 → 맨해튼3 인수인계 (2026-12-08)
+
+- 브랜치 `claude/cool-meitner-e3u47p`. 최신 main 합침
+- 콜럼버스 서클 B안(c6ba6b96)은 배포 요청만 됨. 사용자가 "그대로 배포 대기"를 고름. 실제 주소 `cities/manhattan/extras.js`에 ccircle이 들어갔는지 확인하고, 들어갔으면 화면 보고(작업 브랜치 화면은 이미 보여 줌)
+- 월도프 앞 파란 빌딩(지도 bld 735, 175m, 실제 299 파크 애비뉴)은 낮추지 않기로 함. 대신 월도프를 실제 높이로: 사용자가 시안 `docs/mockups/waldorf_tall.png` 1번 계단식을 고름 → 넣음(city.js h:62 받침 + extras.js 계단 3단·쌍둥이 탑, 끝 약 200m). 게임 화면 `docs/mockups/waldorf_tall_ingame.png`. 이번 커밋으로 배포 요청함. 배포 뒤 실제 주소에서 확인 필요
+- 화면 찍기: `node tools/tests/cam_shot.js '?city=manhattan&hour=15&at=-73.9739,40.7564' '[["n",[740,3,-60],[805,95,100]]]' 저장앞글자` (서버 8765, 끝나면 끔). 카메라가 건물 안에 있으면 한 색으로만 나옴 → 파크 애비뉴 가운데(x≈738)에 둔다
+
 ## 맨해튼 → 맨해튼2 인수인계 (2026-12-08)
 
 - 브랜치 `claude/cool-meitner-e3u47p`. 맨해튼 명소 코드는 `cities/manhattan/extras.js`(landmark·afterLandmarks), 목록은 `cities/manhattan/city.js` landmarks. 엔진 LANDMARKS에 `free`(건물에 안 붙이고 빈 자리에 세움) 있음
 - 이번에 넣은 것(모두 배포됨, 0.112~0.141): MetLife·헬름슬리·그랜드 센트럴, 월도프(높이 70m, 탑은 파크 애비뉴 쪽), 세인트 바트 돔, 애플 큐브, 퓰리처 분수, 록펠러 스케이트장(트리 늘 켬). 립스틱 빌딩은 지도 밖이라 뺌
 - 하던 일: 콜럼버스 서클 B안(가운데 기둥·분수·벤치·나무, 서쪽 쌍둥이 유리 탑, 북쪽 지구본, 메인 기념비). 커밋 c6ba6b96 배포 요청함(city.js v=57, extras.js v=51). **실제 주소에서 화면 확인은 아직 안 함** — 8번가에서 북쪽으로 들어가면 정면에 기둥, 센트럴 파크 사우스에서 서쪽을 보면 기둥 뒤 유리 탑
 - 화면 확인 요령: 실제 주소는 `?at=lon,lat`로 출발하면 가까운 길 한가운데에 놓여 원하는 방향이 잘 안 나온다. 로컬에서는 index.html의 `placeOnEdge(player,e7,...)` 뒤에 임시로 `xzTMP=x,z&hdTMP=각도`(앞 방향 = sin h, cos h; h=3.14가 북쪽) 코드를 넣고 찍은 뒤 커밋 전에 꼭 지운다. 시작 화면은 `window.__cityReady` 뒤 `#start`를 click()
-- 사용자가 아직 답 안 한 것: 월도프 앞 파란 유리 빌딩 낮추기(시안 먼저) 여부
 - 주의: extras.js?v 번호는 모든 도시가 같이 쓴다. main을 합칠 때 번호가 겹치면 하나 올린다. CHANGELOG 합칠 때 이미 번호 붙은 줄이 번호 없이 중복으로 남지 않게 본다
 
 ## PO3 → PO4 인수인계 (2026-12-08)

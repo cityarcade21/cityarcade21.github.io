@@ -63,11 +63,13 @@ CX.landmark=(lm,b,X)=>{
       const head=new THREE.Mesh(new THREE.SphereGeometry(2.4,12,8),verd);head.position.set(cx,h+31,fz-2.5);X.scene.add(head);
       for(const sg of [-1,1]){const fig=new THREE.Mesh(new THREE.ConeGeometry(3.6,10,8),verd);fig.position.set(cx+sg*13,h+11,fz-2.5);X.scene.add(fig)}
       const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:X.texGlow,color:0xffcf70,transparent:true,opacity:.45,depthWrite:false,blending:THREE.AdditiveBlending}));gl.position.set(cx,cy,fz+1);gl.scale.set(40,40,1);X.scene.add(gl)}
-    if(lm.waldorf){const [x0,z0,x1,z1]=b.bb,cx=(x0+x1)/2,cz=(z0+z1)/2,h=b.h,silver=new THREE.MeshPhongMaterial({color:0xc9d1dc,emissive:0x30343c,specular:0xffffff,shininess:80});   // 월도프: 쌍둥이 탑 + 은색 뾰족 지붕(끝이 빛남)
-      for(const sg of [-1,1]){const tx=Math.min(cx,x0+18),tz=cz+sg*Math.min(9,(z1-z0)*.18);   /* 파크 애비뉴 쪽에 붙여 길에서 보이게 */
-        const t=new THREE.Mesh(new THREE.BoxGeometry(9,16,9),waldorfMat(X));t.position.set(tx,h+8,tz);X.scene.add(t);
-        const r=new THREE.Mesh(new THREE.ConeGeometry(6.4,20,4).rotateY(Math.PI/4),silver);r.position.set(tx,h+26,tz);X.scene.add(r);
-        const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:X.texGlow,color:0xfff2b0,transparent:true,opacity:.85,depthWrite:false,blending:THREE.AdditiveBlending}));gl.position.set(tx,h+36.5,tz);gl.scale.set(9,9,1);X.scene.add(gl)}}
+    if(lm.waldorf){const [x0,z0,x1,z1]=b.bb,cx=(x0+x1)/2,cz=(z0+z1)/2,h=b.h,W=x1-x0,D=z1-z0,silver=new THREE.MeshPhongMaterial({color:0xc9d1dc,emissive:0x30343c,specular:0xffffff,shininess:80});   // 월도프 계단식(2026-12-08 사용자 선택 시안 1): 받침(h=62) → 세 번 좁아짐 → 쌍둥이 탑 + 은색 뾰족 지붕, 끝 약 190m
+      const blk=(w,ht,d,x,y0,z)=>{const g=new THREE.BoxGeometry(w,ht,d),uv=g.attributes.uv;for(let f=0;f<6;f++){if(f===2||f===3)continue;const fw=f<2?d:w;for(let k=0;k<4;k++){const n=f*4+k;uv.setXY(n,uv.getX(n)*fw/48,uv.getY(n)*ht/56)}}   // 창문 크기를 보통 건물과 맞춤(가로 48m·세로 56m에 한 장)
+        const m=new THREE.Mesh(g,waldorfMat(X));m.position.set(x,y0+ht/2,z);X.scene.add(m)};
+      const tiers=[[.76,.77,105],[.6,.57,140],[.44,.4,165]];let y=h;for(const [fw,fd,top] of tiers){blk(W*fw,top-y,D*fd,cx,y,cz);y=top}
+      for(const sg of [-1,1]){const tx=cx+sg*W*.12,tz=cz,TH=13;blk(10,TH,10,tx,y,tz);
+        const r=new THREE.Mesh(new THREE.ConeGeometry(7,22,4).rotateY(Math.PI/4),silver);r.position.set(tx,y+TH+11,tz);X.scene.add(r);
+        const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:X.texGlow,color:0xfff2b0,transparent:true,opacity:.85,depthWrite:false,blending:THREE.AdditiveBlending}));gl.position.set(tx,y+TH+22.5,tz);gl.scale.set(10,10,1);X.scene.add(gl)}}
     if(lm.stbart){const [x0,z0,x1,z1]=b.bb,cx=(x0+x1)/2,cz=(z0+z1)/2,h=b.h,R=Math.min(9,(x1-x0)*.3,(z1-z0)*.3);   // 세인트 바트: 낮은 교회 + 주황 무늬 돔 + 금색 꼭지
       const dm=new THREE.Mesh(new THREE.SphereGeometry(R,20,10,0,Math.PI*2,0,Math.PI/2),new THREE.MeshLambertMaterial({color:0xe08a3c,emissive:0x3a1a08}));dm.position.set(cx,h+2,cz);X.scene.add(dm);
       const drum=new THREE.Mesh(new THREE.CylinderGeometry(R,R,2,20),new THREE.MeshLambertMaterial({color:0xa8553a}));drum.position.set(cx,h+1,cz);X.scene.add(drum);
