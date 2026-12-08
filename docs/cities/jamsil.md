@@ -104,3 +104,4 @@
 - 사람: 광장마다 데크에 서서 호수 보는 사람 4명(stand), 계단에 앉은 사람 2명
 - 스탠드 22→21곳(모서리와 20m 안이라 한 곳 빠짐). 확인용 window.__lake.plazas [x,z,폭,데크 반지름], __lake.stairs(스탠드만), __lakePeople.plazaPeople
 - 시험: 4곳 모두 산책로→데크 난간 앞(R-0.45)까지 걸음(높이 -3), 계단으로 0까지 올라감(한 걸음 높이 차 최대 0.30), 12 도시 스모크 통과. 화면 docs/mockups/jamsil_plaza_top·air·deck.png
+- 큰 계단광장 시안 docs/mockups/jamsil_corner_plaza_big.html(.png): 1 계단 30m+데크 지름 30m / 2 50m+50m(화단) / 3 70m+70m 두 층+위 광장. 잰 값: 뒤쪽 땅 34~46m·폭 75m 넘게 빔, 데크는 3곳 반지름 45~60m까지, 동호 북쪽 모서리(298,-397)만 7m(물 좁음, 키우려면 자리를 옮겨야 함). 사용자 답 기다림
