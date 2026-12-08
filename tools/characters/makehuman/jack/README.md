@@ -37,3 +37,10 @@
 - 머리카락 가장자리(이마 위)에 두피가 밝게 비친다
 - 정면 사진의 허벅지 검은 무늬는 손 그림자다(팔을 벌리면 사라짐)
 - 가벼운 모델은 안경테가 조금 각지고, 셔츠 깃 옆에 살이 살짝 비친다
+
+## 인수인계 (2026-12-08, "Jack 남자캐릭터 설정" → "잭2")
+
+- 잭 모델 확정. 작업 브랜치 `ccr-ab147f47-qy20o3`, 확정 커밋 ba12233, main 합친 커밋 2fcda1d를 배포 세션에 보냄(도구·문서만, 사이트 변화 없음). 실제 반영 여부는 아직 확인 안 함 → `git fetch origin main` 후 `git log origin/main --oneline | grep -i 잭`으로 확인
+- 잭 도시 대사 77줄: `docs/JACK_LINES.md`, 브랜치 `claude/jack-city-lines` 커밋 f2a0ee1b(미배포). 음성·게임 연결은 PO 쪽(PO3 세션)이 엔진 연결 때 맡기로 함
+- 다시 만들기: `bash make_jack.sh <재료> <출력>` → 사진 `MHDIR=<출력> MODEL=jack.json python3 ../gallery/run.py stand_shots.json <접두어>`. 재료(MakeHuman 자산)는 컨테이너가 바뀌면 다시 받아야 함(위 "만드는 법" 참고)
+- 남은 일: 사용자가 새로 정함. 알려진 한계(셔츠가 바지 밖, 이마 두피 비침)가 후보
