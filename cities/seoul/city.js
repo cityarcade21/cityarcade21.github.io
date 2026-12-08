@@ -2,7 +2,7 @@
    map.js는 tools/seoul/build_osm_map.py가 OSM 자료로 만든다. 주소 ?city=seoul. 게임에 보이는 글자는 모두 영어 */
 window.CITY={
   id:'seoul',                     // 저장 키 ca-trip-seoul
-  name:'Seoul',
+  name:'Seoul Gangnam',
   label:'SEOUL',
   area:'Gangnam',
   tz:'Asia/Seoul',
