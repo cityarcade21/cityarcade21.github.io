@@ -1,0 +1,103 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>뤽상부르 공원 시안</title>
+<style>
+body{margin:0;background:#15131c;font-family:Arial,sans-serif;color:#eee}
+h1{font-size:22px;margin:18px 20px 4px}p.s{margin:0 20px 14px;color:#aab;font-size:14px}
+.row{display:flex;gap:16px;padding:0 16px 20px}.ph{width:390px;flex:none}.ph h2{font-size:16px;margin:0 0 4px}.ph .d{font-size:13px;color:#bbc;height:74px;line-height:1.35}
+svg{display:block;border-radius:22px}
+</style></head><body>
+<h1>뤽상부르 공원 시안: 현재 + 3안</h1>
+<p class="s">큰 연못(Grand Bassin) 남쪽에서 북쪽 궁전을 본 모습(사람 눈높이). ④는 아래 칸이 밤.</p>
+<div class="row" id="row"></div>
+<script>
+const W=390,H=844,HY=330;
+const lerp=(a,b,t)=>a+(b-a)*t;
+const poly=(p,f,e='')=>`<polygon points="${p.map(q=>q.join(',')).join(' ')}" fill="${f}" ${e}/>`;
+function palace(n,real){
+ let s='';const L=50,R=340,T=HY-70,B=HY+6;
+ if(!real){ // 지금: 보통 아파트 블록
+  s+=`<rect x="${L-20}" y="${T-10}" width="${R-L+40}" height="${B-T+10}" fill="${n?'#3c3646':'#d8c7a6'}"/><rect x="${L-20}" y="${T-22}" width="${R-L+40}" height="14" fill="#3b4050"/>`;
+  for(let i=0;i<16;i++)for(let r=0;r<4;r++)s+=`<rect x="${L-12+i*19.5}" y="${T-4+r*20}" width="9" height="12" fill="${n?'#f3c76a':((i+r)%3?'#f7e2a8':'#2e3346')}"/>`;
+  return s}
+ const st=n?'#5a5266':'#e6d6b0',sh=n?'#3f3a4a':'#c9b688',rf=n?'#262b3a':'#4a5266';
+ // 양 날개
+ s+=`<rect x="${L}" y="${T}" width="${R-L}" height="${B-T}" fill="${st}"/>`;
+ s+=`<rect x="${L}" y="${T-14}" width="${R-L}" height="14" fill="${rf}"/>`;
+ // 양끝 파빌리온
+ for(const x of [L-6,R-44]){s+=`<rect x="${x}" y="${T-12}" width="50" height="${B-T+12}" fill="${sh}"/>`+poly([[x-2,T-12],[x+52,T-12],[x+42,T-34],[x+8,T-34]],rf)}
+ // 가운데 돔 파빌리온
+ const cx=195;s+=`<rect x="${cx-34}" y="${T-30}" width="68" height="${B-T+30}" fill="${sh}"/>`;
+ s+=poly([[cx-34,T-30],[cx+34,T-30],[cx+26,T-46],[cx-26,T-46]],rf);
+ s+=`<path d="M${cx-20},${T-46} Q${cx},${T-86} ${cx+20},${T-46} Z" fill="${rf}"/><rect x="${cx-3}" y="${T-94}" width="6" height="12" fill="${rf}"/>`;
+ s+=`<rect x="${cx-12}" y="${T-26}" width="24" height="12" rx="2" fill="${n?'#f6d27a':'#7a6a4c'}"/>`; // 시계
+ // 기둥·창
+ for(let i=0;i<4;i++)s+=`<rect x="${cx-28+i*17}" y="${T-12}" width="4" height="${B-T+12}" fill="${n?'#7a7088':'#f4e9cc'}"/>`;
+ for(let i=0;i<22;i++){const x=L+6+i*13;if(Math.abs(x-cx)<38)continue;for(let r=0;r<2;r++)s+=`<rect x="${x}" y="${T+6+r*30}" width="6" height="${r?18:20}" rx="3" fill="${n?((i+r)%4?'#ffd27c':'#4a4256'):'#59647c'}"/>`}
+ if(n)s+=`<rect x="${L-10}" y="${B-4}" width="${R-L+20}" height="10" fill="#ffd27c" opacity=".35"/>`;
+ return s}
+function tree(x,y,r,n,col){const c=col||(n?'#18301f':'#3f8a4c');return `<rect x="${x-r*.12}" y="${y}" width="${r*.24}" height="${r*.9}" fill="${n?'#1a1410':'#5a4330'}"/><ellipse cx="${x}" cy="${y-r*.15}" rx="${r*.8}" ry="${r}" fill="${c}"/><ellipse cx="${x-r*.25}" cy="${y-r*.4}" rx="${r*.35}" ry="${r*.35}" fill="${n?'#21402a':'#5aa364'}"/>`}
+function chair(x,y,s,n){const c=n?'#2f5a3c':'#2e7d4f';return `<rect x="${x}" y="${y-s*1.6}" width="${s*.25}" height="${s*1.6}" fill="${c}"/><rect x="${x}" y="${y-s*.8}" width="${s}" height="${s*.22}" fill="${c}"/><rect x="${x+s*.8}" y="${y-s*.8}" width="${s*.2}" height="${s*.8}" fill="${c}"/>`}
+function scene(k,n){
+ const sky=n?'#131a35':'#a9cbe6';let s=`<rect width="${W}" height="${H}" fill="${sky}"/>`;
+ if(n)for(let i=0;i<30;i++)s+=`<circle cx="${(i*97)%W}" cy="${(i*53)%200+20}" r="1.2" fill="#fff" opacity=".6"/>`;
+ // 먼 도시 실루엣
+ s+=`<rect x="0" y="${HY-60}" width="${W}" height="60" fill="${n?'#1e2238':'#c3cfdb'}"/>`;
+ if(k>=3){s+=tree(25,HY-10,34,n)+tree(365,HY-10,34,n)}
+ s+=palace(n,k>=3);
+ // 바닥
+ const pave=n?'#45404f':'#bdb0c6',grass=n?'#1d3324':'#4aa86a',grav=n?'#5b5244':'#e3cf9f',water=n?'#1f3b63':'#5fb0e8';
+ if(k==1){s+=`<rect x="0" y="${HY+6}" width="${W}" height="${H-HY}" fill="${pave}"/>`;
+  for(let i=1;i<14;i++){const y=HY+6+Math.pow(i/14,2)*(H-HY);s+=`<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="${n?'#3a3542':'#a99bb4'}" stroke-width="1"/>`}
+  s+=`<rect x="20" y="${HY+50}" width="350" height="12" fill="${water}"/>`;
+  s+=tree(70,HY+90,10,n)+tree(330,HY+120,12,n)+tree(260,HY+40,7,n);
+  s+=`<rect x="150" y="${HY+40}" width="12" height="80" fill="#6b5a4d"/>`;  // 오래된 막대
+  return s}
+ // 자갈 바닥(공원 전체 모래색) + 잔디 + 가운데 길
+ s+=`<rect x="0" y="${HY+6}" width="${W}" height="${H-HY}" fill="${grav}"/>`;
+ // 잔디 화단(양쪽, 원근)
+ s+=poly([[0,HY+40],[150,HY+40],[60,H*.62],[0,H*.62]],grass);
+ s+=poly([[240,HY+40],[W,HY+40],[W,H*.62],[330,H*.62]],grass);
+ s+=poly([[0,H*.72],[40,H*.72],[-60,H],[0,H]],grass)+poly([[350,H*.72],[W,H*.72],[W,H],[450,H]],grass);
+ if(k>=4){ // 꽃 테두리
+  for(let i=0;i<26;i++){const t=i/25;const c=['#e84a6a','#f2b134','#ffffff','#b45ee0'][i%4];
+   s+=`<circle cx="${lerp(150,60,t)}" cy="${lerp(HY+40,H*.62,t)}" r="${lerp(2,5,t)}" fill="${n?'#7a4a5a':c}"/><circle cx="${lerp(240,330,t)}" cy="${lerp(HY+40,H*.62,t)}" r="${lerp(2,5,t)}" fill="${n?'#7a4a5a':c}"/>`}
+  // 테라스 난간 + 왕비 석상
+  s+=`<rect x="0" y="${HY+18}" width="${W}" height="6" fill="${n?'#6a6272':'#f1e7cf'}"/>`;
+  for(let i=0;i<W;i+=7)s+=`<rect x="${i}" y="${HY+12}" width="3" height="8" fill="${n?'#6a6272':'#efe4c8'}"/>`;
+  for(const x of [18,70,320,372])s+=`<rect x="${x-4}" y="${HY-4}" width="8" height="16" fill="${n?'#8a8296':'#fbf6ea'}"/><circle cx="${x}" cy="${HY-8}" r="4" fill="${n?'#8a8296':'#fbf6ea'}"/><rect x="${x-6}" y="${HY+12}" width="12" height="8" fill="${n?'#5a5266':'#d8cba8'}"/>`;
+ }
+ // 연못(팔각) + 돌 테두리
+ const cx=195,cy=HY+105;
+ const oct=(rx,ry)=>{const p=[];for(let i=0;i<8;i++){const a=Math.PI/8+i*Math.PI/4;p.push([cx+rx*Math.cos(a),cy+ry*Math.sin(a)])}return p};
+ s+=poly(oct(150,46),n?'#6a6272':'#efe4c8')+poly(oct(140,40),water);
+ s+=`<ellipse cx="${cx}" cy="${cy-6}" rx="60" ry="10" fill="${n?'#2c4f80':'#8ccbf2'}" opacity=".7"/>`;
+ // 분수 물줄기
+ s+=`<rect x="${cx-6}" y="${cy-8}" width="12" height="8" fill="${n?'#6a6272':'#d9cfb6'}"/><path d="M${cx-3},${cy-8} Q${cx},${cy-70} ${cx+3},${cy-8} Z" fill="${n?'#bfe2ff':'#ffffff'}" opacity=".9"/>`;
+ s+=`<path d="M${cx},${cy-62} Q${cx-26},${cy-50} ${cx-30},${cy-10} M${cx},${cy-62} Q${cx+26},${cy-50} ${cx+30},${cy-10}" stroke="${n?'#bfe2ff':'#fff'}" stroke-width="2" fill="none" opacity=".7"/>`;
+ if(n&&k>=4)s+=`<ellipse cx="${cx}" cy="${cy-30}" rx="26" ry="40" fill="#bfe2ff" opacity=".18"/>`;
+ if(k>=4){ // 장난감 돛단배
+  for(const [x,y,c] of [[120,cy+8,'#e84a4a'],[255,cy-4,'#2b6be0'],[300,cy+14,'#f2b134'],[160,cy-14,'#ffffff']])
+   s+=`<path d="M${x-6},${y} L${x+6},${y} L${x+4},${y+4} L${x-4},${y+4} Z" fill="#7a4a2a"/><path d="M${x},${y-14} L${x},${y} L${x+8},${y} Z" fill="${n?'#888':c}"/>`}
+ // 가운데 길(자갈, 조금 밝게)
+ s+=poly([[175,cy+46],[215,cy+46],[300,H],[90,H]],n?'#625849':'#ead8ab');
+ if(k>=3){
+  // 마로니에 줄(양쪽, 원근)
+  for(let i=0;i<7;i++){const t=1-Math.pow(.72,i);s+=tree(lerp(-10,55,t),lerp(H*.98,HY+30,t),lerp(70,14,t),n)+tree(lerp(400,335,t),lerp(H*.98,HY+30,t),lerp(70,14,t),n)}
+  // 초록 철제 의자(연못 둘레)
+  for(const [x,y,z] of [[60,cy+50,10],[90,cy+60,11],[290,cy+58,11],[320,cy+48,10],[130,cy+66,12],[250,cy+66,12]])s+=chair(x,y,z,n);
+ }
+ if(k>=4){ // 쌍등 가로등 + 밤 불빛
+  for(const [x,y,h] of [[110,cy+150,120],[280,cy+150,120],[150,cy+60,50],[240,cy+60,50]]){
+   s+=`<rect x="${x-2}" y="${y-h}" width="4" height="${h}" fill="#20242c"/><rect x="${x-12}" y="${y-h}" width="24" height="3" fill="#20242c"/>`;
+   for(const d of [-12,12]){s+=`<rect x="${x+d-4}" y="${y-h-10}" width="8" height="12" fill="${n?'#ffe08a':'#e9eef2'}" stroke="#20242c" stroke-width="1.5"/>`;
+    if(n)s+=`<circle cx="${x+d}" cy="${y-h-4}" r="${h*.22}" fill="#ffd27c" opacity=".22"/>`}}
+ }
+ return s}
+const C=[
+ [1,'① 현재','공원 전체가 보도블록, 연못은 얇은 파란 띠, 궁전은 보통 아파트 모양. 나무 몇 그루만.'],
+ [2,'② 바닥 바꾸기','모래색 자갈 바닥 + 양쪽 잔디밭 + 팔각 연못(돌 테두리·가운데 분수 물줄기). 궁전은 그대로.'],
+ [3,'③ ② + 궁전·가로수·의자','뤽상부르 궁전(가운데 돔·시계·양끝 파빌리온) + 마로니에 가로수 줄 + 연못 둘레 초록 철제 의자.'],
+ [4,'④ ③ + 꽃·석상·돛단배·가로등','꽃 테두리 화단, 테라스 난간과 왕비 석상, 연못 장난감 돛단배, 쌍등 가로등. 밤엔 궁전 창·가로등·분수가 빛남.']];
+let h='';for(const [k,t,d] of C){h+=`<div class="ph"><h2>${t}</h2><div class="d">${d}</div><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${scene(k,0)}</svg>`;
+ if(k==4)h+=`<div style="height:12px"></div><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${scene(k,1)}</svg>`;h+='</div>'}
+document.getElementById('row').innerHTML=h;
+</script></body></html>
