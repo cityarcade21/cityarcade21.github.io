@@ -116,3 +116,16 @@
 - 시안 docs/mockups/jamsil_landmarks5.html, 사진 jamsil_lm_mall·adv·hotel·nori·stage.png (곳마다 후보 3)
 - 자리(게임 좌표 m, map.js bld 번호): 몰 bld13(63,-469, 237×151, 34m)·백화점 bld14(-131,-368, 61m) / 롯데월드 단지 bld0(414×248, 28.8m, 실내 놀이공원 자리 -469,-175) / 호텔 bld94(-324,-210, 34×71, 129m) / 서울놀이마당 bld2(-472,10, 63×61, 지도엔 36m 상자로 잘못) / 수변무대는 OSM에 없음 → 서호 북쪽 호숫가에 새로
 - 이름: 상업 건물은 지어낸 이름(SKY NEEDLE MALL, CASTLE WORLD, LAKE CROWN HOTEL), 서울놀이마당은 공공시설이라 실명. 사용자 답 기다림
+
+## 잠실3 → 잠실4 인수인계 (2026-12-08)
+- 브랜치 claude/jamsil. 큰 계단광장(곡선 계단 70m + 두 층 데크 지름 70m, 벚나무 줄임)은 커밋 91f86b6으로 배포 세션에 요청함(앞서 보낸 작은 버전 41d646f는 보류 요청). 반영 확인 안 함: 실제 주소에서 버전이 0.291보다 올라갔는지, window.__lake.plazas 길이 4·__lake.stairs 19를 확인한 뒤 사용자에게 완료라고 말할 것
+- 군산오징어 건물: 사용자가 취소함(만들지 않음)
+- 할 일: 명소 5곳 모두 시안 1번(사용자 답 "1 1 1 1 1", 시안 docs/mockups/jamsil_landmarks5.html, 사진 jamsil_lm_*.png). 아직 코드 안 씀
+  1. SKY NEEDLE MALL(bld13, 높이 34m): 유리 띠 창 + 옥상 잔디·나무 + 1층 위 간판
+  2. CASTLE WORLD 실내 놀이공원(bld0 단지 지붕, 자리 -469,-175): 지붕에 큰 반원 유리 돔(안에 풍선·회전목마 비침) + 간판
+  3. LAKE CROWN HOTEL(bld94, 129m): 옥상 가로 간판 + 금색 왕관 장식
+  4. 서울놀이마당(실명, bld2 -472,10): 지도의 36m 상자를 빼고 둥근 흙 마당 + 기와지붕 원형 회랑(빨간 기둥, 입구 틈) + 현판
+  5. 수변무대(새로, 서호 북쪽 호숫가 목표 약 -230,-55): 낮은 산책로에서 물 위로 나간 반원 무대(반지름 약 10) + 흰 막 지붕(반구 껍데기)
+- 구현 메모: extras.js는 엔진보다 먼저 읽힌다(index.html document.write 순서) → 맨 위에서 window.CITY_MAP.bld·bcode를 같은 번호로 함께 지우면 건물이 빠짐(번호 대신 중심 좌표로 찾기). 장식은 CX.init 사슬(relics처럼)에 새 함수로. 글씨판은 X.cnv(w,h). 수변무대는 광장 데크 방식(deckY, CX.walkBlock 데크 예외, 물가 난간 틈 gap, 나무 피하는 used 집합)을 따로 목록(SHORE.stages)으로 넓혀 쓰고, stairs 목록에는 넣지 말 것(stairY가 스탠드 값으로 잘못 계산함). 명소 이름은 city.js landmarks에 추가(mm 한글)
+- 시험: 로컬 서버 8802(끝나면 끄기), 자유 카메라 촬영·걷기 시험 방식은 위 "모서리 계단광장" 절, 12 도시 스모크 node tools/tests/cities_smoke.js
+- 사용자가 아직 고르지 않은 것: 휴대폰 속도 측정, 계단 단 구분 또렷하게, HANDOFF.md 정리
