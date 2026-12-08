@@ -37,6 +37,6 @@ SCENES=[
  dict(dir='5',frames=range(0,54),draw=sc('LOFOTEN','U',0.8),pv=[1.4]),
  dict(dir='6',frames=range(0,54),draw=sc('PATAGONIA','R',0.8),pv=[1.4]),
  dict(dir='7',frames=range(0,60),draw=sc('THE DESERT','L',0.95),pv=[1.5]),
- dict(dir='8',frames=range(0,90),draw=end,pv=[0.7,2.6]),
+ dict(dir='8',frames=list(range(0,90))+[89]*27,draw=end,pv=[0.7,2.6]),
 ]
 AMBIENT=dict(color='brown',lowpass=900,highpass=80,vol=0.35)
