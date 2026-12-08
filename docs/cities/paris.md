@@ -35,3 +35,9 @@
   4. 휴대폰 실기기 속도 확인(관광객 무리 + 넓힌 지도 + 대합실)
   - 시험 스크립트(paris2가 쓴 것, 세션 임시 폴더라 없어졌을 수 있음): 역 안 걷기 = 운전자 ID 건너뛰기 후 ?at=2.3262,48.8755 로 시작 → KeyF로 내림 → window.__walker의 x,z를 window.__hallW(-8,0)으로, h=atan2(-.176,-.985) → ArrowUp
 - 시험 요령: 자동 브라우저는 시작 버튼 전에 운전자 ID 창이 뜬다(#idName에 ClaudeTest 입력 → #idGo). 랜드마크 확인은 index.html 사본에 `if(window.__camOv)window.__camOv(camera);`를 `window.__sky.position.copy(camera.position);` 앞에 넣고 카메라를 옮겨 찍는다(실제 주소는 Playwright route로 같은 한 줄만 넣어 확인)
+
+- 남은 할 일(paris3 → paris4 인수인계, 2026-12-08):
+  1. 대형 건물 3곳(레 알·프렝탕·오데옹)은 main에 들어감(extras.js v=47, 0.281 기준 main에 있음). 실제 주소 확인을 못 함: 라이브 시작 화면에 "STEP 1/2 CHOOSE PLAYER"(JACK/KAY, NEXT 버튼)가 새로 생겨 자동 시험이 그 화면에서 멈춤. 시험 스크립트가 NEXT를 누르고 다음 단계(도시 고르기·GO)까지 넘기게 고친 뒤, 카메라를 프렝탕 (528,14,-1035)→(533,30,-1095), 오데옹 (1365,14,1515)→(1336,8,1605), 레 알 (2030,45,345)→(1955,8,235)에 두고 확인(?wx=clear로 눈·안개 끄기). 카메라 고정은 index.html의 `window.__sky.position.copy(camera.position);` 앞에 `if(window.__camOv)window.__camOv(camera);`를 Playwright route로 넣는 방식
+  2. 메트로 표지판 크게(사용자 요청 "출구 표지판도 크게, 역 이름 표지판도 크게"): 시안 docs/mockups/paris_metro_signs.html(.png) ① 지금 ② 1.5배 ③ 2배+M 기둥 5m ④ M만 2.5배. 사용자가 아직 번호를 고르지 않음. 출구판·이름판 둘 다 크게 원하므로 ②나 ③ 중에서 묻는다(④는 이름판이 작음). 적용은 extras.js metroInit의 geometry 크기(discG·plateG·guiG·metroG)와 metroProps의 높이
+  3. 오벨리스크 디자인(사용자 요청 "오벨리스크 디자인해줘", 콩코르드 광장 룩소르 오벨리스크, 23m 화강암 + 금빛 꼭대기 + 받침): 시안 3~4개(390×844, 낮/밤)부터 그린다. 시안 그리기는 docs/mockups/paris_bigbuildings.html처럼 three.js(../../lib/three.min.js)로 한 장에 나란히
+  4. 사용자가 고르지 않아 보류: 프렝탕 동쪽 건물(630,-1095) 돔, 오데옹 밤 조명, 시작 자리 150m 당기기, 앵발리드 돔 밤 조명, 역 손님 태우기 미션, 팡테옹 돔, 새 구역 메트로 출구
