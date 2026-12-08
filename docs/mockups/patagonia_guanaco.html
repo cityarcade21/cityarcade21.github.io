@@ -1,0 +1,75 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=390">
+<title>과나코 모양 시안</title>
+<style>
+body{margin:0;width:390px;min-height:844px;background:#1b1626;color:#eee;font:13px/1.45 sans-serif}
+h1{font-size:17px;margin:0;padding:14px 16px 4px}
+p.sub{margin:0 16px 8px;color:#b9a9d6;font-size:12px}
+.card{margin:8px 12px;background:#2a2238;border-radius:12px;padding:8px 10px 10px;display:flex;gap:8px;align-items:center}
+.card.now{opacity:.8;border:1px dashed #6a5a88}
+.pic{flex:0 0 150px;height:118px;border-radius:8px;background:linear-gradient(#cfd9e0 0 55%,#b7a77c 55%)}
+.txt b{font-size:15px;color:#ffd27a}.txt ul{margin:3px 0 0;padding-left:16px}.txt li{margin:1px 0}
+.cost{color:#9fe0b0;font-size:11px}
+.far{display:flex;gap:4px;margin-top:4px}.far span{font-size:10px;color:#b9a9d6}
+</style></head><body>
+<h1>과나코 모양 후보 (옆에서 본 그림)</h1>
+<p class="sub">그림 오른쪽 작은 그림은 게임 거리(약 30m)에서 보이는 크기입니다.</p>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+ <!-- 지금 -->
+ <g id="g0">
+  <ellipse cx="70" cy="62" rx="34" ry="15" fill="#b7773c"/><ellipse cx="70" cy="70" rx="26" ry="5" fill="#eee4d2"/>
+  <g stroke="#b7773c" stroke-width="4" stroke-linecap="round"><line x1="52" y1="70" x2="52" y2="104"/><line x1="58" y1="70" x2="58" y2="104"/><line x1="84" y1="70" x2="84" y2="104"/><line x1="90" y1="70" x2="90" y2="104"/></g>
+  <line x1="100" y1="58" x2="108" y2="22" stroke="#b7773c" stroke-width="7" stroke-linecap="round"/>
+  <ellipse cx="114" cy="20" rx="10" ry="5.5" fill="#5e5048"/><path d="M106 17l1-7 3 6z" fill="#5e5048"/>
+  <ellipse cx="35" cy="60" rx="3" ry="6" fill="#b7773c"/>
+ </g>
+ <!-- A: 비율 -->
+ <g id="gA">
+  <ellipse cx="68" cy="62" rx="32" ry="14" fill="#b7773c"/><ellipse cx="68" cy="70" rx="24" ry="5" fill="#eee4d2"/>
+  <g stroke="#b7773c" stroke-width="3.2" stroke-linecap="round"><line x1="50" y1="70" x2="49" y2="106"/><line x1="56" y1="70" x2="57" y2="106"/><line x1="82" y1="70" x2="81" y2="106"/><line x1="88" y1="70" x2="89" y2="106"/></g>
+  <path d="M94 58 Q102 40 104 12" stroke="#b7773c" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M100 13 q6-5 18 0 q2 4-3 6 l-14-1z" fill="#6f6862"/>
+  <path d="M101 10l1-10 3 9zM105 10l2-9 2 9z" fill="#6f6862"/>
+  <ellipse cx="36" cy="58" rx="3" ry="4" fill="#3a2e28"/>
+ </g>
+ <!-- B: 색 나눔 -->
+ <g id="gB">
+  <path d="M36 62 q0-15 20-16 l30 0 q14 1 14 13 q0 12-16 14 l-30 0 q-18-1-18-11z" fill="#b8723a"/>
+  <path d="M44 70 q20 6 44 0 q-4 6-22 6 q-18 0-22-6z" fill="#f2eadb"/>
+  <g stroke-linecap="round"><line x1="49" y1="70" x2="48" y2="90" stroke="#b8723a" stroke-width="3.6"/><line x1="48" y1="90" x2="48" y2="106" stroke="#efe3cf" stroke-width="3"/>
+  <line x1="56" y1="72" x2="57" y2="90" stroke="#b8723a" stroke-width="3.6"/><line x1="57" y1="90" x2="57" y2="106" stroke="#efe3cf" stroke-width="3"/>
+  <line x1="82" y1="72" x2="81" y2="90" stroke="#b8723a" stroke-width="3.6"/><line x1="81" y1="90" x2="81" y2="106" stroke="#efe3cf" stroke-width="3"/>
+  <line x1="89" y1="70" x2="90" y2="90" stroke="#b8723a" stroke-width="3.6"/><line x1="90" y1="90" x2="90" y2="106" stroke="#efe3cf" stroke-width="3"/></g>
+  <path d="M92 56 Q101 38 104 12" stroke="#b8723a" stroke-width="6.5" fill="none" stroke-linecap="round"/>
+  <path d="M97 54 Q104 38 106 16" stroke="#f2eadb" stroke-width="2.2" fill="none"/>
+  <path d="M100 13 q6-5 18 0 q2 4-3 6 l-14-1z" fill="#6f6862"/><path d="M114 15 q4 0 5 2 l-4 2z" fill="#2c2420"/>
+  <path d="M101 10l1-10 3 9zM105 10l2-9 2 9z" fill="#6f6862"/>
+  <ellipse cx="36" cy="58" rx="3" ry="4" fill="#3a2e28"/>
+ </g>
+ <!-- C: B + 새끼 -->
+ <g id="gC">
+  <g transform="translate(34 16) scale(.85)"><use href="#gB"/></g>
+  <g transform="translate(-20 52) scale(.55)"><use href="#gB"/></g>
+ </g>
+</defs></svg>
+
+<div class="card now"><svg class="pic" viewBox="0 0 150 118"><use href="#g0"/></svg>
+ <div class="txt"><b>지금</b><ul><li>목이 굵고 짧아 말처럼 보임</li><li>귀 작음, 얼굴 진한 갈색</li><li>다리 한 색</li></ul>
+ <div class="far"><svg width="30" height="24" viewBox="0 0 150 118"><use href="#g0"/></svg><span>30m</span></div></div></div>
+
+<div class="card"><svg class="pic" viewBox="0 0 150 118"><use href="#gA"/></svg>
+ <div class="txt"><b>A · 비율만</b><ul><li>목 더 길고 가늘게, 살짝 S자</li><li>귀 두 개 길고 뾰족하게</li><li>얼굴 잿빛 회색, 꼬리 짧고 진하게</li><li>다리 가늘게</li></ul>
+ <div class="cost">무게: 지금과 같음</div>
+ <div class="far"><svg width="30" height="24" viewBox="0 0 150 118"><use href="#gA"/></svg><span>30m</span></div></div></div>
+
+<div class="card"><svg class="pic" viewBox="0 0 150 118"><use href="#gB"/></svg>
+ <div class="txt"><b>B · 비율 + 색 나눔</b><ul><li>A에 더해 다리 아래·목 앞 흰색</li><li>배 흰 부분 넓게, 엉덩이 둥글게</li><li>코끝 검게</li></ul>
+ <div class="cost">무게: 부품 4~5개 더(가벼움)</div>
+ <div class="far"><svg width="30" height="24" viewBox="0 0 150 118"><use href="#gB"/></svg><span>30m</span></div></div></div>
+
+<div class="card"><svg class="pic" viewBox="0 0 150 118"><use href="#gC"/></svg>
+ <div class="txt"><b>C · B + 새끼(추니엔고)</b><ul><li>B 모양에 무리마다 작은 새끼 1마리(0.6배)</li><li>새끼는 어미 옆에 붙어 다님</li><li>36마리 중 약 8마리가 새끼</li></ul>
+ <div class="cost">무게: B와 같음(마릿수 그대로)</div>
+ <div class="far"><svg width="30" height="24" viewBox="0 0 150 118"><use href="#gC"/></svg><span>30m</span></div></div></div>
+
+</body></html>
