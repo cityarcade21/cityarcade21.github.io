@@ -2256,6 +2256,7 @@ const bump=(z,c,r)=>{const d=(z-c)/r;return Math.abs(d)<1?(1+Math.cos(d*Math.PI)
 const BASE_T={belt:.95,hood:.22,ws0:.85,ws1:.05,roofH:1.39,roofEnd:-.7,rearEnd:-1.85,rearPow:1.45,tumble:.22,bp:-.38,cp:-1.4,doorEnd:-1.0,wheel:1,lift:0,wide:1,sport:true};
 const TYPES={
   coupe:BASE_T,
+  rrover:Object.assign({},BASE_T,{belt:1.16,hood:.05,ws0:1.08,ws1:.5,roofH:1.78,len:1.06,roofEnd:-1.86,rearEnd:-2.2,rearPow:1.5,tumble:.07,bp:-.15,cp:-1.2,dp:-1.74,doorEnd:-1.1,wheel:1.2,lift:.12,wide:1.07,noseW:.05,cap:[.12,.1,.18,.03,.16,.03],sport:false,rr:{hh:.07,hd:.045,hx:.46,hw:.36,bars:3,leds:4,tx:.86,tw:.045,tl:.34}}),   // 레인지로버 닮은 큰 SUV(2026-12-08 사용자 승인, 시안 3). rr: 앞등 키·내림·안쪽 끝·옆 길이, 그릴 살, 전조등 칸, 뒷등 자리·굵기·길이. 부품은 rrParts·rrWheel
   roadster:Object.assign({},BASE_T,{noRoof:true,tub:[-1.08,.44,.46]}),
   tbird:Object.assign({},BASE_T,{noRoof:true}),
   eldo:Object.assign({},BASE_T,{noRoof:true,whiteWall:true,wb:.06}),   // 주인공 차(eldoGeo): 흰 띠 타이어 + 크롬 휠 커버(axleWW)   // 주인공 차(tbirdGeo). 크기 수치는 바퀴·멀리 보이는 상자 차용
@@ -3021,15 +3022,15 @@ function carGeo(kind,type){
       const slant=(d,off,col,pu)=>{for(const sd of [1,-1]){const P=[];for(let q=0;q<=10;q++){const u=su[0]-pu+(su[1]-su[0]+2*pu)*q/10,zb=T.cp-.14*(1-q/10)-d,row=[];
         for(const z of [zb,(zb+T.cp)/2,T.cp+.02]){const a=SP(z,u,sd),n=SN(z,u,sd);row.push([a[0]+n[0]*off,a[1]+n[1]*off,a[2]+n[2]*off])}P.push(row)}B.grid(1,P,col)}};
       slant(.03,.006,C.trim,.11);slant(0,.012,C.glass,0)}
-    if(T.dp)win(T.dp,T.cp-.07,7.25,9.55);             // 짐칸 창
+    if(T.rr){patch(B,1,T.rearEnd+.03,T.ws0-.21,7.13,9.67,.005,C.black);win(T.dp,T.cp-.1,7.25,9.55);patch(B,1,T.rearEnd+.012,T.roofEnd-.02,9.67,12,.006,C.trim);patch(B,1,T.rearEnd+.03,T.roofEnd-.04,9.8,12,.012,C.glass)}else if(T.dp)win(T.dp,T.cp-.07,7.25,9.55);             // 짐칸 창
   }else buildCabin(B);
   if(T.bed)patch(B,1,T.tub[0]+.04,T.tub[1]-.04,7.15,12,.006,C.cabin); // 짐칸 바닥
   // 문 틈, 문손잡이, 사이드 스커트
   const seams=[T.ws0-(T.golfLine?.25:.13),T.bp-.02].concat(T.doorEnd<T.bp-.3?[T.doorEnd]:[]);
   for(const z of seams)patch(B,1,z,z+.014,3.1,6.95,.004,C.trim);
   patch(B,1,seams[seams.length-1],seams[0],3.08,3.2,.004,C.trim);
-  patch(B,1,T.bp+.23,T.bp+.41,6.0,6.3,.01,C.chrome);
-  if(seams.length>2)patch(B,1,T.doorEnd+.12,T.doorEnd+.3,6.0,6.3,.01,C.chrome);
+  patch(B,1,T.bp+.23,T.bp+.41,6.0,6.3,.01,T.rr?[.2,.21,.24]:C.chrome);
+  if(seams.length>2)patch(B,1,T.doorEnd+.12,T.doorEnd+.3,6.0,6.3,.01,T.rr?[.2,.21,.24]:C.chrome);
   if(T.golfLine)patch(B,1,-.93,.86,1.5,2.2,.008,C.black);else patch(B,1,-.86,.9,1.8,2.75,.008,C.black);
   if(T.sport){patch(B,1,-1.15,-.95,3.6,5.3,.01,C.black);   // 옆 흡기구
     patch(B,1,1.3,1.62,10.5,11.3,.008,C.black)}            // 보닛 통풍구
@@ -3055,13 +3056,13 @@ function carGeo(kind,type){
     yband(1,zr,z=>slo(z)-.012,()=>GT.top+.012,.005,C.trim);yband(2,zr,slo,()=>GT.top,.009,GT.dk);
     yband(2,zr.filter(z=>z<-GT.z0-.04),()=>GT.ly,()=>GT.ly+GT.lw,.012,C.tail);   // 가는 빛줄(뒷면에서 이어짐)
   }else{
-  patch(B,1,1.93,2.21,4.6,6.75,.006,C.trim);
+  if(T.rr)rrParts(B,T.rr,L);else{patch(B,1,1.93,2.21,4.6,6.75,.006,C.trim);
   patch(B,2,1.97,2.2,4.9,6.55,.012,C.head);
   patch(B,2,1.9,2.17,4.25,4.48,.012,C.drl);
   patch(B,2,1.6,1.9,4.3,4.5,.01,C.orange);
   patch(B,1,-2.22,-1.98,4.5,6.6,.006,C.trim);
   patch(B,2,-2.2,-2.02,4.8,6.35,.012,C.tail);
-  patch(B,2,-2.2,-2.02,4.15,4.45,.012,C.tailDim);
+  patch(B,2,-2.2,-2.02,4.15,4.45,.012,C.tailDim);}
   }
   if(T.golfLine){
     for(let z=T.ws0+.05;z<CL-.12;z+=.03){const a=(z-T.ws0+.015)/(CL-T.ws0);   // 보닛 V자 주름 두 줄: 앞유리 양끝에서 그릴 양끝으로 모인다
@@ -3073,7 +3074,7 @@ function carGeo(kind,type){
   B.geo(1,new THREE.BoxGeometry(T.golfLine?1.04:1.4,.16,.3),mat(0,.36+L,-2.08),C.black);   // 골프는 뒤 끝이 좁아 모서리로 삐져나오므로 좁게
   if(T.sport)for(const x of [-.2,0,.2])B.geo(1,new THREE.BoxGeometry(.03,.14,.3),mat(x,.34,-2.12),C.trim);
   if(T.golfLine)B.geo(1,new THREE.CylinderGeometry(.04,.04,.1,10).rotateX(Math.PI/2),mat(.5,.33+L,-2.14),C.trim);   // 골프: 범퍼 아래 숨은 작은 배기구
-  else for(const x of T.sport?[-.55,.55]:[.6])B.geo(1,new THREE.CylinderGeometry(.065,.065,.18,12).rotateX(Math.PI/2),mat(x,.4+L,-2.2),C.chrome);
+  else for(const x of T.rr?[]:T.sport?[-.55,.55]:[.6])B.geo(1,new THREE.CylinderGeometry(.065,.065,.18,12).rotateX(Math.PI/2),mat(x,.4+L,-2.2),C.chrome);
   const fs=secAt(CL-.01),rs=secAt(-CL+.01);
   if(!T.golfLine)B.geo(1,new THREE.BoxGeometry(.52,.12,.02),mat(0,(fs[0][1]+fs[6][1])/2-.02,CL+.01),C.plate);
   if(T.golfLine){const F=GF,gry=[.3,.3,.33],hin=[.17,.18,.22];   // 골프 얼굴: 둥근 앞면 위에 그린다. 가는 그릴과 어두운 앞등 한 줄, 넓은 범퍼, 아래 넓은 흡기구와 양 끝 안개등
@@ -3099,8 +3100,8 @@ function carGeo(kind,type){
   if(!T.golfLine)B.geo(1,new THREE.BoxGeometry(.52,.12,.02),mat(0,rs[0][1]+.1,-CL-.01),C.plate);
   // 뒤쪽 가로 등줄 + 검은 패널
   if(!T.golfLine){
-  B.geo(1,new THREE.BoxGeometry(1.36,.16,.03),mat(0,rs[6][1]-.1,-CL-.005),C.trim);
-  B.geo(2,new THREE.BoxGeometry(1.3,.05,.04),mat(0,rs[6][1]-.1,-CL-.012),C.tail);
+  if(!T.rr)B.geo(1,new THREE.BoxGeometry(1.36,.16,.03),mat(0,rs[6][1]-.1,-CL-.005),C.trim);
+  if(!T.rr)B.geo(2,new THREE.BoxGeometry(1.3,.05,.04),mat(0,rs[6][1]-.1,-CL-.012),C.tail);
   }else{const R=GR,dk=GT.dk,sm=[.24,.24,.26];   // 골프 뒷등: 둥근 뒷면 위에 그린다. 바깥은 모서리 등과 같은 높이로 이어지고, 안쪽은 아래가 비스듬히 올라가 뭉툭하게 끝난다
     const tb=x=>x>GT.kx?GT.bot:GT.bot+(GT.kx-x)/(GT.kx-GT.x0)*GT.inUp,tt=GT.top;
     for(const sd of [1,-1]){
@@ -3120,7 +3121,7 @@ function carGeo(kind,type){
   if(T.golfLine){   // 골프 뒤 세부: 보조 제동등, 와이퍼
     B.geo(2,new THREE.BoxGeometry(.32,.02,.03),mat(0,1.376,T.roofEnd-.175,-.16,0,0),C.tail);
     patch(B,1,-2.04,-1.82,11.55,11.68,.02,C.black,[1])}
-  if(!T.golfLine)B.geo(1,new THREE.BoxGeometry(.3,.06,.02),mat(0,rs[6][1]-.03,-CL-.01),C.chrome);
+  if(!T.golfLine&&!T.rr)B.geo(1,new THREE.BoxGeometry(.3,.06,.02),mat(0,rs[6][1]-.03,-CL-.01),C.chrome);
   for(const s of [1,-1]){const mz=T.noRoof?.5:A-.06,p=SP(mz+.03,7,s);
     if(T.golfLine){   // 골프 미러: 창 앞 모서리의 검은 삼각 받침 + 가는 팔 + 납작한 차체색 덮개, 뒤에 거울, 아래 방향지시등
       B.geo(1,new THREE.BoxGeometry(.03,.12,.2),mat(p[0]+s*.0,p[1]+.07,mz+.03,-.35,0,0),C.black);
@@ -3131,7 +3132,7 @@ function carGeo(kind,type){
       continue}
     B.geo(0,new THREE.SphereGeometry(.13,10,6).scale(1,.55,1.1),mat(p[0]+s*.15,p[1]+.1,mz),C.white);
     B.geo(1,new THREE.BoxGeometry(.06,.04,.12),mat(p[0]+s*.05,p[1]+.05,mz+.04),C.black)}
-  if(T.dp&&T.lift){ // SUV 지붕 레일
+  if(T.dp&&T.lift&&!T.rr){ // SUV 지붕 레일
     for(const s of [1,-1])B.geo(1,new THREE.BoxGeometry(.04,.04,1.7),mat(s*.56,T.roofH+.05,-.6),C.black)}
   if(kind==='player'){ // 트렁크 끝 작은 덕테일
     B.geo(1,new THREE.BoxGeometry(1.3,.025,.08),mat(0,secAt(-2.12)[12][1]+.02,-2.13,-.3),C.black);
@@ -3144,17 +3145,61 @@ function carGeo(kind,type){
   T=BASE_T;secCache.clear();
   return carGeoCache[key]=B.build();
 }
+
+// 레인지로버 닮은 큰 SUV 전용 부품: 가늘고 긴 앞등 + 사이 그릴, 세로로 가는 뒷등
+function rrParts(B,o,L){
+  const fs=secAt(CL-.01),rs=secAt(-CL+.01),wf=fs[4][0],yT=fs[6][1],yB=fs[0][1],wr=rs[4][0],yR=rs[6][1],yRB=rs[0][1];
+  const uy=(z,y)=>{let a=2,b=6.6;for(let k=0;k<14;k++){const m=(a+b)/2;if(SP(z,m,1)[1]<y)a=m;else b=m}return (a+b)/2};
+  const band=(mi,zs,lo,hi,off,col)=>{for(const s of [1,-1]){const P=[];for(const z of zs){const row=[];
+    for(let j=0;j<3;j++){const u=uy(z,lo+(hi-lo)*j/2),q=SP(z,u,s),n=SN(z,u,s);row.push([q[0]+n[0]*off,q[1]+n[1]*off,q[2]+n[2]*off])}P.push(row)}B.grid(mi,P,col)}};
+  const box=(mi,xa,xb,ya,yb,z,d,col)=>B.geo(mi,new THREE.BoxGeometry(Math.abs(xb-xa),Math.abs(yb-ya),d),mat((xa+xb)/2,(ya+yb)/2,z),col);
+  const dk=[.06,.065,.08],bar=[.3,.31,.34];
+  // 앞등: 앞면 위쪽 양옆의 가늘고 긴 등. 모서리를 돌아 옆으로 조금 이어진다
+  const h=o.hh,top=yT-o.hd,bot=top-h,x0=wf*o.hx,x1=wf*.99,zf=CL+.004;
+  const zs=[];for(let z=CL-o.hw;z<CL-.135;z+=.03)zs.push(z);for(let k=0;k<=8;k++)zs.push(CL-.13+.128*Math.sin(k/16*Math.PI));
+  for(const s of [1,-1]){
+    box(1,s*x0,s*x1,top+.012,bot-.012,zf,.02,dk);
+    box(2,s*(x0+.02),s*(x1-.01),top-.006,top-.022,zf+.006,.02,C.drl);                       // 위 가는 주간등
+    const n=o.leds||3,w0=x0+.03,w1=x1-.02,cw=(w1-w0)/n;
+    for(let k=0;k<n;k++)box(2,s*(w0+cw*k+.012),s*(w0+cw*(k+1)-.012),top-.034,bot+.008,zf+.006,.02,C.head)}   // 네모 전조등 칸
+  band(1,zs,bot-.012,top+.012,.006,dk);band(2,zs,top-.022,top-.006,.012,C.drl);
+  band(2,zs.filter(z=>z<CL-.1),bot+.008,top-.034,.012,C.orange);                              // 옆 방향지시등
+  // 그릴: 두 앞등 사이 검은 띠와 가는 가로 살
+  box(1,-x0+.03,x0-.03,top+.012,bot-.012,zf,.02,dk);
+  for(let k=1;k<=o.bars;k++){const y=bot+(h)*k/(o.bars+1);box(1,-x0+.06,x0-.06,y+.006,y-.006,zf+.006,.02,bar)}
+  // 아래 넓은 흡기구(범퍼 턱 위)
+  box(1,-wf*.62,wf*.62,yB+.07,yB-.02,CL-.03,.1,dk);
+  // 뒷등: 뒷면 양옆의 세로로 가는 등 + 위를 잇는 검은 가로 띠
+  const zr=-CL-.004,tx=wr*o.tx,tt=yR-.05,tb=Math.max(yRB+.04,tt-o.tl);
+  for(const s of [1,-1]){box(1,s*(tx-o.tw/2-.012),s*(tx+o.tw/2+.012),tt+.012,tb-.012,zr,.02,dk);
+    box(2,s*(tx-o.tw/2),s*(tx+o.tw/2),tt,tb+.07,zr-.006,.02,C.tail);
+    box(2,s*(tx-o.tw/2),s*(tx+o.tw/2),tb+.06,tb,zr-.006,.02,[.92,.92,.9])}                    // 아래 끝 후진등
+  box(1,-tx,tx,tt+.012,tt-.07,zr,.02,dk);
+  box(2,-.16,.16,tt-.02,tt-.038,zr-.006,.02,C.tailDim);                                       // 가운데 보조 제동등
+}
+function rrWheel(W){   // 큰 휠(림이 타이어 가까이까지), 비스듬히 누운 가는 살 14개
+  const sil=[.8,.82,.85];
+  W.geo(0,new THREE.CylinderGeometry(.285,.285,.02,24).rotateZ(Math.PI/2),mat(.1,0,0),C.trim);
+  W.geo(0,new THREE.TorusGeometry(.287,.02,4,24).rotateY(Math.PI/2),mat(.148,0,0),sil);
+  const sp=(a,tw,w,col,r=.155,len=.26)=>W.geo(0,new THREE.BoxGeometry(.03,len,w),mat(.142,Math.cos(a)*r,Math.sin(a)*r,a+tw,0,0),col);
+  for(let k=0;k<14;k++)sp(k*Math.PI*2/14,.42,.026,sil,.16,.24);                      // 비스듬히 누운 가는 살 14개(터빈)
+  W.geo(0,new THREE.CylinderGeometry(.06,.06,.05,12).rotateZ(Math.PI/2),mat(.152,0,0),sil);
+  W.geo(0,new THREE.BoxGeometry(.07,.2,.13),mat(.07,.15,.1,.6,0,0),[.22,.22,.24]);
+}
 // 바퀴 두 개가 붙은 축 (회전용)
-function makeAxle(golf,ww){
+function makeAxle(golf,ww,rr){
   const B=Builder(1),W=Builder(1);
   const prof=[[.25,-.15],[.35,-.155],[.395,-.125],[.41,-.05],[.41,.05],[.395,.125],[.35,.155],[.25,.15]].map(p=>new THREE.Vector2(p[0],p[1]));
-  W.geo(0,new THREE.LatheGeometry(prof,16).rotateZ(-Math.PI/2),new THREE.Matrix4(),C.tire);
+  if(rr){prof[0].x=prof[7].x=.28;prof[1].x=prof[6].x=.36}
+  W.geo(0,new THREE.LatheGeometry(prof,rr?24:16).rotateZ(-Math.PI/2),new THREE.Matrix4(),C.tire);
   if(ww){   // 흰 띠 타이어 + 크롬 휠 커버(주인공 대형 컨버터블)
     W.geo(0,new THREE.TorusGeometry(.32,.035,4,24).rotateY(Math.PI/2),mat(.152,0,0),[.95,.94,.9]);
     W.geo(0,new THREE.CylinderGeometry(.25,.25,.03,24).rotateZ(Math.PI/2),mat(.13,0,0),C.chrome);
     W.geo(0,new THREE.CylinderGeometry(.08,.1,.06,16).rotateZ(Math.PI/2),mat(.16,0,0),C.chrome);
     for(let k=0;k<12;k++){const a=k*Math.PI*2/12;W.geo(0,new THREE.BoxGeometry(.012,.1,.025),mat(.148,Math.cos(a)*.13,Math.sin(a)*.13,a,0,0),C.rim)}
     const wheel=W.build();B.geo(0,wheel,mat(.84,0,0),C.white);B.geo(0,wheel,mat(-.84,0,0,0,Math.PI,0),C.white);
+    const g=B.build(),src=wheel.attributes.color.array,dst=g.attributes.color.array;dst.set(src,0);dst.set(src,src.length);return g}
+  if(rr){rrWheel(W);const wheel=W.build();B.geo(0,wheel,mat(.84,0,0),C.white);B.geo(0,wheel,mat(-.84,0,0,0,Math.PI,0),C.white);
     const g=B.build(),src=wheel.attributes.color.array,dst=g.attributes.color.array;dst.set(src,0);dst.set(src,src.length);return g}
   W.geo(0,new THREE.CylinderGeometry(.255,.255,.02,20).rotateZ(Math.PI/2),mat(.1,0,0),C.trim);
   W.geo(0,new THREE.TorusGeometry(.262,.022,4,16).rotateY(Math.PI/2),mat(.145,0,0),C.rim);
@@ -3169,6 +3214,7 @@ function makeAxle(golf,ww){
   // geo()는 색을 덮어쓰므로 원래 정점 색을 다시 복사
   const g=B.build(),src=wheel.attributes.color.array,dst=g.attributes.color.array;dst.set(src,0);dst.set(src,src.length);return g;
 }
+const axleRR=makeAxle(false,false,true);
 const axleGeo=makeAxle(),axleGolf=makeAxle(true),axleWW=makeAxle(false,true);
 const M={
   detail:new THREE.MeshPhongMaterial({vertexColors:true,specular:0x9aa0c0,shininess:80}),
@@ -3197,7 +3243,7 @@ function makeCar(color,kind,type){
   const sh=add(G.shadow,M.shadow,0,.04,0,g); sh.renderOrder=1;
   add(carGeo(kind,type),[paint(kind==='police'?0xeef0f5:color),M.detail,M.lights,M.glass,M.matte],0,0,0);
   const parts={inner};
-  const ax=TT.golfLine?axleGolf:TT.whiteWall?axleWW:axleGeo;parts.wf=add(ax,M.detail,0,.41*TT.wheel,ZF+(TT.axz||0)+(TT.wb||0));parts.wr=add(ax,M.detail,0,.41*TT.wheel,ZR+(TT.axz||0)-(TT.wb||0));
+  const ax=TT.rr?axleRR:TT.golfLine?axleGolf:TT.whiteWall?axleWW:axleGeo;parts.wf=add(ax,M.detail,0,.41*TT.wheel,ZF+(TT.axz||0)+(TT.wb||0));parts.wr=add(ax,M.detail,0,.41*TT.wheel,ZR+(TT.axz||0)-(TT.wb||0));
   for(const a of [parts.wf,parts.wr])a.scale.set(TT.golfLine?.89:1,TT.wheel,TT.wheel/(TT.len||1));
   if(TT.len)inner.scale.z=TT.len;
   const beam=add(G.beam,M.beam,0,.06,2.2+8.5,g);beam.renderOrder=2;
@@ -3383,7 +3429,7 @@ function placeTraffic(t,first){
     const d=Math.hypot(t.lx-player.x,t.lz-player.z);if(first?d>40&&d<330:d>150&&d<330)break}
   t.x=t.lx;t.z=t.lz;t.h=t.lh;t.vx=t.vz=0;t.v=t.cruise*.6;
 }
-const TRAFFIC_TYPES=['sedan','hatch','suv','suv','pickup','coupe','cyber','golf'];   // cyber: 사이버트럭 닮은 차(2026-12-03 사용자 요청)
+const TRAFFIC_TYPES=['sedan','hatch','suv','suv','pickup','coupe','cyber','golf','rrover'];   // cyber: 사이버트럭 닮은 차(2026-12-03 사용자 요청)
 const TAPI={THREE,scene,makeCar,body,placeTraffic,traffic,rf};   // CX.spawnTraffic(TAPI)에 넘기는 도구. 만든 차는 body(g,parts)로 만들고 half·k·cruise·v·stop을 채운다
 function spawnTraffic(){
   if(BUS&&traffic.filter(o=>o.bus).length<(BUS.n||3)&&Math.random()<.2){   // 2층버스: 도시마다 3대까지
@@ -3391,7 +3437,7 @@ function spawnTraffic(){
   if(CX.spawnTraffic&&CX.spawnTraffic(TAPI))return;   // 도시 전용 교통 차량(방콕 툭툭·두 색 택시·오토바이 무리). true면 기본 차를 만들지 않는다. docs/engine.md 도시 훅
   const big=Math.random()<.1,taxi=!big&&Math.random()<.42;let type=big?'suburban':taxi?'sedan':pick(TRAFFIC_TYPES,Math.random);   // big: 10대 중 1대쯤 큰 검정 SUV
   if(type==='cyber'&&(Math.random()<.6||traffic.some(o=>o.cyber)))type='suv';   // 사이버트럭은 드물게, 한 번에 한 대만(2026-12-04 사용자 요청)
-  const c=type==='cyber'?makeBig('cyber',buildCyber):makeCar(taxi?0xf6c21c:type==='golf'?0xf4f1ea:big?0x15161b:pick(TRAFFIC_COLORS,Math.random),'traffic',type);
+  const c=type==='cyber'?makeBig('cyber',buildCyber):makeCar(taxi?0xf6c21c:type==='golf'?0xf4f1ea:type==='rrover'?0x0f1a33:big?0x15161b:pick(TRAFFIC_COLORS,Math.random),'traffic',type);
   if(taxi){const sg=new THREE.Mesh(new THREE.BoxGeometry(.5,.16,.22),new THREE.MeshBasicMaterial({color:0xfff2b0}));sg.position.set(0,1.6,-.2);c.parts.inner.add(sg)}
   const t=body(c.g,c.parts);t.k=Math.floor(Math.random()*6);const pr=Math.random();t.cruise=pr<.08?rf(17,21):pr<.3?rf(6,8.5):rf(9,13);t.fast=pr<.08;t.v=t.cruise;t.stop=0;   // 운전 성격은 처음에 정하고 끝까지(2026-12-04 사용자 요청): 22% 느긋, 70% 보통, 8% 처음부터 끝까지 빠름if(type==='cyber'){t.half=1.6;t.cyber=1}if(big)t.half=1.45;
   placeTraffic(t,true);traffic.push(t);

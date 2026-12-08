@@ -1,5 +1,5 @@
 // 레인지로버 닮은 큰 SUV 시안용 패치(게임 파일은 그대로). index.html 글자를 [찾을 글, 바꿀 글] 쌍으로 바꿔 그린다.
-// 승인되면 이 쌍들을 index.html에 그대로 옮긴다. 쓰는 곳: rr_shot.js
+// 2026-12-08 승인되어 index.html에 옮겼다(TYPES.rrover). 지금 index.html에는 이미 들어 있어 rr_shot.js를 다시 돌리면 '바꿀 곳이 0군데'가 나온다(옛 커밋에서만 쓸 수 있는 기록).
 const RR_FN=String.raw`
 // 레인지로버 닮은 큰 SUV 전용 부품: 가늘고 긴 앞등 + 사이 그릴, 세로로 가는 뒷등
 function rrParts(B,o,L){
@@ -31,17 +31,14 @@ function rrParts(B,o,L){
     box(2,s*(tx-o.tw/2),s*(tx+o.tw/2),tb+.06,tb,zr-.006,.02,[.92,.92,.9])}                    // 아래 끝 후진등
   box(1,-tx,tx,tt+.012,tt-.07,zr,.02,dk);
   box(2,-.16,.16,tt-.02,tt-.038,zr-.006,.02,C.tailDim);                                       // 가운데 보조 제동등
-  if(o.roof)patch(B,1,T.rearEnd+.02,T.ws1+.05,9.72,12,.005,C.black);                          // 검은 지붕(두 색)
 }
-function rrWheel(W,v){   // 큰 휠(림이 타이어 가까이까지), 살 많은 모양 3가지
-  const sil=[.8,.82,.85],dg=[.2,.21,.24];
+function rrWheel(W){   // 큰 휠(림이 타이어 가까이까지), 비스듬히 누운 가는 살 14개
+  const sil=[.8,.82,.85];
   W.geo(0,new THREE.CylinderGeometry(.285,.285,.02,24).rotateZ(Math.PI/2),mat(.1,0,0),C.trim);
   W.geo(0,new THREE.TorusGeometry(.287,.02,4,24).rotateY(Math.PI/2),mat(.148,0,0),sil);
   const sp=(a,tw,w,col,r=.155,len=.26)=>W.geo(0,new THREE.BoxGeometry(.03,len,w),mat(.142,Math.cos(a)*r,Math.sin(a)*r,a+tw,0,0),col);
-  if(v===1)for(let k=0;k<10;k++)sp((k+(k%2?.2:-.2))*Math.PI*2/10,0,.032,sil);               // 은색 가는 살 10개(5쌍)
-  if(v===2){for(let k=0;k<5;k++){const a=k*Math.PI*2/5;sp(a,0,.1,dg);sp(a-.13,.0,.022,sil);sp(a+.13,0,.022,sil)}}   // 어두운 굵은 살 5개에 은색 가장자리
-  if(v===3)for(let k=0;k<14;k++)sp(k*Math.PI*2/14,.42,.026,sil,.16,.24);                      // 비스듬히 누운 가는 살 14개(터빈)
-  W.geo(0,new THREE.CylinderGeometry(.06,.06,.05,12).rotateZ(Math.PI/2),mat(.152,0,0),v===2?dg:sil);
+  for(let k=0;k<14;k++)sp(k*Math.PI*2/14,.42,.026,sil,.16,.24);                      // 비스듬히 누운 가는 살 14개(터빈)
+  W.geo(0,new THREE.CylinderGeometry(.06,.06,.05,12).rotateZ(Math.PI/2),mat(.152,0,0),sil);
   W.geo(0,new THREE.BoxGeometry(.07,.2,.13),mat(.07,.15,.1,.6,0,0),[.22,.22,.24]);
 }
 `;
@@ -59,7 +56,7 @@ module.exports=[
  ['patch(B,1,T.doorEnd+.12,T.doorEnd+.3,6.0,6.3,.01,C.chrome);','patch(B,1,T.doorEnd+.12,T.doorEnd+.3,6.0,6.3,.01,T.rr?[.2,.21,.24]:C.chrome);'],
  ['function makeAxle(golf,ww){','function makeAxle(golf,ww,rr){'],
  ['  W.geo(0,new THREE.LatheGeometry(prof,16)','  if(rr){prof[0].x=prof[7].x=.28;prof[1].x=prof[6].x=.36}\n  W.geo(0,new THREE.LatheGeometry(prof,rr?24:16)'],
- ['  W.geo(0,new THREE.CylinderGeometry(.255,.255,.02,20)','  if(rr){rrWheel(W,rr);const wheel=W.build();B.geo(0,wheel,mat(.84,0,0),C.white);B.geo(0,wheel,mat(-.84,0,0,0,Math.PI,0),C.white);\n    const g=B.build(),src=wheel.attributes.color.array,dst=g.attributes.color.array;dst.set(src,0);dst.set(src,src.length);return g}\n  W.geo(0,new THREE.CylinderGeometry(.255,.255,.02,20)'],
- ['const axleGeo=makeAxle(),','const axleRR={1:makeAxle(false,false,1),2:makeAxle(false,false,2),3:makeAxle(false,false,3)};\nconst axleGeo=makeAxle(),'],
- ['const ax=TT.golfLine?axleGolf:','const ax=TT.rr?axleRR[TT.rr.wheel]:TT.golfLine?axleGolf:'],
+ ['  W.geo(0,new THREE.CylinderGeometry(.255,.255,.02,20)','  if(rr){rrWheel(W);const wheel=W.build();B.geo(0,wheel,mat(.84,0,0),C.white);B.geo(0,wheel,mat(-.84,0,0,0,Math.PI,0),C.white);\n    const g=B.build(),src=wheel.attributes.color.array,dst=g.attributes.color.array;dst.set(src,0);dst.set(src,src.length);return g}\n  W.geo(0,new THREE.CylinderGeometry(.255,.255,.02,20)'],
+ ['const axleGeo=makeAxle(),','const axleRR=makeAxle(false,false,true);\nconst axleGeo=makeAxle(),'],
+ ['const ax=TT.golfLine?axleGolf:','const ax=TT.rr?axleRR:TT.golfLine?axleGolf:'],
 ];
