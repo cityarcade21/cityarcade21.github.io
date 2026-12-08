@@ -353,4 +353,32 @@ const GN_B=[];let GN_SCR=[],GN_T=0,GN_K=0;
     X.scene.add(new THREE.Mesh(merge(THREE,FR),new THREE.MeshLambertMaterial({color:0xc9ced8,emissive:0x202228})))}
   window.__gnCanopy=GL.length}}
 {const tk=CX.tick;CX.tick=(dt,T)=>{tk(dt,T);if(GN_SCR.length&&(GN_T+=dt)>4){GN_T=0;GN_K++;CX._gnCells()}}}
+// ---------- 먼 탑 3개 (2026-12-08 사용자 승인 시안 docs/mockups/seoul_far_towers.html 3번: 실제 색 + 빨간 항공 불·꼭대기 빛) ----------
+// 롯데월드타워(동 7km)·N서울타워(남산 위, 북 7km)·63빌딩(서 9km). 안개(330m)·카메라(1600m) 밖이라 진짜 자리에 못 둔다 →
+// 하늘 다음 첫째로 그리고(깊이 안 씀) 건물·땅이 그 위를 덮는다. 매 프레임 카메라에서 진짜 방향으로 FD(1000m, 하늘 공 1100m 안)에 두고 FD/진짜 거리만큼 줄이되 1.5배(진짜 크기면 손톱만 해서). 판은 늘 카메라를 본다
+{const ini=CX.init,FD=1000;let FT=null;
+CX.init=X=>{ini(X);const THREE=X.THREE;
+  const B=c=>new THREE.MeshBasicMaterial({color:c,fog:false,depthTest:false,depthWrite:false}),M={gold:B(0xd9b45a),goldT:B(0xf0d488),silver:B(0xb8c4d8),silverT:B(0xe6ecf6),slit:B(0x2a1d52),hill:B(0x1c1636),shaft:B(0xd8dce6),deck:B(0x6a5aa0),band:B(0xffe08a),red:B(0xff3344),top:B(0xfff6d8)};
+  const shp=(pts,mat,z)=>{const sh=new THREE.Shape();sh.moveTo(pts[0][0],pts[0][1]);for(const q of pts.slice(1))sh.lineTo(q[0],q[1]);const m=new THREE.Mesh(new THREE.ShapeGeometry(sh,8),mat);m.position.z=z||0;return m};
+  const box=(w,h,y,mat,z)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat);m.position.set(0,y+h/2,z||0);return m};
+  const dot=(r,y,mat,z)=>{const m=new THREE.Mesh(new THREE.CircleGeometry(r,12),mat);m.position.set(0,y,z||0);return m};
+  const T=[];const add=(lon,lat,base,parts,lights)=>{const g=new THREE.Group();for(const p of parts)g.add(p);g.scale.setScalar(1);let n=0;g.frustumCulled=false;for(const o of g.children){o.frustumCulled=false;o.renderOrder=-.9+(n++)*.001}   // 하늘 바로 다음, 다른 모든 것보다 먼저 그려 가까운 건물·땅이 덮는다
+   X.scene.add(g);T.push({g,x:(lon-127.0276)*88316,z:-(lat-37.49795)*110574,base,lights})};
+  // 롯데월드타워 555m: 가운데 세로 틈으로 나뉜 은빛 두 쪽, 꼭대기로 갈수록 좁고 뾰족
+  const lr=[box(4,540,0,M.slit,-.2),dot(5,566,M.red,1),box(10,14,538,M.top,.5)];
+  for(const s of [-1,1]){lr.push(shp([[s*2,0],[s*34,0],[s*13,505],[s*2,555]],M.silver));lr.push(shp([[s*2,420],[s*17,420],[s*13,505],[s*2,555]],M.silverT,.2))}
+  add(127.1025,37.5126,0,lr,[lr[1],lr[2]]);
+  // N서울타워: 어두운 남산(262m) 위 흰 탑 236m, 전망대 띠 불빛, 빨간 꼭대기 불
+  const ns=[];{const P=[[-900,-5]];for(let i=0;i<=24;i++){const t=i/24,x=-900+1800*t;P.push([x,262*Math.pow(Math.sin(Math.PI*t),1.6)])}P.push([900,-5]);ns.push(shp(P,M.hill))}
+  ns.push(box(10,236,262,M.shaft,.3),box(36,22,262+130,M.deck,.6),box(36,6,262+142,M.band,.9),box(3,40,262+236,M.shaft,.3),dot(5,262+278,M.red,1.2));
+  add(126.9882,37.5512,0,ns,[ns[3],ns[5]]);
+  // 63빌딩 249m: 금빛 유리, 위로 살짝 좁아지는 판
+  const sx=[shp([[-34,0],[34,0],[26,249],[-24,240]],M.gold),shp([[-30,180],[29,180],[26,249],[-24,240]],M.goldT,.2),dot(4,258,M.red,.6)];
+  add(126.9402,37.5198,0,sx,[sx[2]]);
+  FT={T,X,M,cam:X.camera,fc:new THREE.Color(),c:new THREE.Color(),base:{gold:0xd9b45a,goldT:0xf0d488,silver:0xb8c4d8,silverT:0xe6ecf6,hill:0x1c1636,shaft:0xd8dce6,deck:0x6a5aa0},k:0};window.__farT=T}
+const tk=CX.tick;CX.tick=(dt,T0)=>{tk(dt,T0);if(!FT)return;const cam=FT.cam,cp=cam.position;
+  for(const t of FT.T){const dx=t.x-cp.x,dz=t.z-cp.z,d=Math.hypot(dx,dz)||1,s=FD/d;t.g.position.set(cp.x+dx*s,cp.y+(t.base-cp.y)*s,cp.z+dz*s);t.g.scale.setScalar(s*1.5);t.g.rotation.y=Math.atan2(-dx,-dz);t.g.visible=d>1500}
+  const night=FT.X.ENV&&FT.X.ENV.night,on=night&&(performance.now()%2000)<1200;for(const t of FT.T)for(const l of t.lights)l.visible=night?(l.material===FT.M.red?on:true):l.material===FT.M.red;
+  if((FT.k-=dt)>0)return;FT.k=1;const fog=FT.X.scene.fog;if(!fog)return;FT.fc.copy(fog.color);const L=FT.X.ENV.last,br=Math.max(.35,Math.min(1,(L?L.hi:1)/1.3));   // 1초마다: 하늘 밝기만큼 어둡게, 안개 색으로 조금 흐리게
+  for(const k in FT.base)FT.M[k].color.copy(FT.c.setHex(FT.base[k]).multiplyScalar(k==='hill'?1:br).lerp(FT.fc,night?.25:.4))}}
 return CX})();
