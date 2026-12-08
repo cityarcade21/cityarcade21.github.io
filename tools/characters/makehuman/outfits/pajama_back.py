@@ -30,8 +30,29 @@ for y,a,b2,c in zip(ys,bb,pb,f):
 fy=np.interp(P[:,1],ys,f);zcv=np.interp(P[:,1],ys,zc)
 wx=np.clip((3.0-abs(P[:,0]))/0.8,0,1);fy=1-(1-fy)*wx   # 소매(옆)는 그대로
 bk=P[:,2]<zcv;P[bk,2]=zcv[bk]+(P[bk,2]-zcv[bk])*fy[bk]
+I=np.array(m['idx']).reshape(-1,3)
+# 등판 가로 줄(물결) 펴기: 등 쪽 몸통만 Taubin 다듬기(줄어들지 않게 λ/μ 번갈아)
+IT=int(os.environ.get('SMOOTH','0'))
+if IT:
+  # 같은 자리 점(솔기·UV 경계)은 하나로 묶어 함께 움직인다(안 묶으면 등 가운데가 갈라짐)
+  _,G=np.unique(np.round(P,4),axis=0,return_inverse=True);G=G.ravel();ng=G.max()+1
+  Q=np.zeros((ng,3));np.add.at(Q,G,P);Q/=np.bincount(G,minlength=ng)[:,None]
+  WV=np.zeros(ng);np.maximum.at(WV,G,0)
+  I0=I;I=G[I0]
+  e=np.vstack([I[:,[0,1]],I[:,[1,2]],I[:,[2,0]]]);e=e[e[:,0]!=e[:,1]];e=np.sort(e,1);e=np.unique(e,axis=0);e=np.vstack([e,e[:,::-1]])
+  deg=np.bincount(e[:,0],minlength=ng)+1e-9
+  def Aat(X):
+    R=np.zeros_like(X);np.add.at(R,e[:,0],X[e[:,1]]);return R
+  zcv=np.interp(P[:,1],ys,zc)
+  wy=np.clip(np.minimum((P[:,1]-1.5)/0.4,(5.9-P[:,1])/0.4),0,1)
+  wv=wy*np.clip((2.9-abs(P[:,0]))/0.6,0,1)*np.clip((zcv+0.1-P[:,2])/0.3,0,1)
+  np.maximum.at(WV,G,wv)
+  for k in range(IT):
+    for lam in (0.5,-0.53):
+      L=Aat(Q)/deg[:,None]-Q;Q=Q+lam*L*WV[:,None]
+  P=Q[G];I=I0
 # 법선 다시 계산
-I=np.array(m['idx']).reshape(-1,3);N=np.zeros_like(P)
+N=np.zeros_like(P)
 fn=np.cross(P[I[:,1]]-P[I[:,0]],P[I[:,2]]-P[I[:,0]])
 for k in range(3):np.add.at(N,I[:,k],fn)
 On=np.array(m['n'],float).reshape(-1,3);N/=np.linalg.norm(N,axis=1,keepdims=True)+1e-12
