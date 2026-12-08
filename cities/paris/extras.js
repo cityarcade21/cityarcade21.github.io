@@ -599,4 +599,132 @@ function shakespeareSM(X,w){const THREE=X.THREE,M=smMats(X),G=smGroup(X,w),W=Mat
   if(near(c,SM_F.p,25)){const w=smWall(b,SM_F.p,SM_F.w);if(w)fountainSM(X,w)}
   if(near(c,SM_S.p,25)){const w=smWall(b,SM_S.p,SM_S.w);if(w)shakespeareSM(X,w)}
   return b0(b,X)}}
+// ---------- 뤽상부르 공원(2026-12-08 사용자 선택, 시안 paris_luxembourg ④): 자갈 바닥·잔디 화단·꽃 테두리, 큰 연못 돌 테두리·분수·장난감 돛단배,
+//   궁전 가운데 돔(시계·기둥)·양끝 높은 지붕·바지라르 길 입구 돔, 마로니에 숲, 초록 철제 의자, 테라스 난간·왕비 석상, 쌍등 가로등(밤에 빛남) ----------
+// 좌표는 게임 m(map.js 0.1m ÷ 10). 경계는 둘레 길 가운데 선(바지라르·메디치·생미셸·오귀스트 콩트·아사스·기느메르)을 안으로 10m 줄인 것
+const LUX={edge:[[883,1700],[968,1670],[1051,1646],[1132,1628],[1232,1626],[1313,1639],[1358,1648],[1364,1680],[1387,1723],[1435,1806],[1452,1856],[1446,1958],[1369,2177],[1354,2220],[1260,2186],[1171,2178],[907,2169],[866,2106],[870,2033],[876,1877]],
+  AX:1224,BC:[1223,1888],PAR:[1126,1792,1322,1998],
+  lawns:[[1140,1846,1182,1986],[1266,1846,1308,1986],[1150,1800,1204,1838],[1244,1800,1298,1838],[1206,2012,1242,2160],[896,1765,982,1900],[896,1960,982,2095]]};
+const luxIn=(P,x,z)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
+function luxInset(P,d){let A=0;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];A+=a[0]*b[1]-b[0]*a[1]}const s=A>0?1:-1,n=P.length,L=[];
+  for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),nx=-dz/l*s,nz=dx/l*s;L.push([a[0]+nx*d,a[1]+nz*d,dx,dz])}   // 안쪽으로 민 변(점+방향)
+  const out=[];for(let i=0;i<n;i++){const p=L[(i+n-1)%n],q=L[i],den=p[2]*q[3]-p[3]*q[2];if(Math.abs(den)<1e-6){out.push([q[0],q[1]]);continue}
+    const t=((q[0]-p[0])*q[3]-(q[1]-p[1])*q[2])/den;out.push([p[0]+p[2]*t,p[1]+p[3]*t])}return out}
+function luxMerge(THREE,parts){let n=0;const G=parts.map(([g,x,y,z,ry])=>{g=g.index?g.toNonIndexed():g;if(ry)g.rotateY(ry);g.translate(x||0,y||0,z||0);n+=g.attributes.position.count;return g});
+  const P=new Float32Array(n*3),N=new Float32Array(n*3);let o=0;for(const g of G){P.set(g.attributes.position.array,o*3);N.set(g.attributes.normal.array,o*3);o+=g.attributes.position.count}
+  const r=new THREE.BufferGeometry();r.setAttribute('position',new THREE.BufferAttribute(P,3));r.setAttribute('normal',new THREE.BufferAttribute(N,3));return r}
+let LUXS=null;
+function luxBuild(X){const THREE=X.THREE,G=new THREE.Group(),L=(c,o)=>new THREE.MeshLambertMaterial(Object.assign({color:c},o||{}));
+  const add=(g,m,x,y,z,ry)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);if(ry)o.rotation.y=ry;G.add(o);return o};
+  let seed=77;const R=()=>((seed=(seed*16807)%2147483647)/2147483647);
+  const rd=(x,z)=>{try{return X.roadD(x,z)}catch(e){return -99}},bld=(x,z,m)=>{try{return X.inBuilding(x,z,m)}catch(e){return false}},wat=(x,z)=>{try{return X.inWater&&X.inWater(x,z)}catch(e){return false}};
+  const IN=luxInset(LUX.edge,10),inPark=(x,z)=>luxIn(IN,x,z);
+  const inR=(r,x,z,m)=>{m=m||0;return x>r[0]-m&&x<r[2]+m&&z>r[1]-m&&z<r[3]+m};
+  const tex=(w,h,f,rep)=>{const [c,x]=X.cnv(w,h);f(x,w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=X.aniso;return t};
+  // 1) 바닥: 모래색 자갈(공원 전체) + 줄무늬 잔디 화단
+  const grav=tex(128,128,(x,w,h)=>{x.fillStyle='#f2e2b8';x.fillRect(0,0,w,h);for(let i=0;i<900;i++){x.fillStyle=R()<.5?'rgba(120,96,60,.18)':'rgba(255,248,225,.25)';x.fillRect(R()*w,R()*h,2,2)}});
+  const lawnT=tex(128,128,(x,w,h)=>{for(let i=0;i<4;i++){x.fillStyle=i%2?'#6cc060':'#7ad06c';x.fillRect(i*32,0,32,h)}for(let i=0;i<700;i++){x.fillStyle=R()<.5?'rgba(20,60,20,.15)':'rgba(200,240,160,.12)';x.fillRect(R()*w,R()*h,1,3)}});
+  const flatGeo=(tris,y,s)=>{const P=[],U=[],Nn=[];for(const t of tris)for(const p of t){P.push(p[0],y,p[1]);U.push(p[0]/s,p[1]/s);Nn.push(0,1,0)}const g=new THREE.BufferGeometry();
+    g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setAttribute('normal',new THREE.Float32BufferAttribute(Nn,3));return g};
+  const gm=(map,f)=>L(0xffffff,{map,emissive:0x2a2418,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:f,polygonOffsetUnits:f});
+  {const H=[];for(const w of (X.MT.water||[])){const f=Array.isArray(w[0])?w[0]:w,r=[];for(let i=0;i<f.length;i+=2)r.push([f[i]/10,f[i+1]/10]);if(r.length>2&&Math.hypot(r[0][0]-r[r.length-1][0],r[0][1]-r[r.length-1][1])<.5)r.pop();if(r.length>2&&r.every(q=>inPark(q[0],q[1])))H.push(r)}   // 연못·분수 물은 구멍으로 남긴다
+    const V=q=>new THREE.Vector2(q[0],q[1]),all=IN.concat(...H);let tri=[];try{tri=THREE.ShapeUtils.triangulateShape(IN.map(V),H.map(h=>h.map(V)))}catch(e){}
+    add(flatGeo(tri.map(t=>t.map(i=>all[i])),.012,7),gm(grav,-1),0,0,0);
+    const lt=[];for(const r of LUX.lawns){const a=[r[0],r[1]],b=[r[2],r[1]],c=[r[2],r[3]],d=[r[0],r[3]];lt.push([a,b,c],[a,c,d])}
+    add(flatGeo(lt,.03,9),gm(lawnT,-1.2),0,0,0)}
+  // 2) 큰 연못: 돌 테두리 + 가운데 분수 물줄기
+  const stone=L(0xe8dcc0),jetM=L(0xeaf6ff,{transparent:true,opacity:.75,emissive:0x9ac8f0,depthWrite:false}),sprayM=new THREE.MeshBasicMaterial({color:0xd8ecff,transparent:true,opacity:.28,side:THREE.DoubleSide,depthWrite:false});
+  let bc=LUX.BC,ring=null;
+  for(const w of (X.MT.water||[])){const f=Array.isArray(w[0])?w[0]:w;let sx=0,sz=0;for(let i=0;i<f.length;i+=2){sx+=f[i];sz+=f[i+1]}const cx=sx/(f.length/2)/10,cz=sz/(f.length/2)/10;
+    if(Math.hypot(cx-LUX.BC[0],cz-LUX.BC[1])<20){bc=[cx,cz];ring=[];for(let i=0;i<f.length;i+=2)ring.push([f[i]/10,f[i+1]/10])}}
+  if(ring){if(ring.length>2&&Math.hypot(ring[0][0]-ring[ring.length-1][0],ring[0][1]-ring[ring.length-1][1])<.5)ring.pop();
+    for(let i=0;i<ring.length;i++){const a=ring[i],b=ring[(i+1)%ring.length],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2,ox=mx-bc[0],oz=mz-bc[1],ol=Math.hypot(ox,oz)||1;
+      add(new THREE.BoxGeometry(l+1.3,.7,1.3),stone,mx+ox/ol*.55,.35,mz+oz/ol*.55,-Math.atan2(dz,dx))}}
+  add(new THREE.CylinderGeometry(1.6,2,.8,16),stone,bc[0],.4,bc[1]);add(new THREE.CylinderGeometry(.7,.9,1.2,12),stone,bc[0],1.2,bc[1]);
+  add(new THREE.CylinderGeometry(.12,.45,9,10,1,true),jetM,bc[0],6.2,bc[1]);add(new THREE.CylinderGeometry(.6,3.6,6,20,1,true),sprayM,bc[0],4,bc[1]);
+  CX.tiledMats.push(jetM);
+  // 3) 궁전: 가운데 돔 파빌리온(시계·기둥·박공), 양끝 파빌리온 높은 지붕, 북쪽 입구 돔. 엔진 건물 위에 덧붙인다
+  {const pal=palMats?palMats[0]:stone,zinc=zincMat||L(0x323a48),gold=L(0xd8b048,{emissive:0x302408});
+    const pbox=(x0,x1,z0,z1,h)=>{const w=x1-x0,d=z1-z0,g=new THREE.BoxGeometry(w,h,d),uv=g.attributes.uv,fw=[d,d,w,w,w,w],fh=[h,h,d,d,h,h];
+      for(let f=0;f<6;f++)for(let k=0;k<4;k++){const i=f*4+k;uv.setXY(i,uv.getX(i)*fw[f]/32,uv.getY(i)*fh[f]/48)}
+      return add(g,pal,(x0+x1)/2,h/2,(z0+z1)/2)};
+    const roof4=(cx,cz,w,d,y,h,steps)=>{for(let i=0;i<steps;i++){const a=i/steps,b=(i+1)/steps,k=t=>Math.cos(t*Math.PI/2)**.7,
+      g=new THREE.CylinderGeometry(Math.SQRT1_2*k(b),Math.SQRT1_2*k(a),h/steps,4,1).rotateY(Math.PI/4);g.scale(w,1,d);add(g,zinc,cx,y+h*(a+b)/2,cz)}};
+    // 가운데(남쪽 정원 쪽)
+    pbox(1212,1245,1762,1789,26);roof4(1228.5,1775.5,34,28,26,9,4);
+    add(new THREE.BoxGeometry(2.2,2.6,2.2),zinc,1228.5,36.3,1775.5);add(new THREE.ConeGeometry(1.6,2.6,4).rotateY(Math.PI/4),zinc,1228.5,38.9,1775.5);add(new THREE.SphereGeometry(.4,8,6),gold,1228.5,40.4,1775.5);
+    {const [c,x]=X.cnv(128,128);x.fillStyle='#f4eedc';x.beginPath();x.arc(64,64,60,0,7);x.fill();x.strokeStyle='#c9a040';x.lineWidth=8;x.stroke();x.fillStyle='#2a2a2a';
+      for(let i=0;i<12;i++){const a=i/12*Math.PI*2;x.fillRect(64+Math.cos(a)*46-3,64+Math.sin(a)*46-3,6,6)}x.lineWidth=6;x.strokeStyle='#2a2a2a';x.beginPath();x.moveTo(64,64);x.lineTo(64,26);x.moveTo(64,64);x.lineTo(90,70);x.stroke();
+      const cm=L(0xffffff,{map:new THREE.CanvasTexture(c),emissive:0xffe0a0,emissiveIntensity:.3});CX.tiledMats.push(cm);add(new THREE.CircleGeometry(2.6,24),cm,1228.5,21.5,1789.15)}
+    const hon=L(0xbfae8a);add(new THREE.BoxGeometry(18,1.2,1.2),hon,1228.5,17.6,1789.6);   // 처마
+    {const s=new THREE.Shape();s.moveTo(-9,0);s.lineTo(9,0);s.lineTo(0,3.2);s.lineTo(-9,0);add(new THREE.ExtrudeGeometry(s,{depth:1,bevelEnabled:false}),hon,1228.5,18.2,1789)}   // 박공
+    for(let i=0;i<6;i++){const x=1221+i*3;add(new THREE.CylinderGeometry(.42,.48,15.5,10),hon,x,9.6,1789.9)}
+    add(new THREE.BoxGeometry(26,.8,3),stone,1228.5,.4,1791.2);add(new THREE.BoxGeometry(22,.8,3),stone,1228.5,1.2,1791.2);   // 계단
+    // 양끝 파빌리온
+    for(const [x0,x1] of [[1184,1204],[1253,1274]]){pbox(x0,x1,1758,1785,25);roof4((x0+x1)/2,1771.5,x1-x0+1,28,25,10,3);add(new THREE.BoxGeometry(x1-x0+1,.8,28),stone,(x0+x1)/2,25,1771.5)}
+    // 북쪽 입구(바지라르 길): 둥근 북통 + 돔 + 작은 탑
+    add(new THREE.CylinderGeometry(5.6,6,4,20),stone,1234,23.4,1645);add(new THREE.SphereGeometry(5.8,20,10,0,Math.PI*2,0,Math.PI/2),zinc,1234,25.4,1645);
+    add(new THREE.CylinderGeometry(.9,1.1,2.4,10),stone,1234,32.1,1645);add(new THREE.SphereGeometry(.5,8,6),gold,1234,33.7,1645)}
+  // 4) 테라스 난간 + 왕비 석상(서·동 줄과 남쪽 줄, 가운데 계단 자리는 비움)
+  const P=LUX.PAR,balG=luxMerge(THREE,[[new THREE.BoxGeometry(4,.18,.45),0,1.02,0],[new THREE.BoxGeometry(4,.2,.55),0,.1,0],...[-1.6,-.8,0,.8,1.6].map(u=>[new THREE.CylinderGeometry(.11,.16,.8,6),u,.6,0])]);
+  const bal=[];for(let z=P[1]+4;z<P[3];z+=4){bal.push([P[0],z,Math.PI/2],[P[2],z,Math.PI/2])}for(let x=P[0]+2;x<P[2]-1;x+=4){if(Math.abs(x-LUX.AX)<16)continue;bal.push([x,P[3],0])}
+  const statG=luxMerge(THREE,[[new THREE.BoxGeometry(1.3,1.8,1.3),0,.9,0],[new THREE.BoxGeometry(1.5,.2,1.5),0,1.9,0],[new THREE.CylinderGeometry(.35,.6,2,8),0,3,0],[new THREE.SphereGeometry(.3,8,6),0,4.25,0],[new THREE.CylinderGeometry(.3,.15,.25,8),0,4.6,0]]);
+  const stat=[];for(let z=P[1]+12;z<P[3]-4;z+=19)stat.push([P[0]-1.4,z,Math.PI/2],[P[2]+1.4,z,-Math.PI/2]);
+  // 5) 꽃 테두리(화단 4개 둘레)
+  const flw=[];for(const r of LUX.lawns.slice(0,4)){const per=[[r[0],r[1],r[2],r[1]],[r[2],r[1],r[2],r[3]],[r[2],r[3],r[0],r[3]],[r[0],r[3],r[0],r[1]]];
+    for(const [a,b,c,d] of per){const l=Math.hypot(c-a,d-b);for(let t=0;t<l;t+=1.1){const k=t/l;flw.push([a+(c-a)*k,b+(d-b)*k])}}}
+  // 6) 의자: 연못 둘레 + 화단 가장자리
+  const chairs=[];for(let i=0;i<72;i++){const a=i/72*Math.PI*2+R()*.03,r=32.5+R()*2.5,x=bc[0]+Math.cos(a)*r,z=bc[1]+Math.sin(a)*r;if(inR(LUX.lawns[0],x,z,.6)||inR(LUX.lawns[1],x,z,.6))continue;chairs.push([x,z,Math.atan2(bc[0]-x,bc[1]-z)+(R()-.5)*.8])}
+  for(let i=0;i<40;i++){const r=LUX.lawns[i%4],side=R()<.5,x=side?(R()<.5?r[0]-1.6:r[2]+1.6):r[0]+R()*(r[2]-r[0]),z=side?r[1]+R()*(r[3]-r[1]):(R()<.5?r[1]-1.6:r[3]+1.6);chairs.push([x,z,R()*6.3])}
+  const chairG=luxMerge(THREE,[[new THREE.BoxGeometry(.5,.05,.48),0,.46,0],[new THREE.BoxGeometry(.5,.5,.05),0,.72,-.23],...[[-.22,-.2],[.22,-.2],[-.22,.2],[.22,.2]].map(([a,b])=>[new THREE.CylinderGeometry(.02,.02,.46,4),a,.23,b]),[new THREE.BoxGeometry(.05,.05,.44),-.24,.66,0],[new THREE.BoxGeometry(.05,.05,.44),.24,.66,0]]);
+  // 7) 쌍등 가로등: 연못 둘레 8 + 남쪽 길 양옆
+  const lamps=[];for(let i=0;i<8;i++){const a=i/8*Math.PI*2+Math.PI/8;lamps.push([bc[0]+Math.cos(a)*38,bc[1]+Math.sin(a)*38])}
+  for(let z=2016;z<2165;z+=24)lamps.push([LUX.AX-22,z],[LUX.AX+22,z]);for(const x of [P[0]+6,P[2]-6])for(const z of [P[1]+4,P[3]-4])lamps.push([x,z]);
+  const lampG=luxMerge(THREE,[[new THREE.CylinderGeometry(.09,.16,4,8),0,2,0],[new THREE.CylinderGeometry(.22,.26,.5,8),0,.25,0],[new THREE.BoxGeometry(1.5,.08,.08),0,4,0],...[-.7,.7].map(u=>[new THREE.CylinderGeometry(.03,.03,.25,4),u,4.1,0])]);
+  const globeG=luxMerge(THREE,[-.7,.7].map(u=>[new THREE.BoxGeometry(.34,.5,.34),u,4.45,0]));
+  // 8) 마로니에: 숲(격자), 남쪽 길 가로수 줄, 서쪽 영국식 정원 잔디밭에 몇 그루
+  const trees=[],okT=(x,z)=>inPark(x,z)&&rd(x,z)<-6&&!bld(x,z,3.5)&&!wat(x,z)&&!wat(x+5,z)&&!wat(x-5,z)&&!wat(x,z+5)&&!wat(x,z-5);
+  const busy=(x,z)=>inR([P[0]-10,P[1]-14,P[2]+10,P[3]+10],x,z)||inR([1150,1610,1295,1792],x,z)||inR([1310,1745,1385,1780],x,z)||inR([LUX.AX-30,P[3],LUX.AX+30,2200],x,z)||LUX.lawns.slice(5).some(r=>inR(r,x,z,2));
+  for(let x=870;x<1500;x+=12)for(let z=1630;z<2230;z+=12){const jx=x+(R()-.5)*2,jz=z+(R()-.5)*2;if(!busy(jx,jz)&&okT(jx,jz))trees.push([jx,jz,.85+R()*.35])}
+  for(let z=2010;z<2172;z+=9)for(const x of [LUX.AX-27,LUX.AX+27])if(okT(x,z))trees.push([x,z,.9+R()*.2]);
+  for(const r of LUX.lawns.slice(5))for(let i=0;i<9;i++){const x=r[0]+4+R()*(r[2]-r[0]-8),z=r[1]+4+R()*(r[3]-r[1]-8);if(okT(x,z))trees.push([x,z,1+R()*.5])}
+  // 인스턴스로 그리기(같은 모양은 한 번에)
+  const _m=new THREE.Matrix4(),_q=new THREE.Quaternion(),_s=new THREE.Vector3(),_p=new THREE.Vector3(),_e=new THREE.Euler(),_c=new THREE.Color();
+  const inst=(geo,mat,list,f)=>{const m=new THREE.InstancedMesh(geo,mat,Math.max(1,list.length));m.count=list.length;list.forEach((it,i)=>{f(it,_p,_e,_s,i);_q.setFromEuler(_e);_m.compose(_p,_q,_s);m.setMatrixAt(i,_m)});m.frustumCulled=false;G.add(m);return m};
+  const one=(p,e,s,x,y,z,ry,k)=>{p.set(x,y,z);e.set(0,ry||0,0);s.set(k||1,k||1,k||1)};
+  inst(balG,stone,bal,(b,p,e,s)=>one(p,e,s,b[0],0,b[1],b[2]));
+  inst(statG,L(0xf2ede2),stat,(b,p,e,s)=>one(p,e,s,b[0],0,b[1],b[2]));
+  const fm=inst(new THREE.IcosahedronGeometry(.32,0),L(0xffffff),flw,(b,p,e,s,i)=>{one(p,e,s,b[0],.3,b[1],0,.8+R()*.5)});
+  {const cols=[0xe84a6a,0xf2b134,0xfafafa,0xb45ee0,0xff7a3a];for(let i=0;i<flw.length;i++)fm.setColorAt(i,_c.setHex(cols[(i*7+(i>>3))%5]))}
+  inst(chairG,L(0x2e6e48),chairs,(b,p,e,s)=>one(p,e,s,b[0],0,b[1],b[2]));
+  const ironM=L(0x1d2420),globeM=L(0xf6eed6,{emissive:0xffd890});CX.tiledMats.push(globeM);
+  inst(lampG,ironM,lamps,(b,p,e,s)=>one(p,e,s,b[0],0,b[1],0));inst(globeG,globeM,lamps,(b,p,e,s)=>one(p,e,s,b[0],0,b[1],0));
+  inst(new THREE.CylinderGeometry(.22,.34,3.4,6),L(0x4a3a2c),trees,(b,p,e,s)=>{p.set(b[0],1.7*b[2],b[1]);e.set(0,0,0);s.set(b[2],b[2],b[2])});
+  const crown=inst(new THREE.IcosahedronGeometry(3.4,1),L(0xffffff),trees,(b,p,e,s,i)=>{p.set(b[0],(3.4+3.2)*b[2],b[1]);e.set(0,R()*6,0);s.set(b[2],b[2]*1.12,b[2])});
+  for(let i=0;i<trees.length;i++)crown.setColorAt(i,_c.setHSL(.3+R()*.04,.38+R()*.1,.17+R()*.06));
+  CX.solids=CX.solids||[];for(const t of trees)CX.solids.push([t[0],t[1],.45*t[2]]);for(const l of lamps)CX.solids.push([l[0],l[1],.3]);for(const s of stat)CX.solids.push([s[0],s[1],.9]);
+  // 9) 장난감 돛단배(연못 위를 천천히 돈다)
+  const boats=[];for(let i=0;i<7;i++)boats.push({r:6+R()*14,a:R()*6.3,w:(R()<.5?-1:1)*(.04+R()*.05)});
+  const hullG=luxMerge(THREE,[[new THREE.BoxGeometry(.9,.22,.32),0,.14,0],[new THREE.CylinderGeometry(.02,.02,1.1,4),0,.75,0]]),sail=new THREE.Shape();sail.moveTo(0,0);sail.lineTo(0,.95);sail.lineTo(.55,0);sail.lineTo(0,0);
+  const hullM=inst(hullG,L(0x7a4a2a),boats,()=>{}),sailM=inst(new THREE.ShapeGeometry(sail).translate(.03,.3,0),L(0xffffff,{side:THREE.DoubleSide}),boats,()=>{});
+  {const cols=[0xe84a4a,0x2b6be0,0xf2b134,0xffffff,0x2aa860,0xe0e0e0,0xd04090];boats.forEach((b,i)=>sailM.setColorAt(i,_c.setHex(cols[i])))}
+  // 10) 밤 조명: 궁전 남쪽 정면을 아래에서 비추는 빛 + 가로등 불빛 번짐(밤에만, luxTick이 globeM 밝기를 보고 맞춘다)
+  const glowT=(f)=>{const [c,x]=X.cnv(64,64);f(x);return new THREE.CanvasTexture(c)};
+  const washT=glowT(x=>{const g=x.createLinearGradient(0,64,0,0);g.addColorStop(0,'rgba(255,200,120,1)');g.addColorStop(.6,'rgba(255,190,110,.45)');g.addColorStop(1,'rgba(255,180,100,0)');x.fillStyle=g;x.fillRect(0,0,64,64)});
+  const haloT=glowT(x=>{const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,220,150,1)');g.addColorStop(.35,'rgba(255,200,120,.45)');g.addColorStop(1,'rgba(255,190,110,0)');x.fillStyle=g;x.fillRect(0,0,64,64)});
+  const washM=new THREE.MeshBasicMaterial({map:washT,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
+  for(const [x0,x1,z] of [[1160,1212,1785.6],[1245,1279,1785.6],[1212,1245,1790.2]]){const w=add(new THREE.PlaneGeometry(x1-x0,22),washM,(x0+x1)/2,11,z);w.renderOrder=2}
+  const hp=[];for(const l of lamps)for(const u of [-.7,.7])hp.push(l[0]+u,4.45,l[1]);hp.push(bc[0],5,bc[1]);
+  const hg=new THREE.BufferGeometry();hg.setAttribute('position',new THREE.Float32BufferAttribute(hp,3));
+  const haloM=new THREE.PointsMaterial({map:haloT,size:3.2,sizeAttenuation:true,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false});
+  const halo=new THREE.Points(hg,haloM);halo.frustumCulled=false;halo.renderOrder=3;G.add(halo);
+  X.scene.add(G);
+  LUXS={G,bc,boats,hullM,sailM,_m,_q,_s,_p,_e,cx:LUX.AX,cz:1900,globeM,washM,haloM,sprayM};
+  window.__lux={trees:trees.length,chairs:chairs.length,lamps:lamps.length,flowers:flw.length,statues:stat.length,ring:!!ring,bc:bc.map(v=>+v.toFixed(1)),
+    edgeRoad:Math.max(...IN.map(q=>rd(q[0],q[1])).map(v=>+v.toFixed(1))),bad:IN.map((q,i)=>[i,q.map(Math.round),+rd(q[0],q[1]).toFixed(1)]).filter(a=>a[2]>-1)}}   // 시험용: edgeRoad가 0보다 작아야 자갈이 길을 덮지 않는다
+function luxTick(dt,T){const S=LUXS;if(!S||!T.player)return;const d=Math.hypot(T.player.x-S.cx,T.player.z-S.cz);S.G.visible=d<1300;if(!S.G.visible)return;{const n=Math.max(0,Math.min(1,(S.globeM.emissiveIntensity-.3)/.6));S.washM.opacity=.9*n;S.haloM.opacity=.9*n;S.sprayM.opacity=.28-.14*n}if(d>500)return;
+  const {_m,_q,_s,_p,_e}=S;S.boats.forEach((b,i)=>{b.a+=b.w*dt;const x=S.bc[0]+Math.cos(b.a)*b.r,z=S.bc[1]+Math.sin(b.a)*b.r*.9;_p.set(x,.04+Math.sin(b.a*7)*.02,z);_e.set(0,-b.a-(b.w>0?0:Math.PI),Math.sin(b.a*5)*.05);_q.setFromEuler(_e);_s.set(1,1,1);_m.compose(_p,_q,_s);S.hullM.setMatrixAt(i,_m);S.sailM.setMatrixAt(i,_m)});
+  S.hullM.instanceMatrix.needsUpdate=S.sailM.instanceMatrix.needsUpdate=true}
+{const i0=CX.init;CX.init=X=>{i0(X);try{luxBuild(X)}catch(e){console.error('lux',e)}}}
+CX.tick=(prev=>(dt,T)=>{prev&&prev(dt,T);luxTick(dt,T)})(CX.tick);
 return CX})();
