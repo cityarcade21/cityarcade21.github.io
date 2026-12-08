@@ -644,3 +644,4 @@
 - (0.299) (PO4) 플레이어 정보 화면 캐릭터 칸(#idMe) 지우고 STEP 2/2 왼쪽에 ‹ Back(#idBack, 캐릭터 고르기로)
 - 2026-12-08 K 의상 17: 게임 하이힐 윗단 톱니 펴기(game_heels_rim.py, 85a684e6, kal·bunny) + 옆면 세로 주름선은 사용자 지시로 어려운 일 11에 넘김(배포도 그 세션이 요청)
 - 2026-12-08 K 의상 17: 잠옷 등 고침 실제 주소(0.300) 확인, motion_pose_shot.js에 BASE 환경 변수, CLAUDE.md에 마무리 보기 빼기 규칙, K 의상 18로 인수인계
+- K 의상 18 Room1009 작은 점 2개 지움(2026-12-08 사용자 4번): 티+반바지 뒤 허리 오른쪽 검은 점 = 반바지 윗단 위로 나온 몸 면 8146이 숨김 처리돼 구멍 → tee.json hide에서 뺌. 정장 치마 앞 왼쪽 아래 살 = 서 있는 자세 굽힌 무릎 허벅지가 뚫음 → 새 도구 `A=0.06 python3 tools/characters/makehuman/outfits/skirt_front_ease.py suit.json 출력`(치마 앞 아래 6cm 앞으로, 좌우 같게). 옷 캐시 hi14
