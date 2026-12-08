@@ -1,13 +1,13 @@
 /* 캐릭터 고르기 카드의 대기 동작(2026-12-08, 어려운 일 9): 카드 안에 게임 모델을 직접 그려 숨쉬기·무게 옮기기를 하다가 4~9초마다 스트레칭을 한다.
-   2026-12-08 사용자 선택: 잭은 목 풀기, 케이는 허리 돌리기(WHO의 acts. 여러 개를 적으면 그중에서 랜덤, 시안 docs/mockups/char_idle_stretch.mp4에 5가지가 있다).
+   2026-12-08 사용자 선택: 두 사람 모두 목 풀기·허리 돌리기 중 하나를 랜덤으로(WHO의 acts, 시안 docs/mockups/char_idle_stretch.mp4에 5가지가 있다).
    CharIdle(상자, 'jack'|'kay') → 상자 안 img 위에 canvas를 얹는다(모델을 다 받으면 img를 숨김). 못 받거나 WebGL이 없으면 사진 그대로.
    lib/three.min.js가 먼저 있어야 한다. 시험: window.__idle={t:초, act:'reach'|'neck'|'roll'|'side'|'twist', u:0~1}을 두면 그 순간에 멈춘다 */
 (function(){
 const T=THREE,D=Math.PI/180,X=new T.Vector3(1,0,0),Y=new T.Vector3(0,1,0),Z=new T.Vector3(0,0,1),_q=new T.Quaternion();
 const qa=(ax,deg)=>new T.Quaternion().setFromAxisAngle(ax,deg*D),sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
 // 사람마다: 모델 파일, 서 있는 자세(팔 내림·팔꿈치·다리 벌림·어깨 내림·손가락 굽힘), 화면에 담을 곳(머리 위~허벅지: 그림과 같은 비율)
-const WHO={jack:{acts:['neck'],file:'jack_game.json',arm:-21,fwd:-3,el:8,leg:5.5,clav:-7,hang:1,fin:34,asp:309/583,cut:.50},
-           kay:{acts:['twist'],file:'hero_game.json',arm:-31,fwd:0,el:10,leg:0,clav:0,hang:0,fin:16,asp:284/531,cut:.47}};
+const WHO={jack:{acts:['neck','twist'],tw:22,tuck:0,tf:0,file:'jack_game.json',arm:-21,fwd:-3,el:8,leg:5.5,clav:-7,hang:1,fin:34,asp:309/583,cut:.50},
+           kay:{acts:['neck','twist'],tw:20,tuck:9,tf:0,file:'hero_game.json',arm:-31,fwd:0,el:10,leg:0,clav:0,hang:0,fin:16,asp:284/531,cut:.47}};
 const ACTS=['reach','neck','roll','side','twist'],DUR={reach:5.2,neck:5.5,roll:4.2,side:7,twist:5.5};
 const cache={};
 function load(id){const W=WHO[id],dir='chars/'+id+'/';
@@ -41,7 +41,7 @@ function pose(K,W,t,a,u,ph){const B=K.B,e=a?sm(u/.22)*sm((1-u)/.22):0;
   else if(a==='roll'){const g=u*12.566;for(const n of ['l','r']){cl[n][0]+=9*Math.sin(g)*e+4*e;cl[n][1]+=10*Math.cos(g)*e}sp[0]-=2*Math.sin(g)*e;hd[0]+=2*Math.sin(g)*e}   // 어깨 돌리기 두 번
   else if(a==='side'){const k0=Math.sin(u*6.2832),k=Math.sign(k0)*sm(Math.abs(k0)*1.6)*e,up=k>0?'l':'r',m=Math.abs(k);                  // 옆구리 늘리기: 한 팔 위로, 몸은 반대쪽으로
     A[up].r+=(128-W.arm)*m;A[up].f+=8*m+50*Math.sin(Math.PI*m);A[up].e+=(72-W.el)*m;cl[up][0]+=12*m;sp[2]-=11*k;hd[2]-=6*k;dx+=.1*k;roll+=1.5*k;if(up==='l'&&W.hang)hang=[1-m,1];else if(W.hang)hang=[1,1-m]}
-  else if(a==='twist'){const k=Math.sin(u*6.2832)*e;sp[1]+=24*k;hd[1]+=9*k;for(const n of ['l','r'])A[n].r+=5*e}   // 허리 돌리기
+  else if(a==='twist'){const k=Math.sin(u*6.2832)*e;sp[1]+=W.tw*k;hd[1]+=9*k;for(const n of ['l','r']){A[n].r-=W.tuck*e;A[n].f-=(n==='l'?1:-1)*W.tf*k}}   // 허리 돌리기
   for(const n in B)B[n].quaternion.identity();
   const ab=Math.atan2(-dx,K.LEG)/D;B.pelvis.position.set(K.pel.x+dx,K.pel.y,K.pel.z);B.pelvis.quaternion.copy(qa(Z,roll));const pinv=B.pelvis.quaternion.clone().invert();
   for(const [n,sg] of [['l',1],['r',-1]]){B['thigh_'+n].quaternion.copy(pinv).multiply(qa(Z,ab-sg*W.leg));B['foot_'+n].quaternion.copy(qa(Z,-ab+sg*W.leg));
@@ -59,9 +59,10 @@ window.CharIdle=function(box,id){const W=WHO[id],img=box.querySelector('img');if
     r.outputEncoding=T.sRGBEncoding;r.setClearColor(0,0);const sc=new T.Scene();sc.add(K.root);sc.add(new T.HemisphereLight(0xffffff,0x8d8a9c,.78));const dl=new T.DirectionalLight(0xfff3e6,.5);dl.position.set(-4,7,10);sc.add(dl);
     // 그림과 같은 틀: 위는 머리 꼭대기, 아래는 허벅지. 가로는 팔을 드는 동작이 잘리지 않게 그림보다 넓게(상자 밖으로 넘쳐 그린다)
     const WIDE=1.9,TALL=1.3,y1=K.top+.25,y0=K.hipY-(K.hipY-K.kneeY)*W.cut,h=y1-y0,cam=new T.PerspectiveCamera(13,1,1,400),dist=h/2/Math.tan(6.5*D);
-    cam.position.set(0,(y0+y1)/2+h*(TALL-1)/2,dist);cam.lookAt(0,(y0+y1)/2+h*(TALL-1)/2,0);cam.fov=2*Math.atan(Math.tan(6.5*D)*TALL)/D;
+    const cy=(y0+y1)/2+h*(TALL-1)/2;cam.position.set(0,cy,dist);cam.lookAt(0,cy,0);cam.fov=2*Math.atan(Math.tan(6.5*D)*TALL)/D;
     cv.style.cssText='position:absolute;bottom:0;left:50%;height:'+TALL*100+'%;transform:translateX(-50%);pointer-events:none';box.style.position='relative';
-    const fit=()=>{const H=box.clientHeight;if(!H)return false;const dpr=Math.min(2,window.devicePixelRatio||1),w=Math.min(box.clientWidth||1e9,H*W.asp*WIDE);r.setPixelRatio(dpr);r.setSize(w,H*TALL,false);cv.style.width=w+'px';cam.aspect=w/(H*TALL);cam.updateProjectionMatrix();return true};
+    const fit=()=>{const H=box.clientHeight;if(!H)return false;const dpr=Math.min(2,window.devicePixelRatio||1),w=Math.min(box.clientWidth||1e9,H*W.asp*WIDE);r.setPixelRatio(dpr);r.setSize(w,H*TALL,false);cv.style.width=w+'px';cam.aspect=w/(H*TALL);
+      const k=Math.min(1,w/(H*W.asp*1.06));cam.zoom=k;cam.position.y=cy+(h*TALL/k-h*TALL)/2;cam.updateProjectionMatrix();return true};   // 카드가 좁으면(작은 휴대폰) 몸이 좌우로 잘리지 않게 줄이고 아래를 맞춘다. 1.06: 동작 중 몸이 사진 폭보다 넓어지는 최대치(잰 값 1.04)
     const ph=id==='kay'?1.9:0;let t0=0,last=0,act=null,at=0,next=2.5+Math.random()*3+(id==='kay'?3.5:0),prev='',shown=false,size=0;
     const tick=ms=>{requestAnimationFrame(tick);if(!box.isConnected||!box.offsetParent)return;if(ms-last<30)return;const dt=Math.min(.1,(ms-last)/1000);last=ms;
       if(size!==box.clientHeight){if(!fit())return;size=box.clientHeight}
