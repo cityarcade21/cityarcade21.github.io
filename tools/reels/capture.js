@@ -67,6 +67,7 @@ for(const s of CFG.scenes){if(ONLY&&ONLY!==s.name)continue;const dir=path.join(O
   const seg=[];let last=s.__p0;
   for(let i=0;i<N;i++){for(const e of ev[i]||[]){if(e.down)await p.keyboard.down(e.down);if(e.up)await p.keyboard.up(e.up)}
     if(s.cam){const u=N>1?i/(N-1):0,e=u*u*(3-2*u),F={};for(const [k,v] of Object.entries(s.cam))F[k]=Array.isArray(v)?v[0]+(v[1]-v[0])*e:v;await p.evaluate(f=>{window.__camFx=f},F)}   // cam: 카메라 효과, [처음,끝]이면 장면 동안 바뀜(줌인·줌아웃·돌기)
+    if(s.hideDust)await p.evaluate(()=>window.__scene.traverse(o=>{const m=o.material,im=m&&m.map&&m.map.image;if(o.isMesh&&im&&im.width===64&&im.height===128)o.visible=false}));   // hideDust: 밸리 먼지 회오리 숨김(64x128 그림을 쓰는 판)
     if(s.face&&i===s.face.i)await p.evaluate(f=>{const P=__me();P.h=__aim(f.aim[0],f.aim[1])},s.face);   // face:{i, aim:[경도,위도]} 내리기 전에 차를 그쪽으로(내린 사람은 차 방향을 봄)
     if(s.drive)await p.evaluate(([d,i])=>__drive(d,i),[s.drive,i]);if(s.orbit)await p.evaluate(([o,i,dt])=>__orbit(o,i,dt),[s.orbit,i,(s.speed||1)/FPS]);
     if(i%FPS===FPS-1){const q=await p.evaluate(()=>{const A=window.__act&&window.__act();const P=A||__me();return P?[P.x,P.z]:null});if(q&&last){seg.push(Math.hypot(q[0]-last[0],q[1]-last[1]).toFixed(0));last=q}}if(s.each)await p.evaluate(s.each,i);await p.evaluate(()=>__hideBeam());await p.evaluate(ms=>__step(ms),(s.speed||1)*1000/FPS);
