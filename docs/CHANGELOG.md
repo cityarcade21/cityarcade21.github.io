@@ -568,3 +568,4 @@
 - (0.266) Room1009 통화 상황 확률 절반(약 4%)
 - (0.267) 파리 생라자르역 대합실 밤 조명: 플랫폼 위 긴 흰 조명 줄 + 바닥 빛 웅덩이(시안 ② 사용자 선택, extras.js v=46)
 - 파리 대형 건물 3곳: 레 알 노란 잎 지붕, 프렝탕 큰 돔 2개+가운데 돔, 오데옹 기둥 현관+옆 아치 회랑+글씨, 미니맵 이름 3곳(시안 paris_bigbuildings ①·②·②, extras.js v=47, city.js v=56)
+- 2026-12-08 paris4: 오벨리스크 시안(docs/mockups/paris_obelisk.html·png 4개), 라이브 확인 스크립트 tools/tests/paris_live_shots.js(CHOOSE PLAYER→정보 입력→GO 넘기고 차를 옮겨 카메라 고정 촬영). 0.281 실제 주소에서 프렝탕·오데옹·레 알 확인, 오류 없음
