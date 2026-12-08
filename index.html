@@ -407,8 +407,17 @@ html.go1 #loading{display:flex!important}html.go1 #title{display:none!important}
    b.innerHTML=F[ch].split('').map(function(v){return v==='1'?'<i></i>':'<u></u>'}).join('');el.appendChild(b)});return d0+txt.length*dt}
  var w=Math.min(innerWidth,520),c=Math.max(4,Math.floor((w-48)/53)-1);
  word(document.getElementById('spW'),'ECONOPOLE',c,1,c+1,.25,.16);
- var pc=Math.max(3,Math.round(c*.6)),pP=document.getElementById('spP'),t1=word(pP,'PRESENTS',pc,1,pc+1,1.85,.09);
+ var pc=Math.max(4,Math.round(c*.8)),   /* PRESENTS 1.3배(2026-12-08 사용자 선택, 시안 docs/mockups/splash_presents_sound.html 2안) */
+ pP=document.getElementById('spP'),t1=word(pP,'PRESENTS',pc,1,pc+1,1.85,.09);
  var cur=document.createElement('div');cur.className='spCur';cur.style.animationDelay=t1+'s';pP.appendChild(cur);
+ try{   // 효과음: 낮은 쿵 + 글자마다 반짝 + 끝에 차임(2026-12-08 사용자 선택 3번). 브라우저가 소리를 허용할 때만 난다(누르기 전엔 대부분 막힘, 사용자 선택)
+  var A=new (window.AudioContext||window.webkitAudioContext)();
+  var bp=function(t,f,len,v,ty,f2){var o=A.createOscillator(),g=A.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+len);
+   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.005);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g);g.connect(A.destination);o.start(t);o.stop(t+len+.02)};
+  var go=function(){if(A.state!=='running'){A.close();return}var t0=A.currentTime+.02;bp(t0+.2,90,.6,.35,'sine',45);
+   for(var i=0;i<9;i++)bp(t0+.335+i*.16,1200+i*90,.12,.04,'triangle');
+   var e=t0+t1+.1;[1047,1319,1568,2093].forEach(function(f,i){bp(e+i*.06,f,.6,.06,'sine')});setTimeout(function(){A.close()},(t1+1.2)*1000)};
+  A.state==='running'?go():Promise.race([A.resume(),new Promise(function(r){setTimeout(r,150)})]).then(go,go)}catch(e){}
  var t0=performance.now(),frames=-1,done=false;
  function tick(now){if(done)return;var ready=window.__cityReady;if(ready)frames++;
   var el=(now-t0)/1000;
