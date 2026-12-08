@@ -42,3 +42,8 @@ print("ok")
 # 눈썹: 검은 머리에 맞게 진하고 조금 두껍게(투명도 1.3배)
 b=np.asarray(Image.open(OUT+"/brow.png").convert("RGBA")).astype(float); b[...,:3]=np.array([22,18,17]); b[...,3]=np.clip(b[...,3]*1.3,0,255)
 Image.fromarray(b.astype(np.uint8),"RGBA").save(OUT+"/brow.png")
+# 이: 원본 이 그림이 회색이라 웃을 때 이가 칙칙해 보임(2026-12-08 밝은 표정 시안) → 잇몸(붉은 곳)은 두고 이만 밝은 상아색으로
+t=np.asarray(Image.open(OUT+"/teeth.jpg").convert("RGB")).astype(float); l=t.mean(2)/255.; sat=t.max(2)-t.min(2)
+tooth=(sat<40)&(l>0.12); lo,hi=np.percentile(l[tooth],5),np.percentile(l[tooth],95); k=np.clip((l-lo)/(hi-lo),0,1)
+t[tooth]=((0.72+0.28*k)[...,None]*np.array([246,242,232]))[tooth]
+Image.fromarray(t.astype(np.uint8)).save(OUT+"/teeth.jpg",quality=92)
