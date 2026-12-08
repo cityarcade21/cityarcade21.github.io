@@ -1,0 +1,73 @@
+/* 캐릭터 고르기 카드의 대기 동작(2026-12-08, 어려운 일 9): 카드 안에 게임 모델을 직접 그려 숨쉬기·무게 옮기기를 하다가 가끔 스트레칭 하나를 랜덤으로 한다.
+   CharIdle(상자, 'jack'|'kay') → 상자 안 img 위에 canvas를 얹는다(모델을 다 받으면 img를 숨김). 못 받거나 WebGL이 없으면 사진 그대로.
+   lib/three.min.js가 먼저 있어야 한다. 시험: window.__idle={t:초, act:'reach'|'neck'|'roll'|'side'|'twist', u:0~1}을 두면 그 순간에 멈춘다 */
+(function(){
+const T=THREE,D=Math.PI/180,X=new T.Vector3(1,0,0),Y=new T.Vector3(0,1,0),Z=new T.Vector3(0,0,1),_q=new T.Quaternion();
+const qa=(ax,deg)=>new T.Quaternion().setFromAxisAngle(ax,deg*D),sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+// 사람마다: 모델 파일, 서 있는 자세(팔 내림·팔꿈치·다리 벌림·어깨 내림·손가락 굽힘), 화면에 담을 곳(머리 위~허벅지: 그림과 같은 비율)
+const WHO={jack:{file:'jack_game.json',arm:-21,fwd:-3,el:8,leg:5.5,clav:-7,hang:1,fin:34,asp:309/583,cut:.50},
+           kay:{file:'hero_game.json',arm:-31,fwd:0,el:10,leg:0,clav:0,hang:0,fin:16,asp:284/531,cut:.47}};
+const ACTS=['reach','neck','roll','side','twist'],DUR={reach:5.2,neck:5.5,roll:4.2,side:7,twist:5.5};
+const cache={};
+function load(id){const W=WHO[id],dir='chars/'+id+'/';
+  return cache[id]||(cache[id]=fetch(dir+W.file).then(r=>r.json()).then(M=>new Promise((res,rej)=>{const L=new T.TextureLoader(),MC={};let pend=1;const done=()=>{if(--pend===0)res(M)};M.G=[];
+    for(const m of M.meshes){if(id==='kay'&&m.name==='earrings'&&!m.tex)continue;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(m.pos.flat(),3));g.setAttribute('uv',new T.Float32BufferAttribute(m.uv.flat(),2));g.setIndex(m.idx);
+      if(m.n)g.setAttribute('normal',new T.Float32BufferAttribute(m.n,3));else g.computeVertexNormals();
+      g.setAttribute('skinIndex',new T.Uint16BufferAttribute(m.skinIndex,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(m.skinWeight,4));
+      const hair=m.name==='hair',ds=!!m.alpha||['shorts','tee','suit'].includes(m.name),key=m.tex+(ds?'|2':'');let mat=MC[key];
+      if(!mat){pend++;const t=L.load(dir+m.tex,done,undefined,rej);t.encoding=T.sRGBEncoding;t.anisotropy=4;
+        mat=MC[key]=new T.MeshLambertMaterial({map:t,skinning:true,side:ds?T.DoubleSide:T.FrontSide,transparent:!!m.alpha&&!hair,alphaTest:hair?.55:m.alpha?.35:0,depthWrite:!m.alpha||hair,emissive:0x262626,emissiveMap:t})}
+      M.G.push({g,mat,order:m.order||0})}
+    done()})))}
+function build(M,W){const root=new T.Group(),B={},BD={},bones=[];
+  for(const bd of M.bones){const bn=new T.Bone();BD[bd.name]=bd;const ph=bd.parent?BD[bd.parent].head:[0,0,0];bn.position.set(bd.head[0]-ph[0],bd.head[1]-ph[1],bd.head[2]-ph[2]);(bd.parent?B[bd.parent]:root).add(bn);B[bd.name]=bn;bones.push(bn)}
+  root.updateMatrixWorld(true);const sk=new T.Skeleton(bones),dir=n=>{const b=BD[n];return new T.Vector3(b.tail[0]-b.head[0],b.tail[1]-b.head[1],b.tail[2]-b.head[2])};
+  for(const o of M.G){const me=new T.SkinnedMesh(o.g,o.mat);me.frustumCulled=false;me.renderOrder=o.order;root.add(me);me.updateMatrixWorld(true);me.bind(sk,me.matrixWorld)}
+  const K={root,B,BD,U:{},E:{},FA:{},fk:{},pel:B.pelvis.position.clone(),LEG:dir('thigh_l').length()+dir('calf_l').length()};
+  for(const s of ['l','r']){K.U[s]=dir('upperarm_'+s).normalize();K.FA[s]=dir('lowerarm_'+s).normalize();K.E[s]=K.U[s].clone().cross(Z).normalize();
+    const h=n=>new T.Vector3().fromArray(BD[n].head);K.fk[s]=h('pinky_01_'+s).sub(h('index_01_'+s)).normalize()}
+  let top=-1e9;for(const m of M.meshes)for(const p of m.pos)if(p[1]>top)top=p[1];K.top=top;K.hipY=BD.thigh_l.head[1];K.kneeY=BD.calf_l.head[1];
+  return K}
+// 한 순간의 자세. t: 흐른 시간(초), a: 지금 하는 스트레칭 이름(없으면 null), u: 그 진행(0~1)
+function pose(K,W,t,a,u,ph){const B=K.B,e=a?sm(u/.22)*sm((1-u)/.22):0;
+  const s=Math.sin((t+ph)*6.2832/6.5)*(1-.7*e),br=.5-.5*Math.cos((t+ph)*6.2832/3.8);            // 무게 옮기기, 숨
+  let dx=.16*s,roll=1.2*s,sp=[-1.1*br,1.0*s,-1.6*s],hd=[.6*br,-.8*s,.9*s],cl={l:[.9*br,0],r:[.9*br,0]},fin=W.fin;
+  const A={l:{r:W.arm,f:W.fwd,e:W.el,t:0},r:{r:W.arm,f:W.fwd,e:W.el,t:0}};let hang=W.hang;
+  if(a==='reach'){const k=sm((u-.08)/.3)*sm((1-u)/.3),st=1+.04*Math.sin(u*40)*k;                    // 기지개: 두 팔을 위로 쭉
+    for(const n of ['l','r']){A[n].r+=(118-W.arm)*k*st;A[n].f+=10*k+55*Math.sin(Math.PI*k);A[n].e+=(78-W.el)*k;cl[n][0]+=12*k}
+    sp[0]-=7*k;hd[0]-=11*k;fin=W.fin*(1-k)+4*k;hang*=1-k}
+  else if(a==='neck'){const k=Math.sin(u*6.2832)*e;hd[2]+=24*k;hd[1]+=4*k;sp[2]-=2*k;cl.l[0]-=3*Math.max(0,k);cl.r[0]-=3*Math.max(0,-k)}   // 목 풀기: 좌우로 기울임
+  else if(a==='roll'){const g=u*12.566;for(const n of ['l','r']){cl[n][0]+=9*Math.sin(g)*e+4*e;cl[n][1]+=10*Math.cos(g)*e}sp[0]-=2*Math.sin(g)*e;hd[0]+=2*Math.sin(g)*e}   // 어깨 돌리기 두 번
+  else if(a==='side'){const k0=Math.sin(u*6.2832),k=Math.sign(k0)*sm(Math.abs(k0)*1.6)*e,up=k>0?'l':'r',m=Math.abs(k);                  // 옆구리 늘리기: 한 팔 위로, 몸은 반대쪽으로
+    A[up].r+=(128-W.arm)*m;A[up].f+=8*m+50*Math.sin(Math.PI*m);A[up].e+=(72-W.el)*m;cl[up][0]+=12*m;sp[2]-=11*k;hd[2]-=6*k;dx+=.1*k;roll+=1.5*k;if(up==='l'&&W.hang)hang=[1-m,1];else if(W.hang)hang=[1,1-m]}
+  else if(a==='twist'){const k=Math.sin(u*6.2832)*e;sp[1]+=24*k;hd[1]+=9*k;for(const n of ['l','r'])A[n].r+=5*e}   // 허리 돌리기
+  for(const n in B)B[n].quaternion.identity();
+  const ab=Math.atan2(-dx,K.LEG)/D;B.pelvis.position.set(K.pel.x+dx,K.pel.y,K.pel.z);B.pelvis.quaternion.copy(qa(Z,roll));const pinv=B.pelvis.quaternion.clone().invert();
+  for(const [n,sg] of [['l',1],['r',-1]]){B['thigh_'+n].quaternion.copy(pinv).multiply(qa(Z,ab-sg*W.leg));B['foot_'+n].quaternion.copy(qa(Z,-ab+sg*W.leg));
+    B['clavicle_'+n].quaternion.copy(qa(Z,sg*(W.clav+cl[n][0]))).multiply(qa(Y,sg*cl[n][1]));
+    const a2=A[n];B['upperarm_'+n].quaternion.copy(qa(Y,-sg*a2.f)).multiply(qa(Z,sg*a2.r)).multiply(qa(K.U[n],sg*a2.t));B['lowerarm_'+n].quaternion.copy(qa(K.E[n],a2.e-39));
+    ['index','middle','ring','pinky'].forEach((f,i)=>{for(const [j,k] of [['01',.9],['02',1.1],['03',.8]])B[f+'_'+j+'_'+n].quaternion.setFromAxisAngle(K.fk[n],sg*(fin+3*i)*k*D)})}
+  for(const n of ['spine_01','spine_02','spine_03'])B[n].quaternion.copy(qa(Y,sp[1]/3)).multiply(qa(Z,sp[2]/3)).multiply(qa(X,sp[0]/3));
+  B.neck_01.quaternion.copy(qa(Y,hd[1]*.4)).multiply(qa(Z,hd[2]*.4)).multiply(qa(X,hd[0]*.4));B.head.quaternion.copy(qa(Y,hd[1]*.6)).multiply(qa(Z,hd[2]*.6)).multiply(qa(X,hd[0]*.6));
+  if(W.hang){K.root.updateMatrixWorld(true);   // 아래팔이 똑바로 아래로 늘어지게(잭의 확정 자세). 팔을 쓰는 동작에서는 그만큼 푼다
+    [['l',0],['r',1]].forEach(([n,i])=>{const w=Array.isArray(hang)?hang[i]:hang;if(w<=0)return;const lo=B['lowerarm_'+n],hp=B['hand_'+n].getWorldPosition(new T.Vector3()),f=hp.sub(lo.getWorldPosition(new T.Vector3())).normalize();
+      const q=new T.Quaternion().setFromUnitVectors(f,new T.Vector3(0,-1,0)),bw=lo.getWorldQuaternion(new T.Quaternion()),pw=lo.parent.getWorldQuaternion(new T.Quaternion()).invert(),tg=pw.multiply(q.multiply(bw));lo.quaternion.slerp(tg,w)})}
+}
+window.CharIdle=function(box,id){const W=WHO[id],img=box.querySelector('img');if(!W||!window.WebGLRenderingContext)return;
+  load(id).then(M=>{const K=build(M,W),cv=document.createElement('canvas');let r;try{r=new T.WebGLRenderer({canvas:cv,alpha:true,antialias:true})}catch(e){return}
+    r.outputEncoding=T.sRGBEncoding;r.setClearColor(0,0);const sc=new T.Scene();sc.add(K.root);sc.add(new T.HemisphereLight(0xffffff,0x8d8a9c,.78));const dl=new T.DirectionalLight(0xfff3e6,.5);dl.position.set(-4,7,10);sc.add(dl);
+    // 그림과 같은 틀: 위는 머리 꼭대기, 아래는 허벅지. 가로는 팔을 드는 동작이 잘리지 않게 그림보다 넓게(상자 밖으로 넘쳐 그린다)
+    const WIDE=1.9,TALL=1.3,y1=K.top+.25,y0=K.hipY-(K.hipY-K.kneeY)*W.cut,h=y1-y0,cam=new T.PerspectiveCamera(13,1,1,400),dist=h/2/Math.tan(6.5*D);
+    cam.position.set(0,(y0+y1)/2+h*(TALL-1)/2,dist);cam.lookAt(0,(y0+y1)/2+h*(TALL-1)/2,0);cam.fov=2*Math.atan(Math.tan(6.5*D)*TALL)/D;
+    cv.style.cssText='position:absolute;bottom:0;left:50%;height:'+TALL*100+'%;transform:translateX(-50%);pointer-events:none';box.style.position='relative';
+    const fit=()=>{const H=box.clientHeight;if(!H)return false;const dpr=Math.min(2,window.devicePixelRatio||1),w=H*W.asp*WIDE;r.setPixelRatio(dpr);r.setSize(w,H*TALL,false);cv.style.width=w+'px';cam.aspect=w/(H*TALL);cam.updateProjectionMatrix();return true};
+    const ph=id==='kay'?1.9:0;let t0=0,last=0,act=null,at=0,next=2.5+Math.random()*3+(id==='kay'?3.5:0),prev='',shown=false,size=0;
+    const tick=ms=>{requestAnimationFrame(tick);if(!box.isConnected||!box.offsetParent)return;if(ms-last<30)return;const dt=Math.min(.1,(ms-last)/1000);last=ms;
+      if(size!==box.clientHeight){if(!fit())return;size=box.clientHeight}
+      let t=t0+=dt,a=act,u=0;const F=window.__idle;
+      if(F){t=F.t||0;a=F.act||null;u=F.u||0}
+      else if(act){u=(t-at)/DUR[act];if(u>=1){act=a=null;u=0;next=t+4+Math.random()*5}}
+      else if(t>next){do{act=ACTS[Math.random()*ACTS.length|0]}while(act===prev);prev=act;at=t;a=act;u=0}
+      pose(K,W,t,a,u,ph);r.render(sc,cam);if(!shown){shown=true;box.appendChild(cv);if(img)img.style.visibility='hidden'}};
+    requestAnimationFrame(tick)}).catch(()=>{})};
+})();
