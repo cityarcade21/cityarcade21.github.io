@@ -594,4 +594,3 @@
 - (0.279) 롱드레스 허리띠 절반 두께(1.5→0.75cm), 9색 Room1009·게임·카지노
 - (0.279) 잭 게임 어깨 고침: 서 있는·걷는 팔 값을 케이 것(비틀기 25) 대신 잭 확정 자세(쇄골 7도 내림, raise -21·fwd -3·twist 0·elbow 8)로. 셔츠 어깨가 뾰족하게 솟던 문제(전후 docs/mockups/jack_shoulder_fix.png)
 - (0.279) 잭 팔꿈치 일자로: 아래팔을 안쪽으로 18도 접음(KA.jack.fz, 사용자 선택 2번, 시안 docs/mockups/jack_elbow_cands.jpg, 결과 jack_elbow_fix.png)
-- (0.280) 시티 아케이드 고등학교 새로 만듦(/school/, 과목 교실 4개 수업·퀴즈·도장, 입시상담실, 학생·학부모 모드, docs/school.md)
