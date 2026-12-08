@@ -2,11 +2,17 @@
 // 사용: node tools/tests/paris_live_shots.js <저장폴더> [주소]
 const {chromium}=require('playwright');const fs=require('fs');
 const OUT=process.argv[2]||'.',BASE=process.argv[3]||'https://cityarcade21.github.io/';
-const SHOTS=[['printemps',[528,14,-1035],[533,30,-1095]],['odeon',[1365,14,1515],[1336,8,1605]],['halles',[2030,45,345],[1955,8,235]]];
+// 찍을 곳은 환경 변수 SHOTS(JSON [[이름,[카메라x,y,z],[보는곳x,y,z]],...])로 바꿀 수 있다
+const SHOTS=process.env.SHOTS?JSON.parse(process.env.SHOTS):[['obelisk',[103,3,-154],[47.6,15,-163.6]],['concorde_metro',[110,8,-350],[89.7,1,-332]],['printemps',[528,14,-1035],[533,30,-1095]],['odeon',[1365,14,1515],[1336,8,1605]],['halles',[2030,45,345],[1955,8,235]]];
 (async()=>{fs.mkdirSync(OUT,{recursive:true});const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const p=await b.newPage({viewport:{width:390,height:844}});const errs=[],js=[];p.on('pageerror',e=>errs.push(e.message));
 p.on('response',r=>{if(r.status()>=400)errs.push(r.status()+' '+r.url());if(/extras\.js/.test(r.url()))js.push(r.url().replace(/^.*cities\//,''))});
-await p.route(u=>{const s=u.toString();return s.startsWith(BASE)&&new URL(s).pathname==new URL(BASE).pathname},async rt=>{const r=await rt.fetch();let t=await r.text();
+// 주소를 http://local.test/로 주면 서버 없이 저장소 파일을 바로 넘겨 준다(작업 브랜치 확인용)
+if(BASE.startsWith('http://local.test/')){const path=require('path'),R=path.resolve(__dirname,'../..'),T={js:'text/javascript',html:'text/html',json:'application/json',png:'image/png',jpg:'image/jpeg',mp3:'audio/mpeg',glb:'model/gltf-binary',css:'text/css',bin:'application/octet-stream'};
+ await p.route('http://local.test/**',rt=>{let f=decodeURIComponent(new URL(rt.request().url()).pathname);if(f.endsWith('/'))f+='index.html';const fp=path.join(R,f);
+  if(!fp.startsWith(R)||!fs.existsSync(fp))return rt.fulfill({status:404,body:''});let body=fs.readFileSync(fp);if(f=='/index.html')body=body.toString().split('window.__sky.position.copy(camera.position);').join('if(window.__camOv)window.__camOv(camera);window.__sky.position.copy(camera.position);');
+  rt.fulfill({status:200,body,contentType:T[fp.split('.').pop()]||'application/octet-stream'})})}
+else await p.route(u=>{const s=u.toString();return s.startsWith(BASE)&&new URL(s).pathname==new URL(BASE).pathname},async rt=>{const r=await rt.fetch();let t=await r.text();
  t=t.split('window.__sky.position.copy(camera.position);').join('if(window.__camOv)window.__camOv(camera);window.__sky.position.copy(camera.position);');rt.fulfill({response:r,body:t})});
 await p.goto(BASE+'?city=paris&wx=clear&v='+Date.now(),{timeout:90000});await p.waitForTimeout(8000);
 const ver=await p.textContent('#ver').catch(()=>'?');
