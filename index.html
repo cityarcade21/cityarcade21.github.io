@@ -458,8 +458,21 @@ html.go1 #loading{display:flex!important}html.go1 #title{display:none!important}
    b.innerHTML=F[ch].split('').map(function(v){return v==='1'?'<i></i>':'<u></u>'}).join('');el.appendChild(b)});return d0+txt.length*dt}
  var w=Math.min(innerWidth,520),c=Math.max(4,Math.floor((w-48)/53)-1);
  word(document.getElementById('spW'),'ECONOPOLE',c,1,c+1,.25,.16);
- var pc=c*.3,pP=document.getElementById('spP'),t1=word(pP,'PRESENTS',pc,.6,pc+1,1.85,.09);   // PRESENTS는 0.3배(2026-12-04 사용자 승인)
+ var pc=Math.max(4,Math.round(c*.8)),   /* PRESENTS 0.3배→0.8배(2026-12-08 사용자 선택, 시안 docs/mockups/splash_presents_sound.html 2안) */
+ pP=document.getElementById('spP'),t1=word(pP,'PRESENTS',pc,1,pc+1,1.85,.09);
  var cur=document.createElement('div');cur.className='spCur';cur.style.animationDelay=t1+'s';pP.appendChild(cur);
+ // 효과음: 낮은 쿵 + 글자마다 반짝 + 끝에 차임(2026-12-08 사용자 선택 3번). 로고 화면에선 브라우저가 허용할 때만 나고,
+ // 막혔으면 처음 TAP TO START를 누를 때 짧게 줄여 한 번 낸다(2026-12-08 사용자 요청). 로고에서 이미 났으면 다시 안 낸다
+ var played=false;
+ function logoSnd(A,dl,dp,end){var bp=function(t,f,len,v,ty,f2){var o=A.createOscillator(),g=A.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+len);
+   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.005);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g);g.connect(A.destination);o.start(t);o.stop(t+len+.02)};
+  var t0=A.currentTime+.02;played=true;bp(t0+dl,90,.6,.35,'sine',45);
+  for(var i=0;i<9;i++)bp(t0+dl+.135+i*dp,1200+i*90,.12,.04,'triangle');
+  var e=t0+end;[1047,1319,1568,2093].forEach(function(f,i){bp(e+i*.06,f,.6,.06,'sine')});setTimeout(function(){A.close()},(end+1.2)*1000)}
+ try{var A=new (window.AudioContext||window.webkitAudioContext)();
+  var go=function(){if(A.state!=='running'){A.close();return}logoSnd(A,.2,.16,t1+.1)};
+  A.state==='running'?go():Promise.race([A.resume(),new Promise(function(r){setTimeout(r,150)})]).then(go,go)}catch(e){}
+ window.__logoSfx=function(){if(played)return;played=true;try{var B=new (window.AudioContext||window.webkitAudioContext)();B.resume();logoSnd(B,0,.04,.5)}catch(e){}};
  var t0=performance.now(),frames=-1,done=false;
  function tick(now){if(done)return;var ready=window.__cityReady;if(ready)frames++;
   var el=(now-t0)/1000;
@@ -858,7 +871,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const wrapA=a=>{if(!isFinite(a))return 0;if(a>Math.PI||a<-Math.PI)a-=Math.PI*2*Math.round(a/(Math.PI*2));return a};   // 값이 엉뚱해도 끝없이 돌지 않게
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 /* 도시 설정(cities/<도시>/city.js)으로 시작 화면 글자 채우기 */
-const VERSION='0.270';
+const VERSION='0.273';
 document.title='City Arcade: '+CITY.name;
 if(CITY.intro){const I=CITY.intro,b=$('#cityIntro'),e=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));   // 도시 소개 카드(city.js intro{name,line,items:[{svg,text}]})
   b.innerHTML=`<div class="ciName">${e(I.name||CITY.label)}</div><div class="ciCard">${I.line?`<p>${e(I.line)}</p>`:''}${(I.items||[]).map(it=>`<div class="ciIt">${it.svg||''}<span>${e(it.text)}</span></div>`).join('')}</div>`;b.hidden=false;$('#title').classList.add('hasIntro')}
@@ -5111,7 +5124,7 @@ const STATS=(()=>{const URL_=window.STATS_URL||'',PK='ca-player';
    const ic=k===0?(day?'☀️':'🌙'):k<=2?(day?'⛅':'☁️'):k===3?'☁️':k<=48?'🌫️':k>=95?'⛈️':(k>=71&&k<=77)||k===85||k===86?'❄️':'🌧️';
    return `<span class="cpDN${day?' d':''}">${day?CP_SUN:CP_MOON}</span><span class="cpW${day?' d':''}" title="${day?'Day':'Night'}"><i>${ic}</i><b>${w.t}°</b><span>${tm}</span></span>`}
  setInterval(()=>{if(!$('#cityPanel').hidden&&WX.d)draw()},30000);   // 열려 있으면 30초마다 시각 새로
- const open=()=>{if(!STATS.has()){STATS.ask(open);return}goFullscreen();sel=L.some(c=>c.id===last)?last:CITY.id;loadWx();draw();const w=STATS.who();$('#cpMe').hidden=!w;if(w)$('#cpMeT').innerHTML='<b>'+w.char+'</b> · '+w.name.replace(/[<>&]/g,'');$('#cityPanel').hidden=false};   // 플레이어 정보가 없으면 먼저 받는다. 도시 고르기부터 전체 화면(2026-12-04 사용자 요청)
+ const open=()=>{try{window.__logoSfx&&window.__logoSfx()}catch(e){}if(!STATS.has()){STATS.ask(open);return}goFullscreen();sel=L.some(c=>c.id===last)?last:CITY.id;loadWx();draw();const w=STATS.who();$('#cpMe').hidden=!w;if(w)$('#cpMeT').innerHTML='<b>'+w.char+'</b> · '+w.name.replace(/[<>&]/g,'');$('#cityPanel').hidden=false};   // 플레이어 정보가 없으면 먼저 받는다. 도시 고르기부터 전체 화면(2026-12-04 사용자 요청)
  $('#tapStart').addEventListener('click',open);
  $('#cpBack').addEventListener('click',()=>{$('#cityPanel').hidden=true});
  $('#cpChg').addEventListener('click',()=>{$('#cityPanel').hidden=true;STATS.change(open)});   // 캐릭터·플레이어 정보 바꾸기(2026-12-07 사용자 선택)
