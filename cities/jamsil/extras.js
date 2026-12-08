@@ -523,7 +523,8 @@ CX.camTop=(x,z,y)=>SHORE&&SHORE.inDeck(x,z,.6)&&y<-1.5?-.8:null;   // 굴다리 
 /* 호숫가 사람(2026-12-07 사용자 요청 "호수 산책로에 사람이 없다, 위쪽 길에도 사람 많게"): 엔진 행인은 차도 옆 보도만 걷는다.
    그래서 낮은 산책로(높이 -DROP)와 옹벽 위 호숫가 길(높이 0)을 따라 걷는 사람, 벤치에 앉은 사람을 따로 둔다. 몸 부위는 엔진 행인(X.PED)의 모양·재질을 그대로 쓴다.
    엔진 행인은 CX.init 뒤에 생기므로 첫 tick에서 만든다. 호수에서 멀면(카메라 350m 밖) 숨긴다. 확인용 window.__lakePeople */
-let LAKEX=null;const LBENCH=[],LP={tried:0,ms:null,list:[]};
+let LAKEX=null;window.__jsh=()=>({S:SHORE,X:LAKEX});   // 시험용(계단 자리 재기)
+const LBENCH=[],LP={tried:0,ms:null,list:[]};
 const lakePeopleInit=()=>{const X=LAKEX,S=SHORE;if(!X||!S||!X.PED||!X.PED.torso)return false;const THREE=X.THREE,PED=X.PED,PARTS=['torso','head','legL','legR','armL','armR'];
   const LOWN=180,UPN=110,SITN=Math.min(30,Math.ceil(LBENCH.length*.45)),N=LOWN+UPN+SITN;let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647,pk=a=>a[Math.floor(rnd()*a.length)];
   const ms={};for(const k of PARTS){const m=new THREE.InstancedMesh(PED[k].geometry,PED[k].material,N);m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.frustumCulled=false;X.scene.add(m);ms[k]=m}
