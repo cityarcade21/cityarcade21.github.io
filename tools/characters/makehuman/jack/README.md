@@ -22,6 +22,7 @@
 
 - `preview/jack_v1.jpg`: 1차 시안(혼혈, 근육 적당)
 - 기본 서 있는 자세(2026-12-07 사용자 선택, 여러 번 다듬음): 다리 5.5도 모음, 쇄골 7도 내림, 위팔 raise -21·twist 0·fwd -3(어깨로만 몸에서 뗌. 사용자 기준 -18=10cm, -33=붙음으로 보고 8cm), 아래팔은 장면 post 끝에서 손목이 팔꿈치 바로 아래로 오도록 직접 돌려 위아래 일자로 세움(위팔을 105도 돌려 팔꿈치를 안으로 접는 방법은 셔츠 위팔이 크게 부풀어 버림), 손 mid(조금 오므림). 6컷 설정 `stand_shots.json`, 결과 `preview/jack_v8.jpg`(10cm jack_v6.jpg, 5cm jack_v7.jpg), 전후 `preview/jack_forearm.jpg`·`preview/jack_gap.jpg`
+- `preview/jack_smile.jpg`: 따뜻한 미소 후보 4개(표정 값 `smiles.json` s1~s4: 은은한·따뜻한·살짝 이 보이는·활짝 눈웃음). 장면의 P.face에 그 객체를 넣어 찍는다
 - `preview/jack_arms.jpg`: 팔 떼기 후보(팔꿈치는 굽히지 않고 어깨만 써서: twist 0·elbow 8·fwd -3, raise 0 지금 -33(twist -15) / 1 -18 / 2 -11 / 3 -4). 팔꿈치 높이에서 팔 안쪽 면과 셔츠 옆선 사이를 4·7·10cm로 계산함(셔츠 옆선 몸 중심에서 16.9cm, 소매 반지름 약 4cm로 어림. 팔꿈치 x = 몸 중심 + 0.185 + 0.0045×(raise+33)m)
 - `preview/jack_pose.jpg`: 서 있는 자세 후보(다리 모으기 0·4·7·10도, 팔꿈치 39(그대로)·25·15·6, 손 relax·c1·c2·c3 조금씩 더 오므림). 장면 설정 `pose_shots.json`(다리는 장면의 post에서 허벅지를 안으로 돌리고 발은 되돌림, 손 모양은 pre에서 HANDS에 더함). 찍기: `MHDIR=<출력> MODEL=jack.json python3 ../gallery/run.py pose_shots.json <접두어>`
 - `preview/jack_shoulder.jpg`: 어깨 줄이기 후보(0 지금 / 1 조금: 어깨 거리 0.7·어깨 근육 0.6·등 0.4·V자 0.3·위팔 0.15 / 2 보통: 1.0·1.0·0.6·0.6·0.3·상체 폭 0.1 / 3 많이: 1.0·1.0·0.8·1.0·0.45·상체 폭 0.25, 모두 decr 목표). 고른 뒤 jack.json에 넣는다. 다른 설정으로 만들기: `CFG=<설정.json> bash make_jack.sh ...`
