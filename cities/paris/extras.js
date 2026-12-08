@@ -825,4 +825,100 @@ function qkKiosk(b,X){if(!QKK||b.h>12||!near(bCen(b),QK.cen,2.5))return false;co
     pl(len-.5,2.8,glass,1.5,.03);pl(len,.95,band(len),3.75,.03)}
   X.CUR.add(G);window.__qkK=1;return true}
 {const b0=CX.building;CX.building=(b,X)=>qkKiosk(b,X)||b0(b,X)}
+// ---------- 2026-12-08 paris7 사용자 선택: 시청(시안 paris_hdv ④), 알렉상드르 3세 다리+프티 팔레(paris_alex ③), 브리오슈 도레(paris_bri ②) ----------
+// 공용: 건물 윤곽 그대로 벽을 세우고(무늬 한 장을 가로로 되풀이), 평지붕을 덮는다. 낮 .12 ~ 밤 1 빛(CX.tiledMats)
+const LMK={hdv:{c:[2345.7,837.4],U:[.940,.342],hu:44.6,hv:71.85},pp:{c:[-405.9,-222.7],U:[.997,.078],hu:44.8,hv:64.8},
+  bri:{a:[1488.5,1881.6],b:[1491.6,1891.4]},bridge:{p:[-509,37],d:[.0787,-.9969]}};
+const lmkTex=(X,w,h,f)=>{const [c,x]=X.cnv(w,h);f(x,w,h);const t=new X.THREE.CanvasTexture(c);t.anisotropy=X.aniso;t.wrapS=X.THREE.RepeatWrapping;return t};
+function lmkWalls(b,X,G,mat,tile,roofMat){const THREE=X.THREE,P=b.pts,h=b.h,pos=[],uv=[];let u0=0;
+  for(let i=0;i<P.length;i++){const a=P[i],c=P[(i+1)%P.length],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<.05)continue;const u1=u0+L/tile;
+    pos.push(a[0],0,a[1],c[0],0,c[1],c[0],h,c[1],a[0],0,a[1],c[0],h,c[1],a[0],h,a[1]);uv.push(u0,0,u1,0,u1,1,u0,0,u1,1,u0,1);u0=u1}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();
+  G.add(new THREE.Mesh(g,mat));const sh=new THREE.Shape(P.map(p=>new THREE.Vector2(p[0],-p[1])));const r=new THREE.Mesh(new THREE.ShapeGeometry(sh).rotateX(-Math.PI/2),roofMat);r.position.y=h;G.add(r)}
+const lmkAt=(L,u,v)=>[L.c[0]+L.U[0]*u-L.U[1]*v,L.c[1]+L.U[1]*u+L.U[0]*v];   // 직사각형 틀 좌표(u: 깊이, v: 정면 따라)
+function lmkPrism(THREE,len,w,ht){const s=new THREE.Shape([new THREE.Vector2(-w/2,0),new THREE.Vector2(w/2,0),new THREE.Vector2(0,ht)]);return new THREE.ExtrudeGeometry(s,{depth:len,bevelEnabled:false}).translate(0,0,-len/2)}
+let LMKM=null;
+function lmkMats(X){if(LMKM)return LMKM;const THREE=X.THREE,L=(c,o)=>new THREE.MeshLambertMaterial(Object.assign({color:c},o||{}));
+  // 시청 벽: 3층 반원 아치 창 + 벽감 + 띠, 밤엔 돌이 금빛으로 비침(emissive)
+  const hw=(x,w,h,night)=>{x.fillStyle=night?'#6a5022':'#efe4cc';x.fillRect(0,0,w,h);if(night){const g=x.createLinearGradient(0,h,0,0);g.addColorStop(0,'#d9a650');g.addColorStop(1,'#5a4320');x.fillStyle=g;x.fillRect(0,0,w,h)}
+    for(let r=0;r<3;r++){const y=h-(r+1)*h/3.4;x.fillStyle=night?'#a07a36':'#cbbd9c';x.fillRect(0,y+h/3.4-6,w,6);
+      for(let i=0;i<4;i++){const cx=16+i*64;x.fillStyle=night?'#ffd98a':'#56627a';x.beginPath();x.moveTo(cx,y+90);x.lineTo(cx,y+30);x.arc(cx+11,y+30,11,Math.PI,0);x.lineTo(cx+22,y+90);x.fill();
+        if(r<2){x.fillStyle=night?'#8a6a30':'#d5c7a8';x.beginPath();x.moveTo(cx+38,y+80);x.lineTo(cx+38,y+44);x.arc(cx+44,y+44,6,Math.PI,0);x.lineTo(cx+50,y+80);x.fill()}}}
+    x.fillStyle=night?'#000':'#b9a988';x.fillRect(0,0,w,10)};
+  const hT=lmkTex(X,256,420,(x,w,h)=>hw(x,w,h,0)),hE=lmkTex(X,256,420,(x,w,h)=>hw(x,w,h,1));
+  const hdvWall=L(0x6e675a,{map:hT,emissive:0xffffff,emissiveMap:hE,side:THREE.DoubleSide});
+  // 프티 팔레 벽: 크림 돌 + 큰 아치 창 한 줄 + 위 띠
+  const pw=(x,w,h,night)=>{x.fillStyle=night?'#3a3226':'#f1e8d2';x.fillRect(0,0,w,h);x.fillStyle=night?'#4a3e2a':'#d9ccb0';x.fillRect(0,0,w,40);x.fillRect(0,h-30,w,30);
+    x.fillStyle=night?'#ffd98a':'#6a7486';x.beginPath();x.moveTo(30,h-60);x.lineTo(30,150);x.arc(64,150,34,Math.PI,0);x.lineTo(98,h-60);x.fill();x.fillStyle=night?'#4a3e2a':'#e6dcc4';x.fillRect(110,60,16,h-90)};
+  const pT=lmkTex(X,128,400,(x,w,h)=>pw(x,w,h,0)),pE=lmkTex(X,128,400,(x,w,h)=>pw(x,w,h,1));
+  const ppWall=L(0x726b5e,{map:pT,emissive:0xffffff,emissiveMap:pE,side:THREE.DoubleSide});
+  const slate=L(0x323a4c),flat=L(0x5a5f68),stone=L(0x746c5c),gold=L(0xd6a92a,{emissive:0xffb020}),iron=L(0x1c1d20),glow=L(0xfff4d6,{emissive:0xffffff}),dome=L(0x3c4650);
+  CX.tiledMats.push(hdvWall,ppWall,gold,glow);
+  return LMKM={hdvWall,ppWall,slate,flat,stone,gold,iron,glow,dome,L}}
+function lmkBuilding(b,X){if(b.h<15)return false;const cen=bCen(b),isH=near(cen,[2341.1,849],3),isP=near(cen,[-403,-223],3);if(!isH&&!isP)return false;
+  const THREE=X.THREE,M=lmkMats(X),G=new THREE.Group(),add=(g,m,x,y,z,ry)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.rotation.y=ry||0;G.add(o);return o};
+  if(isH){const L=LMK.hdv,h=b.h,ry=Math.atan2(L.U[0],L.U[1]);lmkWalls(b,X,G,M.hdvWall,16,M.flat);
+    // 둘레 슬레이트 지붕(삼각 기둥 4면)
+    for(const [u,v,len,rot] of [[-L.hu+6,0,L.hv*2,0],[L.hu-6,0,L.hv*2,0],[0,-L.hv+6,L.hu*2,1],[0,L.hv-6,L.hu*2,1]]){const [x,z]=lmkAt(L,u,v);add(lmkPrism(THREE,len,12,7),M.slate,x,h,z,rot?ry:ry+Math.PI/2)}
+    // 정자 지붕(모퉁이 4 + 시계탑 양옆 2): 네모뿔
+    for(const [u,v] of [[-L.hu+8,-L.hv+8],[-L.hu+8,L.hv-8],[L.hu-8,-L.hv+8],[L.hu-8,L.hv-8],[-L.hu+8,-22],[-L.hu+8,22]]){const [x,z]=lmkAt(L,u,v);add(new THREE.BoxGeometry(16,4,16),M.hdvWall,x,h+2,z,ry);add(new THREE.ConeGeometry(11.3,13,4),M.slate,x,h+4+6.5,z,ry+Math.PI/4)}
+    // 가운데 시계탑 + 종탑 + 첨탑, 시계 판(정면), 국기 3개
+    const [tx,tz]=lmkAt(L,-L.hu+7,0),nx=-L.U[0],nz=-L.U[1];add(new THREE.BoxGeometry(14,12,14),M.hdvWall,tx,h+6,tz,ry);add(new THREE.ConeGeometry(9.9,10,4),M.slate,tx,h+12+5,tz,ry+Math.PI/4);
+    add(new THREE.BoxGeometry(3.4,5,3.4),M.stone,tx,h+22+2.5,tz,ry);add(new THREE.ConeGeometry(2.6,7,4),M.slate,tx,h+27+3.5,tz,ry+Math.PI/4);add(new THREE.SphereGeometry(.45,8,6),M.gold,tx,h+31,tz);
+    const cT=lmkTex(X,128,128,(x,w,hh)=>{x.fillStyle='#fff6d8';x.beginPath();x.arc(64,64,60,0,7);x.fill();x.strokeStyle='#222';x.lineWidth=6;x.stroke();x.lineWidth=7;x.beginPath();x.moveTo(64,64);x.lineTo(64,22);x.moveTo(64,64);x.lineTo(94,64);x.stroke()});
+    const cM=L0(THREE,{map:cT,emissive:0xffffff,emissiveMap:cT,transparent:true});CX.tiledMats.push(cM);add(new THREE.CircleGeometry(3.2,24),cM,tx+nx*7.05,h+7,tz+nz*7.05,ry+Math.PI);
+    const fT=lmkTex(X,96,64,(x)=>{x.fillStyle='#1f3fa0';x.fillRect(0,0,32,64);x.fillStyle='#fff';x.fillRect(32,0,32,64);x.fillStyle='#e0262e';x.fillRect(64,0,32,64)});const fM=L0(THREE,{map:fT,side:THREE.DoubleSide});
+    for(const k of [-4,0,4]){const q=lmkAt(L,-L.hu-1.2,k);add(new THREE.CylinderGeometry(.08,.08,6,6),M.iron,q[0],h-3+3,q[1]);add(new THREE.PlaneGeometry(2.4,1.6),fM,q[0]-L.U[1]*1.25,h+2.1,q[1]+L.U[0]*1.25,ry)}
+    // 정문(가운데 아래 아치)
+    const [ex,ez]=lmkAt(L,-L.hu-.08,0);add(new THREE.PlaneGeometry(6,8),M.iron,ex,4,ez,ry+Math.PI)}
+  else{const L=LMK.pp,h=b.h,ry=Math.atan2(L.U[0],L.U[1]),P=b.pts;lmkWalls(b,X,G,M.ppWall,8,M.flat);
+    // 서쪽 면까지 거리(틀 v 위치에서 -U 방향으로 윤곽과 만나는 곳)
+    const faceAt=v=>{const [ox,oz]=lmkAt(L,0,v),dx=-L.U[0],dz=-L.U[1];let best=null;for(let i=0;i<P.length;i++){const a=P[i],c=P[(i+1)%P.length],ex=c[0]-a[0],ez=c[1]-a[1],den=dx*ez-dz*ex;if(Math.abs(den)<1e-6)continue;
+      const t=((a[0]-ox)*ez-(a[1]-oz)*ex)/den,s=((a[0]-ox)*dz-(a[1]-oz)*dx)/den;if(t>0&&s>=0&&s<=1&&(best==null||t>best))best=t}return best};
+    // 기둥 줄(정문 양옆)
+    const colG=new THREE.CylinderGeometry(.5,.55,12,10);
+    for(let v=-56;v<=56;v+=4.6){if(Math.abs(v)<10)continue;const t=faceAt(v);if(t==null)continue;const [x,z]=lmkAt(L,-t-1.3,v);add(colG,M.stone,x,6.6,z);add(new THREE.BoxGeometry(1.4,.6,1.4),M.stone,x,.3,z,ry)}
+    // 정문: 앞으로 나온 문간 + 금빛 아치 문 + 돔
+    const t0=faceAt(0)||L.hu,[gx,gz]=lmkAt(L,-t0-1.6,0);add(new THREE.BoxGeometry(20,h+1.5,3.2),M.stone,gx,(h+1.5)/2,gz,ry);
+    const gT=lmkTex(X,128,192,(x,w,hh)=>{x.fillStyle='#2a2220';x.fillRect(0,0,w,hh);x.fillStyle='#d6a92a';x.beginPath();x.moveTo(10,hh);x.lineTo(10,64);x.arc(64,64,54,Math.PI,0);x.lineTo(118,hh);x.fill();
+      x.fillStyle='#2a2220';for(let i=0;i<9;i++)x.fillRect(16+i*12,70,4,hh-70);for(let i=0;i<5;i++)x.fillRect(10,90+i*20,108,3)});
+    const gM=L0(THREE,{color:0x707070,map:gT,emissive:0xffffff,emissiveMap:gT});CX.tiledMats.push(gM);add(new THREE.PlaneGeometry(9,13.5),gM,gx-L.U[0]*1.62,6.75,gz-L.U[1]*1.62,ry+Math.PI);
+    const [dx2,dz2]=lmkAt(L,-t0+8,0);add(new THREE.CylinderGeometry(9.5,9.5,4,24),M.stone,dx2,h+2,dz2);add(new THREE.SphereGeometry(9.5,24,12,0,Math.PI*2,0,Math.PI/2),M.dome,dx2,h+4,dz2);
+    add(new THREE.CylinderGeometry(1.2,1.2,3,10),M.stone,dx2,h+14.5,dz2);add(new THREE.SphereGeometry(.8,8,6),M.gold,dx2,h+16.6,dz2)}
+  lmkEI(X);X.CUR.add(G);return true}
+const lmkEI=X=>{let k=null;try{k=X.ENV&&X.ENV.last}catch(e){}const e=k?.12+k.win*.88:.12;for(const m of CX.tiledMats)if(m.__lmk!==e&&m.emissive){m.emissiveIntensity=e}};   // 새로 만든 빛 재질도 지금 시각 밝기로(엔진은 시각이 바뀔 때만 맞춤)
+const L0=(THREE,o)=>new THREE.MeshLambertMaterial(Object.assign({color:0xffffff},o));
+{const b0=CX.building;CX.building=(b,X)=>lmkBuilding(b,X)||b0(b,X)}
+// 시청 앞 광장(분수 2·쌍등 가로등), 알렉상드르 3세 다리(금빛 말 기둥 4·가로등·난간), 브리오슈 도레(맥도날드 옆 빈 벽)
+function lmkInit(X){const THREE=X.THREE,M=lmkMats(X),G=new THREE.Group(),add=(g,m,x,y,z,ry)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.rotation.y=ry||0;G.add(o);return o};
+  const rd=(x,z)=>{try{return X.roadD(x,z)}catch(e){return -99}},free=(x,z,r)=>rd(x,z)<-r&&!X.inBuilding(x,z,r);const info={};
+  const lamp2=(x,z,hgt)=>{add(new THREE.CylinderGeometry(.09,.13,hgt,8),M.iron,x,hgt/2,z);add(new THREE.BoxGeometry(1.6,.08,.08),M.iron,x,hgt-.2,z);for(const s of [-.8,.8])add(new THREE.SphereGeometry(.28,10,8),M.glow,x+s,hgt,z);CX.solids.push([x,z,.3])};
+  // 시청 광장
+  {const L=LMK.hdv;let nf=0,nl=0;for(const v of [-34,34]){const [x,z]=lmkAt(L,-L.hu-34,v);if(!free(x,z,6))continue;nf++;
+      add(new THREE.CylinderGeometry(5.5,5.8,.7,24),M.stone,x,.35,z);add(new THREE.CylinderGeometry(5,5,.05,24),L0(THREE,{color:0x7fb0d0}),x,.68,z);add(new THREE.CylinderGeometry(.5,.8,2.4,10),M.stone,x,1.6,z);add(new THREE.CylinderGeometry(1.4,.3,.4,12),M.stone,x,2.9,z);
+      add(new THREE.ConeGeometry(.5,1.6,8,1,true),L0(THREE,{color:0xdff0fa,transparent:true,opacity:.7}),x,3.8,z);CX.solids.push([x,z,5.6])}
+    for(let v=-60;v<=60;v+=20){const [x,z]=lmkAt(L,-L.hu-14,v);if(!free(x,z,1))continue;lamp2(x,z,4.6);nl++}info.hdv=[nf,nl]}
+  // 다리: 물 위 구간 찾기
+  {const B=LMK.bridge,Q=t=>[B.p[0]+B.d[0]*t,B.p[1]+B.d[1]*t],nx=-B.d[1],nz=B.d[0];let t0=null,t1=null;for(let t=-80;t<=160;t+=1){const [x,z]=Q(t);if(X.inWater(x,z)){if(t0==null)t0=t;t1=t}}
+    if(t0!=null){const tm=(t0+t1)/2,[mx,mz]=Q(tm);let hw=6;for(let w=4;w<40;w+=.5){if(rd(mx+nx*w,mz+nz*w)<0&&rd(mx-nx*w,mz-nz*w)<0){hw=w;break}}
+      const ry=Math.atan2(B.d[0],B.d[1]);
+      const horse=(x,y,z,r)=>{const g=new THREE.Group();const p=(geo,px,py,pz,rx,rz)=>{const o=new THREE.Mesh(geo,M.gold);o.position.set(px,py,pz);o.rotation.set(rx||0,0,rz||0);g.add(o)};
+        p(new THREE.BoxGeometry(.9,.9,2.2),0,0,0);p(new THREE.BoxGeometry(.5,1.1,.5),0,.8,.9,-.5);p(new THREE.BoxGeometry(.4,.45,.8),0,1.35,1.3);for(const s of [-1,1]){p(new THREE.BoxGeometry(.18,1.2,.18),s*.3,-.9,.75);p(new THREE.BoxGeometry(.18,1.2,.18),s*.3,-.9,-.75);
+        p(new THREE.BoxGeometry(2.4,.08,1.1),s*1.4,.9,-.1,0,s*.55)}p(new THREE.BoxGeometry(.4,1.6,.4),0,1.4,-.3);g.position.set(x,y,z);g.rotation.y=r;G.add(g)};
+      for(const [t,sg] of [[t0-5,1],[t1+5,-1]])for(const s of [-1,1]){const [cx,cz]=Q(t),x=cx+nx*s*(hw+3.5),z=cz+nz*s*(hw+3.5);
+        add(new THREE.BoxGeometry(5.5,7,5.5),M.stone,x,3.5,z,ry);add(new THREE.BoxGeometry(3,10,3),M.stone,x,12,z,ry);add(new THREE.BoxGeometry(4,1,4),M.stone,x,17.5,z,ry);horse(x,19.6,z,ry+(sg>0?Math.PI:0));CX.solids.push([x,z,3.4])}
+      for(let t=t0+3;t<=t1-3;t+=13)for(const s of [-1,1]){const [cx,cz]=Q(t),x=cx+nx*s*(hw-.4),z=cz+nz*s*(hw-.4);add(new THREE.CylinderGeometry(.1,.16,5,8),M.iron,x,2.5,z);add(new THREE.BoxGeometry(.06,.06,1.4),M.iron,x,4.5,z,ry);
+        for(const k of [-.7,0,.7])add(new THREE.SphereGeometry(.26,10,8),M.glow,x+B.d[0]*k,k?4.6:5.2,z+B.d[1]*k);CX.solids.push([x,z,.3])}
+      for(const s of [-1,1]){const [ax,az]=Q(t0-3),[bx,bz]=Q(t1+3),len=t1-t0+6;add(new THREE.BoxGeometry(.12,.12,len),M.iron,(ax+bx)/2+nx*s*(hw-.1),1.05,(az+bz)/2+nz*s*(hw-.1),ry);add(new THREE.BoxGeometry(.05,.9,len),L0(THREE,{color:0x1c1d20,transparent:true,opacity:.6}),(ax+bx)/2+nx*s*(hw-.1),.55,(az+bz)/2+nz*s*(hw-.1),ry)}
+      info.bridge=[t0,t1,hw]}}
+  // 브리오슈 도레: 크림 간판판(빨간 글씨) + 빨강·흰 줄무늬 차양 + 빵 진열창
+  {const {a:A,b:Bp}=LMK.bri;let dx=Bp[0]-A[0],dz=Bp[1]-A[1];const len=Math.hypot(dx,dz);dx/=len;dz/=len;const nx=-dz,nz=dx,ry=Math.atan2(nx,nz),mx=(A[0]+Bp[0])/2,mz=(A[1]+Bp[1])/2,at=(o,y,w,h,m)=>add(new THREE.PlaneGeometry(w,h),m,mx+nx*o,y,mz+nz*o,ry);
+    const sT=lmkTex(X,512,48,(x,w,h)=>{x.fillStyle='#f5ecd6';x.fillRect(0,0,w,h);x.strokeStyle='#9c1b24';x.lineWidth=4;x.strokeRect(2,2,w-4,h-4);x.fillStyle='#9c1b24';x.font='bold 34px Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('BRIOCHE DORÉE',w/2,26)});
+    const sM=L0(THREE,{color:0xc8c8c8,map:sT,emissive:0xffffff,emissiveMap:sT});const wT=lmkTex(X,256,64,(x,w,h)=>{x.fillStyle='#cfe3ee';x.fillRect(0,0,w,h);x.fillStyle='#7a5030';x.fillRect(0,40,w,24);x.fillStyle='#d79a3c';for(let i=0;i<14;i++){x.beginPath();x.ellipse(10+i*18,38,7,4,0,0,7);x.fill()}x.fillStyle='#333';x.fillRect(126,0,4,h)});
+    const wE=lmkTex(X,256,64,(x,w,h)=>{x.fillStyle='#ffe2a8';x.fillRect(0,0,w,h);x.fillStyle='#000';x.fillRect(126,0,4,h)});const wM=L0(THREE,{color:0x707070,map:wT,emissive:0xffffff,emissiveMap:wE});
+    const aT=lmkTex(X,256,16,(x,w,h)=>{for(let i=0;i<16;i++){x.fillStyle=i%2?'#ffffff':'#c8202a';x.fillRect(i*16,0,16,h)}});const aM=L0(THREE,{map:aT,side:THREE.DoubleSide});CX.tiledMats.push(sM,wM);
+    at(.1,1.55,len-.8,2.6,wM);add(new THREE.BoxGeometry(len-.4,.95,.15),[sM,sM,sM,sM,sM,sM].map((m,i)=>i==4?sM:L0(THREE,{color:0xf5ecd6})),mx+nx*.12,4.0,mz+nz*.12,ry);
+    const aw=add(new THREE.PlaneGeometry(len-.2,1.3),aM,mx+nx*.68,3.2,mz+nz*.68,ry);aw.rotation.order='YXZ';aw.rotation.x=-1.05;info.bri=1}
+  lmkEI(X);X.scene.add(G);window.__lmk=info}
+{const i0=CX.init;CX.init=X=>{i0(X);try{lmkInit(X)}catch(e){console.error('lmk',e)}}}
 return CX})();
