@@ -596,3 +596,4 @@
 - (0.279) 잭 팔꿈치 일자로: 아래팔을 안쪽으로 18도 접음(KA.jack.fz, 사용자 선택 2번, 시안 docs/mockups/jack_elbow_cands.jpg, 결과 jack_elbow_fix.png)
 - (0.281) 시티 아케이드 고등학교(/school/) 취소로 지움(school 폴더·docs/school.md 삭제, 사용자 요청)
 - 2026-12-08 paris4: 오벨리스크 시안(docs/mockups/paris_obelisk.html·png 4개), 라이브 확인 스크립트 tools/tests/paris_live_shots.js(CHOOSE PLAYER→정보 입력→GO 넘기고 차를 옮겨 카메라 고정 촬영). 0.281 실제 주소에서 프렝탕·오데옹·레 알 확인, 오류 없음
+- 2026-12-08 paris4: 파리 메트로 표지판 2배+M 기둥 5m, 콩코르드 오벨리스크(분수 2·등 기둥, 시안 ③), extras.js v=48
