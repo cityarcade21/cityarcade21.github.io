@@ -3,6 +3,15 @@
 새 대화에서 먼저 읽는 문서입니다. 작업 규칙은 `CLAUDE.md`에 있습니다.
 2026-12-04에 사용량을 줄이려고 짧게 나눴습니다. **이 문서만 읽고 시작하고, 아래 "주제별 문서"는 그 주제를 고칠 때만 읽습니다.**
 
+## 어려운 일 10 → 11 인수인계 (2026-12-08)
+
+- (어려운 일 11이 한 일) 보도 턱·돌 테두리·둥근 모서리: index.html '연석' 블록을 새로 씀(사용자 승인 2안, docs/decisions.md 맨 아래). 차도 끝에 15cm 턱 + 폭 30cm 돌색(0xcfc8b8) 윗면, 교차로 모서리 반지름 3m(깎인 자리는 차도로 칠함), 그림만 바뀜. 엔진이 높이 0 전제라 보도 전체는 올리지 않고 테두리 뒤 1.2m를 비스듬히 내려 예전 높이에 이음(건물·사람·소품 높이는 그대로). 다른 길 위에 걸치는 조각·폭 1.5m 안 되는 분리대는 뺌. 켜진 도시: 맨해튼·파리·서울·잠실·방콕·호놀룰루(FEAT.curb 기본값 = 오프로드·지형 없는 도시). 꺼진 도시: 비크·로포텐·파타고니아·밸리·피지·카트만두(자연 길·지형이라 뺌. 켜려면 city.js features.curb:true, 사용자에게 물어야 함). 시험: `node tools/tests/curb_shot.js <접두어> <도시들>`(Q='&wide=1' 넓은 길, Q='&nofeat=curb' 끄기), 사진 docs/mockups/curb_cities.jpg. 스모크 12도시 통과, 서울 불러오기 +0.4초. 안 한 것: 실제 휴대폰 확인, 턱 바로 옆(1.2m 안)을 걷는 사람 발이 경사에 최대 15cm 묻히는 것 올려 주기, 비·눈 때 턱 색 바꾸기
+- (어려운 일 11이 한 일) 운전게임 K 하이힐 옷: 브랜치 `ccr-5f71f659-525y55` @ c7efe47에 올림(배포 전, 사용자 승인 전). 내용·남은 흠은 그 브랜치 docs/CHANGELOG.md 맨 아래 줄, 시안 docs/mockups/kay_heels_game_kal.jpg·kay_heels_game_bunny.jpg. K 의상 16에 보내는 메시지는 권한 검사에서 거부되어 못 보냄(K 의상 16이 git fetch로 확인하거나 사용자가 알려 줘야 함)
+
+- 잭 어깨·팔(브랜치 `claude/po2-passenger-mission`, 배포 전, 사용자 확인 중). 한 일: ① 캐릭터 고르기 카드(`chars/idle.js`)에도 아래팔 18도 안쪽 접기(fz) ② 셔츠만 좌우 맞춤(화면 오른쪽 팔 = 잭의 왼쪽을 거울로 뒤집음, 벨트·바지는 그대로) ③ 케이 어깨의 뼈 묶임을 잭 셔츠 어깨에 옮김(사용자 "케이어깨 참조") ④ 어깨 끝만 살짝 다듬기(사용자 선택 "후보 2의 절반": 4번·반경 .35~.8). 다시 만드는 순서: `python3 tools/characters/jack_mirror.py l` → `python3 tools/characters/jack_shoulder.py` → `python3 tools/characters/jack_shoulder_morph.py -9 -8 4 0.35 0.8 1`. 원본은 `tools/characters/makehuman/jack/game/jack_game.json`(손대지 않음), 결과는 `chars/jack/jack_game.json`. 모서리 이동량(`suit.mph`)은 팔을 내린 만큼 섞음(index.html `kayShoulder`·`SHF`, idle.js `shw`)
+- 잭 남은 것: 운전석에 앉은 잭 확인 안 함(kay_seat_shot.js는 케이 옷용). 가슴 사선 주름이 좌우에 생겨 게임 정면에서 V자로 보임(펴면 셔츠가 안으로 들어가 되돌림). 달릴 때 가랑이 천 늘어짐은 원래 모델부터 있던 것. 잭은 셔츠 속에 어깨·팔 몸이 없음(목·가슴 위와 손만). 손바닥이 앞을 향함·손가락 펴짐·걸을 때 손 모양은 사용자가 아직 고르지 않음. 배포 요청은 사용자가 고르면 보냄
+- 받은 어려운 일(끝남, 위 줄 참고): "K 의상 16"(session_01CejgdAvH3Ge3bhMs2Rp1QB) 요청, 브랜치 `ccr-5f71f659-525y55` @ 048280c. 운전게임(index.html)의 걷는·운전석 K가 하이힐 옷을 입게 하기: casino/kay.js의 noBase(기본 운동화 빼기, 25줄)·heel {foot:40, lift:0.083}(g2 높이 올림 39줄, heelFeet로 발끝 세움 84·94·101줄)·하이힐 색 무작위(list.json heels, fit())를 index.html로 옮김. 그다음 승무원(kal_01~03)·가능하면 바니걸(bunny_01·02)을 운전게임에서 시험(list.json casinoOnly: true라 index.html 약 4091줄 `Ls.filter(o=>!o.casinoOnly)`에서 빠짐. casinoOnly 빼기는 사용자 승인 뒤). 확인: `node tools/tests/kay_seat_shot.js <접두어> kal_01,kal_02,bunny_01`(서버 8802) + 걷는 K(발끝·몸 높이, 운동화 안 겹침). 운전석에서 치마 밑단·무릎이 뚫리면 game_calf_back.py·game_lap_crease.py. 결과 사진은 K 의상 16에 send_message로 보내면 그 세션이 사용자에게 시안으로 보여 줌(요청 세션이 그렇게 부탁함). K 의상 16은 그동안 index.html을 건드리지 않음
+
 ## 지금 상태
 
 - 실행 주소: https://cityarcade21.github.io/ (2026-12-03에 trimarrai/nightdrive에서 옮김. 저장소 cityarcade21/cityarcade21.github.io. 예전 주소 trimarrai.github.io/nightdrive/와 /nightdrive/paris/는 새 주소로 넘겨 준다. 넘겨 주는 페이지는 새 저장소를 만들지 않고 사용자의 기존 사이트 저장소 trimarrai/trimarrai.github.io의 nightdrive/ 폴더에 두었다(새 저장소는 비공개로만 만들 수 있어 무료 Pages가 안 되므로). 예전 주소에 저장된 돈은 넘어가지 않는다)
@@ -53,6 +62,20 @@
 - 화면 확인 요령: 실제 주소는 `?at=lon,lat`로 출발하면 가까운 길 한가운데에 놓여 원하는 방향이 잘 안 나온다. 로컬에서는 index.html의 `placeOnEdge(player,e7,...)` 뒤에 임시로 `xzTMP=x,z&hdTMP=각도`(앞 방향 = sin h, cos h; h=3.14가 북쪽) 코드를 넣고 찍은 뒤 커밋 전에 꼭 지운다. 시작 화면은 `window.__cityReady` 뒤 `#start`를 click()
 - 주의: extras.js?v 번호는 모든 도시가 같이 쓴다. main을 합칠 때 번호가 겹치면 하나 올린다. CHANGELOG 합칠 때 이미 번호 붙은 줄이 번호 없이 중복으로 남지 않게 본다
 
+## PO4 → PO5 인수인계 (2026-12-08)
+
+- PO4가 끝낸 것
+  - 1인칭 차: 눈 1.62m·기울기 .12, 세로 화면 3D 핸들 숨김, 앞유리 위 틀 올림, 보닛 번짐 고침(1인칭 동안 내 차 재질을 복사해 반사 끔. 원인: 2초마다 낮밤 광택 조정이 원본 광택을 되돌림). 커밋 fbbd159
+  - 걷기 1인칭(시안 docs/mockups/walk_fpv.png 1안): 어려운 일 10이 만듦(814e21a3). 걷기 1인칭 조작은 좌우=몸 돌리기, 앞뒤=걷기
+  - 화면 도시 이름 Seoul→Seoul Gangnam, Jamsil→Seoul Jamsil(주소·저장 이름은 그대로, 사용자 선택). 도시 카드 긴 이름 두 줄(시안 city_name_long 2안)
+  - 위 셋은 배포 세션에 c5242a38로 배포 요청함(반영 확인 안 함)
+  - 플레이어 정보 화면 캐릭터 칸 지우고 STEP 옆 ‹ Back(커밋 2dafdf0). **배포 요청 안 함** → 다음 묶음과 같이 요청할 것
+- 넘긴 일(완료 메시지 안 옴, git으로 확인)
+  - 보도 15cm·30cm 밝은 돌색 테두리·모서리 3m, 부딪힘 그대로(decisions.md 맨 아래, 시안 sidewalk_curb 2안): 어려운 일 11
+  - 레인지로버 닮은 SUV: 새 세션 "레인지로버 (Fable)" session_01CejgdAvQEugdjwEwHtx4is, 브랜치 claude/range-rover. 타이칸은 사용자가 포기
+- 사용자가 아직 고르지 않은 것: 걸을 때 차 안 대사("Glad I'm in the car." 등 잭 fight 4줄, 케이도 확인) 빼기 / 새 대사 만들기, 배포 뒤 실제 주소 확인
+- 규칙 변경: 어려운 일(Fable) 세션도 완료 메시지 안 보냄(CLAUDE.md)
+
 ## PO3 → PO4 인수인계 (2026-12-08)
 
 - PO3가 끝낸 것(모두 배포 요청함, 0.278까지 실제 주소 반영 확인 일부): 고르기 실사 사진(img/chars/*.webp)+숨쉬기, 잭 앞·기본값, GO 버튼 아래 고정 칸(시안 A, 0.278), 도시 고르기 오른쪽 위 사람 아이콘 #cpChar로 캐릭터 바꾸기·닉네임 줄 지움(시안 1), 버드 모드 끌기 시야 반대로(스트리트뷰 방식). 마지막 두 개는 커밋 dee1037d로 배포 요청함(반영 확인 안 함, 사용자가 "확인 필요 없음"이라 한 적 있음)
@@ -75,7 +98,7 @@
 - (2026-12-04 공통 작업 세션) 로딩 화면 도시 사진·도시 카드 높이·네비 끄고 켜기 버튼(#b-nav, PC N키)·겹침 고침은 0.136~0.140에 모두 배포됨. 남은 것 없음
 - 배고픔(HUNGRY) 시스템: 2026-12-04 사용자가 "나중에"로 미룸(기름만 먼저 함). 규칙: 배고프면 편의점 또는 사망, 돈 떨어지면 벌어야 함, 아주 천천히
 
-- 잠실(2026-12-08): 굴다리(0.247 배포)·호숫가 사람·앉는 나무 스탠드(배포 요청, 확인 전). 다음: 호수 모서리 4곳 계단 광장 시안. 자세한 건 `docs/cities/jamsil.md` 맨 끝 "잠실2 → 잠실3"
+- 잠실(2026-12-08): 큰 모서리 계단광장 배포 요청(확인 전), 다음 명소 5곳(몰·실내 놀이공원 돔·호텔·서울놀이마당·수변무대). 자세한 건 `docs/cities/jamsil.md` 맨 끝 "잠실3 → 잠실4"
 
 - 서울: 넓히기 D안(강남역~신사·압구정, 한남대교·동호대교, 한강)과 엔진 메모리 줄이기는 0.117에 배포됨. 남은 것은 실제 휴대폰 확인(메모리·처음 불러오기가 가장 걱정), 간판 1.5배(시안 seoul_towers_signs.html ②), 남은 명소 모양, 먼 건물 회색/숨김 손보기. 자세한 건 `docs/cities/seoul.md` 맨 끝
 
