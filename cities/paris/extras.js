@@ -727,4 +727,61 @@ function luxTick(dt,T){const S=LUXS;if(!S||!T.player)return;const d=Math.hypot(T
   S.hullM.instanceMatrix.needsUpdate=S.sailM.instanceMatrix.needsUpdate=true}
 {const i0=CX.init;CX.init=X=>{i0(X);try{luxBuild(X)}catch(e){console.error('lux',e)}}}
 CX.tick=(prev=>(dt,T)=>{prev&&prev(dt,T);luxTick(dt,T)})(CX.tick);
+// ---------- 뤽상부르역 앞(에드몽 로스탕 광장) 맥도날드 + RER 입구(2026-12-08 사용자 선택, 시안 paris_mcdo_rer ②): 빨간 차양·노란 M 띠, 모서리 세로 간판,
+//   보도에 RER 계단 입구(난간 3면)와 둥근 RER·B 표지 기둥. 간판·진열창은 밤에 빛남 ----------
+const MCD={faces:[[[1498.3,1862.4],[1491.9,1879.2],[1506,1876]]],corner:[1498.3,1862.4],rer:[1486,1902],kiosk:[[1508.5,1861.8],[1495,1867]]};
+let MCDK=null;   // 모퉁이 단층 건물(엔진이면 TABAC 가게)을 맥도날드 단층 매장으로: CX.building에서 만들 때 쓸 재질
+function mcdBuild(X){const THREE=X.THREE,G=new THREE.Group(),L=(c,o)=>new THREE.MeshLambertMaterial(Object.assign({color:c},o||{}));
+  const add=(g,m,x,y,z,ry)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.rotation.y=ry||0;G.add(o);return o};
+  const tex=(w,h,f)=>{const [c,x]=X.cnv(w,h);f(x,w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=X.aniso;return t};
+  const M=(x,cx,cy,s,col)=>{x.strokeStyle=col;x.lineWidth=s*.34;x.lineCap='round';x.beginPath();x.moveTo(cx-s,cy+s*.9);x.quadraticCurveTo(cx-s*.85,cy-s,cx-s*.45,cy-s);x.quadraticCurveTo(cx-s*.1,cy-s,cx,cy+s*.15);x.quadraticCurveTo(cx+s*.1,cy-s,cx+s*.45,cy-s);x.quadraticCurveTo(cx+s*.85,cy-s,cx+s,cy+s*.9);x.stroke()};
+  const red=0xd81f26,yel='#ffc72c';
+  const band=(len)=>{const n=Math.max(1,Math.round(len/7)),t=tex(256*n,40,(x,w,h)=>{x.fillStyle='#d81f26';x.fillRect(0,0,w,h);for(let i=0;i<n;i++){M(x,i*256+40,21,13,yel);x.fillStyle=yel;x.font='bold 26px Arial,sans-serif';x.textBaseline='middle';x.fillText("McDonald's",i*256+70,22)}});
+    const m=L(0xffffff,{map:t,emissive:0xffffff,emissiveMap:t});CX.tiledMats.push(m);return m};
+  const glassT=tex(128,64,(x,w,h)=>{x.fillStyle='#8fa8b8';x.fillRect(0,0,w,h);x.fillStyle='#c8302e';x.fillRect(10,8,40,12);x.fillRect(70,8,40,12);x.fillStyle='#e8d27a';x.fillRect(12,10,36,3);x.fillRect(72,10,36,3);
+    x.fillStyle='#5a3a2a';x.fillRect(0,46,w,18);x.fillStyle='#2a2d33';for(let i=0;i<=4;i++)x.fillRect(i*31,0,3,h)});
+  const glowT=tex(128,64,(x,w,h)=>{x.fillStyle='#000';x.fillRect(0,0,w,h);x.fillStyle='#ffd8a0';x.fillRect(4,4,w-8,h-8);x.fillStyle='#000';for(let i=0;i<=4;i++)x.fillRect(i*31,0,3,h)});
+  const glass=L(0xffffff,{map:glassT,emissive:0xffffff,emissiveMap:glowT});CX.tiledMats.push(glass);
+  const awn=L(red),iron=L(0x1c1d20);MCDK={band,glass,awn,L};
+  for(const [A,B,C] of MCD.faces){let dx=B[0]-A[0],dz=B[1]-A[1];const len=Math.hypot(dx,dz);dx/=len;dz/=len;let nx=-dz,nz=dx;const mx=(A[0]+B[0])/2,mz=(A[1]+B[1])/2;if((mx-C[0])*nx+(mz-C[1])*nz<0){nx=-nx;nz=-nz}
+    const ry=Math.atan2(nx,nz),w=len-.4;   // 판(PlaneGeometry)의 앞(+z)이 바깥을 보게
+    add(new THREE.PlaneGeometry(w-.4,2.9),glass,mx+nx*.07,1.55,mz+nz*.07,ry);
+    const a=add(new THREE.BoxGeometry(w,.08,1.4),awn,mx+nx*.72,3.55,mz+nz*.72,ry);a.rotateX(.32);   // 바깥으로 내려가는 차양
+    add(new THREE.PlaneGeometry(w,.55),band(w),mx+nx*1.42,3.1,mz+nz*1.42,ry);
+    for(const s of [-1,1])add(new THREE.BoxGeometry(.06,.55,1.4),awn,mx+dx*s*w/2+nx*.72,3.3,mz+dz*s*w/2+nz*.72,ry)}
+  // 모서리 세로 간판(양면 M 3개)
+  {const t=tex(64,256,(x,w,h)=>{x.fillStyle='#d81f26';x.fillRect(0,0,w,h);x.strokeStyle=yel;x.lineWidth=4;x.strokeRect(3,3,w-6,h-6);for(let i=0;i<3;i++)M(x,32,50+i*78,20,yel)}),m=L(0xffffff,{map:t,emissive:0xffffff,emissiveMap:t});CX.tiledMats.push(m);
+    const [cx,cz]=MCD.corner,ox=-.62,oz=-.78,px=cx+ox*1.1,pz=cz+oz*1.1,ry=Math.atan2(-oz,ox);   // 모서리에서 바깥(북서쪽)으로
+    add(new THREE.BoxGeometry(.4,4.2,1.1),awn,px,7.4,pz,ry);for(const s of [-1,1]){const p=add(new THREE.PlaneGeometry(1.0,4.0),m,px+Math.cos(ry)*.21*s,7.4,pz-Math.sin(ry)*.21*s,ry+Math.PI/2*s)}
+    add(new THREE.BoxGeometry(.08,.08,1.2),iron,px-ox*.3,9.2,pz-oz*.3,ry)}
+  // RER 입구: 보도에서 길과 나란하게 놓을 자리 찾기
+  const rd=(x,z)=>{try{return X.roadD(x,z)}catch(e){return -99}};
+  let best=null;for(let i=-20;i<=20;i++)for(let j=-20;j<=20;j++){const x=MCD.rer[0]+i,z=MCD.rer[1]+j,d=rd(x,z);if(d>-1.6||d<-3.8)continue;if(X.inBuilding(x,z,1.4))continue;
+    const e=.6,gx=rd(x+e,z)-rd(x-e,z),gz=rd(x,z+e)-rd(x,z-e),gl=Math.hypot(gx,gz)||1,tx=-gz/gl,tz=gx/gl;let ok=true;for(const k of [-3.3,3.3]){const q=rd(x+tx*k,z+tz*k);if(q>-1.4||X.inBuilding(x+tx*k,z+tz*k,1.3))ok=false}
+    if(!ok)continue;const sc=Math.hypot(i,j);if(!best||sc<best.sc)best={x,z,tx,tz,sc,d}}
+  if(best){const {x,z,tx,tz}=best,ry=Math.atan2(tx,tz),Lh=2.7,Wh=1.25;
+    const stT=tex(64,128,(c,w,h)=>{c.fillStyle='#24232a';c.fillRect(0,0,w,h);for(let i=0;i<12;i++){c.fillStyle=`rgb(${60+i*5},${58+i*5},${66+i*5})`;c.fillRect(0,i*10.6,w,3)}});
+    const st=add(new THREE.PlaneGeometry(Wh*2,Lh*2),L(0xffffff,{map:stT,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),x,.035,z,0);st.rotation.set(-Math.PI/2,0,ry,'YXZ');
+    const rail=(ax,az,bx,bz)=>{const l=Math.hypot(bx-ax,bz-az),r=Math.atan2(bx-ax,bz-az);add(new THREE.BoxGeometry(.06,.06,l),iron,(ax+bx)/2,1.05,(az+bz)/2,r);
+      for(let k=0;k<=Math.round(l/.5);k++){const t=k/Math.round(l/.5);add(new THREE.BoxGeometry(.03,1.05,.03),iron,ax+(bx-ax)*t,.52,az+(bz-az)*t,r)}
+      for(let k=0;k<=Math.ceil(l);k++){const t=k/Math.ceil(l);CX.solids.push([ax+(bx-ax)*t,az+(bz-az)*t,.25])}};
+    const nx=-tz,nz=tx,P=(u,v)=>[x+tx*u+nx*v,z+tz*u+nz*v];
+    rail(...P(-Lh,-Wh),...P(Lh,-Wh));rail(...P(-Lh,Wh),...P(Lh,Wh));rail(...P(Lh,-Wh),...P(Lh,Wh));   // 계단 입구(-Lh 쪽)는 열어 둔다
+    const [px,pz]=P(-Lh-.5,Wh+.4);add(new THREE.CylinderGeometry(.07,.09,3.6,8),iron,px,1.8,pz);CX.solids.push([px,pz,.3]);
+    const disc=(txt,bg,r,fs)=>{const t=tex(128,128,(c,w,h)=>{c.fillStyle='#fff';c.beginPath();c.arc(64,64,63,0,7);c.fill();c.fillStyle=bg;c.beginPath();c.arc(64,64,56,0,7);c.fill();c.fillStyle='#fff';c.font=`bold ${fs}px Arial,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(txt,64,68)});
+      const m=L(0xffffff,{map:t,transparent:true,alphaTest:.5,side:THREE.DoubleSide,emissive:0xffffff,emissiveMap:t});CX.tiledMats.push(m);return [new THREE.CircleGeometry(r,24),m]};
+    const [dg,dm]=disc('RER','#1f4fa0',.55,46),[bg,bm]=disc('B','#5291ce',.28,70),ry2=Math.atan2(nx,nz);dm.side=bm.side=THREE.FrontSide;
+    for(const k of [0,1]){const r=ry2+k*Math.PI,o=k?-.02:.02;add(dg,dm,px+nx*o,3.75,pz+nz*o,r);add(bg,bm,px+tx*.62+nx*o,3.3,pz+tz*.62+nz*o,r)}}
+  X.scene.add(G);window.__mcd={rer:best?[+best.x.toFixed(1),+best.z.toFixed(1),+best.d.toFixed(1)]:null}}
+{const i0=CX.init;CX.init=X=>{i0(X);try{mcdBuild(X)}catch(e){console.error('mcd',e)}}}
+function mcdKiosk(b,X){if(b.h>12&&near(bCen(b),[1506,1876],3))b.noShop=true;   // 모퉁이 큰 건물: 엔진 1층 가게(TABAC 등)를 끄고 맥도날드 진열창만
+  if(!MCDK||b.h>12||!MCD.kiosk.some(k=>near(bCen(b),k,2.5)))return false;const THREE=X.THREE,G=new THREE.Group(),P=b.pts,{band,glass,awn,L}=MCDK,H=4.3;
+  let cx=0,cz=0;for(const p of P){cx+=p[0];cz+=p[1]}cx/=P.length;cz/=P.length;
+  const sh=new THREE.Shape(P.map(p=>new THREE.Vector2(p[0],-p[1])));const body=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:H,bevelEnabled:false}).rotateX(-Math.PI/2),L(0x3a3236));G.add(body);
+  const roof=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.25,bevelEnabled:false}).rotateX(-Math.PI/2),awn);roof.position.y=H;G.add(roof);
+  for(let i=0;i<P.length;i++){const A=P[i],B=P[(i+1)%P.length];let dx=B[0]-A[0],dz=B[1]-A[1];const len=Math.hypot(dx,dz);if(len<1.5)continue;dx/=len;dz/=len;let nx=-dz,nz=dx;const mx=(A[0]+B[0])/2,mz=(A[1]+B[1])/2;if((mx-cx)*nx+(mz-cz)*nz<0){nx=-nx;nz=-nz}
+    const ry=Math.atan2(nx,nz),pl=(w,h,m,y,o)=>{const q=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);q.position.set(mx+nx*o,y,mz+nz*o);q.rotation.y=ry;G.add(q)};
+    pl(len-.5,2.8,glass,1.5,.03);pl(len,.95,band(len),3.75,.03)}
+  X.CUR.add(G);window.__mcdK=1;return true}
+{const b0=CX.building;CX.building=(b,X)=>mcdKiosk(b,X)||b0(b,X)}
 return CX})();
