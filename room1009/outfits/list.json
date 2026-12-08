@@ -693,5 +693,14 @@
    "bunny": "bunny_02.jpg",
    "ears": "bunny_02.jpg"
   }
+ },
+ {
+  "id": "kal_01",
+  "shape": "kal",
+  "name": "승무원 유니폼(청자·아이보리)",
+  "tex": {
+   "jacket": "kal_jacket_01.jpg",
+   "skirt": "kal_skirt_01.jpg"
+  }
  }
 ]
