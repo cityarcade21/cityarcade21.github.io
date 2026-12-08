@@ -4225,7 +4225,12 @@ function stepWalker(dt){
   let mag=Math.min(1,Math.hypot(ix,iy));if(mag<.18)mag=0;
   const run=(k.ShiftLeft||k.ShiftRight||tGas)&&mag>0;
   let sp=0;
-  if(mag){
+  if(fpWalk()){   // 걷기 1인칭(2026-12-08): 보는 쪽이 곧 몸 방향이라 좌우는 몸을 돌리고 앞뒤로만 걷는다(3인칭 방식 그대로면 옆으로 밀 때 제자리에서 빙빙 돈다)
+    if(Math.abs(ix)>.12)w.h=wrapA(w.h-ix*(.5+.5*Math.abs(ix))*2.4*dt);w.camYaw=w.h;
+    const f=Math.abs(iy)<.18?0:clamp(iy,-1,1);
+    if(f){sp=((k.ShiftLeft||k.ShiftRight||tGas)&&f>0?KR.sp:KW.sp)*Math.abs(f)*(f<0?.6:1);const d=f<0?-1:1;w.x+=Math.sin(w.h)*sp*dt*d;w.z+=Math.cos(w.h)*sp*dt*d}
+    w.bob=(w.bob||0)+sp*dt;
+  }else if(mag){
     // 화면 기준 방향: 위 = 카메라가 보는 쪽, 오른쪽 = 화면 오른쪽
     const cf=Math.sin(w.camYaw),cz=Math.cos(w.camYaw),dx=cf*iy-cz*ix,dz=cz*iy+cf*ix,L=Math.hypot(dx,dz);
     const th=Math.atan2(dx,dz);w.h=wrapA(w.h+wrapA(th-w.h)*Math.min(1,dt*11));
@@ -4633,7 +4638,10 @@ function fpSet(on){const P=player.parts;if(on&&P.inner)fpCockpit(P);
   if(on===fpOn&&P===fpCar)return;
   if(fpCar&&fpCar!==P){if(fpCar.fpc)fpCar.fpc.visible=false;if(fpCar.fpw)fpCar.fpw.visible=false;if(fpCar.inner)fpGloss(fpCar,false);if(fpCar.wheel){fpCar.wheel.visible=true;fpCar.wheel.parent.rotation.x=WHEEL_T}fpHide(fpCar,false)}
   fpOn=on;fpCar=P;if(P.inner)fpGloss(P,on);if(P.wheel)P.wheel.visible=!on||camera.aspect>=1;if(P.fpc)P.fpc.visible=on;if(P.fpw)P.fpw.visible=on;if(P.wheel)P.wheel.parent.rotation.x=on?FP_WT:WHEEL_T;fpHide(P,on);camera.near=on?.05:.5;camera.updateProjectionMatrix()}
-let fpCar=null;
+let fpCar=null,fpWk=false;
+/* 걷기 1인칭(2026-12-08 사용자 승인 1안): 1P가 켜진 채 걸으면 눈높이 시점. 버드 모드·전망 카메라 동안은 3인칭으로 돌아가고 몸도 다시 보인다 */
+function fpWalk(){return onFoot&&!!walker.P&&fpv()&&!VP.k&&!BIRD.on}
+function fpFoot(on){if(onFoot&&walker.P)walker.P.root.visible=!on;if(on===fpWk)return;fpWk=on;camera.near=on||fpOn?.05:.5;camera.updateProjectionMatrix()}
 function fpGloss(P,on){let r=P.inner;while(r.parent&&!r.parent.isScene)r=r.parent;r.traverse(o=>{if(!o.isMesh||!o.material)return;if(on){if(o.__fm)return;o.__fm=o.material;const cl=m=>{if(!m.specular&&m.roughness===undefined)return m;const c=m.clone();c.__fp=1;if(Object.prototype.hasOwnProperty.call(m,"onBeforeCompile")){c.onBeforeCompile=m.onBeforeCompile;c.customProgramCacheKey=m.customProgramCacheKey}if(c.specular)c.specular.setRGB(0,0,0);if(c.roughness!==undefined){c.roughness=1;c.metalness=0}return c};o.material=Array.isArray(o.material)?o.material.map(cl):cl(o.material)}else if(o.__fm){for(const m of [].concat(o.material))if(m.__fp)m.dispose();o.material=o.__fm;delete o.__fm}})}   // 1인칭 동안 내 차 재질만 복사해 반사를 끈다(보닛 하얀 번짐). 같은 색 다른 차와 2초마다 도는 낮밤 광택 조정은 원본 재질이라 영향 없음
 function fpHide(P,on){const m=P.models&&P.models[0];if(m&&m.KD){m.KD.K.g2.visible=!on;return}if(!m||!m.T)return;m.T.neck.visible=!on;for(const o of m.T.torso.children)if(o.isMesh)o.visible=!on;m.T.la.sh.visible=m.T.ra.sh.visible=!on}   // 몸통·팔은 숨기고 핸들에 붙인 손만 보인다
 function navOff(){try{return localStorage.getItem('cx-navoff')==='1'}catch(e){return false}}
@@ -4914,7 +4922,7 @@ function update(dt){
   marker.g.position.set(mission.x,0,mission.z);marker.gem.rotation.y+=dt*2;marker.gem.position.y=3.2+Math.sin(elapsed*3)*.4;
 
   // 카메라
-  const fp=fpv()&&!onFoot&&player.parts.inner&&!VP.k&&!BIRD.on;fpSet(fp);
+  const fp=fpv()&&!onFoot&&player.parts.inner&&!VP.k&&!BIRD.on;fpSet(fp);const fw=fpWalk();fpFoot(fw);
   const cyaw=onFoot?walker.camYaw:player.h,fx=Math.sin(cyaw),fz=Math.cos(cyaw),sp=onFoot?0:player.speed;
   let back=onFoot?4.4:8.6+sp*.06,up=onFoot?2.5+walker.y:3.5+sp*.025;
   /* 좁은 골목 카메라(2026-12-05, 카트만두 타멜·방콕 소이): 차가 벽 쪽에 붙어 달리면 바로 뒤 카메라도 벽에 붙어 벽이 화면 절반을 가렸다.
@@ -4939,8 +4947,12 @@ function update(dt){
     {const W=player.parts.wheel;if(W)W.visible=camera.aspect>=1}camera.position.set(FP_EYE[0],FP_EYE[1],FP_EYE[2]);I.localToWorld(camera.position);camPos.copy(camera.position);
     if(shake>0){camera.position.y+=rf(-1,1)*shake*.08;shake=Math.max(0,shake-dt*2.5)}
     camLook.set(FP_EYE[0]-player.steer*1.2,FP_EYE[1]-12*(camera.aspect<1?0.12:.12),FP_EYE[2]+12);I.localToWorld(camLook)}   // 세로 화면은 아래를 더 내려다봐 핸들이 화면 버튼 위로 오게
+  if(fw){const ey=walker.y+FP_EYE[1]+Math.sin((walker.bob||0)*4.4)*.012;   // 걷기 1인칭: 몸은 숨기고 눈높이에서 몸이 향한 쪽을 본다(시안 docs/mockups/walk_fpv.png 1안)
+    camera.position.set(walker.x+fx*.1,ey,walker.z+fz*.1);camPos.copy(camera.position);
+    if(shake>0){camera.position.y+=rf(-1,1)*shake*.08;shake=Math.max(0,shake-dt*2.5)}
+    camLook.set(walker.x+fx*12,ey-.7,walker.z+fz*12)}
   camera.lookAt(camLook);
-  const fov=(fp?70:62)+sp*(fp?.12:.22)+(inp.boost?8:0);if(Math.abs(camera.fov-fov)>.05){camera.fov+=(fov-camera.fov)*Math.min(1,dt*4);camera.updateProjectionMatrix()}
+  const fov=(fp||fw?70:62)+sp*(fp?.12:.22)+(inp.boost?8:0);if(Math.abs(camera.fov-fov)>.05){camera.fov+=(fov-camera.fov)*Math.min(1,dt*4);camera.updateProjectionMatrix()}
   if(BIRD.on)birdCam(dt);
   window.__sky.position.copy(camera.position);
 
