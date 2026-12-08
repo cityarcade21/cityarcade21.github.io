@@ -653,7 +653,7 @@ if(window.EMBED){try{parent.__shell.ready()}catch(e){}}</script>
     else if(f&&!f.soon)C=f;
     else if(f)window.CITY_NOTE=f.name+' is coming soon. Opening Manhattan for now.'}catch(e){}
   const id=C.id;window.CITY_ID=id;window.CITY_DIR='cities/'+id+'/';
-  document.write('<script src="cities/'+id+'/city.js?v=63"><\/script><script src="cities/'+id+'/map.js?v=44"><\/script>'+(C.terrain?'<script src="cities/'+id+'/terrain.js?v=2"><\/script>':'')+(C.extras?'<script src="cities/'+id+'/extras.js?v=61"><\/script>':''));   // extras.js: 도시 전용 모양·소품(ENGINE_PLAN 6단계)
+  document.write('<script src="cities/'+id+'/city.js?v=64"><\/script><script src="cities/'+id+'/map.js?v=44"><\/script>'+(C.terrain?'<script src="cities/'+id+'/terrain.js?v=2"><\/script>':'')+(C.extras?'<script src="cities/'+id+'/extras.js?v=63"><\/script>':''));   // extras.js: 도시 전용 모양·소품(ENGINE_PLAN 6단계)
 })();
 </script>
 <!--/CITY-LOAD-->
@@ -897,7 +897,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const wrapA=a=>{if(!isFinite(a))return 0;if(a>Math.PI||a<-Math.PI)a-=Math.PI*2*Math.round(a/(Math.PI*2));return a};   // 값이 엉뚱해도 끝없이 돌지 않게
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 /* 도시 설정(cities/<도시>/city.js)으로 시작 화면 글자 채우기 */
-const VERSION='0.297';
+const VERSION='0.298';
 document.title='City Arcade: '+CITY.name;
 if(CITY.intro){const I=CITY.intro,b=$('#cityIntro'),e=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));   // 도시 소개 카드(city.js intro{name,line,items:[{svg,text}]})
   b.innerHTML=`<div class="ciName">${e(I.name||CITY.label)}</div><div class="ciCard">${I.line?`<p>${e(I.line)}</p>`:''}${(I.items||[]).map(it=>`<div class="ciIt">${it.svg||''}<span>${e(it.text)}</span></div>`).join('')}</div>`;b.hidden=false;$('#title').classList.add('hasIntro')}
@@ -908,10 +908,10 @@ if(window.CITY_NOTE){const n=document.createElement('p');n.className='note';n.id
    8번가~5번가, 42번가~센트럴 파크 사우스. 애비뉴가 화면 세로(z)로 서도록 28.9도 돌렸다. 북쪽이 -z */
 const MT=window.CITY_MAP;
 /* 도시마다 켜고 끄는 기능 (cities/<도시>/city.js의 features). 꺼진 기능은 자료를 비워 두면 관련 코드가 아무것도 하지 않는다.
-   plaza: 보행 광장(타임스스퀘어: 분홍 바닥, 전광판, 붐빔)  park: 공원(경계, 돌담과 입구, 산책로, 나무)  landmarks: 명소 모양·간판·이름표  curb: 차도 가장자리 연석(격자 도시용. 넓은 도로가 나란히 겹치는 지도에선 차선을 가로지를 수 있어 기본은 끔)
+   plaza: 보행 광장(타임스스퀘어: 분홍 바닥, 전광판, 붐빔)  park: 공원(경계, 돌담과 입구, 산책로, 나무)  landmarks: 명소 모양·간판·이름표  curb: 차도 끝 연석(15cm 턱 + 30cm 돌 테두리 + 둥근 모서리. 시험: ?nofeat=curb)
    시험용: 주소에 ?nofeat=park,plaza,landmarks */
 const STY=CITY.style||{};
-const FEAT=Object.assign({plaza:true,park:true,landmarks:true,curb:false},CITY.features||{});
+const FEAT=Object.assign({plaza:true,park:true,landmarks:true,curb:!(STY.offroad||window.CITY_TERRAIN)},CITY.features||{});   // curb: 도시 길(보도 있는 곳)은 기본 켬, 자연 코스(오프로드·지형 있는 곳)는 기본 끔
 try{for(const k of (new URLSearchParams(location.search).get('nofeat')||'').split(','))if(k in FEAT)FEAT[k]=false}catch(e){}
 if(!FEAT.plaza||!MT.plaza)MT.plaza=[];
 if(!FEAT.park||!MT.park||!MT.parkPoly){MT.park=[];MT.parkPoly=[]}
@@ -953,7 +953,7 @@ const EDGES=MT.edges.map((r,k)=>{const A=NODES[r[0]],B=NODES[r[1]],pts=[[A.x,A.z
   const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
   const e={id:k,a:r[0],b:r[1],w:r[2]/10,hw:r[2]/20,ow:!!r[3],name:NAMES[r[4]],cls:r[5],drive:!!r[6],pts,cum,len:cum[cum.length-1]};
   A.e.push(e);B.e.push(e);if(e.drive){A.de.push(e);B.de.push(e)}return e});
-const DEDGES=EDGES.filter(e=>e.drive), DNODES=NODES.filter(n=>n.de.length);
+const DEDGES=EDGES.filter(e=>e.drive), DNODES=NODES.filter(n=>n.de.length);window.__nodes=NODES;   // 시험 도구용(tools/tests/curb_shot.js)
 // 칸 열쇠: map.js에 tile(칸 크기, 0.1m)이 있으면 길·교차로·공원 길에 칸 열쇠를 단다. 없으면(맨해튼) 모두 'all'
 const TSZ=MT.tile?MT.tile/10:0,TKEY=(x,z)=>TSZ?Math.floor(x/TSZ)+','+Math.floor(z/TSZ):'all';
 for(const e of EDGES){const m=edgeAt(e,e.len/2);e.mid=m;e.tk=TKEY(m.x,m.z)}for(const n of NODES)n.tk=TKEY(n.x,n.z);
@@ -1217,26 +1217,61 @@ function* genGround(TC){const scene=TC.G;CUR=TC.G;CURK=TC.K;try{
   }
   const lm=c=>new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
   for(const [B,k,c] of [[Y,'ly',STY.centerLine||0xe9c46a],[Wt,'lw',0xd8d2d8],[C,'lc',0x8a8294],[Z,'lz',0xcfc8d4]])if(!TC.K||B.p.length)flatMesh(B,shared(TC,k,()=>lm(c)),4);   // 중앙선 색: style.centerLine(파리는 흰색)
-  // 연석: 차도 가장자리를 살짝 높여(옆면 + 윗면) 보도와 차도의 경계가 턱으로 보이게 한다. 그림만 바뀌고 부딪힘은 예전과 같다
-  if(FEAT.curb){const CH=.16,CW=.32,T=new Map(),_kq={d:0,nx:0,nz:0,e:null};
-    const put=(x,y,z,nx,ny,nz)=>{const k=Math.floor(x/300)+':'+Math.floor(z/300);let t=T.get(k);if(!t)T.set(k,t={p:[],n:[]});t.p.push(x,y,z);t.n.push(nx,ny,nz)};
-    const quad=(a,b,c,d,n)=>{for(const q of [a,b,c,a,c,d])put(q[0],q[1],q[2],n[0],n[1],n[2])};
-    for(const e of TC.E){
-      const ia=NODES[e.a].e.length>=3,ib=NODES[e.b].e.length>=3;
-      const s0=ia?crossHW(e.a,e)+4.4:0,s1=ib?e.len-crossHW(e.b,e)-4.4:e.len;if(s1-s0<2)continue;
-      const A=ia?s0-4.4:0,Bn=ib?s1+4.4:e.len;
-      for(let i=1;i<e.pts.length;i++){const a=Math.max(A,e.cum[i-1]),b=Math.min(Bn,e.cum[i]);if(b-a<.01)continue;
-        const p=e.pts[i-1],q=e.pts[i],L=(e.cum[i]-e.cum[i-1])||1,dx=(q[0]-p[0])/L,dz=(q[1]-p[1])/L,rx=-dz,rz=dx,ta=a-e.cum[i-1],tb=b-e.cum[i-1];
-        const P=(t,o,y)=>[p[0]+dx*t+rx*o,y,p[1]+dz*t+rz*o];
-        const np=Math.max(1,Math.ceil((tb-ta)/1.5));
-        for(const sg of [1,-1]){const o=sg*e.hw,o2=sg*(e.hw+CW);
-          for(let k=0;k<np;k++){const u0=ta+(tb-ta)*k/np,u1=ta+(tb-ta)*(k+1)/np,m=P((u0+u1)/2,sg*(e.hw+CW/2),0);
-            if(roadDepth(ROAD_Q,m[0],m[2],_kq).d>-.08)continue;   // 다른 길·광장 위에 걸치는 조각은 빼서 연석이 길을 가로막지 않게
-            quad(P(u0,o,0),P(u1,o,0),P(u1,o,CH),P(u0,o,CH),[-rx*sg,0,-rz*sg]);   // 차도 쪽 옆면
-            quad(P(u0,o,CH),P(u1,o,CH),P(u1,o2,CH),P(u0,o2,CH),[0,1,0])}}}   // 윗면
-    }
-    const mat=GROUND.curb=shared(TC,'curb',()=>new THREE.MeshLambertMaterial({color:0x9a92a6,side:THREE.DoubleSide}));
-    for(const t of T.values()){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(t.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(t.n,3));g.computeBoundingBox();
+  /* 연석(2026-12-08 사용자 승인, 시안 docs/mockups/sidewalk_curb.png 2안): 차도 끝을 따라 15cm 턱(옆면) + 폭 30cm 밝은 돌 테두리(윗면), 교차로 모서리는 반지름 3m로 둥글게.
+     엔진 전체가 높이 0 전제(건물·사람·소품)라 보도 전체를 올리지 않고, 테두리 뒤로 SL(m)에 걸쳐 보도 바닥을 비스듬히 내려 예전 높이에 잇는다. 그림만 바뀌고 부딪힘은 예전과 같다.
+     다른 길·광장 위에 걸치는 조각과 폭이 좁은 중앙 분리대 조각은 뺀다(나란히 겹친 넓은 도로에서 턱이 차선을 가로지르지 않게) */
+  if(FEAT.curb){const CH=.15,CW=.3,SL=1.2,CR=3,T=new Map(),SLB=flatBuf(),RF=flatBuf(),_kq={d:0,nx:0,nz:0,e:null},PI=Math.PI;
+    const chunk=(x,z)=>{const k=Math.floor(x/300)+':'+Math.floor(z/300);let t=T.get(k);if(!t)T.set(k,t={p:[],n:[],i:[]});return t};
+    // 한 조각: 차도 끝 a→b(각각 [x,z,nx,nz], n은 보도 쪽). 옆면·윗면은 돌, 뒤 경사(sl m)는 보도 바닥 재질
+    const emit=(a,b,sl)=>{if((b[0]-a[0])*a[3]-(b[1]-a[1])*a[2]>0){const q=a;a=b;b=q}   /* 위에서 볼 때 앞면이 되게(뒤집히면 빛을 못 받아 검게 보임) */const t=chunk(a[0],a[1]),v=t.p.length/3;let fx=-(a[2]+b[2]),fz=-(a[3]+b[3]);const fl=Math.hypot(fx,fz)||1;fx/=fl;fz/=fl;
+      const ax=a[0]+a[2]*CW,az=a[1]+a[3]*CW,bx=b[0]+b[2]*CW,bz=b[1]+b[3]*CW;
+      t.p.push(a[0],0,a[1],b[0],0,b[1],b[0],CH,b[1],a[0],CH,a[1],a[0],CH,a[1],b[0],CH,b[1],bx,CH,bz,ax,CH,az);
+      t.n.push(fx,0,fz,fx,0,fz,fx,0,fz,fx,0,fz,0,1,0,0,1,0,0,1,0,0,1,0);t.i.push(v,v+1,v+2,v,v+2,v+3,v+4,v+5,v+6,v+4,v+6,v+7);
+      if(sl>.1){const cx=a[0]+a[2]*(CW+sl),cz=a[1]+a[3]*(CW+sl),dx=b[0]+b[2]*(CW+sl),dz=b[1]+b[3]*(CW+sl);
+        for(const q of [[ax,CH,az],[bx,CH,bz],[dx,0,dz],[ax,CH,az],[dx,0,dz],[cx,0,cz]]){SLB.p.push(q[0],q[1],q[2]);SLB.u.push(q[0]/6,-q[2]/6)}}};
+    // 점 줄을 따라 약 2m씩 살펴, 길 위에 걸치지 않는 구간만 이어서 한 조각으로 만든다
+    const run=(pts,sl)=>{for(let i=1;i<pts.length;i++){const A=pts[i-1],B=pts[i],L=Math.hypot(B[0]-A[0],B[1]-A[1]);if(L<.02)continue;const np=Math.max(1,Math.ceil(L/2));let st=-1;
+      const at=u=>{const nx=A[2]+(B[2]-A[2])*u,nz=A[3]+(B[3]-A[3])*u,l=Math.hypot(nx,nz)||1;return [A[0]+(B[0]-A[0])*u,A[1]+(B[1]-A[1])*u,nx/l,nz/l]};
+      for(let k=0;k<=np;k++){let ok=false;if(k<np){const m=at((k+.5)/np);ok=roadDepth(ROAD_Q,m[0]+m[2]*CW*.5,m[1]+m[3]*CW*.5,_kq).d<-.08&&roadDepth(ROAD_Q,m[0]+m[2]*(CW+SL),m[1]+m[3]*(CW+SL),_kq).d<-.05}
+        if(ok){if(st<0)st=k}else if(st>=0){emit(at(st/np),at(k/np),sl);st=-1}}}};
+    const segD=(e,i)=>{const p=e.pts[i-1],q=e.pts[i],L=(e.cum[i]-e.cum[i-1])||1;return [(q[0]-p[0])/L,(q[1]-p[1])/L]};
+    // 길 e의 s 지점, sg(+1 진행 방향 오른쪽) 쪽 차도 끝 점과 보도 쪽 방향
+    const edgePt=(e,s,sg)=>{let i=1;while(i<e.pts.length-1&&e.cum[i]<s)i++;const d=segD(e,i),p=e.pts[i-1],t=s-e.cum[i-1],nx=-d[1]*sg,nz=d[0]*sg;return [p[0]+d[0]*t+nx*e.hw,p[1]+d[1]*t+nz*e.hw,nx,nz]};
+    const edgePath=(e,sg,sA,sE)=>{const P=[edgePt(e,sA,sg)];
+      for(let j=1;j<e.pts.length-1;j++){if(e.cum[j]<sA+.05||e.cum[j]>sE-.05)continue;const a=segD(e,j),b=segD(e,j+1);let dx=a[0]+b[0],dz=a[1]+b[1];const l=Math.hypot(dx,dz);if(l<.2)continue;dx/=l;dz/=l;
+        const m=Math.min(2,1/Math.max(.2,dx*a[0]+dz*a[1])),nx=-dz*sg,nz=dx*sg;P.push([e.pts[j][0]+nx*e.hw*m,e.pts[j][1]+nz*e.hw*m,nx,nz])}
+      P.push(edgePt(e,sE,sg));return P};
+    // 교차점마다: 이웃한 두 길 사이 보도 모서리(쐐기). th 쐐기 각, s1·s2 두 길에서 둥근 모서리가 시작하는 거리, C 뾰족한 모서리 자리
+    const NW=new Map(),wedges=n=>{let W=NW.get(n);if(W)return W;const N=NODES[n],L=[];W=[];NW.set(n,W);
+      for(const e of N.e){if(e.a===e.b||e.len<.5)continue;const A=e.a===n,d=A?segD(e,1):segD(e,e.pts.length-1),ux=A?d[0]:-d[0],uz=A?d[1]:-d[1];L.push({e,A,ux,uz,ang:Math.atan2(uz,ux)})}
+      L.sort((a,b)=>a.ang-b.ang);if(L.length<2)return W;
+      for(let i=0;i<L.length;i++){const a=L[i],b=L[(i+1)%L.length],h1=a.e.hw,h2=b.e.hw;let th=b.ang-a.ang;if(th<=1e-6)th+=PI*2;const w={a,b,th,s1:0,s2:0,C:null,r:0};
+        if(th<2.9){const sn=Math.sin(th),cs=Math.cos(th),da=(h2+h1*cs)/sn,db=(h1+h2*cs)/sn,t=CR/Math.tan(th/2);
+          const m1=Math.min(a.e.len*.5,25),m2=Math.min(b.e.len*.5,25),tt=Math.min(t,m1-da,m2-db);   // 길이 짧으면 둥근 정도를 줄이고, 그래도 안 되면 모서리를 그리지 않는다
+          if(tt>.15&&da>-tt&&db>-tt){w.s1=Math.max(0,da+tt);w.s2=Math.max(0,db+tt);w.C=[N.x+a.ux*da-a.uz*h1,N.z+a.uz*da+a.ux*h1];w.r=tt*Math.tan(th/2)}
+          else{w.s1=clamp(da,0,m1);w.s2=clamp(db,0,m2);w.skip=1}}
+        W.push(w)}
+      return W};
+    const ptOut=(L,s,side)=>edgePt(L.e,L.A?s:L.e.len-s,L.A?side:-side);
+    for(const e of TC.E){if(e.a===e.b||e.len<.5)continue;
+      const WA=wedges(e.a),WB=wedges(e.b),fa=WA.find(w=>w.a.e===e&&w.a.A),fb=WA.find(w=>w.b.e===e&&w.b.A),ga=WB.find(w=>w.a.e===e&&!w.a.A),gb=WB.find(w=>w.b.e===e&&!w.b.A);
+      // 길 양쪽 턱: 진행 방향 오른쪽(+)은 a 끝에서 fa.s1, b 끝에서 gb.s2만큼 비우고, 왼쪽(-)은 fb.s2, ga.s1만큼 비운다
+      for(const [sg,sA,sB] of [[1,fa?fa.s1:0,gb?gb.s2:0],[-1,fb?fb.s2:0,ga?ga.s1:0]])if(e.len-sA-sB>.3)run(edgePath(e,sg,sA,e.len-sB),SL);
+      // 모서리: 이 길의 오른쪽에서 다음 길의 왼쪽으로 이어지는 곡선(이 길이 맡아 그린다)
+      for(const w of [fa,ga]){if(!w)continue;const N=NODES[w.a.A?w.a.e.a:w.a.e.b],P1=ptOut(w.a,w.s1,1),P2=ptOut(w.b,w.s2,-1),P=[];
+        if(w.skip)continue;if(w.C){const C=w.C,ns=Math.max(3,Math.min(8,Math.ceil((PI-w.th)*w.r/.8)));
+          for(let k=0;k<=ns;k++){const u=k/ns,v=1-u,x=v*v*P1[0]+2*u*v*C[0]+u*u*P2[0],z=v*v*P1[1]+2*u*v*C[1]+u*u*P2[1],tx=v*(C[0]-P1[0])+u*(P2[0]-C[0]),tz=v*(C[1]-P1[1])+u*(P2[1]-C[1]),l=Math.hypot(tx,tz)||1;
+            let nx=-tz/l,nz=tx/l;if(nx*(P1[2]+P2[2])+nz*(P1[3]+P2[3])<0){nx=-nx;nz=-nz}P.push([x,z,nx,nz])}
+          for(let k=0;k<ns;k++)flatTri(RF,C,P[k],P[k+1],.02,12);   // 둥글게 깎인 자리는 차도로 칠한다
+          run(P,clamp(w.r-CW-.1,0,SL))}
+        else{const sw=w.th-PI,ns=Math.max(1,Math.ceil(Math.abs(sw)/.4)),a0=w.a.ang+PI/2;
+          for(let k=0;k<=ns;k++){const u=k/ns,an=a0+sw*u,h=w.a.e.hw+(w.b.e.hw-w.a.e.hw)*u,nx=Math.cos(an),nz=Math.sin(an);P.push([N.x+nx*h,N.z+nz*h,nx,nz])}
+          run(P,SL)}}}
+    if(RF.p.length)flatMesh(RF,GROUND.road,1);
+    if(SLB.p.length)flatMesh(SLB,GROUND.walk,3);
+    const mat=GROUND.curb=shared(TC,'curb',()=>new THREE.MeshLambertMaterial({color:0xcfc8b8,side:THREE.DoubleSide}));
+    for(const t of T.values()){const g=new THREE.BufferGeometry(),nv=t.p.length/3;g.setAttribute('position',new THREE.Float32BufferAttribute(t.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(t.n,3));
+      g.setIndex(new THREE.BufferAttribute(nv>65535?new Uint32Array(t.i):new Uint16Array(t.i),1));g.computeBoundingBox();g.computeBoundingSphere();for(const a of [g.index,...Object.values(g.attributes)])a.onUpload(freeCPU);
       const m=new THREE.Mesh(g,mat);CUR.add(m);const bb=g.boundingBox;addFar(m,(bb.min.x+bb.max.x)/2,(bb.min.z+bb.max.z)/2,Math.hypot(bb.max.x-bb.min.x,bb.max.z-bb.min.z)/2,true)}}
 }
 }finally{CUR=SCN;CURK=null}}
