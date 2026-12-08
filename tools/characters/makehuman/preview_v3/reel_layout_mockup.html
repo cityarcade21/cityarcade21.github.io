@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>케이 복싱 릴스 배치 시안</title>
+<style>
+:root{--bg:#f4f3ef;--fg:#1d1c22;--muted:#6b6875;--card:#fff;--line:#dedbe4;--acc:#d6334b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15141b;--fg:#ecebf2;--muted:#a19eae;--card:#201f28;--line:#34323f}}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+header{padding:20px 16px 8px;max-width:1280px;margin:auto}
+h1{font-size:20px;margin:0 0 6px}
+p{margin:4px 0;color:var(--muted)}
+.bar{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:8px 14px;cursor:pointer}
+button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
+.grid{display:flex;flex-wrap:wrap;gap:24px;justify-content:center;padding:12px 16px 40px;max-width:1280px;margin:auto}
+.col{width:390px;max-width:100%}
+.phone{width:390px;max-width:100%;aspect-ratio:390/844;border-radius:28px;overflow:hidden;background:#000;box-shadow:0 8px 28px rgba(0,0,0,.25)}
+.phone svg{width:100%;height:100%;display:block}
+.cap{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:12px}
+.cap b{font-size:16px}
+.cap ul{margin:6px 0 0;padding-left:18px}
+.tag{display:inline-block;font-size:12px;background:var(--acc);color:#fff;border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+.guide{display:none}
+body.g .guide{display:inline}
+</style></head>
+<body class="g">
+<header>
+<h1>케이 복싱 릴스 화면 배치 시안 (휴대폰 세로 390×844)</h1>
+<p>게임 화면이 아니라 배치를 보여 주는 그림입니다. 인물 크기, 카메라 각도, 배경, 복장, 글자 자리를 비교해 주세요.</p>
+<p>빨강은 위·아래 가림 영역, 주황은 오른쪽 버튼 영역, 초록 선은 글자·얼굴 안전 영역, 파랑 점선은 프로필 3:4 잘림입니다.</p>
+<div class="bar"><button id="tg" aria-pressed="true">안전 영역 선 보기</button></div>
+</header>
+<div class="grid" id="grid"></div>
+<script>
+const V=[
+ {id:'A',name:'지금 그대로',tag:'',bg:'sky',tee:'#f7f7f5',sh:'#ef6fa8',wrap:null,scale:0.8,top:330,lowcam:false,
+  txt:null,notes:['전신, 정면에 가까운 각도, 하늘색 배경','흰 티셔츠, 분홍 반바지 (생활복이라 격투감이 약함)','글자 없음']},
+ {id:'B',name:'¾ 샷 + 어두운 체육관',tag:'추천',bg:'gym',tee:'#1c1c22',sh:'#2a2a33',wrap:'#c8343e',scale:1.04,top:300,lowcam:true,
+  txt:{t:'KAY',s:'3 ROUND',y:1400},notes:['무릎 위~머리, 화면 높이의 약 70%','가슴 높이에서 살짝 올려다보는 각도','검정 운동복, 빨간 손 붕대','글자는 안전 영역 아래쪽(다리 위)에 작게']},
+ {id:'C',name:'전신 + 링 로프',tag:'',bg:'ring',tee:'#22222a',sh:'#5b5b66',wrap:'#f2f2f2',scale:0.86,top:320,lowcam:true,
+  txt:{t:'KAY',s:'SHADOW BOXING',y:1400},notes:['전신, 낮은 각도, 발놀림이 잘 보임','어두운 배경에 링 로프 3줄','검정 탱크톱, 회색 반바지, 흰 붕대','얼굴이 작아져 표정은 덜 보임']},
+];
+function bgSvg(k){
+ if(k==='sky')return `<rect width="1080" height="1920" fill="#bcd3e8"/><rect y="1250" width="1080" height="670" fill="#e8ebf0"/>`;
+ if(k==='gym')return `<defs><radialGradient id="gl" cx="50%" cy="28%" r="70%"><stop offset="0" stop-color="#4a3a3a"/><stop offset="1" stop-color="#0d0c10"/></radialGradient></defs>
+  <rect width="1080" height="1920" fill="url(#gl)"/><rect y="1380" width="1080" height="540" fill="#17151a"/>
+  <g opacity=".35"><rect x="80" y="420" width="70" height="420" rx="30" fill="#6b1d24"/><rect x="930" y="380" width="70" height="460" rx="30" fill="#6b1d24"/></g>
+  <ellipse cx="540" cy="120" rx="380" ry="60" fill="#fff3d6" opacity=".18"/>`;
+ return `<defs><radialGradient id="gr" cx="50%" cy="35%" r="75%"><stop offset="0" stop-color="#2b2d3a"/><stop offset="1" stop-color="#0b0b10"/></radialGradient></defs>
+  <rect width="1080" height="1920" fill="url(#gr)"/><rect y="1450" width="1080" height="470" fill="#1d2433"/>
+  ${[900,1050,1200].map(y=>`<line x1="0" y1="${y}" x2="1080" y2="${y-60}" stroke="#c8343e" stroke-width="16" opacity=".85"/>`).join('')}`;
+}
+// 인물: 발 가운데가 원점, 위가 음수. 키 약 1650
+function figure(v){
+ const s=v.scale,tx=540,feet=v.top+1650*s;const W=v.wrap||'#f0c9a8',skin='#f0c9a8';
+ const L=(pts,w,c)=>`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+ return `<g transform="translate(${tx},${feet}) scale(${s})">
+  <ellipse cx="0" cy="0" rx="330" ry="40" fill="#000" opacity=".25"/>
+  ${L([[-70,-880],[-190,-470],[-150,-50]],120,skin)}${L([[80,-880],[170,-480],[240,-50]],120,skin)}
+  <ellipse cx="-160" cy="-30" rx="85" ry="38" fill="#ddd"/><ellipse cx="255" cy="-30" rx="85" ry="38" fill="#ddd"/>
+  <path d="M-170,-980 L170,-980 L200,-760 L30,-740 L0,-800 L-30,-740 L-200,-760 Z" fill="${v.sh}"/>
+  <path d="M-200,-1330 Q0,-1370 200,-1330 L170,-960 L-170,-960 Z" fill="${v.tee}"/>
+  <rect x="-38" y="-1420" width="76" height="100" fill="${skin}"/>
+  ${L([[-195,-1310],[-235,-1090],[-125,-1395]],78,v.tee==='#f7f7f5'?skin:skin)}
+  ${L([[195,-1310],[250,-1080],[175,-1440]],78,skin)}
+  <circle cx="-120" cy="-1415" r="62" fill="${W}"/><circle cx="170" cy="-1462" r="62" fill="${W}"/>
+  <ellipse cx="0" cy="-1520" rx="92" ry="112" fill="${skin}"/>
+  <path d="M-100,-1540 Q-95,-1660 0,-1655 Q100,-1660 102,-1540 Q80,-1610 0,-1600 Q-70,-1610 -100,-1540Z" fill="#e2c06e"/>
+  <ellipse cx="-34" cy="-1525" rx="12" ry="8" fill="#2c5d4a"/><ellipse cx="34" cy="-1525" rx="12" ry="8" fill="#2c5d4a"/>
+  <path d="M-30,-1460 Q0,-1452 30,-1460" stroke="#b14b55" stroke-width="10" fill="none" stroke-linecap="round"/>
+ </g>`;
+}
+function guide(){
+ return `<g class="guide"><rect width="1080" height="250" fill="#ff2828" opacity=".28"/><rect y="1500" width="1080" height="420" fill="#ff2828" opacity=".28"/>
+  <rect x="890" y="250" width="190" height="1250" fill="#ff8c00" opacity=".28"/>
+  <rect x="60" y="250" width="830" height="1250" fill="none" stroke="#00e678" stroke-width="6"/>
+  <rect x="3" y="240" width="1074" height="1440" fill="none" stroke="#3c8cff" stroke-width="5" stroke-dasharray="24 16"/>
+  <circle cx="475" cy="875" r="14" fill="none" stroke="#00e678" stroke-width="4"/>
+  ${[1000,1120,1240,1360].map(y=>`<circle cx="985" cy="${y}" r="38" fill="none" stroke="#fff" stroke-width="4" opacity=".7"/>`).join('')}
+  <rect x="40" y="1560" width="560" height="26" rx="13" fill="#fff" opacity=".6"/><rect x="40" y="1610" width="400" height="22" rx="11" fill="#fff" opacity=".45"/></g>`;
+}
+function text(v){if(!v.txt)return'';const t=v.txt;
+ return `<text x="475" y="${t.y}" text-anchor="middle" font-family="Impact,Arial Black,sans-serif" font-size="120" fill="#fff" letter-spacing="8" opacity=".95">${t.t}</text>
+  <text x="475" y="${t.y+70}" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="44" fill="#ffb3ba" letter-spacing="10">${t.s}</text>`}
+const g=document.getElementById('grid');
+for(const v of V){const c=document.createElement('div');c.className='col';
+ c.innerHTML=`<div class="phone"><svg viewBox="0 0 1080 1920" preserveAspectRatio="xMidYMid slice">${bgSvg(v.bg)}${figure(v)}${text(v)}${guide()}</svg></div>
+ <div class="cap"><b>${v.id}. ${v.name}</b>${v.tag?`<span class="tag">${v.tag}</span>`:''}<ul>${v.notes.map(n=>`<li>${n}</li>`).join('')}</ul></div>`;g.appendChild(c)}
+const tg=document.getElementById('tg');tg.onclick=()=>{const on=document.body.classList.toggle('g');tg.setAttribute('aria-pressed',on)};
+</script>
+</body></html>

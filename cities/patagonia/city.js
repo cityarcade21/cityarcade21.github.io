@@ -23,7 +23,8 @@ window.CITY={
   // 도시별 미션(엔진 missions, 2026-12-04 사용자 선택): 기본 넷 + 등산객 태워 주기(base:'ride'). 등산로 입구·캠핑장에서 태워 터미널·캠핑장·양조장으로
   missions:{add:{hiker:{base:'ride',tag:'HIKER PICKUP',name:'Trailhead ride',short:'HIKER',active:'HIKER',color:0x7fd46a,
     cargo:['a tired hiker','two climbers','a backpacker','a trail runner'],
-    from:[[-72.8940,-49.3223,'the Fitz Roy trailhead'],[-72.88959,-49.32440,'El Mochilero campsite'],[-72.89446,-49.33111,'La Torcida campsite']],
+    // from 좌표는 차도에서 120m 안이어야 한다(엔진 rideSnap). El Mochilero는 캠핑장 자리가 길에서 163m라 가장 가까운 San Martín 길가로 옮김(2026-12-07)
+    from:[[-72.8940,-49.3223,'the Fitz Roy trailhead'],[-72.89119,-49.32544,'El Mochilero campsite'],[-72.89446,-49.33111,'La Torcida campsite']],
     to:[[-72.88291,-49.33360,'the bus terminal'],[-72.88259,-49.32979,'Camping El Paredón'],[-72.88134,-49.33753,'the visitor center'],[-72.88813,-49.33154,'the brewery on San Martín']],
     pick:['Hiker aboard','Drive them to {place}'],done:'Dropped off',pay:1.2,say:{line:'pg_ride',i:[0,1,2,3,4]},sayDone:{line:'pg_drop',i:[0,1,2,3,4]},rider:{shirt:0xe8662c,pants:0x3a4a3a,hair:0x3a2a1a}}}},
   walkTip:'Get out with the button at the top right and walk to the Fitz Roy trailhead',

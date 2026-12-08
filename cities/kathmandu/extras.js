@@ -189,14 +189,17 @@ const HZK=(()=>{const H=window.CITY_TERRAIN&&window.CITY_TERRAIN.hz;if(!H)return
     far.push([px,wgt>0?((f*2.1+3.8+pk*1.3)*wgt+at(H.el,az)*(1-wgt)*.9)*2.84:0,wgt])}
   return {rim,far}})();
 CX.skyPaint=(x,k)=>{if(!HZK)return;const C=window.THREE?new THREE.Color():null,mix=(a,b,t)=>C?'#'+C.set(a).lerp(new THREE.Color(b),t).getHexString():a;
-  const day=k.day??.5,haze=mix(k.s[4],k.s[5],.5),farC=mix('#5d6a8a',haze,.2+(1-day)*.3),snow=mix(k.s[3],'#f7f9fd',.45+day*.55),rimC=mix(k.s[5],'#0a0c0a',.5-day*.15);
-  // 히말라야
+  const day=k.day??.5,haze=mix(k.s[4],k.s[5],.5),farC=mix('#5d6a8a',haze,.2+(1-day)*.3),snow=mix(k.s[3],'#ffffff',.8+day*.2),rimC=mix(k.s[5],'#0a0c0a',.5-day*.15);
+  // 히말라야 뒤 지평선 하늘을 파랗게: 흰 눈이 밝은 하늘에 묻히지 않게(낮일수록 진하게, 시안 kathmandu_sky_blue, 2026-12-05 사용자 승인)
+  {const bA=Math.max(0,Math.min(1,(day-.15)/.5));if(bA>.01){const gb=x.createLinearGradient(0,150,0,256);gb.addColorStop(0,'rgba(120,160,215,0)');gb.addColorStop(.55,`rgba(120,160,215,${.55*bA})`);gb.addColorStop(1,`rgba(130,165,215,${.7*bA})`);x.fillStyle=gb;x.fillRect(0,150,1024,106)}}
   x.fillStyle=farC;x.beginPath();x.moveTo(0,262);for(const [px,e] of HZK.far)x.lineTo(px,256-e);x.lineTo(1024,262);x.closePath();x.fill();
-  x.save();x.clip();x.fillStyle=snow;x.globalAlpha=.9;
+  x.save();x.clip();x.fillStyle=snow;x.globalAlpha=1;
   // 눈: 봉우리 선에서 아래로, 언덕 위로 나온 높이의 절반쯤(부드럽게 들쭉날쭉)
   x.beginPath();x.moveTo(0,256);for(const [px,e] of HZK.far)x.lineTo(px,256-e);
-  for(let i=HZK.far.length-1;i>=0;i--){const [px,e,w]=HZK.far[i],r=HZK.rim[i][1],sn=w>.2?Math.max(0,e-r)*(.5+.18*Math.sin(px*.11)+.1*Math.sin(px*.37)):0;x.lineTo(px,256-e+sn)}
+  for(let i=HZK.far.length-1;i>=0;i--){const [px,e,w]=HZK.far[i],r=HZK.rim[i][1],sn=w>.2?Math.max(0,e-r)*(.62+.18*Math.sin(px*.11)+.1*Math.sin(px*.37)):0;x.lineTo(px,256-e+sn)}
   x.closePath();x.fill();
+  // 봉우리 오른쪽 옅은 그늘: 흰 눈을 하늘과 구분(시안 kathmandu_himal_fix, 2026-12-05)
+  x.globalAlpha=.35;x.fillStyle='#8a9ac0';x.beginPath();x.moveTo(0,256);for(const [px,e] of HZK.far)x.lineTo(px+1.5,256-e+2.5);x.lineTo(1024,256);x.closePath();x.fill();
   x.restore();
   // 둘레 언덕
   x.fillStyle=rimC;x.beginPath();x.moveTo(0,262);for(const [px,e] of HZK.rim)x.lineTo(px,256-e);x.lineTo(1024,262);x.closePath();x.fill();
@@ -245,7 +248,7 @@ function makeRick(A){const T=A.THREE,M=vMats(T),g=new T.Group(),inner=new T.Grou
   bx(T,inner,.06,.06,1.1,M.metal,0,.7,.35);bx(T,inner,.36,.55,.26,M.c(SHIRTS[Math.floor(Math.random()*8)]),0,1.4,.55);const hd=new T.Mesh(new T.SphereGeometry(.13,8,6),M.dark);hd.position.set(0,1.82,.55);inner.add(hd);
   const w=wheels(A,inner,M,M.rwheel,.85,-.55,{f:[0],r:[-.55,.55]},.36);A.scene.add(g);return {g,parts:{inner,...w}}}
 const mk=(A,c,half,cruise)=>{const t=A.body(c.g,c.parts);t.k=Math.floor(Math.random()*6);t.cruise=cruise;t.v=cruise;t.stop=0;t.half=half;return t};
-CX.spawnTraffic=A=>{const r=Math.random(),T=A.THREE;
+CX.spawnTraffic=A=>{const r=Math.random(),T=A.THREE;window.__ktmTr=A.traffic;   // 시험용
   if(r<.36){   // 오토바이 무리: 3~6대가 한 차선에서 좌우로 비켜 달린다
     const n=3+Math.floor(Math.random()*4),lead=mk(A,makeBike(A),.55,A.rf(10,13));lead.lo=A.rf(-.6,.6);A.placeTraffic(lead,true);A.traffic.push(lead);
     for(let i=1;i<n;i++){const t=mk(A,makeBike(A),.55,lead.cruise*A.rf(.97,1.04));t.k=lead.k;t.e=lead.e;t.dir=lead.dir;t.s=Math.max(0,lead.s-i*A.rf(2.4,3.8));t.lo=A.rf(-.75,.75);
