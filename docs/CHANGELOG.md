@@ -596,3 +596,4 @@
 - (0.279) 잭 팔꿈치 일자로: 아래팔을 안쪽으로 18도 접음(KA.jack.fz, 사용자 선택 2번, 시안 docs/mockups/jack_elbow_cands.jpg, 결과 jack_elbow_fix.png)
 - 잭 어깨·소매 바깥이 깎여 보이던 것 고침(2026-12-08 사용자 선택 1번, 배포 전): 셔츠 어깨 꼭대기까지 위팔 뼈에 묶여 있어 팔을 내리면 어깨 모서리가 튀어나오고 소매 위가 안으로 들어갔음. 서 있는 자세용 보정 이동량을 tools/characters/jack_shoulder.py로 계산해 jack_game.json의 suit·body `mph`에 넣고, 팔을 내린 만큼 섞음(index.html kayShoulder·SHF, chars/idle.js). 팔을 든 자세는 그대로. 캐릭터 고르기 카드에도 게임과 같은 아래팔 18도 안쪽 접기(fz)를 넣음(0.279에서 빠져 있었음) (어려운 일 10)
 - 잭 셔츠 좌우 맞춤(2026-12-08 사용자 요청 "오른팔도 왼팔같게", 사용자 선택: 화면 오른쪽 팔 모양을 남김, 배포 전): 삼각형을 줄이며 좌우 소매 모양이 달라져 있었음. 벨트 위 셔츠만 몸 가운데에서 잘라 잭의 왼쪽(화면 오른쪽)을 거울로 뒤집음(tools/characters/jack_mirror.py l, 그 뒤 jack_shoulder.py 다시). 벨트·바지는 그대로(바지까지 뒤집으면 가랑이 솔기가 가운데가 아니라 걸을 때 천이 늘어졌음). 남은 것: 가슴 사선 주름이 양쪽에 생겨 V자로 보임, 달릴 때 가랑이 천 늘어짐은 원래부터 있던 것 (어려운 일 10)
+- (PO4) 화면 이름 Seoul→Seoul Gangnam, Jamsil→Seoul Jamsil(주소·저장 이름은 그대로). 도시 카드 긴 이름은 두 줄(시안 city_name_long 2안)
