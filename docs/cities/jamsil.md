@@ -72,3 +72,8 @@
 - 벤치: 호숫가 산책로 40m마다(너비 3.5m 넘는 곳, 계단·굴다리 밑 빼고) 44개, 물을 봄. window.__lake.benches
 - 시험(자동 시험 브라우저): 굴다리 밑 북쪽 산책로 t -24.5→43 높이 -3 그대로 통과, 남쪽도 통과, 상판 위 d -36→-90 높이 0 그대로, 12 도시 스모크 통과, 성·배달 자리 그대로. 계단은 24→23곳(호수 모양이 바뀜). 적용 화면 docs/mockups/jamsil_underpass_top·side·walk·night.png, jamsil_bench_night.png. 휴대폰 실기 확인 못 함
 - 확인용 window.__deck
+
+## 호숫가 사람 (2026-12-08, 사용자 요청 "산책로에 사람이 없다, 위쪽 길에도 많게")
+- extras.js 끝 `lakePeopleInit/lakePeopleTick`: 엔진 행인(X.PED) 모양·재질로 따로 만든 InstancedMesh. 낮은 산책로 180명(나무·가로등·벤치·계단을 피하는 가로 범위 lo~hi 안), 옹벽 위 호숫가 길 110명(차도·건물·굴다리 상판 빼고 옹벽에서 0.9~4m), 조깅 15%, 벤치 45%에 앉은 사람(최대 30, 지금 20). 엔진 행인이 CX.init 뒤에 생겨서 첫 tick에서 만듦. 카메라가 호수에서 350m 밖이면 숨기고, 300m 밖 사람은 1초에 한 번만 움직임. window.__lakePeople
+- 길 행인 수 city.js style.peds 150(기본 90)
+- 적용 화면 docs/mockups/jamsil_people_bench.png. 휴대폰 속도 확인 못 함(사람 290명 늘어남)

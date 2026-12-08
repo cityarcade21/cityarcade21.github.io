@@ -26,6 +26,7 @@ window.CITY={
   places:['Jamsil Station','Seokchon Station','Songpa Station','Seokchon Lake','Songpa Naru Park','Seokchon-dong Tombs','Samjeondo Monument','Olympic Park'],   // 2026-12-05 잠실 이름으로(시안 ③-3)
   // 거리 모양(엔진 STY). 상점 이름은 32개, 게임 글자는 영어
   style:{
+    peds:150,   // 길 행인 수(기본 90, 2026-12-07 사용자 요청 "위쪽 길에도 사람 많게")
     lakeDrop:3,   // 석촌호수 호숫가 산책로를 위쪽 길보다 낮추는 깊이(m, 2026-12-05 사용자 선택 3m. 4~5로 바꾸면 계단 단 수·옹벽·물 높이가 따라 바뀐다. 0이면 평평)
     street:'blue',lights:'bar',streetSigns:false,subway:false,crowd:{lon:127.1000,lat:37.5133,r:220},shopReach:14,
     // 위층 간판(2026-12-03 승인 시안): 높이 35m 이하·유리 아닌 건물에만, 층마다 거의 다 채우고(8%만 건너뜀), 45% 확률로 세로 돌출간판

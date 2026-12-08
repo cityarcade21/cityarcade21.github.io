@@ -349,7 +349,7 @@ if(DROP){
     for(const t of S.stairs){const y=stairY(t,x,z);if(y!==null)return y}
     if(S.HOLES.some(h=>inR([x,z],h)))return 0;   // 섬
     return -DROP}}
-const lake=X=>{const THREE=X.THREE,MAP=window.CITY_MAP||{},WS=MAP.water||[];if(!WS.length)return;
+const lake=X=>{const THREE=X.THREE,MAP=window.CITY_MAP||{},WS=MAP.water||[];if(!WS.length)return;LAKEX=X;
   const SH=shore(X),{OUT,HOLES,wet}=SH,Y0=-DROP;   // Y0: 산책로 높이
   const BR=B(),ST=B(),WALL=B(),RAIL=[],POST=[],TRUNK=[],CROWN=[],LAMP=[],BULB=[],STEP=[],BENCH=[];let NW=0,NB=0;
   const tri=(G,a,b,c)=>{for(const v of [a,b,c]){G.p.push(v[0],v[1],v[2]);G.n.push(0,1,0);G.u.push(v[0]/4,v[2]/4)}};
@@ -372,7 +372,7 @@ const lake=X=>{const THREE=X.THREE,MAP=window.CITY_MAP||{},WS=MAP.water||[];if(!
     if(i%15===3&&a.w>=3&&!used.has(i)&&!under){const [lx,,lz]=o(a,a.w-.6,0);put(poleG,LAMP,lx,Y0+2.1,lz);put(bulbG,BULB,lx,Y0+4.3,lz);CX.solids.push([+lx.toFixed(2),+lz.toFixed(2),.15])}
     // 벤치(2026-12-07 사용자 선택: 40m마다, 굴다리 밑은 빼고): 물을 보고 앉는다. 등받이는 땅 쪽
     if(i%20===10&&a.w>=3.5&&!used.has(i)&&!under&&i%7!==0){const [bx,,bz]=o(a,1.7,0),ry=Math.atan2(-a.nx,-a.nz);
-      put(benchSeat,BENCH,bx,Y0+.45,bz,ry);put(benchBack,BENCH,bx+a.nx*.22,Y0+.72,bz+a.nz*.22,ry);for(const sx of [-.65,.65])put(benchLeg,BENCH,bx+a.tx*sx,Y0+.22,bz+a.tz*sx,ry);NB++;CX.solids.push([+bx.toFixed(2),+bz.toFixed(2),.6])}}
+      put(benchSeat,BENCH,bx,Y0+.45,bz,ry);put(benchBack,BENCH,bx+a.nx*.22,Y0+.72,bz+a.nz*.22,ry);for(const sx of [-.65,.65])put(benchLeg,BENCH,bx+a.tx*sx,Y0+.22,bz+a.tz*sx,ry);NB++;LBENCH.push([bx,bz,ry]);CX.solids.push([+bx.toFixed(2),+bz.toFixed(2),.6])}}
   if(DROP)for(const E of r.loops){const NE=E.length;   // 옹벽: 구덩이 고리를 따라 위쪽 땅(0)에서 물 아래까지. 위에는 떨어짐 방지 난간(계단 참 자리는 비움)
     for(let k=0;k<NE;k++){const a=E[k],b=E[(k+1)%NE];vquad(WALL,a,b,.02,Y0-WDROP-.3);
       if(!gate.has(a[2])&&!SH.inDeck((a[0]+b[0])/2,(a[1]+b[1])/2,1)){rail(a[0],a[1],b[0],b[1],0);if(k%2===0)put(postG,POST,a[0],.5,a[1])}}}
@@ -519,4 +519,47 @@ const onDeck=(x,z,y)=>SHORE&&SHORE.inDeck(x,z)&&(y===undefined||y>-1.5);
 CX.groundY=(x,z)=>{const w=window.__walker;if(onDeck(x,z,w?w.y:undefined))return 0;const h=BRIDGES.length?onBridge(x,z,w?w.y:undefined):null;return h!==null?h:GY0(x,z)};
 CX.walkBlock=(x,z,y)=>{if(onDeck(x,z,y))return false;if(SHORE&&SHORE.inDeck(x,z)&&DPIL.some(p=>Math.abs(p[0]-x)<.75&&Math.abs(p[1]-z)<.75))return true;return BRIDGES.length&&onBridge(x,z,y)!==null?false:undefined};
 CX.camTop=(x,z,y)=>SHORE&&SHORE.inDeck(x,z,.6)&&y<-1.5?-.8:null;   // 굴다리 밑을 걸을 때 카메라가 상판(아랫면 -0.45)을 뚫지 않게   // 다리 위는 물 위라도 걷는다
+
+/* 호숫가 사람(2026-12-07 사용자 요청 "호수 산책로에 사람이 없다, 위쪽 길에도 사람 많게"): 엔진 행인은 차도 옆 보도만 걷는다.
+   그래서 낮은 산책로(높이 -DROP)와 옹벽 위 호숫가 길(높이 0)을 따라 걷는 사람, 벤치에 앉은 사람을 따로 둔다. 몸 부위는 엔진 행인(X.PED)의 모양·재질을 그대로 쓴다.
+   엔진 행인은 CX.init 뒤에 생기므로 첫 tick에서 만든다. 호수에서 멀면(카메라 350m 밖) 숨긴다. 확인용 window.__lakePeople */
+let LAKEX=null;const LBENCH=[],LP={tried:0,ms:null,list:[]};
+const lakePeopleInit=()=>{const X=LAKEX,S=SHORE;if(!X||!S||!X.PED||!X.PED.torso)return false;const THREE=X.THREE,PED=X.PED,PARTS=['torso','head','legL','legR','armL','armR'];
+  const LOWN=180,UPN=110,SITN=Math.min(30,Math.ceil(LBENCH.length*.45)),N=LOWN+UPN+SITN;let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647,pk=a=>a[Math.floor(rnd()*a.length)];
+  const ms={};for(const k of PARTS){const m=new THREE.InstancedMesh(PED[k].geometry,PED[k].material,N);m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.frustumCulled=false;X.scene.add(m);ms[k]=m}
+  const CL=[0xe8e4dc,0x2b3a55,0xc8443a,0x4c7a45,0xf2c14e,0x6a4c93,0x1f1f24,0xf4b6c8,0x7fb3d5,0xd98c5f],PA=[0x23262c,0x2b3a55,0x5a5048,0xc9c2b2,0x3d4f6b],SK=[0xf1d3b5,0xe0b896,0xc89a74,0xf6dcc4];
+  // 길: 점마다 가로 범위(lo~hi, 물가 또는 옹벽에서 바깥으로 m). 범위가 없으면 그 점에서 돌아선다
+  const paths=[];
+  for(const r of S.rings){const used=new Set();for(const t of S.stairs)if(t.ring===r)for(let k=-1;k<=t.span;k++)used.add((t.i+k+r.NS)%r.NS);
+    paths.push({y:-DROP,p:r.pts.map((q,i)=>{const w=q.w;let lo=w>=3.5?2.3:1,hi=Math.min(3.4,w-1.2);if(w>=5)hi=Math.min(hi,Math.min(w-1.5,4.2)-.6);if(used.has(i))hi=Math.min(hi,w-SWID-.5);if(hi<lo&&w>=1.5){lo=hi=Math.max(.9,w*.5)}if(w<1.5)hi=-1;return {x:q.x,z:q.z,nx:q.nx,nz:q.nz,lo,hi}})});
+    for(const L of r.loops){paths.push({y:0,up:1,p:L.map(e=>{const q=r.pts[e[2]];let hi=-1;for(let d=1;d<=4.5;d+=.5){const x=e[0]+q.nx*d,z=e[1]+q.nz*d;if(X.inBuilding(x,z,.4)||X.roadD(x,z)>-.8||S.inDeck(x,z,1))break;hi=d-.5}return {x:e[0],z:e[1],nx:q.nx,nz:q.nz,lo:.9,hi}})})}}
+  const ok=(P,i)=>{const q=P.p[(i+P.p.length)%P.p.length];return q.hi>=q.lo};
+  const add=(o)=>{const i=LP.list.length;const sh=pk(CL),pa=pk(PA);ms.torso.setColorAt(i,new THREE.Color(sh));ms.armL.setColorAt(i,new THREE.Color(sh));ms.armR.setColorAt(i,new THREE.Color(sh));ms.legL.setColorAt(i,new THREE.Color(pa));ms.legR.setColorAt(i,new THREE.Color(pa));ms.head.setColorAt(i,new THREE.Color(pk(SK)));o.i=i;o.ph=rnd()*6;LP.list.push(o)};
+  const lowP=paths.filter(P=>!P.up),upP=paths.filter(P=>P.up&&P.p.length>8),place=(arr,n)=>{let g=0;for(let k=0;k<n&&g<n*20;g++){const P=pk(arr),i=Math.floor(rnd()*P.p.length);if(!ok(P,i)||!ok(P,i+1))continue;const jog=rnd()<.15;add({P,s:i+rnd(),dir:rnd()<.5?1:-1,sp:jog?rf2(2.4,3,rnd):rf2(.9,1.4,rnd),jog,f:rnd()});k++}};
+  place(lowP,LOWN);if(upP.length)place(upP,UPN);
+  for(let k=0;k<SITN;k++){const b=LBENCH[Math.floor(k/SITN*LBENCH.length)];if(!b)break;const ox=(rnd()-.5)*.8;add({sit:1,x:b[0]+Math.cos(b[2])*ox,z:b[1]-Math.sin(b[2])*ox,h:b[2],y:-DROP})}
+  for(const k of PARTS){ms[k].count=LP.list.length;if(ms[k].instanceColor)ms[k].instanceColor.needsUpdate=true}
+  LP.ms=ms;window.__lakePeople={walk:LP.list.filter(o=>!o.sit).length,low:LP.list.filter(o=>o.P&&!o.P.up).length,up:LP.list.filter(o=>o.P&&o.P.up).length,sit:LP.list.filter(o=>o.sit).length,paths:paths.length};return true};
+const rf2=(a,b,r)=>a+(b-a)*r();
+const _lo=[],_lm=[];
+const lakePeopleTick=dt=>{if(!LP.ms){if(LP.tried++<600&&LAKEX&&SHORE){try{lakePeopleInit()}catch(e){console.warn('lakePeople',e);LP.tried=1e9}}if(!LP.ms)return}
+  const X=LAKEX,THREE=X.THREE,cam=X.camera,S=SHORE,b=S.bb,far=cam&&(cam.position.x<b[0]-350||cam.position.x>b[2]+350||cam.position.z<b[1]-350||cam.position.z>b[3]+350);
+  for(const m of Object.values(LP.ms))m.visible=!far;if(far)return;
+  if(!_lo.length){_lo.push(new THREE.Object3D(),new THREE.Object3D());_lm.push(new THREE.Matrix4())}
+  const O=_lo[0],C=_lo[1],M=_lm[0];dt=Math.min(dt||.016,.1);
+  const cx=cam.position.x,cz=cam.position.z;
+  for(const q of LP.list){let x,z,y,h,sw=0,P=null;let st=dt;if(q.dr!==undefined&&Math.abs(q.lx-cx)+Math.abs(q.lz-cz)>300){if((q.dr+=dt)<1)continue;st=q.dr}   // 먼 사람(300m 밖)은 1초에 한 번만 움직인다
+    if(q.sit){x=q.x;z=q.z;y=q.y-.39;h=q.h}
+    else{P=q.P;const n=P.p.length;const a=P.p[((Math.floor(q.s)%n)+n)%n],c=P.p[((Math.floor(q.s)+1)%n+n)%n],seg=Math.hypot(c.x-a.x,c.z-a.z)||2;
+      q.s+=q.dir*q.sp*st/seg;const nxt=q.dir>0?Math.floor(q.s)+1:Math.floor(q.s);if(!(P.p[((nxt%n)+n)%n].hi>=P.p[((nxt%n)+n)%n].lo)){q.dir=-q.dir;q.s=q.dir>0?Math.floor(q.s)+.01:Math.floor(q.s)+.99}
+      q.s=((q.s%n)+n)%n;const i=Math.floor(q.s),t=q.s-i,A=P.p[i],B2=P.p[(i+1)%n],ofs=p=>p.lo+(p.hi-p.lo)*q.f,oa=ofs(A),ob=ofs(B2);
+      x=A.x+A.nx*oa+(B2.x+B2.nx*ob-A.x-A.nx*oa)*t;z=A.z+A.nz*oa+(B2.z+B2.nz*ob-A.z-A.nz*oa)*t;y=P.y;h=Math.atan2((B2.x-A.x)*q.dir,(B2.z-A.z)*q.dir);
+      q.ph+=st*q.sp*4.2;sw=Math.sin(q.ph)*(q.jog?.85:.55)}
+    q.lx=x;q.lz=z;q.dr=0;O.position.set(x,y,z);O.rotation.set(0,h,0);O.updateMatrix();
+    const part=(m,px,py,rx)=>{C.position.set(px,py,0);C.rotation.set(rx,0,0);C.updateMatrix();M.multiplyMatrices(O.matrix,C.matrix);m.setMatrixAt(q.i,M)},ms=LP.ms;
+    part(ms.torso,0,.86,0);part(ms.head,0,1.62,0);
+    if(q.sit){part(ms.legL,-.1,.86,-1.45);part(ms.legR,.1,.86,-1.45);part(ms.armL,-.29,1.44,-.45);part(ms.armR,.29,1.44,-.45)}
+    else{part(ms.legL,-.1,.86,sw);part(ms.legR,.1,.86,-sw);part(ms.armL,-.29,1.44,-sw*.8);part(ms.armR,.29,1.44,sw*.8)}}
+  for(const m of Object.values(LP.ms))m.instanceMatrix.needsUpdate=true};
+CX.tick=(prev=>(dt,T)=>{prev&&prev(dt,T);lakePeopleTick(dt)})(CX.tick);
 return CX})();
