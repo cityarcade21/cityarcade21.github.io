@@ -14,7 +14,7 @@ if(BASE.startsWith('http://local.test/')){const path=require('path'),R=path.reso
   rt.fulfill({status:200,body,contentType:T[fp.split('.').pop()]||'application/octet-stream'})})}
 else await p.route(u=>{const s=u.toString();return s.startsWith(BASE)&&new URL(s).pathname==new URL(BASE).pathname},async rt=>{const r=await rt.fetch();let t=await r.text();
  t=t.split('window.__sky.position.copy(camera.position);').join('if(window.__camOv)window.__camOv(camera);window.__sky.position.copy(camera.position);');rt.fulfill({response:r,body:t})});
-await p.goto(BASE+'?city=paris&wx=clear&v='+Date.now(),{timeout:90000});await p.waitForTimeout(8000);
+await p.goto(BASE+'?city=paris&wx=clear'+(process.env.HOUR?'&hour='+process.env.HOUR:'')+'&v='+Date.now(),{timeout:90000});await p.waitForTimeout(8000);
 const ver=await p.textContent('#ver').catch(()=>'?');
 await p.click('#tapStart');await p.waitForTimeout(1500);if(await p.isVisible('#chGo'))await p.click('#chGo');await p.waitForTimeout(1000);
 if(await p.isVisible('#idName')){await p.fill('#idName','ClaudeTest');await p.click('text=30s');await p.click('#idGo');await p.waitForTimeout(1500)}
