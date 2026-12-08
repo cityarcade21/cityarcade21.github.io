@@ -200,4 +200,73 @@ for(const lm of X.LANDMARKS){
       lm.fx=fx;lm.fz=fz}
 }
 };
+/* ---- 2026-12-08 명소 5곳(시안 docs/mockups/ny_next5_*.png, 모두 3안: 실제 모양 + 밤 불빛) ----
+   카네기 홀(carnegie)·라디오 시티(radio)·더 플라자(plazaH)·억만장자 거리 탑 셋(cpt·one57·steinway)·허스트 타워(hearst). city.js landmarks에 표시 */
+const wbox=(X,mat,w,ht,d,x,y0,z)=>{const g=new THREE.BoxGeometry(w,ht,d),uv=g.attributes.uv;   // 벽 무늬가 엔진 벽과 같은 크기(가로 32m·세로 48m에 한 번)
+  for(let f=0;f<6;f++){const fw=f<2?d:w,fh=f===2||f===3?d:ht;for(let k=0;k<4;k++){const n=f*4+k;uv.setXY(n,uv.getX(n)*fw/32,uv.getY(n)*fh/48)}}
+  const m=new THREE.Mesh(g,mat);m.position.set(x,y0+ht/2,z);X.scene.add(m);return m};
+const canvasMat=(X,draw,col)=>{const W=256,H=384,[a,x]=X.cnv(W,H),[b,y]=X.cnv(W,H);y.fillStyle='#000';y.fillRect(0,0,W,H);draw(x,y,W,H,m=>(48-m)*8);   // 256×384 = 32m×48m(1m=8px), Y(m): 높이 m → 그림 y
+  const t1=new THREE.CanvasTexture(a),t2=new THREE.CanvasTexture(b);for(const t of [t1,t2]){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=X.aniso}
+  return tiled(new THREE.MeshLambertMaterial({map:t1,emissive:0xffffff,emissiveMap:t2,color:col||0xffffff}))};
+const archP=(c,cx,bt,top,r)=>{c.beginPath();c.moveTo(cx-r,bt);c.lineTo(cx-r,top+r);c.arc(cx,top+r,r,Math.PI,0);c.lineTo(cx+r,bt);c.closePath();c.fill()};
+let _car=null;const carnMat=X=>_car||(_car=canvasMat(X,(x,y,W,H,Y)=>{   // 카네기 홀: 갈색 벽돌, 1층 밝은 돌·아치 입구, 2층 큰 아치 창, 3층 작은 아치 창, 처마, 위층 네모 창
+  x.fillStyle='#a6623f';x.fillRect(0,0,W,H);for(let r=0;r<H;r+=5){x.fillStyle='rgba(60,25,10,.16)';x.fillRect(0,r,W,1)}
+  x.fillStyle='#c79a72';x.fillRect(0,Y(9),W,H-Y(9));x.fillStyle='#e6cfa6';x.fillRect(0,Y(10),W,8);x.fillRect(0,Y(35.5),W,20);x.fillStyle='rgba(0,0,0,.25)';x.fillRect(0,Y(33),W,3);
+  const A=(c,cx,y0,w,h)=>archP(c,cx,Y(y0),Y(y0+h),w*4);
+  for(let i=0;i<4;i++){const cx=i*64+32;
+    for(const [y0,w,h] of [[.2,4,7],[12,3.2,10],[25,2.4,6.5]]){x.fillStyle='#e6cfa6';A(x,cx,y0-.4,w+.8,h+.8);x.fillStyle='#2a1c18';A(x,cx,y0,w,h);y.fillStyle=y0<1?'#ffcf70':'#ffc060';A(y,cx,y0,w,h)}
+    for(const dx of [-14,14])for(const yy of [38,42.5]){x.fillStyle='#3b2a26';x.fillRect(cx+dx-6,Y(yy+3),12,24);if((i+dx+yy)%3){y.fillStyle='#ffd890';y.fillRect(cx+dx-6,Y(yy+3),12,24)}}}
+},0xf0e6dc));
+let _rad=null;const radMat=X=>_rad||(_rad=tiled((()=>{const m=X.windowMat('#c9c3b4',X.WARM,.3,83);m.color.setHex(0xe2ddd0);return m})()));   // 라디오 시티 뒤 석회암 탑
+let _plz=null;const plzMat=X=>_plz||(_plz=tiled((()=>{const m=X.windowMat('#ece6da',X.WARM,.45,85);m.color.setHex(0xf4efe4);return m})()));   // 플라자 하얀 벽돌
+let _cpt=null;const cptMat=X=>_cpt||(_cpt=tiled((()=>{const m=X.windowMat('#6f86a4',X.COOL,.3,71);m.color.setHex(0xbccbe0);return m})()));   // 센트럴 파크 타워 유리
+let _o57=null;const o57Mat=X=>_o57||(_o57=tiled((()=>{const m=X.windowMat('#4f7cb8',X.COOL,.3,73);m.color.setHex(0xa2c2ee);return m})()));   // 원57 파란 유리
+let _stw=null;const stwMat=X=>_stw||(_stw=canvasMat(X,(x,y,W,H)=>{   // 스타인웨이 테라코타 + 세로 청동 줄 + 좁은 창
+  x.fillStyle='#c4a284';x.fillRect(0,0,W,H);for(let c=0;c<W;c+=16){x.fillStyle='#e2cbb0';x.fillRect(c,0,4,H);x.fillStyle='#4a4038';x.fillRect(c+7,0,6,H);for(let r=0;r<H;r+=32)if(Math.random()<.35){y.fillStyle='#ffd890';y.fillRect(c+7,r+4,6,22)}}
+  for(let r=0;r<H;r+=32){x.fillStyle='rgba(90,60,40,.35)';x.fillRect(0,r,W,2)}},0xffffff));
+let _hb=null;const hbMat=X=>_hb||(_hb=tiled((()=>{const m=X.windowMat('#c9b892',X.WARM,.35,79);m.color.setHex(0xeadcb8);return m})()));   // 허스트 옛 돌 받침
+let _hg=null;const hgMat=X=>_hg||(_hg=canvasMat(X,(x,y,W,H)=>{   // 허스트 유리 + 대각선 철골(4층=16m마다 삼각형)
+  x.fillStyle='#7e9cbc';x.fillRect(0,0,W,H);for(let r=0;r<H;r+=8){x.fillStyle='rgba(255,255,255,.08)';x.fillRect(0,r,W,1)}
+  for(let i=0;i<260;i++){const px=Math.random()*W|0,py=(Math.random()*H/8|0)*8+2;if(Math.random()<.4){y.fillStyle='#ffe0a0';y.fillRect(px,py,6,4)}}
+  x.strokeStyle='#eef2f6';x.lineWidth=7;x.beginPath();for(let r=0;r<=H;r+=128)for(let c=-128;c<=W;c+=128){x.moveTo(c,r);x.lineTo(c+64,r-128);x.lineTo(c+128,r)}x.stroke();
+  x.lineWidth=4;x.beginPath();for(let r=0;r<=H;r+=128){x.moveTo(0,r);x.lineTo(W,r)}x.stroke()},0xffffff));
+{const w0=CX.lmWall;CX.lmWall=(lm,X)=>{const m=lm.carnegie?carnMat(X):lm.radio?radMat(X):lm.plazaH?plzMat(X):lm.cpt?cptMat(X):lm.one57?o57Mat(X):lm.steinway?stwMat(X):lm.hearst?hbMat(X):null;
+  if(m){if(lm.noShop&&lm.b)lm.b.noShop=1;return m}return w0(lm,X)}}
+// 플라자: 초록 구리 망사르 지붕(엔진 CX.mansard·roofMat)
+let _cop=null,_MSP=null;const copper=()=>_cop||(_cop=new THREE.MeshLambertMaterial({color:0x6fae98,emissive:0x0e221c}));
+CX.roofMat=(b,X)=>b.lm&&b.lm.plazaH?copper():X.roofMat;
+CX.mansard=b=>{if(!(b.lm&&b.lm.plazaH))return null;if(!_MSP){const d=new THREE.MeshLambertMaterial({color:0x5e9884}),w=new THREE.MeshLambertMaterial({color:0x2b3346,emissive:0x1a1408});d.userData.shared=w.userData.shared=1;_MSP={mh:11,ins:4,dormer:d,win:w,gap:6}}return _MSP};
+{const L0=CX.landmark;CX.landmark=(lm,b,X)=>{L0(lm,b,X);const [x0,z0,x1,z1]=b.bb,cx=(x0+x1)/2,cz=(z0+z1)/2,h=b.h;
+  const add=(g,m,x,y,z,ry)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);if(ry)o.rotation.y=ry;X.scene.add(o);return o};
+  if(lm.carnegie){const red=new THREE.MeshLambertMaterial({color:0xb0182a,emissive:0x300408});NIGHT.mats.push(red);   // 7번가(서쪽) 정면 빨간 세로 깃발 둘 + 처마 선반
+    for(const sz of [-1,1]){add(new THREE.BoxGeometry(.2,9,2.2),red,x0-1.4,22,cz+sz*16);add(new THREE.BoxGeometry(1.4,.2,.2),X.ironMat,x0-.7,26.4,cz+sz*16)}
+    add(new THREE.BoxGeometry(x1-x0+1.6,.8,z1-z0+1.6),new THREE.MeshLambertMaterial({color:0xe6cfa6}),cx,34.6,cz);
+    glow(X,0xffc870,26,.5,x0-4,4,cz,1);glow(X,0xffc870,22,.4,cx,4,z0-4,1)}
+  if(lm.radio){const fx=x0,sz=z1,bandM=new THREE.MeshLambertMaterial({color:0x1b1a22}),blue=new THREE.MeshBasicMaterial({color:0x3a8cff}),Y=6;   // 6번가(서쪽)를 따라 남쪽 모퉁이(50번가)를 감아 도는 띠 간판 + 세로 간판
+    const L1=z1-z0;add(new THREE.BoxGeometry(1.6,3.6,L1),bandM,fx-.8,Y,cz);const t1=textPlane(X,'RADIO CITY MUSIC HALL',L1*.9,3,'#1b1a22','#ff4050','#ff2a3a');t1.position.set(fx-1.62,Y,cz);t1.rotation.y=-Math.PI/2;X.scene.add(t1);
+    const L2=Math.min(28,x1-x0);add(new THREE.BoxGeometry(L2,3.6,1.6),bandM,fx+L2/2,Y,sz+.8);const t2=textPlane(X,'RADIO CITY',L2*.85,3,'#1b1a22','#ff4050','#ff2a3a');t2.position.set(fx+L2/2,Y,sz+1.62);X.scene.add(t2);
+    add(new THREE.CylinderGeometry(1.6,1.6,3.6,12,1,false,Math.PI,Math.PI/2),bandM,fx,Y,sz);
+    for(const dy of [-1.85,1.85]){add(new THREE.BoxGeometry(.25,.18,L1),blue,fx-1.62,Y+dy,cz);add(new THREE.BoxGeometry(L2,.18,.25),blue,fx+L2/2,Y+dy,sz+1.62)}
+    const door=new THREE.MeshLambertMaterial({color:0x3b3a46,emissive:0xffd98a,emissiveIntensity:.05});NIGHT.mats.push(door);
+    for(let z=z0+4;z<z1-3;z+=6)add(new THREE.PlaneGeometry(3,3.6),door,fx-.05,1.9,z,-Math.PI/2);
+    const [c,xx]=X.cnv(128,768);xx.fillStyle='#14101c';xx.fillRect(0,0,128,768);xx.shadowColor='#ff2a3a';xx.shadowBlur=18;xx.fillStyle='#ff4050';xx.font='900 70px "Arial Black",Impact,sans-serif';xx.textAlign='center';xx.textBaseline='middle';
+    [...'RADIOCITY'].forEach((ch,i)=>xx.fillText(ch,64,50+i*76));const bm=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),side:THREE.DoubleSide});
+    add(new THREE.BoxGeometry(3.4,26,.5),bandM,fx-2.4,9+13,sz-3);for(const s of [-1,1])add(new THREE.PlaneGeometry(3.2,25.6),bm,fx-2.4,22,sz-3+s*.27,s<0?Math.PI:0);
+    glow(X,0xff3040,30,.55,fx-3,20,sz-3,1);glow(X,0xff3040,40,.45,fx-3,Y,cz,1);glow(X,0x4aa0ff,20,.35,fx+10,Y,sz+3,1)}
+  if(lm.plazaH){const tur=copper();for(const tz of [z0+3,z1-3]){add(new THREE.CylinderGeometry(4.2,4.2,8,12),plzMat(X),x1-3,h-11-4,tz);add(new THREE.ConeGeometry(5,16,12),tur,x1-3,h-11+8,tz)}   // 5번가 쪽 모서리 둥근 탑 + 뾰족 구리 지붕
+    glow(X,0xfff0c8,70,.45,x1,h-6,cz,1);glow(X,0xffd890,40,.5,x1+4,3,cz,1)}
+  if(lm.cpt){const cap=new THREE.MeshLambertMaterial({color:0xd8e2ee,emissive:0xffffff,emissiveIntensity:.05,fog:false});NIGHT.mats.push(cap);   // 동쪽으로 튀어나온 부분(30층쯤부터) + 꼭대기 빛 띠
+    wbox(X,cptMat(X),10,h-110,(z1-z0)*.55,x1+5,110,cz);add(new THREE.BoxGeometry(x1-x0+1,5,z1-z0+1),cap,cx,h-2,cz);glow(X,0xffffff,90,.35,cx,h+4,cz,1).material.fog=false}
+  if(lm.one57){const top=306,n=6,st=(top-h)/n;   // 물결처럼 남쪽으로 흘러내리는 꼭대기: 서쪽에 붙여 점점 좁아지는 칸(파란 유리 + 가로 빛줄)
+    const ln=new THREE.MeshLambertMaterial({color:0x5d84b8,emissive:0x9fd0ff,emissiveIntensity:.05,fog:false});NIGHT.mats.push(ln);   // 공원(북쪽)·남쪽 어디서 봐도 보이게 동쪽에 붙여 서쪽으로 흘러내림
+    for(let i=0;i<n;i++){const w=(x1-x0)*(1-i*.15),xc=x1-w/2;wbox(X,o57Mat(X),w,st,z1-z0,xc,h+i*st,cz);add(new THREE.BoxGeometry(w+.4,.6,z1-z0+.4),ln,xc,h+(i+1)*st-.3,cz)}}
+  if(lm.steinway){const top=435,n=7,st=(top-h)/n;   // 가는 탑, 동쪽이 계단처럼 깎여 올라감 + 꼭대기 왕관 조명
+    for(let i=0;i<n;i++){const w=(x1-x0)*(1-i*.11);wbox(X,stwMat(X),w,st,z1-z0,x0+w/2,h+i*st,cz)}
+    const cr=new THREE.MeshLambertMaterial({color:0xe8d8b8,emissive:0xffe7a8,emissiveIntensity:.05,fog:false});NIGHT.mats.push(cr);const tw=(x1-x0)*(1-(n-1)*.11);
+    add(new THREE.BoxGeometry(tw+.6,6,z1-z0+.6),cr,x0+tw/2,top-3,cz);glow(X,0xffe7a8,60,.5,x0+tw/2,top+3,cz,1).material.fog=false}
+  if(lm.hearst){const w=Math.min(48,x1-x0-8),d=Math.min(38,z1-z0-8),top=182,dark=new THREE.MeshLambertMaterial({color:0x2a3040});   // 6층 돌 받침 위 유리 탑(대각선 철골), 모서리 파임은 어두운 세로 줄
+    add(new THREE.BoxGeometry(w-1,4,d-1),dark,cx,h+2,cz);wbox(X,hgMat(X),w,top-h-4,d,cx,h+4,cz);
+    for(const [sx,sz] of [[1,1],[1,-1],[-1,1],[-1,-1]])add(new THREE.BoxGeometry(2.4,top-h-4,2.4),dark,cx+sx*(w/2-.9),(top+h+4)/2,cz+sz*(d/2-.9));
+    const band=new THREE.MeshLambertMaterial({color:0xd8c8a0,emissive:0xffd98a,emissiveIntensity:.05});NIGHT.mats.push(band);add(new THREE.BoxGeometry(x1-x0+.6,.8,z1-z0+.6),band,cx,h-.4,cz)}
+}}
 return CX})();
