@@ -46,3 +46,12 @@
 - 구성안 5개 중 사용자가 5번 "모퉁이를 돌면 다른 나라"를 고름 → `docs/reels/turn8/turn8_reel.mp4`(16.5초, 소리 있음). 찍기 `tools/reels/cities/turn8.js`, 합성 `turn8.py`(초록 도로 표지판이 다음 도시를 가리키고 옆으로 밀며 넘김). 아쉬운 점: 끝 밸리 장면에 바위산이 안 잡힘, 차가 작음
 - 사용자 피드백(풍경 위주·장면 너무 많아 피로·케이 잭 출연·20초 괜찮음·의미 있는 이야기) 뒤 시나리오 5개를 다시 냄 → 1·2·5 미리보기: `docs/reels/story3/s1_same_sky_preview.jpg`(파리 09:24 잭 = 서울 17:24 케이, 메시지 말풍선, 위아래 나눈 화면), `s2_aurora_preview.jpg`(케이 로포텐, 기다림 → 오로라, 노르웨이어 "Der er det!"), `s5_postcards_preview.jpg`(잭 엽서 3장 → 쪽지 → 케이 출발). 찍기 `tools/reels/cities/story3.js`, 이어 붙인 장면 `tools/reels/story3_make.py`, 합성 `cities/story3.py`(story3:s1|s2|s5, REEL_FRAMES=rv/story3)
 - 알아낸 것: 걷기는 place 뒤 events F(4)·W(14), 멈춤은 W up(halt). 12월 8일 파리 09:24(해 뜬 뒤) = 서울 17:24(노을)
+
+## 릴스3 → 릴스5로 넘김(2026-12-08)
+- 사용자 원칙(새로 받음): 한 편에 차에 탄 장면은 1개쯤, 나머지는 인물이 내려서 서 있기. 줌인도 1개쯤. 서 있어도 카메라는 천천히 돌거나 뒤로 빠지게
+- 할 일: 시나리오 1·2·5를 이 원칙으로 다시 찍고 미리보기 → 승인 후 소리 넣은 영상
+  - 2 오로라: 거의 맞음. s2b 함뇌위를 걷기 → 멈춰 서서 바라보기(halt)로
+  - 1 같은 하늘: 차·줌인은 s1a만. s1b 서울 케이를 차 밖에 서서 노을 타워 보는 뒷모습 + 뒤로 빠지기로. s1c·s1d(위아래 나눈 화면)는 서서 하늘을 올려다보게, 하늘이 보이게(지금은 땅만 보임). 바꾼 뒤 `python3 tools/reels/story3_make.py`로 s1cd 다시 만듦
+  - 5 엽서: 차 = s5d 케이 출발, 줌인 = s5c 카트만두. s5a 파리·s5b 비크는 잭이 건물 앞에 서서 카메라 쪽을 보게(사진 안에 잭이 있어야 함). 방법 생각: 차를 건물 반대쪽으로 돌려 세우고(setup에서 P.h+=Math.PI) F로 내림 → 사람은 차 방향을 봄, cam yaw:180으로 사람 앞에서 찍으면 건물이 사람 뒤에 옴(시험 전)
+- 합성: `REEL_FRAMES=rv/story3 python3 tools/reels/compose.py story3:s1|s2|s5 [--preview]`. rv/는 저장소 밖이라 새 세션에서는 `capture.js story3 <장면>`으로 다시 찍어야 함(서버 8802, 끝나면 끄기). 글꼴 `sh tools/reels/fonts.sh`
+- 2 오로라의 노르웨이어 목소리 "Der er det!"는 아직 안 만듦(vox/make_local_vox.py, edge-tts)
