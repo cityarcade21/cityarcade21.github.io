@@ -9,7 +9,7 @@ SRC, OUTF, DST = sys.argv[1:4]
 E = lambda k, d: float(os.environ.get(k, d))
 M = json.load(open(SRC)); B = Body(M); O = json.load(open(OUTF))
 BN = {b['name']: np.array(b['head'], float) for b in M['bones']}; bi = {b['name']: i for i, b in enumerate(M['bones'])}
-EARTEX = os.environ.get('EARTEX', 'leo_01.jpg')
+EARTEX = os.environ.get('EARTEX', 'leo_01.jpg'); BOWTEX = os.environ.get('BOWTEX', EARTEX)   # BOWTEX: 나비넥타이 그림(K 의상 15)
 
 
 def ellipsoid(c, ax, ay, az, R, nu=24, nv=16):   # 타원체(R: 3x3 회전) — 점·uv·삼각형
@@ -75,8 +75,16 @@ if E('COLLAR', 1): X, uv, F = ring(cx, cz, rx, rz, CY - CH / 2, CY + CH / 2); W 
 fz = cz + rz * 1.05; bc = np.array([0, CY - 0.02, fz + 0.04])
 for sx in ((1, -1) if E('BOW', 1) else ()):
     X, uv, F = ellipsoid(bc + np.array([sx * 0.16, 0, 0]), 0.15, 0.1, 0.04, rot((0, 0, 1), sx * 8))
-    add(EARTEX, X, uv, F, near_weights(B, X, ~B.isarm, 6))
-if E('BOW', 1): X, uv, F = ellipsoid(bc + np.array([0, 0, 0.02]), 0.05, 0.065, 0.045, np.eye(3)); add(EARTEX, X, uv, F, near_weights(B, X, ~B.isarm, 6))
+    add(BOWTEX, X, uv, F, near_weights(B, X, ~B.isarm, 6))
+if E('BOW', 1): X, uv, F = ellipsoid(bc + np.array([0, 0, 0.02]), 0.05, 0.065, 0.045, np.eye(3)); add(BOWTEX, X, uv, F, near_weights(B, X, ~B.isarm, 6))
+
+# 2b) 꼬리(TAIL=1, K 의상 15): 엉덩이 위 가운데 뒤에 솜뭉치(울퉁불퉁한 공), 골반 뼈에 붙음
+if E('TAIL', 0):
+    TY = E('TY', 1.3); bk = B.P[(np.abs(B.P[:, 0]) < 0.15) & (np.abs(B.P[:, 1] - TY) < 0.08) & ~B.isarm]
+    c = np.array([0, TY, bk[:, 2].min() - E('TR', 0.28) * 0.6]); X, uv, F = ellipsoid(c, 1, 1, 1, np.eye(3), 32, 20)
+    d = X - c; rng = np.random.default_rng(3); bump = 1 + 0.12 * np.sin(d[:, 0] * 23 + 1) * np.sin(d[:, 1] * 19) * np.sin(d[:, 2] * 21 + 2) + 0.05 * rng.standard_normal(len(X))
+    X = c + d * (E('TR', 0.28) * bump)[:, None]
+    W = np.zeros((len(X), B.NB)); W[:, bi['pelvis']] = 1; add('bunny_white.jpg', X, uv, F, W)
 
 # 3) 손목 커프스: 아래팔 뼈 → 손 뼈 사이 KY 자리에서 팔 단면을 재서 감싼 짧은 통
 for s in ('l', 'r'):
