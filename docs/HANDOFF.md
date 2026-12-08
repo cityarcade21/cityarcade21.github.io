@@ -47,6 +47,12 @@
 - 도시 목록: index.html `<!--CITY-LOAD-->` 안 `ALL` 한 곳
 - `lib/`: three.js r128, GLTFLoader / `sfx/`: 소리(Kay 목소리 `sfx/kay/`) / `img/cities/`: 도시 카드 사진 / `tools/`: 도구와 시험 스크립트 / `docs/mockups/`: 시안
 
+## 맨해튼4 → 맨해튼5 인수인계 (2026-12-09)
+
+- 브랜치 `claude/cool-meitner-e3u47p`. 명소 5곳(카네기·라디오 시티·플라자·억만장자 거리 탑 셋·허스트, 시안 `docs/mockups/ny_next5_*.png` 3안) 커밋 53de37f(main 합침, city.js v=66, extras.js v=65) 배포 요청함. **실제 주소 반영 확인 아직**: city.js에 'steinway:1'이 있는지 curl → 있으면 아래 "맨해튼4가 한 것" 좌표로 낮(15)·밤(21) 찍어 보고, 없으면 send_later 60분
+- 코드: extras.js 끝 "2026-12-08 명소 5곳" 블록(wbox·canvasMat, lmWall 감싸기, CX.landmark 감싸기, 플라자만 CX.mansard·roofMat). 탑 꼭대기 빛은 밤 안개에 묻혀 fog:false
+- 사용자에게 물었으나 아직 답 없음(답 없으면 하지 않음): 1 아쉬운 점 고치기(플라자 탑 뾰족 지붕 작음, 탑 꼭대기 빛 띠가 낮에도 하얀 줄, 원57 네모 계단→둥글게) 2 기존 명소 밤 조명(그랜드 센트럴·MetLife·월도프) 3 쉬기 4 전부
+
 ## 맨해튼3 → 맨해튼4 인수인계 (2026-12-08)
 
 - 브랜치 `claude/cool-meitner-e3u47p`. 콜럼버스 서클 B안·월도프 계단식은 실제 주소 반영 확인함(사진 보고 끝)
