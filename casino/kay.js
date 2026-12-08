@@ -18,14 +18,14 @@ const FIT_SHAPES=['tee','turtleneck','cocktail','officer','longtee','bunny','kal
 function fit(dir){const want=new URLSearchParams(location.search).get('fit');
  return fetch(dir+'outfits/list.json').then(r=>r.json()).then(Ls=>{Ls=Ls.filter(o=>FIT_SHAPES.includes(o.shape));let it=want&&Ls.find(o=>o.id===want);
   if(!it){const sh=[...new Set(Ls.map(o=>o.shape))],s1=sh[Math.random()*sh.length|0],c=Ls.filter(o=>o.shape===s1);it=c[Math.random()*c.length|0]}
-  if(!it||it.shape==='tee')return null;return fetch(dir+'outfits/'+it.shape+'.json').then(r=>r.json()).then(O=>({O,tex:it.tex,id:it.id}))}).catch(()=>null)}
+  if(!it||it.shape==='tee')return null;return fetch(dir+'outfits/'+it.shape+'.json').then(r=>r.json()).then(O=>({O,tex:it.tex,id:it.id,heels:it.heels&&it.heels[Math.random()*it.heels.length|0]}))   /* heels: 하이힐 그림 목록 중 하나(승무원 2026-12-08) */}).catch(()=>null)}
 function model(){const dir='../chars/kay/';
  return MP||(MP=Promise.all([fetch(dir+'hero_game.json').then(r=>r.json()),fit(dir)]).then(([M,F])=>new Promise((res,rej)=>{const L=new T.TextureLoader();let pend=0;M.G=[];window.__kayFit=F?F.id:'tee';
   // 옷을 입으면(본 게임 kayModel과 같은 방식): 티·반바지를 빼고, 옷에 가려질 몸 삼각형(F.O.hide [시작,개수])도 빼고, 옷 메시와 'skin'(몸 그림) 메시를 더한다
   const MS=[];for(const m of M.meshes){if(F&&(m.name==='tee'||m.name==='shorts'||(F.O.noBase||[]).includes(m.name)))continue;   /* noBase: 하이힐 옷은 운동화 뺌 */let idx=m.idx;
    if(F&&m.name==='body'){const hd=new Uint8Array(idx.length/3),H=F.O.hide;for(let k=0;k<H.length;k+=2)hd.fill(1,H[k],H[k]+H[k+1]);idx=[];for(let t=0;t<hd.length;t++)if(!hd[t])idx.push(m.idx[t*3],m.idx[t*3+1],m.idx[t*3+2])}
    MS.push(Object.assign({},m,{idx,ds:!!m.alpha||['shorts','tee'].includes(m.name)}))}
-  if(F)for(const m of F.O.meshes)MS.push(Object.assign({},m,{tex:m.name==='skin'?'body.jpg':'outfits/'+F.tex,ds:!!m.double}));
+  if(F)for(const m of F.O.meshes)MS.push(Object.assign({},m,{tex:m.name==='skin'?'body.jpg':'outfits/'+(m.tex&&m.name==='heels'?(F.heels||m.tex):F.tex),ds:!!m.double}));
   for(const m of MS){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(m.pos.flat(),3));g.setAttribute('uv',new T.Float32BufferAttribute(m.uv.flat(),2));g.setIndex(m.idx);
    if(m.n)g.setAttribute('normal',new T.Float32BufferAttribute(m.n,3));else g.computeVertexNormals();
    g.setAttribute('skinIndex',new T.Uint16BufferAttribute(m.skinIndex,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(m.skinWeight,4));
