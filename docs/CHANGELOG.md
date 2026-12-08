@@ -624,3 +624,4 @@
 - 하늘 릴스 30초판: 서울·로포텐·비크는 케이 대사 자리에 현지어 + 영어 해석, 목소리도 현지어(서울 "진짜 아름다워요" Emma, 로포텐 "Kaldt, men vakkert" Pernille, 비크 "Þetta reddast" Gudrun, edge-tts. tools/reels/vox)
 - 릴스5: 시나리오 1 같은 하늘 새 원칙(차·줌인 s1a 1개, s1b 케이 내려 서서 뒷모습+뒤로 빠짐, s1c·s1d 하늘 보이게, 말풍선 알림음)으로 다시 찍어 영상 docs/reels/story3/s1_same_sky.mp4(14.1초, 소리 있음)
 - 릴스5: 시나리오 2 오로라 새 원칙(차·줌인 s2a 1개, s2b 내려 서서 바라봄, s2c 줌인 대신 천천히 돌기, 노르웨이어 목소리 no_derer 추가)으로 영상 docs/reels/story3/s2_aurora.mp4(18초, 소리 있음)
+- 릴스5: 시나리오 1+2 이어 붙인 30초 docs/reels/story3/s12_sky_aurora.mp4(직접 합성한 배경 음악 tools/reels/music/story12.py, 알림음·노르웨이어 목소리), compose.py 판마다 AMBIENT 따로 줄 수 있게

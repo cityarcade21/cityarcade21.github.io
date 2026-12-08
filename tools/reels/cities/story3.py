@@ -52,7 +52,19 @@ def S2d(L,t,i):kay_local(L,'Der er det!','There it is!',t-1.4)
 def S5(c):return lambda L,t,i:polaroid(L,t-4.0,c)
 def S5e(L,t,i):note(L,t-1.2,['Next one —',"you're coming.",'— J'])
 def S5d(L,t,i):kay(L,'On my way.',t-0.6)
+def S1x(L,t,i):punch(L,540,1130,'REAL TIME. REAL SKY.',F(BUN,74),WHITE,t,start=9)
 VARIANTS={
+ # 1+2 이어 붙인 30초(2026-12-08 사용자 요청): 1의 끝 화면 빼고, 옆 밀기로 2로 넘어감. 배경 음악 tools/reels/music/story12.mp3
+ 's12':{'OUT':'docs/reels/story3/s12_sky_aurora.mp4','AMBIENT':dict(color='brown',lowpass=900,highpass=80,vol=0.16),'SCENES':[
+   dict(dir='s1a',frames=range(0,120),draw=S1a,vox=[('tools/reels/music/story12',0),('tools/reels/vox/sfx_msg',1.5)],pv=[2.6]),
+   dict(dir='s1b',frames=range(12,120),draw=S1b,vox=('tools/reels/vox/sfx_msg',1.1),pv=[2.6]),
+   dict(dir='s1cd',frames=range(0,102),draw=S1c,pv=[2.6]),
+   dict(dir='s1cd',frames=[101]*48,draw=S1x,cut=True,pv=[0.9]),
+   dict(dir='s2a',frames=range(0,120),draw=S2a,pv=[2.4]),
+   dict(dir='s2b',frames=range(0,120),draw=lambda L,t,i:None,pv=[2.6]),
+   dict(dir='s2c',frames=range(8,90),draw=S2c,cut=True,pv=[2.0]),
+   dict(dir='s2d',frames=range(0,150),draw=S2d,cut=True,vox=('tools/reels/vox/no_derer',1.45),pv=[1.0,3.0]),
+   dict(dir='s2d',frames=[149]*75,draw=endc('EVERY CITY, LIVE'),cut=True,pv=[2.0])]},
  's1':{'OUT':'docs/reels/story3/s1_same_sky.mp4','SCENES':[
    dict(dir='s1a',frames=range(0,120),draw=S1a,vox=('tools/reels/vox/sfx_msg',1.5),pv=[2.6]),
    dict(dir='s1b',frames=range(12,120),draw=S1b,vox=('tools/reels/vox/sfx_msg',1.1),pv=[2.6]),

@@ -95,7 +95,7 @@ for k,s in enumerate(SC):
   for key,tt in ([v] if v and isinstance(v[0],str) else (v or [])):vox.append((key,st[k]+tt))
 args=['ffmpeg','-loglevel','error','-y','-i',TMP]
 fc=[];mix=[]
-AMB=getattr(C,'AMBIENT',None)
+AMB=V.get('AMBIENT',getattr(C,'AMBIENT',None))   # 판마다 따로 줄 수 있음
 if AMB:
   args+=['-f','lavfi','-t',f'{T:.2f}','-i',f"anoisesrc=color={AMB.get('color','brown')}:amplitude=0.6:sample_rate=44100:seed=7"]
   vol=str(AMB.get('vol',0.55));b=AMB.get('boost')
