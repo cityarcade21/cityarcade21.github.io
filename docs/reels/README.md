@@ -44,3 +44,5 @@
 - 약한 6개 교체(4차 미리보기 `docs/reels/land20/land20_round4.jpg`): 02 그랑 팔레, 07 콩코르드 오벨리스크(판테온은 원통 건물로만 나와 뺌), 10 삼전도비, 11 다이아몬드 헤드(앞쪽이 비어 약함. 카테심부 스투파는 높은 건물 마당 안에 작게 있어 어느 각도로도 안 보여 뺌), 14 레이니스 교회, 17 함뇌위
 - 아쉬운 점: 14 레이니스 교회 ↔ 18 비크 교회, 17 함뇌위 ↔ 19 레이네가 서로 비슷함. 20장 원본 프레임은 rv/land20(저장소 밖)
 - 구성안 5개 중 사용자가 5번 "모퉁이를 돌면 다른 나라"를 고름 → `docs/reels/turn8/turn8_reel.mp4`(16.5초, 소리 있음). 찍기 `tools/reels/cities/turn8.js`, 합성 `turn8.py`(초록 도로 표지판이 다음 도시를 가리키고 옆으로 밀며 넘김). 아쉬운 점: 끝 밸리 장면에 바위산이 안 잡힘, 차가 작음
+- 사용자 피드백(풍경 위주·장면 너무 많아 피로·케이 잭 출연·20초 괜찮음·의미 있는 이야기) 뒤 시나리오 5개를 다시 냄 → 1·2·5 미리보기: `docs/reels/story3/s1_same_sky_preview.jpg`(파리 09:24 잭 = 서울 17:24 케이, 메시지 말풍선, 위아래 나눈 화면), `s2_aurora_preview.jpg`(케이 로포텐, 기다림 → 오로라, 노르웨이어 "Der er det!"), `s5_postcards_preview.jpg`(잭 엽서 3장 → 쪽지 → 케이 출발). 찍기 `tools/reels/cities/story3.js`, 이어 붙인 장면 `tools/reels/story3_make.py`, 합성 `cities/story3.py`(story3:s1|s2|s5, REEL_FRAMES=rv/story3)
+- 알아낸 것: 걷기는 place 뒤 events F(4)·W(14), 멈춤은 W up(halt). 12월 8일 파리 09:24(해 뜬 뒤) = 서울 17:24(노을)
