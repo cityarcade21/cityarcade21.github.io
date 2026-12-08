@@ -4041,9 +4041,11 @@ function kayFit(dir){
     if(!it||it.shape==='tee')return null;
     return fetch(dir+'outfits/'+it.shape+'.json').then(r=>r.json()).then(O=>({O,tex:it.tex,id:it.id}))}).catch(()=>null);
 }
+// 고른 캐릭터(2026-12-07 사용자 선택: KAY·JACK). 시험은 주소 ?char=jack. 잭은 "Jack 남자캐릭터 설정" 세션 확정 모델(chars/jack/, 원본 tools/characters/makehuman/jack/), 옷 갈아입기 없음
+function heroChar(){const q=QS.get('char');if(q==='jack'||q==='kay')return q;try{return STATS.char()}catch(e){return 'kay'}}
 function kayModel(){   // 모델·그림은 한 번만 받아 걷는 케이와 운전석 케이가 함께 쓴다(geometry·material 공유)
-  const dir='chars/kay/';
-  return kayMP||(kayMP=Promise.all([fetch(dir+'hero_game.json').then(r=>r.json()),kayFit(dir)]).then(([M,F])=>new Promise((res,rej)=>{const T=THREE,L=new T.TextureLoader();let pend=1;M.G=[];window.__kayFit=F?F.id:'tee';
+  if(kayMP)return kayMP;const J=heroChar()==='jack',dir=J?'chars/jack/':'chars/kay/';kayModel.ch=J?'jack':'kay';
+  return (kayMP=Promise.all([fetch(dir+(J?'jack_game.json':'hero_game.json')).then(r=>r.json()),J?null:kayFit(dir)]).then(([M,F])=>new Promise((res,rej)=>{const T=THREE,L=new T.TextureLoader();let pend=1;M.G=[];window.__kayFit=F?F.id:'tee';
     const done=()=>{if(--pend===0)res(M)},MC={},MS=[];
     // 옷을 입으면: 티·반바지는 빼고, 옷 속에 가려질 몸 삼각형(hide: [시작,개수] 줄)도 빼서 뚫고 나오지 않게 한다. 옷 파일의 'skin'은 게임 몸에 없는 살(어깨·허벅지 위)이라 몸 그림을 그대로 쓴다
     for(const m of M.meshes){if(F&&(m.name==='tee'||m.name==='shorts'))continue;let idx=m.idx;
@@ -4084,13 +4086,17 @@ function loadKay(){
 const KS={y:-.02,z:.09,back:14,one:0};   // 2026-12-06 사용자 선택 2번(살짝 기대어 앉음). 시안 docs/mockups/kay_drive_cands.jpg
 function kaySeat(inner,parts,m){
   kayModel().then(M=>{const I=kayInst(M),K=I.K,B=K.B,q=_kq,old=m.P.root;
-    I.root.position.set(.42,.74-K.g2.position.y-(B.Root.position.y+K.py)*KSC+KS.y,-.5+KS.z);I.root.visible=old.visible;inner.add(I.root);inner.remove(old);m.P.root=I.root;m.KD=I;m.T0=m.T;m.T=null;
+    I.root.position.set(.42,.74-K.g2.position.y-(B.Root.position.y+K.py)*KSC+KS.y,-.5+KS.z);I.root.visible=old.visible;inner.add(I.root);inner.remove(old);m.P.root=I.root;m.KD=I;if(m.T)m.T0=m.T;m.T=null;if(!kaySeat.L.some(a=>a[2]===m))kaySeat.L.push([inner,parts,m]);
     for(const s of ['l','r']){const sg=s==='l'?1:-1;
       B['thigh_'+s].quaternion.setFromAxisAngle(_kX,-88*DEG).multiply(q.setFromAxisAngle(_kZ,-sg*3*DEG));B['calf_'+s].quaternion.setFromAxisAngle(_kX,36*DEG);B['foot_'+s].quaternion.setFromAxisAngle(_kX,-30*DEG);   // 다리를 앞으로 뻗어 발이 차 바닥 아래로 나오지 않게(1.1배에서 신발이 차 밑으로 보였음)
       ['index','middle','ring','pinky'].forEach(f=>{for(const j of ['01','02','03'])B[f+'_'+j+'_'+s].quaternion.setFromAxisAngle(K.fk[s],sg*((KS.one&&s==='l')?18:55)*DEG)})}
     B.spine_01.quaternion.setFromAxisAngle(_kX,-KS.back*DEG);B.spine_03.quaternion.setFromAxisAngle(_kX,KS.back*.35*DEG);B.neck_01.quaternion.setFromAxisAngle(_kX,KS.back*.4*DEG);
   }).catch(()=>{});
 }
+kaySeat.L=[];
+// 캐릭터를 바꾸면(처음 고를 때 포함, 페이지는 케이로 먼저 불러 둠) 걷는 인물·운전석 인물을 새 모델로 바꿔 끼운다
+function heroSwap(){if(!KAYMH||!kayMP||kayModel.ch===heroChar())return;kayMP=null;loadKay();for(const a of kaySeat.L)kaySeat(...a)}
+addEventListener('ca-char',heroSwap);
 const _ks=new THREE.Vector3(),_kd=new THREE.Vector3(),_ke=new THREE.Vector3(),_kp=new THREE.Vector3(),_kv=new THREE.Vector3(),_kpq=new THREE.Quaternion(),_kq2=new THREE.Quaternion();
 function kayReach(K,s,target,pole){   // 어깨에서 목표(월드 좌표)까지 팔 두 마디를 편다. pole: 팔꿈치가 향할 쪽
   const B=K.B,R=K.arm[s],up=B['upperarm_'+s],lo=B['lowerarm_'+s],sc=_kv.setFromMatrixScale(K.g2.matrixWorld).x,a=R.La*sc,b=R.Lb*sc;
@@ -4992,7 +4998,7 @@ const STATS=(()=>{const URL_=window.STATS_URL||'',PK='ca-player';
       const name=$('#idName').value.replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,16),country=sel.value;
       const err=!name?'Enter a nickname':'';   // 닉네임만 필수(국가·연령대는 골라도 되고 안 골라도 됨)
       $('#idErr').textContent=err;if(err)return;
-      const was=!!me;me={pid:me?me.pid:vid,name,country,age,char,sent:0};saveMe();sendMe();if(!was){stage='signup';visit()}
+      const was=!!me;me={pid:me?me.pid:vid,name,country,age,char,sent:0};saveMe();dispatchEvent(new Event('ca-char'));sendMe();if(!was){stage='signup';visit()}
       $('#idPanel').hidden=true;const f=after;after=null;f&&f()});
     $('#idMe').addEventListener('click',()=>{$('#idPanel').hidden=true;$('#chPanel').hidden=false});
     // 캐릭터 카드. 늘릴 때는 CHARS에 한 줄 더하고 #ch-<id> 그림을 넣는다
@@ -5002,7 +5008,7 @@ const STATS=(()=>{const URL_=window.STATS_URL||'',PK='ca-player';
     $('#chGo').addEventListener('click',()=>{const c=CHARS.find(x=>x.id===char)||CHARS[0];char=c.id;
       $('#idMe').querySelector('use').setAttribute('href','#ch-'+c.id);$('#idMe').querySelector('b').textContent=c.name;
       $('#chPanel').hidden=true;
-      if(me&&!me.char&&!edit){me.char=char;saveMe();sendMe();const f=after;after=null;f&&f();return}   // 예전 플레이어: 정보는 있으니 캐릭터만 받는다
+      if(me&&!me.char&&!edit){me.char=char;saveMe();dispatchEvent(new Event('ca-char'));sendMe();const f=after;after=null;f&&f();return}   // 예전 플레이어: 정보는 있으니 캐릭터만 받는다
       $('#idErr').textContent='';$('#idPanel').hidden=false;setTimeout(()=>{if(!isTouch)$('#idName').focus()},50)})};
   const CHARS=[{id:'kay',name:'KAY',tag:'Loves the open road'},{id:'jack',name:'JACK',tag:'Knows every shortcut'}];
   let char='kay',edit=false;
