@@ -1,0 +1,50 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>생라자르역 정면 시안</title>
+<style>
+body{margin:0;background:#15131c;font-family:Arial,sans-serif;color:#eee}
+h1{font-size:22px;margin:18px 20px 4px}p.s{margin:0 20px 14px;color:#aab;font-size:14px}
+.row{display:flex;gap:16px;padding:0 16px 20px}.ph{width:390px;flex:none}.ph h2{font-size:16px;margin:0 0 4px}.ph .d{font-size:13px;color:#bbc;height:56px;line-height:1.35}
+svg{display:block;border-radius:22px}
+</style></head><body>
+<h1>생라자르역 정면 다듬기 시안</h1>
+<p class="s">생라자르 거리에서 역 정면을 본 모습. 지금은 보통 오스만 건물 뒤로 아치 지붕만 살짝 보임(뒤쪽 아치·플랫폼은 그대로).</p>
+<div class="row" id="row"></div>
+<script>
+const W=390,H=844;
+const C=[
+ ['① 역 정면 얼굴','앞 건물을 크림 돌 역사로: 가운데 큰 시계, GARE SAINT-LAZARE 글씨 띠, 큰 아치 입구 5개, 위층 아치 창 줄.'],
+ ['② ① + 유리 차양·광장','입구 앞 쇠·유리 차양, 앞 보도에 아르망 조각(쌓은 시계 탑·쌓은 가방 탑) 2개.'],
+ ['③ ② + 밤 조명','글씨 띠·시계 판이 빛나고, 아치 입구 안쪽 대합실 불빛, 차양 아래 등.'],
+ ['④ ③ + 지붕 위 아치 드러내기','정면 지붕선을 낮추고 뒤 철골 아치 유리 지붕 머리를 크게 보이게(멀리서도 역으로 알아봄).']];
+function scene(k){
+ const n=k>=2,sky=n?'#131a35':'#a9cbe6',st=n?'#8a7552':'#e6d6b4',win=n?'#ffd98a':'#56627a',dk=n?'#2a2422':'#4a4038';
+ let s=`<rect width="${W}" height="${H}" fill="${sky}"/>`;
+ const top=k==3?300:220,gy=640;
+ // 뒤 아치 지붕
+ const ar=k==3?150:60;s+=`<path d="M10 ${top+20} Q195 ${top-ar} 380 ${top+20}" fill="${n?'#3a4660':'#8aa3b8'}" stroke="#4a5262" stroke-width="4"/>`;
+ for(let i=1;i<8;i++){const x=10+i*46;s+=`<line x1="${x}" y1="${top+20}" x2="${x}" y2="${top+20-ar*0.9*(1-Math.pow((x-195)/185,2))}" stroke="#4a5262" stroke-width="2"/>`}
+ if(n&&k==3)s+=`<path d="M10 ${top+20} Q195 ${top-ar} 380 ${top+20}" fill="#ffe7a0" opacity=".2"/>`;
+ // 정면 몸체
+ s+=`<rect x="0" y="${top}" width="${W}" height="${gy-top}" fill="${st}"/><rect x="0" y="${top}" width="${W}" height="10" fill="${n?'#6a5a40':'#cbbb98'}"/>`;
+ // 위층 아치 창
+ for(let i=0;i<9;i++){const x=12+i*42;s+=`<path d="M${x} ${top+120} v-50 a10 10 0 0 1 20 0 v50z" fill="${win}"/>`}
+ // 글씨 띠
+ s+=`<rect x="20" y="${top+140}" width="350" height="34" fill="${n?'#1d2440':'#2a3150'}"/><text x="195" y="${top+164}" font-size="21" font-weight="bold" fill="${n?'#fff0b8':'#f4ead0'}" text-anchor="middle" letter-spacing="2">GARE SAINT-LAZARE</text>`;
+ if(n)s+=`<rect x="14" y="${top+134}" width="362" height="46" fill="#fff0b8" opacity=".15"/>`;
+ // 시계
+ s+=`<circle cx="195" cy="${top+56}" r="30" fill="${n?'#fff3c4':'#f8f4e8'}" stroke="${dk}" stroke-width="5"/><line x1="195" y1="${top+56}" x2="195" y2="${top+34}" stroke="#222" stroke-width="3"/><line x1="195" y1="${top+56}" x2="210" y2="${top+62}" stroke="#222" stroke-width="3"/>`;
+ if(n)s+=`<circle cx="195" cy="${top+56}" r="44" fill="#fff3c4" opacity=".2"/>`;
+ // 아치 입구 5
+ for(let i=0;i<5;i++){const x=20+i*72;s+=`<path d="M${x} ${gy} v-${gy-top-250} a27 27 0 0 1 54 0 v${gy-top-250}z" fill="${n?'#ffcf70':'#3c4250'}"/>`;
+  for(let j=1;j<3;j++)s+=`<line x1="${x+j*18}" y1="${gy}" x2="${x+j*18}" y2="${top+260}" stroke="${dk}" stroke-width="2"/>`}
+ // 차양
+ if(k>=1){s+=`<polygon points="0,${gy-120} ${W},${gy-120} ${W},${gy-100} 0,${gy-100}" fill="${n?'#9fb4c8':'#7f95a8'}" opacity=".85"/>`;for(let i=0;i<10;i++)s+=`<rect x="${i*43+6}" y="${gy-100}" width="4" height="100" fill="#2a2d33"/>`;
+  if(n)for(let i=0;i<9;i++)s+=`<circle cx="${i*43+28}" cy="${gy-94}" r="5" fill="#fff4d6"/>`}
+ // 보도
+ s+=`<rect x="0" y="${gy}" width="${W}" height="${H-gy}" fill="${n?'#2c2a33':'#bdb5a6'}"/>`;
+ if(k>=1){// 시계 더미
+  for(let i=0;i<9;i++){const y=gy+160-i*16,w=40-i*2;s+=`<circle cx="${80+(i%3-1)*6}" cy="${y}" r="${w/2.4}" fill="${n?'#c9c2b0':'#efe9da'}" stroke="#333" stroke-width="2"/>`}
+  // 가방 더미
+  for(let i=0;i<8;i++){const y=gy+160-i*18;s+=`<rect x="${290+(i%2)*10-24}" y="${y-14}" width="48" height="16" rx="3" fill="${['#7a4a2a','#3a4a6a','#8a2a2a','#5a5a3a'][i%4]}"/>`}}
+ return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${s}</svg>`}
+document.getElementById('row').innerHTML=C.map((c,k)=>`<div class="ph"><h2>${c[0]}</h2><div class="d">${c[1]}</div>${scene(k)}</div>`).join('');
+</script></body></html>
