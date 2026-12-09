@@ -806,7 +806,7 @@ const lake=X=>{const THREE=X.THREE,MAP=window.CITY_MAP||{},WS=MAP.water||[];if(!
   if(DROP&&!/noforest/.test(location.search)){const R0=(CX.solids||[]).slice(),FS=[],FB=[],FG=B(),allL=SH.LOOPS,inPit=(x,z)=>allL.some(L=>inR([x,z],L));
     const nearBr=(x,z,m)=>BRIDGES.some(b=>{if(x<b.bb[0]-m||x>b.bb[2]+m||z<b.bb[1]-m||z>b.bb[3]+m)return false;for(let j=0;j<b.q.length-1;j++){const [ax,az]=b.q[j],[bx,bz]=b.q[j+1],dx=bx-ax,dz=bz-az,l2=dx*dx+dz*dz||1;let f=((x-ax)*dx+(z-az)*dz)/l2;f=f<0?0:f>1?1:f;if(Math.hypot(ax+dx*f-x,az+dz*f-z)<m)return true}return false});
     const nearSt=(x,z,m)=>SH.stairs.some(t=>t.plaza?t.seg.some(q=>Math.hypot(q.x-x,q.z-z)<PD+PU+m):Math.hypot(t.x+t.nx*SD-x,t.z+t.nz*SD-z)<t.W/2+m)||SH.stages.some(s=>Math.hypot(s.x-x,s.z-z)<s.R+m);
-    const ok=(x,z,m)=>X.roadD(x,z)<-4-m&&!X.inBuilding(x,z,.6+m)&&!wet([x,z])&&!inPit(x,z)&&!SH.inDeck(x,z,3)&&!nearBr(x,z,3+m)&&!nearSt(x,z,1+m)&&!R0.some(o=>Math.abs(o[0]-x)<o[2]+1.5+m&&Math.abs(o[1]-z)<o[2]+1.5+m);
+    const ok=(x,z,m)=>X.roadD(x,z)<-1.7-m&&!X.inBuilding(x,z,.6+m)&&!wet([x,z])&&!inPit(x,z)&&!SH.inDeck(x,z,3)&&!nearBr(x,z,3+m)&&!nearSt(x,z,1+m)&&!R0.some(o=>Math.abs(o[0]-x)<o[2]+1.5+m&&Math.abs(o[1]-z)<o[2]+1.5+m);
     let seed=9;const rn=()=>(seed=(seed*16807)%2147483647)/2147483647;
     for(const r of SH.rings){const P=r.pts,NS=r.NS,D1=new Array(NS).fill(0),D0=new Array(NS).fill(0);
       for(let i=0;i<NS;i++){const q=P[i];if(q.seam)continue;const d0=q.we+.3;let d1=d0;for(let d=d0+.5;d<=q.we+30;d+=.5){const x=q.x+q.nx*d,z=q.z+q.nz*d;if(!ok(x,z,0))break;d1=d}D0[i]=d0;D1[i]=d1}
