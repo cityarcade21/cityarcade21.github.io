@@ -191,6 +191,7 @@
 ## PO7 → PO8 인수인계 (2026-12-09)
 
 - 지금 PO 세션은 "PO8". 브랜치 `claude/po2-passenger-mission`
+- 얼굴(행인1, 2026-12-09): 얼굴형은 사용자가 **계란형 하나로 통일**을 고름(실물형 시안 `docs/mockups/ped_headshape2.png` F2). 구현 방식 A~D(`ped_face_methods.png`)·눈코입·안경(`ped_face.png`)은 아직 안 고름
 - PO7이 끝낸 것(배포할 게임 코드 변경 없음, 영상·도구만)
   - 뉴욕 장면 릴스 개선판 `docs/videos/nyc_reel_scenes_v2.mp4`(8초: 타임스스퀘어+제목 → 낮 고층 → 이스트강 실루엣 → 비 오는 렉싱턴가 → 드론 밤 불 30% + 끝 문구·주소). 미리보기 `docs/mockups/nyc_reel2_*.jpg`
   - 낮 거리 6초 릴스 `docs/videos/nyc_reel_day_crossing.mp4`(사용자가 준 인스타 참고 영상 느낌, 6번가·42번가, 문구 "One day, you'll be crossing here.", 3안 시안 `nyc_reel3_day_3plans.jpg`)
