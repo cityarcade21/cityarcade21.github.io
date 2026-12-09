@@ -1,0 +1,41 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=390">
+<title>호숫가 나무 모양 시안</title>
+<style>body{margin:0;background:#1b1f27;color:#eee;font:14px/1.4 sans-serif;width:390px}
+h1{font-size:17px;margin:14px 16px 4px}p.s{margin:0 16px 8px;color:#aab;font-size:12px}
+.c{margin:10px 12px;background:#262b35;border-radius:12px;padding:10px}.c h2{font-size:15px;margin:0 0 6px}
+.c h2 b{display:inline-block;background:#f5b;color:#222;border-radius:50%;width:22px;height:22px;text-align:center;margin-right:6px}
+canvas{width:100%;border-radius:8px;display:block}.t{font-size:12px;color:#ccd;margin-top:6px}</style></head><body>
+<h1>호숫가 숲 나무 모양</h1><p class="s">보도에서 숲을 본 모습. 지금은 20면 덩어리(네모네모). 색은 지금 고른 봄 색 그대로.</p>
+<div id="o"></div>
+<script>
+const W=366,H=200,COL=['#4f8a3c','#6aa244','#8cc63f','#f2b8cf','#f4f0e6','#b05a9a','#3f7d3a'],FL=['#e84a8a','#ff6fa8','#ffd54a','#f7f2e8','#9b6ad6'];
+let sd=3;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;
+const sh=(h,k)=>{const n=parseInt(h.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;r=Math.min(255,r*k)|0;g=Math.min(255,g*k)|0;b=Math.min(255,b*k)|0;return `rgb(${r},${g},${b})`};
+function bg(x){const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#a9cdf0');g.addColorStop(1,'#e3eef5');x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.fillStyle='#5e7238';x.fillRect(0,150,W,50);x.fillStyle='#a69cc0';x.beginPath();x.moveTo(0,200);x.lineTo(W,200);x.lineTo(W,172);x.lineTo(0,182);x.fill()}
+function trunk(x,X,y,h,w){x.fillStyle='#6b4a32';x.fillRect(X-w/2,y-h,w,h)}
+function bush(x,X,Y,s,mode){x.fillStyle=mode?'#4a7c36':'#3c6e30';
+ if(mode){for(let i=0;i<5;i++){x.beginPath();x.arc(X+(i-2)*s*.35,Y-s*.3-rn()*s*.2,s*.42,0,7);x.fill()}const c=FL[(rn()*5)|0];x.fillStyle=c;for(let i=0;i<14;i++){x.beginPath();x.arc(X+(rn()-.5)*s*1.6,Y-s*.4-rn()*s*.5,s*.11,0,7);x.fill()}}
+ else{x.beginPath();x.moveTo(X-s,Y);x.lineTo(X,Y-s*.8);x.lineTo(X+s,Y);x.fill();x.fillStyle=FL[(rn()*5)|0];x.beginPath();x.moveTo(X-s*.8,Y-s*.5);x.lineTo(X,Y-s*1.1);x.lineTo(X+s*.8,Y-s*.5);x.lineTo(X,Y-s*.3);x.fill()}}
+function blobCrown(x,X,Y,r,c,n,leafy){for(let i=0;i<n;i++){const a=rn()*6.28,d=r*.45*Math.sqrt(rn()),cx=X+Math.cos(a)*d,cy=Y+Math.sin(a)*d*.7,rr=r*(.45+rn()*.25);
+  const g=x.createRadialGradient(cx-rr*.35,cy-rr*.4,rr*.1,cx,cy,rr);g.addColorStop(0,sh(c,1.25));g.addColorStop(1,sh(c,.7));x.fillStyle=g;x.beginPath();x.arc(cx,cy,rr,0,7);x.fill()}
+ if(leafy)for(let i=0;i<70;i++){const a=rn()*6.28,d=r*.9*Math.sqrt(rn());x.fillStyle=sh(c,.6+rn()*.8);x.beginPath();x.ellipse(X+Math.cos(a)*d,Y+Math.sin(a)*d*.75,2.2,1.4,rn()*3,0,7);x.fill()}}
+function cardCrown(x,X,Y,r,c){// 잎 그림: 작은 잎 수백 개로 들쭉날쭉한 윤곽
+ for(let i=0;i<260;i++){const a=rn()*6.28,d=r*Math.pow(rn(),.6),px=X+Math.cos(a)*d*(1+.15*Math.sin(a*5)),py=Y+Math.sin(a)*d*.8;const lit=(py<Y?1.15:.8)*(px<X?1.1:.92);
+  x.fillStyle=sh(c,lit*(.75+rn()*.4));x.beginPath();x.ellipse(px,py,2.6,1.7,rn()*3,0,7);x.fill()}}
+function facet(x,X,Y,r,c){const p=[];for(let i=0;i<7;i++){const a=i/7*6.28;p.push([X+Math.cos(a)*r,Y+Math.sin(a)*r*.9])}
+ for(let i=0;i<7;i++){const a=p[i],b=p[(i+1)%7];x.fillStyle=sh(c,.7+.5*((i%3)/2));x.beginPath();x.moveTo(X,Y);x.lineTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.fill()}}
+function branches(x,X,Y,h){x.strokeStyle='#6b4a32';x.lineCap='round';for(const [dx,dy,w] of [[-18,-22,3],[16,-26,3],[-6,-34,2.5],[24,-12,2]]){x.lineWidth=w;x.beginPath();x.moveTo(X,Y-h*.55);x.quadraticCurveTo(X+dx*.3,Y-h*.75,X+dx,Y-h+dy*.3);x.stroke()}}
+function pine(x,X,Y,s,soft){if(!soft){x.fillStyle='#2c5a34';x.beginPath();x.moveTo(X,Y-60*s);x.lineTo(X-15*s,Y-8*s);x.lineTo(X+15*s,Y-8*s);x.fill();x.fillStyle='#3d7444';x.beginPath();x.moveTo(X,Y-60*s);x.lineTo(X+15*s,Y-8*s);x.lineTo(X+4*s,Y-8*s);x.fill();return}
+ for(let k=0;k<5;k++){const yy=Y-12*s-k*10*s,ww=(17-k*3)*s;x.fillStyle=sh('#2f6238',.8+k*.08);x.beginPath();x.moveTo(X-ww,yy);for(let j=0;j<=6;j++)x.lineTo(X-ww+j*ww/3,yy+(j%2?3:-1)*s);x.lineTo(X,yy-16*s);x.closePath();x.fill()}}
+const C=[
+{n:1,h:'뭉게 잎 (덩어리 여러 개)',t:'둥근 덩어리 3~5개를 겹쳐 구름처럼. 부드러운 음영. 삼각형 약 3배(지금 +2만 → +6만), 휴대폰 괜찮을 것으로 봄.',f:(x,X,c,s)=>{trunk(x,X,150,40*s,5*s);blobCrown(x,X,150-58*s,30*s,c,5,false)}},
+{n:2,h:'잎 그림 판 (가장 실제 같음)',t:'잎을 그린 그림을 엇갈린 판 2장(X자)에 붙임. 윤곽이 들쭉날쭉하고 잎결이 보임. 가장 가벼움(삼각형 오히려 줄어듦). 아주 가까이서 돌아보면 판이 납작하게 보일 수 있음.',f:(x,X,c,s)=>{trunk(x,X,150,40*s,4*s);branches(x,X,150,72*s);cardCrown(x,X,150-60*s,32*s,c)}},
+{n:3,h:'뭉게 잎 + 잎결 무늬',t:'1번 덩어리 위에 잎 무늬 그림을 입힘. 입체감과 잎결 둘 다. 무게는 1번과 같음.',f:(x,X,c,s)=>{trunk(x,X,150,40*s,5*s);blobCrown(x,X,150-58*s,30*s,c,5,true)}},
+{n:4,h:'(비교) 지금 모양',t:'20면 덩어리·원뿔. 네모네모해 보임.',f:(x,X,c,s)=>{trunk(x,X,150,40*s,5*s);facet(x,X,150-58*s,28*s,c)}},
+];
+for(const o of C){const d=document.createElement('div');d.className='c';d.innerHTML=`<h2><b>${o.n}</b>${o.h}</h2>`;const cv=document.createElement('canvas');cv.width=W*2;cv.height=H*2;d.appendChild(cv);d.insertAdjacentHTML('beforeend',`<div class="t">${o.t}</div>`);document.getElementById('o').appendChild(d);
+ const x=cv.getContext('2d');x.scale(2,2);sd=5;bg(x);
+ const xs=[30,95,150,215,275,335];xs.forEach((X,i)=>{if(i===2||i===5)pine(x,X,150,1.05,o.n!==4);else o.f(x,X,COL[(i*3+1)%COL.length],.85+(i%3)*.12)});
+ for(let i=0;i<9;i++)bush(x,15+i*42,178-i*1.1,11,o.n!==4)}
+</script></body></html>
