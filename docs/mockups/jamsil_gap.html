@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>호숫가 빈 땅 줄이기</title>
+<style>
+body{margin:0;background:#eef0f3;font-family:"Noto Sans KR","Apple SD Gothic Neo",sans-serif;color:#1d2330}
+.row{display:flex;gap:22px;padding:18px;width:max-content}
+.ph{width:390px;height:844px;background:#fff;border-radius:28px;overflow:hidden;position:relative;box-shadow:0 6px 20px #0003}
+.cap{position:absolute;left:0;right:0;bottom:0;padding:10px 14px 14px;font-size:13px;line-height:1.5;background:#fff}
+.cap b{font-size:17px}.n{display:inline-block;background:#1d2330;color:#fff;border-radius:50%;width:24px;height:24px;text-align:center;line-height:24px;margin-right:6px;font-size:14px}
+.n.cur{background:#999}
+h1{margin:18px 18px 0;font-size:20px}p.s{margin:4px 18px 0;color:#5b6472;font-size:13px}
+</style></head><body>
+<h1>호숫가 모퉁이 빈 돌바닥 줄이기 — 시안 4개 (왼쪽 첫 장은 지금 모습)</h1>
+<p class="s">숲은 지금처럼 옹벽에서 30m까지만. 위: 위에서 본 모퉁이(오른쪽·아래가 큰길) · 가운데: 큰길에서 호수까지 자른 모습 · 보라색 = 빈 돌바닥(줄일 곳)</p>
+<div class="row" id="row"></div>
+<script>
+const C={road:'#7d808a',side:'#b9b3d6',pave:'#a59fd0',forest:'#2f5a2a',wall:'#8a8378',walk:'#b0573e',water:'#7fc4ee',road2:'#7d808a'};
+// 모퉁이: 물·산책로·숲 경계는 둥근 네모(오른쪽 아래 모서리 반지름 r)
+const rr=(x1,y1,r,col,op)=>`<path d="M-10 -10 L${x1} -10 L${x1} ${y1-r} Q${x1} ${y1} ${x1-r} ${y1} L-10 ${y1}Z" fill="${col}" ${op?`opacity="${op}"`:''}/>`;
+const K=[
+ {n:0,cur:1,t:'지금',d:'물가선이 크게 휘어 모퉁이에 넓은 빈 돌바닥(보라)이 남음. 숲은 옹벽에서 30m까지',L:{wa:[215,250,170],wk:[227,262,160],fo:[253,288,140]},roadX:330,roadY:400,sec:[['보도',3],['빈 돌바닥',40],['숲',30],['낮은 산책로',14],['물',30]]},
+ {n:1,t:'낮은 산책로가 채움',d:'물은 그대로. 옹벽 아래 벽돌 산책로를 차도 쪽으로 넓혀 빈 곳을 채움(계단·벤치·꽃 화단 섬). 숲 띠 30m 그대로, 보도 3m',L:{wa:[215,250,170],wk:[298,368,40],fo:[324,394,26]},roadX:330,roadY:400,sec:[['보도',3],['숲',30],['낮은 산책로(넓어짐)',54],['물',30]],isl:1},
+ {n:2,t:'호수 물이 채움',d:'호수 물가를 차도 쪽으로 밀어 모퉁이까지 물. 산책로·숲 너비 그대로. 실제 지도보다 호수가 조금 커짐',L:{wa:[286,356,50],wk:[298,368,40],fo:[324,394,26]},roadX:330,roadY:400,sec:[['보도',3],['숲',30],['낮은 산책로',14],['물(넓어짐)',70]]},
+ {n:3,t:'큰길을 호수 쪽으로',d:'빈 돌바닥만큼 큰길(차도)을 호수 쪽으로 옮김. 호수·산책로·숲은 그대로, 길 건너 건물 쪽 땅이 넓어짐. 건물·다리·출구도 같이 손봐야 해서 일이 큼',L:{wa:[215,250,170],wk:[227,262,160],fo:[253,288,140]},roadX:259,roadY:294,sec:[['보도',3],['숲',30],['낮은 산책로',14],['물',30]],move:1},
+ {n:4,t:'반반 섞기',d:'물가를 조금(최대 15m) 밀고, 남은 곳은 낮은 산책로를 넓혀 채움. 실제 지도와 가장 덜 달라짐',L:{wa:[250,300,110],wk:[298,368,40],fo:[324,394,26]},roadX:330,roadY:400,sec:[['보도',3],['숲',30],['낮은 산책로(넓어짐)',34],['물(조금 넓어짐)',50]],isl:1},
+];
+function plan(o){const {wa,wk,fo}=o.L,RX=o.roadX,RY=o.roadY;
+  let v=`<svg width="390" height="470" viewBox="0 0 390 470"><defs><clipPath id="cf${o.n}">${rr(...fo,'#000')}</clipPath><marker id="ar${o.n}" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8z" fill="#ffd23f"/></marker></defs>`;
+  v+=`<rect width="390" height="470" fill="${C.road}"/><rect x="-10" y="-10" width="${RX+10}" height="${RY+10}" fill="${C.pave}"/>`;
+  v+=rr(...fo,C.forest);for(let i=0;i<120;i++)v+=`<circle cx="${(i*53)%390}" cy="${(i*97)%470}" r="5" fill="#3f7a35" clip-path="url(#cf${o.n})"/>`;
+  v+=`<rect x="${RX-6}" y="-10" width="6" height="${RY+4}" fill="${C.side}"/><rect x="-10" y="${RY-6}" width="${RX+4}" height="6" fill="${C.side}"/>`;
+  v+=rr(wk[0]+2,wk[1]+2,wk[2],C.wall)+rr(...wk,C.walk);
+  if(o.isl)for(const [x,y] of [[wk[0]-20,wa[1]-60],[wa[0]-70,wk[1]-22],[wk[0]-34,wk[1]-34]])v+=`<ellipse cx="${x}" cy="${y}" rx="9" ry="6" fill="#4c7a45"/>`;
+  v+=rr(...wa,C.water);
+  v+=`<text x="40" y="70" font-size="16" fill="#1d4f7a" font-weight="700">석촌호수</text><text x="${RX+14}" y="200" font-size="12" fill="#fff">큰길</text><text x="120" y="${RY+30}" font-size="12" fill="#fff">큰길</text>`;
+  if(o.move)v+=`<path d="M378 200 L${RX+40} 200" stroke="#ffd23f" stroke-width="3" marker-end="url(#ar${o.n})"/><path d="M200 462 L200 ${RY+40}" stroke="#ffd23f" stroke-width="3" marker-end="url(#ar${o.n})"/><text x="${RX+10}" y="${RY+60}" font-size="11" fill="#ffd23f">길 건너 땅 넓어짐</text>`;
+  if(RX-6-fo[0]>20)v+=`<text x="${fo[0]+8}" y="${RY-30}" font-size="13" font-weight="700" fill="#4a3f8a">빈 돌바닥</text>`;
+  return v+`</svg>`}
+function sec(o){const tot=o.sec.reduce((a,b)=>a+b[1],0),W=360;let x=15,v=`<svg width="390" height="150" viewBox="0 0 390 150"><text x="15" y="18" font-size="12" fill="#5b6472">큰길 → 호수 쪽으로 자른 모습(모퉁이 대각선)</text>`;
+  v+=`<rect x="0" y="62" width="15" height="12" fill="${C.road}"/>`;
+  for(const [nm,m] of o.sec){const w=m/tot*W*.98;const low=/산책로|물/.test(nm);const col=/보도/.test(nm)?C.side:/빈/.test(nm)?C.pave:/숲/.test(nm)?C.forest:/산책로/.test(nm)?C.walk:C.water;
+    const y=low?80:62;v+=`<rect x="${x}" y="${y}" width="${w}" height="${/물/.test(nm)?20:12}" fill="${col}"/>`;
+    if(/숲/.test(nm))for(let t=x+6;t<x+w-4;t+=12)v+=`<circle cx="${t}" cy="50" r="8" fill="#3f7a35"/><rect x="${t-1}" y="54" width="2" height="9" fill="#5a4330"/>`;
+    v+=`<text x="${x+w/2}" y="${y+40}" font-size="10.5" fill="#333" text-anchor="middle">${nm}</text><text x="${x+w/2}" y="${y+54}" font-size="10" fill="#777" text-anchor="middle">${m}m</text>`;
+    if(low&&!/물/.test(nm))v+=`<rect x="${x-3}" y="62" width="3" height="30" fill="${C.wall}"/>`;x+=w}
+  return v+`</svg>`}
+document.getElementById('row').innerHTML=K.map(o=>`<div class="ph">${plan(o)}${sec(o)}<div class="cap"><span class="n ${o.cur?'cur':''}">${o.cur?'·':o.n}</span><b>${o.t}</b><br>${o.d}</div></div>`).join('');
+</script></body></html>
