@@ -828,6 +828,54 @@ function qkBuild(X){const THREE=X.THREE,G=new THREE.Group(),L=(c,o)=>new THREE.M
     CX.solids.push([x,z,.5])}
   X.scene.add(G);window.__qk={terrace:placed}}
 {const i0=CX.init;CX.init=X=>{i0(X);try{qkBuild(X)}catch(e){console.error('qk',e)}}}
+// ---------- Hôtel du Brésil(10 Rue Le Goff, 2026-12-09 paris8 사용자 선택 시안 paris_bresil ④, 실제 사진 docs/mockups/paris_bresil_ref.jpg):
+//   길 쪽 벽(10.3m)에 초록 세로 간판 HOTEL·du Brésil, 1층 호텔 입구(초록 문틀·유리문·금빛 글씨)·화분 2, 프로이트 기념판,
+//   밤엔 간판·로비 불빛·문 앞 바닥 빛, 호텔 앞 차도 가장자리에 노란 점선 택시 자리와 가방 든 손님 2명 ----------
+const BRS={face:[[1524.4,1945.6],[1529.2,1936.5]]};let BRSL=null;
+function brsBuild(X){const THREE=X.THREE,G=new THREE.Group(),L=(c,o)=>new THREE.MeshLambertMaterial(Object.assign({color:c},o||{}));
+  const add=(g,m,x,y,z,ry)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.rotation.y=ry||0;G.add(o);return o};
+  const tex=(w,h,f)=>{const [c,x]=X.cnv(w,h);f(x,w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=X.aniso;return t};
+  const GRN='#1f4a32',GOLD='#d8b65a';
+  const [A,B]=BRS.face;let dx=B[0]-A[0],dz=B[1]-A[1];const len=Math.hypot(dx,dz);dx/=len;dz/=len;const nx=-dz,nz=dx,ry=Math.atan2(nx,nz),at=(t,o)=>[A[0]+(B[0]-A[0])*t+nx*o,A[1]+(B[1]-A[1])*t+nz*o];
+  // 1층 정면(문 가운데)
+  const fd=(x,w,h,night)=>{x.fillStyle=night?'#000':'#a89c82';x.fillRect(0,0,w,h);
+    for(const wx of [40,330]){x.fillStyle=night?'#ffcf80':'#3a4652';x.fillRect(wx,70,140,150);x.fillStyle=night?'#000':'#2a2d33';x.fillRect(wx+68,70,4,150)}
+    x.fillStyle=night?'#000':GRN;x.fillRect(205,20,100,236);x.fillStyle=night?'#ffe2a0':'#8fa6b4';x.fillRect(217,76,76,180);x.fillStyle=night?'#000':GRN;x.fillRect(253,76,4,180);
+    x.fillStyle=night?'#000':GRN;x.fillRect(110,14,290,46);x.fillStyle=night?'#ffe08a':GOLD;x.font='bold 30px Georgia,serif';x.textAlign='center';x.textBaseline='middle';x.fillText('HÔTEL DU BRÉSIL',255,38)};
+  const fT=tex(512,256,(x,w,h)=>fd(x,w,h,false)),fE=tex(512,256,(x,w,h)=>fd(x,w,h,true));
+  const fM=L(0xffffff,{map:fT,emissive:0xffffff,emissiveMap:fE});CX.tiledMats.push(fM);
+  {const [x,z]=at(.5,.12);add(new THREE.PlaneGeometry(len-.6,4.2),fM,x,2.1,z,ry)}
+  // 프로이트 기념판(문 오른쪽 위)
+  {const pT=tex(128,80,(x,w,h)=>{x.fillStyle='#e6e0d2';x.fillRect(0,0,w,h);x.fillStyle='#333';x.font='bold 13px Georgia,serif';x.textAlign='center';x.fillText('SIGMUND FREUD',64,22);x.font='9px Georgia,serif';x.fillText('HABITA CETTE MAISON',64,44);x.font='bold 12px Georgia,serif';x.fillText('1885 - 1886',64,66)});
+    const [x,z]=at(.72,.14);add(new THREE.PlaneGeometry(.7,.44),L(0xbbbbbb,{map:pT}),x,4.75,z,ry)}
+  // 화분 2(문 양옆 보도)
+  const pot=L(0x5a3a26),bush=L(0x3f7a3a);for(const t of [.33,.67]){const [x,z]=at(t,.55);add(new THREE.CylinderGeometry(.28,.22,.55,10),pot,x,.28,z);add(new THREE.SphereGeometry(.45,10,8),bush,x,.9,z);CX.solids.push([x,z,.4])}
+  // 세로 간판: 벽에서 튀어나온 초록 판(길 따라 양쪽에서 보이게), 밤엔 금빛 글씨가 빛남
+  {const sd=(x,w,h,night)=>{x.fillStyle=night?'#000':GRN;x.fillRect(0,0,w,h);x.strokeStyle=night?'#ffe08a':'#c9a64a';x.lineWidth=5;x.strokeRect(4,4,w-8,h-8);
+      x.fillStyle=night?'#fff1a8':'#e2c04a';x.font='900 52px Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';'HOTEL'.split('').forEach((c,k)=>x.fillText(c,w/2,44+k*78))};
+    const sT=tex(96,400,(x,w,h)=>sd(x,w,h,false)),sE=tex(96,400,(x,w,h)=>sd(x,w,h,true)),sM=L(0xffffff,{map:sT,emissive:0xffffff,emissiveMap:sE});CX.tiledMats.push(sM);
+    const pd=(x,w,h,night)=>{x.fillStyle=night?'#000':GRN;x.fillRect(0,0,w,h);x.fillStyle=night?'#fff1a8':'#e2c04a';x.font='italic bold 22px Georgia,serif';x.textAlign='center';x.textBaseline='middle';x.fillText('du Brésil',w/2,h/2+1)};
+    const pT=tex(128,40,(x,w,h)=>pd(x,w,h,false)),pE=tex(128,40,(x,w,h)=>pd(x,w,h,true)),pM=L(0xffffff,{map:pT,emissive:0xffffff,emissiveMap:pE});CX.tiledMats.push(pM);
+    const g=L(0x1f4a32),iron=L(0x1c1d20),[x,z]=at(.2,.75),ry2=ry+Math.PI/2;
+    add(new THREE.BoxGeometry(1.1,4.6,.2),[g,g,g,g,sM,sM],x,9.6,z,ry2);add(new THREE.BoxGeometry(1.3,.5,.12),[g,g,g,g,pM,pM],x,6.95,z,ry2);
+    for(const y of [7.6,11.6]){const [bx,bz]=at(.2,.3);add(new THREE.BoxGeometry(.06,.06,.6),iron,bx,y,bz,ry)}}
+  // 밤 문 앞 바닥 빛
+  const glow=new THREE.MeshBasicMaterial({color:0xffd98a,transparent:true,opacity:0,depthWrite:false});{const [x,z]=at(.5,1.6);const o=add(new THREE.CircleGeometry(2.2,24),glow,x,.04,z);o.rotation.x=-Math.PI/2;o.scale.set(1.4,1,1)}
+  // 택시 자리: 차도 가장자리(보도 턱 밖) 노란 점선 네모 + TAXI 글씨
+  const rd=(x,z)=>{try{return X.roadD(x,z)}catch(e){return -99}};let cO=2.1;for(let o=1;o<5;o+=.1){const [x,z]=at(.5,o);if(rd(x,z)>0){cO=o;break}}
+  const yl=new THREE.MeshBasicMaterial({color:0xf2c230});const zL=8,zW=2.1,c0=.5-zL/2/len,c1=.5+zL/2/len;
+  for(let k=0;k<=10;k+=2)for(const o of [cO+.15,cO+.15+zW]){const t=c0+(c1-c0)*(k+.5)/11,[x,z]=at(t,o);add(new THREE.BoxGeometry(.13,.02,zL/11),yl,x,.03,z,ry+Math.PI/2)}
+  for(const t of [c0,c1])for(let k=0;k<3;k+=2){const [x,z]=at(t,cO+.15+zW*(k+.5)/3);add(new THREE.BoxGeometry(zW/3,.02,.13),yl,x,.03,z,ry+Math.PI/2)}
+  {const tT=tex(128,48,(x,w,h)=>{x.clearRect(0,0,w,h);x.fillStyle='#f2c230';x.font='900 40px Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('TAXI',w/2,h/2+2)});
+    const [x,z]=at(.5,cO+.15+zW/2);const o=add(new THREE.PlaneGeometry(2.6,.95),new THREE.MeshBasicMaterial({map:tT,transparent:true,depthWrite:false}),x,.035,z);o.rotation.order='YXZ';o.rotation.set(-Math.PI/2,ry+Math.PI/2,0)}
+  // 가방 든 손님 2명(보도, 택시 자리 앞)
+  const skin=L(0xe0b89a),bag=L(0x2a2a2a);for(const [t,col,f] of [[.36,0xc0392b,1],[.64,0x2e6bb0,-1]]){const [x,z]=at(t,Math.max(1.1,cO-.9)),m=L(col);
+    add(new THREE.CylinderGeometry(.2,.24,.95,8),L(0x2a2d3a),x,.48,z);add(new THREE.CylinderGeometry(.24,.22,.7,8),m,x,1.3,z);add(new THREE.SphereGeometry(.17,10,8),skin,x,1.83,z);
+    add(new THREE.BoxGeometry(.42,.62,.24),bag,x+dx*.45*f,.33,z+dz*.45*f,ry);add(new THREE.BoxGeometry(.04,.28,.04),bag,x+dx*.45*f,.78,z+dz*.45*f);CX.solids.push([x,z,.35])}
+  X.scene.add(G);BRSL={glow};lmkEI(X);window.__brs={curb:+cO.toFixed(2)}}
+{const i0=CX.init;CX.init=X=>{i0(X);try{brsBuild(X)}catch(e){console.error('brs',e)}}}
+{const b0=CX.building;CX.building=(b,X)=>{if(b.h>12&&near(bCen(b),[1522.5,1937.4],2.5))b.noShop=true;return b0(b,X)}}   // 호텔 건물: 엔진 1층 가게 끄기
+CX.tick=(prev=>(dt,T)=>{prev&&prev(dt,T);if(BRSL&&T.ENV){const n=T.ENV.night?.38:0;if(BRSL.glow.opacity!==n)BRSL.glow.opacity=n}})(CX.tick);
 function qkKiosk(b,X){if(!QKK||b.h>12||!near(bCen(b),QK.cen,2.5))return false;const THREE=X.THREE,G=new THREE.Group(),P=b.pts,{band,glass,awn,L}=QKK,H=4.3;
   const inP=(x,z)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],q=P[j];if((a[1]>z)!=(q[1]>z)&&x<(q[0]-a[0])*(z-a[1])/(q[1]-a[1])+a[0])c=!c}return c};
   const sh=new THREE.Shape(P.map(p=>new THREE.Vector2(p[0],-p[1])));G.add(new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:H,bevelEnabled:false}).rotateX(-Math.PI/2),L(0x3a3236)));

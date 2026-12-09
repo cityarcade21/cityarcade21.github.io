@@ -700,3 +700,4 @@
 - (0.317) 2026-12-09 픽업을 쉐보레 콜로라도(2015~2022) 닮게 바꿈: 4도어·긴 짐칸, 짧은 보닛, 두꺼운 창 테두리, 크롬 2단 그릴·큰 앞등·세로 뒷등·캐빈 뒷유리·네모 미러·6살 휠(coParts·coWheel, TYPES.pickup의 co·fr). 시안 docs/mockups/colorado_2.jpg 후보 2. 스모크 12도시 통과
 - (0.318) 2026-12-09 잠실: 호숫가 큰길을 물가 쪽으로 최대 33m 당겨 숲 앞 빈 돌바닥 줄임(숲 30m 그대로, &nopull=1로 끔)
 - 2026-12-09 paris8: 시청·생라자르 시계 바늘이 게임 시각(파리 시각, ?hour=)에 맞춰 돎(clockHands·CLK), 미니맵에 RER 파란 네모(RER_MM 10역) + 300m 보기에서 메트로·RER 역 이름 작게. extras.js 76
+- 2026-12-09 paris8: Hôtel du Brésil(10 Rue Le Goff, 시안 paris_bresil ④): 초록 세로 간판 HOTEL·du Brésil, 1층 호텔 입구(엔진 가게 끔 b.noShop)·화분·프로이트 기념판, 밤 불빛, 노란 점선 택시 자리·가방 든 손님 2. extras.js 77
