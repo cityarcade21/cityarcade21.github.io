@@ -662,3 +662,4 @@
 - (0.307) 2026-12-09 K 의상 18: 운전게임·카지노 차려입은 옷 하이힐(2026-12-09 사용자 "왜 하이힐이 아닌지" → 1번 '늘 하이힐, 색만 무작위'): chars/kay/outfits cocktail·longtee·offknit·turtleneck·officer.json에 kal.json heels 조각 복사 + noBase ['shoes'] → `game_heels_pump.py chars/kay/hero_game.json 옷.json`(발등 살·발 숨김·heel). list.json 그 모양 36벌에 heels 4색(아이보리·블랙·빨강·누드). 편한 옷(tee·hoodie)은 운동화. 걷기·서기·카지노·운전석 확인(뚫림 없음). 야구 유니폼은 승인 전이라 Room1009 list.json에서 빼 둠(파일은 그대로, 승인 뒤 다시 넣기)
 - (0.308) 2026-12-09 PO5: 도시 고르기 오른쪽 위 버튼: 캐릭터만 바꾸기(버튼 Done ✓, 왼쪽 위 ‹ Back, STEP 숨김), 플레이어 정보 화면으로 안 감(2026-12-09 사용자 선택 4)
 - 카지노 VIP 소파: Kay가 허리 꼿꼿이·가슴 펴고 턱 든 자세로 앉음(KSOFA, 소파에서만, 테이블 의자 자세는 그대로. 사용자 선택 ②, 시안 docs/mockups/casino_vip_kay_posture.png)
+- 2026-12-09 카지노6: 블랙잭·바카라 손님·케이 말풍선 절반쯤 목소리로(vSay, 1.5초 안 겹침), 딜러 한마디(DLN_BJ·DLN_BAC·DLN_HOLD, 목소리 DV bf_alice·bm_daniel·af_kore, 판 시작·결과·홀덤 플롭/턴/리버/쇼다운에 30~50%, 'Dealer: "…"' 말풍선). 파일 tools/voice/casino_tables.py. 카드 소리 후보 docs/mockups/casino_sound/card1~5.mp3(사용자 고르는 중)
