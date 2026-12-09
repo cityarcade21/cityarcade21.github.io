@@ -168,7 +168,7 @@ def mesh_json(name, pos, uv, idx, W, NB, tex, extra=None, nsmooth=0, nmask=None)
 
 
 # ---------------- 공용: 몸통 통, 소매, 치마 묶음값 (2026-12-04, 오프숄더 니트부터 사용)
-def torso_tube(B, ytop_of_phi, HEM, OFF, FLARE=0.08, C=60, R=50, top=5.95, sec=None, spow=1.15, hem_ease=0.12, extra_r=None, hang_from=None, hang=0.97, hem_of_phi=None, top_smooth=None, drape=False, backcap=0.0, offz=None, waist=0.0):
+def torso_tube(B, ytop_of_phi, HEM, OFF, FLARE=0.08, C=60, R=50, top=5.95, sec=None, spow=1.15, hem_ease=0.12, extra_r=None, hang_from=None, hang=0.97, hem_of_phi=None, top_smooth=None, drape=False, backcap=0.0, offz=None, waist=0.0, waist_soft=0.0):
     """높이마다 몸 단면 볼록 껍질로 원통 옷을 짠다. ytop_of_phi(phi): 앞(0)~등(π) 각도별 윗선 높이.
     돌려줌: dict(X 격자, ys, RR 반지름표, cz 중심, th, phi, ytop, s, inside(몸 점이 옷 안쪽인지))"""
     sec = sec or B.section
@@ -209,7 +209,12 @@ def torso_tube(B, ytop_of_phi, HEM, OFF, FLARE=0.08, C=60, R=50, top=5.95, sec=N
             RR[:k0 + 1] = np.minimum(RR[:k0 + 1], lim)
     if waist > 0 and hang_from is not None:   # 2026-12-09 K 의상 19: 루즈핏도 허리는 들어가게. 옆(폭 방향)일수록 몸 따라가는 반지름(RRbody)으로 되돌림
         ws = (np.sin(th) ** 2)[None, :] * waist; k0 = np.searchsorted(ys, hang_from)
-        RR[:k0] = RR[:k0] * (1 - ws) + np.minimum(RRbody[:k0], RR[:k0]) * ws
+        tgt = RRbody.copy()
+        if waist_soft > 0:   # 자연스럽게: 몸 선을 높이 방향으로 크게 부드럽게 펴서(가우스, waist_soft=높이 단위 폭) 허리는 완만히, 엉덩이 굴곡은 덜 드러나게
+            n = int(waist_soft * 30); kx = np.arange(-n, n + 1); g = np.exp(-0.5 * (kx * 0.1 / waist_soft) ** 2); g /= g.sum()
+            sm = np.stack([np.convolve(np.pad(RRbody[:, c], n, mode='edge'), g, 'valid') for c in range(RR.shape[1])], 1)
+            tgt = np.maximum(sm, RRbody - 0.02)
+        RR[:k0] = RR[:k0] * (1 - ws) + np.minimum(tgt[:k0], RR[:k0]) * ws
     lo = np.nonzero(ys > 0.2)[0]
     if len(lo) and ys[0] < 0.8:
         hipi = np.argmax(RR[(ys > 0.2) & (ys < 2.0)].mean(1)) + lo[0]
