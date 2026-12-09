@@ -348,9 +348,21 @@ function* metroProps(TC,A,X){if(!MM||!X)return;const THREE=X.THREE,TR=TC.TR,plat
       put(MM.thinG,MM.pole,1.95,1.43,-1.6).scale.y=2.85;card(MM.plateG,pl,1.85,2.85,-1.6)}
     g.position.set(px,0,pz);g.rotation.y=Math.atan2(-Math.sin(ba),Math.cos(ba));   // 계단 긴 쪽을 차도와 나란히
     X.CUR.add(g);PROPS_AT.push(['metro',px,pz,m.n])}}
-CX.mini=(ctx,P2,C,act)=>{ctx.font='900 15px Arial,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
-  for(const m of MET_MM){if(Math.abs(m.x-act.x)>200||Math.abs(m.z-act.z)>200)continue;const [x,y]=P2(m.x,m.z);if(Math.hypot(x-C,y-C)>C-14)continue;
-    ctx.fillStyle='#1b2f6b';ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x,y,11,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#fff';ctx.fillText('M',x,y+.5)}};
+// 미니맵: 메트로 M 동그라미 + RER 파란 네모(2026-12-09 paris8 사용자 요청), 가까이 볼 때(300m)는 역 이름을 작게. 같은 역 출구가 여럿이면 이름은 한 번만
+//   RER 역 자리는 OSM railway=station(network RER) 가운데, 뤽상부르는 게임 속 RER 입구(MCD.rer) 자리
+const RER_MM=[['Charles de Gaulle-Étoile',-1877,-1135],['Champ de Mars - Tour Eiffel',-2251,806],['Pont de l\'Alma',-1502,161],['Invalides',-488,130],['Musée d\'Orsay',396,377],
+  ['Haussmann - Saint-Lazare',600,-1216],['Auber',684,-907],['Châtelet - Les Halles',1944,261],['Saint-Michel Notre-Dame',1852,1177],['Luxembourg',1491,1899]].map(([n,x,z])=>({n,x,z}));
+CX.mini=(ctx,P2,C,act)=>{ctx.textAlign='center';ctx.textBaseline='middle';
+  const [ox,oy]=P2(act.x,act.z),[qx,qy]=P2(act.x+100,act.z),near=Math.hypot(qx-ox,qy-oy)>30,named=new Set(),lab=[];   // near: 100m가 30px 넘게 보이면(300m 보기) 이름도
+  const inC=(x,y)=>Math.hypot(x-C,y-C)<=C-14;
+  for(const m of MET_MM){if(Math.abs(m.x-act.x)>200||Math.abs(m.z-act.z)>200)continue;const [x,y]=P2(m.x,m.z);if(!inC(x,y))continue;
+    ctx.font='900 15px Arial,sans-serif';ctx.fillStyle='#1b2f6b';ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x,y,11,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#fff';ctx.fillText('M',x,y+.5);
+    if(near&&!named.has(m.n)){named.add(m.n);lab.push([MSHORT(m.n),x,y])}}
+  for(const r of RER_MM){if(Math.abs(r.x-act.x)>200||Math.abs(r.z-act.z)>200)continue;const [x,y]=P2(r.x,r.z);if(!inC(x,y))continue;
+    ctx.fillStyle='#2a5fb8';ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x-15,y-9,30,18,4);else ctx.rect(x-15,y-9,30,18);ctx.fill();ctx.stroke();
+    ctx.font='900 11px Arial,sans-serif';ctx.fillStyle='#fff';ctx.fillText('RER',x,y+.5);if(near)lab.push([MSHORT(r.n),x,y])}
+  ctx.font='700 10px Arial,sans-serif';ctx.lineJoin='round';
+  for(const [t,x,y] of lab){ctx.strokeStyle='rgba(10,12,30,.9)';ctx.lineWidth=3;ctx.strokeText(t,x,y+19);ctx.fillStyle='#fff';ctx.fillText(t,x,y+19)}};
 // 위치 표시용 역 이름 줄이기(2026-12-03 사용자 선택): 18자 넘고 ' - '로 나뉘면 앞부분만 (Palais Royal - Musée du Louvre → Palais Royal). 이름판은 그대로 전체
 const MSH=n=>n.length>18&&/ [-–—] /.test(n)?n.split(/ [-–—] /)[0]:n,MSHN={};for(const n of new Set(METRO.n)){const k=MSH(n);MSHN[k]=(MSHN[k]||0)+1}
 const MSHORT=n=>{const k=MSH(n);return MSHN[k]>1&&k!==n?n:k};   // 줄인 이름이 다른 역과 겹치면(Boulogne, Michel-Ange) 전체 이름
@@ -865,8 +877,8 @@ function lmkBuilding(b,X){if(b.h<15)return false;const cen=bCen(b),isH=near(cen,
     // 가운데 시계탑 + 종탑 + 첨탑, 시계 판(정면), 국기 3개
     const [tx,tz]=lmkAt(L,-L.hu+7,0),nx=-L.U[0],nz=-L.U[1];add(new THREE.BoxGeometry(14,12,14),M.hdvWall,tx,h+6,tz,ry);add(new THREE.ConeGeometry(9.9,10,4),M.slate,tx,h+12+5,tz,ry+Math.PI/4);
     add(new THREE.BoxGeometry(3.4,5,3.4),M.stone,tx,h+22+2.5,tz,ry);add(new THREE.ConeGeometry(2.6,7,4),M.slate,tx,h+27+3.5,tz,ry+Math.PI/4);add(new THREE.SphereGeometry(.45,8,6),M.gold,tx,h+31,tz);
-    const cT=lmkTex(X,128,128,(x,w,hh)=>{x.fillStyle='#fff6d8';x.beginPath();x.arc(64,64,60,0,7);x.fill();x.strokeStyle='#222';x.lineWidth=6;x.stroke();x.lineWidth=7;x.beginPath();x.moveTo(64,64);x.lineTo(64,22);x.moveTo(64,64);x.lineTo(94,64);x.stroke()});
-    const cM=L0(THREE,{map:cT,emissive:0xffffff,emissiveMap:cT,transparent:true});CX.tiledMats.push(cM);add(new THREE.CircleGeometry(3.2,24),cM,tx+nx*7.05,h+7,tz+nz*7.05,ry+Math.PI);
+    const cT=lmkTex(X,128,128,(x,w,hh)=>{x.fillStyle='#fff6d8';x.beginPath();x.arc(64,64,60,0,7);x.fill();x.strokeStyle='#222';x.lineWidth=6;x.stroke();x.fillStyle='#222';for(let i=0;i<12;i++){const a=i/12*Math.PI*2;x.fillRect(64+Math.sin(a)*48-3,64-Math.cos(a)*48-3,6,6)}});
+    const cM=L0(THREE,{map:cT,emissive:0xffffff,emissiveMap:cT,transparent:true});CX.tiledMats.push(cM);add(new THREE.CircleGeometry(3.2,24),cM,tx+nx*7.05,h+7,tz+nz*7.05,ry+Math.PI);clockHands(THREE,G,tx+nx*7.05,h+7,tz+nz*7.05,ry+Math.PI,3.2);
     const fT=lmkTex(X,96,64,(x)=>{x.fillStyle='#1f3fa0';x.fillRect(0,0,32,64);x.fillStyle='#fff';x.fillRect(32,0,32,64);x.fillStyle='#e0262e';x.fillRect(64,0,32,64)});const fM=L0(THREE,{map:fT,side:THREE.DoubleSide});
     for(const k of [-4,0,4]){const q=lmkAt(L,-L.hu-1.2,k);add(new THREE.CylinderGeometry(.08,.08,6,6),M.iron,q[0],h-3+3,q[1]);add(new THREE.PlaneGeometry(2.4,1.6),fM,q[0]-L.U[1]*1.25,h+2.1,q[1]+L.U[0]*1.25,ry)}
     // 정문(가운데 아래 아치)
@@ -924,6 +936,16 @@ function lmkInit(X){const THREE=X.THREE,M=lmkMats(X),G=new THREE.Group(),add=(g,
 // ---------- 생라자르역 정면(2026-12-09 사용자 선택, 시안 paris_stlazare_front2 ④): 호텔(테르미뉘스) 뒤 역 앞 건물을 역 정면으로.
 //   돌 벽(1층 큰 아치 입구·위 2층 창·띠), 로마 마당 쪽 시계 정자, 1층 앞 쇠·유리 차양, 호텔↔역 지붕 덮인 구름다리,
 //   아르망 조각(아브르 마당 시계 더미·로마 마당 가방 더미, 약 5m), 밤엔 호텔 지붕 조명등이 정면을 비춤(벽 금빛) ----------
+// 시계 바늘(시청·생라자르): 게임 시각(파리 현지 시각, ?hour= 이면 그 시각)에 맞춰 돈다. 판은 바늘 없이 그리고 바늘은 따로 만든 막대
+const CLK=[];
+function clockHands(THREE,G,x,y,z,ry,R){const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry;const m=new THREE.MeshBasicMaterial({color:0x1a1612});
+  const hand=(len,w,dz)=>{const b=new THREE.BoxGeometry(w,len,.06);b.translate(0,len/2-len*.12,dz);const o=new THREE.Mesh(b,m);g.add(o);return o};
+  const H=hand(R*.55,R*.09,.06),Mn=hand(R*.82,R*.06,.1);const cap=new THREE.Mesh(new THREE.CylinderGeometry(R*.07,R*.07,.1,10),m);cap.rotation.x=Math.PI/2;cap.position.z=.13;g.add(cap);
+  G.add(g);CLK.push({H,M:Mn,p:[x,y,z,ry]});clkSet(-1)}
+let clkT=0;
+function clkSet(fh){let h=fh;if(h==null||h<0){try{const p=new Intl.DateTimeFormat('en-US',{timeZone:'Europe/Paris',hour12:false,hour:'2-digit',minute:'2-digit'}).formatToParts(new Date());h=(+p.find(q=>q.type==='hour').value%24)+(+p.find(q=>q.type==='minute').value)/60}catch(e){h=12}}
+  for(const c of CLK){c.H.rotation.z=-(h%12)/12*Math.PI*2;c.M.rotation.z=-(h%1)*Math.PI*2}}
+CX.tick=(prev=>(dt,T)=>{prev&&prev(dt,T);if(!CLK.length)return;clkT-=dt;if(clkT>0)return;clkT=1;const f=T.ENV&&T.ENV.fixedHour;clkSet(f==null?-1:f)})(CX.tick);
 const SLF={cen:[352,-1357],hotel:-80,clockV:78};
 function slFaceAt(P,v){const [ox,oz]=hallW(0,v),[ax,az]=hallW(-1,v),dx=ax-ox,dz=az-oz;let best=null;
   for(let i=0;i<P.length;i++){const a=P[i],c=P[(i+1)%P.length],ex=c[0]-a[0],ez=c[1]-a[1],den=dx*ez-dz*ex;if(Math.abs(den)<1e-6)continue;
@@ -947,9 +969,9 @@ function slBuilding(b,X){if(b.h<20||!near(bCen(b),SLF.cen,3))return false;const 
   // 시계 정자(로마 마당 쪽)
   {const v=SLF.clockV,t=slFaceAt(P,v)||66,[x,z]=hallW(-t-1.2,v);add(new THREE.BoxGeometry(22,h+9,2.6),W2,x,(h+9)/2,z,ry);
     const [rx,rz]=hallW(-t+4,v);add(new THREE.CylinderGeometry(7,12,6,4,1),M.slate,rx,h+12,rz,ry+Math.PI/4);
-    const cT=lmkTex(X,128,128,(x2)=>{x2.fillStyle='#fff6d8';x2.beginPath();x2.arc(64,64,60,0,7);x2.fill();x2.strokeStyle='#2a2420';x2.lineWidth=8;x2.stroke();x2.fillStyle='#222';for(let i=0;i<12;i++){const a=i/12*Math.PI*2;x2.fillRect(64+Math.sin(a)*48-3,64-Math.cos(a)*48-3,6,6)}x2.lineWidth=6;x2.beginPath();x2.moveTo(64,64);x2.lineTo(64,24);x2.moveTo(64,64);x2.lineTo(94,74);x2.stroke()});
+    const cT=lmkTex(X,128,128,(x2)=>{x2.fillStyle='#fff6d8';x2.beginPath();x2.arc(64,64,60,0,7);x2.fill();x2.strokeStyle='#2a2420';x2.lineWidth=8;x2.stroke();x2.fillStyle='#222';for(let i=0;i<12;i++){const a=i/12*Math.PI*2;x2.fillRect(64+Math.sin(a)*48-3,64-Math.cos(a)*48-3,6,6)}});
     const cM=new THREE.MeshLambertMaterial({color:0xb0b0b0,map:cT,emissive:0xffffff,emissiveMap:cT,transparent:true});CX.tiledMats.push(cM);
-    const [cx,cz]=hallW(-t-2.55,v);add(new THREE.CircleGeometry(3.6,32),cM,cx,h+3.5,cz,ry);add(new THREE.TorusGeometry(3.7,.25,6,32),M.iron,cx,h+3.5,cz,ry)}
+    const [cx,cz]=hallW(-t-2.55,v);add(new THREE.CircleGeometry(3.6,32),cM,cx,h+3.5,cz,ry);add(new THREE.TorusGeometry(3.7,.25,6,32),M.iron,cx,h+3.5,cz,ry);clockHands(THREE,G,cx,h+3.5,cz,ry,3.6)}
   lmkEI(X);X.CUR.add(G);return true}
 {const b0=CX.building;CX.building=(b,X)=>slBuilding(b,X)||b0(b,X)}
 function slInit(X){const THREE=X.THREE,M=lmkMats(X),G=new THREE.Group(),add=(g,m,x,y,z,ry)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.rotation.y=ry||0;G.add(o);return o},ry=Math.atan2(-HALL.s,-HALL.c);
