@@ -409,4 +409,38 @@ let _fade=null;const fadeTex=X=>_fade||(_fade=(()=>{const [c,x]=X.cnv(16,128),g=
     CX.solids.push([p.x,p.z,2.3])}
   otsBase(X);
   window.__tsq={tables:NT,tkts:window.__tkts};for(const [m,l] of TSG){const o=new THREE.Mesh(mergeG(l),m);X.scene.add(o);X.addFar(o,T.x,T.z,260)}TSG.clear()}}
+
+/* ---- 2026-12-09 LOVE 조각(시안 docs/mockups/ny_love.png, 사용자 선택: 3안 밤 조명 + 사진 찍는 사람, 4안 1.3배 크기) ----
+   실제: 로버트 인디애나 LOVE, 6번가·55번가 남동 모퉁이(2000~2019), 3.66×3.66×0.9m, 앞면 빨강·안쪽 파랑, 검은 받침. 여기선 1.3배(4.76m). 6번가(서쪽)를 봄 */
+{const A2=CX.afterLandmarks;CX.afterLandmarks=X=>{A2&&A2(X);
+  let fx=134,fz=-336;const ok=(x,z)=>!X.inBuilding(x,z,3.6)&&X.roadD(x,z)<-2.9;
+  if(!ok(fx,fz)){let bd=1e9;for(let a=0;a<24;a++)for(const r of [2,4,6,8,10,13,16]){const x=134+Math.cos(a/24*6.28)*r,z=-336+Math.sin(a/24*6.28)*r;if(ok(x,z)&&r<bd){bd=r;fx=x;fz=z}}}
+  window.__love={x:fx,z:fz};
+  const C=2.38,D=1.17,PH=.75,red=new THREE.MeshPhongMaterial({color:0xe0201b,emissive:0x3a0604,specular:0x553333,shininess:30}),
+    blue=new THREE.MeshPhongMaterial({color:0x2450c8,emissive:0x0a1a48,specular:0xffffff,shininess:110}),blk=new THREE.MeshLambertMaterial({color:0x1a1b1f});
+  const P=pts=>{const sh=new THREE.Shape();sh.moveTo(pts[0]*C,pts[1]*C);for(let i=2;i<pts.length;i+=2)sh.lineTo(pts[i]*C,pts[i+1]*C);return sh};
+  const L=P([.02,0,.95,0,.95,.32,.85,.32,.8,.22,.45,.22,.45,.88,.56,.88,.56,1,.02,1,.02,.88,.12,.88,.12,.22,.02,.22]);
+  const V=P([0,1,.42,1,.42,.9,.35,.9,.55,.3,.73,.9,.64,.9,.64,1,1,1,1,.9,.93,.9,.6,0,.42,0,.08,.9,0,.9]);
+  const E=P([.02,0,.95,0,.95,.3,.85,.3,.8,.17,.45,.17,.45,.45,.62,.45,.66,.37,.74,.37,.74,.63,.66,.63,.62,.55,.45,.55,.45,.83,.8,.83,.85,.7,.95,.7,.95,1,.02,1,.02,.9,.12,.9,.12,.1,.02,.1]);
+  const O=new THREE.Shape();O.absellipse(.5*C,.5*C,.49*C,.5*C,0,Math.PI*2);const hole=new THREE.Path();hole.absellipse(.5*C,.5*C,.19*C,.33*C,0,Math.PI*2,true);O.holes.push(hole);
+  const g=new THREE.Group(),ex=sh=>new THREE.ExtrudeGeometry(sh,{depth:D,bevelEnabled:false,curveSegments:20});
+  for(const [sh,cx,cy,rot] of [[L,0,1,0],[O,1,1,-.36],[V,0,0,0],[E,1,0,0]]){const m=new THREE.Mesh(ex(sh),[red,blue]);
+    if(rot){m.geometry.translate(-.5*C,-.5*C,0);m.rotation.z=rot;m.position.set(cx*C+.5*C,PH+cy*C+.5*C,-D/2)}else m.position.set(cx*C,PH+cy*C,-D/2);g.add(m)}
+  const base=new THREE.Mesh(new THREE.BoxGeometry(2*C+.5,PH,D+1.3),blk);base.position.set(C,PH/2,0);g.add(base);
+  // 받침 위에서 포즈 잡는 두 명, 앞에서 찍는 세 명(휴대폰 든 팔)
+  const skin=new THREE.MeshLambertMaterial({color:0xd9a882}),cols=[0xd9534f,0x4a6fa5,0x6b8e23,0x8a5a9e,0xe0a030].map(c=>new THREE.MeshLambertMaterial({color:c})),leg=new THREE.MeshLambertMaterial({color:0x24262c}),ph=new THREE.MeshLambertMaterial({color:0x111111});
+  const man=(x,y,z,m,cam)=>{const b=new THREE.Group();const a=(geo,mt,px,py,pz)=>{const o=new THREE.Mesh(geo,mt);o.position.set(px,py,pz);b.add(o)};
+    a(new THREE.BoxGeometry(.4,.82,.24),leg,0,.41,0);a(new THREE.BoxGeometry(.46,.62,.28),m,0,1.13,0);a(new THREE.SphereGeometry(.13,8,6),skin,0,1.6,0);
+    if(cam){a(new THREE.BoxGeometry(.1,.1,.46),m,.14,1.38,-.25);a(new THREE.BoxGeometry(.08,.15,.02),ph,.14,1.42,-.5)}else a(new THREE.BoxGeometry(.1,.5,.1),m,.3,1.5,0);
+    b.position.set(x,y,z);g.add(b);return b};
+  man(C*.55,PH,D/2+.35,cols[0]).rotation.y=0;man(C*1.5,PH,D/2+.35,cols[1]);
+  [[C*.2,4.2],[C*1.05,4.8],[C*1.85,4.1]].forEach(([x,z],i)=>{man(x,0,z,cols[2+i],1)});
+  // 밤: 받침 앞 바닥등 둘 + 빛
+  const lamp=new THREE.MeshLambertMaterial({color:0x777060,emissive:0xffe2a8,emissiveIntensity:.05});NIGHT.mats.push(lamp);
+  for(const x of [-.6,2*C+.6]){const l=new THREE.Mesh(new THREE.BoxGeometry(.4,.18,.4),lamp);l.position.set(x,.09,D/2+1.3);g.add(l)}
+  g.rotation.y=-Math.PI/2;   // 로컬 앞(+z) = 서쪽(6번가), 로컬 x(글자 줄) = 남쪽. 글자 가운데가 (fx,fz)에 오게
+  g.position.set(fx,0,fz-C);X.scene.add(g);X.addFar(g,fx,fz,320);
+  glow(X,0xffd8a0,8,.32,fx-2.2,2.6,fz,true);glow(X,0xff5a40,6,.35,fx-1.4,3.4,fz,true);
+  CX.solids=CX.solids||[];for(const t of [.35,1,1.65])CX.solids.push([fx,fz-C+t*C,1.9]);
+}}
 return CX})();
