@@ -9,6 +9,7 @@ const WIDE=!!process.env.WIDE;const ROOT=path.join(__dirname,'..','..'),BASE=pro
 // hour: 찍을 현지 시각(밝기). cam: [경도,위도,높이] 카메라 자리, look: [경도,위도,높이] 바라볼 곳. 없으면 첫 화면 카메라 그대로
 const SHOT={manhattan:{hour:19},paris:{hour:18},seoul:{hour:19},patagonia:{hour:14},vik:{hour:12},lofoten:{hour:14},
   bangkok:{hour:20},
+  // 이 도구로 찍지 않는 도시(2026-12-09): kathmandu·honolulu·geneva·fiji의 _ld/_ldw는 실제 사진(img/cities/CREDITS.md), jamsil은 tools/shots/jamsil_air_shots.js(가로는 VW=1280 VH=720)
   valley:{hour:17,drive:1,face:[-110.1000,36.9860]}};   // 밸리: 첫 화면 자리는 빈 사막이고 바위산 그림은 달릴 때만 그려져서, 출발한 뒤 차 뒤 카메라(US-163에서 바위산 쪽)로 찍는다
 (async()=>{
   let s=fs.readFileSync(path.join(ROOT,'index.html'),'utf8');
