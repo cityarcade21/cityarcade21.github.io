@@ -107,3 +107,15 @@
 ## seoul4 (2026-12-09)
 - 서초우성5차: 사용자가 시안 docs/mockups/seoul_woosung.html 1번 + 실제 자리(서초대로74길 30) 선택. 지도의 긴 아파트 동(가운데 x-89 z339, 64m)을 extras.js wsBuild가 대신 그림. 실제 사진 seoul_woosung_ref.jpg(네이버 단지 사진 2017), 게임 모습 seoul_woosung_ingame.png
 - 우성아파트사거리(강남대로×사임당로, x204 z547)의 옛 우성 1~3차는 래미안으로 재건축된 것으로 보여 만들지 않음(확인 못 함)
+- 우성5차 둘레(사용자 선택 시안 seoul_woosung2 A1, 질문3 "둘 다"): wsBuild가 501(양끝 501) + 둘레(동쪽 주차장, 북쪽 놀이터, 서쪽 나무, 담·CX.solids), ws502Build가 지도의 남쪽 ㄱ자 건물(x-64 z401, 61m)을 502로 그림(남쪽 벽 동쪽 끝 14m에 끝벽 그림). 강남대로53길 x-161~78 폭 9m(tools/seoul/narrow_53gil.py, 지도 다시 만들면 다시 돌림). 게임 모습 seoul_woosung2_ingame_n·_e.png
+- 확인 못 한 것: 502 끝벽 그림이 길에서 잘 보이는지(시험 카메라가 건물에 막힘), 낮 색
+
+## seoul4 → 서울5 (2026-12-09, 사용자가 "서울5"라고 해서 넘김)
+- 브랜치 claude/seoul-flatmerge. 우성5차 둘레·53길 좁힘은 커밋만 하고 배포 요청 안 함(첫 우성5차 eca53a3는 배포 요청함)
+- 남은 일(사용자가 고른 것): ① 502 끝벽 그림 확인 후 우성5차 둘레 배포 요청 ② 래미안(시안 docs/mockups/seoul_woosung2.html B1: 흰 벽+짙은 회색 세로 띠, 꼭대기 유리 왕관, 1층 필로티, 리더스원 길가 회색 문주 "RAEMIAN" 약 70m). 대상: 에스티지S 201~205동(우성5차 남쪽 53길 건너), 리더스원 109~112동(사임당로 남쪽). 지도 건물 위치·높이는 OSM(이 문서 위, mail.ru overpass 거울로 받음). 리더스원 사진 docs/mockups/seoul_raemian_ref.jpg, 에스티지S 사진은 못 찾음. 문주 자리는 확인 못 함(사진엔 큰 길 건널목 앞)
+- 도구: 화면 확인은 tools/tests/cam_shot.js(시험 화면은 밤처럼 어둡게 나옴), 위성 사진은 server.arcgisonline.com World_Imagery 타일(줌 18)
+
+## 서울5 (2026-12-09)
+- 502 끝벽 그림이 53길에서 잘 보임 확인 → 우성5차 둘레·53길 9m 배포 요청(73bc342)
+- 래미안(시안 seoul_woosung2 B1): extras.js 끝 raeBuild. OSM 동 번호로 지도 건물 9채를 찾음(RAE 목록: 에스티지S 201~205, 리더스원 109~112). 흰 벽+짙은 회색 띠(12m마다) 무늬, 1층 필로티(짙은 안쪽 층 + 모서리 흰 기둥), 꼭대기 유리 왕관 두 단. 문주는 사임당로 남쪽 112동 앞 45m(시안은 70m였으나 동쪽 끝 낮은 건물 bld 1914와 겹쳐 줄임), 양끝 덩어리는 CX.solids. 게임 모습 seoul_raemian_ingame.png·_gate.png
+- 사용자 선택 2: 리더스원 103~108동(101·102는 지도에 없음)과 래미안 서초에스티지 101~104동도 같은 모양(RAE 목록 19채). 게임 모습 seoul_raemian_ingame_estige.png
