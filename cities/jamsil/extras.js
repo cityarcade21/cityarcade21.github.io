@@ -283,6 +283,8 @@ const needle=(b,X)=>{const THREE=X.THREE,P=b.pts,cx=P.reduce((a,q)=>a+q[0],0)/P.
 let NEEDLE_TOP=null;
 CX.tick=(prev=>(dt,T)=>{prev&&prev(dt,T);if(NEEDLE_TOP)NEEDLE_TOP.visible=(performance.now()%2000)<1000})(CX.tick);
 CX.init=(prev=>X=>{prev(X);try{lake(X)}catch(e){console.warn('lake',e)}})(CX.init);
+// 호숫가 숲: 카메라에서 260m 넘게 떨어진 구역 묶음은 숨긴다(안개에 거의 묻힘, 휴대폰 부담 줄이기)
+let FOREST=[];CX.tick=(prev=>(dt,T)=>{prev&&prev(dt,T);const c=LAKEX&&LAKEX.camera;if(!c||!FOREST.length)return;const px=c.position.x,pz=c.position.z;for(const f of FOREST){const d=Math.hypot(f.x-px,f.z-pz)-f.r;f.m.visible=d<260}})(CX.tick);
 /* 명소(2026-12-05 시안 jamsil_decor.html ③ 사용자 "전부 다 하기"): 실제 공공 유적. 자리는 OSM(석촌동 제2·3·4호분, 서울 삼전도비)
    - 석촌동 고분군: 네모난 계단 모양 돌무덤 3기(한 변 30·17·15m, 4·3·3단) + 둘레 잔디 + 낮은 나무 울타리. 걸어서만 들어감(울타리는 모양만, 무덤은 못 올라감)
    - 삼전도비: 돌 기단 위 비각(빨간 기둥 4개·초록 단청 띠·검은 기와지붕) 안에 흰 돌 비석 */
@@ -801,7 +803,7 @@ const lake=X=>{const THREE=X.THREE,MAP=window.CITY_MAP||{},WS=MAP.water||[];if(!
 
   /* 호숫가 숲(2026-12-09 사용자 선택, 시안 docs/mockups/jamsil_lakeforest.html ④): 옹벽 위 ~ 차도 옆 보도(차도에서 4m) 사이 빈 땅에 풀·흙 바닥 + 나무를 빽빽이.
      활엽수·소나무·벚나무 섞음(InstancedMesh 4개), 줄기는 걸을 때 부딪힘(CX.solids). 계단 광장 뒤 돌바닥·스탠드 입구·다리 끝·건물·이미 있는 기둥 둘레는 비운다 */
-  if(DROP){const R0=(CX.solids||[]).slice(),FS=[],FB=[],FG=B(),allL=SH.LOOPS,inPit=(x,z)=>allL.some(L=>inR([x,z],L));
+  if(DROP&&!/noforest/.test(location.search)){const R0=(CX.solids||[]).slice(),FS=[],FB=[],FG=B(),allL=SH.LOOPS,inPit=(x,z)=>allL.some(L=>inR([x,z],L));
     const nearBr=(x,z,m)=>BRIDGES.some(b=>{if(x<b.bb[0]-m||x>b.bb[2]+m||z<b.bb[1]-m||z>b.bb[3]+m)return false;for(let j=0;j<b.q.length-1;j++){const [ax,az]=b.q[j],[bx,bz]=b.q[j+1],dx=bx-ax,dz=bz-az,l2=dx*dx+dz*dz||1;let f=((x-ax)*dx+(z-az)*dz)/l2;f=f<0?0:f>1?1:f;if(Math.hypot(ax+dx*f-x,az+dz*f-z)<m)return true}return false});
     const nearSt=(x,z,m)=>SH.stairs.some(t=>t.plaza?t.seg.some(q=>Math.hypot(q.x-x,q.z-z)<PD+PU+m):Math.hypot(t.x+t.nx*SD-x,t.z+t.nz*SD-z)<t.W/2+m)||SH.stages.some(s=>Math.hypot(s.x-x,s.z-z)<s.R+m);
     const ok=(x,z,m)=>X.roadD(x,z)<-4-m&&!X.inBuilding(x,z,.6+m)&&!wet([x,z])&&!inPit(x,z)&&!SH.inDeck(x,z,3)&&!nearBr(x,z,3+m)&&!nearSt(x,z,1+m)&&!R0.some(o=>Math.abs(o[0]-x)<o[2]+1.5+m&&Math.abs(o[1]-z)<o[2]+1.5+m);
@@ -815,21 +817,31 @@ const lake=X=>{const THREE=X.THREE,MAP=window.CITY_MAP||{},WS=MAP.water||[];if(!
           const k=rn(),sc=.75+rn()*.65;FS.push([x,z,k<.22?1:k<.3?2:0,sc,rn()*6.3,rn()])}}
       // 꽃떨기·꽃밭: 숲 바닥 빈 곳(나무 사이)에 1.2m마다 시도
       for(let i=1;i<NS;i+=2){const q=P[i];if(D1[i]-D0[i]<1.5)continue;for(let d=D0[i]+.6+rn();d<=D1[i]-.4;d+=1.6+rn()*1.4){const s=(rn()-.5)*2,x=q.x+q.nx*d+q.tx*s,z=q.z+q.nz*d+q.tz*s;
-        if(rn()<.35||!ok(x,z,0)||FS.some(f=>Math.abs(f[0]-x)<1.1&&Math.abs(f[1]-z)<1.1))continue;FB.push([x,z,.5+rn()*.7,rn()*6.3,rn(),rn()])}}}
+        if(rn()<.35||!ok(x,z,0)||FS.some(f=>Math.abs(f[0]-x)<1.1&&Math.abs(f[1]-z)<1.1))continue;FB.push([x,z,.7+rn()*.7,rn()*6.3,rn(),rn()])}}
+      // 숲 가장자리(보도 쪽) 꽃떨기 줄(2026-12-09 사용자 선택 3): 물가 점마다 숲 끝에서 0.7m 안쪽, 좀 더 크게
+      for(let i=0;i<NS;i++){const q=P[i];if(D1[i]-D0[i]<2.5)continue;const d=D1[i]-.7,s=(rn()-.5)*.6,x=q.x+q.nx*d+q.tx*s,z=q.z+q.nz*d+q.tz*s;if(!ok(x,z,0)||FS.some(f=>Math.abs(f[0]-x)<.9&&Math.abs(f[1]-z)<.9))continue;FB.push([x,z,1.05+rn()*.35,rn()*6.3,rn(),1])}}
     /* 나무 모양 3가지(둥근 잎·소나무 원뿔·좁고 긴 잎) × 색 여러 가지(instanceColor). 2026-12-09 사용자: 여러 종류 나무·꽃으로 알록달록
-       둥근 잎 색: 초록 여러 톤·단풍 빨강/주황·은행 노랑·벚꽃 분홍·목련 흰색·자목련 자주 */
-    const PAL=[[0x3f7d3a,26],[0x5a9a3c,18],[0x2f6b3f,12],[0x7aa63a,8],[0xc8402c,7],[0xe0782a,6],[0xe8c23a,7],[0xf4b6c8,7],[0xf6f2ea,4],[0xb05a9a,3],[0xe86f8a,2]];
+       둥근 잎 색: 초록·연두 여러 톤·벚꽃 분홍·목련 흰색·자목련 자주 */
+    const PAL=[[0x3f7d3a,18],[0x5a9a3c,16],[0x7aa63a,10],[0x9cc94a,14],[0xb9dc6a,6],[0xf4b6c8,12],[0xf9d0dc,6],[0xf6f2ea,7],[0xb05a9a,4],[0xe86f8a,3]];   // 2026-12-09 사용자 선택 2: 봄(연두·꽃 위주, 단풍·은행 뺌)
     const PSUM=PAL.reduce((t,p)=>t+p[1],0),pick=u=>{u*=PSUM;for(const [c,w] of PAL){if((u-=w)<0)return c}return PAL[0][0]};
-    const FLW=[0xe84a8a,0xff6fa8,0xffd54a,0xf7f2e8,0x9b6ad6,0xff8a3a,0xd42f4a];
-    if(FS.length){const tG=new THREE.CylinderGeometry(.16,.24,1,6),bG=new THREE.IcosahedronGeometry(2.6,0),pG=new THREE.ConeGeometry(1.9,5.5,7),nG=new THREE.IcosahedronGeometry(1.6,0),fG=new THREE.IcosahedronGeometry(.9,0);
-      const o=new THREE.Object3D(),GR=new Map();   // 색마다 한 묶음(InstancedMesh). 인스턴스별 색(instanceColor)은 이 엔진 재질에서 검게 나와 쓰지 않음
-      const add=(g,c,x,y,z,sx,sy,ry)=>{const k=g.uuid+c;let e=GR.get(k);if(!e)GR.set(k,e={g,c,m:[]});o.position.set(x,y,z);o.rotation.set(0,ry,0);o.scale.set(sx,sy,sx);o.updateMatrix();e.m.push(o.matrix.clone())};
-      for(const [x,z,k,sc,ry,u] of FS){const th=k===1?3.2*sc:k===2?3.8*sc:2.6*sc;add(tG,0x5a3b2e,x,th/2,z,k===2?sc*.8:sc,th,ry);
-        if(k===0)add(bG,pick(u),x,th+1.6*sc,z,sc*(1+u*.25),sc*1.1,ry);else if(k===1)add(pG,0x2c5a34,x,th+2.4*sc,z,sc,sc,ry);
-        else add(nG,u<.5?0x4f8f3a:u<.75?0xe8c23a:0xc8402c,x,th+.6*sc,z,sc,sc*1.9,ry);   // 좁고 긴 나무(포플러·은행·단풍 빛)
+    const FLW=[0xe84a8a,0xff6fa8,0xffd54a,0xf7f2e8,0x9b6ad6,0xd94fb0];   // 진달래·철쭉·개나리·흰 꽃·보라·자홍
+    if(FS.length){const tG=new THREE.CylinderGeometry(.16,.24,1,5,1,true),bG=new THREE.IcosahedronGeometry(2.6,0),pG=new THREE.ConeGeometry(1.9,5.5,6,1,true),nG=new THREE.IcosahedronGeometry(1.6,0),fG=new THREE.OctahedronGeometry(.9,0);   // 가볍게: 줄기·원뿔은 뚜껑 없음, 꽃떨기는 팔면체
+      // 120m 구역마다 나무·꽃을 한 덩어리로 합친다(색은 꼭짓점 색) → 구역당 그리기 1번. 화면 밖 구역은 three.js가 저절로 빼고, 먼 구역은 CX.tick에서 숨긴다
+      const CH=120,GB=new Map(),o=new THREE.Object3D(),col=new THREE.Color(),nm=new THREE.Matrix3(),v=new THREE.Vector3();
+      const NI=g=>{const h=g.index?g.toNonIndexed():g;h.computeVertexNormals();return h},[tN,bN,pN,nN,fN]=[tG,bG,pG,nG,fG].map(NI);
+      const add=(g,c,x,y,z,sx,sy,ry)=>{const k=Math.floor(x/CH)+','+Math.floor(z/CH);let e=GB.get(k);if(!e)GB.set(k,e={p:[],n:[],c:[],sx:0,sz:0,k:0});
+        o.position.set(x,y,z);o.rotation.set(0,ry,0);o.scale.set(sx,sy,sx);o.updateMatrix();nm.getNormalMatrix(o.matrix);col.setHex(c).multiplyScalar(.8);   // 꼭짓점 색은 재질 색보다 밝게 나와 조금 낮춤
+       
+        const P=g.attributes.position,N=g.attributes.normal;for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(o.matrix);e.p.push(v.x,v.y,v.z);v.fromBufferAttribute(N,i).applyMatrix3(nm).normalize();e.n.push(v.x,v.y,v.z);e.c.push(col.r,col.g,col.b)}
+        e.sx+=x;e.sz+=z;e.k++};
+      for(const [x,z,k,sc,ry,u] of FS){const th=k===1?3.2*sc:k===2?3.8*sc:2.6*sc;add(tN,0x5a3b2e,x,th/2,z,k===2?sc*.8:sc,th,ry);
+        if(k===0)add(bN,pick(u),x,th+1.6*sc,z,sc*(1+u*.25),sc*1.1,ry);else if(k===1)add(pN,0x2c5a34,x,th+2.4*sc,z,sc,sc,ry);
+        else add(nN,u<.6?0x4f8f3a:0x8cc63f,x,th+.6*sc,z,sc,sc*1.9,ry);   // 좁고 긴 나무(초록·연두)
         CX.solids.push([+x.toFixed(2),+z.toFixed(2),.35])}
-      for(const [x,z,sc,ry,u] of FB){add(fG,0x3c6e30,x,.35*sc,z,sc*.9,sc*.55,ry);add(fG,FLW[Math.floor(u*FLW.length)],x,.62*sc,z,sc*.75,sc*.38,ry+1)}   // 초록 떨기 + 위에 꽃 색
-      for(const {g,c,m} of GR.values()){const em=new THREE.Color(c).multiplyScalar(.12).getHex(),im=new THREE.InstancedMesh(g,L(c,em,g===tG?undefined:{flatShading:true}),m.length);im.frustumCulled=false;m.forEach((M,i)=>im.setMatrixAt(i,M));im.instanceMatrix.needsUpdate=true;X.scene.add(im)}}
+      for(const [x,z,sc,ry,u] of FB){add(fN,0x3c6e30,x,.35*sc,z,sc*.9,sc*.55,ry);add(fN,FLW[Math.floor(u*FLW.length)],x,.62*sc,z,sc*.75,sc*.38,ry+1)}   // 초록 떨기 + 위에 꽃 색
+      const MAT=new THREE.MeshLambertMaterial({vertexColors:true,emissive:0x101010,flatShading:true,side:THREE.DoubleSide});FOREST=[];
+      for(const e of GB.values()){const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(e.p,3));G.setAttribute('normal',new THREE.Float32BufferAttribute(e.n,3));G.setAttribute('color',new THREE.Float32BufferAttribute(e.c,3));G.computeBoundingSphere();
+        const m=new THREE.Mesh(G,MAT);X.scene.add(m);FOREST.push({m,x:G.boundingSphere.center.x,z:G.boundingSphere.center.z,r:G.boundingSphere.radius})}}
     if(FG.p.length)X.scene.add(new THREE.Mesh(mk(FG),L(0x5e7238,0x080c05,{polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,side:THREE.DoubleSide})));
     window.__forest={trees:FS.length,kinds:[0,1,2].map(k=>FS.filter(f=>f[2]===k).length),flowers:FB.length,floor:FG.p.length/9}}
   window.__lake={samples:window.__lakeN,walk:NW,benches:NB,trees:TRUNK.length,lamps:LAMP.length,steps:DROP?SH.stairs.length:STEP.length/4,bridge:BRAIL.length,drop:DROP,plazas:SH.stairs.filter(t=>t.plaza).map(t=>[+t.x.toFixed(1),+t.z.toFixed(1),t.W,t.deck.R,+t.deck.x.toFixed(1),+t.deck.z.toFixed(1)]),stairs:SH.stairs.filter(t=>!t.plaza).map(t=>[+t.x.toFixed(1),+t.z.toFixed(1),t.W,+(t.a1-t.a0).toFixed(1),+t.nx.toFixed(2),+t.nz.toFixed(2)])}};
