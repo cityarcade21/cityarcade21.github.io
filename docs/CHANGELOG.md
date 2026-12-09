@@ -671,3 +671,4 @@
 - 잭 게임 어깨 고침: 서 있는·걷는 팔 값을 케이 것(비틀기 25) 대신 잭 확정 자세(쇄골 7도 내림, raise -21·fwd -3·twist 0·elbow 8)로. 셔츠 어깨가 뾰족하게 솟던 문제(전후 docs/mockups/jack_shoulder_fix.png)
 - 잭 팔꿈치 일자로: 아래팔을 안쪽으로 18도 접음(KA.jack.fz, 사용자 선택 2번, 시안 docs/mockups/jack_elbow_cands.jpg, 결과 jack_elbow_fix.png)
 - 잭 달리기 팔 고침: 달릴 때 팔 비틀기 기준을 캐릭터별로(KA.rt, 케이 25·잭 0), 잭은 달릴수록 아래팔 안쪽 접기를 뺌(KA.fzr). 팔이 옆으로 뻗치던 문제(전후 docs/mockups/jack_run_fix.png)
+- 잭 달리기 앞다리 바지 '천 조각' 문제: 가랑이 골반 가중치 옮기기·무릎/허벅지 덜 들기로 안 풀려 어려운 일 세션에 넘김(그림 docs/mockups/jack_run_knee_cands.jpg, jack_run_flap_color.png)
