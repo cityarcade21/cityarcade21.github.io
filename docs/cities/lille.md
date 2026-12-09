@@ -30,3 +30,11 @@
 - 기숙사 꾸미기(시안 먼저)
 - 배포 뒤 실제 주소 확인
 - 휴대폰 성능 확인
+
+## 릴1 → 릴2 인수인계 (2026-12-09)
+- 브랜치 `claude/gracious-curie-kmioaw`, 마지막 커밋 f698aeb(main 합침)로 배포 세션에 배포 요청함(BETA 공개). **실제 주소 확인 남음**: https://cityarcade21.github.io/?city=lille 출발, 도시 고르기 'Lille Campus' BETA 카드
+- 사용자 새 요청(아직 시작 안 함):
+  1. 미니맵에 지하철역 표시: 파리 extras.js `CX.mini`의 메트로 M 동그라미 방식(200m 안, 300m 보기에서 이름)을 따르면 됨. 역 자리는 `CITY_X.stations`·map.js metro.st(지하역은 땅 위 입구 자리도 있음). 지금 릴 CX.mini는 노란 선만 그림
+  2. 오텔 드 빌(Hôtel de Ville) 역과 오샹(Auchan) 대형마트(V2 쇼핑몰, 대략 3.130,50.620 근처, Aushopping V2)를 만들기: 실제 사진 찾아 시안 먼저(3~4안). 실제 상호 'Auchan'은 쓰지 않고 가상 이름(예: 잠실 롯데→SKY NEEDLE)으로 바꾸는 것이 규칙 — 이름은 사용자에게 번호 선택지로 묻기. 지금 Hôtel de Ville 역은 OSM상 지하역이라 땅 위 벽돌 입구만 있음
+- 고르지 않은 것: 기숙사 꾸미기, 새 열차 가까이 찍기
+- 시험·찍기 도구: scratchpad에만 있던 것은 사라짐. 찍기는 `node tools/tests/cam_shot.js '?city=lille&hour=15&at=경도,위도' '[["이름",[x,y,z],[x,y,z]]]' 저장앞글자 http://127.0.0.1:8802/`. 좌표 변환: x=(경도-3.136)*70700, z=-(위도-50.618)*110574. 카메라를 낮게 두면 건물 안에 들어가기 쉬우니 높이 25m 안팎에서 내려다보기
