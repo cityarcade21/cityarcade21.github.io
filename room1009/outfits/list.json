@@ -734,26 +734,5 @@
     "kal_heels_nude.jpg"
    ]
   }
- },
- {
-  "id": "baseball_01",
-  "shape": "baseball",
-  "name": "야구 유니폼",
-  "tex": {
-   "bbjs": "bbjs_01.jpg",
-   "bbpt": "bbpt_01.jpg",
-   "bbcap": "bbcap_01.jpg"
-  },
-  "noHeel": true
- },
- {
-  "id": "bbdress_01",
-  "shape": "bbdress",
-  "name": "야구 저지 원피스",
-  "noHeel": true,
-  "tex": {
-   "bbdr": "bbdr_01.jpg",
-   "bbcap": "bbcap_01.jpg"
-  }
  }
 ]
