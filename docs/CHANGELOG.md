@@ -737,3 +737,4 @@
 - (0.326) 2026-12-10 배포: 맨해튼9 이스트강 강변 합침(extras.js v=83, 걷기 훅 CX.walkX1)
 - (맨해튼9) 2026-12-09 0.326 강변 실제 주소 확인(산책로·퀸즈보로 다리 보임, 오류 없음). MoMA 4안 적용(배포 전, 시안 docs/mockups/ny_moma.png): city.js 명소 MoMA·53W53·MUSEUM TOWER·MoMA 1939(noMap) + extras.js 맨 아래 "MoMA" 블록(벽 무늬 CX.lmWall, 53번가 정면 로비·차양·현수막 셋·줄 선 9명, 1939 지붕 피아노 차양, 53W53 꼭대기·빨간 항공등, 밤 불빛). 엔진 간판 st:'moma'는 안 씀. city.js v=73, extras.js v=84
 - (맨해튼10) MoMA 입구 줄 선 사람 9명을 게임 보행자와 같은 몸(상자 몸·공 머리·옷 색 목록·밤 은은히 밝힘)으로 바꿈. 서 있는 자세, 2명은 휴대폰 보는 자세, 아주 작게 몸 흔들림. extras.js MoMA 블록 momaPeds. 사진 docs/mockups/ny_moma_queue.jpg(위 낮·아래 밤)
+- (맨해튼10) 맨해튼 옆길(골목길) 가로수를 절반으로: 엔진에 style.treeMul(옆길 가로수 배율, 기본 1이라 다른 도시는 그대로) 넣고 맨해튼 .5. 사진 docs/mockups/ny_side_trees_half.jpg(위 전·아래 후, 나무 자리는 무작위라 다름)
