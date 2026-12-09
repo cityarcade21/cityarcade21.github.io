@@ -3929,18 +3929,35 @@ const PED_N=STY.peds??90,peds=[],TS_EDGES=EDGES.filter(e=>{const m=edgeAt(e,e.le
 const PED_GLOW={value:0};const pedMat=new THREE.MeshLambertMaterial({color:0xffffff});
 // 한 사람 = 물체 6개 그대로(그리기 횟수 안 늘림). 머리카락·모자·가방·코트·휴대폰·커피컵은 같은 모양 안에 넣어 두고, 사람마다 켤 조각(iMask 비트)과 색(iCols: 피부·머리카락·가방·모자를 숫자 하나씩에 담음)을 셰이더에서 고른다(2026-12-09 행인 디자인 D안)
 // aPS=(색 고르기, 조각 비트). 색: 0 옷/바지/피부(instanceColor) 1 피부 2 머리카락 3 가방 4 모자 5 검정 6 흰색 7 갈색 8 팔뚝(긴소매면 옷, 반팔이면 피부)
-pedMat.onBeforeCompile=sh=>{sh.uniforms.uGlow=PED_GLOW;sh.fragmentShader='uniform float uGlow;\n'+sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += diffuseColor.rgb * uGlow;');
-  sh.vertexShader='attribute vec2 aPS;\nattribute vec4 iCols;\nattribute float iMask;\nvec3 pedUnp(float v){return vec3(floor(v/65536.),mod(floor(v/256.),256.),mod(v,256.))/255.;}\n'+sh.vertexShader
-    .replace('#include <color_vertex>','#include <color_vertex>\n\t{float ps=aPS.x;vec3 pc=instanceColor;\n\tif(ps>7.5)pc=mod(floor(iMask/2048.),2.)>.5?instanceColor:pedUnp(iCols.x);else if(ps>6.5)pc=vec3(.16,.08,.03);else if(ps>5.5)pc=vec3(.9,.88,.82);else if(ps>4.5)pc=vec3(.012);else if(ps>3.5)pc=pedUnp(iCols.w);else if(ps>2.5)pc=pedUnp(iCols.z);else if(ps>1.5)pc=pedUnp(iCols.y);else if(ps>.5)pc=pedUnp(iCols.x);\n\tvColor.xyz=pc;}')
+// 얼굴 그림 한 장(눈·눈썹·코·입술만, 바탕은 투명 → 사람마다 다른 피부색 위에 얹는다). 머리 앞쪽에 정면으로 비춘다(aUV=(u,v,앞쪽일수록 1)). 2026-12-09 사용자 선택: 시안 docs/mockups/ped_headshape2.png F2 계란형
+const PED_FACE=(()=>{const [c,g]=cnv(256,256);g.scale(.5,.5);g.lineCap='round';
+  for(const s of[-1,1]){const ex=256+s*84,ey=262;
+    g.fillStyle='#f8f2ec';g.beginPath();g.moveTo(ex-40,ey);g.quadraticCurveTo(ex,ey-28,ex+40,ey);g.quadraticCurveTo(ex,ey+18,ex-40,ey);g.fill();
+    g.fillStyle='#4a2e1c';g.beginPath();g.arc(ex,ey-2,15,0,7);g.fill();g.fillStyle='#0b0806';g.beginPath();g.arc(ex,ey-2,7,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(ex+5,ey-7,3,0,7);g.fill();
+    g.strokeStyle='#2a1a12';g.lineWidth=6;g.beginPath();g.moveTo(ex-42,ey);g.quadraticCurveTo(ex,ey-32,ex+42,ey);g.stroke();
+    g.strokeStyle='rgba(38,24,16,.92)';g.lineWidth=12;g.beginPath();g.moveTo(ex-s*44,ey-48);g.quadraticCurveTo(ex,ey-68,ex+s*50,ey-46);g.stroke()}
+  g.strokeStyle='rgba(70,35,18,.38)';g.lineWidth=7;g.beginPath();g.moveTo(244,268);g.quadraticCurveTo(232,330,226,352);g.stroke();g.beginPath();g.moveTo(222,356);g.quadraticCurveTo(256,374,290,356);g.stroke();
+  g.fillStyle='rgba(158,66,62,.78)';g.beginPath();g.moveTo(206,412);g.quadraticCurveTo(232,394,256,402);g.quadraticCurveTo(280,394,306,412);g.quadraticCurveTo(256,446,206,412);g.fill();
+  const t=new THREE.CanvasTexture(c);t.premultiplyAlpha=true;t.anisotropy=aniso;return t})();
+pedMat.onBeforeCompile=sh=>{sh.uniforms.uGlow=PED_GLOW;sh.uniforms.uFace={value:PED_FACE};sh.fragmentShader='uniform float uGlow;\nuniform sampler2D uFace;\nvarying vec3 vFUV;\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n\t{vec4 fc=texture2D(uFace,vFUV.xy)*clamp(vFUV.z,0.,1.);diffuseColor.rgb=diffuseColor.rgb*(1.-fc.a)+fc.rgb;}').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += diffuseColor.rgb * uGlow;');
+  sh.vertexShader='attribute vec2 aPS;\nattribute vec3 aUV;\nvarying vec3 vFUV;\nattribute vec4 iCols;\nattribute float iMask;\nvec3 pedUnp(float v){return vec3(floor(v/65536.),mod(floor(v/256.),256.),mod(v,256.))/255.;}\n'+sh.vertexShader
+    .replace('#include <color_vertex>','#include <color_vertex>\n\t{float ps=aPS.x;vec3 pc=instanceColor;\n\tif(ps>7.5)pc=mod(floor(iMask/2048.),2.)>.5?instanceColor:pedUnp(iCols.x);else if(ps>6.5)pc=vec3(.16,.08,.03);else if(ps>5.5)pc=vec3(.9,.88,.82);else if(ps>4.5)pc=vec3(.012);else if(ps>3.5)pc=pedUnp(iCols.w);else if(ps>2.5)pc=pedUnp(iCols.z);else if(ps>1.5)pc=pedUnp(iCols.y);else if(ps>.5)pc=pedUnp(iCols.x);\n\tvColor.xyz=pc;vFUV=aUV;}')
     .replace('#include <begin_vertex>','#include <begin_vertex>\n\ttransformed*=mod(floor(iMask/aPS.y),2.);')};
 const PB={HS:2,HL:4,CAP:8,BAG:16,PACK:32,COAT:64,SL:128,CUP:256,SR:512,PHONE:1024,LSLV:2048};   // 조각 비트(1은 늘 켬)
 const PED_COLS=new THREE.InstancedBufferAttribute(new Float32Array(PED_N*4),4),PED_MASK=new THREE.InstancedBufferAttribute(new Float32Array(PED_N).fill(1),1);
 const PED=(()=>{const mk=(list)=>{let n=0;const gs=list.map(([g,sel,bit])=>{n+=g.attributes.position.count;return [g,sel||0,bit||1]}),I=[];
-    const P=new Float32Array(n*3),N=new Float32Array(n*3),S=new Float32Array(n*2);let o=0;
-    for(const [g,sel,bit] of gs){const c=g.attributes.position.count;P.set(g.attributes.position.array,o*3);N.set(g.attributes.normal.array,o*3);for(let k=0;k<c;k++){S[(o+k)*2]=sel;S[(o+k)*2+1]=bit}for(const v of g.index.array)I.push(v+o);o+=c}
-    const G=new THREE.BufferGeometry();G.setIndex(I);G.setAttribute('position',new THREE.BufferAttribute(P,3));G.setAttribute('normal',new THREE.BufferAttribute(N,3));G.setAttribute('aPS',new THREE.BufferAttribute(S,2));G.setAttribute('iCols',PED_COLS);G.setAttribute('iMask',PED_MASK);
+    const P=new Float32Array(n*3),N=new Float32Array(n*3),S=new Float32Array(n*2),U=new Float32Array(n*3);let o=0;
+    for(const [g,sel,bit] of gs){const c=g.attributes.position.count;P.set(g.attributes.position.array,o*3);N.set(g.attributes.normal.array,o*3);for(let k=0;k<c;k++){S[(o+k)*2]=sel;S[(o+k)*2+1]=bit}for(const v of g.index.array)I.push(v+o);
+      if(g.userData.face){const r=g.userData.face,a=g.attributes.position.array;for(let k=0;k<c;k++){U[(o+k)*3]=.5+a[k*3]/(2.3*r);U[(o+k)*3+1]=.5+a[k*3+1]/(2.3*r);U[(o+k)*3+2]=clamp((a[k*3+2]/r-.15)/.25,0,1)}}o+=c}
+    const G=new THREE.BufferGeometry();G.setIndex(I);G.setAttribute('position',new THREE.BufferAttribute(P,3));G.setAttribute('normal',new THREE.BufferAttribute(N,3));G.setAttribute('aPS',new THREE.BufferAttribute(S,2));G.setAttribute('aUV',new THREE.BufferAttribute(U,3));G.setAttribute('iCols',PED_COLS);G.setAttribute('iMask',PED_MASK);
     const m=new THREE.InstancedMesh(G,pedMat,PED_N);m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.frustumCulled=false;scene.add(m);return m};
   const cyl=(rt,rb,h,n,sx,sz,x,y,z,open)=>new THREE.CylinderGeometry(rt,rb,h,n,1,!!open).scale(sx,1,sz).translate(x,y,z),box=(w,h,d,x,y,z)=>new THREE.BoxGeometry(w,h,d).translate(x,y,z);
+  // 계란형 머리: 세로 1.12배, 턱으로 좁아지고 코·눈썹뼈·턱끝이 살짝 나온다(시안 ped_face_b.html B2 값)
+  const egg=(()=>{const r=.13,g=new THREE.SphereGeometry(r,12,9),p=g.attributes.position;
+    for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);const ny=y/r;y*=1.12;if(ny<0){x*=1-.38*Math.pow(-ny,1.4);z*=1-.12*-ny}
+      if(z>0)z+=r*(.22*Math.exp(-((x/r)**2/.012+(ny+.1)**2/.03))+.05*Math.exp(-((ny-.18)**2)/.006)*(1-Math.min(1,Math.abs(x/r)/.7))+.08*Math.exp(-((x/r)**2/.02+(ny+.72)**2/.02)));
+      if(z<0&&ny>-.2)z*=1.1;p.setXYZ(i,x,y,z)}
+    g.computeVertexNormals();g.userData.face=r;return g})(),ear=s=>new THREE.SphereGeometry(.03,5,3).scale(.45,1,.8).translate(s*.127,-.005,-.005);
   const leg=()=>mk([[cyl(.085,.068,.76,5,1,1,0,-.38,0,true)],[box(.13,.09,.27,0,-.795,.045),5]]);   // 다리 + 검은 신발
   // 팔: 소매(위팔) + 곧은 팔뚝·손 / 앞으로 굽힌 팔뚝·손 + 든 물건(왼손 커피컵, 오른손 휴대폰)
   const arm=(sB,bB,a,item)=>{const dy=Math.sin(a),dz=Math.cos(a),at=(g,t,uy)=>g.translate(0,-.3+dy*t+(uy||0),dz*t);
@@ -3948,8 +3965,8 @@ const PED=(()=>{const mk=(list)=>{let n=0;const gs=list.map(([g,sel,bit])=>{n+=g
       [at(new THREE.CylinderGeometry(.043,.05,.27,5,1,true).rotateX(Math.PI/2-a),.13),8,bB],[at(new THREE.BoxGeometry(.075,.075,.085).rotateX(Math.PI/2-a),.3),1,bB],...item(at).map(([g,sel])=>[g,sel,bB])])};
   return {torso:mk([[cyl(.94,1,.62,8,.235,.15,0,.31,0)],[cyl(.9,1.1,.5,8,.25,.175,0,-.13,0,true),0,PB.COAT],   // 몸통(둥근 기둥) + 긴 코트 자락
       [new THREE.BoxGeometry(.045,.8,.345).rotateZ(.62).translate(0,.32,0),7,PB.BAG],[box(.12,.2,.25,.285,-.02,.01),3,PB.BAG],[box(.3,.4,.15,0,.36,-.2),3,PB.PACK],[box(.05,.3,.33,-.13,.42,-.02),5,PB.PACK],[box(.05,.3,.33,.13,.42,-.02),5,PB.PACK]]),   // 숄더백(끈+가방), 백팩(가방+어깨끈)
-    head:mk([[new THREE.SphereGeometry(.13,8,6),1],[new THREE.SphereGeometry(.143,8,3,0,6.2832,0,1.7).rotateX(-.42),2,PB.HS],[cyl(.135,.125,.3,6,1,.55,0,-.13,-.075,true),2,PB.HL],   // 머리 + 짧은 머리 + 긴 머리 자락
-      [new THREE.SphereGeometry(.15,8,3,0,6.2832,0,1.32).translate(0,.012,0),4,PB.CAP],[box(.2,.022,.15,0,.045,.17),4,PB.CAP]]),   // 야구모자(뚜껑+챙)
+    head:mk([[egg,1],[ear(-1),1],[ear(1),1],[cyl(.05,.056,.1,6,1,1,0,-.155,-.01,true),1],[new THREE.SphereGeometry(.15,8,3,0,6.2832,0,1.7).scale(1,1.1,1).rotateX(-.55).translate(0,.004,-.004),2,PB.HS],[cyl(.135,.125,.3,6,1.08,.55,0,-.13,-.087,true),2,PB.HL],   // 머리 + 짧은 머리 + 긴 머리 자락
+      [new THREE.SphereGeometry(.16,8,3,0,6.2832,0,1.32).scale(1,1.08,1).translate(0,.014,-.004),4,PB.CAP],[box(.2,.022,.15,0,.05,.185),4,PB.CAP]]),   // 야구모자(뚜껑+챙)
     legL:leg(),legR:leg(),
     armL:arm(PB.SL,PB.CUP,.3,at=>[[at(new THREE.CylinderGeometry(.04,.031,.115,5,1,true),.31,.075),6],[at(new THREE.CylinderGeometry(.043,.043,.022,5),.31,.143),7]]),
     armR:arm(PB.SR,PB.PHONE,.85,at=>[[at(new THREE.BoxGeometry(.078,.155,.016).rotateX(.55),.33,.07),5],[at(new THREE.PlaneGeometry(.064,.135).rotateY(Math.PI).translate(0,0,-.0085).rotateX(.55),.33,.07),6]])}})();
