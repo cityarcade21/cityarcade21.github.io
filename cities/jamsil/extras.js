@@ -283,6 +283,8 @@ const needle=(b,X)=>{const THREE=X.THREE,P=b.pts,cx=P.reduce((a,q)=>a+q[0],0)/P.
 let NEEDLE_TOP=null;
 CX.tick=(prev=>(dt,T)=>{prev&&prev(dt,T);if(NEEDLE_TOP)NEEDLE_TOP.visible=(performance.now()%2000)<1000})(CX.tick);
 CX.init=(prev=>X=>{prev(X);try{lake(X)}catch(e){console.warn('lake',e)}})(CX.init);
+// 호숫가 숲: 카메라에서 260m 넘게 떨어진 구역 묶음은 숨긴다(안개에 거의 묻힘, 휴대폰 부담 줄이기)
+let FOREST=[];CX.tick=(prev=>(dt,T)=>{prev&&prev(dt,T);const c=LAKEX&&LAKEX.camera;if(!c||!FOREST.length)return;const px=c.position.x,pz=c.position.z;for(const f of FOREST){const d=Math.hypot(f.x-px,f.z-pz)-f.r;f.m.visible=d<260}})(CX.tick);
 /* 명소(2026-12-05 시안 jamsil_decor.html ③ 사용자 "전부 다 하기"): 실제 공공 유적. 자리는 OSM(석촌동 제2·3·4호분, 서울 삼전도비)
    - 석촌동 고분군: 네모난 계단 모양 돌무덤 3기(한 변 30·17·15m, 4·3·3단) + 둘레 잔디 + 낮은 나무 울타리. 걸어서만 들어감(울타리는 모양만, 무덤은 못 올라감)
    - 삼전도비: 돌 기단 위 비각(빨간 기둥 4개·초록 단청 띠·검은 기와지붕) 안에 흰 돌 비석 */
@@ -649,7 +651,7 @@ if(DROP){
     return -DROP}}
 const lake=X=>{const THREE=X.THREE,MAP=window.CITY_MAP||{},WS=MAP.water||[];if(!WS.length)return;LAKEX=X;
   const SH=shore(X),{OUT,HOLES,wet}=SH,Y0=-DROP;   // Y0: 산책로 높이
-  const BR=B(),ST=B(),WALL=B(),RAIL=[],POST=[],TRUNK=[],CROWN=[],LAMP=[],BULB=[],STEP=[],BENCH=[];let NW=0,NB=0;
+  const LCH=[],BR=B(),ST=B(),WALL=B(),RAIL=[],POST=[],TRUNK=[],CROWN=[],LAMP=[],BULB=[],STEP=[],BENCH=[];let NW=0,NB=0;
   const tri=(G,a,b,c)=>{for(const v of [a,b,c]){G.p.push(v[0],v[1],v[2]);G.n.push(0,1,0);G.u.push(v[0]/4,v[2]/4)}};
   const vquad=(G,a,b,y0,y1)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]),nx=(b[1]-a[1])/(L||1),nz=-(b[0]-a[0])/(L||1),u0=(a[0]+a[1])/3,u1=u0+L/3;   // 세로 면(옹벽)
     for(const [p,y,u] of [[a,y0,u0],[b,y0,u1],[b,y1,u1],[a,y0,u0],[b,y1,u1],[a,y1,u0]]){G.p.push(p[0],y,p[1]);G.n.push(nx,0,nz);G.u.push(u,y/3)}};
@@ -666,10 +668,11 @@ const lake=X=>{const THREE=X.THREE,MAP=window.CITY_MAP||{},WS=MAP.water||[];if(!
     if(DROP)vquad(WALL,[a.x,a.z],[b.x,b.z],Y0+.05,Y0-WDROP-.3);                                       // 물가 돌 턱(산책로에서 물까지)
     const [rx,,rz]=o(a,.35,0),[sx,,sz]=o(b,.35,0);const gap=SH.stairs.some(t=>t.deck&&Math.min(Math.hypot(rx-t.deck.x,rz-t.deck.z),Math.hypot(sx-t.deck.x,sz-t.deck.z))<t.deck.R+.3)||SH.stages.some(s=>Math.min(Math.hypot(rx-s.x,rz-s.z),Math.hypot(sx-s.x,sz-s.z))<s.R+.3);if(!gap)rail(rx,rz,sx,sz,Y0);   // 물가 난간(광장 데크로 드나드는 곳은 비움)
     if(i%2===0&&!gap)put(postG,POST,rx,Y0+.5,rz);
-    if(i%7===0&&a.w>=5&&!used.has(i)&&!under){const [tx,,tz]=o(a,Math.min(a.w-1.5,4.2),0);put(trunkG,TRUNK,tx,Y0+1.3,tz);put(crownG,CROWN,tx,Y0+3.6,tz,i);CX.solids.push([+tx.toFixed(2),+tz.toFixed(2),.3])}
+    if(i%10===0&&a.w>=4&&!used.has(i)&&!under){const [tx,,tz]=o(a,a.w-1.6,0);   // 벚나무: 벽 쪽에 20m마다 듬성듬성(2026-12-09 사용자: 호수 쪽 아니고 벽 쪽, 벤치와 함께)
+    LCH.push([tx,tz,i]);CX.solids.push([+tx.toFixed(2),+tz.toFixed(2),.3])}
     if(i%15===3&&a.w>=3&&!used.has(i)&&!under){const [lx,,lz]=o(a,a.w-.6,0);put(poleG,LAMP,lx,Y0+2.1,lz);put(bulbG,BULB,lx,Y0+4.3,lz);CX.solids.push([+lx.toFixed(2),+lz.toFixed(2),.15])}
-    // 벤치(2026-12-07 사용자 선택: 40m마다, 굴다리 밑은 빼고): 물을 보고 앉는다. 등받이는 땅 쪽
-    if(i%20===10&&a.w>=3.5&&!used.has(i)&&!under&&i%7!==0){const [bx,,bz]=o(a,1.7,0),ry=Math.atan2(-a.nx,-a.nz);
+    // 벤치(2026-12-07 사용자 선택, 굴다리 밑은 빼고. 2026-12-09: 벽 앞 벚나무 사이 20m마다): 물을 보고 앉는다. 등받이는 땅 쪽
+    if(i%10===5&&a.w>=4&&!used.has(i)&&!under){const [bx,,bz]=o(a,a.w-.9,0),ry=Math.atan2(-a.nx,-a.nz);
       put(benchSeat,BENCH,bx,Y0+.45,bz,ry);put(benchBack,BENCH,bx+a.nx*.22,Y0+.72,bz+a.nz*.22,ry);for(const sx of [-.65,.65])put(benchLeg,BENCH,bx+a.tx*sx,Y0+.22,bz+a.tz*sx,ry);NB++;LBENCH.push([bx,bz,ry]);CX.solids.push([+bx.toFixed(2),+bz.toFixed(2),.6])}}
   if(DROP)for(const E of r.loops){const NE=E.length;   // 옹벽: 구덩이 고리를 따라 위쪽 땅(0)에서 물 아래까지. 위에는 떨어짐 방지 난간(계단 참 자리는 비움)
     for(let k=0;k<NE;k++){const a=E[k],b=E[(k+1)%NE];vquad(WALL,a,b,.02,Y0-WDROP-.3);
@@ -800,10 +803,10 @@ const lake=X=>{const THREE=X.THREE,MAP=window.CITY_MAP||{},WS=MAP.water||[];if(!
 
   /* 호숫가 숲(2026-12-09 사용자 선택, 시안 docs/mockups/jamsil_lakeforest.html ④): 옹벽 위 ~ 차도 옆 보도(차도에서 4m) 사이 빈 땅에 풀·흙 바닥 + 나무를 빽빽이.
      활엽수·소나무·벚나무 섞음(InstancedMesh 4개), 줄기는 걸을 때 부딪힘(CX.solids). 계단 광장 뒤 돌바닥·스탠드 입구·다리 끝·건물·이미 있는 기둥 둘레는 비운다 */
-  if(DROP){const R0=(CX.solids||[]).slice(),FS=[],FG=B(),allL=SH.LOOPS,inPit=(x,z)=>allL.some(L=>inR([x,z],L));
+  if(DROP&&!/noforest/.test(location.search)){const R0=(CX.solids||[]).slice(),FS=[],FB=[],FG=B(),allL=SH.LOOPS,inPit=(x,z)=>allL.some(L=>inR([x,z],L));
     const nearBr=(x,z,m)=>BRIDGES.some(b=>{if(x<b.bb[0]-m||x>b.bb[2]+m||z<b.bb[1]-m||z>b.bb[3]+m)return false;for(let j=0;j<b.q.length-1;j++){const [ax,az]=b.q[j],[bx,bz]=b.q[j+1],dx=bx-ax,dz=bz-az,l2=dx*dx+dz*dz||1;let f=((x-ax)*dx+(z-az)*dz)/l2;f=f<0?0:f>1?1:f;if(Math.hypot(ax+dx*f-x,az+dz*f-z)<m)return true}return false});
     const nearSt=(x,z,m)=>SH.stairs.some(t=>t.plaza?t.seg.some(q=>Math.hypot(q.x-x,q.z-z)<PD+PU+m):Math.hypot(t.x+t.nx*SD-x,t.z+t.nz*SD-z)<t.W/2+m)||SH.stages.some(s=>Math.hypot(s.x-x,s.z-z)<s.R+m);
-    const ok=(x,z,m)=>X.roadD(x,z)<-4-m&&!X.inBuilding(x,z,.6+m)&&!wet([x,z])&&!inPit(x,z)&&!SH.inDeck(x,z,3)&&!nearBr(x,z,3+m)&&!nearSt(x,z,1+m)&&!R0.some(o=>Math.abs(o[0]-x)<o[2]+1.5+m&&Math.abs(o[1]-z)<o[2]+1.5+m);
+    const ok=(x,z,m)=>X.roadD(x,z)<-1.7-m&&!X.inBuilding(x,z,.6+m)&&!wet([x,z])&&!inPit(x,z)&&!SH.inDeck(x,z,3)&&!nearBr(x,z,3+m)&&!nearSt(x,z,1+m)&&!R0.some(o=>Math.abs(o[0]-x)<o[2]+1.5+m&&Math.abs(o[1]-z)<o[2]+1.5+m);
     let seed=9;const rn=()=>(seed=(seed*16807)%2147483647)/2147483647;
     for(const r of SH.rings){const P=r.pts,NS=r.NS,D1=new Array(NS).fill(0),D0=new Array(NS).fill(0);
       for(let i=0;i<NS;i++){const q=P[i];if(q.seam)continue;const d0=q.we+.3;let d1=d0;for(let d=d0+.5;d<=q.we+30;d+=.5){const x=q.x+q.nx*d,z=q.z+q.nz*d;if(!ok(x,z,0))break;d1=d}D0[i]=d0;D1[i]=d1}
@@ -811,18 +814,50 @@ const lake=X=>{const THREE=X.THREE,MAP=window.CITY_MAP||{},WS=MAP.water||[];if(!
         const o=(q,d)=>[q.x+q.nx*d,.1,q.z+q.nz*d];tri(FG,o(a,D0[i]),o(b,D0[j]),o(b,D1[j]));tri(FG,o(a,D0[i]),o(b,D1[j]),o(a,D1[i]))}
       for(let i=0;i<NS;i+=2){const q=P[i];if(D1[i]-D0[i]<2)continue;
         for(let d=D0[i]+1.2+rn()*1.5;d<=D1[i]-.8;d+=3.2+rn()*1.6){const s=(rn()-.5)*3,x=q.x+q.nx*d+q.tx*s,z=q.z+q.nz*d+q.tz*s;if(!ok(x,z,0)||FS.some(f=>Math.abs(f[0]-x)<2.2&&Math.abs(f[1]-z)<2.2))continue;
-          const k=rn(),sc=.8+rn()*.6;FS.push([x,z,k<.6?0:k<.85?1:2,sc,rn()*6.3])}}}
-    if(FS.length){const tG=new THREE.CylinderGeometry(.16,.24,1,6),bG=new THREE.IcosahedronGeometry(2.6,0),pG=new THREE.ConeGeometry(1.9,5.5,7),cG=new THREE.IcosahedronGeometry(2.3,0);
-      const IM=(g,m,n)=>{const o=new THREE.InstancedMesh(g,m,n);o.frustumCulled=false;o.count=0;return o},o=new THREE.Object3D();
-      const T=IM(tG,L(0x5a3b2e,0x0c0806),FS.length),C=[IM(bG,L(0x3f7d3a,0x081208,{flatShading:true}),FS.length),IM(pG,L(0x2c5a34,0x061008,{flatShading:true}),FS.length),IM(cG,L(0xf4b6c8,0x3a2030,{flatShading:true}),FS.length)];
-      const add=(m,x,y,z,sx,sy,ry)=>{o.position.set(x,y,z);o.rotation.set(0,ry,0);o.scale.set(sx,sy,sx);o.updateMatrix();m.setMatrixAt(m.count++,o.matrix)};
-      for(const [x,z,k,sc,ry] of FS){const th=k===1?3.2*sc:2.6*sc;add(T,x,th/2,z,sc,th,ry);
-        if(k===0)add(C[0],x,th+1.6*sc,z,sc*(1+((ry*7)%1)*.25),sc*1.1,ry);else if(k===1)add(C[1],x,th+2.4*sc,z,sc,sc,ry);else add(C[2],x,th+1.4*sc,z,sc,sc*.9,ry);
+          const k=rn(),sc=.75+rn()*.65;FS.push([x,z,k<.22?1:k<.3?2:0,sc,rn()*6.3,rn()])}}
+      // 꽃떨기·꽃밭: 숲 바닥 빈 곳(나무 사이)에 1.2m마다 시도
+      for(let i=1;i<NS;i+=2){const q=P[i];if(D1[i]-D0[i]<1.5)continue;for(let d=D0[i]+.6+rn();d<=D1[i]-.4;d+=1.6+rn()*1.4){const s=(rn()-.5)*2,x=q.x+q.nx*d+q.tx*s,z=q.z+q.nz*d+q.tz*s;
+        if(rn()<.35||!ok(x,z,0)||FS.some(f=>Math.abs(f[0]-x)<1.1&&Math.abs(f[1]-z)<1.1))continue;FB.push([x,z,.7+rn()*.7,rn()*6.3,rn(),rn()])}}
+      // 숲 가장자리(보도 쪽) 꽃떨기 줄(2026-12-09 사용자 선택 3): 물가 점마다 숲 끝에서 0.7m 안쪽, 좀 더 크게
+      for(let i=0;i<NS;i++){const q=P[i];if(D1[i]-D0[i]<2.5)continue;const d=D1[i]-.7,s=(rn()-.5)*.6,x=q.x+q.nx*d+q.tx*s,z=q.z+q.nz*d+q.tz*s;if(!ok(x,z,0)||FS.some(f=>Math.abs(f[0]-x)<.9&&Math.abs(f[1]-z)<.9))continue;FB.push([x,z,1.05+rn()*.35,rn()*6.3,rn(),1])}}
+    /* 나무 모양(2026-12-09 사용자 선택, 시안 docs/mockups/jamsil_treeshape.html ② "잎 그림 판"): 잎·가지를 캔버스에 그린 그림(5×5칸 1024px 한 장)을
+       엇갈린 판 2장(X자)에 붙인다. 판의 법선은 위로 둬서 어느 방향에서 봐도 밝기가 같다. 색: 봄(초록·연두·벚꽃·목련·자목련), 꽃떨기 진달래·철쭉·개나리 등 */
+    const PAL=[['#24502a',20],['#2c5530',20],['#2f5f2e',18],['#33602f',17],['#4a7a36',8],['#6a9a3c',7],['#8cb84a',5],['#f9d0dc',3],['#f6f2ea',2]];   // 2026-12-09 사용자: 짙은 녹색 75%, 나머지는 중간·연한 초록과 꽃나무 조금
+    const PSUM=PAL.reduce((t,p)=>t+p[1],0),pick=u=>{u*=PSUM;for(let i=0;i<PAL.length;i++){if((u-=PAL[i][1])<0)return i}return 0};
+    const FLW=['#e84a8a','#ff6fa8','#ffd54a','#f7f2e8','#9b6ad6','#d94fb0'];
+    if(FS.length){const N=5,CS=1024/N,cv=document.createElement('canvas');cv.width=cv.height=1024;const g=cv.getContext('2d');let sd=11;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
+      const sh=(h,k)=>{const n=parseInt(h.slice(1),16);return `rgb(${Math.min(255,(n>>16)*k)|0},${Math.min(255,(n>>8&255)*k)|0},${Math.min(255,(n&255)*k)|0})`};
+      const cell=i=>[(i%N)*CS,Math.floor(i/N)*CS];
+      const leaves=(cx,cy,rx,ry,c,n,lw,soft)=>{for(let i=0;i<n;i++){const a=r()*6.283,d=Math.pow(r(),.55),px=cx+Math.cos(a)*d*rx*(1+.12*Math.sin(a*5+cx)),py=cy+Math.sin(a)*d*ry;
+          const lit=soft?(py<cy?1.04:.94)*(.9+r()*.18):(py<cy?1.0:.76)*(px<cx?1.04:.94)*(.8+r()*.32);   /* soft: 꽃나무는 그늘을 옅게(진하면 자줏빛) */g.fillStyle=sh(c,lit);g.beginPath();g.ellipse(px,py,lw,lw*.62,r()*3.14,0,6.283);g.fill()}};
+      const trunk=(x0,y0,h,w)=>{g.fillStyle='#5e4030';g.beginPath();g.moveTo(x0-w,y0);g.lineTo(x0-w*.5,y0-h);g.lineTo(x0+w*.5,y0-h);g.lineTo(x0+w,y0);g.fill()};
+      const twigs=(x0,y0,h)=>{g.strokeStyle='#5e4030';g.lineCap='round';for(const [dx,dy,w] of [[-.28,-.2,5],[.26,-.25,5],[-.08,-.34,4],[.36,-.05,3.5],[-.4,.02,3]]){g.lineWidth=w;g.beginPath();g.moveTo(x0,y0);g.quadraticCurveTo(x0+dx*CS*.3,y0-h*.3,x0+dx*CS,y0-h*.55+dy*CS*.4);g.stroke()}};
+      // 칸 0~9: 둥근 잎 나무(PAL 색), 10·11: 소나무, 12·13: 포플러(초록·연두), 14~19: 꽃떨기(FLW 색)
+      PAL.forEach(([c],i)=>{const [x,y]=cell(i),bx=x+CS/2,by=y+CS-2;trunk(bx,by,CS*.5,CS*.035);twigs(bx,by-CS*.38,CS*.4);
+        const so=i>=7;leaves(bx,y+CS*.36,CS*.4,CS*.3,c,900,CS*.028,so);leaves(bx-CS*.12,y+CS*.3,CS*.2,CS*.15,c,200,CS*.026,so)});
+      for(const i of [10,11]){const [x,y]=cell(i),bx=x+CS/2,by=y+CS-2,c=i===10?'#24502a':'#2c5a30';trunk(bx,by,CS*.3,CS*.03);
+        for(let k=0;k<6;k++){const yy=by-CS*.14-k*CS*.13,ww=CS*(.42-k*.065);for(let j=0;j<160;j++){const t=r(),px=bx+(r()-.5)*2*ww*(1-t*.85),py=yy-t*CS*.17;g.fillStyle=sh(c,(px<bx?1.1:.85)*(.75+r()*.45));g.beginPath();g.ellipse(px,py,CS*.03,CS*.012,(px-bx)*.01,0,6.283);g.fill()}}}
+      for(const i of [12,13]){const [x,y]=cell(i),bx=x+CS/2,by=y+CS-2,c=i===12?'#2f5f2e':'#4a7a36';trunk(bx,by,CS*.35,CS*.025);leaves(bx,y+CS*.45,CS*.2,CS*.42,c,700,CS*.025)}
+      {const [x,y]=cell(20),bx=x+CS/2,by=y+CS*.95;leaves(bx,by-CS*.25,CS*.44,CS*.24,'#2f5a2c',800,CS*.03)}   // 칸 20: 꽃 없는 초록 떨기
+      FLW.forEach((c,j)=>{const [x,y]=cell(14+j),bx=x+CS/2,by=y+CS*.95;leaves(bx,by-CS*.25,CS*.44,CS*.24,'#3c6e30',700,CS*.03);
+        for(let i=0;i<160;i++){const a=r()*6.283,d=Math.pow(r(),.6),px=bx+Math.cos(a)*d*CS*.4,py=by-CS*.27+Math.sin(a)*d*CS*.2-(1-d)*CS*.04;g.fillStyle=sh(c,.85+r()*.3);g.beginPath();g.arc(px,py,CS*.022,0,6.283);g.fill()}});
+      const tex=new THREE.CanvasTexture(cv);tex.anisotropy=4;
+      // 120m 구역마다 판을 한 덩어리로 합친다 → 구역당 그리기 1번. 먼 구역은 CX.tick에서 숨긴다
+      const CH=120,GB=new Map();
+      const add=(ci,x,z,w,h,ry,y0)=>{const k=Math.floor(x/CH)+','+Math.floor(z/CH);let e=GB.get(k);if(!e)GB.set(k,e={p:[],n:[],u:[]});const [cx,cy]=cell(ci),u0=(cx+1)/1024,u1=(cx+CS-1)/1024,v1=1-(cy+1)/1024,v0=1-(cy+CS-1)/1024;
+        for(const a of [ry,ry+1.5708]){const dx=Math.cos(a)*w/2,dz=Math.sin(a)*w/2,P=[[x-dx,y0,z-dz,u0,v0],[x+dx,y0,z+dz,u1,v0],[x+dx,y0+h,z+dz,u1,v1],[x-dx,y0+h,z-dz,u0,v1]];
+          for(const j of [0,1,2,0,2,3]){const q=P[j];e.p.push(q[0],q[1],q[2]);e.n.push(0,1,0);e.u.push(q[3],q[4])}}};
+      for(const [x,z,k,sc,ry,u] of FS){if(k===0)add(pick(u),x,z,8.4*sc,8.4*sc,ry,0);else if(k===1)add(u<.5?10:11,x,z,6.4*sc,8.6*sc,ry,0);else add(u<.6?12:13,x,z,5*sc,9.5*sc,ry,0);
         CX.solids.push([+x.toFixed(2),+z.toFixed(2),.35])}
-      for(const m of [T,...C]){m.instanceMatrix.needsUpdate=true;X.scene.add(m)}}
+      for(const [x,z,i] of LCH)add(7,x,z,6.6,6.6,i*.7,Y0);   // 산책로 벚나무(벽 쪽)도 같은 그림 판
+      for(const [x,z,sc,ry,u,v] of FB)add(v===1?14+Math.floor(u*FLW.length):20,x,z,2.2*sc,2.2*sc,ry,-.05);   // 꽃은 길가 줄만, 숲 안쪽은 초록 떨기
+      const MAT=new THREE.MeshLambertMaterial({map:tex,color:0xd6d6d6,alphaTest:.45,side:THREE.DoubleSide,emissive:0x0c0c0c});FOREST=[];
+      for(const e of GB.values()){const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(e.p,3));G.setAttribute('normal',new THREE.Float32BufferAttribute(e.n,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(e.u,2));G.computeBoundingSphere();
+        const m=new THREE.Mesh(G,MAT);X.scene.add(m);FOREST.push({m,x:G.boundingSphere.center.x,z:G.boundingSphere.center.z,r:G.boundingSphere.radius})}
+      window.__forestTex=cv}
     if(FG.p.length)X.scene.add(new THREE.Mesh(mk(FG),L(0x5e7238,0x080c05,{polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,side:THREE.DoubleSide})));
-    window.__forest={trees:FS.length,kinds:[0,1,2].map(k=>FS.filter(f=>f[2]===k).length),floor:FG.p.length/9}}
-  window.__lake={samples:window.__lakeN,walk:NW,benches:NB,trees:TRUNK.length,lamps:LAMP.length,steps:DROP?SH.stairs.length:STEP.length/4,bridge:BRAIL.length,drop:DROP,plazas:SH.stairs.filter(t=>t.plaza).map(t=>[+t.x.toFixed(1),+t.z.toFixed(1),t.W,t.deck.R,+t.deck.x.toFixed(1),+t.deck.z.toFixed(1)]),stairs:SH.stairs.filter(t=>!t.plaza).map(t=>[+t.x.toFixed(1),+t.z.toFixed(1),t.W,+(t.a1-t.a0).toFixed(1),+t.nx.toFixed(2),+t.nz.toFixed(2)])}};
+    window.__forest={trees:FS.length,kinds:[0,1,2].map(k=>FS.filter(f=>f[2]===k).length),flowers:FB.length,floor:FG.p.length/9}}
+  window.__lake={samples:window.__lakeN,walk:NW,benches:NB,trees:LCH.length,lamps:LAMP.length,steps:DROP?SH.stairs.length:STEP.length/4,bridge:BRAIL.length,drop:DROP,plazas:SH.stairs.filter(t=>t.plaza).map(t=>[+t.x.toFixed(1),+t.z.toFixed(1),t.W,t.deck.R,+t.deck.x.toFixed(1),+t.deck.z.toFixed(1)]),stairs:SH.stairs.filter(t=>!t.plaza).map(t=>[+t.x.toFixed(1),+t.z.toFixed(1),t.W,+(t.a1-t.a0).toFixed(1),+t.nx.toFixed(2),+t.nz.toFixed(2)])}};
 // 캐슬아일랜드: 섬 가운데 크림색 성(빨간 뾰족 지붕) + 섬 동쪽 끝 대관람차. 모양은 지어낸 것
 const castle=(X,isl,inR)=>{const THREE=X.THREE,cx=isl.reduce((a,q)=>a+q[0],0)/isl.length,cz=isl.reduce((a,q)=>a+q[1],0)/isl.length,G=new THREE.Group();
   const wall=new THREE.MeshLambertMaterial({color:0xf1ebe0,emissive:0x2a2620}),roof=new THREE.MeshLambertMaterial({color:0xc8443a,emissive:0x2a0a08}),win=new THREE.MeshLambertMaterial({color:0x4a5a7a,emissive:0x101828});
