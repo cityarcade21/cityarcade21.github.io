@@ -435,6 +435,20 @@ function shops4(X){const THREE=X.THREE,KF='"Arial","Helvetica",sans-serif',KR='"
     const sign=col=>B(tex(512,64,(x,w,h)=>{x.fillStyle='#3a2620';x.fillRect(0,0,w,h);if(col!=='#fff'){x.shadowColor='#ff4f8a';x.shadowBlur=14}txt(x,w,h,'banapresso','bold 44px '+KF,col)}));
     R.day.push(pl(W,1.1,sign('#fff'),0,4.8,.1));const nt=pl(W,1.1,sign('#ffa6c4'),0,4.8,.11);nt.visible=false;R.night.push(nt);
     pl(W-.6,3.2,B(tex(256,100,(x,w,h)=>{x.fillStyle='#f4a294';x.fillRect(0,0,w,h);x.fillStyle='#c98a6a';x.fillRect(0,76,w,6);for(let i=0;i<9;i++){x.fillStyle='#fff';x.fillRect(14+i*26,52,14,5);x.fillStyle='#ff8fb0';x.fillRect(14+i*26,57,14,19)}x.fillStyle='#2b1d18';for(const xx of [64,128,192])x.fillRect(xx,0,3,h)})),0,1.75,.08);done.banapresso=E}
+  // 맥도날드 서초뱅뱅점(강남대로 305 현대렉시온 1층, 2026-12-09 사용자 승인 시안 seoul_mcd 2번, 사용자가 보낸 실제 사진 docs/mockups/seoul_mcd_ref.jpg)
+  // 짙은 회색 줄무늬 띠(McCafé·노란 M·흰 McDonald's) / 나무 판 벽 / 검은 띠(McCafé·M) 아래 유리 앞면, 창 안 메뉴 사진 5장, 유리 문
+  E=roadEdge(278,873,'Gangnam-daero');
+  if(E){const {pl}=mk(E,0),MW=Math.min(14,E.len-1);
+    pl(MW+2,1.6,B(tex(512,64,(x,w,h)=>{x.fillStyle='#4a4b4e';x.fillRect(0,0,w,h);x.fillStyle='#5c5d60';for(let i=0;i<8;i++)x.fillRect(0,4+i*8,w,2);
+      x.textBaseline='middle';x.textAlign='left';x.font='italic bold 18px Georgia,serif';x.fillStyle='#fff';x.fillText('McCafé',120,34);
+      x.font='900 40px Arial,sans-serif';x.fillStyle='#ffbc0d';x.fillText('M',196,34);x.font='900 30px "Arial Black",Arial,sans-serif';x.fillStyle='#fff';x.fillText("McDonald's",240,35)})),0,6.1,.12);
+    pl(MW,5.3,B(tex(256,128,(x,w,h)=>{x.fillStyle='#9c5a32';x.fillRect(0,0,w,h);for(let i=0;i<32;i++){x.fillStyle=i%3?'#8a4c2c':'#a86438';x.fillRect(0,i*4,w,1.5)}})),0,2.65,.04);
+    const GW=MW-2.4;
+    pl(GW,.6,B(tex(256,24,(x,w,h)=>{x.fillStyle='#1d1d1f';x.fillRect(0,0,w,h);x.textBaseline='middle';x.font='italic bold 12px Georgia,serif';x.fillStyle='#fff';x.fillText('McCafé',96,13);x.font='900 20px Arial,sans-serif';x.fillStyle='#ffbc0d';x.fillText('M',150,13)})),0,3.3,.08);
+    pl(GW,3,B(tex(320,120,(x,w,h)=>{x.fillStyle='#c9dde0';x.fillRect(0,0,w,h);x.fillStyle='#b8cdd0';x.fillRect(0,80,w,40);
+      for(let i=0;i<5;i++){x.fillStyle='#fff';x.fillRect(40+i*22,10,18,22);x.fillStyle=['#d98a3a','#c0392b','#e8b04a','#d98a3a','#8a5a2a'][i];x.fillRect(42+i*22,13,14,13)}
+      x.fillStyle='#a8c2c6';x.fillRect(176,28,40,92);x.fillStyle='#777';x.fillRect(195,28,2,92);for(let i=0;i<=8;i++)x.fillRect(i*40,0,3,h)})),0,1.5,.08);
+    done.mcdonalds=E}
   window.__shops4=done;return R}
 function shops3(X){const THREE=X.THREE,KF='"Arial","Helvetica",sans-serif',done={};
   const tex=(w,h,draw)=>{const [c,x]=X.cnv(w,h);draw(x,w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=X.aniso;return t};
