@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=390">
+<title>원 타임스스퀘어 시안</title>
+<style>
+body{margin:0;width:390px;min-height:844px;background:#1b1d26;font-family:-apple-system,"Noto Sans KR",sans-serif;color:#fff}
+h1{font-size:16px;margin:0;padding:10px 12px 2px}
+.s{font-size:11px;color:#c9cde0;padding:0 12px 6px;line-height:1.35}
+.c{background:#2a2d3a;border-radius:10px;overflow:hidden;margin:0 10px 7px}
+.c b{display:block;font-size:13px;padding:6px 10px 0}
+.c i{display:block;font-style:normal;font-size:11px;color:#c9cde0;padding:1px 10px 5px;line-height:1.3}
+svg{display:block;height:150px;width:auto;margin:0 auto 4px}
+.n svg{height:84px}
+</style></head><body><h1>원 타임스스퀘어 넓히기 (밤, 광장에서 남쪽을 봄)</h1>
+<div class="s">지금: 광장 끝 4m짜리 작은 건물(9×14m)에 탑을 세워 가는 기둥처럼 보임. 바로 남쪽의 103m 건물(19×43m)이 실제 원 타임스스퀘어 자리 → 그 건물을 탑으로 씀</div>
+<div id="root"></div>
+<script>
+const W=370,H=200;const R=(x,y,w,h,f,e='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${e}/>`;
+const P=(p,f,e='')=>`<polygon points="${p.map(q=>q.join(',')).join(' ')}" fill="${f}" ${e}/>`;
+const T=(x,y,s,t,f,fam='Anton,Impact,sans-serif',e='')=>`<text x="${x}" y="${y}" font-size="${s}" fill="${f}" font-family="${fam}" text-anchor="middle" ${e}>${t}</text>`;
+const C=[['#ff2f6d','#ffd23f'],['#2a3cff','#00d1ff'],['#b04dff','#ff4fd8'],['#00e08a','#00a0c8'],['#ff4040','#ff9a1f'],['#0a0618','#0a0618']];
+let gi=0;const gr=c=>{const id='g'+gi++;return [id,`<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient></defs>`]};
+const WD=['BROADWAY','LIVE','NYC','Dance','SHOW','NEWS','HITS','Jazz'];
+// 화면 칸을 세로로 쌓기. x,w: 칸 폭, y0~y1. 뉴스 띠 ty
+function stack(x,w,y0,y1,ty,k0){let s='',y=y0,k=k0;while(y<y1-3){let h=Math.min([16,22,13,19][k%4],y1-y);if(y<ty&&y+h>ty-4)h=ty-4-y;if(h<4){y=ty+5;continue}
+  const [id,d]=gr(C[k%C.length]);s+=d+R(x+1,y+.5,w-2,h-1,`url(#${id})`);if(h>11&&w>14){const f=[ 'Anton,Impact','"Playfair Display",Georgia','Pacifico,cursive','"Bebas Neue",Impact'][k%4];s+=T(x+w/2,y+h*.68,Math.min(h*.55,w*.22),WD[k%8],k%C.length===5?'#ff4fd8':'#fff',f,k%4==1?'font-style="italic" font-weight="900"':'')}
+  y+=h;if(Math.abs(y-(ty-4))<.1)y=ty+5;k++}
+ s+=R(x,ty-3,w,6,'#05060c')+T(x+w/2,ty+2,5,'▸ BREAKING ▸ LIVE ▸ NYC 24H','#ffd23f','Oswald,Arial','font-weight="700"');return s}
+function side(xa,xb,ya,yb,ya2,yb2){return P([[xa,ya],[xb,yb],[xb,yb2],[xa,ya2]],'#120f20')}
+function bg(){let s=`<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0d24"/><stop offset="1" stop-color="#2a2150"/></linearGradient><radialGradient id="ball"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".35" stop-color="#bfe6ff" stop-opacity=".55"/><stop offset="1" stop-color="#bfe6ff" stop-opacity="0"/></radialGradient></defs>`+R(0,0,W,H,'url(#sk)');
+ // 양옆 건물(전광판 벽)
+ s+=P([[0,-5],[110,40],[110,170],[0,196]],'#141224')+P([[370,-5],[260,40],[260,170],[370,196]],'#141224');
+ for(let i=0;i<4;i++){const [a,d]=gr(C[i]);const u0=i*.24,u1=u0+.2;const L=(u,v)=>[u*110,-5+45*u+v*(201-19*u-(-5+45*u))];s+=d+P([L(u0,.08),L(u1,.08),L(u1,.78),L(u0,.78)],`url(#${a})`,'opacity=".9"');const [b,e]=gr(C[(i+2)%6]);const Rr=(u,v)=>[370-u*110,-5+45*u+v*(201-19*u-(-5+45*u))];s+=e+P([Rr(u0,.08),Rr(u1,.08),Rr(u1,.78),Rr(u0,.78)],`url(#${b})`,'opacity=".9"')}
+ return s}
+function floor(){return P([[0,196],[110,170],[260,170],[370,196],[370,H],[0,H]],'#1c1a2c')+P([[100,H],[160,170],[210,170],[270,H]],'#4a2a50')+`<ellipse cx="185" cy="186" rx="120" ry="14" fill="#ff4fb0" opacity=".25"/>`}
+function ball(x,y,big){return `<circle cx="${x}" cy="${y}" r="${big?34:20}" fill="url(#ball)"/>`+R(x-.8,y,1.6,14,'#777')+`<circle cx="${x}" cy="${y}" r="4.5" fill="#e8f6ff"/>`}
+// 지금(가는 기둥)
+function now(){gi=0;let s=bg();const x=172,w=26;s+=R(x,30,w,140,'#1c1a28')+stack(x,w,34,166,92,0)+ball(x+w/2,16);return `<svg viewBox="0 0 ${W} ${H}">${s+floor()}</svg>`}
+// 1안: 넓은 탑(정면 19m + 옆면 일부)
+function o1(mode){gi=0;let s=bg();const x=148,w=62,top=mode===3?40:26,y1=170,ty=95;
+ s+=side(x+w,x+w+16,top+4,top+10,y1,y1-4)+stack(x+w+1,15,top+12,y1-5,ty+2,5);   // 옆면(남쪽으로 멀어짐)
+ s+=R(x,top,w,y1-top,'#1c1a28')+stack(x,w,top+3,y1,ty,0);
+ if(mode===3){s+=R(x+8,top-16,w-16,16,'#1c1a28')+R(x+8,top-16,w-16,3,'#9fd8ff')+R(x,top-1,w,2.5,'#9fd8ff');s+=stack(x+8,w-16,top-13,top-1,-99,3)}
+ const by=mode===3?top-30:top-14;
+ if(mode===2){s+=R(x-26,y1-26,w+52,26,'#1c1a28');const [id,d]=gr(C[2]);s+=d+R(x-24,y1-24,w+48,18,`url(#${id})`)+T(x+w/2,y1-10,12,'Tonight only','#fff','"Playfair Display",Georgia','font-style="italic" font-weight="900"')+R(x-26,y1-6,w+52,6,'#05060c')+T(x+w/2,y1-1.5,5,'▸ LIVE NOW ▸ BROADWAY ▸ JAZZ NIGHT ▸','#ffd23f','Oswald,Arial','font-weight="700"')}
+ s+=ball(x+w/2,by,1);return `<svg viewBox="0 0 ${W} ${H}">${s+floor()}</svg>`}
+const L=[['1안 실제 건물로 옮기기','남쪽 103m 건물(19×43m)을 원 타임스스퀘어로: 네 면 모두 화면 + 뉴스 띠 + 꼭대기 볼. 앞의 작은 4m 건물은 그대로 가게',o1(1)],
+ ['2안 1안 + 앞 화면 받침','1안 + 앞의 작은 건물을 높이 약 12m 화면 받침으로(넓은 가로 화면 + 흐르는 띠). 실제처럼 아래가 더 화려함',o1(2)],
+ ['3안 1안 + 계단식 꼭대기','1안 + 꼭대기 한 단을 좁게 올리고 테두리에 하늘색 빛, 볼을 더 높이',o1(3)]];
+document.getElementById('root').innerHTML=`<div class="c n"><b>지금 (참고)</b>${now()}</div>`+L.map(([b,i,s])=>`<div class="c"><b>${b}</b><i>${i}</i>${s}</div>`).join('');
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Oswald:wght@700&family=Pacifico&family=Playfair+Display:ital,wght@1,900&display=block" rel="stylesheet">
+</body></html>

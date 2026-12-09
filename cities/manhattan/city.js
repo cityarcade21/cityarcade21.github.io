@@ -24,7 +24,7 @@ window.CITY={
   // 명소(미니맵 이름표, 간판, 특별한 모양). x·z는 게임 좌표(m). 값의 뜻은 index.html의 LANDMARKS 설명
   landmarks:[
     {n:'TIMES SQ',plaza:1,big:1},
-    {n:'ONE TIMES SQ',x:-139,z:628,ball:1},
+    {n:'ONE TIMES SQ',x:-131,z:652,ball:1},
     {n:'CARNEGIE HALL',x:-121,z:-477,sign:'CARNEGIE HALL',st:'carnegie',carnegie:1,h:48,noShop:1},
     {n:'RADIO CITY',x:148,z:20,radio:1,noShop:1},
     {n:'ROCKEFELLER CTR',x:222,z:88,sign:'30 ROCKEFELLER PLAZA',st:'rock'},

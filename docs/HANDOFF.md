@@ -56,6 +56,13 @@
 - 도시 목록: index.html `<!--CITY-LOAD-->` 안 `ALL` 한 곳
 - `lib/`: three.js r128, GLTFLoader / `sfx/`: 소리(Kay 목소리 `sfx/kay/`) / `img/cities/`: 도시 카드 사진 / `tools/`: 도구와 시험 스크립트 / `docs/mockups/`: 시안
 
+## 맨해튼5 진행 (2026-12-09)
+
+- 명소 5곳(53de37f)은 0.302로 실제 주소 반영 확인, 낮·밤 사진 `docs/mockups/ny_next5_live.jpg`
+- 타임스퀘어 개선: 시안 `docs/mockups/ny_tsq_*.png`(5항목×3안), 사용자가 추천 조합(밤 바닥 2·전광판 3·TKTS 3·원 타임스스퀘어 3·소품 2) 고름 → 넣음. 게임 화면 `docs/mockups/ny_tsq_ingame.jpg`. 커밋 edadf22 배포 요청함(extras.js v=67). 배포 뒤 실제 주소 확인 필요: extras.js에 'tsqFace' 있는지 curl → 찍기 `at=-73.9855,40.7580` 밤 [-150,4,480]→[-140,25,628], TKTS [-180,2.5,350]→[-188,3,321], 원 타임스스퀘어 [-125,3,545]→[-139,55,625]
+- 코드: extras.js 끝 "2026-12-09 타임스퀘어" 블록. 엔진은 상점 면마다 CX.tsqFace를 부르고, XAPI에 TSQ·PLAZAS·carRoad(광장 뺀 차도 이름). 더피 광장의 지도 상자 건물(4m)은 CX.building으로 안 그리고 계단을 세움. 광장은 지도상 도로라 roadD 대신 carRoad로 7번가·가로를 피함
+- 성능: perf.js 화면 안 삼각형 220k→227k
+
 ## 맨해튼4 → 맨해튼5 인수인계 (2026-12-09)
 
 - 브랜치 `claude/cool-meitner-e3u47p`. 명소 5곳(카네기·라디오 시티·플라자·억만장자 거리 탑 셋·허스트, 시안 `docs/mockups/ny_next5_*.png` 3안) 커밋 53de37f(main 합침, city.js v=66, extras.js v=65) 배포 요청함. **실제 주소 반영 확인 아직**: city.js에 'steinway:1'이 있는지 curl → 있으면 아래 "맨해튼4가 한 것" 좌표로 낮(15)·밤(21) 찍어 보고, 없으면 send_later 60분
