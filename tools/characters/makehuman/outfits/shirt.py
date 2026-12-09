@@ -73,6 +73,8 @@ if E('LAPEL', 0) > 0:   # 라펠이 검정 위 검정이라 묻히지 않게: �
 elif E('CEDGE', 0) > 0:   # 흰 셔츠 깃이 흰 몸판에 묻히지 않게 깃 끝선을 어둡게(2026-12-06 정장 속 드레스셔츠)
     sh_ = np.full((3, n), 0.94); sh_[2] = E('CEDGE', 0.7); sh_[0] = 0.85
     parts.append((pc, uc, fc, sh_.ravel()))
+elif E('NOCOL', 0) > 0:   # 2026-12-08 K 의상 18 야구 저지: 깃 없는 V넥(깃 띠를 넣지 않음)
+    pass
 else:
     parts.append((pc, uc, fc, np.full(len(pc), 0.94)))
 
@@ -88,7 +90,7 @@ for sd in ('l', 'r'):
     cl = np.ones((RS, CS + 1)); cl[ts > SL1 - 0.14] = 0.9
     parts.append((p, u, f, cl.ravel()))
 pos, uv, F, col, spans = combine(parts)
-nt = spans[0][1]; nc = spans[1][1]; sl = np.zeros(len(pos), bool); sl[nc:] = True
+nt = spans[0][1]; nc = spans[1][1] if E('NOCOL', 0) == 0 else nt; sl = np.zeros(len(pos), bool); sl[nc:] = True
 
 W = near_weights(B, pos, trunk)
 W[sl] = near_weights(B, pos[sl], B.isarm | (B.bonew(('clavicle',)) > 0.3), k=6)

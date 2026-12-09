@@ -14,18 +14,18 @@ const JIG={K:170,C:9,max:.0315,acc:.2,amax:6,walk:.6};
 let MP=null;
 // 카지노 K 옷(2026-12-06 사용자 선택 1·1, 시안 docs/mockups/casino_kay_outfits.jpg): 티+반바지·목폴라·칵테일 드레스·장교 군복 4모양 중 무작위, 색도 무작위.
 // ?fit=<id>면 그 옷, 'tee'면 티+반바지. 오프숄더·후드 등 다른 본편 옷은 쓰지 않는다
-const FIT_SHAPES=['tee','turtleneck','cocktail','officer','longtee','bunny'];   // bunny 바니걸(카지노 전용 casinoOnly, 하이힐 heel) 2026-12-07   // longtee 목폴라 반팔 롱드레스(옆트임 게임용) 2026-12-07 사용자 추가
+const FIT_SHAPES=['tee','turtleneck','cocktail','officer','longtee','bunny','kal'];   // kal 승무원 유니폼(하이힐, 앉기용 치마) 2026-12-08   // bunny 바니걸(카지노 전용 casinoOnly, 하이힐 heel) 2026-12-07   // longtee 목폴라 반팔 롱드레스(옆트임 게임용) 2026-12-07 사용자 추가
 function fit(dir){const want=new URLSearchParams(location.search).get('fit');
  return fetch(dir+'outfits/list.json').then(r=>r.json()).then(Ls=>{Ls=Ls.filter(o=>FIT_SHAPES.includes(o.shape));let it=want&&Ls.find(o=>o.id===want);
   if(!it){const sh=[...new Set(Ls.map(o=>o.shape))],s1=sh[Math.random()*sh.length|0],c=Ls.filter(o=>o.shape===s1);it=c[Math.random()*c.length|0]}
-  if(!it||it.shape==='tee')return null;return fetch(dir+'outfits/'+it.shape+'.json').then(r=>r.json()).then(O=>({O,tex:it.tex,id:it.id}))}).catch(()=>null)}
+  if(!it||it.shape==='tee')return null;return fetch(dir+'outfits/'+it.shape+'.json').then(r=>r.json()).then(O=>({O,tex:it.tex,id:it.id,heels:it.heels&&it.heels[Math.random()*it.heels.length|0]}))   /* heels: 하이힐 그림 목록 중 하나(승무원 2026-12-08) */}).catch(()=>null)}
 function model(){const dir='../chars/kay/';
  return MP||(MP=Promise.all([fetch(dir+'hero_game.json').then(r=>r.json()),fit(dir)]).then(([M,F])=>new Promise((res,rej)=>{const L=new T.TextureLoader();let pend=0;M.G=[];window.__kayFit=F?F.id:'tee';
   // 옷을 입으면(본 게임 kayModel과 같은 방식): 티·반바지를 빼고, 옷에 가려질 몸 삼각형(F.O.hide [시작,개수])도 빼고, 옷 메시와 'skin'(몸 그림) 메시를 더한다
   const MS=[];for(const m of M.meshes){if(F&&(m.name==='tee'||m.name==='shorts'||(F.O.noBase||[]).includes(m.name)))continue;   /* noBase: 하이힐 옷은 운동화 뺌 */let idx=m.idx;
    if(F&&m.name==='body'){const hd=new Uint8Array(idx.length/3),H=F.O.hide;for(let k=0;k<H.length;k+=2)hd.fill(1,H[k],H[k]+H[k+1]);idx=[];for(let t=0;t<hd.length;t++)if(!hd[t])idx.push(m.idx[t*3],m.idx[t*3+1],m.idx[t*3+2])}
    MS.push(Object.assign({},m,{idx,ds:!!m.alpha||['shorts','tee'].includes(m.name)}))}
-  if(F)for(const m of F.O.meshes)MS.push(Object.assign({},m,{tex:m.name==='skin'?'body.jpg':'outfits/'+F.tex,ds:!!m.double}));
+  if(F)for(const m of F.O.meshes)MS.push(Object.assign({},m,{tex:m.name==='skin'?'body.jpg':'outfits/'+(m.tex&&m.name==='heels'?(F.heels||m.tex):F.tex),ds:!!m.double}));
   for(const m of MS){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(m.pos.flat(),3));g.setAttribute('uv',new T.Float32BufferAttribute(m.uv.flat(),2));g.setIndex(m.idx);
    if(m.n)g.setAttribute('normal',new T.Float32BufferAttribute(m.n,3));else g.computeVertexNormals();
    g.setAttribute('skinIndex',new T.Uint16BufferAttribute(m.skinIndex,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(m.skinWeight,4));
@@ -91,7 +91,7 @@ function walk(K,dt,sp){
  B.neck_01.quaternion.setFromAxisAngle(_kY,-1.2*DEG).multiply(q.setFromAxisAngle(_kX,.2*DEG));
  B.head.quaternion.setFromAxisAngle(_kY,-1.8*DEG+tw*.05).multiply(q.setFromAxisAngle(_kX,2.4*DEG*(1-mv)))}
 const _h=new T.Vector3(),_p=new T.Vector3();
-function heelFeet(K){if(!K.heel)return;for(const s of ['l','r'])K.B['foot_'+s].quaternion.multiply(_kq.setFromAxisAngle(_kX,K.heel.foot*DEG))}   // 하이힐 옷: 발끝 세우기
+function heelFeet(K){if(!K.heel)return;for(const s of ['l','r']){K.B['foot_'+s].quaternion.multiply(_kq.setFromAxisAngle(_kX,K.heel.foot*DEG));if(K.heel.toe)K.B['ball_'+s].quaternion.setFromAxisAngle(_kX,-K.heel.toe*DEG)}}   // 하이힐 옷: 발끝 세우기
 function sit(K,g){const B=K.B,q=_kq,P=KSIT,sc=KC.sc;resetBones(K);
  // 엉덩이: 골반 뼈를 의자 높이에 맞춘다(엉덩이 살 두께 약 .1m). g(바깥 그룹)의 y는 카지노 코드가 -.05로 둔다
  const hipW=(g.seat!=null?g.seat:P.seat)+.1-g.position.y;/* g.seat: 의자 대신 다른 높이(VIP 소파 2026-12-07) */B.pelvis.position.y=(hipW-K.g2.position.y)/sc-B.Root.position.y;B.pelvis.position.z=K.pz;K.g2.position.z=P.fwd||0;

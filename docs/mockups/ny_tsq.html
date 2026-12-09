@@ -1,0 +1,133 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=390">
+<title>타임스퀘어 개선 시안</title>
+<style>
+body{margin:0;width:390px;min-height:844px;background:#1b1d26;font-family:-apple-system,"Noto Sans KR",sans-serif;color:#fff}
+h1{font-size:16px;margin:0;padding:10px 12px 6px;line-height:1.3}
+.c{background:#2a2d3a;border-radius:10px;overflow:hidden;margin:0 10px 7px}
+.c b{display:block;font-size:13px;padding:6px 10px 0}
+.c i{display:block;font-style:normal;font-size:11px;color:#c9cde0;padding:1px 10px 5px;line-height:1.3}
+svg{display:block;width:100%;height:auto}
+</style></head><body><div id="root"></div>
+<script>
+// 길에서 북쪽(브로드웨이·7번가가 만나는 나비넥타이)을 보는 그림. 좌우 건물 벽은 원근 사각형, 가운데 멀리 원 타임스스퀘어
+const W=370,H=212;
+const P=(pts,f,ex='')=>`<polygon points="${pts.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')}" fill="${f}" ${ex}/>`;
+const R=(x,y,w,h,f,ex='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${ex}/>`;
+const T=(x,y,s,t,f,ex='')=>`<text x="${x}" y="${y}" font-size="${s}" fill="${f}" font-family="Arial,sans-serif" font-weight="800" text-anchor="middle" ${ex}>${t}</text>`;
+const E=(cx,cy,rx,ry,f,ex='')=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${f}" ${ex}/>`;
+const lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+// 왼쪽 벽: 앞(x=0) → 뒤(x=135). 오른쪽 벽 대칭
+const LQ=[[0,-10],[135,48],[135,150],[0,196]],RQ=[[370,-10],[235,48],[235,150],[370,196]];
+const on=(Q,u,v)=>lerp(lerp(Q[0],Q[1],u),lerp(Q[3],Q[2],u),v);
+const quad=(Q,u0,u1,v0,v1)=>[on(Q,u0,v0),on(Q,u1,v0),on(Q,u1,v1),on(Q,u0,v1)];
+const COLS=[['#ff2f6d','#ffd23f'],['#00d1ff','#2a3cff'],['#ffe14a','#ff5a1f'],['#b04dff','#ff4fd8'],['#00e08a','#00a0c8'],['#ff4040','#ff9a1f']];
+let gid=0;
+function grad(c){const id='g'+(gid++);return [id,`<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient></defs>`]}
+function board(Q,u0,u1,v0,v1,k,word,n){const [id,d]=grad(COLS[k%COLS.length]);const q=quad(Q,u0,u1,v0,v1);
+ let s=d+P(q,`url(#${id})`,n?'':'opacity=".92"');
+ if(n)s+=P(q,'#fff','opacity=".08"');
+ if(word){const c=lerp(lerp(q[0],q[1],.5),lerp(q[3],q[2],.5),.62),hh=Math.abs(q[3][1]-q[0][1]);const fs=Math.min(hh*.42,Math.abs(q[1][0]-q[0][0])*.32);if(fs>4)s+=T(c[0],c[1],fs.toFixed(1),word,'#fff','opacity=".95"')}
+ return s}
+const WORDS=['BROADWAY','NYC','LIVE','NEWS','SHOW','JAZZ','TAXI','24H'];
+// 지금처럼 네모 카드 여러 장
+function cards(Q,n,dense){let s='',k=Q===RQ?3:0;const cols=dense?[[0,.28],[.33,.55],[.6,.78],[.82,.95]]:[[0,.3],[.36,.6],[.66,.86]];
+ for(const [u0,u1] of cols)for(let v=.05;v<.82;v+=.16){s+=board(Q,u0,u1,v,v+.12,k,WORDS[k%8],n);k++}return s}
+function sky(n){return `<defs><linearGradient id="sk${n}" x1="0" y1="0" x2="0" y2="1">${n?'<stop offset="0" stop-color="#0b0d24"/><stop offset="1" stop-color="#2a2150"/>':'<stop offset="0" stop-color="#5a8fdc"/><stop offset="1" stop-color="#b8d2f2"/>'}</linearGradient></defs>${R(0,0,W,H,`url(#sk${n})`)}`}
+// 가운데 멀리 원 타임스스퀘어(볼 포함). mode: 0 지금 1 아래 절반 화면 2 전체 화면 3 전체+볼 빛
+function ots(n,mode){const x=158,w=54,top=22,bot=152;let s='';
+ s+=R(x,top,w,bot-top,n?'#1a1830':'#7f86a6');
+ s+=R(x+w/2-1,top-18,2,18,n?'#666':'#999');
+ if(mode>=3)s+=`<defs><radialGradient id="bg"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".4" stop-color="#9fdcff" stop-opacity=".5"/><stop offset="1" stop-color="#9fdcff" stop-opacity="0"/></radialGradient></defs>${E(x+w/2,top-20,22,22,'url(#bg)')}`;
+ s+=`<circle cx="${x+w/2}" cy="${top-20}" r="5" fill="${n?'#dff4ff':'#cfd8e8'}"/>`;
+ if(mode===0){for(let i=0;i<3;i++)s+=board([[x,0],[x+w,0],[x+w,0],[x,0]],0,0,0,0,0,'',n),s+=R(x+4,bot-30-i*13,w-8,10,COLS[i][0]);return s}
+ const y0=mode===1?top+(bot-top)*.5:top+4;const rows=[];for(let y=y0;y<bot-2;){const h=mode===1?16:12+(rows.length%3)*5;rows.push([y,Math.min(h,bot-2-y)]);y+=h+2}
+ rows.forEach(([y,h],i)=>{const [id,d]=grad(COLS[(i+2)%6]);s+=d+R(x+2,y,w-4,h,`url(#${id})`);if(h>11)s+=T(x+w/2,y+h*.72,h*.55,WORDS[(i+3)%8],'#fff')});
+ // 흐르는 뉴스 띠
+ const ty=mode===1?y0-9:top+(bot-top)*.42;s+=R(x,ty,w,7,'#05060c')+T(x+w/2,ty+6,6,'BREAKING ▸ LIVE ▸ NYC','#ffd23f');
+ return s}
+// 바닥: 가운데 보행 광장(분홍), 양옆 차도
+function floor(n){let s=P([[0,196],[135,150],[235,150],[370,196],[370,H],[0,H]],n?'#1c1a2c':'#6c6884');
+ s+=P([[92,H],[160,150],[210,150],[278,H]],n?'#3a2440':'#d79ac8');
+ for(let i=0;i<7;i++){const t=i/7;s+=P([lerp([160,150],[92,H],t),lerp([164,150],[100,H],t),lerp([164,150],[100,H],t+.06),lerp([160,150],[92,H],t+.06)],n?'#fff':'#fff','opacity=".18"')}
+ return s}
+function walls(n){return P(LQ,n?'#141224':'#5b6488')+P(RQ,n?'#141224':'#56607f')+R(135,48,23,102,n?'#110f20':'#7a82a0')+R(212,48,23,102,n?'#110f20':'#747c9a')}
+// 가게 줄(1층)
+function shops(n){let s='';for(const Q of [LQ,RQ])for(let u=0;u<.95;u+=.19){s+=P(quad(Q,u,u+.16,.86,.97),n?'#ffcf7a':'#e9e3d0',n?'opacity=".85"':'');s+=P(quad(Q,u,u+.16,.84,.87),'#c0283a')}return s}
+function scene(n,o={}){gid=0;let s=sky(n)+walls(n)+ots(n,o.ots||0);
+ s+=o.boards?o.boards(n):cards(LQ,n)+cards(RQ,n);
+ s+=shops(n)+floor(n);
+ if(o.glow)s+=o.glow(n);
+ if(o.props)s+=o.props(n);
+ return `<svg viewBox="0 0 ${W} ${H}">${s}</svg>`}
+
+// ① 밤 바닥 밝히기
+function glow(level){return n=>{if(!n)return '';const a=[.28,.5,.75][level];let s=`<defs><radialGradient id="gp"><stop offset="0" stop-color="#ff4fb0" stop-opacity="${a}"/><stop offset="1" stop-color="#ff4fb0" stop-opacity="0"/></radialGradient><radialGradient id="gb"><stop offset="0" stop-color="#36c8ff" stop-opacity="${a}"/><stop offset="1" stop-color="#36c8ff" stop-opacity="0"/></radialGradient><radialGradient id="gw"><stop offset="0" stop-color="#fff6e0" stop-opacity="${a*.8}"/><stop offset="1" stop-color="#fff6e0" stop-opacity="0"/></radialGradient></defs>`;
+ s+=E(70,200,110,26,'url(#gp)')+E(300,200,110,26,'url(#gb)');
+ if(level>=1)s+=E(185,175,90,22,'url(#gw)');
+ if(level>=1)for(let i=0;i<5;i++){const x=110+i*38;s+=P([[x,H],[x+10,H],[185+(x-185)*.35+3,156],[185+(x-185)*.35,156]],COLS[i][0],'opacity=".22"')}   // 젖은 바닥 반사 줄
+ if(level>=2)s+=R(0,0,W,H,'#ff9fd8','opacity=".07"')+P(LQ,'#ff6fc0','opacity=".08"')+P(RQ,'#5fd0ff','opacity=".08"');
+ return s}}
+// ② 전광판
+function boardsBig(n){let s='';s+=board(LQ,0,.62,.04,.78,0,'BROADWAY',n)+board(LQ,.68,.95,.1,.78,4,'',n);s+=board(RQ,0,.62,.04,.78,1,'NYC',n)+board(RQ,.68,.95,.1,.78,3,'',n);return s}
+function boardsWrap(n){let s=boardsBig(n);
+ // 모서리를 휘감는 곡면: 벽 앞 모서리에 둥근 화면
+ for(const [x,dir,k] of [[0,1,2],[370,-1,5]]){const [id,d]=grad(COLS[k]);s+=d+`<path d="M${x},${30} q${dir*28},${10} ${dir*26},${40} v70 q${-dir*2},${-8} ${-dir*26},${-22} z" fill="url(#${id})"/>`}
+ // 흐르는 글자 띠(두 벽)
+ for(const Q of [LQ,RQ]){s+=P(quad(Q,0,1,.79,.82),'#05060c');const c=lerp(on(Q,.25,.79),on(Q,.25,.82),.8);s+=T(c[0],c[1]+1,7,'▸ LIVE NOW ▸ BROADWAY ▸','#ffd23f')}
+ return s}
+function boardsMix(n){let s='';
+ s+=board(LQ,0,.45,.02,.5,0,'BROADWAY',n)+board(LQ,0,.45,.54,.78,2,'SHOW',n);
+ for(let i=0;i<3;i++)s+=board(LQ,.5+i*.16,.62+i*.16,.04,.78,3+i,'',n);   // 세로 띠
+ s+=board(RQ,0,.38,.06,.4,1,'NYC',n)+board(RQ,0,.2,.44,.78,4,'',n)+board(RQ,.22,.38,.44,.78,5,'',n)+board(RQ,.43,.95,.04,.62,2,'LIVE',n)+board(RQ,.43,.95,.66,.78,0,'',n);
+ for(const Q of [LQ,RQ]){s+=P(quad(Q,0,1,.79,.82),'#05060c');const c=lerp(on(Q,.25,.79),on(Q,.25,.82),.8);s+=T(c[0],c[1]+1,7,'▸ LIVE NOW ▸ JAZZ ▸ 24H','#ffd23f')}
+ return s}
+// ③ TKTS 빨간 계단(광장 가운데, 원 타임스스퀘어 앞)
+function tkts(mode){return n=>{let s='';const x0=132,x1=238,yb=186,steps=mode===0?6:11,hh=mode===0?24:40;
+ s+=P([[x0+8,yb],[x1-8,yb],[x1-14,yb-hh],[x0+14,yb-hh]],'#000','opacity=".25"');
+ for(let i=0;i<steps;i++){const t=i/steps,y=yb-hh*t,inset=6*t;const c=n&&mode>0?(i%2?'#ff2d40':'#ff4d5c'):(i%2?'#c81e2c':'#e0303e');
+  s+=P([[x0+inset,y],[x1-inset,y],[x1-inset-1,y-hh/steps],[x0+inset+1,y-hh/steps]],c,n&&mode>0?'opacity=".95"':'')}
+ if(n&&mode>0)s+=`<defs><radialGradient id="rg"><stop offset="0" stop-color="#ff2d40" stop-opacity=".55"/><stop offset="1" stop-color="#ff2d40" stop-opacity="0"/></radialGradient></defs>${E(185,yb,90,20,'url(#rg)')}`;
+ // 매표소(계단 아래 앞쪽)
+ s+=R(158,yb-10,54,10,mode===2?'#1c1c24':'#2a2a33')+R(160,yb-9,50,4,mode===2?'#ffd23f':'#999');
+ if(mode===2)s+=T(185,yb-hh-4,11,'TKTS','#fff','stroke="#c81e2c" stroke-width=".6"');
+ if(mode===2)for(let i=0;i<16;i++){const t=(i%4+1)/5,x=x0+12+((i*37)%90),y=yb-hh*t-3;s+=E(x,y,1.6,3,n?'#222':'#333')+`<circle cx="${x}" cy="${y-4}" r="1.5" fill="${n?'#d9a58a':'#c98c6e'}"/>`}
+ return s}}
+// ⑤ 광장 소품
+function people(count,n){let s='';for(let i=0;i<count;i++){const t=((i*53)%97)/97,y=158+t*48,sc=.5+t*.9,x=95+((i*71)%180)*(.6+t*.5);const c=['#2b3a67','#7a2d3a','#2d5a3a','#3a3a3a','#c8a020'][i%5];
+ s+=R(x-1.6*sc,y-9*sc,3.2*sc,9*sc,c)+`<circle cx="${x}" cy="${y-10.5*sc}" r="${1.7*sc}" fill="#c99a7e"/>`}return s}
+function props(mode){return n=>{let s='';
+ // 빨간 의자·탁자
+ for(let i=0;i<8;i++){const t=(i%4)/4,y=168+t*36,x=(i<4?140:215)+(i<4?-1:1)*t*35,sc=.6+t*.7;
+  s+=E(x,y,6*sc,1.6*sc,'#b8202e')+R(x-.6*sc,y,1.2*sc,5*sc,'#7a1520');
+  for(const d of [-1,1])s+=R(x+d*8*sc-1.5*sc,y-1*sc,3*sc,5*sc,'#d42a3a')}
+ if(mode>=1){// 노점 카트(우산) 2개, NYPD 초소 1개
+  for(const [x,y,sc] of [[118,196,1.1],[262,184,.9]]){s+=R(x-8*sc,y-9*sc,16*sc,9*sc,'#c9ccd4')+`<path d="M${x-12*sc},${y-14*sc} q${12*sc},${-9*sc} ${24*sc},0 z" fill="#f0b020"/>`+R(x-.5*sc,y-14*sc,1*sc,5*sc,'#555');if(n)s+=E(x,y-9*sc,10*sc,5*sc,'#ffd56a','opacity=".35"')}
+  s+=R(196,156,16,16,'#e8ecf4')+R(196,156,16,5,'#1d3c8f')+T(204,160,4.5,'NYPD','#fff')+R(199,163,10,6,n?'#ffe9a0':'#9fb4d8');
+ }
+ if(mode>=2)s+=people(26,n);
+ return s}}
+
+const PAGES={
+ 1:['① 밤에 광장 바닥·길 밝히기 (21시)',[
+  ['1안 은은하게','전광판 아래 바닥에 분홍·파랑 빛 웅덩이만',scene(1,{glow:glow(0)})],
+  ['2안 젖은 바닥 반사','빛 웅덩이 + 가운데 흰빛 + 바닥에 화면 색 줄무늬',scene(1,{glow:glow(1)})],
+  ['3안 낮처럼 환하게','2안 + 광장 전체를 분홍빛으로 밝힘(실제 느낌에 가장 가까움)',scene(1,{glow:glow(2)})]]],
+ 2:['② 전광판 다양하게 (21시)',[
+  ['1안 거대 화면','건물 한 면을 큰 화면 하나가 덮음(카드 수는 줄어듦)',scene(1,{boards:boardsBig,glow:glow(1)})],
+  ['2안 거대 화면 + 모서리 휘감기','1안 + 건물 모서리를 감싸는 곡면 화면 + 1층 위 흐르는 글자 띠',scene(1,{boards:boardsWrap,glow:glow(1)})],
+  ['3안 섞기(실제 타임스퀘어식)','큰 화면·세로 띠·작은 화면·흐르는 띠를 섞어 빽빽하게',scene(1,{boards:boardsMix,glow:glow(1)})]]],
+ 3:['③ TKTS 빨간 계단 (21시)',[
+  ['1안 작게','낮은 계단 6단 + 아래 매표소, 빛 없음',scene(1,{props:tkts(0)})],
+  ['2안 실제 크기 + 빛','계단 11단(약 5m), 밤에 계단이 빨갛게 빛나고 바닥에 붉은빛',scene(1,{props:tkts(1)})],
+  ['3안 2안 + 사람·글자','계단에 앉은 사람들 + 꼭대기 TKTS 글자 + 매표소 노란 불',scene(1,{props:tkts(2)})]]],
+ 4:['④ 원 타임스스퀘어(가운데 탑) (21시)',[
+  ['1안 아래 절반만 화면','위쪽은 건물 벽 그대로, 아래 절반 화면 + 뉴스 띠',scene(1,{ots:1})],
+  ['2안 전체 화면','꼭대기 볼 아래까지 모든 면이 화면 + 뉴스 띠',scene(1,{ots:2})],
+  ['3안 전체 화면 + 볼 빛','2안 + 꼭대기 볼이 하얗게 빛남',scene(1,{ots:3})]]],
+ 5:['⑤ 광장 소품 (15시)',[
+  ['1안 빨간 의자·탁자','광장 양쪽에 빨간 원탁과 의자만',scene(0,{props:props(0)})],
+  ['2안 + 노점·초소','1안 + 노란 우산 노점 카트 2개 + NYPD 초소',scene(0,{props:props(1)})],
+  ['3안 + 사람 무리','2안 + 광장에 서 있는 사람 약 25명(휴대폰 성능은 따로 확인)',scene(0,{props:props(2)})]]]};
+const p=+(new URLSearchParams(location.search).get('p')||1);const [t,list]=PAGES[p];
+document.getElementById('root').innerHTML=`<h1>${t}</h1>`+list.map(([b,i,s])=>`<div class="c"><b>${b}</b><i>${i}</i>${s}</div>`).join('');
+</script></body></html>

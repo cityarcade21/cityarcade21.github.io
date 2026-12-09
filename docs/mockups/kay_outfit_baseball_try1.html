@@ -1,0 +1,52 @@
+<!doctype html><html><head><meta charset="utf-8"><title>K 야구 유니폼 시안 1</title>
+<style>
+body{margin:0;background:#2a1c22;font-family:'WenQuanYi Zen Hei',sans-serif;color:#fff}
+.wrap{width:390px;height:844px;box-sizing:border-box;padding:14px 8px}
+h1{font-size:17px;margin:0 6px 2px}p.s{font-size:11px;opacity:.7;margin:0 6px 8px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.c{background:linear-gradient(#8a6670,#6b4d56);border-radius:10px;padding:4px 2px 6px;text-align:center}
+.c b{display:block;font-size:13px;margin-top:2px}.c i{display:block;font-style:normal;font-size:10px;opacity:.8;line-height:1.3;padding:0 4px}
+svg{width:100%;height:320px;display:block}
+</style></head><body><div class="wrap">
+<h1>K 야구 유니폼 시안 1</h1><p class="s">색: 흰 바탕 + 남색 줄무늬·글자 (실제 팀 이름·로고 없음)</p>
+<div class="g" id="g"></div></div>
+<svg width="0" height="0" style="position:absolute"><defs>
+<pattern id="pin" width="7" height="10" patternUnits="userSpaceOnUse"><rect width="7" height="10" fill="#f4f2ec"/><rect x="3" width="1" height="10" fill="#2b3a67" opacity=".55"/></pattern>
+<linearGradient id="sh" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".18"/><stop offset=".3" stop-color="#000" stop-opacity="0"/><stop offset=".75" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></linearGradient>
+</defs></svg>
+<script>
+const SK='#f0c6a6',NV='#24315c',HR='#d8b466';
+const body=`
+<path d="M88 64h24v16H88z" fill="${SK}"/>
+<path d="M70 84 C60 120 58 170 60 214 L70 216 C72 175 76 130 82 98Z" fill="${SK}"/><path d="M130 84 C140 120 142 170 140 214 L130 216 C128 175 124 130 118 98Z" fill="${SK}"/>
+<ellipse cx="64" cy="220" rx="6" ry="9" fill="${SK}"/><ellipse cx="136" cy="220" rx="6" ry="9" fill="${SK}"/>
+<path d="M74 182 C72 240 78 290 84 330 C86 360 86 385 88 400 L96 400 C97 370 99 330 100 300 L100 190Z" fill="${SK}"/>
+<path d="M126 182 C128 240 122 290 116 330 C114 360 114 385 112 400 L104 400 C103 370 101 330 100 300 L100 190Z" fill="${SK}"/>
+<path d="M72 84 Q100 74 128 84 L124 120 Q118 150 120 160 Q126 175 126 188 L74 188 Q74 175 80 160 Q82 150 76 120Z" fill="${SK}"/>
+<ellipse cx="100" cy="46" rx="15" ry="19" fill="${SK}"/>
+<path d="M83 50 C80 22 120 22 117 50 C119 58 118 64 116 68 L111 66 C112 52 108 40 100 37 C92 40 88 52 89 66 L84 68 C82 64 81 58 83 50Z" fill="${HR}"/>
+<circle cx="94" cy="47" r="1.5" fill="#333"/><circle cx="106" cy="47" r="1.5" fill="#333"/><path d="M96 57 q4 2 8 0" stroke="#b5615a" stroke-width="1.5" fill="none"/>`;
+const shoes=(c)=>`<path d="M84 398 h14 l2 8 h-20z" fill="${c}"/><path d="M116 398 h-14 l-2 8 h20z" fill="${c}"/>`;
+const cap=`<path d="M83 38 C84 20 116 20 117 38Z" fill="${NV}"/><path d="M84 37 Q100 33 118 37 L124 41 Q100 38 84 40Z" fill="#1a2446"/><text x="100" y="34" font-size="9" fill="#fff" text-anchor="middle" font-family="serif" font-style="italic" font-weight="bold">K</text>`;
+const socks=(y)=>`<path d="M84 ${y} h13 l-1 ${398-y} h-10z" fill="${NV}"/><path d="M116 ${y} h-13 l1 ${398-y} h10z" fill="${NV}"/><path d="M84 ${y+6} h13 M116 ${y+6} h-13" stroke="#fff" stroke-width="2"/>`;
+// 저지 윗몸(len=밑단 y), sleeve 반팔
+const jersey=(len,opt={})=>`
+<path d="M72 84 L56 112 L66 122 L78 104Z" fill="url(#pin)" stroke="${NV}" stroke-width="1"/><path d="M128 84 L144 112 L134 122 L122 104Z" fill="url(#pin)" stroke="${NV}" stroke-width="1"/>
+<path d="M57 111 L66 121" stroke="${NV}" stroke-width="3"/><path d="M143 111 L134 121" stroke="${NV}" stroke-width="3"/>
+<path d="M72 84 Q86 78 92 78 L100 96 L108 78 Q114 78 128 84 L124 120 Q${opt.loose?124:118} 150 ${opt.loose?126:120} 160 Q${opt.loose?130:126} ${len-20} ${opt.loose?130:126} ${len} L${opt.loose?70:74} ${len} Q${opt.loose?70:74} ${len-20} ${opt.loose?74:80} 160 Q${opt.loose?76:82} 150 76 120Z" fill="url(#pin)" stroke="${NV}" stroke-width="1"/>
+<path d="M92 78 L100 96 L108 78" stroke="${NV}" stroke-width="3" fill="none"/><path d="M100 96 V${len}" stroke="${NV}" stroke-width="2"/>
+${[106,122,138,154,170,186].filter(y=>y<len-4).map(y=>`<circle cx="100" cy="${y}" r="1.3" fill="${NV}"/>`).join('')}
+<text x="100" y="${opt.textY||130}" font-size="17" fill="${NV}" text-anchor="middle" font-family="serif" font-style="italic" font-weight="bold" stroke="#c03a3a" stroke-width=".5">Kay</text>
+<text x="80" y="${(opt.textY||130)+18}" font-size="11" fill="#c03a3a" font-weight="bold" font-family="sans-serif">9</text>
+<path d="M72 84 Q100 74 128 84 L124 120 Q118 150 120 160 Q126 ${len-20} 126 ${len} L74 ${len} Q74 ${len-20} 80 160 Q82 150 76 120Z" fill="url(#sh)"/>`;
+const C=[
+['1 기본 유니폼','단추 저지 + 몸에 붙는 줄무늬 바지(종아리)·남색 벨트·긴 양말·모자',
+ `<path d="M74 176 L126 176 C128 230 122 290 118 340 L102 340 L100 200 L98 340 L82 340 C78 290 72 230 74 176Z" fill="url(#pin)" stroke="${NV}" stroke-width="1"/><path d="M82 340h16M102 340h16" stroke="${NV}" stroke-width="3"/>${socks(338)}`+jersey(182)+`<rect x="74" y="174" width="52" height="7" fill="${NV}"/><rect x="96" y="174" width="8" height="7" fill="#c9c6bd"/>`,'#111'],
+['2 저지 원피스','큰 저지를 허벅지 중간까지 길게, 맨다리·운동화·모자',
+ jersey(250,{loose:1,textY:132}),'#f4f2ec'],
+['3 크롭 저지 + 반바지','배꼽 위에서 묶은 짧은 저지 + 남색 반바지(흰 옆줄)·무릎 양말',
+ `<path d="M74 176 L126 176 L128 232 L102 232 L100 214 L98 232 L72 232Z" fill="${NV}"/><path d="M73 180 L72 232 M127 180 L128 232" stroke="#fff" stroke-width="2.5"/>${socks(300)}`+jersey(150,{textY:124})+`<path d="M96 150 l-8 10 l6 2 l6 -10 l6 10 l6 -2 l-8 -10z" fill="url(#pin)" stroke="${NV}" stroke-width="1"/>`,'#111'],
+['4 저지 + 미니스커트','단추 저지를 넣어 입고 남색 주름 미니스커트·무릎 양말',
+ `<path d="M76 176 L124 176 L134 236 L66 236Z" fill="${NV}"/>${[74,84,94,104,114,124].map(x=>`<path d="M${x} 186 L${x+(x-100)*0.25} 236" stroke="#121a36" stroke-width="1.2"/>`).join('')}<path d="M66 232 L134 232" stroke="#fff" stroke-width="2"/>${socks(300)}`+jersey(182)+`<rect x="76" y="174" width="48" height="6" fill="#121a36"/>`,'#111']];
+document.getElementById('g').innerHTML=C.map(([t,d,o,sc])=>`<div class="c"><svg viewBox="40 14 120 400">${body}${o}${shoes(sc)}${cap}</svg><b>${t}</b><i>${d}</i></div>`).join('');
+</script></body></html>

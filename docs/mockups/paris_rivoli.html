@@ -1,0 +1,67 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>리볼리 거리 시안</title>
+<style>
+body{margin:0;background:#15131c;font-family:Arial,sans-serif;color:#eee}
+h1{font-size:22px;margin:18px 20px 4px}p.s{margin:0 20px 14px;color:#aab;font-size:14px}
+.row{display:flex;gap:16px;padding:0 16px 20px}.ph{width:390px;flex:none}.ph h2{font-size:16px;margin:0 0 4px}.ph .d{font-size:13px;color:#bbc;height:70px;line-height:1.35}
+svg{display:block;border-radius:22px}
+</style></head><body>
+<h1>리볼리 거리(콩코르드 → 루브르) 시안: 현재 + 3안</h1>
+<p class="s">차 높이에서 동쪽(루브르 쪽)을 본 모습. 왼쪽 아케이드 건물, 오른쪽 튈르리 정원. ④는 아래 칸이 밤.</p>
+<div class="row" id="row"></div>
+<script>
+const W=390,H=844,VX=215,VY=330;   // 소실점
+const lerp=(a,b,t)=>a+(b-a)*t;
+function P(x,y,t){return [lerp(x,VX,t),lerp(y,VY,t)]}   // 화면 앞 가장자리 점을 소실점 쪽으로 t만큼
+function poly(pts,f,extra=''){return `<polygon points="${pts.map(p=>p.join(',')).join(' ')}" fill="${f}" ${extra}/>`}
+function scene(k,n){
+ const sky=n?'#131a35':'#a9cbe6',wall=n?'#3c3646':'#d9c28f',grass=n?'#1d3324':'#4aa86a',pave=n?'#45404f':'#bdb0c6',road=n?'#2a2930':'#5f5b68',line='#e8e8e8';
+ let s=`<rect width="${W}" height="${H}" fill="${sky}"/>`;
+ // 왼쪽 아케이드 건물 벽(위 소실)
+ s+=poly([[-40,60],[VX-8,VY-60],[VX-8,VY+2],[-40,H*.72]],wall);
+ // 층 띠·창
+ for(let i=1;i<5;i++){const y0=lerp(60,H*.72,i/5);s+=`<line x1="-40" y1="${y0}" x2="${VX-8}" y2="${lerp(VY-60,VY+2,i/5)}" stroke="${n?'#2a2632':'#b9a273'}" stroke-width="2"/>`}
+ for(let j=0;j<14;j++){const t=1-Math.pow(.82,j+1),t2=1-Math.pow(.82,j+1.45);for(let r=0;r<3;r++){const a=(r+.25)/5,b=(r+.75)/5;const x1=lerp(-40,VX-8,t),x2=lerp(-40,VX-8,t2);
+   const y=(x,u)=>lerp(lerp(60,VY-60,(x+40)/(VX+32)),lerp(H*.72,VY+2,(x+40)/(VX+32)),u);s+=poly([[x1,y(x1,a)],[x2,y(x2,a)],[x2,y(x2,b)],[x1,y(x1,b)]],n?((j+r)%3?'#f3c76a':'#4a4256'):'#56627a')}}
+ // 아케이드(1층 아치)
+ for(let j=0;j<16;j++){const t=1-Math.pow(.84,j+1),t2=1-Math.pow(.84,j+1.6);const x1=lerp(-40,VX-8,t),x2=lerp(-40,VX-8,t2);const yt=x=>lerp(lerp(60,VY-60,(x+40)/(VX+32)),lerp(H*.72,VY+2,(x+40)/(VX+32)),.62),yb=x=>lerp(H*.72,VY+2,(x+40)/(VX+32));
+  s+=`<path d="M${x1},${yb(x1)} L${x1},${yt(x1)+(yb(x1)-yt(x1))*.25} Q${(x1+x2)/2},${yt(x1)-4} ${x2},${yt(x2)+(yb(x2)-yt(x2))*.25} L${x2},${yb(x2)} Z" fill="${k==4&&n?'#ffcf7a':(n?'#1c1a24':'#3d4458')}"/>`;
+  if(k==4&&!n&&j%3==1)s+=poly([[x1,yt(x1)-6],[x2,yt(x2)-6],[x2,yt(x2)+2],[x1,yt(x1)+2]],'#2a4a7a')}
+ // 오른쪽 튈르리 땅
+ s+=poly([[W,VY+2],[VX+6,VY+2],[W+200,H]],grass);s+=poly([[VX+6,VY+2],[W,VY+2],[W,VY-8],[VX+6,VY-2]],n?'#24402e':'#3e9a5a');
+ if(k==1){ // 현재: 전부 보도블록
+  s+=poly([[-40,H*.72],[VX-8,VY+2],[VX+6,VY+2],[W+200,H],[-40,H]],pave);
+  for(let i=0;i<10;i++){const y=lerp(VY+6,H,Math.pow(i/10,1.6));s+=`<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="${n?'#3a3542':'#ab9fb4'}" stroke-width="1"/>`}
+ }else{
+  // 아케이드 인도
+  s+=poly([[-40,H*.72],[VX-8,VY+2],[VX-5,VY+2],[30,H]],pave);s+=poly([[-40,H*.72],[30,H],[-40,H]],pave);
+  // 차도 4차선 + 자전거길
+  s+=poly([[30,H],[VX-5,VY+2],[VX+3,VY+2],[W+60,H]],road);
+  for(let l=1;l<4;l++){const x=lerp(30,W+60,l/5);for(let d=0;d<8;d++){const t1=d/8,t2=t1+.05;const a=P(x,H,t1*.95),b=P(x,H,t2*.95);s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${line}" stroke-width="${3*(1-t1)}"/>`}}
+  const bx=lerp(30,W+60,.8);s+=poly([[bx,H],[VX+1,VY+2],[VX+3,VY+2],[W+60,H]],n?'#2a5a3c':'#3f8f5a');   // 자전거길(초록)
+  s+=poly([[W+60,H],[VX+3,VY+2],[VX+6,VY+2],[W+200,H]],pave);
+  // 화살표(동쪽 일방)
+  for(const l of [.1,.3,.5]){const [x,y]=P(lerp(30,W+60,l+.1),H,.2);s+=`<polygon points="${x},${y-30} ${x-9},${y-10} ${x+9},${y-10}" fill="#eee" opacity=".8"/><rect x="${x-3}" y="${y-12}" width="6" height="22" fill="#eee" opacity=".8"/>`}
+ }
+ if(k>=3){ // 튈르리 쇠 울타리 + 금 창끝, 가로수, 쌍등 가로등
+  for(let j=0;j<40;j++){const t=1-Math.pow(.93,j+1);const [x,y]=P(W+100,H*.9,t);const h=60*(1-t);s+=`<rect x="${x}" y="${y-h}" width="${Math.max(1,3*(1-t))}" height="${h}" fill="#151515"/><rect x="${x-1}" y="${y-h-4*(1-t)}" width="${Math.max(1.5,4*(1-t))}" height="${5*(1-t)}" fill="#d8b048"/>`}
+  {const a=P(W+100,H*.9-60,0),b=P(W+100,H*.9-60,1);s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#151515" stroke-width="3"/>`}
+  for(let j=0;j<8;j++){const t=1-Math.pow(.75,j+.6);const [x,y]=P(W+150,H*.95,t);const s1=1-t;s+=`<rect x="${x-4*s1}" y="${y-260*s1}" width="${8*s1}" height="${260*s1}" fill="#5a4630"/><ellipse cx="${x}" cy="${y-300*s1}" rx="${85*s1}" ry="${70*s1}" fill="${n?'#1f3a28':'#3a9a5e'}"/>`}
+  for(let j=0;j<7;j++){const t=1-Math.pow(.72,j+.4);const [x,y]=P(20,H*.93,t);const s1=1-t;s+=`<rect x="${x-3*s1}" y="${y-230*s1}" width="${6*s1}" height="${230*s1}" fill="#1e2a22"/>`;
+   for(const d of [-1,1])s+=`<circle cx="${x+d*16*s1}" cy="${y-232*s1}" r="${9*s1}" fill="${n?'#ffe2a0':'#f0e8d0'}"/>${n?`<circle cx="${x+d*16*s1}" cy="${y-232*s1}" r="${26*s1}" fill="#ffd890" opacity=".22"/>`:''}`}
+ }
+ if(k==4){ // 깃발·가게 간판
+  for(let j=0;j<5;j++){const t=1-Math.pow(.7,j+.8);const x=lerp(-40,VX-8,t),y=lerp(lerp(60,VY-60,(x+40)/(VX+32)),lerp(H*.72,VY+2,(x+40)/(VX+32)),.42);const s1=1-t;s+=`<rect x="${x}" y="${y}" width="${30*s1}" height="${3*s1}" fill="#333"/><rect x="${x+30*s1}" y="${y}" width="${10*s1}" height="${40*s1}" fill="#1f3f8a"/><rect x="${x+40*s1}" y="${y}" width="${10*s1}" height="${40*s1}" fill="#fff"/><rect x="${x+50*s1}" y="${y}" width="${10*s1}" height="${40*s1}" fill="#c2302c"/>`}
+  {const t=.12,x=lerp(-40,VX-8,t),y=lerp(lerp(60,VY-60,(x+40)/(VX+32)),lerp(H*.72,VY+2,(x+40)/(VX+32)),.58);s+=`<rect x="${x+10}" y="${y-22}" width="110" height="20" fill="${n?'#2a1a10':'#1a1a1a'}"/><text x="${x+65}" y="${y-8}" font-family="Georgia,serif" font-size="13" fill="#d8b048" text-anchor="middle">ANGELINA</text>`}
+ }
+ // 내 차
+ s+=`<rect x="${W*.36}" y="${H*.85}" width="${W*.3}" height="${H*.09}" rx="10" fill="#c23a3a"/><rect x="${W*.4}" y="${H*.82}" width="${W*.22}" height="${H*.045}" rx="8" fill="#2a2030"/>`;
+ if(k>1)s+=`<rect x="${W*.62}" y="${H*.55}" width="38" height="22" rx="5" fill="#2a5ac8"/><rect x="${W*.22}" y="${H*.5}" width="26" height="15" rx="4" fill="#e0c040"/>`;
+ return s}
+const V=[['① 현재','리볼리에 차도가 없음(지도 자료에 길이 빠짐). 아케이드 앞부터 정원까지 전부 보도블록이라 큰길 같지 않고 차로 달릴 수도 없음.',1],
+ ['② 차도 되살리기','실제처럼 동쪽 일방통행 4차선 + 초록 자전거길 + 양쪽 인도. 차·택시가 다님. 지도 도구로 길을 다시 넣음.',2],
+ ['③ ② + 정원 울타리·가로수·가로등','튈르리 쪽에 검은 쇠 울타리(금 창끝), 가로수 줄, 아케이드 쪽에 쌍등 가로등. 밤에 등이 켜짐.',3],
+ ['④ ③ + 아케이드 가게·깃발 (밤 강조)','아케이드 안 가게 불빛, 프랑스 깃발, ANGELINA 같은 가게 간판. 밤에 아치 안이 금빛으로 이어짐.',4]];
+const row=document.getElementById('row');
+for(const [t,d,k] of V){let body=scene(k,false);if(k==4)body=`${scene(k,false)}<g transform="translate(0,470)"><clipPath id="cn"><rect width="${W}" height="374"/></clipPath><g clip-path="url(#cn)"><g transform="translate(0,-300)">${scene(k,true)}</g></g><text x="12" y="20" fill="#ccd" font-size="13">밤</text></g>`;
+ row.insertAdjacentHTML('beforeend',`<div class="ph"><h2>${t}</h2><div class="d">${d}</div><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${body}</svg></div>`)}
+</script></body></html>

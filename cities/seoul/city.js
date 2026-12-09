@@ -2,7 +2,7 @@
    map.js는 tools/seoul/build_osm_map.py가 OSM 자료로 만든다. 주소 ?city=seoul. 게임에 보이는 글자는 모두 영어 */
 window.CITY={
   id:'seoul',                     // 저장 키 ca-trip-seoul
-  name:'Seoul',
+  name:'Seoul Gangnam',
   label:'SEOUL',
   area:'Gangnam',
   tz:'Asia/Seoul',
@@ -18,7 +18,9 @@ window.CITY={
   places:['Hongdae','a Seongsu cafe','Itaewon','Myeongdong','COEX','a Sinsa-dong boutique','Yeouido','Bukchon'],
   // 거리 모양(엔진 STY). 상점 이름은 32개, 게임 글자는 영어
   style:{
-    street:'blue',lights:'bar',streetSigns:false,subway:false,crowd:{lon:127.0276,lat:37.4979,r:260},shopReach:14,
+    street:'blue',lights:'bar',streetSigns:false,subway:false,shopReach:14,
+    // 사람 많은 길(2026-12-08 사용자 요청): 서초사옥~강남역~신논현역(구멍 빌딩) 강남대로를 따라 원 5개. 사람 90→120명, 그쪽 비율 .35→.7
+    peds:120,crowdShare:.7,crowd:[{lon:127.0264,lat:37.4966,r:150},{lon:127.0276,lat:37.4979,r:170},{lon:127.0267,lat:37.5001,r:150},{lon:127.0258,lat:37.5023,r:150},{lon:127.0250,lat:37.5045,r:160}],
     // 위층 간판(2026-12-03 승인 시안): 높이 35m 이하·유리 아닌 건물에만, 층마다 거의 다 채우고(8%만 건너뜀), 45% 확률로 세로 돌출간판
     // 한글 간판(2026-12-04 승인 시안 docs/mockups/seoul_korean_look.html): 간판 글자만 한글(안내·미션 글자는 영어 그대로). 실제 상호·브랜드 이름은 쓰지 않는다
     floorSignMaxH:35,floorSignChance:.85,floorSignSkip:.08,floorSignVertical:.45,floorSignStack:true,acUnits:true,
@@ -43,7 +45,7 @@ window.CITY={
     {n:'GANGNAM STATION',lon:127.0276,lat:37.4979,big:1,mm:'강남역'},
     {n:'FINANCE CENTER',lon:127.03655,lat:37.49996,mm:'파이낸스센터',shape:'dark'},
     {n:'WAVE TOWER',lon:127.02593,lat:37.49802,shape:'wave',mm:'물결타워'},
-    {n:'STEP TOWER',lon:127.02857,lat:37.49711,mm:'계단타워'},
+    {n:'STEP TOWER',lon:127.02857,lat:37.49711,mm:'계단타워',shape:'black'},
     {n:'KUKKIWON',lon:127.03016,lat:37.50200,shape:'kuk',mm:'국기원'},
     {n:'HIVE BUILDING',lon:127.02475,lat:37.50487,mm:'벌집빌딩',shape:'hive'},
     {n:'CHILDREN YOUTH LIBRARY',lon:127.02956,lat:37.50097,mm:'도서관'},
@@ -59,6 +61,10 @@ window.CITY={
     {n:'UNDERGROUND MALL',lon:127.02773,lat:37.49799,mm:'지하상가',noMap:1},
     {n:'CORNER PLAZA',lon:127.02856,lat:37.49784,mm:'코너프라자'},
     {n:'IS TOWER',lon:127.02803,lat:37.49862,mm:'이즈타워'},
+    // 2026-12-08 승인 시안 seoul_gangnam4.html ②③: 모양은 extras.js(map.js bcode 4·5·6). 회사 이름 대신 가상 이름
+    {n:'SEOCHO TOWERS',lon:127.02690,lat:37.49658,mm:'서초사옥'},
+    {n:'BRICK TWIN TOWER',lon:127.02412,lat:37.50378,mm:'벽돌타워'},
+    {n:'SKY GARDEN TOWER',lon:127.02459,lat:37.49747,mm:'정원타워'},   // 부띠크모나코 자리(시안 ④ A안), 모양은 extras.js bcode 7
     // 2026-12-04 넓힌 곳(D안): 역·다리·거리(실제 지명). big: 건물에 붙이지 않고 그 자리
     {n:'EONJU STATION',lon:127.0339,lat:37.5073,big:1,mm:'언주역'},
     {n:'NONHYEON STATION',lon:127.0215,lat:37.5108,big:1,mm:'논현역'},
