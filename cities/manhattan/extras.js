@@ -427,17 +427,29 @@ let _fade=null;const fadeTex=X=>_fade||(_fade=(()=>{const [c,x]=X.cnv(16,128),g=
   for(const [sh,cx,cy,rot] of [[L,0,1,0],[O,1,1,-.36],[V,0,0,0],[E,1,0,0]]){const m=new THREE.Mesh(ex(sh),[red,blue]);
     if(rot){m.geometry.translate(-.5*C,-.5*C,0);m.rotation.z=rot;m.position.set(cx*C+.5*C,PH+cy*C+.5*C,-D/2)}else m.position.set(cx*C,PH+cy*C,-D/2);g.add(m)}
   const base=new THREE.Mesh(new THREE.BoxGeometry(2*C+.5,PH,D+1.3),blk);base.position.set(C,PH/2,0);g.add(base);
-  // 받침 위에서 포즈 잡는 두 명, 앞에서 찍는 세 명(휴대폰 든 팔)
-  const skin=new THREE.MeshLambertMaterial({color:0xd9a882}),cols=[0xd9534f,0x4a6fa5,0x6b8e23,0x8a5a9e,0xe0a030].map(c=>new THREE.MeshLambertMaterial({color:c})),leg=new THREE.MeshLambertMaterial({color:0x24262c}),ph=new THREE.MeshLambertMaterial({color:0x111111});
-  const man=(x,y,z,m,cam)=>{const b=new THREE.Group();const a=(geo,mt,px,py,pz)=>{const o=new THREE.Mesh(geo,mt);o.position.set(px,py,pz);b.add(o)};
-    a(new THREE.BoxGeometry(.4,.82,.24),leg,0,.41,0);a(new THREE.BoxGeometry(.46,.62,.28),m,0,1.13,0);a(new THREE.SphereGeometry(.13,8,6),skin,0,1.6,0);
-    if(cam){a(new THREE.BoxGeometry(.1,.1,.46),m,.14,1.38,-.25);a(new THREE.BoxGeometry(.08,.15,.02),ph,.14,1.42,-.5)}else a(new THREE.BoxGeometry(.1,.5,.1),m,.3,1.5,0);
-    b.position.set(x,y,z);g.add(b);return b};
-  man(C*.55,PH,D/2+.35,cols[0]).rotation.y=0;man(C*1.5,PH,D/2+.35,cols[1]);
-  [[C*.2,4.2],[C*1.05,4.8],[C*1.85,4.1]].forEach(([x,z],i)=>{man(x,0,z,cols[2+i],1)});
-  // 밤: 받침 앞 바닥등 둘 + 빛
-  const lamp=new THREE.MeshLambertMaterial({color:0x777060,emissive:0xffe2a8,emissiveIntensity:.05});NIGHT.mats.push(lamp);
-  for(const x of [-.6,2*C+.6]){const l=new THREE.Mesh(new THREE.BoxGeometry(.4,.18,.4),lamp);l.position.set(x,.09,D/2+1.3);g.add(l)}
+  // 2026-12-09 LOVE 다듬기 4안(시안 docs/mockups/ny_love_fix.png): 둥근 사람 6명 — 받침 위 기대기·O 안에 앉기·손 흔들기, 앞에서 쪼그려 찍기·서서 찍기, 차례 기다리기
+  const skin=new THREE.MeshLambertMaterial({color:0xd9a882}),cols=[0xd9534f,0x4a6fa5,0x5a9e8a,0x8a5a9e,0xe0a030,0x777777].map(c=>new THREE.MeshLambertMaterial({color:c})),leg=new THREE.MeshLambertMaterial({color:0x24262c}),ph=new THREE.MeshLambertMaterial({color:0x111111});
+  const cyl=(r1,r2,h)=>new THREE.CylinderGeometry(r1,r2,h,8),legG=cyl(.075,.065,.8),shinG=cyl(.075,.065,.42),torG=cyl(.2,.16,.58),shG=new THREE.SphereGeometry(.2,8,5,0,6.29,0,1.6),hdG=new THREE.SphereGeometry(.13,10,8),armG=cyl(.055,.045,.55),phG=new THREE.BoxGeometry(.09,.15,.02);
+  const man=(x,y,z,m,pose,ry)=>{const b=new THREE.Group();const a=(geo,mt,px,py,pz,rx=0,rz=0,par=b)=>{const o=new THREE.Mesh(geo,mt);o.position.set(px,py,pz);o.rotation.set(rx,0,rz);par.add(o);return o};
+    let hip=.8;
+    if(pose=='sit'){hip=.1;for(const s of [-1,1])a(shinG,leg,s*.09,.1,.21,1.5708)}
+    else if(pose=='crouch'){hip=.42;for(const s of [-1,1]){a(shinG,leg,s*.1,.21,.12,.5);a(shinG,leg,s*.1,.45,.05,-1.2)}}
+    else for(const s of [-1,1])a(legG,leg,s*.09,.4,0);
+    a(torG,m,0,hip+.29,0);a(shG,m,0,hip+.58,0);a(hdG,skin,0,hip+.86,0);
+    const arm=(s,rx,rz,phone)=>{const p=new THREE.Group();p.position.set(s*.21,hip+.62,0);p.rotation.set(rx,0,rz);b.add(p);a(armG,m,0,-.27,0,0,0,p);if(phone)a(phG,ph,0,-.58,.02,0,0,p)};
+    if(pose=='cam'||pose=='crouch'){arm(-1,-1.35,-.35,0);arm(1,-1.35,.35,1)}
+    else if(pose=='wave'){arm(-1,0,-.12);arm(1,0,2.6)}
+    else if(pose=='lean'){arm(-1,0,-1.15);arm(1,0,.12)}
+    else if(pose=='sit'){arm(-1,-.5,-.25);arm(1,-.5,.25)}
+    else{arm(-1,0,-.12);arm(1,0,.12)}
+    b.position.set(x,y,z);b.rotation.y=ry||0;g.add(b);return b};
+  const ft=D/2+.35;
+  man(C*.12,PH,ft,cols[0],'lean');man(2*C-.15,PH,ft,cols[2],'wave');
+  man(1.5*C-.28,PH+1.5*C-.78,0,cols[1],'sit');            // O 구멍 아래쪽에 걸터앉음(O는 -0.36 기울어짐)
+  man(C*.85,0,4.4,cols[3],'crouch',Math.PI);man(C*1.45,0,4.9,cols[4],'cam',Math.PI);man(2*C+1.7,0,3.1,cols[5],'stand',-1.2);
+  // 밤: 받침 앞면 아래 숨은 줄 조명(낮엔 검정, 밤만 켜짐) — 예전 바닥등 상자는 낮에 흰 네모로 보여 뺌
+  const strip=new THREE.MeshLambertMaterial({color:0x111111,emissive:0xffe2a8,emissiveIntensity:.05});NIGHT.mats.push(strip);
+  {const l=new THREE.Mesh(new THREE.BoxGeometry(2*C+.5,.07,.05),strip);l.position.set(C,.06,(D+1.3)/2+.03);g.add(l)}
   g.rotation.y=-Math.PI/2;   // 로컬 앞(+z) = 서쪽(6번가), 로컬 x(글자 줄) = 남쪽. 글자 가운데가 (fx,fz)에 오게
   g.position.set(fx,0,fz-C);X.scene.add(g);X.addFar(g,fx,fz,320);
   glow(X,0xffd8a0,8,.32,fx-2.2,2.6,fz,true);glow(X,0xff5a40,6,.35,fx-1.4,3.4,fz,true);
