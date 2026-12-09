@@ -338,20 +338,31 @@ CX.tsqFace=(b,mx,mz,nx,nz,fw,h,X)=>{if(b.lm&&b.lm.ball)return true;   // 원 타
   for(let c=0;c<cols;c++){let y=y0;while(y<top-2){const hh=Math.min(X.rr(10,20),top-y);if(hh<3)break;put(0,cw-.5,hh-.4,c0+side*c*cw,y+hh/2,.15);y+=hh}}
   TSF.push([mx,mz,nx,nz,fw]);return true};
 {const T0=CX.tick;CX.tick=(dt,K)=>{T0&&T0(dt,K);if(_ads)_ads.tt.offset.x=(_ads.tt.offset.x+dt*.045)%1}}
-// 원 타임스스퀘어: 110m 탑, 모든 면 화면 + 뉴스 띠, 볼은 꼭대기
-const OTS_H=110;
-{const L1=CX.landmark;CX.landmark=(lm,b,X)=>{if(!lm.ball)return L1(lm,b,X);const [x0,z0,x1,z1]=b.bb,cx=(x0+x1)/2,cz=(z0+z1)/2,w=x1-x0,d=z1-z0,A=tsAds(X);
-  const body=new THREE.Mesh(new THREE.BoxGeometry(w,OTS_H,d),new THREE.MeshLambertMaterial({color:0x1c1a28}));body.position.set(cx,OTS_H/2,cz);X.scene.add(body);
-  const crown=new THREE.Mesh(new THREE.BoxGeometry(w+.6,2,d+.6),new THREE.MeshLambertMaterial({color:0x3a3848,emissive:0x9fd8ff,emissiveIntensity:.05}));NIGHT.mats.push(crown.material);crown.position.set(cx,OTS_H-1,cz);X.scene.add(crown);
-  const faces=[[0,1,d,x1],[0,-1,d,x0],[1,0,w,z1],[-1,0,w,z0]];   // [nz,nx,폭,자리]
-  const tkY=OTS_H*.42;
-  for(const [fz,fx,fw,pos] of faces){const ry=Math.atan2(fx,fz),px=fx?pos+fx*.2:cx,pz=fz?pos+fz*.2:cz;
-    const put=(m,ww,hh,y,rep)=>{if(m===0)m=adFor(A,ww,hh);const g=new THREE.PlaneGeometry(ww,hh);crop(g,m,ww/hh);if(rep){const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,uv.getX(i)*rep)}tsAdd(m,g,M4(px,y,pz,ry))};
-    put(A.tick,fw+.3,2.2,tkY,fw/30);
-    let y=5,k=0;while(y<OTS_H-10.5){let hh=Math.min(k%3===1?16:X.rr(9,14),OTS_H-10-y);if(y<tkY&&y+hh>tkY-1.4)hh=tkY-1.4-y;if(hh<2.5){y=y<tkY?tkY+1.4:y+hh+.1;continue}   // 뉴스 띠 아래까지 채우고 띠 위로 넘어감
-      put(0,fw-.3,hh-.3,y+hh/2);y+=hh;if(Math.abs(y-(tkY-1.4))<.01)y=tkY+1.4;k++}}
-  const h0=b.h;b.h=OTS_H;L1(lm,b,X);b.h=h0;   // 엔진 볼(막대·공·빛)을 탑 꼭대기에
-  glow(X,0xbfe6ff,70,.6,cx,OTS_H+9.5,cz,1).material.fog=false}}
+// 원 타임스스퀘어(2026-12-09 시안 docs/mockups/ny_ots.png 2안): 지도의 103m 건물(19×43m) 모든 면을 화면으로 + 뉴스 띠 + 꼭대기 볼, 북쪽 끝 낮은 건물은 높이 12m 화면 받침
+let _otsW=null;{const W0=CX.lmWall;CX.lmWall=(lm,X)=>lm.ball?(_otsW||(_otsW=new THREE.MeshLambertMaterial({color:0x1c1a28}))):W0(lm,X)}
+const faceScreens=(X,A,a,c,cx,cz,y0,y1,tkY)=>{const ex=c[0]-a[0],ez=c[1]-a[1],L=Math.hypot(ex,ez);if(L<3)return;let nx=ez/L,nz=-ex/L;const mx=(a[0]+c[0])/2,mz=(a[1]+c[1])/2;if(nx*(mx-cx)+nz*(mz-cz)<0){nx=-nx;nz=-nz}   // 바깥쪽
+  const ry=Math.atan2(nx,nz),px=mx+nx*.25,pz=mz+nz*.25;
+  const put=(m,ww,hh,y,rep)=>{if(m===0)m=adFor(A,ww,hh);const g=new THREE.PlaneGeometry(ww,hh);crop(g,m,ww/hh);if(rep){const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,uv.getX(i)*rep)}tsAdd(m,g,M4(px,y,pz,ry))};
+  if(tkY)put(A.tick,L+.3,2.2,tkY,L/30);const cols=Math.max(1,Math.round(L/24)),cw=L/cols;
+  for(let c2=0;c2<cols;c2++){const off=-L/2+cw*(c2+.5);let y=y0,k=c2;
+    while(y<y1-.5){let hh=Math.min(k%3===1?16:X.rr(9,14),y1-y);if(tkY&&y<tkY&&y+hh>tkY-1.4)hh=tkY-1.4-y;if(hh<2.5){y=tkY&&y<tkY?tkY+1.4:y+hh+.1;continue}   // 뉴스 띠 아래까지 채우고 띠 위로 넘어감
+      const m=adFor(A,cw-.3,hh-.3),g=new THREE.PlaneGeometry(cw-.3,hh-.3);crop(g,m,(cw-.3)/(hh-.3));tsAdd(m,g,M4(px+(-nz)*-off*-1,y+hh/2,pz+nx*-off*-1,ry));
+      y+=hh;if(tkY&&Math.abs(y-(tkY-1.4))<.01)y=tkY+1.4;k++}}};
+{const L1=CX.landmark;CX.landmark=(lm,b,X)=>{if(!lm.ball)return L1(lm,b,X);const [x0,z0,x1,z1]=b.bb,A=tsAds(X),H=b.h;let cx=0,cz=0;for(const q of b.pts){cx+=q[0];cz+=q[1]}cx/=b.pts.length;cz/=b.pts.length;
+  const P=b.pts;for(let i=0;i<P.length;i++)faceScreens(X,A,P[i],P[(i+1)%P.length],cx,cz,5,H-5,H*.42);
+  const crown=new THREE.MeshLambertMaterial({color:0x3a3848,emissive:0x9fd8ff,emissiveIntensity:.05});NIGHT.mats.push(crown);tsAdd(crown,new THREE.BoxGeometry(x1-x0+.4,1.6,z1-z0+.4),M4((x0+x1)/2,H-.8,(z0+z1)/2));
+  L1(lm,b,X);glow(X,0xbfe6ff,70,.6,cx,H+9.5,cz,1).material.fog=false;   // 엔진 볼(막대·공·빛)은 건물 꼭대기
+  OTSB=b}}
+let OTSB=null;
+const otsBase=X=>{const b=OTSB;if(!b)return;const [x0,z0,x1,z1]=b.bb,cx=(x0+x1)/2;let t=null;   // 북쪽 끝 낮은 건물 찾기
+  for(let z=z0-2;z>z0-30&&!t;z-=2)for(let x=x0-6;x<=x1+6&&!t;x+=2){const q=X.inBuilding(x,z,0);if(q&&q!==b&&q.h<=8)t=q}
+  if(!t)return;const [a0,c0,a1,c1]=t.bb,w=a1-a0+.8,d=c1-c0+.8,bx=(a0+a1)/2,bz=(c0+c1)/2,BH=12,A=tsAds(X);
+  tsAdd(new THREE.MeshLambertMaterial({color:0x1c1a28}),new THREE.BoxGeometry(w,BH,d),M4(bx,BH/2,bz));
+  const R4=[[bx-w/2,bz-d/2],[bx+w/2,bz-d/2],[bx+w/2,bz+d/2],[bx-w/2,bz+d/2]];
+  for(let i=0;i<4;i++)faceScreens(X,A,R4[i],R4[(i+1)%4],bx,bz,1.2,BH-1.6,0);
+  for(let i=0;i<4;i++){const a=R4[i],c=R4[(i+1)%4],ex=c[0]-a[0],ez=c[1]-a[1],L=Math.hypot(ex,ez);let nx=ez/L,nz=-ex/L;const mx=(a[0]+c[0])/2,mz=(a[1]+c[1])/2;if(nx*(mx-bx)+nz*(mz-bz)<0){nx=-nx;nz=-nz}
+    const g=new THREE.PlaneGeometry(L+.3,1.4),uv=g.attributes.uv;for(let k=0;k<uv.count;k++)uv.setX(k,uv.getX(k)*L/30);tsAdd(A.tick,g,M4(mx+nx*.3,BH-.8,mz+nz*.3,Math.atan2(nx,nz)))}   // 받침 위 흐르는 띠
+  window.__otsBase=[bx,bz,w,d]};
 const tsPlane=(X,col,o,add)=>{const m=new THREE.MeshBasicMaterial({map:X.texGlow,color:col,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending});NIGHT.op.push([m,o]);return m};
 let _fade=null;const fadeTex=X=>_fade||(_fade=(()=>{const [c,x]=X.cnv(16,128),g=x.createLinearGradient(0,0,0,128);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,16,128);return new THREE.CanvasTexture(c)})());
 {const A1=CX.afterLandmarks;CX.afterLandmarks=X=>{A1&&A1(X);const T=X.TSQ;if(T.none)return;const pick=X.pick,rr=X.rr;
@@ -396,5 +407,6 @@ let _fade=null;const fadeTex=X=>_fade||(_fade=(()=>{const [c,x]=X.cnv(16,128),g=
     tsAdd(wht,new THREE.BoxGeometry(3.2,3,3.2),M4(p.x,1.5,p.z,ry));tsAdd(nb,new THREE.BoxGeometry(3.3,.7,3.3),M4(p.x,2.75,p.z,ry));
     for(let k=0;k<4;k++){const a=ry+k*Math.PI/2;tsAdd(gl,new THREE.PlaneGeometry(2.2,1.1),M4(p.x+Math.sin(a)*1.62,1.6,p.z+Math.cos(a)*1.62,a));const t=textPlane(X,'NYPD',2.2,.55,'#1d3c8f','#ffffff');t.position.set(p.x+Math.sin(a)*1.67,2.75,p.z+Math.cos(a)*1.67);t.rotation.y=a;X.scene.add(t)}
     CX.solids.push([p.x,p.z,2.3])}
+  otsBase(X);
   window.__tsq={tables:NT,tkts:window.__tkts};for(const [m,l] of TSG){const o=new THREE.Mesh(mergeG(l),m);X.scene.add(o);X.addFar(o,T.x,T.z,260)}TSG.clear()}}
 return CX})();
