@@ -380,6 +380,55 @@ function dunkin(X){const THREE=X.THREE,e=CX.exits.find(v=>v.name==='GANGNAM Exit
   const sp=new THREE.MeshBasicMaterial({color:0xffffff});for(let i=0;i<10;i++){const a=i/10*6.283,q=new THREE.Mesh(new THREE.BoxGeometry(.28,.07,.07),sp);q.position.set(W/2-.4+Math.cos(a)*1.1,7+Math.sin(a)*1.1,.7+.46);q.rotation.z=a*2.3;g.add(q)}
   const arm=new THREE.Mesh(new THREE.BoxGeometry(.12,.12,.7),new THREE.MeshLambertMaterial({color:0x555560}));arm.position.set(W/2-.4,5.8,.35);g.add(arm);
   X.scene.add(g);window.__dunkin={x:wx,z:wz,nx,nz}}}
+// ---------- 강남대로 가게 3곳 (2026-12-08 사용자 승인: 지오다노 시안 seoul_cgv_giordano 2번, CGV 2번, 파이브가이즈 시안 seoul_fiveguys 2번) ----------
+// 자리(OSM 건물): 지오다노 = 강남대로65길 1 효봉빌딩 1층, 파이브가이즈 = 강남대로 435 주류성빌딩 1층, CGV = 강남대로 438 스타플렉스
+// 건물은 지도 bld에서 주소 좌표에 가장 가까운 것, 붙일 벽은 그 건물에서 강남대로(이름 번호)에 가장 가까운 벽
+{let SX=null;const ini=CX.init;CX.init=X=>{ini(X);SX=X};
+const tk=CX.tick;CX.tick=(dt,T0)=>{tk(dt,T0);if(SX){const X=SX;SX=null;try{shops3(X)}catch(err){console.warn('shops3',err)}}};
+const W2=(lon,lat)=>[(lon-127.0276)*88316,-(lat-37.49795)*110574];
+function roadEdge(px,pz,road){const M=window.CITY_MAP,N=M.nodes,rid=M.names.indexOf(road),RS=[];
+  for(const e of M.edges)if(e[4]===rid){const ax=N[2*e[0]]/10,az=N[2*e[0]+1]/10,bx=N[2*e[1]]/10,bz=N[2*e[1]+1]/10;if(Math.hypot(ax-px,az-pz)<400)RS.push([ax,az,bx,bz])}
+  const dSeg=(x,z,[ax,az,bx,bz])=>{const dx=bx-ax,dz=bz-az,L2=dx*dx+dz*dz||1;let t=((x-ax)*dx+(z-az)*dz)/L2;t=t<0?0:t>1?1:t;return Math.hypot(ax+dx*t-x,az+dz*t-z)};
+  const dRoad=(x,z)=>Math.min(...RS.map(r=>dSeg(x,z,r)));
+  const edgeOf=bb=>{const L=(bb.length-1)/2;let best=null;
+    for(let i=0;i<L;i++){const j=(i+1)%L,ax=bb[1+2*i]/10,az=bb[2+2*i]/10,bx=bb[1+2*j]/10,bz=bb[2+2*j]/10,dx=bx-ax,dz=bz-az,len=Math.hypot(dx,dz);if(len<7)continue;
+      const mx=(ax+bx)/2,mz=(az+bz)/2,d=dRoad(mx,mz);if(!best||d<best.d){let nx=-dz/len,nz=dx/len;if(dRoad(mx+nx*3,mz+nz*3)>d){nx=-nx;nz=-nz}best={d,x:mx+nx*.12,z:mz+nz*.12,nx,nz,len,h:bb[0]/10}}}return best};
+  if(!RS.length)return null;const C=[];for(const b of M.bld){const L=(b.length-1)/2;let cx=0,cz=0;for(let i=0;i<L;i++){cx+=b[1+2*i]/10;cz+=b[2+2*i]/10}const d=Math.hypot(cx/L-px,cz/L-pz);if(d<45)C.push([d,b])}
+  C.sort((a,b)=>a[0]-b[0]);if(!C.length)return null;let best=edgeOf(C[0][1]);
+  if(!best||best.d>32)for(const [,b] of C){const e=edgeOf(b);if(e&&(!best||e.d<best.d))best=e}   // 가장 가까운 건물이 큰길에서 멀면(지도에 빠진 건물) 근처에서 큰길에 가장 가까운 벽
+  return best}
+function shops3(X){const THREE=X.THREE,KF='"Arial","Helvetica",sans-serif',done={};
+  const tex=(w,h,draw)=>{const [c,x]=X.cnv(w,h);draw(x,w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=X.aniso;return t};
+  const B=(map)=>new THREE.MeshBasicMaterial({map});
+  const mk=(E)=>{const g=new THREE.Group();g.position.set(E.x,0,E.z);g.rotation.y=Math.atan2(E.nx,E.nz);X.scene.add(g);
+    const pl=(w,h,m,y,z)=>{const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);o.position.set(0,y,z);g.add(o);return o};return {g,pl}};
+  const txt=(x,w,h,s,font,col,ls)=>{x.font=font;x.fillStyle=col;x.textAlign='center';x.textBaseline='middle';if(ls&&'letterSpacing' in x)x.letterSpacing=ls;x.fillText(s,w/2,h/2+2)};
+  const shopFront=(pl,W,signTex,winTex,wallCol)=>{pl(W+.6,5.5,new THREE.MeshBasicMaterial({color:wallCol}),2.75,.02);pl(W,1.1,B(signTex),4.8,.1);pl(W-1.2,2.8,B(winTex),1.75,.08)};   // 간판은 엔진 1층 선반(4m) 위
+  // 지오다노: 남색 띠 + 흰 글자, 창 안 마네킹 3개(빨강·흰·파랑 옷)
+  let E=roadEdge(...W2(127.0258541,37.5004779),'Gangnam-daero');
+  if(E){const W=Math.min(10,E.len-1),{pl}=mk(E);
+    shopFront(pl,W,tex(512,56,(x,w,h)=>{x.fillStyle='#14275a';x.fillRect(0,0,w,h);txt(x,w,h,'GIORDANO','900 34px '+KF,'#fff','6px')}),
+      tex(320,112,(x,w,h)=>{x.fillStyle='#ffe7c4';x.fillRect(0,0,w,h);x.fillStyle='#f3d6ae';x.fillRect(0,96,w,16);
+        ['#d7262e','#f4f1ea','#1f5fbf'].forEach((c,i)=>{const cx=70+i*90;x.fillStyle='#d9c2a8';x.beginPath();x.arc(cx,24,9,0,7);x.fill();x.fillStyle=c;x.fillRect(cx-13,34,26,36);x.fillStyle='#333';x.fillRect(cx-10,70,8,26);x.fillRect(cx+2,70,8,26)})}),0xe8e4dc);done.giordano=E}
+  // 파이브가이즈: 흰 간판 + 빨간 글자, 위아래 빨강·흰 체크 띠, 빨간 창틀, 창 안 빨간 종이봉투
+  E=roadEdge(...W2(127.0255524,37.5011620),'Gangnam-daero');
+  if(E){const W=Math.min(10,E.len-1),{pl}=mk(E),red=new THREE.MeshBasicMaterial({color:0xd7262e});
+    const chk=tex(256,8,(x,w,h)=>{for(let i=0;i<64;i++){x.fillStyle=i%2?'#fff':'#d7262e';x.fillRect(i*4,0,4,4);x.fillStyle=i%2?'#d7262e':'#fff';x.fillRect(i*4,4,4,4)}});
+    shopFront(pl,W,tex(512,56,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);txt(x,w,h,'FIVE GUYS','900 38px '+KF,'#d7262e')}),
+      tex(320,112,(x,w,h)=>{x.fillStyle='#ffe2b8';x.fillRect(0,0,w,h);x.fillStyle='#f0cfa0';x.fillRect(0,80,w,32);for(let i=0;i<8;i++){x.fillStyle='#d7262e';x.fillRect(18+i*38,58,22,22);x.fillStyle='#fff';x.fillRect(18+i*38,52,22,6)}}),0xf4f1ea);
+    pl(W,.35,B(chk),5.5,.11);pl(W,.35,B(chk),4.08,.11);
+    for(const [w,h,xx,y] of [[W-1.2,.15,0,3.12],[W-1.2,.15,0,.38],[.15,2.8,-(W-1.2)/2,1.75],[.15,2.8,(W-1.2)/2,1.75]]){const o=pl(w,h,red,y,.1);o.position.x=xx}done.fiveguys=E}
+  // CGV: 높은 곳 빨간 상자 간판, 영화 포스터 3장, 1층 매표 창
+  E=roadEdge(...W2(127.0263548,37.5016555),'Gangnam-daero');
+  if(E){const {g,pl}=mk(E),H=Math.max(20,E.h);
+    const sg=new THREE.Mesh(new THREE.BoxGeometry(10,4.2,.6),new THREE.MeshBasicMaterial({color:0xe71a0f}));sg.position.set(0,H-4,.3);g.add(sg);
+    pl(9,3.4,B(tex(256,96,(x,w,h)=>{x.fillStyle='#e71a0f';x.fillRect(0,0,w,h);txt(x,w,h,'CGV','900 78px '+KF,'#fff')})),H-4,.61);
+    const P=[['#1f5fbf','#9fd8ff'],['#c2185b','#ffd1e6'],['#f2a30a','#fff2c0']];
+    P.forEach(([a,b],i)=>{pl(3.6,6.2,B(tex(96,160,(x,w,h)=>{const gr=x.createLinearGradient(0,0,0,h);gr.addColorStop(0,a);gr.addColorStop(1,'#111');x.fillStyle=gr;x.fillRect(0,0,w,h);
+      x.fillStyle=b;x.beginPath();x.arc(w/2,62,22+i*3,0,7);x.fill();x.fillRect(16,118,w-32,8);x.fillRect(26,132,w-52,6)})),Math.min(H-10,15),.15).position.x=(i-1)*4.2});
+    shopFront(pl,8,tex(512,56,(x,w,h)=>{x.fillStyle='#e71a0f';x.fillRect(0,0,w,h);txt(x,w,h,'CGV  CINEMA','900 34px '+KF,'#fff','4px')}),
+      tex(320,112,(x,w,h)=>{x.fillStyle='#ffd2c8';x.fillRect(0,0,w,h);txt(x,w,52,'TICKETS','bold 30px '+KF,'#e71a0f');x.fillStyle='#e8b8ac';for(let i=0;i<4;i++)x.fillRect(20+i*75,64,60,40)}),0xd8d4d0);done.cgv=E}
+  window.__shops3=done}}
 // ---------- 먼 탑 3개 (2026-12-08 사용자 승인 시안 docs/mockups/seoul_far_towers.html 3번: 실제 색 + 빨간 항공 불·꼭대기 빛) ----------
 // 롯데월드타워(동 7km)·N서울타워(남산 위, 북 7km)·63빌딩(서 9km). 안개(330m)·카메라(1600m) 밖이라 진짜 자리에 못 둔다 →
 // 하늘 다음 첫째로 그리고(깊이 안 씀) 건물·땅이 그 위를 덮는다. 매 프레임 카메라에서 진짜 방향으로 FD(1000m, 하늘 공 1100m 안)에 두고 FD/진짜 거리만큼 줄이되 1.5배(진짜 크기면 손톱만 해서). 판은 늘 카메라를 본다
