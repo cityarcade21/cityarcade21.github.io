@@ -4,7 +4,7 @@ const {chromium}=require('playwright');
 const city=process.argv[2]||'seoul';
 const p=await b.newPage({viewport:{width:900,height:600}});const e=[];p.on('pageerror',x=>e.push(x.message));
 await p.route(/fonts\.|open-meteo|script\.google|googleusercontent/,r=>r.abort());
-await p.addInitScript(()=>{try{localStorage.setItem('ca-player',JSON.stringify({pid:'qa0',name:'qa',sent:1}))}catch(e){}
+await p.addInitScript(()=>{try{localStorage.setItem('ca-player',JSON.stringify({char:'kay',pid:'qa0',name:'qa',sent:1}))}catch(e){}
  window.__dc={calls:0,tris:0};const G=HTMLCanvasElement.prototype.getContext;
  HTMLCanvasElement.prototype.getContext=function(t,o){const g=G.call(this,t,o);if(g&&/webgl/.test(t)&&!g.__w){g.__w=1;
   const de=g.drawElements.bind(g),da=g.drawArrays.bind(g);g.drawElements=(m,c,ty,of)=>{__dc.calls++;__dc.tris+=c/3;de(m,c,ty,of)};g.drawArrays=(m,f,c)=>{__dc.calls++;__dc.tris+=c/3;da(m,f,c)};

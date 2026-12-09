@@ -1,0 +1,2 @@
+rrover:Object.assign({},BASE_T,{belt:1.16,hood:.05,ws0:1.25,ws1:.72,roofH:1.84,roofEnd:-1.95,rearEnd:-2.2,rearPow:.5,tumble:.07,bp:-.1,cp:-1.1,dp:-1.85,doorEnd:-1.05,wheel:1.2,lift:.12,wide:1.07,noseW:.05,cap:[.12,.1,.18,.03,.16,.03],sport:false}),
+taycan:Object.assign({},BASE_T,{belt:.84,hood:.27,ws0:.75,ws1:-.25,roofH:1.31,roofEnd:-.85,rearEnd:-2.0,rearPow:1.9,tumble:.27,bp:-.35,cp:-1.35,doorEnd:-1.1,wheel:1.06,lift:-.02,wide:1.06,noseW:.24,sport:false}),

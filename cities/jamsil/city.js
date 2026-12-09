@@ -3,7 +3,7 @@
    실제 상호(롯데월드타워·매직아일랜드 등)는 쓰지 않는다: 모양만, 이름은 가상 */
 window.CITY={
   id:'jamsil',
-  name:'Jamsil',
+  name:'Seoul Jamsil',
   label:'JAMSIL',
   area:'Seokchon Lake',
   tz:'Asia/Seoul',
@@ -26,6 +26,7 @@ window.CITY={
   places:['Jamsil Station','Seokchon Station','Songpa Station','Seokchon Lake','Songpa Naru Park','Seokchon-dong Tombs','Samjeondo Monument','Olympic Park'],   // 2026-12-05 잠실 이름으로(시안 ③-3)
   // 거리 모양(엔진 STY). 상점 이름은 32개, 게임 글자는 영어
   style:{
+    peds:150,   // 길 행인 수(기본 90, 2026-12-07 사용자 요청 "위쪽 길에도 사람 많게")
     lakeDrop:3,   // 석촌호수 호숫가 산책로를 위쪽 길보다 낮추는 깊이(m, 2026-12-05 사용자 선택 3m. 4~5로 바꾸면 계단 단 수·옹벽·물 높이가 따라 바뀐다. 0이면 평평)
     street:'blue',lights:'bar',streetSigns:false,subway:false,crowd:{lon:127.1000,lat:37.5133,r:220},shopReach:14,
     // 위층 간판(2026-12-03 승인 시안): 높이 35m 이하·유리 아닌 건물에만, 층마다 거의 다 채우고(8%만 건너뜀), 45% 확률로 세로 돌출간판
@@ -58,6 +59,23 @@ window.CITY={
     {n:'SONGPA NARU STATION',lon:127.1121,lat:37.5103,big:1,mm:'송파나루역'},
     {n:'SEOKCHON GOBUN STATION',lon:127.0970,lat:37.5024,big:1,mm:'석촌고분역'},
     {n:'SEOKCHON-DONG TOMBS',lon:127.10218,lat:37.5033,big:1,mm:'석촌동 고분군'},   // 2026-12-05 명소(실제 유적, extras.js relics)
-    {n:'SAMJEONDO MONUMENT',lon:127.10166,lat:37.51057,big:1,mm:'삼전도비'}
+    {n:'SAMJEONDO MONUMENT',lon:127.10166,lat:37.51057,big:1,mm:'삼전도비'},
+    // 2026-12-08 명소 5곳(시안 jamsil_landmarks5.html 1번, extras.js lm5). free: 건물에 붙이지 않고 미니맵 이름만. 상업 건물 이름은 지어낸 것
+    {n:'SKY NEEDLE MALL',x:81,z:-465,free:1,mm:'스카이니들몰'},
+    {n:'CASTLE WORLD',x:-469,z:-175,free:1,mm:'캐슬월드'},
+    {n:'LAKE CROWN HOTEL',x:-323,z:-205,free:1,mm:'레이크크라운호텔'},
+    {n:'SEOUL NORI MADANG',x:-467,z:14,free:1,mm:'서울놀이마당'},
+    {n:'LAKESIDE STAGE',x:-230,z:-55,free:1,mm:'수변무대'},
+    // 2026-12-08 명소 7곳 더(시안 jamsil_landmarks7.html, extras.js lm7). 호텔 레이크·송파구청은 실명(사용자 선택·공공시설)
+    {n:'NEEDLE DEPT STORE',x:-130,z:-363,free:1,mm:'니들백화점'},
+    {n:'CASTLE GOLD TOWER',x:-268,z:-539,free:1,mm:'캐슬골드타워'},
+    {n:'PALACE TWINS',x:-842,z:-170,free:1,mm:'팰리스트윈스'},
+    {n:'SONGPA-GU OFFICE',x:224,z:-562,free:1,mm:'송파구청'},
+    {n:'BANGI FOOD ALLEY',x:335,z:-480,free:1,mm:'방이 먹자골목'},
+    {n:'GIANT DUCK',x:-196,z:26,free:1,noMap:1,mm:'노란 오리'},
+    {n:'HOTEL LAKE',x:-215,z:291,free:1,mm:'호텔 레이크'},
+    // 2026-12-08 송파대로 가게 2곳(시안 jamsil_bk_lg.html 둘 다 1번, 실명 사용자 선택, extras.js lm8)
+    {n:'BURGER KING',x:136,z:147,free:1,mm:'버거킹'},
+    {n:'LG BEST SHOP',x:90,z:79,free:1,mm:'LG베스트샵'}
   ]
 };

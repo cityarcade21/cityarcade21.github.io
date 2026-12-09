@@ -16,34 +16,34 @@ const JIG={K:170,C:9,max:.0315,acc:.2,amax:6,walk:.6};
 let MP=null;
 // 카지노 K 옷(2026-12-06 사용자 선택 1·1, 시안 docs/mockups/casino_kay_outfits.jpg): 티+반바지·목폴라·칵테일 드레스·장교 군복 4모양 중 무작위, 색도 무작위.
 // ?fit=<id>면 그 옷, 'tee'면 티+반바지. 오프숄더·후드 등 다른 본편 옷은 쓰지 않는다
-const FIT_SHAPES=['tee','turtleneck','cocktail','officer','longtee'];   // longtee 목폴라 반팔 롱드레스(옆트임 게임용) 2026-12-07 사용자 추가
+const FIT_SHAPES=['tee','turtleneck','cocktail','officer','longtee','bunny','kal'];   // kal 승무원 유니폼(하이힐, 앉기용 치마) 2026-12-08   // bunny 바니걸(카지노 전용 casinoOnly, 하이힐 heel) 2026-12-07   // longtee 목폴라 반팔 롱드레스(옆트임 게임용) 2026-12-07 사용자 추가
 function fit(dir){const want=new URLSearchParams(location.search).get('fit');
  return fetch(dir+'outfits/list.json').then(r=>r.json()).then(Ls=>{Ls=Ls.filter(o=>FIT_SHAPES.includes(o.shape));let it=want&&Ls.find(o=>o.id===want);
   if(!it){const sh=[...new Set(Ls.map(o=>o.shape))],s1=sh[Math.random()*sh.length|0],c=Ls.filter(o=>o.shape===s1);it=c[Math.random()*c.length|0]}
-  if(!it||it.shape==='tee')return null;return fetch(dir+'outfits/'+it.shape+'.json').then(r=>r.json()).then(O=>({O,tex:it.tex,id:it.id}))}).catch(()=>null)}
+  if(!it||it.shape==='tee')return null;return fetch(dir+'outfits/'+it.shape+'.json').then(r=>r.json()).then(O=>({O,tex:it.tex,id:it.id,heels:it.heels&&it.heels[Math.random()*it.heels.length|0]}))   /* heels: 하이힐 그림 목록 중 하나(승무원 2026-12-08) */}).catch(()=>null)}
 function model(){const dir='../chars/kay/';
  return MP||(MP=Promise.all([fetch(dir+'hero_game.json').then(r=>r.json()),fit(dir)]).then(([M,F])=>new Promise((res,rej)=>{const L=new T.TextureLoader();let pend=0;M.G=[];window.__kayFit=F?F.id:'tee';
   // 옷을 입으면(본 게임 kayModel과 같은 방식): 티·반바지를 빼고, 옷에 가려질 몸 삼각형(F.O.hide [시작,개수])도 빼고, 옷 메시와 'skin'(몸 그림) 메시를 더한다
-  const MS=[];for(const m of M.meshes){if(F&&(m.name==='tee'||m.name==='shorts'))continue;let idx=m.idx;
+  const MS=[];for(const m of M.meshes){if(F&&(m.name==='tee'||m.name==='shorts'||(F.O.noBase||[]).includes(m.name)))continue;   /* noBase: 하이힐 옷은 운동화 뺌 */let idx=m.idx;
    if(F&&m.name==='body'){const hd=new Uint8Array(idx.length/3),H=F.O.hide;for(let k=0;k<H.length;k+=2)hd.fill(1,H[k],H[k]+H[k+1]);idx=[];for(let t=0;t<hd.length;t++)if(!hd[t])idx.push(m.idx[t*3],m.idx[t*3+1],m.idx[t*3+2])}
    MS.push(Object.assign({},m,{idx,ds:!!m.alpha||['shorts','tee'].includes(m.name)}))}
-  if(F)for(const m of F.O.meshes)MS.push(Object.assign({},m,{tex:m.name==='skin'?'body.jpg':'outfits/'+F.tex,ds:!!m.double}));
+  if(F)for(const m of F.O.meshes)MS.push(Object.assign({},m,{tex:m.name==='skin'?'body.jpg':'outfits/'+(m.tex&&m.name==='heels'?(F.heels||m.tex):F.tex),ds:!!m.double}));
   for(const m of MS){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(m.pos.flat(),3));g.setAttribute('uv',new T.Float32BufferAttribute(m.uv.flat(),2));g.setIndex(m.idx);
    if(m.n)g.setAttribute('normal',new T.Float32BufferAttribute(m.n,3));else g.computeVertexNormals();
    g.setAttribute('skinIndex',new T.Uint16BufferAttribute(m.skinIndex,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(m.skinWeight,4));
-   pend++;const t=L.load(dir+m.tex,()=>{if(--pend===0)res(M)},undefined,rej);t.encoding=T.sRGBEncoding;t.anisotropy=4;
+   pend++;const t=L.load(dir+m.tex,()=>{if(--pend===0)res(M)},undefined,rej);M.heel=F&&F.O.heel||null;t.encoding=T.sRGBEncoding;t.anisotropy=4;
    const hair=m.name==='hair',mat=new T.MeshLambertMaterial({map:t,skinning:true,side:m.ds?T.DoubleSide:T.FrontSide,transparent:!!m.alpha&&!hair,alphaTest:hair?.55:m.alpha?.35:0,depthWrite:!m.alpha||hair,emissive:KC.emi,emissiveMap:t});
    mat.color.setScalar(KC.bright);
    if(m.col){const c=[];for(const v of m.col)c.push(v,v,v);g.setAttribute('color',new T.Float32BufferAttribute(c,3));mat.vertexColors=true}
    M.G.push({g,mat,order:m.order||0})}})))}
 function inst(M,g){
  const root=new T.Group(),g2=new T.Group();g2.scale.setScalar(KC.sc);
- let mn=1e9;for(const m of M.meshes)for(const q of m.pos)if(q[1]<mn)mn=q[1];g2.position.y=-mn*KC.sc+.01;root.add(g2);
+ let mn=1e9;for(const m of M.meshes)for(const q of m.pos)if(q[1]<mn)mn=q[1];g2.position.y=-mn*KC.sc+.01+(M.heel?M.heel.lift*10*KC.sc:0);root.add(g2);   /* heel.lift: Room1009 단위(몸 0.1배) → 몸 단위 ×10 */
  const bones=[],B={},BD={};
  for(const bd of M.bones){const bn=new T.Bone();bn.name=bd.name;BD[bd.name]=bd;const ph=bd.parent?BD[bd.parent].head:[0,0,0];bn.position.set(bd.head[0]-ph[0],bd.head[1]-ph[1],bd.head[2]-ph[2]);(bd.parent?B[bd.parent]:g2).add(bn);B[bd.name]=bn;bones.push(bn)}
  g.add(root);root.updateMatrixWorld(true);const skel=new T.Skeleton(bones);
  const dirOf=n=>{const b=BD[n];return new T.Vector3(b.tail[0]-b.head[0],b.tail[1]-b.head[1],b.tail[2]-b.head[2])};
- const K={B,BD,g2,root,ph:0,mv:0,py:B.pelvis.position.y,pz:B.pelvis.position.z,mn,Lt:dirOf('thigh_l').length(),Lc:dirOf('calf_l').length(),arm:{},fk:{}};
+ const K={heel:M.heel,B,BD,g2,root,ph:0,mv:0,py:B.pelvis.position.y,pz:B.pelvis.position.z,mn,Lt:dirOf('thigh_l').length(),Lc:dirOf('calf_l').length(),arm:{},fk:{}};
  for(const s of ['l','r']){const U=dirOf('upperarm_'+s),F=dirOf('lowerarm_'+s);K.arm[s]={La:U.length(),Lb:F.length(),U:U.normalize(),F:F.normalize(),E:U.clone().cross(_kZ)}}
  for(const s of ['l','r']){const sg=s==='l'?1:-1,h=n=>new T.Vector3().fromArray(BD[n].head),kn=h('pinky_01_'+s).sub(h('index_01_'+s)).normalize();K.fk[s]=kn}
  K.palm={};for(const s of ['l','r']){const h=n=>new T.Vector3().fromArray(BD[n].head),f=h('middle_01_'+s).sub(h('hand_'+s)).normalize(),n=new T.Vector3().crossVectors(K.fk[s],f);if(s==='r')n.negate();n.addScaledVector(f,-n.dot(f)).normalize();K.palm[s]={inv:new T.Matrix4().makeBasis(f,n,new T.Vector3().crossVectors(f,n)).invert()}}
@@ -83,6 +83,7 @@ function walk(K,dt,sp){
   const R=K.arm[s],S=s==='l'?{r:-29,f:6,e:14,t:25}:{r:-30,f:5,e:12,t:22},sw=sn*.34*mv,el=S.e+10*mv+Math.max(0,-sn)*14*mv,tw=S.t;
   B['upperarm_'+s].quaternion.setFromAxisAngle(_kX,sw).multiply(q.setFromAxisAngle(_kY,-sg*S.f*DEG)).multiply(q.setFromAxisAngle(_kZ,sg*S.r*DEG)).multiply(q.setFromAxisAngle(R.U,sg*tw*DEG));
   B['lowerarm_'+s].quaternion.setFromAxisAngle(R.E,(el-39)*DEG)}
+ heelFeet(K);
  const tw=Math.sin(p)*mv;
  B.pelvis.position.y=K.py-drop-sh;B.pelvis.position.z=K.pz;
  B.pelvis.quaternion.setFromAxisAngle(_kY,tw*.07);
@@ -92,12 +93,14 @@ function walk(K,dt,sp){
  B.neck_01.quaternion.setFromAxisAngle(_kY,-1.2*DEG).multiply(q.setFromAxisAngle(_kX,.2*DEG));
  B.head.quaternion.setFromAxisAngle(_kY,-1.8*DEG+tw*.05).multiply(q.setFromAxisAngle(_kX,2.4*DEG*(1-mv)))}
 const _h=new T.Vector3(),_p=new T.Vector3();
+function heelFeet(K){if(!K.heel)return;for(const s of ['l','r']){K.B['foot_'+s].quaternion.multiply(_kq.setFromAxisAngle(_kX,K.heel.foot*DEG));if(K.heel.toe)K.B['ball_'+s].quaternion.setFromAxisAngle(_kX,-K.heel.toe*DEG)}}   // 하이힐 옷: 발끝 세우기
 function sit(K,g){const B=K.B,q=_kq,P=g.seat!=null?Object.assign({},KSIT,KSOFA):KSIT,sc=KC.sc;resetBones(K);
  // 엉덩이: 골반 뼈를 의자 높이에 맞춘다(엉덩이 살 두께 약 .1m). g(바깥 그룹)의 y는 카지노 코드가 -.05로 둔다
  const hipW=(g.seat!=null?g.seat:P.seat)+.1-g.position.y;/* g.seat: 의자 대신 다른 높이(VIP 소파 2026-12-07) */B.pelvis.position.y=(hipW-K.g2.position.y)/sc-B.Root.position.y;B.pelvis.position.z=K.pz;K.g2.position.z=P.fwd||0;
  for(const s of ['l','r']){const sg=s==='l'?1:-1,cr=P.cross&&s==='r';
   if(cr){B['thigh_'+s].quaternion.setFromAxisAngle(_kX,-100*DEG).multiply(q.setFromAxisAngle(_kZ,20*DEG));B['calf_'+s].quaternion.setFromAxisAngle(_kX,84*DEG).multiply(q.setFromAxisAngle(_kZ,-8*DEG));B['foot_'+s].quaternion.setFromAxisAngle(_kX,20*DEG)}
   else{B['thigh_'+s].quaternion.setFromAxisAngle(_kX,-(84-(P.cross?4:0))*DEG).multiply(q.setFromAxisAngle(_kZ,-sg*(P.knee-(P.cross&&s==='l'?3:0))*DEG));B['calf_'+s].quaternion.setFromAxisAngle(_kX,(80+(P.cross?6:0))*DEG);B['foot_'+s].quaternion.setFromAxisAngle(_kX,-6*DEG)}}
+ heelFeet(K);
  B.spine_01.quaternion.setFromAxisAngle(_kX,(P.lean-P.back)*.5*DEG);B.spine_02.quaternion.setFromAxisAngle(_kX,P.lean*.3*DEG);B.spine_03.quaternion.setFromAxisAngle(_kX,(P.lean*.3+P.back*.3)*DEG);
  B.neck_01.quaternion.setFromAxisAngle(_kX,P.head*.4*DEG);B.head.quaternion.setFromAxisAngle(_kX,P.head*.6*DEG);
  K.root.updateWorldMatrix(true,true);

@@ -4,10 +4,10 @@ const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const [q,shots]=[process.argv[2],JSON.parse(process.argv[3])];
 const p=await b.newPage({viewport:{width:900,height:600}});const e=[];p.on('pageerror',x=>e.push(x.message));p.on('console',m=>{if(m.type()==='error')e.push(m.text())});
-await p.route(/fonts\.|open-meteo|script\.google|googleusercontent/,r=>r.abort());await p.addInitScript(()=>{try{localStorage.setItem('ca-player',JSON.stringify({pid:'qa0',name:'qa',sent:1}))}catch(e){}});
+await p.route(/fonts\.|open-meteo|script\.google|googleusercontent/,r=>r.abort());await p.addInitScript(()=>{try{localStorage.setItem('ca-player',JSON.stringify({char:'kay',pid:'qa0',name:'qa',sent:1}))}catch(e){}});
 await p.goto((process.argv[5]||'http://127.0.0.1:8765/')+q);await p.waitForTimeout(5000);
-await p.click('#tapStart').catch(()=>{});await p.waitForTimeout(800);await p.click('#start').catch(()=>{});await p.waitForTimeout(6000);
-const info=await p.evaluate(()=>({parks:(window.__parks||[]).map(o=>o.name+':'+o.trees+(o.big?'B':'')).join(' '),media:(window.__media||[]).length,exits:(window.__exits||[]).length}));
+await p.click('#tapStart').catch(()=>{});await p.waitForTimeout(800);await p.evaluate(()=>document.getElementById('start')&&document.getElementById('start').click());await p.waitForTimeout(6000);
+const info=await p.evaluate(()=>({parks:(window.__parks||[]).map(o=>o.name+':'+o.trees+(o.big?'B':'')).join(' '),media:(window.__media||[]).length,exits:(window.__exits||[]).length,gn:window.__gnScreens,can:window.__gnCanopy}));
 for(const [tag,c,l] of shots){const d=await p.evaluate(([c,l])=>{const T=window.THREE;const r=window.__R||window.__r||(window.__r=new T.WebGLRenderer({preserveDrawingBuffer:true}));if(!window.__R)r.setSize(900,600);window.__scene.traverse(o=>{if(o.isMesh)o.visible=true});   // 게임 렌더러로 찍는다(올린 뒤 JS 사본을 버리므로 새 렌더러로는 합친 물체가 안 보임). 차 뒤쪽도 보이게 숨김을 푼다
  const cam=new T.PerspectiveCamera(60,1.5,.1,1500);cam.position.set(...c);cam.lookAt(...l);r.render(window.__scene,cam);return r.domElement.toDataURL()},[c,l]);
  require('fs').writeFileSync(process.argv[4]+tag+'.png',Buffer.from(d.split(',')[1],'base64'))}

@@ -36,6 +36,7 @@ window.CITY={
     {n:'PLACE DE LA CONCORDE',lon:2.3212,lat:48.8656,mm:'CONCORDE'},{n:'GRAND PALAIS',lon:2.3125,lat:48.8661},{n:'LES INVALIDES',lon:2.3125,lat:48.8556,mm:'INVALIDES'},{n:'MADELEINE',lon:2.3245,lat:48.8700},
     {n:'OPÉRA GARNIER',lon:2.3317,lat:48.8720,mm:'OPÉRA'},{n:'TUILERIES',lon:2.3270,lat:48.8635,park:1,big:1},{n:'CHAMPS-ÉLYSÉES',lon:2.3070,lat:48.8698},{n:"MUSÉE D'ORSAY",lon:2.3266,lat:48.8600,mm:'ORSAY'},
     {n:'TROCADÉRO',lon:2.2890,lat:48.8620},{n:'PONT NEUF',lon:2.3413,lat:48.8571},{n:'PALAIS ROYAL',lon:2.3372,lat:48.8637},
-    {n:'LUXEMBOURG',lon:2.3372,lat:48.8467,park:1,big:1},{n:'PANTHÉON',lon:2.3464,lat:48.8462}   // 2026-12-07 지도 남쪽 넓힘
+    {n:'LUXEMBOURG',lon:2.3372,lat:48.8467,park:1,big:1},{n:'PANTHÉON',lon:2.3464,lat:48.8462},
+    {n:'LES HALLES',lon:2.3472,lat:48.8619},{n:'PRINTEMPS',lon:2.3277,lat:48.8740},{n:'ODÉON',lon:2.3387,lat:48.8495},{n:'FONTAINE SAINT-MICHEL',lon:2.34371,lat:48.85321,mm:'ST-MICHEL'},{n:'SHAKESPEARE AND COMPANY',lon:2.34710,lat:48.85258,mm:'SHAKESPEARE'}   // 2026-12-08 대형 건물 3곳(사용자 선택: 미니맵 이름 넣기)   // 2026-12-07 지도 남쪽 넓힘
   ]
 };

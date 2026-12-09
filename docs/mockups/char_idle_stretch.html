@@ -1,0 +1,10 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>캐릭터 고르기 대기 동작: 스트레칭 랜덤</title>
+<base href="../../">
+<style>body{margin:0;background:#15121f;color:#eee;font:14px/1.45 system-ui,sans-serif;padding:16px}h1{font-size:17px;margin:0 0 4px}p{margin:0 0 10px;color:#b9b3cc;font-size:13px}
+.c{background:#1d1830;border:1px solid #3a3358;border-radius:16px;padding:60px 12px 0;max-width:420px;overflow:hidden}
+.row{display:flex;justify-content:space-around;align-items:flex-end;height:300px;-webkit-mask:linear-gradient(180deg,#000 88%,transparent);mask:linear-gradient(180deg,#000 88%,transparent)}
+.f{position:relative;height:100%}.f img{height:100%;display:block}#lab{font-weight:700;color:#ffd24a;height:22px}</style>
+<h1>대기 동작: 스트레칭 랜덤</h1><p>평소에는 숨쉬기와 무게 옮기기, 4~9초마다 스트레칭 하나를 랜덤으로 합니다.</p><div id="lab"></div>
+<div class="c"><div class="row"><div class="f" data-w="jack"><img src="img/chars/jack.webp" alt=""></div><div class="f" data-w="kay"><img src="img/chars/kay.webp" alt=""></div></div></div>
+<script src="lib/three.min.js"></script><script src="chars/idle.js"></script>
+<script>for(const f of document.querySelectorAll('.f'))CharIdle(f,f.dataset.w)</script></html>

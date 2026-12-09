@@ -19,7 +19,7 @@ const SHOT={manhattan:{hour:19},paris:{hour:18},seoul:{hour:19},patagonia:{hour:
   const b=await chromium.launch();
   try{for(const id of (process.argv[2]||Object.keys(SHOT).join(',')).split(',')){const S=SHOT[id]||{hour:19};
     const c=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2});
-    await c.addInitScript(()=>localStorage.setItem('ca-player',JSON.stringify({pid:'shot',name:'ClaudeTest'})));await c.route(/script\.google/,r=>r.abort());
+    await c.addInitScript(()=>localStorage.setItem('ca-player',JSON.stringify({char:'kay',pid:'shot',name:'ClaudeTest'})));await c.route(/script\.google/,r=>r.abort());
     const p=await c.newPage();await p.goto(`${BASE}t_shot.html?city=${id}&hour=${S.hour}&wx=clear`);await p.waitForFunction(()=>window.__cityReady,null,{timeout:120000});
     await p.addStyleTag({content:'#title,#splash,#cityIntro,.arcTop,#ver,#idPanel{display:none!important}'});
     if(S.cam)await p.evaluate(S=>window.__SHOT=S,S);
