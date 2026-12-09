@@ -18,11 +18,11 @@ function sbParts(B,o,L){
   const zs=[];for(let z=CL-.3;z<CL-.135;z+=.03)zs.push(z);for(let k=0;k<=8;k++)zs.push(CL-.13+.128*Math.sin(k/16*Math.PI));
   for(const s of [1,-1]){
     box(1,s*x0,s*x1,gt+.01,gt-lh,zf+.004,.02,[.1,.11,.13]);
-    const n=3,cw=(x1-.02-x0-.02)/n;for(let k=0;k<n;k++)box(2,s*(x0+.02+cw*k+.008),s*(x0+.02+cw*(k+1)-.008),gt-.014,gt-lh+.014,zf+.01,.02,C.head);
+    box(2,s*(x0+.015),s*(x1-.004),gt-.012,gt-lh+.012,zf+.01,.02,[.86,.9,.96]);box(2,s*(x0+.05),s*(x0+.17),gt-.022,gt-lh+.022,zf+.014,.02,C.head);
     box(2,s*(gx+.012),s*(gx+.034),gt-lh,gb+.03,zf+.006,.02,C.drl);box(2,s*(gx-.1),s*(gx+.034),gb+.052,gb+.03,zf+.006,.02,C.drl);
-    box(1,s*wf*.8,s*wf*.94,gb+.06,yB+.1,zf-.016,.02,dk)}                                         // 범퍼 양 끝 세로 통풍구
-  band(1,zs,gt-lh,gt+.01,.006,[.1,.11,.13]);band(2,zs.filter(z=>z>CL-.12),gt-lh+.014,gt-.014,.012,C.head);
-  band(2,zs.filter(z=>z<CL-.14),gt-lh+.02,gt-.02,.012,C.orange);                              // 옆 방향지시등
+    box(1,s*wf*.86,s*wf*.93,gb+.07,yB+.12,zf-.02,.02,dk)}                                         // 범퍼 양 끝 세로 통풍구
+  band(1,zs,gt-lh,gt+.01,.006,[.1,.11,.13]);band(2,zs.filter(z=>z>CL-.2),gt-lh+.012,gt-.012,.012,[.86,.9,.96]);
+  band(2,zs.filter(z=>z<CL-.2),gt-lh+.02,gt-.02,.012,C.orange);                              // 옆 방향지시등
   // 범퍼: 아래 넓은 흡기구 + 은색 아래 판
   box(1,-wf*.62,wf*.62,yB+.08,yB-.015,CL-.03,.1,dk);
   if(o.skid)box(1,-wf*.5,wf*.5,yB+.016,yB-.03,CL-.004,.06,sil);
@@ -30,9 +30,8 @@ function sbParts(B,o,L){
   const zr=-CL-.004,tw=o.tw,tx=wr*.985-tw/2,tt=yR+.07,tb=tt-o.tl,py=yR-.3;
   for(const s of [1,-1]){box(1,s*(tx-tw/2-.012),s*(tx+tw/2),tt+.012,tb-.012,zr+.015,.05,dk);
     box(2,s*(tx-tw/2),s*(tx+tw/2),tt,tb,zr+.008,.05,C.tail);
-    box(2,s*(tx-tw/2+.024),s*(tx+tw/2-.024),tt-.035,tb+.2,zr+.004,.05,C.tailDim);             // 속이 어두운 테두리 등
-    box(2,s*(tx-tw/2+.014),s*(tx+tw/2-.014),tb+.15,tb+.07,zr+.002,.05,[.92,.92,.9]);          // 후진등
-    box(2,s*wr*.5,s*wr*.76,yRB+.06,yRB+.03,zr-.03,.02,C.tailDim)}                              // 범퍼 반사판
+    box(2,s*(tx-tw/2+.022),s*(tx+tw/2-.022),tt-.03,tb+.03,zr+.004,.05,[.82,.74,.76]);box(2,s*(tx-tw/2),s*(tx+tw/2),tt-.2,tb+.2,zr+.002,.05,C.tail);             // 속이 어두운 테두리 등
+        box(2,s*wr*.5,s*wr*.76,yRB+.06,yRB+.03,zr-.03,.02,C.tailDim)}                              // 범퍼 반사판
   const zq=zs.filter(z=>z>CL-.15).map(z=>-z);band(1,zq,tb-.012,yR-.01,.006,dk);band(2,zq,tb,yR-.02,.012,C.tail);
   box(1,-tx+tw/2+.03,tx-tw/2-.03,yR-.05,yR-.1,zr-.004,.02,o.blk?[.12,.125,.14]:C.chrome);     // 뒷유리 아래 가로 줄
   box(1,-.3,.3,py+.085,py-.085,zr+.004,.02,[.03,.03,.035]);                                   // 번호판 자리
@@ -46,8 +45,7 @@ function sbParts(B,o,L){
   if(o.belt)patch(B,1,T.dp-.03,T.ws0-.16,7.09,7.16,.014,sil);
   const wm=secAt(0)[3][0];
   for(const s of [1,-1]){B.geo(1,new THREE.BoxGeometry(.15,.03,1.5),mat(s*(wm+.02),.3+L+.1,.01),o.board);
-    B.geo(1,new THREE.BoxGeometry(.035,.03,1.9),mat(s*.6,T.roofH+.085,-.85),o.rail);
-    for(const z of [-.02,-.85,-1.68])B.geo(1,new THREE.BoxGeometry(.045,.06,.1),mat(s*.6,T.roofH+.05,z),o.rail)}
+    B.geo(1,new THREE.BoxGeometry(.03,.03,1.7),mat(s*.62,T.roofH+.04,-.9),o.rail)}
 }
 function sbWheel(W,o){   // 큰 휠, 굵은 살 6개(0 은색, 1 검정) 또는 가는 살 6쌍(2)
   const sil=[.8,.82,.85],face=o.wh===1?[.09,.09,.105]:sil;
@@ -72,6 +70,7 @@ module.exports=[
   ['mat(0,(fs[0][1]+fs[6][1])/2-.02,CL+.01),C.plate)','mat(0,T.sb?fs[0][1]+.17:(fs[0][1]+fs[6][1])/2-.02,CL+.01),C.plate)'],
   ['patch(B,1,T.bp+.23,T.bp+.41,6.0,6.3,.01,T.rr?','patch(B,1,T.bp+.23,T.bp+.41,6.0,6.3,.01,T.rr||(T.sb&&T.sb.blk)?'],
   ['patch(B,1,T.doorEnd+.12,T.doorEnd+.3,6.0,6.3,.01,T.rr?','patch(B,1,T.doorEnd+.12,T.doorEnd+.3,6.0,6.3,.01,T.rr||(T.sb&&T.sb.blk)?'],
+  ['else patch(B,1,2.17,CL,1.5,4.3,.008,C.black);','else patch(B,1,2.17,CL,1.5,T.sb?2.9:4.3,.008,C.black);'],
   ['if(T.dp&&T.lift&&!T.rr){','if(T.dp&&T.lift&&!T.rr&&!T.sb){'],
   ['function makeAxle(golf,ww,rr){','function makeAxle(golf,ww,rr,sb){'],
   ['if(rr){prof[0].x=','if(rr||sb){prof[0].x='],
