@@ -1001,10 +1001,40 @@ function capHash(segs,cell,margin){
       for(let j=Math.floor((Math.min(c.az,c.bz)-r)/cell);j<=Math.floor((Math.max(c.az,c.bz)+r)/cell);j++){const k=K(i,j);let a=H.get(k);if(!a)H.set(k,a=[]);a.push(c)}}
   return (x,z)=>H.get(K(Math.floor(x/cell),Math.floor(z/cell)))||EMPTY;
 }
+const RAD_ISL=2.2;   // 섬 자리 캡슐 반폭(내 차 반지름 1.35 + 여유)
 const segsOf=(list,hwf)=>{const o=[];for(const e of list)for(let i=1;i<e.pts.length;i++)o.push({ax:e.pts[i-1][0],az:e.pts[i-1][1],bx:e.pts[i][0],bz:e.pts[i][1],hw:hwf?hwf(e):e.hw,e});return o};
 const EDGE_Q=capHash(segsOf(DEDGES),20,4);   // 도로 그래프에서 길 찾기용(광장 제외)
-const DRIVE_Q=capHash(segsOf(DEDGES).concat(segsOf(PLAZAS.filter(p=>p.name==='BROADWAY'),p=>p.w/2)),20,4);   // 차가 달릴 수 있는 곳 (타임스스퀘어 광장 포함)
-const ROAD_Q=capHash(segsOf(EDGES).concat(segsOf(PLAZAS,p=>p.w/2)),20,10);   // 길처럼 트인 곳 (그리기 판단용)
+const DRIVE_S=segsOf(DEDGES).concat(segsOf(PLAZAS.filter(p=>p.name==='BROADWAY'),p=>p.w/2));
+/* 분리 도로 사거리의 가운데 섬 지우기(2026-12-09 사용자 선택): 가운데 섬이 있는 큰길(일방통행 두 줄)이 다른 길과 만나는 사거리 안에, 차도로 사방이 막힌 작은 보도 조각이 남아 길 한가운데를 막았다.
+   같은 이름의 마주 보는 일방통행 두 줄을 잇는 짧은 길(32m 이하)들로 사거리 묶음을 만들고, 그 둘레 안에서 차도에 완전히 둘러싸인 250㎡ 이하·길이 24m 이하 조각만 차도로 바꾼다(그림·턱·부딪힘 모두. 사거리 밖으로 이어지는 긴 분리대는 그대로).
+   조각은 0.6m 칸 줄마다 캡슐로 DRIVE_Q·ROAD_Q에 넣고(e는 묶음 안의 길), 바닥은 그 길의 e.isl 네모로 칠한다. 묶음 안 길(e.inJ)은 차선·횡단보도를 그리지 않는다. 시험: ?noisl=1로 끔, window.__jisl */
+const ISL_S=(()=>{const out=[];if(new URLSearchParams(location.search).get('noisl'))return out;const CS=.6,HW=RAD_ISL,q={d:0,nx:0,nz:0,e:null},par=new Map();let cnt=0,area=0;
+  const find=n=>{while(par.get(n)!==n){par.set(n,par.get(par.get(n)));n=par.get(n)}return n},uni=(a,b)=>{for(const n of [a,b])if(!par.has(n))par.set(n,n);par.set(find(a),find(b))};
+  const away=(e,n)=>{const A=e.a===n.id,p=A?e.pts[1]:e.pts[e.pts.length-2],l=Math.hypot(p[0]-n.x,p[1]-n.z)||1;return [(p[0]-n.x)/l,(p[1]-n.z)/l,A?1:-1]};   // 교차점에서 멀어지는 방향, 흐름이 나가면 +1
+  for(const c of DEDGES){if(c.len<3||c.len>32||c.a===c.b)continue;const A=NODES[c.a],B=NODES[c.b],L=Math.hypot(B.x-A.x,B.z-A.z)||1,cx=(B.x-A.x)/L,cz=(B.z-A.z)/L;let ok=false;
+    for(const ea of A.de){if(ok)break;if(ea===c||!ea.ow)continue;const da=away(ea,A);if(Math.abs(da[0]*cx+da[1]*cz)>.5)continue;
+      for(const eb of B.de){if(eb===c||eb===ea||!eb.ow||eb.name!==ea.name)continue;const db=away(eb,B);if((da[0]*db[0]+da[1]*db[1])*da[2]*db[2]<-.8){ok=true;break}}}
+    if(ok)uni(c.a,c.b)}
+  if(!par.size)return out;
+  const IN=[];for(const e of DEDGES)if(e.len<=32&&e.a!==e.b&&par.has(e.a)&&par.has(e.b)){uni(e.a,e.b);IN.push(e)}
+  const G=new Map();for(const n of par.keys()){const r=find(n);let g=G.get(r);if(!g)G.set(r,g=[]);g.push(NODES[n])}
+  const Q0=capHash(DRIVE_S,20,4);
+  for(const [r,g] of G){if(g.length<3)continue;let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(const n of g){x0=Math.min(x0,n.x);x1=Math.max(x1,n.x);z0=Math.min(z0,n.z);z1=Math.max(z1,n.z)}
+    x0-=8;z0-=8;const W=Math.ceil((x1+8-x0)/CS),H=Math.ceil((z1+8-z0)/CS),M=new Uint8Array(W*H),st=[];   // 0 길 밖, 1 차도, 2 바깥과 이어짐, 3 섬
+    for(let j=0;j<H;j++)for(let i=0;i<W;i++)if(roadDepth(Q0,x0+(i+.5)*CS,z0+(j+.5)*CS,q).d>=0)M[j*W+i]=1;
+    const fill=(s,v)=>{const cells=[];st.length=0;st.push(s);M[s]=v;while(st.length){const k=st.pop(),i=k%W,j=(k-i)/W;cells.push(k);
+      for(const [a,b] of [[i-1,j],[i+1,j],[i,j-1],[i,j+1]]){if(a<0||b<0||a>=W||b>=H)continue;const m=b*W+a;if(!M[m]){M[m]=v;st.push(m)}}}return cells};
+    for(let i=0;i<W;i++){if(!M[i])fill(i,2);const k=(H-1)*W+i;if(!M[k])fill(k,2)}for(let j=0;j<H;j++){if(!M[j*W])fill(j*W,2);const k=j*W+W-1;if(!M[k])fill(k,2)}
+    const own=IN.find(e=>find(e.a)===r);let got=false;
+    for(let s=0;s<W*H;s++){if(M[s])continue;const cells=fill(s,3);let ia=W,ib=0,ja=H,jb=0;for(const k of cells){const i=k%W,j=(k-i)/W;if(i<ia)ia=i;if(i>ib)ib=i;if(j<ja)ja=j;if(j>jb)jb=j}
+      if(cells.length*CS*CS>250||Math.hypot(ib-ia+1,jb-ja+1)*CS>24)continue;   // 길쭉한 조각(사거리 사이의 짧은 분리대)은 남긴다
+      got=true;cnt++;area+=cells.length*CS*CS;cells.sort((a,b)=>a-b);
+      for(let k=0;k<cells.length;){let m=k;while(m+1<cells.length&&cells[m+1]===cells[m]+1)m++;const i0=cells[k]%W,i1=cells[m]%W,j=(cells[k]-i0)/W,z=z0+(j+.5)*CS,ax=x0+i0*CS,bx=x0+(i1+1)*CS;
+        out.push({ax,az:z,bx,bz:z,hw:HW,e:own});(own.isl||(own.isl=[])).push([ax-CS,z-CS,bx+CS,z+CS]);k=m+1}}
+    if(got)for(const e of IN)if(find(e.a)===r)e.inJ=true}
+  window.__jisl={n:cnt,area:Math.round(area),segs:out.length};return out})();
+const DRIVE_Q=capHash(DRIVE_S.concat(ISL_S),20,4);   // 차가 달릴 수 있는 곳 (타임스스퀘어 광장, 사거리 안 섬 자리 포함)
+const ROAD_Q=capHash(segsOf(EDGES).concat(segsOf(PLAZAS,p=>p.w/2),ISL_S),20,10);   // 길처럼 트인 곳 (그리기 판단용)
 function roadDepth(Q,x,z,out){ // 가장 깊이 들어가 있는 도로 띠 기준: d>0 이면 도로 안, (nx,nz)는 그 도로 가운데 쪽
   let best=-1e9,bx=0,bz=0,be=null;
   for(const c of Q(x,z)){const dx=c.bx-c.ax,dz=c.bz-c.az,L2=dx*dx+dz*dz||1;let t=((x-c.ax)*dx+(z-c.az)*dz)/L2;t=t<0?0:t>1?1:t;
@@ -1218,7 +1248,7 @@ function* genGround(TC){const scene=TC.G;CUR=TC.G;CURK=TC.K;try{
   if(!TC.K||PP.p.length)flatMesh(PP,shared(TC,'path',()=>groundMat(walkTex,STY.pathColor||0xb8a8a0,0,true)),1);
   // 차도
   const R=flatBuf();
-  for(const e of TC.E){stripAlong(R,e.pts,e.cum,0,e.len,-e.hw,e.hw,.02,12);for(const q of e.pts)disc(R,q[0],q[1],e.hw,.02,12)}
+  for(const e of TC.E){stripAlong(R,e.pts,e.cum,0,e.len,-e.hw,e.hw,.02,12);for(const q of e.pts)disc(R,q[0],q[1],e.hw,.02,12);if(e.isl)for(const r of e.isl)flatQuad(R,[r[0],r[1]],[r[2],r[1]],[r[2],r[3]],[r[0],r[3]],.02,12)}   // e.isl: 사거리 안 섬 자리를 차도로 칠함
   if(!TC.K||R.p.length)flatMesh(R,GROUND.road=shared(TC,'road',()=>groundMat(asphaltTex,0,0,true)),1);
   // 보행 광장 (타임스스퀘어 등): 교차하는 차도 아래에 깔린다
   const PZ=flatBuf();for(const p of TC.PZ){const c=cumOf(p.pts);stripAlong(PZ,p.pts,c,0,c[c.length-1],-p.w/2,p.w/2,.015,8);for(const q of p.pts)disc(PZ,q[0],q[1],p.w/2,.015,8,12)}
@@ -1227,6 +1257,7 @@ function* genGround(TC){const scene=TC.G;CUR=TC.G;CURK=TC.K;try{
   const Y=flatBuf(),Wt=flatBuf(),C=flatBuf(),Z=flatBuf();
   const crossHW=(n,e)=>{let m=0;for(const o of NODES[n].e)if(o!==e)m=Math.max(m,o.hw);return m};
   for(const e of TC.E){
+    if(e.inJ)continue;   // 분리 도로 사거리 안쪽 토막: 선을 그리지 않는다
     const ia=NODES[e.a].e.length>=3,ib=NODES[e.b].e.length>=3;
     const s0=ia?crossHW(e.a,e)+4.4:0,s1=ib?e.len-crossHW(e.b,e)-4.4:e.len;if(s1-s0<2)continue;
     stripAlong(C,e.pts,e.cum,ia?s0-4.4:0,ib?s1+4.4:e.len,-e.hw,-e.hw+.18,.035,4);stripAlong(C,e.pts,e.cum,ia?s0-4.4:0,ib?s1+4.4:e.len,e.hw-.18,e.hw,.035,4);
@@ -1836,7 +1867,7 @@ if(TC.K){CUR=SCN;yield 'lamps';CUR=TC.G;CURK=TC.K}
 {
   const spots=[];
   for(const e of (STY.lamps===false?[]:TC.LE)){let sd=R()<.5?1:-1;for(let s=10;s<e.len-6;s+=40){const p=edgeAt(e,s),o=sd*(e.hw+.9),x=p.x-p.dz*o,z=p.z+p.dx*o;
-    if(x>VIEW.x0&&x<VIEW.x1&&z>VIEW.z0&&z<VIEW.z1&&!inBuilding(x,z,.4))spots.push([x,z,-p.dz*sd,p.dx*sd]);sd=-sd}}
+    if(x>VIEW.x0&&x<VIEW.x1&&z>VIEW.z0&&z<VIEW.z1&&!inBuilding(x,z,.4)&&!(e.inJ&&roadDepth(ROAD_Q,x,z,_road).d>0))spots.push([x,z,-p.dz*sd,p.dx*sd]);sd=-sd}}
   const poleG=new THREE.CylinderGeometry(.1,.14,7.5,6).translate(0,3.75,0);
   const headG=new THREE.BoxGeometry(.7,.16,.4);
   const poolG=new THREE.PlaneGeometry(22,22).rotateX(-Math.PI/2);   // 가로등 빛 웅덩이를 넓게(밤에 지나는 사람이 보이게)
@@ -3902,7 +3933,7 @@ function pedOffset(e,side){for(const extra of [2.4,1.6,3.2,1.1]){const o=side*(e
 function placePed(q,near){
   for(let k=0;k<40;k++){const e=TS_EDGES.length&&(STY.crowdOnly||Math.random()<(STY.crowdShare??.35))?pick(TS_EDGES,Math.random):randEdge(),   // style.crowdOnly: 사람은 crowd 둘레 길에만(엘 찰텐 마을), style.crowdShare: crowd 쪽 비율(기본 .35)
 s=e.pa+Math.random()*Math.max(0,e.len-e.pa-e.pb),side=Math.random()<.5?-1:1,o=pedOffset(e,side),p=edgeAt(e,s),x=p.x-p.dz*o,z=p.z+p.dx*o,d=Math.hypot(x-act.x,z-act.z);
-    if((near?d<95:(d>40&&d<105))&&!inBuilding(x,z,.3)||k===39){Object.assign(q,{e,s,dir:Math.random()<.5?-1:1,off:o,toff:o,x,z,state:'walk',t:0,fall:0,vx:0,vz:0});return}}
+    if((near?d<95:(d>40&&d<105))&&!inBuilding(x,z,.3)&&!e.inJ||k===39){Object.assign(q,{e,s,dir:Math.random()<.5?-1:1,off:o,toff:o,x,z,state:'walk',t:0,fall:0,vx:0,vz:0});return}}
 }
 function initPeds(){for(let i=0;i<PED_N;i++){const q={i,sp:rf(1.1,1.7),ph:Math.random()*6,attn:Math.random()<.94,h:0};placePed(q,true);peds.push(q);
   PED.torso.setColorAt(i,new THREE.Color(pick(CLOTH,Math.random)));PED.armL.setColorAt(i,new THREE.Color(PED.torso.instanceColor?pick(CLOTH,Math.random):0xffffff));
@@ -3957,7 +3988,7 @@ function updatePeds(dt){
       if(q.t>28||(amb&&q.t>4))placePed(q,false);continue}
     const e=q.e;
     if(q.state==='walk'){if(!q.transit)q.s+=q.dir*q.sp*dt;
-      if(q.s<e.pa||q.s>e.len-e.pb){const n=q.s<e.pa?e.a:e.b,opts=NODES[n].e.filter(o=>o!==e);
+      if(q.s<e.pa||q.s>e.len-e.pb){const n=q.s<e.pa?e.a:e.b;let opts=NODES[n].e.filter(o=>o!==e&&!o.inJ);if(!opts.length)opts=NODES[n].e.filter(o=>o!==e);   // 사거리 안쪽 토막(inJ)은 피한다
         if(opts.length){const ne=pick(opts,Math.random);q.e=ne;q.dir=ne.a===n?1:-1;q.s=ne.a===n?ne.pa+.01:ne.len-ne.pb-.01;   // 다음 길로: 지금 서 있는 쪽 보도를 고른다(건너야 하면 횡단보도로 걸어서)
           const p0=edgeAt(ne,q.s),oa=pedOffset(ne,1),ob=pedOffset(ne,-1),da=Math.hypot(p0.x-p0.dz*oa-q.x,p0.z+p0.dx*oa-q.z),db=Math.hypot(p0.x-p0.dz*ob-q.x,p0.z+p0.dx*ob-q.z);q.toff=q.off=da<db?oa:ob}else{q.dir=-q.dir;q.s=clamp(q.s,e.pa+.01,e.len-e.pb-.01)}}
       else if(e.drive&&e.len>30&&q.s>10&&q.s<e.len-10&&Math.random()<dt*.005){q.state='cross';q.toff=-q.off;q.csp=rf(1.5,2.4)}}   // 무단횡단 빈도 .012→.005(절반 이하, 2026-12-09 사용자 요청)
