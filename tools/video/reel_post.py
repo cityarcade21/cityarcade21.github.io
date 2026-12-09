@@ -22,6 +22,7 @@ GRADE = {  # 그림자 색, 밝은 곳 색, 채도, 대비
     "dusk": ((0.05, 0.03, 0.09), (1.10, 1.0, 0.90), 1.15, 1.10),
     "rain": ((0.00, 0.05, 0.09), (1.04, 1.0, 0.96), 1.10, 1.12),
     "night": ((0.01, 0.03, 0.10), (1.08, 1.0, 0.92), 1.15, 1.10),
+    "photo": ((0.01, 0.015, 0.02), (1.04, 1.01, 0.97), 0.92, 1.04),  # 휴대폰 사진처럼: 채도 낮춤, 대비 약하게
 }
 _cache = {}
 def scene_at(t):
@@ -66,11 +67,12 @@ def grade(a, g, fi):
     a = a * (1 + (np.array(hi) - 1) * lum)                 # 밝은 곳에 색
     a = (a - .5) * con + .5                                # 대비
     a = lum + (a - lum) * sat                              # 채도
+    ph = g == "photo"
     b = blur(np.clip((a - .62) / .38, 0, 1) ** 1.5 * a, 46) # 빛 번짐
-    a = 1 - (1 - np.clip(a, 0, 1)) * (1 - b * .75)
-    a = a * VIG[..., None]
+    a = 1 - (1 - np.clip(a, 0, 1)) * (1 - b * (.3 if ph else .75))
+    a = a * (1 - (1 - VIG[..., None]) * (.35 if ph else 1))
     rng = np.random.default_rng(fi)
-    a = a + rng.normal(0, .028, (H // 2, W // 2, 1)).repeat(2, 0).repeat(2, 1)  # 필름 알갱이
+    a = a + rng.normal(0, .012 if ph else .028, (H // 2, W // 2, 1)).repeat(2, 0).repeat(2, 1)  # 필름 알갱이
     return np.clip(a, 0, 1)
 
 def text_c(d, y, s, f, fill=(255, 255, 255, 255), shadow=True, sp=0):

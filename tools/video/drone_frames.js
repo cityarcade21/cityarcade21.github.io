@@ -1,4 +1,4 @@
-// 밤 하늘: SKY='[[0,"#03040f"],...]' FC='#1a1630' 환경 변수, 포트는 PORT. 맨해튼 드론 시점 프레임 찍기(2026-12-09, 노을 하늘을 직접 그리고 바닥을 넓힘). 서버 8802 켜고: node tools/video/drone_frames.js <폴더> <프레임수> <시각> "[카메라 시작x,y,z, 끝x,y,z, 보는곳 시작x,y,z, 끝x,y,z]" [W] [H]. 소리는 ffmpeg 바람·도시 소리를 합침. 릴스용 추가 환경 변수(2026-12-09 PO7): SIM=fps(게임 시계를 프레임마다 1/fps초씩 넘겨 사람·차·비가 제 속도로 움직임), CROWD=반지름(카메라 시작 땅 둘레로 행인·차를 모음), CARS=추가 차 수, EASE=lin|io|out|in, SHAKE=손떨림 m, NOSC=1(바닥 판을 키우지 않음, 거리 장면), NOVIS=1(반투명 물체는 억지로 켜지 않음, 거리 장면의 차 유령 없앰), WIN=창문 불 세기(0~1), WINC=창문 불 색. 프레임마다 지평선 높이를 <폴더>/hz.json에 적음
+// 밤 하늘: SKY='[[0,"#03040f"],...]' FC='#1a1630' 환경 변수, 포트는 PORT. 맨해튼 드론 시점 프레임 찍기(2026-12-09, 노을 하늘을 직접 그리고 바닥을 넓힘). 서버 8802 켜고: node tools/video/drone_frames.js <폴더> <프레임수> <시각> "[카메라 시작x,y,z, 끝x,y,z, 보는곳 시작x,y,z, 끝x,y,z]" [W] [H]. 소리는 ffmpeg 바람·도시 소리를 합침. 릴스용 추가 환경 변수(2026-12-09 PO7): SIM=fps(게임 시계를 프레임마다 1/fps초씩 넘겨 사람·차·비가 제 속도로 움직임), CROWD=반지름(카메라 시작 땅 둘레로 행인·차를 모음), CARS=추가 차 수, EASE=lin|io|out|in, SHAKE=손떨림 m, SKIP=프레임 사이 넘길 게임 프레임 수(미리보기용), NOSC=1(바닥 판을 키우지 않음, 거리 장면), NOVIS=1(반투명 물체는 억지로 켜지 않음, 거리 장면의 차 유령 없앰), WIN=창문 불 세기(0~1), WINC=창문 불 색. 프레임마다 지평선 높이를 <폴더>/hz.json에 적음
 const {chromium}=require('playwright'),fs=require('fs');
 const [,,DIR,N,HOUR,PATH,W='540',H='960']=process.argv;const P=JSON.parse(PATH);fs.mkdirSync(DIR,{recursive:true});
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
@@ -27,7 +27,7 @@ if(SIM)await p.evaluate(([P,CR,CARS])=>{const r=window.__R,o=r.render.bind(r);r.
 const step=async n=>{for(let i=0;i<n;i++)await p.evaluate(F=>{const q=window.__Q;window.__Q=[];window.__now+=1000/F;q.forEach(cb=>{try{cb(window.__now)}catch(e){}})},SIM)};
 if(SIM)await step(Math.round(SIM*1.2));
 const HZ=[];
-for(let i=0;i<+N;i++){if(SIM&&i)await step(1);const t0=+N>1?i/(+N-1):0,E=process.env.EASE||'lin',t=E==='io'?t0*t0*(3-2*t0):E==='out'?1-(1-t0)*(1-t0):E==='in'?t0*t0:t0,SH=+(process.env.SHAKE||0),ti=i/(SIM||25);
+for(let i=0;i<+N;i++){if(SIM&&i)await step(+(process.env.SKIP||1));const t0=+N>1?i/(+N-1):0,E=process.env.EASE||'lin',t=E==='io'?t0*t0*(3-2*t0):E==='out'?1-(1-t0)*(1-t0):E==='in'?t0*t0:t0,SH=+(process.env.SHAKE||0),ti=i/(SIM||25);
   const sh=[0,1,2,3,4,5].map(k=>SH*(Math.sin(ti*(1.7+k*.61)*6.283+k*2.1)*.6+Math.sin(ti*(3.9+k*.37)*6.283+k*.7)*.4)*(k>2?2.5:1));
   const res=await p.evaluate(([P,t,W,H,sh])=>{const T=THREE,r=window.__R,s=window.__scene,c=window.__cam;const L=(a,b)=>a+(b-a)*t;
   s.traverse(o=>{if(window.NOVIS&&o.isMesh&&o.material&&o.material.transparent&&!o.isLineSegments){o.visible=false;return}if(o.isMesh||o.isPoints||o.isSprite||o.isInstancedMesh)o.visible=true;if(o.isMesh)o.frustumCulled=false;if(window.DETAIL&&o.isMesh&&o.material&&o.material.userData&&o.material.userData.src)o.visible=false});if(s.fog){s.fog.near=+(window.FN||1400);s.fog.far=+(window.FF||4200)}
