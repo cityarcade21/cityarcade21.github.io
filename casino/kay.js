@@ -9,6 +9,8 @@ const _kX=new T.Vector3(1,0,0),_kY=new T.Vector3(0,1,0),_kZ=new T.Vector3(0,0,1)
 const KC=window.__KC={sc:.102,emi:0x343434,bright:1};
 // KSIT: 의자 앉은 자세. seat 엉덩이 아래 의자 높이(m, 카지노 의자 윗면 .59), lean 상체 앞으로(도), hx·hz·hy 두 손 자리(몸 기준 m), knee 무릎 벌림(도), cross 다리 꼬기(1), lap 왼손을 무릎에(1), head 고개 숙임(도)
 const KSIT=window.__KSIT={seat:.59,lean:4,hx:.17,hz:.5,hy:.97,knee:6,cross:0,lap:2,head:3,back:3,fwd:.1};   // 2026-12-06 사용자 선택 D(두 손 무릎 위)
+// KSOFA: VIP 소파(g.seat 있을 때)에서만 덮어쓰는 값. 허리 꼿꼿이·가슴 펴고 턱 들기(2026-12-07 사용자 선택 ②, 시안 docs/mockups/casino_vip_kay_posture.png)
+const KSOFA=window.__KSOFA={lean:-4,back:6,head:-4};
 const KW={A:.36,add:5,bob:.65,len:1.5*.102/.11};   // 한 걸음 주기 길이: 본 게임 값을 키에 맞춰 줄임
 const JIG={K:170,C:9,max:.0315,acc:.2,amax:6,walk:.6};
 let MP=null;
@@ -90,7 +92,7 @@ function walk(K,dt,sp){
  B.neck_01.quaternion.setFromAxisAngle(_kY,-1.2*DEG).multiply(q.setFromAxisAngle(_kX,.2*DEG));
  B.head.quaternion.setFromAxisAngle(_kY,-1.8*DEG+tw*.05).multiply(q.setFromAxisAngle(_kX,2.4*DEG*(1-mv)))}
 const _h=new T.Vector3(),_p=new T.Vector3();
-function sit(K,g){const B=K.B,q=_kq,P=KSIT,sc=KC.sc;resetBones(K);
+function sit(K,g){const B=K.B,q=_kq,P=g.seat!=null?Object.assign({},KSIT,KSOFA):KSIT,sc=KC.sc;resetBones(K);
  // 엉덩이: 골반 뼈를 의자 높이에 맞춘다(엉덩이 살 두께 약 .1m). g(바깥 그룹)의 y는 카지노 코드가 -.05로 둔다
  const hipW=(g.seat!=null?g.seat:P.seat)+.1-g.position.y;/* g.seat: 의자 대신 다른 높이(VIP 소파 2026-12-07) */B.pelvis.position.y=(hipW-K.g2.position.y)/sc-B.Root.position.y;B.pelvis.position.z=K.pz;K.g2.position.z=P.fwd||0;
  for(const s of ['l','r']){const sg=s==='l'?1:-1,cr=P.cross&&s==='r';
@@ -124,7 +126,7 @@ window.makeKay=function(scene){
  g.play=(n,sp)=>{g.want=n;if(sp!==undefined)g.speed=sp};
  g.mixer=null;
  g.ready=model().then(M=>{K=inst(M,g);g.K=K;g.mixer={update(dt){clock+=dt;
-   if(g.want==='sit'){const k=JSON.stringify(KSIT)+g.seat+g.position.y+g.rotation.y+KC.sc;if(sitK!==k||K.mv>0){K.mv=0;sit(K,g);sitK=k}lx=null;jig(K,dt,.4);return}
+   if(g.want==='sit'){const k=JSON.stringify(KSIT)+JSON.stringify(KSOFA)+g.seat+g.position.y+g.rotation.y+KC.sc;if(sitK!==k||K.mv>0){K.mv=0;sit(K,g);sitK=k}lx=null;jig(K,dt,.4);return}
    if(sitK){sitK='';K.B.hand_l.quaternion.identity();K.B.hand_r.quaternion.identity();fingers(K,0)}   // 일어서면 앉을 때 돌린 손목을 되돌린다(2026-12-07: 테이블에서 일어선 뒤 손바닥이 뒤를 향했음)
    const x=g.position.x,z=g.position.z;let sp=0;if(lx!==null&&dt>0)sp=Math.min(3,Math.hypot(x-lx,z-lz)/dt);lx=x;lz=z;
    if(g.want!=='walk')sp=0;K.spF=(K.spF||0)+(sp-(K.spF||0))*Math.min(1,dt*10);

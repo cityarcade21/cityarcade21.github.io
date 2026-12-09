@@ -549,3 +549,4 @@
 - (0.258) 2026-12-07 운전석 K 롱드레스(longtee) 흠 고침: 앞 허리 계단, 종아리가 뒤판 뚫는 것, 옆트임 꼭대기 이빨 모양(도구 game_lap_crease.py·game_calf_back.py·game_slit_v.py, 자세한 건 docs/room1009_outfits.md 맨 아래)
 - (0.259) 2026-12-07 파리 지도를 남쪽으로 넓힘(위도 48.851 → 48.8435): 뤽상부르 공원(연못·메디치 분수 물)·팡테옹, 공원 관광객 무리 80명, 미니맵 명소 2곳. map.js 277 → 353KB, 건물 칸 72 → 96개(사용자 선택, paris2 → 어려운 일 8)
 - 카지노 VIP 대화: Kay를 VIP와 같은 높이·같은 줄에 앉힘(②), 세로 화면 카메라를 4.6m→3.0m로 당겨 두 사람 약 1.6배(A안, 시안 docs/mockups/casino_vip_kay_sit.png·casino_vip_talk_cam.png), 대화 중 머리 위 이름표 숨김
+- 카지노 VIP 소파: Kay가 허리 꼿꼿이·가슴 펴고 턱 든 자세로 앉음(KSOFA, 소파에서만, 테이블 의자 자세는 그대로. 사용자 선택 ②, 시안 docs/mockups/casino_vip_kay_posture.png)
