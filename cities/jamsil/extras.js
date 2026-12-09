@@ -470,6 +470,40 @@ CX.tick=(prev=>(dt,T)=>{prev&&prev(dt,T);const t=performance.now()/1000;
   if(DUCK){DUCK.g.position.y=DUCK.Y+Math.sin(t*.9)*.25;DUCK.g.rotation.y=DUCK.ry+Math.sin(t*.25)*.12;DUCK.g.rotation.z=Math.sin(t*.7)*.025}
   if(GUJET){const h=.85+Math.sin(t*1.6)*.2;GUJET.scale.y=h;GUJET.position.y=1.8+1.6*h}
   for(const s of SMOKE){s.t=(s.t+dt*.25)%1;s.o.position.set(s.x+Math.sin(s.t*6+s.x)*.3,1+s.t*3.5,s.z);s.o.scale.setScalar(.6+s.t*2.2)}})(CX.tick);
+/* 송파대로 가게 2곳(2026-12-08 잠실5, 시안 docs/mockups/jamsil_bk_lg.html 둘 다 1번, 실명은 사용자 선택)
+   ① 버거킹(송파대로 472, bld1672 추정): 1층 위 건물 폭 빨간 띠 간판 + 빨강·크림 줄무늬 차양 + 1층 불빛 유리·문
+   ② LG 베스트샵(송파대로 476, bld474): 옥상 흰 바탕 와인색 글씨 큰 간판 + 1층 위 와인색 띠 간판 + 1층 통유리 쇼룸(TV·냉장고·세탁기)
+   두 건물은 엔진 상점·층 간판·차양을 끈다(b.noShop, 아래 wallMat). 송파대로 쪽 벽은 길 가운데 점(ROAD)을 향한 벽 */
+const LM8={bk:[136,147,27.2],lg:[90,79,23.8]},ROAD8={bk:[102,147],lg:[52,79]};
+CX.wallMat=(prev=>(b,h,X)=>{if(b.pts&&((Math.abs(h-LM8.bk[2])<.6&&isAt(b,LM8.bk,8))||(Math.abs(h-LM8.lg[2])<.6&&isAt(b,LM8.lg,8))))b.noShop=true;return prev(b,h,X)})(CX.wallMat);
+const lm8=X=>{const THREE=X.THREE,info={};
+  const cv=(w,h,draw)=>{const [c,x]=X.cnv(w,h);draw(x,w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=X.aniso;return t};
+  const plane=(m,w,h,f,y,off,along)=>{const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m),a=along||0;o.position.set(f.x+f.nx*off-f.nz*a,y,f.z+f.nz*off+f.nx*a);o.rotation.y=Math.atan2(f.nx,f.nz);X.scene.add(o);return o};
+  const B=m=>new THREE.MeshBasicMaterial({map:m}),Lm=(c,e)=>new THREE.MeshLambertMaterial({color:c,emissive:e||0});
+  // 1층 유리(불빛) 그림: 칸 n개, 가운데 문
+  const glass=(W,H,bg,frame,draw)=>cv(W,H,(x,w,h)=>{x.fillStyle=bg;x.fillRect(0,0,w,h);if(draw)draw(x,w,h);x.fillStyle=frame;x.fillRect(0,0,w,10);x.fillRect(0,h-8,w,8);const n=6;for(let k=0;k<=n;k++)x.fillRect(k*(w-10)/n,0,10,h)});
+  // ① 버거킹
+  {const b=bldAt(...LM8.bk,10);if(b){const f=faceTo(b.pts,...ROAD8.bk,10);if(f){const w=f.L*.96;
+    plane(B(glass(1024,256,'#f2b86a','#3b2a22',(x,W,H)=>{x.fillStyle='#e9a24f';for(let k=0;k<6;k++)x.fillRect(k*W/6+30,H*.62,W/6-60,14);x.fillStyle='#6a3b22';x.fillRect(W/2-50,30,100,H-38)})),w,3.6,f,1.8,.08);
+    plane(B(cv(1024,96,(x,W,H)=>{x.fillStyle='#d62300';x.fillRect(0,0,W,H);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font='900 72px Arial Black,Arial,sans-serif';x.fillText('BURGER KING',W/2,H/2+3,W*.7)})),w,2.2,f,5.3,.12);
+    // 줄무늬 차양: 벽에서 1.4m 나온 비스듬한 판(아래 테두리 반원 무늬)
+    const at=cv(512,128,(x,W,H)=>{for(let k=0;k<16;k++){x.fillStyle=k%2?'#f5ebdc':'#d62300';x.fillRect(k*W/16,0,W/16,H)}}),am=new THREE.MeshLambertMaterial({map:at,emissive:0x220400,side:THREE.DoubleSide});
+    const aw=new THREE.Mesh(new THREE.PlaneGeometry(w,1.6),am);aw.position.set(f.x+f.nx*.72,3.9,f.z+f.nz*.72);aw.rotation.order='YXZ';aw.rotation.y=Math.atan2(f.nx,f.nz);aw.rotation.x=-1.0;X.scene.add(aw);
+    info.bk={w:+w.toFixed(1),L:+f.L.toFixed(1)}}}}
+  // ② LG 베스트샵
+  {const b=bldAt(...LM8.lg,10);if(b){const f=faceTo(b.pts,...ROAD8.lg,10);if(f){const w=f.L*.96,WINE='#a50034';
+    plane(B(glass(1024,256,'#eef4fa','#9fb0c2',(x,W,H)=>{const tv=(px,py,pw,ph,c)=>{x.fillStyle='#1b1f2a';x.fillRect(px,py,pw,ph);x.fillStyle=c;x.fillRect(px+5,py+5,pw-10,ph-10)};
+      tv(40,40,170,100,'#3a7bd5');x.fillStyle='#555';x.fillRect(118,140,14,20);x.fillStyle='#c9ced6';x.fillRect(260,30,80,210);x.fillStyle='#9aa';x.fillRect(298,30,3,210);
+      x.fillStyle='#f4f6f8';x.fillRect(400,120,80,120);x.fillStyle='#7f9bb5';x.beginPath();x.arc(440,180,28,0,7);x.fill();tv(540,50,140,80,'#e0569b');x.fillStyle='#c9ced6';x.fillRect(720,30,80,210);tv(840,40,150,90,'#2fbf8f')})),w,3.6,f,1.8,.08);
+    const sign=(W,H,bg,fg)=>B(cv(W,H,(x,w,h)=>{x.fillStyle=bg;x.fillRect(0,0,w,h);if(bg==='#fff'){x.strokeStyle=WINE;x.lineWidth=14;x.strokeRect(7,7,w-14,h-14)}x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';x.font='800 '+Math.round(h*.6)+'px system-ui,sans-serif';x.fillText('LG 베스트샵',w/2,h/2+4,w*.82)}));
+    plane(sign(1024,96,WINE,'#fff'),w,2,f,4.6,.12);
+    // 옥상 간판: 벽 끝에서 1.5m 안쪽, 앞뒤 두 면 + 다리
+    const sw=Math.min(f.L*.75,22),sh=Math.min(4.5,sw*.22),y=b.h+.8+sh/2,ins=-1.5,m=sign(1024,224,'#fff',WINE);
+    plane(m,sw,sh,f,y,ins);const bk=plane(new THREE.MeshLambertMaterial({color:0xdddddd}),sw,sh,f,y,ins-.05);bk.rotation.y+=Math.PI;
+    for(const a of [-sw*.35,sw*.35]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.25,.9,.25),Lm(0x777777,0x111111));leg.position.set(f.x+f.nx*(ins-.1)-f.nz*a,b.h+.45,f.z+f.nz*(ins-.1)+f.nx*a);X.scene.add(leg)}
+    info.lg={w:+w.toFixed(1),roof:+sw.toFixed(1),L:+f.L.toFixed(1)}}}}
+  window.__lm8=info};
+CX.init=(prev=>X=>{prev(X);try{lm8(X)}catch(e){console.warn('lm8',e)}})(CX.init);
 // 팰리스 쌍둥이 벽: 크림색 + 층 띠 창
 let PALM=null;
 CX.wallMat=(prev=>(b,h,X)=>{if(b.pts&&Math.abs(h-LM7.hotel[2])<.6&&isAt(b,LM7.hotel,25)){const M=krMats(X);return M.off[1]}   // 호텔 레이크: 아파트 동 번호가 붙지 않게 업무 건물 유리로
@@ -483,6 +517,7 @@ const B=()=>({p:[],n:[],u:[]});
    - 걷는 높이는 CX.groundY(x,z): 구덩이 안은 -DROP, 계단 위는 비탈, 섬과 바깥은 0. 엔진이 0.45m 넘는 높이 차를 벽처럼 막으므로 계단으로만 오르내린다(차는 원래 차도 밖으로 못 나온다)
    - 계단은 OSM 계단(map.js walk 종류 1) 가까운 물가에, 옹벽에 붙여 벽과 나란히 내려간다(단 높이 0.2m → 3m면 15단). 위쪽에는 평평한 참(1.4m)이 있어 그리로 드나든다
    lakeDrop이 0이면 예전처럼 평평하다 */
+const WMAX=14;   // 낮은 산책로 최대 너비(m). 2026-12-09 사용자 선택 시안 jamsil_lakeforest.html ④: 7→14로 넓혀 위쪽 빈 땅을 줄이고 남은 곳은 숲(forest)
 const DROP=Math.max(0,+((window.CITY||{}).style||{}).lakeDrop||0),WDROP=.35,RISE=.2,RUN=.3,LAND=1.4,SWID=1.5,STW=[12,10,8],SD=5.4,SK=6,SCW=1.6,PN=10,PD=12,PU=7,PW=[70,60,50,40,30],PR=[35,30,25,20,15];
 /* 모서리 계단광장(2026-12-08 사용자 선택, 시안 docs/mockups/jamsil_corner_plaza.html 위치 1·모양 3 → 크기 jamsil_corner_plaza_big.html 3 "아주 크게"):
    호수 바깥 끝 모서리 4곳(서호 서쪽 끝 2, 동호 동쪽 끝 2). 물가 곡선을 따라 휜 폭 PW(70m부터) 계단(PN단, 깊이 PD) + 그 뒤 돌바닥 광장(깊이 PU)
@@ -511,7 +546,7 @@ const shore=X=>{if(SHORE)return SHORE;const MAP=window.CITY_MAP||{},WS=MAP.water
     const S=[];for(let i=0;i<R.length;i++){const a=R[i],b=R[(i+1)%R.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]),k=Math.max(1,Math.round(L/2));for(let j=0;j<k;j++)S.push([a[0]+(b[0]-a[0])*j/k,a[1]+(b[1]-a[1])*j/k])}
     const NS=S.length,pts=S.map((p,i)=>{const a=S[(i-1+NS)%NS],b=S[(i+1)%NS];let tx=b[0]-a[0],tz=b[1]-a[1];const l=Math.hypot(tx,tz)||1;tx/=l;tz/=l;let nx=tz,nz=-tx;if(wet([p[0]+nx*1.5,p[1]+nz*1.5])){nx=-nx;nz=-nz}
       const seam=![.6,1.5,3].some(d=>wet([p[0]+nx*d,p[1]+nz*d])||wet([p[0]-nx*d,p[1]-nz*d]));   // 양쪽 다 물이 아님 = 너비 없는 이음선
-      let w=0;if(!seam)for(let d=1;d<=7;d+=1){if(!free(p[0]+nx*d,p[1]+nz*d))break;w=d}return {x:p[0],z:p[1],nx,nz,tx,tz,w,seam}});
+      let w=0;if(!seam)for(let d=1;d<=WMAX;d+=1){if(!free(p[0]+nx*d,p[1]+nz*d))break;w=d}return {x:p[0],z:p[1],nx,nz,tx,tz,w,seam}});
     for(let it=0;it<2;it++)pts.forEach((q,i)=>{const a=pts[(i-1+NS)%NS].w,b=pts[(i+1)%NS].w;q.w2=Math.min(q.w,(a+b+q.w*2)/4)});pts.forEach(q=>{q.w=q.w2;q.we=q.w>=1.5?q.w:0});   // 너비가 갑자기 튀지 않게. we: 산책로가 없으면 0(옹벽이 물가에 바로 선다)
     /* 구덩이 고리: 산책로 바깥 끝 점들을 이은 닫힌 선. 땅 구멍(CX.groundHoles)·옹벽·난간·높이(CX.groundY)가 모두 이 고리를 쓴다.
        꼬인 고리로 땅에 구멍을 내면 그 둘레 바닥이 구덩이를 덮으므로 반드시 꼬임 없는 고리로 만든다:
@@ -762,6 +797,31 @@ const lake=X=>{const THREE=X.THREE,MAP=window.CITY_MAP||{},WS=MAP.water||[];if(!
   for(const [list,m] of [[RAIL,L(0x2e3238,0x08090a)],[POST,L(0x2e3238,0x08090a)],[TRUNK,L(0x5a3b2e,0x0c0806)],[CROWN,L(0xf4b6c8,0x3a2030,{flatShading:true})],[LAMP,L(0x2a2a30,0x060608)],[BULB,new THREE.MeshBasicMaterial({color:0xffe7a0})],[STEP,L(0xcfc8bc,0x181614)],[BRAIL,L(0xb4ada2,0x141210)],[WOOD,L(0x8a7868,0x120c08,{map:woodT})],[WRAIL,L(0xf4f4f2,0x202020)],[STAND,L(0xa89a88,0x0a0806,{map:woodT})],[PLZP,L(0x6f6a64,0x0c0b0a)],[TIER,L(0xc4b29a,0x0c0a08,{map:woodT})],[BED,L(0x4c7a45,0x0a140a)],[BENCH,L(0x7a5132,0x140c06)]])
     if(list.length)X.scene.add(new THREE.Mesh(merge(THREE,list),m));
   for(const [G,m] of [[PST,L(0xb8a184,0x0c0a08,{side:THREE.DoubleSide})],[PRS,L(0x7d6b58,0x0a0806,{side:THREE.DoubleSide})],[PPV,L(0xd8d0c0,0x141312,{side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})]])if(G.p.length)X.scene.add(new THREE.Mesh(mk(G),m));
+
+  /* 호숫가 숲(2026-12-09 사용자 선택, 시안 docs/mockups/jamsil_lakeforest.html ④): 옹벽 위 ~ 차도 옆 보도(차도에서 4m) 사이 빈 땅에 풀·흙 바닥 + 나무를 빽빽이.
+     활엽수·소나무·벚나무 섞음(InstancedMesh 4개), 줄기는 걸을 때 부딪힘(CX.solids). 계단 광장 뒤 돌바닥·스탠드 입구·다리 끝·건물·이미 있는 기둥 둘레는 비운다 */
+  if(DROP){const R0=(CX.solids||[]).slice(),FS=[],FG=B(),allL=SH.LOOPS,inPit=(x,z)=>allL.some(L=>inR([x,z],L));
+    const nearBr=(x,z,m)=>BRIDGES.some(b=>{if(x<b.bb[0]-m||x>b.bb[2]+m||z<b.bb[1]-m||z>b.bb[3]+m)return false;for(let j=0;j<b.q.length-1;j++){const [ax,az]=b.q[j],[bx,bz]=b.q[j+1],dx=bx-ax,dz=bz-az,l2=dx*dx+dz*dz||1;let f=((x-ax)*dx+(z-az)*dz)/l2;f=f<0?0:f>1?1:f;if(Math.hypot(ax+dx*f-x,az+dz*f-z)<m)return true}return false});
+    const nearSt=(x,z,m)=>SH.stairs.some(t=>t.plaza?t.seg.some(q=>Math.hypot(q.x-x,q.z-z)<PD+PU+m):Math.hypot(t.x+t.nx*SD-x,t.z+t.nz*SD-z)<t.W/2+m)||SH.stages.some(s=>Math.hypot(s.x-x,s.z-z)<s.R+m);
+    const ok=(x,z,m)=>X.roadD(x,z)<-4-m&&!X.inBuilding(x,z,.6+m)&&!wet([x,z])&&!inPit(x,z)&&!SH.inDeck(x,z,3)&&!nearBr(x,z,3+m)&&!nearSt(x,z,1+m)&&!R0.some(o=>Math.abs(o[0]-x)<o[2]+1.5+m&&Math.abs(o[1]-z)<o[2]+1.5+m);
+    let seed=9;const rn=()=>(seed=(seed*16807)%2147483647)/2147483647;
+    for(const r of SH.rings){const P=r.pts,NS=r.NS,D1=new Array(NS).fill(0),D0=new Array(NS).fill(0);
+      for(let i=0;i<NS;i++){const q=P[i];if(q.seam)continue;const d0=q.we+.3;let d1=d0;for(let d=d0+.5;d<=q.we+30;d+=.5){const x=q.x+q.nx*d,z=q.z+q.nz*d;if(!ok(x,z,0))break;d1=d}D0[i]=d0;D1[i]=d1}
+      for(let i=0;i<NS;i++){const a=P[i],j=(i+1)%NS,b=P[j];if(D1[i]-D0[i]<1.5||D1[j]-D0[j]<1.5)continue;   // 풀·흙 바닥 띠
+        const o=(q,d)=>[q.x+q.nx*d,.1,q.z+q.nz*d];tri(FG,o(a,D0[i]),o(b,D0[j]),o(b,D1[j]));tri(FG,o(a,D0[i]),o(b,D1[j]),o(a,D1[i]))}
+      for(let i=0;i<NS;i+=2){const q=P[i];if(D1[i]-D0[i]<2)continue;
+        for(let d=D0[i]+1.2+rn()*1.5;d<=D1[i]-.8;d+=3.2+rn()*1.6){const s=(rn()-.5)*3,x=q.x+q.nx*d+q.tx*s,z=q.z+q.nz*d+q.tz*s;if(!ok(x,z,0)||FS.some(f=>Math.abs(f[0]-x)<2.2&&Math.abs(f[1]-z)<2.2))continue;
+          const k=rn(),sc=.8+rn()*.6;FS.push([x,z,k<.6?0:k<.85?1:2,sc,rn()*6.3])}}}
+    if(FS.length){const tG=new THREE.CylinderGeometry(.16,.24,1,6),bG=new THREE.IcosahedronGeometry(2.6,0),pG=new THREE.ConeGeometry(1.9,5.5,7),cG=new THREE.IcosahedronGeometry(2.3,0);
+      const IM=(g,m,n)=>{const o=new THREE.InstancedMesh(g,m,n);o.frustumCulled=false;o.count=0;return o},o=new THREE.Object3D();
+      const T=IM(tG,L(0x5a3b2e,0x0c0806),FS.length),C=[IM(bG,L(0x3f7d3a,0x081208,{flatShading:true}),FS.length),IM(pG,L(0x2c5a34,0x061008,{flatShading:true}),FS.length),IM(cG,L(0xf4b6c8,0x3a2030,{flatShading:true}),FS.length)];
+      const add=(m,x,y,z,sx,sy,ry)=>{o.position.set(x,y,z);o.rotation.set(0,ry,0);o.scale.set(sx,sy,sx);o.updateMatrix();m.setMatrixAt(m.count++,o.matrix)};
+      for(const [x,z,k,sc,ry] of FS){const th=k===1?3.2*sc:2.6*sc;add(T,x,th/2,z,sc,th,ry);
+        if(k===0)add(C[0],x,th+1.6*sc,z,sc*(1+((ry*7)%1)*.25),sc*1.1,ry);else if(k===1)add(C[1],x,th+2.4*sc,z,sc,sc,ry);else add(C[2],x,th+1.4*sc,z,sc,sc*.9,ry);
+        CX.solids.push([+x.toFixed(2),+z.toFixed(2),.35])}
+      for(const m of [T,...C]){m.instanceMatrix.needsUpdate=true;X.scene.add(m)}}
+    if(FG.p.length)X.scene.add(new THREE.Mesh(mk(FG),L(0x5e7238,0x080c05,{polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,side:THREE.DoubleSide})));
+    window.__forest={trees:FS.length,kinds:[0,1,2].map(k=>FS.filter(f=>f[2]===k).length),floor:FG.p.length/9}}
   window.__lake={samples:window.__lakeN,walk:NW,benches:NB,trees:TRUNK.length,lamps:LAMP.length,steps:DROP?SH.stairs.length:STEP.length/4,bridge:BRAIL.length,drop:DROP,plazas:SH.stairs.filter(t=>t.plaza).map(t=>[+t.x.toFixed(1),+t.z.toFixed(1),t.W,t.deck.R,+t.deck.x.toFixed(1),+t.deck.z.toFixed(1)]),stairs:SH.stairs.filter(t=>!t.plaza).map(t=>[+t.x.toFixed(1),+t.z.toFixed(1),t.W,+(t.a1-t.a0).toFixed(1),+t.nx.toFixed(2),+t.nz.toFixed(2)])}};
 // 캐슬아일랜드: 섬 가운데 크림색 성(빨간 뾰족 지붕) + 섬 동쪽 끝 대관람차. 모양은 지어낸 것
 const castle=(X,isl,inR)=>{const THREE=X.THREE,cx=isl.reduce((a,q)=>a+q[0],0)/isl.length,cz=isl.reduce((a,q)=>a+q[1],0)/isl.length,G=new THREE.Group();
