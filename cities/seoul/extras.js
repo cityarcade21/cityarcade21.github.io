@@ -384,7 +384,8 @@ function dunkin(X){const THREE=X.THREE,e=CX.exits.find(v=>v.name==='GANGNAM Exit
 // 자리(OSM 건물): 지오다노 = 강남대로65길 1 효봉빌딩 1층, 파이브가이즈 = 강남대로 435 주류성빌딩 1층, CGV = 강남대로 438 스타플렉스
 // 건물은 지도 bld에서 주소 좌표에 가장 가까운 것, 붙일 벽은 그 건물에서 강남대로(이름 번호)에 가장 가까운 벽
 {let SX=null;const ini=CX.init;CX.init=X=>{ini(X);SX=X};
-const tk=CX.tick;CX.tick=(dt,T0)=>{tk(dt,T0);if(SX){const X=SX;SX=null;try{shops3(X)}catch(err){console.warn('shops3',err)}}};
+let NEON=null;const tk=CX.tick;CX.tick=(dt,T0)=>{tk(dt,T0);if(SX){const X=SX;SX=null;try{shops3(X)}catch(err){console.warn('shops3',err)}try{NEON=shops4(X)}catch(err){console.warn('shops4',err)}}
+  if(NEON&&(NEON.k-=dt)<=0){NEON.k=1;const n=!!(NEON.X.ENV&&NEON.X.ENV.night);for(const o of NEON.day)o.visible=!n;for(const o of NEON.night)o.visible=n}};   // 낮·밤(엔진 ENV.night, 실제 현지 시각) 따라 간판 바꿈
 const W2=(lon,lat)=>[(lon-127.0276)*88316,-(lat-37.49795)*110574];
 function roadEdge(px,pz,road){const M=window.CITY_MAP,N=M.nodes,rid=M.names.indexOf(road),RS=[];
   for(const e of M.edges)if(e[4]===rid){const ax=N[2*e[0]]/10,az=N[2*e[0]+1]/10,bx=N[2*e[1]]/10,bz=N[2*e[1]+1]/10;if(Math.hypot(ax-px,az-pz)<400)RS.push([ax,az,bx,bz])}
@@ -397,6 +398,44 @@ function roadEdge(px,pz,road){const M=window.CITY_MAP,N=M.nodes,rid=M.names.inde
   C.sort((a,b)=>a[0]-b[0]);if(!C.length)return null;let best=edgeOf(C[0][1]);
   if(!best||best.d>32)for(const [,b] of C){const e=edgeOf(b);if(e&&(!best||e.d<best.d))best=e}   // 가장 가까운 건물이 큰길에서 멀면(지도에 빠진 건물) 근처에서 큰길에 가장 가까운 벽
   return best}
+// 청류벽·스타벅스(서초대로74길 29 건물 서쪽 골목 벽, 나란히)·바나프레소(강남대로 359) (2026-12-09 사용자 승인 시안 docs/mockups/seoul_cafe3.html 3번, 실제 사진 참조)
+// 청류벽: 흰 간판·남색 굵은 글자, 초록 천 차양, 검은 메뉴 포스터, 파란 플라스틱 의자 3개, 흰 동그라미 돌출 간판 / 스타벅스: 검은 띠·흰 글자·초록 동그라미, 나무 천장·의자 /
+// 바나프레소: 짙은 갈색 띠·흰 소문자(밤엔 분홍 네온), 분홍 안쪽·분홍 컵 진열
+function shops4(X){const THREE=X.THREE,KF='"Arial","Helvetica",sans-serif',KR='"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif',R={day:[],night:[],k:0,X},done={};
+  const tex=(w,h,draw)=>{const [c,x]=X.cnv(w,h);draw(x,w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=X.aniso;return t};
+  const B=(map,o)=>new THREE.MeshBasicMaterial(Object.assign({map},o||{})),C=c=>new THREE.MeshBasicMaterial({color:c});
+  const mk=(E,off)=>{const g=new THREE.Group(),tx=E.nz,tz=-E.nx;g.position.set(E.x+tx*off,0,E.z+tz*off);g.rotation.y=Math.atan2(E.nx,E.nz);X.scene.add(g);
+    const pl=(w,h,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);o.position.set(x,y,z);g.add(o);return o};
+    const bx=(w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);g.add(o);return o};return {g,pl,bx}};
+  const txt=(x,w,h,s,font,col)=>{x.font=font;x.fillStyle=col;x.textAlign='center';x.textBaseline='middle';x.fillText(s,w/2,h/2+2)};
+  const W=8;
+  let E=roadEdge(-13,331,'Seocho-daero 74-gil');
+  if(E){{const {g,pl,bx}=mk(E,-4.3);   // 청류벽
+      pl(W+.4,5.5,C(0xd8d6d0),0,2.75,.02);
+      pl(W,1.1,B(tex(512,64,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);txt(x,w,h,'청류벽','900 50px '+KR,'#1c2f6e')})),0,4.8,.1);
+      const aw=pl(W,1,C(0x1d6b3a),0,3.9,.5);aw.rotation.x=.9;aw.material.side=THREE.DoubleSide;
+      pl(W-.6,3.2,B(tex(256,100,(x,w,h)=>{x.fillStyle='#ffd9a0';x.fillRect(0,0,w,h);x.fillStyle='#e9c48e';x.fillRect(0,70,w,30);x.fillStyle='#555';for(const xx of [85,170])x.fillRect(xx,0,3,h)})),0,1.75,.08);
+      pl(1.3,1.9,B(tex(64,96,(x,w,h)=>{x.fillStyle='#111';x.fillRect(0,0,w,h);x.fillStyle='#d0503a';x.fillRect(6,8,52,30);x.fillStyle='#f4e8d0';x.beginPath();x.arc(20,23,9,0,7);x.fill();x.fillStyle='#ddd';for(let i=0;i<5;i++)x.fillRect(8,46+i*9,40-i*3,3)})),2.6,1.2,.14);
+      for(let i=0;i<3;i++){bx(.42,.45,.42,C(0x2a6fd6),-3.2+i*.6,.23,.6)}
+      const sg=new THREE.Mesh(new THREE.CylinderGeometry(.45,.45,.1,20),B(tex(96,96,(x,w,h)=>{x.fillStyle='#fff';x.beginPath();x.arc(48,48,46,0,7);x.fill();x.strokeStyle='#1c2f6e';x.lineWidth=4;x.stroke();txt(x,w,h,'청류벽','900 24px '+KR,'#1c2f6e')})));
+      sg.rotation.z=Math.PI/2;sg.position.set(W/2+.2,4.8,.6);g.add(sg);   // 벽에서 튀어나온 동그라미, 길 따라 양쪽에서 보임
+      }
+    {const {pl}=mk(E,4.3);   // 스타벅스 (바로 옆)
+      pl(W+.4,5.5,C(0x3b3a38),0,2.75,.02);
+      // 간판 글자: 실제 사진처럼 아주 굵은 대문자가 띠를 꽉 채움(2026-12-09 사용자 선택 시안 seoul_starbucks_font 2번: Montserrat 900, 글자 사이 좁게). 글꼴은 서울에서만 받아 오고, 받기 전엔 Arial
+      const sbDraw=(x,w,h)=>{x.clearRect(0,0,w,h);x.fillStyle='#111';x.fillRect(0,0,w,h);x.font='900 56px Montserrat,"Arial Black",Arial,sans-serif';x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';if('letterSpacing' in x)x.letterSpacing='1px';x.fillText('STARBUCKS',w/2,h/2+3)};
+      const sbT=tex(512,64,sbDraw);pl(W,1.1,B(sbT),0,4.8,.1);
+      const sbRe=()=>document.fonts.load('900 50px Montserrat','STARBUCKS').then(f=>{if(f.length){sbDraw(sbT.image.getContext('2d'),512,64);sbT.needsUpdate=true}}).catch(()=>{});
+      try{let l=document.getElementById('mont900');if(l)sbRe();else{l=document.createElement('link');l.id='mont900';l.rel='stylesheet';l.onload=sbRe;l.href='https://fonts.googleapis.com/css2?family=Montserrat:wght@900&text=STARBUCKS&display=swap';document.head.appendChild(l)}}catch(e){}
+      pl(W-.6,3.2,B(tex(256,100,(x,w,h)=>{x.fillStyle='#ffe0a8';x.fillRect(0,0,w,h);x.fillStyle='#7a5233';x.fillRect(0,0,w,14);for(let i=0;i<5;i++){x.fillStyle='#fff6d0';x.beginPath();x.arc(26+i*50,24,5,0,7);x.fill();x.fillStyle='#7a5233';x.fillRect(16+i*50,72,22,4);x.fillRect(25+i*50,76,4,24)}})),0,1.75,.08);done.starbucks=E}
+    done.cheongryu=E}
+  E=roadEdge(84,339,'Gangnam-daero');
+  if(E){const {pl}=mk(E,0);   // 바나프레소
+    pl(W+.4,5.5,C(0x2b1d18),0,2.75,.02);
+    const sign=col=>B(tex(512,64,(x,w,h)=>{x.fillStyle='#3a2620';x.fillRect(0,0,w,h);if(col!=='#fff'){x.shadowColor='#ff4f8a';x.shadowBlur=14}txt(x,w,h,'banapresso','bold 44px '+KF,col)}));
+    R.day.push(pl(W,1.1,sign('#fff'),0,4.8,.1));const nt=pl(W,1.1,sign('#ffa6c4'),0,4.8,.11);nt.visible=false;R.night.push(nt);
+    pl(W-.6,3.2,B(tex(256,100,(x,w,h)=>{x.fillStyle='#f4a294';x.fillRect(0,0,w,h);x.fillStyle='#c98a6a';x.fillRect(0,76,w,6);for(let i=0;i<9;i++){x.fillStyle='#fff';x.fillRect(14+i*26,52,14,5);x.fillStyle='#ff8fb0';x.fillRect(14+i*26,57,14,19)}x.fillStyle='#2b1d18';for(const xx of [64,128,192])x.fillRect(xx,0,3,h)})),0,1.75,.08);done.banapresso=E}
+  window.__shops4=done;return R}
 function shops3(X){const THREE=X.THREE,KF='"Arial","Helvetica",sans-serif',done={};
   const tex=(w,h,draw)=>{const [c,x]=X.cnv(w,h);draw(x,w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=X.aniso;return t};
   const B=(map)=>new THREE.MeshBasicMaterial({map});

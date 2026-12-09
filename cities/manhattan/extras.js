@@ -278,25 +278,51 @@ const mergeG=gs=>{let n=0;gs=gs.map(g=>{g=g.index?g.toNonIndexed():g;n+=g.attrib
   for(const [k,s] of [['position',3],['normal',3],['uv',2]]){const A=new Float32Array(n*s);let o=0;for(const g of gs){A.set(g.attributes[k].array,o);o+=g.attributes[k].array.length}r.setAttribute(k,new THREE.BufferAttribute(A,s))}return r};
 const TSG=new Map(),tsAdd=(m,g,mat4)=>{if(mat4)g.applyMatrix4(mat4);let l=TSG.get(m);if(!l)TSG.set(m,l=[]);l.push(g)};
 const TSW=['BROADWAY','NYC','LIVE','SHOW','JAZZ','TONIGHT','24H','NEWS','HITS','DANCE'],TSC=[['#ff2f6d','#ffd23f'],['#00d1ff','#2a3cff'],['#ffe14a','#ff5a1f'],['#b04dff','#ff4fd8'],['#00e08a','#00a0c8'],['#ff4040','#ff9a1f'],['#ffffff','#e0002a'],['#2af0ff','#7a2aff']];
-let _ads=null;const tsAds=X=>_ads||(_ads=(()=>{const bm=c=>{const t=new THREE.CanvasTexture(c);t.anisotropy=X.aniso;return new THREE.MeshBasicMaterial({map:t})},big=[],strip=[];
-  for(let k=0;k<10;k++){const [c,x]=X.cnv(512,320),cc=TSC[k%TSC.length],g=x.createLinearGradient(0,0,512,320);g.addColorStop(0,cc[0]);g.addColorStop(1,cc[1]);x.fillStyle=g;x.fillRect(0,0,512,320);   // 큰 화면
-    if(k%3===0){x.fillStyle='rgba(255,255,255,.22)';x.beginPath();x.arc(400,170,120,0,7);x.fill();x.fillStyle='rgba(0,0,0,.18)';x.beginPath();x.arc(400,190,70,0,7);x.fill()}   // 사진 같은 둥근 덩어리
-    else for(let q=0;q<6;q++){x.fillStyle=`rgba(255,255,255,${.1+Math.random()*.18})`;x.beginPath();x.arc(Math.random()*512,Math.random()*320,30+Math.random()*80,0,7);x.fill()}
-    const w=TSW[k%TSW.length];x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=14;x.font='900 '+(w.length>5?84:120)+'px "Arial Black",Impact,sans-serif';x.fillText(w,k%3===0?200:256,170,k%3===0?360:480);
-    x.shadowBlur=0;x.fillStyle='rgba(255,255,255,.85)';x.fillRect(k%3===0?90:186,232,k%3===0?220:140,10);big.push(bm(c))}
-  const tall=[];for(let k=0;k<8;k++){const [c,x]=X.cnv(320,480),cc=TSC[(k+5)%TSC.length],g=x.createLinearGradient(0,0,320,480);g.addColorStop(0,cc[0]);g.addColorStop(1,cc[1]);x.fillStyle=g;x.fillRect(0,0,320,480);   // 세로로 긴 큰 화면
-    x.fillStyle='rgba(255,255,255,.2)';x.beginPath();x.arc(160,150,100,0,7);x.fill();x.fillStyle='rgba(0,0,0,.16)';x.beginPath();x.arc(160,170,58,0,7);x.fill();
-    const w=TSW[(k+4)%TSW.length];x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=12;x.font='900 '+(w.length>5?58:86)+'px "Arial Black",Impact,sans-serif';x.fillText(w,160,330,290);
-    x.shadowBlur=0;x.fillStyle='rgba(255,255,255,.85)';x.fillRect(110,384,100,9);const m=bm(c);m.userData.ar=320/480;tall.push(m)}
-  for(const m of big)m.userData.ar=1.6;
-  for(let k=0;k<6;k++){const [c,x]=X.cnv(128,512),cc=TSC[(k+3)%TSC.length],g=x.createLinearGradient(0,0,0,512);g.addColorStop(0,cc[0]);g.addColorStop(1,cc[1]);x.fillStyle=g;x.fillRect(0,0,128,512);   // 세로 띠
-    const w=TSW[(k+2)%TSW.length].slice(0,6);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font='900 72px "Arial Black",Impact,sans-serif';[...w].forEach((ch,i)=>x.fillText(ch,64,46+i*(420/Math.max(4,w.length))));const m=bm(c);m.map.wrapT=THREE.RepeatWrapping;m.userData.vr=.25;strip.push(m)}
-  const [c,x]=X.cnv(2048,64);x.fillStyle='#06070d';x.fillRect(0,0,2048,64);x.fillStyle='#ffd23f';x.font='900 44px Arial,sans-serif';x.textBaseline='middle';   // 흐르는 글자 띠
-  const msg=' ▸ LIVE NOW  ▸ BROADWAY TONIGHT  ▸ NYC 24H  ▸ JAZZ  ▸ BREAKING NEWS  ▸ SHOW TIME ';let px=0;while(px<2048){x.fillText(msg,px,34);px+=x.measureText(msg).width}
-  const tt=new THREE.CanvasTexture(c);tt.wrapS=THREE.RepeatWrapping;tt.anisotropy=X.aniso;return {big,tall,strip,tick:new THREE.MeshBasicMaterial({map:tt}),tt}})());
+// 전광판 글꼴(2026-12-09 시안 docs/mockups/ny_tsq_font.png 2안: 굵은체·굵은 세리프 이탤릭·손글씨·네온 외곽선, 큰 제목 + 작은 부제로 굵기·크기 대비)
+// 글꼴은 여기서 따로 받고, 다 받으면 그림을 다시 그려 바꿔 끼움(그 전엔 기본 글꼴로 보임)
+const TSF_URL='https://fonts.googleapis.com/css2?family=Anton&family=Abril+Fatface&family=Bebas+Neue&family=Lobster&family=Monoton&family=Montserrat:wght@300;900&family=Oswald:wght@700&family=Pacifico&family=Playfair+Display:ital,wght@1,900&display=swap';
+const TSF_LOAD=['40px Anton','40px "Abril Fatface"','40px "Bebas Neue"','40px Lobster','40px Monoton','300 40px Montserrat','900 40px Montserrat','700 40px Oswald','40px Pacifico','italic 900 40px "Playfair Display"'];
+// 글줄: [글자, 글꼴(크기 빼고), 색, 높이 비율, 자간(px/글자크기), 빛]
+const AN='"Anton",Impact,sans-serif',PF='italic 900 "Playfair Display",Georgia,serif',PC='"Pacifico",cursive',MO='"Monoton",sans-serif',AB='"Abril Fatface",Georgia,serif',LB='"Lobster",cursive',BB='"Bebas Neue",Impact,sans-serif',MS3='300 "Montserrat",Arial,sans-serif',MS9='900 "Montserrat",Arial,sans-serif',OS='700 "Oswald",Arial,sans-serif';
+const TSD=[   // [배경 두 색(같으면 단색), 글줄...]
+  [['#ff2f6d','#ffd23f'],['BROADWAY',AN,'#fff',.46],['Tonight only',PF,'#fff',.15]],
+  [['#2a3cff','#00d1ff'],['Jazz Night',PC,'#fff',.34]],
+  [['#1a1814','#3a2a14'],['SHOW',AB,'#f2d58a',.44],['NOW PLAYING',MS3,'#f2d58a',.08,.45]],
+  [['#00e08a','#00a0c8'],['Dance',LB,'#fff',.42],['NEW YORK CITY',MS9,'#063',.08,.3]],
+  [['#0a0618','#0a0618'],['LIVE',MO,'#ff4fd8',.42,0,'#ff4fd8']],
+  [['#b04dff','#ff4fd8'],['TONIGHT 8PM',BB,'#fff',.4],['LIVE ON STAGE',OS,'#ffe',.1,.35]],
+  [['#ff4040','#ff9a1f'],['New York',PF,'#fff',.26],['24H',AN,'#fff',.34]],
+  [['#06070d','#14101c'],['HITS',AN,'#ffd23f',.44],['the top forty',PC,'#fff',.15]],
+  [['#1a1430','#5a2a6a'],['Musical',PF,'#fff',.32],['NOW ON BROADWAY',MS3,'#f0d8ff',.08,.4]],
+  [['#2af0ff','#7a2aff'],['NEWS',BB,'#fff',.46],['BREAKING · LIVE',MS9,'#0a1a5c',.09,.25]],
+  [['#0a0618','#0a0618'],['NYC',MO,'#36c8ff',.4,0,'#36c8ff'],['open all night',LB,'#ffd23f',.14]],
+  [['#e8e0d0','#bfb39a'],['JAZZ',AB,'#7a1020',.44],['AT MIDNIGHT',MS9,'#1a1814',.08,.35]]];
+const TSS=[['HITS',AN,'#fff'],['LIVE',MO,'#ff4fd8','#ff4fd8'],['SHOW',AB,'#f2d58a'],['NEWS',BB,'#fff'],['JAZZ',AN,'#1a0b3a'],['NYC',MO,'#36c8ff','#36c8ff']];
+const fontOf=(f,px)=>{const m=f.match(/^((?:italic )?(?:\d+ )?)(.*)$/);return m[1]+px+'px '+m[2]};
+const spaced=(x,t,cx,cy,sp)=>{if(!sp){x.fillText(t,cx,cy);return}const w=[...t].map(c=>x.measureText(c).width),tot=w.reduce((a,b)=>a+b,0)+sp*(t.length-1);let px=cx-tot/2;x.textAlign='left';[...t].forEach((c,i)=>{x.fillText(c,px,cy);px+=w[i]+sp});x.textAlign='center'};
+function drawCard(x,W,H,d,k){const [bg,...ls]=d,g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,bg[0]);g.addColorStop(1,bg[1]);x.shadowBlur=0;x.fillStyle=g;x.fillRect(0,0,W,H);
+  if(bg[0]!==bg[1])for(let q=0;q<4;q++){x.fillStyle='rgba(255,255,255,.1)';x.beginPath();x.arc((k*97+q*131)%W,(k*53+q*71)%H,30+q*22,0,7);x.fill()}
+  const tall=H>W,sz=ls.map(l=>H*l[3]*(tall?.62:1));   // 세로 화면은 줄을 작게
+  x.textAlign='center';x.textBaseline='middle';
+  for(let i=0;i<ls.length;i++){const l=ls[i],sp=(l[4]||0);let s=sz[i];x.font=fontOf(l[1],s);const mw=()=>x.measureText(l[0]).width+sp*s*(l[0].length-1);while(mw()>W*.88&&s>8){s*=.94;x.font=fontOf(l[1],s)}sz[i]=s}
+  const gap=H*.04,tot=sz.reduce((a,b)=>a+b*1.05,0)+gap*(ls.length-1);let y=H/2-tot/2;
+  ls.forEach((l,i)=>{const s=sz[i];x.font=fontOf(l[1],s);x.fillStyle=l[2];if(l[5]){x.shadowColor=l[5];x.shadowBlur=s*.35}else{x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=s*.12}
+    spaced(x,l[0],W/2,y+s*.55,(l[4]||0)*s);if(l[5])spaced(x,l[0],W/2,y+s*.55,(l[4]||0)*s);x.shadowBlur=0;y+=s*1.05+gap})}
+function drawStrip(x,W,H,d,k){const cc=d[3]?['#0a0618','#0a0618']:TSC[(k+3)%TSC.length],g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,cc[0]);g.addColorStop(1,cc[1]);x.shadowBlur=0;x.fillStyle=g;x.fillRect(0,0,W,H);
+  const t=d[0].slice(0,6),s=Math.min(W*.66,H*.86/t.length);x.font=fontOf(d[1],s);x.fillStyle=d[2];x.textAlign='center';x.textBaseline='middle';if(d[3]){x.shadowColor=d[3];x.shadowBlur=s*.3}
+  [...t].forEach((ch,i)=>x.fillText(ch,W/2,H*.07+s*.5+i*(H*.86/t.length)));x.shadowBlur=0}
+function drawTick(x,W,H){x.shadowBlur=0;x.fillStyle='#06070d';x.fillRect(0,0,W,H);x.textBaseline='middle';x.textAlign='left';const parts=[['▸ ',OS,'#ffd23f'],['LIVE NOW  ',OS,'#ffd23f'],['▸ ',OS,'#ff4fd8'],['Broadway tonight  ',PF,'#fff'],['▸ ',OS,'#36c8ff'],['NYC 24H  ',BB,'#36c8ff'],['▸ ',OS,'#ffd23f'],['Jazz Night  ',PC,'#ffd23f'],['▸ ',OS,'#ff6a3a'],['BREAKING NEWS  ',MS9,'#ff6a3a']];
+  let px=0;while(px<W)for(const [t,f,c] of parts){x.font=fontOf(f,H*.62);x.fillStyle=c;x.fillText(t,px,H*.54);px+=x.measureText(t).width}}
+let _ads=null;const tsAds=X=>_ads||(_ads=(()=>{const all=[],mk=(w,h,fn,d,k,ar)=>{const [c,x]=X.cnv(w,h);fn(x,w,h,d,k);const t=new THREE.CanvasTexture(c);t.anisotropy=X.aniso;const m=new THREE.MeshBasicMaterial({map:t});if(ar)m.userData.ar=ar;all.push([x,w,h,fn,d,k,t]);return m};
+  const big=TSD.map((d,k)=>mk(512,320,drawCard,d,k,1.6)),tall=TSD.slice(0,8).map((d,k)=>mk(320,480,drawCard,TSD[(k+3)%TSD.length],k+3,320/480));
+  const strip=TSS.map((d,k)=>{const m=mk(128,512,drawStrip,d,k);m.map.wrapT=THREE.RepeatWrapping;m.userData.vr=.25;return m});
+  const tick=mk(2048,64,drawTick);tick.map.wrapS=THREE.RepeatWrapping;
+  try{const go=()=>Promise.all(TSF_LOAD.map(f=>document.fonts.load(f,'ABCabc').then(r=>r.length).catch(()=>0))).then(n=>{for(const [x,w,h,fn,d,k,t] of all){fn(x,w,h,d,k);t.needsUpdate=true}window.__tsqFonts=n.filter(v=>v>0).length});   // 글꼴 목록(CSS)을 받은 뒤에 글꼴을 불러야 실제로 받음
+    const l=document.createElement('link');l.rel='stylesheet';l.href=TSF_URL;l.onload=go;l.onerror=()=>{window.__tsqFonts=0};document.head.appendChild(l)}catch(e){}
+  return {big,tall,strip,tick,tt:tick.map}})());
 const adFor=(A,w,h)=>{const a=w/h;return a<1.05?A.tall[Math.floor(Math.random()*A.tall.length)]:A.big[Math.floor(Math.random()*A.big.length)]};   // 화면 비율에 맞는 그림
 const crop=(g,m,a)=>{const ta=m.userData.ar,uv=g.attributes.uv;if(m.userData.vr){const r=Math.max(1,Math.round(m.userData.vr/a));for(let i=0;i<uv.count;i++)uv.setY(i,uv.getY(i)*r);return}if(!ta)return;   // 그림이 늘어나지 않게 가운데를 잘라 씀
-  if(a<ta){const k=a/ta;for(let i=0;i<uv.count;i++)uv.setX(i,.5+(uv.getX(i)-.5)*k)}else{const k=ta/a;for(let i=0;i<uv.count;i++)uv.setY(i,.5+(uv.getY(i)-.5)*k)}};
+  if(a<ta){const k=Math.max(a/ta,.8);for(let i=0;i<uv.count;i++)uv.setX(i,.5+(uv.getX(i)-.5)*k)}else{const k=Math.max(ta/a,.8);for(let i=0;i<uv.count;i++)uv.setY(i,.5+(uv.getY(i)-.5)*k)}};
 const TSF=[];
 let TKB=null;{const B0=CX.building;CX.building=(b,X)=>{if(B0&&B0(b,X))return true;const T=X.TSQ;   // 더피 광장의 TKTS 자리 상자(지도 건물, 높이 4m)는 안 그리고 빨간 계단을 세움(부딪힘은 그대로)
   if(!TKB&&b.h<=6&&b.bb){const cx=(b.bb[0]+b.bb[2])/2,cz=(b.bb[1]+b.bb[3])/2;if(cz>T.z0&&cz<T.z0+60&&Math.abs(cx-T.x)<80&&X.PLAZAS.some(p=>p.name==='BROADWAY'&&p.pts.some((a,i)=>{const c=p.pts[i+1];if(!c)return false;const dx=c[0]-a[0],dz=c[1]-a[1],t=Math.max(0,Math.min(1,((cx-a[0])*dx+(cz-a[1])*dz)/(dx*dx+dz*dz)));return Math.hypot(a[0]+dx*t-cx,a[1]+dz*t-cz)<6}))){TKB=b;return true}}
@@ -312,20 +338,31 @@ CX.tsqFace=(b,mx,mz,nx,nz,fw,h,X)=>{if(b.lm&&b.lm.ball)return true;   // 원 타
   for(let c=0;c<cols;c++){let y=y0;while(y<top-2){const hh=Math.min(X.rr(10,20),top-y);if(hh<3)break;put(0,cw-.5,hh-.4,c0+side*c*cw,y+hh/2,.15);y+=hh}}
   TSF.push([mx,mz,nx,nz,fw]);return true};
 {const T0=CX.tick;CX.tick=(dt,K)=>{T0&&T0(dt,K);if(_ads)_ads.tt.offset.x=(_ads.tt.offset.x+dt*.045)%1}}
-// 원 타임스스퀘어: 110m 탑, 모든 면 화면 + 뉴스 띠, 볼은 꼭대기
-const OTS_H=110;
-{const L1=CX.landmark;CX.landmark=(lm,b,X)=>{if(!lm.ball)return L1(lm,b,X);const [x0,z0,x1,z1]=b.bb,cx=(x0+x1)/2,cz=(z0+z1)/2,w=x1-x0,d=z1-z0,A=tsAds(X);
-  const body=new THREE.Mesh(new THREE.BoxGeometry(w,OTS_H,d),new THREE.MeshLambertMaterial({color:0x1c1a28}));body.position.set(cx,OTS_H/2,cz);X.scene.add(body);
-  const crown=new THREE.Mesh(new THREE.BoxGeometry(w+.6,2,d+.6),new THREE.MeshLambertMaterial({color:0x3a3848,emissive:0x9fd8ff,emissiveIntensity:.05}));NIGHT.mats.push(crown.material);crown.position.set(cx,OTS_H-1,cz);X.scene.add(crown);
-  const faces=[[0,1,d,x1],[0,-1,d,x0],[1,0,w,z1],[-1,0,w,z0]];   // [nz,nx,폭,자리]
-  const tkY=OTS_H*.42;
-  for(const [fz,fx,fw,pos] of faces){const ry=Math.atan2(fx,fz),px=fx?pos+fx*.2:cx,pz=fz?pos+fz*.2:cz;
-    const put=(m,ww,hh,y,rep)=>{if(m===0)m=adFor(A,ww,hh);const g=new THREE.PlaneGeometry(ww,hh);crop(g,m,ww/hh);if(rep){const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,uv.getX(i)*rep)}tsAdd(m,g,M4(px,y,pz,ry))};
-    put(A.tick,fw+.3,2.2,tkY,fw/30);
-    let y=5,k=0;while(y<OTS_H-10.5){let hh=Math.min(k%3===1?16:X.rr(9,14),OTS_H-10-y);if(y<tkY&&y+hh>tkY-1.4)hh=tkY-1.4-y;if(hh<2.5){y=y<tkY?tkY+1.4:y+hh+.1;continue}   // 뉴스 띠 아래까지 채우고 띠 위로 넘어감
-      put(0,fw-.3,hh-.3,y+hh/2);y+=hh;if(Math.abs(y-(tkY-1.4))<.01)y=tkY+1.4;k++}}
-  const h0=b.h;b.h=OTS_H;L1(lm,b,X);b.h=h0;   // 엔진 볼(막대·공·빛)을 탑 꼭대기에
-  glow(X,0xbfe6ff,70,.6,cx,OTS_H+9.5,cz,1).material.fog=false}}
+// 원 타임스스퀘어(2026-12-09 시안 docs/mockups/ny_ots.png 2안): 지도의 103m 건물(19×43m) 모든 면을 화면으로 + 뉴스 띠 + 꼭대기 볼, 북쪽 끝 낮은 건물은 높이 12m 화면 받침
+let _otsW=null;{const W0=CX.lmWall;CX.lmWall=(lm,X)=>lm.ball?(_otsW||(_otsW=new THREE.MeshLambertMaterial({color:0x1c1a28}))):W0(lm,X)}
+const faceScreens=(X,A,a,c,cx,cz,y0,y1,tkY)=>{const ex=c[0]-a[0],ez=c[1]-a[1],L=Math.hypot(ex,ez);if(L<3)return;let nx=ez/L,nz=-ex/L;const mx=(a[0]+c[0])/2,mz=(a[1]+c[1])/2;if(nx*(mx-cx)+nz*(mz-cz)<0){nx=-nx;nz=-nz}   // 바깥쪽
+  const ry=Math.atan2(nx,nz),px=mx+nx*.25,pz=mz+nz*.25;
+  const put=(m,ww,hh,y,rep)=>{if(m===0)m=adFor(A,ww,hh);const g=new THREE.PlaneGeometry(ww,hh);crop(g,m,ww/hh);if(rep){const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,uv.getX(i)*rep)}tsAdd(m,g,M4(px,y,pz,ry))};
+  if(tkY)put(A.tick,L+.3,2.2,tkY,L/30);const cols=Math.max(1,Math.round(L/24)),cw=L/cols;
+  for(let c2=0;c2<cols;c2++){const off=-L/2+cw*(c2+.5);let y=y0,k=c2;
+    while(y<y1-.5){let hh=Math.min(k%3===1?16:X.rr(9,14),y1-y);if(tkY&&y<tkY&&y+hh>tkY-1.4)hh=tkY-1.4-y;if(hh<2.5){y=tkY&&y<tkY?tkY+1.4:y+hh+.1;continue}   // 뉴스 띠 아래까지 채우고 띠 위로 넘어감
+      const m=adFor(A,cw-.3,hh-.3),g=new THREE.PlaneGeometry(cw-.3,hh-.3);crop(g,m,(cw-.3)/(hh-.3));tsAdd(m,g,M4(px+(-nz)*-off*-1,y+hh/2,pz+nx*-off*-1,ry));
+      y+=hh;if(tkY&&Math.abs(y-(tkY-1.4))<.01)y=tkY+1.4;k++}}};
+{const L1=CX.landmark;CX.landmark=(lm,b,X)=>{if(!lm.ball)return L1(lm,b,X);const [x0,z0,x1,z1]=b.bb,A=tsAds(X),H=b.h;let cx=0,cz=0;for(const q of b.pts){cx+=q[0];cz+=q[1]}cx/=b.pts.length;cz/=b.pts.length;
+  const P=b.pts;for(let i=0;i<P.length;i++)faceScreens(X,A,P[i],P[(i+1)%P.length],cx,cz,5,H-5,H*.42);
+  const crown=new THREE.MeshLambertMaterial({color:0x3a3848,emissive:0x9fd8ff,emissiveIntensity:.05});NIGHT.mats.push(crown);tsAdd(crown,new THREE.BoxGeometry(x1-x0+.4,1.6,z1-z0+.4),M4((x0+x1)/2,H-.8,(z0+z1)/2));
+  L1(lm,b,X);glow(X,0xbfe6ff,70,.6,cx,H+9.5,cz,1).material.fog=false;   // 엔진 볼(막대·공·빛)은 건물 꼭대기
+  OTSB=b}}
+let OTSB=null;
+const otsBase=X=>{const b=OTSB;if(!b)return;const [x0,z0,x1,z1]=b.bb,cx=(x0+x1)/2;let t=null;   // 북쪽 끝 낮은 건물 찾기
+  for(let z=z0-2;z>z0-30&&!t;z-=2)for(let x=x0-6;x<=x1+6&&!t;x+=2){const q=X.inBuilding(x,z,0);if(q&&q!==b&&q.h<=8)t=q}
+  if(!t)return;const [a0,c0,a1,c1]=t.bb,w=a1-a0+.8,d=c1-c0+.8,bx=(a0+a1)/2,bz=(c0+c1)/2,BH=12,A=tsAds(X);
+  tsAdd(new THREE.MeshLambertMaterial({color:0x1c1a28}),new THREE.BoxGeometry(w,BH,d),M4(bx,BH/2,bz));
+  const R4=[[bx-w/2,bz-d/2],[bx+w/2,bz-d/2],[bx+w/2,bz+d/2],[bx-w/2,bz+d/2]];
+  for(let i=0;i<4;i++)faceScreens(X,A,R4[i],R4[(i+1)%4],bx,bz,1.2,BH-1.6,0);
+  for(let i=0;i<4;i++){const a=R4[i],c=R4[(i+1)%4],ex=c[0]-a[0],ez=c[1]-a[1],L=Math.hypot(ex,ez);let nx=ez/L,nz=-ex/L;const mx=(a[0]+c[0])/2,mz=(a[1]+c[1])/2;if(nx*(mx-bx)+nz*(mz-bz)<0){nx=-nx;nz=-nz}
+    const g=new THREE.PlaneGeometry(L+.3,1.4),uv=g.attributes.uv;for(let k=0;k<uv.count;k++)uv.setX(k,uv.getX(k)*L/30);tsAdd(A.tick,g,M4(mx+nx*.3,BH-.8,mz+nz*.3,Math.atan2(nx,nz)))}   // 받침 위 흐르는 띠
+  window.__otsBase=[bx,bz,w,d]};
 const tsPlane=(X,col,o,add)=>{const m=new THREE.MeshBasicMaterial({map:X.texGlow,color:col,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending});NIGHT.op.push([m,o]);return m};
 let _fade=null;const fadeTex=X=>_fade||(_fade=(()=>{const [c,x]=X.cnv(16,128),g=x.createLinearGradient(0,0,0,128);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,16,128);return new THREE.CanvasTexture(c)})());
 {const A1=CX.afterLandmarks;CX.afterLandmarks=X=>{A1&&A1(X);const T=X.TSQ;if(T.none)return;const pick=X.pick,rr=X.rr;
@@ -370,5 +407,6 @@ let _fade=null;const fadeTex=X=>_fade||(_fade=(()=>{const [c,x]=X.cnv(16,128),g=
     tsAdd(wht,new THREE.BoxGeometry(3.2,3,3.2),M4(p.x,1.5,p.z,ry));tsAdd(nb,new THREE.BoxGeometry(3.3,.7,3.3),M4(p.x,2.75,p.z,ry));
     for(let k=0;k<4;k++){const a=ry+k*Math.PI/2;tsAdd(gl,new THREE.PlaneGeometry(2.2,1.1),M4(p.x+Math.sin(a)*1.62,1.6,p.z+Math.cos(a)*1.62,a));const t=textPlane(X,'NYPD',2.2,.55,'#1d3c8f','#ffffff');t.position.set(p.x+Math.sin(a)*1.67,2.75,p.z+Math.cos(a)*1.67);t.rotation.y=a;X.scene.add(t)}
     CX.solids.push([p.x,p.z,2.3])}
+  otsBase(X);
   window.__tsq={tables:NT,tkts:window.__tkts};for(const [m,l] of TSG){const o=new THREE.Mesh(mergeG(l),m);X.scene.add(o);X.addFar(o,T.x,T.z,260)}TSG.clear()}}
 return CX})();
