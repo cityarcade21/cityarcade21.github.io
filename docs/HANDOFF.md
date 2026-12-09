@@ -191,7 +191,6 @@
 ## PO7 → PO8 인수인계 (2026-12-09)
 
 - 지금 PO 세션은 "PO8". 브랜치 `claude/po2-passenger-mission`
-- 얼굴(행인1, 2026-12-09): 얼굴형은 사용자가 **계란형 하나로 통일**을 고름(실물형 시안 `docs/mockups/ped_headshape2.png` F2). 구현 방식 A~D(`ped_face_methods.png`)·눈코입·안경(`ped_face.png`)은 아직 안 고름
 - PO7이 끝낸 것(배포할 게임 코드 변경 없음, 영상·도구만)
   - 뉴욕 장면 릴스 개선판 `docs/videos/nyc_reel_scenes_v2.mp4`(8초: 타임스스퀘어+제목 → 낮 고층 → 이스트강 실루엣 → 비 오는 렉싱턴가 → 드론 밤 불 30% + 끝 문구·주소). 미리보기 `docs/mockups/nyc_reel2_*.jpg`
   - 낮 거리 6초 릴스 `docs/videos/nyc_reel_day_crossing.mp4`(사용자가 준 인스타 참고 영상 느낌, 6번가·42번가, 문구 "One day, you'll be crossing here.", 3안 시안 `nyc_reel3_day_3plans.jpg`)
@@ -206,6 +205,7 @@
 ## 행인 디자인 개선 → "행인1" 세션 (2026-12-09, PO7에서 넘김)
 
 - 사용자 선택: 게임 행인 자체를 꾸미기(영상 전용 아님). 시안 `docs/mockups/ped_design.png`(HTML `ped_design.html`): A 머리카락+신발+반팔 / B A+키·체형·가방·모자 / C B+둥근 모서리·코트 / D C+휴대폰·커피컵. **사용자가 D를 고름(2026-12-09, 행인1)** → 구현은 "어려운 일 12 (Fable)"에 넘김
+- 얼굴(행인1, 2026-12-09): 얼굴형은 사용자가 **계란형 하나로 통일**을 고름(실물형 시안 `docs/mockups/ped_headshape2.png` F2). 구현 방식 A~D(`ped_face_methods.png`)·눈코입·안경(`ped_face.png`)은 아직 안 고름
 - 행인 코드: index.html `/* ---------- 거리의 사람들` 근처(약 3920줄~), InstancedMesh 6개(torso·head·legL·legR·armL·armR, PED_N 기본 90), 색 CLOTH·PANTS·SKIN, initPeds·placePed
 - 모든 도시·휴대폰 성능에 영향 → 고른 뒤 구현은 CLAUDE.md 규칙대로 어려운 일(Fable) 세션에 넘김
 - **D안 구현 끝(2026-12-09, 어려운 일 12, 배포 세션에 요청함. 반영은 `git fetch origin main` 후 CHANGELOG로 확인)**. 결과 사진 `docs/mockups/ped_design_result.png`
