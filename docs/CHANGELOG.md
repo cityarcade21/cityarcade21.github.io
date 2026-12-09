@@ -663,3 +663,4 @@
 - (0.308) 2026-12-09 PO5: 도시 고르기 오른쪽 위 버튼: 캐릭터만 바꾸기(버튼 Done ✓, 왼쪽 위 ‹ Back, STEP 숨김), 플레이어 정보 화면으로 안 감(2026-12-09 사용자 선택 4)
 - 카지노 VIP 소파: Kay가 허리 꼿꼿이·가슴 펴고 턱 든 자세로 앉음(KSOFA, 소파에서만, 테이블 의자 자세는 그대로. 사용자 선택 ②, 시안 docs/mockups/casino_vip_kay_posture.png)
 - 2026-12-09 카지노6: 블랙잭·바카라 손님·케이 말풍선 절반쯤 목소리로(vSay, 1.5초 안 겹침), 딜러 한마디(DLN_BJ·DLN_BAC·DLN_HOLD, 목소리 DV bf_alice·bm_daniel·af_kore, 판 시작·결과·홀덤 플롭/턴/리버/쇼다운에 30~50%, 'Dealer: "…"' 말풍선). 파일 tools/voice/casino_tables.py. 카드 소리 후보 docs/mockups/casino_sound/card1~5.mp3(사용자 고르는 중)
+- 2026-12-09 카지노6: 카드 나올 때 펠트 미끄러짐 소리(사용자 선택 후보 1, '좀 작게 들릴락말락' → SND.card 크기 .1, 후보 파일의 약 1/4). 카드 등장 애니메이션(deal·dealS) 시작마다, 70ms 안 겹침, SOUND OFF면 없음

@@ -830,6 +830,7 @@ let AC=null,SND=null,soundOn=localStorage.getItem('ca-casino-sound')!=='off';
 function soundUI(){$('sndBtn').textContent='SOUND: '+(soundOn?'ON':'OFF')}soundUI();
 function soundStart(){if(!soundOn||SND||!window.CasinoSound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();SND=CasinoSound(AC,AC.destination,{style:'lounge',music:.5,crowd:.12,voices:3,pause:[10,30],phrase:[.8,2.5],firstWait:15}/* chatter only now and then, quiet (2026-12-06 user request) */);SND.start()}catch(e){}}
 function soundStop(){if(SND){SND.stop();SND=null}}
+addEventListener('animationstart',e=>{if(SND&&/^deal/.test(e.animationName)){const n=performance.now();if(n-(window._cardT||0)>70){window._cardT=n;SND.card()}}});// card slide sound on every dealt card (2026-12-09)
 addEventListener('pointerdown',soundStart);addEventListener('keydown',soundStart);
 $('sndBtn').onclick=e=>{e.stopPropagation();soundOn=!soundOn;localStorage.setItem('ca-casino-sound',soundOn?'on':'off');soundUI();if(soundOn)soundStart();else soundStop()};
 document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend();else if(soundOn)AC.resume()});
