@@ -672,3 +672,4 @@
 - 잭 팔꿈치 일자로: 아래팔을 안쪽으로 18도 접음(KA.jack.fz, 사용자 선택 2번, 시안 docs/mockups/jack_elbow_cands.jpg, 결과 jack_elbow_fix.png)
 - 잭 달리기 팔 고침: 달릴 때 팔 비틀기 기준을 캐릭터별로(KA.rt, 케이 25·잭 0), 잭은 달릴수록 아래팔 안쪽 접기를 뺌(KA.fzr). 팔이 옆으로 뻗치던 문제(전후 docs/mockups/jack_run_fix.png)
 - 잭 달리기 앞다리 바지 '천 조각' 문제: 가랑이 골반 가중치 옮기기·무릎/허벅지 덜 들기로 안 풀려 어려운 일 세션에 넘김(그림 docs/mockups/jack_run_knee_cands.jpg, jack_run_flap_color.png)
+- 2026-12-09 어려운 일 12: 잭 달릴 때 바지가 엉덩이~무릎 사이 넓은 천 조각(앞치마)처럼 보이던 것 고침("잭" 세션이 넘김). 원인은 무게가 아니라 점 부족: suit 조각 다리 한쪽이 삼각형 112개뿐이고 허벅지(y 1)에서 발목(y -6)까지 한 번에 가는 삼각형이 있어 무릎을 굽히면 그 사이가 펴짐. 새 도구 `python3 tools/characters/jack_pants_loops.py chars/jack/jack_game.json`: 다리를 가로 평면 11장(y 1.2~-6, 무릎 ±0.5 포함)으로 썰어 점을 넣고 새 점 무게는 높이로 허벅지·종아리를 정함(끝점 0.5 안은 끝점 무게). suit 점 1683→2608, 기본 자세 모양·그림 좌표 그대로, 어깨 mph 번호 그대로(새 점은 뒤에 붙음). 다시 만드는 순서 맨 끝(jack_shoulder_morph.py 뒤)에 돌릴 것. 로컬 확인: 달리기·걷기·서기 8박자 옆·뒤·앞 오류 없음. 사진 docs/mockups/jack_run_pants_fix.jpg(위 전·아래 후)
