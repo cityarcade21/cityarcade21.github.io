@@ -24,6 +24,7 @@ ap.add_argument('--no-tiles',action='store_true')
 ap.add_argument('--names',default='name:en,name')
 ap.add_argument('--title',default='')
 ap.add_argument('--city-js',dest='cityjs')
+ap.add_argument('--cut',action='append',default=[],help='뺄 모서리 서,남,동,북 (여러 번 가능). 이 안의 차도는 경계 밖처럼 바리케이드로')
 ap.add_argument('--max-levels',type=int,default=0,help='짐작한 건물 높이를 1~N층으로 (작은 마을)')
 A=ap.parse_args()
 W,S,E,N=map(float,A.box.split(','))
@@ -31,7 +32,11 @@ lon0,lat0=map(float,A.origin.split(',')) if A.origin else ((W+E)/2,(S+N)/2)
 kx=111320*math.cos(math.radians(lat0)); ky=110574
 def P(lon,lat): return (round((lon-lon0)*kx*10), round(-(lat-lat0)*ky*10))
 BX0,BZ0=P(W,N); BX1,BZ1=P(E,S)
-inside=lambda p: BX0<=p[0]<=BX1 and BZ0<=p[1]<=BZ1
+CUTS=[]
+for c in A.cut:
+    cw,cs,ce,cn=map(float,c.split(','));(a,b),(c2,d)=P(cw,cn),P(ce,cs);CUTS.append((a,b,c2,d))
+inbox=lambda p: BX0<=p[0]<=BX1 and BZ0<=p[1]<=BZ1
+inside=lambda p: inbox(p) and not any(a<p[0]<c and b<p[1]<d for a,b,c,d in CUTS)
 near=lambda p,m: BX0-m<=p[0]<=BX1+m and BZ0-m<=p[1]<=BZ1+m
 NAMETAGS=A.names.split(',')
 els=json.load(open(A.raw))['elements']
@@ -68,6 +73,13 @@ def node(p):
     return NK[p]
 def clip(a,b):
     """a(안)->b(밖) 선분이 상자 경계를 지나는 점"""
+    if CUTS:   # 뺀 모서리가 있으면 반 나누기로 경계 찾기
+        lo,hi=0.0,1.0
+        for _ in range(30):
+            m=(lo+hi)/2
+            if inside((a[0]+(b[0]-a[0])*m,a[1]+(b[1]-a[1])*m)): lo=m
+            else: hi=m
+        return (round(a[0]+(b[0]-a[0])*lo),round(a[1]+(b[1]-a[1])*lo))
     t=1.0
     for k,lo,hi in((0,BX0,BX1),(1,BZ0,BZ1)):
         d=b[k]-a[k]
@@ -210,7 +222,7 @@ for e in els:
         else: veg.append((cen(r),flat(r)))
 # ---------- 쓰기 ----------
 os.makedirs(A.out,exist_ok=True)
-D={'origin':[lon0,lat0],'rot':0,'box':[BX0,BZ0,BX1,BZ1],'curb':[BX0-60,BZ0-60,BX1+60,BZ1+60],'names':names,
+D={'origin':[lon0,lat0],'rot':0,'box':[BX0,BZ0,BX1,BZ1],'curb':[BX0-60,BZ0-60,BX1+60,BZ1+60],'cut':[list(c) for c in CUTS],'names':names,
    'nodes':flat(nodes),'edges':edges,'plaza':[],'park':[],'bld':[],'water':water,'gravel':gravel}
 T=5000
 if A.no_tiles:
