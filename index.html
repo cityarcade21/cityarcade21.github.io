@@ -652,7 +652,7 @@ if(window.EMBED){try{parent.__shell.ready()}catch(e){}}</script>
     else if(f&&!f.soon)C=f;
     else if(f)window.CITY_NOTE=f.name+' is coming soon. Opening Manhattan for now.'}catch(e){}
   const id=C.id;window.CITY_ID=id;window.CITY_DIR='cities/'+id+'/';
-  document.write('<script src="cities/'+id+'/city.js?v=68"><\/script><script src="cities/'+id+'/map.js?v=46"><\/script>'+(C.terrain?'<script src="cities/'+id+'/terrain.js?v=2"><\/script>':'')+(C.extras?'<script src="cities/'+id+'/extras.js?v=73"><\/script>':''));   // extras.js: 도시 전용 모양·소품(ENGINE_PLAN 6단계)
+  document.write('<script src="cities/'+id+'/city.js?v=69"><\/script><script src="cities/'+id+'/map.js?v=47"><\/script>'+(C.terrain?'<script src="cities/'+id+'/terrain.js?v=2"><\/script>':'')+(C.extras?'<script src="cities/'+id+'/extras.js?v=73"><\/script>':''));   // extras.js: 도시 전용 모양·소품(ENGINE_PLAN 6단계)
 })();
 </script>
 <!--/CITY-LOAD-->
@@ -904,7 +904,7 @@ $('#ver').textContent=CITY.label+' · PROTOTYPE '+VERSION;$('#eyebrow').textCont
 if(window.CITY_NOTE){const n=document.createElement('p');n.className='note';n.id='cityNote';n.textContent=window.CITY_NOTE;$('#start').before(n)}
 
 /* ---------- 도시 규격: 실제 맨해튼 미드타운 (cities/manhattan/map.js, NYC Open Data) ----------
-   8번가~5번가, 42번가~센트럴 파크 사우스. 애비뉴가 화면 세로(z)로 서도록 28.9도 돌렸다. 북쪽이 -z */
+   9번 애비뉴~이스트강, 38번가~62번가(2026-12-09부터. 만드는 법 tools/city/build_nyc_manhattan.py). 애비뉴가 화면 세로(z)로 서도록 28.9도 돌렸다. 북쪽이 -z */
 const MT=window.CITY_MAP;
 /* 도시마다 켜고 끄는 기능 (cities/<도시>/city.js의 features). 꺼진 기능은 자료를 비워 두면 관련 코드가 아무것도 하지 않는다.
    plaza: 보행 광장(타임스스퀘어: 분홍 바닥, 전광판, 붐빔)  park: 공원(경계, 돌담과 입구, 산책로, 나무)  landmarks: 명소 모양·간판·이름표  curb: 차도 끝 연석(15cm 턱 + 30cm 돌 테두리 + 둥근 모서리. 시험: ?nofeat=curb)
@@ -937,9 +937,9 @@ function skyHourOf(h){if(CX.skyHour)return CX.skyHour(h);if(!SUNSKY)return h;con
   return h<s.noon?lerpPts(e,[[-14,5],[-4,6],[0,6.4],[8,7.6],[25,12]]):lerpPts(e,[[-14,21],[-8,19.5],[0,18],[8,17.2],[15,16],[25,12]])}
 /* 경위도 → 게임 좌표(m, 북쪽 -z). LL(lon,lat)은 [x,z]를 돌려준다 (ENGINE_PLAN 4단계)
    기준은 city.js의 geo{lon,lat,rot,off}. 없으면 map.js의 origin(경위도)과 rot를 쓰고 옮김은 0 (파리)
-   맨해튼은 map.js origin이 [0,0]이라 city.js에 geo를 적는다(28.91도 돌리고 x-67, z+72 옮긴 지도) */
+   맨해튼은 map.js origin이 [0,0]이라 city.js에 geo를 적는다(28.91도 돌리고 x-67, z+72 옮긴 지도). geo.k=[경도 1도, 위도 1도의 m]가 있으면 그 값으로 잰다(맨해튼: 지도를 만든 식과 똑같이) */
 const GEO=CITY.geo||{lon:MT.origin[0],lat:MT.origin[1],rot:MT.rot||0,off:[0,0]};
-const LL=(()=>{const kx=111320*Math.cos(GEO.lat*Math.PI/180),ky=110574,t=-(GEO.rot||0)*Math.PI/180,c=Math.cos(t),sn=Math.sin(t),o=GEO.off||[0,0];
+const LL=(()=>{const kx=GEO.k?GEO.k[0]:111320*Math.cos(GEO.lat*Math.PI/180),ky=GEO.k?GEO.k[1]:110574,t=-(GEO.rot||0)*Math.PI/180,c=Math.cos(t),sn=Math.sin(t),o=GEO.off||[0,0];
   return (lon,lat)=>{const x=(lon-GEO.lon)*kx,z=-(lat-GEO.lat)*ky;return [x*c-z*sn+o[0],x*sn+z*c+o[1]]}})();
 const BOX={x0:MT.box[0]/10,z0:MT.box[1]/10,x1:MT.box[2]/10,z1:MT.box[3]/10};       // 경계 도로 중심선
 const CURB={x0:MT.curb[0]/10,z0:MT.curb[1]/10,x1:MT.curb[2]/10,z1:MT.curb[3]/10};   // 경계 도로 바깥쪽 연석
