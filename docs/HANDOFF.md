@@ -13,7 +13,7 @@
 ## 서버번 → 콜로라도 픽업 인수인계 (2026-12-09)
 
 - 브랜치 `claude/range-rover`. 큰 검정 SUV(TYPES.suburban)를 FBI 차 닮게 다시 그려 게임에 넣음(커밋 8322877, 배포 세션에 요청함). **실제 주소 확인이 남음**: 오류 없이 출발하고, 길 차 중 큰 검정 SUV에 빨강·파랑 경광등이 깜박이는지. 결정은 `docs/decisions.md` "큰 검정 SUV" 줄
-- 다음 일: 게임 픽업(TYPES.pickup)을 **쉐보레 콜로라도 닮게**(사용자가 고름, 2026-12-09). 지금 픽업을 바꾸는 것이 기본(사용자가 따로 답하지 않음, 시안 낼 때 다시 번호로 확인). 아직 아무것도 그리지 않음
+- (콜로라도 세션이 한 일) 픽업을 쉐보레 콜로라도(이전 세대 2015~2022) 닮게 바꿈: 사용자가 시안 1에서 연식 이전·후보 3·지금 픽업 바꾸기를 고르고, "보닛 많이 짧게·프레임(창 테두리) 두껍게" → 시안 2 후보 2(중간)를 고름. index.html에 coParts·coWheel, TYPES.pickup에 co·fr(win()이 T.fr만큼 유리를 줄임). 신형(g:'n')·오프로드(zr) 갈래도 coParts 안에 남겨 둠(지금은 안 씀). 시험 도구 tools/tests/newcars/pk_shot.js·pk_patch.js·pk_types.txt·co_sheet1·2.js. 스모크 12도시 통과, 배포 세션에 요청함. 실제 주소 확인 남음(길 픽업이 4도어 콜로라도로 보이는지)
 - 사용자가 좋아한 방식: 실제 사진을 구해 **왼쪽 실제 · 오른쪽 그린 것**으로 줄마다 나란히, 같은 각도로. 후보 3가지를 한 장에. 게임 색과 모양 비교용 흰색 둘 다
 - 실제 사진 구하기: 위키미디어 API는 요청 제한에 걸림. 영어 위키백과 문서 HTML(`en.wikipedia.org/wiki/Chevrolet_Colorado`)에서 `thumb.wikimedia.org/...` 주소를 grep하고 `…/960px-파일이름`으로 받는다. 저작자·라이선스는 commons 파일 쪽에서 확인해 `docs/mockups/<차>_ref/CREDIT.txt`에 적는다
 - 도구(`tools/tests/newcars/`): `sub_shot.js <폴더> [주소] [배율] [종류들]`가 index.html에 `sub_patch.js`(바꿈 쌍)와 `sub_types.txt`(시안 종류)를 끼워 차만 찍는다(색 `SUB_COLOR=eeeeec`, 보기 pf·pf2·pr·side·front·rear). 지금 게임 모습만 찍으려면 두 파일을 비우고 찍는다. 한 장으로 묶기는 `sub_sheet2.js`~`sub_sheet6.js`가 예. 픽업용으로 복사해 쓰면 됨(서버 8802, 끝나면 끔)
