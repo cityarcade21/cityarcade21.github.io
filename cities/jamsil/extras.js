@@ -666,10 +666,11 @@ const lake=X=>{const THREE=X.THREE,MAP=window.CITY_MAP||{},WS=MAP.water||[];if(!
     if(DROP)vquad(WALL,[a.x,a.z],[b.x,b.z],Y0+.05,Y0-WDROP-.3);                                       // 물가 돌 턱(산책로에서 물까지)
     const [rx,,rz]=o(a,.35,0),[sx,,sz]=o(b,.35,0);const gap=SH.stairs.some(t=>t.deck&&Math.min(Math.hypot(rx-t.deck.x,rz-t.deck.z),Math.hypot(sx-t.deck.x,sz-t.deck.z))<t.deck.R+.3)||SH.stages.some(s=>Math.min(Math.hypot(rx-s.x,rz-s.z),Math.hypot(sx-s.x,sz-s.z))<s.R+.3);if(!gap)rail(rx,rz,sx,sz,Y0);   // 물가 난간(광장 데크로 드나드는 곳은 비움)
     if(i%2===0&&!gap)put(postG,POST,rx,Y0+.5,rz);
-    if(i%7===0&&a.w>=5&&!used.has(i)&&!under){const [tx,,tz]=o(a,Math.min(a.w-1.5,4.2),0);put(trunkG,TRUNK,tx,Y0+1.3,tz);put(crownG,CROWN,tx,Y0+3.6,tz,i);CX.solids.push([+tx.toFixed(2),+tz.toFixed(2),.3])}
+    if(i%10===0&&a.w>=4&&!used.has(i)&&!under){const [tx,,tz]=o(a,a.w-1.6,0);   // 벚나무: 벽 쪽에 20m마다 듬성듬성(2026-12-09 사용자: 호수 쪽 아니고 벽 쪽, 벤치와 함께)
+    put(trunkG,TRUNK,tx,Y0+1.3,tz);put(crownG,CROWN,tx,Y0+3.6,tz,i);CX.solids.push([+tx.toFixed(2),+tz.toFixed(2),.3])}
     if(i%15===3&&a.w>=3&&!used.has(i)&&!under){const [lx,,lz]=o(a,a.w-.6,0);put(poleG,LAMP,lx,Y0+2.1,lz);put(bulbG,BULB,lx,Y0+4.3,lz);CX.solids.push([+lx.toFixed(2),+lz.toFixed(2),.15])}
-    // 벤치(2026-12-07 사용자 선택: 40m마다, 굴다리 밑은 빼고): 물을 보고 앉는다. 등받이는 땅 쪽
-    if(i%20===10&&a.w>=3.5&&!used.has(i)&&!under&&i%7!==0){const [bx,,bz]=o(a,1.7,0),ry=Math.atan2(-a.nx,-a.nz);
+    // 벤치(2026-12-07 사용자 선택, 굴다리 밑은 빼고. 2026-12-09: 벽 앞 벚나무 사이 20m마다): 물을 보고 앉는다. 등받이는 땅 쪽
+    if(i%10===5&&a.w>=4&&!used.has(i)&&!under){const [bx,,bz]=o(a,a.w-.9,0),ry=Math.atan2(-a.nx,-a.nz);
       put(benchSeat,BENCH,bx,Y0+.45,bz,ry);put(benchBack,BENCH,bx+a.nx*.22,Y0+.72,bz+a.nz*.22,ry);for(const sx of [-.65,.65])put(benchLeg,BENCH,bx+a.tx*sx,Y0+.22,bz+a.tz*sx,ry);NB++;LBENCH.push([bx,bz,ry]);CX.solids.push([+bx.toFixed(2),+bz.toFixed(2),.6])}}
   if(DROP)for(const E of r.loops){const NE=E.length;   // 옹벽: 구덩이 고리를 따라 위쪽 땅(0)에서 물 아래까지. 위에는 떨어짐 방지 난간(계단 참 자리는 비움)
     for(let k=0;k<NE;k++){const a=E[k],b=E[(k+1)%NE];vquad(WALL,a,b,.02,Y0-WDROP-.3);
@@ -800,7 +801,7 @@ const lake=X=>{const THREE=X.THREE,MAP=window.CITY_MAP||{},WS=MAP.water||[];if(!
 
   /* 호숫가 숲(2026-12-09 사용자 선택, 시안 docs/mockups/jamsil_lakeforest.html ④): 옹벽 위 ~ 차도 옆 보도(차도에서 4m) 사이 빈 땅에 풀·흙 바닥 + 나무를 빽빽이.
      활엽수·소나무·벚나무 섞음(InstancedMesh 4개), 줄기는 걸을 때 부딪힘(CX.solids). 계단 광장 뒤 돌바닥·스탠드 입구·다리 끝·건물·이미 있는 기둥 둘레는 비운다 */
-  if(DROP){const R0=(CX.solids||[]).slice(),FS=[],FG=B(),allL=SH.LOOPS,inPit=(x,z)=>allL.some(L=>inR([x,z],L));
+  if(DROP){const R0=(CX.solids||[]).slice(),FS=[],FB=[],FG=B(),allL=SH.LOOPS,inPit=(x,z)=>allL.some(L=>inR([x,z],L));
     const nearBr=(x,z,m)=>BRIDGES.some(b=>{if(x<b.bb[0]-m||x>b.bb[2]+m||z<b.bb[1]-m||z>b.bb[3]+m)return false;for(let j=0;j<b.q.length-1;j++){const [ax,az]=b.q[j],[bx,bz]=b.q[j+1],dx=bx-ax,dz=bz-az,l2=dx*dx+dz*dz||1;let f=((x-ax)*dx+(z-az)*dz)/l2;f=f<0?0:f>1?1:f;if(Math.hypot(ax+dx*f-x,az+dz*f-z)<m)return true}return false});
     const nearSt=(x,z,m)=>SH.stairs.some(t=>t.plaza?t.seg.some(q=>Math.hypot(q.x-x,q.z-z)<PD+PU+m):Math.hypot(t.x+t.nx*SD-x,t.z+t.nz*SD-z)<t.W/2+m)||SH.stages.some(s=>Math.hypot(s.x-x,s.z-z)<s.R+m);
     const ok=(x,z,m)=>X.roadD(x,z)<-4-m&&!X.inBuilding(x,z,.6+m)&&!wet([x,z])&&!inPit(x,z)&&!SH.inDeck(x,z,3)&&!nearBr(x,z,3+m)&&!nearSt(x,z,1+m)&&!R0.some(o=>Math.abs(o[0]-x)<o[2]+1.5+m&&Math.abs(o[1]-z)<o[2]+1.5+m);
@@ -811,17 +812,26 @@ const lake=X=>{const THREE=X.THREE,MAP=window.CITY_MAP||{},WS=MAP.water||[];if(!
         const o=(q,d)=>[q.x+q.nx*d,.1,q.z+q.nz*d];tri(FG,o(a,D0[i]),o(b,D0[j]),o(b,D1[j]));tri(FG,o(a,D0[i]),o(b,D1[j]),o(a,D1[i]))}
       for(let i=0;i<NS;i+=2){const q=P[i];if(D1[i]-D0[i]<2)continue;
         for(let d=D0[i]+1.2+rn()*1.5;d<=D1[i]-.8;d+=3.2+rn()*1.6){const s=(rn()-.5)*3,x=q.x+q.nx*d+q.tx*s,z=q.z+q.nz*d+q.tz*s;if(!ok(x,z,0)||FS.some(f=>Math.abs(f[0]-x)<2.2&&Math.abs(f[1]-z)<2.2))continue;
-          const k=rn(),sc=.8+rn()*.6;FS.push([x,z,k<.6?0:k<.85?1:2,sc,rn()*6.3])}}}
-    if(FS.length){const tG=new THREE.CylinderGeometry(.16,.24,1,6),bG=new THREE.IcosahedronGeometry(2.6,0),pG=new THREE.ConeGeometry(1.9,5.5,7),cG=new THREE.IcosahedronGeometry(2.3,0);
-      const IM=(g,m,n)=>{const o=new THREE.InstancedMesh(g,m,n);o.frustumCulled=false;o.count=0;return o},o=new THREE.Object3D();
-      const T=IM(tG,L(0x5a3b2e,0x0c0806),FS.length),C=[IM(bG,L(0x3f7d3a,0x081208,{flatShading:true}),FS.length),IM(pG,L(0x2c5a34,0x061008,{flatShading:true}),FS.length),IM(cG,L(0xf4b6c8,0x3a2030,{flatShading:true}),FS.length)];
-      const add=(m,x,y,z,sx,sy,ry)=>{o.position.set(x,y,z);o.rotation.set(0,ry,0);o.scale.set(sx,sy,sx);o.updateMatrix();m.setMatrixAt(m.count++,o.matrix)};
-      for(const [x,z,k,sc,ry] of FS){const th=k===1?3.2*sc:2.6*sc;add(T,x,th/2,z,sc,th,ry);
-        if(k===0)add(C[0],x,th+1.6*sc,z,sc*(1+((ry*7)%1)*.25),sc*1.1,ry);else if(k===1)add(C[1],x,th+2.4*sc,z,sc,sc,ry);else add(C[2],x,th+1.4*sc,z,sc,sc*.9,ry);
+          const k=rn(),sc=.75+rn()*.65;FS.push([x,z,k<.22?1:k<.3?2:0,sc,rn()*6.3,rn()])}}
+      // 꽃떨기·꽃밭: 숲 바닥 빈 곳(나무 사이)에 1.2m마다 시도
+      for(let i=1;i<NS;i+=2){const q=P[i];if(D1[i]-D0[i]<1.5)continue;for(let d=D0[i]+.6+rn();d<=D1[i]-.4;d+=1.6+rn()*1.4){const s=(rn()-.5)*2,x=q.x+q.nx*d+q.tx*s,z=q.z+q.nz*d+q.tz*s;
+        if(rn()<.35||!ok(x,z,0)||FS.some(f=>Math.abs(f[0]-x)<1.1&&Math.abs(f[1]-z)<1.1))continue;FB.push([x,z,.5+rn()*.7,rn()*6.3,rn(),rn()])}}}
+    /* 나무 모양 3가지(둥근 잎·소나무 원뿔·좁고 긴 잎) × 색 여러 가지(instanceColor). 2026-12-09 사용자: 여러 종류 나무·꽃으로 알록달록
+       둥근 잎 색: 초록 여러 톤·단풍 빨강/주황·은행 노랑·벚꽃 분홍·목련 흰색·자목련 자주 */
+    const PAL=[[0x3f7d3a,26],[0x5a9a3c,18],[0x2f6b3f,12],[0x7aa63a,8],[0xc8402c,7],[0xe0782a,6],[0xe8c23a,7],[0xf4b6c8,7],[0xf6f2ea,4],[0xb05a9a,3],[0xe86f8a,2]];
+    const PSUM=PAL.reduce((t,p)=>t+p[1],0),pick=u=>{u*=PSUM;for(const [c,w] of PAL){if((u-=w)<0)return c}return PAL[0][0]};
+    const FLW=[0xe84a8a,0xff6fa8,0xffd54a,0xf7f2e8,0x9b6ad6,0xff8a3a,0xd42f4a];
+    if(FS.length){const tG=new THREE.CylinderGeometry(.16,.24,1,6),bG=new THREE.IcosahedronGeometry(2.6,0),pG=new THREE.ConeGeometry(1.9,5.5,7),nG=new THREE.IcosahedronGeometry(1.6,0),fG=new THREE.IcosahedronGeometry(.9,0);
+      const o=new THREE.Object3D(),GR=new Map();   // 색마다 한 묶음(InstancedMesh). 인스턴스별 색(instanceColor)은 이 엔진 재질에서 검게 나와 쓰지 않음
+      const add=(g,c,x,y,z,sx,sy,ry)=>{const k=g.uuid+c;let e=GR.get(k);if(!e)GR.set(k,e={g,c,m:[]});o.position.set(x,y,z);o.rotation.set(0,ry,0);o.scale.set(sx,sy,sx);o.updateMatrix();e.m.push(o.matrix.clone())};
+      for(const [x,z,k,sc,ry,u] of FS){const th=k===1?3.2*sc:k===2?3.8*sc:2.6*sc;add(tG,0x5a3b2e,x,th/2,z,k===2?sc*.8:sc,th,ry);
+        if(k===0)add(bG,pick(u),x,th+1.6*sc,z,sc*(1+u*.25),sc*1.1,ry);else if(k===1)add(pG,0x2c5a34,x,th+2.4*sc,z,sc,sc,ry);
+        else add(nG,u<.5?0x4f8f3a:u<.75?0xe8c23a:0xc8402c,x,th+.6*sc,z,sc,sc*1.9,ry);   // 좁고 긴 나무(포플러·은행·단풍 빛)
         CX.solids.push([+x.toFixed(2),+z.toFixed(2),.35])}
-      for(const m of [T,...C]){m.instanceMatrix.needsUpdate=true;X.scene.add(m)}}
+      for(const [x,z,sc,ry,u] of FB){add(fG,0x3c6e30,x,.35*sc,z,sc*.9,sc*.55,ry);add(fG,FLW[Math.floor(u*FLW.length)],x,.62*sc,z,sc*.75,sc*.38,ry+1)}   // 초록 떨기 + 위에 꽃 색
+      for(const {g,c,m} of GR.values()){const em=new THREE.Color(c).multiplyScalar(.12).getHex(),im=new THREE.InstancedMesh(g,L(c,em,g===tG?undefined:{flatShading:true}),m.length);im.frustumCulled=false;m.forEach((M,i)=>im.setMatrixAt(i,M));im.instanceMatrix.needsUpdate=true;X.scene.add(im)}}
     if(FG.p.length)X.scene.add(new THREE.Mesh(mk(FG),L(0x5e7238,0x080c05,{polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,side:THREE.DoubleSide})));
-    window.__forest={trees:FS.length,kinds:[0,1,2].map(k=>FS.filter(f=>f[2]===k).length),floor:FG.p.length/9}}
+    window.__forest={trees:FS.length,kinds:[0,1,2].map(k=>FS.filter(f=>f[2]===k).length),flowers:FB.length,floor:FG.p.length/9}}
   window.__lake={samples:window.__lakeN,walk:NW,benches:NB,trees:TRUNK.length,lamps:LAMP.length,steps:DROP?SH.stairs.length:STEP.length/4,bridge:BRAIL.length,drop:DROP,plazas:SH.stairs.filter(t=>t.plaza).map(t=>[+t.x.toFixed(1),+t.z.toFixed(1),t.W,t.deck.R,+t.deck.x.toFixed(1),+t.deck.z.toFixed(1)]),stairs:SH.stairs.filter(t=>!t.plaza).map(t=>[+t.x.toFixed(1),+t.z.toFixed(1),t.W,+(t.a1-t.a0).toFixed(1),+t.nx.toFixed(2),+t.nz.toFixed(2)])}};
 // 캐슬아일랜드: 섬 가운데 크림색 성(빨간 뾰족 지붕) + 섬 동쪽 끝 대관람차. 모양은 지어낸 것
 const castle=(X,isl,inR)=>{const THREE=X.THREE,cx=isl.reduce((a,q)=>a+q[0],0)/isl.length,cz=isl.reduce((a,q)=>a+q[1],0)/isl.length,G=new THREE.Group();
