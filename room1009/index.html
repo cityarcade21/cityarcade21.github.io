@@ -76,6 +76,7 @@ html,body{height:100%;background:#0e1420;overflow:hidden;font-family:-apple-syst
 #msg small{display:block;color:#b9ab90;font-size:12.5px}
 #sub{position:absolute;left:0;right:0;bottom:0;padding:70px 28px 162px;background:none;text-align:center;font:italic 500 23px/1.4 "Didot","Bodoni 72",Georgia,serif;color:#fff8ec;text-shadow:0 2px 12px rgba(0,0,0,.95),0 0 4px rgba(0,0,0,.95),0 1px 2px #000;opacity:0;transform:translateY(8px);transition:opacity .5s,transform .5s;z-index:5;pointer-events:none}
 #sub.on{opacity:1;transform:none}
+#sub.fut{color:#f5c542}   /* 미래 암시 대사는 금색(2026-12-09 사용자 시안 1) */
 #tbc{position:absolute;inset:0;background:#000;color:#d8b56a;display:flex;align-items:center;justify-content:center;font:italic 400 22px Georgia,serif;letter-spacing:3px;opacity:0;pointer-events:none;transition:opacity 1.2s;z-index:7}
 #tbc.on{opacity:1}
 /* 방 안 장면(2026-12-06 사용자 C안, 방 4개 무작위, 물건 3개씩) */
@@ -121,12 +122,13 @@ html,body{height:100%;background:#0e1420;overflow:hidden;font-family:-apple-syst
 #visit{position:absolute;left:50%;bottom:120px;width:230px;margin-left:-115px;padding:17px;border:1.5px solid #d8b56a;color:#f5dfa8;text-align:center;letter-spacing:8px;font-size:17px;font-weight:600;
  background:rgba(216,181,106,.08);font-family:inherit;cursor:pointer}
 #visit:active{background:rgba(216,181,106,.25)}
+#dnd,#title .hintr{display:none}#title.rest #visit,#title.rest .hintx{display:none}#title.rest #dnd,#title.rest .hintr{display:block}   /* 쉬는 동안(6시간 제한) */
 #title .hintx{position:absolute;left:0;right:0;bottom:196px;text-align:center;color:#c9bfa8;font:italic 15px "Didot","Bodoni 72",Georgia,serif;letter-spacing:1px}   /* 노크 안내(2026-12-05 사용자 시안 2) */
 #title .note{position:absolute;bottom:72px;left:0;right:0;text-align:center;color:#7d8aa3;font-size:11px;letter-spacing:2px}
 </style></head><body>
 <div id="wrap"><div id="ph">
  <div id="title"><div class="deco"></div><div class="fan"></div><div class="fl">THE 10TH FLOOR</div><h1>Room 1009</h1><div class="tag">Someone's always awake here.</div>
-  <div class="card"><b>GRAND HOTEL</b><s></s><i>1009</i></div><div class="hintx">Tap the door twice to knock.</div><button id="visit">VISIT</button><div class="note">BEST WITH SOUND ON</div></div>
+  <div class="card"><b>GRAND HOTEL</b><s></s><i>1009</i></div><div class="hintx">Tap the door twice to knock.</div><button id="visit">VISIT</button><div id="dnd"><b>DO NOT<br>DISTURB</b><span id="dndT"></span></div><div class="hintr">Come back later.</div><div class="note">BEST WITH SOUND ON</div></div>
  <div id="kscene"><img id="rbg" alt=""><img id="kimg" src="kay.jpg" alt=""><canvas id="kcv"></canvas><div class="kglow"></div></div>
  <div id="doorL"><div id="door"><div class="pnl a"></div><div class="pnl b"></div><div class="viewer"></div><div class="knocker" id="kn"></div><div class="num">1009</div><div class="rose"></div><div class="lever"></div><div class="dedge"></div><div id="light"></div><div id="dsh"></div></div></div>
  <div id="corr">
@@ -643,7 +645,7 @@ async function strokeDress(ms){const st={u:0};const L=lay({w:1,pose:(P,w)=>addP(
  await anim(ms,t=>t,u=>st.u=u);LAY.delete(L)}
 async function spin(idx,bufP){   // "어때?" 하고 한 바퀴 돌며 옷과 몸매를 보여 줌
  const b=await bufP,text=LINES.spin[idx],dur=b?b.duration*1000:1500;
- sub.textContent=text;sub.classList.add('on');K.talk=performance.now()+dur;playBuf(b);
+ sub.textContent=text;sub.classList.remove('fut');sub.classList.add('on');K.talk=performance.now()+dur;playBuf(b);
  await K.zoomP;await Promise.all([anim(1300,E.io,t=>camTo(NEAR,MID,t)),strokeDress(1500)]);
  const r0=K.g?K.g.rotation.y:0,q=location.search,TAU=2*Math.PI;
  const show=/[?&](half|full|pivot)/.test(q)?null:(/[?&]g=(back|sway|sline|nod)\b/.test(q)||Math.random()<.5)?pickG('show'):null;   // 반은 돌기 대신 뒤돌아 보여 주기
@@ -751,12 +753,12 @@ async function meet(kind,idx,bufP){
  if(kind=='fortune'||(two&&k2=='fortune'))LS.set('fortuneDay',today());
  let i2=0,b2P=null,aI=0,aP=null;if(two){i2=LINES[k2].indexOf(pick(k2,LINES[k2]));b2P=buf('voice/'+k2+'_'+i2+'.mp3');aI=Math.floor(Math.random()*AND.length);aP=buf('voice/and_'+aI+'.mp3')}
  const b=await bufP,text=LINES[kind][idx],dur=b?b.duration*1000:1500+text.length*45;
- sub.textContent=text;sub.classList.add('on');K.talk=performance.now()+dur;playBuf(b);FACE.to(kind);
+ sub.textContent=text;sub.classList.toggle('fut',kind=='fortune');sub.classList.add('on');K.talk=performance.now()+dur;playBuf(b);FACE.to(kind);
  const g=kind=='word'?(qs.get('g')||'hip'):kind=='shower'?'hip':SCN[kind]?SCN[kind].g:kind;
  const gp=(GEST[g]||GEST.hip)(dur);if(kind=='word'&&g=='hip'&&!two&&Math.random()<.5)setTimeout(shift,dur*.6);
  await Promise.all([gp,wait(dur+(two?500:1400))]);
- if(two){const ab=await aP,ad=ab?ab.duration*1000:900;sub.textContent=AND[aI];K.talk=performance.now()+ad;playBuf(ab);await wait(ad+150);
-  const b2=await b2P,t2=LINES[k2][i2],d2=b2?b2.duration*1000:1500+t2.length*45;sub.textContent=t2;K.talk=performance.now()+d2;playBuf(b2);FACE.to(k2);
+ if(two){const ab=await aP,ad=ab?ab.duration*1000:900;sub.textContent=AND[aI];sub.classList.remove('fut');K.talk=performance.now()+ad;playBuf(ab);await wait(ad+150);
+  const b2=await b2P,t2=LINES[k2][i2],d2=b2?b2.duration*1000:1500+t2.length*45;sub.textContent=t2;sub.classList.toggle('fut',k2=='fortune');K.talk=performance.now()+d2;playBuf(b2);FACE.to(k2);
   await Promise.all([GEST[k2=='fortune'?'fortune':'hip'](d2),wait(d2+1400)])}
  sub.classList.remove('on');FACE.to(null,500);await wait(300);
  if(kind=='come'){await clearLay(400);if(K.ok&&K.env)await enterRoom();else{tbc.classList.add('on');await wait(2600)}return}
@@ -767,7 +769,7 @@ async function meet(kind,idx,bufP){
 const RMS=[{id:'macau',x:150,hy:330,s:.95,o:[[70,560],[315,550],[110,250]]},{id:'deco',x:195,hy:250,s:1,o:[[90,615],[340,470],[262,612]]},
  {id:'velvet',x:150,hy:320,s:.95,o:[[300,570],[56,466],[336,672]]},{id:'pent',x:285,hy:330,s:1,o:[[100,650],[345,676],[195,520]]}];
 const RLINES=["Welcome to my side of the city.","Shoes off. The floor is marble.","Close the door. Red suits this room.","You took the private elevator? Good.","Don't read that. ...Fine. Read it.","It's a phone number. Not yours.","Let it ring. He'll call again.","Don't you dare pick that up.","Somewhere out there, someone's losing everything.","Pretty, isn't it? From a distance.","Silk. Try not to drool on it.","I take them off for special people.","Smell it. Now you'll think of me all night.","It's called 'Trouble.' Fitting.","The Lovers. Don't get excited.","Death. Relax, it means change.","Play something. Badly, if you must.","Only one song. You know which.","Something slow. Always something slow.","Don't touch the needle. It's older than you.","It says you'll leave soon. Sadly.","Cloudy. Like your intentions.","Pour two. Don't spill.","It's warm. Like my patience.","Everyone looks small from up here.","Don't lean. It's a long way down.","That? A friend's. Don't ask.","He left in a hurry. They always do.","Time's up.","That's enough snooping. Out."];
-async function rSay(i,g){const b=await buf('voice/room_'+i+'.mp3'),t=RLINES[i],d=b?b.duration*1000:1500+t.length*45;sub.textContent=t;sub.classList.add('on');K.talk=performance.now()+d;playBuf(b);FACE.to('word');
+async function rSay(i,g){const b=await buf('voice/room_'+i+'.mp3'),t=RLINES[i],d=b?b.duration*1000:1500+t.length*45;sub.textContent=t;sub.classList.remove('fut');sub.classList.add('on');K.talk=performance.now()+d;playBuf(b);FACE.to('word');
  await Promise.all([(GEST[g]||GEST.hip)(d),wait(d+900)]);sub.classList.remove('on');FACE.to(null,500);await clearLay(300)}
 async function enterRoom(){const ph=$('ph'),q=location.search.match(/[?&]rm=(\w+)/),ri=q?Math.max(0,RMS.findIndex(r=>r.id==q[1])):Math.floor(Math.random()*RMS.length),R0=RMS[ri];
  const rbg=$('rbg');rbg.src='rooms/'+R0.id+'.svg';const bgP=new Promise(r=>{rbg.onload=rbg.onerror=r});
@@ -792,7 +794,11 @@ function showMsg(m){msg.innerHTML=m[0]+'<small>'+m[1]+'</small>';msg.style.opaci
 let cooling=false;
 async function cooldown(sec){cooling=true;btn.classList.remove('hide');btn.classList.add('dim');for(let s=sec;s>0;s--){btn.textContent='Come back later ('+s+')';await wait(1000)}
  btn.classList.remove('dim');btn.textContent='KNOCK AGAIN';cooling=false}
-$('visit').onclick=()=>{ac();roomStart(2.5);const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(f){try{const r=f.call(d,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{})}catch(e){}}
+// 방문은 6시간에 한 번(2026-12-09 사용자). VISIT 누른 때부터 셈, ?dbg는 건너뜀. 쉬는 동안은 버튼 대신 DO NOT DISTURB 팻말과 남은 시간
+const VGAP=6*3600e3,vDbg=/[?&]dbg/.test(location.search),vLeft=()=>vDbg?0:LS.get('visitAt',0)+VGAP-Date.now();
+function vTick(){const l=vLeft(),on=l>0;$('title').classList.toggle('rest',on);if(on){const s=Math.ceil(l/1000),z=n=>String(n).padStart(2,'0');$('dndT').textContent=z(Math.floor(s/3600))+':'+z(Math.floor(s/60)%60)+':'+z(s%60)}}
+vTick();const vIv=setInterval(vTick,1000);
+$('visit').onclick=()=>{if(vLeft()>0)return;if(!vDbg)LS.set('visitAt',Date.now());clearInterval(vIv);ac();roomStart(2.5);const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(f){try{const r=f.call(d,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{})}catch(e){}}
  $('title').classList.add('go');setTimeout(()=>$('title').style.display='none',1300)};
 // 노크(2026-12-05 사용자): 아래 버튼 대신 문 아무 데나 톡 → 노크 소리, 두 번 이상 두드리고 잠깐 멈추면 노크로 침
 let taps=0,tapT=null;
