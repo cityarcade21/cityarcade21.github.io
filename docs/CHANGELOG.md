@@ -697,5 +697,4 @@
 - (0.316) 2026-12-09 회사 로고 화면 최소 시간 4초→2.7초(PRESENTS·효과음이 끝나는 때, 사용자 선택). 준비가 끝나야 넘어가는 건 그대로
 - (0.316) 2026-12-09 큰 검정 SUV(서버번 닮음)를 FBI 차 닮게 다시 그림(시안 6 경광등 1, 보닛 4): 그물 그릴·큰 네모 앞등·철제 휠·세로 뒷등·뒷유리·지붕 돔과 안테나·발판, 앞유리 안과 그릴 속 빨강·파랑 경광등이 번갈아 깜박임(TYPES.suburban sb, sbParts·sbWheel, parts.flash). 시안 docs/mockups/suburban_1~6.png, 도구 tools/tests/newcars/sub_* (브랜치 claude/range-rover)
 - (0.316) 2026-12-09 배포: Room1009 돌 때 턱 당김 11·카지노 VIP 소파 케이 꼿꼿이(casino kay.js?v=4)·회사 로고 화면 최소 2.7초·검정 SUV FBI 모양(경광등) 합침(사용자 선택 1·2)
-- 2026-12-09 큰 검정 SUV(서버번 닮음)를 FBI 차 닮게 다시 그림(시안 6 경광등 1, 보닛 4): 그물 그릴·큰 네모 앞등·철제 휠·세로 뒷등·뒷유리·지붕 돔과 안테나·발판, 앞유리 안과 그릴 속 빨강·파랑 경광등이 번갈아 깜박임(TYPES.suburban sb, sbParts·sbWheel, parts.flash). 시안 docs/mockups/suburban_1~6.png, 도구 tools/tests/newcars/sub_* (브랜치 claude/range-rover)
-- 2026-12-09 픽업을 쉐보레 콜로라도(2015~2022) 닮게 바꿈: 4도어·긴 짐칸, 짧은 보닛, 두꺼운 창 테두리, 크롬 2단 그릴·큰 앞등·세로 뒷등·캐빈 뒷유리·네모 미러·6살 휠(coParts·coWheel, TYPES.pickup의 co·fr). 시안 docs/mockups/colorado_2.jpg 후보 2. 스모크 12도시 통과
+- (0.317) 2026-12-09 픽업을 쉐보레 콜로라도(2015~2022) 닮게 바꿈: 4도어·긴 짐칸, 짧은 보닛, 두꺼운 창 테두리, 크롬 2단 그릴·큰 앞등·세로 뒷등·캐빈 뒷유리·네모 미러·6살 휠(coParts·coWheel, TYPES.pickup의 co·fr). 시안 docs/mockups/colorado_2.jpg 후보 2. 스모크 12도시 통과
