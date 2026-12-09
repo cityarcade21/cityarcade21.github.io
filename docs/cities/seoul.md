@@ -96,3 +96,10 @@
 - 강남역 5번 출구 도넛 가게(시안 seoul_dunkin 2번): extras.js function dunkin. 출구에서 가장 가까운 건물 벽(map bld)에 붙임. inBuilding은 init 때 비어 있어 못 씀(첫 프레임에 만들어도 안 됨) → 지도 bld를 직접 본다. 간판은 엔진 1층 선반(4m) 위 4.8m
 - 강남대로 가게 3곳(지오다노·파이브가이즈·CGV, 시안 seoul_cgv_giordano 2번·seoul_fiveguys 2번): extras.js function shops3·roadEdge(주소 좌표 가까운 건물의 강남대로 쪽 벽). 효봉빌딩(OSM relation 7718465)은 지도에 빠져 있어 tools/seoul/add_hyobong.py로 넣음 → 지도를 다시 만들면 add_lm_blds.py와 함께 다시 돌릴 것
 - 청류벽·스타벅스·바나프레소(시안 seoul_cafe3 3번, 실제 사진 참조): extras.js function shops4. 낮·밤 간판 바꿈은 엔진 ENV.night(실제 현지 시각)을 1초마다 봄. 게임은 실제 시각대로 낮·밤이 바뀜(밤 전용 아님)
+- 맥도날드 서초뱅뱅점(시안 seoul_mcd 2번, 사용자가 보낸 실제 사진 docs/mockups/seoul_mcd_ref.jpg): shops4 안. 스타벅스 글꼴 Montserrat 900(서울에서만 Google Fonts 받음, 시안 seoul_starbucks_font 2번)
+
+## seoul3 세션 끝(2026-12-09) → seoul4로 넘김
+- 만든 것(seoul3): 먼 탑 3개, 던킨(5번 출구), 지오다노·파이브가이즈·CGV(shops3, 효봉빌딩 지도 추가 tools/seoul/add_hyobong.py), 청류벽·스타벅스·바나프레소·맥도날드(shops4). 가게는 roadEdge(주소 좌표, 길 이름)로 가까운 건물의 그 길 쪽 벽에 붙이고, 간판은 엔진 1층 선반(4m) 위 4.8m
+- 새 규칙: 실제 장소는 실제 사진을 찾아 최대한 비슷하게(CLAUDE.md). 사진 찾기: polle.com/place/<id> 페이지의 cloudfront ms.jpg, 주소 좌표는 nominatim
+- 다음 할 일(사용자 요청): 서초우성아파트 만들기. 위치 단서: 우성아파트사거리(강남대로, 원점에서 x≈163 z≈477), 맥도날드 서초뱅뱅점(x≈276 z≈854) 근처. 실제 사진 먼저 찾고 시안 3~4개
+- 배포: 맥도날드까지 배포 요청함(커밋은 CHANGELOG 맨 아래로 확인)
