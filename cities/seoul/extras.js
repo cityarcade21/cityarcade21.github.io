@@ -579,7 +579,7 @@ const ws502Build=(b,X)=>{const THREE=X.THREE,M=wsMats(X),P=b.pts,h=b.h;let cx=0,
   let best=null;for(let i=0;i<P.length;i++){const a=P[i],c=P[(i+1)%P.length],dx=c[0]-a[0],dz=c[1]-a[1],L=Math.hypot(dx,dz);let nx=dz/L,nz=-dx/L;const mx=(a[0]+c[0])/2,mz=(a[1]+c[1])/2;if((mx+nx-cx)**2+(mz+nz-cz)**2<(mx-cx)**2+(mz-cz)**2){nx=-nx;nz=-nz}
     if(nz>.5&&(!best||L>best.L))best={a,c,L,nx,nz}}
   if(best){let {a,c,L,nx,nz}=best;if(a[0]>c[0])[a,c]=[c,a];const ux=(c[0]-a[0])/L,uz=(c[1]-a[1])/L,ew=Math.min(14,L),mx=c[0]-ux*ew/2+nx*.15,mz=c[1]-uz*ew/2+nz*.15;
-    const pl=new THREE.Mesh(new THREE.PlaneGeometry(ew,h),M.e502);pl.position.set(mx,h/2,mz);pl.rotation.y=Math.atan2(nx,nz);X.CUR.add(pl)}
+    const pl=new THREE.Mesh(new THREE.PlaneGeometry(ew,h),M.e502);pl.position.set(mx,h/2,mz);pl.rotation.y=Math.atan2(nx,nz);X.CUR.add(pl);window.__ws502={mx,mz,nx,nz,h,ew}}
   return true};
 const is502=b=>{if(b.h<50||b.h>75)return false;let x=0,z=0;for(const p of b.pts){x+=p[0];z+=p[1]}x/=b.pts.length;z/=b.pts.length;return Math.hypot(x+63.8,z-401.3)<6};
 const isWS=b=>{if(b.h<50||b.h>80)return false;let x=0,z=0;for(const p of b.pts){x+=p[0];z+=p[1]}x/=b.pts.length;z/=b.pts.length;return Math.hypot(x+88.8,z-339.3)<8};
