@@ -17,3 +17,10 @@
 - 목록: index.html ALL에 `hide:1`(`?city=geneva`로만). 확인: `ONLY=geneva node tools/tests/cities_smoke.js` 출발·거리 이름 OK, 404는 로딩 사진 img/cities/geneva_ld.jpg 하나(아직 없음). 12도시 전체 시험 OK
 - 첫 화면 docs/mockups/geneva_first_drive.png. 모양은 아직 맨해튼 기본(유리 고층, 노란 중앙선)
 - 남은 일: 모습 시안(석조 5~6층·망사르드 지붕·호숫가 산책로), 명소(제도 분수 등), 카드·로딩 사진, 휴대폰 확인
+
+## 시안 (2026-12-09, 사용자 선택 "전부 다 하기")
+- 참조 사진 docs/mockups/geneva_ref/(15장, 저작자·라이선스 CREDIT.txt)
+- 모습 docs/mockups/geneva_look.html(.png): ① 호숫가 호텔 거리(크림 돌벽·회색 망사르드) ② 구시가지 색(황토 벽·붉은 기와·초록 덧창) ③ 섞기(호숫가·큰 길 ①, 안쪽 골목 ②). 공통: 흰 차선, 호숫가 플라타너스, 스위스 깃발 가로등, 먼 산
+- 명소 docs/mockups/geneva_landmarks.html(.png): ① 제도 분수 ② 생피에르 대성당 ③ 꽃시계 ④ 코르나뱅 역 ⑤ 몽블랑 다리 깃발 ⑥ 종교개혁 기념비
+- 카드 사진 후보 docs/mockups/geneva_card_photos.png 1~4 (jet2·view·bridge·aerial)
+- 사용자 선택 기다림
