@@ -830,6 +830,7 @@ let AC=null,SND=null,soundOn=localStorage.getItem('ca-casino-sound')!=='off';
 function soundUI(){$('sndBtn').textContent='SOUND: '+(soundOn?'ON':'OFF')}soundUI();
 function soundStart(){if(!soundOn||SND||!window.CasinoSound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();SND=CasinoSound(AC,AC.destination,{style:'lounge',music:.5,crowd:.12,voices:3,pause:[10,30],phrase:[.8,2.5],firstWait:15}/* chatter only now and then, quiet (2026-12-06 user request) */);SND.start()}catch(e){}}
 function soundStop(){if(SND){SND.stop();SND=null}}
+addEventListener('animationstart',e=>{if(SND&&/^deal/.test(e.animationName)){const n=performance.now();if(n-(window._cardT||0)>70){window._cardT=n;SND.card()}}});// card slide sound on every dealt card (2026-12-09)
 addEventListener('pointerdown',soundStart);addEventListener('keydown',soundStart);
 $('sndBtn').onclick=e=>{e.stopPropagation();soundOn=!soundOn;localStorage.setItem('ca-casino-sound',soundOn?'on':'off');soundUI();if(soundOn)soundStart();else soundStop()};
 document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend();else if(soundOn)AC.resume()});
@@ -900,7 +901,18 @@ function renderSeats(){renderSeat(0);renderSeat(1)}
 const GL={hit:["Hit me, honey.","One more.","Card, please.","Feeling lucky."],stand:["I'm good.","Staying.","That'll do."],bust:["Ugh.","Not again.","Who shuffled this?"],win:["Drinks on me!","Yes!","Told you I was lucky."],lose:["Oh well.","Next one's mine."],bj:["Blackjack, baby!","Ha! Twenty-one."],
  join:["Mind if I sit?","Room for one more?"],leave:["Good luck, Kay.","I'm out. Have fun."]};
 const gbT=[0,0];
-function gsay(i,t,p){if(p!==undefined&&Math.random()>p)return;const b=$(i?'gbubR':'gbubL');b.textContent=t;b.style.opacity=1;clearTimeout(gbT[i]);gbT[i]=setTimeout(()=>b.style.opacity=0,2200)}
+// table voices (2026-12-09 user: "card-game chatter sometimes out loud, the dealer says a line now and then"): BJ/baccarat guests & Kay speak ~half their bubbles,
+// dealers (DV) a short line at deal/result; vSay skips if someone started talking <1.5s ago. Files from tools/voice/casino_tables.py
+const DV={bj:'bf_alice',bac:'bm_daniel',hold:'af_kore'};
+const DLN_BJ={deal:["Cards coming out.","Good luck, everyone.","Here we go."],bj:["Blackjack! Nicely done.","Twenty-one. Very nice."],dbust:["Dealer busts.","Too many for me."],
+ dbj:["Dealer has blackjack. Sorry, folks."],push:["Push. Your bet stays."],house:["House takes this one.","Better luck next hand."]};
+const DLN_BAC={deal:["No more bets.","Cards, please."],p:["Player wins.","Player, this time."],b:["Banker wins.","Banker takes it."],t:["It's a tie!"]};
+const DLN_HOLD={deal:["Blinds, please.","New hand. Good luck."],FLOP:["The flop."],TURN:["The turn."],RIVER:["And the river."],SHOWDOWN:["Let's see them."]};
+let lastV=0;function vSay(v,t){const n=performance.now();if(n-lastV<1500)return;hVoice(v,t)}
+let dT;function dsay(kind,k,p){if(Math.random()>p)return;const t=pick({bj:DLN_BJ,bac:DLN_BAC,hold:DLN_HOLD}[kind][k]);if(performance.now()-lastV<1500)return;hVoice(DV[kind],t);
+ const b=$({bj:'bubble',bac:'bBubble',hold:'hBubble'}[kind]);if(+getComputedStyle(b).opacity>.1)return 1;b.textContent='Dealer: "'+t+'"';b.style.opacity=1;clearTimeout(dT);
+ dT=setTimeout(()=>{if(b.textContent.startsWith('Dealer'))b.style.opacity=0},2400);return 1}
+function gsay(i,t,p){if(p!==undefined&&Math.random()>p)return;if(Math.random()<.5)vSay(seats[i]&&seats[i].v,t);const b=$(i?'gbubR':'gbubL');b.textContent=t;b.style.opacity=1;clearTimeout(gbT[i]);gbT[i]=setTimeout(()=>b.style.opacity=0,2200)}
 function guestWantsHit(g){const t=total(g.hand),up=cv(D[0]);if(g.style==='bold')return t<17||(t===17&&isSoft(g.hand));return t<12||(t<17&&up>=7)}
 
 function renderBet(){
@@ -919,7 +931,7 @@ function setStage(s){st=s;
 }
 function waiting(txt){$('waitTxt').textContent=txt;$('wait').style.display=txt?'block':'none'}
 let bubT;
-function say(t,p){if(p!==undefined&&Math.random()>p)return;const b=$('bubble');b.textContent='Kay: "'+t+'"';b.style.opacity=1;clearTimeout(bubT);bubT=setTimeout(()=>b.style.opacity=0,2600)}
+function say(t,p){if(p!==undefined&&Math.random()>p)return;if(Math.random()<.5)vSay('af_bella',t);const b=$('bubble');b.textContent='Kay: "'+t+'"';b.style.opacity=1;clearTimeout(bubT);bubT=setTimeout(()=>b.style.opacity=0,2600)}
 const pick=a=>a[Math.random()*a.length|0];
 const LN={
  deal:["Let's see what the cards say.","One hand. Just one.","Come on, be nice to me."],
@@ -947,7 +959,7 @@ $('deal').onclick=async()=>{
  if(st!=='bet'||busy||bet<MIN_BET||bet>S.chips)return;busy=true;
  if(shoe.length<60)newShoe();
  lastBet=bet;stake=bet;S.chips-=bet;save();showChips();
- P=[];D=[];hole=true;$('result').style.display='none';setStage('deal');renderHands();say(pick(LN.deal),.3);
+ P=[];D=[];hole=true;$('result').style.display='none';setStage('deal');renderHands();if(!dsay('bj','deal',.3))say(pick(LN.deal),.3);
  for(const g of live()){g.hand=[];g.shown=0;g.bet=g.style==='bold'?pick([50,100,100]):pick([25,25,50]);g.turn=false;setSt(g,'ready','BET $'+g.bet)}
  renderSeats();
  for(let r=0;r<2;r++){
@@ -989,7 +1001,7 @@ function settle(){
  const net=pay-stake,sub=net>0?'+'+fmt(net):net<0?'−'+fmt(-net):'Bet returned';
  S.chips+=pay;save();showChips();
  const r=$('result');r.innerHTML=HEAD[k]+'<small>'+sub+'</small>';r.style.display='block';
- say(pick(LINE[k]),.7);
+ {const ds=dsay('bj',{bj:'bj',dbust:'dbust',dbj:'dbj',push:'push'}[k]||'house',.45);setTimeout(()=>say(pick(LINE[k]),.7),ds?1700:0)}
  let talked=false;
  seats.forEach((g,i)=>{if(!g)return;const [gk,gp]=outcome(g.hand,g.bet),gn=gp-g.bet;g.turn=false;
   if(gk==='bust'){setSt(g,'bust','BUST')}
@@ -1039,8 +1051,8 @@ const LNB={
 const GLB={bet:["Banker. Always banker.","Player's due.","Feeling a tie tonight.","Same as last time."],win:["Drinks on me!","Yes!","Easy."],lose:["Oh well.","Next one's mine.","Ugh."],
  join:["Mind if I sit?","Room for one more?"],leave:["Good luck, Kay.","I'm out. Have fun."]};
 const bgT=[0,0];
-function bgsay(i,t,p){if(p!==undefined&&Math.random()>p)return;const b=$(i?'bgbubR':'bgbubL');b.textContent=t;b.style.opacity=1;clearTimeout(bgT[i]);bgT[i]=setTimeout(()=>b.style.opacity=0,2200)}
-let bbT;function bsay(t,p){if(p!==undefined&&Math.random()>p)return;const b=$('bBubble');b.textContent='Kay: "'+t+'"';b.style.opacity=1;clearTimeout(bbT);bbT=setTimeout(()=>b.style.opacity=0,2600)}
+function bgsay(i,t,p){if(p!==undefined&&Math.random()>p)return;if(Math.random()<.5)vSay(bseats[i]&&bseats[i].v,t);const b=$(i?'bgbubR':'bgbubL');b.textContent=t;b.style.opacity=1;clearTimeout(bgT[i]);bgT[i]=setTimeout(()=>b.style.opacity=0,2200)}
+let bbT;function bsay(t,p){if(p!==undefined&&Math.random()>p)return;if(Math.random()<.5)vSay('af_bella',t);const b=$('bBubble');b.textContent='Kay: "'+t+'"';b.style.opacity=1;clearTimeout(bbT);bbT=setTimeout(()=>b.style.opacity=0,2600)}
 function renderBSeat(i){const el=$('bseat'+i),g=bseats[i];
  if(!g){el.innerHTML='<div class="empty">EMPTY SEAT</div>';return}const c=STC[g.stK||'ready'];
  el.innerHTML='<div class="nm">'+g.name+'</div><div class="st" style="background:'+c[0]+';color:'+c[1]+'">'+(g.stT||'READY')+'</div>'}
@@ -1075,7 +1087,7 @@ function guestSide(g){if(Math.random()<(g.style==='bold'?.12:.04))return't';if(g
 $('bDeal').onclick=async()=>{const tot=bSum(bBets);if(bst!=='bet'||bBusy||tot<MIN_BET||tot>S.chips)return;bBusy=true;
  bLast=Object.assign({},bBets);S.chips-=tot;save();showChips();
  const mine=['p','b','t'].filter(k=>bBets[k]).map(k=>BNAME[k]+' '+fmt(bBets[k])).join(' · ');$('bMineTxt').textContent='YOUR BET: '+mine;
- bStage('deal');bsay(pick(LNB.deal),.3);
+ bStage('deal');if(!dsay('bac','deal',.35))bsay(pick(LNB.deal),.3);
  bseats.forEach((g,i)=>{if(!g)return;g.side=guestSide(g);g.bet=g.style==='bold'?pick([50,100,100]):pick([25,25,50]);setSt(g,'stand',BNAME[g.side]+' $'+g.bet)});
  renderBSeats();{const i=bseats.findIndex(Boolean);if(i>=0)bgsay(i,pick(GLB.bet),.4)}
  const H=bacHand();bH=H;
@@ -1093,7 +1105,7 @@ function bSettle(H){const w=H.win;ROAD.push(w);renderRoad();
  const tot=bSum(bBets),pay=Math.round(bPay(bBets,w)*100)/100;S.chips=Math.round((S.chips+pay)*100)/100;save();showChips();
  const net=pay-tot,sub=net>0.004?'YOU WIN +'+fmt(net):net<-0.004?'YOU LOST '+fmt(-net):'BET RETURNED';
  const r=$('bResult');r.innerHTML=(w==='t'?'TIE':BNAME[w]+' WINS')+'<small>'+sub+'</small>';r.style.display='block';
- bsay(pick(w==='t'&&bBets.t?LNB.tie:net>0.004?LNB.win:net<-0.004?LNB.lose:LNB.push),.7);
+ const ds=dsay('bac',w,.5);setTimeout(()=>bsay(pick(w==='t'&&bBets.t?LNB.tie:net>0.004?LNB.win:net<-0.004?LNB.lose:LNB.push),.7),ds?1700:0);
  let talked=false;
  bseats.forEach((g,i)=>{if(!g)return;const o={p:0,t:0,b:0};o[g.side]=g.bet;const gn=Math.round(bPay(o,w)-g.bet);
   if(gn>0){setSt(g,'win','WIN +$'+gn);if(!talked&&Math.random()<.5){bgsay(i,pick(GLB.win));talked=true}}
@@ -1155,7 +1167,7 @@ const GLH={think:["Hmm...","Let me think.","Decisions, decisions.","What do you 
 // voices (Kokoro, tools/voice/casino_holdem.py): Kay af_bella, each guest its own g.v; files casino/voice/<v>/<slug>.mp3, fetched on first use
 const HWORD={check:"Check.",call:"Call.",bet:"Bet.",raise:"Raise.",fold:"Fold.",allin:"All in!"};
 const hVC={};function hVoice(v,t){if(!soundOn||!v||!t)return;const u='voice/'+v+'/'+t.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')+'.mp3';
- try{const a=hVC[u]||(hVC[u]=new Audio(u));a.currentTime=0;a.volume=.9;const r=a.play();if(r)r.catch(()=>{})}catch(e){}}
+ lastV=performance.now();try{const a=hVC[u]||(hVC[u]=new Audio(u));a.currentTime=0;a.volume=.9;const r=a.play();if(r)r.catch(()=>{})}catch(e){}}
 let hst='done',HP=[],hBoard=[],hPot=0,hCurBet=0,hMinR=BB,hBtn=-1,hTurn=-1,hSize='half',hKayRes=null,hDeck=[],hStreet='',hShow=false,hKayLast='';
 const hbT={};
 function hgsay(i,t,p){if(p!==undefined&&Math.random()>p)return;const b=document.querySelector('#htag'+i+' .hbub');if(!b)return;hVoice(hseats[i]&&hseats[i].v,t);b.textContent=t;b.style.opacity=1;clearTimeout(hbT[i]);hbT[i]=setTimeout(()=>{const x=document.querySelector('#htag'+i+' .hbub');if(x)x.style.opacity=0},2000);return 1}
@@ -1234,20 +1246,20 @@ async function hPlay(){if(hst!=='done')return;if(S.chips<BB){checkBroke();return
  const idx=i=>HP.findIndex(p=>p.i===i),bi=idx(hBtn),n=HP.length;
  const sbP=n===2?HP[bi]:HP[(bi+1)%n],bbP=HP[(HP.indexOf(sbP)+1)%n];
  hPut(sbP,SB);hSetSt(sbP,'SB '+fmt(sbP.bet));hPut(bbP,BB);hSetSt(bbP,'BB '+fmt(bbP.bet));hCurBet=BB;
- hStreet='PRE-FLOP';hRender();
+ hStreet='PRE-FLOP';hRender();dsay('hold','deal',.3);
  for(let r=0;r<2;r++)for(let k=1;k<=n;k++){const p=HP[(bi+k)%n];p.hole.push(hDraw());hRender();await wait(110);if(!tableOpen)return}
  const k=kayP(),e=hEquity(k.hole,[],n-1,300);hsay(pick(e>1/(n)+.12?LNH.good:LNH.bad),.45);
  await hRound((HP.indexOf(bbP)+1)%n);if(!tableOpen)return;
  for(const [nm,cnt] of [['FLOP',3],['TURN',1],['RIVER',1]]){if(HP.filter(p=>!p.fold).length<2)break;
   HP.forEach(p=>{p.bet=0;p.acted=false;if(!p.kay&&!p.fold&&p.g.hs!=='ALL IN')p.g.hs=''});hCurBet=0;hMinR=BB;hKayLast='';
-  await wait(500);hDeck.pop();for(let c=0;c<cnt;c++)hBoard.push(hDraw());hStreet=nm;hRender();
+  await wait(500);hDeck.pop();for(let c=0;c<cnt;c++)hBoard.push(hDraw());hStreet=nm;hRender();dsay('hold',nm,.35);
   const ce=$('hBoard').children;for(let c=hBoard.length-cnt;c<hBoard.length;c++)ce[c].classList.add('in');
   await wait(700);if(!tableOpen)return;
   if(HP.filter(p=>!p.fold&&!p.allin).length>=2)await hRound((bi+1)%n);if(!tableOpen)return}
  hSettle()}
 function hSettle(){const live=HP.filter(p=>!p.fold);let title,sub='';
  if(live.length===1){const w=live[0];w.stack+=hPot;w.won=hPot;hStreet='';title=(w.kay?'YOU WIN ':w.name+' WINS ')+fmt(hPot)}
- else{hShow=true;hStreet='SHOWDOWN';while(hBoard.length<5)hBoard.push(hDraw());
+ else{hShow=true;hStreet='SHOWDOWN';dsay('hold','SHOWDOWN',.5);while(hBoard.length<5)hBoard.push(hDraw());
   live.forEach(p=>p.ev=hEval(p.hole.concat(hBoard)));
   // main pot and side pots by contribution level
   const lv=[...new Set(HP.map(p=>p.tot).filter(t=>t>0))].sort((a,b)=>a-b);let prev=0;
