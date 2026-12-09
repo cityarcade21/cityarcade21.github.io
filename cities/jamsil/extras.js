@@ -14,6 +14,23 @@ const CX={};
   for(let i=M.bld.length-1;i>=0;i--){const r=M.bld[i],[x,z]=cen(r);
     if(r[0]===360&&Math.hypot(x+467,z-14)<6){M.bld.splice(i,1);if(M.bcode)M.bcode.splice(i,1)}
     else if(r[0]===340&&Math.hypot(x-81,z+465)<6)r[0]=352}}}
+/* 호숫가 큰길 당기기(2026-12-09 잠실7, 시안 docs/mockups/jamsil_gap.html 3 "큰길을 호수 쪽으로"): 숲(옹벽에서 30m) 앞에 넓은 빈 돌바닥이 남는 곳은
+   큰길(차도, 종류 0·1)을 물가 쪽으로 옮겨 물가~차도 끝이 PULL_G m가 되게 한다. 물가에서 PULL_MAX m 넘게 먼 길, 물 사이에 건물이 있는 길은 그대로.
+   꼭짓점마다 옮길 거리를 30m 가우시안으로 부드럽게 해 꺾이지 않게 하고, 노드를 같이 쓰는 골목은 끝만 따라온다. 주소에 &nopull=1이면 끔. 확인용 window.__pull {n,max} */
+const PULL_G=48,PULL_MAX=100;
+{const M=window.CITY_MAP;if(M&&M.edges&&M.water&&!/nopull/.test(location.search)){
+  const rings=[];for(const poly of M.water)for(const r of poly){const P=[];for(let i=0;i<r.length;i+=2)P.push([r[i]/10,r[i+1]/10]);rings.push(P)}
+  const near=(x,z)=>{let b=null;for(const P of rings)for(let i=0;i<P.length;i++){const a=P[i],c=P[(i+1)%P.length],dx=c[0]-a[0],dz=c[1]-a[1],l=dx*dx+dz*dz||1;let f=((x-a[0])*dx+(z-a[1])*dz)/l;f=f<0?0:f>1?1:f;const px=a[0]+dx*f,pz=a[1]+dz*f,d=Math.hypot(px-x,pz-z);if(!b||d<b.d)b={d,px,pz}}return b};
+  const BB=M.bld.map(r=>{const P=[];let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(let i=1;i<r.length;i+=2){const p=[r[i]/10,r[i+1]/10];P.push(p);x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1])}return {P,bb:[x0,z0,x1,z1]}});
+  const o3=(p,q,r)=>Math.sign((q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0])),sx=(a,b,c,d)=>o3(a,b,c)!==o3(a,b,d)&&o3(c,d,a)!==o3(c,d,b);
+  const blocked=(a,b)=>BB.some(o=>{if(Math.max(a[0],b[0])<o.bb[0]||Math.min(a[0],b[0])>o.bb[2]||Math.max(a[1],b[1])<o.bb[1]||Math.min(a[1],b[1])>o.bb[3])return false;for(let i=0;i<o.P.length;i++)if(sx(a,b,o.P[i],o.P[(i+1)%o.P.length]))return true;return false});
+  const ok=e=>e[6]&&e[5]<=1,V=[],hw={};for(const e of M.edges)if(ok(e))for(const k of [0,1])hw[e[k]]=Math.max(hw[e[k]]||0,e[2]/20);
+  for(const n in hw)V.push({n:+n,x:M.nodes[2*n]/10,z:M.nodes[2*n+1]/10,hw:hw[n]});
+  M.edges.forEach(e=>{if(ok(e))for(let j=7;j<e.length-1;j+=2)V.push({e,j,x:e[j]/10,z:e[j+1]/10,hw:e[2]/20})});
+  for(const v of V){v.dx=v.dz=0;const q=near(v.x,v.z),gap=q.d-v.hw;if(gap<=PULL_G||gap>PULL_MAX||blocked([v.x,v.z],[q.px,q.pz]))continue;const m=gap-PULL_G;v.dx=(q.px-v.x)/q.d*m;v.dz=(q.pz-v.z)/q.d*m}
+  let n=0,mx=0;const R2=900,SM=V.map(v=>{let a=0,b=0,w=0;for(const u of V){const d2=(u.x-v.x)**2+(u.z-v.z)**2;if(d2>4*R2)continue;const k=Math.exp(-d2/R2);a+=u.dx*k;b+=u.dz*k;w+=k}return [a/w,b/w]});
+  V.forEach((v,k)=>{const [dx,dz]=SM[k],m=Math.hypot(dx,dz);if(m<.5)return;n++;mx=Math.max(mx,m);const X=Math.round((v.x+dx)*10),Z=Math.round((v.z+dz)*10);if(v.e){v.e[v.j]=X;v.e[v.j+1]=Z}else{M.nodes[2*v.n]=X;M.nodes[2*v.n+1]=Z}});
+  window.__pull={n,max:+mx.toFixed(1)}}}
 // 역: 이름, 노선 번호, 노선 색 (2호선 초록, 8호선 분홍, 9호선 금색). 자리는 OSM railway=subway_entrance(2026-12-05)
 const ST={J:['JAMSIL','2','#00a84d'],S:['SEOKCHON','8','#e6186c'],G:['SEOKCHON GOBUN','9','#bdb092'],N:['SONGPA NARU','9','#bdb092'],M:['MONGCHONTOSEONG','8','#e6186c'],P:['SONGPA','8','#e6186c']};
 // [경도, 위도, 역, 출구 번호]
