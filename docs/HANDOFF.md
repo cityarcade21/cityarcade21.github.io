@@ -206,6 +206,7 @@
 
 - 사용자 선택: 게임 행인 자체를 꾸미기(영상 전용 아님). 시안 `docs/mockups/ped_design.png`(HTML `ped_design.html`): A 머리카락+신발+반팔 / B A+키·체형·가방·모자 / C B+둥근 모서리·코트 / D C+휴대폰·커피컵. **사용자가 D를 고름(2026-12-09, 행인1)** → 구현은 "어려운 일 12 (Fable)"에 넘김
 - 얼굴(행인1, 2026-12-09): 얼굴형은 사용자가 **계란형 하나로 통일**을 고름(실물형 시안 `docs/mockups/ped_headshape2.png` F2). → 게임 행인 얼굴을 이 F2 그림처럼(실물형 눈·눈썹·코·입술, 계란형 윤곽) 만들기로 하고 어려운 일 12에 넘김(머리는 계란형으로 다듬은 낮은 다각형 + 얼굴 그림, 시험 시안 `ped_face_b.png` B2 정도). 안경은 안 고름(하지 않음)
+- 행인1 → "행인2" 인수인계(2026-12-09): 사용자가 F2 계란형(`docs/mockups/ped_f2.png`, 원본 그림 `ped_headshape2.html`의 F2)을 **조금 더 다듬은 시안**을 행인2에서 보자고 함. 실물에 더 가깝게(명암·코 입체감·머리카락 결 등) 3~4개 후보를 한 장에(휴대폰 세로 390×844, 배율 2). 사용자 혼동 주의: 사용자는 '구현 방식(A~D, 3D 렌더)'이 아니라 이 2D 얼굴 그림 자체를 보고 고름. 묻지 말고 F2 그림 기준으로 그릴 것. 어려운 일 12에는 이미 F2 기준으로 행인 얼굴 구현을 넘김(D안과 함께) → 다듬은 안이 정해지면 어려운 일 12에 바뀐 점만 send_message. 3D 시험 시안 `ped_face_methods.*`·`ped_face_b.*`는 참고용
 - 행인 코드: index.html `/* ---------- 거리의 사람들` 근처(약 3920줄~), InstancedMesh 6개(torso·head·legL·legR·armL·armR, PED_N 기본 90), 색 CLOTH·PANTS·SKIN, initPeds·placePed
 - 모든 도시·휴대폰 성능에 영향 → 고른 뒤 구현은 CLAUDE.md 규칙대로 어려운 일(Fable) 세션에 넘김
 - **D안 구현 끝(2026-12-09, 어려운 일 12, 배포 세션에 요청함. 반영은 `git fetch origin main` 후 CHANGELOG로 확인)**. 결과 사진 `docs/mockups/ped_design_result.png`
