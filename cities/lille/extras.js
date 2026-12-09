@@ -43,8 +43,18 @@ const mats=X=>{if(WM)return WM;const THREE=X.THREE;let sd=11;const r=()=>(sd=(sd
   return WM};
 CX.wallMat=(b,h,X)=>{if(b.lm&&b.lm.shape)return null;const W=mats(X),q=hs(b);
   let cx=0,cz=0;for(const p of b.pts){cx+=p[0];cz+=p[1]}cx/=b.pts.length;cz/=b.pts.length;
+  if(Math.hypot(cx-V2.mall[0],cz-V2.mall[1])<20)return v2Mats(X).mall;    // V2 쇼핑몰 본관(흰 판 + 아래 유리 띠)
+  if(Math.hypot(cx-V2.park[0],cz-V2.park[1])<20)return v2Mats(X).park;    // P2/P3 2층 주차빌딩(벽돌 + 층마다 트인 띠)
   if(inCampus(cx,cz))return W.metal[Math.floor(q*3)];
   return h>=15?W.white[Math.floor(q*4)]:W.brick[Math.floor(q*4)]};
+
+// V2 광장의 가느다란 OSM 조각 둘(높이 6.4m·9.6m)은 벽돌 덩어리 대신 기둥 위 얇은 회색 지붕으로(사진처럼 광장이 트여 보이게). 부딪힘은 엔진 그대로
+const CANOPY=[[-345.8,-111.7],[-354.2,-105]];
+CX.building=(b,X)=>{let cx=0,cz=0;for(const p of b.pts){cx+=p[0];cz+=p[1]}cx/=b.pts.length;cz/=b.pts.length;
+  if(!CANOPY.some(([x,z])=>Math.hypot(cx-x,cz-z)<4))return false;const THREE=X.THREE,h=Math.min(b.h||5,5.5),sh=new THREE.Shape();
+  b.pts.forEach(([x,z],i)=>i?sh.lineTo(x,-z):sh.moveTo(x,-z));const g=new THREE.ExtrudeGeometry(sh,{depth:.3,bevelEnabled:false});g.rotateX(-Math.PI/2);g.translate(0,h-.3,0);
+  const m=new THREE.MeshLambertMaterial({color:0x5a636e});X.CUR.add(new THREE.Mesh(g,m));
+  const pg=new THREE.CylinderGeometry(.12,.12,h,6);b.pts.slice(0,8).forEach(([x,z],i)=>{if(i%2)return;const p=new THREE.Mesh(pg,m);p.position.set(x,h/2,z);X.CUR.add(p)});return true};
 
 // 평평한 지붕: 회색 자갈(엔진 기본 보라 지붕 대신)
 let RM=null;CX.roofMat=(b,X)=>RM||(RM=new X.THREE.MeshLambertMaterial({color:0x3a3b3e}));
@@ -99,6 +109,7 @@ function buildMetro(X){const THREE=X.THREE;buildPath();if(!S.length)return;
   CX.stations=[];
   for(const [nm,sx,sz] of (M.metro&&M.metro.st)||[]){const [q,dd]=nearS(sx/10,sz/10);if(!q||dd>80)continue;const yaw=Math.atan2(q.tx,q.tz),nmM=nameMat(nm);
     STOPS.push(q.s);const stn={nm,k:q.k,s:q.s,x:q.x,z:q.z};CX.stations.push(stn);
+    if(nm==='HOTEL DE VILLE'){HDV=[stn,nmM,sign];stn.x=V2.exit[0];stn.z=V2.exit[1];continue}   // 출구는 V2와 함께 칸이 들어온 뒤 만든다(buildV2)   // 사진처럼 비스듬한 유리 지붕 출구(V2 아치 앞)
     if(q.k===3){   // 지하 역: 땅 위 벽돌 입구
       let spot=null;for(let r=10;r<60&&!spot;r+=5)for(let a=0;a<8;a++){const x=sx/10+Math.cos(a*.785)*r,z=sz/10+Math.sin(a*.785)*r;if(free(x,z,4.5)){spot=[x,z];break}}
       if(!spot)continue;const [x,z]=spot;stn.x=x;stn.z=z;   // 미니맵 M은 땅 위 입구 자리put('brick',x,1.8,z,yaw,0,6,3.6,4.2);put('roof',x,3.75,z,yaw,0,6.8,.3,5);put('dark',x+Math.sin(yaw)*2.12,1.3,z+Math.cos(yaw)*2.12,yaw,0,2.6,2.6,.1);
@@ -141,7 +152,7 @@ CX.tick=(dt,T)=>{if(!S.length)return;dt=Math.min(dt,.1);
     if(dist<=.3){t.s=tg;t.v=0;if(isSt)t.wait=16+Math.random()*6;else{t.wait=30;t.dir=-t.dir;t.s+=t.dir*TL}poseTrain(t);continue}
     t.v=Math.min(16,t.v+1.1*dt,Math.sqrt(2*1.1*dist));t.s+=t.dir*Math.min(t.v*dt,dist);poseTrain(t)}
   if((nightT-=dt)<=0){nightT=2;const h=CX._X&&CX._X.localHour?CX._X.localHour():12,night=h<7||h>=18.5;
-    if(night!==lastNight){lastNight=night;winMat.emissive.setHex(night?0x8a7a55:0x000000);if(lampMat)lampMat.emissive.setHex(night?0xffe7b0:0x000000)}}};
+    if(night!==lastNight){lastNight=night;winMat.emissive.setHex(night?0x8a7a55:0x000000);if(lampMat)lampMat.emissive.setHex(night?0xffe7b0:0x000000);for(const [m,c] of V2_NIGHT)m.emissive.setHex(night?c:0)}}};
 CX.mini=(ctx,P2,C,act)=>{if(!mmSeg.length)return;ctx.save();ctx.strokeStyle='rgba(255,207,63,.9)';ctx.lineWidth=3;
   for(const g of mmSeg){ctx.setLineDash(g.u?[5,5]:[]);ctx.beginPath();g.p.forEach((p,i)=>{const [x,y]=P2(p[0],p[1]);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke()}ctx.restore();
   // 역: 파란 M 동그라미(파리 방식, 2026-12-09 사용자 요청). 역이 5곳뿐이라 거리 제한 없이 미니맵 안이면 다 그리고, 300m 보기에서는 이름도
@@ -152,6 +163,72 @@ CX.mini=(ctx,P2,C,act)=>{if(!mmSeg.length)return;ctx.save();ctx.strokeStyle='rgb
     if(near)lab.push([m.nm,x,y])}
   ctx.font='700 10px Arial,sans-serif';ctx.lineJoin='round';
   for(const [t,x,y] of lab){ctx.strokeStyle='rgba(10,12,30,.9)';ctx.lineWidth=3;ctx.strokeText(t,x,y+19);ctx.fillStyle='#fff';ctx.fillText(t,x,y+19)}ctx.restore()};
+
+// ---------- V2 쇼핑몰 + Auchan 대형마트 + 오텔 드 빌 역 출구 (2026-12-09 사용자 승인 시안 docs/mockups/lille_v2.html ①, 상호는 사용자 선택으로 실제 'Auchan' 글자만, 새 로고는 안 그림) ----------
+//   자리(OSM): 본관 가운데 V2.mall, 주차빌딩 P2/P3 V2.park, 아치 입구 'Porte de l'Hôtel de ville' V2.arch, 역 출구 V2.exit. 둘레 지상 주차장 V2_LOTS에 세워 둔 차
+let HDV=null;const V2={mall:[-357,53],park:[-499,66],arch:[-379,-98],exit:[-359,-107],sign:[-348,1]},V2_NIGHT=[];
+const V2_LOTS=[[-263,351,-235,325,-239,321,-241,319,-247,313,-264,329,-261,333,-267,338,-270,335,-274,339,-268,345],[-938,-349,-942,-322,-942,-319,-942,-316,-1030,-328,-1029,-333,-1029,-338,-1027,-349,-1026,-354,-1025,-361,-1018,-360,-995,-357,-992,-357,-961,-352],[-468,-100,-460,-100,-455,-94,-454,-88,-458,-79,-467,-69,-517,-22,-560,-64,-569,-76,-578,-79,-585,-80,-590,-84,-590,-89],[-313,460,-311,468,-351,478,-365,437,-339,416,-280,362,-276,358,-250,386,-203,342,-178,357,-160,362,-140,366,-134,366,-126,365,-121,362,-115,358,-112,356,-110,355,-107,356,-104,357,-103,359,-102,362,-101,366,-102,370,-104,378,-107,383,-111,389,-119,397,-130,407],[-770,-341,-704,-338,-697,-337,-691,-337,-658,-299,-673,-280,-675,-277,-683,-277,-688,-277,-698,-278,-698,-292,-724,-321,-742,-322,-743,-291,-745,-291,-765,-291,-764,-326,-771,-326],[-889,528,-892,525,-898,530,-892,537,-906,533,-909,539,-919,538,-923,554,-893,561,-887,558,-869,562,-862,561,-852,549,-848,540,-846,537,-855,531,-874,546],[-1010,526,-1020,516,-996,497,-992,501,-987,499,-953,535,-957,554,-971,566,-982,557,-967,544,-995,516],[-884,512,-883,514,-901,529,-908,523,-894,511,-892,512,-889,509,-888,505,-904,486,-929,505,-929,505,-935,509,-935,512,-932,509,-917,527,-921,531,-923,536,-928,532,-928,531,-935,522,-939,525,-948,515,-944,512,-945,510,-949,509,-951,507,-954,510,-961,502,-920,469,-920,466,-924,468,-945,443,-933,434,-925,443,-928,445,-929,446,-927,449,-923,446,-907,465,-910,468,-904,476,-901,473,-888,488,-875,503],[-912,563,-916,566,-918,565,-927,570,-909,591,-900,581,-896,572,-905,566],[-672,344,-660,356,-694,385,-705,389,-707,384,-709,380],[-456,185,-451,195,-441,204,-429,214,-422,216,-388,217,-384,219,-363,220,-358,216,-341,201,-395,146,-400,144,-407,145,-429,152,-458,180],[-519,277,-515,277,-515,260,-515,249,-516,244,-519,243,-523,243,-526,242,-530,240,-531,239,-532,239,-535,237,-538,234,-540,232,-541,229,-543,227,-544,224,-545,222,-545,221,-545,219,-546,216,-546,213,-547,210,-546,208,-546,205,-548,203,-560,189,-563,192,-570,187,-573,193,-577,204,-577,211,-576,221,-576,227,-573,237,-568,247,-561,255,-552,264,-547,268,-537,272,-536,273],[-675,204,-691,219,-658,255,-641,240],[-636,247,-652,260,-606,312,-591,298],[-575,292,-601,317,-569,352,-565,356,-561,358,-555,360,-549,362,-531,364,-529,352,-549,350,-561,343,-557,333,-557,328,-561,328,-572,310,-575,306,-572,303,-575,299,-572,296],[-498,369,-491,370,-474,371,-440,373,-440,356,-464,356,-464,322,-471,322,-470,314,-477,310,-494,321],[-420,484,-418,493,-417,499,-462,513,-477,509,-489,501,-499,492,-505,476,-499,384,-483,385,-486,427,-489,426,-490,433,-487,433,-489,459,-493,459,-493,465,-489,466,-491,481,-486,492,-468,500,-464,500,-465,496,-440,490,-430,487],[-604,138,-627,159,-623,163,-617,170,-590,171,-582,171,-578,172,-578,166],[-637,148,-615,127,-678,60,-694,48,-720,49,-718,67,-713,73,-709,78,-707,80,-705,78,-704,80,-701,83,-700,84,-701,85,-675,113,-713,148,-712,149,-694,169,-679,185,-671,177,-692,155,-674,137,-675,131,-670,127,-662,119,-656,125,-651,121,-638,134,-645,140,-640,145],[-718,77,-713,82,-710,85,-725,100,-723,102,-741,118,-713,148,-738,169,-716,191,-705,203,-709,207,-783,125,-785,108,-776,100,-761,116],[-769,10,-808,11,-870,69,-846,95,-842,100,-851,108,-884,73,-917,104,-923,103,-929,104,-938,94,-937,90,-937,84,-939,80,-940,78,-942,75,-941,74,-910,45,-932,22,-981,67,-991,77,-1000,67,-828,-88,-771,-30,-770,-20],[-1144,792,-1115,810,-1050,757,-1001,722,-985,695,-1026,667,-1045,660,-1052,669,-1060,662,-1110,699,-1126,713,-1134,736,-1136,761],[-1144,703,-1138,711,-1055,650,-1036,634,-1043,625],[-1067,343,-1097,370,-1066,401,-1038,375],[-1060,307,-1089,322,-1100,318,-1151,267,-1162,279,-1129,314,-1124,308,-1117,315,-1123,321,-1098,346,-1086,336,-1071,334,-1072,327,-1051,316],[-1134,245,-1161,275,-1173,264,-1164,255,-1183,238,-1195,226,-1179,212,-1172,221,-1175,224,-1169,230,-1152,246,-1148,249,-1140,240,-1138,242],[-1235,137,-1241,146,-1237,148,-1247,165,-1251,162,-1260,175,-1282,149,-1294,159,-1268,190,-1264,187,-1257,196,-1249,190,-1221,145],[-1255,-70,-1273,-55,-1241,-11,-1220,-27],[-1222,-391,-1261,-363,-1267,-371,-1257,-378,-1228,-399],[-328,252,-333,246,-339,244,-334,239,-439,238,-444,245,-419,246,-412,246,-412,250,-397,250,-395,253,-330,254],[-269,196,-193,125,-194,132,-188,127,-181,128,-181,132,-231,178,-263,207,-268,207,-269,205,-269,202],[-1210,50,-1187,30,-1182,25,-1187,19,-1193,12,-1221,37],[-1167,96,-1137,68,-1171,34,-1175,37,-1185,45,-1184,55,-1180,74,-1179,84,-1173,90],[-192,-71,-187,-65,-174,-51,-168,-45,-163,-40,-160,-36,-155,-31,-147,-23,-160,-10,-160,-11,-162,-9,-170,-17,-172,-20,-183,-30,-189,-37,-203,-51,-199,-54,-204,-59,-199,-64],[-423,251,-420,254,-415,258,-457,298,-462,299,-464,297,-469,293],[-180,66,-182,66,-184,65,-193,55,-191,53,-190,54,-187,51,-188,50,-185,48,-185,45,-183,45,-177,45,-171,46,-168,44,-165,42,-158,49,-163,54,-166,56,-175,64,-177,65],[-270,-36,-252,-15,-250,-15,-250,-18,-244,-18,-242,-17,-241,-19,-239,-19,-240,-20,-237,-22,-238,-23,-236,-25,-235,-24,-232,-27,-232,-28,-226,-28,-223,-30,-220,-34,-244,-58,-246,-61,-247,-59,-257,-55,-260,-53,-255,-48],[-344,-348,-354,-352,-352,-357,-355,-358,-356,-353,-373,-359,-371,-364,-374,-365,-375,-368,-374,-372,-380,-372,-380,-376,-379,-390,-373,-390,-373,-392,-379,-392,-379,-400,-378,-414,-376,-414,-376,-428,-374,-428,-371,-425,-364,-425,-365,-404,-362,-404,-363,-375,-368,-375,-366,-372,-365,-370,-364,-368,-362,-367,-360,-366,-349,-361,-347,-366,-328,-359,-330,-351,-333,-344,-338,-345,-336,-351,-342,-353],[-145,156,-134,166,-125,176,-123,178,-142,195,-157,209,-177,188],[-257,284,-270,270,-292,290,-279,304],[-1343,-121,-1328,-118,-1332,-103,-1296,-67,-1310,-54,-1262,0,-1272,9,-1286,1,-1305,-22,-1316,-34,-1350,-73,-1337,-84,-1349,-99],[-715,190,-735,169,-712,149,-694,169],[-226,-239,-220,-233,-232,-223,-215,-205,-211,-206,-209,-200,-221,-198,-223,-201,-229,-203,-236,-206,-250,-218],[-248,-314,-245,-294,-254,-286,-243,-275,-247,-271,-241,-265,-238,-245,-258,-226,-311,-276,-308,-308,-299,-315,-293,-308,-286,-313,-276,-309,-266,-298],[-130,-369,-141,-369,-140,-365,-145,-364,-145,-338,-129,-343],[-185,-392,-187,-387,-189,-376,-157,-374,-147,-371,-143,-380,-175,-391],[-208,-325,-242,-326,-242,-336,-237,-341,-239,-343,-222,-360,-211,-359,-211,-347,-213,-341,-213,-337,-213,-335,-208,-330],[-153,-47,-151,-44,-149,-42,-145,-45,-140,-47,-134,-46,-129,-43,-116,-29,-108,-36,-110,-40,-111,-43,-109,-47,-105,-50,-107,-54,-105,-55,-103,-51,-95,-46,-90,-53,-82,-55,-84,-63,-85,-71,-113,-65,-133,-59,-140,-57,-139,-54,-146,-52],[-1085,-10,-1095,-1,-1093,1,-1095,2,-1069,31,-1066,34,-1058,26,-1074,7,-1077,2,-1078,-3],[-1057,115,-1052,111,-1033,97,-979,130,-976,129,-967,139,-928,182,-960,213]];   // tools/lille/v2_parking.py (OSM 지상 주차장, m)
+let V2M=null;
+function v2Mats(X){if(V2M)return V2M;const THREE=X.THREE;
+  const tex=draw=>{const [c,x]=X.cnv(256,384);draw(x);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=X.aniso;return t};
+  // 본관: 아래 3.2m 유리 띠(세로 문틀), 위는 흰 판(가로 이음), 꼭대기 회색 테. 그림 한 장 = 32m × 48m, 층 높이 8px/m
+  const mt=tex(x=>{x.fillStyle='#eef0f0';x.fillRect(0,0,256,384);
+    for(let y=0;y<384;y+=16){x.fillStyle='rgba(0,0,0,.06)';x.fillRect(0,y,256,1)}
+    for(let k=0;k<4;k++){const y0=k*96;x.fillStyle='#55707f';x.fillRect(0,y0+70,256,26);for(let c=0;c<256;c+=20){x.fillStyle='#2f3d47';x.fillRect(c,y0+70,2,26)}x.fillStyle='#c9cdd2';x.fillRect(0,y0,256,6)}});
+  const mall=new THREE.MeshLambertMaterial({map:mt});mall.color.multiplyScalar(.8);
+  // 주차빌딩: 벽돌 + 층마다 어두운 트인 띠(2.6m 층)
+  const pt=tex(x=>{x.fillStyle='#9c4a36';x.fillRect(0,0,256,384);for(let y=0;y<384;y+=3){x.fillStyle='rgba(0,0,0,.07)';x.fillRect(0,y,256,1)}
+    for(let y=0;y<384;y+=21){x.fillStyle='#24252b';x.fillRect(0,y+6,256,9);for(let c=0;c<256;c+=32){x.fillStyle='#8a4232';x.fillRect(c,y+6,4,9)}}});
+  const park=new THREE.MeshLambertMaterial({map:pt});park.color.multiplyScalar(.75);
+  CX.tiledMats=(CX.tiledMats||[]).concat([mall,park]);return V2M={mall,park}}
+function buildV2(X){const THREE=X.THREE,L=(c,e)=>{const m=new THREE.MeshLambertMaterial({color:c});if(e)V2_NIGHT.push([m,e]);return m};
+  // 아치: 가장 가까운 본관 벽 방향을 찾아 그 벽 앞에 세운다(벽과 나란히)
+  const [ax,az]=V2.arch,B=X.inBuilding(V2.sign[0],V2.sign[1],0);let yaw=0,bd=1e9,px=ax,pz=az;
+  if(B)for(let i=0,j=B.pts.length-1;i<B.pts.length;j=i++){const a=B.pts[j],c=B.pts[i],dx=c[0]-a[0],dz=c[1]-a[1],L2=dx*dx+dz*dz||1;let t=((ax-a[0])*dx+(az-a[1])*dz)/L2;t=t<0?0:t>1?1:t;
+    const qx=a[0]+dx*t,qz=a[1]+dz*t,d=Math.hypot(qx-ax,qz-az);if(d<bd&&L2>16){bd=d;px=qx;pz=qz;yaw=Math.atan2(qx-ax,qz-az)}}   // 가장 가까운 벽(4m 넘는 변)에 수직
+  if(!X.inBuilding(ax,az,0))yaw+=Math.PI;   // 아치 점이 건물 안이면 벽으로 가는 방향이 곧 바깥, 밖이면 반대
+  const ux=Math.sin(yaw),uz=Math.cos(yaw),cx=px+ux*1.2,cz=pz+uz*1.2;   // ux,uz: 건물 밖(광장) 쪽. 그룹 +z가 바깥
+  const g=new THREE.Group();g.position.set(cx,0,cz);g.rotation.y=yaw;X.scene.add(g);
+  const white=L(0xf4f4f2),R=5.6,H=4.2;
+  for(const s of [-1,1]){const p=new THREE.Mesh(new THREE.BoxGeometry(1.1,H,1.4),white);p.position.set(s*R,H/2,0);g.add(p);CX.solids.push([cx+Math.cos(yaw)*s*R,cz-Math.sin(yaw)*s*R,.8])}
+  const arc=new THREE.Mesh(new THREE.TorusGeometry(R,.55,8,28,Math.PI),white);arc.position.y=H;arc.scale.z=1.3;g.add(arc);
+  const lampM=L(0xf2f2f2,0xfff1c0),lamp=new THREE.Mesh(new THREE.SphereGeometry(.9,14,10),lampM);lamp.position.set(0,H+1.8,0);g.add(lamp);
+  const rod=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,2.6,4),L(0x555555));rod.position.set(0,H+3.9,0);g.add(rod);
+  const glassM=L(0x4d6676,0xffd98a),door=new THREE.Mesh(new THREE.BoxGeometry(2*R-1.2,3.4,.3),glassM);door.position.set(0,1.7,-1.0);g.add(door);
+  const cap=new THREE.Mesh(new THREE.BoxGeometry(2*R+3,.35,3.2),L(0xd8dadc));cap.position.set(0,3.6,-.6);g.add(cap);
+  // Auchan 글자(빨강, 흰 판 없이 글자만 지붕 위에 세움. 사진 2처럼). 아치 옆 본관 벽 위
+  const [c2,x2]=X.cnv(512,128);x2.clearRect(0,0,512,128);x2.fillStyle='#e2001a';x2.font='bold 104px Arial,sans-serif';x2.textAlign='center';x2.textBaseline='middle';x2.fillText('Auchan',256,70);
+  const sm=new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(c2),transparent:true,side:THREE.DoubleSide,emissive:0});sm.emissiveMap=sm.map;V2_NIGHT.push([sm,0xffffff]);
+  const sg=new THREE.Mesh(new THREE.PlaneGeometry(16,4),sm);sg.position.set(R+12,8.6,-1.6);g.add(sg);
+  // 주차장: 칸(2.6m × 5.2m)을 본관 벽 방향으로 줄 세우고 두 줄마다 통로 6m. 차는 몸통+지붕 두 덩어리(InstancedMesh 2개, 색은 칸마다)
+  const ca=Math.cos(yaw),sa=Math.sin(yaw),spots=[];let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  const lotG=[];   // 주차장 바닥: 회색 아스팔트 판(모양 그대로, 땅 위 6cm)
+  for(const r of V2_LOTS){const P=[];for(let i=0;i<r.length;i+=2)P.push([r[i],r[i+1]]);if(Math.hypot(P[0][0]+430,P[0][1]-40)>330)continue;
+    const sh=new THREE.Shape();P.forEach(([x,z],i)=>i?sh.lineTo(x,-z):sh.moveTo(x,-z));const gg=new THREE.ShapeGeometry(sh);gg.rotateX(-Math.PI/2);gg.translate(0,.06,0);lotG.push(gg)}
+  if(lotG.length){const am=new THREE.MeshLambertMaterial({color:0x3a3b40,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});for(const gg of lotG){const m=new THREE.Mesh(gg,am);m.receiveShadow=true;X.scene.add(m)}}
+  for(const r of V2_LOTS){if(spots.length>=600)break;const P=[];for(let i=0;i<r.length;i+=2)P.push([r[i],r[i+1]]);if(Math.hypot(P[0][0]+430,P[0][1]-40)>330)continue;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;
+    for(const [x,z] of P){const u=x*ca-z*sa,v=x*sa+z*ca;x0=Math.min(x0,u);x1=Math.max(x1,u);z0=Math.min(z0,v);z1=Math.max(z1,v)}
+    for(let v=z0+3,row=0;v<z1-2;row++,v+=row%2?5.2:7.2)for(let u=x0+1.5;u<x1-1;u+=2.6){const x=u*ca+v*sa,z=-u*sa+v*ca;
+      if(!inP(P,x,z)||X.roadD(x,z)>-1.8||X.inBuilding(x,z,1.5)||rnd()>.72)continue;spots.push([x,z]);if(spots.length>=600)break}}
+  if(spots.length){const body=new THREE.InstancedMesh(new THREE.BoxGeometry(1.8,.8,4.3),L(0xffffff),spots.length),top=new THREE.InstancedMesh(new THREE.BoxGeometry(1.6,.6,2.3),L(0xffffff),spots.length),d=new THREE.Object3D(),col=new THREE.Color(),GLS=new THREE.Color(0x232a33);   // 지붕 덩어리는 어두운 유리색 쪽으로
+    const CC=[0xb8322a,0xe8e8e6,0x23283a,0x8a8d92,0x2a5fb8,0xf2f2f0,0x3c3e42,0x9a7a3a,0x5a6b4a,0xc9c9c4];
+    spots.forEach(([x,z],i)=>{d.position.set(x,.62,z);d.rotation.set(0,yaw+(rnd()<.5?0:Math.PI),0);d.updateMatrix();body.setMatrixAt(i,d.matrix);
+      d.position.y=1.3;d.updateMatrix();top.setMatrixAt(i,d.matrix);col.setHex(CC[Math.floor(rnd()*CC.length)]).multiplyScalar(.85);body.setColorAt(i,col);col.lerp(GLS,.65);top.setColorAt(i,col);CX.solids.push([x,z,1.3])});
+    X.scene.add(body,top)}
+  if(HDV)hdvExit(X,...HDV);lastNight=null;nightT=0;CX.v2={arch:[cx,cz],yaw,cars:spots.length,exit:HDV&&[HDV[0].x,HDV[0].z]}}
+// 오텔 드 빌 역 출구: 비스듬한 유리 지붕(옆에서 보면 사다리꼴), 진회색 틀, 이름판, 파란 M 기둥. 출구 입은 V2 아치 쪽을 본다
+function hdvExit(X,stn,nmM,sign){const THREE=X.THREE,[ax,az]=V2.arch;let [ex,ez]=V2.exit;
+  for(let r=0,ok=false;r<30&&!ok;r+=3)for(let a=0;a<12&&!ok;a++){const x=V2.exit[0]+Math.cos(a*.524)*r,z=V2.exit[1]+Math.sin(a*.524)*r;if(X.roadD(x,z)<-5&&!X.inBuilding(x,z,3)){ex=x;ez=z;ok=true}}
+  const yaw=Math.atan2(ax-ex,az-ez);
+  const sh=new THREE.Shape();sh.moveTo(-4,0);sh.lineTo(4,0);sh.lineTo(4,3.6);sh.lineTo(-1.5,3.6);sh.lineTo(-4,0);   // 옆모습: 앞(+) 높고 뒤로 비스듬히
+  const geo=new THREE.ExtrudeGeometry(sh,{depth:5,bevelEnabled:false});geo.translate(0,0,-2.5);
+  const gm=new THREE.MeshLambertMaterial({color:0x9fc4dc,transparent:true,opacity:.55,emissive:0});V2_NIGHT.push([gm,0x8a7440]);
+  const g=new THREE.Group();g.position.set(ex,0,ez);g.rotation.y=yaw-Math.PI/2;X.scene.add(g);
+  g.add(new THREE.Mesh(geo,gm));const fr=new THREE.LineSegments(new THREE.EdgesGeometry(geo),new THREE.LineBasicMaterial({color:0x3a424c}));g.add(fr);
+  const roof=new THREE.Mesh(new THREE.BoxGeometry(6.4,.35,5.8),new THREE.MeshLambertMaterial({color:0x5a636e}));roof.position.set(1.2,3.8,0);g.add(roof);
+  const dark=new THREE.Mesh(new THREE.BoxGeometry(.1,2.6,3),new THREE.MeshLambertMaterial({color:0x22303c}));dark.position.set(4.02,1.3,0);g.add(dark);
+  const nmF=nmM.clone();nmF.side=THREE.FrontSide;for(const s of [1,-1]){const n=new THREE.Mesh(new THREE.PlaneGeometry(5.2,.7),nmF);n.position.set(1.2+s*3.05,4.4,0);n.rotation.y=s*Math.PI/2;g.add(n)}   // 앞뒤 모두 바로 읽힘
+  sign(ex+Math.sin(yaw)*4.5+Math.cos(yaw)*4,ez+Math.cos(yaw)*4.5-Math.sin(yaw)*4,yaw);CX.solids.push([ex,ez,3.2]);stn.x=ex;stn.z=ez}
 
 // ---------- 퐁 드 부아 캠퍼스 여러 갈래 가로등 ----------
 function campusLamps(X){const THREE=X.THREE,P=CAMP[0];if(!P)return;let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(const [x,z] of P){x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)}
@@ -171,4 +248,6 @@ CX.walkTex=tileTex=>tileTex(x=>{let sd=5;const r=()=>(sd=(sd*16807)%2147483647)/
   x.fillStyle='rgba(0,0,0,.25)';for(let k=0;k<4;k++){x.fillRect(k*64,0,2,256);x.fillRect(0,k*64,256,2)}});
 CX.init=X=>{CX._X=X;
   CX.solids=CX.solids||[];buildMetro(X);campusLamps(X)};
+// V2는 쇼핑몰·주차빌딩 칸이 들어온 뒤(inBuilding이 잡힐 때) 한 번 만든다
+let v2T=0;CX.tick=(prev=>(dt,T)=>{prev&&prev(dt,T);if(CX.v2||!CX._X||(v2T-=dt)>0)return;v2T=1;const X=CX._X;if(X.inBuilding(V2.sign[0],V2.sign[1],0)&&X.inBuilding(-520,73,0))buildV2(X)})(CX.tick);
 return CX})();
