@@ -168,7 +168,7 @@ def mesh_json(name, pos, uv, idx, W, NB, tex, extra=None, nsmooth=0, nmask=None)
 
 
 # ---------------- 공용: 몸통 통, 소매, 치마 묶음값 (2026-12-04, 오프숄더 니트부터 사용)
-def torso_tube(B, ytop_of_phi, HEM, OFF, FLARE=0.08, C=60, R=50, top=5.95, sec=None, spow=1.15, hem_ease=0.12, extra_r=None, hang_from=None, hang=0.97, hem_of_phi=None, top_smooth=None, drape=False):
+def torso_tube(B, ytop_of_phi, HEM, OFF, FLARE=0.08, C=60, R=50, top=5.95, sec=None, spow=1.15, hem_ease=0.12, extra_r=None, hang_from=None, hang=0.97, hem_of_phi=None, top_smooth=None, drape=False, backcap=0.0):
     """높이마다 몸 단면 볼록 껍질로 원통 옷을 짠다. ytop_of_phi(phi): 앞(0)~등(π) 각도별 윗선 높이.
     돌려줌: dict(X 격자, ys, RR 반지름표, cz 중심, th, phi, ytop, s, inside(몸 점이 옷 안쪽인지))"""
     sec = sec or B.section
@@ -202,6 +202,10 @@ def torso_tube(B, ytop_of_phi, HEM, OFF, FLARE=0.08, C=60, R=50, top=5.95, sec=N
                     else: break
                 hull.append(j)
             hi = np.array(hull[::-1]); RR[:k0 + 1, c] = np.interp(yy, yy[hi], rr[hi])
+        if backcap > 0:   # 2026-12-09: 등판은 날개뼈 높이 반지름 + backcap보다 뒤로 못 나가게(옆에서 등이 곧게). 넘는 엉덩이 살은 아래 morph로 안에 넣음
+            wb = np.clip((phi - np.pi / 2) / (np.pi / 4), 0, 1); wb = wb * wb * (3 - 2 * wb)   # 등 쪽(옆에서 45도 뒤부터)은 다 막고 옆구리로 갈수록 풀어 줌
+            lim = RR[k0][None, :] + backcap + (1 - wb[None, :]) * 1.0
+            RR[:k0 + 1] = np.minimum(RR[:k0 + 1], lim)
     lo =np.nonzero(ys > 0.2)[0]
     if len(lo) and ys[0] < 0.8:
         hipi = np.argmax(RR[(ys > 0.2) & (ys < 2.0)].mean(1)) + lo[0]
@@ -224,8 +228,16 @@ def torso_tube(B, ytop_of_phi, HEM, OFF, FLARE=0.08, C=60, R=50, top=5.95, sec=N
     rg = np.array([(1 - f) * np.interp(y, ys, RR[:, a]) + f * np.interp(y, ys, RR[:, b]) for y, a, b, f in zip(B.P[:, 1], c0, c1, fr)])
     yt = (1 - fr) * ytop[c0] + fr * ytop[c1]
     hm = (1 - fr) * hem[c0] + fr * hem[c1]
+    morph = None
+    if backcap > 0 and hang_from is not None:   # 등판 밖으로 나가는 엉덩이 살을 옷 안(rg-0.03)으로 넣기. 밑단 아래 0.8은 서서히 줄임
+        y_ = B.P[:, 1]; body = ~B.isarm & ~B.ishead & (y_ < hang_from)
+        f = np.clip((y_ - (hm - 0.8)) / 0.8, 0, 1); tgt = rg - 0.03
+        nr = np.where(body & (rb > tgt), rb - (rb - tgt) * f, rb)
+        mv = np.nonzero(np.abs(nr - rb) > 1e-3)[0]
+        d = np.stack([np.sin(ph), np.zeros_like(ph), np.cos(ph)], 1) * (nr - rb)[:, None]
+        morph = (mv, d[mv]); rb = nr
     inside = (B.P[:, 1] > hm + 0.1) & (B.P[:, 1] < yt - 0.2) & (rb < rg + OFF * 0.5)
-    return dict(hem=hem, X=X, ys=ys, RR=RR, cz=cz, th=th, phi=phi, ytop=ytop, s=s, Y=Y, inside=inside)
+    return dict(morph=morph, hem=hem, X=X, ys=ys, RR=RR, cz=cz, th=th, phi=phi, ytop=ytop, s=s, Y=Y, inside=inside)
 
 
 def _plane_pts(B, Fs, p0, n):

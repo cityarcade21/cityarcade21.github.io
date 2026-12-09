@@ -16,7 +16,7 @@ trunk = ~B.isarm & ~B.ishead
 ytop = lambda p: min(NECK, YV + np.sin(min(p, np.pi / 2)) * 1.0 / VK) if p < np.pi / 2 else NECK
 hem = lambda p: HEM + SIDE * np.sin(p) ** 4                       # 옆이 올라간 둥근 셔츠 밑단
 T = torso_tube(B, ytop, HEM, OFF, FLARE=0.02, C=64, R=46, top=NECK + 0.1, hem_ease=0.06, hang_from=E('HANGY', 4.0),
-               hang=E('HANG', 0.985), sec=shoulder_section(B, 1.6), hem_of_phi=hem, top_smooth=(4.9, int(E('TSM', 40))), drape=E('DRAPE', 0) > 0)
+               hang=E('HANG', 0.985), sec=shoulder_section(B, 1.6), hem_of_phi=hem, top_smooth=(4.9, int(E('TSM', 40))), drape=E('DRAPE', 0) > 0, backcap=E('BACKCAP', 0))
 X = T['X']; R_, C_ = X.shape[:2]; th, phi = T['th'], T['phi']
 PAD = E('PAD', 0)   # 2026-12-06 정장 재킷: 어깨 패드. 어깨 바깥쪽일수록 윗선을 올려 어깨선을 각지게
 if PAD > 0:
@@ -106,5 +106,12 @@ hid = sorted(hid)
 print('shirt verts', len(pos), 'tris', len(F), 'hidden body faces', len(hid))
 NAME = os.environ.get('NAME', 'shirt')
 mesh = mesh_json(NAME, pos, uv, F, W, B.NB, NAME + '_01.jpg', {'double': True, 'rough': 0.9, 'col': np.round(col, 2).tolist()}, nsmooth=3)
-json.dump({'shape': NAME, 'meshes': [mesh], 'hide': runs(hid)}, open(DST, 'w'), separators=(',', ':'))
+OUT = {'shape': NAME, 'meshes': [mesh], 'hide': runs(hid)}
+if T['morph'] is not None:   # 2026-12-09 BACKCAP: 옷 속 엉덩이를 안으로 넣는 몸 morph([점, dx,dy,dz, nx,ny,nz]…, 법선은 원래 것)
+    bn = next(m for m in M['meshes'] if m['name'] == 'body').get('n'); mo = []
+    for i, dv in zip(*T['morph']):
+        nn = bn[3 * i:3 * i + 3] if bn else [0, 0, 0]
+        mo += [int(i)] + [round(float(v), 4) for v in dv] + [round(float(v), 4) for v in nn]
+    OUT['morph'] = mo; print('morph pts', len(T['morph'][0]))
+json.dump(OUT, open(DST, 'w'), separators=(',', ':'))
 print('size', os.path.getsize(DST))
