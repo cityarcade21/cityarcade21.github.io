@@ -705,4 +705,5 @@
 - (0.320) 2026-12-09 paris8: Hôtel du Brésil(10 Rue Le Goff, 시안 paris_bresil ④): 초록 세로 간판 HOTEL·du Brésil, 1층 호텔 입구(엔진 가게 끔 b.noShop)·화분·프로이트 기념판, 밤 불빛, 노란 점선 택시 자리·가방 든 손님 2. extras.js 77
 - (0.320) 2026-12-09 paris8: 리볼리 거리 맥도날드(184 Rue de Rivoli·에셸 거리 모퉁이, 시안 paris_rivoli_mcdo ③): 아케이드 1층 아치 3개 안 짙은 회색 유리 가게·흰 McDonald's·M, 아치 위 금빛 글씨, 기둥 노란 M 간판, 밤 불빛·바닥 빛(rmcBuild). extras.js 78
 - (0.320) 2026-12-09 배포: 파리 paris8(시계 바늘·미니맵 RER·Hôtel du Brésil·리볼리 맥도날드) 합침
-- 2026-12-09 게임하는법 창 새로: 언어 4개(국기 달린 오른쪽 위 상자, 고른 언어 기억)·탭 3개(기본 사용법 휴대폰+PC·미션 5가지·내리기·다른 차), 설정 메뉴 How to play 버튼 하늘색+게임하는법 (시안 docs/mockups/how_to_play/sian2)
+- (0.321) 2026-12-09 게임하는법 창 새로: 언어 4개(국기 달린 오른쪽 위 상자, 고른 언어 기억)·탭 3개(기본 사용법 휴대폰+PC·미션 5가지·내리기·다른 차), 설정 메뉴 How to play 버튼 하늘색+게임하는법 (시안 docs/mockups/how_to_play/sian2)
+- (0.321) 2026-12-09 배포: 게임하는법(How to play) 창 4개 언어·탭 3개 합침
