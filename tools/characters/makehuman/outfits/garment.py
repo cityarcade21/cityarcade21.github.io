@@ -168,7 +168,7 @@ def mesh_json(name, pos, uv, idx, W, NB, tex, extra=None, nsmooth=0, nmask=None)
 
 
 # ---------------- 공용: 몸통 통, 소매, 치마 묶음값 (2026-12-04, 오프숄더 니트부터 사용)
-def torso_tube(B, ytop_of_phi, HEM, OFF, FLARE=0.08, C=60, R=50, top=5.95, sec=None, spow=1.15, hem_ease=0.12, extra_r=None, hang_from=None, hang=0.97, hem_of_phi=None, top_smooth=None):
+def torso_tube(B, ytop_of_phi, HEM, OFF, FLARE=0.08, C=60, R=50, top=5.95, sec=None, spow=1.15, hem_ease=0.12, extra_r=None, hang_from=None, hang=0.97, hem_of_phi=None, top_smooth=None, drape=False):
     """높이마다 몸 단면 볼록 껍질로 원통 옷을 짠다. ytop_of_phi(phi): 앞(0)~등(π) 각도별 윗선 높이.
     돌려줌: dict(X 격자, ys, RR 반지름표, cz 중심, th, phi, ytop, s, inside(몸 점이 옷 안쪽인지))"""
     sec = sec or B.section
@@ -187,7 +187,22 @@ def torso_tube(B, ytop_of_phi, HEM, OFF, FLARE=0.08, C=60, R=50, top=5.95, sec=N
             S = RR.copy(); S[1:-1] = 0.5 * RR[1:-1] + 0.25 * (RR[2:] + RR[:-2]); RR = np.where(k[:, None], np.maximum(S, RAW), RR)
     if hang_from is not None:   # 넉넉한 옷: 이 높이(가슴)부터 아래로는 천이 늘어져 살을 따라 크게 좁아지지 않는다
         for i in range(np.searchsorted(ys, hang_from) - 1, -1, -1): RR[i] = np.maximum(RR[i], RR[i + 1] * hang)
-    lo = np.nonzero(ys > 0.2)[0]
+    if drape and hang_from is not None:   # 2026-12-09 K 의상 19: 큰 옷이 엉덩이를 따라 등 아래가 불룩 튀어나오던 것 고침.
+        # ① hang_from 아래는 중심(cz)을 고정해 통 전체가 엉덩이 쪽으로 밀려나지 않게(대신 반지름을 그만큼 늘려 살은 감쌈)
+        # ② 각도마다 반지름을 위에서 아래로 '오목 껍질'로 펴서 천이 가슴·날개뼈에서 엉덩이 끝까지 곧게 떨어지게(허리 들어감 없음)
+        k0 = np.searchsorted(ys, hang_from); cz0 = cz[k0]; ct = np.cos(th)[None, :]
+        RR[:k0 + 1] = RR[:k0 + 1] + (cz[:k0 + 1, None] - cz0) * ct
+        RR[:k0 + 1] = np.maximum(RR[:k0 + 1], 0.05); cz = cz.copy(); cz[:k0 + 1] = cz0
+        for c in range(RR.shape[1]):
+            yy, rr = ys[:k0 + 1], RR[:k0 + 1, c]; hull = []
+            for j in range(k0, -1, -1):   # 위에서 아래로 위쪽 껍질(오목 덮개)
+                while len(hull) >= 2:
+                    a, b = hull[-2], hull[-1]
+                    if (yy[b] - yy[a]) * (rr[j] - rr[a]) - (rr[b] - rr[a]) * (yy[j] - yy[a]) <= 0: hull.pop()
+                    else: break
+                hull.append(j)
+            hi = np.array(hull[::-1]); RR[:k0 + 1, c] = np.interp(yy, yy[hi], rr[hi])
+    lo =np.nonzero(ys > 0.2)[0]
     if len(lo) and ys[0] < 0.8:
         hipi = np.argmax(RR[(ys > 0.2) & (ys < 2.0)].mean(1)) + lo[0]
         for i in range(hipi - 1, -1, -1): RR[i] = np.maximum(RR[i], RR[i + 1]) + FLARE * 0.1
