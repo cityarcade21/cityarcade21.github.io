@@ -701,3 +701,4 @@
 - (0.318) 2026-12-09 잠실: 호숫가 큰길을 물가 쪽으로 최대 33m 당겨 숲 앞 빈 돌바닥 줄임(숲 30m 그대로, &nopull=1로 끔)
 - 2026-12-09 paris8: 시청·생라자르 시계 바늘이 게임 시각(파리 시각, ?hour=)에 맞춰 돎(clockHands·CLK), 미니맵에 RER 파란 네모(RER_MM 10역) + 300m 보기에서 메트로·RER 역 이름 작게. extras.js 76
 - 2026-12-09 paris8: Hôtel du Brésil(10 Rue Le Goff, 시안 paris_bresil ④): 초록 세로 간판 HOTEL·du Brésil, 1층 호텔 입구(엔진 가게 끔 b.noShop)·화분·프로이트 기념판, 밤 불빛, 노란 점선 택시 자리·가방 든 손님 2. extras.js 77
+- 2026-12-09 paris8: 리볼리 거리 맥도날드(184 Rue de Rivoli·에셸 거리 모퉁이, 시안 paris_rivoli_mcdo ③): 아케이드 1층 아치 3개 안 짙은 회색 유리 가게·흰 McDonald's·M, 아치 위 금빛 글씨, 기둥 노란 M 간판, 밤 불빛·바닥 빛(rmcBuild). extras.js 78

@@ -876,6 +876,43 @@ function brsBuild(X){const THREE=X.THREE,G=new THREE.Group(),L=(c,o)=>new THREE.
 {const i0=CX.init;CX.init=X=>{i0(X);try{brsBuild(X)}catch(e){console.error('brs',e)}}}
 {const b0=CX.building;CX.building=(b,X)=>{if(b.h>12&&near(bCen(b),[1522.5,1937.4],2.5))b.noShop=true;return b0(b,X)}}   // 호텔 건물: 엔진 1층 가게 끄기
 CX.tick=(prev=>(dt,T)=>{prev&&prev(dt,T);if(BRSL&&T.ENV){const n=T.ENV.night?.38:0;if(BRSL.glow.opacity!==n)BRSL.glow.opacity=n}})(CX.tick);
+// ---------- 리볼리 거리 맥도날드(184 Rue de Rivoli, 에셸 거리 모퉁이, 2026-12-09 paris8 사용자 선택 시안 paris_rivoli_mcdo ③, 실제 사진 docs/mockups/paris_rivoli_mcdo_ref.jpg):
+//   아케이드 1층(18.9m)을 돌 아치 3개로 덮고 아치 안에 짙은 회색 틀 유리 가게(어두운 띠 흰 McDonald's·유리 흰 M·메뉴판),
+//   아치 위 금빛 McDonald's 글씨, 기둥에 노란 M 세로 간판, 밤엔 가게 안·글씨가 빛나고 아케이드 바닥에 빛 ----------
+const RMC={face:[[950.3,66.2],[967.3,74.5]],cen:[959.2,54.0]};let RMCL=null;
+function rmcBuild(X){const THREE=X.THREE,G=new THREE.Group(),L=(c,o)=>new THREE.MeshLambertMaterial(Object.assign({color:c},o||{}));
+  const add=(g,m,x,y,z,ry)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.rotation.y=ry||0;G.add(o);return o};
+  const tex=(w,h,f)=>{const [c,x]=X.cnv(w,h);f(x,w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=X.aniso;return t};
+  const [A,B]=RMC.face;let dx=B[0]-A[0],dz=B[1]-A[1];const len=Math.hypot(dx,dz);dx/=len;dz/=len;const nx=-dz,nz=dx,ry=Math.atan2(nx,nz),at=(t,o)=>[A[0]+(B[0]-A[0])*t+nx*o,A[1]+(B[1]-A[1])*t+nz*o];
+  const H=5.6,N=3,TW=1024,TH=Math.round(TW*H/len);
+  const fd=(x,w,h,night)=>{x.fillStyle=night?'#000':'#7a7262';x.fillRect(0,0,w,h);const aw=w/N;
+    for(let i=0;i<N;i++){const x0=i*aw,cx=x0+aw/2,r=aw*.36,top=h*.42;
+      x.fillStyle=night?'#2a2216':'#3a3834';x.beginPath();x.moveTo(cx-r,h);x.lineTo(cx-r,top);x.arc(cx,top,r,Math.PI,0);x.lineTo(cx+r,h);x.fill();   // 아케이드 안쪽 그늘
+      const gw=r*1.45,gx=cx-gw/2,by=h*.5;
+      x.fillStyle=night?'#000':'#2c2e33';x.fillRect(gx-6,by,gw+12,h-by);x.fillStyle=night?'#000':'#2c2e33';x.fillRect(gx-6,by-26,gw+12,26);
+      x.fillStyle=night?'#ffffff':'#c8c8c8';x.font='bold 19px Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText("McDonald's",cx,by-12);
+      x.fillStyle=night?'#f3d9a0':'#3e4c56';x.fillRect(gx,by+4,gw,h-by-4);
+      for(let k=0;k<3;k++){x.fillStyle=night?'#ff8a3a':'#b8963a';x.fillRect(gx+10+k*(gw-20)/3,by+12,(gw-20)/3-6,16)}
+      if(i===1){x.fillStyle=night?'#000':'#2c2e33';x.fillRect(cx-2,by+4,4,h-by-4)}
+      x.fillStyle=night?'#ffffff':'#b8bcc0';x.font='900 64px Arial,sans-serif';x.fillText('M',cx,by+(h-by)*.55)}
+    x.fillStyle=night?'#000':'#6a6252';x.fillRect(0,0,w,6)};
+  const fT=tex(TW,TH,(x,w,h)=>fd(x,w,h,false)),fE=tex(TW,TH,(x,w,h)=>fd(x,w,h,true));
+  const fM=L(0xffffff,{map:fT,emissive:0xffffff,emissiveMap:fE});CX.tiledMats.push(fM);
+  {const [x,z]=at(.5,.1);add(new THREE.PlaneGeometry(len,H),fM,x,H/2,z,ry)}
+  // 아치 위 금빛 글씨
+  {const gd=(x,w,h,night)=>{x.clearRect(0,0,w,h);x.fillStyle=night?'#ffe08a':'#b8963a';x.font='bold 44px Georgia,serif';x.textAlign='center';x.textBaseline='middle';x.fillText("M c D o n a l d ' s",w/2,h/2+2)};
+    const gT=tex(512,64,(x,w,h)=>gd(x,w,h,false)),gE=tex(512,64,(x,w,h)=>gd(x,w,h,true));const gM=L(0xffffff,{map:gT,emissive:0xffffff,emissiveMap:gE,transparent:true});CX.tiledMats.push(gM);
+    const [x,z]=at(.5,.12);add(new THREE.PlaneGeometry(6,.75),gM,x,H+.55,z,ry)}
+  // 기둥 세로 M 간판(첫째·둘째 아치 사이 기둥)
+  {const md=(x,w,h,night)=>{x.fillStyle=night?'#000':'#2c2e33';x.fillRect(0,0,w,h);x.fillStyle=night?'#ffd400':'#e0b800';x.font='900 84px Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('M',w/2,h/2+4)};
+    const mT=tex(96,128,(x,w,h)=>md(x,w,h,false)),mE=tex(96,128,(x,w,h)=>md(x,w,h,true)),mM=L(0xffffff,{map:mT,emissive:0xffffff,emissiveMap:mE});CX.tiledMats.push(mM);
+    const g=L(0x2c2e33),[x,z]=at(1/N,.55);add(new THREE.BoxGeometry(.75,1.0,.14),[g,g,g,g,mM,mM],x,4.3,z,ry+Math.PI/2);const [bx,bz]=at(1/N,.2);add(new THREE.BoxGeometry(.05,.05,.4),L(0x1c1d20),bx,4.3,bz,ry)}
+  // 밤 아케이드 바닥 빛
+  const glow=new THREE.MeshBasicMaterial({color:0xffd98a,transparent:true,opacity:0,depthWrite:false});{const [x,z]=at(.5,1.6);const o=add(new THREE.PlaneGeometry(len-1,3),glow,x,.04,z);o.rotation.order='YXZ';o.rotation.set(-Math.PI/2,ry,0)}
+  X.scene.add(G);RMCL={glow};lmkEI(X)}
+{const i0=CX.init;CX.init=X=>{i0(X);try{rmcBuild(X)}catch(e){console.error('rmc',e)}}}
+{const b0=CX.building;CX.building=(b,X)=>{if(b.h>12&&near(bCen(b),RMC.cen,2.5))b.noShop=true;return b0(b,X)}}   // 맥도날드 건물: 엔진 1층 가게 끄기
+CX.tick=(prev=>(dt,T)=>{prev&&prev(dt,T);if(RMCL&&T.ENV){const n=T.ENV.night?.3:0;if(RMCL.glow.opacity!==n)RMCL.glow.opacity=n}})(CX.tick);
 function qkKiosk(b,X){if(!QKK||b.h>12||!near(bCen(b),QK.cen,2.5))return false;const THREE=X.THREE,G=new THREE.Group(),P=b.pts,{band,glass,awn,L}=QKK,H=4.3;
   const inP=(x,z)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],q=P[j];if((a[1]>z)!=(q[1]>z)&&x<(q[0]-a[0])*(z-a[1])/(q[1]-a[1])+a[0])c=!c}return c};
   const sh=new THREE.Shape(P.map(p=>new THREE.Vector2(p[0],-p[1])));G.add(new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:H,bevelEnabled:false}).rotateX(-Math.PI/2),L(0x3a3236)));
