@@ -168,6 +168,12 @@ def x_at(line, z):
     return line[0][0] if abs(line[0][1] - z) < abs(line[-1][1] - z) else line[-1][0]
 
 
+UN_Z = (45, 786)        # 유엔 앞 1번 애비뉴를 다시 만드는 구간(z, 50번가~41번가)
+QB_Z, QB_X1 = -720.0, 1468.0   # 퀸즈보로 다리 진입로 토막: 59~60번가 사이, 1번 애비뉴 앞까지
+OUT_NEAR, OUT_TALL = 45, 400   # 경계 밖 건물: 45m 안(첫 줄)은 모두, 그 밖은 높이 40m 이상만 남긴다(보이기만 하는 건물 솎기)
+key10 = lambda p: (round(p[0] * 10), round(p[1] * 10))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('data')
@@ -329,6 +335,8 @@ def main():
                 continue          # 땅 높이가 아닌 길(터널·고가)은 뺀다. 그랜드 센트럴을 도는 고가는 옛 지도처럼 둔다
             if fdr_on and 'ROOSEVELT' in nm:
                 continue          # 강변 도로는 따로 만든다
+            if fdr_on and nm in ('1 AVE', 'UNITED NATIONS PLZ') and all(UN_Z[0] < z < UN_Z[1] and x > 1440 for x, z in q):
+                continue          # 유엔 앞 1번 애비뉴(41~51번가)는 지하차도 들머리 때문에 여러 갈래라, 아래에서 한 줄로 다시 만든다
             if nm in ('DRIVEWAY', 'ALLEY', 'CONNECTOR') and not inr(q[0], OB):
                 continue
             if nm.endswith(' DR') or nm.startswith('CENTRAL PARK EXIT'):
@@ -345,6 +353,61 @@ def main():
             for part in clip_line(q, view):
                 segs.append({'pts': part, 'name': nm, 'w': round(w * 3.048), 'ow': 0 if td == 'TW' else 1})
 
+    if fdr_on:
+        # 유엔 앞 1번 애비뉴: 남쪽 끝(41번가)과 북쪽 끝(51번가)을 곧게 잇고, 끊긴 거리 끝을 그 선에 붙인다
+        ends = [s_['pts'][e] for s_ in segs if s_['name'] == '1 AVE' for e in (0, -1)]
+        pS = min(ends, key=lambda p: math.hypot(p[0] - 1494, p[1] - UN_Z[1]))
+        pN = min(ends, key=lambda p: math.hypot(p[0] - 1495, p[1] - UN_Z[0]))
+        lx = lambda z: pS[0] + (pN[0] - pS[0]) * (z - pS[1]) / (pN[1] - pS[1])
+        near = lambda p: pN[1] + 3 < p[1] < pS[1] - 3 and abs(p[0] - lx(p[1])) < 32
+        for s_ in segs:               # 선 둘레(32m) 안의 중간 꺾임점은 버린다
+            if s_['name'] != '1 AVE':
+                s_['pts'] = [s_['pts'][0]] + [p for p in s_['pts'][1:-1] if not near(p)] + [s_['pts'][-1]]
+        loose = [(s_, e) for s_ in segs for e in (0, -1) if s_['name'] != '1 AVE' and near(s_['pts'][e])]
+        loose.sort(key=lambda t: -t[0]['pts'][t[1]][1])
+        groups = []
+        for s_, e in loose:
+            z = s_['pts'][e][1]
+            if groups and abs(groups[-1][0][0]['pts'][groups[-1][0][1]][1] - z) < 15:
+                groups[-1].append((s_, e))
+            else:
+                groups.append([(s_, e)])
+        cutz = []
+        for g in groups:
+            zc = sum(s_['pts'][e][1] for s_, e in g) / len(g)
+            pt = (lx(zc), zc)
+            for s_, e in g:
+                s_['pts'] = ([pt] + s_['pts'][1:]) if e == 0 else (s_['pts'][:-1] + [pt])
+            cutz.append(pt)
+        segs = [s_ for s_ in segs if sum(math.hypot(s_['pts'][i + 1][0] - s_['pts'][i][0], s_['pts'][i + 1][1] - s_['pts'][i][1]) for i in range(len(s_['pts']) - 1)) > 1]
+        chain = [pS] + cutz + [pN]
+        for i in range(len(chain) - 1):
+            segs.append({'pts': [chain[i], chain[i + 1]], 'name': '1 AVE', 'w': 213, 'ow': 1})
+        print('1 AVE (UN) rebuilt, cross streets', len(cutz))
+        # 퀸즈보로 다리 진입로: 2번 애비뉴에서 동쪽으로 뻗은 막힌 길 토막(달리지 못함, 들머리에 바리케이드). 다리 모양은 나중에 명소로
+        for s_ in list(segs):
+            if s_['name'] != '2 AVE':
+                continue
+            P = s_['pts']
+            for i in range(len(P) - 1):
+                a, b = P[i], P[i + 1]
+                if (a[1] - QB_Z) * (b[1] - QB_Z) < 0:
+                    m = (a[0] + (b[0] - a[0]) * (QB_Z - a[1]) / (b[1] - a[1]), QB_Z)
+                    segs.remove(s_)
+                    segs.append(dict(s_, pts=P[:i + 1] + [m])); segs.append(dict(s_, pts=[m] + P[i + 1:]))
+                    segs.append({'pts': [m, (QB_X1, QB_Z)], 'name': 'QUEENSBORO BRIDGE', 'w': 180, 'ow': 0, 'exit': 1})
+                    n0 = len(blds)
+                    blds[:] = [b_ for b_ in blds if not any(m[0] + 8 < x < QB_X1 + 2 and abs(z - QB_Z) < 10.5 for x, z in b_[1] + [cen(b_[1])])]
+                    print('queensboro stub from', [round(v, 1) for v in m], 'buildings removed', n0 - len(blds))
+                    break
+            else:
+                continue
+            break
+    if fdr_on:
+        # 강변 도로와 잇는 거리 끝의 짧은 막다른 가지(48번가 끝 15m)는 뺀다(이음 길과 겹쳐 꼬여 보임)
+        cnt = collections.Counter(key10(s_['pts'][e]) for s_ in segs for e in (0, -1))
+        seglen = lambda s_: sum(math.hypot(s_['pts'][i + 1][0] - s_['pts'][i][0], s_['pts'][i + 1][1] - s_['pts'][i][1]) for i in range(len(s_['pts']) - 1))
+        segs = [s_ for s_ in segs if not (s_['name'] in FDR_LINKS and s_['pts'][0][0] > 1600 and seglen(s_) < 25 and min(cnt[key10(s_['pts'][0])], cnt[key10(s_['pts'][-1])]) == 1)]
     # 원본에 토막이 빠져 끊긴 곳(서 53번가 5~6번 애비뉴 사이 10m)을 잇는다: 같은 이름의 막다른 끝이 15m 안에서 마주 보면 붙인다
     endc = collections.Counter()
     for s in segs:
@@ -448,15 +511,17 @@ def main():
         if not (box[0] - DRIVE_TOL <= p[0] <= box[2] + DRIVE_TOL and box[1] - DRIVE_TOL <= p[1] <= box[3] + DRIVE_TOL):
             return False
         return True
-    edges = []
+    edges, exits = [], []
     for s in segs:
         pts = s['pts']
         if key(pts[0]) == key(pts[-1]) and len(pts) < 3:
             continue
+        if s.get('exit'):
+            exits.append(len(edges))
         a, b = node(pts[0]), node(pts[-1])
         nm = s['name']
         cls = 1 if nm == 'BROADWAY' else 0 if nm in AVES else 2
-        drive = 1 if in_box(pts[0]) and in_box(pts[-1]) else 0
+        drive = 1 if in_box(pts[0]) and in_box(pts[-1]) and not s.get('exit') else 0
         r = [a, b, s['w'], s['ow'], nm_i(nm), cls, drive]
         mid = rdp(pts, .25)[1:-1]
         for p in mid:
@@ -493,6 +558,15 @@ def main():
     if water_east:
         water.append(flat(water_east))
 
+    # ---------- 경계 밖 건물 솎기 ----------
+    def out_d(c):
+        return max(box[0] - c[0], c[0] - box[2], box[1] - c[1], c[1] - box[3], 0)
+    def area(pts):
+        return abs(sum(pts[i][0] * pts[(i + 1) % len(pts)][1] - pts[(i + 1) % len(pts)][0] * pts[i][1] for i in range(len(pts)))) / 2
+    n0 = len(blds)
+    blds = [b for b in blds if out_d(cen(b[1])) == 0 or (out_d(cen(b[1])) <= OUT_NEAR and area(b[1]) >= 25) or b[0] >= OUT_TALL]
+    print('outside buildings thinned', n0, '->', len(blds))
+
     # ---------- 경계 ----------
     def out_on(k, c, sg):          # 경계 도로의 바깥쪽 끝(중심선이 조금씩 어긋나므로 가장 바깥 것) + 0.8m
         v = [sg * (nodes[n][k] / 10 - c) + e[2] / 20 for e in edges if e[6] and abs(nodes[e[0]][k] / 10 - c) < DRIVE_TOL and abs(nodes[e[1]][k] / 10 - c) < DRIVE_TOL for n in e[:2]]
@@ -501,6 +575,8 @@ def main():
     out = {'origin': [0, 0], 'rot': ROT, 'box': [round(v * 10) for v in box], 'curb': [round(v * 10) for v in curb], 'names': names,
            'nodes': [v for n in nodes for v in n], 'edges': edges, 'plaza': plaza, 'park': park, 'parkPoly': parkPoly, 'water': water,
            'bld': [[b[0]] + flat(b[1]) for b in blds]}
+    if exits:
+        out['exits'] = exits       # 막힌 길 토막(엔진이 들머리에 바리케이드를 세운다)
     head = ('/* 맨해튼 실제 지도 (9번 애비뉴~이스트강 강변 도로, 38번가~62번가, 센트럴 파크 남쪽 끝 포함). '
             '출처: NYC Open Data (도로 중심선 CSCL, 건물 윤곽, 물가선). 좌표 단위 0.1m, 애비뉴가 세로가 되게 28.9도 돌림. '
             '만드는 법: tools/city/build_nyc_manhattan.py */\n')

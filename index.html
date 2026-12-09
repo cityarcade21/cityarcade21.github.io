@@ -652,7 +652,7 @@ if(window.EMBED){try{parent.__shell.ready()}catch(e){}}</script>
     else if(f&&!f.soon)C=f;
     else if(f)window.CITY_NOTE=f.name+' is coming soon. Opening Manhattan for now.'}catch(e){}
   const id=C.id;window.CITY_ID=id;window.CITY_DIR='cities/'+id+'/';
-  document.write('<script src="cities/'+id+'/city.js?v=70"><\/script><script src="cities/'+id+'/map.js?v=47"><\/script>'+(C.terrain?'<script src="cities/'+id+'/terrain.js?v=2"><\/script>':'')+(C.extras?'<script src="cities/'+id+'/extras.js?v=75"><\/script>':''));   // extras.js: 도시 전용 모양·소품(ENGINE_PLAN 6단계)
+  document.write('<script src="cities/'+id+'/city.js?v=70"><\/script><script src="cities/'+id+'/map.js?v=48"><\/script>'+(C.terrain?'<script src="cities/'+id+'/terrain.js?v=2"><\/script>':'')+(C.extras?'<script src="cities/'+id+'/extras.js?v=75"><\/script>':''));   // extras.js: 도시 전용 모양·소품(ENGINE_PLAN 6단계)
 })();
 </script>
 <!--/CITY-LOAD-->
@@ -1729,10 +1729,11 @@ if(CX.afterLandmarks)CX.afterLandmarks(XAPI);   // 도시 전용(맨해튼: 링�
         if(inPark(cx+(k?0:-out*3),cz+(k?-out*3:0)))continue;                          // 센트럴 파크 안으로 이어지는 길은 돌담과 입구로
         if(k===0)barricade(c+out*1.05,cz,e.w+1,false,out);else barricade(cx,c+out*1.05,e.w+1,true,out)}}}
   // 다각형 경계(서울 D안, map.js poly): 차도가 끝나고 바깥 토막이 이어지는 자리마다, 토막 방향에 맞춰 세운다
-  if(MT.poly)for(const e of EDGES){if(e.drive)continue;
+  // map.js exits(길 번호 목록, 맨해튼 퀸즈보로 다리 진입로): 네모 경계 안에서 옆으로 갈라지는 막힌 토막. 갈라지는 큰길의 차도 끝 바로 밖에 세운다
+  if(MT.poly||MT.exits)for(const e of EDGES){if(e.drive||(!MT.poly&&!MT.exits.includes(e.id)))continue;
     for(const [ni,i0,i1] of [[e.a,0,1],[e.b,e.pts.length-1,e.pts.length-2]]){if(!NODES[ni].de.length)continue;
-      const p=e.pts[i0],q=e.pts[i1],L=Math.hypot(q[0]-p[0],q[1]-p[1])||1,ox=(q[0]-p[0])/L,oz=(q[1]-p[1])/L;
-      barricadeD(p[0]+ox*1.05,p[1]+oz*1.05,e.w+1,ox,oz)}}
+      const p=e.pts[i0],q=e.pts[i1],L=Math.hypot(q[0]-p[0],q[1]-p[1])||1,ox=(q[0]-p[0])/L,oz=(q[1]-p[1])/L,d=MT.poly?1.05:Math.max(...NODES[ni].de.map(g=>g.hw))+1.4;
+      barricadeD(p[0]+ox*d,p[1]+oz*d,e.w+1,ox,oz)}}
   if(BAR&&BAR.length){const GR=new Map();   // 칸 도시 바리케이드 합치기(2026-12-05): 카트만두는 부품 약 2,400개가 하나씩 그려져 프레임당 그리기 횟수가 1,500을 넘었다
     for(const o of BAR){o.updateMatrix();const k=o.material.uuid+':'+farTile(o.position.x,o.position.z,240);let b=GR.get(k);if(!b)GR.set(k,b={m:o.material,p:[],n:[],u:[]});
       const g=(o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone()).applyMatrix4(o.matrix);for(const [arr,at] of [[b.p,g.attributes.position],[b.n,g.attributes.normal],[b.u,g.attributes.uv]])for(let i=0;i<at.array.length;i++)arr.push(at.array[i])}
