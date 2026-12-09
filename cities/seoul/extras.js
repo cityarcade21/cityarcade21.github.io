@@ -587,7 +587,7 @@ const cb=CX.building;CX.building=(b,X)=>isWS(b)?wsBuild(b,X):is502(b)?ws502Build
 // ---------- 래미안 에스티지S 201~205동·리더스원 109~112동 (2026-12-09 사용자 승인 시안 docs/mockups/seoul_woosung2.html B1, 리더스원 사진 seoul_raemian_ref.jpg) ----------
 // 흰 벽 + 짙은 회색 세로 띠, 층마다 유리 줄, 꼭대기 층층이 유리 왕관, 1층 필로티(안으로 들어간 짙은 바닥층 + 흰 기둥). 리더스원 112동 앞 사임당로 남쪽에 회색 긴 지붕 문주 "RAEMIAN"
 // 지도 건물 가운데(OSM 동 번호): 에스티지S 201(-105,497) 202(-33,474) 203(-15,522) 204(4,575) 205(-76,550), 리더스원 109(71,754) 110(-14,722) 111(54,700) 112(37,651) 103(133,913) 104(48,882) 105(119,864) 106(31,830) 107(101,810) 108(-1,774)(101·102는 지도에 없음), 서초에스티지 101(-198,543) 102(-254,554) 103(-243,602) 104(-176,591) — 2026-12-09 사용자 선택으로 같은 모양
-{let RM=null;const RAE=[[-105,497],[-33,474],[-15,522],[4,575],[-76,550],[71,754],[-14,722],[54,700],[37,651],[133,913],[48,882],[119,864],[31,830],[101,810],[-1,774],[-198,543],[-254,554],[-243,602],[-176,591]];
+{let RM=null;const RAE=[[-105,497],[-33,474],[-15,522],[4,575],[-76,550],[71,754],[-14,722],[54,700],[37,651],[133,913],[48,882],[119,864],[31,830],[101,810],[-1,774],[-198,543],[-254,554],[-243,602],[-176,591]],RNUM=['201','202','203','204','205','109','110','111','112','103','104','105','106','107','108','101','102','103','104'];
 const ctr=P=>{let x=0,z=0;for(const p of P){x+=p[0];z+=p[1]}return [x/P.length,z/P.length]};
 const isRae=b=>{if(b.h<60)return -1;const [x,z]=ctr(b.pts);return RAE.findIndex(q=>Math.hypot(x-q[0],z-q[1])<6)};
 const raeMats=X=>{if(RM)return RM;const THREE=X.THREE;let sd=11;const r=()=>(sd=sd*16807%2147483647)/2147483647;
@@ -611,8 +611,28 @@ const raeBuild=(b,X,idx)=>{const THREE=X.THREE,M=raeMats(X),P=b.pts,h=b.h,[cx,cz
   ring(1.01,PL-.4,PL,0xd4d8dc);                           // 2층 바닥 띠
   ring(.97,h,h+5,0x4a6a86);ring(.6,h+5,h+9,0x6f93b2);ring(.63,h+9,h+9.4,0xe6ecf0);   // 꼭대기 유리 왕관 두 단 + 흰 테
   const o=new THREE.Mesh(mergeC(THREE,parts),M.vc);o.position.set(cx,0,cz);X.CUR.add(o);
-  if(idx===8)raeGate(X);
+  // 동 번호: 가장 긴 벽 두 곳(서로 다른 쪽) 꼭대기 아래에 짙은 회색 숫자
+  const E=[];for(let i=0;i<P.length;i++){const a=P[i],c=P[(i+1)%P.length],dx=c[0]-a[0],dz=c[1]-a[1],l=Math.hypot(dx,dz);let nx=dz/l,nz=-dx/l;const mx=(a[0]+c[0])/2,mz=(a[1]+c[1])/2;if((mx+nx-cx)**2+(mz+nz-cz)**2<(mx-cx)**2+(mz-cz)**2){nx=-nx;nz=-nz}E.push({l,mx,mz,nx,nz})}
+  E.sort((p,q)=>q.l-p.l);const used=[];const nm=raeNum(X,RNUM[idx]);
+  for(const e of E){if(used.length>=2)break;if(e.l<8||used.some(u=>u.nx*e.nx+u.nz*e.nz>.3))continue;used.push(e);
+    const w=Math.min(13,e.l*.8),pl=new THREE.Mesh(new THREE.PlaneGeometry(w,w*.66),nm);pl.position.set(e.mx+e.nx*.2,h-2-w*.4,e.mz+e.nz*.2);pl.rotation.y=Math.atan2(e.nx,e.nz);X.CUR.add(pl)}
+  if(idx===8){raeGate(X);raeYard(X)}
   return true};
+const raeNum=(X,n)=>{const [c,g]=X.cnv(256,170);g.clearRect(0,0,256,170);g.fillStyle='#5d6670';g.textAlign='center';g.font='bold 26px Arial,Helvetica,sans-serif';g.fillText('R A E M I A N',128,34);g.font='bold 110px Arial,Helvetica,sans-serif';g.fillText(n,128,152);
+  const t=new X.THREE.CanvasTexture(c);t.anisotropy=X.aniso;return new X.THREE.MeshLambertMaterial({map:t,transparent:true,alphaTest:.3})};
+// 리더스원 단지 안(OSM 단지 땅 안, 건물·길에서 5m 넘게 떨어진 곳): 소나무 90그루 + 106~109동 사이 놀이터(사진 seoul_raemian_ref.jpg 맨 아래: 초록 고무 바닥, 주황 로켓 미끄럼틀, 초록 관 미끄럼틀, 파란 공 집)
+const RTREE=[[94,964],[86,948],[78,932],[70,916],[46,868],[14,804],[-10,756],[130,964],[94,892],[122,948],[70,844],[22,748],[38,780],[86,876],[30,764],[54,812],[-6,692],[78,860],[102,908],[114,932],[62,828],[14,732],[162,956],[154,940],[50,732],[22,676],[106,844],[78,788],[134,900],[42,716],[82,724],[62,684],[102,764],[110,780],[118,796],[130,820],[90,740],[42,960],[78,960],[70,944],[62,928],[-26,752],[30,864],[54,912],[-2,800],[114,960],[106,944],[90,912],[98,928],[62,856],[10,752],[-14,704],[82,896],[42,816],[70,872],[26,784],[150,960],[10,680],[34,728],[90,840],[62,784],[2,664],[26,712],[118,896],[-6,648],[142,944],[18,696],[54,768],[82,824],[98,784],[74,736],[126,840],[150,888],[26,640],[162,912],[106,800],[50,688],[66,964],[58,948],[50,932],[42,916],[14,860],[-10,812],[-18,796],[6,844],[34,900],[-30,772],[-30,700],[-22,716],[2,764]];
+const raeYard=X=>{const THREE=X.THREE,parts=[];
+  for(const [x,z] of RTREE){const s=.85+((x*7+z*13)%5)*.08;parts.push([new THREE.CylinderGeometry(.22,.3,3*s,6).translate(x,1.5*s,z),0x5a4030]);
+    parts.push([new THREE.ConeGeometry(2.6*s,3.2*s,7).translate(x,4*s,z),0x2f5e3a]);parts.push([new THREE.ConeGeometry(1.9*s,2.6*s,7).translate(x,5.8*s,z),0x3a7046]);CX.solids.push([x,z,.4])}
+  const px=44,pz=796;parts.push([new THREE.BoxGeometry(24,.08,20).translate(px,.04,pz),0x3f9a5c]);parts.push([new THREE.BoxGeometry(14,.1,9).translate(px-3,.07,pz+4),0xe9b13a]);
+  parts.push([new THREE.CylinderGeometry(1.4,1.4,7,12).translate(px+4,3.5,pz-3),0xe07a32]);parts.push([new THREE.ConeGeometry(1.7,2.6,12).translate(px+4,8.3,pz-3),0xd2552a]);   // 로켓 탑
+  for(let i=0;i<10;i++){const a=i/10*Math.PI*1.2,r=3.2;parts.push([new THREE.CylinderGeometry(.6,.6,1.6,8).rotateZ(Math.PI/2).rotateY(-a).translate(px+4+Math.cos(a)*r,6-i*.55,pz-3+Math.sin(a)*r),0x8bbf3a])}   // 초록 관 미끄럼틀(빙 돌아 내려옴)
+  parts.push([new THREE.SphereGeometry(2,14,10).translate(px-6,2.2,pz-4),0x2d7fc0]);parts.push([new THREE.BoxGeometry(.3,2.2,.3).translate(px-6,1.1,pz-1.8),0xf2f2f0]);
+  for(const [u,v] of [[-9,5],[-5,7],[0,6]])parts.push([new THREE.SphereGeometry(.5,8,6).translate(px+u,.6,pz+v),0xf0c330]);
+  for(const [u,v] of [[-12,-11],[12,-11],[-12,11],[12,11]])parts.push([new THREE.BoxGeometry(2.4,.45,.6).translate(px+u,.45,pz+v),0x9c6a44]);
+  CX.solids.push([px+4,pz-3,1.6],[px-6,pz-4,2]);
+  X.CUR.add(new THREE.Mesh(mergeC(THREE,parts),raeMats(X).vc));window.__raeYard={trees:RTREE.length,px,pz}};
 // 문주: 사임당로(59,602)→(-11,628) 남쪽, 길 가운데에서 11.5~16.5m, 길이 45m(동쪽 끝 낮은 건물을 피함)
 const raeGate=X=>{const THREE=X.THREE,A=[59,602],B=[-11,628],dx=B[0]-A[0],dz=B[1]-A[1],L=Math.hypot(dx,dz),ux=dx/L,uz=dz/L,nx=uz,nz=-ux;   // n = 남쪽(단지 쪽)
   const t0=.37*L,t1=.97*L,len=t1-t0,tm=(t0+t1)/2,off=14,an=Math.atan2(dz,dx);
