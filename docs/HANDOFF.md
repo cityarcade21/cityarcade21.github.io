@@ -188,6 +188,18 @@
 - 화면 확인 요령: 실제 주소는 `?at=lon,lat`로 출발하면 가까운 길 한가운데에 놓여 원하는 방향이 잘 안 나온다. 로컬에서는 index.html의 `placeOnEdge(player,e7,...)` 뒤에 임시로 `xzTMP=x,z&hdTMP=각도`(앞 방향 = sin h, cos h; h=3.14가 북쪽) 코드를 넣고 찍은 뒤 커밋 전에 꼭 지운다. 시작 화면은 `window.__cityReady` 뒤 `#start`를 click()
 - 주의: extras.js?v 번호는 모든 도시가 같이 쓴다. main을 합칠 때 번호가 겹치면 하나 올린다. CHANGELOG 합칠 때 이미 번호 붙은 줄이 번호 없이 중복으로 남지 않게 본다
 
+## PO7 → PO8 인수인계 (2026-12-09)
+
+- 지금 PO 세션은 "PO8". 브랜치 `claude/po2-passenger-mission`
+- PO7이 끝낸 것(배포할 게임 코드 변경 없음, 영상·도구만)
+  - 뉴욕 장면 릴스 개선판 `docs/videos/nyc_reel_scenes_v2.mp4`(8초: 타임스스퀘어+제목 → 낮 고층 → 이스트강 실루엣 → 비 오는 렉싱턴가 → 드론 밤 불 30% + 끝 문구·주소). 미리보기 `docs/mockups/nyc_reel2_*.jpg`
+  - 낮 거리 6초 릴스 `docs/videos/nyc_reel_day_crossing.mp4`(사용자가 준 인스타 참고 영상 느낌, 6번가·42번가, 문구 "One day, you'll be crossing here.", 3안 시안 `nyc_reel3_day_3plans.jpg`)
+  - 영상은 세로만 찍기(decisions.md). 한글 글꼴은 apt로 fonts-noto-cjk 설치해서 씀(새 컨테이너엔 없을 수 있음)
+  - 찍기 도구 drone_frames.js 새 환경 변수: SIM(게임 시계 넘기기) CROWD·CARS(행인·택시 모으기, 내 차는 카메라 뒤 60m에 숨김, 버스 숨김) SHAKE EASE SKIP WIN·WINC(창문 불) NOSC NOVIS(반투명 대역 숨김=차 유령 없앰). index.html은 찍을 때만 window.__G를 끼워 넣음(파일은 안 바꿈)
+- 넘긴 일: 행인 디자인 → "행인1" 세션(session_01CejgdCYygyQoaiXWdyBQHs), 아래 절 참고
+- 사용자가 답하지 않은 것(= 안 함): 드론 장면 밝게, 릴스 소리 고치기, 낮 릴스 카메라·횡단보도 고치기
+- 알려진 한계: 게임 건물 창문은 낮에도 노란 칸 무늬(텍스처). 사용자가 불 켜진 빌딩이 어색하다고 함
+
 ## 행인 디자인 개선 → "행인1" 세션 (2026-12-09, PO7에서 넘김)
 
 - 사용자 선택: 게임 행인 자체를 꾸미기(영상 전용 아님). 시안 `docs/mockups/ped_design.png`(HTML `ped_design.html`): A 머리카락+신발+반팔 / B A+키·체형·가방·모자 / C B+둥근 모서리·코트 / D C+휴대폰·커피컵. **사용자가 아직 A~D를 고르지 않음**(PO7 권장 B)
