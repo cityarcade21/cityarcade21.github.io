@@ -2291,7 +2291,8 @@ function applyEnv(dt){
   for(const p of _plain.values())p.emissiveIntensity=.12+k.win*.88;
   {const n=1-k.day;   // 낮에는 차 밑 불빛·전조등 빛을 줄이고, 차 칠이 햇빛에 하얗게 뜨지 않게 밝기와 광택을 낮춘다
     M.beam.opacity=.32*(.12+.88*n);if(myParts&&myParts.underglow)myParts.underglow.material.opacity=.8*(.1+.9*n);
-    for(const c in paintCache){const m=paintCache[c];m.color.setHex(+c).multiplyScalar(1-.55*k.day);m.specular.setScalar(1-.8*k.day)}}
+    for(const c in paintCache){const m=paintCache[c];m.color.setHex(+c).multiplyScalar(1-.55*k.day);m.specular.setScalar(1-.8*k.day)}
+    if(CYBER_STEEL){CYBER_STEEL.color.setHex(CYBER_COL).multiplyScalar(1-.55*k.day);CYBER_STEEL.specular.setScalar(.6*(1-.8*k.day));CYBER_STEEL.emissive.setHex(0x34373c).multiplyScalar(1-k.day)}}   // 사이버트럭도 다른 차처럼 낮에 어둡게, 스스로 밝히기는 밤에만}
   if(LAMPS.spill)LAMPS.spill.opacity=.62*k.lamp;
   PED_GLOW.value=.5*(1-k.day);for(const m of HERO_MATS)m.emissiveIntensity=.12+.45*(1-k.day);   // 밤에 사람 밝히기
   kayLit(k.day);
@@ -3789,9 +3790,10 @@ function bigWheels(inner,parts,zs,r,W,tireM,hubM){
   zs.forEach((z,i)=>{const a=new THREE.Group();a.position.set(0,r,z);inner.add(a);
     for(const s of [-1,1]){const w=new THREE.Mesh(tg,tireM);w.position.x=s*(W/2-.2);a.add(w);const h=new THREE.Mesh(hg,hubM);h.position.x=s*(W/2-.19);a.add(h)}
     if(i===0)parts.wf=a;else if(i===zs.length-1)parts.wr=a})}
+var CYBER_STEEL=null;const CYBER_COL=0x5c6066;
 function buildCyber(){
   const g=new THREE.Group(),inner=new THREE.Group();g.add(inner);const parts={inner};
-  const W=2.02,steel=new THREE.MeshPhongMaterial({color:0xa8acb2,emissive:0x34373c,specular:0x9a9a9a,shininess:50,flatShading:true})   /* 밤 네온에 물들지 않고 늘 회색으로 보이게 스스로 조금 밝힘(2026-12-04 사용자 요청) */,
+  const W=2.02,steel=CYBER_STEEL||(CYBER_STEEL=new THREE.MeshPhongMaterial({color:CYBER_COL,emissive:0x34373c,specular:0x9a9a9a,shininess:50,flatShading:true}))   /* 진한 회색(시안 docs/mockups/cyber_grey.png 4안, 2026-12-09 사용자 선택). 낮 밝기는 낮밤 조정에서 */   /* 밤 네온에 물들지 않고 늘 회색으로 보이게 스스로 조금 밝힘(2026-12-04 사용자 요청) */,
     glass=new THREE.MeshPhongMaterial({color:0x0c0f16,specular:0x8899bb,shininess:120,side:THREE.DoubleSide}),
     dark=new THREE.MeshLambertMaterial({color:0x1a1b1f,side:THREE.DoubleSide}),lamp=new THREE.MeshBasicMaterial({color:0xf4f8ff}),red=new THREE.MeshBasicMaterial({color:0xff1a2a});
   const sh=new THREE.Mesh(G.shadow,M.shadow);sh.position.y=.04;sh.scale.set(1,1,1.25);sh.renderOrder=1;g.add(sh);
