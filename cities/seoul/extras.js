@@ -435,6 +435,20 @@ function shops4(X){const THREE=X.THREE,KF='"Arial","Helvetica",sans-serif',KR='"
     const sign=col=>B(tex(512,64,(x,w,h)=>{x.fillStyle='#3a2620';x.fillRect(0,0,w,h);if(col!=='#fff'){x.shadowColor='#ff4f8a';x.shadowBlur=14}txt(x,w,h,'banapresso','bold 44px '+KF,col)}));
     R.day.push(pl(W,1.1,sign('#fff'),0,4.8,.1));const nt=pl(W,1.1,sign('#ffa6c4'),0,4.8,.11);nt.visible=false;R.night.push(nt);
     pl(W-.6,3.2,B(tex(256,100,(x,w,h)=>{x.fillStyle='#f4a294';x.fillRect(0,0,w,h);x.fillStyle='#c98a6a';x.fillRect(0,76,w,6);for(let i=0;i<9;i++){x.fillStyle='#fff';x.fillRect(14+i*26,52,14,5);x.fillStyle='#ff8fb0';x.fillRect(14+i*26,57,14,19)}x.fillStyle='#2b1d18';for(const xx of [64,128,192])x.fillRect(xx,0,3,h)})),0,1.75,.08);done.banapresso=E}
+  // 맥도날드 서초뱅뱅점(강남대로 305 현대렉시온 1층, 2026-12-09 사용자 승인 시안 seoul_mcd 2번, 사용자가 보낸 실제 사진 docs/mockups/seoul_mcd_ref.jpg)
+  // 짙은 회색 줄무늬 띠(McCafé·노란 M·흰 McDonald's) / 나무 판 벽 / 검은 띠(McCafé·M) 아래 유리 앞면, 창 안 메뉴 사진 5장, 유리 문
+  E=roadEdge(278,873,'Gangnam-daero');
+  if(E){const {pl}=mk(E,0),MW=Math.min(14,E.len-1);
+    pl(MW+2,1.6,B(tex(512,64,(x,w,h)=>{x.fillStyle='#4a4b4e';x.fillRect(0,0,w,h);x.fillStyle='#5c5d60';for(let i=0;i<8;i++)x.fillRect(0,4+i*8,w,2);
+      x.textBaseline='middle';x.textAlign='left';x.font='italic bold 18px Georgia,serif';x.fillStyle='#fff';x.fillText('McCafé',120,34);
+      x.font='900 40px Arial,sans-serif';x.fillStyle='#ffbc0d';x.fillText('M',196,34);x.font='900 30px "Arial Black",Arial,sans-serif';x.fillStyle='#fff';x.fillText("McDonald's",240,35)})),0,6.1,.12);
+    pl(MW,5.3,B(tex(256,128,(x,w,h)=>{x.fillStyle='#9c5a32';x.fillRect(0,0,w,h);for(let i=0;i<32;i++){x.fillStyle=i%3?'#8a4c2c':'#a86438';x.fillRect(0,i*4,w,1.5)}})),0,2.65,.04);
+    const GW=MW-2.4;
+    pl(GW,.6,B(tex(256,24,(x,w,h)=>{x.fillStyle='#1d1d1f';x.fillRect(0,0,w,h);x.textBaseline='middle';x.font='italic bold 12px Georgia,serif';x.fillStyle='#fff';x.fillText('McCafé',96,13);x.font='900 20px Arial,sans-serif';x.fillStyle='#ffbc0d';x.fillText('M',150,13)})),0,3.3,.08);
+    pl(GW,3,B(tex(320,120,(x,w,h)=>{x.fillStyle='#c9dde0';x.fillRect(0,0,w,h);x.fillStyle='#b8cdd0';x.fillRect(0,80,w,40);
+      for(let i=0;i<5;i++){x.fillStyle='#fff';x.fillRect(40+i*22,10,18,22);x.fillStyle=['#d98a3a','#c0392b','#e8b04a','#d98a3a','#8a5a2a'][i];x.fillRect(42+i*22,13,14,13)}
+      x.fillStyle='#a8c2c6';x.fillRect(176,28,40,92);x.fillStyle='#777';x.fillRect(195,28,2,92);for(let i=0;i<=8;i++)x.fillRect(i*40,0,3,h)})),0,1.5,.08);
+    done.mcdonalds=E}
   window.__shops4=done;return R}
 function shops3(X){const THREE=X.THREE,KF='"Arial","Helvetica",sans-serif',done={};
   const tex=(w,h,draw)=>{const [c,x]=X.cnv(w,h);draw(x,w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=X.aniso;return t};
@@ -496,4 +510,37 @@ const tk=CX.tick;CX.tick=(dt,T0)=>{tk(dt,T0);if(!FT)return;const cam=FT.cam,cp=c
   const night=FT.X.ENV&&FT.X.ENV.night,on=night&&(performance.now()%2000)<1200;for(const t of FT.T)for(const l of t.lights)l.visible=night?(l.material===FT.M.red?on:true):l.material===FT.M.red;
   if((FT.k-=dt)>0)return;FT.k=1;const fog=FT.X.scene.fog;if(!fog)return;FT.fc.copy(fog.color);const L=FT.X.ENV.last,br=Math.max(.35,Math.min(1,(L?L.hi:1)/1.3));   // 1초마다: 하늘 밝기만큼 어둡게, 안개 색으로 조금 흐리게
   for(const k in FT.base)FT.M[k].color.copy(FT.c.setHex(FT.base[k]).multiplyScalar(k==='hill'?1:br).lerp(FT.fc,night?.25:.4))}}
+// ---------- 서초우성5차 (2026-12-09 사용자 승인 시안 docs/mockups/seoul_woosung.html 1번, 실제 사진 seoul_woosung_ref.jpg) ----------
+// 자리: 서초대로74길 30, 지도의 긴 아파트 동(가운데 약 x-89 z339, 64m). 흰 복도식 벽(층마다 난간 줄·창·실외기), 끝벽 분홍 판 2장·흰 꽃·검은 "우성5차"·동 번호(남쪽 502, 북쪽 501), 1층 붉은 벽돌 띠
+{let WM=null;
+const wsMats=X=>{if(WM)return WM;const THREE=X.THREE;let sd=5;const r=()=>(sd=sd*16807%2147483647)/2147483647;
+  const T=(c,rx,ry)=>{const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx||1,ry||1);t.anisotropy=X.aniso;return t};
+  // 긴 벽: 8칸(4.2m)×8층(2.85m) 한 장
+  const [a,x]=X.cnv(512,352),[b,y]=X.cnv(512,352);x.fillStyle='#efeee9';x.fillRect(0,0,512,352);y.fillStyle='#000';y.fillRect(0,0,512,352);
+  for(let f=0;f<8;f++){const y0=f*44;x.fillStyle='#c2c5c8';x.fillRect(0,y0+40,512,4);x.fillStyle='#b0b4b8';x.fillRect(0,y0+16,512,2);
+    for(let c=0;c<8;c++){const x0=c*64;x.fillStyle='#6f8aa3';x.fillRect(x0+10,y0+18,36,18);x.fillStyle='rgba(255,255,255,.3)';x.fillRect(x0+10,y0+18,36,3);
+      if(r()<.25){y.fillStyle=X.WARM[Math.floor(r()*X.WARM.length)];y.globalAlpha=.5+r()*.5;y.fillRect(x0+10,y0+18,36,18);y.globalAlpha=1}
+      if(r()<.45){x.fillStyle='#dcdcd6';x.fillRect(x0+50,y0+24,11,10);x.fillStyle='#9a9a96';x.fillRect(x0+52,y0+26,7,6)}}}
+  // 끝벽: 16m×64m 한 장, 동 번호마다
+  const end=num=>{const [c,g]=X.cnv(256,1024),[e,h]=X.cnv(256,1024);g.fillStyle='#f1f0ec';g.fillRect(0,0,256,1024);h.fillStyle='#000';h.fillRect(0,0,256,1024);
+    g.fillStyle='#c9cbcd';g.fillRect(0,0,14,1024);g.fillRect(242,0,14,1024);
+    for(let f=0;f<22;f++){const yy=1024-(f+1)*46.5+14;g.fillStyle='#6f8aa3';g.fillRect(24,yy,22,18);if(r()<.35){h.fillStyle='#ffd9a0';h.fillRect(24,yy,22,18)}}   // 끝벽 왼쪽 작은 창 한 줄
+    const Y=v=>1024*(1-v);g.fillStyle='#e6b6a5';g.fillRect(56,Y(.80),180,Y(.70)-Y(.80));g.fillRect(56,Y(.60),180,Y(.50)-Y(.60));
+    g.fillStyle='#fff';const fx=110,fy=Y(.555);for(let i=0;i<5;i++){const t=i/5*6.283;g.beginPath();g.ellipse(fx+Math.cos(t)*14,fy+Math.sin(t)*14,10,6,t,0,6.283);g.fill()}
+    g.strokeStyle='#fff';g.lineWidth=4;g.beginPath();g.moveTo(fx,fy);g.quadraticCurveTo(fx+45,fy+22,fx+90,fy-28);g.stroke();g.beginPath();g.arc(fx+90,fy-32,8,0,6.283);g.fill();
+    g.fillStyle='#222';g.textAlign='center';g.font='900 40px '+KF;['우','성','5','차'].forEach((ch,i)=>g.fillText(ch,150,Y(.965)+i*44));
+    g.font='900 54px '+KF;g.fillText(num,146,Y(.64));g.font='900 44px '+KF;g.fillText(num,146,Y(.10));
+    const L=new THREE.MeshLambertMaterial({map:T(c),emissive:0xffffff,emissiveMap:T(e)});return L};
+  const L=o=>new THREE.MeshLambertMaterial(o);
+  return WM={long:L({map:T(a),emissive:0xffffff,emissiveMap:T(b)}),e501:end('501'),e502:end('502'),roof:L({color:0xc4c3bd}),brick:L({color:0x9c4f3c})}};
+const wsBuild=(b,X)=>{const THREE=X.THREE,M=wsMats(X),f=footAxis(b.pts),h=b.h,ca=Math.cos(f.ang),sa=Math.sin(f.ang);
+  M.long.map.repeat.set(f.w/33.6,h/22.8);M.long.emissiveMap.repeat.copy(M.long.map.repeat);
+  const south=sa>0?1:-1;   // 상자 +x 끝이 남쪽(z 큰 쪽)이면 그쪽이 502
+  const mats=[south>0?M.e502:M.e501,south>0?M.e501:M.e502,M.roof,M.roof,M.long,M.long];   // 상자 면 순서 +x,-x,+y,-y,+z,-z
+  const o=new THREE.Mesh(new THREE.BoxGeometry(f.w,h,f.d),mats);o.position.set(f.x,h/2,f.z);o.rotation.y=-f.ang;X.CUR.add(o);
+  const br=new THREE.Mesh(new THREE.BoxGeometry(f.w+.5,1.3,f.d+.5),M.brick);br.position.set(f.x,.65,f.z);br.rotation.y=-f.ang;X.CUR.add(br);
+  const pr=new THREE.Mesh(new THREE.BoxGeometry(f.w+.3,.9,f.d+.3),M.roof);pr.position.set(f.x,h+.45,f.z);pr.rotation.y=-f.ang;pr.scale.set(1,1,1);X.CUR.add(pr);
+  window.__woosung={x:f.x,z:f.z,ang:f.ang,w:f.w,d:f.d,h};return true};
+const isWS=b=>{if(b.h<50||b.h>80)return false;let x=0,z=0;for(const p of b.pts){x+=p[0];z+=p[1]}x/=b.pts.length;z/=b.pts.length;return Math.hypot(x+88.8,z-339.3)<8};
+const cb=CX.building;CX.building=(b,X)=>isWS(b)?wsBuild(b,X):cb(b,X)}
 return CX})();
