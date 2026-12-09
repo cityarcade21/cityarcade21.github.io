@@ -48,7 +48,7 @@ window.CITY={
   },
   // 시작 자리: 잠실역 남쪽 송파대로. 시험용 주소 ?at=경도,위도
   start:{lon:127.1037,lat:37.5070,street:'Songpa-daero'},
-  titleCam:[127.1035,37.5095],
+  titleCam:[127.1035,37.5095],titleR:170,titleH:210,   // 시작 화면 카메라를 멀리·높이(기본 150m·70m는 너무 붙어 보임, 2026-12-09 사용자 지적)
   // 이름은 모두 가상(실제 상호 피함). 역 이름은 실제 지명
   landmarks:[
     {n:'SEOKCHON LAKE',lon:127.1035,lat:37.5100,big:1,park:1,mm:'석촌호수'},
