@@ -56,9 +56,9 @@ function coParts(B,o,L){
   box(1,-.32,.32,yRB+.105,yRB+.09,zr-.06,.06,o.g==='n'?[.2,.21,.23]:[.3,.31,.33]);               // 가운데 발판 홈
   for(const s of [1,-1])box(1,s*wr*.62,s*wr*.9,yRB+.11,yRB+.1,zr-.06,.06,[.2,.21,.23]);           // 모서리 발판
   // 캐빈 뒷유리 + 보조 제동등
-  const wc=secAt(T.rearEnd+.05)[10][0];
-  box(1,-wc*.82,wc*.82,T.roofH-.06,T.belt+.08,T.rearEnd-.012,.02,C.trim);box(1,-wc*.78,wc*.78,T.roofH-.09,T.belt+.11,T.rearEnd-.02,.02,C.glass);
-  box(1,-.006,.006,T.roofH-.09,T.belt+.11,T.rearEnd-.026,.02,C.trim);
+  const wc=secAt(T.rearEnd+.05)[10][0]*(1-(T.fr||0)*.5),fv=(T.fr||0)*.2;
+  box(1,-wc*.82,wc*.82,T.roofH-.06-fv,T.belt+.08+fv,T.rearEnd-.012,.02,C.trim);box(1,-wc*.78,wc*.78,T.roofH-.09-fv,T.belt+.11+fv,T.rearEnd-.02,.02,C.glass);
+  box(1,-.006,.006,T.roofH-.09-fv,T.belt+.11+fv,T.rearEnd-.026,.02,C.trim);
   B.geo(2,new THREE.BoxGeometry(.3,.03,.02),mat(0,T.roofH-.035,T.rearEnd-.02),C.tail);
   // 크고 네모난 미러(차체색 덮개)
   for(const s of [1,-1]){const mz=T.ws0-.25,p=SP(mz+.03,7,s);B.geo(1,new THREE.BoxGeometry(.18,.04,.05),mat(p[0]+s*.09,p[1]+.13,mz),dk);B.geo(0,new THREE.BoxGeometry(.07,.2,.2),mat(p[0]+s*.2,p[1]+.15,mz),C.white);B.geo(1,new THREE.BoxGeometry(.012,.17,.17),mat(p[0]+s*.2,p[1]+.15,mz-.105),[.55,.62,.72])}
@@ -74,6 +74,7 @@ function coWheel(W,dark){   // 6살 휠: 짙은 회색 판 + 은색 살, 타이�
 }
 `;
 module.exports=[
+  ['const win=(z0,z1,u0,u1,sides)=>{if(z1-z0<.12)return;','const win=(z0,z1,u0,u1,sides)=>{const f=T.fr||0;if(u1>=12){u0+=f;z0+=f*.3;z1-=f*.3}else{u0+=f*.5;u1-=f;z0+=f*.25;z1-=f*.25}if(z1-z0<.12)return;'],
   ['function sbWheel(W){',CO_FN+'function sbWheel(W){'],
   ['if(T.rr)rrParts(B,T.rr,L);else if(T.sb)sbParts(B,T.sb,L);','if(T.co)coParts(B,T.co,L);else if(T.rr)rrParts(B,T.rr,L);else if(T.sb)sbParts(B,T.sb,L);'],
   ['function makeAxle(golf,ww,rr,sb){','function makeAxle(golf,ww,rr,sb,co){'],
