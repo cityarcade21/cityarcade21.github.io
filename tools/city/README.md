@@ -38,3 +38,7 @@
 ## 건물이 차도 안으로 들어온 도시 (오래된 골목 동네)
 
 `python3 tools/city/clip_buildings.py cities/<id>` (`--dry`로 먼저 수만 보기). 길 둘레 띠(반폭 + 0.4m)를 건물 윤곽에서 빼낸다. 지도를 다시 만들 때마다 다시 돌린다. shapely 필요. 카트만두에 적용(2026-12-05), 방콕은 14%쯤 겹침(적용 안 함)
+
+## 맨해튼 (NYC Open Data)
+
+맨해튼만 OSM이 아니라 NYC Open Data(도로 중심선 CSCL, 건물 윤곽, 물가선)로 만든다: `python3 tools/city/build_nyc_manhattan.py <자료 폴더>`. 자료 받는 주소와 순서는 그 파일 맨 위에 있다. 옛 지도(`git show 055d986:cities/manhattan/map.js`)에서 겹치는 구역의 건물·광장·공원을 옮기므로 옛 지도 파일도 자료 폴더에 둔다. 영역은 파일 안 `BOX`, 강변 도로와 잇는 거리는 `FDR_LINKS`.
