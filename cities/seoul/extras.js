@@ -584,4 +584,46 @@ const ws502Build=(b,X)=>{const THREE=X.THREE,M=wsMats(X),P=b.pts,h=b.h;let cx=0,
 const is502=b=>{if(b.h<50||b.h>75)return false;let x=0,z=0;for(const p of b.pts){x+=p[0];z+=p[1]}x/=b.pts.length;z/=b.pts.length;return Math.hypot(x+63.8,z-401.3)<6};
 const isWS=b=>{if(b.h<50||b.h>80)return false;let x=0,z=0;for(const p of b.pts){x+=p[0];z+=p[1]}x/=b.pts.length;z/=b.pts.length;return Math.hypot(x+88.8,z-339.3)<8};
 const cb=CX.building;CX.building=(b,X)=>isWS(b)?wsBuild(b,X):is502(b)?ws502Build(b,X):cb(b,X)}
+// ---------- 래미안 에스티지S 201~205동·리더스원 109~112동 (2026-12-09 사용자 승인 시안 docs/mockups/seoul_woosung2.html B1, 리더스원 사진 seoul_raemian_ref.jpg) ----------
+// 흰 벽 + 짙은 회색 세로 띠, 층마다 유리 줄, 꼭대기 층층이 유리 왕관, 1층 필로티(안으로 들어간 짙은 바닥층 + 흰 기둥). 리더스원 112동 앞 사임당로 남쪽에 회색 긴 지붕 문주 "RAEMIAN"
+// 지도 건물 가운데(OSM 동 번호): 에스티지S 201(-105,497) 202(-33,474) 203(-15,522) 204(4,575) 205(-76,550), 리더스원 109(71,754) 110(-14,722) 111(54,700) 112(37,651)
+{let RM=null;const RAE=[[-105,497],[-33,474],[-15,522],[4,575],[-76,550],[71,754],[-14,722],[54,700],[37,651]];
+const ctr=P=>{let x=0,z=0;for(const p of P){x+=p[0];z+=p[1]}return [x/P.length,z/P.length]};
+const isRae=b=>{if(b.h<60)return -1;const [x,z]=ctr(b.pts);return RAE.findIndex(q=>Math.hypot(x-q[0],z-q[1])<6)};
+const raeMats=X=>{if(RM)return RM;const THREE=X.THREE;let sd=11;const r=()=>(sd=sd*16807%2147483647)/2147483647;
+  const T=c=>{const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1/12,1/23.2);t.anisotropy=X.aniso;return t};
+  // 벽 한 장 = 12m × 8층(2.9m): 왼쪽 1.7m 짙은 회색 띠, 나머지 층마다 유리 줄(흰 창틀)
+  const [a,x]=X.cnv(512,352),[e,y]=X.cnv(512,352);x.fillStyle='#eceff1';x.fillRect(0,0,512,352);y.fillStyle='#000';y.fillRect(0,0,512,352);
+  x.fillStyle='#5d6670';x.fillRect(0,0,72,352);
+  for(let f=0;f<8;f++){const y0=f*44;x.fillStyle='#d4d8dc';x.fillRect(72,y0+40,440,4);x.fillStyle='#4f5761';x.fillRect(16,y0+12,40,22);
+    for(let c=0;c<8;c++){const x0=84+c*53;x.fillStyle='#8fa9c0';x.fillRect(x0,y0+10,47,26);x.fillStyle='rgba(255,255,255,.35)';x.fillRect(x0,y0+10,47,4);
+      if(r()<.28){y.fillStyle=X.WARM[Math.floor(r()*X.WARM.length)];y.globalAlpha=.5+r()*.5;y.fillRect(x0,y0+10,47,26);y.globalAlpha=1}}}
+  const L=o=>new THREE.MeshLambertMaterial(o);
+  return RM={wall:L({map:T(a),emissive:0xffffff,emissiveMap:T(e)}),roof:L({color:0xc9cdd1}),vc:L({vertexColors:true})}};
+// 색을 꼭짓점에 넣어 한 덩어리로 합침(동마다 그리기 1번)
+const mergeC=(THREE,list)=>{const P=[],N=[],C=[];for(let [g,hex] of list){if(g.index)g=g.toNonIndexed();const c=new THREE.Color(hex),n=g.attributes.position.count;P.push(...g.attributes.position.array);N.push(...g.attributes.normal.array);for(let i=0;i<n;i++)C.push(c.r,c.g,c.b)}
+  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));G.setAttribute('color',new THREE.Float32BufferAttribute(C,3));return G};
+const raeBuild=(b,X,idx)=>{const THREE=X.THREE,M=raeMats(X),P=b.pts,h=b.h,[cx,cz]=ctr(P),PL=4.5;
+  const body=new THREE.Mesh(extrude(THREE,P,cx,cz,h-PL).translate(0,PL,0),[M.roof,M.wall]);body.position.set(cx,0,cz);X.CUR.add(body);
+  const parts=[];const ring=(s,y0,y1,hex)=>{const g=extrude(THREE,P,cx,cz,y1-y0);g.scale(s,1,s);g.translate(0,y0,0);parts.push([g,hex])};
+  ring(.86,0,PL,0x3a3f46);                                // 필로티: 안으로 들어간 짙은 바닥층
+  for(let i=0;i<P.length;i++){const p=P[i];parts.push([new THREE.BoxGeometry(.8,PL,.8).translate((p[0]-cx)*.96,PL/2,(p[1]-cz)*.96),0xeceff1])}   // 모서리 흰 기둥
+  ring(1.01,PL-.4,PL,0xd4d8dc);                           // 2층 바닥 띠
+  ring(.97,h,h+5,0x4a6a86);ring(.6,h+5,h+9,0x6f93b2);ring(.63,h+9,h+9.4,0xe6ecf0);   // 꼭대기 유리 왕관 두 단 + 흰 테
+  const o=new THREE.Mesh(mergeC(THREE,parts),M.vc);o.position.set(cx,0,cz);X.CUR.add(o);
+  if(idx===8)raeGate(X);
+  return true};
+// 문주: 사임당로(59,602)→(-11,628) 남쪽, 길 가운데에서 11.5~16.5m, 길이 45m(동쪽 끝 낮은 건물을 피함)
+const raeGate=X=>{const THREE=X.THREE,A=[59,602],B=[-11,628],dx=B[0]-A[0],dz=B[1]-A[1],L=Math.hypot(dx,dz),ux=dx/L,uz=dz/L,nx=uz,nz=-ux;   // n = 남쪽(단지 쪽)
+  const t0=.37*L,t1=.97*L,len=t1-t0,tm=(t0+t1)/2,off=14,an=Math.atan2(dz,dx);
+  const at=(t,o)=>[A[0]+ux*t+nx*o,A[1]+uz*t+nz*o];const parts=[];
+  const box=(l,hh,d,t,y,o,hex)=>{const [x,z]=at(t,o);parts.push([new THREE.BoxGeometry(l,hh,d).rotateY(-an).translate(x,y,z),hex])};
+  box(len,1.2,5.6,tm,6.6,off,0x4b4f55);                    // 긴 지붕
+  for(const t of [t0+4,t1-4]){box(8,6,5,t,3,off,0xd8dbde);for(let k=-3;k<=3;k+=1.5){const [x,z]=at(t+k,off);CX.solids.push([x,z,2.6])}}   // 양끝 밝은 회색 덩어리(부딪힘)
+  box(len-16,.35,5,tm,5.85,off,0x2b2f35);                  // 지붕 밑 짙은 띠
+  X.CUR.add(new THREE.Mesh(mergeC(THREE,parts),raeMats(X).vc));
+  const [c,g]=X.cnv(1024,64);g.fillStyle='#4b4f55';g.fillRect(0,0,1024,64);g.fillStyle='#f4f4f4';g.font='bold 40px Arial,Helvetica,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('R  A  E  M  I  A  N',512,34);
+  const tx=new THREE.CanvasTexture(c);const sg=new THREE.Mesh(new THREE.PlaneGeometry(16,1),new THREE.MeshLambertMaterial({map:tx}));const [sx,sz]=at(tm,off-2.85);sg.position.set(sx,6.6,sz);sg.rotation.y=Math.atan2(-nx,-nz);X.CUR.add(sg);
+  window.__raeGate={x:sx,z:sz,nx,nz}};
+const cb=CX.building;CX.building=(b,X)=>{const i=isRae(b);return i>=0?raeBuild(b,X,i):cb(b,X)}}
 return CX})();
