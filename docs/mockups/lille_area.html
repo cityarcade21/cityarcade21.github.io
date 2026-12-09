@@ -16,7 +16,7 @@ html,body{margin:0;height:100%;font-family:system-ui,sans-serif}
 </style></head><body>
 <div id="map"></div>
 <div class="hd"><b>새 도시 Lille · 대학가 범위 시안</b>
-<div>빨간 네모 = 게임 범위 약 2.7km × 3.6km (기차역 제외)</div></div>
+<div>빨간 선 = 새 범위 (회색 점선 = 앞 시안). 골프장 빼고 에롱 호수 더함</div></div>
 <div class="lg">
 <span class="dot" style="background:#e5397a"></span>대학 캠퍼스 &nbsp;
 <span class="dot" style="background:#2b7de9"></span>기숙사 &nbsp;
@@ -26,11 +26,16 @@ html,body{margin:0;height:100%;font-family:system-ui,sans-serif}
 <script>
 const map=L.map('map',{zoomControl:false,zoomSnap:0.1,attributionControl:true});
 L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}&hl=ko',{maxZoom:19,attribution:'지도 © Google'}).addTo(map);
-const B=[[50.602,3.117],[50.634,3.155]];
-L.rectangle(B,{color:'#e8202a',weight:4,fill:true,fillOpacity:.06,dashArray:'10 6'}).addTo(map);
-map.fitBounds(B,{paddingTopLeft:[10,95],paddingBottomRight:[10,75]});
+const B=[[50.602,3.117],[50.634,3.155]],B2=[[50.602,3.117],[50.640,3.182]];
+
+map.fitBounds(B2,{paddingTopLeft:[10,95],paddingBottomRight:[10,75]});
 const tag=(lat,lon,txt,col)=>L.marker([lat,lon],{icon:L.divIcon({html:`<span class="tag" style="border-color:${col};color:${col}">${txt}</span>`,iconSize:null,iconAnchor:[0,10]})}).addTo(map);
 const dot=(lat,lon,col,r)=>L.circleMarker([lat,lon],{radius:r||6,color:'#fff',weight:2,fillColor:col,fillOpacity:1}).addTo(map);
+const P=[[50.6115,3.117],[50.634,3.117],[50.634,3.140],[50.640,3.140],[50.640,3.182],[50.628,3.182],[50.628,3.155],[50.602,3.155],[50.602,3.127],[50.6115,3.127]];
+L.rectangle(B,{color:'#999',weight:2,fill:false,dashArray:'3 6'}).addTo(map);
+L.polygon(P,{color:'#e8202a',weight:4,fill:true,fillOpacity:.06,dashArray:'10 6'}).addTo(map);
+L.polygon([[50.6005,3.1059],[50.6115,3.1059],[50.6115,3.1257],[50.6005,3.1257]],{color:'#2a9d4b',weight:0,fillOpacity:.0}).addTo(map);
+tag(50.6385,3.1610,'에롱 호수','#1a7fb5');tag(50.6040,3.0995,'골프장 (뺌)','#2a9d4b');
 // 캠퍼스
 dot(50.6285,3.1265,'#e5397a',10);tag(50.6300,3.1180,'릴3 퐁 드 부아','#e5397a');
 dot(50.6095,3.1415,'#e5397a',10);tag(50.6072,3.1200,'릴1 시테 시앙티피크','#e5397a');
