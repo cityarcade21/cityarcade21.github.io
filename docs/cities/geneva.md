@@ -8,3 +8,12 @@
   3. 구시가지 + 플랭팔레(6.136~6.160, 46.190~46.208, 1.8×2.0km): 4,130채, 1,649줄. 호수 북쪽 빠짐
 - 실제 오른쪽 통행(규칙과 같음). 국기 스위스. 거리 이름은 프랑스어(라틴 글자라 그대로 씀)
 - 사용자 선택 기다림
+- 2026-12-09 사용자 선택: ① 호수 양안 + 구시가지 (코르나뱅 역 포함 확인)
+
+## 지도 만듦 (2026-12-09, 범위 ①)
+- `python3 tools/city/build_osm_city.py 받은파일.json cities/geneva --box 6.139,46.197,6.163,46.214 --origin 6.1497,46.2066 --names name --city-js Geneva`
+- 결과: 1.85×1.88km, 차도 1,493, 건물 4,739채(높이 앎 606), 녹지 357, 물 54(레만 호수·론강), 칸 23, 폴더 1MB
+- city.js: tz Europe/Zurich, 시작 Quai du Mont-Blanc(호숫가), 간판·장소 이름 제네바식. 엔진 FLAGS에 스위스 국기 CH 추가
+- 목록: index.html ALL에 `hide:1`(`?city=geneva`로만). 확인: `ONLY=geneva node tools/tests/cities_smoke.js` 출발·거리 이름 OK, 404는 로딩 사진 img/cities/geneva_ld.jpg 하나(아직 없음). 12도시 전체 시험 OK
+- 첫 화면 docs/mockups/geneva_first_drive.png. 모양은 아직 맨해튼 기본(유리 고층, 노란 중앙선)
+- 남은 일: 모습 시안(석조 5~6층·망사르드 지붕·호숫가 산책로), 명소(제도 분수 등), 카드·로딩 사진, 휴대폰 확인
