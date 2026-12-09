@@ -4,7 +4,7 @@ const [,,out,file]=process.argv;const poses=require(require('path').resolve(file
 (async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
 const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:+process.env.DSF||1});
 p.on('console',m=>console.log('C',m.text().slice(0,200)));p.on('pageerror',e=>console.log('ERR',e.message));
-await p.goto('http://127.0.0.1:8811/room1009/?dbg&outfit='+(process.env.OUTFIT||'slip_01'));
+await p.goto(''+(process.env.BASE||'http://127.0.0.1:8811/')+'room1009/?dbg&outfit='+(process.env.OUTFIT||'slip_01'));
 await p.waitForFunction(()=>window.K&&K.ok,null,{timeout:60000});
 await p.evaluate(()=>{document.getElementById('title').style.display='none';document.getElementById('kcv').style.opacity=1;
  for(const id of ['corr','doorL','door','btn','hint','msg'])try{const e=document.getElementById(id);if(e)e.style.visibility='hidden'}catch(e){}

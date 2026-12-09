@@ -45,7 +45,7 @@ window.CITY={
     {n:'GANGNAM STATION',lon:127.0276,lat:37.4979,big:1,mm:'강남역'},
     {n:'FINANCE CENTER',lon:127.03655,lat:37.49996,mm:'파이낸스센터',shape:'dark'},
     {n:'WAVE TOWER',lon:127.02593,lat:37.49802,shape:'wave',mm:'물결타워'},
-    {n:'STEP TOWER',lon:127.02857,lat:37.49711,mm:'계단타워'},
+    {n:'STEP TOWER',lon:127.02857,lat:37.49711,mm:'계단타워',shape:'black'},
     {n:'KUKKIWON',lon:127.03016,lat:37.50200,shape:'kuk',mm:'국기원'},
     {n:'HIVE BUILDING',lon:127.02475,lat:37.50487,mm:'벌집빌딩',shape:'hive'},
     {n:'CHILDREN YOUTH LIBRARY',lon:127.02956,lat:37.50097,mm:'도서관'},
