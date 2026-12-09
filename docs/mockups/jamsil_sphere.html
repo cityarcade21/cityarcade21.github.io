@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>더 스피어 시안</title>
+<style>
+:root{--bg:#eef0f3;--ink:#1d2330;--sub:#5b6472;--card:#fff}
+body{margin:0;background:var(--bg);font-family:"Noto Sans KR","Apple SD Gothic Neo",sans-serif;color:var(--ink)}
+.row{display:flex;gap:24px;padding:20px;width:max-content}
+.ph{width:390px;height:844px;background:#000;border-radius:28px;overflow:hidden;position:relative;box-shadow:0 6px 20px #0003}
+.cap{position:absolute;left:0;right:0;bottom:0;background:#fffffff2;padding:10px 14px 14px;font-size:13px;line-height:1.5}
+.cap b{font-size:17px}
+.cap .n{display:inline-block;background:#1d2330;color:#fff;border-radius:50%;width:24px;height:24px;text-align:center;line-height:24px;margin-right:6px;font-size:14px}
+h1{margin:20px 20px 0;font-size:20px}
+p.s{margin:4px 20px 0;color:var(--sub);font-size:13px}
+</style></head><body>
+<h1>더 스피어 (석촌호수교차로 서쪽 모퉁이, LG베스트샵 대각선 건너편) — 시안 4개</h1>
+<p class="s">위: 길에서 본 모습(낮) · 가운데: 위에서 본 자리 · 아래: 공 화면. 실제 사진(서울관광재단 5장) 참조: 바위 받침, 낮은 둥근 유리 울타리, 잔디·꽃밭, 곡선 길, 돌 벤치, 키오스크</p>
+<div class="row" id="row"></div>
+<script>
+const C=[
+ {n:1,t:'사진 그대로',d:'지름 7m(실제) · 바위 받침 · 둥근 유리 울타리 · 잔디+꽃밭+곡선 길+돌 벤치+키오스크 · 화면 4종이 약 8초마다 바뀜',r:7,garden:'full',scr:'rot',night:0},
+ {n:2,t:'가볍게',d:'지름 7m · 받침+유리 울타리+잔디 원만(꽃밭·벤치 없음) · 화면 4종 바뀜. 그리기 수 가장 적음',r:7,garden:'simple',scr:'rot',night:0},
+ {n:3,t:'크게 보이게',d:'지름 9m(실제보다 1.3배) · 사진 그대로 정원 · 큰길·호수 건너에서도 잘 보임 · 화면 4종 바뀜',r:9,garden:'full',scr:'rot',night:0},
+ {n:4,t:'밤에 빛남',d:'지름 7m · 사진 그대로 정원 · 화면 4종 바뀜 + 밤에 공 둘레 바닥이 화면 색으로 은은히 밝아짐(아래는 밤 모습)',r:7,garden:'full',scr:'rot',night:1},
+];
+// 화면 그림 4종
+function screen(id,kind,cx,cy,R){
+  const cl=`<clipPath id="c${id}"><circle cx="${cx}" cy="${cy}" r="${R}"/></clipPath>`;
+  let g='';
+  if(kind==='songpa'){g=`<rect x="${cx-R}" y="${cy-R}" width="${2*R}" height="${2*R}" fill="#f6c9cf"/>
+   <rect x="${cx-R}" y="${cy-R}" width="${2*R}" height="${R*.42}" fill="#c0442c"/><rect x="${cx-R}" y="${cy+R*.58}" width="${2*R}" height="${R*.42}" fill="#c0442c"/>
+   ${[...Array(7)].map((_,i)=>`<circle cx="${cx-R+i*R/3}" cy="${cy-R*.74}" r="${R*.14}" fill="#1f6b4a" stroke="#f2b23a" stroke-width="2"/><circle cx="${cx-R+i*R/3+R/6}" cy="${cy+R*.8}" r="${R*.14}" fill="#1f6b4a" stroke="#f2b23a" stroke-width="2"/>`).join('')}
+   <text x="${cx}" y="${cy+R*.14}" font-size="${R*.3}" font-weight="900" fill="#1f6b4a" text-anchor="middle" font-family="sans-serif">We<tspan fill="#d42a3a">♥</tspan>Songpa</text>`}
+  if(kind==='jupiter'){const b=['#e9d2b4','#c7744a','#f0e0c8','#b85a3a','#e8c9a0','#9e4b32','#f1dcc0','#c98258'];
+   g=b.map((c,i)=>`<rect x="${cx-R}" y="${cy-R+i*R/4}" width="${2*R}" height="${R/4+1}" fill="${c}"/>`).join('')+`<ellipse cx="${cx+R*.3}" cy="${cy+R*.25}" rx="${R*.22}" ry="${R*.12}" fill="#a8402a"/>`}
+  if(kind==='weather'){g=`<rect x="${cx-R}" y="${cy-R}" width="${2*R}" height="${2*R}" fill="#2f7fe0"/><ellipse cx="${cx-R*.4}" cy="${cy+R*.5}" rx="${R*.6}" ry="${R*.2}" fill="#ffffffaa"/><ellipse cx="${cx+R*.5}" cy="${cy-R*.6}" rx="${R*.5}" ry="${R*.15}" fill="#ffffff99"/>
+   <text x="${cx}" y="${cy-R*.15}" font-size="${R*.18}" fill="#fff" text-anchor="middle" font-family="sans-serif">☀ 12.09</text><text x="${cx}" y="${cy+R*.2}" font-size="${R*.36}" font-weight="700" fill="#fff" text-anchor="middle" font-family="sans-serif">14:05</text><text x="${cx}" y="${cy+R*.45}" font-size="${R*.17}" fill="#fff" text-anchor="middle" font-family="sans-serif">맑음 3℃</text>`}
+  if(kind==='earth'){g=`<rect x="${cx-R}" y="${cy-R}" width="${2*R}" height="${2*R}" fill="#1b4f9c"/><path d="M${cx-R*.5} ${cy-R*.4} q${R*.4} ${-R*.3} ${R*.7} 0 q${R*.1} ${R*.4} ${-R*.3} ${R*.6} q${-R*.5} ${-R*.1} ${-R*.4} ${-R*.6}z" fill="#3f9a4a"/><path d="M${cx+R*.2} ${cy+R*.2} q${R*.4} 0 ${R*.5} ${R*.3} q${-R*.2} ${R*.3} ${-R*.5} ${R*.1}z" fill="#3f9a4a"/><ellipse cx="${cx}" cy="${cy}" rx="${R}" ry="${R*.2}" fill="#ffffff22"/>`}
+  const shade=`<radialGradient id="h${id}" cx=".35" cy=".3" r=".8"><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient>`;
+  return `<defs>${cl}${shade}</defs><g clip-path="url(#c${id})">${g}</g><circle cx="${cx}" cy="${cy}" r="${R}" fill="url(#h${id})"/>`;
+}
+function flowers(x0,x1,y0,y1,n,seed){let s=seed,o='';const r=()=>(s=(s*9301+49297)%233280)/233280;const cs=['#e8453c','#f7c531','#f08bb5','#fff','#9a6be0','#f39a2b'];
+  for(let i=0;i<n;i++){const x=x0+r()*(x1-x0),y=y0+r()*(y1-y0);o+=`<circle cx="${x}" cy="${y}" r="${2+r()*2.5}" fill="${cs[i%6]}"/>`}return o}
+function tree(x,y,s,c){return `<rect x="${x-2*s}" y="${y-10*s}" width="${4*s}" height="${12*s}" fill="#5b4330"/><ellipse cx="${x}" cy="${y-22*s}" rx="${16*s}" ry="${18*s}" fill="${c}"/>`}
+function phone(o){
+  const N=o.night, sky=N?['#0b1530','#22305a']:['#8cc1ee','#d9ecfa'];
+  const R=o.r*11, cx=195, base=300, cy=base-R-14; // 1m≈11px
+  let v=`<svg width="390" height="844" viewBox="0 0 390 844" xmlns="http://www.w3.org/2000/svg">
+  <defs><linearGradient id="sk${o.n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient>
+  <radialGradient id="gl${o.n}"><stop offset="0" stop-color="#ff9bb0" stop-opacity=".55"/><stop offset="1" stop-color="#ff9bb0" stop-opacity="0"/></radialGradient></defs>
+  <rect width="390" height="360" fill="url(#sk${o.n})"/>`;
+  // 뒤 건물(송파대로 건너편)
+  const bc=N?'#2a3350':'#c9ced6', wc=N?'#f4d47a':'#9fb3c8';
+  [[10,120,70],[80,150,50],[300,90,80],[340,170,55],[230,60,40]].forEach(([x,h,w])=>{v+=`<rect x="${x}" y="${230-h}" width="${w}" height="${h}" fill="${bc}"/>`;for(let yy=230-h+8;yy<222;yy+=12)for(let xx=x+5;xx<x+w-6;xx+=10)v+=`<rect x="${xx}" y="${yy}" width="5" height="6" fill="${wc}" opacity="${N?.8:.6}"/>`});
+  // 송파대로
+  v+=`<rect x="0" y="228" width="390" height="26" fill="${N?'#1c1f27':'#6b6f78'}"/><rect x="0" y="240" width="390" height="2" fill="#e6e6e6" opacity=".6"/>`;
+  v+=`<rect x="40" y="232" width="26" height="10" rx="2" fill="#d33"/><rect x="290" y="244" width="30" height="10" rx="2" fill="#eee"/>`;
+  // 잔디
+  v+=`<rect x="0" y="254" width="390" height="106" fill="${N?'#1d3a22':'#6aa04a'}"/>`;
+  // 나무들
+  v+=tree(25,262,1.4,N?'#183020':'#3d7a35')+tree(365,262,1.5,N?'#183020':'#3d7a35')+tree(70,258,1,N?'#183020':'#4c8a3c')+tree(330,258,1.1,N?'#183020':'#4c8a3c');
+  if(N)v+=`<ellipse cx="${cx}" cy="${base+8}" rx="${R*2.4}" ry="${R*.5}" fill="url(#gl${o.n})"/>`;
+  if(o.garden==='full'){
+    v+=`<path d="M0 340 Q120 300 195 312 Q280 322 390 300 L390 318 Q280 338 195 328 Q110 318 0 356Z" fill="${N?'#555a66':'#cfcac0'}"/>`;
+    v+=flowers(10,150,318,356,55,o.n*7)+flowers(240,385,326,356,50,o.n*13);
+    v+=`<rect x="120" y="332" width="40" height="10" rx="2" fill="#6d7078"/><rect x="250" y="338" width="40" height="10" rx="2" fill="#6d7078"/>`;
+    v+=`<rect x="70" y="282" width="10" height="26" rx="3" fill="#222"/><rect x="72" y="286" width="6" height="8" fill="#6ab"/>`;
+  }
+  // 유리 울타리(타원)
+  v+=`<ellipse cx="${cx}" cy="${base+4}" rx="${R*1.9}" ry="${R*.32}" fill="${N?'#2c4a30':'#7cb35a'}"/>`;
+  v+=`<ellipse cx="${cx}" cy="${base+4}" rx="${R*1.9}" ry="${R*.32}" fill="none" stroke="#dff3ff" stroke-width="7" opacity=".45"/>`;
+  // 바위 받침
+  v+=`<path d="M${cx-R*.55} ${base+2} L${cx-R*.35} ${base-16} L${cx-R*.1} ${base-22} L${cx+R*.2} ${base-20} L${cx+R*.4} ${base-12} L${cx+R*.6} ${base+2}Z" fill="${N?'#3b3b40':'#6e6a64'}"/>`;
+  v+=screen(o.n+'a',o.n===2?'earth':'songpa',cx,cy,R);
+  v+=`<text x="12" y="22" font-size="12" fill="${N?'#ddd':'#234'}" font-family="sans-serif">길에서 본 모습 ${N?'(밤 20시)':'(낮 14시)'} · 사람 키 ≈ <tspan font-weight="700">${'▮'}</tspan></text>`;
+  v+=`<rect x="${cx+R*2}" y="${base-19}" width="5" height="19" fill="#223"/><circle cx="${cx+R*2+2.5}" cy="${base-22}" r="3" fill="#223"/>`;
+  // 위에서 본 자리
+  const my=370;v+=`<rect y="${my}" width="390" height="230" fill="#e9ecef"/>`;
+  v+=`<path d="M0 ${my} L0 ${my+150} Q40 ${my+130} 50 ${my+90} Q60 ${my+40} 30 ${my}Z" fill="#a3c9ef"/>`;
+  v+=`<path d="M150 ${my} L390 ${my} L390 ${my+20} Q300 ${my+60} 230 ${my+60} Q190 ${my+55} 170 ${my+30}Z" fill="#a3c9ef"/>`;
+  v+=`<path d="M70 ${my} L300 ${my+230} L345 ${my+230} L115 ${my}Z" fill="#9a9ea6"/>`; // 송파대로
+  v+=`<path d="M0 ${my+225} L390 ${my+70} L390 ${my+100} L0 ${my+255}Z" fill="#9a9ea6"/>`; // 석촌호수로
+  v+=`<rect x="300" y="${my+120}" width="46" height="40" fill="#e3c08f" transform="rotate(-22 323 ${my+140})"/><text x="296" y="${my+180}" font-size="12" fill="#333" font-family="sans-serif">LG베스트샵</text>`;
+  const sx=135,sy=my+150,pr=o.r*1.6;
+  v+=`<circle cx="${sx}" cy="${sy}" r="${pr*2.6}" fill="#8cc06a"/>`;
+  if(o.garden==='full')v+=`<path d="M${sx-60} ${sy+40} Q${sx-10} ${sy-5} ${sx+40} ${sy-55}" stroke="#d6d0c4" stroke-width="5" fill="none"/>`+flowers(sx-55,sx+30,sy+5,sy+40,18,o.n*3);
+  v+=`<circle cx="${sx}" cy="${sy}" r="${pr*1.9}" fill="none" stroke="#5aa9d6" stroke-width="2"/><circle cx="${sx}" cy="${sy}" r="${pr}" fill="#e2557a"/>`;
+  v+=`<text x="${sx-50}" y="${sy-pr*2.6-6}" font-size="12" font-weight="700" fill="#b2224a" font-family="sans-serif">더 스피어 ${o.r}m</text>`;
+  v+=`<text x="12" y="${my+16}" font-size="12" fill="#234" font-family="sans-serif">위에서 본 자리</text><text x="12" y="${my+60}" font-size="11" fill="#2a5a8a" font-family="sans-serif">서호</text><text x="250" y="${my+30}" font-size="11" fill="#2a5a8a" font-family="sans-serif">동호</text>`;
+  v+=`<text x="200" y="${my+130}" font-size="10" fill="#fff" transform="rotate(45 200 ${my+130})" font-family="sans-serif">송파대로</text><text x="20" y="${my+238}" font-size="10" fill="#fff" transform="rotate(-22 20 ${my+238})" font-family="sans-serif">석촌호수로</text>`;
+  // 화면 그림
+  const ty=612;v+=`<rect y="${ty}" width="390" height="232" fill="#f5f6f8"/><text x="12" y="${ty+18}" font-size="12" fill="#234" font-family="sans-serif">공 화면 (번갈아 나옴)</text>`;
+  ['songpa','jupiter','weather','earth'].forEach((k,i)=>{v+=screen(o.n+'t'+i,k,52+i*95,ty+60,38)});
+  v+=`</svg>`;
+  return `<div class="ph">${v}<div class="cap"><span class="n">${o.n}</span><b>${o.t}</b><br>${o.d}</div></div>`;
+}
+document.getElementById('row').innerHTML=C.map(phone).join('');
+</script></body></html>

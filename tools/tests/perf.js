@@ -6,7 +6,7 @@ const base=process.argv[2],cities=process.argv[3].split(','),out={};
 for(const c of cities){
  const ctx=await b.newContext({viewport:{width:900,height:600},deviceScaleFactor:1});const p=await ctx.newPage();const e=[];p.on('crash',()=>console.log('CRASH',c));p.on('pageerror',x=>e.push(x.message));
  await p.route(/fonts\.|open-meteo|script\.google|googleusercontent/,r=>r.abort());
- await p.addInitScript(()=>{try{localStorage.setItem('ca-player',JSON.stringify({pid:'qa0',name:'qa',sent:1}))}catch(e){}});
+ await p.addInitScript(()=>{try{localStorage.setItem('ca-player',JSON.stringify({char:'kay',pid:'qa0',name:'qa',sent:1}))}catch(e){}});
  let bytes=0;p.on('response',async r=>{try{const h=await r.headerValue('content-length');if(h)bytes+=+h;}catch(x){}});
  const t0=Date.now();console.log('goto');await p.goto(base+'?city='+c);console.log('loaded',Date.now()-t0);
  await p.waitForFunction(()=>typeof __scene!=='undefined'&&__scene,null,{timeout:60000,polling:200}).catch(()=>{});const tScene=Date.now()-t0;

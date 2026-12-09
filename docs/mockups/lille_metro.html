@@ -1,0 +1,73 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=390">
+<title>Lille 지하철 1호선 시안</title>
+<style>
+body{margin:0;width:390px;background:#0c0618;font-family:system-ui,sans-serif;color:#fff}
+h1{font-size:17px;margin:0;padding:14px 14px 4px}.sub{font-size:12px;color:#b9a9d6;padding:0 14px 10px}
+h2{font-size:14px;margin:14px 14px 0;color:#3ff0ff}
+.ref{display:flex;gap:4px;padding:0 10px}.ref figure{margin:0;flex:1}.ref img{width:100%;height:80px;object-fit:cover;border-radius:6px;display:block}
+.ref figcaption{font-size:10px;color:#b9a9d6;text-align:center;margin-top:2px}
+.c{margin:10px;background:#1b1230;border-radius:12px;overflow:hidden}
+.c canvas{display:block;width:370px}
+.c div{padding:7px 10px 9px;font-size:12.5px;line-height:1.45}
+.c b.n{display:inline-block;background:#ff3d8b;border-radius:6px;padding:0 7px;margin-right:6px;font-size:13px}
+.c i{color:#3ff0ff;font-style:normal;font-weight:700}
+</style></head><body>
+<h1>지하철 1호선(VAL) 후보</h1>
+<div class="sub">사람이 타지 않는 2량짜리 작은 자동 열차. 위: 실제 사진</div>
+<div class="ref">
+<figure><img src="lille_ref/r11.jpg"><figcaption>옛 열차(VAL 208)</figcaption></figure>
+<figure><img src="lille_ref/r5.jpg"><figcaption>새 열차(트리올로)</figcaption></figure>
+<figure><img src="lille_ref/r6.jpg"><figcaption>땅 파인 길·입구</figcaption></figure>
+<figure><img src="lille_ref/r7.jpg"><figcaption>고가 역</figcaption></figure>
+</div>
+<h2>가. 열차 모습</h2>
+<div class="c"><canvas id="t1" width="740" height="250" style="height:125px"></canvas><div><b class="n">1</b><i>옛 열차</i> · 흰 몸통, 아래 짙은 회색, 가는 초록·노랑·빨강 줄. 오래 다녀 익숙한 모습</div></div>
+<div class="c"><canvas id="t2" width="740" height="250" style="height:125px"></canvas><div><b class="n">2</b><i>새 열차</i> · 은회색 몸통, 앞이 빨간 테두리, 넓은 창. 지금 들어오고 있는 열차</div></div>
+<div class="c"><canvas id="t3" width="740" height="250" style="height:125px"></canvas><div><b class="n">3</b><i>둘 다 섞기</i> · 옛 열차와 새 열차가 번갈아 다님(바뀌는 시기라 실제와 가장 비슷)</div></div>
+<h2>나. 선로 모양</h2>
+<div class="c"><canvas id="s1" width="740" height="300" style="height:150px"></canvas><div><b class="n">1</b><i>실제처럼 섞기</i> · 고가(약 2.5km) + 땅 파인 길(돌 옹벽) + 지하로 들어가는 입구. 역은 벽돌 아래층 + 유리 위층</div></div>
+<div class="c"><canvas id="s2" width="740" height="300" style="height:150px"></canvas><div><b class="n">2</b><i>모두 고가</i> · 처음부터 끝까지 기둥 위로. 만들기 쉽고 멀리서도 잘 보이지만 실제와 다름</div></div>
+<script>
+function train(x,ox,oy,s,kind){
+  const L=150*s,Hh=46*s;
+  for(let car=0;car<2;car++){
+    const cx=ox+car*(L+6*s);
+    const front=(car==1);
+    x.fillStyle=kind=='old'?'#f1f1ee':'#d9dcdf';
+    x.beginPath();x.roundRect(cx,oy,L,Hh,front?[4*s,14*s,4*s,4*s]:4*s);x.fill();
+    if(kind=='old'){x.fillStyle='#3a3d42';x.fillRect(cx,oy+Hh*.72,L,Hh*.28);
+      [['#2f8f4e',.66],['#f2c230',.69]].forEach(([c,p])=>{x.fillStyle=c;x.fillRect(cx,oy+Hh*p,L,1.6*s)});x.fillStyle='#c9302c';x.fillRect(cx,oy+Hh*.72-1.6*s,L,1.6*s)}
+    else{x.fillStyle='#55595f';x.fillRect(cx,oy+Hh*.8,L,Hh*.2);x.fillStyle='#e0262b';x.fillRect(cx,oy+Hh*.8-2*s,L,2*s)}
+    x.fillStyle='#26303d';for(let w=0;w<5;w++)x.fillRect(cx+10*s+w*26*s,oy+8*s,(kind=='old'?18:22)*s,(kind=='old'?18:22)*s);
+    if(front){x.fillStyle='#26303d';x.fillRect(cx+L-14*s,oy+6*s,12*s,24*s);if(kind!='old'){x.strokeStyle='#e0262b';x.lineWidth=3*s;x.strokeRect(cx+L-15*s,oy+5*s,13*s,30*s)}}
+    x.fillStyle='#222';for(const k of[.18,.82]){x.beginPath();x.arc(cx+L*k,oy+Hh+2*s,5*s,0,7);x.fill()}
+  }
+}
+function base(id,sky){const c=document.getElementById(id),x=c.getContext('2d');const g=x.createLinearGradient(0,0,0,c.height);g.addColorStop(0,'#7fb4ea');g.addColorStop(1,'#d6e8f6');x.fillStyle=g;x.fillRect(0,0,c.width,c.height);return x}
+function viaduct(x,y0,from,to,gy){x.fillStyle='#c7c4bc';x.fillRect(from,y0,to-from,14);x.fillStyle='#a9a59b';x.fillRect(from,y0+14,to-from,6);
+  x.fillStyle='#b8b4aa';for(let px=from+30;px<to;px+=110)x.fillRect(px,y0+20,16,gy-y0-20);
+  x.fillStyle='#8d8a83';x.fillRect(from,y0-6,to-from,4)}
+function trainScene(id,kinds){const x=base(id);const gy=220;x.fillStyle='#6fa34a';x.fillRect(0,gy,740,30);
+  x.fillStyle='#a4503a';x.fillRect(560,150,140,70);x.fillStyle='#2d3246';for(let i=0;i<5;i++)x.fillRect(572+i*26,165,16,20);
+  viaduct(x,120,0,740,gy);
+  if(kinds.length==1)train(x,140,66,1.6,kinds[0]);else{train(x,6,74,1.12,kinds[0]);train(x,372,74,1.12,kinds[1])}}
+trainScene('t1',['old']);trainScene('t2',['new']);trainScene('t3',['old','new']);
+// 선로 모양
+function station(x,sx,y0){x.fillStyle='#a4503a';x.fillRect(sx,y0+20,150,300-y0-20-50);x.fillStyle='#c5c0b5';x.fillRect(sx-10,y0-40,170,8);
+  x.fillStyle='rgba(190,215,235,.85)';x.fillRect(sx,y0-32,150,30);x.strokeStyle='rgba(255,255,255,.7)';for(let i=sx;i<sx+150;i+=15){x.beginPath();x.moveTo(i,y0-32);x.lineTo(i,y0-2);x.stroke()}
+  x.fillStyle='#fff';x.fillRect(sx+60,y0+36,30,30);x.fillStyle='#1d5fb4';x.font='bold 22px sans-serif';x.fillText('M',sx+64,y0+59)}
+(function(){const x=base('s1');const gy=250;x.fillStyle='#6fa34a';x.fillRect(0,gy,740,50);
+  viaduct(x,130,0,330,gy);station(x,60,130);
+  // 경사로 → 땅 파인 길
+  x.fillStyle='#c7c4bc';x.beginPath();x.moveTo(330,130);x.lineTo(450,gy);x.lineTo(450,gy+8);x.lineTo(330,150);x.fill();
+  x.fillStyle='#7d7a74';x.fillRect(450,gy,190,44);x.fillStyle='#b9b4a8';for(let i=450;i<640;i+=18)for(let j=gy;j<gy+40;j+=12)x.fillRect(i+(j/12%2)*9,j,14,9);
+  x.fillStyle='#55524d';x.fillRect(450,gy+38,190,6);
+  // 지하 입구
+  x.fillStyle='#a4503a';x.fillRect(640,gy-60,100,104);x.fillStyle='#14161a';x.fillRect(655,gy-2,70,46);x.fillStyle='#fff';x.fillRect(675,gy-52,30,30);x.fillStyle='#1d5fb4';x.font='bold 22px sans-serif';x.fillText('M',679,gy-29);
+  train(x,120,85,1.05,'old');
+  x.fillStyle='#fff';x.font='bold 15px sans-serif';x.fillText('고가',150,40);x.fillText('땅 파인 길',490,gy-16);x.fillText('지하',665,gy-72)})();
+(function(){const x=base('s2');const gy=250;x.fillStyle='#6fa34a';x.fillRect(0,gy,740,50);
+  viaduct(x,130,0,740,gy);station(x,60,130);station(x,540,130);train(x,250,85,1.05,'old');
+  x.fillStyle='#fff';x.font='bold 15px sans-serif';x.fillText('모두 고가',330,40)})();
+</script></body></html>

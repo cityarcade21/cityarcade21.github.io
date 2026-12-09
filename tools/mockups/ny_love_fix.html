@@ -1,0 +1,57 @@
+<!doctype html><meta charset=utf-8><style>
+body{margin:0;background:#222;font-family:sans-serif;display:flex;gap:18px;padding:18px}
+.ph{width:390px;height:844px;background:#000;border-radius:28px;overflow:hidden;position:relative}
+.t{position:absolute;left:0;right:0;background:rgba(0,0,0,.72);color:#fff;font-size:15px;padding:8px 12px;line-height:1.35;z-index:2}
+.t b{color:#ffd24a;font-size:17px}
+.lab{position:absolute;left:10px;color:#fff;font-size:13px;background:rgba(0,0,0,.5);padding:2px 7px;border-radius:6px}
+</style><body>
+<script>
+const C=[
+ {n:'1안',d:'바닥등 없앰(실제처럼). 밤엔 가로등빛 + 붉은 번짐만. 사람: 둥근 몸, 받침 위 2명·앞에서 찍는 3명',lamp:'none',ppl:'base'},
+ {n:'2안',d:'받침 앞면에 숨은 줄 조명(낮엔 안 보임, 밤만 위로 비춤). 사람: 받침에 기대기·O 안에 앉기·찍기',lamp:'strip',ppl:'pose'},
+ {n:'3안',d:'바닥등을 검은 작은 통으로(낮엔 검정), 밤만 위로 빛. 사람: 받침 위 커플 포옹·쪼그려 찍기',lamp:'can',ppl:'couple'},
+ {n:'4안 (추천)',d:'2안 조명 + 사람 6명: 받침 위 포즈 3, 쪼그려·서서 찍기 2, 차례 기다리기 1',lamp:'strip',ppl:'many'}];
+function person(x,y,s,col,pose,night){ // y=발 위치
+ const k=night?.45:1,sh=c=>{const n=parseInt(c.slice(1),16);return `rgb(${(n>>16)*k|0},${(n>>8&255)*k|0},${(n&255)*k|0})`};
+ const skin=sh('#d9a882'),leg=sh('#2a2c33');let g='';const S=v=>v*s;
+ if(pose=='sit'){g+=`<rect x=${x-S(7)} y=${y-S(14)} width=${S(20)} height=${S(8)} rx=${S(4)} fill="${leg}"/>`;
+  g+=`<rect x=${x-S(8)} y=${y-S(36)} width=${S(16)} height=${S(24)} rx=${S(7)} fill="${sh(col)}"/>`;
+  g+=`<circle cx=${x} cy=${y-S(44)} r=${S(7)} fill="${skin}"/>`;return g}
+ if(pose=='crouch'){g+=`<rect x=${x-S(7)} y=${y-S(16)} width=${S(14)} height=${S(16)} rx=${S(5)} fill="${leg}"/>`;
+  g+=`<rect x=${x-S(8)} y=${y-S(38)} width=${S(16)} height=${S(24)} rx=${S(7)} fill="${sh(col)}"/>`;
+  g+=`<circle cx=${x} cy=${y-S(46)} r=${S(7)} fill="${skin}"/><rect x=${x-S(2)} y=${y-S(48)} width=${S(4)} height=${S(7)} fill="#111"/>`;return g}
+ g+=`<rect x=${x-S(7)} y=${y-S(34)} width=${S(6)} height=${S(34)} rx=${S(3)} fill="${leg}"/><rect x=${x+S(1)} y=${y-S(34)} width=${S(6)} height=${S(34)} rx=${S(3)} fill="${leg}"/>`;
+ g+=`<rect x=${x-S(9)} y=${y-S(60)} width=${S(18)} height=${S(30)} rx=${S(8)} fill="${sh(col)}"/>`;
+ g+=`<circle cx=${x} cy=${y-S(68)} r=${S(8)} fill="${skin}"/>`;
+ if(pose=='cam')g+=`<rect x=${x-S(3)} y=${y-S(72)} width=${S(6)} height=${S(9)} fill="#111"/><line x1=${x-S(8)} y1=${y-S(54)} x2=${x-S(3)} y2=${y-S(66)} stroke="${sh(col)}" stroke-width=${S(5)} stroke-linecap=round /><line x1=${x+S(8)} y1=${y-S(54)} x2=${x+S(3)} y2=${y-S(66)} stroke="${sh(col)}" stroke-width=${S(5)} stroke-linecap=round />`;
+ else if(pose=='wave')g+=`<line x1=${x+S(8)} y1=${y-S(55)} x2=${x+S(17)} y2=${y-S(78)} stroke="${sh(col)}" stroke-width=${S(5)} stroke-linecap=round />`;
+ else if(pose=='lean')g+=`<line x1=${x-S(8)} y1=${y-S(55)} x2=${x-S(18)} y2=${y-S(62)} stroke="${sh(col)}" stroke-width=${S(5)} stroke-linecap=round />`;
+ else g+=`<line x1=${x+S(8)} y1=${y-S(55)} x2=${x+S(10)} y2=${y-S(32)} stroke="${sh(col)}" stroke-width=${S(5)} stroke-linecap=round /><line x1=${x-S(8)} y1=${y-S(55)} x2=${x-S(10)} y2=${y-S(32)} stroke="${sh(col)}" stroke-width=${S(5)} stroke-linecap=round />`;
+ return g}
+function scene(c,night){
+ const H=380,red=night?'#c8281f':'#e0201b',blue=night?'#22407e':'#2450c8',sky=night?'#0d0d1c':'#8fb8de',bld=night?'#1b1a26':'#c9a28e',bld2=night?'#14141e':'#6f6a8a',walk=night?'#2a2a40':'#a9a3c4';
+ let s=`<svg width=390 height=${H} viewBox="0 0 390 ${H}"><defs><radialGradient id="g${night}${c.n[0]}"><stop offset=0 stop-color="#ff6040" stop-opacity=.45 /><stop offset=1 stop-color="#ff6040" stop-opacity=0 /></radialGradient>
+ <linearGradient id="u${c.n[0]}" x1=0 y1=1 x2=0 y2=0><stop offset=0 stop-color="#ffe2a8" stop-opacity=.55 /><stop offset=1 stop-color="#ffe2a8" stop-opacity=0 /></linearGradient></defs>
+ <rect width=390 height=${H} fill="${sky}"/><rect x=0 y=20 width=90 height=270 fill="${bld2}"/><rect x=250 y=0 width=140 height=290 fill="${bld}"/><rect x=95 y=60 width=60 height=230 fill="${night?'#1e1e2e':'#b9a8d6'}"/>`;
+ if(night)for(let i=0;i<40;i++)s+=`<rect x=${260+(i%6)*20} y=${15+(i/6|0)*38} width=8 height=14 fill="#ffd890" opacity=${(i*37%10)/14} />`;
+ s+=`<rect x=0 y=290 width=390 height=${H-290} fill="${walk}"/><rect x=0 y=345 width=390 height=6 fill="${night?'#555':'#eee'}"/><rect x=0 y=351 width=390 height=${H-351} fill="${night?'#151520':'#555'}"/>`;
+ // 가로등
+ s+=`<rect x=40 y=150 width=4 height=145 fill="#333"/><rect x=40 y=148 width=18 height=5 fill="#333"/>`;
+ if(night)s+=`<circle cx=55 cy=154 r=30 fill="#ffd890" opacity=.18 /><ellipse cx=60 cy=300 rx=60 ry=10 fill="#ffd890" opacity=.15 />`;
+ const bx=135,by=300,W=150; // 받침
+ if(night)s+=`<ellipse cx=${bx+W/2} cy=190 rx=120 ry=120 fill="url(#g${night}${c.n[0]})"/>`;
+ // 글자
+ const L=(x,y,ch,rot=0)=>`<g transform="translate(${x},${y}) rotate(${rot},33,33)"><text x=37 y=66 font-family="Georgia,serif" font-weight=900 font-size=86 fill="${blue}" text-anchor=middle>${ch}</text><text x=33 y=62 font-family="Georgia,serif" font-weight=900 font-size=86 fill="${red}" text-anchor=middle>${ch}</text></g>`;
+ s+=L(bx+8,by-148,'L')+L(bx+76,by-148,'O',-20)+L(bx+8,by-80,'V')+L(bx+76,by-80,'E');
+ s+=`<rect x=${bx-6} y=${by-14} width=${W+12} height=18 fill="#1a1b1f"/>`;
+ if(c.lamp=='strip'){s+=`<rect x=${bx-6} y=${by-3} width=${W+12} height=3 fill="${night?'#ffe2a8':'#1a1b1f'}"/>`;if(night)s+=`<rect x=${bx-6} y=${by-160} width=${W+12} height=150 fill="url(#u${c.n[0]})"/>`}
+ if(c.lamp=='can')for(const x of [bx-22,bx+W+12]){s+=`<rect x=${x} y=${by+6} width=12 height=7 rx=2 fill="#141414"/>`;if(night)s+=`<polygon points="${x},${by+6} ${x+12},${by+6} ${x+40*(x<bx?1:-1)+6},${by-150} ${x-30*(x<bx?1:-1)+6},${by-150}" fill="#ffe2a8" opacity=.22 /><ellipse cx=${x+6} cy=${by+6} rx=8 ry=3 fill="#fff3c8"/>`}
+ const P=(...a)=>{s+=person(...a,night)};
+ if(c.ppl=='base'){P(bx+30,by-14,.85,'#d9534f','wave');P(bx+120,by-14,.85,'#4a6fa5','stand');P(110,335,1.05,'#6b8e23','cam');P(205,340,1.05,'#8a5a9e','cam');P(300,334,1.05,'#e0a030','cam')}
+ if(c.ppl=='pose'){P(bx+2,by-14,.85,'#d9534f','lean');P(bx+113,by-92,.75,'#4a6fa5','sit');P(bx+130,by-14,.85,'#5a9e8a','wave');P(200,338,1.05,'#8a5a9e','crouch');P(300,334,1.05,'#e0a030','cam')}
+ if(c.ppl=='couple'){P(bx+66,by-14,.85,'#d9534f','stand');P(bx+80,by-14,.85,'#4a6fa5','stand');s+=`<line x1=${bx+71} y1=${by-60} x2=${bx+77} y2=${by-60} stroke="${night?'#555':'#c33'}" stroke-width=4 />`;P(185,338,1.05,'#6b8e23','crouch');P(290,336,1.05,'#e0a030','cam')}
+ if(c.ppl=='many'){P(bx+4,by-14,.85,'#d9534f','lean');P(bx+113,by-92,.75,'#4a6fa5','sit');P(bx+138,by-14,.85,'#5a9e8a','wave');P(170,338,1.05,'#8a5a9e','crouch');P(250,336,1.05,'#e0a030','cam');P(345,332,1,'#777','stand')}
+ return s+'</svg>'}
+for(const c of C){const d=document.createElement('div');d.className='ph';
+ d.innerHTML=`<div class=t style="top:0"><b>${c.n}</b><br>${c.d}</div><div style="position:absolute;top:84px">${scene(c,0)}</div><div class=lab style="top:92px">낮 15시</div><div style="position:absolute;top:464px">${scene(c,1)}</div><div class=lab style="top:472px">밤 21시</div>`;document.body.appendChild(d)}
+</script>

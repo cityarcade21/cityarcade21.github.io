@@ -693,5 +693,46 @@
    "bunny": "bunny_02.jpg",
    "ears": "bunny_02.jpg"
   }
+ },
+ {
+  "id": "kal_01",
+  "shape": "kal",
+  "name": "승무원 유니폼(청자·아이보리)",
+  "tex": {
+   "jacket": "kal_jacket_01.jpg",
+   "skirt": "kal_skirt_01.jpg"
+  }
+ },
+ {
+  "id": "kal_02",
+  "shape": "kal",
+  "name": "승무원 유니폼(블랙·빨강 스카프)",
+  "tex": {
+   "jacket": "kal_jacket_02.jpg",
+   "skirt": "kal_skirt_02.jpg",
+   "scarf": "kal_scarf_02.jpg",
+   "heels": [
+    "kal_heels.jpg",
+    "kal_heels_black.jpg",
+    "kal_heels_red.jpg",
+    "kal_heels_nude.jpg"
+   ]
+  }
+ },
+ {
+  "id": "kal_03",
+  "shape": "kal",
+  "name": "승무원 유니폼(회색·하늘 스카프)",
+  "tex": {
+   "jacket": "kal_jacket_03.jpg",
+   "skirt": "kal_skirt_03.jpg",
+   "scarf": "kal_scarf_03.jpg",
+   "heels": [
+    "kal_heels.jpg",
+    "kal_heels_black.jpg",
+    "kal_heels_red.jpg",
+    "kal_heels_nude.jpg"
+   ]
+  }
  }
 ]

@@ -8,14 +8,15 @@ const ADMIN_KEY = 'PUT_ADMIN_KEY_HERE';
 // 열은 뒤에만 더한다(앞 열 순서를 바꾸면 예전 줄이 어긋난다). 2026-12-04: 접속 환경·경로·플레이 내용·방문·클로드 테스트(test) 추가
 const COLS = {
   players:  ['pid','name','country','age','device','lang','firstSeen','lastSeen','sessions','playSec','bestCash',
-             'browser','screen','tz','ref','test'],
+             'browser','screen','tz','ref','test','char'],
   sessions: ['sid','pid','city','device','version','startedAt','updatedAt','playSec','cashStart','cashEnd','earned',
              'browser','screen','orient','tz','localHour','ref','jobs','jobsDelivery','jobsWalk','jobsRace','jobsEscape','jobsOther',
-             'busted','maxStars','distKm','goal','test'],
+             'busted','maxStars','distKm','goal','test','char'],
   visits:   ['visId','vid','pid','city','version','at','updatedAt','stage','staySec','device','browser','screen','orient','tz','lang','ref','test'],
 };
 const STAGES = ['title','signup','started'];
 const AGES = ['u14','14-19','20s','30s','40s','50+'];
+const CHARS = ['kay','jack'];   // 고른 캐릭터(2026-12-07). 캐릭터를 늘리면 여기에도 더한다
 
 function sheet_(name) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -71,7 +72,7 @@ function doPost(e) {
     if (d.type === 'player') {
       const name = txt_(d.name, 16), country = /^[A-Z]{2}$/.test(d.country) ? d.country : '', age = AGES.indexOf(d.age) >= 0 ? d.age : '';
       if (!name) return out_({ ok: false });   // 닉네임만 필수
-      p.name = name; p.country = country; p.age = age;
+      p.name = name; p.country = country; p.age = age; p.char = CHARS.indexOf(d.char) >= 0 ? d.char : '';
       env_(p, d); p.lang = txt_(d.lang, 12);
       write_(P, 'players', pr, p);
       return out_({ ok: true });
@@ -87,7 +88,7 @@ function doPost(e) {
       s.city = txt_(d.city, 20); s.version = txt_(d.version, 10); env_(s, d);
       s.orient = d.orient === 'landscape' ? 'landscape' : 'portrait'; s.localHour = num_(d.localHour, 23);
       ['jobs','jobsDelivery','jobsWalk','jobsRace','jobsEscape','jobsOther','busted'].forEach(k => s[k] = num_(d[k], 9999));
-      s.maxStars = num_(d.maxStars, 5); s.distKm = Math.max(0, Math.min(99999, Number(d.distKm) || 0)); s.goal = d.goal ? 1 : 0;
+      s.maxStars = num_(d.maxStars, 5); s.distKm = Math.max(0, Math.min(99999, Number(d.distKm) || 0)); s.goal = d.goal ? 1 : 0; s.char = CHARS.indexOf(d.char) >= 0 ? d.char : '';
       s.updatedAt = now; s.playSec = Math.max(before, play);
       s.cashEnd = num_(d.cash, 1e9); s.earned = Math.max(0, s.cashEnd - (Number(s.cashStart) || 0));
       write_(S, 'sessions', sr, s);

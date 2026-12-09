@@ -1,0 +1,104 @@
+{
+ "targets": {
+  "macrodetails/universal-male-young-averagemuscle-averageweight": 0.3825,
+  "macrodetails/height/male-young-averagemuscle-averageweight-maxheight": 0.1147,
+  "macrodetails/universal-male-young-averagemuscle-maxweight": 0.4675,
+  "macrodetails/height/male-young-averagemuscle-maxweight-maxheight": 0.1403,
+  "macrodetails/universal-male-young-maxmuscle-averageweight": 0.0675,
+  "macrodetails/height/male-young-maxmuscle-averageweight-maxheight": 0.0202,
+  "macrodetails/universal-male-young-maxmuscle-maxweight": 0.0825,
+  "macrodetails/height/male-young-maxmuscle-maxweight-maxheight": 0.0248,
+  "macrodetails/caucasian-male-young": 1.0,
+  "macrodetails/proportions/male-young-averagemuscle-averageweight-idealproportions": 1.0,
+  "chin/chin-width-incr": 0.2,
+  "neck/neck-scale-horiz-incr": 0.2,
+  "nose/nose-hump-incr": 0.25,
+  "nose/nose-scale-vert-incr": 0.15,
+  "torso/measure-shoulder-dist-decr": 1.0,
+  "arms/l-upperarm-shoulder-muscle-decr": 1.0,
+  "arms/l-upperarm-scale-horiz-decr": 0.3,
+  "arms/r-upperarm-shoulder-muscle-decr": 1.0,
+  "arms/r-upperarm-scale-horiz-decr": 0.3,
+  "torso/torso-muscle-dorsi-decr": 0.6,
+  "torso/torso-vshape-decr": 0.6,
+  "torso/torso-scale-horiz-decr": 0.1
+ },
+ "parts": [
+  {
+   "name": "eyes",
+   "dir": "eyes/high-poly",
+   "tex": "eye.png",
+   "alpha": true,
+   "order": 1
+  },
+  {
+   "name": "brows",
+   "dir": "eyebrows/eyebrow001",
+   "tex": "brow.png",
+   "alpha": true,
+   "order": 2
+  },
+  {
+   "name": "lashes",
+   "dir": "eyelashes/eyelashes01",
+   "tex": "lash.png",
+   "alpha": true,
+   "order": 2
+  },
+  {
+   "name": "suit",
+   "dir": "clothes/male_casualsuit01",
+   "tex": "suit.jpg",
+   "uv_keep": [
+    [
+     0,
+     1,
+     0,
+     0.73
+    ],
+    [
+     0.31,
+     1,
+     0.73,
+     0.85
+    ],
+    [
+     0.31,
+     0.72,
+     0.85,
+     1
+    ],
+    [
+     0.88,
+     1,
+     0.73,
+     1
+    ]
+   ]
+  },
+  {
+   "name": "shoes",
+   "dir": "clothes/shoes04",
+   "tex": "shoes.jpg"
+  },
+  {
+   "name": "hair",
+   "dir": "hair/short02",
+   "tex": "hair_short02.png",
+   "alpha": true,
+   "order": 3
+  },
+  {
+   "name": "teeth",
+   "dir": "teeth/teeth_base",
+   "tex": "teeth.jpg",
+   "order": 0
+  },
+  {
+   "name": "tongue",
+   "dir": "tongue/tongue01",
+   "tex": "tongue.jpg",
+   "order": 0
+  }
+ ]
+}

@@ -80,3 +80,30 @@
 - 바닥 덩어리 메모리 줄이기(2026-12-04, 브랜치 claude/seoul-flatmerge, 화면 그대로, 모든 도시): 엔진 flatMesh(길·인도·차선·횡단보도·연석)도 같은 꼭짓점 한 번만(인덱스)·법선 8비트·단색 재질 uv 생략·선 재질(MeshBasic) 법선 생략·올린 뒤 JS 사본 버리기. 서울 지오메트리 70.5→53.4MB, JS 사본 66.8→48.9MB. needUV·freeCPU는 전역 함수로 옮김. cities_smoke 7도시 OK, 강남역 전후 화면 같음(사람만 다름)
 - 길 위 방향 표지판(2026-12-04 사용자 선택 ①): 한글+영어 함께(실제 서울처럼). 큰 교차로 6곳에만, cities/seoul/extras.js GAN. 거리 이름판(streetSigns)은 메모리 +42MB라 계속 끔
 - 중앙 버스정류장(2026-12-05 사용자 승인: 시안 A, 버스·이름판 빼고): extras.js init, 강남대로 4곳. 자리는 역에서 40m부터 앞뒤로 찾고 갈림길·방향 표지판에서 떨어진 곳. 차가 부딪힐 상자 CX.carBoxes [x,z,반길이,반폭,각도]. 엔진 차 충돌은 Fable 세션에 넘김(window.__busStops로 자리 확인)
+- 사람 많은 길(2026-12-08 사용자 요청): city.js style.crowd를 원 5개 목록(서초사옥·강남역·중간 2곳·신논현역)으로, peds 120, crowdShare .7. 80m 안 행인 수(전→후): 중간 35→81, 강남역 81→112, 신논현 48→103
+- 강남대로 명소 3곳(2026-12-08 사용자 승인 시안 docs/mockups/seoul_gangnam4.html ①②③ A안): OSM에서 묶음 건물(relation)은 build_osm_map.py가 빼먹어서 서초사옥 B·C동, 신논현 벽돌 쌍둥이 탑(교보타워 자리)이 지도에 없었다 → tools/seoul/add_lm_blds.py로 map.js에 넣음(bcode 4 서초사옥, 5 벽돌 탑, 6 탑 사이 유리). 지도를 다시 만들면 이 도구를 다시 돌려야 한다. 모양은 extras.js 끝 lmBuild(CX.building 감쌈). 강남역 전광판(CX.wallMat로 역 150m 안 28m 넘는 건물을 모아 사분면마다 역을 보는 벽, 가까운 3곳)·출구 유리 지붕(CX.init 뒤, GANGNAM 출구 12곳). 이름은 회사 이름 대신 SEOCHO TOWERS/서초사옥, BRICK TWIN TOWER/벽돌타워
+- ④ "구멍 뚫린 빌딩"은 게임의 HIVE BUILDING = 실제 어반하이브(동그란 구멍). 처음 시안 ④는 부티크모나코(네모 구멍) 모습으로 잘못 그려서 다시 물음
+- 구멍 빌딩 둘 다(2026-12-08 사용자 요청): 어반하이브 = extras.js hiveBuild(안쪽 유리 몸통 + 0.8m 밖 두께 0.6m 겉벽, 구멍 하나짜리 조각을 복사해 붙임 — 통째로 구멍 수백 개를 계산하면 불러오기 +1.2초였음), 부띠크모나코 자리 = map.js bcode 7(add_lm_blds.py, 117m, 조각 5개 지움) + lmBuild 7(흰 겉벽 5m 깊이에 2~3개씩 네모 구멍, 구멍 바닥 나무, 안쪽 따뜻한 빛)
+
+## seoul2 세션 끝(2026-12-08) → seoul3로 넘김
+- 배포됨: 0.290 강남대로 행인(crowd 목록·crowdShare), 0.292 강남역 전광판·출구 유리 지붕·서초사옥 3동·신논현 벽돌 탑, 0.294 어반하이브 입체 구멍·정원타워(부띠크모나코 자리). STEP TOWER 검은 유리(시안 seoul_step_tower 1번)는 배포 요청함(커밋 8d40940) → `git fetch origin main` 후 CHANGELOG로 확인
+- 고를 차례(사용자 답 기다림): 먼 탑 실루엣 3개(롯데월드타워 동쪽 7km·N서울타워 남산 북쪽 7km·63빌딩 서쪽 9km) 시안 docs/mockups/seoul_far_towers.html 1(단색)·2(+빨간 항공 불·꼭대기 빛)·3(+실제 색). 추천 3번. 세계 좌표(원점 127.0276·37.49795, kx 88316, ky 110574): 롯데 37.5126,127.1025 → x≈6615 z≈-1622, N타워 37.5512,126.9882 → x≈-3480 z≈-5933(남산 262m 위 탑 236m), 63 37.5198,126.9402 → x≈-7719 z≈-2453. 만들 곳: cities/seoul/extras.js(먼 물체, 카메라 먼 거리·안개 확인 필요, 엔진 XAPI.addFar 참고)
+- 고르지 않은 것(하지 않음): 거리 풍경 시안 docs/mockups/seoul_street_life.html(동호대교 지하철, 빨간 버스, 주황 택시, 배달 오토바이, 북한산·관악산). 버스·택시·오토바이는 엔진 차량 코드라 하게 되면 Fable 세션
+- 도구: tools/seoul/add_lm_blds.py(OSM 묶음 건물이라 빠졌던 명소를 map.js에 넣음, 지도를 다시 만들면 다시 돌림), tools/tests/cam_shot.js(선수 고르기 화면 넘기기 고침, 정보에 gn·can)
+
+## seoul3(2026-12-08)
+- 먼 탑 3개 만듦(시안 seoul_far_towers 3번, 사용자가 seoul2 대화에서 고름): cities/seoul/extras.js 끝. 안개 밖이라 매 프레임 카메라에서 진짜 방향 1000m에 두고 크기를 거리 비율×1.5로. 하늘(renderOrder -1) 바로 다음(-0.9, 깊이 안 씀)에 그려 건물·땅이 덮는다. 주의: 묶음(Group)에 renderOrder를 주면 하늘보다 먼저 그려져 하늘에 덮인다 → 자식에만 준다. 시험용 창: window.__farT
+- 강남역 5번 출구 도넛 가게(시안 seoul_dunkin 2번): extras.js function dunkin. 출구에서 가장 가까운 건물 벽(map bld)에 붙임. inBuilding은 init 때 비어 있어 못 씀(첫 프레임에 만들어도 안 됨) → 지도 bld를 직접 본다. 간판은 엔진 1층 선반(4m) 위 4.8m
+- 강남대로 가게 3곳(지오다노·파이브가이즈·CGV, 시안 seoul_cgv_giordano 2번·seoul_fiveguys 2번): extras.js function shops3·roadEdge(주소 좌표 가까운 건물의 강남대로 쪽 벽). 효봉빌딩(OSM relation 7718465)은 지도에 빠져 있어 tools/seoul/add_hyobong.py로 넣음 → 지도를 다시 만들면 add_lm_blds.py와 함께 다시 돌릴 것
+- 청류벽·스타벅스·바나프레소(시안 seoul_cafe3 3번, 실제 사진 참조): extras.js function shops4. 낮·밤 간판 바꿈은 엔진 ENV.night(실제 현지 시각)을 1초마다 봄. 게임은 실제 시각대로 낮·밤이 바뀜(밤 전용 아님)
+- 맥도날드 서초뱅뱅점(시안 seoul_mcd 2번, 사용자가 보낸 실제 사진 docs/mockups/seoul_mcd_ref.jpg): shops4 안. 스타벅스 글꼴 Montserrat 900(서울에서만 Google Fonts 받음, 시안 seoul_starbucks_font 2번)
+
+## seoul3 세션 끝(2026-12-09) → seoul4로 넘김
+- 만든 것(seoul3): 먼 탑 3개, 던킨(5번 출구), 지오다노·파이브가이즈·CGV(shops3, 효봉빌딩 지도 추가 tools/seoul/add_hyobong.py), 청류벽·스타벅스·바나프레소·맥도날드(shops4). 가게는 roadEdge(주소 좌표, 길 이름)로 가까운 건물의 그 길 쪽 벽에 붙이고, 간판은 엔진 1층 선반(4m) 위 4.8m
+- 새 규칙: 실제 장소는 실제 사진을 찾아 최대한 비슷하게(CLAUDE.md). 사진 찾기: polle.com/place/<id> 페이지의 cloudfront ms.jpg, 주소 좌표는 nominatim
+- 다음 할 일(사용자 요청): 서초우성아파트 만들기. 위치 단서: 우성아파트사거리(강남대로, 원점에서 x≈163 z≈477), 맥도날드 서초뱅뱅점(x≈276 z≈854) 근처. 실제 사진 먼저 찾고 시안 3~4개
+- 배포: 맥도날드까지 배포 요청함(커밋은 CHANGELOG 맨 아래로 확인)
+
+## seoul4 (2026-12-09)
+- 서초우성5차: 사용자가 시안 docs/mockups/seoul_woosung.html 1번 + 실제 자리(서초대로74길 30) 선택. 지도의 긴 아파트 동(가운데 x-89 z339, 64m)을 extras.js wsBuild가 대신 그림. 실제 사진 seoul_woosung_ref.jpg(네이버 단지 사진 2017), 게임 모습 seoul_woosung_ingame.png
+- 우성아파트사거리(강남대로×사임당로, x204 z547)의 옛 우성 1~3차는 래미안으로 재건축된 것으로 보여 만들지 않음(확인 못 함)
