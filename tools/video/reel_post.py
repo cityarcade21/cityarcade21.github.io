@@ -1,6 +1,7 @@
 # 뉴욕 장면 릴스 합성(2026-12-09 PO7). drone_frames.js로 찍은 장면 폴더(s1~s5)를 1080x1920 30fps로 키워
 # 색보정·빛 번짐·가장자리 어둡게·필름 알갱이·젖은 바닥 반사(비 장면)·제목·끝 문구를 입힌다.
 # 쓰기: python3 tools/video/reel_post.py <장면폴더 위치> sheet <저장.jpg>   (장면 미리보기, 안전 영역 표시)
+# 2026-12-09 v2 값: 4번 강은 DETAIL 없이 실루엣, 5번 드론은 DETAIL=1 WIN=.3 WINC=#ffc98a. 장면별 카메라 값은 docs/HANDOFF.md PO7 절
 #       python3 tools/video/reel_post.py <장면폴더 위치> video <저장.mp4>   (소리 포함 영상)
 # 스샷과 영상이 같도록 render_frame(t) 하나로 둘 다 만든다(쇼츠·릴스 스킬 E3).
 import sys, os, json, subprocess, wave
