@@ -81,6 +81,15 @@
 - 도시 목록: index.html `<!--CITY-LOAD-->` 안 `ALL` 한 곳
 - `lib/`: three.js r128, GLTFLoader / `sfx/`: 소리(Kay 목소리 `sfx/kay/`) / `img/cities/`: 도시 카드 사진 / `tools/`: 도구와 시험 스크립트 / `docs/mockups/`: 시안
 
+## 맨해튼7 → 맨해튼8 인수인계 (2026-12-09)
+
+- 브랜치 `claude/cool-meitner-e3u47p`, 마지막 커밋 69387f0(최신 main + 어려운 일 12 새 지도 합침, city.js v=70, map.js v=48, extras.js v=76). **배포 요청 아직 안 함**(어려운 일 12도 새 지도를 배포 요청하지 않고 맨해튼 세션이 명소와 함께 요청하기로 함)
+- 0.314 LOVE 조각은 실제 주소 확인함(`docs/mockups/ny_love_live_0314.jpg`). 그 뒤 LOVE 다듬기 4안을 넣음(extras.js "LOVE 조각" 블록: 바닥등 상자 빼고 받침 앞 숨은 줄 조명 밤만, 둥근 사람 6명). 게임 화면 `docs/mockups/ny_love_fix_ingame.jpg`, 새 지도에서도 제자리 확인. 흠: 쪼그린 사람 다리 어색
+- 사용자가 고른 시안(docs/decisions.md 맨 아래 "맨해튼 새 명소 시안 선택"): 엠파이어 스테이트 3안(`ny_esb.png`, 지도 밖 보이기만, 밤 꼭대기 색 조명·정각 반짝임), 유엔 3안(`ny_new_un.png`), 브라이언트 파크 3안(`ny_new_bp.png`, 겨울 스케이트장), 크라이슬러 로비 2안(`ny_new_chr.png`, 걸어서 건물 안 들어가는 새 기능 필요). 도서관 안은 하지 않음. 시안 원본 `tools/mockups/*.html`
+- 새 지도 주의: 브라이언트 파크는 공원 자료가 없어 빈 블록. 엠파이어(34번가)는 지도 밖. 좌표식은 city.js `geo.k`(HANDOFF "어려운 일 12" 구역)
+- **사용자에게 물었으나 답 없음**: 1 엠파이어·유엔·브라이언트 파크 넣고 새 지도와 한꺼번에 배포 요청(추천) 2 새 지도+LOVE 먼저 배포 요청 3 크라이슬러 로비부터 4 전부 다 하기
+- 찍기: `node tools/tests/cam_shot.js '?city=manhattan&hour=15&at=-73.9787,40.7627' '[["a",[121,2.4,-331],[134,3,-336]]]' 저장앞글자 [실제주소]` (서버 8765, 끝나면 끔)
+
 ## 맨해튼6 → 맨해튼7 인수인계 (2026-12-09)
 
 - 브랜치 `claude/cool-meitner-e3u47p`. deb1da6(전광판 글꼴·원 타임스스퀘어·걷는 사람 130명)은 0.313으로 실제 주소 반영 확인함(사진 `docs/mockups/ny_tsq_live_0313.jpg`)
