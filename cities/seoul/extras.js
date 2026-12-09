@@ -422,8 +422,11 @@ function shops4(X){const THREE=X.THREE,KF='"Arial","Helvetica",sans-serif',KR='"
       }
     {const {pl}=mk(E,4.3);   // 스타벅스 (바로 옆)
       pl(W+.4,5.5,C(0x3b3a38),0,2.75,.02);
-      pl(W,1.1,B(tex(512,64,(x,w,h)=>{x.fillStyle='#111';x.fillRect(0,0,w,h);x.fillStyle='#00704a';x.beginPath();x.arc(46,32,26,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(46,32,16,0,7);x.fill();x.fillStyle='#00704a';x.beginPath();x.arc(46,32,9,0,7);x.fill();
-        x.font='900 36px '+KF;x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';if('letterSpacing' in x)x.letterSpacing='4px';x.fillText('STARBUCKS',w/2+30,34)})),0,4.8,.1);
+      // 간판 글자: 실제 사진처럼 아주 굵은 대문자가 띠를 꽉 채움(2026-12-09 사용자 선택 시안 seoul_starbucks_font 2번: Montserrat 900, 글자 사이 좁게). 글꼴은 서울에서만 받아 오고, 받기 전엔 Arial
+      const sbDraw=(x,w,h)=>{x.clearRect(0,0,w,h);x.fillStyle='#111';x.fillRect(0,0,w,h);x.font='900 56px Montserrat,"Arial Black",Arial,sans-serif';x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';if('letterSpacing' in x)x.letterSpacing='1px';x.fillText('STARBUCKS',w/2,h/2+3)};
+      const sbT=tex(512,64,sbDraw);pl(W,1.1,B(sbT),0,4.8,.1);
+      const sbRe=()=>document.fonts.load('900 50px Montserrat','STARBUCKS').then(f=>{if(f.length){sbDraw(sbT.image.getContext('2d'),512,64);sbT.needsUpdate=true}}).catch(()=>{});
+      try{let l=document.getElementById('mont900');if(l)sbRe();else{l=document.createElement('link');l.id='mont900';l.rel='stylesheet';l.onload=sbRe;l.href='https://fonts.googleapis.com/css2?family=Montserrat:wght@900&text=STARBUCKS&display=swap';document.head.appendChild(l)}}catch(e){}
       pl(W-.6,3.2,B(tex(256,100,(x,w,h)=>{x.fillStyle='#ffe0a8';x.fillRect(0,0,w,h);x.fillStyle='#7a5233';x.fillRect(0,0,w,14);for(let i=0;i<5;i++){x.fillStyle='#fff6d0';x.beginPath();x.arc(26+i*50,24,5,0,7);x.fill();x.fillStyle='#7a5233';x.fillRect(16+i*50,72,22,4);x.fillRect(25+i*50,76,4,24)}})),0,1.75,.08);done.starbucks=E}
     done.cheongryu=E}
   E=roadEdge(84,339,'Gangnam-daero');
