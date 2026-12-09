@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>Lille 대학가 게임 범위</name>
+<Style id="box"><LineStyle><color>ff2a20e8</color><width>4</width></LineStyle><PolyStyle><color>202a20e8</color></PolyStyle></Style>
+<Placemark><name>게임 범위 (약 2.7km × 3.6km)</name><styleUrl>#box</styleUrl><Polygon><outerBoundaryIs><LinearRing><coordinates>
+3.117,50.602,0 3.155,50.602,0 3.155,50.634,0 3.117,50.634,0 3.117,50.602,0
+</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>
+<Placemark><name>릴3 퐁 드 부아 캠퍼스</name><Point><coordinates>3.1265,50.6285,0</coordinates></Point></Placemark>
+<Placemark><name>릴1 시테 시앙티피크 캠퍼스</name><Point><coordinates>3.1415,50.6095,0</coordinates></Point></Placemark>
+<Placemark><name>기숙사 Camus</name><Point><coordinates>3.1360,50.6047,0</coordinates></Point></Placemark>
+<Placemark><name>기숙사 Bachelard</name><Point><coordinates>3.1363,50.6112,0</coordinates></Point></Placemark>
+<Placemark><name>기숙사 Hélène Boucher</name><Point><coordinates>3.1441,50.6128,0</coordinates></Point></Placemark>
+<Placemark><name>기숙사 Léonard de Vinci</name><Point><coordinates>3.1480,50.6100,0</coordinates></Point></Placemark>
+<Placemark><name>기숙사 Galois</name><Point><coordinates>3.1490,50.6085,0</coordinates></Point></Placemark>
+<Placemark><name>기숙사 Triolo·Trémière</name><Point><coordinates>3.1389,50.6196,0</coordinates></Point></Placemark>
+<Placemark><name>기숙사 Crous Pont de Bois</name><Point><coordinates>3.1287,50.6304,0</coordinates></Point></Placemark>
+<Placemark><name>기숙사 Barjavel</name><Point><coordinates>3.1309,50.6244,0</coordinates></Point></Placemark>
+</Document></kml>

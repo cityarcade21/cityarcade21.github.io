@@ -1,0 +1,49 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>생라자르역 정면 시안 2</title>
+<style>
+body{margin:0;background:#15131c;font-family:Arial,sans-serif;color:#eee}
+h1{font-size:22px;margin:18px 20px 4px}p.s{margin:0 20px 14px;color:#aab;font-size:14px;line-height:1.4}
+.row{display:flex;gap:16px;padding:0 16px 20px}.ph{width:390px;flex:none}.ph h2{font-size:16px;margin:0 0 4px}.ph .d{font-size:13px;color:#bbc;height:56px;line-height:1.35}
+svg{display:block;border-radius:22px}
+</style></head><body>
+<h1>생라자르역 정면 시안 2 (실제 배치에 맞춤)</h1>
+<p class="s">실제: 역 정면은 거리에서 바로 보이지 않고, 앞에 테르미뉘스 호텔(지금 힐튼)이 서 있음. 호텔과 역 사이 마당에서 정면을 봄. 큰 시계 1개, 1층 앞 차양(마르키즈), 호텔과 역을 잇는 지붕 덮인 구름다리, 양쪽 마당에 아르망 조각(동쪽 아브르 마당 시계 더미, 서쪽 로마 마당 가방 더미, 약 5m). 역 정면에 큰 글씨 띠는 없어서 뺌.</p>
+<div class="row" id="row"></div>
+<script>
+const W=390,H=844;
+const C=[
+ ['① 역 정면을 실제처럼','긴 돌 정면: 1층 큰 아치 입구 줄, 위 2층 창, 가운데 높은 정자 꼭대기에 큰 시계, 1층 앞 쇠·유리 차양.'],
+ ['② ① + 호텔 구름다리','앞 호텔(왼쪽) 2층에서 역 정면으로 건너가는 지붕 덮인 쇠 구름다리.'],
+ ['③ ② + 아르망 조각','동쪽 마당에 쌓은 시계 탑, 서쪽 마당(멀리)에 쌓은 가방 탑, 둘 다 약 5m.'],
+ ['④ ③ + 밤 조명','호텔 지붕 조명등이 역 정면을 비춤(실제와 같음), 시계 판·아치 입구·차양 아래가 빛남.']];
+function scene(k){
+ const n=k==3,sky=n?'#131a35':'#a9cbe6',st=n?'#8a7552':'#ddd0b2',st2=n?'#7a6648':'#cfc1a0',win=n?'#ffd98a':'#56627a',dk='#2a2d33',roof=n?'#2a3346':'#5a6478';
+ let s=`<rect width="${W}" height="${H}" fill="${sky}"/>`;const gy=600;
+ // 역 몸체(긴 정면) + 가운데 정자
+ s+=`<rect x="0" y="330" width="${W}" height="${gy-330}" fill="${st}"/><polygon points="0,330 ${W},330 ${W},310 0,310" fill="${roof}"/>`;
+ s+=`<rect x="140" y="230" width="110" height="${gy-230}" fill="${st2}"/><polygon points="132,236 258,236 245,206 145,206" fill="${roof}"/>`;
+ // 시계
+ s+=`<circle cx="195" cy="272" r="26" fill="${n?'#fff3c4':'#f8f4e8'}" stroke="#3a3028" stroke-width="5"/><line x1="195" y1="272" x2="195" y2="252" stroke="#222" stroke-width="3"/><line x1="195" y1="272" x2="209" y2="278" stroke="#222" stroke-width="3"/>`;
+ if(n)s+=`<circle cx="195" cy="272" r="40" fill="#fff3c4" opacity=".22"/>`;
+ // 위 2층 창
+ for(let r=0;r<2;r++)for(let i=0;i<10;i++){const x=8+i*39;s+=`<rect x="${x}" y="${350+r*56}" width="16" height="34" fill="${(n&&(i+r)%2)?'#ffd98a':win}"/>`}
+ s+=`<line x1="0" y1="458" x2="${W}" y2="458" stroke="${n?'#5a4a30':'#b9ab88'}" stroke-width="4"/>`;
+ // 1층 아치 입구
+ for(let i=0;i<6;i++){const x=6+i*65;s+=`<path d="M${x} ${gy} v-90 a25 25 0 0 1 50 0 v90z" fill="${n?'#ffcf70':'#3c4250'}"/>`}
+ // 차양
+ s+=`<polygon points="0,${gy-66} ${W},${gy-66} ${W},${gy-52} 0,${gy-52}" fill="${n?'#9fb4c8':'#8aa0b2'}" opacity=".9"/>`;for(let i=0;i<10;i++)s+=`<rect x="${i*43+8}" y="${gy-52}" width="3" height="52" fill="${dk}"/>`;
+ if(n)for(let i=0;i<9;i++)s+=`<circle cx="${i*43+30}" cy="${gy-46}" r="4" fill="#fff4d6"/>`;
+ // 밤: 호텔 지붕 조명이 정면을 비춤
+ if(n)s+=`<polygon points="0,${H} 0,300 ${W},300 ${W},${H}" fill="url(#g)"/><defs><linearGradient id="g" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffd27a" stop-opacity=".05"/><stop offset="1" stop-color="#ffd27a" stop-opacity=".25"/></linearGradient></defs>`;
+ // 마당
+ s+=`<rect x="0" y="${gy}" width="${W}" height="${H-gy}" fill="${n?'#2c2a33':'#bdb5a6'}"/>`;
+ // 앞 호텔(왼쪽 가까이)
+ if(k>=1||true){s+=`<polygon points="0,200 70,250 70,${H} 0,${H}" fill="${n?'#4a4252':'#c8b48e'}"/>`;for(let r=0;r<8;r++)s+=`<polygon points="10,${240+r*60} 26,${250+r*60} 26,${282+r*60} 10,${272+r*60}" fill="${n&&r%2?'#ffd98a':win}"/><polygon points="40,${260+r*60} 56,${270+r*60} 56,${300+r*60} 40,${290+r*60}" fill="${n&&r%3?'#ffd98a':win}"/>`;
+  if(n)for(const x of [20,55])s+=`<circle cx="${x}" cy="${222+(x-20)*.7}" r="7" fill="#fff0b8"/><polygon points="${x},${222+(x-20)*.7} ${x+120},330 ${x+60},330" fill="#ffe7a0" opacity=".18"/>`}
+ // 구름다리
+ if(k>=1){s+=`<polygon points="70,410 230,470 230,500 70,470" fill="${n?'#3a4050':'#5f6b78'}"/><polygon points="70,400 230,462 230,470 70,410" fill="${roof}"/>`;for(let i=0;i<7;i++){const x=80+i*22,y=414+i*8.2;s+=`<rect x="${x}" y="${y}" width="12" height="20" fill="${n?'#ffd98a':'#a9c0d0'}"/>`}}
+ // 아르망 조각
+ if(k>=2){for(let i=0;i<10;i++){const y=gy+190-i*17,r=19-i*.6;s+=`<circle cx="${300+(i%3-1)*7}" cy="${y}" r="${r}" fill="${n?'#c9c2b0':'#efe9da'}" stroke="#333" stroke-width="2"/><line x1="${300+(i%3-1)*7}" y1="${y}" x2="${300+(i%3-1)*7}" y2="${y-r*.6}" stroke="#333" stroke-width="2"/>`}
+  for(let i=0;i<6;i++){const y=gy+40-i*9;s+=`<rect x="${110+(i%2)*4}" y="${y-8}" width="26" height="9" rx="2" fill="${['#7a4a2a','#3a4a6a','#8a2a2a','#5a5a3a'][i%4]}"/>`}}
+ return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${s}</svg>`}
+document.getElementById('row').innerHTML=C.map((c,k)=>`<div class="ph"><h2>${c[0]}</h2><div class="d">${c[1]}</div>${scene(k)}</div>`).join('');
+</script></body></html>

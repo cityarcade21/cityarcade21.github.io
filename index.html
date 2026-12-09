@@ -182,26 +182,29 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 #cityPanel h2{font:16px 'Bungee',var(--f-display);margin:0;letter-spacing:.06em;text-align:center;text-transform:uppercase;color:#fff;text-shadow:2px 2px 0 var(--hot)}
 .cpHd{position:relative;display:flex;align-items:center;justify-content:center;min-height:40px;margin-bottom:10px}.cpHd .cpBack{position:absolute;left:0;top:50%;transform:translateY(-50%);font-size:12px}
 .cpSub{display:none}
-#cpList{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
-@media (orientation:portrait) and (max-width:699px){#cityPanel .cpP{height:clamp(80px,calc((100svh - var(--st) - var(--sb) - 188px - 30px) / 3.5 - 71px),200px)}#cityPanel .cp:not(:has(.cpW)) .cpP{height:clamp(80px,calc((100svh - var(--st) - var(--sb) - 188px - 30px) / 3.5 - 47px),224px)}}   /* 날씨를 못 받아 흰 띠가 없는 카드는 그만큼 사진을 키워 같은 높이로 */   /* 휴대폰 세로: 카드 6장(3줄)이 다 보이고 다음 줄은 반만 보이게(2026-12-04 사용자 요청) */
-.cp{box-sizing:border-box;position:relative;display:block;width:100%;padding:0;text-align:left;background:#1b1235;border:0;border-radius:10px;overflow:hidden;color:var(--text);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
-.cp.on{box-shadow:inset 0 0 0 2px var(--cyan),0 0 16px rgba(63,240,255,.45)}
-.cpP{position:relative;display:block;height:96px;background:linear-gradient(180deg,#3a1d5c,#ff8a5c) center/cover no-repeat}
-.cp.on .cpP{box-shadow:inset 0 0 0 2px var(--cyan)}
-.cpDN{position:absolute;left:0;top:0;width:36px;height:36px;z-index:2;background:#0f1440;clip-path:polygon(0 0,100% 0,0 100%);pointer-events:none}.cpDN.d{background:#fff}.cpDN svg{position:absolute;left:3px;top:3px;width:14px;height:14px}
-.cpW{display:flex;align-items:center;gap:5px;height:24px;padding:0 8px 0 6px;background:#fff;color:#1a0f30;font:700 11px var(--f-num);white-space:nowrap;overflow:hidden;border-left:6px solid #5b63d6}.cpW.d{border-left-color:#ffc65c}.cpW i{font-style:normal;font-size:13px}.cpW b{font:13px 'Bungee',var(--f-display)}.cpW span{margin-left:auto}   /* 카드 날씨: 사진과 이름 사이 흰 띠, 왼쪽 막대 노랑 낮·남색 밤(2026-12-04 사용자 선택: 흰 띠 시안 4) */
-@media (min-width:700px) and (min-height:501px){#cityPanel .cpIn{max-width:min(1400px,100%)}#cpList{grid-template-columns:repeat(auto-fill,minmax(max(220px,22%),1fr));gap:clamp(12px,1.2vw,20px)}.cpP{height:auto;aspect-ratio:16/9}#cityPanel h2{font-size:clamp(16px,1.8vw,24px)}.cpHd{min-height:52px;margin-bottom:16px}#cityPanel #start{max-width:min(520px,100%);padding:14px;font-size:clamp(18px,1.6vw,24px)}.cpT b{font-size:clamp(15px,1.3vw,19px)}.cpT small{font-size:11px}.cpW{height:28px;font-size:12px}.cpW b{font-size:15px}.cpW i{font-size:15px}}   /* 넓은 화면(PC·태블릿): 반응형, 폭에 맞춰 칸 수가 늘어남(2026-12-04 사용자 요청) */
-@media (min-width:700px) and (min-height:501px){.cpDN{width:44px;height:44px}.cpDN svg{width:17px;height:17px;left:4px;top:4px}}@media (orientation:landscape) and (max-height:500px){.cpDN{width:30px;height:30px}.cpDN svg{width:12px;height:12px;left:2px;top:2px}}
-@media (orientation:landscape) and (max-height:500px){.cpW{height:20px;font-size:10px;border-left-width:4px}.cpW b{font-size:11px}.cpW i{font-size:11px}}
-.cpT{display:flex;align-items:center;gap:7px;padding:6px 8px 8px;min-width:0}.cpT>span{min-width:0}
-.cpT b{display:block;font:15px 'Bungee',var(--f-display);letter-spacing:.02em;color:#fff;line-height:1.05;overflow-wrap:normal}   /* 긴 이름(Seoul Gangnam 등)은 두 줄로(2026-12-08 시안 2안) */
-.cpT small{display:block;font:700 10px var(--f-num);letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
-.cpT small u{text-decoration:none;color:#9dffc8}
-.cpF{flex:none;width:22px;height:15px;border-radius:2px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.35)}.cpF svg{display:block;width:100%;height:100%}
-.cp em{position:absolute;top:6px;right:6px;font:700 8px var(--f-num);font-style:normal;letter-spacing:.1em;text-transform:uppercase;padding:1px 4px;border-radius:2px;background:var(--amber);color:#1a0716}
-.cp.soon .cpP{display:grid;place-items:center;background:repeating-linear-gradient(135deg,#1b1235 0 10px,#221842 10px 20px);font:30px 'Bungee',var(--f-display);color:rgba(255,255,255,.25)}
-.cp.soon{opacity:.6;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
-@media (orientation:landscape) and (max-height:500px){#cityPanel .cpIn{max-width:720px}#cpList{grid-template-columns:repeat(4,1fr);gap:8px}.cpP{height:64px}.cpHd{min-height:30px;margin-bottom:6px}}
+/* 도시 카드 = 탑승권(2026-12-09 사용자 선택: 시안 10-A). 왼쪽 사진, 가운데 도시, 오른쪽 꼬리표 = 날씨 칸(비·눈이 크게 보이게, 날씨마다 칸 색) */
+#cpList{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:14px}
+.cpIn::after{content:"";flex:none;height:calc(var(--sb) + 100px)}   /* 아래 고정 GO 칸에 마지막 카드가 가리지 않게(스크롤 칸의 아래 여백은 브라우저가 무시하기도 함, 2026-12-09 PC 아래 잘림) */
+.cp{box-sizing:border-box;position:relative;display:flex;width:100%;height:118px;padding:0;text-align:left;background:#efe8f7;border:0;border-radius:12px;overflow:hidden;color:#1a0b1e;font:inherit;cursor:pointer}
+.cp.on{background:#fff3fa;outline:3px solid var(--cyan);outline-offset:-3px;box-shadow:0 0 16px rgba(63,240,255,.6)}
+.cpP{flex:none;position:relative;display:block;width:104px;height:100%;background:linear-gradient(180deg,#3a1d5c,#ff8a5c) center/cover no-repeat}
+.cpT{flex:1;min-width:0;display:flex;flex-direction:column;padding:9px 10px 9px 12px;border-right:2px dashed #c7b6dd}
+.cpK{font:700 9px var(--f-num);letter-spacing:.15em;color:#8a7aa8}
+.cpT b{display:block;font:16px 'Bungee',var(--f-display);line-height:1.05;letter-spacing:.01em;color:#1a0b1e;margin:3px 0 2px}
+.cpT small{display:flex;align-items:center;gap:5px;font:600 11px var(--f-body);color:#6a5a8a;white-space:nowrap;overflow:hidden}
+.cpT small u{text-decoration:none;color:#0b8a4c;font-weight:700}
+.cpTm{margin-top:auto;font:700 12px var(--f-num);color:#4a3a68}
+.cpF{flex:none;width:18px;height:12px;border-radius:2px;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.15)}.cpF svg{display:block;width:100%;height:100%}
+.cpW{flex:none;width:86px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:var(--wb,#e8ebf2)}
+.cpW i{font-style:normal;font-size:38px;line-height:1;filter:drop-shadow(0 1px 1.5px rgba(30,20,60,.45))}   /* 흰 구름·눈 아이콘이 밝은 칸에서도 보이게 */
+.cpW b{font:700 20px var(--f-num);color:#1a0b1e;line-height:1.1}
+.cpW span{font:700 11px var(--f-num);letter-spacing:.08em;color:var(--wc,#6a7287)}
+.cpW.none span{writing-mode:vertical-rl;font-size:13px;letter-spacing:.12em}
+.cp.on .cpW.none span{color:var(--hot)}
+.cp em{position:absolute;top:6px;left:6px;z-index:2;font:700 9px var(--f-num);font-style:normal;letter-spacing:.08em;text-transform:uppercase;padding:2px 5px;border-radius:3px;background:var(--amber);color:#2a1a00}
+.cp.soon{opacity:.55;cursor:default}.cp.soon .cpP{display:grid;place-items:center;background:repeating-linear-gradient(135deg,#1b1235 0 10px,#221842 10px 20px);font:30px 'Bungee',var(--f-display);color:rgba(255,255,255,.3)}
+@media (min-width:700px) and (min-height:501px){#cityPanel .cpIn{max-width:min(1200px,100%)}#cpList{grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}.cp{height:132px}.cpP{width:132px}.cpW{width:96px}.cpT b{font-size:18px}#cityPanel h2{font-size:clamp(16px,1.8vw,24px)}.cpHd{min-height:52px;margin-bottom:16px}#cityPanel #start{max-width:min(520px,100%);padding:14px;font-size:clamp(18px,1.6vw,24px)}.cpIn::after{height:calc(var(--sb) + 120px)}}   /* 넓은 화면(PC·태블릿): 탑승권이 폭에 맞춰 2~3열 */
+@media (orientation:landscape) and (max-height:500px){#cityPanel .cpIn{max-width:900px}#cpList{grid-template-columns:1fr 1fr;gap:8px}.cp{height:92px}.cpP{width:84px}.cpW{width:68px}.cpW i{font-size:26px}.cpW b{font-size:15px}.cpW span{font-size:9px}.cpT{padding:6px 8px 6px 10px}.cpT b{font-size:14px}.cpHd{min-height:30px;margin-bottom:6px}.cpIn::after{height:calc(var(--sb) + 66px)}}
 /* GO: 아래 고정 칸 전체(2026-12-08 사용자 선택: 시안 A, docs/mockups/city_go_button.html. 예전 오른쪽 위는 엄지가 닿기 어려움) */
 .cpGo{position:fixed;left:0;right:0;bottom:0;z-index:3;padding:10px max(16px,var(--sr)) calc(var(--sb) + 14px) max(16px,var(--sl));background:#0c0618;border-top:1px solid rgba(255,255,255,.1)}
 #cityPanel #start{display:block;width:100%;max-width:460px;margin:0 auto;padding:15px;font:22px 'Bungee',var(--f-display);text-transform:uppercase;border-radius:8px;box-shadow:0 0 18px rgba(255,79,163,.5)}
@@ -264,10 +267,38 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 .arcTop{position:absolute;top:calc(var(--st) + 14px);left:max(16px,var(--sl));right:max(16px,var(--sr));display:flex;justify-content:space-between;font:700 13px var(--f-num);color:var(--amber)}
 #title #howBtn{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + 64px);margin:0}   /* How to play: 아래쪽 출처 글씨 바로 위 (2026-12-03 사용자 요청) */
 .arcFoot{position:absolute;left:0;right:0;bottom:calc(var(--sb) + 8px);margin:0;padding:0 16px;text-align:center;font-size:10px;color:rgba(255,255,255,.5)}
-#howPanel{position:fixed;inset:0;display:flex;overflow-y:auto;padding:calc(var(--st) + 16px) max(16px,var(--sr)) calc(var(--sb) + 16px) max(16px,var(--sl));background:rgba(14,8,34,.94)}
+#howPanel{position:fixed;inset:0;display:flex;overflow-y:auto;padding:calc(var(--st) + 16px) max(16px,var(--sr)) calc(var(--sb) + 16px) max(16px,var(--sl));background:rgba(14,8,34,.97)}
 #howPanel[hidden]{display:none}
 #howPanel .howCard{max-width:560px;width:100%;margin:auto;text-align:left}
 #howPanel .go{display:block;margin:16px auto 0}
+/* 게임하는법 창(2026-12-09 승인 시안 2) */
+.hp{color:#fff;font:14px/1.45 var(--f-body)}#howPanel .howCard.hp{margin:0 auto auto}
+.hpTop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}
+.hpH{font:26px/1.1 'Bungee',var(--f-display);margin:0;text-transform:uppercase;text-shadow:2px 2px 0 var(--hot)}
+.hpSub{font-size:13px;color:#cfc6e0}
+.hpLang{position:relative;flex:none}
+.hpLang button{display:flex;align-items:center;gap:7px;font:600 13px var(--f-body);color:#fff;background:#1f1640;border:1px solid rgba(255,255,255,.5);border-radius:6px;padding:6px 10px;cursor:pointer;white-space:nowrap}
+.hpLang svg{width:21px;height:14px;flex:none;border-radius:2px;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
+#hpLangBtn{padding-right:26px}#hpLangBtn:after{content:'▾';position:absolute;right:9px;color:#3ff0ff}
+#hpLangList{position:absolute;right:0;top:calc(100% + 4px);z-index:2;min-width:140px;background:#1f1640;border:1px solid rgba(255,255,255,.5);border-radius:6px;overflow:hidden;box-shadow:0 6px 20px #000}
+#hpLangList[hidden]{display:none}
+#hpLangList button{width:100%;border:0;border-radius:0;background:none;padding:9px 10px}
+#hpLangList button.on{background:#3ff0ff;color:#111}
+.hpTabs{display:flex;border-bottom:2px solid rgba(255,255,255,.2);margin-bottom:12px}
+.hpTabs button{flex:1;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:8px 2px 9px;font:700 13.5px var(--f-body);color:#a99cc4;cursor:pointer}
+.hpTabs button.on{color:#fff;border-bottom-color:var(--hot)}
+.hpGoal{background:rgba(255,79,163,.12);border-left:3px solid var(--hot);padding:8px 10px;margin-bottom:10px;color:#eee}
+.hpWarn{background:rgba(255,59,85,.12);border-color:#ff3b55;margin-top:10px}
+.hpDev{font:700 12px var(--f-body);color:#111;background:#ffd23f;display:inline-block;padding:2px 8px;border-radius:10px;margin:8px 0 6px}
+.hpDl{display:grid;grid-template-columns:minmax(96px,auto) 1fr;gap:6px 10px;margin:0 0 4px}
+.hpDl dt{font:700 12px var(--f-body);color:#111;background:#e8e2f5;border-radius:4px;padding:2px 6px;align-self:start;text-align:center}
+.hpDl dt.t{background:#3a2d5c;color:#fff}
+.hpDl dd{margin:0;color:#e6e0f2}
+.hpMs{border-radius:6px;padding:8px 10px;margin-bottom:8px;background:rgba(255,255,255,.05);border-left:4px solid}
+.hpMs b{display:block;font-weight:700;margin-bottom:2px}.hpMs span{color:#e0d9ee}
+.hpSec{font:700 14px var(--f-body);color:#ffd23f;margin:10px 0 6px}
+.hpP{margin:0;color:#e6e0f2}
+.hpStep{display:flex;gap:10px;margin-bottom:9px}.hpStep i{flex:none;width:24px;height:24px;border-radius:50%;background:var(--hot);font:700 13px/24px var(--f-body);text-align:center;font-style:normal}
 @media (max-height:430px){#title h1 br{display:none}#title .eyebrow{margin:10px 0 18px}.how{margin-top:10px}#howPanel .tag{display:block}#cityIntro .ciCard{display:none}#cityIntro{margin-top:8px}}
 @media (max-height:700px) and (min-height:431px){#cityIntro .ciIt{margin:3px 0}#cityIntro{margin-top:10px}}
 #busted h2,#paused h2{font:clamp(44px,10vw,80px)/1 var(--f-display);margin:0;color:var(--red);text-shadow:0 0 24px rgba(255,59,85,.6);text-align:center}
@@ -358,6 +389,7 @@ body.birdOn #hud,body.birdOn #touch{display:none!important}
 .pmGo,.pmBtn{width:240px;padding:13px 10px;border-radius:4px;font:18px 'Bungee',var(--f-display);text-transform:uppercase}
 .pmGo{background:var(--amber);color:#1a0716;border:0;box-shadow:3px 3px 0 var(--hot)}
 .pmBtn{background:none;border:2px solid #fff;color:#fff;font-size:15px}
+#pmHow{border-color:#3ff0ff;color:#3ff0ff;box-shadow:0 0 14px rgba(63,240,255,.5)}#pmHow small{display:block;font:600 12px var(--f-body);color:#cfefff;text-transform:none;margin-top:2px}
 .pmBtn.off{border-color:#ff5a7a;color:#ff5a7a}#pmOff{margin-top:12px}
 #howPanel{z-index:70}
 #offScreen{position:fixed;inset:0;z-index:95;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;cursor:pointer}
@@ -500,7 +532,7 @@ else{(function(){var R=window.__rec=[],A=EventTarget.prototype.addEventListener;
  var t0=performance.now(),frames=-1,done=false;
  function tick(now){if(done)return;var ready=window.__cityReady;if(ready)frames++;
   var el=(now-t0)/1000;
-  if((ready&&frames>=20&&el>=4)||el>24){done=true;S.classList.add('full');
+  if((ready&&frames>=20&&el>=2.7)||el>24){done=true;S.classList.add('full');
    setTimeout(function(){S.classList.add('out');setTimeout(function(){S.remove()},500)},250);return}
   requestAnimationFrame(tick)}
  requestAnimationFrame(tick)})();
@@ -552,7 +584,7 @@ else{(function(){var R=window.__rec=[],A=EventTarget.prototype.addEventListener;
   <div class="ldbox"><div class="ldname">City Arcade</div><div class="ldsub" id="ldCity">MANHATTAN</div>
     <div class="ldroad"><div class="ldbar"></div><div class="ldcar"></div></div><div class="ldtip" id="ldTip"></div></div>
 </div>
-<script>window.ldPhoto=function(id){var L=document.getElementById('loading'),P=document.getElementById('ldPh');if(!L||!P||!id)return;L.classList.remove('ph');var im=new Image();im.onload=function(){P.style.backgroundImage='url('+im.src+')';L.classList.add('ph')};im.src='img/cities/'+id+'_ld.jpg?v=1'};   // 로딩 배경 사진(없으면 예전 노을 그림 그대로)
+<script>window.ldPhoto=function(id){var L=document.getElementById('loading'),P=document.getElementById('ldPh');if(!L||!P||!id)return;L.classList.remove('ph');var w=innerWidth>innerHeight*1.1,im=new Image(),tall='img/cities/'+id+'_ld.jpg?v=2';im.onload=function(){P.style.backgroundImage='url('+im.src+')';L.classList.add('ph')};im.onerror=function(){if(w&&im.src.indexOf('_ldw')>0){w=false;im.src=tall}};im.src=w?'img/cities/'+id+'_ldw.jpg?v=1':tall};   // 로딩 배경 사진(없으면 예전 노을 그림 그대로). PC·가로 화면은 가로 사진 _ldw(2026-12-09, 세로 사진을 늘리면 너무 당겨 보임), 없으면 세로 사진
 if(document.documentElement.classList.contains('go1')){var m=/[?&]city=([a-z]+)/.exec(location.search);ldPhoto(m?m[1]:'manhattan');document.getElementById('ldCity').textContent=(m?m[1]:'manhattan').toUpperCase()}
 if(window.EMBED){try{parent.__shell.ready()}catch(e){}}</script>
 <div id="title" class="over">
@@ -567,7 +599,7 @@ if(window.EMBED){try{parent.__shell.ready()}catch(e){}}</script>
   </div>
   <p class="arcFoot"><span id="credit"></span> · <span id="ver"></span></p>
   <div id="cityPanel" hidden><div class="cpIn">
-    <div class="cpHd"><button class="cpBack" id="cpBack" type="button">‹ Back</button><h2>Select city</h2><button id="cpChar" type="button" aria-label="Change player"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4.5 4.5-6 8-6s6.5 1.5 8 6"/></svg></button></div>
+    <div class="cpHd"><button class="cpBack" id="cpBack" type="button">‹ Back</button><h2>Boarding</h2><button id="cpChar" type="button" aria-label="Change player"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4.5 4.5-6 8-6s6.5 1.5 8 6"/></svg></button></div>
     <div id="cpList" role="radiogroup" aria-label="Cities"></div>
     <div class="cpGo"><button class="go" id="start" type="button">Go ▶</button></div>
   </div></div>
@@ -590,30 +622,18 @@ if(window.EMBED){try{parent.__shell.ready()}catch(e){}}</script>
     <button class="go" id="idGo" type="submit">Let's drive</button>
     <p class="idPriv">Used only for play statistics. Not shared.</p>
   </form></div>
-  <div id="howPanel" hidden><div class="howCard">
-    <p class="tag">Kay is driving her old blue convertible around the world's cities, on her own. Every city pays for the next one: earn <span id="goalTxt">$20,000</span> here to move on. <span id="blurb">Real Midtown streets, live New York time and weather.</span> Drive to the dot on the minimap to start a mission. Deliveries, door drop-offs, street races and police escapes take turns. Lose the cops and your wanted stars drop one by one.</p>
-    <dl class="ctrl">
-      <dt class="kb">W / ↑</dt><dd class="kb">Accelerate</dd>
-      <dt class="kb">S / ↓</dt><dd class="kb">Brake · Reverse</dd>
-      <dt class="kb">A D / ← →</dt><dd class="kb">Steer</dd>
-      <dt class="kb">SPACE</dt><dd class="kb">Drift (slide sideways for a cash bonus)</dd>
-      <dt class="kb">SHIFT</dt><dd class="kb">Boost. The gauge refills slowly. Pick up the blue canisters on the road to store spares (up to 3)</dd>
-      <dt class="kb">F</dt><dd class="kb">Get out / get in. On foot, move with the arrow keys and hold SHIFT to run. Press it next to any car to take that car</dd>
-      <dt class="kb">R · P · M</dt><dd class="kb">Reset when stuck · Pause · Sound</dd>
-      <dt class="tc">Steering</dt><dd class="tc">Hold the left or right half of the wheel</dd>
-      <dt class="tc">Gear · Pedal</dt><dd class="tc">Tap the gear stick to switch between D and R. In R the pedal brakes, then reverses</dd>
-      
-      <dt class="tc">Booster</dt><dd class="tc">Tap once for 3 seconds of boost while on the pedal. Pick up blue canisters to store spares</dd>
-      <dt class="tc">Get out · Get in</dt><dd class="tc">Top right button. On foot, move with the left pad</dd>
-    </dl>
-    <p class="note">Turn your phone sideways for a wider view.</p>
+  <div id="howPanel" hidden><div class="howCard hp">
+    <div class="hpTop"><div><h2 class="hpH">How to play</h2><div class="hpSub" id="hpSub"></div></div><div class="hpLang"><button id="hpLangBtn" type="button" aria-label="Language"></button><div id="hpLangList" hidden></div></div></div>
+    <div class="hpTabs" id="hpTabs"></div>
+    <div class="hpBody" id="hpBody"></div>
+    <span id="goalTxt" hidden>$20,000</span><span id="blurb" hidden></span>
     <button class="go" id="howClose" type="button">Got it</button>
   </div></div>
 </div>
 <!-- 설정 메뉴(2026-12-03 사용자 승인, 시안 2 + Game off 확인): 온도 아래 톱니(#b-set)나 P키로 연다. 여는 동안 게임이 멈춘다 -->
 <div id="paused" class="over" hidden><div class="pm">
   <h2>Paused</h2>
-  <div class="pmB" id="pmMain"><button class="pmGo" id="resume" type="button">Resume</button><button class="pmBtn" id="pmBird" type="button">Bird view</button><button class="pmBtn" id="pmSound" type="button">Sound: On</button><button class="pmBtn" id="pmHow" type="button">How to play</button><button class="pmBtn off" id="pmOff" type="button">Game off</button></div>
+  <div class="pmB" id="pmMain"><button class="pmGo" id="resume" type="button">Resume</button><button class="pmBtn" id="pmBird" type="button">Bird view</button><button class="pmBtn" id="pmSound" type="button">Sound: On</button><button class="pmBtn" id="pmHow" type="button">How to play<small>게임하는법</small></button><button class="pmBtn off" id="pmOff" type="button">Game off</button></div>
   <div class="pmB" id="pmAsk" hidden><p>Turn off the game?</p><button class="pmBtn off" id="pmYes" type="button">Yes, turn off</button><button class="pmGo" id="pmNo" type="button">No, keep driving</button></div>
 </div></div>
 <div id="offScreen" hidden><b>GAME OFF</b><small>Tap to turn on</small></div>
@@ -626,7 +646,7 @@ if(window.EMBED){try{parent.__shell.ready()}catch(e){}}</script>
 <!--CITY-LOAD-->
 <script>
 /* 도시 목록은 여기 한 곳(window.CITY_LIST). 새 도시는 cities/<id>/에 city.js·map.js(·extras.js)를 두고 아래에 한 줄만 넣으면 된다.
-   id: 폴더 이름, name·country: 도시 고르기 화면 글자, flag: 국기(US·FR·KR·JP·GB·IT·AU·BR·AR·IS·NO·TH·NP, 엔진 FLAGS에 그림), 사진은 img/cities/<id>.jpg(가로 480×270), goal: 목표 금액, test:1 시험판 표시(카드에 BETA), extras:1 cities/<id>/extras.js도 읽기, terrain:1 cities/<id>/terrain.js(땅 높이, window.CITY_TERRAIN)도 읽기,
+   id: 폴더 이름, name·country: 도시 고르기 화면 글자, flag: 국기(US·FR·KR·JP·CH·GB·IT·AU·BR·AR·IS·NO·TH·NP, 엔진 FLAGS에 그림), 사진은 img/cities/<id>.jpg(가로 480×270), goal: 목표 금액, test:1 시험판 표시(카드에 BETA), extras:1 cities/<id>/extras.js도 읽기, terrain:1 cities/<id>/terrain.js(땅 높이, window.CITY_TERRAIN)도 읽기,
    lat·lon·tz: 도시 고르기 카드의 날씨·현지 시각(city.js와 같은 값)
    soon:1 만드는 중(목록에 안 보이고, 주소로 오면 맨해튼을 열고 안내). 여는 주소 url은 '/?city=<id>'로 저절로 붙는다(맨해튼 포함). 주소 '/'(도시 없음)는 목록 도시 중 무작위
    주소 끝 ?city=<도시>로 그 도시의 파일을 불러온다(없으면 무작위, 모르는 이름이면 맨해튼). document.write로 넣어야 아래 엔진 스크립트보다 먼저, 순서대로 읽힌다 */
@@ -642,7 +662,9 @@ if(window.EMBED){try{parent.__shell.ready()}catch(e){}}</script>
     {id:'kathmandu',lat:27.7100,lon:85.3115,tz:'Asia/Kathmandu',name:'Kathmandu',country:'Nepal',flag:'NP',goal:20000,test:1,extras:1,terrain:1},   // 카트만두 시험판(docs/cities/kathmandu.md). 2026-12-04 시작, 2026-12-05 사용자 선택으로 카드 사진을 넣은 뒤 도시 고르기에 BETA(히말라야 사진 후보 1번)
     {id:'jamsil',lat:37.5095,lon:127.1035,tz:'Asia/Seoul',name:'Seoul Jamsil',country:'Korea',flag:'KR',goal:20000,test:1,extras:1},   // 잠실 석촌호수 시험판(docs/cities/jamsil.md). 2026-12-05 시작, 같은 날 사용자 선택으로 도시 고르기에 BETA 공개
     {id:'fiji',lat:-18.1420,lon:177.5080,tz:'Pacific/Fiji',name:'Fiji',country:'Fiji',flag:'FJ',goal:20000,test:1,extras:1,terrain:1},   // 피지 시가토카·코럴 코스트 시험판(docs/cities/fiji.md). 2026-12-05 시작
+    {id:'geneva',lat:46.2066,lon:6.1497,tz:'Europe/Zurich',name:'Geneva',country:'Switzerland',flag:'CH',goal:20000,test:1,extras:1},   // 제네바 시험판(docs/cities/geneva.md). 2026-12-09 시작, 같은 날 사용자 선택으로 도시 고르기에 BETA 공개
     {id:'honolulu',lat:21.2715,lon:-157.8225,tz:'Pacific/Honolulu',name:'Honolulu',country:'USA',flag:'US',goal:20000,test:1,extras:1},   // 호놀룰루 시험판(docs/cities/honolulu.md). 2026-12-05 시작, 같은 날 사용자 선택으로 도시 고르기에 BETA 공개
+    {id:'lille',lat:50.6180,lon:3.1360,tz:'Europe/Paris',name:'Lille Campus',country:'France',flag:'FR',goal:20000,test:1,extras:1},   // 릴 대학가 시험판(docs/cities/lille.md). 2026-12-09 시작, 같은 날 사용자 선택으로 도시 고르기에 BETA 공개
     {id:'valley',lat:37.03,lon:-110.11,tz:'America/Denver',name:'Valley Road',country:'USA',flag:'US',goal:20000,test:1,extras:1,terrain:1}];   // 모뉴먼트 밸리 시험판(docs/cities/valley.md). 2026-12-04 사용자 선택으로 도시 고르기에 노출(BETA), 카드 사진 img/cities/valley.jpg
   ALL.forEach(c=>{c.url='/?city='+c.id});   // 맨해튼도 ?city=manhattan(주소 '/'는 무작위 도시라서)
   window.CITY_LIST=ALL.filter(c=>!c.soon&&!c.hide);   // hide:1 = 도시 고르기 목록에서만 빼고 ?city=로는 열림(시험판, 2026-12-04 모뉴먼트 밸리 요청)
@@ -652,7 +674,7 @@ if(window.EMBED){try{parent.__shell.ready()}catch(e){}}</script>
     else if(f&&!f.soon)C=f;
     else if(f)window.CITY_NOTE=f.name+' is coming soon. Opening Manhattan for now.'}catch(e){}
   const id=C.id;window.CITY_ID=id;window.CITY_DIR='cities/'+id+'/';
-  document.write('<script src="cities/'+id+'/city.js?v=66"><\/script><script src="cities/'+id+'/map.js?v=46"><\/script>'+(C.terrain?'<script src="cities/'+id+'/terrain.js?v=2"><\/script>':'')+(C.extras?'<script src="cities/'+id+'/extras.js?v=67"><\/script>':''));   // extras.js: 도시 전용 모양·소품(ENGINE_PLAN 6단계)
+  document.write('<script src="cities/'+id+'/city.js?v=74"><\/script><script src="cities/'+id+'/map.js?v=49"><\/script>'+(C.terrain?'<script src="cities/'+id+'/terrain.js?v=2"><\/script>':'')+(C.extras?'<script src="cities/'+id+'/extras.js?v=85"><\/script>':''));   // extras.js: 도시 전용 모양·소품(ENGINE_PLAN 6단계)
 })();
 </script>
 <!--/CITY-LOAD-->
@@ -896,7 +918,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const wrapA=a=>{if(!isFinite(a))return 0;if(a>Math.PI||a<-Math.PI)a-=Math.PI*2*Math.round(a/(Math.PI*2));return a};   // 값이 엉뚱해도 끝없이 돌지 않게
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 /* 도시 설정(cities/<도시>/city.js)으로 시작 화면 글자 채우기 */
-const VERSION='0.308';
+const VERSION='0.327';
 document.title='City Arcade: '+CITY.name;
 if(CITY.intro){const I=CITY.intro,b=$('#cityIntro'),e=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));   // 도시 소개 카드(city.js intro{name,line,items:[{svg,text}]})
   b.innerHTML=`<div class="ciName">${e(I.name||CITY.label)}</div><div class="ciCard">${I.line?`<p>${e(I.line)}</p>`:''}${(I.items||[]).map(it=>`<div class="ciIt">${it.svg||''}<span>${e(it.text)}</span></div>`).join('')}</div>`;b.hidden=false;$('#title').classList.add('hasIntro')}
@@ -904,7 +926,7 @@ $('#ver').textContent=CITY.label+' · PROTOTYPE '+VERSION;$('#eyebrow').textCont
 if(window.CITY_NOTE){const n=document.createElement('p');n.className='note';n.id='cityNote';n.textContent=window.CITY_NOTE;$('#start').before(n)}
 
 /* ---------- 도시 규격: 실제 맨해튼 미드타운 (cities/manhattan/map.js, NYC Open Data) ----------
-   8번가~5번가, 42번가~센트럴 파크 사우스. 애비뉴가 화면 세로(z)로 서도록 28.9도 돌렸다. 북쪽이 -z */
+   9번 애비뉴~이스트강, 38번가~62번가(2026-12-09부터. 만드는 법 tools/city/build_nyc_manhattan.py). 애비뉴가 화면 세로(z)로 서도록 28.9도 돌렸다. 북쪽이 -z */
 const MT=window.CITY_MAP;
 /* 도시마다 켜고 끄는 기능 (cities/<도시>/city.js의 features). 꺼진 기능은 자료를 비워 두면 관련 코드가 아무것도 하지 않는다.
    plaza: 보행 광장(타임스스퀘어: 분홍 바닥, 전광판, 붐빔)  park: 공원(경계, 돌담과 입구, 산책로, 나무)  landmarks: 명소 모양·간판·이름표  curb: 차도 끝 연석(15cm 턱 + 30cm 돌 테두리 + 둥근 모서리. 시험: ?nofeat=curb)
@@ -937,9 +959,9 @@ function skyHourOf(h){if(CX.skyHour)return CX.skyHour(h);if(!SUNSKY)return h;con
   return h<s.noon?lerpPts(e,[[-14,5],[-4,6],[0,6.4],[8,7.6],[25,12]]):lerpPts(e,[[-14,21],[-8,19.5],[0,18],[8,17.2],[15,16],[25,12]])}
 /* 경위도 → 게임 좌표(m, 북쪽 -z). LL(lon,lat)은 [x,z]를 돌려준다 (ENGINE_PLAN 4단계)
    기준은 city.js의 geo{lon,lat,rot,off}. 없으면 map.js의 origin(경위도)과 rot를 쓰고 옮김은 0 (파리)
-   맨해튼은 map.js origin이 [0,0]이라 city.js에 geo를 적는다(28.91도 돌리고 x-67, z+72 옮긴 지도) */
+   맨해튼은 map.js origin이 [0,0]이라 city.js에 geo를 적는다(28.91도 돌리고 x-67, z+72 옮긴 지도). geo.k=[경도 1도, 위도 1도의 m]가 있으면 그 값으로 잰다(맨해튼: 지도를 만든 식과 똑같이) */
 const GEO=CITY.geo||{lon:MT.origin[0],lat:MT.origin[1],rot:MT.rot||0,off:[0,0]};
-const LL=(()=>{const kx=111320*Math.cos(GEO.lat*Math.PI/180),ky=110574,t=-(GEO.rot||0)*Math.PI/180,c=Math.cos(t),sn=Math.sin(t),o=GEO.off||[0,0];
+const LL=(()=>{const kx=GEO.k?GEO.k[0]:111320*Math.cos(GEO.lat*Math.PI/180),ky=GEO.k?GEO.k[1]:110574,t=-(GEO.rot||0)*Math.PI/180,c=Math.cos(t),sn=Math.sin(t),o=GEO.off||[0,0];
   return (lon,lat)=>{const x=(lon-GEO.lon)*kx,z=-(lat-GEO.lat)*ky;return [x*c-z*sn+o[0],x*sn+z*c+o[1]]}})();
 const BOX={x0:MT.box[0]/10,z0:MT.box[1]/10,x1:MT.box[2]/10,z1:MT.box[3]/10};       // 경계 도로 중심선
 const CURB={x0:MT.curb[0]/10,z0:MT.curb[1]/10,x1:MT.curb[2]/10,z1:MT.curb[3]/10};   // 경계 도로 바깥쪽 연석
@@ -1729,10 +1751,11 @@ if(CX.afterLandmarks)CX.afterLandmarks(XAPI);   // 도시 전용(맨해튼: 링�
         if(inPark(cx+(k?0:-out*3),cz+(k?-out*3:0)))continue;                          // 센트럴 파크 안으로 이어지는 길은 돌담과 입구로
         if(k===0)barricade(c+out*1.05,cz,e.w+1,false,out);else barricade(cx,c+out*1.05,e.w+1,true,out)}}}
   // 다각형 경계(서울 D안, map.js poly): 차도가 끝나고 바깥 토막이 이어지는 자리마다, 토막 방향에 맞춰 세운다
-  if(MT.poly)for(const e of EDGES){if(e.drive)continue;
+  // map.js exits(길 번호 목록, 맨해튼 퀸즈보로 다리 진입로): 네모 경계 안에서 옆으로 갈라지는 막힌 토막. 갈라지는 큰길의 차도 끝 바로 밖에 세운다
+  if(MT.poly||MT.exits)for(const e of EDGES){if(e.drive||(!MT.poly&&!MT.exits.includes(e.id)))continue;
     for(const [ni,i0,i1] of [[e.a,0,1],[e.b,e.pts.length-1,e.pts.length-2]]){if(!NODES[ni].de.length)continue;
-      const p=e.pts[i0],q=e.pts[i1],L=Math.hypot(q[0]-p[0],q[1]-p[1])||1,ox=(q[0]-p[0])/L,oz=(q[1]-p[1])/L;
-      barricadeD(p[0]+ox*1.05,p[1]+oz*1.05,e.w+1,ox,oz)}}
+      const p=e.pts[i0],q=e.pts[i1],L=Math.hypot(q[0]-p[0],q[1]-p[1])||1,ox=(q[0]-p[0])/L,oz=(q[1]-p[1])/L,d=MT.poly?1.05:Math.max(...NODES[ni].de.map(g=>g.hw))+1.4;
+      barricadeD(p[0]+ox*d,p[1]+oz*d,e.w+1,ox,oz)}}
   if(BAR&&BAR.length){const GR=new Map();   // 칸 도시 바리케이드 합치기(2026-12-05): 카트만두는 부품 약 2,400개가 하나씩 그려져 프레임당 그리기 횟수가 1,500을 넘었다
     for(const o of BAR){o.updateMatrix();const k=o.material.uuid+':'+farTile(o.position.x,o.position.z,240);let b=GR.get(k);if(!b)GR.set(k,b={m:o.material,p:[],n:[],u:[]});
       const g=(o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone()).applyMatrix4(o.matrix);for(const [arr,at] of [[b.p,g.attributes.position],[b.n,g.attributes.normal],[b.u,g.attributes.uv]])for(let i=0;i<at.array.length;i++)arr.push(at.array[i])}
@@ -1762,7 +1785,8 @@ const PL=TC.K?[]:palms;   // 이 칸의 나무
   const nearPath=(x,z)=>{for(const p of PARKP)for(let i=1;i<p.pts.length;i++){const a=p.pts[i-1],b=p.pts[i],dx=b[0]-a[0],dz=b[1]-a[1],L2=dx*dx+dz*dz||1;let t=((x-a[0])*dx+(z-a[1])*dz)/L2;t=t<0?0:t>1?1:t;if(Math.hypot(a[0]+dx*t-x,a[1]+dz*t-z)<p.w/2+2.5)return true}return false};
   for(let k=0,KN=TC.K?0:4500;k<KN;k++){const x=rr(PARK.x0,PARK.x1),z=rr(PARK.z0,PARK.z1);if(!inPark(x,z)||inWater(x,z)||nearPath(x,z)||inBuilding(x,z,2))continue;PL.push({x,z,h:rr(3.6,6.5),y:0,big:1})}
   for(const e of TC.TREE){
-    for(const sd of [-1,1])for(let s=14;s<e.len-14;s+=rr(9,13)){if(R()<(STY.palms?.5:.68))continue;const p=edgeAt(e,s),o=sd*(e.hw+1.6),x=p.x-p.dz*o,z=p.z+p.dx*o;
+    for(const sd of [-1,1])for(let s=14;s<e.len-14;s+=rr(9,13)){if(R()<1-(STY.palms?.5:.32)*(STY.treeMul??1))continue;   // style.treeMul: 옆길 가로수 배율(맨해튼 .5, 2026-12-09 사용자 요청)
+      const p=edgeAt(e,s),o=sd*(e.hw+1.6),x=p.x-p.dz*o,z=p.z+p.dx*o;
       if(inBuilding(x,z,1.4)||x<VIEW.x0||x>VIEW.x1)continue;PL.push({x,z,h:STY.palms?rr(6,10):rr(2.8,4),y:0})}}
 }
 
@@ -2297,8 +2321,8 @@ const TYPES={
   sedan:Object.assign({},BASE_T,{belt:.99,hood:.2,ws0:.98,ws1:.32,roofH:1.48,roofEnd:-.9,rearEnd:-1.62,rearPow:1.05,tumble:.18,bp:-.22,cp:-1.2,doorEnd:-1.15,sport:false}),
   hatch:Object.assign({},BASE_T,{belt:1.0,hood:.17,ws0:1.1,ws1:.5,roofH:1.53,roofEnd:-1.5,rearEnd:-2.13,rearPow:1.25,tumble:.16,bp:-.1,cp:-1.05,dp:-1.72,doorEnd:-1.0,sport:false}),
   suv:Object.assign({},BASE_T,{belt:1.12,hood:.14,ws0:1.05,ws1:.5,roofH:1.76,roofEnd:-1.72,rearEnd:-2.14,rearPow:1.2,tumble:.13,bp:-.12,cp:-1.08,dp:-1.82,doorEnd:-1.05,wheel:1.18,lift:.1,wide:1.04,sport:false}),
-  pickup:Object.assign({},BASE_T,{belt:1.1,hood:.14,ws0:1.12,ws1:.58,roofH:1.72,roofEnd:-.25,rearEnd:-.52,rearPow:.75,tumble:.13,bp:-.2,cp:-.2,doorEnd:-.45,tub:[-2.08,-.6,.4],bed:true,wheel:1.18,lift:.1,wide:1.04,sport:false}),
-  suburban:Object.assign({},BASE_T,{belt:1.16,hood:.12,ws0:1.0,ws1:.42,roofH:1.88,roofEnd:-2.02,rearEnd:-2.16,rearPow:.9,tumble:.08,bp:-.1,cp:-1.1,dp:-1.9,doorEnd:-1.05,wheel:1.2,lift:.14,wide:1.08,len:1.22,sport:false}),   // 서버번 닮은 큰 검정 SUV(2026-12-04 사용자 승인 시안 A): 보통 차보다 길고(1.22배) 높다
+  pickup:Object.assign({},BASE_T,{belt:1.23,hood:.08,ws0:1.5,ws1:.95,roofH:1.88,roofEnd:-.98,rearEnd:-1.1,rearPow:.5,tumble:.08,bp:.18,cp:-.88,doorEnd:-.95,tub:[-2.14,-1.14,.42],bed:true,wheel:1.18,lift:.12,wide:1.06,len:1.2,noseW:.05,cap:[.08,.1,.08,.03,.1,.02],fr:.3,sport:false,co:{g:'o',hh:.15,hx:.52,lg:.17,tw:.1,tl:.45}}),   // 쉐보레 콜로라도(2015~2022) 닮은 4도어 픽업(2026-12-09 사용자 승인). fr: 창 테두리 굵기, co: coParts·coWheel
+  suburban:Object.assign({},BASE_T,{belt:1.2,hood:.05,ws0:1.45,ws1:.92,roofH:1.9,roofEnd:-1.98,rearEnd:-2.24,rearPow:1.3,tumble:.07,bp:.12,cp:-1.1,dp:-1.88,doorEnd:-1.05,wheel:1.2,lift:.14,wide:1.08,len:1.22,noseW:.05,cap:[.08,.1,.08,.03,.14,.03],sport:false,sb:{gh:.22,gx:.52,hh:.2,tw:.11,tl:.44}}),   // 서버번 닮은 큰 검정 SUV(FBI 차 닮음, 경광등 깜박임. sbParts·sbWheel)
   golf:Object.assign({},BASE_T,{belt:.915,ws0:1.12,ws1:.3,roofH:1.452,roofEnd:-1.74,rearEnd:-2.06,tumble:.14,bp:-.22,cp:-1.12,doorEnd:-1.15,wheel:.79,axz:-.074,pw:1,len:.95,golfLine:1,sport:false})   // 골프 7세대 닮은 흰 해치백(몸통은 golfSection)
 };
 let T=BASE_T;
@@ -3040,7 +3064,7 @@ function carGeo(kind,type){
   // 바닥 (바퀴 홈 안쪽이 비쳐 보이지 않게)
   B.geo(1,new THREE.BoxGeometry(1.5,.34,4.1),mat(0,.48+L,0),C.trim);
   // 창: 검은 테두리 위에 유리
-  const win=(z0,z1,u0,u1,sides)=>{if(z1-z0<.12)return;patch(B,1,z0-.03,z1+.03,u0-.12,u1+.1,.006,C.trim,sides);patch(B,1,z0,z1,u0,u1,.012,C.glass,sides)};
+  const win=(z0,z1,u0,u1,sides)=>{const f=T.fr||0;if(u1>=12){u0+=f;z0+=f*.3;z1-=f*.3}else{u0+=f*.5;u1-=f;z0+=f*.25;z1-=f*.25}if(z1-z0<.12)return;patch(B,1,z0-.03,z1+.03,u0-.12,u1+.1,.006,C.trim,sides);patch(B,1,z0,z1,u0,u1,.012,C.glass,sides)};
   const A=T.ws0-.19;
   if(!T.noRoof){
     win(T.ws1+.07,T.ws0-.05,9.75,12);                 // 앞유리
@@ -3056,7 +3080,7 @@ function carGeo(kind,type){
       const slant=(d,off,col,pu)=>{for(const sd of [1,-1]){const P=[];for(let q=0;q<=10;q++){const u=su[0]-pu+(su[1]-su[0]+2*pu)*q/10,zb=T.cp-.14*(1-q/10)-d,row=[];
         for(const z of [zb,(zb+T.cp)/2,T.cp+.02]){const a=SP(z,u,sd),n=SN(z,u,sd);row.push([a[0]+n[0]*off,a[1]+n[1]*off,a[2]+n[2]*off])}P.push(row)}B.grid(1,P,col)}};
       slant(.03,.006,C.trim,.11);slant(0,.012,C.glass,0)}
-    if(T.rr){patch(B,1,T.rearEnd+.03,T.ws0-.21,7.13,9.67,.005,C.black);win(T.dp,T.cp-.1,7.25,9.55);patch(B,1,T.rearEnd+.012,T.roofEnd-.02,9.67,12,.006,C.trim);patch(B,1,T.rearEnd+.03,T.roofEnd-.04,9.8,12,.012,C.glass)}else if(T.dp)win(T.dp,T.cp-.07,7.25,9.55);             // 짐칸 창
+    if(T.rr){patch(B,1,T.rearEnd+.03,T.ws0-.21,7.13,9.67,.005,C.black);win(T.dp,T.cp-.1,7.25,9.55);patch(B,1,T.rearEnd+.012,T.roofEnd-.02,9.67,12,.006,C.trim);patch(B,1,T.rearEnd+.03,T.roofEnd-.04,9.8,12,.012,C.glass)}else if(T.dp){win(T.dp,T.cp-.07,7.25,9.55);if(T.sb){patch(B,1,T.rearEnd+.012,T.roofEnd-.02,9.67,12,.006,C.trim);patch(B,1,T.rearEnd+.03,T.roofEnd-.04,9.8,12,.012,C.glass)}}             // 짐칸 창
   }else buildCabin(B);
   if(T.bed)patch(B,1,T.tub[0]+.04,T.tub[1]-.04,7.15,12,.006,C.cabin); // 짐칸 바닥
   // 문 틈, 문손잡이, 사이드 스커트
@@ -3069,7 +3093,7 @@ function carGeo(kind,type){
   if(T.sport){patch(B,1,-1.15,-.95,3.6,5.3,.01,C.black);   // 옆 흡기구
     patch(B,1,1.3,1.62,10.5,11.3,.008,C.black)}            // 보닛 통풍구
   // 앞뒤 그릴
-  if(T.golfLine)patch(B,1,2.15,CL,1.2,2.4,.008,C.black);else patch(B,1,2.17,CL,1.5,4.3,.008,C.black);
+  if(T.golfLine)patch(B,1,2.15,CL,1.2,2.4,.008,C.black);else patch(B,1,2.17,CL,1.5,T.sb||T.co?2.9:4.3,.008,C.black);
   if(!T.golfLine)patch(B,1,-CL,-2.17,1.4,3.4,.008,C.black);   // 골프는 뒷면에 그린 검은 판이 대신한다(모서리에서 위로 솟는 검은 조각을 없앰)
   // 등: 하우징 + 렌즈 + 주간등
   if(T.golfLine){
@@ -3090,7 +3114,7 @@ function carGeo(kind,type){
     yband(1,zr,z=>slo(z)-.012,()=>GT.top+.012,.005,C.trim);yband(2,zr,slo,()=>GT.top,.009,GT.dk);
     yband(2,zr.filter(z=>z<-GT.z0-.04),()=>GT.ly,()=>GT.ly+GT.lw,.012,C.tail);   // 가는 빛줄(뒷면에서 이어짐)
   }else{
-  if(T.rr)rrParts(B,T.rr,L);else{patch(B,1,1.93,2.21,4.6,6.75,.006,C.trim);
+  if(T.co)coParts(B,T.co,L);else if(T.rr)rrParts(B,T.rr,L);else if(T.sb)sbParts(B,T.sb,L);else{patch(B,1,1.93,2.21,4.6,6.75,.006,C.trim);
   patch(B,2,1.97,2.2,4.9,6.55,.012,C.head);
   patch(B,2,1.9,2.17,4.25,4.48,.012,C.drl);
   patch(B,2,1.6,1.9,4.3,4.5,.01,C.orange);
@@ -3108,9 +3132,9 @@ function carGeo(kind,type){
   B.geo(1,new THREE.BoxGeometry(T.golfLine?1.04:1.4,.16,.3),mat(0,.36+L,-2.08),C.black);   // 골프는 뒤 끝이 좁아 모서리로 삐져나오므로 좁게
   if(T.sport)for(const x of [-.2,0,.2])B.geo(1,new THREE.BoxGeometry(.03,.14,.3),mat(x,.34,-2.12),C.trim);
   if(T.golfLine)B.geo(1,new THREE.CylinderGeometry(.04,.04,.1,10).rotateX(Math.PI/2),mat(.5,.33+L,-2.14),C.trim);   // 골프: 범퍼 아래 숨은 작은 배기구
-  else for(const x of T.rr?[]:T.sport?[-.55,.55]:[.6])B.geo(1,new THREE.CylinderGeometry(.065,.065,.18,12).rotateX(Math.PI/2),mat(x,.4+L,-2.2),C.chrome);
+  else for(const x of T.rr||T.sb||T.co?[]:T.sport?[-.55,.55]:[.6])B.geo(1,new THREE.CylinderGeometry(.065,.065,.18,12).rotateX(Math.PI/2),mat(x,.4+L,-2.2),C.chrome);
   const fs=secAt(CL-.01),rs=secAt(-CL+.01);
-  if(!T.golfLine)B.geo(1,new THREE.BoxGeometry(.52,.12,.02),mat(0,(fs[0][1]+fs[6][1])/2-.02,CL+.01),C.plate);
+  if(!T.golfLine)B.geo(1,new THREE.BoxGeometry(.52,.12,.02),mat(0,T.sb||T.co?fs[0][1]+.17:(fs[0][1]+fs[6][1])/2-.02,CL+.01),C.plate);
   if(T.golfLine){const F=GF,gry=[.3,.3,.33],hin=[.17,.18,.22];   // 골프 얼굴: 둥근 앞면 위에 그린다. 가는 그릴과 어두운 앞등 한 줄, 넓은 범퍼, 아래 넓은 흡기구와 양 끝 안개등
     const ht=fs[6][1]+.002,hb=x=>ht-(x<GH.kx?GH.hin+(x-.3)/(GH.kx-.3)*(GH.h-GH.hin):GH.h);   // 앞등 아래 선: 그릴 옆에서 비스듬히 내려가 바깥은 키가 크다(모서리 등과 같은 키)
     for(const sd of [1,-1]){
@@ -3131,11 +3155,11 @@ function carGeo(kind,type){
       F.disc(1,sd*.54,.352,.034,.026,.009,[.6,.62,.67]);F.disc(2,sd*.54,.352,.022,.017,.012,[1,1,.92])}   // 안개등
     F.quad(1,-.68,.68,.437,.431,.004,[.78,.77,.74]);   // 범퍼 가로 주름(옅은 그늘 한 줄)
     patch(B,1,2.15,2.163,9.2,12,.004,C.trim)}   // 보닛 앞 끝 틈
-  if(!T.golfLine)B.geo(1,new THREE.BoxGeometry(.52,.12,.02),mat(0,rs[0][1]+.1,-CL-.01),C.plate);
+  if(!T.golfLine)B.geo(1,new THREE.BoxGeometry(.52,.12,.02),mat(0,T.sb?rs[6][1]-.3:rs[0][1]+.1,-CL-.01),C.plate);
   // 뒤쪽 가로 등줄 + 검은 패널
   if(!T.golfLine){
-  if(!T.rr)B.geo(1,new THREE.BoxGeometry(1.36,.16,.03),mat(0,rs[6][1]-.1,-CL-.005),C.trim);
-  if(!T.rr)B.geo(2,new THREE.BoxGeometry(1.3,.05,.04),mat(0,rs[6][1]-.1,-CL-.012),C.tail);
+  if(!T.rr&&!T.sb&&!T.co)B.geo(1,new THREE.BoxGeometry(1.36,.16,.03),mat(0,rs[6][1]-.1,-CL-.005),C.trim);
+  if(!T.rr&&!T.sb&&!T.co)B.geo(2,new THREE.BoxGeometry(1.3,.05,.04),mat(0,rs[6][1]-.1,-CL-.012),C.tail);
   }else{const R=GR,dk=GT.dk,sm=[.24,.24,.26];   // 골프 뒷등: 둥근 뒷면 위에 그린다. 바깥은 모서리 등과 같은 높이로 이어지고, 안쪽은 아래가 비스듬히 올라가 뭉툭하게 끝난다
     const tb=x=>x>GT.kx?GT.bot:GT.bot+(GT.kx-x)/(GT.kx-GT.x0)*GT.inUp,tt=GT.top;
     for(const sd of [1,-1]){
@@ -3155,8 +3179,8 @@ function carGeo(kind,type){
   if(T.golfLine){   // 골프 뒤 세부: 보조 제동등, 와이퍼
     B.geo(2,new THREE.BoxGeometry(.32,.02,.03),mat(0,1.376,T.roofEnd-.175,-.16,0,0),C.tail);
     patch(B,1,-2.04,-1.82,11.55,11.68,.02,C.black,[1])}
-  if(!T.golfLine&&!T.rr)B.geo(1,new THREE.BoxGeometry(.3,.06,.02),mat(0,rs[6][1]-.03,-CL-.01),C.chrome);
-  for(const s of [1,-1]){const mz=T.noRoof?.5:A-.06,p=SP(mz+.03,7,s);
+  if(!T.golfLine&&!T.rr&&!T.sb&&!T.co)B.geo(1,new THREE.BoxGeometry(.3,.06,.02),mat(0,rs[6][1]-.03,-CL-.01),C.chrome);
+  for(const s of T.co?[]:[1,-1]){const mz=T.noRoof?.5:A-.06,p=SP(mz+.03,7,s);
     if(T.golfLine){   // 골프 미러: 창 앞 모서리의 검은 삼각 받침 + 가는 팔 + 납작한 차체색 덮개, 뒤에 거울, 아래 방향지시등
       B.geo(1,new THREE.BoxGeometry(.03,.12,.2),mat(p[0]+s*.0,p[1]+.07,mz+.03,-.35,0,0),C.black);
       B.geo(1,new THREE.BoxGeometry(.1,.04,.07),mat(p[0]+s*.06,p[1]+.1,mz),C.black);
@@ -3166,7 +3190,7 @@ function carGeo(kind,type){
       continue}
     B.geo(0,new THREE.SphereGeometry(.13,10,6).scale(1,.55,1.1),mat(p[0]+s*.15,p[1]+.1,mz),C.white);
     B.geo(1,new THREE.BoxGeometry(.06,.04,.12),mat(p[0]+s*.05,p[1]+.05,mz+.04),C.black)}
-  if(T.dp&&T.lift&&!T.rr){ // SUV 지붕 레일
+  if(T.dp&&T.lift&&!T.rr&&!T.sb){ // SUV 지붕 레일
     for(const s of [1,-1])B.geo(1,new THREE.BoxGeometry(.04,.04,1.7),mat(s*.56,T.roofH+.05,-.6),C.black)}
   if(kind==='player'){ // 트렁크 끝 작은 덕테일
     B.geo(1,new THREE.BoxGeometry(1.3,.025,.08),mat(0,secAt(-2.12)[12][1]+.02,-2.13,-.3),C.black);
@@ -3211,6 +3235,136 @@ function rrParts(B,o,L){
   box(1,-tx,tx,tt+.012,tt-.07,zr,.02,dk);
   box(2,-.16,.16,tt-.02,tt-.038,zr-.006,.02,C.tailDim);                                       // 가운데 보조 제동등
 }
+// 서버번 닮은 큰 검정 SUV 전용 부품(FBI 차 닮음, 2026-12-09 시안 6): 그물 그릴 + 가운데 굵은 은색 줄, 크고 네모난 앞등, 모서리 세로 뒷등, 지붕 돔·안테나, 큰 네모 미러, 발판
+let SB_FL=null;   // 깜박이는 빨강·파랑 경광등 자리(앞유리 안 위쪽 + 그릴 속). makeCar가 따로 메시로 붙인다
+function sbParts(B,o,L){
+  const fs=secAt(CL-.01),rs=secAt(-CL+.01),wf=fs[4][0],yT=fs[6][1],yB=fs[0][1],wr=rs[4][0],yR=rs[6][1],yRB=rs[0][1];
+  const uy=(z,y)=>{let a=2,b=6.6;for(let k=0;k<14;k++){const m=(a+b)/2;if(SP(z,m,1)[1]<y)a=m;else b=m}return (a+b)/2};
+  const band=(mi,zs,lo,hi,off,col)=>{for(const s of [1,-1]){const P=[];for(const z of zs){const row=[];
+    for(let j=0;j<3;j++){const u=uy(z,lo+(hi-lo)*j/2),q=SP(z,u,s),n=SN(z,u,s);row.push([q[0]+n[0]*off,q[1]+n[1]*off,q[2]+n[2]*off])}P.push(row)}B.grid(mi,P,col)}};
+  const box=(mi,xa,xb,ya,yb,z,d,col)=>B.geo(mi,new THREE.BoxGeometry(Math.abs(xb-xa),Math.abs(yb-ya),d),mat((xa+xb)/2,(ya+yb)/2,z),col);
+  const dk=[.05,.055,.065],sil=[.78,.8,.83],msh=[.2,.21,.235],hf=[.45,.47,.5];
+  const gt=yT-.03,gb=gt-o.gh,gx=wf*o.gx,x1=wf*.985,zf=CL+.004,hx0=gx+.025,ht=gt+.005,hbm=gt-o.hh,my=(gt+gb)/2;
+  const zs=[];for(let k=0;k<=8;k++)zs.push(CL-.13+.128*Math.sin(k/16*Math.PI));
+  // 그릴: 그물 무늬 + 은색 테두리 + 가운데 굵은 은색 줄
+  box(1,-gx-.012,gx+.012,gt+.012,gb-.012,zf,.02,sil);box(1,-gx,gx,gt,gb,zf+.004,.02,dk);
+  for(let k=1;k<8;k++){const y=gb+(gt-gb)*k/8;box(1,-gx,gx,y+.004,y-.004,zf+.008,.02,msh)}
+  for(let k=1;k<14;k++){const x=-gx+2*gx*k/14;box(1,x-.004,x+.004,gt,gb,zf+.008,.02,msh)}
+  box(1,-gx-.012,gx+.012,my+.03,my-.03,zf+.014,.02,sil);
+  // 앞등: 크고 네모난 등(밝은 칸 2개) + 바깥 끝 주황 방향지시등(모서리를 돌아 이어짐), 범퍼 안개등
+  for(const s of [1,-1]){
+    box(1,s*hx0,s*x1,ht,hbm,zf+.002,.02,hf);
+    box(2,s*(hx0+.012),s*(x1-.05),ht-.012,hbm+.012,zf+.008,.02,[.7,.74,.8]);
+    const cw=(x1-.05-hx0-.03)/2;for(let k=0;k<2;k++)box(2,s*(hx0+.022+cw*k+.008),s*(hx0+.022+cw*(k+1)-.008),ht-.03,hbm+.07,zf+.012,.02,C.head);
+    box(2,s*(x1-.05),s*(x1-.006),ht-.012,hbm+.012,zf+.008,.02,C.orange);
+    box(2,s*wf*.68,s*wf*.82,yB+.14,yB+.08,zf-.008,.02,C.head)}
+  band(1,zs,hbm,ht,.006,hf);band(2,zs.filter(z=>z>CL-.12),hbm+.03,ht-.03,.012,C.orange);
+  box(1,-wf*.62,wf*.62,yB+.08,yB-.015,CL-.03,.1,dk);   // 범퍼 아래 넓은 흡기구
+  // 지붕 장비: 흰 위성 돔, 안테나 4개 / 크고 네모난 검은 미러
+  B.geo(1,new THREE.CylinderGeometry(.19,.19,.05,14),mat(0,T.roofH+.06,-.45),[.3,.31,.33]);
+  B.geo(1,new THREE.SphereGeometry(.17,14,8,0,Math.PI*2,0,Math.PI/2).scale(1,1.15,1),mat(0,T.roofH+.07,-.45),[.92,.92,.9]);
+  for(const a of [[.45,-1.35,.5],[-.45,-1.35,.5],[.3,-1.75,.3],[-.5,-.05,.24]])B.geo(1,new THREE.CylinderGeometry(.008,.014,a[2],5),mat(a[0],T.roofH+.03+a[2]/2,a[1]),dk);
+  for(const s of [1,-1]){const mz=T.ws0-.25,p=SP(mz+.03,7,s);B.geo(1,new THREE.BoxGeometry(.22,.04,.05),mat(p[0]+s*.1,p[1]+.17,mz),dk);B.geo(1,new THREE.BoxGeometry(.07,.27,.17),mat(p[0]+s*.24,p[1]+.17,mz),dk)}
+  // 경광등 자리: 앞유리 안 위쪽 두 개 + 그릴 속 두 개(빨강 왼쪽, 파랑 오른쪽)
+  {const u=.86,z=T.ws0-u*(T.ws0-T.ws1)+.035,y=T.belt+(T.roofH-T.belt)*(1-Math.pow(1-u,1.5))+.03,g1=new THREE.BoxGeometry(.4,.055,.03),g2=new THREE.BoxGeometry(.11,.045,.02),gy=gt-.0425;
+    SB_FL=[{g:g1,x:-.25,y,z,rx:-.75,b:0},{g:g1,x:.25,y,z,rx:-.75,b:1},{g:g2,x:-gx+.085,y:gy,z:zf+.016,rx:0,b:0},{g:g2,x:gx-.085,y:gy,z:zf+.016,rx:0,b:1}]}
+  // 뒷등: 뒷면 양 모서리의 세로로 긴 등(창 아래 선보다 조금 위에서 시작, 옆으로 돌아 이어짐). 속은 맑은 색
+  const zr=-CL-.004,tw=o.tw,tx=wr*.985-tw/2,tt=yR+.07,tb=tt-o.tl,py=yR-.3;
+  for(const s of [1,-1]){box(1,s*(tx-tw/2-.012),s*(tx+tw/2),tt+.012,tb-.012,zr+.015,.05,dk);
+    box(2,s*(tx-tw/2),s*(tx+tw/2),tt,tb,zr+.008,.05,C.tail);
+    box(2,s*(tx-tw/2+.022),s*(tx+tw/2-.022),tt-.03,tb+.03,zr+.004,.05,[.82,.74,.76]);box(2,s*(tx-tw/2),s*(tx+tw/2),tt-.2,tb+.2,zr+.002,.05,C.tail);
+    box(2,s*wr*.5,s*wr*.76,yRB+.06,yRB+.03,zr-.03,.02,C.tailDim)}                              // 범퍼 반사판
+  const zq=zs.map(z=>-z);band(1,zq,tb-.012,yR-.01,.006,dk);band(2,zq,tb,yR-.02,.012,C.tail);
+  box(1,-tx+tw/2+.03,tx-tw/2-.03,yR-.05,yR-.1,zr-.004,.02,C.chrome);                          // 뒷유리 아래 가로 줄
+  box(1,-.3,.3,py+.085,py-.085,zr+.004,.02,[.03,.03,.035]);                                   // 번호판 자리
+  box(1,-.2,.2,yRB+.2,yRB+.17,zr-.002,.02,[.03,.03,.035]);                                    // 뒷문 손잡이 홈
+  box(1,-wr*.93,wr*.93,yRB+.09,yRB-.03,-CL+.02,.1,dk);                                        // 검은 아래 범퍼
+  box(1,-wr*.8,wr*.8,yRB+.105,yRB+.085,zr-.03,.02,C.chrome);
+  // 지붕 끝 덮개 + 보조 제동등, 발판, 낮은 지붕 레일
+  B.geo(0,new THREE.BoxGeometry(1.44,.03,.22),mat(0,T.roofH+.005,T.roofEnd-.07,-.1,0,0),C.white);
+  B.geo(2,new THREE.BoxGeometry(.4,.02,.02),mat(0,T.roofH-.02,T.roofEnd-.185),C.tail);
+  const wm=secAt(0)[3][0];
+  for(const s of [1,-1]){B.geo(1,new THREE.BoxGeometry(.15,.03,1.5),mat(s*(wm+.02),.3+L+.1,.01),[.1,.105,.12]);
+    B.geo(1,new THREE.BoxGeometry(.03,.03,1.7),mat(s*.62,T.roofH+.04,-.9),dk)}
+}
+
+// 콜로라도 닮은 픽업 전용 부품(2026-12-09 사용자 승인: 이전 세대 2015~2022, 보닛 짧게·창 테두리 두껍게 중간 세기, 시안 docs/mockups/colorado_2.jpg 후보 2): o.g 'n' 신형(2023~), 'o' 이전(2015~2022). o.zr 오프로드형(검은 펜더·빨간 견인고리)
+function coParts(B,o,L){
+  const fs=secAt(CL-.01),rs=secAt(-CL+.01),wf=fs[4][0],yT=fs[6][1],yB=fs[0][1],wr=rs[4][0],yR=rs[6][1],yRB=rs[0][1];
+  const uy=(z,y)=>{let a=2,b=6.6;for(let k=0;k<14;k++){const m=(a+b)/2;if(SP(z,m,1)[1]<y)a=m;else b=m}return (a+b)/2};
+  const band=(mi,zs,lo,hi,off,col)=>{for(const s of [1,-1]){const P=[];for(const z of zs){const row=[];
+    for(let j=0;j<3;j++){const u=uy(z,lo+(hi-lo)*j/2),q=SP(z,u,s),n=SN(z,u,s);row.push([q[0]+n[0]*off,q[1]+n[1]*off,q[2]+n[2]*off])}P.push(row)}B.grid(mi,P,col)}};
+  const box=(mi,xa,xb,ya,yb,z,d,col)=>B.geo(mi,new THREE.BoxGeometry(Math.abs(xb-xa),Math.abs(yb-ya),d),mat((xa+xb)/2,(ya+yb)/2,z),col);
+  const dk=[.05,.055,.065],msh=[.16,.17,.19],chr=C.chrome,hf=[.4,.42,.46],zf=CL+.004;
+  const zs=[];for(let k=0;k<=8;k++)zs.push(CL-.13+.128*Math.sin(k/16*Math.PI));
+  if(o.g==='n'){
+    // 신형: 앞면 위 양 끝 가는 LED 앞등, 그 사이 넓은 검은 그릴(아래로 크게), 바깥 끝 세로 주간등, 범퍼 모서리 검은 안개등 자리, 아래 검은 판
+    const ht=yT-.025,hb=ht-o.hh,hx0=wf*o.hx,x1=wf*.985,gx=hx0-.01,gb=yB+o.gb;
+    box(1,-gx,gx,ht,gb,zf,.02,dk);
+    for(let k=1;k<o.bars;k++){const y=gb+(ht-gb)*k/o.bars;box(1,-gx+.03,gx-.03,y+.007,y-.007,zf+.006,.02,msh)}
+    for(let k=1;k<10;k++){const x=-gx+2*gx*k/10;box(1,x-.006,x+.006,ht-.02,gb+.02,zf+.006,.02,msh)}
+    if(o.zr)box(1,-gx,gx,ht,ht-.06,zf+.01,.02,dk);else box(1,-gx,gx,ht+.004,ht-.05,zf+.01,.02,[.1,.105,.12]);   // 그릴 위 굵은 띠(앞등을 잇는다)
+    for(const s of [1,-1]){
+      box(1,s*hx0,s*x1,ht+.008,hb-.01,zf+.002,.02,dk);
+      box(2,s*(hx0+.02),s*(x1-.02),ht-.012,hb+.01,zf+.008,.02,C.head);                       // 가는 LED 앞등
+      box(2,s*(x1-.06),s*(x1-.015),hb-.01,hb-o.dl,zf+.008,.02,C.drl);                        // 바깥 끝 세로 주간등
+      box(1,s*wf*.64,s*wf*.93,yB+.27,yB+.12,zf-.004,.02,dk);                                 // 범퍼 모서리 검은 자리
+      box(2,s*wf*.7,s*wf*.86,yB+.22,yB+.17,zf+.002,.02,C.head)}                              // 안개등
+    band(1,zs,hb-.01,ht+.008,.006,dk);band(2,zs.filter(z=>z>CL-.1),hb+.01,ht-.012,.012,C.orange);
+    box(1,-wf*.72,wf*.72,yB+.1,yB-.02,CL-.03,.1,o.zr?dk:[.3,.31,.33]);                       // 아래 판
+    if(o.zr)for(const s of [1,-1])box(1,s*wf*.42,s*wf*.52,yB+.09,yB+.02,zf+.02,.06,[.85,.1,.1]);   // 빨간 견인고리
+  }else{
+    // 이전: 크고 뒤로 넘어가는 앞등, 위아래 2단 그릴 + 가운데 굵은 크롬 띠, 차체색 범퍼, 동그란 안개등
+    const ht=yT-.02,hb=ht-o.hh,hx0=wf*o.hx,x1=wf*.985,gx=wf*.5,g1=ht-.1,g2=g1-.07,gb=g2-o.lg;
+    for(const s of [1,-1]){
+      box(1,s*hx0,s*x1,ht+.008,hb-.01,zf+.002,.02,hf);
+      box(2,s*(hx0+.02),s*(hx0+(x1-hx0)*.5),ht-.02,hb+.02,zf+.008,.02,C.head);
+      box(2,s*(hx0+(x1-hx0)*.52),s*(x1-.06),ht-.02,hb+.02,zf+.008,.02,[.8,.83,.88]);
+      box(2,s*(x1-.05),s*(x1-.01),ht-.02,hb+.02,zf+.008,.02,C.orange);
+      box(1,s*wf*.7,s*wf*.86,yB+.24,yB+.13,zf-.004,.02,dk);box(2,s*wf*.74,s*wf*.82,yB+.215,yB+.155,zf+.002,.02,C.head)}
+    const zo=[];for(let z=CL-.36;z<CL-.135;z+=.03)zo.push(z);band(1,zo.concat(zs),hb-.01,ht+.008,.006,hf);band(2,zo.concat(zs).filter(z=>z<CL-.03),hb+.03,ht-.02,.012,[.8,.83,.88]);
+    box(1,-gx-.015,gx+.015,ht+.004,g1-.01,zf,.02,chr);box(1,-gx,gx,ht-.012,g1+.004,zf+.004,.02,dk);       // 위 가는 그릴
+    box(1,-hx0-.01,hx0+.01,g1,g2,zf+.008,.02,chr);                                                     // 가운데 굵은 크롬 띠(앞등까지)
+    box(1,-gx-.015,gx+.015,g2,gb-.015,zf,.02,chr);box(1,-gx+.01,gx-.01,g2-.014,gb,zf+.004,.02,dk);       // 아래 큰 그릴
+    for(let k=1;k<4;k++){const y=gb+(g2-gb)*k/4;box(1,-gx+.02,gx-.02,y+.006,y-.006,zf+.008,.02,msh)}
+    box(1,-wf*.55,wf*.55,yB+.1,yB-.02,CL-.03,.1,dk);
+  }
+  // 뒤: 짐칸 양 끝 세로 뒷등(옆으로 조금 감싼다), 뒷문 손잡이·틈, 범퍼(신형 검정·이전 크롬), 가운데 발판
+  const zr=-CL-.004,tw=o.tw,tx=wr*.985-tw/2,tt=yR-.015,tb=tt-o.tl;
+  for(const s of [1,-1]){box(1,s*(tx-tw/2-.012),s*(tx+tw/2),tt+.012,tb-.012,zr+.015,.05,dk);
+    box(2,s*(tx-tw/2),s*(tx+tw/2),tt,tb,zr+.008,.05,C.tail);
+    if(o.g==='n'){box(2,s*(tx-tw/2+.015),s*(tx+tw/2-.01),tt-.04,tt-.12,zr+.004,.05,[.55,.05,.1]);box(2,s*(tx-tw/2+.015),s*(tx+tw/2-.01),tb+.12,tb+.03,zr+.004,.05,[.92,.92,.9])}
+    else{box(2,s*(tx-tw/2+.012),s*(tx+tw/2-.012),tt-o.tl*.42,tt-o.tl*.62,zr+.004,.05,[.92,.92,.9])}}
+  const zq=zs.map(z=>-z);band(1,zq,tb-.012,tt+.012,.006,dk);band(2,zq,tb,tt,.012,C.tail);
+  const gx2=tx-tw/2-.03;
+  box(1,-gx2,gx2,tt+.005,tt-.005,zr-.002,.02,[.03,.03,.035]);                                   // 뒷문 위 틈
+  box(1,-.13,.13,tt-.05,tt-.11,zr-.004,.02,o.g==='n'?dk:chr);                                     // 뒷문 손잡이
+  box(1,-gx2,gx2,tt-.2,tt-.21,zr-.002,.02,[.8,.8,.79]);                                           // 뒷문 가로 주름
+  box(1,-wr*.98,wr*.98,yRB+.1,yRB-.05,-CL+.02,.14,o.g==='n'?dk:chr);                              // 범퍼
+  box(1,-.32,.32,yRB+.105,yRB+.09,zr-.06,.06,o.g==='n'?[.2,.21,.23]:[.3,.31,.33]);               // 가운데 발판 홈
+  for(const s of [1,-1])box(1,s*wr*.62,s*wr*.9,yRB+.11,yRB+.1,zr-.06,.06,[.2,.21,.23]);           // 모서리 발판
+  // 캐빈 뒷유리 + 보조 제동등
+  const wc=secAt(T.rearEnd+.05)[10][0]*(1-(T.fr||0)*.5),fv=(T.fr||0)*.2;
+  box(1,-wc*.82,wc*.82,T.roofH-.06-fv,T.belt+.08+fv,T.rearEnd-.012,.02,C.trim);box(1,-wc*.78,wc*.78,T.roofH-.09-fv,T.belt+.11+fv,T.rearEnd-.02,.02,C.glass);
+  box(1,-.006,.006,T.roofH-.09-fv,T.belt+.11+fv,T.rearEnd-.026,.02,C.trim);
+  B.geo(2,new THREE.BoxGeometry(.3,.03,.02),mat(0,T.roofH-.035,T.rearEnd-.02),C.tail);
+  // 크고 네모난 미러(차체색 덮개)
+  for(const s of [1,-1]){const mz=T.ws0-.25,p=SP(mz+.03,7,s);B.geo(1,new THREE.BoxGeometry(.18,.04,.05),mat(p[0]+s*.09,p[1]+.13,mz),dk);B.geo(0,new THREE.BoxGeometry(.07,.2,.2),mat(p[0]+s*.2,p[1]+.15,mz),C.white);B.geo(1,new THREE.BoxGeometry(.012,.17,.17),mat(p[0]+s*.2,p[1]+.15,mz-.105),[.55,.62,.72])}
+  // 오프로드형: 바퀴 홈 둘레 검은 펜더 몰딩
+  if(o.zr)for(const c of [ZF,ZR])patch(B,1,c-.6,c+.6,.9,2.3,.012,dk);
+}
+function coWheel(W,dark){   // 6살 휠: 짙은 회색 판 + 은색 살, 타이어 두껍게
+  const sil=dark?[.32,.33,.36]:[.75,.77,.8];
+  W.geo(0,new THREE.CylinderGeometry(.25,.25,.02,20).rotateZ(Math.PI/2),mat(.1,0,0),[.12,.12,.14]);
+  W.geo(0,new THREE.TorusGeometry(.252,.02,4,20).rotateY(Math.PI/2),mat(.145,0,0),sil);
+  for(let k=0;k<6;k++){const a=k*Math.PI/3;W.geo(0,new THREE.BoxGeometry(.035,.19,.07),mat(.14,Math.cos(a)*.14,Math.sin(a)*.14,a,0,0),sil)}
+  W.geo(0,new THREE.CylinderGeometry(.07,.075,.06,12).rotateZ(Math.PI/2),mat(.15,0,0),sil);
+}
+function sbWheel(W){   // 수수한 은색 철제 휠: 원판 + 둥근 구멍 8개, 타이어 두껍게
+  W.geo(0,new THREE.CylinderGeometry(.25,.25,.03,20).rotateZ(Math.PI/2),mat(.12,0,0),[.7,.72,.75]);W.geo(0,new THREE.TorusGeometry(.252,.02,4,20).rotateY(Math.PI/2),mat(.14,0,0),[.8,.82,.85]);
+  for(let k=0;k<8;k++){const a=k*Math.PI/4;W.geo(0,new THREE.CylinderGeometry(.032,.032,.02,8).rotateZ(Math.PI/2),mat(.132,Math.cos(a)*.17,Math.sin(a)*.17),[.08,.08,.09])}
+  W.geo(0,new THREE.CylinderGeometry(.08,.09,.06,12).rotateZ(Math.PI/2),mat(.15,0,0),[.8,.82,.85]);
+}
 function rrWheel(W){   // 큰 휠(림이 타이어 가까이까지), 비스듬히 누운 가는 살 14개
   const sil=[.8,.82,.85];
   W.geo(0,new THREE.CylinderGeometry(.285,.285,.02,24).rotateZ(Math.PI/2),mat(.1,0,0),C.trim);
@@ -3221,7 +3375,7 @@ function rrWheel(W){   // 큰 휠(림이 타이어 가까이까지), 비스듬�
   W.geo(0,new THREE.BoxGeometry(.07,.2,.13),mat(.07,.15,.1,.6,0,0),[.22,.22,.24]);
 }
 // 바퀴 두 개가 붙은 축 (회전용)
-function makeAxle(golf,ww,rr){
+function makeAxle(golf,ww,rr,sb,co){
   const B=Builder(1),W=Builder(1);
   const prof=[[.25,-.15],[.35,-.155],[.395,-.125],[.41,-.05],[.41,.05],[.395,.125],[.35,.155],[.25,.15]].map(p=>new THREE.Vector2(p[0],p[1]));
   if(rr){prof[0].x=prof[7].x=.28;prof[1].x=prof[6].x=.36}
@@ -3233,7 +3387,7 @@ function makeAxle(golf,ww,rr){
     for(let k=0;k<12;k++){const a=k*Math.PI*2/12;W.geo(0,new THREE.BoxGeometry(.012,.1,.025),mat(.148,Math.cos(a)*.13,Math.sin(a)*.13,a,0,0),C.rim)}
     const wheel=W.build();B.geo(0,wheel,mat(.84,0,0),C.white);B.geo(0,wheel,mat(-.84,0,0,0,Math.PI,0),C.white);
     const g=B.build(),src=wheel.attributes.color.array,dst=g.attributes.color.array;dst.set(src,0);dst.set(src,src.length);return g}
-  if(rr){rrWheel(W);const wheel=W.build();B.geo(0,wheel,mat(.84,0,0),C.white);B.geo(0,wheel,mat(-.84,0,0,0,Math.PI,0),C.white);
+  if(rr||sb||co){if(co)coWheel(W,co===2);else if(sb)sbWheel(W);else rrWheel(W);const wheel=W.build();B.geo(0,wheel,mat(.84,0,0),C.white);B.geo(0,wheel,mat(-.84,0,0,0,Math.PI,0),C.white);
     const g=B.build(),src=wheel.attributes.color.array,dst=g.attributes.color.array;dst.set(src,0);dst.set(src,src.length);return g}
   W.geo(0,new THREE.CylinderGeometry(.255,.255,.02,20).rotateZ(Math.PI/2),mat(.1,0,0),C.trim);
   W.geo(0,new THREE.TorusGeometry(.262,.022,4,16).rotateY(Math.PI/2),mat(.145,0,0),C.rim);
@@ -3248,7 +3402,7 @@ function makeAxle(golf,ww,rr){
   // geo()는 색을 덮어쓰므로 원래 정점 색을 다시 복사
   const g=B.build(),src=wheel.attributes.color.array,dst=g.attributes.color.array;dst.set(src,0);dst.set(src,src.length);return g;
 }
-const axleRR=makeAxle(false,false,true);
+const axleCO=makeAxle(false,false,false,false,1),axleRR=makeAxle(false,false,true),axleSB=makeAxle(false,false,false,true);
 const axleGeo=makeAxle(),axleGolf=makeAxle(true),axleWW=makeAxle(false,true);
 const M={
   detail:new THREE.MeshPhongMaterial({vertexColors:true,specular:0x9aa0c0,shininess:80}),
@@ -3277,9 +3431,10 @@ function makeCar(color,kind,type){
   const sh=add(G.shadow,M.shadow,0,.04,0,g); sh.renderOrder=1;
   add(carGeo(kind,type),[paint(kind==='police'?0xeef0f5:color),M.detail,M.lights,M.glass,M.matte],0,0,0);
   const parts={inner};
-  const ax=TT.rr?axleRR:TT.golfLine?axleGolf:TT.whiteWall?axleWW:axleGeo;parts.wf=add(ax,M.detail,0,.41*TT.wheel,ZF+(TT.axz||0)+(TT.wb||0));parts.wr=add(ax,M.detail,0,.41*TT.wheel,ZR+(TT.axz||0)-(TT.wb||0));
+  const ax=TT.co?axleCO:TT.sb?axleSB:TT.rr?axleRR:TT.golfLine?axleGolf:TT.whiteWall?axleWW:axleGeo;parts.wf=add(ax,M.detail,0,.41*TT.wheel,ZF+(TT.axz||0)+(TT.wb||0));parts.wr=add(ax,M.detail,0,.41*TT.wheel,ZR+(TT.axz||0)-(TT.wb||0));
   for(const a of [parts.wf,parts.wr])a.scale.set(TT.golfLine?.89:1,TT.wheel,TT.wheel/(TT.len||1));
   if(TT.len)inner.scale.z=TT.len;
+  if(TT.sb&&SB_FL)parts.flash=SB_FL.map(f=>{const on=f.b?M.blue:M.red,m=add(f.g,on,f.x,f.y,f.z);m.rotation.x=f.rx;return {m,on,off:M.off,i:f.b}});   // 서버번 경광등(빨강·파랑 번갈아 깜박임)
   const beam=add(G.beam,M.beam,0,.06,2.2+8.5,g);beam.renderOrder=2;
   if(kind==='player'){
     const glow=add(G.glow,new THREE.MeshBasicMaterial({map:texGlow,color:0x3ff0ff,transparent:true,opacity:.8,blending:THREE.AdditiveBlending,depthWrite:false}),0,.05,0,g);glow.renderOrder=2;parts.underglow=glow;
@@ -3721,7 +3876,7 @@ function updateSpecials(dt){
     for(let i=1;i<n;i++){const r=spawnSpecial('racer');r.e=lead.e;r.dir=lead.dir;r.s=Math.max(0,lead.s-8*i);r.k=lead.k+i;trafficLogical(r);r.x=r.lx;r.z=r.lz;r.h=r.lh}
     toast('Street racers!','Somebody is tearing through '+CITY.area)}
   const fl=((elapsed*6)|0)%2;
-  for(const t of traffic){if(!t.special)continue;t.life+=dt;if(t.parts.flash)for(const f of t.parts.flash)f.m.material=(f.i%2)===fl?f.on:f.off}
+  for(const t of traffic){if(t.parts.flash)for(const f of t.parts.flash)f.m.material=(f.i%2)===fl?f.on:f.off;if(t.special)t.life+=dt}
   for(let k=traffic.length-1;k>=0;k--){const t=traffic[k];if(t.gone){scene.remove(t.mesh);traffic.splice(k,1)}}
 }
 function setupStalls(){
@@ -4261,7 +4416,7 @@ const KR=window.__KR={A:.2,bias:.16,add:8,tw:0,lean:.24,len:3.04,el:62,sw:.5,kb:
 const KW=window.__KW={A:.36,add:5,bob:.65,len:1.5,sp:2};   // 2026-12-06 사용자 선택 2번(자세 고침 + 시속 약 7km). 예전 값: A .42, add 0, bob 1, len 1.35, sp 1.6
 //   // 걷기 값: 허벅지 흔들기·다리 모으기 더하기(도)·골반 오르내림 배율(1 그대로)·한 주기 길이(m)·걷는 속도(m/s)
 // 서 있을 때 팔 값(r 옆으로 들기·f 앞뒤·e 팔꿈치·t 비틀기, cl 쇄골 내림, 도). 잭은 사진용 확정 자세(tools/characters/makehuman/jack/README.md: 쇄골 7도 내림, raise -21·fwd -3·twist 0·elbow 8). 케이 값(비틀기 25)을 그대로 쓰면 잭 셔츠 어깨가 뾰족하게 솟았음(2026-12-08 사용자 "어깨가 이상함")
-const KA=window.__KA={kay:{l:{r:-29,f:6,e:14,t:25},r:{r:-30,f:5,e:12,t:22},cl:0},jack:{l:{r:-21,f:-3,e:8,t:0},r:{r:-21,f:-3,e:8,t:0},cl:-7,fz:-18}};   // fz: 아래팔을 안쪽으로 접는 각도(2026-12-08 사용자 선택 2번 "팔꿈치 안 벌어지게 일자로", 시안 docs/mockups/jack_elbow_cands.jpg)
+const KA=window.__KA={kay:{l:{r:-29,f:6,e:14,t:25},r:{r:-30,f:5,e:12,t:22},cl:0},jack:{l:{r:-21,f:-3,e:8,t:0},r:{r:-21,f:-3,e:8,t:0},cl:-7,fz:-18,rt:0,fzr:1}};   // rt: 달릴 때 팔 비틀기 기준(케이 25). 잭은 0이라 케이 기준을 쓰면 -25도로 비틀려 팔이 옆으로 뻗쳤음(2026-12-09 사용자 "뛸 때 팔이 이상함"). fzr 1: 달릴수록 아래팔 안쪽 접기를 없앰   // fz: 아래팔을 안쪽으로 접는 각도(2026-12-08 사용자 선택 2번 "팔꿈치 안 벌어지게 일자로", 시안 docs/mockups/jack_elbow_cands.jpg)
 function kayWalk(K,dt,sp){
   if(window.__kf){const f=window.__kf;sp=f.sp;dt=0;K.mv=clamp(sp/1.2,0,1);K.run=clamp((sp-KW.sp-.6)/3,0,1);K.ph=f.ph}   // 시험용: 자세를 멈춰 찍기(tools/tests/kay_run_sheet.js)
   const B=K.B,q=_kq;K.mv+=(clamp(sp/1.2,0,1)-K.mv)*Math.min(1,dt*9);K.run+=(clamp((sp-KW.sp-.6)/3,0,1)-K.run)*Math.min(1,dt*7);
@@ -4277,9 +4432,9 @@ function kayWalk(K,dt,sp){
     B['thigh_'+s].quaternion.setFromAxisAngle(_kX,a).multiply(q.setFromAxisAngle(_kZ,-sg*(6-4*mv+KW.add*wk+KR.add*rm)*DEG)).multiply(q.setFromAxisAngle(_kY,sg*4*DEG));
     B['calf_'+s].quaternion.setFromAxisAngle(_kX,k);
     B['foot_'+s].quaternion.setFromAxisAngle(_kX,ft).multiply(q.setFromAxisAngle(_kZ,sg*6*DEG*(1-mv))).multiply(q.setFromAxisAngle(_kY,sg*6*DEG));if(K.heel)B['foot_'+s].quaternion.multiply(q.setFromAxisAngle(_kX,K.heel.foot*DEG));if(K.heel&&K.heel.toe)B['ball_'+s].quaternion.setFromAxisAngle(_kX,-K.heel.toe*DEG);/* toe: 발끝 뼈를 되꺾어 발 앞쪽이 바닥에 평평(펌프스 모양 2026-12-09) */   // 하이힐 옷: 발끝 세우기
-    const R=K.arm[s],KA=window.__KA[kayModel.ch==='jack'?'jack':'kay'],S=KA[s],sw=sn*(.34+KR.sw*run)*mv,el=S.e+(10+KR.el*run)*mv+Math.max(0,-sn)*14*mv,tw=S.t+(KR.tw-25)*rm;
+    const R=K.arm[s],KA=window.__KA[kayModel.ch==='jack'?'jack':'kay'],S=KA[s],sw=sn*(.34+KR.sw*run)*mv,el=S.e+(10+KR.el*run)*mv+Math.max(0,-sn)*14*mv,tw=S.t+(KR.tw-(KA.rt??25))*rm;
     B['upperarm_'+s].quaternion.setFromAxisAngle(_kX,sw+.1*run*mv).multiply(q.setFromAxisAngle(_kY,-sg*S.f*DEG)).multiply(q.setFromAxisAngle(_kZ,sg*S.r*DEG)).multiply(q.setFromAxisAngle(R.U,sg*tw*DEG));
-    B['lowerarm_'+s].quaternion.setFromAxisAngle(_kZ,sg*(KA.fz||0)*DEG).multiply(q.setFromAxisAngle(R.E,(el-39)*DEG));B['clavicle_'+s].quaternion.setFromAxisAngle(_kZ,sg*KA.cl*DEG)}
+    B['lowerarm_'+s].quaternion.setFromAxisAngle(_kZ,sg*(KA.fz||0)*(1-rm*(KA.fzr||0))*DEG).multiply(q.setFromAxisAngle(R.E,(el-39)*DEG));B['clavicle_'+s].quaternion.setFromAxisAngle(_kZ,sg*KA.cl*DEG)}
   const fc=Math.round(rm*20)/20;if(fc!==K.fc&&KR.fist){K.fc=fc;   // 달릴 때 손을 가볍게 쥔다(걷기·서기는 힘 뺀 손 그대로, 속도에 따라 섞음)
     for(const s of ['l','r']){const sg=s==='l'?1:-1;['index','middle','ring','pinky'].forEach((f,i)=>{[['01',.9,.85],['02',1.1,1.15],['03',.8,.8]].forEach(([j,k,kf])=>B[f+'_'+j+'_'+s].quaternion.setFromAxisAngle(K.fk[s],sg*((12+4*i)*k*(1-fc)+(KR.fist+3*i)*kf*fc)*DEG))});}}
   const tw=Math.sin(p)*mv;
@@ -4340,7 +4495,7 @@ function stepWalker(dt){
   const cars=[player].concat(traffic,police,parked);
   for(const c of cars){const dx=w.x-c.x,dz=w.z-c.z,d=Math.hypot(dx,dz);if(d<1.5&&d>.001&&Math.abs(w.y)<1.5){   // 낮은 산책로(굴다리 밑)를 걸을 때는 위 차도의 차에 밀리지 않는다(2026-12-07 잠실)
    w.x=c.x+dx/d*1.5;w.z=c.z+dz/d*1.5}}
-  w.x=clamp(w.x,WALK.x0,WALK.x1);w.z=clamp(w.z,WALK.z0,WALK.z1);
+  w.x=clamp(w.x,WALK.x0,(CX.walkX1&&CX.walkX1(w.z))||WALK.x1);w.z=clamp(w.z,WALK.z0,WALK.z1);   // 도시 훅 CX.walkX1(z): 그 z에서 걸을 수 있는 동쪽 끝(맨해튼 강변 데크, 2026-12-09)
   {const wb=CX.walkBlock&&CX.walkBlock(w.x,w.z,w.y);if(wb===true||(wb!==false&&inWater(w.x,w.z))){w.x=w.px??w.x;w.z=w.pz??w.z}}   // 연못에는 못 들어간다. 도시 훅 CX.walkBlock(x,z,y): true 막음, false 물 위라도 걸음(다리), undefined 기본(2026-12-05 잠실 섬 다리)
   for(const s of PARKWALL){const dx=s[2]-s[0],dz=s[3]-s[1],L2=dx*dx+dz*dz||1;let t=((w.x-s[0])*dx+(w.z-s[1])*dz)/L2;if(t<0||t>1)continue;const cx=s[0]+dx*t,cz=s[1]+dz*t,d=Math.hypot(w.x-cx,w.z-cz);
     if(d<.7){const pdx=(w.px??w.x)-cx,pdz=(w.pz??w.z)-cz,pd=Math.hypot(pdx,pdz)||1;w.x=cx+pdx/pd*.71;w.z=cz+pdz/pd*.71}}   // 돌담은 입구로만
@@ -4507,7 +4662,7 @@ function birdCam(dt){const k=keys,B=BIRD,fx=Math.sin(B.yaw),fz=Math.cos(B.yaw);
   scene.fog.far=Math.min(1300,Math.max(ENV.last?ENV.last.far:330,330+(B.y-gy)*4));   // 높이 날수록 멀리 보인다
   B.t-=dt;if(B.t<=0){B.t=.2;$('#birdAlt').textContent='ALT '+Math.round(B.y-gy)+' m'}}
 $('#pmSound').addEventListener('click',()=>{toggleSound();$('#pmSound').textContent='Sound: '+(muted?'Off':'On')});
-$('#pmHow').addEventListener('click',()=>{const h=$('#howPanel');if(h.parentNode!==document.body)document.body.append(h);h.hidden=false});
+$('#pmHow').addEventListener('click',()=>{const h=$('#howPanel');if(h.parentNode!==document.body)document.body.append(h);HOWTO.open()});
 $('#pmOff').addEventListener('click',()=>{$('#pmMain').hidden=true;$('#pmAsk').hidden=false});
 $('#pmNo').addEventListener('click',togglePause);
 $('#pmYes').addEventListener('click',gameOff);
@@ -5075,7 +5230,7 @@ function frame(now){
   applyEnv(dt);
   if(running&&!paused){const steps=dt>.025?2:1;try{for(let s=0;s<steps;s++)update(dt/steps)}catch(err){console.error(err)}}   // 한 곳에서 오류가 나도 화면은 계속 그린다
   else if(!running){ // 타이틀 화면: 천천히 도는 카메라
-    elapsed+=dt;const a=elapsed*.06;camera.position.set(TITLE_C[0]+Math.sin(a)*150,70,TITLE_C[1]+Math.cos(a)*150);camera.lookAt(TITLE_C[0],10,TITLE_C[1]);window.__sky.position.copy(camera.position);
+    elapsed+=dt;const a=elapsed*.06;const TR=CITY.titleR||150;camera.position.set(TITLE_C[0]+Math.sin(a)*TR,CITY.titleH||70,TITLE_C[1]+Math.cos(a)*TR);camera.lookAt(TITLE_C[0],10,TITLE_C[1]);   // titleR·titleH: 도시별 시작 화면 카메라 거리·높이(잠실 2026-12-09)window.__sky.position.copy(camera.position);
     for(const t of traffic){updateTraffic(t,dt);syncMesh(t,false)}
   }
   if(running){try{updateHUD(dt);drawMini()}catch(err){console.error(err)}}
@@ -5157,7 +5312,66 @@ function loadChime(){if(!AC||muted)return;try{const t0=AC.currentTime+.05,out=AC
   setTimeout(()=>{try{out.disconnect();fb.disconnect()}catch(e){}},4500)}catch(e){}}
 function showLoading(then){loadChime();const L=$('#loading');if(window.ldPhoto)ldPhoto(CITY.id);$('#ldCity').textContent=String(CITY.name||'').toUpperCase();$('#ldTip').textContent='Tip: '+pick(TIPS,Math.random);L.hidden=false;L.classList.remove('go');void L.offsetWidth;L.classList.add('go');
   setTimeout(()=>{then&&then();L.classList.add('out');setTimeout(()=>{L.hidden=true;L.classList.remove('out','go')},450)},1600)}
-$('#howBtn').addEventListener('click',()=>{$('#howPanel').hidden=false});
+// 게임하는법 창(2026-12-09 사용자 승인, 시안 docs/mockups/how_to_play/sian2 + 언어 상자에 국기): 언어 4개(오른쪽 위 상자), 탭 3개(기본 사용법·미션·내리기·다른 차)
+const HOWTO=(()=>{
+  const FL={ko:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#fff"/><circle cx="15" cy="10" r="5" fill="#cd2e3a"/><path d="M10 10a2.5 2.5 0 0 0 5 0a2.5 2.5 0 0 1 5 0a5 5 0 0 1-10 0z" fill="#0047a0"/><g stroke="#000" stroke-width="1"><path d="M4 4.6l3-2.2M4.8 5.8l3-2.2M5.6 7l3-2.2M21.4 15.2l3-2.2M22.2 16.4l3-2.2M23 17.6l3-2.2M4 15.4l3 2.2M21.4 4.8l3 2.2M23 2.4l3 2.2"/></g></svg>',
+    en:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#fff"/>'+[0,2,4,6,8,10,12].map(i=>`<rect y="${i*1.54}" width="30" height="1.54" fill="#b22234"/>`).join('')+'<rect width="13" height="10.8" fill="#3c3b6e"/></svg>',
+    ja:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#fff"/><circle cx="15" cy="10" r="6" fill="#bc002d"/></svg>',
+    es:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#aa151b"/><rect y="5" width="30" height="10" fill="#f1bf00"/></svg>'};
+  const L={
+  ko:{n:'한국어',sub:'게임하는법',tabs:['기본 사용법','미션','내리기·다른 차'],ok:'확인',
+    goal:g=>`미니맵의 점으로 가면 임무가 시작돼요. 여기서 ${g}을 모으면 다음 도시로 가요.`,ph:'📱 휴대폰',pc:'⌨️ PC 키보드',
+    touch:[['핸들','왼쪽·오른쪽 절반을 누르고 있으면 그쪽으로 돌아요'],['페달','누르면 앞으로 가요'],['기어 D·R','누를 때마다 D↔R. R에서 페달은 브레이크, 멈추면 후진'],['BOOSTER','페달을 누른 채 한 번 누르면 3초 부스트'],['톱니','일시정지·버드뷰·소리'],['📷 · 🧭 · 1P','사진 · 내비 · 1인칭 시점']],
+    keys:[['W A S D · ←↑→↓','가속 · 브레이크/후진 · 방향'],['Space','사이드 브레이크(드리프트)'],['Shift','부스트'],['R','차가 끼었을 때 위치 초기화'],['B','버드뷰 (WASD 이동, E·Space 위, Q 아래, B·Esc 돌아가기)'],['N · V · C','내비 · 시점 · 사진'],['P·Esc · M','일시정지 · 소리']],
+    mIntro:'미니맵에 뜬 색 점으로 가면 임무가 시작돼요. 여러 임무가 번갈아 나와요.',
+    ms:[['📦','화물 배달','짐을 싣고 목적지까지. 짐을 실으면 경찰 별이 하나 붙어요'],['🚪','문 앞 배달','가까이 세운 뒤 차에서 내려 걸어서 문 앞까지 전달'],['🧑','손님 태우기','손님을 목적지까지. 부딪치거나 급정거·과속하면 팁이 줄어요'],['🏁','체크포인트 레이스','시간 안에 체크포인트를 차례로 통과'],['🚨','경찰 따돌리기','경찰과 60m 넘게 떨어져 있으면 별이 하나씩 사라져요. 잡히면 벌금']],
+    tipH:'팁',tip:'파란 부스터 통을 주우면 여분이 최대 3개 쌓여요. 옆으로 미끄러지는 드리프트는 보너스 돈!',
+    f:['차에서 내리기','📱 오른쪽 위 동그란 버튼 / ⌨️ F·E·Enter','걸을 땐 📱 왼쪽 패드 / ⌨️ 방향키·WASD로 움직여요. Shift를 누르고 있으면 달려요','다시 타기','내 차 옆에서 같은 버튼을 누르면 다시 타요','다른 차 타기','길에 있는 아무 차 옆에서 버튼을 누르면 그 차를 타고 달릴 수 있어요','⚠️ 남의 차를 타면 도난 신고가 들어가 경찰 별이 하나 늘어요']},
+  en:{n:'English',sub:'How to play',tabs:['Basics','Missions','Get out · Other cars'],ok:'Got it',
+    goal:g=>`Drive to the dot on the minimap to start a mission. Earn ${g} here to move on to the next city.`,ph:'📱 Phone',pc:'⌨️ PC keyboard',
+    touch:[['Wheel','Hold the left or right half to turn that way'],['Pedal','Hold to drive forward'],['Gear D·R','Tap to switch D↔R. In R the pedal brakes, then reverses'],['BOOSTER','Tap once while on the pedal for 3 seconds of boost'],['Gear icon','Pause · Bird view · Sound'],['📷 · 🧭 · 1P','Photo · Navigation · Driver view']],
+    keys:[['W A S D · ←↑→↓','Accelerate · Brake/Reverse · Steer'],['Space','Handbrake (drift)'],['Shift','Boost'],['R','Reset the car when stuck'],['B','Bird view (WASD move, E·Space up, Q down, B·Esc back)'],['N · V · C','Navigation · View · Photo'],['P·Esc · M','Pause · Sound']],
+    mIntro:'Drive to a colored dot on the minimap to start a mission. Missions take turns.',
+    ms:[['📦','Delivery','Take the cargo to the destination. Picking up cargo adds a wanted star'],['🚪','Door drop-off','Park close, get out and walk it to the door'],['🧑','Passenger ride','Drive your passenger there. Crashes, hard stops and speeding cut the tip'],['🏁','Checkpoint race','Pass the checkpoints in order before time runs out'],['🚨','Police escape','Stay more than 60 m from the police and your stars drop one by one. Get caught and you pay a fine']],
+    tipH:'Tips',tip:'Pick up blue booster canisters to store up to 3 spares. Sliding sideways in a drift earns bonus cash!',
+    f:['Get out','📱 Round button, top right / ⌨️ F·E·Enter','On foot, move with 📱 the left pad / ⌨️ arrow keys or WASD. Hold Shift to run','Get back in','Press the same button next to your car','Take another car','Press the button next to any car on the road to drive it away','⚠️ Taking someone else\'s car reports it stolen and adds a wanted star']},
+  ja:{n:'日本語',sub:'遊び方',tabs:['基本操作','ミッション','降りる・他の車'],ok:'OK',
+    goal:g=>`ミニマップの点へ行くとミッション開始。ここで${g}を稼ぐと次の都市へ進めます。`,ph:'📱 スマホ',pc:'⌨️ PCキーボード',
+    touch:[['ハンドル','左半分・右半分を押し続けるとその方向へ曲がります'],['ペダル','押すと前進'],['ギア D·R','押すたびに D↔R。R ではペダルがブレーキ、止まるとバック'],['BOOSTER','ペダルを押しながら1回押すと3秒ブースト'],['歯車','一時停止・バードビュー・サウンド'],['📷 · 🧭 · 1P','写真 · ナビ · 1人称視点']],
+    keys:[['W A S D · ←↑→↓','加速 · ブレーキ/バック · ハンドル'],['Space','サイドブレーキ（ドリフト）'],['Shift','ブースト'],['R','車が動けない時に位置リセット'],['B','バードビュー（WASD 移動、E·Space 上昇、Q 下降、B·Esc 戻る）'],['N · V · C','ナビ · 視点 · 写真'],['P·Esc · M','一時停止 · サウンド']],
+    mIntro:'ミニマップの色の点へ行くとミッション開始。いろいろなミッションが順番に出ます。',
+    ms:[['📦','荷物の配達','荷物を目的地まで。荷物を積むと手配の星がひとつ付きます'],['🚪','玄関まで配達','近くに停めて車を降り、歩いて玄関まで届けます'],['🧑','お客さんを乗せる','お客さんを目的地まで。ぶつかる・急ブレーキ・スピード違反でチップが減ります'],['🏁','チェックポイントレース','時間内にチェックポイントを順番に通過'],['🚨','警察から逃げる','警察から60m以上離れていると星がひとつずつ消えます。捕まると罰金']],
+    tipH:'ヒント',tip:'青いブースター缶を拾うと予備が最大3個たまります。横滑りのドリフトでボーナス！',
+    f:['車を降りる','📱 右上の丸いボタン / ⌨️ F·E·Enter','歩く時は 📱 左のパッド / ⌨️ 矢印キー·WASD で移動。Shift を押し続けると走ります','また乗る','自分の車の横で同じボタンを押すと乗れます','他の車に乗る','道にあるどの車でも、横でボタンを押せば乗って走れます','⚠️ 他人の車に乗ると盗難届が出て、手配の星がひとつ増えます']},
+  es:{n:'Español',sub:'Cómo jugar',tabs:['Básico','Misiones','Bajar · Otros coches'],ok:'Entendido',
+    goal:g=>`Ve al punto del minimapa para empezar una misión. Gana ${g} aquí para pasar a la siguiente ciudad.`,ph:'📱 Móvil',pc:'⌨️ Teclado de PC',
+    touch:[['Volante','Mantén pulsada la mitad izquierda o derecha para girar'],['Pedal','Mantén pulsado para avanzar'],['Marcha D·R','Toca para cambiar D↔R. En R el pedal frena y luego va marcha atrás'],['BOOSTER','Tócalo una vez con el pedal pulsado: 3 segundos de turbo'],['Engranaje','Pausa · Vista aérea · Sonido'],['📷 · 🧭 · 1P','Foto · Navegación · Vista del conductor']],
+    keys:[['W A S D · ←↑→↓','Acelerar · Frenar/Atrás · Girar'],['Space','Freno de mano (derrape)'],['Shift','Turbo'],['R','Recolocar el coche si se atasca'],['B','Vista aérea (WASD mover, E·Space subir, Q bajar, B·Esc volver)'],['N · V · C','Navegación · Vista · Foto'],['P·Esc · M','Pausa · Sonido']],
+    mIntro:'Ve a un punto de color del minimapa para empezar una misión. Las misiones se van turnando.',
+    ms:[['📦','Reparto','Lleva la carga al destino. Al cargarla ganas una estrella de búsqueda'],['🚪','Entrega a domicilio','Aparca cerca, bájate y llévalo a pie hasta la puerta'],['🧑','Llevar pasajero','Lleva al pasajero a su destino. Choques, frenazos y exceso de velocidad bajan la propina'],['🏁','Carrera de puntos de control','Pasa los puntos de control en orden antes de que acabe el tiempo'],['🚨','Huir de la policía','Aléjate más de 60 m de la policía y las estrellas bajan una a una. Si te pillan, pagas una multa']],
+    tipH:'Consejos',tip:'Recoge las latas azules de turbo para guardar hasta 3 de reserva. ¡Derrapar de lado da dinero extra!',
+    f:['Bajar del coche','📱 Botón redondo arriba a la derecha / ⌨️ F·E·Enter','A pie, muévete con 📱 el pad izquierdo / ⌨️ flechas o WASD. Mantén Shift para correr','Volver a subir','Pulsa el mismo botón junto a tu coche','Coger otro coche','Pulsa el botón junto a cualquier coche de la calle y llévatelo','⚠️ Coger el coche de otro lo denuncia como robado y suma una estrella de búsqueda']}};
+  const COL=['#ffb02e','#7dff8a','#5ad8ff','#ff4fa3','#ff3b55'],esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  let lang='en',tab=0;
+  try{const s=localStorage.getItem('cx-howlang');if(L[s])lang=s;else{const n=(navigator.language||'').slice(0,2);if(L[n])lang=n}}catch(e){}
+  const dl=(rows,cl)=>'<dl class="hpDl">'+rows.map(r=>`<dt class="${cl}">${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')+'</dl>';
+  function render(){const T=L[lang],P=$('#howPanel');let g='$20,000';try{g=fmt(CITY.goal)}catch(e){}
+    $('#hpSub').textContent=T.sub==='How to play'?'':T.sub;$('#howClose').textContent=T.ok;
+    $('#hpLangBtn').innerHTML=FL[lang]+'<span>'+T.n+'</span>';
+    $('#hpLangList').innerHTML=Object.keys(L).map(k=>`<button type="button" data-l="${k}" class="${k===lang?'on':''}">${FL[k]}<span>${L[k].n}</span></button>`).join('');
+    $('#hpTabs').innerHTML=T.tabs.map((t,i)=>`<button type="button" data-t="${i}" class="${i===tab?'on':''}">${esc(t)}</button>`).join('');
+    let h='';
+    if(tab===0){const a=`<div class="hpDev">${T.ph}</div>`+dl(T.touch,'t'),b=`<div class="hpDev">${T.pc}</div>`+dl(T.keys,'k');h=`<div class="hpGoal">${esc(T.goal(g))}</div>`+(isTouch?a+b:b+a)}
+    else if(tab===1)h=`<div class="hpGoal">${esc(T.mIntro)}</div>`+T.ms.map((m,i)=>`<div class="hpMs" style="border-color:${COL[i]}"><b>${m[0]} ${esc(m[1])}</b><span>${esc(m[2])}</span></div>`).join('')+`<div class="hpSec">${esc(T.tipH)}</div><p class="hpP">${esc(T.tip)}</p>`;
+    else{const f=T.f,st=(n,s)=>`<div class="hpStep"><i>${n}</i><span>${esc(s)}</span></div>`;h=`<div class="hpSec">${esc(f[0])}</div>`+st(1,f[1])+st(2,f[2])+`<div class="hpSec">${esc(f[3])}</div>`+st(3,f[4])+`<div class="hpSec">${esc(f[5])}</div>`+st(4,f[6])+`<div class="hpGoal hpWarn">${esc(f[7])}</div>`}
+    $('#hpBody').innerHTML=h;P.scrollTop=0}
+  $('#hpLangBtn').addEventListener('click',e=>{e.stopPropagation();$('#hpLangList').hidden=!$('#hpLangList').hidden});
+  $('#hpLangList').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;lang=b.dataset.l;try{localStorage.setItem('cx-howlang',lang)}catch(_){}$('#hpLangList').hidden=true;render()});
+  $('#hpTabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=+b.dataset.t;render()});
+  $('#howPanel').addEventListener('click',e=>{if(!e.target.closest('.hpLang'))$('#hpLangList').hidden=true});
+  return{open(){tab=0;$('#hpLangList').hidden=true;render();$('#howPanel').hidden=false}};
+})();
+$('#howBtn').addEventListener('click',()=>HOWTO.open());
 $('#howClose').addEventListener('click',()=>{$('#howPanel').hidden=true});
 // 플레이어 통계(docs/STATS.md): 처음 한 번 닉네임(필수)·국가·연령대(선택)를 받고, 방문마다·판마다 접속 환경과 플레이 기록을 STATS_URL(구글 시트)로 보낸다
 const STATS=(()=>{const URL_=window.STATS_URL||'',PK='ca-player';
@@ -5260,6 +5474,7 @@ const STATS=(()=>{const URL_=window.STATS_URL||'',PK='ca-player';
  const FLAGS={US:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#fff"/>'+[0,2,4,6,8,10,12].map(i=>`<rect y="${i*1.54}" width="30" height="1.54" fill="#c8102e"/>`).join('')+'<rect width="13" height="10.8" fill="#1f3a7a"/></svg>',
   FR:'<svg viewBox="0 0 3 2"><rect width="1" height="2" fill="#0a3d91"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#e1251b"/></svg>',
   KR:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#fff"/><path d="M10 10a5 5 0 0 1 10 0z" fill="#cd2e3a"/><path d="M10 10a5 5 0 0 0 10 0z" fill="#0047a0"/><g stroke="#000" stroke-width="1.2"><path d="M4 4l3 2M23 4l3-2M4 16l3-2M23 16l3 2"/></g></svg>',
+  CH:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#da291c"/><rect x="13" y="4" width="4" height="12" fill="#fff"/><rect x="9" y="8" width="12" height="4" fill="#fff"/></svg>',
   JP:'<svg viewBox="0 0 3 2"><rect width="3" height="2" fill="#fff"/><circle cx="1.5" cy="1" r=".6" fill="#bc002d"/></svg>',
   GB:'<svg viewBox="0 0 60 30"><rect width="60" height="30" fill="#012169"/><path d="M0 0l60 30M60 0L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30M60 0L0 30" stroke="#c8102e" stroke-width="2"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#c8102e" stroke-width="6"/></svg>',
   IT:'<svg viewBox="0 0 3 2"><rect width="1" height="2" fill="#009246"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ce2b37"/></svg>',
@@ -5271,12 +5486,12 @@ const STATS=(()=>{const URL_=window.STATS_URL||'',PK='ca-player';
   FJ:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#68bfe5"/><rect width="15" height="10" fill="#012169"/><path d="M0 0l15 10M15 0L0 10" stroke="#fff" stroke-width="2"/><path d="M0 0l15 10M15 0L0 10" stroke="#c8102e" stroke-width=".8"/><path d="M7.5 0v10M0 5h15" stroke="#fff" stroke-width="3"/><path d="M7.5 0v10M0 5h15" stroke="#c8102e" stroke-width="1.6"/><path d="M19 6h6v6.5q0 3.5-3 4.5q-3-1-3-4.5z" fill="#fff" stroke="#c8102e" stroke-width=".5"/><path d="M19 8.4h6M22 6v11" stroke="#c8102e" stroke-width=".9"/></svg>',   // 피지(2026-12-05, 단순화: 하늘색 바탕·유니언 잭·방패)
   BR:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#009c3b"/><path d="M15 2l12 8-12 8-12-8z" fill="#ffdf00"/><circle cx="15" cy="10" r="4" fill="#002776"/></svg>'};
  const draw=()=>{const box=$('#cpList');box.textContent='';
-   L.forEach(c=>{const b=document.createElement('button');b.type='button';b.className='cp'+(c.id===sel?' on':'');b.setAttribute('role','radio');b.setAttribute('aria-checked',c.id===sel);
+   L.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.className='cp'+(c.id===sel?' on':'');b.setAttribute('role','radio');b.setAttribute('aria-checked',c.id===sel);
      const m=cashOf(c),g=c.goal||GOAL;
-     b.innerHTML=`<span class="cpP" style="background-image:url(img/cities/${c.id}.jpg?v=4),linear-gradient(180deg,#3a1d5c,#ff8a5c)"></span>${cpWx(c)}<span class="cpT">${FLAGS[c.flag]?`<span class="cpF">${FLAGS[c.flag]}</span>`:''}<span><b>${c.name}</b><small>${c.country} · <u>${fmt(m)}</u></small></span></span>`+(c.test?'<em>Beta</em>':'');
+     b.innerHTML=`<span class="cpP" style="background-image:url(img/cities/${c.id}.jpg?v=5),linear-gradient(180deg,#3a1d5c,#ff8a5c)"></span><span class="cpT"><span class="cpK">DESTINATION</span><b>${c.name}</b><small>${FLAGS[c.flag]?`<span class="cpF">${FLAGS[c.flag]}</span>`:''}${c.country} · <u>${fmt(m)}</u></small><span class="cpTm">${cpTime(c)}</span></span>${cpWx(c,i)}`+(c.test?'<em>Beta</em>':'');
      b.setAttribute('aria-label',c.name+', '+c.country+', '+fmt(m)+' of '+fmt(g));
      b.addEventListener('click',()=>{sel=c.id;draw()});box.appendChild(b)});
-   const n=document.createElement('div');n.className='cp soon';n.innerHTML='<span class="cpP">?</span><span class="cpT"><span><b>???</b><small>Coming soon</small></span></span>';box.appendChild(n)};
+   const n=document.createElement('div');n.className='cp soon';n.innerHTML='<span class="cpP">?</span><span class="cpT"><span class="cpK">DESTINATION</span><b>???</b><small>Coming soon</small></span><span class="cpW none"><span>SOON</span></span>';box.appendChild(n)};
  const last=(()=>{try{return localStorage.getItem('ca-last-city')}catch(e){return null}})();   // 마지막에 출발한 도시(ca-last-city). 목록에 있으면 그 칸을 골라 둔다
  // 카드 날씨(2026-12-04 사용자 요청): Open-Meteo 한 번에 모든 도시, 브라우저에 3시간 저장(ca-cpwx). 현지 시각은 기기 시계로, 낮/밤은 오늘 해 뜨고 지는 시각과 비교
  const WX={d:null,busy:false},WL=L.filter(c=>c.lat!=null&&c.tz);
@@ -5287,13 +5502,16 @@ const STATS=(()=>{const URL_=window.STATS_URL||'',PK='ca-player';
      WL.forEach((c,i)=>{const q=a[i];if(q&&q.current)d[c.id]={w:q.current.weather_code,t:Math.round(q.current.temperature_2m),up:q.daily&&q.daily.sunrise[0],dn:q.daily&&q.daily.sunset[0]}});
      WX.d=d;try{localStorage.setItem('ca-cpwx',JSON.stringify({t:Date.now(),d}))}catch(e){}if(!$('#cityPanel').hidden)draw()}).catch(()=>{}).finally(()=>{WX.busy=false})};
  const localISO=tz=>{try{const p={};new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).forEach(x=>p[x.type]=x.value);return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`}catch(e){return null}};
- const CP_SUN='<svg viewBox="0 0 20 20"><g stroke="#ff9d00" stroke-width="2" stroke-linecap="round"><path d="M10 1.5v2.5M10 16v2.5M1.5 10h2.5M16 10h2.5M4 4l1.7 1.7M14.3 14.3L16 16M4 16l1.7-1.7M14.3 5.7L16 4"/></g><circle cx="10" cy="10" r="4.2" fill="#ffb800"/></svg>',CP_MOON='<svg viewBox="0 0 20 20"><path d="M13 3.2a7 7 0 1 0 3.8 11.6A6 6 0 0 1 13 3.2z" fill="#ffe6a0"/></svg>';   // 카드 왼쪽 위 낮밤 삼각(2026-12-04 사용자 승인 3번 수정 A 36px)
- function cpWx(c){const w=WX.d&&WX.d[c.id];if(!w||!c.tz)return '';let tm='';try{tm=new Date().toLocaleTimeString('en-US',{timeZone:c.tz,hour:'numeric',minute:'2-digit'})}catch(e){}
+ function cpTime(c){if(!c.tz)return '';try{return '🕐 '+new Date().toLocaleTimeString('en-US',{timeZone:c.tz,hour:'numeric',minute:'2-digit'})}catch(e){return ''}}
+ // 날씨 칸(2026-12-09 시안 10-A): 큰 아이콘·기온·날씨 이름, 칸 색은 날씨마다. 날씨를 못 받으면 도시 약자와 순번(탑승권 꼬리표)
+ const CPW={sunny:['SUNNY','#c77700','#fff1d6'],clear:['CLEAR','#6a5acd','#ece9ff'],cloudy:['CLOUDY','#5a6378','#d6dbe6'],fog:['FOG','#5a6378','#dcdce6'],rain:['RAIN','#1f6fd0','#dcecff'],snow:['SNOW','#168fb0','#dff8ff'],storm:['STORM','#6b35c9','#ece0ff']};
+ function cpWx(c,i){const w=WX.d&&WX.d[c.id];if(!w||!c.tz)return `<span class="cpW none"><span>${String(c.name).normalize('NFD').replace(/[^A-Za-z]/g,'').slice(0,3).toUpperCase()} ${String(i+1).padStart(2,'0')}</span></span>`;
    const now=localISO(c.tz),hm=now&&now.slice(11),u=w.up&&w.up.slice(11),n=w.dn&&w.dn.slice(11),day=hm?(u&&n&&u!==n?(hm>=u&&hm<n):(hm>='06:00'&&hm<'18:00')):true,k=w.w;   // 시각만 비교(날짜가 바뀌어도 맞게), 해 뜨고 지는 시각이 없으면 6~18시
-   const ic=k===0?(day?'☀️':'🌙'):k<=2?(day?'⛅':'☁️'):k===3?'☁️':k<=48?'🌫️':k>=95?'⛈️':(k>=71&&k<=77)||k===85||k===86?'❄️':'🌧️';
-   return `<span class="cpDN${day?' d':''}">${day?CP_SUN:CP_MOON}</span><span class="cpW${day?' d':''}" title="${day?'Day':'Night'}"><i>${ic}</i><b>${w.t}°</b><span>${tm}</span></span>`}
+   const snow=(k>=71&&k<=77)||k===85||k===86,ty=k===0?(day?'sunny':'clear'):k<=3?'cloudy':k<=48?'fog':k>=95?'storm':snow?'snow':'rain';
+   const ic=k===0?(day?'☀️':'🌙'):k<=2?(day?'⛅':'☁️'):k===3?'☁️':k<=48?'🌫️':k>=95?'⛈️':snow?'🌨️':'🌧️',q=CPW[ty];
+   return `<span class="cpW" style="--wb:${q[2]};--wc:${q[1]}" title="${day?'Day':'Night'}"><i>${ic}</i><b>${w.t}°</b><span>${q[0]}</span></span>`}
  setInterval(()=>{if(!$('#cityPanel').hidden&&WX.d)draw()},30000);   // 열려 있으면 30초마다 시각 새로
- const open=()=>{try{window.__logoSfx&&window.__logoSfx()}catch(e){}goFullscreen();if(!STATS.has()){STATS.ask(open);return}sel=L.some(c=>c.id===last)?last:CITY.id;loadWx();draw();$('#cityPanel').hidden=false};   // 플레이어 정보가 없으면 먼저 받는다. 도시 고르기부터 전체 화면(2026-12-04 사용자 요청)
+ const open=()=>{try{window.__logoSfx&&window.__logoSfx()}catch(e){}goFullscreen();if(!STATS.has()){STATS.ask(open);return}sel=L.some(c=>c.id===last)?last:CITY.id;loadWx();draw();$('#cityPanel').hidden=false;const on=$('#cpList .cp.on');if(on)try{on.scrollIntoView({block:'center'})}catch(e){}};   // 1열 탑승권이라 고른 도시가 아래에 있으면 그 자리로   // 플레이어 정보가 없으면 먼저 받는다. 도시 고르기부터 전체 화면(2026-12-04 사용자 요청)
  $('#tapStart').addEventListener('click',open);
  $('#cpBack').addEventListener('click',()=>{$('#cityPanel').hidden=true});
  $('#cpChar').addEventListener('click',()=>{$('#cityPanel').hidden=true;STATS.change(open)});   // 캐릭터·플레이어 정보 바꾸기(2026-12-07 사용자 선택)

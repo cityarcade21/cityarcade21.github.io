@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=390">
+<title>전광판 글꼴 시안</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Oswald:wght@200;700&family=Bungee&family=Archivo+Black&family=Barlow+Condensed:wght@300;900&family=Playfair+Display:ital,wght@0,900;1,400;1,900&family=Pacifico&family=Monoton&family=Abril+Fatface&family=Montserrat:wght@100;300;900&family=Lobster&family=Cormorant+Garamond:ital,wght@0,300;1,500&family=Bodoni+Moda:ital,wght@0,800;1,500&display=block" rel="stylesheet">
+<style>
+body{margin:0;width:390px;min-height:844px;background:#1b1d26;font-family:-apple-system,"Noto Sans KR",sans-serif;color:#fff}
+h1{font-size:16px;margin:0;padding:10px 12px 6px}
+.c{background:#2a2d3a;border-radius:10px;overflow:hidden;margin:0 10px 7px}
+.c b{display:block;font-size:13px;padding:6px 10px 0}
+.c i{display:block;font-style:normal;font-size:11px;color:#c9cde0;padding:1px 10px 5px;line-height:1.3}
+.wall{position:relative;height:208px;background:linear-gradient(#0b0d24,#1c1834);overflow:hidden}
+.p{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden;box-shadow:0 0 14px rgba(255,255,255,.18)}
+.p span{display:block;line-height:.95;white-space:nowrap}
+.tk{position:absolute;left:0;right:0;bottom:22px;height:11px;background:#06070d;color:#ffd23f;font:700 8px/11px Oswald,sans-serif;letter-spacing:.5px;white-space:nowrap;overflow:hidden}
+.shop{position:absolute;left:0;right:0;bottom:0;height:22px;background:repeating-linear-gradient(90deg,#ffcf7a 0 40px,#c0283a 40px 44px);opacity:.85}
+</style></head><body><h1>전광판 글꼴 시안 (밤, 광장에서 본 벽)</h1><div id="root"></div>
+<script>
+const G=(a,b,d=135)=>`linear-gradient(${d}deg,${a},${b})`;
+// [left,top,w,h,배경,[글자,글꼴 css,색,추가 css]...]
+const OPT=[
+ ['1안 굵은 광고체','Anton·Bebas·Oswald·Bungee 등 굵고 좁은 글꼴, 큰 제목 + 얇은 작은 줄로 굵기 대비',[
+  [6,8,150,86,G('#ff2f6d','#ffd23f'),['BROADWAY','50px Anton','#fff','letter-spacing:1px'],['THE  MUSICAL','200 13px Oswald','#fff','letter-spacing:6px']],
+  [162,8,62,150,G('#00d1ff','#2a3cff',180),['N','44px "Bebas Neue"','#fff'],['Y','44px "Bebas Neue"','#fff'],['C','44px "Bebas Neue"','#fff']],
+  [230,8,134,60,G('#b04dff','#ff4fd8'),['TONIGHT 8PM','34px "Bebas Neue"','#fff','letter-spacing:1px'],['LIVE ON STAGE','700 10px Oswald','#ffe','letter-spacing:3px']],
+  [230,72,134,86,G('#ffe14a','#ff5a1f'),['JAZZ','64px "Archivo Black"','#1a0b3a']],
+  [6,98,150,60,G('#00e08a','#00a0c8'),['NYC 24H','30px Bungee','#fff'],['OPEN ALL NIGHT','300 11px "Barlow Condensed"','#fff','letter-spacing:5px']]],'▸ LIVE NOW ▸ BROADWAY TONIGHT ▸ NYC 24H ▸ JAZZ ▸'],
+ ['2안 섞기 (굵은체 + 세리프 + 손글씨 + 네온)','제목마다 성격이 다른 글꼴: 굵은체·굵은 세리프 이탤릭·손글씨·네온 외곽선, 크기도 크게·작게 섞음',[
+  [6,8,150,86,G('#ff2f6d','#ffd23f'),['BROADWAY','50px Anton','#fff'],['Tonight only','italic 900 15px "Playfair Display"','#fff']],
+  [162,8,62,150,'#0a0618',['LIVE','28px Monoton','#ff4fd8','text-shadow:0 0 8px #ff4fd8;writing-mode:vertical-rl;font-size:40px']],
+  [230,8,134,60,G('#2a3cff','#00d1ff'),['Jazz Night','26px Pacifico','#fff']],
+  [230,72,134,86,G('#1a1814','#3a2a14'),['SHOW','50px "Abril Fatface"','#f2d58a'],['NOW PLAYING','300 9px Montserrat','#f2d58a','letter-spacing:4px']],
+  [6,98,150,60,G('#00e08a','#00a0c8'),['Dance','36px Lobster','#fff'],['NEW YORK CITY','900 10px Montserrat','#073','letter-spacing:3px']]],'▸ Live now ▸ BROADWAY ▸ Jazz Night ▸ NYC 24H ▸'],
+ ['3안 고급 세리프','세리프·아주 얇은 글꼴 위주, 얇은 100과 굵은 900의 대비로 잡지 표지 느낌',[
+  [6,8,150,86,G('#1a1430','#5a2a6a'),['Broadway','italic 900 40px "Playfair Display"','#fff'],['— the season —','italic 500 13px "Cormorant Garamond"','#f0d8ff']],
+  [162,8,62,150,G('#e8e0d0','#bfb39a',180),['N','800 38px "Bodoni Moda"','#1a1814'],['Y','800 38px "Bodoni Moda"','#1a1814'],['C','800 38px "Bodoni Moda"','#1a1814']],
+  [230,8,134,60,G('#0a0a14','#1c2a4a'),['NEW YORK','100 20px Montserrat','#fff','letter-spacing:3px'],['LIVE','900 22px Montserrat','#ffd23f','letter-spacing:5px']],
+  [230,72,134,86,G('#7a1020','#d42a3a'),['Jazz','italic 500 52px "Bodoni Moda"','#fff'],['AT MIDNIGHT','300 9px Montserrat','#fff','letter-spacing:4px']],
+  [6,98,150,60,G('#f4efe4','#d8cdb8'),['Tonight','300 30px "Cormorant Garamond"','#1a1814'],['ONE NIGHT ONLY','900 9px Montserrat','#7a1020','letter-spacing:3px']]],'BROADWAY · NEW YORK · LIVE · JAZZ AT MIDNIGHT ·']];
+document.getElementById('root').innerHTML=OPT.map(([t,d,ps,tk])=>`<div class="c"><b>${t}</b><i>${d}</i><div class="wall">${ps.map(([l,tp,w,h,bg,...ls])=>`<div class="p" style="left:${l}px;top:${tp}px;width:${w}px;height:${h}px;background:${bg}">${ls.map(([s,f,c,x])=>`<span style='font:${f};color:${c};${x||""}'>${s}</span>`).join('')}</div>`).join('')}<div class="tk">${(tk+' ').repeat(4)}</div><div class="shop"></div></div></div>`).join('');
+window.fit=()=>{for(const p of document.querySelectorAll('.p')){const sp=[...p.querySelectorAll('span')];
+  for(const s of sp){if(s.style.writingMode)continue;let f=parseFloat(getComputedStyle(s).fontSize);while(s.scrollWidth>p.clientWidth-12&&f>6){f-=1;s.style.fontSize=f+'px'}}
+  let k=0;if(sp.every(s=>!s.style.writingMode)){let tot=0;for(const s of sp)tot+=s.offsetHeight;k=0;while(tot>p.clientHeight-6&&k++<40){tot=0;for(const s of sp){s.style.fontSize=parseFloat(getComputedStyle(s).fontSize)*.94+'px';tot+=s.offsetHeight}}}}};
+document.fonts.ready.then(()=>setTimeout(fit,300));
+</script></body></html>

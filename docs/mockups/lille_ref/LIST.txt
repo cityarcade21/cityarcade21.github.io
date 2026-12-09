@@ -1,0 +1,10 @@
+r5 JPEG image data, baseline Alstom_Metropolis_BOA_218_-_Triolo.jpg
+r6 JPEG image data, Exif sta Ligne_1_du_m%C3%A9tro_de_Lille_M%C3%A9tropole_-_Interstation_Cit%C3%A9_Scientifique_-_Professeur_Gabillard_%E2%86%94_Triolo_%2801%29.JPG
+r7 JPEG image data, baseline M%C3%A9tro_de_Lille_-_Station_Quatre-Cantons_1.jpg
+r8 JPEG image data, baseline Jielbeaumadier_triolo_allee_talleyrand_2007.jpg
+r9 JPEG image data, baseline Forum_Universit%C3%A9_Lille_III_octobre_2014_2.jpg
+r10 JPEG image data, baseline Pont-de-Bois_Villeneuve_dAscq_1988_lb.jpg
+r11 JPEG image data, Exif sta Ligne_1_du_m%C3%A9tro_de_Lille_M%C3%A9tropole_-_Interstation_CHR_Oscar-Lambret_%E2%86%94_CHR_B-Calmette_%2802A%29.JPG
+v2_auchan_front.jpg: File:Jielbeaumadier centre commercial v2 2008.jpg, Jiel Beaumadier, CC BY-SA 3.0 (V2 대형마트 정면·흰 아치·주차장, 시안 참고용)
+v2_hdv_exit.jpg: File:阿斯克新城V2商业中心.jpg, AirScott, CC BY-SA 4.0 (2019, 오텔 드 빌 역 출구와 V2 아치 입구, 촬영 위치 50.6192,3.1310)
+v2_inside.jpg: File:Jielbeaumadier centre commercial v2 2007.jpg, Jiel Beaumadier, CC BY-SA 3.0 (V2 안 통로)

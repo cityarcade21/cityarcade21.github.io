@@ -1,0 +1,48 @@
+# 릴 대학가 (Lille Campus, 빌뇌브다스크)
+
+도시 id `lille`, 주소 `?city=lille`. 2026-12-09 시작. 저장 키 lille-best·lille-resume. 2026-12-09 사용자 선택으로 도시 고르기에 BETA 공개
+
+## 사용자가 정한 것 (2026-12-09)
+- 기차역(릴 플랑드르)은 빼고 대학가만: 릴3 퐁 드 부아 캠퍼스 ~ 릴1 시테 시앙티피크와 기숙사들
+- 범위: 서 3.117, 남 50.602, 동 3.155, 북 50.634(약 2.7×3.5km)에서 남서쪽 골프장 모서리(서 3.127·북 50.6115 아래)를 뺌. 에롱 호수 칸은 넣지 않음(사용자 선택 3). 시안 `docs/mockups/lille_area.png`(1차), `lille_area2.png`(호수까지 넣은 안, 고르지 않음)
+- 고르지 않은 것(하지 않음): 공개 방식(BETA 노출/숨김), 첫 장면 분위기, 기숙사 꾸미기·이름
+
+## 만든 방법
+- 자료: `BOX=50.600,3.114,50.636,3.158 bash tools/city/fetch_osm.sh raw.json`(17MB)
+- 지도: `python3 tools/city/build_osm_city.py raw.json cities/lille --box 3.117,50.602,3.155,50.634 --cut 3.100,50.590,3.127,50.6115 --names name --city-js Lille`
+  - `--cut`(2026-12-09 새로 넣음): 네모 안에서 뺄 모서리. 그 안 차도는 범위 밖처럼 바리케이드. map.js에 `cut`(0.1m 좌표)으로 남김(엔진은 아직 안 읽음)
+  - 결과: 차도 1,865구간, 바리케이드 88, 거리 이름 344, 건물 9,889채(높이 아는 것 1,400), 녹지 883, 물 37, 칸 48, map.js 187KB, 폴더 1.4MB
+- city.js: 시간대 Europe/Paris, 출발 Rue Baudouin IX(릴3 옆), 명소 5곳(PONT DE BOIS CAMPUS, CITÉ SCIENTIFIQUE, TRIOLO, HÔTEL DE VILLE, STADIUM. 경기장 상호는 안 씀). style은 비어 있어 맨해튼 기본 모습(보라 유리 빌딩)으로 나옴 → `docs/mockups/lille_first_ingame.png`
+- 시험: `ONLY=lille node tools/tests/cities_smoke.js` → 출발·거리 이름 OK, 카드 사진(img/cities/lille.jpg·lille_ld.jpg) 404만 남음
+
+## 모습·지하철 (2026-12-09, 사용자 선택: 동네 시안 ③ 섞기, 열차 ③ 옛·새 섞기, 선로 ① 실제처럼)
+- 카드 사진: 후보 3번 퐁 드 부아 기차 정류장(img/cities/lille.jpg·lille_ld.jpg, Jiel Beaumadier, CC BY-SA 3.0, CREDITS.md)
+- 시안: `docs/mockups/lille_look.html`(동네 4안), `lille_metro.html`(열차 3안·선로 2안). 참고 사진 `docs/mockups/lille_ref/`(r5~r11, Wikimedia Commons). 적용 화면 `docs/mockups/lille_applied.jpg`
+- extras.js
+  - 벽(wallMat): map.js campus(OSM amenity=university/college 3곳) 안 = 회색 금속판, 15m 이상 = 흰 콘크리트 + 파랑/빨강 세로 띠, 나머지 = 붉은 벽돌. 지붕 회색(roofMat). 보도 붉은 벽돌 무늬(walkTex)
+  - 퐁 드 부아 캠퍼스 여러 갈래 가로등 120개(밤에 켜짐), 걷기 충돌
+  - 지하철: `tools/lille/add_metro.py rail.json map.js campus.json`로 map.js에 metro·campus를 넣는다(지도를 다시 만들면 다시 돌림). 범위 안 3.7km(고가 약 1km 6.5m 높이, 땅 파인 길, 지하). 땅 파인 길은 엔진 땅을 팔 수 없어(칸 도시는 groundHoles 안 됨) 땅 높이에 두고 양옆 돌 옹벽 1.4m. 지하는 안 그리고 입구 벽만, 열차도 지하에선 숨김
+  - 역: QUATRE CANTONS·CITE SCIENTIFIQUE(고가, 유리 대합실 + 벽돌 계단탑), TRIOLO·HOTEL DE VILLE·PONT DE BOIS(지하, 땅 위 벽돌 입구). 파란 M 표지(실제 로고 안 씀), 역 이름판
+  - 열차 4대(옛 2·새 2), 2량 26m, 최고 16m/s, 역마다 16~22초, 끝에서 30초 쉬고 돌아감. 밤엔 창 불빛. 미니맵 노란 선(지하 점선). 시험용 `CITY_X.metro`, `CITY_X.stations`
+- city.js style: 물탱크·뉴욕 지하철 입구·하늘 고층 실루엣 끔, 프랑스 가게 이름 32개, 네온 25개
+
+## 미니맵 역·V2 쇼핑몰·오텔 드 빌 역 (2026-12-09 릴2, 사용자 선택: 시안 docs/mockups/lille_v2.html ① 사진 그대로, 간판은 실제 상호 'Auchan')
+- 미니맵: 역마다 파란 M 동그라미(파리 방식), 300m 보기에서 역 이름. 지하역은 땅 위 입구 자리
+- 실제 사진 `docs/mockups/lille_ref/v2_*.jpg`(LIST.txt에 저작자·라이선스). 적용 화면 `docs/mockups/lille_v2_applied.jpg`(보라색 빈 땅은 시험 카메라가 멀어 땅 칸이 덜 들어온 것)
+- extras.js `V2`(OSM 자리): 본관(흰 판 + 아래 유리 띠 벽), P2/P3 2층 주차빌딩(벽돌 + 층마다 트인 띠), 아치 입구 'Porte de l'Hôtel de ville'(흰 반원 아치 + 둥근 등 + 유리문), 지붕 위 빨간 'Auchan' 글자(로고 새 모양은 안 그림, 사용자 선택으로 실제 상호), 둘레 지상 주차장(OSM, `tools/lille/v2_parking.py`가 V2_LOTS 줄을 만듦) 아스팔트 판 + 세워 둔 차 600대(InstancedMesh 2개)
+- 오텔 드 빌 역 출구: 벽돌 입구 대신 비스듬한 유리 지붕 출구(아치 앞 광장, 아치 쪽을 봄) + 파란 M + 앞뒤 이름판. 광장의 가느다란 OSM 조각 둘은 CX.building으로 기둥 위 얇은 지붕으로 그림(부딪힘은 그대로)
+- 쇼핑몰·출구·차는 그 칸 건물이 들어온 뒤(inBuilding이 잡힐 때) CX.tick에서 한 번 만든다. 밤엔 아치 등·유리문·간판·출구 유리가 켜짐. 시험용 `CITY_X.v2`
+- 안 한 것: 주차 칸 흰 줄, 실제 휴대폰 성능 확인
+
+## 남은 일
+- 기숙사 꾸미기(시안 먼저)
+- 배포 뒤 실제 주소 확인
+- 휴대폰 성능 확인
+
+## 릴1 → 릴2 인수인계 (2026-12-09)
+- 브랜치 `claude/gracious-curie-kmioaw`, 마지막 커밋 f698aeb(main 합침)로 배포 세션에 배포 요청함(BETA 공개). **실제 주소 확인 남음**: https://cityarcade21.github.io/?city=lille 출발, 도시 고르기 'Lille Campus' BETA 카드
+- 사용자 새 요청(아직 시작 안 함):
+  1. 미니맵에 지하철역 표시: 파리 extras.js `CX.mini`의 메트로 M 동그라미 방식(200m 안, 300m 보기에서 이름)을 따르면 됨. 역 자리는 `CITY_X.stations`·map.js metro.st(지하역은 땅 위 입구 자리도 있음). 지금 릴 CX.mini는 노란 선만 그림
+  2. 오텔 드 빌(Hôtel de Ville) 역과 오샹(Auchan) 대형마트(V2 쇼핑몰, 대략 3.130,50.620 근처, Aushopping V2)를 만들기: 실제 사진 찾아 시안 먼저(3~4안). 실제 상호 'Auchan'은 쓰지 않고 가상 이름(예: 잠실 롯데→SKY NEEDLE)으로 바꾸는 것이 규칙 — 이름은 사용자에게 번호 선택지로 묻기. 지금 Hôtel de Ville 역은 OSM상 지하역이라 땅 위 벽돌 입구만 있음
+- 고르지 않은 것: 기숙사 꾸미기, 새 열차 가까이 찍기
+- 시험·찍기 도구: scratchpad에만 있던 것은 사라짐. 찍기는 `node tools/tests/cam_shot.js '?city=lille&hour=15&at=경도,위도' '[["이름",[x,y,z],[x,y,z]]]' 저장앞글자 http://127.0.0.1:8802/`. 좌표 변환: x=(경도-3.136)*70700, z=-(위도-50.618)*110574. 카메라를 낮게 두면 건물 안에 들어가기 쉬우니 높이 25m 안팎에서 내려다보기
