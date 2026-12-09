@@ -500,7 +500,7 @@ else{(function(){var R=window.__rec=[],A=EventTarget.prototype.addEventListener;
  var t0=performance.now(),frames=-1,done=false;
  function tick(now){if(done)return;var ready=window.__cityReady;if(ready)frames++;
   var el=(now-t0)/1000;
-  if((ready&&frames>=20&&el>=4)||el>24){done=true;S.classList.add('full');
+  if((ready&&frames>=20&&el>=2)||el>24){done=true;S.classList.add('full');
    setTimeout(function(){S.classList.add('out');setTimeout(function(){S.remove()},500)},250);return}
   requestAnimationFrame(tick)}
  requestAnimationFrame(tick)})();
