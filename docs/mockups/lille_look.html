@@ -1,0 +1,78 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=390">
+<title>Lille 동네 모습 시안</title>
+<style>
+body{margin:0;width:390px;background:#0c0618;font-family:system-ui,sans-serif;color:#fff}
+h1{font-size:17px;margin:0;padding:14px 14px 4px}.sub{font-size:12px;color:#b9a9d6;padding:0 14px 10px}
+.ref{display:flex;gap:4px;padding:0 10px}.ref figure{margin:0;flex:1}.ref img{width:100%;height:78px;object-fit:cover;border-radius:6px;display:block}
+.ref figcaption{font-size:10px;color:#b9a9d6;text-align:center;margin-top:2px}
+.c{margin:10px;background:#1b1230;border-radius:12px;overflow:hidden}
+.c canvas{display:block;width:370px;height:170px}
+.c div{padding:7px 10px 9px;font-size:12.5px;line-height:1.45}
+.c b.n{display:inline-block;background:#ff3d8b;border-radius:6px;padding:0 7px;margin-right:6px;font-size:13px}
+.c i{color:#3ff0ff;font-style:normal;font-weight:700}
+</style></head><body>
+<h1>Lille Campus 동네 모습 후보</h1>
+<div class="sub">위: 실제 사진 · 아래: 게임에 넣을 모습(옆에서 본 길)</div>
+<div class="ref">
+<figure><img src="lille_ref/r8.jpg"><figcaption>트리올로 아파트</figcaption></figure>
+<figure><img src="lille_ref/r7.jpg"><figcaption>4 Cantons 역</figcaption></figure>
+<figure><img src="lille_ref/r9.jpg"><figcaption>릴3 광장</figcaption></figure>
+<figure><img src="lille_ref/c2.jpg"><figcaption>릴1 기숙사</figcaption></figure>
+</div>
+<div class="c"><canvas id="a1" width="740" height="340"></canvas><div><b class="n">1</b><i>붉은 벽돌 동네</i> · 건물 대부분 붉은 벽돌 3~5층, 평평한 지붕, 넓은 잔디와 나무. 가장 단순하고 따뜻함</div></div>
+<div class="c"><canvas id="a2" width="740" height="340"></canvas><div><b class="n">2</b><i>흰 계단식 아파트</i> · 트리올로처럼 흰·회색 콘크리트 6~8층, 파랑·빨강 세로 띠. 1970년대 신도시 느낌이 강함</div></div>
+<div class="c"><canvas id="a3" width="740" height="340"></canvas><div><b class="n">3</b><i>섞기 (실제와 가장 비슷)</i> · 집·역은 붉은 벽돌, 큰 아파트·기숙사는 흰 콘크리트 띠, 캠퍼스는 회색 금속판 + 넓은 돌 광장과 여러 갈래 가로등</div></div>
+<div class="c"><canvas id="a4" width="740" height="340"></canvas><div><b class="n">4</b><i>3번 + 흐린 북프랑스 하늘</i> · 3번 모양에 낮에도 옅은 회색 하늘·차분한 색. 실제 날씨에 가깝지만 화면이 덜 화사함</div></div>
+<script>
+function rnd(s){return()=>{s=(s*16807)%2147483647;return s/2147483647}}
+function draw(id,o){
+  const c=document.getElementById(id),x=c.getContext('2d'),W=740,H=340,R=rnd(o.seed||7);
+  const g=x.createLinearGradient(0,0,0,250);g.addColorStop(0,o.sky[0]);g.addColorStop(1,o.sky[1]);x.fillStyle=g;x.fillRect(0,0,W,H);
+  const GY=262;
+  // 뒤 나무
+  x.fillStyle=o.treeBack;for(let i=0;i<14;i++){const tx=i*58+R()*30;x.beginPath();x.ellipse(tx,GY-28,30+R()*16,28+R()*12,0,0,7);x.fill()}
+  // 건물
+  let px=-10;
+  for(const b of o.bld){
+    const w=b.w,h=b.h,y=GY-h;px+=b.gap||14;
+    x.fillStyle=b.col;x.fillRect(px,y,w,h);
+    if(b.brick){x.strokeStyle='rgba(0,0,0,.08)';x.lineWidth=1;for(let yy=y+4;yy<GY;yy+=5){x.beginPath();x.moveTo(px,yy);x.lineTo(px+w,yy);x.stroke()}}
+    if(b.panel){x.strokeStyle='rgba(0,0,0,.18)';for(let xx=px+14;xx<px+w;xx+=14){x.beginPath();x.moveTo(xx,y);x.lineTo(xx,GY);x.stroke()}}
+    // 창
+    const fh=b.fh||24,rows=Math.floor((h-12)/fh);
+    for(let r=0;r<rows;r++)for(let k=0;k<Math.floor((w-10)/(b.ww||20));k++){
+      const wx=px+8+k*(b.ww||20),wy=y+10+r*fh;
+      if(b.step&&k%4==3)continue;
+      x.fillStyle=b.win||'#2a3550';x.fillRect(wx,wy,(b.ww||20)-8,fh-10);
+      if(b.band){x.fillStyle='rgba(255,255,255,.55)';x.fillRect(wx-3,wy+fh-11,(b.ww||20),3)}
+    }
+    if(b.stripe){for(const s of b.stripe){x.fillStyle=s[1];x.fillRect(px+s[0]*w,y,7,h)}}
+    if(b.step){x.fillStyle='rgba(0,0,0,.12)';for(let k=0;k<w;k+=80)x.fillRect(px+k+60,y,6,h)}
+    if(b.roof){x.fillStyle=b.roof;x.fillRect(px-2,y-5,w+4,5)}
+    if(b.glass){x.fillStyle=b.glass;x.fillRect(px+10,y-34,w-20,34);x.strokeStyle='rgba(255,255,255,.5)';for(let xx=px+10;xx<px+w-10;xx+=16){x.beginPath();x.moveTo(xx,y-34);x.lineTo(xx,y);x.stroke()}}
+    px+=w;
+  }
+  // 앞 잔디·보도·길
+  x.fillStyle=o.grass;x.fillRect(0,GY,W,16);
+  x.fillStyle=o.walk;x.fillRect(0,GY+16,W,20);
+  if(o.walkBrick){x.strokeStyle='rgba(0,0,0,.12)';for(let xx=0;xx<W;xx+=12){x.beginPath();x.moveTo(xx,GY+16);x.lineTo(xx,GY+36);x.stroke()}}
+  x.fillStyle=o.road;x.fillRect(0,GY+36,W,H-GY-36);x.fillStyle='#e9e4d6';for(let xx=10;xx<W;xx+=70)x.fillRect(xx,GY+56,36,4);
+  // 앞 나무
+  for(let i=0;i<6;i++){const tx=40+i*130+R()*30;x.fillStyle='#5b4632';x.fillRect(tx-3,GY-24,6,40);x.fillStyle=o.tree;x.beginPath();x.ellipse(tx,GY-40,26,30,0,0,7);x.fill()}
+  // 가로등
+  for(let i=0;i<o.lamps;i++){const lx=100+i*180;x.strokeStyle='#3c3f46';x.lineWidth=4;x.beginPath();x.moveTo(lx,GY+20);x.lineTo(lx,GY-90);x.stroke();
+    const arms=o.multiLamp?4:1;for(let a=0;a<arms;a++){const ay=GY-90+a*14,dx=(a%2?-1:1)*18;x.lineWidth=2;x.beginPath();x.moveTo(lx,ay);x.lineTo(lx+dx,ay+6);x.stroke();x.fillStyle='#fff3c8';x.beginPath();x.arc(lx+dx,ay+9,4,0,7);x.fill()}}
+  if(o.plaza){x.fillStyle=o.plaza;x.fillRect(o.plazaX,GY,o.plazaW,36);x.strokeStyle='rgba(0,0,0,.15)';for(let xx=o.plazaX;xx<o.plazaX+o.plazaW;xx+=22){x.beginPath();x.moveTo(xx,GY);x.lineTo(xx,GY+36);x.stroke()}}
+  if(o.haze){x.fillStyle=o.haze;x.fillRect(0,0,W,H)}
+}
+const BR='#a4503a',BR2='#8e4434',BR3='#b8644a',WH='#e7e5df',GR='#c9ccd0',MT='#9aa0a7';
+const brick=(w,h,c)=>({w,h,col:c||BR,brick:1,roof:'#5a5550',win:'#2d3246',ww:22,fh:26});
+const white=(w,h,st)=>({w,h,col:WH,band:1,win:'#3a4a66',ww:18,fh:22,step:1,stripe:st||[[.3,'#3d6fb5'],[.7,'#c94b3c']],roof:'#bbb'});
+const metal=(w,h)=>({w,h,col:MT,panel:1,win:'#2f3a4a',ww:26,fh:20,roof:'#777'});
+const sunny={sky:['#7fb4ea','#d6e8f6'],grass:'#6fa34a',tree:'#4f8a3a',treeBack:'#6f9f58',walk:'#b6735a',road:'#4a4c52',lamps:3};
+draw('a1',{...sunny,seed:3,walkBrick:1,bld:[brick(120,100),brick(90,80,BR3),brick(150,120,BR2),brick(100,90),{...brick(110,70,BR3),glass:'rgba(180,210,230,.8)'},brick(130,110,BR2)]});
+draw('a2',{...sunny,seed:5,walk:'#b9b6ae',bld:[white(170,190),white(130,160,[[.5,'#3d6fb5']]),white(200,200,[[.2,'#c94b3c'],[.6,'#3d6fb5']]),white(150,170)]});
+draw('a3',{...sunny,seed:9,walkBrick:1,multiLamp:1,plaza:'#b3b0aa',plazaX:470,plazaW:270,bld:[brick(100,80),{...brick(110,70,BR3),glass:'rgba(180,210,230,.8)'},white(150,180),metal(170,90),metal(140,110)]});
+draw('a4',{...sunny,sky:['#a9b0b8','#d5d8da'],grass:'#6c8f52',tree:'#4d7340',treeBack:'#6a8a5c',seed:9,walkBrick:1,multiLamp:1,plaza:'#aaa7a2',plazaX:470,plazaW:270,haze:'rgba(200,205,210,.12)',bld:[brick(100,80),{...brick(110,70,BR3),glass:'rgba(170,190,205,.8)'},white(150,180),metal(170,90),metal(140,110)]});
+</script></body></html>
