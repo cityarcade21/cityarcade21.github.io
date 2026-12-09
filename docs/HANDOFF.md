@@ -190,7 +190,7 @@
 
 ## 행인 디자인 개선 → "행인1" 세션 (2026-12-09, PO7에서 넘김)
 
-- 사용자 선택: 게임 행인 자체를 꾸미기(영상 전용 아님). 시안 `docs/mockups/ped_design.png`(HTML `ped_design.html`): A 머리카락+신발+반팔 / B A+키·체형·가방·모자 / C B+둥근 모서리·코트 / D C+휴대폰·커피컵. **사용자가 아직 A~D를 고르지 않음**(PO7 권장 B)
+- 사용자 선택: 게임 행인 자체를 꾸미기(영상 전용 아님). 시안 `docs/mockups/ped_design.png`(HTML `ped_design.html`): A 머리카락+신발+반팔 / B A+키·체형·가방·모자 / C B+둥근 모서리·코트 / D C+휴대폰·커피컵. **사용자가 D를 고름(2026-12-09, 행인1)** → 구현은 "어려운 일 12 (Fable)"에 넘김
 - 행인 코드: index.html `/* ---------- 거리의 사람들` 근처(약 3920줄~), InstancedMesh 6개(torso·head·legL·legR·armL·armR, PED_N 기본 90), 색 CLOTH·PANTS·SKIN, initPeds·placePed
 - 모든 도시·휴대폰 성능에 영향 → 고른 뒤 구현은 CLAUDE.md 규칙대로 어려운 일(Fable) 세션에 넘김
 - PO7이 한 영상(모두 소리 포함, 세로만): `docs/videos/nyc_reel_scenes_v2.mp4`(8초 장면 릴스), `docs/videos/nyc_reel_day_crossing.mp4`(6초 낮 6번가·42번가). 도구 `tools/video/drone_frames.js`(SIM·CROWD·CARS·SHAKE·EASE·SKIP·WIN·WINC·NOSC·NOVIS, 첫 줄 주석), `reel_post.py`, `reel_day.py`
