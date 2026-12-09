@@ -55,11 +55,11 @@ const SBLK=[];
     let bx=0,bz=0,bn=0;for(const L of s49)for(const p of L)if(Math.hypot(p[0]-cx0,p[1]-cz0)<170){bx+=p[0];bz+=p[1];bn++}const RX=(cx0+bx/bn)/2,RZ=(cz0+bz/bn)/2;
     const at=(L,t)=>{for(let i=0;i<L.length-1;i++){const a=L[i],b=L[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(t<=l||i===L.length-2){const f=Math.min(1,t/l);return [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]}t-=l}};
     const len=L=>{let s=0;for(let i=0;i<L.length-1;i++)s+=Math.hypot(L[i+1][0]-L[i][0],L[i+1][1]-L[i][1]);return s};
-    // 앞: 식당 7동(시안 순서: 3·2·3·2·3·2·3층, 폭은 시안 비율)
+    // 앞: 식당 7동(시안 순서: 3·2·3·2·3·2·3층, 폭은 시안 비율). 높이 3층 8.9m·2층 6.8m: 엔진은 9m 이상에만 위층 간판을 붙여 시안처럼 위층은 창만 보이게
     const FR=[[12,3],[11,2],[12,3],[11,2],[12,3],[11,2],[12,3]],hw=nm(56).filter(e=>e[0]===C||e[1]===C)[0][2]/20,L=e56,T=len(L);let t=20,k=0;
     while(k<FR.length&&t<T-8){const [w,f]=FR[k],a=at(L,t),b=at(L,t+w);let ux=b[0]-a[0],uz=b[1]-a[1];const ul=Math.hypot(ux,uz)||1;ux/=ul;uz/=ul;let nx=-uz,nz=ux;
       const mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2;if((RX-mx)*nx+(RZ-mz)*nz<0){nx=-nx;nz=-nz}
-      let ok=null;for(const sb of [5,6,7.5,9]){const D=13+(k%3),off=hw+sb+D/2,Q=rect(mx+nx*off,mz+nz*off,ux,uz,w,D);if(!hit(Q,3)){ok={P:Q,h:f*3.6+.6,f,ux,uz,nx:-nx,nz:-nz,w,D,i:k,front:[mx+nx*(hw+sb),mz+nz*(hw+sb)]};break}}
+      let ok=null;for(const sb of [5,6,7.5,9]){const D=13+(k%3),off=hw+sb+D/2,Q=rect(mx+nx*off,mz+nz*off,ux,uz,w,D);if(!hit(Q,3)){ok={P:Q,h:f===3?8.9:6.8,f,ux,uz,nx:-nx,nz:-nz,w,D,i:k,front:[mx+nx*(hw+sb),mz+nz*(hw+sb)]};break}}
       if(ok){SBLK.push(ok);k++;t+=w+1.2}else t+=1.5}
     // 뒤: 12층 오피스텔 1동(49길 북쪽 가, 블록 가운데에 가장 가까운 곳)
     let best=null;for(const L2 of s49){const T2=len(L2);for(let t2=8;t2<T2-8;t2+=2){const a=at(L2,t2-15),b=at(L2,t2+15);let ux=b[0]-a[0],uz=b[1]-a[1];const ul=Math.hypot(ux,uz)||1;ux/=ul;uz/=ul;let nx=-uz,nz=ux;const m=at(L2,t2);
@@ -502,8 +502,10 @@ const lm7=X=>{const THREE=X.THREE,PI=Math.PI,info={},A={};
     const sm=new THREE.MeshLambertMaterial({color:0xdddddd,emissive:0x222222,transparent:true,opacity:.35,depthWrite:false}),sg=new THREE.SphereGeometry(.35,8,6);
     for(const [x,z] of T)for(let k=0;k<3;k++){const o=new THREE.Mesh(sg,sm);o.position.set(x,1+k,z);X.scene.add(o);SMOKE.push({o,x,z,t:k/3})}
     info.alley=T.length;info.alleyAt=T.slice(0,3).map(q=>q.map(v=>Math.round(v)))}
-  // ⑥ 노란 오리: 서호(x<-60)에서 물가와 가장 먼 물 위 점
-  {const S=SHORE;if(S){let best=null;for(let x=-460;x<=-80;x+=6)for(let z=-160;z<=260;z+=6){if(!S.wet([x,z]))continue;let m=40;for(let k=0;k<16&&m>0;k++){const a=k/16*2*PI;for(let r=4;r<=m;r+=4)if(!S.wet([x+Math.cos(a)*r,z+Math.sin(a)*r])){m=r-4;break}}if(m<20||S.stairs.some(t=>t.deck&&Math.hypot(t.deck.x-x,t.deck.z-z)<t.deck.R+18))continue;const dd=Math.hypot(x+200,z-20);if(!best||dd<best.dd)best={x,z,m,dd}}   // 물가에서 20m 넘게 떨어진 물 중 서호 가운데(-200,20)에 가장 가까운 곳(광장 데크와 떨어짐)
+  // ⑥ 노란 오리: 동호(송파대로 동쪽, x>70)에서 물가와 가장 먼 물 위 점(2026-12-09 사용자: 러버덕은 서호가 아닌 동호)
+  {const S=SHORE;if(S){let best=null;const east=(x,z)=>((z-30)*(-156)-(x-17)*(-225))/274>60;   // 송파대로(호수 위 (17,30)→(-139,-195))에서 동쪽으로 60m 넘게
+    let ex=0,ez=0,en=0;for(let x=-300;x<=340;x+=12)for(let z=-450;z<=270;z+=12)if(east(x,z)&&S.wet([x,z])){ex+=x;ez+=z;en++}ex/=en||1;ez/=en||1;   // 동호 가운데
+    for(let x=-300;x<=340;x+=6)for(let z=-450;z<=270;z+=6){if(!east(x,z)||!S.wet([x,z]))continue;let m=40;for(let k=0;k<16&&m>0;k++){const a=k/16*2*PI;for(let r=4;r<=m;r+=4)if(!S.wet([x+Math.cos(a)*r,z+Math.sin(a)*r])){m=r-4;break}}if(m<20||S.stairs.some(t=>t.deck&&Math.hypot(t.deck.x-x,t.deck.z-z)<t.deck.R+18))continue;const dd=Math.hypot(x-ex,z-ez);if(!best||dd<best.dd)best={x,z,m,dd}}   // 물가에서 20m 넘게 떨어진 물 중 동호 가운데에 가장 가까운 곳(광장 데크와 떨어짐)
     if(best){const g=new THREE.Group(),Y=-(DROP+WDROP),L=(c,e)=>new THREE.MeshLambertMaterial({color:c,emissive:e}),yl=L(0xffd93b,0x3a2c00);
       const body=new THREE.Mesh(new THREE.SphereGeometry(1,28,18),yl);body.scale.set(9,5.6,6.5);body.position.y=2.6;g.add(body);
       const tail=new THREE.Mesh(new THREE.ConeGeometry(2.2,4,12),yl);tail.rotation.z=-1.1;tail.position.set(-8.6,5.4,0);g.add(tail);
@@ -687,6 +689,11 @@ const sblock=X=>{const THREE=X.THREE,F=SBLK.filter(b=>!b.back);if(!F.length)retu
     const a=new THREE.Mesh(new THREE.BoxGeometry(W-.2,.08,2),new THREE.MeshLambertMaterial({map:t2,emissive:0x222222}));a.position.set(fx+b.nx*1,2.66,fz+b.nz*1);a.rotation.order='YXZ';a.rotation.y=ry;a.rotation.x=.32;X.scene.add(a)}
   window.__sblock.signs=F.length};
 CX.init=(prev=>X=>{prev(X);try{sblock(X)}catch(e){console.warn('sblock',e)}})(CX.init);
+// 식당 벽: 시안 베이지 3색(엔진 windowMat, 그림 없는 단색 재질은 먼 건물 처리에서 하얗게 뜸). 화면이 밝게 나와 시안 색보다 어둡게 줌
+let SBM=null;
+CX.wallMat=(prev=>(b,h,X)=>{if(b.pts&&SBLK.length){const [x,z]=cenOf(b.pts),s=SBLK.find(o=>{if(o.back)return false;const c=cenOf(o.P);return Math.hypot(c[0]-x,c[1]-z)<1.5});
+  if(s){if(!SBM)SBM=['#a8977c','#b3a386','#9c8a70'].map((c,i)=>X.windowMat(c,X.WARM,.35,31+i));return SBM[s.i%3]}}   // CX.tiledMats에는 넣지 않는다(먼 건물 단색 처리와 섞여 하얗게 뜸)
+  return prev(b,h,X)})(CX.wallMat);
 // 팰리스 쌍둥이 벽: 크림색 + 층 띠 창
 let PALM=null;
 CX.wallMat=(prev=>(b,h,X)=>{if(b.pts&&Math.abs(h-LM7.hotel[2])<.6&&isAt(b,LM7.hotel,25)){const M=krMats(X);return M.off[1]}   // 호텔 레이크: 아파트 동 번호가 붙지 않게 업무 건물 유리로
