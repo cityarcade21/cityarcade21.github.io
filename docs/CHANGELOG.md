@@ -703,3 +703,4 @@
 - 카지노 VIP 소파: Kay가 허리 꼿꼿이·가슴 펴고 턱 든 자세로 앉음(KSOFA, 소파에서만, 테이블 의자 자세는 그대로. 사용자 선택 ②, 시안 docs/mockups/casino_vip_kay_posture.png)
 - (PO5) 도시 고르기 오른쪽 위 버튼: 캐릭터만 바꾸기(버튼 Done ✓, 왼쪽 위 ‹ Back, STEP 숨김), 플레이어 정보 화면으로 안 감(2026-12-09 사용자 선택 4)
 - 2026-12-09 회사 로고 화면 최소 시간 4초→2.7초(PRESENTS·효과음이 끝나는 때, 사용자 선택). 준비가 끝나야 넘어가는 건 그대로
+- 2026-12-09 큰 검정 SUV(서버번 닮음)를 FBI 차 닮게 다시 그림(시안 6 경광등 1, 보닛 4): 그물 그릴·큰 네모 앞등·철제 휠·세로 뒷등·뒷유리·지붕 돔과 안테나·발판, 앞유리 안과 그릴 속 빨강·파랑 경광등이 번갈아 깜박임(TYPES.suburban sb, sbParts·sbWheel, parts.flash). 시안 docs/mockups/suburban_1~6.png, 도구 tools/tests/newcars/sub_* (브랜치 claude/range-rover)

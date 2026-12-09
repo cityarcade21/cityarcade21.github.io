@@ -9,7 +9,7 @@ const LIST=[
  ["makeCar(0x3f7fd0,'traffic','hatch')",'해치백','길 차'],["makeCar(0x8a8f99,'traffic','suv')",'SUV','길 차'],
  ["makeCar(0xc96a2a,'traffic','pickup')",'픽업','길 차'],["makeCar(0xf4f1ea,'traffic','golf')",'골프 닮은 해치백','길 차 · 늘 흰색'],
  ["makeCar(0x0f1a33,'traffic','rrover')",'레인지로버 닮은 큰 SUV','길 차 · 늘 네이비 (새로 넣음)'],
- ["makeCar(0x15161b,'traffic','suburban')",'큰 검정 SUV','길 차 · 10대 중 1대쯤'],
+ ["makeCar(0x15161b,'traffic','suburban')",'큰 검정 SUV(FBI 차 닮음)','길 차 · 10대 중 1대쯤 · 경광등 깜박임'],
  ["makeBig('cyber',buildCyber)",'사이버트럭 닮은 픽업','길 차 · 드물게',1.15],
  ["makeCar(0xeef0f5,'police','coupe')",'경찰차','추격'],
  ["makeCar(0xc8102e,'player','roadster')",'로드스터','주인공 차'],["makeCar(0x7fd4d0,'player','tbird')",'클래식 컨버터블','주인공 차'],
