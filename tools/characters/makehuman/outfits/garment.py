@@ -168,7 +168,7 @@ def mesh_json(name, pos, uv, idx, W, NB, tex, extra=None, nsmooth=0, nmask=None)
 
 
 # ---------------- 공용: 몸통 통, 소매, 치마 묶음값 (2026-12-04, 오프숄더 니트부터 사용)
-def torso_tube(B, ytop_of_phi, HEM, OFF, FLARE=0.08, C=60, R=50, top=5.95, sec=None, spow=1.15, hem_ease=0.12, extra_r=None, hang_from=None, hang=0.97, hem_of_phi=None, top_smooth=None, drape=False, backcap=0.0):
+def torso_tube(B, ytop_of_phi, HEM, OFF, FLARE=0.08, C=60, R=50, top=5.95, sec=None, spow=1.15, hem_ease=0.12, extra_r=None, hang_from=None, hang=0.97, hem_of_phi=None, top_smooth=None, drape=False, backcap=0.0, offz=None):
     """높이마다 몸 단면 볼록 껍질로 원통 옷을 짠다. ytop_of_phi(phi): 앞(0)~등(π) 각도별 윗선 높이.
     돌려줌: dict(X 격자, ys, RR 반지름표, cz 중심, th, phi, ytop, s, inside(몸 점이 옷 안쪽인지))"""
     sec = sec or B.section
@@ -219,7 +219,8 @@ def torso_tube(B, ytop_of_phi, HEM, OFF, FLARE=0.08, C=60, R=50, top=5.95, sec=N
         r = np.interp(Y[:, c], ys, RR[:, c]); z0 = np.interp(Y[:, c], ys, cz)
         r = r + hem_ease * np.clip((Y[:, c] - (hem[c] + 1.0)) / -1.0, 0, 1) ** 1.5
         if extra_r is not None: r = r + extra_r(Y[:, c], phi[c])
-        X[:, c, 0] = np.sin(th[c]) * (r + OFF); X[:, c, 1] = Y[:, c]; X[:, c, 2] = z0 + np.cos(th[c]) * (r + OFF)
+        oc = OFF if offz is None else OFF * np.sin(th[c]) ** 2 + offz * np.cos(th[c]) ** 2   # 2026-12-09 offz: 앞뒤(z)는 덜 띄워 루즈핏이 통통한 통이 되지 않게(폭만 넉넉)
+        X[:, c, 0] = np.sin(th[c]) * (r + oc); X[:, c, 1] = Y[:, c]; X[:, c, 2] = z0 + np.cos(th[c]) * (r + oc)
     # 몸 점이 옷 안쪽인지
     zc = np.interp(B.P[:, 1], ys, cz)
     ph = np.arctan2(B.P[:, 0], B.P[:, 2] - zc); thn = (ph - np.pi) % (2 * np.pi) / (2 * np.pi) * C

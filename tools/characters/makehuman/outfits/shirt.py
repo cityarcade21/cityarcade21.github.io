@@ -16,7 +16,7 @@ trunk = ~B.isarm & ~B.ishead
 ytop = lambda p: min(NECK, YV + np.sin(min(p, np.pi / 2)) * 1.0 / VK) if p < np.pi / 2 else NECK
 hem = lambda p: HEM + SIDE * np.sin(p) ** 4                       # 옆이 올라간 둥근 셔츠 밑단
 T = torso_tube(B, ytop, HEM, OFF, FLARE=0.02, C=64, R=46, top=NECK + 0.1, hem_ease=0.06, hang_from=E('HANGY', 4.0),
-               hang=E('HANG', 0.985), sec=shoulder_section(B, 1.6), hem_of_phi=hem, top_smooth=(4.9, int(E('TSM', 40))), drape=E('DRAPE', 0) > 0, backcap=E('BACKCAP', 0))
+               hang=E('HANG', 0.985), sec=shoulder_section(B, 1.6), hem_of_phi=hem, top_smooth=(4.9, int(E('TSM', 40))), drape=E('DRAPE', 0) > 0, backcap=E('BACKCAP', 0), offz=(E('OFFZ', 0) if 'OFFZ' in os.environ else None))
 X = T['X']; R_, C_ = X.shape[:2]; th, phi = T['th'], T['phi']
 PAD = E('PAD', 0)   # 2026-12-06 정장 재킷: 어깨 패드. 어깨 바깥쪽일수록 윗선을 올려 어깨선을 각지게
 if PAD > 0:
