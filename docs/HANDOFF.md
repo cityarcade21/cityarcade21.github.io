@@ -56,6 +56,14 @@
 - 도시 목록: index.html `<!--CITY-LOAD-->` 안 `ALL` 한 곳
 - `lib/`: three.js r128, GLTFLoader / `sfx/`: 소리(Kay 목소리 `sfx/kay/`) / `img/cities/`: 도시 카드 사진 / `tools/`: 도구와 시험 스크립트 / `docs/mockups/`: 시안
 
+## 맨해튼6 → 맨해튼7 인수인계 (2026-12-09)
+
+- 브랜치 `claude/cool-meitner-e3u47p`. deb1da6(전광판 글꼴·원 타임스스퀘어·걷는 사람 130명)은 0.313으로 실제 주소 반영 확인함(사진 `docs/mockups/ny_tsq_live_0313.jpg`)
+- LOVE 조각(시안 `docs/mockups/ny_love.png` 3안 + 4안 1.3배, 게임 화면 `ny_love_ingame.jpg`): extras.js 끝 "2026-12-09 LOVE 조각" 블록, 6번가·55번가 남동(게임 134,-336), 6번가(서쪽)를 봄. 876edff(extras.js v=73)로 배포 요청함. **실제 주소 확인 아직**: extras.js에 'LOVE 조각'이 있는지 curl → 찍기 `?city=manhattan&hour=15&at=-73.9787,40.7627` [121,2.4,-331]→[134,3,-336] (밤 hour=21). 아쉬운 점: 낮에도 바닥등이 흰 네모로 보임, 사람이 네모 블록
+- **영역 바꾸기 결정**(docs/decisions.md 맨 아래): 9번 애비뉴~이스트강가, 38~62번가. 엠파이어 스테이트는 지도 밖 보이기만. 그림 `docs/mockups/ny_area_*.png`. 어려운 일 12에 ①새 지도(같은 변환) ②perf 비교 ③경계·강물·FDR을 넘김(완료 메시지 없음 → `git fetch` 후 CHANGELOG·HANDOFF로 확인). 넘긴 동안 map.js·city.js landmarks·경계 관련 코드는 고치지 않는다
+- 사용자에게 물었으나 답 없음: 1 엠파이어 스테이트 보이기만 시안(실제 사진) 2 LOVE 다듬기 3 원 타임스스퀘어 로비 4 전부. 그 뒤 새 명소(유엔·브라이언트 파크·도서관 안으로·크라이슬러 안으로) 시안
+- 지도 그리기 요령: map.js edges의 e[4]가 names 번호. 애비뉴 x: 10번 -977, 9번 -703, 8번 -430, 7번 -156, 6번 118, 5번 429, 매디슨 584, 파크 739, 렉싱턴 895. 거리 z(n)=687-(n-42)*80.8
+
 ## 맨해튼5 → 맨해튼6 인수인계 (2026-12-09)
 
 - 브랜치 `claude/cool-meitner-e3u47p`. 마지막 배포 요청 커밋 deb1da6(main 0.311 합침, city.js v=68, extras.js v=71). 이 안에 아직 실제 주소 확인 안 한 세 가지: ① 전광판 글꼴(시안 `docs/mockups/ny_tsq_font.png` 2안) ② 원 타임스스퀘어를 실제 103m 건물로 + 12m 화면 받침(시안 `ny_ots.png` 2안, 게임 화면 `ny_ots_ingame.jpg`) ③ 걷는 사람 130명 + 명소 5곳 둘레 몰림(city.js style.crowd)
