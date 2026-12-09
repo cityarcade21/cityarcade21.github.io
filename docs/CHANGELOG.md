@@ -662,3 +662,4 @@
 - (0.307) 2026-12-09 K 의상 18: 운전게임·카지노 차려입은 옷 하이힐(2026-12-09 사용자 "왜 하이힐이 아닌지" → 1번 '늘 하이힐, 색만 무작위'): chars/kay/outfits cocktail·longtee·offknit·turtleneck·officer.json에 kal.json heels 조각 복사 + noBase ['shoes'] → `game_heels_pump.py chars/kay/hero_game.json 옷.json`(발등 살·발 숨김·heel). list.json 그 모양 36벌에 heels 4색(아이보리·블랙·빨강·누드). 편한 옷(tee·hoodie)은 운동화. 걷기·서기·카지노·운전석 확인(뚫림 없음). 야구 유니폼은 승인 전이라 Room1009 list.json에서 빼 둠(파일은 그대로, 승인 뒤 다시 넣기)
 - (0.308) 2026-12-09 PO5: 도시 고르기 오른쪽 위 버튼: 캐릭터만 바꾸기(버튼 Done ✓, 왼쪽 위 ‹ Back, STEP 숨김), 플레이어 정보 화면으로 안 감(2026-12-09 사용자 선택 4)
 - (0.309) 2026-12-09 잠실: 석촌호수 낮은 산책로 최대 7→14m로 넓히고, 옹벽 위~차도 옆 보도 사이 빈 땅에 숲(풀 바닥+나무 약 1,960그루) (시안 jamsil_lakeforest.html 4)
+- 2026-12-09 paris7: 생라자르역 정면(시안 paris_stlazare_front2 ④): 호텔 뒤 역 앞 건물을 돌 정면(1층 아치·2층 창)으로, 로마 마당 쪽 시계 정자, 1층 쇠·유리 차양, 호텔↔역 지붕 덮인 구름다리, 아르망 조각(아브르 마당 시계 더미·로마 마당 가방 더미), 밤 금빛 정면·호텔 지붕 조명등. extras.js 69
