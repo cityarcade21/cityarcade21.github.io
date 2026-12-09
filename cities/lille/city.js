@@ -16,7 +16,17 @@ window.CITY={
   credit:'Map data: © OpenStreetMap contributors (ODbL)',
   billboards:['CAMPUS','LIBRARY','CAFE','KEBAB','FRITES','BOULANGERIE','METRO','EXAMS'],
   places:['Pont de Bois campus','Cité Scientifique','the Triolo flats','the town hall','the student halls','the metro station','the shopping mall','the stadium'],
-  style:{},
+  // 모습(2026-12-09 승인 시안 docs/mockups/lille_look.html ③ 섞기): 벽은 extras.js wallMat. 뉴욕 물탱크·지하철 입구 끔, 프랑스 대학가 가게 이름
+  style:{
+    tanks:false,subway:false,skyline:false,neonCount:25,
+    neon:['CAFÉ','KEBAB','FRITES','TABAC','BAR','PIZZA','OUVERT','PMU'],
+    shops:{
+      names:['BOULANGERIE','PHARMACIE','TABAC PRESSE','FRITERIE','KEBAB','LAVERIE','LIBRAIRIE','CAFÉ','BRASSERIE','SUPÉRETTE','COPIES','PIZZERIA','CREPERIE','FLEURISTE','BAR','OPTIQUE',
+             'BOUCHERIE','PRIMEUR','POISSONNERIE','CORDONNERIE','COIFFEUR','BANQUE','PATISSERIE','CHOCOLATIER','BIERES','TELEPHONIE','PRESSING','AUTO-ECOLE','SANDWICHS','CYCLES','CHARCUTERIE','PAPETERIE'],   // 기본 목록(32개)을 다 덮게
+      bands:['#1d5fb4','#c9302c','#2f8f4e','#f2c230','#14326b','#7b2fbf','#e8573d','#3a3d42'],
+      fonts:['bold 26px Arial,sans-serif','bold 25px Georgia,serif','900 24px "Arial Black",Arial,sans-serif']
+    }
+  },
   start:{lon:3.1277,lat:50.6256,street:'Rue Baudouin IX'},
   titleCam:[3.1290,50.6260],
   landmarks:[
