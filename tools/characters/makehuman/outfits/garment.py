@@ -168,7 +168,7 @@ def mesh_json(name, pos, uv, idx, W, NB, tex, extra=None, nsmooth=0, nmask=None)
 
 
 # ---------------- 공용: 몸통 통, 소매, 치마 묶음값 (2026-12-04, 오프숄더 니트부터 사용)
-def torso_tube(B, ytop_of_phi, HEM, OFF, FLARE=0.08, C=60, R=50, top=5.95, sec=None, spow=1.15, hem_ease=0.12, extra_r=None, hang_from=None, hang=0.97, hem_of_phi=None, top_smooth=None, drape=False, backcap=0.0, offz=None):
+def torso_tube(B, ytop_of_phi, HEM, OFF, FLARE=0.08, C=60, R=50, top=5.95, sec=None, spow=1.15, hem_ease=0.12, extra_r=None, hang_from=None, hang=0.97, hem_of_phi=None, top_smooth=None, drape=False, backcap=0.0, offz=None, waist=0.0):
     """높이마다 몸 단면 볼록 껍질로 원통 옷을 짠다. ytop_of_phi(phi): 앞(0)~등(π) 각도별 윗선 높이.
     돌려줌: dict(X 격자, ys, RR 반지름표, cz 중심, th, phi, ytop, s, inside(몸 점이 옷 안쪽인지))"""
     sec = sec or B.section
@@ -185,6 +185,7 @@ def torso_tube(B, ytop_of_phi, HEM, OFF, FLARE=0.08, C=60, R=50, top=5.95, sec=N
         y0, it = top_smooth; k = ys > y0
         for _ in range(it):
             S = RR.copy(); S[1:-1] = 0.5 * RR[1:-1] + 0.25 * (RR[2:] + RR[:-2]); RR = np.where(k[:, None], np.maximum(S, RAW), RR)
+    RRbody = RR.copy()   # 늘어뜨리기 전(몸을 따라가는) 반지름 — waist에 씀
     if hang_from is not None:   # 넉넉한 옷: 이 높이(가슴)부터 아래로는 천이 늘어져 살을 따라 크게 좁아지지 않는다
         for i in range(np.searchsorted(ys, hang_from) - 1, -1, -1): RR[i] = np.maximum(RR[i], RR[i + 1] * hang)
     if drape and hang_from is not None:   # 2026-12-09 K 의상 19: 큰 옷이 엉덩이를 따라 등 아래가 불룩 튀어나오던 것 고침.
@@ -206,7 +207,10 @@ def torso_tube(B, ytop_of_phi, HEM, OFF, FLARE=0.08, C=60, R=50, top=5.95, sec=N
             wb = np.clip((phi - np.pi / 2) / (np.pi / 4), 0, 1); wb = wb * wb * (3 - 2 * wb)   # 등 쪽(옆에서 45도 뒤부터)은 다 막고 옆구리로 갈수록 풀어 줌
             lim = RR[k0][None, :] + backcap + (1 - wb[None, :]) * 1.0
             RR[:k0 + 1] = np.minimum(RR[:k0 + 1], lim)
-    lo =np.nonzero(ys > 0.2)[0]
+    if waist > 0 and hang_from is not None:   # 2026-12-09 K 의상 19: 루즈핏도 허리는 들어가게. 옆(폭 방향)일수록 몸 따라가는 반지름(RRbody)으로 되돌림
+        ws = (np.sin(th) ** 2)[None, :] * waist; k0 = np.searchsorted(ys, hang_from)
+        RR[:k0] = RR[:k0] * (1 - ws) + np.minimum(RRbody[:k0], RR[:k0]) * ws
+    lo = np.nonzero(ys > 0.2)[0]
     if len(lo) and ys[0] < 0.8:
         hipi = np.argmax(RR[(ys > 0.2) & (ys < 2.0)].mean(1)) + lo[0]
         for i in range(hipi - 1, -1, -1): RR[i] = np.maximum(RR[i], RR[i + 1]) + FLARE * 0.1
