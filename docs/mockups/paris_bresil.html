@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;width:390px;background:#1d1f2a;font-family:Arial,sans-serif;color:#fff}
+h1{font-size:15px;margin:8px 10px 2px}p.s{font-size:10px;margin:0 10px 6px;color:#bbb}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 6px}
+.c{background:#2a2d3a;border-radius:8px;overflow:hidden}.c b{display:block;font-size:12px;padding:4px 6px}.c i{display:block;font-style:normal;font-size:9.5px;color:#ccc;padding:0 6px 5px;line-height:1.3;height:38px}
+svg{display:block;width:100%}
+</style></head><body>
+<h1>Hôtel du Brésil (10 Rue Le Goff) 시안</h1><p class="s">실제 사진: 크림색 6층 돌 건물, 창마다 쇠 난간, 2~3층 높이 초록 세로 간판 "HOTEL" + 작은 판 "du Brésil", 벽에 프로이트 기념판(1885~86)</p>
+<div class="g" id="g"></div>
+<script>
+const W=186,H=330;
+function fac(o){let s=`<svg viewBox="0 0 ${W} ${H}">`;
+ const night=o.night,sky=night?'#141a33':'#bcd3e8',wall=night?'#5a5244':'#d9cdb4',line=night?'#3e382e':'#b9ab90',win=night?'#e8b860':'#4a5a6a';
+ s+=`<rect width="${W}" height="${H}" fill="${sky}"/>`;
+ // 지붕(망사르드)
+ s+=`<polygon points="14,40 172,40 162,18 24,18" fill="${night?'#2c3040':'#6a7584'}"/>`;
+ for(let i=0;i<4;i++)s+=`<rect x="${38+i*32}" y="22" width="12" height="14" fill="${night&&i%2?'#e8b860':'#3a4250'}"/>`;
+ s+=`<rect x="12" y="40" width="162" height="${H-62}" fill="${wall}"/>`;
+ // 층: 5개 (y 50~220)
+ for(let f=0;f<5;f++){const y=48+f*36;s+=`<rect x="12" y="${y+32}" width="162" height="2" fill="${line}"/>`;
+  for(let i=0;i<4;i++){const x=24+i*38,lit=night&&((f*3+i)%3!==0);s+=`<rect x="${x}" y="${y+4}" width="18" height="26" fill="${lit?win:(night?'#2a3040':win)}"/>`;
+   if(f==0||f==3)s+=`<rect x="${x-3}" y="${y+22}" width="24" height="8" fill="none" stroke="#222" stroke-width="1.2"/>`+[0,1,2,3,4].map(k=>`<line x1="${x-3+k*6}" y1="${y+22}" x2="${x-3+k*6}" y2="${y+30}" stroke="#222" stroke-width=".8"/>`).join('');
+   else s+=`<line x1="${x}" y1="${y+24}" x2="${x+18}" y2="${y+24}" stroke="#222" stroke-width="1.4"/>`}}
+ if(f=>1)s+=`<rect x="12" y="${48+3*36-2}" width="162" height="3" fill="${line}"/><rect x="12" y="${48+0*36-2}" width="162" height="3" fill="${line}"/>`;
+ // 1층 (y 228~308)
+ const gy=228;s+=`<rect x="12" y="${gy}" width="162" height="80" fill="${night?'#4a4438':'#cbbd9f'}"/>`;
+ if(!o.door){s+=`<rect x="12" y="${gy+4}" width="162" height="14" fill="#c0306a"/><text x="93" y="${gy+15}" font-size="9" font-weight="900" text-anchor="middle" fill="#fff">BIJOUTERIE</text>`;
+  s+=`<rect x="22" y="${gy+24}" width="64" height="54" fill="${night?'#6a5a3a':'#3a4652'}"/><rect x="100" y="${gy+24}" width="64" height="54" fill="${night?'#6a5a3a':'#3a4652'}"/>`}
+ else{s+=`<rect x="24" y="${gy+22}" width="50" height="56" fill="${night?'#7a6a48':'#3a4652'}"/><rect x="114" y="${gy+22}" width="50" height="56" fill="${night?'#7a6a48':'#3a4652'}"/>`;
+  s+=`<rect x="78" y="${gy+6}" width="32" height="72" fill="#1f4a32"/><rect x="82" y="${gy+26}" width="24" height="52" fill="${night?'#ffd98a':'#8fa6b4'}"/><line x1="94" y1="${gy+26}" x2="94" y2="${gy+78}" stroke="#1f4a32" stroke-width="1.5"/>`;
+  s+=`<rect x="40" y="${gy+4}" width="108" height="14" fill="#1f4a32"/><text x="94" y="${gy+14.5}" font-size="8" font-weight="700" text-anchor="middle" fill="${night?'#ffe08a':'#d8b65a'}" letter-spacing="1">HÔTEL DU BRÉSIL</text>`;
+  for(const px of [70,118])s+=`<rect x="${px-4}" y="${gy+66}" width="8" height="12" fill="#5a3a26"/><circle cx="${px}" cy="${gy+62}" r="7" fill="#3f7a3a"/>`;
+  if(night)s+=`<ellipse cx="94" cy="${gy+86}" rx="40" ry="6" fill="#ffd98a" opacity=".45"/>`}
+ // 프로이트 기념판
+ s+=`<rect x="${o.door?118:104}" y="${gy-14}" width="20" height="10" fill="#e6e0d2" stroke="#777" stroke-width=".5"/><text x="${o.door?128:114}" y="${gy-7.5}" font-size="3.4" text-anchor="middle" fill="#333">S. FREUD 1885</text>`;
+ // 세로 간판 "HOTEL" + "du Brésil"
+ const glow=night?'filter="url(#gl)"':'';s+=`<defs><filter id="gl"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+ s+=`<rect x="58" y="96" width="4" height="4" fill="#222"/><rect x="62" y="80" width="16" height="70" fill="#1f4a32" stroke="${night?'#ffe08a':'#c9a64a'}" stroke-width="1"/>`;
+ 'HOTEL'.split('').forEach((ch,k)=>s+=`<text x="70" y="${94+k*13}" font-size="12" font-weight="900" text-anchor="middle" fill="${night?'#fff1a8':'#e2c04a'}" ${glow}>${ch}</text>`);
+ s+=`<rect x="60" y="152" width="22" height="9" fill="#1f4a32"/><text x="71" y="158.5" font-size="5" font-style="italic" text-anchor="middle" fill="${night?'#fff1a8':'#e2c04a'}">du Brésil</text>`;
+ // 보도·길
+ s+=`<rect y="308" width="${W}" height="8" fill="${night?'#3a3a48':'#a8a4b4'}"/><rect y="316" width="${W}" height="14" fill="${night?'#22222e':'#55556a'}"/>`;
+ if(o.taxi){s+=`<rect x="30" y="318" width="126" height="10" fill="none" stroke="#f2c230" stroke-width="1.5" stroke-dasharray="4 3"/><text x="93" y="326" font-size="6" text-anchor="middle" fill="#f2c230">TAXI · 손님</text>`;
+  for(const [px,c] of [[44,'#c0392b'],[140,'#2e6bb0']])s+=`<circle cx="${px}" cy="292" r="3.5" fill="#e0b89a"/><rect x="${px-3.5}" y="296" width="7" height="11" fill="${c}"/><rect x="${px+5}" y="300" width="6" height="7" fill="#333"/>`}
+ return s+'</svg>'}
+const C=[['① 간판만','지금 건물에 초록 세로 간판 HOTEL·du Brésil과 프로이트 기념판만. 1층 가게는 그대로',{}],
+ ['② 간판 + 호텔 입구','①에 1층 호텔 입구(초록 문틀·유리문·금빛 글씨 HÔTEL DU BRÉSIL)·화분 2개',{door:1}],
+ ['③ ② + 밤 불빛','②에 밤엔 세로 간판 금빛으로 빛나고 로비·창에 불, 문 앞 바닥 빛',{door:1,night:1}],
+ ['④ ③ + 택시 자리','③에 호텔 앞 노란 점선 택시 자리, 가방 든 손님 2명(손님 태우기 미션과 이어질 자리)',{door:1,night:1,taxi:1}]];
+document.getElementById('g').innerHTML=C.map(([t,d,o])=>`<div class="c"><b>${t}</b><i>${d}</i>${fac(o)}</div>`).join('');
+</script></body></html>
