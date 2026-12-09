@@ -198,13 +198,20 @@
   - 찍기 도구 drone_frames.js 새 환경 변수: SIM(게임 시계 넘기기) CROWD·CARS(행인·택시 모으기, 내 차는 카메라 뒤 60m에 숨김, 버스 숨김) SHAKE EASE SKIP WIN·WINC(창문 불) NOSC NOVIS(반투명 대역 숨김=차 유령 없앰). index.html은 찍을 때만 window.__G를 끼워 넣음(파일은 안 바꿈)
 - 넘긴 일: 행인 디자인 → "행인1" 세션(session_01CejgdCYygyQoaiXWdyBQHs), 아래 절 참고
 - 사용자가 답하지 않은 것(= 안 함): 드론 장면 밝게, 릴스 소리 고치기, 낮 릴스 카메라·횡단보도 고치기
-- 알려진 한계: 게임 건물 창문은 낮에도 노란 칸 무늬(텍스처). 사용자가 불 켜진 빌딩이 어색하다고 함
+- 낮 창문 = 하늘 반사 유리(사용자 선택 B안, 2026-12-09 어려운 일 12가 구현, 배포 세션에 요청함). 비교 사진 `docs/mockups/day_windows_result.png`(왼쪽 예전, 오른쪽 새것)
+  - 방식: 그림을 하나 더 만들지 않음(휴대폰 메모리 그대로). `windowMat`의 낮 그림(map)은 모든 창을 반사 유리로 칠하고, 불 켜진 창은 밤 그림(emissiveMap)에만 둠. applyEnv에서 windowMat 재질(`WIN_MATS`, `userData.dayGlass`)은 불빛 세기 = k.win(낮 0, 밤 1). 밤 불빛 배치는 예전과 같음
+  - 남은 한계: 도시가 직접 그린 재질(서울·잠실·제네바·릴·호놀룰루·피지의 CX.tiledMats 등)은 손대지 않아 낮에도 예전 그대로(.12 불빛). 맨해튼 랜드마크 일부(NIGHT.mats)는 낮 .05
 
 ## 행인 디자인 개선 → "행인1" 세션 (2026-12-09, PO7에서 넘김)
 
 - 사용자 선택: 게임 행인 자체를 꾸미기(영상 전용 아님). 시안 `docs/mockups/ped_design.png`(HTML `ped_design.html`): A 머리카락+신발+반팔 / B A+키·체형·가방·모자 / C B+둥근 모서리·코트 / D C+휴대폰·커피컵. **사용자가 D를 고름(2026-12-09, 행인1)** → 구현은 "어려운 일 12 (Fable)"에 넘김
 - 행인 코드: index.html `/* ---------- 거리의 사람들` 근처(약 3920줄~), InstancedMesh 6개(torso·head·legL·legR·armL·armR, PED_N 기본 90), 색 CLOTH·PANTS·SKIN, initPeds·placePed
 - 모든 도시·휴대폰 성능에 영향 → 고른 뒤 구현은 CLAUDE.md 규칙대로 어려운 일(Fable) 세션에 넘김
+- **D안 구현 끝(2026-12-09, 어려운 일 12, 배포 세션에 요청함. 반영은 `git fetch origin main` 후 CHANGELOG로 확인)**. 결과 사진 `docs/mockups/ped_design_result.png`
+  - 물체 6개(그리기 6번) 그대로. 머리카락·모자·숄더백·백팩·코트·커피컵·휴대폰은 같은 모양 안에 넣어 두고 사람마다 켤 조각(`iMask` 비트 `PB`)과 색(`iCols`: 피부·머리카락·가방·모자)을 셰이더(pedMat.onBeforeCompile)에서 고름. 키 0.9~1.1배(`q.sc`), 몸통 폭(`q.w`)
+  - 비율(initPeds): 긴 머리 38%·짧은 50%·민머리 12%, 모자 15%, 숄더백 22%·백팩 18%, 코트 22%(`style.pedCoat`, 피지·호놀룰루·방콕은 0), 긴소매 40%, 커피컵 10%·휴대폰 14%. 도망·싸움·쓰러질 땐 든 물건을 놓음(`q.mk0`)
+  - 성능(맨해튼 130명, 휴대폰 세로, 그래픽 카드 없는 시험기): 그리기 횟수 같음, 프레임 75ms(예전 77ms)로 차이 없음. 처음 만든 모양은 삼각형 +28%·프레임 +7%라 모양을 줄이고 꼭짓점을 함께 쓰게 바꿈. 그래서 먼 거리·저사양에서 소품을 빼는 장치는 넣지 않음
+  - 시험용 `window.__ped`(peds·PED·PB·upd·act). 걷기·무단횡단·도망·치임 동작 그대로, 14개 도시 스모크 통과. 실제 휴대폰 프레임은 재지 못함
 - PO7이 한 영상(모두 소리 포함, 세로만): `docs/videos/nyc_reel_scenes_v2.mp4`(8초 장면 릴스), `docs/videos/nyc_reel_day_crossing.mp4`(6초 낮 6번가·42번가). 도구 `tools/video/drone_frames.js`(SIM·CROWD·CARS·SHAKE·EASE·SKIP·WIN·WINC·NOSC·NOVIS, 첫 줄 주석), `reel_post.py`, `reel_day.py`
 
 ## PO6 → PO7 인수인계 (2026-12-09)
