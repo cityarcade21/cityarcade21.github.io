@@ -3958,7 +3958,7 @@ function updatePeds(dt){
       if(q.s<e.pa||q.s>e.len-e.pb){const n=q.s<e.pa?e.a:e.b,opts=NODES[n].e.filter(o=>o!==e);
         if(opts.length){const ne=pick(opts,Math.random);q.e=ne;q.dir=ne.a===n?1:-1;q.s=ne.a===n?ne.pa+.01:ne.len-ne.pb-.01;   // 다음 길로: 지금 서 있는 쪽 보도를 고른다(건너야 하면 횡단보도로 걸어서)
           const p0=edgeAt(ne,q.s),oa=pedOffset(ne,1),ob=pedOffset(ne,-1),da=Math.hypot(p0.x-p0.dz*oa-q.x,p0.z+p0.dx*oa-q.z),db=Math.hypot(p0.x-p0.dz*ob-q.x,p0.z+p0.dx*ob-q.z);q.toff=q.off=da<db?oa:ob}else{q.dir=-q.dir;q.s=clamp(q.s,e.pa+.01,e.len-e.pb-.01)}}
-      else if(e.drive&&e.len>30&&q.s>10&&q.s<e.len-10&&Math.random()<dt*.012){q.state='cross';q.toff=-q.off;q.csp=rf(1.5,2.4)}}
+      else if(e.drive&&e.len>30&&q.s>10&&q.s<e.len-10&&Math.random()<dt*.005){q.state='cross';q.toff=-q.off;q.csp=rf(1.5,2.4)}}   // 무단횡단 빈도 .012→.005(절반 이하, 2026-12-09 사용자 요청)
     else if(q.state==='cross'){q.hold=Math.abs(q.off)>e.hw-.2&&Math.abs(q.toff-q.off)>e.hw&&q.i%15&&cars.some(([c])=>{const dx=c.x-q.x,dz=c.z-q.z;return Math.hypot(dx,dz)<14&&Math.hypot(c.vx,c.vz)>2&&(c.vx*-dx+c.vz*-dz)>0});const d=q.toff-q.off,st=(q.hold?0:q.csp)*dt;if(Math.abs(d)<=st){q.off=q.toff;q.state='walk'}else q.off+=Math.sign(d)*st}
     const p=edgeAt(q.e,q.s),tx=p.x-p.dz*q.off,tz=p.z+p.dx*q.off,ox=q.x,oz=q.z,gx=tx-q.x,gz=tz-q.z,gl=Math.hypot(gx,gz),mv=(q.state==='cross'?q.csp:q.sp)*dt*1.3;
     const carNear=()=>{for(const [c] of cars){const dx=c.x-q.x,dz=c.z-q.z,d=Math.hypot(dx,dz);if(d<12&&Math.hypot(c.vx,c.vz)>2&&(c.vx*-dx+c.vz*-dz)>0)return true}return false};
