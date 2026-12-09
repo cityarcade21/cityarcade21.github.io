@@ -533,14 +533,55 @@ const wsMats=X=>{if(WM)return WM;const THREE=X.THREE;let sd=5;const r=()=>(sd=sd
     const L=new THREE.MeshLambertMaterial({map:T(c),emissive:0xffffff,emissiveMap:T(e)});return L};
   const L=o=>new THREE.MeshLambertMaterial(o);
   return WM={long:L({map:T(a),emissive:0xffffff,emissiveMap:T(b)}),e501:end('501'),e502:end('502'),roof:L({color:0xc4c3bd}),brick:L({color:0x9c4f3c})}};
-const wsBuild=(b,X)=>{const THREE=X.THREE,M=wsMats(X),f=footAxis(b.pts),h=b.h,ca=Math.cos(f.ang),sa=Math.sin(f.ang);
-  M.long.map.repeat.set(f.w/33.6,h/22.8);M.long.emissiveMap.repeat.copy(M.long.map.repeat);
-  const south=sa>0?1:-1;   // 상자 +x 끝이 남쪽(z 큰 쪽)이면 그쪽이 502
-  const mats=[south>0?M.e502:M.e501,south>0?M.e501:M.e502,M.roof,M.roof,M.long,M.long];   // 상자 면 순서 +x,-x,+y,-y,+z,-z
-  const o=new THREE.Mesh(new THREE.BoxGeometry(f.w,h,f.d),mats);o.position.set(f.x,h/2,f.z);o.rotation.y=-f.ang;X.CUR.add(o);
-  const br=new THREE.Mesh(new THREE.BoxGeometry(f.w+.5,1.3,f.d+.5),M.brick);br.position.set(f.x,.65,f.z);br.rotation.y=-f.ang;X.CUR.add(br);
-  const pr=new THREE.Mesh(new THREE.BoxGeometry(f.w+.3,.9,f.d+.3),M.roof);pr.position.set(f.x,h+.45,f.z);pr.rotation.y=-f.ang;pr.scale.set(1,1,1);X.CUR.add(pr);
-  window.__woosung={x:f.x,z:f.z,ang:f.ang,w:f.w,d:f.d,h};return true};
+const wsBuild=(b,X)=>{const THREE=X.THREE,M=wsMats(X),f=footAxis(b.pts),h=b.h;if(Math.sin(f.ang)<0)f.ang+=Math.PI;const ca=Math.cos(f.ang),sa=Math.sin(f.ang);   // u+가 늘 남쪽이 되게
+  // 축: u = 동 긴 방향(+ 남쪽), v = 옆(+ 동쪽 서초대로74길 쪽). 2026-12-09 사용자 승인 시안 seoul_woosung2 A1: 502동(지도에 이미 있던 남쪽 ㄱ자 동), 동쪽 지상주차장, 북쪽 놀이터, 벽돌+흰 울타리 담
+  const W=(u,v)=>[f.x+ca*u+sa*v,f.z+sa*u-ca*v];
+  const longM=(len,hh)=>{const m=M.long.clone();m.map=M.long.map.clone();m.emissiveMap=M.long.emissiveMap.clone();m.map.needsUpdate=m.emissiveMap.needsUpdate=true;m.map.repeat.set(len/33.6,hh/22.8);m.emissiveMap.repeat.copy(m.map.repeat);return m};
+  const dong=(u,len,hh,end)=>{const [cx,cz]=W(u,0),L=longM(len,hh);
+    const o=new THREE.Mesh(new THREE.BoxGeometry(len,hh,f.d),[end,end,M.roof,M.roof,L,L]);o.position.set(cx,hh/2,cz);o.rotation.y=-f.ang;X.CUR.add(o);
+    const br=new THREE.Mesh(new THREE.BoxGeometry(len+.5,1.3,f.d+.5),M.brick);br.position.set(cx,.65,cz);br.rotation.y=-f.ang;X.CUR.add(br);
+    const pr=new THREE.Mesh(new THREE.BoxGeometry(len+.3,.9,f.d+.3),M.roof);pr.position.set(cx,hh+.45,cz);pr.rotation.y=-f.ang;X.CUR.add(pr)};
+  dong(0,f.w,h,M.e501);                                   // 지도에 있는 긴 동 = 501(23층)
+  const u502=66;                                          // 502동(지도의 ㄱ자 동, ws502Build가 그림) 가운데 자리
+  // 바닥 판·상자 모으기(축 기준 상자 → 세계)
+  const G={};const put=(k,geo)=>(G[k]=G[k]||[]).push(geo);
+  const bx=(k,su,sy,sv,u,y,v)=>{const [x,z]=W(u,v);put(k,new THREE.BoxGeometry(su,sy,sv).rotateY(-f.ang).translate(x,y,z))};
+  // 동쪽 주차장: 아스팔트 + 흰 칸 선 + 세워 둔 차 두 줄
+  const pu0=-f.w/2-2,pu1=u502-21;bx('asph',pu1-pu0,.06,17,(pu0+pu1)/2,.03,19);
+  let k=0;for(let u=pu0+1.4;u<pu1-1.4;u+=2.6){bx('line',.12,.07,5,u-1.3,.04,23);bx('line',.12,.07,5,u-1.3,.04,15);
+    for(const v of [23,15]){if(((k*7+(v>20?3:0))%5)===0){k++;continue}const c=['cw','ck','cs','cr','cw','ck'][(k*5+v)%6];k++;
+      bx(c,1.8,1.1,4.4,u,.75,v);bx(c,1.6,.6,2.3,u,1.55,v+(v>20?.3:-.3));bx('cg',1.62,.45,2.1,u,1.55,v+(v>20?.3:-.3))}}
+  // 북쪽 놀이터: 초록 고무 바닥, 주황 모래, 파란 공 집, 주황 로켓 미끄럼틀, 노란 흔들 놀이
+  const g0=-f.w/2-16;bx('grn',22,.08,26,g0,.04,1);bx('sand',12,.1,14,g0,.06,1);
+  { const [x,z]=W(g0-3,-4);put('blue',new THREE.SphereGeometry(1.6,12,8).translate(x,1.7,z));const [rx,rz]=W(g0+3,5);put('org',new THREE.CylinderGeometry(.9,.9,4,10).translate(rx,2,rz));put('org',new THREE.ConeGeometry(1.1,1.6,10).translate(rx,4.8,rz));
+    bx('sld',1,.25,5,g0+3,1.4,9);for(const [u,v] of [[g0-6,6],[g0-2,8],[g0+5,-6]]){const [sx,sz]=W(u,v);put('yel',new THREE.SphereGeometry(.45,8,6).translate(sx,.6,sz))}}
+  // 서쪽 나무 줄
+  for(let u=-f.w/2;u<u502+15;u+=8){const [x,z]=W(u,-17.5);put('trunk',new THREE.CylinderGeometry(.18,.22,2.2,6).translate(x,1.1,z));put('leaf',new THREE.SphereGeometry(2.2,8,6).translate(x,3.4,z))}
+  // 담: 단지 땅(OSM 서초우성5차아파트)을 2% 안으로, 동쪽 길가 입구 8m 비움. 붉은 벽돌 아랫단 0.6m + 흰 쇠 울타리 1.8m
+  const LOT=[[-140,275],[-83,254],[-18,419],[-78,439]],C=[-79,347],IN=LOT.map(p=>[p[0]+(C[0]-p[0])*.03,p[1]+(C[1]-p[1])*.03]);const [gx,gz]=W(0,30);
+  for(let i=0;i<4;i++){const A=IN[i],B=IN[(i+1)%4],dx=B[0]-A[0],dz=B[1]-A[1],L=Math.hypot(dx,dz),an=Math.atan2(dz,dx);
+    let t0=-1,t1=-1;if(i===1){const t=((gx-A[0])*dx+(gz-A[1])*dz)/(L*L);t0=t-4/L;t1=t+4/L}
+    const seg=(s0,s1)=>{if(s1-s0<=0)return;const l=(s1-s0)*L,m=(s0+s1)/2,x=A[0]+dx*m,z=A[1]+dz*m;
+      put('wb',new THREE.BoxGeometry(l,.6,.35).rotateY(-an).translate(x,.3,z));
+      for(const y of [1.1,1.75])put('fen',new THREE.BoxGeometry(l,.06,.06).rotateY(-an).translate(x,y,z));
+      for(let d=0;d<=l;d+=.9){const q=s0+d/L;put('fen',new THREE.BoxGeometry(.05,1.2,.05).translate(A[0]+dx*q,1.2,A[1]+dz*q))}
+      for(let d=0;d<=l;d+=1.2){const q=s0+d/L;CX.solids.push([A[0]+dx*q,A[1]+dz*q,.4])}};
+    if(t0<0)seg(0,1);else{seg(0,t0);seg(t1,1)}}
+  const MM={asph:0x55575b,line:0xe8e8e8,cw:0xe6e6e4,ck:0x26282c,cs:0x9aa3aa,cr:0xa8302a,cg:0x2a3440,grn:0x3f9a5c,sand:0xd88a4a,blue:0x2d7fc0,org:0xe07a32,sld:0x8bbf3a,yel:0xf0c330,trunk:0x5a4030,leaf:0x2f7d45,wb:0x9c4f3c,fen:0xf2f2f0};
+  for(const key in G)X.CUR.add(new THREE.Mesh(merge(THREE,G[key]),new THREE.MeshLambertMaterial({color:MM[key]})));
+  window.__woosung={x:f.x,z:f.z,ang:f.ang,w:f.w,d:f.d,h,u502};return true};
+// 502동: 지도의 남쪽 ㄱ자 건물(가운데 약 x-64 z401, 61m). 벽은 501과 같은 복도식 무늬, 남쪽 벽 동쪽 끝에 끝벽 그림(우성5차·502)
+const ws502Build=(b,X)=>{const THREE=X.THREE,M=wsMats(X),P=b.pts,h=b.h;let cx=0,cz=0;for(const p of P){cx+=p[0];cz+=p[1]}cx/=P.length;cz/=P.length;
+  if(!M.l502){const m=M.long.clone();m.map=M.long.map.clone();m.emissiveMap=M.long.emissiveMap.clone();m.map.needsUpdate=m.emissiveMap.needsUpdate=true;m.map.repeat.set(1/33.6,1/22.8);m.emissiveMap.repeat.copy(m.map.repeat);M.l502=m}
+  const o=new THREE.Mesh(extrude(THREE,P,cx,cz,h),[M.roof,M.l502]);o.position.set(cx,0,cz);X.CUR.add(o);
+  const br=new THREE.Mesh(extrude(THREE,P,cx,cz,1.3),M.brick);br.position.set(cx,0,cz);br.scale.set(1.02,1,1.02);X.CUR.add(br);
+  // 남쪽을 보는 가장 긴 벽 → 그 동쪽 끝 14m에 끝벽 그림
+  let best=null;for(let i=0;i<P.length;i++){const a=P[i],c=P[(i+1)%P.length],dx=c[0]-a[0],dz=c[1]-a[1],L=Math.hypot(dx,dz);let nx=dz/L,nz=-dx/L;const mx=(a[0]+c[0])/2,mz=(a[1]+c[1])/2;if((mx+nx-cx)**2+(mz+nz-cz)**2<(mx-cx)**2+(mz-cz)**2){nx=-nx;nz=-nz}
+    if(nz>.5&&(!best||L>best.L))best={a,c,L,nx,nz}}
+  if(best){let {a,c,L,nx,nz}=best;if(a[0]>c[0])[a,c]=[c,a];const ux=(c[0]-a[0])/L,uz=(c[1]-a[1])/L,ew=Math.min(14,L),mx=c[0]-ux*ew/2+nx*.15,mz=c[1]-uz*ew/2+nz*.15;
+    const pl=new THREE.Mesh(new THREE.PlaneGeometry(ew,h),M.e502);pl.position.set(mx,h/2,mz);pl.rotation.y=Math.atan2(nx,nz);X.CUR.add(pl)}
+  return true};
+const is502=b=>{if(b.h<50||b.h>75)return false;let x=0,z=0;for(const p of b.pts){x+=p[0];z+=p[1]}x/=b.pts.length;z/=b.pts.length;return Math.hypot(x+63.8,z-401.3)<6};
 const isWS=b=>{if(b.h<50||b.h>80)return false;let x=0,z=0;for(const p of b.pts){x+=p[0];z+=p[1]}x/=b.pts.length;z/=b.pts.length;return Math.hypot(x+88.8,z-339.3)<8};
-const cb=CX.building;CX.building=(b,X)=>isWS(b)?wsBuild(b,X):cb(b,X)}
+const cb=CX.building;CX.building=(b,X)=>isWS(b)?wsBuild(b,X):is502(b)?ws502Build(b,X):cb(b,X)}
 return CX})();
