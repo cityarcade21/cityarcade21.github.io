@@ -1,0 +1,88 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>릴 오텔 드 빌 역·대형마트 시안</title>
+<style>
+body{margin:0;background:#1b1d24;font-family:Arial,"Noto Sans KR",sans-serif;color:#eee;padding:24px}
+h1{font-size:26px;margin:0 0 6px}.sub{color:#aab;font-size:15px;margin-bottom:16px}
+.refs{display:flex;gap:12px;margin-bottom:22px}.refs figure{margin:0;width:420px}.refs img{width:420px;height:260px;object-fit:cover;border-radius:8px;display:block}
+.refs figcaption{font-size:12px;color:#99a;margin-top:4px}
+.row{display:flex;gap:22px}.ph{width:390px}
+.ph svg{display:block;border-radius:26px;box-shadow:0 0 0 4px #444}
+.ph h2{font-size:20px;margin:12px 0 4px}.ph p{font-size:14px;color:#bbc;margin:0;line-height:1.45}
+.names{display:flex;gap:16px;margin-top:26px}.nm{width:300px;background:#e8eaec;border-radius:8px;padding:14px;color:#222}
+.nm b{display:block;font-size:13px;color:#555;margin-bottom:8px}.nm div{font:900 30px Arial;color:#d4202a;letter-spacing:1px}
+</style></head><body>
+<h1>오텔 드 빌 역 + 대형마트(V2 쇼핑몰) 시안</h1>
+<div class="sub">실제 사진(위)을 보고 그린 휴대폰 세로 화면. 간판 글자는 가상 이름 1번(GRAND PANIER)으로 넣어 둠. 지하철 표지는 게임 속 파란 M 그대로(실제 노란 로고 안 씀)</div>
+<div class="refs">
+<figure><img src="lille_ref/v2_hdv_exit.jpg"><figcaption>실제: 역 출구(오른쪽, 비스듬한 유리 지붕)와 V2 흰 아치 입구 · AirScott, CC BY-SA 4.0</figcaption></figure>
+<figure><img src="lille_ref/v2_auchan_front.jpg"><figcaption>실제: 대형마트 정면, 넓은 주차장, 뒤 벽돌 주차빌딩 · Jiel Beaumadier, CC BY-SA 3.0</figcaption></figure>
+<figure><img src="lille_ref/v2_inside.jpg"><figcaption>실제: 쇼핑몰 안(게임에서는 안 들어감) · Jiel Beaumadier, CC BY-SA 3.0</figcaption></figure>
+</div>
+<div class="row" id="row"></div>
+<div class="names" id="names"></div>
+<script>
+const NAME='GRAND PANIER';
+const C=[
+ {t:'① 사진 그대로 (추천)',d:'낮고 긴 흰 쇼핑몰 + 흰 반원 아치 입구(가운데 둥근 등) + 빨간 간판, 앞 주차장에 세워 둔 차, 뒤 벽돌 주차빌딩. 역 출구는 사진처럼 비스듬한 유리 지붕 + 파란 M',park:1,garage:1,exit:'glass',plaza:0,night:0},
+ {t:'② 가볍게',d:'쇼핑몰·아치·간판만. 주차장 차와 주차빌딩 없음(휴대폰 부담 가장 적음). 역 출구는 지금 게임의 벽돌 입구에 이름판만',park:0,garage:0,exit:'brick',plaza:0,night:0},
+ {t:'③ 광장형',d:'사진 1처럼 역 출구와 아치 사이를 걷는 광장(가로등·화분)으로. 주차장은 옆으로 비킴. 걷기 모드로 내려 둘러보기 좋음',park:2,garage:1,exit:'glass',plaza:1,night:0},
+ {t:'④ ①의 밤 모습',d:'①과 같은 모양. 밤에 아치 둥근 등·간판·유리 지붕에 불이 켜지고 주차장 가로등이 노랗게 빛남',park:1,garage:1,exit:'glass',plaza:0,night:1},
+];
+function scene(o){const N=o.night,g=[];const W=390,H=844;
+ g.push(`<defs><linearGradient id="sk${o.i}" x1="0" y1="0" x2="0" y2="1">${N?'<stop offset="0" stop-color="#0d1430"/><stop offset="1" stop-color="#2b3566"/>':'<stop offset="0" stop-color="#8fb6e0"/><stop offset="1" stop-color="#dfe8f0"/>'}</linearGradient>
+ <linearGradient id="gl${o.i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${N?'#ffe8a8':'#bcd8ea'}" stop-opacity=".85"/><stop offset="1" stop-color="${N?'#c99a40':'#6f93ad'}" stop-opacity=".7"/></linearGradient>
+ <pattern id="br${o.i}" width="12" height="6" patternUnits="userSpaceOnUse"><rect width="12" height="6" fill="${N?'#4a2a24':'#a24c3c'}"/><path d="M0 6H12M6 0V3M0 3H12M0 3V6M12 3V6" stroke="${N?'#2c1814':'#7c3528'}" stroke-width=".8"/></pattern></defs>`);
+ g.push(`<rect width="${W}" height="${H}" fill="url(#sk${o.i})"/>`);
+ if(N)for(let k=0;k<30;k++)g.push(`<circle cx="${(k*73)%W}" cy="${20+(k*37)%200}" r="1" fill="#fff" opacity=".6"/>`);
+ // 먼 고층(대학가 흰 콘크리트)
+ g.push(`<rect x="10" y="250" width="44" height="110" fill="${N?'#2a3050':'#cfd5dc'}"/><rect x="300" y="235" width="50" height="125" fill="${N?'#2a3050':'#d6dbe0'}"/><rect x="318" y="235" width="6" height="125" fill="#2d5db0" opacity=".8"/>`);
+ // 주차빌딩(벽돌, 층 띠)
+ if(o.garage){g.push(`<rect x="214" y="268" width="170" height="92" fill="url(#br${o.i})"/>`);for(let f=0;f<4;f++)g.push(`<rect x="214" y="${278+f*22}" width="170" height="8" fill="${N?'#1a1a22':'#3a3a40'}" opacity=".75"/>`)}
+ // 쇼핑몰 몸체
+ const top=330,bot=430;
+ g.push(`<rect x="-5" y="${top}" width="400" height="${bot-top}" fill="${N?'#555b6e':'#eceeef'}"/><rect x="-5" y="${top}" width="400" height="12" fill="${N?'#3c4050':'#c9cdd2'}"/>`);
+ g.push(`<rect x="-5" y="${bot-34}" width="400" height="34" fill="${N?'#2c3a4c':'#8fa6b6'}" opacity=".9"/>`);
+ for(let x=6;x<390;x+=26)g.push(`<rect x="${x}" y="${bot-32}" width="2" height="32" fill="${N?'#1c2430':'#5f6f7a'}"/>`);
+ if(N)g.push(`<rect x="-5" y="${bot-34}" width="400" height="34" fill="#ffd98a" opacity=".35"/>`);
+ // 간판(빨간 글자 + 흰 판)
+ g.push(`<rect x="10" y="${top+18}" width="128" height="28" rx="3" fill="${N?'#f4f4f4':'#fff'}"/><text x="74" y="${top+38}" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="14" textLength="116" lengthAdjust="spacingAndGlyphs" fill="#d4202a" ${N?'style="filter:drop-shadow(0 0 5px #ff4a4a)"':''}>${NAME}</text>`);
+ // 흰 반원 아치(입구)
+ const ax=200,ar=52;g.push(`<path d="M${ax-ar} ${bot} V${bot-60} A${ar} ${ar} 0 0 1 ${ax+ar} ${bot-60} V${bot}" fill="none" stroke="${N?'#e8e8f0':'#fafafa'}" stroke-width="14"/>`);
+ g.push(`<path d="M${ax-ar} ${bot} V${bot-60} A${ar} ${ar} 0 0 1 ${ax+ar} ${bot-60} V${bot}" fill="none" stroke="${N?'#9aa':'#d8dadc'}" stroke-width="2" transform="translate(4,2)"/>`);
+ g.push(`<line x1="${ax}" y1="${bot-112}" x2="${ax}" y2="${bot-82}" stroke="#666" stroke-width="2"/><circle cx="${ax}" cy="${bot-72}" r="12" fill="${N?'#fff6d0':'#f2f2f2'}" stroke="#bbb" ${N?'style="filter:drop-shadow(0 0 10px #ffe9a0)"':''}/>`);
+ g.push(`<rect x="${ax-34}" y="${bot-40}" width="68" height="40" fill="${N?'#ffe29a':'#4d6676'}" opacity="${N?.8:.9}"/><line x1="${ax}" y1="${bot-40}" x2="${ax}" y2="${bot}" stroke="#333"/>`);
+ // 땅
+ g.push(`<rect x="0" y="${bot}" width="${W}" height="${H-bot}" fill="${N?'#1f2230':'#6d6e74'}"/>`);
+ if(o.plaza){g.push(`<polygon points="120,${bot} 290,${bot} 390,${H} 20,${H}" fill="url(#br${o.i})"/>`);
+   for(const [x,y,s] of [[150,470,1],[260,470,1],[110,560,1.4],[300,560,1.4]]){g.push(`<line x1="${x}" y1="${y}" x2="${x}" y2="${y-50*s}" stroke="#333" stroke-width="${2*s}"/><circle cx="${x}" cy="${y-50*s}" r="${4*s}" fill="${N?'#ffe9a0':'#ddd'}"/>`)}
+   for(const [x,y,s] of [[180,500,1],[230,500,1],[150,640,1.6]])g.push(`<rect x="${x-8*s}" y="${y-8*s}" width="${16*s}" height="${10*s}" fill="#777"/><circle cx="${x}" cy="${y-12*s}" r="${9*s}" fill="#3f7a3a"/>`)}
+ else g.push(`<polygon points="150,${bot} 250,${bot} 300,${H} 90,${H}" fill="${N?'#3a3c48':'#9fa0a6'}"/>`);
+ // 주차장 차
+ if(o.park){const cols=['#c33','#ddd','#335','#888','#2a5fb8','#eee','#444','#a83'];let k=0;
+   const rows=o.park===2?[[455,.55,0,110],[500,.75,0,90]]:[[450,.5,0,390],[490,.7,0,390],[545,.95,0,390]];
+   for(const [y,s,x0,x1] of rows)for(let x=x0+6;x<x1;x+=34*s){if(!o.plaza&&x>130&&x<270)continue;const c=cols[k++%8];
+     g.push(`<rect x="${x}" y="${y}" width="${28*s}" height="${16*s}" rx="${4*s}" fill="${c}"/><rect x="${x+5*s}" y="${y-6*s}" width="${18*s}" height="${8*s}" rx="${3*s}" fill="${c}"/><rect x="${x+7*s}" y="${y-4*s}" width="${14*s}" height="${5*s}" fill="${N?'#223':'#9cc'}"/>`)}
+   if(N)for(const x of [60,330])g.push(`<line x1="${x}" y1="560" x2="${x}" y2="440" stroke="#555" stroke-width="3"/><circle cx="${x}" cy="440" r="6" fill="#ffd27a" style="filter:drop-shadow(0 0 12px #ffc44a)"/><ellipse cx="${x}" cy="565" rx="50" ry="10" fill="#ffc44a" opacity=".18"/>`)}
+ // 역 출구(오른쪽 앞)
+ const ex=o.plaza?255:270,ey=o.plaza?700:690;
+ if(o.exit==='glass'){
+   g.push(`<polygon points="${ex},${ey} ${ex+120},${ey} ${ex+120},${ey-150} ${ex+40},${ey-150}" fill="url(#gl${o.i})" stroke="#4c5560" stroke-width="5"/>`);
+   g.push(`<polygon points="${ex+40},${ey-150} ${ex+130},${ey-150} ${ex+130},${ey-172} ${ex+20},${ey-172}" fill="#5a636e"/>`);
+   for(const t of [.33,.66])g.push(`<line x1="${ex+40*(1-t)+120*t}" y1="${ey-150}" x2="${ex+120*t}" y2="${ey}" stroke="#4c5560" stroke-width="3"/>`);
+   g.push(`<line x1="${ex}" y1="${ey}" x2="${ex+40}" y2="${ey-150}" stroke="#3a424c" stroke-width="7"/>`);
+   g.push(`<rect x="${ex+30}" y="${ey-60}" width="60" height="60" fill="${N?'#3b2f1a':'#22303c'}" opacity=".7"/>`);
+ }else{
+   g.push(`<rect x="${ex}" y="${ey-90}" width="110" height="90" fill="url(#br${o.i})"/><rect x="${ex-6}" y="${ey-98}" width="122" height="10" fill="#6a6e74"/><rect x="${ex+30}" y="${ey-60}" width="50" height="60" fill="#1d1f24"/>`);
+ }
+ g.push(`<rect x="${ex+6}" y="${o.exit==='glass'?ey-196:ey-128}" width="104" height="20" fill="#14326b"/><text x="${ex+58}" y="${o.exit==='glass'?ey-181:ey-113}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">HOTEL DE VILLE</text>`);
+ // 파란 M 기둥
+ const mx=ex-22;g.push(`<line x1="${mx}" y1="${ey}" x2="${mx}" y2="${ey-110}" stroke="#3c3f46" stroke-width="4"/><rect x="${mx-17}" y="${ey-146}" width="34" height="34" fill="#fff"/><rect x="${mx-15}" y="${ey-144}" width="30" height="30" fill="#1d5fb4" ${N?'style="filter:drop-shadow(0 0 8px #5aa0ff)"':''}/><text x="${mx}" y="${ey-121}" text-anchor="middle" font-size="24" font-weight="900" fill="#fff">M</text>`);
+ // 행인
+ for(const [x,y,s,c] of [[120,620,1.3,'#2b6'],[205,560,1,'#c44'],[330,770,1.6,'#446']])g.push(`<rect x="${x-5*s}" y="${y-28*s}" width="${10*s}" height="${18*s}" rx="${3*s}" fill="${c}"/><rect x="${x-4*s}" y="${y-10*s}" width="${8*s}" height="${10*s}" fill="#333"/><circle cx="${x}" cy="${y-33*s}" r="${5*s}" fill="#e7b98f"/>`);
+ // HUD 흉내(미니맵·돈)
+ g.push(`<rect x="12" y="44" width="120" height="30" rx="6" fill="#1b1d26cc"/><text x="22" y="64" font-size="12" fill="#aab">CASH</text><text x="62" y="65" font-size="16" font-weight="900" fill="#7fd">$120</text>`);
+ g.push(`<rect x="12" y="82" width="120" height="120" rx="8" fill="#1d1f2c" stroke="#e05a9a" stroke-width="2"/><path d="M20 160 L124 110" stroke="#ffcf3f" stroke-width="3"/><circle cx="76" cy="134" r="9" fill="#1d5fb4" stroke="#fff" stroke-width="2"/><text x="76" y="138" text-anchor="middle" font-size="10" font-weight="900" fill="#fff">M</text><text x="76" y="154" text-anchor="middle" font-size="7" font-weight="700" fill="#fff">HOTEL DE VILLE</text><path d="M62 186 l6 -12 l6 12 z" fill="#fff"/>`);
+ return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${g.join('')}</svg>`}
+const row=document.getElementById('row');C.forEach((o,i)=>{o.i=i;row.insertAdjacentHTML('beforeend',`<div class="ph">${scene(o)}<h2>${o.t}</h2><p>${o.d}</p></div>`)});
+const NM=[['1 (추천)','GRAND PANIER'],['2','MARCHÉ DU NORD'],['3','HYPER FLANDRE'],['4','PANIER ROUGE']];
+document.getElementById('names').innerHTML='<div style="font-size:18px;width:120px;padding-top:20px">가상 간판<br>이름 후보</div>'+NM.map(([k,n])=>`<div class="nm"><b>이름 ${k}</b><div>${n}</div></div>`).join('');
+</script></body></html>
