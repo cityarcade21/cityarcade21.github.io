@@ -14,7 +14,7 @@ window.CITY={
   // 켜고 끄는 기능(엔진 ENGINE_PLAN 3단계). 끄면 그 자료와 관련 물체를 쓰지 않는다
   features:{plaza:true,park:true,landmarks:true,curb:true},
   // 걷는 사람(2026-12-09 사용자 선택): 130명, 절반 남짓은 명소 둘레에 몰림. 첫 곳(타임스퀘어)이 가장 넓어 사람도 가장 많음
-  style:{peds:130,crowdShare:.55,crowd:[{lon:-73.9855,lat:40.7580,r:230},{lon:-73.9787,lat:40.7587,r:110},{lon:-73.9760,lat:40.7585,r:80},{lon:-73.9772,lat:40.7527,r:100},{lon:-73.9733,lat:40.7641,r:110},{lon:-73.9840,lat:40.7538,r:80}]},   // 타임스퀘어, 록펠러 센터, 세인트 패트릭, 그랜드 센트럴, 그랜드 아미 플라자(플라자·애플 큐브). 콜럼버스 서클은 지도 끝이라 넣으면 한곳에 쏠려 뺌
+  style:{peds:130,treeMul:.5,crowdShare:.55,crowd:[{lon:-73.9855,lat:40.7580,r:230},{lon:-73.9787,lat:40.7587,r:110},{lon:-73.9760,lat:40.7585,r:80},{lon:-73.9772,lat:40.7527,r:100},{lon:-73.9733,lat:40.7641,r:110},{lon:-73.9840,lat:40.7538,r:80}]},   // 타임스퀘어, 록펠러 센터, 세인트 패트릭, 그랜드 센트럴, 그랜드 아미 플라자(플라자·애플 큐브). 콜럼버스 서클은 지도 끝이라 넣으면 한곳에 쏠려 뺌
   goal:20000,                     // 다음 도시로 가는 여행 경비 목표
   // 시작 화면 소개 문구에서 도시마다 다른 한 문장
   blurb:'Real Midtown streets, live New York time and weather.',
@@ -30,7 +30,7 @@ window.CITY={
     {n:'CARNEGIE HALL',x:-121,z:-477,sign:'CARNEGIE HALL',st:'carnegie',carnegie:1,h:48,noShop:1},
     {n:'RADIO CITY',x:148,z:20,radio:1,noShop:1},
     {n:'ROCKEFELLER CTR',x:222,z:88,sign:'30 ROCKEFELLER PLAZA',st:'rock'},
-    {n:'MoMA',x:241,z:-217,sign:'MoMA',sub:'THE MUSEUM OF MODERN ART',st:'moma'},
+    {n:'MoMA',x:230,z:-215,moma:1},{n:'53W53',x:176,z:-220,w53:1,noMap:1},{n:'MUSEUM TOWER',x:269,z:-220,mtw:1,noMap:1},{n:'MoMA 1939',x:300,z:-220,gws:1,noMap:1},
     {n:"ST. PATRICK'S",x:520,z:1,cathedral:1},
     {n:'CHRYSLER BUILDING',x:937,z:645,mm:'CHRYSLER',chrysler:1,h:70},{n:'NY PUBLIC LIBRARY',x:346,z:771,mm:'LIBRARY',nypl:1,h:22},   // 2026-12-09 영역을 바꾸면서 지도 안으로 들어옴(예전에는 지도 밖, 보이기만 했음. 2026-12-08 시안 6·8)
     {n:'THE PLAZA',x:315,z:-658,sign:'THE PLAZA',st:'plaza',plazaH:1,noShop:1},
