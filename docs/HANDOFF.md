@@ -81,6 +81,12 @@
 - 도시 목록: index.html `<!--CITY-LOAD-->` 안 `ALL` 한 곳
 - `lib/`: three.js r128, GLTFLoader / `sfx/`: 소리(Kay 목소리 `sfx/kay/`) / `img/cities/`: 도시 카드 사진 / `tools/`: 도구와 시험 스크립트 / `docs/mockups/`: 시안
 
+## 맨해튼8 (2026-12-09)
+
+- 사용자 선택 1: 엠파이어 스테이트·유엔·브라이언트 파크를 넣고 새 지도·LOVE와 함께 배포 요청함(커밋 dbfdde7, 배포 세션). **실제 주소 확인 남음**(VERSION이 0.321보다 오르고 맨해튼에서 ESB·유엔 깃발·스케이트장이 보이는지)
+- 자리·모양 메모는 docs/CHANGELOG.md 맨 아래 (맨해튼8) 줄, 실제에 맞춘 점은 docs/decisions.md 맨 아래. 게임 화면 `docs/mockups/ny_new3_ingame.jpg`. 코드는 extras.js 맨 아래 "새 명소 셋" 블록, city.js landmarks의 esb·un·unGA·unPod·unGun·unFlags·bpark
+- 시험: `?date=2026-07-01`(브라이언트 파크 여름 잔디), `hour=21.03`(ESB 정각 반짝임). 남은 할 일: 크라이슬러 로비(걸어서 건물 안 들어가는 새 기능 필요)
+
 ## 맨해튼7 → 맨해튼8 인수인계 (2026-12-09)
 
 - 브랜치 `claude/cool-meitner-e3u47p`, 마지막 커밋 69387f0(최신 main + 어려운 일 12 새 지도 합침, city.js v=70, map.js v=48, extras.js v=76). **배포 요청 아직 안 함**(어려운 일 12도 새 지도를 배포 요청하지 않고 맨해튼 세션이 명소와 함께 요청하기로 함)
