@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>제네바 모습 시안</title>
+<style>
+body{margin:0;background:#20242a;font-family:'WenQuanYi Zen Hei',sans-serif;color:#fff}
+.row{display:flex;gap:16px;padding:16px}
+.ph{width:390px;height:844px;background:#000;border-radius:28px;overflow:hidden;position:relative;flex:none}
+.ph h2{position:absolute;left:0;right:0;top:0;margin:0;padding:12px 14px;font-size:22px;background:rgba(0,0,0,.55);z-index:2}
+.ph h2 small{display:block;font-size:14px;color:#ddd;font-weight:normal;margin-top:4px}
+.ref{position:absolute;left:0;top:76px;width:390px;height:220px;background-size:cover;background-position:center}
+.ref span{position:absolute;right:6px;bottom:4px;font-size:12px;background:rgba(0,0,0,.6);padding:2px 6px;border-radius:4px}
+canvas{position:absolute;left:0;top:296px;width:390px;height:548px}
+.tag{position:absolute;left:8px;top:304px;font-size:13px;background:rgba(0,0,0,.6);padding:3px 8px;border-radius:4px;z-index:2}
+</style></head><body>
+<div class="row" id="row"></div>
+<script>
+const V=[
+ {n:'①',t:'호숫가 호텔 거리',s:'크림·흰 돌벽 + 회색 망사르드 지붕, 쇠 발코니',ref:'geneva_ref/quai2.jpg',
+  walls:['#f1ead9','#e9dfc9','#f4f0e6','#e3d6bd','#efe4cf'],roof:'mansard',roofC:'#4b5058',sign:true},
+ {n:'②',t:'구시가지 색',s:'베이지·황토·연주황 돌벽 + 붉은 갈색 기와 지붕, 초록 덧창',ref:'geneva_ref/aerial.jpg',
+  walls:['#dcc6a2','#c9a77c','#e2cba8','#d0ae8e','#d8b98a'],roof:'tile',roofC:'#9a4d38',shut:'#3f6b4a'},
+ {n:'③',t:'섞기 (실제와 가장 비슷)',s:'호숫가 첫 줄·큰 길은 ①, 안쪽 골목·남쪽 언덕은 ②',ref:'geneva_ref/view.jpg',mix:true},
+];
+const W=390,H=548,F=300,CX=195,CY=120,CAMH=4.5;
+function P(x,y,z){return [CX+x*F/z, CY-(y-CAMH)*F/z]}
+function quad(g,a,b,c,d,fill,stroke){g.beginPath();[a,b,c,d].forEach((p,i)=>{const q=P(...p);i?g.lineTo(...q):g.moveTo(...q)});g.closePath();g.fillStyle=fill;g.fill();if(stroke){g.strokeStyle=stroke;g.lineWidth=.6;g.stroke()}}
+function rnd(s){return()=>{s=(s*9301+49297)%233280;return s/233280}}
+function scene(cv,v){
+ const g=cv.getContext('2d');cv.width=W*2;cv.height=H*2;g.scale(2,2);
+ g.save();g.beginPath();g.rect(0,0,W,320);g.clip();
+ // 하늘
+ let gr=g.createLinearGradient(0,0,0,CY);gr.addColorStop(0,'#7fb3e3');gr.addColorStop(1,'#d6e8f5');g.fillStyle=gr;g.fillRect(0,0,W,CY+1);
+ // 먼 산(살레브·알프스)
+ g.fillStyle='#9fb0c4';g.beginPath();g.moveTo(0,CY);[[0,CY-14],[40,CY-22],[90,CY-30],[130,CY-24],[170,CY-12],[200,CY-8],[260,CY-6],[390,CY-4],[390,CY]].forEach(p=>g.lineTo(...p));g.fill();
+ g.fillStyle='#eef3f8';g.beginPath();g.moveTo(70,CY-26);g.lineTo(90,CY-30);g.lineTo(108,CY-27);g.lineTo(96,CY-25);g.lineTo(84,CY-26);g.fill();
+ // 호수(왼쪽)
+ gr=g.createLinearGradient(0,CY,0,H);gr.addColorStop(0,'#5d93b8');gr.addColorStop(1,'#2f6a91');g.fillStyle=gr;g.fillRect(0,CY,W,H-CY);
+ // 땅(오른쪽 길 쪽)
+ quad(g,[-14,0,1.2],[-14,0,400],[40,0,400],[40,0,1.2],'#8f8f8a');
+ // 호숫가 산책로·잔디
+ quad(g,[-14,0,1.2],[-14,0,400],[-8,0,400],[-8,0,1.2],'#cbbfa6');
+ quad(g,[-13.2,0,1.2],[-13.2,0,400],[-14,0,400],[-14,0,1.2],'#b9ad94');
+ // 차도
+ quad(g,[-7,0,1.2],[-7,0,400],[7,0,400],[7,0,1.2],'#5b5d60');
+ quad(g,[-8,0,1.2],[-8,0,400],[-7,0,400],[-7,0,1.2],'#d8d2c4');quad(g,[7,0,1.2],[7,0,400],[8,0,400],[8,0,1.2],'#d8d2c4');
+ quad(g,[8,0,1.2],[8,0,400],[11,0,400],[11,0,1.2],'#b7b0a2');
+ // 흰 차선(가운데 실선 + 점선)
+ for(let z=4;z<400;z+=9)quad(g,[-3.6,.01,z],[-3.6,.01,z+4],[-3.45,.01,z+4],[-3.45,.01,z],'#f4f4f0');
+ for(let z=4;z<400;z+=9)quad(g,[3.45,.01,z],[3.45,.01,z+4],[3.6,.01,z+4],[3.6,.01,z],'#f4f4f0');
+ quad(g,[-.1,.01,1.2],[-.1,.01,400],[.1,.01,400],[.1,.01,1.2],'#f4f4f0');
+ // 제도 분수(호수 멀리)
+ const jb=P(-260,0,620),jt=P(-260,140,620);g.fillStyle='rgba(255,255,255,.95)';g.beginPath();g.moveTo(jb[0]-3,jb[1]);g.lineTo(jt[0]-1,jt[1]);g.quadraticCurveTo(jt[0]+6,jt[1]-4,jt[0]+12,jt[1]+16);g.lineTo(jb[0]+4,jb[1]);g.fill();
+ g.fillStyle='rgba(255,255,255,.45)';g.beginPath();g.ellipse(jt[0]+10,jt[1]+30,9,26,.2,0,7);g.fill();
+ // 건너편 호숫가(먼 건물 띠)
+ const r0=rnd(7);for(let x=-600;x<-60;x+=14){const p=P(x,0,700),q=P(x+12,10+r0()*14,700);g.fillStyle=['#e8e0cf','#d9cdb6','#f0ebe0'][Math.floor(r0()*3)];g.fillRect(p[0],q[1],q[0]-p[0],p[1]-q[1])}
+ // 오른쪽 건물들
+ const r=rnd(v.n.charCodeAt(0)*13+5);let z=12;const B=[];
+ let i=0;while(z<260){const w=13+r()*9;B.push([z,z+w,i++]);z+=w+0.3}
+ B.reverse().forEach(([z0,z1,k])=>{
+  let lake=!v.mix||k<4||k%5==0; let st=v.mix?(lake?V[0]:V[1]):v;
+  const rr=rnd(k*31+7);const wall=st.walls[Math.floor(rr()*st.walls.length)];
+  const fl=st.roof=='mansard'?6:4+Math.floor(rr()*2), h=fl*3.3+1;const X=11;
+  quad(g,[X,0,z0],[X,h,z0],[X,h,z1],[X,0,z1],wall,'#00000030');
+  // 1층 돌 띠
+  quad(g,[X-.02,0,z0],[X-.02,3.6,z0],[X-.02,3.6,z1],[X-.02,0,z1],st.roof=='mansard'?'#d8ccb4':'#b9a07c');
+  // 가게 진열창
+  for(let zz=z0+1;zz<z1-2;zz+=3.4)quad(g,[X-.03,.3,zz],[X-.03,3,zz],[X-.03,3,zz+2.4],[X-.03,.3,zz+2.4],'#2c3640');
+  // 창
+  for(let f=1;f<fl;f++){const y=f*3.3+.9;for(let zz=z0+1.1;zz<z1-1.2;zz+=2.6){
+    quad(g,[X-.03,y,zz],[X-.03,y+1.9,zz],[X-.03,y+1.9,zz+1.1],[X-.03,y,zz+1.1],'#4a5866');
+    if(st.shut){quad(g,[X-.04,y,zz-.45],[X-.04,y+1.9,zz-.45],[X-.04,y+1.9,zz],[X-.04,y,zz],st.shut);quad(g,[X-.04,y,zz+1.1],[X-.04,y+1.9,zz+1.1],[X-.04,y+1.9,zz+1.55],[X-.04,y,zz+1.55],st.shut)}}
+   if(st.roof=='mansard'&&(f==2||f==5))quad(g,[X-.5,y-.1,z0+.4],[X-.5,y+.9,z0+.4],[X-.5,y+.9,z1-.4],[X-.5,y-.1,z1-.4],'rgba(40,40,44,.55)')}
+  // 처마
+  quad(g,[X-.4,h,z0],[X-.4,h+.5,z0],[X-.4,h+.5,z1],[X-.4,h,z1],st.roof=='mansard'?'#e6dccb':'#7c5c44');
+  if(st.roof=='mansard'){quad(g,[X-.2,h+.5,z0],[X+1.2,h+4.2,z0],[X+1.2,h+4.2,z1],[X-.2,h+.5,z1],st.roofC,'#2a2d33');
+    for(let zz=z0+1.5;zz<z1-1.5;zz+=3.2){quad(g,[X+.35,h+1.4,zz],[X+.35,h+3,zz],[X+.35,h+3,zz+1],[X+.35,h+1.4,zz+1],'#cfd3d8')}
+    if(st.sign&&k%3==1){const nm=['HÔTEL DU LAC','GRAND HÔTEL','HÔTEL BEAU-QUAI'][k%3==1?(k/3|0)%3:0];const a=P(X+1.1,h+4.3,z0+1),b=P(X+1.1,h+7,z1-1);g.save();g.fillStyle='#c9a23a';g.font=`bold ${Math.max(7,(a[1]-b[1])*.8)}px Georgia`;g.textBaseline='bottom';
+      const s=Math.abs(b[0]-a[0])/g.measureText(nm).width;g.setTransform(2*s,2*(b[1]-a[1])/(b[0]-a[0])*s,0,2,2*a[0],2*a[1]);g.fillText(nm,0,0);g.restore()}}
+  else quad(g,[X-.5,h+.5,z0],[X+4,h+4.5,z0],[X+4,h+4.5,z1],[X-.5,h+.5,z1],st.roofC,'#5b2c20');
+ });
+ // 가로수(플라타너스, 둥글게 다듬은 모양) - 호숫가 쪽
+ for(let z=200;z>=5;z-=11){const b=P(-10.5,0,z),t=P(-10.5,4.5,z),s=F/z;g.fillStyle='#6d5e4b';g.fillRect(b[0]-.25*s,t[1],.5*s,b[1]-t[1]);
+   g.fillStyle='#4f7d3a';g.beginPath();g.ellipse(t[0],t[1]-1.4*s,2.6*s,1.9*s,0,0,7);g.fill();g.fillStyle='#6a9a48';g.beginPath();g.ellipse(t[0]-.6*s,t[1]-1.9*s,1.5*s,1.1*s,0,0,7);g.fill()}
+ // 스위스 깃발 가로등(호숫가)
+ for(let z=170;z>=12;z-=22){const b=P(-7.6,0,z),t=P(-7.6,6,z),s=F/z;g.strokeStyle='#2d3a33';g.lineWidth=Math.max(.6,.15*s);g.beginPath();g.moveTo(...b);g.lineTo(...t);g.stroke();
+   g.fillStyle='#d52b1e';g.fillRect(t[0],t[1],1.2*s,1.2*s);g.fillStyle='#fff';g.fillRect(t[0]+.5*s,t[1]+.2*s,.2*s,.8*s);g.fillRect(t[0]+.2*s,t[1]+.5*s,.8*s,.2*s)}
+ g.restore();elev(g,v);
+}
+function elev(g,v){const Y0=320,GY=530;g.fillStyle='#f3efe6';g.fillRect(0,Y0,W,H-Y0);
+ g.fillStyle='#333';g.font='13px WenQuanYi Zen Hei';g.fillText('건물 앞모습',8,Y0+18);
+ g.fillStyle='#b7b0a2';g.fillRect(0,GY,W,H-GY);
+ let x=6;const ws=[96,84,104,88];
+ ws.forEach((w,k)=>{const lake=!v.mix||k<2;const st=v.mix?(lake?V[0]:V[1]):v;const wall=st.walls[(k*2+1)%st.walls.length];
+  const fl=st.roof=='mansard'?6:[4,5,4,5][k];const fh=st.roof=='mansard'?24:28;const h=fl*fh;const top=GY-h;
+  g.fillStyle=wall;g.fillRect(x,top,w,h);g.strokeStyle='#0003';g.strokeRect(x,top,w,h);
+  g.fillStyle=st.roof=='mansard'?'#d8ccb4':'#b9a07c';g.fillRect(x,GY-fh,w,fh);
+  for(let c=0;c<3;c++){g.fillStyle='#2c3640';g.fillRect(x+6+c*(w-12)/3,GY-fh+5,(w-12)/3-6,fh-5)}
+  const nc=Math.floor((w-10)/22);for(let f=1;f<fl;f++)for(let c=0;c<nc;c++){const wx=x+8+c*(w-16)/nc+((w-16)/nc-10)/2,wy=GY-(f+1)*fh+5;
+   g.fillStyle='#4a5866';g.fillRect(wx,wy,10,17);
+   if(st.shut){g.fillStyle=st.shut;g.fillRect(wx-5,wy,5,17);g.fillRect(wx+10,wy,5,17)}
+   if(st.roof=='mansard'&&(f==2||f==5)){g.strokeStyle='#2a2a2e';g.lineWidth=1.4;g.beginPath();g.moveTo(wx-4,wy+17);g.lineTo(wx+14,wy+17);g.stroke();for(let b=0;b<5;b++){g.beginPath();g.moveTo(wx-3+b*4,wy+12);g.lineTo(wx-3+b*4,wy+17);g.stroke()}}}
+  g.fillStyle=st.roof=='mansard'?'#e6dccb':'#7c5c44';g.fillRect(x-3,top-4,w+6,5);
+  if(st.roof=='mansard'){g.fillStyle=st.roofC;g.beginPath();g.moveTo(x-2,top-4);g.lineTo(x+8,top-30);g.lineTo(x+w-8,top-30);g.lineTo(x+w+2,top-4);g.fill();
+    for(let c=0;c<nc-1;c++){const dx=x+16+c*(w-30)/(nc-1);g.fillStyle='#e6dccb';g.fillRect(dx,top-24,10,14);g.fillStyle='#4a5866';g.fillRect(dx+2,top-21,6,10);g.fillStyle=st.roofC;g.beginPath();g.moveTo(dx-2,top-24);g.lineTo(dx+5,top-29);g.lineTo(dx+12,top-24);g.fill()}
+    if(st.sign&&k==0){g.fillStyle='#c9a23a';g.font='bold 11px Georgia';g.fillText('HÔTEL DU LAC',x+6,top-34)}}
+  else{g.fillStyle=st.roofC;g.beginPath();g.moveTo(x-6,top-4);g.lineTo(x+w/2,top-26);g.lineTo(x+w+6,top-4);g.fill();}
+  if(v.mix){g.fillStyle='#333';g.font='12px WenQuanYi Zen Hei';g.fillText(lake?'호숫가·큰 길':'안쪽 골목',x+4,H-6)}
+  x+=w+2});
+}
+const row=document.getElementById('row');
+V.forEach(v=>{const d=document.createElement('div');d.className='ph';d.innerHTML=`<h2>${v.n} ${v.t}<small>${v.s}</small></h2><div class="ref" style="background-image:url(${v.ref})"><span>실제 사진</span></div><div class="tag">그린 것 (게임 속 모습 예상)</div><canvas></canvas>`;row.appendChild(d);scene(d.querySelector('canvas'),v)});
+</script></body></html>

@@ -10,12 +10,21 @@
 - 사용자가 아직 고르지 않은 것(고르지 않으면 하지 않음): ① 자연 코스 6곳(비크·로포텐·파타고니아·밸리·피지·카트만두)의 보도 턱: 지금처럼 끔 / 카트만두만 켬 / 6곳 모두 켬(켠 모습은 확인 안 함, city.js features.curb:true) ② K 하이힐 옷 결과(브랜치 ccr-5f71f659-525y55 @ c7efe47)를 K 의상 16(session_01CejgdAvH3Ge3bhMs2Rp1QB)에 알리기: 11이 보낸 send_message는 권한 검사에서 거부됨. 사용자가 허락하면 다시 보내거나, K 의상 16이 git fetch로 확인하거나, 사용자가 직접 알림
 - 보도 턱에서 사용자에게 알린 승인과 다른 점: 보도 전체를 올리지 않고 테두리 뒤 1.2m를 비스듬히 이음, 돌색을 #d8d2c4 → #cfc8b8로 조금 낮춤(낮 햇빛에 흰색으로 보여서). 사용자 반응은 아직 없음
 
+## 서버번 → 콜로라도 픽업 인수인계 (2026-12-09)
+
+- 브랜치 `claude/range-rover`. 큰 검정 SUV(TYPES.suburban)를 FBI 차 닮게 다시 그려 게임에 넣음(커밋 8322877, 배포 세션에 요청함). **실제 주소 확인이 남음**: 오류 없이 출발하고, 길 차 중 큰 검정 SUV에 빨강·파랑 경광등이 깜박이는지. 결정은 `docs/decisions.md` "큰 검정 SUV" 줄
+- (콜로라도 세션이 한 일) 픽업을 쉐보레 콜로라도(이전 세대 2015~2022) 닮게 바꿈: 사용자가 시안 1에서 연식 이전·후보 3·지금 픽업 바꾸기를 고르고, "보닛 많이 짧게·프레임(창 테두리) 두껍게" → 시안 2 후보 2(중간)를 고름. index.html에 coParts·coWheel, TYPES.pickup에 co·fr(win()이 T.fr만큼 유리를 줄임). 신형(g:'n')·오프로드(zr) 갈래도 coParts 안에 남겨 둠(지금은 안 씀). 시험 도구 tools/tests/newcars/pk_shot.js·pk_patch.js·pk_types.txt·co_sheet1·2.js. 스모크 12도시 통과, 배포 세션에 요청함. 실제 주소 확인 남음(길 픽업이 4도어 콜로라도로 보이는지)
+- 사용자가 좋아한 방식: 실제 사진을 구해 **왼쪽 실제 · 오른쪽 그린 것**으로 줄마다 나란히, 같은 각도로. 후보 3가지를 한 장에. 게임 색과 모양 비교용 흰색 둘 다
+- 실제 사진 구하기: 위키미디어 API는 요청 제한에 걸림. 영어 위키백과 문서 HTML(`en.wikipedia.org/wiki/Chevrolet_Colorado`)에서 `thumb.wikimedia.org/...` 주소를 grep하고 `…/960px-파일이름`으로 받는다. 저작자·라이선스는 commons 파일 쪽에서 확인해 `docs/mockups/<차>_ref/CREDIT.txt`에 적는다
+- 도구(`tools/tests/newcars/`): `sub_shot.js <폴더> [주소] [배율] [종류들]`가 index.html에 `sub_patch.js`(바꿈 쌍)와 `sub_types.txt`(시안 종류)를 끼워 차만 찍는다(색 `SUB_COLOR=eeeeec`, 보기 pf·pf2·pr·side·front·rear). 지금 게임 모습만 찍으려면 두 파일을 비우고 찍는다. 한 장으로 묶기는 `sub_sheet2.js`~`sub_sheet6.js`가 예. 픽업용으로 복사해 쓰면 됨(서버 8802, 끝나면 끔)
+- 차 전용 부품을 넣는 틀: TYPES에 전용 키(`rr`, `sb`)를 두고 carGeo에서 `rrParts`/`sbParts`를 부름, 휠은 `makeAxle`의 인자, 깜박이는 등은 `parts.flash`(updateSpecials에서 번갈아 켬). 상표 글자·로고는 그리지 않는다
+
 ## 어려운 일 10 → 11 인수인계 (2026-12-08)
 
 - (어려운 일 11이 한 일) 보도 턱·돌 테두리·둥근 모서리: index.html '연석' 블록을 새로 씀(사용자 승인 2안, docs/decisions.md 맨 아래). 차도 끝에 15cm 턱 + 폭 30cm 돌색(0xcfc8b8) 윗면, 교차로 모서리 반지름 3m(깎인 자리는 차도로 칠함), 그림만 바뀜. 엔진이 높이 0 전제라 보도 전체는 올리지 않고 테두리 뒤 1.2m를 비스듬히 내려 예전 높이에 이음(건물·사람·소품 높이는 그대로). 다른 길 위에 걸치는 조각·폭 1.5m 안 되는 분리대는 뺌. 켜진 도시: 맨해튼·파리·서울·잠실·방콕·호놀룰루(FEAT.curb 기본값 = 오프로드·지형 없는 도시). 꺼진 도시: 비크·로포텐·파타고니아·밸리·피지·카트만두(자연 길·지형이라 뺌. 켜려면 city.js features.curb:true, 사용자에게 물어야 함). 시험: `node tools/tests/curb_shot.js <접두어> <도시들>`(Q='&wide=1' 넓은 길, Q='&nofeat=curb' 끄기), 사진 docs/mockups/curb_cities.jpg. 스모크 12도시 통과, 서울 불러오기 +0.4초. 안 한 것: 실제 휴대폰 확인, 턱 바로 옆(1.2m 안)을 걷는 사람 발이 경사에 최대 15cm 묻히는 것 올려 주기, 비·눈 때 턱 색 바꾸기
 - (어려운 일 11이 한 일) 운전게임 K 하이힐 옷: 브랜치 `ccr-5f71f659-525y55` @ c7efe47에 올림(배포 전, 사용자 승인 전). 내용·남은 흠은 그 브랜치 docs/CHANGELOG.md 맨 아래 줄, 시안 docs/mockups/kay_heels_game_kal.jpg·kay_heels_game_bunny.jpg. K 의상 16에 보내는 메시지는 권한 검사에서 거부되어 못 보냄(K 의상 16이 git fetch로 확인하거나 사용자가 알려 줘야 함)
 
-- 잭 어깨·팔(브랜치 `claude/po2-passenger-mission`, 배포 전, 사용자 확인 중). 한 일: ① 캐릭터 고르기 카드(`chars/idle.js`)에도 아래팔 18도 안쪽 접기(fz) ② 셔츠만 좌우 맞춤(화면 오른쪽 팔 = 잭의 왼쪽을 거울로 뒤집음, 벨트·바지는 그대로) ③ 케이 어깨의 뼈 묶임을 잭 셔츠 어깨에 옮김(사용자 "케이어깨 참조") ④ 어깨 끝만 살짝 다듬기(사용자 선택 "후보 2의 절반": 4번·반경 .35~.8). 다시 만드는 순서: `python3 tools/characters/jack_mirror.py l` → `python3 tools/characters/jack_shoulder.py` → `python3 tools/characters/jack_shoulder_morph.py -9 -8 4 0.35 0.8 1`. 원본은 `tools/characters/makehuman/jack/game/jack_game.json`(손대지 않음), 결과는 `chars/jack/jack_game.json`. 모서리 이동량(`suit.mph`)은 팔을 내린 만큼 섞음(index.html `kayShoulder`·`SHF`, idle.js `shw`)
+- 잭 어깨·팔(브랜치 `claude/po2-passenger-mission`, 배포 전, 사용자 확인 중). 한 일: ① 캐릭터 고르기 카드(`chars/idle.js`)에도 아래팔 18도 안쪽 접기(fz) ② 셔츠만 좌우 맞춤(화면 오른쪽 팔 = 잭의 왼쪽을 거울로 뒤집음, 벨트·바지는 그대로) ③ 케이 어깨의 뼈 묶임을 잭 셔츠 어깨에 옮김(사용자 "케이어깨 참조") ④ 어깨 끝만 살짝 다듬기(사용자 선택 "후보 2의 절반": 4번·반경 .35~.8). 다시 만드는 순서: `python3 tools/characters/jack_mirror.py l` → `python3 tools/characters/jack_shoulder.py` → `python3 tools/characters/jack_shoulder_morph.py -9 -8 4 0.35 0.8 1` → `python3 tools/characters/jack_pants_loops.py chars/jack/jack_game.json`(2026-12-09 바지 가로 줄, 달리기 천막 고침). 원본은 `tools/characters/makehuman/jack/game/jack_game.json`(손대지 않음), 결과는 `chars/jack/jack_game.json`. 모서리 이동량(`suit.mph`)은 팔을 내린 만큼 섞음(index.html `kayShoulder`·`SHF`, idle.js `shw`)
 - 잭 남은 것: 운전석에 앉은 잭 확인 안 함(kay_seat_shot.js는 케이 옷용). 가슴 사선 주름이 좌우에 생겨 게임 정면에서 V자로 보임(펴면 셔츠가 안으로 들어가 되돌림). 달릴 때 가랑이 천 늘어짐은 원래 모델부터 있던 것. 잭은 셔츠 속에 어깨·팔 몸이 없음(목·가슴 위와 손만). 손바닥이 앞을 향함·손가락 펴짐·걸을 때 손 모양은 사용자가 아직 고르지 않음. 배포 요청은 사용자가 고르면 보냄
 - 받은 어려운 일(끝남, 위 줄 참고): "K 의상 16"(session_01CejgdAvH3Ge3bhMs2Rp1QB) 요청, 브랜치 `ccr-5f71f659-525y55` @ 048280c. 운전게임(index.html)의 걷는·운전석 K가 하이힐 옷을 입게 하기: casino/kay.js의 noBase(기본 운동화 빼기, 25줄)·heel {foot:40, lift:0.083}(g2 높이 올림 39줄, heelFeet로 발끝 세움 84·94·101줄)·하이힐 색 무작위(list.json heels, fit())를 index.html로 옮김. 그다음 승무원(kal_01~03)·가능하면 바니걸(bunny_01·02)을 운전게임에서 시험(list.json casinoOnly: true라 index.html 약 4091줄 `Ls.filter(o=>!o.casinoOnly)`에서 빠짐. casinoOnly 빼기는 사용자 승인 뒤). 확인: `node tools/tests/kay_seat_shot.js <접두어> kal_01,kal_02,bunny_01`(서버 8802) + 걷는 K(발끝·몸 높이, 운동화 안 겹침). 운전석에서 치마 밑단·무릎이 뚫리면 game_calf_back.py·game_lap_crease.py. 결과 사진은 K 의상 16에 send_message로 보내면 그 세션이 사용자에게 시안으로 보여 줌(요청 세션이 그렇게 부탁함). K 의상 16은 그동안 index.html을 건드리지 않음
 
@@ -56,12 +65,28 @@
 - 도시 목록: index.html `<!--CITY-LOAD-->` 안 `ALL` 한 곳
 - `lib/`: three.js r128, GLTFLoader / `sfx/`: 소리(Kay 목소리 `sfx/kay/`) / `img/cities/`: 도시 카드 사진 / `tools/`: 도구와 시험 스크립트 / `docs/mockups/`: 시안
 
+## 맨해튼5 → 맨해튼6 인수인계 (2026-12-09)
+
+- 브랜치 `claude/cool-meitner-e3u47p`. 마지막 배포 요청 커밋 deb1da6(main 0.311 합침, city.js v=68, extras.js v=71). 이 안에 아직 실제 주소 확인 안 한 세 가지: ① 전광판 글꼴(시안 `docs/mockups/ny_tsq_font.png` 2안) ② 원 타임스스퀘어를 실제 103m 건물로 + 12m 화면 받침(시안 `ny_ots.png` 2안, 게임 화면 `ny_ots_ingame.jpg`) ③ 걷는 사람 130명 + 명소 5곳 둘레 몰림(city.js style.crowd)
+- 확인 방법: `curl -s https://cityarcade21.github.io/cities/manhattan/city.js | grep -c crowdShare` 가 1이면 반영됨. 찍기(cam_shot 5번째 인자에 실제 주소): `at=-73.9855,40.7580` 밤(21) 광장 [-150,4,480]→[-140,25,628], 받침 [-118,3,585]→[-137,9,620], 위에서 [-125,25,570]→[-135,20,630]. cam_shot은 구글 글꼴을 막으므로 글꼴까지 보려면 cam_shot의 route 정규식에서 `fonts\.|`를 뺀 임시 사본을 쓴다(끝나면 지움)
+- 0.304 타임스퀘어 개선(밤 바닥 빛·전광판·TKTS·소품)은 실제 주소 확인 끝
+- 걷는 사람은 늘 내 차 반경 약 100m 안에만 생기고, crowd는 그 안에서 명소 쪽 길을 더 고르게 함. 둘레 길이 적은 곳(콜럼버스 서클)을 넣으면 한곳에 쏠림(128/130) → 뺌. 휴대폰 성능은 실제 기기로 확인 안 함
+- 사용자에게 물었으나 답 없음(답 없으면 하지 않음): 1 배포 반영 확인 2 명소 앞에 멈춰 서서 구경·사진 찍는 무리(시안 먼저, 실제 사진 참조) 3 원 타임스스퀘어 1층 로비 불빛·입구 4 새 명소 5곳 아쉬운 점(플라자 뾰족 지붕, 탑 꼭대기 빛 띠, 원57 계단) 5 전부
+- 새 규칙(CLAUDE.md 2026-12-09): 실제 장소는 실제 사진을 찾아 참조해 시안·모양을 만든다
+
 ## 맨해튼5 진행 (2026-12-09)
 
 - 명소 5곳(53de37f)은 0.302로 실제 주소 반영 확인, 낮·밤 사진 `docs/mockups/ny_next5_live.jpg`
 - 타임스퀘어 개선: 시안 `docs/mockups/ny_tsq_*.png`(5항목×3안), 사용자가 추천 조합(밤 바닥 2·전광판 3·TKTS 3·원 타임스스퀘어 3·소품 2) 고름 → 넣음. 게임 화면 `docs/mockups/ny_tsq_ingame.jpg`. 커밋 edadf22 배포 요청함(extras.js v=67). 배포 뒤 실제 주소 확인 필요: extras.js에 'tsqFace' 있는지 curl → 찍기 `at=-73.9855,40.7580` 밤 [-150,4,480]→[-140,25,628], TKTS [-180,2.5,350]→[-188,3,321], 원 타임스스퀘어 [-125,3,545]→[-139,55,625]
 - 코드: extras.js 끝 "2026-12-09 타임스퀘어" 블록. 엔진은 상점 면마다 CX.tsqFace를 부르고, XAPI에 TSQ·PLAZAS·carRoad(광장 뺀 차도 이름). 더피 광장의 지도 상자 건물(4m)은 CX.building으로 안 그리고 계단을 세움. 광장은 지도상 도로라 roadD 대신 carRoad로 7번가·가로를 피함
 - 성능: perf.js 화면 안 삼각형 220k→227k
+
+## 잠실6 → 잠실7 인수인계 (2026-12-09)
+
+- 브랜치 `claude/jamsil`. 한 일은 `docs/cities/jamsil.md` "호숫가 숲"·"로딩 사진" 절: 낮은 산책로 7→14m, 옹벽 위~차도 사이 숲(잎 그림 판 X자, 짙은 초록 75%, 120m 구역마다 합침, &noforest=1로 끄기), 길가 줄만 꽃, 산책로 벚나무 벽 쪽+벤치, 숲 앞 보도 절반(차도 1.7m부터), 로딩·카드 사진을 게임 속 상공 화면으로(tools/shots/jamsil_air_shots.js)
+- 커밋 81846d8(main 0.311 합침)로 배포 요청함(앞 7cc5de7 요청 대신). **실제 주소 반영 확인 아직**: VERSION이 0.311보다 오르고, ?city=jamsil에서 window.__forest.trees>1500, 로딩 사진이 게임 화면인지 본 뒤에만 완료라고 말한다. 0.311에는 처음의 무거운 분홍 숲이 올라가 있음
+- 사용자에게 물은 것(답 없음 = 하지 않음): 1 배포 반영 확인 2 산책로 벚나무 분홍 줄이기 3 휴대폰 속도 재기 4 전부
+- 시험 요령: 자동 시험 브라우저는 느려 하늘이 2초마다 바뀌는 게 늦음 → 찍기 전에 오래 기다리지 않으면 밤처럼 찍힘. 숲 보도 시점 카메라 (263.1,1.7,-140.2)→(291,0.6,-168.8), 위에서 (150,25,-60)→(230,0,-170)
 
 ## 맨해튼4 → 맨해튼5 인수인계 (2026-12-09)
 
