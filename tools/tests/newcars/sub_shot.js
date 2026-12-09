@@ -2,7 +2,7 @@
 // 쓰는 법: node tools/tests/newcars/sub_shot.js <저장 폴더> [주소=http://127.0.0.1:8802/] [배율=1] [종류들=suburban,rrover]
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
 const out=process.argv[2]||'.',url=process.argv[3]||'http://127.0.0.1:8802/',scale=+(process.argv[4]||1),types=(process.argv[5]||'suburban,rrover').split(',');
-const VIEWS={pf:{p:[4.1,1.2,6.7],t:[0,.9,.1],f:32},pr:{p:[3.9,1.45,-7.0],t:[0,.9,-.1],f:32},front34:{p:[4.4,1.9,6.6],t:[0,.75,.2],f:32},rear34:{p:[4.4,2.0,-6.4],t:[0,.8,-.2],f:32},side:{p:[8.2,1.1,0],t:[0,.8,0],f:32},front:{p:[0,1.1,7],t:[0,.75,0],f:26},rear:{p:[0,1.2,-7],t:[0,.8,0],f:26}};
+const VIEWS={pf2:{p:[-4.7,1.6,5.9],t:[0,.9,.1],f:32},pf:{p:[4.1,1.2,6.7],t:[0,.9,.1],f:32},pr:{p:[3.9,1.45,-7.0],t:[0,.9,-.1],f:32},front34:{p:[4.4,1.9,6.6],t:[0,.75,.2],f:32},rear34:{p:[4.4,2.0,-6.4],t:[0,.8,-.2],f:32},side:{p:[8.2,1.1,0],t:[0,.8,0],f:32},front:{p:[0,1.1,7],t:[0,.75,0],f:26},rear:{p:[0,1.2,-7],t:[0,.8,0],f:26}};
 (async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']}),pg=await b.newPage();
   pg.on('console',m=>{if(m.type()==='error')console.log('console',m.text().slice(0,200))});pg.on('pageerror',e=>console.log('Error',e.message));
   await pg.route(u=>/\/(index\.html)?(\?.*)?$/.test(u.pathname+u.search),async r=>{const res=await r.fetch();let t=await res.text();
