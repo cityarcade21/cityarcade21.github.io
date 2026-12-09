@@ -264,10 +264,38 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 .arcTop{position:absolute;top:calc(var(--st) + 14px);left:max(16px,var(--sl));right:max(16px,var(--sr));display:flex;justify-content:space-between;font:700 13px var(--f-num);color:var(--amber)}
 #title #howBtn{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + 64px);margin:0}   /* How to play: 아래쪽 출처 글씨 바로 위 (2026-12-03 사용자 요청) */
 .arcFoot{position:absolute;left:0;right:0;bottom:calc(var(--sb) + 8px);margin:0;padding:0 16px;text-align:center;font-size:10px;color:rgba(255,255,255,.5)}
-#howPanel{position:fixed;inset:0;display:flex;overflow-y:auto;padding:calc(var(--st) + 16px) max(16px,var(--sr)) calc(var(--sb) + 16px) max(16px,var(--sl));background:rgba(14,8,34,.94)}
+#howPanel{position:fixed;inset:0;display:flex;overflow-y:auto;padding:calc(var(--st) + 16px) max(16px,var(--sr)) calc(var(--sb) + 16px) max(16px,var(--sl));background:rgba(14,8,34,.97)}
 #howPanel[hidden]{display:none}
 #howPanel .howCard{max-width:560px;width:100%;margin:auto;text-align:left}
 #howPanel .go{display:block;margin:16px auto 0}
+/* 게임하는법 창(2026-12-09 승인 시안 2) */
+.hp{color:#fff;font:14px/1.45 var(--f-body)}#howPanel .howCard.hp{margin:0 auto auto}
+.hpTop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}
+.hpH{font:26px/1.1 'Bungee',var(--f-display);margin:0;text-transform:uppercase;text-shadow:2px 2px 0 var(--hot)}
+.hpSub{font-size:13px;color:#cfc6e0}
+.hpLang{position:relative;flex:none}
+.hpLang button{display:flex;align-items:center;gap:7px;font:600 13px var(--f-body);color:#fff;background:#1f1640;border:1px solid rgba(255,255,255,.5);border-radius:6px;padding:6px 10px;cursor:pointer;white-space:nowrap}
+.hpLang svg{width:21px;height:14px;flex:none;border-radius:2px;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
+#hpLangBtn{padding-right:26px}#hpLangBtn:after{content:'▾';position:absolute;right:9px;color:#3ff0ff}
+#hpLangList{position:absolute;right:0;top:calc(100% + 4px);z-index:2;min-width:140px;background:#1f1640;border:1px solid rgba(255,255,255,.5);border-radius:6px;overflow:hidden;box-shadow:0 6px 20px #000}
+#hpLangList[hidden]{display:none}
+#hpLangList button{width:100%;border:0;border-radius:0;background:none;padding:9px 10px}
+#hpLangList button.on{background:#3ff0ff;color:#111}
+.hpTabs{display:flex;border-bottom:2px solid rgba(255,255,255,.2);margin-bottom:12px}
+.hpTabs button{flex:1;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:8px 2px 9px;font:700 13.5px var(--f-body);color:#a99cc4;cursor:pointer}
+.hpTabs button.on{color:#fff;border-bottom-color:var(--hot)}
+.hpGoal{background:rgba(255,79,163,.12);border-left:3px solid var(--hot);padding:8px 10px;margin-bottom:10px;color:#eee}
+.hpWarn{background:rgba(255,59,85,.12);border-color:#ff3b55;margin-top:10px}
+.hpDev{font:700 12px var(--f-body);color:#111;background:#ffd23f;display:inline-block;padding:2px 8px;border-radius:10px;margin:8px 0 6px}
+.hpDl{display:grid;grid-template-columns:minmax(96px,auto) 1fr;gap:6px 10px;margin:0 0 4px}
+.hpDl dt{font:700 12px var(--f-body);color:#111;background:#e8e2f5;border-radius:4px;padding:2px 6px;align-self:start;text-align:center}
+.hpDl dt.t{background:#3a2d5c;color:#fff}
+.hpDl dd{margin:0;color:#e6e0f2}
+.hpMs{border-radius:6px;padding:8px 10px;margin-bottom:8px;background:rgba(255,255,255,.05);border-left:4px solid}
+.hpMs b{display:block;font-weight:700;margin-bottom:2px}.hpMs span{color:#e0d9ee}
+.hpSec{font:700 14px var(--f-body);color:#ffd23f;margin:10px 0 6px}
+.hpP{margin:0;color:#e6e0f2}
+.hpStep{display:flex;gap:10px;margin-bottom:9px}.hpStep i{flex:none;width:24px;height:24px;border-radius:50%;background:var(--hot);font:700 13px/24px var(--f-body);text-align:center;font-style:normal}
 @media (max-height:430px){#title h1 br{display:none}#title .eyebrow{margin:10px 0 18px}.how{margin-top:10px}#howPanel .tag{display:block}#cityIntro .ciCard{display:none}#cityIntro{margin-top:8px}}
 @media (max-height:700px) and (min-height:431px){#cityIntro .ciIt{margin:3px 0}#cityIntro{margin-top:10px}}
 #busted h2,#paused h2{font:clamp(44px,10vw,80px)/1 var(--f-display);margin:0;color:var(--red);text-shadow:0 0 24px rgba(255,59,85,.6);text-align:center}
@@ -358,6 +386,7 @@ body.birdOn #hud,body.birdOn #touch{display:none!important}
 .pmGo,.pmBtn{width:240px;padding:13px 10px;border-radius:4px;font:18px 'Bungee',var(--f-display);text-transform:uppercase}
 .pmGo{background:var(--amber);color:#1a0716;border:0;box-shadow:3px 3px 0 var(--hot)}
 .pmBtn{background:none;border:2px solid #fff;color:#fff;font-size:15px}
+#pmHow{border-color:#3ff0ff;color:#3ff0ff;box-shadow:0 0 14px rgba(63,240,255,.5)}#pmHow small{display:block;font:600 12px var(--f-body);color:#cfefff;text-transform:none;margin-top:2px}
 .pmBtn.off{border-color:#ff5a7a;color:#ff5a7a}#pmOff{margin-top:12px}
 #howPanel{z-index:70}
 #offScreen{position:fixed;inset:0;z-index:95;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;cursor:pointer}
@@ -590,30 +619,18 @@ if(window.EMBED){try{parent.__shell.ready()}catch(e){}}</script>
     <button class="go" id="idGo" type="submit">Let's drive</button>
     <p class="idPriv">Used only for play statistics. Not shared.</p>
   </form></div>
-  <div id="howPanel" hidden><div class="howCard">
-    <p class="tag">Kay is driving her old blue convertible around the world's cities, on her own. Every city pays for the next one: earn <span id="goalTxt">$20,000</span> here to move on. <span id="blurb">Real Midtown streets, live New York time and weather.</span> Drive to the dot on the minimap to start a mission. Deliveries, door drop-offs, street races and police escapes take turns. Lose the cops and your wanted stars drop one by one.</p>
-    <dl class="ctrl">
-      <dt class="kb">W / ↑</dt><dd class="kb">Accelerate</dd>
-      <dt class="kb">S / ↓</dt><dd class="kb">Brake · Reverse</dd>
-      <dt class="kb">A D / ← →</dt><dd class="kb">Steer</dd>
-      <dt class="kb">SPACE</dt><dd class="kb">Drift (slide sideways for a cash bonus)</dd>
-      <dt class="kb">SHIFT</dt><dd class="kb">Boost. The gauge refills slowly. Pick up the blue canisters on the road to store spares (up to 3)</dd>
-      <dt class="kb">F</dt><dd class="kb">Get out / get in. On foot, move with the arrow keys and hold SHIFT to run. Press it next to any car to take that car</dd>
-      <dt class="kb">R · P · M</dt><dd class="kb">Reset when stuck · Pause · Sound</dd>
-      <dt class="tc">Steering</dt><dd class="tc">Hold the left or right half of the wheel</dd>
-      <dt class="tc">Gear · Pedal</dt><dd class="tc">Tap the gear stick to switch between D and R. In R the pedal brakes, then reverses</dd>
-      
-      <dt class="tc">Booster</dt><dd class="tc">Tap once for 3 seconds of boost while on the pedal. Pick up blue canisters to store spares</dd>
-      <dt class="tc">Get out · Get in</dt><dd class="tc">Top right button. On foot, move with the left pad</dd>
-    </dl>
-    <p class="note">Turn your phone sideways for a wider view.</p>
+  <div id="howPanel" hidden><div class="howCard hp">
+    <div class="hpTop"><div><h2 class="hpH">How to play</h2><div class="hpSub" id="hpSub"></div></div><div class="hpLang"><button id="hpLangBtn" type="button" aria-label="Language"></button><div id="hpLangList" hidden></div></div></div>
+    <div class="hpTabs" id="hpTabs"></div>
+    <div class="hpBody" id="hpBody"></div>
+    <span id="goalTxt" hidden>$20,000</span><span id="blurb" hidden></span>
     <button class="go" id="howClose" type="button">Got it</button>
   </div></div>
 </div>
 <!-- 설정 메뉴(2026-12-03 사용자 승인, 시안 2 + Game off 확인): 온도 아래 톱니(#b-set)나 P키로 연다. 여는 동안 게임이 멈춘다 -->
 <div id="paused" class="over" hidden><div class="pm">
   <h2>Paused</h2>
-  <div class="pmB" id="pmMain"><button class="pmGo" id="resume" type="button">Resume</button><button class="pmBtn" id="pmBird" type="button">Bird view</button><button class="pmBtn" id="pmSound" type="button">Sound: On</button><button class="pmBtn" id="pmHow" type="button">How to play</button><button class="pmBtn off" id="pmOff" type="button">Game off</button></div>
+  <div class="pmB" id="pmMain"><button class="pmGo" id="resume" type="button">Resume</button><button class="pmBtn" id="pmBird" type="button">Bird view</button><button class="pmBtn" id="pmSound" type="button">Sound: On</button><button class="pmBtn" id="pmHow" type="button">How to play<small>게임하는법</small></button><button class="pmBtn off" id="pmOff" type="button">Game off</button></div>
   <div class="pmB" id="pmAsk" hidden><p>Turn off the game?</p><button class="pmBtn off" id="pmYes" type="button">Yes, turn off</button><button class="pmGo" id="pmNo" type="button">No, keep driving</button></div>
 </div></div>
 <div id="offScreen" hidden><b>GAME OFF</b><small>Tap to turn on</small></div>
@@ -626,7 +643,7 @@ if(window.EMBED){try{parent.__shell.ready()}catch(e){}}</script>
 <!--CITY-LOAD-->
 <script>
 /* 도시 목록은 여기 한 곳(window.CITY_LIST). 새 도시는 cities/<id>/에 city.js·map.js(·extras.js)를 두고 아래에 한 줄만 넣으면 된다.
-   id: 폴더 이름, name·country: 도시 고르기 화면 글자, flag: 국기(US·FR·KR·JP·GB·IT·AU·BR·AR·IS·NO·TH·NP, 엔진 FLAGS에 그림), 사진은 img/cities/<id>.jpg(가로 480×270), goal: 목표 금액, test:1 시험판 표시(카드에 BETA), extras:1 cities/<id>/extras.js도 읽기, terrain:1 cities/<id>/terrain.js(땅 높이, window.CITY_TERRAIN)도 읽기,
+   id: 폴더 이름, name·country: 도시 고르기 화면 글자, flag: 국기(US·FR·KR·JP·CH·GB·IT·AU·BR·AR·IS·NO·TH·NP, 엔진 FLAGS에 그림), 사진은 img/cities/<id>.jpg(가로 480×270), goal: 목표 금액, test:1 시험판 표시(카드에 BETA), extras:1 cities/<id>/extras.js도 읽기, terrain:1 cities/<id>/terrain.js(땅 높이, window.CITY_TERRAIN)도 읽기,
    lat·lon·tz: 도시 고르기 카드의 날씨·현지 시각(city.js와 같은 값)
    soon:1 만드는 중(목록에 안 보이고, 주소로 오면 맨해튼을 열고 안내). 여는 주소 url은 '/?city=<id>'로 저절로 붙는다(맨해튼 포함). 주소 '/'(도시 없음)는 목록 도시 중 무작위
    주소 끝 ?city=<도시>로 그 도시의 파일을 불러온다(없으면 무작위, 모르는 이름이면 맨해튼). document.write로 넣어야 아래 엔진 스크립트보다 먼저, 순서대로 읽힌다 */
@@ -642,6 +659,7 @@ if(window.EMBED){try{parent.__shell.ready()}catch(e){}}</script>
     {id:'kathmandu',lat:27.7100,lon:85.3115,tz:'Asia/Kathmandu',name:'Kathmandu',country:'Nepal',flag:'NP',goal:20000,test:1,extras:1,terrain:1},   // 카트만두 시험판(docs/cities/kathmandu.md). 2026-12-04 시작, 2026-12-05 사용자 선택으로 카드 사진을 넣은 뒤 도시 고르기에 BETA(히말라야 사진 후보 1번)
     {id:'jamsil',lat:37.5095,lon:127.1035,tz:'Asia/Seoul',name:'Seoul Jamsil',country:'Korea',flag:'KR',goal:20000,test:1,extras:1},   // 잠실 석촌호수 시험판(docs/cities/jamsil.md). 2026-12-05 시작, 같은 날 사용자 선택으로 도시 고르기에 BETA 공개
     {id:'fiji',lat:-18.1420,lon:177.5080,tz:'Pacific/Fiji',name:'Fiji',country:'Fiji',flag:'FJ',goal:20000,test:1,extras:1,terrain:1},   // 피지 시가토카·코럴 코스트 시험판(docs/cities/fiji.md). 2026-12-05 시작
+    {id:'geneva',lat:46.2066,lon:6.1497,tz:'Europe/Zurich',name:'Geneva',country:'Switzerland',flag:'CH',goal:20000,test:1,extras:1},   // 제네바 시험판(docs/cities/geneva.md). 2026-12-09 시작, 같은 날 사용자 선택으로 도시 고르기에 BETA 공개
     {id:'honolulu',lat:21.2715,lon:-157.8225,tz:'Pacific/Honolulu',name:'Honolulu',country:'USA',flag:'US',goal:20000,test:1,extras:1},   // 호놀룰루 시험판(docs/cities/honolulu.md). 2026-12-05 시작, 같은 날 사용자 선택으로 도시 고르기에 BETA 공개
     {id:'lille',lat:50.6180,lon:3.1360,tz:'Europe/Paris',name:'Lille Campus',country:'France',flag:'FR',goal:20000,test:1,extras:1},   // 릴 대학가 시험판(docs/cities/lille.md). 2026-12-09 시작, 같은 날 사용자 선택으로 도시 고르기에 BETA 공개
     {id:'valley',lat:37.03,lon:-110.11,tz:'America/Denver',name:'Valley Road',country:'USA',flag:'US',goal:20000,test:1,extras:1,terrain:1}];   // 모뉴먼트 밸리 시험판(docs/cities/valley.md). 2026-12-04 사용자 선택으로 도시 고르기에 노출(BETA), 카드 사진 img/cities/valley.jpg
@@ -653,7 +671,7 @@ if(window.EMBED){try{parent.__shell.ready()}catch(e){}}</script>
     else if(f&&!f.soon)C=f;
     else if(f)window.CITY_NOTE=f.name+' is coming soon. Opening Manhattan for now.'}catch(e){}
   const id=C.id;window.CITY_ID=id;window.CITY_DIR='cities/'+id+'/';
-  document.write('<script src="cities/'+id+'/city.js?v=69"><\/script><script src="cities/'+id+'/map.js?v=46"><\/script>'+(C.terrain?'<script src="cities/'+id+'/terrain.js?v=2"><\/script>':'')+(C.extras?'<script src="cities/'+id+'/extras.js?v=75"><\/script>':''));   // extras.js: 도시 전용 모양·소품(ENGINE_PLAN 6단계)
+  document.write('<script src="cities/'+id+'/city.js?v=69"><\/script><script src="cities/'+id+'/map.js?v=46"><\/script>'+(C.terrain?'<script src="cities/'+id+'/terrain.js?v=2"><\/script>':'')+(C.extras?'<script src="cities/'+id+'/extras.js?v=79"><\/script>':''));   // extras.js: 도시 전용 모양·소품(ENGINE_PLAN 6단계)
 })();
 </script>
 <!--/CITY-LOAD-->
@@ -897,7 +915,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const wrapA=a=>{if(!isFinite(a))return 0;if(a>Math.PI||a<-Math.PI)a-=Math.PI*2*Math.round(a/(Math.PI*2));return a};   // 값이 엉뚱해도 끝없이 돌지 않게
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 /* 도시 설정(cities/<도시>/city.js)으로 시작 화면 글자 채우기 */
-const VERSION='0.318';
+const VERSION='0.322';
 document.title='City Arcade: '+CITY.name;
 if(CITY.intro){const I=CITY.intro,b=$('#cityIntro'),e=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));   // 도시 소개 카드(city.js intro{name,line,items:[{svg,text}]})
   b.innerHTML=`<div class="ciName">${e(I.name||CITY.label)}</div><div class="ciCard">${I.line?`<p>${e(I.line)}</p>`:''}${(I.items||[]).map(it=>`<div class="ciIt">${it.svg||''}<span>${e(it.text)}</span></div>`).join('')}</div>`;b.hidden=false;$('#title').classList.add('hasIntro')}
@@ -4639,7 +4657,7 @@ function birdCam(dt){const k=keys,B=BIRD,fx=Math.sin(B.yaw),fz=Math.cos(B.yaw);
   scene.fog.far=Math.min(1300,Math.max(ENV.last?ENV.last.far:330,330+(B.y-gy)*4));   // 높이 날수록 멀리 보인다
   B.t-=dt;if(B.t<=0){B.t=.2;$('#birdAlt').textContent='ALT '+Math.round(B.y-gy)+' m'}}
 $('#pmSound').addEventListener('click',()=>{toggleSound();$('#pmSound').textContent='Sound: '+(muted?'Off':'On')});
-$('#pmHow').addEventListener('click',()=>{const h=$('#howPanel');if(h.parentNode!==document.body)document.body.append(h);h.hidden=false});
+$('#pmHow').addEventListener('click',()=>{const h=$('#howPanel');if(h.parentNode!==document.body)document.body.append(h);HOWTO.open()});
 $('#pmOff').addEventListener('click',()=>{$('#pmMain').hidden=true;$('#pmAsk').hidden=false});
 $('#pmNo').addEventListener('click',togglePause);
 $('#pmYes').addEventListener('click',gameOff);
@@ -5289,7 +5307,66 @@ function loadChime(){if(!AC||muted)return;try{const t0=AC.currentTime+.05,out=AC
   setTimeout(()=>{try{out.disconnect();fb.disconnect()}catch(e){}},4500)}catch(e){}}
 function showLoading(then){loadChime();const L=$('#loading');if(window.ldPhoto)ldPhoto(CITY.id);$('#ldCity').textContent=String(CITY.name||'').toUpperCase();$('#ldTip').textContent='Tip: '+pick(TIPS,Math.random);L.hidden=false;L.classList.remove('go');void L.offsetWidth;L.classList.add('go');
   setTimeout(()=>{then&&then();L.classList.add('out');setTimeout(()=>{L.hidden=true;L.classList.remove('out','go')},450)},1600)}
-$('#howBtn').addEventListener('click',()=>{$('#howPanel').hidden=false});
+// 게임하는법 창(2026-12-09 사용자 승인, 시안 docs/mockups/how_to_play/sian2 + 언어 상자에 국기): 언어 4개(오른쪽 위 상자), 탭 3개(기본 사용법·미션·내리기·다른 차)
+const HOWTO=(()=>{
+  const FL={ko:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#fff"/><circle cx="15" cy="10" r="5" fill="#cd2e3a"/><path d="M10 10a2.5 2.5 0 0 0 5 0a2.5 2.5 0 0 1 5 0a5 5 0 0 1-10 0z" fill="#0047a0"/><g stroke="#000" stroke-width="1"><path d="M4 4.6l3-2.2M4.8 5.8l3-2.2M5.6 7l3-2.2M21.4 15.2l3-2.2M22.2 16.4l3-2.2M23 17.6l3-2.2M4 15.4l3 2.2M21.4 4.8l3 2.2M23 2.4l3 2.2"/></g></svg>',
+    en:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#fff"/>'+[0,2,4,6,8,10,12].map(i=>`<rect y="${i*1.54}" width="30" height="1.54" fill="#b22234"/>`).join('')+'<rect width="13" height="10.8" fill="#3c3b6e"/></svg>',
+    ja:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#fff"/><circle cx="15" cy="10" r="6" fill="#bc002d"/></svg>',
+    es:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#aa151b"/><rect y="5" width="30" height="10" fill="#f1bf00"/></svg>'};
+  const L={
+  ko:{n:'한국어',sub:'게임하는법',tabs:['기본 사용법','미션','내리기·다른 차'],ok:'확인',
+    goal:g=>`미니맵의 점으로 가면 임무가 시작돼요. 여기서 ${g}을 모으면 다음 도시로 가요.`,ph:'📱 휴대폰',pc:'⌨️ PC 키보드',
+    touch:[['핸들','왼쪽·오른쪽 절반을 누르고 있으면 그쪽으로 돌아요'],['페달','누르면 앞으로 가요'],['기어 D·R','누를 때마다 D↔R. R에서 페달은 브레이크, 멈추면 후진'],['BOOSTER','페달을 누른 채 한 번 누르면 3초 부스트'],['톱니','일시정지·버드뷰·소리'],['📷 · 🧭 · 1P','사진 · 내비 · 1인칭 시점']],
+    keys:[['W A S D · ←↑→↓','가속 · 브레이크/후진 · 방향'],['Space','사이드 브레이크(드리프트)'],['Shift','부스트'],['R','차가 끼었을 때 위치 초기화'],['B','버드뷰 (WASD 이동, E·Space 위, Q 아래, B·Esc 돌아가기)'],['N · V · C','내비 · 시점 · 사진'],['P·Esc · M','일시정지 · 소리']],
+    mIntro:'미니맵에 뜬 색 점으로 가면 임무가 시작돼요. 여러 임무가 번갈아 나와요.',
+    ms:[['📦','화물 배달','짐을 싣고 목적지까지. 짐을 실으면 경찰 별이 하나 붙어요'],['🚪','문 앞 배달','가까이 세운 뒤 차에서 내려 걸어서 문 앞까지 전달'],['🧑','손님 태우기','손님을 목적지까지. 부딪치거나 급정거·과속하면 팁이 줄어요'],['🏁','체크포인트 레이스','시간 안에 체크포인트를 차례로 통과'],['🚨','경찰 따돌리기','경찰과 60m 넘게 떨어져 있으면 별이 하나씩 사라져요. 잡히면 벌금']],
+    tipH:'팁',tip:'파란 부스터 통을 주우면 여분이 최대 3개 쌓여요. 옆으로 미끄러지는 드리프트는 보너스 돈!',
+    f:['차에서 내리기','📱 오른쪽 위 동그란 버튼 / ⌨️ F·E·Enter','걸을 땐 📱 왼쪽 패드 / ⌨️ 방향키·WASD로 움직여요. Shift를 누르고 있으면 달려요','다시 타기','내 차 옆에서 같은 버튼을 누르면 다시 타요','다른 차 타기','길에 있는 아무 차 옆에서 버튼을 누르면 그 차를 타고 달릴 수 있어요','⚠️ 남의 차를 타면 도난 신고가 들어가 경찰 별이 하나 늘어요']},
+  en:{n:'English',sub:'How to play',tabs:['Basics','Missions','Get out · Other cars'],ok:'Got it',
+    goal:g=>`Drive to the dot on the minimap to start a mission. Earn ${g} here to move on to the next city.`,ph:'📱 Phone',pc:'⌨️ PC keyboard',
+    touch:[['Wheel','Hold the left or right half to turn that way'],['Pedal','Hold to drive forward'],['Gear D·R','Tap to switch D↔R. In R the pedal brakes, then reverses'],['BOOSTER','Tap once while on the pedal for 3 seconds of boost'],['Gear icon','Pause · Bird view · Sound'],['📷 · 🧭 · 1P','Photo · Navigation · Driver view']],
+    keys:[['W A S D · ←↑→↓','Accelerate · Brake/Reverse · Steer'],['Space','Handbrake (drift)'],['Shift','Boost'],['R','Reset the car when stuck'],['B','Bird view (WASD move, E·Space up, Q down, B·Esc back)'],['N · V · C','Navigation · View · Photo'],['P·Esc · M','Pause · Sound']],
+    mIntro:'Drive to a colored dot on the minimap to start a mission. Missions take turns.',
+    ms:[['📦','Delivery','Take the cargo to the destination. Picking up cargo adds a wanted star'],['🚪','Door drop-off','Park close, get out and walk it to the door'],['🧑','Passenger ride','Drive your passenger there. Crashes, hard stops and speeding cut the tip'],['🏁','Checkpoint race','Pass the checkpoints in order before time runs out'],['🚨','Police escape','Stay more than 60 m from the police and your stars drop one by one. Get caught and you pay a fine']],
+    tipH:'Tips',tip:'Pick up blue booster canisters to store up to 3 spares. Sliding sideways in a drift earns bonus cash!',
+    f:['Get out','📱 Round button, top right / ⌨️ F·E·Enter','On foot, move with 📱 the left pad / ⌨️ arrow keys or WASD. Hold Shift to run','Get back in','Press the same button next to your car','Take another car','Press the button next to any car on the road to drive it away','⚠️ Taking someone else\'s car reports it stolen and adds a wanted star']},
+  ja:{n:'日本語',sub:'遊び方',tabs:['基本操作','ミッション','降りる・他の車'],ok:'OK',
+    goal:g=>`ミニマップの点へ行くとミッション開始。ここで${g}を稼ぐと次の都市へ進めます。`,ph:'📱 スマホ',pc:'⌨️ PCキーボード',
+    touch:[['ハンドル','左半分・右半分を押し続けるとその方向へ曲がります'],['ペダル','押すと前進'],['ギア D·R','押すたびに D↔R。R ではペダルがブレーキ、止まるとバック'],['BOOSTER','ペダルを押しながら1回押すと3秒ブースト'],['歯車','一時停止・バードビュー・サウンド'],['📷 · 🧭 · 1P','写真 · ナビ · 1人称視点']],
+    keys:[['W A S D · ←↑→↓','加速 · ブレーキ/バック · ハンドル'],['Space','サイドブレーキ（ドリフト）'],['Shift','ブースト'],['R','車が動けない時に位置リセット'],['B','バードビュー（WASD 移動、E·Space 上昇、Q 下降、B·Esc 戻る）'],['N · V · C','ナビ · 視点 · 写真'],['P·Esc · M','一時停止 · サウンド']],
+    mIntro:'ミニマップの色の点へ行くとミッション開始。いろいろなミッションが順番に出ます。',
+    ms:[['📦','荷物の配達','荷物を目的地まで。荷物を積むと手配の星がひとつ付きます'],['🚪','玄関まで配達','近くに停めて車を降り、歩いて玄関まで届けます'],['🧑','お客さんを乗せる','お客さんを目的地まで。ぶつかる・急ブレーキ・スピード違反でチップが減ります'],['🏁','チェックポイントレース','時間内にチェックポイントを順番に通過'],['🚨','警察から逃げる','警察から60m以上離れていると星がひとつずつ消えます。捕まると罰金']],
+    tipH:'ヒント',tip:'青いブースター缶を拾うと予備が最大3個たまります。横滑りのドリフトでボーナス！',
+    f:['車を降りる','📱 右上の丸いボタン / ⌨️ F·E·Enter','歩く時は 📱 左のパッド / ⌨️ 矢印キー·WASD で移動。Shift を押し続けると走ります','また乗る','自分の車の横で同じボタンを押すと乗れます','他の車に乗る','道にあるどの車でも、横でボタンを押せば乗って走れます','⚠️ 他人の車に乗ると盗難届が出て、手配の星がひとつ増えます']},
+  es:{n:'Español',sub:'Cómo jugar',tabs:['Básico','Misiones','Bajar · Otros coches'],ok:'Entendido',
+    goal:g=>`Ve al punto del minimapa para empezar una misión. Gana ${g} aquí para pasar a la siguiente ciudad.`,ph:'📱 Móvil',pc:'⌨️ Teclado de PC',
+    touch:[['Volante','Mantén pulsada la mitad izquierda o derecha para girar'],['Pedal','Mantén pulsado para avanzar'],['Marcha D·R','Toca para cambiar D↔R. En R el pedal frena y luego va marcha atrás'],['BOOSTER','Tócalo una vez con el pedal pulsado: 3 segundos de turbo'],['Engranaje','Pausa · Vista aérea · Sonido'],['📷 · 🧭 · 1P','Foto · Navegación · Vista del conductor']],
+    keys:[['W A S D · ←↑→↓','Acelerar · Frenar/Atrás · Girar'],['Space','Freno de mano (derrape)'],['Shift','Turbo'],['R','Recolocar el coche si se atasca'],['B','Vista aérea (WASD mover, E·Space subir, Q bajar, B·Esc volver)'],['N · V · C','Navegación · Vista · Foto'],['P·Esc · M','Pausa · Sonido']],
+    mIntro:'Ve a un punto de color del minimapa para empezar una misión. Las misiones se van turnando.',
+    ms:[['📦','Reparto','Lleva la carga al destino. Al cargarla ganas una estrella de búsqueda'],['🚪','Entrega a domicilio','Aparca cerca, bájate y llévalo a pie hasta la puerta'],['🧑','Llevar pasajero','Lleva al pasajero a su destino. Choques, frenazos y exceso de velocidad bajan la propina'],['🏁','Carrera de puntos de control','Pasa los puntos de control en orden antes de que acabe el tiempo'],['🚨','Huir de la policía','Aléjate más de 60 m de la policía y las estrellas bajan una a una. Si te pillan, pagas una multa']],
+    tipH:'Consejos',tip:'Recoge las latas azules de turbo para guardar hasta 3 de reserva. ¡Derrapar de lado da dinero extra!',
+    f:['Bajar del coche','📱 Botón redondo arriba a la derecha / ⌨️ F·E·Enter','A pie, muévete con 📱 el pad izquierdo / ⌨️ flechas o WASD. Mantén Shift para correr','Volver a subir','Pulsa el mismo botón junto a tu coche','Coger otro coche','Pulsa el botón junto a cualquier coche de la calle y llévatelo','⚠️ Coger el coche de otro lo denuncia como robado y suma una estrella de búsqueda']}};
+  const COL=['#ffb02e','#7dff8a','#5ad8ff','#ff4fa3','#ff3b55'],esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  let lang='en',tab=0;
+  try{const s=localStorage.getItem('cx-howlang');if(L[s])lang=s;else{const n=(navigator.language||'').slice(0,2);if(L[n])lang=n}}catch(e){}
+  const dl=(rows,cl)=>'<dl class="hpDl">'+rows.map(r=>`<dt class="${cl}">${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')+'</dl>';
+  function render(){const T=L[lang],P=$('#howPanel');let g='$20,000';try{g=fmt(CITY.goal)}catch(e){}
+    $('#hpSub').textContent=T.sub==='How to play'?'':T.sub;$('#howClose').textContent=T.ok;
+    $('#hpLangBtn').innerHTML=FL[lang]+'<span>'+T.n+'</span>';
+    $('#hpLangList').innerHTML=Object.keys(L).map(k=>`<button type="button" data-l="${k}" class="${k===lang?'on':''}">${FL[k]}<span>${L[k].n}</span></button>`).join('');
+    $('#hpTabs').innerHTML=T.tabs.map((t,i)=>`<button type="button" data-t="${i}" class="${i===tab?'on':''}">${esc(t)}</button>`).join('');
+    let h='';
+    if(tab===0){const a=`<div class="hpDev">${T.ph}</div>`+dl(T.touch,'t'),b=`<div class="hpDev">${T.pc}</div>`+dl(T.keys,'k');h=`<div class="hpGoal">${esc(T.goal(g))}</div>`+(isTouch?a+b:b+a)}
+    else if(tab===1)h=`<div class="hpGoal">${esc(T.mIntro)}</div>`+T.ms.map((m,i)=>`<div class="hpMs" style="border-color:${COL[i]}"><b>${m[0]} ${esc(m[1])}</b><span>${esc(m[2])}</span></div>`).join('')+`<div class="hpSec">${esc(T.tipH)}</div><p class="hpP">${esc(T.tip)}</p>`;
+    else{const f=T.f,st=(n,s)=>`<div class="hpStep"><i>${n}</i><span>${esc(s)}</span></div>`;h=`<div class="hpSec">${esc(f[0])}</div>`+st(1,f[1])+st(2,f[2])+`<div class="hpSec">${esc(f[3])}</div>`+st(3,f[4])+`<div class="hpSec">${esc(f[5])}</div>`+st(4,f[6])+`<div class="hpGoal hpWarn">${esc(f[7])}</div>`}
+    $('#hpBody').innerHTML=h;P.scrollTop=0}
+  $('#hpLangBtn').addEventListener('click',e=>{e.stopPropagation();$('#hpLangList').hidden=!$('#hpLangList').hidden});
+  $('#hpLangList').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;lang=b.dataset.l;try{localStorage.setItem('cx-howlang',lang)}catch(_){}$('#hpLangList').hidden=true;render()});
+  $('#hpTabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=+b.dataset.t;render()});
+  $('#howPanel').addEventListener('click',e=>{if(!e.target.closest('.hpLang'))$('#hpLangList').hidden=true});
+  return{open(){tab=0;$('#hpLangList').hidden=true;render();$('#howPanel').hidden=false}};
+})();
+$('#howBtn').addEventListener('click',()=>HOWTO.open());
 $('#howClose').addEventListener('click',()=>{$('#howPanel').hidden=true});
 // 플레이어 통계(docs/STATS.md): 처음 한 번 닉네임(필수)·국가·연령대(선택)를 받고, 방문마다·판마다 접속 환경과 플레이 기록을 STATS_URL(구글 시트)로 보낸다
 const STATS=(()=>{const URL_=window.STATS_URL||'',PK='ca-player';
@@ -5392,6 +5469,7 @@ const STATS=(()=>{const URL_=window.STATS_URL||'',PK='ca-player';
  const FLAGS={US:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#fff"/>'+[0,2,4,6,8,10,12].map(i=>`<rect y="${i*1.54}" width="30" height="1.54" fill="#c8102e"/>`).join('')+'<rect width="13" height="10.8" fill="#1f3a7a"/></svg>',
   FR:'<svg viewBox="0 0 3 2"><rect width="1" height="2" fill="#0a3d91"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#e1251b"/></svg>',
   KR:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#fff"/><path d="M10 10a5 5 0 0 1 10 0z" fill="#cd2e3a"/><path d="M10 10a5 5 0 0 0 10 0z" fill="#0047a0"/><g stroke="#000" stroke-width="1.2"><path d="M4 4l3 2M23 4l3-2M4 16l3-2M23 16l3 2"/></g></svg>',
+  CH:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#da291c"/><rect x="13" y="4" width="4" height="12" fill="#fff"/><rect x="9" y="8" width="12" height="4" fill="#fff"/></svg>',
   JP:'<svg viewBox="0 0 3 2"><rect width="3" height="2" fill="#fff"/><circle cx="1.5" cy="1" r=".6" fill="#bc002d"/></svg>',
   GB:'<svg viewBox="0 0 60 30"><rect width="60" height="30" fill="#012169"/><path d="M0 0l60 30M60 0L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30M60 0L0 30" stroke="#c8102e" stroke-width="2"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#c8102e" stroke-width="6"/></svg>',
   IT:'<svg viewBox="0 0 3 2"><rect width="1" height="2" fill="#009246"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ce2b37"/></svg>',

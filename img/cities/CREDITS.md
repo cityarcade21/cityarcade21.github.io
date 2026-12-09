@@ -18,3 +18,4 @@
 새 도시를 넣을 때는 img/cities/<id>.jpg(480×270)를 두고 여기에 출처를 한 줄 적습니다. 자유 이용 허가(CC BY, CC BY-SA, CC0, 퍼블릭 도메인) 사진만 씁니다.
 - honolulu.jpg, honolulu_ld.jpg: "View towards Diamond Head from Waikiki", Daniel Ramirez, CC BY 2.0, https://commons.wikimedia.org/wiki/File:View_towards_Diamond_Head_from_Waikiki_(5216373638).jpg (2026-12-05 사용자가 후보 중 2번을 고름: 와이키키 해변·호텔 거리 너머 다이아몬드 헤드. 시안 docs/mockups/honolulu_card_photos.html)
 - lille.jpg, lille_ld.jpg: "Jielbeaumadier gare pdbois vda 2010", Jiel Beaumadier, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Jielbeaumadier_gare_pdbois_vda_2010.jpg (2026-12-09 사용자가 후보 3번을 고름: 퐁 드 부아 기차 정류장, 릴3 옆. 시안 docs/mockups/lille_card_photos.html)
+- geneva.jpg, geneva_ld.jpg: "Geneve 2005 001 Ork.ch", Stéphane Pecorini (fr:Utilisateur:Stéphane_Pecorini), CC BY-SA 2.0 fr, https://commons.wikimedia.org/wiki/File:Geneve_2005_001_Ork.ch.jpg (2026-12-09 사용자가 후보 중 2번을 고름: 호수·제도 분수·시내·살레브 산 전경. 시안 docs/mockups/geneva_card_photos.png)

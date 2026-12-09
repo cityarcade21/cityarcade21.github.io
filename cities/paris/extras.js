@@ -348,9 +348,21 @@ function* metroProps(TC,A,X){if(!MM||!X)return;const THREE=X.THREE,TR=TC.TR,plat
       put(MM.thinG,MM.pole,1.95,1.43,-1.6).scale.y=2.85;card(MM.plateG,pl,1.85,2.85,-1.6)}
     g.position.set(px,0,pz);g.rotation.y=Math.atan2(-Math.sin(ba),Math.cos(ba));   // 계단 긴 쪽을 차도와 나란히
     X.CUR.add(g);PROPS_AT.push(['metro',px,pz,m.n])}}
-CX.mini=(ctx,P2,C,act)=>{ctx.font='900 15px Arial,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
-  for(const m of MET_MM){if(Math.abs(m.x-act.x)>200||Math.abs(m.z-act.z)>200)continue;const [x,y]=P2(m.x,m.z);if(Math.hypot(x-C,y-C)>C-14)continue;
-    ctx.fillStyle='#1b2f6b';ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x,y,11,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#fff';ctx.fillText('M',x,y+.5)}};
+// 미니맵: 메트로 M 동그라미 + RER 파란 네모(2026-12-09 paris8 사용자 요청), 가까이 볼 때(300m)는 역 이름을 작게. 같은 역 출구가 여럿이면 이름은 한 번만
+//   RER 역 자리는 OSM railway=station(network RER) 가운데, 뤽상부르는 게임 속 RER 입구(MCD.rer) 자리
+const RER_MM=[['Charles de Gaulle-Étoile',-1877,-1135],['Champ de Mars - Tour Eiffel',-2251,806],['Pont de l\'Alma',-1502,161],['Invalides',-488,130],['Musée d\'Orsay',396,377],
+  ['Haussmann - Saint-Lazare',600,-1216],['Auber',684,-907],['Châtelet - Les Halles',1944,261],['Saint-Michel Notre-Dame',1852,1177],['Luxembourg',1491,1899]].map(([n,x,z])=>({n,x,z}));
+CX.mini=(ctx,P2,C,act)=>{ctx.textAlign='center';ctx.textBaseline='middle';
+  const [ox,oy]=P2(act.x,act.z),[qx,qy]=P2(act.x+100,act.z),near=Math.hypot(qx-ox,qy-oy)>30,named=new Set(),lab=[];   // near: 100m가 30px 넘게 보이면(300m 보기) 이름도
+  const inC=(x,y)=>Math.hypot(x-C,y-C)<=C-14;
+  for(const m of MET_MM){if(Math.abs(m.x-act.x)>200||Math.abs(m.z-act.z)>200)continue;const [x,y]=P2(m.x,m.z);if(!inC(x,y))continue;
+    ctx.font='900 15px Arial,sans-serif';ctx.fillStyle='#1b2f6b';ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x,y,11,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#fff';ctx.fillText('M',x,y+.5);
+    if(near&&!named.has(m.n)){named.add(m.n);lab.push([MSHORT(m.n),x,y])}}
+  for(const r of RER_MM){if(Math.abs(r.x-act.x)>200||Math.abs(r.z-act.z)>200)continue;const [x,y]=P2(r.x,r.z);if(!inC(x,y))continue;
+    ctx.fillStyle='#2a5fb8';ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x-15,y-9,30,18,4);else ctx.rect(x-15,y-9,30,18);ctx.fill();ctx.stroke();
+    ctx.font='900 11px Arial,sans-serif';ctx.fillStyle='#fff';ctx.fillText('RER',x,y+.5);if(near)lab.push([MSHORT(r.n),x,y])}
+  ctx.font='700 10px Arial,sans-serif';ctx.lineJoin='round';
+  for(const [t,x,y] of lab){ctx.strokeStyle='rgba(10,12,30,.9)';ctx.lineWidth=3;ctx.strokeText(t,x,y+19);ctx.fillStyle='#fff';ctx.fillText(t,x,y+19)}};
 // 위치 표시용 역 이름 줄이기(2026-12-03 사용자 선택): 18자 넘고 ' - '로 나뉘면 앞부분만 (Palais Royal - Musée du Louvre → Palais Royal). 이름판은 그대로 전체
 const MSH=n=>n.length>18&&/ [-–—] /.test(n)?n.split(/ [-–—] /)[0]:n,MSHN={};for(const n of new Set(METRO.n)){const k=MSH(n);MSHN[k]=(MSHN[k]||0)+1}
 const MSHORT=n=>{const k=MSH(n);return MSHN[k]>1&&k!==n?n:k};   // 줄인 이름이 다른 역과 겹치면(Boulogne, Michel-Ange) 전체 이름
@@ -816,6 +828,91 @@ function qkBuild(X){const THREE=X.THREE,G=new THREE.Group(),L=(c,o)=>new THREE.M
     CX.solids.push([x,z,.5])}
   X.scene.add(G);window.__qk={terrace:placed}}
 {const i0=CX.init;CX.init=X=>{i0(X);try{qkBuild(X)}catch(e){console.error('qk',e)}}}
+// ---------- Hôtel du Brésil(10 Rue Le Goff, 2026-12-09 paris8 사용자 선택 시안 paris_bresil ④, 실제 사진 docs/mockups/paris_bresil_ref.jpg):
+//   길 쪽 벽(10.3m)에 초록 세로 간판 HOTEL·du Brésil, 1층 호텔 입구(초록 문틀·유리문·금빛 글씨)·화분 2, 프로이트 기념판,
+//   밤엔 간판·로비 불빛·문 앞 바닥 빛, 호텔 앞 차도 가장자리에 노란 점선 택시 자리와 가방 든 손님 2명 ----------
+const BRS={face:[[1524.4,1945.6],[1529.2,1936.5]]};let BRSL=null;
+function brsBuild(X){const THREE=X.THREE,G=new THREE.Group(),L=(c,o)=>new THREE.MeshLambertMaterial(Object.assign({color:c},o||{}));
+  const add=(g,m,x,y,z,ry)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.rotation.y=ry||0;G.add(o);return o};
+  const tex=(w,h,f)=>{const [c,x]=X.cnv(w,h);f(x,w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=X.aniso;return t};
+  const GRN='#1f4a32',GOLD='#d8b65a';
+  const [A,B]=BRS.face;let dx=B[0]-A[0],dz=B[1]-A[1];const len=Math.hypot(dx,dz);dx/=len;dz/=len;const nx=-dz,nz=dx,ry=Math.atan2(nx,nz),at=(t,o)=>[A[0]+(B[0]-A[0])*t+nx*o,A[1]+(B[1]-A[1])*t+nz*o];
+  // 1층 정면(문 가운데)
+  const fd=(x,w,h,night)=>{x.fillStyle=night?'#000':'#a89c82';x.fillRect(0,0,w,h);
+    for(const wx of [40,330]){x.fillStyle=night?'#ffcf80':'#3a4652';x.fillRect(wx,70,140,150);x.fillStyle=night?'#000':'#2a2d33';x.fillRect(wx+68,70,4,150)}
+    x.fillStyle=night?'#000':GRN;x.fillRect(205,20,100,236);x.fillStyle=night?'#ffe2a0':'#8fa6b4';x.fillRect(217,76,76,180);x.fillStyle=night?'#000':GRN;x.fillRect(253,76,4,180);
+    x.fillStyle=night?'#000':GRN;x.fillRect(110,14,290,46);x.fillStyle=night?'#ffe08a':GOLD;x.font='bold 30px Georgia,serif';x.textAlign='center';x.textBaseline='middle';x.fillText('HÔTEL DU BRÉSIL',255,38)};
+  const fT=tex(512,256,(x,w,h)=>fd(x,w,h,false)),fE=tex(512,256,(x,w,h)=>fd(x,w,h,true));
+  const fM=L(0xffffff,{map:fT,emissive:0xffffff,emissiveMap:fE});CX.tiledMats.push(fM);
+  {const [x,z]=at(.5,.12);add(new THREE.PlaneGeometry(len-.6,4.2),fM,x,2.1,z,ry)}
+  // 프로이트 기념판(문 오른쪽 위)
+  {const pT=tex(128,80,(x,w,h)=>{x.fillStyle='#e6e0d2';x.fillRect(0,0,w,h);x.fillStyle='#333';x.font='bold 13px Georgia,serif';x.textAlign='center';x.fillText('SIGMUND FREUD',64,22);x.font='9px Georgia,serif';x.fillText('HABITA CETTE MAISON',64,44);x.font='bold 12px Georgia,serif';x.fillText('1885 - 1886',64,66)});
+    const [x,z]=at(.72,.14);add(new THREE.PlaneGeometry(.7,.44),L(0xbbbbbb,{map:pT}),x,4.75,z,ry)}
+  // 화분 2(문 양옆 보도)
+  const pot=L(0x5a3a26),bush=L(0x3f7a3a);for(const t of [.33,.67]){const [x,z]=at(t,.55);add(new THREE.CylinderGeometry(.28,.22,.55,10),pot,x,.28,z);add(new THREE.SphereGeometry(.45,10,8),bush,x,.9,z);CX.solids.push([x,z,.4])}
+  // 세로 간판: 벽에서 튀어나온 초록 판(길 따라 양쪽에서 보이게), 밤엔 금빛 글씨가 빛남
+  {const sd=(x,w,h,night)=>{x.fillStyle=night?'#000':GRN;x.fillRect(0,0,w,h);x.strokeStyle=night?'#ffe08a':'#c9a64a';x.lineWidth=5;x.strokeRect(4,4,w-8,h-8);
+      x.fillStyle=night?'#fff1a8':'#e2c04a';x.font='900 52px Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';'HOTEL'.split('').forEach((c,k)=>x.fillText(c,w/2,44+k*78))};
+    const sT=tex(96,400,(x,w,h)=>sd(x,w,h,false)),sE=tex(96,400,(x,w,h)=>sd(x,w,h,true)),sM=L(0xffffff,{map:sT,emissive:0xffffff,emissiveMap:sE});CX.tiledMats.push(sM);
+    const pd=(x,w,h,night)=>{x.fillStyle=night?'#000':GRN;x.fillRect(0,0,w,h);x.fillStyle=night?'#fff1a8':'#e2c04a';x.font='italic bold 22px Georgia,serif';x.textAlign='center';x.textBaseline='middle';x.fillText('du Brésil',w/2,h/2+1)};
+    const pT=tex(128,40,(x,w,h)=>pd(x,w,h,false)),pE=tex(128,40,(x,w,h)=>pd(x,w,h,true)),pM=L(0xffffff,{map:pT,emissive:0xffffff,emissiveMap:pE});CX.tiledMats.push(pM);
+    const g=L(0x1f4a32),iron=L(0x1c1d20),[x,z]=at(.2,.75),ry2=ry+Math.PI/2;
+    add(new THREE.BoxGeometry(1.1,4.6,.2),[g,g,g,g,sM,sM],x,9.6,z,ry2);add(new THREE.BoxGeometry(1.3,.5,.12),[g,g,g,g,pM,pM],x,6.95,z,ry2);
+    for(const y of [7.6,11.6]){const [bx,bz]=at(.2,.3);add(new THREE.BoxGeometry(.06,.06,.6),iron,bx,y,bz,ry)}}
+  // 밤 문 앞 바닥 빛
+  const glow=new THREE.MeshBasicMaterial({color:0xffd98a,transparent:true,opacity:0,depthWrite:false});{const [x,z]=at(.5,1.6);const o=add(new THREE.CircleGeometry(2.2,24),glow,x,.04,z);o.rotation.x=-Math.PI/2;o.scale.set(1.4,1,1)}
+  // 택시 자리: 차도 가장자리(보도 턱 밖) 노란 점선 네모 + TAXI 글씨
+  const rd=(x,z)=>{try{return X.roadD(x,z)}catch(e){return -99}};let cO=2.1;for(let o=1;o<5;o+=.1){const [x,z]=at(.5,o);if(rd(x,z)>0){cO=o;break}}
+  const yl=new THREE.MeshBasicMaterial({color:0xf2c230});const zL=8,zW=2.1,c0=.5-zL/2/len,c1=.5+zL/2/len;
+  for(let k=0;k<=10;k+=2)for(const o of [cO+.15,cO+.15+zW]){const t=c0+(c1-c0)*(k+.5)/11,[x,z]=at(t,o);add(new THREE.BoxGeometry(.13,.02,zL/11),yl,x,.03,z,ry+Math.PI/2)}
+  for(const t of [c0,c1])for(let k=0;k<3;k+=2){const [x,z]=at(t,cO+.15+zW*(k+.5)/3);add(new THREE.BoxGeometry(zW/3,.02,.13),yl,x,.03,z,ry+Math.PI/2)}
+  {const tT=tex(128,48,(x,w,h)=>{x.clearRect(0,0,w,h);x.fillStyle='#f2c230';x.font='900 40px Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('TAXI',w/2,h/2+2)});
+    const [x,z]=at(.5,cO+.15+zW/2);const o=add(new THREE.PlaneGeometry(2.6,.95),new THREE.MeshBasicMaterial({map:tT,transparent:true,depthWrite:false}),x,.035,z);o.rotation.order='YXZ';o.rotation.set(-Math.PI/2,ry+Math.PI/2,0)}
+  // 가방 든 손님 2명(보도, 택시 자리 앞)
+  const skin=L(0xe0b89a),bag=L(0x2a2a2a);for(const [t,col,f] of [[.36,0xc0392b,1],[.64,0x2e6bb0,-1]]){const [x,z]=at(t,Math.max(1.1,cO-.9)),m=L(col);
+    add(new THREE.CylinderGeometry(.2,.24,.95,8),L(0x2a2d3a),x,.48,z);add(new THREE.CylinderGeometry(.24,.22,.7,8),m,x,1.3,z);add(new THREE.SphereGeometry(.17,10,8),skin,x,1.83,z);
+    add(new THREE.BoxGeometry(.42,.62,.24),bag,x+dx*.45*f,.33,z+dz*.45*f,ry);add(new THREE.BoxGeometry(.04,.28,.04),bag,x+dx*.45*f,.78,z+dz*.45*f);CX.solids.push([x,z,.35])}
+  X.scene.add(G);BRSL={glow};lmkEI(X);window.__brs={curb:+cO.toFixed(2)}}
+{const i0=CX.init;CX.init=X=>{i0(X);try{brsBuild(X)}catch(e){console.error('brs',e)}}}
+{const b0=CX.building;CX.building=(b,X)=>{if(b.h>12&&near(bCen(b),[1522.5,1937.4],2.5))b.noShop=true;return b0(b,X)}}   // 호텔 건물: 엔진 1층 가게 끄기
+CX.tick=(prev=>(dt,T)=>{prev&&prev(dt,T);if(BRSL&&T.ENV){const n=T.ENV.night?.38:0;if(BRSL.glow.opacity!==n)BRSL.glow.opacity=n}})(CX.tick);
+// ---------- 리볼리 거리 맥도날드(184 Rue de Rivoli, 에셸 거리 모퉁이, 2026-12-09 paris8 사용자 선택 시안 paris_rivoli_mcdo ③, 실제 사진 docs/mockups/paris_rivoli_mcdo_ref.jpg):
+//   아케이드 1층(18.9m)을 돌 아치 3개로 덮고 아치 안에 짙은 회색 틀 유리 가게(어두운 띠 흰 McDonald's·유리 흰 M·메뉴판),
+//   아치 위 금빛 McDonald's 글씨, 기둥에 노란 M 세로 간판, 밤엔 가게 안·글씨가 빛나고 아케이드 바닥에 빛 ----------
+const RMC={face:[[950.3,66.2],[967.3,74.5]],cen:[959.2,54.0]};let RMCL=null;
+function rmcBuild(X){const THREE=X.THREE,G=new THREE.Group(),L=(c,o)=>new THREE.MeshLambertMaterial(Object.assign({color:c},o||{}));
+  const add=(g,m,x,y,z,ry)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.rotation.y=ry||0;G.add(o);return o};
+  const tex=(w,h,f)=>{const [c,x]=X.cnv(w,h);f(x,w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=X.aniso;return t};
+  const [A,B]=RMC.face;let dx=B[0]-A[0],dz=B[1]-A[1];const len=Math.hypot(dx,dz);dx/=len;dz/=len;const nx=-dz,nz=dx,ry=Math.atan2(nx,nz),at=(t,o)=>[A[0]+(B[0]-A[0])*t+nx*o,A[1]+(B[1]-A[1])*t+nz*o];
+  const H=5.6,N=3,TW=1024,TH=Math.round(TW*H/len);
+  const fd=(x,w,h,night)=>{x.fillStyle=night?'#000':'#7a7262';x.fillRect(0,0,w,h);const aw=w/N;
+    for(let i=0;i<N;i++){const x0=i*aw,cx=x0+aw/2,r=aw*.36,top=h*.42;
+      x.fillStyle=night?'#2a2216':'#3a3834';x.beginPath();x.moveTo(cx-r,h);x.lineTo(cx-r,top);x.arc(cx,top,r,Math.PI,0);x.lineTo(cx+r,h);x.fill();   // 아케이드 안쪽 그늘
+      const gw=r*1.45,gx=cx-gw/2,by=h*.5;
+      x.fillStyle=night?'#000':'#2c2e33';x.fillRect(gx-6,by,gw+12,h-by);x.fillStyle=night?'#000':'#2c2e33';x.fillRect(gx-6,by-26,gw+12,26);
+      x.fillStyle=night?'#ffffff':'#c8c8c8';x.font='bold 19px Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText("McDonald's",cx,by-12);
+      x.fillStyle=night?'#f3d9a0':'#3e4c56';x.fillRect(gx,by+4,gw,h-by-4);
+      for(let k=0;k<3;k++){x.fillStyle=night?'#ff8a3a':'#b8963a';x.fillRect(gx+10+k*(gw-20)/3,by+12,(gw-20)/3-6,16)}
+      if(i===1){x.fillStyle=night?'#000':'#2c2e33';x.fillRect(cx-2,by+4,4,h-by-4)}
+      x.fillStyle=night?'#ffffff':'#b8bcc0';x.font='900 64px Arial,sans-serif';x.fillText('M',cx,by+(h-by)*.55)}
+    x.fillStyle=night?'#000':'#6a6252';x.fillRect(0,0,w,6)};
+  const fT=tex(TW,TH,(x,w,h)=>fd(x,w,h,false)),fE=tex(TW,TH,(x,w,h)=>fd(x,w,h,true));
+  const fM=L(0xffffff,{map:fT,emissive:0xffffff,emissiveMap:fE});CX.tiledMats.push(fM);
+  {const [x,z]=at(.5,.1);add(new THREE.PlaneGeometry(len,H),fM,x,H/2,z,ry)}
+  // 아치 위 금빛 글씨
+  {const gd=(x,w,h,night)=>{x.clearRect(0,0,w,h);x.fillStyle=night?'#ffe08a':'#b8963a';x.font='bold 44px Georgia,serif';x.textAlign='center';x.textBaseline='middle';x.fillText("M c D o n a l d ' s",w/2,h/2+2)};
+    const gT=tex(512,64,(x,w,h)=>gd(x,w,h,false)),gE=tex(512,64,(x,w,h)=>gd(x,w,h,true));const gM=L(0xffffff,{map:gT,emissive:0xffffff,emissiveMap:gE,transparent:true});CX.tiledMats.push(gM);
+    const [x,z]=at(.5,.12);add(new THREE.PlaneGeometry(6,.75),gM,x,H+.55,z,ry)}
+  // 기둥 세로 M 간판(첫째·둘째 아치 사이 기둥)
+  {const md=(x,w,h,night)=>{x.fillStyle=night?'#000':'#2c2e33';x.fillRect(0,0,w,h);x.fillStyle=night?'#ffd400':'#e0b800';x.font='900 84px Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('M',w/2,h/2+4)};
+    const mT=tex(96,128,(x,w,h)=>md(x,w,h,false)),mE=tex(96,128,(x,w,h)=>md(x,w,h,true)),mM=L(0xffffff,{map:mT,emissive:0xffffff,emissiveMap:mE});CX.tiledMats.push(mM);
+    const g=L(0x2c2e33),[x,z]=at(1/N,.55);add(new THREE.BoxGeometry(.75,1.0,.14),[g,g,g,g,mM,mM],x,4.3,z,ry+Math.PI/2);const [bx,bz]=at(1/N,.2);add(new THREE.BoxGeometry(.05,.05,.4),L(0x1c1d20),bx,4.3,bz,ry)}
+  // 밤 아케이드 바닥 빛
+  const glow=new THREE.MeshBasicMaterial({color:0xffd98a,transparent:true,opacity:0,depthWrite:false});{const [x,z]=at(.5,1.6);const o=add(new THREE.PlaneGeometry(len-1,3),glow,x,.04,z);o.rotation.order='YXZ';o.rotation.set(-Math.PI/2,ry,0)}
+  X.scene.add(G);RMCL={glow};lmkEI(X)}
+{const i0=CX.init;CX.init=X=>{i0(X);try{rmcBuild(X)}catch(e){console.error('rmc',e)}}}
+{const b0=CX.building;CX.building=(b,X)=>{if(b.h>12&&near(bCen(b),RMC.cen,2.5))b.noShop=true;return b0(b,X)}}   // 맥도날드 건물: 엔진 1층 가게 끄기
+CX.tick=(prev=>(dt,T)=>{prev&&prev(dt,T);if(RMCL&&T.ENV){const n=T.ENV.night?.3:0;if(RMCL.glow.opacity!==n)RMCL.glow.opacity=n}})(CX.tick);
 function qkKiosk(b,X){if(!QKK||b.h>12||!near(bCen(b),QK.cen,2.5))return false;const THREE=X.THREE,G=new THREE.Group(),P=b.pts,{band,glass,awn,L}=QKK,H=4.3;
   const inP=(x,z)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],q=P[j];if((a[1]>z)!=(q[1]>z)&&x<(q[0]-a[0])*(z-a[1])/(q[1]-a[1])+a[0])c=!c}return c};
   const sh=new THREE.Shape(P.map(p=>new THREE.Vector2(p[0],-p[1])));G.add(new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:H,bevelEnabled:false}).rotateX(-Math.PI/2),L(0x3a3236)));
@@ -865,8 +962,8 @@ function lmkBuilding(b,X){if(b.h<15)return false;const cen=bCen(b),isH=near(cen,
     // 가운데 시계탑 + 종탑 + 첨탑, 시계 판(정면), 국기 3개
     const [tx,tz]=lmkAt(L,-L.hu+7,0),nx=-L.U[0],nz=-L.U[1];add(new THREE.BoxGeometry(14,12,14),M.hdvWall,tx,h+6,tz,ry);add(new THREE.ConeGeometry(9.9,10,4),M.slate,tx,h+12+5,tz,ry+Math.PI/4);
     add(new THREE.BoxGeometry(3.4,5,3.4),M.stone,tx,h+22+2.5,tz,ry);add(new THREE.ConeGeometry(2.6,7,4),M.slate,tx,h+27+3.5,tz,ry+Math.PI/4);add(new THREE.SphereGeometry(.45,8,6),M.gold,tx,h+31,tz);
-    const cT=lmkTex(X,128,128,(x,w,hh)=>{x.fillStyle='#fff6d8';x.beginPath();x.arc(64,64,60,0,7);x.fill();x.strokeStyle='#222';x.lineWidth=6;x.stroke();x.lineWidth=7;x.beginPath();x.moveTo(64,64);x.lineTo(64,22);x.moveTo(64,64);x.lineTo(94,64);x.stroke()});
-    const cM=L0(THREE,{map:cT,emissive:0xffffff,emissiveMap:cT,transparent:true});CX.tiledMats.push(cM);add(new THREE.CircleGeometry(3.2,24),cM,tx+nx*7.05,h+7,tz+nz*7.05,ry+Math.PI);
+    const cT=lmkTex(X,128,128,(x,w,hh)=>{x.fillStyle='#fff6d8';x.beginPath();x.arc(64,64,60,0,7);x.fill();x.strokeStyle='#222';x.lineWidth=6;x.stroke();x.fillStyle='#222';for(let i=0;i<12;i++){const a=i/12*Math.PI*2;x.fillRect(64+Math.sin(a)*48-3,64-Math.cos(a)*48-3,6,6)}});
+    const cM=L0(THREE,{map:cT,emissive:0xffffff,emissiveMap:cT,transparent:true});CX.tiledMats.push(cM);add(new THREE.CircleGeometry(3.2,24),cM,tx+nx*7.05,h+7,tz+nz*7.05,ry+Math.PI);clockHands(THREE,G,tx+nx*7.05,h+7,tz+nz*7.05,ry+Math.PI,3.2);
     const fT=lmkTex(X,96,64,(x)=>{x.fillStyle='#1f3fa0';x.fillRect(0,0,32,64);x.fillStyle='#fff';x.fillRect(32,0,32,64);x.fillStyle='#e0262e';x.fillRect(64,0,32,64)});const fM=L0(THREE,{map:fT,side:THREE.DoubleSide});
     for(const k of [-4,0,4]){const q=lmkAt(L,-L.hu-1.2,k);add(new THREE.CylinderGeometry(.08,.08,6,6),M.iron,q[0],h-3+3,q[1]);add(new THREE.PlaneGeometry(2.4,1.6),fM,q[0]-L.U[1]*1.25,h+2.1,q[1]+L.U[0]*1.25,ry)}
     // 정문(가운데 아래 아치)
@@ -924,6 +1021,16 @@ function lmkInit(X){const THREE=X.THREE,M=lmkMats(X),G=new THREE.Group(),add=(g,
 // ---------- 생라자르역 정면(2026-12-09 사용자 선택, 시안 paris_stlazare_front2 ④): 호텔(테르미뉘스) 뒤 역 앞 건물을 역 정면으로.
 //   돌 벽(1층 큰 아치 입구·위 2층 창·띠), 로마 마당 쪽 시계 정자, 1층 앞 쇠·유리 차양, 호텔↔역 지붕 덮인 구름다리,
 //   아르망 조각(아브르 마당 시계 더미·로마 마당 가방 더미, 약 5m), 밤엔 호텔 지붕 조명등이 정면을 비춤(벽 금빛) ----------
+// 시계 바늘(시청·생라자르): 게임 시각(파리 현지 시각, ?hour= 이면 그 시각)에 맞춰 돈다. 판은 바늘 없이 그리고 바늘은 따로 만든 막대
+const CLK=[];
+function clockHands(THREE,G,x,y,z,ry,R){const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry;const m=new THREE.MeshBasicMaterial({color:0x1a1612});
+  const hand=(len,w,dz)=>{const b=new THREE.BoxGeometry(w,len,.06);b.translate(0,len/2-len*.12,dz);const o=new THREE.Mesh(b,m);g.add(o);return o};
+  const H=hand(R*.55,R*.09,.06),Mn=hand(R*.82,R*.06,.1);const cap=new THREE.Mesh(new THREE.CylinderGeometry(R*.07,R*.07,.1,10),m);cap.rotation.x=Math.PI/2;cap.position.z=.13;g.add(cap);
+  G.add(g);CLK.push({H,M:Mn,p:[x,y,z,ry]});clkSet(-1)}
+let clkT=0;
+function clkSet(fh){let h=fh;if(h==null||h<0){try{const p=new Intl.DateTimeFormat('en-US',{timeZone:'Europe/Paris',hour12:false,hour:'2-digit',minute:'2-digit'}).formatToParts(new Date());h=(+p.find(q=>q.type==='hour').value%24)+(+p.find(q=>q.type==='minute').value)/60}catch(e){h=12}}
+  for(const c of CLK){c.H.rotation.z=-(h%12)/12*Math.PI*2;c.M.rotation.z=-(h%1)*Math.PI*2}}
+CX.tick=(prev=>(dt,T)=>{prev&&prev(dt,T);if(!CLK.length)return;clkT-=dt;if(clkT>0)return;clkT=1;const f=T.ENV&&T.ENV.fixedHour;clkSet(f==null?-1:f)})(CX.tick);
 const SLF={cen:[352,-1357],hotel:-80,clockV:78};
 function slFaceAt(P,v){const [ox,oz]=hallW(0,v),[ax,az]=hallW(-1,v),dx=ax-ox,dz=az-oz;let best=null;
   for(let i=0;i<P.length;i++){const a=P[i],c=P[(i+1)%P.length],ex=c[0]-a[0],ez=c[1]-a[1],den=dx*ez-dz*ex;if(Math.abs(den)<1e-6)continue;
@@ -947,9 +1054,9 @@ function slBuilding(b,X){if(b.h<20||!near(bCen(b),SLF.cen,3))return false;const 
   // 시계 정자(로마 마당 쪽)
   {const v=SLF.clockV,t=slFaceAt(P,v)||66,[x,z]=hallW(-t-1.2,v);add(new THREE.BoxGeometry(22,h+9,2.6),W2,x,(h+9)/2,z,ry);
     const [rx,rz]=hallW(-t+4,v);add(new THREE.CylinderGeometry(7,12,6,4,1),M.slate,rx,h+12,rz,ry+Math.PI/4);
-    const cT=lmkTex(X,128,128,(x2)=>{x2.fillStyle='#fff6d8';x2.beginPath();x2.arc(64,64,60,0,7);x2.fill();x2.strokeStyle='#2a2420';x2.lineWidth=8;x2.stroke();x2.fillStyle='#222';for(let i=0;i<12;i++){const a=i/12*Math.PI*2;x2.fillRect(64+Math.sin(a)*48-3,64-Math.cos(a)*48-3,6,6)}x2.lineWidth=6;x2.beginPath();x2.moveTo(64,64);x2.lineTo(64,24);x2.moveTo(64,64);x2.lineTo(94,74);x2.stroke()});
+    const cT=lmkTex(X,128,128,(x2)=>{x2.fillStyle='#fff6d8';x2.beginPath();x2.arc(64,64,60,0,7);x2.fill();x2.strokeStyle='#2a2420';x2.lineWidth=8;x2.stroke();x2.fillStyle='#222';for(let i=0;i<12;i++){const a=i/12*Math.PI*2;x2.fillRect(64+Math.sin(a)*48-3,64-Math.cos(a)*48-3,6,6)}});
     const cM=new THREE.MeshLambertMaterial({color:0xb0b0b0,map:cT,emissive:0xffffff,emissiveMap:cT,transparent:true});CX.tiledMats.push(cM);
-    const [cx,cz]=hallW(-t-2.55,v);add(new THREE.CircleGeometry(3.6,32),cM,cx,h+3.5,cz,ry);add(new THREE.TorusGeometry(3.7,.25,6,32),M.iron,cx,h+3.5,cz,ry)}
+    const [cx,cz]=hallW(-t-2.55,v);add(new THREE.CircleGeometry(3.6,32),cM,cx,h+3.5,cz,ry);add(new THREE.TorusGeometry(3.7,.25,6,32),M.iron,cx,h+3.5,cz,ry);clockHands(THREE,G,cx,h+3.5,cz,ry,3.6)}
   lmkEI(X);X.CUR.add(G);return true}
 {const b0=CX.building;CX.building=(b,X)=>slBuilding(b,X)||b0(b,X)}
 function slInit(X){const THREE=X.THREE,M=lmkMats(X),G=new THREE.Group(),add=(g,m,x,y,z,ry)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.rotation.y=ry||0;G.add(o);return o},ry=Math.atan2(-HALL.s,-HALL.c);
