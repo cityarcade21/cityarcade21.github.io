@@ -8,5 +8,5 @@ const ROOT=process.cwd(),OUT=process.argv[2],LIST=JSON.parse(process.argv[3]);
   await c.addInitScript(()=>localStorage.setItem('ca-player',JSON.stringify({char:'kay',pid:'shot',name:'ClaudeTest'})));await c.route(/script\.google|open-meteo|fonts\./,r=>r.abort());
   const p=await c.newPage();await p.goto(`http://127.0.0.1:8765/t_shot.html?city=jamsil&hour=${S.hour}&wx=clear`);await p.waitForFunction(()=>window.__cityReady,null,{timeout:120000});
   await p.addStyleTag({content:'#title,#splash,#cityIntro,.arcTop,#ver,#idPanel{display:none!important}'});await p.evaluate(S=>window.__SHOT=S,S);
-  await p.waitForTimeout(9000);await p.screenshot({path:`${OUT}/${S.name}.png`});await c.close();console.log(S.name)}}
+  await p.waitForFunction(()=>{const e=document.querySelector("canvas");return true},null);await p.waitForTimeout(+(process.env.WAIT||20000));await p.screenshot({path:`${OUT}/${S.name}.png`});await c.close();console.log(S.name)}}
  finally{fs.unlinkSync(tmp);await b.close()}})();
