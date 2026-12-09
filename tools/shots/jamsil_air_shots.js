@@ -1,3 +1,4 @@
+/* 잠실 상공 로딩 사진 찍기(2026-12-09). 사용: node tools/shots/jamsil_air_shots.js <저장폴더> <JSON 목록 [{name,hour,cam:[경도,위도,높이],look:[...],fn,ff}]>. 서버 8765. fn·ff: 찍을 때만 안개 거리. docs/cities/jamsil.md "로딩 사진" */
 const {chromium}=require('playwright');const fs=require('fs');const path=require('path');
 const ROOT=process.cwd(),OUT=process.argv[2],LIST=JSON.parse(process.argv[3]);
 (async()=>{let s=fs.readFileSync(path.join(ROOT,'index.html'),'utf8');const o="camera.lookAt(TITLE_C[0],10,TITLE_C[1]);";

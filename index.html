@@ -552,7 +552,7 @@ else{(function(){var R=window.__rec=[],A=EventTarget.prototype.addEventListener;
   <div class="ldbox"><div class="ldname">City Arcade</div><div class="ldsub" id="ldCity">MANHATTAN</div>
     <div class="ldroad"><div class="ldbar"></div><div class="ldcar"></div></div><div class="ldtip" id="ldTip"></div></div>
 </div>
-<script>window.ldPhoto=function(id){var L=document.getElementById('loading'),P=document.getElementById('ldPh');if(!L||!P||!id)return;L.classList.remove('ph');var im=new Image();im.onload=function(){P.style.backgroundImage='url('+im.src+')';L.classList.add('ph')};im.src='img/cities/'+id+'_ld.jpg?v=1'};   // 로딩 배경 사진(없으면 예전 노을 그림 그대로)
+<script>window.ldPhoto=function(id){var L=document.getElementById('loading'),P=document.getElementById('ldPh');if(!L||!P||!id)return;L.classList.remove('ph');var im=new Image();im.onload=function(){P.style.backgroundImage='url('+im.src+')';L.classList.add('ph')};im.src='img/cities/'+id+'_ld.jpg?v=2'};   // 로딩 배경 사진(없으면 예전 노을 그림 그대로)
 if(document.documentElement.classList.contains('go1')){var m=/[?&]city=([a-z]+)/.exec(location.search);ldPhoto(m?m[1]:'manhattan');document.getElementById('ldCity').textContent=(m?m[1]:'manhattan').toUpperCase()}
 if(window.EMBED){try{parent.__shell.ready()}catch(e){}}</script>
 <div id="title" class="over">
