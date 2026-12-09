@@ -751,3 +751,4 @@
 - 2026-12-09 PO7: 뉴욕 릴스 개선판 docs/videos/nyc_reel_scenes_v2.mp4(8초, 타임스스퀘어 첫 장면·행인/택시·손떨림·색보정·젖은 바닥·끝 문구). 도구 tools/video/reel_post.py, drone_frames.js에 SIM·CROWD·SHAKE·WIN 추가
 - 2026-12-09 PO7: 영상은 세로만 찍기로 함(decisions.md)
 - 2026-12-09 PO7: 뉴욕 낮 거리 6초 릴스 docs/videos/nyc_reel_day_crossing.mp4(6번가·42번가, 소리 포함, tools/video/reel_day.py)
+- 2026-12-09 PO8: 낮 창문 시안 B(하늘 반사 유리) 사용자 선택, 구현은 어려운 일 12(Fable)에 넘김(docs/mockups/day_windows.png)
