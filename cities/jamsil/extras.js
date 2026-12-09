@@ -470,6 +470,40 @@ CX.tick=(prev=>(dt,T)=>{prev&&prev(dt,T);const t=performance.now()/1000;
   if(DUCK){DUCK.g.position.y=DUCK.Y+Math.sin(t*.9)*.25;DUCK.g.rotation.y=DUCK.ry+Math.sin(t*.25)*.12;DUCK.g.rotation.z=Math.sin(t*.7)*.025}
   if(GUJET){const h=.85+Math.sin(t*1.6)*.2;GUJET.scale.y=h;GUJET.position.y=1.8+1.6*h}
   for(const s of SMOKE){s.t=(s.t+dt*.25)%1;s.o.position.set(s.x+Math.sin(s.t*6+s.x)*.3,1+s.t*3.5,s.z);s.o.scale.setScalar(.6+s.t*2.2)}})(CX.tick);
+/* 송파대로 가게 2곳(2026-12-08 잠실5, 시안 docs/mockups/jamsil_bk_lg.html 둘 다 1번, 실명은 사용자 선택)
+   ① 버거킹(송파대로 472, bld1672 추정): 1층 위 건물 폭 빨간 띠 간판 + 빨강·크림 줄무늬 차양 + 1층 불빛 유리·문
+   ② LG 베스트샵(송파대로 476, bld474): 옥상 흰 바탕 와인색 글씨 큰 간판 + 1층 위 와인색 띠 간판 + 1층 통유리 쇼룸(TV·냉장고·세탁기)
+   두 건물은 엔진 상점·층 간판·차양을 끈다(b.noShop, 아래 wallMat). 송파대로 쪽 벽은 길 가운데 점(ROAD)을 향한 벽 */
+const LM8={bk:[136,147,27.2],lg:[90,79,23.8]},ROAD8={bk:[102,147],lg:[52,79]};
+CX.wallMat=(prev=>(b,h,X)=>{if(b.pts&&((Math.abs(h-LM8.bk[2])<.6&&isAt(b,LM8.bk,8))||(Math.abs(h-LM8.lg[2])<.6&&isAt(b,LM8.lg,8))))b.noShop=true;return prev(b,h,X)})(CX.wallMat);
+const lm8=X=>{const THREE=X.THREE,info={};
+  const cv=(w,h,draw)=>{const [c,x]=X.cnv(w,h);draw(x,w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=X.aniso;return t};
+  const plane=(m,w,h,f,y,off,along)=>{const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m),a=along||0;o.position.set(f.x+f.nx*off-f.nz*a,y,f.z+f.nz*off+f.nx*a);o.rotation.y=Math.atan2(f.nx,f.nz);X.scene.add(o);return o};
+  const B=m=>new THREE.MeshBasicMaterial({map:m}),Lm=(c,e)=>new THREE.MeshLambertMaterial({color:c,emissive:e||0});
+  // 1층 유리(불빛) 그림: 칸 n개, 가운데 문
+  const glass=(W,H,bg,frame,draw)=>cv(W,H,(x,w,h)=>{x.fillStyle=bg;x.fillRect(0,0,w,h);if(draw)draw(x,w,h);x.fillStyle=frame;x.fillRect(0,0,w,10);x.fillRect(0,h-8,w,8);const n=6;for(let k=0;k<=n;k++)x.fillRect(k*(w-10)/n,0,10,h)});
+  // ① 버거킹
+  {const b=bldAt(...LM8.bk,10);if(b){const f=faceTo(b.pts,...ROAD8.bk,10);if(f){const w=f.L*.96;
+    plane(B(glass(1024,256,'#f2b86a','#3b2a22',(x,W,H)=>{x.fillStyle='#e9a24f';for(let k=0;k<6;k++)x.fillRect(k*W/6+30,H*.62,W/6-60,14);x.fillStyle='#6a3b22';x.fillRect(W/2-50,30,100,H-38)})),w,3.6,f,1.8,.08);
+    plane(B(cv(1024,96,(x,W,H)=>{x.fillStyle='#d62300';x.fillRect(0,0,W,H);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font='900 72px Arial Black,Arial,sans-serif';x.fillText('BURGER KING',W/2,H/2+3,W*.7)})),w,2.2,f,5.3,.12);
+    // 줄무늬 차양: 벽에서 1.4m 나온 비스듬한 판(아래 테두리 반원 무늬)
+    const at=cv(512,128,(x,W,H)=>{for(let k=0;k<16;k++){x.fillStyle=k%2?'#f5ebdc':'#d62300';x.fillRect(k*W/16,0,W/16,H)}}),am=new THREE.MeshLambertMaterial({map:at,emissive:0x220400,side:THREE.DoubleSide});
+    const aw=new THREE.Mesh(new THREE.PlaneGeometry(w,1.6),am);aw.position.set(f.x+f.nx*.72,3.9,f.z+f.nz*.72);aw.rotation.order='YXZ';aw.rotation.y=Math.atan2(f.nx,f.nz);aw.rotation.x=-1.0;X.scene.add(aw);
+    info.bk={w:+w.toFixed(1),L:+f.L.toFixed(1)}}}}
+  // ② LG 베스트샵
+  {const b=bldAt(...LM8.lg,10);if(b){const f=faceTo(b.pts,...ROAD8.lg,10);if(f){const w=f.L*.96,WINE='#a50034';
+    plane(B(glass(1024,256,'#eef4fa','#9fb0c2',(x,W,H)=>{const tv=(px,py,pw,ph,c)=>{x.fillStyle='#1b1f2a';x.fillRect(px,py,pw,ph);x.fillStyle=c;x.fillRect(px+5,py+5,pw-10,ph-10)};
+      tv(40,40,170,100,'#3a7bd5');x.fillStyle='#555';x.fillRect(118,140,14,20);x.fillStyle='#c9ced6';x.fillRect(260,30,80,210);x.fillStyle='#9aa';x.fillRect(298,30,3,210);
+      x.fillStyle='#f4f6f8';x.fillRect(400,120,80,120);x.fillStyle='#7f9bb5';x.beginPath();x.arc(440,180,28,0,7);x.fill();tv(540,50,140,80,'#e0569b');x.fillStyle='#c9ced6';x.fillRect(720,30,80,210);tv(840,40,150,90,'#2fbf8f')})),w,3.6,f,1.8,.08);
+    const sign=(W,H,bg,fg)=>B(cv(W,H,(x,w,h)=>{x.fillStyle=bg;x.fillRect(0,0,w,h);if(bg==='#fff'){x.strokeStyle=WINE;x.lineWidth=14;x.strokeRect(7,7,w-14,h-14)}x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';x.font='800 '+Math.round(h*.6)+'px system-ui,sans-serif';x.fillText('LG 베스트샵',w/2,h/2+4,w*.82)}));
+    plane(sign(1024,96,WINE,'#fff'),w,2,f,4.6,.12);
+    // 옥상 간판: 벽 끝에서 1.5m 안쪽, 앞뒤 두 면 + 다리
+    const sw=Math.min(f.L*.75,22),sh=Math.min(4.5,sw*.22),y=b.h+.8+sh/2,ins=-1.5,m=sign(1024,224,'#fff',WINE);
+    plane(m,sw,sh,f,y,ins);const bk=plane(new THREE.MeshLambertMaterial({color:0xdddddd}),sw,sh,f,y,ins-.05);bk.rotation.y+=Math.PI;
+    for(const a of [-sw*.35,sw*.35]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.25,.9,.25),Lm(0x777777,0x111111));leg.position.set(f.x+f.nx*(ins-.1)-f.nz*a,b.h+.45,f.z+f.nz*(ins-.1)+f.nx*a);X.scene.add(leg)}
+    info.lg={w:+w.toFixed(1),roof:+sw.toFixed(1),L:+f.L.toFixed(1)}}}}
+  window.__lm8=info};
+CX.init=(prev=>X=>{prev(X);try{lm8(X)}catch(e){console.warn('lm8',e)}})(CX.init);
 // 팰리스 쌍둥이 벽: 크림색 + 층 띠 창
 let PALM=null;
 CX.wallMat=(prev=>(b,h,X)=>{if(b.pts&&Math.abs(h-LM7.hotel[2])<.6&&isAt(b,LM7.hotel,25)){const M=krMats(X);return M.off[1]}   // 호텔 레이크: 아파트 동 번호가 붙지 않게 업무 건물 유리로
