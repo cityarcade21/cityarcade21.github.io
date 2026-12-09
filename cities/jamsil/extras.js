@@ -822,20 +822,20 @@ const lake=X=>{const THREE=X.THREE,MAP=window.CITY_MAP||{},WS=MAP.water||[];if(!
       for(let i=0;i<NS;i++){const q=P[i];if(D1[i]-D0[i]<2.5)continue;const d=D1[i]-.7,s=(rn()-.5)*.6,x=q.x+q.nx*d+q.tx*s,z=q.z+q.nz*d+q.tz*s;if(!ok(x,z,0)||FS.some(f=>Math.abs(f[0]-x)<.9&&Math.abs(f[1]-z)<.9))continue;FB.push([x,z,1.05+rn()*.35,rn()*6.3,rn(),1])}}
     /* 나무 모양(2026-12-09 사용자 선택, 시안 docs/mockups/jamsil_treeshape.html ② "잎 그림 판"): 잎·가지를 캔버스에 그린 그림(5×5칸 1024px 한 장)을
        엇갈린 판 2장(X자)에 붙인다. 판의 법선은 위로 둬서 어느 방향에서 봐도 밝기가 같다. 색: 봄(초록·연두·벚꽃·목련·자목련), 꽃떨기 진달래·철쭉·개나리 등 */
-    const PAL=[['#2f5f2e',22],['#3a6b32',22],['#2c5530',14],['#4a7a36',12],['#5e8c3a',6],['#7aa63a',3],['#f9d0dc',1],['#f6f2ea',1]];   // 2026-12-09 사용자: 짙은 녹색 위주, 분홍은 거의 없게
+    const PAL=[['#24502a',20],['#2c5530',20],['#2f5f2e',18],['#33602f',17],['#4a7a36',8],['#6a9a3c',7],['#8cb84a',5],['#f9d0dc',3],['#f6f2ea',2]];   // 2026-12-09 사용자: 짙은 녹색 75%, 나머지는 중간·연한 초록과 꽃나무 조금
     const PSUM=PAL.reduce((t,p)=>t+p[1],0),pick=u=>{u*=PSUM;for(let i=0;i<PAL.length;i++){if((u-=PAL[i][1])<0)return i}return 0};
     const FLW=['#e84a8a','#ff6fa8','#ffd54a','#f7f2e8','#9b6ad6','#d94fb0'];
     if(FS.length){const N=5,CS=1024/N,cv=document.createElement('canvas');cv.width=cv.height=1024;const g=cv.getContext('2d');let sd=11;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
       const sh=(h,k)=>{const n=parseInt(h.slice(1),16);return `rgb(${Math.min(255,(n>>16)*k)|0},${Math.min(255,(n>>8&255)*k)|0},${Math.min(255,(n&255)*k)|0})`};
       const cell=i=>[(i%N)*CS,Math.floor(i/N)*CS];
       const leaves=(cx,cy,rx,ry,c,n,lw,soft)=>{for(let i=0;i<n;i++){const a=r()*6.283,d=Math.pow(r(),.55),px=cx+Math.cos(a)*d*rx*(1+.12*Math.sin(a*5+cx)),py=cy+Math.sin(a)*d*ry;
-          const lit=soft?(py<cy?1.04:.94)*(.9+r()*.18):(py<cy?1.12:.82)*(px<cx?1.08:.94)*(.78+r()*.4);   /* soft: 꽃나무는 그늘을 옅게(진하면 자줏빛) */g.fillStyle=sh(c,lit);g.beginPath();g.ellipse(px,py,lw,lw*.62,r()*3.14,0,6.283);g.fill()}};
+          const lit=soft?(py<cy?1.04:.94)*(.9+r()*.18):(py<cy?1.0:.76)*(px<cx?1.04:.94)*(.8+r()*.32);   /* soft: 꽃나무는 그늘을 옅게(진하면 자줏빛) */g.fillStyle=sh(c,lit);g.beginPath();g.ellipse(px,py,lw,lw*.62,r()*3.14,0,6.283);g.fill()}};
       const trunk=(x0,y0,h,w)=>{g.fillStyle='#5e4030';g.beginPath();g.moveTo(x0-w,y0);g.lineTo(x0-w*.5,y0-h);g.lineTo(x0+w*.5,y0-h);g.lineTo(x0+w,y0);g.fill()};
       const twigs=(x0,y0,h)=>{g.strokeStyle='#5e4030';g.lineCap='round';for(const [dx,dy,w] of [[-.28,-.2,5],[.26,-.25,5],[-.08,-.34,4],[.36,-.05,3.5],[-.4,.02,3]]){g.lineWidth=w;g.beginPath();g.moveTo(x0,y0);g.quadraticCurveTo(x0+dx*CS*.3,y0-h*.3,x0+dx*CS,y0-h*.55+dy*CS*.4);g.stroke()}};
       // 칸 0~9: 둥근 잎 나무(PAL 색), 10·11: 소나무, 12·13: 포플러(초록·연두), 14~19: 꽃떨기(FLW 색)
       PAL.forEach(([c],i)=>{const [x,y]=cell(i),bx=x+CS/2,by=y+CS-2;trunk(bx,by,CS*.5,CS*.035);twigs(bx,by-CS*.38,CS*.4);
-        const so=i>=6;leaves(bx,y+CS*.36,CS*.4,CS*.3,c,900,CS*.028,so);leaves(bx-CS*.12,y+CS*.3,CS*.2,CS*.15,c,200,CS*.026,so)});
-      for(const i of [10,11]){const [x,y]=cell(i),bx=x+CS/2,by=y+CS-2,c=i===10?'#2f6238':'#3a7040';trunk(bx,by,CS*.3,CS*.03);
+        const so=i>=7;leaves(bx,y+CS*.36,CS*.4,CS*.3,c,900,CS*.028,so);leaves(bx-CS*.12,y+CS*.3,CS*.2,CS*.15,c,200,CS*.026,so)});
+      for(const i of [10,11]){const [x,y]=cell(i),bx=x+CS/2,by=y+CS-2,c=i===10?'#24502a':'#2c5a30';trunk(bx,by,CS*.3,CS*.03);
         for(let k=0;k<6;k++){const yy=by-CS*.14-k*CS*.13,ww=CS*(.42-k*.065);for(let j=0;j<160;j++){const t=r(),px=bx+(r()-.5)*2*ww*(1-t*.85),py=yy-t*CS*.17;g.fillStyle=sh(c,(px<bx?1.1:.85)*(.75+r()*.45));g.beginPath();g.ellipse(px,py,CS*.03,CS*.012,(px-bx)*.01,0,6.283);g.fill()}}}
       for(const i of [12,13]){const [x,y]=cell(i),bx=x+CS/2,by=y+CS-2,c=i===12?'#2f5f2e':'#4a7a36';trunk(bx,by,CS*.35,CS*.025);leaves(bx,y+CS*.45,CS*.2,CS*.42,c,700,CS*.025)}
       {const [x,y]=cell(20),bx=x+CS/2,by=y+CS*.95;leaves(bx,by-CS*.25,CS*.44,CS*.24,'#2f5a2c',800,CS*.03)}   // 칸 20: 꽃 없는 초록 떨기
@@ -849,7 +849,7 @@ const lake=X=>{const THREE=X.THREE,MAP=window.CITY_MAP||{},WS=MAP.water||[];if(!
           for(const j of [0,1,2,0,2,3]){const q=P[j];e.p.push(q[0],q[1],q[2]);e.n.push(0,1,0);e.u.push(q[3],q[4])}}};
       for(const [x,z,k,sc,ry,u] of FS){if(k===0)add(pick(u),x,z,8.4*sc,8.4*sc,ry,0);else if(k===1)add(u<.5?10:11,x,z,6.4*sc,8.6*sc,ry,0);else add(u<.6?12:13,x,z,5*sc,9.5*sc,ry,0);
         CX.solids.push([+x.toFixed(2),+z.toFixed(2),.35])}
-      for(const [x,z,i] of LCH)add(6,x,z,6.6,6.6,i*.7,Y0);   // 산책로 벚나무(벽 쪽)도 같은 그림 판
+      for(const [x,z,i] of LCH)add(7,x,z,6.6,6.6,i*.7,Y0);   // 산책로 벚나무(벽 쪽)도 같은 그림 판
       for(const [x,z,sc,ry,u,v] of FB)add(v===1?14+Math.floor(u*FLW.length):20,x,z,2.2*sc,2.2*sc,ry,-.05);   // 꽃은 길가 줄만, 숲 안쪽은 초록 떨기
       const MAT=new THREE.MeshLambertMaterial({map:tex,color:0xd6d6d6,alphaTest:.45,side:THREE.DoubleSide,emissive:0x0c0c0c});FOREST=[];
       for(const e of GB.values()){const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(e.p,3));G.setAttribute('normal',new THREE.Float32BufferAttribute(e.n,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(e.u,2));G.computeBoundingSphere();
