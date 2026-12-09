@@ -31,6 +31,45 @@ const PULL_G=48,PULL_MAX=100;
   let n=0,mx=0;const R2=900,SM=V.map(v=>{let a=0,b=0,w=0;for(const u of V){const d2=(u.x-v.x)**2+(u.z-v.z)**2;if(d2>4*R2)continue;const k=Math.exp(-d2/R2);a+=u.dx*k;b+=u.dz*k;w+=k}return [a/w,b/w]});
   V.forEach((v,k)=>{const [dx,dz]=SM[k],m=Math.hypot(dx,dz);if(m<.5)return;n++;mx=Math.max(mx,m);const X=Math.round((v.x+dx)*10),Z=Math.round((v.z+dz)*10);if(v.e){v.e[v.j]=X;v.e[v.j+1]=Z}else{M.nodes[2*v.n]=X;M.nodes[2*v.n+1]=Z}});
   window.__pull={n,max:+mx.toFixed(1)}}}
+/* 더 스피어 건너편 블록(2026-12-09 잠실8, 시안 docs/mockups/jamsil_sphere_block.html 4 "식당 줄 + 뒤 오피스텔"): 원본 지도에 건물이 없는
+   석촌호수로 남쪽·송파대로 서쪽·송파대로49길 북쪽 블록에 앞(호수로 쪽) 2~3층 식당 7동, 뒤(49길 쪽) 12층 오피스텔 1동을 지도에 넣는다.
+   큰길 당기기 뒤의 길을 따라 자리를 잡고(길·기존 건물에 안 닿게), 아래 sblock()이 식당 1층 간판·차양을 붙인다. &noblock=1이면 끔. 확인용 window.__sblock */
+const SBLK=[];
+{const M=window.CITY_MAP;if(M&&M.edges&&M.bld&&!/noblock/.test(location.search)){
+  const N=n=>[M.nodes[2*n]/10,M.nodes[2*n+1]/10],line=e=>{const a=[N(e[0])];for(let j=7;j<e.length-1;j+=2)a.push([e[j]/10,e[j+1]/10]);a.push(N(e[1]));return a};
+  const SG=[];for(const e of M.edges){const L=line(e);for(let i=0;i<L.length-1;i++)SG.push([L[i],L[i+1],e[2]/20])}
+  const rd=(x,z)=>{let m=1e9;for(const [a,c,h] of SG){if(Math.min(a[0],c[0])-30>x||Math.max(a[0],c[0])+30<x||Math.min(a[1],c[1])-30>z||Math.max(a[1],c[1])+30<z)continue;const dx=c[0]-a[0],dz=c[1]-a[1],l=dx*dx+dz*dz||1;let f=((x-a[0])*dx+(z-a[1])*dz)/l;f=f<0?0:f>1?1:f;m=Math.min(m,Math.hypot(a[0]+dx*f-x,a[1]+dz*f-z)-h)}return m};
+  const inP=(p,P)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
+  const OLD=M.bld.map(r=>{const P=[];for(let i=1;i<r.length;i+=2)P.push([r[i]/10,r[i+1]/10]);return P}).filter(P=>P.some(p=>Math.abs(p[0])<260&&Math.abs(p[1]-150)<200));
+  const hit=(Q,gap)=>{for(const P of OLD.concat(SBLK.map(b=>b.P))){if(Q.some(p=>inP(p,P))||P.some(p=>inP(p,Q)))return true}
+    for(let i=0;i<4;i++){const a=Q[i],b=Q[(i+1)%4];for(let f=0;f<=1;f+=.125)if(rd(a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f)<gap)return true}return false};
+  const rect=(cx,cz,ux,uz,w,d)=>{const nx=-uz,nz=ux;return [[cx-ux*w/2-nx*d/2,cz-uz*w/2-nz*d/2],[cx+ux*w/2-nx*d/2,cz+uz*w/2-nz*d/2],[cx+ux*w/2+nx*d/2,cz+uz*w/2+nz*d/2],[cx-ux*w/2+nx*d/2,cz-uz*w/2+nz*d/2]]};
+  const nm=k=>M.edges.filter(e=>e[4]===k);
+  // 교차로(송파대로 12 × 석촌호수로 56) 노드: 두 길이 같이 쓰는 노드 중 더 스피어 모퉁이(원래 (21,78)) 가장 가까운 것
+  const n12=new Set(),n56=new Set();for(const e of nm(12))for(const k of [0,1])n12.add(e[k]);for(const e of nm(56))for(const k of [0,1])n56.add(e[k]);
+  let C=null,cd=1e9;for(const n of n12)if(n56.has(n)){const [x,z]=N(n),d=Math.hypot(x-21,z-78);if(d<cd){cd=d;C=n}}
+  const e56=C!==null&&nm(56).filter(e=>e[0]===C||e[1]===C).map(e=>{const L=line(e);return e[0]===C?L:L.reverse()}).sort((a,b)=>b[b.length-1][1]-a[a.length-1][1])[0];   // 남서쪽(블록 쪽)으로 가는 가지
+  const s49=nm(40).map(line);
+  if(e56&&s49.length&&cd<40){const [cx0,cz0]=N(C);
+    // 블록 안쪽 기준점: 교차로와 49길 가운데의 중간
+    let bx=0,bz=0,bn=0;for(const L of s49)for(const p of L)if(Math.hypot(p[0]-cx0,p[1]-cz0)<170){bx+=p[0];bz+=p[1];bn++}const RX=(cx0+bx/bn)/2,RZ=(cz0+bz/bn)/2;
+    const at=(L,t)=>{for(let i=0;i<L.length-1;i++){const a=L[i],b=L[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(t<=l||i===L.length-2){const f=Math.min(1,t/l);return [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]}t-=l}};
+    const len=L=>{let s=0;for(let i=0;i<L.length-1;i++)s+=Math.hypot(L[i+1][0]-L[i][0],L[i+1][1]-L[i][1]);return s};
+    // 앞: 식당 7동(시안 순서: 3·2·3·2·3·2·3층, 폭은 시안 비율)
+    const FR=[[12,3],[11,2],[12,3],[11,2],[12,3],[11,2],[12,3]],hw=nm(56).filter(e=>e[0]===C||e[1]===C)[0][2]/20,L=e56,T=len(L);let t=20,k=0;
+    while(k<FR.length&&t<T-8){const [w,f]=FR[k],a=at(L,t),b=at(L,t+w);let ux=b[0]-a[0],uz=b[1]-a[1];const ul=Math.hypot(ux,uz)||1;ux/=ul;uz/=ul;let nx=-uz,nz=ux;
+      const mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2;if((RX-mx)*nx+(RZ-mz)*nz<0){nx=-nx;nz=-nz}
+      let ok=null;for(const sb of [5,6,7.5,9]){const D=13+(k%3),off=hw+sb+D/2,Q=rect(mx+nx*off,mz+nz*off,ux,uz,w,D);if(!hit(Q,3)){ok={P:Q,h:f*3.6+.6,f,ux,uz,nx:-nx,nz:-nz,w,D,i:k,front:[mx+nx*(hw+sb),mz+nz*(hw+sb)]};break}}
+      if(ok){SBLK.push(ok);k++;t+=w+1.2}else t+=1.5}
+    // 뒤: 12층 오피스텔 1동(49길 북쪽 가, 블록 가운데에 가장 가까운 곳)
+    let best=null;for(const L2 of s49){const T2=len(L2);for(let t2=8;t2<T2-8;t2+=2){const a=at(L2,t2-15),b=at(L2,t2+15);let ux=b[0]-a[0],uz=b[1]-a[1];const ul=Math.hypot(ux,uz)||1;ux/=ul;uz/=ul;let nx=-uz,nz=ux;const m=at(L2,t2);
+      if((RX-m[0])*nx+(RZ-m[1])*nz<0){nx=-nx;nz=-nz}const off=3.5+5+9,cx=m[0]+nx*off,cz=m[1]+nz*off;if(Math.hypot(cx-cx0,cz-cz0)>150)continue;const Q=rect(cx,cz,ux,uz,28,18);if(hit(Q,3))continue;
+      const sc=Math.hypot(cx-RX,cz-RZ);if(!best||sc<best.sc)best={sc,P:Q,h:12*3.3+1.2,f:12,back:1}}}
+    if(best)SBLK.push(best);
+    let A=0;{const r=M.bld[0];for(let i=1;i<r.length-2;i+=2)A+=r[i]*r[i+3]-r[i+2]*r[i+1]}   // 기존 건물과 같은 감김 방향
+    for(const b of SBLK){let P=b.P.slice();let a=0;for(let i=0;i<4;i++){const p=P[i],q=P[(i+1)%4];a+=p[0]*q[1]-q[0]*p[1]}if(Math.sign(a)!==Math.sign(A)&&A)P.reverse();
+      const r=[Math.round(b.h*10)];for(const p of P)r.push(Math.round(p[0]*10),Math.round(p[1]*10));M.bld.push(r);if(M.bcode)M.bcode.push(2)}}
+  window.__sblock={n:SBLK.length,food:SBLK.filter(b=>!b.back).length,office:SBLK.filter(b=>b.back).length}}}
 // 역: 이름, 노선 번호, 노선 색 (2호선 초록, 8호선 분홍, 9호선 금색). 자리는 OSM railway=subway_entrance(2026-12-05)
 const ST={J:['JAMSIL','2','#00a84d'],S:['SEOKCHON','8','#e6186c'],G:['SEOKCHON GOBUN','9','#bdb092'],N:['SONGPA NARU','9','#bdb092'],M:['MONGCHONTOSEONG','8','#e6186c'],P:['SONGPA','8','#e6186c']};
 // [경도, 위도, 역, 출구 번호]
@@ -637,6 +676,17 @@ CX.tick=(prev=>(dt,T)=>{prev&&prev(dt,T);const s=SPHX;if(!s)return;const c=s.X.c
   if(now-(s.nt||0)>1){s.nt=now;sphNight(s)}})(CX.tick);
 const sphNight=s=>{let el=10;try{const h=s.X.localHour(),u=s.X.sunAt(h);el=u&&u.el!=null?u.el:(h<6.5||h>18.5?-10:10)}catch(e){}s.night=Math.max(0,Math.min(1,(4-el)/10));s.glowM.opacity=s.night*.75;s.glow.visible=s.night>.02};
 CX.init=(prev=>X=>{prev(X);try{sphere(X)}catch(e){console.warn('sphere',e)}})(CX.init);
+/* 더 스피어 건너편 식당 줄 1층(2026-12-09 잠실8, 시안 jamsil_sphere_block.html 4): 맨 위 SBLK가 지도에 넣은 식당 7동의 길 쪽 벽에 가게 간판(이름은 지어낸 것) + 줄무늬 차양 */
+const SB_NAMES=[['석촌 고깃집','#c0392b'],['호수 해장국','#2e7d32'],['레이크 카페','#1565c0'],['한그릇 덮밥','#6a1b9a'],['바삭 치킨','#e65100'],['연탄 삼겹살','#00838f'],['호수 분식','#ad1457']];
+const sblock=X=>{const THREE=X.THREE,F=SBLK.filter(b=>!b.back);if(!F.length)return;const FT='"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+  for(const b of F){const [nm,col]=SB_NAMES[b.i%SB_NAMES.length],ry=Math.atan2(b.nx,b.nz),[fx,fz]=b.front,W=b.w-.6;
+    const [c,x]=X.cnv(512,64);x.fillStyle=col;x.fillRect(0,0,512,64);x.fillStyle='rgba(255,255,255,.25)';x.fillRect(0,56,512,4);x.fillStyle='#fff';x.font='900 40px '+FT;x.textAlign='center';x.textBaseline='middle';x.fillText(nm,256,33,480);
+    const t=new THREE.CanvasTexture(c);t.anisotropy=X.aniso;const bx=new THREE.Mesh(new THREE.BoxGeometry(W,1.3,1.2),new THREE.MeshLambertMaterial({color:col}));bx.position.set(fx+b.nx*.6,3.6,fz+b.nz*.6);bx.rotation.y=ry;X.scene.add(bx);   // 상자 간판: 엔진이 붙인 1층 간판 띠·차양을 덮는다(재질 배열은 엔진 묶기에서 빠져 앞면 그림은 따로)
+    const s=new THREE.Mesh(new THREE.PlaneGeometry(W,1.3),new THREE.MeshBasicMaterial({map:t}));s.position.set(fx+b.nx*1.22,3.6,fz+b.nz*1.22);s.rotation.y=ry;X.scene.add(s);
+    const [c2,x2]=X.cnv(64,8);for(let k=0;k<8;k++){x2.fillStyle=k%2?'#f4f1ea':col;x2.fillRect(k*8,0,8,8)}const t2=new THREE.CanvasTexture(c2);t2.wrapS=THREE.RepeatWrapping;t2.repeat.set(Math.round(W/2.4),1);
+    const a=new THREE.Mesh(new THREE.BoxGeometry(W-.2,.08,2),new THREE.MeshLambertMaterial({map:t2,emissive:0x222222}));a.position.set(fx+b.nx*1,2.66,fz+b.nz*1);a.rotation.order='YXZ';a.rotation.y=ry;a.rotation.x=.32;X.scene.add(a)}
+  window.__sblock.signs=F.length};
+CX.init=(prev=>X=>{prev(X);try{sblock(X)}catch(e){console.warn('sblock',e)}})(CX.init);
 // 팰리스 쌍둥이 벽: 크림색 + 층 띠 창
 let PALM=null;
 CX.wallMat=(prev=>(b,h,X)=>{if(b.pts&&Math.abs(h-LM7.hotel[2])<.6&&isAt(b,LM7.hotel,25)){const M=krMats(X);return M.off[1]}   // 호텔 레이크: 아파트 동 번호가 붙지 않게 업무 건물 유리로
