@@ -98,10 +98,10 @@ function buildMetro(X){const THREE=X.THREE;buildPath();if(!S.length)return;
   const glass=new THREE.MeshLambertMaterial({color:0x9fc4dc,transparent:true,opacity:.55,emissive:0x1a2a33});
   CX.stations=[];
   for(const [nm,sx,sz] of (M.metro&&M.metro.st)||[]){const [q,dd]=nearS(sx/10,sz/10);if(!q||dd>80)continue;const yaw=Math.atan2(q.tx,q.tz),nmM=nameMat(nm);
-    STOPS.push(q.s);CX.stations.push({nm,k:q.k,s:q.s});
+    STOPS.push(q.s);const stn={nm,k:q.k,s:q.s,x:q.x,z:q.z};CX.stations.push(stn);
     if(q.k===3){   // 지하 역: 땅 위 벽돌 입구
       let spot=null;for(let r=10;r<60&&!spot;r+=5)for(let a=0;a<8;a++){const x=sx/10+Math.cos(a*.785)*r,z=sz/10+Math.sin(a*.785)*r;if(free(x,z,4.5)){spot=[x,z];break}}
-      if(!spot)continue;const [x,z]=spot;put('brick',x,1.8,z,yaw,0,6,3.6,4.2);put('roof',x,3.75,z,yaw,0,6.8,.3,5);put('dark',x+Math.sin(yaw)*2.12,1.3,z+Math.cos(yaw)*2.12,yaw,0,2.6,2.6,.1);
+      if(!spot)continue;const [x,z]=spot;stn.x=x;stn.z=z;   // 미니맵 M은 땅 위 입구 자리put('brick',x,1.8,z,yaw,0,6,3.6,4.2);put('roof',x,3.75,z,yaw,0,6.8,.3,5);put('dark',x+Math.sin(yaw)*2.12,1.3,z+Math.cos(yaw)*2.12,yaw,0,2.6,2.6,.1);
       const n=new THREE.Mesh(plane,nmM);n.scale.set(5.6,.7,1);n.position.set(x+Math.sin(yaw)*2.15,3.1,z+Math.cos(yaw)*2.15);n.rotation.y=yaw;X.scene.add(n);
       sign(x+Math.cos(yaw)*4.5,z-Math.sin(yaw)*4.5,yaw);CX.solids.push([x,z,2.6]);continue}
     const y=q.y,up=y>1.6;
@@ -142,8 +142,16 @@ CX.tick=(dt,T)=>{if(!S.length)return;dt=Math.min(dt,.1);
     t.v=Math.min(16,t.v+1.1*dt,Math.sqrt(2*1.1*dist));t.s+=t.dir*Math.min(t.v*dt,dist);poseTrain(t)}
   if((nightT-=dt)<=0){nightT=2;const h=CX._X&&CX._X.localHour?CX._X.localHour():12,night=h<7||h>=18.5;
     if(night!==lastNight){lastNight=night;winMat.emissive.setHex(night?0x8a7a55:0x000000);if(lampMat)lampMat.emissive.setHex(night?0xffe7b0:0x000000)}}};
-CX.mini=(ctx,P2)=>{if(!mmSeg.length)return;ctx.save();ctx.strokeStyle='rgba(255,207,63,.9)';ctx.lineWidth=3;
-  for(const g of mmSeg){ctx.setLineDash(g.u?[5,5]:[]);ctx.beginPath();g.p.forEach((p,i)=>{const [x,y]=P2(p[0],p[1]);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke()}ctx.restore()};
+CX.mini=(ctx,P2,C,act)=>{if(!mmSeg.length)return;ctx.save();ctx.strokeStyle='rgba(255,207,63,.9)';ctx.lineWidth=3;
+  for(const g of mmSeg){ctx.setLineDash(g.u?[5,5]:[]);ctx.beginPath();g.p.forEach((p,i)=>{const [x,y]=P2(p[0],p[1]);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke()}ctx.restore();
+  // 역: 파란 M 동그라미(파리 방식, 2026-12-09 사용자 요청). 역이 5곳뿐이라 거리 제한 없이 미니맵 안이면 다 그리고, 300m 보기에서는 이름도
+  if(!act||!CX.stations)return;ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
+  const [ox,oy]=P2(act.x,act.z),[qx,qy]=P2(act.x+100,act.z),near=Math.hypot(qx-ox,qy-oy)>30,lab=[];
+  for(const m of CX.stations){if(m.x==null)continue;const [x,y]=P2(m.x,m.z);if(Math.hypot(x-C,y-C)>C-14)continue;
+    ctx.font='900 15px Arial,sans-serif';ctx.fillStyle='#1d5fb4';ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x,y,11,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#fff';ctx.fillText('M',x,y+.5);
+    if(near)lab.push([m.nm,x,y])}
+  ctx.font='700 10px Arial,sans-serif';ctx.lineJoin='round';
+  for(const [t,x,y] of lab){ctx.strokeStyle='rgba(10,12,30,.9)';ctx.lineWidth=3;ctx.strokeText(t,x,y+19);ctx.fillStyle='#fff';ctx.fillText(t,x,y+19)}ctx.restore()};
 
 // ---------- 퐁 드 부아 캠퍼스 여러 갈래 가로등 ----------
 function campusLamps(X){const THREE=X.THREE,P=CAMP[0];if(!P)return;let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(const [x,z] of P){x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)}
