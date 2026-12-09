@@ -1359,22 +1359,25 @@ if(!STREAM){
 }
 
 /* ---------- 건물 ---------- */
+const WIN_MATS=[];   // windowMat으로 만든 재질 전부(랜드마크처럼 목록에 안 넣은 것도 낮에는 불빛 0)
 function windowMat(wall,lit,dens,seed){
   const r=mulberry32(seed),W=256,H=384;
   const [a,x]=cnv(W,H),[b,y]=cnv(W,H);
   x.fillStyle=wall;x.fillRect(0,0,W,H);y.fillStyle='#000';y.fillRect(0,0,W,H);
   for(let i=0;i<1500;i++){x.fillStyle=r()<.5?'rgba(0,0,0,.08)':'rgba(255,255,255,.05)';x.fillRect(r()*W,r()*H,2,2)}
   for(let row=0;row<16;row++){x.fillStyle='rgba(0,0,0,.2)';x.fillRect(0,row*24+20,W,4)}
+  // 낮 그림(map)의 창은 모두 하늘 반사 유리(위는 하늘빛, 아래는 어두운 유리, 창마다 밝기 조금씩 다름). 불 켜진 창은 밤 그림(emissiveMap)에만 그린다(2026-12-09 사용자 선택: 시안 docs/mockups/day_windows.png B안, 낮에 노란 칸 무늬가 어색하다는 요청)
+  const r2=mulberry32(seed+977),GL=[0,.33,.66,1].map(v=>{const g=x.createLinearGradient(0,0,0,14),b=v*.25;g.addColorStop(0,`rgb(${150+b*200|0},${172+b*160|0},${200+b*100|0})`);g.addColorStop(.55,'#58708e');g.addColorStop(1,'#2c3a50');return g});
   for(let row=0;row<16;row++){const rowLit=r()<.25?0.1:dens;for(let col=0;col<16;col++){
     const wx=col*16+3,wy=row*24+4,ww=10,wh=14;
-    if(r()<rowLit){const c=lit[Math.floor(r()*lit.length)];x.fillStyle=c;x.fillRect(wx,wy,ww,wh);
+    x.setTransform(1,0,0,1,wx,wy);x.fillStyle=GL[Math.floor(r2()*4)];x.fillRect(0,0,ww,wh);x.fillStyle='rgba(255,255,255,.18)';x.fillRect(0,0,1,wh);x.setTransform(1,0,0,1,0,0);
+    if(r()<rowLit){const c=lit[Math.floor(r()*lit.length)];
       y.globalAlpha=.45+r()*.55;y.fillStyle=c;y.fillRect(wx,wy,ww,wh);y.globalAlpha=1;
-      if(r()<.3){x.fillStyle='rgba(0,0,0,.35)';x.fillRect(wx,wy,ww*r(),wh)}}
-    else{x.fillStyle='#151927';x.fillRect(wx,wy,ww,wh);x.fillStyle='rgba(150,160,230,.14)';x.fillRect(wx,wy,ww,3)}
+      if(r()<.3)r()}   // (예전 낮 그림의 커튼 그늘 자리: 밤 불빛 배치가 바뀌지 않게 난수만 그대로 쓴다)
   }}
   const t1=new THREE.CanvasTexture(a),t2=new THREE.CanvasTexture(b);
   for(const t of [t1,t2]){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=aniso}
-  return new THREE.MeshLambertMaterial({map:t1,emissive:0xffffff,emissiveMap:t2});
+  const m=new THREE.MeshLambertMaterial({map:t1,emissive:0xffffff,emissiveMap:t2});m.userData.dayGlass=true;WIN_MATS.push(m);return m;   // dayGlass: 낮에는 스스로 빛나지 않는다(applyEnv)
 }
 // 창문 불빛: 실제 밤 도시처럼 노란 불(전등)과 흰 불(형광등)이 대부분. 하늘색·분홍 건물은 보통 건물 6종 중 1종만, 섞인 건물에도 가끔 한두 창만
 const WARM=['#ffd59a','#ffe7c2','#ffc078','#ffcf80'], WHITE=['#fff8ec','#f2f4ff','#ffeacc','#fff1d6'], COOL=['#a6ecff','#d6f6ff','#ffc0e4'],
@@ -2319,8 +2322,9 @@ function applyEnv(dt){
   scene.fog.color.setHex(k.fog);scene.background.setHex(k.fog);scene.fog.far=k.far;
   hemi.color.setHex(k.hs);hemi.groundColor.setHex(k.hg);hemi.intensity=k.hi;sun.color.setHex(k.sc);sun.intensity=k.si;
   sun.position.set(-220,40+k.el*260,-60);
-  for(const m of [...(CX.tiledMats||[]),...cityMats,...brickMats,...glassMats])m.emissiveIntensity=.12+k.win*.88;
-  for(const p of _plain.values())p.emissiveIntensity=.12+k.win*.88;
+  for(const m of WIN_MATS)m.emissiveIntensity=k.win;
+  for(const m of [...(CX.tiledMats||[]),...cityMats,...brickMats,...glassMats])m.emissiveIntensity=m.userData.dayGlass?k.win:.12+k.win*.88;   // 엔진 창문 재질은 낮에 불빛 0(하늘 반사 유리), 도시가 직접 만든 재질은 예전대로
+  for(const p of _plain.values())p.emissiveIntensity=p.userData.src.userData.dayGlass?k.win:.12+k.win*.88;
   {const n=1-k.day;   // 낮에는 차 밑 불빛·전조등 빛을 줄이고, 차 칠이 햇빛에 하얗게 뜨지 않게 밝기와 광택을 낮춘다
     M.beam.opacity=.32*(.12+.88*n);if(myParts&&myParts.underglow)myParts.underglow.material.opacity=.8*(.1+.9*n);
     for(const c in paintCache){const m=paintCache[c];m.color.setHex(+c).multiplyScalar(1-.55*k.day);m.specular.setScalar(1-.8*k.day)}
