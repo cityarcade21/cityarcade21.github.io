@@ -576,7 +576,7 @@ if(window.EMBED){try{parent.__shell.ready()}catch(e){}}</script>
    <symbol id="ch-jack" viewBox="0 0 120 170"><rect x="51" y="78" width="18" height="18" fill="#c9966e"/><ellipse cx="60" cy="56" rx="22" ry="27" fill="#dcaa82"/><path d="M37 52Q35 26 60 25Q86 25 83 51Q81 39 72 36Q60 40 47 36Q40 42 37 52Z" fill="#161412"/><circle cx="51" cy="58" r="2.6" fill="#3b2516"/><circle cx="69" cy="58" r="2.6" fill="#3b2516"/><path d="M45 50L56 49M64 49L75 50" stroke="#161412" stroke-width="2.6"/><path d="M60 58L58 67L62 67" stroke="#b78562" stroke-width="1.6" fill="none"/><path d="M53 73Q60 77 67 73" stroke="#9a5a48" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M20 170Q22 102 60 96Q98 102 100 170Z" fill="#f4f3f0"/><path d="M50 97L60 114L70 97Z" fill="#dcaa82"/><path d="M47 96L56 116L60 104M73 96L64 116L60 104" stroke="#cfcdc8" stroke-width="2" fill="#fbfbfa"/><path d="M60 116V170" stroke="#dddbd6" stroke-width="1.6"/></symbol>
   </defs></svg>
   <div id="chPanel" hidden><div class="cpIn">
-    <div class="idStep">STEP 1 / 2</div><h2>Choose player</h2><p class="idSub">Who's behind the wheel?</p>
+    <div class="cpHd idHd"><button class="cpBack" id="chBack" type="button" hidden>‹ Back</button><div class="idStep" id="chStep">STEP 1 / 2</div></div><h2>Choose player</h2><p class="idSub">Who's behind the wheel?</p>
     <div id="chList" role="radiogroup" aria-label="Players"></div>
     <p id="chSoon">More players coming soon</p>
     <button class="go" id="chGo" type="button">Next ▶</button>
@@ -5225,6 +5225,7 @@ const STATS=(()=>{const URL_=window.STATS_URL||'',PK='ca-player';
       const was=!!me;me={pid:me?me.pid:vid,name,country,age,char,sent:0};saveMe();dispatchEvent(new Event('ca-char'));sendMe();if(!was){stage='signup';visit()}
       $('#idPanel').hidden=true;const f=after;after=null;f&&f()});
     $('#idBack').addEventListener('click',()=>{$('#idPanel').hidden=true;$('#chPanel').hidden=false});
+    $('#chBack').addEventListener('click',()=>{$('#chPanel').hidden=true;const f=after;after=null;f&&f()});   // 바꾸지 않고 도시 고르기로
     // 캐릭터 카드. 늘릴 때는 CHARS에 한 줄 더하고 #ch-<id> 그림을 넣는다
     const cl=$('#chList');CHARS.forEach(c=>{const b=document.createElement('button');b.type='button';b.dataset.id=c.id;b.setAttribute('role','radio');
       // 실사 그림(2026-12-08 사용자 선택 A 숨쉬기, 시안 docs/mockups/char_select_real.html): 게임 모델을 찍은 img/chars/<id>.webp. 못 읽으면 예전 그림
@@ -5233,6 +5234,7 @@ const STATS=(()=>{const URL_=window.STATS_URL||'',PK='ca-player';
     $('#chGo').addEventListener('click',()=>{const c=CHARS.find(x=>x.id===char)||CHARS[0];char=c.id;
       
       $('#chPanel').hidden=true;
+      if(me&&edit){me.char=char;saveMe();dispatchEvent(new Event('ca-char'));sendMe();const f=after;after=null;f&&f();return}   // 오른쪽 위 버튼: 캐릭터만 바꾸고 정보 화면은 안 감(2026-12-09 사용자 선택 4)
       if(me&&!me.char&&!edit){me.char=char;saveMe();dispatchEvent(new Event('ca-char'));sendMe();const f=after;after=null;f&&f();return}   // 예전 플레이어: 정보는 있으니 캐릭터만 받는다
       $('#idErr').textContent='';$('#idPanel').hidden=false;setTimeout(()=>{if(!isTouch)$('#idName').focus()},50)})};
   // 잭이 먼저·처음 골라진 값(2026-12-08 사용자 요청). 이미 정보를 넣은 예전 플레이어(char 없음)는 그대로 케이
@@ -5241,12 +5243,12 @@ const STATS=(()=>{const URL_=window.STATS_URL||'',PK='ca-player';
   // 카드 대기 동작(2026-12-08 사용자 선택: 잭 목 풀기, 케이 허리 돌리기): 고르기 창을 처음 열 때 chars/idle.js와 두 모델을 받아 카드 사진 자리에 직접 그린다. 못 받으면 사진 그대로. 움직임 줄이기 설정이면 하지 않는다
   let idleOn=0;const chIdle=()=>{if(idleOn||matchMedia('(prefers-reduced-motion:reduce)').matches)return;idleOn=1;const sc=document.createElement('script');sc.src='chars/idle.js?v=284';
     sc.onload=()=>{for(const x of $('#chList').children){const f=x.querySelector('.chF');if(f&&window.CharIdle)CharIdle(f,x.dataset.id)}};document.head.appendChild(sc)};
-  const showCh=()=>{char=(me&&me.char)||char;for(const x of $('#chList').children)x.setAttribute('aria-checked',String(x.dataset.id===char));$('#chPanel').hidden=false;$('#title').hidden=false;chIdle()};
+  const showCh=()=>{char=(me&&me.char)||char;const e=!!(edit&&me);$('#chBack').hidden=!e;$('#chStep').style.visibility=e?'hidden':'';$('#chGo').textContent=e?'Done ✓':'Next ▶';for(const x of $('#chList').children)x.setAttribute('aria-checked',String(x.dataset.id===char));$('#chPanel').hidden=false;$('#title').hidden=false;chIdle()};
   return{has:()=>!!(me&&me.char),
     char:()=>(me&&me.char)||'kay',
     who:()=>me?{name:me.name,char:(CHARS.find(c=>c.id===me.char)||CHARS[0]).name}:null,
     ask(then){build();after=then;edit=false;showCh()},
-    change(then){build();after=then;edit=true;if(me){$('#idName').value=me.name;$('#idCountry').value=me.country||'';age=me.age||'';for(const x of $('#idAge').children)x.setAttribute('aria-checked',String(AGES[[...x.parentNode.children].indexOf(x)][0]===age))}showCh()},
+    change(then){build();after=then;edit=true;showCh()},
     flush(){ping(true)},
     job(t){if(sid){t=String(t||'other');jobs[t]=(jobs[t]||0)+1}},
     bust(){if(sid)bust++},
