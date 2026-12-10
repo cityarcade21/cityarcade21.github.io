@@ -774,3 +774,4 @@
 - 잭 달리기 팔: 달릴 때만 팔 붙임·팔꿈치 더 굽힘·쇄골 케이처럼·흔들기 1.25배(KA.jack.run·clr·swr, 사용자 선택 4번, 결과 docs/mockups/jack_run_arm_fix.png). 서 있기·걷기·케이는 그대로
 - (0.335) 2026-12-10 배포: 잭 달릴 때 팔 자연스럽게(window.__KA.jack run·clr·swr, 사용자 선택 4번) 합침
 - 2026-12-10 서울: 삼성화재 서초사옥(강남대로 355) 시안 3번 — 붉은 화강석+금빛 유리, 계단식 모서리, 1층 검은 창틀 유리 (cities/seoul/extras.js sfBuild)
+- 2026-12-10 서울: 삼성화재 1층 폴 바셋 간판(시안 seoul_samsungfire_cafe 3번) — 강남대로 쪽 처마에 검은 띠+흰 글자, 빨간 왕관 돌출 간판, 글자·왕관 밤에 빛남 (extras.js sfSign)

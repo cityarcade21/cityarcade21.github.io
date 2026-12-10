@@ -669,7 +669,27 @@ const sfBuild=(b,X)=>{const THREE=X.THREE,M=sfMats(X),f=footAxis(b.pts),h=b.h,G=
   box(f.w-1.5,f.d-7.5,0,G,M.gf,null);box(f.w-7.5,f.d-1.5,0,G,M.gf,null);box(f.w-4.5,f.d-4.5,0,G,M.gf,null);   // 1층 유리(조금 안으로)
   box(f.w+.4,f.d-5.6,G-.6,G,null,M.base);box(f.w-5.6,f.d+.4,G-.6,G,null,M.base);   // 1층 위 돌 처마
   const eq=new THREE.Mesh(new THREE.BoxGeometry(8,2.4,6),M.roof);eq.position.set(f.x,h+1.2,f.z);eq.rotation.y=-f.ang;X.CUR.add(eq);   // 지붕 설비
+  sfSign(X,f,G);
   window.__sfire={x:f.x,z:f.z,ang:f.ang,w:f.w,d:f.d,h};return true};
+// 1층 폴 바셋 간판(2026-12-10 사용자 선택 시안 seoul_samsungfire_cafe.html 3번): 강남대로 쪽 돌 처마에 검은 간판 띠 + 흰 글자, 끝에 빨간 왕관 돌출 간판. 글자·왕관만 밤에 빛남
+const sfSign=(X,f,G)=>{const THREE=X.THREE,ca=Math.cos(f.ang),sa=Math.sin(f.ang);
+  const R=[.8,-.6];   // 건물에서 강남대로 쪽(지도 계산)
+  let best=null;for(const [lx,lz,half,span] of [[1,0,(f.w+.4)/2,f.d-5.6],[-1,0,(f.w+.4)/2,f.d-5.6],[0,1,(f.d+.4)/2,f.w-5.6],[0,-1,(f.d+.4)/2,f.w-5.6]]){
+    const nx=lx*ca-lz*sa,nz=lx*sa+lz*ca,s=nx*R[0]+nz*R[1];if(!best||s>best.s)best={s,nx,nz,half,span}}
+  const {nx,nz,half,span}=best,tx=-nz,tz=nx,L=span*.7,yb=G-.3;   // tx,tz: 면을 따라가는 방향
+  const P=(o,a)=>[f.x+nx*(half+o)+tx*a,f.z+nz*(half+o)+tz*a];
+  const [c,g]=X.cnv(1024,64),[ce,ge]=X.cnv(1024,64);g.fillStyle='#0d0e10';g.fillRect(0,0,1024,64);ge.fillStyle='#000';ge.fillRect(0,0,1024,64);
+  for(const q of [g,ge]){q.font='44px Georgia,"Times New Roman",serif';q.textAlign='center';q.textBaseline='middle';q.fillStyle='#fff';q.fillText('P A U L   B A S S E T T',512,35)}
+  const T=x=>{const t=new THREE.CanvasTexture(x);t.anisotropy=X.aniso;return t};
+  const band=new THREE.Mesh(new THREE.BoxGeometry(L,1.1,.25),[0,0,0,0,0,0].map((_,i)=>i===4?new THREE.MeshLambertMaterial({map:T(c),emissive:0xffffff,emissiveMap:T(ce)}):new THREE.MeshLambertMaterial({color:0x0d0e10})));
+  const [bx,bz]=P(.14,0);band.position.set(bx,yb,bz);band.rotation.y=Math.atan2(nx,nz);X.CUR.add(band);
+  // 왕관 돌출 간판: 면에서 수직으로 튀어나온 검은 원판(양면)
+  const [k,kg]=X.cnv(128,128),[ke,keg]=X.cnv(128,128);for(const [q,bg] of [[kg,'#111'],[keg,'#000']]){q.fillStyle=bg;q.beginPath();q.arc(64,64,62,0,7);q.fill();
+    q.fillStyle='#d6202a';q.beginPath();q.moveTo(36,82);q.lineTo(36,50);q.lineTo(50,66);q.lineTo(64,40);q.lineTo(78,66);q.lineTo(92,50);q.lineTo(92,82);q.closePath();q.fill()}
+  const kd=new THREE.Mesh(new THREE.PlaneGeometry(1.2,1.2),new THREE.MeshLambertMaterial({map:T(k),emissive:0xffffff,emissiveMap:T(ke),transparent:true,alphaTest:.5,side:THREE.DoubleSide}));
+  const [kx,kz]=P(.7,span/2-1.2);kd.position.set(kx,2.9,kz);kd.rotation.y=Math.atan2(tx,tz);X.CUR.add(kd);
+  const arm=new THREE.Mesh(new THREE.BoxGeometry(.06,.06,.5),new THREE.MeshLambertMaterial({color:0x111111}));const [ax,az]=P(.2,span/2-1.2);arm.position.set(ax,3.55,az);arm.rotation.y=Math.atan2(nx,nz);X.CUR.add(arm);
+  window.__sfSign={x:bx,z:bz,nx,nz}};
 const isSF=b=>{if(b.h<80||b.h>100)return false;let x=0,z=0;for(const p of b.pts){x+=p[0];z+=p[1]}x/=b.pts.length;z/=b.pts.length;return Math.hypot(x-102,z-397)<6};
 const cb=CX.building;CX.building=(b,X)=>isSF(b)?sfBuild(b,X):cb(b,X)}
 return CX})();
