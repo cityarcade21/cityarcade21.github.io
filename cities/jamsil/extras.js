@@ -646,7 +646,7 @@ const villaMats=X=>{if(VLM)return VLM;const THREE=X.THREE;let sd=19;const r=()=>
     x.fillStyle=band;x.fillRect(0,0,56,384);x.fillRect(128,0,30,384);
     for(let f=0;f<14;f++){const y0=Math.round(f*26.4)+6;x.fillStyle='#3c4954';x.fillRect(16,y0+3,24,12);x.fillStyle='#2f3a44';x.fillRect(64,y0,58,16);x.fillRect(166,y0,82,16);x.fillStyle='#e6e6e6';x.fillRect(64,y0+16,58,2);x.fillRect(166,y0+16,82,2);
       lit(y,64,y0,58,16);lit(y,166,y0,82,16)}});
-  VLM={brick:[brick('#6e3426','rgba(40,15,10,.35)'),brick('#7a4030','rgba(40,15,10,.3)'),brick('#63301f','rgba(30,12,8,.35)')],villa:[villa('#bdb6a9','#7b7f84'),villa('#c6c0b2','#71757a')]};
+  VLM={brick:[brick('#6e3426','rgba(40,15,10,.35)'),brick('#7a4030','rgba(40,15,10,.3)'),brick('#63301f','rgba(30,12,8,.35)')],villa:[villa('#a19b90','#7b7f84'),villa('#a8a397','#71757a')]};
   CX.tiledMats=(CX.tiledMats||[]).concat(VLM.brick,VLM.villa);return VLM};
 CX.wallMat=(prev=>(b,h,X)=>{if(b.pts&&h<=20&&!b.lm){const c=cenOf(b.pts);if(VILLA_Q.some(Q=>inQ(c,Q))&&!nearMain(c)){b.noShop=true;const M=villaMats(X),q=hs(b),nv=q>=.45;VILLAS.push({pts:b.pts,h,nv});
   return nv?M.villa[Math.floor(q*40)%2]:M.brick[Math.floor(q*60)%3]}}return prev(b,h,X)})(CX.wallMat);
