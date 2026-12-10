@@ -915,6 +915,40 @@ const rockMat=()=>BN.r||(BN.r=momaTex((x,y,W,H)=>{x.fillStyle='#ddd5c4';x.fillRe
     const [bc,bx]=X.cnv(16,16);for(let i=0;i<4;i++)for(let j=0;j<4;j++){bx.fillStyle=(i+j)%2?'#f6f2ea':'#d42a2a';bx.fillRect(i*4,j*4,4,4)}const bt=new THREE.CanvasTexture(bc);bt.magFilter=THREE.NearestFilter;
     add(new THREE.BoxGeometry(.3,.34,.16),new THREE.MeshLambertMaterial({map:bt}),XE-4.2-3*.8,.62,ZN-1.8-.15-.32)}
   X.scene.add(g);X.addFar(g,94,ZN,120,true)}}
+/* ---- 2026-12-10 원 밴더빌트(맨해튼12, 사용자 선택 4안, 시안 docs/mockups/ny_vand.png, 사진 ny_vand_ref) ----
+   그랜드 센트럴 서쪽 42~43번가(지도 건물 427m 덩어리). city.js h:30으로 낮춰 받침으로 쓰고, 그 위에 위로 갈수록 좁아지는
+   네 유리 기둥을 높이를 달리해 맞물려 세움(지붕 397m) + 첨탑(427m). 유리 + 층마다 연한 테라코타 띠.
+   위쪽 전망대 SUMMIT 유리 상자, 밴더빌트 애비뉴(동) 쪽 1층 유리 입구. 밤: 창 불빛, 전망대·입구가 따뜻하게 빛남, 첨탑 흰빛, 빨간 항공등 */
+const ovMat=()=>BN.v||(BN.v=momaTex((x,y,W,H)=>{const g=x.createLinearGradient(0,0,W,0);g.addColorStop(0,'#7c8798');g.addColorStop(.5,'#9aa6b6');g.addColorStop(1,'#76808f');x.fillStyle=g;x.fillRect(0,0,W,H);
+  for(let r=0;r<H;r+=32){x.fillStyle='#d6bfa2';x.fillRect(0,r,W,5);for(let c=0;c<W;c+=16){x.fillStyle='rgba(40,48,62,.35)';x.fillRect(c,r+5,1.5,27);if(Math.random()<.45){y.fillStyle=Math.random()<.3?'#fff2cc':'#f0c070';y.fillRect(c+2,r+7,12,22)}}}},0xffe0a8));
+{const w4=CX.lmWall;CX.lmWall=(lm,X)=>{if(lm.ov){if(lm.b)lm.b.noShop=1;return ovMat()}return w4(lm,X)}}
+{const A11=CX.afterLandmarks;CX.afterLandmarks=X=>{A11&&A11(X);
+  const lm=X.LANDMARKS.find(l=>l.ov&&l.b);window.__ov=!!lm;if(!lm)return;
+  const [x0,z0,x1,z1]=lm.b.bb,P0=lm.b.h,cx=(x0+x1)/2,cz=(z0+z1)/2,g=new THREE.Group(),wm=ovMat(),
+    add=(geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);g.add(o);return o},roof=new THREE.MeshLambertMaterial({color:0x8a919c});
+  // 네모 뿔대(위가 좁은 기둥): 아래 반폭 hx·hz, 위는 비율 t, 중심 이동 ox·oz
+  const frust=(y0,y1,hx,hz,t,ox,oz)=>{const h=y1-y0,geo=new THREE.CylinderGeometry(Math.SQRT2*t,Math.SQRT2,h,4,1,true,Math.PI/4),uv=geo.attributes.uv,per=(hx+hz)*4*(1+t)/2;
+    for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*per/32,uv.getY(i)*h/48);
+    const o=add(geo,wm,cx+ox,(y0+y1)/2,cz+oz);o.scale.set(hx,1,hz);
+    const r=add(new THREE.PlaneGeometry(hx*2*t,hz*2*t),roof,cx+ox,y1,cz+oz);r.rotation.x=-Math.PI/2};
+  const hx=(x1-x0)/2-3,hz=(z1-z0)/2-3;
+  frust(P0,150,hx,hz,.8,-2,2);frust(P0,262,hx*.84,hz*.84,.62,2,-1);frust(P0,345,hx*.62,hz*.62,.55,-1,0);frust(P0,397,hx*.38,hz*.38,.5,1,0);
+  // 첨탑 + 항공등 + 밤 흰빛
+  const sm=new THREE.MeshLambertMaterial({color:0xe6ebf0,emissive:0xffffff,emissiveIntensity:0});NIGHT.mats.push(sm);
+  add(new THREE.CylinderGeometry(.3,1.2,30,8),sm,cx+1,412,cz);
+  glow(X,0xff3030,7,.9,cx+1,428,cz,1).material.fog=false;glow(X,0xffffff,30,.5,cx+1,410,cz,1).material.fog=false;
+  // 전망대 SUMMIT: 세 번째 기둥 위쪽(300~312m)을 둘러싼 유리 상자
+  {const yS=300,f=(yS-P0)/(345-P0),w=hx*.62*(1-f*.45)+1.5,d=hz*.62*(1-f*.45)+1.5;
+    const gm=new THREE.MeshLambertMaterial({color:0x9fc0d4,emissive:0xffd08c,emissiveIntensity:0,transparent:true,opacity:.75,depthWrite:false});NIGHT.mats.push(gm);
+    add(new THREE.BoxGeometry(w*2,12,d*2),gm,cx-1,yS+6,cz);
+    const fm=new THREE.MeshLambertMaterial({color:0xb8c4ce});add(new THREE.BoxGeometry(w*2+.6,.6,d*2+.6),fm,cx-1,yS+12.3,cz);add(new THREE.BoxGeometry(w*2+.6,.6,d*2+.6),fm,cx-1,yS,cz);
+    glow(X,0xffd08c,60,.4,cx-1,yS+6,cz,1).material.fog=false}
+  // 밴더빌트 애비뉴(동) 쪽 1층 유리 입구 + 위 테라코타 띠
+  {const em=new THREE.MeshLambertMaterial({color:0xa8c4d4,emissive:0xffdca0,emissiveIntensity:0});NIGHT.mats.push(em);
+    add(new THREE.BoxGeometry(.4,8,26),em,x1+.2,4,cz);add(new THREE.BoxGeometry(.8,.8,28),new THREE.MeshLambertMaterial({color:0xc8b49a}),x1+.4,8.4,cz);
+    for(let k=-13;k<=13;k+=3.25)add(new THREE.BoxGeometry(.5,8,.2),roof,x1+.45,4,cz+k);
+    glow(X,0xffd890,18,.5,x1+3,4,cz,1)}
+  X.scene.add(g);X.addFar(g,cx,cz,240,true)}}
 /* ---- 2026-12-10 42가–브라이언트 파크역 입구(맨해튼12, 사용자 선택 2 "실제 위치에 역 입구") ----
    실제: 6번 애비뉴·40번가 네 모퉁이 계단(북서는 건물 안이라 뺌) + 6번 애비뉴 서쪽 39~40번가 사이 엘리베이터(레지던스 인 바로 북쪽).
    모양은 엔진 지하철 입구와 같은 초록 난간·초록 둥근 등. 엘리베이터는 같은 초록 틀의 유리 상자 */

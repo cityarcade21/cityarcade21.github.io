@@ -30,7 +30,7 @@ window.CITY={
     {n:'CARNEGIE HALL',x:-121,z:-477,sign:'CARNEGIE HALL',st:'carnegie',carnegie:1,h:48,noShop:1},
     {n:'RADIO CITY',x:148,z:20,radio:1,noShop:1},
     {n:'ROCKEFELLER CTR',x:222,z:88,sign:'30 ROCKEFELLER PLAZA',st:'rock',rock30:1,h:45},
-    {n:'MoMA',x:230,z:-215,moma:1},{n:'RESIDENCE INN',x:87,z:968,resinn:1,noMap:1},{n:'BANK OF AMERICA',x:35,z:642,boa:1,noMap:1},{n:'NEW YORK TIMES',x:-353,z:810,nyt:1,noMap:1},{n:'53W53',x:176,z:-220,w53:1,noMap:1},{n:'MUSEUM TOWER',x:269,z:-220,mtw:1,noMap:1},{n:'MoMA 1939',x:300,z:-220,gws:1,noMap:1},
+    {n:'MoMA',x:230,z:-215,moma:1},{n:'RESIDENCE INN',x:87,z:968,resinn:1,noMap:1},{n:'BANK OF AMERICA',x:35,z:642,boa:1,noMap:1},{n:'NEW YORK TIMES',x:-353,z:810,nyt:1,noMap:1},{n:'ONE VANDERBILT',x:629,z:644,ov:1,h:30,noMap:1},{n:'53W53',x:176,z:-220,w53:1,noMap:1},{n:'MUSEUM TOWER',x:269,z:-220,mtw:1,noMap:1},{n:'MoMA 1939',x:300,z:-220,gws:1,noMap:1},
     {n:"ST. PATRICK'S",x:520,z:1,cathedral:1},
     {n:'CHRYSLER BUILDING',x:937,z:645,mm:'CHRYSLER',chrysler:1,h:70},{n:'NY PUBLIC LIBRARY',x:346,z:771,mm:'LIBRARY',nypl:1,h:22},   // 2026-12-09 영역을 바꾸면서 지도 안으로 들어옴(예전에는 지도 밖, 보이기만 했음. 2026-12-08 시안 6·8)
     {n:'THE PLAZA',x:315,z:-658,sign:'THE PLAZA',st:'plaza',plazaH:1,noShop:1},
