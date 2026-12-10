@@ -755,4 +755,182 @@ const momaPedDraw=T=>{const P=MOMA.ped;MOMA.q.forEach((q,i)=>{const w=Math.sin(T
     const m=momaMat('w53');const t1=add(new THREE.ConeGeometry(14,46,4),m,cx-4,h+23,cz+4);t1.rotation.y=Math.PI/4;t1.scale.set(1,1,.7);const t2=add(new THREE.ConeGeometry(9,26,4),m,cx+8,h+13,cz-8);t2.rotation.y=Math.PI/4;
     MOMA.av=new THREE.Sprite(new THREE.SpriteMaterial({map:X.texGlow,color:0xff2020,transparent:true,opacity:0,depthWrite:false,fog:false,blending:THREE.AdditiveBlending}));MOMA.av.position.set(cx-4,h+47,cz+4);MOMA.av.scale.set(9,9,1);MOMA.av.userData.on=false;X.scene.add(MOMA.av)}
   X.scene.add(g);X.addFar(g,240,-205,90,true)}}
+
+/* ---- 2026-12-10 레지던스 인 타임스스퀘어(맨해튼10, 사용자 선택 3안, 시안 docs/mockups/ny_resinn.png) ----
+   6번 애비뉴 서쪽 38~39번가(지도 건물 128.6m 그대로, 정면은 동쪽 x≈102.5). 베이지 돌 + 파란 세로 창 띠 + 층마다 붉은 갈색 띠,
+   꼭대기 들여 깎은 층, 아래 회색 유리층 + RESIDENCE INN 간판 + 성조기 둘. 밤: 창 불빛 무작위, 간판·로비 빛, 꼭대기 따뜻한 조명 */
+const RI={};
+const riMat=()=>RI.m||(RI.m=momaTex((x,y,W,H)=>{x.fillStyle='#a8927c';x.fillRect(0,0,W,H);const fh=H/15;
+  for(let r=0;r<15;r++)for(let c=0;c<8;c++){const px=c*32+10,py=r*fh+3;x.fillStyle='#4f79a8';x.fillRect(px,py,13,fh*.62);x.fillStyle='#8e4a34';x.fillRect(px,py+fh*.62,13,fh*.3);x.fillStyle='#9c7a5c';x.fillRect(px+13,py,2,fh);
+    if(Math.random()<.38){y.fillStyle='#ffd890';y.fillRect(px,py,13,fh*.62)}}}));
+{const w1=CX.lmWall;CX.lmWall=(lm,X)=>{if(lm.resinn){if(lm.b)lm.b.noShop=1;return riMat()}return w1(lm,X)}}
+{const A6=CX.afterLandmarks;CX.afterLandmarks=X=>{A6&&A6(X);
+  const lm=X.LANDMARKS.find(l=>l.resinn&&l.b);window.__resinn=!!lm;if(!lm)return;
+  const add=(g,m,x,y,z,par)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);(par||X.scene).add(o);return o};
+  const [x0,z0,x1,z1]=lm.b.bb,h=lm.b.h,cx=(x0+x1)/2,cz=(z0+z1)/2,D=z1-z0,FX=x1,g=new THREE.Group();
+  // 꼭대기: 3m 들여 깎은 두 층(같은 벽) + 얇은 갓돌
+  add(new THREE.BoxGeometry(x1-x0-6,7,D-6),riMat(),cx,h+3.5,cz,g);add(new THREE.BoxGeometry(x1-x0-5.4,.5,D-5.4),new THREE.MeshLambertMaterial({color:0x9c7a5c}),cx,h+7.2,cz,g);
+  glow(X,0xffd28a,34,.55,FX-2,h+4,cz,1);glow(X,0xffd28a,26,.4,cx,h+9,cz,1);
+  // 아래 회색 유리층(정면 6번 애비뉴, 높이 9m)
+  const gl=new THREE.MeshLambertMaterial({color:0x7d99ad,emissive:0xc8a060,emissiveIntensity:.05});NIGHT.mats.push(gl);add(new THREE.BoxGeometry(.3,8,D-2),gl,FX+.35,4,cz,g);
+  const fr=new THREE.MeshLambertMaterial({color:0x5a5f68}),mu=[];for(let z=z0+1;z<=z1-1;z+=2.6)mu.push([new THREE.BoxGeometry(.25,8,.18),M4(FX+.55,4,z)]);mu.push([new THREE.BoxGeometry(.9,1.4,D-1.6),M4(FX+.5,8.7,cz)]);add(merge(mu),fr,0,0,0,g);
+  for(let i=0;i<4;i++)glow(X,0xfff0c8,7,.5,FX+1.5,3.5,z0+D*(i+.5)/4,1);
+  // 간판: 어두운 판에 빨간 글자(밤에 빛남)
+  const [c,t]=X.cnv(512,64);t.fillStyle='#1a1a1e';t.fillRect(0,0,512,64);t.fillStyle='#e23b2e';t.font='bold 40px Arial';t.textAlign='center';t.textBaseline='middle';t.fillText('RESIDENCE INN',256,34);
+  const sm=new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(c),emissive:0xffffff,emissiveMap:new THREE.CanvasTexture(c),emissiveIntensity:.3});
+  const sg=add(new THREE.PlaneGeometry(12,1.5),sm,FX+1,8.7,cz,g);sg.rotation.y=Math.PI/2;glow(X,0xff5a4a,10,.35,FX+1.8,8.7,cz,1);
+  // 성조기 둘(정면에서 비스듬히)
+  const pole=new THREE.MeshLambertMaterial({color:0xcccccc}),[fc,fx]=X.cnv(48,32);fx.fillStyle='#fff';fx.fillRect(0,0,48,32);fx.fillStyle='#c33';for(let k=0;k<7;k++)fx.fillRect(0,k*32/6.5,48,32/13);fx.fillStyle='#2a3a7a';fx.fillRect(0,0,20,17);
+  const fm=new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(fc),side:THREE.DoubleSide});
+  for(const z of [cz-5,cz+5]){const p=add(new THREE.CylinderGeometry(.05,.05,3,6),pole,FX+1.6,7.3,z,g);p.rotation.z=-.6;const f=add(new THREE.PlaneGeometry(1.5,1),fm,FX+2.6,8.2,z,g);f.rotation.y=Math.PI/2}
+  X.scene.add(g);X.addFar(g,cx,cz,140,true)}}
+/* ---- 2026-12-10 뱅크 오브 아메리카 타워·뉴욕 타임스 빌딩(맨해튼11, 사용자 선택 둘 다 4안, 시안 docs/mockups/ny_boa.png·ny_nyt.png) ----
+   BoA: 6번 애비뉴 서쪽 42~43번가(지도 건물 270.6m 그대로). 은빛 유리 + 가는 세로 창살, 비스듬히 솟은 결정 꼭대기 + 첨탑(지붕 위 약 95m),
+        6번 애비뉴·42번가 쪽 면에 비스듬히 접힌 어두운 면과 빛나는 접힌 선. 밤: 꼭대기가 하얗게 빛남, 첨탑 끝 불빛
+   NYT: 8번 애비뉴 동쪽 40~41번가(지도 건물 230.1m). 유리 + 하얀 가로 막대, 네 모서리는 막대 없이 유리 + X자 철골,
+        지붕 위로 솟은 막대 가림막 + 마스트(약 91m), 8번 애비뉴 쪽 주황 로비 + 신문 이름 간판. 밤: 막대 사이 사무실 불빛, 마스트 끝 빨간 불 */
+const BN={};
+const boaMat=()=>BN.b||(BN.b=momaTex((x,y,W,H)=>{const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#c4d6e6');g.addColorStop(.5,'#8eaac4');g.addColorStop(1,'#b2c8db');x.fillStyle=g;x.fillRect(0,0,W,H);
+  for(let r=0;r<H;r+=32){x.fillStyle='rgba(225,236,246,.55)';x.fillRect(0,r,W,2);for(let c=0;c<W;c+=12){if(Math.random()<.22){x.fillStyle='rgba(60,90,120,.18)';x.fillRect(c,r+2,12,30)}if(Math.random()<.3){y.fillStyle='#e8f0ff';y.fillRect(c+1,r+4,10,26)}}}
+  x.fillStyle='rgba(240,246,252,.7)';for(let c=0;c<W;c+=12)x.fillRect(c,0,1.5,H)},0xe8f0ff));
+const nytMat=()=>BN.n||(BN.n=momaTex((x,y,W,H)=>{x.fillStyle='#5f748a';x.fillRect(0,0,W,H);
+  for(let r=0;r<H;r+=32)for(let c=0;c<W;c+=24){x.fillStyle='rgba(40,60,80,.25)';x.fillRect(c,r,1,32);if(Math.random()<.4){y.fillStyle='#ffe3a8';y.fillRect(c+1,r+3,22,27)}}
+  for(let r=0;r<H;r+=32)for(let k=4;k<29;k+=4){x.fillStyle='#c9cccd';x.fillRect(0,r+k,W,2);y.fillStyle='#000';y.fillRect(0,r+k,W,2)}},0xffe3a8));
+const nytCorner=()=>BN.c||(BN.c=momaTex((x,y,W,H)=>{x.fillStyle='#7f95a8';x.fillRect(0,0,W,H);
+  for(let r=0;r<H;r+=32)if(Math.random()<.5){y.fillStyle='#ffe3a8';for(let c=0;c<W;c+=48)y.fillRect(c+6,r+6,36,22)}
+  x.strokeStyle='#5c6672';x.lineWidth=4;x.beginPath();for(let r=0;r<H;r+=64)for(let c=0;c<W;c+=48){x.moveTo(c,r);x.lineTo(c+48,r+64);x.moveTo(c+48,r);x.lineTo(c,r+64);x.moveTo(c,r);x.lineTo(c+48,r)}x.stroke();},0xffe3a8));
+const facePlane=(w,h,mat,u0)=>{const g=new THREE.PlaneGeometry(w,h),uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,(u0||0)+uv.getX(i)*w/32,uv.getY(i)*h/48);return new THREE.Mesh(g,mat)};
+{const w2=CX.lmWall;CX.lmWall=(lm,X)=>{if(lm.boa||lm.nyt){if(lm.b)lm.b.noShop=1;return lm.boa?boaMat():nytMat()}return w2(lm,X)}}
+{const A7=CX.afterLandmarks;CX.afterLandmarks=X=>{A7&&A7(X);
+  const add=(g,m,x,y,z,par)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);(par||X.scene).add(o);return o};
+  // ---------- 뱅크 오브 아메리카 타워 ----------
+  {const lm=X.LANDMARKS.find(l=>l.boa&&l.b);window.__boa=!!lm;if(lm){
+    const [x0,z0,x1,z1]=lm.b.bb,h=lm.b.h,cz=(z0+z1)/2,D=z1-z0,L=x1-x0,g=new THREE.Group();
+    // 꼭대기: 서쪽 낮고 동쪽 높은 비스듬한 결정(능선 Q→P) + 첨탑
+    const cm=new THREE.MeshLambertMaterial({color:0xd7e6f2,emissive:0x9fbfff,flatShading:true,fog:false});NIGHT.mats.push(cm);
+    const A=[x0,h,z0],B=[x1,h,z0],C=[x1,h,z1],Dd=[x0,h,z1],P=[x1-12,h+62,cz+6],Q=[x0+L*.3,h+14,cz-4];
+    const tris=[[Dd,C,P],[Dd,P,Q],[B,A,Q],[B,Q,P],[C,B,P],[A,Dd,Q]],pos=[];for(const t of tris)for(const v of t)pos.push(...v);
+    const cg=new THREE.BufferGeometry();cg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));cg.computeVertexNormals();add(cg,cm,0,0,0,g);
+    const sm=new THREE.MeshLambertMaterial({color:0xe6edf3});add(new THREE.CylinderGeometry(.25,1.6,36,8),sm,P[0],P[1]+16,P[2],g);
+    for(const s of [glow(X,0xffffff,8,.9,P[0],P[1]+35,P[2],1),glow(X,0xcfe2ff,90,.35,P[0]-20,h+30,cz,1)])s.material.fog=false;
+    // 접힌 면: 6번 애비뉴(동, x=x1)·42번가(남, z=z1) 면에 어두운 사다리꼴 + 빛나는 접힌 선
+    const dm=new THREE.MeshLambertMaterial({color:0x6a8aa8,transparent:true,opacity:.55,depthWrite:false}),lm2=new THREE.MeshLambertMaterial({color:0xf4f9fd,emissive:0xcfe2ff,fog:false});NIGHT.mats.push(lm2);
+    const quad=(pts,m)=>{const p=[];for(const k of [0,1,2,0,2,3])p.push(...pts[k]);const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(p,3));q.computeVertexNormals();const o=new THREE.Mesh(q,m);o.material.side=THREE.DoubleSide;g.add(o)};
+    const e=.25,ezA=z0+D*.3,ezB=z0+D*.55;quad([[x1+e,0,z0],[x1+e,0,ezA],[x1+e,h,ezB],[x1+e,h,z0]],dm);
+    const sxA=x1-L*.32,sxB=x1-L*.1;quad([[x1,0,z1+e],[sxA,0,z1+e],[sxB,h-20,z1+e],[x1,h-20,z1+e]],dm);
+    const line=(a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],l=Math.hypot(dx,dy,dz),o=add(new THREE.BoxGeometry(.5,l,.5),lm2,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,g);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(dx/l,dy/l,dz/l))};
+    line([x1+e+.1,0,ezA],[x1+e+.1,h,ezB]);line([sxA,0,z1+e+.1],[sxB,h-20,z1+e+.1]);
+    X.scene.add(g);X.addFar(g,(x0+x1)/2,cz,170,true)}}
+  // ---------- 뉴욕 타임스 빌딩 ----------
+  {const lm=X.LANDMARKS.find(l=>l.nyt&&l.b);window.__nyt=!!lm;if(lm){
+    const [x0,z0,x1,z1]=lm.b.bb,h=lm.b.h,cx=(x0+x1)/2,cz=(z0+z1)/2,D=z1-z0,L=x1-x0,g=new THREE.Group(),CW=6,e=.2,Y0=9;
+    // 트인 모서리: 네 모서리 양쪽 면에 막대 없는 유리 + X 철골(폭 6m)
+    const km=nytCorner(),hh=h-Y0;
+    for(const [px,pz] of [[x0,z0],[x1,z0],[x1,z1],[x0,z1]]){const sx=px===x0?1:-1,sz=pz===z0?1:-1;
+      const a=facePlane(CW,hh,km);a.position.set(px+sx*CW/2,Y0+hh/2,pz-sz*e);a.rotation.y=sz>0?Math.PI:0;g.add(a);
+      const b=facePlane(CW,hh,km);b.position.set(px-sx*e,Y0+hh/2,pz+sz*CW/2);b.rotation.y=sx>0?-Math.PI/2:Math.PI/2;g.add(b)}
+    // 지붕 위 막대 가림막(16m, 모서리는 비움) + 기둥
+    const [rc,rx]=X.cnv(64,128);rx.clearRect(0,0,64,128);rx.fillStyle='#ecece8';for(let k=0;k<128;k+=8)rx.fillRect(0,k,64,4);
+    const rt=new THREE.CanvasTexture(rc);rt.wrapS=rt.wrapT=THREE.RepeatWrapping;const rm=new THREE.MeshLambertMaterial({map:rt,transparent:true,alphaTest:.5,side:THREE.DoubleSide});
+    const SH=16,scr=(w,x,z,ry)=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(w,SH),rm);p.material.map.repeat.set(1,SH/4);p.position.set(x,h+SH/2,z);p.rotation.y=ry;g.add(p)};
+    scr(L-2*CW,cx,z0,0);scr(L-2*CW,cx,z1,0);scr(D-2*CW,x0,cz,Math.PI/2);scr(D-2*CW,x1,cz,Math.PI/2);
+    const pm=new THREE.MeshLambertMaterial({color:0xb8bcc2}),pp=[];for(let x=x0+CW;x<=x1-CW+.1;x+=(L-2*CW)/6){pp.push([new THREE.BoxGeometry(.4,SH,.4),M4(x,h+SH/2,z0)],[new THREE.BoxGeometry(.4,SH,.4),M4(x,h+SH/2,z1)])}
+    for(let z=z0+CW;z<=z1-CW+.1;z+=(D-2*CW)/3){pp.push([new THREE.BoxGeometry(.4,SH,.4),M4(x0,h+SH/2,z)],[new THREE.BoxGeometry(.4,SH,.4),M4(x1,h+SH/2,z)])}add(merge(pp),pm,0,0,0,g);
+    // 마스트
+    add(new THREE.CylinderGeometry(.35,1.1,91,8),new THREE.MeshLambertMaterial({color:0xc9cdd3}),cx,h+45.5,cz,g);glow(X,0xff3020,7,.85,cx,h+91,cz,1).material.fog=false;
+    // 8번 애비뉴(서, x=x0) 쪽 주황 로비 + 신문 이름
+    const om=new THREE.MeshLambertMaterial({color:0xb04818,emissive:0xff8a3c,emissiveIntensity:.05});NIGHT.mats.push(om);
+    const lo=add(new THREE.PlaneGeometry(D-2*CW-2,7),om,x0-.3,3.5,cz,g);lo.rotation.y=-Math.PI/2;
+    const mu=[];for(let z=z0+CW+1;z<=z1-CW-1;z+=2.5)mu.push([new THREE.BoxGeometry(.2,7,.15),M4(x0-.4,3.5,z)]);add(merge(mu),new THREE.MeshLambertMaterial({color:0x9aa0a8}),0,0,0,g);
+    const [c,t]=X.cnv(1024,96);t.fillStyle='#d8dadd';t.fillRect(0,0,1024,96);t.fillStyle='#1a1a1a';t.font='bold 64px "Old English Text MT",UnifrakturMaguntia,Georgia,serif';t.textAlign='center';t.textBaseline='middle';t.fillText('The New York Times',512,52);
+    const sg=add(new THREE.PlaneGeometry(D-2*CW-2,(D-2*CW-2)*96/1024),new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(c)}),x0-.35,8.2,cz,g);sg.rotation.y=-Math.PI/2;
+    for(let i=0;i<4;i++)glow(X,0xff9a50,8,.5,x0-1.5,3.5,z0+CW+(D-2*CW)*(i+.5)/4,1);
+    X.scene.add(g);X.addFar(g,cx,cz,150,true)}}
+}}
+/* ---- 2026-12-10 30 록펠러 플라자(맨해튼11, 사용자 선택 4안, 시안 docs/mockups/ny_rock.png) ----
+   지도 건물(254m 덩어리)은 city.js h:45로 낮춰 받침으로 쓰고, 그 위에 얇은 판 모양 탑을 층층이 쌓는다(꼭대기 259m).
+   연한 석회석 + 세로 줄무늬 창. 위로 갈수록 남북 폭·서쪽 끝이 계단처럼 줄어듦. 꼭대기 동쪽 끝 세로 지느러미,
+   꼭대기 세 칸에 유리 난간 전망대, 동쪽(록펠러 플라자 길) 입구 위 금빛 조각판. 밤: 꼭대기 두 칸을 아래에서 비춤, 빨간 항공등 */
+const rockMat=()=>BN.r||(BN.r=momaTex((x,y,W,H)=>{x.fillStyle='#ddd5c4';x.fillRect(0,0,W,H);
+  for(let c=0;c<W;c+=13){x.fillStyle='#5c6470';x.fillRect(c+4,0,5,H);x.fillStyle='#ece6d8';x.fillRect(c+1,0,2,H);
+    for(let r=0;r<H;r+=30){x.fillStyle='#cfc6b2';x.fillRect(c+4,r+22,5,8);if(Math.random()<.3){y.fillStyle='#ffe0a0';y.fillRect(c+4,r+2,5,19)}}}},0xffe0a8));
+{const w3=CX.lmWall;CX.lmWall=(lm,X)=>{if(lm.rock30){if(lm.b)lm.b.noShop=1;return rockMat()}return w3(lm,X)}}
+{const A8=CX.afterLandmarks;CX.afterLandmarks=X=>{A8&&A8(X);
+  const lm=X.LANDMARKS.find(l=>l.rock30&&l.b);window.__rock30=!!lm;if(!lm)return;
+  const g=new THREE.Group(),P0=lm.b.h,add=(geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);g.add(o);return o};
+  const [bx0,bz0,bx1,bz1]=lm.b.bb,CZ=(bz0+bz1)/2,XE=bx1-5;
+  const wm=rockMat(),cm=new THREE.MeshLambertMaterial({map:wm.map,emissive:0xc8beaa,emissiveIntensity:0});NIGHT.mats.push(cm);
+  const roof=new THREE.MeshLambertMaterial({color:0xc9c1b0});
+  // [아래, 위, 남북 반폭, 서쪽 끝(동쪽 끝에서 떨어진 거리), 동쪽 들여쓰기]
+  const T=[[P0,120,18,112,0],[120,175,17,94,.6],[175,215,16,74,1.2],[215,238,14.5,52,1.8],[238,252,12,34,2.6],[252,259,9,20,3.4]];
+  T.forEach(([y0,y1,hz,len,ins],i)=>{const m=i>=4?cm:wm,h=y1-y0,xe=XE-ins,xw=xe-len,xc=(xe+xw)/2,ym=(y0+y1)/2;
+    let p=facePlane(len,h,m);p.position.set(xc,ym,CZ+hz);g.add(p);
+    p=facePlane(len,h,m,.3);p.position.set(xc,ym,CZ-hz);p.rotation.y=Math.PI;g.add(p);
+    p=facePlane(hz*2,h,m,.1);p.position.set(xe,ym,CZ);p.rotation.y=Math.PI/2;g.add(p);
+    p=facePlane(hz*2,h,m,.6);p.position.set(xw,ym,CZ);p.rotation.y=-Math.PI/2;g.add(p);
+    const r=add(new THREE.PlaneGeometry(len,hz*2),roof,xc,y1,CZ);r.rotation.x=-Math.PI/2;
+    if(i>=3){ // 전망대 유리 난간(위 세 칸)
+      const gm=new THREE.MeshLambertMaterial({color:0xcfe8f4,transparent:true,opacity:.45,depthWrite:false,side:THREE.DoubleSide});
+      for(const [w,x,z,ry] of [[len,xc,CZ+hz,0],[len,xc,CZ-hz,0],[hz*2,xe,CZ,Math.PI/2],[hz*2,xw,CZ,Math.PI/2]]){const q=add(new THREE.PlaneGeometry(w,2.6),gm,x,y1+1.3,z);q.rotation.y=ry}}});
+  // 꼭대기 동쪽 끝 세로 지느러미
+  const fm=new THREE.MeshLambertMaterial({color:0xe6dfcf,emissive:0xc8beaa,emissiveIntensity:0});NIGHT.mats.push(fm);
+  [[-6,9],[-3,12],[0,15],[3,12],[6,9]].forEach(([dz,h])=>add(new THREE.BoxGeometry(2.2,h,1.4),fm,XE-5,259+h/2,CZ+dz));
+  glow(X,0xff3030,7,.9,XE-5,276,CZ,1).material.fog=false;
+  for(const s of [glow(X,0xfff4dc,70,.45,XE-30,240,CZ,1),glow(X,0xfff4dc,45,.4,XE-12,262,CZ,1)])s.material.fog=false;
+  // 동쪽 입구 위 금빛 조각판 + 어두운 입구
+  const gold=new THREE.MeshLambertMaterial({color:0xc9a24a,emissive:0xffc860,emissiveIntensity:0});NIGHT.mats.push(gold);
+  add(new THREE.BoxGeometry(.6,5,14),gold,bx1+.3,11.5,CZ);
+  add(new THREE.BoxGeometry(.4,8,9),new THREE.MeshLambertMaterial({color:0x2c2a30}),bx1+.2,4,CZ);
+  glow(X,0xffd890,14,.55,bx1+2,6,CZ,1);
+  X.scene.add(g);X.addFar(g,XE-60,CZ,180,true)}}
+/* ---- 2026-12-10 FIVE LADIES 버거집(맨해튼11, 사용자 선택 4안, 시안 docs/mockups/ny_fiveladies.png) ----
+   6번 애비뉴 서쪽 37~38번가 모퉁이(실제 버거 체인 자리, 이름은 지어냄). 지도 남쪽 끝 38번가 바로 밖 4층 건물(지도 2446번 등) 북쪽 면(38번가 쪽)과
+   동쪽 면(6번 애비뉴 쪽) 1층에: 어두운 간판 띠 + 빨간 FIVE LADIES, 통유리 안 빨강·흰 체크무늬·OPEN 네온, 문 위 빨간 차양.
+   밤: 간판·가게 안이 빛나고 보도에 불빛. 가게 앞 줄 선 손님 4명(MoMA 줄과 같은 사람 모양), 한 명은 체크무늬 종이봉투 */
+{const A9=CX.afterLandmarks;CX.afterLandmarks=X=>{A9&&A9(X);
+  const XE=103,ZN=1017,X0=85.5,g=new THREE.Group(),add=(geo,m,x,y,z,ry)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.rotation.y=ry||0;g.add(o);return o};
+  if(!X.inBuilding(94,1020,.1)){window.__fl=0;return}window.__fl=1;
+  // 간판
+  const [sc,st]=X.cnv(1024,96);st.fillStyle='#1d1a1c';st.fillRect(0,0,1024,96);st.font='900 70px "Arial Black",Arial,sans-serif';st.textAlign='center';st.textBaseline='middle';st.fillStyle='#e0281e';st.fillText('FIVE LADIES',512,52);
+  const [se,sx]=X.cnv(1024,96);sx.fillStyle='#000';sx.fillRect(0,0,1024,96);sx.font='900 70px "Arial Black",Arial,sans-serif';sx.textAlign='center';sx.textBaseline='middle';sx.fillStyle='#ff5040';sx.fillText('FIVE LADIES',512,52);
+  const sm=new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(sc),emissive:0xffffff,emissiveMap:new THREE.CanvasTexture(se),emissiveIntensity:0});NIGHT.mats.push(sm);
+  // 가게 유리(안쪽 흰 벽·체크무늬 아랫벽·OPEN 네온·포스터)
+  const glass=w=>{const W=Math.round(w*32),[c,x]=X.cnv(W,128);x.fillStyle='#f1ece4';x.fillRect(0,0,W,128);x.fillStyle='#c8c2b8';x.fillRect(0,34,W,3);
+    for(let i=0;i*8<W;i++)for(let j=0;j<6;j++){x.fillStyle=(i+j)%2?'#f6f2ea':'#d42a2a';x.fillRect(i*8,80+j*8,8,8)}
+    for(let k=0;k<W;k+=W/3){x.fillStyle='#8d9298';x.fillRect(k,0,4,128)}x.fillRect(0,0,W,4);x.fillRect(0,124,W,4);
+    for(const ox of [.2,.75]){const cx=W*ox;x.fillStyle='#1a1a1a';x.beginPath();x.ellipse(cx,20,22,10,0,0,7);x.fill();x.strokeStyle='#ff3a2a';x.lineWidth=3;x.stroke();x.fillStyle='#ff6a50';x.font='bold 12px Arial';x.textAlign='center';x.fillText('OPEN',cx,25)}
+    x.fillStyle='#d42a2a';x.fillRect(W*.42,44,46,26);x.fillStyle='#f6f2ea';x.fillRect(W*.42+3,47,40,20);x.fillStyle='#c01a1a';x.font='bold 8px Arial';x.textAlign='left';x.fillText('BEST BURGER',W*.42+5,60);
+    return new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(c),emissive:0xfff0d8,emissiveMap:new THREE.CanvasTexture(c),emissiveIntensity:0})};
+  const gN=glass(XE-X0-1.2),gE=glass(13);NIGHT.mats.push(gN,gE);
+  const wN=XE-X0;add(new THREE.PlaneGeometry(wN-.6,.95*1.7),sm,X0+wN/2,4.4,ZN-.25,Math.PI);
+  add(new THREE.PlaneGeometry(wN-1.2,3.4),gN,X0+wN/2,1.9,ZN-.22,Math.PI);
+  add(new THREE.PlaneGeometry(13,1.6),sm,XE+.25,4.4,ZN+7.2,Math.PI/2);
+  add(new THREE.PlaneGeometry(13,3.4),gE,XE+.22,1.9,ZN+7.2,Math.PI/2);
+  // 문 위 빨간 차양(북쪽 면 동쪽 끝)
+  const aw=new THREE.MeshLambertMaterial({color:0xc4221a});const a=add(new THREE.BoxGeometry(3,.15,1.4),aw,XE-2.6,3.6,ZN-.7);a.rotation.x=-.25;
+  add(new THREE.BoxGeometry(3,.08,.05),new THREE.MeshLambertMaterial({color:0xffffff}),XE-2.6,3.43,ZN-1.38);
+  glow(X,0xffe2b0,16,.5,X0+wN/2,.3,ZN-3,1);glow(X,0xff5040,12,.35,X0+wN/2,4.4,ZN-1,1);
+  // 줄 선 손님 4명(문 서쪽으로), 맨 끝 사람은 체크무늬 봉투
+  if(MOMA.q&&!MOMA.ped){for(let i=0;i<4;i++){const r=((i*7919+13)%97)/97;MOMA.q.push({x:XE-4.2-i*.8+(r-.5)*.15,z:ZN-1.8-(i%2)*.15,h:Math.PI/2+(i%3-1)*.25,ph:r,phone:i===1,hand:0})}
+    const [bc,bx]=X.cnv(16,16);for(let i=0;i<4;i++)for(let j=0;j<4;j++){bx.fillStyle=(i+j)%2?'#f6f2ea':'#d42a2a';bx.fillRect(i*4,j*4,4,4)}const bt=new THREE.CanvasTexture(bc);bt.magFilter=THREE.NearestFilter;
+    add(new THREE.BoxGeometry(.3,.34,.16),new THREE.MeshLambertMaterial({map:bt}),XE-4.2-3*.8,.62,ZN-1.8-.15-.32)}
+  X.scene.add(g);X.addFar(g,94,ZN,120,true)}}
+/* ---- 2026-12-10 42가–브라이언트 파크역 입구(맨해튼12, 사용자 선택 2 "실제 위치에 역 입구") ----
+   실제: 6번 애비뉴·40번가 네 모퉁이 계단(북서는 건물 안이라 뺌) + 6번 애비뉴 서쪽 39~40번가 사이 엘리베이터(레지던스 인 바로 북쪽).
+   모양은 엔진 지하철 입구와 같은 초록 난간·초록 둥근 등. 엘리베이터는 같은 초록 틀의 유리 상자 */
+{const A10=CX.afterLandmarks;CX.afterLandmarks=X=>{A10&&A10(X);
+  const g=new THREE.Group(),add=(geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);g.add(o);return o};
+  const sub=new THREE.MeshLambertMaterial({color:0x1f6b45,emissive:0x06180f}),globe=new THREE.MeshBasicMaterial({color:0xa8ffc0}),hole=new THREE.MeshLambertMaterial({color:0x0c0a10});
+  let n=0;
+  const stair=(ux,uz,sz)=>{if(X.inBuilding(ux,uz,1))return;n++;   // sz: 입구가 열린 쪽 반대(엔진과 같음)
+    for(const e of [-.85,.85])add(new THREE.BoxGeometry(.12,1.05,3.4),sub,ux+e,.52,uz);
+    add(new THREE.BoxGeometry(1.82,1.05,.12),sub,ux,.52,uz+sz*1.7);add(new THREE.BoxGeometry(1.6,.02,3.2),hole,ux,.03,uz);
+    for(const e of [-.85,.85]){add(new THREE.CylinderGeometry(.04,.04,1.5,6),sub,ux+e,1.45,uz-sz*1.7);add(new THREE.SphereGeometry(.2,10,8),globe,ux+e,2.3,uz-sz*1.7)}};
+  stair(105.2,861.5,1);stair(131,861.5,1);stair(131,839.5,-1);
+  {const ex=105.4,ez=897;if(!X.inBuilding(ex,ez,1)){n++;   // 엘리베이터: 초록 틀 유리 상자 + 지붕 + 둥근 등 하나
+    const gl=new THREE.MeshLambertMaterial({color:0x9cc4c8,transparent:true,opacity:.45,depthWrite:false});
+    add(new THREE.BoxGeometry(1.9,2.6,1.9),gl,ex,1.3,ez);
+    for(const [a,b] of [[-.95,-.95],[.95,-.95],[-.95,.95],[.95,.95]])add(new THREE.BoxGeometry(.1,2.7,.1),sub,ex+a,1.35,ez+b);
+    add(new THREE.BoxGeometry(2.1,.18,2.1),sub,ex,2.75,ez);add(new THREE.SphereGeometry(.2,10,8),globe,ex+.6,3.05,ez-.95)}}
+  window.__subEnt=n;X.scene.add(g);X.addFar(g,118,870,120,true)}}
 return CX})();

@@ -734,5 +734,44 @@
     "kal_heels_nude.jpg"
    ]
   }
+ },
+ {
+  "id": "brasuit_01",
+  "shape": "brasuit",
+  "name": "검정 열린 재킷+브라(블러시 핑크)+검정 슬랙스",
+  "tex": {
+   "bsjacket": "jacket_01.jpg",
+   "bsbra": "brasuit_bra_01.jpg",
+   "bspants": "knitwide_06.jpg"
+  }
+ },
+ {
+  "id": "brasuit_02",
+  "shape": "brasuit",
+  "name": "검정 열린 재킷+브라(더스티 로즈)+검정 슬랙스",
+  "tex": {
+   "bsjacket": "jacket_01.jpg",
+   "bsbra": "brasuit_bra_02.jpg",
+   "bspants": "knitwide_06.jpg"
+  }
+ },
+ {
+  "id": "brasuit_03",
+  "shape": "brasuit",
+  "name": "검정 열린 재킷+브라(미디엄 그레이)+검정 슬랙스",
+  "tex": {
+   "bsjacket": "jacket_01.jpg",
+   "bsbra": "brasuit_bra_03.jpg",
+   "bspants": "knitwide_06.jpg"
+  }
+ },
+ {
+  "id": "bikiniwide_01",
+  "shape": "bikiniwide",
+  "name": "흰 비키니 탑+검정 와이드 팬츠",
+  "tex": {
+   "bktop": "bikini_01.jpg",
+   "bkpants": "knitwide_06.jpg"
+  }
  }
 ]
