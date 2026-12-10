@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf-8"><title>호텔 레이크 시안</title>
+<style>
+body{margin:0;background:#20232b;font-family:'Noto Sans KR',Arial,sans-serif;color:#fff}
+.top{padding:14px 20px 4px;font-size:22px;font-weight:700}
+.ref{display:flex;gap:14px;align-items:center;padding:6px 20px 12px;font-size:15px;color:#cfd6e4}
+.ref img{height:150px;border-radius:8px}
+.row{display:flex;gap:18px;padding:6px 20px 20px}
+.ph{width:390px;height:844px;border-radius:26px;overflow:hidden;position:relative;background:#000;flex:none}
+.cap{position:absolute;left:0;right:0;bottom:0;padding:14px 16px 18px;background:rgba(10,14,24,.82);font-size:15px;line-height:1.45}
+.cap b{font-size:20px;display:block;margin-bottom:4px}
+.no{position:absolute;top:14px;left:14px;background:#f3c654;color:#111;font-weight:900;font-size:26px;width:44px;height:44px;border-radius:50%;text-align:center;line-height:44px}
+</style></head><body>
+<div class="top">호텔 레이크(석촌호수로 216) 바꾸기 시안 — 호수 쪽 길에서 본 모습</div>
+<div class="ref"><div>실제 사진(블로그·예약 사이트): 아래 2층 = 베이지 돌 아치 회랑, 위 약 10층 = 흰 타일 벽 + 작은 파란 창 격자,<br>맨 위 = 호수 전망 유리 식당. 입구 위 금색 "HOTEL LAKE" 글자. 지금 게임은 하늘색 유리 상자 + 옥상 유리 돔.</div></div>
+<div class="row" id="row"></div>
+<script>
+const V=[
+ {n:1,t:'실제 그대로',d:'아치 회랑 + 흰 타일 벽·파란 창 + 꼭대기 유리 식당층. 옥상 돔은 없앰. 간판은 입구 위 금색 글자만.',roof:false,night:false,dome:false,top:true,wall:'tile'},
+ {n:2,t:'실제 + 옥상 간판',d:'1안에 옥상 가로 간판 "HOTEL LAKE"를 더해 호수 건너에서도 이름이 보임. 돔은 없앰.',roof:true,night:false,dome:false,top:true,wall:'tile'},
+ {n:3,t:'실제 + 밤 조명',d:'1안 + 밤에 아치마다 따뜻한 위쪽 조명, 꼭대기 식당 불빛, 창 일부 켜짐(낮엔 1안과 같음).',roof:false,night:true,dome:false,top:true,wall:'tile'},
+ {n:4,t:'벽만 바꿈',d:'흰 타일 벽·창 격자만 바꾸고 아래 회랑 없이, 지금 돔·파란 간판은 그대로. 고칠 양 가장 적음.',roof:false,night:false,dome:true,top:false,wall:'tileOnly'}];
+function svg(v){
+ const N=v.night,W=390,H=844;let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+ s+=`<defs><linearGradient id="sk${v.n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${N?'#0b1430':'#6fb2ee'}"/><stop offset="1" stop-color="${N?'#2a3560':'#cfe6fb'}"/></linearGradient>
+ <linearGradient id="gl${v.n}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${N?'#ffd98a':'#bfe6ff'}"/><stop offset="1" stop-color="${N?'#d9902e':'#7fb8de'}"/></linearGradient></defs>`;
+ s+=`<rect width="${W}" height="${H}" fill="url(#sk${v.n})"/>`;
+ // 이웃 건물
+ s+=`<rect x="0" y="250" width="40" height="420" fill="${N?'#262d45':'#9fb3c9'}"/><rect x="332" y="150" width="58" height="520" fill="${N?'#2b3350':'#b8c6d8'}"/>`;
+ const x0=50,x1=320,bw=x1-x0,yb=640,fl=v.wall==='tileOnly'?0:2,fh=36,base=yb-fl*fh;const up=12,uh=34,ytop=base-up*uh+(v.top?0:0);
+ // 위층 흰 타일
+ const wc=N?'#7c8193':'#f2f1ec',sc=N?'#5d6274':'#dcdad2';
+ s+=`<rect x="${x0}" y="${ytop}" width="${bw}" height="${base-ytop}" fill="${wc}"/>`;
+ s+=`<rect x="${x1}" y="${ytop+6}" width="14" height="${base-ytop-6}" fill="${sc}"/>`; // 옆면
+ // 창 격자
+ const cols=8,cw=bw/cols;for(let r=(v.top?1:0);r<up;r++)for(let c=0;c<cols;c++){const lit=N&&((r*7+c*3)%5<2);s+=`<rect x="${x0+c*cw+cw*.25}" y="${ytop+r*uh+uh*.28}" width="${cw*.5}" height="${uh*.46}" rx="1.5" fill="${lit?'#ffd27a':(N?'#2c3a5c':'#5c9ccc')}" stroke="${N?'#555a6a':'#c9c7bf'}" stroke-width="1"/>`}
+ // 꼭대기 유리 식당층
+ if(v.top){s+=`<rect x="${x0-4}" y="${ytop-2}" width="${bw+8}" height="${uh}" fill="url(#gl${v.n})" stroke="${N?'#e0b860':'#e8e6dd'}" stroke-width="3"/>`;for(let c=1;c<10;c++)s+=`<line x1="${x0-4+c*(bw+8)/10}" y1="${ytop-2}" x2="${x0-4+c*(bw+8)/10}" y2="${ytop+uh-2}" stroke="${N?'#a07a30':'#e8e6dd'}" stroke-width="2"/>`;s+=`<rect x="${x0-8}" y="${ytop-8}" width="${bw+16}" height="7" fill="${N?'#8a8676':'#e6e2d6'}"/>`}
+ // 옥상 간판
+ if(v.roof){s+=`<rect x="${x0+30}" y="${ytop-48}" width="${bw-60}" height="36" fill="#f6f2e6" stroke="#b8935a" stroke-width="3"/><text x="${(x0+x1)/2}" y="${ytop-22}" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="24" fill="#6b4a1e" letter-spacing="3">HOTEL LAKE</text><rect x="${x0+60}" y="${ytop-12}" width="4" height="10" fill="#888"/><rect x="${x1-64}" y="${ytop-12}" width="4" height="10" fill="#888"/>`}
+ // 돔·파란 간판(4안)
+ if(v.dome){s+=`<ellipse cx="${(x0+x1)/2}" cy="${ytop}" rx="70" ry="44" fill="#d8f0ff" fill-opacity=".55" stroke="#fff" stroke-width="2"/><rect x="${x0-6}" y="${ytop-4}" width="${bw+12}" height="6" fill="#fff"/><rect x="${x0+40}" y="${ytop+22}" width="${bw-80}" height="34" fill="#0b3d5c" stroke="#bfe6ff" stroke-width="3"/><text x="${(x0+x1)/2}" y="${ytop+46}" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="20" fill="#fff">HOTEL LAKE</text>`}
+ // 아래 아치 회랑
+ if(fl){const st=N?'#b08d55':'#d9c39a',dk=N?'#7a5c30':'#b89c6c';s+=`<rect x="${x0-6}" y="${base-6}" width="${bw+12}" height="${yb-base+6}" fill="${st}"/><rect x="${x0-8}" y="${base-10}" width="${bw+16}" height="8" fill="${dk}"/>`;
+  const na=5,aw=(bw)/na;for(let i=0;i<na;i++){const ax=x0+i*aw+aw*.16,ww=aw*.68,top=base+10,r=ww/2;
+   const fill=N?(i===2?'#ffd890':'#4a3a26'):'#33404c';
+   s+=`<path d="M${ax} ${yb} L${ax} ${top+r} A${r} ${r} 0 0 1 ${ax+ww} ${top+r} L${ax+ww} ${yb} Z" fill="${fill}"/>`;
+   s+=`<path d="M${ax+3} ${top+r} A${r-3} ${r-3} 0 0 1 ${ax+ww-3} ${top+r}" fill="none" stroke="${N?'#7fb8de':'#9fc9e6'}" stroke-width="2" opacity=".7"/>`;
+   if(N)s+=`<ellipse cx="${ax-aw*.16+2}" cy="${top+20}" rx="9" ry="34" fill="#ffd27a" opacity=".55"/>`;
+   for(let k=0;k<4;k++)s+=`<line x1="${x0+i*aw+2+k*2.4}" y1="${base}" x2="${x0+i*aw+2+k*2.4}" y2="${yb}" stroke="${dk}" stroke-width="1"/>`}
+  if(N)s+=`<ellipse cx="${x1+2}" cy="${base+30}" rx="9" ry="34" fill="#ffd27a" opacity=".55"/>`;
+  s+=`<text x="${(x0+x1)/2}" y="${base+6}" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="12" fill="${N?'#ffe2a0':'#3a2a14'}" letter-spacing="2">HOTEL LAKE</text>`}
+ // 길·보도·나무
+ s+=`<rect x="0" y="${yb}" width="${W}" height="40" fill="${N?'#3c3f52':'#c9c3d8'}"/><rect x="0" y="${yb+40}" width="${W}" height="${H-yb-40}" fill="${N?'#22242e':'#55585f'}"/><rect x="0" y="${yb+36}" width="${W}" height="5" fill="#cfc8b8"/>`;
+ for(const tx of [24,362]){s+=`<rect x="${tx-3}" y="${yb-40}" width="6" height="44" fill="#6b4f33"/><circle cx="${tx}" cy="${yb-52}" r="26" fill="${N?'#1f3a2a':'#4d9a4a'}"/>`}
+ return s+'</svg>'}
+document.getElementById('row').innerHTML=V.map(v=>`<div class="ph">${svg(v)}<div class="no">${v.n}</div><div class="cap"><b>${v.n}. ${v.t}</b>${v.d}</div></div>`).join('');
+</script></body></html>

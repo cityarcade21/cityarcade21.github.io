@@ -102,8 +102,12 @@ const krMats=X=>{if(KM)return KM;const THREE=X.THREE;let sd=11;const r=()=>(sd=(
   const steel=tex((x,y)=>{x.fillStyle='#2c3646';x.fillRect(0,0,256,384);   // 스틸타워: 어두운 유리 + 큰 X자 철골(그림 한 장 = 32m×48m에 X 하나)
     for(let f=0;f<12;f++)for(let c=0;c<16;c++)if(r()<.45){y.fillStyle=r()<.7?'#eef6ff':'#ffe7c2';y.globalAlpha=.35+r()*.5;y.fillRect(c*16+3,f*32+6,10,18);y.globalAlpha=1}
     x.strokeStyle='#c8d0d8';x.lineWidth=16;y.strokeStyle='rgba(150,170,190,.45)';y.lineWidth=14;y.beginPath();y.moveTo(0,0);y.lineTo(256,384);y.moveTo(256,0);y.lineTo(0,384);y.stroke();x.beginPath();x.moveTo(0,0);x.lineTo(256,384);x.moveTo(256,0);x.lineTo(0,384);x.stroke();x.fillStyle='#b9c2cc';x.fillRect(0,0,256,6);x.fillRect(0,0,5,384)});
-  KM={apt:[apt('#bfc3c0','#6f8596'),apt('#c4beb4','#72889a')],off:[off('#2e5a80','#203f5e'),off('#35668c','#244a6a'),off('#284f72','#1a3650')],steel};
-  CX.tiledMats=(CX.tiledMats||[]).concat(KM.apt,KM.off,[steel]);return KM};
+  const hotel=tex((x,y)=>{x.fillStyle='#efeee8';x.fillRect(0,0,256,384);   // 호텔 레이크(2026-12-10 사용자 승인 2안): 흰 타일 벽 + 작은 파란 창 격자(층 3m, 창 폭 1.5m, 32m에 8칸)
+    x.fillStyle='rgba(0,0,0,.05)';for(let f=0;f<16;f++)x.fillRect(0,f*24+23,256,1);
+    for(let f=0;f<16;f++)for(let c=0;c<8;c++){const x0=c*32+10,y0=f*24+6;x.fillStyle='#c9c7bf';x.fillRect(x0-1,y0-1,14,13);x.fillStyle='#5c9ccc';x.fillRect(x0,y0,12,11);x.fillStyle='rgba(255,255,255,.3)';x.fillRect(x0,y0,12,3);
+      if(r()<.35){y.fillStyle=X.WARM[Math.floor(r()*X.WARM.length)];y.globalAlpha=.5+r()*.5;y.fillRect(x0,y0,12,11);y.globalAlpha=1}}});
+  KM={apt:[apt('#bfc3c0','#6f8596'),apt('#c4beb4','#72889a')],off:[off('#2e5a80','#203f5e'),off('#35668c','#244a6a'),off('#284f72','#1a3650')],steel,hotel};
+  CX.tiledMats=(CX.tiledMats||[]).concat(KM.apt,KM.off,[steel,hotel]);return KM};
 const TOWER={crown:1,step:1,steel:1};   // 2026-12-04 승인 시안 docs/mockups/seoul_towers_signs.html: 벽은 업무 빌딩 유리, 꼭대기만 따로
 CX.wallMat=(b,h,X)=>{const s=b.lm&&b.lm.shape;if(s&&!TOWER[s])return null;   // 다른 모양 명소는 빼고, 이름만 있는 명소는 한국 거리 재질 그대로
   const M=krMats(X),q=hs(b);if(s)return s==='steel'?M.steel:M.off[Math.floor(q*3)];
@@ -513,14 +517,27 @@ const lm7=X=>{const THREE=X.THREE,PI=Math.PI,info={},A={};
       const beak=new THREE.Mesh(new THREE.SphereGeometry(1,16,10),L(0xff8a1e,0x3a1400));beak.scale.set(2.8,.9,2);beak.position.set(9.6,9.6,0);g.add(beak);
       for(const s of [-1,1]){const e=new THREE.Mesh(new THREE.SphereGeometry(.62,12,8),L(0x111111,0));e.position.set(8.4,11.6,s*2);g.add(e)}
       const ry=Math.atan2(-best.x,0-best.z);g.rotation.y=ry-PI/2;g.position.set(best.x,Y,best.z);X.scene.add(g);DUCK={g,Y,ry:g.rotation.y};info.duck={x:best.x,z:best.z,clear:best.m}}}}
-  // ⑦ 호텔 레이크: 옥상 반원 유리 라운지 + 호수 쪽 벽 간판(실명)
-  {const b=bldAt(...LM7.hotel,25);if(b){const P=b.pts,[cx,cz]=b.c;let ex=1e9;for(let i=0;i<P.length;i++){const a=P[i],c=P[(i+1)%P.length],dx=c[0]-a[0],dz=c[1]-a[1],L2=dx*dx+dz*dz||1;let t=((cx-a[0])*dx+(cz-a[1])*dz)/L2;t=t<0?0:t>1?1:t;ex=Math.min(ex,Math.hypot(a[0]+dx*t-cx,a[1]+dz*t-cz))}
-    const R=Math.max(5,Math.min(11,ex*.7)),gm=new THREE.MeshPhongMaterial({color:0xbfe6ff,emissive:0x16303c,specular:0xffffff,shininess:90,transparent:true,opacity:.45,depthWrite:false,side:THREE.DoubleSide});
-    const dome=new THREE.Mesh(new THREE.SphereGeometry(R,32,12,0,2*PI,0,PI/2),gm);dome.scale.y=.75;dome.position.set(cx,b.h+.6,cz);dome.renderOrder=2;X.scene.add(dome);
-    put(new THREE.CylinderGeometry(R+.5,R+.5,.6,32),'white',cx,b.h+.3,cz);for(let k=0;k<6;k++)put(new THREE.TorusGeometry(R,.18,5,24,PI).rotateY(k*PI/6).scale(1,.75,1),'white',cx,b.h+.6,cz);
-    put(new THREE.CylinderGeometry(R*.5,R*.5,.9,16),'wood',cx,b.h+1,cz);
-    const f=faceTo(P,0,0,12);if(f){const w=Math.min(f.L*.8,24),m=new THREE.MeshBasicMaterial({map:cv(1024,180,(x,W,H)=>{x.fillStyle='#0b3d5c';x.fillRect(0,0,W,H);x.strokeStyle='#bfe6ff';x.lineWidth=8;x.strokeRect(10,10,W-20,H-20);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font='900 110px Arial Black,Arial,sans-serif';x.fillText('HOTEL LAKE',W/2,H*.55,W*.9)})});plane(m,w,w*180/1024,f.x,b.h-3.5,f.z,f.nx,f.nz,.3)}
-    info.hotelLake={R:+R.toFixed(1),sign:!!f}}}
+  // ⑦ 호텔 레이크(2026-12-10 사용자 승인 2안, 실제 사진 참조): 아래 7.5m 베이지 돌 아치 회랑 + 맨 위 3.4m 유리 식당층 + 옥상 가로 간판 + 입구 위 금색 글자. 옥상 돔은 없앰
+  {const b=bldAt(...LM7.hotel,25);if(b){const P=b.pts,[cx,cz]=b.c,H=b.h;
+    const rep=(t,n)=>{t.wrapS=THREE.RepeatWrapping;t.repeat.set(n,1);return t};
+    const arch=()=>cv(256,384,(x,W,Hh)=>{x.fillStyle='#d9c39a';x.fillRect(0,0,W,Hh);x.fillStyle='#b89c6c';x.fillRect(0,0,W,22);   // 아치 한 칸(폭 5.5m × 높이 7.5m)
+      x.strokeStyle='rgba(120,90,50,.45)';x.lineWidth=3;for(const px of [10,22,34,W-34,W-22,W-10]){x.beginPath();x.moveTo(px,30);x.lineTo(px,Hh);x.stroke()}
+      const ax=54,aw=W-108,top=70,rr=aw/2;x.fillStyle='#33404c';x.beginPath();x.moveTo(ax,Hh);x.lineTo(ax,top+rr);x.arc(ax+rr,top+rr,rr,PI,0);x.lineTo(ax+aw,Hh);x.closePath();x.fill();
+      x.strokeStyle='#9fc9e6';x.globalAlpha=.6;x.lineWidth=5;x.beginPath();x.arc(ax+rr,top+rr,rr-8,PI,0);x.stroke();x.globalAlpha=1;x.strokeStyle='#c2a878';x.lineWidth=8;x.beginPath();x.arc(ax+rr,top+rr,rr+4,PI,0);x.stroke()});
+    const glass=()=>cv(256,128,(x,W,Hh)=>{const g=x.createLinearGradient(0,0,W,Hh);g.addColorStop(0,'#bfe6ff');g.addColorStop(1,'#7fb8de');x.fillStyle=g;x.fillRect(0,0,W,Hh);x.fillStyle='#e8e6dd';x.fillRect(0,0,6,Hh);x.fillRect(0,0,W,8);x.fillRect(0,Hh-8,W,8);x.fillStyle='rgba(255,255,255,.35)';x.fillRect(20,14,30,Hh-28)});
+    const aT=arch(),gT=glass();let n=0;
+    for(let i=0;i<P.length;i++){const a=P[i],c=P[(i+1)%P.length],dx=c[0]-a[0],dz=c[1]-a[1],L=Math.hypot(dx,dz);if(L<3)continue;
+      let nx=dz/L,nz=-dx/L;const mx=(a[0]+c[0])/2,mz=(a[1]+c[1])/2;if((mx-cx)*nx+(mz-cz)*nz<0){nx=-nx;nz=-nz}
+      const t1=aT.clone();t1.needsUpdate=true;plane(new THREE.MeshLambertMaterial({map:rep(t1,Math.max(1,Math.round(L/5.5)))}),L+.3,7.5,mx,3.75,mz,nx,nz,.35);
+      const t2=gT.clone();t2.needsUpdate=true;plane(new THREE.MeshLambertMaterial({map:rep(t2,Math.max(1,Math.round(L/2.6))),emissive:0x1c3442}),L+.3,3.4,mx,H-1.7,mz,nx,nz,.3);n++}
+    const f=faceTo(P,0,0,12);if(f){
+      const gold=new THREE.MeshBasicMaterial({map:cv(512,96,(x,W,Hh)=>{x.fillStyle='#d9c39a';x.fillRect(0,0,W,Hh);x.fillStyle='#5a3e1a';x.textAlign='center';x.textBaseline='middle';x.font='700 62px Georgia,Times New Roman,serif';x.fillText('HOTEL LAKE',W/2,Hh*.56,W*.92)})});
+      plane(gold,7,1.3,f.x,6.9,f.z,f.nx,f.nz,.4);   // 입구 위 금색 글자
+      const w=Math.min(f.L*.75,22),sh=w*.16,sy=H+1.4+sh/2,ix=f.x-f.nx*1.2,iz=f.z-f.nz*1.2;   // 옥상 가로 간판: 크림 바탕 + 갈색 테두리·글자, 호수 쪽 벽에서 1.2m 안쪽
+      plane(new THREE.MeshBasicMaterial({map:cv(1024,164,(x,W,Hh)=>{x.fillStyle='#f6f2e6';x.fillRect(0,0,W,Hh);x.strokeStyle='#b8935a';x.lineWidth=12;x.strokeRect(6,6,W-12,Hh-12);x.fillStyle='#6b4a1e';x.textAlign='center';x.textBaseline='middle';x.font='700 112px Georgia,Times New Roman,serif';x.fillText('HOTEL LAKE',W/2,Hh*.56,W*.9)})}),w,sh,ix,sy,iz,f.nx,f.nz,.05);
+      plane(new THREE.MeshLambertMaterial({color:0x8a8a8a}),w,sh,ix,sy,iz,-f.nx,-f.nz,.05);
+      for(const s2 of [-.35,.35])put(new THREE.BoxGeometry(.3,1.5,.3),'white',ix-f.nz*w*s2,H+.75,iz+f.nx*w*s2)}
+    info.hotelLake={faces:n,sign:!!f}}}
   for(const k in A)if(A[k].length){const c=MAT[k]||[0xffffff,0];X.scene.add(new THREE.Mesh(merge(THREE,A[k]),new THREE.MeshLambertMaterial({color:c[0],emissive:c[1]})))}
   window.__lm7=info};
 let GUJET=null;
@@ -696,7 +713,7 @@ CX.wallMat=(prev=>(b,h,X)=>{if(b.pts&&SBLK.length){const [x,z]=cenOf(b.pts),s=SB
   return prev(b,h,X)})(CX.wallMat);
 // 팰리스 쌍둥이 벽: 크림색 + 층 띠 창
 let PALM=null;
-CX.wallMat=(prev=>(b,h,X)=>{if(b.pts&&Math.abs(h-LM7.hotel[2])<.6&&isAt(b,LM7.hotel,25)){const M=krMats(X);return M.off[1]}   // 호텔 레이크: 아파트 동 번호가 붙지 않게 업무 건물 유리로
+CX.wallMat=(prev=>(b,h,X)=>{if(b.pts&&Math.abs(h-LM7.hotel[2])<.6&&isAt(b,LM7.hotel,25)){const M=krMats(X);return M.hotel}   // 호텔 레이크: 흰 타일 + 파란 창(실제 사진, 아파트 동 번호도 안 붙음)
   if(b.pts&&h>140&&LM7.palace.some(q=>isAt(b,q,25))){if(!PALM){const THREE=X.THREE,[a,x]=X.cnv(256,384),[c,y]=X.cnv(256,384);y.fillStyle='#000';y.fillRect(0,0,256,384);let sd=11;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
     x.fillStyle='#efe7d6';x.fillRect(0,0,256,384);for(let f=0;f<12;f++){const y0=f*32;x.fillStyle='#8aa0b6';x.fillRect(0,y0+8,256,18);x.fillStyle='#e2d8c4';for(let k=0;k<=8;k++)x.fillRect(k*32,y0+8,3,18);for(let k=0;k<8;k++)if(r()<.5){y.fillStyle='#ffe0a0';y.globalAlpha=.5+r()*.4;y.fillRect(k*32+4,y0+9,26,16);y.globalAlpha=1}}
     const t1=new THREE.CanvasTexture(a),t2=new THREE.CanvasTexture(c);for(const t of [t1,t2]){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=X.aniso}PALM=new THREE.MeshLambertMaterial({map:t1,emissive:0xffffff,emissiveMap:t2});PALM.emissiveIntensity=(KM&&KM.off[0].emissiveIntensity)||.12;CX.tiledMats=(CX.tiledMats||[]).concat([PALM])}
@@ -1089,7 +1106,8 @@ let LAKEX=null;window.__jsh=()=>({S:SHORE,X:LAKEX});   // 시험용(계단 자�
 const LBENCH=[],LP={tried:0,ms:null,list:[]};
 const lakePeopleInit=()=>{const X=LAKEX,S=SHORE;if(!X||!S||!X.PED||!X.PED.torso)return false;const THREE=X.THREE,PED=X.PED,PARTS=['torso','head','legL','legR','armL','armR'];
   const LOWN=180,UPN=110,SITN=Math.min(30,Math.ceil(LBENCH.length*.45)),STN=S.stairs.length*3+S.stairs.filter(t=>t.plaza).length*40,N=LOWN+UPN+SITN+STN;let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647,pk=a=>a[Math.floor(rnd()*a.length)];
-  const ms={};for(const k of PARTS){const m=new THREE.InstancedMesh(PED[k].geometry,PED[k].material,N);m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.frustumCulled=false;X.scene.add(m);ms[k]=m}
+  const CR=X.pedCrowd?X.pedCrowd(N):null,ms=CR?CR.M:{};   // 엔진 길 행인과 같은 생김새(머리 모양·의상·가방, 2026-12-10). 조각·색 정보는 이 묶음 것을 따로 쓴다
+  if(!CR)for(const k of PARTS){const m=new THREE.InstancedMesh(PED[k].geometry,PED[k].material,N);m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.frustumCulled=false;X.scene.add(m);ms[k]=m}
   const CL=[0xe8e4dc,0x2b3a55,0xc8443a,0x4c7a45,0xf2c14e,0x6a4c93,0x1f1f24,0xf4b6c8,0x7fb3d5,0xd98c5f],PA=[0x23262c,0x2b3a55,0x5a5048,0xc9c2b2,0x3d4f6b],SKN=[0xf1d3b5,0xe0b896,0xc89a74,0xf6dcc4];
   // 길: 점마다 가로 범위(lo~hi, 물가 또는 옹벽에서 바깥으로 m). 범위가 없으면 그 점에서 돌아선다
   const paths=[];
@@ -1097,7 +1115,7 @@ const lakePeopleInit=()=>{const X=LAKEX,S=SHORE;if(!X||!S||!X.PED||!X.PED.torso)
     paths.push({y:-DROP,p:r.pts.map((q,i)=>{const w=q.w;let lo=w>=3.5?2.3:1,hi=Math.min(3.4,w-1.2);if(w>=5)hi=Math.min(hi,Math.min(w-1.5,4.2)-.6);if(hi<lo&&w>=1.5){lo=hi=Math.max(.9,w*.5)}if(w<1.5)hi=-1;return {x:q.x,z:q.z,nx:q.nx,nz:q.nz,lo,hi}})});
     for(const L of r.loops){paths.push({y:0,up:1,p:L.map(e=>{const q=e[4]?{nx:e[4][0],nz:e[4][1]}:r.pts[e[2]];let hi=-1;for(let d=1;d<=4.5;d+=.5){const x=e[0]+q.nx*d,z=e[1]+q.nz*d;if(X.inBuilding(x,z,.4)||X.roadD(x,z)>-.8||S.inDeck(x,z,1))break;hi=d-.5}return {x:e[0],z:e[1],nx:q.nx,nz:q.nz,lo:.9,hi}})})}}
   const ok=(P,i)=>{const q=P.p[(i+P.p.length)%P.p.length];return q.hi>=q.lo};
-  const add=(o)=>{const i=LP.list.length;const sh=pk(CL),pa=pk(PA);ms.torso.setColorAt(i,new THREE.Color(sh));ms.armL.setColorAt(i,new THREE.Color(sh));ms.armR.setColorAt(i,new THREE.Color(sh));ms.legL.setColorAt(i,new THREE.Color(pa));ms.legR.setColorAt(i,new THREE.Color(pa));ms.head.setColorAt(i,new THREE.Color(pk(SKN)));o.i=i;o.ph=rnd()*6;LP.list.push(o)};
+  const add=(o)=>{const i=LP.list.length;if(CR){CR.look(i,rnd);o.i=i;o.ph=rnd()*6;LP.list.push(o);return}const sh=pk(CL),pa=pk(PA);ms.torso.setColorAt(i,new THREE.Color(sh));ms.armL.setColorAt(i,new THREE.Color(sh));ms.armR.setColorAt(i,new THREE.Color(sh));ms.legL.setColorAt(i,new THREE.Color(pa));ms.legR.setColorAt(i,new THREE.Color(pa));ms.head.setColorAt(i,new THREE.Color(pk(SKN)));o.i=i;o.ph=rnd()*6;LP.list.push(o)};
   const lowP=paths.filter(P=>!P.up),upP=paths.filter(P=>P.up&&P.p.length>8),place=(arr,n)=>{let g=0;for(let k=0;k<n&&g<n*20;g++){const P=pk(arr),i=Math.floor(rnd()*P.p.length);if(!ok(P,i)||!ok(P,i+1))continue;const jog=rnd()<.15;add({P,s:i+rnd(),dir:rnd()<.5?1:-1,sp:jog?rf2(2.4,3,rnd):rf2(.9,1.4,rnd),jog,f:rnd()});k++}};
   place(lowP,LOWN);if(upP.length)place(upP,UPN);
   for(let k=0;k<SITN;k++){const b=LBENCH[Math.floor(k/SITN*LBENCH.length)];if(!b)break;const ox=(rnd()-.5)*.8;add({sit:1,x:b[0]+Math.cos(b[2])*ox,z:b[1]-Math.sin(b[2])*ox,h:b[2],y:-DROP})}
@@ -1108,7 +1126,7 @@ const lakePeopleInit=()=>{const X=LAKEX,S=SHORE;if(!X||!S||!X.PED||!X.PED.torso)
     for(let m=0;m<6;m++){const q=Sg[1+Math.floor(rnd()*(Sg.length-2))],d=PD+1+rnd()*(PU-2);add({stand:1,x:q.x+q.nx*d,z:q.z+q.nz*d,h:rnd()*6.28,y:0})}}
   for(const t of S.stairs.filter(t=>!t.plaza)){const n=1+Math.floor(rnd()*3),RB=SD/SK,sw=(t.a1-t.a0-SCW)/2;for(let m=0;m<n;m++){const k=1+Math.floor(rnd()*SK),side=rnd()<.5?-1:1,a=side<0?t.a0+.4+rnd()*(sw-.8):t.a1-.4-rnd()*(sw-.8),d=(k-1)*RB+.3;
     add({sit:1,x:t.x+t.tx*a+t.nx*d,z:t.z+t.tz*a+t.nz*d,h:Math.atan2(-t.nx,-t.nz),y:-DROP+DROP/SK*k})}}
-  for(const k of PARTS){ms[k].count=LP.list.length;if(ms[k].instanceColor)ms[k].instanceColor.needsUpdate=true}
+  if(CR)CR.done();for(const k of PARTS){ms[k].count=LP.list.length;if(ms[k].instanceColor)ms[k].instanceColor.needsUpdate=true}
   LP.ms=ms;window.__lakePeople={walk:LP.list.filter(o=>!o.sit).length,low:LP.list.filter(o=>o.P&&!o.P.up).length,up:LP.list.filter(o=>o.P&&o.P.up).length,sit:LP.list.filter(o=>o.sit).length,stands:S.stairs.filter(t=>!t.plaza).length,plazaPeople:LP.list.filter(o=>o.stand).length,sitAt:LP.list.filter(o=>o.sit).slice(-2).map(o=>[o.x,o.z,o.y]),paths:paths.length};return true};
 const rf2=(a,b,r)=>a+(b-a)*r();
 const _lo=[],_lm=[];

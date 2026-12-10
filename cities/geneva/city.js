@@ -15,7 +15,7 @@ window.CITY={
   credit:'Map data: © OpenStreetMap contributors (ODbL)',
   billboards:['GENEVA','CHOCOLAT','HORLOGERIE','FONDUE','CAFE','BATEAUX','FROMAGE','LAC'],
   places:['the Jet d\'Eau','the Mont-Blanc Bridge','Cornavin Station','the old town','the Flower Clock','the English Garden','the Bastions Park','the lake quay'],
-  style:{centerLine:0xeeeeea,pathColor:0xbdb6aa,street:'blue',neonCount:3,tanks:false,beam:[1.6,34],titleCase:true,open:'OUVERT',   // 스위스: 흰 중앙선, 프랑스어 가게
+  style:{pedPal:[1.4,1.3,1.1,.6],centerLine:0xeeeeea,pathColor:0xbdb6aa,street:'blue',neonCount:3,tanks:false,beam:[1.6,34],titleCase:true,open:'OUVERT',   // 스위스: 흰 중앙선, 프랑스어 가게
     shops:{names:['CHOCOLATIER','HORLOGERIE','BOULANGERIE','CAFÉ','BRASSERIE','PHARMACIE','FROMAGERIE','PÂTISSERIE','LIBRAIRIE','FLEURISTE','BIJOUTERIE','CONFISERIE',
         'HÔTEL','RESTAURANT','COIFFEUR','OPTICIEN','ÉPICERIE','BOUTIQUE','GALERIE','TABAC','BANQUE','SALON DE THÉ','FONDUE','CAVE À VINS','PAPETERIE','CHAUSSURES'],
       bands:['#7a1f24','#1d3d2c','#1c2a4f','#2a2a2e','#c8102e','#123a30','#5a1a1a','#0f1a33','#7a5a1f','#e8e0c8','#101014','#203a5a','#2f2418'],
