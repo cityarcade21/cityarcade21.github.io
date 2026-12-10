@@ -646,4 +646,30 @@ const raeGate=X=>{const THREE=X.THREE,A=[59,602],B=[-11,628],dx=B[0]-A[0],dz=B[1
   const tx=new THREE.CanvasTexture(c);const sg=new THREE.Mesh(new THREE.PlaneGeometry(16,1),new THREE.MeshLambertMaterial({map:tx}));const [sx,sz]=at(tm,off-2.85);sg.position.set(sx,6.6,sz);sg.rotation.y=Math.atan2(-nx,-nz);X.CUR.add(sg);
   window.__raeGate={x:sx,z:sz,nx,nz}};
 const cb=CX.building;CX.building=(b,X)=>{const i=isRae(b);return i>=0?raeBuild(b,X,i):cb(b,X)}}
+// ---------- 삼성화재 서초사옥(강남대로 355, 2026-12-10 사용자 선택 시안 docs/mockups/seoul_samsungfire.html 3번) ----------
+// 붉은 갈색 화강석 + 금빛 유리 가로 띠, 계단식 모서리(두 단), 맨 위층 짙은 돌 띠, 1층 검은 창틀 유리 카페(실제 폴 바셋 사진 seoul_samsungfire_ground_ref.jpg). 지도 건물 가운데 (102,397) 89m
+{let SM=null;
+const sfMats=X=>{if(SM)return SM;const THREE=X.THREE;let sd=7;const r=()=>(sd=sd*16807%2147483647)/2147483647;
+  // 한 장 = 8m × 4층(4.45m): 층마다 화강석 띠 + 금빛 유리 줄(세로 창틀 2m마다)
+  const [a,x]=X.cnv(256,512),[e,y]=X.cnv(256,512);x.fillStyle='#8d5646';x.fillRect(0,0,256,512);y.fillStyle='#000';y.fillRect(0,0,256,512);
+  for(let f=0;f<4;f++){const y0=f*128;x.fillStyle='#7c4a3c';x.fillRect(0,y0+120,256,8);
+    for(let c=0;c<4;c++){const x0=c*64;x.fillStyle='#c9a45a';x.fillRect(x0+3,y0+34,58,80);x.fillStyle='rgba(255,240,200,.35)';x.fillRect(x0+3,y0+34,58,8);x.fillStyle='rgba(90,60,30,.35)';x.fillRect(x0+3,y0+96,58,18);
+      if(r()<.3){y.fillStyle='#ffe2a8';y.globalAlpha=.55+r()*.4;y.fillRect(x0+3,y0+34,58,80);y.globalAlpha=1}}}
+  const T=c=>{const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=X.aniso;return t};
+  const [g,gx]=X.cnv(256,64),[ge,gy]=X.cnv(256,64);gx.fillStyle='#24272b';gx.fillRect(0,0,256,64);gy.fillStyle='#000';gy.fillRect(0,0,256,64);
+  for(let c=0;c<256;c+=32){gx.fillStyle='#e9d3a4';gx.fillRect(c+3,8,26,54);gy.fillStyle='#b89a60';gy.fillRect(c+3,8,26,54)}
+  const L=o=>new THREE.MeshLambertMaterial(o);
+  return SM={face:L({map:T(a),emissive:0xffffff,emissiveMap:T(e)}),gf:L({map:T(g),emissive:0xffffff,emissiveMap:T(ge)}),roof:L({color:0x7a7470}),top:L({color:0x6a3b30}),base:L({color:0x5e3328})}};
+const sfBuild=(b,X)=>{const THREE=X.THREE,M=sfMats(X),f=footAxis(b.pts),h=b.h,G=4.5,TOP=4.5;
+  const fm=(base,su,sv)=>{const m=base.clone();m.map=base.map.clone();m.emissiveMap=base.emissiveMap.clone();m.map.needsUpdate=m.emissiveMap.needsUpdate=true;m.map.repeat.set(su,sv);m.emissiveMap.repeat.set(su,sv);return m};
+  const box=(w,d,y0,y1,side,top)=>{const hh=y1-y0;const mw=side?fm(side,w/8,hh/17.8):top,md=side?fm(side,d/8,hh/17.8):top;
+    const o=new THREE.Mesh(new THREE.BoxGeometry(w,hh,d),[md,md,M.roof,M.roof,mw,mw]);o.position.set(f.x,y0+hh/2,f.z);o.rotation.y=-f.ang;X.CUR.add(o)};
+  // 계단식 모서리: 십자 두 개 + 가운데 겹침(모서리가 3m씩 두 번 들어감)
+  for(const [w,d] of [[f.w,f.d-6],[f.w-6,f.d],[f.w-3,f.d-3]]){box(w,d,G,h-TOP,M.face,null);box(w,d,h-TOP,h,null,M.top)}
+  box(f.w-1.5,f.d-7.5,0,G,M.gf,null);box(f.w-7.5,f.d-1.5,0,G,M.gf,null);box(f.w-4.5,f.d-4.5,0,G,M.gf,null);   // 1층 유리(조금 안으로)
+  box(f.w+.4,f.d-5.6,G-.6,G,null,M.base);box(f.w-5.6,f.d+.4,G-.6,G,null,M.base);   // 1층 위 돌 처마
+  const eq=new THREE.Mesh(new THREE.BoxGeometry(8,2.4,6),M.roof);eq.position.set(f.x,h+1.2,f.z);eq.rotation.y=-f.ang;X.CUR.add(eq);   // 지붕 설비
+  window.__sfire={x:f.x,z:f.z,ang:f.ang,w:f.w,d:f.d,h};return true};
+const isSF=b=>{if(b.h<80||b.h>100)return false;let x=0,z=0;for(const p of b.pts){x+=p[0];z+=p[1]}x/=b.pts.length;z/=b.pts.length;return Math.hypot(x-102,z-397)<6};
+const cb=CX.building;CX.building=(b,X)=>isSF(b)?sfBuild(b,X):cb(b,X)}
 return CX})();
