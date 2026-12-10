@@ -50,3 +50,12 @@
 - 벨트: `python3 belt_jack.py <jack.json> <벨트 없는 suit.jpg> <출력 suit.jpg>` — 셔츠 끝단 선을 따라 검은 가죽 벨트(폭 3.4cm) + 은색 네모 버클을 옷 그림에 칠한다. make_jack.sh가 크기 맞춘 뒤 자동으로 칠한다. 게임 그림 `chars/jack/suit.jpg`도 바꿈(모양 json은 그대로)
 - 밝은 표정 후보 5개: `bright.json` b1 입 다문 활짝 미소 / b2 눈썹 올린 밝은 얼굴 / b3 이 살짝 / b4 환한 미소 / b5 활짝 웃음. 시안 `preview/jack_belt_smile.jpg`. 사용자가 b2(눈썹 올린 밝은 얼굴)를 기본 미소로 고름 → `smiles.json`의 b2, `stand_shots.json` 웃는 컷, 결과 `preview/jack_v10.jpg`. 게임 모델은 표정이 없어 사진·영상에만 쓰인다
 - 이 그림이 회색이라 웃으면 칙칙해서 `tex_jack.py`가 이를 상아색으로 밝힌다(잇몸은 그대로)
+
+## 옷 갈아입히기용 기본 몸 + 옷 파일 (2026-12-10, "잭 의상" 세션, 게임에는 아직 안 붙임)
+
+- 사용자 선택: 케이처럼 기본 몸과 옷 파일을 나눈다. 첫 옷은 지금 옷을 다시 짠 것, 둘째는 하늘색 버튼다운 셔츠 + 베이지 면바지 + 갈색 벨트(시안 `docs/mockups/jack_longshirt.png` 2번, 구두는 검은 구두 그대로)
+- 기본 몸: `bash make_jack_base.sh <재료> <출력>`(셔츠·바지만 뺌) → 게임용 `HEADY=7.9 TARGET='{"body":7200,"eyes":320,"brows":192,"lashes":368,"shoes":480,"hair":1100}' python3 ../decimate.py <출력>/jack.json tmp.json && python3 ../textures_game.py tmp.json <출력>/game/`
+- 옷 모양: `python3 suit.py <game/hero_game.json> <suit.json>` — 셔츠·바지·벨트 메시 3개, 삼각형 약 8천. 잭 몸을 케이 좌표(골반·목 높이)로 옮겨 ../outfits/garment.py를 그대로 쓰고 되돌린다. 그림: `python3 tex_suit.py <폴더> 01|02`
+- 결과: `chars/jack/outfits/`(base.json, suit.json, list.json, 그림). 형식은 `docs/room1009_outfits.md`와 같다. 확인 사진 `docs/mockups/jack_suit02_3d.jpg`
+- 확인: ../outfits/view.html과 lib/three.min.js를 한 폴더에 두고 그 폴더만 서버로 열어 `view.html?base=<base.json>&outfit=<suit.json>&texmap=shirt:shirt_02.jpg,pants:pants_02.jpg,belt:belt_02.jpg&P={"arms":{"l":{"raise":-50},"r":{"raise":-50}}}`. 찍기 `node shot_outfit.js <접두어> <쿼리…>`
+- 남은 것: 팔을 내리면 어깨(소매 머리와 몸판 사이)가 계단처럼 각짐(잭 몸이 팔을 옆으로 든 자세로 만들어져서. 어깨 둘레 묶음값을 몸 살과 같게 해 구멍은 없앰, `SKINW`). 목 앞 깃 끝이 조금 거침. 게임(index.html kayModel) 연결은 아직
