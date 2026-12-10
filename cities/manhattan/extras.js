@@ -883,4 +883,36 @@ const rockMat=()=>BN.r||(BN.r=momaTex((x,y,W,H)=>{x.fillStyle='#ddd5c4';x.fillRe
   add(new THREE.BoxGeometry(.4,8,9),new THREE.MeshLambertMaterial({color:0x2c2a30}),bx1+.2,4,CZ);
   glow(X,0xffd890,14,.55,bx1+2,6,CZ,1);
   X.scene.add(g);X.addFar(g,XE-60,CZ,180,true)}}
+/* ---- 2026-12-10 FIVE LADIES 버거집(맨해튼11, 사용자 선택 4안, 시안 docs/mockups/ny_fiveladies.png) ----
+   6번 애비뉴 서쪽 37~38번가 모퉁이(실제 버거 체인 자리, 이름은 지어냄). 지도 남쪽 끝 38번가 바로 밖 4층 건물(지도 2446번 등) 북쪽 면(38번가 쪽)과
+   동쪽 면(6번 애비뉴 쪽) 1층에: 어두운 간판 띠 + 빨간 FIVE LADIES, 통유리 안 빨강·흰 체크무늬·OPEN 네온, 문 위 빨간 차양.
+   밤: 간판·가게 안이 빛나고 보도에 불빛. 가게 앞 줄 선 손님 4명(MoMA 줄과 같은 사람 모양), 한 명은 체크무늬 종이봉투 */
+{const A9=CX.afterLandmarks;CX.afterLandmarks=X=>{A9&&A9(X);
+  const XE=103,ZN=1017,X0=85.5,g=new THREE.Group(),add=(geo,m,x,y,z,ry)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.rotation.y=ry||0;g.add(o);return o};
+  if(!X.inBuilding(94,1020,.1)){window.__fl=0;return}window.__fl=1;
+  // 간판
+  const [sc,st]=X.cnv(1024,96);st.fillStyle='#1d1a1c';st.fillRect(0,0,1024,96);st.font='900 70px "Arial Black",Arial,sans-serif';st.textAlign='center';st.textBaseline='middle';st.fillStyle='#e0281e';st.fillText('FIVE LADIES',512,52);
+  const [se,sx]=X.cnv(1024,96);sx.fillStyle='#000';sx.fillRect(0,0,1024,96);sx.font='900 70px "Arial Black",Arial,sans-serif';sx.textAlign='center';sx.textBaseline='middle';sx.fillStyle='#ff5040';sx.fillText('FIVE LADIES',512,52);
+  const sm=new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(sc),emissive:0xffffff,emissiveMap:new THREE.CanvasTexture(se),emissiveIntensity:0});NIGHT.mats.push(sm);
+  // 가게 유리(안쪽 흰 벽·체크무늬 아랫벽·OPEN 네온·포스터)
+  const glass=w=>{const W=Math.round(w*32),[c,x]=X.cnv(W,128);x.fillStyle='#f1ece4';x.fillRect(0,0,W,128);x.fillStyle='#c8c2b8';x.fillRect(0,34,W,3);
+    for(let i=0;i*8<W;i++)for(let j=0;j<6;j++){x.fillStyle=(i+j)%2?'#f6f2ea':'#d42a2a';x.fillRect(i*8,80+j*8,8,8)}
+    for(let k=0;k<W;k+=W/3){x.fillStyle='#8d9298';x.fillRect(k,0,4,128)}x.fillRect(0,0,W,4);x.fillRect(0,124,W,4);
+    for(const ox of [.2,.75]){const cx=W*ox;x.fillStyle='#1a1a1a';x.beginPath();x.ellipse(cx,20,22,10,0,0,7);x.fill();x.strokeStyle='#ff3a2a';x.lineWidth=3;x.stroke();x.fillStyle='#ff6a50';x.font='bold 12px Arial';x.textAlign='center';x.fillText('OPEN',cx,25)}
+    x.fillStyle='#d42a2a';x.fillRect(W*.42,44,46,26);x.fillStyle='#f6f2ea';x.fillRect(W*.42+3,47,40,20);x.fillStyle='#c01a1a';x.font='bold 8px Arial';x.textAlign='left';x.fillText('BEST BURGER',W*.42+5,60);
+    return new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(c),emissive:0xfff0d8,emissiveMap:new THREE.CanvasTexture(c),emissiveIntensity:0})};
+  const gN=glass(XE-X0-1.2),gE=glass(13);NIGHT.mats.push(gN,gE);
+  const wN=XE-X0;add(new THREE.PlaneGeometry(wN-.6,.95*1.7),sm,X0+wN/2,4.4,ZN-.25,Math.PI);
+  add(new THREE.PlaneGeometry(wN-1.2,3.4),gN,X0+wN/2,1.9,ZN-.22,Math.PI);
+  add(new THREE.PlaneGeometry(13,1.6),sm,XE+.25,4.4,ZN+7.2,Math.PI/2);
+  add(new THREE.PlaneGeometry(13,3.4),gE,XE+.22,1.9,ZN+7.2,Math.PI/2);
+  // 문 위 빨간 차양(북쪽 면 동쪽 끝)
+  const aw=new THREE.MeshLambertMaterial({color:0xc4221a});const a=add(new THREE.BoxGeometry(3,.15,1.4),aw,XE-2.6,3.6,ZN-.7);a.rotation.x=-.25;
+  add(new THREE.BoxGeometry(3,.08,.05),new THREE.MeshLambertMaterial({color:0xffffff}),XE-2.6,3.43,ZN-1.38);
+  glow(X,0xffe2b0,16,.5,X0+wN/2,.3,ZN-3,1);glow(X,0xff5040,12,.35,X0+wN/2,4.4,ZN-1,1);
+  // 줄 선 손님 4명(문 서쪽으로), 맨 끝 사람은 체크무늬 봉투
+  if(MOMA.q&&!MOMA.ped){for(let i=0;i<4;i++){const r=((i*7919+13)%97)/97;MOMA.q.push({x:XE-4.2-i*.8+(r-.5)*.15,z:ZN-1.8-(i%2)*.15,h:Math.PI/2+(i%3-1)*.25,ph:r,phone:i===1,hand:0})}
+    const [bc,bx]=X.cnv(16,16);for(let i=0;i<4;i++)for(let j=0;j<4;j++){bx.fillStyle=(i+j)%2?'#f6f2ea':'#d42a2a';bx.fillRect(i*4,j*4,4,4)}const bt=new THREE.CanvasTexture(bc);bt.magFilter=THREE.NearestFilter;
+    add(new THREE.BoxGeometry(.3,.34,.16),new THREE.MeshLambertMaterial({map:bt}),XE-4.2-3*.8,.62,ZN-1.8-.15-.32)}
+  X.scene.add(g);X.addFar(g,94,ZN,120,true)}}
 return CX})();
