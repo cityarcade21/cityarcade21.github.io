@@ -422,7 +422,7 @@ const animReady=Promise.all(['f','m'].map(sx=>loadGLB('models/anim_'+sx+'.glb').
 const NM_SRC={Business_Male_01_vip:'Business_Male_01',Female_Adult_01_bartender:'Female_Adult_01',Female_Adult_07_dealer:'Female_Adult_07',Female_Adult_13_dealer2:'Female_Adult_13',
  vip_roux:'Business_Female_02',vip_lou:'Male_Adult_17',vip_aldridge:'Business_Male_04',vip_vivian:'Business_Female_04',vip_count:'Business_Male_05',vip_hale:'Business_Female_03',vip_lin:'Business_Female_01',vip_brandt:'Pilot_Male_03',vip_rosa:'Female_Adult_11',vip_tex:'Business_Male_07',vip_pemberton:'Female_Adult_09'};
 const LID=window.__LID!==undefined?window.__LID:.2;// 2026-12-07 user choice 2 "a little" (docs/mockups/casino_people_eyes.png)
-const FIG_GAIN={Male_Adult_12:1.5};
+const FIG_GAIN={Male_Adult_12:1.5,Male_Adult_04:1.35};
 const NM_TEX={},NM_TL=new THREE.TextureLoader();
 function nmTex(u){if(!NM_TEX[u]){const t=NM_TEX[u]=NM_TL.load(u);t.flipY=false}return NM_TEX[u]}
 function figNM(o,file){const nm=NM_SRC[file]||file;o.traverse(n=>{if(!n.isMesh)return;(Array.isArray(n.material)?n.material:[n.material]).forEach(m=>{
@@ -435,7 +435,7 @@ function figure(file,sex){const g=new THREE.Group();scene.add(g);g.legs=[{rotati
   o.scale.setScalar(.01);
   o.traverse(n=>{if(n.isMesh){n.frustumCulled=false;if(n.material){n.material.metalness=0;n.material.roughness=1;n.material.color.setScalar(1.15);if(n.material.map)n.material.map.encoding=THREE.sRGBEncoding}}});
   figNM(o,file);
-  if(FIG_GAIN[file])o.traverse(n=>{if(n.isMesh&&n.material)n.material.color.setScalar(FIG_GAIN[file])});if(file==='Male_Adult_06')o.traverse(n=>{if(n.isMesh&&/head/i.test(n.material.name)){n.material.roughnessMap=null;n.material.needsUpdate=true}});// per-person touch-ups (2026-12-07, docs/mockups/casino_people_diag_etc.png): face too dark / shiny forehead
+  if(FIG_GAIN[file])o.traverse(n=>{if(n.isMesh&&n.material)n.material.color.setScalar(FIG_GAIN[file])});if(/^Male_Adult_(06|03|14)$/.test(file))o.traverse(n=>{if(n.isMesh&&/head/i.test(n.material.name)){n.material.roughnessMap=null;n.material.needsUpdate=true}});// per-person touch-ups (2026-12-07, docs/mockups/casino_people_diag_etc.png): face too dark / shiny forehead
   o.traverse(n=>{if(n.isMesh&&n.material&&/opacity/i.test(n.material.name)){const m=n.material;n.material=new THREE.MeshLambertMaterial({name:m.name,map:m.map,alphaTest:.5,side:THREE.DoubleSide,skinning:true});n.material.color.setScalar(1.15);m.dispose()}});// hair cards: matte (2026-12-07, the standard material's sheen showed as purple patches on dark hair under the pink lights)
   if(g.model){g.remove(g.model);g.mixer.stopAllAction();g.model.traverse(n=>{if(n.isMesh){n.geometry.dispose();(Array.isArray(n.material)?n.material:[n.material]).forEach(x=>{if(x.map)x.map.dispose();x.dispose()})}})}
   g.model=o;g.sex=sex;g.cur=null;g.add(o);g.mixer=new THREE.AnimationMixer(o);g.acts={};ANIM[sex].forEach(c=>g.acts[c.name]=g.mixer.clipAction(c));g.play(g.want)}).catch(e=>console.warn('model',file,e))};
@@ -479,6 +479,9 @@ const GUESTS=[
  {name:'OTTO',file:'Male_Adult_09',sex:'m',v:'bm_lewis',body:0x555566,skin:0xf0d0b0,hair:0xc0c0c0,style:'careful'},
 ];
 const LOBBY_LINES=["Nice shoes, Kay.","The slots hate me today.","Blackjack table's lucky tonight.","Ever seen the dealer smile? Me neither.","Where's the buffet?","I'm up twenty bucks. Retiring soon.","Drive safe out there.","Hey, is that your blue convertible outside?"];
+// each visit a guest may wear another body (2026-12-10 user choice: 10 more Rocketbox people, docs/mockups/casino_new_guests.png). Same name and voice, only 8 models load per visit
+const GUEST_ALT={ROSE:['Female_Adult_15'],YUKI:['Female_Adult_05'],LENA:['Female_Adult_17'],NINA:['Female_Adult_02','Female_Adult_14'],MARCO:['Male_Adult_10'],OMAR:['Male_Adult_04'],DEV:['Male_Adult_08'],OTTO:['Male_Adult_03','Male_Adult_14']};
+GUESTS.forEach(g=>{const a=[g.file].concat(GUEST_ALT[g.name]||[]);g.file=a[Math.random()*a.length|0]});
 GUESTS.forEach(g=>{g.fig=figure(g.file,g.sex);g.fig.visible=false});
 const BJ_TABLE={x:0,z:-6};
 const SEAT_A=[-.5,.5];// left, right stools (angle on the table)

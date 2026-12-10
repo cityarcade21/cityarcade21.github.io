@@ -790,3 +790,4 @@
 - 2026-12-10 잠실11: 연립주택 새 빌라 흰 벽 15% 어둡게(#a19b90·#a8a397), 백제고분로 상가 줄은 그대로(사용자 선택 1·1)
 - 2026-12-10 서울: 삼성화재 서초사옥(강남대로 355) 시안 3번 — 붉은 화강석+금빛 유리, 계단식 모서리, 1층 검은 창틀 유리 (cities/seoul/extras.js sfBuild)
 - 2026-12-10 서울: 삼성화재 1층 폴 바셋 간판(시안 seoul_samsungfire_cafe 3번) — 강남대로 쪽 처마에 검은 띠+흰 글자, 빨간 왕관 돌출 간판, 글자·왕관 밤에 빛남 (extras.js sfSign)
+- (작업 브랜치, 카지노인물들1) 카지노 새 손님 10명(Rocketbox): 손님 8명이 들어올 때마다 다른 인물로 나옴(GUEST_ALT). 시안 docs/mockups/casino_new_guests.png·_game.png, 도구 tools/casino/new_guests.py
