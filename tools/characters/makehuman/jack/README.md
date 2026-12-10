@@ -68,3 +68,10 @@
 - 확인: ../outfits/view.html과 lib/three.min.js를 한 폴더에 두고 그 폴더만 서버로 열어 `view.html?base=<base.json>&outfit=<suit.json>&texmap=shirt:shirt_02.jpg,pants:pants_02.jpg,belt:belt_02.jpg&P={"cl":-7,"arms":{"l":A,"r":A}}`, A = `{"raise":-21,"fwd":-3,"elbow":8,"twist":0,"fz":-18}`(게임 잭 서 있는 자세, index.html `KA.jack`. view.html에 쇄골 cl·아래팔 접기 fz를 2026-12-10 더함. 케이 값으로 팔을 내리면 아래팔이 꺾여 보였음). 찍기 `node shot_outfit.js <접두어> <쿼리…>`
 - 어깨 계단 고침(2026-12-10, 어려운 일 13): 원인은 소매 머리가 위팔 뼈에 통째로 묶여 팔을 내릴 때 어깨 위로 돌아 나온 것. suit.py에서 ① 몸판은 팔 뼈를 따르지 않게(쇄골·등뼈만, `noarm`) ② 소매는 어깨(t=`GA0` 0.05)에서 몸판과 같이 있다가 위팔 가운데(t=`GA1` 0.6)까지 서서히 팔 뼈로 넘어가게 ③ 소매 머리를 조여 몸판 속으로(`SL0` -0.15, `SHTUCK` 0.2) ④ 어깨 위 살 숨김 범위를 넓힘(`PITX` 0.75, `PITY` 6.5). 예전 `SKINW` 방식은 뺌. 팔 -75·-50·0·+40도, 앞·옆·뒤 확인: `docs/mockups/jack_shoulder_fix2.jpg`(윗줄 맨 왼쪽이 고치기 전). scipy 필요(`pip install scipy`)
 - 남은 것: 목 앞 깃 끝이 조금 거침. 게임(index.html kayModel) 연결은 아직(사용자에게 어디에 넣을지 물어서 정함)
+
+## 인수인계 "잭 의상" → "잭의상2" (2026-12-10)
+
+- 브랜치 `claude/jack-outfits`. 사용자 결정: 기본 몸+옷 파일 방식, 옷 두 벌(suit_01 흰 셔츠+검은 바지+검은 벨트, suit_02 하늘색 버튼다운+베이지 면바지+갈색 벨트, 검은 구두 그대로), 넣을 곳은 게임(질문 4의 1번). Room1009·사진은 고르지 않음
+- 게임 연결: index.html `kayModel`에서 잭도 `chars/jack/outfits/base.json` + `kayFit`(list.json에서 무작위 한 벌, 시험 `?char=jack&fit=suit_02`). list.json의 `tex`가 메시별 객체면 `F.tex[m.name]`을 씀. 캐릭터 고르기 카드(chars/idle.js)는 예전 jack_game.json 그대로
+- 게임 시험: 서버 8802 + `node <스크래치>/game_shot.js <접두어> <fit>`(이 문서 위 "확인 방법"과 같은 순서, 서기·걷기·달리기 × 앞·옆·뒤)
+- 남은 것: 게임 화면 확인 결과에 따라 고칠 것(달리기·운전석), 목 앞 깃 끝 거침, 확인 뒤 main 합쳐 배포 세션에 요청
