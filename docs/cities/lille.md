@@ -68,3 +68,12 @@
   - 배포 요청: Auchan 9a4f86e, 주차 줄은 아래 커밋으로 함께 요청. **실제 주소 확인 남음**(간판 낮·밤, 주차 줄)
 - 사용자에게 물어 둔 것(답 없음 = 하지 않음): 기숙사 시안 `docs/mockups/lille_dorm.html`(실제 사진 lille_ref/dorm_camus.jpg·dorm_vinci.jpg, Wikimedia Commons CC BY-SA 3.0 Frédéric Kuhlmann) 1 Camus(빨간 세로 금속판+흰 계단실) 2 Vinci(회색 경사 지붕+흰 처마) 3 섞기 4 3번+둘레(소나무·차·말뚝·가로등). 추천은 4번. 지도 데이터엔 건물 종류가 없어 적용하려면 OSM에서 building=dormitory/이름 'Résidence' 건물을 다시 골라야 함
 - 찍기: 안개만 끄고 게임 렌더러로 찍는 스크립트 방식(릴2와 같음). Auchan 간판 찾기 = AdditiveBlending 판(너비 19.55), 주차 줄 = InstancedMesh PlaneGeometry 너비 .13
+
+## 릴4 → 릴5 인수인계 (2026-12-10)
+- 브랜치 `claude/gracious-curie-kmioaw`. 릴4가 한 일
+  - 기숙사 31채(사용자 선택: 섞기+둘레, Galois는 사진 모양만) — 위 "기숙사" 구역. 배포 요청 e5c06f2 → main에 들어감(실제 주소 확인 남음)
+  - Resto24 = 옛 RU Pariselle(사용자 선택: lille_resto24_old2 2번 + 사용자 사진) — 위 "기숙사" 구역 Resto24 줄. 배포 요청 e850120(main 합침, extras.js 캐시 v=93). **반영 확인 남음**
+  - Auchan 간판·주차 줄(766976d)도 main에 들어감. **실제 주소 확인 남음**
+- 남은 일: 실제 주소 https://cityarcade21.github.io/?city=lille 에서 Auchan 간판(낮·밤)·주차 줄·기숙사(Galois 3.1489,50.6090 / Camus 쪽 3.1359,50.6112)·Resto24(Galois 앞, 3.1478,50.6080) 확인. Camus T·U·X 동은 칸 건물과 안 맞아 꾸미지 못함(사용자에게 물어 둠: 1 실제 주소 확인 2 Camus T·U·X 3 Resto24 손보기 4 전부)
+- 찍기: 로컬은 index.html 사본에 `window.__cullFar=(c)=>cullFar(c);`를 넣고 새 카메라로 cullFar 후 window.__R로 렌더(cam_shot.js처럼 visible=true를 쓰면 먼 건물 상자가 겹쳐 보임). 실제 주소는 이 방법을 못 쓰니 at=으로 차를 가까이 두고 게임 화면을 찍는다
+- OSM 받기: maps.mail.ru overpass가 가끔 504 → 잠시 뒤 다시. Wikimedia API는 이 환경에서 자주 막힘 → thumb.wikimedia.org 주소로 직접 받기
