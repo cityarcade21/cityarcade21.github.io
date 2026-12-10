@@ -154,6 +154,12 @@
 - 코드: extras.js 끝 "2026-12-09 타임스퀘어" 블록. 엔진은 상점 면마다 CX.tsqFace를 부르고, XAPI에 TSQ·PLAZAS·carRoad(광장 뺀 차도 이름). 더피 광장의 지도 상자 건물(4m)은 CX.building으로 안 그리고 계단을 세움. 광장은 지도상 도로라 roadD 대신 carRoad로 7번가·가로를 피함
 - 성능: perf.js 화면 안 삼각형 220k→227k
 
+## 잠실10 → 잠실11 인수인계 (2026-12-10)
+
+- 브랜치 `claude/jamsil`. 잠실10이 한 일: ① BBQ치킨 석촌점(시안 jamsil_bbq.html 2번, extras.js lm10) → 배포 세션에 커밋 53acb7e로 요청함(실제 주소 확인 아직). ② BBQ 남쪽~석촌동 고분군 연립주택(시안 jamsil_villa.html 3, 사용자 "석촌고분까지 계속 연립주택") 코드 적용·로컬 확인까지, **배포 요청 안 함**. 자세한 건 `docs/cities/jamsil.md` 맨 아래 두 절
+- 바로 할 일: 연립주택 결과 화면(docs/mockups/jamsil_villa_done_air.png·_street.png)을 사용자에게 보여 주고, 백제고분로 큰길 상가 줄을 남긴 것·새 빌라 흰 벽 밝기를 번호로 묻기 → 배포 요청(최신 main 합친 커밋). BBQ 배포가 올라갔으면 실제 주소(?city=jamsil&at=127.10130,37.50600)에서 window.__lm10 확인
+- 로컬 시험: `node tools/tests/cam_shot_local.js '?city=jamsil&hour=14&at=경도,위도' '[["이름",[x,y,z],[보는x,y,z]]]' 저장앞글자 https://cityarcade21.github.io/`
+
 ## 잠실9 → 잠실10 인수인계 (2026-12-10)
 
 - 브랜치 `claude/jamsil`. 잠실9가 한 일: 호텔 레이크를 실제 사진처럼 바꿈(2안: 흰 타일 벽+파란 창, 아래 베이지 아치 회랑, 맨 위 유리 식당층, 옥상 크림색 간판, 돔 없앰). 0.334로 배포되었고 실제 주소에서 확인함. 자세한 건 `docs/cities/jamsil.md` "호텔 레이크 실제 모습으로"

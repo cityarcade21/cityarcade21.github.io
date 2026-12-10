@@ -225,3 +225,9 @@
 - 참조 사진: 네이버 검색 "BBQ 석촌점" 방문자 리뷰 사진(흰 타일 4층 모서리 건물, 1층 위 짙은 회색 간판띠에 빨간 테두리 bb·q 상자 + 흰 OLIVE CHICKEN, 모서리 회색 경사 차양, 하늘색 기둥, 유리 안 빨간 네온 "The Best Recipe", 옆 창 치킨 포스터). 네이버 플레이스 사진 페이지는 "과도한 접근"으로 막힘. 옥상 간판은 사진에 없음(사용자가 2번 고름)
 - 코드: extras.js lm10(X)(lm8 다음, CX.init 사슬) + CX.wallMat 감싸기(BBQM: 흰 타일 줄눈 + 4m마다 흰 틀 청록 2쪽 창, b.noShop=true). 벽은 바깥 방향 BBQ_DIR(main·corner·side)로 고름. 긴 벽·남쪽 벽에 1층 유리(3.4m)·간판띠(4.0m), 모서리에 경사 차양+bb·q 상자, 옥상 간판 9.3m(앞뒤 두 면, 다리 2개, 긴 벽 쪽 3m 안)
 - 미니맵 이름(city.js landmarks): BBQ치킨 석촌점. 확인용 window.__lm10 {roof, main, side, corner}. 결과 화면 docs/mockups/jamsil_bbq_done_street.png·_air.png
+
+## BBQ 남쪽 ~ 석촌동 고분군 연립주택 (2026-12-10, 잠실10 → 잠실11, 시안 docs/mockups/jamsil_villa.html 3 "벽돌 연립 + 새 빌라 섞기", 범위 처음 2 → 사용자 "석촌고분까지 계속 연립주택")
+- 코드: extras.js villaMats·VILLA_Q·nearMain·villaFix(lm10 다음). 석촌호수로18길(BBQ 남쪽)부터 백제고분로까지 다각형 VILLA_Q 안, 높이 20m 이하, 백제고분로 18m 안(큰길 상가 줄) 빼고 → b.noShop + 벽 반씩(hs≥.45 새 빌라 석재 타일+회색 띠 벽+긴 창 / 붉은 벽돌+쇠 난간 창). 새 빌라는 모든 벽 1층에 필로티 주차 판(2.9m), 벽돌은 가장 긴 벽에 공동 현관 판
+- 결과: window.__villa {n:201, villa:109, pil:447, door:92}. 20m 넘는 6동(아파트 bld472·1005, 1010·1041·1097·1349)은 그대로. 화면 docs/mockups/jamsil_villa_done_air.png·_street.png
+- 시험 도구: tools/tests/cam_shot_local.js(cam_shot 변형: 실제 주소 요청을 저장소 파일로 바꿔 줌, 물체 다 보이게 줄 뺌, __lm10·__villa 출력). at=은 찍을 곳 가까이(멀면 건물이 단색으로 보임)
+- 남은 확인: 사용자에게 결과 보여 주기(아직 안 보여 줌), 새 빌라 흰 벽이 햇빛에 많이 밝음(필요하면 어둡게), 백제고분로 상가 줄을 남긴 것이 맞는지 사용자에게 묻기, 그 뒤 배포 요청

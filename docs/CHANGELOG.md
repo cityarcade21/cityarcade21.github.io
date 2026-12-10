@@ -775,3 +775,4 @@
 - 2026-12-10 잠실: BBQ치킨 석촌점(석촌호수로18길 11, bld1223) 넣음, 시안 jamsil_bbq.html 2번(흰 타일 벽·1층 회색 간판띠·모서리 차양·옥상 bb·q 간판), extras.js lm10
 - 잭 달리기 팔: 달릴 때만 팔 붙임·팔꿈치 더 굽힘·쇄골 케이처럼·흔들기 1.25배(KA.jack.run·clr·swr, 사용자 선택 4번, 결과 docs/mockups/jack_run_arm_fix.png). 서 있기·걷기·케이는 그대로
 - (0.335) 2026-12-10 배포: 잭 달릴 때 팔 자연스럽게(window.__KA.jack run·clr·swr, 사용자 선택 4번) 합침
+- 2026-12-10 잠실: BBQ 남쪽~석촌동 고분군 저층 건물 201동을 연립주택(벽돌 연립·필로티 새 빌라 반씩)으로, extras.js villaMats·villaFix (아직 배포 전)
