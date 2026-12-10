@@ -19,7 +19,7 @@ window.CITY={
   places:['Sigatoka market','the river bridge','the sand dunes','Kulukulu village','Korotogo beach','a roadside roti stall','the bus stand','a kava bar'],
   // 작은 읍내 설정(로포텐·엘 찰텐과 같은 엔진 이름): 행인은 읍내 둘레 600m, 신호등·폭주차·도시 지붕선 없음, 지하철 입구·옥상 물탱크 없음
   // 모양은 extras.js(구역별: 읍내 상가·바닷가 나무집·알록달록 양철 지붕 집, 2026-12-06 사용자 선택 시안 5번). 가로수는 야자수(palms). 상점 이름은 가짜 상호
-  style:{offroad:30,street:'green',subway:false,tanks:false,neonCount:6,shopReach:10,titleCase:true,palms:true,
+  style:{pedPal:[.9,.7,.4,2.2],pedCoat:0,offroad:30,street:'green',subway:false,tanks:false,neonCount:6,shopReach:10,titleCase:true,palms:true,
     peds:30,cars:18,crowd:{lon:177.5070,lat:-18.1405,r:600},lights:'none',racers:false,stalls:false,skyline:false,
     neon:['BULA','KAVA','ROTI','OPEN','CURRY','VINAKA'],
     shops:{names:['ROTI HOUSE','KAVA BAR','BULA MART','SIGA STORE','CURRY SHOP','FRUIT & VEG','HARDWARE','PHARMACY','BAKERY','TAILOR','SULU FABRICS','MOBILE TOP-UP','FISH MARKET','BUS TICKETS','DUTY FREE','TEA SHOP']}},

@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#15151c;font-family:'Noto Sans CJK KR',sans-serif;color:#eee;width:390px}
+h1{font-size:17px;margin:12px 14px 4px}p.s{font-size:11px;color:#aab;margin:0 14px 8px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 10px 10px}
+.c{background:#22222c;border-radius:10px;overflow:hidden}.c b{display:block;font-size:13px;padding:6px 8px 0}.c i{display:block;font-style:normal;font-size:10.5px;color:#aab;padding:0 8px 7px;line-height:1.35}
+svg{display:block;width:100%;height:auto}
+.now{grid-column:1/3;width:50%;justify-self:center}
+</style></head><body>
+<h1>행인 모양 후보 (게임 블록 그림체 유지)</h1><p class="s">맨 위는 지금 모습. 모두 같은 색 옷 규칙, 휴대폰 부담은 A가 가장 적고 D가 가장 큼</p>
+<div class="g" id="g"></div>
+<script>
+const SK=['#f1c9a8','#d9a07a','#a8704a','#6a4430'],CL=['#b02a3a','#24418f','#1f6b4a','#d08a1f','#e85fb5','#d8d2c8','#2a2a32'],PA=['#23283a','#2c3a5a','#5a4a3a','#1a1a20'],HR=['#1c1410','#5a3a22','#c9a066','#2a2a2a','#8a4a2a'];
+function bg(){return `<rect width="180" height="200" fill="#8fb4dc"/><rect y="120" width="180" height="80" fill="#8a84a0"/><rect y="150" width="180" height="50" fill="#6e6880"/><rect x="0" y="40" width="40" height="80" fill="#a07868"/><rect x="140" y="20" width="40" height="100" fill="#7a7290"/>`}
+function ped(x,lv,k,o={}){const s=o.s||1,y=170,sk=SK[k%4],cl=CL[k%7],pa=PA[k%4],hr=HR[k%5];let g=`<g transform="translate(${x},${y}) scale(${s})">`;
+ const leg=o.coat?22:26,tw=o.w||16;
+ // 다리
+ g+=`<rect x="-6" y="${-leg}" width="5" height="${leg}" fill="${pa}"/><rect x="1" y="${-leg}" width="5" height="${leg}" fill="${pa}"/>`;
+ if(lv>=1)g+=`<rect x="-7" y="-3" width="7" height="3" fill="#222"/><rect x="0" y="-3" width="7" height="3" fill="#222"/>`;
+ // 몸통
+ const th=o.coat?30:22,ty=-leg-th+(o.coat?8:0);
+ if(lv>=3)g+=`<rect x="${-tw/2}" y="${ty}" width="${tw}" height="${th}" rx="4" fill="${cl}"/>`;else g+=`<rect x="${-tw/2}" y="${ty}" width="${tw}" height="${th}" fill="${cl}"/>`;
+ // 팔
+ const ar=lv>=3?2.2:0;g+=`<rect x="${-tw/2-4}" y="${ty+1}" width="4" height="20" rx="${ar}" fill="${o.coat?cl:sk}"/><rect x="${tw/2}" y="${ty+1}" width="4" height="20" rx="${ar}" fill="${o.coat?cl:sk}"/>`;
+ if(lv>=1&&!o.coat)g+=`<rect x="${-tw/2-4}" y="${ty+1}" width="4" height="8" fill="${cl}"/><rect x="${tw/2}" y="${ty+1}" width="4" height="8" fill="${cl}"/>`;
+ // 머리
+ const hy=ty-7;g+=`<circle cx="0" cy="${hy}" r="6" fill="${sk}"/>`;
+ if(lv>=1){if(o.long)g+=`<path d="M-6.5 ${hy} a6.5 6.5 0 0 1 13 0 v9 h-3 v-6 h-7 v6 h-3z" fill="${hr}"/>`;else g+=`<path d="M-6.3 ${hy-0.5} a6.3 6.3 0 0 1 12.6 0 h-12.6z" fill="${hr}"/>`}
+ if(lv>=2&&o.cap)g+=`<rect x="-7" y="${hy-6}" width="14" height="4" fill="${o.cap}"/><rect x="2" y="${hy-3}" width="8" height="2" fill="${o.cap}"/>`;
+ if(lv>=2&&o.bag)g+=`<line x1="${-tw/2+2}" y1="${ty}" x2="${tw/2}" y2="${ty+14}" stroke="#3a2a1a" stroke-width="1.5"/><rect x="${tw/2-2}" y="${ty+12}" width="8" height="9" fill="${o.bag}"/>`;
+ if(lv>=2&&o.pack)g+=`<rect x="${-tw/2-2}" y="${ty+2}" width="4" height="14" fill="${o.pack}"/>`;
+ if(lv>=4&&o.phone)g+=`<rect x="${tw/2-1}" y="${ty+6}" width="4" height="6" fill="#111"/>`;
+ if(lv>=4&&o.cup)g+=`<rect x="${-tw/2-6}" y="${ty+15}" width="5" height="7" fill="#f4f1ea"/><rect x="${-tw/2-6}" y="${ty+15}" width="5" height="2" fill="#6a4a2a"/>`;
+ return g+'</g>'}
+function scene(lv){let s=`<svg viewBox="0 0 180 200">${bg()}`;
+ const P=[[24,0,{}],[52,1,{long:1,bag:'#c0392b',s:.93,w:14}],[82,2,{cap:'#24418f',pack:'#1f2a44',s:1.05}],[110,3,{long:1,coat:lv>=3,s:.97,w:15,phone:1}],[140,4,{s:1.08,w:18,cup:1,bag:lv>=2?'#2a2a2a':0}],[162,5,{s:.9,cap:'#b02a3a',w:14}]];
+ for(const [x,k,o] of P)s+=ped(x,lv,k,o);return s+'</svg>'}
+const C=[['지금','상자 몸통·공 머리·막대 팔다리. 머리카락·신발 없음',0,'now'],
+['A 머리카락+신발+반팔','짧은·긴 머리(5색), 검은 신발, 소매만 옷색. 블록 6개 추가 정도',1],
+['B A + 키·체형·가방·모자','키 0.9~1.1배, 몸통 폭 차이, 숄더백·백팩·모자 일부',2],
+['C B + 둥근 모서리·코트','팔다리·몸통 모서리 둥글게, 일부 긴 코트(뉴욕 겨울 느낌)',3],
+['D C + 손에 든 물건','휴대폰 보는 사람, 커피컵. 가장 생생하지만 가장 무거움',4]];
+document.getElementById('g').innerHTML=C.map(([t,d,lv,c])=>`<div class="c ${c||''}">${scene(lv)}<b>${t}</b><i>${d}</i></div>`).join('');
+</script></body></html>
