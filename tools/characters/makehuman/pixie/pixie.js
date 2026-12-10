@@ -1,4 +1,4 @@
-window.addPixie=function(){const S=__S,T=S.T;if(window.__px){__px.forEach(o=>o.parent.remove(o))}window.__px=[];
+window.addPixie=function(opt){const S=__S,T=S.T;if(window.__px){__px.forEach(o=>o.parent.remove(o))}window.__px=[];
 S.g2.updateWorldMatrix(true,true);const ws=S.g2.getWorldScale(new T.Vector3()).y;const box=new T.Box3().setFromObject(S.g2);const u=(box.max.y-box.min.y)/ws/17;
 const L=b=>S.g2.worldToLocal(S.BB[b].getWorldPosition(new T.Vector3()));
 // 날개 4장 (투명, 무지개빛 가장자리)
@@ -21,4 +21,11 @@ for(let r=0;r<2;r++)for(let i=0;i<10;i++){const a=(i+(r?.5:0))/10*Math.PI*2;cons
 // 반짝이 가루
 const sp=new T.Group();const sm=new T.MeshBasicMaterial({color:0xfff2a8});let s=7;const rnd=()=>(s=(s*9301+49297)%233280)/233280;
 for(let i=0;i<70;i++){const t=rnd();const m=new T.Mesh(new T.SphereGeometry((.03+rnd()*.05)*u,6,4),sm);m.position.set((Math.sin(t*9)*3+(rnd()-.5)*2)*u,(1+t*14)*u,(-1.5+rnd()*2)*u);sp.add(m)}
-for(const o of[wg,hg,pg,sp]){S.g2.add(o);__px.push(o)}};
+// 꽃잎 신 (선택): 발등과 발꿈치를 꽃잎 5장이 감싸고 발끝은 뾰족하게 말려 올라감
+const fs=new T.Group();if(opt&&opt.shoes){const fm=new T.MeshStandardMaterial({color:0xe0604c,side:T.DoubleSide,roughness:.5});const fm2=new T.MeshStandardMaterial({color:0xffd0c4,side:T.DoubleSide,roughness:.5});
+ for(const sd of['l','r']){const a=L('foot_'+sd),b=L('ball_'+sd);const f=new T.Group();const dir=b.clone().sub(a);const len=dir.length();dir.y=0;f.position.set((a.x+b.x)/2,b.y-.12*u,(a.z+b.z)/2);f.rotation.y=Math.atan2(dir.x,dir.z);
+  const sl=new T.Mesh(new T.SphereGeometry(1,24,12,0,Math.PI*2,0,Math.PI/2),fm);sl.scale.set(.47*u,.5*u,len*1.05);sl.position.z=.22*u;f.add(sl);
+  for(let i=0;i<7;i++){const sh=new T.Shape();sh.moveTo(0,0);sh.bezierCurveTo(.4,.3,.3,.9,0,1.1);sh.bezierCurveTo(-.3,.9,-.4,.3,0,0);
+   const m=new T.Mesh(new T.ShapeGeometry(sh,10),i%2?fm2:fm);m.scale.setScalar(.55*u);const o=new T.Group();o.rotation.y=i/7*Math.PI*2;m.position.set(0,.25*u,.32*u);m.rotation.x=.35;o.add(m);o.position.z=-len*.45;f.add(o)}
+  const tip=new T.Mesh(new T.ConeGeometry(.16*u,.6*u,10),fm2);tip.position.set(0,.14*u,len*1.0+.28*u);tip.rotation.x=1.25;f.add(tip);fs.add(f)}}
+for(const o of[wg,hg,pg,sp,fs]){S.g2.add(o);__px.push(o)}};

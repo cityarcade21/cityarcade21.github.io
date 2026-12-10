@@ -12,6 +12,12 @@
 3. `cd ..; python3 -I build.py <R>/mpfb/mpfb/data <R>/sys <O> pixie/cfg_pix.json; python3 -I rig.py <R>/mpfb/mpfb/data <O> <O>/model.json <O>/r.json; python3 -I expr.py <R>/mpfb/mpfb/data <O> <O>/model.json <O>/r.json <O>/m.json`
 4. 찍기: `cd gallery; MHDIR=<O> MODEL=m.json EXTRA=$PWD/../pixie/pixie.js python3 run.py ../pixie/s_pix.json <출력접두어>` (_0001부터 정면·뒤·얼굴)
 
+## v2 시안 (docs/mockups/pixie3d_v2.png, 사용자 선택 대기)
+- 옷: `dress.py`가 몸통을 감싸는 꽃잎 원피스를 직접 만든다(윗단·아랫단 꽃잎 모양, 텍스처 `dresstex.py`). 기본 옷·신발은 뺌(`cfg_pix2.json`)
+- 머리 후보: 1 short02, 2 short04, 3 short01, 4 bob02 (모두 hairtint 200,95,60)
+- 신: A 꽃잎 신(`addPixie({shoes:1})`), B 맨발(`addPixie()`)
+- 다시 만들기: 2번의 옷·신발 색칠 대신 `python3 -I dresstex.py <O>/dress.jpg`, 3번 build 뒤에 `python3 -I pixie/dress.py <mpfb/data> <O> <O>/model.json <O>/model2.json` 하고 rig·expr에는 model2.json을 넣는다. cfg의 hair `dir`만 바꿔 후보를 만든다
+
 ## 남은 일 (사용자에게 번호로 물을 것)
 - 앞머리가 한쪽 눈을 가림 → 눈 보이는 짧은 머리
 - 윗옷을 꽃잎 원피스로, 신발을 맨발·꽃잎 신으로
