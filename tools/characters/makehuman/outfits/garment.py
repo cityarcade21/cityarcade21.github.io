@@ -175,9 +175,14 @@ def torso_tube(B, ytop_of_phi, HEM, OFF, FLARE=0.08, C=60, R=50, top=5.95, sec=N
     ys = np.arange(HEM - 0.2, top + 0.15, 0.1)
     th = np.pi + 2 * np.pi * np.arange(C) / C
     phi = np.abs((th - np.pi) % (2 * np.pi) - np.pi)
-    cz = np.array([np.median(B.section(y)[:, 1]) for y in ys])
+    cz = np.array([np.median(B.section(y)[:, 1]) if len(B.section(y)) else np.nan for y in ys])
+    for i in range(len(cz) - 2, -1, -1):
+        if np.isnan(cz[i]): cz[i] = cz[i + 1]
     cz = np.convolve(np.pad(cz, 3, mode='edge'), np.ones(7) / 7, 'valid')
-    RAW = np.array([hull_radius(sec(y), np.array([0, z]), th) for y, z in zip(ys, cz)])
+    RAW = [None] * len(ys)
+    for i in range(len(ys) - 1, -1, -1):   # 발목 아래처럼 단면 점이 모자라면 바로 위 줄을 씀(2026-12-10 잭 도포 발목 길이)
+        q = sec(ys[i]); RAW[i] = hull_radius(q, np.array([0, cz[i]]), th) if len(q) >= 8 else RAW[i + 1]
+    RAW = np.array(RAW)
     RR = np.maximum(smooth_rows(RAW.copy(), 3), RAW)
     for _ in range(10):
         S = RR.copy(); S[1:-1] = 0.5 * RR[1:-1] + 0.25 * (RR[2:] + RR[:-2]); RR = np.maximum(S, RAW)

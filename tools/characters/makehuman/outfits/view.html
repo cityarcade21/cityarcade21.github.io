@@ -22,6 +22,7 @@ const W=+Q.get('w')||390,H=+Q.get('h')||744;
  // 옷마다 몸 모양 바꾸기(morph: [점 번호, dx,dy,dz, nx,ny,nz]×n, 2026-12-05 니트 가슴 모으기)
  if(O&&O.morph){const b=M.meshes.find(m=>m.name=='body');for(let k=0;k<O.morph.length;k+=7){const i=O.morph[k],p=b.pos[i];p[0]+=O.morph[k+1];p[1]+=O.morph[k+2];p[2]+=O.morph[k+3];if(b.n){b.n[3*i]=O.morph[k+4];b.n[3*i+1]=O.morph[k+5];b.n[3*i+2]=O.morph[k+6]}}}
  if(O&&O.noBase)M.meshes=M.meshes.filter(m=>!O.noBase.includes(m.name));   // 옷이 빼라는 기본 몸 조각(수건 옷: 슬리퍼 → 맨발)
+ if(Q.get('btex')){const bt=Object.fromEntries(Q.get('btex').split(',').map(x=>x.split(':')));for(const m of M.meshes)if(bt[m.name])m.tex=bt[m.name]}   // btex: 몸 쪽 메시 그림 바꾸기(신발, 2026-12-10 잭의상3)
  const list=M.meshes.map(m=>[m,dir]);if(O)for(const m of O.meshes){if(Q.get('tex')&&!m.skin&&m.name!='bra')m.tex=Q.get('tex');if(Q.get('texmap')){const tm=Object.fromEntries(Q.get('texmap').split(',').map(x=>x.split(':')));if(tm[m.name])m.tex=tm[m.name]}list.push([m,odir])}
  const g2=new T.Group();g2.scale.setScalar(0.1);g2.position.x=0.55;{let mn=1e9;for(const m of M.meshes)for(const p of m.pos)mn=Math.min(mn,p[1]);g2.position.y=-mn*0.1+0.01+(+Q.get('lift')||0)}sc.add(g2);
  const bones=[],BB={};for(const bd of M.bones){const bn=new T.Bone();bn.name=bd.name;const ph=bd.parent?M.bones.find(x=>x.name===bd.parent).head:[0,0,0];
@@ -62,7 +63,7 @@ const W=+Q.get('w')||390,H=+Q.get('h')||744;
   const hd=P.head||[0,0,0];BB.neck_01.quaternion.copy(qa(Y,hd[1]*0.4)).multiply(qa(Z,hd[2]*0.4)).multiply(qa(X,hd[0]*0.4));BB.head.quaternion.copy(qa(Y,hd[1]*0.6)).multiply(qa(Z,hd[2]*0.6)).multiply(qa(X,hd[0]*0.6));
   for(const s of ['l','r']){const a=(P.arms||{})[s]||{};const sg=s=='l'?1:-1;
    BB['upperarm_'+s].quaternion.copy(qa(Y,-sg*(a.fwd||0))).multiply(qa(Z,sg*(a.raise||0))).multiply(qa(U[s],sg*(a.twist||0)));
-   BB['lowerarm_'+s].quaternion.copy(qa(ELB[s],(a.elbow||39)-39)).multiply(qa(FA[s],sg*(a.fore||0)));BB['hand_'+s].quaternion.copy(qa(Z,sg*(a.wrist||0)))}
+   BB['lowerarm_'+s].quaternion.copy(qa(Z,sg*(a.fz||0))).multiply(qa(ELB[s],(a.elbow||39)-39)).multiply(qa(FA[s],sg*(a.fore||0)));if(P.cl!==undefined)BB['clavicle_'+s].quaternion.copy(qa(Z,sg*P.cl));BB['hand_'+s].quaternion.copy(qa(Z,sg*(a.wrist||0)))}
   const RX=P.open?{f:[2,3,4,5],t:50}:{f:[4,10,18,28],t:50};hand('l',P.gripL?{f:P.gripL,t:P.gripT||30}:RX);hand('r',RX)};   // gripL: 왼손 손가락 굽힘(수건 쥐기 시험, 2026-12-06)
  window.__probe=(P,names)=>{setPose(P);g2.updateWorldMatrix(true,true);return names.map(n=>{const v=BB[n].getWorldPosition(new T.Vector3());g2.worldToLocal(v);return [v.x,v.y,v.z]})};   // 자세 맞추기용: 뼈 위치(모델 좌표)
  const camv=Q.get('cam')||'room';

@@ -771,6 +771,20 @@
 - 2026-12-09 잠실: 스피어 건너편 식당 위층 간판 빼고 베이지 벽(시안에 가깝게), 러버덕을 서호에서 동호로 옮김(사용자 지적)
 - 2026-12-10 잠실: 호텔 레이크를 실제 사진처럼 바꿈(시안 jamsil_hotel_lake.html 2안): 흰 타일 벽+파란 창(KM.hotel), 아래 7.5m 베이지 아치 회랑, 맨 위 유리 식당층, 옥상 크림색 가로 간판, 입구 위 금색 글자. 옥상 유리 돔·파란 간판 없앰
 - (0.334) 2026-12-10 배포: 잠실9 호텔 레이크 실제 모습(흰 타일 벽·아치 회랑·유리 식당층·HOTEL LAKE 간판) 합침, extras.js v=87 캐시 올림
+- 잭 의상: 기본 몸+옷 파일 방식 시작(chars/jack/outfits, 흰 셔츠 suit_01·하늘색 버튼다운+베이지 면바지 suit_02, 게임 미연결)
+- 2026-12-10 어려운 일 13: 잭 옷 파일(chars/jack/outfits/suit.json) 어깨 계단 고침 — 소매 묶음값을 어깨에서 위팔로 서서히 넘기고 몸판은 팔 뼈를 안 따르게(suit.py). 확인 `docs/mockups/jack_shoulder_fix2.jpg`. 게임 연결은 아직
+- 잭 달리기 팔: 달릴 때만 팔 붙임·팔꿈치 더 굽힘·쇄골 케이처럼·흔들기 1.25배(KA.jack.run·clr·swr, 사용자 선택 4번, 결과 docs/mockups/jack_run_arm_fix.png). 서 있기·걷기·케이는 그대로
+- (0.335) 2026-12-10 배포: 잭 달릴 때 팔 자연스럽게(window.__KA.jack run·clr·swr, 사용자 선택 4번) 합침
+- 2026-12-10 잭의상2: 달릴 때 등·어깨 셔츠 부풂 고침(suit.py GA0 0·GA1 0.12, 전후 docs/mockups/jack_run_bulge_fix.jpg). 검은 셔츠 그림(tex_suit.py 03, shirt_03.jpg)·웃통 벗은 모양(NOSHIRT=1 → bare.json) 시안 docs/mockups/jack_black_bare.jpg, 게임 목록(list.json)엔 아직 안 넣음
+- 2026-12-10 잭의상2: 상체 근육 후보 4개 시안 docs/mockups/jack_muscle.jpg(값 jack/muscle_cands.json, make_jack_base.sh가 CFG= 받게 함)
+- 2026-12-10 잭의상2: 상체 근육 보통 적용, 옷 네 벌(검은 셔츠·웃통 벗음 추가) 게임 목록에 넣음, 시험 사진 docs/mockups/jack_outfits_game.jpg
+- 2026-12-10 잭의상3: 잠옷(04)·정원사(05) 그림 다듬음(줄무늬 진하게, 체크를 타탄으로, 가슴 주머니 뺌), 시안 docs/mockups/jack_pajama_gardener.jpg. 승인 전이라 list.json에는 안 넣음
+- 2026-12-10 잭의상3: 잠옷·정원사 취소(사용자). suit.py에 반팔(SL1)·반바지(SHORTS, PFLARE)·양말(SOCK)·깃 없음(NOCOL), tex_sport.py 06 축구·07 테니스, 시안 docs/mockups/jack_soccer_tennis.jpg. 승인 전이라 list.json에는 안 넣음
+- 2026-12-10 잭의상3: 축구 취소, 테니스 승인(상의 남색 줄 뺌, 단추 여밈 목 쪽으로 고침) → chars/jack/outfits/tennis.json·*_07.jpg, list.json tennis_01(다섯 벌). 게임 시험 docs/mockups/jack_tennis_game.jpg 오류 없음. 배포 안 함
+- 2026-12-10 잭의상3: 옷마다 신발 그림 바꾸기(list.json "base":{"shoes":…}, index.html kayModel). 테니스는 흰 운동화+흰 양말(shoes_07.jpg, 구두 그림 오른쪽 위 띠가 양말). 모양은 구두 그대로. 시험 docs/mockups/jack_tennis_shoes.jpg
+- 2026-12-10 잭의상3: 선비·로마 병사·기사 모양(suit.py LONG·CAPE·HAT 등)과 그림(tex_hist.py), 시안 docs/mockups/jack_seonbi_roman_knight.jpg
+- 2026-12-10 잭의상3: 선비 다듬음(미색 도포, 발목 길이 LONG -6.3, 깃·동정, 세조대 매듭 끈, 검은 태사혜+흰 버선, 갓 대우 낮춤 GATH·GATT, garment.py 발목 아래 단면 빈 곳 처리), 시안 docs/mockups/jack_seonbi2.jpg(위 확인 화면, 아래 게임 서기·걷기·달리기, 오류 없음). 승인 전, list.json에 안 넣음
+- 2026-12-10 잭의상3: 선비 승인 → chars/jack/outfits/seonbi.json·*_08.jpg, list.json seonbi_01(여섯 벌). 배포 안 함
 - 2026-12-10 잠실: 사진 도구 tools/tests/insta_shot.js(1080×1350, 사진 찍을 때만 안개 걷기 fog:[250,1400]). 게임 안개는 그대로
 - 2026-12-10 잠실: BBQ치킨 석촌점(석촌호수로18길 11, bld1223) 넣음, 시안 jamsil_bbq.html 2번(흰 타일 벽·1층 회색 간판띠·모서리 차양·옥상 bb·q 간판), extras.js lm10
 - 잭 달리기 팔: 달릴 때만 팔 붙임·팔꿈치 더 굽힘·쇄골 케이처럼·흔들기 1.25배(KA.jack.run·clr·swr, 사용자 선택 4번, 결과 docs/mockups/jack_run_arm_fix.png). 서 있기·걷기·케이는 그대로
