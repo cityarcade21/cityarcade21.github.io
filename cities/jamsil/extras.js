@@ -1089,7 +1089,8 @@ let LAKEX=null;window.__jsh=()=>({S:SHORE,X:LAKEX});   // 시험용(계단 자�
 const LBENCH=[],LP={tried:0,ms:null,list:[]};
 const lakePeopleInit=()=>{const X=LAKEX,S=SHORE;if(!X||!S||!X.PED||!X.PED.torso)return false;const THREE=X.THREE,PED=X.PED,PARTS=['torso','head','legL','legR','armL','armR'];
   const LOWN=180,UPN=110,SITN=Math.min(30,Math.ceil(LBENCH.length*.45)),STN=S.stairs.length*3+S.stairs.filter(t=>t.plaza).length*40,N=LOWN+UPN+SITN+STN;let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647,pk=a=>a[Math.floor(rnd()*a.length)];
-  const ms={};for(const k of PARTS){const m=new THREE.InstancedMesh(PED[k].geometry,PED[k].material,N);m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.frustumCulled=false;X.scene.add(m);ms[k]=m}
+  const CR=X.pedCrowd?X.pedCrowd(N):null,ms=CR?CR.M:{};   // 엔진 길 행인과 같은 생김새(머리 모양·의상·가방, 2026-12-10). 조각·색 정보는 이 묶음 것을 따로 쓴다
+  if(!CR)for(const k of PARTS){const m=new THREE.InstancedMesh(PED[k].geometry,PED[k].material,N);m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.frustumCulled=false;X.scene.add(m);ms[k]=m}
   const CL=[0xe8e4dc,0x2b3a55,0xc8443a,0x4c7a45,0xf2c14e,0x6a4c93,0x1f1f24,0xf4b6c8,0x7fb3d5,0xd98c5f],PA=[0x23262c,0x2b3a55,0x5a5048,0xc9c2b2,0x3d4f6b],SKN=[0xf1d3b5,0xe0b896,0xc89a74,0xf6dcc4];
   // 길: 점마다 가로 범위(lo~hi, 물가 또는 옹벽에서 바깥으로 m). 범위가 없으면 그 점에서 돌아선다
   const paths=[];
@@ -1097,7 +1098,7 @@ const lakePeopleInit=()=>{const X=LAKEX,S=SHORE;if(!X||!S||!X.PED||!X.PED.torso)
     paths.push({y:-DROP,p:r.pts.map((q,i)=>{const w=q.w;let lo=w>=3.5?2.3:1,hi=Math.min(3.4,w-1.2);if(w>=5)hi=Math.min(hi,Math.min(w-1.5,4.2)-.6);if(hi<lo&&w>=1.5){lo=hi=Math.max(.9,w*.5)}if(w<1.5)hi=-1;return {x:q.x,z:q.z,nx:q.nx,nz:q.nz,lo,hi}})});
     for(const L of r.loops){paths.push({y:0,up:1,p:L.map(e=>{const q=e[4]?{nx:e[4][0],nz:e[4][1]}:r.pts[e[2]];let hi=-1;for(let d=1;d<=4.5;d+=.5){const x=e[0]+q.nx*d,z=e[1]+q.nz*d;if(X.inBuilding(x,z,.4)||X.roadD(x,z)>-.8||S.inDeck(x,z,1))break;hi=d-.5}return {x:e[0],z:e[1],nx:q.nx,nz:q.nz,lo:.9,hi}})})}}
   const ok=(P,i)=>{const q=P.p[(i+P.p.length)%P.p.length];return q.hi>=q.lo};
-  const add=(o)=>{const i=LP.list.length;const sh=pk(CL),pa=pk(PA);ms.torso.setColorAt(i,new THREE.Color(sh));ms.armL.setColorAt(i,new THREE.Color(sh));ms.armR.setColorAt(i,new THREE.Color(sh));ms.legL.setColorAt(i,new THREE.Color(pa));ms.legR.setColorAt(i,new THREE.Color(pa));ms.head.setColorAt(i,new THREE.Color(pk(SKN)));o.i=i;o.ph=rnd()*6;LP.list.push(o)};
+  const add=(o)=>{const i=LP.list.length;if(CR){CR.look(i,rnd);o.i=i;o.ph=rnd()*6;LP.list.push(o);return}const sh=pk(CL),pa=pk(PA);ms.torso.setColorAt(i,new THREE.Color(sh));ms.armL.setColorAt(i,new THREE.Color(sh));ms.armR.setColorAt(i,new THREE.Color(sh));ms.legL.setColorAt(i,new THREE.Color(pa));ms.legR.setColorAt(i,new THREE.Color(pa));ms.head.setColorAt(i,new THREE.Color(pk(SKN)));o.i=i;o.ph=rnd()*6;LP.list.push(o)};
   const lowP=paths.filter(P=>!P.up),upP=paths.filter(P=>P.up&&P.p.length>8),place=(arr,n)=>{let g=0;for(let k=0;k<n&&g<n*20;g++){const P=pk(arr),i=Math.floor(rnd()*P.p.length);if(!ok(P,i)||!ok(P,i+1))continue;const jog=rnd()<.15;add({P,s:i+rnd(),dir:rnd()<.5?1:-1,sp:jog?rf2(2.4,3,rnd):rf2(.9,1.4,rnd),jog,f:rnd()});k++}};
   place(lowP,LOWN);if(upP.length)place(upP,UPN);
   for(let k=0;k<SITN;k++){const b=LBENCH[Math.floor(k/SITN*LBENCH.length)];if(!b)break;const ox=(rnd()-.5)*.8;add({sit:1,x:b[0]+Math.cos(b[2])*ox,z:b[1]-Math.sin(b[2])*ox,h:b[2],y:-DROP})}
@@ -1108,7 +1109,7 @@ const lakePeopleInit=()=>{const X=LAKEX,S=SHORE;if(!X||!S||!X.PED||!X.PED.torso)
     for(let m=0;m<6;m++){const q=Sg[1+Math.floor(rnd()*(Sg.length-2))],d=PD+1+rnd()*(PU-2);add({stand:1,x:q.x+q.nx*d,z:q.z+q.nz*d,h:rnd()*6.28,y:0})}}
   for(const t of S.stairs.filter(t=>!t.plaza)){const n=1+Math.floor(rnd()*3),RB=SD/SK,sw=(t.a1-t.a0-SCW)/2;for(let m=0;m<n;m++){const k=1+Math.floor(rnd()*SK),side=rnd()<.5?-1:1,a=side<0?t.a0+.4+rnd()*(sw-.8):t.a1-.4-rnd()*(sw-.8),d=(k-1)*RB+.3;
     add({sit:1,x:t.x+t.tx*a+t.nx*d,z:t.z+t.tz*a+t.nz*d,h:Math.atan2(-t.nx,-t.nz),y:-DROP+DROP/SK*k})}}
-  for(const k of PARTS){ms[k].count=LP.list.length;if(ms[k].instanceColor)ms[k].instanceColor.needsUpdate=true}
+  if(CR)CR.done();for(const k of PARTS){ms[k].count=LP.list.length;if(ms[k].instanceColor)ms[k].instanceColor.needsUpdate=true}
   LP.ms=ms;window.__lakePeople={walk:LP.list.filter(o=>!o.sit).length,low:LP.list.filter(o=>o.P&&!o.P.up).length,up:LP.list.filter(o=>o.P&&o.P.up).length,sit:LP.list.filter(o=>o.sit).length,stands:S.stairs.filter(t=>!t.plaza).length,plazaPeople:LP.list.filter(o=>o.stand).length,sitAt:LP.list.filter(o=>o.sit).slice(-2).map(o=>[o.x,o.z,o.y]),paths:paths.length};return true};
 const rf2=(a,b,r)=>a+(b-a)*r();
 const _lo=[],_lm=[];

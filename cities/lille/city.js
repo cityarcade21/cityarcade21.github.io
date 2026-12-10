@@ -17,7 +17,7 @@ window.CITY={
   billboards:['CAMPUS','LIBRARY','CAFE','KEBAB','FRITES','BOULANGERIE','METRO','EXAMS'],
   places:['Pont de Bois campus','Cité Scientifique','the Triolo flats','the town hall','the student halls','the metro station','the shopping mall','the stadium'],
   // 모습(2026-12-09 승인 시안 docs/mockups/lille_look.html ③ 섞기): 벽은 extras.js wallMat. 뉴욕 물탱크·지하철 입구 끔, 프랑스 대학가 가게 이름
-  style:{
+  style:{pedPal:[1.4,1.3,1.1,.6],
     tanks:false,subway:false,skyline:false,neonCount:25,
     neon:['CAFÉ','KEBAB','FRITES','TABAC','BAR','PIZZA','OUVERT','PMU'],
     shops:{
