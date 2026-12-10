@@ -30,3 +30,4 @@
 - `docs/mockups/blackred_card.jpg`: 실제 고르기 화면에 BLACKRED 카드를 임시로 끼워 찍음(평소·목 풀기·허리 돌리기). 도구 `tools/tests/blackred_card_shot.js`(서버 8802)
 - 연결할 때 바꿀 것: index.html CHARS에 `{id:'blackred',name:'BLACKRED',tag:...}`, idle.js WHO에 blackred(잭 값 복사, file blackred_game.json), idle.js K.top 계산에서 swords 빼기(칼 손잡이가 머리보다 높아 틀이 커짐), 카드 폭 같게 `#chList button{flex:1 1 0;min-width:0}`(BLACKRED 이름이 길어 카드가 넓어짐), 긴 이름 글자 15px, 대체 사진 img/chars/blackred.webp 만들기
 - 소개 문구 "Talks too much"는 임시(대사는 데드풀대사1 세션)
+- 게임 연결은 PO8 세션(session_01CejgdELsV6an8Wx1KL81dc)에 요청함(2026-12-10, 커밋 f720ea4). 이 폴더 세션은 index.html·idle.js를 건드리지 않음. 결과는 git fetch로 확인
