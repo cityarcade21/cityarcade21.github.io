@@ -823,3 +823,4 @@
 - 2026-12-10 브라 정장 가랑이 어두운 자국 고침(사용자 2번): 슬랙스 가랑이 천을 y<-0.9만 지움(pants_slim.py YC -0.9, 예전 0.3이라 앉으면 위쪽 틈으로 안이 보였음). Room1009·게임 brasuit.json 다시 만듦(tools/.../brasuit_rebuild.sh 바지.json: Room1009 바지 바꿈 → game_outfit INS 0.04 → 그림 합침 → 펌프스 → lap_crease Y0 2.1 Y1 -1.0 XS 0.6). 전후 docs/mockups/kay_game_brasuit_crotch_fix.jpg, 걷기·Room1009 앞모습 이상 없음
 - 2026-12-10 릴: Resto24 = 옛 학생식당 RU Pariselle(지금 (S)pace Pariselle 자리, 36m로 잘못 짐작된 건물을 8m 2층으로) — 옛 벽(1층 흰 벽·분홍 기둥, 위 갈색 벽돌·띠창·분홍 테), 지붕 R-U 상자·이름판·환기구, 모퉁이 Presto24·세로 RESTAURANT·PAST'RIA 간판(사용자 사진), 앞 주차장 차 16대·말뚝·배전함(시안 lille_resto24_old2 2번), extras.js 캐시 v=93
 - (0.339) 2026-12-10 배포: K 새 옷 2가지(brasuit_01~03·bikiniwide_01, Room1009·운전게임·카지노)·잭 의상 여섯 벌·릴4 Resto24 합침, extras.js v=93
+- 2026-12-10 새 캐릭터 블랙레드(가면 용병) 3D 모델 확정: tools/characters/makehuman/blackred, docs/mockups/blackred_final.jpg (게임 미연결, 대사는 데드풀대사1 세션)
