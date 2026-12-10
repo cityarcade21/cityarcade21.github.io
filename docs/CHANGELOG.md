@@ -830,3 +830,4 @@
 - 2026-12-10 서울: 깐부치킨 서초삼성타운점(강남대로53길 11, 시안 seoul_kkanbu 1번) — 53길 쪽 1층 검은 띠 KKANBU+빨간 세모, 주황 실내 유리, 엔진 기본 상점 뺌(noShop) (extras.js kbSign)
 - 2026-12-10 서울: 서초파라곤(갈색 벽돌·유리 경사 지붕)·한화오벨리스크(회색 돌 띠·1층 CU·bread&co·고리 조형물) (시안 seoul_paragon A1·B1, extras.js pgBuild·obBuild)
 - 2026-12-10 서울: 오벨리스크 CU를 왼편(북쪽) 가게 자리까지 넓힘(간판 17m·진열대 16.4m, 사용자 요청)
+- 2026-12-10 릴5: Resto24 2안(위층 2m 내밀기, 분홍 기둥 4.5m, 분홍 띠 1m, Presto24 간판 사진 색·조명). 시안 docs/mockups/lille_resto24_pillars.png, 적용 화면 lille_resto24_pillars_applied.jpg. extras.js v=94
