@@ -55,13 +55,19 @@
 - 피부 순서: `skinwhite.py <원본> skin.jpg 0.4` → build → `LID=0.12 makeup.py ... skin_mk.jpg 0.9` → (뒤 단계) → scalp. 하얗게 한 뒤에 화장을 올려야 입술 색이 남는다
 - 표정: 시안은 `{'mouth-corner-puller':0.4,'mouth-elevation':0.1}`(기본 smile은 한쪽으로 비웃는 듯 보였음), `addPixie({glow:0.1})`
 
-## 다음 할 일 (사용자 답 대기: 얼굴 후보 v8)
-- 얼굴이 남자 같음 → 귀여운 여자 얼굴로 (cfg targets 조정: 큰 눈, 작은 코·턱, 둥근 볼, 어린 얼굴 등)
-- 원피스를 연한 블루로 (dresstex.py 색, 치마 꽃잎 pixie.js pm·pm2 색도 맞추기)
-- 눈썹 아주 얇게 (brow 텍스처 가늘게, 또는 eyebrow 재료 바꾸기)
-- 피부 밝기 후보(v6) 중 사용자가 아직 고르지 않음 → 위 작업 뒤 다시 번호로 묻기
-- 늘린 머리 끝이 가늘게 갈라짐(남은 흠)
+## v8 확정 (2026-12-10 사용자 선택: 얼굴 1번 큰 눈 갸름형, 피부 2번)
+`<R>`=재료, `<O>`=출력, `<D>`=`<R>/mpfb/mpfb/data`, makehuman 폴더에서 실행. 지금 모습을 만드는 전체 순서:
+1. 재료 받기, `(cd pixie && python3 ../tex.py <R>/sys <O>)`, skin.jpg와 brow.png를 원본으로 따로 보관
+2. `python3 pixie/hairtint.py <R>/sys/hair/short02/short02_diffuse.png <O>/hair.png 190,245,215 1.4`
+3. `python3 -I pixie/dresstex.py <O>/dress.jpg 178,212,246`, `python3 -I pixie/browthin.py <brow 원본> <O>/brow.png 0.3`, `python3 -I pixie/skinwhite.py <skin 원본> <O>/skin.jpg 0.4`
+4. `python3 -I build.py <D> <R>/sys <O> pixie/cfg_face1.json`
+5. `LID=0.12 python3 -I makeup.py <D> <O> <O>/model.json skin_mk.jpg 0.9`
+6. `python3 -I pixie/hairlen.py <O>/model.json <O>/model.json 2.4` → `python3 -I pixie/dress.py <D> <O> <O>/model.json <O>/model2.json` → `rig.py`(model2.json → r.json) → `expr.py`(→ m.json)
+7. `CHEEK=0 S=0.4 python3 -I youth.py <O>/m.json <O>/m.json`
+8. skin_mk.jpg를 복사해 `python3 -I pixie/scalp.py <O>/model2.json <복사본> <O>/hair.png <O>/skin_mk.jpg`
+9. 찍기: s_pix.json의 post를 `addPixie({glow:0.1})`, face를 `{'mouth-corner-puller':0.4,'mouth-elevation':0.1}`로
+- 남은 흠: 어깨·가슴이 조명에 하얗게 날아감, 눈가 붉은 기, 늘린 머리 끝 갈라짐
 
-## 남은 일 (사용자에게 번호로 물을 것)
-- 늘린 머리 끝이 가늘게 갈라짐
+## 다음 할 일 (사용자에게 번호로 물을 것)
+- 위 남은 흠 고치기
 - 요정답게 작게 줄인 모습
