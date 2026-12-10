@@ -1,0 +1,30 @@
+<script src="node_modules/three/build/three.min.js"></script>
+<script src="node_modules/three/examples/js/libs/fflate.min.js"></script>
+<script src="node_modules/three/examples/js/curves/NURBSUtils.js"></script>
+<script src="node_modules/three/examples/js/curves/NURBSCurve.js"></script>
+<script src="node_modules/three/examples/js/loaders/FBXLoader.js"></script>
+<script src="node_modules/three/examples/js/exporters/GLTFExporter.js"></script>
+<script>
+async function conv(id){
+ const tl=new THREE.TextureLoader(),lt=u=>new Promise(r=>tl.load(u,t=>{t.flipY=true;r(t)}));
+ // block tga loads from the fbx
+ THREE.DefaultLoadingManager.setURLModifier(u=>/\.tga$/i.test(u)?'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==':u);
+ const o=await new Promise((r,j)=>new THREE.FBXLoader().load(id+'.fbx',r,undefined,j));
+ const tex={body:await lt(id+'_body.jpg'),head:await lt(id+'_head.jpg'),opacity:await lt(id+'_opacity.png')};tex.body.format=tex.head.format=THREE.RGBFormat;
+ o.animations=[];
+ o.traverse(n=>{if(n.isMesh){const g=n.geometry;g.deleteAttribute('color');['normal','uv'].forEach(()=>{});
+  for(const k of Object.keys(g.attributes))if(!['position','normal','uv','skinIndex','skinWeight'].includes(k))g.deleteAttribute(k);
+  { // one contiguous group per material (the exporter mixes up repeated groups)
+   const idx=g.index?Array.from(g.index.array):[...Array(g.attributes.position.count).keys()];
+   const by={};g.groups.forEach(q=>{(by[q.materialIndex]=by[q.materialIndex]||[]).push(...idx.slice(q.start,q.start+q.count))});
+   const ni=[];g.clearGroups();Object.keys(by).sort((x,y)=>x-y).forEach(k=>{g.addGroup(ni.length,by[k].length,+k);ni.push(...by[k])});
+   g.setIndex(ni)}
+  const ms=Array.isArray(n.material)?n.material:[n.material];
+  const nm=ms.map(m=>{const key=/opacity/i.test(m.name)?'opacity':/head/i.test(m.name)?'head':'body';
+   const s=new THREE.MeshStandardMaterial({name:id+'_'+key,map:tex[key],metalness:0,roughness:1});
+   if(key==='opacity'){s.alphaTest=.5;s.transparent=false;s.side=THREE.DoubleSide}return s});
+  n.material=Array.isArray(n.material)?nm:nm[0]}});
+ const out=await new Promise(r=>new THREE.GLTFExporter().parse(o,r,{binary:true,embedImages:true,onlyVisible:false}));
+ return btoa(new Uint8Array(out).reduce((s,b)=>s+String.fromCharCode(b),''));
+}
+</script>

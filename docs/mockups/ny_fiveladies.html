@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>FIVE LADIES 시안</title>
+<style>
+body{margin:0;background:#1b1d24;font-family:Arial,"Noto Sans KR",sans-serif;color:#eee}
+.wrap{display:flex;gap:22px;padding:22px;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:8px;align-items:center}
+.cap{font-size:17px;font-weight:700;width:390px}
+.cap small{display:block;font-weight:400;font-size:13px;color:#bbb;margin-top:3px;line-height:1.4;min-height:54px}
+.ph{width:390px;height:844px;border-radius:26px;overflow:hidden}
+.ref{width:330px;height:844px;display:flex;flex-direction:column;gap:6px}
+.ref div{flex:1;background:#000 center/cover;border-radius:12px}
+svg{display:block}
+</style></head><body>
+<div class="wrap">
+<div class="col"><div class="cap">실제 · 맨해튼 파이브가이즈<small>6번 애비뉴 1008번지(37~38번가) 매장 사진은 못 찾아 다른 맨해튼 매장 두 곳. 빨간 큰 글자 간판, 통유리, 안쪽 빨강·흰 체크무늬, OPEN 네온</small></div><div class="ref"><div style="background-image:url(ny_fiveladies_ref/r1.jpg)"></div><div style="background-image:url(ny_fiveladies_ref/r2.jpg)"></div></div></div>
+<div class="col"><div class="cap">1안 · 간판만<small>지도 건물(4층, 15m) 1층에 어두운 띠 + 빨간 글자 FIVE LADIES, 통유리 가게 앞</small></div><div class="ph" id="p1"></div></div>
+<div class="col"><div class="cap">2안 · 1안 + 가게 안<small>유리 안쪽 빨강·흰 체크무늬 벽과 계산대, 창에 OPEN 네온 2개, BEST BURGER 포스터</small></div><div class="ph" id="p2"></div></div>
+<div class="col"><div class="cap">3안 · 2안 + 밤<small>빨간 글자가 빛나고, 가게 안 불빛이 보도로 쏟아짐. 위층 창 불빛 무작위</small></div><div class="ph" id="p3"></div></div>
+<div class="col"><div class="cap">4안 · 3안 + 손님<small>가게 앞 줄 선 손님 3명(게임 행인 모양), 빨강·흰 종이봉투 든 사람 1명, 문 위 빨간 차양</small></div><div class="ph" id="p4"></div></div>
+</div>
+<script>
+const W=390,H=844;
+function rnd(s){return()=>(s=(s*16807)%2147483647)/2147483647}
+const R=(x,y,w,h,f,o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${o}/>`;
+const T=(x,y,sz,t,f,o='')=>`<text x="${x}" y="${y}" font-size="${sz}" fill="${f}" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" ${o}>${t}</text>`;
+function check(x,y,w,h,c){let s='';for(let i=0;i*c<w;i++)for(let j=0;j*c<h;j++)if((i+j)%2==0)s+=R(x+i*c,y+j*c,Math.min(c,w-i*c),Math.min(c,h-j*c),'#d42a2a');return R(x,y,w,h,'#f6f2ea')+s}
+function ped(x,y,top,pants,skin,bag){let s=`<ellipse cx="${x}" cy="${y-54}" rx="7" ry="8" fill="${skin}"/>`+R(x-7,y-63,14,5,'#2a2420','rx="2"')+R(x-9,y-46,18,24,top,'rx="3"')+R(x-8,y-22,7,22,pants)+R(x+1,y-22,7,22,pants);
+  if(bag)s+=check(x+10,y-34,12,14,3)+R(x+10,y-36,12,2,'#d42a2a');return s}
+function scene(id,mode){const nt=mode>=3,r=rnd(11);
+  let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>
+  <linearGradient id="sky${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${nt?'#0b1030':'#4d96e6'}"/><stop offset="1" stop-color="${nt?'#2a2c55':'#b0d6f5'}"/></linearGradient>
+  <radialGradient id="pool${id}" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#ffe2b0" stop-opacity=".55"/><stop offset="1" stop-color="#ffe2b0" stop-opacity="0"/></radialGradient>
+  <filter id="gl${id}"><feGaussianBlur stdDeviation="3"/></filter></defs>`+R(0,0,W,H,`url(#sky${id})`);
+  // 옆 건물(레지던스 인 쪽은 뒤, 오른쪽은 다른 낮은 건물)
+  s+=R(0,40,40,620,nt?'#1c2236':'#3f4a6c')+R(350,150,40,510,nt?'#2a2220':'#8a6c64');
+  // 가게 건물 4층(지도 15m)
+  const BX=40,BW=310,TOP=150,G=470;
+  s+=R(BX,TOP,BW,G-TOP,nt?'#3a2a26':'#a8746a');
+  for(let f=0;f<3;f++)for(let k=0;k<5;k++){const x=BX+18+k*60,y=TOP+22+f*102;s+=R(x,y,38,62,nt&&r()<.45?'#f3c56a':nt?'#1c1e2a':'#5d6a7c')+R(x-3,y+62,44,5,nt?'#4a3a34':'#cbb8a8')}
+  s+=R(BX,TOP-8,BW,10,nt?'#2c201e':'#7c5248');
+  // 1층 가게
+  const SY=G,SH=200;
+  s+=R(BX,SY,BW,48,'#1d1a1c'); // 간판 띠
+  if(nt)s+=`<g filter="url(#gl${id})">`+T(195,SY+37,34,'FIVE LADIES','#ff4030')+`</g>`;
+  s+=T(195,SY+37,34,'FIVE LADIES',nt?'#ffb0a0':'#d8261e');
+  const GY=SY+48,GH=SH-48;
+  s+=R(BX,GY,BW,GH,'#8d9298'); // 문틀
+  const inside=mode>=2;
+  for(const [x,w] of [[BX+8,118],[BX+132,46],[BX+184,118]]){
+    s+=R(x,GY+6,w,GH-12,nt?'#fff0d8':inside?'#f1ece4':'#9fb6c8');
+    if(inside){s+=check(x,GY+GH-58,w,52,7)+R(x,GY+6,w,16,nt?'#fff7e6':'#f8f5f0');s+=R(x+4,GY+30,w-8,4,'#c8c2b8')}
+    if(!nt)s+=`<polygon points="${x},${GY+6} ${x+w*.45},${GY+6} ${x},${GY+GH*.6}" fill="#fff" opacity=".25"/>`;}
+  // 문
+  s+=R(BX+140,GY+20,30,GH-26,nt?'#ffe8c4':inside?'#e6e0d6':'#8ea6b8')+R(BX+153,GY+60,4,26,'#666');
+  if(inside){for(const x of [BX+40,BX+232]){s+=`<ellipse cx="${x+24}" cy="${GY+44}" rx="24" ry="11" fill="#1a1a1a" stroke="#ff3a2a" stroke-width="3" ${nt?`filter="url(#gl${id})"`:''}/>`+`<ellipse cx="${x+24}" cy="${GY+44}" rx="24" ry="11" fill="none" stroke="#ff5a40" stroke-width="2"/>`+T(x+24,GY+49,12,'OPEN','#ff6a50')}
+    s+=check(BX+16,GY+64,64,30,4)+R(BX+22,GY+70,52,18,'#f6f2ea')+T(BX+48,GY+83,8,'BEST BURGER','#c01a1a')}
+  if(mode==4)s+=`<polygon points="${BX+128},${GY-2} ${BX+182},${GY-2} ${BX+190},${GY+16} ${BX+120},${GY+16}" fill="#c4221a"/>`+R(BX+120,GY+16,70,3,'#fff');
+  // 보도·차도
+  s+=R(0,SY+SH,W,H-SY-SH,nt?'#2a2a30':'#9a958c')+R(0,760,W,84,nt?'#141418':'#4c4c52')+R(0,756,W,5,nt?'#55555c':'#c8c2b8');
+  if(nt)s+=`<ellipse cx="195" cy="${SY+SH}" rx="190" ry="110" fill="url(#pool${id})"/>`;
+  if(mode==4){s+=ped(122,740,'#2f4f7a','#2a2a3a','#e0b394')+ped(162,742,'#a33a2a','#334','#8a5a3c')+ped(205,744,'#e8e0cc','#3a4050','#f0c8a8')+ped(300,748,'#3c6a44','#252530','#c08a64',1)}
+  // 가로등·소화전
+  s+=R(20,560,5,200,'#3a3a3e')+R(8,556,30,8,'#3a3a3e')+(nt?`<circle cx="23" cy="566" r="26" fill="#ffe6b0" opacity=".25"/>`:'');
+  s+=R(352,722,14,30,'#c8221a','rx="4"');
+  s+=`</svg>`;document.getElementById(id).innerHTML=s}
+[1,2,3,4].forEach(m=>scene('p'+m,m));
+</script></body></html>

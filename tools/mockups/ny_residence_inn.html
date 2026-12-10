@@ -1,0 +1,77 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#1d1b26;font-family:-apple-system,"Noto Sans KR",sans-serif;color:#fff}
+.wrap{display:flex;gap:28px;padding:28px}.card{width:390px}
+.ph{width:390px;height:844px;border-radius:34px;overflow:hidden;position:relative;box-shadow:0 0 0 6px #000}
+h2{font-size:22px;margin:14px 4px 4px}p{font-size:14px;margin:4px;line-height:1.5;color:#cfc9e6}
+.tag{position:absolute;left:14px;top:14px;background:#000a;padding:6px 12px;border-radius:14px;font-weight:700;font-size:18px}
+</style></head><body><div class="wrap" id="w"></div>
+<script>
+// 레지던스 인 / 코트야드 뉴욕 맨해튼 센트럴 파크 (1717 브로드웨이, 54번가 북서 모서리, 68층 229m, 유리 탑)
+// 보는 자리: 브로드웨이 길에서 올려다봄
+const W=390,H=844,G=700;
+const r=(x,y,w,h,c,e='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" ${e}/>`;
+const t=(x,y,s,c,sz,e='')=>`<text x="${x}" y="${y}" fill="${c}" font-size="${sz}" font-family="Helvetica,Arial,sans-serif" ${e}>${s}</text>`;
+function sky(n){return `<defs>
+<linearGradient id="sk${n}" x1="0" y1="0" x2="0" y2="1">${n?'<stop offset="0" stop-color="#0b0f2c"/><stop offset="1" stop-color="#2e2552"/>':'<stop offset="0" stop-color="#5b8fd6"/><stop offset="1" stop-color="#d4e3f2"/>'}</linearGradient>
+<linearGradient id="gl${n}" x1="0" y1="0" x2="1" y2="0">${n?'<stop offset="0" stop-color="#1b2848"/><stop offset=".5" stop-color="#2a3c62"/><stop offset="1" stop-color="#16213c"/>':'<stop offset="0" stop-color="#8eaccb"/><stop offset=".45" stop-color="#dfe9f3"/><stop offset="1" stop-color="#7d97b4"/>'}</linearGradient>
+<linearGradient id="gs${n}" x1="0" y1="0" x2="1" y2="0">${n?'<stop offset="0" stop-color="#111a30"/><stop offset="1" stop-color="#1d2a48"/>':'<stop offset="0" stop-color="#6f8aa8"/><stop offset="1" stop-color="#a9c0d6"/>'}</linearGradient>
+<filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>${r(0,0,W,H,`url(#sk${n})`)}`}
+// 이웃: 왼쪽 옛 벽돌 건물, 오른쪽 짙은 유리 고층
+function neighbors(n){let s=r(0,360,120,340,n?'#3a2a26':'#8a5a44');
+ for(let y=380;y<680;y+=34)for(let x=10;x<115;x+=26)s+=r(x,y,14,20,n?(((x+y)%3)?'#e8b86a':'#2a1e1c'):'#3a3030');
+ s+=r(290,180,100,520,n?'#141a2a':'#3e4a5e');for(let y=190;y<690;y+=14)s+=r(290,y,100,1,n?'#222a3e':'#56637a');
+ return s}
+// 탑: 서로 엇갈린 두 판(앞 판이 더 높고 꼭대기를 비스듬히 자름), 중간 높이에서 한 번 물러남
+function tower(n,o){let s='';
+ // 아래 몸통(조금 넓음)
+ s+=r(118,390,176,310,`url(#gl${n})`);
+ s+=r(118,390,40,310,`url(#gs${n})`,'opacity=".7"');
+ // 위 뒤판(낮음)
+ s+=`<polygon points="132,150 196,120 196,390 132,390" fill="url(#gs${n})"/>`;
+ // 위 앞판(높음, 비스듬한 왕관)
+ s+=`<polygon points="180,60 270,22 270,390 180,390" fill="url(#gl${n})"/>`;
+ // 왕관 유리 지붕 틀(지붕 위로 유리판이 솟음)
+ s+=`<polygon points="180,60 270,22 270,46 180,84" fill="${n?'#0f1830':'#c4d6e8'}" opacity=".6"/>`;
+ // 층 선 + 세로 멀리언
+ for(let y=70;y<700;y+=9){const x0=y<390?(y<150?190:134):120,x1=y<390?270:292;if(y<60)continue;s+=r(x0,y,x1-x0,1,n?'#2c3c5e':'#b5c7da','opacity=".55"')}
+ for(let x=186;x<270;x+=12)s+=r(x,60+(270-x)*.42,1,330-(270-x)*.42,n?'#33476e':'#f0f5fa','opacity=".35"');
+ // 밤 창 불빛(호텔 객실, 듬성듬성)
+ if(n){for(let y=80;y<690;y+=9)for(let x=124;x<290;x+=11){const inUp=y<390?((x>=134&&x<196&&y>130)||(x>=184&&x<268&&y>70+(270-x)*.42)):true;if(inUp&&(Math.abs(Math.sin(x*12.9898+y*78.233)*43758.5453)%1<.22))s+=r(x,y+2,7,4,'#f2c879','opacity=".8"')}}
+ // 꼭대기 첨탑
+ if(o.spire)s+=r(240,0,2,32,n?'#9aa8c8':'#7a8aa0');
+ return s}
+// 2층 받침 + 입구(스테인리스 원기둥, 유리 차양, 금빛 로비)
+function entrance(n){let s=r(110,600,190,100,n?'#1a1e2a':'#4a5260');
+ s+=r(140,628,130,72,n?'#e0b25a':'#c79a4a');                 // 금빛 로비 유리
+ for(let x=150;x<270;x+=24)s+=r(x,630,2,70,n?'#7a5a20':'#6a4a1a');
+ s+=r(124,616,162,10,n?'#cfe4ff':'#dfe8f0','opacity=".85"');     // 유리 차양
+ for(const x of[128,270])s+=r(x,626,12,74,'#b8bec8')+r(x+2,626,3,74,'#eef2f6');   // 스테인리스 원기둥
+ s+=t(132,612,'1717',n?'#fff':'#e8eef4',11,'font-weight="700"')+t(162,612,'Residence Inn',n?'#fff':'#e8eef4',11)+t(250,612,'COURTYARD',n?'#fff':'#e8eef4',8);
+ // 화분
+ for(const x of[150,252])s+=r(x,684,10,16,'#3a3a3a')+`<circle cx="${x+5}" cy="680" r="8" fill="#2f6a34"/>`;
+ return s}
+// 밤 보라·파랑 LED 선(물러난 모서리, 받침 테두리, 앞판 세로 모서리)
+function leds(){const c='#7a6cff';return `<g filter="url(#glow)" stroke="${c}" stroke-width="3" fill="none">
+ <polyline points="118,390 180,390"/><polyline points="270,390 294,390"/>
+ <polyline points="180,390 180,60"/><polyline points="110,600 300,600"/>
+ <polyline points="118,390 118,600"/><polyline points="294,390 294,600"/></g>`}
+function crownLight(){return `<g filter="url(#glow)"><polygon points="180,60 270,22 270,30 180,68" fill="#e8f0ff"/></g>`}
+function street(n){let s=r(0,G,W,H-G,n?'#2a2a32':'#8c8c90')+r(0,G,W,12,n?'#4a4a52':'#b4b4b8');
+ for(let x=10;x<W;x+=60)s+=r(x,780,34,6,n?'#c8c070':'#f0e6a0');
+ return s}
+function taxi(){return r(260,744,96,28,'#f2c21a','rx="6"')+r(276,730,60,18,'#f2c21a','rx="5"')+r(282,734,22,12,'#26323e')+r(308,734,22,12,'#26323e')+`<circle cx="280" cy="772" r="9" fill="#222"/><circle cx="336" cy="772" r="9" fill="#222"/>`+r(296,724,22,7,'#fff')}
+function guest(x,c){return r(x,664,12,22,c)+`<circle cx="${x+6}" cy="657" r="6" fill="#e8c4a0"/>`+r(x+1,686,4,14,'#334')+r(x+7,686,4,14,'#334')+r(x+12,676,10,14,'#4a4a52')}
+function phone(n,o){let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`+sky(n)+neighbors(n)+tower(n,o);
+ if(o.ent)s+=entrance(n);else s+=r(110,600,190,100,n?'#1c2236':'#6a7a90');
+ if(o.led)s+=leds();if(o.crown)s+=crownLight();
+ s+=street(n);if(o.taxi){s+=taxi()+guest(150,'#b03a3a')+guest(212,'#3a6ab0')}
+ return s+'</svg>'}
+const cards=[
+ ['1안','유리 탑만',0,{},'은청색 유리 68층 탑. 엇갈린 두 판, 중간에서 한 번 물러나고 앞 판 꼭대기를 비스듬히 자름. 1층은 지금 게임처럼 그냥 벽.'],
+ ['2안','+ 입구',0,{ent:1,spire:1},'1안 + 2층 받침, 스테인리스 원기둥, 유리 차양에 "1717 Residence Inn COURTYARD" 글씨, 금빛 로비 유리문. 꼭대기 가는 첨탑.'],
+ ['3안','+ 밤 보라 선 조명',1,{ent:1,spire:1,led:1},'2안 + 밤에 물러난 모서리·받침 테두리·앞 판 세로 모서리를 따라 보라·파랑 선 조명(실제 사진의 밤 모습). 객실 창 불빛 듬성듬성.'],
+ ['4안','+ 왕관 조명·택시',1,{ent:1,spire:1,led:1,crown:1,taxi:1},'3안 + 비스듬한 꼭대기 흰 조명, 문 앞 노란 택시와 짐 든 손님 둘(게임 보행자 모양).'],
+];
+document.getElementById('w').innerHTML=cards.map(([a,b,n,o,d])=>`<div class="card"><div class="ph">${phone(n,o)}<div class="tag">${a} ${b}</div></div><h2>${a} ${b}</h2><p>${d}</p></div>`).join('');
+</script></body></html>

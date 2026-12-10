@@ -785,3 +785,24 @@
 - 2026-12-10 잭의상3: 선비·로마 병사·기사 모양(suit.py LONG·CAPE·HAT 등)과 그림(tex_hist.py), 시안 docs/mockups/jack_seonbi_roman_knight.jpg
 - 2026-12-10 잭의상3: 선비 다듬음(미색 도포, 발목 길이 LONG -6.3, 깃·동정, 세조대 매듭 끈, 검은 태사혜+흰 버선, 갓 대우 낮춤 GATH·GATT, garment.py 발목 아래 단면 빈 곳 처리), 시안 docs/mockups/jack_seonbi2.jpg(위 확인 화면, 아래 게임 서기·걷기·달리기, 오류 없음). 승인 전, list.json에 안 넣음
 - 2026-12-10 잭의상3: 선비 승인 → chars/jack/outfits/seonbi.json·*_08.jpg, list.json seonbi_01(여섯 벌). 배포 안 함
+- 2026-12-10 잠실: 사진 도구 tools/tests/insta_shot.js(1080×1350, 사진 찍을 때만 안개 걷기 fog:[250,1400]). 게임 안개는 그대로
+- 2026-12-10 잠실: BBQ치킨 석촌점(석촌호수로18길 11, bld1223) 넣음, 시안 jamsil_bbq.html 2번(흰 타일 벽·1층 회색 간판띠·모서리 차양·옥상 bb·q 간판), extras.js lm10
+- 잭 달리기 팔: 달릴 때만 팔 붙임·팔꿈치 더 굽힘·쇄골 케이처럼·흔들기 1.25배(KA.jack.run·clr·swr, 사용자 선택 4번, 결과 docs/mockups/jack_run_arm_fix.png). 서 있기·걷기·케이는 그대로
+- (0.335) 2026-12-10 배포: 잭 달릴 때 팔 자연스럽게(window.__KA.jack run·clr·swr, 사용자 선택 4번) 합침
+- 2026-12-10 릴: V2 Auchan 간판 — 철골 받침대 + 두께 있는 큰 빨간 글자 + 밤 네온(시안 lille_auchan 3번), 고층 건물에 'n'이 묻히던 것 고침(extras.js 캐시 v=88)
+- 2026-12-10 릴: V2 둘레 지상 주차장에 칸마다 흰 줄(빈 칸 포함, InstancedMesh 하나, extras.js 캐시 v=89)
+- 2026-12-10 릴: 기숙사 31채 꾸미기 — Galois A~D 흰 판 벽(실제 사진, 시안 lille_galois 2번 사진 모양만), Camus·Bachelard·Boucher·Pythagore = 벽돌+흰 계단실+빨간 금속판, Vinci·Village Galois·Gustave Eiffel = 벽돌+회색 경사 지붕, 둘레 소나무·차·흰 말뚝·가로등(시안 lille_dorm 4번), extras.js 캐시 v=90
+- (0.336) 2026-12-10 배포: 릴4 기숙사 31채 꾸미기·Auchan 간판·주차 줄 합침(extras.js v=90)
+- (맨해튼10) 레지던스 인 메리어트(1717 브로드웨이, 54번가 북서 모서리, 게임 좌표 약 x-228 z-271) 시안 4안 docs/mockups/ny_residence_inn.png, 원본 tools/mockups/ny_residence_inn.html. 사용자 선택 기다림
+- (맨해튼10) 레지던스 인 타임스스퀘어(6번 애비뉴 서쪽 38~39번가, 지도 건물 128.6m 그대로, 사용자 선택 3안): 베이지 돌·파란 세로 창·붉은 갈색 층 띠 벽, 꼭대기 들여 깎은 층, 정면 회색 유리층·RESIDENCE INN 간판·성조기 둘, 밤 창 불빛·간판·꼭대기 조명. city.js landmarks resinn, extras.js 맨 아래 블록. 게임 화면 docs/mockups/ny_resinn_game.jpg
+- 2026-12-10 맨해튼11: 뱅크 오브 아메리카 타워(6번 애비뉴·42번가, 270.6m 그대로, 결정 꼭대기·첨탑·접힌 면)·뉴욕 타임스 빌딩(8번 애비뉴·40~41번가, 230.1m, 하얀 가로 막대·트인 모서리 X 철골·솟은 막대·마스트·주황 로비) 사용자 선택 둘 다 4안. extras.js 맨 아래 블록, city.js boa·nyt, 시안 docs/mockups/ny_boa.png·ny_nyt.png, 게임 화면 ny_boa_nyt_game.jpg
+- 2026-12-10 맨해튼11: 30 록펠러 플라자 4안(받침 45m 위 층층이 좁아지는 석회석 탑 259m, 전망대 유리 난간, 입구 금빛 조각판, 밤 꼭대기 조명·항공등). 시안 docs/mockups/ny_rock.png
+- 2026-12-10 맨해튼11: FIVE LADIES 버거집 4안(6번 애비뉴 서쪽 37~38번가 모퉁이 지도 건물 북·동쪽 1층 간판·통유리·차양, 밤 불빛, 줄 선 손님 4명·체크무늬 봉투). 시안 docs/mockups/ny_fiveladies.png
+- 2026-12-10 맨해튼12: 42가–브라이언트 파크역 입구(6번 애비뉴·40번가 세 모퉁이 계단 + 39~40번가 서쪽 엘리베이터, extras.js 맨 아래, window.__subEnt=4)
+- (0.337) 2026-12-10 배포: 맨해튼10~12(레지던스 인 타임스스퀘어·BoA 타워·NYT 빌딩·30 록펠러·FIVE LADIES·42가–브라이언트 파크역 입구) 합침, extras.js v=91
+- 2026-12-10 잠실: BBQ 남쪽~석촌동 고분군 저층 건물 201동을 연립주택(벽돌 연립·필로티 새 빌라 반씩)으로, extras.js villaMats·villaFix (아직 배포 전)
+- 2026-12-10 잠실11: 연립주택 새 빌라 흰 벽 15% 어둡게(#a19b90·#a8a397), 백제고분로 상가 줄은 그대로(사용자 선택 1·1)
+- 2026-12-10 서울: 삼성화재 서초사옥(강남대로 355) 시안 3번 — 붉은 화강석+금빛 유리, 계단식 모서리, 1층 검은 창틀 유리 (cities/seoul/extras.js sfBuild)
+- 2026-12-10 서울: 삼성화재 1층 폴 바셋 간판(시안 seoul_samsungfire_cafe 3번) — 강남대로 쪽 처마에 검은 띠+흰 글자, 빨간 왕관 돌출 간판, 글자·왕관 밤에 빛남 (extras.js sfSign)
+- (작업 브랜치, 카지노인물들1) 카지노 새 손님 10명(Rocketbox): 손님 8명이 들어올 때마다 다른 인물로 나옴(GUEST_ALT). 시안 docs/mockups/casino_new_guests.png·_game.png, 도구 tools/casino/new_guests.py
+- (0.338) 2026-12-10 배포: 잠실10+11(BBQ치킨 석촌점·고분군 연립주택)·서울6(삼성화재 서초사옥·폴 바셋 간판)·카지노 새 손님 10명 합침, city.js v=79·extras.js v=92
