@@ -23,14 +23,15 @@ sock = (sx > 0.83) & (sy < 0.28); med = np.median(SH[SH > 25])
 def shoes(c, sockcol, k=0.6):
     g = c[None, None] * (1 + (SH[..., None] - med) / 255 * k * 2)
     g[sock] = sockcol; Image.fromarray(np.clip(g, 0, 255).astype(np.uint8)).save(os.path.join(O, 'shoes_%s.jpg' % VN), quality=88)
-def camo(n, px):   # 디지털 위장: 여러 크기 얼룩을 4색으로 나누고 네모 점으로
-    m = n // px; F = np.zeros((m, m))
-    for sc, w in ((7, 1.0), (16, 0.6), (34, 0.35)):
-        g = rng.normal(0, 1, (sc, sc)); F += w * np.asarray(Image.fromarray(g.astype(np.float32)).resize((m, m), Image.BICUBIC))
-    F += rng.normal(0, 0.18, (m, m))
+def camo(n, px, k=1.0, ay=1.0):   # 디지털 위장: 여러 크기 얼룩을 4색으로 나누고 네모 점으로. ay: 세로로 늘어나는 그림(바지)은 세로 칸을 더 촘촘히
+    my, mx = int(n // px * ay), n // px; F = np.zeros((my, mx))
+    for sc, w in ((14, 1.0), (30, 0.6), (60, 0.4)):   # 2026-12-10 사용자 선택 2: 무늬를 더 잘게
+        sc = max(3, int(sc * k)); g = rng.normal(0, 1, (max(3, int(sc * ay)), sc)); F += w * np.asarray(Image.fromarray(g.astype(np.float32)).resize((mx, my), Image.BICUBIC))
+    F += rng.normal(0, 0.18, (my, mx))
     q = np.digitize(F, np.quantile(F, [0.40, 0.70, 0.88]))
-    P = np.array([hx('#7c7a58'), hx('#4e5536'), hx('#5a4630'), hx('#23241d')])[q]
-    return np.kron(P, np.ones((px, px, 1)))
+    P = np.array([hx('#857f5a'), hx('#4d5835'), hx('#5a4630'), hx('#23241d')])[q]
+    P = np.kron(P, np.ones((px, px, 1)))
+    return np.asarray(Image.fromarray(P.astype(np.uint8)).resize((n, n), Image.NEAREST), float)
 out = {}
 if VN == '11':
     nv = hx('#141a2c'); red = hx('#b3262a'); gold = hx('#d0a74a'); sky = hx('#6f8fc4')
@@ -58,13 +59,13 @@ elif VN == '12':
     A[body & (np.abs(u - 0.5) < 0.004)] *= 0.75                                      # 앞 여밈
     for uc in (0.43, 0.57): A[body & (v > 0.09) & (v < 0.12) & (np.abs(u - uc) < 0.05)] *= 0.8   # 가슴 주머니 덮개(비스듬)
     out['shirt'] = A
-    out['pants'] = camo(n2, 2) + rng.normal(0, 3, (n2, n2, 3))
+    out['pants'] = camo(n2, 2, 0.6, 2.5) + rng.normal(0, 3, (n2, n2, 3))
     out['belt'] = hx('#8d7b55') * np.ones((32, 512, 1))
     out['socks'] = flat(hx('#9b8159'), n2, 4) * (1 - 0.25 * ((v2 * 20) % 1 < 0.08))[..., None]   # 코요테 부츠 목(끈 자리)
-    H = camo(256, 2); hv, hu = np.mgrid[0:256, 0:256] / 256; out['hat'] = H
+    H = camo(256, 2, 0.6); hv, hu = np.mgrid[0:256, 0:256] / 256; out['hat'] = H
     shoes(hx('#8f7550'), hx('#8f7550'), 0.5)
 elif VN == '13':
-    kh = hx('#c9b487'); gr = hx('#55573c')
+    kh = hx('#a88f5e'); gr = hx('#55573c')   # 2026-12-10 사용자 선택 3: 피부색과 덜 비슷하게 진한 카키
     A = flat(kh, N, 2)
     A[body & (np.abs(u - 0.5) < 0.004)] *= 0.85
     for uc in (0.43, 0.57):                                                          # 가슴 주머니 + 덮개
@@ -73,7 +74,7 @@ elif VN == '13':
     A[sl & (v > 0.965)] *= 0.9
     out['shirt'] = A
     out['pants'] = flat(gr, n2, 2.5)
-    B = hx('#b9a77a') * np.ones((32, 512, 1)); B[:, 238:274] = hx('#c9a13c'); out['belt'] = B
+    B = hx('#9c8a5e') * np.ones((32, 512, 1)); B[:, 238:274] = hx('#c9a13c'); out['belt'] = B
     shoes(hx('#121214'), hx('#121214'), 0.9)
 for k, A in out.items():
     if k == 'belt': Image.fromarray(np.clip(A, 0, 255).astype(np.uint8)[::-1]).save(os.path.join(O, 'belt_%s.jpg' % VN), quality=88)
