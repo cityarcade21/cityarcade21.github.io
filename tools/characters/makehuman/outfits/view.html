@@ -62,7 +62,7 @@ const W=+Q.get('w')||390,H=+Q.get('h')||744;
   const hd=P.head||[0,0,0];BB.neck_01.quaternion.copy(qa(Y,hd[1]*0.4)).multiply(qa(Z,hd[2]*0.4)).multiply(qa(X,hd[0]*0.4));BB.head.quaternion.copy(qa(Y,hd[1]*0.6)).multiply(qa(Z,hd[2]*0.6)).multiply(qa(X,hd[0]*0.6));
   for(const s of ['l','r']){const a=(P.arms||{})[s]||{};const sg=s=='l'?1:-1;
    BB['upperarm_'+s].quaternion.copy(qa(Y,-sg*(a.fwd||0))).multiply(qa(Z,sg*(a.raise||0))).multiply(qa(U[s],sg*(a.twist||0)));
-   BB['lowerarm_'+s].quaternion.copy(qa(ELB[s],(a.elbow||39)-39)).multiply(qa(FA[s],sg*(a.fore||0)));BB['hand_'+s].quaternion.copy(qa(Z,sg*(a.wrist||0)))}
+   BB['lowerarm_'+s].quaternion.copy(qa(Z,sg*(a.fz||0))).multiply(qa(ELB[s],(a.elbow||39)-39)).multiply(qa(FA[s],sg*(a.fore||0)));if(P.cl!==undefined)BB['clavicle_'+s].quaternion.copy(qa(Z,sg*P.cl));BB['hand_'+s].quaternion.copy(qa(Z,sg*(a.wrist||0)))}
   const RX=P.open?{f:[2,3,4,5],t:50}:{f:[4,10,18,28],t:50};hand('l',P.gripL?{f:P.gripL,t:P.gripT||30}:RX);hand('r',RX)};   // gripL: 왼손 손가락 굽힘(수건 쥐기 시험, 2026-12-06)
  window.__probe=(P,names)=>{setPose(P);g2.updateWorldMatrix(true,true);return names.map(n=>{const v=BB[n].getWorldPosition(new T.Vector3());g2.worldToLocal(v);return [v.x,v.y,v.z]})};   // 자세 맞추기용: 뼈 위치(모델 좌표)
  const camv=Q.get('cam')||'room';
