@@ -775,3 +775,4 @@
 - 2026-12-10 어려운 일 13: 잭 옷 파일(chars/jack/outfits/suit.json) 어깨 계단 고침 — 소매 묶음값을 어깨에서 위팔로 서서히 넘기고 몸판은 팔 뼈를 안 따르게(suit.py). 확인 `docs/mockups/jack_shoulder_fix2.jpg`. 게임 연결은 아직
 - 잭 달리기 팔: 달릴 때만 팔 붙임·팔꿈치 더 굽힘·쇄골 케이처럼·흔들기 1.25배(KA.jack.run·clr·swr, 사용자 선택 4번, 결과 docs/mockups/jack_run_arm_fix.png). 서 있기·걷기·케이는 그대로
 - (0.335) 2026-12-10 배포: 잭 달릴 때 팔 자연스럽게(window.__KA.jack run·clr·swr, 사용자 선택 4번) 합침
+- 2026-12-10 잭의상2: 달릴 때 등·어깨 셔츠 부풂 고침(suit.py GA0 0·GA1 0.12, 전후 docs/mockups/jack_run_bulge_fix.jpg). 검은 셔츠 그림(tex_suit.py 03, shirt_03.jpg)·웃통 벗은 모양(NOSHIRT=1 → bare.json) 시안 docs/mockups/jack_black_bare.jpg, 게임 목록(list.json)엔 아직 안 넣음

@@ -10,7 +10,8 @@ from PIL import Image
 O, VN = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else '01')
 hx = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], float)
 SET = {'01': dict(shirt='#f4f3ef', pants='#1d1d20', belt='#1b1817', buckle='#c4c6cc', oxford=0, bd=0, crease=1, button='#e6e4de'),
-       '02': dict(shirt='#a6cdea', pants='#cdb98f', belt='#5e3f26', buckle='#c4c6cc', oxford=1, bd=1, crease=0, button='#f2f2ee')}[VN]
+       '02': dict(shirt='#a6cdea', pants='#cdb98f', belt='#5e3f26', buckle='#c4c6cc', oxford=1, bd=1, crease=0, button='#f2f2ee'),
+       '03': dict(shirt='#1e1e22', pants='#1d1d20', belt='#1b1817', buckle='#c4c6cc', oxford=0, bd=0, crease=1, button='#2c2c30')}[VN]   # 03: 검은 셔츠(2026-12-10 사용자 요청, 잭의상2)
 rng = np.random.default_rng(7)
 
 

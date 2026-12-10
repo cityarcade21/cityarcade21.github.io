@@ -74,7 +74,7 @@ def noarm(W):
     W = W.copy(); W[:, armb] = 0; return W / (W.sum(1)[:, None] + 1e-9)
 TW = noarm(near_weights(B, spos, trunk | (B.bonew(('clavicle',)) > 0.3), k=6))
 SW[~sl] = noarm(SW[~sl])
-GA0, GA1 = E('GA0', 0.05), E('GA1', 0.6)
+GA0, GA1 = E('GA0', 0.0), E('GA1', 0.12)   # 2026-12-10 잭의상2: 0.05·0.6은 달릴 때 등·어깨가 혹처럼 부풂 → 어깨에서 바로 팔 뼈로
 for k in (1, 2):
     a_, b_ = spans[-3 + k][0], spans[-3 + k][1]; n_ = b_ - a_; RS_ = len(ts); tv = np.repeat(ts, n_ // RS_)
     g = np.clip((tv - GA0) / (GA1 - GA0), 0, 1); g = g * g * (3 - 2 * g)
@@ -136,11 +136,15 @@ hid = set(hide_faces(B, spos[:nt], sF[:len(f0)], inside=inside, margin_ring=Fals
 hid |= set(np.nonzero((pit | arm_in | leg_in)[B.F].all(1))[0].tolist())
 waist_in = (B.P[:, 1] < WAIST + 0.05) & (B.P[:, 1] > HEM - 0.4) & ~B.isarm   # 셔츠 끝~벨트 사이 살
 hid |= set(np.nonzero(waist_in[B.F].all(1))[0].tolist())
+NOSHIRT = os.environ.get('NOSHIRT') == '1'   # 2026-12-10 잭의상2: 웃통 벗은 옷(바지·벨트만, 모양 bare)
+if NOSHIRT:
+    hid = set(np.nonzero(leg_in[B.F].all(1))[0].tolist()) | set(np.nonzero(waist_in[B.F].all(1))[0].tolist())
 hid = sorted(hid)
 
 meshes = [mesh_json('shirt', bw(spos), suv, sF, SW, B.NB, 'shirt_' + TV + '.jpg', {'double': True, 'rough': 0.85, 'col': np.round(scol, 2).tolist()}, nsmooth=3),
           mesh_json('pants', bw(ppos), puv, pF, PW, B.NB, 'pants_' + TV + '.jpg', {'double': True, 'rough': 0.8}, nsmooth=2),
           mesh_json('belt', bw(bpos), buv, bF, BWt, B.NB, 'belt_' + TV + '.jpg', {'rough': 0.5}, nsmooth=1)]
+if NOSHIRT: meshes = meshes[1:]
 print('shirt', len(spos), 'pants', len(ppos), 'belt', len(bpos), 'tris', len(sF) + len(pF) + len(bF), 'hidden body faces', len(hid))
-json.dump({'shape': 'suit', 'meshes': meshes, 'hide': runs(hid)}, open(DST, 'w'), separators=(',', ':'))
+json.dump({'shape': 'bare' if NOSHIRT else 'suit', 'meshes': meshes, 'hide': runs(hid)}, open(DST, 'w'), separators=(',', ':'))
 print('size', os.path.getsize(DST))
