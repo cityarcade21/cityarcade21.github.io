@@ -231,3 +231,8 @@
 - 결과: window.__villa {n:201, villa:109, pil:447, door:92}. 20m 넘는 6동(아파트 bld472·1005, 1010·1041·1097·1349)은 그대로. 화면 docs/mockups/jamsil_villa_done_air.png·_street.png
 - 시험 도구: tools/tests/cam_shot_local.js(cam_shot 변형: 실제 주소 요청을 저장소 파일로 바꿔 줌, 물체 다 보이게 줄 뺌, __lm10·__villa 출력). at=은 찍을 곳 가까이(멀면 건물이 단색으로 보임)
 - 사용자 선택(잠실11): 상가 줄 그대로, 새 빌라 벽 15% 어둡게 → 반영·배포 요청
+
+## GS25 석촌호수점·팔팔감자탕·세븐일레븐 (2026-12-10, 잠실11, 시안 jamsil_gs25.html 4 · jamsil_shops18.html 팔팔 2 · 세븐 4)
+- 위치(네이버 검색 좌표): GS25 18길 16 → bld(-199.6,436.6, 13.2m), 팔팔감자탕 18길 15 → bld(-174.4,424.3, 16.5m), 두 집은 18길을 사이에 두고 마주 봄. 세븐일레븐 석촌호수로 210 → 호텔 레이크 옆 91m 건물(-274,323) 남쪽 모서리 벽 10m
+- 사진: 팔팔감자탕만 네이버 가게 사진 있음. GS25·세븐일레븐은 매장 사진 못 찾아 일반 매장 모습
+- 코드: extras.js SHOP11·lm11(villaFix 다음). GS25·팔팔 건물은 연립 꾸밈에서 빼고 벽돌 벽만(VILLAS.sp). 간판·유리는 빛 안 받는 재질이라 밤에도 밝음. 미니맵 이름 city.js. 확인 window.__lm11 {gs,pal,s7:[w,x,z,nx,nz]}. 화면 docs/mockups/jamsil_shops18_done.png

@@ -631,6 +631,7 @@ CX.init=(prev=>X=>{prev(X);try{lm10(X)}catch(e){console.warn('lm10',e)}})(CX.ini
    석촌호수로18길로 둘러싸인 두 블록(VILLA_Q 사각형 안, 높이 20m 이하) → 엔진 상점·층 간판 끄기(b.noShop) + 벽: 붉은 벽돌(쇠 난간 창) / 새 빌라(석재 타일 + 회색 띠 벽 + 긴 창)를 반씩(hs).
    새 빌라는 1층 필로티 주차장 판, 벽돌 연립은 길 쪽 긴 벽에 공동 현관 판. 27.2m 건물(bld1097)은 연립 높이가 아니라 그대로 */
 // 2026-12-10 사용자 "석촌고분까지 계속 연립주택" → 석촌호수로18길(BBQ 남쪽)부터 백제고분로(석촌동 고분군)까지 한 덩어리로 넓힘. 백제고분로에 붙은 줄(18m 안)은 큰길 상가로 남김
+const SHOP11=[{k:'gs',c:[-199.6,436.6],h:13.2,dir:[.9,-.44]},{k:'pal',c:[-174.4,424.3],h:16.5,dir:[-.9,.44]},{k:'s7',c:[-274,323],h:91,at:[-253.5,300.2]}];   // 잠실11 가게 3곳(lm11)
 const VILLA_Q=[[[-301,409],[-199,403],[-113,359],[-40,410],[5,631],[-191,710],[-310,750]]],VILLA_MAIN=[[-365,764],[-310,750],[-244,732],[-191,710],[5,631]];
 const nearMain=c=>{for(let i=0;i+1<VILLA_MAIN.length;i++){const a=VILLA_MAIN[i],b=VILLA_MAIN[i+1],dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((c[0]-a[0])*dx+(c[1]-a[1])*dz)/(dx*dx+dz*dz)));if(Math.hypot(a[0]+dx*t-c[0],a[1]+dz*t-c[1])<18)return true}return false};
 const inQ=(p,Q)=>{let c=false;for(let i=0,j=Q.length-1;i<Q.length;j=i++){const a=Q[i],b=Q[j];if((a[1]>p[1])!=(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
@@ -648,20 +649,67 @@ const villaMats=X=>{if(VLM)return VLM;const THREE=X.THREE;let sd=19;const r=()=>
       lit(y,64,y0,58,16);lit(y,166,y0,82,16)}});
   VLM={brick:[brick('#6e3426','rgba(40,15,10,.35)'),brick('#7a4030','rgba(40,15,10,.3)'),brick('#63301f','rgba(30,12,8,.35)')],villa:[villa('#a19b90','#7b7f84'),villa('#a8a397','#71757a')]};
   CX.tiledMats=(CX.tiledMats||[]).concat(VLM.brick,VLM.villa);return VLM};
-CX.wallMat=(prev=>(b,h,X)=>{if(b.pts&&h<=20&&!b.lm){const c=cenOf(b.pts);if(VILLA_Q.some(Q=>inQ(c,Q))&&!nearMain(c)){b.noShop=true;const M=villaMats(X),q=hs(b),nv=q>=.45;VILLAS.push({pts:b.pts,h,nv});
+CX.wallMat=(prev=>(b,h,X)=>{if(b.pts&&h<=20&&!b.lm){const c=cenOf(b.pts);if(VILLA_Q.some(Q=>inQ(c,Q))&&!nearMain(c)){b.noShop=true;const M=villaMats(X),q=hs(b),sp=SHOP11.some(o=>Math.hypot(o.c[0]-c[0],o.c[1]-c[1])<3),nv=!sp&&q>=.45;VILLAS.push({pts:b.pts,h,nv,sp});
   return nv?M.villa[Math.floor(q*40)%2]:M.brick[Math.floor(q*60)%3]}}return prev(b,h,X)})(CX.wallMat);
 const villaFix=X=>{const THREE=X.THREE;let np=0,nd=0;
   const cv=(w,h,draw)=>{const [c,x]=X.cnv(w,h);draw(x,w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=X.aniso;return t};
   const pil=new THREE.MeshLambertMaterial({map:cv(512,128,(x,W,H)=>{x.fillStyle='#2e2e2e';x.fillRect(0,0,W,H);x.fillStyle='#454545';x.fillRect(0,H-20,W,20);x.fillStyle='#bdbdbd';for(let k=0;k<4;k++)x.fillRect(k*(W-28)/3,0,28,H);
     x.fillStyle='#e6e6e6';x.fillRect(60,70,110,40);x.fillStyle='#4b5c78';x.fillRect(320,70,110,40)}),emissive:0x111111});
   const door=new THREE.MeshLambertMaterial({map:cv(128,128,(x,W,H)=>{x.fillStyle='#cfcfcf';x.fillRect(0,0,W,24);x.fillStyle='#4a3b30';x.fillRect(16,24,W-32,H-24);x.fillStyle='#8fb0c4';x.fillRect(26,34,W-52,40)}),emissive:0x111111});
-  for(const v of VILLAS){const P=v.pts;let A2=0;for(let i=0;i<P.length;i++){const a=P[i],c=P[(i+1)%P.length];A2+=a[0]*c[1]-c[0]*a[1]}const sg=A2>0?1:-1;let best=null;
+  for(const v of VILLAS){if(v.sp)continue;const P=v.pts;let A2=0;for(let i=0;i<P.length;i++){const a=P[i],c=P[(i+1)%P.length];A2+=a[0]*c[1]-c[0]*a[1]}const sg=A2>0?1:-1;let best=null;
     for(let i=0;i<P.length;i++){const a=P[i],c=P[(i+1)%P.length],dx=c[0]-a[0],dz=c[1]-a[1],L=Math.hypot(dx,dz);if(L<4)continue;const f={x:(a[0]+c[0])/2,z:(a[1]+c[1])/2,nx:sg*dz/L,nz:-sg*dx/L,L};
       if(v.nv){const o=new THREE.Mesh(new THREE.PlaneGeometry(L*.98,2.9),pil);o.position.set(f.x+f.nx*.06,1.45,f.z+f.nz*.06);o.rotation.y=Math.atan2(f.nx,f.nz);X.scene.add(o);np++}
       if(!best||L>best.L)best=f}
     if(!v.nv&&best){const o=new THREE.Mesh(new THREE.PlaneGeometry(2.4,2.6),door);o.position.set(best.x+best.nx*.06,1.3,best.z+best.nz*.06);o.rotation.y=Math.atan2(best.nx,best.nz);X.scene.add(o);nd++}}
   window.__villa={n:VILLAS.length,villa:VILLAS.filter(v=>v.nv).length,pil:np,door:nd}};
 CX.init=(prev=>X=>{prev(X);try{villaFix(X)}catch(e){console.warn('villa',e)}})(CX.init);
+/* 잠실11 가게 3곳(2026-12-10, 시안 docs/mockups/jamsil_gs25.html 4번 · jamsil_shops18.html 팔팔 2번 · 세븐 4번).
+   GS25 석촌호수점(석촌호수로18길 16, 실제 사진 못 찾음 → GS25 일반 매장): 흰 간판띠+파란 줄, 통유리, 파란 파라솔 2, 세로 돌출 간판.
+   팔팔감자탕(18길 15 1층, 네이버 가게 사진): 흰 간판판 빨간 글씨+감자탕 그림, 빨강·흰 줄무늬 차양, 나무 앞면, 노란 판, 나무 데크+검은 말뚝. 간판은 밤에도 밝게(빛 안 받는 재질).
+   세븐일레븐(석촌호수로 210 1층, 사진 못 찾음 → 일반 매장): 91m 건물 1층 길 쪽 벽 10m, 흰 간판+3색 줄, 초록 파라솔 2, 세로 7 간판. 확인 window.__lm11 */
+const lm11=X=>{const THREE=X.THREE,info={};
+  const cv=(w,h,draw)=>{const [c,x]=X.cnv(w,h);draw(x,w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=X.aniso;return t};
+  const Bm=t=>new THREE.MeshBasicMaterial({map:t}),Lm=(c,e)=>new THREE.MeshLambertMaterial({color:c,emissive:e||0x111111});
+  const plane=(m,w,h,f,y,off,along)=>{const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m),a=along||0;o.position.set(f.x+f.nx*off-f.nz*a,y,f.z+f.nz*off+f.nx*a);o.rotation.y=Math.atan2(f.nx,f.nz);X.scene.add(o);return o};
+  const walls=P=>{let A2=0;for(let i=0;i<P.length;i++){const a=P[i],c=P[(i+1)%P.length];A2+=a[0]*c[1]-c[0]*a[1]}const sg=A2>0?1:-1,W=[];
+    for(let i=0;i<P.length;i++){const a=P[i],c=P[(i+1)%P.length],dx=c[0]-a[0],dz=c[1]-a[1],L=Math.hypot(dx,dz);if(L<2)continue;W.push({a,c,x:(a[0]+c[0])/2,z:(a[1]+c[1])/2,nx:sg*dz/L,nz:-sg*dx/L,L})}return W};
+  const byDir=(W,d)=>W.reduce((b,f)=>(f.nx*d[0]+f.nz*d[1]>(b?b.nx*d[0]+b.nz*d[1]:-9)?f:b),null);
+  const byPt=(W,p,w)=>{let best=null,bd=1e9;for(const f of W){const dx=f.c[0]-f.a[0],dz=f.c[1]-f.a[1],t=Math.max(0,Math.min(1,((p[0]-f.a[0])*dx+(p[1]-f.a[1])*dz)/(f.L*f.L))),d=Math.hypot(f.a[0]+t*dx-p[0],f.a[1]+t*dz-p[1]);
+    if(d<bd){bd=d;const tt=Math.max(w/2/f.L,Math.min(1-w/2/f.L,t));best={...f,x:f.a[0]+tt*dx,z:f.a[1]+tt*dz,L:Math.min(w,f.L)}}}return best};
+  // 진열대가 보이는 통유리(색은 가게마다)
+  const glass=(acc,warm)=>Bm(cv(512,160,(x,W,H)=>{x.fillStyle=warm?'#fff3cf':'#cfe6f0';x.fillRect(0,0,W,H);for(let k=0;k<4;k++){const x0=8+k*126;x.fillStyle='#e9e3c8';x.fillRect(x0,14,110,H-28);x.fillStyle=acc;for(let r=0;r<5;r++)x.fillRect(x0+4,24+r*24,102,5)}
+    x.fillStyle='#8a9aa4';for(let k=0;k<=4;k++)x.fillRect(k*126,0,6,H);x.fillStyle='#bfe0ee';x.fillRect(214,40,84,H-40);x.strokeStyle='#7a8a94';x.lineWidth=4;x.strokeRect(214,40,84,H-40)}));
+  // 파라솔+탁자(벽 앞 along 위치)
+  const para=(f,al,col)=>{const px=f.x+f.nx*2.4-f.nz*al,pz=f.z+f.nz*2.4+f.nx*al;const c=new THREE.Mesh(new THREE.ConeGeometry(1.3,.6,10,1,true),Lm(col,0x0a1a2a));c.material.side=THREE.DoubleSide;c.position.set(px,2.5,pz);X.scene.add(c);
+    const p=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,2.3,5),Lm(0x333333));p.position.set(px,1.15,pz);X.scene.add(p);const t=new THREE.Mesh(new THREE.CylinderGeometry(.45,.45,.06,10),Lm(0xdddddd));t.position.set(px,.75,pz);X.scene.add(t)};
+  // 세로 돌출 간판(벽에 직각, 앞뒤 두 면)
+  const vsign=(f,al,t)=>{const m=Bm(t),y=5.6;for(const s of [1,-1]){const o=new THREE.Mesh(new THREE.PlaneGeometry(.9,2.6),m);o.position.set(f.x+f.nx*.55-f.nz*al+(-f.nz)*.03*s,y,f.z+f.nz*.55+f.nx*al+f.nx*.03*s);o.rotation.y=Math.atan2(-f.nz*s,f.nx*s);X.scene.add(o)}
+    const k=new THREE.Mesh(new THREE.BoxGeometry(.08,.08,.5),Lm(0x666666));k.position.set(f.x+f.nx*.2-f.nz*al,y+1.2,f.z+f.nz*.2+f.nx*al);k.rotation.y=Math.atan2(f.nx,f.nz);X.scene.add(k)};
+  const find=o=>{const b=bldAt(o.c[0],o.c[1],o.h,4);return b&&walls(b.pts)};
+  // ① GS25
+  const gs=SHOP11[0],gw=find(gs);if(gw){const f=byDir(gw,gs.dir),w=Math.min(f.L*.94,12);const fw={...f,L:w};
+    const band=Bm(cv(1024,96,(x,W,H)=>{x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#1aa6d8';x.fillRect(0,H-14,W,14);x.textBaseline='middle';x.font='900 58px Arial Black,Arial,sans-serif';x.fillStyle='#0d5aa7';x.fillText('GS',24,H*.44);x.fillStyle='#1aa6d8';x.fillText('25',24+x.measureText('GS').width,H*.44)}));
+    plane(glass('#3a8fc4'),w,3.1,fw,1.55,.08);plane(band,w,.95,fw,3.6,.1);for(const a of [-w*.3,w*.3])para(fw,a,0x1aa6d8);
+    vsign(fw,w/2-.4,cv(96,280,(x,W,H)=>{x.fillStyle='#fff';x.fillRect(0,0,W,H);x.strokeStyle='#1aa6d8';x.lineWidth=10;x.strokeRect(5,5,W-10,H-10);x.textAlign='center';x.font='900 52px Arial Black,Arial,sans-serif';['G','S','2','5'].forEach((ch,i)=>{x.fillStyle=i<2?'#0d5aa7':'#1aa6d8';x.fillText(ch,W/2,62+i*60)})}));info.gs=+w.toFixed(1)}
+  // ② 팔팔감자탕
+  const pal=SHOP11[1],pw=find(pal);if(pw){const f=byDir(pw,pal.dir),w=Math.min(f.L*.94,13);const fw={...f,L:w};
+    const front=Bm(cv(1024,256,(x,W,H)=>{for(let k=0;k<W;k+=18){x.fillStyle=k%36?'#c99a63':'#b98a55';x.fillRect(k,0,18,H)}x.fillStyle='#f0c63a';x.fillRect(W*.1,40,W*.13,H-40);x.fillStyle='#2a2a2a';x.fillRect(W*.4,40,W*.4,70);x.fillStyle='#f0c63a';x.fillRect(W*.4,110,W*.4,56);
+      x.fillStyle='#b31d1d';x.font='900 40px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('감자탕·뼈해장국',W*.6,139,W*.38);x.fillStyle='#4a3020';x.fillRect(W*.12,H-150,W*.09,110)}));
+    const sign=Bm(cv(1024,128,(x,W,H)=>{x.fillStyle='#f3f1ec';x.fillRect(0,0,W,H);const g=x.createRadialGradient(W*.25,H/2,6,W*.25,H/2,58);g.addColorStop(0,'#c45a32');g.addColorStop(1,'#5a2a1a');x.fillStyle=g;x.beginPath();x.ellipse(W*.25,H/2,70,40,0,0,7);x.fill();
+      x.fillStyle='#d6201f';x.font='900 84px sans-serif';x.textBaseline='middle';x.fillText('팔팔 감자탕',W*.36,H*.54,W*.6)}));
+    const awn=Bm(cv(256,32,(x,W,H)=>{for(let k=0;k<W;k+=16){x.fillStyle=k%32?'#f1e6e0':'#b8262c';x.fillRect(k,0,16,H)}}));
+    plane(front,w,3.3,fw,1.65,.08);plane(sign,w*.92,1.25,fw,4.25,.12);
+    const aw=new THREE.Mesh(new THREE.PlaneGeometry(w,1.0),awn);aw.material.side=THREE.DoubleSide;aw.position.set(f.x+f.nx*.5,3.35,f.z+f.nz*.5);aw.rotation.order='YXZ';aw.rotation.y=Math.atan2(f.nx,f.nz);aw.rotation.x=-1.0;X.scene.add(aw);
+    const dk=new THREE.Mesh(new THREE.BoxGeometry(w,.25,1.6),Lm(0x8a5a33,0x1a0f08));dk.position.set(f.x+f.nx*.85,.12,f.z+f.nz*.85);dk.rotation.y=Math.atan2(f.nx,f.nz);X.scene.add(dk);
+    for(let i=0;i<5;i++){const al=-w*.42+i*w*.21,p=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.9,6),Lm(0x1c1c1c));p.position.set(f.x+f.nx*1.55-f.nz*al,.7,f.z+f.nz*1.55+f.nx*al);X.scene.add(p)}info.pal=+w.toFixed(1)}
+  // ③ 세븐일레븐
+  const s7=SHOP11[2],sw=find(s7);if(sw){const f=byPt(sw,s7.at,10),w=f.L;
+    const band=Bm(cv(1024,96,(x,W,H)=>{x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#00804a';x.fillRect(0,H-24,W,8);x.fillStyle='#f47b20';x.fillRect(0,H-16,W,8);x.fillStyle='#e4202b';x.fillRect(0,H-8,W,8);
+      x.textBaseline='middle';x.font='900 60px Arial Black,Arial,sans-serif';x.fillStyle='#e4202b';x.fillText('7',20,H*.38);x.fillStyle='#00804a';x.font='900 44px Arial Black,Arial,sans-serif';x.fillText('ELEVEn',70,H*.4)}));
+    plane(glass('#c96a3a',1),w,3.1,f,1.55,.08);plane(band,w,.95,f,3.6,.1);for(const a of [-w*.3,w*.3])para(f,a,0x00804a);
+    vsign(f,w/2-.4,cv(96,280,(x,W,H)=>{x.fillStyle='#fff';x.fillRect(0,0,W,H);x.strokeStyle='#00804a';x.lineWidth=10;x.strokeRect(5,5,W-10,H-10);x.fillStyle='#e4202b';x.font='900 150px Arial Black,Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('7',W/2,H/2+6)}));info.s7=[+w.toFixed(1),+f.x.toFixed(1),+f.z.toFixed(1),+f.nx.toFixed(2),+f.nz.toFixed(2)]}
+  window.__lm11=info};
+CX.init=(prev=>X=>{prev(X);try{lm11(X)}catch(e){console.warn('lm11',e)}})(CX.init);
 /* 더 스피어(2026-12-09 잠실7, 사용자 선택: 시안 docs/mockups/jamsil_sphere.html 3+4 → 지름 9m + 밤에 바닥 빛, 정원은 사진 그대로, 화면 29종 "전부 다").
    실제: 2025년 석촌호수 서호, 송파대로 걷고 싶은 가로정원 시작점의 지름 7m LED 공(바위 받침, 낮은 둥근 유리 울타리, 잔디·꽃밭, 곡선 길, 돌 벤치, 키오스크).
    자리: 석촌호수교차로(송파대로×석촌호수로) 서쪽 모퉁이 = LG베스트샵 대각선 건너편. 원본 지도에 없어 sphSpot이 모퉁이에서 정원이 차도·물·구덩이에 안 닿는 가장 가까운 곳을 찾는다.
