@@ -1,0 +1,95 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#15151c;font-family:'Noto Sans CJK KR',sans-serif;color:#eee;width:390px}
+h1{font-size:17px;margin:12px 14px 2px}p.s{font-size:11px;color:#aab;margin:0 14px 8px;line-height:1.4}
+.c{background:#22222c;border-radius:10px;overflow:hidden;margin:0 10px 8px}
+.r{display:flex;gap:2px;background:#000}.r canvas{display:block;width:calc((100% - 4px)/3);height:auto}
+.l{display:flex;font-size:9px;color:#99a}.l span{flex:1;text-align:center;padding:2px 0}
+.t{padding:5px 10px 8px;font-size:10.5px;color:#aab;line-height:1.45}.t b{font-size:13px;color:#fff;display:block;margin-bottom:2px}.t em{font-style:normal;color:#9fd49f}.t u{text-decoration:none;color:#f0a090}
+</style></head><body>
+<h1>실물 얼굴 구현 방식 4가지</h1><p class="s">같은 얼굴을 방식만 바꿔 실제 3D로 그림. 칸마다 정면·옆·게임 거리(약 8m). 초록=좋은 점, 빨강=걸리는 점</p>
+<div id="f"></div>
+<script src="../../lib/three.min.js"></script>
+<script>
+const T=THREE,W=300,H=300;
+const ren=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});ren.setSize(W,H);ren.setPixelRatio(2);
+if('outputColorSpace' in ren)ren.outputColorSpace=T.SRGBColorSpace||ren.outputColorSpace;
+function scene(){const s=new T.Scene();s.background=new T.Color(0x8fb4dc);s.add(new T.HemisphereLight(0xdde8ff,0x705a50,.55));const d=new T.DirectionalLight(0xffffff,.75);d.position.set(2,3,4);s.add(d);return s}
+// 얼굴 그림(정면 투영용): 피부·머리카락·눈코입
+function faceCanvas(sk,sk2,hr,lip){const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');
+ g.fillStyle=sk;g.fillRect(0,0,512,512);const rg=g.createRadialGradient(256,260,120,256,260,300);rg.addColorStop(0,'rgba(0,0,0,0)');rg.addColorStop(1,sk2);g.fillStyle=rg;g.fillRect(0,0,512,512);
+ // 머리카락
+ g.fillStyle=hr;g.beginPath();g.moveTo(0,0);g.lineTo(512,0);g.lineTo(512,250);g.lineTo(440,250);g.quadraticCurveTo(430,120,256,128);g.quadraticCurveTo(90,130,72,250);g.lineTo(0,250);g.closePath();g.fill();
+ for(const s of[-1,1]){const ex=256+s*84,ey=262;
+  g.fillStyle='#f8f2ec';g.beginPath();g.moveTo(ex-40,ey);g.quadraticCurveTo(ex,ey-28,ex+40,ey);g.quadraticCurveTo(ex,ey+18,ex-40,ey);g.fill();
+  g.fillStyle='#4a2e1c';g.beginPath();g.arc(ex,ey-2,15,0,7);g.fill();g.fillStyle='#0b0806';g.beginPath();g.arc(ex,ey-2,7,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(ex+5,ey-7,3,0,7);g.fill();
+  g.strokeStyle='#2a1a12';g.lineWidth=6;g.lineCap='round';g.beginPath();g.moveTo(ex-42,ey);g.quadraticCurveTo(ex,ey-32,ex+42,ey);g.stroke();
+  g.strokeStyle=hr;g.lineWidth=12;g.beginPath();g.moveTo(ex-s*44,ey-48);g.quadraticCurveTo(ex,ey-68,ex+s*50,ey-46);g.stroke()}
+ g.strokeStyle=sk2;g.lineWidth=7;g.beginPath();g.moveTo(244,268);g.quadraticCurveTo(232,330,226,352);g.stroke();g.beginPath();g.moveTo(222,356);g.quadraticCurveTo(256,374,290,356);g.stroke();
+ g.fillStyle=lip;g.beginPath();g.moveTo(206,412);g.quadraticCurveTo(232,394,256,402);g.quadraticCurveTo(280,394,306,412);g.quadraticCurveTo(256,446,206,412);g.fill();
+ const t=new T.CanvasTexture(c);if('colorSpace' in t)t.colorSpace=T.SRGBColorSpace;return t}
+// 정면 투영 UV
+function frontUV(geo,r,hrUV){const p=geo.attributes.position,uv=new Float32Array(p.count*2);for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+ if(z>-r*.15){uv[i*2]=.5+x/(2.3*r);uv[i*2+1]=.5+y/(2.3*r)}else{uv[i*2]=y>-r*.3?.5:.5;uv[i*2+1]=y>-r*.3?.97:.5}}geo.setAttribute('uv',new T.BufferAttribute(uv,2));return geo}
+const SKN=['#e9bc94','#b98a5f'],HR='#2a1c14',LIP='#a85a50';let FT;
+// A: 공 머리
+function headA(){const r=.13,g=frontUV(new T.SphereGeometry(r,10,8),r);const m=new T.Mesh(g,new T.MeshLambertMaterial({map:FT}));m.userData.tri=10*8*2;return m}
+// B: 다듬은 낮은 다각형 머리(턱·코·이마·귀)
+function headB(){const r=.13,geo=new T.SphereGeometry(r,16,14),p=geo.attributes.position;
+ for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);const ny=y/r;
+  y*=1.12;if(ny<0){const k=1-.38*Math.pow(-ny,1.4);x*=k;z*=1-.12*(-ny)}         // 턱으로 좁아짐
+  if(z>0){const nb=Math.exp(-((x/r)**2/.012+((ny+.1)**2)/.03));z+=r*.22*nb;        // 코
+   const br=Math.exp(-(((ny-.18)**2)/.006))*(1-Math.min(1,Math.abs(x/r)/.7));z+=r*.05*br;   // 눈썹뼈
+   const ch=Math.exp(-((x/r)**2/.02+((ny+.72)**2)/.02));z+=r*.08*ch}                // 턱끝
+  if(z<0&&ny>-.2)z*=1.1;p.setXYZ(i,x,y,z)}
+ geo.computeVertexNormals();frontUV(geo,r);const g=new T.Group();g.add(new T.Mesh(geo,new T.MeshLambertMaterial({map:FT})));
+ for(const s of[-1,1]){const e=new T.Mesh(new T.SphereGeometry(.03,6,5),new T.MeshLambertMaterial({color:SKN[1]}));e.scale.set(.45,1,.8);e.position.set(s*r*.98,-.005,-.005);g.add(e)}
+ const hair=new T.Mesh(new T.SphereGeometry(r*1.06,16,10,0,Math.PI*2,0,Math.PI*.48),new T.MeshLambertMaterial({color:HR}));hair.scale.set(1,1.1,1.02);hair.position.set(0,.008,-.01);hair.rotation.x=-.25;g.add(hair);
+ g.userData.tri=16*14*2+2*60+16*10*2;return g}
+// C: 공 머리 + 얼굴 판(늘 카메라를 봄)
+function headC(cam){const r=.13,g=new T.Group();const b=new T.Mesh(new T.SphereGeometry(r,10,8),new T.MeshLambertMaterial({color:SKN[0]}));g.add(b);
+ const h=new T.Mesh(new T.SphereGeometry(r*1.04,10,6,0,Math.PI*2,0,Math.PI*.45),new T.MeshLambertMaterial({color:HR}));h.rotation.x=-.3;g.add(h);
+  const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');x.save();x.beginPath();x.ellipse(256,256,230,250,0,0,7);x.clip();x.drawImage(FT.image,0,0);x.restore();const t=new T.CanvasTexture(c);if('colorSpace' in t)t.colorSpace=T.SRGBColorSpace;const pl=new T.Mesh(new T.PlaneGeometry(r*1.75,r*1.75),new T.MeshLambertMaterial({map:t,transparent:true}));
+ pl.position.z=r*1.03;g.add(pl);g.userData.plane=pl;g.userData.tri=10*8*2+20*2+2;return g}
+// D: 3D 사람 모델(잭 머리)
+let JACK=null;
+function headD(){const g=new T.Group();const {meshes,mats,box}=JACK;const sc=.29/(box.max.y-box.neck);
+ for(const m of meshes){const o=new T.Mesh(m,mats[m.userData.i]);o.renderOrder=m.userData.order;g.add(o)}
+ g.scale.setScalar(sc);g.position.y=-(box.headC)*sc;g.position.z=-box.cz*sc;g.userData.tri=JACK.tri;return g}
+async function loadJack(){const M=await (await fetch('../../chars/jack/jack_game.json')).json();const L=new T.TextureLoader();const meshes=[],mats=[];let tri=0;
+ // 머리 부분만: 목 위
+ const body=M.meshes.find(m=>m.name=='body');let ymax=-1e9;for(const p of body.pos)ymax=Math.max(ymax,p[1]);
+ const neck=ymax-2.9,cut=ymax-3.05;let cz=0,n=0;
+ for(const [i,m] of M.meshes.entries()){if(!['body','eyes','brows','lashes','hair'].includes(m.name))continue;
+  const pos=new Float32Array(m.pos.length*3),uv=new Float32Array(m.uv.length*2);m.pos.forEach((p,j)=>{pos.set(p,j*3);if(m.name=='body'&&p[1]>neck){cz+=p[2];n++}});m.uv.forEach((u,j)=>uv.set(u,j*2));
+  const idx=[];for(let k=0;k<m.idx.length;k+=3){const a=m.idx[k],b=m.idx[k+1],c=m.idx[k+2];if(m.pos[a][1]>cut&&m.pos[b][1]>cut&&m.pos[c][1]>cut)idx.push(a,b,c)}
+  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(pos,3));geo.setAttribute('uv',new T.BufferAttribute(uv,2));geo.setIndex(idx);if(m.n)geo.setAttribute('normal',new T.Float32BufferAttribute(m.n,3));else geo.computeVertexNormals();geo.userData={i,order:m.order||0};
+  const tex=await new Promise(r=>L.load('../../chars/jack/'+m.tex,r,undefined,()=>r(null)));if(tex&&'colorSpace' in tex)tex.colorSpace=T.SRGBColorSpace;
+  const hr=m.name=='hair';mats[i]=new T.MeshLambertMaterial({map:tex,transparent:!!m.alpha&&!hr,alphaTest:hr?.55:m.alpha?.35:0,side:m.alpha?T.DoubleSide:T.FrontSide,depthWrite:!m.alpha||hr,emissive:0x343434,emissiveMap:tex});meshes.push(geo);tri+=idx.length/3}
+ JACK={meshes,mats,box:{max:{y:ymax},neck:cut,headC:ymax-1.6,cz:cz/n},tri}}
+// 블록 몸(D안 행인 비율 그대로)
+function ped(head,col){const g=new T.Group(),M=c=>new T.MeshLambertMaterial({color:c});
+ const add=(geo,c,x,y,z)=>{const m=new T.Mesh(geo,M(c));m.position.set(x,y,z);g.add(m)};
+ add(new T.BoxGeometry(.44,.62,.26),col,0,1.15,0);add(new T.BoxGeometry(.15,.84,.17),0x23283a,-.11,.42,0);add(new T.BoxGeometry(.15,.84,.17),0x23283a,.11,.42,0);
+ add(new T.BoxGeometry(.11,.6,.11),col,-.28,1.15,0);add(new T.BoxGeometry(.11,.6,.11),col,.28,1.15,0);
+ head.position.y+=1.62;g.add(head);return g}
+function shot(s,cam){ren.render(s,cam);const c=document.createElement('canvas');c.width=W*2;c.height=H*2;c.getContext('2d').drawImage(ren.domElement,0,0);return c}
+function views(mk){const out=[];
+ // 정면(약간 비스듬)
+ let s=scene(),cam=new T.PerspectiveCamera(28,1,.01,50);let h=mk(cam);s.add(h);cam.position.set(.18,.03,.62);cam.lookAt(0,0,0);if(h.userData.plane)h.userData.plane.lookAt(cam.position);out.push(shot(s,cam));
+ s=scene();h=mk(cam);s.add(h);cam.position.set(.64,.03,.02);cam.lookAt(0,0,0);if(h.userData.plane)h.userData.plane.lookAt(cam.position.clone().setY(0).normalize().multiplyScalar(.6));out.push(shot(s,cam));
+ // 게임 거리
+ s=scene();const gr=new T.Mesh(new T.PlaneGeometry(40,40),new T.MeshLambertMaterial({color:0x8a84a0}));gr.rotation.x=-Math.PI/2;s.add(gr);
+ cam=new T.PerspectiveCamera(20,1,.1,100);cam.position.set(0,2.2,8);cam.lookAt(0,1.3,0);
+ [0xb02a3a,0x24418f,0x1f6b4a].forEach((c,i)=>{const p=ped(mk(cam),c);p.position.set((i-1)*1.1,0,(i-1)*.4);p.rotation.y=(i-1)*.5;s.add(p);if(p.children.at(-1).userData.plane)p.children.at(-1).userData.plane.lookAt(cam.position)});
+ out.push(shot(s,cam));return [out,h.userData.tri]}
+const ITEMS=[['A 공 머리 + 얼굴 그림','지금 공 머리에 얼굴 그림 한 장을 입힘',headA,'가장 가벼움, 지금 구조 그대로','옆·위에서 보면 공이라 실물감은 낮음'],
+ ['B 다듬은 머리 + 얼굴 그림','공을 눌러 턱·코·이마를 세우고 귀를 붙인 낮은 다각형 머리 + 같은 그림','옆에서 봐도 사람 머리 윤곽, 부담 작음','가까이서는 여전히 그림 얼굴'],
+ ['C 얼굴 판(늘 나를 봄)','공 머리 앞에 얼굴 사진 같은 판을 붙여 카메라 쪽으로 돌림','정면은 가장 실물 같고 가벼움','옆에서 보면 납작한 가면처럼 뜸'],
+ ['D 3D 사람 모델 머리','잭·케이처럼 실제 사람 3D 모델(눈·속눈썹·머리카락 따로) 머리를 얹음','가장 실물, 어느 각도든 자연스러움','머리 하나가 공의 수십 배 무거움 → 가까운 몇 명만 가능']];
+ITEMS[0][2]=headA;ITEMS[1].splice(2,0,headB);ITEMS[2].splice(2,0,headC);ITEMS[3].splice(2,0,headD);
+(async()=>{FT=faceCanvas(SKN[0],SKN[1],HR,LIP);try{await loadJack()}catch(e){console.log('jack',e)}
+ let html='';const cards=[];
+ for(const it of ITEMS){if(it[2]==headD&&!JACK)continue;const [cv,tri]=views(it[2]);cards.push(cv);
+  html+=`<div class="c"><div class="r"></div><div class="l"><span>정면</span><span>옆</span><span>게임 거리 8m(2.5배 확대)</span></div><div class="t"><b>${it[0]}</b>${it[1]}<br><em>○ ${it[3]}</em><br><u>△ ${it[4]}</u><br>머리 하나 삼각형 약 ${tri.toLocaleString()}개 (지금 공 머리 160개)</div></div>`}
+ f.innerHTML=html;document.querySelectorAll('.r').forEach((r,i)=>cards[i].forEach(c=>r.appendChild(c)));document.title='done'})();
+</script></body></html>
