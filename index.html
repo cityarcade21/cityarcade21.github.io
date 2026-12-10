@@ -3935,8 +3935,8 @@ const PED_FACE=(()=>{const [c,g]=cnv(512,512);g.lineCap='round';
     oval=(x,y,rx,ry,fs)=>{g.fillStyle=fs;g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);g.fill()},line=(w,ss,f)=>{g.strokeStyle=ss;g.lineWidth=w;g.beginPath();f();g.stroke()};
   // 명암: 이마·광대 빛, 얼굴 옆·눈두덩·턱 아래 그늘, 머리카락이 이마에 드리운 그림자
   glow(246,150,82,36,'255,255,255',.3);line(34,'rgba(0,0,0,.13)',()=>{g.moveTo(96,132);g.quadraticCurveTo(256,88,416,132)});
-  for(const s of[-1,1]){glow(256+s*100,310,44,22,'255,255,255',.18);oval(256+s*176,340,30,78,'rgba(0,0,0,.1)');oval(256+s*84,236,54,20,'rgba(90,48,32,.1)')}
-  oval(256,494,78,20,'rgba(0,0,0,.14)');glow(256,476,28,14,'255,255,255',.26);
+  for(const s of[-1,1]){glow(256+s*100,310,44,22,'255,255,255',.12);glow(256+s*178,340,34,84,'0,0,0',.07);oval(256+s*84,236,54,20,'rgba(90,48,32,.07)')}
+  glow(256,500,80,20,'0,0,0',.1);glow(256,476,28,14,'255,255,255',.26);
   for(const s of[-1,1]){const ex=256+s*84,ey=262;
     g.fillStyle='#f8f2ec';g.beginPath();g.moveTo(ex-40,ey);g.quadraticCurveTo(ex,ey-28,ex+40,ey);g.quadraticCurveTo(ex,ey+18,ex-40,ey);g.fill();
     g.fillStyle='#4a2e1c';g.beginPath();g.arc(ex,ey-2,15,0,7);g.fill();g.fillStyle='#0b0806';g.beginPath();g.arc(ex,ey-2,7,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(ex+5,ey-7,3,0,7);g.fill();
@@ -3975,14 +3975,21 @@ const PED_G=(()=>{const P=PB,mk=list=>[mk1(list.filter(e=>!e[3])),mk1(list.filte
     const G=new THREE.BufferGeometry();G.setIndex(I);G.setAttribute('position',new THREE.BufferAttribute(Pp,3));G.setAttribute('normal',new THREE.BufferAttribute(N,3));G.setAttribute('aPS',new THREE.BufferAttribute(S,3));G.setAttribute('aUV',new THREE.BufferAttribute(U,3));return G};
   const cyl=(rt,rb,h,n,sx,sz,x,y,z,open)=>new THREE.CylinderGeometry(rt,rb,h,n,1,!!open).scale(sx,1,sz).translate(x,y,z),box=(w,h,d,x,y,z)=>new THREE.BoxGeometry(w,h,d).translate(x,y,z),sph=(r,w,h,t1)=>new THREE.SphereGeometry(r,w,h,0,6.2832,0,t1||Math.PI);
   // 계란형 머리: 세로 1.12배, 턱으로 좁아지고 코·눈썹뼈·턱끝이 살짝 나온다(시안 ped_face_b.html B2 값)
-  const egg=(()=>{const r=.13,g=new THREE.SphereGeometry(r,12,9),p=g.attributes.position;
-    for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);const ny=y/r;y*=1.12;if(ny<0){x*=1-.38*Math.pow(-ny,1.4);z*=1-.12*-ny}
+  // 턱으로 갈수록 좁아지는 계란형(아래쪽은 세로 1.2배): 공 위의 점 → 머리 위의 점. 머리카락 껍질도 이 모양을 따른다(2026-12-10 사용자 선택: 매끈한 윤곽·얼굴선을 따르는 머리카락·보이는 목)
+  const eggP=(x,y,z,r)=>{const ny=y/r;y*=ny<0?1.2:1.12;if(ny<0){x*=1-.44*Math.pow(-ny,1.4);z*=1-.16*-ny}
       if(z>0)z+=r*(.22*Math.exp(-((x/r)**2/.012+(ny+.1)**2/.03))+.05*Math.exp(-((ny-.18)**2)/.006)*(1-Math.min(1,Math.abs(x/r)/.7))+.08*Math.exp(-((x/r)**2/.02+(ny+.72)**2/.02)));
-      if(z<0&&ny>-.2)z*=1.1;p.setXYZ(i,x,y,z)}
-    g.computeVertexNormals();g.userData.face=r;return g})(),ear=s=>new THREE.SphereGeometry(.03,5,3).scale(.45,1,.8).translate(s*.127,-.005,-.005);
+      if(z<0&&ny>-.2)z*=1.1;return [x,y,z]},
+    seam=(g,W,H)=>{g.computeVertexNormals();const n=g.attributes.normal;for(let j=0;j<=H;j++){const a=j*(W+1),b=a+W,x=n.getX(a)+n.getX(b),y=n.getY(a)+n.getY(b),z=n.getZ(a)+n.getZ(b),l=Math.hypot(x,y,z)||1;n.setXYZ(a,x/l,y/l,z/l);n.setXYZ(b,x/l,y/l,z/l)}return g};   // 이음매 줄이 보이지 않게 양쪽 법선을 맞춘다
+  const egg=(()=>{const r=.13,g=new THREE.SphereGeometry(r,16,11),p=g.attributes.position;for(let i=0;i<p.count;i++)p.setXYZ(i,...eggP(p.getX(i),p.getY(i),p.getZ(i),r));seam(g,16,11);g.userData.face=r;return g})(),
+    // 머리카락: 머리 모양을 살짝 키운 껍질. 이마에서는 높고 관자놀이·귀로 갈수록 내려와 뒤통수 아래까지 덮는다
+    hairCap=(()=>{const r=.13,C=12,H=4,P=[],I=[];for(let c=0;c<=C;c++){const ph=c/C*6.2832,dx=Math.sin(ph),dz=Math.cos(ph),d=Math.abs(Math.atan2(dx,dz)),lo=d<.75?.52:d<1.45?.52-(d-.75)/.7*.62:d<2?-.1-(d-1.45)/.55*.4:-.5,t1=Math.acos(lo);
+        for(let k=0;k<=H;k++){const th=t1*k/H,[x,y,z]=eggP(r*Math.sin(th)*dx,r*Math.cos(th),r*Math.sin(th)*dz,r);P.push(x*1.09,y*1.07+.004,z*1.09)}}
+      for(let c=0;c<C;c++)for(let k=0;k<H;k++){const a=c*(H+1)+k,b=a+H+1;I.push(a,a+1,b+1,a,b+1,b)}
+      const g=new THREE.BufferGeometry();g.setIndex(I);g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.computeVertexNormals();const n=g.attributes.normal;
+      for(let k=0;k<=H;k++){const a=k,b=C*(H+1)+k,x=n.getX(a)+n.getX(b),y=n.getY(a)+n.getY(b),z=n.getZ(a)+n.getZ(b),l=Math.hypot(x,y,z)||1;n.setXYZ(a,x/l,y/l,z/l);n.setXYZ(b,x/l,y/l,z/l)}return g})(),ear=s=>new THREE.SphereGeometry(.03,5,3).scale(.45,1,.8).translate(s*.127,-.005,-.005);
   // 턱수염: 머리 모양을 살짝 키운 껍질에서 턱·볼 아래만 남긴다(입 둘레는 비움)
   const beard=(()=>{const g=egg.clone();g.userData={};g.scale(1.08,1.06,1.1).translate(0,-.006,0);const p=egg.attributes.position,ix=egg.index.array,o=[];
-    for(let i=0;i<ix.length;i+=3){let x=0,y=0,z=0;for(let k=0;k<3;k++){x+=p.getX(ix[i+k])/3;y+=p.getY(ix[i+k])/3;z+=p.getZ(ix[i+k])/3}const ny=y/.1456;
+    for(let i=0;i<ix.length;i+=3){let x=0,y=0,z=0;for(let k=0;k<3;k++){x+=p.getX(ix[i+k])/3;y+=p.getY(ix[i+k])/3;z+=p.getZ(ix[i+k])/3}const ny=y/(y<0?.156:.1456);
       if(z>-.02&&ny<-.2&&(ny<-.45?!(ny>-.75&&Math.abs(x)<.035):Math.abs(x)>.07))o.push(ix[i],ix[i+1],ix[i+2])}g.setIndex(o);return g})();
   const leg=s=>mk([[cyl(.085,.0765,.38,5,1,1,0,-.19,0,true)],[cyl(.0765,.068,.38,5,1,1,0,-.57,0,true),15],[box(.13,.09,.27,0,-.795,.045),13],[box(.03,.74,.035,s*.068,-.38,0),6,P.STRIPE,1]]);   // 허벅지 + 정강이(반바지면 피부) + 신발 + 운동복 옆줄
   // 팔: 소매(위팔) + 곧은 팔뚝·손 / 앞으로 굽힌 팔뚝·손 + 든 물건(왼손 커피컵·토트백·쇼핑백, 오른손 휴대폰·서류가방·고양이 이동장)
@@ -3999,7 +4006,7 @@ const PED_G=(()=>{const P=PB,mk=list=>[mk1(list.filter(e=>!e[3])),mk1(list.filte
       ...[.11,.31,.51].map(y=>[cyl(1.02,1.12,.2,8,.24,.157,0,y,0,true),0,P.PUFF,1]),   // 패딩 누빔 3단
       [cyl(1,1,.08,8,.1,.095,0,.65,-.005,true),12,P.SCARF,1],[box(.075,.3,.03,.07,.47,.15),12,P.SCARF,1],   // 목도리
       [box(.27,.44,.17,.3,-.61,-.3),3,P.CARRY],[box(.02,.41,.02,.24,-.185,-.27),5,P.CARRY,1],[box(.02,.41,.02,.36,-.185,-.27),5,P.CARRY,1],[box(.14,.025,.025,.3,.03,-.27),5,P.CARRY,1]]),   // 끄는 캐리어(오른손 뒤)
-    head:mk([[egg,1],[ear(-1),1,0,1],[ear(1),1,0,1],[cyl(.05,.056,.1,6,1,1,0,-.155,-.01,true),9],[sph(.15,8,3,1.7).scale(1,1.1,1).rotateX(-.55).translate(0,.004,-.004),10,P.HS],[cyl(.135,.125,.3,6,1.08,.55,0,-.13,-.087,true),2,P.HL],   // 머리 + 짧은 머리(BUZZ면 짧게 민 색) + 긴 머리 자락
+    head:mk([[egg,1],[ear(-1),1,0,1],[ear(1),1,0,1],[cyl(.05,.056,.17,6,1,1,0,-.2,-.01,true),9],[hairCap,10,P.HS],[cyl(.135,.125,.3,6,1.08,.55,0,-.13,-.087,true),2,P.HL],   // 머리 + 짧은 머리(BUZZ면 짧게 민 색) + 긴 머리 자락
       [cyl(.15,.155,.17,6,1.05,.72,0,-.06,-.055,true),2,P.BOB],[sph(.065,5,3).translate(0,.185,-.06),2,P.BUN],[sph(.19,7,4,2).rotateX(-.5).translate(0,.025,-.02),2,P.AFRO],   // 단발, 올림머리, 아프로
       [sph(.16,8,3,1.32).scale(1,1.1,1).translate(0,.014,-.004),4,P.DOME],[box(.2,.022,.15,0,.05,.185),4,P.CAP],[cyl(.165,.165,.05,8,1,1,0,.075,-.004,true),4,P.BEANIE],   // 모자 뚜껑(야구모자·비니 공용) + 야구모자 챙 / 비니 접은 단
       [cyl(.15,.16,.13,8,1,1.08,0,.15,-.004),4,P.FEDORA],[cyl(.25,.25,.014,8,1,1,0,.088,-.004),4,P.FEDORA],[cyl(.163,.163,.032,8,1,1.08,0,.112,-.004,true),5,P.FEDORA,1],   // 중절모(몸통+챙+띠)
@@ -4148,7 +4155,7 @@ function updatePeds(dt){
     _po.position.set(q.x,dead?.16:0,q.z);_po.rotation.set(0,q.h,0);_po.rotation.order='YXZ';_po.rotation.x=dead?-Math.PI/2*q.fall:0;_po.scale.setScalar(q.sc);_po.updateMatrix();
     const part=(m,x,y,z,rx,sx,sz)=>{_pc.position.set(x,y,z);_pc.rotation.set(rx,0,0);_pc.scale.set(sx||1,1,sz||1);_pc.updateMatrix();_pm.multiplyMatrices(_po.matrix,_pc.matrix);m.setMatrixAt(q.i,_pm)};
     const hs=1/Math.sqrt(q.sc),ax=.235*w+.058,lx=.1*(.5+.5*w);
-    part(PED.torso,0,.86,0,0,w,.75+.25*w);_pc.position.set(0,1.62,0);_pc.rotation.set(0,0,0);_pc.scale.setScalar(hs);_pc.updateMatrix();_pm.multiplyMatrices(_po.matrix,_pc.matrix);PED.head.setMatrixAt(q.i,_pm);   // 키 작은 사람 머리가 너무 작아지지 않게
+    part(PED.torso,0,.86,0,0,w,.75+.25*w);_pc.position.set(0,1.66,0);_pc.rotation.set(0,0,0);_pc.scale.setScalar(hs);_pc.updateMatrix();_pm.multiplyMatrices(_po.matrix,_pc.matrix);PED.head.setMatrixAt(q.i,_pm);   // 키 작은 사람 머리가 너무 작아지지 않게
     part(PED.legL,-lx,.86,0,sw);part(PED.legR,lx,.86,0,-sw);const jab=fi?Math.max(0,Math.sin(q.ph*1.3)):0,jab2=fi?Math.max(0,-Math.sin(q.ph*1.3)):0;
     part(PED.armL,-ax,1.44,0,fl&&q.up?2.6:fi?-.6-jab*1.4:lh===1?-.08-sw*.08:lh===2?-sw*.15:-sw*.8);part(PED.armR,ax,1.44,0,fl&&q.up?2.8:fi?-.6-jab2*1.4:rh===1?-.12:rh===2?sw*.15:rh===3?.42:rh===4?-.25:sw*.8);
     if(nx<PEDX_N&&(q.x-act.x)**2+(q.z-act.z)**2<1150){for(const k of PED_K)PEDX[k].instanceMatrix.array.set(PED[k].instanceMatrix.array.subarray(q.i*16,q.i*16+16),nx*16);
