@@ -218,10 +218,13 @@ function buildV2(X){const THREE=X.THREE,L=(c,e)=>{const m=new THREE.MeshLambertM
   for(const r of V2_LOTS){const P=[];for(let i=0;i<r.length;i+=2)P.push([r[i],r[i+1]]);if(Math.hypot(P[0][0]+430,P[0][1]-40)>330)continue;
     const sh=new THREE.Shape();P.forEach(([x,z],i)=>i?sh.lineTo(x,-z):sh.moveTo(x,-z));const gg=new THREE.ShapeGeometry(sh);gg.rotateX(-Math.PI/2);gg.translate(0,.06,0);lotG.push(gg)}
   if(lotG.length){const am=new THREE.MeshLambertMaterial({color:0x3a3b40,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});for(const gg of lotG){const m=new THREE.Mesh(gg,am);m.receiveShadow=true;X.scene.add(m)}}
+  const lines=[],lineK=new Set();   // 주차 칸 흰 줄(2026-12-10 사용자 선택): 빈 칸에도 칸마다 양옆 줄, 같은 줄은 한 번만
   for(const r of V2_LOTS){if(spots.length>=600)break;const P=[];for(let i=0;i<r.length;i+=2)P.push([r[i],r[i+1]]);if(Math.hypot(P[0][0]+430,P[0][1]-40)>330)continue;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;
     for(const [x,z] of P){const u=x*ca-z*sa,v=x*sa+z*ca;x0=Math.min(x0,u);x1=Math.max(x1,u);z0=Math.min(z0,v);z1=Math.max(z1,v)}
     for(let v=z0+3,row=0;v<z1-2;row++,v+=row%2?5.2:7.2)for(let u=x0+1.5;u<x1-1;u+=2.6){const x=u*ca+v*sa,z=-u*sa+v*ca;
-      if(!inP(P,x,z)||X.roadD(x,z)>-1.8||X.inBuilding(x,z,1.5)||rnd()>.72)continue;spots.push([x,z]);if(spots.length>=600)break}}
+      if(!inP(P,x,z)||X.roadD(x,z)>-1.8||X.inBuilding(x,z,1.5))continue;for(const du of [-1.3,1.3]){const k=Math.round((u+du)*10)+'_'+Math.round(v*10);const U=u+du,E=e=>inP(P,U*ca+(v+e)*sa,-U*sa+(v+e)*ca);if(!lineK.has(k)&&E(-2.3)&&E(2.3)){lineK.add(k);lines.push([U*ca+v*sa,-U*sa+v*ca])}}if(rnd()>.72)continue;spots.push([x,z]);if(spots.length>=600)break}}
+  if(lines.length){const lm=new THREE.MeshLambertMaterial({color:0xe9e9e4,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}),lg=new THREE.PlaneGeometry(.13,4.6);lg.rotateX(-Math.PI/2);
+    const ln=new THREE.InstancedMesh(lg,lm,lines.length),d=new THREE.Object3D();lines.forEach(([x,z],i)=>{d.position.set(x,.07,z);d.rotation.set(0,yaw,0);d.updateMatrix();ln.setMatrixAt(i,d.matrix)});ln.receiveShadow=true;X.scene.add(ln)}
   if(spots.length){const body=new THREE.InstancedMesh(new THREE.BoxGeometry(1.8,.8,4.3),L(0xffffff),spots.length),top=new THREE.InstancedMesh(new THREE.BoxGeometry(1.6,.6,2.3),L(0xffffff),spots.length),d=new THREE.Object3D(),col=new THREE.Color(),GLS=new THREE.Color(0x232a33);   // 지붕 덩어리는 어두운 유리색 쪽으로
     const CC=[0xb8322a,0xe8e8e6,0x23283a,0x8a8d92,0x2a5fb8,0xf2f2f0,0x3c3e42,0x9a7a3a,0x5a6b4a,0xc9c9c4];
     spots.forEach(([x,z],i)=>{d.position.set(x,.62,z);d.rotation.set(0,yaw+(rnd()<.5?0:Math.PI),0);d.updateMatrix();body.setMatrixAt(i,d.matrix);

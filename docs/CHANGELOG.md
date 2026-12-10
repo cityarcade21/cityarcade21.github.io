@@ -774,3 +774,4 @@
 - 잭 달리기 팔: 달릴 때만 팔 붙임·팔꿈치 더 굽힘·쇄골 케이처럼·흔들기 1.25배(KA.jack.run·clr·swr, 사용자 선택 4번, 결과 docs/mockups/jack_run_arm_fix.png). 서 있기·걷기·케이는 그대로
 - (0.335) 2026-12-10 배포: 잭 달릴 때 팔 자연스럽게(window.__KA.jack run·clr·swr, 사용자 선택 4번) 합침
 - 2026-12-10 릴: V2 Auchan 간판 — 철골 받침대 + 두께 있는 큰 빨간 글자 + 밤 네온(시안 lille_auchan 3번), 고층 건물에 'n'이 묻히던 것 고침(extras.js 캐시 v=88)
+- 2026-12-10 릴: V2 둘레 지상 주차장에 칸마다 흰 줄(빈 칸 포함, InstancedMesh 하나, extras.js 캐시 v=89)
