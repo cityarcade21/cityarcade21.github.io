@@ -39,7 +39,8 @@
 - G Résidence Galois A~D: 흰 판 벽, 창 2개 묶음/연하늘 판 엇갈림, 1층 어두운 안쪽+흰 기둥, 5층 15.6m(실제 사진 lille_ref/dorm_galois.jpg, location-etudiant.fr, 시안 참고용만). 둘레 꾸미기 없음
 - C Camus·Bachelard·Boucher·Pythagore: 벽돌+흰 계단실+빨간 세로 금속판. V Vinci·Village Galois·Gustave Eiffel: 벽돌 3층+흰 처마+회색 경사 지붕(엔진 CX.mansard, 높이 13m)
 - C·V 둘레: 소나무, 앞마당 차, 흰 말뚝 줄, 가로등(밤에 켜짐). 칸이 들어오면 한 번 놓음(InstancedMesh, 시험용 `CITY_X.dorms()`). 적용 화면 `docs/mockups/lille_dorm_applied.jpg`
-- 사용자 요청 'Galois 앞에 Resto24': OSM·검색에 없음, 무엇인지 사용자에게 물어 둠
+- Resto24(사용자 요청 'Galois 앞에'): 옛 학생식당 RU Pariselle(2023년쯤 헐리고 2024년 (S)pace Pariselle). 사용자 선택: 옛 모습 `docs/mockups/lille_resto24_old2.html` 2번(사진 그대로 + 앞 주차장) + 사용자가 보낸 모퉁이 사진 `lille_ref/ru_pariselle_user.jpg`('Presto24' 간판). 참고 사진 lille_ref/ru_pariselle_2006·2012(CC BY-SA). 지금 모습 시안 `lille_resto24.html`은 고르지 않음
+  - extras.js `RU`: 칸 건물(무게중심 838.2,1046.7, OSM 높이 짐작 36m)을 8m로, 벽 그림 ruMat, 앞면 = 가장 긴 변(남쪽 56m), 간판·지붕 물건·주차장은 buildRU(시험용 `CITY_X.ru`). 적용 화면 `docs/mockups/lille_resto24_applied.jpg`
 
 ## 남은 일
 - 배포 뒤 실제 주소 확인
@@ -67,3 +68,17 @@
   - 배포 요청: Auchan 9a4f86e, 주차 줄은 아래 커밋으로 함께 요청. **실제 주소 확인 남음**(간판 낮·밤, 주차 줄)
 - 사용자에게 물어 둔 것(답 없음 = 하지 않음): 기숙사 시안 `docs/mockups/lille_dorm.html`(실제 사진 lille_ref/dorm_camus.jpg·dorm_vinci.jpg, Wikimedia Commons CC BY-SA 3.0 Frédéric Kuhlmann) 1 Camus(빨간 세로 금속판+흰 계단실) 2 Vinci(회색 경사 지붕+흰 처마) 3 섞기 4 3번+둘레(소나무·차·말뚝·가로등). 추천은 4번. 지도 데이터엔 건물 종류가 없어 적용하려면 OSM에서 building=dormitory/이름 'Résidence' 건물을 다시 골라야 함
 - 찍기: 안개만 끄고 게임 렌더러로 찍는 스크립트 방식(릴2와 같음). Auchan 간판 찾기 = AdditiveBlending 판(너비 19.55), 주차 줄 = InstancedMesh PlaneGeometry 너비 .13
+
+## 릴4 → 릴5 인수인계 (2026-12-10)
+- 브랜치 `claude/gracious-curie-kmioaw`. 릴4가 한 일
+  - 기숙사 31채(사용자 선택: 섞기+둘레, Galois는 사진 모양만) — 위 "기숙사" 구역. 배포 요청 e5c06f2 → main에 들어감(실제 주소 확인 남음)
+  - Resto24 = 옛 RU Pariselle(사용자 선택: lille_resto24_old2 2번 + 사용자 사진) — 위 "기숙사" 구역 Resto24 줄. 배포 요청 e850120(main 합침, extras.js 캐시 v=93). **반영 확인 남음**
+  - Auchan 간판·주차 줄(766976d)도 main에 들어감. **실제 주소 확인 남음**
+- 남은 일: 실제 주소 https://cityarcade21.github.io/?city=lille 에서 Auchan 간판(낮·밤)·주차 줄·기숙사(Galois 3.1489,50.6090 / Camus 쪽 3.1359,50.6112)·Resto24(Galois 앞, 3.1478,50.6080) 확인. Camus T·U·X 동은 칸 건물과 안 맞아 꾸미지 못함(사용자에게 물어 둠: 1 실제 주소 확인 2 Camus T·U·X 3 Resto24 손보기 4 전부)
+- 찍기: 로컬은 index.html 사본에 `window.__cullFar=(c)=>cullFar(c);`를 넣고 새 카메라로 cullFar 후 window.__R로 렌더(cam_shot.js처럼 visible=true를 쓰면 먼 건물 상자가 겹쳐 보임). 실제 주소는 이 방법을 못 쓰니 at=으로 차를 가까이 두고 게임 화면을 찍는다
+- OSM 받기: maps.mail.ru overpass가 가끔 504 → 잠시 뒤 다시. Wikimedia API는 이 환경에서 자주 막힘 → thumb.wikimedia.org 주소로 직접 받기
+
+## 릴5 (2026-12-10)
+- 0.339로 Resto24 첫 모습 배포 확인. 실제 주소에서 Resto24·Auchan 간판(낮·밤)·Camus 쪽 확인. Galois는 문서 좌표 (912,995)로 찍으면 빈 곳이 나와 확인 못 함(좌표 확인 필요), Auchan 주차 줄도 가까이 못 찍음
+- Resto24 손보기: 사용자 선택 2안(`docs/mockups/lille_resto24_pillars.html`). buildRU에 앞면 길이만큼 2m 내민 위층 상자(3.4~8m, 앞면 벽돌 그림 따로, 아랫면 밝은 회색), 분홍 기둥 12개(4.5m 간격, 충돌 있음), 벽 그림의 칠한 기둥 뺌, 분홍 띠 1m. 간판은 사진 색(초록 P, 파랑·빨강 사선, 노란 24, ▸▸)·5m·위 조명 2개. 적용 화면 `docs/mockups/lille_resto24_pillars_applied.jpg`
+- 남은 손보기 후보(사용자 안 고름): 앞마당 생울타리·잔디, 흰 배기관·R-U 상자, 2층 창문 줄, Camus T·U·X
