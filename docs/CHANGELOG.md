@@ -774,3 +774,4 @@
 - 잭 달리기 팔: 달릴 때만 팔 붙임·팔꿈치 더 굽힘·쇄골 케이처럼·흔들기 1.25배(KA.jack.run·clr·swr, 사용자 선택 4번, 결과 docs/mockups/jack_run_arm_fix.png). 서 있기·걷기·케이는 그대로
 - (0.335) 2026-12-10 배포: 잭 달릴 때 팔 자연스럽게(window.__KA.jack run·clr·swr, 사용자 선택 4번) 합침
 - (맨해튼10) 레지던스 인 메리어트(1717 브로드웨이, 54번가 북서 모서리, 게임 좌표 약 x-228 z-271) 시안 4안 docs/mockups/ny_residence_inn.png, 원본 tools/mockups/ny_residence_inn.html. 사용자 선택 기다림
+- (맨해튼10) 레지던스 인 타임스스퀘어(6번 애비뉴 서쪽 38~39번가, 지도 건물 128.6m 그대로, 사용자 선택 3안): 베이지 돌·파란 세로 창·붉은 갈색 층 띠 벽, 꼭대기 들여 깎은 층, 정면 회색 유리층·RESIDENCE INN 간판·성조기 둘, 밤 창 불빛·간판·꼭대기 조명. city.js landmarks resinn, extras.js 맨 아래 블록. 게임 화면 docs/mockups/ny_resinn_game.jpg
