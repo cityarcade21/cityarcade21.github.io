@@ -15,7 +15,7 @@ const sk=new T.MeshStandardMaterial({color:0xe9b9a2,roughness:.6});
 for(const sg of[1,-1]){const c=new T.Mesh(new T.ConeGeometry(.16*u,.75*u,10),sk);c.scale.z=.45;c.position.set(sg*.82*u,.42*u,-.05*u);c.rotation.z=-sg*1.0;hg.add(c)}
 // 꽃잎 치마
 const pg=new T.Group();pg.position.copy(L('pelvis'));pg.position.y+=0.15*u;
-const pm=new T.MeshStandardMaterial({color:0xff8f7a,side:T.DoubleSide,roughness:.55});const pm2=new T.MeshStandardMaterial({color:0xffc0b0,side:T.DoubleSide,roughness:.55});
+const pm=new T.MeshStandardMaterial({color:0xf6f4f2,side:T.DoubleSide,roughness:.55});const pm2=new T.MeshStandardMaterial({color:0xe6ecf6,side:T.DoubleSide,roughness:.55});
 for(let r=0;r<2;r++)for(let i=0;i<10;i++){const a=(i+(r?.5:0))/10*Math.PI*2;const sh=new T.Shape();sh.moveTo(0,0);sh.bezierCurveTo(.9,-.8,.7,-2.6,0,-3.2);sh.bezierCurveTo(-.7,-2.6,-.9,-.8,0,0);
  const m=new T.Mesh(new T.ShapeGeometry(sh,12),r?pm2:pm);m.scale.setScalar(u*(r?.95:1.1));const o=new T.Group();o.rotation.y=a;m.position.set(0,-(r?.2:0)*u,1.25*u);m.rotation.x=-.42;o.add(m);pg.add(o)}
 // 반짝이 가루
