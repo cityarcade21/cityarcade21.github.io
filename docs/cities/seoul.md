@@ -140,3 +140,6 @@
 - 할 일(사용자 요청): "CU 뒷건물 바나프레소 앞문·후문 다 만들기". 사용자가 건물 주소를 **서초대로78길 26**이라고 알려 줌
 - 서울6이 잘못 짚은 것: 강남대로 359 대우도씨에빛2(지금 shops4의 바나프레소 앞문, roadEdge(84,339,'Gangnam-daero'))로 보고 시안 docs/mockups/seoul_banapresso_back.html을 만듦 → 사용자 주소와 다름. 서초대로78길 26을 nominatim·OSM으로 찾아 그 건물의 앞문·후문을 다시 시안으로(실제 사진 먼저 찾기). 지금 강남대로 359 바나프레소를 옮길지·그대로 둘지는 사용자에게 번호로 묻기
 - 참고: 오벨리스크(bld 572) 동쪽은 강남대로55길, 그 건너 bld 2813(22.7,297.5, 59m)·2155(22,327)·2191, 그 동쪽이 서초대로78길. 사진 찾기는 당근 부동산 단지 페이지(realty.daangn.com/complexes/<id>)의 매물 사진에 외관이 섞여 있을 때가 있음. OSM은 mail.ru overpass(504가 나면 api.openstreetmap.org/api/0.6/... 직접)
+
+## 서울7 (2026-12-10)
+- 바나프레소 삼성타운점(서초대로78길 26 강남선인빌딩, 지도 bld 2812 가운데 16.3,283.2, 55m): 사용자 선택 시안 docs/mockups/seoul_banapresso_samsungtown.html 2번. extras.js shops4: 앞문 roadEdge(29.8,279.7,'Seocho-daero 78-gil')(정식 가게, 예전 359 모양), 후문 roadEdge(7.6,291,'Gangnam-daero 55-gil')(면 남쪽, 작은 유리문 + 세로 돌출 간판, 밤 분홍 네온). 강남대로 359 바나프레소는 사용자 선택으로 없앰. 그 건물 엔진 기본 상점은 noShop으로 뺌(isSI). 가게·건물 실제 사진은 못 찾음(다이닝코드·식신 등 자동 접속 거부, 카카오 검색은 막힘). 게임 모습 seoul_banapresso_samsungtown_ingame.png·_back_ingame.png
