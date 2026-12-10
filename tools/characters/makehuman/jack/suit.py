@@ -1,0 +1,133 @@
+# 잭 옷 ① 흰 셔츠 + 검은 슬랙스 + 벨트 (2026-12-10, "잭 의상" 세션). 지금 게임 옷을 케이 옷 방식(기본 몸 + 옷 파일)으로 다시 만든다.
+# 남의 옷 파일을 쓰지 않고 몸 단면을 재서 직접 짠다(../outfits/garment.py).
+# 잭 몸을 케이 크기·위치로 잠깐 옮겨(골반·목 높이 맞춤) 케이 옷 도구의 높이 숫자를 그대로 쓰고, 다 짠 옷은 다시 잭 크기로 되돌린다.
+# python3 suit.py <잭 기본몸 game json> <출력 옷 json>
+# 메시 3개: shirt(흰 셔츠, 넣어 입음, 윗단추 하나 풂, 긴 소매) · pants(검은 슬랙스) · belt(검은 가죽 + 은색 버클)
+import json, os, sys
+import numpy as np
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'outfits'))
+from garment import (Body, hull_radius, smooth_rows, grid_mesh, hide_faces, runs, mesh_json, torso_tube, sleeve,
+                     near_weights, combine, shoulder_section)
+
+SRC, DST = sys.argv[1], sys.argv[2]
+E = lambda k, d: float(os.environ.get(k, d))
+M = json.load(open(SRC))
+# 잭 → 케이 좌표: 골반(2.48→1.18)과 목(8.07→6.16)을 맞춘다
+bn = {b['name']: b for b in M['bones']}
+PJ, NJ = bn['pelvis']['head'][1], bn['neck_01']['head'][1]; PK, NK = 1.18, 6.16
+S_ = (NJ - PJ) / (NK - PK)
+fw = lambda P: (np.asarray(P, float) - [0, PJ, 0]) / S_ + [0, PK, 0]
+bw = lambda P: (np.asarray(P, float) - [0, PK, 0]) * S_ + [0, PJ, 0]
+body = next(m for m in M['meshes'] if m['name'] == 'body')
+body['pos'] = fw(np.array(body['pos']).reshape(-1, 3)).tolist()
+for b in M['bones']:
+    for k in ('head', 'tail'):
+        if k in b: b[k] = fw(b[k]).tolist()
+B = Body(M)
+trunk = ~B.isarm & ~B.ishead
+
+NECK = E('NECK', 6.25); YV = E('YV', 5.55); VK = E('VK', 0.5)          # 목 높이, 윗단추 하나 푼 작은 V 바닥
+WAIST = E('WAIST', 1.66); BW = E('BW', 0.30)                            # 벨트 윗선(앞), 벨트 폭 (원래 옷: 앞 30.2cm → 케이 좌표 1.66)
+HEM = WAIST - E('TUCKD', 0.35)                                           # 셔츠 끝단: 바지 속에 넣음
+OFF = E('OFF', 0.07); ANKLE = E('ANKLE', -6.85); POFF = E('POFF', 0.06)
+
+# ---- 셔츠 몸판
+ytop = lambda p: min(NECK, YV + np.sin(min(p, np.pi / 2)) * 1.0 / VK) if p < np.pi / 2 else NECK
+T = torso_tube(B, ytop, HEM, OFF, FLARE=0.0, C=64, R=40, top=NECK + 0.1, hem_ease=0.0, hang_from=None,
+               sec=shoulder_section(B, E('XSH', 1.9)), top_smooth=(4.9, 40))
+X = T['X']; R_, C_ = X.shape[:2]; th, phi = T['th'], T['phi']
+U = np.tile(np.arange(C_) / C_, (R_, 1)); V = 0.02 + 0.76 * T['s'][:, None] * np.ones((1, C_))
+p0, u0, f0 = grid_mesh(X, U, V)
+parts = [(p0, u0, f0, np.ones(len(p0)))]
+# 깃(shirt.py와 같은 방식): 목 뒤로 돌아가는 서는 띠 + 바깥으로 접혀 내려온 깃, 앞 끝은 뾰족하게
+cs = [c for c in list(range(C_ // 2 + 4, C_)) + list(range(0, C_ // 2 - 3)) if phi[c] > 0.3]
+top = X[0, cs]; rad = np.stack([np.sin(th[cs]), np.zeros(len(cs)), np.cos(th[cs])], 1)
+front = np.exp(-(phi[cs] / 0.8) ** 2)
+r1 = top + rad * 0.03 + [0, 0.15, 0]
+r2 = top + rad * (0.12 + 0.1 * front[:, None]) - np.array([0, 1, 0]) * (0.26 + 0.32 * front)[:, None]
+Xc = np.stack([top, r1, r2]); n = len(cs)
+for _ in range(3): Xc[:, 1:-1] = 0.25 * Xc[:, :-2] + 0.5 * Xc[:, 1:-1] + 0.25 * Xc[:, 2:]
+pc, uc, fc = grid_mesh(Xc, np.tile(np.linspace(0, 1, n), (3, 1)), np.tile(np.array([0.985, 0.99, 0.995])[:, None], (1, n)), closed_u=False)
+sh_ = np.full((3, n), 0.94); sh_[2] = E('CEDGE', 0.72); sh_[0] = 0.85   # 흰 깃이 몸판에 묻히지 않게 끝선을 어둡게
+parts.append((pc, uc, fc, sh_.ravel()))
+# 긴 소매: 손목까지, 끝 커프스는 조금 두툼하게
+SL1 = E('SL1', 1.95)
+off = lambda t: E('SLO', 0.09) + 0.03 * t + 0.035 * np.clip((t - (SL1 - 0.22)) / 0.04, 0, 1) - 0.03 * np.clip((t - 1.55) / 0.2, 0, 1)
+arm_in = np.zeros(len(B.P), bool)
+for sd in ('l', 'r'):
+    Xs, ts, ins = sleeve(B, sd, E('SL0', -0.15), SL1, off, CS=24, RS=30); arm_in |= ins
+    RS, CS = Xs.shape[:2]
+    p, u, f = grid_mesh(Xs, np.tile(np.arange(CS) / CS, (RS, 1)), np.tile(np.linspace(0.80, 0.98, RS)[:, None], (1, CS)))
+    cl = np.ones((RS, CS + 1)); cl[ts > SL1 - 0.2] = 0.93
+    parts.append((p, u, f, cl.ravel()))
+spos, suv, sF, scol, spans = combine(parts)
+nt = spans[0][1]; sl = np.zeros(len(spos), bool); sl[spans[1][1]:] = True
+SW = near_weights(B, spos, trunk)
+SW[sl] = near_weights(B, spos[sl], B.isarm | (B.bonew(('clavicle',)) > 0.3), k=6)
+shm = (np.abs(spos[:, 0]) > 1.0) & (spos[:, 1] > 4.5) & ~sl
+SW[shm] = near_weights(B, spos[shm], np.ones(len(B.P), bool))
+
+# ---- 슬랙스: 다리마다 허리부터 구두 위까지 곧은 통(knitwide.py 바지에서 넓히기를 줄임)
+CL, RL = 28, 50
+ang = 2 * np.pi * np.arange(CL) / CL
+leg_in = np.zeros(len(B.P), bool); lparts = []; RTOP = []
+for side in (1, -1):
+    ys = np.linspace(WAIST + 0.02, ANKLE, RL)
+    cen = []; rr = []
+    for y in ys:
+        q = B.section(y); q = q[q[:, 0] * side > -0.02]
+        if len(q) < 8: q = qprev                               # 구두 속(몸이 지워진 곳)은 바로 위 단면을 그대로
+        qprev = q
+        ov = 0.14 * np.clip((y + 0.2) / 0.8, 0, 1)
+        if y > -0.2: q = np.vstack([q, [[-side * ov, q[:, 1].min()], [-side * ov, q[:, 1].max()]]])
+        c = np.array([np.median(q[:, 0]) if y < 0.6 else side * 0.6, np.median(q[:, 1])])
+        cen.append(c); rr.append(hull_radius(q, c, ang))
+    cen = np.array(cen); rr = np.array(rr)
+    for k in range(4): cen = np.vstack([cen[:1], 0.5 * cen[1:-1] + 0.25 * (cen[2:] + cen[:-2]), cen[-1:]])
+    rr = np.maximum(smooth_rows(rr.copy(), 2), rr)
+    for _ in range(6):
+        S = rr.copy(); S[1:-1] = 0.5 * rr[1:-1] + 0.25 * (rr[2:] + rr[:-2]); rr = np.maximum(S, rr)
+    kn = int(np.searchsorted(-ys, 0.3))                       # 허벅지 아래로는 곧게 떨어지는 통(종아리에 붙지 않음)
+    for i in range(kn + 1, RL):
+        rr[i] = np.maximum(rr[i], rr[i - 1] * E('TAPER', 0.985)); rr[i] = 0.5 * rr[i] + 0.5 * rr[i].mean()
+    Xl = np.zeros((RL, CL, 3))
+    for i, y in enumerate(ys):
+        r = rr[i] + POFF + E('LOOSE', 0.05) * np.clip((0.6 - y) / 2.0, 0, 1) + E('TUCK', 0.06) * np.clip((y - HEM + 0.3) / 0.3, 0, 1)   # 셔츠 끝을 덮게
+        Xl[i, :, 0] = cen[i, 0] + np.sin(ang) * r; Xl[i, :, 1] = y; Xl[i, :, 2] = cen[i, 1] + np.cos(ang) * r
+    lparts.append(grid_mesh(Xl, np.tile(np.arange(CL) / CL, (RL, 1)), np.tile(np.linspace(0.02, 0.98, RL)[:, None], (1, CL))) + (np.ones(RL * (CL + 1)),))
+    sel = (B.P[:, 0] * side > -0.05) & (B.P[:, 1] < WAIST - 0.1) & (B.P[:, 1] > ANKLE + 0.15) & ~B.isarm
+    yi = np.clip(np.interp(-B.P[:, 1], -ys, np.arange(RL)), 0, RL - 1).astype(int)
+    d = B.P[:, [0, 2]] - cen[yi]; a = np.arctan2(d[:, 0], d[:, 1]) % (2 * np.pi); ai = np.round(a / (2 * np.pi) * CL).astype(int) % CL
+    leg_in |= sel & (np.hypot(d[:, 0], d[:, 1]) < rr[yi, ai] + POFF * 0.5)
+    print('leg', side, 'thigh r', round(float(rr[kn].mean()), 2), 'hem r', round(float(rr[-1].mean()), 2))
+ppos, puv, pF, pcol, pspans = combine(lparts)
+PW = np.zeros((len(ppos), B.NB))
+for k, side in enumerate((1, -1)):
+    a_, b_ = pspans[k]
+    PW[a_:b_] = near_weights(B, ppos[a_:b_], trunk & (B.P[:, 0] * side > -0.1))
+
+# ---- 벨트: 허리 둘레 띠(바지 겉에 살짝). 버클은 그림(앞 가운데 u 0.5)
+CB = 72; thb = np.pi + 2 * np.pi * np.arange(CB) / CB; yb = np.linspace(WAIST + 0.01, WAIST - BW, 4)
+Xb = np.zeros((len(yb), CB, 3))
+for i, y in enumerate(yb):
+    q = B.section(y); cz = np.median(q[:, 1]); r = hull_radius(q, np.array([0, cz]), thb)
+    r = smooth_rows(r[None].copy(), 3)[0] + POFF + E('TUCK', 0.06) + E('BOFF', 0.035)
+    Xb[i, :, 0] = np.sin(thb) * r; Xb[i, :, 1] = y; Xb[i, :, 2] = cz + np.cos(thb) * r
+bpos, buv, bF = grid_mesh(Xb, np.tile(np.arange(CB) / CB, (len(yb), 1)), np.tile(np.linspace(0.97, 0.03, len(yb))[:, None], (1, CB)))
+BWt = near_weights(B, bpos, trunk)
+
+# ---- 숨길 몸
+pit = (np.abs(B.P[:, 0]) > 0.95) & (np.abs(B.P[:, 0]) < 2.15) & (B.P[:, 1] > 4.4) & (B.P[:, 1] < 5.4)
+inside = T['inside'] & (np.abs(B.P[:, 0]) < 1.55)
+hid = set(hide_faces(B, spos[:nt], sF[:len(f0)], inside=inside, margin_ring=False).tolist())
+hid |= set(np.nonzero((pit | arm_in | leg_in)[B.F].all(1))[0].tolist())
+waist_in = (B.P[:, 1] < WAIST + 0.05) & (B.P[:, 1] > HEM - 0.4) & ~B.isarm   # 셔츠 끝~벨트 사이 살
+hid |= set(np.nonzero(waist_in[B.F].all(1))[0].tolist())
+hid = sorted(hid)
+
+meshes = [mesh_json('shirt', bw(spos), suv, sF, SW, B.NB, 'shirt_01.jpg', {'double': True, 'rough': 0.85, 'col': np.round(scol, 2).tolist()}, nsmooth=3),
+          mesh_json('pants', bw(ppos), puv, pF, PW, B.NB, 'pants_01.jpg', {'double': True, 'rough': 0.8}, nsmooth=2),
+          mesh_json('belt', bw(bpos), buv, bF, BWt, B.NB, 'belt_01.jpg', {'rough': 0.5}, nsmooth=1)]
+print('shirt', len(spos), 'pants', len(ppos), 'belt', len(bpos), 'tris', len(sF) + len(pF) + len(bF), 'hidden body faces', len(hid))
+json.dump({'shape': 'suit', 'meshes': meshes, 'hide': runs(hid)}, open(DST, 'w'), separators=(',', ':'))
+print('size', os.path.getsize(DST))
