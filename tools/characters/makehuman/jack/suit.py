@@ -53,10 +53,10 @@ sh_ = np.full((3, n), 0.94); sh_[2] = E('CEDGE', 0.72); sh_[0] = 0.85   # 흰 �
 parts.append((pc, uc, fc, sh_.ravel()))
 # 긴 소매: 손목까지, 끝 커프스는 조금 두툼하게
 SL1 = E('SL1', 1.95)
-off = lambda t: E('SLO', 0.09) + 0.03 * t + 0.035 * np.clip((t - (SL1 - 0.22)) / 0.04, 0, 1) - 0.03 * np.clip((t - 1.55) / 0.2, 0, 1)
+off = lambda t: E('SLO', 0.09) + 0.03 * t + 0.035 * np.clip((t - (SL1 - 0.22)) / 0.04, 0, 1) - 0.03 * np.clip((t - 1.55) / 0.2, 0, 1) - E('SHTUCK', 0.2) * np.clip((0.12 - t) / 0.25, 0, 1)   # 소매 머리는 조여서 몸판 어깨 속으로 넣는다
 arm_in = np.zeros(len(B.P), bool)
 for sd in ('l', 'r'):
-    Xs, ts, ins = sleeve(B, sd, E('SL0', -0.1), SL1, off, CS=int(E('SCS', 18)), RS=int(E('SRS', 24))); arm_in |= ins
+    Xs, ts, ins = sleeve(B, sd, E('SL0', -0.15), SL1, off, CS=int(E('SCS', 18)), RS=int(E('SRS', 24))); arm_in |= ins
     RS, CS = Xs.shape[:2]
     p, u, f = grid_mesh(Xs, np.tile(np.arange(CS) / CS, (RS, 1)), np.tile(np.linspace(0.80, 0.98, RS)[:, None], (1, CS)))
     cl = np.ones((RS, CS + 1)); cl[ts > SL1 - 0.2] = 0.93
@@ -67,11 +67,18 @@ SW = near_weights(B, spos, trunk)
 SW[sl] = near_weights(B, spos[sl], B.isarm | (B.bonew(('clavicle',)) > 0.3), k=6)
 shm = (np.abs(spos[:, 0]) > 1.0) & (spos[:, 1] > 4.5) & ~sl
 SW[shm] = near_weights(B, spos[shm], np.ones(len(B.P), bool))
-if E('SKINW', 1) > 0:   # 2026-12-10: 잭은 팔을 옆으로 든 자세로 만들어져 팔을 내리면 소매 머리가 어깨 위로 계단처럼 튀어나옴 → 어깨 둘레는 가까운 몸 살 묶음값을 그대로(몸과 같이 움직임)
-    allw = near_weights(B, spos, np.ones(len(B.P), bool), k=6)
-    yS = bw(spos)[:, 1]; reg = np.clip((spos[:, 1] - 4.2) / 0.6, 0, 1) * np.clip((np.abs(spos[:, 0]) - 0.7) / 0.4, 0, 1)
-    reg[sl] = np.maximum(reg[sl], np.clip((spos[sl, 1] - 4.0) / 0.6, 0, 1))
-    SW = (1 - reg[:, None]) * SW + reg[:, None] * allw
+# 2026-12-10(어려운 일 13): 잭은 팔을 옆으로 든 자세로 만들어져 팔을 많이 내린다. 소매 머리가 위팔 뼈에 통째로 묶이면 어깨 위로 계단처럼 튀어나온다
+# → 몸판은 팔 뼈를 따르지 않고(쇄골·등뼈만), 소매는 어깨(t=GA0)에서 몸판과 같이 있다가 위팔 가운데(t=GA1)까지 서서히 팔 뼈로 넘어간다(케이 어깨처럼 둥글게 접힘)
+armb = np.array([any(n.startswith(p_) for p_ in ('upperarm', 'lowerarm', 'uppertwist', 'lowertwist', 'hand')) for n in B.bn])
+def noarm(W):
+    W = W.copy(); W[:, armb] = 0; return W / (W.sum(1)[:, None] + 1e-9)
+TW = noarm(near_weights(B, spos, trunk | (B.bonew(('clavicle',)) > 0.3), k=6))
+SW[~sl] = noarm(SW[~sl])
+GA0, GA1 = E('GA0', 0.05), E('GA1', 0.6)
+for k in (1, 2):
+    a_, b_ = spans[-3 + k][0], spans[-3 + k][1]; n_ = b_ - a_; RS_ = len(ts); tv = np.repeat(ts, n_ // RS_)
+    g = np.clip((tv - GA0) / (GA1 - GA0), 0, 1); g = g * g * (3 - 2 * g)
+    SW[a_:b_] = g[:, None] * SW[a_:b_] + (1 - g[:, None]) * TW[a_:b_]
 
 # ---- 슬랙스: 다리마다 허리부터 구두 위까지 곧은 통(knitwide.py 바지에서 넓히기를 줄임)
 CL, RL = int(E('PCL', 22)), int(E('PRL', 36))
@@ -123,7 +130,7 @@ bpos, buv, bF = grid_mesh(Xb, np.tile(np.arange(CB) / CB, (len(yb), 1)), np.tile
 BWt = near_weights(B, bpos, trunk)
 
 # ---- 숨길 몸
-pit = (np.abs(B.P[:, 0]) > 0.95) & (np.abs(B.P[:, 0]) < 2.15) & (B.P[:, 1] > 4.4) & (B.P[:, 1] < 5.4)
+pit = (np.abs(B.P[:, 0]) > E('PITX', 0.75)) & (np.abs(B.P[:, 0]) < 2.15) & (B.P[:, 1] > 4.4) & (B.P[:, 1] < E('PITY', 6.5)) & ~B.ishead   # 어깨 위 살까지(팔을 내리면 몸판과 소매 사이로 비치던 곳)
 inside = T['inside'] & (np.abs(B.P[:, 0]) < 1.55)
 hid = set(hide_faces(B, spos[:nt], sF[:len(f0)], inside=inside, margin_ring=False).tolist())
 hid |= set(np.nonzero((pit | arm_in | leg_in)[B.F].all(1))[0].tolist())

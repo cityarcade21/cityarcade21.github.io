@@ -58,4 +58,5 @@
 - 옷 모양: `python3 suit.py <game/hero_game.json> <suit.json>` — 셔츠·바지·벨트 메시 3개, 삼각형 약 8천. 잭 몸을 케이 좌표(골반·목 높이)로 옮겨 ../outfits/garment.py를 그대로 쓰고 되돌린다. 그림: `python3 tex_suit.py <폴더> 01|02`
 - 결과: `chars/jack/outfits/`(base.json, suit.json, list.json, 그림). 형식은 `docs/room1009_outfits.md`와 같다. 확인 사진 `docs/mockups/jack_suit02_3d.jpg`
 - 확인: ../outfits/view.html과 lib/three.min.js를 한 폴더에 두고 그 폴더만 서버로 열어 `view.html?base=<base.json>&outfit=<suit.json>&texmap=shirt:shirt_02.jpg,pants:pants_02.jpg,belt:belt_02.jpg&P={"arms":{"l":{"raise":-50},"r":{"raise":-50}}}`. 찍기 `node shot_outfit.js <접두어> <쿼리…>`
-- 남은 것: 팔을 내리면 어깨(소매 머리와 몸판 사이)가 계단처럼 각짐(잭 몸이 팔을 옆으로 든 자세로 만들어져서. 어깨 둘레 묶음값을 몸 살과 같게 해 구멍은 없앰, `SKINW`). 목 앞 깃 끝이 조금 거침. 게임(index.html kayModel) 연결은 아직
+- 어깨 계단 고침(2026-12-10, 어려운 일 13): 원인은 소매 머리가 위팔 뼈에 통째로 묶여 팔을 내릴 때 어깨 위로 돌아 나온 것. suit.py에서 ① 몸판은 팔 뼈를 따르지 않게(쇄골·등뼈만, `noarm`) ② 소매는 어깨(t=`GA0` 0.05)에서 몸판과 같이 있다가 위팔 가운데(t=`GA1` 0.6)까지 서서히 팔 뼈로 넘어가게 ③ 소매 머리를 조여 몸판 속으로(`SL0` -0.15, `SHTUCK` 0.2) ④ 어깨 위 살 숨김 범위를 넓힘(`PITX` 0.75, `PITY` 6.5). 예전 `SKINW` 방식은 뺌. 팔 -75·-50·0·+40도, 앞·옆·뒤 확인: `docs/mockups/jack_shoulder_fix2.jpg`(윗줄 맨 왼쪽이 고치기 전). scipy 필요(`pip install scipy`)
+- 남은 것: 목 앞 깃 끝이 조금 거침. 게임(index.html kayModel) 연결은 아직(사용자에게 어디에 넣을지 물어서 정함)
