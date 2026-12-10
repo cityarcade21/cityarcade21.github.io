@@ -79,6 +79,6 @@
 - OSM 받기: maps.mail.ru overpass가 가끔 504 → 잠시 뒤 다시. Wikimedia API는 이 환경에서 자주 막힘 → thumb.wikimedia.org 주소로 직접 받기
 
 ## 릴5 (2026-12-10)
-- 0.339로 Resto24 첫 모습 배포 확인. 실제 주소에서 Resto24·Auchan 간판(낮·밤)·Camus 쪽 확인. Galois는 문서 좌표 (912,995)로 찍으면 빈 곳이 나와 확인 못 함(좌표 확인 필요), Auchan 주차 줄도 가까이 못 찍음
-- Resto24 손보기: 사용자 선택 2안(`docs/mockups/lille_resto24_pillars.html`). buildRU에 앞면 길이만큼 2m 내민 위층 상자(3.4~8m, 앞면 벽돌 그림 따로, 아랫면 밝은 회색), 분홍 기둥 12개(4.5m 간격, 충돌 있음), 벽 그림의 칠한 기둥 뺌, 분홍 띠 1m. 간판은 사진 색(초록 P, 파랑·빨강 사선, 노란 24, ▸▸)·5m·위 조명 2개. 적용 화면 `docs/mockups/lille_resto24_pillars_applied.jpg`
+- 0.339로 Resto24 첫 모습 배포 확인. 실제 주소에서 Resto24·Auchan 간판(낮·밤)·Camus 쪽 확인. Galois(A 907,997 · D 940,1018, DORMS의 G 줄)도 실제 주소 낮·밤 확인(`docs/mockups/lille_live_galois_resto24.jpg`). 빈 곳으로 나왔던 까닭: 찍기용 새 카메라가 게임 카메라의 cullFar 결과(visible=false)를 물려받음 → 찍을 곳 90m 안의 숨은 물체 중 먼 건물용 단색 재질(material.userData.src)이 아닌 것만 visible=true로 두고 찍으면 됨. Auchan 주차 줄은 아직 가까이 못 찍음
+- Resto24 손보기: 사용자 선택 2안(`docs/mockups/lille_resto24_pillars.html`). buildRU에 앞면 길이만큼 2m 내민 위층 상자(3.4~8m, 앞면 벽돌 그림 따로, 아랫면 밝은 회색), 분홍 기둥 12개(4.5m 간격, 충돌 있음), 벽 그림의 칠한 기둥 뺌, 분홍 띠 1m. 간판은 사진 색(초록 P, 파랑·빨강 사선, 노란 24, ▸▸)·5m·위 조명 2개. 적용 화면 `docs/mockups/lille_resto24_pillars_applied.jpg`. 0.340으로 배포, 실제 주소 낮·밤 확인
 - 남은 손보기 후보(사용자 안 고름): 앞마당 생울타리·잔디, 흰 배기관·R-U 상자, 2층 창문 줄, Camus T·U·X
