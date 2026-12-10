@@ -784,4 +784,67 @@ const riMat=()=>RI.m||(RI.m=momaTex((x,y,W,H)=>{x.fillStyle='#a8927c';x.fillRect
   const fm=new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(fc),side:THREE.DoubleSide});
   for(const z of [cz-5,cz+5]){const p=add(new THREE.CylinderGeometry(.05,.05,3,6),pole,FX+1.6,7.3,z,g);p.rotation.z=-.6;const f=add(new THREE.PlaneGeometry(1.5,1),fm,FX+2.6,8.2,z,g);f.rotation.y=Math.PI/2}
   X.scene.add(g);X.addFar(g,cx,cz,140,true)}}
+/* ---- 2026-12-10 뱅크 오브 아메리카 타워·뉴욕 타임스 빌딩(맨해튼11, 사용자 선택 둘 다 4안, 시안 docs/mockups/ny_boa.png·ny_nyt.png) ----
+   BoA: 6번 애비뉴 서쪽 42~43번가(지도 건물 270.6m 그대로). 은빛 유리 + 가는 세로 창살, 비스듬히 솟은 결정 꼭대기 + 첨탑(지붕 위 약 95m),
+        6번 애비뉴·42번가 쪽 면에 비스듬히 접힌 어두운 면과 빛나는 접힌 선. 밤: 꼭대기가 하얗게 빛남, 첨탑 끝 불빛
+   NYT: 8번 애비뉴 동쪽 40~41번가(지도 건물 230.1m). 유리 + 하얀 가로 막대, 네 모서리는 막대 없이 유리 + X자 철골,
+        지붕 위로 솟은 막대 가림막 + 마스트(약 91m), 8번 애비뉴 쪽 주황 로비 + 신문 이름 간판. 밤: 막대 사이 사무실 불빛, 마스트 끝 빨간 불 */
+const BN={};
+const boaMat=()=>BN.b||(BN.b=momaTex((x,y,W,H)=>{const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#c4d6e6');g.addColorStop(.5,'#8eaac4');g.addColorStop(1,'#b2c8db');x.fillStyle=g;x.fillRect(0,0,W,H);
+  for(let r=0;r<H;r+=32){x.fillStyle='rgba(225,236,246,.55)';x.fillRect(0,r,W,2);for(let c=0;c<W;c+=12){if(Math.random()<.22){x.fillStyle='rgba(60,90,120,.18)';x.fillRect(c,r+2,12,30)}if(Math.random()<.3){y.fillStyle='#e8f0ff';y.fillRect(c+1,r+4,10,26)}}}
+  x.fillStyle='rgba(240,246,252,.7)';for(let c=0;c<W;c+=12)x.fillRect(c,0,1.5,H)},0xe8f0ff));
+const nytMat=()=>BN.n||(BN.n=momaTex((x,y,W,H)=>{x.fillStyle='#5f748a';x.fillRect(0,0,W,H);
+  for(let r=0;r<H;r+=32)for(let c=0;c<W;c+=24){x.fillStyle='rgba(40,60,80,.25)';x.fillRect(c,r,1,32);if(Math.random()<.4){y.fillStyle='#ffe3a8';y.fillRect(c+1,r+3,22,27)}}
+  for(let r=0;r<H;r+=32)for(let k=4;k<29;k+=4){x.fillStyle='#c9cccd';x.fillRect(0,r+k,W,2);y.fillStyle='#000';y.fillRect(0,r+k,W,2)}},0xffe3a8));
+const nytCorner=()=>BN.c||(BN.c=momaTex((x,y,W,H)=>{x.fillStyle='#7f95a8';x.fillRect(0,0,W,H);
+  for(let r=0;r<H;r+=32)if(Math.random()<.5){y.fillStyle='#ffe3a8';for(let c=0;c<W;c+=48)y.fillRect(c+6,r+6,36,22)}
+  x.strokeStyle='#5c6672';x.lineWidth=4;x.beginPath();for(let r=0;r<H;r+=64)for(let c=0;c<W;c+=48){x.moveTo(c,r);x.lineTo(c+48,r+64);x.moveTo(c+48,r);x.lineTo(c,r+64);x.moveTo(c,r);x.lineTo(c+48,r)}x.stroke();},0xffe3a8));
+const facePlane=(w,h,mat,u0)=>{const g=new THREE.PlaneGeometry(w,h),uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,(u0||0)+uv.getX(i)*w/32,uv.getY(i)*h/48);return new THREE.Mesh(g,mat)};
+{const w2=CX.lmWall;CX.lmWall=(lm,X)=>{if(lm.boa||lm.nyt){if(lm.b)lm.b.noShop=1;return lm.boa?boaMat():nytMat()}return w2(lm,X)}}
+{const A7=CX.afterLandmarks;CX.afterLandmarks=X=>{A7&&A7(X);
+  const add=(g,m,x,y,z,par)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);(par||X.scene).add(o);return o};
+  // ---------- 뱅크 오브 아메리카 타워 ----------
+  {const lm=X.LANDMARKS.find(l=>l.boa&&l.b);window.__boa=!!lm;if(lm){
+    const [x0,z0,x1,z1]=lm.b.bb,h=lm.b.h,cz=(z0+z1)/2,D=z1-z0,L=x1-x0,g=new THREE.Group();
+    // 꼭대기: 서쪽 낮고 동쪽 높은 비스듬한 결정(능선 Q→P) + 첨탑
+    const cm=new THREE.MeshLambertMaterial({color:0xd7e6f2,emissive:0x9fbfff,flatShading:true,fog:false});NIGHT.mats.push(cm);
+    const A=[x0,h,z0],B=[x1,h,z0],C=[x1,h,z1],Dd=[x0,h,z1],P=[x1-12,h+62,cz+6],Q=[x0+L*.3,h+14,cz-4];
+    const tris=[[Dd,C,P],[Dd,P,Q],[B,A,Q],[B,Q,P],[C,B,P],[A,Dd,Q]],pos=[];for(const t of tris)for(const v of t)pos.push(...v);
+    const cg=new THREE.BufferGeometry();cg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));cg.computeVertexNormals();add(cg,cm,0,0,0,g);
+    const sm=new THREE.MeshLambertMaterial({color:0xe6edf3});add(new THREE.CylinderGeometry(.25,1.6,36,8),sm,P[0],P[1]+16,P[2],g);
+    for(const s of [glow(X,0xffffff,8,.9,P[0],P[1]+35,P[2],1),glow(X,0xcfe2ff,90,.35,P[0]-20,h+30,cz,1)])s.material.fog=false;
+    // 접힌 면: 6번 애비뉴(동, x=x1)·42번가(남, z=z1) 면에 어두운 사다리꼴 + 빛나는 접힌 선
+    const dm=new THREE.MeshLambertMaterial({color:0x6a8aa8,transparent:true,opacity:.55,depthWrite:false}),lm2=new THREE.MeshLambertMaterial({color:0xf4f9fd,emissive:0xcfe2ff,fog:false});NIGHT.mats.push(lm2);
+    const quad=(pts,m)=>{const p=[];for(const k of [0,1,2,0,2,3])p.push(...pts[k]);const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(p,3));q.computeVertexNormals();const o=new THREE.Mesh(q,m);o.material.side=THREE.DoubleSide;g.add(o)};
+    const e=.25,ezA=z0+D*.3,ezB=z0+D*.55;quad([[x1+e,0,z0],[x1+e,0,ezA],[x1+e,h,ezB],[x1+e,h,z0]],dm);
+    const sxA=x1-L*.32,sxB=x1-L*.1;quad([[x1,0,z1+e],[sxA,0,z1+e],[sxB,h-20,z1+e],[x1,h-20,z1+e]],dm);
+    const line=(a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],l=Math.hypot(dx,dy,dz),o=add(new THREE.BoxGeometry(.5,l,.5),lm2,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,g);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(dx/l,dy/l,dz/l))};
+    line([x1+e+.1,0,ezA],[x1+e+.1,h,ezB]);line([sxA,0,z1+e+.1],[sxB,h-20,z1+e+.1]);
+    X.scene.add(g);X.addFar(g,(x0+x1)/2,cz,170,true)}}
+  // ---------- 뉴욕 타임스 빌딩 ----------
+  {const lm=X.LANDMARKS.find(l=>l.nyt&&l.b);window.__nyt=!!lm;if(lm){
+    const [x0,z0,x1,z1]=lm.b.bb,h=lm.b.h,cx=(x0+x1)/2,cz=(z0+z1)/2,D=z1-z0,L=x1-x0,g=new THREE.Group(),CW=6,e=.2,Y0=9;
+    // 트인 모서리: 네 모서리 양쪽 면에 막대 없는 유리 + X 철골(폭 6m)
+    const km=nytCorner(),hh=h-Y0;
+    for(const [px,pz] of [[x0,z0],[x1,z0],[x1,z1],[x0,z1]]){const sx=px===x0?1:-1,sz=pz===z0?1:-1;
+      const a=facePlane(CW,hh,km);a.position.set(px+sx*CW/2,Y0+hh/2,pz-sz*e);a.rotation.y=sz>0?Math.PI:0;g.add(a);
+      const b=facePlane(CW,hh,km);b.position.set(px-sx*e,Y0+hh/2,pz+sz*CW/2);b.rotation.y=sx>0?-Math.PI/2:Math.PI/2;g.add(b)}
+    // 지붕 위 막대 가림막(16m, 모서리는 비움) + 기둥
+    const [rc,rx]=X.cnv(64,128);rx.clearRect(0,0,64,128);rx.fillStyle='#ecece8';for(let k=0;k<128;k+=8)rx.fillRect(0,k,64,4);
+    const rt=new THREE.CanvasTexture(rc);rt.wrapS=rt.wrapT=THREE.RepeatWrapping;const rm=new THREE.MeshLambertMaterial({map:rt,transparent:true,alphaTest:.5,side:THREE.DoubleSide});
+    const SH=16,scr=(w,x,z,ry)=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(w,SH),rm);p.material.map.repeat.set(1,SH/4);p.position.set(x,h+SH/2,z);p.rotation.y=ry;g.add(p)};
+    scr(L-2*CW,cx,z0,0);scr(L-2*CW,cx,z1,0);scr(D-2*CW,x0,cz,Math.PI/2);scr(D-2*CW,x1,cz,Math.PI/2);
+    const pm=new THREE.MeshLambertMaterial({color:0xb8bcc2}),pp=[];for(let x=x0+CW;x<=x1-CW+.1;x+=(L-2*CW)/6){pp.push([new THREE.BoxGeometry(.4,SH,.4),M4(x,h+SH/2,z0)],[new THREE.BoxGeometry(.4,SH,.4),M4(x,h+SH/2,z1)])}
+    for(let z=z0+CW;z<=z1-CW+.1;z+=(D-2*CW)/3){pp.push([new THREE.BoxGeometry(.4,SH,.4),M4(x0,h+SH/2,z)],[new THREE.BoxGeometry(.4,SH,.4),M4(x1,h+SH/2,z)])}add(merge(pp),pm,0,0,0,g);
+    // 마스트
+    add(new THREE.CylinderGeometry(.35,1.1,91,8),new THREE.MeshLambertMaterial({color:0xc9cdd3}),cx,h+45.5,cz,g);glow(X,0xff3020,7,.85,cx,h+91,cz,1).material.fog=false;
+    // 8번 애비뉴(서, x=x0) 쪽 주황 로비 + 신문 이름
+    const om=new THREE.MeshLambertMaterial({color:0xb04818,emissive:0xff8a3c,emissiveIntensity:.05});NIGHT.mats.push(om);
+    const lo=add(new THREE.PlaneGeometry(D-2*CW-2,7),om,x0-.3,3.5,cz,g);lo.rotation.y=-Math.PI/2;
+    const mu=[];for(let z=z0+CW+1;z<=z1-CW-1;z+=2.5)mu.push([new THREE.BoxGeometry(.2,7,.15),M4(x0-.4,3.5,z)]);add(merge(mu),new THREE.MeshLambertMaterial({color:0x9aa0a8}),0,0,0,g);
+    const [c,t]=X.cnv(1024,96);t.fillStyle='#d8dadd';t.fillRect(0,0,1024,96);t.fillStyle='#1a1a1a';t.font='bold 64px "Old English Text MT",UnifrakturMaguntia,Georgia,serif';t.textAlign='center';t.textBaseline='middle';t.fillText('The New York Times',512,52);
+    const sg=add(new THREE.PlaneGeometry(D-2*CW-2,(D-2*CW-2)*96/1024),new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(c)}),x0-.35,8.2,cz,g);sg.rotation.y=-Math.PI/2;
+    for(let i=0;i<4;i++)glow(X,0xff9a50,8,.5,x0-1.5,3.5,z0+CW+(D-2*CW)*(i+.5)/4,1);
+    X.scene.add(g);X.addFar(g,cx,cz,150,true)}}
+}}
 return CX})();
