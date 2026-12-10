@@ -76,3 +76,10 @@
 - 게임 시험: 서버 8802 + `node tools/characters/makehuman/jack/game_shot.js <접두어> <fit>`(이 문서 위 "확인 방법"과 같은 순서, 서기·걷기·달리기 × 앞·옆·뒤)
 - 게임 시험 결과(docs/mockups/jack_outfits_game.jpg, 오류 없음): 두 벌 모두 서기·걷기·달리기 정상. 달릴 때 옆에서 보면 등·어깨 셔츠가 혹처럼 부풂(예전 옷에도 있던 것인지 비교 필요)
 - 남은 것: 사용자에게 게임 사진 보여 주고 배포 여부 묻기, 달릴 때 등 부풂, 운전석 잭 확인, 목 앞 깃 끝 거침. 배포는 승인 뒤 main 합쳐 배포 세션에
+
+## 잭의상2 (2026-12-10)
+
+- 달릴 때 등·어깨 셔츠 부풂: suit.py `GA0` 0·`GA1` 0.12(소매가 어깨에서 바로 팔 뼈를 따름). 전후 `docs/mockups/jack_run_bulge_fix.jpg`
+- 상체 근육 "보통"(사용자 선택, 후보 `docs/mockups/jack_muscle.jpg` 2번, 값 `muscle_cands.json` "2"): 가슴 pectoral-incr 1.0, 등 dorsi-incr 0.4, V자 vshape-incr 0.3, 위팔 muscle-incr 1.0. jack.json에 넣고 base.json·suit.json·bare.json 다시 만듦. 캐릭터 고르기 카드용 jack_game.json은 예전 몸 그대로
+- 옷 네 벌(list.json): suit_01 흰 셔츠, suit_02 하늘색, suit_03 검은 셔츠(tex_suit.py 03)+검은 바지, bare_01 웃통 벗음(`NOSHIRT=1 python3 suit.py … bare.json`)+검은 바지. 게임 시험 `docs/mockups/jack_outfits_game.jpg`(4줄, 오류 없음)
+- 남은 것: 배포 여부(사용자 결정), 운전석 잭 확인, 목 앞 깃 끝 거침

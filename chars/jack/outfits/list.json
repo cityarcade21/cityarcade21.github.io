@@ -1,2 +1,4 @@
 [{"id":"suit_01","shape":"suit","name":"흰 셔츠 + 검은 슬랙스 + 검은 벨트","tex":{"shirt":"shirt_01.jpg","pants":"pants_01.jpg","belt":"belt_01.jpg"}},
- {"id":"suit_02","shape":"suit","name":"하늘색 버튼다운 셔츠 + 베이지 면바지 + 갈색 벨트","tex":{"shirt":"shirt_02.jpg","pants":"pants_02.jpg","belt":"belt_02.jpg"}}]
+ {"id":"suit_02","shape":"suit","name":"하늘색 버튼다운 셔츠 + 베이지 면바지 + 갈색 벨트","tex":{"shirt":"shirt_02.jpg","pants":"pants_02.jpg","belt":"belt_02.jpg"}},
+ {"id":"suit_03","shape":"suit","name":"검은 셔츠 + 검은 슬랙스 + 검은 벨트","tex":{"shirt":"shirt_03.jpg","pants":"pants_01.jpg","belt":"belt_01.jpg"}},
+ {"id":"bare_01","shape":"bare","name":"웃통 벗음 + 검은 슬랙스 + 검은 벨트","tex":{"pants":"pants_01.jpg","belt":"belt_01.jpg"}}]
