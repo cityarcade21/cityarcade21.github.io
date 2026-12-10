@@ -133,3 +133,13 @@
 - 서초파라곤(서초대로74길 29, 지도 bld 45, 47m)·강남역 한화오벨리스크(74길 27, bld 572, 45m): 시안 docs/mockups/seoul_paragon.html A1·B1, 실제 사진 seoul_paragon_ref.jpg·seoul_obelisk_ref.jpg(당근 부동산 단지 페이지). extras.js 끝 pgBuild·obBuild(엔진 건물 대신 그림, 엔진 기본 상점 없음). 게임 모습 seoul_paragon_ingame.png·seoul_obelisk_cu_ingame.png
 - 파라곤: 북쪽 끝이 낮은 4단 계단 + 유리 경사(사진은 74길에서 동쪽을 보고 찍어 왼쪽=북쪽), 크림색 세로 구역 2곳은 5.7m부터(아래는 청류벽·스타벅스 간판). 스타벅스는 사용자 답 "서초파라곤 1층" → 지금 자리(74길 쪽 면, 청류벽 옆) 그대로 둠. 엔진 상점이 사라져 이제 파라곤 1층으로 보임
 - 오벨리스크는 파라곤 북쪽(시안 C 그림은 남쪽으로 잘못 그림). 74길 쪽 1층 CU(OSM 점, 진열대 그림)·남쪽 옆 bread&co·고리 조형물
+- CU를 왼편(북쪽) 가게 자리까지 넓힘(간판 17m). 깐부치킨·파라곤·오벨리스크 배포 요청함(8b5f09f) → `git fetch origin main` 후 CHANGELOG·실제 주소로 반영 확인
+
+## 서울6 → 서울7 (2026-12-10, 사용자가 "서울7에서"라고 해서 넘김)
+- 브랜치 claude/seoul-flatmerge
+- 할 일(사용자 요청): "CU 뒷건물 바나프레소 앞문·후문 다 만들기". 사용자가 건물 주소를 **서초대로78길 26**이라고 알려 줌
+- 서울6이 잘못 짚은 것: 강남대로 359 대우도씨에빛2(지금 shops4의 바나프레소 앞문, roadEdge(84,339,'Gangnam-daero'))로 보고 시안 docs/mockups/seoul_banapresso_back.html을 만듦 → 사용자 주소와 다름. 서초대로78길 26을 nominatim·OSM으로 찾아 그 건물의 앞문·후문을 다시 시안으로(실제 사진 먼저 찾기). 지금 강남대로 359 바나프레소를 옮길지·그대로 둘지는 사용자에게 번호로 묻기
+- 참고: 오벨리스크(bld 572) 동쪽은 강남대로55길, 그 건너 bld 2813(22.7,297.5, 59m)·2155(22,327)·2191, 그 동쪽이 서초대로78길. 사진 찾기는 당근 부동산 단지 페이지(realty.daangn.com/complexes/<id>)의 매물 사진에 외관이 섞여 있을 때가 있음. OSM은 mail.ru overpass(504가 나면 api.openstreetmap.org/api/0.6/... 직접)
+
+## 서울7 (2026-12-10)
+- 바나프레소 삼성타운점(서초대로78길 26 강남선인빌딩, 지도 bld 2812 가운데 16.3,283.2, 55m): 사용자 선택 시안 docs/mockups/seoul_banapresso_samsungtown.html 2번. extras.js shops4: 앞문 roadEdge(29.8,279.7,'Seocho-daero 78-gil')(정식 가게, 예전 359 모양), 후문 roadEdge(7.6,291,'Gangnam-daero 55-gil')(면 남쪽, 작은 유리문 + 세로 돌출 간판, 밤 분홍 네온). 강남대로 359 바나프레소는 사용자 선택으로 없앰. 그 건물 엔진 기본 상점은 noShop으로 뺌(isSI). 가게·건물 실제 사진은 못 찾음(다이닝코드·식신 등 자동 접속 거부, 카카오 검색은 막힘). 게임 모습 seoul_banapresso_samsungtown_ingame.png·_back_ingame.png
