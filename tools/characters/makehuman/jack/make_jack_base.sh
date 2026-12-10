@@ -5,7 +5,7 @@
 set -e; R=${1:?재료폴더}; O=${2:?출력폴더}; mkdir -p "$O"; cd "$(dirname "$0")/.."
 M=$R/mpfb/mpfb/data
 python3 jack/tex_jack.py $R/sys $O >/dev/null
-python3 -c "import json,sys;d=json.load(open('jack/jack.json'));d['parts']=[p for p in d['parts'] if p['name']!='suit'];json.dump(d,open(sys.argv[1],'w'))" $O/cfg.json
+python3 -c "import json,sys;d=json.load(open(sys.argv[2]));d['parts']=[p for p in d['parts'] if p['name']!='suit'];json.dump(d,open(sys.argv[1],'w'))" $O/cfg.json ${CFG:-jack/jack.json}
 python3 -I build.py $M $R/sys $O $O/cfg.json | tail -1
 python3 -I rig.py $M $O $O/model.json $O/j.r.json >/dev/null
 python3 -I expr.py $M $O $O/model.json $O/j.r.json $O/jack.json >/dev/null
