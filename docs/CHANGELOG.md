@@ -824,3 +824,4 @@
 - 2026-12-10 릴: Resto24 = 옛 학생식당 RU Pariselle(지금 (S)pace Pariselle 자리, 36m로 잘못 짐작된 건물을 8m 2층으로) — 옛 벽(1층 흰 벽·분홍 기둥, 위 갈색 벽돌·띠창·분홍 테), 지붕 R-U 상자·이름판·환기구, 모퉁이 Presto24·세로 RESTAURANT·PAST'RIA 간판(사용자 사진), 앞 주차장 차 16대·말뚝·배전함(시안 lille_resto24_old2 2번), extras.js 캐시 v=93
 - (0.339) 2026-12-10 배포: K 새 옷 2가지(brasuit_01~03·bikiniwide_01, Room1009·운전게임·카지노)·잭 의상 여섯 벌·릴4 Resto24 합침, extras.js v=93
 - 2026-12-10 새 캐릭터 블랙레드(가면 용병) 3D 모델 확정: tools/characters/makehuman/blackred, docs/mockups/blackred_final.jpg (게임 미연결, 대사는 데드풀대사1 세션)
+- 2026-12-10 PO8: 새 캐릭터 블랙레드 게임 연결(고르기 카드 3장·폭 같게·긴 이름 15px, idle.js WHO·칼 빼고 틀 높이 v=285, 걷기·달리기·운전석 잭 팔 값, 대체 사진 img/chars/blackred.webp = tools/characters/card_photo.js). 대사는 잭 대사에 이름만 Blackred, 목소리·혼잣말 자막 없음(데드풀대사1 결과 기다림). 확인 tools/tests/blackred_game_shot.js
