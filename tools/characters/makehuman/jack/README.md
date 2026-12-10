@@ -73,5 +73,6 @@
 
 - 브랜치 `claude/jack-outfits`. 사용자 결정: 기본 몸+옷 파일 방식, 옷 두 벌(suit_01 흰 셔츠+검은 바지+검은 벨트, suit_02 하늘색 버튼다운+베이지 면바지+갈색 벨트, 검은 구두 그대로), 넣을 곳은 게임(질문 4의 1번). Room1009·사진은 고르지 않음
 - 게임 연결: index.html `kayModel`에서 잭도 `chars/jack/outfits/base.json` + `kayFit`(list.json에서 무작위 한 벌, 시험 `?char=jack&fit=suit_02`). list.json의 `tex`가 메시별 객체면 `F.tex[m.name]`을 씀. 캐릭터 고르기 카드(chars/idle.js)는 예전 jack_game.json 그대로
-- 게임 시험: 서버 8802 + `node <스크래치>/game_shot.js <접두어> <fit>`(이 문서 위 "확인 방법"과 같은 순서, 서기·걷기·달리기 × 앞·옆·뒤)
-- 남은 것: 게임 화면 확인 결과에 따라 고칠 것(달리기·운전석), 목 앞 깃 끝 거침, 확인 뒤 main 합쳐 배포 세션에 요청
+- 게임 시험: 서버 8802 + `node tools/characters/makehuman/jack/game_shot.js <접두어> <fit>`(이 문서 위 "확인 방법"과 같은 순서, 서기·걷기·달리기 × 앞·옆·뒤)
+- 게임 시험 결과(docs/mockups/jack_outfits_game.jpg, 오류 없음): 두 벌 모두 서기·걷기·달리기 정상. 달릴 때 옆에서 보면 등·어깨 셔츠가 혹처럼 부풂(예전 옷에도 있던 것인지 비교 필요)
+- 남은 것: 사용자에게 게임 사진 보여 주고 배포 여부 묻기, 달릴 때 등 부풂, 운전석 잭 확인, 목 앞 깃 끝 거침. 배포는 승인 뒤 main 합쳐 배포 세션에
