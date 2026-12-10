@@ -219,3 +219,9 @@
 - 시안 docs/mockups/jamsil_hotel_lake.html(1 실제 그대로 / 2 +옥상 간판 / 3 +밤 조명 / 4 벽만) → 2
 - 코드: extras.js krMats의 KM.hotel(흰 타일 벽, 32m에 창 8칸), CX.wallMat가 호텔에 M.hotel, lm7 ⑦에서 벽마다 아치 판(5.5m 한 칸)·꼭대기 유리 판(3.4m), 호수 쪽 옥상 간판(크림·갈색 세리프)과 입구 금색 글자. info.hotelLake={faces,sign}
 - 시험: 로컬 서버 대신 playwright route로 파일을 직접 주는 cam_shot 변형(모든 물체 보이게 하는 줄을 빼야 벽 무늬가 보임). 안 한 것: 밤 조명(3안), 휴대폰 확인
+
+## BBQ치킨 석촌점 (2026-12-10, 잠실10, 시안 docs/mockups/jamsil_bbq.html 2번 "1 + 옥상 bb·q 간판", 실명 사용자 요청)
+- 실제: 서울 송파구 석촌호수로18길 11 1층. 네이버 검색 가게 정보 좌표 127.1012518, 37.5059505 → 게임 bld1223(중심 -195,389, 17×16m, 13.2m). 18길이 서쪽(긴 벽 11m)·남쪽(9.6m)을 돌고 사이 모서리 벽 3.6m
+- 참조 사진: 네이버 검색 "BBQ 석촌점" 방문자 리뷰 사진(흰 타일 4층 모서리 건물, 1층 위 짙은 회색 간판띠에 빨간 테두리 bb·q 상자 + 흰 OLIVE CHICKEN, 모서리 회색 경사 차양, 하늘색 기둥, 유리 안 빨간 네온 "The Best Recipe", 옆 창 치킨 포스터). 네이버 플레이스 사진 페이지는 "과도한 접근"으로 막힘. 옥상 간판은 사진에 없음(사용자가 2번 고름)
+- 코드: extras.js lm10(X)(lm8 다음, CX.init 사슬) + CX.wallMat 감싸기(BBQM: 흰 타일 줄눈 + 4m마다 흰 틀 청록 2쪽 창, b.noShop=true). 벽은 바깥 방향 BBQ_DIR(main·corner·side)로 고름. 긴 벽·남쪽 벽에 1층 유리(3.4m)·간판띠(4.0m), 모서리에 경사 차양+bb·q 상자, 옥상 간판 9.3m(앞뒤 두 면, 다리 2개, 긴 벽 쪽 3m 안)
+- 미니맵 이름(city.js landmarks): BBQ치킨 석촌점. 확인용 window.__lm10 {roof, main, side, corner}. 결과 화면 docs/mockups/jamsil_bbq_done_street.png·_air.png
