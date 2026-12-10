@@ -3,6 +3,14 @@ import json,sys,numpy as np
 d=json.load(open(sys.argv[1]));m=d['meshes'][0];W=float(sys.argv[3]);YT=float(sys.argv[4])
 P=np.array(m['pos'],float);UV=np.array(m['uv'],float);N=np.array(m['n'],float).reshape(-1,3)
 SI=np.array(m['skinIndex']).reshape(-1,4);SW=np.array(m['skinWeight'],float).reshape(-1,4);F=np.array(m['idx']).reshape(-1,3)
+import os
+DR=os.environ.get('DRAPE')   # 열린 앞판을 가슴 꼭짓점에서 아래로 곧게 떨어뜨림(몸 따라 안으로 말려 들지 않게): 기울기(z/높이)
+if DR is not None:
+  YA=float(os.environ.get('YA',4.25));fr=(P[:,2]>0.2)&(P[:,1]<YA)
+  xb=np.linspace(0,1.4,15);za=[P[(np.abs(np.abs(P[:,0])-xx)<0.12)&(np.abs(P[:,1]-YA)<0.2)&(P[:,2]>0),2].max(initial=0) for xx in xb]
+  zt=np.interp(np.abs(P[:,0]),xb,za)-float(DR)*(YA-P[:,1])
+  fade=np.clip((1.25-np.abs(P[:,0]))/0.35,0,1)*np.clip((YA-P[:,1])/0.25,0,1)**0.5
+  nz=np.where(fr,P[:,2]+np.maximum(zt-P[:,2],0)*fade,P[:,2]);print('moved',(nz>P[:,2]+1e-4).sum());P[:,2]=nz
 w=np.interp(P[:,1],[0,YT-0.5,YT],[W,W,0.0])
 s=np.where((P[:,2]>0.15)&(P[:,1]<YT),np.abs(P[:,0])-w,1.0)  # >0 남김
 s[np.abs(s)<1e-4]=1e-4
