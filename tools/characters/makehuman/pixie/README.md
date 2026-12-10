@@ -75,3 +75,9 @@
 ## 재현 확인 (2026-12-10 밤, 새 세션)
 - 위 'v8 확정' 순서 그대로 다시 만들어 같은 모습이 나오는 것을 확인함. 시안 `docs/mockups/pixie3d_v8_confirmed.png`(정면·뒤·얼굴)
 - 찍을 때 s_pix.json은 그대로 두고, post·face만 v8 값으로 바꾼 복사본을 썼다(9번)
+
+## v9 날씬한 체형 후보 (docs/mockups/pixie3d_v9_slim.png, 2026-12-10 사용자 선택 대기)
+- 사용자 요청: "완전히 날씬하게, 팔다리도 가늘고, 드레스도 타이트하게"
+- 체형: `python3 -I pixie/slim.py pixie/cfg_face1.json <cfg> <1~4>` (1 날씬, 2 아주 날씬, 3 가녀린 요정, 4 가녀리고 긴 다리). 팔 둘레를 0.9까지 줄이면 팔꿈치가 울퉁불퉁해져 0.75로 낮춤
+- 원피스: `FLARE=0 GAP=0.02 SM=12 HEMD=6.0`으로 dress.py 실행(몸을 따라 붙고 허벅지 중간까지), 꽃잎 치마는 `addPixie({glow:0.1,skirt:{off:1}})`로 뺌. 꽃잎 치마를 좁혀 남기는 방법(`skirt:{r,tilt,w,len}`)은 틈이 벌어져 쓰지 않음
+- 한 벌 만들기: `FLARE=0 GAP=0.02 SM=12 HEMD=6.0 bash pixie/make.sh <R> <텍스처 폴더> <새 출력> <cfg>` (v8 확정 4~8번을 묶음)

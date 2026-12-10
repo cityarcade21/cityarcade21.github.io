@@ -14,10 +14,12 @@ const hg=new T.Group();hg.position.copy(L('head'));
 const sk=new T.MeshStandardMaterial({color:0xfbf3f2,emissive:0xeef6ff,emissiveIntensity:(opt&&opt.glow!=null)?opt.glow:.15,roughness:.5});
 for(const sg of[1,-1]){const cg=new T.ConeGeometry(.16*u,.75*u,10);cg.translate(0,.3*u,0);const c=new T.Mesh(cg,sk);c.scale.z=.45;c.position.set(sg*.6*u,.3*u,.12*u);c.rotation.z=-sg*1.0;hg.add(c)}
 // 꽃잎 치마
+// opt.skirt={r:허리에서 떨어진 거리,tilt:벌어지는 각,w:꽃잎 너비,len:길이,off:1이면 꽃잎 치마 없음} 타이트한 원피스는 off:1로 두고 dress.py의 HEMD로 길이를 정한다
+const SK=Object.assign({r:1.25,tilt:-.42,w:1,len:1},opt&&opt.skirt);
 const pg=new T.Group();pg.position.copy(L('pelvis'));pg.position.y+=0.15*u;
 const pm=new T.MeshStandardMaterial({color:0x5a84c6,side:T.DoubleSide,roughness:.55});const pm2=new T.MeshStandardMaterial({color:0x4672b8,side:T.DoubleSide,roughness:.55});
-for(let r=0;r<2;r++)for(let i=0;i<10;i++){const a=(i+(r?.5:0))/10*Math.PI*2;const sh=new T.Shape();sh.moveTo(0,0);sh.bezierCurveTo(.9,-.8,.7,-2.6,0,-3.2);sh.bezierCurveTo(-.7,-2.6,-.9,-.8,0,0);
- const m=new T.Mesh(new T.ShapeGeometry(sh,12),r?pm2:pm);m.scale.setScalar(u*(r?.95:1.1));const o=new T.Group();o.rotation.y=a;m.position.set(0,-(r?.2:0)*u,1.25*u);m.rotation.x=-.42;o.add(m);pg.add(o)}
+if(!SK.off)for(let r=0;r<2;r++)for(let i=0;i<10;i++){const a=(i+(r?.5:0))/10*Math.PI*2;const sh=new T.Shape();sh.moveTo(0,0);sh.bezierCurveTo(.9,-.8,.7,-2.6,0,-3.2);sh.bezierCurveTo(-.7,-2.6,-.9,-.8,0,0);
+ const m=new T.Mesh(new T.ShapeGeometry(sh,12),r?pm2:pm);m.scale.set(u*(r?.95:1.1)*SK.w,u*(r?.95:1.1)*SK.len,1);const o=new T.Group();o.rotation.y=a;m.position.set(0,-(r?.2:0)*u,SK.r*u);m.rotation.x=SK.tilt;o.add(m);pg.add(o)}
 // 반짝이 가루
 const sp=new T.Group();const sm=new T.MeshBasicMaterial({color:0xfff2a8});let s=7;const rnd=()=>(s=(s*9301+49297)%233280)/233280;
 for(let i=0;i<70;i++){const t=rnd();const m=new T.Mesh(new T.SphereGeometry((.03+rnd()*.05)*u,6,4),sm);m.position.set((Math.sin(t*9)*3+(rnd()-.5)*2)*u,(1+t*14)*u,(-1.5+rnd()*2)*u);sp.add(m)}
