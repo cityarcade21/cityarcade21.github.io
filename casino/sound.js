@@ -3,7 +3,7 @@
 // CasinoSound(ctx, dest, {style:'lounge'|'ambient', music, crowd}) -> {start(), stop(), set(name, vol)}
 (function(){
 function CasinoSound(ac,dest,opt){
- opt=Object.assign({style:'lounge',music:.5,crowd:.5,voices:9,pause:[.8,4],phrase:[1,4.5],firstWait:0},opt||{});
+ opt=Object.assign({style:'lounge',music:.5,crowd:.5,voices:9,pause:[.8,4],phrase:[1,4.5],firstWait:0,card:.1},opt||{});
  const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
  const mf=n=>440*Math.pow(2,(n-69)/12);
  const out=ac.createGain();out.gain.value=1;out.connect(dest);
@@ -88,6 +88,9 @@ function CasinoSound(ac,dest,opt){
   const s=noise(),f=ac.createBiquadFilter(),g=ac.createGain();f.type='lowpass';f.frequency.value=900;g.gain.value=.05;s.connect(f);f.connect(g);g.connect(crowdG);s.start();nodes.push(s)}
 
  return{
+  // card dealt: soft felt slide (2026-12-09 user choice: candidate 1 docs/mockups/casino_sound/card1_slide.mp3, "quieter, barely audible")
+  card(v){if(!alive)return;const t=ac.currentTime+.01,s=noise(),f=ac.createBiquadFilter(),g=ac.createGain();f.type='bandpass';f.Q.value=.7;f.frequency.setValueAtTime(1800,t);f.frequency.exponentialRampToValueAtTime(3200,t+.16);
+   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v==null?opt.card:v,t+.05);g.gain.exponentialRampToValueAtTime(.0005,t+.16);s.connect(f);f.connect(g);g.connect(out);s.start(t);s.stop(t+.2)},
   start(){if(alive)return;alive=true;bar=0;musicBar();room();for(let i=0;i<opt.voices;i++)later(voice,i*rnd(80,500))},
   stop(){alive=false;timers.forEach(clearTimeout);timers=[];nodes.forEach(n=>{try{n.stop()}catch(e){}});nodes=[];out.gain.setTargetAtTime(0,ac.currentTime,.1)},
   set(k,v){if(k==='music')musicG.gain.setTargetAtTime(v,ac.currentTime,.2);if(k==='crowd')crowdG.gain.setTargetAtTime(v,ac.currentTime,.2);if(k==='all')out.gain.setTargetAtTime(v,ac.currentTime,.2)}

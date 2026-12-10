@@ -17,7 +17,7 @@ window.CITY={
   credit:'Map data: © OpenStreetMap contributors (ODbL) · Elevation: Copernicus GLO-30',
   billboards:['KATHMANDU','काठमाडौं','THAMEL','NAMASTE','नमस्ते','MOMO','TREKKING','TAXI'],
   places:['Boudhanath','Patan','Bhaktapur','Swayambhu hill','Pashupati','a Thamel rooftop','New Road','the bus park'],
-  style:{
+  style:{pedPal:[.8,1.2,1,1.4],
     street:'blue',streetSigns:true,subway:false,crowd:{lon:85.3105,lat:27.7140,r:300},shopReach:14,
     // 위층 간판: 서울·방콕과 같은 방식(낮은 상가 건물 층마다 간판, 세로 돌출간판), 네팔 글자와 영어 섞기
     floorSignMaxH:24,floorSignChance:.6,floorSignSkip:.2,floorSignVertical:.45,neonCount:50,floorSignStack:true,acUnits:false,

@@ -1,0 +1,59 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#15151c;font-family:'Noto Sans CJK KR',sans-serif;color:#eee;width:390px}
+h1{font-size:17px;margin:12px 14px 2px}p.s{font-size:11px;color:#aab;margin:0 14px 8px;line-height:1.4}
+.c{background:#22222c;border-radius:10px;overflow:hidden;margin:0 10px 8px}
+.c svg{display:block;width:100%;height:auto}
+.t{padding:6px 10px 8px;font-size:10.5px;color:#aab;line-height:1.45}.t b{font-size:13px;color:#fff;margin-right:6px}
+</style></head><body>
+<h1>행인 얼굴형 5종 (실물에 가깝게)</h1><p class="s">실제 사람 비율: 눈은 머리 높이 한가운데, 귀는 눈썹~코끝 사이, 목·광대·턱선·입술 모양을 살림. 한 얼굴형에 남녀·피부색 2명씩. 오른쪽 작은 줄은 게임 거리(약 8m)</p>
+<div id="f"></div>
+<p class="s">게임에 넣는 방법: 얼굴형마다 낮은 다각형 머리 모양 1개 + 얼굴 그림 1장. 5종을 섞으면 행인 그리기 묶음이 머리만 5개로 늘어 휴대폰 부담은 조금 늘어남(몸통·팔다리는 그대로)</p>
+<script>
+// 얼굴형: W 광대, J 턱각, C 턱끝, H 세로, T 이마 (반지름 배율)
+const SH=[['F1 둥근형','광대·턱 폭이 비슷하고 턱선이 부드러움',{W:.80,J:.70,C:.36,H:.98,T:.74}],
+ ['F2 계란형','광대가 가장 넓고 턱으로 갈수록 좁아짐. 가장 흔한 비율',{W:.72,J:.58,C:.27,H:1.05,T:.68}],
+ ['F3 각진형','턱각이 뚜렷하고 이마·광대·턱 폭이 비슷함',{W:.76,J:.74,C:.42,H:1.0,T:.74}],
+ ['F4 긴형','폭보다 세로가 길고 볼이 곧음',{W:.64,J:.57,C:.30,H:1.13,T:.62}],
+ ['F5 하트형','이마가 넓고 턱끝이 뾰족함',{W:.75,J:.52,C:.17,H:1.02,T:.78}]];
+const P=[{sk:['#f3d2b6','#d9a986'],hr:'#2a1c14',lip:'#b5605a',long:false,brow:'#2a1c14'},{sk:['#c88d62','#9a6440'],hr:'#1a1210',lip:'#8a4a40',long:true,brow:'#1a1210'},
+ {sk:['#e9bc94','#c08a64'],hr:'#6a4428',lip:'#a85a50',long:true,brow:'#4a2e1c'},{sk:['#8a5a3a','#5e3a24'],hr:'#141010',lip:'#5e2e28',long:false,brow:'#141010'}];
+function cr(pts){let d=`M${pts[0][0]} ${pts[0][1]}`;const n=pts.length;for(let i=0;i<n;i++){const p0=pts[(i-1+n)%n],p1=pts[i],p2=pts[(i+1)%n],p3=pts[(i+2)%n];
+ d+=` C${p1[0]+(p2[0]-p0[0])/6} ${p1[1]+(p2[1]-p0[1])/6} ${p2[0]-(p3[0]-p1[0])/6} ${p2[1]-(p3[1]-p1[1])/6} ${p2[0]} ${p2[1]}`}return d+'Z'}
+function outline(cx,cy,r,s,sc=1){const {W,J,C,H,T}=s,R=r*sc,y=v=>cy+v*R,x=v=>cx+v*R;
+ return cr([[x(0),y(-H)],[x(T*.62),y(-H*.9)],[x(T),y(-H*.5)],[x(W),y(-.02)],[x((W+J)/2+.02),y(H*.34)],[x(J),y(H*.6)],[x(C+.06),y(H*.88)],[x(0),y(H)],[x(-C-.06),y(H*.88)],[x(-J),y(H*.6)],[x(-(W+J)/2-.02),y(H*.34)],[x(-W),y(-.02)],[x(-T),y(-H*.5)],[x(-T*.62),y(-H*.9)]])}
+let uid=0;
+function head(cx,cy,r,s,p,detail){const id='h'+(uid++),{W,J,H,T}=s;let g='';
+ g+=`<defs><radialGradient id="${id}g" cx=".45" cy=".42" r=".65"><stop offset=".55" stop-color="${p.sk[0]}"/><stop offset="1" stop-color="${p.sk[1]}"/></radialGradient><clipPath id="${id}c"><path d="${outline(cx,cy,r,s)}"/></clipPath></defs>`;
+ // 긴 머리(뒤)
+ if(p.long)g+=`<path d="M${cx-W*r*1.18} ${cy-H*r*.3} Q${cx-W*r*1.3} ${cy+H*r*.9} ${cx-W*r*1.05} ${cy+H*r*1.25} L${cx+W*r*1.05} ${cy+H*r*1.25} Q${cx+W*r*1.3} ${cy+H*r*.9} ${cx+W*r*1.18} ${cy-H*r*.3}Z" fill="${p.hr}"/>`;
+ // 목
+ g+=`<path d="M${cx-r*.36} ${cy+H*r*.55} L${cx-r*.4} ${cy+H*r*1.35} L${cx+r*.4} ${cy+H*r*1.35} L${cx+r*.36} ${cy+H*r*.55}Z" fill="${p.sk[1]}"/>`;
+ // 귀
+ for(const sg of[-1,1])g+=`<ellipse cx="${cx+sg*W*r*1.0}" cy="${cy+r*.1}" rx="${r*.1}" ry="${r*.2}" fill="${p.sk[1]}"/>`;
+ g+=`<path d="${outline(cx,cy,r,s)}" fill="url(#${id}g)"/>`;
+ if(detail){const e=r*.27,ey=cy-r*.02;
+  // 광대 아래 그늘·턱선
+  g+=`<g clip-path="url(#${id}c)"><ellipse cx="${cx-W*r*.82}" cy="${cy+H*r*.32}" rx="${r*.1}" ry="${r*.26}" fill="#000" opacity=".05"/><ellipse cx="${cx+W*r*.82}" cy="${cy+H*r*.32}" rx="${r*.1}" ry="${r*.26}" fill="#000" opacity=".05"/></g>`;
+  for(const sg of[-1,1]){const ex=cx+sg*e;
+   g+=`<path d="M${ex-r*.13} ${ey} Q${ex} ${ey-r*.09} ${ex+r*.13} ${ey} Q${ex} ${ey+r*.06} ${ex-r*.13} ${ey}Z" fill="#fbf6f0"/><circle cx="${ex}" cy="${ey-r*.005}" r="${r*.055}" fill="#3a2618"/><circle cx="${ex}" cy="${ey}" r="${r*.025}" fill="#0b0806"/><circle cx="${ex+r*.02}" cy="${ey-r*.02}" r="${r*.012}" fill="#fff"/>`;
+   g+=`<path d="M${ex-r*.14} ${ey+r*.005} Q${ex} ${ey-r*.1} ${ex+r*.14} ${ey+r*.005}" stroke="#2a1a12" stroke-width="${r*.022}" fill="none" stroke-linecap="round"/>`;
+   g+=`<path d="M${ex-sg*r*.14} ${ey-r*.17} Q${ex} ${ey-r*.23} ${ex+sg*r*.17} ${ey-r*.16}" stroke="${p.brow}" stroke-width="${r*.045}" fill="none" stroke-linecap="round"/>`}
+  // 코
+  g+=`<path d="M${cx-r*.04} ${cy+r*.02} Q${cx-r*.07} ${cy+r*.22} ${cx-r*.1} ${cy+r*.3}" stroke="${p.sk[1]}" stroke-width="${r*.025}" fill="none"/><path d="M${cx-r*.11} ${cy+r*.32} Q${cx} ${cy+r*.38} ${cx+r*.11} ${cy+r*.32}" stroke="${p.sk[1]}" stroke-width="${r*.03}" fill="none" stroke-linecap="round"/><ellipse cx="${cx-r*.06}" cy="${cy+r*.33}" rx="${r*.025}" ry="${r*.014}" fill="#5a3020" opacity=".6"/><ellipse cx="${cx+r*.06}" cy="${cy+r*.33}" rx="${r*.025}" ry="${r*.014}" fill="#5a3020" opacity=".6"/>`;
+  // 입
+  const my=cy+H*r*.47;
+  g+=`<path d="M${cx-r*.17} ${my} Q${cx-r*.08} ${my-r*.06} ${cx} ${my-r*.03} Q${cx+r*.08} ${my-r*.06} ${cx+r*.17} ${my} Q${cx} ${my+r*.01} ${cx-r*.17} ${my}Z" fill="${p.lip}"/><path d="M${cx-r*.17} ${my} Q${cx} ${my+r*.12} ${cx+r*.17} ${my} Q${cx} ${my+r*.02} ${cx-r*.17} ${my}Z" fill="${p.lip}" opacity=".8"/>`;
+ }else{g+=`<circle cx="${cx-r*.27}" cy="${cy}" r="${r*.07}" fill="#222"/><circle cx="${cx+r*.27}" cy="${cy}" r="${r*.07}" fill="#222"/><rect x="${cx-r*.14}" y="${cy+H*r*.45}" width="${r*.28}" height="${r*.06}" fill="${p.lip}"/>`}
+ // 머리카락(앞): 머리선 위
+ const hl=cy-H*r*.5;
+ g+=`<clipPath id="${id}h"><path d="M${cx-r*2} ${cy-r*2} H${cx+r*2} V${cy-r*.0} H${cx+T*r*.98} L${cx+T*r*.92} ${hl+r*.05} Q${cx+r*.25} ${hl-r*.12} ${cx} ${hl-r*.05} Q${cx-r*.35} ${hl+r*.02} ${cx-T*r*.92} ${hl+r*.12} L${cx-T*r*.98} ${cy} H${cx-r*2}Z"/></clipPath>`;
+ g+=`<path d="${outline(cx,cy-r*.04,r,s,1.07)}" fill="${p.hr}" clip-path="url(#${id}h)"/>`;
+ return g}
+function tiny(x,y,s,p,cl){const r=5.2;return `<g><rect x="${x-4.5}" y="${y+18}" width="4" height="26" fill="#23283a"/><rect x="${x+.5}" y="${y+18}" width="4" height="26" fill="#23283a"/><rect x="${x-8}" y="${y-4}" width="16" height="23" rx="2.5" fill="${cl}"/>${head(x,y-11,r,s,p,false)}</g>`}
+f.innerHTML=SH.map((sh,i)=>{const s=sh[2];let g=`<svg viewBox="0 0 370 190"><rect width="370" height="190" fill="#8fb4dc"/><rect x="262" y="0" width="108" height="190" fill="#7d96b8"/><rect x="262" y="150" width="108" height="40" fill="#8a84a0"/>`;
+ g+=`<rect y="168" width="262" height="22" fill="#2a2a34"/>`;
+ g+=head(70,80,58,s,P[i%4],true)+head(192,80,58,s,P[(i+1)%4],true);
+ g+=tiny(285,124,s,P[i%4],'#b02a3a')+tiny(316,124,s,P[(i+1)%4],'#24418f')+tiny(347,124,s,P[(i+2)%4],'#1f6b4a');
+ g+=`<text x="268" y="184" font-size="8" fill="#fff" opacity=".85">게임 거리(8m)</text></svg>`;
+ return `<div class="c">${g}<div class="t"><b>${sh[0]}</b>${sh[1]}</div></div>`}).join('');
+</script></body></html>
