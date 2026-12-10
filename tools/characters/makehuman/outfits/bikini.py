@@ -214,6 +214,7 @@ def build(s, off, name_part, P, N, UV, D, F):
 s_top, s_bot, _ = fields(P, N, trunk, B.ishead)
 P2, N2, UV2, D2, tr2, hd2, F2 = subdivide(P, N, UV, B.D, trunk.astype(float), B.ishead.astype(float), B.F)
 st2, sb2, _ = fields(P2, N2, tr2 > 0.5, hd2 > 0.5)
+if os.environ.get('NOBOT') == '1': sb2 = np.full(len(sb2), -9.0); s_bot = np.full(len(s_bot), -9.0)   # 위만(2026-12-10 사용자 '상의만 비키니')
 parts = []
 for s, off, nm in ((st2, E('OFFT', 0.03), 'top'), (sb2, E('OFFB', 0.022), 'bottom')):
     if (s > 0).sum() == 0: continue
