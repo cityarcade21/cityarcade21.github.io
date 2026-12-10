@@ -692,4 +692,20 @@ const sfSign=(X,f,G)=>{const THREE=X.THREE,ca=Math.cos(f.ang),sa=Math.sin(f.ang)
   window.__sfSign={x:bx,z:bz,nx,nz}};
 const isSF=b=>{if(b.h<80||b.h>100)return false;let x=0,z=0;for(const p of b.pts){x+=p[0];z+=p[1]}x/=b.pts.length;z/=b.pts.length;return Math.hypot(x-102,z-397)<6};
 const cb=CX.building;CX.building=(b,X)=>isSF(b)?sfBuild(b,X):cb(b,X)}
+// ---------- 깐부치킨 서초삼성타운점(강남대로53길 11, 2026-12-10 사용자 선택 시안 docs/mockups/seoul_kkanbu.html 1번) ----------
+// 지도 건물 가운데 (27.9,442.3) 70m 1층, 강남대로53길 쪽 면: 검은 띠 + 흰 KKANBU + 빨간 세모, 아래 주황 실내 유리. 글자·세모·유리는 밤에 빛남
+{const isKB=b=>{if(b.h<60||b.h>80)return false;let x=0,z=0;for(const p of b.pts){x+=p[0];z+=p[1]}x/=b.pts.length;z/=b.pts.length;return Math.hypot(x-27.9,z-442.3)<5};
+const kbSign=(b,X)=>{const THREE=X.THREE,P=b.pts,R=[-.34,-.94];let cx=0,cz=0;for(const p of P){cx+=p[0];cz+=p[1]}cx/=P.length;cz/=P.length;
+  let best=null;for(let i=0;i<P.length;i++){const a=P[i],c=P[(i+1)%P.length],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<6)continue;let nx=(c[1]-a[1])/L,nz=-(c[0]-a[0])/L;const mx=(a[0]+c[0])/2,mz=(a[1]+c[1])/2;if(nx*(mx-cx)+nz*(mz-cz)<0){nx=-nx;nz=-nz}const s=nx*R[0]+nz*R[1];if(!best||s>best.s)best={s,nx,nz,mx,mz,L}}
+  const {nx,nz,mx,mz,L}=best,W=Math.min(L-4,22),ry=Math.atan2(nx,nz),T=x=>{const t=new THREE.CanvasTexture(x);t.anisotropy=X.aniso;return t};
+  const put=(m,o,y)=>{m.position.set(mx+nx*o,y,mz+nz*o);m.rotation.y=ry;X.CUR.add(m)};
+  const [c,g]=X.cnv(1024,64),[ce,ge]=X.cnv(1024,64);g.fillStyle='#0b0b0b';g.fillRect(0,0,1024,64);ge.fillStyle='#000';ge.fillRect(0,0,1024,64);
+  for(const q of [g,ge]){q.font='900 44px Arial,Helvetica,sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillStyle='#fff';q.fillText('K K A N B U',492,35);q.fillStyle='#e0262b';q.beginPath();q.moveTo(618,34);q.lineTo(648,18);q.lineTo(648,50);q.closePath();q.fill()}
+  put(new THREE.Mesh(new THREE.BoxGeometry(W,1.1,.3),[0,1,2,3,4,5].map(i=>i===4?new THREE.MeshLambertMaterial({map:T(c),emissive:0xffffff,emissiveMap:T(ce)}):new THREE.MeshLambertMaterial({color:0x0b0b0b}))),1.1,3.5);
+  // 주황 실내 유리(문 하나 검정)
+  const [k,kg]=X.cnv(512,128),[ke,keg]=X.cnv(512,128);kg.fillStyle=keg.fillStyle='#111';kg.fillRect(0,0,512,128);keg.fillStyle='#000';keg.fillRect(0,0,512,128);
+  for(let i=0;i<5;i++){const x0=i*102+6;if(i===2){kg.fillStyle='#0d0e10';kg.fillRect(x0,6,90,122);continue}const gr=kg.createLinearGradient(0,0,0,128);gr.addColorStop(0,'#ffb36b');gr.addColorStop(1,'#f07c3a');kg.fillStyle=gr;kg.fillRect(x0,6,90,116);keg.fillStyle='#8a4420';keg.fillRect(x0,6,90,116)}
+  put(new THREE.Mesh(new THREE.PlaneGeometry(W,2.9),new THREE.MeshLambertMaterial({map:T(k),emissive:0xffffff,emissiveMap:T(ke)})),.06,1.45);
+  window.__kbSign={x:mx+nx*1.1,z:mz+nz*1.1,nx,nz}};
+const cb=CX.building;CX.building=(b,X)=>{const r=cb(b,X);if(isKB(b)){b.noShop=true;kbSign(b,X)}return r}}   // noShop: 엔진 기본 상점·차양이 간판을 가려서 뺌
 return CX})();
