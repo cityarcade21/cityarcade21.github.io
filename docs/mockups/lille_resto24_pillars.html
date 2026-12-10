@@ -1,0 +1,70 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=390">
+<style>body{margin:0;width:390px;height:844px;background:#f4f1ea;font-family:-apple-system,"Noto Sans KR",sans-serif;color:#222;overflow:hidden}
+h1{font-size:16px;margin:10px 12px 2px}.s{font-size:11px;color:#666;margin:0 12px 4px}
+.p{margin:4px 8px;background:#fff;border-radius:10px;box-shadow:0 1px 3px #0002;padding:4px 6px}.p b{font-size:13px}.p span{font-size:11px;color:#555}
+.rec{outline:2px solid #e0662b}</style></head><body>
+<h1>Resto24 1층 기둥 · 분홍 띠 · Presto24 간판</h1>
+<div class="s">위층 벽돌을 앞으로 내밀고 1층은 안으로 들여, 끝에 분홍 기둥(실제 사진처럼)</div>
+<div class="p"><b>간판</b> <span>왼쪽 지금 → 오른쪽 새 간판(사진 색: 초록 P, 파랑·빨강 사선, 노란 24, 흰 ▸▸, 위 조명 2개)</span><br><svg id="sg" width="362" height="62"></svg></div>
+<div class="p"><b>1안</b> <span>내민 폭 1.2m · 기둥 6m 간격 · 분홍 띠 0.8m</span><svg id="a" width="362" height="176"></svg></div>
+<div class="p rec"><b>2안 (권장)</b> <span>내민 폭 2m · 기둥 4.5m 간격 · 분홍 띠 1m — 사진과 가장 비슷</span><svg id="b" width="362" height="176"></svg></div>
+<div class="p"><b>3안</b> <span>내민 폭 3m(지붕 있는 통로처럼) · 기둥 6m · 굵은 기둥</span><svg id="c" width="362" height="176"></svg></div>
+<script>
+const NS='http://www.w3.org/2000/svg';
+function el(svg,t,a){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);svg.appendChild(e);return e}
+function sign(svg,x,y,w,h,isNew){ // x,y 왼쪽 위
+  const g=el(svg,'g',{});
+  if(!isNew){el(g,'rect',{x,y,width:w,height:h,fill:'#fff'});el(g,'rect',{x:x+1,y:y+1,width:w-2,height:h-2,fill:'#2563b8'});el(g,'rect',{x:x+1,y:y+1,width:w*.2,height:h-2,fill:'#4fb83a'});
+    el(g,'text',{x:x+w*.04,y:y+h*.78,'font-size':h*.8,'font-weight':'bold',fill:'#fff','font-family':'Arial'}).textContent='P';
+    el(g,'text',{x:x+w*.22,y:y+h*.78,'font-size':h*.8,'font-weight':'bold',fill:'#fff','font-family':'Arial'}).textContent='resto';
+    el(g,'text',{x:x+w*.72,y:y+h*.78,'font-size':h*.8,'font-weight':'bold',fill:'#ffd400','font-family':'Arial'}).textContent='24';return}
+  el(g,'rect',{x,y,width:w,height:h,fill:'#eee'});
+  el(g,'polygon',{points:`${x+w*.24},${y+1} ${x+w-1},${y+1} ${x+w-1},${y+h*.35} ${x+w*.24},${y+h*.62}`,fill:'#2f5fb8'});
+  el(g,'polygon',{points:`${x+w*.24},${y+h*.62} ${x+w-1},${y+h*.35} ${x+w-1},${y+h-1} ${x+w*.24},${y+h-1}`,fill:'#d8283a'});
+  el(g,'polygon',{points:`${x+w*.3},${y+h*.2} ${x+w*.5},${y+h*.5} ${x+w*.36},${y+h*.55}`,fill:'#e8742a'});
+  el(g,'rect',{x:x+1,y:y+1,width:w*.24,height:h-2,fill:'#7cc242'});
+  el(g,'text',{x:x+w*.03,y:y+h*.86,'font-size':h*1.0,'font-weight':'900',fill:'#f6f6f2','font-family':'Arial Black,Arial'}).textContent='P';
+  el(g,'text',{x:x+w*.25,y:y+h*.86,'font-size':h*.62,'font-weight':'bold',fill:'#fff','font-family':'Arial'}).textContent='resto';
+  el(g,'text',{x:x+w*.66,y:y+h*.82,'font-size':h*.85,'font-weight':'900',fill:'#f2d230','font-family':'Arial Black,Arial'}).textContent='24';
+  el(g,'text',{x:x+w*.87,y:y+h*.97,'font-size':h*.32,'font-weight':'bold',fill:'#fff'}).textContent='▸▸';
+  for(const f of [.3,.7]){el(g,'rect',{x:x+w*f-3,y:y-h*.32,width:6,height:h*.22,fill:'#222',rx:1});el(g,'line',{x1:x+w*f,y1:y-h*.1,x2:x+w*f,y2:y,stroke:'#222','stroke-width':1})}
+}
+{const s=document.getElementById('sg');el(s,'rect',{x:0,y:0,width:362,height:62,fill:'#7b4a3c'});el(s,'rect',{x:0,y:40,width:362,height:22,fill:'#d49a86'});
+ sign(s,14,24,130,30,false);el(s,'text',{x:162,y:44,'font-size':20,fill:'#fff'}).textContent='→';sign(s,190,22,150,34,true)}
+function draw(id,d,sp,band,pw){
+  const svg=document.getElementById(id),S=9.2,ox=8+d*S*.45+2,oy=150-d*S*.3,
+    P=(x,h,z)=>[ox+x*S+z*S*.45,oy-h*S-z*S*.3],pts=a=>a.map(p=>P(...p).join(',')).join(' '),W=34;
+  el(svg,'rect',{x:0,y:0,width:362,height:176,fill:'#cfe3ef'});
+  el(svg,'polygon',{points:pts([[-3,0,-9],[W+3,0,-9],[W+3,0,8],[-3,0,8]]),fill:'#9fb98a'});
+  el(svg,'polygon',{points:pts([[0,0,-d-1.2],[W,0,-d-1.2],[W,0,0],[0,0,0]]),fill:'#c9c4bb'});   // 보도
+  el(svg,'polygon',{points:pts([[0,8,0],[W,8,0],[W,8,6],[0,8,6]]),fill:'#8f9398'});           // 지붕
+  // 1층 벽(안으로 든 면)
+  el(svg,'polygon',{points:pts([[0,0,0],[14,0,0],[14,3.4,0],[0,3.4,0]]),fill:'#e6e1d6'});
+  for(const o of [1,5,9.5]){el(svg,'polygon',{points:pts([[o,0.2,0],[o+2.8,0.2,0],[o+2.8,2.6,0],[o,2.6,0]]),fill:'#3a4048'})}
+  el(svg,'polygon',{points:pts([[14,0,0],[W,0,0],[W,3.4,0],[14,3.4,0]]),fill:'#3b4148'});
+  // 아랫면(그늘) — 위에서 보면 거의 안 보이나 앞 끝 그림자
+  el(svg,'polygon',{points:pts([[0,0,0],[W,0,0],[W,0,-d],[0,0,-d]]),fill:'rgba(0,0,0,.18)'});
+  // 기둥
+  const pd=-d+.25;for(let x=sp*.5+2;x<W-.5;x+=sp){
+    el(svg,'polygon',{points:pts([[x,0,pd],[x+pw,0,pd],[x+pw,3.4-band*.0,pd],[x,3.4,pd]]),fill:'#d9907b'});
+    el(svg,'polygon',{points:pts([[x+pw,0,pd],[x+pw,0,pd+pw],[x+pw,3.4,pd+pw],[x+pw,3.4,pd]]),fill:'#b8735f'})}
+  // 내민 위층: 윗면, 앞면(벽돌), 분홍 띠
+  const hb=3.4,ht=8;
+  el(svg,'polygon',{points:pts([[0,ht,-d],[W,ht,-d],[W,ht,0],[0,ht,0]]),fill:'#8f9398'});
+  el(svg,'polygon',{points:pts([[W,hb,-d],[W,hb,0],[W,ht,0],[W,ht,-d]]),fill:'#6b3e32'});
+  el(svg,'polygon',{points:pts([[0,hb,-d],[W,hb,-d],[W,ht,-d],[0,ht,-d]]),fill:'#7b4a3c'});
+  for(let h=hb+band+.3;h<7.1;h+=.45)el(svg,'polyline',{points:pts([[0,h,-d],[W,h,-d]]),stroke:'rgba(0,0,0,.12)','stroke-width':.8,fill:'none'});
+  el(svg,'polygon',{points:pts([[12,6,-d],[W,6,-d],[W,7.2,-d],[12,7.2,-d]]),fill:'#e8b4a0'});
+  for(let x=12.4;x<W-.6;x+=1.4)el(svg,'polygon',{points:pts([[x,6.15,-d],[x+1.05,6.15,-d],[x+1.05,7.0,-d],[x,7.0,-d]]),fill:'#3a4654'});
+  el(svg,'polygon',{points:pts([[0,hb,-d],[W,hb,-d],[W,hb+band,-d],[0,hb+band,-d]]),fill:'#d49a86'});
+  el(svg,'polygon',{points:pts([[W,hb,-d],[W,hb,0],[W,hb+band,0],[W,hb+band,-d]]),fill:'#b97f6c'});
+  el(svg,'polygon',{points:pts([[0,7.2,-d],[W,7.2,-d],[W,8,-d],[0,8,-d]]),fill:'#d49a86'});
+  // 간판·세로 간판
+  const [sx,sy]=P(5,hb+band+1.3,-d-.05);sign(svg,sx,sy,4.4*S,1.1*S,true);
+  const [vx,vy]=P(10.6,7.6,-d-.4);el(svg,'rect',{x:vx,y:vy,width:.8*S,height:4*S,fill:'#f3ead2',stroke:'#8a6a3a','stroke-width':.8});
+  const [rx,ry]=P(9.6,hb+band+.2,-d-.05);el(svg,'rect',{x:rx,y:ry-.6*S,width:2.2*S,height:.6*S,fill:'#fff',stroke:'#c0262c','stroke-width':1});
+  // 사람(크기 비교)
+  const [mx,my]=P(17,0,-d-.6);el(svg,'rect',{x:mx,y:my-1.75*S,width:.5*S,height:1.75*S,fill:'#333',rx:2});
+}
+draw('a',1.2,6,.8,.45);draw('b',2,4.5,1,.5);draw('c',3,6,1,.8);
+</script></body></html>

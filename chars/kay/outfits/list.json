@@ -494,5 +494,44 @@
    "kal_heels_red.jpg",
    "kal_heels_nude.jpg"
   ]
+ },
+ {
+  "id": "brasuit_01",
+  "shape": "brasuit",
+  "name": "검정 열린 재킷+브라(블러시 핑크)+검정 슬랙스",
+  "tex": "brasuit_01.jpg",
+  "heels": [
+   "kal_heels_black.jpg"
+  ]
+ },
+ {
+  "id": "brasuit_02",
+  "shape": "brasuit",
+  "name": "검정 열린 재킷+브라(더스티 로즈)+검정 슬랙스",
+  "tex": "brasuit_02.jpg",
+  "heels": [
+   "kal_heels_black.jpg"
+  ]
+ },
+ {
+  "id": "brasuit_03",
+  "shape": "brasuit",
+  "name": "검정 열린 재킷+브라(미디엄 그레이)+검정 슬랙스",
+  "tex": "brasuit_03.jpg",
+  "heels": [
+   "kal_heels_black.jpg"
+  ]
+ },
+ {
+  "id": "bikiniwide_01",
+  "shape": "bikiniwide",
+  "name": "흰 비키니 탑+검정 와이드 팬츠",
+  "tex": "bikiniwide_01.jpg",
+  "heels": [
+   "kal_heels.jpg",
+   "kal_heels_black.jpg",
+   "kal_heels_red.jpg",
+   "kal_heels_nude.jpg"
+  ]
  }
 ]

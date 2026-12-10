@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=390">
+<title>잭 긴팔 셔츠 시안</title>
+<style>
+body{margin:0;background:#1d2128;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#eef1f5}
+.wrap{width:390px;height:844px;box-sizing:border-box;padding:18px 14px}
+h1{font-size:17px;margin:0 0 2px}
+.sub{font-size:11.5px;color:#a9b2bf;margin-bottom:10px;line-height:1.4}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:linear-gradient(#dfe7ef,#c9d3de);border-radius:12px;padding:6px 4px 8px;text-align:center;color:#1d2128}
+.card svg{width:100%;height:282px;display:block}
+.n{font-weight:700;font-size:14px}
+.d{font-size:11px;line-height:1.35;color:#39414d;margin-top:2px}
+.foot{font-size:11px;color:#a9b2bf;margin-top:10px;line-height:1.45}
+</style></head><body><div class="wrap">
+<h1>잭 옷 ② 하늘색 긴팔 셔츠 + 면바지</h1>
+<div class="sub">긴팔 폴로(골지 깃, 2단추)와 옥스퍼드 버튼다운 셔츠(깃 끝 단추, 끝까지 단추) 비교. 상표 로고는 넣지 않음(가슴엔 작은 무늬 자수만)</div>
+<div class="grid" id="g"></div>
+<div class="foot">하늘색은 넷 다 같음. 구두는 지금 기본 몸의 검은 구두 그대로입니다(갈색 로퍼 등은 따로 만들어야 함).</div>
+</div>
+<script>
+const C0=[
+ {n:'1',polo:'#a9d0ee',pant:'#d4c19b',tuck:false,belt:null,d:'하늘색 + 베이지 면바지<br>밖으로 빼 입기(편한 차림)'},
+ {n:'2',polo:'#a9d0ee',pant:'#d4c19b',tuck:true,belt:'#6b4a2e',d:'하늘색 + 베이지 면바지<br>넣어 입기 + 갈색 벨트(단정)'},
+ {n:'3',polo:'#a9d0ee',pant:'#2d3a55',tuck:false,belt:null,d:'하늘색 + 남색 면바지<br>밖으로 빼 입기'},
+ {n:'4',polo:'#a9d0ee',pant:'#e7e1d3',tuck:true,belt:'#6b4a2e',d:'하늘색 + 밝은 돌색 면바지<br>넣어 입기 + 갈색 벨트'}];
+const C=[
+ {n:'1',polo:'#a9d0ee',pant:'#d4c19b',tuck:true,belt:'#6b4a2e',kind:'polo',d:'긴팔 폴로 + 베이지 면바지<br>넣어 입기 + 갈색 벨트'},
+ {n:'2',polo:'#a9d0ee',pant:'#d4c19b',tuck:true,belt:'#6b4a2e',kind:'bd',d:'버튼다운 셔츠 + 베이지 면바지<br>넣어 입기 + 갈색 벨트(단정)'},
+ {n:'3',polo:'#a9d0ee',pant:'#d4c19b',tuck:false,belt:null,kind:'bd',roll:true,d:'버튼다운 셔츠 + 베이지 면바지<br>소매 걷고 밖으로 빼 입기'},
+ {n:'4',polo:'#a9d0ee',pant:'#2d3a55',tuck:true,belt:'#6b4a2e',kind:'bd',d:'버튼다운 셔츠 + 남색 면바지<br>넣어 입기 + 갈색 벨트'}];
+const sh=(h,k)=>{const n=parseInt(h.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;r=Math.round(r*k);g=Math.round(g*k);b=Math.round(b*k);return `rgb(${Math.min(r,255)},${Math.min(g,255)},${Math.min(b,255)})`};
+function fig(c){const skin='#e0b292',P=c.polo,Q=c.pant,hem=c.tuck?168:186;
+return `<svg viewBox="0 0 180 340">
+<ellipse cx="90" cy="332" rx="46" ry="5" fill="rgba(0,0,0,.15)"/>
+<!-- 다리 -->
+<path d="M62 ${c.tuck?160:170} L58 318 L84 318 L89 200 L91 200 L96 318 L122 318 L118 ${c.tuck?160:170} Z" fill="${Q}"/>
+<path d="M71 205 L71 316 M109 205 L109 316" stroke="${sh(Q,.86)}" stroke-width="1.2"/>
+<path d="M89 200 L90 178" stroke="${sh(Q,.8)}" stroke-width="1"/>
+<path d="M58 312 L84 312 M96 312 L122 312" stroke="${sh(Q,.88)}" stroke-width="2"/>
+<!-- 구두 -->
+<path d="M56 318 Q55 328 64 329 L86 329 Q87 320 84 318 Z M124 318 Q125 328 116 329 L94 329 Q93 320 96 318 Z" fill="#202022"/>
+<!-- 팔(살) -->
+${c.roll?`<path d="M36 140 Q38 160 40 178 L49 178 Q50 160 51 140 Z" fill="${skin}"/><path d="M144 140 Q142 160 140 178 L131 178 Q130 160 129 140 Z" fill="${skin}"/>`:''}
+<ellipse cx="44.5" cy="185" rx="6" ry="9" fill="${skin}"/><ellipse cx="135.5" cy="185" rx="6" ry="9" fill="${skin}"/>
+<!-- 폴로 몸판 -->
+<path d="M58 66 Q46 70 40 84 L34 118 L56 122 L60 112 L60 ${hem} Q90 ${hem+5} 120 ${hem} L120 112 L124 122 L146 118 L140 84 Q134 70 122 66 L104 62 L90 74 L76 62 Z" fill="${P}"/>
+${c.roll?`<path d="M40 84 L34 140 L52 142 L57 110 Z M140 84 L146 140 L128 142 L123 110 Z" fill="${P}"/><path d="M33 134 L53 136 L52 145 L33 143 Z M147 134 L127 136 L128 145 L147 143 Z" fill="${sh(P,1.05)}" stroke="${sh(P,.8)}" stroke-width=".7"/>`
+ :`<path d="M40 84 L33 176 L50 177 L57 110 Z M140 84 L147 176 L130 177 L123 110 Z" fill="${P}"/><path d="M33 168 L50 169 L50 178 L33 177 Z M147 168 L130 169 L130 178 L147 177 Z" fill="${sh(P,.93)}" stroke="${sh(P,.8)}" stroke-width=".6"/><path d="M45 120 Q43 140 42 165 M135 120 Q137 140 138 165" stroke="${sh(P,.88)}" stroke-width=".8" fill="none"/>`}
+${c.tuck?'':`<path d="M60 ${hem} L60 ${hem-9} M120 ${hem} L120 ${hem-9}" stroke="${sh(P,.78)}" stroke-width="1.3"/>`}
+<path d="M60 112 Q62 140 60 ${hem} M120 112 Q118 140 120 ${hem}" stroke="${sh(P,.9)}" stroke-width="1" fill="none"/>
+<!-- 여밈 단 -->
+${c.kind=='bd'?`<rect x="87.5" y="74" width="5" height="${hem-74}" fill="${sh(P,.97)}" stroke="${sh(P,.84)}" stroke-width=".6"/>${[90,108,126,144,162].filter(y=>y<hem-3).map(y=>`<circle cx="90" cy="${y}" r="1.3" fill="#f4f4f0"/>`).join('')}`
+ :`<rect x="87.5" y="74" width="5" height="26" fill="${sh(P,.95)}" stroke="${sh(P,.82)}" stroke-width=".6"/><circle cx="90" cy="84" r="1.4" fill="#f4f4f0"/><circle cx="90" cy="94" r="1.4" fill="#f4f4f0"/>`}
+<!-- 깃 -->
+<path d="M76 62 Q90 58 104 62 L102 58 Q90 54 78 58 Z" fill="${sh(P,.85)}"/>
+<path d="M76 61 L89 76 L80 82 L70 66 Z" fill="${sh(P,1.04)}" stroke="${sh(P,.8)}" stroke-width=".7"/>
+<path d="M104 61 L91 76 L100 82 L110 66 Z" fill="${sh(P,1.04)}" stroke="${sh(P,.8)}" stroke-width=".7"/>
+${c.kind=='bd'?'<circle cx="79.5" cy="78" r="1.1" fill="#f4f4f0"/><circle cx="100.5" cy="78" r="1.1" fill="#f4f4f0"/>':''}
+<!-- 가슴 작은 자수(무늬) -->
+<circle cx="106" cy="92" r="2.2" fill="${sh(P,.62)}"/>
+${c.belt?`<rect x="60" y="${hem-6}" width="60" height="7" fill="${c.belt}"/><rect x="86" y="${hem-7}" width="8" height="9" fill="none" stroke="#c9c2b0" stroke-width="1.6"/>`:''}
+<!-- 목·머리 -->
+<path d="M82 52 L82 63 Q90 68 98 63 L98 52 Z" fill="${sh(skin,.92)}"/>
+<ellipse cx="90" cy="38" rx="15" ry="18" fill="${skin}"/>
+<path d="M75 36 Q74 18 90 18 Q106 18 105 36 Q103 26 90 25 Q78 26 75 36 Z" fill="#141414"/>
+<path d="M84 39 h4 M93 39 h4" stroke="#3a2a20" stroke-width="1.4"/><path d="M86 48 Q90 50.5 94 48" stroke="#9a5a4a" stroke-width="1.1" fill="none"/>
+</svg>`}
+document.getElementById('g').innerHTML=C.map(c=>`<div class="card">${fig(c)}<div class="n">${c.n}번</div><div class="d">${c.d}</div></div>`).join('');
+</script></body></html>
