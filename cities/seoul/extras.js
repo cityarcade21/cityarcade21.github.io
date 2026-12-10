@@ -791,17 +791,17 @@ const obBuild=(b,X)=>{const THREE=X.THREE,M=obMats(X),f=footAxis(b.pts),put=mkPu
   const T=c=>TX(X,c),face=vW+W*.62,rotW=W>0?0:Math.PI;
   const sign=(c,ce,w,h,u,y)=>{const pl=new THREE.PlaneGeometry(w,h);pl.rotateY(rotW);pl.translate(u,y,face);put(pl,new THREE.MeshLambertMaterial({map:T(c),emissive:0xffffff,emissiveMap:T(ce),transparent:true}))};
   const uS=Math.sin(f.ang)>0?1:-1;   // u 가 남쪽(+z)으로 가면 1
-  {const [c,x]=X.cnv(512,64),[ce,y]=X.cnv(512,64);x.fillStyle='#474a52';x.fillRect(0,0,512,64);y.fillStyle='#000';y.fillRect(0,0,512,64);
+  {const [c,x]=X.cnv(1024,64),[ce,y]=X.cnv(1024,64);x.fillStyle='#474a52';x.fillRect(0,0,1024,64);y.fillStyle='#000';y.fillRect(0,0,1024,64);
    for(const q of [x,y]){const gr=q===x?'#8cc63f':'#2e5a10';q.fillStyle=gr;q.beginPath();q.roundRect?q.roundRect(70,16,92,32,10):q.rect(70,16,92,32);q.fill();q.font='bold 19px Arial,Helvetica,sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillStyle='#fff';q.fillText('Nice to',116,33);
-     q.font='900 44px Arial,Helvetica,sans-serif';q.fillStyle=q===x?'#fff':'#ddd';q.fillText('CU',212,35);q.fillStyle=gr;q.beginPath();q.roundRect?q.roundRect(262,16,180,32,10):q.rect(262,16,180,32);q.fill()}
-   sign(c,ce,9,1.1,-1*uS,G-.6)}
+     q.font='900 44px Arial,Helvetica,sans-serif';q.fillStyle=q===x?'#fff':'#ddd';q.fillText('CU',212,35);q.fillStyle=gr;q.beginPath();q.roundRect?q.roundRect(262,16,700,32,10):q.rect(262,16,700,32);q.fill()}
+   sign(c,ce,17,1.1,-4.75*uS,G-.6)}   // 2026-12-10 사용자 요청: CU를 왼편(북쪽) 가게 자리까지 넓힘(u -13~3.5)
   {const [c,x]=X.cnv(512,64),[ce,y]=X.cnv(512,64);x.fillStyle='#d6d5d0';x.fillRect(0,0,512,64);y.fillStyle='#000';y.fillRect(0,0,512,64);
    for(const q of [x,y]){q.font='42px Georgia,"Times New Roman",serif';q.textAlign='center';q.textBaseline='middle';q.fillStyle=q===x?'#6b6b6b':'#888';q.fillText('bread&co.',256,34)}
    sign(c,ce,7,1.1,8*uS,G-.6)}
-  {const [c,x]=X.cnv(256,128),[ce,y]=X.cnv(256,128);x.fillStyle='#eef0ea';x.fillRect(0,0,256,128);y.fillStyle='#6a6a60';y.fillRect(0,0,256,128);
-   const C=['#e8463c','#f2b53a','#3a7bd5','#5aa84a','#d9d9d9','#ff8a3a'];for(let r2=0;r2<4;r2++)for(let k=0;k<26;k++){x.fillStyle=C[(k*7+r2*3)%6];x.fillRect(4+k*9.6,22+r2*24,7,14)}
-   x.fillStyle='#777';for(let r2=0;r2<5;r2++)x.fillRect(0,36+r2*24,256,3);x.fillStyle='#333';x.fillRect(110,10,36,118);
-   const pl=new THREE.PlaneGeometry(8.6,G-1);pl.rotateY(rotW);pl.translate(-1*uS,(G-1)/2,vW-W*.35);put(pl,new THREE.MeshLambertMaterial({map:T(c),emissive:0xffffff,emissiveMap:T(ce)}))}   // CU 안 진열대(유리 바로 뒤)
+  {const [c,x]=X.cnv(512,128),[ce,y]=X.cnv(512,128);x.fillStyle='#eef0ea';x.fillRect(0,0,512,128);y.fillStyle='#6a6a60';y.fillRect(0,0,512,128);
+   const C=['#e8463c','#f2b53a','#3a7bd5','#5aa84a','#d9d9d9','#ff8a3a'];for(let r2=0;r2<4;r2++)for(let k=0;k<53;k++){x.fillStyle=C[(k*7+r2*3)%6];x.fillRect(4+k*9.6,22+r2*24,7,14)}
+   x.fillStyle='#777';for(let r2=0;r2<5;r2++)x.fillRect(0,36+r2*24,512,3);x.fillStyle='#333';x.fillRect(366,10,36,118);
+   const pl=new THREE.PlaneGeometry(16.4,G-1);pl.rotateY(rotW);pl.translate(-4.75*uS,(G-1)/2,vW-W*.35);put(pl,new THREE.MeshLambertMaterial({map:T(c),emissive:0xffffff,emissiveMap:T(ce)}))}   // CU 안 진열대(유리 바로 뒤)
   // CU 앞 진열(초록 상자) + 둥근 고리 조형물(CU와 bread&co 사이 보도)
   for(let k=0;k<3;k++)put(new THREE.BoxGeometry(.6,.5,.5).translate((-4.2+k*.7)*uS,.25+(k%2)*.5,vW+W*1.1),new THREE.MeshLambertMaterial({color:0x2f8a4a}));
   {const ring=new THREE.Mesh(new THREE.TorusGeometry(1.6,.07,8,32),new THREE.MeshLambertMaterial({color:0xb8bcc0}));const ux=4*uS,vv=vW+W*2.6;
