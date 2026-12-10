@@ -4,7 +4,7 @@
 import sys, json, numpy as np
 from PIL import Image, ImageFilter
 d = json.load(open(sys.argv[1])); SYS = sys.argv[2]; OUT = sys.argv[3]
-N = 1024
+N = 2048
 m = [x for x in d['meshes'] if x['name'] == 'body'][0]
 P = np.array(m['pos']); UV = np.array(m['uv']); I = np.array(m['idx']).reshape(-1, 3)
 si = np.array(m['skinIndex']).reshape(-1, 4); sw = np.array(m['skinWeight']).reshape(-1, 4)
@@ -29,13 +29,19 @@ BLACK = np.array([30, 30, 36.]); RED = np.array([178, 26, 36.]); DRED = np.array
 WHITE = np.array([246, 246, 240.]); GOLD = np.array([255, 190, 70.]); GLOVE = np.array([22, 22, 26.])
 EY = 9.585; EX = 0.31   # 눈 가운데(높이·좌우)
 
+import os
+LOOK = dict(rx=0.78, ry=0.92, cy=9.45, yb=8.0, peak=0.0, drape=0.0, puff=0.22, down=0, band=9.25, bandon=1, lens=[0.27, 0.13, -0.10, 0.08], mask='band')
+if os.environ.get('BR_LOOK'): LOOK.update(json.load(open(os.environ['BR_LOOK'])))
 def hoodS(x, y, z):
-    # 후드 두께 비율(0 = 덮지 않음, 1 = 다 덮음). 얼굴 앞 타원은 뚫고, 목 아래로 갈수록 0
-    r = np.sqrt((x / 0.78) ** 2 + ((y - 9.45) / 0.92) ** 2)
+    # 후드가 덮는 비율(0~1). 얼굴 앞 타원은 뚫고, 아래 끝은 yb(drape면 어깨·등까지)
+    L = LOOK
+    if L['down']:   # 후드를 벗어 목·어깨에 걸친 모양: 목 둘레만
+        return np.clip((y - 7.55) / 0.2, 0, 1) * np.clip((8.65 - y) / 0.2, 0, 1) * (np.abs(x) < 1.9)
+    r = np.sqrt((x / L['rx']) ** 2 + ((y - L['cy']) / L['ry']) ** 2)
     front = np.clip((z - 0.15) / 0.5, 0, 1)
     s = np.where(front > 0, np.clip((r - 1) / 0.25, 0, 1), 1.0)
-    s = np.minimum(s, np.clip((y - 8.0) / 0.45, 0, 1))
-    return s
+    yb = L['yb'] - L['drape'] * np.clip((0.55 - z) / 0.6, 0, 1) * np.clip(1 - (np.abs(x) / 2.0) ** 2, 0, 1)
+    return np.minimum(s, np.clip((y - yb) / 0.45, 0, 1)) * (np.abs(x) < 2.1)
 
 def color(p, f, px):
     x, y, z = p[:, 0], p[:, 1], p[:, 2]
@@ -64,10 +70,10 @@ def color(p, f, px):
     hd = (y > 8.25) & (hand < .5) & (arm < .5)
     c[hd] = BLACK * 1.05
     # 두건(코 아래 ~ 목): 앞쪽과 옆
-    c[(hand < .5) & (arm < .5) & (y > 7.8) & (hoodS(x, y, z) > 0)] = RED      # 후드 안쪽 살갗도 빨강(후드 가장자리가 들쭉날쭉해도 안 보이게)
-    band = hd & (y < 9.25) & (z > -0.35) & (hoodS(x, y, z) <= 0)
+    c[(hand < .5) & (y > 7.0) & (hoodS(x, y, z) > 0)] = RED      # 후드 안쪽 살갗도 빨강(후드 가장자리가 들쭉날쭉해도 안 보이게)
+    band = hd & (y < LOOK['band']) & (z > -0.35) & (hoodS(x, y, z) <= 0) & (LOOK['bandon'] > 0)
     c[band] = RED
-    c[band & (np.abs(y - 9.22) < 0.035)] = DRED
+    c[band & (np.abs(y - LOOK['band'] + 0.03) < 0.035)] = DRED
     return c
 
 img = np.zeros((N, N, 3)); have = np.zeros((N, N), bool)
@@ -81,7 +87,7 @@ for t in I:
     v0, v1 = b - a, cc - a; den = v0[0] * v1[1] - v1[0] * v0[1]
     if abs(den) < 1e-9: continue
     w = q - a; l1 = (w[:, 0] * v1[1] - v1[0] * w[:, 1]) / den; l2 = (v0[0] * w[:, 1] - w[:, 0] * v0[1]) / den; l0 = 1 - l1 - l2
-    e = -0.02 * 0 - 1.5 / max(1, np.sqrt(abs(den)))
+    e = -1e-4   # 삼각형 안만 칠함(넓히면 이웃을 잘못 덮어 테두리가 들쭉날쭉해짐). 이음매 틈은 아래에서 메움
     ins = (l0 > e) & (l1 > e) & (l2 > e)
     if not ins.any(): continue
     L = np.stack([l0, l1, l2], 1)[ins]; L = np.clip(L, 0, None); L /= L.sum(1, keepdims=True)
@@ -89,9 +95,9 @@ for t in I:
     img[px[:, 1], px[:, 0]] = color(p, f, px); have[px[:, 1], px[:, 0]] = True
 # 빈 곳 메우기(UV 이음매 번짐 방지)
 im = Image.fromarray(img.astype(np.uint8)); mk = Image.fromarray((have * 255).astype(np.uint8))
-for _ in range(6):
+for _ in range(10):
     blur = np.asarray(im.filter(ImageFilter.MaxFilter(3))).astype(float)
     mh = np.asarray(mk.filter(ImageFilter.MaxFilter(3))) > 0
     a = np.asarray(im).astype(float); a[~have & mh] = blur[~have & mh]; have = have | mh
     im = Image.fromarray(a.astype(np.uint8)); mk = Image.fromarray((have * 255).astype(np.uint8))
-im.save(OUT, quality=92); print('ok', OUT)
+im = im.resize((1024, 1024), Image.LANCZOS); im.save(OUT, quality=92); print('ok', OUT)
