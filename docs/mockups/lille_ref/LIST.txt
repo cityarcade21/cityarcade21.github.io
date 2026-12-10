@@ -8,3 +8,8 @@ r11 JPEG image data, Exif sta Ligne_1_du_m%C3%A9tro_de_Lille_M%C3%A9tropole_-_In
 v2_auchan_front.jpg: File:Jielbeaumadier centre commercial v2 2008.jpg, Jiel Beaumadier, CC BY-SA 3.0 (V2 대형마트 정면·흰 아치·주차장, 시안 참고용)
 v2_hdv_exit.jpg: File:阿斯克新城V2商业中心.jpg, AirScott, CC BY-SA 4.0 (2019, 오텔 드 빌 역 출구와 V2 아치 입구, 촬영 위치 50.6192,3.1310)
 v2_inside.jpg: File:Jielbeaumadier centre commercial v2 2007.jpg, Jiel Beaumadier, CC BY-SA 3.0 (V2 안 통로)
+dorm_galois.jpg — Résidence Galois (CROUS, Cité Scientifique). 출처 location-etudiant.fr 소개 사진(자유 라이선스 아님, 시안 참고용으로만 씀)
+pariselle_1.jpg·pariselle_2.jpg — (S)pace Pariselle(Crous 식당·카페, Galois 앞). 출처 crous-lille.fr 기사 사진(2번 Thomas Karges), 시안 참고용만
+ru_pariselle_2006.jpg — 옛 RU Pariselle(2006), Jiel Beaumadier, CC BY-SA 3.0, Wikimedia Commons File:Jielbeaumadier_ustl_ru_pariselle_2006.jpg
+ru_pariselle_2012.jpg — Bd Paul Langevin(왼쪽 Vinci 관, 오른쪽 옛 Pariselle, 2012), Frédéric Kuhlmann, CC BY-SA 3.0, Wikimedia Commons File:Cité_scientifique_Boulevard_Paul_Langevin.jpg
+ru_pariselle_user.jpg — 옛 RU Pariselle 모퉁이(Presto24 간판), 사용자가 보낸 사진(2026-12-10)

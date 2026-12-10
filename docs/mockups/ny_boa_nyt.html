@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>BoA·NYT 시안</title>
+<style>
+body{margin:0;background:#1b1d24;font-family:Arial,"Noto Sans KR",sans-serif;color:#eee}
+.wrap{display:flex;gap:22px;padding:22px;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:8px;align-items:center}
+.cap{font-size:17px;font-weight:700;width:390px}
+.cap small{display:block;font-weight:400;font-size:13px;color:#bbb;margin-top:3px;line-height:1.4;min-height:36px}
+.ph{width:390px;height:844px;border-radius:26px;overflow:hidden;position:relative}
+.ref{width:300px;height:844px;border-radius:12px;overflow:hidden;background:#000 center/cover}
+.ref.r2{display:flex;flex-direction:column;gap:6px;background:none}
+.ref.r2 div{flex:1;background:#000 center/cover;border-radius:12px}
+svg{display:block}
+.sheet{display:none}
+</style></head><body>
+<div class="sheet" id="boa"><div class="wrap">
+<div class="col"><div class="cap">실제 · 뱅크 오브 아메리카 타워<small>브라이언트 파크에서. 은빛 유리 · 비스듬히 깎인 결정 모양 꼭대기 · 가는 첨탑(366m)</small></div><div class="ref r2"><div style="background-image:url(ny_boa_nyt_ref/r1.jpg)"></div><div style="background-image:url(ny_boa_nyt_ref/r2.jpg)"></div></div></div>
+<div class="col"><div class="cap">1안 · 벽만 바꾸기<small>지도 건물(270m 상자) 그대로, 벽을 은빛 유리 + 가는 세로 창살로</small></div><div class="ph" id="b1"></div></div>
+<div class="col"><div class="cap">2안 · 1안 + 꼭대기·첨탑<small>꼭대기를 비스듬한 면으로 깎아 올리고 가는 첨탑(약 +80m)</small></div><div class="ph" id="b2"></div></div>
+<div class="col"><div class="cap">3안 · 2안 + 밤<small>꼭대기 경사면이 하얗게 빛남, 첨탑 끝 불빛, 창 불빛 무작위</small></div><div class="ph" id="b3"></div></div>
+<div class="col"><div class="cap">4안 · 3안 + 결정 모서리<small>몸통 모서리를 비스듬히 접힌 면으로 나눠 실제처럼 각진 결정 모양</small></div><div class="ph" id="b4"></div></div>
+</div></div>
+<div class="sheet" id="nyt"><div class="wrap">
+<div class="col"><div class="cap">실제 · 뉴욕 타임스 빌딩<small>8번 애비뉴. 유리 위 하얀 세라믹 가로 막대 · 꼭대기 위로 솟은 막대 · 마스트(319m) · 주황 로비와 신문 이름</small></div><div class="ref r2"><div style="background-image:url(ny_boa_nyt_ref/r4.jpg)"></div><div style="background-image:url(ny_boa_nyt_ref/r5.jpg)"></div></div></div>
+<div class="col"><div class="cap">1안 · 벽만 바꾸기<small>지도 건물(230m 상자) 그대로, 벽을 유리 + 하얀 가로 막대로</small></div><div class="ph" id="n1"></div></div>
+<div class="col"><div class="cap">2안 · 1안 + 꼭대기·아래층<small>막대 가림막이 지붕 위로 솟음 + 마스트(약 +90m), 아래 주황 로비 + 신문 이름 간판</small></div><div class="ph" id="n2"></div></div>
+<div class="col"><div class="cap">3안 · 2안 + 밤<small>막대 사이로 사무실 불빛, 로비 주황 빛, 마스트 끝 빨간 불</small></div><div class="ph" id="n3"></div></div>
+<div class="col"><div class="cap">4안 · 3안 + 트인 모서리<small>네 모서리를 들여 막대 없이 유리 + X자 철골이 보이게(실제 특징)</small></div><div class="ph" id="n4"></div></div>
+</div></div>
+<script>
+const W=390,H=844;
+function rng(s){return()=>{s=(s*16807)%2147483647;return s/2147483647}}
+function base(id,night,hud,s0){
+  let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>
+  <linearGradient id="sky${id}" x1="0" y1="0" x2="0" y2="1">${night?'<stop offset="0" stop-color="#0b1330"/><stop offset="1" stop-color="#2a2f5a"/>':'<stop offset="0" stop-color="#5d8fd0"/><stop offset="1" stop-color="#bcd3ee"/>'}</linearGradient>
+  <linearGradient id="gl${id}" x1="0" y1="0" x2="1" y2="1">${night?'<stop offset="0" stop-color="#1c2a44"/><stop offset="1" stop-color="#2b3a58"/>':'<stop offset="0" stop-color="#c9dcec"/><stop offset=".5" stop-color="#8fb0cc"/><stop offset="1" stop-color="#a9c3d9"/>'}</linearGradient>
+  <linearGradient id="gd${id}" x1="0" y1="0" x2="1" y2="1">${night?'<stop offset="0" stop-color="#141e33"/><stop offset="1" stop-color="#1c2740"/>':'<stop offset="0" stop-color="#7f9fbb"/><stop offset="1" stop-color="#5f7f9c"/>'}</linearGradient>
+  </defs><rect width="${W}" height="${H}" fill="url(#sky${id})"/>`;
+  const side=night?'#1c2038':'#2c3658';
+  s+=`<polygon points="0,260 60,300 60,700 0,700" fill="${side}"/><polygon points="335,320 390,280 390,700 335,700" fill="${side}"/>`+s0;
+  return s;
+}
+function street(night,hud,park){
+  let s='';
+  if(park){for(let x=-10;x<W;x+=46){s+=`<circle cx="${x}" cy="642" r="26" fill="${night?'#1d3324':'#4f7a3e'}"/><circle cx="${x+22}" cy="632" r="20" fill="${night?'#24402c':'#679250'}"/>`}}
+  s+=`<rect x="0" y="650" width="${W}" height="40" fill="${night?'#3a3550':'#9a8fb8'}"/><rect x="0" y="688" width="${W}" height="6" fill="#e8e0dc"/>`;
+  s+=`<rect x="0" y="694" width="${W}" height="150" fill="${night?'#2a2638':'#5e5674'}"/>`;
+  for(let x=10;x<W;x+=70)s+=`<rect x="${x}" y="765" width="36" height="5" fill="#eee" opacity=".8"/>`;
+  for(const [x,c] of [[60,'#d08a1f'],[220,'#24418f'],[300,'#f4f1ea']]){s+=`<rect x="${x}" y="660" width="8" height="12" fill="${c}"/><rect x="${x+1}" y="672" width="6" height="12" fill="#23283a"/><circle cx="${x+4}" cy="656" r="3" fill="#d9a07a"/>`}
+  s+=`<rect x="14" y="20" width="${hud.length*8+24}" height="26" rx="13" fill="#000" opacity=".45"/><text x="${14+(hud.length*8+24)/2}" y="38" font-size="12" fill="#fff" text-anchor="middle">${hud}</text></svg>`;
+  return s;
+}
+/* ---------- BoA ---------- */
+function boa(id,o){
+  const n=o.night,R=rng(id*131+7);let s='';
+  const x0=105,x1=285,top=o.crown?150:110,bot=650;
+  // 몸통
+  s+=`<rect x="${x0}" y="${top}" width="${x1-x0}" height="${bot-top}" fill="url(#gl${id})"/>`;
+  if(o.facet){ // 왼쪽 아래에서 위로 좁아지는 접힌 면 + 오른쪽 그늘 면
+    s+=`<polygon points="${x0},${bot} ${x0+34},${bot} ${x0+70},${top} ${x0},${top}" fill="${n?'#0c1424':'#6a8aa8'}" opacity=".9"/>`;
+    s+=`<polygon points="${x1},${bot} ${x1-50},${bot} ${x1-18},${top+40} ${x1},${top+40}" fill="${n?'#0c1424':'#6a8aa8'}" opacity=".75"/>`;
+    s+=`<line x1="${x0+34}" y1="${bot}" x2="${x0+70}" y2="${top}" stroke="${n?'#cfe2ff':'#f4f9fd'}" stroke-width="2.5"/><line x1="${x1-50}" y1="${bot}" x2="${x1-18}" y2="${top+40}" stroke="${n?'#cfe2ff':'#f4f9fd'}" stroke-width="2.5"/>`;
+  }
+  for(let x=x0+6;x<x1;x+=7)s+=`<rect x="${x}" y="${top}" width="1" height="${bot-top}" fill="${n?'#2e3e5c':'#eef5fb'}" opacity=".55"/>`;
+  for(let y=top+6;y<bot;y+=8){s+=`<rect x="${x0}" y="${y}" width="${x1-x0}" height=".7" fill="${n?'#2e3e5c':'#dfeaf4'}" opacity=".5"/>`;
+    if(n)for(let x=x0+2;x<x1-5;x+=7)if(R()<.3)s+=`<rect x="${x}" y="${y+1}" width="5" height="6" fill="#e9f0ff" opacity="${.5+R()*.4}"/>`}
+  if(o.facet&&n){s+=`<polygon points="${x0},${bot} ${x0+34},${bot} ${x0+70},${top} ${x0},${top}" fill="#0c1424" opacity=".55"/><polygon points="${x1},${bot} ${x1-50},${bot} ${x1-18},${top+40} ${x1},${top+40}" fill="#0c1424" opacity=".5"/><line x1="${x0+34}" y1="${bot}" x2="${x0+70}" y2="${top}" stroke="#cfe2ff" stroke-width="2.5"/><line x1="${x1-50}" y1="${bot}" x2="${x1-18}" y2="${top+40}" stroke="#cfe2ff" stroke-width="2.5"/>`}
+  if(o.crown){
+    // 비스듬한 꼭대기: 왼쪽 낮게 오른쪽 높게, 두 겹의 경사면
+    const c1=n?'#dbe9ff':'#d7e6f2',c2=n?'#a9c4ee':'#a6c0d6';
+    s+=`<polygon points="${x0},${top} ${x0+90},${top-30} ${x1-20},${top-90} ${x1},${top-40} ${x1},${top}" fill="${c2}"/>`;
+    s+=`<polygon points="${x0+60},${top} ${x0+110},${top-35} ${x1-20},${top-90} ${x1-30},${top}" fill="${c1}" opacity="${n?.95:.9}"/>`;
+    for(let k=0;k<10;k++){const t=k/10;s+=`<line x1="${x0+60+t*(x1-30-x0-60)}" y1="${top}" x2="${x0+110+t*(x1-20-x0-110)}" y2="${top-35-t*55}" stroke="${n?'#fff':'#eef5fb'}" stroke-width=".8" opacity=".6"/>`}
+    if(n)s+=`<ellipse cx="${x1-60}" cy="${top-40}" rx="80" ry="40" fill="#cfe2ff" opacity=".12"/>`;
+    // 첨탑
+    s+=`<polygon points="${x1-24},${top-88} ${x1-17},${top-88} ${x1-20},20" fill="${n?'#c8d4e8':'#e6edf3'}"/>`;
+    if(n)s+=`<circle cx="${x1-20}" cy="22" r="7" fill="#fff" opacity=".9"/><circle cx="${x1-20}" cy="22" r="10" fill="#cfe2ff" opacity=".3"/>`;
+  }else{s+=`<rect x="${x0}" y="${top-6}" width="${x1-x0}" height="6" fill="${n?'#2b3550':'#9fb6c9'}"/>`}
+  // 아래 로비층
+  s+=`<rect x="${x0}" y="606" width="${x1-x0}" height="44" fill="${n?'#3a4a5a':'#6f8796'}"/>`;
+  for(let x=x0+4;x<x1-10;x+=18)s+=`<rect x="${x}" y="612" width="14" height="34" fill="${n?'#f0d79a':'#bfd3df'}" opacity="${n?.75:.85}"/>`;
+  return base(id,n,'',s)+street(n,'6 AV · W 42 ST',1);
+}
+/* ---------- NYT ---------- */
+function nyt(id,o){
+  const n=o.night,R=rng(id*71+3);let s='';
+  const x0=100,x1=290,top=o.crown?190:130,bot=650,cn=o.corner?16:0;
+  const glass=n?'#1f2a3c':'#7e93a8',rod=n?'#7d8494':'#eeeeea';
+  // 몸통 유리
+  s+=`<rect x="${x0}" y="${top}" width="${x1-x0}" height="${bot-top}" fill="${glass}"/>`;
+  if(n)for(let y=top+4;y<590;y+=9)for(let x=x0+cn+2;x<x1-cn-6;x+=12)if(R()<.42)s+=`<rect x="${x}" y="${y}" width="10" height="7" fill="#ffe3a8" opacity="${.55+R()*.35}"/>`;
+  // 가로 막대
+  for(let y=top+2;y<590;y+=3.2)s+=`<rect x="${x0+cn}" y="${y}" width="${x1-x0-2*cn}" height="1.6" fill="${rod}" opacity="${n?.75:.92}"/>`;
+  // 층마다 보이는 띠(막대 사이 틈)
+  for(let y=top+20;y<590;y+=26)s+=`<rect x="${x0+cn}" y="${y}" width="${x1-x0-2*cn}" height="3" fill="${glass}" opacity=".7"/>`;
+  if(cn){ // 트인 모서리: 유리 + X 철골
+    for(const cx of [x0,x1-cn]){s+=`<rect x="${cx}" y="${top}" width="${cn}" height="${590-top}" fill="${n?'#2a3a52':'#9fb4c6'}"/>`;
+      for(let y=top;y<590;y+=26){s+=`<line x1="${cx}" y1="${y}" x2="${cx+cn}" y2="${y+26}" stroke="${n?'#8a93a8':'#5c6672'}" stroke-width="1.6"/><line x1="${cx+cn}" y1="${y}" x2="${cx}" y2="${y+26}" stroke="${n?'#8a93a8':'#5c6672'}" stroke-width="1.6"/><rect x="${cx}" y="${y}" width="${cn}" height="1.5" fill="${n?'#8a93a8':'#5c6672'}"/>`;
+        if(n&&R()<.5)s+=`<rect x="${cx+3}" y="${y+6}" width="${cn-6}" height="12" fill="#ffe3a8" opacity=".55"/>`}}
+  }
+  if(o.crown){ // 지붕 위로 솟은 막대 가림막(뒤로 하늘이 보임) + 마스트
+    for(let y=top-50;y<top;y+=3.2)s+=`<rect x="${x0+cn}" y="${y}" width="${x1-x0-2*cn}" height="1.6" fill="${rod}" opacity="${n?.6:.9}"/>`;
+    for(let x=x0+cn;x<=x1-cn;x+=38)s+=`<rect x="${x}" y="${top-50}" width="2" height="50" fill="${n?'#555d6e':'#b8bcc2'}"/>`;
+    s+=`<rect x="${(x0+x1)/2-3}" y="40" width="6" height="${top-90}" fill="${n?'#6a7284':'#c9cdd3'}"/><rect x="${(x0+x1)/2-1}" y="20" width="2" height="24" fill="${n?'#6a7284':'#c9cdd3'}"/>`;
+    if(n)s+=`<circle cx="${(x0+x1)/2}" cy="21" r="4" fill="#ff3b30"/><circle cx="${(x0+x1)/2}" cy="21" r="12" fill="#ff3b30" opacity=".25"/>`;
+    // 아래 로비
+    s+=`<rect x="${x0}" y="590" width="${x1-x0}" height="60" fill="${n?'#2c2f36':'#5d6168'}"/>`;
+    s+=`<rect x="${x0+6}" y="604" width="${x1-x0-12}" height="46" fill="${n?'#ff8a3c':'#e8743a'}" opacity="${n?.85:.75}"/>`;
+    for(let x=x0+6;x<x1-6;x+=20)s+=`<rect x="${x}" y="604" width="2" height="46" fill="#9aa0a8"/>`;
+    s+=`<rect x="${x0+6}" y="590" width="${x1-x0-12}" height="14" fill="${n?'#3a3d44':'#d8dadd'}"/>`;
+    s+=`<text x="${(x0+x1)/2}" y="601" font-size="12" font-family="'UnifrakturMaguntia','Old English Text MT',Georgia,serif" font-weight="700" fill="${n?'#f4f1ea':'#1a1a1a'}" text-anchor="middle">The New York Times</text>`;
+    if(n)s+=`<rect x="${x0}" y="600" width="${x1-x0}" height="56" fill="#ff8a3c" opacity=".15"/>`;
+  }else{s+=`<rect x="${x0}" y="590" width="${x1-x0}" height="60" fill="${n?'#2c2f36':'#6a7078'}"/>`;for(let x=x0+6;x<x1-12;x+=20)s+=`<rect x="${x}" y="600" width="16" height="44" fill="${n?'#c8a060':'#9fb0bf'}" opacity=".8"/>`}
+  return base(id,n,'',s)+street(n,'8 AV · W 41 ST',0);
+}
+const q=new URLSearchParams(location.search).get('b')||'boa';
+document.getElementById(q).style.display='block';
+const opts=[{},{crown:1},{crown:1,night:1},{crown:1,night:1,facet:1,corner:1}];
+opts.forEach((o,i)=>{if(q==='boa')document.getElementById('b'+(i+1)).innerHTML=boa(i+1,o);else document.getElementById('n'+(i+1)).innerHTML=nyt(i+11,o)});
+</script></body></html>
