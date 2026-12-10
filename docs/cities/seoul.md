@@ -144,3 +144,8 @@
 ## 서울7 (2026-12-10)
 - 바나프레소 삼성타운점(서초대로78길 26 강남선인빌딩, 지도 bld 2812 가운데 16.3,283.2, 55m): 사용자 선택 시안 docs/mockups/seoul_banapresso_samsungtown.html 2번. extras.js shops4: 앞문 roadEdge(29.8,279.7,'Seocho-daero 78-gil')(정식 가게, 예전 359 모양), 후문 roadEdge(7.6,291,'Gangnam-daero 55-gil')(면 남쪽, 작은 유리문 + 세로 돌출 간판, 밤 분홍 네온). 강남대로 359 바나프레소는 사용자 선택으로 없앰. 그 건물 엔진 기본 상점은 noShop으로 뺌(isSI). 가게·건물 실제 사진은 못 찾음(다이닝코드·식신 등 자동 접속 거부, 카카오 검색은 막힘). 게임 모습 seoul_banapresso_samsungtown_ingame.png·_back_ingame.png
 - 놀란치킨 강남역점(서초대로74길 29 1층): 사용자 말씀대로 파라곤 뒤편(55길 쪽 면) 북쪽 끝, 바나프레소 후문 쪽. 시안 seoul_nolan.html 1번, extras.js shops4 roadEdge(-7,316,'Gangnam-daero 55-gil') 폭 14m. 실제 사진 못 찾음. 게임 모습 seoul_nolan_ingame.png
+
+## 서울7 → 서울8 (2026-12-10, 사용자가 "서울8"이라고 해서 넘김)
+- 브랜치 claude/seoul-flatmerge. 배포 요청함(75b41dd, 바나프레소 삼성타운점 앞문·후문 + 놀란치킨) → `git fetch origin main` 후 CHANGELOG·실제 주소(https://cityarcade21.github.io/)로 반영 확인. 확인 전에는 완료라고 말하지 않음
+- 남은 일 후보(사용자가 아직 고르지 않음, 번호로 물어보기): ① 실제 주소에서 반영 확인 ② 파라곤 뒷면(55길 쪽) 놀란치킨 남쪽 나머지 1층에 가게 채우기(지금 간판 없는 유리 벽) ③ 강남선인빌딩(bld 2812) 앞문 옆·북쪽 면 맨 벽에 가게 채우기(noShop으로 엔진 기본 상점을 뺐기 때문)
+- 사진 찾기 메모: 다이닝코드·식신·오슬로우·autoreserve는 자동 접속 거부, 망고플레이트는 닫힘. OSM 가게 목록은 api.openstreetmap.org/api/0.6/map.json?bbox=... 직접(overpass 거울은 504)
