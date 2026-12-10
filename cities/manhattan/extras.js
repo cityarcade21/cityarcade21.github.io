@@ -847,4 +847,40 @@ const facePlane=(w,h,mat,u0)=>{const g=new THREE.PlaneGeometry(w,h),uv=g.attribu
     for(let i=0;i<4;i++)glow(X,0xff9a50,8,.5,x0-1.5,3.5,z0+CW+(D-2*CW)*(i+.5)/4,1);
     X.scene.add(g);X.addFar(g,cx,cz,150,true)}}
 }}
+/* ---- 2026-12-10 30 록펠러 플라자(맨해튼11, 사용자 선택 4안, 시안 docs/mockups/ny_rock.png) ----
+   지도 건물(254m 덩어리)은 city.js h:45로 낮춰 받침으로 쓰고, 그 위에 얇은 판 모양 탑을 층층이 쌓는다(꼭대기 259m).
+   연한 석회석 + 세로 줄무늬 창. 위로 갈수록 남북 폭·서쪽 끝이 계단처럼 줄어듦. 꼭대기 동쪽 끝 세로 지느러미,
+   꼭대기 세 칸에 유리 난간 전망대, 동쪽(록펠러 플라자 길) 입구 위 금빛 조각판. 밤: 꼭대기 두 칸을 아래에서 비춤, 빨간 항공등 */
+const rockMat=()=>BN.r||(BN.r=momaTex((x,y,W,H)=>{x.fillStyle='#ddd5c4';x.fillRect(0,0,W,H);
+  for(let c=0;c<W;c+=13){x.fillStyle='#5c6470';x.fillRect(c+4,0,5,H);x.fillStyle='#ece6d8';x.fillRect(c+1,0,2,H);
+    for(let r=0;r<H;r+=30){x.fillStyle='#cfc6b2';x.fillRect(c+4,r+22,5,8);if(Math.random()<.3){y.fillStyle='#ffe0a0';y.fillRect(c+4,r+2,5,19)}}}},0xffe0a8));
+{const w3=CX.lmWall;CX.lmWall=(lm,X)=>{if(lm.rock30){if(lm.b)lm.b.noShop=1;return rockMat()}return w3(lm,X)}}
+{const A8=CX.afterLandmarks;CX.afterLandmarks=X=>{A8&&A8(X);
+  const lm=X.LANDMARKS.find(l=>l.rock30&&l.b);window.__rock30=!!lm;if(!lm)return;
+  const g=new THREE.Group(),P0=lm.b.h,add=(geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);g.add(o);return o};
+  const [bx0,bz0,bx1,bz1]=lm.b.bb,CZ=(bz0+bz1)/2,XE=bx1-5;
+  const wm=rockMat(),cm=new THREE.MeshLambertMaterial({map:wm.map,emissive:0xc8beaa,emissiveIntensity:0});NIGHT.mats.push(cm);
+  const roof=new THREE.MeshLambertMaterial({color:0xc9c1b0});
+  // [아래, 위, 남북 반폭, 서쪽 끝(동쪽 끝에서 떨어진 거리), 동쪽 들여쓰기]
+  const T=[[P0,120,18,112,0],[120,175,17,94,.6],[175,215,16,74,1.2],[215,238,14.5,52,1.8],[238,252,12,34,2.6],[252,259,9,20,3.4]];
+  T.forEach(([y0,y1,hz,len,ins],i)=>{const m=i>=4?cm:wm,h=y1-y0,xe=XE-ins,xw=xe-len,xc=(xe+xw)/2,ym=(y0+y1)/2;
+    let p=facePlane(len,h,m);p.position.set(xc,ym,CZ+hz);g.add(p);
+    p=facePlane(len,h,m,.3);p.position.set(xc,ym,CZ-hz);p.rotation.y=Math.PI;g.add(p);
+    p=facePlane(hz*2,h,m,.1);p.position.set(xe,ym,CZ);p.rotation.y=Math.PI/2;g.add(p);
+    p=facePlane(hz*2,h,m,.6);p.position.set(xw,ym,CZ);p.rotation.y=-Math.PI/2;g.add(p);
+    const r=add(new THREE.PlaneGeometry(len,hz*2),roof,xc,y1,CZ);r.rotation.x=-Math.PI/2;
+    if(i>=3){ // 전망대 유리 난간(위 세 칸)
+      const gm=new THREE.MeshLambertMaterial({color:0xcfe8f4,transparent:true,opacity:.45,depthWrite:false,side:THREE.DoubleSide});
+      for(const [w,x,z,ry] of [[len,xc,CZ+hz,0],[len,xc,CZ-hz,0],[hz*2,xe,CZ,Math.PI/2],[hz*2,xw,CZ,Math.PI/2]]){const q=add(new THREE.PlaneGeometry(w,2.6),gm,x,y1+1.3,z);q.rotation.y=ry}}});
+  // 꼭대기 동쪽 끝 세로 지느러미
+  const fm=new THREE.MeshLambertMaterial({color:0xe6dfcf,emissive:0xc8beaa,emissiveIntensity:0});NIGHT.mats.push(fm);
+  [[-6,9],[-3,12],[0,15],[3,12],[6,9]].forEach(([dz,h])=>add(new THREE.BoxGeometry(2.2,h,1.4),fm,XE-5,259+h/2,CZ+dz));
+  glow(X,0xff3030,7,.9,XE-5,276,CZ,1).material.fog=false;
+  for(const s of [glow(X,0xfff4dc,70,.45,XE-30,240,CZ,1),glow(X,0xfff4dc,45,.4,XE-12,262,CZ,1)])s.material.fog=false;
+  // 동쪽 입구 위 금빛 조각판 + 어두운 입구
+  const gold=new THREE.MeshLambertMaterial({color:0xc9a24a,emissive:0xffc860,emissiveIntensity:0});NIGHT.mats.push(gold);
+  add(new THREE.BoxGeometry(.6,5,14),gold,bx1+.3,11.5,CZ);
+  add(new THREE.BoxGeometry(.4,8,9),new THREE.MeshLambertMaterial({color:0x2c2a30}),bx1+.2,4,CZ);
+  glow(X,0xffd890,14,.55,bx1+2,6,CZ,1);
+  X.scene.add(g);X.addFar(g,XE-60,CZ,180,true)}}
 return CX})();
