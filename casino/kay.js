@@ -14,7 +14,7 @@ const JIG={K:170,C:9,max:.0315,acc:.2,amax:6,walk:.6};
 let MP=null;
 // 카지노 K 옷(2026-12-06 사용자 선택 1·1, 시안 docs/mockups/casino_kay_outfits.jpg): 티+반바지·목폴라·칵테일 드레스·장교 군복 4모양 중 무작위, 색도 무작위.
 // ?fit=<id>면 그 옷, 'tee'면 티+반바지. 오프숄더·후드 등 다른 본편 옷은 쓰지 않는다
-const FIT_SHAPES=['tee','turtleneck','cocktail','officer','longtee','bunny','kal'];   // kal 승무원 유니폼(하이힐, 앉기용 치마) 2026-12-08   // bunny 바니걸(카지노 전용 casinoOnly, 하이힐 heel) 2026-12-07   // longtee 목폴라 반팔 롱드레스(옆트임 게임용) 2026-12-07 사용자 추가
+const FIT_SHAPES=['tee','turtleneck','cocktail','officer','longtee','bunny','kal','brasuit','bikiniwide'];   // brasuit·bikiniwide 2026-12-10   // kal 승무원 유니폼(하이힐, 앉기용 치마) 2026-12-08   // bunny 바니걸(카지노 전용 casinoOnly, 하이힐 heel) 2026-12-07   // longtee 목폴라 반팔 롱드레스(옆트임 게임용) 2026-12-07 사용자 추가
 function fit(dir){const want=new URLSearchParams(location.search).get('fit');
  return fetch(dir+'outfits/list.json').then(r=>r.json()).then(Ls=>{Ls=Ls.filter(o=>FIT_SHAPES.includes(o.shape));let it=want&&Ls.find(o=>o.id===want);
   if(!it){const sh=[...new Set(Ls.map(o=>o.shape))],s1=sh[Math.random()*sh.length|0],c=Ls.filter(o=>o.shape===s1);it=c[Math.random()*c.length|0]}
