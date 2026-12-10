@@ -11,8 +11,8 @@ for(const sg of[1,-1])for(const [len,wid,ang,dy] of [[4.6,1.5,.55,.3],[3.4,1.1,-
  const w=new T.Group();w.add(m,ln);w.scale.set(sg*u,u,u);w.rotation.z=sg*ang;w.position.set(sg*.3*u,dy*u,-1.1*u);w.rotation.y=sg*.5;wg.add(w)}
 // 뾰족한 귀
 const hg=new T.Group();hg.position.copy(L('head'));
-const sk=new T.MeshStandardMaterial({color:0xe9b9a2,roughness:.6});
-for(const sg of[1,-1]){const c=new T.Mesh(new T.ConeGeometry(.16*u,.75*u,10),sk);c.scale.z=.45;c.position.set(sg*.82*u,.42*u,-.05*u);c.rotation.z=-sg*1.0;hg.add(c)}
+const sk=new T.MeshStandardMaterial({color:0xfbf3f2,emissive:0xeef6ff,emissiveIntensity:(opt&&opt.glow!=null)?opt.glow:.15,roughness:.5});
+for(const sg of[1,-1]){const cg=new T.ConeGeometry(.16*u,.75*u,10);cg.translate(0,.3*u,0);const c=new T.Mesh(cg,sk);c.scale.z=.45;c.position.set(sg*.6*u,.3*u,.12*u);c.rotation.z=-sg*1.0;hg.add(c)}
 // 꽃잎 치마
 const pg=new T.Group();pg.position.copy(L('pelvis'));pg.position.y+=0.15*u;
 const pm=new T.MeshStandardMaterial({color:0xf6f4f2,side:T.DoubleSide,roughness:.55});const pm2=new T.MeshStandardMaterial({color:0xe6ecf6,side:T.DoubleSide,roughness:.55});
@@ -28,4 +28,8 @@ const fs=new T.Group();if(opt&&opt.shoes){const fm=new T.MeshStandardMaterial({c
   for(let i=0;i<7;i++){const sh=new T.Shape();sh.moveTo(0,0);sh.bezierCurveTo(.4,.3,.3,.9,0,1.1);sh.bezierCurveTo(-.3,.9,-.4,.3,0,0);
    const m=new T.Mesh(new T.ShapeGeometry(sh,10),i%2?fm2:fm);m.scale.setScalar(.55*u);const o=new T.Group();o.rotation.y=i/7*Math.PI*2;m.position.set(0,.25*u,.32*u);m.rotation.x=.35;o.add(m);o.position.z=-len*.45;f.add(o)}
   const tip=new T.Mesh(new T.ConeGeometry(.16*u,.6*u,10),fm2);tip.position.set(0,.14*u,len*1.0+.28*u);tip.rotation.x=1.25;f.add(tip);fs.add(f)}}
+// 빛나는 흰 피부(opt.glow, 기본 켬)와 머리 빈틈 메우기
+const gl=(opt&&opt.glow!=null)?opt.glow:.15;if(gl>0)S.g2.traverse(o=>{if(!o.isMesh)return;const m=o.material;
+ if(o.name=='body'){m.emissive=new T.Color(0xeef6ff);m.emissiveIntensity=gl;m.roughness=.5}
+ if(o.name=='hair'&&!m.transparent){m.alphaTest=.25;m.needsUpdate=true}});
 for(const o of[wg,hg,pg,sp,fs]){S.g2.add(o);__px.push(o)}};

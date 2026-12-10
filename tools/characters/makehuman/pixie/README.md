@@ -24,6 +24,11 @@
 - 신: 맨발(`addPixie()`), 꽃잎 신은 `addPixie({shoes:1})`로 남겨 둠
 - 순서: build → hairlen → dress.py → rig → expr
 
+## v6 피부 후보 (docs/mockups/pixie3d_v6_skin.png)
+- 흰 피부: `skinwhite.py <skin.jpg> <결과> <섞기>` 뒤 `scalp.py <model2.json> <결과> <hair.png> <skin.jpg>` (순서 중요: 하얗게 만든 뒤 두피 칠하기), 빛은 `addPixie({glow:값})`
+- 후보 (섞기, 빛): 1 (0.25,0.05) 2 (0.4,0.1) 3 (0.55,0.16) 4 (0.7,0.22)
+- 뒷머리 점 원인: 머리카락 빈틈으로 비치는 두피 → scalp.py로 머리색 칠함
+
 ## 남은 일 (사용자에게 번호로 물을 것)
-- 뒷머리에 주황 점이 보임, 늘린 머리 끝이 가늘게 갈라짐
+- 늘린 머리 끝이 가늘게 갈라짐
 - 요정답게 작게 줄인 모습

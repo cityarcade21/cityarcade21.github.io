@@ -1,0 +1,21 @@
+# 두피 칠하기: 머리카락 사이로 피부가 비치지 않게, 머리가 덮는 몸 부분의 피부 텍스처를 머리색으로 칠한다.
+# 사용: python3 -I scalp.py <model2.json> <skin.jpg> <hair.png> <결과.jpg>
+import sys,json,numpy as np
+from PIL import Image,ImageDraw
+ms=json.load(open(sys.argv[1])); M={m["name"]:m for m in ms}
+B=np.array(M["body"]["pos"]); UV=np.array(M["body"]["uv"]); I=np.array(M["body"]["idx"]).reshape(-1,3)
+H=np.array(M["hair"]["pos"]); ey=float(np.array(M["eyes"]["pos"])[:,1].mean())
+# 머리카락 아래 0.35 안쪽에 있는 몸 꼭짓점 = 두피 (얼굴 앞쪽은 이마선 위만)
+from numpy.linalg import norm
+hc=H[::2]; sel=np.zeros(len(B),bool); cand=np.nonzero(B[:,1]>ey-0.8)[0]
+for v in cand:
+    if norm(hc-B[v],axis=1).min()<0.9: sel[v]=True
+zc=np.median(B[cand,2]); sel&=~((B[:,2]>zc-0.1)&(B[:,1]<ey+1.1))  # 얼굴 쪽 절반은 이마 위만
+xm=np.abs(B[cand,0]).max(); sel&=~((np.abs(B[:,0])>0.6*xm)&(B[:,1]<ey+0.8))  # 귀 둘레는 칠하지 않음
+h=np.asarray(Image.open(sys.argv[3]).convert('RGBA')).astype(float); col=tuple(int(x) for x in (h[...,:3][h[...,3]>128].mean(0)*0.7).clip(0,255))
+sk=Image.open(sys.argv[2]).convert('RGB'); W,Hh=sk.size; d=ImageDraw.Draw(sk)
+n=0
+for t in I:
+    if sel[t].all():
+        d.polygon([(UV[k,0]*W,(1-UV[k,1])*Hh) for k in t],fill=col); n+=1
+sk.save(sys.argv[4],quality=92); print("scalp tris",n,"color",col)
