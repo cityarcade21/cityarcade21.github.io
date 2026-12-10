@@ -784,3 +784,4 @@
 - 2026-12-10 잭의상3: 옷마다 신발 그림 바꾸기(list.json "base":{"shoes":…}, index.html kayModel). 테니스는 흰 운동화+흰 양말(shoes_07.jpg, 구두 그림 오른쪽 위 띠가 양말). 모양은 구두 그대로. 시험 docs/mockups/jack_tennis_shoes.jpg
 - 2026-12-10 잭의상3: 선비·로마 병사·기사 모양(suit.py LONG·CAPE·HAT 등)과 그림(tex_hist.py), 시안 docs/mockups/jack_seonbi_roman_knight.jpg
 - 2026-12-10 잭의상3: 선비 다듬음(미색 도포, 발목 길이 LONG -6.3, 깃·동정, 세조대 매듭 끈, 검은 태사혜+흰 버선, 갓 대우 낮춤 GATH·GATT, garment.py 발목 아래 단면 빈 곳 처리), 시안 docs/mockups/jack_seonbi2.jpg(위 확인 화면, 아래 게임 서기·걷기·달리기, 오류 없음). 승인 전, list.json에 안 넣음
+- 2026-12-10 잭의상3: 선비 승인 → chars/jack/outfits/seonbi.json·*_08.jpg, list.json seonbi_01(여섯 벌). 배포 안 함
