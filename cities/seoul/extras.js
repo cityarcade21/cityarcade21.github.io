@@ -448,6 +448,17 @@ function shops4(X){const THREE=X.THREE,KF='"Arial","Helvetica",sans-serif',KR='"
     const vd=pl(.5,2,vs('#fff'),1.9,3.1,.75);vd.rotation.y=Math.PI/2;R.day.push(vd);
     const vn=pl(.5,2,vs('#ffa6c4'),1.9,3.1,.751);vn.rotation.y=Math.PI/2;vn.visible=false;R.night.push(vn);
     done.banapressoBack=E}
+  // 놀란치킨 강남역점(서초대로74길 29 1층 = 서초파라곤, 뒤편 강남대로55길 쪽 면 북쪽 끝 약 14m, 바나프레소 후문 쪽). 2026-12-10 사용자 선택 시안 seoul_nolan 1번(실제 사진 못 찾음):
+  // 노란 띠 + 빨간 굵은 "놀란치킨" + 흰 닭·"마늘·어니언", 아래는 밝은 홀 유리(탁자)와 가운데 문
+  E=roadEdge(-7,316,'Gangnam-daero 55-gil');
+  if(E){const NW=14,off=(-7.8-E.x)*E.nz-(315-E.z)*E.nx,{pl}=mk(E,off);
+    pl(NW,1.2,B(tex(1024,88,(x,w,h)=>{x.fillStyle='#ffd21f';x.fillRect(0,0,w,h);x.font='900 64px '+KR;x.fillStyle='#d6201c';x.textAlign='center';x.textBaseline='middle';x.fillText('놀란치킨',w*.42,h/2+3);
+      const cx=w*.7,cy=h/2+4;x.fillStyle='#fff';x.beginPath();x.arc(cx,cy,22,0,7);x.fill();x.beginPath();x.arc(cx+20,cy-16,14,0,7);x.fill();x.fillStyle='#f08a1c';x.beginPath();x.moveTo(cx+32,cy-20);x.lineTo(cx+44,cy-15);x.lineTo(cx+32,cy-10);x.fill();
+      x.fillStyle='#e02020';x.beginPath();x.moveTo(cx+12,cy-28);x.lineTo(cx+16,cy-40);x.lineTo(cx+21,cy-31);x.lineTo(cx+26,cy-41);x.lineTo(cx+29,cy-28);x.fill();x.fillStyle='#222';x.beginPath();x.arc(cx+24,cy-19,2.5,0,7);x.fill();
+      x.font='bold 26px '+KR;x.fillStyle='#d6201c';x.fillText('마늘·어니언',w*.86,h/2+3)})),0,4.8,.1);
+    pl(NW-.4,3.2,B(tex(512,100,(x,w,h)=>{x.fillStyle='#ffe2a8';x.fillRect(0,0,w,h);x.fillStyle='#b5652a';for(let i=0;i<14;i++){const xx=14+i*36;if(xx>226&&xx<290)continue;x.fillRect(xx,58,22,5);x.fillRect(xx+9,63,4,30)}
+      x.fillStyle='#2b2420';for(let i=1;i<6;i++)x.fillRect(i*w/6-2,0,4,h);x.fillStyle='#222';x.fillRect(236,24,44,76);x.fillStyle='#fff1cf';x.fillRect(241,28,34,72)})),0,1.75,.08);
+    done.nolan=E}
   // 맥도날드 서초뱅뱅점(강남대로 305 현대렉시온 1층, 2026-12-09 사용자 승인 시안 seoul_mcd 2번, 사용자가 보낸 실제 사진 docs/mockups/seoul_mcd_ref.jpg)
   // 짙은 회색 줄무늬 띠(McCafé·노란 M·흰 McDonald's) / 나무 판 벽 / 검은 띠(McCafé·M) 아래 유리 앞면, 창 안 메뉴 사진 5장, 유리 문
   E=roadEdge(278,873,'Gangnam-daero');
