@@ -695,3 +695,4 @@
 - 2026-12-09 K 의상 19: 야구 저지 시안 8(사용자 '그냥 많이 타이트하게로 변경', 승인 전): 루즈핏 대신 몸에 붙는 저지 원피스 길이 `NAME=bbjs NOCOL=1 YV=5.3 VK=0.55 HEM=-1.3 SIDE=0.15 SL1=0.7 HANGY=-9` + (1) OFF=0.12 SLO=0.13 (2) OFF=0.08 SLO=0.1 (3) OFF=0.05 SLO=0.08. 타이즈는 TTOP=-1.08(밑단 바로 위까지만, 위로 올리면 걸을 때 허벅지에서 타이즈가 옷을 뚫고 나옴). OFF 0.03은 어깨가 뚫려서 뺌. docs/mockups/kay_outfit_baseball_3d8.jpg
 - 2026-12-10 시안: 흰 비키니 위만(bikini.py NOBOT=1) + 와이드 팬츠 3색 / 검정 브라 + 정장 재킷(jacket_open.py로 앞 열기) + 슬랙스(pants_slim.py로 와이드 바지 좁힘) + 검정 펌프스, docs/mockups/kay_outfit_bikinitop_blacksuit_try1.jpg (승인 전). outfit_split.py = 연결 조각 중 아래쪽만 떼기
 - 2026-12-10 재킷 열린 양쪽 일자 시안 docs/mockups/kay_outfit_blacksuit_open_try2.jpg: jacket_open.py에 DRAPE(가슴 꼭짓점 YA에서 아래로 곧게, 기울기) 추가. 1=DRAPE 0.12 W0.6 / 2=0.25 W0.6 / 3=0.12 W0.8 (승인 전)
+- 2026-12-10 재킷 앞 끝선 깃부터 밑단까지 일자 시안 docs/mockups/kay_outfit_blacksuit_open_try3.jpg(사용자 '상의 일자로 안 내려옴'): DRAPE=0.12 jacket_open.py jk W 7.5, W 1=0.5 2=0.62 3=0.75(3은 왼어깨 안쪽 흰 틈). 승인 전
