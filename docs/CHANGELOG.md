@@ -773,3 +773,4 @@
 - (0.334) 2026-12-10 배포: 잠실9 호텔 레이크 실제 모습(흰 타일 벽·아치 회랑·유리 식당층·HOTEL LAKE 간판) 합침, extras.js v=87 캐시 올림
 - 잭 달리기 팔: 달릴 때만 팔 붙임·팔꿈치 더 굽힘·쇄골 케이처럼·흔들기 1.25배(KA.jack.run·clr·swr, 사용자 선택 4번, 결과 docs/mockups/jack_run_arm_fix.png). 서 있기·걷기·케이는 그대로
 - (0.335) 2026-12-10 배포: 잭 달릴 때 팔 자연스럽게(window.__KA.jack run·clr·swr, 사용자 선택 4번) 합침
+- (맨해튼10) 레지던스 인 메리어트(1717 브로드웨이, 54번가 북서 모서리, 게임 좌표 약 x-228 z-271) 시안 4안 docs/mockups/ny_residence_inn.png, 원본 tools/mockups/ny_residence_inn.html. 사용자 선택 기다림
