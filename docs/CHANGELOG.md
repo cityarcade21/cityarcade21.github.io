@@ -792,3 +792,4 @@
 - 2026-12-10 서울: 삼성화재 1층 폴 바셋 간판(시안 seoul_samsungfire_cafe 3번) — 강남대로 쪽 처마에 검은 띠+흰 글자, 빨간 왕관 돌출 간판, 글자·왕관 밤에 빛남 (extras.js sfSign)
 - (작업 브랜치, 카지노인물들1) 카지노 새 손님 10명(Rocketbox): 손님 8명이 들어올 때마다 다른 인물로 나옴(GUEST_ALT). 시안 docs/mockups/casino_new_guests.png·_game.png, 도구 tools/casino/new_guests.py
 - (0.338) 2026-12-10 배포: 잠실10+11(BBQ치킨 석촌점·고분군 연립주택)·서울6(삼성화재 서초사옥·폴 바셋 간판)·카지노 새 손님 10명 합침, city.js v=79·extras.js v=92
+- 2026-12-10 행인3: 새 행인 시안 docs/mockups/ped_newtypes.png, 사용자 선택 — 군인 1·3번, 학생 1·3번, 영웅 4개 전부(새 차림), 비율 군인·학생 각 약 3%·영웅 약 1%. 구현은 어려운 일 13에 넘김. 얼굴 비교 그림은 안 함(사용자 선택)
