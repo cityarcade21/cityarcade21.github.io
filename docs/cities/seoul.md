@@ -120,3 +120,10 @@
 - 래미안(시안 seoul_woosung2 B1): extras.js 끝 raeBuild. OSM 동 번호로 지도 건물 9채를 찾음(RAE 목록: 에스티지S 201~205, 리더스원 109~112). 흰 벽+짙은 회색 띠(12m마다) 무늬, 1층 필로티(짙은 안쪽 층 + 모서리 흰 기둥), 꼭대기 유리 왕관 두 단. 문주는 사임당로 남쪽 112동 앞 45m(시안은 70m였으나 동쪽 끝 낮은 건물 bld 1914와 겹쳐 줄임), 양끝 덩어리는 CX.solids. 게임 모습 seoul_raemian_ingame.png·_gate.png
 - 사용자 선택 2: 리더스원 103~108동(101·102는 지도에 없음)과 래미안 서초에스티지 101~104동도 같은 모양(RAE 목록 19채). 게임 모습 seoul_raemian_ingame_estige.png
 - 사용자 선택 4(전부): 리더스원 단지 안 소나무 90그루·놀이터(raeYard, 106~109동 사이 x44 z796, 로켓 탑·초록 관 미끄럼틀·파란 공 집, 사진 seoul_raemian_ref.jpg 맨 아래). 나무 자리는 OSM 단지 땅 안에서 건물·길과 5m 넘게 떨어진 곳을 미리 계산해 RTREE에 넣음(지도를 바꾸면 다시 계산). 동 번호: 동마다 가장 긴 벽 두 곳 꼭대기 아래 "RAEMIAN"+번호(raeNum, 짙은 회색, 최대 13m). 게임 모습 seoul_raemian_ingame_yard.png
+- 삼성화재 서초사옥(강남대로 355, OSM way 871868156, 지도 bld 1920 가운데 102,397, 89m): 사용자 선택 시안 seoul_samsungfire.html 3번(붉은 화강석 + 금빛 유리, 계단식 모서리 두 단, 맨 위층 짙은 돌 띠, 1층 검은 창틀 유리). extras.js 끝 sfBuild. 탑 실제 사진은 못 찾음(1층 폴 바셋 사진 seoul_samsungfire_ground_ref.jpg만, 위키 사진 seoul_samsungfire_ref.jpg는 옛 을지로 본사로 보임). 간판 없음. 게임 모습 seoul_samsungfire_ingame.png
+- 고르지 않은 것(하지 않음): 래미안 동 번호 밤 불빛, 에스티지S 단지 나무
+
+## 서울5 → 서울6 (2026-12-10, 대화가 길어져 넘김)
+- 브랜치 claude/seoul-flatmerge. 배포됨: 0.324(우성5차 둘레·래미안 19개 동·문주), 0.325(리더스원 소나무·놀이터·동 번호). 배포 요청함: 삼성화재 서초사옥(a3a856d 이후) → `git fetch origin main` 후 CHANGELOG·실제 주소로 반영 확인
+- 삼성화재 1층 폴 바셋 간판: 시안 seoul_samsungfire_cafe.html 3번(처마 검은 띠), extras.js sfSign. 강남대로 쪽 면은 지도 계산(방향 [.8,-.6])으로 고름
+- 남은 일 후보: 래미안 동 번호 밤 불빛, 에스티지S 단지 나무
