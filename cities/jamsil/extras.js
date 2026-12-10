@@ -616,7 +616,7 @@ const lm10=X=>{const THREE=X.THREE,info={},RED='#d2232a';
   const fm=pick(BBQ_DIR.main),fs=pick(BBQ_DIR.side),fc=pick(BBQ_DIR.corner);
   for(const [f,pos] of [[fm,1],[fs,1]]){if(!f)continue;const w=f.L*.94;plane(glass(pos),w,3.4,f,1.7,.08);plane(band,w,1.15,f,4.0,.1)}
   // 모서리 경사 차양(회색) + bb·q 상자
-  if(fc){const w=fc.L*.98,m=new THREE.MeshLambertMaterial({color:0x8a8d93,emissive:0x111214,side:THREE.DoubleSide});
+  if(fc&&fc!==fm&&fc!==fs&&fc.L<6){const w=fc.L*.98,m=new THREE.MeshLambertMaterial({color:0x8a8d93,emissive:0x111214,side:THREE.DoubleSide});
     const aw=new THREE.Mesh(new THREE.PlaneGeometry(w+1.2,1.8),m);aw.position.set(fc.x+fc.nx*.8,4.6,fc.z+fc.nz*.8);aw.rotation.order='YXZ';aw.rotation.y=Math.atan2(fc.nx,fc.nz);aw.rotation.x=-1.0;X.scene.add(aw);
     plane(Bm(cv(256,128,(x,W,H)=>{x.fillStyle='#8a8d93';x.fillRect(0,0,W,H);box(x,20,18,W-40,H-36)})),Math.min(w,2.4),1.1,fc,3.8,1.45);
     plane(glass(0),w,3.4,fc,1.7,.08)}
@@ -631,7 +631,7 @@ CX.init=(prev=>X=>{prev(X);try{lm10(X)}catch(e){console.warn('lm10',e)}})(CX.ini
    석촌호수로18길로 둘러싸인 두 블록(VILLA_Q 사각형 안, 높이 20m 이하) → 엔진 상점·층 간판 끄기(b.noShop) + 벽: 붉은 벽돌(쇠 난간 창) / 새 빌라(석재 타일 + 회색 띠 벽 + 긴 창)를 반씩(hs).
    새 빌라는 1층 필로티 주차장 판, 벽돌 연립은 길 쪽 긴 벽에 공동 현관 판. 27.2m 건물(bld1097)은 연립 높이가 아니라 그대로 */
 // 2026-12-10 사용자 "석촌고분까지 계속 연립주택" → 석촌호수로18길(BBQ 남쪽)부터 백제고분로(석촌동 고분군)까지 한 덩어리로 넓힘. 백제고분로에 붙은 줄(18m 안)은 큰길 상가로 남김
-const SHOP11=[{k:'gs',c:[-199.6,436.6],h:13.2,dir:[.9,-.44]},{k:'pal',c:[-174.4,424.3],h:16.5,dir:[-.9,.44]},{k:'s7',c:[-274,323],h:91,at:[-253.5,300.2]}];   // 잠실11 가게 3곳(lm11)
+const SHOP11=[{k:'gs',c:[-201.2,435.4],h:13.2,dir:[.9,-.44]},{k:'pal',c:[-174.1,422.9],h:16.5,dir:[-.9,.44]},{k:'s7',c:[-274,323],h:91,at:[-253.5,300.2]}];   // 잠실11 가게 3곳(lm11)
 const VILLA_Q=[[[-301,409],[-199,403],[-113,359],[-40,410],[5,631],[-191,710],[-310,750]]],VILLA_MAIN=[[-365,764],[-310,750],[-244,732],[-191,710],[5,631]];
 const nearMain=c=>{for(let i=0;i+1<VILLA_MAIN.length;i++){const a=VILLA_MAIN[i],b=VILLA_MAIN[i+1],dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((c[0]-a[0])*dx+(c[1]-a[1])*dz)/(dx*dx+dz*dz)));if(Math.hypot(a[0]+dx*t-c[0],a[1]+dz*t-c[1])<18)return true}return false};
 const inQ=(p,Q)=>{let c=false;for(let i=0,j=Q.length-1;i<Q.length;j=i++){const a=Q[i],b=Q[j];if((a[1]>p[1])!=(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
@@ -673,7 +673,7 @@ const lm11=X=>{const THREE=X.THREE,info={};
   const plane=(m,w,h,f,y,off,along)=>{const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m),a=along||0;o.position.set(f.x+f.nx*off-f.nz*a,y,f.z+f.nz*off+f.nx*a);o.rotation.y=Math.atan2(f.nx,f.nz);X.scene.add(o);return o};
   const walls=P=>{let A2=0;for(let i=0;i<P.length;i++){const a=P[i],c=P[(i+1)%P.length];A2+=a[0]*c[1]-c[0]*a[1]}const sg=A2>0?1:-1,W=[];
     for(let i=0;i<P.length;i++){const a=P[i],c=P[(i+1)%P.length],dx=c[0]-a[0],dz=c[1]-a[1],L=Math.hypot(dx,dz);if(L<2)continue;W.push({a,c,x:(a[0]+c[0])/2,z:(a[1]+c[1])/2,nx:sg*dz/L,nz:-sg*dx/L,L})}return W};
-  const byDir=(W,d)=>W.reduce((b,f)=>(f.nx*d[0]+f.nz*d[1]>(b?b.nx*d[0]+b.nz*d[1]:-9)?f:b),null);
+  const byDir=(W,d)=>{const dot=f=>f.nx*d[0]+f.nz*d[1],ok=W.filter(f=>dot(f)>.8);return ok.length?ok.reduce((b,f)=>f.L>b.L?f:b):W.reduce((b,f)=>dot(f)>dot(b)?f:b)};   // 길 쪽을 보는 벽 중 가장 긴 것(18길 넓히며 깎인 조각 벽 피함)
   const byPt=(W,p,w)=>{let best=null,bd=1e9;for(const f of W){const dx=f.c[0]-f.a[0],dz=f.c[1]-f.a[1],t=Math.max(0,Math.min(1,((p[0]-f.a[0])*dx+(p[1]-f.a[1])*dz)/(f.L*f.L))),d=Math.hypot(f.a[0]+t*dx-p[0],f.a[1]+t*dz-p[1]);
     if(d<bd){bd=d;const tt=Math.max(w/2/f.L,Math.min(1-w/2/f.L,t));best={...f,x:f.a[0]+tt*dx,z:f.a[1]+tt*dz,L:Math.min(w,f.L)}}}return best};
   // 진열대가 보이는 통유리(색은 가게마다)
