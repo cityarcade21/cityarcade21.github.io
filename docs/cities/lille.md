@@ -39,7 +39,8 @@
 - G Résidence Galois A~D: 흰 판 벽, 창 2개 묶음/연하늘 판 엇갈림, 1층 어두운 안쪽+흰 기둥, 5층 15.6m(실제 사진 lille_ref/dorm_galois.jpg, location-etudiant.fr, 시안 참고용만). 둘레 꾸미기 없음
 - C Camus·Bachelard·Boucher·Pythagore: 벽돌+흰 계단실+빨간 세로 금속판. V Vinci·Village Galois·Gustave Eiffel: 벽돌 3층+흰 처마+회색 경사 지붕(엔진 CX.mansard, 높이 13m)
 - C·V 둘레: 소나무, 앞마당 차, 흰 말뚝 줄, 가로등(밤에 켜짐). 칸이 들어오면 한 번 놓음(InstancedMesh, 시험용 `CITY_X.dorms()`). 적용 화면 `docs/mockups/lille_dorm_applied.jpg`
-- 사용자 요청 'Galois 앞에 Resto24': OSM·검색에 없음, 무엇인지 사용자에게 물어 둠
+- Resto24(사용자 요청 'Galois 앞에'): 옛 학생식당 RU Pariselle(2023년쯤 헐리고 2024년 (S)pace Pariselle). 사용자 선택: 옛 모습 `docs/mockups/lille_resto24_old2.html` 2번(사진 그대로 + 앞 주차장) + 사용자가 보낸 모퉁이 사진 `lille_ref/ru_pariselle_user.jpg`('Presto24' 간판). 참고 사진 lille_ref/ru_pariselle_2006·2012(CC BY-SA). 지금 모습 시안 `lille_resto24.html`은 고르지 않음
+  - extras.js `RU`: 칸 건물(무게중심 838.2,1046.7, OSM 높이 짐작 36m)을 8m로, 벽 그림 ruMat, 앞면 = 가장 긴 변(남쪽 56m), 간판·지붕 물건·주차장은 buildRU(시험용 `CITY_X.ru`). 적용 화면 `docs/mockups/lille_resto24_applied.jpg`
 
 ## 남은 일
 - 배포 뒤 실제 주소 확인

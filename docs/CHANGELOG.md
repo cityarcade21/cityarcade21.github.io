@@ -776,3 +776,4 @@
 - 2026-12-10 릴: V2 Auchan 간판 — 철골 받침대 + 두께 있는 큰 빨간 글자 + 밤 네온(시안 lille_auchan 3번), 고층 건물에 'n'이 묻히던 것 고침(extras.js 캐시 v=88)
 - 2026-12-10 릴: V2 둘레 지상 주차장에 칸마다 흰 줄(빈 칸 포함, InstancedMesh 하나, extras.js 캐시 v=89)
 - 2026-12-10 릴: 기숙사 31채 꾸미기 — Galois A~D 흰 판 벽(실제 사진, 시안 lille_galois 2번 사진 모양만), Camus·Bachelard·Boucher·Pythagore = 벽돌+흰 계단실+빨간 금속판, Vinci·Village Galois·Gustave Eiffel = 벽돌+회색 경사 지붕, 둘레 소나무·차·흰 말뚝·가로등(시안 lille_dorm 4번), extras.js 캐시 v=90
+- 2026-12-10 릴: Resto24 = 옛 학생식당 RU Pariselle(지금 (S)pace Pariselle 자리, 36m로 잘못 짐작된 건물을 8m 2층으로) — 옛 벽(1층 흰 벽·분홍 기둥, 위 갈색 벽돌·띠창·분홍 테), 지붕 R-U 상자·이름판·환기구, 모퉁이 Presto24·세로 RESTAURANT·PAST'RIA 간판(사용자 사진), 앞 주차장 차 16대·말뚝·배전함(시안 lille_resto24_old2 2번), extras.js 캐시 v=91

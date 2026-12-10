@@ -331,4 +331,72 @@ CX.tick=(prev=>(dt,T)=>{prev&&prev(dt,T);if(!CX._X||(dormT-=dt)>0)return;dormT=1
   for(const d of DORMS)if(d.pts&&!d.done&&d[2]!=='G'){d.done=1;dormDeco(X,d)}
   if(lampMat2){const h=X.localHour?X.localHour():12,nt=h<7||h>=18.5;if(nt!==dormNight){dormNight=nt;lampMat2.emissive.setHex(nt?0xffe7b0:0)}}})(CX.tick);
 CX.dorms=()=>({n:DORMS.length,built:DORMS.filter(d=>d.pts).length,deco:DORMS.filter(d=>d.done).length,trees:DI?DI.c1.count:0,cars:DI?DI.body.count:0,bol:DI?DI.bol.count:0});   // 시험용
+// ---------- 옛 학생식당 RU Pariselle = Resto24 (2026-12-10 릴4, 사용자 선택: docs/mockups/lille_resto24_old2.html 2번 + 사용자가 보낸 모퉁이 사진 lille_ref/ru_pariselle_user.jpg) ----------
+// OSM 자리는 지금의 (S)pace Pariselle(높이를 36m로 잘못 짐작한 큰 덩어리). 8m 2층으로 낮추고 옛 모습 벽, 지붕 'R-U' 상자·이름판·환기구, 모퉁이 'Presto24'·세로 'RESTAURANT'·'PAST'RIA' 간판, 앞 주차장
+const RU={c:[838.2,1046.7],pts:null,done:false};
+let RUM=null;
+const ruMat=X=>{if(RUM)return RUM;const THREE=X.THREE,[a,x]=X.cnv(256,384),[b,y]=X.cnv(256,384);y.fillStyle='#000';y.fillRect(0,0,256,384);let sd=41;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  const Y=m=>384-m*8;   // 땅에서 m미터 높이의 그림 y(가로 32m = 256px)
+  x.fillStyle='#6e7478';x.fillRect(0,0,256,384);
+  // 1층(0~3.4m): 앞 0~14m 흰 벽 + 어두운 창·문, 14~32m 기둥 사이로 들어간 어두운 안쪽(필로티) + 분홍 기둥
+  x.fillStyle='#e6e3dc';x.fillRect(0,Y(3.4),112,27);for(const o of [8,40,72]){x.fillStyle='#2f3740';x.fillRect(o,Y(2.6),22,17);y.fillStyle='#ffcf80';if(r()<.6){y.globalAlpha=.7;y.fillRect(o,Y(2.6),22,17);y.globalAlpha=1}}
+  x.fillStyle='#3b4148';x.fillRect(112,Y(3.4),144,27);x.fillStyle='rgba(255,255,255,.08)';x.fillRect(112,Y(1.2),144,10);
+  for(let px=112;px<256;px+=48){x.fillStyle='#d4927e';x.fillRect(px,Y(3.4),8,27);x.fillStyle='rgba(0,0,0,.15)';x.fillRect(px+6,Y(3.4),2,27)}
+  // 분홍 띠(3.4~4.2), 위층 벽돌(4.2~7.2), 위 띠창 줄(6.0~7.2, 12m부터), 분홍 머리(7.2~8)
+  x.fillStyle='#d49a86';x.fillRect(0,Y(4.2),256,7);
+  x.fillStyle='#7b4a3c';x.fillRect(0,Y(7.2),256,24);for(let yy=Y(7.2);yy<Y(4.2);yy+=3){x.fillStyle=`rgba(0,0,0,${.07+r()*.06})`;x.fillRect(0,yy,256,1)}
+  for(let i=0;i<300;i++){x.fillStyle=`rgba(${r()<.5?'40,10,0':'255,190,160'},.1)`;x.fillRect(r()*256,Y(7.2)+Math.floor(r()*8)*3,5+r()*5,2)}
+  x.fillStyle='#e8b4a0';x.fillRect(96,Y(7.2),160,10);for(let wx=100;wx<252;wx+=13){x.fillStyle='#f4efe8';x.fillRect(wx-1,Y(7.0),11,7);x.fillStyle='#3a4654';x.fillRect(wx,Y(6.9),9,5);if(r()<.5){y.fillStyle='#ffd27a';y.globalAlpha=.8;y.fillRect(wx,Y(6.9),9,5);y.globalAlpha=1}}
+  x.fillStyle='#d49a86';x.fillRect(0,Y(8.1),256,8);x.fillStyle='rgba(0,0,0,.12)';x.fillRect(0,Y(7.25),256,1);
+  x.fillStyle='#d49a86';x.fillRect(0,0,256,Y(8.1));   // 8m 위(쓰지 않음)
+  const t1=new THREE.CanvasTexture(a),t2=new THREE.CanvasTexture(b);for(const t of [t1,t2]){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=X.aniso}
+  RUM=new THREE.MeshLambertMaterial({map:t1,emissive:0xffffff,emissiveMap:t2});RUM.color.multiplyScalar(.7);CX.tiledMats=(CX.tiledMats||[]).concat([RUM]);return RUM};
+const isRU=b=>{if(b._ru!==undefined)return b._ru;let cx=0,cz=0;for(const p of b.pts){cx+=p[0];cz+=p[1]}cx/=b.pts.length;cz/=b.pts.length;return b._ru=Math.hypot(cx-RU.c[0],cz-RU.c[1])<3};
+{const w0=CX.wallMat,b0=CX.building;
+  CX.building=(b,X)=>{if(isRU(b)){b.h=8;b.noShop=true;RU.pts=b.pts;return false}return b0(b,X)};
+  CX.wallMat=(b,h,X)=>isRU(b)?ruMat(X):w0(b,h,X)}
+function buildRU(X){const THREE=X.THREE,P=RU.pts,n=P.length,L=c=>new THREE.MeshLambertMaterial({color:c}),g=new THREE.Group();X.scene.add(g);RU.done=true;
+  let A=0;for(let i=0;i<n;i++){const a=P[i],c=P[(i+1)%n];A+=a[0]*c[1]-c[0]*a[1]}const sg=A>0?1:-1;
+  const txt=(w,h,draw)=>{const [c,x]=X.cnv(w,h);draw(x,w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=X.aniso;return new THREE.MeshBasicMaterial({map:t,transparent:true})};
+  const plane=(m,w,h,px,py,pz,yaw)=>{const s=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);s.position.set(px,py,pz);s.rotation.y=yaw;g.add(s);return s};
+  // 앞면 = 가장 긴 변(남쪽 56m, Galois·Parking Galois 쪽)
+  let best=null,bs=-1e9;for(let i=0;i<n;i++){const a=P[i],c=P[(i+1)%n],len=Math.hypot(c[0]-a[0],c[1]-a[1]);if(len<12)continue;const ux=(c[0]-a[0])/len,uz=(c[1]-a[1])/len,nx=sg*uz,nz=-sg*ux;
+    if(len>bs){bs=len;best={a,c,len,ux,uz,nx,nz}}}
+  if(!best)return;const {a,c,len,ux,uz,nx,nz}=best,yaw=Math.atan2(nx,nz),at=(t,o)=>[a[0]+ux*t+nx*o,a[1]+uz*t+nz*o];
+  // 모퉁이 간판(사용자 사진): 'Presto24' 색 판(분홍 띠 높이), 세로 'RESTAURANT ↓', 'PAST'RIA'
+  const presto=txt(512,128,(x,w,h)=>{const gr=x.createLinearGradient(0,0,w,0);gr.addColorStop(0,'#2f7fd0');gr.addColorStop(1,'#1d4fa8');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.fillStyle=gr;x.fillRect(6,6,w-12,h-12);
+    x.fillStyle='#4fb83a';x.fillRect(6,6,104,h-12);x.font='bold 100px Arial,sans-serif';x.textBaseline='middle';x.fillStyle='#fff';x.fillText('P',22,h/2+4);x.fillText('resto',112,h/2+4);x.fillStyle='#ffd400';x.fillText('24',372,h/2+4);
+    x.fillStyle='#e23a3a';x.beginPath();x.moveTo(478,50);x.lineTo(500,64);x.lineTo(478,78);x.fill()});
+  const vert=txt(64,320,(x,w,h)=>{x.fillStyle='#f3ead2';x.fillRect(0,0,w,h);x.strokeStyle='#8a6a3a';x.lineWidth=4;x.strokeRect(2,2,w-4,h-4);x.fillStyle='#3a2a1a';x.font='bold 30px Georgia,serif';x.textAlign='center';
+    [...'RESTAURANT'].forEach((ch,i)=>x.fillText(ch,w/2,30+i*27))});
+  const pastria=txt(256,64,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);x.strokeStyle='#c0262c';x.lineWidth=6;x.strokeRect(3,3,w-6,h-6);x.fillStyle='#c0262c';x.font='bold 38px Arial,sans-serif';x.textAlign='center';x.fillText("PAST'RIA",w/2,46)});
+  const red=txt(64,96,(x,w,h)=>{x.fillStyle='#a8161c';x.fillRect(0,0,w,h);x.fillStyle='#111';x.fillRect(0,h*.62,w,h*.38);x.fillStyle='#fff';x.font='bold 11px Arial';x.textAlign='center';x.fillText('BANQUE',w/2,h*.55)});
+  const t0=Math.min(9,len*.2);let [px,pz]=at(t0,.12);plane(presto,4.2,1.05,px,3.85,pz,yaw);
+  [px,pz]=at(t0+4.6,.5);plane(vert,.8,4,px,5.7,pz,yaw);[px,pz]=at(t0+4.6,.12);plane(pastria,2.2,.55,px,3.85,pz,yaw);
+  [px,pz]=at(t0-2.4,.12);plane(red,.75,1.1,px,3.9,pz,yaw);[px,pz]=at(t0+7,.12);plane(red,.75,1.1,px,3.9,pz,yaw);
+  const pipe=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,8,6),L(0x9aa0a6));[px,pz]=at(t0+2.6,.15);pipe.position.set(px,4,pz);g.add(pipe);
+  // 지붕: 'R-U' 분홍 상자, 'RESTAURANT PARISELLE' 흰 판, 흰 둥근 환기구, 배기관
+  const ru=txt(256,192,(x,w,h)=>{x.fillStyle='#d49a86';x.fillRect(0,0,w,h);x.fillStyle='#e3c235';x.font='900 120px Arial Black,Arial';x.textAlign='center';x.textBaseline='middle';x.fillText('R-U',w/2,h/2+6)});
+  [px,pz]=at(len*.72,-3);const box=new THREE.Mesh(new THREE.BoxGeometry(3.6,2.7,2.2),L(0xc98f7c));box.position.set(px,9.35,pz);box.rotation.y=yaw;g.add(box);
+  const [qx,qz]=at(len*.72,-1.89);const ruS=plane(ru,3.6,2.7,qx,9.35,qz,yaw);ruS.userData.night=1;
+  const nm=txt(512,64,(x,w,h)=>{x.fillStyle='#f4f2ec';x.fillRect(0,0,w,h);x.fillStyle='#222';x.font='36px Georgia,serif';x.textAlign='center';x.fillText('RESTAURANT PARISELLE',w/2,45)});
+  [px,pz]=at(len*.42,-.6);const pl=plane(nm,5.6,.7,px,8.5,pz,yaw);const pb=new THREE.Mesh(new THREE.BoxGeometry(.08,.5,.08),L(0x777777));pb.position.set(px-nx*.05,8.1,pz-nz*.05);g.add(pb);
+  const vent=new THREE.SphereGeometry(.9,10,6,0,Math.PI*2,0,Math.PI/2),vm=L(0xf0f0ec);for(let k=0;k<4;k++){[px,pz]=at(len*.3+k*2.6,-5);const v=new THREE.Mesh(vent,vm);v.position.set(px,8.05,pz);g.add(v)}
+  [px,pz]=at(len*.38,.3);const ex=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,10.5,8),L(0xa7adb2));ex.position.set(px,5.25,pz);g.add(ex);
+  // 앞 주차장(2006 사진): 길 쪽에 세워 둔 차 줄, 흰 말뚝, 낙서 있는 벽돌 배전함, 화단 돌
+  const free=(x,z,r)=>X.roadD(x,z)<-r&&!X.inBuilding(x,z,r)&&!CX.solids.some(s=>Math.hypot(s[0]-x,s[1]-z)<s[2]+r);
+  let sd=77;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;const spots=[];
+  for(let t=3;t<len-3;t+=2.6){const [x,z]=at(t,6.5);if(rnd()<.8&&free(x,z,1.5))spots.push([x,z])}
+  {const [ax,az]=at(len/2,6.5),asp=new THREE.Mesh(new THREE.PlaneGeometry(len-3,6.4),new THREE.MeshLambertMaterial({color:0x2e3034,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));asp.rotation.order='YXZ';asp.rotation.set(-Math.PI/2,yaw,0);asp.position.set(ax,.22,az);asp.receiveShadow=true;g.add(asp)}   // 주차장 아스팔트
+  if(spots.length){const body=new THREE.InstancedMesh(new THREE.BoxGeometry(1.8,.8,4.3),L(0xffffff),spots.length),top=new THREE.InstancedMesh(new THREE.BoxGeometry(1.6,.6,2.3),L(0xffffff),spots.length),d=new THREE.Object3D(),col=new THREE.Color();
+    const CC=[0xe8e8e4,0xd9d9d5,0x2b2f36,0x7d8590,0x9aa1a8,0x5d6168,0x2e5aa0,0xb9bec4];
+    spots.forEach(([x,z],i)=>{d.position.set(x,.62,z);d.rotation.set(0,yaw+(rnd()<.85?0:Math.PI),0);d.updateMatrix();body.setMatrixAt(i,d.matrix);d.position.y=1.3;d.updateMatrix();top.setMatrixAt(i,d.matrix);
+      col.setHex(CC[Math.floor(rnd()*CC.length)]).multiplyScalar(.85);body.setColorAt(i,col);col.lerp(new THREE.Color(0x232a33),.6);top.setColorAt(i,col);CX.solids.push([x,z,1.3])});g.add(body,top)}
+  const bol=L(0xdcdcd8),bg=new THREE.CylinderGeometry(.1,.1,.9,6);for(let t=1;t<len;t+=3.2){const [x,z]=at(t,10.5);if(free(x,z,.3)){const m=new THREE.Mesh(bg,bol);m.position.set(x,.45,z);g.add(m)}}
+  [px,pz]=at(len*.55,10);if(free(px,pz,1)){const bx=new THREE.Mesh(new THREE.BoxGeometry(1.2,1.6,.7),L(0x8a4a36));bx.position.set(px,.8,pz);bx.rotation.y=yaw;g.add(bx);
+    const gr=txt(128,128,(x,w,h)=>{x.fillStyle='#d8d2c6';x.fillRect(0,0,w,h);x.strokeStyle='#333';x.lineWidth=4;x.beginPath();for(let k=0;k<5;k++){x.moveTo(15+k*20,80);x.bezierCurveTo(25+k*20,30,35+k*20,110,40+k*20,60)}x.stroke()});
+    plane(gr,1,1.3,px+nx*.36,.85,pz+nz*.36,yaw);CX.solids.push([px,pz,.8])}
+  const rock=new THREE.DodecahedronGeometry(.6,0),rm=L(0xcfc8bd);for(let k=0;k<5;k++){const [x,z]=at(len*.7+k*2,11.5);if(free(x,z,.6)){const m=new THREE.Mesh(rock,rm);m.position.set(x,.3,z);m.scale.y=.6;g.add(m)}}
+  CX.ru={len:Math.round(len),cars:spots.length,yaw}}
+CX.tick=(prev=>(dt,T)=>{prev&&prev(dt,T);if(RU.done||!RU.pts||!CX._X)return;buildRU(CX._X)})(CX.tick);
 return CX})();
