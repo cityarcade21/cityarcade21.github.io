@@ -398,7 +398,7 @@ function roadEdge(px,pz,road){const M=window.CITY_MAP,N=M.nodes,rid=M.names.inde
   C.sort((a,b)=>a[0]-b[0]);if(!C.length)return null;let best=edgeOf(C[0][1]);
   if(!best||best.d>32)for(const [,b] of C){const e=edgeOf(b);if(e&&(!best||e.d<best.d))best=e}   // 가장 가까운 건물이 큰길에서 멀면(지도에 빠진 건물) 근처에서 큰길에 가장 가까운 벽
   return best}
-// 청류벽·스타벅스(서초대로74길 29 건물 서쪽 골목 벽, 나란히)·바나프레소(강남대로 359) (2026-12-09 사용자 승인 시안 docs/mockups/seoul_cafe3.html 3번, 실제 사진 참조)
+// 청류벽·스타벅스(서초대로74길 29 건물 서쪽 골목 벽, 나란히)·바나프레소(처음엔 강남대로 359, 2026-12-10 서초대로78길 26 삼성타운점으로 옮김) (2026-12-09 사용자 승인 시안 docs/mockups/seoul_cafe3.html 3번, 실제 사진 참조)
 // 청류벽: 흰 간판·남색 굵은 글자, 초록 천 차양, 검은 메뉴 포스터, 파란 플라스틱 의자 3개, 흰 동그라미 돌출 간판 / 스타벅스: 검은 띠·흰 글자·초록 동그라미, 나무 천장·의자 /
 // 바나프레소: 짙은 갈색 띠·흰 소문자(밤엔 분홍 네온), 분홍 안쪽·분홍 컵 진열
 function shops4(X){const THREE=X.THREE,KF='"Arial","Helvetica",sans-serif',KR='"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif',R={day:[],night:[],k:0,X},done={};
@@ -429,12 +429,36 @@ function shops4(X){const THREE=X.THREE,KF='"Arial","Helvetica",sans-serif',KR='"
       try{let l=document.getElementById('mont900');if(l)sbRe();else{l=document.createElement('link');l.id='mont900';l.rel='stylesheet';l.onload=sbRe;l.href='https://fonts.googleapis.com/css2?family=Montserrat:wght@900&text=STARBUCKS&display=swap';document.head.appendChild(l)}}catch(e){}
       pl(W-.6,3.2,B(tex(256,100,(x,w,h)=>{x.fillStyle='#ffe0a8';x.fillRect(0,0,w,h);x.fillStyle='#7a5233';x.fillRect(0,0,w,14);for(let i=0;i<5;i++){x.fillStyle='#fff6d0';x.beginPath();x.arc(26+i*50,24,5,0,7);x.fill();x.fillStyle='#7a5233';x.fillRect(16+i*50,72,22,4);x.fillRect(25+i*50,76,4,24)}})),0,1.75,.08);done.starbucks=E}
     done.cheongryu=E}
-  E=roadEdge(84,339,'Gangnam-daero');
-  if(E){const {pl}=mk(E,0);   // 바나프레소
+  // 바나프레소 삼성타운점(서초대로78길 26 강남선인빌딩, 지도 bld 2812). 2026-12-10 사용자 선택 시안 seoul_banapresso_samsungtown 2번:
+  // 앞문(78길 쪽 면)은 정식 가게, 후문(강남대로55길 쪽 면 남쪽, 오벨리스크 CU 뒤와 마주 봄)은 작은 유리문 + 세로 돌출 간판. 강남대로 359 지점은 사용자 선택으로 없앰
+  const bnSign=(col,fs)=>B(tex(512,64,(x,w,h)=>{x.fillStyle='#3a2620';x.fillRect(0,0,w,h);if(col!=='#fff'){x.shadowColor='#ff4f8a';x.shadowBlur=14}txt(x,w,h,'banapresso','bold '+(fs||44)+'px '+KF,col)}));
+  E=roadEdge(29.8,279.7,'Seocho-daero 78-gil');
+  if(E){const {pl}=mk(E,0);   // 앞문
     pl(W+.4,5.5,C(0x2b1d18),0,2.75,.02);
-    const sign=col=>B(tex(512,64,(x,w,h)=>{x.fillStyle='#3a2620';x.fillRect(0,0,w,h);if(col!=='#fff'){x.shadowColor='#ff4f8a';x.shadowBlur=14}txt(x,w,h,'banapresso','bold 44px '+KF,col)}));
-    R.day.push(pl(W,1.1,sign('#fff'),0,4.8,.1));const nt=pl(W,1.1,sign('#ffa6c4'),0,4.8,.11);nt.visible=false;R.night.push(nt);
+    R.day.push(pl(W,1.1,bnSign('#fff'),0,4.8,.1));const nt=pl(W,1.1,bnSign('#ffa6c4'),0,4.8,.11);nt.visible=false;R.night.push(nt);
     pl(W-.6,3.2,B(tex(256,100,(x,w,h)=>{x.fillStyle='#f4a294';x.fillRect(0,0,w,h);x.fillStyle='#c98a6a';x.fillRect(0,76,w,6);for(let i=0;i<9;i++){x.fillStyle='#fff';x.fillRect(14+i*26,52,14,5);x.fillStyle='#ff8fb0';x.fillRect(14+i*26,57,14,19)}x.fillStyle='#2b1d18';for(const xx of [64,128,192])x.fillRect(xx,0,3,h)})),0,1.75,.08);done.banapresso=E}
+  E=roadEdge(7.6,291,'Gangnam-daero 55-gil');
+  if(E){const off=(7.6-E.x)*E.nz-(291-E.z)*E.nx,{g,pl,bx}=mk(E,off);   // 후문: 면 남쪽 부분(북쪽은 옆 건물 2811에 가려짐)
+    pl(3.2,3.6,C(0x5d6670),0,1.8,.03);   // 문틀 둘레 짙은 회색 판
+    pl(2.4,.55,bnSign('#fff',52),0,3.3,.06);
+    pl(2.2,2.7,B(tex(128,160,(x,w,h)=>{x.fillStyle='#2b1d18';x.fillRect(0,0,w,h);x.fillStyle='#f4a294';x.fillRect(8,8,52,152);x.fillRect(68,8,52,152);x.fillStyle='#c98a6a';x.fillRect(8,100,112,4);x.fillStyle='#ddd';x.fillRect(54,70,3,24);x.fillRect(71,70,3,24)})),0,1.35,.06);
+    // 세로 돌출 간판: 벽에서 튀어나와 골목 양쪽에서 보임(밤엔 분홍 네온)
+    const vs=col=>B(tex(64,256,(x,w,h)=>{x.fillStyle='#3a2620';x.fillRect(0,0,w,h);if(col!=='#fff'){x.shadowColor='#ff4f8a';x.shadowBlur=10}x.save();x.translate(w/2,h/2);x.rotate(Math.PI/2);x.font='bold 40px '+KF;x.fillStyle=col;x.textAlign='center';x.textBaseline='middle';x.fillText('banapresso',0,2);x.restore()}),{side:THREE.DoubleSide});
+    bx(.06,.06,.7,C(0x222222),1.9,3.9,.35);bx(.06,.06,.7,C(0x222222),1.9,2.3,.35);
+    const vd=pl(.5,2,vs('#fff'),1.9,3.1,.75);vd.rotation.y=Math.PI/2;R.day.push(vd);
+    const vn=pl(.5,2,vs('#ffa6c4'),1.9,3.1,.751);vn.rotation.y=Math.PI/2;vn.visible=false;R.night.push(vn);
+    done.banapressoBack=E}
+  // 놀란치킨 강남역점(서초대로74길 29 1층 = 서초파라곤, 뒤편 강남대로55길 쪽 면 북쪽 끝 약 14m, 바나프레소 후문 쪽). 2026-12-10 사용자 선택 시안 seoul_nolan 1번(실제 사진 못 찾음):
+  // 노란 띠 + 빨간 굵은 "놀란치킨" + 흰 닭·"마늘·어니언", 아래는 밝은 홀 유리(탁자)와 가운데 문
+  E=roadEdge(-7,316,'Gangnam-daero 55-gil');
+  if(E){const NW=14,off=(-7.8-E.x)*E.nz-(315-E.z)*E.nx,{pl}=mk(E,off);
+    pl(NW,1.2,B(tex(1024,88,(x,w,h)=>{x.fillStyle='#ffd21f';x.fillRect(0,0,w,h);x.font='900 64px '+KR;x.fillStyle='#d6201c';x.textAlign='center';x.textBaseline='middle';x.fillText('놀란치킨',w*.42,h/2+3);
+      const cx=w*.7,cy=h/2+4;x.fillStyle='#fff';x.beginPath();x.arc(cx,cy,22,0,7);x.fill();x.beginPath();x.arc(cx+20,cy-16,14,0,7);x.fill();x.fillStyle='#f08a1c';x.beginPath();x.moveTo(cx+32,cy-20);x.lineTo(cx+44,cy-15);x.lineTo(cx+32,cy-10);x.fill();
+      x.fillStyle='#e02020';x.beginPath();x.moveTo(cx+12,cy-28);x.lineTo(cx+16,cy-40);x.lineTo(cx+21,cy-31);x.lineTo(cx+26,cy-41);x.lineTo(cx+29,cy-28);x.fill();x.fillStyle='#222';x.beginPath();x.arc(cx+24,cy-19,2.5,0,7);x.fill();
+      x.font='bold 26px '+KR;x.fillStyle='#d6201c';x.fillText('마늘·어니언',w*.86,h/2+3)})),0,4.8,.1);
+    pl(NW-.4,3.2,B(tex(512,100,(x,w,h)=>{x.fillStyle='#ffe2a8';x.fillRect(0,0,w,h);x.fillStyle='#b5652a';for(let i=0;i<14;i++){const xx=14+i*36;if(xx>226&&xx<290)continue;x.fillRect(xx,58,22,5);x.fillRect(xx+9,63,4,30)}
+      x.fillStyle='#2b2420';for(let i=1;i<6;i++)x.fillRect(i*w/6-2,0,4,h);x.fillStyle='#222';x.fillRect(236,24,44,76);x.fillStyle='#fff1cf';x.fillRect(241,28,34,72)})),0,1.75,.08);
+    done.nolan=E}
   // 맥도날드 서초뱅뱅점(강남대로 305 현대렉시온 1층, 2026-12-09 사용자 승인 시안 seoul_mcd 2번, 사용자가 보낸 실제 사진 docs/mockups/seoul_mcd_ref.jpg)
   // 짙은 회색 줄무늬 띠(McCafé·노란 M·흰 McDonald's) / 나무 판 벽 / 검은 띠(McCafé·M) 아래 유리 앞면, 창 안 메뉴 사진 5장, 유리 문
   E=roadEdge(278,873,'Gangnam-daero');
@@ -708,6 +732,9 @@ const kbSign=(b,X)=>{const THREE=X.THREE,P=b.pts,R=[-.34,-.94];let cx=0,cz=0;for
   put(new THREE.Mesh(new THREE.PlaneGeometry(W,2.9),new THREE.MeshLambertMaterial({map:T(k),emissive:0xffffff,emissiveMap:T(ke)})),.06,1.45);
   window.__kbSign={x:mx+nx*1.1,z:mz+nz*1.1,nx,nz}};
 const cb=CX.building;CX.building=(b,X)=>{const r=cb(b,X);if(isKB(b)){b.noShop=true;kbSign(b,X)}return r}}   // noShop: 엔진 기본 상점·차양이 간판을 가려서 뺌
+// 강남선인빌딩(서초대로78길 26, bld 2812): 바나프레소 앞문·후문(shops4)이 엔진 기본 상점·차양과 겹쳐서 기본 상점을 뺌 (2026-12-10)
+{const isSI=b=>{if(b.h<50||b.h>60)return false;let x=0,z=0;for(const p of b.pts){x+=p[0];z+=p[1]}x/=b.pts.length;z/=b.pts.length;return Math.hypot(x-16.3,z-283.2)<4};
+const cb=CX.building;CX.building=(b,X)=>{if(isSI(b))b.noShop=true;return cb(b,X)}}
 // ---------- 서초파라곤(서초대로74길 29) · 강남역 한화오벨리스크(서초대로74길 27) (2026-12-10 사용자 선택 시안 docs/mockups/seoul_paragon.html A1·B1, 실제 사진 seoul_paragon_ref.jpg·seoul_obelisk_ref.jpg) ----------
 // 파라곤: 지도 bld 45(가운데 -13.7,333.7, 47m). 갈색 벽돌 + 크림색 세로 구역 두 곳, 북쪽으로 낮아지는 계단 + 유리 경사 지붕, 옥상 "Paragon" 탑, 1층 짙은 갈색 돌 + 금색 "서초 Paragon"
 // 1층 청류벽·스타벅스는 shops4가 74길 쪽 벽에 붙인다(엔진 기본 상점은 안 붙음)

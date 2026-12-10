@@ -806,6 +806,9 @@
 - 2026-12-10 서울: 삼성화재 1층 폴 바셋 간판(시안 seoul_samsungfire_cafe 3번) — 강남대로 쪽 처마에 검은 띠+흰 글자, 빨간 왕관 돌출 간판, 글자·왕관 밤에 빛남 (extras.js sfSign)
 - (작업 브랜치, 카지노인물들1) 카지노 새 손님 10명(Rocketbox): 손님 8명이 들어올 때마다 다른 인물로 나옴(GUEST_ALT). 시안 docs/mockups/casino_new_guests.png·_game.png, 도구 tools/casino/new_guests.py
 - (0.338) 2026-12-10 배포: 잠실10+11(BBQ치킨 석촌점·고분군 연립주택)·서울6(삼성화재 서초사옥·폴 바셋 간판)·카지노 새 손님 10명 합침, city.js v=79·extras.js v=92
+- 2026-12-10 잭의상3: 미 해병대 시안 3개(1 정복·2 위장 전투복·3 근무복 C), tex_usmc.py 11~13, suit.py HAT=peak·cover(앞 챙)·PMIR(오른다리 바지 그림 거울, 옆 붉은 줄), 시안 docs/mockups/jack_usmc.jpg(서기만). 휘장·계급장 안 그림. 승인 전
+- 2026-12-10 잭의상3: 해병대 2 전투복(위장 무늬 잘게, 바지는 세로 칸 촘촘히 ay)·3 근무복(셔츠 진한 카키 #a88f5e) 다듬고 게임 시험(서기·걷기·달리기 오류 없음), 시안 docs/mockups/jack_usmc2.jpg. 승인 전, list.json에 안 넣음
+- 2026-12-10 잭의상3: 해병대 전투복·근무복 승인 → list.json usmc_util·usmc_svc(여덟 벌). 정복(1번)은 사용자가 고르지 않음. 배포 요청
 - 2026-12-10 행인3: 새 행인 시안 docs/mockups/ped_newtypes.png, 사용자 선택 — 군인 1·3번, 학생 1·3번, 영웅 4개 전부(새 차림), 비율 군인·학생 각 약 3%·영웅 약 1%. 구현은 어려운 일 13에 넘김. 얼굴 비교 그림은 안 함(사용자 선택)
 - 2026-12-10 새 행인 8종 구현(어려운 일 13, 행인3이 넘김): 군인 위장복·정복, 학생 후드+백팩·바시티 점퍼, 영웅 4종(새 차림). 비율 군인·학생 각 약 3%, 영웅 약 1%, 모든 도시. 자세한 것은 HANDOFF 맨 위 구역. 시험 `?pedsp=all`. 게임 사진 docs/mockups/ped_newtypes_game.jpg
 - 2026-12-09 K 의상 19: 야구 유니폼 시안 2(사용자 '모자 빼고 상의 루즈핏 아주 크게, 하의 검정 타이즈', 승인 전): docs/mockups/kay_outfit_baseball_3d2.jpg 후보 3개. 저지 `NAME=bbjs NOCOL=1 YV=5.3 VK=0.55 SIDE=0.15 HANGY=4.6` + (1) OFF=0.22 HEM=-0.7 SL1=0.7 SLO=0.2 HANG=0.99 (2) OFF=0.32 HEM=-1.3 SL1=0.85 SLO=0.26 HANG=0.995 (3) OFF=0.42 HEM=-2.0 SL1=1.0 SLO=0.32 HANG=1.0 shirt.py → tex_baseball.py. 타이즈 `NAME=tights TOP=tights OFFT=0.012 HIDEIN=99 ROUGH=0.7 TANK=-8 bikini.py` + `tex_silk.py tights_01.jpg '#16151a' 512` → outfit_merge.py. 바지·모자 없음, 발은 기본 흰 슬리퍼
@@ -834,3 +837,7 @@
 - 2026-12-10 릴5: Resto24 2안(위층 2m 내밀기, 분홍 기둥 4.5m, 분홍 띠 1m, Presto24 간판 사진 색·조명). 시안 docs/mockups/lille_resto24_pillars.png, 적용 화면 lille_resto24_pillars_applied.jpg. extras.js v=94
 - (0.340) 2026-12-10 배포: 새 플레이 캐릭터 블랙레드(고르기 카드 3장, chars/idle.js v=285, chars/blackred/, 대사는 임시로 잭 대사)·서울6 깐부치킨·서초파라곤·한화오벨리스크·릴5 Resto24 2안 합침, extras.js v=94
 - 2026-12-10 영웅 늘리기(사용자 14번 = 새 부품 12개 전부): 뿔 투구·긴 코트·방패·꼬리·어깨 갑옷·고글·더듬이·지팡이·외계 피부색·로봇 머리·로켓 배낭·두건 망토를 기존 부품·색 묶음 16개와 섞어 뽑음(`?pedsp=9`). 비율은 약 1% 그대로. PB 66개로 꽉 참. 자세한 것은 HANDOFF 맨 위. 게임 사진 docs/mockups/ped_heroes_game.jpg
+- 2026-12-10 맨해튼12: 원 밴더빌트(4안, city.js ov·h:30 받침, extras.js 원 밴더빌트 블록: 네 뿔대 유리 기둥 397m + 첨탑 427m, SUMMIT 유리 상자 300m, 동쪽 유리 입구, 밤 불빛. 게임 화면 docs/mockups/ny_vand_game.jpg, window.__ov)
+- (0.341) 2026-12-10 서울: 바나프레소를 강남대로 359에서 서초대로78길 26 삼성타운점(강남선인빌딩 bld 2812)으로 옮김. 앞문 78길·후문 55길(작은 유리문+세로 돌출 간판), 그 건물 엔진 기본 상점 뺌 (시안 seoul_banapresso_samsungtown 2번, 실제 사진 못 찾음)
+- (0.341) 2026-12-10 서울: 놀란치킨 강남역점(서초파라곤 1층 뒤편 55길 쪽 북쪽 끝 14m, 노란 띠·빨간 글자·흰 닭, 시안 seoul_nolan 1번, 실제 사진 못 찾음)
+- (0.341) 2026-12-10 배포: 맨해튼12 원 밴더빌트·잭 의상 2벌(미 해병대 전투복·근무복)·서울7 바나프레소 이전·놀란치킨·어려운 일 13 새 행인 8종 합침, city.js v=80, extras.js v=95
