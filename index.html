@@ -3951,18 +3951,19 @@ const PED_FACE=(()=>{const [c,g]=cnv(512,512);g.lineCap='round';
   g.fillStyle='rgba(166,72,66,.76)';g.beginPath();g.moveTo(206,412);g.quadraticCurveTo(256,448,306,412);g.quadraticCurveTo(256,418,206,412);g.fill();
   line(4.5,'rgba(58,26,20,.6)',()=>{g.moveTo(206,412);g.quadraticCurveTo(256,418,306,412)});glow(256,428,20,7,'255,255,255',.3);oval(256,452,36,9,'rgba(0,0,0,.08)');
   const t=new THREE.CanvasTexture(c);t.premultiplyAlpha=true;t.anisotropy=aniso;return t})();
-const PB={};['ON','HS','HL','CAP','BAG','PACK','COAT','SL','CUP','SR','PHONE','LSLV','SHORTS','BOB','BUN','AFRO','BUZZ','BEANIE','FEDORA','GSQ','GAV','HPH','BEARD','MUST','STRAP','CROSS','TOTE','BRIEF','SHOP','CARRY','CATBOX','SHIRTV','TIE','BELT','HOOD','PUFF','SKIRT','STRIPE','SCARF','HEM','COLLAR','PRINT','DOME'].forEach((k,i)=>PB[k]=i);   // 조각 번호(0은 늘 켬). 번호 p → iMask[p/22|0]의 비트 p%22
+const PB={};['ON','HS','HL','CAP','BAG','PACK','COAT','SL','CUP','SR','PHONE','LSLV','SHORTS','BOB','BUN','AFRO','BUZZ','BEANIE','FEDORA','GSQ','GAV','HPH','BEARD','MUST','STRAP','CROSS','TOTE','BRIEF','SHOP','CARRY','CATBOX','SHIRTV','TIE','BELT','HOOD','PUFF','SKIRT','STRIPE','SCARF','HEM','COLLAR','PRINT','DOME','CAMO','DRESS','SPK','VARS','HERO','H1','H2','H3','H4'].forEach((k,i)=>PB[k]=i);   // 조각 번호(0은 늘 켬). 번호 p → iMask[p/22|0]의 비트 p%22
+const pbS=p=>'iMask.'+'xyz'[(p/22)|0]+','+(1<<(p%22))+'.';   // 셰이더에서 조각 p의 비트를 읽는 인자
 const pbM=(...a)=>{const m=[0,0,0];for(const p of a)m[(p/22)|0]|=1<<(p%22);return m};
-pedMat.onBeforeCompile=sh=>{sh.uniforms.uGlow=PED_GLOW;sh.uniforms.uFace={value:PED_FACE};sh.fragmentShader='uniform float uGlow;\nuniform sampler2D uFace;\nvarying vec3 vFUV;\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n\t{vec4 fc=texture2D(uFace,vFUV.xy)*clamp(vFUV.z,0.,1.);diffuseColor.rgb=diffuseColor.rgb*(1.-fc.a)+fc.rgb;}').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += diffuseColor.rgb * uGlow;');
-  sh.vertexShader='attribute vec3 aPS;\nattribute vec3 aUV;\nvarying vec3 vFUV;\nattribute vec4 iCols;\nattribute vec4 iCol2;\nattribute vec3 iMask;\nvec3 pedUnp(float v){return vec3(floor(v/65536.),mod(floor(v/256.),256.),mod(v,256.))/255.;}\nfloat pedBit(float m,float b){return mod(floor(m/b),2.);}\n'+sh.vertexShader
+pedMat.onBeforeCompile=sh=>{sh.uniforms.uGlow=PED_GLOW;sh.uniforms.uFace={value:PED_FACE};sh.fragmentShader='uniform float uGlow;\nuniform sampler2D uFace;\nvarying vec3 vFUV;\nvarying vec4 vCam;\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n\t{vec4 fc=texture2D(uFace,vFUV.xy)*clamp(vFUV.z,0.,1.);diffuseColor.rgb=diffuseColor.rgb*(1.-fc.a)+fc.rgb;\n\tif(vCam.w>.5){vec3 c1=floor(vCam.xyz*34.),c2=floor(vCam.xyz*13.+4.7);float h1=fract(sin(dot(c1,vec3(12.9898,78.233,37.719)))*43758.5453),h2=fract(sin(dot(c2,vec3(39.346,11.135,83.155)))*24634.6345);diffuseColor.rgb*=h2<.3?vec3(.5,.4,.3):h1<.3?vec3(.74,.7,.58):vec3(1.);}}')   // 위장 무늬(군인): 큰 얼룩 + 작은 얼룩, 조각 좌표로 그려 몸에 붙어 다닌다.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += diffuseColor.rgb * uGlow;');
+  sh.vertexShader='attribute vec3 aPS;\nattribute vec3 aUV;\nvarying vec3 vFUV;\nvarying vec4 vCam;\nattribute vec4 iCols;\nattribute vec4 iCol2;\nattribute vec3 iMask;\nvec3 pedUnp(float v){return vec3(floor(v/65536.),mod(floor(v/256.),256.),mod(v,256.))/255.;}\nfloat pedBit(float m,float b){return mod(floor(m/b),2.);}\n'+sh.vertexShader
     .replace('#include <color_vertex>',`#include <color_vertex>
 	{float ps=aPS.x;vec3 pc=instanceColor;
 	if(ps>.5){vec3 sk=pedUnp(iCols.x);
 	if(ps<1.5)pc=sk;else if(ps<2.5)pc=pedUnp(iCols.y);else if(ps<3.5)pc=pedUnp(iCols.z);else if(ps<4.5)pc=pedUnp(iCols.w);else if(ps<5.5)pc=vec3(.012);else if(ps<6.5)pc=vec3(.9,.88,.82);else if(ps<7.5)pc=vec3(.16,.08,.03);
 	else if(ps<8.5)pc=pedBit(iMask.x,${1<<PB.LSLV}.)>.5?instanceColor:sk;else if(ps<9.5)pc=sk*.8;else if(ps<10.5){pc=pedUnp(iCols.y);if(pedBit(iMask.x,${1<<PB.BUZZ}.)>.5)pc=mix(sk,pc,.5);}
 	else if(ps<11.5)pc=pedUnp(iCol2.x);else if(ps<12.5)pc=pedUnp(iCol2.y);else if(ps<13.5)pc=pedUnp(iCol2.z);else if(ps<14.5)pc=pedUnp(iCol2.w);
-	else if(ps<15.5)pc=pedBit(iMask.x,${1<<PB.SHORTS}.)>.5?sk:instanceColor;else if(ps<16.5)pc=instanceColor*.55;else if(ps<17.5)pc=vec3(.62,.44,.1);else if(ps<18.5)pc=vec3(.1,.08,.03);else if(ps<19.5)pc=vec3(.34,.37,.42);else pc=vec3(.78,.36,.08);}
-	vColor.xyz=pc;vFUV=aUV;}`)
+	else if(ps<15.5)pc=pedBit(iMask.x,${1<<PB.SHORTS}.)>.5?sk:instanceColor;else if(ps<16.5)pc=instanceColor*.55;else if(ps<17.5)pc=vec3(.62,.44,.1);else if(ps<18.5)pc=vec3(.1,.08,.03);else if(ps<19.5)pc=vec3(.34,.37,.42);else if(ps<20.5)pc=vec3(.78,.36,.08);else if(ps<21.5)pc=pedBit(${pbS(PB.HERO)})>.5?pedUnp(iCol2.z):sk;else if(ps<22.5)pc=vec3(.7,.1,.12);else pc=vec3(.12,.25,.7);}
+	vColor.xyz=pc;vFUV=aUV;vCam=vec4(position,(ps<.5||abs(ps-4.)<.5||abs(ps-8.)<.5||abs(ps-15.)<.5)?pedBit(${pbS(PB.CAMO)}):0.);}`)
     .replace('#include <begin_vertex>','#include <begin_vertex>\n\tif(aPS.y>.5)transformed*=pedBit(aPS.z<.5?iMask.x:aPS.z<1.5?iMask.y:iMask.z,aPS.y);')};   // aPS가 없는 모양(공원 사람 등)은 그대로 보인다
 const pedAttr=n=>({cols:new THREE.InstancedBufferAttribute(new Float32Array(n*4),4),col2:new THREE.InstancedBufferAttribute(new Float32Array(n*4),4),mask:new THREE.InstancedBufferAttribute(new Float32Array(n*3),3)});
 // 모양(PED_G)은 하나만 만들고, 사람 묶음마다 조각·색 정보(pedAttr)만 따로 붙인다(길 행인 PED, 도시 코드가 쓰는 X.pedCrowd)
@@ -3994,8 +3995,8 @@ const PED_G=(()=>{const P=PB,mk=list=>[mk1(list.filter(e=>!e[3])),mk1(list.filte
   const leg=s=>mk([[cyl(.085,.0765,.38,5,1,1,0,-.19,0,true)],[cyl(.0765,.068,.38,5,1,1,0,-.57,0,true),15],[box(.13,.09,.27,0,-.795,.045),13],[box(.03,.74,.035,s*.068,-.38,0),6,P.STRIPE,1]]);   // 허벅지 + 정강이(반바지면 피부) + 신발 + 운동복 옆줄
   // 팔: 소매(위팔) + 곧은 팔뚝·손 / 앞으로 굽힌 팔뚝·손 + 든 물건(왼손 커피컵·토트백·쇼핑백, 오른손 휴대폰·서류가방·고양이 이동장)
   const arm=(s,sB,bB,a,item,held)=>{const dy=Math.sin(a),dz=Math.cos(a),at=(g,t,uy)=>g.translate(0,-.3+dy*t+(uy||0),dz*t);
-    return mk([[cyl(.06,.054,.32,5,1,1,0,-.15,0)],[cyl(.076,.07,.31,5,1,1,0,-.15,0,true),0,P.PUFF,1],[box(.03,.3,.03,s*.047,-.16,0),6,P.STRIPE,1],[cyl(.05,.043,.27,5,1,1,0,-.43,0,true),8,sB],[box(.075,.085,.075,0,-.6,0),1,sB],
-      [at(new THREE.CylinderGeometry(.043,.05,.27,5,1,true).rotateX(Math.PI/2-a),.13),8,bB],[at(new THREE.BoxGeometry(.075,.075,.085).rotateX(Math.PI/2-a),.3),1,bB],...item(at).map(([g,sel])=>[g,sel,bB]),...held])};
+    return mk([[cyl(.06,.054,.32,5,1,1,0,-.15,0)],[cyl(.076,.07,.31,5,1,1,0,-.15,0,true),0,P.PUFF,1],[box(.03,.3,.03,s*.047,-.16,0),6,P.STRIPE,1],[cyl(.05,.043,.27,5,1,1,0,-.43,0,true),8,sB],[box(.075,.085,.075,0,-.6,0),21,sB],
+      [at(new THREE.CylinderGeometry(.043,.05,.27,5,1,true).rotateX(Math.PI/2-a),.13),8,bB],[at(new THREE.BoxGeometry(.075,.075,.085).rotateX(Math.PI/2-a),.3),21,bB],...item(at).map(([g,sel])=>[g,sel,bB]),...held])};
   const lapel=s=>new THREE.BoxGeometry(.05,.25,.012).rotateZ(-s*.28).translate(s*.068,.45,.152);
   // 조각 넷째 값이 1이면 "가까이서만 그리는 작은 조각"(PEDX, 약 34m 안 사람만). 나머지는 모든 사람에게 그린다
   return {torso:mk([[cyl(.94,1,.62,8,.235,.15,0,.31,0)],[cyl(.9,1.1,.5,8,.25,.175,0,-.13,0,true),0,P.COAT],   // 몸통(둥근 기둥) + 긴 코트 자락
@@ -4005,7 +4006,15 @@ const PED_G=(()=>{const P=PB,mk=list=>[mk1(list.filter(e=>!e[3])),mk1(list.filte
       [sph(.11,6,4).scale(1.25,.75,.7).translate(0,.6,-.11),0,P.HOOD,1],[box(.012,.13,.01,-.04,.5,.146),6,P.HOOD,1],[box(.012,.13,.01,.04,.5,.146),6,P.HOOD,1],   // 후드 + 끈
       ...[.11,.31,.51].map(y=>[cyl(1.02,1.12,.2,8,.24,.157,0,y,0,true),0,P.PUFF,1]),   // 패딩 누빔 3단
       [cyl(1,1,.08,8,.1,.095,0,.65,-.005,true),12,P.SCARF,1],[box(.075,.3,.03,.07,.47,.15),12,P.SCARF,1],   // 목도리
-      [box(.27,.44,.17,.3,-.61,-.3),3,P.CARRY],[box(.02,.41,.02,.24,-.185,-.27),5,P.CARRY,1],[box(.02,.41,.02,.36,-.185,-.27),5,P.CARRY,1],[box(.14,.025,.025,.3,.03,-.27),5,P.CARRY,1]]),   // 끄는 캐리어(오른손 뒤)
+      [box(.27,.44,.17,.3,-.61,-.3),3,P.CARRY],[box(.02,.41,.02,.24,-.185,-.27),5,P.CARRY,1],[box(.02,.41,.02,.36,-.185,-.27),5,P.CARRY,1],[box(.14,.025,.025,.3,.03,-.27),5,P.CARRY,1],   // 끄는 캐리어(오른손 뒤)
+      // 새 행인(2026-12-10, 시안 ped_newtypes): 정복 약장·금단추 / 학생 백팩 멜빵 / 바시티 가슴 글자·밑단 / 영웅 4종
+      [box(.06,.02,.008,.09,.51,.15),22,P.DRESS,1],[box(.06,.02,.008,.09,.488,.151),23,P.DRESS,1],...[.34,.24,.14].map(y=>[box(.02,.02,.01,0,y,.155),17,P.DRESS,1]),
+      [box(.036,.3,.012,-.105,.45,.146),3,P.SPK,1],[box(.036,.3,.012,.105,.45,.146),3,P.SPK,1],
+      [box(.02,.085,.008,-.036,.455,.15),12,P.VARS,1],[box(.02,.085,.008,.036,.455,.15),12,P.VARS,1],[box(.092,.02,.008,0,.412,.151),12,P.VARS,1],[cyl(1,1,.06,8,.243,.158,0,.03,0,true),6,P.VARS,1],
+      [box(.42,1,.02,0,.1,-.175),11,P.H1],[new THREE.CylinderGeometry(.05,.05,.01,8).rotateX(Math.PI/2).translate(0,.43,.152),17,P.H1,1],[cyl(1,1,.05,8,.243,.158,0,.06,0,true),11,P.H1,1],   // ① 망토 + 가슴 금빛 원 + 허리띠
+      [box(.012,.5,.008,0,.33,.154),12,P.H2,1],[box(.21,.012,.008,0,.5,.15),12,P.H2,1],[box(.21,.012,.008,0,.36,.152),12,P.H2,1],[new THREE.CylinderGeometry(.026,.026,.012,6).rotateX(Math.PI/2).translate(0,.43,.155),12,P.H2,1],   // ② 갑옷 빛 줄
+      [new THREE.BoxGeometry(.04,.8,.335).rotateZ(-.62).translate(0,.32,0),12,P.H3,1],[cyl(1,1,.05,8,.245,.16,0,.06,0,true),12,P.H3,1],   // ③ 어깨띠 + 허리띠
+      ...[-1,1].map(s=>[new THREE.BoxGeometry(.15,.34,.02).rotateZ(-s*.45).translate(s*.2,.58,-.17),17,P.H4,1]),...[-1,1].map(s=>[new THREE.BoxGeometry(.045,.22,.012).rotateZ(-s*.42).translate(s*.05,.5,.15),17,P.H4,1]),[cyl(1,1,.045,8,.243,.158,0,.06,0,true),17,P.H4,1]]),   // ④ 등 날개 + 가슴 V + 허리띠
     head:mk([[egg,1],[ear(-1),1,0,1],[ear(1),1,0,1],[cyl(.05,.056,.17,6,1,1,0,-.2,-.01,true),9],[hairCap,10,P.HS],[cyl(.135,.125,.3,6,1.08,.55,0,-.13,-.087,true),2,P.HL],   // 머리 + 짧은 머리(BUZZ면 짧게 민 색) + 긴 머리 자락
       [cyl(.15,.155,.17,6,1.05,.72,0,-.06,-.055,true),2,P.BOB],[sph(.065,5,3).translate(0,.185,-.06),2,P.BUN],[sph(.19,7,4,2).rotateX(-.5).translate(0,.025,-.02),2,P.AFRO],   // 단발, 올림머리, 아프로
       [sph(.16,8,3,1.32).scale(1,1.1,1).translate(0,.014,-.004),4,P.DOME],[box(.2,.022,.15,0,.05,.185),4,P.CAP],[cyl(.165,.165,.05,8,1,1,0,.075,-.004,true),4,P.BEANIE],   // 모자 뚜껑(야구모자·비니 공용) + 야구모자 챙 / 비니 접은 단
@@ -4013,7 +4022,12 @@ const PED_G=(()=>{const P=PB,mk=list=>[mk1(list.filter(e=>!e[3])),mk1(list.filte
       [box(.088,.052,.014,-.052,-.002,.128),5,P.GSQ,1],[box(.088,.052,.014,.052,-.002,.128),5,P.GSQ,1],[box(.03,.012,.012,0,.012,.134),5,P.GSQ,1],[box(.008,.012,.13,-.112,.012,.065),5,P.GSQ,1],[box(.008,.012,.13,.112,.012,.065),5,P.GSQ,1],   // 검정 사각 선글라스
       ...[-1,1].map(s=>[new THREE.CylinderGeometry(.04,.034,.012,6).rotateX(Math.PI/2).scale(1.05,.9,1).translate(s*.052,-.004,.129),18,P.GAV,1]),[box(.19,.007,.01,0,.027,.128),17,P.GAV,1],[box(.03,.007,.01,0,.008,.136),17,P.GAV,1],[box(.007,.008,.13,-.112,.02,.065),17,P.GAV,1],[box(.007,.008,.13,.112,.02,.065),17,P.GAV,1],   // 금테 보잉 선글라스
       [new THREE.TorusGeometry(.18,.011,4,8,Math.PI).scale(.86,1,1).translate(0,-.005,-.005),14,P.HPH,1],...[-1,1].map(s=>[new THREE.CylinderGeometry(.046,.046,.04,6).rotateZ(Math.PI/2).translate(s*.152,-.005,-.005),14,P.HPH,1]),   // 헤드폰
-      [beard,2,P.BEARD,1],[box(.062,.013,.014,0,-.068,.112),2,P.MUST,1]]),   // 턱수염, 콧수염
+      [beard,2,P.BEARD,1],[box(.062,.013,.014,0,-.068,.112),2,P.MUST,1],   // 턱수염, 콧수염
+      [sph(.172,7,2,1.3).scale(1.16,.62,1.1).rotateZ(-.22).translate(.02,.075,-.008),4,P.DRESS],[box(.032,.038,.012,-.06,.108,.158),17,P.DRESS,1],   // 베레모 + 휘장
+      [box(.215,.05,.02,0,-.002,.122),12,P.H1,1],[box(.046,.02,.008,-.052,-.002,.134),6,P.H1,1],[box(.046,.02,.008,.052,-.002,.134),6,P.H1,1],   // ① 눈가면
+      [sph(.168,9,5).scale(1,1.14,1.08).translate(0,-.012,.004),4,P.H2],[box(.15,.03,.02,0,0,.166),12,P.H2,1],   // ② 얼굴 가린 투구 + 빛나는 눈 틈
+      [cyl(.14,.075,.15,8,1,1.24,0,-.105,0,true),4,P.H3],[cyl(.168,.168,.035,8,1,1,0,.06,-.004,true),12,P.H3,1],[box(.03,.03,.1,.1,.06,-.2),12,P.H3,1],   // ③ 코·입 가림 + 머리띠(뒤 매듭)
+      [cyl(.152,.152,.022,8,1,1.06,0,.075,-.004,true),17,P.H4,1]]),   // ④ 금 머리띠
     legL:leg(-1),legR:leg(1),
     armL:arm(-1,P.SL,P.CUP,.3,at=>[[at(new THREE.CylinderGeometry(.04,.031,.115,5,1,true),.31,.075),6],[at(new THREE.CylinderGeometry(.043,.043,.022,5),.31,.143),7]],
       [[box(.045,.27,.32,0,-.9,0),3,P.TOTE],[box(.012,.2,.012,0,-.68,-.08),7,P.TOTE,1],[box(.012,.2,.012,0,-.68,.08),7,P.TOTE,1],[box(.09,.26,.22,0,-.86,0),3,P.SHOP],[box(.094,.09,.09,0,-.85,0),6,P.SHOP,1],[box(.01,.14,.1,0,-.67,0),6,P.SHOP,1]]),
@@ -4026,7 +4040,22 @@ const CLOTH=[0xd8d2c8,0x2a2a32,0xb02a3a,0x24418f,0x1f6b4a,0xd08a1f,0x7a2a8a,0xe8
 // 옷 색 묶음(시안 ped_outfit.html PPAL). 도시마다 비율이 다르다: style.pedPal=[기본, 흙색, 진한, 밝은] (뉴욕은 어두운 색, 호놀룰루는 밝은 색)
 const PPAL=[[0xf4f2ee,0x1a1a1e,0x7a8a9a,0x3a3a40],[0xc8a878,0x7a5a4a,0xc8b898,0x5a3a22],[0x2a2e3a,0x1f4a8a,0x5a7a5a,0x6a2a3a],[0xc0304a,0xf2c030,0xe0604a,0x3a8ab0]],PAL_JN=[0x3a5a8a,0x2a3a5a,0x6a8ab0],PAL_W=STY.pedPal||[1,1,1,1];
 // 한 사람의 생김새를 뽑는다: 머리 모양 7·모자 3·선글라스 2·헤드폰·수염 2·의상 12·가방 7·든 물건. o.simple이면 손에 드는 것은 뺀다(팔을 따로 움직이는 호숫가 사람 등)
+const PED_SP=new URLSearchParams(location.search).get('pedsp');let pedSpN=0;   // 시험용 ?pedsp=all(8종 차례로) 또는 1~8
 function pedLook(R,o={}){const P=PB,m=[0,0,0],on=p=>{m[(p/22)|0]|=1<<(p%22)},pc=a=>a[(R()*a.length)|0],wp=w=>{let s=0;for(const v of w)s+=v;let r=R()*s;for(let i=0;i<w.length;i++)if((r-=w[i])<0)return i;return w.length-1},HOT=STY.pedCoat===0;
+  // 새 행인(2026-12-10 사용자 선택): 군인 2종·학생 2종 각 약 3%, 영웅 4종 약 1%. 1 위장복 2 정복 3 후드+백팩 4 바시티 점퍼 5~8 영웅(실제 캐릭터를 닮지 않은 새 차림)
+  const sp=PED_SP?(PED_SP==='all'?1+pedSpN++%8:+PED_SP):wp([93,1.5,1.5,1.5,1.5,.25,.25,.25,.25]);
+  if(sp){const WH=0xf4f2ee,sk=pc(SKIN),hr=HAIR[wp([30,24,18,12,5])],hs=sp===6||sp===7?6:pc(sp<3?[0,0,5,2]:sp===3||sp===4?[0,0,1,1,2,3,5]:[0,1,3]);if(hs<4||hs===5)on(P.HS);on([0,P.HL,P.BOB,P.BUN,P.AFRO,P.BUZZ,0][hs]);on(P.LSLV);
+    let top,pants,arm,a1=WH,a2=WH,shoe=0x0c0c0e,gear=0,hatc=0,bagc=pc(BAGC),lh=0;
+    if(sp===1){top=pants=hatc=pc([0xb8a67c,0xa89a70]);on(P.CAMO);on(P.DOME);on(P.CAP);on(P.BELT);shoe=0x8a6a48}
+    else if(sp===2){top=pants=0x2c4428;on(P.DRESS);on(P.SHIRTV);on(P.TIE);on(P.COLLAR);a2=0x141416;hatc=0x141416}
+    else if(sp===3){top=pc([0x3a6ab0,0xc0304a,0x5a7a5a,0x6a6a70,0xf2c030,0x2a2e3a]);pants=pc([0x23283a,0x2a3a5a,0x3a3a40]);on(P.HOOD);on(P.PACK);on(P.SPK);bagc=pc([0xc0392b,0x24418f,0x2a2a2a,0x1f6b4a,0xd08a1f]);shoe=0xe8e6e0;if(hs!==3&&R()<.2){on(P.HPH);gear=R()<.5?0xe8e6e0:0x18181c}}
+    else if(sp===4){top=pc([0x8a1c2c,0x1f3a7a,0x1f5a3a,0x1a1a1e]);arm=0xf0ece2;on(P.VARS);pants=pc(PAL_JN);shoe=0xe8e6e0;bagc=0xd8c9a8;if(!o.simple)lh=2}
+    else if(sp===5){top=pants=0x14807a;a1=shoe=0xe07818;a2=0x0e3c3a;on(P.H1);on(P.HERO)}
+    else if(sp===6){top=pants=0x7e8694;hatc=0x767e8c;a2=0x8a4af0;shoe=0x7e828c;on(P.H2);on(P.HERO)}
+    else if(sp===7){top=pants=hatc=shoe=0x15151a;a2=0x28c060;on(P.H3);on(P.DOME);on(P.HERO)}
+    else{top=pants=0xf2efe6;shoe=0xc8a030;on(P.H4);on(P.HERO)}
+    const mk0=[m[0]|1<<P.SL|1<<P.SR,m[1],m[2]];on(P.SL);on(P.SR);if(lh)on(P.TOTE);
+    return {mk:m,mk0,cols:[sk,hr,bagc,hatc],col2:[a1,a2,shoe,gear],top,pants,arm,slow:false,lh,rh:0,pet:0}}
   const skin=pc(SKIN),hair=HAIR[wp([30,24,18,12,5,7,4])],hs=wp([34,22,12,8,6,9,9]);   // 머리 모양: 짧은·긴·단발·올림·아프로·짧게 민·민머리
   if(hs<4||hs===5)on(P.HS);on([0,P.HL,P.BOB,P.BUN,P.AFRO,P.BUZZ,0][hs]);
   const hat=hs===3||hs===4?0:wp([82,8,HOT?0:5,5]);on([0,P.CAP,P.BEANIE,P.FEDORA][hat]);if(hat===1||hat===2)on(P.DOME);const hatc=hat===3?pc([0x4a4038,0x1a1a1e,0x7a5a4a,0xc8b898]):pc([0xc0304a,0x1f4a8a,0x1a1a1e,0xf4f2ee,0x5a7a5a,0xf2c030,0x3a3a40]);
@@ -4055,7 +4084,7 @@ function pedLook(R,o={}){const P=PB,m=[0,0,0],on=p=>{m[(p/22)|0]|=1<<(p%22)},pc=
   return {mk:m,mk0,cols:[skin,hair,pc(BAGC),hatc],col2:[a1,a2,shoe,gear],top,pants,slow,lh,rh,pet}}
 const _pk=new THREE.Color();
 function pedApply(M,A,i,L){A.mask.array.set(L.mk,i*3);A.cols.array.set(L.cols,i*4);A.col2.array.set(L.col2,i*4);
-  _pk.set(L.top);M.torso.setColorAt(i,_pk);M.armL.setColorAt(i,_pk);M.armR.setColorAt(i,_pk);_pk.set(L.pants);M.legL.setColorAt(i,_pk);M.legR.setColorAt(i,_pk);_pk.setRGB(1,1,1);M.head.setColorAt(i,_pk)}   // 머리 물체의 피부색은 iCols에서 읽는다
+  _pk.set(L.top);M.torso.setColorAt(i,_pk);if(L.arm)_pk.set(L.arm);M.armL.setColorAt(i,_pk);M.armR.setColorAt(i,_pk);_pk.set(L.pants);M.legL.setColorAt(i,_pk);M.legR.setColorAt(i,_pk);_pk.setRGB(1,1,1);M.head.setColorAt(i,_pk)}   // 머리 물체의 피부색은 iCols에서 읽는다
 const pedFlush=(M,A)=>{A.cols.needsUpdate=A.col2.needsUpdate=A.mask.needsUpdate=true;for(const m of Object.values(M)){if(m.instanceColor)m.instanceColor.needsUpdate=true;else m.visible=false}};   // 사람이 0명이면 색 정보가 없어 셰이더가 깨지므로 숨긴다
 // 도시 코드용(X.pedCrowd): 길 행인과 같은 모양·꾸미기를 쓰는 사람 묶음 n명. look(i,R)로 한 명씩 뽑고 done()으로 올린다. 몸 부위 행렬은 도시 코드가 M.torso 등에 직접 쓴다
 function pedCrowd(n){const A=pedAttr(n),M=pedMeshes(A,n,0);return {M,look:(i,R)=>{const L=pedLook(R||Math.random,{simple:1});pedApply(M,A,i,L);return L},done:()=>pedFlush(M,A)}}
