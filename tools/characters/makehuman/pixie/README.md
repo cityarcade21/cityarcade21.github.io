@@ -18,7 +18,12 @@
 - 신: A 꽃잎 신(`addPixie({shoes:1})`), B 맨발(`addPixie()`)
 - 다시 만들기: 2번의 옷·신발 색칠 대신 `python3 -I dresstex.py <O>/dress.jpg`, 3번 build 뒤에 `python3 -I pixie/dress.py <mpfb/data> <O> <O>/model.json <O>/model2.json` 하고 rig·expr에는 model2.json을 넣는다. cfg의 hair `dir`만 바꿔 후보를 만든다
 
+## v3 확정 (docs/mockups/pixie3d_v3.png, 2026-12-10 사용자 선택)
+- 머리: `short02`를 은색(hairtint 205,210,222 1.15)으로, `python3 -I hairlen.py <O>/model.json <O>/model.json 2.4`로 옆·뒷머리를 턱 아래까지 늘림(앞머리는 그대로)
+- 옷: 흰 꽃잎 원피스(`dresstex.py <O>/dress.jpg 246,244,240`), 치마 꽃잎 흰색·옅은 은빛
+- 신: 맨발(`addPixie()`), 꽃잎 신은 `addPixie({shoes:1})`로 남겨 둠
+- 순서: build → hairlen → dress.py → rig → expr
+
 ## 남은 일 (사용자에게 번호로 물을 것)
-- 앞머리가 한쪽 눈을 가림 → 눈 보이는 짧은 머리
-- 윗옷을 꽃잎 원피스로, 신발을 맨발·꽃잎 신으로
+- 뒷머리에 주황 점이 보임, 늘린 머리 끝이 가늘게 갈라짐
 - 요정답게 작게 줄인 모습
