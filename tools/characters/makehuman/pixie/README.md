@@ -40,7 +40,16 @@
 7. 피부: tex.py가 만든 skin.jpg를 원본으로 보관 → `skinwhite.py` → `scalp.py` 순서 (v6 참고)
 8. 찍기: s_pix.json의 post를 `addPixie({glow:값})`로 (맨발, 꽃잎 신은 `shoes:1`)
 
-## 다음 할 일 (2026-12-10 사용자 요청, "팅커벨3" 세션으로 넘김)
+## v7 얼굴 후보 (docs/mockups/pixie3d_v7_face.png, 2026-12-10 사용자 선택 대기)
+- 사용자 요청 3가지 반영: 여자 얼굴(후보 4개), 연한 블루 원피스, 아주 얇은 눈썹
+- 얼굴: 여주인공(`../hero_v2.json`)의 얼굴 조절값을 바탕으로 한 `cfg_face1~4.json`(머리는 short02). 1 기본 갸름형, 2 앳된 얼굴(`S=1.5 youth.py`), 3 큰 눈 둥근형(`S=0.6 youth.py`), 4 올라간 눈꼬리(`S=0.5 youth.py`). youth.py는 expr 뒤 m.json에 적용
+- 입술·볼 색: build 직후 `LID=0.25 python3 -I ../makeup.py <D> <O> <O>/model.json skin_mk.jpg 0.8` (skin.jpg는 원본이어야 함). 그 뒤 scalp.py는 skin_mk.jpg를 복사한 것을 넣고 skin_mk.jpg로 쓴다
+- 눈썹: `python3 -I browthin.py <brow 원본> <O>/brow.png 0.3` (위아래 두 줄을 따로 가운데로 모아 얇게)
+- 원피스: `dresstex.py <O>/dress.jpg 178,212,246`, 치마 꽃잎 pixie.js pm 0x5a84c6·pm2 0x4672b8(조명이 세서 밝은 색을 넣으면 하얗게 날아감)
+- scalp.py: 볼·턱 옆 제외 조건 추가(갸름한 얼굴에서 볼에 머리색 얼룩이 생겼음)
+- 순서: build(cfg_faceN) → makeup → hairlen → dress → rig → expr → youth → scalp
+
+## 다음 할 일 (사용자 답 대기: 얼굴 후보 v7, 피부 후보 v6)
 - 얼굴이 남자 같음 → 귀여운 여자 얼굴로 (cfg targets 조정: 큰 눈, 작은 코·턱, 둥근 볼, 어린 얼굴 등)
 - 원피스를 연한 블루로 (dresstex.py 색, 치마 꽃잎 pixie.js pm·pm2 색도 맞추기)
 - 눈썹 아주 얇게 (brow 텍스처 가늘게, 또는 eyebrow 재료 바꾸기)
