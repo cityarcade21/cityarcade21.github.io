@@ -190,7 +190,7 @@ if HAT:
     if HAT == 'gat':
         yb_ = E('GATY', 7.9); rb_ = rim(yb_, 0.05).mean(); R2 = E('GATR', 1.45)
         ring(yb_, rb_ * 0.98, 0.0); ring(yb_ + 0.02, R2, 0.25); ring(yb_ - 0.04, R2 + 0.02, 0.3); ring(yb_ - 0.02, rb_ * 0.98, 0.35)   # 넓은 챙(위·아래 면)
-        ring(yb_, rb_ * 0.62, 0.5); ring(top + 0.75, rb_ * 0.58, 0.8); ring(top + 0.78, rb_ * 0.3, 0.9); ring(top + 0.79, 0.01, 1.0)       # 원통 대우
+        GH = E('GATH', 0.75); ring(yb_, rb_ * 0.62, 0.5); ring(top + GH, rb_ * E('GATT', 0.58), 0.8); ring(top + GH + 0.03, rb_ * 0.3, 0.9); ring(top + GH + 0.04, 0.01, 1.0)       # 원통 대우
     else:   # 투구(bb_cap.py 방식): 머리 가운데에서 방향마다 머리·머리카락 가장 먼 거리 + HGAP, 아랫단은 앞(이마)이 높고 옆·뒤로 내려옴
         Cc = np.array([0, 7.75, C0[2]]); Dd = HP - Cc; rd = np.linalg.norm(Dd, axis=1); dn_ = Dd / rd[:, None]
         yf = E('HELMY', 7.75 if HAT == 'helm' else 7.85); drop = E('HDROP', 0.6 if HAT == 'helm' else 0.45); G = E('HGAP', 0.14)
