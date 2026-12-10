@@ -832,3 +832,4 @@
 - 2026-12-10 릴5: Resto24 2안(위층 2m 내밀기, 분홍 기둥 4.5m, 분홍 띠 1m, Presto24 간판 사진 색·조명). 시안 docs/mockups/lille_resto24_pillars.png, 적용 화면 lille_resto24_pillars_applied.jpg. extras.js v=94
 - (0.340) 2026-12-10 배포: 새 플레이 캐릭터 블랙레드(고르기 카드 3장, chars/idle.js v=285, chars/blackred/, 대사는 임시로 잭 대사)·서울6 깐부치킨·서초파라곤·한화오벨리스크·릴5 Resto24 2안 합침, extras.js v=94
 - 2026-12-10 맨해튼12: 원 밴더빌트(4안, city.js ov·h:30 받침, extras.js 원 밴더빌트 블록: 네 뿔대 유리 기둥 397m + 첨탑 427m, SUMMIT 유리 상자 300m, 동쪽 유리 입구, 밤 불빛. 게임 화면 docs/mockups/ny_vand_game.jpg, window.__ov)
+- 2026-12-10 맨해튼13: 원 밴더빌트 실제 주소 확인 끝(0.341, 낮·밤 모두 보임)
