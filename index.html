@@ -389,6 +389,9 @@ body.birdOn #hud,body.birdOn #touch{display:none!important}
 .pmGo,.pmBtn{width:240px;padding:13px 10px;border-radius:4px;font:18px 'Bungee',var(--f-display);text-transform:uppercase}
 .pmGo{background:var(--amber);color:#1a0716;border:0;box-shadow:3px 3px 0 var(--hot)}
 .pmBtn{background:none;border:2px solid #fff;color:#fff;font-size:15px}
+#pmFit{border-color:#ff8a5c;color:#ff8a5c}#pmFit small{display:block;font:600 12px var(--f-body);text-transform:none;margin-top:2px}#pmFit[hidden]{display:none}
+#pmFitP{width:min(92vw,380px);max-height:80vh}#fitTabs{display:flex;gap:6px;width:100%}#fitTabs button{flex:1;padding:9px 0;border-radius:6px;border:2px solid #fff6;background:none;color:#fff;font:13px 'Bungee',var(--f-display)}#fitTabs button.on{background:var(--amber);color:#1a0716;border-color:var(--amber)}
+#fitGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;overflow-y:auto;max-height:52vh;padding:2px}#fitGrid button{aspect-ratio:3/4;border-radius:10px;border:2px solid transparent;background:#ffffff18;color:#fff;font:600 11px var(--f-body);padding:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;overflow:hidden;position:relative}#fitGrid button.on{border-color:var(--amber)}#fitGrid img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#fitGrid span{position:relative;background:#000a;width:100%;padding:3px 2px;line-height:1.2}
 #pmHow{border-color:#3ff0ff;color:#3ff0ff;box-shadow:0 0 14px rgba(63,240,255,.5)}#pmHow small{display:block;font:600 12px var(--f-body);color:#cfefff;text-transform:none;margin-top:2px}
 .pmBtn.off{border-color:#ff5a7a;color:#ff5a7a}#pmOff{margin-top:12px}
 #howPanel{z-index:70}
@@ -633,7 +636,8 @@ if(window.EMBED){try{parent.__shell.ready()}catch(e){}}</script>
 <!-- 설정 메뉴(2026-12-03 사용자 승인, 시안 2 + Game off 확인): 온도 아래 톱니(#b-set)나 P키로 연다. 여는 동안 게임이 멈춘다 -->
 <div id="paused" class="over" hidden><div class="pm">
   <h2>Paused</h2>
-  <div class="pmB" id="pmMain"><button class="pmGo" id="resume" type="button">Resume</button><button class="pmBtn" id="pmBird" type="button">Bird view</button><button class="pmBtn" id="pmSound" type="button">Sound: On</button><button class="pmBtn" id="pmHow" type="button">How to play<small>게임하는법</small></button><button class="pmBtn off" id="pmOff" type="button">Game off</button></div>
+  <div class="pmB" id="pmMain"><button class="pmGo" id="resume" type="button">Resume</button><button class="pmBtn" id="pmBird" type="button">Bird view</button><button class="pmBtn" id="pmSound" type="button">Sound: On</button><button class="pmBtn" id="pmHow" type="button">How to play<small>게임하는법</small></button><button class="pmBtn" id="pmFit" type="button" hidden>Change outfit<small>옷 변경하기 (관리자)</small></button><button class="pmBtn off" id="pmOff" type="button">Game off</button></div>
+  <div class="pmB" id="pmFitP" hidden><div id="fitTabs"></div><div id="fitGrid"></div><button class="pmGo" id="fitGo" type="button">Apply</button><button class="pmBtn" id="fitBack" type="button">Back</button></div>
   <div class="pmB" id="pmAsk" hidden><p>Turn off the game?</p><button class="pmBtn off" id="pmYes" type="button">Yes, turn off</button><button class="pmGo" id="pmNo" type="button">No, keep driving</button></div>
 </div></div>
 <div id="offScreen" hidden><b>GAME OFF</b><small>Tap to turn on</small></div>
@@ -4574,7 +4578,7 @@ let kayMP=null;
 // 케이 낮 밝기(2026-12-07 사용자 선택 3번, 햇빛 75%): 낮 햇빛에 흰 옷·피부가 하얗게 날아가서, 낮일수록 바탕색을 75%까지 낮추고 스스로 빛나는 값도 줄인다. 밤은 예전 그대로(바탕 100%, 발광 .204)
 function kayLit(d){if(d!==undefined)kayLit.d=d;const k=kayLit.d||0;for(const m of kayLit.M||[]){m.color.setScalar(1-.25*k);m.emissive.setScalar(.204-.154*k)}}
 function kayFit(dir){
-  const want=QS.get('fit');
+  let want=QS.get('fit');if(!want)try{const f=JSON.parse(localStorage.getItem('ca-fit')||'null');if(f&&f.c===kayModel.ch)want=f.id}catch(e){}   /* 관리자가 고른 옷(ca-fit {c:캐릭터,id}, 2026-12-10) */
   return fetch(dir+'outfits/list.json').then(r=>r.json()).then(Ls=>{let it=want&&Ls.find(o=>o.id===want);Ls=Ls.filter(o=>!o.casinoOnly);/* casinoOnly: 카지노에서만 입는 옷(바니걸, 2026-12-07). 무작위로는 안 나오고 시험 주소 ?fit=<id>로만 입는다 */
     if(!it){const sh=[...new Set(Ls.map(o=>o.shape))],s1=sh[Math.random()*sh.length|0],c=Ls.filter(o=>o.shape===s1);it=c[Math.random()*c.length|0]}
     if(!it||it.shape==='tee')return null;
@@ -4873,7 +4877,7 @@ $('#b-reset').addEventListener('click',()=>{if(running&&!onFoot)resetPlayer()});
 $('#b-foot').addEventListener('click',toggleFoot);
 $('#resume').addEventListener('click',togglePause);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&!paused)togglePause()});
-function togglePause(){if(!running||gameIsOff)return;paused=!paused;$('#paused').hidden=!paused;if(paused){$('#pmMain').hidden=false;$('#pmAsk').hidden=true;$('#pmSound').textContent='Sound: '+(muted?'Off':'On')}if(AC){paused?AC.suspend():AC.resume()}if(!paused)goFullscreen()}   // 다시 시작하면 풀린 전체 화면을 다시 켠다(앱 전환·뒤로 가기·Esc로 풀림, 2026-12-04 사용자 요청)
+function togglePause(){if(!running||gameIsOff)return;paused=!paused;$('#paused').hidden=!paused;if(paused){$('#pmMain').hidden=false;$('#pmAsk').hidden=true;$('#pmFitP').hidden=true;$('#pmSound').textContent='Sound: '+(muted?'Off':'On')}if(AC){paused?AC.suspend():AC.resume()}if(!paused)goFullscreen()}   // 다시 시작하면 풀린 전체 화면을 다시 켠다(앱 전환·뒤로 가기·Esc로 풀림, 2026-12-04 사용자 요청)
 // Game off(2026-12-03 사용자 요청: 첫 화면이 아니라 끄기). 웹페이지는 스스로 탭을 닫을 수 없는 경우가 많아, 닫기를 시도하고 안 닫히면 소리·그리기를 모두 멈춘 검은 화면으로
 let gameIsOff=false;
 function gameOff(){try{saveTrip()}catch(e){}try{STATS.flush()}catch(e){}   // 탭이 안 닫혀도 마지막 플레이 기록을 보낸다(docs/STATS.md)
@@ -4916,6 +4920,17 @@ function birdCam(dt){const k=keys,B=BIRD,fx=Math.sin(B.yaw),fz=Math.cos(B.yaw);
   B.t-=dt;if(B.t<=0){B.t=.2;$('#birdAlt').textContent='ALT '+Math.round(B.y-gy)+' m'}}
 $('#pmSound').addEventListener('click',()=>{toggleSound();$('#pmSound').textContent='Sound: '+(muted?'Off':'On')});
 $('#pmHow').addEventListener('click',()=>{const h=$('#howPanel');if(h.parentNode!==document.body)document.body.append(h);HOWTO.open()});
+{const FC=['jack','kay','blackred'],FN={jack:'JACK',kay:'KAY',blackred:'BLACKRED'};let fc='kay',fid='',LS={};
+  const showFit=()=>{$('#pmFit').hidden=!STATS.admin()};addEventListener('ca-admin',showFit);
+  const drawFit=()=>{const T=$('#fitTabs'),G=$('#fitGrid');T.textContent='';G.textContent='';
+    FC.forEach(c=>{const b=document.createElement('button');b.type='button';b.textContent=FN[c];b.className=c===fc?'on':'';b.onclick=()=>{fc=c;fid='';drawFit()};T.appendChild(b)});
+    const L=LS[fc];if(!L){G.textContent='Loading…';fetch('chars/'+fc+'/outfits/list.json').then(r=>r.json()).catch(()=>[]).then(x=>{LS[fc]=x;drawFit()});return}
+    const mk=(id,name,img)=>{const b=document.createElement('button');b.type='button';b.className=id===fid?'on':'';if(img){const i=new Image();i.src=img;i.alt='';i.onerror=()=>i.remove();b.appendChild(i)}const s=document.createElement('span');s.textContent=name;b.appendChild(s);b.onclick=()=>{fid=id;drawFit()};G.appendChild(b)};
+    mk('','Random / 무작위');L.forEach(o=>mk(o.id,o.name,'img/outfits/'+fc+'_'+o.id+'.webp?v=1'));
+    if(!L.length)G.textContent='No outfits yet'};
+  $('#pmFit').addEventListener('click',()=>{fc=STATS.char();if(!FC.includes(fc))fc='kay';try{const f=JSON.parse(localStorage.getItem('ca-fit')||'null');fid=f&&f.c===fc?f.id:''}catch(e){fid=''}$('#pmMain').hidden=true;$('#pmFitP').hidden=false;drawFit()});
+  $('#fitBack').addEventListener('click',()=>{$('#pmFitP').hidden=true;$('#pmMain').hidden=false});
+  $('#fitGo').addEventListener('click',()=>{try{if(fid)localStorage.setItem('ca-fit',JSON.stringify({c:fc,id:fid}));else localStorage.removeItem('ca-fit')}catch(e){}STATS.setChar(fc);STATS.flush();location.replace(location.pathname+location.search.replace(/[?&](char|fit)=[^&]*/g,'').replace(/^&/,'?'))})}
 $('#pmOff').addEventListener('click',()=>{$('#pmMain').hidden=true;$('#pmAsk').hidden=false});
 $('#pmNo').addEventListener('click',togglePause);
 $('#pmYes').addEventListener('click',gameOff);
@@ -5715,7 +5730,12 @@ const STATS=(()=>{const URL_=window.STATS_URL||'',PK='ca-player';
   let idleOn=0;const chIdle=()=>{if(idleOn||matchMedia('(prefers-reduced-motion:reduce)').matches)return;idleOn=1;const sc=document.createElement('script');sc.src='chars/idle.js?v=285';
     sc.onload=()=>{for(const x of $('#chList').children){const f=x.querySelector('.chF');if(f&&window.CharIdle)CharIdle(f,x.dataset.id)}};document.head.appendChild(sc)};
   const showCh=()=>{char=(me&&me.char)||char;const e=!!(edit&&me);$('#chBack').hidden=!e;$('#chStep').style.visibility=e?'hidden':'';$('#chGo').textContent=e?'Done ✓':'Next ▶';for(const x of $('#chList').children)x.setAttribute('aria-checked',String(x.dataset.id===char));$('#chPanel').hidden=false;$('#title').hidden=false;chIdle()};
+  // 관리자(2026-12-10 사용자 요청): 관리자 페이지에서 지정한 플레이어에게만 옷 변경 메뉴가 보인다. 서버에 참/거짓만 묻는다(Code.gs act=me)
+  let adm=false;const chkAdm=()=>{if(!URL_||!me)return;fetch(URL_+'?act=me&pid='+encodeURIComponent(me.pid),{cache:'no-store'}).then(r=>r.json()).then(j=>{adm=!!(j&&j.admin);dispatchEvent(new Event('ca-admin'))}).catch(()=>{})};
+  chkAdm();addEventListener('ca-char',chkAdm);
   return{has:()=>!!(me&&me.char),
+    admin:()=>adm,
+    setChar(c){if(me&&CHARS.some(x=>x.id===c)){me.char=c;saveMe();sendMe()}},
     char:()=>(me&&me.char)||'kay',
     who:()=>me?{name:me.name,char:(CHARS.find(c=>c.id===me.char)||CHARS[0]).name}:null,
     ask(then){build();after=then;edit=false;showCh()},
