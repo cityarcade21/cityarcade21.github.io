@@ -17,14 +17,14 @@ n2 = 256; v2, u2 = np.mgrid[0:n2, 0:n2] / n2
 vb_, ub_ = np.mgrid[0:32, 0:512] / np.array([32, 512])[:, None, None]
 
 if VN == '04':
-    navy = hx('#2a3a66'); lt = hx('#cfe0f2'); wh = hx('#f6f6f2')
+    navy = hx('#2a3a66'); lt = hx('#a9c6e6'); wh = hx('#f6f6f2')
     st = lambda uu, k: np.where((np.floor(uu * k) % 2) == 0, 1.0, 0.0)[..., None]
     A = lt * st(u, 64) + wh * (1 - st(u, 64))
     A[sl & (v > 0.95)] = navy; A[col] = navy                                   # 소매 끝·깃 테두리
     A[body & (np.abs(u - 0.5) < 0.018)] = navy                                  # 앞여밈 테두리
     A[body & (np.abs(u - 0.5) > 0.47) == False] = A[body & (np.abs(u - 0.5) > 0.47) == False]
     for vb in np.arange(0.12, 0.70, 0.11):
-        d = np.hypot(u - 0.5, (v - vb) * 0.55) * N; A[body & (d < 3.4)] = wh
+        d = np.hypot(u - 0.5, (v - vb) * 0.55) * N; A[body & (d < 2.6)] = wh
     A[body & (np.abs(u - 0.38) < 0.05) & (v > 0.52) & (v < 0.62)] *= 0.97      # 가슴 주머니
     A[body & (np.abs(u - 0.38) < 0.05) & (np.abs(v - 0.62) < 0.006)] = navy
     A += rng.normal(0, 1.2, (N, N, 1))
@@ -33,11 +33,12 @@ if VN == '04':
     L *= (1 + 0.05 * np.sin(ub_ * 512 * 0.9))[..., None]
 elif VN == '05':
     red = hx('#a8322c'); grn = hx('#2f5a3a'); crm = hx('#e8dcc0'); ol = hx('#6b6a3a')
-    def plaid(uu, vv, k):
-        a = (np.floor(uu * k) % 4 < 2); b = (np.floor(vv * k) % 4 < 2)
-        c = np.where(a & b, 0, np.where(a | b, 1, 2))
-        out = np.choose(c[..., None], [grn[None, None] * np.ones(uu.shape + (3,)), red * 0.85 * np.ones(uu.shape + (3,)), red * np.ones(uu.shape + (3,))])
-        out[(np.abs((uu * k) % 4 - 3) < 0.08) | (np.abs((vv * k) % 4 - 3) < 0.08)] = crm
+    def plaid(uu, vv, k):                                                     # 타탄: 빨강 바탕에 초록 띠(가로·세로 겹치면 더 진함), 크림 가는 줄
+        fa = ((uu * k) % 4 < 1.4).astype(float); fb = ((vv * k) % 4 < 1.4).astype(float)
+        out = red * np.ones(uu.shape + (3,))
+        out = out * (1 - 0.45 * fa[..., None]) + grn * 0.45 * fa[..., None]
+        out = out * (1 - 0.45 * fb[..., None]) + grn * 0.45 * fb[..., None]
+        out[(np.abs((uu * k) % 4 - 2.9) < 0.07) | (np.abs((vv * k) % 4 - 2.9) < 0.07)] = crm
         return out
     A = plaid(u, v, 48)
     A += rng.normal(0, 2, (N, N, 1))
@@ -52,7 +53,7 @@ elif VN == '05':
     m = bib | strapF | strapB | backpanel
     A[m] = canvas[m]
     A[bib & (np.abs(u - 0.5) > 0.103)] *= 0.8                                   # 가슴판 박음선
-    A[bib & (np.abs(v - 0.30) < 0.05) & (np.abs(u - 0.5) < 0.06)] *= 0.9       # 가슴 주머니
+    # 가슴 주머니는 뺌(UV가 휘어 V자 얼룩으로 보였음)
     for s in (-1, 1):                                                          # 멜빵 고리(금속)
         d = np.hypot(u - (0.5 + s * 0.085), (v - 0.43) * 0.55) * N; A[body & (d < 4.5)] = hx('#c8c2a8')
     A[sl & (v > 0.93)] *= 0.92

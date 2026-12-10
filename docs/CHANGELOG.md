@@ -778,3 +778,4 @@
 - 2026-12-10 잭의상2: 달릴 때 등·어깨 셔츠 부풂 고침(suit.py GA0 0·GA1 0.12, 전후 docs/mockups/jack_run_bulge_fix.jpg). 검은 셔츠 그림(tex_suit.py 03, shirt_03.jpg)·웃통 벗은 모양(NOSHIRT=1 → bare.json) 시안 docs/mockups/jack_black_bare.jpg, 게임 목록(list.json)엔 아직 안 넣음
 - 2026-12-10 잭의상2: 상체 근육 후보 4개 시안 docs/mockups/jack_muscle.jpg(값 jack/muscle_cands.json, make_jack_base.sh가 CFG= 받게 함)
 - 2026-12-10 잭의상2: 상체 근육 보통 적용, 옷 네 벌(검은 셔츠·웃통 벗음 추가) 게임 목록에 넣음, 시험 사진 docs/mockups/jack_outfits_game.jpg
+- 2026-12-10 잭의상3: 잠옷(04)·정원사(05) 그림 다듬음(줄무늬 진하게, 체크를 타탄으로, 가슴 주머니 뺌), 시안 docs/mockups/jack_pajama_gardener.jpg. 승인 전이라 list.json에는 안 넣음
