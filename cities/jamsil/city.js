@@ -76,6 +76,8 @@ window.CITY={
     {n:'HOTEL LAKE',x:-215,z:291,free:1,mm:'호텔 레이크'},
     // 2026-12-08 송파대로 가게 2곳(시안 jamsil_bk_lg.html 둘 다 1번, 실명 사용자 선택, extras.js lm8)
     {n:'BURGER KING',x:136,z:147,free:1,mm:'버거킹'},
-    {n:'LG BEST SHOP',x:90,z:79,free:1,mm:'LG베스트샵'}
+    {n:'LG BEST SHOP',x:90,z:79,free:1,mm:'LG베스트샵'},
+    // 2026-12-10 BBQ치킨 석촌점(석촌호수로18길 11 1층, 시안 jamsil_bbq.html 2번, 실명 사용자 요청, extras.js lm10)
+    {n:'BBQ CHICKEN',x:-195,z:389,free:1,mm:'BBQ치킨 석촌점'}
   ]
 };
