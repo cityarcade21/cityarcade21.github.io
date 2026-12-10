@@ -83,3 +83,12 @@
 - 상체 근육 "보통"(사용자 선택, 후보 `docs/mockups/jack_muscle.jpg` 2번, 값 `muscle_cands.json` "2"): 가슴 pectoral-incr 1.0, 등 dorsi-incr 0.4, V자 vshape-incr 0.3, 위팔 muscle-incr 1.0. jack.json에 넣고 base.json·suit.json·bare.json 다시 만듦. 캐릭터 고르기 카드용 jack_game.json은 예전 몸 그대로
 - 옷 네 벌(list.json): suit_01 흰 셔츠, suit_02 하늘색, suit_03 검은 셔츠(tex_suit.py 03)+검은 바지, bare_01 웃통 벗음(`NOSHIRT=1 python3 suit.py … bare.json`)+검은 바지. 게임 시험 `docs/mockups/jack_outfits_game.jpg`(4줄, 오류 없음)
 - 남은 것: 배포 여부(사용자 결정), 운전석 잭 확인, 목 앞 깃 끝 거침
+
+## 인수인계 "잭의상2" → "잭의상3" (2026-12-10)
+
+- 브랜치 `claude/jack-outfits`. 게임 목록(list.json)에 네 벌(suit_01 흰, suit_02 하늘색, suit_03 검은 셔츠, bare_01 웃통 벗음+검은 바지), 상체 근육 보통 적용, 배포 안 함(사용자가 배포 여부를 아직 고르지 않음)
+- 사용자가 새로 고른 의상 7벌(추천 목록 번호): 23 정원사(체크 셔츠+멜빵바지+밀짚모자), 28 축구 선수(반팔 유니폼+반바지+긴 양말+축구화), 32 테니스(흰 폴로+흰 반바지+손목 밴드+머리띠), 33 중세 기사(갑옷+망토+투구), 35 로마 병사(가죽 갑옷 치마+붉은 망토+투구), 36 조선 선비(흰 도포+갓+짚신), 40 줄무늬 잠옷
+- 진행 순서(사용자에게 알림): ① suit 모양 그대로 그림만: 40 잠옷(`tex_extra.py 04`), 23 정원사(`tex_extra.py 05`, 가슴판·멜빵을 셔츠 그림에 그림, 밀짚모자는 아직) ② 반팔·반바지 새 모양: 28·32 ③ 새 모양 어려움: 33·35·36
+- tex_extra.py 04·05는 만들었고 view.html로 찍기만 했다(아직 사진을 보지 않음, 시안 사용자에게 안 보냄). 찍기: 스크래치 폴더에 view.html·three.min.js·chars/jack/outfits/* 복사, 서버 8123, `node shot_outfit.js <접두어> "base=base.json&outfit=suit.json&texmap=shirt:shirt_04.jpg,pants:pants_04.jpg,belt:belt_04.jpg&P={\"cl\":-7,\"arms\":{\"l\":A,\"r\":A}}"`(A는 위 "확인" 줄). 시안은 DSF=2로 찍어 보여 주고 승인받은 뒤 list.json에 넣는다
+- MakeHuman 재료는 컨테이너가 바뀌면 다시 받는다(../README.md 1번, curl이 끊기면 `--retry 3 -C -`로 다시). `make_jack_base.sh`는 이제 `CFG=`를 받는다. scipy 필요
+- 구두는 기본 몸에 붙어 있어(shoes04) 잠옷·축구·테니스·선비도 지금은 검은 구두. 신발을 옷마다 바꾸려면 base에서 shoes를 빼고 옷 쪽으로 옮겨야 함
