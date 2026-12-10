@@ -25,7 +25,7 @@ window.CITY={
     to:()=>window.__castleJob&&window.__castleJob()}}},
   places:['Jamsil Station','Seokchon Station','Songpa Station','Seokchon Lake','Songpa Naru Park','Seokchon-dong Tombs','Samjeondo Monument','Olympic Park'],   // 2026-12-05 잠실 이름으로(시안 ③-3)
   // 거리 모양(엔진 STY). 상점 이름은 32개, 게임 글자는 영어
-  style:{
+  style:{pedPal:[1.6,1,1.2,.7],
     peds:150,   // 길 행인 수(기본 90, 2026-12-07 사용자 요청 "위쪽 길에도 사람 많게")
     lakeDrop:3,   // 석촌호수 호숫가 산책로를 위쪽 길보다 낮추는 깊이(m, 2026-12-05 사용자 선택 3m. 4~5로 바꾸면 계단 단 수·옹벽·물 높이가 따라 바뀐다. 0이면 평평)
     street:'blue',lights:'bar',streetSigns:false,subway:false,crowd:{lon:127.1000,lat:37.5133,r:220},shopReach:14,
@@ -47,7 +47,7 @@ window.CITY={
                 '한의원','스터디카페','네일아트','성형외과','복싱','피아노학원','세무사','내과','댄스학원','마사지','안경','고깃집','소주방','모텔','사진관','코인노래방']
   },
   // 시작 자리: 잠실역 남쪽 송파대로. 시험용 주소 ?at=경도,위도
-  start:{lon:127.1037,lat:37.5070,street:'Songpa-daero'},
+  start:{lon:127.1037,lat:37.5070,street:'Songpa-daero',face:{lon:127.1035,lat:37.5095}},   // face: 북쪽 석촌호수를 보고 출발(기본은 남쪽, 2026-12-09 사용자 요청 "반대편을 바라보고")
   titleCam:[127.1035,37.5095],titleR:170,titleH:210,   // 시작 화면 카메라를 멀리·높이(기본 150m·70m는 너무 붙어 보임, 2026-12-09 사용자 지적)
   // 이름은 모두 가상(실제 상호 피함). 역 이름은 실제 지명
   landmarks:[

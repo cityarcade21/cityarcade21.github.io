@@ -50,3 +50,11 @@
 - 벨트: `python3 belt_jack.py <jack.json> <벨트 없는 suit.jpg> <출력 suit.jpg>` — 셔츠 끝단 선을 따라 검은 가죽 벨트(폭 3.4cm) + 은색 네모 버클을 옷 그림에 칠한다. make_jack.sh가 크기 맞춘 뒤 자동으로 칠한다. 게임 그림 `chars/jack/suit.jpg`도 바꿈(모양 json은 그대로)
 - 밝은 표정 후보 5개: `bright.json` b1 입 다문 활짝 미소 / b2 눈썹 올린 밝은 얼굴 / b3 이 살짝 / b4 환한 미소 / b5 활짝 웃음. 시안 `preview/jack_belt_smile.jpg`. 사용자가 b2(눈썹 올린 밝은 얼굴)를 기본 미소로 고름 → `smiles.json`의 b2, `stand_shots.json` 웃는 컷, 결과 `preview/jack_v10.jpg`. 게임 모델은 표정이 없어 사진·영상에만 쓰인다
 - 이 그림이 회색이라 웃으면 칙칙해서 `tex_jack.py`가 이를 상아색으로 밝힌다(잇몸은 그대로)
+
+## 게임 속 잭 자세 (2026-12-08~10, "잭2" 세션 → "잭3"·"잭의상1")
+
+- 게임은 케이의 걷기·달리기 코드(index.html `kayWalk`)를 함께 쓴다. 캐릭터별 팔 값은 `window.__KA`(kayWalk 바로 위): 서 있기 r·f·e·t, 쇄골 cl, 아래팔 안쪽 fz, 달릴 때 비틀기 기준 rt, 달릴 때 run(팔 값)·clr(쇄골 되돌림)·swr(흔들기 배율)·fzr. 케이 값은 손대지 않음
+- 사용자 승인: 어깨 뾰족함 고침(쇄골 -7, twist 0) → 팔꿈치 일자 2번(fz -18) → 달리기 팔 4번(run r -36·e 24, swr 1.25, clr 1, fzr .5). 전후 그림 docs/mockups/jack_shoulder_fix.png·jack_elbow_fix.png·jack_run_arm_fix.png
+- 달릴 때 바지가 천막처럼 펴지던 것은 어려운 일 세션이 바지에 가로 줄을 넣어 고침(0.313 배포)
+- 남은 것: 뒤에서 보면 달릴 때 셔츠 자락이 엉덩이 옆으로 네모나게 튀어나옴, 운전석 잭 미확인, 실제 휴대폰 미확인
+- 확인 방법: 서버 `python3 -m http.server 8802 --bind 127.0.0.1` 후 Playwright로 localStorage `ca-player`={char:'jack',pid:'qa0',name:'ClaudeTest',sent:1}(addInitScript 인자로 넘길 것), 주소 `?city=manhattan&hour=14&wx=clear&kay=1&char=jack`, #tapStart→#start→F키, `window.__kf={ph,sp}`로 멈춰 찍기(sp 0 서기·2 걷기·7 달리기), `__walker.camYaw`로 각도. 예: tools/tests/kay_run_sheet.js

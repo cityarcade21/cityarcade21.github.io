@@ -1,0 +1,149 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#15151c;font-family:'Noto Sans CJK KR',sans-serif;color:#eee;width:390px}
+h1{font-size:17px;margin:12px 14px 2px}p.s{font-size:11px;color:#aab;margin:0 14px 8px;line-height:1.4}
+.c{background:#22222c;border-radius:10px;overflow:hidden;margin:0 10px 8px}
+.c svg{display:block;width:100%;height:auto}
+.t{padding:6px 10px 8px;font-size:10.5px;color:#aab;line-height:1.45}.t b{font-size:13px;color:#fff;margin-right:6px}
+</style></head><body>
+<h1>행인 꾸미기 다양성 시안 (R2 얼굴)</h1><p class="s">피부·머리색·머리 모양·눈색·수염·모자·안경·귀걸이·헤드폰·립스틱을 섞은 예시 12명. 아래는 고를 수 있는 종류 목록</p><div id="f"></div><script>const P=[{sk:['#f3d2b6','#d9a986'],hr:'#2a1c14',lip:'#b5605a',long:false,brow:'#2a1c14',iris:'#4a3020',hr2:'#5a4030'},{sk:['#c88d62','#9a6440'],hr:'#1a1210',lip:'#8a4a40',long:true,brow:'#1a1210',iris:'#2a1a10',hr2:'#4a3a32'},
+ {sk:['#e9bc94','#c08a64'],hr:'#6a4428',lip:'#a85a50',long:true,brow:'#4a2e1c',iris:'#5a3a1c',hr2:'#a07448'},{sk:['#8a5a3a','#5e3a24'],hr:'#141010',lip:'#5e2e28',long:false,brow:'#141010',iris:'#2a1810',hr2:'#3a3030'}];
+function cr(pts){let d=`M${pts[0][0]} ${pts[0][1]}`;const n=pts.length;for(let i=0;i<n;i++){const p0=pts[(i-1+n)%n],p1=pts[i],p2=pts[(i+1)%n],p3=pts[(i+2)%n];
+ d+=` C${p1[0]+(p2[0]-p0[0])/6} ${p1[1]+(p2[1]-p0[1])/6} ${p2[0]-(p3[0]-p1[0])/6} ${p2[1]-(p3[1]-p1[1])/6} ${p2[0]} ${p2[1]}`}return d+'Z'}
+function outline(cx,cy,r,s,sc=1){const {W,J,C,H,T}=s,R=r*sc,y=v=>cy+v*R,x=v=>cx+v*R;
+ return cr([[x(0),y(-H)],[x(T*.62),y(-H*.9)],[x(T),y(-H*.5)],[x(W),y(-.02)],[x((W+J)/2+.02),y(H*.34)],[x(J),y(H*.6)],[x(C+.06),y(H*.88)],[x(0),y(H)],[x(-C-.06),y(H*.88)],[x(-J),y(H*.6)],[x(-(W+J)/2-.02),y(H*.34)],[x(-W),y(-.02)],[x(-T),y(-H*.5)],[x(-T*.62),y(-H*.9)]])}
+function cr(pts){let d=`M${pts[0][0]} ${pts[0][1]}`;const n=pts.length;for(let i=0;i<n;i++){const p0=pts[(i-1+n)%n],p1=pts[i],p2=pts[(i+1)%n],p3=pts[(i+2)%n];
+ d+=` C${p1[0]+(p2[0]-p0[0])/6} ${p1[1]+(p2[1]-p0[1])/6} ${p2[0]-(p3[0]-p1[0])/6} ${p2[1]-(p3[1]-p1[1])/6} ${p2[0]} ${p2[1]}`}return d+'Z'}
+function outline(cx,cy,r,s,sc=1){const {W,J,C,H,T}=s,R=r*sc,y=v=>cy+v*R,x=v=>cx+v*R;
+ return cr([[x(0),y(-H)],[x(T*.62),y(-H*.9)],[x(T),y(-H*.5)],[x(W),y(-.02)],[x((W+J)/2+.02),y(H*.34)],[x(J),y(H*.6)],[x(C+.06),y(H*.88)],[x(0),y(H)],[x(-C-.06),y(H*.88)],[x(-J),y(H*.6)],[x(-(W+J)/2-.02),y(H*.34)],[x(-W),y(-.02)],[x(-T),y(-H*.5)],[x(-T*.62),y(-H*.9)]])}
+
+const S={W:.72,J:.58,C:.27,H:1.05,T:.68};
+let uid=0;
+function head(cx,cy,r,s,p,L){const id='h'+(uid++),{W,J,H,T}=s;let g='';const O=outline(cx,cy,r,s);
+ g+=`<defs><radialGradient id="${id}g" cx="${L>=1?.42:.45}" cy="${L>=1?.36:.42}" r="${L>=1?.7:.65}"><stop offset="${L>=1?.35:.55}" stop-color="${p.sk[0]}"/><stop offset="1" stop-color="${p.sk[1]}"/></radialGradient>
+ <linearGradient id="${id}n" x1="0" x2="1"><stop offset="0" stop-color="${p.sk[1]}"/><stop offset=".5" stop-color="${p.sk[1]}" stop-opacity=".7"/><stop offset="1" stop-color="${p.sk[1]}"/></linearGradient>
+ <radialGradient id="${id}b"><stop offset="0" stop-color="#e0604a" stop-opacity=".22"/><stop offset="1" stop-color="#e0604a" stop-opacity="0"/></radialGradient>
+ <radialGradient id="${id}w"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+ <linearGradient id="${id}hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.hr2}"/><stop offset=".35" stop-color="${p.hr}"/><stop offset="1" stop-color="${p.hr}"/></linearGradient>
+ <clipPath id="${id}c"><path d="${O}"/></clipPath></defs>`;
+ const hf=L>=3?`url(#${id}hg)`:p.hr;
+ // 머리 스타일(뒤)
+ if(p.st==='afro')g+=`<ellipse cx="${cx}" cy="${cy-H*r*.38}" rx="${r*1.08}" ry="${r*.95}" fill="${p.hr}"/>`+[...Array(14)].map((_,k)=>{const a=k/14*6.283;return `<circle cx="${cx+Math.cos(a)*r*1.0}" cy="${cy-H*r*.38+Math.sin(a)*r*.88}" r="${r*.2}" fill="${p.hr}"/>`}).join('');
+ if(p.st==='bun')g+=`<circle cx="${cx}" cy="${cy-H*r*1.18}" r="${r*.3}" fill="${p.hr}"/><path d="M${cx-r*.25} ${cy-H*r*1.18} q${r*.25} ${-r*.12} ${r*.5} 0" stroke="#fff" stroke-opacity=".15" stroke-width="${r*.04}" fill="none"/>`;
+ if(p.st==='bob')g+=`<path d="M${cx-W*r*1.15} ${cy-H*r*.4} Q${cx-W*r*1.3} ${cy+H*r*.3} ${cx-W*r*1.05} ${cy+H*r*.72} L${cx+W*r*1.05} ${cy+H*r*.72} Q${cx+W*r*1.3} ${cy+H*r*.3} ${cx+W*r*1.15} ${cy-H*r*.4}Z" fill="${p.hr}"/>`;
+ if(p.long&&L>=3)g+=`<path d="M${cx-W*r*.9} ${cy-H*r*.75} Q${cx-W*r*1.32} ${cy+H*r*.1} ${cx-W*r*1.0} ${cy+H*r*1.3} L${cx+W*r*1.0} ${cy+H*r*1.3} Q${cx+W*r*1.32} ${cy+H*r*.1} ${cx+W*r*.9} ${cy-H*r*.75}Z" fill="${p.hr}"/>`;
+ else if(p.long)g+=`<path d="M${cx-W*r*1.18} ${cy-H*r*.3} Q${cx-W*r*1.32} ${cy+H*r*.9} ${cx-W*r*1.0} ${cy+H*r*1.3} L${cx+W*r*1.0} ${cy+H*r*1.3} Q${cx+W*r*1.32} ${cy+H*r*.9} ${cx+W*r*1.18} ${cy-H*r*.3}Z" fill="${p.hr}"/>`;
+ // 목
+ g+=`<path d="M${cx-r*.34} ${cy+H*r*.55} Q${cx-r*.36} ${cy+H*r*1.1} ${cx-r*.44} ${cy+H*r*1.35} L${cx+r*.44} ${cy+H*r*1.35} Q${cx+r*.36} ${cy+H*r*1.1} ${cx+r*.34} ${cy+H*r*.55}Z" fill="${L>=1?`url(#${id}n)`:p.sk[1]}"/>`;
+ if(L>=1)g+=`<path d="M${cx-r*.36} ${cy+H*r*.7} Q${cx} ${cy+H*r*1.12} ${cx+r*.36} ${cy+H*r*.7} L${cx+r*.36} ${cy+H*r*.6} L${cx-r*.36} ${cy+H*r*.6}Z" fill="#000" opacity=".22"/>`;
+ // 귀
+ for(const sg of[-1,1]){const ex=cx+sg*W*r*1.0,ey=cy+r*.1;g+=`<ellipse cx="${ex}" cy="${ey}" rx="${r*.1}" ry="${r*.2}" fill="${p.sk[1]}"/>`;
+  if(L>=4)g+=`<path d="M${ex+sg*r*.03} ${ey-r*.12} Q${ex+sg*r*.07} ${ey} ${ex+sg*r*.02} ${ey+r*.12}" stroke="#000" stroke-opacity=".2" stroke-width="${r*.025}" fill="none"/><ellipse cx="${ex}" cy="${ey}" rx="${r*.05}" ry="${r*.15}" fill="url(#${id}b)"/>`}
+ g+=`<path d="${O}" fill="url(#${id}g)"/>`;
+ const e=r*.27,ey=cy-r*.02;
+ g+=`<g clip-path="url(#${id}c)">`;
+ // 기본 광대 그늘
+ g+=`<ellipse cx="${cx-W*r*.82}" cy="${cy+H*r*.32}" rx="${r*.1}" ry="${r*.26}" fill="#000" opacity="${L>=1?.1:.05}"/><ellipse cx="${cx+W*r*.82}" cy="${cy+H*r*.32}" rx="${r*.1}" ry="${r*.26}" fill="#000" opacity="${L>=1?.1:.05}"/>`;
+ if(L>=1){ // 이마·광대 하이라이트, 눈두덩·턱 아래 그늘, 머리 그림자
+  g+=`<ellipse cx="${cx-r*.04}" cy="${cy-H*r*.5}" rx="${r*.3}" ry="${r*.14}" fill="url(#${id}w)"/>`;
+  for(const sg of[-1,1])g+=`<ellipse cx="${cx+sg*r*.36}" cy="${cy+r*.16}" rx="${r*.16}" ry="${r*.08}" fill="url(#${id}w)"/><ellipse cx="${cx+sg*e}" cy="${ey-r*.08}" rx="${r*.18}" ry="${r*.07}" fill="#5a3020" opacity=".08"/>`;
+  g+=`<ellipse cx="${cx}" cy="${cy+H*r*.97}" rx="${r*.3}" ry="${r*.08}" fill="#000" opacity=".1"/><ellipse cx="${cx}" cy="${cy+H*r*.7}" rx="${r*.09}" ry="${r*.05}" fill="url(#${id}w)"/>`;
+  g+=`<path d="M${cx-T*r} ${cy-H*r*.48} Q${cx} ${cy-H*r*.62} ${cx+T*r} ${cy-H*r*.48}" stroke="#000" stroke-opacity=".14" stroke-width="${r*.12}" fill="none"/>`}
+ if(L>=4){for(const sg of[-1,1])g+=`<ellipse cx="${cx+sg*r*.4}" cy="${cy+r*.22}" rx="${r*.17}" ry="${r*.11}" fill="url(#${id}b)"/><path d="M${cx+sg*(e-r*.1)} ${ey+r*.08} Q${cx+sg*e} ${ey+r*.13} ${cx+sg*(e+r*.12)} ${ey+r*.07}" stroke="#5a3020" stroke-opacity=".18" stroke-width="${r*.02}" fill="none"/>`}
+ g+=`</g>`;
+ // 눈
+ for(const sg of[-1,1]){const ex=cx+sg*e;
+  g+=`<path d="M${ex-r*.13} ${ey} Q${ex} ${ey-r*.09} ${ex+r*.13} ${ey} Q${ex} ${ey+r*.06} ${ex-r*.13} ${ey}Z" fill="${L>=4?'#f2ebe4':'#fbf6f0'}"/><circle cx="${ex}" cy="${ey-r*.005}" r="${r*.055}" fill="${p.iris||'#3a2618'}"/><circle cx="${ex}" cy="${ey}" r="${r*.025}" fill="#0b0806"/><circle cx="${ex+r*.02}" cy="${ey-r*.02}" r="${r*.012}" fill="#fff"/>`;
+  if(L>=3)g+=`<path d="M${ex-r*.13} ${ey-r*.005} Q${ex} ${ey-r*.085} ${ex+r*.13} ${ey-r*.005}" stroke="#000" stroke-opacity=".25" stroke-width="${r*.03}" fill="none"/><path d="M${ex-r*.12} ${ey-r*.07} Q${ex} ${ey-r*.15} ${ex+r*.13} ${ey-r*.06}" stroke="#5a3020" stroke-opacity=".35" stroke-width="${r*.012}" fill="none"/>`;
+  g+=`<path d="M${ex-r*.14} ${ey+r*.005} Q${ex} ${ey-r*.1} ${ex+r*.14} ${ey+r*.005}" stroke="#2a1a12" stroke-width="${r*(L>=3?.03:.022)}" fill="none" stroke-linecap="round"/>`;
+  if(L>=3)g+=`<path d="M${ex+sg*r*.13} ${ey} l${sg*r*.035} ${-r*.025}" stroke="#2a1a12" stroke-width="${r*.02}" stroke-linecap="round"/>`;
+  // 눈썹
+  if(L>=3){for(let k=0;k<7;k++){const t=k/6,bx=ex-sg*r*.14+sg*t*r*.31,by=ey-r*.17-Math.sin(t*Math.PI*.85)*r*.06;g+=`<path d="M${bx} ${by+r*.02} l${sg*r*.035} ${-r*.02}" stroke="${p.brow}" stroke-width="${r*.011}" stroke-linecap="round" opacity=".45"/>`}}
+  g+=`<path d="M${ex-sg*r*.14} ${ey-r*.17} Q${ex} ${ey-r*.23} ${ex+sg*r*.17} ${ey-r*.16}" stroke="${p.brow}" stroke-width="${r*.045}" fill="none" stroke-linecap="round" opacity="${L>=3?.85:1}"/>`}
+ // 코
+ if(L>=2){g+=`<path d="M${cx+r*.05} ${cy-r*.04} Q${cx+r*.08} ${cy+r*.16} ${cx+r*.1} ${cy+r*.28}" stroke="#000" stroke-opacity=".13" stroke-width="${r*.05}" fill="none" stroke-linecap="round"/><path d="M${cx-r*.01} ${cy+r*.0} L${cx-r*.015} ${cy+r*.26}" stroke="#fff" stroke-opacity=".3" stroke-width="${r*.035}" stroke-linecap="round"/><circle cx="${cx-r*.015}" cy="${cy+r*.29}" r="${r*.035}" fill="#fff" opacity=".25"/>`;
+  for(const sg of[-1,1])g+=`<path d="M${cx+sg*r*.05} ${cy+r*.25} Q${cx+sg*r*.13} ${cy+r*.27} ${cx+sg*r*.1} ${cy+r*.34}" stroke="${p.sk[1]}" stroke-width="${r*.03}" fill="none" stroke-linecap="round"/>`;
+  g+=`<path d="M${cx-r*.08} ${cy+r*.345} Q${cx} ${cy+r*.37} ${cx+r*.08} ${cy+r*.345}" stroke="#000" stroke-opacity=".18" stroke-width="${r*.025}" fill="none"/><ellipse cx="${cx-r*.055}" cy="${cy+r*.335}" rx="${r*.028}" ry="${r*.014}" fill="#3a1a10" opacity=".7"/><ellipse cx="${cx+r*.055}" cy="${cy+r*.335}" rx="${r*.028}" ry="${r*.014}" fill="#3a1a10" opacity=".7"/>`;
+  g+=`<path d="M${cx-r*.03} ${cy+r*.39} L${cx-r*.025} ${cy+H*r*.43} M${cx+r*.03} ${cy+r*.39} L${cx+r*.025} ${cy+H*r*.43}" stroke="#000" stroke-opacity=".08" stroke-width="${r*.015}"/>`}
+ else g+=`<path d="M${cx-r*.04} ${cy+r*.02} Q${cx-r*.07} ${cy+r*.22} ${cx-r*.1} ${cy+r*.3}" stroke="${p.sk[1]}" stroke-width="${r*.025}" fill="none"/><path d="M${cx-r*.11} ${cy+r*.32} Q${cx} ${cy+r*.38} ${cx+r*.11} ${cy+r*.32}" stroke="${p.sk[1]}" stroke-width="${r*.03}" fill="none" stroke-linecap="round"/><ellipse cx="${cx-r*.06}" cy="${cy+r*.33}" rx="${r*.025}" ry="${r*.014}" fill="#5a3020" opacity=".6"/><ellipse cx="${cx+r*.06}" cy="${cy+r*.33}" rx="${r*.025}" ry="${r*.014}" fill="#5a3020" opacity=".6"/>`;
+ // 입
+ const my=cy+H*r*.47;
+ g+=`<path d="M${cx-r*.17} ${my} Q${cx-r*.08} ${my-r*.06} ${cx} ${my-r*.03} Q${cx+r*.08} ${my-r*.06} ${cx+r*.17} ${my} Q${cx} ${my+r*.01} ${cx-r*.17} ${my}Z" fill="${p.lip}" ${L>=2?'filter="brightness(.85)"':''} opacity="${L>=2?.92:1}"/><path d="M${cx-r*.17} ${my} Q${cx} ${my+r*.12} ${cx+r*.17} ${my} Q${cx} ${my+r*.02} ${cx-r*.17} ${my}Z" fill="${p.lip}" opacity=".8"/>`;
+ if(L>=2)g+=`<path d="M${cx-r*.17} ${my} Q${cx} ${my+r*.015} ${cx+r*.17} ${my}" stroke="#3a1a14" stroke-opacity=".6" stroke-width="${r*.018}" fill="none" stroke-linecap="round"/><ellipse cx="${cx}" cy="${my+r*.06}" rx="${r*.06}" ry="${r*.018}" fill="#fff" opacity=".25"/><ellipse cx="${cx}" cy="${my+r*.17}" rx="${r*.12}" ry="${r*.03}" fill="#000" opacity=".08"/>`;
+ // 머리카락(앞)
+ const hl=cy-H*r*.5;
+ if(L>=3){ // 옆머리가 얼굴선 따라 내려옴 + 결
+  const HP=`M${cx-T*r*1.12} ${cy+r*.05} Q${cx-W*r*1.12} ${cy-H*r*.95} ${cx} ${cy-H*r*1.1} Q${cx+W*r*1.12} ${cy-H*r*.95} ${cx+T*r*1.12} ${cy+r*.05} L${cx+T*r*.98} ${cy+r*.02} Q${cx+T*r*.95} ${hl+r*.1} ${cx+r*.2} ${hl-r*.08} Q${cx-r*.1} ${hl+r*.02} ${cx-r*.42} ${hl+r*.14} Q${cx-T*r*.88} ${hl+r*.25} ${cx-T*r*.98} ${cy+r*.02}Z`;g+=`<clipPath id="${id}k"><path d="${HP}"/></clipPath><path d="${HP}" fill="${hf}"/><g clip-path="url(#${id}k)">`;
+  for(let k=0;k<14;k++){const t=k/13,a=-1+2*t,x0=cx+a*r*.15,y0=cy-H*r*1.02;g+=`<path d="M${x0} ${y0} Q${cx+a*T*r*.95} ${cy-H*r*.85} ${cx+a*T*r*(1.02+.05*Math.abs(a))} ${cy-r*.05*(1-Math.abs(a))}" stroke="${k%3?'#000':'#fff'}" stroke-opacity="${k%3?.18:.1}" stroke-width="${r*.016}" fill="none"/>`}
+  g+=`<path d="M${cx-T*r*.7} ${cy-H*r*.82} Q${cx} ${cy-H*r*1.0} ${cx+T*r*.7} ${cy-H*r*.82}" stroke="#fff" stroke-opacity=".14" stroke-width="${r*.07}" fill="none" stroke-linecap="round"/></g>`;
+  if(L>=4)for(const [dx,dy] of [[-.36,.16],[-.3,.1],[.25,-.05]])g+=`<path d="M${cx+dx*r} ${hl+dy*r} q${r*.02} ${r*.08} ${-r*.02} ${r*.12}" stroke="${p.hr}" stroke-width="${r*.012}" fill="none" opacity=".7"/>`;
+  if(p.long)g+=`<path d="M${cx-T*r*1.12} ${cy} Q${cx-W*r*1.15} ${cy+H*r*.6} ${cx-W*r*1.02} ${cy+H*r*1.28} M${cx+T*r*1.12} ${cy} Q${cx+W*r*1.15} ${cy+H*r*.6} ${cx+W*r*1.02} ${cy+H*r*1.28}" stroke="#000" stroke-opacity=".2" stroke-width="${r*.02}" fill="none"/>`;
+ }else{
+  g+=`<clipPath id="${id}h"><path d="M${cx-r*2} ${cy-r*2} H${cx+r*2} V${cy-r*.0} H${cx+T*r*.98} L${cx+T*r*.92} ${hl+r*.05} Q${cx+r*.25} ${hl-r*.12} ${cx} ${hl-r*.05} Q${cx-r*.35} ${hl+r*.02} ${cx-T*r*.92} ${hl+r*.12} L${cx-T*r*.98} ${cy} H${cx-r*2}Z"/></clipPath>`;
+  if(p.st!=='bald')g+=`<path d="${outline(cx,cy-r*.04,r,s,p.st==='afro'?1.1:1.07)}" fill="${p.hr}" opacity="${p.st==='buzz'?.55:1}" clip-path="url(#${id}h)"/>`;
+  if(L>=1&&p.st!=='bald')g+=`<path d="M${cx-T*r*.6} ${cy-H*r*.85} Q${cx} ${cy-H*r*1.0} ${cx+T*r*.6} ${cy-H*r*.85}" stroke="#fff" stroke-opacity=".1" stroke-width="${r*.07}" fill="none" stroke-linecap="round"/>`}
+ return g}
+function tiny(x,y,p,cl,L){const r=5.2;return `<g><rect x="${x-4.5}" y="${y+18}" width="4" height="26" fill="#23283a"/><rect x="${x+.5}" y="${y+18}" width="4" height="26" fill="#23283a"/><rect x="${x-8}" y="${y-4}" width="16" height="23" rx="2.5" fill="${cl}"/>${head(x,y-11,r,S,p,L)}</g>`}
+
+const SK=[['#f6dcc4','#dcae8e'],['#f0c9a4','#cf9a74'],['#e2b088','#b98058'],['#c88d62','#9a6440'],['#9a6644','#6e442a'],['#6e4630','#4a2c1c']];
+const HR={흑:['#17110e','#3a2e28'],진갈:['#3a2416','#5e4030'],갈:['#6a4428','#a07448'],금:['#c9a060','#ead2a0'],빨:['#8a3a1c','#b8603a'],회:['#9a9a98','#cfcfcc'],분홍:['#d0708a','#f0a8bc']};
+const EY={갈:'#4a2e1a',검:'#1e1410',파:'#4a78a8',초:'#4e7a48',헤이즐:'#7a6030',회:'#7a8890'};
+const LIP={자연:null,빨강:'#b01e2a',누드:'#c08070',베리:'#7a2040',코랄:'#e06a5a'};
+function lipOf(sk,k){return LIP[k]||(sk===0||sk===1?'#b5605a':sk<4?'#9a5048':'#5e2e28')}
+function deco(cx,cy,r,o){const {W,H,T}=S,e=r*.27,ey=cy-r*.02,my=cy+H*r*.47;let g='';const hr=o.hr[0];
+ // 수염
+ if(o.beard==='full')g+=`<path d="M${cx-W*r*.98} ${cy+r*.05} Q${cx-W*r*.95} ${cy+H*r*.75} ${cx} ${cy+H*r*1.05} Q${cx+W*r*.95} ${cy+H*r*.75} ${cx+W*r*.98} ${cy+r*.05} L${cx+W*r*.8} ${cy+r*.25} Q${cx+r*.3} ${my-r*.05} ${cx} ${my-r*.12} Q${cx-r*.3} ${my-r*.05} ${cx-W*r*.8} ${cy+r*.25}Z" fill="${hr}" opacity=".92"/><path d="M${cx-r*.15} ${my+r*.02} Q${cx} ${my+r*.1} ${cx+r*.15} ${my+r*.02}" stroke="${o.lip}" stroke-width="${r*.05}" fill="none"/>`;
+ if(o.beard==='must'||o.beard==='goat')g+=`<path d="M${cx-r*.2} ${my+r*.01} Q${cx-r*.12} ${my-r*.1} ${cx} ${my-r*.07} Q${cx+r*.12} ${my-r*.1} ${cx+r*.2} ${my+r*.01} Q${cx} ${my-r*.04} ${cx-r*.2} ${my+r*.01}Z" fill="${hr}"/>`;
+ if(o.beard==='goat')g+=`<path d="M${cx-r*.1} ${my+r*.1} Q${cx} ${cy+H*r*1.05} ${cx+r*.1} ${my+r*.1} Q${cx} ${my+r*.14} ${cx-r*.1} ${my+r*.1}Z" fill="${hr}"/>`;
+ if(o.beard==='stub'){for(let i=0;i<90;i++){const a=Math.PI*(.12+.76*((i*37)%90)/90),rr=.75+((i*53)%10)/40;const x=cx-Math.cos(a)*W*r*rr*1.05,y=cy+r*.15+Math.sin(a)*H*r*rr*.92;if(Math.abs(x-cx)<r*.2&&y<my+r*.08&&y>my-r*.14)continue;g+=`<circle cx="${x}" cy="${y}" r="${r*.012}" fill="${hr}" opacity=".45"/>`}}
+ // 귀걸이
+ for(const sg of[-1,1]){const ex=cx+sg*W*r*1.0,ly=cy+r*.29;
+  if(o.ear==='stud')g+=`<circle cx="${ex}" cy="${ly}" r="${r*.035}" fill="#f4e6a0" stroke="#b08a30" stroke-width="${r*.01}"/>`;
+  if(o.ear==='hoop')g+=`<circle cx="${ex+sg*r*.02}" cy="${ly+r*.1}" r="${r*.1}" fill="none" stroke="#d8b04a" stroke-width="${r*.025}"/>`;
+  if(o.ear==='drop')g+=`<path d="M${ex} ${ly} L${ex} ${ly+r*.12}" stroke="#ccc" stroke-width="${r*.012}"/><circle cx="${ex}" cy="${ly+r*.15}" r="${r*.04}" fill="#f8f4ee" stroke="#bbb" stroke-width="${r*.008}"/>`}
+ // 안경
+ if(o.gl==='round'){for(const sg of[-1,1])g+=`<circle cx="${cx+sg*e}" cy="${ey}" r="${r*.15}" fill="#fff" fill-opacity=".08" stroke="#3a3430" stroke-width="${r*.016}"/>`;g+=`<path d="M${cx-e+r*.15} ${ey-r*.02} Q${cx} ${ey-r*.07} ${cx+e-r*.15} ${ey-r*.02}" stroke="#3a3430" stroke-width="${r*.016}" fill="none"/><path d="M${cx-e-r*.15} ${ey} L${cx-W*r*.98} ${ey-r*.02} M${cx+e+r*.15} ${ey} L${cx+W*r*.98} ${ey-r*.02}" stroke="#3a3430" stroke-width="${r*.016}"/>`}
+ if(o.gl==='square'){for(const sg of[-1,1])g+=`<rect x="${cx+sg*e-r*.18}" y="${ey-r*.12}" width="${r*.36}" height="${r*.22}" rx="${r*.035}" fill="#0c0c0e" stroke="#000" stroke-width="${r*.035}"/><path d="M${cx+sg*e-r*.13} ${ey-r*.08} l${r*.1} ${r*.0}" stroke="#fff" stroke-opacity=".35" stroke-width="${r*.02}"/>`;g+=`<path d="M${cx-e+r*.18} ${ey-r*.06} L${cx+e-r*.18} ${ey-r*.06} M${cx-e-r*.18} ${ey-r*.08} L${cx-W*r*.98} ${ey-r*.06} M${cx+e+r*.18} ${ey-r*.08} L${cx+W*r*.98} ${ey-r*.06}" stroke="#000" stroke-width="${r*.04}"/>`}
+ if(o.gl==='avi'){g+=`<defs><linearGradient id="av${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3428" stop-opacity=".92"/><stop offset="1" stop-color="#8a6a3a" stop-opacity=".7"/></linearGradient></defs>`;for(const sg of[-1,1]){const x=cx+sg*e;g+=`<path d="M${x-sg*r*.15} ${ey-r*.1} L${x+sg*r*.16} ${ey-r*.11} Q${x+sg*r*.2} ${ey+r*.08} ${x+sg*r*.02} ${ey+r*.16} Q${x-sg*r*.16} ${ey+r*.12} ${x-sg*r*.15} ${ey-r*.1}Z" fill="url(#av${uid})" stroke="#d4af5a" stroke-width="${r*.018}"/>`}g+=`<path d="M${cx-e+r*.15} ${ey-r*.1} L${cx+e-r*.15} ${ey-r*.1} M${cx-e+r*.15} ${ey-r*.05} Q${cx} ${ey-r*.09} ${cx+e-r*.15} ${ey-r*.05} M${cx-e-r*.16} ${ey-r*.1} L${cx-W*r*.98} ${ey-r*.08} M${cx+e+r*.16} ${ey-r*.1} L${cx+W*r*.98} ${ey-r*.08}" stroke="#d4af5a" stroke-width="${r*.016}" fill="none"/>`;uid++}
+ // 헤드폰
+ if(o.hp){g+=`<path d="M${cx-W*r*1.05} ${cy+r*.02} Q${cx-W*r*1.25} ${cy-H*r*1.25} ${cx} ${cy-H*r*1.22} Q${cx+W*r*1.25} ${cy-H*r*1.25} ${cx+W*r*1.05} ${cy+r*.02}" stroke="${o.hp}" stroke-width="${r*.07}" fill="none"/>`;for(const sg of[-1,1])g+=`<rect x="${cx+sg*W*r*1.03-r*.11}" y="${cy-r*.12}" width="${r*.22}" height="${r*.38}" rx="${r*.09}" fill="${o.hp}"/><rect x="${cx+sg*W*r*1.03-(sg>0?-r*.04:r*.1)}" y="${cy-r*.06}" width="${r*.06}" height="${r*.26}" rx="${r*.03}" fill="#fff" opacity=".18"/>`}
+ // 모자
+ if(o.hat==='cap'){g+=`<path d="M${cx-W*r*1.06} ${cy-H*r*.42} Q${cx-W*r*1.05} ${cy-H*r*1.22} ${cx} ${cy-H*r*1.2} Q${cx+W*r*1.05} ${cy-H*r*1.22} ${cx+W*r*1.06} ${cy-H*r*.42}Z" fill="${o.hc}"/><path d="M${cx-W*r*1.0} ${cy-H*r*.44} Q${cx} ${cy-H*r*.2} ${cx+W*r*1.0} ${cy-H*r*.44} Q${cx} ${cy-H*r*.58} ${cx-W*r*1.0} ${cy-H*r*.44}Z" fill="${o.hc}" stroke="#000" stroke-opacity=".3" stroke-width="${r*.02}"/><path d="M${cx} ${cy-H*r*1.2} L${cx} ${cy-H*r*.55}" stroke="#000" stroke-opacity=".2" stroke-width="${r*.02}"/><circle cx="${cx}" cy="${cy-H*r*1.19}" r="${r*.05}" fill="${o.hc}" stroke="#000" stroke-opacity=".3" stroke-width="${r*.01}"/>`}
+ if(o.hat==='beanie'){g+=`<path d="M${cx-W*r*1.08} ${cy-H*r*.4} Q${cx-W*r*1.1} ${cy-H*r*1.35} ${cx} ${cy-H*r*1.32} Q${cx+W*r*1.1} ${cy-H*r*1.35} ${cx+W*r*1.08} ${cy-H*r*.4}Z" fill="${o.hc}"/><rect x="${cx-W*r*1.1}" y="${cy-H*r*.62}" width="${W*r*2.2}" height="${H*r*.24}" rx="${r*.06}" fill="${o.hc}" stroke="#000" stroke-opacity=".25" stroke-width="${r*.015}"/>`+[...Array(13)].map((_,k)=>`<path d="M${cx-W*r*1.0+k*W*r*2/12} ${cy-H*r*.6} l0 ${H*r*.2}" stroke="#000" stroke-opacity=".18" stroke-width="${r*.015}"/>`).join('')}
+ if(o.hat==='fedora'){g+=`<ellipse cx="${cx}" cy="${cy-H*r*.55}" rx="${W*r*1.55}" ry="${r*.13}" fill="${o.hc}" stroke="#000" stroke-opacity=".3" stroke-width="${r*.015}"/><path d="M${cx-W*r*.95} ${cy-H*r*.55} Q${cx-W*r*1.0} ${cy-H*r*1.3} ${cx-r*.15} ${cy-H*r*1.22} Q${cx} ${cy-H*r*1.1} ${cx+r*.15} ${cy-H*r*1.22} Q${cx+W*r*1.0} ${cy-H*r*1.3} ${cx+W*r*.95} ${cy-H*r*.55}Z" fill="${o.hc}"/><rect x="${cx-W*r*.96}" y="${cy-H*r*.72}" width="${W*r*1.92}" height="${r*.12}" fill="#1a1414"/>`}
+ return g}
+// 12명 예시
+const PPL=[
+ {sk:1,hr:'금',st:'long',eye:'파',lip:'빨강',gl:'avi',ear:'hoop',n:'금발 긴머리·파란 눈·금테 보잉·빨간 립'},
+ {sk:4,hr:'흑',st:'afro',eye:'갈',lip:'베리',ear:'hoop',hp:'#e8e4dc',n:'아프로·흰 헤드폰·베리 립·후프'},
+ {sk:2,hr:'진갈',st:'short',eye:'헤이즐',beard:'full',gl:'round',n:'짧은 머리·턱수염·얇은 둥근 안경'},
+ {sk:0,hr:'빨',st:'bob',eye:'초',lip:'코랄',ear:'stud',n:'빨강 단발·초록 눈·코랄 립·작은 귀걸이'},
+ {sk:5,hr:'흑',st:'buzz',eye:'검',beard:'stub',gl:'square',n:'짧게 민 머리·수염 자국·검정 사각 선글라스'},
+ {sk:3,hr:'흑',st:'bun',eye:'갈',lip:'누드',ear:'drop',n:'올림머리·진주 귀걸이·누드 립'},
+ {sk:1,hr:'회',st:'short',eye:'회',beard:'must',hat:'fedora',hc:'#4a4038',n:'흰머리·콧수염·중절모'},
+ {sk:2,hr:'갈',st:'long',eye:'갈',hat:'beanie',hc:'#c0443a',lip:'자연',n:'갈색 긴머리·빨간 비니'},
+ {sk:3,hr:'진갈',st:'short',eye:'검',hat:'cap',hc:'#24418f',beard:'goat',n:'야구모자·염소수염'},
+ {sk:0,hr:'분홍',st:'long',eye:'파',lip:'베리',hp:'#222',gl:'round',n:'분홍 염색·검정 헤드폰·둥근 안경'},
+ {sk:4,hr:'흑',st:'bald',eye:'갈',beard:'full',gl:'avi',ear:'stud',n:'민머리·턱수염·보잉 선글라스'},
+ {sk:5,hr:'흑',st:'long',eye:'갈',lip:'빨강',gl:'square',ear:'hoop',n:'긴 머리·사각 선글라스·빨간 립'}];
+function person(cx,cy,r,o){const lip=lipOf(o.sk,o.lip);const p={sk:SK[o.sk],hr:HR[o.hr][0],hr2:HR[o.hr][1],brow:o.hr==='회'?'#6a6a68':o.hr==='금'?'#8a6a40':o.hr==='분홍'?'#4a3020':HR[o.hr][0],iris:EY[o.eye],lip,long:o.st==='long',st:o.st};
+ return head(cx,cy,r,S,p,2)+deco(cx,cy,r,{...o,lip,hr:HR[o.hr]})}
+let html='';for(let i=0;i<12;i+=3){let g=`<svg viewBox="0 0 370 150"><rect width="370" height="150" fill="#8fb4dc"/>`;for(let j=0;j<3;j++)g+=person(62+j*123,66,40,PPL[i+j]);g+='</svg>';
+ html+=`<div class="c">${g}<div class="t">${[0,1,2].map(j=>`<b style="font-size:11px">${i+j+1}</b>${PPL[i+j].n}`).join('<br>')}</div></div>`}
+// 작은 크기
+let t=`<svg viewBox="0 0 370 80"><rect width="370" height="80" fill="#7d96b8"/><rect y="62" width="370" height="18" fill="#8a84a0"/>`;const CL=['#b02a3a','#24418f','#1f6b4a','#c08a2a','#5a3a7a','#2a2a30'];
+PPL.forEach((o,k)=>{const x=18+k*30,y=30;t+=`<rect x="${x-4.5}" y="${y+18}" width="4" height="20" fill="#23283a"/><rect x="${x+.5}" y="${y+18}" width="4" height="20" fill="#23283a"/><rect x="${x-8}" y="${y-4}" width="16" height="23" rx="2.5" fill="${CL[k%6]}"/>`+person(x,y-11,5.2,o)});
+t+=`<text x="6" y="76" font-size="8" fill="#fff">게임 거리(8m)에서 본 12명</text></svg>`;
+html+=`<div class="c">${t}</div>`;
+// 종류 목록
+const sw=(c)=>`<span style="display:inline-block;width:13px;height:13px;border-radius:7px;background:${c};vertical-align:-2px;margin-right:3px;border:1px solid #0004"></span>`;
+html+=`<div class="c"><div class="t" style="font-size:11.5px;line-height:1.9">
+<b>피부 6</b>${SK.map(c=>sw(c[0])).join('')}<br>
+<b>머리색 7</b>${Object.entries(HR).map(([k,c])=>sw(c[0])+k).join(' ')}<br>
+<b>머리 모양 7</b>짧은·긴·단발·올림·아프로·짧게 민·민머리<br>
+<b>눈색 6</b>${Object.entries(EY).map(([k,c])=>sw(c)+k).join(' ')}<br>
+<b>립스틱 5</b>${Object.entries(LIP).map(([k,c])=>sw(c||'#b5605a')+k).join(' ')}<br>
+<b>수염 4</b>턱수염·콧수염·염소수염·수염 자국<br>
+<b>안경 3</b>얇은 둥근 안경·검정 사각 선글라스·금테 보잉 선글라스<br>
+<b>모자 3</b>야구모자·비니·중절모 / <b>귀걸이 3</b>작은 알·후프·진주 / <b>헤드폰</b> 흰·검정</div></div>`;
+f.innerHTML=html;
+</script></body></html>
