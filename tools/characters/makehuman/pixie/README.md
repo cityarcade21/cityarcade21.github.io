@@ -29,6 +29,24 @@
 - 후보 (섞기, 빛): 1 (0.25,0.05) 2 (0.4,0.1) 3 (0.55,0.16) 4 (0.7,0.22)
 - 뒷머리 점 원인: 머리카락 빈틈으로 비치는 두피 → scalp.py로 머리색 칠함
 
+## 지금 확정된 모습 (2026-12-10 기준, 다시 만드는 전체 순서)
+`<R>`=재료 폴더, `<O>`=출력 폴더, `<D>`=`<R>/mpfb/mpfb/data`, makehuman 폴더에서 실행
+1. 재료 받기(위 1번), `python3 ../tex.py <R>/sys <O>` (pixie 폴더에서)
+2. 머리 텍스처: `python3 pixie/hairtint.py <R>/sys/hair/short02/short02_diffuse.png <O>/hair.png 190,245,215 1.4` (파스텔 민트)
+3. 원피스 텍스처: `python3 -I pixie/dresstex.py <O>/dress.jpg 246,244,240` (지금 흰색)
+4. cfg: `pixie/cfg_pix2.json`에서 hair `dir`을 `hair/short02`로 바꾼 것 → `python3 -I build.py <D> <R>/sys <O> <cfg>`
+5. `python3 -I pixie/hairlen.py <O>/model.json <O>/model.json 2.4` (턱 아래 길이)
+6. `python3 -I pixie/dress.py <D> <O> <O>/model.json <O>/model2.json`, 그 뒤 rig.py·expr.py에 model2.json
+7. 피부: tex.py가 만든 skin.jpg를 원본으로 보관 → `skinwhite.py` → `scalp.py` 순서 (v6 참고)
+8. 찍기: s_pix.json의 post를 `addPixie({glow:값})`로 (맨발, 꽃잎 신은 `shoes:1`)
+
+## 다음 할 일 (2026-12-10 사용자 요청, "팅커벨3" 세션으로 넘김)
+- 얼굴이 남자 같음 → 귀여운 여자 얼굴로 (cfg targets 조정: 큰 눈, 작은 코·턱, 둥근 볼, 어린 얼굴 등)
+- 원피스를 연한 블루로 (dresstex.py 색, 치마 꽃잎 pixie.js pm·pm2 색도 맞추기)
+- 눈썹 아주 얇게 (brow 텍스처 가늘게, 또는 eyebrow 재료 바꾸기)
+- 피부 밝기 후보(v6) 중 사용자가 아직 고르지 않음 → 위 작업 뒤 다시 번호로 묻기
+- 늘린 머리 끝이 가늘게 갈라짐(남은 흠)
+
 ## 남은 일 (사용자에게 번호로 물을 것)
 - 늘린 머리 끝이 가늘게 갈라짐
 - 요정답게 작게 줄인 모습
