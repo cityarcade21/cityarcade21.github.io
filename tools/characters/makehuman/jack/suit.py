@@ -112,7 +112,9 @@ def legs(YT, YB, POFF, LOOSE, TUCK, RL, FLARE=0.0):
       for i, y in enumerate(ys):
           r = rr[i] + POFF + LOOSE * np.clip((0.6 - y) / 2.0, 0, 1) + TUCK * np.clip((y - HEM + 0.3) / 0.3, 0, 1) + FLARE * np.clip((YT - y) / (YT - YB + 1e-9), 0, 1) ** 2   # 셔츠 끝을 덮게
           Xl[i, :, 0] = cen[i, 0] + np.sin(ang) * r; Xl[i, :, 1] = y; Xl[i, :, 2] = cen[i, 1] + np.cos(ang) * r
-      lparts.append(grid_mesh(Xl, np.tile(np.arange(CL) / CL, (RL, 1)), np.tile(np.linspace(0.02, 0.98, RL)[:, None], (1, CL))) + (np.ones(RL * (CL + 1)),))
+      gm = list(grid_mesh(np.roll(Xl[:, ::-1], 1, 1) if (side < 0 and os.environ.get('PMIR') == '1') else Xl, np.tile(np.arange(CL) / CL, (RL, 1)), np.tile(np.linspace(0.02, 0.98, RL)[:, None], (1, CL))))
+      if side < 0 and os.environ.get('PMIR') == '1': gm[2] = gm[2][:, [0, 2, 1]]   # PMIR=1: 오른다리 그림을 거울로(u .25가 두 다리 모두 바깥 옆선, 2026-12-10 해병대 바지 줄)
+      lparts.append(tuple(gm) + (np.ones(RL * (CL + 1)),))
       sel = (B.P[:, 0] * side > -0.05) & (B.P[:, 1] < min(YT, WAIST) - 0.1) & (B.P[:, 1] > YB + 0.15) & ~B.isarm
       yi = np.clip(np.interp(-B.P[:, 1], -ys, np.arange(RL)), 0, RL - 1).astype(int)
       d = B.P[:, [0, 2]] - cen[yi]; a = np.arctan2(d[:, 0], d[:, 1]) % (2 * np.pi); ai = np.round(a / (2 * np.pi) * CL).astype(int) % CL
@@ -176,7 +178,7 @@ if CAPE:
     CW = np.zeros((len(cp), B.NB)); hy = np.clip((cp[:, 1] - 4.0) / 2.0, 0, 1)
     for nm, w in (('spine_03', hy), ('spine_02', (1 - hy) * 0.6), ('pelvis', (1 - hy) * 0.4)): CW[:, B.bn.index(nm)] = w
     meshes.append(mesh_json('cape', bw(cp), cu, cf, CW, B.NB, 'cape_' + TV + '.jpg', {'double': True, 'rough': 0.85}, nsmooth=2))
-HAT = os.environ.get('HAT', '')   # gat(갓) · galea(로마 투구+붉은 깃) · helm(기사 투구, 얼굴은 보이게)
+HAT = os.environ.get('HAT', '')   # gat(갓) · galea(로마 투구+붉은 깃) · helm(기사 투구, 얼굴은 보이게) · peak(정모) · cover(팔각 전투모)
 if HAT:
     HP = np.vstack([B.P[B.ishead & (B.P[:, 1] > 7.2)], HAIRP[HAIRP[:, 1] > 7.2]]); C0 = np.array([0, 7.75, np.median(HP[:, 2])])
     NT = 40; tq = 2 * np.pi * np.arange(NT) / NT
@@ -191,6 +193,16 @@ if HAT:
         yb_ = E('GATY', 7.9); rb_ = rim(yb_, 0.05).mean(); R2 = E('GATR', 1.45)
         ring(yb_, rb_ * 0.98, 0.0); ring(yb_ + 0.02, R2, 0.25); ring(yb_ - 0.04, R2 + 0.02, 0.3); ring(yb_ - 0.02, rb_ * 0.98, 0.35)   # 넓은 챙(위·아래 면)
         GH = E('GATH', 0.75); ring(yb_, rb_ * 0.62, 0.5); ring(top + GH, rb_ * E('GATT', 0.58), 0.8); ring(top + GH + 0.03, rb_ * 0.3, 0.9); ring(top + GH + 0.04, 0.01, 1.0)       # 원통 대우
+    elif HAT in ('peak', 'cover'):   # 2026-12-10 해병대: peak 정모(흰 윗판이 넓게 퍼짐) · cover 팔각 전투모. 앞 챙은 따로
+        yb_ = E('CAPY', 7.78); r0 = rim(yb_, 0.05); r1 = rim(yb_ + 0.3, 0.06)
+        oc = (1 + 0.05 * np.cos(8 * tq)) if HAT == 'cover' else 1.0
+        if HAT == 'peak':
+            ring(yb_, r0 * 0.99, 0.0); ring(yb_ + 0.32, r1 * 1.01, 0.3)                               # 검은 띠
+            ring(top + 0.12, r1 * 1.22, 0.45); ring(top + 0.2, r1 * 1.32, 0.6); ring(top + 0.24, r1 * 1.25, 0.7)   # 위로 퍼짐
+            ring(top + 0.27, r1 * 0.8, 0.85); ring(top + 0.28, 0.01 + 0 * r1, 1.0); top = top + 0.28
+        else:
+            ring(yb_, r0 * 0.99, 0.0); ring(yb_ + 0.3, r1 * 1.01, 0.3); ring(top + 0.05, r1 * 1.08 * oc, 0.6)
+            ring(top + 0.1, r1 * 1.08 * oc, 0.75); ring(top + 0.11, r1 * 0.6 * oc, 0.9); ring(top + 0.12, 0.01 + 0 * r1, 1.0); top = top + 0.12
     else:   # 투구(bb_cap.py 방식): 머리 가운데에서 방향마다 머리·머리카락 가장 먼 거리 + HGAP, 아랫단은 앞(이마)이 높고 옆·뒤로 내려옴
         Cc = np.array([0, 7.75, C0[2]]); Dd = HP - Cc; rd = np.linalg.norm(Dd, axis=1); dn_ = Dd / rd[:, None]
         yf = E('HELMY', 7.75 if HAT == 'helm' else 7.85); drop = E('HDROP', 0.6 if HAT == 'helm' else 0.45); G = E('HGAP', 0.14)
@@ -219,6 +231,12 @@ if HAT:
         Xc = np.stack([np.stack([np.full(16, x), np.full(16, top - 0.15), zz], 1) for x in (-0.06, 0.06)] + [np.stack([np.full(16, x), hh, zz], 1) for x in (0.06, -0.06)])
         Xc = Xc[[0, 2, 3, 1]]
         parts_h.append(grid_mesh(Xc, np.tile(np.linspace(0.0, 0.3, 16), (4, 1)) + 0.7, np.tile(np.array([0.02, 0.3, 0.6, 0.9])[:, None], (1, 16)), closed_u=False))
+    if HAT in ('peak', 'cover'):   # 앞 챙: 앞쪽 반원 띠, 밖으로 나가며 조금 내려감. 그림 u .7~1
+        K = 17; tv = np.linspace(-1.15, 1.15, K); rr0 = np.interp(tv % (2 * np.pi), np.append(tq, 2 * np.pi), np.append(rim(yb_, 0.06), rim(yb_, 0.06)[0]))
+        L_ = E('VISL', 0.55 if HAT == 'peak' else 0.5) * np.cos(tv * 0.85) ** 0.6; dy = E('VISD', 0.18)
+        Xv = np.stack([np.stack([np.sin(tv) * rr0 + C0[0], np.full(K, yb_ + 0.02), np.cos(tv) * rr0 + C0[2]], 1),
+                       np.stack([np.sin(tv) * (rr0 + L_) + C0[0], yb_ - dy + 0 * tv, np.cos(tv) * (rr0 + L_) + C0[2]], 1)])
+        parts_h.append(grid_mesh(Xv, np.tile(np.linspace(0.72, 0.98, K), (2, 1)), np.array([[0.1] * K, [0.9] * K]), closed_u=False))
     if HAT == 'helm':    # 코 가리개
         zf = rim(7.6, E('HGAP', 0.2))[0] + C0[2]
         Xn = np.array([[[-0.07, 7.62, zf + 0.02], [0.07, 7.62, zf + 0.02]], [[-0.06, 7.05, zf + 0.12], [0.06, 7.05, zf + 0.12]]])

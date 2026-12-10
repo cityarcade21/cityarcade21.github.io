@@ -25,7 +25,7 @@ window.CITY={
     to:()=>window.__castleJob&&window.__castleJob()}}},
   places:['Jamsil Station','Seokchon Station','Songpa Station','Seokchon Lake','Songpa Naru Park','Seokchon-dong Tombs','Samjeondo Monument','Olympic Park'],   // 2026-12-05 잠실 이름으로(시안 ③-3)
   // 거리 모양(엔진 STY). 상점 이름은 32개, 게임 글자는 영어
-  style:{pedPal:[1.6,1,1.2,.7],
+  style:{pedHero:2,pedPal:[1.6,1,1.2,.7],
     peds:150,   // 길 행인 수(기본 90, 2026-12-07 사용자 요청 "위쪽 길에도 사람 많게")
     lakeDrop:3,   // 석촌호수 호숫가 산책로를 위쪽 길보다 낮추는 깊이(m, 2026-12-05 사용자 선택 3m. 4~5로 바꾸면 계단 단 수·옹벽·물 높이가 따라 바뀐다. 0이면 평평)
     street:'blue',lights:'bar',streetSigns:false,subway:false,crowd:{lon:127.1000,lat:37.5133,r:220},shopReach:14,
@@ -78,6 +78,8 @@ window.CITY={
     {n:'BURGER KING',x:136,z:147,free:1,mm:'버거킹'},
     {n:'LG BEST SHOP',x:90,z:79,free:1,mm:'LG베스트샵'},
     // 2026-12-10 BBQ치킨 석촌점(석촌호수로18길 11 1층, 시안 jamsil_bbq.html 2번, 실명 사용자 요청, extras.js lm10)
-    {n:'BBQ CHICKEN',x:-195,z:389,free:1,mm:'BBQ치킨 석촌점'}
+    {n:'BBQ CHICKEN',x:-195,z:389,free:1,mm:'BBQ치킨 석촌점'},
+    // 2026-12-10 잠실11 가게 3곳(extras.js lm11)
+    {n:'GS25',x:-200,z:437,free:1,mm:'GS25 석촌호수점'},{n:'팔팔감자탕',x:-174,z:424,free:1,mm:'팔팔감자탕'},{n:'7-ELEVEN',x:-253,z:302,free:1,mm:'세븐일레븐'}
   ]
 };

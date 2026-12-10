@@ -1,0 +1,50 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=390">
+<title>팔팔감자탕·세븐일레븐 시안</title>
+<style>
+body{margin:0;width:390px;background:#1d2230;font-family:sans-serif;color:#fff;padding-bottom:10px}
+h1{font-size:15px;margin:12px 14px 2px}p.s{font-size:10.5px;color:#aab;margin:0 14px 8px;line-height:1.4}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 10px 10px}
+.c{border-radius:8px;overflow:hidden;position:relative;height:250px;background:linear-gradient(#8fb4d8,#c9dbe9)}
+.c.nt{background:linear-gradient(#0d1430,#27304f)}
+.n{position:absolute;top:6px;left:6px;background:#000a;border-radius:10px;padding:2px 8px;font-size:13px;font-weight:bold;z-index:9}
+.d{position:absolute;bottom:0;left:0;right:0;background:#000c;font-size:10px;padding:4px 6px;line-height:1.35;z-index:9;min-height:28px}
+.road{position:absolute;left:0;right:0;bottom:36px;height:16px;background:#55595f}
+.walk{position:absolute;left:0;right:0;bottom:52px;height:8px;background:#b9b3a6}
+.b{position:absolute;bottom:60px;left:10px;right:10px;height:150px}
+.tile{background:repeating-linear-gradient(0deg,#8a6e57 0 4px,#6f5644 4px 5px)}
+.brick{background:repeating-linear-gradient(0deg,#6e3426 0 3px,#5c2a1e 3px 4px)}
+.w{position:absolute;width:20px;height:12px;background:#46606f;border:2px solid #cfcac0}
+.abs{position:absolute}
+</style></head><body>
+<h1>팔팔감자탕 (석촌호수로18길 15 1층)</h1>
+<p class="s">참조: 네이버 가게 대표 사진. 갈색 타일 벽, 흰 간판판에 빨간 글씨+감자탕 사진, 빨강·흰 줄무늬 차양, 나무판 앞면, 노란 아래판 "감자탕·뼈해장국", 나무 데크+검은 말뚝. 자리: GS25 맞은편(18길 동쪽)</p>
+<div class="g" id="pal"></div>
+<h1>세븐일레븐 (석촌호수로 210 1층)</h1>
+<p class="s">실제 매장 사진은 못 찾음(네이버엔 로고만). 국내 세븐일레븐 일반 매장 모습(흰 간판에 초록·주황·빨강 줄, 7 로고, 통유리)을 따름. 자리: 석촌호수로 큰길가, BBQ 북서쪽 약 100m</p>
+<div class="g" id="s7"></div>
+<script>
+const W=`<div class="w" style="left:12px;top:12px"></div><div class="w" style="left:56px;top:12px"></div><div class="w" style="left:100px;top:12px"></div><div class="w" style="left:12px;top:50px"></div><div class="w" style="left:56px;top:50px"></div><div class="w" style="left:100px;top:50px"></div>`;
+function pal(o){return `<div class="b tile">${W}
+ <div class="abs" style="left:6px;right:6px;top:82px;height:18px;background:#f3f1ec;border-radius:2px;display:flex;align-items:center;justify-content:center;gap:4px;${o.night?'box-shadow:0 0 10px #fff8':''}">
+  <span style="width:16px;height:10px;border-radius:50%;background:radial-gradient(#b34a2a,#5a2a1a)"></span><b style="color:#d6201f;font-size:11px;letter-spacing:1px">팔팔 감자탕</b></div>
+ ${o.awn?`<div class="abs" style="left:0;right:0;top:101px;height:7px;background:repeating-linear-gradient(90deg,#b8262c 0 5px,#f1e6e0 5px 8px)"></div>`:''}
+ <div class="abs" style="left:4px;right:4px;top:108px;bottom:0;background:repeating-linear-gradient(90deg,#c99a63 0 6px,#b98a55 6px 7px)"></div>
+ <div class="abs" style="left:10px;width:24px;top:116px;bottom:0;background:#f0c63a"></div>
+ <div class="abs" style="left:52px;width:62px;top:116px;height:12px;background:#2a2a2a"></div>
+ <div class="abs" style="left:52px;width:62px;top:128px;height:10px;background:#f0c63a;font:bold 6.5px sans-serif;color:#b31d1d;text-align:center;line-height:10px">감자탕·뼈해장국</div>
+</div>
+${o.deck?`<div class="abs" style="left:10px;right:10px;bottom:52px;height:5px;background:#8a5a33"></div>`+[16,46,76,106,136].map(x=>`<div class="abs" style="left:${x}px;bottom:56px;width:2px;height:12px;background:#222"></div>`).join(''):''}
+${o.night?`<div class="abs" style="left:10px;right:10px;bottom:60px;height:40px;background:radial-gradient(ellipse at 50% 100%,#ffd9802a,transparent 70%)"></div>`:''}`}
+function s7(o){return `<div class="b brick">${W}
+ <div class="abs" style="left:0;right:0;top:92px;height:16px;background:#fff;${o.night?'box-shadow:0 0 10px #fff9':''}"><div class="abs" style="left:0;right:0;bottom:0;height:2px;background:#e4202b"></div><div class="abs" style="left:0;right:0;bottom:2px;height:2px;background:#f47b20"></div><div class="abs" style="left:0;right:0;bottom:4px;height:2px;background:#00804a"></div>
+  <span class="abs" style="left:6px;top:1px;font:900 9px sans-serif;color:#e4202b">7</span><span class="abs" style="left:14px;top:2px;font:900 7.5px sans-serif;color:#00804a">ELEVEn</span></div>
+ <div class="abs" style="left:3px;right:3px;top:110px;bottom:0;background:linear-gradient(${o.night?'#fff6d0,#e8d9a0':'#cfe9f5,#9cc7dc'});display:flex;gap:2px;padding:2px">${'<span style="flex:1;background:repeating-linear-gradient(0deg,#e9e3c8 0 4px,#c96a3a 4px 5px,#e9e3c8 5px 9px);opacity:.7"></span>'.repeat(4)}</div>
+ <div class="abs" style="left:62px;bottom:0;width:16px;height:22px;background:#bfe0ee;border:1.5px solid #8a9aa4"></div>
+ ${o.vs?`<div class="abs" style="right:-6px;top:56px;width:14px;height:36px;background:#fff;border:2px solid #00804a;font:900 9px sans-serif;color:#e4202b;text-align:center;line-height:34px">7</div>`:''}
+</div>
+${o.tbl?[24,112].map(x=>`<div class="abs" style="left:${x}px;bottom:68px;width:28px;height:8px;background:#00804a;border-radius:14px 14px 2px 2px"></div><div class="abs" style="left:${x+13}px;bottom:52px;width:1.5px;height:16px;background:#333"></div><div class="abs" style="left:${x+6}px;bottom:52px;width:16px;height:5px;background:#555"></div>`).join(''):''}`}
+const P=[[{awn:1,deck:1},'사진 그대로<br>간판판·줄무늬 차양·나무 앞면·데크'],[{awn:1,deck:1,night:1},'1 + 밤에 간판 불빛<br>(밤 화면)'],[{awn:1},'1에서 데크·말뚝 뺌<br>건물 앞면만'],[{},'간판판과 앞면만<br>가장 단순']];
+const S=[[{},'일반 매장<br>흰 간판·3색 줄·통유리'],[{tbl:1},'1 + 가게 앞 초록 파라솔 2개'],[{vs:1},'1 + 세로 돌출 간판(7)'],[{tbl:1,vs:1,night:1},'2 + 3 (밤 화면)']];
+const mk=(id,L,f)=>document.getElementById(id).innerHTML=L.map(([o,t],i)=>`<div class="c${o.night?' nt':''}"><span class="n">${i+1}</span><div class="road"></div><div class="walk"></div>${f(o)}<div class="d">${t}</div></div>`).join('');
+mk('pal',P,pal);mk('s7',S,s7);
+</script></body></html>
