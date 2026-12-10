@@ -87,3 +87,9 @@
 - 자세: `pose.js`의 `pxLeg()`가 까치발·한 발 들기를 만들고 딛는 발에 맞춰 몸을 올린다. 후보 4개는 `s_pose.json`(A 까치발 짜잔, B 한 발 들기, C 발끝 콕 인사, D 날아오를 듯)
 - 찍기: `MHDIR=<O> MODEL=m.json EXTRA=$PWD/../pixie/pixie.js,$PWD/../pixie/pose.js python3 run.py ../pixie/s_pose.json <접두어>`
 - 안 된 것: 뒷짐(팔 twist·fwd로는 팔꿈치가 바깥으로 꺾임), 볼에 손 대기(가는 몸에서는 팔이 머리 뒤로 감)
+
+## v11 자세 확정·눈 후보 20개 (docs/mockups/pixie3d_v11_eyes.png, 2026-12-10 눈은 사용자 선택 대기)
+- 자세 확정: A 까치발 짜잔(`s_pose.json`의 첫 장)
+- 눈 후보: 모양 5가지(`cfg_eye_e1~e5.json`, 날씬 체형 cfg에 눈 조절값만 더함: e1 지금 큰 눈, e2 올라간 눈꼬리, e3 처진 눈꼬리, e4 가늘고 긴 눈, e5 동그란 왕눈) × 색 4가지(파랑 원본, `eyecolor.py`로 에메랄드 150·보라 275·호박색 38). 이름표 A~T는 모양 순서대로 4개씩
+- 눈 모양 조절값은 0.9 정도로는 차이가 거의 안 보여 1.5 안팎까지 올림
+- 찍기: `VW=480 VH=400`, `s_eye.json`(얼굴 가까이 d 0.62). 색만 다른 후보는 출력 폴더를 복사해 eye.png만 바꿈
