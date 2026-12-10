@@ -1008,7 +1008,7 @@ const DRIVE_S=segsOf(DEDGES).concat(segsOf(PLAZAS.filter(p=>p.name==='BROADWAY')
 /* 분리 도로 사거리의 가운데 섬 지우기(2026-12-09 사용자 선택): 가운데 섬이 있는 큰길(일방통행 두 줄)이 다른 길과 만나는 사거리 안에, 차도로 사방이 막힌 작은 보도 조각이 남아 길 한가운데를 막았다.
    같은 이름의 마주 보는 일방통행 두 줄을 잇는 짧은 길(32m 이하)들로 사거리 묶음을 만들고, 그 둘레 안에서 차도에 완전히 둘러싸인 250㎡ 이하·길이 24m 이하 조각만 차도로 바꾼다(그림·턱·부딪힘 모두. 사거리 밖으로 이어지는 긴 분리대는 그대로).
    조각은 0.6m 칸 줄마다 캡슐로 DRIVE_Q·ROAD_Q에 넣고(e는 묶음 안의 길), 바닥은 그 길의 e.isl 네모로 칠한다. 묶음 안 길(e.inJ)은 차선·횡단보도를 그리지 않는다. 시험: ?noisl=1로 끔, window.__jisl */
-const ISL_S=(()=>{const out=[];if(new URLSearchParams(location.search).get('noisl'))return out;const CS=.6,HW=RAD_ISL,q={d:0,nx:0,nz:0,e:null},par=new Map();let cnt=0,area=0;
+const ISL_S=(()=>{const out=[],deep=[];out.deep=deep;if(new URLSearchParams(location.search).get('noisl'))return out;const CS=.6,HW=RAD_ISL,q={d:0,nx:0,nz:0,e:null},par=new Map();let cnt=0,area=0;
   const find=n=>{while(par.get(n)!==n){par.set(n,par.get(par.get(n)));n=par.get(n)}return n},uni=(a,b)=>{for(const n of [a,b])if(!par.has(n))par.set(n,n);par.set(find(a),find(b))};
   const away=(e,n)=>{const A=e.a===n.id,p=A?e.pts[1]:e.pts[e.pts.length-2],l=Math.hypot(p[0]-n.x,p[1]-n.z)||1;return [(p[0]-n.x)/l,(p[1]-n.z)/l,A?1:-1]};   // 교차점에서 멀어지는 방향, 흐름이 나가면 +1
   for(const c of DEDGES){if(c.len<3||c.len>32||c.a===c.b)continue;const A=NODES[c.a],B=NODES[c.b],L=Math.hypot(B.x-A.x,B.z-A.z)||1,cx=(B.x-A.x)/L,cz=(B.z-A.z)/L;let ok=false;
@@ -1025,15 +1025,21 @@ const ISL_S=(()=>{const out=[];if(new URLSearchParams(location.search).get('nois
     const fill=(s,v)=>{const cells=[];st.length=0;st.push(s);M[s]=v;while(st.length){const k=st.pop(),i=k%W,j=(k-i)/W;cells.push(k);
       for(const [a,b] of [[i-1,j],[i+1,j],[i,j-1],[i,j+1]]){if(a<0||b<0||a>=W||b>=H)continue;const m=b*W+a;if(!M[m]){M[m]=v;st.push(m)}}}return cells};
     for(let i=0;i<W;i++){if(!M[i])fill(i,2);const k=(H-1)*W+i;if(!M[k])fill(k,2)}for(let j=0;j<H;j++){if(!M[j*W])fill(j*W,2);const k=j*W+W-1;if(!M[k])fill(k,2)}
-    const own=IN.find(e=>find(e.a)===r);let got=false;
+    const own=IN.find(e=>find(e.a)===r);let got=false,gi0=W,gi1=0,gj0=H,gj1=0;
     for(let s=0;s<W*H;s++){if(M[s])continue;const cells=fill(s,3);let ia=W,ib=0,ja=H,jb=0;for(const k of cells){const i=k%W,j=(k-i)/W;if(i<ia)ia=i;if(i>ib)ib=i;if(j<ja)ja=j;if(j>jb)jb=j}
       if(cells.length*CS*CS>250||Math.hypot(ib-ia+1,jb-ja+1)*CS>24)continue;   // 길쭉한 조각(사거리 사이의 짧은 분리대)은 남긴다
       got=true;cnt++;area+=cells.length*CS*CS;cells.sort((a,b)=>a-b);
       for(let k=0;k<cells.length;){let m=k;while(m+1<cells.length&&cells[m+1]===cells[m]+1)m++;const i0=cells[k]%W,i1=cells[m]%W,j=(cells[k]-i0)/W,z=z0+(j+.5)*CS,ax=x0+i0*CS,bx=x0+(i1+1)*CS;
-        out.push({ax,az:z,bx,bz:z,hw:HW,e:own});(own.isl||(own.isl=[])).push([ax-CS,z-CS,bx+CS,z+CS]);k=m+1}}
-    if(got)for(const e of IN)if(find(e.a)===r)e.inJ=true}
-  window.__jisl={n:cnt,area:Math.round(area),segs:out.length};return out})();
-const DRIVE_Q=capHash(DRIVE_S.concat(ISL_S),20,4);   // 차가 달릴 수 있는 곳 (타임스스퀘어 광장, 사거리 안 섬 자리 포함)
+        out.push({ax,az:z,bx,bz:z,hw:HW,e:own});(own.isl||(own.isl=[])).push([ax-CS,z-CS,bx+CS,z+CS]);k=m+1}
+      for(const k of cells){M[k]=4;const i=k%W,j=(k-i)/W;if(i<gi0)gi0=i;if(i>gi1)gi1=i;if(j<gj0)gj0=j;if(j>gj1)gj1=j}}
+    if(got){for(const e of IN)if(find(e.a)===r)e.inJ=true;
+      /* 섬 둘레 고리 메우기(2026-12-10 고장 수정): roadDepth는 띠마다 따로 잰 깊이의 최댓값이라, 지운 섬과 원래 차도가 맞닿는 곳은 양쪽 깊이가 다 차 반지름보다 얕아 약 1m 폭의 못 가는 고리가 남았다.
+         섬에서 3m 안의 칸 가운데 실제 막힌 칸(길 밖·남긴 섬)에서 2.25m 넘게 떨어진 칸을 반폭 1.8 캡슐로 DRIVE_Q에만 더 넣는다(그리기 판단 ROAD_Q는 그대로). */
+      const NB=4,T2=(2.25/CS)**2;for(let j=Math.max(0,gj0-5);j<=Math.min(H-1,gj1+5);j++){let run=-1;for(let i=Math.max(0,gi0-5);i<=Math.min(W-1,gi1+5)+1;i++){let ok=i<=Math.min(W-1,gi1+5)&&(M[j*W+i]===1||M[j*W+i]===4);
+        if(ok)for(let b=-NB;b<=NB&&ok;b++)for(let a=-NB;a<=NB;a++){if(a*a+b*b>T2)continue;const u=i+a,v=j+b;if(u<0||v<0||u>=W||v>=H)continue;const m=M[v*W+u];if(m===2||m===3){ok=false;break}}
+        if(ok){if(run<0)run=i}else if(run>=0){deep.push({ax:x0+(run+.5)*CS,az:z0+(j+.5)*CS,bx:x0+(i-.5)*CS,bz:z0+(j+.5)*CS,hw:1.8,e:own});run=-1}}}}}
+  window.__jisl={n:cnt,area:Math.round(area),segs:out.length,deep:deep.length};return out})();
+const DRIVE_Q=capHash(DRIVE_S.concat(ISL_S,ISL_S.deep),20,4);   // 차가 달릴 수 있는 곳 (타임스스퀘어 광장, 사거리 안 섬 자리 포함)
 const ROAD_Q=capHash(segsOf(EDGES).concat(segsOf(PLAZAS,p=>p.w/2),ISL_S),20,10);   // 길처럼 트인 곳 (그리기 판단용)
 function roadDepth(Q,x,z,out){ // 가장 깊이 들어가 있는 도로 띠 기준: d>0 이면 도로 안, (nx,nz)는 그 도로 가운데 쪽
   let best=-1e9,bx=0,bz=0,be=null;

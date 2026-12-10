@@ -2,7 +2,7 @@
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const p=await b.newPage({viewport:{width:600,height:400}});
-await p.route(/fonts\.|open-meteo|script\.google|googleusercontent/,r=>r.abort());await p.route(/\/(index\.html)?(\?.*)?$/,async r=>{const f=await r.fetch();let t=await f.text();t=t.replace('const DRIVE_Q=capHash(DRIVE_S.concat(ISL_S),20,4);',m=>m+'window.__RD=(x,z,o)=>roadDepth(DRIVE_Q,x,z,o);window.__DE=DEDGES;');r.fulfill({response:f,body:t})});await p.addInitScript(()=>{try{localStorage.setItem('ca-player',JSON.stringify({char:'kay',pid:'qa0',name:'qa',sent:1}))}catch(e){}});
+await p.route(/fonts\.|open-meteo|script\.google|googleusercontent/,r=>r.abort());await p.route(/\/(index\.html)?(\?.*)?$/,async r=>{const f=await r.fetch();let t=await f.text();t=t.replace('const DRIVE_Q=capHash(DRIVE_S.concat(ISL_S,ISL_S.deep),20,4);',m=>m+'window.__RD=(x,z,o)=>roadDepth(DRIVE_Q,x,z,o);window.__DE=DEDGES;');r.fulfill({response:f,body:t})});await p.addInitScript(()=>{try{localStorage.setItem('ca-player',JSON.stringify({char:'kay',pid:'qa0',name:'qa',sent:1}))}catch(e){}});
 await p.goto('http://127.0.0.1:8765/'+(process.argv[3]||'?city=seoul'));await p.waitForTimeout(9000);
 const R=+process.argv[4]||90,CX0=+process.argv[5]||0,CZ0=+process.argv[6]||0,ST=+process.argv[7]||.5;
 const r=await p.evaluate(([R,CX0,CZ0,ST])=>{const q={d:0,nx:0,nz:0,e:null};const N=Math.round(2*R/ST),PX=Math.max(1,Math.round(720/N));
