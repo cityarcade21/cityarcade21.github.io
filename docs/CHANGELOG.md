@@ -781,3 +781,4 @@
 - 2026-12-10 잭의상3: 잠옷(04)·정원사(05) 그림 다듬음(줄무늬 진하게, 체크를 타탄으로, 가슴 주머니 뺌), 시안 docs/mockups/jack_pajama_gardener.jpg. 승인 전이라 list.json에는 안 넣음
 - 2026-12-10 잭의상3: 잠옷·정원사 취소(사용자). suit.py에 반팔(SL1)·반바지(SHORTS, PFLARE)·양말(SOCK)·깃 없음(NOCOL), tex_sport.py 06 축구·07 테니스, 시안 docs/mockups/jack_soccer_tennis.jpg. 승인 전이라 list.json에는 안 넣음
 - 2026-12-10 잭의상3: 축구 취소, 테니스 승인(상의 남색 줄 뺌, 단추 여밈 목 쪽으로 고침) → chars/jack/outfits/tennis.json·*_07.jpg, list.json tennis_01(다섯 벌). 게임 시험 docs/mockups/jack_tennis_game.jpg 오류 없음. 배포 안 함
+- 2026-12-10 잭의상3: 옷마다 신발 그림 바꾸기(list.json "base":{"shoes":…}, index.html kayModel). 테니스는 흰 운동화+흰 양말(shoes_07.jpg, 구두 그림 오른쪽 위 띠가 양말). 모양은 구두 그대로. 시험 docs/mockups/jack_tennis_shoes.jpg
