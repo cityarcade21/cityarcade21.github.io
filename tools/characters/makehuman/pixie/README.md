@@ -1,0 +1,18 @@
+# 작은 장난꾸러기 요정 (2026-12-10 시작, 게임에는 넣지 않음)
+
+**원칙**: 특정 작품 캐릭터(팅커벨 등)를 닮게 만들지 않는다. 금발 올림머리 + 초록 잎 드레스 + 방울 신발 조합은 쓰지 않는다. 분위기(작고 장난스러움, 투명 날개, 반짝이, 뾰족 귀, 꽃잎 옷)만 살린 새 디자인이다.
+
+## 지금 모습 (시안 docs/mockups/pixie3d_v1.png)
+- 산호빛 구릿색 단발(`hair/bob01`, 200,95,60), 산호색 옷(기본 `female_elegantsuit01`에 색만 칠함, 임시), 흰 신발 `shoes05`(임시)
+- `pixie.js`(장면에 덧붙임): 투명 날개 4장, 뾰족 귀, 꽃잎 치마 두 겹, 반짝이 가루
+
+## 다시 만들기
+1. 재료 받기: `../README.md` 1번(MPFB2, 기본 재료 zip)을 `<R>/mpfb`, `<R>/sys`에 풀기
+2. `python3 ../tex.py <R>/sys <O>`(피부·눈 등) 뒤 `python3 hairtint.py <R>/sys/hair/bob01/bob01_diffuse.png <O>/hair.png 200,95,60 1.3`, `python3 flat.py <R>/sys/clothes/female_elegantsuit01/female_elegantsuit01_diffuse.png <O>/outfit.jpg 245,140,125`, `python3 flat.py <R>/sys/clothes/shoes05/shoes05_diffuse.png <O>/shoes.jpg 235,225,215`
+3. `cd ..; python3 -I build.py <R>/mpfb/mpfb/data <R>/sys <O> pixie/cfg_pix.json; python3 -I rig.py <R>/mpfb/mpfb/data <O> <O>/model.json <O>/r.json; python3 -I expr.py <R>/mpfb/mpfb/data <O> <O>/model.json <O>/r.json <O>/m.json`
+4. 찍기: `cd gallery; MHDIR=<O> MODEL=m.json EXTRA=$PWD/../pixie/pixie.js python3 run.py ../pixie/s_pix.json <출력접두어>` (_0001부터 정면·뒤·얼굴)
+
+## 남은 일 (사용자에게 번호로 물을 것)
+- 앞머리가 한쪽 눈을 가림 → 눈 보이는 짧은 머리
+- 윗옷을 꽃잎 원피스로, 신발을 맨발·꽃잎 신으로
+- 요정답게 작게 줄인 모습
