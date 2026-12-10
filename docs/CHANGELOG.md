@@ -827,3 +827,6 @@
 - 2026-12-10 새 캐릭터 블랙레드(가면 용병) 3D 모델 확정: tools/characters/makehuman/blackred, docs/mockups/blackred_final.jpg (게임 미연결, 대사는 데드풀대사1 세션)
 - 2026-12-10 PO8: 새 캐릭터 블랙레드 게임 연결(고르기 카드 3장·폭 같게·긴 이름 15px, idle.js WHO·칼 빼고 틀 높이 v=285, 걷기·달리기·운전석 잭 팔 값, 대체 사진 img/chars/blackred.webp = tools/characters/card_photo.js). 대사는 잭 대사에 이름만 Blackred, 목소리·혼잣말 자막 없음(데드풀대사1 결과 기다림). 확인 tools/tests/blackred_game_shot.js
 - (0.340) 2026-12-10 배포: 새 플레이 캐릭터 블랙레드(고르기 카드 3장, chars/idle.js v=285, 걷기·달리기·운전석 모델 chars/blackred/, 대사는 임시로 잭 대사) 합침
+- 2026-12-10 서울: 깐부치킨 서초삼성타운점(강남대로53길 11, 시안 seoul_kkanbu 1번) — 53길 쪽 1층 검은 띠 KKANBU+빨간 세모, 주황 실내 유리, 엔진 기본 상점 뺌(noShop) (extras.js kbSign)
+- 2026-12-10 서울: 서초파라곤(갈색 벽돌·유리 경사 지붕)·한화오벨리스크(회색 돌 띠·1층 CU·bread&co·고리 조형물) (시안 seoul_paragon A1·B1, extras.js pgBuild·obBuild)
+- 2026-12-10 서울: 오벨리스크 CU를 왼편(북쪽) 가게 자리까지 넓힘(간판 17m·진열대 16.4m, 사용자 요청)
