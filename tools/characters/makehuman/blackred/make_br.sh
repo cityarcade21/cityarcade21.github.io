@@ -4,6 +4,7 @@
 # 결과: <출력>/blackred.json(고해상도: 몸 + 후드(cap) + 등의 칼(swords)), <출력>/game/blackred_game.json(가벼운 모델)
 set -e; R=${1:?재료폴더}; O=${2:?출력폴더}; mkdir -p "$O"; cd "$(dirname "$0")/.."
 M=$R/mpfb/mpfb/data
+export BR_LOOK=${BR_LOOK:-$PWD/blackred/looks/final.json}   # 확정 모양(2026-12-10 사용자 선택: 5번 + 배 빨강 3 앞판 전체)
 cp $R/sys/teeth/teeth_base/*.png $O/teeth.jpg 2>/dev/null || true
 python3 -I -c "
 from PIL import Image;import numpy as np,sys,glob
