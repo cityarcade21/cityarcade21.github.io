@@ -92,3 +92,10 @@
 - tex_extra.py 04·05는 만들었고 view.html로 찍기만 했다(아직 사진을 보지 않음, 시안 사용자에게 안 보냄). 찍기: 스크래치 폴더에 view.html·three.min.js·chars/jack/outfits/* 복사, 서버 8123, `node shot_outfit.js <접두어> "base=base.json&outfit=suit.json&texmap=shirt:shirt_04.jpg,pants:pants_04.jpg,belt:belt_04.jpg&P={\"cl\":-7,\"arms\":{\"l\":A,\"r\":A}}"`(A는 위 "확인" 줄). 시안은 DSF=2로 찍어 보여 주고 승인받은 뒤 list.json에 넣는다
 - MakeHuman 재료는 컨테이너가 바뀌면 다시 받는다(../README.md 1번, curl이 끊기면 `--retry 3 -C -`로 다시). `make_jack_base.sh`는 이제 `CFG=`를 받는다. scipy 필요
 - 구두는 기본 몸에 붙어 있어(shoes04) 잠옷·축구·테니스·선비도 지금은 검은 구두. 신발을 옷마다 바꾸려면 base에서 shoes를 빼고 옷 쪽으로 옮겨야 함
+
+## 잭의상3 (2026-12-10)
+
+- 사용자 결정: 잠옷·정원사 취소, 축구 취소, 테니스 승인(남색 줄 뺌) → list.json tennis_01(다섯 벌). 옷마다 신발 그림: list.json `"base":{"shoes":"shoes_07.jpg"}`(index.html kayModel), 테니스는 흰 운동화+흰 양말(구두 모양 그대로, 그림 오른쪽 위 띠가 양말)
+- suit.py에 더한 것(기본값이면 예전과 같은 결과 확인): 반팔 `SL1`, 반바지 `SHORTS`·`PFLARE`, 양말 `SOCK`, 깃 없음 `NOCOL`, 긴 옷 `LONG`(skirt_weights, 다리는 숨기지 않음)·`RFLARE`·`HANG`, 넓은 소매 `SLW`, 띠 높이 `BELTY`, 맨다리 `NOPANTS`, 망토 `CAPE`, 모자 `HAT=gat|galea|helm`(투구는 bb_cap.py 방식). 입력 몸은 chars/jack/outfits/base.json으로 충분
+- 그림: tex_sport.py(06 축구·07 테니스), tex_hist.py(08 선비·09 로마·10 기사, 맨 위에 모양 명령). view.html에 `btex=shoes:…`(몸 쪽 그림 바꾸기)
+- 선비·로마·기사 시안 docs/mockups/jack_seonbi_roman_knight.jpg(서기만). 승인 전, list.json에 안 넣음. 넣을 때 tex에 cape·hat도 적고 base shoes도 적을 것. 걷기·달리기에서 긴 옷자락·망토가 다리를 뚫는지 게임 시험 필요

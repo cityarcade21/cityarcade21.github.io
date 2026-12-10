@@ -22,6 +22,7 @@ const W=+Q.get('w')||390,H=+Q.get('h')||744;
  // 옷마다 몸 모양 바꾸기(morph: [점 번호, dx,dy,dz, nx,ny,nz]×n, 2026-12-05 니트 가슴 모으기)
  if(O&&O.morph){const b=M.meshes.find(m=>m.name=='body');for(let k=0;k<O.morph.length;k+=7){const i=O.morph[k],p=b.pos[i];p[0]+=O.morph[k+1];p[1]+=O.morph[k+2];p[2]+=O.morph[k+3];if(b.n){b.n[3*i]=O.morph[k+4];b.n[3*i+1]=O.morph[k+5];b.n[3*i+2]=O.morph[k+6]}}}
  if(O&&O.noBase)M.meshes=M.meshes.filter(m=>!O.noBase.includes(m.name));   // 옷이 빼라는 기본 몸 조각(수건 옷: 슬리퍼 → 맨발)
+ if(Q.get('btex')){const bt=Object.fromEntries(Q.get('btex').split(',').map(x=>x.split(':')));for(const m of M.meshes)if(bt[m.name])m.tex=bt[m.name]}   // btex: 몸 쪽 메시 그림 바꾸기(신발, 2026-12-10 잭의상3)
  const list=M.meshes.map(m=>[m,dir]);if(O)for(const m of O.meshes){if(Q.get('tex')&&!m.skin&&m.name!='bra')m.tex=Q.get('tex');if(Q.get('texmap')){const tm=Object.fromEntries(Q.get('texmap').split(',').map(x=>x.split(':')));if(tm[m.name])m.tex=tm[m.name]}list.push([m,odir])}
  const g2=new T.Group();g2.scale.setScalar(0.1);g2.position.x=0.55;{let mn=1e9;for(const m of M.meshes)for(const p of m.pos)mn=Math.min(mn,p[1]);g2.position.y=-mn*0.1+0.01+(+Q.get('lift')||0)}sc.add(g2);
  const bones=[],BB={};for(const bd of M.bones){const bn=new T.Bone();bn.name=bd.name;const ph=bd.parent?M.bones.find(x=>x.name===bd.parent).head:[0,0,0];
