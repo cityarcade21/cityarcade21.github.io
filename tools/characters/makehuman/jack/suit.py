@@ -50,7 +50,7 @@ Xc = np.stack([top, r1, r2]); n = len(cs)
 for _ in range(int(E("CSM", 6))): Xc[:, 1:-1] = 0.25 * Xc[:, :-2] + 0.5 * Xc[:, 1:-1] + 0.25 * Xc[:, 2:]
 pc, uc, fc = grid_mesh(Xc, np.tile(np.linspace(0, 1, n), (3, 1)), np.tile(np.array([0.985, 0.99, 0.995])[:, None], (1, n)), closed_u=False)
 sh_ = np.full((3, n), 0.94); sh_[2] = E('CEDGE', 0.72); sh_[0] = 0.85   # 흰 깃이 몸판에 묻히지 않게 끝선을 어둡게
-parts.append((pc, uc, fc, sh_.ravel()))
+if os.environ.get('NOCOL') != '1': parts.append((pc, uc, fc, sh_.ravel()))   # 2026-12-10 잭의상3: NOCOL=1 깃 없음(축구 유니폼 둥근 목)
 # 긴 소매: 손목까지, 끝 커프스는 조금 두툼하게
 SL1 = E('SL1', 1.95)
 off = lambda t: E('SLO', 0.09) + 0.03 * t + 0.035 * np.clip((t - (SL1 - 0.22)) / 0.04, 0, 1) - 0.03 * np.clip((t - 1.55) / 0.2, 0, 1) - E('SHTUCK', 0.2) * np.clip((0.12 - t) / 0.25, 0, 1)   # 소매 머리는 조여서 몸판 어깨 속으로 넣는다
@@ -62,7 +62,7 @@ for sd in ('l', 'r'):
     cl = np.ones((RS, CS + 1)); cl[ts > SL1 - 0.2] = 0.93
     parts.append((p, u, f, cl.ravel()))
 spos, suv, sF, scol, spans = combine(parts)
-nt = spans[0][1]; sl = np.zeros(len(spos), bool); sl[spans[1][1]:] = True
+nt = spans[0][1]; sl = np.zeros(len(spos), bool); sl[spans[-2][0]:] = True
 SW = near_weights(B, spos, trunk)
 SW[sl] = near_weights(B, spos[sl], B.isarm | (B.bonew(('clavicle',)) > 0.3), k=6)
 shm = (np.abs(spos[:, 0]) > 1.0) & (spos[:, 1] > 4.5) & ~sl
@@ -81,38 +81,45 @@ for k in (1, 2):
     SW[a_:b_] = g[:, None] * SW[a_:b_] + (1 - g[:, None]) * TW[a_:b_]
 
 # ---- 슬랙스: 다리마다 허리부터 구두 위까지 곧은 통(knitwide.py 바지에서 넓히기를 줄임)
-CL, RL = int(E('PCL', 22)), int(E('PRL', 36))
+CL = int(E('PCL', 22))
 ang = 2 * np.pi * np.arange(CL) / CL
-leg_in = np.zeros(len(B.P), bool); lparts = []; RTOP = []
-for side in (1, -1):
-    ys = np.linspace(WAIST - E('PTOP', 0.08), ANKLE, RL)   # 바지 허리 끝은 벨트 속에(들쭉날쭉한 끝이 벨트 위로 안 보이게)
-    cen = []; rr = []
-    for y in ys:
-        q = B.section(y); q = q[q[:, 0] * side > -0.02]
-        if len(q) < 8: q = qprev                               # 구두 속(몸이 지워진 곳)은 바로 위 단면을 그대로
-        qprev = q
-        ov = 0.14 * np.clip((y + 0.2) / 0.8, 0, 1)
-        if y > -0.2: q = np.vstack([q, [[-side * ov, q[:, 1].min()], [-side * ov, q[:, 1].max()]]])
-        c = np.array([np.median(q[:, 0]) if y < 0.6 else side * 0.6, np.median(q[:, 1])])
-        cen.append(c); rr.append(hull_radius(q, c, ang))
-    cen = np.array(cen); rr = np.array(rr)
-    for k in range(4): cen = np.vstack([cen[:1], 0.5 * cen[1:-1] + 0.25 * (cen[2:] + cen[:-2]), cen[-1:]])
-    rr = np.maximum(smooth_rows(rr.copy(), 2), rr)
-    for _ in range(6):
-        S = rr.copy(); S[1:-1] = 0.5 * rr[1:-1] + 0.25 * (rr[2:] + rr[:-2]); rr = np.maximum(S, rr)
-    kn = int(np.searchsorted(-ys, 0.3))                       # 허벅지 아래로는 곧게 떨어지는 통(종아리에 붙지 않음)
-    for i in range(kn + 1, RL):
-        rr[i] = np.maximum(rr[i], rr[i - 1] * E('TAPER', 0.985)); rr[i] = 0.5 * rr[i] + 0.5 * rr[i].mean()
-    Xl = np.zeros((RL, CL, 3))
-    for i, y in enumerate(ys):
-        r = rr[i] + POFF + E('LOOSE', 0.05) * np.clip((0.6 - y) / 2.0, 0, 1) + E('TUCK', 0.06) * np.clip((y - HEM + 0.3) / 0.3, 0, 1)   # 셔츠 끝을 덮게
-        Xl[i, :, 0] = cen[i, 0] + np.sin(ang) * r; Xl[i, :, 1] = y; Xl[i, :, 2] = cen[i, 1] + np.cos(ang) * r
-    lparts.append(grid_mesh(Xl, np.tile(np.arange(CL) / CL, (RL, 1)), np.tile(np.linspace(0.02, 0.98, RL)[:, None], (1, CL))) + (np.ones(RL * (CL + 1)),))
-    sel = (B.P[:, 0] * side > -0.05) & (B.P[:, 1] < WAIST - 0.1) & (B.P[:, 1] > ANKLE + 0.15) & ~B.isarm
-    yi = np.clip(np.interp(-B.P[:, 1], -ys, np.arange(RL)), 0, RL - 1).astype(int)
-    d = B.P[:, [0, 2]] - cen[yi]; a = np.arctan2(d[:, 0], d[:, 1]) % (2 * np.pi); ai = np.round(a / (2 * np.pi) * CL).astype(int) % CL
-    leg_in |= sel & (np.hypot(d[:, 0], d[:, 1]) < rr[yi, ai] + POFF * 0.5)
-    print('leg', side, 'thigh r', round(float(rr[kn].mean()), 2), 'hem r', round(float(rr[-1].mean()), 2))
+def legs(YT, YB, POFF, LOOSE, TUCK, RL, FLARE=0.0):
+  leg_in = np.zeros(len(B.P), bool); lparts = []
+  for side in (1, -1):
+      ys = np.linspace(YT, YB, RL)   # 바지 허리 끝은 벨트 속에(들쭉날쭉한 끝이 벨트 위로 안 보이게)
+      cen = []; rr = []
+      for y in ys:
+          q = B.section(y); q = q[q[:, 0] * side > -0.02]
+          if len(q) < 8: q = qprev                               # 구두 속(몸이 지워진 곳)은 바로 위 단면을 그대로
+          qprev = q
+          ov = 0.14 * np.clip((y + 0.2) / 0.8, 0, 1)
+          if y > -0.2: q = np.vstack([q, [[-side * ov, q[:, 1].min()], [-side * ov, q[:, 1].max()]]])
+          c = np.array([np.median(q[:, 0]) if y < 0.6 else side * 0.6, np.median(q[:, 1])])
+          cen.append(c); rr.append(hull_radius(q, c, ang))
+      cen = np.array(cen); rr = np.array(rr)
+      for k in range(4): cen = np.vstack([cen[:1], 0.5 * cen[1:-1] + 0.25 * (cen[2:] + cen[:-2]), cen[-1:]])
+      rr = np.maximum(smooth_rows(rr.copy(), 2), rr)
+      for _ in range(6):
+          S = rr.copy(); S[1:-1] = 0.5 * rr[1:-1] + 0.25 * (rr[2:] + rr[:-2]); rr = np.maximum(S, rr)
+      kn = int(np.searchsorted(-ys, 0.3))                       # 허벅지 아래로는 곧게 떨어지는 통(종아리에 붙지 않음)
+      for i in range(kn + 1, RL):
+          rr[i] = np.maximum(rr[i], rr[i - 1] * E('TAPER', 0.985)); rr[i] = 0.5 * rr[i] + 0.5 * rr[i].mean()
+      Xl = np.zeros((RL, CL, 3))
+      for i, y in enumerate(ys):
+          r = rr[i] + POFF + LOOSE * np.clip((0.6 - y) / 2.0, 0, 1) + TUCK * np.clip((y - HEM + 0.3) / 0.3, 0, 1) + FLARE * np.clip((YT - y) / (YT - YB + 1e-9), 0, 1) ** 2   # 셔츠 끝을 덮게
+          Xl[i, :, 0] = cen[i, 0] + np.sin(ang) * r; Xl[i, :, 1] = y; Xl[i, :, 2] = cen[i, 1] + np.cos(ang) * r
+      lparts.append(grid_mesh(Xl, np.tile(np.arange(CL) / CL, (RL, 1)), np.tile(np.linspace(0.02, 0.98, RL)[:, None], (1, CL))) + (np.ones(RL * (CL + 1)),))
+      sel = (B.P[:, 0] * side > -0.05) & (B.P[:, 1] < min(YT, WAIST) - 0.1) & (B.P[:, 1] > YB + 0.15) & ~B.isarm
+      yi = np.clip(np.interp(-B.P[:, 1], -ys, np.arange(RL)), 0, RL - 1).astype(int)
+      d = B.P[:, [0, 2]] - cen[yi]; a = np.arctan2(d[:, 0], d[:, 1]) % (2 * np.pi); ai = np.round(a / (2 * np.pi) * CL).astype(int) % CL
+      leg_in |= sel & (np.hypot(d[:, 0], d[:, 1]) < rr[yi, ai] + POFF * 0.5)
+      print('leg', side, 'thigh r', round(float(rr[kn].mean()), 2), 'hem r', round(float(rr[-1].mean()), 2))
+  return lparts, leg_in
+SHORTS = E('SHORTS', 0)   # 0이면 긴 바지, 아니면 반바지 밑단 높이(케이 좌표, 무릎 -3.1)
+lparts, leg_in = legs(WAIST - E('PTOP', 0.08), SHORTS or ANKLE, POFF, E('LOOSE', 0.05), E('TUCK', 0.06), int(E('PRL', 14 if SHORTS else 36)), E('PFLARE', 0.0))
+SOCK = E('SOCK', 0)   # 양말 윗단 높이(0이면 없음)
+if SOCK:
+    kparts, sock_in = legs(SOCK, ANKLE, E('SKOFF', 0.06), 0.0, 0.0, 18); leg_in |= sock_in
 ppos, puv, pF, pcol, pspans = combine(lparts)
 PW = np.zeros((len(ppos), B.NB))
 for k, side in enumerate((1, -1)):
@@ -144,6 +151,11 @@ hid = sorted(hid)
 meshes = [mesh_json('shirt', bw(spos), suv, sF, SW, B.NB, 'shirt_' + TV + '.jpg', {'double': True, 'rough': 0.85, 'col': np.round(scol, 2).tolist()}, nsmooth=3),
           mesh_json('pants', bw(ppos), puv, pF, PW, B.NB, 'pants_' + TV + '.jpg', {'double': True, 'rough': 0.8}, nsmooth=2),
           mesh_json('belt', bw(bpos), buv, bF, BWt, B.NB, 'belt_' + TV + '.jpg', {'rough': 0.5}, nsmooth=1)]
+if SOCK:
+    kpos, kuv, kF, _, kspans = combine(kparts); KW = np.zeros((len(kpos), B.NB))
+    for k, side in enumerate((1, -1)):
+        a_, b_ = kspans[k]; KW[a_:b_] = near_weights(B, kpos[a_:b_], trunk & (B.P[:, 0] * side > -0.1))
+    meshes.append(mesh_json('socks', bw(kpos), kuv, kF, KW, B.NB, 'socks_' + TV + '.jpg', {'double': True, 'rough': 0.9}, nsmooth=2))
 if NOSHIRT: meshes = meshes[1:]
 print('shirt', len(spos), 'pants', len(ppos), 'belt', len(bpos), 'tris', len(sF) + len(pF) + len(bF), 'hidden body faces', len(hid))
 json.dump({'shape': 'bare' if NOSHIRT else 'suit', 'meshes': meshes, 'hide': runs(hid)}, open(DST, 'w'), separators=(',', ':'))

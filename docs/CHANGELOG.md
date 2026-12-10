@@ -779,3 +779,4 @@
 - 2026-12-10 잭의상2: 상체 근육 후보 4개 시안 docs/mockups/jack_muscle.jpg(값 jack/muscle_cands.json, make_jack_base.sh가 CFG= 받게 함)
 - 2026-12-10 잭의상2: 상체 근육 보통 적용, 옷 네 벌(검은 셔츠·웃통 벗음 추가) 게임 목록에 넣음, 시험 사진 docs/mockups/jack_outfits_game.jpg
 - 2026-12-10 잭의상3: 잠옷(04)·정원사(05) 그림 다듬음(줄무늬 진하게, 체크를 타탄으로, 가슴 주머니 뺌), 시안 docs/mockups/jack_pajama_gardener.jpg. 승인 전이라 list.json에는 안 넣음
+- 2026-12-10 잭의상3: 잠옷·정원사 취소(사용자). suit.py에 반팔(SL1)·반바지(SHORTS, PFLARE)·양말(SOCK)·깃 없음(NOCOL), tex_sport.py 06 축구·07 테니스, 시안 docs/mockups/jack_soccer_tennis.jpg. 승인 전이라 list.json에는 안 넣음
