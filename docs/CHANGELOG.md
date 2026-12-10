@@ -773,3 +773,5 @@
 - (0.334) 2026-12-10 배포: 잠실9 호텔 레이크 실제 모습(흰 타일 벽·아치 회랑·유리 식당층·HOTEL LAKE 간판) 합침, extras.js v=87 캐시 올림
 - 잭 의상: 기본 몸+옷 파일 방식 시작(chars/jack/outfits, 흰 셔츠 suit_01·하늘색 버튼다운+베이지 면바지 suit_02, 게임 미연결)
 - 2026-12-10 어려운 일 13: 잭 옷 파일(chars/jack/outfits/suit.json) 어깨 계단 고침 — 소매 묶음값을 어깨에서 위팔로 서서히 넘기고 몸판은 팔 뼈를 안 따르게(suit.py). 확인 `docs/mockups/jack_shoulder_fix2.jpg`. 게임 연결은 아직
+- 잭 달리기 팔: 달릴 때만 팔 붙임·팔꿈치 더 굽힘·쇄골 케이처럼·흔들기 1.25배(KA.jack.run·clr·swr, 사용자 선택 4번, 결과 docs/mockups/jack_run_arm_fix.png). 서 있기·걷기·케이는 그대로
+- (0.335) 2026-12-10 배포: 잭 달릴 때 팔 자연스럽게(window.__KA.jack run·clr·swr, 사용자 선택 4번) 합침
