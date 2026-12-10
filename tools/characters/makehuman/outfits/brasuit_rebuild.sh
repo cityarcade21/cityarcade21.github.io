@@ -1,9 +1,9 @@
 # 브라 정장 바지만 바꿔 Room1009·게임 파일 다시 만들기: bash rebuild_bs.sh 바지.json
 set -e
-R=/home/user/cityarcade21.github.io; S=/tmp/claude-0/s/849271805083/scratchpad/kf; T=$R/tools/characters/makehuman/outfits
+R=/home/user/cityarcade21.github.io; S=/tmp/claude-0/s/286538382801/scratchpad/kf; T=$R/tools/characters/makehuman/outfits
 python3 - "$1" <<'PY'
 import json,sys
-R='/home/user/cityarcade21.github.io/';S='/tmp/claude-0/s/849271805083/scratchpad/kf/'
+R='/home/user/cityarcade21.github.io/';S='/tmp/claude-0/s/286538382801/scratchpad/kf/'
 d=json.load(open(R+'room1009/outfits/brasuit.json'));p=json.load(open(sys.argv[1]))['meshes'][0]
 p['name']='bspants';p['tex']='knitwide_06.jpg'
 d['meshes']=[p if m['name']=='bspants' else m for m in d['meshes']]
@@ -16,7 +16,7 @@ cd $T
 INS=0.04 python3 game_outfit.py $R/room1009/outfits/base.json $R/chars/kay/hero_game.json $S/bs_in.json $S/g_bs.json 3500 | tail -1
 python3 - <<'PY'
 import json
-S='/tmp/claude-0/s/849271805083/scratchpad/kf/';G='/home/user/cityarcade21.github.io/chars/kay/outfits/'
+S='/tmp/claude-0/s/286538382801/scratchpad/kf/';G='/home/user/cityarcade21.github.io/chars/kay/outfits/'
 H=[m for m in json.load(open(G+'kal.json'))['meshes'] if m['name']=='heels'][0]
 d=json.load(open(S+'g_bs.json'));off={'bsjacket':(0,.5),'bsbra':(.5,.5),'bspants':(0,0)}
 for m in d['meshes']:
