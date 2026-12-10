@@ -771,10 +771,73 @@
 - 2026-12-09 잠실: 스피어 건너편 식당 위층 간판 빼고 베이지 벽(시안에 가깝게), 러버덕을 서호에서 동호로 옮김(사용자 지적)
 - 2026-12-10 잠실: 호텔 레이크를 실제 사진처럼 바꿈(시안 jamsil_hotel_lake.html 2안): 흰 타일 벽+파란 창(KM.hotel), 아래 7.5m 베이지 아치 회랑, 맨 위 유리 식당층, 옥상 크림색 가로 간판, 입구 위 금색 글자. 옥상 유리 돔·파란 간판 없앰
 - (0.334) 2026-12-10 배포: 잠실9 호텔 레이크 실제 모습(흰 타일 벽·아치 회랑·유리 식당층·HOTEL LAKE 간판) 합침, extras.js v=87 캐시 올림
+- 잭 의상: 기본 몸+옷 파일 방식 시작(chars/jack/outfits, 흰 셔츠 suit_01·하늘색 버튼다운+베이지 면바지 suit_02, 게임 미연결)
+- 2026-12-10 어려운 일 13: 잭 옷 파일(chars/jack/outfits/suit.json) 어깨 계단 고침 — 소매 묶음값을 어깨에서 위팔로 서서히 넘기고 몸판은 팔 뼈를 안 따르게(suit.py). 확인 `docs/mockups/jack_shoulder_fix2.jpg`. 게임 연결은 아직
+- 잭 달리기 팔: 달릴 때만 팔 붙임·팔꿈치 더 굽힘·쇄골 케이처럼·흔들기 1.25배(KA.jack.run·clr·swr, 사용자 선택 4번, 결과 docs/mockups/jack_run_arm_fix.png). 서 있기·걷기·케이는 그대로
+- (0.335) 2026-12-10 배포: 잭 달릴 때 팔 자연스럽게(window.__KA.jack run·clr·swr, 사용자 선택 4번) 합침
+- 2026-12-10 잭의상2: 달릴 때 등·어깨 셔츠 부풂 고침(suit.py GA0 0·GA1 0.12, 전후 docs/mockups/jack_run_bulge_fix.jpg). 검은 셔츠 그림(tex_suit.py 03, shirt_03.jpg)·웃통 벗은 모양(NOSHIRT=1 → bare.json) 시안 docs/mockups/jack_black_bare.jpg, 게임 목록(list.json)엔 아직 안 넣음
+- 2026-12-10 잭의상2: 상체 근육 후보 4개 시안 docs/mockups/jack_muscle.jpg(값 jack/muscle_cands.json, make_jack_base.sh가 CFG= 받게 함)
+- 2026-12-10 잭의상2: 상체 근육 보통 적용, 옷 네 벌(검은 셔츠·웃통 벗음 추가) 게임 목록에 넣음, 시험 사진 docs/mockups/jack_outfits_game.jpg
+- 2026-12-10 잭의상3: 잠옷(04)·정원사(05) 그림 다듬음(줄무늬 진하게, 체크를 타탄으로, 가슴 주머니 뺌), 시안 docs/mockups/jack_pajama_gardener.jpg. 승인 전이라 list.json에는 안 넣음
+- 2026-12-10 잭의상3: 잠옷·정원사 취소(사용자). suit.py에 반팔(SL1)·반바지(SHORTS, PFLARE)·양말(SOCK)·깃 없음(NOCOL), tex_sport.py 06 축구·07 테니스, 시안 docs/mockups/jack_soccer_tennis.jpg. 승인 전이라 list.json에는 안 넣음
+- 2026-12-10 잭의상3: 축구 취소, 테니스 승인(상의 남색 줄 뺌, 단추 여밈 목 쪽으로 고침) → chars/jack/outfits/tennis.json·*_07.jpg, list.json tennis_01(다섯 벌). 게임 시험 docs/mockups/jack_tennis_game.jpg 오류 없음. 배포 안 함
+- 2026-12-10 잭의상3: 옷마다 신발 그림 바꾸기(list.json "base":{"shoes":…}, index.html kayModel). 테니스는 흰 운동화+흰 양말(shoes_07.jpg, 구두 그림 오른쪽 위 띠가 양말). 모양은 구두 그대로. 시험 docs/mockups/jack_tennis_shoes.jpg
+- 2026-12-10 잭의상3: 선비·로마 병사·기사 모양(suit.py LONG·CAPE·HAT 등)과 그림(tex_hist.py), 시안 docs/mockups/jack_seonbi_roman_knight.jpg
+- 2026-12-10 잭의상3: 선비 다듬음(미색 도포, 발목 길이 LONG -6.3, 깃·동정, 세조대 매듭 끈, 검은 태사혜+흰 버선, 갓 대우 낮춤 GATH·GATT, garment.py 발목 아래 단면 빈 곳 처리), 시안 docs/mockups/jack_seonbi2.jpg(위 확인 화면, 아래 게임 서기·걷기·달리기, 오류 없음). 승인 전, list.json에 안 넣음
+- 2026-12-10 잭의상3: 선비 승인 → chars/jack/outfits/seonbi.json·*_08.jpg, list.json seonbi_01(여섯 벌). 배포 안 함
 - 2026-12-10 잠실: 사진 도구 tools/tests/insta_shot.js(1080×1350, 사진 찍을 때만 안개 걷기 fog:[250,1400]). 게임 안개는 그대로
 - 2026-12-10 잠실: BBQ치킨 석촌점(석촌호수로18길 11, bld1223) 넣음, 시안 jamsil_bbq.html 2번(흰 타일 벽·1층 회색 간판띠·모서리 차양·옥상 bb·q 간판), extras.js lm10
 - 잭 달리기 팔: 달릴 때만 팔 붙임·팔꿈치 더 굽힘·쇄골 케이처럼·흔들기 1.25배(KA.jack.run·clr·swr, 사용자 선택 4번, 결과 docs/mockups/jack_run_arm_fix.png). 서 있기·걷기·케이는 그대로
 - (0.335) 2026-12-10 배포: 잭 달릴 때 팔 자연스럽게(window.__KA.jack run·clr·swr, 사용자 선택 4번) 합침
+- 2026-12-10 릴: V2 Auchan 간판 — 철골 받침대 + 두께 있는 큰 빨간 글자 + 밤 네온(시안 lille_auchan 3번), 고층 건물에 'n'이 묻히던 것 고침(extras.js 캐시 v=88)
+- 2026-12-10 릴: V2 둘레 지상 주차장에 칸마다 흰 줄(빈 칸 포함, InstancedMesh 하나, extras.js 캐시 v=89)
+- 2026-12-10 릴: 기숙사 31채 꾸미기 — Galois A~D 흰 판 벽(실제 사진, 시안 lille_galois 2번 사진 모양만), Camus·Bachelard·Boucher·Pythagore = 벽돌+흰 계단실+빨간 금속판, Vinci·Village Galois·Gustave Eiffel = 벽돌+회색 경사 지붕, 둘레 소나무·차·흰 말뚝·가로등(시안 lille_dorm 4번), extras.js 캐시 v=90
+- (0.336) 2026-12-10 배포: 릴4 기숙사 31채 꾸미기·Auchan 간판·주차 줄 합침(extras.js v=90)
+- (맨해튼10) 레지던스 인 메리어트(1717 브로드웨이, 54번가 북서 모서리, 게임 좌표 약 x-228 z-271) 시안 4안 docs/mockups/ny_residence_inn.png, 원본 tools/mockups/ny_residence_inn.html. 사용자 선택 기다림
+- (맨해튼10) 레지던스 인 타임스스퀘어(6번 애비뉴 서쪽 38~39번가, 지도 건물 128.6m 그대로, 사용자 선택 3안): 베이지 돌·파란 세로 창·붉은 갈색 층 띠 벽, 꼭대기 들여 깎은 층, 정면 회색 유리층·RESIDENCE INN 간판·성조기 둘, 밤 창 불빛·간판·꼭대기 조명. city.js landmarks resinn, extras.js 맨 아래 블록. 게임 화면 docs/mockups/ny_resinn_game.jpg
+- 2026-12-10 맨해튼11: 뱅크 오브 아메리카 타워(6번 애비뉴·42번가, 270.6m 그대로, 결정 꼭대기·첨탑·접힌 면)·뉴욕 타임스 빌딩(8번 애비뉴·40~41번가, 230.1m, 하얀 가로 막대·트인 모서리 X 철골·솟은 막대·마스트·주황 로비) 사용자 선택 둘 다 4안. extras.js 맨 아래 블록, city.js boa·nyt, 시안 docs/mockups/ny_boa.png·ny_nyt.png, 게임 화면 ny_boa_nyt_game.jpg
+- 2026-12-10 맨해튼11: 30 록펠러 플라자 4안(받침 45m 위 층층이 좁아지는 석회석 탑 259m, 전망대 유리 난간, 입구 금빛 조각판, 밤 꼭대기 조명·항공등). 시안 docs/mockups/ny_rock.png
+- 2026-12-10 맨해튼11: FIVE LADIES 버거집 4안(6번 애비뉴 서쪽 37~38번가 모퉁이 지도 건물 북·동쪽 1층 간판·통유리·차양, 밤 불빛, 줄 선 손님 4명·체크무늬 봉투). 시안 docs/mockups/ny_fiveladies.png
+- 2026-12-10 맨해튼12: 42가–브라이언트 파크역 입구(6번 애비뉴·40번가 세 모퉁이 계단 + 39~40번가 서쪽 엘리베이터, extras.js 맨 아래, window.__subEnt=4)
+- (0.337) 2026-12-10 배포: 맨해튼10~12(레지던스 인 타임스스퀘어·BoA 타워·NYT 빌딩·30 록펠러·FIVE LADIES·42가–브라이언트 파크역 입구) 합침, extras.js v=91
 - 2026-12-10 잠실: BBQ 남쪽~석촌동 고분군 저층 건물 201동을 연립주택(벽돌 연립·필로티 새 빌라 반씩)으로, extras.js villaMats·villaFix (아직 배포 전)
 - 2026-12-10 잠실11: 연립주택 새 빌라 흰 벽 15% 어둡게(#a19b90·#a8a397), 백제고분로 상가 줄은 그대로(사용자 선택 1·1)
+- 2026-12-10 서울: 삼성화재 서초사옥(강남대로 355) 시안 3번 — 붉은 화강석+금빛 유리, 계단식 모서리, 1층 검은 창틀 유리 (cities/seoul/extras.js sfBuild)
+- 2026-12-10 서울: 삼성화재 1층 폴 바셋 간판(시안 seoul_samsungfire_cafe 3번) — 강남대로 쪽 처마에 검은 띠+흰 글자, 빨간 왕관 돌출 간판, 글자·왕관 밤에 빛남 (extras.js sfSign)
+- (작업 브랜치, 카지노인물들1) 카지노 새 손님 10명(Rocketbox): 손님 8명이 들어올 때마다 다른 인물로 나옴(GUEST_ALT). 시안 docs/mockups/casino_new_guests.png·_game.png, 도구 tools/casino/new_guests.py
+- (0.338) 2026-12-10 배포: 잠실10+11(BBQ치킨 석촌점·고분군 연립주택)·서울6(삼성화재 서초사옥·폴 바셋 간판)·카지노 새 손님 10명 합침, city.js v=79·extras.js v=92
+- 2026-12-10 잭의상3: 미 해병대 시안 3개(1 정복·2 위장 전투복·3 근무복 C), tex_usmc.py 11~13, suit.py HAT=peak·cover(앞 챙)·PMIR(오른다리 바지 그림 거울, 옆 붉은 줄), 시안 docs/mockups/jack_usmc.jpg(서기만). 휘장·계급장 안 그림. 승인 전
+- 2026-12-10 잭의상3: 해병대 2 전투복(위장 무늬 잘게, 바지는 세로 칸 촘촘히 ay)·3 근무복(셔츠 진한 카키 #a88f5e) 다듬고 게임 시험(서기·걷기·달리기 오류 없음), 시안 docs/mockups/jack_usmc2.jpg. 승인 전, list.json에 안 넣음
+- 2026-12-10 잭의상3: 해병대 전투복·근무복 승인 → list.json usmc_util·usmc_svc(여덟 벌). 정복(1번)은 사용자가 고르지 않음. 배포 요청
+- 2026-12-10 행인3: 새 행인 시안 docs/mockups/ped_newtypes.png, 사용자 선택 — 군인 1·3번, 학생 1·3번, 영웅 4개 전부(새 차림), 비율 군인·학생 각 약 3%·영웅 약 1%. 구현은 어려운 일 13에 넘김. 얼굴 비교 그림은 안 함(사용자 선택)
+- 2026-12-10 새 행인 8종 구현(어려운 일 13, 행인3이 넘김): 군인 위장복·정복, 학생 후드+백팩·바시티 점퍼, 영웅 4종(새 차림). 비율 군인·학생 각 약 3%, 영웅 약 1%, 모든 도시. 자세한 것은 HANDOFF 맨 위 구역. 시험 `?pedsp=all`. 게임 사진 docs/mockups/ped_newtypes_game.jpg
+- 2026-12-09 K 의상 19: 야구 유니폼 시안 2(사용자 '모자 빼고 상의 루즈핏 아주 크게, 하의 검정 타이즈', 승인 전): docs/mockups/kay_outfit_baseball_3d2.jpg 후보 3개. 저지 `NAME=bbjs NOCOL=1 YV=5.3 VK=0.55 SIDE=0.15 HANGY=4.6` + (1) OFF=0.22 HEM=-0.7 SL1=0.7 SLO=0.2 HANG=0.99 (2) OFF=0.32 HEM=-1.3 SL1=0.85 SLO=0.26 HANG=0.995 (3) OFF=0.42 HEM=-2.0 SL1=1.0 SLO=0.32 HANG=1.0 shirt.py → tex_baseball.py. 타이즈 `NAME=tights TOP=tights OFFT=0.012 HIDEIN=99 ROUGH=0.7 TANK=-8 bikini.py` + `tex_silk.py tights_01.jpg '#16151a' 512` → outfit_merge.py. 바지·모자 없음, 발은 기본 흰 슬리퍼
+- 2026-12-09 K 의상 19: 큰 옷 등 아래 불룩 고침(사용자 '등이 왜 자꾸 튀어나오는지 앞으로는 안 튀어나오게'): garment.py torso_tube에 drape(hang_from 아래 중심 고정 + 각도별 반지름 오목 껍질로 날개뼈·가슴에서 엉덩이 끝까지 곧게), shirt.py DRAPE=1로 켬. 야구 유니폼 시안 3 docs/mockups/kay_outfit_baseball_3d3.jpg(시안 2와 같은 값 + DRAPE=1, 하이힐 신김(사용자 3), Room1009 화면 ?dbg&outfit= 로 찍음, 승인 전)
+- 2026-12-09 K 의상 19: 야구 저지 등 다시 고침(사용자 '등 나와있는데?'): drape만으로는 엉덩이 양쪽 볼기(등 가운데 옆 칸)가 천을 뒤로 밀어 날개뼈 아래부터 등이 꺾여 나옴. garment.py torso_tube에 backcap(등 쪽 45도 범위 반지름을 날개뼈 높이 + backcap까지로 막음) + 그만큼 옷 속 엉덩이 살을 안으로 넣는 몸 morph(밑단 아래 0.8은 서서히), shirt.py BACKCAP=0.05가 json morph로 씀. 타이즈는 morph 적용한 몸으로 만듦. 시안 4 docs/mockups/kay_outfit_baseball_3d4.jpg(승인 전). 게임용 몸은 morph를 안 쓰므로(game_outfit.py) 게임으로 옮길 때 따로 처리 필요
+- 2026-12-09 K 의상 19: 야구 저지 시안 5(사용자 '루즈핏이 이렇게 뚱뚱하게 나오는 게 아닌데', 승인 전): garment.py torso_tube offz(앞뒤 띄움을 따로, shirt.py OFFZ) — 폭(OFF)만 넉넉하고 앞뒤는 몸 가까이. 값 OFFZ=0.05~0.07 BACKCAP=0.12 DRAPE=1 HANG=1.0 HEM=-1.3, (1) OFF=0.12 SL1=0.85 SLO=0.22 (2) OFF=0.18 SL1=0.95 SLO=0.27 (3) OFF=0.24 SL1=1.05 SLO=0.32. docs/mockups/kay_outfit_baseball_3d5.jpg
+- 2026-12-09 K 의상 19: 야구 저지 시안 6(사용자 '허리를 들어가게', 승인 전): garment.py torso_tube waist(옆 폭 방향일수록 늘어뜨리기 전 몸 따라가는 반지름으로 되돌림, shirt.py WAIST). 시안 5의 2번 값(OFF=0.18 OFFZ=0.06 SL1=0.95 SLO=0.27 BACKCAP=0.12 DRAPE=1 HANG=1.0 HEM=-1.3)에 WAIST=0.5/0.8/1.0. docs/mockups/kay_outfit_baseball_3d6.jpg
+- 2026-12-09 K 의상 19: 야구 저지 시안 7(사용자 '그냥 들어가면 안 되고 자연스럽게', 승인 전): torso_tube waist_soft(shirt.py WSOFT, 몸 선을 높이 방향 가우스로 펴서 허리는 완만히, 엉덩이 굴곡은 덜). 시안 6 값에 (1) WAIST=0.7 WSOFT=0.5 (2) 0.9/0.8 (3) 1.0/1.1. docs/mockups/kay_outfit_baseball_3d7.jpg
+- 2026-12-09 K 의상 19: 야구 저지 시안 8(사용자 '그냥 많이 타이트하게로 변경', 승인 전): 루즈핏 대신 몸에 붙는 저지 원피스 길이 `NAME=bbjs NOCOL=1 YV=5.3 VK=0.55 HEM=-1.3 SIDE=0.15 SL1=0.7 HANGY=-9` + (1) OFF=0.12 SLO=0.13 (2) OFF=0.08 SLO=0.1 (3) OFF=0.05 SLO=0.08. 타이즈는 TTOP=-1.08(밑단 바로 위까지만, 위로 올리면 걸을 때 허벅지에서 타이즈가 옷을 뚫고 나옴). OFF 0.03은 어깨가 뚫려서 뺌. docs/mockups/kay_outfit_baseball_3d8.jpg
+- 2026-12-10 시안: 흰 비키니 위만(bikini.py NOBOT=1) + 와이드 팬츠 3색 / 검정 브라 + 정장 재킷(jacket_open.py로 앞 열기) + 슬랙스(pants_slim.py로 와이드 바지 좁힘) + 검정 펌프스, docs/mockups/kay_outfit_bikinitop_blacksuit_try1.jpg (승인 전). outfit_split.py = 연결 조각 중 아래쪽만 떼기
+- 2026-12-10 재킷 열린 양쪽 일자 시안 docs/mockups/kay_outfit_blacksuit_open_try2.jpg: jacket_open.py에 DRAPE(가슴 꼭짓점 YA에서 아래로 곧게, 기울기) 추가. 1=DRAPE 0.12 W0.6 / 2=0.25 W0.6 / 3=0.12 W0.8 (승인 전)
+- 2026-12-10 재킷 앞 끝선 깃부터 밑단까지 일자 시안 docs/mockups/kay_outfit_blacksuit_open_try3.jpg(사용자 '상의 일자로 안 내려옴'): DRAPE=0.12 jacket_open.py jk W 7.5, W 1=0.5 2=0.62 3=0.75(3은 왼어깨 안쪽 흰 틈). 승인 전
+- 2026-12-10 브라 색 시안 docs/mockups/kay_outfit_blacksuit_bra_colors.jpg(재킷 2 중간 위): tex_silk 256 #f2c4cc 블러시·#e58fa3 로즈·#d6337a 핫핑크·#c48b8f 더스티로즈·#cfcfd2 라이트그레이·#9a9aa0 미디엄그레이·#5a5a62 차콜·#e9e2d6 아이보리. 승인 전
+- 2026-12-10 브라+재킷+슬랙스 옷 파일 넣음(사용자 브라 색 1·4·6): room1009/outfits/brasuit.json(재킷 열림 2 중간, 조각 bsjacket·bsbra·bspants·heels, 검정 펌프스 고정) + brasuit_bra_01 블러시 #f2c4cc · 02 더스티 로즈 #c48b8f · 03 미디엄 그레이 #9a9aa0. list.json에는 아직 안 넣음(어디서 나올지 사용자에게 물음)
+- 2026-12-10 새 옷 2가지 넣음(사용자 2번 = Room1009·운전게임·카지노 모두, A 바지 블랙): ① brasuit_01~03 검정 열린 재킷+브라(블러시·더스티 로즈·미디엄 그레이)+검정 슬랙스, 검정 펌프스 고정 ② bikiniwide_01 흰 비키니 탑+검정 와이드 팬츠(Room1009는 차려입은 옷이라 하이힐 75% 무작위, 게임은 하이힐 4색 무작위). 게임용: INS=0.04 game_outfit.py 3500 → 그림 1024 합침(재킷 왼위·브라/비키니 오른위·바지 왼아래, uv 0.47배+0.015 여백) → kal heels 복사 + game_heels_pump.py. INS 기본 0.12면 천 테두리 아래 살이 빠져 검은 톱니 틈이 보였음. casino/kay.js FIT_SHAPES에 추가, Room1009 옷 캐시 hi16. 로컬 확인: 운전석·걷기·Room1009·카지노 오류 없음
+- 2026-12-10 운전석 무릎 위 불룩함 다듬음(사용자 2번): brasuit bspants = `Y0=2.1 Y1=-1.0 XS=0.6 game_lap_crease.py`(기본값은 가랑이에 주름이 생김), bikiniwide bkpants = game_lap_crease.py 기본값. 새 도구 game_pants_thigh.py(허벅지 둘레 당기기)는 효과가 거의 없어 쓰지 않음. 전후 docs/mockups/kay_game_lap_fix_brasuit_bikiniwide.jpg(왼쪽부터 정장 전·후, 비키니 전·후). 걷기·달리기 이상 없음
+- 2026-12-10 브라 정장 가랑이 어두운 자국 고침(사용자 2번): 슬랙스 가랑이 천을 y<-0.9만 지움(pants_slim.py YC -0.9, 예전 0.3이라 앉으면 위쪽 틈으로 안이 보였음). Room1009·게임 brasuit.json 다시 만듦(tools/.../brasuit_rebuild.sh 바지.json: Room1009 바지 바꿈 → game_outfit INS 0.04 → 그림 합침 → 펌프스 → lap_crease Y0 2.1 Y1 -1.0 XS 0.6). 전후 docs/mockups/kay_game_brasuit_crotch_fix.jpg, 걷기·Room1009 앞모습 이상 없음
+- 2026-12-10 브라 정장 슬랙스 가랑이 가로 주름·띠 고침(어려운 일 13, K 옷 세션이 넘김). 원인: 와이드 팬츠(knitwide)는 허리까지 따로인 다리 통 2개가 가운데서 겹친 모양인데, pants_slim.py가 x 부호로 왼·오른을 나눠 가운데 선을 넘은 안쪽 벽을 반대쪽 다리로 끌어가 늘어진 천이 생겼고, 그걸 지우면 안쪽 벽에 구멍이 남아 앉을 때 띠로 보였음. 고침: pants_slim.py가 통 2개면 연결 조각으로 왼·오른을 나누고(면 지우기 없음, YC 인자 안 씀) 안쪽 벽을 몸 허벅지 안쪽 선-0.1(허벅지 위쪽은 0.2 더, 두 통이 살짝 겹침)까지 넓힘. 다시 만들기 `pants_slim.py legs.json 출력 0.6` → `brasuit_rebuild.sh 출력`(game_outfit에 pip fast_simplification 필요). Room1009·게임 brasuit.json 다시 만듦. 전(왼)·후(가운데)·Room1009 정면(오른) docs/mockups/kay_game_brasuit_crotch_fix2.jpg. 운전석·걷기·달리기·Room1009 앞뒤 확인
+- 2026-12-10 릴: Resto24 = 옛 학생식당 RU Pariselle(지금 (S)pace Pariselle 자리, 36m로 잘못 짐작된 건물을 8m 2층으로) — 옛 벽(1층 흰 벽·분홍 기둥, 위 갈색 벽돌·띠창·분홍 테), 지붕 R-U 상자·이름판·환기구, 모퉁이 Presto24·세로 RESTAURANT·PAST'RIA 간판(사용자 사진), 앞 주차장 차 16대·말뚝·배전함(시안 lille_resto24_old2 2번), extras.js 캐시 v=93
+- (0.339) 2026-12-10 배포: K 새 옷 2가지(brasuit_01~03·bikiniwide_01, Room1009·운전게임·카지노)·잭 의상 여섯 벌·릴4 Resto24 합침, extras.js v=93
+- 2026-12-10 새 캐릭터 블랙레드(가면 용병) 3D 모델 확정: tools/characters/makehuman/blackred, docs/mockups/blackred_final.jpg (게임 미연결, 대사는 데드풀대사1 세션)
+- 2026-12-10 PO8: 새 캐릭터 블랙레드 게임 연결(고르기 카드 3장·폭 같게·긴 이름 15px, idle.js WHO·칼 빼고 틀 높이 v=285, 걷기·달리기·운전석 잭 팔 값, 대체 사진 img/chars/blackred.webp = tools/characters/card_photo.js). 대사는 잭 대사에 이름만 Blackred, 목소리·혼잣말 자막 없음(데드풀대사1 결과 기다림). 확인 tools/tests/blackred_game_shot.js
+- 2026-12-10 서울: 깐부치킨 서초삼성타운점(강남대로53길 11, 시안 seoul_kkanbu 1번) — 53길 쪽 1층 검은 띠 KKANBU+빨간 세모, 주황 실내 유리, 엔진 기본 상점 뺌(noShop) (extras.js kbSign)
+- 2026-12-10 서울: 서초파라곤(갈색 벽돌·유리 경사 지붕)·한화오벨리스크(회색 돌 띠·1층 CU·bread&co·고리 조형물) (시안 seoul_paragon A1·B1, extras.js pgBuild·obBuild)
+- 2026-12-10 서울: 오벨리스크 CU를 왼편(북쪽) 가게 자리까지 넓힘(간판 17m·진열대 16.4m, 사용자 요청)
+- 2026-12-10 릴5: Resto24 2안(위층 2m 내밀기, 분홍 기둥 4.5m, 분홍 띠 1m, Presto24 간판 사진 색·조명). 시안 docs/mockups/lille_resto24_pillars.png, 적용 화면 lille_resto24_pillars_applied.jpg. extras.js v=94
+- (0.340) 2026-12-10 배포: 새 플레이 캐릭터 블랙레드(고르기 카드 3장, chars/idle.js v=285, chars/blackred/, 대사는 임시로 잭 대사)·서울6 깐부치킨·서초파라곤·한화오벨리스크·릴5 Resto24 2안 합침, extras.js v=94
+- 2026-12-10 맨해튼12: 원 밴더빌트(4안, city.js ov·h:30 받침, extras.js 원 밴더빌트 블록: 네 뿔대 유리 기둥 397m + 첨탑 427m, SUMMIT 유리 상자 300m, 동쪽 유리 입구, 밤 불빛. 게임 화면 docs/mockups/ny_vand_game.jpg, window.__ov)
+- (0.341) 2026-12-10 서울: 바나프레소를 강남대로 359에서 서초대로78길 26 삼성타운점(강남선인빌딩 bld 2812)으로 옮김. 앞문 78길·후문 55길(작은 유리문+세로 돌출 간판), 그 건물 엔진 기본 상점 뺌 (시안 seoul_banapresso_samsungtown 2번, 실제 사진 못 찾음)
+- (0.341) 2026-12-10 서울: 놀란치킨 강남역점(서초파라곤 1층 뒤편 55길 쪽 북쪽 끝 14m, 노란 띠·빨간 글자·흰 닭, 시안 seoul_nolan 1번, 실제 사진 못 찾음)
+- (0.341) 2026-12-10 배포: 맨해튼12 원 밴더빌트·잭 의상 2벌(미 해병대 전투복·근무복)·서울7 바나프레소 이전·놀란치킨·어려운 일 13 새 행인 8종 합침, city.js v=80, extras.js v=95
 - 2026-12-10 잠실11: GS25 석촌호수점·팔팔감자탕·세븐일레븐(extras.js lm11)

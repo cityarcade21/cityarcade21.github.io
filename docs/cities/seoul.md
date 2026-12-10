@@ -120,3 +120,27 @@
 - 래미안(시안 seoul_woosung2 B1): extras.js 끝 raeBuild. OSM 동 번호로 지도 건물 9채를 찾음(RAE 목록: 에스티지S 201~205, 리더스원 109~112). 흰 벽+짙은 회색 띠(12m마다) 무늬, 1층 필로티(짙은 안쪽 층 + 모서리 흰 기둥), 꼭대기 유리 왕관 두 단. 문주는 사임당로 남쪽 112동 앞 45m(시안은 70m였으나 동쪽 끝 낮은 건물 bld 1914와 겹쳐 줄임), 양끝 덩어리는 CX.solids. 게임 모습 seoul_raemian_ingame.png·_gate.png
 - 사용자 선택 2: 리더스원 103~108동(101·102는 지도에 없음)과 래미안 서초에스티지 101~104동도 같은 모양(RAE 목록 19채). 게임 모습 seoul_raemian_ingame_estige.png
 - 사용자 선택 4(전부): 리더스원 단지 안 소나무 90그루·놀이터(raeYard, 106~109동 사이 x44 z796, 로켓 탑·초록 관 미끄럼틀·파란 공 집, 사진 seoul_raemian_ref.jpg 맨 아래). 나무 자리는 OSM 단지 땅 안에서 건물·길과 5m 넘게 떨어진 곳을 미리 계산해 RTREE에 넣음(지도를 바꾸면 다시 계산). 동 번호: 동마다 가장 긴 벽 두 곳 꼭대기 아래 "RAEMIAN"+번호(raeNum, 짙은 회색, 최대 13m). 게임 모습 seoul_raemian_ingame_yard.png
+- 삼성화재 서초사옥(강남대로 355, OSM way 871868156, 지도 bld 1920 가운데 102,397, 89m): 사용자 선택 시안 seoul_samsungfire.html 3번(붉은 화강석 + 금빛 유리, 계단식 모서리 두 단, 맨 위층 짙은 돌 띠, 1층 검은 창틀 유리). extras.js 끝 sfBuild. 탑 실제 사진은 못 찾음(1층 폴 바셋 사진 seoul_samsungfire_ground_ref.jpg만, 위키 사진 seoul_samsungfire_ref.jpg는 옛 을지로 본사로 보임). 간판 없음. 게임 모습 seoul_samsungfire_ingame.png
+- 고르지 않은 것(하지 않음): 래미안 동 번호 밤 불빛, 에스티지S 단지 나무
+
+## 서울5 → 서울6 (2026-12-10, 대화가 길어져 넘김)
+- 브랜치 claude/seoul-flatmerge. 배포됨: 0.324(우성5차 둘레·래미안 19개 동·문주), 0.325(리더스원 소나무·놀이터·동 번호). 배포 요청함: 삼성화재 서초사옥(a3a856d 이후) → `git fetch origin main` 후 CHANGELOG·실제 주소로 반영 확인
+- 삼성화재 1층 폴 바셋 간판: 시안 seoul_samsungfire_cafe.html 3번(처마 검은 띠), extras.js sfSign. 강남대로 쪽 면은 지도 계산(방향 [.8,-.6])으로 고름
+- 깐부치킨 서초삼성타운점: OSM node 12074740068, 지도 bld 2035(가운데 27.9,442.3, 70m). 시안 seoul_kkanbu.html 1번, extras.js kbSign. 지점 외관 사진 못 찾아 뉴스 사진 속 상표를 따름
+- 남은 일 후보: 래미안 동 번호 밤 불빛, 에스티지S 단지 나무
+
+## 서울6 (2026-12-10)
+- 서초파라곤(서초대로74길 29, 지도 bld 45, 47m)·강남역 한화오벨리스크(74길 27, bld 572, 45m): 시안 docs/mockups/seoul_paragon.html A1·B1, 실제 사진 seoul_paragon_ref.jpg·seoul_obelisk_ref.jpg(당근 부동산 단지 페이지). extras.js 끝 pgBuild·obBuild(엔진 건물 대신 그림, 엔진 기본 상점 없음). 게임 모습 seoul_paragon_ingame.png·seoul_obelisk_cu_ingame.png
+- 파라곤: 북쪽 끝이 낮은 4단 계단 + 유리 경사(사진은 74길에서 동쪽을 보고 찍어 왼쪽=북쪽), 크림색 세로 구역 2곳은 5.7m부터(아래는 청류벽·스타벅스 간판). 스타벅스는 사용자 답 "서초파라곤 1층" → 지금 자리(74길 쪽 면, 청류벽 옆) 그대로 둠. 엔진 상점이 사라져 이제 파라곤 1층으로 보임
+- 오벨리스크는 파라곤 북쪽(시안 C 그림은 남쪽으로 잘못 그림). 74길 쪽 1층 CU(OSM 점, 진열대 그림)·남쪽 옆 bread&co·고리 조형물
+- CU를 왼편(북쪽) 가게 자리까지 넓힘(간판 17m). 깐부치킨·파라곤·오벨리스크 배포 요청함(8b5f09f) → `git fetch origin main` 후 CHANGELOG·실제 주소로 반영 확인
+
+## 서울6 → 서울7 (2026-12-10, 사용자가 "서울7에서"라고 해서 넘김)
+- 브랜치 claude/seoul-flatmerge
+- 할 일(사용자 요청): "CU 뒷건물 바나프레소 앞문·후문 다 만들기". 사용자가 건물 주소를 **서초대로78길 26**이라고 알려 줌
+- 서울6이 잘못 짚은 것: 강남대로 359 대우도씨에빛2(지금 shops4의 바나프레소 앞문, roadEdge(84,339,'Gangnam-daero'))로 보고 시안 docs/mockups/seoul_banapresso_back.html을 만듦 → 사용자 주소와 다름. 서초대로78길 26을 nominatim·OSM으로 찾아 그 건물의 앞문·후문을 다시 시안으로(실제 사진 먼저 찾기). 지금 강남대로 359 바나프레소를 옮길지·그대로 둘지는 사용자에게 번호로 묻기
+- 참고: 오벨리스크(bld 572) 동쪽은 강남대로55길, 그 건너 bld 2813(22.7,297.5, 59m)·2155(22,327)·2191, 그 동쪽이 서초대로78길. 사진 찾기는 당근 부동산 단지 페이지(realty.daangn.com/complexes/<id>)의 매물 사진에 외관이 섞여 있을 때가 있음. OSM은 mail.ru overpass(504가 나면 api.openstreetmap.org/api/0.6/... 직접)
+
+## 서울7 (2026-12-10)
+- 바나프레소 삼성타운점(서초대로78길 26 강남선인빌딩, 지도 bld 2812 가운데 16.3,283.2, 55m): 사용자 선택 시안 docs/mockups/seoul_banapresso_samsungtown.html 2번. extras.js shops4: 앞문 roadEdge(29.8,279.7,'Seocho-daero 78-gil')(정식 가게, 예전 359 모양), 후문 roadEdge(7.6,291,'Gangnam-daero 55-gil')(면 남쪽, 작은 유리문 + 세로 돌출 간판, 밤 분홍 네온). 강남대로 359 바나프레소는 사용자 선택으로 없앰. 그 건물 엔진 기본 상점은 noShop으로 뺌(isSI). 가게·건물 실제 사진은 못 찾음(다이닝코드·식신 등 자동 접속 거부, 카카오 검색은 막힘). 게임 모습 seoul_banapresso_samsungtown_ingame.png·_back_ingame.png
+- 놀란치킨 강남역점(서초대로74길 29 1층): 사용자 말씀대로 파라곤 뒤편(55길 쪽 면) 북쪽 끝, 바나프레소 후문 쪽. 시안 seoul_nolan.html 1번, extras.js shops4 roadEdge(-7,316,'Gangnam-daero 55-gil') 폭 14m. 실제 사진 못 찾음. 게임 모습 seoul_nolan_ingame.png

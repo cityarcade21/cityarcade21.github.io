@@ -1,0 +1,40 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=390">
+<title>삼성화재 서초사옥 시안</title>
+<style>body{margin:0;background:#eef0f3;font-family:-apple-system,"Noto Sans KR",sans-serif;color:#222;width:390px}
+h1{font-size:18px;margin:14px 14px 4px}.s{font-size:12.5px;color:#555;margin:0 14px 10px;line-height:1.5}
+.row{display:flex;gap:8px;margin:0 14px 12px}.row img{width:100%;border-radius:8px;display:block}.row b{font-size:11px;color:#666;display:block;margin-top:3px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 14px}.c{background:#fff;border-radius:10px;padding:6px}
+.c h2{font-size:13.5px;margin:2px 2px 4px}.c p{font-size:11px;color:#555;margin:4px 2px 2px;line-height:1.4}canvas{width:100%;border-radius:6px;display:block}</style></head><body>
+<h1>삼성화재 서초사옥 (강남대로 355)</h1>
+<div class="s">20층 89m, 바닥 29×22m, 우성5차 동쪽 강남대로 가. 탑 전체 실제 사진은 못 찾음(위성 사진: 옆면 짙은 유리, 지붕 위 설비). 1층은 폴 바셋 매장 사진 참조(검은 창틀 유리). 간판은 다른 명소처럼 회사 이름 대신 "SEOCHO FIRE TOWER"·"서초파이어타워"(바꿀 수 있음)</div>
+<div class="row"><div><img src="seoul_samsungfire_ground_ref.jpg" style="height:200px;object-fit:cover"><b>실제 1층 (polle.com)</b></div><div><img src="seoul_samsungfire_ref.jpg" style="height:200px;object-fit:cover"><b>위키백과 삼성화재 사진(옛 을지로 본사로 보임)</b></div></div>
+<div class="grid">
+<div class="c"><h2>1. 짙은 청회색 유리</h2><canvas id="a" width="340" height="560"></canvas><p>짙은 청회색 유리, 가는 세로 줄, 1층 검은 창틀 카페</p></div>
+<div class="c"><h2>2. 1번 + 꼭대기 띠</h2><canvas id="b" width="340" height="560"></canvas><p>꼭대기 2층 짙은 띠와 흰 이름, 밤엔 윗선 흰 불빛</p></div>
+<div class="c"><h2>3. 붉은 화강석 + 금빛 유리</h2><canvas id="c" width="340" height="560"></canvas><p>위키 사진처럼 계단식 모서리, 붉은 갈색 돌 + 금빛 유리</p></div>
+<div class="c"><h2>4. 은색 반사 유리</h2><canvas id="d" width="340" height="560"></canvas><p>삼성타운처럼 밝은 하늘빛 유리, 층마다 은색 가로 띠</p></div>
+</div><div style="height:20px"></div>
+<script>
+function draw(id,o){const cv=document.getElementById(id),x=cv.getContext('2d'),W=340,H=560,gy=500;
+ const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#8db8e2');g.addColorStop(1,'#e4edf5');x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.fillStyle='#d9d4c9';x.fillRect(0,gy,W,H-gy);x.fillStyle='#3a3d44';x.fillRect(0,gy+30,W,30);
+ const L=70,R=270,T=gy-420,fh=(gy-T)/20;
+ if(o.t==='granite'){ // 계단식 모서리
+  for(let i=0;i<3;i++){x.fillStyle=i%2?'#7c4a3c':'#8d5646';x.fillRect(L-10+i*6,T+20,8,gy-T-20);x.fillRect(R+2-i*6,T+20,8,gy-T-20)}
+  x.fillStyle='#8d5646';x.fillRect(L,T,R-L,gy-T);
+  for(let f=1;f<20;f++){const y=T+f*fh;x.fillStyle='#c9a45a';x.fillRect(L+4,y+3,R-L-8,fh-8);x.fillStyle='rgba(255,240,200,.35)';x.fillRect(L+4,y+3,R-L-8,3)}
+  x.fillStyle='#6a3b30';x.fillRect(L,T,R-L,fh)}
+ else{const base=o.t==='silver'?['#a9c4da','#d6e5ef']:['#3d5568','#5d7487'];const gg=x.createLinearGradient(L,0,R,0);gg.addColorStop(0,base[0]);gg.addColorStop(.6,base[1]);gg.addColorStop(1,base[0]);
+  x.fillStyle=gg;x.fillRect(L,T,R-L,gy-T);
+  for(let c=L;c<=R;c+=o.t==='silver'?25:10){x.fillStyle=o.t==='silver'?'rgba(255,255,255,.5)':'rgba(20,30,40,.55)';x.fillRect(c,T,1.5,gy-T)}
+  for(let f=1;f<20;f++){const y=T+f*fh;x.fillStyle=o.t==='silver'?'#e8eef2':'rgba(25,35,45,.6)';x.fillRect(L,y,R-L,o.t==='silver'?3:1.5)}
+  x.fillStyle='rgba(255,255,255,.18)';x.beginPath();x.moveTo(L,T+60);x.lineTo(R,T+10);x.lineTo(R,T+90);x.lineTo(L,T+140);x.fill()}
+ if(o.top){x.fillStyle='#1f2a33';x.fillRect(L,T,R-L,fh*2);x.fillStyle='#fff';x.font='bold 12px sans-serif';x.textAlign='center';x.fillText('SEOCHO FIRE TOWER',(L+R)/2,T+fh*1.25);x.fillStyle='#f4f8ff';x.fillRect(L,T-2,R-L,2)}
+ // 지붕 설비
+ x.fillStyle='#bfc3c6';x.fillRect(L+30,T-14,60,14);x.fillRect(R-80,T-10,40,10);
+ // 1층: 검은 창틀 유리 카페
+ const gf=gy-fh*1.4;x.fillStyle='#24272b';x.fillRect(L,gf,R-L,gy-gf);x.fillStyle='#e9d3a4';for(let c=L+6;c<R-6;c+=20){x.fillRect(c,gf+5,15,gy-gf-8)}
+ x.fillStyle='#24272b';x.fillRect(L,gf,R-L,4);x.fillStyle='#fff';x.font='bold 9px sans-serif';x.textAlign='center';x.fillText('CAFE',L+40,gf-3);
+ x.fillStyle='#2f6e40';for(const t of [30,310]){x.beginPath();x.ellipse(t,gy-22,22,16,0,0,6.3);x.fill();x.fillStyle='#4a3a2a';x.fillRect(t-2,gy-8,4,8);x.fillStyle='#2f6e40'}}
+draw('a',{t:'dark'});draw('b',{t:'dark',top:1});draw('c',{t:'granite'});draw('d',{t:'silver'});
+</script></body></html>
