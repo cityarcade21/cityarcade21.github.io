@@ -49,7 +49,13 @@
 - scalp.py: 볼·턱 옆 제외 조건 추가(갸름한 얼굴에서 볼에 머리색 얼룩이 생겼음)
 - 순서: build(cfg_faceN) → makeup → hairlen → dress → rig → expr → youth → scalp
 
-## 다음 할 일 (사용자 답 대기: 얼굴 후보 v7, 피부 후보 v6)
+## v8 얼굴 후보 (docs/mockups/pixie3d_v8_face.png, 2026-12-10 사용자 선택 대기)
+- v7 후보 4개는 사용자가 모두 고르지 않음. 피부는 v6의 2번(섞기 0.4, 빛 0.1)으로 확정
+- `cfg_face1~4.json`을 새 후보로 바꿈: 1 큰 눈 갸름형(youth S=0.4), 2 부드러운 둥근형(S=0.7), 3 도톰한 입술형(S=0.5), 4 동양풍 부드러운형(asian 0.55 섞음, S=0.5, 키가 조금 작아짐). youth는 모두 `CHEEK=0`(볼이 처져 보여서), eyesize.py는 쓰지 않음(눈알이 튀어나와 보임)
+- 피부 순서: `skinwhite.py <원본> skin.jpg 0.4` → build → `LID=0.12 makeup.py ... skin_mk.jpg 0.9` → (뒤 단계) → scalp. 하얗게 한 뒤에 화장을 올려야 입술 색이 남는다
+- 표정: 시안은 `{'mouth-corner-puller':0.4,'mouth-elevation':0.1}`(기본 smile은 한쪽으로 비웃는 듯 보였음), `addPixie({glow:0.1})`
+
+## 다음 할 일 (사용자 답 대기: 얼굴 후보 v8)
 - 얼굴이 남자 같음 → 귀여운 여자 얼굴로 (cfg targets 조정: 큰 눈, 작은 코·턱, 둥근 볼, 어린 얼굴 등)
 - 원피스를 연한 블루로 (dresstex.py 색, 치마 꽃잎 pixie.js pm·pm2 색도 맞추기)
 - 눈썹 아주 얇게 (brow 텍스처 가늘게, 또는 eyebrow 재료 바꾸기)
