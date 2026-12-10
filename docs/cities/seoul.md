@@ -128,3 +128,8 @@
 - 삼성화재 1층 폴 바셋 간판: 시안 seoul_samsungfire_cafe.html 3번(처마 검은 띠), extras.js sfSign. 강남대로 쪽 면은 지도 계산(방향 [.8,-.6])으로 고름
 - 깐부치킨 서초삼성타운점: OSM node 12074740068, 지도 bld 2035(가운데 27.9,442.3, 70m). 시안 seoul_kkanbu.html 1번, extras.js kbSign. 지점 외관 사진 못 찾아 뉴스 사진 속 상표를 따름
 - 남은 일 후보: 래미안 동 번호 밤 불빛, 에스티지S 단지 나무
+
+## 서울6 (2026-12-10)
+- 서초파라곤(서초대로74길 29, 지도 bld 45, 47m)·강남역 한화오벨리스크(74길 27, bld 572, 45m): 시안 docs/mockups/seoul_paragon.html A1·B1, 실제 사진 seoul_paragon_ref.jpg·seoul_obelisk_ref.jpg(당근 부동산 단지 페이지). extras.js 끝 pgBuild·obBuild(엔진 건물 대신 그림, 엔진 기본 상점 없음). 게임 모습 seoul_paragon_ingame.png·seoul_obelisk_cu_ingame.png
+- 파라곤: 북쪽 끝이 낮은 4단 계단 + 유리 경사(사진은 74길에서 동쪽을 보고 찍어 왼쪽=북쪽), 크림색 세로 구역 2곳은 5.7m부터(아래는 청류벽·스타벅스 간판). 스타벅스는 사용자 답 "서초파라곤 1층" → 지금 자리(74길 쪽 면, 청류벽 옆) 그대로 둠. 엔진 상점이 사라져 이제 파라곤 1층으로 보임
+- 오벨리스크는 파라곤 북쪽(시안 C 그림은 남쪽으로 잘못 그림). 74길 쪽 1층 CU(OSM 점, 진열대 그림)·남쪽 옆 bread&co·고리 조형물
