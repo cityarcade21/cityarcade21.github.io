@@ -35,13 +35,13 @@ def hoodS(x, y, z):
 
 S = hoodS(x, y, z)
 headw = (sw * np.isin(si, [bi['head'], bi['neck_01']])).sum(1)
-cap = (y > 8.3) & (S > 0.15) & ((sw * np.isin(si, [bi[n] for n in B if n.startswith(('hand','index','middle','ring','pinky','thumb','lowerarm'))])).sum(1) < 0.1)
+cap = (y > 8.3) & (S > 0.02) & ((sw * np.isin(si, [bi[n] for n in B if n.startswith(('hand','index','middle','ring','pinky','thumb','lowerarm'))])).sum(1) < 0.1)
 use = np.where(cap)[0]; tri = I[cap[I].all(1)]
 remap = -np.ones(len(P), int); remap[use] = np.arange(len(use))
-s = np.clip((S[use] - 0.15) / 0.85, 0, 1) * np.clip((y[use] - 8.3) / 0.4, 0, 1); s = s * s * (3 - 2 * s)   # 어깨 망토는 칠로만(껍질 테두리가 가슴에서 들쭉날쭉해서)
+s = np.clip((S[use] - 0.02) / 0.98, 0, 1) * np.clip((y[use] - 8.3) / 0.4, 0, 1); s = s * s * (3 - 2 * s)   # 어깨 망토는 칠로만(껍질 테두리가 가슴에서 들쭉날쭉해서)
 PU = LOOK['puff']
 if LOOK['down']: off = (0.06 + 0.16 * np.clip(-(z[use] - 0.3) / 0.8, 0, 1)) * s
-else: off = (0.04 + PU * np.clip((y[use] - 9.2) / 1.0, 0, 1) + 0.6 * PU * np.clip(-(z[use] - 0.3) / 1.0, 0, 1) + 0.05 * (y[use] < 8.4)) * s
+else: off = (0.04 + 0.55 * PU * np.clip((y[use] - 9.2) / 1.0, 0, 1) + 0.6 * PU * np.clip(-(z[use] - 0.3) / 1.0, 0, 1) + 0.05 * (y[use] < 8.4)) * s
 hp = P[use] + N[use] * off[:, None]
 # 천처럼 매끈하게(귀·코 굴곡 지우기): 같은 자리 꼭짓점을 묶어 이웃 평균으로 여러 번
 ku = inv[use]; uk, kinv = np.unique(ku, return_inverse=True)
@@ -57,7 +57,7 @@ for _ in range(10):
 hp = Q[kinv]
 # 뾰족한 꼭대기: 머리 위 뒤쪽을 위·뒤로 당김
 if LOOK['peak'] > 0:
-    q = hp - np.array([0, 10.55, -0.55]); g_ = np.exp(-(q ** 2).sum(1) / 0.5)
+    q = hp - np.array([0, 10.55, -0.55]); g_ = np.exp(-(q ** 2).sum(1) / 0.9)
     hp += np.outer(g_ * LOOK['peak'], [0, 0.75, -0.65])
 
 t = remap[tri]
