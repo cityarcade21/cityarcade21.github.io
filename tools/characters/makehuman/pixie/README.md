@@ -81,3 +81,9 @@
 - 체형: `python3 -I pixie/slim.py pixie/cfg_face1.json <cfg> <1~4>` (1 날씬, 2 아주 날씬, 3 가녀린 요정, 4 가녀리고 긴 다리). 팔 둘레를 0.9까지 줄이면 팔꿈치가 울퉁불퉁해져 0.75로 낮춤
 - 원피스: `FLARE=0 GAP=0.02 SM=12 HEMD=6.0`으로 dress.py 실행(몸을 따라 붙고 허벅지 중간까지), 꽃잎 치마는 `addPixie({glow:0.1,skirt:{off:1}})`로 뺌. 꽃잎 치마를 좁혀 남기는 방법(`skirt:{r,tilt,w,len}`)은 틈이 벌어져 쓰지 않음
 - 한 벌 만들기: `FLARE=0 GAP=0.02 SM=12 HEMD=6.0 bash pixie/make.sh <R> <텍스처 폴더> <새 출력> <cfg>` (v8 확정 4~8번을 묶음)
+
+## v10 체형 확정·자세 후보 (docs/mockups/pixie3d_v10_pose.png, 2026-12-10 자세는 사용자 선택 대기)
+- 체형: v9의 4번(가녀리고 긴 다리, `slim.py ... 4`)으로 진행. 사용자가 "4"라고 답했는데 보기 4번(그림 1번)이 아니라 그림 4번으로 이해했고, 사용자에게 그렇게 알림
+- 자세: `pose.js`의 `pxLeg()`가 까치발·한 발 들기를 만들고 딛는 발에 맞춰 몸을 올린다. 후보 4개는 `s_pose.json`(1 까치발 짜잔, 2 한 발 들기, 3 발끝 콕 인사, 4 날아오를 듯)
+- 찍기: `MHDIR=<O> MODEL=m.json EXTRA=$PWD/../pixie/pixie.js,$PWD/../pixie/pose.js python3 run.py ../pixie/s_pose.json <접두어>`
+- 안 된 것: 뒷짐(팔 twist·fwd로는 팔꿈치가 바깥으로 꺾임), 볼에 손 대기(가는 몸에서는 팔이 머리 뒤로 감)
