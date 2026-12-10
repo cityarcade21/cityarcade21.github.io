@@ -24,3 +24,9 @@
 - 삼각형 39,188 → 7,624(몸 5,200·눈 200·부츠 480·후드 900·칼 96·렌즈 168, 이·혀 뺌). 잭 9,852보다 약 23% 적음. 후드·부츠 속 몸 면은 지움(칼·렌즈는 덮개로 안 봄)
 - 비교 그림 `docs/mockups/blackred_game_cmp.jpg`(위 고해상도, 아래 게임용). 겉모습 차이 거의 없음
 - 실제 휴대폰 확인은 안 함(게임 연결 뒤 ped_perf 등으로 잴 것). cap·swords·lens 그림이 같은 그림 3장(각 8KB)이라 연결할 때 하나로 합쳐도 됨
+
+## 고르기 카드 시안 (2026-12-10, 사용자 선택 1)
+
+- `docs/mockups/blackred_card.jpg`: 실제 고르기 화면에 BLACKRED 카드를 임시로 끼워 찍음(평소·목 풀기·허리 돌리기). 도구 `tools/tests/blackred_card_shot.js`(서버 8802)
+- 연결할 때 바꿀 것: index.html CHARS에 `{id:'blackred',name:'BLACKRED',tag:...}`, idle.js WHO에 blackred(잭 값 복사, file blackred_game.json), idle.js K.top 계산에서 swords 빼기(칼 손잡이가 머리보다 높아 틀이 커짐), 카드 폭 같게 `#chList button{flex:1 1 0;min-width:0}`(BLACKRED 이름이 길어 카드가 넓어짐), 긴 이름 글자 15px, 대체 사진 img/chars/blackred.webp 만들기
+- 소개 문구 "Talks too much"는 임시(대사는 데드풀대사1 세션)
