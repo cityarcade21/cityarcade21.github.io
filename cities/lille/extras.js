@@ -265,4 +265,70 @@ CX.init=X=>{CX._X=X;
   CX.solids=CX.solids||[];buildMetro(X);campusLamps(X)};
 // V2는 쇼핑몰·주차빌딩 칸이 들어온 뒤(inBuilding이 잡힐 때) 한 번 만든다
 let v2T=0;CX.tick=(prev=>(dt,T)=>{prev&&prev(dt,T);if(CX.v2||!CX._X||(v2T-=dt)>0)return;v2T=1;const X=CX._X;if(X.inBuilding(V2.sign[0],V2.sign[1],0)&&X.inBuilding(-520,73,0))buildV2(X)})(CX.tick);
+// ---------- 기숙사 (2026-12-10 릴4, 사용자 선택: docs/mockups/lille_dorm.html 4번 섞기 + 둘레, Résidence Galois는 lille_galois.html 1번 사진 모양만) ----------
+// DORMS: tools/lille/dorms.py가 만드는 줄. [x*10, z*10, 종류, 높이*10(0=그대로)]. G Galois(흰 판 벽) · C Camus 모양(벽돌+흰 계단실+빨간 금속판) · V Vinci 모양(벽돌+회색 경사 지붕+흰 처마)
+const DORMS=[[-553,14454,"C",0],[-315,13929,"C",0],[-92,7565,"C",0],[-71,8172,"C",0],[194,8316,"C",0],[207,7463,"C",0],[485,7048,"C",0],[532,15042,"C",0],[691,6760,"C",0],[5200,5038,"C",0],[5513,5327,"C",0],[5793,5542,"C",0],[5935,6393,"C",0],[5988,5896,"C",0],[5988,5896,"C",0],[6253,6066,"C",0],[8095,9338,"V",0],[8112,8528,"V",0],[8493,9908,"V",0],[8686,8126,"V",0],[8942,11675,"G",156],[9075,9974,"G",156],[9205,11356,"G",156],[9371,7892,"V",0],[9397,10181,"G",156],[9401,7754,"V",0],[9516,8761,"V",0],[9626,7977,"V",0],[9662,7841,"V",0],[9713,10230,"V",0],[10204,10866,"V",0]];
+const DMAP=new Map(DORMS.map(d=>[Math.round(d[0]/30)+','+Math.round(d[1]/30),d]));   // 3m 칸으로 찾기
+const dormOf=b=>{if(b._dk!==undefined)return b._dk;let cx=0,cz=0;for(const p of b.pts){cx+=p[0];cz+=p[1]}cx/=b.pts.length;cz/=b.pts.length;let f=null;
+  for(let i=-1;i<=1&&!f;i++)for(let j=-1;j<=1&&!f;j++){const d=DMAP.get((Math.round(cx/3)+i)+','+(Math.round(cz/3)+j));if(d&&Math.hypot(d[0]/10-cx,d[1]/10-cz)<1.5)f=d}
+  return b._dk=f};
+let DM=null;
+const dormMats=X=>{if(DM)return DM;const THREE=X.THREE;let sd=23;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  const tex=draw=>{const [a,x]=X.cnv(256,384),[b,y]=X.cnv(256,384);y.fillStyle='#000';y.fillRect(0,0,256,384);draw(x,y);
+    const t1=new THREE.CanvasTexture(a),t2=new THREE.CanvasTexture(b);for(const t of [t1,t2]){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=X.aniso}
+    return new THREE.MeshLambertMaterial({map:t1,emissive:0xffffff,emissiveMap:t2})};   // 가로 32m, 세로 48m, 층 3m = 24px, 아래(384)가 땅
+  const glow=(y,x0,y0,w,h,p)=>{if(r()<(p||.42)){y.fillStyle=X.WARM[Math.floor(r()*X.WARM.length)];y.globalAlpha=.5+r()*.45;y.fillRect(x0,y0,w,h);y.globalAlpha=1}};
+  const bricks=(x,wall,x0,w)=>{x.fillStyle=wall;x.fillRect(x0,0,w,384);for(let yy=0;yy<384;yy+=3){x.fillStyle=`rgba(0,0,0,${.05+r()*.05})`;x.fillRect(x0,yy,w,1)}
+    for(let i=0;i<w*2;i++){x.fillStyle=`rgba(${r()<.5?'40,10,0':'255,200,170'},.08)`;x.fillRect(x0+r()*w,Math.floor(r()*128)*3,6+r()*6,2)}};
+  const win=(x,y,x0,y0)=>{x.fillStyle='#e9e4da';x.fillRect(x0-1,y0+5,16,15);x.fillStyle='#2d3444';x.fillRect(x0+1,y0+7,12,11);glow(y,x0+1,y0+7,12,11)};
+  // Galois(실제 사진): 흰 판 벽, 4m마다 창 2개 묶음과 연하늘 판이 층마다 엇갈림, 1층(맨 아래 3.6m)은 어두운 안쪽 + 흰 기둥
+  const galois=tex((x,y)=>{x.fillStyle='#eef0f1';x.fillRect(0,0,256,384);
+    for(let f=0;f<15;f++){const y0=384-29-(f+1)*24;for(let c=0;c<8;c++){const x0=c*32;
+      if((c+f)%2){x.fillStyle='#b4c9da';x.fillRect(x0+3,y0+4,26,16)}
+      else{for(const o of [3,17]){x.fillStyle='#fbfbfa';x.fillRect(x0+o-1,y0+3,14,18);x.fillStyle='#34414f';x.fillRect(x0+o,y0+4,12,16);glow(y,x0+o,y0+4,12,16)}}}
+      x.fillStyle='rgba(0,0,0,.07)';x.fillRect(0,y0+23,256,1)}
+    x.fillStyle='#7d868e';x.fillRect(0,355,256,29);for(let c=0;c<8;c++){x.fillStyle='#e4e7ea';x.fillRect(c*32,355,4,29);glow(y,c*32+8,362,16,18,.3)}
+    x.fillStyle='#cfd3d6';x.fillRect(0,352,256,3)});
+  // Camus: 벽돌(창) 15m + 흰 계단실 2.5m(층마다 작은 창) + 빨간 세로 금속판 14.5m
+  const camus=tex((x,y)=>{bricks(x,'#9c4a36',0,120);for(let f=0;f<16;f++)for(let c=0;c<4;c++)win(x,y,c*30+8,f*24);
+    x.fillStyle='#e3e1da';x.fillRect(120,0,20,384);for(let f=0;f<16;f++){x.fillStyle='#46505c';x.fillRect(127,f*24+8,6,7);glow(y,127,f*24+8,6,7,.25)}
+    x.fillStyle='#a8282a';x.fillRect(140,0,116,384);for(let c=140;c<256;c+=6){x.fillStyle='rgba(0,0,0,.22)';x.fillRect(c,0,1,384);x.fillStyle='rgba(255,255,255,.07)';x.fillRect(c+2,0,1,384)}});
+  // Vinci: 3층 벽돌(층마다 창) + 위 흰 처마 띠(10m), 그 위는 경사 지붕(엔진 망사르)
+  const vinci=tex((x,y)=>{bricks(x,'#a85a40',0,256);for(let f=0;f<16;f++)for(let c=0;c<8;c++)win(x,y,c*32+9,f*24);
+    x.fillStyle='#f1f1ee';x.fillRect(0,384-84,256,6)});
+  DM={G:galois,C:camus,V:vinci,roof:new THREE.MeshLambertMaterial({color:0x3c434c})};
+  const all=[galois,camus,vinci];CX.tiledMats=(CX.tiledMats||[]).concat(all);for(const m of all)m.color.multiplyScalar(.62);
+  return DM};
+{const w0=CX.wallMat,r0=CX.roofMat,b0=CX.building;
+  CX.building=(b,X)=>{const d=dormOf(b);if(d){b.noShop=true;if(d[3])b.h=d[3]/10;else if(d[2]==='V'&&b.h>=10)b.h=13;d.pts=b.pts;return false}return b0(b,X)};
+  CX.wallMat=(b,h,X)=>{const d=dormOf(b);return d?dormMats(X)[d[2]]:w0(b,h,X)};
+  CX.roofMat=(b,X)=>{const d=dormOf(b);return d&&d[2]==='V'?dormMats(X).roof:r0(b,X)};
+  CX.mansard=(b,h,X)=>{const d=dormOf(b);if(!d||d[2]!=='V'||h<6)return null;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const p of b.pts){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1])}
+    const s=Math.min(x1-x0,z1-z0);return s<6?null:{mh:3,ins:Math.min(3.2,s*.3)}}}
+// 둘레(C·V만): 소나무, 세워 둔 차, 흰 말뚝, 가로등. 건물이 칸과 함께 들어오면(dormOf가 pts를 남기면) 한 번 놓는다
+let DI=null,dormT=0;
+function dormDeco(X,d){const THREE=X.THREE;if(!DI){const L=c=>new THREE.MeshLambertMaterial({color:c}),I=(g,m,n)=>{const k=new THREE.InstancedMesh(g,m,n);k.count=0;k.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(n*3).fill(1),3);k.frustumCulled=false;X.scene.add(k);return k};
+    const cone=new THREE.ConeGeometry(2.4,6,7);cone.translate(0,6.5,0);const cone2=new THREE.ConeGeometry(1.8,4,7);cone2.translate(0,9.5,0);
+    const trunk=new THREE.CylinderGeometry(.22,.3,5,6);trunk.translate(0,2.5,0);
+    DI={trunk:I(trunk,L(0x6b4a33),300),c1:I(cone,L(0x2f4a2c),300),c2:I(cone2,L(0x355330),300),body:I(new THREE.BoxGeometry(1.8,.8,4.3),L(0xffffff),200),top:I(new THREE.BoxGeometry(1.6,.6,2.3),L(0xffffff),200),
+      bol:I(new THREE.CylinderGeometry(.1,.1,.9,6),L(0xe8e8e4),300),pole:I(new THREE.CylinderGeometry(.08,.11,5,6),L(0x9aa0a6),60),lamp:I(new THREE.BoxGeometry(.5,.18,.3),(lampMat2=new THREE.MeshLambertMaterial({color:0xfff3c8,emissive:0})),60),o:new THREE.Object3D(),col:new THREE.Color()}}
+  const o=DI.o,put=(k,x,y,z,yaw,sc)=>{const m=DI[k];if(m.count>=m.instanceMatrix.count)return -1;o.position.set(x,y,z);o.rotation.set(0,yaw||0,0);o.scale.setScalar(sc||1);o.updateMatrix();m.setMatrixAt(m.count,o.matrix);m.instanceMatrix.needsUpdate=true;return m.count++};
+  const free=(x,z,r)=>X.roadD(x,z)<-r&&!X.inBuilding(x,z,r)&&!CX.solids.some(s=>Math.hypot(s[0]-x,s[1]-z)<s[2]+r);
+  let sd=Math.abs(d[0]*7+d[1]*13)%2147483646+1;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  const P=d.pts,n=P.length;let A=0;for(let i=0;i<n;i++){const a=P[i],c=P[(i+1)%n];A+=a[0]*c[1]-c[0]*a[1]}const sg=A>0?1:-1;
+  const CC=[0xb8322a,0xe8e8e6,0x23283a,0x8a8d92,0x2a5fb8,0xf2f2f0,0x3c3e42,0x9a7a3a];let cars=0,lamp=0;
+  for(let i=0;i<n;i++){const a=P[i],c=P[(i+1)%n],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<8)continue;const ux=(c[0]-a[0])/L,uz=(c[1]-a[1])/L,nx=sg*uz,nz=-sg*ux,yaw=Math.atan2(ux,uz);
+    for(let t=4;t<L-3;t+=9+rnd()*5){const off=5+rnd()*6,x=a[0]+ux*t+nx*off,z=a[1]+uz*t+nz*off;   // 소나무
+      if(rnd()<.6&&free(x,z,1.2)){const s=.8+rnd()*.45;put('trunk',x,0,z,0,s);put('c1',x,0,z,rnd()*3,s);put('c2',x,0,z,rnd()*3,s);CX.solids.push([x,z,.5])}}
+    if(L>=14&&cars<8&&rnd()<.55){for(let t=4;t<L-3&&cars<8;t+=2.6){const x=a[0]+ux*t+nx*7.5,z=a[1]+uz*t+nz*7.5;if(rnd()<.3||!free(x,z,1.6))continue;   // 앞마당 차(벽과 직각)
+      const k=put('body',x,.62,z,yaw+Math.PI/2+(rnd()<.5?0:Math.PI));if(k<0)break;put('top',x,1.3,z,yaw+Math.PI/2);DI.col.setHex(CC[Math.floor(rnd()*CC.length)]).multiplyScalar(.85);DI.body.setColorAt(k,DI.col);DI.col.lerp(new THREE.Color(0x232a33),.65);DI.top.setColorAt(k,DI.col);
+      CX.solids.push([x,z,1.3]);cars++}
+      for(let t=3;t<L-2;t+=1.8){const x=a[0]+ux*t+nx*10.6,z=a[1]+uz*t+nz*10.6;if(free(x,z,.3)){put('bol',x,.45,z);}}}   // 흰 말뚝 줄
+    if(!lamp&&L>=12){const x=a[0]+ux*L/2+nx*3.5,z=a[1]+uz*L/2+nz*3.5;if(free(x,z,.5)){put('pole',x,2.5,z);put('lamp',x+nx*.25,5.05,z+nz*.25,yaw);CX.solids.push([x,z,.25]);lamp=1}}}
+  for(const k of ['body','top'])if(DI[k].instanceColor)DI[k].instanceColor.needsUpdate=true}
+let lampMat2=null,dormNight=null;
+CX.tick=(prev=>(dt,T)=>{prev&&prev(dt,T);if(!CX._X||(dormT-=dt)>0)return;dormT=1;const X=CX._X;
+  for(const d of DORMS)if(d.pts&&!d.done&&d[2]!=='G'){d.done=1;dormDeco(X,d)}
+  if(lampMat2){const h=X.localHour?X.localHour():12,nt=h<7||h>=18.5;if(nt!==dormNight){dormNight=nt;lampMat2.emissive.setHex(nt?0xffe7b0:0)}}})(CX.tick);
+CX.dorms=()=>({n:DORMS.length,built:DORMS.filter(d=>d.pts).length,deco:DORMS.filter(d=>d.done).length,trees:DI?DI.c1.count:0,cars:DI?DI.body.count:0,bol:DI?DI.bol.count:0});   // 시험용
 return CX})();

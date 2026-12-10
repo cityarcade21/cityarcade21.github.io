@@ -34,8 +34,14 @@
 - 쇼핑몰·출구·차는 그 칸 건물이 들어온 뒤(inBuilding이 잡힐 때) CX.tick에서 한 번 만든다. 밤엔 아치 등·유리문·간판·출구 유리가 켜짐. 시험용 `CITY_X.v2`
 - 안 한 것: 주차 칸 흰 줄, 실제 휴대폰 성능 확인
 
+## 기숙사 (2026-12-10 릴4, 사용자 선택: lille_dorm.html 4번 섞기+둘레, Galois는 lille_galois.html 2번 사진 모양만)
+- `tools/lille/dorms.py dorm.json cities/lille`: OSM building=dormitory 윤곽(out body geom)과 칸 건물을 맞춰 extras.js `DORMS` 줄을 만든다(31채: G 4·C 16·V 11). 지도를 다시 만들면 다시 돌림
+- G Résidence Galois A~D: 흰 판 벽, 창 2개 묶음/연하늘 판 엇갈림, 1층 어두운 안쪽+흰 기둥, 5층 15.6m(실제 사진 lille_ref/dorm_galois.jpg, location-etudiant.fr, 시안 참고용만). 둘레 꾸미기 없음
+- C Camus·Bachelard·Boucher·Pythagore: 벽돌+흰 계단실+빨간 세로 금속판. V Vinci·Village Galois·Gustave Eiffel: 벽돌 3층+흰 처마+회색 경사 지붕(엔진 CX.mansard, 높이 13m)
+- C·V 둘레: 소나무, 앞마당 차, 흰 말뚝 줄, 가로등(밤에 켜짐). 칸이 들어오면 한 번 놓음(InstancedMesh, 시험용 `CITY_X.dorms()`). 적용 화면 `docs/mockups/lille_dorm_applied.jpg`
+- 사용자 요청 'Galois 앞에 Resto24': OSM·검색에 없음, 무엇인지 사용자에게 물어 둠
+
 ## 남은 일
-- 기숙사 꾸미기(시안 먼저)
 - 배포 뒤 실제 주소 확인
 - 휴대폰 성능 확인
 
