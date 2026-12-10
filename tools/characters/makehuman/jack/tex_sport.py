@@ -2,8 +2,8 @@
 # python3 tex_sport.py <출력폴더> 06|07
 #   06 축구: 파란 유니폼(어깨~소매 흰 띠, 둥근 목 흰 테, 등번호 10) + 흰 반바지(옆 파란 줄) + 파란 긴 양말(윗단 흰 띠)
 #      모양: NOCOL=1 NECK=6.05 YV=5.85 SL1=0.55 SHORTS=-1.3 PFLARE=0.12 SOCK=-3.5 V=06 python3 suit.py base.json soccer.json
-#   07 테니스: 흰 폴로(깃·소매 끝 남색 가는 줄, 단추 2개) + 흰 반바지
-#      모양: SL1=0.6 SHORTS=-1.1 PFLARE=0.08 V=07 python3 suit.py base.json tennis.json
+#   07 테니스: 흰 폴로(단추 2개, 2026-12-10 사용자 승인·남색 줄 뺌) + 흰 반바지
+#      모양: SL1=0.6 SHORTS=-1.1 PFLARE=0.08 V=07 python3 suit.py base.json tennis.json(게임 chars/jack/outfits/tennis.json, list.json tennis_01)
 # UV(tex_suit.py와 같음): 셔츠 몸판 v .02~.78(u .5 앞 가운데, 0/1 뒤), 소매 v .80~.98, 깃 v .985~; 바지 u 0 앞 가운데 v .02 허리~.98 밑단; 벨트 u .5 앞
 import sys, os
 import numpy as np
@@ -44,10 +44,9 @@ if VN == '06':
 elif VN == '07':
     wh = hx('#f7f7f4'); nv = hx('#2a3a66')
     A = wh * np.ones((N, N, 1)) * mesh(0.03)
-    A[sl & (v > 0.955)] = wh * 0.95; A[sl & (np.abs(v - 0.945) < 0.004)] = nv     # 소매 끝 골지·줄
-    A[col & (v > 0.993)] = nv
-    A[body & (np.abs(u - 0.5) < 0.012) & (v > 0.6)] = wh * 0.9                    # 앞 단추 여밈
-    for vv in (0.66, 0.72):
+    A[sl & (v > 0.955)] = wh * 0.95                                              # 소매 끝 골지(남색 줄은 사용자 요청으로 뺌)
+    A[body & (np.abs(u - 0.5) < 0.012) & (v < 0.17)] = wh * 0.9                    # 앞 단추 여밈(목 쪽, v는 목이 작음)
+    for vv in (0.07, 0.13):
         d = np.hypot(u - 0.5, (v - vv) * 0.55) * N; A[body & (d < 2.3)] = hx('#d8d8d0')
     A += rng.normal(0, 1.0, (N, N, 1))
     P = wh * np.ones((n2, n2, 1)) * 0.97; P[np.abs(u2 - 0.5) < 0.004] *= 0.92     # 뒤 가운데 박음선
