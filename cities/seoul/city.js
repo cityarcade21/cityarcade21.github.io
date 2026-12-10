@@ -17,7 +17,7 @@ window.CITY={
   billboards:['SEOUL','K-POP','LIVE','CAFE','24H','KARAOKE','TAXI','NOODLES'],
   places:['Hongdae','a Seongsu cafe','Itaewon','Myeongdong','COEX','a Sinsa-dong boutique','Yeouido','Bukchon'],
   // 거리 모양(엔진 STY). 상점 이름은 32개, 게임 글자는 영어
-  style:{
+  style:{pedPal:[1.6,1,1.2,.7],
     street:'blue',lights:'bar',streetSigns:false,subway:false,shopReach:14,
     // 사람 많은 길(2026-12-08 사용자 요청): 서초사옥~강남역~신논현역(구멍 빌딩) 강남대로를 따라 원 5개. 사람 90→120명, 그쪽 비율 .35→.7
     peds:120,crowdShare:.7,crowd:[{lon:127.0264,lat:37.4966,r:150},{lon:127.0276,lat:37.4979,r:170},{lon:127.0267,lat:37.5001,r:150},{lon:127.0258,lat:37.5023,r:150},{lon:127.0250,lat:37.5045,r:160}],

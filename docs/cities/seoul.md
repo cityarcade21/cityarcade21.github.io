@@ -96,3 +96,34 @@
 - 강남역 5번 출구 도넛 가게(시안 seoul_dunkin 2번): extras.js function dunkin. 출구에서 가장 가까운 건물 벽(map bld)에 붙임. inBuilding은 init 때 비어 있어 못 씀(첫 프레임에 만들어도 안 됨) → 지도 bld를 직접 본다. 간판은 엔진 1층 선반(4m) 위 4.8m
 - 강남대로 가게 3곳(지오다노·파이브가이즈·CGV, 시안 seoul_cgv_giordano 2번·seoul_fiveguys 2번): extras.js function shops3·roadEdge(주소 좌표 가까운 건물의 강남대로 쪽 벽). 효봉빌딩(OSM relation 7718465)은 지도에 빠져 있어 tools/seoul/add_hyobong.py로 넣음 → 지도를 다시 만들면 add_lm_blds.py와 함께 다시 돌릴 것
 - 청류벽·스타벅스·바나프레소(시안 seoul_cafe3 3번, 실제 사진 참조): extras.js function shops4. 낮·밤 간판 바꿈은 엔진 ENV.night(실제 현지 시각)을 1초마다 봄. 게임은 실제 시각대로 낮·밤이 바뀜(밤 전용 아님)
+- 맥도날드 서초뱅뱅점(시안 seoul_mcd 2번, 사용자가 보낸 실제 사진 docs/mockups/seoul_mcd_ref.jpg): shops4 안. 스타벅스 글꼴 Montserrat 900(서울에서만 Google Fonts 받음, 시안 seoul_starbucks_font 2번)
+
+## seoul3 세션 끝(2026-12-09) → seoul4로 넘김
+- 만든 것(seoul3): 먼 탑 3개, 던킨(5번 출구), 지오다노·파이브가이즈·CGV(shops3, 효봉빌딩 지도 추가 tools/seoul/add_hyobong.py), 청류벽·스타벅스·바나프레소·맥도날드(shops4). 가게는 roadEdge(주소 좌표, 길 이름)로 가까운 건물의 그 길 쪽 벽에 붙이고, 간판은 엔진 1층 선반(4m) 위 4.8m
+- 새 규칙: 실제 장소는 실제 사진을 찾아 최대한 비슷하게(CLAUDE.md). 사진 찾기: polle.com/place/<id> 페이지의 cloudfront ms.jpg, 주소 좌표는 nominatim
+- 다음 할 일(사용자 요청): 서초우성아파트 만들기. 위치 단서: 우성아파트사거리(강남대로, 원점에서 x≈163 z≈477), 맥도날드 서초뱅뱅점(x≈276 z≈854) 근처. 실제 사진 먼저 찾고 시안 3~4개
+- 배포: 맥도날드까지 배포 요청함(커밋은 CHANGELOG 맨 아래로 확인)
+
+## seoul4 (2026-12-09)
+- 서초우성5차: 사용자가 시안 docs/mockups/seoul_woosung.html 1번 + 실제 자리(서초대로74길 30) 선택. 지도의 긴 아파트 동(가운데 x-89 z339, 64m)을 extras.js wsBuild가 대신 그림. 실제 사진 seoul_woosung_ref.jpg(네이버 단지 사진 2017), 게임 모습 seoul_woosung_ingame.png
+- 우성아파트사거리(강남대로×사임당로, x204 z547)의 옛 우성 1~3차는 래미안으로 재건축된 것으로 보여 만들지 않음(확인 못 함)
+- 우성5차 둘레(사용자 선택 시안 seoul_woosung2 A1, 질문3 "둘 다"): wsBuild가 501(양끝 501) + 둘레(동쪽 주차장, 북쪽 놀이터, 서쪽 나무, 담·CX.solids), ws502Build가 지도의 남쪽 ㄱ자 건물(x-64 z401, 61m)을 502로 그림(남쪽 벽 동쪽 끝 14m에 끝벽 그림). 강남대로53길 x-161~78 폭 9m(tools/seoul/narrow_53gil.py, 지도 다시 만들면 다시 돌림). 게임 모습 seoul_woosung2_ingame_n·_e.png
+- 확인 못 한 것: 502 끝벽 그림이 길에서 잘 보이는지(시험 카메라가 건물에 막힘), 낮 색
+
+## seoul4 → 서울5 (2026-12-09, 사용자가 "서울5"라고 해서 넘김)
+- 브랜치 claude/seoul-flatmerge. 우성5차 둘레·53길 좁힘은 커밋만 하고 배포 요청 안 함(첫 우성5차 eca53a3는 배포 요청함)
+- 남은 일(사용자가 고른 것): ① 502 끝벽 그림 확인 후 우성5차 둘레 배포 요청 ② 래미안(시안 docs/mockups/seoul_woosung2.html B1: 흰 벽+짙은 회색 세로 띠, 꼭대기 유리 왕관, 1층 필로티, 리더스원 길가 회색 문주 "RAEMIAN" 약 70m). 대상: 에스티지S 201~205동(우성5차 남쪽 53길 건너), 리더스원 109~112동(사임당로 남쪽). 지도 건물 위치·높이는 OSM(이 문서 위, mail.ru overpass 거울로 받음). 리더스원 사진 docs/mockups/seoul_raemian_ref.jpg, 에스티지S 사진은 못 찾음. 문주 자리는 확인 못 함(사진엔 큰 길 건널목 앞)
+- 도구: 화면 확인은 tools/tests/cam_shot.js(시험 화면은 밤처럼 어둡게 나옴), 위성 사진은 server.arcgisonline.com World_Imagery 타일(줌 18)
+
+## 서울5 (2026-12-09)
+- 502 끝벽 그림이 53길에서 잘 보임 확인 → 우성5차 둘레·53길 9m 배포 요청(73bc342)
+- 래미안(시안 seoul_woosung2 B1): extras.js 끝 raeBuild. OSM 동 번호로 지도 건물 9채를 찾음(RAE 목록: 에스티지S 201~205, 리더스원 109~112). 흰 벽+짙은 회색 띠(12m마다) 무늬, 1층 필로티(짙은 안쪽 층 + 모서리 흰 기둥), 꼭대기 유리 왕관 두 단. 문주는 사임당로 남쪽 112동 앞 45m(시안은 70m였으나 동쪽 끝 낮은 건물 bld 1914와 겹쳐 줄임), 양끝 덩어리는 CX.solids. 게임 모습 seoul_raemian_ingame.png·_gate.png
+- 사용자 선택 2: 리더스원 103~108동(101·102는 지도에 없음)과 래미안 서초에스티지 101~104동도 같은 모양(RAE 목록 19채). 게임 모습 seoul_raemian_ingame_estige.png
+- 사용자 선택 4(전부): 리더스원 단지 안 소나무 90그루·놀이터(raeYard, 106~109동 사이 x44 z796, 로켓 탑·초록 관 미끄럼틀·파란 공 집, 사진 seoul_raemian_ref.jpg 맨 아래). 나무 자리는 OSM 단지 땅 안에서 건물·길과 5m 넘게 떨어진 곳을 미리 계산해 RTREE에 넣음(지도를 바꾸면 다시 계산). 동 번호: 동마다 가장 긴 벽 두 곳 꼭대기 아래 "RAEMIAN"+번호(raeNum, 짙은 회색, 최대 13m). 게임 모습 seoul_raemian_ingame_yard.png
+- 삼성화재 서초사옥(강남대로 355, OSM way 871868156, 지도 bld 1920 가운데 102,397, 89m): 사용자 선택 시안 seoul_samsungfire.html 3번(붉은 화강석 + 금빛 유리, 계단식 모서리 두 단, 맨 위층 짙은 돌 띠, 1층 검은 창틀 유리). extras.js 끝 sfBuild. 탑 실제 사진은 못 찾음(1층 폴 바셋 사진 seoul_samsungfire_ground_ref.jpg만, 위키 사진 seoul_samsungfire_ref.jpg는 옛 을지로 본사로 보임). 간판 없음. 게임 모습 seoul_samsungfire_ingame.png
+- 고르지 않은 것(하지 않음): 래미안 동 번호 밤 불빛, 에스티지S 단지 나무
+
+## 서울5 → 서울6 (2026-12-10, 대화가 길어져 넘김)
+- 브랜치 claude/seoul-flatmerge. 배포됨: 0.324(우성5차 둘레·래미안 19개 동·문주), 0.325(리더스원 소나무·놀이터·동 번호). 배포 요청함: 삼성화재 서초사옥(a3a856d 이후) → `git fetch origin main` 후 CHANGELOG·실제 주소로 반영 확인
+- 삼성화재 1층 폴 바셋 간판: 시안 seoul_samsungfire_cafe.html 3번(처마 검은 띠), extras.js sfSign. 강남대로 쪽 면은 지도 계산(방향 [.8,-.6])으로 고름
+- 남은 일 후보: 래미안 동 번호 밤 불빛, 에스티지S 단지 나무
