@@ -52,3 +52,12 @@
 - 사용자에게 물어 둔 것(답 없음 = 하지 않음): 1 실제 주소 확인(권장) 2 주차 칸 흰 줄 3 기숙사 꾸미기 시안 4 전부 다 하기
 - 찍기 도구: `tools/tests/cam_shot.js`는 모든 물체를 보이게 해서 먼 칸의 낮은 단계 상자가 겹쳐 보임. 릴2는 안개만 끄고 찍는 간단한 스크립트를 썼음(카메라 근처를 at=으로 주기). 좌표: x=(경도-3.136)*70700, z=-(위도-50.618)*110574. 역 앞 광장 구도: 카메라 [-336,2,-112] → 아치 [-378,4.5,-99]
 - 'Auchan'은 사용자가 고른 실제 상호(로고는 안 그림). 바꾸려면 extras.js buildV2의 fillText('Auchan')
+
+## 릴3 → 릴4 인수인계 (2026-12-10)
+- 브랜치 `claude/gracious-curie-kmioaw`. 릴3이 한 일
+  - 0.324 배포 실제 주소 확인: 오텔 드 빌 역 유리 출구·아치·M 표지, 미니맵 M, V2 본관 보임
+  - Auchan 간판(사용자 선택 시안 `docs/mockups/lille_auchan.html` 3번): 철골 받침대 + 두께 0.4m 빨간 글자(뒤에 어두운 판 6장) + 밤 네온 번짐(V2_GLOW, 밤에만 보임). 판 17×4.6m, 아치 오른쪽 SX=R+8.2. 오른쪽 23m부터 29m 고층 건물이라 그 안으로 넘기면 'n'이 묻힘. 사진처럼 아치 왼쪽은 광장 5층 벽돌 건물에 가려 안 씀
+  - 주차 칸 흰 줄: V2_LOTS 칸마다 양옆 줄(빈 칸 포함, 주차장 밖으로 나가는 줄은 뺌), InstancedMesh 하나
+  - 배포 요청: Auchan 9a4f86e, 주차 줄은 아래 커밋으로 함께 요청. **실제 주소 확인 남음**(간판 낮·밤, 주차 줄)
+- 사용자에게 물어 둔 것(답 없음 = 하지 않음): 기숙사 시안 `docs/mockups/lille_dorm.html`(실제 사진 lille_ref/dorm_camus.jpg·dorm_vinci.jpg, Wikimedia Commons CC BY-SA 3.0 Frédéric Kuhlmann) 1 Camus(빨간 세로 금속판+흰 계단실) 2 Vinci(회색 경사 지붕+흰 처마) 3 섞기 4 3번+둘레(소나무·차·말뚝·가로등). 추천은 4번. 지도 데이터엔 건물 종류가 없어 적용하려면 OSM에서 building=dormitory/이름 'Résidence' 건물을 다시 골라야 함
+- 찍기: 안개만 끄고 게임 렌더러로 찍는 스크립트 방식(릴2와 같음). Auchan 간판 찾기 = AdditiveBlending 판(너비 19.55), 주차 줄 = InstancedMesh PlaneGeometry 너비 .13
