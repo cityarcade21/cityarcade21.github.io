@@ -17,3 +17,10 @@
 - 알려진 흠: 꼭대기 뾰족함이 약함(앞에서는 거의 안 보임), 두건 위로 코·입술 모양이 드러남(천 껍질로 덮어 보았으나 얼굴에 파묻혀 뺌, `bandmesh:1`로 켬), 귀가 후드 밖으로 비침
 - 5번 + 배 빨강(사용자 요청): looks/v5_belly1~3.json(belly 1 네모·2 역삼각·3 앞판 전체), 그림 docs/mockups/blackred_v3_belly.jpg
 - 확정(2026-12-10 사용자 선택): 5번 + 배 빨강 3 앞판 전체 = looks/final.json(make_br.sh 기본값), 그림 docs/mockups/blackred_final.jpg. 후드 다듬음(사용자 선택 1): peak 0.8→0.35·꼭대기 두께 절반·껍질을 얼굴 가장자리까지 늘려 패임 메움
+
+## 게임용 가벼운 모델 (2026-12-10, 사용자 선택 1)
+
+- make_br.sh 마지막에 decimate.py + textures_game.py로 만든다 → `chars/blackred/blackred_game.json` + 그림(합계 약 760KB). 게임에는 아직 연결 안 함
+- 삼각형 39,188 → 7,624(몸 5,200·눈 200·부츠 480·후드 900·칼 96·렌즈 168, 이·혀 뺌). 잭 9,852보다 약 23% 적음. 후드·부츠 속 몸 면은 지움(칼·렌즈는 덮개로 안 봄)
+- 비교 그림 `docs/mockups/blackred_game_cmp.jpg`(위 고해상도, 아래 게임용). 겉모습 차이 거의 없음
+- 실제 휴대폰 확인은 안 함(게임 연결 뒤 ped_perf 등으로 잴 것). cap·swords·lens 그림이 같은 그림 3장(각 8KB)이라 연결할 때 하나로 합쳐도 됨

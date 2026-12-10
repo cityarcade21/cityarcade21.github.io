@@ -24,4 +24,7 @@ python3 scale.py $O/r.json $O/r.json $SC   # 맨발 키 183cm
 python3 -I blackred/paint_br.py $O/r.json $R/sys $O/skin.jpg
 python3 -I blackred/gear_br.py $O/r.json $O/blackred.json $O
 rm -f $O/r.json
+# 게임용 가벼운 모델(2026-12-10): 이·혀 빼고 삼각형 약 7,600개, 후드·부츠 속 몸 면 지움
+mkdir -p $O/game && HEADY=7.9 LIPS=0 SHARP=0 TARGET='{"body":5200,"eyes":200,"shoes":480,"cap":900,"swords":96,"lens":168}' python3 decimate.py $O/blackred.json $O/tmp_game.json | tail -1 && LIPS=0 SHARP=0 python3 textures_game.py $O/tmp_game.json $O/game/ | tail -1 && rm -f $O/tmp_game.json
+mv $O/game/hero_game.json $O/game/blackred_game.json
 echo "완료: MHDIR=$O MODEL=blackred.json"
