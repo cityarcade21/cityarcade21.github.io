@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>30 록펠러 시안</title>
+<style>
+body{margin:0;background:#1b1d24;font-family:Arial,"Noto Sans KR",sans-serif;color:#eee}
+.wrap{display:flex;gap:22px;padding:22px;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:8px;align-items:center}
+.cap{font-size:17px;font-weight:700;width:390px}
+.cap small{display:block;font-weight:400;font-size:13px;color:#bbb;margin-top:3px;line-height:1.4;min-height:54px}
+.ph{width:390px;height:844px;border-radius:26px;overflow:hidden;position:relative}
+.ref{width:300px;height:844px;display:flex;flex-direction:column;gap:6px}
+.ref div{flex:1;background:#000 center/cover;border-radius:12px}
+svg{display:block}
+</style></head><body>
+<div class="wrap">
+<div class="col"><div class="cap">실제 · 30 록펠러 플라자<small>5번 애비뉴 채널 가든에서(위), 아래에서 올려다봄(아래). 연한 석회석, 세로 줄무늬 창, 양옆이 계단처럼 좁아지는 얇은 판 모양 탑(259m)</small></div><div class="ref"><div style="background-image:url(ny_rock_ref/r1.jpg)"></div><div style="background-image:url(ny_rock_ref/r2.jpg)"></div></div></div>
+<div class="col"><div class="cap">지금 게임<small>지도 건물 덩어리(254m) 그대로, 보라색 민 벽. 간판만 있음</small></div><div class="ph" id="p0"></div></div>
+<div class="col"><div class="cap">1안 · 벽만 바꾸기<small>모양은 그대로, 벽을 연한 석회석 + 세로 줄무늬 창으로</small></div><div class="ph" id="p1"></div></div>
+<div class="col"><div class="cap">2안 · 실제 모양<small>1안 + 아래 낮은 몸통(9층) 위로 얇은 탑, 위로 가며 조금씩 좁아짐(옆면은 계단 모양), 꼭대기 세로 지느러미</small></div><div class="ph" id="p2"></div></div>
+<div class="col"><div class="cap">3안 · 2안 + 밤<small>꼭대기를 아래에서 비추는 흰 조명, 창 불빛 무작위, 입구 위 금빛 조각판, 꼭대기 빨간 항공등</small></div><div class="ph" id="p3"></div></div>
+<div class="col"><div class="cap">4안 · 2안 + 전망대 + 입구<small>3안의 밤 모습에 더해, 꼭대기 계단 세 칸에 유리 난간 전망대(Top of the Rock)와 입구 위 금빛 조각판(낮 모습)</small></div><div class="ph" id="p4"></div></div>
+</div>
+<script>
+const W=390,H=844,CX=195,BASE=700;
+function rnd(s){return()=>(s=(s*16807)%2147483647)/2147483647}
+const R=(x,y,w,h,f,o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${o}/>`;
+const P=(pts,f,o='')=>`<polygon points="${pts.map(p=>p.join(',')).join(' ')}" fill="${f}" ${o}/>`;
+// 실제 모양 단면(앞 좁은 면): [아래 y, 위 y, 반폭]
+const PROF=[[BASE,600,70],[600,330,46],[330,230,43],[230,165,39],[165,128,32],[128,108,24],[108,96,16]];
+const BOXP=[[BASE,90,66]];
+function windows(prof,night,seed,lit){const r=rnd(seed);let s='';
+  for(const [yb,yt,hw] of prof){const x0=CX-hw,x1=CX+hw;
+    s+=R(x0,yt,hw*2,yb-yt,night?'#3a3a48':'url(#lime)');
+    s+=R(x1-hw*0.22,yt,hw*0.22,yb-yt,night?'rgba(0,0,0,.25)':'rgba(90,80,70,.18)');
+    for(let x=x0+3;x<x1-3;x+=5.2){ // 세로 창 줄
+      if(!night){s+=R(x,yt+3,2,yb-yt-6,'#56606e',`opacity=".75"`);}
+      else for(let y=yt+3;y<yb-4;y+=4.2){const v=r();if(v<lit)s+=R(x,y,2,2.6,v<lit*.25?'#fff2c0':'#f5c56a');}
+    }
+    s+=R(x0,yt,hw*2,1.6,night?'#555':'#efe8da');
+  }return s}
+function fins(night){let s='';const top=96;for(const dx of[-12,-6,0,6,12]){const h=dx==0?24:dx%12==0?12:18;s+=R(CX+dx-1.8,top-h,3.6,h,night?'#bdb6a6':'#e2dccd')}return s}
+function deck(){let s='';for(const [yb,yt,hw] of [[165,128,32],[128,108,24],[108,96,16]]){s+=R(CX-hw-3,yt-6,hw*2+6,6,'rgba(190,225,240,.55)','stroke="#e8f4fa" stroke-width=".8"');}return s}
+function plaque(night){return R(CX-16,BASE-52,32,18,night?'#ffd36a':'#c9a24a','rx="1.5"')+`<text x="${CX}" y="${BASE-39}" font-size="7" text-anchor="middle" fill="${night?'#6a3d00':'#3c2a10'}" font-family="Georgia" font-weight="bold">30 ROCK</text>`+R(CX-12,BASE-30,24,30,night?'#ffdf9a':'#2c2a30')}
+function scene(id,mode){ // mode 0 지금,1,2,3,4
+  const night=mode==3||mode==4&&false;const nt=mode==3;
+  let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${nt?'#0b1030':'#3f8fe6'}"/><stop offset="1" stop-color="${nt?'#2a2c55':'#a9d2f5'}"/></linearGradient>
+  <linearGradient id="lime" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d8d0c0"/><stop offset=".5" stop-color="#e6dfd0"/><stop offset="1" stop-color="#cfc6b4"/></linearGradient>
+  <radialGradient id="flood" cx=".5" cy="1" r=".9"><stop offset="0" stop-color="#fff8e6" stop-opacity=".95"/><stop offset="1" stop-color="#fff8e6" stop-opacity="0"/></radialGradient>
+  </defs>`+R(0,0,W,H,'url(#sky)');
+  if(mode==0){s+=R(CX-66,70,132,BASE-70,'#6a5684')+R(CX+30,70,36,BASE-70,'#5c4a74');}
+  else if(mode==1){s+=windows(BOXP,false,3,0);s+=R(CX-66,88,132,4,'#efe8da');}
+  else{s+=windows(PROF,nt,7,.5)+fins(nt);
+    if(nt){s+=`<ellipse cx="${CX}" cy="140" rx="48" ry="80" fill="url(#flood)" opacity=".85"/>`;s+=windows(PROF.slice(4),false,9,0).replace(/url\(#lime\)/g,'#f4ecd8');s+=fins(false)+`<circle cx="${CX}" cy="70" r="3" fill="#ff3030"/><circle cx="${CX}" cy="70" r="8" fill="#ff3030" opacity=".25"/>`}
+    if(mode==4)s+=deck();
+    if(mode>=3)s+=plaque(nt);}
+  // 채널 가든 양옆 낮은 건물(지금 게임 색 그대로)
+  const L=nt?'#4a3d3a':'#8a6c64',Rr=nt?'#20263a':'#3f4a6c';
+  s+=P([[0,250],[128,470],[128,H],[0,H]],L)+P([[W,180],[262,450],[262,H],[W,H]],Rr);
+  if(nt){const r=rnd(5);for(let i=0;i<40;i++){const x=10+r()*110,y=260+x*220/128+r()*420;if(y<BASE-8)s+=R(x,y,4,5,'#f5c56a')}}
+  // 바닥·정원
+  s+=R(0,BASE,W,H-BASE,nt?'#1c1c22':'#6f6f74')+P([[128,BASE],[262,BASE],[330,H],[60,H]],nt?'#2a2a30':'#9a958c');
+  for(const [x,y,c] of [[150,720,'#2f7a3c'],[240,720,'#2f7a3c'],[120,790,'#2a6a34'],[270,790,'#2a6a34']])s+=`<ellipse cx="${x}" cy="${y}" rx="22" ry="13" fill="${nt?'#183a20':c}"/>`;
+  // 깃발 줄
+  ['#f4c030','#2a9a4a','#2a6ad0','#e03030','#a040c0'].forEach((c,i)=>{const x=150+i*22;s+=R(x,640,1.4,62,'#ddd')+R(x+1.4,640,10,7,c)});
+  s+=`</svg>`;document.getElementById(id).innerHTML=s}
+[0,1,2,3,4].forEach(m=>scene('p'+m,m));
+</script></body></html>

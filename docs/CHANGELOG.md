@@ -777,3 +777,10 @@
 - 2026-12-10 릴: V2 둘레 지상 주차장에 칸마다 흰 줄(빈 칸 포함, InstancedMesh 하나, extras.js 캐시 v=89)
 - 2026-12-10 릴: 기숙사 31채 꾸미기 — Galois A~D 흰 판 벽(실제 사진, 시안 lille_galois 2번 사진 모양만), Camus·Bachelard·Boucher·Pythagore = 벽돌+흰 계단실+빨간 금속판, Vinci·Village Galois·Gustave Eiffel = 벽돌+회색 경사 지붕, 둘레 소나무·차·흰 말뚝·가로등(시안 lille_dorm 4번), extras.js 캐시 v=90
 - (0.336) 2026-12-10 배포: 릴4 기숙사 31채 꾸미기·Auchan 간판·주차 줄 합침(extras.js v=90)
+- (맨해튼10) 레지던스 인 메리어트(1717 브로드웨이, 54번가 북서 모서리, 게임 좌표 약 x-228 z-271) 시안 4안 docs/mockups/ny_residence_inn.png, 원본 tools/mockups/ny_residence_inn.html. 사용자 선택 기다림
+- (맨해튼10) 레지던스 인 타임스스퀘어(6번 애비뉴 서쪽 38~39번가, 지도 건물 128.6m 그대로, 사용자 선택 3안): 베이지 돌·파란 세로 창·붉은 갈색 층 띠 벽, 꼭대기 들여 깎은 층, 정면 회색 유리층·RESIDENCE INN 간판·성조기 둘, 밤 창 불빛·간판·꼭대기 조명. city.js landmarks resinn, extras.js 맨 아래 블록. 게임 화면 docs/mockups/ny_resinn_game.jpg
+- 2026-12-10 맨해튼11: 뱅크 오브 아메리카 타워(6번 애비뉴·42번가, 270.6m 그대로, 결정 꼭대기·첨탑·접힌 면)·뉴욕 타임스 빌딩(8번 애비뉴·40~41번가, 230.1m, 하얀 가로 막대·트인 모서리 X 철골·솟은 막대·마스트·주황 로비) 사용자 선택 둘 다 4안. extras.js 맨 아래 블록, city.js boa·nyt, 시안 docs/mockups/ny_boa.png·ny_nyt.png, 게임 화면 ny_boa_nyt_game.jpg
+- 2026-12-10 맨해튼11: 30 록펠러 플라자 4안(받침 45m 위 층층이 좁아지는 석회석 탑 259m, 전망대 유리 난간, 입구 금빛 조각판, 밤 꼭대기 조명·항공등). 시안 docs/mockups/ny_rock.png
+- 2026-12-10 맨해튼11: FIVE LADIES 버거집 4안(6번 애비뉴 서쪽 37~38번가 모퉁이 지도 건물 북·동쪽 1층 간판·통유리·차양, 밤 불빛, 줄 선 손님 4명·체크무늬 봉투). 시안 docs/mockups/ny_fiveladies.png
+- 2026-12-10 맨해튼12: 42가–브라이언트 파크역 입구(6번 애비뉴·40번가 세 모퉁이 계단 + 39~40번가 서쪽 엘리베이터, extras.js 맨 아래, window.__subEnt=4)
+- (0.337) 2026-12-10 배포: 맨해튼10~12(레지던스 인 타임스스퀘어·BoA 타워·NYT 빌딩·30 록펠러·FIVE LADIES·42가–브라이언트 파크역 입구) 합침, extras.js v=91

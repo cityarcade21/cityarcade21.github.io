@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>Residence Inn 시안</title>
+<style>
+body{margin:0;background:#1b1d24;font-family:Arial,"Noto Sans KR",sans-serif;color:#eee}
+.wrap{display:flex;gap:22px;padding:22px;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:8px;align-items:center}
+.cap{font-size:17px;font-weight:700;width:390px}
+.cap small{display:block;font-weight:400;font-size:13px;color:#bbb;margin-top:3px;line-height:1.4}
+.ph{width:390px;height:844px;border-radius:26px;overflow:hidden;position:relative;background:#7fa7d6}
+.ref{width:300px;height:844px;border-radius:12px;overflow:hidden;background:#000 url(ny_resinn_ref/r2.jpg) center/cover}
+svg{display:block}
+</style></head><body><div class="wrap">
+<div class="col"><div class="cap">실제 (2018, 6번 애비뉴에서)<small>베이지 돌 · 파란 세로 창 띠 · 층마다 붉은 갈색 띠 · 꼭대기 들여 깎임 · 아래 회색 유리 낮은 건물</small></div><div class="ref"></div></div>
+<div class="col"><div class="cap">1안 · 벽만 바꾸기<small>지도 건물 모양 그대로, 벽 무늬만 실제처럼</small></div><div class="ph" id="p1"></div></div>
+<div class="col"><div class="cap">2안 · 1안 + 꼭대기·아래층<small>꼭대기 들여 깎기, 아래 회색 유리층 + RESIDENCE INN 간판·성조기</small></div><div class="ph" id="p2"></div></div>
+<div class="col"><div class="cap">3안 · 2안 + 밤<small>창 불빛 무작위, 간판 빛, 꼭대기 따뜻한 조명</small></div><div class="ph" id="p3"></div></div>
+<div class="col"><div class="cap">4안 · 3안 + 가는 탑<small>지도 덩어리를 실제처럼 좁은 탑(정면 약 20m) + 양옆 낮은 건물로 나눔</small></div><div class="ph" id="p4"></div></div>
+</div>
+<script>
+function scene(id,o){
+  const night=o.night, W=390,H=844;
+  let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;
+  s+=`<defs><linearGradient id="sky${id}" x1="0" y1="0" x2="0" y2="1">${night?'<stop offset="0" stop-color="#0b1330"/><stop offset="1" stop-color="#2a2f5a"/>':'<stop offset="0" stop-color="#5d8fd0"/><stop offset="1" stop-color="#bcd3ee"/>'}</linearGradient></defs>`;
+  s+=`<rect width="${W}" height="${H}" fill="url(#sky${id})"/>`;
+  // 옆 건물(게임 같은 단순 상자)
+  const side=night?'#1c2038':'#2c3658', side2=night?'#2a2440':'#7a6a86';
+  s+=`<polygon points="0,170 70,230 70,700 0,700" fill="${side}"/><polygon points="330,250 390,200 390,700 330,700" fill="${side}"/><rect x="300" y="380" width="40" height="320" fill="${side2}"/>`;
+  // 탑
+  const thin=o.thin, tx=thin?135:95, tw=thin?120:200, top=70, base=640;
+  const stone=night?'#5a4c40':'#b08d6e', stoneD=night?'#463b32':'#9c7a5c', band=night?'#5a3226':'#8e4a34', glass=night?'#1d2a44':'#4f79a8';
+  const crown=o.crown;
+  s+=`<rect x="${tx}" y="${top+(crown?34:0)}" width="${tw}" height="${base-top-(crown?34:0)}" fill="${stone}"/>`;
+  s+=`<rect x="${tx+tw-10}" y="${top+(crown?34:0)}" width="10" height="${base-top}" fill="${stoneD}"/>`;
+  if(crown){s+=`<rect x="${tx+12}" y="${top}" width="${tw-24}" height="40" fill="${stone}"/><rect x="${tx+tw-22}" y="${top}" width="10" height="40" fill="${stoneD}"/>`}
+  const cols=thin?5:8, cw=thin?11:12, gap=(tw-20-cols*cw)/(cols-1);
+  let seed=id*97;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+  for(let y=top+(crown?42:8);y<base-14;y+=12){
+    for(let c=0;c<cols;c++){const x=tx+10+c*(cw+gap);
+      s+=`<rect x="${x}" y="${y}" width="${cw}" height="8" fill="${night&&rnd()<.38?'#ffd890':glass}"/>`;
+      s+=`<rect x="${x}" y="${y+8}" width="${cw}" height="4" fill="${band}"/>`}}
+  if(crown){for(let c=0;c<cols-1;c++){const x=tx+16+c*((tw-32)/(cols-1));s+=`<rect x="${x}" y="${top+6}" width="${cw-2}" height="24" fill="${night?'#ffd890':glass}" opacity="${night?.9:1}"/>`}}
+  if(night&&crown)s+=`<ellipse cx="${tx+tw/2}" cy="${top+10}" rx="${tw*.6}" ry="30" fill="#ffd28a" opacity=".18"/>`;
+  // 아래층
+  if(o.podium){
+    const pc=night?'#2a2e36':'#5a5f68', pg=night?'#c8a060':'#7d99ad';
+    const px0=thin?40:tx-10, pw=thin?310:tw+20;
+    s+=`<rect x="${px0}" y="580" width="${pw}" height="70" fill="${pc}"/>`;
+    for(let x=px0+8;x<px0+pw-12;x+=22)s+=`<rect x="${x}" y="590" width="16" height="22" fill="${pg}" opacity="${night?.85:.8}"/>`;
+    s+=`<rect x="${thin?tx+10:tx+40}" y="624" width="${thin?100:120}" height="18" fill="#1a1a1e"/><text x="${thin?tx+60:tx+100}" y="637" font-size="11" font-weight="700" fill="${night?'#ff6a5a':'#e23b2e'}" text-anchor="middle">RESIDENCE INN</text>`;
+    if(night)s+=`<rect x="${thin?tx+10:tx+40}" y="620" width="${thin?100:120}" height="26" fill="#ff5a4a" opacity=".12"/>`;
+    // 성조기
+    for(const fx of [thin?60:tx-4,thin?300:tx+tw+4]){s+=`<line x1="${fx}" y1="575" x2="${fx}" y2="650" stroke="#ccc" stroke-width="2"/><rect x="${fx}" y="577" width="18" height="12" fill="#c33"/><rect x="${fx}" y="579" width="18" height="2" fill="#fff"/><rect x="${fx}" y="583" width="18" height="2" fill="#fff"/><rect x="${fx}" y="577" width="8" height="6" fill="#2a3a7a"/>`}
+  }
+  // 보도·차도
+  s+=`<rect x="0" y="650" width="${W}" height="40" fill="${night?'#3a3550':'#9a8fb8'}"/><rect x="0" y="688" width="${W}" height="6" fill="#e8e0dc"/>`;
+  s+=`<rect x="0" y="694" width="${W}" height="150" fill="${night?'#2a2638':'#5e5674'}"/>`;
+  for(let x=10;x<W;x+=70)s+=`<rect x="${x}" y="765" width="36" height="5" fill="#eee" opacity=".8"/>`;
+  // 사람 몇
+  for(const [x,c] of [[60,'#d08a1f'],[220,'#24418f'],[300,'#f4f1ea']]){s+=`<rect x="${x}" y="660" width="8" height="12" fill="${c}"/><rect x="${x+1}" y="672" width="6" height="12" fill="#23283a"/><circle cx="${x+4}" cy="656" r="3" fill="#d9a07a"/>`}
+  // 게임 HUD 흉내
+  s+=`<rect x="14" y="20" width="120" height="26" rx="13" fill="#000" opacity=".45"/><text x="74" y="38" font-size="12" fill="#fff" text-anchor="middle">6 AV · W 39 ST</text>`;
+  s+=`</svg>`;document.getElementById('p'+id).innerHTML=s}
+scene(1,{});scene(2,{crown:1,podium:1});scene(3,{crown:1,podium:1,night:1});scene(4,{crown:1,podium:1,night:1,thin:1});
+</script></body></html>
