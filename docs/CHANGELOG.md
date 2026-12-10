@@ -697,3 +697,4 @@
 - 2026-12-10 재킷 열린 양쪽 일자 시안 docs/mockups/kay_outfit_blacksuit_open_try2.jpg: jacket_open.py에 DRAPE(가슴 꼭짓점 YA에서 아래로 곧게, 기울기) 추가. 1=DRAPE 0.12 W0.6 / 2=0.25 W0.6 / 3=0.12 W0.8 (승인 전)
 - 2026-12-10 재킷 앞 끝선 깃부터 밑단까지 일자 시안 docs/mockups/kay_outfit_blacksuit_open_try3.jpg(사용자 '상의 일자로 안 내려옴'): DRAPE=0.12 jacket_open.py jk W 7.5, W 1=0.5 2=0.62 3=0.75(3은 왼어깨 안쪽 흰 틈). 승인 전
 - 2026-12-10 브라 색 시안 docs/mockups/kay_outfit_blacksuit_bra_colors.jpg(재킷 2 중간 위): tex_silk 256 #f2c4cc 블러시·#e58fa3 로즈·#d6337a 핫핑크·#c48b8f 더스티로즈·#cfcfd2 라이트그레이·#9a9aa0 미디엄그레이·#5a5a62 차콜·#e9e2d6 아이보리. 승인 전
+- 2026-12-10 브라+재킷+슬랙스 옷 파일 넣음(사용자 브라 색 1·4·6): room1009/outfits/brasuit.json(재킷 열림 2 중간, 조각 bsjacket·bsbra·bspants·heels, 검정 펌프스 고정) + brasuit_bra_01 블러시 #f2c4cc · 02 더스티 로즈 #c48b8f · 03 미디엄 그레이 #9a9aa0. list.json에는 아직 안 넣음(어디서 나올지 사용자에게 물음)
