@@ -7,7 +7,8 @@ const T=THREE,D=Math.PI/180,X=new T.Vector3(1,0,0),Y=new T.Vector3(0,1,0),Z=new 
 const qa=(ax,deg)=>new T.Quaternion().setFromAxisAngle(ax,deg*D),sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
 // 사람마다: 모델 파일, 서 있는 자세(팔 내림·팔꿈치·다리 벌림·어깨 내림·손가락 굽힘), 화면에 담을 곳(머리 위~허벅지: 그림과 같은 비율)
 const WHO={jack:{acts:['neck','twist'],tw:22,tuck:0,tf:0,file:'jack_game.json',arm:-21,fwd:-3,el:8,leg:5.5,clav:-7,hang:0,fz:-18,fin:34,asp:309/583,cut:.50},
-           kay:{acts:['neck','twist'],tw:20,tuck:9,tf:0,file:'hero_game.json',arm:-31,fwd:0,el:10,leg:0,clav:0,hang:0,fz:0,fin:16,asp:284/531,cut:.47}};
+           kay:{acts:['neck','twist'],tw:20,tuck:9,tf:0,file:'hero_game.json',arm:-31,fwd:0,el:10,leg:0,clav:0,hang:0,fz:0,fin:16,asp:284/531,cut:.47},
+           blackred:{acts:['neck','twist'],tw:22,tuck:0,tf:0,file:'blackred_game.json',arm:-21,fwd:-3,el:8,leg:5.5,clav:-7,hang:0,fz:-18,fin:34,asp:309/583,cut:.50}};   // 블랙레드(2026-12-10): 잭 값 복사
 const ACTS=['reach','neck','roll','side','twist'],DUR={reach:5.2,neck:5.5,roll:4.2,side:7,twist:5.5};
 const cache={};
 function load(id){const W=WHO[id],dir='chars/'+id+'/';
@@ -30,7 +31,7 @@ function build(M,W){const root=new T.Group(),B={},BD={},bones=[];
   const K={root,B,BD,sm:sm2,U:{},E:{},FA:{},fk:{},pel:B.pelvis.position.clone(),LEG:dir('thigh_l').length()+dir('calf_l').length()};
   for(const s of ['l','r']){K.U[s]=dir('upperarm_'+s).normalize();K.FA[s]=dir('lowerarm_'+s).normalize();K.E[s]=K.U[s].clone().cross(Z).normalize();
     const h=n=>new T.Vector3().fromArray(BD[n].head);K.fk[s]=h('pinky_01_'+s).sub(h('index_01_'+s)).normalize()}
-  let top=-1e9;for(const m of M.meshes)for(const p of m.pos)if(p[1]>top)top=p[1];K.top=top;K.hipY=BD.thigh_l.head[1];K.kneeY=BD.calf_l.head[1];
+  let top=-1e9;for(const m of M.meshes)if(m.name!=='swords')for(const p of m.pos)if(p[1]>top)top=p[1];K.top=top;   /* 등의 칼은 머리보다 높아 틀 높이에서 뺌(블랙레드) */K.hipY=BD.thigh_l.head[1];K.kneeY=BD.calf_l.head[1];
   return K}
 // 한 순간의 자세. t: 흐른 시간(초), a: 지금 하는 스트레칭 이름(없으면 null), u: 그 진행(0~1)
 function pose(K,W,t,a,u,ph){const B=K.B,e=a?sm(u/.22)*sm((1-u)/.22):0;

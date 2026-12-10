@@ -168,7 +168,7 @@ def mesh_json(name, pos, uv, idx, W, NB, tex, extra=None, nsmooth=0, nmask=None)
 
 
 # ---------------- 공용: 몸통 통, 소매, 치마 묶음값 (2026-12-04, 오프숄더 니트부터 사용)
-def torso_tube(B, ytop_of_phi, HEM, OFF, FLARE=0.08, C=60, R=50, top=5.95, sec=None, spow=1.15, hem_ease=0.12, extra_r=None, hang_from=None, hang=0.97, hem_of_phi=None, top_smooth=None):
+def torso_tube(B, ytop_of_phi, HEM, OFF, FLARE=0.08, C=60, R=50, top=5.95, sec=None, spow=1.15, hem_ease=0.12, extra_r=None, hang_from=None, hang=0.97, hem_of_phi=None, top_smooth=None, drape=False, backcap=0.0, offz=None, waist=0.0, waist_soft=0.0):
     """높이마다 몸 단면 볼록 껍질로 원통 옷을 짠다. ytop_of_phi(phi): 앞(0)~등(π) 각도별 윗선 높이.
     돌려줌: dict(X 격자, ys, RR 반지름표, cz 중심, th, phi, ytop, s, inside(몸 점이 옷 안쪽인지))"""
     sec = sec or B.section
@@ -190,8 +190,36 @@ def torso_tube(B, ytop_of_phi, HEM, OFF, FLARE=0.08, C=60, R=50, top=5.95, sec=N
         y0, it = top_smooth; k = ys > y0
         for _ in range(it):
             S = RR.copy(); S[1:-1] = 0.5 * RR[1:-1] + 0.25 * (RR[2:] + RR[:-2]); RR = np.where(k[:, None], np.maximum(S, RAW), RR)
+    RRbody = RR.copy()   # 늘어뜨리기 전(몸을 따라가는) 반지름 — waist에 씀
     if hang_from is not None:   # 넉넉한 옷: 이 높이(가슴)부터 아래로는 천이 늘어져 살을 따라 크게 좁아지지 않는다
         for i in range(np.searchsorted(ys, hang_from) - 1, -1, -1): RR[i] = np.maximum(RR[i], RR[i + 1] * hang)
+    if drape and hang_from is not None:   # 2026-12-09 K 의상 19: 큰 옷이 엉덩이를 따라 등 아래가 불룩 튀어나오던 것 고침.
+        # ① hang_from 아래는 중심(cz)을 고정해 통 전체가 엉덩이 쪽으로 밀려나지 않게(대신 반지름을 그만큼 늘려 살은 감쌈)
+        # ② 각도마다 반지름을 위에서 아래로 '오목 껍질'로 펴서 천이 가슴·날개뼈에서 엉덩이 끝까지 곧게 떨어지게(허리 들어감 없음)
+        k0 = np.searchsorted(ys, hang_from); cz0 = cz[k0]; ct = np.cos(th)[None, :]
+        RR[:k0 + 1] = RR[:k0 + 1] + (cz[:k0 + 1, None] - cz0) * ct
+        RR[:k0 + 1] = np.maximum(RR[:k0 + 1], 0.05); cz = cz.copy(); cz[:k0 + 1] = cz0
+        for c in range(RR.shape[1]):
+            yy, rr = ys[:k0 + 1], RR[:k0 + 1, c]; hull = []
+            for j in range(k0, -1, -1):   # 위에서 아래로 위쪽 껍질(오목 덮개)
+                while len(hull) >= 2:
+                    a, b = hull[-2], hull[-1]
+                    if (yy[b] - yy[a]) * (rr[j] - rr[a]) - (rr[b] - rr[a]) * (yy[j] - yy[a]) <= 0: hull.pop()
+                    else: break
+                hull.append(j)
+            hi = np.array(hull[::-1]); RR[:k0 + 1, c] = np.interp(yy, yy[hi], rr[hi])
+        if backcap > 0:   # 2026-12-09: 등판은 날개뼈 높이 반지름 + backcap보다 뒤로 못 나가게(옆에서 등이 곧게). 넘는 엉덩이 살은 아래 morph로 안에 넣음
+            wb = np.clip((phi - np.pi / 2) / (np.pi / 4), 0, 1); wb = wb * wb * (3 - 2 * wb)   # 등 쪽(옆에서 45도 뒤부터)은 다 막고 옆구리로 갈수록 풀어 줌
+            lim = RR[k0][None, :] + backcap + (1 - wb[None, :]) * 1.0
+            RR[:k0 + 1] = np.minimum(RR[:k0 + 1], lim)
+    if waist > 0 and hang_from is not None:   # 2026-12-09 K 의상 19: 루즈핏도 허리는 들어가게. 옆(폭 방향)일수록 몸 따라가는 반지름(RRbody)으로 되돌림
+        ws = (np.sin(th) ** 2)[None, :] * waist; k0 = np.searchsorted(ys, hang_from)
+        tgt = RRbody.copy()
+        if waist_soft > 0:   # 자연스럽게: 몸 선을 높이 방향으로 크게 부드럽게 펴서(가우스, waist_soft=높이 단위 폭) 허리는 완만히, 엉덩이 굴곡은 덜 드러나게
+            n = int(waist_soft * 30); kx = np.arange(-n, n + 1); g = np.exp(-0.5 * (kx * 0.1 / waist_soft) ** 2); g /= g.sum()
+            sm = np.stack([np.convolve(np.pad(RRbody[:, c], n, mode='edge'), g, 'valid') for c in range(RR.shape[1])], 1)
+            tgt = np.maximum(sm, RRbody - 0.02)
+        RR[:k0] = RR[:k0] * (1 - ws) + np.minimum(tgt[:k0], RR[:k0]) * ws
     lo = np.nonzero(ys > 0.2)[0]
     if len(lo) and ys[0] < 0.8:
         hipi = np.argmax(RR[(ys > 0.2) & (ys < 2.0)].mean(1)) + lo[0]
@@ -205,7 +233,8 @@ def torso_tube(B, ytop_of_phi, HEM, OFF, FLARE=0.08, C=60, R=50, top=5.95, sec=N
         r = np.interp(Y[:, c], ys, RR[:, c]); z0 = np.interp(Y[:, c], ys, cz)
         r = r + hem_ease * np.clip((Y[:, c] - (hem[c] + 1.0)) / -1.0, 0, 1) ** 1.5
         if extra_r is not None: r = r + extra_r(Y[:, c], phi[c])
-        X[:, c, 0] = np.sin(th[c]) * (r + OFF); X[:, c, 1] = Y[:, c]; X[:, c, 2] = z0 + np.cos(th[c]) * (r + OFF)
+        oc = OFF if offz is None else OFF * np.sin(th[c]) ** 2 + offz * np.cos(th[c]) ** 2   # 2026-12-09 offz: 앞뒤(z)는 덜 띄워 루즈핏이 통통한 통이 되지 않게(폭만 넉넉)
+        X[:, c, 0] = np.sin(th[c]) * (r + oc); X[:, c, 1] = Y[:, c]; X[:, c, 2] = z0 + np.cos(th[c]) * (r + oc)
     # 몸 점이 옷 안쪽인지
     zc = np.interp(B.P[:, 1], ys, cz)
     ph = np.arctan2(B.P[:, 0], B.P[:, 2] - zc); thn = (ph - np.pi) % (2 * np.pi) / (2 * np.pi) * C
@@ -214,8 +243,16 @@ def torso_tube(B, ytop_of_phi, HEM, OFF, FLARE=0.08, C=60, R=50, top=5.95, sec=N
     rg = np.array([(1 - f) * np.interp(y, ys, RR[:, a]) + f * np.interp(y, ys, RR[:, b]) for y, a, b, f in zip(B.P[:, 1], c0, c1, fr)])
     yt = (1 - fr) * ytop[c0] + fr * ytop[c1]
     hm = (1 - fr) * hem[c0] + fr * hem[c1]
+    morph = None
+    if backcap > 0 and hang_from is not None:   # 등판 밖으로 나가는 엉덩이 살을 옷 안(rg-0.03)으로 넣기. 밑단 아래 0.8은 서서히 줄임
+        y_ = B.P[:, 1]; body = ~B.isarm & ~B.ishead & (y_ < hang_from)
+        f = np.clip((y_ - (hm - 0.8)) / 0.8, 0, 1); tgt = rg - 0.03
+        nr = np.where(body & (rb > tgt), rb - (rb - tgt) * f, rb)
+        mv = np.nonzero(np.abs(nr - rb) > 1e-3)[0]
+        d = np.stack([np.sin(ph), np.zeros_like(ph), np.cos(ph)], 1) * (nr - rb)[:, None]
+        morph = (mv, d[mv]); rb = nr
     inside = (B.P[:, 1] > hm + 0.1) & (B.P[:, 1] < yt - 0.2) & (rb < rg + OFF * 0.5)
-    return dict(hem=hem, X=X, ys=ys, RR=RR, cz=cz, th=th, phi=phi, ytop=ytop, s=s, Y=Y, inside=inside)
+    return dict(morph=morph, hem=hem, X=X, ys=ys, RR=RR, cz=cz, th=th, phi=phi, ytop=ytop, s=s, Y=Y, inside=inside)
 
 
 def _plane_pts(B, Fs, p0, n):
