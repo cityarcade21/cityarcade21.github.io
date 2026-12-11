@@ -952,3 +952,4 @@
 - 요정 고르기 카드 대체 사진(img/chars/pixie.webp)을 새 가슴 자리로 다시 찍음 (픽시14)
 - (0.361) 2026-12-12 배포: 새 인물 세리나(SERENA) 고르기 7번째·게임 연결 + 예전 상자 군중을 새 행인 모습으로(공원·파리·MoMA 줄·버스 정류장, extras.js v=101) + 요정 가슴 자리 3cm 올림·고르기 사진
 - (의상총괄, 2026-12-11) 케이 옷 전체 93벌 바둑판 한 장: docs/mockups/kay_outfits_all.jpg (Room1009 list.json 순서, view.html cam=full)
+- (의상총괄, 2026-12-11) 바니걸 귀 시안 1(승인 전): docs/mockups/kay_bunny_ears_try1.jpg. 새 도구 tools/characters/makehuman/outfits/bunny_ears.py <bunny.json> <base.json> <출력> '<설정 JSON>'(ears·earin을 굽은 귀+머리띠로 바꿈). A '{}' · B '{"fold":[null,[0.5,135,0.25]],"roll":[4,4]}' · C '{"tilt":22,"back":10,"pitch":[-28,-28],"roll":[14,14]}' · D '{"L":1.45,"W":0.3,"T":0.09,"tilt":16,"roll":[6,6],"pitch":[-8,-8],"wide":0.5}'. 찍기 view.html cam=back3&ry=-12|-62|165&cd=1.15&cy=1.78&ly=1.74
