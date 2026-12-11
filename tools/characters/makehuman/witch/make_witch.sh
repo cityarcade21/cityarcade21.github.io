@@ -13,6 +13,7 @@ python3 scale.py $O/r.json $O/r.json $SC   # 맨발 키 174cm
 python3 witch/hairmix.py $O/r.json   # 머리 섞기(MIX·TAIL 없으면 그대로)
 [ -n "$HAIRFIX" ] && python3 witch/hairfix.py $O/r.json $O   # 고른 머리 다듬기(HAIRFIX=1)
 python3 -I witch/paint_witch.py $O/r.json $O/skin_base.png $O/skin.jpg
+[ -n "$LIFT" ] && python3 witch/lift.py $O/r.json $LIFT   # 가슴 올리기(cm)
 python3 -I witch/gear_witch.py $O/r.json $O/witch.json $O
 rm -f $O/r.json
 echo "완료: MHDIR=$O MODEL=witch.json"
