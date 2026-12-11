@@ -213,3 +213,9 @@
 - 사용자: "귀 아랫부분이 아니라 끝부분만 벌어져야 하는데 전체가 벌어져 얼굴이 가로로 넓어졌다". ear-wing-incr는 귀 전체를 돌려 귀뿌리까지 밀어냄
 - 고침: cfg_v25에서 ear-wing-incr를 뺀 모델(W0)과 넣은 모델(0.75)의 차이를 귀 높이에 따라 곱하는 `eartip.py <W0 m.json> <0.75 m.json> <출력> <세기> [시작 높이]`. make.sh 뒤, skullin·headscale·scale 앞에 쓴다
 - 후보: A 세기 1.0·시작 0.45, B 2.0·0.45, C 3.2·0.45, D 2.0·0.2(중간부터 부드럽게). 줄은 얼굴 정면·비스듬히·뒤통수
+
+## v28 귀밑 턱 모서리 살 고치기 후보 (docs/mockups/pixie3d_v28_jaw.png, 2026-12-11 사용자 선택 대기)
+- 사용자: "귀 밑 턱 끝 살이 부자연스럽다, 개선해서 5가지로". 까닭: 귀를 키우는 조절값(ear-scale)이 귀 아래쪽까지 키워 귓불이 턱 모서리에 살덩이처럼 붙음. 턱 조절값만 바꿔서는(chin-bones-decr, head-invertedtriangular, jaw-drop, diamond) 거의 안 고쳐짐
+- 도구: `earlow.py`(귀 아래쪽만 사람 귀 크기로 되돌림, 귀 조절을 뺀 모델 E0가 필요), `jawsmooth.py`(귓불 아래를 매끈하게). 순서: make.sh(귀 벌림 없는 cfg) → earlow → eartip → jawsmooth → skullin → headscale → scale
+- 후보: A earlow 0.15 0.45만, B A+jawsmooth 0.6, C A+chin-bones-decr 0.8, D A+jawsmooth 0.6+chin-bones-decr 0.8, E jawsmooth 0.9+chin-bones-decr 1.0+head-invertedtriangular 0.4
+- 귀 끝 벌림은 사용자가 아직 고르지 않아 시안에는 v26의 B(세기 2.0)를 임시로 넣음
