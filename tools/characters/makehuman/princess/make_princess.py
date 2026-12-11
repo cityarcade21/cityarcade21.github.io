@@ -15,7 +15,7 @@ D, OUT, LOOKF = sys.argv[1:4]; os.makedirs(OUT, exist_ok=True)
 L = dict(nk=3, hem=-7.7, rh=4.6, bell=2.2, fold=0.24, nf=13, puff=0.7, glove=0.55, C2=208, R2=110,
          gown=[255, 143, 192], bodice=[232, 71, 143], panel=[255, 226, 238], trim=[244, 190, 80],
          hair=[122, 74, 42], eye=[120, 78, 40], tiara=[250, 200, 84], gem=[255, 79, 163], bun=0, tiara_h=0.6,
-         scalp=0.14, tiara_on='skull', tiara_off=0.1, shoes=1, brow=0.4, morph=1)
+         scalp=0.14, tiara_on='skull', tiara_off=0.1, shoes=1, brow=0.5, morph=1, makeup=1.0)
 L.update(json.load(open(LOOKF)))
 sm = lambda x: (lambda u: u * u * (3 - 2 * u))(np.clip(x, 0, 1))
 YW = 2.8; NK = L['nk']; HEM = L['hem']; NF = L['nf']
@@ -129,7 +129,9 @@ Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)[::-1]).save(OUT + '/gown.j
 
 # 4) 몸 그림(2048로 키움): 긴 장갑과 두피를 '점 값 → 삼각형 안 보간'으로 칠한다(경계가 삼각형 톱니가 되지 않게)
 body = bd.mesh; bt = Image.open(os.path.join(D, body['tex'])).convert('RGB'); bt = bt.resize((2048, 2048), Image.LANCZOS); TS = 2048
-ba = np.asarray(bt).astype(float); buv = np.array(body['uv'], float); bpx = np.stack([buv[:, 0] * TS - .5, (1 - buv[:, 1]) * TS - .5], 1)
+ba = np.asarray(bt).astype(float)
+if L['makeup']: g_ = ba.mean(2, keepdims=True); ba = np.clip((g_ + (ba - g_) * 1.12) * [1.02, 1.0, 0.985], 0, 255)   # 피부 톤을 조금 화사하게
+buv = np.array(body['uv'], float); bpx = np.stack([buv[:, 0] * TS - .5, (1 - buv[:, 1]) * TS - .5], 1)
 def raster(val):
     """점마다의 값 val을 몸 그림 좌표에 보간해 그린다(겹치면 큰 값)"""
     M = np.zeros((TS, TS)); Fs = bd.F[(val[bd.F] > 0).any(1)]
@@ -155,11 +157,17 @@ if L['glove'] < 1:
     ba = ba + (np.array(L['trim'], float) - ba) * (sm((GM - 0.42) / 0.1) * (1 - sm((GM - 0.6) / 0.1)))[..., None] * 0.9   # 장갑 윗단 금테
 if L.get('scalp'):   # 머리카락 밑 두피를 머리색으로(가닥 사이로 살이 비치지 않게). 이마 앞은 빼고, 경계는 부드럽게
     hp_ = np.array(next(m for m in B['meshes'] if m['name'] == 'hair')['pos'], float); dh, _ = cKDTree(hp_).query(bd.P)
-    sv = np.clip(0.5 + (L['scalp'] - dh) / 0.16, 0, 1) * (bd.P[:, 1] > 7.0) * (1 - sm((bd.P[:, 2] - 0.2) / 0.3) * sm((8.02 - 0.55 * np.clip(np.abs(bd.P[:, 0]) / 0.8, 0, 1.3) ** 2.5 - bd.P[:, 1]) / 0.12))   # 이마선: 가운데가 높고 관자놀이로 둥글게 내려옴
-    SM = gaussian_filter(raster(sv), 5); rng = np.random.default_rng(5)
-    al = sm((SM - 0.36 + 0.03 * gaussian_filter(rng.standard_normal((TS, TS)), (1, 3)) * 4) / 0.22)
+    sv = np.clip(0.5 + (L['scalp'] - dh) / 0.16, 0, 1) * (bd.P[:, 1] > 7.0) * (1 - sm((bd.P[:, 2] - 0.2) / 0.3) * sm((7.94 - 0.55 * np.clip(np.abs(bd.P[:, 0]) / 0.8, 0, 1.3) ** 2.5 - bd.P[:, 1]) / 0.12))   # 이마선: 가운데가 높고 관자놀이로 둥글게 내려옴
+    SM = gaussian_filter(raster(sv), 7); rng = np.random.default_rng(5)
+    al = sm((SM - 0.26 + 0.05 * gaussian_filter(rng.standard_normal((TS, TS)), (1, 4)) * 4) / 0.4)   # 경계를 넓게 풀어 잔머리처럼
     hc_ = np.array(L['hair'], float) * (0.78 + 0.5 * gaussian_filter(rng.standard_normal((TS, TS)), (0.7, 4)))[..., None]
     ba = ba + (np.clip(hc_, 0, 255) - ba) * al[..., None]
+if L['makeup']:   # 화장: 볼 홍조 + 눈두덩 옅은 색(모양은 안 바꾸고 그림만)
+    ax_, y_, z_ = np.abs(bd.P[:, 0]), bd.P[:, 1], bd.P[:, 2]; hd_ = (bd.bonew(('head',)) > 0.5)
+    bl = np.exp(-((ax_ - 0.45) / 0.17) ** 2 - ((y_ - 7.2) / 0.14) ** 2) * (z_ > 0.6) * hd_
+    ba = ba + (np.array([238, 118, 124.]) - ba) * (gaussian_filter(raster(bl), 6) * 0.30 * L['makeup'])[..., None]
+    es = np.exp(-((ax_ - 0.275) / 0.16) ** 2 - ((y_ - 7.625) / 0.05) ** 2) * (z_ > 0.9) * hd_ * (y_ > 7.57)
+    ba = ba + (np.array([176, 104, 110.]) - ba) * (gaussian_filter(raster(es), 3) * 0.38 * L['makeup'])[..., None]
 Image.fromarray(np.clip(ba, 0, 255).astype(np.uint8)).save(OUT + '/p_body.jpg', quality=92); body['tex'] = 'p_body.jpg'
 
 # 5) 머리: 갈색으로 물들임. 눈동자 갈색, 눈썹은 머리색으로 굵고 진하게
@@ -178,8 +186,14 @@ if bm:
     bi = Image.open(os.path.join(D, bm['tex'])).convert('RGBA'); bi = np.asarray(bi.resize((bi.width * 4, bi.height * 4), Image.LANCZOS)).astype(float)
     al = bi[..., 3] / 255
     if L['brow'] > 0: al = np.clip(gaussian_filter(maximum_filter(al, size=int(9 * L['brow'])), 2.2) * 1.5 + al * 0.5, 0, 1)   # 가는 털 사이를 메워 굵게
-    bi[..., :3] = np.array(L['hair']) * 0.62; bi[..., 3] = al * 255 * 0.8
+    bi[..., :3] = np.array(L['hair']) * 0.55; bi[..., 3] = al * 255 * 0.85
     Image.fromarray(bi.astype(np.uint8)).save(OUT + '/p_brows.png'); bm['tex'] = 'p_brows.png'
+lm = next((m for m in B['meshes'] if m['name'] == 'lashes'), None)
+if lm and L['makeup']:   # 속눈썹 진하고 굵게
+    li = Image.open(os.path.join(D, lm['tex'])).convert('RGBA'); li = np.asarray(li.resize((li.width * 2, li.height * 2), Image.LANCZOS)).astype(float)
+    li[..., 3] = np.clip(maximum_filter(li[..., 3], size=3) * 1.7, 0, 255); li[..., :3] = [38, 25, 20]
+    Image.fromarray(li.astype(np.uint8)).save(OUT + '/p_lashes.png'); lm['tex'] = 'p_lashes.png'
+hm['mat'] = {'roughness': 0.8}   # 옆머리 흰 얼룩(빛 반사) 줄이기
 def ell(c, rad, nu=14, nv=9, uvc=(0.5, 0.5)):
     u = np.linspace(0, 2 * np.pi, nu + 1); v = np.linspace(0, np.pi, nv + 1); uu_, vv_ = np.meshgrid(u, v)
     p = np.stack([np.sin(vv_) * np.sin(uu_), np.cos(vv_), np.sin(vv_) * np.cos(uu_)], -1) * rad + c; f = []
@@ -217,10 +231,10 @@ extra.append(mesh_json('piping', p, uv_, f, np.repeat(wp, 8, 0), bd.NB, 'gown.jp
 if L['tiara_h'] > 0:
     hcz = 0.1; n = 85; ph = np.radians(np.linspace(-80, 80, n)); skull = L.get('tiara_on', 'hair') != 'hair'
     TP_ = bd.P[bd.P[:, 1] > 7.6] if skull else HP; yb0 = (bd.P[:, 1].max() - 0.2) if skull else (HP[:, 1].max() - 0.33)
-    hx, hz = TP_[:, 0], TP_[:, 2] - hcz; ha = np.arctan2(hx, hz); hr = np.hypot(hx, hz); ybf = lambda a_: yb0 - 0.22 * (1 - np.cos(a_)); RRt = []
+    hx, hz = TP_[:, 0], TP_[:, 2] - hcz; ha = np.arctan2(hx, hz); hr = np.hypot(hx, hz); ybf = lambda a_: yb0 - 0.27 * (1 - np.cos(a_)); RRt = []
     for a_ in ph:
         band = (np.abs(TP_[:, 1] - ybf(a_)) < 0.12) & (np.abs((ha - a_ + np.pi) % (2 * np.pi) - np.pi) < 0.2); RRt.append(hr[band].max() if band.any() else 0.75)
-    RRt = np.convolve(np.pad(RRt, 6, mode='edge'), np.ones(13) / 13, 'valid') + L.get('tiara_off', 0.03)
+    RRt = np.convolve(np.pad(RRt, 6, mode='edge'), np.ones(13) / 13, 'valid') + L.get('tiara_off', 0.03) * (1 - 0.65 * (ph / ph[-1]) ** 2)   # 옆으로 갈수록 머리에 붙인다
     def TS_(a_, h):     # 머리 둘레 각도 a_, 띠에서의 높이 h → 자리와 바깥 방향
         a_ = np.asarray(a_, float); h = np.asarray(h, float) + 0 * a_; rr = np.interp(a_, ph, RRt) - 0.13 * h; nr = np.stack([np.sin(a_), 0 * a_, np.cos(a_)], -1)
         return np.stack([np.sin(a_) * rr, ybf(a_) + h, hcz + np.cos(a_) * rr], -1), nr

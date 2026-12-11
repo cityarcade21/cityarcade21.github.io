@@ -7,6 +7,7 @@ import json, os, sys
 import numpy as np
 D, OUT = sys.argv[1:3]; S = float(sys.argv[3]); PW = float(sys.argv[4]) if len(sys.argv) > 4 else 2.2; CB = float(sys.argv[5]) if len(sys.argv) > 5 else 0.0
 CZ = float(sys.argv[6]) if len(sys.argv) > 6 else 0.0; CZW = float(sys.argv[7]) if len(sys.argv) > 7 else 0.14   # 광대 앞으로 나온 것 줄이기: 깊이, 범위
+EAR = float(os.environ.get('EAR', 1))   # 귀를 머리 쪽으로 붙이기: 윤곽 밖으로 나온 만큼에 곱함(1 = 그대로, 0.55 = 붙임)
 os.makedirs(OUT, exist_ok=True); M = json.load(open(D + '/base.json'))
 ss = lambda t: np.clip(t, 0, 1) ** 2 * (3 - 2 * np.clip(t, 0, 1))
 B = np.array(next(m for m in M['meshes'] if m['name'] == 'body')['pos'], float)
@@ -22,7 +23,7 @@ for m in M['meshes']:
     P = np.array(m['pos'], float); y = P[:, 1]; ax = np.abs(P[:, 0]); ok = (y > 6.2) & (y < 8.6)
     W_, T_, X_ = np.interp(y, ys, w), np.interp(y, ys, wt), np.interp(y, ys, x0)
     u = np.clip((ax - X_) / np.maximum(W_ - X_, 1e-3), 0, 1); r = np.clip((T_ - X_) / np.maximum(W_ - X_, 1e-3), 0.5, 1)
-    nx = X_ + (W_ - X_) * (u - (1 - r) * u * u) + np.clip(ax - W_, 0, None)                 # 경계에서 기울기 1로 시작(꺾이지 않음), 윤곽 밖은 그대로 따라옴
+    nx = X_ + (W_ - X_) * (u - (1 - r) * u * u) + np.clip(ax - W_, 0, None) * (1 - (1 - EAR) * (ss((y - 6.95) / 0.1) * ss((7.95 - y) / 0.12) * ss((0.75 - P[:, 2]) / 0.15) * ss((ax - W_ - 0.04) / 0.08) if m['name'] == 'body' else 0))                 # 경계에서 기울기 1로 시작(꺾이지 않음), 윤곽 밖은 그대로 따라옴
     if CZ and m['name'] == 'body':   # 광대 앞면을 뒤로(눈·코·입 자리는 범위 밖). 좁히기 전 자리로 잰다
         P[:, 2] -= CZ * np.exp(-((y - 7.22) / CZW) ** 2 - ((ax - 0.55) / CZW) ** 2) * ss((P[:, 2] - 0.45) / 0.3)
     nx = np.where(ok & (ax > X_), nx, ax); P[:, 0] = np.sign(P[:, 0]) * nx; m['pos'] = np.round(P, 4).tolist()
