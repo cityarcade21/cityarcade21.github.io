@@ -3,6 +3,14 @@
 새 대화에서 먼저 읽는 문서입니다. 작업 규칙은 `CLAUDE.md`에 있습니다.
 2026-12-04에 사용량을 줄이려고 짧게 나눴습니다. **이 문서만 읽고 시작하고, 아래 "주제별 문서"는 그 주제를 고칠 때만 읽습니다.**
 
+## 세리나4 → "세리나5" 인수인계 (2026-12-11)
+
+- 브랜치 `claude/hopeful-keller-ecnbx8` @ 83175e1. 배포 요청 보냄(커밋 6c75bc6, 배포 세션). 0.360까지는 아직 안 들어감
+- 세리나5 첫 일: `git fetch origin main` 후 실제 주소 https://cityarcade21.github.io/ 에서 고르기 3쪽 SERENA 카드(3D)와 세리나로 걷기 확인(`tools/tests/ember_card_shot.js` 주소만 바꿔 쓰기)
+- 사용자 결정: 카드 이름 영어 SERENA 유지, 인물 순서 5 네이비스 6 딥다크 7 세리나(docs/decisions.md)
+- 남은 일(사용자에게 번호로 물을 것): 대사·목소리(지금은 케이 대사에 이름만, 목소리·자막 끔), 운전 자세, 스킬 자세(두 손 앞으로, `ember/skill_pose.json`) 게임에 넣기, 휴대폰 성능 확인
+- 다시 만들기: 재료 받기·조립은 `tools/characters/makehuman/ember/README.md`(맨 아래 "게임 연결"), 게임 모델은 `make_ember.sh` 끝에서 `<출력>/game/`에 생김 → `chars/ember/`로 복사
+
 ## 새 인물 세리나(파일 이름 EMBER) → "세리나4" 인수인계 (2026-12-11, 스칼렛3에서 옮김)
 
 - 브랜치 `claude/hopeful-keller-ecnbx8`. 기록·남은 일은 `tools/characters/makehuman/ember/README.md`에 있음(맨 아래 "스칼렛3 → 세리나4 인수인계" 절부터 읽기)
