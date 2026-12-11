@@ -189,3 +189,12 @@
 - 가슴 아랫선 각짐: `witch/subdiv_bust.py`(꼭지 둘레 R 2.3 안 Loop 나누기 2번, 삼각형 2.7만→5.3만, 크기 차이 1mm 안팎). 사용자 선택 적용 → make_witch.sh 끝(게임용 모델을 만든 뒤라 게임 파일은 그대로, BUSTSD= 빈 값이면 끔)
 - 초승달 머리 장식(moon) 뺌: gear_witch.py(MOON=1이면 넣음), chars/deepdark/deepdark_game.json에서 moon 메시 지움, 카드 사진 img/chars/deepdark.webp 다시 찍음(사용자 선택, 배포 대기)
 - 기본 서 있기 손(카드 대기 동작, chars/idle.js): 손가락별 굽힘 fins 추가(없으면 예전대로), 딥다크 B 우아한 손 fin 30·fins [12,42,34,18](사용자 선택), 카드 사진 다시 찍음. 배포 때 index.html의 idle.js?v= 올려야 함
+
+## "딥다크8" → "딥다크9" 인수인계 (2026-12-11)
+
+- 브랜치 `claude/modest-bardeen-nyugcb`. 이 세션에서 한 것: 팔 IK A 확정 + 스킬 `.claude/skills/arm-ik`, 맨몸 100장 다시(장면 `witch/shots_b40.json`·`shots_y60.json`), 몸 흠(이음선 법선 weldn.py·피부 skinfix.py·가슴 둘레 Loop subdiv_bust.py·팔짱 C), 초승달 장식 뺌, 카드 대기 손 B(chars/idle.js `fins`)
+- **배포 요청 아직 안 보냄**(사용자 선택 "모아서"): 게임에 보이는 변경 3개 — chars/deepdark/body.jpg(피부), deepdark_game.json(moon 뺌), chars/idle.js 손 + img/chars/deepdark.webp. 보낼 때 index.html `idle.js?v=` 올리라고 적을 것. 보내기 직전 최신 main 합치고 그 커밋 번호로
+- 마녀7이 보낸 배포(9e978af, 가슴 SOFT 2cm·코르셋 테두리 없음·출렁임)도 실제 주소 확인 아직
+- 사용자에게 마지막으로 낸 질문(답 없음): 1 세 가지 모아 배포 요청(권장) / 2 실제 주소 확인 / 3 칵테일 드레스 다듬기(하이힐·화장 피부) / 4 몸 전체 자세 후보(허리 손·마법 손짓) / 5 전부
+- 남은 흠: 점프 사진 손끝 화면 위에 닿음, 정수리 빈 곳은 재현 못 함
+- 재료 다시 받기: 위 "마녀2 인수인계"(MPFB2·기본 재료·머리 h2667 + `pip install scipy`). 맨몸 모델: shoes에 no_delete 넣은 설정으로 `SOFT= JIG= CFG=<설정> bash witch/make_witch.sh <재료> <출력>` 뒤 coat·cat·book·shoes 빼고 body 그림 skin_base.jpg. 카드 사진은 저장소 뿌리에서 `python3 -m http.server 8802` 켜고 `node tools/characters/card_photo.js deepdark <png>`(끝나면 서버 끄기)
