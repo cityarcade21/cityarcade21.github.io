@@ -176,3 +176,9 @@
   - B 뒤로 누운: pointed 3.2, scale-incr 0.9, vert-incr 1.2, depth-decr 1.0, lobe-decr 1.0, rot-backward 1.6
   - C 옆으로 선: pointed 3.5, scale-incr 0.9, vert-incr 1.4, depth-decr 0.8, lobe-decr 1.0, wing-incr 2.0, rot-backward 0.5
   - D 가는 잎 귀: cfg_v18 + `addPixie({...,hs:0.93,ears:'leaf',earW:0.55,earLen:1.35})`
+
+## v21 확정 (2026-12-11 사용자 선택: 귀 A 위로 곧게, 시안 docs/mockups/pixie3d_v21_angles.png 여덟 각도)
+- 지금 확정 모습: v18 + 뒤통수 점 고침 + 얇고 긴 진짜 귀(원뿔 귀 없음). 설정 `cfg_v21.json`, 찍기 `s_v21.json`(post `addPixie({glow:0.04,dim:0.8,ears:0,skirt:{off:1}})`)
+- 만들기: 텍스처(v8 1~3번, eye.png는 은회색) → `EYEFIX=0.7 FRONT=0 SCALPK=1.28 SCALPTEX=0.35 SCALPSIDE=0 FLARE=0 GAP=0.02 SM=40 HEMD=6.0 bash pixie/make.sh <R> <텍스처> <O> pixie/cfg_v21.json` → `skullin.py 0.95` → `headscale.py 0.93` → `scale.py 0.95` (모두 `<O>/m.json`에)
+- 눈에 띄는 점: 얼굴 정면에서는 귀 끝이 머리카락 뒤로 가늘게 솟아 보임
+- 남은 일: 게임에 넣을 준비(삼각형 수 줄이기 등). 게임에는 아직 넣지 않음
