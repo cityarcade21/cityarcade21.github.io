@@ -423,3 +423,4 @@
 - 해 보고 버린 것: 주름을 안팎으로 주면 밑단에서 허벅지 살이 뚫고 나옴 → 바깥쪽으로만. HEMVIS 0.6도 같은 흠 → 0.47 + HEMEASE 0.22
 - 사용자 확인 대기: 다듬은 케이용 시안 승인 → room1009/outfits 포장(list.json) → Room1009 세션에 알림 → 배포 요청. 칵테일 드레스와 틀(끈 없는 짧은 튜브)이 겹치는 것은 사용자에게 말했고 그대로 넣기로 함
 - 찍기 메모: 케이는 스크래치에 room1009/outfits·lib/three.min.js·outfits/view.html을 복사해 http.server로 띄우고 `view.html?base=base.json&outfit=pixie.json&cam=full|side|back|room`
+- 케이용 시안 3(2026-12-11 사용자 "2 3, 작은 옷을 훔쳐 입는 것이라 조금 꽉 끼게"): 주름 굵게, 윗단 붙임, 꽉 끼게(OFF 0.015·TIGHT 1·HEM -1.2). 꽉 끼게 하니 밑단 허벅지·등 윗선에서 살이 뚫고 나와 그 두 곳만 살짝 띄움(pixie_petal.py의 HEMOUT·BACKOUT), 윗단 조임(CINCH)은 앞쪽만. 사용자 승인 대기
