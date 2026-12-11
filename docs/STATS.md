@@ -70,3 +70,4 @@
 - 게임은 접속할 때 `?act=me&pid=`로 참/거짓만 묻는다. 관리자면 설정(Paused) 메뉴에 "Change outfit"이 보인다
 - 옷 변경 화면(시안 B 카드 그리드, docs/mockups/admin_wardrobe.png): 캐릭터 탭 + `chars/<캐릭터>/outfits/list.json` 카드. 카드 사진은 `img/outfits/<캐릭터>_<옷id>.webp`(없으면 이름만). Apply하면 localStorage `ca-fit`={c,id}과 캐릭터를 저장하고 새로 시작한다. 옷 고르기는 `kayFit`이 `?fit=`이 없을 때 `ca-fit`을 읽는다. 블랙레드는 옷 목록이 없음
 - 관리자 여부는 브라우저에서 속일 수 있으나 바뀌는 건 자기 화면 옷뿐이다
+- 2026-12-11 관리자 키 유지(사용자 요청 "한번 넣은 다음엔 키 바뀌어도 그냥 로그인"): Code.gs는 키를 처음 한 번 넣으면 스크립트 속성 ADMIN_KEY에 저장하고, 그 뒤 저장소 코드를 그대로 붙여 넣어도(PUT_ADMIN_KEY_HERE) 저장된 키로 통과한다. 관리자 페이지는 키가 한 번 거절돼도 브라우저에 저장된 키를 지우지 않는다(서버가 고쳐지면 새로 고침만으로 다시 들어감).
