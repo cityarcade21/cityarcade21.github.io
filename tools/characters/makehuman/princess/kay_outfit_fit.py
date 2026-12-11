@@ -1,8 +1,13 @@
 # 케이 옷(Room1009)을 공주 모델에 옮겨 사진용 json 만들기
 import json,sys,numpy as np,shutil,os
 from scipy.spatial import cKDTree
-R='/home/user/cityarcade21.github.io/room1009/outfits/';PW=sys.argv[1];shape=sys.argv[2];tex=sys.argv[3];OUT=sys.argv[4]
+# python3 kay_outfit_fit.py <작업> <옷 id(room1009 list.json)> <출력.json>   HEELS=kal_heels_black.jpg 이면 바니걸 하이힐을 함께 신김
+R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../../../room1009/outfits/');PW,oid,OUT=sys.argv[1:4]
+it=[o for o in json.load(open(R+'list.json')) if o['id']==oid][0];shape=it.get('shape',oid.rsplit('_',1)[0]);TX=it['tex'] if isinstance(it['tex'],dict) else {shape:it['tex']}
 K=json.load(open(R+'base.json'));N=json.load(open(PW+'/n/base.json'));P=json.load(open(PW+'/out/princess.json'));O=json.load(open(R+shape+'.json'))
+if os.environ.get('HEELS') and 'heel' not in O:
+  B=json.load(open(R+'bunny.json'));hm=[m for m in B['meshes'] if m['name']=='heels'][0];hm['tex']=os.environ['HEELS'];TX['heels']=hm['tex']
+  O['meshes'].append(hm);O['footMorph']=B['footMorph'];O['heel']=B['heel']
 kb=np.array(K['meshes'][0]['pos']);nb=np.array(N['meshes'][0]['pos'])
 pbm=P['meshes'][0];pb=np.array(pbm['pos'])
 # n -> princess 차이(머리 0.95 등): n 점마다 가장 가까운 공주 점과의 차이
@@ -25,8 +30,8 @@ if fm:
 pbm['idx']=pi[keep].ravel().tolist()
 ms=[pbm]+[m for m in P['meshes'][1:] if m['name'] not in('gown','piping','shoes')]
 for m in O['meshes']:
-  x=move(np.array(m['pos']));m['pos']=x.round(4).tolist();m.pop('n',None)
-  if m['name']==shape: m['tex']=tex
+  x=move(np.array(m['pos'],float).reshape(-1,3));m['pos']=x.round(4).tolist();m.pop('n',None)
+  if m['name'] in TX: m['tex']=TX[m['name']]
   if m.get('double'): m['mat']={'double':True}
   if not os.path.exists(PW+'/out/'+m['tex']): shutil.copy(R+m['tex'],PW+'/out/')
   ms.append(m)
