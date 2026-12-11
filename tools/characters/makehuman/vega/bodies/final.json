@@ -7,5 +7,7 @@
 "torso/measure-hips-circ-incr": 0.2,
 "hip/hip-scale-depth-incr": 0.1,
 "breast/breast-trans-up": 0.5,
-"breast/breast-volume-vert-up": 0.5
+"breast/breast-volume-vert-up": 0.5,
+"breast/breast-dist-decr": 1.0,
+"breast/breast-point-decr": 0.5
 }

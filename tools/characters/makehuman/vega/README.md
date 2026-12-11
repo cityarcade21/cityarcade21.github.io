@@ -72,3 +72,12 @@
 - 대사 초안 `docs/NAVIS_LINES.md`(일반 상황 19가지 182줄, 승인 기다리는 중). 승인되면 Kokoro af_kore 속도 .92로 `sfx/navis/상황_번호.mp3`를 만들고 PO 세션에 연결을 넘길 것
 - 금속 발 A 적용: `gear_vega.py`의 shoes 부분(LOOK foot 기본 'A'). 부츠(shoes03) 그림만 다시 칠하면 끈·밑창 턱 때문에 구두로 보여서, 부츠의 겉 크기만 재서 각진 판으로 새로 짬(발목 팔각 덮개 + 발등판 + 한 단 낮은 발끝판 + 밑창 + 발목 강철 마디 + 발등 빛 줄). 뼈 무게는 가까운 부츠 점에서 빌림. 부품 이름 shoes·그림 shoes.jpg 그대로라 게임 연결은 바뀌지 않음
 - 그림 `docs/mockups/navis_foot_A.jpg`(옆·앞·뒤·전신). `chars/navis/`를 새 발로 바꿈(shoes 1,020삼각형, 합 약 10,200). 걷는 모습·게임 안 모습은 아직 확인 안 함
+
+## 가슴 다시 정함 (2026-12-11, 세션 "네이비스3", 사용자: "가슴 크기·모양 조절, 벗겨서 조정")
+
+- 판 뺀 몸: `gear_vega.py`의 LOOK `nochest`(1이면 가슴판 armor_chest·V 빛 줄 armor_glow만 뺌). 맨몸은 `STAGE1=1 bash make_vega.sh ...` 뒤의 `r.json`(칠 전 몸). 맨몸 사진은 저장소에 넣지 않음
+- 찍기: 비스듬·정면·옆 가까이 `{"at":"spine_03","d":2.0,"cy0":0.05,"yaw":0|35|90}`, 조명 mood sunset(옆 빛이라 굴곡이 읽힘). 꼭지 색은 기본 피부 그림에 거의 없어서, model.json 몸의 src로 `targets/breast/nipple-point-incr` 점을 찾아 그 둘레를 피부 그림에 칠해 봄(미리보기 전용)
+- 후보 1차(크기): A 3단계 / B 2단계 / C 1단계 / D 4단계, 모두 `breast-dist-decr` 1(가운데로 모음) + `breast-point-decr`(덜 뾰족). 크기 값(maxcup 평균·최대 단단함): 1단계 .07·.42, 2단계 .10·.60, 3단계 .13·.78, 4단계 .16·.96
+- 후보 2차(작게): 작고 둥글게 (.04,.36 point-decr .5) / 더 작고 넓게 (.02,.22 point-decr .8 vert-up .3) / 위로 봉긋 (0,.40 point-decr .3 trans-up .8 vert-up .8) / 물방울 (.05,.48 vert-up 0)
+- 후보 3차(작은 봉우리, "봉긋하게 꼭지로 이어지는 곡선"): (0,.40)에 point-decr 0, point-incr 0~.35, trans-up .8~1, vert-up .6~1, nipple-point-incr 0~.5
+- **확정(사용자 선택 "1 2")**: 1차 A = 3단계 그대로 + `breast-dist-decr` 1 + `breast-point-decr` .5 → `bodies/final.json`, `chars/navis/` 다시 만듦(삼각형 10,200). 판 씌워 확인: 가슴판 아래 끝 자리는 예전과 같고 새로 들뜬 곳 없음
