@@ -158,3 +158,4 @@
 - 사용자 "옷을 입어서 올라가는 걸로": 맨몸 사진은 `SOFT=` (0cm), 옷 입은 모델은 기본 `SOFT=2`(CTOP 5.0 그대로, softlift는 그림과 함께 움직여 윗선을 내릴 필요 없음). 게임 반영은 승인 대기
 - 코르셋 윗선 테두리 시안: paint_witch.py에 `CBW`(굵기, 기본 0.07)·`CBC`(black·dred·none) 추가. A 지금 / B 0.14 black / C 0.12 dred / D none. 사용자 선택 대기
 - 사용자 선택 D(테두리 없음): make_witch.sh 기본 `CBC=none`. 게임 모델 chars/deepdark/(body.jpg·deepdark_game.json)와 카드 사진 img/chars/deepdark.webp 반영
+- 출렁임: make_witch.sh 기본 `JIG=1`이 코트 만든 뒤 `outfits/bust_jiggle_rig.py`(MIDX=0.35, 가운데 끈 덜 움직이게 — K는 MIDX 0 그대로)와 `witch/jig_gear.py`(코트 점에 가까운 몸 점의 가슴 뼈 가중치를 옮김)를 부름. 게임에서 breast 뼈가 움직이는 것 확인(걷기 중 최대 약 0.08). 3cm 위아래로 밀어 봐도 코트를 뚫지 않음

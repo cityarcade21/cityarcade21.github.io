@@ -2,7 +2,7 @@
 # 마녀(고스 마녀, 2026-12-11) 만들기. 케이·잭과 같은 MakeHuman 스크립트를 쓴다.
 # bash make_witch.sh <재료폴더> <출력폴더>   (재료폴더 = mpfb/mpfb/data + sys/, 받는 주소는 ../README.md)
 # 결과: <출력>/witch.json(고해상도)
-export LIFT=${LIFT-} SOFT=${SOFT-2} CTOP=${CTOP:-5.0} CBC=${CBC-none} DRAPE=${DRAPE-0.35}   # 확정 가슴: E, 맨몸은 올리기 없음, 옷 입은 모델만 SOFT 2cm(2026-12-11 마녀7 사용자: "옷을 입어서 올라가는 걸로"), 코르셋 윗선, 코트 떨어짐 B(2026-12-11)
+export LIFT=${LIFT-} SOFT=${SOFT-2} CTOP=${CTOP:-5.0} CBC=${CBC-none} JIG=${JIG-1} DRAPE=${DRAPE-0.35}   # 확정 가슴: E, 맨몸은 올리기 없음, 옷 입은 모델만 SOFT 2cm(2026-12-11 마녀7 사용자: "옷을 입어서 올라가는 걸로"), 코르셋 윗선, 코트 떨어짐 B(2026-12-11)
 export HAIRSRC=${HAIRSRC:-comm/h2667/hair.png} HAIRFIX=${HAIRFIX-1}   # 확정 머리 Q(커뮤니티 CC0 hair1, sys/comm/h2667에 받아 둔다)
 set -e; R=${1:?재료폴더}; O=${2:?출력폴더}; mkdir -p "$O"; cd "$(dirname "$0")/.."
 M=$R/mpfb/mpfb/data
@@ -17,6 +17,7 @@ python3 -I witch/paint_witch.py $O/r.json $O/skin_base.png $O/skin.jpg
 [ -n "$LIFT" ] && python3 witch/lift.py $O/r.json $LIFT   # 가슴 올리기(cm)
 [ -n "$SOFT" ] && python3 witch/softlift.py $O/r.json $O/r.json $SOFT   # 부드럽게 올리기(cm, 2026-12-11 마녀7)
 python3 -I witch/gear_witch.py $O/r.json $O/witch.json $O
+[ -n "$JIG" ] && MIDX=${MIDX:-0.35} python3 outfits/bust_jiggle_rig.py $O/witch.json $O/witch.json $O/witch.json | tail -1 && python3 witch/jig_gear.py $O/witch.json   # 가슴 출렁임 뼈(2026-12-11 마녀7)
 rm -f $O/r.json
 # 게임용 가벼운 모델(2026-12-11): 이·혀 빼고 삼각형 약 12,800개, 코트·부츠 속 몸 면 지움. 고양이는 줄이면 귀가 사라져 그대로 둠
 mkdir -p $O/game && COVERS=coat,shoes TARGET='{"body":5200,"eyes":320,"shoes":480,"hair":1600,"coat":2200}' python3 decimate.py $O/witch.json $O/tmp_game.json | tail -1
