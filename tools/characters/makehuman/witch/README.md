@@ -125,3 +125,10 @@
 - 시험 `node tools/tests/deepdark_game_shot.js <접두어>`(서버 8802): 고르기 카드·운전석·걷기 6장, 오류 0. 달릴 때 코트 자락은 뻣뻣하지만 지운 몸 면이 보이지는 않음
 - 대사·목소리 연결(같은 날, 사용자 선택 1): index.html `DLINES`(원문 `docs/DEEPDARK_LINES.md` 182줄, 앞에 `Deepdark:`), 목소리 `sfx/deepdark/<상황>_<번호>.mp3` 182개(af_nicole 0.9, `tools/voice/deepdark_lines.py`, 2.4MB), 자막 켬. 도시 전용 상황(city_*·pg_*·vr_*)은 대사가 없어 말하지 않음. 들어 보기 `docs/mockups/deepdark_lines_sample.mp3`(8줄)
 - 남은 일: 머리 가닥 끝·이마, 소개 문구('Nyx is watching' 임시), 도시 전용 대사
+
+## "마녀5" → "마녀6" 인수인계 (2026-12-11)
+
+- 브랜치 `claude/modest-bardeen-nyugcb`. 게임 연결 끝(딥다크 고르기 6번째, 대사 DLINES 182줄, 목소리 sfx/deepdark/ af_nicole). 배포 세션에 커밋 3142e70 배포 요청함(0.358 main 포함). **실제 주소 반영은 아직 확인 안 함**: `git fetch origin main` 후 CHANGELOG에 딥다크 배포 줄이 있는지, 실제 주소 VERSION이 0.359 이상인지 본 뒤 `node tools/tests/deepdark_game_shot.js` 방식으로 https://cityarcade21.github.io/ 를 열어 확인(주소만 바꿔서)
+- 사용자에게 낸 질문(답 기다림): 1 배포 뒤 실제 주소 확인(권장) / 2 도시 전용 대사(city_*·pg_*·vr_*, 잭처럼 도시마다 몇 줄) / 3 머리 가닥 끝·이마 / 4 전부 다 하기
+- 재료 다시 받기(세션이 바뀌면 사라짐): 위 "마녀2 인수인계" 방법(MPFB2·기본 재료·머리 h2667, 약 1분). 만들기 `bash witch/make_witch.sh <재료> <출력>`이 게임용 `<출력>/game/witch_game.json`까지 만든다(게임 폴더 이름은 deepdark_game.json). 목소리는 Kokoro venv + model-files-v1.0, `tools/voice/deepdark_lines.py`
+- 들어 보기 `docs/mockups/deepdark_lines_sample.mp3`(8줄), 게임용 비교 `docs/mockups/witch_game.jpg`
