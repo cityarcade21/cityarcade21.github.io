@@ -295,7 +295,7 @@
 
 - 지금 PO 세션은 "PO10". 브랜치 `claude/po2-passenger-mission`
 - PO9가 끝낸 것(배포 요청함, 실제 주소 확인은 아직): 고르기 카드 사진→3D 크기 맞춤(0.346), 훔친 차 부스터 1.52, 사이렌 작게·최대 3초·빈도 낮춤, 맨손 공격(PC X·왼쪽 클릭, 잽→스트레이트→훅→어퍼컷, 맞은 행인 넘어졌다 도망·처음 맞으면 별+1, `kayPunch`·`punch`·`stepPunch`·`pedPunched`, 시험 `tools/tests/punch_test.js`, 자세 시안 `docs/mockups/punch_cands.jpg`). 마지막 배포 요청 커밋 7f914c6
-- 인물 순서(사용자 결정, docs/decisions.md): 잭·케이·블랙레드·픽시·네이비스·공주(엘리자베스)·스칼렛(세리나)·마녀(딥다크), 운전게임 인물과 카지노 손님 둘 다. 계속 늘어남
+- 인물 순서(사용자 결정, docs/decisions.md): 잭·케이·블랙레드·픽시·네이비스·마녀(딥다크)·공주(엘리자베스)·스칼렛(세리나)(2026-12-11 PO10에서 마녀를 6번으로 올림), 운전게임 인물과 카지노 손님 둘 다. 계속 늘어남
 - **하던 일(배포 안 함): 네이비스(NAVIS) 연결 + 늘어나는 고르기 화면.** "새인물 네뷸라" 세션(session_01Cejgd9tHTr8AA3EeohfjkL) 요청, 자료는 그 브랜치 claude/sweet-cray-pnoyua에서 chars/navis·시안만 가져옴
   - 들어간 것: CHARS 5번째 navis, heroChar·kayModel(BR 묶음, chars/navis/navis_game.json)·heroLines(케이 대사에 이름만 Navis)·목소리·혼잣말 자막 끔, chars/idle.js WHO navis(케이 값)·`CharIdleStop`(v=357), img/chars/navis.webp, 3열 격자 CSS(`#chPanel #chList ...`, data-rows로 2줄 168px·3줄 이상 104px), 마지막 칸 "?" 곧 추가 카드(.chMore), #chSoon 띠 없앰, 고른 카드만 3D(`chLive`). 로컬 시험: 3D 캔버스 1개만, 고르면 그 카드로 옮겨감, 오류 없음
   - 사용자가 승인한 시안 `docs/mockups/char_grid.jpg`(왼쪽 5명 3×2, 오른쪽 8명 3×3 작게). 시안 도구 `tools/tests/char_grid_shot.js <접두어> [N]`
