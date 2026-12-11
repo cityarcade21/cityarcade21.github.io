@@ -260,3 +260,4 @@
 - 미소(찍을 때 face 값, elevation 0.1 공통): A puller 0.25, B puller 0.45·elevation 0.15, C cfg에 mouth/mouth-angles-up 0.8 + puller 0.2, D puller 0.35 + eye-left/right-slit 0.4 + eyebrows-left-up 0.6. 찍기는 VW 1080 VH 1350, 얼굴 d 1.25 ty 1.577 yaw 0·-40, 얼굴만 잘라 붙임
 - 어깨: measure-shoulder-dist-decr는 1.0까지 올려도, 윗팔·등 근육을 더 빼도 거의 티가 안 났음. 그래서 `narrow.py <입력> <출력> <c>`(팔은 통째로, 어깨 둘레 몸통은 어깨 끝으로 갈수록 안쪽으로 당김)를 만듦. headscale 뒤에 쓴다
 - 어깨 후보: A c 0.08, B 0.16, C 0.16 + shoulder.py 0 -0.09(어깨 끝 내림), D 0.24. 찍기는 d 2.3 ty 1.38 yaw 0·180. C는 어깨 뼈가 내려가 카메라가 조금 가까워 보임(머리 크기는 같음)
+- 사용자 답(2026-12-11): 미소는 지금 그대로(puller 0.05 유지). 어깨는 전신으로 다시 보여 달라고 해서 `docs/mockups/pixie3d_v34_shoulder_full.png`(s_v21.json 첫 장면, yaw 0·180, VW 540 VH 810)를 보냄. 어깨 선택 대기
