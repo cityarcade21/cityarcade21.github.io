@@ -272,3 +272,14 @@
 - 도구 `lat.py <입력> <출력> <옆 줄임 c> [등 두께 줄임 e]`(겨드랑이 조금 아래 몸통 옆·뒤를 안쪽으로 당김, 가슴 앞은 거의 그대로). 순서: … narrow 0.08 → waist 0.19 → lat
 - 후보: A 0.06, B 0.12, C 0.18, D 0.25, E 0.18 + e 0.12. E는 등 위쪽에 가로로 어두운 띠(꺾인 그림자)가 생김. 고르면 e의 위쪽 풀림을 부드럽게 고쳐야 함
 - 찍기: s_v21.json 첫 장면 yaw 0·180 + 등 가까이 d 2.3 ty 1.25 yaw 180·140
+
+## v37 광배 A 확정 (2026-12-11 사용자 선택, `lat.py` c 0.06)
+
+## 인수인계 (2026-12-11, '요정7' → '요정8' 세션)
+- 지금 모습 = v33 + 어깨 A(`narrow.py` 0.08) + 허리 C(`waist.py` 0.19) + 광배 A(`lat.py` 0.06). 미소는 사용자가 "지금 그대로"(찍을 때 face `{'mouth-corner-puller':0.05,'mouth-elevation':0.1}`)를 고름. 이 세 가지를 모두 넣은 여러 각도 시안은 아직 없음(허리 C까지는 `docs/mockups/pixie3d_v36_lat.png` 맨 왼쪽 줄, 광배 A는 그 옆 줄)
+- 전체 재현 순서: '요정6 → 요정7' 항목 그대로(v33까지: make.sh 네 번 → earlow → earin → eartip → jawsmooth → skullin → headscale) → `narrow.py f f 0.08` → `waist.py f f 0.19` → `lat.py f f 0.06` → `scale.py 0.95`. 이번 세션은 scale을 narrow 앞에 했는데 세 도구 모두 비율 변형이라 결과가 같음. make.sh 네 벌을 한꺼번에 돌리면 약 4분. 텍스처 폴더에는 skin·brow·eye 원본을 따로 복사해 두고 browthin·skinwhite·eyecolor를 돌릴 것
+- 찍기: `cd gallery; MHDIR=<O> MODEL=f.json VW=540 VH=810 EXTRA=$PWD/../pixie/pixie.js,$PWD/../pixie/pose.js python3 run.py <장면.json> <접두어>`. 전신은 s_v21.json 첫 장면(yaw만 바꿈), 가까이는 arms raise -30 fwd 4 자세에 d 2.3. 한글 이름표 글꼴은 `/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc`
+- 사용자의 다음 요청(요정8에서 할 일, 2026-12-11): ① 옷이 쭈글거리는 것을 없애고 몸에 타이트하게 붙이기(원피스 세로 주름은 `dress.py`가 만듦. 환경변수 FLARE·GAP·SM·HEMD와 주름 만드는 부분을 볼 것) ② 몸선을 볼 수 있게 옷이 없는 몸을 여러 각도로 10장
+- ②에 대한 요정7의 판단(사용자에게 알림): 완전한 알몸 대신 피부 그림에 단순한 속옷(민무늬 톱·팬티)을 칠해 원피스만 벗긴 모습으로 찍는다. 몸선은 똑같이 보인다. 원피스 밑의 몸이 지워져 있는지(build.py의 delete) 먼저 확인할 것
+- 사용자 취향(이번 세션에서 더 드러남): 후보는 전신으로 보고 싶어 함, 몸 조정은 약한 쪽(A)을 자주 고름(어깨 A, 광배 A), 허리는 많이(C). 조절값(target)은 티가 잘 안 나서 직접 변형 도구가 잘 맞음
+- 남은 일: 위 ①② → 사용자 확인 → 게임에 넣을 준비(삼각형 수 줄이기 등). 게임에는 아직 넣지 않음
