@@ -398,7 +398,7 @@ body.birdOn #hud,body.birdOn #touch{display:none!important}
 .pmBtn{background:none;border:2px solid #fff;color:#fff;font-size:15px}
 #paused button.kf{outline:3px solid #ffd23f;outline-offset:3px}#paused button:focus:not(.kf){outline:none}   /* 메뉴 방향키로 고른 버튼(2026-12-11) */
 #pmFit{border-color:#ff8a5c;color:#ff8a5c}#pmFit small{display:block;font:600 12px var(--f-body);text-transform:none;margin-top:2px}#pmFit[hidden]{display:none}
-#pmFitP{width:min(92vw,380px);max-height:80vh}#fitTabs{display:flex;gap:6px;width:100%}#fitTabs button{flex:1;padding:9px 0;border-radius:6px;border:2px solid #fff6;background:none;color:#fff;font:13px 'Bungee',var(--f-display)}#fitTabs button.on{background:var(--amber);color:#1a0716;border-color:var(--amber)}
+#pmFitP{width:min(92vw,380px);max-height:80vh}#fitTabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%}#fitTabs button.q{opacity:.4;border-style:dashed}#fitTabs button{min-width:0;padding:9px 0;border-radius:6px;border:2px solid #fff6;background:none;color:#fff;font:13px 'Bungee',var(--f-display)}#fitTabs button.on{background:var(--amber);color:#1a0716;border-color:var(--amber)}
 #fitGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;overflow-y:auto;max-height:52vh;padding:2px}#fitGrid button{aspect-ratio:3/4;border-radius:10px;border:2px solid transparent;background:#ffffff18;color:#fff;font:600 11px var(--f-body);padding:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;overflow:hidden;position:relative}#fitGrid button.on{border-color:var(--amber)}#fitGrid img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#fitGrid span{position:relative;background:#000a;width:100%;padding:3px 2px;line-height:1.2}
 #pmHow{border-color:#3ff0ff;color:#3ff0ff;box-shadow:0 0 14px rgba(63,240,255,.5)}#pmHow small{display:block;font:600 12px var(--f-body);color:#cfefff;text-transform:none;margin-top:2px}
 .pmBtn.off{border-color:#ff5a7a;color:#ff5a7a}#pmOff{margin-top:12px}
@@ -4990,15 +4990,16 @@ function birdCam(dt){const k=keys,B=BIRD,fx=Math.sin(B.yaw),fz=Math.cos(B.yaw);
   B.t-=dt;if(B.t<=0){B.t=.2;$('#birdAlt').textContent='ALT '+Math.round(B.y-gy)+' m'}}
 $('#pmSound').addEventListener('click',()=>{toggleSound();$('#pmSound').textContent='Sound: '+(muted?'Off':'On')});
 $('#pmHow').addEventListener('click',()=>{const h=$('#howPanel');if(h.parentNode!==document.body)document.body.append(h);HOWTO.open()});
-{const FC=['jack','kay','blackred'],FN={jack:'JACK',kay:'KAY',blackred:'BLACKRED'};let fc='kay',fid='',LS={};
+{let FC=['jack','kay'],FN={},fc='kay',fid='',LS={};   /* 인물 탭은 고르기 화면 인물 목록(STATS.chars) 그대로, 3칸씩 줄바꿈하고 빈칸은 '?'(2026-12-11 사용자 선택 A안, docs/mockups/fit_tabs.jpg) */
   const showFit=()=>{$('#pmFit').hidden=!STATS.admin()};addEventListener('ca-admin',showFit);
   const drawFit=()=>{const T=$('#fitTabs'),G=$('#fitGrid');T.textContent='';G.textContent='';
     FC.forEach(c=>{const b=document.createElement('button');b.type='button';b.textContent=FN[c];b.className=c===fc?'on':'';b.onclick=()=>{fc=c;fid='';drawFit()};T.appendChild(b)});
+    for(let i=FC.length;i%3;i++){const b=document.createElement('button');b.type='button';b.textContent='?';b.className='q';b.disabled=true;T.appendChild(b)}
     const L=LS[fc];if(!L){G.textContent='Loading…';fetch('chars/'+fc+'/outfits/list.json').then(r=>r.json()).catch(()=>[]).then(x=>{LS[fc]=x;drawFit()});return}
     const mk=(id,name,img)=>{const b=document.createElement('button');b.type='button';b.className=id===fid?'on':'';if(img){const i=new Image();i.src=img;i.alt='';i.onerror=()=>i.remove();b.appendChild(i)}const s=document.createElement('span');s.textContent=name;b.appendChild(s);b.onclick=()=>{fid=id;drawFit()};G.appendChild(b)};
     mk('','Random / 무작위');L.forEach(o=>mk(o.id,o.name,'img/outfits/'+fc+'_'+o.id+'.webp?v=1'));
     if(!L.length)G.textContent='No outfits yet'};
-  $('#pmFit').addEventListener('click',()=>{fc=STATS.char();if(!FC.includes(fc))fc='kay';try{const f=JSON.parse(localStorage.getItem('ca-fit')||'null');fid=f&&f.c===fc?f.id:''}catch(e){fid=''}$('#pmMain').hidden=true;$('#pmFitP').hidden=false;drawFit()});
+  $('#pmFit').addEventListener('click',()=>{try{const C=STATS.chars();FC=C.map(c=>c[0]);C.forEach(c=>FN[c[0]]=c[1])}catch(e){}fc=STATS.char();if(!FC.includes(fc))fc='kay';try{const f=JSON.parse(localStorage.getItem('ca-fit')||'null');fid=f&&f.c===fc?f.id:''}catch(e){fid=''}$('#pmMain').hidden=true;$('#pmFitP').hidden=false;drawFit()});
   $('#fitBack').addEventListener('click',()=>{$('#pmFitP').hidden=true;$('#pmMain').hidden=false});
   $('#fitGo').addEventListener('click',()=>{try{if(fid)localStorage.setItem('ca-fit',JSON.stringify({c:fc,id:fid}));else localStorage.removeItem('ca-fit')}catch(e){}STATS.setChar(fc);heroSwap.force=1;dispatchEvent(new Event('ca-char'));$('#pmFitP').hidden=true;$('#pmMain').hidden=false;if(paused)togglePause()})}   /* 하던 게임 그대로, 걷는 인물·운전석 인물만 새 모델로 바꿔 끼움(heroSwap) */
 $('#pmOff').addEventListener('click',()=>{$('#pmMain').hidden=true;$('#pmAsk').hidden=false});
@@ -5828,7 +5829,7 @@ const STATS=(()=>{const URL_=window.STATS_URL||'',PK='ca-player';
   return{has:()=>!!(me&&me.char),
     admin:()=>adm,
     setChar(c){if(me&&CHARS.some(x=>x.id===c)){me.char=c;saveMe();sendMe()}},
-    char:()=>(me&&me.char)||'kay',
+    char:()=>(me&&me.char)||'kay',chars:()=>CHARS.map(c=>[c.id,c.name]),
     who:()=>me?{name:me.name,char:(CHARS.find(c=>c.id===me.char)||CHARS[0]).name}:null,
     ask(then){build();after=then;edit=false;showCh()},
     change(then){build();after=then;edit=true;showCh()},
