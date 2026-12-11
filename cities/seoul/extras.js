@@ -109,7 +109,7 @@ const lmMats=X=>{if(LM_MAT)return LM_MAT;const THREE=X.THREE,tex=(w,h,draw)=>{co
     cream:new THREE.MeshLambertMaterial({color:0xe6dfd0,emissive:0x141210}),col:new THREE.MeshLambertMaterial({color:0x8a2f2a,emissive:0x140606}),tile:new THREE.MeshLambertMaterial({color:0x3c4a55,emissive:0x080a0c}),stone:new THREE.MeshLambertMaterial({color:0xb8b1a2,emissive:0x141210})}};
 CX.lmWall=(lm,X)=>lm.shape==='hive'?lmMats(X).hive:lm.shape==='dark'?lmMats(X).dark:null;
 let BLINK=null;
-CX.tick=(dt,T)=>{if(BLINK)BLINK.visible=(performance.now()%1600)<800};
+CX.tick=(dt,T)=>{if(BLINK)BLINK.visible=(performance.now()%1600)<800;busPplTick()};
 CX.landmark=(lm,b,X)=>{(window.__lmT=window.__lmT||[]).push([lm.n,Math.round(b.h)]);if(lm.shape==='crown'||lm.shape==='step'){towerTop(lm.shape,b,X);return}
   if(lm.shape!=='dark')return;const THREE=X.THREE,M=lmMats(X),f=footAxis(b.pts);   // 꼭대기 흰 띠
   const g=extrude(THREE,b.pts,f.x,f.z,4);const m=new THREE.Mesh(g,M.white);m.position.set(f.x,b.h-5,f.z);m.scale.set(1.012,1,1.012);X.scene.add(m)};
@@ -223,18 +223,22 @@ CX.init=X=>{const THREE=X.THREE,L=(c,e)=>new THREE.MeshLambertMaterial({color:c,
     put(new THREE.BoxGeometry(3.8,.06,IL-4),GLASS,cx,cz,ry,0,3.12,0);for(let z=-IL/2+2;z<=IL/2-2;z+=3)put(new THREE.BoxGeometry(3.8,.08,.08),MET,cx,cz,ry,0,3.07,z);   // 지붕 살(3m마다)
     for(const s of [-1,1]){put(new THREE.BoxGeometry(.08,.3,IL-4),BLUE,cx,cz,ry,s*1.9,2.98,0);put(new THREE.BoxGeometry(3.8,.3,.08),BLUE,cx,cz,ry,0,2.98,s*(IL/2-2))}
     for(const s of [-1,1]){put(new THREE.CylinderGeometry(.05,.05,2.2,6),MET,cx,cz,ry,-1.2,1.3,s*(IL/2-.8));put(new THREE.BoxGeometry(.5,.6,.04),BLUE,cx,cz,ry,-1.2,2.15,s*(IL/2-.8))}   // 앞뒤 끝 파란 정류장 기둥
-    for(let k=0;k<6;k++){const r=rr(),lx=(k%2?.55:-.55)+(r-.5)*.3,lz=-IL/2+6+k*5.2+r*2,face=ry+(k%2?-1:1)*Math.PI/2+(r-.5)*.8;   // 기다리는 사람: 엔진 행인과 같은 모양·비율(상자 몸통·공 머리·다리·팔), 서 있는 자세, 차도 쪽을 봄
+    const ST=[];    for(let k=0;k<6;k++){const r=rr(),lx=(k%2?.55:-.55)+(r-.5)*.3,lz=-IL/2+6+k*5.2+r*2,face=ry+(k%2?-1:1)*Math.PI/2+(r-.5)*.8;   // 기다리는 사람: 엔진 길 행인과 같은 생김새(X.pedCrowd, 2026-12-11 예전 상자 몸에서 바꿈). 자리만 적어 두고 busPplTick이 그린다
      const cl=CLR[(k*5+Math.floor(r*7))%CLR.length],pa=PNT[(k+Math.floor(r*3))%PNT.length],sk=SKN[(k*3+Math.floor(r*5))%SKN.length],[px,pz]=[cx+Math.cos(ry)*lx+Math.sin(ry)*lz,cz-Math.sin(ry)*lx+Math.cos(ry)*lz];
-     const part=(g,col,x,y)=>{const o=new THREE.Object3D();o.position.set(px+Math.cos(face)*x,.2+y,pz-Math.sin(face)*x);o.rotation.y=face;o.updateMatrix();g.applyMatrix4(o.matrix);const n=g.index?g.toNonIndexed():g,c=new THREE.Color(col),A=new Float32Array(n.attributes.position.count*3);for(let i=0;i<A.length;i+=3){A[i]=c.r;A[i+1]=c.g;A[i+2]=c.b}n.setAttribute('color',new THREE.BufferAttribute(A,3));PPL.push(n)};
-     part(new THREE.BoxGeometry(.15,.84,.17),pa,-.1,.42);part(new THREE.BoxGeometry(.15,.84,.17),pa,.1,.42);part(new THREE.BoxGeometry(.44,.62,.26),cl,0,1.15);
-     part(new THREE.BoxGeometry(.11,.6,.11),cl,-.28,1.16);part(new THREE.BoxGeometry(.11,.6,.11),cl,.28,1.16);part(new THREE.SphereGeometry(.13,10,8),sk,0,1.6)}
+     ST.push([px,pz,face,.86+r*.08])}
+     BUSPPL.push({x:cx,z:cz,p:ST});
     CX.carBoxes.push([+cx.toFixed(2),+cz.toFixed(2),IL/2,IW/2,+ry.toFixed(4)]);window.__busStops.push({x:+cx.toFixed(1),z:+cz.toFixed(1)})}
    const LM=(c,e,o)=>Object.assign(L(c,e),o||{});
    for(const [list,m] of [[SLAB,L(0x8d8f98,0x16171b)],[CURB,L(0xe2c84a,0x2a2410)],[MET,L(0xc9ced8,0x202228)],[GLASS,LM(0x8ccaf0,0x2c5578,{transparent:true,opacity:.72,depthWrite:false})],[BLUE,L(0x1f6fe0,0x0c2a66)]])
     if(list.length)X.scene.add(new THREE.Mesh(merge(THREE,list),m));
-   if(PPL.length){const g=merge(THREE,PPL),C=[];for(const p of PPL)C.push(...p.attributes.color.array);g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));X.scene.add(new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true,emissive:0x15151a})))}}
+   BUSX=X}
   function rr(){return (rr.s=(rr.s||7)*16807%2147483647)/2147483647}
   window.__exits=CX.exits;window.__scene=X.scene;CX.cam=()=>X.camera};   // 시험용(출구 스크린샷, CX.cam은 perf.js·weight.js가 쓴다)
+// 정류장에서 기다리는 사람(정류장마다 6명 한 묶음): 엔진 행인은 CX.init 뒤에 생기므로 가까이 간 정류장만 그때 만든다. 260m 밖은 숨긴다
+const BUSPPL=[];let BUSX=null;window.__busPpl=BUSPPL;   // 시험용
+const busPplTick=()=>{const X=BUSX,cam=X&&X.camera;if(!cam||!X.pedCrowd)return;for(const S of BUSPPL){const near=Math.hypot(S.x-cam.position.x,S.z-cam.position.z)<260;
+  if(near&&!S.C){const C=S.C=X.pedCrowd(S.p.length);let sd=1+Math.round(Math.abs(S.x*7+S.z*13))%9973;const R=()=>(sd=(sd*16807)%2147483647)/2147483647;S.p.forEach(([x,z,h,sc],i)=>{C.look(i,R);C.put(i,x,.2,z,h,sc,{aL:.04,aR:-.04})});C.done();C.flush();S.on=true}
+  else if(S.C&&S.on!==near){S.C.show(near);S.on=near}}};
 // 같은 재질 조각들을 덩어리 하나로 (위치·법선·uv만)
 const merge=(THREE,list)=>{const P=[],N=[],U=[];for(let g of list){if(g.index)g=g.toNonIndexed();P.push(...g.attributes.position.array);N.push(...g.attributes.normal.array);U.push(...g.attributes.uv.array)}
   const m=new THREE.BufferGeometry();m.setAttribute('position',new THREE.Float32BufferAttribute(P,3));m.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));m.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));m.computeBoundingSphere();return m};

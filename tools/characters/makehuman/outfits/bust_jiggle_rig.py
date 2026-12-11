@@ -9,6 +9,7 @@ trunk=~B.isarm&~B.ishead; ap=P[(np.abs(P[:,0])<1.6)&(P[:,1]>3.3)&(P[:,1]<5.0)&tr
 c=np.array([abs(ap[0]),ap[1],ap[2]-0.45]); Q=np.stack([np.abs(P[:,0]),P[:,1],P[:,2]],1); d=np.linalg.norm(Q-c,axis=1)
 sm=lambda t: np.clip(t,0,1)**2*(3-2*np.clip(t,0,1))
 be=sm((1.0-d)/0.38)*sm((P[:,2]-c[2]-0.03)/0.2)*trunk*E('WMAX',0.9)
+if E('MIDX',0)>0: be*=sm(np.abs(P[:,0])/E('MIDX',0))   # 가운데(앞 끈 등)는 덜 움직이게: MIDX 폭(기본 0 = 그대로, 2026-12-11 마녀7)
 SI=np.array(b['skinIndex']).reshape(-1,4); SW=np.array(b['skinWeight'],float).reshape(-1,4)
 names=[x['name'] for x in M['bones']]; k=be>0.3; par=np.bincount(SI[k,0],weights=SW[k,0],minlength=len(names)).argmax(); print('parent',names[par],'verts',int((be>0.01).sum()))
 for s,sg in (('l',1),('r',-1)):
