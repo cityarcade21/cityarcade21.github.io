@@ -316,6 +316,37 @@
 - 화면 확인 요령: 실제 주소는 `?at=lon,lat`로 출발하면 가까운 길 한가운데에 놓여 원하는 방향이 잘 안 나온다. 로컬에서는 index.html의 `placeOnEdge(player,e7,...)` 뒤에 임시로 `xzTMP=x,z&hdTMP=각도`(앞 방향 = sin h, cos h; h=3.14가 북쪽) 코드를 넣고 찍은 뒤 커밋 전에 꼭 지운다. 시작 화면은 `window.__cityReady` 뒤 `#start`를 click()
 - 주의: extras.js?v 번호는 모든 도시가 같이 쓴다. main을 합칠 때 번호가 겹치면 하나 올린다. CHANGELOG 합칠 때 이미 번호 붙은 줄이 번호 없이 중복으로 남지 않게 본다
 
+## PO11 → PO12 인수인계 (2026-12-11)
+
+- 지금 PO 세션은 "PO12". 브랜치 `claude/po2-passenger-mission`
+- PO11이 한 것: 최신 main 합침(코드 변경 없음), 남자 후보 100명을 더 제안함(번호 101~200, 아래). 사용자가 아직 번호를 고르지 않음(= 안 함). 고르면 휴대폰 세로 시안부터
+- 사용자가 말한 "남자후보100명1" 세션은 찾지 못함(제목 검색·최근 세션 40개에 없음). 그 세션의 100명과 겹치는지는 확인 못 함. 사용자가 목록을 붙여 주면 겹치는 이름을 빼고 다시 채울 것
+- 남자 후보 101~200(PO10의 1~40과 안 겹침): 도시 101 BRICK(소방관) 102 PORTER(벨보이) 103 HANK(핫도그 노점상) 104 GUS(클럽 문지기) 105 LOU(이발사) 106 JUDGE(판사) 107 MAILMAN 108 WINSTON(집사) 109 WALLSTREET(증권맨) 110 SCOOP(기자) / 뒷골목 111 SAFECRACK(금고털이) 112 SMUGGLER 113 FIXER(해결사) 114 GETAWAY(도주 운전사) 115 GHOST(해커) 116 FINGERS(소매치기) 117 BOUNTY(현상금 사냥꾼) 118 FORGER(위조 화가) 119 WHISPER(정보원) 120 WARDEN(교도소장) / 탈것 121 BIG RIG(화물차 기사) 122 CHOPPER(폭주족 두목) 123 MACH(전투기 조종사) 124 SPOKE(자전거 배달원) 125 BLAZE(스턴트맨) 126 CRASH(충돌 시험 인형) 127 HOOK(견인차 기사) 128 CONDUCTOR(기차 차장) 129 JETPACK JIM 130 DEPTH(잠수함 함장) / 전사 131 SPARTAN 132 SIR GALLOP(기사) 133 MUSKETEER 134 SHADE(닌자) 135 KHAN(기마 궁수) 136 JAGUAR(아즈텍 전사) 137 CENTURION 138 HWARANG(화랑) 139 MATADOR 140 HUSSAR / 판타지 141 GOLEM 142 FANG(늑대 인간) 143 DRAKE(용 인간) 144 THORN(엘프 궁수) 145 ANVIL(드워프) 146 DJINN 147 HORN(미노타우로스) 148 GRIM(사신) 149 AEGIS(성기사) 150 TRITON(인어 왕자) / SF 151 GLITCH(홀로그램) 152 ZORP(외계인) 153 UNIT 7(복제 병사) 154 TIMEKEEPER 155 PILOT-X(로봇 조종사) 156 ORE(소행성 광부) 157 SLUDGE(돌연변이) 158 RUST(황무지 방랑자) 159 RED DUST(화성 이주민) 160 ORION(함대 사령관) / 스포츠 161 STRIKER(축구) 162 SLUGGER(야구) 163 GOALIE(하키) 164 YOKO(스모) 165 SENSEI(가라테) 166 BIRDIE(골프) 167 TANK(미식축구) 168 OLLIE(스케이트보드) 169 JOCKEY 170 ARROW(양궁) / 무대 171 PRESTO(마술사) 172 VELVET(재즈 가수) 173 MC BRONX 174 GIGGLES(광대) 175 CUT(영화감독) 176 BRUSH(화가) 177 SPIN(비보이) 178 STIX(드러머) 179 FIGARO(테너) 180 SPIKE(펑크 로커) / 세계 181 GAUCHO 182 PEMBA(셰르파) 183 DUNE(유목민) 184 MARIACHI 185 GONDOLIER 186 GINGA(카포에라) 187 TIMBER(벌목꾼) 188 OLD SALT(어부) 189 DORYEONG(조선 도령) 190 KOA(폴리네시아 불춤꾼) / 괴짜 191 GOURD(호박 머리) 192 BANDAGE(미라) 193 BONES(해골) 194 MONDAY(좀비 회사원) 195 MASCOT(인형탈) 196 UGG(원시인) 197 DR. VOLT 198 NOBODY(투명 인간) 199 NUTCRACKER 200 CLOVER(레프리콘). PO11 권장: 114·121·138·190(사람 몸이라 지금 방식에 맞음. 판타지·괴짜는 몸을 새로 만들어야 해 오래 걸림)
+- 사용자가 안 고른 것(= 안 함): 실제 주소에서 고르기 화면·네이비스 배포 확인(커밋 6187056 요청분), 쪽마다 카드 높이 맞추기, 완전히 다른 100명 더(201~300)
+- 나머지는 아래 "PO10 → PO11" 절 그대로
+
+## PO10 → PO11 인수인계 (2026-12-11)
+
+- 지금 PO 세션은 "PO11". 브랜치 `claude/po2-passenger-mission`
+- PO10이 끝낸 것: 고르기 화면 3명씩 넘기기(B안, PO9 구현) 확인 + 카드 위쪽 빈칸 줄임(`#chPanel #chList .chF` 높이를 인물 비율 309/570에 맞춤, 최대 38vh), 네이비스 운전석·걷기·달리기 로컬 확인, 14개 도시 스모크 통과 → **배포 세션에 요청함(커밋 6187056, main 0.357 합침). 실제 주소 확인은 아직** (`git fetch origin main` 후 CHANGELOG·실제 주소 VERSION으로 확인, 고르기 1쪽 잭·케이·블랙레드 / 2쪽 픽시·네이비스·곧 추가). 확인 사진 `docs/mockups/char_pages_b.jpg`, 찍는 방법은 서버 8802 + `#chNext` 눌러 2쪽(네이비스 카드는 2쪽이라 blackred_game_shot.js를 그대로 쓰면 못 누름)
+- 인물 순서 바뀜(사용자 결정): 6 마녀(딥다크) 7 공주(엘리자베스) 8 스칼렛(세리나). docs/decisions.md. 마녀 자료는 아직 이 브랜치에 없음
+- 남자 후보 40명 제안함(사용자가 "여자만 많아졌다"고 함). 사용자가 아직 번호를 고르지 않음(= 안 함). 고르면 휴대폰 세로 시안부터. 목록: 1 DUKE(왕자) 2 WARLOCK(마법사) 3 TITAN(기계 인간) 4 PUCK(숲 도깨비) 5 ROOK(잭 동생) 6 WHITEBLUE(블랙레드 맞수) 7 VINNIE(택시 기사) 8 DIESEL(정비사) 9 ACE(레이서) 10 SARGE(전직 경찰) 11 DON(마피아) 12 LUCKY(도박사) 13 RONIN(무사) 14 COWBOY REX 15 CAPTAIN FLINT(해적) 16 COUNT(뱀파이어) 17 VIKING BJORN 18 PHARAOH 19 ASTRO(우주 비행사) 20 GRANDPA JOE 21 CHEF MARCO 22 DOC(의사) 23 COACH 24 PROFESSOR 25 BIG TONY(건설) 26 MAESTRO(지휘자) 27 K.O.(권투) 28 SLAM(농구) 29 EL TORO(레슬러) 30 RIFF(기타리스트) 31 DJ ZERO 32 SURF 33 DUSTY(탐험가) 34 FROST(극지) 35 MONK(승려) 36 GLADIUS(검투사) 37 MIME 38 SCARECROW 39 YETI 40 SANTA. PO10 권장: 1·3·7·13 또는 21·27·30·35
+- 사용자가 안 고른 것(= 안 함): 쪽마다 카드 높이 다른 것 맞추기(1쪽은 소개 문구 두 줄이라 카드가 길어 넘길 때 ◀ n/N ▶ 줄이 움직임), 고른 카드 ✓가 머리 옆에 가까운 것, 네이비스 금속 재질
+- 쓰지 않게 된 시안: `docs/mockups/char_swipe.*`(PO10이 그린 A~D, 사용자는 PO9의 char_pager B안을 골랐음)
+
+## PO9 → PO10 인수인계 (2026-12-11)
+
+- 지금 PO 세션은 "PO10". 브랜치 `claude/po2-passenger-mission`
+- PO9가 끝낸 것(배포 요청함, 실제 주소 확인은 아직): 고르기 카드 사진→3D 크기 맞춤(0.346), 훔친 차 부스터 1.52, 사이렌 작게·최대 3초·빈도 낮춤, 맨손 공격(PC X·왼쪽 클릭, 잽→스트레이트→훅→어퍼컷, 맞은 행인 넘어졌다 도망·처음 맞으면 별+1, `kayPunch`·`punch`·`stepPunch`·`pedPunched`, 시험 `tools/tests/punch_test.js`, 자세 시안 `docs/mockups/punch_cands.jpg`). 마지막 배포 요청 커밋 7f914c6
+- 인물 순서(사용자 결정, docs/decisions.md): 잭·케이·블랙레드·픽시·네이비스·마녀(딥다크)·공주(엘리자베스)·스칼렛(세리나)(2026-12-11 PO10에서 마녀를 6번으로 올림), 운전게임 인물과 카지노 손님 둘 다. 계속 늘어남
+- **하던 일(배포 안 함): 네이비스(NAVIS) 연결 + 늘어나는 고르기 화면.** "새인물 네뷸라" 세션(session_01Cejgd9tHTr8AA3EeohfjkL) 요청, 자료는 그 브랜치 claude/sweet-cray-pnoyua에서 chars/navis·시안만 가져옴
+  - 들어간 것: CHARS 5번째 navis, heroChar·kayModel(BR 묶음, chars/navis/navis_game.json)·heroLines(케이 대사에 이름만 Navis)·목소리·혼잣말 자막 끔, chars/idle.js WHO navis(케이 값)·`CharIdleStop`(v=357), img/chars/navis.webp, 3열 격자 CSS(`#chPanel #chList ...`, data-rows로 2줄 168px·3줄 이상 104px), 마지막 칸 "?" 곧 추가 카드(.chMore), #chSoon 띠 없앰, 고른 카드만 3D(`chLive`). 로컬 시험: 3D 캔버스 1개만, 고르면 그 카드로 옮겨감, 오류 없음
+  - 사용자가 승인한 시안 `docs/mockups/char_grid.jpg`(왼쪽 5명 3×2, 오른쪽 8명 3×3 작게). 시안 도구 `tools/tests/char_grid_shot.js <접두어> [N]`
+  - **사용자 새 생각(PO10에서 정할 것)**: "3명씩 나오고 밑에서 양옆으로 넘길 수 있게, 보이는 3명만 3D". 지금 격자 대신 한 줄 3명 + 좌우 넘기기(페이지 점 표시 등) 안으로 바꿀지 시안(3~4안)부터 보여 주고 고르게 할 것. 고르면 chLive를 '보이는 3명 3D'로 바꾸면 됨(CharIdle/CharIdleStop 그대로 씀)
+  - **PO9가 이어서 한 것(2026-12-11, 배포 안 함):** 사용자가 3명씩 넘기기 시안(`docs/mockups/char_pager.html`·`.jpg`) 중 **B(양옆 화살표 + 아래 ◀ n/N ▶)**를 고르고 "상단 공백 제거"를 요청 → 구현함: #chWrap·.chArw(#chPrev/#chNext)·#chPg, `chPage(n)`(3개씩 .off로 숨김, 고른 인물 쪽부터), 휴대폰 밀기, `chLive`는 보이는 3명만 3D. 위 빈칸: #chPanel .idHd margin 0·min-height 24px, padding-top st+4px. 로컬 시험(390×844): 1/2쪽 잭·케이·블랙레드 3D, 2/2쪽 픽시·네이비스 3D, 오류 없음. 마지막 고침(1쪽에 "곧 추가" 카드가 보이던 것 → `#chPanel #chList>.off{display:none!important}`)은 다시 찍어 확인하지 못함. PO10은 확인 후 배포 요청
+  - 남은 것: 네이비스 금속 재질(armor·gear metalness .55·roughness .38, 어려우면 빼도 됨), ?char=navis 걷기·달리기·운전석 확인, 스모크, 배포 요청. 끝나도 네뷸라 세션에 완료 메시지 보내지 않음(저장소 문서에만)
+- 다른 할 일(사용자 안 고름): 실제 주소에서 오늘 배포분 확인, 몽둥이·총 단계(맨손 반응 본 뒤), 피지 PC 로딩 사진, 비크 로딩 안개
+
 ## PO8 → PO9 인수인계 (2026-12-11)
 
 - 지금 PO 세션은 "PO9". 브랜치 `claude/po2-passenger-mission`
