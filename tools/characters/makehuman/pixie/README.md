@@ -144,3 +144,8 @@
   - C 갸름하게: 머리 1, horiz-decr 0.9, vert-decr 0.3, head-scale-horiz-decr 0.75, head-scale-vert-decr 0.5, chin-height-decr 0.6, head-fat-decr 0.6
   - D 앵두 입: 머리 0.88, horiz-decr 1.6, vert-decr 0.1
 - 고른 뒤에는 머리 크기를 post가 아니라 모델에 굽는 편이 낫다(게임에 넣을 때를 위해)
+
+## v17 얼굴 A 확정 · 작은 입 20종 (docs/mockups/pixie3d_v17_mouth20.png, 2026-12-11 사용자 선택 대기)
+- 확정: v16의 A(머리 0.93). 입은 사용자 요청 "작은 입으로만, 두툼하지 않게 20개"로 다시 고르는 중
+- 후보 만들기: `python3 -I pixie/mouth20.py pixie/cfg_v14.json <폴더>` → cfg_A~T.json(바탕의 입 크기·두께 값은 지우고 다시 넣음). 각각 make.sh 뒤 s_v15.json 얼굴 장면(post 앞에 머리 0.93)으로 찍음
+- 흠: C·D·G는 입 둘레가 조금 일그러져 보임(값이 큼). 고르면 다듬어야 함
