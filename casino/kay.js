@@ -18,7 +18,7 @@ let MP=null;
 // ?fit=<id>면 그 옷, 'tee'면 티+반바지. 오프숄더·후드 등 다른 본편 옷은 쓰지 않는다
 const FIT_SHAPES=['tee','turtleneck','cocktail','officer','longtee','bunny','kal','brasuit','bikiniwide'];   // brasuit·bikiniwide 2026-12-10   // kal 승무원 유니폼(하이힐, 앉기용 치마) 2026-12-08   // bunny 바니걸(카지노 전용 casinoOnly, 하이힐 heel) 2026-12-07   // longtee 목폴라 반팔 롱드레스(옆트임 게임용) 2026-12-07 사용자 추가
 function fit(dir,J,want0){const want=want0||(J?null:new URLSearchParams(location.search).get('fit'));
- return fetch(dir+'outfits/list.json').then(r=>r.json()).then(Ls=>{Ls=Ls.filter(o=>J?o.shape==='suit':FIT_SHAPES.includes(o.shape));   /* 잭은 셔츠+바지(suit)만 */let it=want&&Ls.find(o=>o.id===want);
+ return fetch(dir+'outfits/list.json').then(r=>r.json()).then(Ls=>{Ls=Ls.filter(o=>J?o.id!=='bare_01':FIT_SHAPES.includes(o.shape));   /* 잭은 웃통 벗은 옷만 빼고 전부 무작위(2026-12-11 사용자 선택) */let it=want&&Ls.find(o=>o.id===want);
   if(!it){const sh=[...new Set(Ls.map(o=>o.shape))],s1=sh[Math.random()*sh.length|0],c=Ls.filter(o=>o.shape===s1);it=c[Math.random()*c.length|0]}
   if(!it||it.shape==='tee')return null;return fetch(dir+'outfits/'+it.shape+'.json').then(r=>r.json()).then(O=>({O,tex:it.tex,id:it.id,base:it.base,heels:it.heels&&it.heels[Math.random()*it.heels.length|0]}))   /* heels: 하이힐 그림 목록 중 하나(승무원 2026-12-08) */}).catch(()=>null)}
 // ch: 'kay'(기본)·'jack'·'blackred'(2026-12-11 카지노 손님 시안). 잭은 옷 없는 몸 outfits/base.json + 옷 한 벌, 블랙레드는 한 벌 모델에서 칼(swords)을 뺀다. 캐릭터마다 한 번만 받는다
@@ -96,7 +96,7 @@ function walk(K,dt,sp){
  const tw=Math.sin(p)*mv;
  B.pelvis.position.y=K.py-drop-sh;B.pelvis.position.z=K.pz;
  B.pelvis.quaternion.setFromAxisAngle(_kY,tw*.07);
- B.spine_01.quaternion.setFromAxisAngle(_kX,.03*mv+Math.sin(clock*1.6)*.008*(1-mv)).multiply(q.setFromAxisAngle(_kY,-tw*.1));
+ B.spine_01.quaternion.setFromAxisAngle(_kX,.03*mv+Math.sin(K.t*1.6)*.008*(1-mv)).multiply(q.setFromAxisAngle(_kY,-tw*.1));
  B.spine_02.quaternion.identity();
  B.spine_03.quaternion.setFromAxisAngle(_kY,-tw*.07);
  B.neck_01.quaternion.setFromAxisAngle(_kY,-1.2*DEG).multiply(q.setFromAxisAngle(_kX,.2*DEG));
@@ -137,7 +137,7 @@ window.makeKay=function(scene,o){o=o||{};
  let K=null,lx=null,lz=null,sitK='';
  g.play=(n,sp)=>{g.want=n;if(sp!==undefined)g.speed=sp};
  g.mixer=null;
- g.ready=model(o.ch,o.fit).then(M=>{K=inst(M,g);g.K=K;g.mixer={update(dt){clock+=dt;
+ g.ready=model(o.ch,o.fit).then(M=>{K=inst(M,g);g.K=K;g.mixer={update(dt){K.t=(K.t||0)+dt;
    if(g.want==='sit'){const k=JSON.stringify(KSIT)+JSON.stringify(KSOFA)+g.seat+g.position.y+g.rotation.y+KC.sc;if(sitK!==k||K.mv>0){K.mv=0;sit(K,g);sitK=k}lx=null;jig(K,dt,.4);return}
    if(sitK){sitK='';K.B.hand_l.quaternion.identity();K.B.hand_r.quaternion.identity();fingers(K,0)}   // 일어서면 앉을 때 돌린 손목을 되돌린다(2026-12-07: 테이블에서 일어선 뒤 손바닥이 뒤를 향했음)
    const x=g.position.x,z=g.position.z;let sp=0;if(lx!==null&&dt>0)sp=Math.min(3,Math.hypot(x-lx,z-lz)/dt);lx=x;lz=z;
