@@ -943,3 +943,4 @@
 - 새 인물 세리나(SERENA, 파일 ember) 고르기 카드·게임 연결: 빨간 트렌치코트, 대사는 임시로 케이 대사에 이름만(세리나4)
 - 2026-12-11 PO9: 네이비스 전용 대사 182줄(NLINES, docs/NAVIS_LINES.md)·목소리 sfx/navis(재생 음량 .74)·자막 켬, 금속 발 모델(chars/navis, 네이비스2 세션 브랜치에서)
 - (0.359) 2026-12-11 배포: 네이비스 대사·목소리(NLINES, sfx/navis) + 주인공 딥다크(DEEPDARK) 6번째, 대사·목소리 sfx/deepdark
+- 2026-12-11 세리나6: 세리나 전용 대사 182줄(SLINES, docs/SERENA_LINES.md, 말투 불같은 자신감)·목소리 sfx/ember(af_sarah, 재생 음량 .88)·자막 켬
