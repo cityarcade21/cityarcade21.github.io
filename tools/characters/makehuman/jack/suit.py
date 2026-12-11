@@ -208,7 +208,13 @@ if VEST:
         zf_ = max(zfront(py0, cx), zfront(py1, cx)) - 0.06; gparts.append(box((cx - 0.34, py0, zf_), (cx + 0.34, py1, zf_ + 0.42), 0.02, 0.48))
     gpos, guv, gF, _, gsp = combine(gparts); GW = near_weights(B, gpos, trunk)
     if E('PACK', 0):
-        zb_ = min(Xv[Rv // 3][:, 2]) + E('PKZ', 0.4); pk = box((-1.2, E('PKY0', 2.5), zb_ - E('PKD', 1.5)), (1.2, E('PKY1', 6.2), zb_), 0.52, 0.98)
+        zb_ = min(Xv[Rv // 3][:, 2]) + E('PKZ', 0.4); hd = E('PKD', 1.8) / 2; hw = E('PKW', 1.25); y0, y1 = E('PKY0', 2.5), E('PKY1', 6.3)   # 둥근 배낭(둥근 네모 단면을 위아래로, 윗면은 둥글게)
+        aa = 2 * np.pi * np.arange(20) / 20; ex = 2 / 5.0; sx_ = np.sign(np.sin(aa)) * np.abs(np.sin(aa)) ** ex; sz_ = np.sign(np.cos(aa)) * np.abs(np.cos(aa)) ** ex
+        rows = [(y0 - 0.02, 0.05), (y0, 0.8), (y0 + 0.2, 1.0), (y1 - 0.45, 1.0), (y1 - 0.2, 0.9), (y1 - 0.05, 0.65), (y1, 0.05)]
+        Xp_ = np.stack([np.stack([sx_ * hw * f, np.full(20, y), zb_ - hd + sz_ * hd * (0.6 + 0.4 * f) * (1 + 0.08 * (sz_ < 0))], 1) for y, f in rows])
+        Xp_[:, :, 2] = np.minimum(Xp_[:, :, 2], zb_)   # 등 쪽 면은 평평하게
+        pp_, pu_, pf_ = grid_mesh(Xp_, np.tile(0.52 + 0.46 * np.arange(20) / 20, (len(rows), 1)), np.tile(np.linspace(0.02, 0.98, len(rows))[:, None], (1, 20)))
+        pu_[:, 0] = np.where(pu_[:, 0] >= 0.98, 0.98, pu_[:, 0]); pk = (pp_, pu_, pf_[:, [0, 2, 1]])   # 면 방향 뒤집음(바깥이 앞면)
         n0 = len(gpos); gpos = np.vstack([gpos, pk[0]]); guv = np.vstack([guv, pk[1]]); gF = np.vstack([gF, pk[2] + n0])
         PW_ = np.zeros((len(pk[0]), B.NB)); PW_[:, B.bn.index('spine_03')] = 0.7; PW_[:, B.bn.index('spine_02')] = 0.3; GW = np.vstack([GW, PW_])
     meshes.append(mesh_json('gear', bw(gpos), guv, gF, GW, B.NB, 'gear_' + TV + '.jpg', {'rough': 0.85}, nsmooth=0))

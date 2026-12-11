@@ -5,6 +5,7 @@
 #   19 우드랜드 위장복 + 올리브색 조끼·주머니·배낭 + 우드랜드 헬멧 덮개
 #   모양(세 벌 같음, V만 바꿈):
 #      TUCK=0 LONG=0.55 RFLARE=0.1 HANG=3.5 ANKLE=-5.9 SOCK=-5.5 SKOFF=0.11 HAT=lwh HELMY=7.8 HDROP=0.55 HGAP=0.2 VEST=0.22 PACK=1 V=17 python3 suit.py base.json usmc_full.json
+# 배낭: 둥근 네모 단면(u .52~.98 둘레, 바깥면 u .75)
 # UV: 조끼 몸통 v .02(위)~.78(아래) u 둘레, 어깨 끈 u .9~.96 v .8~.98; 장비 u .02~.48 탄창 주머니, u .52~.98 배낭(면마다 v 0 아래~1 위)
 import sys, os
 import numpy as np
@@ -37,6 +38,9 @@ gc = hx('#5b5a3e') if VN == '19' else hx('#76603f')          # 장비 색: 올�
 out = {}
 A = camo(N, 4, pal) + rng.normal(0, 3, (N, N, 3))
 A[body & (np.abs(u - 0.5) < 0.004)] *= 0.75                     # 앞 여밈
+S_ = camo(N, 4, pal)[:340, :220]                                   # 소매: 그림이 둘레(u)로 넓고 길이(v)로 좁게 늘어나므로 무늬를 반대로 눌러 붙임(줄무늬 방지)
+nsl = sl.sum(0).max(); r0 = np.argmax(sl[:, 0])
+A[r0:r0 + nsl] = np.asarray(Image.fromarray(S_.astype(np.uint8)).resize((N, nsl), Image.NEAREST), float) + rng.normal(0, 3, (nsl, N, 3))
 A[sl & (v > 0.965)] *= 0.85                                     # 소매 끝(내려 입음)
 out['shirt'] = A
 out['pants'] = camo(n2, 2, pal, 0.6, 2.5) + rng.normal(0, 3, (n2, n2, 3))
@@ -59,8 +63,8 @@ G[p_ & (np.abs(v - 0.40) < 0.05)] *= 0.75                         # 주머니 �
 k_ = u >= 0.5
 G[k_ & (v > 0.82)] *= 0.85                                        # 배낭 뚜껑
 G[k_ & (np.abs(v - 0.82) < 0.01)] *= 0.6
-for uc in (0.62, 0.88): G[k_ & (np.abs(u - uc) < 0.012)] *= 0.65  # 배낭 조임 끈 두 줄
-G[k_ & ((v * 18) % 1 < 0.12) & (v < 0.6) & (np.abs(u - 0.75) < 0.08)] *= 0.75   # 배낭 앞 몰리
+for uc in (0.69, 0.81): G[k_ & (np.abs(u - uc) < 0.008)] *= 0.65  # 배낭 바깥면(u .75) 조임 끈 두 줄
+G[k_ & ((v * 18) % 1 < 0.12) & (v < 0.6) & (np.abs(u - 0.75) < 0.05)] *= 0.75   # 배낭 바깥면 몰리
 out['gear'] = G
 shoes(hx('#8f7550'), hx('#8f7550'), 0.5)                         # 코요테 부츠
 for k, A in out.items(): save(A, '%s_%s.jpg' % (k, VN))
