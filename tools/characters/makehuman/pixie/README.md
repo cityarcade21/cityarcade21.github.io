@@ -440,3 +440,11 @@
 - 찍기 메모: 팔 raise는 -45쯤이 차렷, 0이 30도 벌림, 40이 거의 수평. 허벅지를 30도쯤 들면 원피스 밑단으로 살이 뚫고 나오니 허벅지는 6도 안쪽으로 두고 무릎 아래(calf)만 접을 것. 줌인은 `at:'spine_03'`(윗몸)·`at:'head'`(얼굴)로 뼈를 겨눠야 가운데 옴. run.py 결과의 _0000은 빈 장이고 _0001부터 장면
 - 사용자 "뒷머리가 좀 긴것같은데 5종류로": make.sh에 `HLEN`(hairlen 배율, 기본 2.4)을 더하고 본체만 다시 만들어 후보 5종을 뒤·옆·앞으로 보냄. A 2.4(지금) / B 2.0 / C 1.7 / D 1.4 / E 1.1(목덜미). 사용자 선택 대기. 고르면 그 값을 본체 make.sh에 `HLEN=값`으로 쓸 것(귀 도구용 W0·E0·N 세 벌은 2.4 그대로여도 됨. 귀 도구는 몸만 봄)
 - **뒷머리 길이 C 확정(2026-12-11 사용자 선택 "3")**: 본체 make.sh를 `HLEN=1.7`로 돌릴 것(그 밖의 환경변수·후처리는 그대로). 지금 확정 모습 = v53 + HLEN 1.7
+
+## 게임 연결 (2026-12-11 사용자 "운전게임 주인공과 카지노의 손님으로 넣기", 요정12 세션)
+- 게임용 가벼운 모델: 확정 모습(HLEN 1.7, 귀걸이 포함 g.json)에서 `HEADY=6.6 COVERS=dress NORMAL_MESHES=body,dress TARGET='{"body":5200,"eyes":200,"hair":1800,"dress":2600}' python3 decimate.py <g.json> <tmp.json>` → `LIPS=0 SHARP=0 python3 textures_game.py <tmp.json> <출력>/` → `chars/pixie/pixie_game.json`(hero_game.json을 이름만 바꿈, 삼각형 45,196 → 10,376, 모델 0.9MB) + 그림 7장(약 0.2MB). 원본과 나란히 찍어 겉모습 차이가 거의 없음을 확인. 남은 흠: 가까이 보면 입꼬리에 어두운 선이 조금 보임
+- 운전게임(블랙레드 방식 그대로): index.html heroChar(`?char=pixie`)·kayModel(한 벌 모델, 옷 갈아입기 없음, 팔 자세는 케이 값)·CHARS 카드(PIXIE, 소개 문구 'Small but trouble'는 임시)·heroLines(케이 대사에 이름만 Pixie, 목소리 kaySay·혼잣말 자막 kaySub 끔 = 임시), chars/idle.js WHO pixie(케이 값 복사, v=355), 대체 사진 img/chars/pixie.webp(`tools/characters/card_photo.js pixie`)
+- 날개: index.html kayInst 끝에서 `kayModel.ch==='pixie'`일 때 날개 4장(pixie.js와 같은 모양, 투명 MeshBasic + 흰 테두리 선)을 spine_03 뼈에 붙임(K.wings). 고르기 카드(idle.js)에는 날개가 없음. 반짝이 가루·귀걸이 반짝임은 게임에 넣지 않음
+- 확인: `node tools/tests/pixie_game_shot.js <접두어>`(서버 8802)로 카드 4장·운전석·걷기·달리기 오류 없음
+- 사용자가 정하지 않은 것(임시값으로 둠): 이름·소개 문구, 요정 전용 대사·목소리, 카드의 날개, 옷 갈아입기 메뉴(FC 목록에는 넣지 않음)
+- 카지노 손님: 카지노7 세션(session_01CejgdEHWaBYnPnDPr2o6hG, 브랜치 claude/funny-pascal-6egd2z)이 잭·블랙레드를 손님으로 넣으려고 casino/kay.js makeKay(scene,{ch})를 만들어 둔 상태라, 같은 방식으로 요정도 넣어 달라고 그 세션에 넘김
