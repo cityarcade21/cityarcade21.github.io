@@ -89,6 +89,14 @@
 - 얼굴 보정(2026-12-10 행인2가 넘김, 사용자 선택 1~4번, 비교 그림 `docs/mockups/ped_face_diff.png`): ① 머리를 16×11칸 + 이음매 법선 맞춤으로 매끈하게 ② 짧은 머리 조각을 공 뚜껑에서 `hairCap`(머리 모양 `eggP`를 1.09배 키운 껍질, 이마는 높고 관자놀이·귀·뒤통수로 내려옴)으로 ③ 턱을 더 좁고 길게(아래쪽 세로 1.2배), 머리를 4cm 올리고 목을 길게 ④ 볼·얼굴 옆·눈두덩·턱 아래 그늘을 약하게. 머리 기본 조각 469 → 653삼각형, 맨해튼 130명 약 90ms(보정 전 80~89ms, 시험기). 5 선글라스·6 낮 얼굴색은 사용자가 안 고름
 - 남은 것(사용자가 고르지 않음 = 안 함): 눈썹을 머리카락 색에 맞추기, 도시 전용 건물 재질 낮 반사 유리, 더운 도시 코트 되돌리기. 멀리(34m 밖)서는 안경·수염 등 작은 조각이 안 보임(가까워지면 나타남)
 
+## 맨해튼13 → 맨해튼14 (2026-12-11)
+
+- 브랜치 claude/cool-meitner-e3u47p. 시작 자리(6번 애비뉴 레지던스 인 앞, e6e38629)는 실제 주소 반영 확인 끝(0.344, 타이틀 화면만 찍음)
+- 걸어 들어가는 실내(사용자 선택, docs/decisions.md 맨 아래 "맨해튼 걸어 들어가는 실내"): 서울 가게 walkIn(origin/main cities/seoul/extras.js 409줄)을 엔진 공용 X.walkIn으로 옮기는 일을 "어려운 일 14 (Fable)"(session_01CejgdB63RbdETLsTsh3yJd)에 넘김(크기 조건도 보냄). **그 일이 끝나면**(git fetch 후 HANDOFF·CHANGELOG에 X.walkIn 쓰는 법) 레지던스 인 3안·그랜드 센트럴 3안을 cities/manhattan/extras.js에 넣는다. 그 전엔 엔진·서울 파일을 고치지 않는다
+- 시안 docs/mockups/ny_walkin_ri.png·ny_walkin_gct.png(원본 tools/mockups/ny_walkin.html?p=ri|gct), 실제 사진 ny_resinn_in_ref1~3.jpg(Marriott 공식)·ny_gct_in_ref1~2.jpg(Wikimedia CC BY 2.5)
+- 레지던스 인은 지도 건물 128.6m(6번 애비뉴 서쪽 38~39번가), city.js resinn·extras.js 맨 아래 블록. 그랜드 센트럴은 city.js GRAND CENTRAL gct:1(x:739,z:614)
+- 사용자가 고르지 않은 것(= 안 함): Room1009 엘리베이터 연결, 크라이슬러 로비·FIVE LADIES·MoMA·도서관 실내, 트럼프 타워 등 다음 명소
+
 ## 맨해튼12 → 맨해튼13 (2026-12-10)
 
 - 브랜치 claude/cool-meitner-e3u47p. 앞선 묶음(30 록펠러·FIVE LADIES·BoA·NYT·레지던스 인)과 42가–브라이언트 파크역 입구는 실제 주소에서 확인 끝(extras.js v=92)
