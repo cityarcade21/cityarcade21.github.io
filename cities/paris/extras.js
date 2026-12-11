@@ -373,15 +373,14 @@ CX.locExtra=(x,z)=>{let b=null,bd=60;for(const m of MET){const d=Math.hypot(m.x-
    명소마다 InstancedMesh 묶음을 따로 두고 내 차에서 320m 넘으면 숨기고 움직이지 않는다(휴대폰 부담). 칸(tiles) 건물이 들어온 뒤 만들려고 230m 안에 들어오면 만든다
    시험: window.__crowd (명소별 사람 수) */
 const CROWD_SPOTS=[
-  {k:'eiffel',lon:2.29452,lat:48.85826,r:45,n:80},{k:'trocadero',lon:2.2886,lat:48.8619,r:42,n:80},{k:'arc',lon:2.29502,lat:48.87378,r:30,r0:9,n:80},
-  {k:'louvre',lon:2.3358,lat:48.8610,r:60,n:80},{k:'notredame',lon:2.3478,lat:48.8536,r:42,n:80},{k:'opera',lon:2.3317,lat:48.8715,r:26,n:80},
-  {k:'stmichel',lon:2.3437,lat:48.8532,r:26,n:80},{k:'concorde',lon:2.3212,lat:48.8656,r:60,n:80},
-  {k:'luxembourg',lon:2.3372,lat:48.8467,r:110,n:80},{k:'stlazare',lon:2.3250,lat:48.8758,r:38,n:80},   // 뤽상부르 공원 연못 둘레·궁전 앞, 생라자르역 앞 광장(2026-12-07 지도 남·북쪽 넓힘)
-  {k:'champs',line:[[2.2965,48.8733],[2.3030,48.8714],[2.3100,48.8692]],w:30,n:80},{k:'rivoli',line:[[2.3240,48.8655],[2.3335,48.8628],[2.3420,48.8600],[2.3470,48.8584]],w:25,n:80}];
+  {k:'eiffel',lon:2.29452,lat:48.85826,r:45,n:50},{k:'trocadero',lon:2.2886,lat:48.8619,r:42,n:50},{k:'arc',lon:2.29502,lat:48.87378,r:30,r0:9,n:50},
+  {k:'louvre',lon:2.3358,lat:48.8610,r:60,n:50},{k:'notredame',lon:2.3478,lat:48.8536,r:42,n:50},{k:'opera',lon:2.3317,lat:48.8715,r:26,n:50},
+  {k:'stmichel',lon:2.3437,lat:48.8532,r:26,n:50},{k:'concorde',lon:2.3212,lat:48.8656,r:60,n:50},
+  {k:'luxembourg',lon:2.3372,lat:48.8467,r:110,n:50},{k:'stlazare',lon:2.3250,lat:48.8758,r:38,n:50},   // 뤽상부르 공원 연못 둘레·궁전 앞, 생라자르역 앞 광장(2026-12-07 지도 남·북쪽 넓힘)
+  {k:'champs',line:[[2.2965,48.8733],[2.3030,48.8714],[2.3100,48.8692]],w:30,n:50},{k:'rivoli',line:[[2.3240,48.8655],[2.3335,48.8628],[2.3420,48.8600],[2.3470,48.8584]],w:25,n:50}];
 let CRW=null;
 function crowdInit(X){const THREE=X.THREE,mat=new THREE.MeshLambertMaterial({color:0xffffff}),
-  G={torso:new THREE.BoxGeometry(.44,.62,.26).translate(0,.31,0),head:new THREE.SphereGeometry(.13,8,6),legL:new THREE.BoxGeometry(.15,.84,.17).translate(0,-.42,0),legR:new THREE.BoxGeometry(.15,.84,.17).translate(0,-.42,0),
-    armL:new THREE.BoxGeometry(.11,.6,.11).translate(0,-.3,0),armR:new THREE.BoxGeometry(.11,.6,.11).translate(0,-.3,0),phone:new THREE.BoxGeometry(.09,.15,.02)};
+  G={phone:new THREE.BoxGeometry(.09,.15,.02)};   // 몸은 엔진 길 행인과 같은 생김새(X.pedCrowd, 2026-12-11 예전 상자 몸에서 바꿈). 휴대전화만 따로 그린다
   CRW={X,THREE,mat,G,spots:CROWD_SPOTS.map(c=>{const o=Object.assign({},c);if(c.line){o.pts=c.line.map(([a,b])=>X.LL(a,b));o.x=o.pts[0][0];o.z=o.pts[0][1]}else if(c.hall){const [x,z]=hallW(HALL.L/2,0);o.x=x;o.z=z;o.r=HALL.L/2;o.ok=hallPlat}else{const [x,z]=c.k==='eiffel'&&X.MT.eiffel?[X.MT.eiffel[0]/10,X.MT.eiffel[1]/10]:X.LL(c.lon,c.lat);o.x=x;o.z=z}return o}),
     _o:new THREE.Object3D(),_c:new THREE.Object3D(),_m:new THREE.Matrix4()};window.__crowd={};window.__crowdSpots=CRW.spots}
 const CL_SHIRT=[0xd94a4a,0x3a6fd8,0xf2c14e,0xf4f1ea,0x2a2a2e,0x4caf7a,0xe8833a,0x9b59b6,0x1abc9c,0xd8d2c8,0x8fd3ff,0xe85fb5,0x7a2a3a,0x24418f],CL_PANTS=[0x23283a,0x2c3a5a,0x1a1a20,0x5a4a3a,0x6a6a70,0xc8b898,0x3a5a8a],CL_SKIN=[0xf1c9a8,0xd9a07a,0xa8704a,0x6a4430,0xe8b896];
@@ -395,23 +394,23 @@ function crowdSpotPlace(S,q,X,R,near){   // 사람 하나 자리 잡기. 줄은 
     else{const a=R()*6.283,d=(S.r0||0)+Math.pow(R(),.8)*(S.r-(S.r0||0));x=S.x+Math.cos(a)*d;z=S.z+Math.sin(a)*d;h=R()*6.283}
     if(crowdFree(X,x,z)&&(!S.ok||S.ok(x,z))){Object.assign(q,{hx:x,hz:z,x,z,h,ok:true});return true}}
   q.ok=false;return false}
-function crowdBuild(S){const {X,THREE,mat,G}=CRW,N=S.n,M={};for(const k in G){const m=new THREE.InstancedMesh(G[k],mat,N);m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.frustumCulled=false;X.scene.add(m);M[k]=m}
+function crowdBuild(S){const {X,THREE,mat,G}=CRW,N=S.n,C=S.C=X.pedCrowd(N),M={phone:new THREE.InstancedMesh(G.phone,mat,N)};M.phone.instanceMatrix.setUsage(THREE.DynamicDrawUsage);M.phone.frustumCulled=false;X.scene.add(M.phone);
   const R=Math.random,c=new THREE.Color();S.M=M;S.ppl=[];if(S.pts){S.len=linePt(S,1).L}
   const near=S.pts?lineNear(S,CRW.px,CRW.pz).t:0;let ok=0;
-  for(let i=0;i<N;i++){const q={i,ph:R()*6.3,sp:S.pts?.9+R()*.5:0,kind:S.pts?'walk':R()<.3?'photo':R()<.55?'mill':'stand',dir:R()<.5?-1:1,fx:0,fz:0,flee:0};
-    crowdSpotPlace(S,q,X,R,near);if(q.ok)ok++;S.ppl.push(q);
-    const sh=CL_SHIRT[(R()*CL_SHIRT.length)|0];M.torso.setColorAt(i,c.setHex(sh));M.armL.setColorAt(i,c);M.armR.setColorAt(i,c);
-    const pa=CL_PANTS[(R()*CL_PANTS.length)|0];M.legL.setColorAt(i,c.setHex(pa));M.legR.setColorAt(i,c);M.head.setColorAt(i,c.setHex(CL_SKIN[(R()*CL_SKIN.length)|0]));M.phone.setColorAt(i,c.setHex(0x111114))}
-  for(const k in M)if(M[k].instanceColor)M[k].instanceColor.needsUpdate=true;
+  for(let i=0;i<N;i++){const q={i,ph:R()*6.3,sp:S.pts?.9+R()*.5:0,kind:S.pts?'walk':R()<.3?'photo':R()<.55?'mill':'stand',dir:R()<.5?-1:1,fx:0,fz:0,flee:0,sc:.86+R()*.08};   // 크기는 길 행인과 맞춰 약 90%
+    crowdSpotPlace(S,q,X,R,near);if(q.ok)ok++;S.ppl.push(q);C.look(i);M.phone.setColorAt(i,c.setHex(0x111114))}
+  C.done();M.phone.instanceColor.needsUpdate=true;
   window.__crowd[S.k]=ok}
 function crowdTick(dt,T){if(!CRW)return;const P=T.player;if(!P)return;const {X,_o,_c,_m}=CRW,px=CRW.px=P.x,pz=CRW.pz=P.z,car=!T.onFoot,spd=Math.hypot(P.vx||0,P.vz||0),fx=spd>.5?P.vx/spd:Math.sin(P.h),fz=spd>.5?P.vz/spd:Math.cos(P.h);
   dt=Math.min(dt,.1);
   for(const S of CRW.spots){let d;if(S.pts){const n=lineNear(S,px,pz);d=n.d;S._near=n.t}else d=Math.hypot(S.x-px,S.z-pz)-(S.r||0);
     if(!S.M){if(d<230&&(S.wait=(S.wait||0)+dt)>1.2)crowdBuild(S);continue}
-    const vis=d<320;if(S.M.torso.visible!==vis)for(const k in S.M)S.M[k].visible=vis;if(!vis)continue;
+    const vis=d<320;if(S.M.phone.visible!==vis){S.M.phone.visible=vis;S.C.show(vis)}if(!vis)continue;
+    if((S.ot=(S.ot||0)-dt)<=0){S.ot=.5;S.C.order(S.ppl.filter(q=>q.ok&&(q.x-px)**2+(q.z-pz)**2<22500).map(q=>q.i))}   // 150m 안 사람만 그린다(새 모습은 삼각형이 많음)
+
     for(const q of S.ppl){
       if(S.pts&&(!q.ok||Math.hypot(q.x-px,q.z-pz)>170)){crowdSpotPlace(S,q,X,Math.random,S._near);if(q.ok&&Math.hypot(q.x-px,q.z-pz)<60)q.ok=false}
-      if(!q.ok){_o.position.set(0,-50,0);_o.scale.set(.001,.001,.001);_o.updateMatrix();for(const k in S.M)S.M[k].setMatrixAt(q.i,_o.matrix);_o.scale.set(1,1,1);continue}
+      if(!q.ok){S.C.hide(q.i);_m.makeScale(0,0,0);S.M.phone.setMatrixAt(q.i,_m);continue}
       // 차가 다가오면 옆으로 흩어짐: 내 차 앞 22m·옆 3.5m 안, 또는 6m 안
       const rx=q.x-px,rz=q.z-pz,ahead=rx*fx+rz*fz,side=rx*fz-rz*fx;
       if(car&&spd>2&&((ahead>-2&&ahead<22&&Math.abs(side)<3.5)||Math.hypot(rx,rz)<6)){const s=side>=0?1:-1;q.fx=fz*s;q.fz=-fx*s;q.flee=1.4;q.up=Math.random()<.5}
@@ -424,13 +423,11 @@ function crowdTick(dt,T){if(!CRW)return;const P=T.player;if(!P)return;const {X,_
         else if(q.kind==='mill'){q.ph2=(q.ph2||0)+dt;if(q.ph2>4+q.i%5){q.ph2=0;const a=Math.random()*6.283;const nx=q.hx+Math.cos(a)*2.5,nz=q.hz+Math.sin(a)*2.5;if(crowdFree(X,nx,nz)&&(!S.ok||S.ok(nx,nz))){q.hx=nx;q.hz=nz}}}}
       q.ph+=dt*(walk?5.5*walk/1.4:1.2);
       const sw=walk?Math.sin(q.ph)*.55*Math.min(1.6,walk):0,breath=walk?0:Math.sin(q.ph)*.04,fl=q.flee>0;
-      _o.position.set(q.x,S.hall&&hallPlat(q.x,q.z)?.3:0,q.z);_o.rotation.set(0,q.h+(walk?0:Math.sin(q.ph*.3+q.i)*.25),0);_o.updateMatrix();
-      const part=(m,x,y,z,rx)=>{_c.position.set(x,y,z);_c.rotation.set(rx,0,0);_c.updateMatrix();_m.multiplyMatrices(_o.matrix,_c.matrix);m.setMatrixAt(q.i,_m)};
-      const M=S.M,ph=!fl&&!walk&&q.kind==='photo';
-      part(M.torso,0,.86,0,0);part(M.head,0,1.62,0,breath);part(M.legL,-.1,.86,0,sw);part(M.legR,.1,.86,0,-sw);
-      part(M.armL,-.29,1.44,0,fl&&q.up?2.6:-sw*.8);part(M.armR,.29,1.44,0,fl&&q.up?2.8:ph?-2.2:sw*.8);
-      if(ph)part(M.phone,.3,1.9,.42,-.3);else{_c.position.set(0,-50,0);_c.updateMatrix();_m.multiplyMatrices(_o.matrix,_c.matrix);M.phone.setMatrixAt(q.i,_m)}}
-    for(const k in S.M)S.M[k].instanceMatrix.needsUpdate=true}}
+      const M=S.M,ph=!fl&&!walk&&q.kind==='photo',
+        mo=S.C.put(q.i,q.x,S.hall&&hallPlat(q.x,q.z)?.3:0,q.z,q.h+(walk?0:Math.sin(q.ph*.3+q.i)*.25),q.sc,{nod:breath,lL:sw,lR:-sw,aL:fl&&q.up?2.6:-sw*.8,aR:fl&&q.up?2.8:ph?-2.2:sw*.8});
+      if(ph&&mo){_c.position.set(.3,1.9,.42);_c.rotation.set(-.3,0,0);_c.updateMatrix();_m.multiplyMatrices(mo,_c.matrix)}else _m.makeScale(0,0,0);M.phone.setMatrixAt(q.i,_m)}
+    S.C.flush();S.M.phone.instanceMatrix.needsUpdate=true}}
+
 {const i0=CX.init;CX.init=X=>{i0(X);crowdInit(X)}}
 CX.tick=(prev=>(dt,T)=>{prev&&prev(dt,T);crowdTick(dt,T)})(CX.tick);
 /* ---------- 생라자르역 대합실(2026-12-07 사용자 승인 시안 docs/mockups/paris_stlazare_hall.html ① 큰 아치 지붕 하나) ----------
@@ -507,7 +504,7 @@ function hallBuild(b,X){if(!hallMatch(b))return false;const THREE=X.THREE,G=new 
 window.__hallW=hallW;   // 시험용: 대합실 지역 좌표 → 게임 좌표
 {const b0=CX.building;CX.building=(b,X)=>hallBuild(b,X)||b0(b,X)}
 {const g0=CX.groundY;CX.groundY=(x,z)=>hallPlat(x,z)?.3:g0?g0(x,z):0}   // 대합실 바닥·플랫폼은 30cm 높음(선로로 내려설 수 있음)
-CROWD_SPOTS.push({k:'lazarehall',hall:1,n:80});
+CROWD_SPOTS.push({k:'lazarehall',hall:1,n:50});
 // ---------- 콩코르드 광장 오벨리스크(2026-12-08 사용자 선택, 시안 paris_obelisk ③): 분홍 화강암 23m + 금 꼭대기 + 받침 9m(금 그림) + 울타리, 남북 분수 2개, 금빛 등 기둥 8개 ----------
 const OBL={lon:2.32115,lat:48.86548,fN:[2.32122,48.86605],fS:[2.32110,48.86490]};
 function obeliskBuild(X){const THREE=X.THREE,G=new THREE.Group(),L=(c,o)=>new THREE.MeshLambertMaterial(Object.assign({color:c},o||{})),[ox,oz]=X.LL(OBL.lon,OBL.lat);
