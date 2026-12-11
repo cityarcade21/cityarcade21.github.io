@@ -24,6 +24,14 @@ hem = lambda p: HEM + SIDE * np.sin(p) ** 4                       # 옆이 올�
 T = torso_tube(B, ytop, HEM, OFF, FLARE=0.02, C=64, R=46, top=NECK + 0.1, hem_ease=0.06, hang_from=E('HANGY', 4.0),
                hang=E('HANG', 0.985), sec=shoulder_section(B, 1.6), hem_of_phi=hem, top_smooth=(4.9, int(E('TSM', 40))), drape=E('DRAPE', 0) > 0, backcap=E('BACKCAP', 0), offz=(E('OFFZ', 0) if 'OFFZ' in os.environ else None), waist=E('WAIST', 0), waist_soft=E('WSOFT', 0))
 X = T['X']; R_, C_ = X.shape[:2]; th, phi = T['th'], T['phi']
+SHFIT = E('SHFIT', 0)   # 2026-12-11 세리나 코트: 어깨 부분만 몸에 붙게. 어깨(바깥·위)일수록 몸판을 가장 가까운 몸 겉면 쪽으로 당김(SHGAP만 남김)
+if SHFIT > 0:
+    from scipy.spatial import cKDTree
+    Pb = B.P[~B.ishead]; Nb = B.N[~B.ishead] if hasattr(B, 'N') else None; kt = cKDTree(Pb)
+    ax_ = np.abs(X[..., 0]); w_ = np.clip((ax_ - 0.45) / 0.5, 0, 1) * np.clip((X[..., 1] - 4.9) / 0.6, 0, 1) * SHFIT
+    flat = X.reshape(-1, 3); _, k_ = kt.query(flat); bp = Pb[k_]; v_ = flat - bp; d_ = np.linalg.norm(v_, axis=1, keepdims=True) + 1e-9
+    tgt = bp + v_ / d_ * np.minimum(d_, E('SHGAP', 0.04)); wf = w_.reshape(-1, 1)
+    X[...] = (flat * (1 - wf) + tgt * wf).reshape(X.shape)
 PAD = E('PAD', 0)   # 2026-12-06 정장 재킷: 어깨 패드. 어깨 바깥쪽일수록 윗선을 올려 어깨선을 각지게
 if PAD > 0:
     ax_ = np.abs(X[..., 0]); wx = np.clip((ax_ - 0.6) / 0.9, 0, 1); wy = np.clip((X[..., 1] - 4.7) / 0.8, 0, 1)
@@ -90,7 +98,7 @@ else:
 
 # 소매: 떨어진 어깨에서 팔꿈치 위까지, 끝은 두 번 걷어 올린 두툼한 단
 SL1 = E('SL1', 1.0)   # 2026-12-06 남자 셔츠: 소매 끝(1 팔꿈치, 2 손목). 끝 단은 SL1-0.07에 두툼하게
-off = lambda t: E('SLO', 0.14) + 0.04 * t + 0.07 * np.exp(-((t - (SL1 - 0.07)) / 0.06) ** 2) + PAD * 1.1 * np.exp(-((t + 0.04) / 0.22) ** 2)   # 소매 머리도 패드만큼 부풂
+off = lambda t: E('SLO', 0.14) + 0.04 * t + 0.07 * np.exp(-((t - (SL1 - 0.07)) / 0.06) ** 2) + PAD * E('SCAP', 1.1) * np.exp(-((t + 0.04) / 0.22) ** 2)   # 소매 머리도 패드만큼 부풂(SCAP: 부푸는 정도, 2026-12-11)
 arm_in = np.zeros(len(B.P), bool)
 for sd in ('l', 'r'):
     Xs, ts, ins = sleeve(B, sd, -0.04, SL1, off, CS=28, RS=int(22 * max(1, SL1))); arm_in |= ins
