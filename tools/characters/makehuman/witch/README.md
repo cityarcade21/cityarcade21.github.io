@@ -60,3 +60,4 @@
 - paint_witch.py: 눈화장·입술 위치를 고정 높이 대신 눈 부품 중심에서 계산하게 바꿈(얼굴 모양이 크게 바뀌면 화장이 이마로 올라가던 문제). 얼굴 A는 결과가 같음
 - 그림 `docs/mockups/witch_faces3_grid.jpg`. 만들기: `BROW=eyebrow006 CFG=witch/looks3/faceK.json bash witch/make_witch.sh <재료> <출력>`
 - 결과(2026-12-11): 사용자 "다 별로, 원래 얼굴" → **얼굴 A 확정**(witch.json 그대로). K~T는 쓰지 않음
+- 전신 10장(얼굴 A 확정 모습): `docs/mockups/witch_body10.jpg` (2026-12-11 사용자 요청)
