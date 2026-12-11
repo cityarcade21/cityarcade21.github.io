@@ -1,7 +1,7 @@
 #!/bin/bash
 # 공주: 지금까지 정해진 모습을 처음부터 한 번에 만들기 (2026-12-11). 재료를 내려받고(약 330MB) 약 1분
 # bash make_all.sh <작업폴더> [looks/이름.json=looks/v1_nobun.json]   → <작업>/out/princess.json + 그림
-# 사진: MHDIR=<작업>/out MODEL=princess.json python3 ../gallery/run.py ../jack/stand_shots.json <접두어>   (scipy·PIL·node playwright 필요)
+# 전신사진 3장: VW=1440 VH=2160 MHDIR=<작업>/out MODEL=princess.json python3 ../gallery/run.py princess_shots.json <접두어>   (scipy·PIL·node playwright 필요)
 set -e; W=$(mkdir -p "$1" && cd "$1" && pwd); LOOK=${2:-looks/v1_nobun.json}; cd "$(dirname "$0")"; R=$W/mh; mkdir -p $R
 [ -d $R/mpfb/mpfb/data ] || { curl -sSL -o $R/mpfb.zip https://files.makehumancommunity.org/plugins/mpfb2-latest.zip; unzip -q -o $R/mpfb.zip -d $R/mpfb; }
 [ -d $R/sysx/hair ] || { curl -sSL -o $R/sys.zip https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip; unzip -q -o $R/sys.zip -d $R/sysx; }

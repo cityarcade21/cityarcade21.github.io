@@ -8,7 +8,7 @@
 - 기록·만드는 법 전부: `tools/characters/makehuman/princess/README.md`. 한 번에 만들기 `bash tools/characters/makehuman/princess/make_all.sh <작업폴더>`
 - 사용자 선택: 콘셉트 A 정통 드레스(`docs/mockups/princess_char.png`) → 얼굴 2번 + 윗입술 도톰 + 단정한 올림머리 + 옆선 조금 좁힘(`docs/mockups/princess_face_final.jpg`). 드레스 색·모양은 아직 안 고름(임시 분홍)
 - 사용자 지적 기억할 것: 케이 얼굴 그대로면 안 됨, 얼굴을 좁힐 때 눈·코·입은 그대로 두고 옆선만(`face_narrow.py`)
-- "공주2" 세션이 이어서 함: 전반 다듬기 + 전신사진 3장. 브랜치 `claude/eloquent-mendel-rekkd3`
+- "공주2" 세션(2026-12-11): 전반 다듬기 끝, 전신사진 3장 `docs/mockups/princess_full_{front,side,back}.jpg`. 드레스 색·모양은 사용자 선택을 기다림(분홍 임시). 브랜치 `claude/eloquent-mendel-rekkd3`, 기록은 princess/README.md 맨 아래
 
 ## 행인3 → "행인4" 인수인계 (2026-12-10)
 

@@ -1,161 +1,277 @@
-# 공주 캐릭터 3D 시안 (2026-12-11, 사용자 선택: 콘셉트 시안 docs/mockups/princess_char.png 후보 A 정통 드레스)
-# python3 make_princess.py <기본 몸 폴더(room1009/outfits)> <출력폴더> <looks/이름.json>
-# 결과: <출력>/princess.json + 그림. 사진: MHDIR=<출력> MODEL=princess.json python3 ../gallery/run.py ../jack/stand_shots.json <접두어>
-# 지금은 케이의 게임용 기본 몸(base.json)을 빌려 쓴다(얼굴은 케이). 드레스는 ../outfits/cocktail.py를 길게 뽑은 뒤 종 모양으로 부풀린다.
-# 드레스 속 다리 면은 지운다(걷거나 뛰어도 치마를 뚫고 나올 다리가 없음). scipy·PIL 필요
-import json, os, subprocess, sys
+# 공주 캐릭터 만들기 2판 (2026-12-11 공주2 세션: "전반적으로 잘 다듬기"). 1판은 make_princess_v1.py(시안 v1~v4 그림을 다시 만들 때만)
+# python3 make_princess.py <기본 몸 폴더> <출력폴더> <looks/이름.json>     → <출력>/princess.json + 그림 (scipy·PIL 필요)
+# 1판과 다른 점: 드레스 격자를 촘촘하게 다시 짬(주름·목선 매끈) / 그림 2048·가장자리 흐림 처리 / 윗판 장식(가운데 판·금 단추·목선 금테·뾰족 허리띠)
+#   장갑·두피를 삼각형 채우기 대신 점 값 보간으로 칠함(톱니·계단 없음) / 티아라를 금 줄 세공 + 보석 + 진주 입체로 / 구두(납작 새틴) 추가 / 눈썹 진하게
+import json, os, subprocess, sys, colorsys
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageFilter
+from scipy.interpolate import CubicSpline
+from scipy.ndimage import gaussian_filter, maximum_filter
+from scipy.spatial import cKDTree
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(H, '../outfits'))
-from garment import Body, vnormals, mesh_json, top_weights
+from garment import Body, vnormals, mesh_json, top_weights, grid_mesh
 
 D, OUT, LOOKF = sys.argv[1:4]; os.makedirs(OUT, exist_ok=True)
-L = dict(nk=3, hem=-7.7, rh=4.6, bell=2.2, fold=0.14, nf=12, puff=0.75, glove=0.55,
-         gown=[255, 143, 192], bodice=[232, 71, 143], panel=[255, 222, 236], trim=[255, 195, 77],
-         hair=[122, 74, 42], eye=[120, 78, 40], tiara=[255, 200, 70], gem=[255, 79, 163], bun=1, tiara_h=0.42)
+L = dict(nk=3, hem=-7.7, rh=4.6, bell=2.2, fold=0.24, nf=13, puff=0.7, glove=0.55, C2=208, R2=110,
+         gown=[255, 143, 192], bodice=[232, 71, 143], panel=[255, 226, 238], trim=[244, 190, 80],
+         hair=[122, 74, 42], eye=[120, 78, 40], tiara=[250, 200, 84], gem=[255, 79, 163], bun=0, tiara_h=0.6,
+         scalp=0.14, tiara_on='skull', tiara_off=0.1, shoes=1, brow=0.4, morph=1)
 L.update(json.load(open(LOOKF)))
-YW = 2.8; NK = L['nk']; HEM = L['hem']
+sm = lambda x: (lambda u: u * u * (3 - 2 * u))(np.clip(x, 0, 1))
+YW = 2.8; NK = L['nk']; HEM = L['hem']; NF = L['nf']
 env = dict(os.environ, HEM=str(HEM), NK=str(NK), SLEEVE='1' if NK >= 3 else '0', FL='0.3', FLF='1.15', FOLD='0.0',
            HEMFOLLOW='0.1', PELM='0.7', TOPC='5.0', TOPS='5.0')
 subprocess.run([sys.executable, os.path.join(H, '../outfits/cocktail.py'), D + '/base.json', OUT + '/gown_raw.json'], env=env, check=True, stdout=subprocess.DEVNULL)
 B = json.load(open(D + '/base.json')); G = json.load(open(OUT + '/gown_raw.json')); bd = Body(B); g = G['meshes'][0]
-P = np.array(g['pos'], float); F = np.array(g['idx']).reshape(-1, 3); UV = np.array(g['uv'], float)
-C, R = 64, (52 if NK < 3 else 64); nb = R * (C + 1)
-
-# 1) 치마를 종 모양으로: 허리 바로 아래에서 빨리 퍼지고 밑단은 거의 곧게 + 큰 주름
-sk = np.zeros(len(P), bool); sk[:nb] = P[:nb, 1] < YW
-zc = P[:nb][P[:nb, 1] < HEM + 0.2][:, 2].mean()
-x, z = P[sk, 0], P[sk, 2] - zc; r = np.hypot(x, z); th = np.arctan2(x, z)
-t = np.clip((YW - P[sk, 1]) / (YW - HEM), 0, 1)
-rw = np.percentile(r[t < 0.03], 50)
-bell = rw + (L['rh'] - rw) * (1 - (1 - t) ** L['bell'])
-rn = np.maximum(r, bell) + L['fold'] * t ** 1.1 * (np.sin(L['nf'] * th + 0.7) + 0.35 * np.sin(2 * L['nf'] * th))
-P[sk, 0] = np.sin(th) * rn; P[sk, 2] = zc + np.cos(th) * rn
-
-# 2) 퍼프 소매: 캡 소매를 팔 축에서 바깥으로 부풀린다
-if NK >= 3 and L['puff'] > 0:
-    for sd in 'lr':
-        b = bd.bone('upperarm_' + sd); h0 = np.array(b['head']); ax = np.array(b['tail']) - h0; ln = np.linalg.norm(ax); ax /= ln
-        s = np.arange(len(P)) >= nb; s &= (P[:, 0] > 0) == (h0[0] > 0)
-        q = P[s] - h0; tt = q @ ax; rad = q - tt[:, None] * ax
-        lo, hi = tt.min(), tt.max(); u = (tt - lo) / (hi - lo)
-        k = 1 + L['puff'] * np.sin(np.pi * np.clip(u, 0, 1)) ** 0.8
-        P[s] = h0 + tt[:, None] * ax + rad * k[:, None]
-N = vnormals(P, F); gi = np.unique(np.round(P, 4), axis=0, return_inverse=True)[1].ravel()
-A = np.zeros((gi.max() + 1, 3)); np.add.at(A, gi, N); N = A[gi]; N /= np.linalg.norm(N, axis=1)[:, None] + 1e-12
-# 치마는 골반에만 묶는다(다리를 따라 좌우로 갈라지지 않게). 허리 아래 조금은 원래 묶음과 섞는다
+P0 = np.array(g['pos'], float); F0 = np.array(g['idx']).reshape(-1, 3)
 SI = np.array(g['skinIndex']).reshape(-1, 4); SW = np.array(g['skinWeight'], float).reshape(-1, 4)
-WD = np.zeros((len(P), bd.NB)); np.add.at(WD, (np.arange(len(P))[:, None], SI), SW)
-m_ = np.zeros(len(P)); m_[sk] = np.clip(t / 0.2, 0, 1); m_ = (m_ * m_ * (3 - 2 * m_))[:, None]
-PW = np.zeros_like(WD); PW[:, bd.bn.index('pelvis')] = 1; WD = (1 - m_) * WD + m_ * PW
-top, tw = top_weights(WD, bd.NB); g['skinIndex'] = top.ravel().tolist(); g['skinWeight'] = np.round(tw, 3).ravel().tolist()
-g['pos'] = np.round(P, 4).tolist(); g['n'] = np.round(N, 2).ravel().tolist(); g['tex'] = 'gown.jpg'; g['name'] = 'gown'
+WD0 = np.zeros((len(P0), bd.NB)); np.add.at(WD0, (np.arange(len(P0))[:, None], SI), SW)
+C, R = 64, (52 if NK < 3 else 64); nb = R * (C + 1); YMAX = {0: 5.15, 2: 5.3}.get(NK, 6.9)
 
-# 3) 드레스 그림: u 0=등 가운데·0.5=앞 가운데, v는 높이(위 0.02 → 밑단 0.88), 소매 v 0.92~0.98
-S = 1024; YMAX = {0: 5.15, 2: 5.3}.get(NK, 6.9); vw = 0.02 + 0.86 * (YMAX - YW) / (YMAX - HEM)
-uu, vv = np.meshgrid((np.arange(S) + .5) / S, (np.arange(S) + .5) / S)
-img = np.zeros((S, S, 3)) + L['gown']
-ts = np.clip((vv - vw) / (0.88 - vw), 0, 1)
-img *= (0.93 + 0.07 * np.sin(L['nf'] * 2 * np.pi * (uu - 0.5) + 0.7 + np.pi))[..., None] ** (ts[..., None] * 1.0)   # 주름 골은 조금 어둡게
-pw = 0.018 + 0.034 * ts; dp = np.abs(uu - 0.5)
-img = np.where(((dp < pw) & (vv > vw))[..., None], L['panel'], img)
-img = np.where(((np.abs(dp - pw) < 0.004) & (vv > vw))[..., None], L['trim'], img)
-img = np.where((vv < vw)[..., None], L['bodice'], img)
-img = np.where(((vv < vw) & (dp < 0.012))[..., None], np.array(L['bodice']) * 0.82, img)        # 윗판 앞 가운데 선
-img = np.where((np.abs(vv - vw) < 0.007)[..., None], L['trim'], img)                           # 금색 허리띠
-sc = 0.862 - 0.012 * np.abs(np.sin(uu * np.pi * 28))                                              # 밑단 흰 물결 레이스
-img = np.where(((vv > sc) & (vv < 0.9))[..., None], [255, 255, 255], img)
-img = np.where(((vv > sc - 0.006) & (vv <= sc))[..., None], L['trim'], img)
-img = np.where((vv > 0.9)[..., None], L['gown'], img)
-img = np.where(((vv > 0.972) & (vv < 0.985))[..., None], [255, 255, 255], img)                 # 소매 끝 흰 단
-Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)[::-1]).save(OUT + '/gown.jpg', quality=90)   # 그림 줄은 아래가 v=0
+def resample(X, W, R2, C2):
+    """격자 X[R][C](둘레로 닫힘)를 R2×C2로 매끈하게 다시 뽑는다(위치는 3차 곡선, 뼈 묶음은 직선 보간)"""
+    R_, C_ = X.shape[:2]; uq = np.arange(C2) * C_ / C2; rq = np.linspace(0, R_ - 1, R2)
+    Xc = CubicSpline(np.arange(C_ + 1), np.concatenate([X, X[:, :1]], 1), axis=1, bc_type='periodic')(uq)
+    Xr = CubicSpline(np.arange(R_), Xc, axis=0)(rq)
+    i0 = np.floor(uq).astype(int); fu = (uq - i0)[None, :, None]; Wc = W[:, i0 % C_] * (1 - fu) + W[:, (i0 + 1) % C_] * fu
+    j0 = np.minimum(np.floor(rq).astype(int), R_ - 2); fr = (rq - j0)[:, None, None]
+    return Xr, Wc[j0] * (1 - fr) + Wc[j0 + 1] * fr
 
-# 4) 긴 장갑: 몸 그림에서 팔꿈치 위까지 흰색으로 칠한다
-body = bd.mesh; bt = Image.open(os.path.join(D, body['tex'])).convert('RGB'); W_, H_ = bt.size; dr = ImageDraw.Draw(bt)
-gl = bd.bonew(('lowerarm', 'hand', 'lowertwist', 'index', 'middle', 'pinky', 'ring', 'thumb')) > 0.5
-for sd in 'lr':
-    b = bd.bone('upperarm_' + sd); h0 = np.array(b['head']); ax = np.array(b['tail']) - h0; ln = np.linalg.norm(ax)
-    tt = (bd.P - h0) @ ax / ln / ln
-    gl |= (bd.bonew(('upperarm_' + sd, 'lowerarm_' + sd)) > 0.6) & (tt > L['glove'])
+# 1) 몸판: 촘촘한 격자로 다시 뽑고, 치마를 종 모양 + 허리에서 잡힌 큰 주름으로
+C2, R2 = L['C2'], L['R2']
+X, WB = resample(P0[:nb].reshape(R, C + 1, 3)[:, :C], WD0[:nb].reshape(R, C + 1, -1)[:, :C], R2, C2)
+for _ in range(3): X[:3] = 0.5 * X[:3] + 0.25 * (np.roll(X[:3], 1, 1) + np.roll(X[:3], -1, 1))      # 목선을 둥글게
+foldf = lambda th: (lambda a: 0.8 * np.sin(a) + 0.3 * np.sin(2 * a + 0.5) + 0.12 * np.sin(3 * a + 1.1))(NF * th + 0.7 + 0.9 * np.sin(3 * th + 1.3) + 0.5 * np.sin(5 * th + 0.4))
+Pb = X.reshape(-1, 3); sk = Pb[:, 1] < YW
+zc = Pb[Pb[:, 1] < HEM + 0.2][:, 2].mean()
+x, z = Pb[sk, 0], Pb[sk, 2] - zc; r = np.hypot(x, z); th = np.arctan2(x, z)
+t = np.clip((YW - Pb[sk, 1]) / (YW - HEM), 0, 1)
+rw = np.percentile(r[t < 0.03], 50)
+bellr = lambda t: rw + (L['rh'] - rw) * (1 - (1 - t) ** L['bell'])
+famp = lambda t: L['fold'] * (0.16 + 0.84 * t ** 0.8) * sm(t / 0.05)                                   # 주름은 허리 바로 아래부터 잡히고 밑단에서 가장 깊다
+rn = np.maximum(r, bellr(t)) + famp(t) * foldf(th)
+Pb[sk, 0] = np.sin(th) * rn; Pb[sk, 2] = zc + np.cos(th) * rn
+Pb[sk, 1] -= 0.10 * sm((t - 0.9) / 0.1) * (0.5 - 0.5 * foldf(th) / 1.2)                                 # 밑단: 주름 골은 조금 처지게
+X = Pb.reshape(R2, C2, 3)
+tt_ = np.zeros(R2 * C2); tt_[sk] = t; m_ = sm(tt_ / 0.2).reshape(R2, C2, 1)                             # 치마는 골반에만 묶는다(다리 따라 갈라지지 않게)
+PW = np.zeros_like(WB); PW[..., bd.bn.index('pelvis')] = 1; WB = (1 - m_) * WB + m_ * PW
+V = 0.02 + 0.86 * np.clip((YMAX - X[..., 1]) / (YMAX - HEM), 0, 1); V = np.where(X[..., 1] < HEM, 0.88, V)
+pos, uv, F = grid_mesh(X, np.tile(np.arange(C2) / C2, (R2, 1)), V)
+WD = np.concatenate([WB, WB[:, :1]], 1).reshape(-1, bd.NB)
+
+# 2) 퍼프 소매: 캡 소매를 촘촘히 다시 뽑아 가운데를 부풀리고 잔주름, 끝에는 팔에 붙는 단
+if NK >= 3:
+    CS, RS = 28, 8; ns = RS * (CS + 1)
+    for k_, sd in enumerate('lr'):
+        s0 = nb + k_ * ns; Xs, Ws = resample(P0[s0:s0 + ns].reshape(RS, CS + 1, 3)[:, :CS], WD0[s0:s0 + ns].reshape(RS, CS + 1, -1)[:, :CS], 18, 56)
+        b = bd.bone('upperarm_' + sd); h0 = np.array(b['head']); ax = np.array(b['tail']) - h0; ax /= np.linalg.norm(ax)
+        q = Xs - h0; ta = q @ ax; rad = q - ta[..., None] * ax; u = np.linspace(0, 1, 18)[:, None]; ang = 2 * np.pi * np.arange(56)[None, :] / 56
+        ow = np.array([1.0 if sd == 'l' else -1.0, 0.7, 0]); ow -= (ow @ ax) * ax; ow /= np.linalg.norm(ow)                 # 몸 바깥·위쪽(겨드랑이 쪽은 부풀리지 않는다: 몸판을 뚫고 뿔처럼 나옴)
+        dw = sm(((rad / (np.linalg.norm(rad, axis=-1, keepdims=True) + 1e-9)) @ ow + 0.75) / 1.1)
+        k = 1 + L['puff'] * np.sin(np.pi * u ** 0.85) ** 0.7 * (1 + 0.07 * np.sin(11 * ang)) * (0.12 + 0.88 * dw)
+        k *= 1 - 0.45 * (1 - dw) * (1 - sm(u / 0.5))                                                    # 겨드랑이 쪽 시작 고리는 몸 안으로 숨긴다
+        ta = ta + 0.10 * np.sin(np.pi * u) * L['puff']                                                  # 볼록한 곳이 살짝 아래로 처지게
+        k = k * (1 - 0.1 * sm((u - 0.8) / 0.2))                                                         # 끝은 팔에 붙게 조인다
+        Xs = h0 + ta[..., None] * ax + rad * k[..., None]
+        cuff = [Xs[-1] + ax * d_ + rad[-1] / np.linalg.norm(rad[-1], axis=1)[:, None] * 0.012 for d_ in (0.0, 0.07, 0.14)]
+        Xs = np.concatenate([Xs, np.array(cuff)]); Ws = np.concatenate([Ws, Ws[-1:], Ws[-1:], Ws[-1:]])
+        vs = np.r_[np.linspace(0.92, 0.966, 18), 0.972, 0.978, 0.984]
+        p_, u_, f_ = grid_mesh(Xs, np.tile(np.arange(56) / 56, (21, 1)), np.tile(vs[:, None], (1, 56)))
+        F = np.concatenate([F, f_ + len(pos)]); pos = np.concatenate([pos, p_]); uv = np.concatenate([uv, u_]); WD = np.concatenate([WD, np.concatenate([Ws, Ws[:, :1]], 1).reshape(-1, bd.NB)])
+PIPE = (X[0].copy(), WB[0].copy())
+gm = mesh_json('gown', pos, uv, F, WD, bd.NB, 'gown.jpg', {'mat': {'roughness': 0.5, 'double': 1}}, nsmooth=2)
+
+# 3) 드레스 그림(2048): u 0=등 가운데·0.5=앞 가운데, v는 높이(위 0.02 → 밑단 0.88), 소매 v 0.92~0.985. 가장자리는 모두 흐리게 섞는다
+S = 2048; vw = 0.02 + 0.86 * (YMAX - YW) / (YMAX - HEM)
+uu, vv = np.meshgrid((np.arange(S) + .5) / S, (np.arange(S) + .5) / S); AA = 1.2 / S
+def lay(img, col, m): return img + (np.array(col, float) - img) * np.clip(m, 0, 1)[..., None]
+edge = lambda d, w=AA: np.clip(0.5 - d / w / 2, 0, 1)                                                   # d<0 안쪽 1, d>0 바깥 0
+gown = np.array(L['gown'], float); trim = np.array(L['trim'], float); panel = np.array(L['panel'], float); bodice = np.array(L['bodice'], float)
+yy = YMAX - (vv - 0.02) / 0.86 * (YMAX - HEM); ts = np.clip((vv - vw) / (0.88 - vw), 0, 1); thp = np.pi + 2 * np.pi * uu; dp = np.abs(uu - 0.5)
+rr_ = bellr(ts); cu = 1 / (2 * np.pi * rr_)                                                             # 길이 1이 u로 얼마인지(치마 둘레가 달라도 선 굵기가 같게)
+img = np.zeros((S, S, 3)) + gown
+ff = foldf(thp) / 1.2; img *= (1 + (0.13 * ff - 0.05) * (0.25 + 0.75 * ts))[..., None]                 # 주름 마루는 밝게, 골은 어둡게
+img *= (0.9 + 0.1 * sm(ts / 0.25))[..., None]                                                            # 허리 쪽은 주름이 모여 조금 짙다
+pwd = (0.22 + 1.25 * ts ** 1.15) * cu                                                                    # 앞 가운데 밝은 판(아래로 넓어짐)
+pm = edge(dp - pwd); pim = np.zeros((S, S, 3)) + panel
+pim *= (1 + 0.05 * ff * ts)[..., None]
+gx = (uu - 0.5) / cu; gy = (yy - YW)                                                                     # 판 안 작은 금 마름모 무늬
+dia = np.abs((gx / 0.42 + 0.5) % 1 - 0.5) + np.abs((gy / 0.62 + 0.5 * np.floor(gx / 0.42 + 0.5)) % 1 - 0.5)
+pim = lay(pim, trim * 1.02, edge(dia - 0.075, 0.02) * 0.85 * edge(dp - pwd + 0.16 * cu, 0.03 * cu))
+img = lay(img, pim, pm)
+img = lay(img, trim, edge(np.abs(dp - pwd) - 0.055 * cu, 0.012 * cu))                                    # 판 가장자리 금선(굵기 일정)
+img = lay(img, trim * 0.8, edge(np.abs(dp - pwd - 0.055 * cu) - 0.008 * cu, 0.006 * cu) * 0.5)
+# 밑단: 금 물결선 + 흰 레이스
+sc = 0.862 - 0.012 * np.abs(np.sin(uu * np.pi * 30))
+img = lay(img, [255, 252, 250], edge(sc - vv, 0.0012)); img = lay(img, trim, edge(np.abs(vv - sc + 0.003) - 0.003, 0.0012))
+img = lay(img, [226, 214, 224], edge(np.abs(vv - sc - 0.008 - 0.004 * np.abs(np.sin(uu * np.pi * 90))) - 0.0012, 0.001) * 0.7)
+# 윗판
+bm_ = edge(yy * 0 + vv - vw, 0.0012); bim = np.zeros((S, S, 3)) + bodice
+bim *= (1 - 0.16 * sm((dp - 0.16) / 0.12) * (1 - sm((dp - 0.36) / 0.1) * 0.6))[..., None]                # 옆구리 쪽 조금 어둡게
+cb = 1 / 8.4                                                                                             # 윗판 둘레(약 8.4)
+for sx in (0.105, 0.39):                                                                                 # 세로 이음선(앞 2줄·뒤 2줄)
+    bim = lay(bim, bodice * 0.78, edge(np.abs(dp - sx - 0.012 * (yy - YW)) - 0.0022, 0.0015) * 0.8)
+sw = (0.26 + 0.2 * np.clip((yy - YW) / 2.6, 0, 1)) * cb                                                  # 가운데 판(위로 갈수록 넓음) + 금테 + 금 단추
+bim = lay(bim, panel, edge(dp - sw, 0.002)); bim = lay(bim, trim, edge(np.abs(dp - sw) - 0.004, 0.0015))
+for i_ in range(6): bim = lay(bim, trim * 0.92, edge(np.abs((yy - (3.3 + 0.42 * i_)) - 0.9 * np.abs(uu - 0.5) / cb * np.sign(sw - dp)) - 0.022, 0.012) * edge(dp - sw + 0.006, 0.002) * 0.9)   # 가운데 판 금실 엮음(V자 줄)
+for yb_ in (3.25, 3.85, 4.45, 5.05): bim = lay(bim, trim, edge(np.hypot((uu - 0.5) / cb, yy - yb_) - 0.075, 0.02))
+phi = np.abs(2 * np.pi * (uu - 0.5)); ytop = 5.95 - 0.2 * np.exp(-(phi / 0.8) ** 2) - 0.15 * np.exp(-((np.pi - phi) / 0.8) ** 2) + 0.12 * np.sin(phi) ** 2
+img = lay(img, bim, bm_)
+ybl = YW - 0.42 * np.clip(1 - dp / (0.5 * cb), 0, 1)                                                     # 금 허리띠: 앞 가운데가 아래로 뾰족
+img = lay(img, bodice, edge(ybl - yy, 0.01) * edge(vw - 0.003 - vv, 0.001)); img = lay(img, bim, edge(ybl - yy, 0.01) * edge(vv - vw + 0.004, 0.001) * (vv > vw - 0.01) * (dp < 0.5 * cb))
+img = lay(img, bodice, edge(ybl - yy, 0.01) * (vv >= vw) * (dp < 0.5 * cb))
+img = lay(img, trim, edge(np.abs(yy - ybl) - 0.085, 0.015)); img = lay(img, trim * 0.78, edge(np.abs(np.abs(yy - ybl) - 0.085) - 0.012, 0.01) * 0.5)
+# 소매
+sl = vv > 0.9; simg = np.zeros((S, S, 3)) + gown * 1.03; simg *= (1 + 0.07 * np.sin(11 * 2 * np.pi * uu))[..., None]
+simg = lay(simg, [255, 252, 250], edge(0.971 - vv, 0.0012)); simg = lay(simg, trim, edge(np.abs(vv - 0.9735) - 0.0022, 0.001))
+img = np.where(sl[..., None], simg, img); img = np.where(((vv > 0.885) & (vv < 0.905))[..., None], trim, img)   # 입체 금테가 쓰는 금색 자리
+Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)[::-1]).save(OUT + '/gown.jpg', quality=92)        # 그림 줄은 아래가 v=0
+
+# 4) 몸 그림(2048로 키움): 긴 장갑과 두피를 '점 값 → 삼각형 안 보간'으로 칠한다(경계가 삼각형 톱니가 되지 않게)
+body = bd.mesh; bt = Image.open(os.path.join(D, body['tex'])).convert('RGB'); bt = bt.resize((2048, 2048), Image.LANCZOS); TS = 2048
+ba = np.asarray(bt).astype(float); buv = np.array(body['uv'], float); bpx = np.stack([buv[:, 0] * TS - .5, (1 - buv[:, 1]) * TS - .5], 1)
+def raster(val):
+    """점마다의 값 val을 몸 그림 좌표에 보간해 그린다(겹치면 큰 값)"""
+    M = np.zeros((TS, TS)); Fs = bd.F[(val[bd.F] > 0).any(1)]
+    for f in Fs:
+        p = bpx[f]; x0, y0 = np.floor(p.min(0)).astype(int) - 1; x1, y1 = np.ceil(p.max(0)).astype(int) + 1
+        x0, y0, x1, y1 = max(x0, 0), max(y0, 0), min(x1, TS - 1), min(y1, TS - 1)
+        if x1 < x0 or y1 < y0: continue
+        gx_, gy_ = np.meshgrid(np.arange(x0, x1 + 1), np.arange(y0, y1 + 1)); d = (p[1, 1] - p[2, 1]) * (p[0, 0] - p[2, 0]) + (p[2, 0] - p[1, 0]) * (p[0, 1] - p[2, 1])
+        if abs(d) < 1e-9: continue
+        a_ = ((p[1, 1] - p[2, 1]) * (gx_ - p[2, 0]) + (p[2, 0] - p[1, 0]) * (gy_ - p[2, 1])) / d; b_ = ((p[2, 1] - p[0, 1]) * (gx_ - p[2, 0]) + (p[0, 0] - p[2, 0]) * (gy_ - p[2, 1])) / d; c_ = 1 - a_ - b_
+        e = 0.6 / max(np.sqrt(abs(d)), 1); ins = (a_ >= -e) & (b_ >= -e) & (c_ >= -e)
+        v = np.clip(a_, 0, 1) * val[f[0]] + np.clip(b_, 0, 1) * val[f[1]] + np.clip(c_, 0, 1) * val[f[2]]
+        sub = M[y0:y1 + 1, x0:x1 + 1]; sub[ins] = np.maximum(sub[ins], v[ins])
+    return M
 if L['glove'] < 1:
-    buv = np.array(body['uv'], float)
-    for f in bd.F[gl[bd.F].all(1)]:
-        dr.polygon([(buv[i, 0] * W_, (1 - buv[i, 1]) * H_) for i in f], fill=(246, 244, 240), outline=(246, 244, 240))
-if L.get('scalp'):   # 가닥 머리 사이로 살이 비치지 않게 머리카락 밑 두피를 머리색으로 칠한다
-    from scipy.spatial import cKDTree
+    gv = (bd.bonew(('lowerarm', 'hand', 'lowertwist', 'index', 'middle', 'pinky', 'ring', 'thumb')) > 0.5).astype(float)
+    for sd in 'lr':
+        b = bd.bone('upperarm_' + sd); h0 = np.array(b['head']); ax = np.array(b['tail']) - h0; ln = np.linalg.norm(ax)
+        tt = (bd.P - h0) @ ax / ln / ln; gv = np.maximum(gv, (bd.bonew(('upperarm_' + sd, 'lowerarm_' + sd)) > 0.6) * np.clip((tt - L['glove']) / 0.12 + 0.5, 0, 1))
+    GM = raster(gv); lum = gaussian_filter(ba.mean(2), 3); ref = gaussian_filter(lum, 40) + 1e-3
+    sat = np.array([247, 245, 242.]) * np.clip(0.93 + 0.5 * (lum / ref - 1), 0.8, 1.04)[..., None]          # 흰 새틴(살 그림의 주름 음영은 조금 남김)
+    al = sm((GM - 0.42) / 0.16); ba = ba + (sat - ba) * al[..., None]
+    ba = ba + (np.array(L['trim'], float) - ba) * (sm((GM - 0.42) / 0.1) * (1 - sm((GM - 0.6) / 0.1)))[..., None] * 0.9   # 장갑 윗단 금테
+if L.get('scalp'):   # 머리카락 밑 두피를 머리색으로(가닥 사이로 살이 비치지 않게). 이마 앞은 빼고, 경계는 부드럽게
     hp_ = np.array(next(m for m in B['meshes'] if m['name'] == 'hair')['pos'], float); dh, _ = cKDTree(hp_).query(bd.P)
-    sc_ = (dh < L['scalp']) & (bd.P[:, 1] > 7.0) & ~((bd.P[:, 2] > 0.55) & (bd.P[:, 1] < 7.95)); buv = np.array(body['uv'], float); col = tuple(int(c * 0.8) for c in L['hair'])
-    for f in bd.F[sc_[bd.F].all(1)]:
-        dr.polygon([(buv[i, 0] * W_, (1 - buv[i, 1]) * H_) for i in f], fill=col, outline=col)
-bt.save(OUT + '/p_body.jpg', quality=90); body['tex'] = 'p_body.jpg'
+    sv = np.clip(0.5 + (L['scalp'] - dh) / 0.16, 0, 1) * (bd.P[:, 1] > 7.0) * (1 - sm((bd.P[:, 2] - 0.2) / 0.3) * sm((8.02 - 0.55 * np.clip(np.abs(bd.P[:, 0]) / 0.8, 0, 1.3) ** 2.5 - bd.P[:, 1]) / 0.12))   # 이마선: 가운데가 높고 관자놀이로 둥글게 내려옴
+    SM = gaussian_filter(raster(sv), 5); rng = np.random.default_rng(5)
+    al = sm((SM - 0.36 + 0.03 * gaussian_filter(rng.standard_normal((TS, TS)), (1, 3)) * 4) / 0.22)
+    hc_ = np.array(L['hair'], float) * (0.78 + 0.5 * gaussian_filter(rng.standard_normal((TS, TS)), (0.7, 4)))[..., None]
+    ba = ba + (np.clip(hc_, 0, 255) - ba) * al[..., None]
+Image.fromarray(np.clip(ba, 0, 255).astype(np.uint8)).save(OUT + '/p_body.jpg', quality=92); body['tex'] = 'p_body.jpg'
 
-# 5) 머리: 갈색으로 물들이고 정수리 뒤에 올림머리(둥근 쪽)
+# 5) 머리: 갈색으로 물들임. 눈동자 갈색, 눈썹은 머리색으로 굵고 진하게
 hm = next(m for m in B['meshes'] if m['name'] == 'hair'); hi = Image.open(os.path.join(D, hm['tex'])).convert('RGBA'); a = np.asarray(hi).astype(float)
 lum = a[..., :3].mean(2, keepdims=True); mk_ = a[..., 3] > 128; lo_, hi_ = np.percentile(lum[mk_], 5), np.percentile(lum[mk_], 95)
-tt_ = np.clip((lum - lo_) / max(hi_ - lo_, 1), 0, 1)   # 원래 그림이 검정·금발·얼룩이어도 같은 갈색 범위로(어두운 결 0.55 ~ 밝은 결 1.3)
-a[..., :3] = np.clip((0.55 + 0.75 * tt_) * np.array(L['hair']), 0, 255)
+a[..., :3] = np.clip((0.55 + 0.75 * np.clip((lum - lo_) / max(hi_ - lo_, 1), 0, 1)) * np.array(L['hair']), 0, 255)
 Image.fromarray(a.astype(np.uint8)).save(OUT + '/p_hair.png'); hm['tex'] = 'p_hair.png'
 HP = np.array(hm['pos'], float); extra = []
-# 눈동자·눈썹 색: 파란 홍채를 갈색 계열로(채도 있는 곳만), 눈썹은 머리색에 맞춰 어둡게
-import colorsys
 if L.get('eye'):
     em = next(m for m in B['meshes'] if m['name'] == 'eyes'); ei = Image.open(os.path.join(D, em['tex'])).convert('RGBA'); hsv = np.asarray(ei.convert('RGB').convert('HSV')).astype(float)
-    th_, ts_, _ = colorsys.rgb_to_hsv(*[c / 255 for c in L['eye']]); k_ = (hsv[..., 1] > 60) & (hsv[..., 0] > 70) & (hsv[..., 0] < 190)   # 파랑·초록 홍채만(흰자·실핏줄은 그대로)
+    th_, ts_, _ = colorsys.rgb_to_hsv(*[c / 255 for c in L['eye']]); k_ = (hsv[..., 1] > 60) & (hsv[..., 0] > 70) & (hsv[..., 0] < 190)
     hsv[..., 0] = np.where(k_, th_ * 255, hsv[..., 0]); hsv[..., 1] = np.where(k_, np.clip(hsv[..., 1] * ts_ / 0.5, 0, 255), hsv[..., 1]); hsv[..., 2] = np.where(k_, hsv[..., 2] * L.get('eye_v', 0.9), hsv[..., 2])
     e2 = Image.fromarray(hsv.astype(np.uint8), 'HSV').convert('RGBA'); e2.putalpha(ei.getchannel('A')); e2.save(OUT + '/p_eyes.png'); em['tex'] = 'p_eyes.png'
 bm = next((m for m in B['meshes'] if m['name'] == 'brows'), None)
 if bm:
-    bi = np.asarray(Image.open(os.path.join(D, bm['tex'])).convert('RGBA')).astype(float); bi[..., :3] = np.array(L['hair']) * 0.55
+    bi = Image.open(os.path.join(D, bm['tex'])).convert('RGBA'); bi = np.asarray(bi.resize((bi.width * 4, bi.height * 4), Image.LANCZOS)).astype(float)
+    al = bi[..., 3] / 255
+    if L['brow'] > 0: al = np.clip(gaussian_filter(maximum_filter(al, size=int(9 * L['brow'])), 2.2) * 1.5 + al * 0.5, 0, 1)   # 가는 털 사이를 메워 굵게
+    bi[..., :3] = np.array(L['hair']) * 0.62; bi[..., 3] = al * 255 * 0.8
     Image.fromarray(bi.astype(np.uint8)).save(OUT + '/p_brows.png'); bm['tex'] = 'p_brows.png'
-def ell(c, rad, nu=20, nv=12):
+def ell(c, rad, nu=14, nv=9, uvc=(0.5, 0.5)):
     u = np.linspace(0, 2 * np.pi, nu + 1); v = np.linspace(0, np.pi, nv + 1); uu_, vv_ = np.meshgrid(u, v)
-    p = np.stack([np.sin(vv_) * np.sin(uu_), np.cos(vv_), np.sin(vv_) * np.cos(uu_)], -1) * rad + c
-    uv = np.stack([uu_ / (2 * np.pi), vv_ / np.pi], -1); f = []
+    p = np.stack([np.sin(vv_) * np.sin(uu_), np.cos(vv_), np.sin(vv_) * np.cos(uu_)], -1) * rad + c; f = []
     for j in range(nv):
         for i in range(nu):
             a_ = j * (nu + 1) + i; f += [[a_, a_ + nu + 1, a_ + 1], [a_ + 1, a_ + nu + 1, a_ + nu + 2]]
-    return p.reshape(-1, 3), uv.reshape(-1, 2), np.array(f)
-def head_w(n):
-    W = np.zeros((n, bd.NB)); W[:, bd.bn.index('head')] = 1; return W
+    return p.reshape(-1, 3), np.tile(uvc, (len(p.reshape(-1, 3)), 1)), np.array(f)
+def tube(path, nrm, r1, r2, uvc, sides=8, capk=0.35):
+    """줄(path)을 따라 타원 단면(반지름 r1 = 바깥 방향, r2 = 그 수직) 관을 만든다. 끝은 오므린다"""
+    path = np.asarray(path, float); tg = np.gradient(path, axis=0); tg /= np.linalg.norm(tg, axis=1)[:, None]
+    e1 = nrm - (nrm * tg).sum(1)[:, None] * tg; e1 /= np.linalg.norm(e1, axis=1)[:, None]; e2 = np.cross(tg, e1)
+    k = 2 * np.pi * np.arange(sides) / sides; n = len(path); cap = np.ones(n); cap[0] = cap[-1] = capk
+    p = path[:, None] + (r1 * np.cos(k))[None, :, None] * e1[:, None] * cap[:, None, None] + (r2 * np.sin(k))[None, :, None] * e2[:, None] * cap[:, None, None]; f = []
+    for i in range(n - 1):
+        for j in range(sides):
+            a_, b_ = i * sides + j, i * sides + (j + 1) % sides; f += [[a_, a_ + sides, b_], [b_, a_ + sides, b_ + sides]]
+    return p.reshape(-1, 3), np.tile(uvc, (n * sides, 1)), np.array(f)
+def join(parts):
+    P_, U_, F_ = [], [], []; n = 0
+    for p, u, f in parts: P_.append(p); U_.append(u); F_.append(f + n); n += len(p)
+    return np.concatenate(P_), np.concatenate(U_), np.concatenate(F_)
+def bone_w(n, name='head'):
+    W = np.zeros((n, bd.NB)); W[:, bd.bn.index(name)] = 1; return W
 if L['bun']:
-    top = HP[:, 1].max(); p, uv, f = ell(np.array([0, top - 0.02, -0.42]), np.array([0.46, 0.38, 0.46]))
-    rng = np.random.default_rng(2); st = np.zeros((64, 256, 3)) + np.array(L['hair']) * 0.95
-    st *= (0.8 + 0.3 * rng.random((1, 256, 1))) * (0.92 + 0.12 * rng.random((64, 256, 1)))
-    Image.fromarray(np.clip(st, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.6)).save(OUT + '/bun.jpg')
-    extra.append(mesh_json('bun', p, uv[:, ::-1], f, head_w(len(p)), bd.NB, 'bun.jpg', {'rough': 0.6}))
+    top = HP[:, 1].max(); p, uv_, f = ell(np.array([0, top - 0.02, -0.42]), np.array([0.46, 0.38, 0.46]), 20, 12); uv_ = np.random.default_rng(1).random((len(p), 2))
+    st = np.zeros((64, 256, 3)) + np.array(L['hair']) * 0.95; Image.fromarray(st.astype(np.uint8)).save(OUT + '/bun.jpg')
+    extra.append(mesh_json('bun', p, uv_, f, bone_w(len(p)), bd.NB, 'bun.jpg'))
 
-# 6) 티아라: 머리 위 앞쪽 반 바퀴, 뾰족한 봉우리 7개(가운데가 가장 높음)
+# 목선 금테(입체 줄): 드레스 맨 윗줄을 따라 한 바퀴
+pp = np.concatenate([PIPE[0], PIPE[0][:1]]); cen_ = pp.mean(0); nr_ = pp - cen_; nr_[:, 1] = 0; nr_ /= np.linalg.norm(nr_, axis=1)[:, None]
+p, uv_, f = tube(pp + nr_ * 0.01, nr_, 0.035, 0.05, (0.5, 0.895), 8, 1.0); wp = np.concatenate([PIPE[1], PIPE[1][:1]])
+extra.append(mesh_json('piping', p, uv_, f, np.repeat(wp, 8, 0), bd.NB, 'gown.jpg', {'mat': {'roughness': 0.35, 'double': 1}}, nsmooth=1))
+
+# 6) 티아라: 금 줄 세공(밑 띠 + 뾰족 아치 5개 + 속 아치) + 보석 + 봉우리 진주. 판 한 겹이 아니라 모두 입체
 if L['tiara_h'] > 0:
-    hc = np.array([0, 0, 0.1]); n = 85; ph = np.radians(np.linspace(-80, 80, n))
-    TP_ = HP if L.get('tiara_on', 'hair') == 'hair' else bd.P[bd.P[:, 1] > 7.6]     # 'skull': 머리카락이 가닥·쪽이라 울퉁불퉁할 때는 머리뼈 모양에 얹는다
-    yb0 = (HP[:, 1].max() - 0.33) if L.get('tiara_on', 'hair') == 'hair' else bd.P[:, 1].max() - 0.2
-    HPk = HP; HP = TP_
-    hx, hz = HP[:, 0] - hc[0], HP[:, 2] - hc[2]; ha = np.arctan2(hx, hz); hr = np.hypot(hx, hz); RRt = []
+    hcz = 0.1; n = 85; ph = np.radians(np.linspace(-80, 80, n)); skull = L.get('tiara_on', 'hair') != 'hair'
+    TP_ = bd.P[bd.P[:, 1] > 7.6] if skull else HP; yb0 = (bd.P[:, 1].max() - 0.2) if skull else (HP[:, 1].max() - 0.33)
+    hx, hz = TP_[:, 0], TP_[:, 2] - hcz; ha = np.arctan2(hx, hz); hr = np.hypot(hx, hz); ybf = lambda a_: yb0 - 0.22 * (1 - np.cos(a_)); RRt = []
     for a_ in ph:
-        yb = yb0 - 0.22 * (1 - np.cos(a_)); band = (np.abs(HP[:, 1] - yb) < 0.12) & (np.abs((ha - a_ + np.pi) % (2 * np.pi) - np.pi) < 0.2)
-        RRt.append(hr[band].max() if band.any() else 0.75)
+        band = (np.abs(TP_[:, 1] - ybf(a_)) < 0.12) & (np.abs((ha - a_ + np.pi) % (2 * np.pi) - np.pi) < 0.2); RRt.append(hr[band].max() if band.any() else 0.75)
     RRt = np.convolve(np.pad(RRt, 6, mode='edge'), np.ones(13) / 13, 'valid') + L.get('tiara_off', 0.03)
-    pk = np.linspace(-1, 1, 7); pts = []; uvs = []
-    for i, a_ in enumerate(ph):
-        yb = yb0 - 0.22 * (1 - np.cos(a_)); band = (np.abs(HP[:, 1] - yb) < 0.12) & (np.abs((ha - a_ + np.pi) % (2 * np.pi) - np.pi) < 0.2)
-        rr = RRt[i]
-        s = a_ / ph[-1]; d = np.abs(s - pk).min() / (pk[1] - pk[0]) * 2          # 0 봉우리 ~ 1 골
-        hgt = L['tiara_h'] * (0.22 + (1 - d) * (0.78 if abs(s) < 0.05 else 0.5 * (1 - 0.35 * abs(s))))
-        b_ = np.array([np.sin(a_) * rr, yb, hc[2] + np.cos(a_) * rr]); pts += [b_, b_ + [0, hgt, 0] - 0.12 * hgt * np.array([np.sin(a_), 0, np.cos(a_)])]
-        uvs += [[i / (n - 1), 0.9], [i / (n - 1), 0.1]]
-    f = []
-    for i in range(n - 1): f += [[2 * i, 2 * i + 2, 2 * i + 1], [2 * i + 1, 2 * i + 2, 2 * i + 3]]
-    t_ = np.zeros((32, 256, 3)) + L['tiara']; t_[9:21, 123:133] = L['gem']; t_[24:] *= 0.8
-    Image.fromarray(t_.astype(np.uint8)).save(OUT + '/tiara.jpg')
-    extra.append(mesh_json('tiara', np.array(pts), np.array(uvs), np.array(f), head_w(len(pts)), bd.NB, 'tiara.jpg', {'double': True, 'rough': 0.3}))
+    def TS_(a_, h):     # 머리 둘레 각도 a_, 띠에서의 높이 h → 자리와 바깥 방향
+        a_ = np.asarray(a_, float); h = np.asarray(h, float) + 0 * a_; rr = np.interp(a_, ph, RRt) - 0.13 * h; nr = np.stack([np.sin(a_), 0 * a_, np.cos(a_)], -1)
+        return np.stack([np.sin(a_) * rr, ybf(a_) + h, hcz + np.cos(a_) * rr], -1), nr
+    GOLD, GEM, PRL = (1 / 6, .5), (.5, .5), (5 / 6, .5); TH = L['tiara_h']; parts = []
+    aa = np.radians(np.linspace(-82, 82, 70)); p_, n_ = TS_(aa, 0.0); parts.append(tube(p_, n_, 0.03, 0.055, GOLD))                    # 밑 띠
+    aa = np.radians(np.linspace(-76, 76, 60)); p_, n_ = TS_(aa, 0.115); parts.append(tube(p_, n_, 0.017, 0.017, GOLD, 6))               # 윗 가는 줄
+    cen = np.radians(np.array([-54, -27, 0, 27, 54.])); hts = TH * np.array([0.52, 0.72, 1.0, 0.72, 0.52]); w = np.radians(16.5); tau = np.linspace(0, 1, 16)
+    for ai, Hh in zip(cen, hts):
+        for sc_, r_ in ((1.0, 0.021), (0.55, 0.015)):                                                                                   # 바깥 아치 + 속 아치
+            for sg in (-1, 1):
+                p_, n_ = TS_(ai + sg * w * sc_ * (1 - tau ** 1.9), 0.05 + (Hh * sc_ - 0.05) * tau ** 0.8); parts.append(tube(p_, n_, r_, r_, GOLD, 6))
+        p_, n_ = TS_(ai, Hh + 0.035); parts.append(ell(p_ + n_ * 0.0, 0.05 if Hh == hts.max() else 0.04, 10, 7, PRL))                  # 봉우리 진주
+        big = Hh == hts.max(); p_, n_ = TS_(ai, Hh * (0.3 if big else 0.27)); gr = np.array([0.062, 0.095, 0.05]) if big else np.array([0.04, 0.052, 0.035])
+        pe, ue, fe = ell(np.zeros(3), gr, 10, 7, GEM); ca, sa = np.cos(ai), np.sin(ai); pe = pe @ np.array([[ca, 0, -sa], [0, 1, 0], [sa, 0, ca]]) + p_ + n_ * 0.02; parts.append((pe, ue, fe))
+    for am in (cen[:-1] + cen[1:]) / 2:                                                                                                 # 아치 사이 작은 진주
+        p_, n_ = TS_(am, 0.135); parts.append(ell(p_, 0.03, 8, 6, PRL))
+    p, uv_, f = join(parts); t_ = np.zeros((16, 48, 3)); t_[:, :16] = L['tiara']; t_[:, 16:32] = L['gem']; t_[:, 32:] = [250, 246, 240]
+    Image.fromarray(t_.astype(np.uint8)).save(OUT + '/tiara.png')
+    extra.append(mesh_json('tiara', p, uv_, f, bone_w(len(p)), bd.NB, 'tiara.png', {'mat': {'roughness': 0.28, 'metalness': 0.25, 'emissive': 0x1c1304, 'double': 1}}))
 
-# 7) 합치기: 드레스에 가려진 몸 면을 지우고 한 파일로
+# 7) 구두: 발 모양을 재서 납작한 새틴 구두(코는 덮고 발등은 트임) + 코 장식
+if L['shoes']:
+    parts = []; Ws = []
+    for sd, sg in (('l', 1), ('r', -1)):
+        ft = bd.P[(bd.bonew(('foot_' + sd, 'ball_' + sd)) > 0.5) & (bd.P[:, 1] < -7.3)]; z0, z1 = ft[:, 2].min() - 0.03, ft[:, 2].max() + 0.05; yb_ = ft[:, 1].min() - 0.035
+        ss = np.linspace(0, 1, 26); k = 2 * np.pi * np.arange(16) / 16; rings = []
+        for s in ss:
+            zc_ = z0 + (z1 - z0) * np.clip(s, 0.04, 0.96); q = ft[np.abs(ft[:, 2] - zc_) < 0.12]
+            xa, xb, yt = q[:, 0].min() - 0.04, q[:, 0].max() + 0.04, q[:, 1].max() + 0.035
+            hc = 0.62 * (1 - sm((s - 0.05) / 0.2)) + 0.27 + 0.6 * sm((s - 0.52) / 0.2)                  # 뒤꿈치는 높게, 가운데는 낮게(발등 트임), 코는 다 덮음
+            yt = min(yt, yb_ + hc); e_ = np.sqrt(np.clip(1 - (2 * s - 1) ** 6, 0, 1)) * 0.75 + 0.25       # 앞뒤 끝은 둥글게 오므림
+            cx, cy, rx, ry = (xa + xb) / 2, (yb_ + yt) / 2, (xb - xa) / 2 * e_, (yt - yb_) / 2 * (0.5 + 0.5 * e_)
+            sq = lambda v: np.sign(v) * np.abs(v) ** 0.7                                                # 모서리 둥근 네모 단면
+            rings.append(np.stack([cx + rx * sq(np.cos(k)), cy + ry * sq(np.sin(k)) - (1 - e_) * 0.0, np.full(16, z0 + (z1 - z0) * s)], 1))
+        Xs = np.array(rings); p_, u_, f_ = grid_mesh(Xs, np.full((26, 16), 0.25), np.full((26, 16), 0.5)); parts.append((p_, u_, f_))
+        for e_i in (0, -1): parts.append((np.array([Xs[e_i].mean(0)] + list(Xs[e_i])), np.full((17, 2), [0.25, 0.5]), np.array([[0, 1 + j, 1 + (j + 1) % 16] for j in range(16)])))
+        zt = z0 + (z1 - z0) * 0.80; q = ft[np.abs(ft[:, 2] - zt) < 0.12]; parts.append(ell(np.array([q[:, 0].mean(), q[:, 1].max() + 0.06, zt]), np.array([0.13, 0.05, 0.08]), 10, 6, (0.75, 0.5)))   # 코 금 장식
+        zb = bd.bone('ball_' + sd)['head'][2]
+        for p_ in parts[-4:]:
+            wb = sm((p_[0][:, 2] - zb + 0.15) / 0.3); W_ = np.zeros((len(p_[0]), bd.NB)); W_[:, bd.bn.index('foot_' + sd)] = 1 - wb; W_[:, bd.bn.index('ball_' + sd)] = wb; Ws.append(W_)
+    p, uv_, f = join(parts); t_ = np.zeros((16, 32, 3)); t_[:, :16] = np.array(L['bodice']) * 0.96; t_[:, 16:] = L['trim']; Image.fromarray(t_.astype(np.uint8)).save(OUT + '/shoes.png')
+    extra.append(mesh_json('shoes', p, uv_, f, np.concatenate(Ws), bd.NB, 'shoes.png', {'mat': {'roughness': 0.38, 'double': 1}}, nsmooth=1))
+
+# 8) 합치기: 드레스에 가려진 몸 면을 지우고 한 파일로
 kill = set(); hd = G.get('hide', [])
 for i in range(0, len(hd), 2): kill.update(range(hd[i], hd[i] + hd[i + 1]))
 idx = body['idx']; body['idx'] = [v for t_i in range(len(idx) // 3) if t_i not in kill for v in idx[3 * t_i:3 * t_i + 3]]
-B['meshes'] = [m for m in B['meshes'] if m['name'] not in ('slippers', 'earrings')] + [g] + extra
+B['meshes'] = [m for m in B['meshes'] if m['name'] not in ('slippers', 'earrings')] + [gm] + extra
 for m in B['meshes']:
-    m.pop('morph', None); s = os.path.join(D, m['tex']); d = os.path.join(OUT, m['tex'])
+    if not L['morph']: m.pop('morph', None)
+    s = os.path.join(D, m['tex']); d = os.path.join(OUT, m['tex'])
     if os.path.exists(s) and not os.path.lexists(d): os.symlink(os.path.abspath(s), d)
 json.dump(B, open(OUT + '/princess.json', 'w'), separators=(',', ':')); os.remove(OUT + '/gown_raw.json')
 print('princess', os.path.basename(LOOKF), {m['name']: len(m['idx']) // 3 for m in B['meshes']})
