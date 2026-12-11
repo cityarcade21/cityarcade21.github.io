@@ -58,3 +58,4 @@
 - 흠 고침: 부츠 밝기 폭을 줄여 윗단 흰 틈 없앰, 판 색을 조금 밝게(44,47,62: 카드에서 몸 윤곽), 얼굴 지키는 값 FACEW 2000·몸 5,600(삼각형 합 10,260). 아랫입술은 고친 뒤 가까이서 다시 확인 안 함
 - 3×2 시안 `docs/mockups/navis_card_3x2.jpg`(왼쪽 a: 여섯째 칸에 "곧 추가" 카드, 오른쪽 b: 여섯째 칸 비우고 아래 띠 그대로). 도구 `node tools/tests/navis_card_shot.js <접두어> a|b`(서버 8802). 바뀌는 스타일: `#chList{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}`, `.chF` 높이 168px, 이름 17px(긴 이름 13px). a는 NEXT 단추와 붙어 여백 필요
 - 소개 문구는 임시 "Half machine"
+- 사용자 결정(2026-12-11): 3×2 배열 a안, 소개 문구 "Half machine". 게임 연결은 PO 세션에 요청함
