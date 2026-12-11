@@ -224,3 +224,4 @@
 
 - 듣기 파일 `docs/mockups/bess_voice_7.mp3`: 후보마다 번호를 말한 뒤 "Plug it in, darling. Gently."(Kokoro-82M, 속도 0.95)
 - 1 bf_emma / 2 bf_isabella / 3 bf_alice / 4 bf_lily(1~4 영국 억양) / 5 af_heart / 6 af_sky / 7 af_nicole(속삭이듯). 케이 af_bella·미아 af_nova는 겹쳐서 뺌
+- 섹시 버전 `docs/mockups/bess_voice_sexy6.mp3`(공주4, 대사 "New spark plugs... I do love a snug fit.", 속도 0.85~0.88): 1 Isabella7:Nicole3 / 2 Isabella5:Nicole5 / 3 Emma6:Nicole4 / 4 Nicole 단독, 반음 낮춤 / 5 Isabella6:Heart4, 반음 낮춤 / 6 Lily5:Nicole5. 만든 방법: kokoro-onnx `get_voice_style` 값을 비율대로 더함, 낮춤은 ffmpeg asetrate
