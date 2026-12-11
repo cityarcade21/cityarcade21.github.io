@@ -905,3 +905,4 @@
 - 운전게임 요정: 요술봉(A 별 봉)을 오른손에 쥠 — 걷기·고르기 카드에 보이고 운전 중에는 숨김, 고르기 카드에 날개 추가(chars/idle.js v=356) (요정13)
 - 요정 고르기 카드 대체 사진(img/chars/pixie.webp)을 날개·요술봉 있는 모습으로 다시 찍음 (요정13)
 - (0.356) 2026-12-11 배포: 운전게임 주인공 요정(PIXIE) 추가, 요술봉·고르기 카드 날개·대체 사진
+- 2026-12-11 새 인물 NAVIS(네이비스) 3D 모델·가벼운 모델 chars/navis/(게임 미연결), 고르기 카드 3×2 시안 docs/mockups/navis_card_3x2.jpg, 기록 tools/characters/makehuman/vega/README.md

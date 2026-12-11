@@ -51,3 +51,10 @@
 - 비교 `docs/mockups/vega_game_cmp.jpg`(1 고해상도, 2 게임용). 흠: 가까이서 입 모양이 조금 달라짐(아랫입술), 부츠 윗단에 흰 틈
 - 카드 시안 `docs/mockups/vega_card.jpg`(평소·허리 돌리기): `tools/tests/vega_card_shot.js <접두어>`(서버 8802, index.html·idle.js를 읽을 때만 고침. WHO는 케이 값 복사). 카드 4장이 390px에 들어가지만 소개 문구가 3줄이 됨 → 연결할 때 짧게("Half machine" 등) 정할 것. 대체 사진 img/chars/vega.webp는 아직 없음(`tools/characters/card_photo.js vega`)
 - 연결할 때 바꿀 곳(블랙레드와 같음): index.html CHARS·heroChar·kayModel(dir·파일)·KA·옷 변경 화면 FC·heroLines/kaySay/kaySub, chars/idle.js WHO. 금속 느낌(armor·gear metalness)은 게임 재질에 따로 넣어야 함
+
+## 이름 NAVIS + 3×2 카드 시안 (2026-12-11 사용자: "4번째는 요정이고 5번째가 네뷸라(이름은 네이비스) 3x2 배열로", "전부 다 하기")
+
+- 게임 안 이름 NAVIS(네이비스, 영어 철자는 이 세션의 판단), id `navis`, 파일 `chars/navis/navis_game.json`. 도구 폴더 이름만 vega로 남음. 4번째 인물은 요정(PIXIE, 0.356 배포), NAVIS는 5번째
+- 흠 고침: 부츠 밝기 폭을 줄여 윗단 흰 틈 없앰, 판 색을 조금 밝게(44,47,62: 카드에서 몸 윤곽), 얼굴 지키는 값 FACEW 2000·몸 5,600(삼각형 합 10,260). 아랫입술은 고친 뒤 가까이서 다시 확인 안 함
+- 3×2 시안 `docs/mockups/navis_card_3x2.jpg`(왼쪽 a: 여섯째 칸에 "곧 추가" 카드, 오른쪽 b: 여섯째 칸 비우고 아래 띠 그대로). 도구 `node tools/tests/navis_card_shot.js <접두어> a|b`(서버 8802). 바뀌는 스타일: `#chList{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}`, `.chF` 높이 168px, 이름 17px(긴 이름 13px). a는 NEXT 단추와 붙어 여백 필요
+- 소개 문구는 임시 "Half machine"

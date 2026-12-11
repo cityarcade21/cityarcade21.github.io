@@ -16,7 +16,7 @@ out[l[...,0]<.12]=[8,6,12]
 Image.fromarray(np.dstack([np.clip(out,0,255),e[...,3]]).astype(np.uint8)).save(O+'/vg_eye.png')
 la=np.asarray(Image.open(R+'/sys/eyelashes/eyelashes02/eyelashes02.png').convert('RGBA')).copy();la[...,:3]=[30,14,40];Image.fromarray(la).save(O+'/vg_lash.png')
 s=np.asarray(Image.open(R+'/sys/clothes/shoes03/shoes03_diffuse.png').convert('RGB')).astype(float);l=s.mean(2);l=l/np.median(l)
-Image.fromarray(np.clip(np.clip(l,.5,2)[...,None]*np.array([30,32,42]),0,255).astype(np.uint8)).resize((512,512)).save(O+'/vg_shoes.jpg')
+Image.fromarray(np.clip(np.clip(l,.75,1.25)[...,None]*np.array([36,38,50]),0,255).astype(np.uint8)).resize((512,512)).save(O+'/vg_shoes.jpg')
 for src,dst in [('teeth/teeth_base','teeth.jpg'),('tongue/tongue01','tongue.jpg')]:
   f=[x for x in glob.glob(R+'/sys/'+src+'/*') if x.endswith(('png','jpg')) and 'normal' not in x and 'spec' not in x][0]
   im=Image.open(f).convert('RGB');im.thumbnail((256,256));im.save(O+'/'+dst)
@@ -38,6 +38,6 @@ python3 -I vega/paint_vega.py $O/r.json $R/sys $O/skin.jpg
 python3 -I vega/gear_vega.py $O/r.json $O/vega.json $O
 rm -f $O/r.json
 # 게임용 가벼운 모델(2026-12-11): 이·혀 빼고, 판·부츠 속 몸 면 지움
-mkdir -p $O/game && HEADY=6.9 LIPS=0 SHARP=0 COVERS=shoes,armor TARGET='{"body":5200,"eyes":320,"lashes":160,"shoes":480,"armor":1700,"gear":1400}' python3 decimate.py $O/vega.json $O/tmp_game.json | tail -2 && LIPS=0 SHARP=0 python3 textures_game.py $O/tmp_game.json $O/game/ | tail -1 && rm -f $O/tmp_game.json
-mv $O/game/hero_game.json $O/game/vega_game.json
+mkdir -p $O/game && HEADY=6.9 FACEW=2000 LIPS=0 SHARP=0 COVERS=shoes,armor TARGET='{"body":5600,"eyes":320,"lashes":160,"shoes":480,"armor":1700,"gear":1400}' python3 decimate.py $O/vega.json $O/tmp_game.json | tail -2 && LIPS=0 SHARP=0 python3 textures_game.py $O/tmp_game.json $O/game/ | tail -1 && rm -f $O/tmp_game.json
+mv $O/game/hero_game.json $O/game/navis_game.json   # 게임 안 이름은 NAVIS(네이비스, 2026-12-11 사용자). 도구 폴더 이름만 vega로 남음
 echo "완료: MHDIR=$O MODEL=vega.json"
