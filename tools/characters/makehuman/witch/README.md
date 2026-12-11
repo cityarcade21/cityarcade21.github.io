@@ -206,3 +206,5 @@
 - 순서: 드레스 몸 = SOFT=2 JIG= + shoes no_delete 설정으로 make_witch → coat·cat·book 빼고 tex skin_mk.jpg → makehuman 폴더에서 kay_outfit.py(도구 `outfits/cocktail.py`, POST는 위 칵테일 항목 그대로) → heels.py. 구두 바닥이 땅에 닿고 발 뚫림 없음
 - 종아리 뒤 세로 밝은 띠: 맨발 맨몸에서도 똑같이 보이는 조명 그림자(드레스와 무관)
 - 자세 후보(맨몸, 사진은 스크래치만): A poses.json 1(한 손 허리·짝다리) / B 두 손 허리 / C poses.json 3(마법 손짓, 손 open) / D 두 팔 펼쳐 주문(l raise 55 fwd 35 elbow 35, r raise 75 fwd 25 elbow 25, 손 open). 두 손 앞으로 내민 판은 좀비처럼 보여 버림
+- 결과(사용자 "131"): 칵테일 드레스 하이힐·화장 피부 **승인**(게임 옷 갈아입기는 아직 없음), 자세 **C 확정**(poses.json 3, 손 hr open), 가슴 모으기 시안 요청
+- 가슴 모으기 후보(맨몸 모델에 `pixie/gather.py <모델> <출력> tx`): A 지금 / B 0.12 / C 0.22 / D 0.32(가운데 맞닿음). 상반신 d 2.6·ty 1.3, 정면·35°·옆, 조명은 shots_b40 post. 사진은 스크래치만. 고르면 make_witch.sh에 gather 단계를 넣어야 함(옷·코트는 모은 몸으로 다시 만들기)
