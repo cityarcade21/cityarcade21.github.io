@@ -22,7 +22,14 @@ for src,dst in [('teeth/teeth_base','teeth.jpg'),('tongue/tongue01','tongue.jpg'
   im=Image.open(f).convert('RGB');im.thumbnail((256,256));im.save(O+'/'+dst)
 Image.new('RGB',(8,8),(210,123,208)).save(O+'/skin.jpg')
 " $R $O
-python3 -I build.py $M $R/sys $O vega/vega.json | tail -1
+# 체형 덮어쓰기: VG_BODY=bodies/b03.json (조절값 이름 → 값)
+python3 -c "
+import json,sys,os
+j=json.load(open('vega/vega.json'))
+b=os.environ.get('VG_BODY')
+if b: j['targets'].update(json.load(open(b)))
+json.dump(j,open(sys.argv[1],'w'))" $O/body_cfg.json
+python3 -I build.py $M $R/sys $O $O/body_cfg.json | tail -1
 python3 -I rig.py $M $O $O/model.json $O/r.json >/dev/null
 SC=$(python3 -c "import numpy as np,sys;b=np.load(sys.argv[1])[:13380];print(17.2/(b[:,1].max()-b[:,1].min()))" $O/base.npy)
 python3 scale.py $O/r.json $O/r.json $SC   # 맨발 키 172cm

@@ -33,3 +33,10 @@
 - looks/final.json(make_vega.sh 기본값), 그림 `docs/mockups/vega_final.jpg`
 - 다듬은 것: 머리 줄을 가운데 선을 따라 따로 짠 매끈한 띠로(crest), 가슴 V 빛 줄을 판 위에 얹은 따로 된 띠로(armor_glow), 부츠를 판 색에 맞춰 어둡게
 - 남은 것(사용자가 고르면): 게임용 가벼운 모델(decimate.py), 고르기 카드 시안, 이름·소개 문구·대사·목소리, 게임 연결(PO 세션). 발은 부츠 모양 그대로
+
+## 체형 10종 (2026-12-11 사용자: "가슴 엉덩이 크게 다르게 10종", `docs/mockups/vega_body_10.jpg`)
+
+- `bodies/b01~b10.json`(조절값 덮어쓰기), `VG_BODY=bodies/b05.json bash make_vega.sh ...`. 조합은 `bodies/combos.json`(가슴 단계 B1~4, 엉덩이 단계 H1~4). 확정 전 기본(vega.json)은 B1보다 작음
+- B: 가슴 maxcup 평균·단단함 값 0.45·0.25 × (0.7 / 1.0 / 1.3 / 1.6). H: 엉덩이 부피·골반 둘레·골반 앞뒤 (.4,.2,.1) / (.7,.4,.25) / (1.0,.6,.4) / (1.3,.8,.5)
+- 찍기 `body_shots.json`(비스듬히·옆·뒤), 묶기 `python3 body_sheet.py <사진폴더/> <저장.jpg>`
+- 흠: 엉덩이를 키우면 허벅지 바깥 빛 줄이 끊겨 보임, B4는 가슴판 아래 끝이 들뜸
