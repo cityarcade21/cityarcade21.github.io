@@ -888,3 +888,4 @@
 - 2026-12-11 EMBER(이름 세리나) 날씬한 몸 후보 5종 ember_slim5.jpg, 견장을 어깨 면에 붙임
 - 2026-12-11 세리나 코트 어깨를 몸에 붙인 후보 4개 ember_shoulderfit4.jpg (shirt.py SHFIT·SHGAP·SCAP 옵션)
 - 2026-12-11 세리나 어깨 2번 확정, 허리까지 긴 머리 10종 ember_hair10.jpg (hairlen_em.py)
+- 2026-12-11 세리나 머리는 단발 유지(긴 머리 10종은 쓰지 않음)
