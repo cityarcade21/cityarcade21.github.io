@@ -157,3 +157,4 @@
 - make_witch.sh에 `SOFT=<cm>` 추가(softlift.py를 코트 만들기 전에 부름). 2cm 시안: `SOFT=2 CTOP=4.862`, 코르셋 윗선이 번져 보임(고칠 일)
 - 사용자 "옷을 입어서 올라가는 걸로": 맨몸 사진은 `SOFT=` (0cm), 옷 입은 모델은 기본 `SOFT=2`(CTOP 5.0 그대로, softlift는 그림과 함께 움직여 윗선을 내릴 필요 없음). 게임 반영은 승인 대기
 - 코르셋 윗선 테두리 시안: paint_witch.py에 `CBW`(굵기, 기본 0.07)·`CBC`(black·dred·none) 추가. A 지금 / B 0.14 black / C 0.12 dred / D none. 사용자 선택 대기
+- 사용자 선택 D(테두리 없음): make_witch.sh 기본 `CBC=none`. 게임 모델 chars/deepdark/(body.jpg·deepdark_game.json)와 카드 사진 img/chars/deepdark.webp 반영
