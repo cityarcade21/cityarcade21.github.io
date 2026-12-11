@@ -320,6 +320,7 @@
   - **사용자 새 생각(PO10에서 정할 것)**: "3명씩 나오고 밑에서 양옆으로 넘길 수 있게, 보이는 3명만 3D". 지금 격자 대신 한 줄 3명 + 좌우 넘기기(페이지 점 표시 등) 안으로 바꿀지 시안(3~4안)부터 보여 주고 고르게 할 것. 고르면 chLive를 '보이는 3명 3D'로 바꾸면 됨(CharIdle/CharIdleStop 그대로 씀)
   - **PO9가 이어서 한 것(2026-12-11, 배포 안 함):** 사용자가 3명씩 넘기기 시안(`docs/mockups/char_pager.html`·`.jpg`) 중 **B(양옆 화살표 + 아래 ◀ n/N ▶)**를 고르고 "상단 공백 제거"를 요청 → 구현함: #chWrap·.chArw(#chPrev/#chNext)·#chPg, `chPage(n)`(3개씩 .off로 숨김, 고른 인물 쪽부터), 휴대폰 밀기, `chLive`는 보이는 3명만 3D. 위 빈칸: #chPanel .idHd margin 0·min-height 24px, padding-top st+4px. 로컬 시험(390×844): 1/2쪽 잭·케이·블랙레드 3D, 2/2쪽 픽시·네이비스 3D, 오류 없음. 마지막 고침(1쪽에 "곧 추가" 카드가 보이던 것 → `#chPanel #chList>.off{display:none!important}`)은 다시 찍어 확인하지 못함. PO10은 확인 후 배포 요청
   - 남은 것: 네이비스 금속 재질(armor·gear metalness .55·roughness .38, 어려우면 빼도 됨), ?char=navis 걷기·달리기·운전석 확인, 스모크, 배포 요청. 끝나도 네뷸라 세션에 완료 메시지 보내지 않음(저장소 문서에만)
+- **받은 요청(PO10이 할 것, 2026-12-11 22시대 "네이비스2" 세션 session_01CejgdCueeZMTQPmouqQLbM, 급하지 않음·다음 묶음 배포)**: 브랜치 claude/sweet-cray-pnoyua @ 1156eec. 사용자 승인(대사 182줄 기계 보고형·목소리 A·금속 발 A)이라고 적혀 있음. ① 대사 원본 docs/NAVIS_LINES.md(상황 19가지 각 10줄, door 2줄, 영어 문장만), 목소리 sfx/navis/<상황>_<번호>.mp3 182개(잭 sfx/jack과 같은 규칙) → heroLines에서 navis를 요정 묶음에서 빼고 NAVIS 전용 대사(말머리 'Navis:')·소리·자막 켜기. 도시별 대사는 없음(일반 대사만). 음량 평균 -19dB로 잭(-22.5dB)보다 큼 → 재생 음량 낮추기 ② chars/navis/navis_game.json·shoes.jpg 등을 그 브랜치 것으로 덮기(금속 발, 코드 변경 없음), 가능하면 shoes에도 금속 느낌. 확인: ?char=navis 출발 대사 소리·자막, 걷기 발 모양. 완료 메시지 보내지 않음
 - 다른 할 일(사용자 안 고름): 실제 주소에서 오늘 배포분 확인, 몽둥이·총 단계(맨손 반응 본 뒤), 피지 PC 로딩 사진, 비크 로딩 안개
 
 ## PO8 → PO9 인수인계 (2026-12-11)
