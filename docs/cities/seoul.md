@@ -159,4 +159,4 @@
 - 브랜치 claude/seoul-flatmerge. 0.346에 CU·가게 4곳·커피집 탁자 배포됨(main 기록). 그 뒤 청류벽·바나프레소 후문·던킨·지오다노·파이브가이즈·CGV·맥도날드는 배포 요청함(0d24d208) → `git fetch origin main` 후 CHANGELOG·실제 주소로 반영 확인. 실제 주소에서 걸어 들어가 본 확인은 아직 없음
 - 사거리 섬 고리(강남역 등 36곳 투명한 벽)는 어려운 일 13에 넘김. 고쳐졌는지 `git fetch` 후 CHANGELOG, `node tools/tests/isl_ring.js seoul,paris,lille,geneva,jamsil,honolulu`(서버 8765)로 확인
 - 남은 일 후보(사용자가 아직 고르지 않음, 번호로 물어보기): ① 실제 주소에서 가게 11곳 걸어 들어가 보기 ② 가게 안 꾸밈을 실제 매장 사진 참조 시안으로 ③ 다른 건물 1층에도 들어가는 가게 늘리기 ④ 파라곤 뒷면 놀란치킨 남쪽 1층·강남선인빌딩 맨 벽에 가게 채우기
-- 도구: 가게 안 찍기 tools 없음 → 이 세션은 scratchpad의 wi_shot.js를 썼음(window.__wi 가게마다 밖·안 사진 + __cuWalk(x,z).wb로 막힘 확인). 필요하면 tools/tests/로 다시 만들 것
+- 도구: tools/tests/walkin_shot.js <저장앞글자> "?city=seoul&hour=14&at=127.0262,37.5008" (맥도날드는 at=127.0307,37.4901)
