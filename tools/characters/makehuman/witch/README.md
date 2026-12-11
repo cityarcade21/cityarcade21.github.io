@@ -171,3 +171,9 @@
 - 맨몸 100장 장면: 스크래치 `p_y60.json`(shots_yoga20 × yaw 0·120·−120, EXTRA=yoga.js) + `p_b40.json`(shots_body20 + yaw ±60·줌 바꾼 20). 따로 찍어야 화면이 맞음. 흠: body20 4번 장면(팔 머리 뒤)이 팔이 얼굴 앞을 가로지름 → armIK로 바꿀 것, 줌인 몇 장 머리·발 잘림
 - 남은 흠(예전부터): 왼쪽 가슴 안쪽 멍 얼룩(피부 그림), 등 가운데 이음선, 왼쪽 엉덩이 옆 얼룩, 고개 기울이면 정수리 빈 곳, 팔짱 낄 때 팔이 가슴에 파고듦
 - 다른 인물 사진(이 세션에서 요청받아 찍음, 저장소 변화 없음): 세리나 `ember/make_ember.sh`(재료폴더에 mpfb·sysx 이름, 머리 1677), 네이비스는 `claude/sweet-cray-pnoyua` 브랜치의 `tools/characters/makehuman/vega/`(STAGE1=1 + paint_vega, 몸이 금속판 무늬라 "맨몸"은 기계 몸 — 보라 피부 몸으로 다시 찍을지 사용자 답 없음). 픽시는 어린 캐릭터라 알몸 대신 톱·마네킹만(답 없음)
+
+## 딥다크8: 팔 IK A 확정 + 스킬 + 100장 다시 (2026-12-11)
+
+- 사용자 선택 **A 뒤통수 깍지**(`back`). 스킬 `.claude/skills/arm-ik/SKILL.md`로 저장
+- 100장 장면을 저장소에 둠: `witch/shots_b40.json`(body20의 3·4번 armIK back + yaw ±60·줌 바꾼 20, 잘림 고침) / `witch/shots_y60.json`(yoga20 × yaw 0·120·−120, 0·17·18·19번 zoom 1.5). 맨몸 모델은 SOFT=·JIG= + shoes no_delete로 만든 뒤 coat·cat·moon·book·shoes 빼고 body 그림 skin_base.jpg
+- 남은 흠: 점프(18번) 손끝이 화면 위에 닿음
