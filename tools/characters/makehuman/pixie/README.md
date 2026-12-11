@@ -182,3 +182,4 @@
 - 만들기: 텍스처(v8 1~3번, eye.png는 은회색) → `EYEFIX=0.7 FRONT=0 SCALPK=1.28 SCALPTEX=0.35 SCALPSIDE=0 FLARE=0 GAP=0.02 SM=40 HEMD=6.0 bash pixie/make.sh <R> <텍스처> <O> pixie/cfg_v21.json` → `skullin.py 0.95` → `headscale.py 0.93` → `scale.py 0.95` (모두 `<O>/m.json`에)
 - 눈에 띄는 점: 얼굴 정면에서는 귀 끝이 머리카락 뒤로 가늘게 솟아 보임
 - 남은 일: 게임에 넣을 준비(삼각형 수 줄이기 등). 게임에는 아직 넣지 않음
+- v22(2026-12-11 사용자 선택 "바깥으로 아주 조금만"): cfg_v21.json에 ears/l·r-ear-wing-incr 0.5를 더함. 정면에서 귀 아래쪽이 조금 보임. 시안 docs/mockups/pixie3d_v22_angles.png
