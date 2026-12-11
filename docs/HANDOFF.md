@@ -300,6 +300,7 @@
   - 들어간 것: CHARS 5번째 navis, heroChar·kayModel(BR 묶음, chars/navis/navis_game.json)·heroLines(케이 대사에 이름만 Navis)·목소리·혼잣말 자막 끔, chars/idle.js WHO navis(케이 값)·`CharIdleStop`(v=357), img/chars/navis.webp, 3열 격자 CSS(`#chPanel #chList ...`, data-rows로 2줄 168px·3줄 이상 104px), 마지막 칸 "?" 곧 추가 카드(.chMore), #chSoon 띠 없앰, 고른 카드만 3D(`chLive`). 로컬 시험: 3D 캔버스 1개만, 고르면 그 카드로 옮겨감, 오류 없음
   - 사용자가 승인한 시안 `docs/mockups/char_grid.jpg`(왼쪽 5명 3×2, 오른쪽 8명 3×3 작게). 시안 도구 `tools/tests/char_grid_shot.js <접두어> [N]`
   - **사용자 새 생각(PO10에서 정할 것)**: "3명씩 나오고 밑에서 양옆으로 넘길 수 있게, 보이는 3명만 3D". 지금 격자 대신 한 줄 3명 + 좌우 넘기기(페이지 점 표시 등) 안으로 바꿀지 시안(3~4안)부터 보여 주고 고르게 할 것. 고르면 chLive를 '보이는 3명 3D'로 바꾸면 됨(CharIdle/CharIdleStop 그대로 씀)
+  - **PO9가 이어서 한 것(2026-12-11, 배포 안 함):** 사용자가 3명씩 넘기기 시안(`docs/mockups/char_pager.html`·`.jpg`) 중 **B(양옆 화살표 + 아래 ◀ n/N ▶)**를 고르고 "상단 공백 제거"를 요청 → 구현함: #chWrap·.chArw(#chPrev/#chNext)·#chPg, `chPage(n)`(3개씩 .off로 숨김, 고른 인물 쪽부터), 휴대폰 밀기, `chLive`는 보이는 3명만 3D. 위 빈칸: #chPanel .idHd margin 0·min-height 24px, padding-top st+4px. 로컬 시험(390×844): 1/2쪽 잭·케이·블랙레드 3D, 2/2쪽 픽시·네이비스 3D, 오류 없음. 마지막 고침(1쪽에 "곧 추가" 카드가 보이던 것 → `#chPanel #chList>.off{display:none!important}`)은 다시 찍어 확인하지 못함. PO10은 확인 후 배포 요청
   - 남은 것: 네이비스 금속 재질(armor·gear metalness .55·roughness .38, 어려우면 빼도 됨), ?char=navis 걷기·달리기·운전석 확인, 스모크, 배포 요청. 끝나도 네뷸라 세션에 완료 메시지 보내지 않음(저장소 문서에만)
 - 다른 할 일(사용자 안 고름): 실제 주소에서 오늘 배포분 확인, 몽둥이·총 단계(맨손 반응 본 뒤), 피지 PC 로딩 사진, 비크 로딩 안개
 
