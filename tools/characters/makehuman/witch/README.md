@@ -61,3 +61,10 @@
 - 그림 `docs/mockups/witch_faces3_grid.jpg`. 만들기: `BROW=eyebrow006 CFG=witch/looks3/faceK.json bash witch/make_witch.sh <재료> <출력>`
 - 결과(2026-12-11): 사용자 "다 별로, 원래 얼굴" → **얼굴 A 확정**(witch.json 그대로). K~T는 쓰지 않음
 - 전신 10장(얼굴 A 확정 모습): `docs/mockups/witch_body10.jpg` (2026-12-11 사용자 요청)
+
+## 모아 올린 가슴골 5종, A~E (2026-12-11 사용자: "가슴 큰 마녀로 5종", "중세 드레스에 많이 나오는 모인 가슴골", "인물 중에 가슴이 가장 큰 설정")
+
+- `looks4/gen.py` → `looks4/bustA~E.json`(얼굴 A·머리 Q 그대로). 큰 컵 비율 0.55~1.0, 단단함 0.7~0.9, 가운데로 모으기(breast-dist-decr) 0.5~1.0, 올리기(breast-trans-up) 0.6~1.0, 윗가슴 부피(breast-volume-vert-up) 0.4~1.0
+- 코르셋 윗선을 가슴 꼭대기 바로 위로 내림: `CTOP=5.0`(paint_witch.py, 기본 5.2). 만들기 `CTOP=5.0 CFG=witch/looks4/bustE.json bash witch/make_witch.sh <재료> <출력>`
+- 그림 `docs/mockups/witch_bust5.jpg`(앞·35°·옆, 맨 위는 지금 모습)
+- 앞으로 나온 정도(가슴 앞면 − 허리 앞면, 키 대비): 케이 게임 모델(티셔츠 포함) 2.3%, 블랙레드 1.1%, 마녀 지금 3.5%, A 4.2 / B 4.9 / C 5.3 / D 5.6 / E 5.8%. 이미 지금 마녀가 가장 크고, E가 모든 인물 중 최대

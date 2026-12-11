@@ -1,6 +1,6 @@
 # 마녀 몸 그림: python3 paint_witch.py <모델.json> <바탕 피부 png> <출력 skin.jpg>
 # 창백한 피부 위에 3D 위치로 칠한다: 검은 바지, 진홍 코르셋(앞 끈), 벨트, 검은 소매(코트 속), 목 초커, 짙은 입술·눈화장.
-import sys, json, numpy as np
+import os, sys, json, numpy as np
 from PIL import Image, ImageFilter
 d = json.load(open(sys.argv[1])); BASE = sys.argv[2]; OUT = sys.argv[3]
 N = 2048
@@ -14,7 +14,7 @@ F = np.stack([wsum(lambda n: n.startswith(('hand', 'index', 'middle', 'ring', 'p
               wsum(lambda n: n.startswith(('thigh', 'calf', 'foot', 'ball'))), wsum(lambda n: n.startswith(('upperarm', 'lowerarm')))], 1)
 base = np.asarray(Image.open(BASE).convert('RGB').resize((N, N))).astype(float)
 BLACK = np.array([30, 28, 34.]); RED = np.array([150, 18, 40.]); DRED = np.array([84, 8, 22.]); GOLD = np.array([235, 190, 90.])
-WAIST, CTOP = 3.05, 5.2
+WAIST, CTOP = 3.05, float(os.environ.get("CTOP", 5.2))   # CTOP: 코르셋 윗선 높이
 _u = np.stack([UV[:, 0] * (N - 1), (1 - UV[:, 1]) * (N - 1)], 1).astype(int).clip(0, N - 1); _b = base[_u[:, 1], _u[:, 0]]
 _e = np.array([x for x in d['meshes'] if x['name'] == 'eyes'][0]['pos']).reshape(-1, 3); _e = _e[_e[:, 0] > 0]
 EY, EX = float(_e[:, 1].mean()), float(_e[:, 0].mean())   # 눈 중심(얼굴 모양이 바뀌어도 화장이 따라가게, 2026-12-11)
