@@ -40,3 +40,4 @@
 - 시안 `docs/mockups/princess_slim_4.jpg`(맨 위 NOW = 지금), 값 `faces/slim/s1~s4.json`(l04 + 얼굴 폭): 1 조금 갸름 / 2 갸름 / 3 많이 갸름·뾰족한 턱 / 4 갸름 + 볼살 빼고 조금 길게
 - 넓어 보인 까닭: 2번 얼굴의 높은 광대 값(cheek-bones-incr .45), 차이를 1.4배로 키운 것, 올림머리라 얼굴 옆선이 다 드러난 것
 - 만들기: `HAIR=comm/h2477 ONLYF=1 bash make_base_p.sh … faces/slim/sN.json` 한 번으로 얼굴(face_morph.py)과 머리(hair_swap.py)를 같이 만든다
+- **고침(사용자: "눈코입 그대로고 얼굴만 좁혀야")**: 위 slim/s1~s4(head-scale-horiz)는 눈·코·입까지 좁아져 쓰지 않는다. 대신 `face_narrow.py <기본 몸> <출력> <k 눈높이> <k 턱>`: 이목구비 구역(|x| < 0.56~0.36)은 그대로, 바깥 옆선만 눌러 넣음. 시안 `docs/mockups/princess_slim_4.jpg`를 이 방식으로 다시 그림(기본 몸 = l04 얼굴 + 머리 2477): 1 = 0.2/0.3, 2 = 0.35/0.5, 3 = 0.5/0.65, 4 = 0.2/0.6(광대는 조금, 턱선만 많이)
