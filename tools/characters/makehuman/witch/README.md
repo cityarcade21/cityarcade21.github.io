@@ -76,3 +76,10 @@
 - 한 단계 낮춘 D+5cm와 비교 `docs/mockups/witch_bust_DE.jpg` (D: `CFG=witch/looks4/bustD.json`, 기본 LIFT·CTOP 그대로)
 - 코트 떨어짐(DRAPE, gear_witch.py): 가슴 꼭대기 아래 코트 앞을 천처럼 떨어뜨림. 값=몸 쪽으로 들어가는 기울기. A 0.6 / B 0.35 / C 0.15, 그림 `docs/mockups/witch_drape.jpg`. 사용자 선택 전(기본 0=끔)
 - 자세 후보 4종(사진용): `witch/poses.json`(장면 1~3, 5: A 허리 손·짝다리 / B 팔짱 / C 마법 손짓 / D 옆으로 서서 돌아봄, 4는 버린 시도), 그림 `docs/mockups/witch_poses.jpg`. 찍기 `VW=500 VH=900 MHDIR=<출력> MODEL=witch.json python3 gallery/run.py witch/poses.json <폴더>/s`
+
+## "마녀3" → "마녀4" 인수인계 (2026-12-11)
+
+- 확정: 얼굴 A, 머리 Q, 옷 2차 시안, 가슴 E + 5cm 올림(`witch.json`, make_witch.sh 기본값 LIFT=5·CTOP=4.654). 전신 `docs/mockups/witch_v3.jpg`
+- **사용자 답을 기다리는 것 2개**: ① 코트 떨어짐 A/B/C/지금(`docs/mockups/witch_drape.jpg`, 권장 B=DRAPE 0.35, 고르면 make_witch.sh 기본값에 `DRAPE` 넣기) ② 자세 A~D(`docs/mockups/witch_poses.jpg`, 권장 A). 자세는 사진·고르기 카드용
+- 재료 다시 받기: 위 "마녀2 인수인계" 방법 그대로(약 1분)
+- 남은 일: 걷기·운전 자세에서 코트 자락 확인, 머리 가닥 끝·이마, 게임용 가벼운 모델, 고르기 카드, 이름·대사·목소리, 게임 연결
