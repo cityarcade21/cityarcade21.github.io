@@ -16,7 +16,7 @@ def tone(src,dst,lo,hi):   # 밝기만 남기고 두 색 사이로 다시 칠함
 tone(O+'/hn_c1677.png',O+'/em_hair.png',(8,7,10),(74,66,72))
 tone(O+'/brow010.png',O+'/em_brow.png',(14,11,12),(40,32,32))
 b=np.asarray(Image.open(O+'/em_brow.png').convert('RGBA')).astype(float);b[...,3]=np.clip(b[...,3]*1.5,0,255);Image.fromarray(b.astype(np.uint8)).save(O+'/em_brow.png')   # 눈썹 진하게
-k=np.asarray(Image.open(O+'/skin_r18.jpg').convert('RGB')).astype(float)*np.array((0.84,0.72,0.58));Image.fromarray(np.clip(k,0,255).astype(np.uint8)).save(O+'/skin.jpg',quality=92)   # 피부색(사용자 선택: 4번 톤)
+k=np.asarray(Image.open(O+'/skin_r18.jpg').convert('RGB')).astype(float)*np.array((0.95,0.88,0.80));Image.fromarray(np.clip(k,0,255).astype(np.uint8)).save(O+'/skin.jpg',quality=92)   # 피부색(사용자 선택 2026-12-11: 밝기 비교 3번)
 e=np.asarray(Image.open(O+'/eye.png').convert('RGBA')).astype(float);r,b=e[...,0],e[...,2]
 blue=(b>r*1.12)&(b>60);l=e[...,:3].mean(2)/255;e[...,:3][blue]=np.stack([l*150,l*92,l*52],-1)[blue]   # 파란 홍채 → 짙은 갈색
 Image.fromarray(e.astype(np.uint8)).save(O+'/em_eye.png')
