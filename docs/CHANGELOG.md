@@ -887,3 +887,4 @@
 - (0.354) 2026-12-11 배포: PO9 맨손 공격(내린 상태 PC X·왼쪽 클릭, 누를 때마다 잽→스트레이트→훅→어퍼컷, 맞은 행인은 넘어졌다 일어나 도망·처음 맞으면 별+1, 게임하는법 4개 언어에 X 추가). 시험 tools/tests/punch_test.js, 자세 시안 docs/mockups/punch_cands.jpg
 - 2026-12-11 EMBER(이름 세리나) 날씬한 몸 후보 5종 ember_slim5.jpg, 견장을 어깨 면에 붙임
 - 2026-12-11 세리나 코트 어깨를 몸에 붙인 후보 4개 ember_shoulderfit4.jpg (shirt.py SHFIT·SHGAP·SCAP 옵션)
+- 2026-12-11 세리나 어깨 2번 확정, 허리까지 긴 머리 10종 ember_hair10.jpg (hairlen_em.py)

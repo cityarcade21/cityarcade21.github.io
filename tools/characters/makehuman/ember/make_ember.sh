@@ -15,7 +15,7 @@ def tone(src,dst,lo,hi):   # 밝기만 남기고 두 색 사이로 다시 칠함
     Image.fromarray(np.dstack([np.array(lo)*(1-t)+np.array(hi)*t,a[...,3]]).astype(np.uint8)).save(dst)
 import os
 BR=os.environ.get('EM_HAIR','brown')=='brown'   # 갈색 머리·눈썹(2026-12-11 사용자 선택). EM_HAIR=black: 예전 검은 머리
-tone(O+'/hn_c1677.png',O+'/em_hair.png',*(((34,17,10),(150,92,56)) if BR else ((8,7,10),(74,66,72))))
+tone(os.environ.get('EM_HAIRSRC',O+'/hn_c1677.png'),O+'/em_hair.png',*(((34,17,10),(150,92,56)) if BR else ((8,7,10),(74,66,72))))
 tone(O+'/brow010.png',O+'/em_brow.png',*(((30,17,11),(74,46,30)) if BR else ((14,11,12),(40,32,32))))
 b=np.asarray(Image.open(O+'/em_brow.png').convert('RGBA')).astype(float);b[...,3]=np.clip(b[...,3]*1.5,0,255);Image.fromarray(b.astype(np.uint8)).save(O+'/em_brow.png')   # 눈썹 진하게
 k=np.asarray(Image.open(O+'/skin_r18.jpg').convert('RGB')).astype(float)*np.array((0.95,0.88,0.80));Image.fromarray(np.clip(k,0,255).astype(np.uint8)).save(O+'/skin.jpg',quality=92)   # 피부색(사용자 선택 2026-12-11: 밝기 비교 3번)
@@ -30,7 +30,7 @@ python3 -I rig.py $M $O $O/model.json $O/r.json >/dev/null
 python3 -I expr.py $M $O $O/model.json $O/r.json $O/e.json >/dev/null
 python3 scale.py $O/e.json $O/ember.json 0.913
 python3 outfits/tex_shirt.py $O/coat_01.jpg "${EM_COAT:-#b3122e}" >/dev/null
-NAME=coat LAPEL=1 LW=0.42 PN=0.6 LBR=1.25 LCD=0.3 LOFF=0.045 VK=${EM_VK:-0.5} SIDE=0 OFF=${EM_OFF:-0.16} WAIST=${EM_WAIST:-0} SL1=1.95 PAD=${EM_PAD:-0.25} HFLARE=${EM_HFL:-0.16} SHFIT=${EM_SHFIT:-0} SHGAP=${EM_SHGAP:-0.04} SCAP=${EM_SCAP:-1.1} CSM=${EM_CSM:-0} VJ=${EM_VJ:-0.45} HANGY=-5 SLO=0.07 HEM=-5.6 NECK=6.12 YV=${EM_YV:-3.7} python3 outfits/shirt.py $O/ember.json $O/coat.json | tail -1
+NAME=coat LAPEL=1 LW=0.42 PN=0.6 LBR=1.25 LCD=0.3 LOFF=0.045 VK=${EM_VK:-0.5} SIDE=0 OFF=${EM_OFF:-0.16} WAIST=${EM_WAIST:-0} SL1=1.95 PAD=${EM_PAD:-0.12} HFLARE=${EM_HFL:-0.16} SHFIT=${EM_SHFIT:-1} SHGAP=${EM_SHGAP:-0.04} SCAP=${EM_SCAP:-0.3} CSM=${EM_CSM:-0} VJ=${EM_VJ:-0.45} HANGY=-5 SLO=0.07 HEM=-5.6 NECK=6.12 YV=${EM_YV:-3.7} python3 outfits/shirt.py $O/ember.json $O/coat.json | tail -1
 BELTOFF=${EM_BOFF:-0.07} python3 ember/belt_em.py $O/ember.json $O/coat.json $O/ember_coat.json $O
 if [ "${EM_NECKLACE:-1}" = 1 ]; then python3 ember/necklace_em.py $O/ember_coat.json $O/ember_coat.json $O; fi   # 목걸이(EM_NECKLACE=0: 뺌)
 if [ "${EM_EPAULET:-1}" = 1 ]; then python3 ember/epaulet_em.py $O/ember_coat.json $O/ember_coat.json $O; fi   # 견장(EM_EPAULET=0: 뺌)

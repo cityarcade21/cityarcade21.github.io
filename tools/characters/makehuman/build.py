@@ -83,6 +83,7 @@ for part in cfg["parts"]:
     PV,PVT,PF=load_obj(of)
     sc=[]
     for ax,key in enumerate(["x_scale","y_scale","z_scale"]):
+        if key not in head: sc.append(1.0); continue   # 2026-12-11: 배율 줄이 없는 옛 맞춤 파일(Elvs 머리 등)은 1배
         a,b,den=head[key]; sc.append(abs(base[int(a)][ax]-base[int(b)][ax])/float(den))
     sc=np.array(sc); out=np.zeros((len(refs),3)); print(part["name"],len(refs),len(PV),len(dele))
     for n,(r,w,o) in enumerate(refs): out[n]=w[0]*base[r[0]]+w[1]*base[r[1]]+w[2]*base[r[2]]+np.array(o)*sc
