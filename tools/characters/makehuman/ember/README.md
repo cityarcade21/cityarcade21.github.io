@@ -149,3 +149,13 @@
   - a `EPW=0.8 EPTH=0.11 EPOVER=0.05` · b `EPW=0.95 EPXI=1.0 EPTH=0.12 EPOVER=0.12` · c `EPW=1.0 EPXI=1.05 EPTH=0.13 EPOVER=0.2 EPFLAT=1` · d `EPW=1.1 EPXI=1.05 EPTH=0.15 EPOVER=0.3 EPFLAT=1`
   - `epaulet_em.py` 새 옵션(기본 0이라 지금 모습 그대로): `EPOVER`(어깨 끝을 넘어 평평하게 내미는 길이, 내민 부분은 어깨 끝 뼈 무게를 씀), `EPFLAT`(폭 방향을 평평한 판으로). 밑면도 더함
   - 흠: 비스듬히 볼 때 가까운 어깨에서 깃 조각이 견장 위로 조금 보임(지금 모습에도 있음)
+- 사용자 선택: 견장 c → `make_ember.sh` 기본값(EPW 1.0·EPXI 1.05·EPTH 0.13·EPOVER 0.2·EPFLAT 1)
+
+## 게임 연결 (2026-12-11 세리나4)
+
+- `make_ember.sh` 마지막에 게임용 모델(블랙레드 방식, `EM_GAME=0`이면 건너뜀): decimate.py(COVERS=shoes, 이·혀 뺌) + textures_game.py(LIPS 0, SHARP 0) → `<출력>/game/ember_game.json` + 그림 → 저장소 `chars/ember/`에 복사. 삼각형 10,965(몸 5,000·코트 2,399·신발 1,124·머리 1,100·견장 404 등), 합계 약 1.2MB
+- index.html: CHARS 6번째 `{id:'ember',name:'SERENA',tag:'Fire in her hands'}`, heroChar·kayModel(BR 묶음, chars/ember/ember_game.json)·heroLines(케이 대사에 이름만 Serena)·목소리·혼잣말 자막 끔, idle.js 불러오기 v=359. 팔 자세는 케이 값(KA.ember 없음)
+- chars/idle.js WHO ember: 시안 촬영과 같은 서 있기(잭 값, 팔 -21·다리 5.5·어깨 -7)
+- 대체 사진 `img/chars/ember.webp`: 고르기 카드 3D를 초록 배경으로 찍어 투명하게 만듦(`tools/tests/ember_card_shot.js`, 서버 8802). **이 사진이 없으면 카드가 예전 그림으로 바뀌어 3D 자리(.chF)가 사라진다**
+- 확인(로컬): 고르기 2쪽 세 번째 카드에 3D로 나옴, 맨해튼에서 세리나로 서기·걷기·달리기 오류 없음
+- 남은 것: 대사·목소리(지금은 케이 대사에 이름만), 운전 자세 맞추기, 스킬 자세(두 손 앞으로)는 게임 기능이 없어 아직 안 씀, 실제 휴대폰 성능 확인

@@ -8,7 +8,7 @@
 - 브랜치 `claude/hopeful-keller-ecnbx8`. 기록·남은 일은 `tools/characters/makehuman/ember/README.md`에 있음(맨 아래 "스칼렛3 → 세리나4 인수인계" 절부터 읽기)
 - 이름: 세리나(사용자 지정). 파일·폴더 이름은 ember 그대로
 - 확정 모습 그림 `docs/mockups/ember_3d_v6.jpg`: 얼굴 1번·밝은 피부·깊은 눈, 갈색 단발, 목걸이, 깊은 V 빨간 트렌치코트 + 허리끈 + 견장, 어깨 2번(PAD 0.12·SHFIT 1·SCAP 0.3), 가슴 모으기 3번 + 크기 a(ember.json), 검은 부츠. 스킬 자세 = 두 손 앞으로 뻗어 손바닥 펼침(`ember/skill_pose.json`)
-- 다음(세리나4, 사용자 선택 "전부 다 하기"): ① 가슴 사이 흰 틈 + 소매 끝 흰 면 고치기 ② 견장 키우기 후보 a~d ③ 게임용 가벼운 모델 → 고르기 카드·게임 연결(블랙레드 방식). 게임에는 아직 아무것도 넣지 않음
+- 세리나4가 한 일: ① V 바닥·소매 끝 틈 고침(`docs/mockups/ember_gapfix.jpg`) ② 견장 c 확정(`ember_epaulet_size4.jpg`) ③ 게임 연결(CHARS 6번째 SERENA, chars/ember/, img/chars/ember.webp) → 배포 세션에 요청함. 실제 주소 확인 남음. 자세한 것은 ember/README.md 맨 아래
 - 질문 규칙(2026-12-11 사용자): 그림의 후보 이름표는 a·b·c·d, 질문 선택지는 1·2·3·4(CLAUDE.md)
 - 실제 캐릭터를 닮게 만드는 요청은 받지 않음(새로 지은 인물로 유지)
 
