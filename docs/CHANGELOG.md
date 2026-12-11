@@ -906,3 +906,14 @@
 - 운전게임 요정: 요술봉(A 별 봉)을 오른손에 쥠 — 걷기·고르기 카드에 보이고 운전 중에는 숨김, 고르기 카드에 날개 추가(chars/idle.js v=356) (요정13)
 - 요정 고르기 카드 대체 사진(img/chars/pixie.webp)을 날개·요술봉 있는 모습으로 다시 찍음 (요정13)
 - (0.356) 2026-12-11 배포: 운전게임 주인공 요정(PIXIE) 추가, 요술봉·고르기 카드 날개·대체 사진
+- 2026-12-11 잭의상4: 사무라이 시안 3벌(갑옷 무사·하오리 하카마·낭인, docs/mockups/jack_samurai3.jpg). suit.py에 HAT=kabuto·kasa, SODE(어깨 가리개), SWORD(칼) 더함, 그림 tex_samurai.py 14·15·16
+- 2026-12-11 잭의상4: 미 해병대 완전군장 시안 3가지(docs/mockups/jack_usmc_full.jpg). suit.py VEST(방탄조끼·어깨 끈·탄창 주머니)·PACK(배낭)·HAT=lwh, 그림 tex_usmc_full.py 17·18·19
+- 2026-12-11 잭의상4: 완전군장 긴 소매 위장 무늬 줄무늬 고침(소매 그림 비율 맞춤), 배낭 둥글고 두툼하게. 비교 docs/mockups/jack_usmc_full_vs2.jpg
+- 2026-12-11 잭의상4: 완전군장에 무릎 보호대(KNEE)·고글(GOGGLE)·장갑(body_XX.jpg 손 자리 칠함) 시안, docs/mockups/jack_usmc_full_kit.jpg
+- 2026-12-11 잭의상4: 완전군장 고글 크기(GOGGLE=배율)·무릎 보호대 색 후보 10가지 docs/mockups/jack_usmc_goggle_knee10.jpg(무릎 색은 시험용 그림, 고르면 tex_usmc_full.py에 넣음)
+- 2026-12-11 잭의상4: 완전군장 6번 확정(고글 2배·회색 무릎, tex_usmc_full.py 반영). 가슴에 멘 총 10가지 시안 docs/mockups/jack_usmc_guns10.jpg(gun.py, suit.py GUN=1~10)
+- 2026-12-11 잭의상4: 총 3번(긴 총열 자동소총) 사실적으로 다듬음(gun.py build_real·GUN=11, 둥근 부품·휜 탄창·조준경 세부·멜빵), docs/mockups/jack_usmc_gun_real.jpg
+- 2026-12-11 잭의상4: 총 메는 방법 10가지 시안(suit.py CARRY=1~10, 멜빵 두 어깨·한 어깨), docs/mockups/jack_usmc_carry10.jpg
+- 2026-12-11 잭의상4: 총 메는 방법 4번(등 비스듬히) 확정, 완전군장 명령에 GUN=11 CARRY=4 반영
+- 2026-12-11 잭의상5: 잭 옷 목록의 해병대 전투복(usmc_util)을 완전군장(usmc_full, 우드랜드·코요테 장비, 총은 오른 어깨 옆구리 총구 위 CARRY=7 사용자 선택)으로 바꿈(사용자 요청), 카드 사진 jack_usmc_full.webp, 게임 서기·걷기·달리기 오류 없음
+- 2026-12-11 잭의상5: 완전군장 총을 팔 뒤 배낭 오른쪽 옆면(CARRY=11)으로 옮김(사용자 요청)
