@@ -135,3 +135,12 @@
 
 ## 재현 확인 (2026-12-11, 요정5 세션)
 - 재료를 다시 받아 인수인계 순서(v8 1~3번 → v15 make.sh → s_v15.json)대로 만들어 v15와 같은 모습이 나오는 것을 확인함. 찍기 전에 출력 폴더를 먼저 만들어야 한다(run.py가 폴더를 만들지 않음). 눈동자 색은 사용자 선택 대기 그대로
+
+## v16 눈동자 E 은회색 확정 · 얼굴·입 작게 후보 (docs/mockups/pixie3d_v16_face.png, 2026-12-11 사용자 선택 대기)
+- 눈동자: 사용자가 E 은회색 선택 → `python3 -I pixie/eyecolor.py <eye.png 원본> <O0>/eye.png 207 0.5 1.25` (텍스처 폴더의 eye.png를 바꾼 뒤 make.sh)
+- 사용자 요청 "얼굴을 좀 더 작게, 입도 좀 작게" 후보(cfg_v14 바탕, 바꾼 값만). 머리 크기는 찍을 때 post 맨 앞에 `__S.BB.head.scale.setScalar(값);__S.g2.updateWorldMatrix(true,true);`(귀도 같이 따라옴)
+  - A 조금 작게: 머리 0.93, mouth-scale-horiz-decr 0.75, mouth-scale-vert-decr 0.2
+  - B 확 작게: 머리 0.86, horiz-decr 1.1, vert-decr 0.45, upperlip-volume-incr 0.3, lowerlip-volume-incr 0.25
+  - C 갸름하게: 머리 1, horiz-decr 0.9, vert-decr 0.3, head-scale-horiz-decr 0.75, head-scale-vert-decr 0.5, chin-height-decr 0.6, head-fat-decr 0.6
+  - D 앵두 입: 머리 0.88, horiz-decr 1.6, vert-decr 0.1
+- 고른 뒤에는 머리 크기를 post가 아니라 모델에 굽는 편이 낫다(게임에 넣을 때를 위해)
