@@ -229,18 +229,38 @@ if VEST:
             KWk[:, B.bn.index('thigh_' + sd)] = 1 - np.clip(wt * 1.6, 0, 1); KWk[:, B.bn.index('calf_' + sd)] = np.clip(wt * 1.6, 0, 1)
             kparts_.append((kp_, ku_, kf_, np.ones(len(kp_)))); kws_.append(KWk)
     meshes.append(mesh_json('gear', bw(gpos), guv, gF, GW, B.NB, 'gear_' + TV + '.jpg', {'rough': 0.85}, nsmooth=0))
-    GUN = int(E('GUN', 0))   # 2026-12-11 잭의상4: 가슴 앞에 비스듬히 멘 총(gun.py 1~10). 총구는 왼쪽 아래, 개머리는 오른쪽 어깨 쪽
+    GUN = int(E('GUN', 0))   # 2026-12-11 잭의상4: 멘 총(gun.py 1~10, 11 = 사실적인 긴 총열 자동소총). CARRY 1~10 = 메는 방법(아래 표)
     if GUN:
         import gun as GN
-        gp_, gu_, gf_ = GN.build_real() if GUN == 11 else GN.build(GUN); zo = max(p_[0][:, 2].max() for p_ in gparts) + E('GUNZ', 0.12)
-        dx = np.array([E('GUNDX', 0.72), -E('GUNDY', 0.69), 0.0]); dx /= np.linalg.norm(dx); dz = np.array([0, 0, 1.0]); dy = np.cross(dz, dx)
-        org = np.array([E('GUNX', -0.3), E('GUNY', 4.3), zo])
+        gp_, gu_, gf_ = GN.build_real() if GUN == 11 else GN.build(GUN)
+        zfr = max(p_[0][:, 2].max() for p_ in gparts); zbk = Xv[:, :, 2].min(); xsd = Xv[:, :, 0].max(); zmid = (zfr + zbk) / 2
+        zpk = (zb_ - 2 * hd * 1.08) if E('PACK', 0) else zbk; pky = E('PKY1', 6.3)
+        # 메는 방법: (총 뒤끝 원점, 총구 방향, 총 옆면이 보는 방향, 멜빵: cross 두 어깨·one 오른 어깨 하나·none)
+        CR = {1: ((-0.3, 4.3, zfr + 0.12), (0.72, -0.69, 0), (0, 0, 1), 'cross'),        # 가슴 비스듬히, 총구 왼쪽 아래
+              2: ((0.3, 4.3, zfr + 0.12), (-0.72, -0.69, 0), (0, 0, -1), 'cross'),      # 가슴 비스듬히, 총구 오른쪽 아래
+              3: ((0.0, 3.2, zfr + 0.15), (0, -1, 0.05), (0, 0, 1), 'cross'),           # 가슴 가운데 세로, 총구 아래
+              4: ((-0.3, 4.6, zpk - 0.15), (-0.72, -0.69, 0), (0, 0, -1), 'cross'),     # 등(배낭 위) 비스듬히
+              5: ((0.9, 3.6, zpk - 0.15), (0, -1, 0), (0, 0, -1), 'cross'),             # 등 세로, 총구 아래
+              6: ((0.9, 2.2, zpk - 0.15), (0, 1, 0), (0, 0, -1), 'cross'),              # 등 세로, 총구 위(어깨 너머로)
+              7: ((-xsd - 0.7, 1.8, zmid + 0.2), (0, 1, 0.12), (-1, 0, 0), 'one'),      # 오른 어깨에 걸고 옆구리, 총구 위
+              8: ((-xsd - 0.7, 4.4, zmid + 0.2), (0, -1, 0.1), (-1, 0, 0), 'one'),      # 오른 어깨에 걸고 옆구리, 총구 아래
+              9: ((-2.0, 3.9, zfr + 0.12), (1, 0, 0), (0, 0, 1), 'cross'),              # 가슴 앞 가로
+              10: ((-2.0, pky + 0.15, (zpk + zbk) / 2), (1, 0, 0), (0, 1, 0), 'none')}   # 배낭 위에 가로로 묶음
+        o_, d_, n_, smode = CR[int(E('CARRY', 1))]
+        dx = np.array(d_, float); dx /= np.linalg.norm(dx); dz = np.array(n_, float); dz -= dx * (dz @ dx); dz /= np.linalg.norm(dz); dy = np.cross(dz, dx)
+        org = np.array(o_, float); tw = lambda p: org + p[0] * dx + p[1] * dy + p[2] * dz
         gp_ = org + gp_[:, :1] * dx + gp_[:, 1:2] * dy + gp_[:, 2:3] * dz
-        if GUN == 11:   # 멜빵: 개머리 고리 → 오른 어깨 → 목 뒤 → 왼 어깨 → 총열 덮개 앞 고리(납작한 띠)
-            tw = lambda p: org + p[0] * dx + p[1] * dy + p[2] * dz
+        if GUN == 11 and smode != 'none':   # 멜빵(납작한 띠): 개머리 고리·앞 고리에서 어깨로
             q = B.P[trunk & (np.abs(np.abs(B.P[:, 0]) - 0.9) < 0.2) & (B.P[:, 1] > VT)]; ys2 = q[:, 1].max() + OFF + VEST * 0.6 + 0.12; zs2 = np.median(q[q[:, 1] > ys2 - 0.9][:, 2])
-            ctrl = [tw((-3.24, 0.15, 0.3)), np.array([-1.05, (ys2 + VT) / 2 + 0.2, zs2 + 0.75]), np.array([-1.0, ys2, zs2 + 0.1]), np.array([-0.7, ys2 - 0.1, zs2 - 0.55]),
-                    np.array([0.7, ys2 - 0.1, zs2 - 0.55]), np.array([1.0, ys2, zs2 + 0.1]), np.array([1.05, (ys2 + VT) / 2 + 0.2, zs2 + 0.75]), tw((5.76, 0.15, 0.3))]
+            e1, e2 = tw((-3.24, 0.15, 0.3)), tw((5.76, 0.15, 0.3))
+            if smode == 'cross':
+                if e2[0] < e1[0] - 0.3 or (abs(e2[0] - e1[0]) <= 0.3 and e2[1] > e1[1]): e1, e2 = e2, e1   # e1 = 오른 어깨 쪽 끝
+                sg = 1 if org[2] > zc else -1   # 총이 앞이면 목 뒤로, 등이면 목 앞으로 넘어감
+                ctrl = [e1, np.array([-1.05, (ys2 + min(e1[1], ys2)) / 2 + 0.2, zs2 + sg * 0.75]), np.array([-1.0, ys2, zs2 + sg * 0.1]), np.array([-0.7, ys2 - 0.1, zs2 - sg * 0.55]),
+                        np.array([0.7, ys2 - 0.1, zs2 - sg * 0.55]), np.array([1.0, ys2, zs2 + sg * 0.1]), np.array([1.05, (ys2 + min(e2[1], ys2)) / 2 + 0.2, zs2 + sg * 0.75]), e2]
+            else:
+                if e2[2] < e1[2]: e1, e2 = e2, e1
+                ctrl = [e2, np.array([-1.3, ys2 - 0.4, zs2 + 0.75]), np.array([-1.0, ys2, zs2]), np.array([-1.3, ys2 - 0.4, zs2 - 0.75]), e1]
             C_ = np.array(ctrl); tt = np.linspace(0, len(C_) - 1, 60); Cl = np.stack([np.interp(tt, np.arange(len(C_)), C_[:, k]) for k in range(3)], 1)
             for _ in range(6): Cl[1:-1] = 0.25 * Cl[:-2] + 0.5 * Cl[1:-1] + 0.25 * Cl[2:]
             tg = np.gradient(Cl, axis=0); tg /= np.linalg.norm(tg, axis=1, keepdims=True)
@@ -248,7 +268,7 @@ if VEST:
             wv = np.cross(tg, nr); wv /= np.linalg.norm(wv, axis=1, keepdims=True)
             Xsl = np.stack([Cl - wv * 0.15, Cl + wv * 0.15], 1)
             sp_, su_, sf_ = grid_mesh(Xsl, np.tile(np.array([0.3, 0.45]), (60, 1)), np.full((60, 2), 0.25), closed_u=False)
-            n0 = len(gp_); gp_ = np.vstack([gp_, sp_]); gu_ = np.vstack([gu_, su_]); gf_ = np.vstack([gf_, sf_ + n0, sf_[:, [0, 2, 1]] + n0 + len(sp_)]); gp_ = np.vstack([gp_, sp_]); gu_ = np.vstack([gu_, su_])
+            n0 = len(gp_); gp_ = np.vstack([gp_, sp_, sp_]); gu_ = np.vstack([gu_, su_, su_]); gf_ = np.vstack([gf_, sf_ + n0, sf_[:, [0, 2, 1]] + n0 + len(sp_)])
         GWn = np.zeros((len(gp_), B.NB)); GWn[:, B.bn.index('spine_03')] = 0.7; GWn[:, B.bn.index('spine_02')] = 0.3
         meshes.append(mesh_json('gun', bw(gp_), gu_, gf_, GWn, B.NB, 'gun_real.jpg' if GUN == 11 else 'gun.jpg', {'rough': 0.45}, nsmooth=0))
     if kparts_:

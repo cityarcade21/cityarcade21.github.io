@@ -888,3 +888,4 @@
 - 2026-12-11 잭의상4: 완전군장 고글 크기(GOGGLE=배율)·무릎 보호대 색 후보 10가지 docs/mockups/jack_usmc_goggle_knee10.jpg(무릎 색은 시험용 그림, 고르면 tex_usmc_full.py에 넣음)
 - 2026-12-11 잭의상4: 완전군장 6번 확정(고글 2배·회색 무릎, tex_usmc_full.py 반영). 가슴에 멘 총 10가지 시안 docs/mockups/jack_usmc_guns10.jpg(gun.py, suit.py GUN=1~10)
 - 2026-12-11 잭의상4: 총 3번(긴 총열 자동소총) 사실적으로 다듬음(gun.py build_real·GUN=11, 둥근 부품·휜 탄창·조준경 세부·멜빵), docs/mockups/jack_usmc_gun_real.jpg
+- 2026-12-11 잭의상4: 총 메는 방법 10가지 시안(suit.py CARRY=1~10, 멜빵 두 어깨·한 어깨), docs/mockups/jack_usmc_carry10.jpg
