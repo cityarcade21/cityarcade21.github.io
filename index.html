@@ -234,10 +234,14 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 #chPanel h2{font:28px 'Bungee',var(--f-display);margin:6px 0 4px;text-align:center;text-transform:uppercase;color:#fff;text-shadow:3px 3px 0 var(--hot)}
 #chPanel .idSub{margin:0 0 18px;text-align:center;color:var(--dim);font-size:14px}
 .idStep{font:700 11px var(--f-num);letter-spacing:.2em;color:var(--amber);text-align:center;margin-top:18px}.idHd{margin-top:8px;margin-bottom:0}.idHd .idStep{margin-top:0}   /* 캐릭터 칸 지우고 STEP 옆 Back(2026-12-08 사용자 선택 1) */
-#chList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}   /* 3열 격자, 인물이 늘면 줄이 는다(2026-12-11 사용자 선택, 시안 docs/mockups/char_grid.jpg) */
+#chList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}   /* 3명씩 한 쪽, 양옆 화살표·아래 ◀ n/N ▶로 넘김(2026-12-11 사용자 선택 B, 시안 docs/mockups/char_pager.jpg). 보이는 3명만 3D */
+#chPanel #chList>.off{display:none!important}
+#chWrap{position:relative;padding:0 30px;margin:0 -12px}
+.chArw{position:absolute;top:50%;transform:translateY(-50%);width:28px;height:64px;border-radius:8px;background:rgba(20,10,40,.85);border:1px solid var(--line);color:#fff;font-size:22px;line-height:1;padding:0;z-index:3}#chPrev{left:0}#chNext{right:0}.chArw:disabled{opacity:.25}
+#chPg{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:14px}#chPg button{width:52px;height:38px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:#fff;font-size:16px}#chPg button:disabled{opacity:.3}#chPg span{font:14px 'Bungee',var(--f-display);color:var(--dim);min-width:52px;text-align:center}
 #chPanel #chList .chMore{border:1px dashed var(--line);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#8a7fa6;font-size:11px;text-align:center;padding:6px}#chPanel #chList .chMore u{text-decoration:none;font:34px 'Bungee',var(--f-display);color:#5d5280;margin-bottom:6px}
-#chPanel #chList .chF{height:168px!important}#chPanel #chList b{font-size:17px}#chPanel #chList b.long{font-size:13px;line-height:24px}
-#chPanel #chList[data-rows="3"] .chF,#chPanel #chList[data-rows="4"] .chF,#chPanel #chList[data-rows="5"] .chF{height:104px!important}#chPanel #chList:not([data-rows="2"]):not([data-rows="1"]) b{font-size:15px}#chPanel #chList:not([data-rows="2"]):not([data-rows="1"]) b.long{font-size:12px}#chPanel #chList:not([data-rows="2"]):not([data-rows="1"]) i{font-size:10px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}#chPanel #chList:not([data-rows="2"]):not([data-rows="1"]) .chMore u{font-size:26px}
+#chPanel #chList .chF{height:min(300px,38vh)!important}#chPanel #chList b{font-size:17px}#chPanel #chList b.long{font-size:13px;line-height:24px}
+#chPanel .idHd{margin-top:0;min-height:24px}#chPanel{padding-top:calc(var(--st) + 4px)}   /* 위 빈칸 줄임(2026-12-11 사용자 요청) */
 #chList button{flex:1 1 0;min-width:0;position:relative;border:2px solid var(--line);border-radius:8px;padding:8px 6px 10px;text-align:center;background:rgba(255,255,255,.03);color:var(--text)}
 #chList button[aria-checked="true"]{border-color:var(--hot);background:rgba(255,79,163,.14);box-shadow:0 0 16px rgba(255,79,163,.45)}
 #chList button[aria-checked="true"]::after{content:'✓';position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:var(--hot);font-size:14px;line-height:22px;color:#fff}
@@ -616,7 +620,8 @@ if(window.EMBED){try{parent.__shell.ready()}catch(e){}}</script>
   </defs></svg>
   <div id="chPanel" hidden><div class="cpIn">
     <div class="cpHd idHd"><button class="cpBack" id="chBack" type="button" hidden>‹ Back</button><div class="idStep" id="chStep">STEP 1 / 2</div></div><h2>Choose player</h2><p class="idSub">Who's behind the wheel?</p>
-    <div id="chList" role="radiogroup" aria-label="Players"></div>
+    <div id="chWrap"><div id="chList" role="radiogroup" aria-label="Players"></div><button class="chArw" id="chPrev" type="button" aria-label="Previous players">‹</button><button class="chArw" id="chNext" type="button" aria-label="More players">›</button></div>
+    <div id="chPg"><button type="button" id="chPgL" aria-label="Previous players">◀</button><span id="chPgN">1 / 1</span><button type="button" id="chPgR" aria-label="More players">▶</button></div>
     <button class="go" id="chGo" type="button">Next ▶</button>
   </div></div>
   <div id="idPanel" hidden><form class="cpIn" id="idForm" novalidate>
@@ -5795,8 +5800,10 @@ const STATS=(()=>{const URL_=window.STATS_URL||'',PK='ca-player';
     const cl=$('#chList');CHARS.forEach(c=>{const b=document.createElement('button');b.type='button';b.dataset.id=c.id;b.setAttribute('role','radio');
       // 실사 그림(2026-12-08 사용자 선택 A 숨쉬기, 시안 docs/mockups/char_select_real.html): 게임 모델을 찍은 img/chars/<id>.webp. 못 읽으면 예전 그림
       b.innerHTML=`<span class="chF"><img src="img/chars/${c.id}.webp" alt=""></span><b${c.name.length>6?' class="long"':''}>${c.name}</b><i>${c.tag}</i>`;b.querySelector('img').onerror=function(){this.parentNode.outerHTML=`<svg><use href="#ch-${c.id}"/></svg>`};
-      b.addEventListener('click',()=>{char=c.id;for(const x of cl.children)if(x.dataset.id)x.setAttribute('aria-checked',String(x===b));chLive()});cl.appendChild(b)});
-    {const d=document.createElement('div');d.className='chMore';d.innerHTML='<u>?</u>More players<br>coming soon';cl.appendChild(d);cl.dataset.rows=Math.ceil(cl.children.length/3)}   // 마지막 칸 "곧 추가"(2026-12-11 사용자 선택 a). 줄 수로 카드 크기를 고른다
+      b.addEventListener('click',()=>{char=c.id;for(const x of cl.children)if(x.dataset.id)x.setAttribute('aria-checked',String(x===b))});cl.appendChild(b)});
+    {const d=document.createElement('div');d.className='chMore';d.innerHTML='<u>?</u>More players<br>coming soon';cl.appendChild(d)}   // 마지막 칸 "곧 추가"(2026-12-11 사용자 선택 a)
+    for(const [id,k] of [['chPrev',-1],['chNext',1],['chPgL',-1],['chPgR',1]])$('#'+id).addEventListener('click',()=>chPage(chPg+k));
+    {let sx=null;cl.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});cl.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>45)chPage(chPg+(dx<0?1:-1))},{passive:true})}   // 휴대폰은 밀어서도 넘김
     $('#chGo').addEventListener('click',()=>{const c=CHARS.find(x=>x.id===char)||CHARS[0];char=c.id;
       
       $('#chPanel').hidden=true;
@@ -5809,8 +5816,10 @@ const STATS=(()=>{const URL_=window.STATS_URL||'',PK='ca-player';
   // 카드 대기 동작(2026-12-08 사용자 선택: 잭 목 풀기, 케이 허리 돌리기): 고르기 창을 처음 열 때 chars/idle.js와 두 모델을 받아 카드 사진 자리에 직접 그린다. 못 받으면 사진 그대로. 움직임 줄이기 설정이면 하지 않는다
   let idleOn=0;const chIdle=()=>{if(idleOn||matchMedia('(prefers-reduced-motion:reduce)').matches)return;idleOn=1;const sc=document.createElement('script');sc.src='chars/idle.js?v=357';
     sc.onload=chLive;document.head.appendChild(sc)};
-  const chLive=()=>{if(!window.CharIdle)return;for(const x of $('#chList').children){const f=x.querySelector('.chF');if(!f)continue;if(x.dataset.id===char)CharIdle(f,x.dataset.id);else CharIdleStop(f)}};   // 고른 카드만 3D, 나머지는 사진(2026-12-11 사용자 선택)
-  const showCh=()=>{char=(me&&me.char)||char;const e=!!(edit&&me);$('#chBack').hidden=!e;$('#chStep').style.visibility=e?'hidden':'';$('#chGo').textContent=e?'Done ✓':'Next ▶';for(const x of $('#chList').children)if(x.dataset.id)x.setAttribute('aria-checked',String(x.dataset.id===char));$('#chPanel').hidden=false;$('#title').hidden=false;chIdle();chLive()};
+  let chPg=0;const chPage=n=>{const L=[...$('#chList').children],N=Math.max(1,Math.ceil(L.length/3));chPg=Math.max(0,Math.min(N-1,n));L.forEach((x,i)=>x.classList.toggle('off',(i/3|0)!==chPg));
+    $('#chPrev').disabled=$('#chPgL').disabled=chPg===0;$('#chNext').disabled=$('#chPgR').disabled=chPg===N-1;$('#chPgN').textContent=(chPg+1)+' / '+N;chLive()};
+  const chLive=()=>{if(!window.CharIdle)return;for(const x of $('#chList').children){const f=x.querySelector('.chF');if(!f)continue;if(!x.classList.contains('off'))CharIdle(f,x.dataset.id);else CharIdleStop(f)}};   // 보이는 3명만 3D, 나머지는 끔(2026-12-11 사용자 선택 B)
+  const showCh=()=>{char=(me&&me.char)||char;const e=!!(edit&&me);$('#chBack').hidden=!e;$('#chStep').style.visibility=e?'hidden':'';$('#chGo').textContent=e?'Done ✓':'Next ▶';for(const x of $('#chList').children)if(x.dataset.id)x.setAttribute('aria-checked',String(x.dataset.id===char));$('#chPanel').hidden=false;$('#title').hidden=false;chIdle();{const i=[...$('#chList').children].findIndex(x=>x.dataset.id===char);chPage(i<0?0:i/3|0)}};   // 고른 인물이 있는 쪽부터
   // 관리자(2026-12-10 사용자 요청): 관리자 페이지에서 지정한 플레이어에게만 옷 변경 메뉴가 보인다. 서버에 참/거짓만 묻는다(Code.gs act=me)
   let adm=false;const chkAdm=()=>{if(!URL_||!me)return;fetch(URL_+'?act=me&pid='+encodeURIComponent(me.pid),{cache:'no-store'}).then(r=>r.json()).then(j=>{adm=adm||!!(j&&j.admin);dispatchEvent(new Event('ca-admin'))}).catch(()=>{})};
   // 저장소 파일 방식(2026-12-10 사용자 선택 2번): admin-pids.json의 pids에 들어 있으면 Apps Script 없이도 관리자. 서버 방식과 둘 중 하나만 맞아도 관리자
