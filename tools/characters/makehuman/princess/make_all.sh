@@ -17,4 +17,5 @@ HAIR=comm/h2477 ONLYF=1 bash make_base_p.sh $R $W/t1 $W/b1 $PWD/faces/lips/l04.j
 python3 face_morph.py ../../../../room1009/outfits $W/t0/out/f.json $W/t1/out/f.json $W/m 1.4
 python3 hair_swap.py $W/m $W/t1/out/f.json $H/Hair_bun_brown.png $W/h
 EAR=0.55 python3 face_oval.py $W/h $W/n 0.10 1.7 0.07 0.09                                            # 얼굴 윤곽을 달걀형으로(사용자 선택 4번) + 광대 좌우·앞뒤 들임
+python3 bust_adj.py $W/n $W/n 0.2 0.12                                                               # 가슴 한 단계 줄이고 안쪽으로 모으기(사용자 선택 B)
 rm -rf $W/out; python3 make_princess.py $W/n $W/out $LOOK
