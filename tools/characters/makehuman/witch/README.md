@@ -74,3 +74,4 @@
 
 - `witch.json` = `looks4/bustE.json`(얼굴 A·머리 Q), make_witch.sh 기본값 `LIFT=5 CTOP=4.654`. 전신 3장 `docs/mockups/witch_v3.jpg`(앞·35°·옆)
 - 한 단계 낮춘 D+5cm와 비교 `docs/mockups/witch_bust_DE.jpg` (D: `CFG=witch/looks4/bustD.json`, 기본 LIFT·CTOP 그대로)
+- 코트 떨어짐(DRAPE, gear_witch.py): 가슴 꼭대기 아래 코트 앞을 천처럼 떨어뜨림. 값=몸 쪽으로 들어가는 기울기. A 0.6 / B 0.35 / C 0.15, 그림 `docs/mockups/witch_drape.jpg`. 사용자 선택 전(기본 0=끔)

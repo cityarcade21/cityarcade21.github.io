@@ -1,6 +1,6 @@
 # 마녀 장비 더하기: python3 gear_witch.py <입력.json> <출력.json> <출력폴더>
 # 롱코트(coat: 몸통·팔 살갗을 부풀린 껍질 + 종아리까지 내려오는 자락, 안감 진홍), 어깨 위 검은 고양이(cat), 초승달 머리 장식(moon), 허리의 마법책(book)
-import sys, json, numpy as np
+import os, sys, json, numpy as np
 from PIL import Image
 d = json.load(open(sys.argv[1])); OUT = sys.argv[2]; OD = sys.argv[3]
 B = [b['name'] for b in d['bones']]; bi = {n: i for i, n in enumerate(B)}; BH = {b['name']: np.array(b['head']) for b in d['bones']}
@@ -46,6 +46,18 @@ for _ in range(6):
     A = np.array([Q[list(n)].mean(0) if n else Q[i] for i, n in enumerate(nb)]); Q = Q + 0.5 * (A - Q)
 dz = ((Q0 - Q) * Nq).sum(1); Q += np.maximum(dz, 0)[:, None] * Nq      # 매끈하게 하다 살 속으로 들어간 곳은 다시 밖으로
 hp = Q[kinv]
+DR = float(os.environ.get('DRAPE', '0'))   # 가슴 아래 코트를 천처럼 떨어뜨리기(2026-12-11): 가슴 꼭대기에서 아래로 갈 때 몸 쪽으로 들어가는 기울기(작을수록 곧게 떨어짐), 0이면 끔
+if DR > 0:
+    _c = (y > 4.2) & (y < 6.2) & (np.abs(x) < 1.0) & (z > 0.8); _t = P[_c][np.argmax(P[_c, 2])]; AY = _t[1]
+    fr = (hp[:, 2] > 0.3) & (np.abs(hp[:, 0]) < 1.3) & (hp[:, 1] < AY) & (hp[:, 1] > 2.6)
+    bins = np.round(hp[:, 0] / 0.05).astype(int); top = {}
+    for i in np.where((np.abs(hp[:, 1] - AY) < 0.35) & (hp[:, 2] > 0.3))[0]: top[bins[i]] = max(top.get(bins[i], -9), hp[i, 2])
+    for i in np.where(fr)[0]:
+        zt = max([top.get(bins[i] + d, -9) for d in (-1, 0, 1)])
+        if zt < -5: continue
+        dy = AY - hp[i, 1]; tgt = zt - DR * dy
+        f = np.clip((hp[i, 1] - 2.9) / 0.5, 0, 1)                      # 허리 벨트 근처는 다시 몸에 붙게
+        hp[i, 2] = max(hp[i, 2], hp[i, 2] + (tgt - hp[i, 2]) * f)
 uvs = [U(BLK)] * len(use)
 eg = edge[kinv] & (hp[:, 2] > 0.25) & (np.abs(hp[:, 0]) < 1.25) & (hp[:, 1] < 6.9)
 uvs = [U(RED) if e else u for e, u in zip(eg, uvs)]                      # 앞트임 가장자리 진홍 선
