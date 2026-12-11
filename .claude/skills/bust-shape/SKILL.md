@@ -59,6 +59,15 @@ description: 가슴 모양 만들기(작은 가슴 모양 정의 포함). MakeHu
 - 요정 후보 5개(v42, 모은 상태): A 기본(RX .8 H .40 TX .3) / B 더 넓고 낮게(RX .9 RYU 1.0 RYD .8 H .32 TX .27) / C 가장 낮게(RX .85 H .25 TX .3) / D 더 봉긋(RX .75 RYD .7 H .46 TX .32 RO 1 UPK .2) / E 위로(RX .8 H .36 TX .3 TY .12).
 - 버린 방법: 가슴 자리를 판으로 편 뒤 봉우리를 얹기(MakeHuman 가슴은 점이 끝에 몰려 있어 뾰족한 뿔이 됨).
 
+## 새로 올리기 `mound.py` (2026-12-11, dome.py 대신 쓴다)
+
+`<값> python3 -I tools/characters/makehuman/pixie/mound.py <마네킹 모델.json> <출력.json>`
+
+- dome.py는 옛 가슴 끝이 비탈에 남고 밑선이 안 올라가 "벌어지고 처진 느낌"이 났다. mound.py는 옛 가슴을 지우고 새 덩어리를 올려 몸통과 합친다.
+- 주요 값: `SC` 가로 자리, `RXI`·`RXO`·`RYU`·`RYD` 밑면 반지름(RXI가 SC보다 크면 가운데에서 맞닿음), `H` 높이, `YC` 위로, `BL`·`BU` 둥근 정도(0.5 공, 1 포물선), `BACK` 둘레 또렷함, `TILT` 0이면 위가 차오름.
+- 요정 후보 10개 값과 버린 방법은 `pixie/README.md` v44 항목. 사용자가 아직 고르지 않았다.
+- 시안을 찍을 때는 조명을 낮추고 옆 빛을 넣는다(기본 조명은 굴곡이 안 읽힘). 비스듬한 각도와 옆모습을 꼭 넣는다.
+
 ## 옷 위에서만 모으기 (몸은 그대로)
 
 옷 하나에서만 모아 보이게 하려면 옷 json의 `morph`를 쓴다(`knitwide.py`의 `FIELD=1` 방식). 자세한 기록과 실패한 방식은 `docs/room1009_outfits.md`의 '⑨ knitwide 가슴 모으기' 항목.
