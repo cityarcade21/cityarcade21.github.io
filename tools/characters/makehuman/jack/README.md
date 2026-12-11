@@ -107,3 +107,10 @@
 - 선비 갓 1.5배(사용자 선택 3번, 시안 docs/mockups/jack_seonbi_gat_sizes.jpg): seonbi.json 다시 만듦(tex_hist.py 맨 위 명령), 게임 시험 오류 없음. 이 커밋으로 배포 요청함(반영 확인 안 함)
 - 사용자가 고르지 않은 것(하지 않음): 로마 병사·중세 기사(docs/mockups/jack_seonbi_roman_knight.jpg), 해병대 정복(1번, 모자가 수병 모자처럼 높음), 운전석 잭 확인
 - 시험: 서버 8802(저장소 루트) + `node tools/characters/makehuman/jack/game_shot.js <접두어> <fit>`. 옷 모양 확인은 스크래치 폴더에 view.html·three.min.js·chars/jack/outfits/* 복사 후 서버 8123 + shot_outfit.js. 파이썬은 `PYTHONDONTWRITEBYTECODE=1`(outfits/__pycache__가 생기면 지움)
+
+## 잭의상4 (2026-12-11)
+
+- 사무라이 시안 3벌(docs/mockups/jack_samurai3.jpg): 사용자가 고르지 않음(하지 않음). suit.py HAT=kabuto·kasa, SODE, SWORD, 그림 tex_samurai.py
+- 미 해병대 완전군장(usmc_full, 아직 list.json에 안 넣음): 우드랜드 위장복(긴 소매, 소매 무늬 비율 맞춤) + 코요테 조끼·탄창 주머니 3개·둥근 배낭 + 헬멧(고글 2배) + 회색 무릎 보호대 + 코요테 장갑(body_17.jpg 손 자리) + 사실적인 긴 총열 자동소총(gun.py build_real, GUN=11)을 등에 비스듬히(CARRY=4, 멜빵 두 어깨). 모두 사용자 선택. 만드는 명령은 tex_usmc_full.py 맨 위
+- 시안: jack_usmc_full*.jpg, jack_usmc_goggle_knee10.jpg(6번 선택), jack_usmc_guns10.jpg(3번 선택), jack_usmc_gun_real.jpg, jack_usmc_carry10.jpg(4번 선택)
+- 남은 것: 게임 연결(list.json에 base body 그림 바꾸기 `"base":{"body":"body_17.jpg","shoes":"shoes_17.jpg"}`, tex에 vest·gear·knee·gun 추가) 뒤 걷기·달리기 시험(배낭·총·무릎 보호대가 팔·다리를 뚫는지)

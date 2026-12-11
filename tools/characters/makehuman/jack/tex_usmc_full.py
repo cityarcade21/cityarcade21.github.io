@@ -4,7 +4,7 @@
 #   18 사막 위장복 + 코요테색 조끼·주머니·배낭 + 사막 헬멧 덮개
 #   19 우드랜드 위장복 + 올리브색 조끼·주머니·배낭 + 우드랜드 헬멧 덮개
 #   모양(세 벌 같음, V만 바꿈):
-#      TUCK=0 LONG=0.55 RFLARE=0.1 HANG=3.5 ANKLE=-5.9 SOCK=-5.5 SKOFF=0.11 HAT=lwh HELMY=7.8 HDROP=0.55 HGAP=0.2 VEST=0.22 PACK=1 KNEE=1 GOGGLE=2 V=17 python3 suit.py base.json usmc_full.json
+#      TUCK=0 LONG=0.55 RFLARE=0.1 HANG=3.5 ANKLE=-5.9 SOCK=-5.5 SKOFF=0.11 HAT=lwh HELMY=7.8 HDROP=0.55 HGAP=0.2 VEST=0.22 PACK=1 KNEE=1 GOGGLE=2 GUN=11 CARRY=4 V=17 python3 suit.py base.json usmc_full.json  (총 그림: python3 gun.py <폴더> real)
 # 무릎 보호대 u .40~.48, 고글은 모자 그림 u .7~; 장갑은 출력폴더에 base.json이 있으면 body_XX.jpg(손 자리만 칠함, 게임에선 base body 그림 바꾸기)
 # 배낭: 둥근 네모 단면(u .52~.98 둘레, 바깥면 u .75)
 # UV: 조끼 몸통 v .02(위)~.78(아래) u 둘레, 어깨 끈 u .9~.96 v .8~.98; 장비 u .02~.48 탄창 주머니, u .52~.98 배낭(면마다 v 0 아래~1 위)
