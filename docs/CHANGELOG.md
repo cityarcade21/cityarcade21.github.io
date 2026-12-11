@@ -889,3 +889,4 @@
 - 2026-12-11 세리나 코트 어깨를 몸에 붙인 후보 4개 ember_shoulderfit4.jpg (shirt.py SHFIT·SHGAP·SCAP 옵션)
 - 2026-12-11 세리나 어깨 2번 확정, 허리까지 긴 머리 10종 ember_hair10.jpg (hairlen_em.py)
 - 2026-12-11 세리나 머리는 단발 유지(긴 머리 10종은 쓰지 않음)
+- 2026-12-11 세리나 두 손 마법 자세 후보 4개 ember_magic4.jpg
