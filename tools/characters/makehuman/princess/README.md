@@ -109,7 +109,7 @@
 
 - `bash make_all.sh <작업>` 한 번이면 됨: 얼굴 2번 + 입술 4번 + 머리 2477 → `EAR=0.55 face_oval.py … 0.10 1.7 0.07 0.09` → `bust_adj.py … 0.2 0.12`(가슴 한 단계 줄이고 모으기, 2026-12-11 사용자 선택 B) → `make_princess.py … looks/v1_nobun.json`(분홍 드레스 확정, 머리 0.95, 눈코입 0.95, 화장)
 - 사진: `docs/mockups/princess_full_{front,side,back}.jpg`, `princess_face_close.jpg`
-- 다음 일: 운전석에 앉을 때 치마, 게임 연결, 대사 (게임용 모델·이름은 아래 절에서 끝남)
+- 다음 일: 게임 연결(운전석은 seat_skirt.py B 모델, 차 안 뚫림 확인 포함), 대사 (게임용 모델·이름·운전석 치마는 아래 절에서 끝남)
 
 ## 다양한 각도·포즈 10장 (2026-12-11, 공주3 세션, 사용자 요청)
 
@@ -134,7 +134,7 @@
 - 비교 `docs/mockups/princess_game_lowpoly.jpg`(위 원본, 아래 게임용). 게임 카메라 거리에서는 거의 같고, 가까이 보면 얼굴이 조금 각지고 웃음이 없음
 - 게임 파일(index.html, chars/)은 아직 건드리지 않음. 게임에 넣을 때 이 game 폴더를 chars/<이름>/으로 옮기면 됨
 
-## 운전석 치마 (2026-12-11 공주3, 승인 전)
+## 운전석 치마 (2026-12-11 공주3, **B 다듬은 것 확정**)
 
 - 운전석 다리는 움직이지 않으므로 앉은 모양으로 미리 접은 치마를 따로 만든다(골반에만 묶음): `python3 seat_skirt.py game/hero_game.json <출력.json> A|B|C`
 - 후보 시안 `docs/mockups/princess_seat_skirt_4.jpg`(지금 / A 넓게 / B 좁게 / C 무릎까지). 사용자 선택: B를 다듬기

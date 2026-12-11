@@ -893,3 +893,4 @@
 - 2026-12-11 공주 이름 엘리자베스(베스), 게임용 모델 princess/game(1만 5천 삼각형), 어깨 피부 뚫림 고침
 - 2026-12-11 공주 운전석 치마 후보 seat_skirt.py A·B·C, 시안 docs/mockups/princess_seat_skirt_4.jpg(승인 전)
 - 2026-12-11 공주 운전석 치마 B 다듬음(폭 묶기+매끈하게), 시안 princess_seat_skirt_B2.jpg(승인 전)
+- 2026-12-11 공주 운전석 치마 B(다듬은 것) 확정
