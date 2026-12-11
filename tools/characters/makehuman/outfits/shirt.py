@@ -13,15 +13,33 @@ HEM = E('HEM', -1.35); SIDE = E('SIDE', 0.55); OFF = E('OFF', 0.16); NECK = E('N
 M = json.load(open(SRC)); B = Body(M)
 trunk = ~B.isarm & ~B.ishead
 
-ytop = lambda p: min(NECK, YV + np.sin(min(p, np.pi / 2)) * 1.0 / VK) if p < np.pi / 2 else NECK
+VJ = E('VJ', 0)   # 2026-12-11 EMBER 깊은 V: 윗선이 옆구리(90도)까지 목 높이에 못 닿으면 거기서 계단이 져 깃이 찢어져 보인다 → 마지막 VJ(rad) 동안 목 높이로 부드럽게 올림
+def ytop(p):
+    if p >= np.pi / 2: return NECK
+    y = min(NECK, YV + np.sin(p) * 1.0 / VK)
+    if VJ > 0 and p > np.pi / 2 - VJ:
+        t = (p - (np.pi / 2 - VJ)) / VJ; t = t * t * (3 - 2 * t); y = y + (NECK - y) * t
+    return y
 hem = lambda p: HEM + SIDE * np.sin(p) ** 4                       # 옆이 올라간 둥근 셔츠 밑단
 T = torso_tube(B, ytop, HEM, OFF, FLARE=0.02, C=64, R=46, top=NECK + 0.1, hem_ease=0.06, hang_from=E('HANGY', 4.0),
                hang=E('HANG', 0.985), sec=shoulder_section(B, 1.6), hem_of_phi=hem, top_smooth=(4.9, int(E('TSM', 40))), drape=E('DRAPE', 0) > 0, backcap=E('BACKCAP', 0), offz=(E('OFFZ', 0) if 'OFFZ' in os.environ else None), waist=E('WAIST', 0), waist_soft=E('WSOFT', 0))
 X = T['X']; R_, C_ = X.shape[:2]; th, phi = T['th'], T['phi']
+SHFIT = E('SHFIT', 0)   # 2026-12-11 세리나 코트: 어깨 부분만 몸에 붙게. 어깨(바깥·위)일수록 몸판을 가장 가까운 몸 겉면 쪽으로 당김(SHGAP만 남김)
+if SHFIT > 0:
+    from scipy.spatial import cKDTree
+    Pb = B.P[~B.ishead]; Nb = B.N[~B.ishead] if hasattr(B, 'N') else None; kt = cKDTree(Pb)
+    ax_ = np.abs(X[..., 0]); w_ = np.clip((ax_ - 0.45) / 0.5, 0, 1) * np.clip((X[..., 1] - 4.9) / 0.6, 0, 1) * SHFIT
+    flat = X.reshape(-1, 3); _, k_ = kt.query(flat); bp = Pb[k_]; v_ = flat - bp; d_ = np.linalg.norm(v_, axis=1, keepdims=True) + 1e-9
+    tgt = bp + v_ / d_ * np.minimum(d_, E('SHGAP', 0.04)); wf = w_.reshape(-1, 1)
+    X[...] = (flat * (1 - wf) + tgt * wf).reshape(X.shape)
 PAD = E('PAD', 0)   # 2026-12-06 정장 재킷: 어깨 패드. 어깨 바깥쪽일수록 윗선을 올려 어깨선을 각지게
 if PAD > 0:
     ax_ = np.abs(X[..., 0]); wx = np.clip((ax_ - 0.6) / 0.9, 0, 1); wy = np.clip((X[..., 1] - 4.7) / 0.8, 0, 1)
     X[..., 1] += PAD * wx * wy; X[..., 0] += np.sign(X[..., 0]) * PAD * 0.5 * wx * wy
+HFL = E('HFLARE', 0)   # 2026-12-11 EMBER 코트: 허리(HFY) 아래로 갈수록 둘레를 넓혀 밑단이 퍼지게(밑단에서 1+HFL배)
+if HFL > 0:
+    HFY = E('HFY', 2.3); t_ = np.clip((HFY - X[..., 1]) / (HFY - HEM), 0, 1) ** 1.3; czr = np.interp(X[..., 1], T['ys'], T['cz'])
+    X[..., 0] *= 1 + HFL * t_; X[..., 2] = czr + (X[..., 2] - czr) * (1 + HFL * t_)
 U = np.tile(np.arange(C_) / C_, (R_, 1)); V = 0.02 + 0.76 * T['s'][:, None] * np.ones((1, C_))
 p0, u0, f0 = grid_mesh(X, U, V)
 parts = [(p0, u0, f0, np.ones(len(p0)))]
@@ -80,7 +98,7 @@ else:
 
 # 소매: 떨어진 어깨에서 팔꿈치 위까지, 끝은 두 번 걷어 올린 두툼한 단
 SL1 = E('SL1', 1.0)   # 2026-12-06 남자 셔츠: 소매 끝(1 팔꿈치, 2 손목). 끝 단은 SL1-0.07에 두툼하게
-off = lambda t: E('SLO', 0.14) + 0.04 * t + 0.07 * np.exp(-((t - (SL1 - 0.07)) / 0.06) ** 2) + PAD * 1.1 * np.exp(-((t + 0.04) / 0.22) ** 2)   # 소매 머리도 패드만큼 부풂
+off = lambda t: E('SLO', 0.14) + 0.04 * t + 0.07 * np.exp(-((t - (SL1 - 0.07)) / 0.06) ** 2) + PAD * E('SCAP', 1.1) * np.exp(-((t + 0.04) / 0.22) ** 2)   # 소매 머리도 패드만큼 부풂(SCAP: 부푸는 정도, 2026-12-11)
 arm_in = np.zeros(len(B.P), bool)
 for sd in ('l', 'r'):
     Xs, ts, ins = sleeve(B, sd, -0.04, SL1, off, CS=28, RS=int(22 * max(1, SL1))); arm_in |= ins
