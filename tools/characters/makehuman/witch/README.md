@@ -177,3 +177,11 @@
 - 사용자 선택 **A 뒤통수 깍지**(`back`). 스킬 `.claude/skills/arm-ik/SKILL.md`로 저장
 - 100장 장면을 저장소에 둠: `witch/shots_b40.json`(body20의 3·4번 armIK back + yaw ±60·줌 바꾼 20, 잘림 고침) / `witch/shots_y60.json`(yoga20 × yaw 0·120·−120, 0·17·18·19번 zoom 1.5). 맨몸 모델은 SOFT=·JIG= + shoes no_delete로 만든 뒤 coat·cat·moon·book·shoes 빼고 body 그림 skin_base.jpg
 - 남은 흠: 점프(18번) 손끝이 화면 위에 닿음
+
+## 딥다크8: 몸 흠 고침 (2026-12-11)
+
+- 등 가운데 선: 그림 색 차이보다 UV 이음선 양쪽 법선이 달라서였음(단색 그림으로 확인). `witch/weldn.py`로 같은 자리 점 법선을 합쳐 body `n`에 넣음(make_witch.sh 끝). 게임용은 decimate.py가 원래 맞추고 있어 게임에는 없던 흠
+- 그림: `witch/skinfix.py`(make_witch.sh가 skin_base.png에 적용) — 이음선 양쪽 색 차이 반씩 맞춤(SEAML 90px), 가슴 꼭지 아래 검은 점 지움(SPOTS), 꼭지 위 회색 그늘(멍처럼 보임) 걷어 냄(LIGHTEN)
+- 엉덩이 옆 얼룩: 그림에는 없음. 옆 빛에 손 그림자가 허벅지에 진 것(팔 든 자세로 찍으면 없음). 그림의 어두운 초승달 두 개는 엉덩이 골
+- 정수리 빈 곳: 고개 앞뒤·옆 25도에서 위에서 찍어도 보이지 않음(다시 나오면 자세·각도 기록 필요)
+- 팔짱(poses.json 셋째): 옆에서 보면 팔뚝이 가슴 밑에 파묻힘. 후보 A 지금 / B raise −8 / C raise −8·elbow −10(가슴 아래로 내려 안 파묻힘) / D raise −5·fwd −8. 사용자 선택 대기

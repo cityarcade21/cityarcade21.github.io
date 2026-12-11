@@ -11,6 +11,7 @@ python3 -I build.py $M $R/sys $O ${CFG:-witch/witch.json} | tail -1
 python3 -I rig.py $M $O $O/model.json $O/r.json >/dev/null
 SC=$(python3 -c "import numpy as np,sys;b=np.load(sys.argv[1])[:13380];print(17.4/(b[:,1].max()-b[:,1].min()))" $O/base.npy)
 python3 scale.py $O/r.json $O/r.json $SC   # 맨발 키 174cm
+SEAML=${SEAML:-90} SPOTS=${SPOTS-0.32071,0.69321,4} LIGHTEN=${LIGHTEN-0.32535,0.69907,32,6,0.8;0.43625,0.69907,32,6,0.8} python3 witch/skinfix.py $O/r.json $O/skin_base.png $O/skin_base.png >/dev/null && python3 -c "import sys;from PIL import Image;Image.open(sys.argv[1]).save(sys.argv[2],quality=92)" $O/skin_base.png $O/skin_base.jpg   # 피부 이음선 색 맞춤 + 가슴 점·멍 같은 그늘 지움(2026-12-11 딥다크8)
 python3 witch/hairmix.py $O/r.json   # 머리 섞기(MIX·TAIL 없으면 그대로)
 [ -n "$HAIRFIX" ] && python3 witch/hairfix.py $O/r.json $O   # 고른 머리 다듬기(HAIRFIX=1)
 python3 -I witch/paint_witch.py $O/r.json $O/skin_base.png $O/skin.jpg
@@ -18,6 +19,7 @@ python3 -I witch/paint_witch.py $O/r.json $O/skin_base.png $O/skin.jpg
 [ -n "$SOFT" ] && python3 witch/softlift.py $O/r.json $O/r.json $SOFT   # 부드럽게 올리기(cm, 2026-12-11 마녀7)
 python3 -I witch/gear_witch.py $O/r.json $O/witch.json $O
 [ -n "$JIG" ] && MIDX=${MIDX:-0.35} python3 outfits/bust_jiggle_rig.py $O/witch.json $O/witch.json $O/witch.json | tail -1 && python3 witch/jig_gear.py $O/witch.json   # 가슴 출렁임 뼈(2026-12-11 마녀7)
+python3 witch/weldn.py $O/witch.json >/dev/null   # 이음선 법선 맞춤(등 가운데 선, 고해상도 사진용. 게임용은 decimate가 따로 맞춤)
 rm -f $O/r.json
 # 게임용 가벼운 모델(2026-12-11): 이·혀 빼고 삼각형 약 12,800개, 코트·부츠 속 몸 면 지움. 고양이는 줄이면 귀가 사라져 그대로 둠
 mkdir -p $O/game && COVERS=coat,shoes TARGET='{"body":5200,"eyes":320,"shoes":480,"hair":1600,"coat":2200}' python3 decimate.py $O/witch.json $O/tmp_game.json | tail -1
