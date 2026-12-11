@@ -225,3 +225,10 @@
 - 도구 `earin.py`(귀 아래쪽이 머리 옆면보다 나온 거리를 비율만큼 줄임). 처음에 x를 그냥 옮겼더니 귀 둘레의 볼 살까지 끌려가 볼이 패여서, 옆면보다 나온 만큼만 줄이게 바꿈
 - 순서: make.sh(귀 벌림 없는 cfg + chin-bones-decr 0.8) → earlow → earin → eartip → jawsmooth → skullin → headscale → scale. 후보: A 0.3, B 0.5, C 0.7, D 0.9
 - 귀 끝 벌림은 아직 사용자가 고르지 않음(시안에는 v26 B 세기 2.0을 임시로 넣음)
+
+## v30 확정 모음 (2026-12-11 사용자 선택, 시안 docs/mockups/pixie3d_v30_angles.png 여덟 각도)
+- 사용자 선택: 입 N, 턱 D, 귀 아랫부분 안쪽 D(0.9 거의 붙임), 귀 끝 벌림 "끝만 많이"(세기 3.2), "전체적으로 근육은 아예 없게"
+- 근육: cfg의 모든 `averagemuscle` 조절값을 `minmuscle`로 바꿈(universal·height·proportions·breast). 설정 `cfg_v30.json`(= cfg_v25 − ear-wing + chin-bones-decr 0.8 + minmuscle)
+- 귀 도구용 짝: `cfg_v30_earW0.json`(cfg_v25에서 ear-wing만 뺌), `cfg_v30_earE0.json`(귀 조절을 lobe-decr만 남기고 뺌), 귀 벌림 0.75 모델은 `cfg_v25.json`. 세 개 모두 make.sh로 만들어 m.json을 둔다(W0, E0, N)
+- 만들기: make.sh(v21과 같은 환경변수, cfg_v30.json) → `earlow.py W0 E0 f.json 0.15 0.45 <v30 m.json>` → `earin.py W0 E0 f.json f.json 0.9` → `eartip.py W0 N f.json 3.2 0.45 f.json` → `jawsmooth.py f.json f.json 0.6 12` → `skullin.py 0.95` → `headscale.py 0.93` → `scale.py 0.95`. 찍기는 'v25' 항목과 같음
+- 남은 일: 사용자 확인 뒤 게임에 넣을 준비(삼각형 수 줄이기 등). 게임에는 아직 넣지 않음
