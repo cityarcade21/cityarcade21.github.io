@@ -17,4 +17,8 @@ python3 -I witch/paint_witch.py $O/r.json $O/skin_base.png $O/skin.jpg
 [ -n "$LIFT" ] && python3 witch/lift.py $O/r.json $LIFT   # 가슴 올리기(cm)
 python3 -I witch/gear_witch.py $O/r.json $O/witch.json $O
 rm -f $O/r.json
-echo "완료: MHDIR=$O MODEL=witch.json"
+# 게임용 가벼운 모델(2026-12-11): 이·혀 빼고 삼각형 약 12,800개, 코트·부츠 속 몸 면 지움. 고양이는 줄이면 귀가 사라져 그대로 둠
+mkdir -p $O/game && COVERS=coat,shoes TARGET='{"body":5200,"eyes":320,"shoes":480,"hair":1600,"coat":2200}' python3 decimate.py $O/witch.json $O/tmp_game.json | tail -1
+KEEPTEX=w_gear.png LIPS=0 SHARP=0 python3 -I textures_game.py $O/tmp_game.json $O/game/ | tail -1 && rm -f $O/tmp_game.json
+mv $O/game/hero_game.json $O/game/witch_game.json
+echo "완료: MHDIR=$O MODEL=witch.json (게임용 MHDIR=$O/game MODEL=witch_game.json)"

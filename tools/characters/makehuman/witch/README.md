@@ -105,3 +105,14 @@
 - **사용자 답을 기다리는 것 2개**: ① 목소리 1 bf_emma(권장, 지금 임시값) / 2 af_nicole / 3 bf_isabella / 4 af_bella, 들어 보기 `docs/mockups/deepdark_voice.mp3` ② 다음 할 일: 1 걷기·운전 자세에서 코트 자락 확인(권장) / 2 머리 가닥 끝·이마 / 3 게임용 가벼운 모델 / 4 고르기 카드 시안 / 5 전부 다 하기
 - 재료 다시 받기: "마녀2 인수인계" 방법 그대로(약 1분, 만들기 약 15초). 목소리는 Kokoro(`python3 -m venv venv && ./venv/bin/pip install kokoro-onnx soundfile`, 모델은 github.com/thewh1teagle/kokoro-onnx 릴리스 model-files-v1.0)
 - 게임(index.html, chars/)은 아직 건드리지 않음
+
+## 목소리 af_nicole 확정 + 게임용 가벼운 모델 (2026-12-11 마녀5, 사용자 선택 "2 3")
+
+- 목소리: Kokoro `af_nicole`(속삭이는 미국 여성), 속도 0.9. `docs/DEEPDARK_LINES.md`도 고침
+- 게임용 모델: make_witch.sh 끝에서 함께 만든다 → `<출력>/game/witch_game.json` + 그림(body.jpg 1024, hair.png 512, w_gear.png 그대로 등). 모델 866KB + 그림 209KB(케이 884KB·잭 949KB와 비슷)
+- 삼각형 57,250 → 12,816: body 5200, eyes 320, brows 192, lashes 368, shoes 1052, hair 2236, coat 2200, cat 1128(줄이면 귀가 사라져 그대로), moon 60, book 60. 이·혀 뺌. 신발·머리는 그림 이음매가 묶여 목표(480·1600)까지 안 줄어듦
+- 코트·부츠 속 몸 면 지움(`COVERS=coat,shoes`). 입술·얼굴 선명하게는 끔(`LIPS=0 SHARP=0`, 이미 칠해 둠)
+- `textures_game.py`에 `KEEPTEX` 추가: 여러 메시가 함께 쓰는 작은 색 칸 그림은 줄이지 않고 한 번만 복사(줄이면 칸 색이 번짐). 다른 인물은 결과가 같음
+- 비교 그림 `docs/mockups/witch_game.jpg`(위 원본, 아래 게임용: 앞·옆·뒤·얼굴)
+- 아직 안 본 것: 걷기·운전 자세에서 코트 밑에 지운 몸 면이 드러나는지(다리가 자락 밖으로 나올 때). 게임 연결 전에 확인
+- 남은 일: 걷기·운전 자세 코트 확인, 머리 가닥 끝·이마, 고르기 카드, 게임 연결
