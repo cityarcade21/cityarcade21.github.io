@@ -169,3 +169,10 @@
   - B 길쭉한 진짜 귀: pointed 2.5, scale-incr 1.6, scale-vert-incr 0.8
   - C 옆으로 선 귀: pointed 2.0, scale-incr 1.2, wing-incr 1.5, rot-backward 0.6
   - D 잎 모양 큰 귀: `addPixie({...,hs:0.93,ears:'leaf'})`
+
+## v20 얇고 긴 귀 후보 (docs/mockups/pixie3d_v20_ears_thin.png, 2026-12-11 사용자 선택 대기)
+- v19 귀 후보는 고르지 않고 "얇고 길게"라고 함(cfg_earA~C는 지움, 값은 v19 항목에 있음). 새 후보 cfg_ear2A~C.json = cfg_v17 + 진짜 귀 조절값(원뿔 귀 없이 `ears:0`)
+  - A 위로 곧게: pointed 3.5, scale-incr 0.9, scale-vert-incr 1.6, scale-depth-decr 1.0, lobe-decr 1.0
+  - B 뒤로 누운: pointed 3.2, scale-incr 0.9, vert-incr 1.2, depth-decr 1.0, lobe-decr 1.0, rot-backward 1.6
+  - C 옆으로 선: pointed 3.5, scale-incr 0.9, vert-incr 1.4, depth-decr 0.8, lobe-decr 1.0, wing-incr 2.0, rot-backward 0.5
+  - D 가는 잎 귀: cfg_v18 + `addPixie({...,hs:0.93,ears:'leaf',earW:0.55,earLen:1.35})`
