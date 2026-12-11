@@ -12,6 +12,10 @@
 - 질문 규칙(2026-12-11 사용자): 그림의 후보 이름표는 a·b·c·d, 질문 선택지는 1·2·3·4(CLAUDE.md)
 - 실제 캐릭터를 닮게 만드는 요청은 받지 않음(새로 지은 인물로 유지)
 
+## 새 인물 마녀 (2026-12-11, 세션 "마녀2")
+
+- 브랜치 `claude/modest-bardeen-nyugcb`, 3D 모델 시안 단계(게임 연결 전). 기록·인수인계는 `tools/characters/makehuman/witch/README.md` 맨 아래. 사용자가 얼굴 10종(`docs/mockups/witch_faces2_grid.jpg`) 중 고르는 것을 기다림
+
 ## 어려운 일 14: X.walkIn — 걸어 들어가는 가게·로비·홀을 엔진 기능으로 (2026-12-11, 맨해튼13이 넘김)
 
 - 브랜치 `claude/walkin-engine`. 서울 extras.js의 walkIn을 엔진(index.html `/* ---------- 걸어 들어가는 가게·로비·홀`, XAPI 바로 위)으로 옮김. 서울 11곳은 `X.walkIn({...},X.scene)`으로 부르게만 바꿈(모양·막힘 그대로: walkin_shot 앞뒤 비교에서 안쪽 사진 차이 0%, 막힘 값 같음). CU(obBuild)는 예전 방식 그대로
@@ -346,6 +350,7 @@
   - **사용자 새 생각(PO10에서 정할 것)**: "3명씩 나오고 밑에서 양옆으로 넘길 수 있게, 보이는 3명만 3D". 지금 격자 대신 한 줄 3명 + 좌우 넘기기(페이지 점 표시 등) 안으로 바꿀지 시안(3~4안)부터 보여 주고 고르게 할 것. 고르면 chLive를 '보이는 3명 3D'로 바꾸면 됨(CharIdle/CharIdleStop 그대로 씀)
   - **PO9가 이어서 한 것(2026-12-11, 배포 안 함):** 사용자가 3명씩 넘기기 시안(`docs/mockups/char_pager.html`·`.jpg`) 중 **B(양옆 화살표 + 아래 ◀ n/N ▶)**를 고르고 "상단 공백 제거"를 요청 → 구현함: #chWrap·.chArw(#chPrev/#chNext)·#chPg, `chPage(n)`(3개씩 .off로 숨김, 고른 인물 쪽부터), 휴대폰 밀기, `chLive`는 보이는 3명만 3D. 위 빈칸: #chPanel .idHd margin 0·min-height 24px, padding-top st+4px. 로컬 시험(390×844): 1/2쪽 잭·케이·블랙레드 3D, 2/2쪽 픽시·네이비스 3D, 오류 없음. 마지막 고침(1쪽에 "곧 추가" 카드가 보이던 것 → `#chPanel #chList>.off{display:none!important}`)은 다시 찍어 확인하지 못함. PO10은 확인 후 배포 요청
   - 남은 것: 네이비스 금속 재질(armor·gear metalness .55·roughness .38, 어려우면 빼도 됨), ?char=navis 걷기·달리기·운전석 확인, 스모크, 배포 요청. 끝나도 네뷸라 세션에 완료 메시지 보내지 않음(저장소 문서에만)
+- **받은 요청(PO10이 할 것, 2026-12-11 22시대 "네이비스2" 세션 session_01CejgdCueeZMTQPmouqQLbM, 급하지 않음·다음 묶음 배포)**: 브랜치 claude/sweet-cray-pnoyua @ 1156eec. 사용자 승인(대사 182줄 기계 보고형·목소리 A·금속 발 A)이라고 적혀 있음. ① 대사 원본 docs/NAVIS_LINES.md(상황 19가지 각 10줄, door 2줄, 영어 문장만), 목소리 sfx/navis/<상황>_<번호>.mp3 182개(잭 sfx/jack과 같은 규칙) → heroLines에서 navis를 요정 묶음에서 빼고 NAVIS 전용 대사(말머리 'Navis:')·소리·자막 켜기. 도시별 대사는 없음(일반 대사만). 음량 평균 -19dB로 잭(-22.5dB)보다 큼 → 재생 음량 낮추기 ② chars/navis/navis_game.json·shoes.jpg 등을 그 브랜치 것으로 덮기(금속 발, 코드 변경 없음), 가능하면 shoes에도 금속 느낌. 확인: ?char=navis 출발 대사 소리·자막, 걷기 발 모양. 완료 메시지 보내지 않음
 - 다른 할 일(사용자 안 고름): 실제 주소에서 오늘 배포분 확인, 몽둥이·총 단계(맨손 반응 본 뒤), 피지 PC 로딩 사진, 비크 로딩 안개
 
 ## PO8 → PO9 인수인계 (2026-12-11)
@@ -355,6 +360,7 @@
   - 낮 창문: 시안 4안(docs/mockups/day_windows.png) 중 사용자가 B 하늘 반사 유리 선택 → 어려운 일 12가 구현, 0.331로 배포됨. **PO8은 실제 주소에서 직접 확인 안 함**
   - 블랙레드(BLACKRED) 게임 연결(새인물 데드풀 세션 요청): index.html CHARS·heroChar·kayModel(chars/blackred/blackred_game.json, 옷 없음)·KA.blackred=KA.jack, 카드 폭 같게·긴 이름 15px(b.long), chars/idle.js v=285(WHO blackred, 칼 swords는 틀 높이에서 뺌), 대체 사진 img/chars/blackred.webp. 대사는 임시로 잭 대사에 이름만 Blackred, 목소리(kaySay)·혼잣말 자막(kaySub) 끔. 0.340으로 배포됨. **실제 주소 확인 남음**
   - 요정(PIXIE) 게임 연결(2026-12-11 요정12, 사용자 요청): 블랙레드와 같은 방식 + 날개(kayInst). 자세한 것은 `tools/characters/makehuman/pixie/README.md`의 '게임 연결'. 대사·목소리·소개 문구는 임시
+  - 딥다크(DEEPDARK, 마녀) 게임 연결(2026-12-11 마녀5, 사용자: 네이비스 5번·딥다크 6번): 요정과 같은 방식. 네이비스를 넣을 때 CHARS에서 딥다크 앞에. 자세한 것은 `tools/characters/makehuman/witch/README.md` 맨 아래. 대사 182줄(DLINES)·목소리 af_nicole(sfx/deepdark/) 연결됨, 소개 문구는 임시
   - 새 도구: `tools/characters/card_photo.js <id> <저장.png>`(카드 대체 사진, 서버 8802), `tools/tests/blackred_game_shot.js <접두어>`(카드·운전석·걷기)
 - 할 일(사용자가 아직 안 고름): ① 실제 주소에서 0.331 낮 창문·0.340 블랙레드 확인 ② 피지 PC 로딩 사진 다시 찍기 ③ 비크 로딩 사진 안개 고치기
 - 블랙레드 대사·목소리·소개 문구는 "데드풀대사1"/"데드풀2" 세션 결과를 기다림(나오면 heroLines·kaySay·kaySub의 blackred 예외를 바꿈)
