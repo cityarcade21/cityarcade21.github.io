@@ -125,3 +125,37 @@
 - 시험 `node tools/tests/deepdark_game_shot.js <접두어>`(서버 8802): 고르기 카드·운전석·걷기 6장, 오류 0. 달릴 때 코트 자락은 뻣뻣하지만 지운 몸 면이 보이지는 않음
 - 대사·목소리 연결(같은 날, 사용자 선택 1): index.html `DLINES`(원문 `docs/DEEPDARK_LINES.md` 182줄, 앞에 `Deepdark:`), 목소리 `sfx/deepdark/<상황>_<번호>.mp3` 182개(af_nicole 0.9, `tools/voice/deepdark_lines.py`, 2.4MB), 자막 켬. 도시 전용 상황(city_*·pg_*·vr_*)은 대사가 없어 말하지 않음. 들어 보기 `docs/mockups/deepdark_lines_sample.mp3`(8줄)
 - 남은 일: 머리 가닥 끝·이마, 소개 문구('Nyx is watching' 임시), 도시 전용 대사
+
+## "마녀5" → "마녀6" 인수인계 (2026-12-11)
+
+- 브랜치 `claude/modest-bardeen-nyugcb`. 게임 연결 끝(딥다크 고르기 6번째, 대사 DLINES 182줄, 목소리 sfx/deepdark/ af_nicole). 배포 세션에 커밋 3142e70 배포 요청함(0.358 main 포함). **실제 주소 반영은 아직 확인 안 함**: `git fetch origin main` 후 CHANGELOG에 딥다크 배포 줄이 있는지, 실제 주소 VERSION이 0.359 이상인지 본 뒤 `node tools/tests/deepdark_game_shot.js` 방식으로 https://cityarcade21.github.io/ 를 열어 확인(주소만 바꿔서)
+- 사용자에게 낸 질문(답 기다림): 1 배포 뒤 실제 주소 확인(권장) / 2 도시 전용 대사(city_*·pg_*·vr_*, 잭처럼 도시마다 몇 줄) / 3 머리 가닥 끝·이마 / 4 전부 다 하기
+- 재료 다시 받기(세션이 바뀌면 사라짐): 위 "마녀2 인수인계" 방법(MPFB2·기본 재료·머리 h2667, 약 1분). 만들기 `bash witch/make_witch.sh <재료> <출력>`이 게임용 `<출력>/game/witch_game.json`까지 만든다(게임 폴더 이름은 deepdark_game.json). 목소리는 Kokoro venv + model-files-v1.0, `tools/voice/deepdark_lines.py`
+- 들어 보기 `docs/mockups/deepdark_lines_sample.mp3`(8줄), 게임용 비교 `docs/mockups/witch_game.jpg`
+
+## 가슴 둥글게 + 몸 사진 (2026-12-11 마녀6)
+
+- 사용자 규칙(CLAUDE.md에 저장): 성인 여성 캐릭터 몸 사진은 지시대로, 꼭지·아랫도리 포함 아무것도 지우거나 가리지 않음. 맨몸 사진은 커밋하지 않고 스크래치에서 파일로만 보냄
+- 맨몸 만들기: `witch.json`에서 shoes 항목에 `"no_delete": true`를 넣은 설정을 CFG로 주면 부츠 속 발이 남는다(맨발용). 그 뒤 witch.json에서 coat·cat·moon·book·shoes 메시를 빼고 body 그림을 `skin_base.jpg`(코르셋 없는 피부)로 바꿔 bare.json
+- 사진: `shots_bust.json`(전신·정면·비스듬히·옆, 빛 낮추고 옆 빛), `shots_body20.json`(서기 20장), `shots_yoga20.json`(앉기·스트레칭·점프 20장, `EXTRA=yoga.js`). `VW=360 VH=540 MHDIR=<폴더> MODEL=bare.json python3 gallery/run.py witch/shots_bust.json <접두어>`
+- 사용자: "가슴 모양이 원형이어야 함". 알아낸 것: `lift.py`(5cm 올림)가 가슴 아래를 칼로 자른 듯 납작하게 만든다. 올리기 없이(`LIFT=` 빈 값) 만든 몸이 가장 둥글다
+- 새 도구 `softlift.py <입력> <출력> <cm> [σ 0.9]`: 가슴 꼭대기 둘레를 가우스 무게로 부드럽게 올림(만들기 끝난 모델에 씀). 3·5cm는 lift.py보다 덜 각지지만 밑선 접힘이 조금 남음
+- 실패: mound.py로 새로 빚기(물방울·접힌 자국), 밑선만 이웃 평균(가슴 아래쪽이 무너짐)
+- 후보 A 올리기 없음 / B soft 3cm / C soft 5cm / D 지금. 사용자 답: **"1cm만 올려서 다시 보기"** → 마녀7에서 할 일
+- 남은 흠: 왼쪽 가슴 안쪽 멍 같은 얼룩(몸 그림), 등 가운데 이음선, 왼쪽 엉덩이 옆 얼룩, 고개 기울이면 정수리 빈 곳, 자세에 따라 가슴이 움직이지 않음(K처럼 출렁임 뼈 bust_jiggle_rig.py 고려), 팔짱 낄 때 팔이 가슴에 파고듦
+
+## "마녀6" → "마녀7" 인수인계 (2026-12-11)
+
+- 할 일: 올리기 없는 몸에 1cm만 올려서(`LIFT=1`과 `softlift.py ... 1` 둘 다) 정면·비스듬히·옆을 A(0cm)와 나란히 보여 주기. 고른 뒤 make_witch.sh의 기본 LIFT를 바꾸고 코트·게임 모델 다시 만들기(디자인 변경이므로 사용자 승인 뒤)
+- 재료: 위 "마녀2 인수인계"대로(MPFB2·기본 재료·h2667, 약 1분). 만들기 `LIFT=1 CFG=<shoes no_delete 설정> bash witch/make_witch.sh <재료> <출력>` 약 25초
+
+## 마녀7: 가슴 올리기 없음으로 확정 (2026-12-11)
+
+- softlift 0·1·2·3cm 전신 비교 뒤 사용자 선택 **A(올리기 없음)**. make_witch.sh 기본값을 `LIFT=`(없음)·`CTOP=5.0`으로 바꿈
+- 맨몸 20장(앉기·스트레칭·점프 12 + 각도·줌인 8): yoga 장면은 `EXTRA=yoga.js`, 서 있는 장면은 EXTRA 없이 따로 찍어야 화면이 맞음(섞으면 yoga의 바닥 맞춤이 남아 틀어짐)
+- 게임 모델(`chars/deepdark/`)은 아직 바꾸지 않음. 사용자 승인 기다림(옷 입은 비교: 가슴골이 조금 더 드러나고, 옆에서 코르셋 밑단에 작은 접힘)
+- make_witch.sh에 `SOFT=<cm>` 추가(softlift.py를 코트 만들기 전에 부름). 2cm 시안: `SOFT=2 CTOP=4.862`, 코르셋 윗선이 번져 보임(고칠 일)
+- 사용자 "옷을 입어서 올라가는 걸로": 맨몸 사진은 `SOFT=` (0cm), 옷 입은 모델은 기본 `SOFT=2`(CTOP 5.0 그대로, softlift는 그림과 함께 움직여 윗선을 내릴 필요 없음). 게임 반영은 승인 대기
+- 코르셋 윗선 테두리 시안: paint_witch.py에 `CBW`(굵기, 기본 0.07)·`CBC`(black·dred·none) 추가. A 지금 / B 0.14 black / C 0.12 dred / D none. 사용자 선택 대기
+- 사용자 선택 D(테두리 없음): make_witch.sh 기본 `CBC=none`. 게임 모델 chars/deepdark/(body.jpg·deepdark_game.json)와 카드 사진 img/chars/deepdark.webp 반영
+- 출렁임: make_witch.sh 기본 `JIG=1`이 코트 만든 뒤 `outfits/bust_jiggle_rig.py`(MIDX=0.35, 가운데 끈 덜 움직이게 — K는 MIDX 0 그대로)와 `witch/jig_gear.py`(코트 점에 가까운 몸 점의 가슴 뼈 가중치를 옮김)를 부름. 게임에서 breast 뼈가 움직이는 것 확인(걷기 중 최대 약 0.08). 3cm 위아래로 밀어 봐도 코트를 뚫지 않음

@@ -6,8 +6,8 @@ const {chromium}=require('playwright');const [,,OUT]=process.argv;
   if(ls)await p.addInitScript(v=>{try{localStorage.setItem('ca-player',v)}catch(e){}},ls);return p};
  // 1 고르기 카드(처음 온 사람)
  let p=await mk(null);await p.goto('http://127.0.0.1:8802/?city=manhattan');await p.waitForSelector('#tapStart',{state:'visible',timeout:60000});await p.click('#tapStart');
- await p.waitForSelector('#chPanel',{state:'visible',timeout:20000});await p.click('#chList button[data-id=pixie]');
- await p.waitForFunction(()=>document.querySelectorAll('#chList canvas').length===4,null,{timeout:90000}).catch(()=>errs.push('캔버스 4개 안 됨'));await p.waitForTimeout(800);await p.screenshot({path:OUT+'_card.png'});
+ await p.waitForSelector('#chPanel',{state:'visible',timeout:20000});for(let i=0;i<6&&!(await p.isVisible('#chList button[data-id=pixie]'));i++)await p.click('#chNext');/* 고르기 목록이 3명씩 넘기는 방식으로 바뀜(0.36x) */await p.click('#chList button[data-id=pixie]');
+ for(let i=0;i<6&&!(await p.isVisible('#chList button[data-id=pixie]'));i++)await p.click('#chNext');await p.waitForFunction(()=>!!document.querySelector('#chList button[data-id=pixie] canvas'),null,{timeout:90000}).catch(()=>errs.push('요정 카드 3D 안 됨'));await p.waitForTimeout(800);await p.screenshot({path:OUT+'_card.png'});
  // 2 운전석·걷기
  p=await mk(JSON.stringify({char:'pixie',pid:'qa0',name:'ClaudeTest',sent:1}));
  await p.goto('http://127.0.0.1:8802/?city=manhattan&hour=14&wx=clear&kay=1');
