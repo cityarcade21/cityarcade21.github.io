@@ -8,7 +8,8 @@ const qa=(ax,deg)=>new T.Quaternion().setFromAxisAngle(ax,deg*D),sm=x=>x<=0?0:x>
 // 사람마다: 모델 파일, 서 있는 자세(팔 내림·팔꿈치·다리 벌림·어깨 내림·손가락 굽힘), 화면에 담을 곳(머리 위~허벅지: 그림과 같은 비율)
 const WHO={jack:{acts:['neck','twist'],tw:22,tuck:0,tf:0,file:'jack_game.json',arm:-21,fwd:-3,el:8,leg:5.5,clav:-7,hang:0,fz:-18,fin:34,asp:309/583,cut:.50},
            kay:{acts:['neck','twist'],tw:20,tuck:9,tf:0,file:'hero_game.json',arm:-31,fwd:0,el:10,leg:0,clav:0,hang:0,fz:0,fin:16,asp:284/531,cut:.47},
-           blackred:{acts:['neck','twist'],tw:22,tuck:0,tf:0,file:'blackred_game.json',arm:-21,fwd:-3,el:8,leg:5.5,clav:-7,hang:0,fz:-18,fin:34,asp:309/583,cut:.50}};   // 블랙레드(2026-12-10): 잭 값 복사
+           blackred:{acts:['neck','twist'],tw:22,tuck:0,tf:0,file:'blackred_game.json',arm:-21,fwd:-3,el:8,leg:5.5,clav:-7,hang:0,fz:-18,fin:34,asp:309/583,cut:.50},
+           pixie:{acts:['neck','twist'],tw:20,tuck:9,tf:0,file:'pixie_game.json',arm:-31,fwd:0,el:10,leg:0,clav:0,hang:0,fz:0,fin:16,asp:284/531,cut:.47,wings:1,wand:{r:-24,f:-30,e:118,t:-60}}};   // 블랙레드(2026-12-10): 잭 값 복사. 요정(2026-12-11): 케이 값 복사
 const ACTS=['reach','neck','roll','side','twist'],DUR={reach:5.2,neck:5.5,roll:4.2,side:7,twist:5.5};
 const cache={};
 function load(id){const W=WHO[id],dir='chars/'+id+'/';
@@ -32,12 +33,26 @@ function build(M,W){const root=new T.Group(),B={},BD={},bones=[];
   for(const s of ['l','r']){K.U[s]=dir('upperarm_'+s).normalize();K.FA[s]=dir('lowerarm_'+s).normalize();K.E[s]=K.U[s].clone().cross(Z).normalize();
     const h=n=>new T.Vector3().fromArray(BD[n].head);K.fk[s]=h('pinky_01_'+s).sub(h('index_01_'+s)).normalize()}
   let top=-1e9;for(const m of M.meshes)if(m.name!=='swords')for(const p of m.pos)if(p[1]>top)top=p[1];K.top=top;   /* 등의 칼은 머리보다 높아 틀 높이에서 뺌(블랙레드) */K.hipY=BD.thigh_l.head[1];K.kneeY=BD.calf_l.head[1];
+  // 요정(2026-12-11 요정13 사용자 선택): 날개 4장과 요술봉(별 봉). 게임(index.html kayInst)과 같은 모양
+  if(W.wings&&B.spine_03){const wm=new T.MeshBasicMaterial({color:0xdff6ff,transparent:true,opacity:.34,side:T.DoubleSide,depthWrite:false}),em=new T.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.75}),u=.95,wg=new T.Group();
+    for(const sg of[1,-1])for(const [len,wid,ang,dy] of [[4.6,1.5,.55,.3],[3.4,1.1,-.35,-.7]]){const sh=new T.Shape();sh.moveTo(0,0);sh.bezierCurveTo(len*.3,wid,len*.85,wid*1.1,len,wid*.2);sh.bezierCurveTo(len*.9,-wid*.5,len*.4,-wid*.5,0,0);
+      const w=new T.Group();w.add(new T.Mesh(new T.ShapeGeometry(sh,10),wm),new T.LineLoop(new T.BufferGeometry().setFromPoints(sh.getPoints(14).map(q=>new T.Vector3(q.x,q.y,0))),em));w.children.forEach(o=>{o.frustumCulled=false;o.renderOrder=9});
+      w.scale.set(sg*u,u,u);w.rotation.z=sg*ang;w.rotation.y=sg*.5;w.position.set(sg*.3*u,dy*u,-1.1*u);wg.add(w)}
+    B.spine_03.add(wg)}
+  if(W.wand&&B.hand_r){const h=n=>new T.Vector3().fromArray(BD[n].head),hd=dir('hand_r').normalize(),fk=K.fk.r,palm=hd.clone().applyAxisAngle(fk,-Math.PI/2);K.hd=hd;
+        const Lw=2.3,lm=(c,e)=>new T.MeshLambertMaterial({color:c,emissive:e}),wd=new T.Group(),sf=new T.Mesh(new T.CylinderGeometry(.04,.05,Lw+.45,8),lm(0xe9edf5,0x666b77)),sh=new T.Shape();sf.position.y=(Lw-.45)/2;
+        for(let i=0;i<10;i++){const r=i%2?.2:.46,a=i*Math.PI/5+Math.PI/2;sh[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r)}
+        const st=new T.Mesh(new T.ExtrudeGeometry(sh,{depth:.1,bevelEnabled:true,bevelThickness:.04,bevelSize:.04,bevelSegments:1}),lm(0xffe9a0,0x9a7a2c));st.position.set(0,Lw+.36,-.05);
+        const gc=document.createElement('canvas');gc.width=gc.height=64;const gx=gc.getContext('2d'),gg=gx.createRadialGradient(32,32,0,32,32,32);gg.addColorStop(0,'rgba(255,255,255,1)');gg.addColorStop(.25,'rgba(255,255,255,.55)');gg.addColorStop(1,'rgba(255,255,255,0)');gx.fillStyle=gg;gx.fillRect(0,0,64,64);
+        const gl=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(gc),color:0xffe7a0,transparent:true,opacity:.4,blending:T.AdditiveBlending,depthWrite:false}));gl.scale.set(1.6,1.6,1);gl.position.y=Lw+.36;gl.renderOrder=10;
+        wd.add(sf,st,gl);wd.children.forEach(o=>{o.frustumCulled=false});
+    wd.position.copy(h('middle_01_r').add(palm.multiplyScalar(.2)).add(hd.clone().multiplyScalar(.02)).sub(h('hand_r')));wd.quaternion.setFromUnitVectors(Y,fk.clone().negate());wd.scale.setScalar(1.2);B.hand_r.add(wd)}
   return K}
 // 한 순간의 자세. t: 흐른 시간(초), a: 지금 하는 스트레칭 이름(없으면 null), u: 그 진행(0~1)
 function pose(K,W,t,a,u,ph){const B=K.B,e=a?sm(u/.22)*sm((1-u)/.22):0;
   const s=Math.sin((t+ph)*6.2832/6.5)*(1-.7*e),br=.5-.5*Math.cos((t+ph)*6.2832/3.8);            // 무게 옮기기, 숨
   let dx=.16*s,roll=1.2*s,sp=[-1.1*br,1.0*s,-1.6*s],hd=[.6*br,-.8*s,.9*s],cl={l:[.9*br,0],r:[.9*br,0]},fin=W.fin;
-  const A={l:{r:W.arm,f:W.fwd,e:W.el,t:0},r:{r:W.arm,f:W.fwd,e:W.el,t:0}};let hang=W.hang;
+  const A={l:{r:W.arm,f:W.fwd,e:W.el,t:0},r:W.wand?{r:W.wand.r,f:W.wand.f,e:W.wand.e,t:W.wand.t}:{r:W.arm,f:W.fwd,e:W.el,t:0}};let hang=W.hang;   // wand: 요술봉을 쥔 오른팔은 들어 올린 자세
   if(a==='reach'){const k=sm((u-.08)/.3)*sm((1-u)/.3),st=1+.04*Math.sin(u*40)*k;                    // 기지개: 두 팔을 위로 쭉
     for(const n of ['l','r']){A[n].r+=(118-W.arm)*k*st;A[n].f+=10*k+55*Math.sin(Math.PI*k);A[n].e+=(78-W.el)*k;cl[n][0]+=12*k}
     sp[0]-=7*k;hd[0]-=11*k;fin=W.fin*(1-k)+4*k;hang*=1-k}
@@ -52,7 +67,8 @@ function pose(K,W,t,a,u,ph){const B=K.B,e=a?sm(u/.22)*sm((1-u)/.22):0;
     B['clavicle_'+n].quaternion.copy(qa(Z,sg*(W.clav+cl[n][0]))).multiply(qa(Y,sg*cl[n][1]));
     const a2=A[n],shw=Math.min(1.15,Math.max(0,-(a2.r+W.clav+cl[n][0])/28));for(const me of K.sm)me.morphTargetInfluences[n==='l'?0:1]=shw;   // 팔을 내린 만큼 어깨 보정을 섞는다(서 있는 자세 1, 팔을 들면 0)
     B['upperarm_'+n].quaternion.copy(qa(Y,-sg*a2.f)).multiply(qa(Z,sg*a2.r)).multiply(qa(K.U[n],sg*a2.t));B['lowerarm_'+n].quaternion.copy(qa(Z,sg*W.fz*(Array.isArray(hang)?hang[n==='l'?0:1]:1))).multiply(qa(K.E[n],a2.e-39));   // fz: 아래팔을 안쪽으로 접음(게임 KA.jack.fz와 같은 값, 팔꿈치가 벌어져 보이지 않게)
-    ['index','middle','ring','pinky'].forEach((f,i)=>{for(const [j,k] of [['01',.9],['02',1.1],['03',.8]])B[f+'_'+j+'_'+n].quaternion.setFromAxisAngle(K.fk[n],sg*(fin+3*i)*k*D)})}
+    ['index','middle','ring','pinky'].forEach((f,i)=>{for(const [j,k] of [['01',.9],['02',1.1],['03',.8]])B[f+'_'+j+'_'+n].quaternion.setFromAxisAngle(K.fk[n],sg*((W.wand&&n==='r'?78:fin)+3*i)*k*D)})}
+  if(K.hd)for(const j of ['01','02','03'])B['thumb_'+j+'_r'].quaternion.setFromAxisAngle(K.hd,-22*D).multiply(qa(K.fk.r,-14));
   for(const n of ['spine_01','spine_02','spine_03'])B[n].quaternion.copy(qa(Y,sp[1]/3)).multiply(qa(Z,sp[2]/3)).multiply(qa(X,sp[0]/3));
   B.neck_01.quaternion.copy(qa(Y,hd[1]*.4)).multiply(qa(Z,hd[2]*.4)).multiply(qa(X,hd[0]*.4));B.head.quaternion.copy(qa(Y,hd[1]*.6)).multiply(qa(Z,hd[2]*.6)).multiply(qa(X,hd[0]*.6));
   if(W.hang){K.root.updateMatrixWorld(true);   // 아래팔이 똑바로 아래로 늘어지게(잭의 확정 자세). 팔을 쓰는 동작에서는 그만큼 푼다
