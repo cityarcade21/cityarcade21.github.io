@@ -116,3 +116,8 @@
 - 남은 것: 게임 연결(list.json에 base body 그림 바꾸기 `"base":{"body":"body_17.jpg","shoes":"shoes_17.jpg"}`, tex에 vest·gear·knee·gun 추가) 뒤 걷기·달리기 시험(배낭·총·무릎 보호대가 팔·다리를 뚫는지)
 - 확인 안 한 것: 잭의상3이 배포 요청한 62dc0e0(해병대 두 벌·큰 갓) 실제 주소 반영 여부
 - 시험 준비: 스크래치 폴더에 view.html·three.min.js·chars/jack/outfits/* 복사 → 그 폴더에서 tex_usmc_full.py 맨 위 명령 + `python3 gun.py . real` + `python3 tex_usmc_full.py . 17`(base.json이 있으면 body_17.jpg도 만듦) → 서버 8123 + shot_outfit.js. texmap에 knee:gear_17.jpg, gun은 gun_real.jpg 기본. scipy 필요
+
+## 잭의상5 (2026-12-11)
+
+- 사용자 요청 "원래 군복 대신 완전군장": list.json usmc_util(전투복) → usmc_full(완전군장 17). 파일 usmc_full.json·*_17.jpg·body_17.jpg(장갑)·gun_real.jpg, knee는 gear_17.jpg. 예전 usmc_util.json·*_12.jpg·img/outfits/jack_usmc_util.webp 지움(tex_usmc.py 12로 다시 만들 수 있음)
+- 게임 시험(서기·걷기·달리기 × 앞·옆·뒤) 오류 없음, 배낭·총·무릎 보호대가 팔다리를 뚫지 않음. 카드 사진 img/outfits/jack_usmc_full.webp(game_shot.js를 앞모습 한 장, clip x50 y378 290×387 → 180×240)

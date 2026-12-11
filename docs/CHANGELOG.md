@@ -890,3 +890,4 @@
 - 2026-12-11 잭의상4: 총 3번(긴 총열 자동소총) 사실적으로 다듬음(gun.py build_real·GUN=11, 둥근 부품·휜 탄창·조준경 세부·멜빵), docs/mockups/jack_usmc_gun_real.jpg
 - 2026-12-11 잭의상4: 총 메는 방법 10가지 시안(suit.py CARRY=1~10, 멜빵 두 어깨·한 어깨), docs/mockups/jack_usmc_carry10.jpg
 - 2026-12-11 잭의상4: 총 메는 방법 4번(등 비스듬히) 확정, 완전군장 명령에 GUN=11 CARRY=4 반영
+- 2026-12-11 잭의상5: 잭 옷 목록의 해병대 전투복(usmc_util)을 완전군장(usmc_full, 우드랜드·코요테 장비·등에 총)으로 바꿈(사용자 요청), 카드 사진 jack_usmc_full.webp, 게임 서기·걷기·달리기 오류 없음
