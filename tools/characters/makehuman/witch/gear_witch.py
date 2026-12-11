@@ -170,8 +170,10 @@ c.add(tube(tp, [0.085, 0.08, 0.075, 0.07, 0.06, 0.03]), CAT)                    
 cat = c.mesh('cat', 'clavicle_l')
 # ---- 초승달 머리 장식: 이마 위 머리카락 앞(뿔이 위로)
 hm = [mm for mm in d['meshes'] if mm['name'] == 'hair'][0]; HP = np.array(hm['pos'])
-MY = 9.02; kk = (np.abs(HP[:, 0]) < 0.35) & (np.abs(HP[:, 1] - MY) < 0.25); mz = HP[kk, 2].max() + 0.05
-r0, r1, dd_ = 0.23, 0.2, 0.1; yi = (r0 * r0 - r1 * r1 + dd_ * dd_) / (2 * dd_); xi = np.sqrt(r0 * r0 - yi * yi)
+fr_ = (np.abs(HP[:, 0]) < 0.3) & (HP[:, 2] > 0.8)
+MY = float(np.clip(HP[fr_, 1].min() + 0.2, 9.08, 9.3)) if fr_.any() else 9.08      # 머리선 바로 위(머리 모양마다 다름)
+AP = np.vstack([HP, P[W_head > .5]]); kk = (np.abs(AP[:, 0]) < 0.3) & (np.abs(AP[:, 1] - MY) < 0.18); mz = AP[kk, 2].max() + 0.04
+r0, r1, dd_ = 0.17, 0.15, 0.075; yi = (r0 * r0 - r1 * r1 + dd_ * dd_) / (2 * dd_); xi = np.sqrt(r0 * r0 - yi * yi)
 a0 = np.arctan2(yi, xi); b0 = np.arctan2(yi - dd_, xi); n = 16
 oa = np.linspace(a0, -np.pi - a0, n); ia = np.linspace(b0, -np.pi - b0, n)
 mv = [[r0 * np.cos(a), MY + r0 * np.sin(a), mz - 0.5 * (r0 * np.cos(a)) ** 2] for a in oa] + [[r1 * np.cos(a), MY + dd_ + r1 * np.sin(a), mz - 0.5 * (r1 * np.cos(a)) ** 2] for a in ia]

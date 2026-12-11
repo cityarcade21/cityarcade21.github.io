@@ -28,3 +28,11 @@
 - 그림 `docs/mockups/witch_hairs2.jpg`. 포니테일 변형은 `hairmix.py`(make_witch.sh가 부름): 설정에 둘째 머리 부품 `hair2`(tex hair2.png, `HAIRSRC2`)를 넣고 `MIX=bangs`(앞머리만 남김)·`MIX=sides`(얼굴 옆 가닥만), `TAIL=1.7`(꼬리 길이 배수)
 - K 포니테일+일자 앞머리(hair2 comm/h2810, MIX=bangs) / L 긴 포니테일(TAIL=1.7) / M 포니테일+옆머리(hair2 long01, MIX=sides) / N 긴 포니테일+앞머리 / O comm/h2479 / P comm/h1404(가시처럼 깨져 보임) / Q comm/h2667 / R comm/h2811 / S comm/h1689 / T comm/h2808
 - 이용 조건 때문에 쓰지 않은 것(AGPL3): 182·200·207·174·253·936·1334·1335·2477·2892
+
+## 머리 Q 확정 + 다듬기 (2026-12-11 사용자: "Q가 좋네 조금 다듬기")
+
+- 머리: Q = 커뮤니티 CC0 "hair1"(작가 Faydaen, 자료 번호 2667, `sys/comm/h2667/`). 올림머리에 얼굴 옆 가닥. `witch.json`과 make_witch.sh 기본값이 이 머리(얼굴 A 포함)
+- `hairfix.py`(HAIRFIX=1, 기본 켬): 면을 두 번 나누고 매끈하게 폄(꼭짓점 647 → 약 1만), 타일 UV를 0~1로 맞춤(그림을 이어 붙임), 볼을 파고드는 옆 가닥을 얼굴 폭 밖으로 밀어냄
+- 은발을 더 밝게, 초승달은 작게 줄여 머리선 위로 올림
+- 그림 `docs/mockups/witch_v2.jpg`(전신 앞·옆·뒤·얼굴 + 머리 가까이 3장)
+- 남은 흠: 머리 그림에 투명한 곳이 없어 가닥 끝이 뭉툭함, 게임용으로 줄일 때 머리 면 수를 다시 줄여야 함

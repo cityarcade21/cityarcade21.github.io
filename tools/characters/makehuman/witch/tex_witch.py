@@ -18,7 +18,7 @@ HS = os.environ.get("HAIRSRC", "hair/long01/long01_diffuse.png")   # 다른 머�
 b = L(HS, "RGBA") if HS != "none" else np.dstack([np.full((64, 64, 3), 128.), np.full((64, 64), 255.)])
 l = b[..., :3].mean(2) / 255.; m = b[..., 3] > 40
 lo, hi = np.percentile(l[m], 5), np.percentile(l[m], 95); l = np.clip((l - lo) / max(hi - lo, 1e-3), 0, 1)
-b[..., :3] = (0.5 + 0.55 * l)[..., None] * np.array([222, 224, 236]); save(b, "hair.png", "RGBA")   # 은발
+b[..., :3] = (0.62 + 0.45 * l)[..., None] * np.array([226, 228, 240]); save(b, "hair.png", "RGBA")   # 은발
 if os.environ.get("HAIRSRC2"):   # 섞어 쓰는 둘째 머리(hair2) 그림
     b = L(os.environ["HAIRSRC2"], "RGBA"); l = b[..., :3].mean(2) / 255.; m = b[..., 3] > 40
     lo, hi = np.percentile(l[m], 5), np.percentile(l[m], 95); l = np.clip((l - lo) / max(hi - lo, 1e-3), 0, 1)
