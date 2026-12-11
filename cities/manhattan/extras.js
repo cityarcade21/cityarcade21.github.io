@@ -710,21 +710,12 @@ const momaMat=k=>MOMA[k]||(MOMA[k]=k==='moma'?momaTex((x,y,W,H)=>{x.fillStyle='#
   :k==='mtw'?momaTex((x,y,W,H)=>{const C=['#8aa0b8','#5e7088','#9bb0c2','#748aa2','#a89a86'];for(let r=0;r<H;r+=12)for(let c=0;c<W;c+=16){x.fillStyle=C[((r/12|0)*3+(c/16|0)*7)%5];x.fillRect(c,r,16,12);x.fillStyle='#3e4a5a';x.fillRect(c,r,16,1);x.fillRect(c,r,1,12);if(Math.random()<.3){y.fillStyle='#ffd890';y.fillRect(c+2,r+2,12,8)}}})
   :momaTex((x,y,W,H)=>{x.fillStyle='#eae6dc';x.fillRect(0,0,W,H);for(let r=40;r<H-60;r+=10)for(let c=8;c<W-8;c+=10){x.fillStyle='#d4dbe0';x.fillRect(c,r,9,9);y.fillStyle='#e8c890';y.fillRect(c,r,9,9)}x.fillStyle='#cfc8b8';x.fillRect(0,H-60,W,2)},0x7a6448));
 {const w0=CX.lmWall;CX.lmWall=(lm,X)=>{for(const k of ['moma','w53','mtw','gws'])if(lm[k]){if(lm.b)lm.b.noShop=1;return momaMat(k)}return w0(lm,X)}}
-// 엔진 보행자와 같은 재질·옷 색(index.html pedMat·CLOTH·PANTS·SKIN을 옮김. 엔진 것은 밖에서 못 씀): 밤에 옷 색 그대로 은은히 밝힘
-const MP_GLOW={value:0},MP_CLOTH=[0xd8d2c8,0x2a2a32,0xb02a3a,0x24418f,0x1f6b4a,0xd08a1f,0x7a2a8a,0xe85fb5,0x8fd3ff,0x5a4a3a,0xf4f1ea,0x3a3f55],MP_PANTS=[0x23283a,0x2c3a5a,0x1a1a20,0x5a4a3a,0x6a6a70,0x2a2a32],MP_SKIN=[0xf1c9a8,0xd9a07a,0xa8704a,0x6a4430,0xe8b896];
-const momaPeds=()=>{const n=MOMA.q.length,mat=new THREE.MeshLambertMaterial({color:0xffffff});mat.onBeforeCompile=sh=>{sh.uniforms.uGlow=MP_GLOW;sh.fragmentShader='uniform float uGlow;\n'+sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += diffuseColor.rgb * uGlow;')};
-  const mk=g=>{const m=new THREE.InstancedMesh(g,mat,n);m.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(n*3).fill(1),3);m.frustumCulled=false;MOMA.sc.add(m);return m};
-  const P=MOMA.ped={torso:mk(new THREE.BoxGeometry(.44,.62,.26).translate(0,.31,0)),head:mk(new THREE.SphereGeometry(.13,10,8)),legL:mk(new THREE.BoxGeometry(.15,.84,.17).translate(0,-.42,0)),legR:mk(new THREE.BoxGeometry(.15,.84,.17).translate(0,-.42,0)),
-    armL:mk(new THREE.BoxGeometry(.11,.6,.11).translate(0,-.3,0)),armR:mk(new THREE.BoxGeometry(.11,.6,.11).translate(0,-.3,0))};
-  MOMA.q.forEach((q,i)=>{const pk=(a,k)=>new THREE.Color(a[Math.floor(((i*31+k*17)%53)/53*a.length)]),sh=pk(MP_CLOTH,1),pa=pk(MP_PANTS,2);P.torso.setColorAt(i,sh);P.armL.setColorAt(i,sh);P.armR.setColorAt(i,sh);P.legL.setColorAt(i,pa);P.legR.setColorAt(i,pa);P.head.setColorAt(i,pk(MP_SKIN,3))})};
-const _mo=new THREE.Object3D(),_mc=new THREE.Object3D(),_mm=new THREE.Matrix4();
-const momaPedDraw=T=>{const P=MOMA.ped;MOMA.q.forEach((q,i)=>{const w=Math.sin(T*.7+q.ph*6)*.02;_mo.position.set(q.x,.12,q.z);_mo.rotation.set(0,q.h+w,0);_mo.updateMatrix();
-  const part=(m,x,y,z,rx,rz)=>{_mc.position.set(x,y,z);_mc.rotation.set(rx||0,0,rz||0);_mc.updateMatrix();_mm.multiplyMatrices(_mo.matrix,_mc.matrix);m.setMatrixAt(i,_mm)};
-  part(P.torso,0,.86,0);part(P.head,0,1.62,0,q.phone?.35:0);part(P.legL,-.1,.86,0,.04);part(P.legR,.1,.86,0,-.04);
-  part(P.armL,-.29,1.44,0,q.phone?-.55:0,q.phone?.38:.06);part(P.armR,.29,1.44,0,q.phone?-.55:q.hand?-.2:0,q.phone?-.38:q.hand?-.12:-.06)});
-  for(const m of Object.values(P))m.instanceMatrix.needsUpdate=true};
+// 줄 선 사람: 엔진 길 행인과 같은 생김새(X.pedCrowd, 2026-12-11 예전 상자 몸에서 바꿈). 크기도 길 행인처럼 약 90%
+const momaPeds=()=>{const n=MOMA.q.length,C=MOMA.ped=MOMA.X.pedCrowd(n);let sd=11;const R=()=>(sd=(sd*16807)%2147483647)/2147483647;MOMA.q.forEach((q,i)=>{C.look(i,R);q.sc=.86+R()*.08});C.done()};
+const momaPedDraw=T=>{const C=MOMA.ped;MOMA.q.forEach((q,i)=>{const w=Math.sin(T*.7+q.ph*6)*.02;
+  C.put(i,q.x,.12,q.z,q.h+w,q.sc,{nod:q.phone?.35:0,lL:.04,lR:-.04,aL:q.phone?-.55:0,zL:q.phone?.38:.06,aR:q.phone?-.55:q.hand?-.2:0,zR:q.phone?-.38:q.hand?-.12:-.06})});C.flush()};
 {const T0=CX.tick;CX.tick=(dt,T)=>{T0&&T0(dt,T);if(MOMA.q&&!MOMA.ped)momaPeds();if(MOMA.ped)momaPedDraw(MOMA.t=(MOMA.t||0)+(dt||0));if(MOMA.av)MOMA.av.material.opacity=MOMA.av.userData.on?(Math.sin(T*3)>0?.95:.15):0}}
-{const E1=CX.env;CX.env=(k,h)=>{E1&&E1(k,h);MP_GLOW.value=.5*(1-k.day);if(MOMA.av)MOMA.av.userData.on=k.win>.35}}
+{const E1=CX.env;CX.env=(k,h)=>{E1&&E1(k,h);if(MOMA.av)MOMA.av.userData.on=k.win>.35}}
 {const A5=CX.afterLandmarks;CX.afterLandmarks=X=>{A5&&A5(X);
   const add=(g,m,x,y,z,par)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);(par||X.scene).add(o);return o};
   const L=k=>X.LANDMARKS.find(l=>l[k]&&l.b);const mo=L('moma'),gw=L('gws'),w5=L('w53');window.__moma={moma:!!mo,gws:!!gw,w53:!!w5,mtw:!!L('mtw')};
@@ -742,7 +733,7 @@ const momaPedDraw=T=>{const P=MOMA.ped;MOMA.q.forEach((q,i)=>{const w=Math.sin(T
     [['MODERN','#e63a2e','#ffffff'],['MoMA','#1d1d1f','#ffffff'],['POP ART','#f2c230','#111111']].forEach(([t,bg,fg],i)=>{const bx2=cx+(i-1)*W*.22;
       add(new THREE.PlaneGeometry(3.6,14),txt(t,96,372,bg,fg,'900 70px Arial'),bx2,19,FZ+.35,g);add(new THREE.BoxGeometry(4,.2,.6),new THREE.MeshLambertMaterial({color:0x222222}),bx2,26.1,FZ+.5,g)});
     // 줄 선 사람(입구 앞 보도, 서쪽으로 줄): 게임 보행자와 같은 몸·옷 색·밤 밝힘(pedMat). pedMat은 엔진이 나중에 만들어서 첫 tick에 짓는다
-    MOMA.sc=X.scene;MOMA.q=window.__momaQ=[];for(let i=0;i<9;i++){const r=((i*7919)%97)/97;MOMA.q.push({x:cx-2-i*.75+(r-.5)*.15,z:FZ+1.6+(i%2)*.15,h:Math.PI/2+(i%3-1)*.3,ph:r,phone:i%4===1,hand:i%5===3})}
+    MOMA.sc=X.scene;MOMA.X=X;MOMA.q=window.__momaQ=[];for(let i=0;i<9;i++){const r=((i*7919)%97)/97;MOMA.q.push({x:cx-2-i*.75+(r-.5)*.15,z:FZ+1.6+(i%2)*.15,h:Math.PI/2+(i%3-1)*.3,ph:r,phone:i%4===1,hand:i%5===3})}
     CX.solids=CX.solids||[];for(let i=0;i<9;i+=2)CX.solids.push([cx-2-i*.75,FZ+1.6,.4])}
   if(gw){const [x0,,x1,z1]=gw.b.bb,h=gw.b.h,W=x1-x0,cx=(x0+x1)/2;
     // 지붕 피아노 차양: 흰 물결 판(앞쪽 4m), 아래 둥근 구멍 줄은 점으로
