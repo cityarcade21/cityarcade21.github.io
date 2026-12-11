@@ -120,3 +120,4 @@
 - 몸 값 바꾸기는 `EM_BODY`로 ember.json 복사본에 위 target만 더해 조립(고르면 ember.json에 넣음)
 - 사용자 선택: 1번 자세(몸 값은 그대로, 위팔을 몸에 붙이고 손을 가슴 아래에서 구슬을 감쌈) → 확정 스킬 자세 `ember/skill_pose.json`(= skill/skill_shots1.json). ember.json은 바꾸지 않음
 - 고쳐 정함(2026-12-11 사용자 "두 손을 앞으로 뻗어 손바닥을 펼친 자세"): 스킬 자세 = 마법 자세 1번. `ember/skill_pose.json`(상반신 앞·전신 비스듬히 2장, 손바닥마다 앞에 주황 불씨 빛), 그림 `docs/mockups/ember_skill_pose.jpg`. 흠: 앞으로 뻗으면 소매 끝 안쪽 흰 면이 보임
+- 가슴 모으기 후보(앞으로 뻗은 스킬 자세, 2026-12-11 사용자 "가슴모으기"): 그림 `docs/mockups/ember_skill_chest4.jpg`. 1 지금 · 2 `breast/breast-dist-decr` 0.5 · 3 같은 값 1.0 · 4 = 3 + 위팔을 안쪽으로 모음(`skill/skill_pose_armsin.json`)
