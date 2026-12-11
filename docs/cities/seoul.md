@@ -160,3 +160,4 @@
 - 사거리 섬 고리(강남역 등 36곳 투명한 벽)는 어려운 일 13에 넘김. 고쳐졌는지 `git fetch` 후 CHANGELOG, `node tools/tests/isl_ring.js seoul,paris,lille,geneva,jamsil,honolulu`(서버 8765)로 확인
 - 남은 일 후보(사용자가 아직 고르지 않음, 번호로 물어보기): ① 실제 주소에서 가게 11곳 걸어 들어가 보기 ② 가게 안 꾸밈을 실제 매장 사진 참조 시안으로 ③ 다른 건물 1층에도 들어가는 가게 늘리기 ④ 파라곤 뒷면 놀란치킨 남쪽 1층·강남선인빌딩 맨 벽에 가게 채우기
 - 도구: tools/tests/walkin_shot.js <저장앞글자> "?city=seoul&hour=14&at=127.0262,37.5008" (맥도날드는 at=127.0307,37.4901)
+- 2026-12-11 어려운 일 14: walkIn을 엔진 `X.walkIn(o,부모)`으로 옮김(extras.js는 부르기만 함, noShop 점 목록은 `CX.noShop`). 찍기 도구 walkin_shot.js는 `__wiBlock`을 씀. 쓰는 법 docs/HANDOFF.md "어려운 일 14"

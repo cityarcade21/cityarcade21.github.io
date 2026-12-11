@@ -679,7 +679,7 @@ if(window.EMBED){try{parent.__shell.ready()}catch(e){}}</script>
     else if(f&&!f.soon)C=f;
     else if(f)window.CITY_NOTE=f.name+' is coming soon. Opening Manhattan for now.'}catch(e){}
   const id=C.id;window.CITY_ID=id;window.CITY_DIR='cities/'+id+'/';
-  document.write('<script src="cities/'+id+'/city.js?v=82"><\/script><script src="cities/'+id+'/map.js?v=50"><\/script>'+(C.terrain?'<script src="cities/'+id+'/terrain.js?v=2"><\/script>':'')+(C.extras?'<script src="cities/'+id+'/extras.js?v=98"><\/script>':''));   // extras.js: 도시 전용 모양·소품(ENGINE_PLAN 6단계)
+  document.write('<script src="cities/'+id+'/city.js?v=82"><\/script><script src="cities/'+id+'/map.js?v=50"><\/script>'+(C.terrain?'<script src="cities/'+id+'/terrain.js?v=2"><\/script>':'')+(C.extras?'<script src="cities/'+id+'/extras.js?v=99"><\/script>':''));   // extras.js: 도시 전용 모양·소품(ENGINE_PLAN 6단계)
 })();
 </script>
 <!--/CITY-LOAD-->
@@ -1063,9 +1063,9 @@ function bldRemove(b){bldCells(b,k=>{const a=BLD_H.get(k);if(!a)return;const i=a
 for(const b of BLDS)bldAdd(b);
 const BLD_Q=(x,z)=>BLD_H.get(BLD_K(Math.floor(x/30),Math.floor(z/30)))||BLD_E;
 function inPoly(pts,x,z){let c=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const a=pts[i],b=pts[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
-function inBuilding(x,z,pad){
+function inBuilding(x,z,pad,walk){   // walk: 걷는 사람·걷기 카메라(걸어 들어가는 곳 X.walkIn 자리는 건물이 아님)
   for(const b of BLD_Q(x,z)){if(x<b.bb[0]-pad||x>b.bb[2]+pad||z<b.bb[1]-pad||z>b.bb[3]+pad)continue;
-    if(b.open&&b.open(x,z))continue;   // 도시 전용: 안으로 걸어 들어가는 건물(파리 생라자르역 대합실). open(x,z)가 true면 그 자리는 건물이 아님
+    if(b.open&&b.open(x,z)||walk&&b.wi&&wiOpen(b.wi,x,z))continue;   // 도시 전용: 안으로 걸어 들어가는 건물(파리 생라자르역 대합실). open(x,z)가 true면 그 자리는 건물이 아님
     if(inPoly(b.pts,x,z))return b;
     if(pad>0)for(let i=0,j=b.pts.length-1;i<b.pts.length;j=i++){const a=b.pts[j],c=b.pts[i],dx=c[0]-a[0],dz=c[1]-a[1],L2=dx*dx+dz*dz||1;let t=((x-a[0])*dx+(z-a[1])*dz)/L2;t=t<0?0:t>1?1:t;
       if(Math.hypot(a[0]+dx*t-x,a[1]+dz*t-z)<pad)return b}}
@@ -1649,7 +1649,96 @@ function groundBuild(){const T=GND.T;if(!GND.ok||T.mesh===false)return;const TH=
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
     g.setIndex(idx);g.computeVertexNormals();g.computeBoundingSphere();const m=new THREE.Mesh(g,mat);m.renderOrder=2;scene.add(m)}}
 window.__gnd=GND;
-const XAPI={addFar,ground:GND,sunAt,skyHour:skyHourOf,get tunnels(){return TUNS},get fuel(){return FUEL&&(fuelStations(),FUEL.nextText=fuelNextText,FUEL)},THREE,get CUR(){return CUR},scene,windowMat,WARM,MIX,COOL,stoneMat,spireMat,roofMat,cnv,pick:a=>pick(a),R,rr,LL,MT,STY,aniso,ironMat,buildingGeo,texGlow,inBuilding,inWater,bldAdd,roadD:(x,z)=>roadDepth(ROAD_Q,x,z,_road).d,get LANDMARKS(){return LANDMARKS},get ENV(){return ENV},get GROUND(){return GROUND},get camera(){return camera},localHour:()=>localHour(),get PED(){return PED},pedCrowd:n=>pedCrowd(n),get TSQ(){return TSQ},get PLAZAS(){return PLAZAS},carRoad:(x,z,pad)=>{const r=roadDepth(EDGE_Q,x,z,{});return r.d>-(pad||0)?(r.e&&r.e.name||'?'):''}};   // carRoad: 차가 다니는 길(광장 제외) 이름, 아니면 ''   // extras.js가 쓰는 엔진 도구. PED: 길 행인 InstancedMesh 묶음(읽기만, 방콕 우산)
+/* ---------- 걸어 들어가는 가게·로비·홀: X.walkIn(o[,부모]) (2026-12-11 서울 extras.js walkIn을 엔진으로 옮김, 쓰는 법 docs/HANDOFF.md "어려운 일 14: X.walkIn") ----------
+   엔진 건물 벽은 뚫을 수 없어서 안쪽을 먼저 그리고(renderOrder -0.8), 벽 바로 앞 판(-0.7, 색 없이 깊이만 씀)이 그 자리 벽을 가린다. 안에서는 그 판이 뒷면이라 안 그려져 밖이 보인다.
+   o: {name, x,z 벽에서 0.12m 바깥의 문 가운데, nx,nz 바깥 방향, w 폭, d 깊이, gh 유리(문) 높이 3.6, h 천장 높이(기본 gh), dh 문 반폭 1.1, doors:[u 또는 {u,hw}] 문 여러 개,
+       front:'glass'(통유리, 기본)|'doors'(벽은 두고 문 자리만 뚫음, doorH 문 높이 2.6), k 꾸밈 색(wall·wallE·floor·floorE·ceil·ceilE·counter·top·table·chair·frame·board·boardInk, rack 옷걸이, empty 탁자 없음), bare:true 가구·등 없이 빈 방, counter:false·tables:false 첫 방의 계산대·탁자 빼기,
+       rooms:[{u 가운데, s 시작 깊이, w, d, h, k, from 붙는 방 번호(0=첫 방, 기본 바로 앞 방), door:{at 벽 따라 가운데, hw 반폭 1.1, h 높이 2.4} 또는 그 배열 또는 'open'(겹친 벽 전부 틈), tables, counter, bare}],
+       build(api) 도시가 직접 꾸밈: api.bx(u,y,s,가로,높이,세로,색,빛색,막힘) api.pl(geo,색,빛색) api.block(u0,u1,s0,s1) api.mesh(geo,재질) api.g api.rooms}
+   좌표: u = 밖에서 벽을 볼 때 오른쪽(+), s = 벽에서 안쪽 깊이, 모양은 (u,y,-s). 막힘은 걷는 사람·걷기 카메라에만 건물이 열리고(차·행인은 그대로 벽), 방 벽·유리·가구(막힘 1)가 막는다. */
+const WALKIN=[];window.__wi=WALKIN;let _wiM=null;const _wiTex=new Map();
+function wiMats(){if(_wiM)return _wiM;const m=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});   // 색·빛색을 꼭짓점에 실어 가게 하나를 물체 하나로(그리기 호출 줄이기)
+  m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','attribute vec3 emi;varying vec3 vEmi;\n#include <common>').replace('#include <begin_vertex>','vEmi=emi;\n#include <begin_vertex>');
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','varying vec3 vEmi;\n#include <common>').replace('vec3 totalEmissiveRadiance = emissive;','vec3 totalEmissiveRadiance = vEmi;')};
+  return _wiM={m,glass:new THREE.MeshLambertMaterial({color:0xcfe0e6,transparent:true,opacity:.2,depthWrite:false,side:THREE.DoubleSide}),hide:new THREE.MeshBasicMaterial({colorWrite:false})}}
+function wiGeo(B,uv){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(B.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(B.n,3));
+  if(B.c){g.setAttribute('color',new THREE.Float32BufferAttribute(B.c,3));g.setAttribute('emi',new THREE.Float32BufferAttribute(B.e,3))}if(uv)g.setAttribute('uv',new THREE.Float32BufferAttribute(B.u,2));return g}
+function walkIn(o,par){const M=wiMats(),K=o.k||{},w=o.w,d=o.d,gh=o.gh||3.6,H=o.h||gh,DH=o.dh||1.1,glassF=o.front!=='doors',g=new THREE.Group();g.position.set(o.x,0,o.z);g.rotation.y=Math.atan2(o.nx,o.nz);(par||scene).add(g);
+  const B={p:[],n:[],c:[],e:[]},G={p:[],n:[]},RK={p:[],n:[],u:[]},HD={p:[],n:[]},_c=new THREE.Color(),_e=new THREE.Color(),rects=[],pass=[];
+  const raw=(T,geo,uv)=>{const q=geo.index?geo.toNonIndexed():geo,p=q.attributes.position.array,n=q.attributes.normal.array;for(let i=0;i<p.length;i++){T.p.push(p[i]);T.n.push(n[i])}if(uv){const t=q.attributes.uv.array;for(let i=0;i<t.length;i++)T.u.push(t[i])}return p.length/3};
+  const pl=(geo,c,e)=>{const n=raw(B,geo);_c.set(c==null?0xffffff:c);_e.set(e==null?0:e);for(let i=0;i<n;i++){B.c.push(_c.r,_c.g,_c.b);B.e.push(_e.r,_e.g,_e.b)}};
+  const block=(u0,u1,s0,s1)=>rects.push([u0,u1,s0,s1]);
+  const bx=(u,y,s,a,b,c,col,emi,blk)=>{pl(new THREE.BoxGeometry(a,b,c).translate(u,y,-s),col,emi);if(blk)block(u-a/2,u+a/2,s-c/2,s+c/2)};
+  const mesh=(geo,m,ro)=>{const me=new THREE.Mesh(geo,m);me.renderOrder=ro==null?-.8:ro;g.add(me);return me};
+  // 방 목록: 0번 = 문이 있는 첫 방. 나머지는 벽을 맞댄 방(문 틈은 두 방 벽에 같이 뚫음)
+  const rooms=[{u0:-w/2,u1:w/2,s0:0,s1:d,h:H,k:K,bare:o.bare,gaps:{f:[],b:[],l:[],r:[]}}];
+  for(const r of o.rooms||[]){const k=Object.assign({},K,r.k||{}),q={u0:(r.u||0)-r.w/2,u1:(r.u||0)+r.w/2,s0:r.s,s1:r.s+r.d,h:r.h||H,k,bare:r.bare==null?o.bare:r.bare,tables:r.tables,counter:r.counter,gaps:{f:[],b:[],l:[],r:[]}},p=rooms[r.from==null?rooms.length-1:r.from],E=.06;
+    let ax=null;   // [방 쪽 벽, 붙는 방 쪽 벽, 벽 자리, 겹친 구간]
+    if(Math.abs(q.s0-p.s1)<E)ax=['f','b',p.s1,Math.max(q.u0,p.u0),Math.min(q.u1,p.u1),1];else if(Math.abs(q.s1-p.s0)<E)ax=['b','f',p.s0,Math.max(q.u0,p.u0),Math.min(q.u1,p.u1),1];
+    else if(Math.abs(q.u0-p.u1)<E)ax=['l','r',p.u1,Math.max(q.s0,p.s0),Math.min(q.s1,p.s1),0];else if(Math.abs(q.u1-p.u0)<E)ax=['r','l',p.u0,Math.max(q.s0,p.s0),Math.min(q.s1,p.s1),0];
+    if(ax&&ax[4]-ax[3]>.8){const [qs,ps,at,a0,a1,alongU]=ax,hmin=Math.min(q.h,p.h),R=.36;
+      const ds=r.door==='open'?[{at:(a0+a1)/2,hw:(a1-a0)/2,h:hmin}]:Array.isArray(r.door)?r.door:[r.door||{}];
+      for(const dd of ds){const c=dd.at==null?(a0+a1)/2:dd.at,hw=Math.min(dd.hw||1.1,(a1-a0)/2),h=Math.min(dd.h||2.4,hmin),gp=[c-hw,c+hw,h];q.gaps[qs].push(gp);p.gaps[ps].push(gp);
+        pass.push(alongU?[c-hw+R,c+hw-R,at-R-.08,at+R+.08]:[at-R-.08,at+R+.08,c-hw+R,c+hw-R])}}
+    rooms.push(q)}
+  const ents=(o.doors||[0]).map(q=>typeof q==='number'?{u:q,hw:DH}:{u:q.u||0,hw:q.hw||DH}).sort((a,b)=>a.u-b.u),doorH=o.doorH||2.6;
+  // 벽 한 면: 틈 사이는 통벽, 틈 위는 윗벽. in = 방 안쪽으로 살짝 들임(맞댄 두 방의 벽이 겹쳐 깜박이지 않게)
+  const wall=(r,side,y0,inset)=>{const alongU=side==='f'||side==='b',A0=alongU?r.u0:r.s0,A1=alongU?r.u1:r.s1,at=side==='f'?r.s0+inset:side==='b'?r.s1-inset:side==='l'?r.u0+inset:r.u1-inset,k=r.k;
+    const seg=(a0,a1,b0,b1)=>{if(a1-a0<.01||b1-b0<.01)return;const geo=new THREE.PlaneGeometry(a1-a0,b1-b0);if(alongU)geo.translate((a0+a1)/2,(b0+b1)/2,-at);else geo.rotateY(Math.PI/2).translate(at,(b0+b1)/2,-(a0+a1)/2);pl(geo,k.wall,k.wallE)};
+    let cur=A0;for(const gp of r.gaps[side].slice().sort((a,b)=>a[0]-b[0])){seg(cur,gp[0],y0,r.h);seg(gp[0],gp[1],Math.max(y0,gp[2]),r.h);cur=gp[1]}seg(cur,A1,y0,r.h)};
+  rooms.forEach((r,i)=>{const k=r.k,rw=r.u1-r.u0,rd=r.s1-r.s0,cu=(r.u0+r.u1)/2,cs=(r.s0+r.s1)/2,ins=i?.012:0;
+    pl(new THREE.PlaneGeometry(rw,rd).rotateX(-Math.PI/2).translate(cu,.03,-cs),k.floor,k.floorE);pl(new THREE.PlaneGeometry(rw,rd).rotateX(Math.PI/2).translate(cu,r.h,-cs),k.ceil==null?0xfffbea:k.ceil,k.ceilE==null?0xe0d8bc:k.ceilE);
+    wall(r,'l',0,ins);wall(r,'r',0,ins);wall(r,'b',0,ins);
+    if(i)wall(r,'f',0,ins);else if(!glassF){r.gaps.f=ents.map(q=>[q.u-q.hw,q.u+q.hw,doorH]);wall(r,'f',0,.2)}else if(r.h>gh+.01)wall(r,'f',gh,.2);   // 첫 방 앞벽: 통유리면 유리 위쪽만, 문만 뚫는 방식이면 문 틈을 둔 벽
+    if(!r.bare)for(let u=r.u0+1.5;u<r.u1-1;u+=2.6)bx(u,r.h-.06,cs,.4,.08,rd*.6,0xffffff,0xfff4d0);   // 천장 등
+    // 계산대 + 메뉴판(안쪽 벽), 탁자 + 의자(문 앞 통로는 비움). rack: 옷걸이, empty: 가구 없음
+    if(!r.bare&&(i?r.counter:o.counter!==false)){const cw=Math.min(rw*.55,6),cx=cu+rw/4-cw/4;bx(cx,.55,r.s1-1,cw,1.1,.7,k.counter,k.counterE,1);bx(cx,1.12,r.s1-1,cw+.06,.06,.76,k.top||0xe8e4dc);
+      for(let j=0;j<3;j++)bx(cx-cw/2+.5+j*.7,1.4,r.s1-1.1,.4,.5,.4,j?0x888888:0x333333);   // 커피 기계·포스기
+      const key='b'+(k.board||'#222')+(k.boardInk||'#eee');let t=_wiTex.get(key);if(!t){const [c,x]=cnv(256,64);x.fillStyle=k.board||'#222';x.fillRect(0,0,256,64);x.fillStyle=k.boardInk||'#eee';for(let a=0;a<3;a++)for(let b=0;b<3;b++)x.fillRect(12+b*82,12+a*16,60-((a*7+b*5)%22),6);
+        const tx=new THREE.CanvasTexture(c);_wiTex.set(key,t=new THREE.MeshLambertMaterial({map:tx,emissive:0xffffff,emissiveMap:tx}))}
+      mesh(new THREE.PlaneGeometry(cw,1).translate(cx,2.4,-r.s1+.03),t)}
+    if(!r.bare&&!k.empty&&(i?r.tables:o.tables!==false)){const nc=Math.max(1,Math.floor((rw-1.2)/2.2));
+      for(let s=r.s0+1.6;s<r.s1-2;s+=1.8)for(let j=0;j<nc;j++){const u=cu+(j-(nc-1)/2)*2.2;
+        if(i?pass.some(q=>u>q[0]-1.5&&u<q[1]+1.5&&s>q[2]-1.5&&s<q[3]+1.5):ents.some(q=>Math.abs(u-q.u)<q.hw+.8)&&s<3)continue;
+        if(k.rack){raw(RK,new THREE.BoxGeometry(1.7,1.5,.45).translate(u,1,-s),1);block(u-.85,u+.85,s-.225,s+.225);continue}
+        bx(u,.72,s,.75,.05,.75,k.table,k.tableE,1);bx(u,.36,s,.1,.7,.1,k.table,k.tableE);for(const q of [-.65,.65])bx(u+q,.23,s,.4,.46,.4,k.chair,0,1)}}});
+  if(glassF){   // 통유리 + 창틀 + 열린 문(양옆으로 밀린 유리문 두 장)
+    const fr=K.frame||0x3a3c40,segs=[];let cur=-w/2;for(const q of ents){segs.push([cur,q.u-q.hw]);cur=q.u+q.hw}segs.push([cur,w/2]);
+    for(const [u0,u1] of segs){if(u1-u0<.02)continue;raw(G,new THREE.PlaneGeometry(u1-u0,gh).translate((u0+u1)/2,gh/2,.05));
+      const n=Math.max(1,Math.round((u1-u0)/1.6));for(let j=0;j<=n;j++)pl(new THREE.BoxGeometry(.07,gh,.08).translate(u0+(u1-u0)*j/n,gh/2,.05),fr)}
+    pl(new THREE.BoxGeometry(w,.08,.1).translate(0,.04,.05),fr);pl(new THREE.BoxGeometry(w,.1,.1).translate(0,gh-.05,.05),fr);
+    ents.forEach((q,j)=>{pl(new THREE.BoxGeometry(2*q.hw+.1,.22,.16).translate(q.u,2.55,.05),fr);
+      for(const sg of [-1,1]){const sp=sg<0?segs[j]:segs[j+1],pw=Math.min(1.05,sp[1]-sp[0]-.05);if(pw>.1)raw(G,new THREE.PlaneGeometry(pw,2.4).translate(q.u+sg*(q.hw+pw/2),1.22,-.08))}
+      pl(new THREE.PlaneGeometry(2*q.hw,1).rotateX(-Math.PI/2).translate(q.u,.025,.6),0x262626)});
+    raw(HD,new THREE.PlaneGeometry(w,gh).translate(0,gh/2,.02))}
+  else for(const q of ents)raw(HD,new THREE.PlaneGeometry(2*q.hw,doorH).translate(q.u,doorH/2,.02));
+  if(o.build)o.build({THREE,g,rooms,bx,pl,block,mesh,K});
+  mesh(wiGeo(B),M.m);if(G.p.length)mesh(wiGeo(G),M.glass,0);
+  if(RK.p.length){let t=_wiTex.get('rack');if(!t){const [c,x]=cnv(128,64);x.fillStyle='#ddd';x.fillRect(0,0,128,64);const C=['#d7262e','#f4f1ea','#1f5fbf','#222','#8fb8de','#e8d8b0'];for(let i=0;i<16;i++){x.fillStyle=C[i%6];x.fillRect(i*8,8,7,52)}x.fillStyle='#888';x.fillRect(0,4,128,4);
+      _wiTex.set('rack',t=new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(c),emissive:0x404040}))}mesh(wiGeo(RK,1),t)}
+  mesh(wiGeo(HD),M.hide,-.7);   // 벽 가림 판: 색은 안 쓰고 깊이만 → 그 자리 벽이 안 그려져 안이 보인다(앞면만: 안에서는 안 그려짐)
+  {const i=WALKIN.findIndex(q=>q.name===o.name);if(i>=0){for(const b of WALKIN[i].bs)b.wi=b.wi.filter(q=>q!==WALKIN[i]);WALKIN.splice(i,1)}}   // 길 조각을 다시 만들 때 겹치지 않게
+  let U0=1e9,U1=-1e9,S1=0;for(const r of rooms){U0=Math.min(U0,r.u0);U1=Math.max(U1,r.u1);S1=Math.max(S1,r.s1)}
+  const e={name:o.name,x:o.x,z:o.z,nx:o.nx,nz:o.nz,w,d,DH,rects,rooms,ents,pass,U0,U1,S1,bs:[],b:null,g};WALKIN.push(e);wiBind(e);
+  {const cu=(U0+U1)/2,cs=S1/2;addFar(g,o.x+cu*o.nz-cs*o.nx,o.z-cu*o.nx-cs*o.nz,Math.hypot(U1-U0,S1)/2)}   // 안개 너머에서는 그리지 않음
+  return g}
+const wiLocal=(e,x,z)=>{const dx=x-e.x,dz=z-e.z;return {u:dx*e.nz-dz*e.nx,s:-(dx*e.nx+dz*e.nz)}};
+function wiBind(e){e.bound=true;for(const r of e.rooms){const cu=(r.u0+r.u1)/2,cs=(r.s0+r.s1)/2,b=inBuilding(e.x+cu*e.nz-cs*e.nx,e.z-cu*e.nx-cs*e.nz,0);   // 방 가운데가 든 건물에 "이 자리는 걸어 들어감" 표시
+    if(!b){e.bound=false;continue}if(!e.b)e.b=b;if(!e.bs.includes(b)){e.bs.push(b);(b.wi=b.wi||[]).push(e)}}}
+function wiOpen(list,x,z){for(const e of list){const q=wiLocal(e,x,z);if(q.u<e.U0-1||q.u>e.U1+1||q.s<-1||q.s>e.S1+1)continue;for(const r of e.rooms)if(q.u>r.u0-1&&q.u<r.u1+1&&q.s>r.s0-1&&q.s<r.s1+1)return true}return false}
+function wiBlock(x,z){const R=.36;   // true 막음, false 안(걸을 수 있음), undefined 걸어 들어가는 곳이 아님
+  for(const e of WALKIN){const q=wiLocal(e,x,z),u=q.u,s=q.s;if(u<e.U0-6||u>e.U1+6||s<-6||s>e.S1+6)continue;if(!e.bound)wiBind(e);
+    if(s<=.04||u<e.U0-1||u>e.U1+1||s>e.S1+1)continue;let zone=false,inside=false,ok=false;
+    for(let i=0;i<e.rooms.length;i++){const r=e.rooms[i];if(u>r.u0-1&&u<r.u1+1&&s>r.s0-1&&s<r.s1+1){zone=true;if(u>r.u0&&u<r.u1&&s>r.s0&&s<r.s1){inside=true;if(u>r.u0+R&&u<r.u1-R&&s>r.s0+(i?0:.3)+R&&s<r.s1-R)ok=true}}}
+    if(!zone)continue;
+    if(!ok)for(const q of e.ents)if(Math.abs(u-q.u)<q.hw-R&&s<1.2){ok=true;break}
+    if(!ok)for(const q of e.pass)if(u>q[0]&&u<q[1]&&s>q[2]&&s<q[3]){ok=true;break}
+    if(!ok){if(inside||inBuilding(x,z,R))return true;continue}   // 벽·유리. 방 밖 1m 여유 띠는 진짜 건물일 때만 막음
+    for(const r of e.rects)if(u>r[0]-R&&u<r[1]+R&&s>r[2]-R&&s<r[3]+R)return true;
+    return false}
+  return undefined}
+window.__wiBlock=wiBlock;window.__wiT={walkIn,inBuilding};   // 시험 도구용(tools/tests/walkin_shot.js, walkin_big.js)
+const XAPI={walkIn,addFar,ground:GND,sunAt,skyHour:skyHourOf,get tunnels(){return TUNS},get fuel(){return FUEL&&(fuelStations(),FUEL.nextText=fuelNextText,FUEL)},THREE,get CUR(){return CUR},scene,windowMat,WARM,MIX,COOL,stoneMat,spireMat,roofMat,cnv,pick:a=>pick(a),R,rr,LL,MT,STY,aniso,ironMat,buildingGeo,texGlow,inBuilding,inWater,bldAdd,roadD:(x,z)=>roadDepth(ROAD_Q,x,z,_road).d,get LANDMARKS(){return LANDMARKS},get ENV(){return ENV},get GROUND(){return GROUND},get camera(){return camera},localHour:()=>localHour(),get PED(){return PED},pedCrowd:n=>pedCrowd(n),get TSQ(){return TSQ},get PLAZAS(){return PLAZAS},carRoad:(x,z,pad)=>{const r=roadDepth(EDGE_Q,x,z,{});return r.d>-(pad||0)?(r.e&&r.e.name||'?'):''}};   // carRoad: 차가 다니는 길(광장 제외) 이름, 아니면 ''   // extras.js가 쓰는 엔진 도구. PED: 길 행인 InstancedMesh 묶음(읽기만, 방콕 우산)
 /* 망사르 지붕 도우미 (도시 전용 CX.mansard(b,h,X) → {mh:지붕 높이, ins:안쪽으로 들어가는 폭, dormer:지붕창 벽 재질, win:지붕창 유리 재질, chim:굴뚝 재질, gap:지붕창 간격} 또는 null) */
 function mansardPlan(P,sg,MS){let Q=P.slice(),ch=true;const tol=1;   // 거의 일직선인 점과 아주 짧은 변을 지워 1m 안쪽으로 다듬는다
   while(ch&&Q.length>3){ch=false;for(let i=0;i<Q.length&&Q.length>3;i++){const a=Q[(i+Q.length-1)%Q.length],b=Q[i],c=Q[(i+1)%Q.length],L=Math.hypot(c[0]-a[0],c[1]-a[1])||1;
@@ -1691,6 +1780,7 @@ let neonLeft=STY.neonCount!=null?STY.neonCount:70;   // 네온 간판 수 style.
 {
   const bufs=new Map(),buf=m=>{let b=bufs.get(m);if(!b)bufs.set(m,b={p:[],n:[],u:[]});return b};
   const tip=new THREE.MeshBasicMaterial({color:0xff3344});
+  if(CX.noShop)for(const q of CX.noShop){const b=inBuilding(q[0],q[1],0);if(b)b.noShop=true}   // 도시 전용: 이 점이 든 건물은 엔진 기본 1층 상점·차양을 안 붙임(걸어 들어가는 가게 유리를 가려서)
   for(const b of TC.B){if(TC.K&&++TC.YN%40===0){CUR=SCN;yield 'bld';CUR=TC.G;CURK=TC.K}
     if(CX.building&&CX.building(b,XAPI))continue;   // 도시 전용 모양(파리 개선문 등)
     let P=b.pts,n=P.length;let A=0;for(let i=0;i<n;i++){const a=P[i],c=P[(i+1)%n];A+=a[0]*c[1]-c[0]*a[1]}
@@ -4759,7 +4849,7 @@ function stepWalker(dt){
   w.speed=sp;w.fwdSp=sp;
   // 건물, 차, 도시 경계와 충돌
   const R=.36;
-  for(let it=0;it<2;it++){const b=inBuilding(w.x,w.z,R);if(!b)break;   // 건물 벽에 막힌다
+  for(let it=0;it<2;it++){const b=inBuilding(w.x,w.z,R,1);if(!b)break;   // 건물 벽에 막힌다
     let bd=1e9,cx=0,cz=0;for(let a=0,c=b.pts.length-1;a<b.pts.length;c=a++){const p=b.pts[c],q=b.pts[a],dx=q[0]-p[0],dz=q[1]-p[1],L2=dx*dx+dz*dz||1;let t=((w.x-p[0])*dx+(w.z-p[1])*dz)/L2;t=t<0?0:t>1?1:t;
       const x=p[0]+dx*t,z=p[1]+dz*t,d=Math.hypot(x-w.x,z-w.z);if(d<bd){bd=d;cx=x;cz=z}}
     const ins=inPoly(b.pts,w.x,w.z),ux=(ins?cx-w.x:w.x-cx)/(bd||1),uz=(ins?cz-w.z:w.z-cz)/(bd||1);w.x=cx+ux*R*1.01;w.z=cz+uz*R*1.01}
@@ -4767,7 +4857,7 @@ function stepWalker(dt){
   for(const c of cars){const dx=w.x-c.x,dz=w.z-c.z,d=Math.hypot(dx,dz);if(d<1.5&&d>.001&&Math.abs(w.y)<1.5){   // 낮은 산책로(굴다리 밑)를 걸을 때는 위 차도의 차에 밀리지 않는다(2026-12-07 잠실)
    w.x=c.x+dx/d*1.5;w.z=c.z+dz/d*1.5}}
   w.x=clamp(w.x,WALK.x0,(CX.walkX1&&CX.walkX1(w.z))||WALK.x1);w.z=clamp(w.z,WALK.z0,WALK.z1);   // 도시 훅 CX.walkX1(z): 그 z에서 걸을 수 있는 동쪽 끝(맨해튼 강변 데크, 2026-12-09)
-  {const wb=CX.walkBlock&&CX.walkBlock(w.x,w.z,w.y);if(wb===true||(wb!==false&&inWater(w.x,w.z))){w.x=w.px??w.x;w.z=w.pz??w.z}}   // 연못에는 못 들어간다. 도시 훅 CX.walkBlock(x,z,y): true 막음, false 물 위라도 걸음(다리), undefined 기본(2026-12-05 잠실 섬 다리)
+  {let wb=WALKIN.length?wiBlock(w.x,w.z):undefined;if(wb===undefined&&CX.walkBlock)wb=CX.walkBlock(w.x,w.z,w.y);if(wb===true||(wb!==false&&inWater(w.x,w.z))){w.x=w.px??w.x;w.z=w.pz??w.z}}   // 연못에는 못 들어간다. 도시 훅 CX.walkBlock(x,z,y): true 막음, false 물 위라도 걸음(다리), undefined 기본(2026-12-05 잠실 섬 다리)
   for(const s of PARKWALL){const dx=s[2]-s[0],dz=s[3]-s[1],L2=dx*dx+dz*dz||1;let t=((w.x-s[0])*dx+(w.z-s[1])*dz)/L2;if(t<0||t>1)continue;const cx=s[0]+dx*t,cz=s[1]+dz*t,d=Math.hypot(w.x-cx,w.z-cz);
     if(d<.7){const pdx=(w.px??w.x)-cx,pdz=(w.pz??w.z)-cz,pd=Math.hypot(pdx,pdz)||1;w.x=cx+pdx/pd*.71;w.z=cz+pdz/pd*.71}}   // 돌담은 입구로만
   if(CX.solids)for(const s of CX.solids){const dx=w.x-s[0],dz=w.z-s[1],m=s[2]+R;if(dx>m||dx<-m||dz>m||dz<-m)continue;const d=Math.hypot(dx,dz);if(d<m&&d>1e-4){w.x=s[0]+dx/d*m;w.z=s[1]+dz/d*m}}   // 도시 전용 둥근 기둥(서울 나무·미디어폴) [x,z,반지름]
@@ -5519,7 +5609,7 @@ function update(dt){
   tmp.set(act.x-fx*back+sideX,up,act.z-fz*back+sideZ);
   camPos.lerp(tmp,1-Math.exp(-dt*5));
   if(onFoot&&CX.camTop){const t=CX.camTop(camPos.x,camPos.z,walker.y);if(t!=null&&camPos.y>t)camPos.y=t}   // 도시 훅 CX.camTop(x,z,걷는높이): 카메라 최고 높이(2026-12-07 잠실 송파대로 굴다리 밑)
-  {const cb=(x,z)=>inBuilding(x,z,.3)||(onFoot&&CX.groundY&&CX.groundY(x,z)>camPos.y-.4);   // 건물 안이거나 땅속(낮은 산책로에서 옹벽 뒤)
+  {const cb=(x,z)=>inBuilding(x,z,.3,onFoot)||(onFoot&&CX.groundY&&CX.groundY(x,z)>camPos.y-.4);   // 건물 안이거나 땅속(낮은 산책로에서 옹벽 뒤)
    let k=1;if(cb(camPos.x,camPos.z)){k=onFoot?.3:.55;for(let q=.9;q>(onFoot?.31:.56);q-=.1)if(!cb(act.x+(camPos.x-act.x)*q,act.z+(camPos.z-act.z)*q)){k=q;break}}
     camK+=(k-camK)*Math.min(1,dt*(k<camK?14:2.5))}
   camera.position.set(act.x+(camPos.x-act.x)*camK,camPos.y,act.z+(camPos.z-act.z)*camK);
