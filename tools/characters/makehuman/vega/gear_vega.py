@@ -80,7 +80,7 @@ if LOOK.get('plates'):
     tor = (w_arm < 0.3) & (w_hand < 0.1) & (w_leg < 0.5) & ~hd
     # 가슴판(앞뒤 한 벌) + V 빛 줄
     sel = tor & (y > 4.7) & (y < 6.5); vn = 6.25 - 0.9 * np.clip(1 - np.abs(x) / 0.85, 0, 1)
-    plate(sel, TH * bev(y, 4.7, 6.5), 'armor_chest')
+    if not LOOK.get('nochest'): plate(sel, TH * bev(y, 4.7, 6.5), 'armor_chest')   # nochest: 가슴판·V 빛 줄만 빼고 몸 모양을 봄(2026-12-11 가슴 조정용)
     FB = np.where(tor & (z > 0.3) & (y > 4.9) & (y < 6.6))[0]; VV, VT_, VS, VW = [], [], [], []
     NV_ = 40
     for i in range(NV_ + 1):
@@ -90,7 +90,7 @@ if LOOK.get('plates'):
             VV.append([xx, yc + dy, P[k, 2].max() + TH + 0.035]); VS.append(si[k[0]]); VW.append(sw[k[0]])
         if i: o = (i - 1) * 2; VT_ += [(o, o + 2, o + 3), (o, o + 3, o + 1)]
     VV = np.array(VV); VV[:, 2] = np.convolve(np.pad(VV[:, 2], 4, mode='edge'), np.ones(9) / 9, 'valid')
-    out.append(dict(name='armor_glow', pos=VV.round(4).tolist(), uv=[[0.75, 0.5]] * len(VV), idx=np.array(VT_).ravel().tolist(), tex='vg_plate.png', alpha=False, order=0,
+    if not LOOK.get('nochest'): out.append(dict(name='armor_glow', pos=VV.round(4).tolist(), uv=[[0.75, 0.5]] * len(VV), idx=np.array(VT_).ravel().tolist(), tex='vg_plate.png', alpha=False, order=0,
                     skinIndex=np.array(VS).ravel().tolist(), skinWeight=np.array(VW).ravel().tolist()))
     # 골반판
     sel = (w_arm < 0.3) & (w_hand < 0.1) & (y > 0.75) & (y < 2.55)
