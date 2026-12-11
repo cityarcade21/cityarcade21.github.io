@@ -773,5 +773,13 @@
    "bktop": "bikini_01.jpg",
    "bkpants": "knitwide_06.jpg"
   }
+ },
+ {
+  "id": "pixie_01",
+  "shape": "pixie",
+  "name": "요정 원피스(뺏어 입은 옷)",
+  "tex": {
+   "pixie": "pixie_01.jpg"
+  }
  }
 ]

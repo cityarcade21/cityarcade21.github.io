@@ -231,6 +231,7 @@ function openPlayer(pid,push){const p=D.players.find(x=>String(x.pid)===String(p
   $('#pBody').innerHTML=`
   <div class="sec" style="margin-top:10px"><div class="prof"><span class="fl">${flag(p.country)||'🏳️'}</span><div><h2>${esc(p.name)}</h2><small>${esc(cn(p.country))} · ${esc(AGE[p.age]||'연령대 미입력')}</small></div></div>
     <span class="badge${online?' on':''}">${online?'지금 플레이 중':'마지막 접속 '+ago(p.lastSeen)}</span><span class="badge">${esc(dev(p.device))}</span><span class="badge">언어 ${esc(p.lang||'-')}</span>${p.browser?`<span class="badge">${esc(p.browser)}</span>`:''}${p.ref&&p.ref!=='direct'?`<span class="badge">경로 ${esc(p.ref)}</span>`:''}</div>
+  <div class="sec" style="margin-top:0"><button type="button" id="admBtn" data-pid="${esc(p.pid)}" data-on="${+p.admin===1?1:0}" style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--line,#444);background:${+p.admin===1?'#2a6f3b':'transparent'};color:inherit;font:inherit;font-weight:700">${+p.admin===1?'✓ 관리자 (누르면 해제)':'관리자로 지정'}</button><small style="display:block;margin-top:6px;opacity:.7">관리자는 게임 설정 메뉴에 "옷 변경하기"가 보입니다</small></div>
   <div class="kpis" style="padding-top:0">
     <div class="k"><b>${fmt(S.length)}</b><span>판 수</span></div>
     <div class="k"><b>${mins(tot)}</b><span>총 플레이 시간</span></div>
@@ -254,6 +255,11 @@ function openPlayer(pid,push){const p=D.players.find(x=>String(x.pid)===String(p
     <dt>첫 접속</dt><dd>${dt(p.firstSeen)}</dd><dt>마지막 접속</dt><dd>${dt(p.lastSeen)}</dd><dt>플레이어 ID</dt><dd>${esc(p.pid)}</dd></dl></div>`;
   showTab('player')}
 document.addEventListener('click',e=>{const r=e.target.closest('.row[data-pid]');if(r)openPlayer(r.dataset.pid)});
+document.addEventListener('click',async e=>{const b=e.target.closest('#admBtn');if(!b)return;const on=b.dataset.on==='1'?0:1;b.disabled=true;b.textContent='저장 중…';
+  try{const r=await fetch(window.STATS_URL+'?act=setAdmin&key='+encodeURIComponent(key)+'&pid='+encodeURIComponent(b.dataset.pid)+'&v='+on,{cache:'no-store'});const j=await r.json();
+    if(!j.ok)throw new Error(j.error==='key'?'키 오류':'저장 실패(Apps Script를 새 버전으로 다시 올렸는지 확인)');
+    const p=D.players.find(x=>String(x.pid)===b.dataset.pid);if(p)p.admin=on?1:'';openPlayer(b.dataset.pid,false)}
+  catch(err){b.disabled=false;b.textContent=err.message}});
 addEventListener('popstate',()=>{const m=/#p=([^&]+)/.exec(location.hash);if(m)openPlayer(decodeURIComponent(m[1]),false);else showTab(prevTab)});
 
 function list(){const q=$('#q').value.trim().toLowerCase();
@@ -271,7 +277,7 @@ async function load(){
   if(!key){$('#login').hidden=false;$('#app').hidden=true;return}
   $('#sub').textContent='불러오는 중…';
   try{const r=await fetch(window.STATS_URL+'?key='+encodeURIComponent(key),{cache:'no-store'});const j=await r.json();
-    if(!j.ok){key='';try{localStorage.removeItem(KK)}catch(e){}$('#login').hidden=false;$('#app').hidden=true;$('#err').textContent='키가 맞지 않습니다.';$('#sub').textContent='구글 시트';return}
+    if(!j.ok){key='';$('#login').hidden=false;$('#app').hidden=true;$('#err').textContent='키가 맞지 않습니다.';$('#sub').textContent='구글 시트';return}
     // 클로드 테스트(2026-12-04 사용자 정책): test 표시나 이름 ClaudeTest인 기록은 모든 통계·목록에서 뺀다
     const isT=x=>+x.test===1||/^claudetest/i.test(String(x.name||''));const tp=new Set(j.players.filter(isT).map(p=>String(p.pid)));
     const P0=j.players.length,S0=j.sessions.length,V0=(j.visits||[]).length;

@@ -100,3 +100,26 @@
 - 그림: tex_sport.py(06 축구·07 테니스), tex_hist.py(08 선비·09 로마·10 기사, 맨 위에 모양 명령). view.html에 `btex=shoes:…`(몸 쪽 그림 바꾸기)
 - 선비 승인(2026-12-10, 다듬은 시안 docs/mockups/jack_seonbi2.jpg) → list.json seonbi_01. 로마·기사는 사용자가 고르지 않음(첫 시안 docs/mockups/jack_seonbi_roman_knight.jpg), list.json에 안 넣음. 넣을 때 tex에 cape·hat도 적고 base shoes도 적을 것. 걷기·달리기에서 긴 옷자락·망토가 다리를 뚫는지 게임 시험 필요
 - 미 해병대(2026-12-10): tex_usmc.py 11 정복·12 전투복·13 근무복(맨 위에 모양 명령). 사용자 승인 12·13 → list.json usmc_util·usmc_svc. 11 정복은 고르지 않음(시안 docs/mockups/jack_usmc.jpg, 모자가 수병 모자처럼 높음). suit.py `HAT=peak|cover`(앞 챙), `PMIR=1`(오른다리 바지 그림 거울: 옆선 줄이 두 다리 모두 바깥), garment.py torso_tube는 발목 아래 단면이 비면 위 줄을 씀
+
+## 인수인계 "잭의상3" → "잭의상4" (2026-12-11)
+
+- 브랜치 `claude/jack-outfits`. 게임 옷 목록(chars/jack/outfits/list.json) 여덟 벌: suit_01·02·03, bare_01, tennis_01, seonbi_01, usmc_util, usmc_svc. 실제 주소에는 0.340에 여섯 벌(선비까지) 올라간 것을 확인함. 해병대 두 벌은 커밋 99d652c로 배포 요청함(반영 확인 안 함)
+- 선비 갓 1.5배(사용자 선택 3번, 시안 docs/mockups/jack_seonbi_gat_sizes.jpg): seonbi.json 다시 만듦(tex_hist.py 맨 위 명령), 게임 시험 오류 없음. 이 커밋으로 배포 요청함(반영 확인 안 함)
+- 사용자가 고르지 않은 것(하지 않음): 로마 병사·중세 기사(docs/mockups/jack_seonbi_roman_knight.jpg), 해병대 정복(1번, 모자가 수병 모자처럼 높음), 운전석 잭 확인
+- 시험: 서버 8802(저장소 루트) + `node tools/characters/makehuman/jack/game_shot.js <접두어> <fit>`. 옷 모양 확인은 스크래치 폴더에 view.html·three.min.js·chars/jack/outfits/* 복사 후 서버 8123 + shot_outfit.js. 파이썬은 `PYTHONDONTWRITEBYTECODE=1`(outfits/__pycache__가 생기면 지움)
+
+## 인수인계 "잭의상4" → "잭의상5" (2026-12-11)
+
+- 사무라이 시안 3벌(docs/mockups/jack_samurai3.jpg): 사용자가 고르지 않음(하지 않음). suit.py HAT=kabuto·kasa, SODE, SWORD, 그림 tex_samurai.py
+- 미 해병대 완전군장(usmc_full, 아직 list.json에 안 넣음): 우드랜드 위장복(긴 소매, 소매 무늬 비율 맞춤) + 코요테 조끼·탄창 주머니 3개·둥근 배낭 + 헬멧(고글 2배) + 회색 무릎 보호대 + 코요테 장갑(body_17.jpg 손 자리) + 사실적인 긴 총열 자동소총(gun.py build_real, GUN=11)을 등에 비스듬히(CARRY=4, 멜빵 두 어깨). 모두 사용자 선택. 만드는 명령은 tex_usmc_full.py 맨 위
+- 시안: jack_usmc_full*.jpg, jack_usmc_goggle_knee10.jpg(6번 선택), jack_usmc_guns10.jpg(3번 선택), jack_usmc_gun_real.jpg, jack_usmc_carry10.jpg(4번 선택)
+- 남은 것: 게임 연결(list.json에 base body 그림 바꾸기 `"base":{"body":"body_17.jpg","shoes":"shoes_17.jpg"}`, tex에 vest·gear·knee·gun 추가) 뒤 걷기·달리기 시험(배낭·총·무릎 보호대가 팔·다리를 뚫는지)
+- 확인 안 한 것: 잭의상3이 배포 요청한 62dc0e0(해병대 두 벌·큰 갓) 실제 주소 반영 여부
+- 시험 준비: 스크래치 폴더에 view.html·three.min.js·chars/jack/outfits/* 복사 → 그 폴더에서 tex_usmc_full.py 맨 위 명령 + `python3 gun.py . real` + `python3 tex_usmc_full.py . 17`(base.json이 있으면 body_17.jpg도 만듦) → 서버 8123 + shot_outfit.js. texmap에 knee:gear_17.jpg, gun은 gun_real.jpg 기본. scipy 필요
+
+## 잭의상5 (2026-12-11)
+
+- 사용자 요청 "원래 군복 대신 완전군장": list.json usmc_util(전투복) → usmc_full(완전군장 17). 파일 usmc_full.json·*_17.jpg·body_17.jpg(장갑)·gun_real.jpg, knee는 gear_17.jpg. 예전 usmc_util.json·*_12.jpg·img/outfits/jack_usmc_util.webp 지움(tex_usmc.py 12로 다시 만들 수 있음)
+- 게임 시험(서기·걷기·달리기 × 앞·옆·뒤) 오류 없음, 배낭·총·무릎 보호대가 팔다리를 뚫지 않음. 카드 사진 img/outfits/jack_usmc_full.webp(game_shot.js를 앞모습 한 장, clip x50 y378 290×387 → 180×240)
+- 총 메기 4번(등 비스듬히) → 7번(오른 어깨에 걸고 옆구리, 총구 위, 사용자 요청, 시안 docs/mockups/jack_usmc_carry10.jpg 7번). tex_usmc_full.py 맨 위 명령의 CARRY=4 대신 CARRY=7로 만듦. 게임 시험 오류 없음, 총이 팔 바깥이라 팔이 뚫지 않음
+- 총 7번 → 11번(오른 어깨에 걸고 팔 뒤, 배낭 오른쪽 옆면에 붙여 총구 위, 사용자 요청). suit.py CARRY=11(GX 배낭 옆 간격·GZ 앞뒤·GT 기울기). 게임 시험 오류 없음, 팔이 뚫지 않음

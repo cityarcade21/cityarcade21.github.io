@@ -2,13 +2,21 @@
 // 쓰는 법: docs/STATS.md 참고. 시트의 확장 프로그램 > Apps Script에 이 코드를 통째로 붙여 넣고,
 // ADMIN_KEY를 아무도 모르는 긴 글자로 바꾼 뒤 웹 앱으로 배포한다(실행: 나, 액세스: 모든 사용자).
 // 저장소에는 키를 넣지 않는다(공개 저장소이므로).
+// 키는 처음 한 번 넣으면 스크립트 속성(ADMIN_KEY)에 저장된다. 그 뒤로 이 코드를 새로 붙여 넣어
+// 아래 줄이 'PUT_ADMIN_KEY_HERE'로 돌아가도 저장된 키가 그대로 쓰인다(2026-12-11 사용자 요청).
 const ADMIN_KEY = 'PUT_ADMIN_KEY_HERE';
+function adminKey_() {
+  const pr = PropertiesService.getScriptProperties(), saved = pr.getProperty('ADMIN_KEY');
+  if (ADMIN_KEY && ADMIN_KEY !== 'PUT_ADMIN_KEY_HERE') { if (saved !== ADMIN_KEY) pr.setProperty('ADMIN_KEY', ADMIN_KEY); return ADMIN_KEY; }
+  return saved || '';
+}
+function keyOk_(e) { const k = adminKey_(); return !!(k && e.parameter.key && e.parameter.key === k); }
 
 // 시트 두 장. 파이어베이스로 옮길 때 players/{pid}, sessions/{sid} 문서로 그대로 옮기면 된다
 // 열은 뒤에만 더한다(앞 열 순서를 바꾸면 예전 줄이 어긋난다). 2026-12-04: 접속 환경·경로·플레이 내용·방문·클로드 테스트(test) 추가
 const COLS = {
   players:  ['pid','name','country','age','device','lang','firstSeen','lastSeen','sessions','playSec','bestCash',
-             'browser','screen','tz','ref','test','char'],
+             'browser','screen','tz','ref','test','char','admin'],
   sessions: ['sid','pid','city','device','version','startedAt','updatedAt','playSec','cashStart','cashEnd','earned',
              'browser','screen','orient','tz','localHour','ref','jobs','jobsDelivery','jobsWalk','jobsRace','jobsEscape','jobsOther',
              'busted','maxStars','distKm','goal','test','char'],
@@ -125,7 +133,27 @@ function visit_(d) {
 
 // 관리자 페이지가 읽어 가는 곳. 키가 맞아야만 준다
 function doGet(e) {
-  if (!e.parameter.key || ADMIN_KEY === 'PUT_ADMIN_KEY_HERE' || e.parameter.key !== ADMIN_KEY) return out_({ ok: false, error: 'key' });
+  // 게임이 "이 플레이어가 관리자인가"만 묻는다(키 없이, 참/거짓만 돌려줌). 관리자는 옷 변경 메뉴가 보인다(2026-12-10)
+  if (e.parameter.act === 'me') {
+    const pid = id_(e.parameter.pid);
+    if (!pid) return out_({ ok: true, admin: false });
+    const P = sheet_('players'), r = findRow_(P, pid);
+    return out_({ ok: true, admin: !!(r && Number(read_(P, r).admin) === 1) });
+  }
+  // 관리자 페이지가 플레이어를 관리자로 지정·해제한다(키 필요)
+  if (e.parameter.act === 'setAdmin') {
+    if (!keyOk_(e)) return out_({ ok: false, error: 'key' });
+    const pid = id_(e.parameter.pid), lock = LockService.getScriptLock();
+    if (!pid) return out_({ ok: false });
+    lock.waitLock(10000);
+    try {
+      const P = sheet_('players'), r = findRow_(P, pid);
+      if (!r) return out_({ ok: false });
+      const p = read_(P, r); p.admin = e.parameter.v === '1' ? 1 : ''; write_(P, 'players', r, p);
+      return out_({ ok: true, admin: p.admin === 1 });
+    } finally { lock.releaseLock(); }
+  }
+  if (!keyOk_(e)) return out_({ ok: false, error: 'key' });
   const rows = name => {
     const sh = sheet_(name), last = sh.getLastRow();
     if (last < 2) return [];
