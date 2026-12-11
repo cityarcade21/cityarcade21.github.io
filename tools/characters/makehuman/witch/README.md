@@ -132,3 +132,19 @@
 - 사용자에게 낸 질문(답 기다림): 1 배포 뒤 실제 주소 확인(권장) / 2 도시 전용 대사(city_*·pg_*·vr_*, 잭처럼 도시마다 몇 줄) / 3 머리 가닥 끝·이마 / 4 전부 다 하기
 - 재료 다시 받기(세션이 바뀌면 사라짐): 위 "마녀2 인수인계" 방법(MPFB2·기본 재료·머리 h2667, 약 1분). 만들기 `bash witch/make_witch.sh <재료> <출력>`이 게임용 `<출력>/game/witch_game.json`까지 만든다(게임 폴더 이름은 deepdark_game.json). 목소리는 Kokoro venv + model-files-v1.0, `tools/voice/deepdark_lines.py`
 - 들어 보기 `docs/mockups/deepdark_lines_sample.mp3`(8줄), 게임용 비교 `docs/mockups/witch_game.jpg`
+
+## 가슴 둥글게 + 몸 사진 (2026-12-11 마녀6)
+
+- 사용자 규칙(CLAUDE.md에 저장): 성인 여성 캐릭터 몸 사진은 지시대로, 꼭지·아랫도리 포함 아무것도 지우거나 가리지 않음. 맨몸 사진은 커밋하지 않고 스크래치에서 파일로만 보냄
+- 맨몸 만들기: `witch.json`에서 shoes 항목에 `"no_delete": true`를 넣은 설정을 CFG로 주면 부츠 속 발이 남는다(맨발용). 그 뒤 witch.json에서 coat·cat·moon·book·shoes 메시를 빼고 body 그림을 `skin_base.jpg`(코르셋 없는 피부)로 바꿔 bare.json
+- 사진: `shots_bust.json`(전신·정면·비스듬히·옆, 빛 낮추고 옆 빛), `shots_body20.json`(서기 20장), `shots_yoga20.json`(앉기·스트레칭·점프 20장, `EXTRA=yoga.js`). `VW=360 VH=540 MHDIR=<폴더> MODEL=bare.json python3 gallery/run.py witch/shots_bust.json <접두어>`
+- 사용자: "가슴 모양이 원형이어야 함". 알아낸 것: `lift.py`(5cm 올림)가 가슴 아래를 칼로 자른 듯 납작하게 만든다. 올리기 없이(`LIFT=` 빈 값) 만든 몸이 가장 둥글다
+- 새 도구 `softlift.py <입력> <출력> <cm> [σ 0.9]`: 가슴 꼭대기 둘레를 가우스 무게로 부드럽게 올림(만들기 끝난 모델에 씀). 3·5cm는 lift.py보다 덜 각지지만 밑선 접힘이 조금 남음
+- 실패: mound.py로 새로 빚기(물방울·접힌 자국), 밑선만 이웃 평균(가슴 아래쪽이 무너짐)
+- 후보 A 올리기 없음 / B soft 3cm / C soft 5cm / D 지금. 사용자 답: **"1cm만 올려서 다시 보기"** → 마녀7에서 할 일
+- 남은 흠: 왼쪽 가슴 안쪽 멍 같은 얼룩(몸 그림), 등 가운데 이음선, 왼쪽 엉덩이 옆 얼룩, 고개 기울이면 정수리 빈 곳, 자세에 따라 가슴이 움직이지 않음(K처럼 출렁임 뼈 bust_jiggle_rig.py 고려), 팔짱 낄 때 팔이 가슴에 파고듦
+
+## "마녀6" → "마녀7" 인수인계 (2026-12-11)
+
+- 할 일: 올리기 없는 몸에 1cm만 올려서(`LIFT=1`과 `softlift.py ... 1` 둘 다) 정면·비스듬히·옆을 A(0cm)와 나란히 보여 주기. 고른 뒤 make_witch.sh의 기본 LIFT를 바꾸고 코트·게임 모델 다시 만들기(디자인 변경이므로 사용자 승인 뒤)
+- 재료: 위 "마녀2 인수인계"대로(MPFB2·기본 재료·h2667, 약 1분). 만들기 `LIFT=1 CFG=<shoes no_delete 설정> bash witch/make_witch.sh <재료> <출력>` 약 25초
