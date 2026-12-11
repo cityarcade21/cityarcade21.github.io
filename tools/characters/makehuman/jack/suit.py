@@ -178,6 +178,20 @@ if CAPE:
     CW = np.zeros((len(cp), B.NB)); hy = np.clip((cp[:, 1] - 4.0) / 2.0, 0, 1)
     for nm, w in (('spine_03', hy), ('spine_02', (1 - hy) * 0.6), ('pelvis', (1 - hy) * 0.4)): CW[:, B.bn.index(nm)] = w
     meshes.append(mesh_json('cape', bw(cp), cu, cf, CW, B.NB, 'cape_' + TV + '.jpg', {'double': True, 'rough': 0.85}, nsmooth=2))
+SODE = E('SODE', 0)   # 2026-12-11 잭의상4 사무라이 갑옷: 어깨 가리개(소데). 값 = 위팔에서 띄울 거리. 위팔 바깥쪽 반 둘레를 덮는 판, 아래로 갈수록 벌어짐
+if SODE:
+    odp = []
+    for sd in ('l', 'r'):
+        sg = 1 if sd == 'l' else -1; ua = B.bone('upperarm_' + sd); a0, a1 = np.array(ua['head']), np.array(ua['tail']); d = (a1 - a0) / np.linalg.norm(a1 - a0)
+        Xo, _, _ = sleeve(B, sd, E('SODE0', -0.1), E('SODE1', 0.75), lambda t: SODE + E('SODEF', 0.25) * max(t, 0), CS=32, RS=8)
+        Xo = Xo[:, :32]; nrm = np.array([sg, 0.9, 0.0]); nrm -= d * (nrm @ d); nrm /= np.linalg.norm(nrm)
+        sc = ((Xo - Xo.mean(1, keepdims=True)) @ nrm).mean(0); c0 = int(np.argmax(sc)); cols = [(c0 + k) % 32 for k in range(-8, 9)]
+        Xo = Xo[:, cols]; RS_, CS_ = Xo.shape[:2]
+        odp.append(grid_mesh(Xo, np.tile(np.linspace(0.02, 0.98, CS_), (RS_, 1)), np.tile(np.linspace(0.02, 0.98, RS_)[:, None], (1, CS_)), closed_u=False) + (np.ones(RS_ * CS_),))
+    opos, ouv, oF, _, ospans = combine(odp); OW = np.zeros((len(opos), B.NB))
+    for k, sd in enumerate(('l', 'r')):
+        a_, b_ = ospans[k]; OW[a_:b_, B.bn.index('upperarm_' + sd)] = 1
+    meshes.append(mesh_json('sode', bw(opos), ouv, oF, OW, B.NB, 'sode_' + TV + '.jpg', {'double': True, 'rough': 0.5}, nsmooth=1))
 HAT = os.environ.get('HAT', '')   # gat(갓) · galea(로마 투구+붉은 깃) · helm(기사 투구, 얼굴은 보이게) · peak(정모) · cover(팔각 전투모)
 if HAT:
     HP = np.vstack([B.P[B.ishead & (B.P[:, 1] > 7.2)], HAIRP[HAIRP[:, 1] > 7.2]]); C0 = np.array([0, 7.75, np.median(HP[:, 2])])
@@ -193,6 +207,10 @@ if HAT:
         yb_ = E('GATY', 7.9); rb_ = rim(yb_, 0.05).mean(); R2 = E('GATR', 1.45)
         ring(yb_, rb_ * 0.98, 0.0); ring(yb_ + 0.02, R2, 0.25); ring(yb_ - 0.04, R2 + 0.02, 0.3); ring(yb_ - 0.02, rb_ * 0.98, 0.35)   # 넓은 챙(위·아래 면)
         GH = E('GATH', 0.75); ring(yb_, rb_ * E('GATB', 0.62), 0.5); ring(top + GH, rb_ * E('GATT', 0.58), 0.8); ring(top + GH + 0.03, rb_ * 0.3, 0.9); ring(top + GH + 0.04, 0.01, 1.0)       # 원통 대우
+    elif HAT == 'kasa':   # 2026-12-11 잭의상4 사무라이 낭인: 삿갓(낮은 원뿔, 넓은 챙). KASAR 챙 반지름, KASAH 꼭지 높이(머리 꼭대기 위)
+        yb_ = E('KASAY', 7.95); rb_ = rim(yb_, 0.06).mean(); R2 = E('KASAR', 1.9); ap = top + E('KASAH', 0.45); ed = yb_ - E('KASAD', 0.25)
+        ring(yb_, rb_ * 0.98, 0.0); ring(ed + 0.03, R2 * 0.97, 0.2)                       # 안쪽 면(머리 둘레 → 챙 끝)
+        for k, f in enumerate(np.linspace(0, 1, 6)): ring(ed + (ap - ed) * f, max(R2 * (1 - f), 0.01), 0.3 + 0.7 * f)   # 바깥 원뿔
     elif HAT in ('peak', 'cover'):   # 2026-12-10 해병대: peak 정모(흰 윗판이 넓게 퍼짐) · cover 팔각 전투모. 앞 챙은 따로
         yb_ = E('CAPY', 7.78); r0 = rim(yb_, 0.05); r1 = rim(yb_ + 0.3, 0.06)
         oc = (1 + 0.05 * np.cos(8 * tq)) if HAT == 'cover' else 1.0
@@ -237,6 +255,17 @@ if HAT:
         Xv = np.stack([np.stack([np.sin(tv) * rr0 + C0[0], np.full(K, yb_ + 0.02), np.cos(tv) * rr0 + C0[2]], 1),
                        np.stack([np.sin(tv) * (rr0 + L_) + C0[0], yb_ - dy + 0 * tv, np.cos(tv) * (rr0 + L_) + C0[2]], 1)])
         parts_h.append(grid_mesh(Xv, np.tile(np.linspace(0.72, 0.98, K), (2, 1)), np.array([[0.1] * K, [0.9] * K]), closed_u=False))
+    if HAT == 'kabuto':  # 2026-12-11 잭의상4: 투구 뒤·옆으로 퍼져 내려오는 목 가리개(시코로, 그림 u .70~.96 v 위→아래) + 앞 V자 장식(구와가타, u .975~ 금색)
+        r0k = np.linalg.norm((X[0] - Cc)[:, [0, 2]], axis=1); tk = np.linspace(1.15, 2 * np.pi - 1.15, 27); rk = np.interp(tk, np.append(tq, 2 * np.pi), np.append(r0k, r0k[0]))
+        yk = np.interp(tk, np.append(tq, 2 * np.pi), np.append(X[0, :, 1], X[0, 0, 1]))
+        Xs_ = np.stack([np.stack([np.sin(tk) * (rk + E('SHKO', 0.55) * s_ ** 0.8) + Cc[0], yk + 0.05 - E('SHKD', 0.75) * s_, np.cos(tk) * (rk + E('SHKO', 0.55) * s_ ** 0.8) + Cc[2]], 1) for s_ in np.linspace(0, 1, 5)])
+        parts_h.append(grid_mesh(Xs_, np.tile(np.linspace(0.70, 0.96, 27), (5, 1)), np.tile(np.linspace(0.02, 0.98, 5)[:, None], (1, 27)), closed_u=False))
+        zf = X[0, 0, 2] + 0.03; yk0 = X[0, 0, 1] + 0.12
+        for sg in (1, -1):   # V자 뿔: 이마 가운데에서 위·바깥으로, 끝으로 갈수록 가늘게
+            hs = np.linspace(0, 1, 9); cx = sg * (0.06 + E('KWW', 0.75) * hs ** 1.2); cy = yk0 + E('KWH', 1.15) * hs; cz = zf + 0.12 * hs
+            w_ = E('KWT', 0.24) * (1 - 0.6 * hs)
+            Xk = np.stack([np.stack([cx - sg * w_ * 0.7, cy - w_ * 0.4, cz], 1), np.stack([cx + sg * w_ * 0.7, cy + w_ * 0.4, cz], 1)])
+            parts_h.append(grid_mesh(Xk, np.tile(np.linspace(0.975, 0.995, 9), (2, 1)), np.array([[0.2] * 9, [0.8] * 9]), closed_u=False))
     if HAT == 'helm':    # 코 가리개
         zf = rim(7.6, E('HGAP', 0.2))[0] + C0[2]
         Xn = np.array([[[-0.07, 7.62, zf + 0.02], [0.07, 7.62, zf + 0.02]], [[-0.06, 7.05, zf + 0.12], [0.06, 7.05, zf + 0.12]]])
@@ -244,6 +273,17 @@ if HAT:
     hp_, hu_, hf_, _, _ = combine([p + (np.ones(len(p[0])),) for p in parts_h])
     HW = np.zeros((len(hp_), B.NB)); HW[:, B.bn.index('head')] = 1
     meshes.append(mesh_json('hat', bw(hp_), hu_, hf_, HW, B.NB, 'hat_' + TV + '.jpg', {'double': True, 'rough': 0.6}, nsmooth=1))
+SWORD = int(E('SWORD', 0))   # 2026-12-11 잭의상4 사무라이: 왼쪽 허리에 칼(1 긴 칼, 2 긴 칼+짧은 칼). 날 위로, 손잡이 앞·위, 칼집 뒤·아래. 골반 뼈를 따름
+if SWORD:
+    sparts = []; NS = 10; tq_ = 2 * np.pi * np.arange(NS) / NS; xs = E('SWX', 1.5) + POFF + E('LOOSE', 0.05)
+    for k_, (g0, Lh, Ls) in enumerate([((xs + 0.25, WAIST + 0.1, 0.85), 2.6, 7.4), ((xs + 0.05, WAIST + 0.25, 1.1), 1.7, 4.6)][:SWORD]):
+        g0 = np.array(g0); ds = np.array([0.1, -E('SWDN', 0.42), -1.0]); ds /= np.linalg.norm(ds)
+        e1 = np.cross(ds, [0, 1, 0]); e1 /= np.linalg.norm(e1); e2 = np.cross(e1, ds)
+        stops = [(-Lh - 0.02, 0.01, 0.0), (-Lh, 0.15, 0.02), (-0.12, 0.16, 0.30), (-0.12, 0.42, 0.31), (0.0, 0.42, 0.34), (0.0, 0.15, 0.35), (0.05, 0.15, 0.36), (Ls, 0.13, 0.97), (Ls + 0.02, 0.01, 1.0)]
+        Xw = np.stack([g0 + ds * t + np.cos(tq_)[:, None] * e1 * r * 0.8 + np.sin(tq_)[:, None] * e2 * r for t, r, _ in stops])
+        sparts.append(grid_mesh(Xw, np.tile(np.arange(NS) / NS, (len(stops), 1)), np.tile(np.array([v_ for _, _, v_ in stops])[:, None], (1, NS))) + (np.ones(len(stops) * (NS + 1)),))
+    wpos, wuv, wF, _, _ = combine(sparts); WW = np.zeros((len(wpos), B.NB)); WW[:, B.bn.index('pelvis')] = 1
+    meshes.append(mesh_json('sword', bw(wpos), wuv, wF, WW, B.NB, 'sword_' + TV + '.jpg', {'rough': 0.4}, nsmooth=0))
 if NOSHIRT: meshes = meshes[1:]
 print('shirt', len(spos), 'pants', len(ppos), 'belt', len(bpos), 'tris', len(sF) + len(pF) + len(bF), 'hidden body faces', len(hid))
 json.dump({'shape': 'bare' if NOSHIRT else 'suit', 'meshes': meshes, 'hide': runs(hid)}, open(DST, 'w'), separators=(',', ':'))
