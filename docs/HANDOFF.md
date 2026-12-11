@@ -291,6 +291,15 @@
 - 화면 확인 요령: 실제 주소는 `?at=lon,lat`로 출발하면 가까운 길 한가운데에 놓여 원하는 방향이 잘 안 나온다. 로컬에서는 index.html의 `placeOnEdge(player,e7,...)` 뒤에 임시로 `xzTMP=x,z&hdTMP=각도`(앞 방향 = sin h, cos h; h=3.14가 북쪽) 코드를 넣고 찍은 뒤 커밋 전에 꼭 지운다. 시작 화면은 `window.__cityReady` 뒤 `#start`를 click()
 - 주의: extras.js?v 번호는 모든 도시가 같이 쓴다. main을 합칠 때 번호가 겹치면 하나 올린다. CHANGELOG 합칠 때 이미 번호 붙은 줄이 번호 없이 중복으로 남지 않게 본다
 
+## PO11 → PO12 인수인계 (2026-12-11)
+
+- 지금 PO 세션은 "PO12". 브랜치 `claude/po2-passenger-mission`
+- PO11이 한 것: 최신 main 합침(코드 변경 없음), 남자 후보 100명을 더 제안함(번호 101~200, 아래). 사용자가 아직 번호를 고르지 않음(= 안 함). 고르면 휴대폰 세로 시안부터
+- 사용자가 말한 "남자후보100명1" 세션은 찾지 못함(제목 검색·최근 세션 40개에 없음). 그 세션의 100명과 겹치는지는 확인 못 함. 사용자가 목록을 붙여 주면 겹치는 이름을 빼고 다시 채울 것
+- 남자 후보 101~200(PO10의 1~40과 안 겹침): 도시 101 BRICK(소방관) 102 PORTER(벨보이) 103 HANK(핫도그 노점상) 104 GUS(클럽 문지기) 105 LOU(이발사) 106 JUDGE(판사) 107 MAILMAN 108 WINSTON(집사) 109 WALLSTREET(증권맨) 110 SCOOP(기자) / 뒷골목 111 SAFECRACK(금고털이) 112 SMUGGLER 113 FIXER(해결사) 114 GETAWAY(도주 운전사) 115 GHOST(해커) 116 FINGERS(소매치기) 117 BOUNTY(현상금 사냥꾼) 118 FORGER(위조 화가) 119 WHISPER(정보원) 120 WARDEN(교도소장) / 탈것 121 BIG RIG(화물차 기사) 122 CHOPPER(폭주족 두목) 123 MACH(전투기 조종사) 124 SPOKE(자전거 배달원) 125 BLAZE(스턴트맨) 126 CRASH(충돌 시험 인형) 127 HOOK(견인차 기사) 128 CONDUCTOR(기차 차장) 129 JETPACK JIM 130 DEPTH(잠수함 함장) / 전사 131 SPARTAN 132 SIR GALLOP(기사) 133 MUSKETEER 134 SHADE(닌자) 135 KHAN(기마 궁수) 136 JAGUAR(아즈텍 전사) 137 CENTURION 138 HWARANG(화랑) 139 MATADOR 140 HUSSAR / 판타지 141 GOLEM 142 FANG(늑대 인간) 143 DRAKE(용 인간) 144 THORN(엘프 궁수) 145 ANVIL(드워프) 146 DJINN 147 HORN(미노타우로스) 148 GRIM(사신) 149 AEGIS(성기사) 150 TRITON(인어 왕자) / SF 151 GLITCH(홀로그램) 152 ZORP(외계인) 153 UNIT 7(복제 병사) 154 TIMEKEEPER 155 PILOT-X(로봇 조종사) 156 ORE(소행성 광부) 157 SLUDGE(돌연변이) 158 RUST(황무지 방랑자) 159 RED DUST(화성 이주민) 160 ORION(함대 사령관) / 스포츠 161 STRIKER(축구) 162 SLUGGER(야구) 163 GOALIE(하키) 164 YOKO(스모) 165 SENSEI(가라테) 166 BIRDIE(골프) 167 TANK(미식축구) 168 OLLIE(스케이트보드) 169 JOCKEY 170 ARROW(양궁) / 무대 171 PRESTO(마술사) 172 VELVET(재즈 가수) 173 MC BRONX 174 GIGGLES(광대) 175 CUT(영화감독) 176 BRUSH(화가) 177 SPIN(비보이) 178 STIX(드러머) 179 FIGARO(테너) 180 SPIKE(펑크 로커) / 세계 181 GAUCHO 182 PEMBA(셰르파) 183 DUNE(유목민) 184 MARIACHI 185 GONDOLIER 186 GINGA(카포에라) 187 TIMBER(벌목꾼) 188 OLD SALT(어부) 189 DORYEONG(조선 도령) 190 KOA(폴리네시아 불춤꾼) / 괴짜 191 GOURD(호박 머리) 192 BANDAGE(미라) 193 BONES(해골) 194 MONDAY(좀비 회사원) 195 MASCOT(인형탈) 196 UGG(원시인) 197 DR. VOLT 198 NOBODY(투명 인간) 199 NUTCRACKER 200 CLOVER(레프리콘). PO11 권장: 114·121·138·190(사람 몸이라 지금 방식에 맞음. 판타지·괴짜는 몸을 새로 만들어야 해 오래 걸림)
+- 사용자가 안 고른 것(= 안 함): 실제 주소에서 고르기 화면·네이비스 배포 확인(커밋 6187056 요청분), 쪽마다 카드 높이 맞추기, 완전히 다른 100명 더(201~300)
+- 나머지는 아래 "PO10 → PO11" 절 그대로
+
 ## PO10 → PO11 인수인계 (2026-12-11)
 
 - 지금 PO 세션은 "PO11". 브랜치 `claude/po2-passenger-mission`
