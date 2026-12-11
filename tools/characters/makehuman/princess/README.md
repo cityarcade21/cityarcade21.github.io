@@ -150,3 +150,9 @@
 - 회색 마네킹(몸매 확인용, 저장소에 올리지 않음): KEEPBODY=1로 만든 princess.json에서 gown·piping·shoes·teeth·tongue을 빼고 body tex를 회색 한 장(165,165,170)으로 바꿔 gallery로 yaw 0·35·90·180 네 장 → 2×2로 합침
 - 몸선 20자세(공주4, 사진은 저장소에 안 올림): 장갑 없는 몸 = looks에 `glove: 1.5` 넣고 KEEPBODY=1로 make_princess → gown·piping·shoes·teeth·tongue 뺀 json. 자세 `python3 pose20.py`(gallery 폴더에서 실행 → p20.json) → `VW=720 VH=1080 EXTRA=yoga.js MHDIR=… MODEL=… python3 run.py p20.json 접두어`. 서기 7·걷기 2·달리기 5·의자 3(o.chair면 나무 상자를 골반 밑에 놓음)·바닥 3
 - 100장(공주4): `pose100.py`(pose20.py와 gallery의 yoga_poses.py 결과 y/yoga.json 필요) = 요가 35(다리 벌리는 5개 뺌)·기본 20·가까이 15(얼굴·어깨만, 가슴·골반만 자른 구도는 넣지 않음)·멀리 10·점프 8(yoga pad로 띄움)·스트레칭 12
+
+## 게임 연결 (2026-12-11 공주5)
+
+- 드레스: `game/` 그대로 `chars/bess/`에 복사 → `python3 seat_skirt.py chars/bess/hero_game.json <임시.json> B` → `python3 add_seat_mesh.py chars/bess/hero_game.json <임시.json>`(gown_seat 조각 추가. 게임은 걷는 베스는 _seat 조각을 빼고, 운전석 베스는 gown 대신 gown_seat)
+- 정장: `KEEPBODY=1 python3 make_princess.py <작업>/n <작업>/gs looks/game.json` → `<작업2>/n`·`<작업2>/out`을 n·gs로 연결 → `HEELS=kal_heels_black.jpg python3 kay_outfit_fit.py <작업2> suit_01 p_suit.json` → gs에서 `TARGET='{"body":5600,"hair":1200,"eyes":320,"tiara":1200,"jacket":2600,"sshirt":700,"skirt":1000,"heels":500}' COVERS=jacket,sshirt,skirt,heels NORMAL_MESHES=body,jacket python3 ../decimate.py p_suit.json suit_tmp.json` → `LIPS=0 BROW=1 python3 ../textures_game.py suit_tmp.json <출력>` → `python3 ../outfits/game_skirt_sit.py <출력>/hero_game.json <출력>/hero_game.json skirt` → json에 `"heel":{"foot":40,"toe":40,"lift":0.0545}` 넣어 `chars/bess/suit_game.json`, 그림 jacket·sshirt·skirt·heels.jpg 복사(몸·머리·눈·티아라 그림은 드레스와 같은 파일). 삼각형 13,716
+- 카드 사진 `img/chars/bess.webp` = `node tools/characters/card_photo.js bess <png>`(드레스)
