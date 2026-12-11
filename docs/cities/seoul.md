@@ -133,3 +133,24 @@
 - 서초파라곤(서초대로74길 29, 지도 bld 45, 47m)·강남역 한화오벨리스크(74길 27, bld 572, 45m): 시안 docs/mockups/seoul_paragon.html A1·B1, 실제 사진 seoul_paragon_ref.jpg·seoul_obelisk_ref.jpg(당근 부동산 단지 페이지). extras.js 끝 pgBuild·obBuild(엔진 건물 대신 그림, 엔진 기본 상점 없음). 게임 모습 seoul_paragon_ingame.png·seoul_obelisk_cu_ingame.png
 - 파라곤: 북쪽 끝이 낮은 4단 계단 + 유리 경사(사진은 74길에서 동쪽을 보고 찍어 왼쪽=북쪽), 크림색 세로 구역 2곳은 5.7m부터(아래는 청류벽·스타벅스 간판). 스타벅스는 사용자 답 "서초파라곤 1층" → 지금 자리(74길 쪽 면, 청류벽 옆) 그대로 둠. 엔진 상점이 사라져 이제 파라곤 1층으로 보임
 - 오벨리스크는 파라곤 북쪽(시안 C 그림은 남쪽으로 잘못 그림). 74길 쪽 1층 CU(OSM 점, 진열대 그림)·남쪽 옆 bread&co·고리 조형물
+- CU를 왼편(북쪽) 가게 자리까지 넓힘(간판 17m). 깐부치킨·파라곤·오벨리스크 배포 요청함(8b5f09f) → `git fetch origin main` 후 CHANGELOG·실제 주소로 반영 확인
+
+## 서울6 → 서울7 (2026-12-10, 사용자가 "서울7에서"라고 해서 넘김)
+- 브랜치 claude/seoul-flatmerge
+- 할 일(사용자 요청): "CU 뒷건물 바나프레소 앞문·후문 다 만들기". 사용자가 건물 주소를 **서초대로78길 26**이라고 알려 줌
+- 서울6이 잘못 짚은 것: 강남대로 359 대우도씨에빛2(지금 shops4의 바나프레소 앞문, roadEdge(84,339,'Gangnam-daero'))로 보고 시안 docs/mockups/seoul_banapresso_back.html을 만듦 → 사용자 주소와 다름. 서초대로78길 26을 nominatim·OSM으로 찾아 그 건물의 앞문·후문을 다시 시안으로(실제 사진 먼저 찾기). 지금 강남대로 359 바나프레소를 옮길지·그대로 둘지는 사용자에게 번호로 묻기
+- 참고: 오벨리스크(bld 572) 동쪽은 강남대로55길, 그 건너 bld 2813(22.7,297.5, 59m)·2155(22,327)·2191, 그 동쪽이 서초대로78길. 사진 찾기는 당근 부동산 단지 페이지(realty.daangn.com/complexes/<id>)의 매물 사진에 외관이 섞여 있을 때가 있음. OSM은 mail.ru overpass(504가 나면 api.openstreetmap.org/api/0.6/... 직접)
+
+## 서울7 (2026-12-10)
+- 바나프레소 삼성타운점(서초대로78길 26 강남선인빌딩, 지도 bld 2812 가운데 16.3,283.2, 55m): 사용자 선택 시안 docs/mockups/seoul_banapresso_samsungtown.html 2번. extras.js shops4: 앞문 roadEdge(29.8,279.7,'Seocho-daero 78-gil')(정식 가게, 예전 359 모양), 후문 roadEdge(7.6,291,'Gangnam-daero 55-gil')(면 남쪽, 작은 유리문 + 세로 돌출 간판, 밤 분홍 네온). 강남대로 359 바나프레소는 사용자 선택으로 없앰. 그 건물 엔진 기본 상점은 noShop으로 뺌(isSI). 가게·건물 실제 사진은 못 찾음(다이닝코드·식신 등 자동 접속 거부, 카카오 검색은 막힘). 게임 모습 seoul_banapresso_samsungtown_ingame.png·_back_ingame.png
+- 놀란치킨 강남역점(서초대로74길 29 1층): 사용자 말씀대로 파라곤 뒤편(55길 쪽 면) 북쪽 끝, 바나프레소 후문 쪽. 시안 seoul_nolan.html 1번, extras.js shops4 roadEdge(-7,316,'Gangnam-daero 55-gil') 폭 14m. 실제 사진 못 찾음. 게임 모습 seoul_nolan_ingame.png
+
+## 서울7 → 서울8 (2026-12-10, 사용자가 "서울8"이라고 해서 넘김)
+- 브랜치 claude/seoul-flatmerge. 배포 요청함(75b41dd, 바나프레소 삼성타운점 앞문·후문 + 놀란치킨) → `git fetch origin main` 후 CHANGELOG·실제 주소(https://cityarcade21.github.io/)로 반영 확인. 확인 전에는 완료라고 말하지 않음
+- 남은 일 후보(사용자가 아직 고르지 않음, 번호로 물어보기): ① 실제 주소에서 반영 확인 ② 파라곤 뒷면(55길 쪽) 놀란치킨 남쪽 나머지 1층에 가게 채우기(지금 간판 없는 유리 벽) ③ 강남선인빌딩(bld 2812) 앞문 옆·북쪽 면 맨 벽에 가게 채우기(noShop으로 엔진 기본 상점을 뺐기 때문)
+- 사진 찾기 메모: 다이닝코드·식신·오슬로우·autoreserve는 자동 접속 거부, 망고플레이트는 닫힘. OSM 가게 목록은 api.openstreetmap.org/api/0.6/map.json?bbox=... 직접(overpass 거울은 504)
+
+## 서울8 (2026-12-10~11)
+- 강남역 사거리 막힘 신고 → 원인은 엔진 ISL_S(지운 섬 둘레 1m 고리가 투명한 벽). 전체 조사 결과 36곳(서울 9·릴 15·파리 6·제네바 4·잠실 1·호놀룰루 1). 어려운 일 12→13에 넘김. 도구 tools/tests/drive_map.js·isl_ring.js
+- 오벨리스크 CU 걸어 들어가기(사용자 "문 열려있고 들어가게", 시안 docs/mockups/seoul_cu_front 1번): extras.js obBuild. 1층 CU 자리(u CA~CB, 74길 면에서 7m)를 비우고 가게 안을 그림. 건물 b.open으로 그 자리를 건물에서 빼고, CX.walkBlock이 유리·옆벽·안쪽 벽·진열대·계산대를 막아 문(2.4m)으로만 드나듦. 시험 창 window.__cuWalk(x,z)
+- 걸어 들어가는 가게 4곳(사용자 "스타벅스 치킨집 바나프레소 다 들어갈 수 있게"): extras.js walkIn(X,부모,{x,z 벽 위,nx,nz,w,d,gh,k 꾸밈}). 엔진 건물 벽은 뚫을 수 없어 가게 안(renderOrder -0.8)을 먼저 그리고, 벽 바로 앞 깊이만 쓰는 판(-0.7, 앞면만)이 그 자리 벽을 가림. 부딪힘은 처음 가까이 올 때 X.inBuilding으로 건물을 찾아 b.open을 붙이고 CX.walkBlock이 유리·벽·가구를 막음. 청류벽·바나프레소 후문·던킨·지오다노(k.rack 옷걸이)·파이브가이즈·CGV(k.empty)·맥도날드도 2026-12-11 추가(모두 11곳, window.__wi). 엔진 건물 벽 가게는 엔진 기본 1층 상점(벽 앞 0.07m)이 유리를 가리므로 그 건물 noShop(extras.js WI 아래 NS 점 목록). 게임 모습 docs/mockups/seoul_walkin_ingame.jpg. three r128엔 removeFromParent가 없음(parent.remove 사용)

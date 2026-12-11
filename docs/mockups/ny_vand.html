@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>원 밴더빌트 시안</title>
+<style>
+body{margin:0;background:#1b1d24;font-family:Arial,"Noto Sans KR",sans-serif;color:#eee}
+.wrap{display:flex;gap:22px;padding:22px;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:8px;align-items:center}
+.cap{font-size:17px;font-weight:700;width:390px}
+.cap small{display:block;font-weight:400;font-size:13px;color:#bbb;margin-top:3px;line-height:1.4;min-height:54px}
+.ph{width:390px;height:844px;border-radius:26px;overflow:hidden;position:relative}
+.ref{width:300px;height:844px;display:flex;flex-direction:column;gap:6px}
+.ref div{flex:1;background:#000 center/cover;border-radius:12px}
+svg{display:block}
+</style></head><body>
+<div class="wrap">
+<div class="col"><div class="cap">실제 · 원 밴더빌트<small>그랜드 센트럴 바로 서쪽, 42~43번가(427m). 네 개의 유리 기둥이 맞물려 위로 갈수록 좁아지고, 층마다 연한 테라코타 띠, 꼭대기 첨탑, 위쪽에 전망대 SUMMIT</small></div><div class="ref"><div style="background-image:url(ny_vand_ref/r1.jpg)"></div><div style="background-image:url(ny_vand_ref/r3.jpg)"></div></div></div>
+<div class="col"><div class="cap">지금 게임<small>지도 건물 덩어리(427m) 그대로, 네모난 민 벽</small></div><div class="ph" id="p0"></div></div>
+<div class="col"><div class="cap">1안 · 실제 모양<small>네 기둥이 높이를 달리해 끝나며 계단처럼 좁아지는 유리 탑 + 층마다 연한 테라코타 띠 + 꼭대기 첨탑</small></div><div class="ph" id="p1"></div></div>
+<div class="col"><div class="cap">2안 · 1안 + 전망대<small>위쪽 세 층을 통유리 전망대 SUMMIT로(유리 상자가 살짝 튀어나옴, 안에 사람 그림자) + 1층 그랜드 센트럴 쪽 유리 입구</small></div><div class="ph" id="p2"></div></div>
+<div class="col"><div class="cap">3안 · 1안 + 밤<small>창 불빛 무작위, 첨탑을 흰빛으로 밝힘, 꼭대기 빨간 항공등</small></div><div class="ph" id="p3"></div></div>
+<div class="col"><div class="cap">4안 · 2안 + 밤<small>3안의 밤 모습에 전망대가 따뜻하게 빛나고, 입구 유리도 빛남</small></div><div class="ph" id="p4"></div></div>
+</div>
+<script>
+const W=390,H=844,CX=195,BASE=720;
+function rnd(s){return()=>(s=(s*16807)%2147483647)/2147483647}
+const R=(x,y,w,h,f,o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${o}/>`;
+const P=(pts,f,o='')=>`<polygon points="${pts.map(p=>p.join(',')).join(' ')}" fill="${f}" ${o}/>`;
+// 맞물린 기둥: [위 y, 아래 반폭 왼, 아래 반폭 오, 위 반폭 왼, 위 반폭 오, 밝기]
+const VOL=[[430,78,74,60,58,.80],[250,64,58,40,44,.92],[150,44,40,26,22,1],[108,22,26,14,12,.88]];
+function glass(night,seed,lit,summit){const r=rnd(seed);let s='';
+  VOL.forEach(([yt,bl,br,tl,tr,k],vi)=>{
+    const pts=[[CX-bl,BASE],[CX+br,BASE],[CX+tr,yt],[CX-tl,yt]];
+    const c=night?`rgb(${30*k|0},${36*k|0},${58*k|0})`:`rgb(${118*k|0},${126*k|0},${140*k|0})`;
+    s+=P(pts,c);
+    // 오른쪽 그늘
+    s+=P([[CX+br*.55,BASE],[CX+br,BASE],[CX+tr,yt],[CX+tr*.55,yt]],night?'rgba(0,0,0,.25)':'rgba(20,24,40,.25)');
+    // 층 띠(테라코타)·밤 창
+    for(let y=yt+4;y<BASE-4;y+=6){const f=(BASE-y)/(BASE-yt),hl=bl+(tl-bl)*f,hr=br+(tr-br)*f;
+      if(!night)s+=R(CX-hl,y,hl+hr,1.3,'#d9c3a8','opacity=".75"');
+      else for(let x=CX-hl+2;x<CX+hr-3;x+=4.5){const v=r();if(v<lit)s+=R(x,y-3,3,3,v<lit*.3?'#fff3cc':'#f2c56c')}}
+    s+=R(CX-tl,yt,tl+tr,1.5,night?'#6a7088':'#e6eef6');
+  });
+  // 첨탑
+  s+=R(CX-1.6,30,3.2,78,night?'#ffffff':'#d8dde4');
+  return s}
+function summitBox(night){let s='';const y0=160,y1=190,hl=44,hr=40;   // 위쪽 세 층 유리 상자(조금 튀어나옴)
+  s+=R(CX-hl-5,y0,hl+hr+10,y1-y0,night?'rgba(255,214,140,.85)':'rgba(205,232,245,.85)','stroke="#f0f6fa" stroke-width="1"');
+  for(let x=CX-hl-5;x<CX+hr+5;x+=10)s+=R(x,y0,.8,y1-y0,night?'#c89a50':'#9fb4c4');
+  const r=rnd(11);for(let i=0;i<14;i++){const x=CX-hl+r()*(hl+hr-4),h=6+r()*3;s+=R(x,y1-h,2.2,h,night?'#5a3a20':'#3a4656')}
+  s+=`<text x="${CX}" y="${y0-4}" font-size="7" text-anchor="middle" fill="${night?'#ffe2a0':'#ffffff'}" font-weight="bold" letter-spacing="2">SUMMIT</text>`;
+  return s}
+function entrance(night){return R(CX-40,BASE-34,80,34,night?'#ffdca0':'#a8c4d4','stroke="#d0d8de" stroke-width="1"')+(()=>{let s='';for(let x=CX-40;x<=CX+40;x+=10)s+=R(x,BASE-34,1,34,'#7c8a96');return s})()+R(CX-46,BASE-38,92,4,'#c8b49a')}
+function scene(id,mode){const nt=mode>=3;
+  let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${nt?'#0b1030':'#3f8fe6'}"/><stop offset="1" stop-color="${nt?'#2a2c55':'#a9d2f5'}"/></linearGradient>
+  <radialGradient id="sp" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".8"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  </defs>`+R(0,0,W,H,'url(#sky)');
+  if(mode==0){s+=R(CX-80,60,160,BASE-60,'#6a7a96')+R(CX+40,60,40,BASE-60,'#58667e');}
+  else{s+=glass(nt,7,.5);
+    if(nt){s+=`<ellipse cx="${CX}" cy="70" rx="14" ry="44" fill="url(#sp)"/>`+`<circle cx="${CX}" cy="30" r="3" fill="#ff3030"/><circle cx="${CX}" cy="30" r="8" fill="#ff3030" opacity=".3"/>`}
+    if(mode==2||mode==4)s+=summitBox(nt)+entrance(nt);}
+  // 왼쪽 매디슨 쪽 건물, 오른쪽 그랜드 센트럴(낮은 베이지 돌)
+  const L=nt?'#2a2a3c':'#7a6a8a';s+=P([[0,330],[70,520],[70,H],[0,H]],L);
+  s+=R(300,560,90,BASE-560,nt?'#4a4232':'#cdb98c')+R(300,556,90,6,nt?'#5a5040':'#e0cfa4');
+  for(const x of [312,336,360])s+=R(x,600,16,60,nt?'#ffcc70':'#6a6a74','rx="8"');
+  if(nt){const r=rnd(5);for(let i=0;i<30;i++){const x=8+r()*55,y=360+x*2+r()*300;if(y<BASE-8)s+=R(x,y,4,5,'#f5c56a')}}
+  s+=R(0,BASE,W,H-BASE,nt?'#1c1c22':'#6f6f74')+R(0,BASE+40,W,3,'#e8e8e8','opacity=".5"');
+  for(let i=0;i<6;i++)s+=R(30+i*60,BASE+70,34,4,'#eee','opacity=".6"');
+  s+=`</svg>`;document.getElementById(id).innerHTML=s}
+[0,1,2,3,4].forEach(m=>scene('p'+m,m));
+</script></body></html>
