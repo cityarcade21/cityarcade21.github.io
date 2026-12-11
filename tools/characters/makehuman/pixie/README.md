@@ -433,3 +433,9 @@
 - 케이 시안 찍는 법: 스크래치에 room1009/outfits·lib/three.min.js(같은 폴더에도 복사)·outfits/view.html을 두고 http.server → `view.html?base=base.json&outfit=pixie.json&cam=full|side|back|room&w=540&h=810`, document.title이 done이 되면 찍음. slip.py는 scipy 필요(`pip install scipy`). 도구를 돌리면 outfits/__pycache__가 생기니 지울 것
 - 사용자 선택 대기(고르지 않으면 하지 않음): 요정의 마법 뒤 모습을 바꾸기 전 가슴 몸으로 다시 만들기, 팔 벌린 자세(v51), 허리 굵기(v39), 마법 연출, 커밋 기록의 마네킹 그림 지우기, 귀걸이 반짝임 크기
 - 사용자 취향(이번 세션): 비교는 왼쪽·오른쪽 나란히, 새로 올린 가슴보다 원래 모습을 더 좋아함, 케이 옷은 "작은 옷을 훔쳐 입은 것이라 꽉 끼게·짧게". 케이 맨몸 사진은 예전 정책대로 스크래치에서 파일로만 보냄(서 있는 기본 자세)
+
+## v54 사진 20장 · 뒷머리 길이 후보 5종 (시안은 저장소에 두지 않음, 2026-12-11 사용자 선택 대기, 요정12 세션)
+- 케이 옷장: 요정 원피스를 `room1009/outfits/list.json`에 `pixie_01`로 넣고 배포 요청함(기록은 `docs/room1009_outfits.md` 맨 아래)
+- 사용자 "요정 다양한 포즈와 다양한 각도와 줌인도 포함해서 사진20장": 확정 모습(v53, 귀걸이 포함)으로 찍어 보냄. 포즈 값(run.py 장면): 짜잔(s_v21 첫 장면), 서기 `arms raise -30 fwd 4`, 날기 `arms raise 5 fwd -15 elbow 15` + `pxLeg({l:{thigh:[6,0,0],calf:55,foot:45},r:{thigh:[-6,0,0],calf:25,foot:45},sup:'r'})` + spine [-8,0,0], 한 발 들기 `pxLeg({l:{calf:85,foot:40},r:{foot:35,toe:-35},sup:'r'})`, 손 흔들기 r `raise 30 fwd 10 elbow 100 twist -90`, 허리 손 `raise -10 fwd -20 elbow 95 twist 60`, 수줍음 `raise -45 fwd 25 elbow 35 twist -40` + head [14,-12,8], 뒤돌아보기 yaw 150에 head [0,-55,0], 가리키기 r `raise 55 fwd 35 elbow 10`
+- 찍기 메모: 팔 raise는 -45쯤이 차렷, 0이 30도 벌림, 40이 거의 수평. 허벅지를 30도쯤 들면 원피스 밑단으로 살이 뚫고 나오니 허벅지는 6도 안쪽으로 두고 무릎 아래(calf)만 접을 것. 줌인은 `at:'spine_03'`(윗몸)·`at:'head'`(얼굴)로 뼈를 겨눠야 가운데 옴. run.py 결과의 _0000은 빈 장이고 _0001부터 장면
+- 사용자 "뒷머리가 좀 긴것같은데 5종류로": make.sh에 `HLEN`(hairlen 배율, 기본 2.4)을 더하고 본체만 다시 만들어 후보 5종을 뒤·옆·앞으로 보냄. A 2.4(지금) / B 2.0 / C 1.7 / D 1.4 / E 1.1(목덜미). 사용자 선택 대기. 고르면 그 값을 본체 make.sh에 `HLEN=값`으로 쓸 것(귀 도구용 W0·E0·N 세 벌은 2.4 그대로여도 됨. 귀 도구는 몸만 봄)
