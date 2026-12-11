@@ -56,7 +56,7 @@ def band():
     for k, a in enumerate(A):
         d = np.array([np.sin(a), np.cos(a), 0]); q = c + d * Rr[k]
         for i in range(NB):
-            b = 2 * np.pi * i / NB; P.append(q + d * rt * 0.6 * np.cos(b) + np.array([0, 0, 1]) * rt * 1.4 * np.sin(b)); uv.append([i / NB, k / NA])
+            b = 2 * np.pi * i / NB; P.append(q + d * rt * 0.6 * np.cos(b) + np.array([0, 0, 1]) * rt * 1.4 * np.sin(b)); uv.append([i / NB, 0.0])   # 머리띠 uv 세로 0(귀만 세로 0~1: 흔들림에 쓸 수 있음)
     F = []
     for k in range(NA - 1):
         for i in range(NB):
@@ -76,4 +76,4 @@ def pack(m, Ps, Us, Fs):
 for m in O['meshes']:
     if m['name'] == 'ears': pack(m, PO, UO, FO)
     if m['name'] == 'earin': pack(m, PI, UI, FI)
-json.dump(O, open(DST, 'w'))
+json.dump(O, open(DST, 'w'), separators=(',', ':'))
