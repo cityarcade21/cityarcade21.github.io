@@ -34,6 +34,7 @@ python3 -I rig.py $M $O $O/model.json $O/r.json >/dev/null
 SC=$(python3 -c "import numpy as np,sys;b=np.load(sys.argv[1])[:13380];print(17.2/(b[:,1].max()-b[:,1].min()))" $O/base.npy)
 python3 scale.py $O/r.json $O/r.json $SC   # 맨발 키 172cm
 # 가슴 부피만 줄이기(2026-12-11): VG_BUSTZ=0.7 이면 가슴이 앞으로 솟은 양만 0.7배(밑면 넓이 그대로). 가슴 밑면 안쪽을 둘레로 채운 벽을 기준으로 함
+VG_BUSTZ=${VG_BUSTZ-0.65}   # 확정 65%(2026-12-11 사용자 선택 B). 끄려면 VG_BUSTZ=""
 if [ -n "$VG_BUSTZ" ]; then python3 -I vega/bust_volume.py $O/r.json $O/r.json $VG_BUSTZ; fi
 [ -n "$STAGE1" ] && exit 0
 python3 -I vega/paint_vega.py $O/r.json $R/sys $O/skin.jpg

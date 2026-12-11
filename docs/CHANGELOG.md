@@ -964,3 +964,4 @@
 - (0.363) 2026-12-12 배포: 세리나 전용 대사 182줄·목소리 sfx/ember·자막 + 시험 그림 undefined_*.png 지움
 - (0.363) 2026-12-12 Pages 배포 단계 시간 초과(빌드 성공)로 이 줄을 더해 다시 올림. 오늘 시간 초과 3번째(4c9e583·e6fa824·38ffd97)
 - 2026-12-11 네이비스3: NAVIS 가슴을 가운데로 모으고 둥글게(크기 3단계 그대로, breast-dist-decr 1·point-decr .5), chars/navis 다시 만듦. gear_vega.py에 LOOK nochest(가슴판만 빼기)
+- 2026-12-11 네이비스3: NAVIS 가슴 부피 65%(밑면 넓이·모양 그대로, bust_volume.py), chars/navis 다시 만듦
