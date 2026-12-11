@@ -205,7 +205,7 @@ if VEST:
         i = int(np.argmin(np.abs(np.linspace(Xv[0, 0, 1], Xv[-1, 0, 1], Rv) - y))); row = Xv[i]; row = row[row[:, 2] > zc]; return row[np.argmin(np.abs(row[:, 0] - x)), 2]
     py0, py1 = E('POY0', 2.75), E('POY1', 3.75)
     for cx in (-0.78, 0.0, 0.78):   # 탄창 주머니 3개
-        zf_ = max(zfront(py0, cx), zfront(py1, cx)) - 0.06; gparts.append(box((cx - 0.34, py0, zf_), (cx + 0.34, py1, zf_ + 0.42), 0.02, 0.48))
+        zf_ = max(zfront(py0, cx), zfront(py1, cx)) - 0.06; gparts.append(box((cx - 0.34, py0, zf_), (cx + 0.34, py1, zf_ + 0.42), 0.02, 0.38))
     gpos, guv, gF, _, gsp = combine(gparts); GW = near_weights(B, gpos, trunk)
     if E('PACK', 0):
         zb_ = min(Xv[Rv // 3][:, 2]) + E('PKZ', 0.4); hd = E('PKD', 1.8) / 2; hw = E('PKW', 1.25); y0, y1 = E('PKY0', 2.5), E('PKY1', 6.3)   # 둥근 배낭(둥근 네모 단면을 위아래로, 윗면은 둥글게)
@@ -217,7 +217,20 @@ if VEST:
         pu_[:, 0] = np.where(pu_[:, 0] >= 0.98, 0.98, pu_[:, 0]); pk = (pp_, pu_, pf_[:, [0, 2, 1]])   # 면 방향 뒤집음(바깥이 앞면)
         n0 = len(gpos); gpos = np.vstack([gpos, pk[0]]); guv = np.vstack([guv, pk[1]]); gF = np.vstack([gF, pk[2] + n0])
         PW_ = np.zeros((len(pk[0]), B.NB)); PW_[:, B.bn.index('spine_03')] = 0.7; PW_[:, B.bn.index('spine_02')] = 0.3; GW = np.vstack([GW, PW_])
+    kparts_, kws_ = [], []
+    if E('KNEE', 0):   # 무릎 보호대: 무릎 앞을 감싸는 굽은 판(위는 허벅지, 아래는 종아리 뼈를 따름). 그림 u .40~.48
+        for sd in ('l', 'r'):
+            th_, ca_ = B.bone('thigh_' + sd), B.bone('calf_' + sd); kp = np.array(ca_['head']); dk = np.array(ca_['tail']) - kp; dk /= np.linalg.norm(dk)
+            q = B.P[(np.abs(B.P[:, 1] - kp[1]) < 0.25) & (np.sign(B.P[:, 0]) == np.sign(kp[0])) & ~B.isarm]; rk = np.percentile(np.linalg.norm((q - kp)[:, [0, 2]], axis=1), 95) + POFF + E('LOOSE', 0.05) + 0.1
+            ak = np.linspace(-1.0, 1.0, 9); hk = np.linspace(-0.55, 0.4, 5)
+            Xk = np.stack([np.stack([kp + dk * h + np.array([np.sin(a), 0, np.cos(a)]) * (rk + 0.04 * np.cos(h * 3)) for a in ak]) for h in hk])
+            kp_, ku_, kf_ = grid_mesh(Xk, np.tile(np.linspace(0.40, 0.48, 9), (5, 1)), np.tile(np.linspace(0.03, 0.97, 5)[:, None], (1, 9)), closed_u=False)
+            KWk = np.zeros((len(kp_), B.NB)); wt = np.repeat(np.linspace(0, 1, 5), 9)   # 위 2줄은 허벅지, 아래는 종아리
+            KWk[:, B.bn.index('thigh_' + sd)] = 1 - np.clip(wt * 1.6, 0, 1); KWk[:, B.bn.index('calf_' + sd)] = np.clip(wt * 1.6, 0, 1)
+            kparts_.append((kp_, ku_, kf_, np.ones(len(kp_)))); kws_.append(KWk)
     meshes.append(mesh_json('gear', bw(gpos), guv, gF, GW, B.NB, 'gear_' + TV + '.jpg', {'rough': 0.85}, nsmooth=0))
+    if kparts_:
+        kpos, kuv, kF, _, _ = combine(kparts_); meshes.append(mesh_json('knee', bw(kpos), kuv, kF, np.vstack(kws_), B.NB, 'gear_' + TV + '.jpg', {'double': True, 'rough': 0.6}, nsmooth=1))
 SODE = E('SODE', 0)   # 2026-12-11 잭의상4 사무라이 갑옷: 어깨 가리개(소데). 값 = 위팔에서 띄울 거리. 위팔 바깥쪽 반 둘레를 덮는 판, 아래로 갈수록 벌어짐
 if SODE:
     odp = []
@@ -306,6 +319,11 @@ if HAT:
             w_ = E('KWT', 0.24) * (1 - 0.6 * hs)
             Xk = np.stack([np.stack([cx - sg * w_ * 0.7, cy - w_ * 0.4, cz], 1), np.stack([cx + sg * w_ * 0.7, cy + w_ * 0.4, cz], 1)])
             parts_h.append(grid_mesh(Xk, np.tile(np.linspace(0.975, 0.995, 9), (2, 1)), np.array([[0.2] * 9, [0.8] * 9]), closed_u=False))
+    if E('GOGGLE', 0):   # 2026-12-11 잭의상4: 헬멧 앞 이마 위에 올려 둔 고글(검은 렌즈 띠). 그림 u .7~1
+        jg = 3; tv = np.linspace(-0.75, 0.75, 13); rr_ = np.linalg.norm((X[jg] - Cc)[:, [0, 2]], axis=1); rg = np.interp(tv % (2 * np.pi), np.append(tq, 2 * np.pi), np.append(rr_, rr_[0])) + 0.07
+        yg = np.interp(tv % (2 * np.pi), np.append(tq, 2 * np.pi), np.append(X[jg, :, 1], X[jg, 0, 1]))
+        Xg = np.stack([np.stack([np.sin(tv) * (rg + 0.03 * k) + Cc[0], yg + dy_, np.cos(tv) * (rg + 0.03 * k) + Cc[2]], 1) for k, dy_ in ((0, -0.18), (1, -0.05), (1, 0.1), (0, 0.22))])
+        parts_h.append(grid_mesh(Xg, np.tile(np.linspace(0.72, 0.98, 13), (4, 1)), np.tile(np.array([0.05, 0.35, 0.65, 0.95])[:, None], (1, 13)), closed_u=False))
     if HAT == 'helm':    # 코 가리개
         zf = rim(7.6, E('HGAP', 0.2))[0] + C0[2]
         Xn = np.array([[[-0.07, 7.62, zf + 0.02], [0.07, 7.62, zf + 0.02]], [[-0.06, 7.05, zf + 0.12], [0.06, 7.05, zf + 0.12]]])
