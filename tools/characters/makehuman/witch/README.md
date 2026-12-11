@@ -97,3 +97,11 @@
 - 대사: `docs/DEEPDARK_LINES.md`(일반 19상황 182줄). 성격은 차갑고 느긋하며 비웃듯 말함, 고양이 이름은 녹스(Nyx)
 - 목소리: Kokoro `bf_emma` 속도 0.9로 임시로 정함. 후보 4개 들어 보기 `docs/mockups/deepdark_voice.mp3`(1 bf_emma / 2 af_nicole / 3 bf_isabella / 4 af_bella, 번호는 남자 목소리 am_onyx가 읽음)
 - 전체 목소리 파일(`sfx/deepdark/`)은 게임에 연결할 때 `tools/voice/jack_lines.py` 방식으로 만든다(Kokoro 모델은 kokoro-onnx model-files-v1.0 릴리스)
+
+## "마녀4" → "마녀5" 인수인계 (2026-12-11)
+
+- 확정: 얼굴 A, 머리 Q, 옷 2차 시안, 가슴 E + 5cm 올림, 코트 떨어짐 B(DRAPE 0.35), 자세 A, 이름 딥다크. 전신 `docs/mockups/witch_v3.jpg`, 자세 `docs/mockups/witch_poses.jpg`
+- 대사 182줄 `docs/DEEPDARK_LINES.md`(임시안, 사용자가 "임의로" 정하라고 함)
+- **사용자 답을 기다리는 것 2개**: ① 목소리 1 bf_emma(권장, 지금 임시값) / 2 af_nicole / 3 bf_isabella / 4 af_bella, 들어 보기 `docs/mockups/deepdark_voice.mp3` ② 다음 할 일: 1 걷기·운전 자세에서 코트 자락 확인(권장) / 2 머리 가닥 끝·이마 / 3 게임용 가벼운 모델 / 4 고르기 카드 시안 / 5 전부 다 하기
+- 재료 다시 받기: "마녀2 인수인계" 방법 그대로(약 1분, 만들기 약 15초). 목소리는 Kokoro(`python3 -m venv venv && ./venv/bin/pip install kokoro-onnx soundfile`, 모델은 github.com/thewh1teagle/kokoro-onnx 릴리스 model-files-v1.0)
+- 게임(index.html, chars/)은 아직 건드리지 않음
