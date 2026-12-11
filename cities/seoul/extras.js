@@ -418,7 +418,8 @@ function walkIn(X,par,o){const THREE=X.THREE,K=o.k,w=o.w,d=o.d,gh=o.gh||3.6,DH=1
    const t=new THREE.CanvasTexture(c);add(new THREE.PlaneGeometry(cw,1).translate(w/4-cw/4,2.4,-d+.03),new THREE.MeshLambertMaterial({map:t,emissive:0xffffff,emissiveMap:t}))}
   // 탁자 + 의자(문 앞 통로는 비움)
   const tm=L(K.table,K.tableE),sm=L(K.chair);
-  for(let s=1.9;s<d-2.2;s+=1.9)for(let u=-w/2+1.1;u<w/2-.8;u+=2.2){if(Math.abs(u)<DH+.8)continue;
+  const nc=Math.max(1,Math.floor((w-1.2)/2.2));   // 2026-12-11 사용자 "커피집도 테이블과 의자": 가운데 맞춘 줄, 문 앞(첫 줄 가운데)만 비움
+  for(let s=1.6;s<d-2;s+=1.8)for(let k=0;k<nc;k++){const u=(k-(nc-1)/2)*2.2;if(Math.abs(u)<DH+.8&&s<3)continue;
     bx(u,.72,s,.75,.05,.75,tm,1);bx(u,.36,s,.1,.7,.1,tm);for(const q of [-.65,.65])bx(u+q,.23,s,.4,.46,.4,sm,1)}
   // 통유리 + 창틀 + 열린 문(양옆으로 밀린 유리문 두 장)
   const glM=new THREE.MeshLambertMaterial({color:0xcfe0e6,transparent:true,opacity:.2,depthWrite:false,side:THREE.DoubleSide}),frM=L(K.frame||0x3a3c40);
