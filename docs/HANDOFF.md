@@ -3,6 +3,13 @@
 새 대화에서 먼저 읽는 문서입니다. 작업 규칙은 `CLAUDE.md`에 있습니다.
 2026-12-04에 사용량을 줄이려고 짧게 나눴습니다. **이 문서만 읽고 시작하고, 아래 "주제별 문서"는 그 주제를 고칠 때만 읽습니다.**
 
+## 새 인물 "공주" (2026-12-11 시작, 게임에는 아직 넣지 않음)
+
+- 기록·만드는 법 전부: `tools/characters/makehuman/princess/README.md`. 한 번에 만들기 `bash tools/characters/makehuman/princess/make_all.sh <작업폴더>`
+- 사용자 선택: 콘셉트 A 정통 드레스(`docs/mockups/princess_char.png`) → 얼굴 2번 + 윗입술 도톰 + 단정한 올림머리 + 옆선 조금 좁힘(`docs/mockups/princess_face_final.jpg`). 드레스 색·모양은 아직 안 고름(임시 분홍)
+- 사용자 지적 기억할 것: 케이 얼굴 그대로면 안 됨, 얼굴을 좁힐 때 눈·코·입은 그대로 두고 옆선만(`face_narrow.py`)
+- "공주2" 세션이 이어서 함: 전반 다듬기 + 전신사진 3장. 브랜치 `claude/eloquent-mendel-rekkd3`
+
 ## 행인3 → "행인4" 인수인계 (2026-12-10)
 
 - 행인3이 한 일: 얼굴 보정(fbdb607)이 0.338에 배포된 것 확인(머리 653삼각형). 새 행인 시안 `docs/mockups/ped_newtypes.png` → 사용자 선택(군인 1·3, 학생 1·3, 영웅 4종 전부, 군인·학생 3%·영웅 1%) → 어려운 일 13이 구현·배포(위 절, 영웅 부품 12개·도시별 비율 style.pedHero 0.342). 얼굴 비교 그림(ped_face_diff F2·R2 대비)은 사용자가 안 하기로 함
