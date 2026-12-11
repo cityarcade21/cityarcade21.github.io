@@ -81,12 +81,19 @@ if L['glove'] < 1:
     buv = np.array(body['uv'], float)
     for f in bd.F[gl[bd.F].all(1)]:
         dr.polygon([(buv[i, 0] * W_, (1 - buv[i, 1]) * H_) for i in f], fill=(246, 244, 240), outline=(246, 244, 240))
+if L.get('scalp'):   # 가닥 머리 사이로 살이 비치지 않게 머리카락 밑 두피를 머리색으로 칠한다
+    from scipy.spatial import cKDTree
+    hp_ = np.array(next(m for m in B['meshes'] if m['name'] == 'hair')['pos'], float); dh, _ = cKDTree(hp_).query(bd.P)
+    sc_ = (dh < L['scalp']) & (bd.P[:, 1] > 7.0) & ~((bd.P[:, 2] > 0.55) & (bd.P[:, 1] < 7.95)); buv = np.array(body['uv'], float); col = tuple(int(c * 0.8) for c in L['hair'])
+    for f in bd.F[sc_[bd.F].all(1)]:
+        dr.polygon([(buv[i, 0] * W_, (1 - buv[i, 1]) * H_) for i in f], fill=col, outline=col)
 bt.save(OUT + '/p_body.jpg', quality=90); body['tex'] = 'p_body.jpg'
 
 # 5) 머리: 갈색으로 물들이고 정수리 뒤에 올림머리(둥근 쪽)
 hm = next(m for m in B['meshes'] if m['name'] == 'hair'); hi = Image.open(os.path.join(D, hm['tex'])).convert('RGBA'); a = np.asarray(hi).astype(float)
-lum = a[..., :3].mean(2, keepdims=True); lum = lum / max(np.percentile(lum[a[..., 3] > 128], 80), 1)
-a[..., :3] = np.clip(lum ** 1.3 * np.array(L['hair']) * 1.25, 0, 255)
+lum = a[..., :3].mean(2, keepdims=True); mk_ = a[..., 3] > 128; lo_, hi_ = np.percentile(lum[mk_], 5), np.percentile(lum[mk_], 95)
+tt_ = np.clip((lum - lo_) / max(hi_ - lo_, 1), 0, 1)   # 원래 그림이 검정·금발·얼룩이어도 같은 갈색 범위로(어두운 결 0.55 ~ 밝은 결 1.3)
+a[..., :3] = np.clip((0.55 + 0.75 * tt_) * np.array(L['hair']), 0, 255)
 Image.fromarray(a.astype(np.uint8)).save(OUT + '/p_hair.png'); hm['tex'] = 'p_hair.png'
 HP = np.array(hm['pos'], float); extra = []
 # 눈동자·눈썹 색: 파란 홍채를 갈색 계열로(채도 있는 곳만), 눈썹은 머리색에 맞춰 어둡게
@@ -119,12 +126,19 @@ if L['bun']:
 
 # 6) 티아라: 머리 위 앞쪽 반 바퀴, 뾰족한 봉우리 7개(가운데가 가장 높음)
 if L['tiara_h'] > 0:
-    hc = np.array([0, 0, 0.1]); n = 85; ph = np.radians(np.linspace(-80, 80, n)); yb0 = HP[:, 1].max() - 0.33
-    hx, hz = HP[:, 0] - hc[0], HP[:, 2] - hc[2]; ha = np.arctan2(hx, hz); hr = np.hypot(hx, hz)
+    hc = np.array([0, 0, 0.1]); n = 85; ph = np.radians(np.linspace(-80, 80, n))
+    TP_ = HP if L.get('tiara_on', 'hair') == 'hair' else bd.P[bd.P[:, 1] > 7.6]     # 'skull': 머리카락이 가닥·쪽이라 울퉁불퉁할 때는 머리뼈 모양에 얹는다
+    yb0 = (HP[:, 1].max() - 0.33) if L.get('tiara_on', 'hair') == 'hair' else bd.P[:, 1].max() - 0.2
+    HPk = HP; HP = TP_
+    hx, hz = HP[:, 0] - hc[0], HP[:, 2] - hc[2]; ha = np.arctan2(hx, hz); hr = np.hypot(hx, hz); RRt = []
+    for a_ in ph:
+        yb = yb0 - 0.22 * (1 - np.cos(a_)); band = (np.abs(HP[:, 1] - yb) < 0.12) & (np.abs((ha - a_ + np.pi) % (2 * np.pi) - np.pi) < 0.2)
+        RRt.append(hr[band].max() if band.any() else 0.75)
+    RRt = np.convolve(np.pad(RRt, 6, mode='edge'), np.ones(13) / 13, 'valid') + L.get('tiara_off', 0.03)
     pk = np.linspace(-1, 1, 7); pts = []; uvs = []
     for i, a_ in enumerate(ph):
         yb = yb0 - 0.22 * (1 - np.cos(a_)); band = (np.abs(HP[:, 1] - yb) < 0.12) & (np.abs((ha - a_ + np.pi) % (2 * np.pi) - np.pi) < 0.2)
-        rr = (hr[band].max() if band.any() else 0.75) + 0.03
+        rr = RRt[i]
         s = a_ / ph[-1]; d = np.abs(s - pk).min() / (pk[1] - pk[0]) * 2          # 0 봉우리 ~ 1 골
         hgt = L['tiara_h'] * (0.22 + (1 - d) * (0.78 if abs(s) < 0.05 else 0.5 * (1 - 0.35 * abs(s))))
         b_ = np.array([np.sin(a_) * rr, yb, hc[2] + np.cos(a_) * rr]); pts += [b_, b_ + [0, hgt, 0] - 0.12 * hgt * np.array([np.sin(a_), 0, np.cos(a_)])]

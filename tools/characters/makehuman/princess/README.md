@@ -24,3 +24,13 @@
 - 시안 `docs/mockups/princess_lips_10.jpg`, 값 `faces/lips/l01~l10.json`(2번 얼굴 + 입 값): 1 얇음 / 2 도톰 / 3 아랫입술만 도톰 / 4 윗입술 도톰(하트) / 5 작은 앵두 입 / 6 넓은 입 / 7 입꼬리 올라감 / 8 윗입술 산 또렷 / 9 둥글고 매끈 / 10 앞으로 나온 도톰
 - 얼굴만 찍기: `VW=1080 VH=1620 MHDIR=<출력> MODEL=princess.json python3 ../gallery/run.py face_shot.json <접두어>`
 - 입술 색은 모두 같음(케이 화장 그림). 모양만 다름
+
+## 헤어스타일 10종 (2026-12-11, 사용자 선택: 입술 4번 윗입술 도톰 = faces/lips/l04.json, "헤어스타일 10종")
+
+- 시안 `docs/mockups/princess_hair_10.jpg`(줄마다 정면·비스듬히·뒤). 모두 CC0, 갈색으로 물들임
+  1 Messy Bun(자료 번호 3542) / 2 Brown hair with bun(2477) / 3 Reverse French Braid Bun(1337) / 4 French Braid(1335) / 5 Double Braid(1336) / 6 Four Strand Braid(200) / 7 Southern Belle Ringlets(176) / 8 fhair01(2893) / 9 기본 재료 long01 / 10 기본 재료 ponytail01
+- 받기: ../README.md 1번의 assets.json에서 nid로 찾아 obj·mhclo·mhmat·diffuse를 `<재료>/sysx/comm/h<번호>/`에 둔다
+- 만들기: `HAIR=comm/h3542 ONLYF=1 bash make_base_p.sh <재료> <작업>/t <작업>/b faces/lips/l04.json` → `python3 hair_swap.py <얼굴 옮긴 몸 m04> <작업>/t/out/f.json <머리 그림> <작업>/h` → `python3 make_princess.py <작업>/h <출력> looks/v1_nobun.json` → 사진 `hair_shot.json`
+- looks 값 추가: scalp(머리카락 밑 두피를 머리색으로 칠하는 거리), tiara_on:"skull"(티아라를 머리뼈 모양에 얹음), tiara_off
+- 뺀 것: O4saken long01(1471, 가닥이 흩어져 지저분), Princess Irulan Wig(126, 다른 작품 인물 이름)
+- 알려진 흠: 두피 칠 가장자리가 계단처럼 각짐(1·6·10번 이마선), 3~5번은 앞머리가 한쪽 눈썹을 덮음, 삼각형 4천~1만(6번 19,214)이라 게임용은 줄여야 함
