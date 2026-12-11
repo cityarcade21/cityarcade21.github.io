@@ -161,3 +161,13 @@
 - 출렁임: make_witch.sh 기본 `JIG=1`이 코트 만든 뒤 `outfits/bust_jiggle_rig.py`(MIDX=0.35, 가운데 끈 덜 움직이게 — K는 MIDX 0 그대로)와 `witch/jig_gear.py`(코트 점에 가까운 몸 점의 가슴 뼈 가중치를 옮김)를 부름. 게임에서 breast 뼈가 움직이는 것 확인(걷기 중 최대 약 0.08). 3cm 위아래로 밀어 봐도 코트를 뚫지 않음
 - 케이 옷 입히기 시안(2026-12-11 사용자 "칵테일드레스 1개"): `witch/kay_outfit.py <몸> <케이 옷 도구> <출력> [그림]` — 딥다크 몸 높이를 케이 높이(발·골반·가슴 꼭대기·어깨·머리)로 구간별로 옮겨 케이 도구를 돌리고 되돌림. 칵테일: 몸은 bare softlift 2cm + 부츠, `POST="python3 ../../room1009/cocktail_uv.py {o};SIDEFIX=1 FLAT=2 WRAP=0 DEPTH=0.65 python3 ../../room1009/cocktail_neck.py {k} {o} {o}"`, 그림 cocktail_04(버건디 벨벳). 케이 값 DEPTH 0.76은 딥다크에서 유두가 드러남 → 사용자 "6.5" DEPTH=0.65 + SIDEFIX=1(안 하면 윗선 위로 틈이 비침). 남은 흠: 부츠 위끝 들쭉날쭉·발가락 비침, 화장 없는 피부 그림, 가슴이 통처럼 한 덩어리. 게임 옷 갈아입기는 아직 없음
 - 팔 IK `gallery/armik.js`(2026-12-11 마녀7): `EXTRA=armik.js`, 장면 o.post에서 `armIK(P,{l:"back",r:"back"})`(back·top·neck·wide 또는 머리 기준 [[손목],[손바닥]]). 손목·손바닥 두 점을 목표에 맞추고 팔이 머리를 뚫거나 얼굴 앞을 지나면 벌점, 거친 격자 출발 → 좌표 하강. `{debug:0.12}`면 목표(빨강 손목·파랑 손바닥·초록 머리 중심)와 실제 뼈(노랑)를 공으로 그림. 처음엔 머리 크기를 head 뼈 길이로 재서 목표가 머리 속에 들어가 실패 → 몸 점으로 잼
+
+## "마녀7" → "딥다크8" 인수인계 (2026-12-11)
+
+- 브랜치 `claude/modest-bardeen-nyugcb`. 게임 반영·배포 요청 끝난 것: 가슴 맨몸 0cm + 옷 입은 모델 SOFT 2cm, 코르셋 윗선 테두리 없음(CBC=none), 출렁임 뼈(JIG=1). 배포 세션에 커밋 9e978af로 요청함 → 실제 주소(https://cityarcade21.github.io/ VERSION·CHANGELOG)에서 `?char=deepdark`로 직접 확인해야 완료
+- 재료(세션마다 다시 받음): mpfb2 zip → `<재료>/mpfb/`, 기본 재료 zip → `<재료>/sys/`, 머리 Q(nid 2667) → `<재료>/sys/comm/h2667/`(hair.png = diffuse). 약 1분. scipy 필요(`pip install scipy`)
+- 칵테일 드레스 시안(게임 미반영): 위 "케이 옷 입히기 시안" 항목. 앞단 6.5cm(DEPTH 0.65 + SIDEFIX=1) — 사용자가 6.5를 말함, 고른 것인지 확정 질문은 아직. 남은 흠: 부츠 위끝 들쭉날쭉·발가락 비침(케이 하이힐로 바꿀 것), 화장 없는 피부 그림(bare 몸이 skin_base라서. 드레스 몸은 paint_witch 화장만 칠한 그림 필요). 가슴 둘로 나누기는 하지 않음(케이 칵테일 때 사용자가 "한 덩어리처럼"을 원함). 게임 옷 갈아입기는 딥다크에 없음
+- 팔 IK `gallery/armik.js`(위 항목). 사용자: "개선되면 스킬로 저장해야 될 듯" → 후보 A~D(뒤통수·정수리·목 뒤·넓게) 보냈고 어느 것을 쓸지·100장 다시 만들지 답 없음
+- 맨몸 100장 장면: 스크래치 `p_y60.json`(shots_yoga20 × yaw 0·120·−120, EXTRA=yoga.js) + `p_b40.json`(shots_body20 + yaw ±60·줌 바꾼 20). 따로 찍어야 화면이 맞음. 흠: body20 4번 장면(팔 머리 뒤)이 팔이 얼굴 앞을 가로지름 → armIK로 바꿀 것, 줌인 몇 장 머리·발 잘림
+- 남은 흠(예전부터): 왼쪽 가슴 안쪽 멍 얼룩(피부 그림), 등 가운데 이음선, 왼쪽 엉덩이 옆 얼룩, 고개 기울이면 정수리 빈 곳, 팔짱 낄 때 팔이 가슴에 파고듦
+- 다른 인물 사진(이 세션에서 요청받아 찍음, 저장소 변화 없음): 세리나 `ember/make_ember.sh`(재료폴더에 mpfb·sysx 이름, 머리 1677), 네이비스는 `claude/sweet-cray-pnoyua` 브랜치의 `tools/characters/makehuman/vega/`(STAGE1=1 + paint_vega, 몸이 금속판 무늬라 "맨몸"은 기계 몸 — 보라 피부 몸으로 다시 찍을지 사용자 답 없음). 픽시는 어린 캐릭터라 알몸 대신 톱·마네킹만(답 없음)
