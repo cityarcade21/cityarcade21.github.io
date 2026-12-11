@@ -22,3 +22,9 @@
 - A long01 / B braid01 / C ponytail01 / D bob01 / E bob02(이상 기본 재료 CC0) / F comm/h1681 Blunt Bob with Bangs / G comm/h1685 Inverted Bob with Bangs / H comm/h2895 twintails(그림 없음) / I comm/h3542 Messy Bun / J comm/h2810 Straight Bangs(이상 커뮤니티 CC0, `../README.md`의 assets.json에서 nid로 받아 `sys/comm/h<번호>/`에 둔다)
 - 쓰지 않은 것(파일 머리글이 CC0가 아님): 1336·2893·126·176(AGPL3), 1471·1337(CC BY)
 - 초승달 장식은 머리 앞면에 맞춰 놓이므로 머리 모양에 따라 높이가 달라짐. 깃은 짧은 머리에서 뒤까지 다 보임
+
+## 머리 모양 10종 더, K~T (2026-12-11 사용자: "포니테일 그나마 괜찮고 10종류 더")
+
+- 그림 `docs/mockups/witch_hairs2.jpg`. 포니테일 변형은 `hairmix.py`(make_witch.sh가 부름): 설정에 둘째 머리 부품 `hair2`(tex hair2.png, `HAIRSRC2`)를 넣고 `MIX=bangs`(앞머리만 남김)·`MIX=sides`(얼굴 옆 가닥만), `TAIL=1.7`(꼬리 길이 배수)
+- K 포니테일+일자 앞머리(hair2 comm/h2810, MIX=bangs) / L 긴 포니테일(TAIL=1.7) / M 포니테일+옆머리(hair2 long01, MIX=sides) / N 긴 포니테일+앞머리 / O comm/h2479 / P comm/h1404(가시처럼 깨져 보임) / Q comm/h2667 / R comm/h2811 / S comm/h1689 / T comm/h2808
+- 이용 조건 때문에 쓰지 않은 것(AGPL3): 182·200·207·174·253·936·1334·1335·2477·2892

@@ -19,6 +19,10 @@ b = L(HS, "RGBA") if HS != "none" else np.dstack([np.full((64, 64, 3), 128.), np
 l = b[..., :3].mean(2) / 255.; m = b[..., 3] > 40
 lo, hi = np.percentile(l[m], 5), np.percentile(l[m], 95); l = np.clip((l - lo) / max(hi - lo, 1e-3), 0, 1)
 b[..., :3] = (0.5 + 0.55 * l)[..., None] * np.array([222, 224, 236]); save(b, "hair.png", "RGBA")   # 은발
+if os.environ.get("HAIRSRC2"):   # 섞어 쓰는 둘째 머리(hair2) 그림
+    b = L(os.environ["HAIRSRC2"], "RGBA"); l = b[..., :3].mean(2) / 255.; m = b[..., 3] > 40
+    lo, hi = np.percentile(l[m], 5), np.percentile(l[m], 95); l = np.clip((l - lo) / max(hi - lo, 1e-3), 0, 1)
+    b[..., :3] = (0.5 + 0.55 * l)[..., None] * np.array([222, 224, 236]); save(b, "hair2.png", "RGBA")
 e = L("eyes/materials/brown_eye.png", "RGBA"); r, gg, bb = e[..., 0], e[..., 1], e[..., 2]
 sat = e[..., :3].max(2) - e[..., :3].min(2); lum = e[..., :3].mean(2); iris = (sat > 28) & (r > bb)
 e[..., :3][iris] = (np.clip(lum[iris] / 85., 0.35, 1.7)[:, None] * np.array([240, 36, 60]))   # 붉은 눈동자
