@@ -2,7 +2,7 @@
 # 마녀(고스 마녀, 2026-12-11) 만들기. 케이·잭과 같은 MakeHuman 스크립트를 쓴다.
 # bash make_witch.sh <재료폴더> <출력폴더>   (재료폴더 = mpfb/mpfb/data + sys/, 받는 주소는 ../README.md)
 # 결과: <출력>/witch.json(고해상도)
-export LIFT=${LIFT-5} CTOP=${CTOP:-4.654} DRAPE=${DRAPE-0.35}   # 확정 가슴: E + 5cm 올림, 코르셋 윗선, 코트 떨어짐 B(2026-12-11)
+export LIFT=${LIFT-} CTOP=${CTOP:-5.0} DRAPE=${DRAPE-0.35}   # 확정 가슴: E, 올리기 없음(2026-12-11 마녀7, 둥근 모양), 코르셋 윗선, 코트 떨어짐 B(2026-12-11)
 export HAIRSRC=${HAIRSRC:-comm/h2667/hair.png} HAIRFIX=${HAIRFIX-1}   # 확정 머리 Q(커뮤니티 CC0 hair1, sys/comm/h2667에 받아 둔다)
 set -e; R=${1:?재료폴더}; O=${2:?출력폴더}; mkdir -p "$O"; cd "$(dirname "$0")/.."
 M=$R/mpfb/mpfb/data
