@@ -26,13 +26,17 @@ zc = float(np.median([zz[np.nanargmax([surf(x, z) for z in zz])] for x in xr[:12
 yr = np.array([surf(x, zc) for x in xr]); yr = np.where(np.isnan(yr), np.nanmin(yr), yr); sl = np.gradient(yr, xr)
 drop = [x for x, g in zip(xr, sl) if x > XI + 0.3 and g < -float(os.environ.get('EPSL', 1.0))]
 XO = min(XO, (drop[0] - 0.04) if drop else XO)
+XOD = XO; XO = XO + E('EPOVER', 0)   # EPOVER: 어깨 끝을 넘어 평평하게 내미는 길이(2026-12-11 세리나4 견장 키우기, 기본 0)
 NU, NV = 10, 5; us = np.linspace(XI, XO, NU); vs = np.linspace(-1, 1, NV); tip = XI + W * 0.45
 hw = lambda x: W / 2 * min(1.0, 0.25 + 0.75 * (x - XI) / (tip - XI))
 G = np.array([[[x, 0, zc + v * hw(x)] for v in vs] for x in us])
 for i in range(NU):
-    for j in range(NV): G[i, j, 1] = surf(G[i, j, 0], G[i, j, 2])
+    for j in range(NV): G[i, j, 1] = surf(min(G[i, j, 0], XOD), G[i, j, 2])
     G[i, :, 1] = np.where(np.isnan(G[i, :, 1]), np.nanmax(G[i, :, 1]), G[i, :, 1])
 for i in range(NU): G[i, :, 1] = np.median(G[i, :, 1]) * 0.35 + G[i, :, 1] * 0.65   # 너무 휘지 않게 조금 펴기(딱딱한 판 느낌)
+if E('EPFLAT', 0) > 0:   # 넓은 견장(2026-12-11 세리나4): 폭 방향은 줄마다 가장 높은 곳에 평평하게, 길이 방향은 부드럽게(깃 높이를 따라 접히지 않게)
+    yrow = G[:, :, 1].max(1); yrow = np.convolve(np.r_[yrow[0], yrow, yrow[-1]], [0.25, 0.5, 0.25], 'valid')
+    G[:, :, 1] = yrow[:, None] - 0.05 * (vs[None, :] ** 2)
 G[:, :, 1] += 0.015 + LIFT * np.clip((us - XI) / (XO - XI), 0, 1)[:, None] * 0.5
 top = G + [0, TH, 0]; bot = G
 pos, nrm, uv, idx = [], [], [], []
@@ -43,6 +47,8 @@ def face(vs_, u):
     for i in range(1, len(vs_) - 1): idx += [k, k + i, k + i + 1]
 for i in range(NU - 1):
     for j in range(NV - 1): face([top[i, j], top[i, j + 1], top[i + 1, j + 1], top[i + 1, j]], 0.25)
+for i in range(NU - 1):   # 밑면(어깨 끝을 넘어 내민 판의 아래가 비어 보이지 않게, 2026-12-11 세리나4)
+    for j in range(NV - 1): face([bot[i, j], bot[i + 1, j], bot[i + 1, j + 1], bot[i, j + 1]], 0.25)
 for i in range(NU - 1):
     face([top[i, 0], top[i + 1, 0], bot[i + 1, 0], bot[i, 0]], 0.25); face([top[i, -1], bot[i, -1], bot[i + 1, -1], top[i + 1, -1]], 0.25)
 face([top[0, j] for j in range(NV)] + [bot[0, j] for j in range(NV)][::-1], 0.25); face([top[-1, j] for j in range(NV)][::-1] + [bot[-1, j] for j in range(NV)], 0.25)
@@ -56,6 +62,7 @@ idx = idx + [n0 + i for i in idx]
 Pq = P[UVc[:, 1] < 0.98]; kq = np.nonzero(UVc[:, 1] < 0.98)[0]   # 뼈 묶음: 가까운 코트 몸판 점 6개의 무게를 거리로 섞음(한 점만 쓰면 깃·소매 점에 걸려 자세를 잡을 때 판 끝이 들림)
 NB = SI.shape[1]; si = np.zeros((len(pos), NB), int); sw = np.zeros((len(pos), NB))
 for i, p_ in enumerate(pos):
+    p_ = np.array([np.sign(p_[0]) * min(abs(p_[0]), XOD - 0.05), p_[1], p_[2]])   # 어깨 끝을 넘어 내민 부분은 어깨 끝 무게를 씀(팔을 따라 접히지 않게)
     d2 = ((Pq - p_) ** 2).sum(1); nn = np.argsort(d2)[:6]; wv = 1 / (np.sqrt(d2[nn]) + 0.02); wv /= wv.sum(); acc = {}
     for k, w_ in zip(kq[nn], wv):
         for b, bw in zip(SI[k], SW[k]): acc[int(b)] = acc.get(int(b), 0) + w_ * bw

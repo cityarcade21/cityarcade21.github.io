@@ -20,7 +20,31 @@ ct = np.array(c['pos']).reshape(-1, 3)[np.array(c['uv']).reshape(-1, 2)[:, 1] < 
 if len(ct):
     BPc = np.array(b['pos']).reshape(-1, 3)[F].mean(1); hid_i = np.nonzero(~keep)[0]
     dmin = np.sqrt(((BPc[hid_i][:, None, :] - ct[None, :, :]) ** 2).sum(2).min(1)); keep[hid_i[(dmin < E('EDGEKEEP', 0.45)) & (BPc[hid_i][:, 1] > 3.0)]] = True
+# V 바닥 가슴 사이(복장뼈 앞)는 몸 면을 남긴다: 가슴을 모은 뒤 그 틈으로 배경이 비치던 것을 막음(2026-12-11 세리나4)
+BPc = np.array(b['pos']).reshape(-1, 3)[F].mean(1)
+keep |= (np.abs(BPc[:, 0]) < E('VKEEPX', 0.6)) & (BPc[:, 1] > 3.0) & (BPc[:, 1] < 4.8) & (BPc[:, 2] > 0.6)
+# 소매 끝 가까이의 팔뚝 살도 남긴다: 팔을 앞으로 뻗으면 소매 속이 들여다보여 배경이 비쳤음(2026-12-11 세리나4)
+_cp = np.array(c['pos']).reshape(-1, 3); _cu = np.array(c['uv']).reshape(-1, 2)
+ring = _cp[(_cu[:, 1] >= 0.975) & (_cp[:, 1] < 4.0)]
+if len(ring):
+    hid_i = np.nonzero(~keep)[0]; dmin = np.sqrt(((BPc[hid_i][:, None, :] - ring[None, ::4, :]) ** 2).sum(2).min(1))
+    keep[hid_i[dmin < E('ARMKEEP', 1.8)]] = True
 b['idx'] = F[keep].ravel().tolist()
+# 소매 끝 안감(2026-12-11 세리나4): 코트는 게임에서 한쪽 면만 그려 팔을 앞으로 뻗으면 소매 안으로 배경이 비쳤다.
+# 소매 끝(uv v >= CUFFV) 면을 뒤집어 살짝 안으로 넣은 어두운 안감을 더한다. 겉모양은 그대로
+P0 = np.array(c['pos']).reshape(-1, 3); U0 = np.array(c['uv']).reshape(-1, 2); N0 = np.array(c['n']).reshape(-1, 3)
+CF = np.array(c['idx']).reshape(-1, 3); cuff = (U0[CF][:, :, 1] >= E('CUFFV', 0.85)).all(1) & (P0[CF][:, :, 1] < 4.0).all(1)
+if cuff.any():
+    vi = np.unique(CF[cuff]); mp = -np.ones(len(P0), int); mp[vi] = len(P0) + np.arange(len(vi))
+    c['pos'] = np.round(np.concatenate([P0, P0[vi] - N0[vi] * 0.012]), 4).tolist()
+    c['uv'] = np.concatenate([U0, U0[vi]]).tolist(); c['n'] = np.round(np.concatenate([N0, -N0[vi]]), 3).ravel().tolist()
+    nw = len(c['skinIndex']) // len(P0)
+    for k in ('skinIndex', 'skinWeight'):
+        a = np.array(c[k]).reshape(len(P0), nw); c[k] = np.concatenate([a, a[vi]]).ravel().tolist()
+    if 'col' in c:
+        c['col'] = list(c['col']) + [0.55] * len(vi)
+    c['idx'] = np.concatenate([CF, mp[CF[cuff]][:, ::-1]]).ravel().tolist()
+    print('cuff lining tris', int(cuff.sum()))
 P = np.array(c['pos']).reshape(-1, 3); UV = np.array(c['uv']).reshape(-1, 2)
 SI = np.array(c['skinIndex']).reshape(len(P), -1); SW = np.array(c['skinWeight']).reshape(len(P), -1)
 panel = (UV[:, 1] < 0.79) & (np.abs(P[:, 0]) < 1.6)

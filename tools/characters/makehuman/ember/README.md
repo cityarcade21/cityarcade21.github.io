@@ -138,3 +138,14 @@
 - 찍기: `MHDIR=<출력> MODEL=ember_coat.json timeout 240 python3 gallery/run.py ember/shots.json <접두어>`(서 있기 6장), 스킬 자세는 `ember/skill_pose.json`(2장)
 - 흰 틈 실마리: 가슴 모으기(breast-dist-decr 1.0) 뒤 V 바닥 틈이 커짐. `belt_em.py`의 EDGEKEEP(코트 윗선 근처 몸 면은 남김)·shirt.py의 YV/VJ 쪽을 볼 것. 흰색은 몸 면이 아니라 코트 안쪽 면(뒷면)일 수 있음 → 코트 double·안쪽 색 확인
 - 사용자 성향: 요청하지 않은 옷 모양 변경을 싫어함. 디자인 변경은 시안 먼저(후보 3~4개 한 장), 실제 캐릭터를 닮게 만드는 요청은 받지 않음
+
+## 세리나4: 흰 틈 고치기 + 견장 키우기 후보 (2026-12-11)
+
+- 흰 틈은 흰색이 아니라 배경이 비친 것이었다(몸 면을 지운 곳 + 코트는 게임·그림 모두 한쪽 면만 그림). 옷 모양은 그대로
+  - V 바닥: `belt_em.py`가 가슴 사이(|x|<0.6, y 3.0~4.8, 앞쪽) 몸 면을 지우지 않음(`VKEEPX`)
+  - 소매 끝: 소매 끝 쪽(uv v ≥ `CUFFV` 0.85) 면을 뒤집어 0.012 안으로 넣은 어두운 안감(col 0.55)을 코트에 더하고, 소매 끝에서 `ARMKEEP` 1.8 안의 팔뚝 살은 지우지 않음
+  - 전후 그림 `docs/mockups/ember_gapfix.jpg`(위: 상반신 앞 / 가운데: 비스듬히 / 아래: 스킬 자세)
+- 견장 키우기 후보 그림 `docs/mockups/ember_epaulet_size4.jpg`(지금 + a~d, 위부터 상반신 앞·비스듬히·뒤·전신 비스듬히)
+  - a `EPW=0.8 EPTH=0.11 EPOVER=0.05` · b `EPW=0.95 EPXI=1.0 EPTH=0.12 EPOVER=0.12` · c `EPW=1.0 EPXI=1.05 EPTH=0.13 EPOVER=0.2 EPFLAT=1` · d `EPW=1.1 EPXI=1.05 EPTH=0.15 EPOVER=0.3 EPFLAT=1`
+  - `epaulet_em.py` 새 옵션(기본 0이라 지금 모습 그대로): `EPOVER`(어깨 끝을 넘어 평평하게 내미는 길이, 내민 부분은 어깨 끝 뼈 무게를 씀), `EPFLAT`(폭 방향을 평평한 판으로). 밑면도 더함
+  - 흠: 비스듬히 볼 때 가까운 어깨에서 깃 조각이 견장 위로 조금 보임(지금 모습에도 있음)
