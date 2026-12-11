@@ -21,7 +21,8 @@ dx, dz = np.sin(th), np.cos(th)
 # 앞 길: 무릎 위를 지나 정강이를 따라
 z0 = r0 * dz; Lf = np.maximum(DK - z0, 0.2); a = np.deg2rad(52)
 wl = {'A': 1.0, 'B': 0.85, 'C': 1.0}[V]
-fx = dx * r0 * wl; s1 = np.minimum(s, Lf); s2 = np.minimum(np.maximum(s - Lf, 0), (YLAP - YFL) / np.cos(a))   # 바닥에 닿으면 남는 천은 밑단에 모임
+fx = dx * np.minimum(r0, {'A': 2.8, 'B': 2.1, 'C': 2.8}[V]) * wl;   # 무릎 위 폭(무릎 ±1.4)
+s1 = np.minimum(s, Lf); s2 = np.minimum(np.maximum(s - Lf, 0), (YLAP - YFL) / np.cos(a))   # 바닥에 닿으면 남는 천은 밑단에 모임
 F = np.stack([fx * (1 + 0.04 * s2), Y0 + (YLAP - Y0) * ss(s1 / 0.6) - s2 * np.cos(a), z0 + s1 + s2 * np.sin(a)], 1)
 F[:, 1] = np.maximum(F[:, 1], YFL)
 # 옆·뒤 길: 좌석까지 내려가서 바깥으로 퍼짐
@@ -32,6 +33,16 @@ N = f * F + (1 - f) * S_
 P[sk] = N[sk]
 si[sk] = [PEL, 0, 0, 0]; sw[sk] = [1, 0, 0, 0]; g['skinIndex'] = si.ravel().tolist(); g['skinWeight'] = sw.ravel().tolist()   # 앉은 다리 뼈에 끌려가지 않게 골반에만
 idx = np.array(g['idx']).reshape(-1, 3)
+SM = int(os.environ.get('SMOOTH', {'A': 0, 'B': 12, 'C': 0}[V]))   # 무릎 모서리·옆 날개를 매끈하게(라플라스 다듬기, 움직인 점만)
+if SM:
+    from scipy.sparse import coo_matrix
+    key = np.unique(np.round(P, 3), axis=0, return_inverse=True)[1].ravel()   # 그림 이음매에서 갈라진 점을 하나로
+    e = np.concatenate([idx[:, [0, 1]], idx[:, [1, 2]], idx[:, [2, 0]]]); e = key[e]; n_ = key.max() + 1
+    A_ = coo_matrix((np.ones(len(e) * 2), (np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 0]])), shape=(n_, n_)).tocsr(); A_.data[:] = 1
+    deg = np.asarray(A_.sum(1)).ravel(); Q = np.zeros((n_, 3)); np.add.at(Q, key, P); cnt = np.bincount(key, minlength=n_); Q /= cnt[:, None]
+    mv = np.zeros(n_, bool); mv[key[sk & (s > 0.3)]] = True
+    for _ in range(SM): Q[mv] = Q[mv] * 0.4 + 0.6 * (A_ @ Q)[mv] / deg[mv, None]
+    P = Q[key]
 if V == 'C':                                                   # 무릎 조금 아래에서 자름
     cut = sk & (s > Lf + 0.8) & (dz > 0.15) | sk & (s > hs + 2.0)
     idx = idx[~cut[idx].any(1)]

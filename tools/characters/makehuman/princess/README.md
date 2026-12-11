@@ -133,3 +133,10 @@
 - **어깨 흠 고침**: 소매 조각이 아니라 피부가 성긴 드레스 윗판을 뚫고 나온 것이었음. make_princess.py에서 lowpoly일 때 어깨 둘레(높이 4.6 위, |x| > 0.75) 피부 점을 가장 가까운 드레스 면 안쪽 4mm로 넣음(211점)
 - 비교 `docs/mockups/princess_game_lowpoly.jpg`(위 원본, 아래 게임용). 게임 카메라 거리에서는 거의 같고, 가까이 보면 얼굴이 조금 각지고 웃음이 없음
 - 게임 파일(index.html, chars/)은 아직 건드리지 않음. 게임에 넣을 때 이 game 폴더를 chars/<이름>/으로 옮기면 됨
+
+## 운전석 치마 (2026-12-11 공주3, 승인 전)
+
+- 운전석 다리는 움직이지 않으므로 앉은 모양으로 미리 접은 치마를 따로 만든다(골반에만 묶음): `python3 seat_skirt.py game/hero_game.json <출력.json> A|B|C`
+- 후보 시안 `docs/mockups/princess_seat_skirt_4.jpg`(지금 / A 넓게 / B 좁게 / C 무릎까지). 사용자 선택: B를 다듬기
+- B 다듬음: 무릎 위 폭을 2.1로 묶고, 움직인 점을 라플라스로 12번 다듬어 무릎 모서리·옆 날개를 없앰(`SMOOTH`). 시안 `docs/mockups/princess_seat_skirt_B2.jpg`
+- 아직 실제 차 안에서 문·계기판을 뚫는지는 보지 않음. 게임에 넣을 때 운전석 베스만 이 모델을 쓰면 됨
