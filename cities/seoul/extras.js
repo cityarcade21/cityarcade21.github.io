@@ -808,8 +808,12 @@ const obBuild=(b,X)=>{const THREE=X.THREE,M=obMats(X),f=footAxis(b.pts),put=mkPu
   // 지도 윤곽: 서쪽 면은 틀 끝(v=±d/2)에 꼭 맞고 동쪽 면은 1.3m 비스듬 → 동쪽을 조금 줄여 튀어나옴을 줄인다
   const vW=W*f.d/2,vE=-W*(f.d/2-.6),v0=Math.min(vW,vE),v1=Math.max(vW,vE),U0=-f.w/2+.3,U1=f.w/2-.3,D=v1-v0;
   const box=(u0,u1,a,c,y0,y1,side,top)=>{const w=u1-u0,d=c-a,hh=y1-y0,sm=side?rep(X,side,d/8,hh/FL):top,lm=side?rep(X,side,w/8,hh/FL):top;return put(new THREE.BoxGeometry(w,hh,d).translate((u0+u1)/2,(y0+y1)/2,(a+c)/2),[sm,sm,top||M.roof,M.roof,lm,lm])};
-  box(U0+.4,U1-.4,v0+.4,v1-.4,0,G,null,M.roof);
-  {const m=rep(X,M.gf,1,1);const sides=[rep(X,M.gf,(D-.8)/8,1),rep(X,M.gf,(D-.8)/8,1),M.roof,M.roof,rep(X,M.gf,(U1-U0-.8)/8,1),rep(X,M.gf,(U1-U0-.8)/8,1)];put(new THREE.BoxGeometry(U1-U0-.8,G,D-.8).translate((U0+U1)/2,G/2,(v0+v1)/2),sides)}
+  // 1층: CU 자리(u CA~CB, 74길 면에서 안쪽 CD m)는 비워 걸어 들어가는 가게로(2026-12-11 사용자 요청 "문 열려 있고 들어가게", 시안 seoul_cu_front 1번 통유리+가운데 자동문)
+  const uS=Math.sin(f.ang)>0?1:-1,CU0=-4.75*uS,CA=CU0-8.2,CB=CU0+8.2,CD=7,DH=1.2,vOf=s=>vW-W*s;   // s: 74길 면에서 안쪽으로 잰 거리
+  const gfBox=(u0,u1,a,c)=>{if(u1-u0<.05||Math.abs(c-a)<.05)return;const va=Math.min(a,c),vb=Math.max(a,c);put(new THREE.BoxGeometry(u1-u0,G,vb-va).translate((u0+u1)/2,G/2,(va+vb)/2),[rep(X,M.gf,(vb-va)/8,1),rep(X,M.gf,(vb-va)/8,1),M.roof,M.roof,rep(X,M.gf,(u1-u0)/8,1),rep(X,M.gf,(u1-u0)/8,1)])};
+  const VI=W>0?v1-.4:v0+.4,VO=W>0?v0+.4:v1-.4;   // VI: 74길 쪽 1층 벽(안으로 0.4m), VO: 반대쪽
+  gfBox(U0+.4,CA,VI,VO);gfBox(CB,U1-.4,VI,VO);gfBox(CA,CB,vOf(CD+.2),VO);
+  CX.__cu={f,W,uS,vW,CA,CB,CD,DH,CU0};
   box(U0-.3,U1+.3,v0-.6,v1+.6,G,G+.8,null,M.stone);   // 1층 위 돌 처마
   box(U0,U1,v0,v1,G+.8,H,M.face,M.roof);
   for(let k=1;k<6;k++){const u=U0+(U1-U0)*k/6;for(const v of [v0-.25,v1+.25])put(new THREE.BoxGeometry(.25,H-G-1,.5).translate(u,(H+G+.8)/2,v),M.fin)}   // 흰 세로 핀
@@ -817,7 +821,6 @@ const obBuild=(b,X)=>{const THREE=X.THREE,M=obMats(X),f=footAxis(b.pts),put=mkPu
   // 74길 쪽 1층: CU(가운데, 지도 OSM 점 u≈-1) + bread&co(남쪽 옆)
   const T=c=>TX(X,c),face=vW+W*.62,rotW=W>0?0:Math.PI;
   const sign=(c,ce,w,h,u,y)=>{const pl=new THREE.PlaneGeometry(w,h);pl.rotateY(rotW);pl.translate(u,y,face);put(pl,new THREE.MeshLambertMaterial({map:T(c),emissive:0xffffff,emissiveMap:T(ce),transparent:true}))};
-  const uS=Math.sin(f.ang)>0?1:-1;   // u 가 남쪽(+z)으로 가면 1
   {const [c,x]=X.cnv(1024,64),[ce,y]=X.cnv(1024,64);x.fillStyle='#474a52';x.fillRect(0,0,1024,64);y.fillStyle='#000';y.fillRect(0,0,1024,64);
    for(const q of [x,y]){const gr=q===x?'#8cc63f':'#2e5a10';q.fillStyle=gr;q.beginPath();q.roundRect?q.roundRect(70,16,92,32,10):q.rect(70,16,92,32);q.fill();q.font='bold 19px Arial,Helvetica,sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillStyle='#fff';q.fillText('Nice to',116,33);
      q.font='900 44px Arial,Helvetica,sans-serif';q.fillStyle=q===x?'#fff':'#ddd';q.fillText('CU',212,35);q.fillStyle=gr;q.beginPath();q.roundRect?q.roundRect(262,16,700,32,10):q.rect(262,16,700,32);q.fill()}
@@ -828,13 +831,41 @@ const obBuild=(b,X)=>{const THREE=X.THREE,M=obMats(X),f=footAxis(b.pts),put=mkPu
   {const [c,x]=X.cnv(512,128),[ce,y]=X.cnv(512,128);x.fillStyle='#eef0ea';x.fillRect(0,0,512,128);y.fillStyle='#6a6a60';y.fillRect(0,0,512,128);
    const C=['#e8463c','#f2b53a','#3a7bd5','#5aa84a','#d9d9d9','#ff8a3a'];for(let r2=0;r2<4;r2++)for(let k=0;k<53;k++){x.fillStyle=C[(k*7+r2*3)%6];x.fillRect(4+k*9.6,22+r2*24,7,14)}
    x.fillStyle='#777';for(let r2=0;r2<5;r2++)x.fillRect(0,36+r2*24,512,3);x.fillStyle='#333';x.fillRect(366,10,36,118);
-   const pl=new THREE.PlaneGeometry(16.4,G-1);pl.rotateY(rotW);pl.translate(-4.75*uS,(G-1)/2,vW-W*.35);put(pl,new THREE.MeshLambertMaterial({map:T(c),emissive:0xffffff,emissiveMap:T(ce)}))}   // CU 안 진열대(유리 바로 뒤)
+   const shM=new THREE.MeshLambertMaterial({map:T(c),emissive:0xffffff,emissiveMap:T(ce)});
+   const pl=new THREE.PlaneGeometry(CB-CA-.4,G-1.2);pl.rotateY(rotW);pl.translate(CU0,(G-1.2)/2+.1,vOf(CD-.02));put(pl,shM);   // 안쪽 벽 진열대
+   const wM=new THREE.MeshLambertMaterial({color:0xf4f2ec,emissive:0x5a5850,side:THREE.DoubleSide}),flM=new THREE.MeshLambertMaterial({color:0xd8d8d2,emissive:0x3a3a36}),ceM=new THREE.MeshLambertMaterial({color:0xfffbe8,emissive:0xd8d2b8,side:THREE.DoubleSide});
+   const vm=(vOf(.4)+vOf(CD))/2,dd=CD-.4;
+   put(new THREE.PlaneGeometry(CB-CA,dd).rotateX(-Math.PI/2).translate(CU0,.03,vm),flM);   // 바닥
+   put(new THREE.PlaneGeometry(CB-CA,dd).rotateX(Math.PI/2).translate(CU0,G-.15,vm),ceM);   // 천장(밝은 조명)
+   for(const u of [CA,CB])put(new THREE.PlaneGeometry(dd,G).rotateY(Math.PI/2).translate(u,G/2,vm),wM);   // 옆벽
+   for(let k=-2;k<=2;k++)put(new THREE.BoxGeometry(.5,.12,3.6).translate(CU0+k*2.6,G-.25,vm),ceM);   // 천장 등
+   // 가운데 진열대 2줄(문 양옆, 가운데 통로) + 계산대(문 옆 북쪽)
+   const sh=(u,ww)=>{const g=new THREE.BoxGeometry(ww,1.5,.9).translate(u,.75,vOf(4.4));const sm=new THREE.MeshLambertMaterial({map:T(c),emissive:0xffffff,emissiveMap:T(ce)});sm.map.repeat.set(ww/8,.5);sm.emissiveMap.repeat.set(ww/8,.5);put(g,[wM,wM,wM,wM,sm,sm])};
+   sh(CU0-5*uS,4);sh(CU0+5*uS,4);
+   put(new THREE.BoxGeometry(2.6,1,.7).translate(CU0-3*uS,.5,vOf(1.9)),new THREE.MeshLambertMaterial({color:0x6a3a8c}));put(new THREE.BoxGeometry(2.6,.06,.8).translate(CU0-3*uS,1.03,vOf(1.9)),new THREE.MeshLambertMaterial({color:0xe8e8e0}));
+   // 통유리(창틀 1.6m마다) + 가운데 자동문 2.4m(열림: 유리문 두 장이 양옆 유리 뒤로 밀려 있음)
+   const glM=new THREE.MeshLambertMaterial({color:0xbfd8e0,transparent:true,opacity:.22,depthWrite:false,side:THREE.DoubleSide}),frM=new THREE.MeshLambertMaterial({color:0x5b5e66});
+   const gv=vOf(.4);for(const [u0,u1] of [[CA,CU0-DH],[CU0+DH,CB]]){put(new THREE.PlaneGeometry(u1-u0,G-.3).translate((u0+u1)/2,(G-.3)/2,gv),glM);
+     for(let u=u0;u<=u1+.01;u+=(u1-u0)/Math.round((u1-u0)/1.6))put(new THREE.BoxGeometry(.08,G-.3,.12).translate(u,(G-.3)/2,gv),frM)}
+   put(new THREE.BoxGeometry(CB-CA,.1,.14).translate(CU0,.05,gv),frM);put(new THREE.BoxGeometry(CB-CA,.14,.14).translate(CU0,G-.3,gv),frM);put(new THREE.BoxGeometry(2*DH+.2,.3,.3).translate(CU0,2.6,gv),frM);   // 문 위 가로대
+   for(const sg of [-1,1]){const u=CU0+sg*(DH+.6);put(new THREE.PlaneGeometry(1.2,2.45).translate(u,1.25,vOf(.25)),glM);put(new THREE.BoxGeometry(1.24,.06,.06).translate(u,2.47,vOf(.25)),frM)}   // 열린 문짝
+   put(new THREE.PlaneGeometry(2*DH,1.2).rotateX(-Math.PI/2).translate(CU0,.025,vOf(-.5)),new THREE.MeshLambertMaterial({color:0x2a2a2a}))}   // 문 앞 매트
   // CU 앞 진열(초록 상자) + 둥근 고리 조형물(CU와 bread&co 사이 보도)
-  for(let k=0;k<3;k++)put(new THREE.BoxGeometry(.6,.5,.5).translate((-4.2+k*.7)*uS,.25+(k%2)*.5,vW+W*1.1),new THREE.MeshLambertMaterial({color:0x2f8a4a}));
+  for(let k=0;k<3;k++)put(new THREE.BoxGeometry(.6,.5,.5).translate(CA+1.2+k*.7,.25+(k%2)*.5,vW+W*1.1),new THREE.MeshLambertMaterial({color:0x2f8a4a}));
   {const ring=new THREE.Mesh(new THREE.TorusGeometry(1.6,.07,8,32),new THREE.MeshLambertMaterial({color:0xb8bcc0}));const ux=4*uS,vv=vW+W*2.6;
    const wx=f.x+ux*ca-vv*sa,wz=f.z+ux*sa+vv*ca;ring.position.set(wx,2.6,wz);ring.rotation.y=-f.ang;X.CUR.add(ring);
    const post=new THREE.Mesh(new THREE.CylinderGeometry(.22,.35,2.4,10),new THREE.MeshLambertMaterial({color:0xe0ddd5}));post.position.set(wx,1.2,wz);X.CUR.add(post);
    const seat=new THREE.Mesh(new THREE.BoxGeometry(2.4,.4,1),new THREE.MeshLambertMaterial({color:0xd8d5cc}));seat.position.set(wx,.2,wz);seat.rotation.y=-f.ang;X.CUR.add(seat)}
+  b.open=(x,z)=>{const q=cuLocal(x,z);return q.u>CA-1&&q.u<CB+1&&q.s>-1&&q.s<CD+1};   // CU 자리는 건물이 아님(걸어 들어감), 벽·유리는 아래 CX.walkBlock이 막음
   window.__obelisk={x:f.x,z:f.z,ang:f.ang,w:f.w,d:f.d,h:H,W,uS};return true};
+const cuLocal=(x,z)=>{const c=CX.__cu,f=c.f,dx=x-f.x,dz=z-f.z,ca=Math.cos(f.ang),sa=Math.sin(f.ang),v=-dx*sa+dz*ca;return {u:dx*ca+dz*sa,s:c.W*(c.vW-v)}};
+{const wb0=CX.walkBlock;CX.walkBlock=(x,z,y)=>{const c=CX.__cu;if(c){const q=cuLocal(x,z),R=.36,{CA,CB,CD,DH,CU0,uS}=c;
+  if(q.u>CA-1&&q.u<CB+1&&q.s>.04&&q.s<CD+1){   // CU 가게 안·유리·벽 둘레
+    const inRoom=q.u>CA+R&&q.u<CB-R&&q.s>.4+R&&q.s<CD-R,inDoor=q.u>CU0-DH+R&&q.u<CU0+DH-R&&q.s<1.2;
+    if(!inRoom&&!inDoor)return true;
+    const hit=(u0,u1,s0,s1)=>q.u>Math.min(u0,u1)-R&&q.u<Math.max(u0,u1)+R&&q.s>s0-R&&q.s<s1+R;
+    if(hit(CU0-7*uS,CU0-3*uS,3.95,4.85)||hit(CU0+3*uS,CU0+7*uS,3.95,4.85)||hit(CU0-4.3*uS,CU0-1.7*uS,1.55,2.25))return true;   // 진열대 2줄·계산대
+    return false}}
+  return wb0?wb0(x,z,y):undefined};window.__cuWalk=(x,z)=>({wb:CX.walkBlock(x,z,0),cu:CX.__cu})}   // 시험용
 const cb=CX.building;CX.building=(b,X)=>isPG(b)?pgBuild(b,X):isOB(b)?obBuild(b,X):cb(b,X)}
 return CX})();
