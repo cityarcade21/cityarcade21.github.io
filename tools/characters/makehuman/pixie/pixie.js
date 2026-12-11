@@ -10,7 +10,7 @@ for(const sg of[1,-1])for(const [len,wid,ang,dy] of [[4.6,1.5,.55,.3],[3.4,1.1,-
  const g=new T.ShapeGeometry(sh,24);const m=new T.Mesh(g,wm);const ln=new T.LineLoop(new T.BufferGeometry().setFromPoints(sh.getPoints(40).map(p=>new T.Vector3(p.x,p.y,0))),em);
  const w=new T.Group();w.add(m,ln);w.scale.set(sg*u,u,u);w.rotation.z=sg*ang;w.position.set(sg*.3*u,dy*u,-1.1*u);w.rotation.y=sg*.5;wg.add(w)}
 // 뾰족한 귀
-const hg=new T.Group();hg.position.copy(L('head'));
+const hg=new T.Group();hg.position.copy(L('head'));hg.scale.setScalar((opt&&opt.hs)||1);
 const sk=new T.MeshStandardMaterial({color:0xfbf3f2,emissive:0xeef6ff,emissiveIntensity:(opt&&opt.glow!=null)?opt.glow:.15,roughness:.5});
 for(const sg of[1,-1]){const cg=new T.ConeGeometry(.16*u,.75*u,10);cg.translate(0,.3*u,0);const c=new T.Mesh(cg,sk);c.scale.z=.45;c.position.set(sg*.6*u,.3*u,.12*u);c.rotation.z=-sg*1.0;hg.add(c)}
 // 꽃잎 치마

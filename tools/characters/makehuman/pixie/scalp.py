@@ -15,9 +15,18 @@ sel&=~((B[:,2]>zc-0.6)&(B[:,1]<ey+0.3))  # 볼·턱 옆은 칠하지 않음(얼�
 if os.environ.get('SCALPSIDE','1')=='0': sel&=~((B[:,2]>zc-1.2)&(B[:,1]<ey+0.1))  # 옆머리를 짧게 둘 때(hairlen FRONT=0) 귀 아래·목 옆에 머리색 얼룩이 드러나지 않게
 xm=np.abs(B[cand,0]).max(); sel&=~((np.abs(B[:,0])>0.6*xm)&(B[:,1]<ey+0.8))  # 귀 둘레는 칠하지 않음
 h=np.asarray(Image.open(sys.argv[3]).convert('RGBA')).astype(float); col=tuple(int(x) for x in (h[...,:3][h[...,3]>128].mean(0)*float(os.environ.get('SCALPK','0.7'))).clip(0,255))
-sk=Image.open(sys.argv[2]).convert('RGB'); W,Hh=sk.size; d=ImageDraw.Draw(sk)
+sk=Image.open(sys.argv[2]).convert('RGB'); W,Hh=sk.size; mk=Image.new('L',(W,Hh),0); d=ImageDraw.Draw(mk)
 n=0
 for t in I:
     if sel[t].all():
-        d.polygon([(UV[k,0]*W,(1-UV[k,1])*Hh) for k in t],fill=col); n+=1
-sk.save(sys.argv[4],quality=92); print("scalp tris",n,"color",col)
+        d.polygon([(UV[k,0]*W,(1-UV[k,1])*Hh) for k in t],fill=255); n+=1
+# SCALPTEX(기본 0): 0보다 크면 한 가지 색 대신 가는 결(밝기 얼룩)을 넣어, 머리 틈으로 보이는 두피가 납작한 점처럼 보이지 않게 한다
+TX=float(os.environ.get('SCALPTEX','0')); a=np.asarray(sk).astype(float); m=np.asarray(mk)>0
+c=np.ones((Hh,W,1))*np.array(col,float)
+if TX>0:
+    from PIL import ImageFilter
+    rs=np.random.RandomState(3); nz=Image.fromarray((rs.rand(Hh,W//6+1)*255).astype(np.uint8)).resize((W,Hh),Image.NEAREST).filter(ImageFilter.GaussianBlur(1.2))
+    nz=Image.fromarray(np.asarray(nz)).filter(ImageFilter.BoxBlur(0)); z=np.asarray(nz).astype(float)/255-0.5
+    z=np.asarray(Image.fromarray(((z+0.5)*255).astype(np.uint8)).resize((W,Hh//8)).resize((W,Hh),Image.BILINEAR)).astype(float)/255-0.5  # 세로로 길게 늘인 결
+    c=c*(1+TX*2*z[...,None])
+a[m]=c[m]; Image.fromarray(a.clip(0,255).astype(np.uint8)).save(sys.argv[4],quality=92); print("scalp tris",n,"color",col)

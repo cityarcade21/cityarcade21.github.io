@@ -154,3 +154,10 @@
 - 확정: 눈동자 E 은회색 + 얼굴 A(머리 0.93) + 입 Q 위가 좁은 세모 입. 설정은 `cfg_v17.json`(cfg_v14에 입 Q를 넣은 것), 찍기는 `s_v17.json`(s_v15에 머리 0.93을 넣은 것)
 - 다시 만들기: 'v8 확정' 1~3번(텍스처) → eye.png를 eyecolor.py `207 0.5 1.25`로 바꿈 → v15의 make.sh 한 줄에 cfg만 `pixie/cfg_v17.json` → `s_v17.json`으로 찍기
 - 남은 일: 정수리 옅은 얼룩, 뾰족 귀 아래로 보이는 사람 귀, 요정답게 작게 줄인 모습, 머리 크기 0.93을 모델에 굽기
+
+## v18 확정 (2026-12-11 사용자 선택 "전부 다 하기, 크기는 아주 조금만", 시안 docs/mockups/pixie3d_v18_confirmed.png)
+- 설정 `cfg_v18.json`(cfg_v17 + 사람 귀 줄임: ears/l·r-ear-scale-decr·lobe-decr·flap-decr·wing-decr 1.0), 찍기 `s_v18.json`(post `addPixie({glow:0.04,dim:0.8,hs:0.93,skirt:{off:1}})`, hs는 뾰족 귀를 머리 배율에 맞춤)
+- 만들기: v17 순서에서 make.sh를 `EYEFIX=0.7 FRONT=0 SCALPK=1.28 SCALPTEX=0.35 SCALPSIDE=0 FLARE=0 GAP=0.02 SM=40 HEMD=6.0 bash pixie/make.sh <R> <텍스처> <O> pixie/cfg_v18.json` → `python3 -I pixie/headscale.py <O>/m.json <O>/m.json 0.93`(머리 크기를 모델에 구움) → `python3 -I scale.py <O>/m.json <O>/m.json 0.95`(몸 전체 95%, 운전해야 해서 조금만)
+- 고친 것: 뾰족 귀 아래 사람 귀 없앰, 정수리 얼룩(SCALPK 1.28 + scalp.py `SCALPTEX` 결 무늬), 머리 0.93·몸 0.95를 모델에 구움
+- 입꼬리: 정면에서 보면 좌우가 같음. 비뚤어 보인 것은 비스듬한 각도 때문이라 그대로 둠
+- 남은 흠: 뒤통수를 위·뒤에서 가까이 보면 머리 틈으로 두피가 옅은 점 두 개로 보임(머리카락 그리는 방식·부품 숨기기로는 안 없어짐, 두피 색 차이). 멀리서는 안 보임
