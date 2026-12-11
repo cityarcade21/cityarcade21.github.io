@@ -12,7 +12,7 @@ from garment import Body, vnormals, mesh_json, top_weights
 D, OUT, LOOKF = sys.argv[1:4]; os.makedirs(OUT, exist_ok=True)
 L = dict(nk=3, hem=-7.7, rh=4.6, bell=2.2, fold=0.14, nf=12, puff=0.75, glove=0.55,
          gown=[255, 143, 192], bodice=[232, 71, 143], panel=[255, 222, 236], trim=[255, 195, 77],
-         hair=[122, 74, 42], tiara=[255, 200, 70], gem=[255, 79, 163], bun=1, tiara_h=0.42)
+         hair=[122, 74, 42], eye=[120, 78, 40], tiara=[255, 200, 70], gem=[255, 79, 163], bun=1, tiara_h=0.42)
 L.update(json.load(open(LOOKF)))
 YW = 2.8; NK = L['nk']; HEM = L['hem']
 env = dict(os.environ, HEM=str(HEM), NK=str(NK), SLEEVE='1' if NK >= 3 else '0', FL='0.3', FLF='1.15', FOLD='0.0',
@@ -89,6 +89,17 @@ lum = a[..., :3].mean(2, keepdims=True); lum = lum / max(np.percentile(lum[a[...
 a[..., :3] = np.clip(lum ** 1.3 * np.array(L['hair']) * 1.25, 0, 255)
 Image.fromarray(a.astype(np.uint8)).save(OUT + '/p_hair.png'); hm['tex'] = 'p_hair.png'
 HP = np.array(hm['pos'], float); extra = []
+# 눈동자·눈썹 색: 파란 홍채를 갈색 계열로(채도 있는 곳만), 눈썹은 머리색에 맞춰 어둡게
+import colorsys
+if L.get('eye'):
+    em = next(m for m in B['meshes'] if m['name'] == 'eyes'); ei = Image.open(os.path.join(D, em['tex'])).convert('RGBA'); hsv = np.asarray(ei.convert('RGB').convert('HSV')).astype(float)
+    th_, ts_, _ = colorsys.rgb_to_hsv(*[c / 255 for c in L['eye']]); k_ = (hsv[..., 1] > 60) & (hsv[..., 0] > 70) & (hsv[..., 0] < 190)   # 파랑·초록 홍채만(흰자·실핏줄은 그대로)
+    hsv[..., 0] = np.where(k_, th_ * 255, hsv[..., 0]); hsv[..., 1] = np.where(k_, np.clip(hsv[..., 1] * ts_ / 0.5, 0, 255), hsv[..., 1]); hsv[..., 2] = np.where(k_, hsv[..., 2] * L.get('eye_v', 0.9), hsv[..., 2])
+    e2 = Image.fromarray(hsv.astype(np.uint8), 'HSV').convert('RGBA'); e2.putalpha(ei.getchannel('A')); e2.save(OUT + '/p_eyes.png'); em['tex'] = 'p_eyes.png'
+bm = next((m for m in B['meshes'] if m['name'] == 'brows'), None)
+if bm:
+    bi = np.asarray(Image.open(os.path.join(D, bm['tex'])).convert('RGBA')).astype(float); bi[..., :3] = np.array(L['hair']) * 0.55
+    Image.fromarray(bi.astype(np.uint8)).save(OUT + '/p_brows.png'); bm['tex'] = 'p_brows.png'
 def ell(c, rad, nu=20, nv=12):
     u = np.linspace(0, 2 * np.pi, nu + 1); v = np.linspace(0, np.pi, nv + 1); uu_, vv_ = np.meshgrid(u, v)
     p = np.stack([np.sin(vv_) * np.sin(uu_), np.cos(vv_), np.sin(vv_) * np.cos(uu_)], -1) * rad + c
@@ -120,7 +131,7 @@ if L['tiara_h'] > 0:
         uvs += [[i / (n - 1), 0.9], [i / (n - 1), 0.1]]
     f = []
     for i in range(n - 1): f += [[2 * i, 2 * i + 2, 2 * i + 1], [2 * i + 1, 2 * i + 2, 2 * i + 3]]
-    t_ = np.zeros((32, 256, 3)) + L['tiara']; t_[:, 122:134] = L['gem']; t_[24:] *= 0.8
+    t_ = np.zeros((32, 256, 3)) + L['tiara']; t_[9:21, 123:133] = L['gem']; t_[24:] *= 0.8
     Image.fromarray(t_.astype(np.uint8)).save(OUT + '/tiara.jpg')
     extra.append(mesh_json('tiara', np.array(pts), np.array(uvs), np.array(f), head_w(len(pts)), bd.NB, 'tiara.jpg', {'double': True, 'rough': 0.3}))
 
