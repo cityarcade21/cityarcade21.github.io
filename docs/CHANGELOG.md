@@ -854,3 +854,4 @@
 - 2026-12-10 관리자 지정(관리자 페이지)·옷 변경 메뉴(Paused→Change outfit, 관리자만). docs/STATS.md 맨 아래
 - (0.345) 2026-12-10 배포: 관리자2 관리자 지정(admin 버튼·Code.gs) + Paused 메뉴 Change outfit(관리자만) + img/outfits 옷 사진 56장
 - 2026-12-10 행인4: 실제 주소 0.345 새 행인(군인·학생·영웅) 확인. 몸 둥글게 시안 ped_round → 사용자 2번(조금 둥글게, 성능 나쁘면 행인 수 줄여도 됨) → 어려운 일 13에 넘김
+- 2026-12-11 행인 몸 둥글게(시안 ped_round 2번, 어려운 일 13): 몸통 어깨 넓은 8각 둥근 기둥(TORSO_P·lathe·ring), 팔다리 6각, 어깨 공. 행인 수 그대로(시험기 약 2% 차이). 게임 사진 docs/mockups/ped_round_game.jpg
