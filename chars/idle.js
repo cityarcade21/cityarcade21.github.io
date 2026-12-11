@@ -9,7 +9,9 @@ const qa=(ax,deg)=>new T.Quaternion().setFromAxisAngle(ax,deg*D),sm=x=>x<=0?0:x>
 const WHO={jack:{acts:['neck','twist'],tw:22,tuck:0,tf:0,file:'jack_game.json',arm:-21,fwd:-3,el:8,leg:5.5,clav:-7,hang:0,fz:-18,fin:34,asp:309/583,cut:.50},
            kay:{acts:['neck','twist'],tw:20,tuck:9,tf:0,file:'hero_game.json',arm:-31,fwd:0,el:10,leg:0,clav:0,hang:0,fz:0,fin:16,asp:284/531,cut:.47},
            blackred:{acts:['neck','twist'],tw:22,tuck:0,tf:0,file:'blackred_game.json',arm:-21,fwd:-3,el:8,leg:5.5,clav:-7,hang:0,fz:-18,fin:34,asp:309/583,cut:.50},
-           pixie:{acts:['neck','twist'],tw:20,tuck:9,tf:0,file:'pixie_game.json',arm:-31,fwd:0,el:10,leg:0,clav:0,hang:0,fz:0,fin:16,asp:284/531,cut:.47,wings:1,wand:{r:-24,f:-30,e:118,t:-60}}};   // 블랙레드(2026-12-10): 잭 값 복사. 요정(2026-12-11): 케이 값 복사
+           pixie:{acts:['neck','twist'],tw:20,tuck:9,tf:0,file:'pixie_game.json',arm:-31,fwd:0,el:10,leg:0,clav:0,hang:0,fz:0,fin:16,asp:284/531,cut:.47,wings:1,wand:{r:-24,f:-30,e:118,t:-60}},
+           navis:{acts:['neck','twist'],tw:20,tuck:9,tf:0,file:'navis_game.json',arm:-31,fwd:0,el:10,leg:0,clav:0,hang:0,fz:0,fin:16,asp:284/531,cut:.47},   // 네이비스(2026-12-11): 케이 값 복사   // 블랙레드(2026-12-10): 잭 값 복사. 요정(2026-12-11): 케이 값 복사
+           deepdark:{acts:['neck','twist'],tw:20,tuck:9,tf:0,file:'deepdark_game.json',arm:-31,fwd:0,el:10,leg:0,clav:0,hang:0,fz:0,fin:16,asp:284/531,cut:.47}};   // 딥다크(2026-12-11 마녀5): 케이 값 복사
 const ACTS=['reach','neck','roll','side','twist'],DUR={reach:5.2,neck:5.5,roll:4.2,side:7,twist:5.5};
 const cache={};
 function load(id){const W=WHO[id],dir='chars/'+id+'/';
@@ -75,8 +77,10 @@ function pose(K,W,t,a,u,ph){const B=K.B,e=a?sm(u/.22)*sm((1-u)/.22):0;
     [['l',0],['r',1]].forEach(([n,i])=>{const w=Array.isArray(hang)?hang[i]:hang;if(w<=0)return;const lo=B['lowerarm_'+n],hp=B['hand_'+n].getWorldPosition(new T.Vector3()),f=hp.sub(lo.getWorldPosition(new T.Vector3())).normalize();
       const q=new T.Quaternion().setFromUnitVectors(f,new T.Vector3(0,-1,0)),bw=lo.getWorldQuaternion(new T.Quaternion()),pw=lo.parent.getWorldQuaternion(new T.Quaternion()).invert(),tg=pw.multiply(q.multiply(bw));lo.quaternion.slerp(tg,w)})}
 }
-window.CharIdle=function(box,id){const W=WHO[id],img=box.querySelector('img');if(!W||!window.WebGLRenderingContext)return;
-  load(id).then(M=>{const K=build(M,W),cv=document.createElement('canvas');let r;try{r=new T.WebGLRenderer({canvas:cv,alpha:true,antialias:true})}catch(e){return}
+/* 고른 카드만 3D(2026-12-11 사용자 선택, 시안 docs/mockups/char_grid.jpg): 인물이 늘어도 3D 화면이 하나뿐이게 CharIdleStop으로 앞 카드를 끄고 사진으로 돌린다 */
+window.CharIdleStop=function(box){const H=box._ci;if(!H)return;box._ci=null;H.on=false;if(H.cv)H.cv.remove();if(H.r){H.r.dispose();try{H.r.forceContextLoss()}catch(e){}}const img=box.querySelector('img');if(img)img.style.visibility=''};
+window.CharIdle=function(box,id){const W=WHO[id],img=box.querySelector('img');if(!W||!window.WebGLRenderingContext||box._ci)return;const H=box._ci={on:true};
+  load(id).then(M=>{if(!H.on)return;const K=build(M,W),cv=document.createElement('canvas');let r;try{r=new T.WebGLRenderer({canvas:cv,alpha:true,antialias:true})}catch(e){return}H.r=r;H.cv=cv;
     r.outputEncoding=T.sRGBEncoding;r.setClearColor(0,0);const sc=new T.Scene();sc.add(K.root);sc.add(new T.HemisphereLight(0xffffff,0x8d8a9c,.78));const dl=new T.DirectionalLight(0xfff3e6,.5);dl.position.set(-4,7,10);sc.add(dl);
     // 그림과 같은 틀: 위는 머리 꼭대기, 아래는 허벅지. 가로는 팔을 드는 동작이 잘리지 않게 그림보다 넓게(상자 밖으로 넘쳐 그린다)
     const WIDE=1.9,TALL=1.3,y1=K.top+.25,y0=K.hipY-(K.hipY-K.kneeY)*W.cut,h=y1-y0,cam=new T.PerspectiveCamera(13,1,1,400),dist=h/2/Math.tan(6.5*D);
@@ -85,7 +89,7 @@ window.CharIdle=function(box,id){const W=WHO[id],img=box.querySelector('img');if
     const fit=()=>{const H=box.clientHeight;if(!H)return false;const dpr=Math.min(2,window.devicePixelRatio||1),w=Math.min(box.clientWidth||1e9,H*W.asp*WIDE);r.setPixelRatio(dpr);r.setSize(w,H*TALL,false);cv.style.width=w+'px';cam.aspect=w/(H*TALL);
       const k=Math.min(1,w/(H*W.asp*1.06));cam.zoom=k;cam.position.y=cy+(h*TALL/k-h*TALL)/2;cam.updateProjectionMatrix();return true};   // 카드가 좁으면(작은 휴대폰) 몸이 좌우로 잘리지 않게 줄이고 아래를 맞춘다. 1.06: 동작 중 몸이 사진 폭보다 넓어지는 최대치(잰 값 1.04)
     const ph=id==='kay'?1.9:0;let t0=0,last=0,act=null,at=0,next=2.5+Math.random()*3+(id==='kay'?3.5:0),prev='',shown=false,size=0;
-    const tick=ms=>{requestAnimationFrame(tick);if(!box.isConnected||!box.offsetParent)return;if(ms-last<30)return;const dt=Math.min(.1,(ms-last)/1000);last=ms;
+    const tick=ms=>{if(!H.on)return;requestAnimationFrame(tick);if(!box.isConnected||!box.offsetParent)return;if(ms-last<30)return;const dt=Math.min(.1,(ms-last)/1000);last=ms;
       if(size!==box.clientHeight){if(!fit())return;size=box.clientHeight}
       let t=t0+=dt,a=act,u=0;const F=window.__idle;
       if(F){t=F.t||0;a=F.act||null;u=F.u||0}

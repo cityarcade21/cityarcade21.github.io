@@ -154,3 +154,10 @@
 - 강남역 사거리 막힘 신고 → 원인은 엔진 ISL_S(지운 섬 둘레 1m 고리가 투명한 벽). 전체 조사 결과 36곳(서울 9·릴 15·파리 6·제네바 4·잠실 1·호놀룰루 1). 어려운 일 12→13에 넘김. 도구 tools/tests/drive_map.js·isl_ring.js
 - 오벨리스크 CU 걸어 들어가기(사용자 "문 열려있고 들어가게", 시안 docs/mockups/seoul_cu_front 1번): extras.js obBuild. 1층 CU 자리(u CA~CB, 74길 면에서 7m)를 비우고 가게 안을 그림. 건물 b.open으로 그 자리를 건물에서 빼고, CX.walkBlock이 유리·옆벽·안쪽 벽·진열대·계산대를 막아 문(2.4m)으로만 드나듦. 시험 창 window.__cuWalk(x,z)
 - 걸어 들어가는 가게 4곳(사용자 "스타벅스 치킨집 바나프레소 다 들어갈 수 있게"): extras.js walkIn(X,부모,{x,z 벽 위,nx,nz,w,d,gh,k 꾸밈}). 엔진 건물 벽은 뚫을 수 없어 가게 안(renderOrder -0.8)을 먼저 그리고, 벽 바로 앞 깊이만 쓰는 판(-0.7, 앞면만)이 그 자리 벽을 가림. 부딪힘은 처음 가까이 올 때 X.inBuilding으로 건물을 찾아 b.open을 붙이고 CX.walkBlock이 유리·벽·가구를 막음. 청류벽·바나프레소 후문·던킨·지오다노(k.rack 옷걸이)·파이브가이즈·CGV(k.empty)·맥도날드도 2026-12-11 추가(모두 11곳, window.__wi). 엔진 건물 벽 가게는 엔진 기본 1층 상점(벽 앞 0.07m)이 유리를 가리므로 그 건물 noShop(extras.js WI 아래 NS 점 목록). 게임 모습 docs/mockups/seoul_walkin_ingame.jpg. three r128엔 removeFromParent가 없음(parent.remove 사용)
+
+## 서울8 → 서울9 (2026-12-11, 사용자가 "서울9"라고 해서 넘김)
+- 브랜치 claude/seoul-flatmerge. 0.346에 CU·가게 4곳·커피집 탁자 배포됨(main 기록). 그 뒤 청류벽·바나프레소 후문·던킨·지오다노·파이브가이즈·CGV·맥도날드는 배포 요청함(0d24d208) → `git fetch origin main` 후 CHANGELOG·실제 주소로 반영 확인. 실제 주소에서 걸어 들어가 본 확인은 아직 없음
+- 사거리 섬 고리(강남역 등 36곳 투명한 벽)는 어려운 일 13에 넘김. 고쳐졌는지 `git fetch` 후 CHANGELOG, `node tools/tests/isl_ring.js seoul,paris,lille,geneva,jamsil,honolulu`(서버 8765)로 확인
+- 남은 일 후보(사용자가 아직 고르지 않음, 번호로 물어보기): ① 실제 주소에서 가게 11곳 걸어 들어가 보기 ② 가게 안 꾸밈을 실제 매장 사진 참조 시안으로 ③ 다른 건물 1층에도 들어가는 가게 늘리기 ④ 파라곤 뒷면 놀란치킨 남쪽 1층·강남선인빌딩 맨 벽에 가게 채우기
+- 도구: tools/tests/walkin_shot.js <저장앞글자> "?city=seoul&hour=14&at=127.0262,37.5008" (맥도날드는 at=127.0307,37.4901)
+- 2026-12-11 어려운 일 14: walkIn을 엔진 `X.walkIn(o,부모)`으로 옮김(extras.js는 부르기만 함, noShop 점 목록은 `CX.noShop`). 찍기 도구 walkin_shot.js는 `__wiBlock`을 씀. 쓰는 법 docs/HANDOFF.md "어려운 일 14"
