@@ -4,7 +4,7 @@
 # 결과: <출력>/vega.json(고해상도: 몸 + 머리 줄(crest) + 금속 부품(gear))
 set -e; R=${1:?재료폴더}; O=${2:?출력폴더}; mkdir -p "$O"; cd "$(dirname "$0")/.."
 M=$R/mpfb/mpfb/data
-export VG_LOOK=${VG_LOOK:-}
+export VG_LOOK=${VG_LOOK:-$PWD/vega/looks/final.json}   # 확정 모양(2026-12-11 사용자 선택: 보라 피부 + 검정 장갑판)
 python3 -I -c "
 from PIL import Image;import numpy as np,sys,glob
 R,O=sys.argv[1],sys.argv[2]
@@ -16,7 +16,7 @@ out[l[...,0]<.12]=[8,6,12]
 Image.fromarray(np.dstack([np.clip(out,0,255),e[...,3]]).astype(np.uint8)).save(O+'/vg_eye.png')
 la=np.asarray(Image.open(R+'/sys/eyelashes/eyelashes02/eyelashes02.png').convert('RGBA')).copy();la[...,:3]=[30,14,40];Image.fromarray(la).save(O+'/vg_lash.png')
 s=np.asarray(Image.open(R+'/sys/clothes/shoes03/shoes03_diffuse.png').convert('RGB')).astype(float);l=s.mean(2);l=l/np.median(l)
-Image.fromarray(np.clip(np.clip(l,.5,2)[...,None]*np.array([40,43,54]),0,255).astype(np.uint8)).resize((512,512)).save(O+'/vg_shoes.jpg')
+Image.fromarray(np.clip(np.clip(l,.5,2)[...,None]*np.array([30,32,42]),0,255).astype(np.uint8)).resize((512,512)).save(O+'/vg_shoes.jpg')
 for src,dst in [('teeth/teeth_base','teeth.jpg'),('tongue/tongue01','tongue.jpg')]:
   f=[x for x in glob.glob(R+'/sys/'+src+'/*') if x.endswith(('png','jpg')) and 'normal' not in x and 'spec' not in x][0]
   im=Image.open(f).convert('RGB');im.thumbnail((256,256));im.save(O+'/'+dst)

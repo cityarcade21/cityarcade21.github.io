@@ -31,11 +31,23 @@ def shell(sel, off, uv, name, smooth=6):
     return dict(name=name, pos=Q[kinv].round(4).tolist(), uv=[uv] * len(use), idx=remap[tri].ravel().tolist(), tex='vg_gear.png', alpha=False, order=0,
                 skinIndex=si[use].ravel().tolist(), skinWeight=sw[use].ravel().tolist())
 out = []
-# 흰 줄: 이마 위에서 정수리 넘어 목덜미까지
-cw = LOOK['crest']
-on = hd & (np.abs(x) < cw + 0.1) & (((z > 0.2) & (y > 8.62)) | ((z <= 0.2) & (y > 7.65)))
-prof = np.clip((cw + 0.06 - np.abs(x)) / 0.07, 0, 1) * np.clip((y - np.where(z > 0.2, 8.62, 7.65)) / np.where(z > 0.2, 0.5, 0.25), 0, 1)
-out.append(shell(on, 0.012 + LOOK['crestH'] * prof, U_WHT if LOOK['crestcol'] == 'w' else U_AMB, 'crest', 3))
+# 머리 줄: 가운데 선을 따라 따로 짠 매끈한 띠(2026-12-11 다듬기: 살갗을 부풀린 껍질은 앞 끝이 각졌음). 이마 위 → 정수리 → 목덜미
+cw = LOOK['crest']; HV = P[hd & (np.abs(x) < 0.12)]; cy_, cz_ = 8.3, 0.2
+th = np.arctan2(HV[:, 2] - cz_, HV[:, 1] - cy_); rr = np.hypot(HV[:, 2] - cz_, HV[:, 1] - cy_)
+fr_ = HV[:, 2] > cz_; t0 = th[fr_][np.argmin(np.abs(HV[fr_, 1] - 8.6))]; t1 = th[~fr_][np.argmin(np.abs(HV[~fr_, 1] - 7.7))]
+if t1 > 0: t1 -= 2 * np.pi
+NS = 28; CV, CT = [], []
+for i in range(NS + 1):
+    t = i / NS; a_ = t0 + (t1 - t0) * t; da = np.abs((th - a_ + np.pi) % (2 * np.pi) - np.pi); r = rr[da < 0.12].max() if (da < 0.12).any() else rr[np.argmin(da)]
+    h = LOOK['crestH'] * np.sin(np.pi * t) ** 0.6; wv = cw * (0.55 + 0.45 * np.sin(np.pi * t) ** 0.5)
+    for xx, dr in ((-wv, -0.1), (-wv * 0.85, h * 0.7), (-wv * 0.45, h), (wv * 0.45, h), (wv * 0.85, h * 0.7), (wv, -0.1)):
+        CV.append([xx, cy_ + (r + dr) * np.cos(a_), cz_ + (r + dr) * np.sin(a_)])
+    if i:
+        for j in range(5):
+            p0 = (i - 1) * 6 + j; p1 = i * 6 + j; CT += [(p0, p1, p1 + 1), (p0, p1 + 1, p0 + 1)]
+CV = np.array(CV); CT = [tt if np.dot(np.cross(CV[tt[1]] - CV[tt[0]], CV[tt[2]] - CV[tt[0]]), CV[list(tt)].mean(0) - np.array([0, cy_, cz_])) > 0 else (tt[0], tt[2], tt[1]) for tt in CT]
+out.append(dict(name='crest', pos=CV.round(4).tolist(), uv=[U_WHT if LOOK['crestcol'] == 'w' else U_AMB] * len(CV), idx=np.array(CT).ravel().tolist(), tex='vg_gear.png', alpha=False, order=0,
+                skinIndex=[bi['head'], 0, 0, 0] * len(CV), skinWeight=[1, 0, 0, 0] * len(CV)))
 if LOOK['plate']:
     lim = 8.34 + 0.75 * np.clip(z - 0.35, 0, 2) - 0.3 * np.clip(-z, 0, 1)
     px_ = np.abs(x) if LOOK['plate'] == 2 else -x
@@ -68,7 +80,18 @@ if LOOK.get('plates'):
     tor = (w_arm < 0.3) & (w_hand < 0.1) & (w_leg < 0.5) & ~hd
     # 가슴판(앞뒤 한 벌) + V 빛 줄
     sel = tor & (y > 4.7) & (y < 6.5); vn = 6.25 - 0.9 * np.clip(1 - np.abs(x) / 0.85, 0, 1)
-    plate(sel, TH * bev(y, 4.7, 6.5), 'armor_chest', (z > 0.2) & (np.abs(y - vn) < 0.2) & (np.abs(x) < 1.15))
+    plate(sel, TH * bev(y, 4.7, 6.5), 'armor_chest')
+    FB = np.where(tor & (z > 0.3) & (y > 4.9) & (y < 6.6))[0]; VV, VT_, VS, VW = [], [], [], []
+    NV_ = 40
+    for i in range(NV_ + 1):
+        xx = -1.12 + 2.24 * i / NV_; yc = 6.22 - 0.85 * max(0, 1 - abs(xx) / 0.85)
+        for dy in (-0.075, 0.075):
+            dd = (P[FB, 0] - xx) ** 2 + (P[FB, 1] - yc - dy) ** 2; k = FB[np.argsort(dd)[:3]]
+            VV.append([xx, yc + dy, P[k, 2].max() + TH + 0.035]); VS.append(si[k[0]]); VW.append(sw[k[0]])
+        if i: o = (i - 1) * 2; VT_ += [(o, o + 2, o + 3), (o, o + 3, o + 1)]
+    VV = np.array(VV); VV[:, 2] = np.convolve(np.pad(VV[:, 2], 4, mode='edge'), np.ones(9) / 9, 'valid')
+    out.append(dict(name='armor_glow', pos=VV.round(4).tolist(), uv=[[0.75, 0.5]] * len(VV), idx=np.array(VT_).ravel().tolist(), tex='vg_plate.png', alpha=False, order=0,
+                    skinIndex=np.array(VS).ravel().tolist(), skinWeight=np.array(VW).ravel().tolist()))
     # 골반판
     sel = (w_arm < 0.3) & (w_hand < 0.1) & (y > 0.75) & (y < 2.55)
     plate(sel, TH * bev(y, 0.75, 2.55), 'armor_hip', (np.abs(y - 2.3) < 0.1) & (np.abs(x) < 0.3) & (z > 0.4))
