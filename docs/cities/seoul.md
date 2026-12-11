@@ -149,3 +149,7 @@
 - 브랜치 claude/seoul-flatmerge. 배포 요청함(75b41dd, 바나프레소 삼성타운점 앞문·후문 + 놀란치킨) → `git fetch origin main` 후 CHANGELOG·실제 주소(https://cityarcade21.github.io/)로 반영 확인. 확인 전에는 완료라고 말하지 않음
 - 남은 일 후보(사용자가 아직 고르지 않음, 번호로 물어보기): ① 실제 주소에서 반영 확인 ② 파라곤 뒷면(55길 쪽) 놀란치킨 남쪽 나머지 1층에 가게 채우기(지금 간판 없는 유리 벽) ③ 강남선인빌딩(bld 2812) 앞문 옆·북쪽 면 맨 벽에 가게 채우기(noShop으로 엔진 기본 상점을 뺐기 때문)
 - 사진 찾기 메모: 다이닝코드·식신·오슬로우·autoreserve는 자동 접속 거부, 망고플레이트는 닫힘. OSM 가게 목록은 api.openstreetmap.org/api/0.6/map.json?bbox=... 직접(overpass 거울은 504)
+
+## 서울8 (2026-12-10~11)
+- 강남역 사거리 막힘 신고 → 원인은 엔진 ISL_S(지운 섬 둘레 1m 고리가 투명한 벽). 전체 조사 결과 36곳(서울 9·릴 15·파리 6·제네바 4·잠실 1·호놀룰루 1). 어려운 일 12→13에 넘김. 도구 tools/tests/drive_map.js·isl_ring.js
+- 오벨리스크 CU 걸어 들어가기(사용자 "문 열려있고 들어가게", 시안 docs/mockups/seoul_cu_front 1번): extras.js obBuild. 1층 CU 자리(u CA~CB, 74길 면에서 7m)를 비우고 가게 안을 그림. 건물 b.open으로 그 자리를 건물에서 빼고, CX.walkBlock이 유리·옆벽·안쪽 벽·진열대·계산대를 막아 문(2.4m)으로만 드나듦. 시험 창 window.__cuWalk(x,z)
