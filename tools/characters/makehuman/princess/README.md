@@ -149,3 +149,4 @@
 - 사진: gallery 폴더를 복사해 run.py의 REPO를 저장소로, gallery.js setPose에 `P.heel`(발 40도·발끝 -40도) 한 줄 넣고 찍음. 긴 흰 장갑·티아라는 공주 몸 그림·조각 그대로
 - 회색 마네킹(몸매 확인용, 저장소에 올리지 않음): KEEPBODY=1로 만든 princess.json에서 gown·piping·shoes·teeth·tongue을 빼고 body tex를 회색 한 장(165,165,170)으로 바꿔 gallery로 yaw 0·35·90·180 네 장 → 2×2로 합침
 - 몸선 20자세(공주4, 사진은 저장소에 안 올림): 장갑 없는 몸 = looks에 `glove: 1.5` 넣고 KEEPBODY=1로 make_princess → gown·piping·shoes·teeth·tongue 뺀 json. 자세 `python3 pose20.py`(gallery 폴더에서 실행 → p20.json) → `VW=720 VH=1080 EXTRA=yoga.js MHDIR=… MODEL=… python3 run.py p20.json 접두어`. 서기 7·걷기 2·달리기 5·의자 3(o.chair면 나무 상자를 골반 밑에 놓음)·바닥 3
+- 100장(공주4): `pose100.py`(pose20.py와 gallery의 yoga_poses.py 결과 y/yoga.json 필요) = 요가 35(다리 벌리는 5개 뺌)·기본 20·가까이 15(얼굴·어깨만, 가슴·골반만 자른 구도는 넣지 않음)·멀리 10·점프 8(yoga pad로 띄움)·스트레칭 12
