@@ -8,6 +8,6 @@ const {chromium}=require('playwright');const [,,BASE='http://127.0.0.1:8802/',OU
  const put=()=>p.evaluate(()=>{const w=__walker,q=__ped.peds.find(q=>q.state==='walk');q.state='watch';q.dur=99;q.t=0;q.foe=null;q.x=w.x+Math.sin(w.h)*1;q.z=w.z+Math.cos(w.h)*1;window.__tq=q;return q.i});
  const st=()=>p.evaluate(()=>({s:__tq.state,fall:+(__tq.fall||0).toFixed(2),stars:document.querySelectorAll('#stars .on,#stars i.on').length,pu:__walker.pu,pk:__walker.pk}));
  await put();await p.evaluate(v=>{__walker.camYaw=__walker.h+v},+(process.env.CY||0));await p.waitForTimeout(400);await p.keyboard.press('KeyX');await p.waitForTimeout(150);if(OUT)await p.screenshot({path:OUT+'_1.png'});const a=await st();
- await p.waitForTimeout(600);if(OUT)await p.screenshot({path:OUT+'_2.png'});const b2=await st();await p.waitForTimeout(2600);const c=await st();
+ await p.waitForTimeout(600);if(OUT)await p.screenshot({path:OUT+'_2.png'});const b2=await st();await p.waitForTimeout(4500);const c=await st();
  await p.mouse.click(500,300);await p.waitForTimeout(100);const d=await st();await p.waitForTimeout(600);
  console.log(JSON.stringify({a,b:b2,c,click:d,errs}));await b.close()})();
