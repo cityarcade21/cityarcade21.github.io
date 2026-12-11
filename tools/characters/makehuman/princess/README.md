@@ -140,3 +140,10 @@
 - 후보 시안 `docs/mockups/princess_seat_skirt_4.jpg`(지금 / A 넓게 / B 좁게 / C 무릎까지). 사용자 선택: B를 다듬기
 - B 다듬음: 무릎 위 폭을 2.1로 묶고, 움직인 점을 라플라스로 12번 다듬어 무릎 모서리·옆 날개를 없앰(`SMOOTH`). 시안 `docs/mockups/princess_seat_skirt_B2.jpg`
 - 아직 실제 차 안에서 문·계기판을 뚫는지는 보지 않음. 게임에 넣을 때 운전석 베스만 이 모델을 쓰면 됨
+
+## 케이 옷 입혀 보기 (2026-12-11 공주4, 사용자 "비키니, 바니걸 1장씩")
+
+- 시안 `docs/mockups/princess_outfit_bikini.jpg`·`princess_outfit_bunny.jpg`(앞 크게 + 비스듬히·뒤, 780×1755). 승인 전
+- 공주 몸(`<작업>/n/base.json`)은 Room1009 케이 몸과 점 번호가 같다(5,171점) → 옷 점마다 가까운 케이 몸 점 6개의 (공주 − 케이) 이동량을 더해 옮김
+- 만들기: `bash make_all.sh <작업>` → `KEEPBODY=1 python3 make_princess.py <작업>/n <작업>/out looks/v1_nobun.json`(드레스 밑 몸을 남김) → `python3 kay_outfit_fit.py <작업> bunny bunny_01.jpg p_bunny.json`(드레스·구두를 빼고 옷의 hide로 몸을 가리고 footMorph로 발을 구두 속에 넣음)
+- 사진: gallery 폴더를 복사해 run.py의 REPO를 저장소로, gallery.js setPose에 `P.heel`(발 40도·발끝 -40도) 한 줄 넣고 찍음. 긴 흰 장갑·티아라는 공주 몸 그림·조각 그대로
