@@ -277,7 +277,7 @@ async function load(){
   if(!key){$('#login').hidden=false;$('#app').hidden=true;return}
   $('#sub').textContent='불러오는 중…';
   try{const r=await fetch(window.STATS_URL+'?key='+encodeURIComponent(key),{cache:'no-store'});const j=await r.json();
-    if(!j.ok){key='';try{localStorage.removeItem(KK)}catch(e){}$('#login').hidden=false;$('#app').hidden=true;$('#err').textContent='키가 맞지 않습니다.';$('#sub').textContent='구글 시트';return}
+    if(!j.ok){key='';$('#login').hidden=false;$('#app').hidden=true;$('#err').textContent='키가 맞지 않습니다.';$('#sub').textContent='구글 시트';return}
     // 클로드 테스트(2026-12-04 사용자 정책): test 표시나 이름 ClaudeTest인 기록은 모든 통계·목록에서 뺀다
     const isT=x=>+x.test===1||/^claudetest/i.test(String(x.name||''));const tp=new Set(j.players.filter(isT).map(p=>String(p.pid)));
     const P0=j.players.length,S0=j.sessions.length,V0=(j.visits||[]).length;

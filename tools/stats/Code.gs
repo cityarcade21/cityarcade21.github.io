@@ -2,7 +2,15 @@
 // 쓰는 법: docs/STATS.md 참고. 시트의 확장 프로그램 > Apps Script에 이 코드를 통째로 붙여 넣고,
 // ADMIN_KEY를 아무도 모르는 긴 글자로 바꾼 뒤 웹 앱으로 배포한다(실행: 나, 액세스: 모든 사용자).
 // 저장소에는 키를 넣지 않는다(공개 저장소이므로).
+// 키는 처음 한 번 넣으면 스크립트 속성(ADMIN_KEY)에 저장된다. 그 뒤로 이 코드를 새로 붙여 넣어
+// 아래 줄이 'PUT_ADMIN_KEY_HERE'로 돌아가도 저장된 키가 그대로 쓰인다(2026-12-11 사용자 요청).
 const ADMIN_KEY = 'PUT_ADMIN_KEY_HERE';
+function adminKey_() {
+  const pr = PropertiesService.getScriptProperties(), saved = pr.getProperty('ADMIN_KEY');
+  if (ADMIN_KEY && ADMIN_KEY !== 'PUT_ADMIN_KEY_HERE') { if (saved !== ADMIN_KEY) pr.setProperty('ADMIN_KEY', ADMIN_KEY); return ADMIN_KEY; }
+  return saved || '';
+}
+function keyOk_(e) { const k = adminKey_(); return !!(k && e.parameter.key && e.parameter.key === k); }
 
 // 시트 두 장. 파이어베이스로 옮길 때 players/{pid}, sessions/{sid} 문서로 그대로 옮기면 된다
 // 열은 뒤에만 더한다(앞 열 순서를 바꾸면 예전 줄이 어긋난다). 2026-12-04: 접속 환경·경로·플레이 내용·방문·클로드 테스트(test) 추가
@@ -134,7 +142,7 @@ function doGet(e) {
   }
   // 관리자 페이지가 플레이어를 관리자로 지정·해제한다(키 필요)
   if (e.parameter.act === 'setAdmin') {
-    if (!e.parameter.key || ADMIN_KEY === 'PUT_ADMIN_KEY_HERE' || e.parameter.key !== ADMIN_KEY) return out_({ ok: false, error: 'key' });
+    if (!keyOk_(e)) return out_({ ok: false, error: 'key' });
     const pid = id_(e.parameter.pid), lock = LockService.getScriptLock();
     if (!pid) return out_({ ok: false });
     lock.waitLock(10000);
@@ -145,7 +153,7 @@ function doGet(e) {
       return out_({ ok: true, admin: p.admin === 1 });
     } finally { lock.releaseLock(); }
   }
-  if (!e.parameter.key || ADMIN_KEY === 'PUT_ADMIN_KEY_HERE' || e.parameter.key !== ADMIN_KEY) return out_({ ok: false, error: 'key' });
+  if (!keyOk_(e)) return out_({ ok: false, error: 'key' });
   const rows = name => {
     const sh = sheet_(name), last = sh.getLastRow();
     if (last < 2) return [];

@@ -1,48 +1,62 @@
-<!doctype html><html><head><meta charset="utf-8"><style>
-body{margin:0;background:#15151c;font-family:'Noto Sans CJK KR',sans-serif;color:#eee;width:390px}
-h1{font-size:17px;margin:12px 14px 2px}p.s{font-size:11px;color:#aab;margin:0 14px 8px;line-height:1.4}
-.c{background:#22222c;border-radius:10px;overflow:hidden;margin:0 10px 8px;display:flex}
-.c svg{display:block;width:250px;height:auto;flex:none}
-.t{padding:8px 8px 6px;font-size:10.5px;color:#aab;line-height:1.45}.t b{display:block;font-size:13px;color:#fff;margin-bottom:3px}
-.t em{display:block;font-style:normal;color:#9fd49f;margin-top:4px}
-</style></head><body>
-<h1>행인 얼굴형 후보 5종</h1><p class="s">눈코입은 모두 F2(눈·눈썹·코·입)로 같게 두고 머리 모양만 바꿈. 왼쪽 정면·오른쪽 옆, 아래 작은 줄은 게임 거리(약 8m). 초록 글씨는 휴대폰 부담</p>
-<div id="f"></div>
-<script>
-const SK=['#f1c9a8','#d9a07a','#a8704a','#6a4430'],HR=['#1c1410','#5a3a22','#c9a066','#2a2a2a'],CL=['#b02a3a','#24418f','#1f6b4a','#d08a1f','#d8d2c8'];
-// 얼굴 그리기: cx,cy 머리 중심, r 반지름, side=옆모습
-function face(t,cx,cy,r,side){let g='';const k=r/40;
- const ex=side?14*k:13*k,ey=-2*k;const E=(fn)=>side?fn(cx+22*k):fn(cx-ex)+fn(cx+ex);
- if(t==1){g+=E(x=>`<circle cx="${x}" cy="${cy+ey}" r="${3.6*k}" fill="#1a1412"/>`);
-   g+=side?`<path d="M${cx+30*k} ${cy+16*k} l${-6*k} 0" stroke="#7a3a30" stroke-width="${2*k}" stroke-linecap="round"/>`:`<path d="M${cx-6*k} ${cy+16*k} q${6*k} ${3*k} ${12*k} 0" stroke="#7a3a30" stroke-width="${2*k}" fill="none" stroke-linecap="round"/>`}
- if(t==2){g+=E(x=>`<ellipse cx="${x}" cy="${cy+ey}" rx="${3.2*k}" ry="${4.6*k}" fill="#1a1412"/><rect x="${x-6*k}" y="${cy-13*k}" width="${12*k}" height="${2.6*k}" rx="${1.2*k}" fill="#3a2a22"/>`);
-   g+=side?`<path d="M${cx+38*k} ${cy+2*k} l${3*k} ${7*k} l${-4*k} 0" stroke="#b07a5a" stroke-width="${2*k}" fill="none"/>`:`<path d="M${cx} ${cy+2*k} l${-2.5*k} ${7*k} l${4*k} 0" stroke="#b07a5a" stroke-width="${1.8*k}" fill="none" stroke-linejoin="round"/>`;
-   g+=side?`<path d="M${cx+33*k} ${cy+17*k} l${-7*k} 0" stroke="#8a3a34" stroke-width="${2.4*k}" stroke-linecap="round"/>`:`<path d="M${cx-8*k} ${cy+16*k} q${8*k} ${5*k} ${16*k} 0" stroke="#8a3a34" stroke-width="${2.4*k}" fill="none" stroke-linecap="round"/>`}
- if(t==3){g+=E(x=>`<ellipse cx="${x}" cy="${cy+ey}" rx="${6*k}" ry="${5*k}" fill="#fff"/><circle cx="${x+(side?2*k:0)}" cy="${cy+ey}" r="${3.4*k}" fill="#3a2418"/><circle cx="${x+(side?3*k:1*k)}" cy="${cy+ey-1.2*k}" r="${1.1*k}" fill="#fff"/><path d="M${x-6*k} ${cy-12*k} q${6*k} ${-3*k} ${12*k} 0" stroke="#3a2a22" stroke-width="${2.2*k}" fill="none" stroke-linecap="round"/>`);
-   if(!side)g+=`<ellipse cx="${cx-21*k}" cy="${cy+10*k}" rx="${6*k}" ry="${3.4*k}" fill="#e88a80" opacity=".45"/><ellipse cx="${cx+21*k}" cy="${cy+10*k}" rx="${6*k}" ry="${3.4*k}" fill="#e88a80" opacity=".45"/>`;
-   g+=side?`<path d="M${cx+38*k} ${cy} q${5*k} ${7*k} ${-2*k} ${9*k}" stroke="#a06a4a" stroke-width="${2*k}" fill="none"/>`:`<path d="M${cx-3*k} ${cy+7*k} q${3*k} ${2.5*k} ${6*k} 0" stroke="#a06a4a" stroke-width="${2*k}" fill="none" stroke-linecap="round"/>`;
-   g+=side?`<path d="M${cx+34*k} ${cy+17*k} q${-4*k} ${3*k} ${-8*k} 0" stroke="#8a3a34" stroke-width="${2.6*k}" fill="none" stroke-linecap="round"/>`:`<path d="M${cx-9*k} ${cy+15*k} q${9*k} ${8*k} ${18*k} 0 z" fill="#8a3a34"/>`}
- return g}
-
-// 얼굴형: sx 가로배율, sy 세로배율, kind 모양
-const SH=[['H1 동그란형 (지금)','지금 게임 머리 그대로. 가장 귀엽고 단순','부담 없음',1,1,'o'],
- ['H2 계란형','세로로 조금 길고 턱이 살짝 좁음. 가장 사람다운 비율','부담 없음(크기만 바꿈)',.9,1.12,'egg'],
- ['H3 각진형','둥근 모서리 상자. 블록 몸통과 가장 잘 어울림','머리 모양 1개 추가, 아주 적음',1,1,'box'],
- ['H4 넓적형','가로로 넓고 납작. 듬직한 아저씨 느낌','부담 없음(크기만 바꿈)',1.13,.92,'o'],
- ['H5 V라인형','이마는 넓고 턱이 뾰족. 갸름한 젊은 느낌','머리 모양 1개 추가, 아주 적음',.95,1.08,'v']];
-function shape(kind,cx,cy,rx,ry,fill){
- if(kind=='box')return `<rect x="${cx-rx*.93}" y="${cy-ry*.95}" width="${rx*1.86}" height="${ry*1.95}" rx="${rx*.38}" fill="${fill}"/>`;
- if(kind=='egg')return `<path d="M${cx-rx} ${cy-ry*.1} C${cx-rx} ${cy-ry*1.3} ${cx+rx} ${cy-ry*1.3} ${cx+rx} ${cy-ry*.1} C${cx+rx} ${cy+ry*.75} ${cx+rx*.45} ${cy+ry*1.02} ${cx} ${cy+ry*1.02} C${cx-rx*.45} ${cy+ry*1.02} ${cx-rx} ${cy+ry*.75} ${cx-rx} ${cy-ry*.1}z" fill="${fill}"/>`;
- if(kind=='v')return `<path d="M${cx-rx} ${cy-ry*.15} C${cx-rx} ${cy-ry*1.33} ${cx+rx} ${cy-ry*1.33} ${cx+rx} ${cy-ry*.15} C${cx+rx} ${cy+ry*.4} ${cx+rx*.3} ${cy+ry*1.05} ${cx} ${cy+ry*1.05} C${cx-rx*.3} ${cy+ry*1.05} ${cx-rx} ${cy+ry*.4} ${cx-rx} ${cy-ry*.15}z" fill="${fill}"/>`;
- return `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${fill}"/>`}
-function head(cx,cy,r,i,sh,side){const [,,,sx,sy,kind]=sh,sk=SK[i%4],hr=HR[i%4],rx=r*(side?1:sx),ry=r*sy,id='c'+Math.random().toString(36).slice(2);
- let g=`<clipPath id="${id}">${shape(kind,cx,cy,rx,ry,'#000')}</clipPath>`+shape(kind,cx,cy,rx,ry,sk);
- g+=`<g clip-path="url(#${id})">`+(side?`<path d="M${cx-rx*1.1} ${cy+ry*.4} L${cx-rx*1.1} ${cy-ry*1.2} L${cx+rx*.7} ${cy-ry*1.2} L${cx+rx*.25} ${cy-ry*.35} L${cx-rx*.5} ${cy+ry*.45}z" fill="${hr}"/>`:`<path d="M${cx-rx*1.1} ${cy-ry*1.2} H${cx+rx*1.1} V${cy-ry*.05} q${-rx*.55} ${-ry*.45} ${-rx*1.1} ${-ry*.42} q${-rx*.55} 0 ${-rx*1.1} ${ry*.42}z" fill="${hr}"/>`)+`</g>`;
- if(side)g+=`<ellipse cx="${cx-r*.12}" cy="${cy+r*.05}" rx="${r*.11}" ry="${r*.17}" fill="${sk}" stroke="#0002"/>`;
- return g+face(2,cx+(side?(rx-r)*.9:0),cy,r,side)}
-function tiny(x,i,sh){const s=.62,cl=CL[i%5];return `<g transform="translate(${x},0)"><rect x="${-5*s}" y="${172-24*s}" width="${4*s}" height="${24*s}" fill="#23283a"/><rect x="${1*s}" y="${172-24*s}" width="${4*s}" height="${24*s}" fill="#23283a"/><rect x="${-8*s}" y="${172-44*s}" width="${16*s}" height="${21*s}" rx="2" fill="${cl}"/>${head(0,172-50*s,6.4*s,i,sh,false)}</g>`}
-f.innerHTML=SH.map(sh=>{let s=`<svg viewBox="0 0 250 190"><rect width="250" height="190" fill="#8fb4dc"/><rect y="140" width="250" height="50" fill="#8a84a0"/>`;
- s+=head(70,72,44,1,sh,false)+head(185,72,38,1,sh,true);for(let j=0;j<5;j++)s+=tiny(30+j*48,j,sh);
- return `<div class="c">${s}<text x="6" y="186" font-size="8" fill="#fff" opacity=".8">게임 거리(8m)</text></svg><div class="t"><b>${sh[0]}</b>${sh[1]}<em>${sh[2]}</em></div></div>`}).join('')
- +'<p class="s">섞어 쓰기도 가능: 행인마다 H1~H5 중 무작위로 주면 거리 사람들이 더 다양해 보임(부담은 모양 2개 추가 정도)</p>';
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>행인 얼굴 모양 시안</title>
+<style>body{margin:0;background:#161b29;color:#e8ecf5;font-family:-apple-system,"Noto Sans KR","Noto Sans CJK KR",sans-serif;width:390px}
+h1{font-size:19px;margin:14px 14px 2px}p.s{font-size:12px;color:#9aa3b8;margin:0 14px 8px}
+.c{background:#232a3b;border-radius:14px;margin:8px;padding:8px 8px 6px}.t{font-size:15px;font-weight:700;margin:0 4px 4px}.n{font-size:11.5px;color:#aab3c8;margin:4px 4px 0;line-height:1.45}
+canvas{display:block;border-radius:8px}.f{font-size:11px;color:#8b94aa;margin:6px 14px 14px;line-height:1.5}</style></head><body>
+<h1>행인 얼굴 모양 개선</h1><p class="s">같은 사람을 4가지 머리 모양으로. 왼쪽부터 정면 · 비스듬히 · 옆</p><div id="g"></div>
+<p class="f">얼굴 그림(눈·코·입)은 지금 것 그대로이고 머리 입체 모양만 바꾼 시안. 삼각형 수는 머리 한 개 기준이며 맨해튼은 한 화면에 약 130명.</p>
+<script src="../../lib/three.min.js"></script><script>
+const T=THREE,aniso=4;function cnv(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return [c,c.getContext('2d')]}
+const PED_FACE=(()=>{const [c,g]=cnv(512,512);g.lineCap='round';
+  const glow=(x,y,rx,ry,col,a)=>{g.save();g.translate(x,y);g.scale(rx,ry);const gr=g.createRadialGradient(0,0,0,0,0,1);gr.addColorStop(0,`rgba(${col},${a})`);gr.addColorStop(1,`rgba(${col},0)`);g.fillStyle=gr;g.beginPath();g.arc(0,0,1,0,7);g.fill();g.restore()},
+    oval=(x,y,rx,ry,fs)=>{g.fillStyle=fs;g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);g.fill()},line=(w,ss,f)=>{g.strokeStyle=ss;g.lineWidth=w;g.beginPath();f();g.stroke()};
+  // 명암: 이마·광대 빛, 얼굴 옆·눈두덩·턱 아래 그늘, 머리카락이 이마에 드리운 그림자
+  glow(246,150,82,36,'255,255,255',.3);line(34,'rgba(0,0,0,.13)',()=>{g.moveTo(96,132);g.quadraticCurveTo(256,88,416,132)});
+  for(const s of[-1,1]){glow(256+s*100,310,44,22,'255,255,255',.12);glow(256+s*178,340,34,84,'0,0,0',.07);oval(256+s*84,236,54,20,'rgba(90,48,32,.07)')}
+  glow(256,500,80,20,'0,0,0',.1);glow(256,476,28,14,'255,255,255',.26);
+  for(const s of[-1,1]){const ex=256+s*84,ey=262;
+    g.fillStyle='#f8f2ec';g.beginPath();g.moveTo(ex-40,ey);g.quadraticCurveTo(ex,ey-28,ex+40,ey);g.quadraticCurveTo(ex,ey+18,ex-40,ey);g.fill();
+    g.fillStyle='#4a2e1c';g.beginPath();g.arc(ex,ey-2,15,0,7);g.fill();g.fillStyle='#0b0806';g.beginPath();g.arc(ex,ey-2,7,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(ex+5,ey-7,3,0,7);g.fill();
+    line(6,'#2a1a12',()=>{g.moveTo(ex-42,ey);g.quadraticCurveTo(ex,ey-32,ex+42,ey)});
+    line(12,'rgba(38,24,16,.92)',()=>{g.moveTo(ex-s*44,ey-48);g.quadraticCurveTo(ex,ey-68,ex+s*50,ey-46)})}
+  // 코: 콧대 빛·옆 그늘, 콧망울, 코끝 그림자·콧구멍, 인중
+  line(14,'rgba(0,0,0,.13)',()=>{g.moveTo(271,256);g.quadraticCurveTo(279,308,285,340)});line(9,'rgba(255,255,255,.22)',()=>{g.moveTo(253,262);g.lineTo(252,334)});glow(252,343,12,12,'255,255,255',.26);
+  for(const s of[-1,1]){line(7,'rgba(96,50,28,.42)',()=>{g.moveTo(256+s*14,334);g.quadraticCurveTo(256+s*36,340,256+s*28,360)});oval(256+s*15,358,8,4,'rgba(58,26,16,.7)')}
+  line(6,'rgba(0,0,0,.18)',()=>{g.moveTo(234,361);g.quadraticCurveTo(256,369,278,361)});line(4,'rgba(0,0,0,.09)',()=>{g.moveTo(248,372);g.lineTo(249,394);g.moveTo(264,372);g.lineTo(263,394)});
+  // 입: 윗입술은 어둡게, 아랫입술은 밝게 + 입술 선·윤기·아래 그늘
+  g.fillStyle='rgba(132,54,52,.88)';g.beginPath();g.moveTo(206,412);g.quadraticCurveTo(232,394,256,402);g.quadraticCurveTo(280,394,306,412);g.quadraticCurveTo(256,417,206,412);g.fill();
+  g.fillStyle='rgba(166,72,66,.76)';g.beginPath();g.moveTo(206,412);g.quadraticCurveTo(256,448,306,412);g.quadraticCurveTo(256,418,206,412);g.fill();
+  line(4.5,'rgba(58,26,20,.6)',()=>{g.moveTo(206,412);g.quadraticCurveTo(256,418,306,412)});glow(256,428,20,7,'255,255,255',.3);oval(256,452,36,9,'rgba(0,0,0,.08)');
+  const t=new THREE.CanvasTexture(c);t.premultiplyAlpha=true;t.anisotropy=aniso;return t})();
+const V=[
+ {name:'1 지금',note:'달걀형. 코는 콧대 쪽만 살짝 나오고 눈·입 자리는 평평',G:[16,11],yt:1.12,yb:1.2,jn:.44,je:1.4,jz:.16,nose:.22,ny:-.1,nsx:.012,nsy:.03,brow:.05,chin:.08,sock:0,lip:0,back:1.1,cheek:0},
+ {name:'2 얼굴선 다듬기',note:'볼은 조금 통통하게, 턱선은 자연스럽게. 코 자리를 그림에 맞추고 눈두덩을 살짝 넣음, 뒤통수 볼륨',G:[16,11],yt:1.12,yb:1.18,jn:.4,je:1.9,jz:.2,nose:.2,ny:-.22,nsx:.014,nsy:.035,brow:.05,chin:.07,sock:.035,lip:.03,back:1.17,cheek:0},
+ {name:'3 입체 얼굴',note:'2번 + 코를 세우고 눈두덩·광대·입술·턱 굴곡을 뚜렷하게. 격자를 촘촘히',G:[22,15],yt:1.12,yb:1.18,jn:.42,je:1.8,jz:.2,nose:.27,ny:-.23,nsx:.008,nsy:.03,brow:.06,chin:.1,sock:.06,lip:.05,back:1.17,cheek:.045},
+ {name:'4 둥근 얼굴',note:'턱이 짧고 볼이 둥근 귀여운 만화풍. 코는 낮게',G:[16,11],yt:1.06,yb:1.04,jn:.3,je:2.2,jz:.1,nose:.13,ny:-.2,nsx:.016,nsy:.03,brow:.03,chin:.04,sock:.025,lip:.02,back:1.12,cheek:.03,w:1.05}];
+const eggV=o=>(x,y,z,r)=>{const ny=y/r,E=Math.exp;y*=ny<0?o.yb:o.yt;if(ny<0){x*=1-o.jn*Math.pow(-ny,o.je);z*=1-o.jz*-ny}x*=o.w||1;const u=x/r;
+ if(o.cheek)x+=Math.sign(x)*r*o.cheek*E(-((ny+.2)**2/.04))*Math.min(1,Math.abs(u)/.5)*(z>0?1:.4);
+ if(z>0)z+=r*(o.nose*E(-(u*u/o.nsx+(ny-o.ny)**2/o.nsy))+o.brow*E(-((ny-.18)**2)/.006)*(1-Math.min(1,Math.abs(u)/.7))+o.chin*E(-(u*u/.02+(ny+.72)**2/.02))
+   -o.sock*(E(-((u-.36)**2/.02+(ny-.0)**2/.012))+E(-((u+.36)**2/.02+(ny-.0)**2/.012)))+o.lip*E(-(u*u/.035+(ny+.56)**2/.006)));
+ if(z<0&&ny>-.2)z*=o.back;return [x,y,z]};
+function faceMat(c){const m=new T.MeshLambertMaterial({color:c});m.onBeforeCompile=sh=>{sh.uniforms.uFace={value:PED_FACE};
+ sh.vertexShader='attribute vec3 aUV;varying vec3 vFUV;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vFUV=aUV;');
+ sh.fragmentShader='uniform sampler2D uFace;varying vec3 vFUV;\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n{vec4 fc=texture2D(uFace,vFUV.xy)*clamp(vFUV.z,0.,1.);diffuseColor.rgb=diffuseColor.rgb*(1.-fc.a)+fc.rgb;}')};return m}
+function seam(g,W,H){g.computeVertexNormals();const n=g.attributes.normal;for(let j=0;j<=H;j++){const a=j*(W+1),b=a+W,x=n.getX(a)+n.getX(b),y=n.getY(a)+n.getY(b),z=n.getZ(a)+n.getZ(b),l=Math.hypot(x,y,z)||1;n.setXYZ(a,x/l,y/l,z/l);n.setXYZ(b,x/l,y/l,z/l)}return g}
+function head(o){const eggP=eggV(o),r=.13,[W,H]=o.G,h=new T.Group();
+ const g=new T.SphereGeometry(r,W,H),p=g.attributes.position;for(let i=0;i<p.count;i++)p.setXYZ(i,...eggP(p.getX(i),p.getY(i),p.getZ(i),r));seam(g,W,H);
+ const U=new Float32Array(p.count*3);for(let k=0;k<p.count;k++){U[k*3]=.5+p.getX(k)/(2.3*r);U[k*3+1]=.5+p.getY(k)/(2.3*r);U[k*3+2]=Math.min(1,Math.max(0,(p.getZ(k)/r-.15)/.25))}g.setAttribute('aUV',new T.BufferAttribute(U,3));
+ h.add(new T.Mesh(g,faceMat(0xf0c9a4)));h.userData.tri=g.index.count/3;
+ const C=12,HH=4,P=[],I=[];for(let c=0;c<=C;c++){const ph=c/C*6.2832,dx=Math.sin(ph),dz=Math.cos(ph),d=Math.abs(Math.atan2(dx,dz)),lo=d<.75?.52:d<1.45?.52-(d-.75)/.7*.62:d<2?-.1-(d-1.45)/.55*.4:-.5,t1=Math.acos(lo);
+  for(let k=0;k<=HH;k++){const th=t1*k/HH,[x,y,z]=eggP(r*Math.sin(th)*dx,r*Math.cos(th),r*Math.sin(th)*dz,r);P.push(x*1.09,y*1.07+.004,z*1.09)}}
+ for(let c=0;c<C;c++)for(let k=0;k<HH;k++){const a=c*(HH+1)+k,b=a+HH+1;I.push(a,a+1,b+1,a,b+1,b)}
+ const hg=new T.BufferGeometry();hg.setIndex(I);hg.setAttribute('position',new T.Float32BufferAttribute(P,3));hg.computeVertexNormals();h.add(new T.Mesh(hg,new T.MeshLambertMaterial({color:0x4a2e1c})));
+ const ex=eggP(r,0,0,r)[0];for(const s of[-1,1]){const e=new T.Mesh(new T.SphereGeometry(.03,5,3).scale(.45,1,.8).translate(s*(ex-.003),-.005,-.005),new T.MeshLambertMaterial({color:0xf0c9a4}));h.add(e)}
+ const nk=new T.Mesh(new T.CylinderGeometry(.05,.056,.17,6,1,true).translate(0,-.2,-.01),new T.MeshLambertMaterial({color:0xc0a083}));h.add(nk);
+ const tor=new T.Mesh(new T.SphereGeometry(.235,10,6).scale(1,.42,.62).translate(0,-.275,0),new T.MeshLambertMaterial({color:0x2fa8a0}));h.add(tor);return h}
+V.forEach(o=>{const c=document.createElement('div');c.className='c';c.innerHTML='<div class="t">'+o.name+'</div>';document.getElementById('g').appendChild(c);
+ const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setPixelRatio(window.devicePixelRatio||1);r.setSize(358,176);c.appendChild(r.domElement);
+ const sc=new T.Scene();sc.background=new T.Color(0x2e3548);sc.add(new T.HemisphereLight(0xe6eeff,0x665544,.8));const d=new T.DirectionalLight(0xfff2e0,.75);d.position.set(2,3,4);sc.add(d);
+ let tri=0;[[0,-.3],[-.65,0],[-1.5708,.3]].forEach(([ry,x])=>{const h=head(o);h.rotation.y=ry;h.position.x=x;sc.add(h);tri=h.userData.tri});
+ const cam=new T.PerspectiveCamera(20,358/176,.1,20);cam.position.set(0,-.02,1.45);cam.lookAt(0,-.03,0);r.render(sc,cam);
+ const n=document.createElement('div');n.className='n';n.innerHTML=o.note+' · <b>머리 '+tri+'삼각형</b>';c.appendChild(n)});
 </script></body></html>

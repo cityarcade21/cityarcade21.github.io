@@ -192,7 +192,7 @@ if HAT:
     if HAT == 'gat':
         yb_ = E('GATY', 7.9); rb_ = rim(yb_, 0.05).mean(); R2 = E('GATR', 1.45)
         ring(yb_, rb_ * 0.98, 0.0); ring(yb_ + 0.02, R2, 0.25); ring(yb_ - 0.04, R2 + 0.02, 0.3); ring(yb_ - 0.02, rb_ * 0.98, 0.35)   # 넓은 챙(위·아래 면)
-        GH = E('GATH', 0.75); ring(yb_, rb_ * 0.62, 0.5); ring(top + GH, rb_ * E('GATT', 0.58), 0.8); ring(top + GH + 0.03, rb_ * 0.3, 0.9); ring(top + GH + 0.04, 0.01, 1.0)       # 원통 대우
+        GH = E('GATH', 0.75); ring(yb_, rb_ * E('GATB', 0.62), 0.5); ring(top + GH, rb_ * E('GATT', 0.58), 0.8); ring(top + GH + 0.03, rb_ * 0.3, 0.9); ring(top + GH + 0.04, 0.01, 1.0)       # 원통 대우
     elif HAT in ('peak', 'cover'):   # 2026-12-10 해병대: peak 정모(흰 윗판이 넓게 퍼짐) · cover 팔각 전투모. 앞 챙은 따로
         yb_ = E('CAPY', 7.78); r0 = rim(yb_, 0.05); r1 = rim(yb_ + 0.3, 0.06)
         oc = (1 + 0.05 * np.cos(8 * tq)) if HAT == 'cover' else 1.0
