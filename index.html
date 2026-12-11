@@ -4944,7 +4944,7 @@ $('#pmYes').addEventListener('click',gameOff);
 $('#offScreen').addEventListener('click',()=>navTo(null));
 
 /* ---------- 소리 ---------- */
-let sirT=0,sirWas=false,sirStars=0;let AC=null,master,eng,siren,esiren=null,muted=false,screamBuf=null,sfxVol=1;
+let sirT=0,sirWas=false,sirStars=0,sirCD=0,esCD=0;let AC=null,master,eng,siren,esiren=null,muted=false,screamBuf=null,sfxVol=1;
 function initAudio(){
   try{
     AC=new (window.AudioContext||window.webkitAudioContext)();
@@ -5494,11 +5494,11 @@ function update(dt){
     const egn=onFoot?0:.01+inp.throttle*.015+revK*.0125;
     eng.gn.gain.setTargetAtTime(egn,t,onFoot?.15:.1);
     // 사이렌은 조금 작게, 한 번 울리면 최대 3초(2026-12-11 사용자 요청). 경찰이 130m 안에 처음 들어오거나 별이 늘 때마다 다시 3초
-    const sOn=stars>0&&near<130;if((sOn&&!sirWas)||stars>sirStars)sirT=3;sirWas=sOn;sirStars=stars;sirT=Math.max(0,sirT-dt);
+    const sOn=stars>0&&near<130;if(((sOn&&!sirWas)||stars>sirStars)&&sirCD<=0){sirT=3;sirCD=15}sirWas=sOn;sirStars=stars;sirT=Math.max(0,sirT-dt);sirCD-=dt;esCD-=dt;   // 빈도도 낮춤: 한 번 울린 뒤 15초는 다시 안 울림
     siren.so.frequency.setTargetAtTime(720+260*Math.sin(elapsed*5),t,.02);siren.sg.gain.setTargetAtTime(sOn&&sirT>0?clamp(1-near/130,0,1)*.035:0,t,.1);
     if(esiren){let em=null,ed=1e9;for(const v of traffic)if(v.kind==='ambulance'||v.kind==='fire'){const d=Math.hypot(v.x-act.x,v.z-act.z);if(d<ed){ed=d;em=v}}
       if(em&&ed<35&&em.stop<=0)kayMurmur('siren',120);
-      if(em&&ed<180&&em.stop<=0)em.sirT=(em.sirT||0)+dt;   // 구급차·소방차도 한 대마다 들리기 시작해 최대 3초
+      if(em&&ed<180&&em.stop<=0){if(em.sirT===undefined){if(esCD>0)em.sirT=99;else{em.sirT=0;esCD=20}}em.sirT+=dt}   // 구급차·소방차도 한 대마다 최대 3초, 한 번 울린 뒤 20초 안에 만난 차는 조용히
       // 구급차: 높낮이 두 음을 번갈아(하이로), 소방차: 길게 오르내리는 소리(웨일). 가까울수록 크게
       const fq=!em?800:em.kind==='ambulance'?(((elapsed*1.6)|0)%2?960:770):820+460*Math.sin(elapsed*1.9);
       esiren.eo.frequency.setTargetAtTime(fq,t,.015);esiren.eo2.frequency.setTargetAtTime(fq*1.005,t,.015);
