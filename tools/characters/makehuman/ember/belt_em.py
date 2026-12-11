@@ -11,6 +11,10 @@ M = json.load(open(SRC)); C = json.load(open(COAT)); c = C['meshes'][0]
 b = next(m for m in M['meshes'] if m['name'] == 'body')
 F = np.array(b['idx']).reshape(-1, 3); keep = np.ones(len(F), bool); h = C['hide']
 for k in range(0, len(h), 2): keep[h[k]:h[k] + h[k + 1]] = False
+sh = next((m for m in M['meshes'] if m['name'] == 'shoes'), None)
+if sh is not None:   # 부츠 속 발: 부츠 윗단에서 0.35 아래로는 몸 면을 지운다(앞코로 발가락이 비치지 않게, 윗단 틈은 다리가 메움)
+    BP = np.array(b['pos']).reshape(-1, 3); ytop = np.array(sh['pos']).reshape(-1, 3)[:, 1].max() - E('BOOTIN', 0.35)
+    keep &= ~(BP[F][:, :, 1] < ytop).all(1)
 b['idx'] = F[keep].ravel().tolist()
 P = np.array(c['pos']).reshape(-1, 3); UV = np.array(c['uv']).reshape(-1, 2)
 SI = np.array(c['skinIndex']).reshape(len(P), -1); SW = np.array(c['skinWeight']).reshape(len(P), -1)
@@ -35,8 +39,8 @@ bk = np.array([[-w, hh, 0], [w, hh, 0], [w, -hh, 0], [-w, -hh, 0]]) + f + [0, 0,
 pos = np.concatenate([pos, bk]); uv = np.concatenate([uv, np.tile([[0.75, 0.5]], (4, 1))]); idx += [base, base + 3, base + 1, base + 1, base + 3, base + 2]
 nrm = pos - [0, 0, 0]; nrm[:, 1] = 0; nrm /= np.linalg.norm(nrm, axis=1)[:, None] + 1e-9; nrm[base:] = [0, 0, 1]
 d = ((pos[:, None, :] - P[None, panel, :]) ** 2).sum(2).argmin(1); pi = np.nonzero(panel)[0][d]
-belt = {'name': 'belt', 'pos': np.round(pos, 4).ravel().tolist(), 'uv': uv.ravel().tolist(), 'idx': idx, 'n': np.round(nrm, 3).ravel().tolist(),
-        'skinIndex': SI[pi].ravel().tolist(), 'skinWeight': SW[pi].ravel().tolist(), 'tex': 'em_belt.jpg', 'double': True, 'rough': 0.6, 'order': c.get('order', 0)}
-im = Image.new('RGB', (16, 8), (104, 12, 28)); im.paste((214, 170, 70), (8, 0, 16, 8)); im.save(os.path.join(TEXDIR, 'em_belt.jpg'), quality=95)
+belt = {'name': 'belt', 'pos': np.round(pos, 4).tolist(), 'uv': uv.tolist(), 'idx': idx, 'n': np.round(nrm, 3).ravel().tolist(),
+        'skinIndex': SI[pi].ravel().tolist(), 'skinWeight': SW[pi].ravel().tolist(), 'tex': 'em_belt.jpg', 'col': [1.0] * len(pos), 'double': True, 'rough': 0.6, 'order': c.get('order', 0)}
+im = Image.new('RGB', (64, 32), (128, 16, 34)); im.paste((214, 170, 70), (32, 0, 64, 32)); im.save(os.path.join(TEXDIR, 'em_belt.jpg'), quality=95)
 M['meshes'] += [c, belt]; json.dump(M, open(DST, 'w'), separators=(',', ':'))
 print('belt verts', len(pos), 'coat top y', round(float(P[:, 1].max()), 2))

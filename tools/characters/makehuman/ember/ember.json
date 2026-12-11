@@ -50,7 +50,7 @@
   "torso/torso-scale-horiz-decr": 0.15,
   "cheek/l-cheek-bones-decr": 0.4,
   "cheek/r-cheek-bones-decr": 0.4,
-  "macrodetails/asian-female-young": 1.0
+  "macrodetails/caucasian-female-young": 1.0
  },
  "parts": [
   {
@@ -96,7 +96,9 @@
   {
    "name": "shoes",
    "dir": "clothes/shoes03",
-   "tex": "em_boots.jpg"
+   "tex": "em_boots.jpg",
+   "no_delete": true,
+   "inflate": 0.03
   }
  ]
 }
