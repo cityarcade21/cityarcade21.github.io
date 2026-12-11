@@ -123,4 +123,5 @@
 - 순서: 사용자가 딥다크를 6번째로 정함. 지금은 5번째 자리(네이비스)가 비어 있어 화면에서는 5번째로 보임. 네이비스를 넣을 때 CHARS에서 딥다크 앞에 넣는다
 - 카드 5장 이상이라 긴 이름(BLACKRED·DEEPDARK)은 `#chList b.long{font-size:min(15px,2.9vw)}`로 줄임
 - 시험 `node tools/tests/deepdark_game_shot.js <접두어>`(서버 8802): 고르기 카드·운전석·걷기 6장, 오류 0. 달릴 때 코트 자락은 뻣뻣하지만 지운 몸 면이 보이지는 않음
-- 남은 일: 대사 182줄(`docs/DEEPDARK_LINES.md`)을 엔진에 넣고 af_nicole 목소리 파일(`sfx/deepdark/`) 만들기, 머리 가닥 끝·이마
+- 대사·목소리 연결(같은 날, 사용자 선택 1): index.html `DLINES`(원문 `docs/DEEPDARK_LINES.md` 182줄, 앞에 `Deepdark:`), 목소리 `sfx/deepdark/<상황>_<번호>.mp3` 182개(af_nicole 0.9, `tools/voice/deepdark_lines.py`, 2.4MB), 자막 켬. 도시 전용 상황(city_*·pg_*·vr_*)은 대사가 없어 말하지 않음. 들어 보기 `docs/mockups/deepdark_lines_sample.mp3`(8줄)
+- 남은 일: 머리 가닥 끝·이마, 소개 문구('Nyx is watching' 임시), 도시 전용 대사

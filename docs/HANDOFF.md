@@ -302,7 +302,7 @@
   - 낮 창문: 시안 4안(docs/mockups/day_windows.png) 중 사용자가 B 하늘 반사 유리 선택 → 어려운 일 12가 구현, 0.331로 배포됨. **PO8은 실제 주소에서 직접 확인 안 함**
   - 블랙레드(BLACKRED) 게임 연결(새인물 데드풀 세션 요청): index.html CHARS·heroChar·kayModel(chars/blackred/blackred_game.json, 옷 없음)·KA.blackred=KA.jack, 카드 폭 같게·긴 이름 15px(b.long), chars/idle.js v=285(WHO blackred, 칼 swords는 틀 높이에서 뺌), 대체 사진 img/chars/blackred.webp. 대사는 임시로 잭 대사에 이름만 Blackred, 목소리(kaySay)·혼잣말 자막(kaySub) 끔. 0.340으로 배포됨. **실제 주소 확인 남음**
   - 요정(PIXIE) 게임 연결(2026-12-11 요정12, 사용자 요청): 블랙레드와 같은 방식 + 날개(kayInst). 자세한 것은 `tools/characters/makehuman/pixie/README.md`의 '게임 연결'. 대사·목소리·소개 문구는 임시
-  - 딥다크(DEEPDARK, 마녀) 게임 연결(2026-12-11 마녀5, 사용자: 네이비스 5번·딥다크 6번): 요정과 같은 방식. 네이비스를 넣을 때 CHARS에서 딥다크 앞에. 자세한 것은 `tools/characters/makehuman/witch/README.md` 맨 아래. 대사·목소리·소개 문구는 임시
+  - 딥다크(DEEPDARK, 마녀) 게임 연결(2026-12-11 마녀5, 사용자: 네이비스 5번·딥다크 6번): 요정과 같은 방식. 네이비스를 넣을 때 CHARS에서 딥다크 앞에. 자세한 것은 `tools/characters/makehuman/witch/README.md` 맨 아래. 대사 182줄(DLINES)·목소리 af_nicole(sfx/deepdark/) 연결됨, 소개 문구는 임시
   - 새 도구: `tools/characters/card_photo.js <id> <저장.png>`(카드 대체 사진, 서버 8802), `tools/tests/blackred_game_shot.js <접두어>`(카드·운전석·걷기)
 - 할 일(사용자가 아직 안 고름): ① 실제 주소에서 0.331 낮 창문·0.340 블랙레드 확인 ② 피지 PC 로딩 사진 다시 찍기 ③ 비크 로딩 사진 안개 고치기
 - 블랙레드 대사·목소리·소개 문구는 "데드풀대사1"/"데드풀2" 세션 결과를 기다림(나오면 heroLines·kaySay·kaySub의 blackred 예외를 바꿈)
