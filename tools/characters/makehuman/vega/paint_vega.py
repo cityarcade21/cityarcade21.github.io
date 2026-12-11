@@ -18,7 +18,7 @@ W_head = wsum(lambda n: n in ('head',))
 W_leg = wsum(lambda n: n.startswith(('thigh', 'calf', 'foot', 'ball')))
 W_arm = wsum(lambda n: n.startswith(('upperarm', 'lowerarm')))
 F = np.stack([W_hand, W_head, W_leg, W_arm], 1)
-LOOK = dict(skin=[200, 112, 196], suit=[38, 28, 64], trim=[255, 190, 70], crest=0.2, crestcol='w', plate=1, ring=1, seams=1)
+LOOK = dict(body='suit', armor=[176, 184, 198], armor2=[176, 184, 198], line=[62, 68, 82], jaw=0, lip=[118, 52, 128], skin=[200, 112, 196], suit=[38, 28, 64], trim=[255, 190, 70], crest=0.2, crestcol='w', plate=1, ring=1, seams=1)
 if os.environ.get('VG_LOOK'): LOOK.update(json.load(open(os.environ['VG_LOOK'])))
 def lum_of(path):
     a = np.asarray(Image.open(path).convert('RGB').resize((N, N))).astype(float); return a
@@ -28,7 +28,7 @@ lipq = np.clip(((sk[..., 0] - sk[..., 1]) - 62) / 30, 0, 1)        # 입술·젖
 st = lum_of(SYS + '/skins/young_caucasian_female_special_suit/young_caucasian_female_special_suit.png')
 tl = st.mean(2); dk = tl < 110; det = np.ones((N, N)); det[dk] = np.clip(1 + 0.9 * (tl[dk] / np.median(tl[dk]) - 1), 0.7, 1.35)
 SKIN = np.array(LOOK['skin'], float); SUIT = np.array(LOOK['suit'], float); TRIM = np.array(LOOK['trim'], float)
-PLUM = np.array([118, 52, 128.]); SIL = np.array([176, 184, 198.]); STEEL = np.array([62, 68, 82.]); WHITE = np.array([244, 241, 250.])
+PLUM = np.array(LOOK['lip'], float); SIL = np.array([176, 184, 198.]); STEEL = np.array([62, 68, 82.]); WHITE = np.array([244, 241, 250.])
 EY = 8.12; EX = 0.3
 SH = BH['upperarm_l']; EL = BH['lowerarm_l']; HA = BH['hand_l']
 
@@ -63,8 +63,42 @@ def color(p, f, px):
         c[metal & (np.abs(s - a_) < w_)] = STEEL
     c[metal & (s < 0.42)] = STEEL
     c[metal & (hand > .5) & (np.abs(s - lh - 0.75) < .04)] = STEEL
-    # 머리: 가운데 흰 줄(껍질 밑), 오른쪽(-x) 은판, 눈 고리, 볼 이음선
+    if LOOK['body'] != 'suit':   # 온몸 기계(2026-12-11 사용자: 피부는 보라색에 온몸 사이보그): 목 아래 전부 금속판 + 마디
+        A = np.array(LOOK['armor'], float); A2 = np.array(LOOK['armor2'], float); LN = np.array(LOOK['line'], float)
+        sh = (0.9 + 0.1 * sd)
+        below = (head < .5) & (y < 7.42)
+        c[below] = (A * sh)[below]
+        tor = (leg < .5) & (arm < .5) & (hand < .5) & (y < 6.6) & (y > 0.95)
+        c[tor] = (A2 * sh)[tor]
+        ang = np.degrees(np.arctan2(np.abs(x), z - 0.1))
+        side = tor & (ang > 68) & (ang < 100) & (y < 5.6); c[side] = (A * sh)[side]
+        c[tor & (y < 5.6) & ((np.abs(ang - 68) < 1.6) | (np.abs(ang - 100) < 1.6))] = LN
+        fr = tor & (z > 0.1) & (ang < 68)
+        for yy in (5.0, 4.25, 3.5): c[fr & (np.abs(y - yy - 0.12 * np.abs(x)) < 0.028)] = LN
+        c[fr & (np.abs(x) < 0.022) & (y < 5.0)] = LN
+        vn = 6.3 - 0.9 * np.clip(1 - np.abs(x) / 0.85, 0, 1)
+        c[tor & (z > 0.2) & (np.abs(y - vn) < 0.07) & (np.abs(x) < 1.2)] = TRIM
+        bk = tor & (z < 0.0) & (np.abs(x) < 0.14); c[bk] = STEEL; c[bk & ((y * 2.6) % 1 < 0.16)] = LN
+        belt = (y > 2.15) & (y < 2.5) & (hand < .5) & (arm < .5); c[belt] = STEEL; c[belt & (np.abs(x) < 0.26) & (z > 0.5)] = TRIM
+        nk = (head < .5) & (y > 6.5) & (y <= 7.42) & (np.abs(x) < 1.0); c[nk] = STEEL * (1.25 - 0.45 * ((y[nk] * 6) % 1 < 0.3))[:, None]
+        for sg in (1, -1):
+            S_ = SH * np.array([sg, 1, 1]); s = np.linalg.norm(p - S_, axis=1)
+            ar = (sg * x > 0) & ((arm > .5) | (hand > .5)) & (sg * x > SH[0] - 0.1)
+            le = np.linalg.norm(EL - SH); lh = le + np.linalg.norm(HA - EL)
+            for a_, w_ in ((0.55, .07), (le - 0.25, .06), (le + 0.2, .09), (le + 0.9, .05), (lh - 0.25, .09)): c[ar & (np.abs(s - a_) < w_)] = STEEL
+            c[ar & (s < 0.42)] = STEEL
+            c[ar & (hand > .5) & (np.abs(s - lh - 0.75) < .04)] = STEEL
+            c[ar & (np.abs(s - (0.55 + le - 0.25) / 2) < .022)] = LN
+        lg = leg > .5
+        c[lg & (np.abs(y + 2.95) < 0.3)] = STEEL
+        c[lg & (y > 0.75) & (y < 1.05)] = STEEL
+        for yy in (-0.4, -1.6, -4.1, -5.0): c[lg & (np.abs(y - yy) < 0.028)] = LN
+        lx = np.where(y < -2.3, 1.5, 1.0 + 0.25 * (2.5 - y) / 4.8); la = np.degrees(np.arctan2(np.abs(x) - lx, z - 0.25))
+        c[lg & (y < 0.6) & (np.abs(y + 2.95) > 0.3) & (la > 80) & (la < 92)] = TRIM
     hd = head > .5
+    if LOOK['jaw']:
+        jl = 7.5 + 0.75 * np.clip((0.75 - z) / 1.0, 0, 1)
+        c[hd & (y < jl)] = SIL; c[hd & (np.abs(y - jl) < 0.022)] = STEEL
     cr = hd & (np.abs(x) < LOOK['crest'] - 0.03) & (((z > 0.2) & (y > 8.72)) | ((z <= 0.2) & (y > 7.75)))
     c[cr] = WHITE if LOOK['crestcol'] == 'w' else TRIM
     if LOOK['plate']:

@@ -8,7 +8,7 @@ m = [x for x in d['meshes'] if x['name'] == 'body'][0]
 P = np.array(m['pos']); I = np.array(m['idx']).reshape(-1, 3)
 si = np.array(m['skinIndex']).reshape(-1, 4); sw = np.array(m['skinWeight']).reshape(-1, 4)
 U_SIL, U_STL, U_AMB, U_WHT = [0.125, 0.5], [0.375, 0.5], [0.625, 0.5], [0.875, 0.5]
-LOOK = dict(crest=0.2, crestH=0.16, crestcol='w', plate=1)
+LOOK = dict(body='suit', crest=0.2, crestH=0.16, crestcol='w', plate=1)
 if os.environ.get('VG_LOOK'): LOOK.update(json.load(open(os.environ['VG_LOOK'])))
 g = np.zeros((8, 32, 3), np.uint8); g[:, :8] = [176, 184, 198]; g[:, 8:16] = [62, 68, 82]; g[:, 16:24] = LOOK.get('trim', [255, 190, 70]); g[:, 24:] = [244, 241, 250]
 Image.fromarray(g).save(OD + '/vg_gear.png')
@@ -51,16 +51,17 @@ def sphere(c, r, uv, V, T, UVs, n=10):
     for i in range(n):
         for j in range(n * 2):
             a = o + i * n * 2 + j; b = o + i * n * 2 + (j + 1) % (n * 2); T += [(a, b, a + n * 2), (b, b + n * 2, a + n * 2)]
-V, T, UVs = [], [], []
-SH = BH['upperarm_l']; cen = SH + np.array([0.12, 0.05, 0])
-sphere(cen, 0.56, U_STL, V, T, UVs); sphere(cen + np.array([0.12, 0.05, 0.47]), 0.15, U_AMB, V, T, UVs, 6)
-V = np.array(V); T = np.array(T)
-for k, (a, b, c) in enumerate(T):
-    cc = cen if a < 11 * 20 else cen + np.array([0.12, 0.05, 0.47]); n_ = np.cross(V[b] - V[a], V[c] - V[a])
-    if np.dot(n_, (V[a] + V[b] + V[c]) / 3 - cc) < 0: T[k] = (a, c, b)
-ua = bi['upperarm_l']
-out.append(dict(name='gear', pos=V.round(4).tolist(), uv=UVs, idx=T.ravel().tolist(), tex='vg_gear.png', alpha=False, order=0,
-                skinIndex=[ua, 0, 0, 0] * len(V), skinWeight=[1, 0, 0, 0] * len(V)))
+for sg in ((1, -1) if LOOK['body'] != 'suit' else (1,)):
+    V, T, UVs = [], [], []
+    cen = BH['upperarm_l'] * np.array([sg, 1, 1]) + np.array([0.12 * sg, 0.05, 0]); c2 = cen + np.array([0.12 * sg, 0.05, 0.47])
+    sphere(cen, 0.56, U_STL, V, T, UVs); sphere(c2, 0.15, U_AMB, V, T, UVs, 6)
+    V = np.array(V); T = np.array(T)
+    for k, (a, b, c) in enumerate(T):
+        cc = cen if a < 11 * 20 else c2; n_ = np.cross(V[b] - V[a], V[c] - V[a])
+        if np.dot(n_, (V[a] + V[b] + V[c]) / 3 - cc) < 0: T[k] = (a, c, b)
+    ua = bi['upperarm_l' if sg > 0 else 'upperarm_r']
+    out.append(dict(name='gear' if sg > 0 else 'gear2', pos=V.round(4).tolist(), uv=UVs, idx=T.ravel().tolist(), tex='vg_gear.png', alpha=False, order=0,
+                    skinIndex=[ua, 0, 0, 0] * len(V), skinWeight=[1, 0, 0, 0] * len(V)))
 for mm in d['meshes']:
     if mm['name'] == 'shoes':
         sp_ = np.array(mm['pos']); top = sp_[:, 1].max(); k = sp_[:, 1] > top - 0.3; sp_[k, 1] += 0.22 * np.clip((sp_[k, 1] - top + 0.3) / 0.25, 0, 1); mm['pos'] = sp_.round(4).tolist()
