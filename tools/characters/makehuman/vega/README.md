@@ -42,3 +42,12 @@
 - 흠: 엉덩이를 키우면 허벅지 바깥 빛 줄이 끊겨 보임, B4는 가슴판 아래 끝이 들뜸
 - 4×3 12종(사용자 요청 "4x3 12개", `docs/mockups/vega_body_4x3.jpg`): `bodies/g01~g12.json`, 조합 `bodies/grid.json`(가로 가슴 B1~4, 세로 엉덩이 H1~3 = 부피·둘레·앞뒤 (.4,.2,.1)/(.85,.5,.32)/(1.3,.8,.5)), 묶기 `grid_sheet.py`
 - 체형 확정 후보(2026-12-11 사용자: "3인데 가슴 안 처지게"): `bodies/final.json`(make_vega.sh 기본값) = g03(가슴 3·엉덩이 1)에서 단단함 값을 최대 쪽으로(평균 .13·최대 .78), breast-trans-up .5, breast-volume-vert-up .5. 전후 비교 `docs/mockups/vega_body_lift.jpg`(A 전, B 후)
+
+## 게임용 가벼운 모델 + 고르기 카드 시안 (2026-12-11, 사용자 선택: 체형 B 확정 후 다음 단계)
+
+- make_vega.sh 마지막에 decimate.py + textures_game.py → `chars/vega/vega_game.json` + 그림 6장(합계 약 970KB). **게임에는 아직 연결 안 함**
+- 부품은 두 덩어리로 합침: armor(판 + 가슴 빛 줄, armor.jpg), gear(머리 줄·은판·어깨 덮개, gear.jpg). 삼각형 41,706 → 9,860(몸 5,200·눈 320·속눈썹 160·부츠 1,080·판 1,700·부품 1,400). 판·부츠 속 몸 면은 지움(COVERS=shoes,armor)
+- 처음 배분(몸 4,300·눈 200·부품 520)은 눈·입·머리 줄이 뭉개져서 늘림
+- 비교 `docs/mockups/vega_game_cmp.jpg`(1 고해상도, 2 게임용). 흠: 가까이서 입 모양이 조금 달라짐(아랫입술), 부츠 윗단에 흰 틈
+- 카드 시안 `docs/mockups/vega_card.jpg`(평소·허리 돌리기): `tools/tests/vega_card_shot.js <접두어>`(서버 8802, index.html·idle.js를 읽을 때만 고침. WHO는 케이 값 복사). 카드 4장이 390px에 들어가지만 소개 문구가 3줄이 됨 → 연결할 때 짧게("Half machine" 등) 정할 것. 대체 사진 img/chars/vega.webp는 아직 없음(`tools/characters/card_photo.js vega`)
+- 연결할 때 바꿀 곳(블랙레드와 같음): index.html CHARS·heroChar·kayModel(dir·파일)·KA·옷 변경 화면 FC·heroLines/kaySay/kaySub, chars/idle.js WHO. 금속 느낌(armor·gear metalness)은 게임 재질에 따로 넣어야 함

@@ -118,5 +118,13 @@ for sg in ((1, -1) if LOOK['body'] != 'suit' else (1,)):
 for mm in d['meshes']:
     if mm['name'] == 'shoes':
         sp_ = np.array(mm['pos']); top = sp_[:, 1].max(); k = sp_[:, 1] > top - 0.3; sp_[k, 1] += 0.22 * np.clip((sp_[k, 1] - top + 0.3) / 0.25, 0, 1); mm['pos'] = sp_.round(4).tolist()
+# 같은 그림을 쓰는 부품은 한 덩어리로(게임에서 그리는 횟수 줄임): armor(판 + 가슴 빛 줄), gear(머리 줄·은판·어깨 덮개)
+def merge(name, parts):
+    if not parts: return []
+    M = dict(name=name, pos=[], uv=[], idx=[], tex=parts[0]['tex'], alpha=False, order=0, skinIndex=[], skinWeight=[])
+    for q in parts:
+        o = len(M['pos']); M['pos'] += q['pos']; M['uv'] += q['uv']; M['idx'] += [i + o for i in q['idx']]; M['skinIndex'] += q['skinIndex']; M['skinWeight'] += q['skinWeight']
+    return [M]
+out = merge('armor', [o for o in out if o['name'].startswith('armor')]) + merge('gear', [o for o in out if not o['name'].startswith('armor')])
 d['meshes'] += out
 json.dump(d, open(OUT, 'w')); print('gear', [(o['name'], len(o['pos'])) for o in out])

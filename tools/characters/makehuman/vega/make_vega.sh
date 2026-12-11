@@ -37,4 +37,7 @@ python3 scale.py $O/r.json $O/r.json $SC   # 맨발 키 172cm
 python3 -I vega/paint_vega.py $O/r.json $R/sys $O/skin.jpg
 python3 -I vega/gear_vega.py $O/r.json $O/vega.json $O
 rm -f $O/r.json
+# 게임용 가벼운 모델(2026-12-11): 이·혀 빼고, 판·부츠 속 몸 면 지움
+mkdir -p $O/game && HEADY=6.9 LIPS=0 SHARP=0 COVERS=shoes,armor TARGET='{"body":5200,"eyes":320,"lashes":160,"shoes":480,"armor":1700,"gear":1400}' python3 decimate.py $O/vega.json $O/tmp_game.json | tail -2 && LIPS=0 SHARP=0 python3 textures_game.py $O/tmp_game.json $O/game/ | tail -1 && rm -f $O/tmp_game.json
+mv $O/game/hero_game.json $O/game/vega_game.json
 echo "완료: MHDIR=$O MODEL=vega.json"
