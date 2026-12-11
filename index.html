@@ -3939,27 +3939,13 @@ const PED_N=STY.peds??90,peds=[],TS_EDGES=EDGES.filter(e=>{const m=edgeAt(e,e.le
 const PED_GLOW={value:0};const pedMat=new THREE.MeshLambertMaterial({color:0xffffff});
 // 한 사람 = 물체 6개 그대로(그리기 횟수 안 늘림). 머리 모양·모자·안경·수염·옷 조각·가방·든 물건은 같은 모양 안에 넣어 두고, 사람마다 켤 조각(iMask 3칸 × 22비트, 조각 번호는 PB)과 색을 셰이더에서 고른다(2026-12-09 D안, 2026-12-10 꾸미기·의상 12·가방 7)
 // aPS=(색 고르기, 조각 비트, iMask 칸). 비트 0은 늘 켬. 색: 0 옷/바지(instanceColor) 1 피부 2 머리카락 3 가방 4 모자 5 검정 6 흰색 7 갈색 8 팔뚝(긴소매면 옷, 반팔이면 피부) 9 목(그늘진 피부) 10 짧은 머리(BUZZ면 피부와 섞은 짧게 민 색) 11·12 덧색(셔츠·치마 / 넥타이·목도리·무늬) 13 신발 14 헤드폰 15 정강이(반바지면 피부) 16 옷의 어두운 색(벨트·깃·밑단) 17 금테 18 색안경 알 19 이동장 회색 20 고양이
-// 얼굴 그림 한 장(바탕 투명 → 사람마다 다른 피부색 위에 얹는다). 머리 앞쪽에 정면으로 비춘다(aUV=(u,v,앞쪽일수록 1)). 2026-12-10 사용자 선택: 시안 docs/mockups/ped_f2_refine.png 2번 R2(명암 + 코·입)
+// 얼굴 그림 한 장(바탕 투명 → 사람마다 다른 피부색 위에 얹는다). 머리 앞쪽에 정면으로 비춘다(aUV=(u,v,앞쪽일수록 1)). 2026-12-11 사용자 선택: 시안 docs/mockups/ped_face_10.png 8번(둥근 눈동자 + 가는 눈썹 + 옅은 볼터치. 코·입은 그리지 않는다: 평평한 면에 그린 코·입이 어색해서)
 const PED_FACE=(()=>{const [c,g]=cnv(512,512);g.lineCap='round';
-  const glow=(x,y,rx,ry,col,a)=>{g.save();g.translate(x,y);g.scale(rx,ry);const gr=g.createRadialGradient(0,0,0,0,0,1);gr.addColorStop(0,`rgba(${col},${a})`);gr.addColorStop(1,`rgba(${col},0)`);g.fillStyle=gr;g.beginPath();g.arc(0,0,1,0,7);g.fill();g.restore()},
-    oval=(x,y,rx,ry,fs)=>{g.fillStyle=fs;g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);g.fill()},line=(w,ss,f)=>{g.strokeStyle=ss;g.lineWidth=w;g.beginPath();f();g.stroke()};
-  // 명암: 이마·광대 빛, 얼굴 옆·눈두덩·턱 아래 그늘, 머리카락이 이마에 드리운 그림자
-  glow(246,150,82,36,'255,255,255',.3);line(34,'rgba(0,0,0,.13)',()=>{g.moveTo(96,132);g.quadraticCurveTo(256,88,416,132)});
-  for(const s of[-1,1]){glow(256+s*100,310,44,22,'255,255,255',.12);glow(256+s*178,340,34,84,'0,0,0',.07);oval(256+s*84,236,54,20,'rgba(90,48,32,.07)')}
-  glow(256,500,80,20,'0,0,0',.1);glow(256,476,28,14,'255,255,255',.26);
-  for(const s of[-1,1]){const ex=256+s*84,ey=262;
-    g.fillStyle='#f8f2ec';g.beginPath();g.moveTo(ex-40,ey);g.quadraticCurveTo(ex,ey-28,ex+40,ey);g.quadraticCurveTo(ex,ey+18,ex-40,ey);g.fill();
-    g.fillStyle='#4a2e1c';g.beginPath();g.arc(ex,ey-2,15,0,7);g.fill();g.fillStyle='#0b0806';g.beginPath();g.arc(ex,ey-2,7,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(ex+5,ey-7,3,0,7);g.fill();
-    line(6,'#2a1a12',()=>{g.moveTo(ex-42,ey);g.quadraticCurveTo(ex,ey-32,ex+42,ey)});
-    line(12,'rgba(38,24,16,.92)',()=>{g.moveTo(ex-s*44,ey-48);g.quadraticCurveTo(ex,ey-68,ex+s*50,ey-46)})}
-  // 코: 콧대 빛·옆 그늘, 콧망울, 코끝 그림자·콧구멍, 인중
-  line(14,'rgba(0,0,0,.13)',()=>{g.moveTo(271,256);g.quadraticCurveTo(279,308,285,340)});line(9,'rgba(255,255,255,.22)',()=>{g.moveTo(253,262);g.lineTo(252,334)});glow(252,343,12,12,'255,255,255',.26);
-  for(const s of[-1,1]){line(7,'rgba(96,50,28,.42)',()=>{g.moveTo(256+s*14,334);g.quadraticCurveTo(256+s*36,340,256+s*28,360)});oval(256+s*15,358,8,4,'rgba(58,26,16,.7)')}
-  line(6,'rgba(0,0,0,.18)',()=>{g.moveTo(234,361);g.quadraticCurveTo(256,369,278,361)});line(4,'rgba(0,0,0,.09)',()=>{g.moveTo(248,372);g.lineTo(249,394);g.moveTo(264,372);g.lineTo(263,394)});
-  // 입: 윗입술은 어둡게, 아랫입술은 밝게 + 입술 선·윤기·아래 그늘
-  g.fillStyle='rgba(132,54,52,.88)';g.beginPath();g.moveTo(206,412);g.quadraticCurveTo(232,394,256,402);g.quadraticCurveTo(280,394,306,412);g.quadraticCurveTo(256,417,206,412);g.fill();
-  g.fillStyle='rgba(166,72,66,.76)';g.beginPath();g.moveTo(206,412);g.quadraticCurveTo(256,448,306,412);g.quadraticCurveTo(256,418,206,412);g.fill();
-  line(4.5,'rgba(58,26,20,.6)',()=>{g.moveTo(206,412);g.quadraticCurveTo(256,418,306,412)});glow(256,428,20,7,'255,255,255',.3);oval(256,452,36,9,'rgba(0,0,0,.08)');
+  const oval=(x,y,rx,ry,fs)=>{g.fillStyle=fs;g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);g.fill()};
+  for(const s of[-1,1]){const ex=256+s*84,ey=264;
+    oval(ex,ey+2,25,27,'#4a2e1c');oval(ex,ey+3,14,16,'#0b0806');oval(ex+8,ey-8,7,8,'#fff');oval(ex-8,ey+12,3.5,4,'rgba(255,255,255,.75)');   // 눈동자·동공·반짝임
+    g.strokeStyle='rgba(46,30,20,.85)';g.lineWidth=8;g.beginPath();g.moveTo(ex-s*38,ey-56);g.quadraticCurveTo(ex,ey-74,ex+s*46,ey-54);g.stroke();   // 눈썹
+    g.save();g.translate(256+s*126,352);g.scale(44,28);const gr=g.createRadialGradient(0,0,0,0,0,1);gr.addColorStop(0,'rgba(255,110,110,.2)');gr.addColorStop(1,'rgba(255,110,110,0)');g.fillStyle=gr;g.beginPath();g.arc(0,0,1,0,7);g.fill();g.restore()}   // 볼터치
   const t=new THREE.CanvasTexture(c);t.premultiplyAlpha=true;t.anisotropy=aniso;return t})();
 const PB={};['ON','HS','HL','CAP','BAG','PACK','COAT','SL','CUP','SR','PHONE','LSLV','SHORTS','BOB','BUN','AFRO','BUZZ','BEANIE','FEDORA','GSQ','GAV','HPH','BEARD','MUST','STRAP','CROSS','TOTE','BRIEF','SHOP','CARRY','CATBOX','SHIRTV','TIE','BELT','HOOD','PUFF','SKIRT','STRIPE','SCARF','HEM','COLLAR','PRINT','DOME','CAMO','DRESS','SPK','VARS','HERO','CAPE','MASK','EMB','HBELT','HELM','LINES','FMASK','HBAND','WING','HORN','SHIELD','TAIL','PADS','GOG','ANT','STAFF','ROBO','JET'].forEach((k,i)=>PB[k]=i);   // 조각 번호(0은 늘 켬). 번호 p → iMask[p/22|0]의 비트 p%22
 const pbS=p=>'iMask.'+'xyz'[(p/22)|0]+','+(1<<(p%22))+'.';   // 셰이더에서 조각 p의 비트를 읽는 인자

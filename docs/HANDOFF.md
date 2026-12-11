@@ -10,6 +10,12 @@
 - 시험 팁: 실제 주소 찍기는 tools/tests/ped_shot.js의 주소를 https://cityarcade21.github.io/ 로 바꿔 쓰면 됨. 시작 후 대기 6초로는 ?hour=13이어도 저녁 조명이라 20초 기다릴 것
 - 어벤저스처럼 실제 캐릭터를 닮게 해 달라는 요청은 받지 않고 새 차림으로 대신함(사용자에게 알림)
 
+## 어려운 일 13: 행인 얼굴 그림 바꿈 (2026-12-11, 사용자 직접 요청)
+
+- 사용자 선택: 시안 `docs/mockups/ped_face_10.png` 8번 = 둥근 눈동자 + 가는 눈썹 + 옅은 볼터치, **코·입은 그리지 않음**(평평한 면에 그린 코·입이 어색하다는 사용자 말). 게임 사진 `docs/mockups/ped_face8_game.jpg`
+- index.html `PED_FACE`만 바뀜(머리 모양·조각은 그대로). 거친 과정: 머리 모양 시안(ped_headshape) → 케이·잭 실물 머리 시안(취소, 파일 지움) → 얼굴 그림 시안(ped_face_draw, ped_face_nose) → 10개(ped_face_10)
+- 남은 흠(사용자 미정): 옆에서 보면 귀 주변 머리카락 사이로 피부가 삼각형으로 비침, 어깨 공이 아주 가까이서 각져 보임
+
 ## 어려운 일 13: 행인 몸 둥글게 구현 끝 (2026-12-11, 행인4가 넘김)
 
 - 브랜치 `claude/focused-bohr-wznb88`. 사용자 결정 시안 `docs/mockups/ped_round.png` 2번(조금 둥글게), 게임 사진 `docs/mockups/ped_round_game.jpg`
