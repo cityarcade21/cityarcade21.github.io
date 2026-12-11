@@ -69,3 +69,7 @@
 - 그림 `docs/mockups/witch_bust5.jpg`(앞·35°·옆, 맨 위는 지금 모습)
 - 앞으로 나온 정도(가슴 앞면 − 허리 앞면, 키 대비): 케이 게임 모델(티셔츠 포함) 2.3%, 블랙레드 1.1%, 마녀 지금 3.5%, A 4.2 / B 4.9 / C 5.3 / D 5.6 / E 5.8%. 이미 지금 마녀가 가장 크고, E가 모든 인물 중 최대
 - 가슴 올리기(2026-12-11 사용자: "가슴 위치가 너무 아래, 3·5·10cm"): `lift.py`(make_witch.sh가 `LIFT=<cm>`일 때 코르셋 칠한 뒤·코트 만들기 전에 부름). 가슴골까지 함께 올리고 꼭대기에서 멀수록 덜 옮김. 올린 만큼 윗살이 눌려 코르셋이 덮으므로 칠할 때 `CTOP = 5.0 − 0.8 × (cm × 15.035/174)`로 내림. 예: `LIFT=5 CTOP=4.654 CFG=witch/looks4/bustE.json bash witch/make_witch.sh <재료> <출력>`. 그림 `docs/mockups/witch_bustlift.jpg`
+
+## 가슴 확정: E + 5cm 올림 (2026-12-11 사용자 선택)
+
+- `witch.json` = `looks4/bustE.json`(얼굴 A·머리 Q), make_witch.sh 기본값 `LIFT=5 CTOP=4.654`. 전신 3장 `docs/mockups/witch_v3.jpg`(앞·35°·옆)

@@ -7,10 +7,6 @@
   "macrodetails/proportions/female-young-averagemuscle-averageweight-idealproportions": 1.0,
   "nose/nose-scale-horiz-decr": 0.5,
   "chin/chin-prominent-incr": 0.2,
-  "breast/female-young-averagemuscle-averageweight-maxcup-averagefirmness": 0.20159999999999997,
-  "breast/female-young-averagemuscle-averageweight-maxcup-maxfirmness": 0.0756,
-  "breast/female-young-averagemuscle-minweight-maxcup-averagefirmness": 0.05039999999999999,
-  "breast/female-young-averagemuscle-minweight-maxcup-maxfirmness": 0.0189,
   "torso/measure-waist-circ-decr": 0.55,
   "hip/hip-waist-up": 0.1,
   "torso/measure-hips-circ-incr": 0.05,
@@ -60,7 +56,16 @@
   "head/head-age-decr": 0.1,
   "chin/chin-bones-decr": 0.5,
   "cheek/l-cheek-volume-decr": 0.3,
-  "cheek/r-cheek-volume-decr": 0.3
+  "cheek/r-cheek-volume-decr": 0.3,
+  "breast/female-young-averagemuscle-averageweight-maxcup-averagefirmness": 0.07999999999999999,
+  "breast/female-young-averagemuscle-averageweight-maxcup-maxfirmness": 0.7200000000000001,
+  "breast/female-young-averagemuscle-averageweight-averagecup-maxfirmness": 0.0,
+  "breast/female-young-averagemuscle-minweight-maxcup-averagefirmness": 0.019999999999999997,
+  "breast/female-young-averagemuscle-minweight-maxcup-maxfirmness": 0.18000000000000002,
+  "breast/female-young-averagemuscle-minweight-averagecup-maxfirmness": 0.0,
+  "breast/breast-dist-decr": 1.0,
+  "breast/breast-trans-up": 1.0,
+  "breast/breast-volume-vert-up": 1.0
  },
  "parts": [
   {
