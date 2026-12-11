@@ -60,9 +60,94 @@ def build(kind):
     P, U, F = [], [], []; n = 0
     for p, u, f in S: P.append(p); U.append(u); F.append(f + n); n += len(p)
     return np.vstack(P), np.vstack(U), np.vstack(F)
-if __name__ == '__main__':   # python3 gun.py <출력폴더> → gun.jpg(색 띠 4개)
+def tex_real(path):   # 사실적인 총 그림: 띠마다 민무늬(v<.5)와 무늬(v>.5)
+    from PIL import Image
+    N = 256; v, u = np.mgrid[0:N, 0:N] / N; rng = np.random.default_rng(3)
+    base = np.array([[30, 30, 32], [58, 59, 60], [36, 35, 34], [110, 112, 116]], float)
+    A = base[np.minimum((u * 4).astype(int), 3)] + rng.normal(0, 3, (N, N, 1))
+    pat = v > 0.5; vv = (v - 0.5) * 2
+    A[pat & (u < 0.25) & ((vv * 14) % 1 < 0.45) & ((u * 4 * 8) % 1 > 0.3) & ((u * 4 * 8) % 1 < 0.7)] *= 0.35   # 총열 덮개 긴 구멍
+    A[pat & (u >= 0.25) & (u < 0.5) & ((vv * 30) % 1 < 0.35)] *= 0.45                                          # 레일 홈
+    A[(u >= 0.5) & (u < 0.75) & (((u * 160) % 1 < 0.3) | ((v * 160) % 1 < 0.3))] *= 0.7                        # 손잡이 오돌토돌
+    A[pat & (u < 0.25) & ((vv * 6) % 1 < 0.08)] *= 0.6                                                         # 탄창 홈(같은 띠 재사용)
+    A[(u >= 0.75)] *= (1 + 0.15 * np.sin(u * 60))[(u >= 0.75)][:, None]
+    Image.fromarray(np.clip(A, 0, 255).astype(np.uint8)[::-1]).save(path, quality=92)
+if __name__ == '__main__':   # python3 gun.py <출력폴더> [real] → gun.jpg(색 띠 4개) 또는 gun_real.jpg
     import sys, os
     from PIL import Image
+    if len(sys.argv) > 2: tex_real(os.path.join(sys.argv[1], 'gun_real.jpg')); sys.exit()
     A = np.zeros((16, 64, 3), np.uint8)
     for i, c in enumerate(((28, 28, 30), (62, 63, 64), (150, 124, 86), (95, 97, 100))): A[:, i * 16:(i + 1) * 16] = c
     Image.fromarray(A).save(os.path.join(sys.argv[1], 'gun.jpg'), quality=95)
+
+# ---- 2026-12-11 사용자 선택 3번을 "좀 더 사실적으로": 부품을 둥글게 나누고 세부를 더한 긴 총열 자동소총 (GUN=11)
+# 그림 gun_real.jpg(`python3 gun.py <폴더> real`): u 띠 .0~.25 검정 · .25~.5 짙은 회색 · .5~.75 손잡이 오돌토돌 · .75~1 쇠. v<.5 민무늬, v>.5 무늬(구멍·홈)
+def rpart(x0, x1, ys, zs, c, n=12, ex=0.5, pat=False, taper=None):
+    """x 방향으로 늘인 둥근 네모(초타원 단면). ys·zs: 단면 반폭 중심 (yc, hy), (zc, hz). taper(t)→크기 배율. 양끝 막음"""
+    (yc, hy), (zc, hz) = ys, zs; a = 2 * np.pi * np.arange(n) / n
+    cy_, sz_ = np.sign(np.cos(a)) * np.abs(np.cos(a)) ** ex, np.sign(np.sin(a)) * np.abs(np.sin(a)) ** ex
+    K = 6 if pat else 2; xs = np.linspace(x0, x1, K)
+    P, U, F = [], [], []
+    for k, x in enumerate(xs):
+        t = k / (K - 1); f = taper(t) if taper else 1.0
+        for i in range(n):
+            P.append([x, yc + cy_[i] * hy * f, zc + sz_[i] * hz * f]); U.append([c + 0.02 + 0.2 * i / n, (0.55 + 0.4 * t) if pat else 0.25])
+    for k in range(K - 1):
+        for i in range(n):
+            j = (i + 1) % n; a0, a1, b0, b1 = k * n + i, k * n + j, (k + 1) * n + i, (k + 1) * n + j
+            F += [[a0, a1, b1], [a0, b1, b0]]
+    m = len(P); P += [[x0, yc, zc], [x1, yc, zc]]; U += [[c + 0.1, 0.25]] * 2
+    for i in range(n):
+        j = (i + 1) % n; F += [[m, j, i], [m + 1, (K - 1) * n + i, (K - 1) * n + j]]
+    return np.array(P, float), np.array(U, float), np.array(F)
+def rot_xy(part, ang, pivot):   # 부품을 z축으로 돌림(손잡이·탄창 세우기)
+    P, U, F = part; c, s = np.cos(ang), np.sin(ang); Q = P - pivot; Q = np.stack([Q[:, 0] * c - Q[:, 1] * s, Q[:, 0] * s + Q[:, 1] * c, Q[:, 2]], 1) + pivot
+    return Q, U, F
+def sweep(C, ha, hb, c, n=12, ex=0.35, pat=False):
+    """xy 평면의 곡선 C(K×2)를 따라 둥근 네모 단면(곡선에 수직 반폭 ha, z 반폭 hb)을 늘임. 양끝 막음"""
+    C = np.asarray(C, float); K = len(C); a = 2 * np.pi * np.arange(n) / n
+    cu, sz_ = np.sign(np.cos(a)) * np.abs(np.cos(a)) ** ex, np.sign(np.sin(a)) * np.abs(np.sin(a)) ** ex
+    tg = np.gradient(C, axis=0); tg /= np.linalg.norm(tg, axis=1, keepdims=True); nm = np.stack([-tg[:, 1], tg[:, 0]], 1)
+    P, U, F = [], [], []
+    for k in range(K):
+        for i in range(n): P.append([C[k, 0] + nm[k, 0] * cu[i] * ha, C[k, 1] + nm[k, 1] * cu[i] * ha, sz_[i] * hb]); U.append([c + 0.02 + 0.2 * i / n, (0.55 + 0.4 * k / (K - 1)) if pat else 0.25])
+    for k in range(K - 1):
+        for i in range(n):
+            j = (i + 1) % n; a0, a1, b0, b1 = k * n + i, k * n + j, (k + 1) * n + i, (k + 1) * n + j; F += [[a0, a1, b1], [a0, b1, b0]]
+    m = len(P); P += [[C[0, 0], C[0, 1], 0], [C[-1, 0], C[-1, 1], 0]]; U += [[c + 0.1, 0.25]] * 2
+    for i in range(n):
+        j = (i + 1) % n; F += [[m, j, i], [m + 1, (K - 1) * n + i, (K - 1) * n + j]]
+    return np.array(P, float), np.array(U, float), np.array(F)
+def build_real():
+    S = []; add = S.append; K0, K1, K2, K3 = 0.0, 0.25, 0.5, 0.75
+    add(rpart(-0.6, 2.3, (0.38, 0.17), (0, 0.16), K0, ex=0.25))                     # 윗몸통
+    add(rpart(-0.45, 1.7, (0.02, 0.2), (0, 0.15), K0, ex=0.3))                      # 아랫몸통
+    add(rpart(0.85, 1.55, (-0.22, 0.12), (0, 0.17), K0, ex=0.3))                    # 탄창 넣는 곳(벌어짐)
+    add(rpart(-0.6, 2.3, (0.6, 0.05), (0, 0.1), K1, ex=0.2, pat=True))              # 위 레일(홈)
+    add(rpart(0.1, 0.9, (0.38, 0.1), (0.17, 0.02), K1))                             # 탄피 나가는 곳 덮개
+    add(rpart(-0.75, -0.55, (0.5, 0.05), (0, 0.18), K1))                            # 장전 손잡이
+    add(rpart(2.3, 6.0, (0.3, 0.24), (0, 0.24), K0, n=8, ex=0.9, pat=True))         # 긴 총열 덮개(팔각, 구멍 무늬)
+    add(rpart(2.3, 6.0, (0.57, 0.04), (0, 0.09), K1, ex=0.2, pat=True))             # 덮개 위 레일
+    add(cyl(6.0, 7.1, 0.075, 0.3, c=K3 + 0.1))                                     # 총열
+    add(cyl(7.1, 7.6, 0.12, 0.3, c=K0 + 0.1, n=12))                                 # 소염기
+    for zz in (-0.06, 0.06): add(box(7.35, 7.6, 0.36, 0.44, zz - 0.02, zz + 0.02, 0.1))   # 소염기 홈 흉내
+    add(rpart(-2.0, -0.6, (0.3, 0.13), (0, 0.13), K0, n=12, ex=0.6))                # 개머리 관
+    st = rpart(-3.35, -1.8, (0.1, 0.42), (0, 0.17), K0, ex=0.35, taper=lambda t: 0.85 + 0.15 * t); add(st)   # 개머리(뒤가 높음)
+    add(rpart(-3.35, -2.15, (0.48, 0.08), (0, 0.15), K0, ex=0.35))                  # 뺨 받침
+    add(rpart(-3.45, -3.32, (0.1, 0.46), (0, 0.18), K1, ex=0.3))                    # 고무 개머리판
+    tk = np.linspace(0, 1, 6); add(sweep(np.stack([0.32 - 0.38 * tk, -0.05 - 0.95 * tk], 1), 0.19, 0.15, K2, ex=0.5))   # 손잡이(뒤로 기움)
+    add(box(0.25, 0.9, -0.38, -0.33, -0.05, 0.05, 0.1)); add(box(0.25, 0.3, -0.38, -0.12, -0.05, 0.05, 0.1))  # 방아쇠울
+    add(box(0.5, 0.56, -0.32, -0.12, -0.02, 0.02, 0.85))                             # 방아쇠
+    tk = np.linspace(0, 1, 8); add(sweep(np.stack([1.22 + 0.45 * tk ** 1.6, -0.2 - 1.55 * tk], 1), 0.3, 0.13, K0, ex=0.3, pat=True))   # 앞으로 휜 탄창
+    add(box(1.33, 2.0, -1.84, -1.72, -0.15, 0.15, 0.1))                               # 탄창 바닥판
+    vg = rpart(-0.42, 0.0, (0, 0.11), (0, 0.11), K2, n=12, ex=0.8); vr = rot_xy(vg, np.pi / 2, np.zeros(3)); add((vr[0] + [4.6, 0.06, 0], vr[1], vr[2]))   # 앞 손잡이
+    add(rpart(-0.3, 1.9, (1.12, 0.2), (0, 0.2), K0, n=16, ex=0.95))                  # 조준경 몸통
+    add(rpart(1.9, 2.5, (1.12, 0.2), (0, 0.2), K0, n=16, ex=0.95, taper=lambda t: 1 + 0.45 * t))   # 대물렌즈 쪽 벌어짐
+    add(rpart(-0.75, -0.3, (1.12, 0.2), (0, 0.2), K0, n=16, ex=0.95, taper=lambda t: 1.3 - 0.3 * t))   # 접안 쪽
+    add(box(0.62, 0.98, 1.3, 1.52, -0.14, 0.14, K1 + 0.1))                          # 높이 조절 손잡이
+    add(box(0.62, 0.98, 0.98, 1.26, 0.28, 0.42, K1 + 0.1))                          # 좌우 조절 손잡이
+    for xr in (0.15, 1.45): add(rpart(xr, xr + 0.22, (0.82, 0.32), (0, 0.2), K0, ex=0.6))   # 조준경 고리
+    for xs_ in (-3.3, 5.7): add(box(xs_, xs_ + 0.12, 0.05, 0.25, 0.18, 0.26, 0.85))   # 멜빵 고리
+    P, U, F = [], [], []; n = 0
+    for p, u, f in S: P.append(p); U.append(u); F.append(f + n); n += len(p)
+    return np.vstack(P), np.vstack(U), np.vstack(F)

@@ -232,12 +232,25 @@ if VEST:
     GUN = int(E('GUN', 0))   # 2026-12-11 잭의상4: 가슴 앞에 비스듬히 멘 총(gun.py 1~10). 총구는 왼쪽 아래, 개머리는 오른쪽 어깨 쪽
     if GUN:
         import gun as GN
-        gp_, gu_, gf_ = GN.build(GUN); zo = max(p_[0][:, 2].max() for p_ in gparts) + E('GUNZ', 0.12)
+        gp_, gu_, gf_ = GN.build_real() if GUN == 11 else GN.build(GUN); zo = max(p_[0][:, 2].max() for p_ in gparts) + E('GUNZ', 0.12)
         dx = np.array([E('GUNDX', 0.72), -E('GUNDY', 0.69), 0.0]); dx /= np.linalg.norm(dx); dz = np.array([0, 0, 1.0]); dy = np.cross(dz, dx)
         org = np.array([E('GUNX', -0.3), E('GUNY', 4.3), zo])
         gp_ = org + gp_[:, :1] * dx + gp_[:, 1:2] * dy + gp_[:, 2:3] * dz
+        if GUN == 11:   # 멜빵: 개머리 고리 → 오른 어깨 → 목 뒤 → 왼 어깨 → 총열 덮개 앞 고리(납작한 띠)
+            tw = lambda p: org + p[0] * dx + p[1] * dy + p[2] * dz
+            q = B.P[trunk & (np.abs(np.abs(B.P[:, 0]) - 0.9) < 0.2) & (B.P[:, 1] > VT)]; ys2 = q[:, 1].max() + OFF + VEST * 0.6 + 0.12; zs2 = np.median(q[q[:, 1] > ys2 - 0.9][:, 2])
+            ctrl = [tw((-3.24, 0.15, 0.3)), np.array([-1.05, (ys2 + VT) / 2 + 0.2, zs2 + 0.75]), np.array([-1.0, ys2, zs2 + 0.1]), np.array([-0.7, ys2 - 0.1, zs2 - 0.55]),
+                    np.array([0.7, ys2 - 0.1, zs2 - 0.55]), np.array([1.0, ys2, zs2 + 0.1]), np.array([1.05, (ys2 + VT) / 2 + 0.2, zs2 + 0.75]), tw((5.76, 0.15, 0.3))]
+            C_ = np.array(ctrl); tt = np.linspace(0, len(C_) - 1, 60); Cl = np.stack([np.interp(tt, np.arange(len(C_)), C_[:, k]) for k in range(3)], 1)
+            for _ in range(6): Cl[1:-1] = 0.25 * Cl[:-2] + 0.5 * Cl[1:-1] + 0.25 * Cl[2:]
+            tg = np.gradient(Cl, axis=0); tg /= np.linalg.norm(tg, axis=1, keepdims=True)
+            nr = Cl - np.stack([np.zeros(60), Cl[:, 1], np.full(60, zc)], 1); nr /= np.linalg.norm(nr, axis=1, keepdims=True)
+            wv = np.cross(tg, nr); wv /= np.linalg.norm(wv, axis=1, keepdims=True)
+            Xsl = np.stack([Cl - wv * 0.15, Cl + wv * 0.15], 1)
+            sp_, su_, sf_ = grid_mesh(Xsl, np.tile(np.array([0.3, 0.45]), (60, 1)), np.full((60, 2), 0.25), closed_u=False)
+            n0 = len(gp_); gp_ = np.vstack([gp_, sp_]); gu_ = np.vstack([gu_, su_]); gf_ = np.vstack([gf_, sf_ + n0, sf_[:, [0, 2, 1]] + n0 + len(sp_)]); gp_ = np.vstack([gp_, sp_]); gu_ = np.vstack([gu_, su_])
         GWn = np.zeros((len(gp_), B.NB)); GWn[:, B.bn.index('spine_03')] = 0.7; GWn[:, B.bn.index('spine_02')] = 0.3
-        meshes.append(mesh_json('gun', bw(gp_), gu_, gf_, GWn, B.NB, 'gun.jpg', {'rough': 0.45}, nsmooth=0))
+        meshes.append(mesh_json('gun', bw(gp_), gu_, gf_, GWn, B.NB, 'gun_real.jpg' if GUN == 11 else 'gun.jpg', {'rough': 0.45}, nsmooth=0))
     if kparts_:
         kpos, kuv, kF, _, _ = combine(kparts_); meshes.append(mesh_json('knee', bw(kpos), kuv, kF, np.vstack(kws_), B.NB, 'gear_' + TV + '.jpg', {'double': True, 'rough': 0.6}, nsmooth=1))
 SODE = E('SODE', 0)   # 2026-12-11 잭의상4 사무라이 갑옷: 어깨 가리개(소데). 값 = 위팔에서 띄울 거리. 위팔 바깥쪽 반 둘레를 덮는 판, 아래로 갈수록 벌어짐
