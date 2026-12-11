@@ -219,3 +219,9 @@
 - 도구: `earlow.py`(귀 아래쪽만 사람 귀 크기로 되돌림, 귀 조절을 뺀 모델 E0가 필요), `jawsmooth.py`(귓불 아래를 매끈하게). 순서: make.sh(귀 벌림 없는 cfg) → earlow → eartip → jawsmooth → skullin → headscale → scale
 - 후보: A earlow 0.15 0.45만, B A+jawsmooth 0.6, C A+chin-bones-decr 0.8, D A+jawsmooth 0.6+chin-bones-decr 0.8, E jawsmooth 0.9+chin-bones-decr 1.0+head-invertedtriangular 0.4
 - 귀 끝 벌림은 사용자가 아직 고르지 않아 시안에는 v26의 B(세기 2.0)를 임시로 넣음
+
+## v29 턱 D 확정 · 귀 아랫부분 안쪽으로 넣기 후보 (docs/mockups/pixie3d_v29_earin.png, 2026-12-11 사용자 선택 대기)
+- 사용자 선택: v28의 D(earlow 0.15 0.45 + jawsmooth 0.6 + chin-bones-decr 0.8). 이어서 "귀 아랫부분을 좀 더 안쪽으로"
+- 도구 `earin.py`(귀 아래쪽이 머리 옆면보다 나온 거리를 비율만큼 줄임). 처음에 x를 그냥 옮겼더니 귀 둘레의 볼 살까지 끌려가 볼이 패여서, 옆면보다 나온 만큼만 줄이게 바꿈
+- 순서: make.sh(귀 벌림 없는 cfg + chin-bones-decr 0.8) → earlow → earin → eartip → jawsmooth → skullin → headscale → scale. 후보: A 0.3, B 0.5, C 0.7, D 0.9
+- 귀 끝 벌림은 아직 사용자가 고르지 않음(시안에는 v26 B 세기 2.0을 임시로 넣음)
