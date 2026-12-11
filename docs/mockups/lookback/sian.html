@@ -1,0 +1,33 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#140f22;color:#eee;font:15px system-ui,sans-serif;padding:20px;width:1240px}
+h1{font-size:22px;margin:0 0 4px}p.s{margin:0 0 16px;color:#b9a9d6}
+.row{display:flex;gap:16px}.c{flex:1}.c b{display:block;font-size:17px;margin:8px 0 2px;color:#ffd23f}.c span{color:#cfc4e6;font-size:13px;line-height:1.45}
+svg{width:100%;border-radius:10px;border:2px solid #3a2f55;display:block}
+.k{display:inline-block;background:#e9e3f5;color:#140f22;border-radius:4px;padding:0 6px;font-weight:700}
+</style></head><body>
+<h1>뒤돌아보기 시안: <span class="k">Q</span> 키를 누르고 있는 동안만 뒤를 봄</h1>
+<p class="s">PC 화면(16:9). 화면 글자·버튼은 그대로이고 카메라만 바뀜. 키를 떼면 0.15초 만에 원래 시점으로 돌아옴. 1인칭 시점에서는 셋 다 고개를 돌려 뒷유리 너머를 봄</p>
+<div class="row" id="r"></div>
+<script>
+const sky='#2a2050',road='#3a3a48',lane='#ffd23f';
+function scene(o){ // o: camY(높이), carS(내 차 크기), carY, pol(경찰차 크기), polY, frame(앞유리 틀)
+ let s=`<svg viewBox="0 0 400 225"><rect width="400" height="225" fill="${sky}"/>`;
+ const hz=o.hz;s+=`<rect y="${hz}" width="400" height="${225-hz}" fill="#1d1a2a"/>`;
+ // 건물
+ [[0,40,60],[50,60,35],[300,70,45],[345,40,55]].forEach(([x,w,h])=>s+=`<rect x="${x}" y="${hz-h-30}" width="${w}" height="${h+30}" fill="#3b2f63"/>`+Array.from({length:6},(_,i)=>`<rect x="${x+6+(i%3)*(w/3.4)}" y="${hz-h-20+Math.floor(i/3)*18}" width="6" height="8" fill="#ffcf6a" opacity=".7"/>`).join(''));
+ s+=`<polygon points="${200-o.rw},225 ${200+o.rw},225 212,${hz} 188,${hz}" fill="${road}"/>`;
+ for(let i=0;i<5;i++){const t=i/5,y=hz+(225-hz)*t*t+8,w=1+t*5;s+=`<rect x="${200-w/2}" y="${y}" width="${w}" height="${4+t*14}" fill="${lane}"/>`}
+ // 경찰차(뒤쫓는 차, 앞모습)
+ const P=o.pol,py=o.polY;s+=`<g transform="translate(200 ${py}) scale(${P})"><rect x="-30" y="-18" width="60" height="22" rx="5" fill="#f2f2f2"/><rect x="-22" y="-32" width="44" height="16" rx="4" fill="#20263a"/><rect x="-14" y="-38" width="12" height="6" fill="#ff3b55"/><rect x="2" y="-38" width="12" height="6" fill="#3b7bff"/><circle cx="-21" cy="-7" r="4" fill="#fff8c0"/><circle cx="21" cy="-7" r="4" fill="#fff8c0"/><rect x="-30" y="4" width="10" height="6" fill="#111"/><rect x="20" y="4" width="10" height="6" fill="#111"/></g>`;
+ // 내 차(뒷유리 쪽에서 본 앞모습이 아니라, 카메라가 앞쪽에 있으니 내 차의 앞부분/지붕이 아래에)
+ if(o.car){s+=`<g transform="translate(200 ${o.carY}) scale(${o.carS})"><rect x="-80" y="-10" width="160" height="50" rx="14" fill="#ff4fa3"/><rect x="-58" y="-38" width="116" height="34" rx="10" fill="#c2367f"/><rect x="-50" y="-34" width="100" height="22" rx="6" fill="#4b6a9a" opacity=".85"/><rect x="-72" y="6" width="22" height="9" rx="3" fill="#fff3a0"/><rect x="50" y="6" width="22" height="9" rx="3" fill="#fff3a0"/></g>`}
+ if(o.frame){s+=`<path d="M0 0H400V40C300 22 100 22 0 40Z" fill="#141020"/><path d="M0 0V225H38L70 40Z" fill="#141020"/><path d="M400 0V225H362L330 40Z" fill="#141020"/><rect x="0" y="190" width="400" height="35" fill="#1c1626"/><rect x="120" y="160" width="160" height="40" rx="18" fill="#2a2236"/><text x="200" y="185" fill="#8a7fa6" font-size="11" text-anchor="middle">뒷좌석</text>`}
+ // HUD 자리(그대로)
+ s+=`<rect x="8" y="8" width="54" height="54" rx="27" fill="none" stroke="#fff" stroke-opacity=".5"/><text x="70" y="22" fill="#fff" font-size="11" opacity=".7">$1,240</text><text x="392" y="216" fill="#fff" font-size="13" text-anchor="end" opacity=".8">72 km/h</text>`;
+ return s+'</svg>'}
+const C=[
+ ['1안 (권장): 차 앞에서 뒤 보기','카메라가 차 앞으로 가서 그대로 뒤를 봄. 내 차 지붕이 아래에 조금, 쫓아오는 경찰차가 크게 보임. 레이싱 게임에서 가장 흔한 방식',{hz:95,rw:230,car:1,carS:.9,carY:210,pol:1.5,polY:150}],
+ ['2안: 높이 올라가 뒤 보기','카메라가 차 위로 높이 올라가 넓게 뒤를 봄. 경찰차가 몇 대인지, 길이 어떻게 갈리는지 잘 보이지만 긴박감은 덜함',{hz:60,rw:300,car:1,carS:.6,carY:205,pol:.8,polY:120}],
+ ['3안: 운전석에서 뒤 보기','차 안에서 고개를 돌린 것처럼 뒷유리 너머를 봄. 실감은 크지만 틀에 가려 보이는 범위가 좁음',{hz:105,rw:200,car:0,pol:1.1,polY:150,frame:1}]];
+document.getElementById('r').innerHTML=C.map(c=>`<div class="c">${scene(c[2])}<b>${c[0]}</b><span>${c[1]}</span></div>`).join('');
+</script></body></html>
