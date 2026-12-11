@@ -5928,7 +5928,7 @@ const STATS=(()=>{const URL_=window.STATS_URL||'',PK='ca-player';
   const CHARS=[{id:'jack',name:'JACK',tag:'Knows every shortcut'},{id:'kay',name:'KAY',tag:'Loves the open road'},{id:'blackred',name:'BLACKRED',tag:'Talks too much'},{id:'pixie',name:'PIXIE',tag:'Small but trouble'},{id:'navis',name:'NAVIS',tag:'Half machine'},{id:'deepdark',name:'DEEPDARK',tag:'Nyx is watching'}];   /* 딥다크(2026-12-11 마녀5): 사용자 지정 6번째, 대사 DLINES·목소리 sfx/deepdark/ */   // 네이비스(2026-12-11 새인물 네뷸라 세션, 대사·목소리는 미정: 케이 대사에 이름만). 순서는 docs/decisions.md '인물 순서'   // 블랙레드 소개 문구는 임시(데드풀대사1 세션)
   let char='jack',edit=false;
   // 카드 대기 동작(2026-12-08 사용자 선택: 잭 목 풀기, 케이 허리 돌리기): 고르기 창을 처음 열 때 chars/idle.js와 두 모델을 받아 카드 사진 자리에 직접 그린다. 못 받으면 사진 그대로. 움직임 줄이기 설정이면 하지 않는다
-  let idleOn=0;const chIdle=()=>{if(idleOn||matchMedia('(prefers-reduced-motion:reduce)').matches)return;idleOn=1;const sc=document.createElement('script');sc.src='chars/idle.js?v=358';
+  let idleOn=0;const chIdle=()=>{if(idleOn||matchMedia('(prefers-reduced-motion:reduce)').matches)return;idleOn=1;const sc=document.createElement('script');sc.src='chars/idle.js?v=361';
     sc.onload=chLive;document.head.appendChild(sc)};
   let chPg=0;const chPage=n=>{const L=[...$('#chList').children],N=Math.max(1,Math.ceil(L.length/3));chPg=Math.max(0,Math.min(N-1,n));L.forEach((x,i)=>x.classList.toggle('off',(i/3|0)!==chPg));
     $('#chPrev').disabled=$('#chPgL').disabled=chPg===0;$('#chNext').disabled=$('#chPgR').disabled=chPg===N-1;$('#chPgN').textContent=(chPg+1)+' / '+N;chLive()};
