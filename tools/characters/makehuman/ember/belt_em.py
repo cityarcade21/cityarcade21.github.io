@@ -15,6 +15,11 @@ sh = next((m for m in M['meshes'] if m['name'] == 'shoes'), None)
 if sh is not None:   # 부츠 속 발: 부츠 윗단에서 0.35 아래로는 몸 면을 지운다(앞코로 발가락이 비치지 않게, 윗단 틈은 다리가 메움)
     BP = np.array(b['pos']).reshape(-1, 3); ytop = np.array(sh['pos']).reshape(-1, 3)[:, 1].max() - E('BOOTIN', 0.35)
     keep &= ~(BP[F][:, :, 1] < ytop).all(1)
+# 코트 윗선(목둘레·V선) 가까이의 몸 면은 지우지 않는다: 깃 안쪽이 들여다보일 때 틈으로 배경이 비치던 것을 막음
+ct = np.array(c['pos']).reshape(-1, 3)[np.array(c['uv']).reshape(-1, 2)[:, 1] < 0.03]
+if len(ct):
+    BPc = np.array(b['pos']).reshape(-1, 3)[F].mean(1); hid_i = np.nonzero(~keep)[0]
+    dmin = np.sqrt(((BPc[hid_i][:, None, :] - ct[None, :, :]) ** 2).sum(2).min(1)); keep[hid_i[(dmin < E('EDGEKEEP', 0.45)) & (BPc[hid_i][:, 1] > 3.0)]] = True
 b['idx'] = F[keep].ravel().tolist()
 P = np.array(c['pos']).reshape(-1, 3); UV = np.array(c['uv']).reshape(-1, 2)
 SI = np.array(c['skinIndex']).reshape(len(P), -1); SW = np.array(c['skinWeight']).reshape(len(P), -1)

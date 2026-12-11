@@ -28,6 +28,10 @@ PAD = E('PAD', 0)   # 2026-12-06 정장 재킷: 어깨 패드. 어깨 바깥쪽�
 if PAD > 0:
     ax_ = np.abs(X[..., 0]); wx = np.clip((ax_ - 0.6) / 0.9, 0, 1); wy = np.clip((X[..., 1] - 4.7) / 0.8, 0, 1)
     X[..., 1] += PAD * wx * wy; X[..., 0] += np.sign(X[..., 0]) * PAD * 0.5 * wx * wy
+HFL = E('HFLARE', 0)   # 2026-12-11 EMBER 코트: 허리(HFY) 아래로 갈수록 둘레를 넓혀 밑단이 퍼지게(밑단에서 1+HFL배)
+if HFL > 0:
+    HFY = E('HFY', 2.3); t_ = np.clip((HFY - X[..., 1]) / (HFY - HEM), 0, 1) ** 1.3; czr = np.interp(X[..., 1], T['ys'], T['cz'])
+    X[..., 0] *= 1 + HFL * t_; X[..., 2] = czr + (X[..., 2] - czr) * (1 + HFL * t_)
 U = np.tile(np.arange(C_) / C_, (R_, 1)); V = 0.02 + 0.76 * T['s'][:, None] * np.ones((1, C_))
 p0, u0, f0 = grid_mesh(X, U, V)
 parts = [(p0, u0, f0, np.ones(len(p0)))]
