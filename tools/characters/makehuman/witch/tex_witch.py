@@ -13,8 +13,11 @@ sk = L("skins/young_caucasian_female/young_lightskinned_female_diffuse.png", siz
 g = sk.mean(2, keepdims=True); sk = (g + (sk - g) * 0.6) * np.array([1.05, 1.05, 1.09]) + 10   # 채도 낮추고 조금 밝게(창백)
 save(sk, "skin_base.jpg")
 Image.fromarray(np.clip(sk, 0, 255).astype(np.uint8)).save(OUT + "/skin_base.png")
-b = L("hair/long01/long01_diffuse.png", "RGBA"); l = b[..., :3].mean(2) / 255.; m = b[..., 3] > 40
-lo, hi = np.percentile(l[m], 5), np.percentile(l[m], 95); l = np.clip((l - lo) / (hi - lo), 0, 1)
+import os
+HS = os.environ.get("HAIRSRC", "hair/long01/long01_diffuse.png")   # 다른 머리 그림(sys 아래 경로). "none"이면 그림 없는 머리(은색 한 장)
+b = L(HS, "RGBA") if HS != "none" else np.dstack([np.full((64, 64, 3), 128.), np.full((64, 64), 255.)])
+l = b[..., :3].mean(2) / 255.; m = b[..., 3] > 40
+lo, hi = np.percentile(l[m], 5), np.percentile(l[m], 95); l = np.clip((l - lo) / max(hi - lo, 1e-3), 0, 1)
 b[..., :3] = (0.5 + 0.55 * l)[..., None] * np.array([222, 224, 236]); save(b, "hair.png", "RGBA")   # 은발
 e = L("eyes/materials/brown_eye.png", "RGBA"); r, gg, bb = e[..., 0], e[..., 1], e[..., 2]
 sat = e[..., :3].max(2) - e[..., :3].min(2); lum = e[..., :3].mean(2); iris = (sat > 28) & (r > bb)

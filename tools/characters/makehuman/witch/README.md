@@ -14,3 +14,11 @@
 
 - 값은 `looks/face1~4.json`(`CFG=witch/looks/face2.json bash make_witch.sh ...`), 그림 `docs/mockups/witch_faces.jpg`. 공통으로 얼굴 폭·볼살·턱 폭을 줄이고 광대를 낮춤. A 갸름한 달걀형(face1) / B V라인·고양이 눈(face2) / C 긴 얼굴·반쯤 감은 눈(face3) / D 작은 얼굴·큰 눈(face4)
 - 얼굴 사진은 멀리서 좁은 화각(d 2.6, fov 16)으로 찍어야 실제 비율이 보임. 1차 시안의 가까운 사진(d 1.1)은 얼굴이 넓게 찍혔음
+
+## 얼굴 A 확정 + 머리 모양 10종 (2026-12-11 사용자 선택·요청)
+
+- 얼굴: A 갸름한 달걀형(`looks/face1.json`)
+- 머리 10종 그림 `docs/mockups/witch_hairs.jpg`(얼굴 A, 은발). 설정은 face1.json의 hair `dir`만 바꾸고 `HAIRSRC=<머리 그림 경로(sys 아래), 없으면 none>`을 준다
+- A long01 / B braid01 / C ponytail01 / D bob01 / E bob02(이상 기본 재료 CC0) / F comm/h1681 Blunt Bob with Bangs / G comm/h1685 Inverted Bob with Bangs / H comm/h2895 twintails(그림 없음) / I comm/h3542 Messy Bun / J comm/h2810 Straight Bangs(이상 커뮤니티 CC0, `../README.md`의 assets.json에서 nid로 받아 `sys/comm/h<번호>/`에 둔다)
+- 쓰지 않은 것(파일 머리글이 CC0가 아님): 1336·2893·126·176(AGPL3), 1471·1337(CC BY)
+- 초승달 장식은 머리 앞면에 맞춰 놓이므로 머리 모양에 따라 높이가 달라짐. 깃은 짧은 머리에서 뒤까지 다 보임
