@@ -247,3 +247,10 @@
 ## v33 어깨 확정 (2026-12-11 사용자 선택 "A + 어깨 폭 좁게", 시안 docs/mockups/pixie3d_v33_angles.png)
 - 설정 `cfg_v33.json` = cfg_v31 + arms/l·r-upperarm-shoulder-muscle-decr 1.0 + torso/measure-shoulder-dist-decr 0.5. shoulder.py(직각 변형)는 쓰지 않음
 - 지금 모습 만들기: 'v30' 항목 순서 그대로, cfg만 cfg_v33.json으로
+
+## 인수인계 (2026-12-11, '요정6' → '요정7' 세션)
+- 지금 모습 = v33: 요정5까지의 모습(위 '요정5 → 요정6' 항목) + 입 N 통통한 입 + 턱 D + 귀 아랫부분 안쪽 0.9 + 귀 끝만 많이 벌림(3.2) + 어깨 근육 뺌·어깨 폭 좁게. 근육 전체 빼기는 사용자가 되돌림(설정만 `cfg_v30_nomuscle.json`으로 남김). 시안 `docs/mockups/pixie3d_v33_angles.png`
+- 전체 재현 순서: 재료 받기·텍스처·은회색 눈('요정5 → 요정6' 항목) → make.sh('v21 확정'의 환경변수)를 네 번: `cfg_v33.json`(본체), `cfg_v30_earW0.json`(W0), `cfg_v30_earE0.json`(E0), `cfg_v25.json`(N) → 본체 m.json에 'v30' 항목 순서(earlow 0.15 0.45 → earin 0.9 → eartip 3.2 0.45 → jawsmooth 0.6 12 → skullin 0.95 → headscale 0.93 → scale 0.95) → 찍기('v25' 항목, face의 mouth-corner-puller 0.05)
+- 사용자 확인 대기: v33 시안을 보냈고 아직 답이 없음. 고르지 않은 것은 하지 않는다
+- 남은 일: 사용자 확인 뒤 게임에 넣을 준비(삼각형 수 줄이기 등). 게임에는 아직 넣지 않음
+- 사용자 취향(이번 세션에서 더 드러남): 귀는 뿌리는 머리에 붙고 끝만 벌어지게, 얼굴이 가로로 넓어 보이면 싫어함, 어깨는 근육 없이 좁게. 후보는 한 장에 여러 개(요청한 개수대로), 이름표 A·B·C와 보기 숫자 순서 맞춤
