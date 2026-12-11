@@ -882,3 +882,4 @@
 - 관리자 키 유지: Code.gs 스크립트 속성에 키 저장, 관리자 페이지는 거절돼도 저장 키를 지우지 않음(사용자 요청).
 - (0.351) 2026-12-11 배포(고장 수정): 관리자 페이지 키가 거절돼도 저장 키 지우지 않음 + Code.gs 키를 스크립트 속성에
 - 2026-12-11 잭의상4: 사무라이 시안 3벌(갑옷 무사·하오리 하카마·낭인, docs/mockups/jack_samurai3.jpg). suit.py에 HAT=kabuto·kasa, SODE(어깨 가리개), SWORD(칼) 더함, 그림 tex_samurai.py 14·15·16
+- 2026-12-11 잭의상4: 미 해병대 완전군장 시안 3가지(docs/mockups/jack_usmc_full.jpg). suit.py VEST(방탄조끼·어깨 끈·탄창 주머니)·PACK(배낭)·HAT=lwh, 그림 tex_usmc_full.py 17·18·19

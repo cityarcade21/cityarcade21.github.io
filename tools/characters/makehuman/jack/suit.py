@@ -178,6 +178,40 @@ if CAPE:
     CW = np.zeros((len(cp), B.NB)); hy = np.clip((cp[:, 1] - 4.0) / 2.0, 0, 1)
     for nm, w in (('spine_03', hy), ('spine_02', (1 - hy) * 0.6), ('pelvis', (1 - hy) * 0.4)): CW[:, B.bn.index(nm)] = w
     meshes.append(mesh_json('cape', bw(cp), cu, cf, CW, B.NB, 'cape_' + TV + '.jpg', {'double': True, 'rough': 0.85}, nsmooth=2))
+VEST = E('VEST', 0)   # 2026-12-11 잭의상4 해병대 완전군장: 방탄조끼(값 = 셔츠 위로 띄울 거리) + 어깨 끈 + 앞 탄창 주머니 3개 + 등 배낭(PACK=1)
+def box(c0, c1, u0, u1):   # 네모 상자(면마다 따로 점, 그림 u0~u1 · v 0~1)
+    x0, y0, z0 = c0; x1, y1, z1 = c1; V8 = np.array([[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]])
+    P_, U_, F_ = [], [], []
+    for q in ((4, 5, 6, 7), (1, 0, 3, 2), (0, 4, 7, 3), (5, 1, 2, 6), (3, 7, 6, 2), (0, 1, 5, 4)):
+        b0 = len(P_); P_ += [V8[i] for i in q]; U_ += [[u0, 0.02], [u1, 0.02], [u1, 0.98], [u0, 0.98]]; F_ += [[b0, b0 + 1, b0 + 2], [b0, b0 + 2, b0 + 3]]
+    return np.array(P_), np.array(U_), np.array(F_), np.ones(len(P_))
+if VEST:
+    VT, VB = E('VTOP', 5.7), E('VBOT', 2.2)
+    Tv = torso_tube(B, lambda p: VT, VB, OFF + VEST, FLARE=0.0, C=48, R=16, top=VT + 0.1, sec=shoulder_section(B, E('XSH', 1.75)), hem_ease=0.0)
+    Xv = Tv['X']; Rv, Cv = Xv.shape[:2]
+    vparts = [grid_mesh(Xv, np.tile(np.arange(Cv) / Cv, (Rv, 1)), np.tile((0.02 + 0.76 * Tv['s'])[:, None], (1, Cv))) + (np.ones(Rv * (Cv + 1)),)]
+    top_ = Xv[0]; zc = top_[:, 2].mean()
+    for sx in (-0.85, 0.85):   # 어깨 끈: 앞 윗단 → 어깨 위 → 뒤 윗단
+        fr = [c for c in range(Cv) if top_[c, 2] > zc]; bk = [c for c in range(Cv) if top_[c, 2] <= zc]
+        cf = min(fr, key=lambda c: abs(top_[c, 0] - sx)); cb = min(bk, key=lambda c: abs(top_[c, 0] - sx))
+        q = B.P[trunk & (np.abs(B.P[:, 0] - sx) < 0.2) & (B.P[:, 1] > VT)]; ysh = q[:, 1].max() + OFF + VEST * 0.6; zs = np.median(q[q[:, 1] > ysh - 0.5 - OFF - VEST][:, 2])
+        pts = [top_[cf], [top_[cf][0], (VT + ysh) / 2 + 0.15, (top_[cf][2] + zs) / 2 + 0.25], [sx, ysh, zs], [top_[cb][0], (VT + ysh) / 2 + 0.15, (top_[cb][2] + zs) / 2 - 0.25], top_[cb]]
+        cl_ = np.array(pts); Xs2 = np.stack([cl_ - [0.27, 0, 0], cl_ + [0.27, 0, 0]], 1)
+        vparts.append(grid_mesh(Xs2, np.tile(np.array([0.0, 0.06]), (5, 1)) + 0.9, np.tile(np.linspace(0.8, 0.98, 5)[:, None], (1, 2)), closed_u=False) + (np.ones(10),))
+    vpos, vuv, vF, vcol, _ = combine(vparts)
+    meshes.append(mesh_json('vest', bw(vpos), vuv, vF, near_weights(B, vpos, trunk), B.NB, 'vest_' + TV + '.jpg', {'double': True, 'rough': 0.85}, nsmooth=1))
+    ys_ = Tv['ys']; gparts = []
+    def zfront(y, x):
+        i = int(np.argmin(np.abs(np.linspace(Xv[0, 0, 1], Xv[-1, 0, 1], Rv) - y))); row = Xv[i]; row = row[row[:, 2] > zc]; return row[np.argmin(np.abs(row[:, 0] - x)), 2]
+    py0, py1 = E('POY0', 2.75), E('POY1', 3.75)
+    for cx in (-0.78, 0.0, 0.78):   # 탄창 주머니 3개
+        zf_ = max(zfront(py0, cx), zfront(py1, cx)) - 0.06; gparts.append(box((cx - 0.34, py0, zf_), (cx + 0.34, py1, zf_ + 0.42), 0.02, 0.48))
+    gpos, guv, gF, _, gsp = combine(gparts); GW = near_weights(B, gpos, trunk)
+    if E('PACK', 0):
+        zb_ = min(Xv[Rv // 3][:, 2]) + E('PKZ', 0.4); pk = box((-1.2, E('PKY0', 2.5), zb_ - E('PKD', 1.5)), (1.2, E('PKY1', 6.2), zb_), 0.52, 0.98)
+        n0 = len(gpos); gpos = np.vstack([gpos, pk[0]]); guv = np.vstack([guv, pk[1]]); gF = np.vstack([gF, pk[2] + n0])
+        PW_ = np.zeros((len(pk[0]), B.NB)); PW_[:, B.bn.index('spine_03')] = 0.7; PW_[:, B.bn.index('spine_02')] = 0.3; GW = np.vstack([GW, PW_])
+    meshes.append(mesh_json('gear', bw(gpos), guv, gF, GW, B.NB, 'gear_' + TV + '.jpg', {'rough': 0.85}, nsmooth=0))
 SODE = E('SODE', 0)   # 2026-12-11 잭의상4 사무라이 갑옷: 어깨 가리개(소데). 값 = 위팔에서 띄울 거리. 위팔 바깥쪽 반 둘레를 덮는 판, 아래로 갈수록 벌어짐
 if SODE:
     odp = []
