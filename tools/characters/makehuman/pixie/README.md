@@ -448,3 +448,12 @@
 - 확인: `node tools/tests/pixie_game_shot.js <접두어>`(서버 8802)로 카드 4장·운전석·걷기·달리기 오류 없음
 - 사용자가 정하지 않은 것(임시값으로 둠): 이름·소개 문구, 요정 전용 대사·목소리, 카드의 날개, 옷 갈아입기 메뉴(FC 목록에는 넣지 않음)
 - 카지노 손님: 카지노7 세션(session_01CejgdEHWaBYnPnDPr2o6hG, 브랜치 claude/funny-pascal-6egd2z)이 잭·블랙레드를 손님으로 넣으려고 casino/kay.js makeKay(scene,{ch})를 만들어 둔 상태라, 같은 방식으로 요정도 넣어 달라고 그 세션에 넘김
+
+## 인수인계 (2026-12-11, '요정12' → '요정13' 세션)
+- 브랜치: `claude/zealous-bohr-jzh6ao`. 재료·출력은 세션 임시 폴더라 다시 받아야 함(재료 zip 두 개는 `../README.md` 1번, sys.zip이 280MB라 1~2분 걸림. 전체 재현 약 12분)
+- **새 요청(바로 할 것)**: 사용자 "요정 요술봉 쥐고 있어야 되는데". 디자인 변경이라 시안부터(요술봉 모양 후보 A~D를 한 장에: 길이·끝 장식(별·크리스탈·꽃봉오리 등)·색, 어느 손에 쥐는지. 특정 작품의 요술봉을 닮게 하지 않음). 고르면 ① 시안용: pixie.js에 손뼈(hand_r)에 붙이는 요술봉 추가 + 쥐는 손 모양 ② 게임: index.html kayInst의 요정 구역(날개 옆)에 hand_r 뼈에 붙이기. 운전할 때는 운전대를 쥐므로 요술봉을 숨길지·어디 둘지 사용자에게 번호로 물을 것. 고르기 카드(chars/idle.js)·카지노 손님에도 필요한지 함께 물을 것
+- 요정12에서 확정·한 일: ① 케이 옷장에 요정 원피스 `pixie_01`(room1009/outfits/list.json) ② 뒷머리 길이 C = 본체 make.sh `HLEN=1.7` ③ 운전게임 주인공 PIXIE 연결(위 '게임 연결' 항목) ④ 카지노 손님은 카지노7 세션(session_01CejgdEHWaBYnPnDPr2o6hG)에 넘김
+- **배포 확인 남음**: 배포 세션에 커밋 fc26ffe0을 요청함(2026-12-11 19시 10분쯤, 약 1시간 묶음). `git fetch origin main` 후 main에 `chars/pixie/pixie_game.json`과 list.json의 pixie_01이 있으면 실제 주소에서 ① `https://cityarcade21.github.io/room1009/?outfit=pixie_01`(VISIT → 문 두 번 두드림 → 케이가 요정 원피스) ② `https://cityarcade21.github.io/?char=pixie&city=manhattan`(카드 4장, 운전석·걷기에 요정과 날개)을 열어 확인하고 사용자에게 알릴 것. 요정12의 확인 예약은 지웠음
+- 사용자 선택 대기(고르지 않으면 하지 않음): 요정 전용 대사·목소리 / 이름·소개 문구 / 고르기 카드에 날개 / 게임에 반짝이 가루 / 사진 20장을 새 머리 길이로 다시 찍기 / 그 밖은 '요정11 → 요정12' 항목의 대기 목록 그대로
+- 게임용 모델 다시 만들기: 확정 모습을 고치면 '게임 연결' 항목의 decimate·textures_game 명령으로 chars/pixie를 다시 만들고 `node tools/tests/pixie_game_shot.js <접두어>`(서버 8802)로 확인
+- 찍기 메모는 'v54' 항목(포즈 값, 허벅지는 6도 안쪽, 줌인은 `at:` 뼈 겨누기, _0000은 빈 장)
