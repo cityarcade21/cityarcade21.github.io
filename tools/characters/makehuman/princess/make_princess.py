@@ -15,7 +15,7 @@ D, OUT, LOOKF = sys.argv[1:4]; os.makedirs(OUT, exist_ok=True)
 L = dict(nk=3, hem=-7.7, rh=4.6, bell=2.2, fold=0.24, nf=13, puff=0.7, glove=0.55, C2=208, R2=110,
          gown=[255, 143, 192], bodice=[232, 71, 143], panel=[255, 226, 238], trim=[244, 190, 80],
          hair=[122, 74, 42], eye=[120, 78, 40], tiara=[250, 200, 84], gem=[255, 79, 163], bun=0, tiara_h=0.6,
-         scalp=0.14, tiara_on='skull', tiara_off=0.1, shoes=1, brow=0.5, morph=1, makeup=1.0, head=1.0, lowpoly=0, tex=2048)
+         scalp=0.14, tiara_on='skull', tiara_off=0.1, shoes=1, brow=0.5, morph=1, makeup=1.0, head=1.0, feat=1.0, lowpoly=0, tex=2048)
 L.update(json.load(open(LOOKF)))
 sm = lambda x: (lambda u: u * u * (3 - 2 * u))(np.clip(x, 0, 1))
 YW = 2.8; NK = L['nk']; HEM = L['hem']; NF = L['nf']
@@ -295,6 +295,12 @@ for m in B['meshes']:
     if not L['morph']: m.pop('morph', None)
     s = os.path.join(D, m['tex']); d = os.path.join(OUT, m['tex'])
     if os.path.exists(s) and not os.path.lexists(d): os.symlink(os.path.abspath(s), d)
+if L['feat'] != 1:   # 눈·코·입 크기: 얼굴 앞면 가운데(높이 7.25) 둘레를 가운데 쪽으로 모은다. 얼굴 윤곽·머리 크기는 그대로(2026-12-11 사용자: "눈코입 크기도 살짝만 줄이기")
+    for m in B['meshes']:
+        if m['name'] not in ('body', 'eyes', 'brows', 'lashes', 'teeth', 'tongue'): continue
+        P_ = np.array(m['pos'], float); r_ = np.hypot(P_[:, 0] / 0.7, (P_[:, 1] - 7.25) / 0.85)
+        f_ = (1 - sm((r_ - 0.65) / 0.35)) * sm((P_[:, 2] - 0.55) / 0.3) * (P_[:, 1] > 6.3)
+        P_[:, 0] *= 1 - (1 - L['feat']) * f_; P_[:, 1] = 7.25 + (P_[:, 1] - 7.25) * (1 - (1 - L['feat']) * f_); m['pos'] = np.round(P_, 4).tolist()
 if L['head'] != 1:   # 머리 크기: 머리뼈에 묶인 만큼만 목 위 기준점에서 줄인다(목은 자연스럽게 이어짐)
     hi_ = bd.bn.index('head'); piv = np.array(bd.bone('head')['head'], float)
     for m in B['meshes']:
