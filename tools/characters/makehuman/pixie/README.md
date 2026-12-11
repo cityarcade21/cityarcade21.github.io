@@ -380,3 +380,14 @@
 - 사용자 선택(v48): 마법 뒤 모습은 B 띠 톱·반바지(흰색). 가슴은 "조금 더 크게 해서 한 번 더 보기"
 - 크기 후보(mound 값, 나머지는 `BACK=.15 BL=.7 BU=.8`): A 지금 `SC=.55 RXI=.8 RXO=.85 RYU=1.05 RYD=.78 H=.5` / B 조금 더 크게 `SC=.57 RXI=.84 RXO=.88 RYU=1.1 RYD=.82 H=.58` / C 더 크게 `SC=.59 RXI=.88 RXO=.9 RYU=1.15 RYD=.86 H=.66 UMAX=1.22`
 - 찍기: `STYLE=band swimpaint.py` 뒤 v47과 같은 네 장(전신 정면, 가까이 yaw 0·-45·-90)
+
+## v50 가슴 확정 · 마법 전후 시안 · 크리스탈 귀걸이 (docs/mockups에는 두지 않음, 2026-12-11 사용자 확인 대기, 요정10 세션)
+- 사용자 확정(v49): 가슴 크기 B "조금 더 크게" = `SC=.57 RXI=.84 RXO=.88 RYU=1.1 RYD=.82 H=.58 BACK=.15 BL=.7 BU=.8` (mound.py). 마법 뒤 모습은 흰 띠 톱·반바지(`STYLE=band swimpaint.py`)
+- 사용자 요청: "손 모양이 또 이상하네", "맨발이고 귓불에 작고 반짝이는 크리스탈 귀걸이, 지름 2~3mm"
+- 손: 가까이 찍는 자세(arms raise -30 fwd 4)에서 기본 손(relax)이 갈퀴처럼 보였음. 찍을 때 `pre:"HANDS.calm={f:[5,8,11,14],t:5,s:2}"`, `hl:'calm'`, `hr:'calm'`로 바꿈(모델은 그대로, 찍는 자세만)
+- 귀걸이: 새 도구 `earcrystal.py <W0 m.json> <E0 m.json> <모델> <출력> [지름 0.027]`(귓불 자리를 찾아 여덟 면 보석을 머리뼈에 붙임, 자리를 `M.earcrystal`에 적음) + 찍을 때 post 끝에 `pxEarGlint(0.022,1)`(pixie.js, 네 갈래 반짝임). 맨발은 원래 그대로
+- 원피스: 새 도구 `dressfit.py <mannequin 결과> <mound 결과> <옷 입은 f.json> <출력>`. 옛 몸·새 몸의 가로 단면 팽팽한 둘레 차이만큼 옷 점을 옮김. 옷은 v38 새 원피스(`TIGHT=1.5 HULLK=1 GAP=0.02 SV=1.5 NB=12 HEMD=6.0`, dresstex 셋째 값 0)로 다시 만들어 씀(dress.py → rig → expr → youth → 귀·턱·어깨·허리·광배·scale 후처리 → dressfit → earcrystal)
+- 해 보고 버린 것: dressfit 고르기 폭이 좁으면(각도 1.2칸·세로 1줄) 가슴에 가로 잔주름이 생김 → 2칸·2.5줄로
+- 주의: 모델 json의 pos·uv는 [[x,y,z],…]처럼 묶인 목록이다. 한 줄로 펴서 쓰면 화면에 아무것도 안 나온다
+- 찍기: 전신 yaw 0·-35·180, 가까이 d 2.6 ty 1.05 yaw -45, 얼굴 d 1.0 ty 1.5 yaw -55. 날개·기본 조명 그대로
+- 사용자 확인 대기: 이 모습 전체, 새 원피스(v38) 확정 여부, 허리 굵기(v39), 마법 연출

@@ -42,3 +42,10 @@ const gl=(opt&&opt.glow!=null)?opt.glow:.15;const dim=(opt&&opt.dim)||1;S.g2.tra
  if(o.name=='body'){m.emissive=new T.Color(0xeef6ff);m.emissiveIntensity=gl;m.roughness=.5;m.color.setScalar(dim)}
  if(o.name=='hair'&&!m.transparent){m.alphaTest=.25;m.needsUpdate=true}});
 for(const o of[wg,hg,pg,sp,fs]){S.g2.add(o);__px.push(o)}};
+// 귓불 크리스탈 귀걸이 반짝임(earcrystal.py가 모델에 적어 둔 M.earcrystal 자리에 네 갈래 빛). 자세를 잡은 뒤 post에서 pxEarGlint(크기 m, 세기) 호출
+window.pxEarGlint=function(size,op){const S=__S,T=S.T,me=S.g2.children.find(c=>c.name=='earrings');if(!me||!S.M.earcrystal)return;window.__px=window.__px||[];
+ const cv=document.createElement('canvas');cv.width=cv.height=64;const x=cv.getContext('2d');const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(0.18,'rgba(210,240,255,0.55)');g.addColorStop(1,'rgba(200,230,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);
+ x.strokeStyle='rgba(255,255,255,0.95)';x.lineWidth=1.6;x.beginPath();x.moveTo(32,2);x.lineTo(32,62);x.moveTo(2,32);x.lineTo(62,32);x.stroke();
+ const tx=new T.CanvasTexture(cv);S.g2.updateWorldMatrix(true,true);const sk=me.skeleton,i=sk.bones.indexOf(S.BB.head);
+ for(const v of S.M.earcrystal){const p=new T.Vector3(...v).applyMatrix4(me.bindMatrix).applyMatrix4(sk.boneInverses[i]).applyMatrix4(S.BB.head.matrixWorld).applyMatrix4(me.bindMatrixInverse);me.localToWorld(p);
+  const sp=new T.Sprite(new T.SpriteMaterial({map:tx,blending:T.AdditiveBlending,depthWrite:false,transparent:true,opacity:op||1}));sp.scale.set(size||0.02,size||0.02,1);sp.position.copy(p);sp.renderOrder=9;S.sc.add(sp);__px.push(sp)}};
