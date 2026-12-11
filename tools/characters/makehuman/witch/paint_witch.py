@@ -38,7 +38,8 @@ def color(p, f, px):
     ang = np.degrees(np.arctan2(x, z - 0.2))
     bone = (np.abs((ang + 180) % 30 - 15) > 13.6)                           # 세로 뼈대 선
     c[cor] = RED; c[cor & bone] = DRED
-    c[cor & (y > top - 0.07)] = BLACK                                        # 위 테두리
+    CBW = float(os.environ.get('CBW', 0.07)); CBC = {'black': BLACK, 'dred': DRED}.get(os.environ.get('CBC', 'black'))   # 위 테두리 굵기·색(CBC=none이면 없음, 2026-12-11 마녀7)
+    if CBC is not None: c[cor & (y > top - CBW)] = CBC
     lace = cor & front & (np.abs(x) < 0.2)
     c[lace] = DRED
     ph = ((y - WAIST) / 0.32) % 1.0                                          # 앞 끈(X 모양)
