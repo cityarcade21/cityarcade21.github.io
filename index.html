@@ -3979,7 +3979,7 @@ const PED_G=(()=>{const P=PB,mk=list=>[mk1(list.filter(e=>!e[3])),mk1(list.filte
     seam=(g,W,H)=>{g.computeVertexNormals();const n=g.attributes.normal;for(let j=0;j<=H;j++){const a=j*(W+1),b=a+W,x=n.getX(a)+n.getX(b),y=n.getY(a)+n.getY(b),z=n.getZ(a)+n.getZ(b),l=Math.hypot(x,y,z)||1;n.setXYZ(a,x/l,y/l,z/l);n.setXYZ(b,x/l,y/l,z/l)}return g};   // 이음매 줄이 보이지 않게 양쪽 법선을 맞춘다
   const egg=(()=>{const r=.13,g=new THREE.SphereGeometry(r,16,11),p=g.attributes.position;for(let i=0;i<p.count;i++)p.setXYZ(i,...eggP(p.getX(i),p.getY(i),p.getZ(i),r));seam(g,16,11);g.userData.face=r;return g})(),
     // 머리카락: 머리 모양을 살짝 키운 껍질. 이마에서는 높고 관자놀이·귀로 갈수록 내려와 뒤통수 아래까지 덮는다
-    hairCap=(()=>{const r=.13,C=12,H=4,P=[],I=[];for(let c=0;c<=C;c++){const ph=c/C*6.2832,dx=Math.sin(ph),dz=Math.cos(ph),d=Math.abs(Math.atan2(dx,dz)),lo=d<.75?.52:d<1.45?.52-(d-.75)/.7*.62:d<2?-.1-(d-1.45)/.55*.4:-.5,t1=Math.acos(lo);
+    hairCap=(()=>{const r=.13,C=12,H=4,P=[],I=[];for(let c=0;c<=C;c++){const ph=c/C*6.2832,dx=Math.sin(ph),dz=Math.cos(ph),d=Math.abs(Math.atan2(dx,dz)),lo=d<.75?.52:d<1.25?.52-(d-.75)/.5*.32:d<1.75?.2:d<2.1?.2-(d-1.75)/.35*.7:-.5,t1=Math.acos(lo);   // 귀 위에서는 머리선이 귀 위로 지나가 귀가 머리카락을 뚫고 나오지 않는다(2026-12-11)
         for(let k=0;k<=H;k++){const th=t1*k/H,[x,y,z]=eggP(r*Math.sin(th)*dx,r*Math.cos(th),r*Math.sin(th)*dz,r);P.push(x*1.09,y*1.07+.004,z*1.09)}}
       for(let c=0;c<C;c++)for(let k=0;k<H;k++){const a=c*(H+1)+k,b=a+H+1;I.push(a,a+1,b+1,a,b+1,b)}
       const g=new THREE.BufferGeometry();g.setIndex(I);g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.computeVertexNormals();const n=g.attributes.normal;
@@ -3999,7 +3999,7 @@ const PED_G=(()=>{const P=PB,mk=list=>[mk1(list.filter(e=>!e[3])),mk1(list.filte
   const leg=s=>mk([[cyl(.088,.077,.38,6,1,1,0,-.19,0,true)],[cyl(.077,.066,.38,6,1,1,0,-.57,0,true),15],[box(.13,.09,.27,0,-.795,.045),13],[box(.03,.74,.035,s*.068,-.38,0),6,P.STRIPE,1]]);   // 허벅지 + 정강이(반바지면 피부) + 신발 + 운동복 옆줄
   // 팔: 소매(위팔) + 곧은 팔뚝·손 / 앞으로 굽힌 팔뚝·손 + 든 물건(왼손 커피컵·토트백·쇼핑백, 오른손 휴대폰·서류가방·고양이 이동장)
   const arm=(s,sB,bB,a,item,held)=>{const dy=Math.sin(a),dz=Math.cos(a),at=(g,t,uy)=>g.translate(0,-.3+dy*t+(uy||0),dz*t);
-    return mk([[cyl(.064,.054,.32,6,1,1,0,-.15,0,true)],[sph(.072,8,5).scale(1.08,.95,1).translate(-s*.012,-.035,0)],[cyl(.08,.07,.31,6,1,1,0,-.15,0,true),0,P.PUFF,1],[box(.03,.3,.03,s*.05,-.16,0),6,P.STRIPE,1],[cyl(.052,.043,.27,6,1,1,0,-.43,0,true),8,sB],   // 위팔 + 어깨 공[box(.075,.085,.075,0,-.6,0),21,sB],
+    return mk([[cyl(.07,.054,.3,6,1,1,0,-.18,0,true)],[sph(.07,8,4,1.5708).scale(1,.92,1).translate(0,-.03,0)],[cyl(.085,.07,.29,6,1,1,0,-.185,0,true),0,P.PUFF,1],[box(.03,.3,.03,s*.05,-.16,0),6,P.STRIPE,1],[cyl(.052,.043,.27,6,1,1,0,-.43,0,true),8,sB],   // 위팔 + 어깨 공[box(.075,.085,.075,0,-.6,0),21,sB],
       [at(new THREE.CylinderGeometry(.043,.052,.27,6,1,true).rotateX(Math.PI/2-a),.13),8,bB],[at(new THREE.BoxGeometry(.075,.075,.085).rotateX(Math.PI/2-a),.3),21,bB],...item(at).map(([g,sel])=>[g,sel,bB]),...held])};
   const lapel=s=>new THREE.BoxGeometry(.05,.25,.012).rotateZ(-s*.28).translate(s*.068,.45,.152);
   // 조각 넷째 값이 1이면 "가까이서만 그리는 작은 조각"(PEDX, 약 34m 안 사람만). 나머지는 모든 사람에게 그린다
