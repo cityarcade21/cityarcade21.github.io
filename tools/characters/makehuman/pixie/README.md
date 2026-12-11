@@ -243,3 +243,7 @@
 - 직각: `shoulder.py <m.json> <출력> <목 옆 내림 a> <어깨 끝 올림 b>`(몸·옷·머리·뼈에 같은 공간 변형, headscale 뒤 scale 앞). 처음엔 내림 모양이 어깨 끝에서 꺾여 뾰족해져서 양 끝 기울기가 0인 모양(sin²)으로 바꿈
 - 값(a, b): A 0 0, B .07 0, C .12 0, D .17 0, E 0 .07, F 0 .13, G .1 .07, H·I .1 .07, J .14 .1
 - 찍기: 얼굴 장면에 d 2.3, ty 1.38, yaw 0·180
+
+## v33 어깨 확정 (2026-12-11 사용자 선택 "A + 어깨 폭 좁게", 시안 docs/mockups/pixie3d_v33_angles.png)
+- 설정 `cfg_v33.json` = cfg_v31 + arms/l·r-upperarm-shoulder-muscle-decr 1.0 + torso/measure-shoulder-dist-decr 0.5. shoulder.py(직각 변형)는 쓰지 않음
+- 지금 모습 만들기: 'v30' 항목 순서 그대로, cfg만 cfg_v33.json으로
