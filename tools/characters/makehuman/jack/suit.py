@@ -245,7 +245,8 @@ if VEST:
               7: ((-xsd - 0.7, 1.8, zmid + 0.2), (0, 1, 0.12), (-1, 0, 0), 'one'),      # 오른 어깨에 걸고 옆구리, 총구 위
               8: ((-xsd - 0.7, 4.4, zmid + 0.2), (0, -1, 0.1), (-1, 0, 0), 'one'),      # 오른 어깨에 걸고 옆구리, 총구 아래
               9: ((-2.0, 3.9, zfr + 0.12), (1, 0, 0), (0, 0, 1), 'cross'),              # 가슴 앞 가로
-              10: ((-2.0, pky + 0.15, (zpk + zbk) / 2), (1, 0, 0), (0, 1, 0), 'none')}   # 배낭 위에 가로로 묶음
+              10: ((-2.0, pky + 0.15, (zpk + zbk) / 2), (1, 0, 0), (0, 1, 0), 'none'),   # 배낭 위에 가로로 묶음
+              11: ((-E('PKW', 1.25) - E('GX', 0.3), 1.8, zpk + E('PKD', 1.8) / 2 + E('GZ', 0.0)), (0, 1, E('GT', 0.0)), (-1, 0, 0), 'one')}   # 2026-12-11 잭의상5: 오른 어깨에 걸고 팔 뒤, 배낭 오른쪽 옆면에 붙여 총구 위(사용자 요청)
         o_, d_, n_, smode = CR[int(E('CARRY', 1))]
         dx = np.array(d_, float); dx /= np.linalg.norm(dx); dz = np.array(n_, float); dz -= dx * (dz @ dx); dz /= np.linalg.norm(dz); dy = np.cross(dz, dx)
         org = np.array(o_, float); tw = lambda p: org + p[0] * dx + p[1] * dy + p[2] * dz
