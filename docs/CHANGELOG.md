@@ -835,3 +835,4 @@
 - 2026-12-10 릴5: Resto24 2안(위층 2m 내밀기, 분홍 기둥 4.5m, 분홍 띠 1m, Presto24 간판 사진 색·조명). 시안 docs/mockups/lille_resto24_pillars.png, 적용 화면 lille_resto24_pillars_applied.jpg. extras.js v=94
 - (0.340) 2026-12-10 배포: 새 플레이 캐릭터 블랙레드(고르기 카드 3장, chars/idle.js v=285, chars/blackred/, 대사는 임시로 잭 대사)·서울6 깐부치킨·서초파라곤·한화오벨리스크·릴5 Resto24 2안 합침, extras.js v=94
 - 2026-12-11 잭의상3: 선비 갓 1.4배 시안(GATR 2.03·GATH 0.7·GATB/GATT 0.78, suit.py GATB 추가), docs/mockups/jack_seonbi_gat14.jpg. 승인 전, 게임 파일은 그대로
+- 2026-12-11 잭의상3: 선비 갓 1.3·1.4·1.5배 나란히 시안 docs/mockups/jack_seonbi_gat_sizes.jpg(GATR 1.45k, GATH .5k, GATB=GATT .62(1+(k-1)·.625))
