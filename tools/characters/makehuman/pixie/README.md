@@ -425,3 +425,11 @@
 - 찍기 메모: 케이는 스크래치에 room1009/outfits·lib/three.min.js·outfits/view.html을 복사해 http.server로 띄우고 `view.html?base=base.json&outfit=pixie.json&cam=full|side|back|room`
 - 케이용 시안 3(2026-12-11 사용자 "2 3, 작은 옷을 훔쳐 입는 것이라 조금 꽉 끼게"): 주름 굵게, 윗단 붙임, 꽉 끼게(OFF 0.015·TIGHT 1·HEM -1.2). 꽉 끼게 하니 밑단 허벅지·등 윗선에서 살이 뚫고 나와 그 두 곳만 살짝 띄움(pixie_petal.py의 HEMOUT·BACKOUT), 윗단 조임(CINCH)은 앞쪽만. 사용자 승인 대기
 - 케이용 시안 4(2026-12-11 사용자 "2 더 꽉 끼게, 길이도 더 짧게"): `NAME=pixie STRAPS=0 HEM=-0.45 HEMVIS=0.47 OFF=0.01 TIGHT=1 FLARE=0 COWL=0 TOPC=4.4 TOPS=4.5 TOPB=4.35 HEMEASE=0.08 python3 slip.py` → `RIP=0.022 DEP=0.36 CINCH=0.01 HEMOUT=0.09 python3 pixie_petal.py`. OFF 0.008은 옆 윗단에서 살이 비쳐 0.01로, 뒤 밑단 살 뚫림은 HEMOUT 0.09로 막음. 사용자 승인 대기. 앉은·걷는 자세의 살 뚫림은 아직 확인하지 않음
+
+## 인수인계 (2026-12-11, '요정11' → '요정12' 세션)
+- 브랜치: `claude/zealous-bohr-jzh6ao`. 재료·출력은 세션 임시 폴더라 다시 받아야 함(요정 전체 재현은 '요정10 → 요정11' 항목 순서, 약 12분)
+- 요정11에서 확정된 것: ① 요정 = **바꾸기 전 가슴 + 주름 원피스**(v53 항목. mound·dressfit을 쓰지 않고 make.sh 본체의 f.json 그대로) ② 케이가 요정 옷을 뺏어 입는 컨셉으로 **케이 옷장에 요정 원피스를 넣기**, 모양은 시안 4(더 꽉 끼게·더 짧게)를 사용자가 승인("1 이대로 넣기")
+- **하던 일(바로 이어서 할 것)**: 케이 옷장 포장. `room1009/outfits/pixie.json`·`pixie_01.jpg`는 시안 4 그대로 넣어 둠(list.json에는 아직 없어 화면에 안 나옴). 남은 순서: ① 방 안 자세 몇 개(걷기 `walkaway` 등 room1009/index.html의 pose 값, view.html `&P={...}`)에서 살 뚫림 확인(짧고 꽉 끼는 옷이라 앉거나 걸을 때 뚫릴 수 있음. 뚫리면 pixie_petal.py의 HEMOUT·BACKOUT이나 slip.py OFF를 조금 키움) ② `room1009/outfits/list.json`에 `{"id":"pixie_01","shape":"pixie","name":"요정 원피스(뺏어 입은 옷)","tex":{"pixie":"pixie_01.jpg"}}` 추가(옷 json에 noBase slippers가 들어 있어 맨발·하이힐 없음) ③ `docs/room1009_outfits.md`·CHANGELOG에 기록 ④ 최신 main을 합친 뒤 배포 세션에 배포 요청(Room1009는 list.json을 읽어 저절로 나옴. `?v=` 올리기가 필요한지 배포 전 확인) ⑤ 배포 뒤 실제 주소에서 확인. 운전게임·카지노에 넣는 것은 사용자가 고르지 않았으니 하지 않음
+- 케이 시안 찍는 법: 스크래치에 room1009/outfits·lib/three.min.js(같은 폴더에도 복사)·outfits/view.html을 두고 http.server → `view.html?base=base.json&outfit=pixie.json&cam=full|side|back|room&w=540&h=810`, document.title이 done이 되면 찍음. slip.py는 scipy 필요(`pip install scipy`). 도구를 돌리면 outfits/__pycache__가 생기니 지울 것
+- 사용자 선택 대기(고르지 않으면 하지 않음): 요정의 마법 뒤 모습을 바꾸기 전 가슴 몸으로 다시 만들기, 팔 벌린 자세(v51), 허리 굵기(v39), 마법 연출, 커밋 기록의 마네킹 그림 지우기, 귀걸이 반짝임 크기
+- 사용자 취향(이번 세션): 비교는 왼쪽·오른쪽 나란히, 새로 올린 가슴보다 원래 모습을 더 좋아함, 케이 옷은 "작은 옷을 훔쳐 입은 것이라 꽉 끼게·짧게". 케이 맨몸 사진은 예전 정책대로 스크래치에서 파일로만 보냄(서 있는 기본 자세)
