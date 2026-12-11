@@ -187,3 +187,4 @@
 - 팔짱(poses.json 셋째): 옆에서 보면 팔뚝이 가슴 밑에 파묻힘. 후보 A 지금 / B raise −8 / C raise −8·elbow −10(가슴 아래로 내려 안 파묻힘) / D raise −5·fwd −8. 사용자 선택 **C** → poses.json 반영
 - 게임: chars/deepdark/body.jpg만 바뀜(모델 json·다른 그림은 같음). 사용자 선택 "모아서 배포" — 배포 요청은 다른 작업과 함께 보낼 것(아직 안 보냄)
 - 가슴 아랫선 각짐: `witch/subdiv_bust.py`(꼭지 둘레 R 2.3 안 Loop 나누기 2번, 삼각형 2.7만→5.3만, 크기 차이 1mm 안팎). 사용자 선택 적용 → make_witch.sh 끝(게임용 모델을 만든 뒤라 게임 파일은 그대로, BUSTSD= 빈 값이면 끔)
+- 초승달 머리 장식(moon) 뺌: gear_witch.py(MOON=1이면 넣음), chars/deepdark/deepdark_game.json에서 moon 메시 지움, 카드 사진 img/chars/deepdark.webp 다시 찍음(사용자 선택, 배포 대기)
