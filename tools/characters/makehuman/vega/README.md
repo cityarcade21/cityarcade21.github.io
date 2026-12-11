@@ -66,3 +66,9 @@
   - A af_kore 속도 .92, 효과 없음 / B bf_emma .95 + M / C af_nicole 1.0 + M + `flanger=delay=3:depth=2:speed=0.3:width=40` / D af_sarah .95, 음높이 0.9배 + 55Hz 사인 곱(0.7 섞음) + M
 - 대사 말투 후보: A 기계 보고형 / B 건조한 비꼼 / C 반은 사람(기억이 스침). 고르면 잭과 같은 상황 19가지로 `docs/NAVIS_LINES.md`를 만들 것
 - 금속 발 후보 `docs/mockups/navis_foot_4.png`(그림 원본 navis_foot_4.html): A 매끈한 장갑 발 / B 두 갈래 발끝 / C 굽 있는 칼날 발 / D 드러난 뼈대 발. 고르면 `gear_vega.py`에 발 부품을 만들고 shoes03을 뺄 것
+
+## 사용자 선택 "1 1 1" (2026-12-11): 목소리 A, 말투 A(기계 보고형), 금속 발 A
+
+- 대사 초안 `docs/NAVIS_LINES.md`(일반 상황 19가지 182줄, 승인 기다리는 중). 승인되면 Kokoro af_kore 속도 .92로 `sfx/navis/상황_번호.mp3`를 만들고 PO 세션에 연결을 넘길 것
+- 금속 발 A 적용: `gear_vega.py`의 shoes 부분(LOOK foot 기본 'A'). 부츠(shoes03) 그림만 다시 칠하면 끈·밑창 턱 때문에 구두로 보여서, 부츠의 겉 크기만 재서 각진 판으로 새로 짬(발목 팔각 덮개 + 발등판 + 한 단 낮은 발끝판 + 밑창 + 발목 강철 마디 + 발등 빛 줄). 뼈 무게는 가까운 부츠 점에서 빌림. 부품 이름 shoes·그림 shoes.jpg 그대로라 게임 연결은 바뀌지 않음
+- 그림 `docs/mockups/navis_foot_A.jpg`(옆·앞·뒤·전신). `chars/navis/`를 새 발로 바꿈(shoes 1,020삼각형, 합 약 10,200). 걷는 모습·게임 안 모습은 아직 확인 안 함

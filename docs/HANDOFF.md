@@ -9,7 +9,7 @@
 - 끝난 것: 모습·체형 확정, 게임용 가벼운 모델 `chars/navis/`(게임 미연결), 카드 3×2 배열 시안 `docs/mockups/navis_card_3x2.jpg`
 - 사용자 결정(2026-12-11): 고르기 카드 3×2 배열 a안(여섯째 칸 "곧 추가" 카드, NEXT 위 여백), 소개 문구 "Half machine". PO 세션에 게임 연결(카드 3×2 포함)을 요청함 → 결과는 git fetch로 확인
 
-- **다음 할 일(사용자 선택 2026-12-11 "1 3")**: ① NAVIS 전용 대사·목소리(대사 후보와 목소리 후보 3~4개부터 보여 주고 고르게. 블랙레드는 docs/BLACKRED_LINES.md·sfx/blackred/, 잭은 docs/JACK_LINES.md·Kokoro am_onyx를 참고. index.html 연결은 PO 세션 몫) ③ 금속 발 모양(지금은 shoes03 부츠를 어둡게 칠한 것. 후보 3~4개를 한 장에). "네이비스2" 세션에 넘김
+- **진행(세션 "네이비스2", 2026-12-11)**: 사용자 선택 "1 1 1" = 목소리 A(Kokoro af_kore 속도 .92, 효과 없음)·말투 A(기계 보고형)·금속 발 A(매끈한 장갑 발). 금속 발은 `chars/navis/`에 적용함(부품 이름·그림 이름 그대로). 대사 초안 `docs/NAVIS_LINES.md`는 사용자 승인 기다리는 중 → 승인되면 `sfx/navis/` 목소리를 만들고 PO 세션에 대사·목소리 연결을 넘길 것. 자세한 기록은 vega/README.md 맨 아래
 - 다시 만들 때: 재료(MPFB2·기본 재료 zip)를 `tools/characters/makehuman/README.md` 1번 주소에서 받아 `<재료>/mpfb/mpfb/data`(zip 안 mpfb 폴더를 한 번 더 감싸거나 링크)와 `<재료>/sys/`로 두고 `bash tools/characters/makehuman/vega/make_vega.sh <재료> <출력>`(약 1~2분, 기본값이 확정 모습·체형). 가벼운 모델은 `<출력>/game/`에 나오며 `chars/navis/`에 복사
 - PO9(session_01CejgdCYsjgygpphoKtLtVL)에 게임 연결을 요청함(커밋 c0615f0b). 반영은 `git fetch origin main` 후 CHANGELOG로 확인. 연결 뒤 실제 주소 확인(?char=navis 카드·걷기·운전석)은 아직 안 함
 - 새 스킬 `bust-shape`(가슴 모양 규칙)가 생김: 체형을 다시 만질 때 먼저 읽을 것

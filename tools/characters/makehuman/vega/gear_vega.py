@@ -118,6 +118,55 @@ for sg in ((1, -1) if LOOK['body'] != 'suit' else (1,)):
 for mm in d['meshes']:
     if mm['name'] == 'shoes':
         sp_ = np.array(mm['pos']); top = sp_[:, 1].max(); k = sp_[:, 1] > top - 0.3; sp_[k, 1] += 0.22 * np.clip((sp_[k, 1] - top + 0.3) / 0.25, 0, 1); mm['pos'] = sp_.round(4).tolist()
+        if LOOK.get('foot', 'A') == 'A':
+            # 금속 발 A(매끈한 장갑 발, 2026-12-11 사용자 선택): 부츠(shoes03)의 겉 크기만 재서 각진 판으로 새로 짠다(끈·밑창 턱이 구두처럼 보여서).
+            # 발목 덮개(팔각 통) + 발등판 + 한 단 낮은 발끝판 + 밑창 + 발목 강철 마디 + 발등 빛 줄. 뼈 무게는 가장 가까운 부츠 점에서 빌려 걷는 모션은 그대로다.
+            # 그림 vg_shoes.jpg는 색 네 칸(판|어두운 판|강철|빛)으로 덮어쓴다. 부품 이름은 게임 연결 때문에 shoes 그대로
+            ssi = np.array(mm['skinIndex']).reshape(-1, 4); ssw = np.array(mm['skinWeight']).reshape(-1, 4)
+            pcol = np.array(LOOK.get('platecol', [44, 47, 62])); pal = np.zeros((8, 32, 3), np.uint8)
+            pal[:, :8] = pcol; pal[:, 8:16] = pcol * 0.5; pal[:, 16:24] = [120, 126, 144]; pal[:, 24:] = LOOK.get('trim', [63, 240, 255]); Image.fromarray(pal).save(OD + '/vg_shoes.jpg', quality=95)
+            UP, UD, US, UG = [0.125, 0.5], [0.375, 0.5], [0.625, 0.5], [0.875, 0.5]
+            FV, FU, FT = [], [], []
+            def quad(p0, p1, p2, p3, uv, cen):   # 면마다 점을 따로 둬 각진 판으로 보이게, 바깥을 보게
+                o = len(FV); n_ = np.cross(p1 - p0, p2 - p0)
+                if np.dot(n_, (p0 + p1 + p2 + p3) / 4 - cen) < 0: p1, p3 = p3, p1
+                FV.extend([p0, p1, p2, p3]); FU.extend([uv] * 4); FT.extend([(o, o + 1, o + 2), (o, o + 2, o + 3)])
+            def loft(rings, uvs, cen_of):
+                for i in range(len(rings) - 1):
+                    A_, B_ = rings[i], rings[i + 1]; n = len(A_)
+                    for j in range(n): quad(A_[j], A_[(j + 1) % n], B_[(j + 1) % n], B_[j], uvs[i], cen_of(i))
+            def cap(ring, uv, cen):
+                c = ring.mean(0)
+                for j in range(len(ring)): quad(c, ring[j], ring[(j + 1) % len(ring)], c, uv, cen)
+            for sg in (1, -1):
+                S_ = sp_[sg * sp_[:, 0] > 0]; an = BH['foot_l'] * np.array([sg, 1, 1]); sole = S_[:, 1].min(); z0, z1 = S_[:, 2].min(), S_[:, 2].max()
+                def sec(zc, sc=1.0, top=None, solev=0.0):   # zc 자리의 단면 8각(밑은 평평, 위 모서리는 깎음)
+                    k = np.abs(S_[:, 2] - zc) < 0.14; q = S_[k & (S_[:, 1] < an[1] + 0.3)]
+                    xa, xb = q[:, 0].min(), q[:, 0].max(); xm = (xa + xb) / 2; hw = (xb - xa) / 2 * sc
+                    yt = min(q[:, 1].max(), an[1] + 0.3) if top is None else top; yt = sole + (yt - sole) * sc; yb = sole + solev; ym = yb + (yt - yb) * 0.55
+                    return np.array([[xm - hw * .86, yb, zc], [xm + hw * .86, yb, zc], [xm + hw, yb + 0.1, zc], [xm + hw, ym, zc], [xm + hw * .55, yt, zc], [xm - hw * .55, yt, zc], [xm - hw, ym, zc], [xm - hw, yb + 0.1, zc]])
+                zs = an[2] + 1.15                                  # 발등판|발끝판 이음 자리
+                za = np.linspace(z0 + 0.06, zs, 6); zb = np.linspace(zs, z1 - 0.05, 4)
+                r1 = [sec(z, solev=0.14) for z in za]; r1[0] = r1[0] * [.8, 1, 1] + [r1[0][:, 0].mean() * .2, 0, 0]
+                r2 = [sec(z, 0.9 if i < 3 else 0.62, solev=0.14) for i, z in enumerate(zb)]
+                cf = lambda R: (lambda i: (R[i].mean(0) + R[i + 1].mean(0)) / 2)
+                loft(r1, [UP] * 5, cf(r1)); cap(r1[0], UP, r1[1].mean(0)); cap(r1[-1], UD, r1[-2].mean(0))
+                loft(r2, [UP] * 3, cf(r2)); cap(r2[-1], UP, r2[-2].mean(0))
+                so = [sec(z, 1.0 if z < zs else 0.93, top=sole + 0.14) for z in np.linspace(z0 + 0.02, z1 - 0.02, 8)]   # 밑창(어두운 판)
+                loft(so, [UD] * 7, cf(so)); cap(so[0], UD, so[1].mean(0)); cap(so[-1], UD, so[-2].mean(0))
+                cu = []                                             # 발목 덮개: 부츠 목 둘레를 재서 팔각 통
+                for yc, gr in ((an[1] - 0.25, 1.0), (an[1] + 0.35, 1.03), (an[1] + 1.0, 1.0), (S_[:, 1].max(), 1.02)):
+                    q = S_[np.abs(S_[:, 1] - min(yc, S_[:, 1].max() - 0.1)) < 0.2]; c = np.array([(q[:, 0].min() + q[:, 0].max()) / 2, yc, np.clip((q[:, 2].min() + q[:, 2].max()) / 2, an[2] - 0.15, an[2] + 0.25)])
+                    rx = min((q[:, 0].max() - q[:, 0].min()) / 2, 0.62) * gr; rz = min((q[:, 2].max() - q[:, 2].min()) / 2, 0.7) * gr
+                    cu.append(np.array([c + [rx * np.cos(t), 0, rz * np.sin(t)] for t in np.arange(8) * np.pi / 4 + np.pi / 8]))
+                loft(cu, [UP, UD, UP], cf(cu)); cap(cu[-1], UD, cu[-2].mean(0))
+                for sx in (1, -1):                                  # 발목 강철 마디(양옆 원판)
+                    c = an + np.array([sx * 0.43, 0.02, 0.05]); rg = [np.array([c + [sx * dx, r * np.cos(t), r * np.sin(t)] for t in np.arange(10) * np.pi / 5]) for dx, r in ((-0.1, 0.27), (0.05, 0.27), (0.08, 0.17))]
+                    loft(rg, [US, US], lambda i: c - [sx * 0.3, 0, 0]); cap(rg[-1], UD, c - [sx * 0.3, 0, 0])
+                t5, t4 = r1[4], r1[5]; m = lambda R, f: R[5] + (R[4] - R[5]) * f   # 발등 빛 줄(발등판 윗면 가운데)
+                e = np.array([0, 0.015, 0]); [quad(m(r1[i], .25) + e, m(r1[i], .75) + e, m(r1[i + 1], .75) + e, m(r1[i + 1], .25) + e, UG, r1[i].mean(0)) for i in (2, 3, 4)]
+            FV = np.array(FV); nn = np.array([np.argmin(((sp_ - v) ** 2).sum(1)) for v in FV])
+            mm.update(pos=FV.round(4).tolist(), uv=FU, idx=np.array(FT).ravel().tolist(), skinIndex=ssi[nn].ravel().tolist(), skinWeight=ssw[nn].ravel().tolist()); mm.pop('n', None)
 # 같은 그림을 쓰는 부품은 한 덩어리로(게임에서 그리는 횟수 줄임): armor(판 + 가슴 빛 줄), gear(머리 줄·은판·어깨 덮개)
 def merge(name, parts):
     if not parts: return []
