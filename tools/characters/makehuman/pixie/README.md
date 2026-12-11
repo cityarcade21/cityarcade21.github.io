@@ -236,3 +236,10 @@
 ## v31 근육 원래대로 (2026-12-11 사용자 "근육 일단 다시 원복", 시안 docs/mockups/pixie3d_v31_angles.png)
 - 지금 모습 = v30에서 근육만 되돌림(averagemuscle). 설정 `cfg_v31.json`(= cfg_v25 − ear-wing + chin-bones-decr 0.8). 근육 없는 설정은 `cfg_v30_nomuscle.json`으로 남겨 둠
 - 만들기는 'v30' 항목과 같고 cfg만 cfg_v31.json으로
+
+## v32 어깨 근육 빼기·직각 어깨 후보 10종 (docs/mockups/pixie3d_v32_shoulder.png, 2026-12-11 사용자 선택 대기)
+- 사용자: "어깨 쪽 근육을 좀 빼고 살짝 직각 느낌으로 어깨를 조정해서 10종"
+- 근육: cfg_v31 + arms/l·r-upperarm-shoulder-muscle-decr 1.0(A~J 공통). H는 torso/measure-shoulder-dist-decr 0.5, I는 -incr 0.5, J는 upperarm-muscle-decr 0.6·torso-muscle-dorsi-decr 0.6을 더함
+- 직각: `shoulder.py <m.json> <출력> <목 옆 내림 a> <어깨 끝 올림 b>`(몸·옷·머리·뼈에 같은 공간 변형, headscale 뒤 scale 앞). 처음엔 내림 모양이 어깨 끝에서 꺾여 뾰족해져서 양 끝 기울기가 0인 모양(sin²)으로 바꿈
+- 값(a, b): A 0 0, B .07 0, C .12 0, D .17 0, E 0 .07, F 0 .13, G .1 .07, H·I .1 .07, J .14 .1
+- 찍기: 얼굴 장면에 d 2.3, ty 1.38, yaw 0·180
