@@ -1,0 +1,35 @@
+<!doctype html><meta charset="utf-8"><title>옷 메뉴 인물 탭 시안</title>
+<style>
+body{margin:0;background:#222;display:flex;gap:24px;padding:24px;font-family:system-ui,'Noto Sans CJK KR',sans-serif}
+.col{display:flex;flex-direction:column;align-items:center;gap:10px}
+h2{color:#fff;margin:0;font-size:22px}h2 small{display:block;font-size:14px;font-weight:400;color:#ccc;margin-top:3px}
+.ph{width:390px;height:844px;background:linear-gradient(#2a1030,#12060f);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+.t{color:#ffc34d;font:900 30px system-ui;letter-spacing:2px;margin-bottom:16px}
+.p{width:358px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.tabs{width:100%;display:flex;gap:6px}
+.tabs b{flex:1;padding:9px 0;border-radius:6px;border:2px solid #fff6;color:#fff;font:900 12px system-ui;text-align:center;white-space:nowrap}
+.tabs b.on{background:#ffc34d;color:#1a0716;border-color:#ffc34d}
+.tabs b.q{opacity:.4;border-style:dashed}
+.g3{display:grid;grid-template-columns:repeat(3,1fr)}
+.arw{flex:none!important;width:34px;border-color:#ffc34d!important;color:#ffc34d!important}
+.pg{color:#fffb;font:700 12px system-ui;margin-top:-6px}
+.scr{overflow:hidden;position:relative}.scr b{flex:none;padding:9px 14px}
+.scr:after{content:'';position:absolute;right:0;top:0;bottom:0;width:46px;background:linear-gradient(90deg,#1c0a1f00,#1c0a1f)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+.grid i{aspect-ratio:3/4;border-radius:10px;background:#ffffff18 center/cover;border:2px solid transparent;position:relative;overflow:hidden;font-style:normal}
+.grid i.on{border-color:#ffc34d}
+.grid i span{position:absolute;left:0;right:0;bottom:0;background:#000a;color:#fff;font:600 11px system-ui;text-align:center;padding:3px 2px}
+.go{width:240px;padding:13px 0;border-radius:4px;background:#ffc34d;color:#1a0716;font:900 18px system-ui;text-align:center;box-shadow:3px 3px 0 #ff3d7f}
+.bk{width:236px;padding:11px 0;border-radius:4px;border:2px solid #fff;color:#fff;font:900 15px system-ui;text-align:center}
+</style>
+<script>
+const N=['JACK','KAY','BLACKRED','PIXIE','NAVIS','?'];
+const O=[['','Random / 무작위'],['kay_tee','Tee'],['kay_offknit_01','Off knit 1'],['kay_offknit_02','Off knit 2'],['kay_cocktail_01','Cocktail 1'],['kay_bunny_01','Bunny 1']];
+const tab=(n,on)=>`<b class="${on?'on':''}${n==='?'?' q':''}">${n}</b>`;
+const grid=()=>`<div class="grid">${O.map((o,i)=>`<i class="${i==1?'on':''}" style="${o[0]?`background-image:url(../../img/outfits/${o[0]}.webp)`:''}"><span>${o[1]}</span></i>`).join('')}</div>`;
+const V={
+ A:['A · 3칸 두 줄','6명이 한눈에 다 보임. 인물 고르기 화면과 같은 순서',`<div class="tabs g3">${N.map(n=>tab(n,n=='KAY')).join('')}</div>`],
+ B:['B · 3명씩 넘기기','인물 고르기 화면과 같은 방식(◀ ▶)',`<div class="tabs"><b class="arw">◀</b>${N.slice(0,3).map(n=>tab(n,n=='KAY')).join('')}<b class="arw">▶</b></div><div class="pg">1 / 2</div>`],
+ C:['C · 한 줄 옆으로 밀기','줄은 하나, 손가락으로 밀어 넘김',`<div class="tabs scr">${N.map(n=>tab(n,n=='KAY')).join('')}</div>`]};
+document.write(Object.values(V).map(v=>`<div class="col"><h2>${v[0]}<small>${v[1]}</small></h2><div class="ph"><div class="t">PAUSED</div><div class="p">${v[2]}${grid()}<div class="go">APPLY</div><div class="bk">BACK</div></div></div></div>`).join(''));
+</script>
