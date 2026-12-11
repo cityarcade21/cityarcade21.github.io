@@ -291,6 +291,15 @@
 - 화면 확인 요령: 실제 주소는 `?at=lon,lat`로 출발하면 가까운 길 한가운데에 놓여 원하는 방향이 잘 안 나온다. 로컬에서는 index.html의 `placeOnEdge(player,e7,...)` 뒤에 임시로 `xzTMP=x,z&hdTMP=각도`(앞 방향 = sin h, cos h; h=3.14가 북쪽) 코드를 넣고 찍은 뒤 커밋 전에 꼭 지운다. 시작 화면은 `window.__cityReady` 뒤 `#start`를 click()
 - 주의: extras.js?v 번호는 모든 도시가 같이 쓴다. main을 합칠 때 번호가 겹치면 하나 올린다. CHANGELOG 합칠 때 이미 번호 붙은 줄이 번호 없이 중복으로 남지 않게 본다
 
+## PO10 → PO11 인수인계 (2026-12-11)
+
+- 지금 PO 세션은 "PO11". 브랜치 `claude/po2-passenger-mission`
+- PO10이 끝낸 것: 고르기 화면 3명씩 넘기기(B안, PO9 구현) 확인 + 카드 위쪽 빈칸 줄임(`#chPanel #chList .chF` 높이를 인물 비율 309/570에 맞춤, 최대 38vh), 네이비스 운전석·걷기·달리기 로컬 확인, 14개 도시 스모크 통과 → **배포 세션에 요청함(커밋 6187056, main 0.357 합침). 실제 주소 확인은 아직** (`git fetch origin main` 후 CHANGELOG·실제 주소 VERSION으로 확인, 고르기 1쪽 잭·케이·블랙레드 / 2쪽 픽시·네이비스·곧 추가). 확인 사진 `docs/mockups/char_pages_b.jpg`, 찍는 방법은 서버 8802 + `#chNext` 눌러 2쪽(네이비스 카드는 2쪽이라 blackred_game_shot.js를 그대로 쓰면 못 누름)
+- 인물 순서 바뀜(사용자 결정): 6 마녀(딥다크) 7 공주(엘리자베스) 8 스칼렛(세리나). docs/decisions.md. 마녀 자료는 아직 이 브랜치에 없음
+- 남자 후보 40명 제안함(사용자가 "여자만 많아졌다"고 함). 사용자가 아직 번호를 고르지 않음(= 안 함). 고르면 휴대폰 세로 시안부터. 목록: 1 DUKE(왕자) 2 WARLOCK(마법사) 3 TITAN(기계 인간) 4 PUCK(숲 도깨비) 5 ROOK(잭 동생) 6 WHITEBLUE(블랙레드 맞수) 7 VINNIE(택시 기사) 8 DIESEL(정비사) 9 ACE(레이서) 10 SARGE(전직 경찰) 11 DON(마피아) 12 LUCKY(도박사) 13 RONIN(무사) 14 COWBOY REX 15 CAPTAIN FLINT(해적) 16 COUNT(뱀파이어) 17 VIKING BJORN 18 PHARAOH 19 ASTRO(우주 비행사) 20 GRANDPA JOE 21 CHEF MARCO 22 DOC(의사) 23 COACH 24 PROFESSOR 25 BIG TONY(건설) 26 MAESTRO(지휘자) 27 K.O.(권투) 28 SLAM(농구) 29 EL TORO(레슬러) 30 RIFF(기타리스트) 31 DJ ZERO 32 SURF 33 DUSTY(탐험가) 34 FROST(극지) 35 MONK(승려) 36 GLADIUS(검투사) 37 MIME 38 SCARECROW 39 YETI 40 SANTA. PO10 권장: 1·3·7·13 또는 21·27·30·35
+- 사용자가 안 고른 것(= 안 함): 쪽마다 카드 높이 다른 것 맞추기(1쪽은 소개 문구 두 줄이라 카드가 길어 넘길 때 ◀ n/N ▶ 줄이 움직임), 고른 카드 ✓가 머리 옆에 가까운 것, 네이비스 금속 재질
+- 쓰지 않게 된 시안: `docs/mockups/char_swipe.*`(PO10이 그린 A~D, 사용자는 PO9의 char_pager B안을 골랐음)
+
 ## PO9 → PO10 인수인계 (2026-12-11)
 
 - 지금 PO 세션은 "PO10". 브랜치 `claude/po2-passenger-mission`
