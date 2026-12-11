@@ -12,5 +12,5 @@
 
 ## 얼굴 후보 4개 (2026-12-11 사용자: "얼굴 왜 넙적하지, 갸름하게, 미녀라니까")
 
-- 값은 `looks/face1~4.json`(`CFG=witch/looks/face2.json bash make_witch.sh ...`), 그림 `docs/mockups/witch_faces.jpg`. 공통으로 얼굴 폭·볼살·턱 폭을 줄이고 광대를 낮춤. 1 갸름한 달걀형 / 2 V라인·고양이 눈 / 3 긴 얼굴·반쯤 감은 눈 / 4 작은 얼굴·큰 눈
+- 값은 `looks/face1~4.json`(`CFG=witch/looks/face2.json bash make_witch.sh ...`), 그림 `docs/mockups/witch_faces.jpg`. 공통으로 얼굴 폭·볼살·턱 폭을 줄이고 광대를 낮춤. A 갸름한 달걀형(face1) / B V라인·고양이 눈(face2) / C 긴 얼굴·반쯤 감은 눈(face3) / D 작은 얼굴·큰 눈(face4)
 - 얼굴 사진은 멀리서 좁은 화각(d 2.6, fov 16)으로 찍어야 실제 비율이 보임. 1차 시안의 가까운 사진(d 1.1)은 얼굴이 넓게 찍혔음
