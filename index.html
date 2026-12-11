@@ -4144,7 +4144,7 @@ s=e.pa+Math.random()*Math.max(0,e.len-e.pa-e.pb),side=Math.random()<.5?-1:1,o=pe
     if((near?d<95:(d>40&&d<105))&&!inBuilding(x,z,.3)&&!e.inJ||k===39){Object.assign(q,{e,s,dir:Math.random()<.5?-1:1,off:o,toff:o,x,z,state:'walk',t:0,fall:0,vx:0,vz:0});return}}
 }
 function initPeds(){
-  for(let i=0;i<PED_N;i++){const R=Math.random,q={i,sp:rf(1.1,1.7),ph:R()*6,attn:R()<.94,h:0,sc:rf(.9,1.1),w:rf(.86,1.18)};placePed(q,true);peds.push(q);   // 키 0.9~1.1배, 몸통 폭 차이
+  for(let i=0;i<PED_N;i++){const R=Math.random,q={i,sp:rf(1.1,1.7),ph:R()*6,attn:R()<.94,h:0,sc:rf(.81,.99),w:rf(.86,1.18)};placePed(q,true);peds.push(q);   // 키 0.81~0.99배(케이보다 커 보여 90%로, 2026-12-11 사용자 요청), 몸통 폭 차이
     const L=pedLook(R,{pet:PET&&PET.list.length<PET.N});Object.assign(q,{mk:L.mk,mk0:L.mk0,cur:L.mk,slow:L.slow,lh:L.lh,rh:L.rh});pedApply(PED,PED_A,i,L);
     if(L.pet&&L.pet<6)PET.list.push({q,br:L.pet-1,x:q.x,z:q.z,h:0,ph:R()*6,s:rf(.9,1.1),far:true})}
   pedFlush(PED,PED_A);if(PET)PET.dog.count=PET.leash.count=PET.list.length}
@@ -4290,7 +4290,7 @@ const PARKLIFE=(()=>{
   const addCrowd=(set,o)=>{const i=set.n++;const col=(m,c)=>m.setColorAt(i,new THREE.Color(c));const sh=rc(CLOTH),pa=rc(PANTS);col(set.torso,sh);col(set.armL,sh);col(set.armR,sh);col(set.legL,pa);col(set.legR,pa);col(set.head,rc(SKIN));
     for(const k of ['torso','head','legL','legR','armL','armR'])set[k].count=set.n;return Object.assign({set,i,ph:Math.random()*6,pose:{}},o)};
   // 한 사람 그리기: 몸 위치·방향과 팔다리 각도
-  const drawCrowd=(q,x,y,z,h,P)=>{const S=q.set,i=q.i,hy=S===SIT?.47:.86;_o.position.set(x,y,z);_o.rotation.set(0,h,0);_o.updateMatrix();
+  const drawCrowd=(q,x,y,z,h,P)=>{const S=q.set,i=q.i,hy=S===SIT?.47:.86;_o.position.set(x,y+(S===SIT?.047:0),z);_o.rotation.set(0,h,0);_o.scale.setScalar(.9);_o.updateMatrix();_o.scale.setScalar(1);   /* 무리 사람도 90%(앉은 사람은 엉덩이가 벤치에 맞게 올림) */
     const part=(m,px,py,pz,rx,rz)=>{_c.position.set(px,py,pz);_c.rotation.set(rx||0,0,rz||0);_c.updateMatrix();_m.multiplyMatrices(_o.matrix,_c.matrix);m.setMatrixAt(i,_m)};
     part(S.torso,0,hy,0);part(S.head,0,hy+.76,0,0,P.tilt||0);part(S.legL,-.1,hy,0,P.lL||0);part(S.legR,.1,hy,0,P.lR||0);part(S.armL,-.29,hy+.58,0,P.aL||0,P.zL||0);part(S.armR,.29,hy+.58,0,P.aR||0,P.zR||0);
     if(S.extra){if(P.paper)part(S.extra,0,hy+.62,.4);else{_m.makeScale(0,0,0);S.extra.setMatrixAt(i,_m)}}};
