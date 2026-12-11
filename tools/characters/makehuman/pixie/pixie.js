@@ -30,8 +30,8 @@ const fs=new T.Group();if(opt&&opt.shoes){const fm=new T.MeshStandardMaterial({c
   for(let i=0;i<7;i++){const sh=new T.Shape();sh.moveTo(0,0);sh.bezierCurveTo(.4,.3,.3,.9,0,1.1);sh.bezierCurveTo(-.3,.9,-.4,.3,0,0);
    const m=new T.Mesh(new T.ShapeGeometry(sh,10),i%2?fm2:fm);m.scale.setScalar(.55*u);const o=new T.Group();o.rotation.y=i/7*Math.PI*2;m.position.set(0,.25*u,.32*u);m.rotation.x=.35;o.add(m);o.position.z=-len*.45;f.add(o)}
   const tip=new T.Mesh(new T.ConeGeometry(.16*u,.6*u,10),fm2);tip.position.set(0,.14*u,len*1.0+.28*u);tip.rotation.x=1.25;f.add(tip);fs.add(f)}}
-// 빛나는 흰 피부(opt.glow, 기본 켬)와 머리 빈틈 메우기
-const gl=(opt&&opt.glow!=null)?opt.glow:.15;if(gl>0)S.g2.traverse(o=>{if(!o.isMesh)return;const m=o.material;
- if(o.name=='body'){m.emissive=new T.Color(0xeef6ff);m.emissiveIntensity=gl;m.roughness=.5}
+// 빛나는 흰 피부(opt.glow, 기본 켬)와 머리 빈틈 메우기. opt.dim(예: 0.85)은 피부 밝기를 낮춰 조명에 하얗게 날아가는 것을 막는다
+const gl=(opt&&opt.glow!=null)?opt.glow:.15;const dim=(opt&&opt.dim)||1;S.g2.traverse(o=>{if(!o.isMesh)return;const m=o.material;
+ if(o.name=='body'){m.emissive=new T.Color(0xeef6ff);m.emissiveIntensity=gl;m.roughness=.5;m.color.setScalar(dim)}
  if(o.name=='hair'&&!m.transparent){m.alphaTest=.25;m.needsUpdate=true}});
 for(const o of[wg,hg,pg,sp,fs]){S.g2.add(o);__px.push(o)}};

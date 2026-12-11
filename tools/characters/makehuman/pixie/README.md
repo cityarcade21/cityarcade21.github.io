@@ -116,3 +116,12 @@
 - 다시 만들기: v8 확정 1~3번(텍스처) 뒤 `FLARE=0 GAP=0.02 SM=12 HEMD=6.0 bash pixie/make.sh <R> <텍스처 폴더> <O> pixie/cfg_v14.json`
 - 찍기: `MHDIR=<O> MODEL=m.json EXTRA=$PWD/../pixie/pixie.js,$PWD/../pixie/pose.js python3 run.py ../pixie/s_v14.json <접두어>` (정면·뒤·얼굴)
 - 남은 흠: 어깨·가슴·얼굴이 조명에 하얗게 날아감, 눈가 붉은 기, 머리 끝 갈라짐, 치맛단 들쭉날쭉. 눈동자 색은 아직 파랑(색 후보는 `eyecolor.py`)
+
+## v15 흠 고침 (2026-12-11, 시안 docs/mockups/pixie3d_v15_fixed.png) · 눈동자 색 후보(pixie3d_v15_eyecolor.png, 사용자 선택 대기)
+- 만들기: `EYEFIX=0.7 FRONT=0 SCALPK=1.2 SCALPSIDE=0 FLARE=0 GAP=0.02 SM=40 HEMD=6.0 bash pixie/make.sh <R> <텍스처 폴더> <O> pixie/cfg_v14.json`, 찍기는 `s_v15.json`(post `addPixie({glow:0.04,dim:0.8,skirt:{off:1}})`)
+- 하얗게 날아감: 조명 합이 1을 넘어 잘리는 것(톤 매핑 없음) → pixie.js `dim:0.8`로 피부 밝기를 낮추고 빛을 0.1→0.04로
+- 눈가 붉은 기: makeup.py `EYEFIX`(눈 둘레 색을 바깥 피부색에 맞춤, 밝기는 그대로)
+- 치맛단 들쭉날쭉: dress.py 주름 펴기 SM 12→40
+- 머리: hairlen.py `FRONT=0`(앞으로 올수록 덜 늘려 볼 옆 가는 가닥을 없앰), scalp.py `SCALPK=1.2`(정수리 어두운 얼룩을 밝게), `SCALPSIDE=0`(귀 아래 머리색 얼룩 막음)
+- 남은 흠: 정수리에 옅은 얼룩이 조금 보임, 옆머리가 짧아져 사람 귀가 뾰족 귀 아래로 조금 보임
+- 눈동자 색 후보: A 파랑(지금) B 에메랄드 150 C 보라 275 D 호박색 38 E 은회색(207 0.5 1.25) F 분홍(330 1.0 1.2)

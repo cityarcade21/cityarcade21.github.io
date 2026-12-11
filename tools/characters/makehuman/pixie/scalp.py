@@ -1,6 +1,6 @@
 # 두피 칠하기: 머리카락 사이로 피부가 비치지 않게, 머리가 덮는 몸 부분의 피부 텍스처를 머리색으로 칠한다.
-# 사용: python3 -I scalp.py <model2.json> <skin.jpg> <hair.png> <결과.jpg>
-import sys,json,numpy as np
+# 사용: python3 -I scalp.py <model2.json> <skin.jpg> <hair.png> <결과.jpg>   (SCALPK=머리색 밝기 배율, 기본 0.7. 밝은 머리는 1.1쯤이어야 정수리에 어두운 얼룩이 안 보인다)
+import sys,json,os,numpy as np
 from PIL import Image,ImageDraw
 ms=json.load(open(sys.argv[1])); M={m["name"]:m for m in ms}
 B=np.array(M["body"]["pos"]); UV=np.array(M["body"]["uv"]); I=np.array(M["body"]["idx"]).reshape(-1,3)
@@ -12,8 +12,9 @@ for v in cand:
     if norm(hc-B[v],axis=1).min()<0.9: sel[v]=True
 zc=np.median(B[cand,2]); sel&=~((B[:,2]>zc-0.1)&(B[:,1]<ey+1.1))  # 얼굴 쪽 절반은 이마 위만
 sel&=~((B[:,2]>zc-0.6)&(B[:,1]<ey+0.3))  # 볼·턱 옆은 칠하지 않음(얼굴을 갸름하게 바꾸면 볼에 머리색 얼룩이 생겼음)
+if os.environ.get('SCALPSIDE','1')=='0': sel&=~((B[:,2]>zc-1.2)&(B[:,1]<ey+0.1))  # 옆머리를 짧게 둘 때(hairlen FRONT=0) 귀 아래·목 옆에 머리색 얼룩이 드러나지 않게
 xm=np.abs(B[cand,0]).max(); sel&=~((np.abs(B[:,0])>0.6*xm)&(B[:,1]<ey+0.8))  # 귀 둘레는 칠하지 않음
-h=np.asarray(Image.open(sys.argv[3]).convert('RGBA')).astype(float); col=tuple(int(x) for x in (h[...,:3][h[...,3]>128].mean(0)*0.7).clip(0,255))
+h=np.asarray(Image.open(sys.argv[3]).convert('RGBA')).astype(float); col=tuple(int(x) for x in (h[...,:3][h[...,3]>128].mean(0)*float(os.environ.get('SCALPK','0.7'))).clip(0,255))
 sk=Image.open(sys.argv[2]).convert('RGB'); W,Hh=sk.size; d=ImageDraw.Draw(sk)
 n=0
 for t in I:
