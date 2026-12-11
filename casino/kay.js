@@ -23,9 +23,9 @@ function fit(dir,J,want0){const want=want0||(J?null:new URLSearchParams(location
   if(!it||it.shape==='tee')return null;return fetch(dir+'outfits/'+it.shape+'.json').then(r=>r.json()).then(O=>({O,tex:it.tex,id:it.id,base:it.base,heels:it.heels&&it.heels[Math.random()*it.heels.length|0]}))   /* heels: 하이힐 그림 목록 중 하나(승무원 2026-12-08) */}).catch(()=>null)}
 // ch: 'kay'(기본)·'jack'·'blackred'(2026-12-11 카지노 손님 시안). 잭은 옷 없는 몸 outfits/base.json + 옷 한 벌, 블랙레드는 한 벌 모델에서 칼(swords)을 뺀다. 캐릭터마다 한 번만 받는다
 const MPS={};
-function model(ch,want){ch=ch||'kay';const J=ch==='jack',BR=ch==='blackred',dir='../chars/'+(J?'jack/':BR?'blackred/':'kay/'),key=ch+'|'+(want||'');
- return MPS[key]||(MPS[key]=Promise.all([fetch(dir+(J?'outfits/base.json':BR?'blackred_game.json':'hero_game.json')).then(r=>r.json()),BR?null:fit(dir,J,want)]).then(([M,F])=>new Promise((res,rej)=>{const L=new T.TextureLoader();let pend=0;M.G=[];if(!J&&!BR)window.__kayFit=F?F.id:'tee';
-  if(J)for(const m of M.meshes)m.tex='outfits/'+((F&&F.base&&F.base[m.name])||m.tex);if(BR)M.meshes=M.meshes.filter(m=>m.name!=='swords');
+function model(ch,want){ch=ch||'kay';const J=ch==='jack',PX=ch==='pixie',BR=ch==='blackred'||PX,dir='../chars/'+(J?'jack/':PX?'pixie/':BR?'blackred/':'kay/'),key=ch+'|'+(want||'');   /* pixie 요정(2026-12-11 요정12 부탁): 블랙레드처럼 한 벌 모델, 날개는 inst()에서 코드로 */
+ return MPS[key]||(MPS[key]=Promise.all([fetch(dir+(J?'outfits/base.json':PX?'pixie_game.json':BR?'blackred_game.json':'hero_game.json')).then(r=>r.json()),BR?null:fit(dir,J,want)]).then(([M,F])=>new Promise((res,rej)=>{const L=new T.TextureLoader();let pend=0;M.G=[];if(!J&&!BR)window.__kayFit=F?F.id:'tee';
+  if(J)for(const m of M.meshes)m.tex='outfits/'+((F&&F.base&&F.base[m.name])||m.tex);if(BR)M.meshes=M.meshes.filter(m=>m.name!=='swords');M.ch=ch;
   // 옷을 입으면(본 게임 kayModel과 같은 방식): 티·반바지를 빼고, 옷에 가려질 몸 삼각형(F.O.hide [시작,개수])도 빼고, 옷 메시와 'skin'(몸 그림) 메시를 더한다
   const MS=[];for(const m of M.meshes){if(F&&(m.name==='tee'||m.name==='shorts'||(F.O.noBase||[]).includes(m.name)))continue;   /* noBase: 하이힐 옷은 운동화 뺌 */let idx=m.idx;
    if(F&&m.name==='body'){const hd=new Uint8Array(idx.length/3),H=F.O.hide;for(let k=0;k<H.length;k+=2)hd.fill(1,H[k],H[k]+H[k+1]);idx=[];for(let t=0;t<hd.length;t++)if(!hd[t])idx.push(m.idx[t*3],m.idx[t*3+1],m.idx[t*3+2])}
@@ -52,6 +52,12 @@ function inst(M,g){
  K.palm={};for(const s of ['l','r']){const h=n=>new T.Vector3().fromArray(BD[n].head),f=h('middle_01_'+s).sub(h('hand_'+s)).normalize(),n=new T.Vector3().crossVectors(K.fk[s],f);if(s==='r')n.negate();n.addScaledVector(f,-n.dot(f)).normalize();K.palm[s]={inv:new T.Matrix4().makeBasis(f,n,new T.Vector3().crossVectors(f,n)).invert()}}
  fingers(K,0);
  for(const o of M.G){const me=new T.SkinnedMesh(o.g,o.mat);me.frustumCulled=false;me.renderOrder=o.order;g2.add(me);me.updateMatrixWorld(true);me.bind(skel,me.matrixWorld)}
+ if(M.ch==='pixie'&&B.spine_03){   // 요정 날개 4장: 본편 index.html kayInst와 같은 모양(2026-12-11 요정12)
+  const wm=new T.MeshBasicMaterial({color:0xdff6ff,transparent:true,opacity:.34,side:T.DoubleSide,depthWrite:false}),em=new T.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.75}),u=.95,wg=new T.Group();
+  for(const sg of[1,-1])for(const [len,wid,ang,dy] of [[4.6,1.5,.55,.3],[3.4,1.1,-.35,-.7]]){const sh=new T.Shape();sh.moveTo(0,0);sh.bezierCurveTo(len*.3,wid,len*.85,wid*1.1,len,wid*.2);sh.bezierCurveTo(len*.9,-wid*.5,len*.4,-wid*.5,0,0);
+   const w=new T.Group();w.add(new T.Mesh(new T.ShapeGeometry(sh,10),wm),new T.LineLoop(new T.BufferGeometry().setFromPoints(sh.getPoints(14).map(q=>new T.Vector3(q.x,q.y,0))),em));w.children.forEach(o=>{o.frustumCulled=false;o.renderOrder=9});
+   w.scale.set(sg*u,u,u);w.rotation.z=sg*ang;w.rotation.y=sg*.5;w.position.set(sg*.3*u,dy*u,-1.1*u);wg.add(w)}
+  B.spine_03.add(wg);K.wings=wg}
  return K}
 function fingers(K,c){const B=K.B;for(const s of ['l','r']){const sg=s==='l'?1:-1;['index','middle','ring','pinky'].forEach((f,i)=>{for(const [j,k] of [['01',.9],['02',1.1],['03',.8]])B[f+'_'+j+'_'+s].quaternion.setFromAxisAngle(K.fk[s],sg*((12+4*i)*k+c)*DEG)})}}
 function resetBones(K){for(const n in K.B){const b=K.B[n];if(!/^(index|middle|ring|pinky|thumb)/.test(n))b.quaternion.identity()}K.B.pelvis.position.set(K.B.pelvis.position.x,K.py,K.pz);K.g2.position.z=0}
