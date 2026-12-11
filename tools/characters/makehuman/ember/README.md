@@ -118,3 +118,4 @@
 - 그림 `docs/mockups/ember_skill4.jpg`(위: 상반신 앞 / 아래: 전신 비스듬히). 장면 `ember/skill/skill_shots1~4.json`
 - 1 몸은 지금 그대로(팔만 붙임) · 2 가슴 사이 줄임 `breast/breast-dist-decr` 0.5 · 3 같은 값 1.0 · 4 = 3 + 위팔을 몸에 더 바짝 붙임
 - 몸 값 바꾸기는 `EM_BODY`로 ember.json 복사본에 위 target만 더해 조립(고르면 ember.json에 넣음)
+- 사용자 선택: 1번 자세(몸 값은 그대로, 위팔을 몸에 붙이고 손을 가슴 아래에서 구슬을 감쌈) → 확정 스킬 자세 `ember/skill_pose.json`(= skill/skill_shots1.json). ember.json은 바꾸지 않음
