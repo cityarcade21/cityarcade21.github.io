@@ -9,7 +9,8 @@ B={b['name']:b['head'] for b in M['bones']}; sm=lambda t:np.clip(t,0,1)**2*(3-2*
 def wo(m):
     si=np.array(m['skinIndex']).reshape(-1,4); sw=np.array(m['skinWeight'],float).reshape(-1,4); return (out[si]*sw).sum(1)/np.maximum(sw.sum(1),1e-9)
 bd=[m for m in M['meshes'] if m['name']=='body'][0]; P=np.array(bd['pos'],float).reshape(-1,3); T=P[wo(bd)<0.05]
-ch=T[(T[:,1]>B['spine_03'][1])&(T[:,1]<B['upperarm_l'][1])&(np.abs(T[:,0])>0.3)&(np.abs(T[:,0])<1.3)]; ap=ch[ch[:,2].argmax()]; c=np.array([abs(ap[0]),ap[1],ap[2]-0.45])
+ch=T[(T[:,1]>B['spine_03'][1])&(T[:,1]<B['upperarm_l'][1])&(np.abs(T[:,0])>0.3)&(np.abs(T[:,0])<1.3)]; ap=ch[ch[:,2].argmax()]; c=np.array([abs(ap[0]),ap[1],ap[2]-0.45]); import os
+if 'C' in os.environ: c=np.array([float(v) for v in os.environ['C'].split(',')])  # 게임용 모델처럼 옷 속 몸이 없을 때 중심을 직접 줌(C=x,y,z)
 for m in M['meshes']:
     if m['name'] in('eyes','brows','lashes','hair'): continue
     X=np.array(m['pos'],float); sh=X.shape; X=X.reshape(-1,3); u=np.abs(X[:,0]); sg=np.where(X[:,0]>=0,1.,-1.)
