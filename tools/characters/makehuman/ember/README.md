@@ -130,3 +130,11 @@
 - 질문·그림 규칙(2026-12-11): 그림의 후보 이름표는 a·b·c·d, 질문 선택지는 1·2·3·4(사용자가 숫자로 고름, CLAUDE.md)
 - 사용자 선택: 가슴 크기 a(×1.35) → ember.json에 반영
 - 확정 모습 그림 `docs/mockups/ember_3d_v6.jpg`(가슴 모으기 3 + 크기 a 반영. 위: 상반신 앞·비스듬히·뒤 / 가운데: 전신 / 아래: 스킬 자세). 흠: V 바닥 가슴 사이 흰 틈이 뚜렷함(가슴을 모은 뒤 더 커짐), 소매 끝 안쪽 흰 면(스킬 자세), 견장 작음
+
+## 스칼렛3 → "세리나4" 인수인계 (2026-12-11)
+
+- 사용자 "세리나4에서 4" = 새 세션 세리나4에서 "전부 다 하기": ① 가슴 사이(V 바닥) 흰 틈 + 소매 끝 안쪽 흰 면(팔을 앞으로 뻗을 때) 고치기 — 옷 모양은 바꾸지 않음 ② 견장 키우기 후보 a~d(한 장에 나란히) ③ 게임용 가벼운 모델(decimate.py + textures_game.py, 블랙레드 방식) → 고르기 카드·index.html CHARS·idle.js 연결(표시 이름 세리나). ③은 배포 요청까지(배포 세션 규칙은 CLAUDE.md)
+- 재료 받기: ../README.md 1번(mpfb2 zip → mpfb/data, 기본 재료 zip → sysx/, 머리 1677 → sysx/comm/h1677/, 내려받기가 몰리면 429 → 하나씩), `pip install scipy fast_simplification`. 조립 `bash ember/make_ember.sh <재료폴더> <출력>`(약 15초). 재료폴더는 `mpfb`와 `sysx` 두 폴더를 담은 곳
+- 찍기: `MHDIR=<출력> MODEL=ember_coat.json timeout 240 python3 gallery/run.py ember/shots.json <접두어>`(서 있기 6장), 스킬 자세는 `ember/skill_pose.json`(2장)
+- 흰 틈 실마리: 가슴 모으기(breast-dist-decr 1.0) 뒤 V 바닥 틈이 커짐. `belt_em.py`의 EDGEKEEP(코트 윗선 근처 몸 면은 남김)·shirt.py의 YV/VJ 쪽을 볼 것. 흰색은 몸 면이 아니라 코트 안쪽 면(뒷면)일 수 있음 → 코트 double·안쪽 색 확인
+- 사용자 성향: 요청하지 않은 옷 모양 변경을 싫어함. 디자인 변경은 시안 먼저(후보 3~4개 한 장), 실제 캐릭터를 닮게 만드는 요청은 받지 않음
