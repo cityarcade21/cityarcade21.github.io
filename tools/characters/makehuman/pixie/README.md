@@ -110,3 +110,9 @@
 ## v14 작고 가는 올라간 눈 10종 (docs/mockups/pixie3d_v14_eyes_small.png, 2026-12-11 사용자 선택 대기)
 - v13의 10종에서 사용자가 A·B·C·D·G(큰 눈 계열)를 빼고 "나머지(E·F·H·I·J)와 비슷하게 다시 10종"을 요청 → 큰 눈은 싫어하고 작거나 가늘고 눈꼬리가 올라간 눈을 좋아함
 - `eyes10.py`를 새 10종으로 바꿈(A 치켜 올라간 중간 눈 ~ J 아주 작은 점 눈). 눈 크기 0.8 ~ -1.6, 눈꼬리 올림 1.0 ~ 3.0
+
+## v14 확정 (2026-12-11 사용자 선택, 시안 docs/mockups/pixie3d_v14_confirmed.png)
+- 확정: 날씬 체형(slim 1) + 타이트 원피스 + 자세 A 까치발 짜잔 + 눈 G 작고 살짝 올라간 눈(크기 -0.5, 눈꼬리 올림 1.0). 설정은 `cfg_v14.json`(체형·눈 포함) 하나로 모음
+- 다시 만들기: v8 확정 1~3번(텍스처) 뒤 `FLARE=0 GAP=0.02 SM=12 HEMD=6.0 bash pixie/make.sh <R> <텍스처 폴더> <O> pixie/cfg_v14.json`
+- 찍기: `MHDIR=<O> MODEL=m.json EXTRA=$PWD/../pixie/pixie.js,$PWD/../pixie/pose.js python3 run.py ../pixie/s_v14.json <접두어>` (정면·뒤·얼굴)
+- 남은 흠: 어깨·가슴·얼굴이 조명에 하얗게 날아감, 눈가 붉은 기, 머리 끝 갈라짐, 치맛단 들쭉날쭉. 눈동자 색은 아직 파랑(색 후보는 `eyecolor.py`)
