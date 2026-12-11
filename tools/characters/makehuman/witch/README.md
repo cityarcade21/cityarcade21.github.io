@@ -116,3 +116,11 @@
 - 비교 그림 `docs/mockups/witch_game.jpg`(위 원본, 아래 게임용: 앞·옆·뒤·얼굴)
 - 아직 안 본 것: 걷기·운전 자세에서 코트 밑에 지운 몸 면이 드러나는지(다리가 자락 밖으로 나올 때). 게임 연결 전에 확인
 - 남은 일: 걷기·운전 자세 코트 확인, 머리 가닥 끝·이마, 고르기 카드, 게임 연결
+
+## 운전게임 연결 (2026-12-11 마녀5, 사용자: "네이비스가 5번 딥다크는 6번"으로 배포)
+
+- 요정 방식 그대로: `chars/deepdark/deepdark_game.json`(+그림), index.html heroChar(`?char=deepdark`)·kayModel(한 벌 모델, 옷 갈아입기 없음, 팔 자세는 케이 값)·CHARS 카드(DEEPDARK, 소개 'Nyx is watching' 임시)·heroLines(케이 대사에 이름만 Deepdark, 목소리·자막 없음), chars/idle.js WHO.deepdark(케이 값), 대체 사진 `img/chars/deepdark.webp`(`node tools/characters/card_photo.js deepdark <저장.png>`)
+- 순서: 사용자가 딥다크를 6번째로 정함. 지금은 5번째 자리(네이비스)가 비어 있어 화면에서는 5번째로 보임. 네이비스를 넣을 때 CHARS에서 딥다크 앞에 넣는다
+- 카드 5장 이상이라 긴 이름(BLACKRED·DEEPDARK)은 `#chList b.long{font-size:min(15px,2.9vw)}`로 줄임
+- 시험 `node tools/tests/deepdark_game_shot.js <접두어>`(서버 8802): 고르기 카드·운전석·걷기 6장, 오류 0. 달릴 때 코트 자락은 뻣뻣하지만 지운 몸 면이 보이지는 않음
+- 남은 일: 대사 182줄(`docs/DEEPDARK_LINES.md`)을 엔진에 넣고 af_nicole 목소리 파일(`sfx/deepdark/`) 만들기, 머리 가닥 끝·이마
