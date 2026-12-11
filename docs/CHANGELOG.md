@@ -888,3 +888,4 @@
 - 2026-12-11 공주(새 인물, 게임 미연결): 공주2 세션이 전반 다듬기(드레스 격자·주름·윗판 장식, 입체 티아라, 구두, 장갑·이마선 매끈, 눈썹) + 전신사진 3장 docs/mockups/princess_full_*.jpg. 기록 tools/characters/makehuman/princess/README.md
 - 2026-12-11 공주 다양한 각도·포즈 10장(docs/mockups/princess_pose10_*.jpg)
 - 2026-12-11 공주 make_princess.py에 KEEPBODY=1(드레스 속 몸을 지우지 않음, 마네킹 확인용) 추가
+- 2026-12-11 공주 bust_adj.py(가슴 줄이기·모으기) 후보 A·B·C, 시안 docs/mockups/princess_bust_4_dress.jpg
