@@ -890,3 +890,4 @@
 - 2026-12-11 공주 make_princess.py에 KEEPBODY=1(드레스 속 몸을 지우지 않음, 마네킹 확인용) 추가
 - 2026-12-11 공주 bust_adj.py(가슴 줄이기·모으기) 후보 A·B·C, 시안 docs/mockups/princess_bust_4_dress.jpg
 - 2026-12-11 공주 가슴 B(0.2/0.12) 확정, make_all.sh 반영, 전신·포즈 사진 다시
+- 2026-12-11 공주 이름 엘리자베스(베스), 게임용 모델 princess/game(1만 5천 삼각형), 어깨 피부 뚫림 고침

@@ -290,6 +290,11 @@ if L['shoes']:
 kill = set(); hd = [] if os.environ.get('KEEPBODY') else G.get('hide', [])   # KEEPBODY=1: 몸을 지우지 않음(마네킹 확인용)
 for i in range(0, len(hd), 2): kill.update(range(hd[i], hd[i] + hd[i + 1]))
 idx = body['idx']; body['idx'] = [v for t_i in range(len(idx) // 3) if t_i not in kill for v in idx[3 * t_i:3 * t_i + 3]]
+if L['lowpoly']:   # 게임용: 드레스 격자가 성겨 어깨 위 피부가 윗판을 뚫고 나옴 → 어깨 둘레 피부를 드레스 안쪽으로 넣음(2026-12-11 공주3)
+    gp = np.array(gm['pos'], float); gn = vnormals(gp, np.array(gm['idx']).reshape(-1, 3)); bp = np.array(body['pos'], float)
+    dd, ii = cKDTree(gp).query(bp); out_ = ((bp - gp[ii]) * gn[ii]).sum(1)
+    sel = (dd < 0.2) & (out_ > -0.03) & (bp[:, 1] > 4.6) & (np.abs(bp[:, 0]) > 0.75)
+    bp[sel] = gp[ii[sel]] - gn[ii[sel]] * 0.04; body['pos'] = np.round(bp, 4).tolist(); print('tuck', int(sel.sum()))
 B['meshes'] = [m for m in B['meshes'] if m['name'] not in ('slippers', 'earrings')] + [gm] + extra
 for m in B['meshes']:
     if not L['morph']: m.pop('morph', None)
