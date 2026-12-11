@@ -836,3 +836,4 @@
 - (0.340) 2026-12-10 배포: 새 플레이 캐릭터 블랙레드(고르기 카드 3장, chars/idle.js v=285, chars/blackred/, 대사는 임시로 잭 대사)·서울6 깐부치킨·서초파라곤·한화오벨리스크·릴5 Resto24 2안 합침, extras.js v=94
 - 2026-12-11 잭의상3: 선비 갓 1.4배 시안(GATR 2.03·GATH 0.7·GATB/GATT 0.78, suit.py GATB 추가), docs/mockups/jack_seonbi_gat14.jpg. 승인 전, 게임 파일은 그대로
 - 2026-12-11 잭의상3: 선비 갓 1.3·1.4·1.5배 나란히 시안 docs/mockups/jack_seonbi_gat_sizes.jpg(GATR 1.45k, GATH .5k, GATB=GATT .62(1+(k-1)·.625))
+- 2026-12-11 잭의상3: 선비 갓 1.5배 적용(chars/jack/outfits/seonbi.json, 사용자 선택), 게임 시험 오류 없음. 잭의상4로 인수인계

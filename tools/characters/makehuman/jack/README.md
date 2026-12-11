@@ -100,3 +100,10 @@
 - 그림: tex_sport.py(06 축구·07 테니스), tex_hist.py(08 선비·09 로마·10 기사, 맨 위에 모양 명령). view.html에 `btex=shoes:…`(몸 쪽 그림 바꾸기)
 - 선비 승인(2026-12-10, 다듬은 시안 docs/mockups/jack_seonbi2.jpg) → list.json seonbi_01. 로마·기사는 사용자가 고르지 않음(첫 시안 docs/mockups/jack_seonbi_roman_knight.jpg), list.json에 안 넣음. 넣을 때 tex에 cape·hat도 적고 base shoes도 적을 것. 걷기·달리기에서 긴 옷자락·망토가 다리를 뚫는지 게임 시험 필요
 - 미 해병대(2026-12-10): tex_usmc.py 11 정복·12 전투복·13 근무복(맨 위에 모양 명령). 사용자 승인 12·13 → list.json usmc_util·usmc_svc. 11 정복은 고르지 않음(시안 docs/mockups/jack_usmc.jpg, 모자가 수병 모자처럼 높음). suit.py `HAT=peak|cover`(앞 챙), `PMIR=1`(오른다리 바지 그림 거울: 옆선 줄이 두 다리 모두 바깥), garment.py torso_tube는 발목 아래 단면이 비면 위 줄을 씀
+
+## 인수인계 "잭의상3" → "잭의상4" (2026-12-11)
+
+- 브랜치 `claude/jack-outfits`. 게임 옷 목록(chars/jack/outfits/list.json) 여덟 벌: suit_01·02·03, bare_01, tennis_01, seonbi_01, usmc_util, usmc_svc. 실제 주소에는 0.340에 여섯 벌(선비까지) 올라간 것을 확인함. 해병대 두 벌은 커밋 99d652c로 배포 요청함(반영 확인 안 함)
+- 선비 갓 1.5배(사용자 선택 3번, 시안 docs/mockups/jack_seonbi_gat_sizes.jpg): seonbi.json 다시 만듦(tex_hist.py 맨 위 명령), 게임 시험 오류 없음. 이 커밋으로 배포 요청함(반영 확인 안 함)
+- 사용자가 고르지 않은 것(하지 않음): 로마 병사·중세 기사(docs/mockups/jack_seonbi_roman_knight.jpg), 해병대 정복(1번, 모자가 수병 모자처럼 높음), 운전석 잭 확인
+- 시험: 서버 8802(저장소 루트) + `node tools/characters/makehuman/jack/game_shot.js <접두어> <fit>`. 옷 모양 확인은 스크래치 폴더에 view.html·three.min.js·chars/jack/outfits/* 복사 후 서버 8123 + shot_outfit.js. 파이썬은 `PYTHONDONTWRITEBYTECODE=1`(outfits/__pycache__가 생기면 지움)

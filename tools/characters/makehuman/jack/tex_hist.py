@@ -1,7 +1,7 @@
 # 잭 옛 옷 그림 (2026-12-10 잭의상3, 사용자 선택 36 선비·35 로마 병사·33 중세 기사). 실제 유물·작품을 베끼지 않은 일반적인 모습
 # python3 tex_hist.py <출력폴더> 08|09|10
 #   08 조선 선비: 미색 도포 + 남색 세조대(가슴 띠·매듭 끈) + 흰 바지 + 검은 갓 + 검은 태사혜·흰 버선
-#      GATH=0.5 GATT=0.62 NOCOL=1 TUCK=0 OFF=0.12 RFLARE=0.12 LONG=-6.3 SLW=0.9 BELTY=1.4 BW=0.08 BOFF=0.16 HAT=gat V=08 python3 suit.py base.json seonbi.json
+#      GATR=2.175 GATH=0.75 GATB=0.814 GATT=0.814 NOCOL=1 TUCK=0 OFF=0.12 RFLARE=0.12 LONG=-6.3 SLW=0.9 BELTY=1.4 BW=0.08 BOFF=0.16 HAT=gat V=08 python3 suit.py base.json seonbi.json
 #   09 로마 병사: 붉은 튜닉 + 가죽 갑옷·가죽 띠 치마 + 붉은 망토 + 청동 투구(붉은 깃) + 맨다리·가죽 샌들
 #      NOCOL=1 NECK=6.05 YV=5.85 SL1=0.45 LONG=-1.6 RFLARE=0.2 NOPANTS=1 CAPE=-3.2 HAT=galea V=09 python3 suit.py base.json roman.json
 #   10 중세 기사: 강철 판금 갑옷(몸·팔·다리) + 남색 망토 + 강철 투구(코 가리개) + 쇠 신발
