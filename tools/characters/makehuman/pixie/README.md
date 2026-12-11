@@ -183,3 +183,9 @@
 - 눈에 띄는 점: 얼굴 정면에서는 귀 끝이 머리카락 뒤로 가늘게 솟아 보임
 - 남은 일: 게임에 넣을 준비(삼각형 수 줄이기 등). 게임에는 아직 넣지 않음
 - v22(2026-12-11 사용자 선택 "바깥으로 아주 조금만"): cfg_v21.json에 ears/l·r-ear-wing-incr 0.5를 더함. 정면에서 귀 아래쪽이 조금 보임. 시안 docs/mockups/pixie3d_v22_angles.png
+
+## v23 귀 조금 더 벌림 · 어려 보이는 입 20종 (docs/mockups/pixie3d_v23_mouth_young.png, 2026-12-11 사용자 선택 대기)
+- 귀: 사용자 "조금 더 벌리기" → cfg_v21.json의 ear-wing-incr 0.75(1.0은 정면에서 너무 넓게 보여 낮춤)
+- 사용자: "입 모양이 너무 나이 들어 보인다, 어려 보이는 입으로 20개, 얼굴 전체 샷으로". 후보는 `python3 -I pixie/mouth20y.py pixie/cfg_v21.json <폴더>` → cfg_A~T.json, smile.json(후보마다 웃음 세기가 달라 찍을 때 face의 mouth-corner-puller에 넣음, 0이면 face 비움)
+- 나이 들어 보인 까닭(내 판단): 웃음 0.45가 세서 팔자 주름이 생기고, 윗입술이 좁아 입이 벌어져 보였음. 새 후보는 웃음을 0~0.35로 낮추고 입을 코 쪽으로 올림(인중 짧게)
+- 찍기: s_v21.json 얼굴 장면에 `d:1.25, ty:1.66, yaw:-12`, 머리는 headscale.py 0.93만 적용
