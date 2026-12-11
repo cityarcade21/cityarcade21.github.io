@@ -7,6 +7,23 @@
 
 - 브랜치 `claude/modest-bardeen-nyugcb`, 3D 모델 시안 단계(게임 연결 전). 기록·인수인계는 `tools/characters/makehuman/witch/README.md` 맨 아래. 사용자가 얼굴 10종(`docs/mockups/witch_faces2_grid.jpg`) 중 고르는 것을 기다림
 
+## 어려운 일 14: X.walkIn — 걸어 들어가는 가게·로비·홀을 엔진 기능으로 (2026-12-11, 맨해튼13이 넘김)
+
+- 브랜치 `claude/walkin-engine`. 서울 extras.js의 walkIn을 엔진(index.html `/* ---------- 걸어 들어가는 가게·로비·홀`, XAPI 바로 위)으로 옮김. 서울 11곳은 `X.walkIn({...},X.scene)`으로 부르게만 바꿈(모양·막힘 그대로: walkin_shot 앞뒤 비교에서 안쪽 사진 차이 0%, 막힘 값 같음). CU(obBuild)는 예전 방식 그대로
+- **쓰는 법**: `X.walkIn(o[,부모])` (부모 기본 scene, 칸 도시는 X.CUR). 벽에서 0.12m 바깥 점을 준다
+  - 기본(가게): `{name, x,z, nx,nz 바깥 방향, w 폭, d 깊이, gh 유리 높이 3.6, dh 문 반폭 1.1, k:{wall,wallE,floor,floorE,ceil,ceilE,counter,top,table,chair,frame,board,boardInk, rack:1 옷걸이, empty:1 탁자 없음}}` → 통유리 + 가운데 열린 문 + 계산대·메뉴판·탁자
+  - 크게: `h` 천장 높이(유리보다 높게), `doors:[-4,0,{u:4,hw:1.5}]` 문 여러 개, `front:'doors'`(벽은 두고 문 자리만 뚫음, `doorH` 2.6. 호텔·역처럼 돌벽에 문만 있을 때), `bare:true`(가구·천장 등 없음), `counter:false`·`tables:false`
+  - 방 여러 칸: `rooms:[{u 가운데, s 시작 깊이, w, d, h, k, from 붙는 방 번호(0=첫 방, 기본 바로 앞 방), door:{at,hw 1.1,h 2.4} | [문 여러 개] | 'open'(벽 없이 트임), tables:true, counter:true, bare}]`. 벽을 맞댄 방끼리만(뒤·옆) 이어지고 문 틈은 저절로 뚫림. 예: 로비(첫 방) → 뒤 식사 공간 `{u:3,s:7,w:12,d:8,tables:true}`
+  - 직접 꾸미기: `build(api)`에서 `api.bx(u,y,s,가로,높이,세로,색,빛색,막힘1)`, `api.pl(geo,색,빛색)`(모양은 (u,y,-s) 좌표), `api.block(u0,u1,s0,s1)`(부딪힘만), `api.mesh(geo,재질)`(그림 붙인 판 등 따로 그릴 것), `api.rooms`
+  - 엔진 기본 1층 상점이 유리를 가리면 `CX.noShop=[[x,z],...]`(그 점이 든 건물은 상점·차양 안 붙임). 예전 `b.noShop=true`도 그대로 됨
+- 큰 홀 판단: 그랜드 센트럴 대합실(84×37m, 천장 38m)도 X.walkIn으로 됨(건물 높이 45.8m·바닥 92×87m 안에 들어감). 시험: `node tools/tests/walkin_big.js <저장앞글자>`가 그 건물에 "문 3개 현관 → 60×30m·높이 30m 홀 → 옆방"과 "통유리 로비 → 식사 공간·프런트"를 임시로 붙여 찍음. 파리 생라자르 방식(건물을 통째로 직접 그리고 b.open)은 **건물 겉모양까지 새로 그릴 때만** 필요. 방이 건물 바닥 밖이나 지붕 위로 나가면 밖에서 보이니 건물 안에 들어가게 잡을 것
+- 달라진 점: ① 가게 자리가 걷는 사람·걷기 카메라에만 열림(`inBuilding(x,z,pad,walk)`). 예전엔 차·행인도 유리를 지나 들어갈 수 있었음 ② 가게 하나를 물체 4~5개로 합침(색·빛색을 꼭짓점에 실음) + 360m 밖은 안 그림 ③ 방 밖 1m 여유 띠는 진짜 건물일 때만 막음(모퉁이 가게 옆 투명한 벽 없앰) ④ 막힘 판정이 엔진 `wiBlock`으로(CX.walkBlock보다 먼저)
+- 성능(시험기, 휴대폰 세로 390×844, 서울 가게 앞 `at=127.0262,37.5008`, 번갈아 2번씩): 그리기 호출 828·860 → 378·391, 한 장 130~136ms → 115~139ms(오차 안). 실제 휴대폰은 못 잼
+- 확인: 14개 도시 스모크 통과, 서울 11곳 앞뒤 비교, 큰 홀·여러 방 막힘 값(문·벽·방 사이 문·가구). 시험 창 `window.__wi`(목록), `__wiBlock(x,z)`, `__wiT.walkIn`
+- 색 주의: 낮 햇빛이 세서 밝은 벽 색 + 빛색(wallE)을 같이 주면 하얗게 날림(맨해튼 낮 시험에서 봄). 벽 색은 중간 밝기로
+- 맨해튼13 덧붙임 답(2026-12-11): ① 둥근 천장은 `h`를 꼭대기 높이(38)로 주고 `build`에서 그 아래에 둥근 면을 `api.pl`로 그리면 됨(평평한 천장은 그 위에 가려짐) ② 실내 사람 무리는 `X.pedCrowd(n)`(잠실 호숫가 extras.js 1238줄 방식: 도시 코드가 자리·걸음을 직접 움직임)을 쓰고, 그 물체들을 `api.g`에 넣고 **renderOrder를 -0.8로** 줄 것(안 주면 벽 가림 판 뒤라 문 밖에서 안 보임). 길 행인 엔진이 실내를 스스로 걷게 하는 것은 새 기능이라 안 만듦(사용자가 고르면 따로)
+- 맨해튼 실내 꾸밈(레지던스 인 로비, 그랜드 센트럴 대합실)은 맨해튼13(브랜치 claude/cool-meitner-e3u47p)이 시안으로 정해 직접 넣음. 엔진 쪽은 끝
+
 ## 행인3 → "행인4" 인수인계 (2026-12-10)
 
 - 행인3이 한 일: 얼굴 보정(fbdb607)이 0.338에 배포된 것 확인(머리 653삼각형). 새 행인 시안 `docs/mockups/ped_newtypes.png` → 사용자 선택(군인 1·3, 학생 1·3, 영웅 4종 전부, 군인·학생 3%·영웅 1%) → 어려운 일 13이 구현·배포(위 절, 영웅 부품 12개·도시별 비율 style.pedHero 0.342). 얼굴 비교 그림(ped_face_diff F2·R2 대비)은 사용자가 안 하기로 함
@@ -113,7 +130,7 @@
 
 ## 어려운 일 11 → 12 인수인계 (2026-12-09)
 
-- 어려운 일을 받는 세션: "어려운 일 13 (Fable)"(session_01CejgdDoJwFYSZPPq5mKvD4, 2026-12-10부터). 12(session_01CejgdCsMzCtHkxAGACb5V7)는 대화가 길어져 정리함(더 보내지 않음). 11은 사용자가 멈춤
+- 어려운 일을 받는 세션: "어려운 일 14 (Fable)"(session_01CejgdB63RbdETLsTsh3yJd, 2026-12-11부터. 13은 session_01CejgdDoJwFYSZPPq5mKvD4, 대화가 길어져 옮김). 12(session_01CejgdCsMzCtHkxAGACb5V7)는 대화가 길어져 정리함(더 보내지 않음). 11은 사용자가 멈춤
 - 11이 끝낸 것 두 가지는 바로 아래 구역 맨 위 두 줄(보도 턱, K 하이힐 옷). 보도 턱은 커밋 c645ba9로 배포 세션에 배포 요청을 보냄(반영 확인 안 함: `git fetch origin main` 후 CHANGELOG나 실제 주소로 확인)
 - 사용자가 아직 고르지 않은 것(고르지 않으면 하지 않음): ① 자연 코스 6곳(비크·로포텐·파타고니아·밸리·피지·카트만두)의 보도 턱: 지금처럼 끔 / 카트만두만 켬 / 6곳 모두 켬(켠 모습은 확인 안 함, city.js features.curb:true) ② K 하이힐 옷 결과(브랜치 ccr-5f71f659-525y55 @ c7efe47)를 K 의상 16(session_01CejgdAvH3Ge3bhMs2Rp1QB)에 알리기: 11이 보낸 send_message는 권한 검사에서 거부됨. 사용자가 허락하면 다시 보내거나, K 의상 16이 git fetch로 확인하거나, 사용자가 직접 알림
 - 보도 턱에서 사용자에게 알린 승인과 다른 점: 보도 전체를 올리지 않고 테두리 뒤 1.2m를 비스듬히 이음, 돌색을 #d8d2c4 → #cfc8b8로 조금 낮춤(낮 햇빛에 흰색으로 보여서). 사용자 반응은 아직 없음
@@ -294,6 +311,37 @@
 - 하던 일: 콜럼버스 서클 B안(가운데 기둥·분수·벤치·나무, 서쪽 쌍둥이 유리 탑, 북쪽 지구본, 메인 기념비). 커밋 c6ba6b96 배포 요청함(city.js v=57, extras.js v=51). **실제 주소에서 화면 확인은 아직 안 함** — 8번가에서 북쪽으로 들어가면 정면에 기둥, 센트럴 파크 사우스에서 서쪽을 보면 기둥 뒤 유리 탑
 - 화면 확인 요령: 실제 주소는 `?at=lon,lat`로 출발하면 가까운 길 한가운데에 놓여 원하는 방향이 잘 안 나온다. 로컬에서는 index.html의 `placeOnEdge(player,e7,...)` 뒤에 임시로 `xzTMP=x,z&hdTMP=각도`(앞 방향 = sin h, cos h; h=3.14가 북쪽) 코드를 넣고 찍은 뒤 커밋 전에 꼭 지운다. 시작 화면은 `window.__cityReady` 뒤 `#start`를 click()
 - 주의: extras.js?v 번호는 모든 도시가 같이 쓴다. main을 합칠 때 번호가 겹치면 하나 올린다. CHANGELOG 합칠 때 이미 번호 붙은 줄이 번호 없이 중복으로 남지 않게 본다
+
+## PO11 → PO12 인수인계 (2026-12-11)
+
+- 지금 PO 세션은 "PO12". 브랜치 `claude/po2-passenger-mission`
+- PO11이 한 것: 최신 main 합침(코드 변경 없음), 남자 후보 100명을 더 제안함(번호 101~200, 아래). 사용자가 아직 번호를 고르지 않음(= 안 함). 고르면 휴대폰 세로 시안부터
+- 사용자가 말한 "남자후보100명1" 세션은 찾지 못함(제목 검색·최근 세션 40개에 없음). 그 세션의 100명과 겹치는지는 확인 못 함. 사용자가 목록을 붙여 주면 겹치는 이름을 빼고 다시 채울 것
+- 남자 후보 101~200(PO10의 1~40과 안 겹침): 도시 101 BRICK(소방관) 102 PORTER(벨보이) 103 HANK(핫도그 노점상) 104 GUS(클럽 문지기) 105 LOU(이발사) 106 JUDGE(판사) 107 MAILMAN 108 WINSTON(집사) 109 WALLSTREET(증권맨) 110 SCOOP(기자) / 뒷골목 111 SAFECRACK(금고털이) 112 SMUGGLER 113 FIXER(해결사) 114 GETAWAY(도주 운전사) 115 GHOST(해커) 116 FINGERS(소매치기) 117 BOUNTY(현상금 사냥꾼) 118 FORGER(위조 화가) 119 WHISPER(정보원) 120 WARDEN(교도소장) / 탈것 121 BIG RIG(화물차 기사) 122 CHOPPER(폭주족 두목) 123 MACH(전투기 조종사) 124 SPOKE(자전거 배달원) 125 BLAZE(스턴트맨) 126 CRASH(충돌 시험 인형) 127 HOOK(견인차 기사) 128 CONDUCTOR(기차 차장) 129 JETPACK JIM 130 DEPTH(잠수함 함장) / 전사 131 SPARTAN 132 SIR GALLOP(기사) 133 MUSKETEER 134 SHADE(닌자) 135 KHAN(기마 궁수) 136 JAGUAR(아즈텍 전사) 137 CENTURION 138 HWARANG(화랑) 139 MATADOR 140 HUSSAR / 판타지 141 GOLEM 142 FANG(늑대 인간) 143 DRAKE(용 인간) 144 THORN(엘프 궁수) 145 ANVIL(드워프) 146 DJINN 147 HORN(미노타우로스) 148 GRIM(사신) 149 AEGIS(성기사) 150 TRITON(인어 왕자) / SF 151 GLITCH(홀로그램) 152 ZORP(외계인) 153 UNIT 7(복제 병사) 154 TIMEKEEPER 155 PILOT-X(로봇 조종사) 156 ORE(소행성 광부) 157 SLUDGE(돌연변이) 158 RUST(황무지 방랑자) 159 RED DUST(화성 이주민) 160 ORION(함대 사령관) / 스포츠 161 STRIKER(축구) 162 SLUGGER(야구) 163 GOALIE(하키) 164 YOKO(스모) 165 SENSEI(가라테) 166 BIRDIE(골프) 167 TANK(미식축구) 168 OLLIE(스케이트보드) 169 JOCKEY 170 ARROW(양궁) / 무대 171 PRESTO(마술사) 172 VELVET(재즈 가수) 173 MC BRONX 174 GIGGLES(광대) 175 CUT(영화감독) 176 BRUSH(화가) 177 SPIN(비보이) 178 STIX(드러머) 179 FIGARO(테너) 180 SPIKE(펑크 로커) / 세계 181 GAUCHO 182 PEMBA(셰르파) 183 DUNE(유목민) 184 MARIACHI 185 GONDOLIER 186 GINGA(카포에라) 187 TIMBER(벌목꾼) 188 OLD SALT(어부) 189 DORYEONG(조선 도령) 190 KOA(폴리네시아 불춤꾼) / 괴짜 191 GOURD(호박 머리) 192 BANDAGE(미라) 193 BONES(해골) 194 MONDAY(좀비 회사원) 195 MASCOT(인형탈) 196 UGG(원시인) 197 DR. VOLT 198 NOBODY(투명 인간) 199 NUTCRACKER 200 CLOVER(레프리콘). PO11 권장: 114·121·138·190(사람 몸이라 지금 방식에 맞음. 판타지·괴짜는 몸을 새로 만들어야 해 오래 걸림)
+- 사용자가 안 고른 것(= 안 함): 실제 주소에서 고르기 화면·네이비스 배포 확인(커밋 6187056 요청분), 쪽마다 카드 높이 맞추기, 완전히 다른 100명 더(201~300)
+- 나머지는 아래 "PO10 → PO11" 절 그대로
+
+## PO10 → PO11 인수인계 (2026-12-11)
+
+- 지금 PO 세션은 "PO11". 브랜치 `claude/po2-passenger-mission`
+- PO10이 끝낸 것: 고르기 화면 3명씩 넘기기(B안, PO9 구현) 확인 + 카드 위쪽 빈칸 줄임(`#chPanel #chList .chF` 높이를 인물 비율 309/570에 맞춤, 최대 38vh), 네이비스 운전석·걷기·달리기 로컬 확인, 14개 도시 스모크 통과 → **배포 세션에 요청함(커밋 6187056, main 0.357 합침). 실제 주소 확인은 아직** (`git fetch origin main` 후 CHANGELOG·실제 주소 VERSION으로 확인, 고르기 1쪽 잭·케이·블랙레드 / 2쪽 픽시·네이비스·곧 추가). 확인 사진 `docs/mockups/char_pages_b.jpg`, 찍는 방법은 서버 8802 + `#chNext` 눌러 2쪽(네이비스 카드는 2쪽이라 blackred_game_shot.js를 그대로 쓰면 못 누름)
+- 인물 순서 바뀜(사용자 결정): 6 마녀(딥다크) 7 공주(엘리자베스) 8 스칼렛(세리나). docs/decisions.md. 마녀 자료는 아직 이 브랜치에 없음
+- 남자 후보 40명 제안함(사용자가 "여자만 많아졌다"고 함). 사용자가 아직 번호를 고르지 않음(= 안 함). 고르면 휴대폰 세로 시안부터. 목록: 1 DUKE(왕자) 2 WARLOCK(마법사) 3 TITAN(기계 인간) 4 PUCK(숲 도깨비) 5 ROOK(잭 동생) 6 WHITEBLUE(블랙레드 맞수) 7 VINNIE(택시 기사) 8 DIESEL(정비사) 9 ACE(레이서) 10 SARGE(전직 경찰) 11 DON(마피아) 12 LUCKY(도박사) 13 RONIN(무사) 14 COWBOY REX 15 CAPTAIN FLINT(해적) 16 COUNT(뱀파이어) 17 VIKING BJORN 18 PHARAOH 19 ASTRO(우주 비행사) 20 GRANDPA JOE 21 CHEF MARCO 22 DOC(의사) 23 COACH 24 PROFESSOR 25 BIG TONY(건설) 26 MAESTRO(지휘자) 27 K.O.(권투) 28 SLAM(농구) 29 EL TORO(레슬러) 30 RIFF(기타리스트) 31 DJ ZERO 32 SURF 33 DUSTY(탐험가) 34 FROST(극지) 35 MONK(승려) 36 GLADIUS(검투사) 37 MIME 38 SCARECROW 39 YETI 40 SANTA. PO10 권장: 1·3·7·13 또는 21·27·30·35
+- 사용자가 안 고른 것(= 안 함): 쪽마다 카드 높이 다른 것 맞추기(1쪽은 소개 문구 두 줄이라 카드가 길어 넘길 때 ◀ n/N ▶ 줄이 움직임), 고른 카드 ✓가 머리 옆에 가까운 것, 네이비스 금속 재질
+- 쓰지 않게 된 시안: `docs/mockups/char_swipe.*`(PO10이 그린 A~D, 사용자는 PO9의 char_pager B안을 골랐음)
+
+## PO9 → PO10 인수인계 (2026-12-11)
+
+- 지금 PO 세션은 "PO10". 브랜치 `claude/po2-passenger-mission`
+- PO9가 끝낸 것(배포 요청함, 실제 주소 확인은 아직): 고르기 카드 사진→3D 크기 맞춤(0.346), 훔친 차 부스터 1.52, 사이렌 작게·최대 3초·빈도 낮춤, 맨손 공격(PC X·왼쪽 클릭, 잽→스트레이트→훅→어퍼컷, 맞은 행인 넘어졌다 도망·처음 맞으면 별+1, `kayPunch`·`punch`·`stepPunch`·`pedPunched`, 시험 `tools/tests/punch_test.js`, 자세 시안 `docs/mockups/punch_cands.jpg`). 마지막 배포 요청 커밋 7f914c6
+- 인물 순서(사용자 결정, docs/decisions.md): 잭·케이·블랙레드·픽시·네이비스·마녀(딥다크)·공주(엘리자베스)·스칼렛(세리나)(2026-12-11 PO10에서 마녀를 6번으로 올림), 운전게임 인물과 카지노 손님 둘 다. 계속 늘어남
+- **하던 일(배포 안 함): 네이비스(NAVIS) 연결 + 늘어나는 고르기 화면.** "새인물 네뷸라" 세션(session_01Cejgd9tHTr8AA3EeohfjkL) 요청, 자료는 그 브랜치 claude/sweet-cray-pnoyua에서 chars/navis·시안만 가져옴
+  - 들어간 것: CHARS 5번째 navis, heroChar·kayModel(BR 묶음, chars/navis/navis_game.json)·heroLines(케이 대사에 이름만 Navis)·목소리·혼잣말 자막 끔, chars/idle.js WHO navis(케이 값)·`CharIdleStop`(v=357), img/chars/navis.webp, 3열 격자 CSS(`#chPanel #chList ...`, data-rows로 2줄 168px·3줄 이상 104px), 마지막 칸 "?" 곧 추가 카드(.chMore), #chSoon 띠 없앰, 고른 카드만 3D(`chLive`). 로컬 시험: 3D 캔버스 1개만, 고르면 그 카드로 옮겨감, 오류 없음
+  - 사용자가 승인한 시안 `docs/mockups/char_grid.jpg`(왼쪽 5명 3×2, 오른쪽 8명 3×3 작게). 시안 도구 `tools/tests/char_grid_shot.js <접두어> [N]`
+  - **사용자 새 생각(PO10에서 정할 것)**: "3명씩 나오고 밑에서 양옆으로 넘길 수 있게, 보이는 3명만 3D". 지금 격자 대신 한 줄 3명 + 좌우 넘기기(페이지 점 표시 등) 안으로 바꿀지 시안(3~4안)부터 보여 주고 고르게 할 것. 고르면 chLive를 '보이는 3명 3D'로 바꾸면 됨(CharIdle/CharIdleStop 그대로 씀)
+  - **PO9가 이어서 한 것(2026-12-11, 배포 안 함):** 사용자가 3명씩 넘기기 시안(`docs/mockups/char_pager.html`·`.jpg`) 중 **B(양옆 화살표 + 아래 ◀ n/N ▶)**를 고르고 "상단 공백 제거"를 요청 → 구현함: #chWrap·.chArw(#chPrev/#chNext)·#chPg, `chPage(n)`(3개씩 .off로 숨김, 고른 인물 쪽부터), 휴대폰 밀기, `chLive`는 보이는 3명만 3D. 위 빈칸: #chPanel .idHd margin 0·min-height 24px, padding-top st+4px. 로컬 시험(390×844): 1/2쪽 잭·케이·블랙레드 3D, 2/2쪽 픽시·네이비스 3D, 오류 없음. 마지막 고침(1쪽에 "곧 추가" 카드가 보이던 것 → `#chPanel #chList>.off{display:none!important}`)은 다시 찍어 확인하지 못함. PO10은 확인 후 배포 요청
+  - 남은 것: 네이비스 금속 재질(armor·gear metalness .55·roughness .38, 어려우면 빼도 됨), ?char=navis 걷기·달리기·운전석 확인, 스모크, 배포 요청. 끝나도 네뷸라 세션에 완료 메시지 보내지 않음(저장소 문서에만)
+- 다른 할 일(사용자 안 고름): 실제 주소에서 오늘 배포분 확인, 몽둥이·총 단계(맨손 반응 본 뒤), 피지 PC 로딩 사진, 비크 로딩 안개
 
 ## PO8 → PO9 인수인계 (2026-12-11)
 
