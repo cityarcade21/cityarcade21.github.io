@@ -424,3 +424,4 @@
 - 사용자 확인 대기: 다듬은 케이용 시안 승인 → room1009/outfits 포장(list.json) → Room1009 세션에 알림 → 배포 요청. 칵테일 드레스와 틀(끈 없는 짧은 튜브)이 겹치는 것은 사용자에게 말했고 그대로 넣기로 함
 - 찍기 메모: 케이는 스크래치에 room1009/outfits·lib/three.min.js·outfits/view.html을 복사해 http.server로 띄우고 `view.html?base=base.json&outfit=pixie.json&cam=full|side|back|room`
 - 케이용 시안 3(2026-12-11 사용자 "2 3, 작은 옷을 훔쳐 입는 것이라 조금 꽉 끼게"): 주름 굵게, 윗단 붙임, 꽉 끼게(OFF 0.015·TIGHT 1·HEM -1.2). 꽉 끼게 하니 밑단 허벅지·등 윗선에서 살이 뚫고 나와 그 두 곳만 살짝 띄움(pixie_petal.py의 HEMOUT·BACKOUT), 윗단 조임(CINCH)은 앞쪽만. 사용자 승인 대기
+- 케이용 시안 4(2026-12-11 사용자 "2 더 꽉 끼게, 길이도 더 짧게"): `NAME=pixie STRAPS=0 HEM=-0.45 HEMVIS=0.47 OFF=0.01 TIGHT=1 FLARE=0 COWL=0 TOPC=4.4 TOPS=4.5 TOPB=4.35 HEMEASE=0.08 python3 slip.py` → `RIP=0.022 DEP=0.36 CINCH=0.01 HEMOUT=0.09 python3 pixie_petal.py`. OFF 0.008은 옆 윗단에서 살이 비쳐 0.01로, 뒤 밑단 살 뚫림은 HEMOUT 0.09로 막음. 사용자 승인 대기. 앉은·걷는 자세의 살 뚫림은 아직 확인하지 않음
