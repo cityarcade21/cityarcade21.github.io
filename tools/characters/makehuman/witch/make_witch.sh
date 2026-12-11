@@ -1,0 +1,15 @@
+#!/bin/bash
+# 마녀(고스 마녀, 2026-12-11) 만들기. 케이·잭과 같은 MakeHuman 스크립트를 쓴다.
+# bash make_witch.sh <재료폴더> <출력폴더>   (재료폴더 = mpfb/mpfb/data + sys/, 받는 주소는 ../README.md)
+# 결과: <출력>/witch.json(고해상도)
+set -e; R=${1:?재료폴더}; O=${2:?출력폴더}; mkdir -p "$O"; cd "$(dirname "$0")/.."
+M=$R/mpfb/mpfb/data
+python3 witch/tex_witch.py $R/sys $O >/dev/null && cp $O/skin_base.jpg $O/skin.jpg
+python3 -I build.py $M $R/sys $O ${CFG:-witch/witch.json} | tail -1
+python3 -I rig.py $M $O $O/model.json $O/r.json >/dev/null
+SC=$(python3 -c "import numpy as np,sys;b=np.load(sys.argv[1])[:13380];print(17.4/(b[:,1].max()-b[:,1].min()))" $O/base.npy)
+python3 scale.py $O/r.json $O/r.json $SC   # 맨발 키 174cm
+python3 -I witch/paint_witch.py $O/r.json $O/skin_base.png $O/skin.jpg
+python3 -I witch/gear_witch.py $O/r.json $O/witch.json $O
+rm -f $O/r.json
+echo "완료: MHDIR=$O MODEL=witch.json"
