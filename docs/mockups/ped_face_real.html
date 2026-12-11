@@ -1,0 +1,82 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>행인 얼굴 실물 느낌 시안</title>
+<style>body{margin:0;background:#161b29;color:#e8ecf5;font-family:-apple-system,"Noto Sans KR","Noto Sans CJK KR",sans-serif;width:390px}
+h1{font-size:19px;margin:14px 14px 2px}p.s{font-size:12px;color:#9aa3b8;margin:0 14px 8px}
+.c{background:#232a3b;border-radius:14px;margin:8px;padding:8px 8px 6px}.t{font-size:15px;font-weight:700;margin:0 4px 4px}.n{font-size:11.5px;color:#aab3c8;margin:4px 4px 0;line-height:1.45}
+canvas{display:block;border-radius:8px}.f{font-size:11px;color:#8b94aa;margin:6px 14px 14px;line-height:1.5}</style></head><body>
+<h1>행인 얼굴 · 케이처럼 실물 느낌</h1><p class="s">왼쪽 두 명은 여자(정면·비스듬히), 오른쪽 두 명은 남자(비스듬히·옆)</p><div id="g"></div>
+<p class="f">2·3번의 얼굴은 케이·잭 모델에서 가져온 것이라 여자는 모두 케이, 남자는 모두 잭을 닮는다(피부색·머리 모양·옷만 다름). 삼각형 수는 머리 한 개 기준, 맨해튼은 한 화면에 약 130명.</p>
+<script src="../../lib/three.min.js"></script><script>
+const T=THREE,aniso=4;function cnv(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return [c,c.getContext('2d')]}
+const PED_FACE=(()=>{const [c,g]=cnv(512,512);g.lineCap='round';
+  const glow=(x,y,rx,ry,col,a)=>{g.save();g.translate(x,y);g.scale(rx,ry);const gr=g.createRadialGradient(0,0,0,0,0,1);gr.addColorStop(0,`rgba(${col},${a})`);gr.addColorStop(1,`rgba(${col},0)`);g.fillStyle=gr;g.beginPath();g.arc(0,0,1,0,7);g.fill();g.restore()},
+    oval=(x,y,rx,ry,fs)=>{g.fillStyle=fs;g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);g.fill()},line=(w,ss,f)=>{g.strokeStyle=ss;g.lineWidth=w;g.beginPath();f();g.stroke()};
+  // 명암: 이마·광대 빛, 얼굴 옆·눈두덩·턱 아래 그늘, 머리카락이 이마에 드리운 그림자
+  glow(246,150,82,36,'255,255,255',.3);line(34,'rgba(0,0,0,.13)',()=>{g.moveTo(96,132);g.quadraticCurveTo(256,88,416,132)});
+  for(const s of[-1,1]){glow(256+s*100,310,44,22,'255,255,255',.12);glow(256+s*178,340,34,84,'0,0,0',.07);oval(256+s*84,236,54,20,'rgba(90,48,32,.07)')}
+  glow(256,500,80,20,'0,0,0',.1);glow(256,476,28,14,'255,255,255',.26);
+  for(const s of[-1,1]){const ex=256+s*84,ey=262;
+    g.fillStyle='#f8f2ec';g.beginPath();g.moveTo(ex-40,ey);g.quadraticCurveTo(ex,ey-28,ex+40,ey);g.quadraticCurveTo(ex,ey+18,ex-40,ey);g.fill();
+    g.fillStyle='#4a2e1c';g.beginPath();g.arc(ex,ey-2,15,0,7);g.fill();g.fillStyle='#0b0806';g.beginPath();g.arc(ex,ey-2,7,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(ex+5,ey-7,3,0,7);g.fill();
+    line(6,'#2a1a12',()=>{g.moveTo(ex-42,ey);g.quadraticCurveTo(ex,ey-32,ex+42,ey)});
+    line(12,'rgba(38,24,16,.92)',()=>{g.moveTo(ex-s*44,ey-48);g.quadraticCurveTo(ex,ey-68,ex+s*50,ey-46)})}
+  // 코: 콧대 빛·옆 그늘, 콧망울, 코끝 그림자·콧구멍, 인중
+  line(14,'rgba(0,0,0,.13)',()=>{g.moveTo(271,256);g.quadraticCurveTo(279,308,285,340)});line(9,'rgba(255,255,255,.22)',()=>{g.moveTo(253,262);g.lineTo(252,334)});glow(252,343,12,12,'255,255,255',.26);
+  for(const s of[-1,1]){line(7,'rgba(96,50,28,.42)',()=>{g.moveTo(256+s*14,334);g.quadraticCurveTo(256+s*36,340,256+s*28,360)});oval(256+s*15,358,8,4,'rgba(58,26,16,.7)')}
+  line(6,'rgba(0,0,0,.18)',()=>{g.moveTo(234,361);g.quadraticCurveTo(256,369,278,361)});line(4,'rgba(0,0,0,.09)',()=>{g.moveTo(248,372);g.lineTo(249,394);g.moveTo(264,372);g.lineTo(263,394)});
+  // 입: 윗입술은 어둡게, 아랫입술은 밝게 + 입술 선·윤기·아래 그늘
+  g.fillStyle='rgba(132,54,52,.88)';g.beginPath();g.moveTo(206,412);g.quadraticCurveTo(232,394,256,402);g.quadraticCurveTo(280,394,306,412);g.quadraticCurveTo(256,417,206,412);g.fill();
+  g.fillStyle='rgba(166,72,66,.76)';g.beginPath();g.moveTo(206,412);g.quadraticCurveTo(256,448,306,412);g.quadraticCurveTo(256,418,206,412);g.fill();
+  line(4.5,'rgba(58,26,20,.6)',()=>{g.moveTo(206,412);g.quadraticCurveTo(256,418,306,412)});glow(256,428,20,7,'255,255,255',.3);oval(256,452,36,9,'rgba(0,0,0,.08)');
+  const t=new THREE.CanvasTexture(c);t.premultiplyAlpha=true;t.anisotropy=aniso;return t})();
+const EA={G:[16,11],yt:1.12,yb:1.2,jn:.44,je:1.4,jz:.16,nose:.22,ny:-.1,nsx:.012,nsy:.03,brow:.05,chin:.08,sock:0,lip:0,back:1.1,cheek:0},
+ EB={G:[16,11],yt:1.12,yb:1.18,jn:.4,je:1.9,jz:.2,nose:.2,ny:-.22,nsx:.014,nsy:.035,brow:.05,chin:.07,sock:.035,lip:.03,back:1.17,cheek:0};
+const eggV=o=>(x,y,z,r)=>{const ny=y/r,E=Math.exp;y*=ny<0?o.yb:o.yt;if(ny<0){x*=1-o.jn*Math.pow(-ny,o.je);z*=1-o.jz*-ny}const u=x/r;
+ if(z>0)z+=r*(o.nose*E(-(u*u/o.nsx+(ny-o.ny)**2/o.nsy))+o.brow*E(-((ny-.18)**2)/.006)*(1-Math.min(1,Math.abs(u)/.7))+o.chin*E(-(u*u/.02+(ny+.72)**2/.02))
+   -o.sock*(E(-((u-.36)**2/.02+(ny-.0)**2/.012))+E(-((u+.36)**2/.02+(ny-.0)**2/.012)))+o.lip*E(-(u*u/.035+(ny+.56)**2/.006)));
+ if(z<0&&ny>-.2)z*=o.back;return [x,y,z]};
+function faceMat(c,tex,photo,ref){const m=new T.MeshLambertMaterial({color:c});m.onBeforeCompile=sh=>{sh.uniforms.uFace={value:tex};sh.uniforms.uRef={value:ref||new T.Vector3(1,1,1)};
+ sh.vertexShader='attribute vec3 aUV;varying vec3 vFUV;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vFUV=aUV;');
+ sh.fragmentShader='uniform sampler2D uFace;uniform vec3 uRef;varying vec3 vFUV;\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+(photo?
+  '{vec4 t=texture2D(uFace,vFUV.xy);t.rgb=pow(t.rgb,vec3(2.2));vec3 ra=t.rgb/uRef;vec3 sk=diffuseColor.rgb;vec3 c=sk*clamp(ra,.1,1.3);diffuseColor.rgb=mix(sk,c,t.a*clamp(vFUV.z*1.5,0.,1.));}'
+  :'{vec4 fc=texture2D(uFace,vFUV.xy)*clamp(vFUV.z,0.,1.);diffuseColor.rgb=diffuseColor.rgb*(1.-fc.a)+fc.rgb;}'))};return m}
+function seam(g,W,H){g.computeVertexNormals();const n=g.attributes.normal;for(let j=0;j<=H;j++){const a=j*(W+1),b=a+W,x=n.getX(a)+n.getX(b),y=n.getY(a)+n.getY(b),z=n.getZ(a)+n.getZ(b),l=Math.hypot(x,y,z)||1;n.setXYZ(a,x/l,y/l,z/l);n.setXYZ(b,x/l,y/l,z/l)}return g}
+const L=c=>new T.MeshLambertMaterial({color:c});
+function hairCap(eggP,long,col){const r=.13,C=12,HH=4,P=[],I=[];for(let c=0;c<=C;c++){const ph=c/C*6.2832,dx=Math.sin(ph),dz=Math.cos(ph),d=Math.abs(Math.atan2(dx,dz)),lo=d<.75?.52:d<1.45?.52-(d-.75)/.7*.62:d<2?-.1-(d-1.45)/.55*.4:-.5,t1=Math.acos(lo);
+  for(let k=0;k<=HH;k++){const th=t1*k/HH,[x,y,z]=eggP(r*Math.sin(th)*dx,r*Math.cos(th),r*Math.sin(th)*dz,r);P.push(x*1.09,y*1.07+.004,z*1.09)}}
+ for(let c=0;c<C;c++)for(let k=0;k<HH;k++){const a=c*(HH+1)+k,b=a+HH+1;I.push(a,a+1,b+1,a,b+1,b)}
+ const hg=new T.BufferGeometry();hg.setIndex(I);hg.setAttribute('position',new T.Float32BufferAttribute(P,3));hg.computeVertexNormals();const g=new T.Group();g.add(new T.Mesh(hg,L(col)));
+ if(long)g.add(new T.Mesh(new T.CylinderGeometry(.135,.125,.3,6,1,true).scale(1.08,1,.55).translate(0,-.13,-.087),L(col)));return g}
+function body(h,shirt,skin){h.add(new T.Mesh(new T.CylinderGeometry(.05,.056,.17,6,1,true).translate(0,-.2,-.01),L(new T.Color(skin).multiplyScalar(.8))));h.add(new T.Mesh(new T.SphereGeometry(.235,10,6).scale(1,.42,.62).translate(0,-.275,0),L(shirt)))}
+function eggHead(o,P,tex,photo,ref){const eggP=eggV(o),r=.13,[W,H]=o.G,h=new T.Group();
+ const g=new T.SphereGeometry(r,W,H),p=g.attributes.position;for(let i=0;i<p.count;i++)p.setXYZ(i,...eggP(p.getX(i),p.getY(i),p.getZ(i),r));seam(g,W,H);
+ const U=new Float32Array(p.count*3);for(let k=0;k<p.count;k++){U[k*3]=.5+p.getX(k)/(2.3*r);U[k*3+1]=.5+p.getY(k)/(2.3*r);U[k*3+2]=Math.min(1,Math.max(0,(p.getZ(k)/r-.15)/.25))}g.setAttribute('aUV',new T.BufferAttribute(U,3));
+ h.add(new T.Mesh(g,faceMat(P.skin,tex,photo,ref)));h.userData.tri=g.index.count/3;h.add(hairCap(eggP,P.long,P.hair));
+ for(const s of[-1,1])h.add(new T.Mesh(new T.SphereGeometry(.03,5,3).scale(.45,1,.8).translate(s*.127,-.005,-.005),L(P.skin)));body(h,P.shirt,P.skin);return h}
+// 케이·잭 머리 조각(머리뼈에 묶인 세모만)
+async function loadHead(dir,file,eyeY,z0,K,ys,capY){const d=await (await fetch(dir+file)).json(),hb=d.bones.findIndex(b=>b.name==='head'),grp=new T.Group();let tri=0;const parts=[];
+ for(const m of d.meshes){if(!['body','eyes','brows','lashes'].includes(m.name))continue;const n=m.pos.length,hv=new Uint8Array(n);for(let i=0;i<n;i++)for(let k=0;k<4;k++)if(m.skinIndex[i*4+k]===hb&&m.skinWeight[i*4+k]>.5)hv[i]=1;
+  const I=[];for(let i=0;i<m.idx.length;i+=3)if(hv[m.idx[i]]&&hv[m.idx[i+1]]&&hv[m.idx[i+2]])I.push(m.idx[i],m.idx[i+1],m.idx[i+2]);
+  const g=new T.BufferGeometry();g.setIndex(I);g.setAttribute('position',new T.Float32BufferAttribute(m.pos.flatMap(p=>[p[0]*K,(p[1]-eyeY)*K,(p[2]-z0)*K]),3));g.setAttribute('uv',new T.Float32BufferAttribute(m.uv.flat(),2));g.computeVertexNormals();
+  const tex=await new Promise(r=>new T.TextureLoader().load(dir+m.tex,r));tex.encoding=T.sRGBEncoding;tex.needsUpdate=true;tri+=I.length/3;parts.push({g,tex,name:m.name,alpha:m.alpha})}
+ return {parts,tri,ys,capY}}
+function realHead(H,P,ref){const h=new T.Group();for(const p of H.parts){const body=p.name==='body',m=new T.MeshLambertMaterial({map:p.tex,transparent:!!p.alpha,alphaTest:p.alpha?.3:0,color:body?new T.Color(P.skin).convertSRGBToLinear().multiply(new T.Color(1/ref.x,1/ref.y,1/ref.z)).convertLinearToSRGB():0xffffff});h.add(new T.Mesh(p.g,m))}
+ h.add(hairCap((x,y,z,r)=>{[x,y,z]=eggV(EA)(x,y,z,r);return [x*1.04,y*H.capY+.014,z*1.1-.012]},P.long,P.hair));body(h,P.shirt,P.skin);h.userData.tri=H.tri;return h}
+// 정면 사진 굽기: 실물 머리를 조명 없이 정면에서 찍어 얼굴 그림(512)으로
+function bake(H){const r=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});r.setSize(512,512);r.setClearColor(0,0);r.outputEncoding=T.sRGBEncoding;const sc=new T.Scene();
+ for(const p of H.parts){const m=new T.Mesh(p.g,new T.MeshBasicMaterial({map:p.tex,transparent:!!p.alpha,alphaTest:p.alpha?.3:0}));m.scale.y=H.ys;sc.add(m)}
+ const e=1.15*.13,cam=new T.OrthographicCamera(-e,e,e,-e,.01,5);cam.position.set(0,0,2);cam.lookAt(0,0,0);r.render(sc,cam);const [c,g]=cnv(512,512);g.drawImage(r.domElement,0,0);
+ let R=0,G=0,B=0,n=0;for(const [x,y] of [[170,300],[342,300],[256,150]]){const d=g.getImageData(x-8,y-8,16,16).data;for(let i=0;i<d.length;i+=4){R+=d[i];G+=d[i+1];B+=d[i+2];n++}}
+ const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;const lin=v=>Math.pow(v/n/255,2.2);return {tex:t,ref:new T.Vector3(lin(R),lin(G),lin(B))}}
+(async()=>{const KH=await loadHead('../../chars/kay/','hero_game.json',7.55,.45,.153,1,1.04),JH=await loadHead('../../chars/jack/','jack_game.json',9.42,.55,.148,.78,1.22),KB=bake(KH),JB=bake(JH);
+ const W={skin:0xf0c9a4,hair:0x3a2416,long:1,shirt:0xc0304a},M={skin:0x9a6644,hair:0x17110e,long:0,shirt:0x2fa8a0};
+ const rows=[['1 지금','달걀형 머리 + 그린 얼굴',P=>eggHead(EA,P,PED_FACE,0)],
+  ['2 사진 같은 얼굴 그림','머리 모양은 달걀형을 다듬은 것. 케이·잭 얼굴을 정면에서 찍어 그림으로 입힘. 삼각형이 늘지 않아 모든 행인에 적용 가능',(P,f)=>eggHead(EB,P,f?KB.tex:JB.tex,1,f?KB.ref:JB.ref)],
+  ['3 실물 머리 조각','케이·잭 머리 모양·눈·눈썹·속눈썹을 그대로. 가장 실물 같지만 무거워 가까운 사람 몇 명에게만 쓸 수 있음',(P,f)=>realHead(f?KH:JH,P,f?KB.ref:JB.ref)]];
+ for(const [nm,note,mk] of rows){const c=document.createElement('div');c.className='c';c.innerHTML='<div class="t">'+nm+'</div>';document.getElementById('g').appendChild(c);
+  const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setPixelRatio(window.devicePixelRatio||1);r.setSize(358,190);r.outputEncoding=T.sRGBEncoding;c.appendChild(r.domElement);
+  const sc=new T.Scene();sc.background=new T.Color(0x2e3548);sc.add(new T.HemisphereLight(0xe6eeff,0x665544,.85));const d=new T.DirectionalLight(0xfff2e0,.7);d.position.set(2,3,4);sc.add(d);
+  let tri=0;[[0,-.48,1],[-.65,-.16,1],[-.65,.16,0],[-1.5708,.48,0]].forEach(([ry,x,f])=>{const h=mk(f?W:M,f);h.rotation.y=ry;h.position.x=x;sc.add(h);tri=h.userData.tri});
+  const cam=new T.PerspectiveCamera(20,358/190,.1,20);cam.position.set(0,-.02,1.9);cam.lookAt(0,-.04,0);r.render(sc,cam);
+  const n=document.createElement('div');n.className='n';n.innerHTML=note+' · <b>머리 '+tri+'삼각형</b>';c.appendChild(n)}
+ document.title='ready'})();
+</script></body></html>
