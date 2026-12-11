@@ -9,7 +9,7 @@
 - 사용자 선택: 콘셉트 A 정통 드레스(`docs/mockups/princess_char.png`) → 얼굴 2번 + 윗입술 도톰 + 단정한 올림머리 + 옆선 조금 좁힘(`docs/mockups/princess_face_final.jpg`). 드레스 색·모양은 아직 안 고름(임시 분홍)
 - 사용자 지적 기억할 것: 케이 얼굴 그대로면 안 됨, 얼굴을 좁힐 때 눈·코·입은 그대로 두고 옆선만(`face_narrow.py`)
 - "공주2" 세션(2026-12-11): 전반 다듬기 + 얼굴(달걀형 윤곽·광대·화장·머리 0.95·눈코입 0.95) + 분홍 드레스 확정 + 게임용 줄이기 첫 단계. 사진 `docs/mockups/princess_full_{front,side,back}.jpg`. 다음 일과 만드는 법은 princess/README.md 맨 아래 "지금 확정된 모습 한눈에". 브랜치 `claude/eloquent-mendel-rekkd3`
-- "공주3" 세션(2026-12-11): 이름 **엘리자베스(베스)**, 가슴 한 단계 줄이고 모음(B), 포즈 10장, 게임용 모델 `tools/characters/makehuman/princess/game/`(삼각형 약 1만 5천, 어깨 피부 뚫림 고침). 운전석 치마 B 확정(seat_skirt.py). 남은 일: 게임 연결(차 안 뚫림 확인 포함), 대사
+- "공주3" 세션(2026-12-11): 이름 **엘리자베스(베스)**, 가슴 한 단계 줄이고 모음(B), 포즈 10장, 게임용 모델 `tools/characters/makehuman/princess/game/`(삼각형 약 1만 5천, 어깨 피부 뚫림 고침), 운전석 치마 B 확정(seat_skirt.py), 대사 초안 180줄 `docs/BESS_LINES.md`(말투 = 우아한 척 대담한 제안, 차 뜻 플러그 이중 의미 10줄, 줄 승인 전), 목소리 후보 7개 `docs/mockups/bess_voice_7.mp3`(사용자 선택 전). 남은 일: 목소리 고르기 → 대사 줄 승인 → 도시 도착·문 앞 대사, 게임 연결(차 안 뚫림 확인 포함). "공주4" 세션으로 넘김
 
 ## 행인3 → "행인4" 인수인계 (2026-12-10)
 
