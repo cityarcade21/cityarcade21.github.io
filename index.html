@@ -5725,8 +5725,10 @@ const STATS=(()=>{const URL_=window.STATS_URL||'',PK='ca-player';
     sc.onload=()=>{for(const x of $('#chList').children){const f=x.querySelector('.chF');if(f&&window.CharIdle)CharIdle(f,x.dataset.id)}};document.head.appendChild(sc)};
   const showCh=()=>{char=(me&&me.char)||char;const e=!!(edit&&me);$('#chBack').hidden=!e;$('#chStep').style.visibility=e?'hidden':'';$('#chGo').textContent=e?'Done ✓':'Next ▶';for(const x of $('#chList').children)x.setAttribute('aria-checked',String(x.dataset.id===char));$('#chPanel').hidden=false;$('#title').hidden=false;chIdle()};
   // 관리자(2026-12-10 사용자 요청): 관리자 페이지에서 지정한 플레이어에게만 옷 변경 메뉴가 보인다. 서버에 참/거짓만 묻는다(Code.gs act=me)
-  let adm=false;const chkAdm=()=>{if(!URL_||!me)return;fetch(URL_+'?act=me&pid='+encodeURIComponent(me.pid),{cache:'no-store'}).then(r=>r.json()).then(j=>{adm=!!(j&&j.admin);dispatchEvent(new Event('ca-admin'))}).catch(()=>{})};
-  chkAdm();addEventListener('ca-char',chkAdm);
+  let adm=false;const chkAdm=()=>{if(!URL_||!me)return;fetch(URL_+'?act=me&pid='+encodeURIComponent(me.pid),{cache:'no-store'}).then(r=>r.json()).then(j=>{adm=adm||!!(j&&j.admin);dispatchEvent(new Event('ca-admin'))}).catch(()=>{})};
+  // 저장소 파일 방식(2026-12-10 사용자 선택 2번): admin-pids.json의 pids에 들어 있으면 Apps Script 없이도 관리자. 서버 방식과 둘 중 하나만 맞아도 관리자
+  const chkFile=()=>{if(!me)return;fetch('admin-pids.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j&&Array.isArray(j.pids)&&j.pids.includes(me.pid)){adm=true;dispatchEvent(new Event('ca-admin'))}}).catch(()=>{})};
+  chkAdm();chkFile();addEventListener('ca-char',()=>{chkAdm();chkFile()});
   return{has:()=>!!(me&&me.char),
     admin:()=>adm,
     setChar(c){if(me&&CHARS.some(x=>x.id===c)){me.char=c;saveMe();sendMe()}},
