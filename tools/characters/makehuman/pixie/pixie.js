@@ -12,7 +12,14 @@ for(const sg of[1,-1])for(const [len,wid,ang,dy] of [[4.6,1.5,.55,.3],[3.4,1.1,-
 // 뾰족한 귀
 const hg=new T.Group();hg.position.copy(L('head'));hg.scale.setScalar((opt&&opt.hs)||1);
 const sk=new T.MeshStandardMaterial({color:0xfbf3f2,emissive:0xeef6ff,emissiveIntensity:(opt&&opt.glow!=null)?opt.glow:.15,roughness:.5});
-for(const sg of[1,-1]){const cg=new T.ConeGeometry(.16*u,.75*u,10);cg.translate(0,.3*u,0);const c=new T.Mesh(cg,sk);c.scale.z=.45;c.position.set(sg*.6*u,.3*u,.12*u);c.rotation.z=-sg*1.0;hg.add(c)}
+// opt.ears: 0이면 뾰족 귀를 달지 않음(몸의 진짜 귀를 뾰족하게 만든 경우), 'leaf'면 귓바퀴·귓속이 있는 잎 모양 큰 귀, 없으면 원뿔 귀. opt.earLen은 길이 배율
+const EM=opt&&opt.ears;const EL=(opt&&opt.earLen)||1;
+if(EM==='leaf'){const sk2=new T.MeshStandardMaterial({color:0xf3c9c6,emissive:0xeef6ff,emissiveIntensity:.02,roughness:.6});
+ for(const sg of[1,-1]){const sh=new T.Shape();sh.moveTo(-.16,0);sh.bezierCurveTo(-.3,.35,-.16,.9,.06,1.25*EL);sh.bezierCurveTo(.12,.8,.24,.35,.14,0);sh.bezierCurveTo(.05,-.1,-.08,-.1,-.16,0);
+  const g=new T.ExtrudeGeometry(sh,{depth:.035,bevelEnabled:true,bevelThickness:.03,bevelSize:.03,bevelSegments:3,curveSegments:16});const e=new T.Mesh(g,sk);
+  const ih=new T.Shape();ih.moveTo(-.07,.08);ih.bezierCurveTo(-.17,.35,-.08,.75,.04,1.02*EL);ih.bezierCurveTo(.06,.7,.12,.35,.07,.08);ih.bezierCurveTo(.02,.03,-.03,.03,-.07,.08);
+  const iq=new T.Mesh(new T.ShapeGeometry(ih,16),sk2);iq.position.z=.068;const o=new T.Group();o.add(e,iq);o.scale.set(sg*u,u,u);o.position.set(sg*.5*u,.22*u,.02*u);o.rotation.order='YZX';o.rotation.z=-sg*.95;o.rotation.y=sg*.5;hg.add(o)}}
+else if(EM!==0){for(const sg of[1,-1]){const cg=new T.ConeGeometry(.16*u,.75*u,10);cg.translate(0,.3*u,0);const c=new T.Mesh(cg,sk);c.scale.z=.45;c.position.set(sg*.6*u,.3*u,.12*u);c.rotation.z=-sg*1.0;hg.add(c)}}
 // 꽃잎 치마
 // opt.skirt={r:허리에서 떨어진 거리,tilt:벌어지는 각,w:꽃잎 너비,len:길이,off:1이면 꽃잎 치마 없음} 타이트한 원피스는 off:1로 두고 dress.py의 HEMD로 길이를 정한다
 const SK=Object.assign({r:1.25,tilt:-.42,w:1,len:1},opt&&opt.skirt);

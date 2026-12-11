@@ -161,3 +161,11 @@
 - 고친 것: 뾰족 귀 아래 사람 귀 없앰, 정수리 얼룩(SCALPK 1.28 + scalp.py `SCALPTEX` 결 무늬), 머리 0.93·몸 0.95를 모델에 구움
 - 입꼬리: 정면에서 보면 좌우가 같음. 비뚤어 보인 것은 비스듬한 각도 때문이라 그대로 둠
 - 남은 흠: 뒤통수를 위·뒤에서 가까이 보면 머리 틈으로 두피가 옅은 점 두 개로 보임(머리카락 그리는 방식·부품 숨기기로는 안 없어짐, 두피 색 차이). 멀리서는 안 보임
+
+## v19 뒤통수 점 고침 · 큰 귀 후보 (docs/mockups/pixie3d_v19_ears.png, 2026-12-11 사용자 선택 대기)
+- 뒤통수 점: 두피가 머리카락 밖으로 비친 것 → `python3 -I pixie/skullin.py <O>/m.json <O>/m.json 0.95`(뒤통수를 안으로 5% 당김)를 make.sh 뒤, headscale.py 앞에 넣는다. 위·뒤에서 봐도 점이 안 보임
+- 사용자 요청 "귀를 더 크고 사실적으로" 후보. A~C는 원뿔 귀를 빼고(`addPixie({ears:0})`) 몸의 진짜 귀를 조절값으로 뾰족하게(cfg_earA~C.json = cfg_v17 + ears/*-ear-shape-pointed·scale-incr 등), D는 cfg_v18에 pixie.js `ears:'leaf'`(귓바퀴 두께와 분홍 귓속이 있는 잎 모양, `earLen` 길이 배율)
+  - A 작은 진짜 귀: pointed 1.5, scale-incr 0.8
+  - B 길쭉한 진짜 귀: pointed 2.5, scale-incr 1.6, scale-vert-incr 0.8
+  - C 옆으로 선 귀: pointed 2.0, scale-incr 1.2, wing-incr 1.5, rot-backward 0.6
+  - D 잎 모양 큰 귀: `addPixie({...,hs:0.93,ears:'leaf'})`
