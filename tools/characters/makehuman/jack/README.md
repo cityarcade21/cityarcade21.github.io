@@ -121,3 +121,4 @@
 
 - 사용자 요청 "원래 군복 대신 완전군장": list.json usmc_util(전투복) → usmc_full(완전군장 17). 파일 usmc_full.json·*_17.jpg·body_17.jpg(장갑)·gun_real.jpg, knee는 gear_17.jpg. 예전 usmc_util.json·*_12.jpg·img/outfits/jack_usmc_util.webp 지움(tex_usmc.py 12로 다시 만들 수 있음)
 - 게임 시험(서기·걷기·달리기 × 앞·옆·뒤) 오류 없음, 배낭·총·무릎 보호대가 팔다리를 뚫지 않음. 카드 사진 img/outfits/jack_usmc_full.webp(game_shot.js를 앞모습 한 장, clip x50 y378 290×387 → 180×240)
+- 총 메기 4번(등 비스듬히) → 7번(오른 어깨에 걸고 옆구리, 총구 위, 사용자 요청, 시안 docs/mockups/jack_usmc_carry10.jpg 7번). tex_usmc_full.py 맨 위 명령의 CARRY=4 대신 CARRY=7로 만듦. 게임 시험 오류 없음, 총이 팔 바깥이라 팔이 뚫지 않음
