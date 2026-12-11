@@ -73,3 +73,4 @@
 ## 가슴 확정: E + 5cm 올림 (2026-12-11 사용자 선택)
 
 - `witch.json` = `looks4/bustE.json`(얼굴 A·머리 Q), make_witch.sh 기본값 `LIFT=5 CTOP=4.654`. 전신 3장 `docs/mockups/witch_v3.jpg`(앞·35°·옆)
+- 한 단계 낮춘 D+5cm와 비교 `docs/mockups/witch_bust_DE.jpg` (D: `CFG=witch/looks4/bustD.json`, 기본 LIFT·CTOP 그대로)
