@@ -90,3 +90,10 @@
 - 자세 A(허리에 손·짝다리) 확정. 사진·고르기 카드에 씀
 - 팔짱(B, poses.json 셋째 장면) 고침: 예전 값은 팔뚝이 몸 뒤로 들어가 손이 안 보였음. 이 팔 설정에서 twist가 양수로 크면(85) 팔뚝이 뒤로, 음수면 위로 감. 새 값 l raise −15·fwd 40·elbow 105·twist 25 / r raise −13·fwd 47·elbow 108·twist 25(오른팔이 살짝 앞에 겹침), 가슴 아래에서 교차
 - 그림 `docs/mockups/witch_poses.jpg`를 다시 찍음(코트 B 반영)
+
+## 이름 딥다크 + 대사·목소리 임시안 (2026-12-11 사용자: "이름은 딥다크, 대사 목소리는 일단 임의로")
+
+- 이름: 딥다크(영문 표기 DEEPDARK, 엔진 대사 머리 `Deepdark:`)
+- 대사: `docs/DEEPDARK_LINES.md`(일반 19상황 182줄). 성격은 차갑고 느긋하며 비웃듯 말함, 고양이 이름은 녹스(Nyx)
+- 목소리: Kokoro `bf_emma` 속도 0.9로 임시로 정함. 후보 4개 들어 보기 `docs/mockups/deepdark_voice.mp3`(1 bf_emma / 2 af_nicole / 3 bf_isabella / 4 af_bella, 번호는 남자 목소리 am_onyx가 읽음)
+- 전체 목소리 파일(`sfx/deepdark/`)은 게임에 연결할 때 `tools/voice/jack_lines.py` 방식으로 만든다(Kokoro 모델은 kokoro-onnx model-files-v1.0 릴리스)
