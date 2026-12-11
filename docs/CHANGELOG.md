@@ -886,3 +886,4 @@
 - 2026-12-11 잭의상4: 완전군장 긴 소매 위장 무늬 줄무늬 고침(소매 그림 비율 맞춤), 배낭 둥글고 두툼하게. 비교 docs/mockups/jack_usmc_full_vs2.jpg
 - 2026-12-11 잭의상4: 완전군장에 무릎 보호대(KNEE)·고글(GOGGLE)·장갑(body_XX.jpg 손 자리 칠함) 시안, docs/mockups/jack_usmc_full_kit.jpg
 - 2026-12-11 잭의상4: 완전군장 고글 크기(GOGGLE=배율)·무릎 보호대 색 후보 10가지 docs/mockups/jack_usmc_goggle_knee10.jpg(무릎 색은 시험용 그림, 고르면 tex_usmc_full.py에 넣음)
+- 2026-12-11 잭의상4: 완전군장 6번 확정(고글 2배·회색 무릎, tex_usmc_full.py 반영). 가슴에 멘 총 10가지 시안 docs/mockups/jack_usmc_guns10.jpg(gun.py, suit.py GUN=1~10)

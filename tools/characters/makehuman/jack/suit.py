@@ -229,6 +229,15 @@ if VEST:
             KWk[:, B.bn.index('thigh_' + sd)] = 1 - np.clip(wt * 1.6, 0, 1); KWk[:, B.bn.index('calf_' + sd)] = np.clip(wt * 1.6, 0, 1)
             kparts_.append((kp_, ku_, kf_, np.ones(len(kp_)))); kws_.append(KWk)
     meshes.append(mesh_json('gear', bw(gpos), guv, gF, GW, B.NB, 'gear_' + TV + '.jpg', {'rough': 0.85}, nsmooth=0))
+    GUN = int(E('GUN', 0))   # 2026-12-11 잭의상4: 가슴 앞에 비스듬히 멘 총(gun.py 1~10). 총구는 왼쪽 아래, 개머리는 오른쪽 어깨 쪽
+    if GUN:
+        import gun as GN
+        gp_, gu_, gf_ = GN.build(GUN); zo = max(p_[0][:, 2].max() for p_ in gparts) + E('GUNZ', 0.12)
+        dx = np.array([E('GUNDX', 0.72), -E('GUNDY', 0.69), 0.0]); dx /= np.linalg.norm(dx); dz = np.array([0, 0, 1.0]); dy = np.cross(dz, dx)
+        org = np.array([E('GUNX', -0.3), E('GUNY', 4.3), zo])
+        gp_ = org + gp_[:, :1] * dx + gp_[:, 1:2] * dy + gp_[:, 2:3] * dz
+        GWn = np.zeros((len(gp_), B.NB)); GWn[:, B.bn.index('spine_03')] = 0.7; GWn[:, B.bn.index('spine_02')] = 0.3
+        meshes.append(mesh_json('gun', bw(gp_), gu_, gf_, GWn, B.NB, 'gun.jpg', {'rough': 0.45}, nsmooth=0))
     if kparts_:
         kpos, kuv, kF, _, _ = combine(kparts_); meshes.append(mesh_json('knee', bw(kpos), kuv, kF, np.vstack(kws_), B.NB, 'gear_' + TV + '.jpg', {'double': True, 'rough': 0.6}, nsmooth=1))
 SODE = E('SODE', 0)   # 2026-12-11 잭의상4 사무라이 갑옷: 어깨 가리개(소데). 값 = 위팔에서 띄울 거리. 위팔 바깥쪽 반 둘레를 덮는 판, 아래로 갈수록 벌어짐

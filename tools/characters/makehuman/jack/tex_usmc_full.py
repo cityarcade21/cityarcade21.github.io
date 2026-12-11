@@ -4,7 +4,7 @@
 #   18 사막 위장복 + 코요테색 조끼·주머니·배낭 + 사막 헬멧 덮개
 #   19 우드랜드 위장복 + 올리브색 조끼·주머니·배낭 + 우드랜드 헬멧 덮개
 #   모양(세 벌 같음, V만 바꿈):
-#      TUCK=0 LONG=0.55 RFLARE=0.1 HANG=3.5 ANKLE=-5.9 SOCK=-5.5 SKOFF=0.11 HAT=lwh HELMY=7.8 HDROP=0.55 HGAP=0.2 VEST=0.22 PACK=1 KNEE=1 GOGGLE=1 V=17 python3 suit.py base.json usmc_full.json
+#      TUCK=0 LONG=0.55 RFLARE=0.1 HANG=3.5 ANKLE=-5.9 SOCK=-5.5 SKOFF=0.11 HAT=lwh HELMY=7.8 HDROP=0.55 HGAP=0.2 VEST=0.22 PACK=1 KNEE=1 GOGGLE=2 V=17 python3 suit.py base.json usmc_full.json
 # 무릎 보호대 u .40~.48, 고글은 모자 그림 u .7~; 장갑은 출력폴더에 base.json이 있으면 body_XX.jpg(손 자리만 칠함, 게임에선 base body 그림 바꾸기)
 # 배낭: 둥근 네모 단면(u .52~.98 둘레, 바깥면 u .75)
 # UV: 조끼 몸통 v .02(위)~.78(아래) u 둘레, 어깨 끈 u .9~.96 v .8~.98; 장비 u .02~.48 탄창 주머니, u .52~.98 배낭(면마다 v 0 아래~1 위)
@@ -66,8 +66,8 @@ G[k_ & (v > 0.82)] *= 0.85                                        # 배낭 뚜�
 G[k_ & (np.abs(v - 0.82) < 0.01)] *= 0.6
 for uc in (0.69, 0.81): G[k_ & (np.abs(u - uc) < 0.008)] *= 0.65  # 배낭 바깥면(u .75) 조임 끈 두 줄
 G[k_ & ((v * 18) % 1 < 0.12) & (v < 0.6) & (np.abs(u - 0.75) < 0.05)] *= 0.75   # 배낭 바깥면 몰리
-kn = (u >= 0.39) & (u < 0.5)                                      # 무릎 보호대: 검은 굳은 판 + 가운데 볼록
-G[kn] = hx('#3b3a32') * (1 + 0.25 * np.exp(-((v[kn] - 0.5) / 0.25) ** 2))[:, None]
+kn = (u >= 0.39) & (u < 0.5)                                      # 무릎 보호대: 회색 굳은 판 + 가운데 볼록(2026-12-11 사용자 선택 6번: 고글 2배 + 회색 무릎)
+G[kn] = hx('#7d7f7a') * (1 + 0.25 * np.exp(-((v[kn] - 0.5) / 0.25) ** 2))[:, None]
 out['gear'] = G
 H[(hu >= 0.7) & (hv > 0.3) & (hv < 0.7)] = hx('#15171a')                  # 고글 렌즈(검은 띠)
 H[(hu >= 0.7) & ((hv <= 0.3) | (hv >= 0.7))] = hx('#2b2a24')            # 고글 테
