@@ -16,7 +16,9 @@ base = np.asarray(Image.open(BASE).convert('RGB').resize((N, N))).astype(float)
 BLACK = np.array([30, 28, 34.]); RED = np.array([150, 18, 40.]); DRED = np.array([84, 8, 22.]); GOLD = np.array([235, 190, 90.])
 WAIST, CTOP = 3.05, 5.2
 _u = np.stack([UV[:, 0] * (N - 1), (1 - UV[:, 1]) * (N - 1)], 1).astype(int).clip(0, N - 1); _b = base[_u[:, 1], _u[:, 0]]
-_k = (P[:, 1] > 7.6) & (P[:, 1] < 8.1) & (np.abs(P[:, 0]) < 0.3) & (P[:, 2] > 1.0); _r = np.clip(_b[_k, 0] - _b[_k, 1] - 38, 0, None) ** 2
+_e = np.array([x for x in d['meshes'] if x['name'] == 'eyes'][0]['pos']).reshape(-1, 3); _e = _e[_e[:, 0] > 0]
+EY, EX = float(_e[:, 1].mean()), float(_e[:, 0].mean())   # 눈 중심(얼굴 모양이 바뀌어도 화장이 따라가게, 2026-12-11)
+_k = (P[:, 1] > EY - 1.0) & (P[:, 1] < EY - 0.3) & (np.abs(P[:, 0]) < 0.3) & (P[:, 2] > 1.0); _r = np.clip(_b[_k, 0] - _b[_k, 1] - 38, 0, None) ** 2
 LIPY = float((P[_k, 1] * _r).sum() / _r.sum()); print('lip y', round(LIPY, 3))
 def color(p, f, px):
     x, y, z = p[:, 0], p[:, 1], p[:, 2]; hand, head, leg, arm = f.T
@@ -51,11 +53,11 @@ def color(p, f, px):
     c[ch] = np.array([14, 13, 16.])
     c[ch & (z > 0.3) & (np.abs(x) < 0.07) & (np.abs(y - 7.27) < 0.06)] = np.array([230, 30, 60.])
     # 입술: 바탕 그림의 붉은 정도만큼 짙은 와인색
-    lip = (y > 7.66) & (y < 8.02) & (np.abs(x) < 0.42) & (z > 0.95)
+    lip = (np.abs(y - LIPY) < 0.19) & (np.abs(x) < 0.42) & (z > 0.95)
     a = np.clip((b[:, 0] - b[:, 1] - 30) / 12., 0, 1) * lip * 0.92 * np.clip(2.2 - 2 * np.sqrt((x / 0.4) ** 2 + ((y - LIPY) / 0.17) ** 2), 0, 1)
     c = c * (1 - a[:, None]) + np.array([104, 10, 36.]) * a[:, None]
     # 눈화장: 눈 둘레를 어둡게
-    dd = np.sqrt(((np.abs(x) - 0.31) / 0.30) ** 2 + ((y - 8.50) / 0.15) ** 2)
+    dd = np.sqrt(((np.abs(x) - EX - 0.05) / 0.30) ** 2 + ((y - EY - 0.05) / 0.15) ** 2)
     a = 0.62 * np.clip(1.35 - dd, 0, 1) * (z > 0.9) * (head > .5)
     c = c * (1 - a[:, None]) + np.array([52, 26, 52.]) * a[:, None]
     return c

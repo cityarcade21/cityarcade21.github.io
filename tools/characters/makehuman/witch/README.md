@@ -52,3 +52,10 @@
 - 다시 만들기: 재료는 세션이 바뀌면 사라지므로 `../README.md` 1번대로 MPFB2·기본 재료를 받고, 머리 Q는 assets.json에서 nid 2667의 파일을 받아 `<재료>/sys/comm/h2667/`에 둠. 그 뒤 `CFG=witch/looks2/faceJ.json bash witch/make_witch.sh <재료> <출력>`
 - 얼굴 사진: 장면 목록은 `witch/shots.json` 넷째(얼굴, d 2.3·fov 16)를 바탕으로 yaw 40을 하나 더 만들어 `VW=720 VH=880`으로 찍고 얼굴만 잘라 씀. 한글 글씨는 PIL에 글꼴이 없어 HTML로 짜서 Playwright로 찍음
 - 얼굴이 정해진 뒤 남은 일(사용자가 아직 고르지 않음): 머리 가닥 끝 가늘게·이마 좁히기, 옷 후보(코트 허리선·길이·트임), 걷기·운전 자세에서 코트 자락 확인, 게임용 가벼운 모델(decimate.py + textures_game.py, 블랙레드 make_br.sh 마지막 줄 참고), 고르기 카드, 이름·대사·목소리, 게임 연결(블랙레드 때는 PO 세션에 요청)
+
+## 얼굴 10종 더, K~T (2026-12-11 사용자: A~J는 "너무 차이가 없어서 고를 수 없음")
+
+- 값은 `looks3/gen.py`가 witch.json(얼굴 A)을 바탕으로 크게 바꿔 `looks3/faceK~T.json`을 만든다. 눈썹 그림도 다르게(설정의 `brow` 값을 `BROW=<eyebrow0xx>`로 make_witch.sh에 넘김, tex_witch.py가 읽음)
+- K 날카로운 여왕(006) / L 동양풍 차가운 미녀(아시아 50%, 005) / M 큰 눈 인형(001) / N 고양이 눈·도톰 입술(003) / O 나른한 눈꺼풀(008) / P 높은 광대 모델형(002) / Q 긴 얼굴 우아형(007) / R 매부리코 마녀(006) / S 앳된 얼굴·처진 눈(001) / T 멀리 떨어진 눈·무표정(011)
+- paint_witch.py: 눈화장·입술 위치를 고정 높이 대신 눈 부품 중심에서 계산하게 바꿈(얼굴 모양이 크게 바뀌면 화장이 이마로 올라가던 문제). 얼굴 A는 결과가 같음
+- 그림 `docs/mockups/witch_faces3_grid.jpg`. 만들기: `BROW=eyebrow006 CFG=witch/looks3/faceK.json bash witch/make_witch.sh <재료> <출력>`

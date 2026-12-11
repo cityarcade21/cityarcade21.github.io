@@ -1,6 +1,6 @@
 # 마녀 그림 만들기: python3 tex_witch.py <기본재료 sys> <출력>
 # 창백한 피부, 은발(long01), 붉은 눈, 진한 눈썹·속눈썹, 검은 부츠
-import sys, glob, numpy as np
+import os, sys, glob, numpy as np
 from PIL import Image
 S, OUT = sys.argv[1], sys.argv[2]
 def L(p, mode="RGB", size=None):
@@ -27,7 +27,8 @@ e = L("eyes/materials/brown_eye.png", "RGBA"); r, gg, bb = e[..., 0], e[..., 1],
 sat = e[..., :3].max(2) - e[..., :3].min(2); lum = e[..., :3].mean(2); iris = (sat > 28) & (r > bb)
 e[..., :3][iris] = (np.clip(lum[iris] / 85., 0.35, 1.7)[:, None] * np.array([240, 36, 60]))   # 붉은 눈동자
 save(e, "eye.png", "RGBA")
-br = L("eyebrows/eyebrow010/eyebrow010.png", "RGBA"); br[..., :3] = np.array([40, 36, 46]); br[..., 3] = np.clip(br[..., 3] * 1.7, 0, 255); save(br, "brow.png", "RGBA")
+BW = os.environ.get("BROW", "eyebrow010")  # 눈썹 그림(eyebrow001~012)
+br = L(f"eyebrows/{BW}/{BW}.png", "RGBA"); br[..., :3] = np.array([40, 36, 46]); br[..., 3] = np.clip(br[..., 3] * 1.7, 0, 255); save(br, "brow.png", "RGBA")
 la = L("eyelashes/eyelashes02/eyelashes02.png", "RGBA"); la[..., :3] = 10; la[..., 3] = np.clip(la[..., 3] * 1.4, 0, 255); save(la, "lash.png", "RGBA")
 s = L("clothes/shoes03/shoes03_diffuse.png"); l = s.mean(2); l = l / np.median(l[l > 8])
 save(np.clip(l, .5, 2)[..., None] * np.array([26, 24, 28]), "shoes.jpg")
