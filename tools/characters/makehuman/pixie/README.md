@@ -439,3 +439,28 @@
 - 사용자 "요정 다양한 포즈와 다양한 각도와 줌인도 포함해서 사진20장": 확정 모습(v53, 귀걸이 포함)으로 찍어 보냄. 포즈 값(run.py 장면): 짜잔(s_v21 첫 장면), 서기 `arms raise -30 fwd 4`, 날기 `arms raise 5 fwd -15 elbow 15` + `pxLeg({l:{thigh:[6,0,0],calf:55,foot:45},r:{thigh:[-6,0,0],calf:25,foot:45},sup:'r'})` + spine [-8,0,0], 한 발 들기 `pxLeg({l:{calf:85,foot:40},r:{foot:35,toe:-35},sup:'r'})`, 손 흔들기 r `raise 30 fwd 10 elbow 100 twist -90`, 허리 손 `raise -10 fwd -20 elbow 95 twist 60`, 수줍음 `raise -45 fwd 25 elbow 35 twist -40` + head [14,-12,8], 뒤돌아보기 yaw 150에 head [0,-55,0], 가리키기 r `raise 55 fwd 35 elbow 10`
 - 찍기 메모: 팔 raise는 -45쯤이 차렷, 0이 30도 벌림, 40이 거의 수평. 허벅지를 30도쯤 들면 원피스 밑단으로 살이 뚫고 나오니 허벅지는 6도 안쪽으로 두고 무릎 아래(calf)만 접을 것. 줌인은 `at:'spine_03'`(윗몸)·`at:'head'`(얼굴)로 뼈를 겨눠야 가운데 옴. run.py 결과의 _0000은 빈 장이고 _0001부터 장면
 - 사용자 "뒷머리가 좀 긴것같은데 5종류로": make.sh에 `HLEN`(hairlen 배율, 기본 2.4)을 더하고 본체만 다시 만들어 후보 5종을 뒤·옆·앞으로 보냄. A 2.4(지금) / B 2.0 / C 1.7 / D 1.4 / E 1.1(목덜미). 사용자 선택 대기. 고르면 그 값을 본체 make.sh에 `HLEN=값`으로 쓸 것(귀 도구용 W0·E0·N 세 벌은 2.4 그대로여도 됨. 귀 도구는 몸만 봄)
+- **뒷머리 길이 C 확정(2026-12-11 사용자 선택 "3")**: 본체 make.sh를 `HLEN=1.7`로 돌릴 것(그 밖의 환경변수·후처리는 그대로). 지금 확정 모습 = v53 + HLEN 1.7
+
+## 게임 연결 (2026-12-11 사용자 "운전게임 주인공과 카지노의 손님으로 넣기", 요정12 세션)
+- 게임용 가벼운 모델: 확정 모습(HLEN 1.7, 귀걸이 포함 g.json)에서 `HEADY=6.6 COVERS=dress NORMAL_MESHES=body,dress TARGET='{"body":5200,"eyes":200,"hair":1800,"dress":2600}' python3 decimate.py <g.json> <tmp.json>` → `LIPS=0 SHARP=0 python3 textures_game.py <tmp.json> <출력>/` → `chars/pixie/pixie_game.json`(hero_game.json을 이름만 바꿈, 삼각형 45,196 → 10,376, 모델 0.9MB) + 그림 7장(약 0.2MB). 원본과 나란히 찍어 겉모습 차이가 거의 없음을 확인. 남은 흠: 가까이 보면 입꼬리에 어두운 선이 조금 보임
+- 운전게임(블랙레드 방식 그대로): index.html heroChar(`?char=pixie`)·kayModel(한 벌 모델, 옷 갈아입기 없음, 팔 자세는 케이 값)·CHARS 카드(PIXIE, 소개 문구 'Small but trouble'는 임시)·heroLines(케이 대사에 이름만 Pixie, 목소리 kaySay·혼잣말 자막 kaySub 끔 = 임시), chars/idle.js WHO pixie(케이 값 복사, v=355), 대체 사진 img/chars/pixie.webp(`tools/characters/card_photo.js pixie`)
+- 날개: index.html kayInst 끝에서 `kayModel.ch==='pixie'`일 때 날개 4장(pixie.js와 같은 모양, 투명 MeshBasic + 흰 테두리 선)을 spine_03 뼈에 붙임(K.wings). 고르기 카드(idle.js)에는 날개가 없음. 반짝이 가루·귀걸이 반짝임은 게임에 넣지 않음
+- 확인: `node tools/tests/pixie_game_shot.js <접두어>`(서버 8802)로 카드 4장·운전석·걷기·달리기 오류 없음
+- 사용자가 정하지 않은 것(임시값으로 둠): 이름·소개 문구, 요정 전용 대사·목소리, 카드의 날개, 옷 갈아입기 메뉴(FC 목록에는 넣지 않음)
+- 카지노 손님: 카지노7 세션(session_01CejgdEHWaBYnPnDPr2o6hG, 브랜치 claude/funny-pascal-6egd2z)이 잭·블랙레드를 손님으로 넣으려고 casino/kay.js makeKay(scene,{ch})를 만들어 둔 상태라, 같은 방식으로 요정도 넣어 달라고 그 세션에 넘김
+
+## 인수인계 (2026-12-11, '요정12' → '요정13' 세션)
+- 브랜치: `claude/zealous-bohr-jzh6ao`. 재료·출력은 세션 임시 폴더라 다시 받아야 함(재료 zip 두 개는 `../README.md` 1번, sys.zip이 280MB라 1~2분 걸림. 전체 재현 약 12분)
+- **새 요청(바로 할 것)**: 사용자 "요정 요술봉 쥐고 있어야 되는데". 디자인 변경이라 시안부터(요술봉 모양 후보 A~D를 한 장에: 길이·끝 장식(별·크리스탈·꽃봉오리 등)·색, 어느 손에 쥐는지. 특정 작품의 요술봉을 닮게 하지 않음). 고르면 ① 시안용: pixie.js에 손뼈(hand_r)에 붙이는 요술봉 추가 + 쥐는 손 모양 ② 게임: index.html kayInst의 요정 구역(날개 옆)에 hand_r 뼈에 붙이기. 운전할 때는 운전대를 쥐므로 요술봉을 숨길지·어디 둘지 사용자에게 번호로 물을 것. 고르기 카드(chars/idle.js)·카지노 손님에도 필요한지 함께 물을 것
+- 요정12에서 확정·한 일: ① 케이 옷장에 요정 원피스 `pixie_01`(room1009/outfits/list.json) ② 뒷머리 길이 C = 본체 make.sh `HLEN=1.7` ③ 운전게임 주인공 PIXIE 연결(위 '게임 연결' 항목) ④ 카지노 손님은 카지노7 세션(session_01CejgdEHWaBYnPnDPr2o6hG)에 넘김
+- **배포 확인 남음**: 배포 세션에 커밋 fc26ffe0을 요청함(2026-12-11 19시 10분쯤, 약 1시간 묶음). `git fetch origin main` 후 main에 `chars/pixie/pixie_game.json`과 list.json의 pixie_01이 있으면 실제 주소에서 ① `https://cityarcade21.github.io/room1009/?outfit=pixie_01`(VISIT → 문 두 번 두드림 → 케이가 요정 원피스) ② `https://cityarcade21.github.io/?char=pixie&city=manhattan`(카드 4장, 운전석·걷기에 요정과 날개)을 열어 확인하고 사용자에게 알릴 것. 요정12의 확인 예약은 지웠음
+- 사용자 선택 대기(고르지 않으면 하지 않음): 요정 전용 대사·목소리 / 이름·소개 문구 / 고르기 카드에 날개 / 게임에 반짝이 가루 / 사진 20장을 새 머리 길이로 다시 찍기 / 그 밖은 '요정11 → 요정12' 항목의 대기 목록 그대로
+- 게임용 모델 다시 만들기: 확정 모습을 고치면 '게임 연결' 항목의 decimate·textures_game 명령으로 chars/pixie를 다시 만들고 `node tools/tests/pixie_game_shot.js <접두어>`(서버 8802)로 확인
+- 찍기 메모는 'v54' 항목(포즈 값, 허벅지는 6도 안쪽, 줌인은 `at:` 뼈 겨누기, _0000은 빈 장)
+
+## v55 요술봉 후보 A~D (시안은 저장소에 두지 않음, 2026-12-11 사용자 선택 대기, 요정13 세션)
+- 사용자 "요정 요술봉 쥐고 있어야 되는데", "인물배열을 2x2로" → 게임용 모델(chars/pixie)에 요술봉 4종을 오른손에 쥐여 2×2 한 장으로 보냄. A 별 봉(은빛 자루·금빛 별) / B 크리스탈 봉(흰 자루·하늘색 크리스탈, 권장: 귀걸이·원피스 색과 어울림) / C 꽃봉오리 봉(연두 줄기·분홍 봉오리, 짧음) / D 달 구슬 봉(초승달과 구슬, 긺)
+- 시안 페이지: `wand_mock.html`(저장소 뿌리에서 http.server를 띄우고 `/tools/characters/makehuman/pixie/wand_mock.html?d=50&cy=5.7&cx=-1.25&yaw=-12&r=-24`, document.title이 done이 되면 390×844로 찍음). 요술봉 모양은 그 파일의 `wand(v)`, 붙이는 법: hand_r 뼈의 자식으로 두고 위치 = middle_01_r 머리 + 손바닥 쪽 0.2 + 손끝 쪽 0.02, 방향 = 새끼→검지 쪽(-fk), 크기 1.2배. 쥐는 손: 네 손가락 굽힘 78, 팔 `raise -24 fwd -30 elbow 118 twist -60`
+- 함께 물은 것(대기): 운전 중 요술봉(숨김 / 조수석에 둠 / 한 손에 쥔 채), 고르기 카드·카지노 손님에도 쥐일지
+- 배포 확인: Room1009 요정 원피스는 실제 주소(0.355)에서 확인함(19시 20분쯤, 오류 없음). 운전게임 PIXIE(fc26ffe)는 아직 main에 없어 확인 못 함
+- **요술봉 A 별 봉 확정(2026-12-11 사용자 "1 1 1 날개도 항상 보이게")**: ① 모양 A ② 운전 중에는 숨기고 걸을 때만 쥠 ③ 고르기 카드에도. 넣은 곳: index.html kayInst 요정 구역(K.wand, 오른손 네 손가락 78·엄지 굽힘, 걷기 손가락 줄에서 오른손은 쥔 채), kaySeat에서 `K.wand.visible=false`, chars/idle.js(WHO.pixie에 `wings:1, wand:{오른팔 자세}` → 카드에 날개·요술봉, v=356). 게임에는 별 둘레 빛 1장만 넣고 반짝이 조각은 넣지 않음. `node tools/tests/pixie_game_shot.js`로 카드·운전석·걷기·달리기 확인(오류 없음). 대체 사진 img/chars/pixie.webp는 예전 그대로(날개·요술봉 없음). 카지노 손님에는 넣지 않음(사용자가 고르지 않음)
