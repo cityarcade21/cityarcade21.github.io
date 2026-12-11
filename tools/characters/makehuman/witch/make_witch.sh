@@ -19,10 +19,12 @@ python3 -I witch/paint_witch.py $O/r.json $O/skin_base.png $O/skin.jpg
 [ -n "$SOFT" ] && python3 witch/softlift.py $O/r.json $O/r.json $SOFT   # 부드럽게 올리기(cm, 2026-12-11 마녀7)
 python3 -I witch/gear_witch.py $O/r.json $O/witch.json $O
 [ -n "$JIG" ] && MIDX=${MIDX:-0.35} python3 outfits/bust_jiggle_rig.py $O/witch.json $O/witch.json $O/witch.json | tail -1 && python3 witch/jig_gear.py $O/witch.json   # 가슴 출렁임 뼈(2026-12-11 마녀7)
-python3 witch/weldn.py $O/witch.json >/dev/null   # 이음선 법선 맞춤(등 가운데 선, 고해상도 사진용. 게임용은 decimate가 따로 맞춤)
 rm -f $O/r.json
 # 게임용 가벼운 모델(2026-12-11): 이·혀 빼고 삼각형 약 12,800개, 코트·부츠 속 몸 면 지움. 고양이는 줄이면 귀가 사라져 그대로 둠
 mkdir -p $O/game && COVERS=coat,shoes TARGET='{"body":5200,"eyes":320,"shoes":480,"hair":1600,"coat":2200}' python3 decimate.py $O/witch.json $O/tmp_game.json | tail -1
 KEEPTEX=w_gear.png LIPS=0 SHARP=0 python3 -I textures_game.py $O/tmp_game.json $O/game/ | tail -1 && rm -f $O/tmp_game.json
 mv $O/game/hero_game.json $O/game/witch_game.json
+# 사진용 고해상도 모델만(게임용은 위에서 이미 만듦): 가슴 둘레 면 나누기(아랫선 각짐, 2026-12-11 딥다크8 사용자 선택) + 이음선 법선 맞춤(등 가운데 선)
+[ -n "${BUSTSD-2}" ] && python3 witch/subdiv_bust.py $O/witch.json ${BUSTSD-2} >/dev/null
+python3 witch/weldn.py $O/witch.json >/dev/null
 echo "완료: MHDIR=$O MODEL=witch.json (게임용 MHDIR=$O/game MODEL=witch_game.json)"
