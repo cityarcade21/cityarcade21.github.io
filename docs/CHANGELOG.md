@@ -885,3 +885,4 @@
 - 2026-12-11 잭의상4: 미 해병대 완전군장 시안 3가지(docs/mockups/jack_usmc_full.jpg). suit.py VEST(방탄조끼·어깨 끈·탄창 주머니)·PACK(배낭)·HAT=lwh, 그림 tex_usmc_full.py 17·18·19
 - 2026-12-11 잭의상4: 완전군장 긴 소매 위장 무늬 줄무늬 고침(소매 그림 비율 맞춤), 배낭 둥글고 두툼하게. 비교 docs/mockups/jack_usmc_full_vs2.jpg
 - 2026-12-11 잭의상4: 완전군장에 무릎 보호대(KNEE)·고글(GOGGLE)·장갑(body_XX.jpg 손 자리 칠함) 시안, docs/mockups/jack_usmc_full_kit.jpg
+- 2026-12-11 잭의상4: 완전군장 고글 크기(GOGGLE=배율)·무릎 보호대 색 후보 10가지 docs/mockups/jack_usmc_goggle_knee10.jpg(무릎 색은 시험용 그림, 고르면 tex_usmc_full.py에 넣음)

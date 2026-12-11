@@ -320,9 +320,10 @@ if HAT:
             Xk = np.stack([np.stack([cx - sg * w_ * 0.7, cy - w_ * 0.4, cz], 1), np.stack([cx + sg * w_ * 0.7, cy + w_ * 0.4, cz], 1)])
             parts_h.append(grid_mesh(Xk, np.tile(np.linspace(0.975, 0.995, 9), (2, 1)), np.array([[0.2] * 9, [0.8] * 9]), closed_u=False))
     if E('GOGGLE', 0):   # 2026-12-11 잭의상4: 헬멧 앞 이마 위에 올려 둔 고글(검은 렌즈 띠). 그림 u .7~1
-        jg = 3; tv = np.linspace(-0.75, 0.75, 13); rr_ = np.linalg.norm((X[jg] - Cc)[:, [0, 2]], axis=1); rg = np.interp(tv % (2 * np.pi), np.append(tq, 2 * np.pi), np.append(rr_, rr_[0])) + 0.07
+        jg = 3; tv = np.linspace(-0.75, 0.75, 13) * min(1.35, 0.85 + 0.15 * E('GOGGLE', 1)); rr_ = np.linalg.norm((X[jg] - Cc)[:, [0, 2]], axis=1); rg = np.interp(tv % (2 * np.pi), np.append(tq, 2 * np.pi), np.append(rr_, rr_[0])) + 0.07
         yg = np.interp(tv % (2 * np.pi), np.append(tq, 2 * np.pi), np.append(X[jg, :, 1], X[jg, 0, 1]))
-        Xg = np.stack([np.stack([np.sin(tv) * (rg + 0.03 * k) + Cc[0], yg + dy_, np.cos(tv) * (rg + 0.03 * k) + Cc[2]], 1) for k, dy_ in ((0, -0.18), (1, -0.05), (1, 0.1), (0, 0.22))])
+        gs = E('GOGGLE', 1)   # 값 = 고글 크기 배율
+        Xg = np.stack([np.stack([np.sin(tv) * (rg + 0.03 * k * gs) + Cc[0], yg + 0.02 + dy_ * gs, np.cos(tv) * (rg + 0.03 * k * gs) + Cc[2]], 1) for k, dy_ in ((0, -0.18), (1, -0.05), (1, 0.1), (0, 0.22))])
         parts_h.append(grid_mesh(Xg, np.tile(np.linspace(0.72, 0.98, 13), (4, 1)), np.tile(np.array([0.05, 0.35, 0.65, 0.95])[:, None], (1, 13)), closed_u=False))
     if HAT == 'helm':    # 코 가리개
         zf = rim(7.6, E('HGAP', 0.2))[0] + C0[2]
