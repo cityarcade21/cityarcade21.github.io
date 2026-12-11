@@ -346,7 +346,7 @@ body.fp #bHands{top:38%}
 
 <script src="../lib/three.min.js"></script>
 <script src="../lib/GLTFLoader.js"></script>
-<script src="kay.js?v=4"></script>
+<script src="kay.js?v=5"></script>
 <script src="vip.js?v=3"></script>
 <script src="dealer_shape.js"></script>
 <script src="meshopt_decoder.js"></script>
@@ -482,7 +482,34 @@ const LOBBY_LINES=["Nice shoes, Kay.","The slots hate me today.","Blackjack tabl
 // each visit a guest may wear another body (2026-12-10 user choice: 10 more Rocketbox people, docs/mockups/casino_new_guests.png). Same name and voice, only 8 models load per visit
 const GUEST_ALT={ROSE:['Female_Adult_15'],YUKI:['Female_Adult_05'],LENA:['Female_Adult_17'],NINA:['Female_Adult_02','Female_Adult_14'],MARCO:['Male_Adult_10'],OMAR:['Male_Adult_04'],DEV:['Male_Adult_08'],OTTO:['Male_Adult_03','Male_Adult_14']};
 GUESTS.forEach(g=>{const a=[g.file].concat(GUEST_ALT[g.name]||[]);g.file=a[Math.random()*a.length|0]});
-GUESTS.forEach(g=>{g.fig=figure(g.file,g.sex);g.fig.visible=false});
+// special guests (2026-12-11 user choice, docs/mockups/casino_jack_blackred.png, casino_pixie.png): the main game's Jack, Blackred and Pixie (casino/kay.js models)
+// now and then take a regular guest's place for a visit (same sex), with their own name, voice and lines. Jack wears a random outfit (all but shirtless). Voices: tools/voice/casino_special.py
+const SPECIAL=[
+ {name:'JACK',ch:'jack',sex:'m',sv:'am_onyx',body:0xf2f2f2,style:'careful',L:{
+  lobby:["Kay. Didn't expect you here.","Quiet night. I like it.","I only play what I can count.","Don't let the lights fool you.","You driving later? I'm not."],
+  bar:["Just water, Mia. Long day.","One drink. Then I'm gone.","Cheers, Kay."],
+  bj:{hit:["Hit.","One more card.","Go on."],stand:["I'll stay.","That's enough.","Done."],bust:["Should've stayed.","Figures."],win:["Not bad.","I'll take it."],lose:["Fair enough.","Next hand."],bj:["Twenty-one. Clean."],join:["This seat taken?","Mind if I play?"],leave:["Take care, Kay.","That's me done."]},
+  bac:{bet:["Banker.","Player. Gut feeling.","Same as before."],win:["Called it.","Not bad."],lose:["Fair enough.","Next one."],join:["This seat taken?"],leave:["Take care, Kay."]},
+  hold:{think:["Hm.","Let me see.","What are you holding, Kay?"],raise:["Raise.","Let's go higher."],call:["Call.","I'll see it."],check:["Check."],fold:["Not worth it.","Fold."],allin:["All in."],win:["Good hand.","Mine."],bust:["That's it for me."],join:["Deal me in."],leave:["Take care, Kay."]}}},
+ {name:'BLACKRED',ch:'blackred',sex:'m',sv:'am_puck',body:0xc8102e,style:'bold',L:{
+  lobby:["Yes, it's a costume. No, you can't try it on.","I left the swords at the coat check.","Red hides the stains. Chips too.","Does this mask make me look lucky?","Security asked me to smile. I am."],
+  bar:["Something red, Mia. Obviously.","Straw, please. Mask stays on.","Put it on the guy in the corner."],
+  bj:{hit:["Hit me. Gently.","More! More card!","Another one, chief."],stand:["I'll stand. Dramatically.","Nope. Done."],bust:["Rude.","That card owes me money."],win:["Who's the hero now?","Ka-ching!"],lose:["I meant to do that.","Plot twist."],bj:["Blackjack! Cue the music!"],join:["Scoot over, I'm famous.","Is this the cool table?"],leave:["Bye, Kay! Stay shiny.","Off to save the slots."]},
+  bac:{bet:["Banker. He looks trustworthy.","Player. Underdogs rule.","Tie! Live a little!"],win:["Who's the hero now?","Ka-ching!"],lose:["I meant to do that.","Plot twist."],join:["Scoot over, I'm famous."],leave:["Bye, Kay! Stay shiny."]},
+  hold:{think:["Thinking. Behind the mask.","Hmm. Tricky.","Kay, blink twice if you're bluffing."],raise:["Raise! Make it spicy.","Up we go."],call:["Fine, I'll play along.","Call."],check:["Check. Your move, sunshine."],fold:["Tactical retreat.","Fold. For now."],allin:["All in! No regrets!"],win:["Hero wins again!","Read you like a comic."],bust:["Busted. Very on brand."],join:["Deal me in, I brought snacks."],leave:["I'm out. Heroically."]}}},
+ {name:'PIXIE',ch:'pixie',sex:'f',sv:'af_sky',body:0xbfe6ff,style:'bold',L:{
+  lobby:["Hi, Kay! Shiny place, isn't it?","Everything sparkles here!","I found a lucky chip under the slots.","Don't step on my wings!","Tiny bets, big dreams."],
+  bar:["Something with bubbles, Mia!","Just a sip. I'm small.","Cheers, Kay!"],
+  bj:{hit:["One more, please!","Ooh, another!","Hit me, sparkly."],stand:["I'll stay right here.","That's plenty."],bust:["Oh, fiddlesticks.","Too many!"],win:["Yay!","Lucky wings!"],lose:["Aww.","Next time!"],bj:["Twenty-one! Magic!"],join:["Room for a little one?","Can I play too?"],leave:["Bye-bye, Kay!","Off I flutter!"]},
+  bac:{bet:["Banker, please!","Player! For luck.","A tie! Why not?"],win:["Yay!","Lucky wings!"],lose:["Aww.","Next time!"],join:["Room for a little one?"],leave:["Bye-bye, Kay!"]},
+  hold:{think:["Hmm, hmm...","Let me think, Kay.","What's in your hand?"],raise:["A little more!","Raise, please!"],call:["Okay, I'll come along.","Call!"],check:["Check!"],fold:["Not these ones.","I'll sit out."],allin:["All my sparkles!"],win:["I won? I won!","Magic!"],bust:["All gone. Oh well!"],join:["Deal me in, please!"],leave:["Bye-bye, Kay!"]}}}];
+const SPECIAL_P=.3;// chance each special shows up on a visit (QS ?special=jack,pixie forces them, for tests)
+{const q=(new URLSearchParams(location.search).get('special')||'').split(','),used=new Set();
+ for(const sp of SPECIAL){if(!(q.includes(sp.ch)||Math.random()<SPECIAL_P))continue;const c=GUESTS.filter(g=>g.sex===sp.sex&&!used.has(g));if(!c.length)continue;
+  const g=c[Math.random()*c.length|0];used.add(g);Object.assign(g,{name:sp.name,v:sp.sv,body:sp.body,style:sp.style,L:sp.L,ch:sp.ch,file:null})}}
+// own lines for a special guest: same moment (the key the generic line came from), their own words
+function ownLine(g,S,t,set){const L=g&&g.L&&(set?g.L[set]:g.L);if(!L)return t;if(Array.isArray(S))return Array.isArray(L)?pick(L):t;for(const k in S)if(S[k].includes(t)&&L[k])return pick(L[k]);return t}
+GUESTS.forEach(g=>{if(g.ch){const f=makeKay(scene,{ch:g.ch});f.sex=g.sex;FIGS.push(f);g.fig=f}else g.fig=figure(g.file,g.sex);g.fig.visible=false});
 const BJ_TABLE={x:0,z:-6};
 const SEAT_A=[-.5,.5];// left, right stools (angle on the table)
 let seats=[null,null];// guests at the blackjack table
@@ -544,7 +571,7 @@ function stepTalk(dt){bubCool-=dt;const el=$('npcBub');
   if(V3.z>1){el.style.display='none'}else{el.style.display='block';const hw=el.offsetWidth/2+8;el.style.left=Math.max(hw,Math.min(innerWidth-hw,(V3.x+1)/2*innerWidth))+'px';el.style.top=((1-V3.y)/2*innerHeight)+'px'}}return}
  if(bubCool>0)return;
  const all=roam.concat(seats.filter(Boolean)).filter(g=>!g.errHold);
- for(const g of all){const d=g.fig.position.distanceTo(kay.position);if(d<3.2){bubG=g;bubTime=2.8;bubCool=7+Math.random()*5;el.textContent=pick(LOBBY_LINES);if(Math.random()<.4)hVoice(g.v,el.textContent);/* sometimes out loud (2026-12-07 user request) */break}}}
+ for(const g of all){const d=g.fig.position.distanceTo(kay.position);if(d<3.2){bubG=g;bubTime=2.8;bubCool=7+Math.random()*5;el.textContent=ownLine(g,LOBBY_LINES,pick(LOBBY_LINES),'lobby');if(Math.random()<.4)hVoice(g.v,el.textContent);/* sometimes out loud (2026-12-07 user request) */break}}}
 
 // ---------- errands (2026-12-06 user choice, mockup docs/mockups/casino_errand.html, guide A): a guest with a gold ! asks Kay
 // to take something to another guest for a $20-60 tip. Only while chips < $200 (2026-12-07 user choice), no count limit. Guide: ! over the guest + edge arrow
@@ -915,7 +942,7 @@ let lastV=0;function vSay(v,t){const n=performance.now();if(n-lastV<1500)return;
 let dT;function dsay(kind,k,p){if(Math.random()>p)return;const t=pick({bj:DLN_BJ,bac:DLN_BAC,hold:DLN_HOLD}[kind][k]);if(performance.now()-lastV<1500)return;hVoice(DV[kind],t);
  const b=$({bj:'bubble',bac:'bBubble',hold:'hBubble'}[kind]);if(+getComputedStyle(b).opacity>.1)return 1;b.textContent='Dealer: "'+t+'"';b.style.opacity=1;clearTimeout(dT);
  dT=setTimeout(()=>{if(b.textContent.startsWith('Dealer'))b.style.opacity=0},2400);return 1}
-function gsay(i,t,p){if(p!==undefined&&Math.random()>p)return;if(Math.random()<.5)vSay(seats[i]&&seats[i].v,t);const b=$(i?'gbubR':'gbubL');b.textContent=t;b.style.opacity=1;clearTimeout(gbT[i]);gbT[i]=setTimeout(()=>b.style.opacity=0,2200)}
+function gsay(i,t,p){if(p!==undefined&&Math.random()>p)return;t=ownLine(seats[i],GL,t,'bj');if(Math.random()<.5)vSay(seats[i]&&seats[i].v,t);const b=$(i?'gbubR':'gbubL');b.textContent=t;b.style.opacity=1;clearTimeout(gbT[i]);gbT[i]=setTimeout(()=>b.style.opacity=0,2200)}
 function guestWantsHit(g){const t=total(g.hand),up=cv(D[0]);if(g.style==='bold')return t<17||(t===17&&isSoft(g.hand));return t<12||(t<17&&up>=7)}
 
 function renderBet(){
@@ -1054,7 +1081,7 @@ const LNB={
 const GLB={bet:["Banker. Always banker.","Player's due.","Feeling a tie tonight.","Same as last time."],win:["Drinks on me!","Yes!","Easy."],lose:["Oh well.","Next one's mine.","Ugh."],
  join:["Mind if I sit?","Room for one more?"],leave:["Good luck, Kay.","I'm out. Have fun."]};
 const bgT=[0,0];
-function bgsay(i,t,p){if(p!==undefined&&Math.random()>p)return;if(Math.random()<.5)vSay(bseats[i]&&bseats[i].v,t);const b=$(i?'bgbubR':'bgbubL');b.textContent=t;b.style.opacity=1;clearTimeout(bgT[i]);bgT[i]=setTimeout(()=>b.style.opacity=0,2200)}
+function bgsay(i,t,p){if(p!==undefined&&Math.random()>p)return;t=ownLine(bseats[i],GLB,t,'bac');if(Math.random()<.5)vSay(bseats[i]&&bseats[i].v,t);const b=$(i?'bgbubR':'bgbubL');b.textContent=t;b.style.opacity=1;clearTimeout(bgT[i]);bgT[i]=setTimeout(()=>b.style.opacity=0,2200)}
 let bbT;function bsay(t,p){if(p!==undefined&&Math.random()>p)return;if(Math.random()<.5)vSay('af_bella',t);const b=$('bBubble');b.textContent='Kay: "'+t+'"';b.style.opacity=1;clearTimeout(bbT);bbT=setTimeout(()=>b.style.opacity=0,2600)}
 function renderBSeat(i){const el=$('bseat'+i),g=bseats[i];
  if(!g){el.innerHTML='<div class="empty">EMPTY SEAT</div>';return}const c=STC[g.stK||'ready'];
@@ -1173,7 +1200,7 @@ const hVC={};function hVoice(v,t){if(!soundOn||!v||!t)return;const u='voice/'+v+
  lastV=performance.now();try{const a=hVC[u]||(hVC[u]=new Audio(u));a.currentTime=0;a.volume=.9;const r=a.play();if(r)r.catch(()=>{})}catch(e){}}
 let hst='done',HP=[],hBoard=[],hPot=0,hCurBet=0,hMinR=BB,hBtn=-1,hTurn=-1,hSize='half',hKayRes=null,hDeck=[],hStreet='',hShow=false,hKayLast='';
 const hbT={};
-function hgsay(i,t,p){if(p!==undefined&&Math.random()>p)return;const b=document.querySelector('#htag'+i+' .hbub');if(!b)return;hVoice(hseats[i]&&hseats[i].v,t);b.textContent=t;b.style.opacity=1;clearTimeout(hbT[i]);hbT[i]=setTimeout(()=>{const x=document.querySelector('#htag'+i+' .hbub');if(x)x.style.opacity=0},2000);return 1}
+function hgsay(i,t,p){if(p!==undefined&&Math.random()>p)return;t=ownLine(hseats[i],GLH,t,'hold');const b=document.querySelector('#htag'+i+' .hbub');if(!b)return;hVoice(hseats[i]&&hseats[i].v,t);b.textContent=t;b.style.opacity=1;clearTimeout(hbT[i]);hbT[i]=setTimeout(()=>{const x=document.querySelector('#htag'+i+' .hbub');if(x)x.style.opacity=0},2000);return 1}
 let hkT;function hsay(t,p){if(p!==undefined&&Math.random()>p)return;hVoice('af_bella',t);const b=$('hBubble');b.textContent='Kay: "'+t+'"';b.style.opacity=1;clearTimeout(hkT);hkT=setTimeout(()=>b.style.opacity=0,2600);return 1}
 const kayP=()=>HP.find(p=>p.kay);
 const tmEl=(c,back)=>'<div class="tm'+(back?' b':red(c)?' r':'')+'">'+(back?'':c.r+'<small>'+c.s+'</small>')+'</div>';
@@ -1336,7 +1363,7 @@ const MIA_V='af_nova';// MIA's voice (2026-12-06 user choice #7), lines made by 
 let barTop=[],barT=null,barKT=null,barGT=null,barGlass=null,barBusy=false;
 function barSay(t){$('barSayT').textContent=t;$('barSay').style.opacity=1;hVoice(MIA_V,t)}
 function barKay(t,d){clearTimeout(barKT);barKT=setTimeout(()=>{const b=$('barK');b.textContent='Kay: "'+t+'"';b.style.opacity=1;hVoice('af_bella',t);barKT=setTimeout(()=>b.style.opacity=0,2800)},d||0)}
-function barGuest(){const gs=[0,1].filter(i=>barSeats[i]);if(!gs.length)return;const i=pick(gs),g=barSeats[i];barGSay(i,g,pick(BARG))}
+function barGuest(){const gs=[0,1].filter(i=>barSeats[i]);if(!gs.length)return;const i=pick(gs),g=barSeats[i];barGSay(i,g,ownLine(g,BARG,pick(BARG),'bar'))}
 function barGSay(i,g,t){const el=$('barG');hVoice(g.v,t);
  el.innerHTML='<b>'+g.name+'</b>'+t;el.style.left=i?'auto':'8px';el.style.right=i?'8px':'auto';el.style.opacity=1;clearTimeout(barGT);barGT=setTimeout(()=>el.style.opacity=0,2600)}
 function barTalkUI(){$('barTalk').innerHTML='';barTop.forEach((t,j)=>{const b=document.createElement('button');b.textContent='"'+t[0]+'"';b.onclick=()=>barAsk(j);$('barTalk').appendChild(b)})}
