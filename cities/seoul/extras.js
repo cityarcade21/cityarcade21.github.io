@@ -402,7 +402,7 @@ function roadEdge(px,pz,road){const M=window.CITY_MAP,N=M.nodes,rid=M.names.inde
 // 엔진 건물 벽은 뚫을 수 없어서, 가게 안을 먼저 그리고(renderOrder -0.8) 벽 바로 앞 투명 판(-0.7, 색 없이 깊이만 씀)이 그 자리의 벽을 가린다. 안에서는 그 판이 뒷면이라 안 그려져 밖이 보임.
 // 부딪힘: 처음 가까이 오면 그 건물(b)에 open을 붙여 가게 자리를 건물에서 빼고, CX.walkBlock이 유리·벽·가구를 막아 문으로만 드나듦. o: {x,z 벽 위 가운데, nx,nz 바깥 방향, w 폭, d 깊이, gh 유리 높이, k 꾸밈}
 const WI=[];
-function walkIn(X,par,o){const THREE=X.THREE,K=o.k,w=o.w,d=o.d,gh=o.gh||3.6,DH=1.1,g=new THREE.Group();g.position.set(o.x,0,o.z);g.rotation.y=Math.atan2(o.nx,o.nz);par.add(g);
+function walkIn(X,par,o){const THREE=X.THREE,K=o.k,w=o.w,d=o.d,gh=o.gh||3.6,DH=o.dh||1.1,g=new THREE.Group();g.position.set(o.x,0,o.z);g.rotation.y=Math.atan2(o.nx,o.nz);par.add(g);
   const L=(c,e)=>new THREE.MeshLambertMaterial({color:c,emissive:e==null?0x000000:e,side:THREE.DoubleSide}),rects=[];
   const add=(geo,m,ro)=>{const me=new THREE.Mesh(geo,m);me.renderOrder=ro==null?-.8:ro;g.add(me);return me};
   const bx=(u,y,s,a,b,c,m,blk)=>{add(new THREE.BoxGeometry(a,b,c).translate(u,y,-s),m);if(blk)rects.push([u-a/2,u+a/2,s-c/2,s+c/2])};
@@ -426,7 +426,7 @@ function walkIn(X,par,o){const THREE=X.THREE,K=o.k,w=o.w,d=o.d,gh=o.gh||3.6,DH=1
   for(const [u0,u1] of [[-w/2,-DH],[DH,w/2]]){add(new THREE.PlaneGeometry(u1-u0,gh).translate((u0+u1)/2,gh/2,.05),glM,0);
     const n=Math.max(1,Math.round((u1-u0)/1.6));for(let k=0;k<=n;k++)add(new THREE.BoxGeometry(.07,gh,.08).translate(u0+(u1-u0)*k/n,gh/2,.05),frM,0)}
   add(new THREE.BoxGeometry(w,.08,.1).translate(0,.04,.05),frM,0);add(new THREE.BoxGeometry(w,.1,.1).translate(0,gh-.05,.05),frM,0);add(new THREE.BoxGeometry(2*DH+.1,.22,.16).translate(0,2.55,.05),frM,0);
-  for(const sg of [-1,1])add(new THREE.PlaneGeometry(1.05,2.4).translate(sg*(DH+.55),1.22,-.08),glM,0);
+  {const pw=Math.min(1.05,w/2-DH-.05);for(const sg of [-1,1])add(new THREE.PlaneGeometry(pw,2.4).translate(sg*(DH+pw/2),1.22,-.08),glM,0)}
   add(new THREE.PlaneGeometry(2*DH,1).rotateX(-Math.PI/2).translate(0,.025,.6),L(0x262626),0);
   // 벽 가림 판: 색은 안 쓰고 깊이만 → 그 자리 벽이 안 그려져 가게 안이 보인다(앞면만: 안에서는 안 그려짐)
   add(new THREE.PlaneGeometry(w,gh).translate(0,gh/2,.02),new THREE.MeshBasicMaterial({colorWrite:false}),-.7);
@@ -455,10 +455,11 @@ function shops4(X){const THREE=X.THREE,KF='"Arial","Helvetica",sans-serif',KR='"
   const W=8;
   let E=roadEdge(-13,331,'Seocho-daero 74-gil');
   if(E){{const {g,pl,bx}=mk(E,-4.3);   // 청류벽
-      pl(W+.4,5.5,C(0xd8d6d0),0,2.75,.02);
+      pl(W+.4,1.9,C(0xd8d6d0),0,4.55,.02);   // 유리 위 벽(아래는 걸어 들어가는 가게, 2026-12-11)
       pl(W,1.1,B(tex(512,64,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);txt(x,w,h,'청류벽','900 50px '+KR,'#1c2f6e')})),0,4.8,.1);
       const aw=pl(W,1,C(0x1d6b3a),0,3.9,.5);aw.rotation.x=.9;aw.material.side=THREE.DoubleSide;
-      pl(W-.6,3.2,B(tex(256,100,(x,w,h)=>{x.fillStyle='#ffd9a0';x.fillRect(0,0,w,h);x.fillStyle='#e9c48e';x.fillRect(0,70,w,30);x.fillStyle='#555';for(const xx of [85,170])x.fillRect(xx,0,3,h)})),0,1.75,.08);
+      pl(W-.6,3.2,B(tex(256,100,(x,w,h)=>{x.fillStyle='#ffd9a0';x.fillRect(0,0,w,h);x.fillStyle='#e9c48e';x.fillRect(0,70,w,30);x.fillStyle='#555';for(const xx of [85,170])x.fillRect(xx,0,3,h)})),0,1.75,.08);{const o=g.children[g.children.length-1];g.remove(o)}
+      walkIn(X,X.scene,{name:'cheongryu',x:E.x-E.nz*4.3-E.nx*.12,z:E.z+E.nx*4.3-E.nz*.12,nx:E.nx,nz:E.nz,w:W,d:6,gh:3.6,k:{wall:0xf4f2ee,wallE:0x3a3a38,floor:0x9a9890,floorE:0x1c1c1a,counter:0x1c2f6e,top:0xeeeeee,table:0xd9d4c8,chair:0x2a6fd6,board:'#fff',boardInk:'#1c2f6e'}});
       pl(1.3,1.9,B(tex(64,96,(x,w,h)=>{x.fillStyle='#111';x.fillRect(0,0,w,h);x.fillStyle='#d0503a';x.fillRect(6,8,52,30);x.fillStyle='#f4e8d0';x.beginPath();x.arc(20,23,9,0,7);x.fill();x.fillStyle='#ddd';for(let i=0;i<5;i++)x.fillRect(8,46+i*9,40-i*3,3)})),2.6,1.2,.14);
       for(let i=0;i<3;i++){bx(.42,.45,.42,C(0x2a6fd6),-3.2+i*.6,.23,.6)}
       const sg=new THREE.Mesh(new THREE.CylinderGeometry(.45,.45,.1,20),B(tex(96,96,(x,w,h)=>{x.fillStyle='#fff';x.beginPath();x.arc(48,48,46,0,7);x.fill();x.strokeStyle='#1c2f6e';x.lineWidth=4;x.stroke();txt(x,w,h,'청류벽','900 24px '+KR,'#1c2f6e')})));
@@ -485,9 +486,10 @@ function shops4(X){const THREE=X.THREE,KF='"Arial","Helvetica",sans-serif',KR='"
     walkIn(X,X.scene,{name:'banapresso',x:E.x-E.nx*.12,z:E.z-E.nz*.12,nx:E.nx,nz:E.nz,w:W,d:6,gh:3.6,k:{wall:0xf4a294,wallE:0x40241e,floor:0xeee4da,floorE:0x2a2420,counter:0x3a2620,top:0xf4f0ea,table:0xfafafa,chair:0xff8fb0,frame:0x2b1d18,board:'#3a2620',boardInk:'#ffc2d4'}});done.banapresso=E}
   E=roadEdge(7.6,291,'Gangnam-daero 55-gil');
   if(E){const off=(7.6-E.x)*E.nz-(291-E.z)*E.nx,{g,pl,bx}=mk(E,off);   // 후문: 면 남쪽 부분(북쪽은 옆 건물 2811에 가려짐)
-    pl(3.2,3.6,C(0x5d6670),0,1.8,.03);   // 문틀 둘레 짙은 회색 판
+    pl(3.2,.8,C(0x5d6670),0,3.2,.03);   // 문 위 짙은 회색 판(아래는 걸어 들어가는 후문, 2026-12-11)
     pl(2.4,.55,bnSign('#fff',52),0,3.3,.06);
-    pl(2.2,2.7,B(tex(128,160,(x,w,h)=>{x.fillStyle='#2b1d18';x.fillRect(0,0,w,h);x.fillStyle='#f4a294';x.fillRect(8,8,52,152);x.fillRect(68,8,52,152);x.fillStyle='#c98a6a';x.fillRect(8,100,112,4);x.fillStyle='#ddd';x.fillRect(54,70,3,24);x.fillRect(71,70,3,24)})),0,1.35,.06);
+    pl(2.2,2.7,B(tex(128,160,(x,w,h)=>{x.fillStyle='#2b1d18';x.fillRect(0,0,w,h);x.fillStyle='#f4a294';x.fillRect(8,8,52,152);x.fillRect(68,8,52,152);x.fillStyle='#c98a6a';x.fillRect(8,100,112,4);x.fillStyle='#ddd';x.fillRect(54,70,3,24);x.fillRect(71,70,3,24)})),0,1.35,.06);{const o=g.children[g.children.length-1];g.remove(o)}
+    walkIn(X,X.scene,{name:'banapressoBack',x:E.x+E.nz*off-E.nx*.12,z:E.z-E.nx*off-E.nz*.12,nx:E.nx,nz:E.nz,w:3,d:5.5,gh:2.8,dh:.8,k:{wall:0xf4a294,wallE:0x40241e,floor:0xeee4da,floorE:0x2a2420,counter:0x3a2620,top:0xf4f0ea,table:0xfafafa,chair:0xff8fb0,frame:0x2b1d18,board:'#3a2620',boardInk:'#ffc2d4'}});
     // 세로 돌출 간판: 벽에서 튀어나와 골목 양쪽에서 보임(밤엔 분홍 네온)
     const vs=col=>B(tex(64,256,(x,w,h)=>{x.fillStyle='#3a2620';x.fillRect(0,0,w,h);if(col!=='#fff'){x.shadowColor='#ff4f8a';x.shadowBlur=10}x.save();x.translate(w/2,h/2);x.rotate(Math.PI/2);x.font='bold 40px '+KF;x.fillStyle=col;x.textAlign='center';x.textBaseline='middle';x.fillText('banapresso',0,2);x.restore()}),{side:THREE.DoubleSide});
     bx(.06,.06,.7,C(0x222222),1.9,3.9,.35);bx(.06,.06,.7,C(0x222222),1.9,2.3,.35);
