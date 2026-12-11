@@ -907,3 +907,4 @@
 - (0.356) 2026-12-11 배포: 운전게임 주인공 요정(PIXIE) 추가, 요술봉·고르기 카드 날개·대체 사진
 - 2026-12-11 새 인물 NAVIS(네이비스) 3D 모델·가벼운 모델 chars/navis/(게임 미연결), 고르기 카드 3×2 시안 docs/mockups/navis_card_3x2.jpg, 기록 tools/characters/makehuman/vega/README.md
 - 2026-12-11 NAVIS: 금속 발 A(각진 장갑 발)로 chars/navis 바꿈, 대사 초안 docs/NAVIS_LINES.md, 목소리 A 선택(게임 미연결, 네이비스2)
+- 2026-12-11 NAVIS: 대사 182줄 승인, 목소리 sfx/navis 182개(Kokoro af_kore .92), tools/voice/navis_lines.py (게임 연결은 PO 세션, 네이비스2)
