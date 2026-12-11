@@ -34,3 +34,9 @@
 - looks 값 추가: scalp(머리카락 밑 두피를 머리색으로 칠하는 거리), tiara_on:"skull"(티아라를 머리뼈 모양에 얹음), tiara_off
 - 뺀 것: O4saken long01(1471, 가닥이 흩어져 지저분), Princess Irulan Wig(126, 다른 작품 인물 이름)
 - 알려진 흠: 두피 칠 가장자리가 계단처럼 각짐(1·6·10번 이마선), 3~5번은 앞머리가 한쪽 눈썹을 덮음, 삼각형 4천~1만(6번 19,214)이라 게임용은 줄여야 함
+
+## 얼굴 폭 4단계 (2026-12-11, 사용자 선택: 머리 2번 = comm/h2477 단정한 올림머리, "얼굴이 넓적하다, 갸름하게")
+
+- 시안 `docs/mockups/princess_slim_4.jpg`(맨 위 NOW = 지금), 값 `faces/slim/s1~s4.json`(l04 + 얼굴 폭): 1 조금 갸름 / 2 갸름 / 3 많이 갸름·뾰족한 턱 / 4 갸름 + 볼살 빼고 조금 길게
+- 넓어 보인 까닭: 2번 얼굴의 높은 광대 값(cheek-bones-incr .45), 차이를 1.4배로 키운 것, 올림머리라 얼굴 옆선이 다 드러난 것
+- 만들기: `HAIR=comm/h2477 ONLYF=1 bash make_base_p.sh … faces/slim/sN.json` 한 번으로 얼굴(face_morph.py)과 머리(hair_swap.py)를 같이 만든다
