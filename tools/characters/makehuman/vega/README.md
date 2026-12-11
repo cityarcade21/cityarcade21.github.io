@@ -59,3 +59,10 @@
 - 3×2 시안 `docs/mockups/navis_card_3x2.jpg`(왼쪽 a: 여섯째 칸에 "곧 추가" 카드, 오른쪽 b: 여섯째 칸 비우고 아래 띠 그대로). 도구 `node tools/tests/navis_card_shot.js <접두어> a|b`(서버 8802). 바뀌는 스타일: `#chList{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}`, `.chF` 높이 168px, 이름 17px(긴 이름 13px). a는 NEXT 단추와 붙어 여백 필요
 - 소개 문구는 임시 "Half machine"
 - 사용자 결정(2026-12-11): 3×2 배열 a안, 소개 문구 "Half machine". 게임 연결은 PO 세션에 요청함
+
+## 대사·목소리·금속 발 후보 (2026-12-11, 세션 "네이비스2", 사용자 선택 기다리는 중)
+
+- 목소리 후보 `docs/mockups/navis_voice_ABCD.mp3`(Kokoro, 잭과 같은 준비 `tools/voice/jack_lines.py`). 금속 울림 M = ffmpeg `aecho=0.8:0.75:11|17:0.35|0.25,highpass=f=140`
+  - A af_kore 속도 .92, 효과 없음 / B bf_emma .95 + M / C af_nicole 1.0 + M + `flanger=delay=3:depth=2:speed=0.3:width=40` / D af_sarah .95, 음높이 0.9배 + 55Hz 사인 곱(0.7 섞음) + M
+- 대사 말투 후보: A 기계 보고형 / B 건조한 비꼼 / C 반은 사람(기억이 스침). 고르면 잭과 같은 상황 19가지로 `docs/NAVIS_LINES.md`를 만들 것
+- 금속 발 후보 `docs/mockups/navis_foot_4.png`(그림 원본 navis_foot_4.html): A 매끈한 장갑 발 / B 두 갈래 발끝 / C 굽 있는 칼날 발 / D 드러난 뼈대 발. 고르면 `gear_vega.py`에 발 부품을 만들고 shoes03을 뺄 것
