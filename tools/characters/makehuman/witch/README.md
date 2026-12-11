@@ -188,3 +188,4 @@
 - 게임: chars/deepdark/body.jpg만 바뀜(모델 json·다른 그림은 같음). 사용자 선택 "모아서 배포" — 배포 요청은 다른 작업과 함께 보낼 것(아직 안 보냄)
 - 가슴 아랫선 각짐: `witch/subdiv_bust.py`(꼭지 둘레 R 2.3 안 Loop 나누기 2번, 삼각형 2.7만→5.3만, 크기 차이 1mm 안팎). 사용자 선택 적용 → make_witch.sh 끝(게임용 모델을 만든 뒤라 게임 파일은 그대로, BUSTSD= 빈 값이면 끔)
 - 초승달 머리 장식(moon) 뺌: gear_witch.py(MOON=1이면 넣음), chars/deepdark/deepdark_game.json에서 moon 메시 지움, 카드 사진 img/chars/deepdark.webp 다시 찍음(사용자 선택, 배포 대기)
+- 기본 서 있기 손(카드 대기 동작, chars/idle.js): 손가락별 굽힘 fins 추가(없으면 예전대로), 딥다크 B 우아한 손 fin 30·fins [12,42,34,18](사용자 선택), 카드 사진 다시 찍음. 배포 때 index.html의 idle.js?v= 올려야 함
