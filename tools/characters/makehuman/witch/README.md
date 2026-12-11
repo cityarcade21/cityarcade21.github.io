@@ -198,3 +198,11 @@
 - 사용자에게 마지막으로 낸 질문(답 없음): 1 세 가지 모아 배포 요청(권장) / 2 실제 주소 확인 / 3 칵테일 드레스 다듬기(하이힐·화장 피부) / 4 몸 전체 자세 후보(허리 손·마법 손짓) / 5 전부
 - 남은 흠: 점프 사진 손끝 화면 위에 닿음, 정수리 빈 곳은 재현 못 함
 - 재료 다시 받기: 위 "마녀2 인수인계"(MPFB2·기본 재료·머리 h2667 + `pip install scipy`). 맨몸 모델: shoes에 no_delete 넣은 설정으로 `SOFT= JIG= CFG=<설정> bash witch/make_witch.sh <재료> <출력>` 뒤 coat·cat·book·shoes 빼고 body 그림 skin_base.jpg. 카드 사진은 저장소 뿌리에서 `python3 -m http.server 8802` 켜고 `node tools/characters/card_photo.js deepdark <png>`(끝나면 서버 끄기)
+
+## 딥다크9: 칵테일 드레스 하이힐·화장 피부 + 자세 후보 (2026-12-11)
+
+- 화장 피부: `MAKEUP=1 python3 -I witch/paint_witch.py <모델> <skin_base.png> <skin_mk.jpg>` → 옷 칠 없이 입술·눈화장만. 드레스 몸 tex를 이것으로
+- 하이힐: `python3 witch/heels.py <드레스 모델> <출력> kal_heels_black.jpg` — 부츠 빼고 outfits/game_heels_pump.py(MODE=room)로 딥다크 발에 펌프스를 짜고 footMorph를 몸에 바로 더함. 출력 `heel`(foot 40·toe 40·lift 0.582 모델 단위). 찍을 때 post 끝에 `;for(const s of ['l','r']){BB['foot_'+s].quaternion.multiply(qa(X,40));BB['ball_'+s].quaternion.copy(qa(X,-40))};__S.g2.position.y=0.8676;`(0.1×(−바닥 y −8.576)+0.01)
+- 순서: 드레스 몸 = SOFT=2 JIG= + shoes no_delete 설정으로 make_witch → coat·cat·book 빼고 tex skin_mk.jpg → makehuman 폴더에서 kay_outfit.py(도구 `outfits/cocktail.py`, POST는 위 칵테일 항목 그대로) → heels.py. 구두 바닥이 땅에 닿고 발 뚫림 없음
+- 종아리 뒤 세로 밝은 띠: 맨발 맨몸에서도 똑같이 보이는 조명 그림자(드레스와 무관)
+- 자세 후보(맨몸, 사진은 스크래치만): A poses.json 1(한 손 허리·짝다리) / B 두 손 허리 / C poses.json 3(마법 손짓, 손 open) / D 두 팔 펼쳐 주문(l raise 55 fwd 35 elbow 35, r raise 75 fwd 25 elbow 25, 손 open). 두 손 앞으로 내민 판은 좀비처럼 보여 버림
