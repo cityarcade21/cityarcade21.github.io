@@ -121,3 +121,10 @@
 - 사용자 선택: 1번 자세(몸 값은 그대로, 위팔을 몸에 붙이고 손을 가슴 아래에서 구슬을 감쌈) → 확정 스킬 자세 `ember/skill_pose.json`(= skill/skill_shots1.json). ember.json은 바꾸지 않음
 - 고쳐 정함(2026-12-11 사용자 "두 손을 앞으로 뻗어 손바닥을 펼친 자세"): 스킬 자세 = 마법 자세 1번. `ember/skill_pose.json`(상반신 앞·전신 비스듬히 2장, 손바닥마다 앞에 주황 불씨 빛), 그림 `docs/mockups/ember_skill_pose.jpg`. 흠: 앞으로 뻗으면 소매 끝 안쪽 흰 면이 보임
 - 가슴 모으기 후보(앞으로 뻗은 스킬 자세, 2026-12-11 사용자 "가슴모으기"): 그림 `docs/mockups/ember_skill_chest4.jpg`. 1 지금 · 2 `breast/breast-dist-decr` 0.5 · 3 같은 값 1.0 · 4 = 3 + 위팔을 안쪽으로 모음(`skill/skill_pose_armsin.json`)
+
+## 가슴 모으기 3번 확정 + 가슴 크기 단계 후보 (2026-12-11)
+
+- 사용자 선택: 가슴 모으기 3번 → `ember.json`에 `breast/breast-dist-decr` 1.0 넣음(모든 자세에 적용)
+- 사용자 "가슴크기 더 크게 단계별로": 그림 `docs/mockups/ember_bust4.jpg`(지금 + 1~4, 위: 상반신 앞 / 가운데: 위에서 비스듬히 / 아래: 전신 비스듬히). `breast/female-…-maxcup-…` 네 값에 1 ×1.35 · 2 ×1.7 · 3 ×2.05 · 4 ×2.4를 곱함. 코트는 몸에 맞춰 다시 만들어짐
+- 흠: 가슴을 모은 지금 모습은 V 바닥에 흰 틈이 보임(크기를 키운 후보에서는 거의 안 보임)
+- 질문 보기 규칙 바뀜(2026-12-11): 보기는 a·b·c·d 글자, 숫자는 후보 번호(CLAUDE.md)
