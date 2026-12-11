@@ -26,7 +26,7 @@ Image.new('RGB',(8,8),(210,123,208)).save(O+'/skin.jpg')
 python3 -c "
 import json,sys,os
 j=json.load(open('vega/vega.json'))
-b=os.environ.get('VG_BODY')
+b=os.environ.get('VG_BODY') or 'vega/bodies/final.json'   # 확정 체형(2026-12-11 사용자: 4x3의 3번 + 가슴 안 처지게)
 if b: j['targets'].update(json.load(open(b)))
 json.dump(j,open(sys.argv[1],'w'))" $O/body_cfg.json
 python3 -I build.py $M $R/sys $O $O/body_cfg.json | tail -1

@@ -1,0 +1,11 @@
+{
+"breast/female-young-averagemuscle-averageweight-maxcup-averagefirmness": 0.13,
+"breast/female-young-averagemuscle-averageweight-maxcup-maxfirmness": 0.78,
+"breast/female-young-averagemuscle-minweight-maxcup-averagefirmness": 0,
+"breast/female-young-averagemuscle-minweight-maxcup-maxfirmness": 0,
+"buttocks/buttocks-volume-incr": 0.4,
+"torso/measure-hips-circ-incr": 0.2,
+"hip/hip-scale-depth-incr": 0.1,
+"breast/breast-trans-up": 0.5,
+"breast/breast-volume-vert-up": 0.5
+}

@@ -41,3 +41,4 @@
 - 찍기 `body_shots.json`(비스듬히·옆·뒤), 묶기 `python3 body_sheet.py <사진폴더/> <저장.jpg>`
 - 흠: 엉덩이를 키우면 허벅지 바깥 빛 줄이 끊겨 보임, B4는 가슴판 아래 끝이 들뜸
 - 4×3 12종(사용자 요청 "4x3 12개", `docs/mockups/vega_body_4x3.jpg`): `bodies/g01~g12.json`, 조합 `bodies/grid.json`(가로 가슴 B1~4, 세로 엉덩이 H1~3 = 부피·둘레·앞뒤 (.4,.2,.1)/(.85,.5,.32)/(1.3,.8,.5)), 묶기 `grid_sheet.py`
+- 체형 확정 후보(2026-12-11 사용자: "3인데 가슴 안 처지게"): `bodies/final.json`(make_vega.sh 기본값) = g03(가슴 3·엉덩이 1)에서 단단함 값을 최대 쪽으로(평균 .13·최대 .78), breast-trans-up .5, breast-volume-vert-up .5. 전후 비교 `docs/mockups/vega_body_lift.jpg`(A 전, B 후)
