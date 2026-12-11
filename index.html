@@ -4823,8 +4823,9 @@ function kayWalk(K,dt,sp){
   B.pelvis.quaternion.setFromAxisAngle(_kY,tw*.07);
   B.spine_01.quaternion.setFromAxisAngle(_kX,(.03+KR.lean*run)*mv+Math.sin(elapsed*1.6)*.008*(1-mv)).multiply(q.setFromAxisAngle(_kY,-tw*.1));
   B.spine_03.quaternion.setFromAxisAngle(_kY,-tw*.07);
-  B.neck_01.quaternion.setFromAxisAngle(_kY,-1.2*DEG).multiply(q.setFromAxisAngle(_kX,.2*DEG-.06*run*mv));
-  B.head.quaternion.setFromAxisAngle(_kY,-1.8*DEG+tw*.05).multiply(q.setFromAxisAngle(_kX,2.4*DEG*(1-mv)-.07*run*mv));
+  const nk=(window.__nk??(window.__KA[kayModel.ch]||{}).nk??0)*DEG;   // nk: 목을 뒤로 세우는 각도(도). 머리는 같은 만큼 되돌려 얼굴은 정면 그대로(거북목 고침, 시험은 window.__nk)
+  B.neck_01.quaternion.setFromAxisAngle(_kY,-1.2*DEG).multiply(q.setFromAxisAngle(_kX,.2*DEG-.06*run*mv-nk));
+  B.head.quaternion.setFromAxisAngle(_kY,-1.8*DEG+tw*.05).multiply(q.setFromAxisAngle(_kX,2.4*DEG*(1-mv)-.07*run*mv+nk));
   kayShoulder(K);kayJig(K,dt,JIG.walk);
 }
 /* 가슴 출렁임(2026-12-06 사용자 승인 세기, Room1009와 같음: 용수철 170·감쇠 9, 1/240초 간격, 최대 벗어남 약 3cm). 모델의 breast_l·breast_r 뼈(티셔츠 점만 묶여 있음)를 움직인다.
