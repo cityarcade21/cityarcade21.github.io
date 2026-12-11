@@ -110,3 +110,10 @@
 - `bash make_all.sh <작업>` 한 번이면 됨: 얼굴 2번 + 입술 4번 + 머리 2477 → `EAR=0.55 face_oval.py … 0.10 1.7 0.07 0.09` → `make_princess.py … looks/v1_nobun.json`(분홍 드레스 확정, 머리 0.95, 눈코입 0.95, 화장)
 - 사진: `docs/mockups/princess_full_{front,side,back}.jpg`, `princess_face_close.jpg`
 - 다음 일: 게임용 몸으로 옮기기(몸·치아·머리카락 줄이기), 줄인 모델의 어깨 소매 삐져나옴, 운전석에 앉을 때 치마, 게임 연결, 이름·대사
+
+## 다양한 각도·포즈 10장 (2026-12-11, 공주3 세션, 사용자 요청)
+
+- 사진 `docs/mockups/princess_pose10_01~10.jpg`(1080×1620), 한 장 모음 `princess_pose10_sheet.jpg`. 자세 값 `princess_pose10.json`
+- 1 정면 손 흔들기 / 2 비스듬히 두 손 허리 / 3 옆모습 / 4 뒤에서 뒤돌아보기(노을) / 5 아래에서 올려다봄, 두 팔 벌림 / 6 위에서 내려다봄 / 7 무릎 굽혀 인사(노을) / 8 가슴 앞 두 손 모음 / 9 상반신 가까이(밤) / 10 한 팔 뻗어 가리키기(밤)
+- 찍기: `bash make_all.sh <작업>` → `VW=1080 VH=1620 MHDIR=<작업>/out MODEL=princess.json python3 ../gallery/run.py princess_pose10.json <접두어>`
+- 흠: 치마가 다리를 따라 움직이지 않아 7번 무릎 굽힘이 안 보임, 8번 손이 가슴 앞에서 살짝 가려짐, 손가락 모양(5·10번)이 조금 딱딱함
