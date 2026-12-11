@@ -4757,11 +4757,31 @@ function stepWalker(dt){
   w.y+=(gy-w.y)*Math.min(1,dt*12);
 
 }
+/* 맨손 공격(2026-12-11 사용자 요청: 내린 상태에서 PC X·왼쪽 클릭). 걷기 자세 위에 팔·몸통만 덮어쓴다.
+   방향은 몸 기준(앞 +z, 오른쪽 -x)으로 주고, 뼈를 그 방향으로 돌린다(idle.js 팔 늘어뜨리기와 같은 방식). PUNCH: 후보 값(시안 docs/mockups/punch_cands) */
+const PUNCH=window.__PU={dur:.42,c:{r:[[.35,-.75,.45],[-.25,.85,.45]],l:[[-.35,-.7,.5],[.3,.85,.4]],tw:-14},
+  s:{r:[[-.12,.12,1],[0,.05,1]],tw:24,lean:6}};
+const _uv=new THREE.Vector3(),_uv2=new THREE.Vector3(),_uq=new THREE.Quaternion(),_uq2=new THREE.Quaternion(),_uq3=new THREE.Quaternion();
+function aimBone(K,bn,cn,d,wt){if(wt<=0)return;const b=K.B[bn],c=K.B[cn];K.root.updateMatrixWorld(true);
+  b.getWorldPosition(_uv);c.getWorldPosition(_uv2);const cur=_uv2.sub(_uv).normalize(),tg=_uv.set(d[0],d[1],d[2]).normalize().applyQuaternion(K.root.quaternion);
+  _uq.setFromUnitVectors(cur,tg);b.getWorldQuaternion(_uq2);_uq.multiply(_uq2);b.parent.getWorldQuaternion(_uq3).invert();_uq3.multiply(_uq);b.quaternion.slerp(_uq3,wt)}
+function kayPunch(K,w,dt){
+  const F=window.__pf;let u=F?F.u:w.pu;if(!F){if(u===undefined||u>=1)return;u=w.pu=Math.min(1,u+dt/PUNCH.dur)}
+  const C=F&&F.c?F.c:PUNCH,cc=C.c||PUNCH.c,ss=C.s||PUNCH.s,sm=x=>x<0?0:x>1?1:x*x*(3-2*x);
+  const g=sm(u/.22)*(1-sm((u-.7)/.3)),s=sm((u-.22)/.16)*(1-sm((u-.55)/.25));   // g: 주먹을 턱 앞으로 모으는 정도, s: 뻗는 정도
+  const B=K.B,mix=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k];
+  const tw=((cc.tw||0)*(1-s)+(ss.tw||0)*s)*g*DEG,ln=(ss.lean||0)*s*g*DEG;
+  B.spine_02.quaternion.setFromAxisAngle(_kY,tw*.5).multiply(_uq2.setFromAxisAngle(_kX,ln*.5));B.spine_03.quaternion.multiply(_uq.setFromAxisAngle(_kY,tw*.5)).multiply(_uq2.setFromAxisAngle(_kX,ln*.5));
+  B.head.quaternion.multiply(_uq.setFromAxisAngle(_kY,-tw*.8));
+  const R0=mix(cc.r[0],ss.r[0],s),R1=mix(cc.r[1],ss.r[1],s);aimBone(K,'upperarm_r','lowerarm_r',R0,g);aimBone(K,'lowerarm_r','hand_r',R1,g);
+  if(cc.l){aimBone(K,'upperarm_l','lowerarm_l',cc.l[0],g);aimBone(K,'lowerarm_l','hand_l',cc.l[1],g)}
+  const fk=g;if(fk>0||K.pfk){K.pfk=fk;K.fc=-1;for(const s2 of ['l','r']){const sg=s2==='l'?1:-1;['index','middle','ring','pinky'].forEach((f,i)=>{[['01',.9],['02',1.1],['03',.8]].forEach(([j,k])=>B[f+'_'+j+'_'+s2].quaternion.setFromAxisAngle(K.fk[s2],sg*((12+4*i)*k+(70-12-4*i)*k*fk)*DEG))})}}
+}
 function animWalker(dt){
   const w=walker,P=w.P;if(!P||!P.root.visible)return;
   P.root.position.set(w.x,w.y,w.z);P.root.rotation.y=w.h;
   if(P.T){toonWalk(P.T,dt,w.speed);return}
-  if(P.K){kayWalk(P.K,dt,w.speed);return}
+  if(P.K){kayWalk(P.K,dt,w.speed);kayPunch(P.K,w,dt);return}
   if(!P.mixer)return;
   const s=w.speed,tg=s<.15?'idle':s<2.6?'walk':'run',k=Math.min(1,dt*9);
   for(const n in P.wt){P.wt[n]+=((n===tg?1:0)-P.wt[n])*k;P.acts[n].setEffectiveWeight(P.wt[n])}
