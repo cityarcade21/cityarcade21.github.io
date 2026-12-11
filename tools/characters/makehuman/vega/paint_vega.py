@@ -78,6 +78,8 @@ def color(p, f, px):
         c[fr & (np.abs(x) < 0.022) & (y < 5.0)] = LN
         vn = 6.3 - 0.9 * np.clip(1 - np.abs(x) / 0.85, 0, 1)
         c[tor & (z > 0.2) & (np.abs(y - vn) < 0.07) & (np.abs(x) < 1.2)] = TRIM
+        if LOOK.get('plates'):   # 배: 속 뼈대 갈비 줄
+            ab = tor & (y > 2.5) & (y < 4.75); c[ab] = (A2 * (0.75 + 0.6 * ((y[ab] * 4.5) % 1 < 0.3))[:, None]); c[ab & (np.abs(x) < 0.16) & (z > 0.3)] = STEEL
         bk = tor & (z < 0.0) & (np.abs(x) < 0.14); c[bk] = STEEL; c[bk & ((y * 2.6) % 1 < 0.16)] = LN
         belt = (y > 2.15) & (y < 2.5) & (hand < .5) & (arm < .5); c[belt] = STEEL; c[belt & (np.abs(x) < 0.26) & (z > 0.5)] = TRIM
         nk = (head < .5) & (y > 6.5) & (y <= 7.42) & (np.abs(x) < 1.0); c[nk] = STEEL * (1.25 - 0.45 * ((y[nk] * 6) % 1 < 0.3))[:, None]

@@ -16,7 +16,7 @@ out[l[...,0]<.12]=[8,6,12]
 Image.fromarray(np.dstack([np.clip(out,0,255),e[...,3]]).astype(np.uint8)).save(O+'/vg_eye.png')
 la=np.asarray(Image.open(R+'/sys/eyelashes/eyelashes02/eyelashes02.png').convert('RGBA')).copy();la[...,:3]=[30,14,40];Image.fromarray(la).save(O+'/vg_lash.png')
 s=np.asarray(Image.open(R+'/sys/clothes/shoes03/shoes03_diffuse.png').convert('RGB')).astype(float);l=s.mean(2);l=l/np.median(l)
-Image.fromarray(np.clip(np.clip(l,.5,2)[...,None]*np.array([24,20,36]),0,255).astype(np.uint8)).resize((512,512)).save(O+'/vg_shoes.jpg')
+Image.fromarray(np.clip(np.clip(l,.5,2)[...,None]*np.array([40,43,54]),0,255).astype(np.uint8)).resize((512,512)).save(O+'/vg_shoes.jpg')
 for src,dst in [('teeth/teeth_base','teeth.jpg'),('tongue/tongue01','tongue.jpg')]:
   f=[x for x in glob.glob(R+'/sys/'+src+'/*') if x.endswith(('png','jpg')) and 'normal' not in x and 'spec' not in x][0]
   im=Image.open(f).convert('RGB');im.thumbnail((256,256));im.save(O+'/'+dst)

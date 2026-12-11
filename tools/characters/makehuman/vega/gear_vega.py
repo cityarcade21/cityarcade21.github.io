@@ -34,8 +34,8 @@ out = []
 # 흰 줄: 이마 위에서 정수리 넘어 목덜미까지
 cw = LOOK['crest']
 on = hd & (np.abs(x) < cw + 0.1) & (((z > 0.2) & (y > 8.62)) | ((z <= 0.2) & (y > 7.65)))
-prof = np.clip((cw + 0.06 - np.abs(x)) / 0.07, 0, 1) * np.clip((y - np.where(z > 0.2, 8.62, 7.65)) / 0.25, 0, 1)
-out.append(shell(on, 0.02 + LOOK['crestH'] * prof, U_WHT if LOOK['crestcol'] == 'w' else U_AMB, 'crest', 3))
+prof = np.clip((cw + 0.06 - np.abs(x)) / 0.07, 0, 1) * np.clip((y - np.where(z > 0.2, 8.62, 7.65)) / np.where(z > 0.2, 0.5, 0.25), 0, 1)
+out.append(shell(on, 0.012 + LOOK['crestH'] * prof, U_WHT if LOOK['crestcol'] == 'w' else U_AMB, 'crest', 3))
 if LOOK['plate']:
     lim = 8.34 + 0.75 * np.clip(z - 0.35, 0, 2) - 0.3 * np.clip(-z, 0, 1)
     px_ = np.abs(x) if LOOK['plate'] == 2 else -x
@@ -51,6 +51,36 @@ def sphere(c, r, uv, V, T, UVs, n=10):
     for i in range(n):
         for j in range(n * 2):
             a = o + i * n * 2 + j; b = o + i * n * 2 + (j + 1) % (n * 2); T += [(a, b, a + n * 2), (b, b + n * 2, a + n * 2)]
+# 장갑판(2026-12-11 사용자: "옷이 아니고 사이보그로"): 가슴·골반·위팔·아래팔·허벅지·정강이에 두께 있는 판을 올리고, 관절·배·목은 속 뼈대(칠)가 드러나게 둔다
+if LOOK.get('plates'):
+    pc = np.zeros((4, 16, 3), np.uint8); pc[:, :8] = LOOK.get('platecol', [58, 62, 78]); pc[:, 8:] = LOOK.get('trim', [63, 240, 255]); Image.fromarray(pc).save(OD + '/vg_plate.png')
+    def wsum(pred):
+        ok = np.array([pred(n) for n in B]); return (sw * ok[si]).sum(1)
+    FING = ('hand', 'index', 'middle', 'ring', 'pinky', 'thumb')
+    w_hand = wsum(lambda n: n.startswith(FING)); w_arm = wsum(lambda n: n.startswith(('upperarm', 'lowerarm'))); w_leg = wsum(lambda n: n.startswith(('thigh', 'calf', 'foot', 'ball')))
+    TH = LOOK.get('plateH', 0.1)
+    def bev(t, a, b, w=0.14): return np.clip(np.minimum(t - a, b - t) / w, 0, 1) ** 0.5   # 끝에서 몸으로 내려앉는 모서리
+    def plate(sel, off, name, glow=None):
+        o_ = shell(sel, off, [0.25, 0.5], name, 2); o_['tex'] = 'vg_plate.png'
+        if glow is not None:
+            use = np.where(sel)[0]; o_['uv'] = [[0.75, 0.5] if glow[i] else [0.25, 0.5] for i in use]
+        out.append(o_)
+    tor = (w_arm < 0.3) & (w_hand < 0.1) & (w_leg < 0.5) & ~hd
+    # 가슴판(앞뒤 한 벌) + V 빛 줄
+    sel = tor & (y > 4.7) & (y < 6.5); vn = 6.25 - 0.9 * np.clip(1 - np.abs(x) / 0.85, 0, 1)
+    plate(sel, TH * bev(y, 4.7, 6.5), 'armor_chest', (z > 0.2) & (np.abs(y - vn) < 0.2) & (np.abs(x) < 1.15))
+    # 골반판
+    sel = (w_arm < 0.3) & (w_hand < 0.1) & (y > 0.75) & (y < 2.55)
+    plate(sel, TH * bev(y, 0.75, 2.55), 'armor_hip', (np.abs(y - 2.3) < 0.1) & (np.abs(x) < 0.3) & (z > 0.4))
+    SH = BH['upperarm_l']; EL = BH['lowerarm_l']; HA = BH['hand_l']; le = np.linalg.norm(EL - SH); lh = le + np.linalg.norm(HA - EL)
+    for sg, nm in ((1, 'l'), (-1, 'r')):
+        s = np.linalg.norm(P - SH * np.array([sg, 1, 1]), axis=1); ar = (sg * x > 0) & (w_arm > 0.5) & (w_hand < 0.3)
+        plate(ar & (s > 0.6) & (s < le - 0.3), TH * 0.8 * bev(s, 0.6, le - 0.3), 'armor_ua_' + nm)
+        plate(ar & (s > le + 0.3) & (s < lh - 0.25), TH * 0.8 * bev(s, le + 0.3, lh - 0.25), 'armor_fa_' + nm)
+        lg = (sg * x > 0) & (w_leg > 0.5)
+        lx = np.where(y < -2.3, 1.5, 1.0 + 0.25 * (2.5 - y) / 4.8); la = np.degrees(np.arctan2(np.abs(x) - lx, z - 0.25))
+        plate(lg & (y > -2.45) & (y < 0.55), TH * bev(y, -2.45, 0.55), 'armor_th_' + nm, (la > 78) & (la < 96) & (y < 0.2) & (y > -2.1))
+        plate(lg & (y > -5.75) & (y < -3.45), TH * bev(y, -5.9, -3.45), 'armor_sh_' + nm)
 for sg in ((1, -1) if LOOK['body'] != 'suit' else (1,)):
     V, T, UVs = [], [], []
     cen = BH['upperarm_l'] * np.array([sg, 1, 1]) + np.array([0.12 * sg, 0.05, 0]); c2 = cen + np.array([0.12 * sg, 0.05, 0.47])
