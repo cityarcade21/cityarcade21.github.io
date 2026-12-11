@@ -220,8 +220,9 @@
 9. Wave to the commoners. Smile. Good. (백성들에게 손 흔들고. 미소. 좋아)
 10. I wonder who's single in this city. (이 도시엔 누가 솔로일까)
 
-## 목소리 후보 (2026-12-11, 사용자 선택 전)
+## 목소리 (2026-12-11 확정: 섹시 버전 2번 = bf_isabella 5 : af_nicole 5, 속도 0.88)
 
 - 듣기 파일 `docs/mockups/bess_voice_7.mp3`: 후보마다 번호를 말한 뒤 "Plug it in, darling. Gently."(Kokoro-82M, 속도 0.95)
 - 1 bf_emma / 2 bf_isabella / 3 bf_alice / 4 bf_lily(1~4 영국 억양) / 5 af_heart / 6 af_sky / 7 af_nicole(속삭이듯). 케이 af_bella·미아 af_nova는 겹쳐서 뺌
 - 섹시 버전 `docs/mockups/bess_voice_sexy6.mp3`(공주4, 대사 "New spark plugs... I do love a snug fit.", 속도 0.85~0.88): 1 Isabella7:Nicole3 / 2 Isabella5:Nicole5 / 3 Emma6:Nicole4 / 4 Nicole 단독, 반음 낮춤 / 5 Isabella6:Heart4, 반음 낮춤 / 6 Lily5:Nicole5. 만든 방법: kokoro-onnx `get_voice_style` 값을 비율대로 더함, 낮춤은 ffmpeg asetrate
+- 180줄 소리: `tools/voice/bess_lines.py`로 만듦(이 문서를 바로 읽음). 듣기 파일 `docs/mockups/bess_lines_180.mp3`(약 10분, 상황 순서대로, 상황 사이 1.2초 쉼). wav는 게임 연결 때 다시 만든다(줄 승인 전이라 저장소에 넣지 않음)
