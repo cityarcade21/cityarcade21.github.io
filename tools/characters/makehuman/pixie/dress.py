@@ -22,17 +22,20 @@ for line in open(os.path.join(MPFB,"3dobjs/base.obj")):
 used=np.array(sorted(used)); torso=used[arm[used]<0.01]; torso=torso[np.abs(b[torso,0])<2.1]; T=b[torso]
 ch=T[(T[:,1]>2)&(T[:,1]<6)&(np.abs(T[:,0])>0.3)&(np.abs(T[:,0])<1.2)]; ay=ch[ch[:,2].argmax()][1]
 ZC=0.45; NU,NV=160,40
-NP=12  # 둘레 꽃잎 수
+NP=int(os.environ.get("NP","12"))  # 둘레 꽃잎 수
+# 모양 바꾸기(v51 원피스 5종): PT·PB 윗단·아랫단 꽃잎 깊이, PEXP 꽃잎 끝 모양(작을수록 둥근 물결), TOPF·TOPB 앞·뒤 윗단 높이, SW 가슴선 가운데 파임(하트),
+#   ASYM 아랫단 사선(한쪽이 길게), BACKL 뒤가 긴 단, ALINE 허리 아래로 퍼짐(TIGHT일 때), RUF 퍼진 치마의 물결 주름
+EV=lambda k,d: float(os.environ.get(k,d)); PT,PB,PEXP,TOPF,TOPB,SW,ASYM,BACKL,ALINE,RUF=[EV(k,d) for k,d in (("PT",.32),("PB",.45),("PEXP",1.5),("TOPF",.55),("TOPB",.15),("SW",0),("ASYM",0),("BACKL",0),("ALINE",0),("RUF",0))]
 def front(th): t=np.clip((np.cos(th)+0.2)/1.2,0,1); return t*t*(3-2*t)
-def petal(th,n,ph=0): return np.abs(np.cos((th*n/2)+ph))**1.5   # 0~1, 꽃잎 끝에서 1
+def petal(th,n,ph=0): return np.abs(np.cos((th*n/2)+ph))**PEXP   # 0~1, 꽃잎 끝에서 1
 TH=np.linspace(-np.pi,np.pi,NU,endpoint=False)
-TOP=lambda th: (ay+0.55)*front(th)+(ay+0.15)*(1-front(th))+0.32*petal(th,NP)
+TOP=lambda th: (ay+TOPF)*front(th)+(ay+TOPB)*(1-front(th))+PT*petal(th,NP)-SW*np.exp(-(th/0.2)**2)
 HEM=ay-HEMD  # 허벅지 위쪽(가랑이보다 조금 아래)
-BOT=lambda th: HEM-0.45*petal(th,NP,np.pi/2)
+BOT=lambda th: HEM-PB*petal(th,NP,np.pi/2)-ASYM*np.sin(th)-BACKL*(1-front(th))
 if BAND:   # 꽃잎 없는 곧은 띠(가슴 꼭대기 높이 기준 아래,위). 몸선 확인용 속옷에 쓴다
     blo,bhi,bhb=(list(map(float,BAND.split(",")))*2)[:3]; bhb=bhb if BAND.count(",")>1 else bhi; HEM=ay+blo; NV=max(8,int((bhi-blo)/0.17)); petal=lambda th,n,ph=0: 0.5+0*th
     TOP=lambda th: ay+bhi*front(th)+bhb*(1-front(th)); BOT=lambda th: ay+blo+0*th
-pts=T[(T[:,1]>HEM-0.8)&(T[:,1]<ay+1.4)]
+pts=T[(T[:,1]>HEM-0.8-PB-abs(ASYM)-BACKL)&(T[:,1]<ay+1.4)]
 pth=np.arctan2(pts[:,0],pts[:,2]-ZC); prr=np.hypot(pts[:,0],pts[:,2]-ZC)
 R=np.full((NV,NU),np.nan); Y=np.zeros((NV,NU))
 for j,th in enumerate(TH):
@@ -42,8 +45,8 @@ for j,th in enumerate(TH):
         y=lo+(hi-lo)*i/(NV-1)
         if TIGHT>0:   # 꽃잎 물결은 윗단·아랫단 가까이에서만. 가운데 줄은 수평으로(물결이 가슴~허리 비탈을 오르내리면 세로 주름이 된다)
             q=i/(NV-1); st=lambda x:np.clip(x,0,1)**2*(3-2*np.clip(x,0,1)); pt,pb=petal(th,NP),petal(th,NP,np.pi/2)
-            hi0=hi-0.32*pt+0.16; lo0=lo+0.45*pb-0.225
-            y=lo0+(hi0-lo0)*q+0.32*(pt-0.5)*st((q-0.86)/0.14)-0.45*(pb-0.5)*(1-st(q/0.14))
+            hi0=hi-PT*pt+PT/2; lo0=lo+PB*pb-PB/2
+            y=lo0+(hi0-lo0)*q+PT*(pt-0.5)*st((q-0.86)/0.14)-PB*(pb-0.5)*(1-st(q/0.14))
         Y[i,j]=y
         m=(d<0.09)&(np.abs(pts[:,1]-y)<0.16)
         if m.any(): R[i,j]=prr[m].max()
@@ -82,6 +85,7 @@ if TIGHT>0:
     for it in range(4): Rb=Rb+blur(dil(np.maximum(Rmin-Rb,0),int(round(TIGHT)),int(round(SV))),TIGHT,SV)
     R=blur(Rh,TIGHT,SV); R=R+blur(dil(np.maximum(Rh-R,0),1,int(round(SV))),TIGHT,SV)   # 세로로 고른 뒤 모자란 만큼 다시 더함
     R=Rb+HULLK*(R-Rb)+GAP
+    if ALINE>0: fl=np.clip(WAIST-Y.mean(1),0,None); R=R+ALINE*fl[:,None]*(1+RUF*np.cos(NP*TH)[None,:])
 else:
   for it in range(SM):
       S=(np.roll(R,1,1)+np.roll(R,-1,1)+R*2)/4
