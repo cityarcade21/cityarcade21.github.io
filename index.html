@@ -4783,7 +4783,7 @@ function animWalker(dt){
 }
 function refreshDriver(){const m=myParts&&myParts.models&&myParts.models.find(m=>m.drive);if(m)m.P.root.visible=!onFoot&&player.parts===myParts}
 function setCargo(v){if(myParts&&myParts.cargo)myParts.cargo.visible=v}
-const OTHER_P={acc:15,brake:30,max:40,rev:12,turn:2.0,boostMul:1.32};   // 부스터는 내 차와 같게(2026-12-11 사용자 요청). 기본 속도·가속은 내 차보다 낮게 그대로;
+const OTHER_P={acc:15,brake:30,max:40,rev:12,turn:2.0,boostMul:1.32};   // 부스터는 내 차와 같게(2026-12-11 사용자 요청). 기본 속도·가속은 내 차보다 낮게 그대로
 function footUI(){$('#b-foot span').textContent=onFoot?'Get in':'Get out';$('#b-foot').classList.toggle('walk',onFoot);$('#touch').classList.toggle('foot',onFoot);$('#t-gas span').textContent=onFoot?'Run':'Gas';$('#t-gas kbd').textContent=onFoot?'SHIFT':'W';refreshDriver()}
 // 지금 타던 차를 세워 두고 c로 갈아탄다
 function switchCar(c,list){
