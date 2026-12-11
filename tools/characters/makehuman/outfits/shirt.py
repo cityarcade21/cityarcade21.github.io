@@ -13,7 +13,13 @@ HEM = E('HEM', -1.35); SIDE = E('SIDE', 0.55); OFF = E('OFF', 0.16); NECK = E('N
 M = json.load(open(SRC)); B = Body(M)
 trunk = ~B.isarm & ~B.ishead
 
-ytop = lambda p: min(NECK, YV + np.sin(min(p, np.pi / 2)) * 1.0 / VK) if p < np.pi / 2 else NECK
+VJ = E('VJ', 0)   # 2026-12-11 EMBER 깊은 V: 윗선이 옆구리(90도)까지 목 높이에 못 닿으면 거기서 계단이 져 깃이 찢어져 보인다 → 마지막 VJ(rad) 동안 목 높이로 부드럽게 올림
+def ytop(p):
+    if p >= np.pi / 2: return NECK
+    y = min(NECK, YV + np.sin(p) * 1.0 / VK)
+    if VJ > 0 and p > np.pi / 2 - VJ:
+        t = (p - (np.pi / 2 - VJ)) / VJ; t = t * t * (3 - 2 * t); y = y + (NECK - y) * t
+    return y
 hem = lambda p: HEM + SIDE * np.sin(p) ** 4                       # 옆이 올라간 둥근 셔츠 밑단
 T = torso_tube(B, ytop, HEM, OFF, FLARE=0.02, C=64, R=46, top=NECK + 0.1, hem_ease=0.06, hang_from=E('HANGY', 4.0),
                hang=E('HANG', 0.985), sec=shoulder_section(B, 1.6), hem_of_phi=hem, top_smooth=(4.9, int(E('TSM', 40))), drape=E('DRAPE', 0) > 0, backcap=E('BACKCAP', 0), offz=(E('OFFZ', 0) if 'OFFZ' in os.environ else None), waist=E('WAIST', 0), waist_soft=E('WSOFT', 0))

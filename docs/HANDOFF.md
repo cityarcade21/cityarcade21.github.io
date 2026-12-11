@@ -6,7 +6,7 @@
 ## 새 인물 EMBER → "스칼렛2" 인수인계 (2026-12-11)
 
 - 브랜치 `claude/hopeful-keller-ecnbx8`. 기록·남은 일은 `tools/characters/makehuman/ember/README.md`에 있음(그 문서만 읽으면 됨)
-- 지금까지: 2D 시안(newchar_mage, newchar_ember_coat) → 1차 3D(ember_3d_v1) → 얼굴 후보(ember_face_cands) → 눈 후보(ember_eyes10, ember_eyes10_v2). 사용자 확정: 얼굴 1번 + 피부 밝은 톤(0.95,0.88,0.80, ember_skin4 3번) + 눈 2차 5번, 종아리 길이 빨간 트렌치코트 + 허리끈, 검은 부츠
+- 지금까지: 2D 시안(newchar_mage, newchar_ember_coat) → 1차 3D(ember_3d_v1) → 얼굴 후보(ember_face_cands) → 눈 후보(ember_eyes10, ember_eyes10_v2). 사용자 확정: 얼굴 1번 + 피부 밝은 톤 + 눈 2차 5번, 갈색 단발, 목걸이, 깊은 V 빨간 트렌치코트 + 허리끈 + 짙은 적갈색 견장, 검은 부츠(그림 ember_3d_v3.jpg)
 - 다음: 확정 값으로 다시 조립해 전신·얼굴 사진 보여 주기 → 코트 흠 다듬기 → 게임용 가벼운 모델 → 고르기 카드·게임 연결(블랙레드 방식). 게임에는 아직 아무것도 넣지 않음
 - 실제 캐릭터를 닮게 만드는 요청은 받지 않음(새로 지은 인물로 유지)
 
