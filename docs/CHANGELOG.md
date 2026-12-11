@@ -887,3 +887,4 @@
 - (0.354) 2026-12-11 배포: PO9 맨손 공격(내린 상태 PC X·왼쪽 클릭, 누를 때마다 잽→스트레이트→훅→어퍼컷, 맞은 행인은 넘어졌다 일어나 도망·처음 맞으면 별+1, 게임하는법 4개 언어에 X 추가). 시험 tools/tests/punch_test.js, 자세 시안 docs/mockups/punch_cands.jpg
 - 2026-12-11 공주(새 인물, 게임 미연결): 공주2 세션이 전반 다듬기(드레스 격자·주름·윗판 장식, 입체 티아라, 구두, 장갑·이마선 매끈, 눈썹) + 전신사진 3장 docs/mockups/princess_full_*.jpg. 기록 tools/characters/makehuman/princess/README.md
 - 2026-12-11 공주 다양한 각도·포즈 10장(docs/mockups/princess_pose10_*.jpg)
+- 2026-12-11 공주 make_princess.py에 KEEPBODY=1(드레스 속 몸을 지우지 않음, 마네킹 확인용) 추가

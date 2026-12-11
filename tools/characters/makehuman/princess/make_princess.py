@@ -287,7 +287,7 @@ if L['shoes']:
     extra.append(mesh_json('shoes', p, uv_, f, np.concatenate(Ws), bd.NB, 'shoes.png', {'mat': {'roughness': 0.38, 'double': 1}}, nsmooth=1))
 
 # 8) 합치기: 드레스에 가려진 몸 면을 지우고 한 파일로
-kill = set(); hd = G.get('hide', [])
+kill = set(); hd = [] if os.environ.get('KEEPBODY') else G.get('hide', [])   # KEEPBODY=1: 몸을 지우지 않음(마네킹 확인용)
 for i in range(0, len(hd), 2): kill.update(range(hd[i], hd[i] + hd[i + 1]))
 idx = body['idx']; body['idx'] = [v for t_i in range(len(idx) // 3) if t_i not in kill for v in idx[3 * t_i:3 * t_i + 3]]
 B['meshes'] = [m for m in B['meshes'] if m['name'] not in ('slippers', 'earrings')] + [gm] + extra
