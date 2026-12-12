@@ -446,6 +446,12 @@ body.birdOn #hud,body.birdOn #touch{display:none!important}
 /* 부스터: 한 번 누르면 3초 동안. 빨갛게 됐다가 3초에 걸쳐 검게 돌아온다 */
 @keyframes boostfade{0%{background:#ff2a3a;box-shadow:0 0 18px rgba(255,42,58,.7)}100%{background:#0a080e;box-shadow:none}}
 #t-boost.fire{animation:boostfade 3s linear forwards}
+/* 걸을 때 공격 버튼(2026-12-12 사용자 선택): 부스터 자리에. 네이비스는 LASER(청록), 다른 인물은 PUNCH */
+#t-atk{display:none!important}#touch.foot #t-boost{display:none!important}
+#touch.foot #t-atk{display:block!important;grid-column:2!important;grid-row:2!important;width:66px!important;height:42px!important;border-radius:12px!important;background:#0a080e;border:1px solid rgba(255,255,255,.28)!important;color:#fff;font:800 11px var(--f-body)!important;letter-spacing:.04em}
+#touch.foot #t-atk.laser{border:2px solid rgb(63,240,255)!important;background:#071a1e!important;color:#bff9ff!important;text-shadow:0 0 6px rgba(63,240,255,.9);box-shadow:0 0 10px rgba(63,240,255,.45)}
+#t-atk.on{transform:scale(.94)}
+@media (max-height:430px){#touch.foot #t-atk{width:54px!important;height:36px!important;font-size:10px!important}}
 /* 핸들 패드: 더 길게, 조금 오른쪽으로 */
 #touch:not(.foot) #steer{width:min(330px,50.6vw);margin-left:18px}
 /* 운전할 때 핸들: 둥근 일반 핸들. 왼쪽 반을 누르면 왼쪽으로, 오른쪽 반은 오른쪽으로 돈다 (0.22) */
@@ -598,6 +604,7 @@ else{(function(){var R=window.__rec=[],A=EventTarget.prototype.addEventListener;
     <button id="t-brake" type="button"><span>Brake<br>Reverse</span><kbd>S</kbd></button>
     <div id="t-gear" class="d"><span class="gl gD">D</span><span class="gl gR">R</span><div id="gknob">D</div></div>
     <button id="t-boost" type="button"><span>BOOSTER</span><kbd>SHIFT</kbd></button>
+    <button id="t-atk" type="button"><span>PUNCH</span><kbd>X</kbd></button>
   </div>
 </div>
 
@@ -4910,7 +4917,7 @@ const PUNCH=window.__PU={dur:.42,c:{r:[[.35,-.75,.45],[-.25,.85,.45]],l:[[-.35,-
   s:{r:[[-.12,.12,1],[0,.05,1]],tw:24,lean:6},
   list:[{r:[[-.1,.1,1],[0,.08,1]],tw:20,lean:4},{r:[[-.02,.05,1],[.05,.05,1]],tw:55,lean:15},{r:[[-.9,.1,.4],[.95,0,.3]],tw:60,lean:6},{r:[[-.2,-.6,.75],[0,1,.25]],tw:30,lean:10}]};   // 누를 때마다 잽→스트레이트→훅→어퍼컷(2026-12-11 사용자 선택)
 const _uv=new THREE.Vector3(),_uv2=new THREE.Vector3(),_uq=new THREE.Quaternion(),_uq2=new THREE.Quaternion(),_uq3=new THREE.Quaternion();
-function punch(){const w=walker;if(!onFoot||!running||paused||bustedT>0||BIRD.on)return;if(w.pu!==undefined&&w.pu<.7)return;
+function punch(){const w=walker;if(!onFoot||!running||paused||bustedT>0||BIRD.on)return;if(heroChar()==='navis'){laser();return}if(w.pu!==undefined&&w.pu<.7)return;
   w.pk=((w.pk??-1)+1)%PUNCH.list.length;w.pc=PUNCH.list[w.pk];w.pu=0;w.phit=false}
 function stepPunch(dt){const w=walker;if(w.pu===undefined||w.pu>=1)return;w.pu=Math.min(1,w.pu+dt/PUNCH.dur);
   if(!w.phit&&w.pu>=.34){w.phit=true;const fx=Math.sin(w.h),fz=Math.cos(w.h);let best=null,bd=1.5;   // 앞 1.5m 안, 정면 쪽(약 ±50도)에 있는 가장 가까운 행인
@@ -4919,6 +4926,49 @@ function stepPunch(dt){const w=walker;if(w.pu===undefined||w.pu>=1)return;w.pu=M
 $('#view').addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0&&onFoot)punch()});   // PC 왼쪽 클릭도 공격
 function pedPunched(q,fx,fz){q.state='down';q.t=0;q.fall=0;q.vx=fx*2.2;q.vz=fz*2.2;q.h=Math.atan2(-fx,-fz);q.foe=null;sfx('punch');shake=Math.max(shake,.15);
   if(!q.punched){q.punched=true;stars=Math.min(5,stars+1);escapeT=0;toast('You punched someone','Wanted +1')}}
+/* 네이비스 손바닥 레이저(2026-12-12 사용자 선택 B: 굵은 빔·한 손, 왼손 손목 받침, 시안 docs/mockups/navis_laser_ABCD.jpg). 다른 인물은 주먹 그대로.
+   흰 심 + 청록(63,240,255) 빛, 손바닥 빛 공 + 십자 반짝임, 맞으면 둥근 충격파와 함께 뒤로 날아간다. 사거리 15m, 앞 ±0.9m 폭 안의 가장 가까운 행인 한 명 */
+const LZ=window.__LZ={dur:1,fire:.3,end:.8,range:15,wide:.9,kb:4,r:[[-.12,.12,1],[-.06,.1,1]],h:[0,1,-.25],l:[[-.45,-.35,.85],[-.95,.2,.35]],tw:-10,lean:-5};
+let lzFx=null;
+function lzTex(draw){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');draw(g);return new THREE.CanvasTexture(c)}
+function lzMake(){if(lzFx)return lzFx;
+  const glow=lzTex(g=>{const r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.3,'rgba(63,240,255,.9)');r.addColorStop(1,'rgba(63,240,255,0)');g.fillStyle=r;g.fillRect(0,0,128,128)});
+  const cross=lzTex(g=>{for(const [w,a] of [[10,.25],[4,.6],[2,1]]){g.strokeStyle='rgba(255,255,255,'+a+')';g.lineWidth=w;g.beginPath();g.moveTo(0,64);g.lineTo(128,64);g.moveTo(64,14);g.lineTo(64,114);g.stroke()}});
+  const ring=lzTex(g=>{g.strokeStyle='rgba(63,240,255,1)';g.lineWidth=9;g.beginPath();g.arc(64,64,50,0,7);g.stroke();g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=3;g.beginPath();g.arc(64,64,50,0,7);g.stroke()});
+  const M=(o)=>Object.assign({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending},o);
+  const cyl=new THREE.CylinderGeometry(1,1,1,10,1,true);cyl.rotateX(Math.PI/2);cyl.translate(0,0,.5);
+  const beam=new THREE.Group(),outer=new THREE.Mesh(cyl,new THREE.MeshBasicMaterial(M({color:0x3ff0ff,opacity:.45}))),mid=new THREE.Mesh(cyl,new THREE.MeshBasicMaterial(M({color:0x3ff0ff,opacity:.8}))),core=new THREE.Mesh(cyl,new THREE.MeshBasicMaterial(M({color:0xf2ffff,opacity:1})));
+  outer.scale.set(.2,.2,1);mid.scale.set(.09,.09,1);core.scale.set(.04,.04,1);beam.add(outer,mid,core);
+  const sp=(t,s)=>{const m=new THREE.Sprite(new THREE.SpriteMaterial(M({map:t})));m.scale.set(s,s,1);return m};
+  const flare=sp(glow,.9),fcross=sp(cross,1.5),hitG=sp(glow,1),hitR=sp(ring,1);
+  for(const o of [beam,flare,fcross,hitG,hitR]){o.visible=false;o.frustumCulled=false;o.renderOrder=5;scene.add(o)}
+  return lzFx={beam,outer,mid,core,flare,fcross,hitG,hitR}}
+function laser(){const w=walker;if(w.lz!==undefined&&w.lz<.85)return;w.lz=0;w.lzHit=null;w.lzFired=false}
+function stepLaser(dt){const w=walker,F=lzFx;if(w.lz===undefined){return}
+  if(w.lz>=1){if(F)for(const k of ['beam','flare','fcross','hitG','hitR'])F[k].visible=false;w.lz=undefined;return}
+  w.lz=Math.min(1,w.lz+dt/LZ.dur);const u=w.lz,f=lzMake(),fx=Math.sin(w.h),fz=Math.cos(w.h);
+  if(!w.lzFired&&u>=LZ.fire){w.lzFired=true;let best=null,bt=LZ.range;   // 쏘는 순간 앞쪽 줄 위에서 가장 가까운 행인
+    for(const q of peds){if(q.state==='dead'||q.state==='down')continue;const dx=q.x-w.x,dz=q.z-w.z,t=dx*fx+dz*fz;if(t<.3||t>bt)continue;if(Math.abs(dx*fz-dz*fx)<LZ.wide){bt=t;best=q}}
+    w.lzLen=best?bt:LZ.range;w.lzHit=best?{x:best.x,z:best.z}:null;sfx('laser');shake=Math.max(shake,.12);
+    if(best){best.state='down';best.t=0;best.fall=0;best.vx=fx*LZ.kb;best.vz=fz*LZ.kb;best.h=Math.atan2(-fx,-fz);best.foe=null;sfx('punch');shake=Math.max(shake,.25);
+      if(!best.punched){best.punched=true;stars=Math.min(5,stars+1);escapeT=0;toast('You zapped someone','Wanted +1')}}}
+  const P=w.P,K=P&&P.K,hp=_uv;if(K&&K.B.hand_r){K.root.updateMatrixWorld(true);K.B.hand_r.getWorldPosition(hp);if(K.B.middle_01_r){K.B.middle_01_r.getWorldPosition(_uv2);hp.lerp(_uv2,.5)}hp.x+=fx*.08;hp.z+=fz*.08}else hp.set(w.x+fx*.6,w.y+1.35,w.z+fz*.6);
+  const sm=x=>x<0?0:x>1?1:x*x*(3-2*x),charge=sm((u-.12)/.18),on=u>=LZ.fire&&u<LZ.end,fade=on?1-sm((u-LZ.end+.12)/.12):0,fl=.85+Math.random()*.3;
+  f.flare.visible=u>.1&&u<LZ.end+.05;f.flare.position.copy(hp);const fs=(.35+.55*charge+(on?.25*fl:0))*(u>LZ.end?1-sm((u-LZ.end)/.05):1);f.flare.scale.set(fs,fs,1);
+  f.fcross.visible=on;f.fcross.position.copy(hp);f.fcross.scale.set(1.2*fl*fade,1.2*fl*fade,1);
+  f.beam.visible=on;if(on){f.beam.position.copy(hp);const L=w.lzLen,ey=w.y+1.15;_uv2.set(w.x+fx*(L+.3),ey,w.z+fz*(L+.3));f.beam.lookAt(_uv2);f.beam.scale.set(fade*(.9+.2*Math.random()),fade*(.9+.2*Math.random()),hp.distanceTo(_uv2))}
+  const hu=(u-LZ.fire)/.45,H=w.lzHit;f.hitG.visible=f.hitR.visible=!!H&&hu>=0&&hu<1;
+  if(H&&hu>=0&&hu<1){const hx=w.x+fx*w.lzLen,hz=w.z+fz*w.lzLen;f.hitG.position.set(hx,w.y+1.15,hz);f.hitR.position.copy(f.hitG.position);const gs=1.1*(1-hu)*fl;f.hitG.scale.set(gs,gs,1);const rs=.4+2.6*hu;f.hitR.scale.set(rs,rs,1);f.hitR.material.opacity=1-hu}}
+function kayLaser(K,w){let u=w.lz;if(u===undefined){if(K.lzdone)return;K.lzdone=1;u=1}else K.lzdone=0;
+  const sm=x=>x<0?0:x>1?1:x*x*(3-2*x),g=sm(u/.22)*(1-sm((u-.82)/.18)),rc=u>LZ.fire?Math.exp(-(u-LZ.fire)*14):0;   // g: 팔 뻗은 정도, rc: 쏠 때 반동
+  if(g<=0&&!K.lzg)return;K.lzg=g>0;const B=K.B;
+  const tw=LZ.tw*g*DEG,ln=(LZ.lean*g-9*rc)*DEG;
+  B.spine_02.quaternion.setFromAxisAngle(_kY,tw*.5).multiply(_uq2.setFromAxisAngle(_kX,ln*.5));B.spine_03.quaternion.multiply(_uq.setFromAxisAngle(_kY,tw*.5)).multiply(_uq2.setFromAxisAngle(_kX,ln*.5));
+  B.head.quaternion.multiply(_uq.setFromAxisAngle(_kY,-tw*.8));
+  aimBone(K,'upperarm_r','lowerarm_r',[LZ.r[0][0],LZ.r[0][1]+rc*.25,LZ.r[0][2]],g);aimBone(K,'lowerarm_r','hand_r',[LZ.r[1][0],LZ.r[1][1]+rc*.35,LZ.r[1][2]],g);
+  if(B.middle_01_r)aimBone(K,'hand_r','middle_01_r',LZ.h,g);
+  aimBone(K,'upperarm_l','lowerarm_l',LZ.l[0],g);aimBone(K,'lowerarm_l','hand_l',LZ.l[1],g);
+  if(K.fk&&B.index_01_r){K.fc=-1;['index','middle','ring','pinky'].forEach((f,i)=>{[['01',.9],['02',1.1],['03',.8]].forEach(([j,k])=>B[f+'_'+j+'_r'].quaternion.setFromAxisAngle(K.fk.r,-(12+4*i)*k*(1-.8*g)*DEG))})}}
 function aimBone(K,bn,cn,d,wt){if(wt<=0)return;const b=K.B[bn],c=K.B[cn];K.root.updateMatrixWorld(true);
   b.getWorldPosition(_uv);c.getWorldPosition(_uv2);const cur=_uv2.sub(_uv).normalize(),tg=_uv.set(d[0],d[1],d[2]).normalize().applyQuaternion(K.root.quaternion);
   _uq.setFromUnitVectors(cur,tg);b.getWorldQuaternion(_uq2);_uq.multiply(_uq2);b.parent.getWorldQuaternion(_uq3).invert();_uq3.multiply(_uq);b.quaternion.slerp(_uq3,wt)}
@@ -4938,7 +4988,7 @@ function animWalker(dt){
   const w=walker,P=w.P;if(!P||!P.root.visible)return;
   P.root.position.set(w.x,w.y,w.z);P.root.rotation.y=w.h;
   if(P.T){toonWalk(P.T,dt,w.speed);return}
-  if(P.K){kayWalk(P.K,dt,w.speed);kayPunch(P.K,w,dt);return}
+  if(P.K){kayWalk(P.K,dt,w.speed);kayPunch(P.K,w,dt);kayLaser(P.K,w);return}
   if(!P.mixer)return;
   const s=w.speed,tg=s<.15?'idle':s<2.6?'walk':'run',k=Math.min(1,dt*9);
   for(const n in P.wt){P.wt[n]+=((n===tg?1:0)-P.wt[n])*k;P.acts[n].setEffectiveWeight(P.wt[n])}
@@ -4955,7 +5005,7 @@ function animWalker(dt){
 function refreshDriver(){const m=myParts&&myParts.models&&myParts.models.find(m=>m.drive);if(m)m.P.root.visible=!onFoot&&player.parts===myParts}
 function setCargo(v){if(myParts&&myParts.cargo)myParts.cargo.visible=v}
 const OTHER_P={acc:15,brake:30,max:40,rev:12,turn:2.0,boostMul:1.52};   // 부스터 최고 속도를 내 차와 같게(40×1.52≈46×1.32, 2026-12-11 사용자 요청). 기본 속도·가속은 내 차보다 낮게 그대로
-function footUI(){$('#b-foot span').textContent=onFoot?'Get in':'Get out';$('#b-foot').classList.toggle('walk',onFoot);$('#touch').classList.toggle('foot',onFoot);$('#t-gas span').textContent=onFoot?'Run':'Gas';$('#t-gas kbd').textContent=onFoot?'SHIFT':'W';refreshDriver()}
+function footUI(){$('#b-foot span').textContent=onFoot?'Get in':'Get out';$('#b-foot').classList.toggle('walk',onFoot);$('#touch').classList.toggle('foot',onFoot);$('#t-gas span').textContent=onFoot?'Run':'Gas';$('#t-gas kbd').textContent=onFoot?'SHIFT':'W';const NV=heroChar()==='navis',ta=$('#t-atk');ta.classList.toggle('laser',NV);ta.querySelector('span').textContent=NV?'LASER':'PUNCH';refreshDriver()}
 // 지금 타던 차를 세워 두고 c로 갈아탄다
 function switchCar(c,list){
   parked.push({mesh:player.mesh,parts:player.parts,x:player.x,z:player.z,h:player.h,vx:0,vz:0,stop:0});
@@ -5043,6 +5093,7 @@ function hold(el,on){
   el.addEventListener('pointerup',off);el.addEventListener('pointercancel',off);el.addEventListener('lostpointercapture',off);
 }
 hold($('#t-gas'),v=>{tGas=v});
+$('#t-atk').addEventListener('pointerdown',e=>{e.preventDefault();punch()});   // 걸을 때 공격(네이비스는 레이저)
 hold($('#b-boost'),v=>{tBoost=v});
 $('#t-boost').addEventListener('pointerdown',e=>{e.preventDefault();if(boost<=.02&&nitro===0)return;boostUntil=performance.now()+3000;   // 한 번 누르면 3초
   const b=$('#t-boost');b.classList.remove('fire');void b.offsetWidth;b.classList.add('fire')});
@@ -5147,6 +5198,12 @@ function initAudio(){
 function toggleSound(){muted=!muted;$('#b-sound span').textContent=muted?'Sound on':'Sound off';if(master)master.gain.setTargetAtTime(muted?0:.55,AC.currentTime,.05)}
 function sfx(type){
   if(!AC)return;const t=AC.currentTime;
+  if(type==='laser'){   // 네이비스 손바닥 레이저: 높은 '쮸웅' 휘어 내려가는 톱니파 + 쉬익 소리
+    const v=.3*(sfxVol??1),o=AC.createOscillator(),o2=AC.createOscillator(),lp=AC.createBiquadFilter(),g=AC.createGain();o.type='sawtooth';o2.type='square';o.frequency.setValueAtTime(1500,t);o.frequency.exponentialRampToValueAtTime(220,t+.42);o2.frequency.setValueAtTime(1508,t);o2.frequency.exponentialRampToValueAtTime(110,t+.42);
+    lp.type='lowpass';lp.frequency.setValueAtTime(5000,t);lp.frequency.exponentialRampToValueAtTime(700,t+.45);g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.5);
+    o.connect(lp);o2.connect(lp);lp.connect(g);g.connect(master);o.start(t);o2.start(t);o.stop(t+.52);o2.stop(t+.52);
+    const len=.4,buf=AC.createBuffer(1,AC.sampleRate*len|0,AC.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2);
+    const s=AC.createBufferSource(),hp=AC.createBiquadFilter(),gn=AC.createGain();s.buffer=buf;hp.type='highpass';hp.frequency.value=2500;gn.gain.value=.12*(sfxVol??1);s.connect(hp);hp.connect(gn);gn.connect(master);s.start(t);return}
   if(type==='punch'||type==='swing'){   // 맨손 공격: 맞으면 낮고 둔한 '퍽', 헛치면 짧은 바람 소리
     const ph=type==='punch',len=ph?.16:.12,buf=AC.createBuffer(1,AC.sampleRate*len|0,AC.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,ph?3:1.5);
     const s=AC.createBufferSource(),f=AC.createBiquadFilter(),gn=AC.createGain();s.buffer=buf;f.type=ph?'lowpass':'bandpass';f.frequency.setValueAtTime(ph?700:1800,t);if(!ph)f.frequency.linearRampToValueAtTime(700,t+len);
@@ -5650,7 +5707,7 @@ function update(dt){
   else boost=Math.min(1,boost+dt*.04);   // 쓰지 않을 때는 천천히 저절로 찬다 (가득 차는 데 약 25초)
   updatePickups(dt);
   const hit=stepVehicle(player,onFoot?IDLE_INP:inp,dt,player.parts===myParts?PLAYER_P:OTHER_P);
-  if(onFoot)stepWalker(dt);stepPunch(dt);
+  if(onFoot)stepWalker(dt);stepPunch(dt);stepLaser(dt);
   if(CX.tick)CX.tick(dt,TICK);   // 도시 전용 매 프레임 일(파리: 알마 지하차도 순간 이동)
   if(VPTS.length)stepViewpoint(dt);
   if(STY.windPush)stepWind(dt);
@@ -5887,7 +5944,7 @@ const HOWTO=(()=>{
   en:{n:'English',sub:'How to play',tabs:['Basics','Missions','Get out · Other cars'],ok:'Got it',
     goal:g=>`Drive to the dot on the minimap to start a mission. Earn ${g} here to move on to the next city.`,ph:'📱 Phone',pc:'⌨️ PC keyboard',
     touch:[['Wheel','Hold the left or right half to turn that way'],['Pedal','Hold to drive forward'],['Gear D·R','Tap to switch D↔R. In R the pedal brakes, then reverses'],['BOOSTER','Tap once while on the pedal for 3 seconds of boost'],['Gear icon','Pause · Bird view · Sound'],['📷 · 🧭 · 1P','Photo · Navigation · Driver view']],
-    keys:[['W A S D · ←↑→↓','Accelerate · Brake/Reverse · Steer'],['Space','Handbrake (drift)'],['Shift','Boost'],['R','Reset the car when stuck'],['Q (hold)','Look back'],['X','Punch on foot (or left click)'],['B','Bird view (WASD move, E·Space up, Q down, B·Esc back)'],['N · V · C','Navigation · View · Photo'],['P·Esc·Tab · M','Open menu (pause) · Sound'],['↑↓ · Enter (menu)','Choose · Select in the menu'],['F · E · Enter','Get out · Get in (on foot, hold Shift to run)'],['Z · 1 · 2 · 3','Minimap zoom (Z cycles / 1 300m · 2 1km · 3 ALL)'],['O','Fullscreen on/off'],['H · ?','Open/close How to play'],['Enter (start screen)','Next · Start']],
+    keys:[['W A S D · ←↑→↓','Accelerate · Brake/Reverse · Steer'],['Space','Handbrake (drift)'],['Shift','Boost'],['R','Reset the car when stuck'],['Q (hold)','Look back'],['X','Punch on foot (or left click). NAVIS fires a palm laser'],['B','Bird view (WASD move, E·Space up, Q down, B·Esc back)'],['N · V · C','Navigation · View · Photo'],['P·Esc·Tab · M','Open menu (pause) · Sound'],['↑↓ · Enter (menu)','Choose · Select in the menu'],['F · E · Enter','Get out · Get in (on foot, hold Shift to run)'],['Z · 1 · 2 · 3','Minimap zoom (Z cycles / 1 300m · 2 1km · 3 ALL)'],['O','Fullscreen on/off'],['H · ?','Open/close How to play'],['Enter (start screen)','Next · Start']],
     mIntro:'Drive to a colored dot on the minimap to start a mission. Missions take turns.',
     ms:[['📦','Delivery','Take the cargo to the destination. Picking up cargo adds a wanted star'],['🚪','Door drop-off','Park close, get out and walk it to the door'],['🧑','Passenger ride','Drive your passenger there. Crashes, hard stops and speeding cut the tip'],['🏁','Checkpoint race','Pass the checkpoints in order before time runs out'],['🚨','Police escape','Stay more than 60 m from the police and your stars drop one by one. Get caught and you pay a fine']],
     tipH:'Tips',tip:'Pick up blue booster canisters to store up to 3 spares. Sliding sideways in a drift earns bonus cash!',
