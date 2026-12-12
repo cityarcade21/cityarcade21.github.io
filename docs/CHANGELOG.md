@@ -1011,3 +1011,4 @@
 - 2026-12-12 OAK: 대사 초안 docs/OAK_LINES.md 182줄, 목소리 후보 docs/mockups/oak_voice_ABCD.mp3, PO14에 게임 연결 요청(OAK 8번째·BESS 9번째)
 - 2026-12-12 OAK: 목소리 B(bm_george .86) 확정, 대사 182줄 승인, sfx/oak/ 182개, PO14에 대사·목소리 연결 요청
 - 2026-12-12 OAK 전용 대사 182줄(OLINES)·목소리 sfx/oak/ 연결, 임시 잭 대사 뺌(PO14)
+- 2026-12-12 PO15: 네이비스 피부 보라 → 네이비(사용자 확정, 시안 docs/mockups/color_navis_2.jpg의 B). chars/navis/body.jpg의 보라 색조(240~310도)를 220도·채도 1.35배·밝기 .68배로 바꾸고 카드 사진 img/chars/navis.webp 다시 찍음. 다시 만들 때 주의: vega/paint_vega.py의 skin·lip 값은 아직 보라라서 새로 구우면 같은 변환을 다시 해야 함. 블랙레드 색은 시안만(color_blackred*.jpg), 사용자 선택 대기
