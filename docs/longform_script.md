@@ -3,7 +3,7 @@
 장소: 맨해튼 브라이언트 파크 잔디밭 앞 길(B), 여름 오후. 세 사람이 붙어 서 있다(왼쪽부터 케이·세리나·베스).
 형식: 차례대로 소개하지 않고 예능처럼 끼어들기·딴소리·놀리기·칭찬을 섞는다. 영어 대사(괄호는 한글 자막).
 말투: 케이 = 즉흥적이고 신남, 낡은 파란 컨버터블. 세리나 = 불같은 자신감, 불·열기에 빗댐. 베스 = 우아한 척하며 정색하고 대담한 말을 던지는 궁 나온 공주.
-길이: 약 3분 20초(대사 71줄). [ ]는 화면·행동 지시.
+길이: 약 3분 30초(대사 76줄). [ ]는 화면·행동 지시.
 
 ## 1. 오프닝 — 셋이 한꺼번에 (약 30초)
 
@@ -73,23 +73,28 @@
 55. [칭찬] 세리나: ...She does drive in that dress though. That's impressive. (…근데 저 드레스 입고 운전하는 건 진짜 대단해)
 56. 케이: The skirt takes up the whole passenger seat. (치마가 조수석을 다 차지해)
 57. 베스: Royalty needs room. (왕족은 공간이 필요해요)
+58. 베스: A princess is also trained in the royal wiggle. Allow me to demonstrate. Properly. (공주는 왕실식 엉덩이 흔들기도 배워요. 보여 드릴게요. 제대로)
+59. [베스가 뒤돌아서 엉덩이를 흔든다]
+60. 케이: Nobody asked for that! (아무도 그거 안 시켰어!)
+61. 세리나: ...Do it again. (…한 번 더 해 봐)
+62. 베스: [돌아서며] One per video, darling. (영상 하나에 한 번이에요, 자기)
 
 ## 5. 서로 칭찬하기 — 어색함 주의 (약 40초)
 
-58. 케이: Okay, new rule. Everyone says one nice thing. (좋아, 새 규칙. 한 사람씩 좋은 말 하나씩)
-59. 세리나: Ugh. Fine. Kay... you never give up. Even when the car does. (으. 알았어. 케이… 넌 절대 포기 안 해. 차가 포기해도)
-60. 케이: Aww! Serena, you're scary, but you'd burn down a city for us. (아앙! 세리나, 넌 무섭지만 우리 위해서라면 도시도 태울 애야)
-61. 세리나: Correct. (정답)
-62. 베스: My turn. Kay, your laugh is charming. Serena, your eyebrows are... decisive. (제 차례요. 케이, 웃음소리가 매력적이에요. 세리나, 눈썹이… 단호하네요)
-63. 세리나: Was that a compliment? (그거 칭찬이야?)
-64. 베스: From a princess, everything is a compliment. (공주가 하는 말은 다 칭찬이에요)
-65. 케이: Now say something nice about Bess. (이제 베스한테 좋은 말 해 줘)
-66. 세리나: [한참 생각] ...Her crown is shiny. (…왕관이 반짝거려)
-67. 베스: I'll take it. (받아들일게요)
+63. 케이: Okay, new rule. Everyone says one nice thing. (좋아, 새 규칙. 한 사람씩 좋은 말 하나씩)
+64. 세리나: Ugh. Fine. Kay... you never give up. Even when the car does. (으. 알았어. 케이… 넌 절대 포기 안 해. 차가 포기해도)
+65. 케이: Aww! Serena, you're scary, but you'd burn down a city for us. (아앙! 세리나, 넌 무섭지만 우리 위해서라면 도시도 태울 애야)
+66. 세리나: Correct. (정답)
+67. 베스: My turn. Kay, your laugh is charming. Serena, your eyebrows are... decisive. (제 차례요. 케이, 웃음소리가 매력적이에요. 세리나, 눈썹이… 단호하네요)
+68. 세리나: Was that a compliment? (그거 칭찬이야?)
+69. 베스: From a princess, everything is a compliment. (공주가 하는 말은 다 칭찬이에요)
+70. 케이: Now say something nice about Bess. (이제 베스한테 좋은 말 해 줘)
+71. 세리나: [한참 생각] ...Her crown is shiny. (…왕관이 반짝거려)
+72. 베스: I'll take it. (받아들일게요)
 
 ## 6. 마무리 — 구독 부탁도 셋 다 제각각 (약 30초)
 
-68. 케이: That's us! Subscribe and come drive with us! (우리가 이래! 구독하고 같이 달리자!)
-69. 세리나: Hit the bell. Or I'll find you. (알림 눌러. 안 그러면 찾아간다)
-70. 베스: Like the video, darlings. A princess remembers her loyal subjects. (좋아요 눌러 주세요, 여러분. 공주는 충성스러운 백성을 기억해요)
-71. [셋이 돌아서다가] 베스: Now. About that hot dog. (자. 그 핫도그 말인데요) / 세리나: I said after. (끝나고라고 했잖아) / 케이: It IS after! (지금이 끝났잖아!)
+73. 케이: That's us! Subscribe and come drive with us! (우리가 이래! 구독하고 같이 달리자!)
+74. 세리나: Hit the bell. Or I'll find you. (알림 눌러. 안 그러면 찾아간다)
+75. 베스: Like the video, darlings. A princess remembers her loyal subjects. (좋아요 눌러 주세요, 여러분. 공주는 충성스러운 백성을 기억해요)
+76. [셋이 돌아서다가] 베스: Now. About that hot dog. (자. 그 핫도그 말인데요) / 세리나: I said after. (끝나고라고 했잖아) / 케이: It IS after! (지금이 끝났잖아!)
