@@ -709,5 +709,24 @@
   "tex": {
    "pixie": "pixie_01.jpg"
   }
+ },
+ {
+  "id": "rider_01",
+  "shape": "rider",
+  "name": "라이더(검정 가죽 재킷+흰 톱+검정 미니스커트)",
+  "tex": {
+   "rtop": "rtop_01.jpg",
+   "rskirt": "rskirt_01.jpg",
+   "rjacket": "rjacket_01.jpg"
+  }
+ },
+ {
+  "id": "kimono_01",
+  "shape": "kimono",
+  "name": "기모노(남색·벚꽃)",
+  "tex": {
+   "kimono": "kimono_01.jpg"
+  },
+  "noHeel": true
  }
 ]

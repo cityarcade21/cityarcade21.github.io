@@ -4,13 +4,12 @@ WH = (240, 240, 236)
 which = sys.argv[1:] or list('FGHIJ')
 
 if 'F' in which:   # 라이더
-    Jj, mj = dress('rjacket', NK=6, VD=3.2, VW=0.8, VP=0.55, VTOP=6.15, SLEEVE=1, CAP=1.9, SRS=24, SLV=0.1, HEM=2.9, OFF=0.14, ROUGH=0.3)
+    Jj, mj = dress('rjacket', NK=6, VD=3.2, VW=0.8, VP=0.55, VTOP=6.15, SLEEVE=1, CAP=1.9, SRS=24, SLV=0.1, HEM=2.9, OFF=0.14, ROUGH=0.3, CAP0=float(os.environ.get('TCAP0', 0.06)), XSH=float(os.environ.get('TXSH', 1.75)), SHB=float(os.environ.get('TSHB', 0.05)))
     t = Tex(mj, (36, 34, 40)); fr = np.abs(t.a) < 1.2
     t.put(t.rng(t.dtop, -9, 0.42, 0.01) * fr * (t.y > 4.0), (58, 56, 64)); t.put(t.rng(t.dtop, 0.42, 0.46, 0.008) * fr, (150, 152, 160))
-    t.put(t.rng(t.dtop, -9, 0.05, 0.008) * fr, (190, 192, 200))
     t.put(t.rng(t.dhem, -9, 0.22), (26, 25, 30)); t.put(t.rng(t.dhem, 0.2, 0.24, 0.008), (110, 110, 118))
     t.put(t.rng(np.abs(t.a), 0.62, 0.9, 0.01) * t.rng(t.y, 3.55, 3.6, 0.01), (170, 172, 180))
-    t.put(t.rng(t.st, 0.93, 1.1, 0.02), (110, 110, 118), 'slv'); t.save('rjacket_01.jpg', grain=0.035)
+    t.put(t.rng(t.st, 0.86, 0.9, 0.02), (120, 120, 128), 'slv'); t.save('rjacket_01.jpg', grain=0.035)
     Jt, mt = dress('rtop', NK=2, HEM=3.32); Tex(mt, (236, 236, 230)).save('rtop_01.jpg')
     Js, ms = dress('rskirt', NK=0, TOPC=3.5, TOPS=3.5, TOPA=3.5, TOPSD=3.5, TOPBK=3.5, TOPB=3.5, HEM=-0.6, FL=0.1, FOLD=0, OFF=0.09, HEMFOLLOW=0.6, ROUGH=0.35)
     t = Tex(ms, (28, 27, 32)); t.put(t.rng(t.dtop, 0.2, 0.24, 0.008), (90, 90, 98)); t.put(t.rng(t.a, 0.55, 0.57, 0.006) * (t.dtop > 0.24), (150, 152, 160)); t.save('rskirt_01.jpg', grain=0.035)

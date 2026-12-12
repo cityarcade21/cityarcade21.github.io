@@ -1045,3 +1045,4 @@
 - (의상2) 케이 새 옷 추천 10종 모양 시안 `docs/mockups/kay_outfits_new10.html`·`.jpg`(A 산타 드레스·B 차이나드레스·C 메이드복·D 테니스복·E 한복·F 라이더·G 간호사복·H 치어리더·I 요가복·J 데님). 사용자가 아직 고르지 않음
 - (의상2) 새 옷 10종을 케이 3D에 입힌 시험본 `docs/mockups/kay_outfits_new10_try1.jpg`. 만든 스크립트 `tools/characters/makehuman/outfits/try10/`(README). 게임에는 아직 안 넣음, 사용자가 아직 고르지 않음
 - (의상2) 라이더와 나라별 옷 8종(기모노·킬트·아오자이·디른들·플라멩코·사리·훌라)을 케이에 입힌 시험본 `docs/mockups/kay_outfits_world_try1.jpg`, 스크립트 `tools/characters/makehuman/outfits/try10/b3.py`. 게임에는 아직 안 넣음
+- (의상2) **라이더·기모노 사용자 승인(2026-12-12) → Room1009에 넣음(배포 전)**: room1009/outfits/rider.json(조각 rtop·rskirt·rjacket)·kimono.json + 그림 4장, list.json에 rider_01·kimono_01(기모노는 noHeel). 어깨 각진 흠은 소매 시작을 어깨 아래로(CAP0 0.06, XSH 1.75, SHB 0.05) 내려 고침. 만들기 `try10/b2.py F`, `try10/b3.py kimono`. 로컬 Room1009 `?outfit=rider_01`·`kimono_01`로 확인함. 카지노·운전게임 쪽(chars/kay/outfits)에는 아직 안 넣음

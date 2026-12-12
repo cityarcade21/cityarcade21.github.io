@@ -10,7 +10,7 @@ def sflower(t, a0, s0, r, col):   # 소매 위 꽃(소매 그림 자리: u 둘�
     d = np.hypot((t.u - a0) * 3.0, (t.st - s0) * 1.6); t.put(np.clip((r - d) / 0.02 + 0.5, 0, 1), col, 'slv')
 
 if 'kimono' in which:   # 일본 기모노
-    J, m = dress('kimono', NK=6, VD=1.3, VW=0.95, VTOP=6.3, SLEEVE=1, CAP=1.75, SRS=24, SLV=0.12, SLE=0.55, SLB=0.1, HEM=-7.3, FL=0.0, FOLD=0, KY=-9, OFF=0.08, ROUGH=0.5)
+    J, m = dress('kimono', NK=6, VD=1.3, VW=0.95, VTOP=6.3, SLEEVE=1, CAP=1.75, SRS=24, SLV=0.07, SLE=0.6, SLB=0.1, HEM=-7.3, FL=0.0, FOLD=0, KY=-9, OFF=0.08, ROUGH=0.5, XSH=float(os.environ.get('TXSH', 1.75)), SHB=float(os.environ.get('TSHB', 0.05)), CAP0=0.06)
     NV = (44, 52, 112); PK = (244, 170, 196); t = Tex(m, NV)
     for a0, y0, r in ((0.5, -5.6, 0.34), (-0.3, -6.4, 0.28), (1.1, -6.3, 0.3), (-0.9, -5.2, 0.3), (0.1, -4.4, 0.24), (-1.5, -6.2, 0.3), (1.7, -5.0, 0.26), (2.6, -5.8, 0.32), (-2.5, -6.4, 0.3), (0.75, 5.0, 0.2), (-2.9, -4.6, 0.26)):
         flower(t, a0, y0, r, PK)
@@ -19,7 +19,6 @@ if 'kimono' in which:   # 일본 기모노
     fr = np.abs(t.a) < 1.4
     t.put(t.rng(t.dtop, -9, 0.34, 0.01) * fr * (t.y > 4.15), (30, 36, 84)); t.put(t.rng(t.dtop, -9, 0.11, 0.01) * fr * (t.y > 4.15), (250, 250, 248))
     t.put(t.rng(t.a, 0.16, 0.19, 0.006) * (t.y < 2.85), (30, 36, 84))
-    for a0, s0 in ((0.2, 0.75), (0.55, 0.6), (0.85, 0.8)): sflower(t, a0, s0, 0.14, PK)
     t.put(t.st > 0.95, (176, 30, 48), 'slv'); t.save('kimono_01.jpg')
     save('kimono', [J])
 
