@@ -3,6 +3,22 @@
 새 대화에서 먼저 읽는 문서입니다. 작업 규칙은 `CLAUDE.md`에 있습니다.
 2026-12-04에 사용량을 줄이려고 짧게 나눴습니다. **이 문서만 읽고 시작하고, 아래 "주제별 문서"는 그 주제를 고칠 때만 읽습니다.**
 
+## 어려운 일 14: 요정 마법 연출 게임 반영 — 조사만 함, 이어서 할 것 (2026-12-12, 픽시15가 넘김)
+
+- 브랜치 `claude/zealous-bohr-jzh6ao`. 기록은 `tools/characters/makehuman/pixie/README.md` 맨 아래 세 항목(정한 것·넘김·14가 조사한 것). 코드는 아직 고치지 않음
+- 14는 대화가 약 20만 토큰이 되어 새 세션(15)을 만들려 했으나 **세션 만들기가 막힘**(세션 이어 만들기 깊이 한도 8, 설정으로 못 바꿈) → 사용자에게 /clear를 부탁하고 같은 세션(14, session_01CejgdB63RbdETLsTsh3yJd)에서 이어서 함. 어려운 일 세션 번호·주소는 그대로
+- 이어서 할 순서: ① 엔진 `kayModel(ch)` 인물별로 받게 바꾸기 ② 효과 네 가지 ③ 놀람 동작 후보 3~4개 시안 → 사용자에게 번호로 묻기(길에서 나오는 자리·잦기, 카지노 대사·목소리도 함께) ④ 답 받은 것만 넣기 ⑤ 시험·배포 요청
+- 만들지 않는 것: 요정의 옷을 없애거나 부서지는 모양, 무릎 꿇고 우는 동작(README 참고)
+
+## 새 인물 "공주" (2026-12-11 시작, 게임에는 아직 넣지 않음)
+
+- 기록·만드는 법 전부: `tools/characters/makehuman/princess/README.md`. 한 번에 만들기 `bash tools/characters/makehuman/princess/make_all.sh <작업폴더>`
+- 사용자 선택: 콘셉트 A 정통 드레스(`docs/mockups/princess_char.png`) → 얼굴 2번 + 윗입술 도톰 + 단정한 올림머리 + 옆선 조금 좁힘(`docs/mockups/princess_face_final.jpg`). 드레스 색·모양은 아직 안 고름(임시 분홍)
+- 사용자 지적 기억할 것: 케이 얼굴 그대로면 안 됨, 얼굴을 좁힐 때 눈·코·입은 그대로 두고 옆선만(`face_narrow.py`)
+- "공주2" 세션(2026-12-11): 전반 다듬기 + 얼굴(달걀형 윤곽·광대·화장·머리 0.95·눈코입 0.95) + 분홍 드레스 확정 + 게임용 줄이기 첫 단계. 사진 `docs/mockups/princess_full_{front,side,back}.jpg`. 다음 일과 만드는 법은 princess/README.md 맨 아래 "지금 확정된 모습 한눈에". 브랜치 `claude/eloquent-mendel-rekkd3`
+- "공주3" 세션(2026-12-11): 이름 **엘리자베스(베스)**, 가슴 한 단계 줄이고 모음(B), 포즈 10장, 게임용 모델 `tools/characters/makehuman/princess/game/`(삼각형 약 1만 5천, 어깨 피부 뚫림 고침), 운전석 치마 B 확정(seat_skirt.py), 대사 초안 180줄 `docs/BESS_LINES.md`(말투 = 우아한 척 대담한 제안, 차 뜻 플러그 이중 의미 10줄, 줄 승인 전), 목소리 후보 7개 `docs/mockups/bess_voice_7.mp3`(사용자 선택 전). 남은 일: 목소리 고르기 → 대사 줄 승인 → 도시 도착·문 앞 대사, 게임 연결(차 안 뚫림 확인 포함). "공주4" 세션으로 넘김
+- "공주4" 세션(2026-12-11): 목소리 확정(Isabella5:Nicole5, 속도 0.88, `tools/voice/bess_lines.py`), 180줄 듣기 `docs/mockups/bess_lines_180.mp3`(줄 승인 전). 케이 옷 옮기기 도구 `princess/kay_outfit_fit.py`, 72번 블랙 정장 시안 승인(`princess_outfit_suit72.jpg`, 게임엔 아직). CLAUDE.md에 "알몸 보기 = 회색 마네킹" 규칙 추가 — **다음 배포 요청 때 main에 함께 합칠 것**(사용자 선택). **사용자 결정(공주4 끝)**: 게임 넣기 시작 — 옷은 분홍 드레스·72번 블랙 정장 무작위, 대사는 180줄 그대로 넣고 고칠 줄만 나중에. 몸선 확인 사진 100장도 공주4에서 보냄(스크래치만). "공주5" 세션으로 넘김
+- "공주5" 세션(2026-12-11): 베스를 게임에 연결(배포 전). `chars/bess/` = 분홍 드레스 `hero_game.json`(운전석 치마 B를 `gown_seat` 조각으로 넣음) + 72번 블랙 정장 `suit_game.json`(검정 하이힐, 치마 앉는 무게), 무작위 반반(시험 `?char=bess&fit=dress|suit`). 대사 180줄 `BLINES`(index.html) + 목소리 `sfx/bess/` 180개, 베스 대사가 없는 상황(문 앞·도시별)은 케이 대사를 이름만 Bess로 바꿔 자막만. 운전석 문·계기판 뚫림 없음(`tools/tests/seat_car_shot.js`), 걷기·달리기 `tools/tests/bess_game_shot.js`. 카드 문구 "Royalty at the wheel"(2026-12-12 사용자 선택). 사용자는 2×2를 골랐지만 main이 그사이 7명·3명씩 넘기기(페이지)로 바뀌어 그 방식을 따름(베스는 3쪽). 배포 요청 보냄
 ## 새 인물 NAVIS(네이비스, 5번째) 진행 중 (2026-12-11, 세션 "새인물 네뷸라")
 
 - 브랜치 `claude/sweet-cray-pnoyua`. 보라 피부 + 온몸 기계(검정 장갑판) 여성. 실제 캐릭터 그대로는 만들지 않고 새 인물로 함. 기록·시안 목록은 `tools/characters/makehuman/vega/README.md`(도구 폴더 이름만 vega)
@@ -379,7 +395,7 @@
   - 고르기 카드 이름·설명 줄 맞춤(`#chPanel #chList button` 위쪽 맞춤, 이름 줄 높이 24px). 로컬 3쪽 모두 같은 높이 확인
   - 배포 뒤 확인할 것: 실제 주소 `?char=pixie`·`?char=blackred`에서 자막('Pixie:'·'Blackred:')과 sfx 파일 200, 고르기 화면 줄 맞춤. 시험 방법: `#start`를 눌러 시작(cities_smoke.js 방식) 후 #ksub·#toast q 글자와 sfx 응답을 봄. 소리 크기는 사용자 휴대폰으로만 확인 가능
 - 넘긴 일: 예전 상자 모양 군중(파리 광장·거리, 서울 무리, 잠실 일부, 맨해튼 MoMA, 전 도시 공원 무리 drawCrowd)을 새 행인 모습으로 바꾸기 → 어려운 일 14(사용자 선택 "전 도시 모두", 2026-12-11). 그 파일은 PO가 고치지 않음. 결과는 CHANGELOG·HANDOFF로 확인
-- **사용자가 답하지 않은 것(= 안 함)**: 블랙레드 카드 소개 문구. 지금 "Mercenary with a mouth"(데드풀대사1 세션에서 사용자 선택 3)로 들어가 있음. PO13이 영화 데드풀 별명과 거의 같다고 알리고 1 "Talks too much"로 되돌리기(권장) / 2 그대로 / 3 새 후보 4개를 물었으나 답 없음
+- 블랙레드 카드 소개 문구: 사용자 선택 "Never shuts up"(2026-12-12, PO14 적용)
 - 사용자가 안 고른 것(= 안 함): 남자 인물 고르기(A GOLEM·B GRIM·C ZORP·D UGG, 권장 D), 3D 시안 더 고치기, 옷 메뉴 카드 겹침·엔진 소리·행인 크기 실제 주소 확인, 쪽마다 카드 높이 맞추기(1쪽 269px, 2·3쪽 252px)
 - 나머지는 아래 "PO12 → PO13" 절 그대로
 
