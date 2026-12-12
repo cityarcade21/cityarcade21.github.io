@@ -1070,3 +1070,4 @@
 - (0.381) 2026-12-12 배포: 운전 게임 케이 치마 옷 걷기·달리기 앞 밑단 톱니 고침(kaySkirt), 어려운 일 16
 - 2026-12-12 배포: 새 주소 cityarcade21.com 연결(CNAME 파일, 사용자 즉시 배포)
 - 2026-12-12 도메인 cityarcade21.com 연결, CLAUDE.md·README·STATS의 실제 주소를 새 주소로
+- 2026-12-13 러브라인 설정 문서 docs/LOVELINES.md 추가(사용자가 통화로 정리, HANDOFF 주제별 문서에 줄 추가)

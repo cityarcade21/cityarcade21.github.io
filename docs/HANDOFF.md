@@ -370,6 +370,7 @@
 - `docs/cities/<도시>.md`: 도시별 작업 상태. paris, seoul, patagonia(파타고니아, 게임 안 이름 Patagonia, 실제 마을 엘 찰텐. 2026-12-04 이름 바꿈), vik(비크), valley(모뉴먼트 밸리, 게임 안 이름 Valley Road. "Monument Valley"는 같은 이름 모바일 게임의 미국 상표라 화면에 쓰지 않음), lofoten(+`docs/LOFOTEN.md`), bangkok(방콕 수쿰윗, BETA), kathmandu(카트만두 옛 시가지, 2026-12-04 시작, 2026-12-05부터 BETA), jamsil(잠실 석촌호수, 2026-12-05 시작·BETA 공개), lille(릴 대학가 빌뇌브다스크, 2026-12-09 시작·BETA 공개). 맨해튼은 `docs/game.md`
 - `docs/CODEMAP.md`: index.html 구역 목차와 찾는 법
 - `docs/KAY_LINES.md`: Kay 대사 목록과 규칙
+- `docs/LOVELINES.md`: 인물 러브라인 설정(누가 누구를 좋아하는지, 숨기는 마음, K·베스·세리나 삼인방). 대사·장면을 쓸 때 참고(2026-12-13 사용자 정리)
 - `docs/tools.md`: tools 폴더 스크립트 주의 사항
 - `docs/STATS.md`: 플레이어 데이터(처음 시작할 때 닉네임 필수·국가·연령대 선택, 플레이 기록)를 구글 시트에 쌓고 관리자 페이지(/admin/)에서 본다. `stats-config.js`, `admin/`, `tools/stats/Code.gs`. 많아지면 파이어베이스로 옮김(2026-12-03~04 사용자 승인)
 - `docs/room1009.md`: Room1009(/room1009/, 1009호 문을 노크하면 K가 나와서 한마디·욕·들어오라·"어때?"(한 바퀴 돌기) 하거나 없는 척하는 작은 게임. 3D Kay, 옷 6벌이 노크마다 바뀜, 영어 자막·Bella 음성). 남은 일은 그 문서 맨 아래
