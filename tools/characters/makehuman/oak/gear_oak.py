@@ -96,7 +96,7 @@ def disc(cx_, cy_, rx_, ry_, lift, uv, n=18, rings=3):
             a, b = o + 1 + (r - 1) * n + k, o + 1 + (r - 1) * n + (k + 1) % n; c, e = a + n, b + n
             ET.extend([(a, c, e), (a, e, b)])
 ex, ey = LOOK['eye']; erx, ery = LOOK['eyer']
-for sg in (1, -1):
+for sg in ((1, -1) if LOOK['eyetype'] != 'real' else ()):
     if LOOK['eyetype'] == 'arc':   # 웃는 눈(∩): 눈 자리를 껍질색 판으로 덮고 그 위에 검은 활
         disc(sg * ex, ey, erx * 1.0, ery * 0.8, 0.045, ub(0.36))
         o = len(EV); n_ = 14
@@ -109,8 +109,19 @@ for sg in (1, -1):
     disc(sg * ex, ey, erx, ery, 0.05, U_BLK)
     gl = LOOK['glint']; disc(sg * ex + erx * 0.3, ey + ery * 0.36, gl, gl, 0.075, U_WHT, n=10, rings=1)
     if LOOK['glint2']: disc(sg * ex - erx * 0.32, ey - ery * 0.34, LOOK['glint2'], LOOK['glint2'], 0.075, U_WHT, n=10, rings=1)
+if LOOK.get('brow'):   # 잔가지 눈썹: 안쪽 끝이 올라간 순한 모양
+    for sg in (1, -1):
+        o = len(EV); bw = LOOK['brow']
+        for u_ in (0, 1):
+            px = sg * (ex - erx * 0.9 + u_ * erx * 2.0); py = ey + ery + 0.14 - u_ * bw
+            for dy in (0.028, -0.028): EV.append([px, py + dy, surfz(px, py) + 0.05]); EU.append(ub(0.02))
+        ET.extend([(o, o + 1, o + 3), (o, o + 3, o + 2)])
+if LOOK['eyetype'] == 'real':   # 사람 눈 모양(호박색 홍채) 그대로 씀
+    for mm in d['meshes']:
+        if mm['name'] == 'eyes': mm['tex'] = 'oak_eye_real.png'
+    if not EV: EV = [[0, 9.5, 0.5]] * 3; EU = [U_BLK] * 3; ET = [(0, 1, 2)]
 EV = np.array(EV)
-ET = [t if np.cross(EV[t[1]] - EV[t[0]], EV[t[2]] - EV[t[0]])[2] > 0 else (t[0], t[2], t[1]) for t in ET]
+ET = [t if np.cross(EV[t[1]] - EV[t[0]], EV[t[2]] - EV[t[0]])[2] >= 0 else (t[0], t[2], t[1]) for t in ET]
 bigeye = dict(name='bigeye', pos=EV.round(4).tolist(), uv=EU, idx=np.array(ET).ravel().tolist(), tex='oak_gear.png', alpha=False, order=0,
               skinIndex=[hd, 0, 0, 0] * len(EV), skinWeight=[1, 0, 0, 0] * len(EV))
 

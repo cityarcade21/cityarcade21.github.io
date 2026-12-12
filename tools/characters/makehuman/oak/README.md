@@ -18,3 +18,8 @@
 - 몸 B(puff 0.16·smooth 20)는 shape_oak.py 기본값이 됨. 사진은 `face_shots.json`(전신 비스듬히 + 얼굴 정면 2장)
 - A 큰 둥근 눈 / B 아기 얼굴(머리 크게·눈 아래로 넓게·볼터치) / C 반짝이는 왕눈(반짝임 2개) / D 웃는 눈(∩)·벌린 입 / E 길쭉한 눈·벌린 입·볼터치
 - 값 추가: eye(눈 자리)·eyer(눈 크기)·glint·glint2(반짝임), eyetype('arc' 웃는 눈), socket(눈 둘레 어둡기), mw·mcurve·mtype('open' 벌린 입), blush(볼터치), cheek(볼 통통), hscale·hwide(머리 크기·너비), lip(입술 펴기)
+
+## 작은 눈 얼굴 4개 (2026-12-12 사용자: "눈이 너무 크고 이상, 다른 종류로", `docs/mockups/oak_face2_4.jpg`, looks/ga~gd.json)
+
+- A 작은 구슬 눈 / B 사람 같은 호박색 눈(eyetype 'real', 눈 그림 `oak_eye_real.png` = 기본 갈색 눈의 홍채만 호박색, 아직 make_oak.sh에 없음) / C 옆으로 긴 순한 눈 / D 작은 눈 + 잔가지 눈썹(brow)
+- 흠: A·D는 검은 눈판 가장자리로 사람 눈꺼풀 선이 조금 비침
