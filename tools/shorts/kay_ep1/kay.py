@@ -19,9 +19,18 @@ PO=dict(
  open=mir({'upperarm_l':[0.8,-1,0.25],'lowerarm_l':[0.8,-0.9,0.4],'hand_l':[0.9,-0.5,0.4]}),
  short={'upperarm_r':[-0.45,-0.85,0.25],'lowerarm_r':[-0.35,-0.1,0.95],'hand_r':[-0.3,-0.15,0.95]},
  tall={'upperarm_r':[-0.4,1,0.25],'lowerarm_r':[-0.3,0.9,0.55],'hand_r':[-0.35,0.3,0.9]},
+ palms=mir({'upperarm_l':[0.32,-0.88,0.35],'lowerarm_l':[0.3,0.05,1],'hand_l':[0.3,0.05,1]}),   # 두 손바닥 위로 '있잖아'
+ low={'upperarm_r':[-0.3,-0.9,0.3],'lowerarm_r':[-0.15,-0.1,1],'hand_r':[-0.15,-0.15,1]},   # 손바닥 아래로 허리 앞(키 표시)
+ small=mir({'upperarm_l':[0.2,-0.85,0.5],'lowerarm_l':[-0.3,0.25,0.95],'hand_l':[-0.15,0.3,0.95]}),   # 두 손 가깝게(작다)
+ giant={'upperarm_r':[-0.3,0.95,0.3],'lowerarm_r':[-0.05,0.75,0.7],'hand_r':[-0.05,0.15,1]},   # 손을 머리 위 높이로(거인)
+ giantus={'upperarm_r':[-0.3,0.95,0.3],'lowerarm_r':[-0.05,0.75,0.7],'hand_r':[-0.05,0.15,1],'upperarm_l':[0.3,-0.9,0.35],'lowerarm_l':[-0.85,0.35,0.45],'hand_l':[-0.9,0.35,0.1]},
+ heart=mir({'upperarm_l':[0.25,-0.9,0.35],'lowerarm_l':[-0.8,0.4,0.45],'hand_l':[-0.85,0.4,0.15]}),   # 두 손 가슴에
+ shh={'upperarm_r':[-0.15,-0.55,0.8],'lowerarm_r':[0.62,0.78,0.3],'hand_r':[0.1,1,0.15]},   # 검지를 입에
 )
 HAND=dict(wave=('relax','open'),wheel=('fist','fist'),punch=('fist','fist'),box=('open','open'),stretch=('open','open'),handsup=('open','open'),
-          chest=('relax','open'),thumb=('relax','thumb'),eat=('relax','soft'),open=('open','open'),short=('relax','open'),tall=('relax','open'))
+          chest=('relax','open'),thumb=('relax','thumb'),eat=('relax','soft'),open=('open','open'),short=('relax','open'),tall=('relax','open'),
+          palms=('open','open'),low=('relax','open'),small=('soft','soft'),giant=('relax','open'),giantus=('open','open'),heart=('open','open'),shh=('relax','point'))
+TW={'palms':{'hand_l':90,'hand_r':-90}}   # 손목 돌림(손바닥 위로), 도
 SMILE={'mouth-corner-puller':0.55,'eyebrows-left-up':0.35,'eyebrows-right-up':0.35}
 FX=dict(smile=SMILE,big={'mouth-corner-puller':0.7,'eyebrows-left-up':0.55,'eyebrows-right-up':0.55,'eye-left-opened-up':0.25,'eye-right-opened-up':0.25},
         focus={'mouth-corner-puller':0.35,'eyebrows-left-down':0.45,'eyebrows-right-down':0.45,'eye-left-slit':0.25,'eye-right-slit':0.25},
@@ -47,12 +56,12 @@ EPS={
    dict(po='eat',ex='wink',fx='sparkle',ko='크루아상',en='CROISSANTS',sub=['그다음엔 크루아상.','아주 많이.'],say="Then croissants. Lots of croissants."),
    dict(po='open',ex='big',fx='',ko='꼭 와 봐',en='COME VISIT',sub=['파리, 꼭 와 봐.'],say="Paris. Come and see it.")]),
  'D':dict(city='lille',col=(110,210,80),tag='KAY  ·  EP.4',sc=[
-   dict(po='chest',ex='smile',fx='',ko='픽시 이야기',en='ABOUT PIXIE',sub=['픽시 알아?','내가 얘기해 줄게.'],say="Do you know Pixie? Let me tell you."),
-   dict(po='short',ex='oops',fx='',ko='키: 이만큼',en='THIS TALL',sub=['키는 딱 이만해.','진짜 작아.'],say="She's this tall. Tiny."),
-   dict(po='tall',ex='big',fx='',ko='우리는 거인',en='WE ARE GIANTS',sub=['우리를 다','거인이라고 불러.'],say="She calls all of us giants."),
-   dict(po='chest',ex='wink',fx='sparkle',ko='그래도 착해',en="SHE'S SWEET",sub=['근데 착해.','내가 말했다고 하지 마.'],say="But she's sweet. Don't tell her I said that.")]),
+   dict(po='palms',po2='chest',ex='smile',fx='',ko='픽시 이야기',en='ABOUT PIXIE',sub=['픽시 알아?','내가 얘기해 줄게.'],say="Do you know Pixie? Let me tell you.",parts=["Do you know Pixie?","Let me tell you."]),
+   dict(po='low',po2='small',ex='oops',fx='',ko='키: 이만큼',en='THIS TALL',sub=['키는 딱 이만해.','진짜 작아.'],say="She's this tall. Tiny.",parts=["She's this tall.","Tiny."]),
+   dict(po='giant',po2='giantus',ex='big',fx='',ko='우리는 거인',en='WE ARE GIANTS',sub=['우리를 다','거인이라고 불러.'],say="She calls all of us giants.",parts=["She calls all of us","giants."]),
+   dict(po='heart',po2='shh',ex='smile',fx='sparkle',ko='그래도 착해',en="SHE'S SWEET",sub=['근데 착해.','내가 말했다고 하지 마.'],say="But she's sweet. Don't tell her I said that.",parts=["But she's sweet.","Don't tell her I said that."])],total=15,sway=1),
 }
-FPS=24;VOICE=0.15;MD=0.5;MOUTH=0.38
+FPS=24;VOICE=0.15;MD=0.5;MOUTH=0.38;GAP=0.4   # GAP: 두 마디 사이 쉼(초)
 def m0(i):return 0.5 if i==0 else 0.2
 CH={'upperarm_l':'lowerarm_l','lowerarm_l':'hand_l','hand_l':'middle_01_l','upperarm_r':'lowerarm_r','lowerarm_r':'hand_r','hand_r':'middle_01_r'}
 RL={'upperarm_l':[0.14,-1,0.06],'lowerarm_l':[0.06,-1,0.18],'hand_l':[0.06,-1,0.18]}
@@ -63,10 +72,15 @@ def tl(W):return json.load(open(W+'/tl.json'))
 def voice(ep,W,M):
     import soundfile as sf
     from kokoro_onnx import Kokoro
-    os.makedirs(W+'/voice',exist_ok=True);k=Kokoro(M+'/kokoro-v1.0.onnx',M+'/voices-v1.0.bin');D=[]
+    os.makedirs(W+'/voice',exist_ok=True);k=Kokoro(M+'/kokoro-v1.0.onnx',M+'/voices-v1.0.bin');D=[];T2=[]
     for i,c in enumerate(EPS[ep]['sc']):
-        a,sr=k.create(c['say'],voice='af_bella',speed=1.05,lang='en-us');sf.write(f'{W}/voice/v{i+1}.wav',a,sr);D.append(round(max(2.4,VOICE+len(a)/sr+0.5),2))
-    st=[round(sum(D[:i]),3) for i in range(4)];json.dump(dict(D=D,st=st,total=round(sum(D),3)),open(W+'/tl.json','w'));print(ep,D)
+        if 'parts' in c:
+            ps=[k.create(p,voice='af_bella',speed=1.05,lang='en-us') for p in c['parts']];sr=ps[0][1]
+            a=np.concatenate([ps[0][0],np.zeros(int(sr*GAP),dtype=ps[0][0].dtype),ps[1][0]]);T2.append(round(len(ps[0][0])/sr+GAP,3))
+        else:a,sr=k.create(c['say'],voice='af_bella',speed=1.05,lang='en-us');T2.append(None)
+        sf.write(f'{W}/voice/v{i+1}.wav',a,sr);D.append(round(max(2.4,VOICE+len(a)/sr+0.5),2))
+    if EPS[ep].get('total'):ex=(EPS[ep]['total']-sum(D))/4;D=[round(d+max(0,ex),2) for d in D]
+    st=[round(sum(D[:i]),3) for i in range(4)];json.dump(dict(D=D,st=st,total=round(sum(D),3),t2=T2),open(W+'/tl.json','w'));print(ep,D)
 def anim(ep,W):
     import soundfile as sf
     E=EPS[ep];T=tl(W);skill=json.load(open(MH+'/ember/skill_pose.json'))[0]['o']['post'];head=skill.split("aim('upperarm_l'")[0]
@@ -92,17 +106,31 @@ def anim(ep,W):
     shots=[]
     for n in range(N):
         i=sc(n);c=E['sc'][i];t=n/FPS-st[i];e=max(0,min(1,(t-m0(i))/MD));e=e*e*(3-2*e)
-        A=full(E['sc'][i-1]['po']) if i>0 else REST;B=full(c['po'])
-        tgt={b:[A[b][k]*(1-e)+B[b][k]*e for k in range(3)] for b in CH}
+        pp=E['sc'][i-1].get('po2',E['sc'][i-1]['po']) if i>0 else None
+        A=full(pp) if i>0 else REST;B=full(c['po'])
+        tgt={b:[A[b][k]*(1-e)+B[b][k]*e for k in range(3)] for b in CH};cur=c['po'];e2=0
+        if c.get('po2') and T.get('t2') and T['t2'][i]:
+            e2=max(0,min(1,(t-(VOICE+T['t2'][i]-0.35))/MD));e2=e2*e2*(3-2*e2);C2=full(c['po2'])
+            tgt={b:[tgt[b][k]*(1-e2)+C2[b][k]*e2 for k in range(3)] for b in CH}
+            if e2>0.5:cur=c['po2']
+        if E.get('sway'):
+            for b in ('lowerarm_l','lowerarm_r'):
+                if PO[cur].get(b):tgt[b][1]+=0.22*float(mo[n])   # 말할 때 손 까딱
         if c['po']=='wave' and e>=1: tgt['lowerarm_r'][0]+=0.35*math.sin((t-m0(i)-MD)*2*math.pi*1.6)
         post=head+NOBOX+''.join(f"aim('{b}','{CH[b]}',{json.dumps(nz(tgt[b]))});" for b in CH)
         if c['fx']=='box' and e>=0.98: post+=BOX
+        tw0=TW.get(pp,{}) if i>0 else {};tw1=TW.get(c['po'],{});tw2=TW.get(c.get('po2',''),{})
+        for b in ('hand_l','hand_r'):
+            a=tw0.get(b,0)*(1-e)+tw1.get(b,0)*e;a=a*(1-e2)+tw2.get(b,0)*e2
+            if a:post+=f"BB['{b}'].quaternion.multiply(__S.qa(new __S.T.Vector3(0,1,0),{a:.1f}));"
         if c['po']=='thumb' and e>0.5: post+="HANDS.kt={f:[150,160,160,160],t:-25,s:0,ext:1};hand('r','kt');BB['hand_r'].quaternion.multiply(__S.qa(new __S.T.Vector3(0,1,0),-35));"   # 엄지척: 손가락 더 접고 손목 -35도
         sp=c.get('spine',[0,0,0]);sp0=E['sc'][i-1].get('spine',[0,0,0]) if i>0 else [0,0,0]
         f=dict(FX[c['ex']]);f['mouth-open']=round(float(mo[n]),3)
         if n in blink: f['eye-left-closure']=1;f['eye-right-closure']=1
-        hl,hr=HAND[c['po']] if e>0.5 else (HAND[E['sc'][i-1]['po']] if i>0 else ('relax','relax'))
-        shots.append({'P':{'spine':[sp0[k]*(1-e)+sp[k]*e for k in range(3)],'face':f},'mood':'day','o':dict(d=4.6,ty=1.12,yaw=0,post=post+GREEN,hl=hl,hr=hr)})
+        hl,hr=HAND[cur] if e>0.5 else (HAND[pp] if i>0 else ('relax','relax'))
+        spn=[sp0[k]*(1-e)+sp[k]*e for k in range(3)]
+        if E.get('sway'):spn=[spn[0]+1.2*math.sin(n/FPS*1.3),spn[1]+2.0*math.sin(n/FPS*0.8+1),spn[2]+1.5*math.sin(n/FPS*1.1)]   # 몸이 살짝 흔들림
+        shots.append({'P':{'spine':spn,'face':f},'mood':'day','o':dict(d=4.6,ty=1.12,yaw=0,post=post+GREEN,hl=hl,hr=hr)})
     json.dump(shots,open(W+'/anim.json','w'));print('frames',N)
 # ---- 화면 합치기 ----
 def compose(ep,W,FT):
