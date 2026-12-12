@@ -45,7 +45,7 @@
   deep.position.set(xm,(Y0+Y1)/2,WZ+0.005);deep.scale.set(w*0.9,(Y1-Y0)*0.95,1);deep.material.opacity=0.55*b;
   edge.position.set(X1-w,(Y0+Y1)/2,WZ+0.007);edge.scale.set(0.012,Y1-Y0,1);edge.material.opacity=0.6+0.4*b;
   const L=0.6+5*w;spill.position.set(xm,0.006,WZ+L/2);spill.scale.set(w*1.6+0.08,L,1);spill.material.opacity=Math.min(1,0.25+2.2*w)*b;
-  gl.position.set(xm,0.9,WZ+0.35);gl.intensity=(0.6+9*w)*b};
+  gl.position.set(xm,0.9,WZ+0.35);gl.intensity=Math.min(2.2,0.6+9*w)*b};   // 활짝 열려도 얼굴이 하얗게 날지 않게
  const eye=[mk(0xffd27a,29),mk(0xffd27a,29)],eyeh=[mk(0xff9a3a,28),mk(0xff9a3a,28)];
  window.EYES=(k,cl,p)=>{[...eye,...eyeh].forEach(s=>s.visible=false);if(!(k>0.01))return;const op=1-(cl||0);
   [-1,1].forEach((sd,j)=>{const x=p[0]+sd*0.03,y=p[1];eye[j].visible=eyeh[j].visible=true;eye[j].position.set(x,y,WZ+0.01);eyeh[j].position.set(x,y,WZ+0.009);
@@ -59,7 +59,7 @@
  const R=[],B=[];for(let k=0;k<26;k++)R.push(mk(0xbfeeff,28));for(let k=0;k<16;k++)B.push(mk(0xbfeeff,28));const F=[];for(let k=0;k<5;k++)F.push(mk(0x8fd4ff,22));
  const pl=new T.PointLight(0x9fe0ff,0,3,1.5);pl.position.set(0.35,0.6,WZ+0.4);sc.add(pl);
  window.SEAM=(k)=>{R.concat(B,F).forEach(s=>s.visible=false);pl.intensity=0;if(!(k>0.01))return;
-  R.forEach((s,j)=>{const y=0.05+j*0.075;const f=Math.exp(-(((y-1.2)/0.6)**2));s.visible=true;s.position.set(X1-0.004,y,WZ+0.01);s.scale.set(0.09,0.16,1);s.material.opacity=Math.min(1,k*(0.35+0.9*f))});
+  R.forEach((s,j)=>{const y=0.05+j*0.075;const f=Math.exp(-(((y-1.2)/0.6)**2));s.visible=true;s.position.set(X1-0.004,y,WZ+0.01);s.scale.set(0.12,0.18,1);s.material.opacity=Math.min(1,k*(0.35+0.9*f))});
   B.forEach((s,j)=>{const x=X0+0.05+j*0.055;s.visible=true;s.position.set(x,0.03,WZ+0.02);s.scale.set(0.2,0.09,1);s.material.opacity=Math.min(1,k*0.9)});F.forEach((s,j)=>{s.visible=true;s.position.set(X0+0.15+j*0.2,0.012,WZ+0.18);s.scale.set(0.45,0.3,1);s.material.opacity=0.45*k});
-  pl.intensity=3*k};
+  pl.intensity=4*k};
 })();

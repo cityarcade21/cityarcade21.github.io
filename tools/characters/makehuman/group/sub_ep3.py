@@ -6,14 +6,16 @@ import json,sys,glob,os,math
 import numpy as np, soundfile as sf
 from PIL import Image,ImageDraw,ImageFont
 W,H,PH=1080,1920,1400
-CH={0:['Handle. Done.',"Who's opening it?"],1:['Me.'],2:['Gently, Serina!'],3:['Cold air.',"There's a whole","room back there."],4:['Something blinked.'],5:["She's going.",'Without us.'],6:['Then we follow.']}
+CH={0:['Oh. A handle.'],1:['Great.',"Who's opening it?"],2:['Me.'],3:['Wait!'],4:['No.'],5:['It worked?'],6:['Obviously.'],7:['Gently, Serina!'],8:['That was gentle.'],9:['Cold air!'],10:["There's a whole","room back there."],11:["Don't point at it."],12:['Did that just blink?'],13:['Yes.'],14:['Okay.','Burning it.'],15:["Don't!"],16:["She's going in.",'Without us!'],17:['Then we follow.'],18:['You first.'],19:['Or not.']}
 FB=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',66)
 def chunks(meta):
   out=[]
-  for t0,t1,n in meta['lines']:
+  LS=sorted(meta['lines'])
+  for q,(t0,t1,n) in enumerate(LS):
+    nx=LS[q+1][0]-0.03 if q+1<len(LS) else 1e9   # 다음 대사와 겹치지 않게
     c=CH[n]; tot=sum(len(x) for x in c); a=t0
     for k,x in enumerate(c):
-      b=a+(t1-t0)*len(x)/tot; out.append((a-0.05,(b if k<len(c)-1 else t1+0.35),x)); a=b
+      b=a+(t1-t0)*len(x)/tot; out.append((a-0.05,(b if k<len(c)-1 else min(t1+0.35,nx)),x)); a=b
   return out
 def compose(pic,t,CK):
   im=Image.new('RGB',(W,H),'black'); im.paste(Image.open(pic).convert('RGB').resize((W,PH)),(0,0)); d=ImageDraw.Draw(im)
@@ -42,8 +44,8 @@ def sound(KK,meta):
   out[i0:i0+L]+=0.07*np.sin(ph)*np.minimum(1,tt/0.1)*np.minimum(1,(0.95-tt)/0.2)
   bell(1.6,2093,0.08,0.4); bell(1.68,3136,0.06,0.4)
   # 6.0 불씨 날아감(쉭) → 6.7 맞음(톡·지직)
-  whoosh(5.95,0.8); i0=int(6.0*sr); L=int(0.7*sr); out[i0:i0+L]+=0.05*rng.normal(0,1,L)*np.linspace(0.3,1,L)
-  thud(6.7,0.25,180,0.08); i0=int(6.7*sr); L=int(0.5*sr); out[i0:i0+L]+=0.08*(rng.random(L)<0.02)*rng.normal(0,1,L)*np.exp(-np.arange(L)/sr/0.2)
+  whoosh(6.65,0.8); i0=int(6.7*sr); L=int(0.7*sr); out[i0:i0+L]+=0.05*rng.normal(0,1,L)*np.linspace(0.3,1,L)
+  thud(7.4,0.25,180,0.08); i0=int(7.4*sr); L=int(0.5*sr); out[i0:i0+L]+=0.08*(rng.random(L)<0.02)*rng.normal(0,1,L)*np.exp(-np.arange(L)/sr/0.2)
   # 7.7 손잡이 딸깍 → 8.3 삐걱(문틈)
   for j,t0 in enumerate((7.72,7.8,8.12)): thud(t0,0.3 if j<2 else 0.4,900,0.015)
   i0=int(8.3*sr); L=int(1.0*sr); tt=np.arange(L)/sr; f=420+180*np.sin(tt*9)+120*tt; out[i0:i0+L]+=0.05*np.sign(np.sin(2*np.pi*np.cumsum(f)/sr))*np.sin(np.pi*tt/1.0)*(0.6+0.4*np.sin(tt*40))
@@ -52,7 +54,7 @@ def sound(KK,meta):
   i0=int(13.4*sr); i1=int(31.35*sr); L=i1-i0; tt=np.arange(L)/sr; w=lp(rng.normal(0,1,L),6)-lp(rng.normal(0,1,L),60)
   out[i0:i1]+=0.09*w*np.minimum(1,tt/1.2)*(0.7+0.3*np.sin(tt*0.9))
   # 20.6·21.5·29.4 두 눈 깜빡: 낮은 웅
-  for t0 in (20.6,21.5,29.4): thud(t0,0.12,70,0.3)
+  for t0 in (19.9,21.5,29.4): thud(t0,0.12,70,0.3)
   whoosh(25.0,1.3)
   # 31.35 문이 쾅 → 안에서 픽시가 두드림(막힌 방울) 32.2·32.75
   thud(31.45,0.9,48,0.45); whoosh(31.2,0.3)

@@ -46,11 +46,11 @@ def gapb(t): return 0.55 if t<13.3 else 0.55+0.45*sm((t-13.3)/1.3)
 def eyes(t):
   if t<19.5 or t>=31.4: return 0,0
   k=sm((t-19.5)/0.5); cl=0
-  for b in (20.6,21.5,29.4):
+  for b in (19.9,21.5,29.4):
     if b<=t<b+0.18: cl=math.sin(math.pi*(t-b)/0.18)
   return k,cl
 def hbar(t): return -math.pi/2*sm((t-7.7)/0.45)
-def ember(t): return None if t<6.0 or t>7.3 else ((t-6.0)/0.7 if t<6.7 else 1+(t-6.7))
+def ember(t): return None if t<6.7 or t>8.0 else ((t-6.7)/0.7 if t<7.4 else 1+(t-7.4))
 def aimset(i,side_,tgt,h=1.42,scale=0.93):
   d=local(i,tgt-np.array([PL[i][0],h,PL[i][1]])-left(i)*(0.17 if side_=='l' else -0.17)); d=d/np.linalg.norm(d); return d*scale
 up=np.array([0,1.0,0])
@@ -67,7 +67,7 @@ for n in range(len(L)):
   hop=sr//FPS; k=len(a)//hop; r=np.array([np.sqrt(np.mean(a[i*hop:(i+1)*hop]**2)) for i in range(k)]); env[n]=np.clip(r/(np.percentile(r,90)+1e-6),0,1.2)
 dur=lambda n: len(aud[n][0])/aud[n][1]
 spk_of=lambda n: WHO[L[n][0]]
-START=[2.6,5.15,10.3,16.3,22.4,26.1,28.6]
+START=[1.0,2.6,4.5,5.3,6.45,8.3,9.2,10.25,12.1,13.9,16.1,17.8,20.0,21.4,22.2,23.6,25.5,28.2,29.35,32.9]   # 대사 사이 0.2초 남짓(바로바로 받아치기, 사용자 요청)
 lines=[(START[n],START[n]+dur(n),n) for n in range(len(L))]
 # ---------- 시간표 ----------
 ARM=[[(0,'D',0.5)] for _ in range(3)]; FACE=[[(0,{'neutral':1},0.5)] for _ in range(3)]; LOOKK=[[] for _ in range(3)]; EXTRA=[]
@@ -79,15 +79,15 @@ for i in range(3): look(i,0,'PX',0.01); face(i,0,{'focus':0.3},0.01)
 # 케이: 2.6 "Handle. Done." → 3.9 세리나를 보며 "Who's opening it?" → 5.6 손잡이 / 13.4 틈 눈 크게 / 16.2 틈 가리킴 / 20.6 놀람 / 25 픽시 / 28.4 틈 가리킴 "Then we follow." / 31.5 쾅
 look(0,2.6,HC,0.3); face(0,2.6,{'focus':0.5},0.3); look(0,3.8,'S',0.3); face(0,3.9,{'brow':0.7},0.3); look(0,5.6,HC,0.35); face(0,6.0,{'focus':0.5},0.4)
 look(0,13.3,GAPC,0.4); face(0,13.4,{'wide':0.6},0.3); arm(0,16.1,'POINTG',0.4); face(0,16.3,{'brow':0.6,'focus':0.4},0.3); arm(0,18.9,'D',0.6)
-face(0,20.6,{'wide':0.9},0.15); face(0,22.0,{'focus':0.5},0.5); look(0,25.0,'PX',0.3); look(0,26.4,GAPC,0.3)
+face(0,19.9,{'wide':0.9},0.15); face(0,22.0,{'focus':0.5},0.5); look(0,25.0,'PX',0.3); look(0,26.4,GAPC,0.3)
 look(0,28.2,GAPC,0.3); face(0,28.3,{'focus':0.9,'frown':0.3},0.3); arm(0,28.4,'POINTG',0.4); arm(0,30.6,'D',0.6); face(0,31.5,{'wide':1},0.1)
 # 세리나: 5.1 "Me." 눈 가늘게 → 5.3 손잡이 겨눔, 6.0 불씨 → 7.9 내림 / 22.2 틈 겨눔 "Something blinked." → 24.9 내림 / 28.6 케이를 봄 / 31.5 쾅
-look(2,4.9,HC,0.3); face(2,5.0,{'focus':1,'eyeslit':1},0.3); arm(2,5.25,'AIM',0.4); arm(2,7.9,'D',0.7); face(2,8.0,{'focus':0.5},0.5)
-look(2,13.3,GAPC,0.4); face(2,20.6,{'wide':0.7},0.15); face(2,21.0,{'glare':1},0.3); arm(2,22.1,'AIMG',0.4); arm(2,24.9,'D',0.7)
+look(2,4.9,HC,0.3); face(2,5.0,{'focus':1,'eyeslit':1},0.3); arm(2,5.25,'AIM',0.4); arm(2,8.2,'D',0.7); face(2,8.3,{'focus':0.5},0.5); face(2,9.2,{'aloof':0.7},0.3); face(2,12.1,{'aloof':0.8,'frown':0.2},0.3)
+look(2,13.3,GAPC,0.4); face(2,19.9,{'wide':0.7},0.15); face(2,21.0,{'glare':1},0.3); arm(2,22.1,'AIMG',0.4); arm(2,24.9,'D',0.7)
 look(2,25.0,'PX',0.3); look(2,26.4,GAPC,0.3); look(2,28.7,'K',0.35); face(2,28.8,{'frown':0.5},0.4); look(2,31.3,GAPC,0.2); face(2,31.5,{'wide':1},0.1)
 # 베스: 10.0 세리나를 봄 → 10.2 멈춤 손 "Doucement, Serina!" → 12.4 내림 / 13.3 틈 / 25 픽시를 쫓음 → 26.1 "Elle y va. Sans nous." 눈썹 / 28.7 케이 / 31.5 쾅
 look(1,9.9,'S',0.3); face(1,10.0,{'frown':0.6,'brow':0.4},0.3); arm(1,10.15,'STOP',0.35); arm(1,12.4,'D',0.7); face(1,12.6,{'focus':0.4},0.5)
-look(1,13.3,GAPC,0.4); face(1,20.6,{'wide':0.7},0.15); face(1,21.2,{'focus':0.5},0.4); look(1,25.0,'PX',0.3); look(1,26.4,GAPC,0.3); face(1,26.1,{'brow':0.8,'frown':0.3},0.3)
+look(1,13.3,GAPC,0.4); face(1,19.9,{'wide':0.7},0.15); face(1,21.2,{'focus':0.5},0.4); look(1,25.0,'PX',0.3); look(1,26.4,GAPC,0.3); face(1,26.1,{'brow':0.8,'frown':0.3},0.3)
 look(1,28.7,'K',0.35); face(1,28.8,{'aloof':0.6},0.4); look(1,31.3,GAPC,0.2); face(1,31.5,{'wide':1},0.1)
 # 카메라: (시작, 끝, 카메라 시작, 끝, 목표 시작, 끝, 화각 시작, 끝)
 def hd(i,dy=0): return pos(i)+np.array([0,dy,0])
@@ -102,13 +102,13 @@ CAMS=[
  (7.5,10,  HC+np.array([0.45,0.25,1.3]), HC+np.array([0.42,0.22,1.2]), HC+np.array([-0.25,0.05,0]), HC+np.array([-0.22,0.05,0]), 42,40),
  (10,13,   hd(1,-0.05)+toward(1,pos(2),-28)*1.45, hd(1,-0.05)+toward(1,pos(2),-28)*1.4, hd(1,-0.16)+fwd(1)*0.2, hd(1,-0.14)+fwd(1)*0.2, 44,44),
  (13,16,   np.array([-1.5,0.8,-0.9]), np.array([-1.45,0.82,-1.0]), np.array([0.15,0.55,-1.4]), np.array([0.15,0.58,-1.45]), 62,60),   # 왼쪽 낮게: 틈·바닥 빛·발
- (16,19,   np.array([-0.2,1.65,1.6]), np.array([-0.2,1.64,1.55]), np.array([-0.45,1.3,-0.9]), np.array([-0.43,1.3,-0.92]), 56,54),   # 케이 뒤 비스듬히: 가리키는 팔과 문틈
+ (16,19,   hd(0,0.0)+fwd(0)*1.25-left(0)*0.3, hd(0,0.0)+fwd(0)*1.2-left(0)*0.28, hd(0,-0.2)+left(0)*0.4, hd(0,-0.2)+left(0)*0.4, 54,52),   # 케이 앞(베스 쪽)에서: 얼굴과 틈 쪽으로 뻗은 팔
  (19,22,   GAPC+np.array([0.3,0.2,1.0]), GAPC+np.array([0.26,0.2,0.85]), EYEP+np.array([-0.05,-0.1,0]), EYEP+np.array([-0.04,-0.08,0]), 40,36),
  (22,25,   np.array([-0.62,1.52,-1.62]), np.array([-0.58,1.53,-1.58]), hd(2,-0.15)+np.array([-0.15,0,-0.3]), hd(2,-0.12)+np.array([-0.15,0,-0.3]), 50,48),
  (25,28,   np.array([1.2,1.7,0.95]), np.array([1.15,1.68,0.85]), np.array([0.35,1.25,-2.1]), np.array([0.37,1.25,-2.15]), 58,56),   # 베스 어깨 너머: 틈으로 들어가는 픽시
- (28,31,   hd(0,-0.05)+fwd(0)*1.2+left(0)*0.45, hd(0,-0.05)+fwd(0)*1.15+left(0)*0.43, hd(0,-0.15)+left(0)*0.2, hd(0,-0.13)+left(0)*0.2, 46,44),   # 케이 앞에서: 얼굴과 틈 쪽 팔
+ (28,31,   hd(0,-0.05)+fwd(0)*1.0+left(0)*0.45, hd(0,-0.05)+fwd(0)*0.95+left(0)*0.43, hd(0,-0.1)+left(0)*0.15, hd(0,-0.08)+left(0)*0.15, 36,34),   # 케이 앞에서: 얼굴과 틈 쪽 팔
  (31,32.8, np.array([1.1,1.45,-0.1]), np.array([1.05,1.45,-0.25]), np.array([0.1,1.0,-2.2]), np.array([0.1,1.0,-2.2]), 54,52),   # 문 가까이: 틈이 쾅 닫힘
- (32.8,34, WIDE0[0]+np.array([0,0,0.3]), WIDE0[0]+np.array([0,-0.05,0.15]), WIDE0[1], WIDE0[1], 60,58),   # 뒤에서 넓게: 갇힌 픽시 빛이 틈새로 깜빡
+ (32.8,34, np.array([0.75,1.8,1.9]), np.array([0.73,1.78,1.8]), np.array([0.25,1.0,-1.6]), np.array([0.25,1.0,-1.6]), 54,52),   # 뒤 오른쪽: 세리나에 안 가리고 새는 빛이 보이게   # 뒤에서 넓게: 갇힌 픽시 빛이 틈새로 깜빡
 ]
 UPS={}
 exec(os.environ.get("CAMX",""))   # 시안용 카메라 바꿔 보기(예: CAMS[3]=(...))
