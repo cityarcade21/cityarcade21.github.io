@@ -3,6 +3,15 @@
 const {chromium}=require('playwright'),fs=require('fs'),{spawn}=require('child_process');
 const [TL,FONT,OUT,T0='0',T1='',FPS='30']=process.argv.slice(2);const tl=JSON.parse(fs.readFileSync(TL,'utf8'));
 const POSE=JSON.parse(fs.readFileSync(__dirname+'/pose_trio2.json','utf8'));
+// 소리 분석(tools/characters/mouth_talk.js feats와 같음): 60분의 1초마다 다섯 띠(150~500, 500~900, 900~1800, 1800~3200, 3200~7500Hz) 세기. 목소리 wav는 timeline.json 옆 wav/ 폴더(WAV=<폴더>로 바꿈), 번호는 대본 줄 순서
+const {execFileSync}=require('child_process'),path=require('path'),WAV=process.env.WAV||path.join(path.dirname(TL),'wav'),SR=16000;
+function fft(re,im){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){[re[i],re[j]]=[re[j],re[i]];[im[i],im[j]]=[im[j],im[i]]}}
+  for(let len=2;len<=n;len<<=1){const a=-2*Math.PI/len;for(let i=0;i<n;i+=len)for(let k=0;k<len/2;k++){const c=Math.cos(a*k),s=Math.sin(a*k),xr=re[i+k+len/2]*c-im[i+k+len/2]*s,xi=re[i+k+len/2]*s+im[i+k+len/2]*c;re[i+k+len/2]=re[i+k]-xr;im[i+k+len/2]=im[i+k]-xi;re[i+k]+=xr;im[i+k]+=xi}}}
+function feats(file){const pcm=execFileSync('ffmpeg',['-v','error','-i',file,'-ac','1','-ar',SR,'-f','f32le','-'],{maxBuffer:1<<28}),x=new Float32Array(pcm.buffer,pcm.byteOffset,pcm.length>>2),N=512,hop=SR/60,F=[];
+  for(let p=0;p<x.length;p+=hop){const re=new Float64Array(N),im=new Float64Array(N),s=Math.round(p)-N/2;for(let i=0;i<N;i++){const v=x[s+i]||0;re[i]=v*(.5-.5*Math.cos(2*Math.PI*i/N))}fft(re,im);
+    const b=[0,0,0,0,0];for(let k=1;k<N/2;k++){const f=k*SR/N,e=re[k]*re[k]+im[k]*im[k];if(f<150||f>=7500)continue;b[f<500?0:f<900?1:f<1800?2:f<3200?3:4]+=e}F.push(b)}
+  return F}
+const FE=tl.L.map((e,i)=>{const f=path.join(WAV,String(i).padStart(3,'0')+'.wav');return e.who&&fs.existsSync(f)?feats(f):null});
 const W=1920,H=1080,fps=+FPS,t0=+T0,t1=T1?+T1:tl.end;
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const p=await b.newPage({viewport:{width:W,height:H}});const errs=[];p.on('pageerror',x=>errs.push(x.message));
@@ -13,7 +22,8 @@ await p.addInitScript(()=>{try{localStorage.setItem('ca-player',JSON.stringify({
 await p.goto('https://cityarcade21.github.io/?city=manhattan&hour=15&date=2026-07-01&char=kay&at=-73.9837,40.7536');await p.waitForTimeout(5000);
 await p.click('#tapStart').catch(()=>{});await p.waitForTimeout(800);await p.evaluate(()=>document.getElementById('start')&&document.getElementById('start').click());await p.waitForTimeout(8000);
 await p.waitForFunction(()=>window.__TA&&window.__TA.ENV.hs!==undefined,null,{timeout:90000}).catch(()=>console.log('낮밤 적용 안 됨'));await p.waitForTimeout(2500);   // 게임이 다 켜져 낮 15시 하늘이 적용될 때까지 기다린다(안 기다리면 밤으로 찍힘)
-await p.evaluate(async([POSE,tl,W,H])=>{const T=THREE,sc=window.__scene,{QS,kayModel,kayInst,kayWalk,reset}=window.__TA,wk=window.__walker;
+await p.addScriptTag({content:fs.readFileSync(__dirname+'/../characters/mouth.js','utf8')});
+await p.evaluate(async([POSE,tl,W,H,FE])=>{const T=THREE,sc=window.__scene,{QS,kayModel,kayInst,kayWalk,reset}=window.__TA,wk=window.__walker;
   const f=new FontFace('KR','url(/__kr.ttf)');await f.load();document.fonts.add(f);
   sc.traverse(o=>{if(o.isMesh)o.visible=true});if(wk.P)wk.P.root.traverse(o=>o.visible=false);
   const CAM=[244.2,1.55,816.3],POS={j:[243.45,814.2,22],o:[244.05,813.8,0],p:[244.8,814.2,-22]},CH={j:'jack',o:'oak',p:'pixie'},C={},WS=['j','o','p'],TOP={j:.24,o:.52,p:.24};
@@ -25,37 +35,12 @@ await p.evaluate(async([POSE,tl,W,H])=>{const T=THREE,sc=window.__scene,{QS,kayM
     C[w].rot=rot;for(const [bn,ax,dg,wd] of POSE[CH[w]])rot(bn,ax,dg,wd);
     root.updateMatrixWorld(true);C[w].y0=root.position.y;{const v=new T.Vector3();K.B.head.getWorldPosition(v);C[w].hh=v.y-root.position.y}
     C[w].base=Object.fromEntries(Object.entries(K.B).map(([n,bo])=>[n,bo.quaternion.clone()]));
-    // 입 벌리기(2026-12-12 사용자 "말할 때 입을 다물고 있다"): 몸 메시에서 입술 선(y≈6.98) 아래 앞쪽 점을 아래로, 윗입술은 조금 위로. 입 속은 어두운 덩어리
+    // 입(2026-12-12 롱폼1 알림: 예전 방식은 입 속이 시커멓게 나옴 → 공용 입 모듈 tools/characters/mouth.js, 스킬 talk-mouth). 입 자리는 모듈이 찾고, 입 속·윗니·혀도 모듈이 머리뼈에 붙인다
     const bodyN=M.meshes.find(m=>m.name==='body').pos.length;let bg=null;root.traverse(o=>{if(o.isSkinnedMesh&&o.geometry.attributes.position.count===bodyN)bg=o.geometry});
-    if(bg){const A=bg.attributes.position,r0=Float32Array.from(A.array),D=[],ix=bg.index.array,n=A.count;
-      // 2화: 인물마다 머리 크기·입술 높이가 달라, 입술 선(얼굴 가운데 앞쪽에서 같은 높이 점이 가장 많이 겹친 곳)을 찾아 케이 기준 좌표(o0)로 바꿔 같은 계산을 쓴다
-      const hb=M.bones.find(q=>q.name==='head').head,cnt={};for(let i=0;i<n;i++){const x=r0[i*3],y=r0[i*3+1],z=r0[i*3+2];if(Math.abs(x)<.05&&z>hb[2]+.6&&y>hb[1]-.5&&y<hb[1]-.12){const k=Math.round(y*200);cnt[k]=(cnt[k]||0)+1}}
-      const mk=+Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0],SLr=mk/200;let zs=0;for(let i=0;i<n;i++)if(Math.abs(r0[i*3])<.05&&Math.abs(r0[i*3+1]-SLr)<.006&&r0[i*3+2]>zs)zs=r0[i*3+2];
-      const S=(zs-hb[2])/.93,o0=new Float32Array(r0.length);for(let i=0;i<n;i++){o0[i*3]=r0[i*3]/S;o0[i*3+1]=6.98+(r0[i*3+1]-SLr)/S;o0[i*3+2]=.37775375+(r0[i*3+2]-hb[2])/S}
-      C[w].ms=S;
-      // 같은 자리 점 묶기 + 이웃 → 입술 선(y 6.96~7.0) 점이 윗입술인지 아랫입술인지 이웃 높이로 가른다
-      const key=i=>Math.round(o0[i*3]*500)+','+Math.round(o0[i*3+1]*500)+','+Math.round(o0[i*3+2]*500),grp={},gid=new Int32Array(n);let gn=0;
-      for(let i=0;i<n;i++){const k=key(i);if(!(k in grp))grp[k]=gn++;gid[i]=grp[k]}
-      const nb=Array.from({length:gn},()=>new Set()),gy=new Float32Array(gn);for(let i=0;i<n;i++)gy[gid[i]]=o0[i*3+1];
-      for(let t=0;t<ix.length;t+=3){const a=gid[ix[t]],b=gid[ix[t+1]],c=gid[ix[t+2]];nb[a].add(b).add(c);nb[b].add(a).add(c);nb[c].add(a).add(b)}
-      const SL=6.98,low=new Int8Array(gn);   // 1 아래(턱 쪽), -1 위, 0 모름
-      for(let g=0;g<gn;g++){const y=gy[g];if(y<SL-.014)low[g]=1;else if(y>SL+.014)low[g]=-1}
-      for(let pass=0;pass<4;pass++)for(let g=0;g<gn;g++){if(low[g])continue;let s=0;for(const q of nb[g])s+=low[q];if(s>0)low[g]=1;else if(s<0)low[g]=-1}
-      const cl=(x,a,b)=>Math.min(1,Math.max(0,(x-a)/(b-a)));
-      for(let i=0;i<n;i++){const x=Math.abs(o0[i*3]),y=o0[i*3+1],z=o0[i*3+2];if(z<.78||x>.6||y<6.4||y>7.12)continue;const L=low[gid[i]];
-        if(L>0){const hw=.25+.33*cl(SL-y,0,.3),fx=Math.cos(Math.min(1,x/hw)*Math.PI/2),fy=y>6.78?1:cl(y,6.42,6.78),fz=cl(z,.78,.95);const d=fx*fx*fy*fz;if(d>.01)D.push(i,-.115*d*S,-.02*d*S)}
-        else if(L<0){const fx=Math.cos(Math.min(1,x/.25)*Math.PI/2),d=fx*fx*(1-cl(y,SL,SL+.11));if(d>.01)D.push(i,.03*d*S,0)}}
-      C[w].mouth={A,o0:r0,D};
-      let sz=0;for(let i=0;i<n;i++){const x=o0[i*3],y=o0[i*3+1],z=o0[i*3+2];if(Math.abs(x)<.06&&y>6.95&&y<7.02&&z>sz)sz=z}
-      const hy=7.2910811,hz=.37775375,mg=new T.Group();K.B.head.add(mg);
-      const dark=new T.Mesh(new T.SphereGeometry(1,16,10),new T.MeshBasicMaterial({color:0x2a0808}));dark.scale.set(.2,.14,.12);dark.position.set(0,SL-.07-hy,sz-.26-hz);mg.add(dark);   // 입 속(입술보다 훨씬 뒤)
-      const teeth=new T.Mesh(new T.CylinderGeometry(.2,.2,.05,18,1,true,-.62,1.24),new T.MeshBasicMaterial({color:0xddd4c6,side:T.DoubleSide}));teeth.position.set(0,SL+.036-hy,sz-.075-.2-hz);mg.add(teeth);   // 윗니(입술 굽이를 따라 둥글게, 윗입술 뒤에 숨음)
-      mg.scale.setScalar(S);mg.visible=false;C[w].mg=mg;
-      if(w==='j')teeth.visible=false;   // 잭: 윗니는 그리지 않음(가운데만 튀어나와 보임)
-      if(w==='o'){D.length=0;dark.visible=teeth.visible=false;   // 오크: 얼굴이 그림(웃는 입 선)이라 살을 움직이지 않고, 입 선 자리에 어두운 입을 소리만큼 벌려 그린다
-        const om=new T.Mesh(new T.CircleGeometry(1,20),new T.MeshBasicMaterial({color:0x1c0d05}));om.position.set(0,0,sz+.012-hz);mg.add(om);C[w].om=om;C[w].omTop=SL+.1-hy}}
+    C[w].mo=bg?Mouth.setup(M,bg,K.B.head,{id:CH[w]}):null;const hb=M.bones.find(q=>q.name==='head');C[w].ms=(hb.tail[1]-hb.head[1])/1.29;   // ms: 머리 크기(케이=1), 한 사람 화면 거리에 씀
   }
-  window.__mouth=(c,v)=>{const m=c.mouth;if(!m)return;const a=m.A.array;a.set(m.o0);for(let j=0;j<m.D.length;j+=3){a[m.D[j]*3+1]+=m.D[j+1]*v;a[m.D[j]*3+2]+=m.D[j+2]*v}m.A.needsUpdate=true;c.mg.visible=v>.06;if(c.om){const ry=.012+.075*v;c.om.scale.set(.1+.03*v,ry,1);c.om.position.y=c.omTop-ry}};
+  // 소리 → 입 모양(줄마다 다섯 띠 세기 F를 받아 Mouth.track, 60분의 1초 간격). peak는 기본값(.8) 그대로
+  for(let i=0;i<tl.L.length;i++)if(FE[i]){const tr=Mouth.track(FE[i],60);tl.L[i].mt={o:Array.from(tr.open),r:Array.from(tr.round)}}
   // 소품: 동전(잭), 낙엽(오크). 반짝이는 2D로 그린다
   const coin=new T.Mesh(new T.CylinderGeometry(.036,.036,.006,20),new T.MeshBasicMaterial({color:0xffd040}));coin.visible=false;sc.add(coin);
   const leaf=new T.Mesh(new T.PlaneGeometry(.11,.06),new T.MeshBasicMaterial({color:0x6fbf3a,side:T.DoubleSide}));leaf.visible=false;sc.add(leaf);
@@ -117,7 +102,7 @@ await p.evaluate(async([POSE,tl,W,H])=>{const T=THREE,sc=window.__scene,{QS,kayM
       // 요정 가루(56): 지팡이를 높이 들어 흔듦
       if(w==='p'&&e56){const a=sm(e56.t-.25,e56.t+.15,t)*(1-sm(e56.t+e56.d+1.0,e56.t+e56.d+1.5,t));c.wa=a;if(a>0){c.rot('upperarm_r',[1,0,0],-70*a,1);c.rot('lowerarm_r',[1,0,0],(-45+18*Math.sin(t*14))*a,1)}}
     }
-    for(const w of WS){let v=0;for(const e of L){if(e.who&&e.who.includes(w)&&t>=e.t&&t<e.t+e.d&&e.env){const i=Math.floor((t-e.t)*30);v=Math.max(v,e.env[Math.min(e.env.length-1,i)]||0)}}C[w].mo=(C[w].mo||0)+(v-(C[w].mo||0))*.6;window.__mouth(C[w],window.__mt?window.__mt.v:Math.min(1,Math.pow(C[w].mo,.65)))}
+    for(const w of WS){let o=0,rd=0;for(const e of L){if(e.who&&e.who.includes(w)&&e.mt&&t>=e.t&&t<e.t+e.d){const i=Math.min(e.mt.o.length-1,Math.floor((t-e.t)*60));if(e.mt.o[i]>=o){o=e.mt.o[i];rd=e.mt.r[i]}}}if(C[w].mo)C[w].mo.set(window.__mt?window.__mt.v:o,window.__mt?0:rd)}
     for(const w of WS)C[w].root.updateMatrixWorld(true);
     // 동전
     coin.visible=false;let coinP=null;if(ACT&&cu>.5){const u2=cu-.5,hp=wp('j','hand_r');coinP=new T.Vector3(hp.x+.02,hp.y+.08+.5*(1-Math.pow((Math.min(u2,.6)-.6)/.6,2)),hp.z+.05);if(u2<.6){coin.visible=true;coin.position.copy(coinP);coin.rotation.set(u2*38,0,.4)}}
@@ -127,7 +112,7 @@ await p.evaluate(async([POSE,tl,W,H])=>{const T=THREE,sc=window.__scene,{QS,kayM
     const e2=L.filter(e=>e.who&&e.t<=t+.05).pop();let sh=e2?e2.shot:'W',sw=e2?e2.who[0]:'o',st=e2?e2.t:0;
     if(t<3)sh='W';if(cur&&!cur.who)sh='W';if(e40&&t>e40.t-.6&&t<e40.t+e40.d)sh='W';
     if(e69&&t>e69.t-1.5&&t<e69.t){sh='F';sw='j';st=e69.t-1.5}
-    const solo=sh==='F'||sh==='U';for(const w of WS)C[w].root.visible=!solo||w===sw;if(C.p.K.dust)C.p.K.dust.visible=C.p.root.visible;
+    if(window.__faceCam)sh='W';const solo=sh==='F'||sh==='U';for(const w of WS)C[w].root.visible=!solo||w===sw;if(C.p.K.dust)C.p.K.dust.visible=C.p.root.visible;
     const push=1-.035*Math.min(1,(t-st)/4);
     const dr=Math.sin(t*.37)*.015,dz=Math.sin(t*.29)*.01,gx=244.1,gz=814.0;let ax=gx,az=gz,dist=2.35;
     if(sh==='G'){const [x,z]=POS[sw];ax=gx+(x-gx)*.55;az=gz+(z-gz)*.55;dist=1.8}
@@ -158,14 +143,14 @@ await p.evaluate(async([POSE,tl,W,H])=>{const T=THREE,sc=window.__scene,{QS,kayM
       if(!sim){const [nm,col]=NAME[one.who];g.font='900 34px KR';const nw=g.measureText(nm).width;g.fillStyle=col;g.fillRect(W/2-nw/2-18,H-262,nw+36,48);g.fillStyle='#111';g.textAlign='center';g.fillText(nm,W/2,H-226)}
       stroke(ko,W/2,H-140,58,'#fff200',10);stroke(en,W/2,H-74,38,'#ffffff',8)}
     // 예능 자막
-    for(const e of L){const cap=CAP[e.n];if(!cap||!e.who)continue;const u=t-e.t-(e.n===69?-1.5:.15);if(u<0||u>2.2)continue;const s=u<.18?.6+.4*u/.18*1.15:u<.3?1.15-(u-.18)/.12*.15:1;
+    for(const e of L){const cap=CAP[e.n];if(!cap||!e.who)continue;const u=t-e.t-(e.n===69?-1.5:.15);if(u<0||u>2.2)continue;if(SEC.some(q=>q.t>e.t&&t>=q.t))continue;/* 다음 구간으로 넘어가면 지움 */const s=u<.18?.6+.4*u/.18*1.15:u<.3?1.15-(u-.18)/.12*.15:1;
       const heads=WS.filter(w=>C[w].root.visible).map(w=>{const v=wp(w,'head');v.y+=.08;v.project(cam);return [(v.x+1)/2*W,(1-v.y)/2*H]});
       const cand=[[W/2,150],[W*.22,170],[W*.78,170],[W*.22,520],[W*.78,520],[W/2,560]];let best=cand[0],bd=-1;
       for(const [cx,cy] of cand){let d=1e9;for(const [hx,hy] of heads){const ex=Math.max(0,Math.abs(cx-hx)-260),ey=Math.max(0,Math.abs(cy-hy)-150);d=Math.min(d,Math.hypot(ex,ey))}if(d>bd+1){bd=d;best=[cx,cy]}}
       g.save();g.translate(best[0],best[1]);g.rotate(-.04);g.scale(s,s);g.globalAlpha=1-sm(1.9,2.2,u);stroke(cap,0,0,84,'#ff5fa8',14);g.restore()}
     if(t>tl.end-1.2){g.fillStyle=`rgba(0,0,0,${sm(tl.end-1.2,tl.end,t)})`;g.fillRect(0,0,W,H)}
     return cv.toDataURL('image/jpeg',.9)};
-},[POSE,tl,W,H]);
+},[POSE,tl,W,H,FE]);
 const ff=spawn('ffmpeg',['-y','-loglevel','error','-f','image2pipe','-framerate',String(fps),'-c:v','mjpeg','-i','-','-c:v','libx264','-preset','medium','-crf','18','-pix_fmt','yuv420p',OUT]);
 if(process.env.FACE)await p.evaluate(w=>window.__faceCam=w,process.env.FACE);
 const N=Math.round((t1-t0)*fps),st=Date.now();

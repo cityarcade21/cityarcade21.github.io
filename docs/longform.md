@@ -21,7 +21,7 @@
 - 목소리는 게임과 같음: 잭 am_onyx 1.0, 오크 bm_george .86, 픽시 af_jessica 1.1(`voices.py`에 j·o·p 추가)
 - 만드는 순서는 1화와 같고 ④만 `node tools/longform/render2.js timeline.json <한글글꼴> 부분.mp4 시작초 끝초 30`(1화 render.js를 복사해 인물·연출만 바꿈, 자세 `pose_trio2.json`). 세 부분(0~83.65, ~165.63, ~끝)을 동시에 돌림
 - 화면은 1화 세 번째 판과 같은 방식(W·G·U·F, U·F는 옆 사람 숨김). 줄마다 화면 지정은 render2.js FORCE, 예능 자막은 CAP. 특수 줄 번호: 8 동전, 22 다람쥐, 29 잭 딴 데 봄, 40 낙엽, 54 동시 반응, 56~60 요정 가루, 69 고민, 74 끝
-- render2.js에서 달라진 것: 입술 높이·머리 크기를 인물마다 찾아 입 벌리기(오크는 얼굴이 그림이라 웃는 선 아래에 어두운 입을 그림, 잭은 윗니 안 그림), 키가 달라 듣는 사람이 올려다보거나 내려다봄, 세 머리(오크 가지 끝까지)가 다 들어오게 카메라가 물러섬, 동전·낙엽·요정 가루(2D 별), 픽시 통통 뛰기
+- render2.js에서 달라진 것: 입은 공용 입 모듈 `tools/characters/mouth.js`(스킬 talk-mouth, 브랜치 ecstatic-darwin에서 가져옴. 롱폼1 알림: 예전 방식은 입 속이 시커멓게 나옴)로 벌리고 목소리 wav의 다섯 띠로 음절마다 여닫음(wav 폴더는 timeline.json 옆 `wav/`, `WAV=`로 바꿈), 키가 달라 듣는 사람이 올려다보거나 내려다봄, 세 머리(오크 가지 끝까지)가 다 들어오게 카메라가 물러섬, 동전·낙엽·요정 가루(2D 별), 픽시 통통 뛰기
 - 주의: 게임이 다 켜지기 전에 찍으면 밤으로 찍힌다 → render2.js는 낮밤이 적용될 때까지 기다림(render.js·trio_shot.js에는 아직 없음)
 - 시험: `MT=1`(입 모양 18장), `SHOTS=초,초`(그 시각 그림만), `FACE=j|o|p`
 - 촬영 도구 `trio_shot.js`는 `CH=jack,oak,pixie FIT=suit_01,,`로 인물을 바꿀 수 있음
@@ -51,3 +51,13 @@
 - 다시 만들기: parse.py → voices.py → timeline.py → render.js 세 부분 동시(각 약 70초씩, 합쳐 약 15분) → ffmpeg concat + voice.wav(loudnorm -16)
 - 3화 둘째 판(2026-12-12 사용자 요청): ① 블랙레이도 입을 열고 말함(입 속은 검게) ② 예전 이름(블랙레드)은 대사·자막에서 말하지 않음(줄 47·48 바꿈) ③ 딥다크 시선: 말할 때 고개를 카메라 쪽으로(DTY 14, 시험은 `DYO= DTY=` 환경값) ④ 딥다크 손 위 보라 구슬 뺌(화면 보랏빛과 손 들기는 남김)
 - 3화 입(2026-12-12 롱폼1 알림): 공용 입 모듈 `tools/characters/mouth.js`(스킬 talk-mouth, claude/ecstatic-darwin-hvocsj d8d86312에서 가져옴)로 바꿈. render_c.js는 `Mouth.setup`/`set`, timeline_c.py가 대사마다 소리 다섯 띠(F, 60fps)를 적고 `Mouth.track(F,60,.8)`로 벌림·오므림을 만든다. 예전 방식(입술 선 높이로 가르기, 어두운 덩어리)은 뺌
+
+## 롱폼2 (2026-12-12 23시 KST~)
+
+- 입: 다른 세션이 먼저 공용 mouth.js로 바꿔 올림(커밋 02c8ae2). 롱폼2도 같은 일을 했으나 합칠 때 그쪽 것을 씀. MT=1 시험·짧은 장면으로 입 속(붉은 통·윗니)을 확인함
+- 후보 시안 도구 `tools/longform/cand.js`(후보 JSON: 자세·매 장 동작 식), 배경음악 `tools/longform/bgm.py <저장.wav> <길이초>`(직접 만든 소리만)
+- 시안 보냄(답 기다림): 베스 뒤돌아 흔들기 A 좌우·B 빠르게+무릎·C 허리손 8자·D 허리손 통통+돌아봄 / 세리나 A 한손 허리·B 두손 허리·C 팔짱·D 한손 허리+한손 들기 / 섬네일 A 아래 제목+이름표·B 낚시 문구·C 얼굴 원·D 말풍선
+- 사용자 선택(2026-12-12): 베스 C(허리에 손 얹고 크게 천천히 8자) → 대본 줄 58~62 되살림(대사 76줄, render.js 특수 줄 8 가위바위보·53 동시 반응·59 흔들기·62 돌아옴·71 고민·76 끝) / 세리나 A(왼손 허리, pose_trio.json) / 섬네일 A(아래 큰 제목+이름표)
+- 세리나 옷: 사이트가 세리나 옷을 코트·군복 반반 무작위로 바꿈(emberFile) → render.js·cand.js는 `fit=coat`로 고정. trio_shot.js는 `FIT=cocktail_01,coat,dress`
+- 배경음악: `bgm.py <저장> <길이>` 뒤 ffmpeg sidechaincompress로 대사 나올 때 줄이고 voice와 섞음
+- 3화 둘째 판 영상 완성(2026-12-12, 3분 25초, 새 입 방식 포함)
