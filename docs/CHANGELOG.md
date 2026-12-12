@@ -1033,3 +1033,4 @@
 - (0.370) 2026-12-12 배포: 세리나 가슴 0.55배(세리나6) + 네이비스 네이비·블랙레드 어두운 회색(PO15)
 - 2026-12-12 롱폼2: 2화 '잭·오크·픽시 자기소개' 영상(3분 32초) 만듦. tools/longform/render2.js·ep2.json·pose_trio2.json, docs/longform.md '2화'
 - 롱폼2: 1화 후보 시안 도구(tools/longform/cand.js), 배경음악 만들기(tools/longform/bgm.py)
+- 롱폼2: 1화 입을 공용 mouth.js로(입 속 시커먼 것 고침)

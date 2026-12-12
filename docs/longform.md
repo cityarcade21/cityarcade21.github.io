@@ -49,3 +49,9 @@
   - Kokoro: `python3 -m venv venv && venv/bin/pip install kokoro-onnx soundfile`, 모델 두 파일 `https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/{kokoro-v1.0.onnx,voices-v1.0.bin}`
   - 한글 글꼴: `curl -sSL -o kr.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/notosanskr/NotoSansKR%5Bwght%5D.ttf"`
 - 다시 만들기: parse.py → voices.py → timeline.py → render.js 세 부분 동시(각 약 70초씩, 합쳐 약 15분) → ffmpeg concat + voice.wav(loudnorm -16)
+
+## 롱폼2 (2026-12-12 23시 KST~)
+
+- 입: render.js 입을 공용 모듈 `tools/characters/mouth.js`(Mouth.setup/track, 스킬 talk-mouth, ecstatic-darwin 브랜치에서 가져옴)로 바꿈. timeline.py가 줄마다 다섯 띠 세기 `F`(60fps)를 적고 render.js가 Mouth.track(F,60,.8)로 입 모양을 만든다(peak 올리지 않음). MT=1 시험은 옆 사람도 보이게 고침
+- 후보 시안 도구 `tools/longform/cand.js`(후보 JSON: 자세·매 장 동작 식), 배경음악 `tools/longform/bgm.py <저장.wav> <길이초>`(직접 만든 소리만)
+- 시안 보냄(답 기다림): 베스 뒤돌아 흔들기 A 좌우·B 빠르게+무릎·C 허리손 8자·D 허리손 통통+돌아봄 / 세리나 A 한손 허리·B 두손 허리·C 팔짱·D 한손 허리+한손 들기 / 섬네일 A 아래 제목+이름표·B 낚시 문구·C 얼굴 원·D 말풍선

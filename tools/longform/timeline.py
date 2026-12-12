@@ -17,7 +17,10 @@ for i,x in enumerate(L):
     st=t+gap
   s0=int(st*SR);mix[s0:s0+len(a)]+=a*.9
   fr=int(SR/30);env=[float(np.sqrt(np.mean(a[i:i+fr]**2))) for i in range(0,len(a),fr)];mx=max(env) or 1
-  e={'env':[round(min(1,v/mx*1.3),2) for v in env],'n':x['n'],'who':x['who'],'en':x['en'],'ko':x['ko'],'act':x.get('act',''),'sim':x.get('sim',0),'t':round(st,3),'d':round(d,3)}
+  # 입 모양(2026-12-12 롱폼2, 공용 tools/characters/mouth.js Mouth.track): 60분의 1초마다 다섯 띠 세기
+  N=768;hop=SR//60;win=np.hanning(N);fq=np.fft.rfftfreq(N,1/SR);bd=[(fq>=lo)&(fq<hi) for lo,hi in ((150,500),(500,900),(900,1800),(1800,3200),(3200,7500))];ap=np.pad(a if a.ndim==1 else a.mean(1),(N//2,N))
+  F=[[float(f'{(sp[m].sum()):.3g}') for m in bd] for sp in (np.abs(np.fft.rfft(ap[q:q+N]*win))**2 for q in range(0,len(a),hop))]
+  e={'F':F,'env':[round(min(1,v/mx*1.3),2) for v in env],'n':x['n'],'who':x['who'],'en':x['en'],'ko':x['ko'],'act':x.get('act',''),'sim':x.get('sim',0),'t':round(st,3),'d':round(d,3)}
   out.append(e);prev=e;t=max(t,st+d)
 end=t+2.0;mix=mix[:int(end*SR)]
 sf.write(O+'/voice.wav',np.clip(mix,-1,1),SR)
