@@ -32,15 +32,15 @@ window.SHOWBULB=(on)=>{__S.sc.traverse(o=>{if(o.isMesh&&!o.isSkinnedMesh&&o.pare
    const th=(st.z-WZ)/(-v.z);const life=th+0.35+hsh(k,4)*0.3;if(age>life)continue;const s=F[k];s.visible=true;let sz,fr;
    if(age<th){s.position.copy(st).add(v.clone().multiplyScalar(age));s.position.y+=0.18*age*age;sz=0.05+0.2*age/th;fr=0.1+0.45*age/th}
    else{const hp=st.clone().add(v.clone().multiplyScalar(th));hp.y+=0.18*th*th;hp.z=WZ+0.04;const u=age-th,an=hsh(k,5)*6.283;const rv=1.5+hsh(k,6)*1.2;
-    s.position.set(hp.x+Math.cos(an)*rv*u*(1-0.6*u),hp.y+Math.sin(an)*rv*u*0.8*(1-0.6*u)+0.35*u*u,WZ+0.06+0.25*u);sz=0.18+0.32*u;fr=0.55+0.45*u/(life-th);hitN++;hc.add(hp)}
+    s.position.set(hp.x+Math.cos(an)*rv*u*(1-0.6*u),hp.y+Math.sin(an)*rv*u*0.8*(1-0.6*u)+0.35*u*u,WZ+0.06+0.25*u);sz=0.1+0.22*u;fr=0.35+0.6*u/(life-th);hitN++;hc.add(hp)}
    const f=Math.min(1,fr);col.setRGB(1,Math.max(0.08,0.62-f*0.62),Math.max(0,0.18-f*0.6));s.material.color.copy(col);
-   s.material.opacity=Math.min(1,age/0.04)*Math.max(0,1-Math.max(0,age-(life-0.2))/0.2)*0.2*fl;s.scale.setScalar(sz)}
+   s.material.opacity=Math.min(1,age/0.04)*Math.max(0,1-Math.max(0,age-(life-0.2))/0.2)*(age<th?0.2:0.32)*fl;s.scale.setScalar(sz)}
   if(hitN){hc.multiplyScalar(1/hitN);L2.position.set(hc.x,hc.y,WZ+0.45);L2.intensity=3.2*fl*Math.min(1,hitN/40)}
   const C=window.SMOKEC??new T.Vector3(0,1.5,WZ+0.05);const SE=E1+0.2,SC=window.SMOKEEND??(E1+1.6);
-  for(let k=0;k<NS;k++){const b=0.45+k/NS*(E1-0.3),age=t-b;if(age<0)continue;const s=S[k];
+  for(let k=0;k<NS;k++){const b=0.9+k/NS*(E1-0.6),age=t-b;if(age<0)continue;const s=S[k];
    const an=hsh(k,7)*6.283,r0=hsh(k,8)*0.35;const gf=t<SE?1:Math.max(0,1-(t-SE)/(SC-SE));if(gf<=0)continue;s.visible=true;
    s.position.set(C.x+Math.cos(an)*(r0+0.25*age),C.y+Math.sin(an)*(r0+0.18*age)*0.8+0.12*age,C.z+0.1+0.22*age);
-   s.scale.setScalar(0.35+0.32*age);s.material.opacity=Math.min(1,age/0.3)*0.4*gf;s.material.rotation=hsh(k,9)*6}
+   s.scale.setScalar(0.22+0.22*age);s.material.opacity=Math.min(1,age/0.3)*0.22*gf;s.material.rotation=hsh(k,9)*6}
  };
  window.GLINT=(i,k)=>{gl.visible=k>0.01;if(!gl.visible)return;const m=__S.MS[i];m.g2.updateWorldMatrix(true,true);const h=m.BB.head;
   const p=h.localToWorld(new T.Vector3(...(window.GLP||[0,1.25,0.55])));gl.position.copy(p);gl.scale.setScalar(0.14*k);gl.material.opacity=k;gl.material.rotation=k*0.6};
