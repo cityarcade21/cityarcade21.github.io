@@ -980,3 +980,5 @@
 - 2026-12-12 PO13: 블랙레드 전용 대사 114줄·목소리 114개 연결(데드풀대사1 세션이 2026-12-11에 만든 것, 사용자 승인·목소리 am_puck+am_fenrir 반반 1.08, 브랜치 claude/beautiful-hamilton-1uxj4x @ 57ffb8d에서 `sfx/blackred/`·`docs/BLACKRED_LINES.md`·`tools/voice/blackred_lines.py` 가져옴). index.html `BLINES`, 음량 .74, 자막·소리 켬. door 대사 없음(사용자 요청) → `line()`이 없는 상황은 cargo·cruise로 돌림, meta(제4의 벽) 6줄은 cruise에 30% 섞음. 카드 소개 문구 "Mercenary with a mouth"(사용자 선택 3)
 - 2026-12-12 CLAUDE.md: 게임 제작 업무에는 부정적 견해 금지, 게임 캐릭터 판단 금지(사용자 요청, 모든 세션)
 - (0.366) 2026-12-12 배포: 딥다크 고르기 카드 자세(idle.js v=367) + 네이비스 가슴 65% 모델 + 요정 대사 182줄·블랙레드 대사 114줄 목소리 + 고르기 카드 줄 맞춤 + CLAUDE.md 규칙 한 줄
+- 2026-12-12 인물 능력: 딥다크 까마귀 떼(경찰차 3초 멈춤)·세리나 화염 벽(뒤 경찰 4초 막음). 오른쪽 둥근 버튼(PC G키), 다시 쓰기 30초, 쓰는 순간 1.5초 뒤돌아보기. 시험 tools/tests/ability_shot.js (브랜치 claude/curse-ability)
+- 2026-12-12 인물 능력 조건(사용자 선택 3+무작위): 경찰에게 쫓길 때만 버튼이 보이고, 15~40초 무작위로 켜져 10초 동안만 쓸 수 있음. 불 벽 안쪽 경찰은 벽 뒤로 밀림

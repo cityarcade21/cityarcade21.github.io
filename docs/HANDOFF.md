@@ -15,6 +15,15 @@
 - 다시 만들 때: 재료(MPFB2·기본 재료 zip)를 `tools/characters/makehuman/README.md` 1번 주소에서 받아 `<재료>/mpfb/mpfb/data`(zip 안 mpfb 폴더를 한 번 더 감싸거나 링크)와 `<재료>/sys/`로 두고 `bash tools/characters/makehuman/vega/make_vega.sh <재료> <출력>`(약 1~2분, 기본값이 확정 모습·체형). 가벼운 모델은 `<출력>/game/`에 나오며 `chars/navis/`에 복사
 - PO9(session_01CejgdCYsjgygpphoKtLtVL)에 게임 연결을 요청함(커밋 c0615f0b). 반영은 `git fetch origin main` 후 CHANGELOG로 확인. 연결 뒤 실제 주소 확인(?char=navis 카드·걷기·운전석)은 아직 안 함
 - 새 스킬 `bust-shape`(가슴 모양 규칙)가 생김: 체형을 다시 만질 때 먼저 읽을 것
+## 저주와 마법 → "저주와마법2" 인수인계 (2026-12-12)
+
+- 브랜치 `claude/curse-ability`(커밋 0e0bb91, main c3af3b3에서 시작). 아직 배포 안 함
+- 사용자 결정: 딥다크 저주는 B 까마귀 떼(90m 안 경찰차 3초 멈춤), 세리나 마법은 B 화염 벽(차 뒤 7m, 폭 20m, 뒤 경찰 4초 막음·안쪽 경찰은 벽 뒤로 밀림). 쓰는 법 A 오른쪽 둥근 버튼(PC G키). 조건: 경찰에게 쫓길 때만(별 1개 이상) 버튼이 보이고, 15~40초 무작위로 켜져 10초 동안만 사용. 쓰는 순간 1.5초 뒤돌아보기 카메라(Q와 같은 LB)
+- 코드: index.html "인물 능력" 구역(`abilityKind`·`abilityUse`·`abilityTick`·`abilityPolice`, CSS `#b-ab`), policeAI 앞머리·경찰 갱신 뒤·KeyG에 연결. 소리 sfx('crow')·sfx('fire')
+- 시험: `python3 -m http.server 8802` 후 `node tools/tests/ability_shot.js <접두어> deepdark|ember` (버튼이 깜빡여서 tap은 force:true)
+- 픽시 옷벗기기 저주는 픽시 세션에서 진행 중(이 세션 일 아님). 시안 그림(저주 5종·세리나 마법 5종·버튼 A~D)은 이전 세션 스크래치에만 있었음
+- 남은 일: 사용자에게 다음 질문 답 받기 — 1 지금 배포 요청(권장) / 2 더 자주(10~25초) / 3 더 드물게(30~60초). 배포 요청은 배포 세션에 최신 main을 합친 커밋 번호로 보냄. 나머지 저주(A 그림자 사슬·C 석화·D 불운의 표식·E 거꾸로)와 세리나 마법(A·C·D·E)은 고르지 않음
+
 ## 세리나4 → "세리나5" 인수인계 (2026-12-11)
 
 - 브랜치 `claude/hopeful-keller-ecnbx8` @ 83175e1. 배포 요청 보냄(커밋 6c75bc6, 배포 세션). 0.360까지는 아직 안 들어감
