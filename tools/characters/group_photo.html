@@ -9,9 +9,9 @@ const T=THREE,{load,build,pose,WHO}=__CI,S=window.__scene||{},RISE=S.rise==null?
 document.getElementById('t').textContent=S.title==null?'CITY ARCADE':S.title;
 const Wd=innerWidth,Hd=innerHeight,r=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});r.setPixelRatio(devicePixelRatio);r.setSize(Wd,Hd);r.outputEncoding=T.sRGBEncoding;r.setClearColor(0,0);document.body.appendChild(r.domElement);
 const sc=new T.Scene();sc.add(new T.HemisphereLight(0xffffff,0x8d8a9c,.78));const dl=new T.DirectionalLight(0xfff3e6,.5);dl.position.set(-4,7,10);sc.add(dl);
-const fl=new T.Mesh(new T.PlaneGeometry(400,200),new T.MeshBasicMaterial({color:0x0b0918}));fl.rotation.x=-Math.PI/2;fl.position.y=-.02;sc.add(fl);
+const fl=S.nofloor?null:new T.Mesh(new T.PlaneGeometry(400,200),new T.MeshBasicMaterial({color:0x0b0918}));if(fl){fl.rotation.x=-Math.PI/2;fl.position.y=-.02;sc.add(fl);}
 const rows=Math.max(0,...(S.people||[]).map(p=>p.row||0)),sm=new T.MeshLambertMaterial({color:0x15122b});
-for(let k=1;k<=rows;k++){const st=new T.Mesh(new T.BoxGeometry(60,RISE*k,GAP-1),sm);st.position.set(0,RISE*k/2,3-GAP*k);sc.add(st)}   // 뒷줄이 올라서는 단
+for(let k=1;k<=(S.nofloor?0:rows);k++){const st=new T.Mesh(new T.BoxGeometry(60,RISE*k,GAP-1),sm);st.position.set(0,RISE*k/2,3-GAP*k);sc.add(st)}   // 뒷줄이 올라서는 단
 const gc=document.createElement('canvas');gc.width=gc.height=64;const gx=gc.getContext('2d'),gg=gx.createRadialGradient(32,32,0,32,32,32);gg.addColorStop(0,'rgba(0,0,0,.6)');gg.addColorStop(1,'rgba(0,0,0,0)');gx.fillStyle=gg;gx.fillRect(0,0,64,64);const stx=new T.CanvasTexture(gc);
 /* 팔 IK: 손목·손바닥(가운뎃손가락 뿌리) 두 점을 목표 자리에 놓는 팔 값 {r 들기,f 앞으로,e 팔꿈치,t 비틀기}을 거꾸로 찾는다(.claude/skills/arm-ik와 같은 원리).
    side: 검지→새끼 방향 목표(손바닥이 앞을 보게). 팔꿈치가 어깨보다 뒤로 가면 벌점(팔이 머리 뒤로 넘어가 접히면 정면에서 손목이 꺾여 보인다).
@@ -37,6 +37,15 @@ function target0(K,s,g){const sg=s==='l'?1:-1,h=n=>new T.Vector3().fromArray(K.B
   if(g==='salute'){return {w:V(sg*1.6,hd.y+.9,hd.z+.6),p:V(sg*.9,hd.y+1.5,hd.z+.9),e:sh.clone().add(V(sg*.95*Lu,.1*Lu,.25*Lu)),out:0,back:0}}   // 경례
   if(g==='heart'){return {w:V(sg*.9,hd.y+3.5,hd.z+.2),p:V(sg*.15,hd.y+3.8,hd.z+.2),e:sh.clone().add(V(sg*.9*Lu,.55*Lu,.1*Lu)),out:0,back:0}}   // 머리 위 하트(양팔에 같이)
   if(g==='shrug'){const e=sh.clone().add(V(sg*.35*Lu,-.9*Lu,.1*Lu)),w=e.clone().add(V(sg*.8*Lf,.45*Lf,.35*Lf));return {w,p:w.clone().add(V(sg*.7*HL,.5*HL,.4*HL)),e,out:0,back:0}}   // 어깨 으쓱(양팔에 같이)
+  if(g==='guard'){return {w:V(sg*1.7,hd.y-2.9,hd.z+2.6),p:V(sg*1.4,hd.y-2.1,hd.z+3.0),e:V(sh.x+sg*.5,sh.y-2.8,sh.z+1.0),out:0,back:0}}   // 복싱 가드(주먹을 턱 앞에)
+  if(g==='punch'){const d=D(-sg*.12,.04,1),w=sh.clone().addScaledVector(d,.97*L);return {w,p:w.clone().addScaledVector(d,HL),e:sh.clone().addScaledVector(d,Lu),out:0,back:0}}   // 앞으로 곧게 지르기
+  if(g==='mouth'){return {w:V(sg*1.0,hd.y-2.2,hd.z+2.0),p:V(sg*.3,hd.y-1.5,hd.z+2.3),out:0,back:0}}   // 먹기(손을 입 앞에)
+  if(g==='hold'){const y=sh.y-3.6;return {w:V(sg*1.2,y,fz(sg*1.2,y)+2.2),p:V(sg*.7,y+.3,fz(sg*1.2,y)+2.9),out:.1,back:0}}   // 앞에 들고 있기(그릇·컵)
+  if(g==='tee'){const d=D(sg,.06,.08),w=sh.clone().addScaledVector(d,.97*L);return {w,p:w.clone().addScaledVector(d,HL),e:sh.clone().addScaledVector(d,Lu),side:V(0,-1,0),out:0,back:0}}   // 양옆으로 수평(요가 전사)
+  if(g==='runf'){const e=sh.clone().add(V(sg*.12*Lu,-.82*Lu,.55*Lu)),w=e.clone().add(V(-sg*.08*Lf,.3*Lf,.95*Lf));return {w,p:w.clone().add(V(0,.3*HL,.95*HL)),e,out:0,back:0}}   // 달리기 앞 팔
+  if(g==='runb'){const e=sh.clone().add(V(sg*.15*Lu,-.8*Lu,-.58*Lu)),w=e.clone().add(V(0,-.45*Lf,.89*Lf));return {w,p:w.clone().add(V(0,-.3*HL,.95*HL)),e,out:0,back:1,free:1}}   // 달리기 뒤 팔
+  if(g==='knee'){K.root.updateMatrixWorld(true);const k=K.B['calf_'+s].getWorldPosition(V(0,0,0));return {w:V(k.x+sg*.1,k.y+.9,k.z-1.1),p:V(k.x,k.y+.75,k.z+.1),out:.2,back:0,free:1}}   // 무릎 위에 손(지금 자세의 무릎 자리)
+  if(g==='floor'){K.root.updateMatrixWorld(true);const k=K.B.pelvis.getWorldPosition(V(0,0,0));return {w:V(k.x+sg*2.6,k.y-1.2,k.z-3.2),p:V(k.x+sg*2.7,k.y-2.0,k.z-3.6),out:.3,back:1,free:1}}   // 바닥 짚기(앉아서 뒤로)   // 무릎 위에 손(앉아서)
   if(g==='skirt'){const w=V(hp.x+sg*2.6,hp.y-.3,hp.z+.6);return {w,p:w.clone().add(V(sg*.5*HL,-.8*HL,.2*HL)),out:.3,back:0}}   // 치맛자락 잡듯 옆 아래로
   return null}
 const ZA=new T.Vector3(0,0,1),_cq=new T.Quaternion();
@@ -46,6 +55,8 @@ const _e=new T.Euler(),_q2=new T.Quaternion(),DG=Math.PI/180,rot=(b,x,y,z)=>b.qu
    ② W._x: {head:[숙임,돌림,기울임], spine:[숙임,돌림,기울임]} 도. 몸을 돌려 세우고(yaw) 머리만 카메라 쪽으로 돌릴 때 쓴다 */
 function poseX(K,W,t,act,u){pose(K,W,t,act,u,0);const B=K.B,x=W._x;
   for(const [s,sg] of [['l',1],['r',-1]]){const a=W['p'+s];if(a&&a.r>0)B['clavicle_'+s].quaternion.premultiply(_cq.setFromAxisAngle(ZA,sg*Math.min(1,a.r/110)*16*DG))}
+  if(x&&x.legs)for(const [s,sg] of [['l',1],['r',-1]]){const L=x.legs[s];if(!L)continue;const [lift,spr,knee,foot,tw]=L;rot(B['thigh_'+s],-lift,sg*(tw||0),sg*spr);rot(B['calf_'+s],knee,0,0);rot(B['foot_'+s],foot||0,0,0)}   // 다리 [들기(앞+),벌리기,무릎 굽힘,발목,허벅지 돌림(바깥+)]
+  if(x&&x.pel){const h=x.pel;rot(B.pelvis,h[0],h[1],h[2])}   // 몸 전체 기울이기(눕기·숙이기)
   if(x){if(x.head){const h=x.head;rot(B.neck_01,h[0]/2,h[1]/2,h[2]/2);rot(B.head,h[0]/2,h[1]/2,h[2]/2)}if(x.spine){const h=x.spine;for(const n of ['spine_01','spine_02','spine_03'])rot(B[n],h[0]/3,h[1]/3,h[2]/3)}}}
 function solveArm(K,W,s,g,t,act,u){const G=target(K,s,g);if(!G){W['p'+s]=null;return 0}const sg=s==='l'?1:-1,B=K.B,key='p'+s,v=new T.Vector3(),v2=new T.Vector3(),LIM={r:[-45,150],f:[-45,100],e:[0,145],t:[-110,110]};
   const cost=a=>{W[key]=a;poseX(K,W,t,act,u);K.root.updateMatrixWorld(true);let c=B['hand_'+s].getWorldPosition(v).distanceToSquared(G.w)+B['middle_01_'+s].getWorldPosition(v).distanceToSquared(G.p);
@@ -53,12 +64,16 @@ function solveArm(K,W,s,g,t,act,u){const G=target(K,s,g);if(!G){W['p'+s]=null;re
   let best=null,bc=1e9;for(const r of [-40,-10,20,50,80,110,140])for(const f of [-30,0,30,60,90])for(const e of [0,35,70,105,140])for(const tw of [-90,-45,0,45,90]){const a={r,f,e,t:tw},c=cost(a);if(c<bc){bc=c;best=a}}
   for(const st of [24,12,6,3,1.5])for(let n=0,mv=true;mv&&n<12;n++){mv=false;for(const k of ['r','f','e','t'])for(const d of [st,-st]){const a={...best};a[k]=Math.min(LIM[k][1],Math.max(LIM[k][0],a[k]+d));const c=cost(a);if(c<bc-1e-6){bc=c;best=a;mv=true}}}
   W[key]=best;poseX(K,W,t,act,u);K.root.updateMatrixWorld(true);return +Math.sqrt(B['hand_'+s].getWorldPosition(v).distanceToSquared(G.w)).toFixed(2)}
+// 스키닝된 몸의 가장 낮은 점(모델 좌표, root 기준). 앉기·눕기 자세에서 땅에 닿게 하려고 쓴다
+const _v=new T.Vector3();function lowY(K){K.root.updateMatrixWorld(true);const inv=new T.Matrix4().copy(K.root.matrixWorld).invert();let lo=1e9;K.root.traverse(m=>{if(!m.isSkinnedMesh)return;const P=m.geometry.attributes.position,st=Math.max(1,P.count/4000|0);
+  for(let i=0;i<P.count;i+=st){_v.fromBufferAttribute(P,i);(m.applyBoneTransform||m.boneTransform).call(m,i,_v);_v.applyMatrix4(m.matrixWorld).applyMatrix4(inv);if(_v.y<lo)lo=_v.y}});return lo}
 const info=[],PP=[];   // PP: 영상(group_video.js)이 인물을 움직이려고 쓰는 것
-for(const o of S.people||[]){const id=o.id;if(!WHO[id]){info.push([id,'없음']);continue}const W=Object.assign({},WHO[id],o.ik?{fin:7,fins:null}:{},o.w||{},{_x:o.head||o.spine?{head:o.head,spine:o.spine}:null}),M=await load(id),K=build(M,W);K.M=M;const t=o.t||0,act=o.act||null,u=o.u||0,row=o.row||0,er={};
+for(const o of S.people||[]){const id=o.id;if(!WHO[id]){info.push([id,'없음']);continue}const W=Object.assign({},WHO[id],o.ik?{fin:7,fins:null}:{},o.w||{},{_x:o.head||o.spine||o.legs||o.pel?{head:o.head,spine:o.spine,legs:o.legs,pel:o.pel}:null}),M=await load(id),K=build(M,W);K.M=M;const t=o.t||0,act=o.act||null,u=o.u||0,row=o.row||0,er={};
+  poseX(K,W,t,act,u);K.root.updateMatrixWorld(true);
   for(const s of ['l','r'])if(o.ik&&o.ik[s])er[s]=solveArm(K,W,s,o.ik[s],t,act,u);
-  poseX(K,W,t,act,u);let lo=1e9;for(const m of M.meshes)for(const p of m.pos)if(p[1]<lo)lo=p[1];
-  const z=3-GAP*row;K.root.position.set(o.x||0,row*RISE-lo,z);K.root.rotation.y=(o.yaw||0)*Math.PI/180;sc.add(K.root);info.push([id,er]);PP.push({o,K,W,y0:row*RISE-lo});
-  const sh=new T.Mesh(new T.PlaneGeometry(7,4.5),new T.MeshBasicMaterial({map:stx,transparent:true,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.set(o.x||0,row*RISE+.03,z);sc.add(sh)}
+  poseX(K,W,t,act,u);let lo=1e9;if(o.legs||o.pel)lo=lowY(K);else for(const m of M.meshes)for(const p of m.pos)if(p[1]<lo)lo=p[1];
+  const z=o.z!=null?o.z:3-GAP*row,gy=(o.y!=null?o.y:row*RISE);K.root.position.set(o.x||0,gy-lo+(o.air||0),z);K.root.rotation.y=(o.yaw||0)*Math.PI/180;sc.add(K.root);info.push([id,er]);PP.push({o,K,W,y0:gy-lo+(o.air||0)});
+  const sh=new T.Mesh(new T.PlaneGeometry(7,4.5),new T.MeshBasicMaterial({map:stx,transparent:true,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.set(o.x||0,gy+.03,z);if(o.air)sh.scale.setScalar(Math.max(.5,1-o.air/12));sc.add(sh)}
 const cam=new T.PerspectiveCamera(C.fov||17,Wd/Hd,1,600);cam.position.set(0,C.y==null?20:C.y,C.z||120);cam.lookAt(0,C.ly==null?15.9:C.ly,0);
 await new Promise(r=>setTimeout(r,800));r.render(sc,cam);window.__info=info;window.__GP={T,sc,cam,r,solveArm,poseX,P:PP};document.title='ok'})().catch(e=>{document.title='ERR '+e.message});
 </script>
