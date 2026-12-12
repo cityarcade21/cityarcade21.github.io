@@ -131,8 +131,11 @@ function pose(K,W,t,a,u,ph){const B=K.B,e=a?sm(u/.22)*sm((1-u)/.22):0;
 /* 고른 카드만 3D(2026-12-11 사용자 선택, 시안 docs/mockups/char_grid.jpg): 인물이 늘어도 3D 화면이 하나뿐이게 CharIdleStop으로 앞 카드를 끄고 사진으로 돌린다 */
 window.CharIdleStop=function(box){const H=box._ci;if(!H)return;box._ci=null;H.on=false;if(H.cv)H.cv.remove();if(H.r){H.r.dispose();try{H.r.forceContextLoss()}catch(e){}}const img=box.querySelector('img');if(img)img.style.visibility=''};
 window.CharIdlePlay=function(box){if(box._ci)box._ci.req=1};
+/* 말할 때 입 벌리기(2026-12-12 입벌림개선1 사용자 선택, tools/characters/mouth.js가 먼저 있어야 함): tr={open[],round[]}(Mouth.track, 초당 60), clock()=말을 시작한 뒤 지난 초 */
+window.CharIdleTalk=function(box,tr,clock){const H=box._ci;if(!H||!H.K||!window.Mouth)return;if(H.mo===undefined){H.mo=null;try{const bn=H.M.meshes.find(m=>m.name==='body').pos.length;let body=null;H.K.root.traverse(o=>{if(o.isSkinnedMesh&&!body&&o.geometry.attributes.position.count===bn)body=o});
+  if(body)H.mo=Mouth.setup(H.M,body.geometry,H.K.B.head,{id:H.id,srgb:1})}catch(e){H.mo=null}}if(H.mo)H.talk={tr,clock}};
 window.CharIdle=function(box,id,opt){opt=opt||{};const W=WHO[id],img=box.querySelector('img');if(!W||!window.WebGLRenderingContext||box._ci)return;const H=box._ci={on:true};
-  load(id).then(M=>{if(!H.on)return;const K=build(M,W),cv=document.createElement('canvas');let r;try{r=new T.WebGLRenderer({canvas:cv,alpha:true,antialias:true})}catch(e){return}H.r=r;H.cv=cv;
+  load(id).then(M=>{if(!H.on)return;const K=build(M,W),cv=document.createElement('canvas');H.K=K;H.M=M;H.id=id;let r;try{r=new T.WebGLRenderer({canvas:cv,alpha:true,antialias:true})}catch(e){return}H.r=r;H.cv=cv;
     r.outputEncoding=T.sRGBEncoding;r.setClearColor(0,0);const sc=new T.Scene();sc.add(K.root);sc.add(new T.HemisphereLight(0xffffff,0x8d8a9c,.78));const dl=new T.DirectionalLight(0xfff3e6,.5);dl.position.set(-4,7,10);sc.add(dl);
     // 그림과 같은 틀: 위는 머리 꼭대기, 아래는 허벅지. 가로는 팔을 드는 동작이 잘리지 않게 그림보다 넓게(상자 밖으로 넘쳐 그린다)
     const WIDE=1.9,TALL=1.55,y1=K.top+.25,y0=K.hipY-(K.hipY-K.kneeY)*W.cut,h=y1-y0,cam=new T.PerspectiveCamera(13,1,1,400),dist=h/2/Math.tan(6.5*D);
@@ -148,6 +151,6 @@ window.CharIdle=function(box,id,opt){opt=opt||{};const W=WHO[id],img=box.querySe
       else if(act){u=(t-at)/(DUR[act]||4);if(u>=1){act=a=null;u=0;next=t+(opt.gap!=null?opt.gap:4+Math.random()*5)}}
       else if(t>next){const L=opt.acts||W.acts||ACTS;do{act=L[Math.random()*L.length|0]}while(L.length>1&&act===prev);prev=act;if(act==='reach'&&W.rv)act=W.rv[Math.random()*W.rv.length|0];at=t;a=act;u=0}
       if(H.req&&!F){H.req=0;const L=W.sig||W.acts;do{act=L[Math.random()*L.length|0]}while(L.length>1&&act===prev);prev=act;if(act==='reach'&&W.rv)act=W.rv[Math.random()*W.rv.length|0];at=t;a=act;u=0}
-      pose(K,W,t,a,u,ph);r.render(sc,cam);if(!shown){shown=true;box.appendChild(cv);if(img)img.style.visibility='hidden'}};
+      pose(K,W,t,a,u,ph);if(H.talk){const T2=H.talk,i=Math.floor(T2.clock()*60);if(i>=T2.tr.open.length){H.mo.set(0,0);H.talk=null}else if(i>=0)H.mo.set(T2.tr.open[i],T2.tr.round[i])}r.render(sc,cam);if(!shown){shown=true;box.appendChild(cv);if(img)img.style.visibility='hidden'}};
     requestAnimationFrame(tick)}).catch(()=>{})};
 })();
