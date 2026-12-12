@@ -962,3 +962,4 @@
 - (0.363) 2026-12-12 Pages 배포 단계 시간 초과(빌드 성공)로 이 줄을 더해 다시 올림. 오늘 시간 초과 3번째(4c9e583·e6fa824·38ffd97)
 - 요정 거북목 고침: 서기·걷기·달리기와 고르기 카드에서 목을 14도 세움(KA.pixie.nk, idle.js nk, 사용자 선택 C). 어깨 펴기 시험 값 __sb·__co 추가(기본 0). 어깨도 6도 뒤로(sb, 사용자 선택 A)
 - 요정 마법 걸린 모습(흰 띠 톱·반바지) 게임용 모델 저장: chars/pixie/pixie_magic_game.json·body_magic.jpg(게임 연결 전)
+- 요정 목 길이 85% + 키 158cm(모델 약 0.959배): chars/pixie/pixie_game.json·pixie_magic_game.json(사용자 선택 1 5)
