@@ -5027,14 +5027,16 @@ function kayShake(K,w,dt){
   const F=window.__hf;let t,e;if(F){t=F.t;e=1}else{if(!(w.hs>0)){if(K.hsOn){K.hsOn=0;K.fc=-1;if(K.px0!==undefined)K.B.pelvis.position.x=K.px0;K.B.spine_02.quaternion.identity()}return}t=w.hst||0;e=Math.min(1,t*4,w.hs*4)}K.hsOn=1;
   const c=(F&&F.c)||HIPS.c,B=K.B,q=_uq,s=Math.sin(t*c.f*6.2832),s2=Math.sin(t*c.f*12.566),sq=(c.sq||0)*DEG*e,ln=(c.ln||0)*DEG*e;
   // shp: 좌우 물결 모양(1보다 작으면 끝에서 머무르는 '내밀기'), el: 앞뒤를 탄력 있게(빠르게 튕기고 살짝 넘쳤다 돌아옴, ob 넘침 세기), pb: 앞뒤에 맞춰 골반 오르내림(m)
-  const sp=c.shp?Math.sign(s)*Math.pow(Math.abs(s),c.shp):s,ph=(t*c.f)%1,ob=c.ob??1.7,bo=k=>{k=Math.min(1,k)-1;return 1+(ob+1)*k*k*k+ob*k*k},ue=c.el?(ph<.5?-1+2*bo(ph/.35):1-2*bo((ph-.5)/.35)):Math.cos(t*c.f*6.2832);
-  const rl=(c.rl||0)*DEG*sp*e,tw=(c.tw||0)*DEG*sp*e,sw=(c.sw||0)*sp*e,bb=((c.bb||0)*Math.abs(s2)+(c.pb||0)*(1-ue)/2)*e,LL=K.Lt+K.Lc,sc=K.g2.scale.x||1;
+  // els: 좌우도 탄력 있게(ek 넘어가는 데 드는 박 비율), pbs: 좌우로 옮겨 갈 때 골반이 살짝 내려갔다 내밀 때 올라옴(m), ft: 발 모으기(도, 3 = 예전)
+  const ph=(t*c.f)%1,ob=c.ob??1.7,bo=k=>{k=Math.min(1,k)-1;return 1+(ob+1)*k*k*k+ob*k*k},ek=c.ek??.35,wv=x=>x<.5?-1+2*bo(x/ek):1-2*bo((x-.5)/ek);
+  const ue=c.el?wv(ph):Math.cos(t*c.f*6.2832),sp=c.els?wv((ph+.75)%1):c.shp?Math.sign(s)*Math.pow(Math.abs(s),c.shp):s;
+  const rl=(c.rl||0)*DEG*sp*e,tw=(c.tw||0)*DEG*sp*e,sw=(c.sw||0)*sp*e,bb=((c.bb||0)*Math.abs(s2)+(c.pb||0)*(1-ue)/2+(c.pbs||0)*(1-Math.min(1,Math.abs(sp))))*e,LL=K.Lt+K.Lc,sc=K.g2.scale.x||1;
   B.pelvis.position.y=K.py-LL*(1-Math.cos(sq))-bb/sc;B.pelvis.position.x=(K.px0??(K.px0=B.pelvis.position.x))+sw/sc;
   B.pelvis.quaternion.setFromAxisAngle(_kY,tw).multiply(q.setFromAxisAngle(_kZ,rl));
   const iso=c.iso?_uq3.copy(B.pelvis.quaternion.multiply(q.setFromAxisAngle(_kX,((c.px||0)*s2+(c.pc||0)*ue)*DEG*e))).invert():null;   // iso: 엉덩이만(골반이 돈 만큼 허리·다리를 되돌려 윗몸·다리는 제자리). px 골반 앞뒤 까딱(도, 두 배 박자)·pc 골반 앞뒤(도, 좌우와 1/4박 어긋나 둥글게 돌림)
   const la=Math.asin(clamp(sw/sc/LL,-.5,.5));   // 골반을 옆으로 민 만큼 다리를 기울여 발은 제자리
   if(iso){   // 발은 제자리: 골반이 돌아 엉덩이 관절이 움직인 만큼 무릎 굽힘과 허벅지 방향을 다시 풀어 발목을 원래 자리에 둔다
-    for(const sd of ['l','r']){const sg=sd==='l'?1:-1,T=B['thigh_'+sd],C=B['calf_'+sd],Ft=B['foot_'+sd],qT=_hq.setFromAxisAngle(_kX,-sq).multiply(q.setFromAxisAngle(_kZ,-sg*3*DEG));
+    for(const sd of ['l','r']){const sg=sd==='l'?1:-1,T=B['thigh_'+sd],C=B['calf_'+sd],Ft=B['foot_'+sd],qT=_hq.setFromAxisAngle(_kX,-sq).multiply(q.setFromAxisAngle(_kZ,-sg*(c.ft??3)*DEG));
       const v0=_hv.copy(Ft.position).applyQuaternion(q.setFromAxisAngle(_kX,2*sq)).add(C.position).applyQuaternion(qT);
       const d=_hv2.copy(T.position).applyQuaternion(B.pelvis.quaternion).sub(T.position);d.x+=sw/sc;d.y-=bb/sc;const v=d.multiplyScalar(-1).add(v0);
       const Lt=C.position.length(),Lc=Ft.position.length(),ang=D=>Math.acos(clamp((Lt*Lt+Lc*Lc-D*D)/(2*Lt*Lc),-1,1)),bend=Math.max(0,2*sq+ang(v0.length())-ang(Math.min(v.length(),(Lt+Lc)*.999)));
