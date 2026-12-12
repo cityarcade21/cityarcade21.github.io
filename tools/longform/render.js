@@ -22,7 +22,18 @@ await p.evaluate(async([POSE,tl,W,H])=>{const T=THREE,sc=window.__scene,{QS,kayM
     C[w]={root,K,base:null,hy:0,hx:0,g:0,fx:0};
     const rot=(bn,ax,dg,wd)=>{const bo=K.B[bn];if(!bo)return;const R=new T.Quaternion().setFromAxisAngle(new T.Vector3(...ax),dg*Math.PI/180);if(wd){root.updateMatrixWorld(true);const Pw=new T.Quaternion(),Gw=new T.Quaternion();bo.parent.getWorldQuaternion(Pw);K.g2.getWorldQuaternion(Gw);const Rw=Gw.clone().multiply(R).multiply(Gw.clone().invert());bo.quaternion.premultiply(Pw.clone().invert().multiply(Rw).multiply(Pw))}else bo.quaternion.premultiply(R)};
     C[w].rot=rot;for(const [bn,ax,dg,wd] of POSE[CH[w]])rot(bn,ax,dg,wd);
-    C[w].base=Object.fromEntries(Object.entries(K.B).map(([n,bo])=>[n,bo.quaternion.clone()]))}
+    C[w].base=Object.fromEntries(Object.entries(K.B).map(([n,bo])=>[n,bo.quaternion.clone()]));
+    // 입 벌리기(2026-12-12 사용자 "말할 때 입을 다물고 있다"): 몸 메시에서 입술 선(y≈6.98) 아래 앞쪽 점을 아래로, 윗입술은 조금 위로. 입 속은 어두운 덩어리
+    const bodyN=M.meshes.find(m=>m.name==='body').pos.length;let bg=null;root.traverse(o=>{if(o.isSkinnedMesh&&o.geometry.attributes.position.count===bodyN)bg=o.geometry});
+    if(bg){const A=bg.attributes.position,o0=Float32Array.from(A.array),D=[];for(let i=0;i<A.count;i++){const x=o0[i*3],y=o0[i*3+1],z=o0[i*3+2];if(z<.75||Math.abs(x)>.55)continue;
+        const fx=1-Math.min(1,Math.max(0,(Math.abs(x)-.18)/.37));let dy=0;
+        if(y<6.975&&y>6.45)dy=-fx*(y>6.8?1:Math.max(0,(y-6.45)/.35))*(.2);else if(y>=6.985&&y<7.1)dy=fx*.035*(1-(y-6.985)/.115);
+        if(dy)D.push(i,dy)}
+      C[w].mouth={A,o0,D};
+      let sz=0,sy=6.985;for(let i=0;i<A.count;i++){const x=o0[i*3],y=o0[i*3+1],z=o0[i*3+2];if(Math.abs(x)<.06&&y>6.95&&y<7.02&&z>sz){sz=z}}
+      const mm=new T.Mesh(new T.SphereGeometry(1,20,12),new T.MeshBasicMaterial({color:0x3a0c0c}));mm.scale.set(.19,.01,.08);mm.position.set(0,sy-7.2910811,sz-.05-.37775375);K.B.head.add(mm);C[w].my=sy-7.2910811;C[w].mm=mm}
+  }
+  window.__mouth=(c,v)=>{const m=c.mouth;if(!m)return;const a=m.A.array;a.set(m.o0);for(let j=0;j<m.D.length;j+=2)a[m.D[j]*3+1]+=m.D[j+1]*v;m.A.needsUpdate=true;c.mm.scale.y=.005+.13*v;c.mm.scale.x=.19-.04*v;c.mm.position.y=c.my-.07*v};
   // 불꽃(세리나 손바닥)
   const fire=new T.Group(),fm=[];for(let i=0;i<3;i++){const m=new T.Mesh(new T.SphereGeometry(.075-.02*i,14,10),new T.MeshBasicMaterial({color:[0xff2a00,0xff8a10,0xffe680][i],transparent:true,opacity:[.75,.9,1][i],depthWrite:false}));m.position.y=.04+.015*i;m.renderOrder=10+i;fire.add(m);fm.push(m)}
   const fl=new T.PointLight(0xff7a2a,0,3);fire.add(fl);fire.visible=false;sc.add(fire);
@@ -62,6 +73,7 @@ await p.evaluate(async([POSE,tl,W,H])=>{const T=THREE,sc=window.__scene,{QS,kayM
       // 불꽃
       const fe=L.find(e=>e.n===12);if(w==='s'&&fe){const a=sm(fe.t-.3,fe.t+.2,t)*(1-sm(fe.t+fe.d+1.6,fe.t+fe.d+2.1,t));c.fx=a;if(a>0){c.rot('upperarm_r',[1,0,0],-25*a,1);c.rot('lowerarm_r',[1,0,0],-70*a,1)}}
     }
+    for(const w of ['k','s','b']){let v=0;for(const e of L){if(e.who&&e.who.includes(w)&&t>=e.t&&t<e.t+e.d&&e.env){const i=Math.floor((t-e.t)*30);v=Math.max(v,e.env[Math.min(e.env.length-1,i)]||0)}}C[w].mo=(C[w].mo||0)+(v-(C[w].mo||0))*.6;window.__mouth(C[w],Math.min(1,C[w].mo))}
     for(const w of ['k','s','b'])C[w].root.updateMatrixWorld(true);
     const fs=C.s.fx;fire.visible=fs>.01;if(fire.visible){const hb=C.s.K.B.hand_r,v=new T.Vector3();hb.getWorldPosition(v);fire.position.set(v.x,v.y+.1,v.z);const fl1=1+.18*Math.sin(t*23)+.1*Math.sin(t*37);fire.scale.setScalar(fs*fl1);fm.forEach((m,i)=>{m.scale.set(1-.08*Math.sin(t*19+i),2.1+.45*Math.sin(t*(17+i*6)+i),1-.08*Math.sin(t*23+i));m.rotation.z=.15*Math.sin(t*11+i*2)});fl.intensity=2.2*fs*fl1}
     // 카메라
@@ -69,15 +81,22 @@ await p.evaluate(async([POSE,tl,W,H])=>{const T=THREE,sc=window.__scene,{QS,kayM
     const secStart=SEC.find(s=>t>=s.t&&t<s.t+1.2);if(secStart||t<3)sh='W';
     if(cur&&(cur.n===54||!cur.who))sh='W';
     let cp,lp;const dr=Math.sin(t*.37)*.015,dz=Math.sin(t*.29)*.01;
-    if(sh==='W'){cp=[CAM[0]+dr,CAM[1]+dz,CAM[2]];lp=[244.1,1.27,814.0]}
-    else{const [x,z]=POS[sh],c=C[sh].root.position,dx=CAM[0]-x,dz2=CAM[2]-z,l=Math.hypot(dx,dz2),side={k:.25,s:0,b:-.25}[sh];
-      cp=[x+dx/l*1.5+side+dr,1.5+dz,z+dz2/l*1.5];lp=[x,1.36,z]}
+    if(sh==='W'){cp=[CAM[0]+dr,CAM[1]+dz,CAM[2]+.15];lp=[244.1,1.3,814.0]}
+    else{// 말하는 사람 화면(2026-12-12 사용자: 얼굴이 잘리면 안 됨): 그 사람 쪽으로 다가가되 세 얼굴이 모두 들어올 때까지 물러선다
+      const [x,z]=POS[sh],gx=244.1,gz=814.0,ax=gx+(x-gx)*.55,az=gz+(z-gz)*.55,dx=CAM[0]-ax,dz2=CAM[2]-az,l=Math.hypot(dx,dz2);
+      let dist=1.75;const hv=['k','s','b'].map(w=>{const v=new T.Vector3();C[w].K.B.head.getWorldPosition(v);return v});
+      for(let k=0;k<12;k++){cam.position.set(ax+dx/l*dist+dr,1.53+dz,az+dz2/l*dist);cam.lookAt(ax,1.32,az);cam.updateMatrixWorld();
+        let ok=true;for(const v of hv)for(const [ox,oy] of [[-.16,.2],[.16,.2],[-.16,-.1],[.16,-.1]]){const q=v.clone().add(new T.Vector3(ox,oy,0)).project(cam);if(q.x<-.94||q.x>.94||q.y>.9)ok=false}
+        if(ok)break;dist+=.12}
+      cp=cam.position.toArray();lp=[ax,1.32,az]}
+    if(window.__faceCam){const w=window.__faceCam,hp=new T.Vector3();C[w].K.B.head.getWorldPosition(hp);const [x,z]=POS[w],dx=CAM[0]-x,dz2=CAM[2]-z,l=Math.hypot(dx,dz2);cp=[hp.x+dx/l*.5,hp.y+.02,hp.z+dz2/l*.5];lp=[hp.x,hp.y,hp.z]}   // 시험: 얼굴만 크게(FACE=k|s|b)
     cam.position.set(...cp);cam.lookAt(...lp);r.render(sc,cam);
     g.drawImage(r.domElement,0,0,W,H);
     // 글자
     const stroke=(txt,x,y,sz,col,lw=8)=>{g.font=`900 ${sz}px KR`;g.textAlign='center';g.lineJoin='round';g.lineWidth=lw;g.strokeStyle='rgba(0,0,0,.85)';g.strokeText(txt,x,y);g.fillStyle=col;g.fillText(txt,x,y)};
     if(t<3.6){const a=sm(0,.5,t)*(1-sm(3,3.6,t));g.globalAlpha=a;stroke('세 여자 자기소개',W/2,170,96,'#fff',14);stroke('KAY · SERENA · BESS',W/2,240,44,'#ffd34a',10);g.globalAlpha=1}
     const ss=SEC.filter(s=>s.t<=t).pop();if(ss&&t>3.6){g.font='700 30px KR';g.textAlign='left';g.fillStyle='rgba(0,0,0,.45)';const lab='#'+ss.sec+' '+ss.title;const wd=g.measureText(lab).width;g.fillRect(40,40,wd+36,52);g.fillStyle='#fff';g.fillText(lab,58,77)}
+    if(window.__faceCam)return cv.toDataURL('image/jpeg',.9);
     // 자막
     const subs=L.filter(e=>e.who&&t>=e.t-.05&&t<=e.t+e.d+.35);if(subs.length){const sim=subs.length>1;
       const en=sim?subs.map(e=>e.en).join('  /  '):subs[0].en,ko=sim?subs.map(e=>e.ko).join('  /  '):subs[0].ko;
@@ -85,12 +104,16 @@ await p.evaluate(async([POSE,tl,W,H])=>{const T=THREE,sc=window.__scene,{QS,kayM
       stroke(ko,W/2,H-140,58,'#fff200',10);stroke(en,W/2,H-74,38,'#ffffff',8)}
     // 예능 자막
     for(const e of L){const cap=CAP[e.n];if(!cap||!e.who)continue;const u=t-e.t-(e.n===67?-1.6:.15);if(u<0||u>2.2)continue;const s=u<.18?.6+.4*u/.18*1.15:u<.3?1.15-(u-.18)/.12*.15:1;
-      g.save();g.translate(W/2,200);g.rotate(-.04);g.scale(s,s);g.globalAlpha=1-sm(1.9,2.2,u);stroke(cap,0,0,84,'#ff5fa8',14);g.restore()}
+      const heads=['k','s','b'].map(w=>{const v=new T.Vector3();C[w].K.B.head.getWorldPosition(v);v.y+=.08;v.project(cam);return [(v.x+1)/2*W,(1-v.y)/2*H]});
+      const cand=[[W/2,150],[W*.22,170],[W*.78,170],[W*.22,520],[W*.78,520],[W/2,560]];let best=cand[0],bd=-1;
+      for(const [cx,cy] of cand){let d=1e9;for(const [hx,hy] of heads){const ex=Math.max(0,Math.abs(cx-hx)-260),ey=Math.max(0,Math.abs(cy-hy)-150);d=Math.min(d,Math.hypot(ex,ey))}if(d>bd+1){bd=d;best=[cx,cy]}}
+      g.save();g.translate(best[0],best[1]);g.rotate(-.04);g.scale(s,s);g.globalAlpha=1-sm(1.9,2.2,u);stroke(cap,0,0,84,'#ff5fa8',14);g.restore()}
     if(cur&&cur.n===8&&!cur.who){const u=t-cur.t;if(u>1.3){const lab={k:'보',s:'바위',b:'가위'};for(const w of ['k','s','b']){const hp=new T.Vector3();C[w].K.B.head.getWorldPosition(hp);hp.y-=.42;hp.project(cam);stroke(lab[w],(hp.x+1)/2*W,(1-hp.y)/2*H,70,'#fff',12)}}}
     if(t>tl.end-1.2){g.fillStyle=`rgba(0,0,0,${sm(tl.end-1.2,tl.end,t)})`;g.fillRect(0,0,W,H)}
     return cv.toDataURL('image/jpeg',.9)};
 },[POSE,tl,W,H]);
 const ff=spawn('ffmpeg',['-y','-loglevel','error','-f','image2pipe','-framerate',String(fps),'-c:v','mjpeg','-i','-','-c:v','libx264','-preset','medium','-crf','18','-pix_fmt','yuv420p',OUT]);
+if(process.env.FACE)await p.evaluate(w=>window.__faceCam=w,process.env.FACE);
 const N=Math.round((t1-t0)*fps),st=Date.now();
 for(let i=0;i<N;i++){const t=t0+i/fps;const d=await p.evaluate(t=>window.__frame(t),t);if(!ff.stdin.write(Buffer.from(d.split(',')[1],'base64')))await new Promise(r=>ff.stdin.once('drain',r));
   if(i%150===0)console.log(`${i}/${N} ${((Date.now()-st)/1000/(i+1)).toFixed(2)}s/장`)}

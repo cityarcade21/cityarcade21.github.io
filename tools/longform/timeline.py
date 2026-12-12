@@ -16,7 +16,8 @@ for i,x in enumerate(L):
     if x['en'].startswith('...'): gap+=.4
     st=t+gap
   s0=int(st*SR);mix[s0:s0+len(a)]+=a*.9
-  e={'n':x['n'],'who':x['who'],'en':x['en'],'ko':x['ko'],'act':x.get('act',''),'sim':x.get('sim',0),'t':round(st,3),'d':round(d,3)}
+  fr=int(SR/30);env=[float(np.sqrt(np.mean(a[i:i+fr]**2))) for i in range(0,len(a),fr)];mx=max(env) or 1
+  e={'env':[round(min(1,v/mx*1.3),2) for v in env],'n':x['n'],'who':x['who'],'en':x['en'],'ko':x['ko'],'act':x.get('act',''),'sim':x.get('sim',0),'t':round(st,3),'d':round(d,3)}
   out.append(e);prev=e;t=max(t,st+d)
 end=t+2.0;mix=mix[:int(end*SR)]
 sf.write(O+'/voice.wav',np.clip(mix,-1,1),SR)
