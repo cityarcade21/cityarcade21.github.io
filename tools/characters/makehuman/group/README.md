@@ -19,6 +19,13 @@
 - 대화 영상: `tts.py`(kk 폴더에서 lines.json → l00_dd.wav…, Kokoro: 케이 af_bella .95, 딥다크 af_nicole .9 독일어, 베스 bf_isabella·af_nicole 반반 .88 스웨덴어, 세리나 af_sarah 1.0) → `anim5.py meta4.json <kk> meta` → `anim5.py p.json <kk> t1,t2,..`(프레임 시각 목록, 700장씩 나눠 찍기) → `sub4.py <작업> <kk>`(목소리 합치기 voice4.wav + 아래 흰 자막 칸 1080×300, 독일어·스웨덴어는 영어 해석) → ffmpeg
 - 클로즈업 각도: 말하는 사람 반대편에서 ±22°(딥다크 22·338, 케이 202·158, 베스 292·248, 세리나 68·112) — 앞사람에 가리지 않음
 - 손동작: anim5.py GSEQ(줄마다 BEAT·GR·WIDE·GR2·SHRUG·POINT·CR·GLH·GRL·COUNT 차례로). 팔을 뒤로 모으는 동작(BEH)은 사용자가 빼라고 함. 마지막 다 같이 웃기는 어색해서 뺌(미소로 끝)
+- 표정 금지(2026-12-12 사용자 요청): 웃는 얼굴(smile·grin·cheer)은 아직 이상해서 쓰지 않는다. 입을 크게 벌리는 것도 금지(surprise·cheer·grin의 mouth-open, 말할 때 입 벌림도 작게 제한). 놀람은 눈·눈썹만 쓴다
+
+## 콘크리트 방 회의(2026-12-12 "촬영2" 세션, 이어서 "촬영3")
+- 배경 `room_concrete.js`: 노출 콘크리트 방(벽 깨끗, 벽 밑 경계·바닥만 어둡게·얼룩·금), 전구 하나, 생수병 10개. 사용자가 뺀 것: 픽시 낙서·분필 문, 벽 파손·물때·얼룩, 콘크리트 조각
+- `bounce.js`: `JUMP(i,높이m)`, `BOUNCE(i,세기dm)`(가슴 부분만 위아래로 옮김, -는 아래. -0.38 넘으면 모양이 망가짐). 샷마다 처음에 둘 다 0으로 되돌림
+- 사진: `python3 gen_cr_zoom.py <out.json> room_concrete.js bounce.js`(줌인 E~J) / `gen_cr_wide.py`(넓게 A~D) → `mk.py` → `group.js`(VW=VH=1080). 표정은 surp2(놀람에서 입 벌림 뺀 것)·focus·smug·neutral만
+- 대본: `pixie_script.md`. 남은 일: 말할 때 입(talk mouth-open을 약 1/3로, 오므림 섞기, 항상 섞던 smile 빼기) 세기 3~4개 비교 → 90초 영상(anim5.py를 새 대본·동작·점프에 맞게 고침, sub4.py 영어 해석 바꿈). 딥다크 가슴 아래 날카로운 그림자 선(옆 조명 sideL 그림자) 고치기
 
 ## 딥다크 표정(2026-12-12 발견)
 - make_witch.sh로 만든 딥다크 몸에는 표정·입 모양 morph가 없다(윙크·입 벌림이 안 됨, 대화 영상 v1~v3에서 딥다크 입이 안 움직였음)
