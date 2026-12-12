@@ -1,0 +1,54 @@
+#!/bin/bash
+# 케이·베스·세리나 맨몸 모델과 Kokoro를 처음부터 다시 만들기(2026-12-12 촬영7, 약 5분). 결과는 스크래치에만(커밋 금지)
+# bash rebuild_models.sh <스크래치 폴더>   → <S>/m/{kei,bess,ser}/nude.json, <S>/kk/kokoro-v1.0.onnx·voices-v1.0.bin
+# 베스 재료(princess 폴더)는 claude/eloquent-mendel-rekkd3 브랜치에서 꺼내고 .git/info/exclude로 커밋에서 뺀다
+set -e; S=$(mkdir -p "$1" && cd "$1" && pwd); MH=$(cd "$(dirname "$0")/.." && pwd); R=$(cd "$MH/../../.." && pwd); M=$S/mat
+pip install -q scipy kokoro-onnx soundfile 2>/dev/null || true
+mkdir -p $M $S/kk $S/m
+[ -d $M/mpfb/mpfb/data ] || { curl -sSL -o $M/mpfb2.zip https://files.makehumancommunity.org/plugins/mpfb2-latest.zip; mkdir -p $M/mpfb; unzip -q -o $M/mpfb2.zip -d $M/mpfb; }
+[ -d $M/sys/skins ] || { curl -sSL -o $M/sys.zip https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip; mkdir -p $M/sys; unzip -q -o $M/sys.zip -d $M/sys; }
+[ -f $M/sys/comm/h1677/bob_curled_under.obj ] || { curl -sSL -o $M/assets.json https://www.makehumancommunity.org/sites/default/files/assets.json
+  python3 - $M <<'P'
+import json,os,sys,urllib.request
+M=sys.argv[1];a=json.load(open(M+'/assets.json'))
+for it in (a.values() if isinstance(a,dict) else a):
+  n=str(it.get('nid'))
+  if n in ('2667','1677'):
+    d=f'{M}/sys/comm/h{n}';os.makedirs(d,exist_ok=True)
+    for k,u in it['files'].items(): urllib.request.urlretrieve(u.replace('http://','https://'),os.path.join(d,os.path.basename(u)))
+P
+}
+U=https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0
+[ -f $S/kk/kokoro-v1.0.onnx ] || curl -sSL -o $S/kk/kokoro-v1.0.onnx $U/kokoro-v1.0.onnx
+[ -f $S/kk/voices-v1.0.bin ] || curl -sSL -o $S/kk/voices-v1.0.bin $U/voices-v1.0.bin
+mkdir -p $S/r2 && ln -sfn $M/mpfb/mpfb $S/r2/mpfb && ln -sfn $M/sys $S/r2/sysx
+# 케이
+mkdir -p $S/m/kei && cp $R/room1009/outfits/*.jpg $R/room1009/outfits/*.png $S/m/kei/ 2>/dev/null || true
+python3 $MH/group/strip.py $R/room1009/outfits/base.json $S/m/kei/nude.json slippers >/dev/null
+# 세리나(가슴 다듬기: 임시 노멀 n(점 수×3) 넣고 잘게 나누기 → 부드럽게)
+cd $MH && EM_GAME=0 bash ember/make_ember.sh $S/r2 $S/m/ser >/dev/null
+python3 group/strip.py $S/m/ser/ember.json $S/m/ser/s0.json shoes >/dev/null
+python3 - $S/m/ser/s0.json <<'P'
+import json,sys;d=json.load(open(sys.argv[1]))
+for m in d['meshes']:
+  if m['name']=='body': p=m['pos']; m['n']=[0.0]*((len(p) if isinstance(p[0],list) else len(p)//3)*3)
+json.dump(d,open(sys.argv[1],'w'))
+P
+python3 outfits/bust_subdiv.py $S/m/ser/s0.json $S/m/ser/s1.json $S/m/ser/extra.json
+N=40 R=1.3 python3 group/bust_smooth.py $S/m/ser/s1.json $S/m/ser/nude.json
+python3 - $S/m/ser/nude.json <<'P'
+import json,sys;d=json.load(open(sys.argv[1]))
+for m in d['meshes']:
+  if m['name']=='body': m.pop('n',None)
+json.dump(d,open(sys.argv[1],'w'))
+P
+# 베스
+cd $R && { [ -d $MH/princess ] || { git fetch -q origin claude/eloquent-mendel-rekkd3 && git archive FETCH_HEAD tools/characters/makehuman/princess | tar -x; }; grep -q "princess/" .git/info/exclude || echo "tools/characters/makehuman/princess/" >> .git/info/exclude; }
+cd $MH/princess && mkdir -p $S/pw/mh && ln -sfn $M/mpfb $S/pw/mh/mpfb && ln -sfn $M/sys $S/pw/mh/sysx
+bash make_all.sh $S/pw >/dev/null
+python3 -c "import json;d=json.load(open('looks/v1_nobun.json'));d['glove']=1.5;json.dump(d,open('$S/look_bess.json','w'),indent=1)"
+KEEPBODY=1 python3 make_princess.py $S/pw/n $S/m/bess $S/look_bess.json >/dev/null
+cp $S/pw/out/*.png $S/pw/out/*.jpg $S/m/bess/ 2>/dev/null || true
+python3 $MH/group/strip.py $S/m/bess/princess.json $S/m/bess/nude.json gown,piping,shoes >/dev/null
+cd $R && git checkout -q -- tools/characters/makehuman/outfits/__pycache__ 2>/dev/null || true   # 실행하며 바뀐 캐시 되돌리기
+echo "DONE: $S/m/{kei,bess,ser}/nude.json"
