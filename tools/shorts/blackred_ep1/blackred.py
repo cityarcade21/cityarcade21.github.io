@@ -29,7 +29,7 @@ EPS={
  'B':dict(city='manhattan',col=(225,30,45),tag='블랙레이  ·  EP.1',sc=[
    dict(po='cross',ex='smile',fx='',ko='블랙레이 등장',en='HELLO, YOU',sub=['어이, 거기 너.','나 보러 온 거 다 알아.'],say="Hey, you. Yeah, you. Like what you see?"),
    dict(po='hips',ex='big',fx='spot',ko='슈트의 비밀',en='THE SUIT',sub=['이 슈트? 몸에 칠한 거야.','속옷? 없어. 천만에.'],say="This suit? Painted on. No underwear. You're welcome.",sway=1,censor=5),
-   dict(po='me',ex='calm',fx='crickets',ko='칼 두 자루',en='TWO SWORDS',sub=['칼이 두 자루야.','뭘 보상하냐고? …노코멘트.'],say="Two swords. Am I compensating? No comment.",zoom=1),
+   dict(po='me',ex='calm',fx='crickets',ko='가면 규칙',en='MASK RULES',sub=['가면은 절대 안 벗어.','나머지는? 협상 가능.'],say="The mask stays on. Everything else? Negotiable.",zoom=1),   # 2026-12-12 사용자 "다른걸로교체"(칼 보상 농담이 안 읽힘)
    dict(po='shrug',ex='oops',fx='count',ko='여덟 단어 제한',en='8 WORDS MAX',sub=['대사는 여덟 단어까지래.','자기야, 난 짧은 거 안 해.'],say="Eight words per line? Baby, I don't do short.",zoom=1),
    dict(po='hips',ex='big',fx='hearts',ko='작가에게 요구',en='MY DEMANDS',sub=['작가, 나 러브신 줘.','안 되면 거품 욕조라도.'],say="Writer, give me a love scene. Or a hot tub.",sway=1),
    dict(po='lowthumb',ex='wink',fx='sparkle',ko='구독해',en='FOLLOW ME',sub=['구독해. 안 하면','네 DM으로 쳐들어간다.'],say="Follow me. Or I slide into your DMs.")]),
@@ -181,10 +181,11 @@ def compose(ep,W,FT):
     def crickets(im,t,t0):
         A=np.asarray(im.convert('RGB')).astype(np.float32);g=A.mean(2,keepdims=True);k=min(1,max(0,t/0.4))*0.6
         im=Image.fromarray(np.clip(A*(1-k)+g*k*np.array([0.95,1,1.08]),0,255).astype(np.uint8)).convert('RGBA')
-        if t>=t0:
-            d=ImageDraw.Draw(im);a=t-t0
-            for j,(x,y) in enumerate([(820,1060),(240,1000)]):
-                if a>j*0.45 and int((a-j*0.45)*3)%2==0:d.text((x,y),'귀뚤…',font=ImageFont.truetype(K9,52),fill=(235,240,235),anchor='mm',stroke_width=5,stroke_fill=(30,40,30))
+        return im
+    def cricket_txt(im,a):   # '귀뚤…' 글자는 화면 당김 뒤에(자막과 안 겹치게 위쪽 양옆 고정)
+        d=ImageDraw.Draw(im)
+        for j,(x,y) in enumerate([(850,640),(230,720)]):
+            if a>j*0.45 and int((a-j*0.45)*3)%2==0:d.text((x,y),'귀뚤…',font=ImageFont.truetype(K9,56),fill=(235,240,235),anchor='mm',stroke_width=5,stroke_fill=(30,40,30))
         return im
     def quest(im,t):
         L=Image.new('RGBA',im.size,(0,0,0,0));d=ImageDraw.Draw(L)
@@ -230,6 +231,7 @@ def compose(ep,W,FT):
             q=min(1,(t-zoomt(T,i))/0.12);z*=1+(ZF-1)*q;cx,cy=540+(FACE[0]-540)*q,960+(FACE[1]-960)*q
         w,h=int(1080/z),int(1920/z);x0=int(min(max(cx-w/2,0),1080-w));y0=int(min(max(cy-h/2,0),1920-h));im=im.crop((x0,y0,x0+w,y0+h)).resize((1080,1920),Image.BICUBIC)
         if c['fx']=='count':im=count(im,t,WT[i])   # 단어 세기 표·도장은 확대 뒤에(화면에 고정)
+        if c['fx']=='crickets' and t-me+0.2>=VOICE+T['V'][i]-0.2:im=cricket_txt(im,t-me+0.2-(VOICE+T['V'][i]-0.2))
         if c.get('censor') is not None and t>=CT[i]:im=censor(im,t-CT[i])
         top=Image.new('RGBA',(1080,600),(5,10,30,0));g=Image.linear_gradient('L').rotate(180).resize((1080,600));top.putalpha(Image.eval(g,lambda v:int(v*.5)));im.alpha_composite(top)
         d=ImageDraw.Draw(im);d.text((540,235),E['tag'],font=ImageFont.truetype(K9,34),fill=(225,235,255),anchor='mm')
