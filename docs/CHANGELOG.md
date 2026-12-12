@@ -1029,3 +1029,4 @@
 - 2026-12-12 어려운 일 16: 다리 꼬기 다섯 명 사진 도구 tools/casino/cross/shot5.js(카지노 엔진에 다른 인물 맨몸 모델을 바꿔 끼워 A·C 자세로 찍음, 사진은 커밋 안 함)
 - (0.369) 2026-12-12 배포: 기술 버튼 하나로(캐릭터기술3) + 베스 엉덩이 흔들기·전용 대사 10줄 + 캐릭터 선택 화면 모션(고유 동작·통통 튀기·옆으로 밀기·케이 기지개 6가지, idle.js v=370) + 카지노 VIP 소파 Kay 다리 꼬기 A·C 무작위·롱드레스 옆트임 메움(kay.js v=9)·Kay 무릎 붉은 점 지움 + 새 인물 OAK(고르기 8번째, 베스 9번째, 전용 대사 182줄·목소리 sfx/oak) + 네이비스 피부 네이비·블랙레드 어두운 회색 + CLAUDE.md 어려운 일 세션 16
 - 2026-12-12 세리나6: 세리나 가슴 크기 지금의 0.55배(사용자 선택 B, ember.json maxcup 4개, 시안 docs/mockups/serena_bust_size.jpg) → chars/ember/ember_game.json·img/chars/ember.webp 다시 만듦
+- 2026-12-12 세리나7: 세리나 운전 자세 D(왼팔 문에 걸치고 한 손 운전, KS_ONE, 시안 docs/mockups/serena_drive_cands.jpg), 운전 중 마법 쓸 때 1.5초 오른손을 앞으로 뻗고 손바닥 펴기(kayDrive m.cast, 사용자 선택 3번)

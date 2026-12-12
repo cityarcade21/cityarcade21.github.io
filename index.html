@@ -4788,13 +4788,14 @@ function loadKay(){
 }
 /* 운전석 케이(2026-12-06 사용자 선택): 차 안 레고 모양 운전자 대신 같은 케이 모델을 앉은 자세로. 두 손은 운전대를 따라 움직이고 고개는 도는 쪽으로. ?kay=0이면 레고 그대로.
    KS: 앉는 자리 값(y 높이 더하기, z 앞뒤, back 등받이 기울기(도), one 왼팔을 문에 걸침) */
-const KS={y:-.02,z:.09,back:14,one:0};   // 2026-12-06 사용자 선택 2번(살짝 기대어 앉음). 시안 docs/mockups/kay_drive_cands.jpg
+const KS={y:-.02,z:.09,back:14,one:0};   const KS_ONE={ember:1};   // 인물별 한 손 운전(왼팔을 문에 걸침): 세리나(2026-12-12 세리나7 사용자 선택 D, 시안 docs/mockups/serena_drive_cands.jpg)
+const ksOne=()=>KS.one||KS_ONE[kayModel.ch]||0;   // 2026-12-06 사용자 선택 2번(살짝 기대어 앉음). 시안 docs/mockups/kay_drive_cands.jpg
 function kaySeat(inner,parts,m){
   kayModel().then(M=>{const I=kayInst(M,1),K=I.K,B=K.B,q=_kq,old=m.P.root;
     I.root.position.set(.42,.74-K.g2.position.y-(B.Root.position.y+K.py)*KSC+KS.y,-.5+KS.z);I.root.visible=old.visible;if(K.wand)K.wand.visible=false;/* 요정 요술봉은 운전 중 숨김 */if(K.dust)K.dust.visible=false;inner.add(I.root);inner.remove(old);m.P.root=I.root;m.KD=I;if(m.T)m.T0=m.T;m.T=null;if(!kaySeat.L.some(a=>a[2]===m))kaySeat.L.push([inner,parts,m]);
     for(const s of ['l','r']){const sg=s==='l'?1:-1;
       B['thigh_'+s].quaternion.setFromAxisAngle(_kX,-88*DEG).multiply(q.setFromAxisAngle(_kZ,-sg*3*DEG));B['calf_'+s].quaternion.setFromAxisAngle(_kX,36*DEG);B['foot_'+s].quaternion.setFromAxisAngle(_kX,(-30+(K.heel?K.heel.foot:0))*DEG);if(K.heel&&K.heel.toe)B['ball_'+s].quaternion.setFromAxisAngle(_kX,-K.heel.toe*DEG);   // 다리를 앞으로 뻗어 발이 차 바닥 아래로 나오지 않게(1.1배에서 신발이 차 밑으로 보였음)
-      ['index','middle','ring','pinky'].forEach(f=>{for(const j of ['01','02','03'])B[f+'_'+j+'_'+s].quaternion.setFromAxisAngle(K.fk[s],sg*((KS.one&&s==='l')?18:55)*DEG)})}
+      ['index','middle','ring','pinky'].forEach(f=>{for(const j of ['01','02','03'])B[f+'_'+j+'_'+s].quaternion.setFromAxisAngle(K.fk[s],sg*((ksOne()&&s==='l')?18:55)*DEG)})}
     B.spine_01.quaternion.setFromAxisAngle(_kX,-KS.back*DEG);B.spine_03.quaternion.setFromAxisAngle(_kX,KS.back*.35*DEG);B.neck_01.quaternion.setFromAxisAngle(_kX,KS.back*.4*DEG);
   }).catch(()=>{});
 }
@@ -4817,11 +4818,16 @@ function kayReach(K,s,target,pole){   // 어깨에서 목표(월드 좌표)까�
   up.quaternion.setFromUnitVectors(R.U,_ke.normalize().applyQuaternion(_kq2.copy(_kpq).invert()));
   lo.quaternion.setFromUnitVectors(R.F,lw.applyQuaternion(_kq2.copy(_kpq).multiply(up.quaternion).invert()));
 }
+const _kc=new THREE.Vector3();
 function kayDrive(m,P,st,ct,sn,dt){
-  const K=m.KD.K,B=K.B;B.head.quaternion.setFromAxisAngle(_kY,m.yaw*.8);m.KD.root.updateWorldMatrix(false,true);
+  const K=m.KD.K,B=K.B;
+  // 운전 중 마법(2026-12-12 세리나7 사용자 선택 3번): 세리나가 마법을 쓰면 1.5초 동안 오른손을 앞으로 뻗고 손바닥을 편다(스킬 자세 ember/skill_pose.json의 운전석판)
+  let cw=0;if(m.cast>0){m.cast=Math.max(0,m.cast-dt);cw=Math.min(1,(1.5-m.cast)/.25,m.cast/.35)}
+  if(cw>0||m.castW){for(const f of ['index','middle','ring','pinky'])for(const j of ['01','02','03'])B[f+'_'+j+'_r'].quaternion.setFromAxisAngle(K.fk.r,-(55-50*cw)*DEG);if(!m.h0)m.h0=B.hand_r.quaternion.clone();B.hand_r.quaternion.copy(m.h0).multiply(_kq.setFromAxisAngle(K.fk.r,65*cw*DEG));m.castW=cw>0}   // 손목을 젖혀 손바닥이 앞을 본다B.head.quaternion.setFromAxisAngle(_kY,m.yaw*.8);m.KD.root.updateWorldMatrix(false,true);
   for(const [s,base,sd] of [['l',Math.PI/6,1],['r',Math.PI*5/6,-1]]){
-    if(KS.one&&s==='l'){_h.set(.86,1.0,-.36);_p.set(1,-.6,-.5)}
+    if(ksOne()&&s==='l'){_h.set(.86,1.0,-.36);_p.set(1,-.6,-.5)}
     else{const a=base+st*1.25,lx=Math.cos(a)*.18,ly=Math.sin(a)*.18;_h.set(WHEEL_C[0]+lx,WHEEL_C[1]+ly*ct+.02,WHEEL_C[2]+ly*sn-.07);_p.set(sd*.7,-1,-.2)}
+    if(s==='r'&&cw>0){_h.lerp(_kc.set(.3,1.34,.38),cw);_p.lerp(_kc.set(-.5,-1,0),cw)}   // 마법 쓰는 손: 오른손을 앞으로 뻗음
     P.inner.localToWorld(_h);_p.transformDirection(P.inner.matrixWorld);kayReach(K,s,_h,_p)}
   kayShoulder(K);kayJig(K,dt);
 }
@@ -5645,6 +5651,7 @@ function abilityUse(){const k=abilityKind();if(!k||!running||paused||onFoot||!(A
   else if(k==='meteor'){meteorFx();sfx('fire');toast(AB_NAME.meteor,'Police hit stop for 3s')}
   else if(k==='ring'){AB.fx.push(ringFx());sfx('fire');toast(AB_NAME.ring,'Police pushed out of 15m')}
   else{fireWall();sfx('fire');toast('Fire wall','Police can\'t pass for 4s')}
+  if(heroChar()==='ember'){const d=player&&player.parts.models&&player.parts.models[0];if(d&&d.KD)d.cast=1.5}   // 세리나: 운전석에서 오른손을 앞으로 뻗음(kayDrive)
   AB.ready=0;AB.wait=rf(15,40);AB.look=1.5;abilityPick()}   // 쓰는 순간 1.5초 뒤돌아보기(Q와 같은 카메라): 효과가 차 뒤에서 일어나서
 // 까마귀 8마리: 날개 두 장(삼각형)씩, 경찰차 위를 돌다가 3초 뒤 위로 날아간다
 let crowGeo=null,crowMat=null,hazeMat=null;
