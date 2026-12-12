@@ -79,3 +79,12 @@
 - 1화(27초 "불길", 사용자 대본)·2화(34초 "문", 클로드 대본)는 손동작개선1 세션이 불 A·멈춤 A·팔짱 제외·케이 왼팔로 다시 만듦(커밋 32980ca~e89f8ff). 손동작개선1은 영상에 안 쓰는 손동작(손뼉·생수병·튕기기 등)을 계속 고치는 중일 수 있으니, 시작할 때 `git pull`로 최신을 받고 그 세션 커밋을 확인한다
 - 정해진 것: 세로 9:16, 그림 1080×1400 + 아래 검은 칸 자막(말하는 만큼만·이름 없음·프랑스어는 영어 해석만), 웃음·입 크게 벌림·팔 뒤로 모으기 금지, 팔짱 금지(아직 어색), 손바닥은 hu 반대 방향 주의, 대상 쪽 팔로 가리키기, 영상 전 시안 스샷을 안어색할때까지 고친 뒤 만들기
 - 남은 일 후보(사용자에게 번호로 물을 것): 3화 대본 짓기 → 시안 → 영상 / 1·2화 남은 점(2화 7~9초 케이 얼굴 안 나옴, 1화 19~22초 올려 찍는 구도에서 세리나 가슴 모양) / 1화 불길을 더 선명한 불꽃으로 / 예전 남은 일(딥다크 가슴 아래 그림자 선, 손뼉 틈, 베스 병 줍기)
+## 손동작개선1 → "손동작개선2" 인수인계 (2026-12-12)
+- 브랜치 `claude/keen-gauss-tlavo7`. 1화(27초)·2화(34초) 영상은 불 A·멈춤 A·팔짱 제외·케이 왼팔로 다시 만들어 보냄(스크래치라 사라짐)
+- 모델·목소리는 새 세션에서 다시: 위 "다시 만들기 순서"(케이·베스·세리나) + Kokoro. ep1/ep2 목소리 폴더 lines.json은 아래 그대로
+  - ep1: [["se","en-us","Fire!"],["kay","en-us","Locked in a concrete box, by something the size of my thumb. Brilliant."],["bess","fr-fr","Cette petite peste."],["kay","en-us","English, Beth."],["bess","fr-fr","Non."],["se","en-us","Fire doesn't work. We need another way out."]]
+  - ep2: [["kay","en-us","There. That's her."],["se","en-us","Hold still."],["bess","fr-fr","Non. Pas de feu."],["kay","en-us","A door. She's showing us a door."],["se","en-us","Or a trap."],["bess","fr-fr","Les deux."]]
+  - 90초 영상은 pixie_lines.json을 kk 폴더에 lines.json으로
+- 영상 만들기 요령: ep*.py all → 프레임을 둘로 나눠 mk_ep1.py → group.js 4개 동시(VW=1080 VH=1400, 약 5분) → 번호 이어 붙여 sub_ep*.py frames → ffmpeg(libx264 crf20, aac)
+- 사용자에게 아직 물어볼 것(번호로): 1. 새 팔짱을 1화 베스(15.4초)·2화 세리나(24.3초)에 다시 넣고 영상 다시(권장) 2. 90초 "픽시의 방" 영상을 고친 동작(CLAP·CLAPUP·STACK·SNAP·CROSS)으로 다시(약 20분, anim6 → mk6 → group.js → sub6.py) 3. 그대로 4. 전부 다
+- 남은 작은 점: 2화 7~9초 컷은 케이 팔만 보임(얼굴 없음), 1화 19~22초 올려 찍는 컷의 세리나 가슴 모양(이번 범위 밖), 손뼉은 베스 비스듬히에서 손끝이 조금 엇갈림
