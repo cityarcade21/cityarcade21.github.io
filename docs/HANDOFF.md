@@ -3,6 +3,16 @@
 새 대화에서 먼저 읽는 문서입니다. 작업 규칙은 `CLAUDE.md`에 있습니다.
 2026-12-04에 사용량을 줄이려고 짧게 나눴습니다. **이 문서만 읽고 시작하고, 아래 "주제별 문서"는 그 주제를 고칠 때만 읽습니다.**
 
+## 어려운 일 14: 받아 둔 일 — 앉아서 다리 꼬기 자세 (2026-12-12 11시 25분, 사진2 세션 session_01CejgdE24dyiy1JvCd44ykz가 넘김, 아직 시작 안 함)
+
+- 문제: MakeHuman 인물(딥다크 등 성인 5명)의 "앉아서 다리 꼬기" 자세가 사용자 눈에 계속 이상함. 4번(후보 16개) 모두 "이상함, 후보 새로 4개"
+- 브랜치 `claude/modest-bardeen-nyugcb` @ 51681d14. 시도 기록·장면 json: `tools/characters/makehuman/witch/cross_try/README.md`(해 본 것·찾은 원인·안 해 본 것)
+- 도구: gallery/run.py + `EXTRA=yoga.js,armik.js`(yoga()로 뼈 방향, armIK로 손을 무릎에). 팔 IK는 `.claude/skills/arm-ik/SKILL.md` "앉은 자세"
+- 모델: 맨몸 딥다크 = witch/README.md "마녀7 → 사진2 인수인계"대로 make_witch.sh(shoes no_delete, LIFT= SOFT= JIG=) 후 coat·cat·moon·book·shoes 빼고 body tex skin_base.jpg
+- 할 일: 자연스러운 다리 꼬기 후보 4개(A~D, 한 장에 정면 yaw 0·옆 yaw -90)를 딥다크로 만들어 사용자에게 번호로 고르게 하기 → 고르면 다섯 명(케이·엘리자베스·딥다크·세리나·네이비스) 투명 의자 A(손 허벅지)+B(다리 꼬기) 정면·옆 한 장 다시 찍기(만드는 법은 witch/README.md "사진2" 항목들). 픽시는 넣지 않음. 맨몸 사진은 커밋 금지, 스크래치 파일로만 보냄
+- 사진2의 제안: 실제 사진이나 모션캡처(gallery/cmu_fk.py)로 각도 잡기, 골반 좌우 기울기·허리 비틀기·3/4 각도 검토
+- 순서: 이 일과 위 "요정 마법 연출" 둘 다 14가 /clear 뒤에 이어서 함
+
 ## 어려운 일 14: 요정 마법 연출 게임 반영 — 조사만 함, 이어서 할 것 (2026-12-12, 픽시15가 넘김)
 
 - 브랜치 `claude/zealous-bohr-jzh6ao`. 기록은 `tools/characters/makehuman/pixie/README.md` 맨 아래 세 항목(정한 것·넘김·14가 조사한 것). 코드는 아직 고치지 않음
