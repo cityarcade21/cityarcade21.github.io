@@ -226,3 +226,16 @@
 - 1 bf_emma / 2 bf_isabella / 3 bf_alice / 4 bf_lily(1~4 영국 억양) / 5 af_heart / 6 af_sky / 7 af_nicole(속삭이듯). 케이 af_bella·미아 af_nova는 겹쳐서 뺌
 - 섹시 버전 `docs/mockups/bess_voice_sexy6.mp3`(공주4, 대사 "New spark plugs... I do love a snug fit.", 속도 0.85~0.88): 1 Isabella7:Nicole3 / 2 Isabella5:Nicole5 / 3 Emma6:Nicole4 / 4 Nicole 단독, 반음 낮춤 / 5 Isabella6:Heart4, 반음 낮춤 / 6 Lily5:Nicole5. 만든 방법: kokoro-onnx `get_voice_style` 값을 비율대로 더함, 낮춤은 ffmpeg asetrate
 - 180줄 소리: `tools/voice/bess_lines.py`로 만듦(이 문서를 바로 읽음). 듣기 파일 `docs/mockups/bess_lines_180.mp3`(약 10분, 상황 순서대로, 상황 사이 1.2초 쉼). wav는 게임 연결 때 다시 만든다(줄 승인 전이라 저장소에 넣지 않음)
+
+### 엉덩이 흔들기 shake (10)
+(2026-12-12 베스6: 기술 쓸 때마다 한 줄, 사용자 요청)
+1. Royal wiggle. Applause is customary. (왕실 흔들기야. 박수는 예의지)
+2. Don't stare. Actually, do. (쳐다보지 마. 아니, 봐)
+3. A princess shakes hands. And other things. (공주는 악수를 하지. 다른 것도 흔들고)
+4. This is diplomacy, darling. (이게 외교란다, 자기야)
+5. Mother would faint. Wonderful. (어머니가 보시면 기절하실걸. 좋아)
+6. Tips accepted. Crowns preferred. (팁 받아요. 왕관이면 더 좋고)
+7. Gather round. Culture is happening. (모여 봐. 지금 교양 시간이야)
+8. One must keep the people entertained. (백성은 즐겁게 해 줘야지)
+9. Careful, boys. It's a national treasure. (조심해, 얘들아. 국보란다)
+10. Eyes up here, darlings. Eventually. (눈은 위로, 자기들. 언젠가는)
