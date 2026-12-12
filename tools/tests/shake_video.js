@@ -7,7 +7,7 @@ const NAME={kay:'Kay',jack:'Jack',blackred:'Blackred',navis:'Navis',deepdark:'De
  const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--autoplay-policy=no-user-gesture-required']});
  const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,hasTouch:true,isMobile:true});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
  await p.route(/fonts\.|open-meteo|script\.google|googleusercontent/,r=>r.abort());
- await p.route(/\/(\?.*)?$/,async r=>{const res=await r.fetch();let t=await res.text();t=t.replace('function stepShake(dt){','window.__BS=bessShake;function stepShake(dt){').replace("'Bess is shaking it',n+","'"+NAME+" is shaking it',n+");r.fulfill({response:res,body:t})});
+ await p.route(/\/(\?.*)?$/,async r=>{const res=await r.fetch();let t=await res.text();t=t.replace('function stepShake(dt){','window.__BS=bessShake;function stepShake(dt){').replace('window.__player=player;','window.__cam=()=>camera;window.__player=player;').replace("'Bess is shaking it',n+","'"+NAME+" is shaking it',n+");r.fulfill({response:res,body:t})});
  await p.addInitScript(ch=>{try{localStorage.setItem('ca-player',JSON.stringify({char:ch,pid:'qa0',name:'ClaudeTest',sent:1}))}catch(e){}
   const SR=44100;window.__T0=null;
   window.AudioContext=window.webkitAudioContext=function(){const o=new OfflineAudioContext(2,SR*180,SR);window.__oac=o;
@@ -23,6 +23,11 @@ const NAME={kay:'Kay',jack:'Jack',blackred:'Blackred',navis:'Navis',deepdark:'De
  await p.keyboard.press('KeyF');if(!await until(()=>window.__walker&&__walker.P&&__walker.P.K,80))errs.push('걷는 모델 없음');lg('foot');
  // 행인이 많은 보도로 옮기고 카메라를 뒤쪽 비스듬히
  await p.evaluate(dv=>{const w=__walker;let best=null,bd=1e9;for(const q of __peds){if(q.state!=='walk')continue;let n=0;for(const o of __peds)if(Math.hypot(o.x-q.x,o.z-q.z)<25)n++;const d=-n+Math.hypot(q.x-w.x,q.z-w.z)/1000;if(d<bd){bd=d;best=q}}if(best){w.x=best.x+1;w.z=best.z+1}w.camYaw=w.h+dv},+(process.env.DV||Math.PI*.15));
+ // 카메라가 벽·사람에 막혀 다가오지 않는 방향을 고른다(8방향 중 인물과 카메라 사이가 가장 먼 쪽)
+ {const dv=+(process.env.DV||Math.PI*.15),h0=await p.evaluate(()=>__walker.h);let best=[h0,-1];
+  for(let i=0;i<8;i++){const h=h0+i*Math.PI/4;await p.evaluate(([h,dv])=>{__walker.h=h;__walker.camYaw=h+dv},[h,dv]);for(let j=0;j<4;j++){await p.clock.fastForward(300);await p.waitForTimeout(120)}
+   const d=await p.evaluate(()=>{const c=__cam().position,w=__walker;let m=Math.hypot(c.x-w.x,c.z-w.z);for(const q of __peds){const ax=c.x-w.x,az=c.z-w.z,L=Math.hypot(ax,az)||1,t=((q.x-w.x)*ax+(q.z-w.z)*az)/L;if(t>.5&&t<L&&Math.abs(((q.x-w.x)*az-(q.z-w.z)*ax)/L)<.7)m-=3}return m});if(d>best[1])best=[h,d]}
+  await p.evaluate(([h,dv])=>{__walker.h=h;__walker.camYaw=h+dv},[best[0],dv]);lg('cam '+best[1].toFixed(1))}
  for(let i=0;i<6;i++){await p.clock.fastForward(300);await p.waitForTimeout(150)}await p.clock.runFor(400);
  await p.clock.pauseAt(await p.evaluate(()=>Date.now())+200);await p.evaluate(()=>{window.__T0=performance.now()});let k=0;
  const shot=async n=>{for(let i=0;i<n;i++){await p.clock.runFor(40);await p.waitForTimeout(25);await p.screenshot({path:path.join(tmp,String(k++).padStart(4,'0')+'.png')})}};
