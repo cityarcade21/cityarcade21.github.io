@@ -247,7 +247,8 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 .idStep{font:700 11px var(--f-num);letter-spacing:.2em;color:var(--amber);text-align:center;margin-top:18px}.idHd{margin-top:8px;margin-bottom:0}.idHd .idStep{margin-top:0}   /* 캐릭터 칸 지우고 STEP 옆 Back(2026-12-08 사용자 선택 1) */
 #chList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}   /* 3명씩 한 쪽, 양옆 화살표·아래 ◀ n/N ▶로 넘김(2026-12-11 사용자 선택 B, 시안 docs/mockups/char_pager.jpg). 보이는 3명만 3D */
 #chPanel #chList>.off{display:none!important}
-#chWrap{position:relative;padding:0 30px;margin:0 -12px}
+#chWrap{position:relative;padding:0 30px;margin:0 -12px}#chWrap.mv{clip-path:inset(-60px 0)}
+#chList button.pop{animation:chPop .5s}@keyframes chPop{0%{transform:none}30%{transform:translateY(-12px) scale(1.04)}55%{transform:translateY(0) scale(.98)}75%{transform:translateY(-5px)}100%{transform:none}}   /* 고르면 통통 튀어오름 + 고유 동작, 쪽 넘김은 옆으로 밀기(2026-12-12 사용자 선택, 시안 docs/mockups/char_motion_ui.html) */
 .chArw{position:absolute;top:50%;transform:translateY(-50%);width:28px;height:64px;border-radius:8px;background:rgba(20,10,40,.85);border:1px solid var(--line);color:#fff;font-size:22px;line-height:1;padding:0;z-index:3}#chPrev{left:0}#chNext{right:0}.chArw:disabled{opacity:.25}
 #chPg{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:14px}#chPg button{width:52px;height:38px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:#fff;font-size:16px}#chPg button:disabled{opacity:.3}#chPg span{font:14px 'Bungee',var(--f-display);color:var(--dim);min-width:52px;text-align:center}
 #chPanel #chList .chMore{border:1px dashed var(--line);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#8a7fa6;font-size:11px;text-align:center;padding:6px}#chPanel #chList .chMore u{text-decoration:none;font:34px 'Bungee',var(--f-display);color:#5d5280;margin-bottom:6px}
@@ -6161,10 +6162,11 @@ const STATS=(()=>{const URL_=window.STATS_URL||'',PK='ca-player';
     const cl=$('#chList');CHARS.forEach(c=>{const b=document.createElement('button');b.type='button';b.dataset.id=c.id;b.setAttribute('role','radio');
       // 실사 그림(2026-12-08 사용자 선택 A 숨쉬기, 시안 docs/mockups/char_select_real.html): 게임 모델을 찍은 img/chars/<id>.webp. 못 읽으면 예전 그림
       b.innerHTML=`<span class="chF"><img src="img/chars/${c.id}.webp" alt=""></span><b${c.name.length>6?' class="long"':''}>${c.name}</b><i>${c.tag}</i>`;b.querySelector('img').onerror=function(){this.parentNode.outerHTML=`<svg><use href="#ch-${c.id}"/></svg>`};
-      b.addEventListener('click',()=>{char=c.id;for(const x of cl.children)if(x.dataset.id)x.setAttribute('aria-checked',String(x===b))});cl.appendChild(b)});
+      b.addEventListener('click',()=>{char=c.id;for(const x of cl.children)if(x.dataset.id)x.setAttribute('aria-checked',String(x===b));
+        if(!matchMedia('(prefers-reduced-motion:reduce)').matches){b.classList.remove('pop');b.offsetWidth;b.classList.add('pop');if(window.CharIdlePlay)CharIdlePlay(b.querySelector('.chF'))}});cl.appendChild(b)});
     {const d=document.createElement('div');d.className='chMore';d.innerHTML='<u>?</u>More players<br>coming soon';cl.appendChild(d)}   // 마지막 칸 "곧 추가"(2026-12-11 사용자 선택 a)
-    for(const [id,k] of [['chPrev',-1],['chNext',1],['chPgL',-1],['chPgR',1]])$('#'+id).addEventListener('click',()=>chPage(chPg+k));
-    {let sx=null;cl.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});cl.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>45)chPage(chPg+(dx<0?1:-1))},{passive:true})}   // 휴대폰은 밀어서도 넘김
+    for(const [id,k] of [['chPrev',-1],['chNext',1],['chPgL',-1],['chPgR',1]])$('#'+id).addEventListener('click',()=>chPage(chPg+k,1));
+    {let sx=null;cl.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});cl.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>45)chPage(chPg+(dx<0?1:-1),1)},{passive:true})}   // 휴대폰은 밀어서도 넘김
     $('#chGo').addEventListener('click',()=>{const c=CHARS.find(x=>x.id===char)||CHARS[0];char=c.id;
       
       $('#chPanel').hidden=true;
@@ -6175,9 +6177,12 @@ const STATS=(()=>{const URL_=window.STATS_URL||'',PK='ca-player';
   const CHARS=[{id:'jack',name:'JACK',tag:'Knows every shortcut'},{id:'kay',name:'KAY',tag:'Loves the open road'},{id:'blackred',name:'BLACKRED',tag:'Never shuts up'},{id:'pixie',name:'PIXIE',tag:'Small but trouble'},{id:'navis',name:'NAVIS',tag:'Half machine'},{id:'deepdark',name:'DEEPDARK',tag:'Nyx is watching'},{id:'ember',name:'SERENA',tag:'Fire in her hands'},{id:'bess',name:'BESS',tag:'Royalty at the wheel'}];   // 베스(2026-12-11 공주5): 소개 문구 2026-12-12 사용자 선택 1번   // 세리나(2026-12-11 세리나4, 파일 이름 ember): 대사·목소리 미정이라 케이 대사에 이름만(요정과 같은 묶음), 팔 자세는 케이 값   /* 딥다크(2026-12-11 마녀5): 사용자 지정 6번째, 대사 DLINES·목소리 sfx/deepdark/ */   // 네이비스(2026-12-11 새인물 네뷸라 세션, 대사·목소리는 미정: 케이 대사에 이름만). 순서는 docs/decisions.md '인물 순서'   // 블랙레드 소개 문구는 임시(데드풀대사1 세션)
   let char='jack',edit=false;
   // 카드 대기 동작(2026-12-08 사용자 선택: 잭 목 풀기, 케이 허리 돌리기): 고르기 창을 처음 열 때 chars/idle.js와 두 모델을 받아 카드 사진 자리에 직접 그린다. 못 받으면 사진 그대로. 움직임 줄이기 설정이면 하지 않는다
-  let idleOn=0;const chIdle=()=>{if(idleOn||matchMedia('(prefers-reduced-motion:reduce)').matches)return;idleOn=1;const sc=document.createElement('script');sc.src='chars/idle.js?v=368';
+  let idleOn=0;const chIdle=()=>{if(idleOn||matchMedia('(prefers-reduced-motion:reduce)').matches)return;idleOn=1;const sc=document.createElement('script');sc.src='chars/idle.js?v=369';
     sc.onload=chLive;document.head.appendChild(sc)};
-  let chPg=0;const chPage=n=>{const L=[...$('#chList').children],N=Math.max(1,Math.ceil(L.length/3));chPg=Math.max(0,Math.min(N-1,n));L.forEach((x,i)=>x.classList.toggle('off',(i/3|0)!==chPg));
+  let chPg=0,chMv=0;const chPage=(n,an)=>{const cl=$('#chList'),L=[...cl.children],N=Math.max(1,Math.ceil(L.length/3));n=Math.max(0,Math.min(N-1,n));
+    if(an&&n!==chPg&&!matchMedia('(prefers-reduced-motion:reduce)').matches){if(chMv)return;chMv=1;const d=n>chPg?1:-1,w=$('#chWrap');w.classList.add('mv');cl.style.transition='transform .17s ease-in';cl.style.transform='translateX('+(-d*112)+'%)';   // 옆으로 밀려 나가고, 새 쪽이 반대편에서 들어온다
+      setTimeout(()=>{chPage(n);cl.style.transition='none';cl.style.transform='translateX('+(d*112)+'%)';cl.offsetWidth;cl.style.transition='transform .22s ease-out';cl.style.transform='';setTimeout(()=>{w.classList.remove('mv');cl.style.transition='';chMv=0},230)},170);return}
+    chPg=n;L.forEach((x,i)=>x.classList.toggle('off',(i/3|0)!==chPg));
     $('#chPrev').disabled=$('#chPgL').disabled=chPg===0;$('#chNext').disabled=$('#chPgR').disabled=chPg===N-1;$('#chPgN').textContent=(chPg+1)+' / '+N;chLive()};
   const chLive=()=>{if(!window.CharIdle)return;for(const x of $('#chList').children){const f=x.querySelector('.chF');if(!f)continue;if(!x.classList.contains('off'))CharIdle(f,x.dataset.id);else CharIdleStop(f)}};   // 보이는 3명만 3D, 나머지는 끔(2026-12-11 사용자 선택 B)
   const showCh=()=>{char=(me&&me.char)||char;const e=!!(edit&&me);$('#chBack').hidden=!e;$('#chStep').style.visibility=e?'hidden':'';$('#chGo').textContent=e?'Done ✓':'Next ▶';for(const x of $('#chList').children)if(x.dataset.id)x.setAttribute('aria-checked',String(x.dataset.id===char));$('#chPanel').hidden=false;$('#title').hidden=false;chIdle();{const i=[...$('#chList').children].findIndex(x=>x.dataset.id===char);chPage(i<0?0:i/3|0)}};   // 고른 인물이 있는 쪽부터
