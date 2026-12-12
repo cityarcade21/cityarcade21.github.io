@@ -9,6 +9,9 @@ const merge=(a,b)=>{const r=clone(a||{});for(const k in b){const v=b[k];if(v&&ty
 const RX={f:[4,10,18,28],t:50};
 const sstep=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
 // 손을 몸에 붙이거나 뗄 때(2026-12-12 사용자 "손이 몸 뚫는 것"): 제자리 손끝과 목표 사이를 몸 바깥·앞으로 7cm 둥글게 돌아가게 해 옷·살을 지나지 않게
+function bulge(pa,pb,u){const T=THREE,tg=pa.clone().lerp(pb,E.io(u)),d=pa.distanceTo(pb);if(d<.03)return tg;   // 두 자리 사이를 옮길 때 몸을 가로지르지 않게 바깥으로 살짝
+ const nk=K.BB.neck_01.getWorldPosition(new T.Vector3()),up=tg.y>nk.y-.02,c=up?K.BB.head.getWorldPosition(new T.Vector3()):K.BB.spine_01.getWorldPosition(new T.Vector3()),o=tg.clone().sub(c);if(!up)o.y=0;
+ return tg.add(o.normalize().multiplyScalar(Math.min(.04,d*.3)*Math.sin(Math.PI*u)))}
 function away(s,pa,pb,u){const T=THREE,h=K.BB['hand_'+s].getWorldPosition(new T.Vector3()),la=K.BB['lowerarm_'+s].getWorldPosition(new T.Vector3()),
   rest=h.clone().add(h.clone().sub(la).normalize().multiplyScalar(.075)),from=pa||rest,to=pb||rest,tg=from.clone().lerp(to,E.io(u));
  const c=K.BB.spine_01.getWorldPosition(new T.Vector3()),q=K.g.getWorldQuaternion(new T.Quaternion()),fw=new T.Vector3(0,0,1).applyQuaternion(q),
@@ -17,7 +20,8 @@ function away(s,pa,pb,u){const T=THREE,h=K.BB['hand_'+s].getWorldPosition(new T.
 function play(def,d){if(!K.g)return Promise.resolve();
  const r0=K.g.rotation.y,c0=K.cam?{...K.cam}:null,gz0=K.gz||0;
  // 자세 이어받기
- let acc={p:{},f:{},ry:0,cam:0,gz:0,aim:0};const ks=def.k.map(k=>{acc={p:merge(acc.p,k.p||{}),f:k.f!==undefined?Object.assign({},k.f||{}):acc.f,ik:k.ik===undefined?acc.ik:k.ik,ry:k.ry??acc.ry,cam:k.cam??acc.cam,gz:k.gz??acc.gz,aim:k.aim??acc.aim};return Object.assign({t:k.t||600,h:k.h||0},acc)});
+ let acc={p:{},f:{},ry:0,cam:0,gz:0,aim:0};const ks=def.k.map(k=>{const rel={};if(k.ik&&acc.ik)for(const sd of ['l','r'])if(acc.ik[sd]&&!k.ik[sd]&&!(k.p&&k.p['hand'+sd.toUpperCase()]))rel['hand'+sd.toUpperCase()]=RX;   // 손을 떼면 손가락도 원래대로
+ acc={p:merge(merge(acc.p,rel),k.p||{}),f:k.f!==undefined?Object.assign({},k.f||{}):acc.f,ik:k.ik===undefined?acc.ik:k.ik,ry:k.ry??acc.ry,cam:k.cam??acc.cam,gz:k.gz??acc.gz,aim:k.aim??acc.aim};return Object.assign({t:k.t||600,h:k.h||0},acc)});
  const st={i:0,u:0,w:0,t0:performance.now()};R9.cur={st,ks};
  const cur=()=>{const A=st.i>0?ks[st.i-1]:null,B=ks[st.i];return [A,B]};
  const L=lay({w:1,pose:(P,w)=>{const [A,B]=cur(),u=st.u,W=st.w;
@@ -28,7 +32,7 @@ function play(def,d){if(!K.g)return Promise.resolve();
   post:W=>{const [A,B]=cur(),u=st.u;
    for(const s of ['l','r']){const a=A&&A.ik&&A.ik[s],b=B.ik&&B.ik[s];if(!a&&!b)continue;
     const one=!a!==!b,wa=a?1:0,wb=b?1:0,ww=(one?(a?1-sstep((u-.75)/.25):sstep(u/.25)):(A?lerp(wa,wb,u):wb*u))*W;if(ww<.001)continue;
-    const ts=(performance.now()-st.t0)/1000,AD=def.adj||{},po=(e,ki)=>{let o=e[3]?e[1].map((v,j)=>v+e[3](ts)[j]):e[1];const ad=AD[ki]&&AD[ki][s];return ad?o.map((v,j)=>v+ad[j]):o},pa=a?K.pt(a[0],po(a,st.i-1)):null,pb=b?K.pt(b[0],po(b,st.i)):null,tg=pa&&pb?pa.lerp(pb,E.io(u)):one?away(s,pa,pb,u):(pa||pb);
+    const ts=(performance.now()-st.t0)/1000,AD=def.adj||{},po=(e,ki)=>{let o=e[3]?e[1].map((v,j)=>v+e[3](ts)[j]):e[1];const ad=AD[ki]&&AD[ki][s];return ad?o.map((v,j)=>v+ad[j]):o},pa=a?K.pt(a[0],po(a,st.i-1)):null,pb=b?K.pt(b[0],po(b,st.i)):null,tg=pa&&pb?bulge(pa,pb,u):one?away(s,pa,pb,u):(pa||pb);
     const pl=a&&b?a[2].map((v,j)=>lerp(v,b[2][j],u)):(a||b)[2];K.ik(s,tg,ww,1,K.V(...pl))}
    if(K.g)K.g.rotation.y=r0+(A?lerp(A.ry,B.ry,u):B.ry*u)*W*DG;
    const cm=(A?lerp(A.cam,B.cam,u):B.cam*u)*W;if(c0)camTo(c0,MID,cm);
