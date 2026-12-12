@@ -6,7 +6,7 @@ const {chromium}=require('playwright'),fs=require('fs'),{execFileSync}=require('
 const POS={blackred:[-6.6,2,10,0],oak:[0,2,0,2],deepdark:[6.6,2,-10,4.1],jack:[-7.8,1,10,1.3],navis:[0,1,0,2.9],ember:[8.2,1,-10,.7],kay:[-6.3,0,8,2.2],pixie:[0,0,0,3.3],bess:[6.9,0,-8,5]};
 const IK={plain:{},
  a:{blackred:{l:'up',r:'up'},oak:{r:'wave'},jack:{l:'hip'},navis:{r:'fwd'},ember:{l:'hip',r:'hip'},kay:{l:'wave'},bess:{r:'face'}},
- b:{blackred:{l:'hip',r:'hip'},oak:{l:'up',r:'up'},deepdark:{l:'face',r:'hip'},jack:{r:'wave'},navis:{l:'hip'},ember:{l:'fwd',r:'fwd'},kay:{l:'up',r:'up'},pixie:{r:'up'},bess:{r:'wave'}},
+ b:{blackred:{l:'hip',r:'hip'},oak:{l:'up',r:'up'},deepdark:{l:'face',r:'hip'},jack:{r:'wave'},navis:{l:'hip'},ember:{l:'fwd',r:'fwd'},kay:{l:'up',r:'up'},pixie:{l:'up'},bess:{r:'wave'}},
  c:{blackred:{l:'hip',r:'wave'},oak:{l:'hip',r:'hip'},deepdark:{l:'up',r:'hip'},jack:{l:'wave'},navis:{l:'wave',r:'hip'},ember:{l:'hip',r:'face'},kay:{l:'hip',r:'hip'},pixie:{l:'wave'},bess:{l:'hip'}}};
 const scene=IK[SC]?{people:Object.keys(POS).map(id=>({id,x:POS[id][0],row:POS[id][1],yaw:POS[id][2],t:POS[id][3],ik:IK[SC][id]}))}:JSON.parse(fs.readFileSync(SC,'utf8'));
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:+VW,height:+VH},deviceScaleFactor:2});

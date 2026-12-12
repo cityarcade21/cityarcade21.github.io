@@ -14,25 +14,29 @@ const rows=Math.max(0,...(S.people||[]).map(p=>p.row||0)),sm=new T.MeshLambertMa
 for(let k=1;k<=rows;k++){const st=new T.Mesh(new T.BoxGeometry(60,RISE*k,GAP-1),sm);st.position.set(0,RISE*k/2,3-GAP*k);sc.add(st)}   // 뒷줄이 올라서는 단
 const gc=document.createElement('canvas');gc.width=gc.height=64;const gx=gc.getContext('2d'),gg=gx.createRadialGradient(32,32,0,32,32,32);gg.addColorStop(0,'rgba(0,0,0,.6)');gg.addColorStop(1,'rgba(0,0,0,0)');gx.fillStyle=gg;gx.fillRect(0,0,64,64);const stx=new T.CanvasTexture(gc);
 /* 팔 IK: 손목·손바닥(가운뎃손가락 뿌리) 두 점을 목표 자리에 놓는 팔 값 {r 들기,f 앞으로,e 팔꿈치,t 비틀기}을 거꾸로 찾는다(.claude/skills/arm-ik와 같은 원리).
+   side: 검지→새끼 방향 목표(손바닥이 앞을 보게). 팔꿈치가 어깨보다 뒤로 가면 벌점(팔이 머리 뒤로 넘어가 접히면 정면에서 손목이 꺾여 보인다).
    팔 값을 손으로 적으면 팔이 꺾여 보인다(2026-12-12 사용자 지적). 목표 이름: up 만세 / wave 손 흔들기 / hip 손 허리 / face 얼굴 옆 / fwd 손바닥 앞으로 / down 내리기, 또는 {w:[x,y,z],p:[x,y,z]}(모델 좌표) */
-function target(K,s,g){const sg=s==='l'?1:-1,h=n=>new T.Vector3().fromArray(K.BD[n].head),sh=h('upperarm_'+s),L=h('lowerarm_'+s).distanceTo(sh)+h('hand_'+s).distanceTo(h('lowerarm_'+s)),HL=h('middle_01_'+s).distanceTo(h('hand_'+s)),hd=h('head'),hp=h('thigh_'+s),V=(x,y,z)=>new T.Vector3(x,y,z);
-  if(typeof g==='object')return {w:V(...g.w),p:V(...g.p),out:g.out||0,back:g.back||0};
-  if(g==='up'){const w=sh.clone().add(V(sg*.24*L,.92*L,.08*L));return {w,p:w.clone().add(V(0,HL,0)),out:.15,back:0}}
-  if(g==='wave'){const w=sh.clone().add(V(sg*.52*L,.6*L,.14*L));return {w,p:w.clone().add(V(sg*.12*HL,HL,0)),out:.15,back:0}}
+function target(K,s,g){const sg=s==='l'?1:-1,h=n=>new T.Vector3().fromArray(K.BD[n].head),sh=h('upperarm_'+s),L=h('lowerarm_'+s).distanceTo(sh)+h('hand_'+s).distanceTo(h('lowerarm_'+s)),HL=h('middle_01_'+s).distanceTo(h('hand_'+s)),Lu=h('lowerarm_'+s).distanceTo(sh),Lf=L-Lu,hd=h('head'),hp=h('thigh_'+s),V=(x,y,z)=>new T.Vector3(x,y,z);
+  if(typeof g==='object')return {w:V(...g.w),p:V(...g.p),e:g.e?V(...g.e):null,out:g.out||0,back:g.back||0};
+  if(g==='up'){const e=sh.clone().add(V(sg*.25*Lu,.96*Lu,.08*Lu)),w=e.clone().add(V(sg*.2*Lf,.96*Lf,.12*Lf));return {w,p:w.clone().add(V(sg*.1*HL,HL,0)),e,side:V(sg,0,0),out:0,back:0}}
+  if(g==='wave'){const e=sh.clone().add(V(sg*.9*Lu,-.18*Lu,.22*Lu)),w=e.clone().add(V(sg*.16*Lf,.96*Lf,.12*Lf));return {w,p:w.clone().add(V(sg*.1*HL,HL,0)),e,side:V(sg,0,0),out:0,back:0}}   // 위팔은 옆으로, 아래팔은 위로 세운 손 인사
   if(g==='hip'){const w=V(hp.x+sg*1.15,hp.y+1.1,hp.z+.35);return {w,p:w.clone().add(V(-sg*.35*HL,-.85*HL,.35*HL)),out:.5,back:.4}}
-  if(g==='face'){const w=V(hd.x+sg*1.0,hd.y-.9,hd.z+1.15);return {w,p:V(hd.x+sg*.85,hd.y-.9+.95*HL,hd.z+1.0),out:.1,back:0}}
-  if(g==='fwd'){const w=sh.clone().add(V(sg*.05*L,.08*L,.9*L));return {w,p:w.clone().add(V(0,.92*HL,.3*HL)),out:.1,back:0}}
+  if(g==='face'){const w=V(hd.x+sg*1.7,hd.y-.5,hd.z+.7);return {w,p:V(hd.x+sg*1.45,hd.y-.5+.97*HL,hd.z+.6),out:.1,back:0}}   // 뺨 옆(얼굴을 가리지 않게 바깥으로)
+  if(g==='fwd'){const e=sh.clone().add(V(sg*.2*Lu,-.6*Lu,.7*Lu)),w=e.clone().add(V(sg*.05*Lf,.55*Lf,.8*Lf));return {w,p:w.clone().add(V(0,.95*HL,.25*HL)),e,side:V(sg,0,0),out:0,back:0}}   // 팔꿈치는 아래 앞, 손바닥을 앞으로 내밈
   return null}
-function solveArm(K,W,s,g,t,act,u){const G=target(K,s,g);if(!G){W['p'+s]=null;return 0}const sg=s==='l'?1:-1,B=K.B,key='p'+s,v=new T.Vector3(),LIM={r:[-45,150],f:[-45,100],e:[0,145],t:[-110,110]};
-  const cost=a=>{W[key]=a;pose(K,W,t,act,u,0);K.root.updateMatrixWorld(true);let c=B['hand_'+s].getWorldPosition(v).distanceToSquared(G.w)+B['middle_01_'+s].getWorldPosition(v).distanceToSquared(G.p);
-    B['lowerarm_'+s].getWorldPosition(v);c-=G.out*sg*v.x*.3;if(G.back)c+=G.back*Math.max(0,v.z-K.BD['upperarm_'+s].head[2])**2;return c+a.t*a.t*2e-5};
+const ZA=new T.Vector3(0,0,1),_cq=new T.Quaternion();
+// 팔을 든 만큼 어깨(빗장뼈)를 같이 올린다. 안 올리면 어깨가 꺼지고 팔이 꺾여 보인다
+function poseX(K,W,t,act,u){pose(K,W,t,act,u,0);for(const [s,sg] of [['l',1],['r',-1]]){const a=W['p'+s];if(a&&a.r>0)K.B['clavicle_'+s].quaternion.premultiply(_cq.setFromAxisAngle(ZA,sg*Math.min(1,a.r/110)*16*Math.PI/180))}}
+function solveArm(K,W,s,g,t,act,u){const G=target(K,s,g);if(!G){W['p'+s]=null;return 0}const sg=s==='l'?1:-1,B=K.B,key='p'+s,v=new T.Vector3(),v2=new T.Vector3(),LIM={r:[-45,150],f:[-45,100],e:[0,145],t:[-110,110]};
+  const cost=a=>{W[key]=a;poseX(K,W,t,act,u);K.root.updateMatrixWorld(true);let c=B['hand_'+s].getWorldPosition(v).distanceToSquared(G.w)+B['middle_01_'+s].getWorldPosition(v).distanceToSquared(G.p);
+    B['lowerarm_'+s].getWorldPosition(v);if(G.e)c+=.6*v.distanceToSquared(G.e);if(!G.back)c+=.5*Math.max(0,K.BD['upperarm_'+s].head[2]-.3-v.z)**2;if(G.side)c+=.6*(1-B['pinky_01_'+s].getWorldPosition(v2).sub(B['index_01_'+s].getWorldPosition(v)).normalize().dot(G.side));B['lowerarm_'+s].getWorldPosition(v);c-=G.out*sg*v.x*.3;if(G.back)c+=G.back*Math.max(0,v.z-K.BD['upperarm_'+s].head[2])**2;return c+a.t*a.t*2e-5};
   let best=null,bc=1e9;for(const r of [-40,-10,20,50,80,110,140])for(const f of [-30,0,30,60,90])for(const e of [0,35,70,105,140])for(const tw of [-90,-45,0,45,90]){const a={r,f,e,t:tw},c=cost(a);if(c<bc){bc=c;best=a}}
   for(const st of [24,12,6,3,1.5])for(let n=0,mv=true;mv&&n<12;n++){mv=false;for(const k of ['r','f','e','t'])for(const d of [st,-st]){const a={...best};a[k]=Math.min(LIM[k][1],Math.max(LIM[k][0],a[k]+d));const c=cost(a);if(c<bc-1e-6){bc=c;best=a;mv=true}}}
-  W[key]=best;pose(K,W,t,act,u,0);K.root.updateMatrixWorld(true);return +Math.sqrt(B['hand_'+s].getWorldPosition(v).distanceToSquared(G.w)).toFixed(2)}
+  W[key]=best;poseX(K,W,t,act,u);K.root.updateMatrixWorld(true);return +Math.sqrt(B['hand_'+s].getWorldPosition(v).distanceToSquared(G.w)).toFixed(2)}
 const info=[];
-for(const o of S.people||[]){const id=o.id;if(!WHO[id]){info.push([id,'없음']);continue}const W=Object.assign({},WHO[id],o.w||{}),M=await load(id),K=build(M,W),t=o.t||0,act=o.act||null,u=o.u||0,row=o.row||0,er={};
+for(const o of S.people||[]){const id=o.id;if(!WHO[id]){info.push([id,'없음']);continue}const W=Object.assign({},WHO[id],o.ik?{fin:7,fins:null}:{},o.w||{}),M=await load(id),K=build(M,W),t=o.t||0,act=o.act||null,u=o.u||0,row=o.row||0,er={};
   for(const s of ['l','r'])if(o.ik&&o.ik[s])er[s]=solveArm(K,W,s,o.ik[s],t,act,u);
-  pose(K,W,t,act,u,0);let lo=1e9;for(const m of M.meshes)for(const p of m.pos)if(p[1]<lo)lo=p[1];
+  poseX(K,W,t,act,u);let lo=1e9;for(const m of M.meshes)for(const p of m.pos)if(p[1]<lo)lo=p[1];
   const z=3-GAP*row;K.root.position.set(o.x||0,row*RISE-lo,z);K.root.rotation.y=(o.yaw||0)*Math.PI/180;sc.add(K.root);info.push([id,er]);
   const sh=new T.Mesh(new T.PlaneGeometry(7,4.5),new T.MeshBasicMaterial({map:stx,transparent:true,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.set(o.x||0,row*RISE+.03,z);sc.add(sh)}
 const cam=new T.PerspectiveCamera(C.fov||17,Wd/Hd,1,600);cam.position.set(0,C.y==null?20:C.y,C.z||120);cam.lookAt(0,C.ly==null?15.9:C.ly,0);
