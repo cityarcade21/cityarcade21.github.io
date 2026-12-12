@@ -921,6 +921,9 @@
 - 요정 고르기 카드 대체 사진(img/chars/pixie.webp)을 날개·요술봉 있는 모습으로 다시 찍음 (요정13)
 - 운전게임 요정: 가슴 자리를 3cm 올리고 조금 모음(chars/pixie/pixie_game.json, 도구 pixie/lift.py) (픽시14)
 - (0.356) 2026-12-11 배포: 운전게임 주인공 요정(PIXIE) 추가, 요술봉·고르기 카드 날개·대체 사진
+- 2026-12-11 새 인물 NAVIS(네이비스) 3D 모델·가벼운 모델 chars/navis/(게임 미연결), 고르기 카드 3×2 시안 docs/mockups/navis_card_3x2.jpg, 기록 tools/characters/makehuman/vega/README.md
+- 2026-12-11 NAVIS: 금속 발 A(각진 장갑 발)로 chars/navis 바꿈, 대사 초안 docs/NAVIS_LINES.md, 목소리 A 선택(게임 미연결, 네이비스2)
+- 2026-12-11 NAVIS: 대사 182줄 승인, 목소리 sfx/navis 182개(Kokoro af_kore .92), tools/voice/navis_lines.py (게임 연결은 PO 세션, 네이비스2)
 - 2026-12-11 PO10: 고르기 화면 카드 위쪽 빈칸 줄임(.chF 높이를 인물 비율 309/570에 맞춤, 최대 38vh). 1쪽에 곧 추가 카드 안 보임 확인. 사진 docs/mockups/char_pages_b.jpg. 배포 요청 전
 - 2026-12-11 잭의상4: 사무라이 시안 3벌(갑옷 무사·하오리 하카마·낭인, docs/mockups/jack_samurai3.jpg). suit.py에 HAT=kabuto·kasa, SODE(어깨 가리개), SWORD(칼) 더함, 그림 tex_samurai.py 14·15·16
 - 2026-12-11 잭의상4: 미 해병대 완전군장 시안 3가지(docs/mockups/jack_usmc_full.jpg). suit.py VEST(방탄조끼·어깨 끈·탄창 주머니)·PACK(배낭)·HAT=lwh, 그림 tex_usmc_full.py 17·18·19
@@ -949,6 +952,8 @@
 - (0.359) 2026-12-11 배포: 네이비스 대사·목소리(NLINES, sfx/navis) + 주인공 딥다크(DEEPDARK) 6번째, 대사·목소리 sfx/deepdark
 - (0.360) 2026-12-11 배포(고장 수정 포함): 옷 변경 메뉴 카드 겹침 수정(#fitGrid) + 주행 엔진 소리 절반 + 맨해튼 레지던스 인 로비·그랜드 센트럴 대합실 걸어 들어가기(X.walkIn)
 - 2026-12-11 어려운 일 14: 예전 상자 군중(공원 무리·노점·마부, 파리 광장·거리, MoMA 줄, 서울·잠실 버스 정류장)을 길 행인과 같은 생김새로(X.pedCrowd put·order·sit), 크기 약 90%, 파리 군중 80→50명·가까운 사람만 그림
+- 2026-12-11 PO13: 예전 상자 모양 군중(파리 광장·서울·잠실·맨해튼 MoMA·공원 무리)을 새 행인 모습으로 바꾸기를 어려운 일 14에 넘김(사용자 선택). 요정 목소리 후보 4개 `docs/mockups/pixie_voice.mp3`(A af_sky 1.1 / B af_jessica 1.1 / C bf_lily 1.1 / D af_sky 음높이 +3반음), 사용자 선택 대기
+- 2026-12-11 PO13: 요정 목소리 사용자 선택 B(af_jessica 1.1). 대사 초안 182줄 `docs/PIXIE_LINES.md`(승인 전)
 - 요정 고르기 카드 대체 사진(img/chars/pixie.webp)을 새 가슴 자리로 다시 찍음 (픽시14)
 - 요정 고르기 카드: 요술봉을 세워 들어 별·자루가 보이게(chars/idle.js WHO.pixie wand t -60→-20, v=362), 대체 사진 다시 찍음. 걷기·달리기 자세는 그대로 (픽시14)
 - (0.361) 2026-12-12 배포: 새 인물 세리나(SERENA) 고르기 7번째·게임 연결 + 예전 상자 군중을 새 행인 모습으로(공원·파리·MoMA 줄·버스 정류장, extras.js v=101) + 요정 가슴 자리 3cm 올림·고르기 사진
@@ -963,9 +968,18 @@
 - 2026-12-12 배포 세션: 저장소 맨 위 시험 그림 undefined_*.png 8개 지움(0.340 때 잘못 들어감, ember_card_shot.js를 접두어 없이 돌리면 생김) + .gitignore
 - (0.363) 2026-12-12 배포: 세리나 전용 대사 182줄·목소리 sfx/ember·자막 + 시험 그림 undefined_*.png 지움
 - (0.363) 2026-12-12 Pages 배포 단계 시간 초과(빌드 성공)로 이 줄을 더해 다시 올림. 오늘 시간 초과 3번째(4c9e583·e6fa824·38ffd97)
+- 2026-12-11 네이비스3: NAVIS 가슴을 가운데로 모으고 둥글게(크기 3단계 그대로, breast-dist-decr 1·point-decr .5), chars/navis 다시 만듦. gear_vega.py에 LOOK nochest(가슴판만 빼기)
+- 2026-12-11 네이비스3: NAVIS 가슴 부피 65%(밑면 넓이·모양 그대로, bust_volume.py), chars/navis 다시 만듦
+- 2026-12-12 PO13: 요정(PIXIE) 전용 대사 182줄·목소리 연결(사용자 승인, af_jessica 1.1, `PLINES`, `sfx/pixie/` 182개, 음량 .98, 자막·소리 켬). 도시별 대사는 없음(네이비스와 같음). 만들기 `tools/voice/pixie_lines.py`
+- 2026-12-12 PO13: 고르기 카드 이름·설명 줄 맞춤(설명이 한 줄인 카드가 가운데로 내려앉던 것 → 단추 내용을 위쪽 맞춤, 이름 줄 높이 24px 통일). 사용자 요청
 - 요정 거북목 고침: 서기·걷기·달리기와 고르기 카드에서 목을 14도 세움(KA.pixie.nk, idle.js nk, 사용자 선택 C). 어깨 펴기 시험 값 __sb·__co 추가(기본 0). 어깨도 6도 뒤로(sb, 사용자 선택 A)
 - 요정 마법 걸린 모습(흰 띠 톱·반바지) 게임용 모델 저장: chars/pixie/pixie_magic_game.json·body_magic.jpg(게임 연결 전)
 - 요정 목 길이 85% + 키 158cm(모델 약 0.959배): chars/pixie/pixie_game.json·pixie_magic_game.json(사용자 선택 1 5)
 - (0.364) 2026-12-12 배포: 요정 거북목·어깨 말림 고침(KA.pixie nk·sb, idle.js v=365)
+- 2026-12-12 사진2: arm-ik 스킬에 앉은 자세(yoga)와 쓰는 법(opt.after·start·허벅지 위 목표·가운데 맞추기) 더함
+- 딥다크 고르기 카드 자세 C(왼손 허리·오른손 얼굴 옆 마법 손짓, 사용자 B): chars/idle.js 팔별 값 pl·pr 추가 + img/chars/deepdark.webp 다시 찍음(딥다크9)
 - (0.365) 2026-12-12 배포: 딥다크 피부 이음선·점 지움, 초승달 머리 장식 뺌, 고르기 카드 대기 손가락 굽힘(idle.js v=366)
 - 카지노 손님 요정에 요술봉(별 봉 A): 서 있거나 걸을 때 오른손에 쥐고 앉으면 숨김(casino/kay.js v=6, 사용자 선택)
+- 2026-12-12 PO13: 블랙레드 전용 대사 114줄·목소리 114개 연결(데드풀대사1 세션이 2026-12-11에 만든 것, 사용자 승인·목소리 am_puck+am_fenrir 반반 1.08, 브랜치 claude/beautiful-hamilton-1uxj4x @ 57ffb8d에서 `sfx/blackred/`·`docs/BLACKRED_LINES.md`·`tools/voice/blackred_lines.py` 가져옴). index.html `BLINES`, 음량 .74, 자막·소리 켬. door 대사 없음(사용자 요청) → `line()`이 없는 상황은 cargo·cruise로 돌림, meta(제4의 벽) 6줄은 cruise에 30% 섞음. 카드 소개 문구 "Mercenary with a mouth"(사용자 선택 3)
+- 2026-12-12 CLAUDE.md: 게임 제작 업무에는 부정적 견해 금지, 게임 캐릭터 판단 금지(사용자 요청, 모든 세션)
+- (0.366) 2026-12-12 배포: 딥다크 고르기 카드 자세(idle.js v=367) + 네이비스 가슴 65% 모델 + 요정 대사 182줄·블랙레드 대사 114줄 목소리 + 고르기 카드 줄 맞춤 + CLAUDE.md 규칙 한 줄
