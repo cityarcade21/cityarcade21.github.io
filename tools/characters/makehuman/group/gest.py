@@ -12,9 +12,9 @@ CAM={'r':([-0.6,1.55,2.1],[0,1.42,0.2],34),'l':([0.6,1.55,2.1],[0,1.42,0.2],34),
      'hr':([-0.55,1.45,1.25],[-0.05,1.3,0.3],28),'hl':([0.55,1.45,1.25],[0.05,1.3,0.3],28),'s':([2.1,1.42,0.35],[0,1.3,0.1],38)}
 names=list(G)
 BOTHN={n for n,v in G.items() if v['l'] is not P['D']['l'] and v['r'] is not P['D']['r']}
-if ARG=='k1000':
-  lst=[]
-  for k,n in enumerate(names):
+if ARG in('k1000','k2000'):
+  lst=[]   # k1000: 1~100, k2000: 101~300(손동작개선4)
+  for k,n in (list(enumerate(names))[:100] if ARG=='k1000' else list(enumerate(names))[100:]):
     for j in (0,1):
       for ck in ('c','r','l','s','h'): lst.append((n,(k+j)%3,ck))
 elif ARG=='all': lst=[(n,(k+j)%3,('r' if j==0 else 'l')) for k,n in enumerate(names) for j in (0,1)]
