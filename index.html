@@ -5026,10 +5026,12 @@ const _hv=new THREE.Vector3(),_hv2=new THREE.Vector3(),_hv3=new THREE.Vector3(),
 function kayShake(K,w,dt){
   const F=window.__hf;let t,e;if(F){t=F.t;e=1}else{if(!(w.hs>0)){if(K.hsOn){K.hsOn=0;K.fc=-1;if(K.px0!==undefined)K.B.pelvis.position.x=K.px0;K.B.spine_02.quaternion.identity()}return}t=w.hst||0;e=Math.min(1,t*4,w.hs*4)}K.hsOn=1;
   const c=(F&&F.c)||HIPS.c,B=K.B,q=_uq,s=Math.sin(t*c.f*6.2832),s2=Math.sin(t*c.f*12.566),sq=(c.sq||0)*DEG*e,ln=(c.ln||0)*DEG*e;
-  const rl=(c.rl||0)*DEG*s*e,tw=(c.tw||0)*DEG*s*e,sw=(c.sw||0)*s*e,bb=(c.bb||0)*Math.abs(s2)*e,LL=K.Lt+K.Lc,sc=K.g2.scale.x||1;
+  // shp: 좌우 물결 모양(1보다 작으면 끝에서 머무르는 '내밀기'), el: 앞뒤를 탄력 있게(빠르게 튕기고 살짝 넘쳤다 돌아옴, ob 넘침 세기), pb: 앞뒤에 맞춰 골반 오르내림(m)
+  const sp=c.shp?Math.sign(s)*Math.pow(Math.abs(s),c.shp):s,ph=(t*c.f)%1,ob=c.ob??1.7,bo=k=>{k=Math.min(1,k)-1;return 1+(ob+1)*k*k*k+ob*k*k},ue=c.el?(ph<.5?-1+2*bo(ph/.35):1-2*bo((ph-.5)/.35)):Math.cos(t*c.f*6.2832);
+  const rl=(c.rl||0)*DEG*sp*e,tw=(c.tw||0)*DEG*sp*e,sw=(c.sw||0)*sp*e,bb=((c.bb||0)*Math.abs(s2)+(c.pb||0)*(1-ue)/2)*e,LL=K.Lt+K.Lc,sc=K.g2.scale.x||1;
   B.pelvis.position.y=K.py-LL*(1-Math.cos(sq))-bb/sc;B.pelvis.position.x=(K.px0??(K.px0=B.pelvis.position.x))+sw/sc;
   B.pelvis.quaternion.setFromAxisAngle(_kY,tw).multiply(q.setFromAxisAngle(_kZ,rl));
-  const iso=c.iso?_uq3.copy(B.pelvis.quaternion.multiply(q.setFromAxisAngle(_kX,((c.px||0)*s2+(c.pc||0)*Math.cos(t*c.f*6.2832))*DEG*e))).invert():null;   // iso: 엉덩이만(골반이 돈 만큼 허리·다리를 되돌려 윗몸·다리는 제자리). px 골반 앞뒤 까딱(도, 두 배 박자)·pc 골반 앞뒤(도, 좌우와 1/4박 어긋나 둥글게 돌림)
+  const iso=c.iso?_uq3.copy(B.pelvis.quaternion.multiply(q.setFromAxisAngle(_kX,((c.px||0)*s2+(c.pc||0)*ue)*DEG*e))).invert():null;   // iso: 엉덩이만(골반이 돈 만큼 허리·다리를 되돌려 윗몸·다리는 제자리). px 골반 앞뒤 까딱(도, 두 배 박자)·pc 골반 앞뒤(도, 좌우와 1/4박 어긋나 둥글게 돌림)
   const la=Math.asin(clamp(sw/sc/LL,-.5,.5));   // 골반을 옆으로 민 만큼 다리를 기울여 발은 제자리
   if(iso){   // 발은 제자리: 골반이 돌아 엉덩이 관절이 움직인 만큼 무릎 굽힘과 허벅지 방향을 다시 풀어 발목을 원래 자리에 둔다
     for(const sd of ['l','r']){const sg=sd==='l'?1:-1,T=B['thigh_'+sd],C=B['calf_'+sd],Ft=B['foot_'+sd],qT=_hq.setFromAxisAngle(_kX,-sq).multiply(q.setFromAxisAngle(_kZ,-sg*3*DEG));
@@ -5045,7 +5047,8 @@ function kayShake(K,w,dt){
     if(K.heel)B['foot_'+sd].quaternion.multiply(q.setFromAxisAngle(_kX,K.heel.foot*DEG))}
   B.spine_01.quaternion.setFromAxisAngle(_kZ,-rl*.7).multiply(q.setFromAxisAngle(_kX,ln*.6)).multiply(_uq2.setFromAxisAngle(_kY,-tw*.6));
   B.spine_02.quaternion.setFromAxisAngle(_kZ,-rl*.3).multiply(q.setFromAxisAngle(_kX,ln*.4));
-  if(iso){B.spine_01.quaternion.copy(iso).multiply(q.setFromAxisAngle(_kX,ln*.6));B.spine_02.quaternion.setFromAxisAngle(_kX,ln*.4)}else B.head.quaternion.multiply(q.setFromAxisAngle(_kZ,rl*.3));
+  if(iso){const Ls=B.spine_02.position.length()+B.spine_03.position.length()+(B.neck_01?B.neck_01.position.length():0),cs=Math.asin(clamp(sw/sc/Ls,-.6,.6))*(c.cs??0);   // cs: 골반을 옆으로 민 만큼 허리를 반대로 굽혀 가슴은 가운데(1 = 다)
+    B.spine_01.quaternion.copy(iso).multiply(q.setFromAxisAngle(_kZ,cs)).multiply(_uq2.setFromAxisAngle(_kX,ln*.6));B.spine_02.quaternion.setFromAxisAngle(_kX,ln*.4);if(cs)B.head.quaternion.multiply(q.setFromAxisAngle(_kZ,-cs))}else B.head.quaternion.multiply(q.setFromAxisAngle(_kZ,rl*.3));
   const H=c.hand,mix=(a,b)=>[a[0]*e+b[0]*(1-e),a[1]*e+b[1]*(1-e),a[2]*e+b[2]*(1-e)];
   if(H==='hip'){aimBone(K,'upperarm_r','lowerarm_r',[-.55,-.8,-.2],e);aimBone(K,'lowerarm_r','hand_r',[.85,-.35,.2],e);aimBone(K,'upperarm_l','lowerarm_l',[.55,-.8,-.2],e);aimBone(K,'lowerarm_l','hand_l',[-.85,-.35,.2],e)}
   else if(H==='knee'){aimBone(K,'upperarm_r','lowerarm_r',[-.12,-.75,.65],e);aimBone(K,'lowerarm_r','hand_r',[.05,-.95,.3],e);aimBone(K,'upperarm_l','lowerarm_l',[.12,-.75,.65],e);aimBone(K,'lowerarm_l','hand_l',[-.05,-.95,.3],e)}
