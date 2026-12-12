@@ -589,6 +589,17 @@ elif ht == 'topknot':   # 상투(묶은 머리)
     add_lathe('knot', [(TOP_Y - 0.15, 0.2), (TOP_Y + 0.1, 0.18), (TOP_Y + 0.15, 0.01)], solid(K.get('hairc', [20, 18, 16])), cz=cz - 0.15, n=16)
     GV, GT = [], []; box([0, TOP_Y + 0.08, cz + 0.15], 0.11, 0.09, 0.45, GV, GT)
     mesh('knot2', GV, GT, [UVc(solid(K.get('hairc', [20, 18, 16])))] * len(GV), 'head')
+elif ht == 'widehat':   # 오딘의 넓은 챙 모자(챙이 처짐)
+    c0 = hat.get('col', [70, 74, 84]); rx, rz, cz = head_ring(BROW_Y + 0.3, 0.07)
+    key = cell(('wh',) + tuple(c0), lambda u, v: np.array(c0) * (0.85 + 0.15 * np.sin(u * 30))[..., None])
+    add_shell('cap', BROW_Y + 0.15, TOP_Y, 0.07, key, top_extra=0.3)
+    n = 64; th = np.linspace(0, 2 * np.pi, n, endpoint=False); rows = []
+    for rr, dy in [(0.0, 0.0), (0.6, -0.05), (1.2, -0.3), (1.6, -0.55)]:
+        droop = dy * (0.7 + 0.3 * np.cos(th))
+        rows.append(np.stack([np.sin(th) * (rx + rr), BROW_Y + 0.28 + droop, cz + np.cos(th) * (rz + rr)], 1))
+    rows = np.array(rows); rows = np.concatenate([rows, rows[:, :1]], 1)
+    V, T = grid(rows, closed=False); T = fix_out(V, T, np.array([0, BROW_Y + 1.5, cz]))
+    mesh('brim', V, T, uv_grid(*rows.shape[:2], key), 'head', double=True)
 elif ht == 'fur':   # 몽골 모자: 흰 둥근 모자 + 털 챙
     add_shell('cap', BROW_Y, TOP_Y, 0.08, solid(hat['col']), top_extra=0.45)
     rx, rz, cz = head_ring(BROW_Y + 0.1, 0.1)
@@ -724,6 +735,29 @@ elif ht == 'indian':   # 층층 금관
         a = k_ / 10 * 2 * np.pi; gem([np.sin(a) * (rx + 0.08), BROW_Y + 0.2, cz + np.cos(a) * (rz + 0.08)], 0.1, GV, GT)
     mesh('jewels', GV, GT, [UVc(solid([200, 30, 50]))] * len(GV), 'head', mat=dict(roughness=0.15))
 
+# ---- 안대(오딘): 왼눈 위 검은 판 + 끈
+if K.get('eyepatch'):
+    ex = EP[EP[:, 0] > 0]; c0 = ex.mean(0); GV = [[c0[0], c0[1], ex[:, 2].max() + 0.07]]; GT = []
+    for k_ in range(18):
+        a = k_ / 18 * 2 * np.pi; GV.append([c0[0] + 0.26 * np.cos(a), c0[1] + 0.2 * np.sin(a), ex[:, 2].max() + 0.03])
+    for k_ in range(18): GT.append((0, 1 + k_, 1 + (k_ + 1) % 18))
+    GT = fix_out(np.array(GV), np.array(GT), np.array([c0[0], c0[1], 0]))
+    mesh('patch', GV, GT, [UVc(solid([18, 16, 16]))] * len(GV), 'head', double=True)
+# ---- 망치(토르): 허리 오른쪽에 매단 묠니르
+if K.get('hammer'):
+    GV, GT = [], []; bx, bf, bb = body_sec(BELT_Y, legs=False)
+    hx = -(bx + 0.2); hz = bf + 0.75; box([hx, BELT_Y - 1.35, hz], 0.62, 0.42, 0.36, GV, GT); nh = len(GV)
+    box([hx, BELT_Y - 0.4, hz], 0.09, 0.6, 0.09, GV, GT)
+    mesh('hammer', GV, GT, [UVc(solid([120, 124, 132]))] * nh + [UVc(solid([90, 60, 36]))] * (len(GV) - nh), 'pelvis', mat=dict(roughness=0.35, metalness=0.7))
+# ---- 창(오딘 궁니르): 등에 비스듬히
+if K.get('spear'):
+    GV, GT, UVs = [], [], []
+    top = np.array([2.4, SH_Y + 3.4, HC[2] - 1.5]); bot = np.array([-2.0, KNEE_Y - 0.8, HC[2] - 1.5]); dv = top - bot; L = np.linalg.norm(dv); dv /= L
+    for i in range(70):
+        box(bot + dv * (i + 0.5) / 70 * L, 0.09, 0.09, 0.09, GV, GT); UVs += [UVc(solid([100, 70, 44]))] * 8
+    for i in range(6):
+        w_ = 0.16 * (1 - i / 6) + 0.03; box(top + dv * (i * 0.12 + 0.06), w_, 0.07, 0.04, GV, GT); UVs += [UVc(solid([200, 204, 212]))] * 8
+    mesh('spear', GV, GT, UVs, 'spine_03', mat=dict(roughness=0.4, metalness=0.5))
 # ---- 소품: 허리에 찬 칼 두 자루(katana)
 if K.get('katana'):
     GV, GT, UVs = [], [], []

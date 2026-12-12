@@ -1303,5 +1303,165 @@
 200
 ]
 }
+},
+"O_odin": {
+"name": "오딘",
+"eth": {
+"caucasian": 1
+},
+"age": 0.9,
+"mus": 0.5,
+"wt": 0.1,
+"cm": 190,
+"hair": "long01",
+"hairc": [
+200,
+198,
+194
+],
+"nohairpaint": 1,
+"eyepatch": 1,
+"spear": 1,
+"top": [
+80,
+84,
+96
+],
+"pat": "none",
+"trim": [
+160,
+130,
+70
+],
+"belt": [
+90,
+60,
+36
+],
+"skirt": {
+"hem": "ankle",
+"flare": 0.5,
+"col": [
+80,
+84,
+96
+]
+},
+"cape": {
+"col": [
+46,
+56,
+84
+],
+"hem": "floor",
+"trim": "fur"
+},
+"shoes": [
+"shoes03",
+[
+60,
+44,
+32
+]
+],
+"hat": {
+"t": "widehat",
+"col": [
+70,
+74,
+84
+]
+},
+"beard": {
+"s": "long",
+"len": 1.5,
+"col": [
+214,
+212,
+208
+]
+}
+},
+"T_thor": {
+"name": "토르",
+"eth": {
+"caucasian": 1
+},
+"age": 0.25,
+"mus": 1.0,
+"wt": 0.25,
+"cm": 196,
+"hair": "long01",
+"hairc": [
+170,
+70,
+30
+],
+"nohairpaint": 1,
+"hammer": 1,
+"top": [
+150,
+150,
+154
+],
+"pat": "mail",
+"surcoat": [
+110,
+74,
+44
+],
+"belt": [
+210,
+170,
+60
+],
+"pants": [
+80,
+60,
+44
+],
+"boots": [
+70,
+50,
+34
+],
+"armband": 1,
+"skirt": {
+"hem": "knee",
+"flare": 0.3,
+"col": [
+110,
+74,
+44
+],
+"pat": "leather"
+},
+"cape": {
+"col": [
+140,
+30,
+30
+],
+"hem": "calf",
+"trim": "fur"
+},
+"shoes": [
+"shoes03",
+[
+70,
+50,
+34
+]
+],
+"hat": null,
+"beard": {
+"s": "full",
+"len": 0.6,
+"col": [
+170,
+70,
+30
+]
+}
 }
 }
