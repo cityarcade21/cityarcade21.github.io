@@ -18,7 +18,8 @@ await p.evaluate(async([POSE,tl,W,H])=>{const T=THREE,sc=window.__scene,{QS,kayM
   const f=new FontFace('KR','url(/__kr.ttf)');await f.load();document.fonts.add(f);
   sc.traverse(o=>{if(o.isMesh)o.visible=true});if(wk.P)wk.P.root.traverse(o=>o.visible=false);
   const CAM=[244.2,1.55,816.3],POS={k:[243.45,814.2,22],s:[244.05,813.8,0],b:[244.8,814.2,-22]},CH={k:'kay',s:'ember',b:'bess'},C={};
-  for(const w of ['k','s','b']){QS.set('char',CH[w]);QS.set('fit',w==='b'?'dress':'cocktail_01');reset();const _r=Math.random;Math.random=()=>0;const M=await kayModel();Math.random=_r;
+  for(const w of ['k','s','b']){QS.set('char',CH[w]);QS.set('fit',w==='b'?'dress':w==='s'?'coat':'cocktail_01');   // 세리나는 0.375부터 코트·군복 반반 → 빨간 코트로 고정
+    reset();const _r=Math.random;Math.random=()=>0;const M=await kayModel();Math.random=_r;
     const {root,K}=kayInst(M);const [x,z,yo]=POS[w];root.position.set(x,0.0,z);root.rotation.y=Math.atan2(CAM[0]-x,CAM[2]-z)+yo*Math.PI/180;sc.add(root);kayWalk(K,0,0);
     const rc=new T.Raycaster();rc.camera=new T.PerspectiveCamera();rc.set(new T.Vector3(x,60,z),new T.Vector3(0,-1,0));const h=rc.intersectObjects(sc.children,true).filter(q=>q.object.isMesh);if(h.length)root.position.y=h[0].point.y;
     C[w]={root,K,base:null,hy:0,hx:0,g:0,fx:0};
