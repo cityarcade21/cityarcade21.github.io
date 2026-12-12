@@ -1044,3 +1044,9 @@
 - (0.374) 2026-12-12 배포: OAK 기술 버튼 NATURE(가지 주먹·꽃 피우기·쑥 자라기 3배·나무 변신 무작위, 기술 전용 대사 4줄, 쑥 자라기 때 둘레 차 밀어내기, 오크2)
 - 2026-12-12 의상공유1: 케이 옷을 다른 인물 몸에 옮기는 도구 tools/characters/makehuman/outfits/kay_outfit_share.py + 시안 3장 docs/mockups/share_*.jpg(베스 롱드레스·세리나 군복·딥다크 검정 재킷, 승인 전·게임 미반영)
 - 2026-12-12 의상공유1: 베스에 케이 옷 목폴라 롱드레스 아이보리+살색 하이힐(chars/bess/longtee_game.json, 세 벌 무작위·시험 ?fit=longtee), 세리나에 장교 군복 차콜 블랙+검정 하이힐(chars/ember/officer_game.json, 코트와 반반·시험 ?fit=coat|officer). 딥다크 검정 재킷+브라는 시안만(브라를 케이 원본 모양으로 다듬음, kay_outfit_share.py BRF·TIGHT·APX)
+- 2026-12-12 입벌림개선1: 게임 인물 9명 말할 때 입 벌리기 공용 모듈 tools/characters/mouth.js(입술 선 자동 찾기, 턱 관절 돌리기, 입 속·윗니·혀, 소리로 입 모양) + 확인 도구 mouth_test.html·mouth_shot.js·mouth_talk.js(게임·롱폼 연결 전)
+- 2026-12-12 입벌림개선1: 스킬 talk-mouth(말할때입벌림) 저장
+- 2026-12-12 입벌림개선1: mouth.js 값 추가 chin(턱 끝 고정)·rim(입술 안쪽 테두리 색), mouth_shot.js talk 모드. 블랙레드 입 벌림 후보 A~D 시안 보냄(사용자 선택 전, 기본값은 아직 sealed)
+- 2026-12-12 입벌림개선1: 블랙레이(blackred) 입 벌림 = 사용자 선택 C(검은 입 속 + 윗니, 턱 끝 고정). 이름 블랙레드 → 블랙레이(사용자 요청, CLAUDE.md에 기록. 파일 이름은 그대로, 입 도구 표시 BLACKRAY)
+- 2026-12-12 입벌림개선1: 스킬 talk-mouth 갱신(인물별 값 목록, talk 모드·MOPT, 한 인물 입 고치는 순서, 블랙레이 이름)
+- (0.375) 2026-12-12 배포: 베스 세 번째 옷 목폴라 롱드레스 아이보리+살색 하이힐, 세리나 장교 군복 차콜 블랙+검정 하이힐(코트와 반반), 의상공유1 + 말할 때 입 벌리기 도구 mouth.js·스킬 talk-mouth, 입벌림개선1
