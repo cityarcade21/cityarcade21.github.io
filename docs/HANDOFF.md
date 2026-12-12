@@ -19,6 +19,7 @@
 - "공주3" 세션(2026-12-11): 이름 **엘리자베스(베스)**, 가슴 한 단계 줄이고 모음(B), 포즈 10장, 게임용 모델 `tools/characters/makehuman/princess/game/`(삼각형 약 1만 5천, 어깨 피부 뚫림 고침), 운전석 치마 B 확정(seat_skirt.py), 대사 초안 180줄 `docs/BESS_LINES.md`(말투 = 우아한 척 대담한 제안, 차 뜻 플러그 이중 의미 10줄, 줄 승인 전), 목소리 후보 7개 `docs/mockups/bess_voice_7.mp3`(사용자 선택 전). 남은 일: 목소리 고르기 → 대사 줄 승인 → 도시 도착·문 앞 대사, 게임 연결(차 안 뚫림 확인 포함). "공주4" 세션으로 넘김
 - "공주4" 세션(2026-12-11): 목소리 확정(Isabella5:Nicole5, 속도 0.88, `tools/voice/bess_lines.py`), 180줄 듣기 `docs/mockups/bess_lines_180.mp3`(줄 승인 전). 케이 옷 옮기기 도구 `princess/kay_outfit_fit.py`, 72번 블랙 정장 시안 승인(`princess_outfit_suit72.jpg`, 게임엔 아직). CLAUDE.md에 "알몸 보기 = 회색 마네킹" 규칙 추가 — **다음 배포 요청 때 main에 함께 합칠 것**(사용자 선택). **사용자 결정(공주4 끝)**: 게임 넣기 시작 — 옷은 분홍 드레스·72번 블랙 정장 무작위, 대사는 180줄 그대로 넣고 고칠 줄만 나중에. 몸선 확인 사진 100장도 공주4에서 보냄(스크래치만). "공주5" 세션으로 넘김
 - "공주5" 세션(2026-12-11): 베스를 게임에 연결(배포 전). `chars/bess/` = 분홍 드레스 `hero_game.json`(운전석 치마 B를 `gown_seat` 조각으로 넣음) + 72번 블랙 정장 `suit_game.json`(검정 하이힐, 치마 앉는 무게), 무작위 반반(시험 `?char=bess&fit=dress|suit`). 대사 180줄 `BLINES`(index.html) + 목소리 `sfx/bess/` 180개, 베스 대사가 없는 상황(문 앞·도시별)은 케이 대사를 이름만 Bess로 바꿔 자막만. 운전석 문·계기판 뚫림 없음(`tools/tests/seat_car_shot.js`), 걷기·달리기 `tools/tests/bess_game_shot.js`. 카드 문구 "Royalty at the wheel"(2026-12-12 사용자 선택). 사용자는 2×2를 골랐지만 main이 그사이 7명·3명씩 넘기기(페이지)로 바뀌어 그 방식을 따름(베스는 3쪽). 배포 요청 보냄
+- "베스6" 세션으로 넘김(2026-12-12): 배포 요청 커밋 e7f1c2c9(배포 세션). 남은 일: ① 실제 주소에서 `?char=bess&fit=dress|suit` 확인(반영 여부는 `git fetch origin main` 후 CHANGELOG·VERSION) ② 사용자가 고를 것 — 대사 줄 고치기, 고르기 화면에서 베스 순서 앞으로. 시험 도구 `tools/tests/bess_game_shot.js`(FIT=dress|suit, 3쪽까지 넘겨 클릭), `seat_car_shot.js`
 ## 새 인물 NAVIS(네이비스, 5번째) 진행 중 (2026-12-11, 세션 "새인물 네뷸라")
 
 - 브랜치 `claude/sweet-cray-pnoyua`. 보라 피부 + 온몸 기계(검정 장갑판) 여성. 실제 캐릭터 그대로는 만들지 않고 새 인물로 함. 기록·시안 목록은 `tools/characters/makehuman/vega/README.md`(도구 폴더 이름만 vega)
@@ -33,6 +34,15 @@
 - 다시 만들 때: 재료(MPFB2·기본 재료 zip)를 `tools/characters/makehuman/README.md` 1번 주소에서 받아 `<재료>/mpfb/mpfb/data`(zip 안 mpfb 폴더를 한 번 더 감싸거나 링크)와 `<재료>/sys/`로 두고 `bash tools/characters/makehuman/vega/make_vega.sh <재료> <출력>`(약 1~2분, 기본값이 확정 모습·체형). 가벼운 모델은 `<출력>/game/`에 나오며 `chars/navis/`에 복사
 - PO9(session_01CejgdCYsjgygpphoKtLtVL)에 게임 연결을 요청함(커밋 c0615f0b). 반영은 `git fetch origin main` 후 CHANGELOG로 확인. 연결 뒤 실제 주소 확인(?char=navis 카드·걷기·운전석)은 아직 안 함
 - 새 스킬 `bust-shape`(가슴 모양 규칙)가 생김: 체형을 다시 만질 때 먼저 읽을 것
+## 저주와마법2 → "캐릭터기술3" 인수인계 (2026-12-12)
+
+- 브랜치 `claude/serene-maxwell-i79795` @ 인수인계 커밋(능력 코드는 92e03467). 배포 세션에 92e03467로 요청함(0.367에는 까마귀 떼·화염 벽만 들어감). 새 능력 4개 반영은 `git fetch origin main` 후 CHANGELOG·실제 주소 VERSION으로 확인
+- 지금 능력: 딥다크 = 까마귀 떼·검은 안개·악몽의 눈, 세리나 = 화염 벽·유성우·화염 고리. 쫓길 때(별 1개 이상) 15~40초 무작위로 켜져 10초 동안 사용, 켜질 때마다 셋 중 하나 무작위. 자세한 것은 바로 아래 절
+- 도구: 시험 `node tools/tests/ability_shot.js <접두어> <인물> <종류>`(서버 8802), 소리 넣은 영상 `node tools/tests/ability_video.js <저장.mp4> <인물> <종류,종류>`(약 4분, 불러오기는 clock.fastForward로 넘김)
+- 사용자에게 보낸 것: 시안 그림(검은 안개·악몽의 눈·유성우·화염 고리), 새 능력 영상 18초(로컬 화면)
+- 답을 기다리는 질문(캐릭터기술3이 다시 번호로 물을 것): 1 이대로 두고 배포되면 실제 주소에서 여섯 가지 확인(권장) / 2 효과를 더 크고 오래 보이게 조정(후보 A~D 한 장) / 3 전부 다 하기
+- 남은 일: 실제 주소에서 여섯 능력 확인(아직 안 함). 다른 인물(케이·네이비스·베스·픽시 등) 기술은 정한 것 없음. 네이비스 손바닥 레이저는 "네이비스4", 픽시 저주는 픽시 세션 일
+
 ## 저주와 마법 → "저주와마법2" 인수인계 (2026-12-12)
 
 - 브랜치 `claude/curse-ability`(커밋 0e0bb91, main c3af3b3에서 시작). 아직 배포 안 함
