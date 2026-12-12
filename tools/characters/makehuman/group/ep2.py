@@ -107,6 +107,7 @@ CAMS=[
  (31,34, np.array([0.32,1.95,2.15]), np.array([0.3,1.9,1.95]), np.array([0,1.05,-1.2]), np.array([0,1.02,-1.2]), 60,58),
 ]
 UPS={}
+exec(os.environ.get("CAMX",""))   # 시안용 카메라 바꿔 보기(예: CAMS[3]=(...))
 for KS in ARM+FACE+LOOKK: KS.sort(key=lambda k:k[0])
 def hand_at(i,t):
   h=HANDS['D']

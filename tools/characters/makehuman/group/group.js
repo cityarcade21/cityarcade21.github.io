@@ -12,15 +12,15 @@ const types={'.html':'text/html','.js':'application/javascript','.json':'applica
    if(mm)f=path.join(DIRS[+mm[1]],mm[2]);else if(u==='/'||u==='/index.html')f=path.join(GD,'page.html');else f=path.join(REPO,u);
    if(!fs.existsSync(f))return r.fulfill({status:404,body:''});r.fulfill({status:200,contentType:types[path.extname(f)]||'application/octet-stream',body:fs.readFileSync(f)})});
  await p.goto('http://local/index.html');await p.waitForTimeout(1000);
- await p.evaluate(async({MODELS,VW,VH})=>{
+ await p.evaluate(async({MODELS,VW,VH,process_env_GSOFT,process_env_GNOSELF})=>{
   const T=THREE,W=VW,H=VH;document.body.innerHTML='';const cv=document.createElement('canvas');cv.style.cssText='position:fixed;left:0;top:0;z-index:99999';document.body.appendChild(cv);
   const r=new T.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true});r.setSize(W,H);r.outputEncoding=T.sRGBEncoding;
-  r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
+  r.shadowMap.enabled=true;r.shadowMap.type=process_env_GSOFT?T.PCFShadowMap:T.PCFSoftShadowMap;
   const sc=new T.Scene();sc.background=new T.Color(0xbcd4ea);sc.fog=new T.Fog(0xbcd4ea,10,26);
   const hemi=new T.HemisphereLight(0xffffff,0x443344,0.45);sc.add(hemi);
   const k=new T.DirectionalLight(0xfff2e6,0.28);k.position.set(3,6,8);sc.add(k);
   const sideL=new T.DirectionalLight(0xffffff,0.75);sideL.position.set(-7,4,4);sc.add(sideL,sideL.target);
-  sideL.castShadow=true;sideL.shadow.mapSize.set(4096,4096);Object.assign(sideL.shadow.camera,{left:-3,right:3,top:3,bottom:-3,near:0.5,far:25});sideL.shadow.camera.updateProjectionMatrix();sideL.shadow.bias=-0.0004;sideL.shadow.normalBias=0.03;
+  sideL.castShadow=true;sideL.shadow.mapSize.set(4096,4096);Object.assign(sideL.shadow.camera,{left:-3,right:3,top:3,bottom:-3,near:0.5,far:25});sideL.shadow.camera.updateProjectionMatrix();sideL.shadow.bias=-0.0004;sideL.shadow.normalBias=0.03;if(process_env_GSOFT)sideL.shadow.radius=+process_env_GSOFT;
   const rim=new T.DirectionalLight(0xe8f0ff,0.45);rim.position.set(2,3.5,-6);sc.add(rim);
   const fill=new T.DirectionalLight(0xfff4ea,0.35);fill.position.set(6,3,-2);sc.add(fill);
   const floor=new T.Mesh(new T.PlaneGeometry(40,40),new T.MeshStandardMaterial({color:0x84868f,roughness:0.9,metalness:0}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;sc.add(floor);
@@ -41,7 +41,7 @@ const types={'.html':'text/html','.js':'application/javascript','.json':'applica
     if(m.nrm){pend++;mat.normalMap=L.load('/mh'+i+'/'+m.nrm,()=>{if(--pend==0)res()});mat.normalScale.set(0.8,0.8)}
     if(m.name=='body'){mat.roughness=0.52;mat.emissive=new T.Color(0x120503);mat.emissiveMap=t}
     if(['tiara','gear','earrings'].includes(m.name)){mat.metalness=0.4;mat.roughness=0.3}
-    const add=(mt,ord)=>{const me=new T.SkinnedMesh(g,mt);me.name=m.name;me.frustumCulled=false;me.renderOrder=ord;me.castShadow=!['hair','lashes','brows','eyes','teeth','tongue'].includes(m.name);me.receiveShadow=m.name!='eyes';g2.add(me);me.updateMatrixWorld(true);me.bind(skel,me.matrixWorld);if(mk.length){me.morphTargetInfluences=mk.map(()=>0);morphMeshes.push([me,mk])}};
+    const add=(mt,ord)=>{const me=new T.SkinnedMesh(g,mt);me.name=m.name;me.frustumCulled=false;me.renderOrder=ord;me.castShadow=!['hair','lashes','brows','eyes','teeth','tongue'].includes(m.name);me.receiveShadow=m.name!='eyes'&&!process_env_GNOSELF;g2.add(me);me.updateMatrixWorld(true);me.bind(skel,me.matrixWorld);if(mk.length){me.morphTargetInfluences=mk.map(()=>0);morphMeshes.push([me,mk])}};
     if(m.name=='hair'){mat.roughness=0.42;mat.transparent=false;mat.alphaTest=0.55;mat.depthWrite=true;const soft=mat.clone();soft.transparent=true;soft.alphaTest=0.04;soft.depthWrite=false;add(soft,5)}
     add(mat,m.order)}});
    const bd=n=>M.bones.find(x=>x.name===n);
@@ -71,7 +71,7 @@ const types={'.html':'text/html','.js':'application/javascript','.json':'applica
   const cam=new T.PerspectiveCamera(30,W/H,.05,100);
   window.__S={sc,r,T,W,H,qa,X,Y,Z,D2R,cam,MS,sideL,k,floor};
   window.use=i=>{const m=MS[i];Object.assign(__S,{g2:m.g2,BB:m.BB,M:m.M,morphMeshes:m.morphMeshes});window.setPose=m.setPose};
- },{MODELS,VW,VH});
+ },{MODELS,VW,VH,process_env_GSOFT:+(process.env.GSOFT||0),process_env_GNOSELF:process.env.GNOSELF==="1"});   // GSOFT=그림자 번짐 반지름(0: 예전 PCFSoft), GNOSELF=1: 사람 몸에 그림자 안 받음
  const spec=JSON.parse(fs.readFileSync(SPEC,'utf8'));
  await p.evaluate(spec.helpers);
  for(let i=0;i<spec.shots.length;i++){const lg=await p.evaluate(spec.shots[i]);if(lg)console.log(lg);await p.screenshot({path:OUT+'_'+i+'.png'})}
