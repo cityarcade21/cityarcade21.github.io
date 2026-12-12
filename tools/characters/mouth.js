@@ -6,7 +6,7 @@
 (function(){
 const sm=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)},lerp=(a,b,t)=>a+(b-a)*t;
 /* gap: 가장 크게 벌렸을 때 입술 사이 틈(입 반폭의 배수), corner: 입꼬리가 턱을 따라 내려가는 비율, lift: 윗입술 들림 */
-const DEF={gap:.62,corner:.3,lift:.07,teeth:1,teethLen:.07,tooth:0xcfc6ba,tongue:1,tong:0x8c3c44,purse:.24,wide:.12,push:.16,narrow:.4,hinge:.24,sealed:0,dark:0x4a1416,srgb:0};
+const DEF={gap:.62,corner:.3,lift:.07,teeth:1,teethLen:.07,tooth:0xcfc6ba,tongue:1,tong:0x8c3c44,purse:.24,wide:.12,push:.16,narrow:.4,hinge:.24,oval:2,sealed:0,dark:0x4a1416,srgb:0};
 const WHO={blackred:{chin:1,gap:.82,teeth:1,tongue:0,dark:0x141418,rim:0x26262b},oak:{teeth:0,tongue:0,gap:.85,dark:0x0a0604,flat:1,rim:0x0a0604},navis:{dark:0x0c1020,tong:0x2c3f78,tooth:0xaebbd6},deepdark:{gap:.74}};
 function setup(M,geo,head,opt){
   const o=Object.assign({},DEF,WHO[(opt&&opt.id)||'']||{},opt||{}),T=THREE,m=M.meshes.find(q=>q.name==='body'),P=m.pos,U=m.uv,n=P.length;
@@ -40,7 +40,7 @@ function setup(M,geo,head,opt){
   // 머리뼈에 붙은 정도(목·어깨는 안 움직이게)
   const hi=M.bones.findIndex(b=>b.name==='head'),hb=M.bones[hi],hwt=i=>{let w=0;for(let k=0;k<4;k++)if(m.skinIndex[i*4+k]===hi)w+=m.skinWeight[i*4+k];return w};
   const L=hb.tail[1]-hb.head[1],pz=hb.head[2]+.05*L,py=yL+o.hinge*L,r=zF-pz,th=o.gap*hw/r;   // 턱 관절(귀 앞) 자리, 가장 크게 벌릴 때 각도
-  const c=o.corner,D=[],R=[];   // D: 벌리기 이동량 [점, dx,dy,dz], R: 오므리기·넓히기 [점, 가로 세기(부호 포함), 앞으로 세기]
+  const c=o.corner,D=[],R=[],AX=[];   // D: 벌리기 이동량 [점, dx,dy,dz], R: 오므리기·넓히기 [점, 가로 세기(부호 포함), 앞으로 세기]
   for(let i=0;i<n;i++){const p=P[i];if(p[1]<yL-1.25*L||p[1]>yL+.5*L||p[2]<pz)continue;const h=inn[i]?1:Math.min(1,hwt(i)*2.5);if(h<.02)continue;   /* 턱 끝은 목뼈에도 걸려 있어 그대로 곱하면 입술만 내려가 턱 살을 덮는다 */
     const dx=Math.abs(p[0])/hw,vu=(p[1]-yU(p[0]))/hw,vl=(p[1]-yLo(p[0]))/hw,out=c*(1-sm(1,2.6,dx)),u=lerp(us[i]*(1-sm(.15,.3,-vl)),1,sm(.15,.3,vu));let w;   // 입술 선보다 분명히 아래는 아래쪽, 분명히 위는 위쪽
     if(o.sealed)w=sm(1.5,-1.1,(p[1]-yL)/hw)*(1-sm(1.2,3,dx));   // 복면(입술을 떼지 않음): 입술 선에서 끊기지 않게 코 밑에서 턱까지 이어서
@@ -49,10 +49,20 @@ function setup(M,geo,head,opt){
     w*=sm(pz,pz+.3*r,p[2])*h;let ay=0,az=0;
     if(w>1e-4){const a=th*w,y=p[1]-py,z=p[2]-pz,cs=Math.cos(a),sn=Math.sin(a);ay+=y*cs-z*sn-y;az+=y*sn+z*cs-z}   // 턱 관절을 축으로 아래·뒤로 돈다
     if(!o.sealed&&u>0)ay+=o.lift*hw*(1-sm(.2,1,dx))*(1-sm(0,.8,vu))*h*u;   // 윗입술은 조금 들린다
-    if(ay||az)D.push(i,0,ay,az);
+    if(ay||az){D.push(i,0,ay,az);AX.push(u,vu,vl)}
     const vv=(p[1]-yL)/hw,hz=(dx<=1?sm(0,1,dx):1-sm(1,2.6,dx))*Math.exp(-(vv/1.3)*(vv/1.3))*h*sm(pz,pz+.3*r,p[2]),fz=(1-sm(0,1.5,dx))*Math.exp(-(vv/1.1)*(vv/1.1))*h;
     if(hz>1e-3||fz>1e-3)R.push(i,-Math.sign(p[0])*hz*hw,fz*hw)}
-  const A=geo.attributes.position,o0=Float32Array.from(A.array),mo={A,o0,D,R,o,yL,zF,hw,L,py,pz,c:[0,yL,zF],open:0,round:0};
+  /* 둥글게(2026-12-12 입벌림개선2): 가장 크게 벌렸을 때 입술 선(벌어진 입 둘레)을 타원 목표에 맞춘다. 그냥 돌리면 윗선은 가운데가 평평하고 어깨에서 꺾이며, 아랫선은 가운데가 V로 처져 마름모·육각형처럼 보인다.
+     입술 선 점마다 목표와의 차이를 재고, 가로 자리로 이어 붙여 입술 살 전체에 옮긴다(입술 선에서 멀어질수록 줄임). 벌림 크기(가운데 위·아래 끝)는 그대로 둔다 */
+  if(o.oval&&!o.sealed){const di=new Map();for(let j=0;j<D.length;j+=4)di.set(D[j],j);
+    const y1=i=>{const j=di.get(i);return P[i][1]+(j===undefined?0:D[j+2])},xa=(Math.abs(P[cl][0])+Math.abs(P[cr][0]))/2*(o.ovalX||1),yc=(y1(cl)+y1(cr))/2,pe=o.oval,ell=x=>{const t=Math.min(1,Math.abs(x)/xa);return Math.pow(1-Math.pow(t,pe),1/pe)};
+    const mid=ch=>ch.reduce((a,i)=>Math.abs(P[i][0])<Math.abs(P[a][0])?i:a,ch[0]),bL=yc-y1(mid(c2)),bU=y1(mid(c1))-yc;
+    const cor=(ch,sg,b,on)=>{const q=[];for(const i of ch){if(i===cl||i===cr)continue;q.push([P[i][0],on?yc+sg*b*ell(P[i][0])-y1(i):0])}q.push([P[cl][0],0],[P[cr][0],0]);q.sort((a,b)=>a[0]-b[0]);
+      return x=>{if(x<=q[0][0]||x>=q[q.length-1][0])return 0;for(let k=1;k<q.length;k++)if(x<=q[k][0]){const a=q[k-1],b=q[k];return b[0]-a[0]<1e-6?b[1]:lerp(a[1],b[1],(x-a[0])/(b[0]-a[0]))}return 0}};
+    const fL=cor(c2,-1,bL,1),fU=cor(c1,1,bU,o.ovalU!==0),fw=o.ovalF||.6;
+    for(let j=0,k=0;j<D.length;j+=4,k+=3){const i=D[j],x=P[i][0],u=AX[k],vu=AX[k+1],vl=AX[k+2],h=inn[i]?1:Math.min(1,hwt(i)*2.5),gl=Math.exp(-Math.pow(Math.min(0,vl)/fw,2)),gu=Math.exp(-Math.pow(Math.max(0,vu)/fw,2));
+      D[j+2]+=lerp(fL(x)*gl,fU(x)*gu,u)*h}}
+  const A=geo.attributes.position,o0=Float32Array.from(A.array),mo={A,o0,D,R,o,yL,zF,hw,L,py,pz,c:[0,yL,zF],open:0,round:0,c1,c2};
   // 입 속: 입술 선에서 뒤로 들어가는 어두운 통 + 뒷면(모델의 입 안쪽 면은 뒤가 뚫려 있어 벌리면 머리 속·배경이 보인다). 윗니는 윗입술 뒤 얇은 띠
   const PT={},part=(k,me)=>{PT[k]=[me];if(head)head.add(me)};mo.PT=PT;
   if(head!==false){const hp=hb.head,ix=new Map(),ids=[];for(const i of sv){ix.set(i,ids.length);ids.push(i)}

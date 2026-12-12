@@ -674,7 +674,7 @@ if(window.EMBED){try{parent.__shell.ready()}catch(e){}}</script>
 
 <script src="stats-config.js?v=1"></script>
 <script src="lib/three.min.js"></script>
-<script src="tools/characters/mouth.js?v=2"></script>
+<script src="tools/characters/mouth.js?v=3"></script>
 <script src="lib/GLTFLoader.js"></script>
 <!--CITY-LOAD-->
 <script>
@@ -951,7 +951,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const wrapA=a=>{if(!isFinite(a))return 0;if(a>Math.PI||a<-Math.PI)a-=Math.PI*2*Math.round(a/(Math.PI*2));return a};   // 값이 엉뚱해도 끝없이 돌지 않게
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 /* 도시 설정(cities/<도시>/city.js)으로 시작 화면 글자 채우기 */
-const VERSION='0.377';
+const VERSION='0.379';
 document.title='City Arcade: '+CITY.name;
 if(CITY.intro){const I=CITY.intro,b=$('#cityIntro'),e=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));   // 도시 소개 카드(city.js intro{name,line,items:[{svg,text}]})
   b.innerHTML=`<div class="ciName">${e(I.name||CITY.label)}</div><div class="ciCard">${I.line?`<p>${e(I.line)}</p>`:''}${(I.items||[]).map(it=>`<div class="ciIt">${it.svg||''}<span>${e(it.text)}</span></div>`).join('')}</div>`;b.hidden=false;$('#title').classList.add('hasIntro')}
@@ -4751,9 +4751,10 @@ function kayModel(){   // 모델·그림은 한 번만 받아 걷는 케이와 �
       M.G.push({g,mat,order:m.order||0,name:m.name})}
     kayLit.M=Object.values(MC);kayLit();kayMouth.prep(M,J?'jack':BR?ch:'kay');done()})))}
 const KSC=.11;   // 케이 크기(모델 단위→m). 2026-12-06 사용자 승인: 행인보다 작아 보여 1.1배(.1 → .11), 걷는 케이·운전석 케이 모두
+const KSC_CH={pixie:.10};   // 인물별 크기: 요정은 1.1배를 빼고 원래 크기(154cm, 2026-12-12 픽시17 사용자 선택 "전체반영")
 function kayInst(M,seat){   // seat: 운전석이면 '<이름>_seat' 조각(베스 앉은 치마)을 원래 조각 대신 그린다
-    const T=THREE,root=new T.Group(),g2=new T.Group();g2.scale.setScalar(KSC);
-    let mn=1e9;for(const m of M.meshes)for(const q of m.pos)if(q[1]<mn)mn=q[1];g2.position.y=-mn*KSC+.01+(M.heel?M.heel.lift*10*KSC:0);root.add(g2);   /* heel.lift: Room1009 단위(몸 0.1배) → 몸 단위 ×10. 굽 높이만큼 몸을 올린다 */
+    const T=THREE,root=new T.Group(),g2=new T.Group(),ksc=KSC_CH[kayModel.ch]||KSC;g2.scale.setScalar(ksc);
+    let mn=1e9;for(const m of M.meshes)for(const q of m.pos)if(q[1]<mn)mn=q[1];g2.position.y=-mn*ksc+.01+(M.heel?M.heel.lift*10*ksc:0);root.add(g2);   /* heel.lift: Room1009 단위(몸 0.1배) → 몸 단위 ×10. 굽 높이만큼 몸을 올린다 */
     const bones=[],B={},BD={};
     for(const bd of M.bones){const bn=new T.Bone();bn.name=bd.name;BD[bd.name]=bd;const ph=bd.parent?BD[bd.parent].head:[0,0,0];bn.position.set(bd.head[0]-ph[0],bd.head[1]-ph[1],bd.head[2]-ph[2]);(bd.parent?B[bd.parent]:g2).add(bn);B[bd.name]=bn;bones.push(bn)}
     root.updateMatrixWorld(true);const skel=new T.Skeleton(bones);
@@ -4797,7 +4798,7 @@ const KS={y:-.02,z:.09,back:14,one:0};   const KS_ONE={ember:1};   // 인물별 
 const ksOne=()=>KS.one||KS_ONE[kayModel.ch]||0;   // 2026-12-06 사용자 선택 2번(살짝 기대어 앉음). 시안 docs/mockups/kay_drive_cands.jpg
 function kaySeat(inner,parts,m){
   kayModel().then(M=>{const I=kayInst(M,1),K=I.K,B=K.B,q=_kq,old=m.P.root;
-    I.root.position.set(.42,.74-K.g2.position.y-(B.Root.position.y+K.py)*KSC+KS.y,-.5+KS.z);I.root.visible=old.visible;if(K.wand)K.wand.visible=false;/* 요정 요술봉은 운전 중 숨김 */if(K.dust)K.dust.visible=false;inner.add(I.root);inner.remove(old);m.P.root=I.root;m.KD=I;if(m.T)m.T0=m.T;m.T=null;if(!kaySeat.L.some(a=>a[2]===m))kaySeat.L.push([inner,parts,m]);
+    I.root.position.set(.42,.74-K.g2.position.y-(B.Root.position.y+K.py)*K.g2.scale.x+KS.y,-.5+KS.z);I.root.visible=old.visible;if(K.wand)K.wand.visible=false;/* 요정 요술봉은 운전 중 숨김 */if(K.dust)K.dust.visible=false;inner.add(I.root);inner.remove(old);m.P.root=I.root;m.KD=I;if(m.T)m.T0=m.T;m.T=null;if(!kaySeat.L.some(a=>a[2]===m))kaySeat.L.push([inner,parts,m]);
     for(const s of ['l','r']){const sg=s==='l'?1:-1;
       B['thigh_'+s].quaternion.setFromAxisAngle(_kX,-88*DEG).multiply(q.setFromAxisAngle(_kZ,-sg*3*DEG));B['calf_'+s].quaternion.setFromAxisAngle(_kX,36*DEG);B['foot_'+s].quaternion.setFromAxisAngle(_kX,(-30+(K.heel?K.heel.foot:0))*DEG);if(K.heel&&K.heel.toe)B['ball_'+s].quaternion.setFromAxisAngle(_kX,-K.heel.toe*DEG);   // 다리를 앞으로 뻗어 발이 차 바닥 아래로 나오지 않게(1.1배에서 신발이 차 밑으로 보였음)
       ['index','middle','ring','pinky'].forEach(f=>{for(const j of ['01','02','03'])B[f+'_'+j+'_'+s].quaternion.setFromAxisAngle(K.fk[s],sg*((ksOne()&&s==='l')?18:55)*DEG)})}
