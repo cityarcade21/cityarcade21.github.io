@@ -4722,7 +4722,7 @@ function kayFit(dir){
 }
 // 고른 캐릭터(2026-12-07 사용자 선택: KAY·JACK). 시험은 주소 ?char=jack. 잭은 "Jack 남자캐릭터 설정" 세션 확정 모델(chars/jack/, 원본 tools/characters/makehuman/jack/), 옷 갈아입기 없음
 /* 베스(엘리자베스, 2026-12-11 공주5): 옷은 분홍 드레스(hero_game.json)와 72번 블랙 정장(suit_game.json) 중 무작위(사용자 결정). 시험은 ?fit=dress|suit */
-function bessFile(){const f=QS.get('fit');return (f==='suit'||(f!=='dress'&&Math.random()<.5))?'suit_game.json':'hero_game.json'}
+function bessFile(){const f=QS.get('fit'),su=f==='suit'||(f!=='dress'&&Math.random()<.5);window.__bessFit=su?'suit':'dress';return su?'suit_game.json':'hero_game.json'}
 function heroChar(){const q=QS.get('char');if(q==='jack'||q==='kay'||q==='blackred'||q==='pixie'||q==='navis'||q==='deepdark'||q==='ember'||q==='oak'||q==='bess')return q;try{return STATS.char()}catch(e){return 'kay'}}
 function kayModel(){   // 모델·그림은 한 번만 받아 걷는 케이와 운전석 케이가 함께 쓴다(geometry·material 공유)
   if(kayMP)return kayMP;const ch=heroChar(),J=ch==='jack',PX=ch==='pixie'||ch==='deepdark',BS=ch==='bess',BR=ch==='blackred'||PX||ch==='navis'||ch==='ember'||ch==='oak'||BS,dir=J?'chars/jack/':BR?'chars/'+ch+'/':'chars/kay/';kayModel.ch=J?'jack':BR?ch:'kay';/* 요정(2026-12-11 요정12): 블랙레드처럼 한 벌 모델 chars/pixie/pixie_game.json, 옷 갈아입기 없음, 팔 자세는 케이 값 */try{kayModel.fk=localStorage.getItem('ca-fit')||''}catch(e){kayModel.fk=''}kayModel.force=0;   /* 블랙레드(2026-12-10, 새인물 데드풀 세션 모델): 옷 갈아입기 없음, 팔 자세는 잭 값 */
@@ -5025,7 +5025,7 @@ const HIPS=window.__HS={dur:6,r:30,n:12,c:{sq:38,ln:35,rl:10,tw:6,sw:.04,bb:.05,
 const _hv=new THREE.Vector3(),_hv2=new THREE.Vector3(),_hv3=new THREE.Vector3(),_hq=new THREE.Quaternion(),_hq2=new THREE.Quaternion();
 function kayShake(K,w,dt){
   const F=window.__hf;let t,e;if(F){t=F.t;e=1}else{if(!(w.hs>0)){if(K.hsOn){K.hsOn=0;K.fc=-1;if(K.px0!==undefined)K.B.pelvis.position.x=K.px0;K.B.spine_02.quaternion.identity()}return}t=w.hst||0;e=Math.min(1,t*4,w.hs*4)}K.hsOn=1;
-  const c=(F&&F.c)||HIPS.c,B=K.B,q=_uq,s=Math.sin(t*c.f*6.2832),s2=Math.sin(t*c.f*12.566),sq=(c.sq||0)*DEG*e,ln=(c.ln||0)*DEG*e;
+  const c=(F&&F.c)||(window.__bessFit==='dress'&&HIPS.cd)||HIPS.c,B=K.B,q=_uq,s=Math.sin(t*c.f*6.2832),s2=Math.sin(t*c.f*12.566),sq=(c.sq||0)*DEG*e,ln=(c.ln||0)*DEG*e;
   // shp: 좌우 물결 모양(1보다 작으면 끝에서 머무르는 '내밀기'), el: 앞뒤를 탄력 있게(빠르게 튕기고 살짝 넘쳤다 돌아옴, ob 넘침 세기), pb: 앞뒤에 맞춰 골반 오르내림(m)
   // els: 좌우도 탄력 있게(ek 넘어가는 데 드는 박 비율), pbs: 좌우로 옮겨 갈 때 골반이 살짝 내려갔다 내밀 때 올라옴(m), ft: 발 모으기(도, 3 = 예전)
   const ph=(t*c.f)%1,ob=c.ob??1.7,bo=k=>{k=Math.min(1,k)-1;return 1+(ob+1)*k*k*k+ob*k*k},ek=c.ek??.35,wv=x=>x<.5?-1+2*bo(x/ek):1-2*bo((x-.5)/ek);
