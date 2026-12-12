@@ -5,7 +5,7 @@ const {chromium}=require('playwright'),fs=require('fs');
  p.on('pageerror',e=>console.log('ERR',e.message));
  const RT='/home/user/cityarcade21.github.io/room1009/outfits/';
  await p.route('**/chars/kay/hero_game.json*',r=>{const M=JSON.parse(fs.readFileSync(RT+'base.json'));M.meshes=M.meshes.filter(m=>!['slippers','teeth','tongue'].includes(m.name));r.fulfill({json:M})});
- await p.route(/chars\/kay\/(body|eyes|brows|lashes|hair|hoop)\.(jpg|png)/,r=>{const f=RT+r.request().url().split('/').pop().split('?')[0];fs.existsSync(f)?r.fulfill({path:f}):r.continue()});
+ await p.route(/chars\/kay\/(eyes|brows|lashes|hair|hoop)\.(jpg|png)/,r=>{const f=RT+r.request().url().split('/').pop().split('?')[0];fs.existsSync(f)?r.fulfill({path:f}):r.continue()});
  await p.goto('http://localhost:8815/casino/?fit=tee');await p.waitForTimeout(2500);
  await p.evaluate(async()=>{await kay.ready;await vipF.ready;document.querySelectorAll('#ttl').forEach(e=>e.style.display='none');vipSit();
   const T=THREE,S=window.__S2=new T.Scene();S.background=new T.Color(0x8d9299);S.add(new T.HemisphereLight(0xffffff,0x777777,1.0));const d=new T.DirectionalLight(0xffffff,.7);S.add(d);window.__DL=d;
