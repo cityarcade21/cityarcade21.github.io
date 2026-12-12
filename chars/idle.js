@@ -55,7 +55,7 @@ function build(M,W){const root=new T.Group(),B={},BD={},bones=[];
 function pose(K,W,t,a,u,ph){const B=K.B,e=a?sm(u/.22)*sm((1-u)/.22):0;
   const s=Math.sin((t+ph)*6.2832/6.5)*(1-.7*e),br=.5-.5*Math.cos((t+ph)*6.2832/3.8);            // 무게 옮기기, 숨
   let dx=.16*s,roll=1.2*s,sp=[-1.1*br,1.0*s,-1.6*s],hd=[.6*br,-.8*s,.9*s],cl={l:[.9*br,0],r:[.9*br,0]},fin=W.fin;
-  const A={l:{r:W.arm,f:W.fwd,e:W.el,t:0},r:W.wand?{r:W.wand.r,f:W.wand.f,e:W.wand.e,t:W.wand.t}:{r:W.arm,f:W.fwd,e:W.el,t:0}};let hang=W.hang;   // wand: 요술봉을 쥔 오른팔은 들어 올린 자세
+  const A={l:W.pl?{...W.pl}:{r:W.arm,f:W.fwd,e:W.el,t:0},r:W.pr?{...W.pr}:W.wand?{r:W.wand.r,f:W.wand.f,e:W.wand.e,t:W.wand.t}:{r:W.arm,f:W.fwd,e:W.el,t:0}};let hang=W.hang;   // wand: 요술봉을 쥔 오른팔은 들어 올린 자세
   if(a==='reach'){const k=sm((u-.08)/.3)*sm((1-u)/.3),st=1+.04*Math.sin(u*40)*k;                    // 기지개: 두 팔을 위로 쭉
     for(const n of ['l','r']){A[n].r+=(118-W.arm)*k*st;A[n].f+=10*k+55*Math.sin(Math.PI*k);A[n].e+=(78-W.el)*k;cl[n][0]+=12*k}
     sp[0]-=7*k;hd[0]-=11*k;fin=W.fin*(1-k)+4*k;hang*=1-k}
