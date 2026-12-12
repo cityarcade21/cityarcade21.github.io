@@ -23,7 +23,7 @@ const FIT_SHAPES=['tee','turtleneck','cocktail','officer','longtee','bunny','kal
 function fit(dir,J,want0){const want=want0||(J?null:new URLSearchParams(location.search).get('fit'));
  return fetch(dir+'outfits/list.json').then(r=>r.json()).then(Ls=>{Ls=Ls.filter(o=>J?o.id!=='bare_01':FIT_SHAPES.includes(o.shape));   /* 잭은 웃통 벗은 옷만 빼고 전부 무작위(2026-12-11 사용자 선택) */let it=want&&Ls.find(o=>o.id===want);
   if(!it){const sh=[...new Set(Ls.map(o=>o.shape))],s1=sh[Math.random()*sh.length|0],c=Ls.filter(o=>o.shape===s1);it=c[Math.random()*c.length|0]}
-  if(!it||it.shape==='tee')return null;return fetch(dir+'outfits/'+it.shape+'.json').then(r=>r.json()).then(O=>({O,tex:it.tex,id:it.id,base:it.base,heels:it.heels&&it.heels[Math.random()*it.heels.length|0]}))   /* heels: 하이힐 그림 목록 중 하나(승무원 2026-12-08) */}).catch(()=>null)}
+  if(!it||it.shape==='tee')return null;return fetch(dir+'outfits/'+it.shape+'.json').then(r=>r.json()).then(O=>(it.shape==='longtee'?fetch(dir+'outfits/longtee_cross.json').then(r=>r.json()).catch(()=>null):Promise.resolve(null)).then(X=>({O,X,tex:it.tex,id:it.id,base:it.base,heels:it.heels&&it.heels[Math.random()*it.heels.length|0]})))   /* X: 롱드레스 다리 꼬기용 속 몸(옆트임이 벌어질 때 속이 비지 않게, tools/casino/cross/make_under.py) 2026-12-12 */   /* heels: 하이힐 그림 목록 중 하나(승무원 2026-12-08) */}).catch(()=>null)}
 // ch: 'kay'(기본)·'jack'·'blackred'(2026-12-11 카지노 손님 시안). 잭은 옷 없는 몸 outfits/base.json + 옷 한 벌, 블랙레드는 한 벌 모델에서 칼(swords)을 뺀다. 캐릭터마다 한 번만 받는다
 const MPS={};
 function model(ch,want){ch=ch||'kay';const J=ch==='jack',PX=ch==='pixie',BR=ch==='blackred'||PX,dir='../chars/'+(J?'jack/':PX?'pixie/':BR?'blackred/':'kay/'),key=ch+'|'+(want||'');   /* pixie 요정(2026-12-11 요정12 부탁): 블랙레드처럼 한 벌 모델, 날개는 inst()에서 코드로 */
@@ -34,6 +34,7 @@ function model(ch,want){ch=ch||'kay';const J=ch==='jack',PX=ch==='pixie',BR=ch==
    if(F&&m.name==='body'){const hd=new Uint8Array(idx.length/3),H=F.O.hide;for(let k=0;k<H.length;k+=2)hd.fill(1,H[k],H[k]+H[k+1]);idx=[];for(let t=0;t<hd.length;t++)if(!hd[t])idx.push(m.idx[t*3],m.idx[t*3+1],m.idx[t*3+2])}
    MS.push(Object.assign({},m,{idx,ds:!!m.alpha||['shorts','tee'].includes(m.name)}))}
   if(F)for(const m of F.O.meshes)MS.push(Object.assign({},m,{tex:m.name==='skin'?'body.jpg':'outfits/'+(m.tex&&m.name==='heels'?(F.heels||m.tex):typeof F.tex==='object'?F.tex[m.name]:F.tex),ds:!!m.double}));
+  if(F&&F.X&&!J)for(const m of F.X.meshes)MS.push(Object.assign({},m,{tex:'body.jpg',cross:1}));
   for(const m of MS){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(m.pos.flat(),3));g.setAttribute('uv',new T.Float32BufferAttribute(m.uv.flat(),2));g.setIndex(m.idx);
    if(m.n)g.setAttribute('normal',new T.Float32BufferAttribute(m.n,3));else g.computeVertexNormals();
    g.setAttribute('skinIndex',new T.Uint16BufferAttribute(m.skinIndex,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(m.skinWeight,4));
@@ -41,7 +42,7 @@ function model(ch,want){ch=ch||'kay';const J=ch==='jack',PX=ch==='pixie',BR=ch==
    const hair=m.name==='hair',mat=new T.MeshLambertMaterial({map:t,skinning:true,side:m.ds?T.DoubleSide:T.FrontSide,transparent:!!m.alpha&&!hair,alphaTest:hair?.55:m.alpha?.35:0,depthWrite:!m.alpha||hair,emissive:KC.emi,emissiveMap:t});
    mat.color.setScalar(KC.bright);
    if(m.col){const c=[];for(const v of m.col)c.push(v,v,v);g.setAttribute('color',new T.Float32BufferAttribute(c,3));mat.vertexColors=true}
-   M.G.push({g,mat,order:m.order||0})}})))}
+   M.G.push({g,mat,order:m.order||0,cross:m.cross})}})))}
 function inst(M,g){
  const root=new T.Group(),g2=new T.Group();g2.scale.setScalar(KC.sc);
  let mn=1e9;for(const m of M.meshes)for(const q of m.pos)if(q[1]<mn)mn=q[1];g2.position.y=-mn*KC.sc+.01+(M.heel?M.heel.lift*10*KC.sc:0);root.add(g2);   /* heel.lift: Room1009 단위(몸 0.1배) → 몸 단위 ×10 */
@@ -49,12 +50,12 @@ function inst(M,g){
  for(const bd of M.bones){const bn=new T.Bone();bn.name=bd.name;BD[bd.name]=bd;const ph=bd.parent?BD[bd.parent].head:[0,0,0];bn.position.set(bd.head[0]-ph[0],bd.head[1]-ph[1],bd.head[2]-ph[2]);(bd.parent?B[bd.parent]:g2).add(bn);B[bd.name]=bn;bones.push(bn)}
  g.add(root);root.updateMatrixWorld(true);const skel=new T.Skeleton(bones);
  const dirOf=n=>{const b=BD[n];return new T.Vector3(b.tail[0]-b.head[0],b.tail[1]-b.head[1],b.tail[2]-b.head[2])};
- const K={heel:M.heel,B,BD,g2,root,ph:0,mv:0,py:B.pelvis.position.y,pz:B.pelvis.position.z,mn,Lt:dirOf('thigh_l').length(),Lc:dirOf('calf_l').length(),arm:{},fk:{}};
+ const K={heel:M.heel,B,BD,g2,root,ph:0,mv:0,py:B.pelvis.position.y,pz:B.pelvis.position.z,mn,Lt:dirOf('thigh_l').length(),Lc:dirOf('calf_l').length(),arm:{},fk:{},crossM:[]};
  for(const s of ['l','r']){const U=dirOf('upperarm_'+s),F=dirOf('lowerarm_'+s);K.arm[s]={La:U.length(),Lb:F.length(),U:U.normalize(),F:F.normalize(),E:U.clone().cross(_kZ)}}
  for(const s of ['l','r']){const sg=s==='l'?1:-1,h=n=>new T.Vector3().fromArray(BD[n].head),kn=h('pinky_01_'+s).sub(h('index_01_'+s)).normalize();K.fk[s]=kn}
  K.palm={};for(const s of ['l','r']){const h=n=>new T.Vector3().fromArray(BD[n].head),f=h('middle_01_'+s).sub(h('hand_'+s)).normalize(),n=new T.Vector3().crossVectors(K.fk[s],f);if(s==='r')n.negate();n.addScaledVector(f,-n.dot(f)).normalize();K.palm[s]={inv:new T.Matrix4().makeBasis(f,n,new T.Vector3().crossVectors(f,n)).invert()}}
  fingers(K,0);
- for(const o of M.G){const me=new T.SkinnedMesh(o.g,o.mat);me.frustumCulled=false;me.renderOrder=o.order;g2.add(me);me.updateMatrixWorld(true);me.bind(skel,me.matrixWorld)}
+ for(const o of M.G){const me=new T.SkinnedMesh(o.g,o.mat);me.frustumCulled=false;me.renderOrder=o.order;if(o.cross){me.visible=false;K.crossM.push(me)}g2.add(me);me.updateMatrixWorld(true);me.bind(skel,me.matrixWorld)}
  if(M.ch==='pixie'&&B.spine_03){   // 요정 날개 4장: 본편 index.html kayInst와 같은 모양(2026-12-11 요정12)
   const wm=new T.MeshBasicMaterial({color:0xdff6ff,transparent:true,opacity:.34,side:T.DoubleSide,depthWrite:false}),em=new T.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.75}),u=.95,wg=new T.Group();
   for(const sg of[1,-1])for(const [len,wid,ang,dy] of [[4.6,1.5,.55,.3],[3.4,1.1,-.35,-.7]]){const sh=new T.Shape();sh.moveTo(0,0);sh.bezierCurveTo(len*.3,wid,len*.85,wid*1.1,len,wid*.2);sh.bezierCurveTo(len*.9,-wid*.5,len*.4,-wid*.5,0,0);
@@ -175,8 +176,8 @@ window.makeKay=function(scene,o){o=o||{};
  g.play=(n,sp)=>{g.want=n;if(sp!==undefined)g.speed=sp};
  g.mixer=null;
  g.ready=model(o.ch,o.fit).then(M=>{K=inst(M,g);g.K=K;g.mixer={update(dt){K.t=(K.t||0)+dt;if(K.wand)K.wand.visible=g.want!=='sit';
-   if(g.want==='sit'){const k=JSON.stringify(KSIT)+JSON.stringify(KSOFA)+JSON.stringify(g.cross||0)+g.seat+g.position.y+g.rotation.y+KC.sc;if(sitK!==k||K.mv>0){K.mv=0;sit(K,g);sitK=k}lx=null;jig(K,dt,.4);return}
-   if(sitK){sitK='';K.B.hand_l.quaternion.identity();K.B.hand_r.quaternion.identity();fingers(K,0)}   // 일어서면 앉을 때 돌린 손목을 되돌린다(2026-12-07: 테이블에서 일어선 뒤 손바닥이 뒤를 향했음)
+   if(g.want==='sit'){const k=JSON.stringify(KSIT)+JSON.stringify(KSOFA)+JSON.stringify(g.cross||0)+g.seat+g.position.y+g.rotation.y+KC.sc;if(sitK!==k||K.mv>0){K.mv=0;sit(K,g);sitK=k;for(const me of K.crossM)me.visible=!!(g.cross&&g.seat!=null)}lx=null;jig(K,dt,.4);return}
+   if(sitK){sitK='';for(const me of K.crossM)me.visible=false;K.B.hand_l.quaternion.identity();K.B.hand_r.quaternion.identity();fingers(K,0)}   // 일어서면 앉을 때 돌린 손목을 되돌린다(2026-12-07: 테이블에서 일어선 뒤 손바닥이 뒤를 향했음)
    const x=g.position.x,z=g.position.z;let sp=0;if(lx!==null&&dt>0)sp=Math.min(3,Math.hypot(x-lx,z-lz)/dt);lx=x;lz=z;
    if(g.want!=='walk')sp=0;K.spF=(K.spF||0)+(sp-(K.spF||0))*Math.min(1,dt*10);
    walk(K,dt,K.spF<.05?0:K.spF);jig(K,dt,JIG.walk);
