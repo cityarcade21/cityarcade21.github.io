@@ -6,7 +6,7 @@ t=1.2;out=[];mix=np.zeros(SR*600,dtype=np.float32);prev=None;sec=0
 for i,x in enumerate(L):
   if 'sec' in x: sec=x['sec'];t+=0.6 if sec>1 else 0;out.append({'sec':sec,'title':x['title'],'t':t});continue
   if 'en' not in x:  # 행동만(가위바위보)
-    out.append({'n':x['n'],'act':x['act'],'t':t,'d':2.6});t+=2.6;continue
+    d=4.4 if '엉덩이' in x['act'] else 2.6;out.append({'n':x['n'],'act':x['act'],'t':t,'d':d});t+=d;continue
   a,sr=sf.read(f'{W}/{i:03d}.wav',dtype='float32');d=len(a)/SR
   if x.get('sim') and prev and prev.get('sim'): st=prev['t']+.12
   else:

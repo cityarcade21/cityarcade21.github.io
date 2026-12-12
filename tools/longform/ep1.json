@@ -434,74 +434,106 @@
 "act": ""
 },
 {
+"n": 59,
+"who": "b",
+"en": "A princess is also trained in the royal wiggle. Allow me to demonstrate. Properly.",
+"ko": "공주는 왕실식 엉덩이 흔들기도 배워요. 보여 드릴게요. 제대로",
+"act": ""
+},
+{
+"n": 60,
+"act": "베스가 뒤돌아서 엉덩이를 흔든다"
+},
+{
+"n": 61,
+"who": "k",
+"en": "Nobody asked for that!",
+"ko": "아무도 그거 안 시켰어!",
+"act": ""
+},
+{
+"n": 62,
+"who": "s",
+"en": "...Do it again.",
+"ko": "…한 번 더 해 봐",
+"act": ""
+},
+{
+"n": 63,
+"who": "b",
+"en": "One per video, darling.",
+"ko": "영상 하나에 한 번이에요, 자기",
+"act": "돌아서며"
+},
+{
 "sec": 5,
 "title": "서로 칭찬하기"
 },
 {
-"n": 59,
+"n": 64,
 "who": "k",
 "en": "Okay, new rule. Everyone says one nice thing.",
 "ko": "좋아, 새 규칙. 한 사람씩 좋은 말 하나씩",
 "act": ""
 },
 {
-"n": 60,
+"n": 65,
 "who": "s",
 "en": "Ugh. Fine. Kay... you never give up. Even when the car does.",
 "ko": "으. 알았어. 케이… 넌 절대 포기 안 해. 차가 포기해도",
 "act": ""
 },
 {
-"n": 61,
+"n": 66,
 "who": "k",
 "en": "Aww! Serena, you're scary, but you'd burn down a city for us.",
 "ko": "아앙! 세리나, 넌 무섭지만 우리 위해서라면 도시도 태울 애야",
 "act": ""
 },
 {
-"n": 62,
+"n": 67,
 "who": "s",
 "en": "Correct.",
 "ko": "정답",
 "act": ""
 },
 {
-"n": 63,
+"n": 68,
 "who": "b",
 "en": "My turn. Kay, your laugh is charming. Serena, your eyebrows are... decisive.",
 "ko": "제 차례요. 케이, 웃음소리가 매력적이에요. 세리나, 눈썹이… 단호하네요",
 "act": ""
 },
 {
-"n": 64,
+"n": 69,
 "who": "s",
 "en": "Was that a compliment?",
 "ko": "그거 칭찬이야?",
 "act": ""
 },
 {
-"n": 65,
+"n": 70,
 "who": "b",
 "en": "From a princess, everything is a compliment.",
 "ko": "공주가 하는 말은 다 칭찬이에요",
 "act": ""
 },
 {
-"n": 66,
+"n": 71,
 "who": "k",
 "en": "Now say something nice about Bess.",
 "ko": "이제 베스한테 좋은 말 해 줘",
 "act": ""
 },
 {
-"n": 67,
+"n": 72,
 "who": "s",
 "en": "...Her crown is shiny.",
 "ko": "…왕관이 반짝거려",
 "act": "한참 생각"
 },
 {
-"n": 68,
+"n": 73,
 "who": "b",
 "en": "I'll take it.",
 "ko": "받아들일게요",
@@ -512,42 +544,42 @@
 "title": "마무리"
 },
 {
-"n": 69,
+"n": 74,
 "who": "k",
 "en": "That's us! Subscribe and come drive with us!",
 "ko": "우리가 이래! 구독하고 같이 달리자!",
 "act": ""
 },
 {
-"n": 70,
+"n": 75,
 "who": "s",
 "en": "Hit the bell. Or I'll find you.",
 "ko": "알림 눌러. 안 그러면 찾아간다",
 "act": ""
 },
 {
-"n": 71,
+"n": 76,
 "who": "b",
 "en": "Like the video, darlings. A princess remembers her loyal subjects.",
 "ko": "좋아요 눌러 주세요, 여러분. 공주는 충성스러운 백성을 기억해요",
 "act": ""
 },
 {
-"n": 72,
+"n": 77,
 "who": "b",
 "en": "Now. About that hot dog.",
 "ko": "자. 그 핫도그 말인데요",
 "act": "셋이 돌아서다가"
 },
 {
-"n": 72,
+"n": 77,
 "who": "s",
 "en": "I said after.",
 "ko": "끝나고라고 했잖아",
 "act": ""
 },
 {
-"n": 72,
+"n": 77,
 "who": "k",
 "en": "It IS after!",
 "ko": "지금이 끝났잖아!",
