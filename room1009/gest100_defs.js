@@ -1,5 +1,5 @@
 // Room1009 새 몸짓 100개 데이터(2026-12-12 룸1009호7). 엔진은 gest100.js. 승인 전: ?kind=word&g=m001 처럼 이름으로만 나옴
-(()=>{const H=H100,FI=FI100,F=F100,sn=x=>Math.sin(Math.PI*2*x);
+(()=>{const H=H100,FI=FI100,F=F100,E=R9.E,sn=x=>Math.sin(Math.PI*2*x);
 const at=(h,d,fn)=>[h[0],h[1].map((v,i)=>v+(d?d[i]:0)),h[2],fn];   // 손 자리를 조금 옮김
 const wob=(ax,amp,hz,ph=0)=>t=>{const v=amp*Math.sin(Math.PI*2*(hz*t+ph));return ax=='x'?[v,0,0]:ax=='y'?[0,v,0]:[0,0,v]};
 const T={f:[88,88,92,95],t:0};   // 엄지 척
