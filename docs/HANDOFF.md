@@ -398,6 +398,19 @@
 - 화면 확인 요령: 실제 주소는 `?at=lon,lat`로 출발하면 가까운 길 한가운데에 놓여 원하는 방향이 잘 안 나온다. 로컬에서는 index.html의 `placeOnEdge(player,e7,...)` 뒤에 임시로 `xzTMP=x,z&hdTMP=각도`(앞 방향 = sin h, cos h; h=3.14가 북쪽) 코드를 넣고 찍은 뒤 커밋 전에 꼭 지운다. 시작 화면은 `window.__cityReady` 뒤 `#start`를 click()
 - 주의: extras.js?v 번호는 모든 도시가 같이 쓴다. main을 합칠 때 번호가 겹치면 하나 올린다. CHANGELOG 합칠 때 이미 번호 붙은 줄이 번호 없이 중복으로 남지 않게 본다
 
+## PO14 → PO15 인수인계 (2026-12-12)
+
+- 지금 PO 세션은 "PO15". 브랜치 `claude/po2-passenger-mission`(다른 세션 커밋도 올라옴. 푸시가 거절되면 fetch 후 merge)
+- PO14가 한 것
+  - CLAUDE.md 규칙 추가(사용자 요청): 게임 제작 업무에 부정적 견해 금지·게임 캐릭터 판단 금지 → main 반영됨
+  - 블랙레드 카드 소개 문구 "Never shuts up"(사용자 선택) → 0.367 반영
+  - 네이비스 손바닥 레이저·휴대폰 공격 버튼(claude/sweet-cray-pnoyua 033ed34, PO9가 넘김) 합쳐 요청 → 0.368 반영
+  - 새 인물 OAK 게임 연결(사용자 결정: 8번째 OAK "Grows on you.", 9번째 BESS): CHARS·heroChar·kayModel·KA.oak(잭 값)·idle.js WHO.oak·img/chars/oak.webp, 전용 대사 OLINES 182줄·목소리 sfx/oak/(음량 기본 1.1). **배포 세션에 요청함(커밋 28efef0), 실제 주소 확인은 아직**. `git fetch origin main` 후 index.html에 `const OLINES=`가 있으면 올라간 것
+  - 207 SHOGUN: 그림 시안 `docs/mockups/men_207_shogun.jpg`에서 사용자가 B·C·D를 골라 "3D로 보여줘" → "새인물쇼군1" 세션(session_01CejgdCUnBmBz7xj6W9Tvs5, 브랜치 claude/new-char-shogun)이 진행. PO는 그 일을 하지 않음
+- **사용자가 답하지 않은 것(= 안 함)**: 오크를 지붕 있는 차에 태워 머리 가지 뚫림 확인·앉은 높이 맞추기(오픈카·걷기만 로컬 확인함) / 실제 주소 확인(요정·블랙레드 자막 'Pixie:'·'Blackred:'과 sfx 200, 고르기 화면 줄 맞춤, 블랙레드 문구, 네이비스 레이저 ?char=navis 내려서 X, 오크 ?char=oak와 고르기 3쪽 SERENA·OAK·BESS)
+- 시험 요령: 서버 8802(`python3 -m http.server 8802 --bind 127.0.0.1`, 끝나면 바로 끔), `window.__cityReady` 기다린 뒤 `#start`를 evaluate로 누름(page.click은 시간 초과). 첫 대사·목소리를 꼭 나오게 하려면 시작 전에 `Math.random=()=>.1`. kayMurmur·kaySay는 밖에서 못 부름. 카드 사진은 `node tools/characters/card_photo.js <id> <저장.png>` 후 webp로 저장
+- 나머지는 아래 "PO13 → PO14" 절 그대로
+
 ## PO13 → PO14 인수인계 (2026-12-12)
 
 - PO14(2026-12-12): 블랙레드 문구 "Never shuts up" 적용, 네이비스 레이저(sweet-cray 033ed34) 합쳐 배포 요청, 새 인물 OAK 게임 연결(8번째, 베스 9번째. 전용 대사 OLINES 182줄·목소리 sfx/oak/ 연결됨, 음량은 기본 1.1). 오크 지붕 있는 차 운전석 뚫림은 확인 못 함(오픈카·걷기만 확인). 207 SHOGUN은 "새인물쇼군1" 세션(session_01CejgdCUnBmBz7xj6W9Tvs5, 브랜치 claude/new-char-shogun)이 3D 시안 B·C·D 진행
