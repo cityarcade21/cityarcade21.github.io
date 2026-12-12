@@ -40,7 +40,7 @@ add('m029','눈 비비기',{k:[{t:700,ik:{r:['head',[-.04,.03,.11],[-1,-1,-.2],t
 add('m030','이마 짚고 "아이고"',{k:[{t:700,ik:{r:at(H.browR,[.03,.0,-.02])},p:{handR:FI.open,head:[12,0,-4]},f:F.closed,h:1700},{t:700,ik:{},f:F.smile,h:100}]});
 add('m031','귀걸이 만지작',{k:[{t:800,ik:{l:at(H.earL,[.0,-.06,.03],t=>[0,.01*Math.sin(t*8),0])},p:{handL:FI.pinch,head:[0,-10,-12]},f:F.smirk,aim:.4,h:1900},{t:700,ik:{},aim:0,h:100}]});
 add('m032','목선 쓰다듬기',{k:[{t:900,ik:{r:at(H.neckR,[-.02,.02,-.01])},p:{handR:FI.soft,head:[-8,10,-14]},f:F.dreamy,h:600},{t:1200,ik:{r:at(H.collarR,[.04,0,.02])},h:400},{t:700,ik:{},h:100}]});
-add('m033','쇄골 따라 손가락 긋기',{k:[{t:800,ik:{r:at(H.collarR,[0,.01,.03])},p:{handR:FI.point,head:[6,6,0]},f:F.sly,h:200},{t:1500,ik:{r:at(H.collarL,[-.03,.01,.03])},p:{head:[6,-6,0]},aim:.6,h:500},{t:700,ik:{},aim:0,h:100}]});
+add('m033','쇄골 따라 손가락 긋기',{k:[{t:800,ik:{r:['spine_03',[-.03,.18,.19],[-1,-1,-.2]]},p:{handR:FI.soft,head:[6,6,0]},f:F.sly},{t:300,p:{handR:FI.point},h:200},{t:1500,ik:{r:['spine_03',[-.15,.17,.12],[-1,-1,-.2]]},p:{head:[6,-6,0]},aim:.6,h:500},{t:300,p:{handR:FI.soft}},{t:700,ik:{},aim:0,h:100}]});
 add('m034','손가락 살짝 깨물기',{k:[{t:800,ik:{r:at(H.lipsR,[-.01,-.005,.02])},p:{handR:FI.point,head:[6,0,8]},f:F.bite,aim:.5,h:2000},{t:700,ik:{},aim:0,h:100}]});
 add('m035','윙크',{k:[{t:500,p:{head:[0,0,9]},f:F.smile,h:300},{t:250,f:F.winkL,h:500},{t:300,f:F.smile,h:900},{t:500,f:null,p:{head:[0,0,0]},h:100}]});
 add('m036','눈 감았다 뜨며 미소',{k:[{t:800,f:F.closed,p:{head:[-6,0,0]},h:700},{t:900,f:F.smile,p:{head:[2,0,6]},h:1300}]});
