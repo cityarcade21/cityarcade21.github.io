@@ -226,5 +226,5 @@ OLD KING(올드킹, 파일·코드 이름 odin)은 늙은 왕 인물이다. 흰 
 9. The runes say: keep going. (룬이 말한다. 계속 가라)
 10. Just an old man, out for a ride. (드라이브 나온 늙은이일 뿐이다)
 
-## 기술: 지팡이 던지기 othrow (1)
-1. Old King: Fly true, my staff. (날아가라, 내 지팡이야)
+## 기술: 벼락 내리꽂기 obolt (1)
+1. Old King: Strike from the sky! (하늘이여, 내리쳐라!)

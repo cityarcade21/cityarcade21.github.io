@@ -1,0 +1,38 @@
+<!doctype html><meta charset="utf-8"><title>올드킹 벼락 기술 시안</title>
+<style>
+body{margin:0;background:#141420;font-family:'Noto Sans KR',sans-serif;color:#eee;width:390px;padding:14px 10px 20px;box-sizing:border-box}
+h2{margin:4px 4px 4px;font-size:20px}.s{margin:0 4px 12px;font-size:12px;color:#aaa}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}.k{background:#22222f;border-radius:14px;overflow:hidden}
+.pic{position:relative;height:260px;background:linear-gradient(#2b3046 0,#59607a 60%,#55555e 60%,#46464e)}
+.pic>img{position:absolute;bottom:0;height:200px;transform:translateX(-50%)}
+.pic svg{position:absolute;inset:0;width:100%;height:100%}
+.lb{position:absolute;left:8px;top:8px;background:#ffcc33;color:#222;font-weight:900;border-radius:8px;padding:1px 9px;font-size:17px;z-index:3}
+.t{padding:8px 10px 12px}.t b{font-size:15px}.t p{margin:4px 0 0;font-size:12px;color:#bbb;line-height:1.4}
+</style>
+<h2>OLD KING 기술: 벼락 내리꽂기</h2><div class="s">대사 "Strike from the sky!" — 꽂히는 모습 후보</div>
+<div class="g">
+<div class="k"><div class="pic"><span class="lb">A</span><img src="odin_cut_np.png" style="left:30%"><svg viewBox="0 0 185 260" class="fx" data-v="A"></svg></div>
+<div class="t"><b>앞에 큰 벼락 하나</b><p>앞길에 굵은 벼락이 꽂혀 박힌 채 번쩍이고, 둘레가 튕겨 나감</p></div></div>
+<div class="k"><div class="pic"><span class="lb">B</span><img src="odin_cut_np.png" style="left:22%"><svg viewBox="0 0 185 260" class="fx" data-v="B"></svg></div>
+<div class="t"><b>세 줄기 차례로</b><p>앞으로 벼락 세 줄기가 차례로 꽂히며 길을 따라 나아감</p></div></div>
+<div class="k"><div class="pic"><span class="lb">C</span><img src="odin_cut_np.png" style="left:50%"><svg viewBox="0 0 185 260" class="fx" data-v="C"></svg></div>
+<div class="t"><b>둘레에 벼락 고리</b><p>몸 둘레에 벼락 여섯 줄기가 원으로 꽂혀 가까운 것을 밀어냄</p></div></div>
+<div class="k"><div class="pic"><span class="lb">D</span><img src="odin_cut_np.png" style="left:24%"><svg viewBox="0 0 185 260" class="fx" data-v="D"></svg></div>
+<div class="t"><b>경찰차에 꽂힘</b><p>가장 가까운 경찰차 위로 벼락이 꽂혀 차가 잠깐 멈춤</p></div></div>
+</div>
+<script>
+function bolt(x,yTop,yBot,w,seed){let r=seed,R=()=>(r=(r*9301+49297)%233280)/233280;const n=7;let p=[[x+(R()-.5)*20,yTop]];for(let i=1;i<=n;i++){const y=yTop+(yBot-yTop)*i/n;p.push([x+(i<n?(R()-.5)*26:0),y])}
+ const d='M'+p.map(q=>q.join(',')).join(' L');let br='';for(let i=2;i<5;i++){const q=p[i];br+=`<path d="M${q[0]},${q[1]} l${(R()-.5)*30},${12+R()*10} l${(R()-.5)*14},10" stroke="#fff6b0" stroke-width="${w*.35}" fill="none" opacity=".8"/>`}
+ return `<g filter="url(#gw)">${br}<path d="${d}" stroke="#ffe14d" stroke-width="${w*1.8}" fill="none" stroke-linejoin="round" opacity=".55"/><path d="${d}" stroke="#fffbe0" stroke-width="${w}" fill="none" stroke-linejoin="round"/></g>`}
+function hit(x,y,s){let h=`<ellipse cx="${x}" cy="${y}" rx="${26*s}" ry="${6*s}" fill="rgba(255,230,90,.35)" stroke="#ffe66b" stroke-width="1.5"/>`;
+ for(let i=0;i<7;i++){const a=Math.PI*(1+i/6);h+=`<line x1="${x}" y1="${y}" x2="${x+Math.cos(a)*22*s}" y2="${y+Math.sin(a)*14*s+4}" stroke="#fff3a0" stroke-width="1.6"/>`}
+ h+=`<path d="M${x},${y} l-10,6 l-8,3 M${x},${y} l12,5 l9,6 M${x},${y} l2,8" stroke="#1d1d22" stroke-width="1.6" fill="none"/>`;
+ h+=`<polygon points="${x-4*s},${y-2} ${x+4*s},${y-2} ${x},${y+6*s}" fill="#fffbe0"/>`;return h}
+const cloud='<g fill="#1b1e2c" opacity=".9"><ellipse cx="40" cy="8" rx="60" ry="20"/><ellipse cx="120" cy="4" rx="70" ry="22"/><ellipse cx="170" cy="12" rx="40" ry="16"/></g>';
+const car=(x,y)=>`<g transform="translate(${x},${y})"><rect x="-30" y="-14" width="60" height="16" rx="4" fill="#f2f2f2" stroke="#222"/><rect x="-18" y="-24" width="34" height="12" rx="3" fill="#222"/><rect x="-6" y="-28" width="12" height="4" fill="#e33"/><rect x="0" y="-28" width="6" height="4" fill="#36f"/><circle cx="-18" cy="3" r="6" fill="#111"/><circle cx="18" cy="3" r="6" fill="#111"/><text x="-14" y="-3" font-size="7" font-weight="900" fill="#14a">POLICE</text></g>`;
+const V={A:()=>cloud+bolt(130,10,205,6,3)+hit(130,205,1.4),
+ B:()=>cloud+[[95,225,4,5],[128,205,5,9],[160,188,6,13]].map(([x,y,w,s])=>bolt(x,10,y,w,s)+hit(x,y,.8)).join(''),
+ C:()=>{let h=cloud;[[22,232],[60,246],[130,246],[165,232],[40,214],[146,214]].forEach(([x,y],i)=>h+=bolt(x,10,y,3.5,i*7+2)+hit(x,y,.6));return h},
+ D:()=>cloud+car(135,200)+bolt(135,10,180,6,21)+`<g stroke="#fff3a0" stroke-width="1.5">${[0,1,2,3,4,5].map(i=>{const a=i/6*Math.PI*2;return `<line x1="${135+Math.cos(a)*30}" y1="${190+Math.sin(a)*14}" x2="${135+Math.cos(a)*42}" y2="${190+Math.sin(a)*20}"/>`}).join('')}</g><text x="96" y="236" fill="#fff36b" stroke="#a33" stroke-width=".8" font-weight="900" font-size="18">ZZAK!</text>`};
+document.querySelectorAll('.fx').forEach(s=>s.innerHTML='<defs><filter id="gw" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'+V[s.dataset.v]());
+</script>
