@@ -1,5 +1,5 @@
 // 둥글게 서기 + 자세 도구
-window.CIRCLE=(R,angs)=>{__S.MS.forEach((m,i)=>{const a=angs[i]*__S.D2R;m.g2.position.x=R*Math.sin(a);m.g2.position.z=R*Math.cos(a);m.g2.rotation.y=a+Math.PI;m.g2.updateWorldMatrix(true,true)})};
+window.CIRCLE=(R,angs)=>{__S.MS.forEach((m,i)=>{const a=angs[i]*__S.D2R;const r=Array.isArray(R)?R[i]:R;m.g2.position.x=r*Math.sin(a);m.g2.position.z=r*Math.cos(a);m.g2.rotation.y=a+Math.PI;m.g2.updateWorldMatrix(true,true)})};
 const STANDPOST=(BB,qa,Z)=>{for(const [n,sg] of [['l',1],['r',-1]]){BB['thigh_'+n].quaternion.multiply(qa(Z,-sg*5.5));BB['foot_'+n].quaternion.multiply(qa(Z,sg*5.5));BB['clavicle_'+n].quaternion.multiply(qa(Z,sg*(-7)))}};
 const fixDown=n=>{const {T,BB,g2}=__S;g2.updateWorldMatrix(true,true);const lo=BB['lowerarm_'+n],h=BB['hand_'+n];const gq=g2.getWorldQuaternion(new T.Quaternion());const e=lo.getWorldPosition(new T.Vector3()),hp=h.getWorldPosition(new T.Vector3());const f=hp.sub(e).normalize();const down=new T.Vector3(0,-1,0).applyQuaternion(gq);const q=new T.Quaternion().setFromUnitVectors(f,down);const bw=lo.getWorldQuaternion(new T.Quaternion());const pw=lo.parent.getWorldQuaternion(new T.Quaternion()).invert();lo.quaternion.copy(pw.multiply(q.multiply(bw)));g2.updateWorldMatrix(true,true)};
 // 머리 위치(세계)
@@ -17,7 +17,7 @@ window.POSE=(i,o)=>{use(i);const {BB,qa,X,Y,Z,T,g2}=__S;
  STANDPOST(BB,qa,Z);
  for(const s of ['l','r'])if(!arms[s]||(o.down||[]).includes(s))fixDown(s);
  if(o.w)for(const n of ['clavicle_l','clavicle_r','upperarm_l','upperarm_r','lowerarm_l','lowerarm_r','hand_l','hand_r'])if(o.w[n])wdir(n,o.w[n]);
- hand('l',o.hl||'relax');hand('r',o.hr||'relax');g2.updateWorldMatrix(true,true)};
+ hand('l',o.hl||'relax');hand('r',o.hr||'relax');if(o.yoga){yoga(o.yoga,{});}g2.updateWorldMatrix(true,true)};
 window.SHOOT=(c,t,fov)=>{const {cam,r,sc,W,H}=__S;cam.fov=fov||30;cam.aspect=W/H;cam.updateProjectionMatrix();cam.position.set(...c);cam.lookAt(...t);r.render(sc,cam);return ''};
 
 FACES.talk={'mouth-open':0.32,'mouth-corner-puller':0.1};
