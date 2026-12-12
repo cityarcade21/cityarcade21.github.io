@@ -5029,10 +5029,10 @@ function kayShake(K,w,dt){
   // shp: 좌우 물결 모양(1보다 작으면 끝에서 머무르는 '내밀기'), el: 앞뒤를 탄력 있게(빠르게 튕기고 살짝 넘쳤다 돌아옴, ob 넘침 세기), pb: 앞뒤에 맞춰 골반 오르내림(m)
   // els: 좌우도 탄력 있게(ek 넘어가는 데 드는 박 비율), pbs: 좌우로 옮겨 갈 때 골반이 살짝 내려갔다 내밀 때 올라옴(m), ft: 발 모으기(도, 3 = 예전)
   const ph=(t*c.f)%1,ob=c.ob??1.7,bo=k=>{k=Math.min(1,k)-1;return 1+(ob+1)*k*k*k+ob*k*k},ek=c.ek??.35,wv=x=>x<.5?-1+2*bo(x/ek):1-2*bo((x-.5)/ek);
-  // els 2: 튕기듯 내밀고 출렁이며 멈춤(dmp 잦아드는 빠르기, osc 출렁임 수), 박마다 무릎이 쿵 내려갔다 올라옴(pbs m, dk 내려갔다 오는 박 비율)
+  // els 3: 부드럽게 이어지는 좌우(k 클수록 옆에서 조금 머묾), 옆에 닿을 때마다 무릎이 부드럽게 내려갔다 올라옴(pbs) / els 2: 튕기듯 내밀고 출렁이며 멈춤(dmp 잦아드는 빠르기, osc 출렁임 수), 박마다 무릎이 쿵 내려갔다 올라옴(pbs m, dk 내려갔다 오는 박 비율)
   const p4=(ph+.75)%1,kk=(p4%.5)/.5,elo=k=>1-Math.exp(-(c.dmp??5)*k)*Math.cos((c.osc??4)*Math.PI*k);
-  const ue=c.el?wv(ph):Math.cos(t*c.f*6.2832),sp=c.els===2?(p4<.5?-1+2*elo(kk):1-2*elo(kk)):c.els?wv(p4):c.shp?Math.sign(s)*Math.pow(Math.abs(s),c.shp):s;
-  const dip=c.els===2?Math.sin(Math.PI*Math.min(1,kk/(c.dk??.4))):1-Math.min(1,Math.abs(sp));
+  const ue=c.el?wv(ph):Math.cos(t*c.f*6.2832),sp=c.els===3?Math.tanh((c.k??1.6)*s)/Math.tanh(c.k??1.6):c.els===2?(p4<.5?-1+2*elo(kk):1-2*elo(kk)):c.els?wv(p4):c.shp?Math.sign(s)*Math.pow(Math.abs(s),c.shp):s;
+  const dip=c.els===3?s*s:c.els===2?Math.sin(Math.PI*Math.min(1,kk/(c.dk??.4))):1-Math.min(1,Math.abs(sp));
   const rl=(c.rl||0)*DEG*sp*e,tw=(c.tw||0)*DEG*sp*e,sw=(c.sw||0)*sp*e,bb=((c.bb||0)*Math.abs(s2)+(c.pb||0)*(1-ue)/2+(c.pbs||0)*dip)*e,LL=K.Lt+K.Lc,sc=K.g2.scale.x||1;
   B.pelvis.position.y=K.py-LL*(1-Math.cos(sq))-bb/sc;B.pelvis.position.x=(K.px0??(K.px0=B.pelvis.position.x))+sw/sc;
   B.pelvis.quaternion.setFromAxisAngle(_kY,tw).multiply(q.setFromAxisAngle(_kZ,rl));
