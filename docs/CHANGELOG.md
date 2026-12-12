@@ -1038,3 +1038,4 @@
 - (0.372) 2026-12-12 세리나7: 세리나 운전 자세 D(왼팔 문에 걸치고 한 손 운전, KS_ONE, 시안 docs/mockups/serena_drive_cands.jpg), 운전 중 마법 쓸 때 1.5초 오른손을 앞으로 뻗고 손바닥 펴기(kayDrive m.cast, 사용자 선택 3번)
 - (0.373) 2026-12-12 단체4: 동작 100가지 모음 tools/characters/pose_lib.js + pose100.js·pose_shot.js, group_photo.html 목표를 몸에 붙임·골반 숙임 hip·발바닥 flat·손 모양, 스킬 group-photo에 기록(사진은 커밋 안 함)
 - 2026-12-12 입벌림개선1: 게임 인물 9명 말할 때 입 벌리기 공용 모듈 tools/characters/mouth.js(입술 선 자동 찾기, 턱 관절 돌리기, 입 속·윗니·혀, 소리로 입 모양) + 확인 도구 mouth_test.html·mouth_shot.js·mouth_talk.js(게임·롱폼 연결 전)
+- 2026-12-12 입벌림개선1: 스킬 talk-mouth(말할때입벌림) 저장
