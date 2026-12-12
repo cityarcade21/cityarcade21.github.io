@@ -210,3 +210,10 @@
 - 가슴 모으기 후보(맨몸 모델에 `pixie/gather.py <모델> <출력> tx`): A 지금 / B 0.12 / C 0.22 / D 0.32(가운데 맞닿음). 상반신 d 2.6·ty 1.3, 정면·35°·옆, 조명은 shots_b40 post. 사진은 스크래치만. 고르면 make_witch.sh에 gather 단계를 넣어야 함(옷·코트는 모은 몸으로 다시 만들기)
 - 가슴 모으기 결과(사용자 "1"): **A 지금 그대로**. gather 단계 넣지 않음
 - armIK 늘림(2026-12-12): 목표를 g2 좌표로 `{abs:[[손목],[손바닥]]}`, yoga 자세와 함께 쓸 때 `opt.after`(setPose가 지운 다리·몸통을 wdir로 되살리고 골반 자리 복원). 머리 공을 서 있는 몸 기준으로 재되 지금 head 뼈 자리로 옮김(앉으면 머리가 내려가서 예전엔 공이 허공에 남음). 예: 투명 의자에 앉아 손을 허벅지에 — 스크래치 shots_sit2.json
+
+## "마녀7" → "사진2" 인수인계 (2026-12-12, 인물 사진 일)
+
+- 사용자 요청 "사진2 세션에서 이어서 1 2": ① `.claude/skills/arm-ik/SKILL.md`에 앉은 자세(yoga)와 함께 쓰는 법 더하기 — `{abs:[[손목],[손바닥]]}` 목표, `opt.after`로 setPose가 지운 yoga 다리·몸통을 wdir로 되살리고 골반 자리 복원, 머리 공은 지금 head 뼈 자리 기준(앉으면 머리가 내려감, 예전엔 공이 허공에 남아 팔이 얼굴 앞으로 감) ② 네 명(케이·딥다크·세리나·네이비스) 투명 의자 두 자세(A 손을 허벅지에 / B 다리 꼬고 손을 무릎에)를 정면(yaw 0)·옆(yaw −90)으로도 찍어 한 장(세로줄 = 인물, 가로줄 = 자세×각도)
+- 장면 만드는 법(스크래치가 사라졌을 수 있으니 다시 짤 것): yoga.js `yoga(P0,o)`로 다리·몸통 방향(허벅지 [±0.12,−0.02,1], 종아리 [±0.02,−1,0.05], 발 [±0.05,−0.35,0.94]; B는 왼 허벅지 [−0.2,0.2,1]·종아리 [−0.15,−0.8,0.5]·발 [−0.1,−0.5,0.85]) → 팔은 armIK abs 목표(허벅지 뼈 thigh→calf 사이 A 0.35·0.62, 위로 0.42 / B 두 손 모두 왼 허벅지 0.55·0.85와 0.5·0.8, 위로 0.45) → 카메라 고정 `o.d=4.3;o.ty=0.72;o.cy=0.72`(tx·tz는 groundFrame 값 그대로 두기, 0으로 두면 화면 오른쪽으로 쏠림). 조명은 shots_yoga20 첫 장면 post의 ';' 뒤. `EXTRA=yoga.js,armik.js VW=340 VH=560`
+- 네 명 맨몸 모델 만들기: 딥다크 `LIFT= SOFT= CFG=<shoes no_delete> bash witch/make_witch.sh` 후 coat·cat·moon·book·shoes 빼고 body 그림 skin_base.jpg / 케이 `room1009/outfits/base.json`에서 slippers 빼기(MHDIR에 room1009/outfits 그림 복사) / 세리나 `EM_GAME=0 bash ember/make_ember.sh`(재료폴더에 mpfb·sysx 이름, 머리 1677) 후 shoes 빼기 / 네이비스는 `claude/sweet-cray-pnoyua` 브랜치의 `tools/characters/makehuman/vega/`를 스크래치로 꺼내 vega.json shoes에 no_delete → `STAGE1=1 make_vega.sh` → paint_vega.py에 SKINONLY(목 아래 칠을 되돌림, 스크래치 복사본에만 넣었음) → shoes 빼기. 재료는 위 "마녀7 → 딥다크8" 항목
+- 성인 네 명의 맨몸 사진은 CLAUDE.md 규칙대로 지시대로 찍고, 커밋하지 않고 스크래치 파일로만 보냄. **픽시는 어린 캐릭터라 맨몸·마네킹·밀착 옷 어느 것으로도 성인 맨몸 사진과 나란히 세우지 않고, 따로도 몸 사진을 만들지 않음**(이 세션에서 "마법으로 옷 벗겨진 픽시" 요청 뒤 거절함)
