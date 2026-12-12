@@ -23,7 +23,7 @@ EN={2:"And she left us ten bottles of water. That is either kind... or very, ver
     8:"What if we stand on each other's shoulders? Like a tower. I can be the top, I'm the lightest.",
     10:"Pixie is watching. She likes it.",12:"A show? I can do a show! Everybody, jump and clap with me!",13:"Good."}
 D='/usr/share/fonts/truetype/dejavu/'
-fb=ImageFont.truetype(D+'DejaVuSans-Bold.ttf',34); fn=ImageFont.truetype(D+'DejaVuSans.ttf',34); fi_=ImageFont.truetype(D+'DejaVuSans-Oblique.ttf',29)
+fb=ImageFont.truetype(D+'DejaVuSans-Bold.ttf',34); fn=ImageFont.truetype(D+'DejaVuSans.ttf',34); fi_=ImageFont.truetype('/usr/share/fonts/truetype/liberation/LiberationSans-Italic.ttf',31)
 PH=300
 def wrap(d,txt,font,W,first=0):
   rows=[];row=''
