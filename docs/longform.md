@@ -40,5 +40,5 @@
 - 1~3화 아홉 명이 한 줄(살짝 굽은 줄)로 섬. 왼쪽부터 오크·잭·세리나·베스·케이·픽시·네이비스·블랙레이·딥다크. 장소는 1화와 같음
 - 대본: `tools/longform/ep4_build.py` → `ep4.json`(104줄, 읽기용 `docs/longform_script_ep4.md`), 3분 41초
 - 만드는 순서: ① `python3 tools/longform/ep4_build.py` ② `python tools/longform/voices.py tools/longform/ep4.json <kokoro모델> <wav폴더>`(voices.py에 r·n·d 추가, 아홉 목소리 모두 게임과 같음) ③ `python tools/longform/timeline_c.py ep4.json <wav폴더> <폴더>`(동시에 말하는 줄은 소리를 반으로) ④ `node tools/longform/render4.js timeline.json <NotoSansKR.ttf> 부분.mp4 시작초 끝초 30`(네 부분 동시, 조각 앞 1.5초를 미리 돌려 이음매가 튀지 않음) ⑤ ffmpeg concat + voice.wav(loudnorm -16)
-- render4.js: render2.js의 입 찾기를 아홉 명에 씀(블랙레이는 가면이라 안 염, 오크는 그린 입). 화면 W 아홉 다 / G 말하는 사람과 양옆(얼굴이 잘리는 사람은 숨김) / U 상체 / F 얼굴. 소개 첫 줄과 다 같이 말하는 줄은 W, 1.1초 안 되는 줄은 G. 특수: 9 픽시 다람쥐 쪽, 19 핫도그 쪽, 48 블랙레이 손 흔듦, 81~82 케이 고개 숙임(F), 88 뒤로 다 같이 오른쪽(핫도그) 봄
+- render4.js: 입은 공용 입 모듈 `tools/characters/mouth.js`(브랜치 claude/ecstatic-darwin-hvocsj에서 가져옴, 스킬 talk-mouth). timeline_c.py가 줄마다 다섯 띠 소리 세기(F)를 넣고 Mouth.track(peak .8)으로 벌림·오므림. 화면 W 아홉 다 / G 말하는 사람과 양옆(얼굴이 잘리는 사람은 숨김) / U 상체 / F 얼굴. 소개 첫 줄과 다 같이 말하는 줄은 W, 1.1초 안 되는 줄은 G. 특수: 9 픽시 다람쥐 쪽, 19 핫도그 쪽, 48 블랙레이 손 흔듦, 81~82 케이 고개 숙임(F), 88 뒤로 다 같이 오른쪽(핫도그) 봄
 - 시험: `STILLS=초,초`, `MT=1`(입 열고 닫은 얼굴), `DBG=1`
