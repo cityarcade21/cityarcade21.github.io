@@ -986,13 +986,24 @@
 - 2026-12-12 PO13: 요정(PIXIE) 전용 대사 182줄·목소리 연결(사용자 승인, af_jessica 1.1, `PLINES`, `sfx/pixie/` 182개, 음량 .98, 자막·소리 켬). 도시별 대사는 없음(네이비스와 같음). 만들기 `tools/voice/pixie_lines.py`
 - 2026-12-12 PO13: 고르기 카드 이름·설명 줄 맞춤(설명이 한 줄인 카드가 가운데로 내려앉던 것 → 단추 내용을 위쪽 맞춤, 이름 줄 높이 24px 통일). 사용자 요청
 - 요정 거북목 고침: 서기·걷기·달리기와 고르기 카드에서 목을 14도 세움(KA.pixie.nk, idle.js nk, 사용자 선택 C). 어깨 펴기 시험 값 __sb·__co 추가(기본 0). 어깨도 6도 뒤로(sb, 사용자 선택 A)
+- 요정 마법 걸린 모습(흰 띠 톱·반바지) 게임용 모델 저장: chars/pixie/pixie_magic_game.json·body_magic.jpg(게임 연결 전)
+- 요정 목 길이 85% + 키 158cm(모델 약 0.959배): chars/pixie/pixie_game.json·pixie_magic_game.json(사용자 선택 1 5)
 - (0.364) 2026-12-12 배포: 요정 거북목·어깨 말림 고침(KA.pixie nk·sb, idle.js v=365)
 - 2026-12-12 사진2: arm-ik 스킬에 앉은 자세(yoga)와 쓰는 법(opt.after·start·허벅지 위 목표·가운데 맞추기) 더함
 - 딥다크 고르기 카드 자세 C(왼손 허리·오른손 얼굴 옆 마법 손짓, 사용자 B): chars/idle.js 팔별 값 pl·pr 추가 + img/chars/deepdark.webp 다시 찍음(딥다크9)
 - (0.365) 2026-12-12 배포: 딥다크 피부 이음선·점 지움, 초승달 머리 장식 뺌, 고르기 카드 대기 손가락 굽힘(idle.js v=366)
+- 카지노 손님 요정에 요술봉(별 봉 A): 서 있거나 걸을 때 오른손에 쥐고 앉으면 숨김(casino/kay.js v=6, 사용자 선택)
 - 2026-12-12 PO13: 블랙레드 전용 대사 114줄·목소리 114개 연결(데드풀대사1 세션이 2026-12-11에 만든 것, 사용자 승인·목소리 am_puck+am_fenrir 반반 1.08, 브랜치 claude/beautiful-hamilton-1uxj4x @ 57ffb8d에서 `sfx/blackred/`·`docs/BLACKRED_LINES.md`·`tools/voice/blackred_lines.py` 가져옴). index.html `BLINES`, 음량 .74, 자막·소리 켬. door 대사 없음(사용자 요청) → `line()`이 없는 상황은 cargo·cruise로 돌림, meta(제4의 벽) 6줄은 cruise에 30% 섞음. 카드 소개 문구 "Mercenary with a mouth"(사용자 선택 3)
 - 2026-12-12 CLAUDE.md: 게임 제작 업무에는 부정적 견해 금지, 게임 캐릭터 판단 금지(사용자 요청, 모든 세션)
 - (0.366) 2026-12-12 배포: 딥다크 고르기 카드 자세(idle.js v=367) + 네이비스 가슴 65% 모델 + 요정 대사 182줄·블랙레드 대사 114줄 목소리 + 고르기 카드 줄 맞춤 + CLAUDE.md 규칙 한 줄
+- 2026-12-12 블랙레드 카드 소개 문구 "Never shuts up"(사용자 선택)
 - 2026-12-12 공주5: main 합침(인물 7명 넘기기 화면) → 2×2 대신 main 방식, 베스 8번째(3쪽). 대사 이름 BSLINES(BLINES는 블랙레드), 없는 상황은 main의 line() 대체(cargo·cruise)
+- 2026-12-12 인물 능력: 딥다크 까마귀 떼(경찰차 3초 멈춤)·세리나 화염 벽(뒤 경찰 4초 막음). 오른쪽 둥근 버튼(PC G키), 다시 쓰기 30초, 쓰는 순간 1.5초 뒤돌아보기. 시험 tools/tests/ability_shot.js (브랜치 claude/curse-ability)
+- 2026-12-12 인물 능력 조건(사용자 선택 3+무작위): 경찰에게 쫓길 때만 버튼이 보이고, 15~40초 무작위로 켜져 10초 동안만 쓸 수 있음. 불 벽 안쪽 경찰은 벽 뒤로 밀림
+- 2026-12-12 인물 능력 추가: 딥다크 검은 안개·악몽의 눈, 세리나 유성우·화염 고리. 켜질 때마다 셋 중 하나 무작위(사용자 선택 "3 3")
+- (0.367) 2026-12-12 배포: 인물 능력(딥다크 까마귀 떼·세리나 화염 벽, #b-ab·G키) + 새 인물 베스(BESS) 8번째 + 요정 목 85%·키 158cm·카지노 요정 요술봉(kay.js v=6) + 블랙레드 문구 Never shuts up + CLAUDE.md 규칙 2줄(업무 방해 금지·알몸 보기)
+- 요정 반짝이 A 날개 가루: 걸을 때 날개 뒤에서 잔잔히 흘러내림(index.html kayInst K.dust·kayDust, 운전 중 숨김, 사용자 선택 A). 이름 PIXIE·소개 문구 'Small but trouble' 확정(사용자 선택)
+- 2026-12-12 네이비스4: NAVIS 손바닥 레이저(사용자 선택 B: 굵은 빔·한 손·왼손 받침, 시안 docs/mockups/navis_laser_ABCD.jpg). 걸을 때 X·왼쪽 클릭·휴대폰 새 버튼(t-atk, 부스터 자리)으로 쏨. 사거리 15m·폭 ±0.9m 가장 가까운 행인 한 명, 맞으면 충격파·뒤로 넘어짐·별+1. 휴대폰 공격 버튼은 모든 인물에(다른 인물은 PUNCH, 사용자 선택 2). 코드: index.html LZ·laser·stepLaser·kayLaser, sfx('laser')
+- (0.368) 2026-12-12 배포: 요정 날개 가루 + 인물 능력 4개(딥다크 검은 안개·악몽의 눈, 세리나 유성우·화염 고리) + 네이비스 손바닥 레이저·휴대폰 공격 버튼 #t-atk(다른 인물 PUNCH)
 - 2026-12-12 베스6: 베스 기술 엉덩이 흔들기(내린 상태 PC X·왼쪽 클릭이 베스만 공격 대신 기술, 6초·걸으면 멈춤·다시 누르면 연장, 사용자 선택 B 무릎 짚고 숙여 흔들기 `HIPS`·`kayShake`·`bessShake`). 30m 안 행인 최대 12명이 앞·양옆 부채꼴로 모여 박수·환호(행인 상태 'fan', 소리 clap·whistle), 끝나면 1~2초 뒤 흩어짐. 시안 docs/mockups/bess_hips_cands.jpg, 시험 tools/tests/bess_shake_test.js·hips_sheet.js. 휴대폰 버튼은 아직 없음
 - 2026-12-12 베스6: 흔들기 전용 대사 10줄(`BSLINES.shake`, docs/BESS_LINES.md 맨 아래) + 목소리 sfx/bess/shake_0~9.mp3(bess_lines.py 그대로), 기술 시작할 때마다 한 줄(자막·목소리). 듣기 docs/mockups/bess_shake_lines.mp3
