@@ -18,12 +18,12 @@ await p.evaluate(async([POSE,tl,W,H])=>{const T=THREE,sc=window.__scene,{QS,kayM
   const f=new FontFace('KR','url(/__kr.ttf)');await f.load();document.fonts.add(f);
   sc.traverse(o=>{if(o.isMesh)o.visible=true});if(wk.P)wk.P.root.traverse(o=>o.visible=false);
   const CAM=[244.2,1.55,816.3],POS={k:[243.45,814.2,22],s:[244.05,813.8,0],b:[244.8,814.2,-22]},CH={k:'kay',s:'ember',b:'bess'},C={};
-  for(const w of ['k','s','b']){QS.set('char',CH[w]);QS.set('fit',w==='b'?'dress':'cocktail_01');reset();const _r=Math.random;Math.random=()=>0;const M=await kayModel();Math.random=_r;
+  for(const w of ['k','s','b']){QS.set('char',CH[w]);QS.set('fit',w==='b'?'dress':w==='s'?'coat':'cocktail_01');reset();const _r=Math.random;Math.random=()=>0;const M=await kayModel();Math.random=_r;
     const {root,K}=kayInst(M);const [x,z,yo]=POS[w];root.position.set(x,0.0,z);root.rotation.y=Math.atan2(CAM[0]-x,CAM[2]-z)+yo*Math.PI/180;sc.add(root);kayWalk(K,0,0);
     const rc=new T.Raycaster();rc.camera=new T.PerspectiveCamera();rc.set(new T.Vector3(x,60,z),new T.Vector3(0,-1,0));const h=rc.intersectObjects(sc.children,true).filter(q=>q.object.isMesh);if(h.length)root.position.y=h[0].point.y;
     C[w]={root,K,base:null,hy:0,hx:0,g:0,fx:0};
     const rot=(bn,ax,dg,wd)=>{const bo=K.B[bn];if(!bo)return;const R=new T.Quaternion().setFromAxisAngle(new T.Vector3(...ax),dg*Math.PI/180);if(wd){root.updateMatrixWorld(true);const Pw=new T.Quaternion(),Gw=new T.Quaternion();bo.parent.getWorldQuaternion(Pw);K.g2.getWorldQuaternion(Gw);const Rw=Gw.clone().multiply(R).multiply(Gw.clone().invert());bo.quaternion.premultiply(Pw.clone().invert().multiply(Rw).multiply(Pw))}else bo.quaternion.premultiply(R)};
-    C[w].rot=rot;for(const [bn,ax,dg,wd] of POSE[CH[w]])rot(bn,ax,dg,wd);
+    C[w].rot=rot;C[w].rest=Object.fromEntries(Object.entries(K.B).map(([n,bo])=>[n,bo.quaternion.clone()]));for(const [bn,ax,dg,wd] of POSE[CH[w]])rot(bn,ax,dg,wd);
     C[w].base=Object.fromEntries(Object.entries(K.B).map(([n,bo])=>[n,bo.quaternion.clone()]));
     // 입(2026-12-12 사용자: 입 속이 너무 시커멓다 → 공용 모듈 tools/characters/mouth.js, 스킬 talk-mouth): 입술 고리로 위아래를 가르고 턱을 돌려 벌림, 입 속 통·윗니·혀
     const bodyN=M.meshes.find(m=>m.name==='body').pos.length;let bg=null;root.traverse(o=>{if(o.isSkinnedMesh&&o.geometry.attributes.position.count===bodyN)bg=o.geometry});
@@ -35,10 +35,10 @@ await p.evaluate(async([POSE,tl,W,H])=>{const T=THREE,sc=window.__scene,{QS,kayM
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
   const L=tl.L.filter(e=>e.who||e.act),SEC=tl.L.filter(e=>e.sec);
   const NAME={k:['KAY','#3ad6a8'],s:['SERENA','#ff4a4a'],b:['BESS','#ff8ad8'],ks:['KAY·SERENA','#ffd34a']};
-  const CAP={9:'무승부…?',10:'억지 주장',15:'팩트 체크',19:'정신 승리',22:'???',32:'전과 있음',40:'비둘기 전용 의자',44:'단칼 거절',47:'이사 (?)',52:'폭탄 발언',53:'동시 반응',62:'칭찬… 맞죠?',66:'고민 중…',67:'쿨하게 수용'};
+  const CAP={9:'무승부…?',10:'억지 주장',15:'팩트 체크',19:'정신 승리',22:'???',32:'전과 있음',40:'비둘기 전용 의자',44:'단칼 거절',47:'이사 (?)',52:'폭탄 발언',53:'동시 반응',59:'왕실 조기 교육',61:'진심',67:'칭찬… 맞죠?',71:'고민 중…',72:'쿨하게 수용'};
   // 화면 고르기: 1.6초 넘는 한 사람 줄은 그 사람 가까이, 나머지는 셋 다
   // 화면(2026-12-12 사용자: 계속 풀샷이면 지루함): W 셋 다, G 말하는 사람 쪽으로 다가간 셋, U 한 사람 상체, F 한 사람 얼굴(U·F는 옆 사람을 숨겨 잘린 얼굴이 안 나오게)
-  {const cyc=['U','G','F','U','F','G'],FORCE={52:'F',53:'W',66:'F',71:'W'};let k=0,sec1=false;
+  {const cyc=['U','G','F','U','F','G'],FORCE={52:'F',53:'W',58:'U',60:'W',61:'F',62:'W',71:'F',76:'W'};let k=0,sec1=false;
     for(const e of tl.L){if(e.sec){sec1=true;continue}if(!e.who)continue;
       if(FORCE[e.n])e.shot=FORCE[e.n];else if(e.who.length>1||e.sim||e.d<1.3||sec1)e.shot='W';else e.shot=cyc[k++%cyc.length];sec1=false}}
   for(const w of ['k','s','b']){C[w].root.updateMatrixWorld(true);C[w].hp0=new T.Vector3();C[w].K.B.head.getWorldPosition(C[w].hp0);C[w].ry=C[w].root.rotation.y;C[w].px=C[w].root.position.x}
@@ -56,14 +56,20 @@ await p.evaluate(async([POSE,tl,W,H])=>{const T=THREE,sc=window.__scene,{QS,kayM
       let ty={k:8,s:0,b:-8}[w],tx=0;const who=sp?w:(lastSpk&&!lastSpk.includes(w)?lastSpk[lastSpk.length-1]:null);
       if(!sp&&who){const order='ksb';ty=order.indexOf(who)>order.indexOf(w)?26:-26}
       if(cur&&cur.n===53&&t<cur.t+cur.d+1.2&&w!=='b'){ty=30;tx=-4}
-      if(nxt&&nxt.n===66&&w==='s'&&t>nxt.t-1.5){ty=-12;tx=-10}   // 고민: 위를 봄
-      if(cur&&cur.n===71&&t>cur.t+.4){ty=w==='b'?40:34}   // 핫도그 쪽
+      if(nxt&&nxt.n===71&&w==='s'&&t>nxt.t-1.5){ty=-12;tx=-10}   // 고민: 위를 봄
+      if(cur&&cur.n===76&&t>cur.t+.4){ty=w==='b'?40:34}   // 핫도그 쪽
+      if(w==='b'&&c.turn>.5){ty=0;tx=0}
+      // 베스 엉덩이 흔들기(2026-12-12 롱폼2, 사용자 선택 C: 허리에 손 얹고 크게 천천히 8자): 줄 59에서 돌아서고 줄 62에서 다시 돌아옴
+      if(w==='b'){const A=L.find(e=>e.n===59&&!e.who),R=L.find(e=>e.n===62&&e.who);c.turn=0;if(A&&R){const tn=sm(A.t,A.t+.7,t)*(1-sm(R.t-.1,R.t+.6,t)),hs=sm(A.t+.6,A.t+1.1,t)*(1-sm(R.t-.6,R.t-.15,t)),hp=sm(A.t+.2,A.t+.7,t)*(1-sm(R.t-.4,R.t+.1,t));
+        c.root.rotation.y=c.ry+Math.PI*tn;c.turn=tn;c.root.position.x=c.px;
+        if(hp>.01){const AR=['upperarm_l','lowerarm_l','upperarm_r','lowerarm_r'],B0=AR.map(n=>B[n].quaternion.clone());AR.forEach(n=>B[n].quaternion.copy(c.rest[n]));c.rot('upperarm_l',[0,0,1],40,0);c.rot('lowerarm_l',[0,0,1],-100,0);c.rot('upperarm_r',[0,0,1],-40,0);c.rot('lowerarm_r',[0,0,1],100,0);AR.forEach((n,i)=>B[n].quaternion.copy(B0[i].slerp(B[n].quaternion,hp)))}   // 허리에 손(모은 손에서 천천히 바뀜)
+        if(hs>.01){const wv=(t-A.t)*9.5,a=18*hs*Math.sin(wv),y=12*hs*Math.sin(2*wv);c.rot('pelvis',[0,0,1],a,0);c.rot('pelvis',[0,1,0],y,1);c.rot('spine_01',[0,0,1],-a*.75,0);c.rot('spine_02',[0,1,0],-y*.8,1);c.root.position.x=c.px+.06*hs*Math.sin(wv)}}}
       const k=1-Math.exp(-dt*7);c.hy+=(ty-c.hy)*k;c.hx+=(tx-c.hx)*k;c.g+=((sp?1:0)-c.g)*(1-Math.exp(-dt*5));
       const nod=c.g*(2.6*Math.sin(t*6.1+ph)+1.4*Math.sin(t*9.7+ph*2));
       c.rot('neck_01',[0,1,0],c.hy*.4,1);c.rot('head',[0,1,0],c.hy*.6,1);c.rot('head',[1,0,0],c.hx+nod,1);
       // 손짓
       const gs=c.g*(14+10*Math.sin(t*3.3+ph));
-      if(w==='k')c.rot('lowerarm_l',[1,0,0],-gs,1);if(w==='s'){c.rot('lowerarm_r',[1,0,0],-gs,1);c.rot('lowerarm_l',[1,0,0],-gs*.4,1)}if(w==='b')c.rot('spine_03',[0,1,0],c.g*3*Math.sin(t*2.1),1);
+      if(w==='k')c.rot('lowerarm_l',[1,0,0],-gs,1);if(w==='s'){c.rot('lowerarm_r',[1,0,0],-gs,1)}if(w==='b')c.rot('spine_03',[0,1,0],c.g*3*Math.sin(t*2.1),1);
       // 가위바위보
       const rps=L.find(e=>e.n===8&&!e.who);if(rps&&t>rps.t-.2&&t<rps.t+rps.d+.3){const u=t-rps.t,up=sm(-.2,.2,u)*(1-sm(rps.d,rps.d+.3,u)),sh=u<1.4?Math.abs(Math.sin(u*Math.PI/.45))*22:0;
         const arm=w==='k'?'l':'r';if(w==='b'){c.rot('lowerarm_r',[0,1,0],-30*up,1);c.rot('lowerarm_r',[1,0,0],60*up,1)}c.rot('upperarm_'+arm,[1,0,0],-28*up,1);c.rot('lowerarm_'+arm,[1,0,0],(-35-sh)*up,1)}
@@ -73,8 +79,8 @@ await p.evaluate(async([POSE,tl,W,H])=>{const T=THREE,sc=window.__scene,{QS,kayM
     for(const w of ['k','s','b'])C[w].root.updateMatrixWorld(true);
     // 카메라
     const e2=L.filter(e=>e.who&&e.t<=t+.05).pop();let sh=e2?e2.shot:'W',sw=e2?e2.who[0]:'s',st=e2?e2.t:0;
-    if(t<3)sh='W';if(cur&&!cur.who)sh='W';
-    if(nxt&&nxt.n===66&&t>nxt.t-1.5){sh='F';sw='s';st=nxt.t-1.5}
+    if(t<3)sh='W';if(cur&&!cur.who){sh='W';if(cur.n===59&&t>cur.t+1.3){sh='H';sw='b';st=cur.t+1.3}}
+    if(nxt&&nxt.n===71&&t>nxt.t-1.5){sh='F';sw='s';st=nxt.t-1.5}
     const solo=sh==='F'||sh==='U'||sh==='H';for(const w of ['k','s','b'])C[w].root.visible=window.__faceCam?true:(!solo||w===sw);
     let cp,lp;const dr=Math.sin(t*.37)*.015,dz=Math.sin(t*.29)*.01,push=1-.035*Math.min(1,(t-st)/4);
     if(sh==='W'){cp=[CAM[0]+dr,CAM[1]+dz,CAM[2]+.15];lp=[244.1,1.3,814.0]}
@@ -101,7 +107,7 @@ await p.evaluate(async([POSE,tl,W,H])=>{const T=THREE,sc=window.__scene,{QS,kayM
       if(!sim){const [nm,col]=NAME[subs[0].who];g.font='900 34px KR';const nw=g.measureText(nm).width;g.fillStyle=col;g.fillRect(W/2-nw/2-18,H-262,nw+36,48);g.fillStyle='#111';g.textAlign='center';g.fillText(nm,W/2,H-226)}
       stroke(ko,W/2,H-140,58,'#fff200',10);stroke(en,W/2,H-74,38,'#ffffff',8)}
     // 예능 자막
-    for(const e of L){const cap=CAP[e.n];if(!cap)continue;const u=t-e.t-(e.n===66?-1.6:.15);if(u<0||u>2.2)continue;const s=u<.18?.6+.4*u/.18*1.15:u<.3?1.15-(u-.18)/.12*.15:1;
+    for(const e of L){const cap=CAP[e.n];if(!cap)continue;const u=t-e.t-(e.n===71?-1.6:e.n===59?1.4:.15);if(u<0||u>2.2)continue;const s=u<.18?.6+.4*u/.18*1.15:u<.3?1.15-(u-.18)/.12*.15:1;
       const heads=['k','s','b'].filter(w=>C[w].root.visible).map(w=>{const v=new T.Vector3();C[w].K.B.head.getWorldPosition(v);v.y+=.08;v.project(cam);return [(v.x+1)/2*W,(1-v.y)/2*H]});
       const cand=[[W/2,150],[W*.22,170],[W*.78,170],[W*.22,520],[W*.78,520],[W/2,560]];let best=cand[0],bd=-1;
       for(const [cx,cy] of cand){let d=1e9;for(const [hx,hy] of heads){const ex=Math.max(0,Math.abs(cx-hx)-260),ey=Math.max(0,Math.abs(cy-hy)-150);d=Math.min(d,Math.hypot(ex,ey))}if(d>bd+1){bd=d;best=[cx,cy]}}

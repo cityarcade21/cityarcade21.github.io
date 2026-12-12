@@ -1035,4 +1035,5 @@
 - 롱폼2: 1화 후보 시안 도구(tools/longform/cand.js), 배경음악 만들기(tools/longform/bgm.py)
 - 2026-12-12 롱폼1: 1화 render.js 입을 공용 모듈 tools/characters/mouth.js(talk-mouth, ecstatic-darwin 브랜치에서 가져옴)로 바꿈. timeline.py가 다섯 띠(60fps)를 계산해 Mouth.track으로 음절마다 열고 닫음(사용자: 입 속이 너무 시커멓다)
 - 롱폼2: 1화 입 고치기는 다른 세션 커밋(02c8ae2)과 겹쳐 그쪽 것을 씀
+- 롱폼2: 1화 베스 흔들기 C 되살림·세리나 왼손 허리·세리나 코트 고정·섬네일 A·배경음악
 - 2026-12-12 롱폼2: 2화 고친 판(공용 입 모듈 mouth.js, 1화 세 번째 판 화면 섞기, 예능 자막이 다음 구간으로 안 넘어감). 영상은 스크래치에서 파일로 보냄
