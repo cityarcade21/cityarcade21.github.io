@@ -99,3 +99,18 @@
 - 50가지 × 두 사람 100장을 4번 고쳐 보냄(스크래치). 찾은 큰 실수: IK `hu`는 손등이라 anim6.py의 CLAP·CLAPUP이 손등끼리 맞닿아 있었음 → 고침(90초 영상을 다시 만들면 반영됨)
 - 질문 남음(이번 세션 처음 질문, 사용자가 대신 이 일을 시킴): 새 팔짱을 1·2화에 넣기 / 90초 영상 다시
 - 남은 점: 세리나 오른팔을 앞·위로 들면 가슴이 일그러짐(몸 무게값), OK 손 모양 없음, 주먹 손가락이 덜 말림
+
+## 3화 "손잡이"(2026-12-12 촬영5, 32초 세로, 클로드 대본·사용자 승인)
+- 0~3 문 위 픽시(셋 뒤 넓게) · 3~7 케이 "If it's a door, it has a handle." · 7~10 픽시가 문 오른쪽에 빛 동그라미 손잡이를 그림 · 10~13 세리나 "Then I'll open it." 손잡이 겨눔 · 13~17 베스 멈춤 A "Attends. Elle veut quelque chose."(Wait. She wants something.) · 17~21 픽시가 서 있는 생수병(1.6,-1.2) 둘레를 돎 · 21~24.5 케이 병 가리킴(왼팔, 벽 쪽 옆에서) "Water? She's thirsty?" · 24.5~28.5 베스가 세리나를 흘끗 "Non. Elle a chaud."(No. She's hot.) · 28.5~30.3 세리나 시선 피하며 "Fine." · 30.3~32 넓게, 병뚜껑에 앉은 픽시·문 밝아짐, 31.3초부터 정적
+- 도구: `ep3.py`(ep2.py를 늘림, 목소리 ep3_lines.json) → `HELPX="$(cat fx_ep2.js fx_ep3.js)" python3 mk_ep1.py` → group.js(GNOSELF=1) → `sub_ep3.py`. `fx_ep3.js` HANDLE(중심, 비율, 밝기)
+- 손목: 손잡이 겨눔 50°(손잡이가 낮아 손끝을 목표 쪽으로 눕힘, 처음 88°), 멈춤 42°, 병 가리킴 28°
+- 시안에서 고친 것: 손잡이 컷이 세리나에 가림·빛 덩어리 → 세리나 오른쪽 뒤에서, 빛 작게. 케이 병 컷은 세리나가 병 앞에 서 있어 어깨 너머가 안 됨 → 벽 쪽 옆에서 얼굴·팔·병. 베스·세리나 컷 시작 뒤통수 → 카메라·시선 시각 조정
+
+## 촬영5 → "촬영6" 인수인계 (2026-12-12)
+- 브랜치 `claude/keen-gauss-tlavo7`. 1화·2화(촬영5에서 카메라 고침)·3화 "손잡이"(32초) 영상은 보냄(스크래치라 사라짐)
+- 사용자 요청(3화 본 뒤): "진도가 너무 느려서 전개가 좀 빠르게 다시 3화 34초" → 3화를 새로 짓는다. 지금 3화는 한 컷에 한 가지(손잡이 그리기 → 겨눔 → 멈춤 → 병 → 반응)라 느림. 34초 안에 이야기가 여러 걸음 나아가게(예: 손잡이 → 누가 손잡이를 돌림/문이 조금 열림 → 너머에 뭔가 보임 → 다음 화로 이어지는 끝). 반응 컷·말 없는 컷을 줄이고 컷을 짧게(2~3초)
+- 순서: 새 대본을 번호 객관식으로 승인받기 → 시안 → 안어색할때까지 3회(손·팔은 크게 잘라 보고 손목 각도 숫자 확인, `hand-gesture` 스킬) → 영상 한 번
+- 다시 만들기: 재료(../README.md 1번 + 머리 2667·1677 + `pip install scipy kokoro-onnx soundfile`, Kokoro 파일은 thewh1teagle/kokoro-onnx 릴리스 model-files-v1.0) → 케이(room1009/outfits jpg·png 복사 + strip base.json slippers) · 세리나(`EM_GAME=0 bash ember/make_ember.sh` → strip ember.json shoes → **임시 n 넣고 `outfits/bust_subdiv.py` → n 지우고 `N=40 R=1.3 bust_smooth.py`**) · 베스(eloquent-mendel-rekkd3의 princess 폴더 꺼내 .git/info/exclude, make_all.sh → glove 1.5 → KEEPBODY=1 make_princess.py → strip gown,piping,shoes)
+- 찍기: 항상 `GNOSELF=1`. 3화는 `HELPX="$(cat fx_ep2.js fx_ep3.js)"`. 시안은 `CAMX` 환경 변수로 카메라만 바꿔 보기. 영상은 프레임을 넷으로 나눠 group.js 4개 동시(약 5분)
+- 장애물: 세리나(0,-0.58)가 케이와 문·병 사이에 서 있어 케이 컷은 벽 쪽 옆(-KBP)에서. 걷는 동작은 아직 없음. 병 줍기는 손에 병이 하나 더 생기는 옛 문제
+- 남은 일(나중에 물을 것): 세리나 가슴 원뿔 모양(올려 찍을 때 밝은 띠) 후보 / 팔짱 다시 넣기 / 불길 선명하게
