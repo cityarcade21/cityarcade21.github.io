@@ -1,30 +1,20 @@
-# 블랙레이 개인 쇼츠 1편 "작가한테 한마디"(2026-12-12 사용자 선택 B). 장면 4개: 말(영어 목소리 am_puck+am_fenrir 반반, 속도 1.08 — 게임 대사와 같음) + 동작 + 한글 자막
+# 블랙레이 개인 쇼츠 1편 "작가한테 한마디"(2026-12-12 사용자 선택 B, 수정: "더 유머러스하게 20초, 손 들면 어색하니 들지 말고"). 장면 6개: 말(영어 목소리 am_puck+am_fenrir 반반, 속도 1.08 — 게임 대사와 같음) + 동작 + 한글 자막
 # kay_ep1/kay.py(b팀)를 복사해 고친 것. 실행은 run.sh: blackred.py voice <편> <작업폴더> <목소리모델폴더> → anim → (gallery/run.py로 초록 배경 프레임) → compose → audio
 # 복면이라 입은 두건째 벌어진다(face_transfer.py로 만든 blackred_talk.json). 눈은 렌즈라 깜박임은 안 보임
+# 동작은 팔을 어깨 위로 올리지 않는다(사용자 지시). 장면 길이는 목소리 길이에 여백을 고르게 나눠 전체 TOTAL초로 맞춘다
 import json,math,os,sys,random
 import numpy as np
 HERE=os.path.dirname(os.path.abspath(__file__));R=os.path.abspath(HERE+'/../../..');MH=R+'/tools/characters/makehuman'
 def mir(d):return {**d,**{k.replace('_l','_r'):[-v[0],v[1],v[2]] for k,v in d.items() if k.endswith('_l')}}
 # 자세(뼈가 향할 방향: x 인물 왼쪽+ · y 위 · z 앞). 인물 오른손 = 화면 왼쪽
 PO=dict(
- point={'upperarm_r':[-0.2,0.1,1],'lowerarm_r':[-0.08,0.12,1],'hand_r':[-0.05,0.1,1]},   # 화면 쪽(작가)을 손가락으로 가리킴
- me=mir({'upperarm_l':[0.3,-0.9,0.3],'lowerarm_l':[-0.85,0.3,0.45],'hand_l':[-0.9,0.35,0.1]}),   # 두 엄지로 자기 가슴
- shrug=mir({'upperarm_l':[0.35,-0.9,0.2],'lowerarm_l':[0.6,0.25,0.75],'hand_l':[0.55,0.5,0.6]}),   # 어깨 으쓱, 두 손바닥 위
-
- wave={'upperarm_r':[-0.75,0.35,0.3],'lowerarm_r':[-0.15,1,0.15],'hand_r':[-0.1,1,0.05]},
- wheel=mir({'upperarm_l':[0.4,-0.3,0.85],'lowerarm_l':[-0.65,0.35,0.7],'hand_l':[-0.6,0.5,0.6]}),
- punch={'upperarm_r':[-0.15,0.05,1],'lowerarm_r':[-0.05,0.05,1],'hand_r':[-0.05,0.05,1],'upperarm_l':[0.3,-0.6,0.7],'lowerarm_l':[-0.5,0.4,0.75],'hand_l':[-0.5,0.45,0.7]},
- box=mir({'upperarm_l':[0.2,-0.85,0.45],'lowerarm_l':[-0.12,0.0,1],'hand_l':[-0.1,0.05,1]}),
- stretch=mir({'upperarm_l':[0.28,1,0.05],'lowerarm_l':[-0.15,1,0.05],'hand_l':[-0.2,1,0]}),
- handsup=mir({'upperarm_l':[0.8,0.25,0.3],'lowerarm_l':[0.1,1,0.15],'hand_l':[0.05,1,0.1]}),
- chest={'upperarm_r':[-0.3,-0.9,0.35],'lowerarm_r':[0.85,0.35,0.45],'hand_r':[0.9,0.35,0.1]},
- thumb={'upperarm_r':[-0.2,-0.45,0.85],'lowerarm_r':[0.1,0.35,1],'hand_r':[0.05,0.45,0.95]},
- eat={'upperarm_r':[-0.2,-0.65,0.75],'lowerarm_r':[0.4,0.85,0.45],'hand_r':[0.35,0.9,0.3]},
- open=mir({'upperarm_l':[0.8,-1,0.25],'lowerarm_l':[0.8,-0.9,0.4],'hand_l':[0.9,-0.5,0.4]}),
- short={'upperarm_r':[-0.45,-0.85,0.25],'lowerarm_r':[-0.35,-0.1,0.95],'hand_r':[-0.3,-0.15,0.95]},
- tall={'upperarm_r':[-0.4,1,0.25],'lowerarm_r':[-0.3,0.9,0.55],'hand_r':[-0.35,0.3,0.9]},
+ cross={'upperarm_l':[0.1,-0.75,0.65],'lowerarm_l':[-0.97,0.22,0.08],'hand_l':[-0.9,0.2,-0.2],'upperarm_r':[-0.1,-0.78,0.62],'lowerarm_r':[0.97,0.05,0.2],'hand_r':[0.9,0.05,-0.1]},   # 팔짱(두 팔뚝 높이를 조금 다르게 해 겹침)
+ me=mir({'upperarm_l':[0.3,-0.9,0.3],'lowerarm_l':[-0.6,0.35,0.7],'hand_l':[-0.75,0.4,0.35]}),   # 두 엄지로 자기 가슴
+ shrug=mir({'upperarm_l':[0.35,-0.9,0.2],'lowerarm_l':[0.6,0.25,0.75],'hand_l':[0.55,0.5,0.6]}),   # 어깨 으쓱, 두 손바닥 위(허리 높이)
+ hips=mir({'upperarm_l':[0.75,-0.55,-0.25],'lowerarm_l':[-0.72,-0.62,0.2],'hand_l':[-0.55,-0.8,0.1]}),   # 허리에 두 손
+ lowthumb={'upperarm_r':[-0.05,-0.9,0.45],'lowerarm_r':[0.3,0.15,0.95],'hand_r':[0.25,0.3,0.92]},   # 허리 높이 엄지척
 )
-HAND=dict(point=('relax','point'),me=('thumb','thumb'),shrug=('open','open'),wave=('relax','open'),wheel=('fist','fist'),punch=('fist','fist'),box=('open','open'),stretch=('open','open'),handsup=('open','open'),
+HAND=dict(cross=('fist','fist'),hips=('fist','fist'),lowthumb=('relax','thumb'),me=('thumb','thumb'),shrug=('open','open'),wave=('relax','open'),wheel=('fist','fist'),punch=('fist','fist'),box=('open','open'),stretch=('open','open'),handsup=('open','open'),
           chest=('relax','open'),thumb=('relax','thumb'),eat=('relax','soft'),open=('open','open'),short=('relax','open'),tall=('relax','open'))
 SMILE={'mouth-corner-puller':0.55,'eyebrows-left-up':0.35,'eyebrows-right-up':0.35}
 FX=dict(smile=SMILE,big={'mouth-corner-puller':0.7,'eyebrows-left-up':0.55,'eyebrows-right-up':0.55,'eye-left-opened-up':0.25,'eye-right-opened-up':0.25},
@@ -36,14 +26,15 @@ FX=dict(smile=SMILE,big={'mouth-corner-puller':0.7,'eyebrows-left-up':0.55,'eyeb
 # 편: 도시·색·장면(자세, 표정, 효과, 제목 ko/en, 자막 2줄, 목소리 대사)
 EPS={
  'B':dict(city='manhattan',col=(225,30,45),tag='블랙레이  ·  EP.1',sc=[
-   dict(po='point',ex='smile',fx='',ko='작가한테 한마디',en='DEAR WRITER',sub=['어이, 작가! 그래, 너.','우리 얘기 좀 해.'],say="Hey, writer! Yes, you. We need to talk."),
-   dict(po='me',ex='big',fx='spot',ko='주인공은 나',en="I'M THE STAR",sub=['이 게임 주인공은 나야.','포스터 다시 찍어.'],say="I'm the main character. Redo the poster."),
-   dict(po='shrug',ex='oops',fx='words',ko='대사 늘려 줘',en='MORE LINES',sub=['대사가 여덟 단어?','난 입을 못 다무는 사람이야!'],say="Eight words a line? I never shut up!"),
-   dict(po='wave',ex='wink',fx='sparkle',ko='그래도 고마워',en='THANKS ANYWAY',sub=['그래도… 고마워, 작가.','다음 편도 나야. 알지?'],say="Still, thanks, writer. Next episode? Me again.")]),
-
+   dict(po='cross',ex='smile',fx='',ko='작가한테 한마디',en='DEAR WRITER',sub=['어이, 작가. 그래, 너.','키보드 잠깐 내려놔.'],say="Hey, writer. Yes, you. Put the keyboard down."),
+   dict(po='me',ex='big',fx='spot',ko='주인공은 나',en="I'M THE STAR",sub=['주인공은 나잖아.','근데 포스터엔 왜 잭이 있어?'],say="I'm the star. So why is Jack on the poster?",zoom=1),
+   dict(po='shrug',ex='oops',fx='count',ko='대사는 여덟 단어',en='8 WORDS MAX',sub=['대사는 여덟 단어까지래.','이 문장, 벌써 아홉 단어야.'],say="Max eight words per line. This one's already nine.",zoom=1),
+   dict(po='hips',ex='focus',fx='crickets',ko='칼 두 자루',en='TWO SWORDS',sub=['칼이 두 자루나 있는데…','한 번도 안 뽑았어.'],say="Two swords. Never drawn. Not even once.",spine=[0,0,-6]),
+   dict(po='cross',ex='calm',fx='quest',ko='가면 속 얼굴',en='THE FACE?',sub=['가면 속 내 얼굴?','작가도 아직 안 정했어.'],say="My face under the mask? The writer hasn't decided.",zoom=1),
+   dict(po='lowthumb',ex='wink',fx='sparkle',ko='그래도 고마워',en='THANKS ANYWAY',sub=['그래도 고마워, 작가.','다음 편도 나야. 반품 불가.'],say="Still, thanks, writer. Next episode? Me. No returns.")]),
 }
 CAM=(5.4,1.3)   # 블랙레이는 케이보다 커서(1.17배) 카메라를 뒤로·위로
-FPS=24;VOICE=0.15;MD=0.5;MOUTH=0.38
+FPS=24;VOICE=0.15;MD=0.5;MOUTH=0.38;TOTAL=20.0
 def m0(i):return 0.5 if i==0 else 0.2
 CH={'upperarm_l':'lowerarm_l','lowerarm_l':'hand_l','hand_l':'middle_01_l','upperarm_r':'lowerarm_r','lowerarm_r':'hand_r','hand_r':'middle_01_r'}
 RL={'upperarm_l':[0.14,-1,0.06],'lowerarm_l':[0.06,-1,0.18],'hand_l':[0.06,-1,0.18]}
@@ -51,13 +42,21 @@ REST={**RL,**{k.replace('_l','_r'):[-v[0],v[1],v[2]] for k,v in RL.items()}}
 def nz(v):l=math.sqrt(sum(x*x for x in v));return [round(x/l,4) for x in v]
 def full(po):return {b:PO[po].get(b,REST[b]) for b in CH}
 def tl(W):return json.load(open(W+'/tl.json'))
+def wordt(W,i,nw):   # 장면 i 목소리에서 단어 nw개의 시작 시각(장면 시작 기준): 말소리가 있는 시간을 nw등분
+    import soundfile as sf
+    v,sr=sf.read(f'{W}/voice/v{i+1}.wav');v=v.mean(1) if v.ndim>1 else v;w=int(sr/100);r=np.array([np.sqrt((v[k*w:(k+1)*w]**2).mean()) for k in range(len(v)//w)])
+    act=(r>0.12*r.max()).astype(float);cum=np.cumsum(act)/act.sum()
+    return [VOICE+int(np.searchsorted(cum,k/nw+1e-6))/100 for k in range(nw)]
+def zoomt(T,i):return VOICE+T['V'][i]*0.55   # 웃음 포인트에서 얼굴로 확 당김(대사 뒤쪽 절반)
+ZF=1.3;FACE=(540,770)   # 확대 배율, 합친 화면에서 얼굴 자리
 def voice(ep,W,M):
     import soundfile as sf
     from kokoro_onnx import Kokoro
-    os.makedirs(W+'/voice',exist_ok=True);k=Kokoro(M+'/kokoro-v1.0.onnx',M+'/voices-v1.0.bin');D=[]
+    os.makedirs(W+'/voice',exist_ok=True);k=Kokoro(M+'/kokoro-v1.0.onnx',M+'/voices-v1.0.bin');D=[];V=[]
     for i,c in enumerate(EPS[ep]['sc']):
-        a,sr=k.create(c['say'],voice=k.get_voice_style('am_puck')*.5+k.get_voice_style('am_fenrir')*.5,speed=1.08,lang='en-us');sf.write(f'{W}/voice/v{i+1}.wav',a,sr);D.append(round(max(2.4,VOICE+len(a)/sr+0.5),2))
-    st=[round(sum(D[:i]),3) for i in range(4)];json.dump(dict(D=D,st=st,total=round(sum(D),3)),open(W+'/tl.json','w'));print(ep,D)
+        a,sr=k.create(c['say'],voice=k.get_voice_style('am_puck')*.5+k.get_voice_style('am_fenrir')*.5,speed=1.08,lang='en-us');sf.write(f'{W}/voice/v{i+1}.wav',a,sr);D.append(VOICE+len(a)/sr);V.append(round(len(a)/sr,3))
+    pad=min(1.6,max(0.5,(TOTAL-sum(D))/len(D)));D=[round(d+pad,2) for d in D]   # 남는 시간을 장면마다 고르게(말 끝난 뒤 잠깐 멈춤 = 웃음 박자)
+    st=[round(sum(D[:i]),3) for i in range(len(D))];json.dump(dict(D=D,V=V,st=st,total=round(sum(D),3)),open(W+'/tl.json','w'));print(ep,D)
 def anim(ep,W):
     import soundfile as sf
     E=EPS[ep];T=tl(W);skill=json.load(open(MH+'/ember/skill_pose.json'))[0]['o']['post'];head=skill.split("aim('upperarm_l'")[0]
@@ -69,15 +68,15 @@ def anim(ep,W):
          "const t=new T.Mesh(new T.BoxGeometry(w+.004,.205,.05),new T.MeshStandardMaterial({color:0x8a7040,roughness:.8}));g.add(t);"
          "g.position.copy(a.add(b).multiplyScalar(.5));g.position.y+=.04;g.position.z+=.02;__S.sc.add(g)}")
     env=[]
-    for i in range(4):
+    for i in range(len(E['sc'])):
         v,sr=sf.read(f'{W}/voice/v{i+1}.wav');w=int(sr/FPS);r=np.array([np.sqrt((v[k*w:(k+1)*w]**2).mean()) for k in range(len(v)//w)])
         env.append(np.clip(r/np.percentile(r,95),0,1.15))
-    N=int(round(T['total']*FPS));st=T['st'];sc=lambda n:max(k for k in range(4) if st[k]<=n/FPS+1e-9);mo=[]
+    N=int(round(T['total']*FPS));st=T['st'];sc=lambda n:max(k for k in range(len(st)) if st[k]<=n/FPS+1e-9);mo=[]
     for n in range(N):
         i=sc(n);k=int(round((n/FPS-st[i]-VOICE)*FPS));mo.append(float(env[i][k]) if 0<=k<len(env[i]) else 0)
     mo=np.clip(np.convolve(mo,[0.2,0.6,0.2],'same'),0,1)**0.8*MOUTH
     rb=random.Random('br'+ep);blink=set()
-    for i in range(4):
+    for i in range(len(st)):
         t=st[i]+rb.uniform(0.9,1.6)
         while t<st[i]+T['D'][i]-0.3: blink|={int(t*FPS),int(t*FPS)+1};t+=rb.uniform(2.2,3.2)
     shots=[]
@@ -88,7 +87,7 @@ def anim(ep,W):
         if c['po']=='wave' and e>=1: tgt['lowerarm_r'][0]+=0.35*math.sin((t-m0(i)-MD)*2*math.pi*1.6)
         post=head+NOBOX+''.join(f"aim('{b}','{CH[b]}',{json.dumps(nz(tgt[b]))});" for b in CH)
         if c['fx']=='box' and e>=0.98: post+=BOX
-        if c['po']=='thumb' and e>0.5: post+="HANDS.kt={f:[150,160,160,160],t:-25,s:0,ext:1};hand('r','kt');BB['hand_r'].quaternion.multiply(__S.qa(new __S.T.Vector3(0,1,0),-35));"   # 엄지척: 손가락 더 접고 손목 -35도
+        if c['po'] in('thumb','lowthumb') and e>0.5: post+="HANDS.kt={f:[150,160,160,160],t:-25,s:0,ext:1};hand('r','kt');BB['hand_r'].quaternion.multiply(__S.qa(new __S.T.Vector3(0,1,0),-35));"   # 엄지척: 손가락 더 접고 손목 -35도
         sp=c.get('spine',[0,0,0]);sp0=E['sc'][i-1].get('spine',[0,0,0]) if i>0 else [0,0,0]
         f=dict(FX[c['ex']]);f['mouth-open']=round(float(mo[n]),3)
         if n in blink: f['eye-left-closure']=1;f['eye-right-closure']=1
@@ -102,6 +101,7 @@ def compose(ep,W,FT):
     E=EPS[ep];T=tl(W);col=E['col'];KB=FT+'/bh.ttf';K9=FT+'/nk9.ttf';FS='/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf'
     bg0=Image.open(f"{os.path.dirname(W)}/bg_{E['city']}.png").convert('RGB').resize((1080,1920)).filter(ImageFilter.GaussianBlur(4))
     os.makedirs(W+'/frames',exist_ok=True)
+    WT={i:wordt(W,i,9) for i,c in enumerate(E['sc']) if c['fx']=='count'}
     def key(fn):
         a=np.asarray(Image.open(fn).convert('RGB')).astype(np.float32);r,g,b=a[...,0],a[...,1],a[...,2];m=np.maximum(r,b)
         al=np.clip(1-(g-m-30)/60,0,1);g2=np.minimum(g,m+10);return Image.fromarray(np.dstack([r,g2,b,al*255]).astype(np.uint8),'RGBA')
@@ -161,8 +161,38 @@ def compose(ep,W,FT):
             d.polygon([(x-20*s,y+h-2),(x+10*s,y+h-2),(x-35*s,y+h+40*s)],fill=(255,255,255,al))
             d.text((x,y),['BLAH','YADDA','HEH','AND…','ALSO!','WAIT—','BLAH','PLUS','SO…'][k],font=ImageFont.truetype(FS,max(8,int(40*s))),fill=(200,20,35,al),anchor='mm')
         im.alpha_composite(L);return im
+    def count(im,t,wt):
+        k=sum(1 for x in wt if t>=x)
+        if k==0:return im
+        over=k>len(wt)-1;L=Image.new('RGBA',im.size,(0,0,0,0));d=ImageDraw.Draw(L);x,y=850,640
+        if over:x+=random.Random(int(t*30)).uniform(-8,8)
+        d.rounded_rectangle((x-150,y-95,x+150,y+95),radius=34,fill=(225,30,45,240) if over else (255,255,255,235),outline=(10,10,20,255),width=6)
+        d.text((x,y-40),'WORDS',font=ImageFont.truetype(FS,36),fill=(255,255,255) if over else (60,60,70),anchor='mm')
+        d.text((x,y+25),f'{k} / 8',font=ImageFont.truetype(FS,80),fill=(255,255,255) if over else (20,20,30),anchor='mm')
+        im.alpha_composite(L)
+        if over:
+            S=Image.new('RGBA',(560,200),(0,0,0,0));ds=ImageDraw.Draw(S);ds.rounded_rectangle((10,10,550,190),radius=20,outline=(225,30,45,255),width=12)
+            ds.text((280,100),'초과!',font=ImageFont.truetype(KB,120),fill=(225,30,45,255),anchor='mm');a=t-wt[-1];sc_=max(1,2.2-a*12)
+            S=S.resize((int(560*sc_),int(200*sc_))).rotate(-12,expand=True,resample=Image.BICUBIC);im.alpha_composite(S,(300-S.size[0]//2,650-S.size[1]//2))
+        return im
+    def crickets(im,t,t0):
+        A=np.asarray(im.convert('RGB')).astype(np.float32);g=A.mean(2,keepdims=True);k=min(1,max(0,t/0.4))*0.6
+        im=Image.fromarray(np.clip(A*(1-k)+g*k*np.array([0.95,1,1.08]),0,255).astype(np.uint8)).convert('RGBA')
+        if t>=t0:
+            d=ImageDraw.Draw(im);a=t-t0
+            for j,(x,y) in enumerate([(820,1060),(240,1000)]):
+                if a>j*0.45 and int((a-j*0.45)*3)%2==0:d.text((x,y),'귀뚤…',font=ImageFont.truetype(K9,52),fill=(235,240,235),anchor='mm',stroke_width=5,stroke_fill=(30,40,30))
+        return im
+    def quest(im,t):
+        L=Image.new('RGBA',im.size,(0,0,0,0));d=ImageDraw.Draw(L)
+        for j,(x,y,sz) in enumerate([(330,640,120),(760,600,150),(250,860,90),(840,820,100),(540,520,80)]):
+            a=t-j*0.18
+            if a<0:continue
+            s_=min(1,a/0.15);yy=y+8*math.sin(a*5+j)
+            d.text((x,yy),'?',font=ImageFont.truetype(FS,max(8,int(sz*s_))),fill=(225,30,45,240),anchor='mm',stroke_width=6,stroke_fill=(255,255,255,240))
+        im.alpha_composite(L);return im
     def frame(n):
-        Tn=n/FPS;st=T['st'];i=max(k for k in range(4) if st[k]<=Tn+1e-9);c=E['sc'][i];t=Tn-st[i];me=m0(i)+MD;f=max(0,min(1,(t-me+0.2)/0.4))
+        Tn=n/FPS;st=T['st'];i=max(k for k in range(len(st)) if st[k]<=Tn+1e-9);c=E['sc'][i];t=Tn-st[i];me=m0(i)+MD;f=max(0,min(1,(t-me+0.2)/0.4))
         bg=bg0
         if c['fx']=='night':im=night_bg(bg0,min(1,t/0.5))
         else:im=bg.convert('RGBA')
@@ -177,6 +207,14 @@ def compose(ep,W,FT):
         if c['fx']=='sparkle' and f>0:im=sparkle(im,t)
         if c['fx']=='words' and f>0:im=words(im,t-me+0.2)
         if c['fx']=='spin' and f>0:im=spin(im,t)
+        if c['fx']=='crickets' and f>0:im=crickets(im,t-me+0.2,VOICE+T['V'][i]-0.2)
+        if c['fx']=='quest' and f>0:im=quest(im,t-me+0.2)
+        # 화면 당김(글자 넣기 전에): 천천히 다가가기 + 웃음 포인트에서 얼굴로 확
+        z=1+0.035*t/T['D'][i];cx,cy=540,960
+        if c.get('zoom') and t>=zoomt(T,i):
+            q=min(1,(t-zoomt(T,i))/0.12);z*=1+(ZF-1)*q;cx,cy=540+(FACE[0]-540)*q,960+(FACE[1]-960)*q
+        w,h=int(1080/z),int(1920/z);x0=int(min(max(cx-w/2,0),1080-w));y0=int(min(max(cy-h/2,0),1920-h));im=im.crop((x0,y0,x0+w,y0+h)).resize((1080,1920),Image.BICUBIC)
+        if c['fx']=='count':im=count(im,t,WT[i])   # 단어 세기 표·도장은 확대 뒤에(화면에 고정)
         top=Image.new('RGBA',(1080,600),(5,10,30,0));g=Image.linear_gradient('L').rotate(180).resize((1080,600));top.putalpha(Image.eval(g,lambda v:int(v*.5)));im.alpha_composite(top)
         d=ImageDraw.Draw(im);d.text((540,235),E['tag'],font=ImageFont.truetype(K9,34),fill=(225,235,255),anchor='mm')
         gt(im,(540,330),c['ko'],ImageFont.truetype(KB,110 if len(c['ko'])<=7 else 96),(255,255,255),col+(255,))
@@ -185,8 +223,7 @@ def compose(ep,W,FT):
             fk=ImageFont.truetype(K9,64);y=1235;d=ImageDraw.Draw(im)
             for ln in c['sub']:d.text((540,y),ln,font=fk,fill=(255,255,255),anchor='mm',stroke_width=7,stroke_fill=(0,0,0));y+=84
             d.text((540,y+4),c['say'],font=ImageFont.truetype(FS,34),fill=(200,228,255),anchor='mm',stroke_width=4,stroke_fill=(0,0,0))
-        if i==3 and t>T['D'][3]-1.3:ImageDraw.Draw(im).text((540,1500),'cityarcade21.github.io',font=ImageFont.truetype(FS,44),fill=(235,242,255),anchor='mm',stroke_width=4,stroke_fill=(5,10,30))
-        z=1+0.035*t/T['D'][i];w,h=int(1080/z),int(1920/z);im=im.crop(((1080-w)//2,(1920-h)//2,(1080-w)//2+w,(1920-h)//2+h)).resize((1080,1920),Image.BICUBIC)
+        if i==len(st)-1 and t>T['D'][-1]-1.6:ImageDraw.Draw(im).text((540,1500),'cityarcade21.github.io',font=ImageFont.truetype(FS,44),fill=(235,242,255),anchor='mm',stroke_width=4,stroke_fill=(5,10,30))
         if i>0 and t<3/FPS:im.alpha_composite(Image.new('RGBA',im.size,col+(int(255*0.45*(1-t*FPS/3)),)))
         im.convert('RGB').save(f'{W}/frames/f_{n:04d}.jpg',quality=90);return n
     N=int(round(T['total']*FPS))
@@ -221,10 +258,18 @@ def audio(ep,W):
         return out
     def pop():
         n=int(0.09*Rr);t=np.arange(n)/Rr;return np.sin(2*np.pi*(900-3000*t)*t)*np.exp(-t*45)
+    def tick():
+        n=int(0.04*Rr);t=np.arange(n)/Rr;return np.sin(2*np.pi*2400*t)*np.exp(-t*120)
+    def buzz():
+        n=int(0.5*Rr);t=np.arange(n)/Rr;sq=np.sign(np.sin(2*np.pi*190*t))+0.5*np.sign(np.sin(2*np.pi*286*t));return lpf(sq,0.3)*0.5*env(n,0.5,.01,.08)
+    def chirp():
+        n=int(0.18*Rr);t=np.arange(n)/Rr;am=(np.sin(2*np.pi*30*t)>0).astype(float);return np.sin(2*np.pi*4300*t)*am*np.sin(np.pi*t/0.18)*0.6
+    def boing():
+        n=int(0.45*Rr);t=np.arange(n)/Rr;f=300+250*np.sin(2*np.pi*7*t)*np.exp(-t*4)+400*t;ph=2*np.pi*np.cumsum(f)/Rr;return np.sin(ph)*np.exp(-t*5)*0.8
     def hum(d):
         n=int(d*Rr);t=np.arange(n)/Rr;return lpf(rng.standard_normal(n),0.01)*6*env(n,d,.6,.6)
     st=T['st']
-    for i in range(4):
+    for i in range(len(E['sc'])):
         v,sr=sf.read(f'{W}/voice/v{i+1}.wav');v=v.mean(1) if v.ndim>1 else v
         v=np.interp(np.arange(int(len(v)*Rr/sr))/Rr*sr,np.arange(len(v)),v);add(vo,st[i]+VOICE,v/np.abs(v).max()*0.85)
         c=E['sc'][i];me=st[i]+m0(i)+MD;add(fx,st[i]+m0(i),whoosh(0.4),0.25 if i==0 else 0.5)
@@ -237,6 +282,15 @@ def audio(ep,W):
         if c['fx']=='words':
             for k in range(9):add(fx,me-0.2+k*0.22,pop(),0.35)
         if c['fx']=='night':add(fx,st[i],hum(T['D'][i]),0.25)
+        if c['fx']=='count':
+            wt=wordt(W,i,9)
+            for k,x in enumerate(wt[:-1]):add(fx,st[i]+x,tick(),0.3)
+            add(fx,st[i]+wt[-1],buzz(),0.9)   # 아홉 번째 단어에서 '삐-'
+        if c['fx']=='crickets':
+            t0=st[i]+VOICE+T['V'][i]-0.2
+            for k in range(6):add(fx,t0+k*0.3,chirp(),0.55)
+        if c['fx']=='quest':add(fx,me-0.1,boing(),0.5)
+        if c.get('zoom'):add(fx,st[i]+zoomt(T,i)-0.12,whoosh(0.18),0.6);add(fx,st[i]+zoomt(T,i),thump(),0.9)   # 확 당길 때 '휙-쿵'
     fx=fx/max(1e-6,np.abs(fx).max())*0.45;mix=vo+fx;mix=mix/max(1,np.abs(mix).max()/0.95)
     sf.write(W+'/audio.wav',mix[:int(T['total']*Rr)],Rr);print('audio',T['total'])
 if __name__=='__main__':
