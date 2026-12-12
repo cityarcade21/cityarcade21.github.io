@@ -2,7 +2,7 @@ import json,numpy as np,soundfile as sf,glob,os
 from PIL import Image,ImageDraw,ImageFont
 import sys
 G=sys.argv[1]; KK=sys.argv[2]   # G = 작업 폴더(meta4.json·fr/ 있는 곳), KK = 목소리 폴더(lines.json·l*.wav)
-m=json.load(open('meta4.json')); L=json.load(open(KK+'/lines.json')); FPS=24
+m=json.load(open(G+'/meta4.json')); L=json.load(open(KK+'/lines.json')); FPS=24
 SR=24000; n=int(m['dur']*SR); mix=np.zeros(n)
 for t0,t1,idx in m['lines']:
   f=sorted(glob.glob(f'{KK}/l{idx:02d}_*.wav'))[0]; a,sr=sf.read(f); s=int(t0*SR); mix[s:s+len(a)]+=a[:n-s]
