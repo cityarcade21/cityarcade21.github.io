@@ -12,19 +12,33 @@ description: 말할 때 입 벌림(말할때입벌림). 게임 인물(잭·케�
 - 모듈: `tools/characters/mouth.js`(브라우저용, `window.Mouth`). three.js 뒤에 `<script src="tools/characters/mouth.js">`로 읽는다.
 - 붙이기: `const mo=Mouth.setup(M, 몸 geometry, 머리뼈, {id, srgb})`
   - `M`: 모델 json(`meshes`·`bones`), 몸 geometry: 이름이 `body`인 조각의 BufferGeometry(점 개수가 `M.meshes.find(m=>m.name==='body').pos.length`와 같은 SkinnedMesh), 머리뼈: `K.B.head`
-  - `id`: 인물 이름(jack kay blackred pixie navis deepdark ember oak bess). 인물별 값(`Mouth.WHO`)을 고른다
+  - `id`: 인물 이름(jack kay blackred pixie navis deepdark ember oak bess). 인물별 값(`Mouth.WHO`)을 고른다. 블랙레이는 파일·코드 이름이 `blackred` 그대로다(이름만 바뀜, 2026-12-12)
   - `srgb:1`: 화면이 `outputEncoding=sRGBEncoding`일 때(고르기 카드 chars/idle.js 방식). 게임 본 화면(index.html)은 0
 - 움직이기: `mo.set(벌림 0~1, 오므림 -1~1)`. 오므림 +는 '오·우', -는 옆으로 '이·에'. 매 프레임 불러도 된다(점 수백 개만 고침)
 - 소리로 입 모양: `Mouth.track(F, fps, peak)` → `{open[], round[]}`
   - `F`: 프레임마다 다섯 띠 세기 `[150~500, 500~900, 900~1800, 1800~3200, 3200~7500Hz]`(512점 FFT, 16kHz). 만드는 법은 `mouth_talk.js`의 `feats()`
   - `peak`: 가장 큰 음절에서 벌리는 정도(기본 0.8). 사용자가 입을 크게 벌리는 것을 싫어하므로 올리지 않는다
+- 인물별 값(`Mouth.WHO[id]`, 없으면 `Mouth.DEF`). 넷째 인자로 덮어쓸 수도 있다
+  - `gap`(벌림 크기 .62)·`corner`(입꼬리가 따라 내려가는 비율 .3)·`lift`(윗입술 들림 .07)
+  - `teeth`·`teethLen`·`tooth`(윗니 띠 켜기·길이·색), `tongue`·`tong`(혀 켜기·색), `dark`(입 속 색), `flat`(입 속을 한 색으로)
+  - `rim`(입술 안쪽 테두리를 이 색으로 덮음: 복면처럼 입술색이 비치면 안 될 때), `chin`(턱 끝 고정: 목까지 덮는 옷·복면), `sealed`(입술을 떼지 않음, 지금 쓰는 인물 없음)
+  - `purse`·`wide`·`push`(오므림·넓힘·입술 내밀기 세기)
+  - 지금 값: 블랙레이 `{chin:1,teeth:1,tongue:0,dark:0x141418,rim:0x26262b}`, 오크 `{teeth:0,tongue:0,gap:.85,dark:0x0a0604,flat:1}`, 네이비스 `{dark:0x0c1020,tong:0x2c3f78,tooth:0xaebbd6}`, 나머지 6명은 기본값
 - 몸 geometry는 같은 인물끼리 나눠 쓰므로(게임의 걷는 인물·운전석 인물), 한 번 `set`하면 둘 다 바뀐다
 
 ## 확인 도구 (서버 `python3 -m http.server 8802 --bind 127.0.0.1`, 끝나면 바로 끔)
 
-- `node tools/characters/mouth_shot.js <저장.jpg> [인물,쉼표] [grid|close|dbg|wire]`: 9명 × 입 모양(다묾·말 .35·말 .7·최대·오·이·비스듬·옆) 한 장. `close`는 입 가까이, `dbg`는 몸을 숨기고 입 속만·선 그림. 칸 크기 `CW CH`
+- `node tools/characters/mouth_shot.js <저장.jpg> [인물,쉼표] [grid|talk|close|dbg|wire] [배율]`: 9명 × 입 모양(다묾·말 .35·말 .7·최대·오·이·비스듬·옆) 한 장. `talk`는 말할 때 실제로 나오는 정도(다묾·조금·보통·크게·비스듬)만, `close`는 입 가까이, `dbg`는 몸을 숨기고 입 속만·선 그림. 칸 크기 `CW CH`. 확인용은 배율 1, 사용자에게 보낼 때만 2
+- 값 바꿔 보기: `MOPT='{"dark":1315860,"teeth":0}' node tools/characters/mouth_shot.js …`(인물별 값을 파일 고치지 않고 덮어씀, 색은 10진수). 후보마다 한 줄씩 찍어 붙이면 후보 시안이 된다
 - `node tools/characters/mouth_talk.js <저장.mp4> [인물,쉼표] [대사 키=welcome_0]`: 게임 목소리 `sfx/<id>/<키>.mp3`로 한 줄씩 말하는 영상(소리 포함, 자막은 `docs/<이름>_LINES.md`). `FRAMES=<폴더>`를 주면 프레임 jpg도 남는다 → 16장쯤 뽑아 한 장으로 붙여 눈으로 확인한다
 - 시험 화면 `tools/characters/mouth_test.html`: `__mt.shot`·`__mt.talk`. 카메라는 머리뼈 자리만 따라가고 방향은 몸 정면(끄덕임이 화면에 보이고 얼굴은 늘 가운데)
+
+## 한 인물의 입을 고칠 때 순서 (2026-12-12 블랙레이에서 한 대로)
+
+1. `mouth_shot.js <저장> <인물> talk`로 지금 모양을 본다(말할 때 정도에서 안 벌어져 보이면 `grid`의 최대만 보고 됐다고 하지 않는다)
+2. `MOPT`로 값만 바꾼 후보 3~4개를 찍어 한 장에 세로로 붙이고 이름표 A·B·C·D를 단다(PIL 한글 글꼴 `/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc`). 보기는 1~4, 배율 2로 보낸다
+3. 사용자가 고르면 `Mouth.WHO`에 적고, `mouth_talk.js`로 그 인물이 말하는 영상(소리 포함)을 다시 찍어 프레임 10장쯤을 눈으로 본 뒤 보낸다
+4. 이 스킬의 '지금 값'·'겪은 것'과 `docs/HANDOFF.md`·`docs/CHANGELOG.md`를 고친다
 
 ## 원리
 
@@ -45,5 +59,6 @@ description: 말할 때 입 벌림(말할때입벌림). 게임 인물(잭·케�
 
 ## 남은 것
 
-- 게임(index.html)·고르기 카드(chars/idle.js)·롱폼 영상 도구(`claude/tender-hypatia-4qnj6n`의 tools/longform/render.js, 케이·세리나·베스만 따로 만든 입)에는 아직 연결하지 않았다(2026-12-12 사용자에게 물음)
+- 게임(index.html)·고르기 카드(chars/idle.js)·롱폼 영상 도구(`claude/tender-hypatia-4qnj6n`의 tools/longform/render.js, 케이·세리나·베스만 따로 만든 입)에는 아직 연결하지 않았다(2026-12-12 사용자에게 물음, 아직 안 고름 = 안 함). 게임은 `kaySay`(index.html)가 목소리만 틀고 입은 안 움직인다 → 연결할 때는 목소리 mp3의 다섯 띠를 미리 계산하거나 AnalyserNode로 받아 `Mouth.track`과 같은 식으로 `mo.set`을 부른다
+- 블랙레이의 영어 표기는 사용자가 아직 안 정함. 도구 표시(`mouth_shot.js`·`mouth_talk.js`)에만 임시로 BLACKRAY, 게임 화면 이름은 BLACKRED 그대로(2026-12-12)
 - 가장 크게 벌리면 입 모양이 조금 각진다(입술 점이 적음). 눈 깜빡임은 없다(눈꺼풀 없음)
