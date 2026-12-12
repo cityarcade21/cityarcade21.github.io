@@ -398,6 +398,21 @@
 - 화면 확인 요령: 실제 주소는 `?at=lon,lat`로 출발하면 가까운 길 한가운데에 놓여 원하는 방향이 잘 안 나온다. 로컬에서는 index.html의 `placeOnEdge(player,e7,...)` 뒤에 임시로 `xzTMP=x,z&hdTMP=각도`(앞 방향 = sin h, cos h; h=3.14가 북쪽) 코드를 넣고 찍은 뒤 커밋 전에 꼭 지운다. 시작 화면은 `window.__cityReady` 뒤 `#start`를 click()
 - 주의: extras.js?v 번호는 모든 도시가 같이 쓴다. main을 합칠 때 번호가 겹치면 하나 올린다. CHANGELOG 합칠 때 이미 번호 붙은 줄이 번호 없이 중복으로 남지 않게 본다
 
+## PO15 → PO16 인수인계 (2026-12-12)
+
+- 지금 PO 세션은 "PO16"(Opus, 사용자 요청). 브랜치 `claude/po2-passenger-mission`(다른 세션 커밋도 올라옴. 푸시가 거절되면 fetch 후 merge)
+- PO15가 한 것
+  - 네이비스 피부 보라 → 네이비(사용자 확정, 시안 `docs/mockups/color_navis_2.jpg`의 B): `chars/navis/body.jpg`, `img/chars/navis.webp`. 다시 구울 때 `vega/paint_vega.py`의 skin·lip은 아직 보라
+  - 블랙레드 빨강 → 어두운 회색(사용자 선택, 시안 `docs/mockups/color_blackred_4.jpg`의 B): `chars/blackred/{body,cap,lens,swords}.jpg`, `img/chars/blackred.webp`. 허리띠 노랑 그대로
+  - 위 둘 + PO14의 OAK 연결(28efef0)을 **배포 세션에 요청함(커밋 e1a549b). 실제 주소 확인은 아직**. `git fetch origin main` 후 `git merge-base --is-ancestor e1a549b origin/main`으로 확인
+  - 오크 운전석 확인 끝: 인물이 타는 차는 주인공 차(eldo, 지붕 없음)뿐이라 지붕 뚫림 없음, 앉은 높이 잭과 같음. 고친 것 없음
+  - 새 색은 로컬 카드 화면에서만 확인(게임 안 걷기·운전석은 안 봄)
+- **사용자가 답하지 않은 것(= 안 함)**: 배포 뒤 실제 주소 확인 — 1 블랙레드·네이비스 새 색과 오크(카드·걷기·운전석) / 2 1번 + 요정·블랙레드 자막과 소리, 고르기 줄 맞춤, 네이비스 레이저 / 3 전부
+- 색 바꾸는 법: 그림 파일의 해당 색조만 HSV로 바꿈(색조 범위·채도·밝기 배수는 CHANGELOG 2026-12-12 PO15 줄). 카드 사진은 `node tools/characters/card_photo.js <id> <저장.png>` 후 webp(quality 90)
+- 운전석 사진: `node tools/tests/seat_car_shot.js <저장앞글자> "0&char=oak"`(서버 8802, 끝나면 끔)
+- 207 SHOGUN은 "새인물쇼군1" 세션이 진행. PO는 건드리지 않음
+- 나머지는 아래 "PO14 → PO15" 절 그대로
+
 ## PO14 → PO15 인수인계 (2026-12-12)
 
 - 지금 PO 세션은 "PO15". 브랜치 `claude/po2-passenger-mission`(다른 세션 커밋도 올라옴. 푸시가 거절되면 fetch 후 merge)
