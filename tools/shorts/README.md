@@ -80,6 +80,6 @@ bash tools/shorts/serena_ep1/run.sh <작업폴더> <목소리 모델폴더> [kok
 
 - `bash tools/shorts/cast9/run_roll.sh <작업폴더> <목소리 모델폴더> <kokoro venv python>` → `<작업폴더>/cast9_roll.mp4`(약 50초). venv에는 kokoro-onnx soundfile scipy pillow
 - 대본은 `roll.py` 맨 위 `L`(인물, 영어, 한글 자막, gap·cut·shot). cut=그 비율에서 끊고 다음 사람이 끼어듦. shot: close(줌인 0.5초) / whip(휙 0.2초, 끼어들기) / wide(모두) / black(검은 화면 "시간 초과")
-- 자리는 사용자 선택 A(줄 맞추지 않고 앞뒤로 겹쳐 섬, `roll.js` POS). 흔들림 없음(자세 멈춤, 말하는 사람만 입·작은 끄덕임). 줌인은 넓은 카메라에서 그 얼굴 쪽으로 곧장 다가가 앞사람에 안 가림
+- 자리는 사용자 선택 A(줄 맞추지 않고 앞뒤로 겹쳐 섬, `roll.js` POS). 계속 흔들리는 움직임은 없고(사용자: 건들거려 어색), 대신 손동작(`GEST` 대사별)·듣는 사람 가끔 자세 바꿈·반응(`REACT`, `ALT`)·"시간 끝"에서 다 같이 손 흔들기(`WAVE`). 줌인은 머리~허리(손이 보이게, 거리 33). 줌인은 넓은 카메라에서 그 얼굴 쪽으로 곧장 다가가 앞사람에 안 가림
 - 목소리는 인물마다 게임 목소리(`tools/voice/<id>_lines.py` 값). 입은 `tools/characters/mouth.js`(9명 모두), 장면은 `group_photo.html`(세 줄, 팔은 차분한 자세). 말 안 하는 사람은 말하는 사람 쪽으로 고개를 돌림
 - `roll.js`가 1144장 찍는 데 약 7분(swiftshader). 시험은 `ONLY=프레임,..`
