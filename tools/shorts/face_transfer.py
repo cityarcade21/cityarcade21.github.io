@@ -1,10 +1,10 @@
 # 게임용 인물 모델에 표정(입 벌림·미소·눈 감기 등 34가지)과 이·혀·입속 가림막을 넣은 '말하는 모델'을 만든다(쇼츠 촬영용, 게임 파일은 그대로)
 # 케이 원본(preview_v2/hero_v2.json)의 표정을 얼굴 그림 좌표(UV)가 같은 점끼리 옮긴다. MakeHuman 몸으로 만든 인물이면 같은 방법이 통한다
 # 실행: python3 face_transfer.py <케이 원본.json> <게임 모델.json> <출력.json>   (출력 폴더에 teeth_w.jpg·tongue_d.jpg·mouth_dark.jpg·body_talk.jpg도 만든다)
-# 값(환경 변수): TX 이 폭 배율 0.8 · TZ 이를 안으로 0.07 · UY 윗니 내림 0.015 · LY 아랫니 내림 0.09 · SH 이 옆 그늘 0.8 · TG 이 밝기 0.5 · TONGUE=1 혀 넣기(기본 0: 안 넣음) · TC 혀 밝기 0.45 · GY/GZ 혀 내림/안으로 0.15/0.25 · SOCK 입속 살 밝기 0.22. 인물마다 입 크기가 달라 확대 사진을 보고 맞춘다
+# 값(환경 변수): TX 이 폭 배율 0.8 · TZ 이를 안으로 0.07 · UY 윗니 내림 -0.006(음수=윗입술 뒤로 올려 덜 보이게) · LY 아랫니 내림 0.09 · SH 이 옆 그늘 0.8 · TG 이 밝기 0.5 · TONGUE=1 혀 넣기(기본 0: 안 넣음) · TC 혀 밝기 0.45 · GY/GZ 혀 내림/안으로 0.15/0.25 · SOCK 입속 살 밝기 0.22. 인물마다 입 크기가 달라 확대 사진을 보고 맞춘다
 # 주의: 찍을 때 장면 o.pre에 teeth __fix 줄을 넣지 말 것(gallery/enh.js의 윗니 보정이 꺼져 이가 분홍 살에 덮임)
 import json,sys,os,numpy as np
-TX=float(os.environ.get('TX',0.8));TZ=float(os.environ.get('TZ',0.07));UY=float(os.environ.get('UY',0.015));TC=float(os.environ.get('TC',0.45));GY=float(os.environ.get('GY',0.15));GZ=float(os.environ.get('GZ',0.25))
+TX=float(os.environ.get('TX',0.8));TZ=float(os.environ.get('TZ',0.07));UY=float(os.environ.get('UY',-0.006));TC=float(os.environ.get('TC',0.45));GY=float(os.environ.get('GY',0.15));GZ=float(os.environ.get('GZ',0.25))
 LY=float(os.environ.get('LY',0.09));SH=float(os.environ.get('SH',0.8));TG=float(os.environ.get('TG',0.5));SOCK=float(os.environ.get('SOCK',0.22))   # 아랫니 내림·이 옆 그늘(0 없음)·이 밝기 감마·입속 살 밝기
 from scipy.spatial import cKDTree
 K=json.load(open(sys.argv[1]));E=json.load(open(sys.argv[2]))
