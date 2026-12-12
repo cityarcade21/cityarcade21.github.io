@@ -212,7 +212,7 @@
 9. Hope it's nothing big. (큰일 아니길)
 10. Good luck. (행운을 빌어요)
 
-## 그냥 달릴 때 cruise (10)
+## 그냥 달릴 때 cruise (13)
 1. Nice and easy. (좋아, 편하게)
 2. Could drive like this all day. (하루 종일 이렇게 달릴 수 있어)
 3. Good road. (좋은 길)
@@ -223,6 +223,9 @@
 8. Quiet engine. Quiet head. (조용한 엔진. 조용한 머리)
 9. Where to next? (다음엔 어디로?)
 10. Not a bad life. (나쁘지 않은 인생이야)
+11. Kay took the long way again. Typical. (케이가 또 먼 길로 갔네. 늘 그렇지) ← 러브라인(2026-12-12 사용자 승인, docs/WORLD.md)
+12. I can fix anything. Except saying it. (뭐든 고쳐. 그 말 하는 것만 빼고) ← 러브라인(2026-12-12 사용자 승인, docs/WORLD.md)
+13. She hums old pop. I pretend I don't. (걔는 올드팝을 흥얼거려. 난 모르는 척해) ← 러브라인(2026-12-12 사용자 승인, docs/WORLD.md)
 
 # 잭 도시 전용 대사 (2026-12-08 사용자 승인, 77줄)
 

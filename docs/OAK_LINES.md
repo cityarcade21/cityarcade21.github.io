@@ -214,7 +214,7 @@ OAK(오크)는 참나무 인물이다. 갈색 껍질 몸에 머리 가지와 새
 9. Loud, but kind. (시끄럽지만 고마운 소리야)
 10. Safe travels, red one. (조심히 가, 빨간 친구)
 
-## 그냥 달릴 때 cruise (10)
+## 그냥 달릴 때 cruise (13)
 1. Nice breeze today. (오늘 바람 좋네)
 2. No hurry. The road will wait. (서두를 것 없어. 길은 기다려 줘)
 3. I like this street. Good light. (이 길이 좋아. 빛이 좋아)
@@ -225,6 +225,9 @@ OAK(오크)는 참나무 인물이다. 갈색 껍질 몸에 머리 가지와 새
 8. Sun on my bark. Lovely. (껍질에 햇볕이 드네. 좋다)
 9. One leaf at a time. (잎 하나씩 천천히)
 10. Just a tree, out for a drive. (드라이브 나온 나무일 뿐이야)
+11. Little wings. I'll be her shade. (작은 날개. 내가 그늘이 되어 줄게) ← 러브라인(2026-12-12 사용자 승인, docs/WORLD.md)
+12. Maybe I woke up to look after her. (어쩌면 그 애를 돌보려고 깨어났나 봐) ← 러브라인(2026-12-12 사용자 승인, docs/WORLD.md)
+13. Careful, little one. Strong roots here. (조심해, 꼬마야. 여기 뿌리 튼튼해) ← 러브라인(2026-12-12 사용자 승인, docs/WORLD.md)
 
 ## 기술: 가지 주먹 opunch (1)
 1. Oak: Branching out. (가지 좀 뻗어 볼게)
