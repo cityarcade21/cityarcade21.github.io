@@ -552,5 +552,5 @@
 - 모션 영상 "떠는 시간 짧게": `cry_anim.html`에 `te`(떠는 끝, 초) 값을 넣고 기본 2.9 → 1.9(떠는 시간 약 2초 → 1초, 내려앉기·울기는 그만큼 앞당김). 7초 영상(소리 포함)을 다시 찍어 보냄. 찍기: 서버를 저장소 맨 위에서 띄우고 `__frame(i/30)`을 210장 찍어 ffmpeg로 합침, 소리는 ffmpeg aevalsrc 임시 효과음. 게임 반영 세션은 te 1.9 시간표를 쓸 것
 - 카지노 손님 요정 요술봉: `casino/kay.js` inst 요정 구역에 본편과 같은 별 봉(K.wand), 오른손 네 손가락 78도 쥠(fingers), `g.want==='sit'`이면 숨김. 로컬에서 서기·앉기 확인(`?special=pixie`)
 - 게임 반짝이 조각 후보 A~D(사용자 선택 대기): `sparkle_mock.html?d=78&cy=8.6`. A 날개 가루 / B 요술봉 꼬리 / C 발걸음 자국 / D 몸 둘레 큰 조각
-- 운전게임 요정 대사·목소리(사용자 선택 대기): 말투 후보와 목소리 후보 A af_sky(카지노 요정과 같음)·B af_nova·C af_jessica·D af_aoede 샘플을 보냄. 정해지면 세리나 방식대로(docs/SERENA_LINES.md, tools/voice/serena_lines.py) `docs/PIXIE_LINES.md` → `sfx/pixie/` → index.html heroLines·kaySay·kaySub의 pixie 예외를 풀 것
+- 운전게임 요정 대사·목소리: **이미 됨**(PO13이 만들어 0.366으로 배포. docs/PIXIE_LINES.md 182줄, af_jessica 1.1, sfx/pixie/). 픽시16이 모르고 목소리 후보 샘플을 보냈으나 쓸 필요 없음
 - 이름·소개 문구(사용자 선택 대기): 지금 PIXIE / 'Small but trouble'(임시)
