@@ -9,15 +9,15 @@ await p.route(/cityarcade21\.github\.io\/(index\.html)?(\?.*)?$/,async r=>{const
 await p.addInitScript(()=>{try{localStorage.setItem('ca-player',JSON.stringify({char:'kay',pid:'qa0',name:'ClaudeTest',sent:1}))}catch(e){}});
 await p.goto('https://cityarcade21.github.io/?city=manhattan&hour=15&date=2026-07-01&char=kay&at=-73.9837,40.7536');await p.waitForTimeout(5000);
 await p.click('#tapStart').catch(()=>{});await p.waitForTimeout(800);await p.evaluate(()=>document.getElementById('start')&&document.getElementById('start').click());await p.waitForTimeout(8000);
-const CH=['kay','ember','bess'];
-for(const [tag,c,l,pos] of SHOTS){const d=await p.evaluate(async([c,l,pos,CH,POSE,FOV])=>{const T=THREE,sc=window.__scene,{QS,kayModel,kayInst,kayWalk,reset}=window.__TA,walker=window.__walker;
+const CH=(process.env.CH||'kay,ember,bess').split(','),FIT=(process.env.FIT||'').split(',');
+for(const [tag,c,l,pos] of SHOTS){const d=await p.evaluate(async([c,l,pos,CH,POSE,FOV,FIT])=>{const T=THREE,sc=window.__scene,{QS,kayModel,kayInst,kayWalk,reset}=window.__TA,walker=window.__walker;
   if(window.__trio)window.__trio.forEach(r=>sc.remove(r));window.__trio=[];
   if(walker.P)walker.P.root.visible=false;
   sc.traverse(o=>{if(o.isMesh)o.visible=true});if(walker.P)walker.P.root.traverse(o=>o.visible=false);
   const rc=new T.Raycaster();rc.camera=new T.PerspectiveCamera();
-  for(let i=0;i<3;i++){QS.set('char',CH[i]);QS.set('fit',CH[i]==='bess'?'dress':'cocktail_01');reset();const _r=Math.random;Math.random=()=>0;const M=await kayModel();Math.random=_r;const {root,K}=kayInst(M);
+  for(let i=0;i<3;i++){QS.set('char',CH[i]);QS.set('fit',FIT[i]||(CH[i]==='bess'?'dress':'cocktail_01'));reset();const _r=Math.random;Math.random=()=>0;const M=await kayModel();Math.random=_r;const {root,K}=kayInst(M);
     const [x,z,yo]=pos[i];rc.set(new T.Vector3(x,60,z),new T.Vector3(0,-1,0));const h=rc.intersectObjects(sc.children,true).filter(q=>q.object.isMesh&&!window.__trio.includes(q.object));
     root.position.set(x,h.length?h[0].point.y:0,z);root.rotation.y=Math.atan2(c[0]-x,c[2]-z)+(yo||0)*Math.PI/180;sc.add(root);window.__trio.push(root);kayWalk(K,0,0);if(POSE&&POSE[CH[i]])for(const [bn,ax,dg,w] of POSE[CH[i]]){const bo=K.B[bn];if(!bo)continue;const R=new T.Quaternion().setFromAxisAngle(new T.Vector3(...ax),dg*Math.PI/180);if(w){root.updateMatrixWorld(true);const Pw=new T.Quaternion(),Gw=new T.Quaternion();bo.parent.getWorldQuaternion(Pw);K.g2.getWorldQuaternion(Gw);const Rw=Gw.clone().multiply(R).multiply(Gw.clone().invert());bo.quaternion.premultiply(Pw.clone().invert().multiply(Rw).multiply(Pw))}else bo.quaternion.premultiply(R)}root.updateMatrixWorld(true)}
-  const r=window.__R,cv=r.domElement,cam=new T.PerspectiveCamera(FOV,cv.width/cv.height,.1,1500);cam.position.set(...c);cam.lookAt(...l);r.render(sc,cam);return cv.toDataURL()},[c,l,pos,CH,POSE,FOV]);
+  const r=window.__R,cv=r.domElement,cam=new T.PerspectiveCamera(FOV,cv.width/cv.height,.1,1500);cam.position.set(...c);cam.lookAt(...l);r.render(sc,cam);return cv.toDataURL()},[c,l,pos,CH,POSE,FOV,FIT]);
  require('fs').writeFileSync(S+'/trio_'+tag+'.png',Buffer.from(d.split(',')[1],'base64'))}
 console.log(e.slice(0,5));await b.close()})();

@@ -12,7 +12,7 @@ for i,x in enumerate(L):
   else:
     gap=.28
     if '한참' in x.get('act',''): gap=1.6
-    if '동시에' in x.get('act','') and x['who']=='ks': gap=.12
+    if '동시에' in x.get('act','') and len(x['who'])>1: gap=.12
     if x['en'].startswith('...'): gap+=.4
     st=t+gap
   s0=int(st*SR);mix[s0:s0+len(a)]+=a*.9
