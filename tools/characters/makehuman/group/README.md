@@ -28,3 +28,11 @@
 - 말할 때 입(2026-12-12 촬영3 사용자 선택 B): `FACES.talk={'mouth-open':0.11,'mouth-pursing':0.15}`, 미소 섞지 않음. 비교 그림 도구 `gen_mouth.py`(후보 A 0.07/0.10 · B 0.11/0.15 · C 0.15/0.20 · D 0.20/0.10)
 - 90초 영상(촬영3): 목소리 `tts.py`(kk 폴더에 새 lines.json 15줄, Kokoro 모델 kokoro-v1.0.onnx·voices-v1.0.bin은 github thewh1teagle/kokoro-onnx 릴리스 model-files-v1.0, `pip install kokoro-onnx soundfile`) → `anim6.py <meta.json> <kk> meta` / `anim6.py all.json <kk> all`(새 대본 시간표·동작·점프·가슴 출렁임 용수철·생수병·전구 깜빡임) → 세 묶음으로 나눠 `mk6.py` → `group.js`(VW=VH=1080, 약 0.6초/장, 세 개 동시에) → `sub6.py <작업> <kk>`(목소리+손뼉·착지 소리, 자막 칸, 독일어·스웨덴어 영어 해석) → ffmpeg
 - 대본: `pixie_script.md`. 예전 남은 일(입 세기·90초 영상은 위에서 함): 말할 때 입(talk mouth-open을 약 1/3로, 오므림 섞기, 항상 섞던 smile 빼기) 세기 3~4개 비교 → 90초 영상(anim5.py를 새 대본·동작·점프에 맞게 고침, sub4.py 영어 해석 바꿈). 딥다크 가슴 아래 날카로운 그림자 선(옆 조명 sideL 그림자) 고치기
+
+## 촬영3 → "촬영4" 인수인계 (2026-12-12)
+- 브랜치 `claude/keen-gauss-tlavo7`(촬영2 브랜치 claude/modest-bardeen-nyugcb에서 이어 만듦). 모델·영상은 스크래치라 새 세션에서 다시 만들어야 함
+- 한 일: 말할 때 입 B 확정, 픽시의 방 89초 영상 1판 → 사용자 지적(세리나 팔·생수병·손뼉·팔 올림 어색) → 팔을 손 자리(IK) 방식으로 바꿔 2판 보냄
+- 팔 방식(anim6.py): 자세마다 한 팔 `t` 손목 자리(어깨 기준·팔 길이 단위, x 인물 왼쪽 y 위 z 앞) `p` 팔꿈치 방향 `hd` 손 방향 `hu` 손바닥 방향 `cl` 어깨 올림. 예전 방향 자세(RAW)는 `fk()`로 자동 변환. 섞을 때 손 자리는 방향을 돌려서(slerp_t) 팔이 접히지 않음. mk6.py `IKAPPLY`가 두 마디 IK로 풀고 손바닥은 wdir2(fight.js). 손뼉 손바닥은 HUS=1, 병은 hu [-1,0,0]·PNS=-1이 맞음. 병은 손바닥 중심에 knuckle 줄 방향으로 세워 붙임(`BOTTLE`), 쥐는 손 `HANDS.grip`
+- 진단 사진: 스크래치 diag.py 방식(그 인물만 보이게, 앞에서 yaw 각도로) — 고칠 때 이렇게 여러 장 찍어 확인하고 영상은 마지막에 한 번
+- 다시 만들기 순서: 재료(../README.md 1번 + 머리 2667·1677 + scipy) → 위 "모델 준비"대로 케이·베스·딥다크·세리나 nude.json → Kokoro 설치·lines.json(픽시 대본 15줄, 촬영3 세션의 kk/lines.json과 같은 문장: pixie_script.md 대사 그대로, 마지막 둘은 "Gut." / "Did that work?") → tts.py → anim6 meta·all → 세 묶음 mk6 → group.js 3개 동시(약 20분) → sub6.py → ffmpeg
+- 남은 일(사용자에게 번호로 물을 것): ① 2판 보고 어색한 곳 ② 딥다크 가슴 아래 날카로운 그림자 선 ③ 가슴 앞 손뼉이 닿기 직전 2~3cm 틈 ④ 베스가 병 주울 때 바닥 병과 따로 손에 새 병이 생김
