@@ -3,6 +3,64 @@
 새 대화에서 먼저 읽는 문서입니다. 작업 규칙은 `CLAUDE.md`에 있습니다.
 2026-12-04에 사용량을 줄이려고 짧게 나눴습니다. **이 문서만 읽고 시작하고, 아래 "주제별 문서"는 그 주제를 고칠 때만 읽습니다.**
 
+## 의상공유1 (2026-12-12) — 케이 옷을 다른 인물에게
+- 브랜치 `claude/eager-mccarthy-zs4gr1`. 사용자 선택: 베스 = 목폴라 롱드레스 아이보리(longtee_03, 살색 하이힐), 세리나 = 장교 군복 차콜 블랙(officer_02, 검정 하이힐), 딥다크 = 검정 재킷+브라 미디엄 그레이(brasuit_03). 시안 `docs/mockups/share_{bess_longtee,serena_officer,deepdark_brasuit}.jpg`(승인 전, 게임 미반영)
+- 새 도구 `tools/characters/makehuman/outfits/kay_outfit_share.py <인물 모델.json> <옷 id> <출력.json>`(쓰는 법·조절값은 파일 머리말). 몸 점 수가 달라도 됨(피부 UV로 대응). 예전 `princess/kay_outfit_fit.py`는 베스 전용
+- 만든 순서(재료는 `princess/make_all.sh`가 받는 것 + 머리 1677·2667을 `sysx/comm/h<번호>/`에, ember는 `<재료>/mpfb`=mpfb/mpfb·`sysx`, witch는 `<재료>/mpfb`·`sys`=sysx로 연결):
+  - 베스: `bash princess/make_all.sh <작업>` → `KEEPBODY=1 python3 make_princess.py <작업>/n <작업>/out looks/v1_nobun.json` → `HEELS=kal_heels_nude.jpg DROP=gown,piping,shoes kay_outfit_share.py <작업>/out/princess.json longtee_03 <출력>`. Room1009 롱드레스 그림은 분홍 조명 보정이 들어 있어 낮 사진에서는 ×(231/216, 226/229, 210/199)로 되돌린 그림을 씀
+  - 세리나: `bash ember/make_ember.sh <재료> <출력>` → `HEELS=kal_heels_black.jpg DROP=shoes kay_outfit_share.py <출력>/ember.json officer_02 …`(ember.json = 코트 입히기 전 몸)
+  - 딥다크: witch.json의 shoes에 no_delete를 넣은 설정으로 `SOFT=2 JIG= CFG=… bash witch/make_witch.sh` → `MAKEUP=1 python3 -I witch/paint_witch.py <출력>/witch.json <출력>/skin_base.png <출력>/skin_mk.jpg` → `BODYTEX=skin_mk.jpg DROP=coat,cat,book kay_outfit_share.py <출력>/witch.json brasuit_03 …`
+  - 사진: gallery/run.py, 장면 post 끝에 하이힐 `;for(const s of ['l','r']){BB['foot_'+s].quaternion.multiply(qa(X,40));BB['ball_'+s].quaternion.copy(qa(X,-40))};__S.g2.position.y+=0.0545`(한 번만 더해지게), 팔은 jack/stand_shots.json 값(raise −70처럼 크게 내리면 팔이 몸속으로 들어감)
+- 겪은 것: 가까운 몸 점 6개로만 옮기면 가슴 큰 몸(딥다크)에서 재킷 앞자락이 가슴 밑에서 꺾이고 어깨끈이 지그재그 → 이동량을 몸 면에서 고르게(BS) + 옷 면에서 고르게(SM) + 몸 밖으로 밀기(CAP, 옷 면 법선 쪽. 몸 법선 쪽으로 밀면 가슴 사이에서 브라가 접힘). 베스 롱드레스 어깨의 소매 이음새 턱은 케이 원본도 같은 자세에서 똑같음
+- 사용자 결정(2026-12-12): **베스·세리나 승인**(게임에 넣기 — 아래 "게임 넣기" 줄), **딥다크는 "안어색 개선"** → 3회 다듬어 시안을 다시 보냄(`share_deepdark_brasuit.jpg` 새 그림, 승인 전)
+- 딥다크 다듬으며 도구에 넣은 것(지금 기본값): 구두는 덩어리째 선형 변환(RIGID, 점마다 옮기면 앞코가 구겨짐) / 밀어낼 때 가슴골을 메운 몸을 씀(BRIDGE: 브라가 케이 원본처럼 한 장으로 걸쳐짐) / 미는 방향은 고르게 한 몸 법선(NS 400, 옷 면 법선은 접힌 깃에서 흔들려 깃이 들쭉날쭉) / 미는 양 퍼뜨림 PSM 8·PIT 10 / 최소 띄움 MINC 5mm / 옷 가장자리 선 고르게 EDG 12. 베스·세리나 승인 시안은 이 변경 전 도구(`outfits/kay_outfit_share_v1.py`)로 만든 것
+- 사진 찍을 때 주의: gallery는 쉬는 자세의 가장 낮은 점(구두 굽 끝)을 땅에 세우므로 하이힐 post에 몸 올리기(+0.0545)를 **넣지 않는다**(넣으면 5cm 뜸. 베스·세리나 첫 시안은 떠 있음). 바지 밑단 뒤 트임·등 가로 줄·엉덩이 가운데 선·구두 뒤 흰 줄은 케이 원본에도 있는 것
+- **딥다크 브라 다듬기**(2026-12-12 사용자 "딥다크가 가슴이커서 브래지어가 이상하게 나오는거 안어색개선"): 브라가 평평한 통처럼 나오던 것을 케이 원본 모양(둥근 두 컵·하트 윗선·곧은 띠·곧은 끈)으로 맞춤. 시안 `share_deepdark_brasuit.jpg` 다시 교체(승인 전). 도구에 넣은 것(지금 기본값): 가슴골은 절반만 메움(BRF 0.5, 전부 메우면 통 모양) / 딱 붙던 점은 떠 있으면 몸 쪽으로 당김(TIGHT 6mm) / **컵 끝 둥글게(APX 0.3)**: 가슴 꼭대기 둘레 3cm 안의 이동량을 둘레 값에서 이어 채우고(bfill) 밀어낼 몸의 끝도 같은 모양으로 — 꼭지 자국처럼 보이던 것은 꼭지가 아니라 인물 가슴 끝이 케이보다 약 1.6배 뾰족해서 컵 끝이 뾰족해진 것이었음(단계별로 재서 확인). 해 봤지만 끈 것: SNAP(딱 붙던 점을 몸의 같은 자리에 붙임 → 끈이 구불거리고 아랫단이 W 모양), GSM(옷 면 고르게 → 가장자리가 줄어듦), CSM을 크게(150 → 울퉁불퉁), ENV=0(가슴 밑에서 살이 뚫고 나옴), APX 0.5(가운데가 깊게 파이고 구멍). 확대 촬영 장면은 ddf 자세에 `d 1.25, ty 1.40, yaw 0·35·90`
+- **게임 넣기(베스·세리나, 2026-12-12 끝)**: `chars/bess/longtee_game.json`(삼각형 12,817) + `longtee.jpg`·`heels_nude.jpg`, `chars/ember/officer_game.json`(11,520) + `offjk·offsh·offpt.jpg`·`heels_black.jpg`. 엔진 `bessFile()`(셋이 같은 확률, 시험 `?char=bess&fit=dress|suit|longtee`), `emberFile()`(코트·군복 반반, 시험 `?char=ember&fit=coat|officer`). 로컬 390×844에서 걷기·달리기·운전석 확인(콘솔 오류·404 없음). 확인 도구 `node tools/tests/share_fit_shot.js <접두어> bess longtee`(서버 8802를 켜고 돌린 뒤 끔)
+  - 다시 만들기 베스(S=작업 폴더, T=tools/characters/makehuman): `bash princess/make_all.sh $S/pw` → `KEEPBODY=1 python3 princess/make_princess.py $S/pw/n $S/bl/gs princess/looks/game.json` → `HEELS=kal_heels_nude.jpg DROP=gown,piping,shoes python3 outfits/kay_outfit_share_v1.py $S/bl/gs/princess.json longtee_03 $S/bl/gs/p_lt.json` → `python3 outfits/share_slit_longtee.py $S/bl/gs/p_lt.json $S/bl/gs/princess.json chars/kay/outfits/longtee.json $S/bl/gs/p_lt2.json -1.2`(운전석에서 치마가 판처럼 뻗고 종아리가 비어, 케이 게임 롱드레스의 옆트임 면을 가져오고 정강이 살을 되살림) → gs 폴더에서 `TARGET='{"body":5600,"hair":1200,"eyes":320,"tiara":1200,"longtee":3400,"heels":500}' COVERS=heels NORMAL_MESHES=body,longtee python3 $T/decimate.py p_lt2.json lt_tmp2.json` → `LIPS=0 BROW=1 python3 $T/textures_game.py lt_tmp2.json $S/bl/g2` → G=$S/bl/g2/hero_game.json에 차례로 `game_fixnan.py $G` / `YF0=0.0 YF1=1.6 game_skirt_follow.py $G $G longtee 8` / `game_wsm.py $G longtee 10 -1.5` / `game_lap_crease.py $G $G longtee` / `game_calf_back.py $G $G longtee` → heels 조각 tex를 `heels_nude.jpg`로 바꿔 저장, 그림은 g2/heels.jpg → `chars/bess/heels_nude.jpg`, `chars/kay/outfits/longtee_03.jpg` → `chars/bess/longtee.jpg`
+  - 다시 만들기 세리나: `bash ember/make_ember.sh $S/re $S/em` → `HEELS=kal_heels_black.jpg DROP=shoes python3 outfits/kay_outfit_share_v1.py $S/em/ember.json officer_02 $S/eo/eo.json`(em의 그림을 eo에 복사) → eo 폴더에서 `COVERS=offjk,offsh,offpt,heels NORMAL_MESHES=body,offjk LIPS=0 SHARP=0 TARGET='{"body":5000,"eyes":200,"brows":120,"lashes":200,"hair":1100,"offjk":2600,"offsh":500,"offpt":1300,"heels":500}' python3 $T/decimate.py eo.json eo_tmp.json` → `LIPS=0 SHARP=0 python3 $T/textures_game.py eo_tmp.json $S/eo/game` → heels tex를 `heels_black.jpg`로 바꿔 저장, 그림 offjk·offsh·offpt.jpg와 game/heels.jpg(→ `heels_black.jpg`)를 `chars/ember/`에
+  - 남은 흠: 베스 게임 롱드레스에는 옆트임이 있음(시안에는 없음), 게임 조명에서 아이보리가 시안보다 하얗게 보임, 실제 휴대폰 성능은 안 봄
+- **"의상공유2" 세션으로 넘김(2026-12-12 23시)**: 배포 요청 보냄(배포 세션, 커밋 `73362312` = main 0.374를 합친 것). 남은 일 ① 반영 확인: `git fetch origin main` 후 CHANGELOG·실제 주소 VERSION을 보고, 들어갔으면 실제 주소에서 `?char=bess&fit=longtee`, `?char=ember&fit=officer`를 열어 확인한 뒤에만 완료라고 말하기 ② 딥다크 브라 다듬은 시안(`docs/mockups/share_deepdark_brasuit.jpg`)에 대한 사용자 답 받기(보기: 1 승인하고 게임에 넣기 / 2 더 다듬기 / 3 다른 케이 옷으로 바꾸기 / 4 딥다크는 그만두기). 스크래치 파일은 넘어가지 않으므로 딥다크 몸·옷은 위 "만든 순서"대로 다시 만듦
+- 남은 것: 딥다크는 브라 다듬은 시안의 승인을 기다림(게임 넣기는 사용자가 아직 고르지 않음 — 넣게 되면 세리나와 같은 순서, 도구는 지금 판 `kay_outfit_share.py`)
+
+## 입벌림개선1 (2026-12-12) — 말할 때 입 벌리기(게임 인물 9명)
+- 사용자 요청 "9명 전부 말할때 입벌어지는것 확인하고 안어색할때까지 개선". 게임용 모델에는 얼굴 뼈·표정이 없어 몸 점을 직접 옮기는 공용 모듈을 만듦: `tools/characters/mouth.js`(`Mouth.setup(M, 몸 geometry, 머리뼈, {id})` → `mo.set(벌림 0~1, 오므림 -1~1)`, `Mouth.track(소리 다섯 띠, fps)` → 음절마다 열리고 닫히는 값)
+- 입 자리는 인물마다 손으로 적지 않고 찾는다: 입 안쪽 면(그림 좌표 입 속 칸과 이어진 덩어리) ↔ 바깥 얼굴이 만나는 고리를 입꼬리에서 둘로 잘라 윗입술 줄·아랫입술 줄. 9명 모두 같은 방식으로 됨
+- 겪은 것: ① 높이로 위·아래를 나누면 윗입술 아랫면이 아랫입술로 묶여 입술이 붙은 채 늘어남 → 면을 따라 잰 거리로 나눔 ② 입 안쪽 면은 뒤가 뚫려 있어 벌리면 배경이 보임 → 어두운 통·윗니 띠·혀를 머리뼈에 붙임 ③ 턱 끝은 목뼈에도 걸려 있어 머리뼈 무게를 그대로 곱하면 입술이 턱 살을 덮음 ④ 블랙레이(blackred)는 복면: 처음에는 입술을 떼지 않게(sealed) 했다가 사용자 지적 "입이 안벌어짐" → 후보 A~D 중 **C(검은 입 속 + 윗니)** 선택, 턱 끝은 고정(chin, 복면 목 부분을 뚫음), 입술 안쪽 테두리는 복면 색(rim) ⑤ 오크는 이·혀 없이 검은 입, 네이비스는 파란 혀
+- 확인 도구: `mouth_test.html`(시험 화면) + `mouth_shot.js`(9명 × 입 모양 한 장) + `mouth_talk.js`(게임 목소리 `sfx/<id>/welcome_0.mp3`로 한 줄씩 말하는 영상, 소리 포함, 자막은 docs/*_LINES.md). 서버 8802, 끝나면 끔
+- 스킬 `.claude/skills/talk-mouth/SKILL.md`(말할때입벌림, 사용자 요청으로 저장): 쓰는 법·원리·겪은 것. **먼저 이 스킬을 읽을 것**
+- **이름 바뀜(2026-12-12 사용자 요청 "블랙레이로 이름변경 기억")**: 블랙레드 → **블랙레이**. `CLAUDE.md`에 적음. 파일·폴더·코드 이름(`blackred`, `BLACKRED_LINES.md`, `sfx/blackred/`)은 그대로. 영어 표기는 사용자가 아직 안 정함(입 도구 표시에만 임시로 BLACKRAY). 게임 화면 이름(index.html CHARS의 BLACKRED)·대사 문서는 아직 안 바꿈 → 사용자에게 번호로 물음
+- 보낸 것(스크래치만): 9명 말하는 영상 31초, 입 모양 확인 사진. 아직 게임(index.html)·롱폼 도구(`claude/tender-hypatia-4qnj6n`의 tools/longform/render.js, 케이·세리나·베스만 따로 만든 입)에는 연결하지 않음 → 사용자에게 번호로 물음
+
+## 단체4 (2026-12-12) — 동작 100가지
+- 사용자 요청 "동작들이 너무 어색하고 단조로운데 각각의 다양한 동작들 100장 만들어서 안어색할때까지 수정하고 스킬에 저장" → 동작 모음 `tools/characters/pose_lib.js`(104가지, 쓰는 것 100) + `pose100.js`(100장) + `pose_shot.js`(한 인물 확인). 4번 고쳐 100장 zip을 보냄(스크래치만). 겪은 것·쓰는 법은 스킬 group-photo "동작 100가지 모음" 절. main을 이 브랜치에 합쳐 오크·색 변경이 들어 있어 저장소 뿌리에서 바로 찍음
+- 사용자 답 기다리는 중: 고칠 장 번호 / 다른 씨앗 100장 / main에 합치기
+
+## 단체3 → "단체4" 인수인계 (2026-12-12)
+
+- 브랜치 `claude/modest-johnson-c2vqit`. 스킬 `.claude/skills/group-photo/SKILL.md` 먼저 읽기. 인물 9명은 `claude/po2-passenger-mission`에만 다 있어 스크래치 worktree로 꺼내 `tools/characters/`의 도구 파일을 복사해 거기서 서버(8802)를 켜고 찍음(끝나면 서버 끄기)
+- 단체3이 끝낸 것(모두 사용자에게 파일로 보냄, 저장소에 커밋 안 함):
+  - 릴스 "단체사진 찍는 순간" 9초 `tools/characters/group_reel_photo.js <저장.mp4> <목소리폴더>`(사용자 선택: 동작 계획 1, 대사 B: 케이 "Okay, everyone, smile!" af_bella 1.05 / 픽시 "I can't see! Too many giants!" af_jessica 1.1 / 오크 "I am smiling." bm_george .86, kokoro-onnx로 새로 만듦)
+  - 릴스 커버 A "SAY CHEESE!"(카메라 CZ=135 CLY=25로 뒤로 뺀 장면 + Lilita One 글꼴), 캡션 A(핵심어 반복판): "Indie game group photo: 9 characters, 1 shot 📸 …"
+  - 장면 사진 100장(1080×1350, zip 1개): 9명 같은 활동 30 / 9명 각자 30 / 1~3명 40, 3D 무대 70 + 게임 도시 배경 30
+- 새 도구: `group_photo.html`에 다리 자세(`legs:{l:[들기,벌리기,무릎,발목,돌림]}`, `pel`, `air`), 스키닝된 가장 낮은 점으로 땅에 세우기, 팔 목표 guard·punch·mouth·hold·tee·runf·runb·knee·floor. `scene_photo.js`(3D 무대 park·picnic·beach·gym·studio·club·cafe·street·rooftop·plate, 손 소품 glove·cone·burger·cup·mic·bowl, 의자·탁자), `city_plate.js`(게임 도시 땅 높이 배경, `t-70,40,1.6`처럼 제목 중심 기준 자리), `scene_gen100.py`(100장 목록, 씨앗으로 다시 만듦)
+- 겪은 것: 책상다리는 다리가 떠서 뺌(다리 뻗고 앉기·의자 앉기 사용). 베스는 치마라 다리 자세 빼고 먹기·만세 등만. 픽시 오른손(요술봉)엔 ik 안 줌. 도시 배경 쓸 만한 곳: bangkok_1 honolulu_2 jamsil_1·2 kathmandu_1 lille_1·2 lofoten_2 manhattan_1·2 patagonia_1 seoul_2 vik_2 paris(수평). 배경 카메라 높이 1.6m·fov 40에 인물 카메라 y 16·같은 위 각도로 맞춤
+- 사용자에게 마지막으로 물은 것(답 없음): 1 끝 2 다시 찍을 장 번호 3 다른 씨앗으로 100장 더 4 도구·스킬 main에 합치기(다음 배포 묶음) 5 전부
+
+## 단체사진 → "단체2" 인수인계 (2026-12-12)
+
+- 브랜치 `claude/modest-johnson-c2vqit`(main에 아직 안 합침). 도구 `tools/characters/group_photo.{html,js}` + 스킬 `.claude/skills/group-photo/SKILL.md`(쓰는 법·팔 꺾임 까닭·포즈 고를 때 주의 전부). **먼저 이 스킬을 읽을 것**
+- 한 일: 9명(잭·케이·블랙레드·픽시·네이비스·딥다크·세리나·오크·베스) 단체사진, 인스타 게시물 1080×1350, 세 줄 배치, 팔 IK 포즈. 사용자 지적 순서: 빈 곳 없이 가득 → 다양한 포즈 → 팔 꺾임 고침(두 번) → "너무 팔만 올린 거 말고 다양하게 5장" + 블랙레드(회색)·네이비스(네이비 피부) 색 변경 반영 → v1~v5 5장을 zip 하나로 보냄
+- 오크와 색 변경은 `claude/po2-passenger-mission`에만 있어, 그 브랜치를 스크래치 worktree로 꺼내 도구 두 파일을 복사해 찍음(스킬 "인물 찾기"). main에 들어가면 저장소 뿌리에서 바로 찍으면 됨
+- 사진은 저장소에 커밋하지 않고 스크래치에서 파일(여러 장은 zip 하나)로만 보냄
+- 남은 것: 사용자가 5장을 보고 고칠 곳을 말하면 그 사람 포즈만 `group_photo.js`의 `V`에서 바꿔 다시 찍기. 스킬·도구를 main에 합치는 것은 사용자가 아직 고르지 않음(묻는 중이었음: 1 지금 합치기 2 다음 배포 묶음 3 브랜치에만)
+
+## 세리나6 → "세리나7" 인수인계 (2026-12-12)
+
+- 브랜치 `claude/hopeful-keller-ecnbx8`. 세리나6이 한 일은 모두 실제 주소에 들어감(확인함): 전용 대사 182줄·목소리(0.369, `docs/SERENA_LINES.md`, `sfx/ember/`, af_sarah, 재생 음량 .88), 가슴 0.55배(0.370, 사용자 선택 B, 시안 `docs/mockups/serena_bust_size.jpg`, 실제 주소 ember_game.json이 저장소와 같음)
+- 남은 일(사용자에게 번호로 물을 것, 마지막 보기 "전부 다 하기"): 운전 자세, 스킬 자세(두 손 앞으로, `ember/skill_pose.json`) 게임에 넣기, 휴대폰 성능 확인
+- 다시 만들기: 재료는 세션마다 새로 받음(`tools/characters/makehuman/ember/README.md` 137줄, 머리 1677은 assets.json의 files 주소를 https로), 조립 `bash ember/make_ember.sh <재료> <출력>` → `<출력>/game/*`를 `chars/ember/`로. 카드 사진은 `node tools/characters/card_photo.js ember <png>`(서버 8802) 후 예전 사진과 같은 자리·크기로 맞춰 webp. 조립하면 `outfits/__pycache__/garment.cpython-313.pyc`가 바뀌니 커밋 전에 되돌림
+
 ## 어려운 일 15 → 16 인수인계 (2026-12-12, 카지노 다리 꼬기)
 
 - 어려운 일 세션은 이제 "어려운 일 16 (Fable)"(session_01CejgdBAkSrZjUn8YrEuGnn). 15(session_01CejgdBoy4VLxis9JBHVbc9)는 대화가 약 27만 토큰이 되어 넘김. 14는 요정 마법 일을 맡은 채 그대로(아래 항목)
@@ -40,6 +98,7 @@
 - 대사 초안 `docs/OAK_LINES.md` 182줄(승인 전), 목소리 후보 `docs/mockups/oak_voice_ABCD.mp3`(Kokoro A am_fenrir .85 / B bm_george .86 / C am_michael .88 / D bm_lewis .84, 사용자 선택 전)
 - 사용자 선택(2026-12-12 "2 1"): 목소리 B(bm_george .86), 대사 182줄 그대로 승인 → `sfx/oak/` 182개(2.5MB, `tools/voice/oak_lines.py`) 만들고 PO14에 대사·목소리 연결 요청함. CLAUDE.md에 "목소리 후보는 짧게씩만" 규칙 추가(다음 배포 때 main에 합칠 것)
 - 남은 것: 연결·배포 뒤 실제 주소 확인(?char=oak 카드·걷기·운전석·목소리)
+- **"오크2" 세션으로 넘김(2026-12-12, 사용자 요청)**. 재료(MakeHuman 받는 곳)와 만드는 법은 oak/README.md. 사용자에게 아직 답을 못 받은 질문: 배포 뒤 확인을 오크 세션이 할지 PO에 맡길지(1 이 세션 / 2 PO)
 
 ## 새 인물 "공주" (2026-12-11 시작, 게임에는 아직 넣지 않음)
 

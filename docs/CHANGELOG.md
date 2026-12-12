@@ -1007,7 +1007,7 @@
 - 2026-12-12 캐릭터선택화면모션1: 선택 화면 모션 시안(인물별 고유 동작 후보 24개를 chars/idle.js G에 넣음 — 아직 아무 인물에도 배정 안 함, 시안 docs/mockups/char_motion.html·char_motion_ui.html·char_motion_1.mp4·char_motion_2.mp4·char_motion_sheet.jpg). 사용자 선택 전
 - 2026-12-12 캐릭터선택화면모션1(사용자 선택 3·1·2·1·1): 선택 화면 모션 적용 — 인물별 고유 동작 3개씩 랜덤(chars/idle.js WHO.sig·G) + 대기 5가지(목·허리·팔 뻗기·어깨·옆구리) 모두 켬, 카드 고르면 통통 튀고 고유 동작 바로(CharIdlePlay, .pop), 쪽 넘김은 옆으로 밀기(chPage(n,1), #chWrap.mv). 딥다크처럼 팔 자세가 따로 있는 인물은 팔 뻗기·옆구리 때 기본 팔로 되돌린 뒤 움직임. idle.js v=369
 - 요정 반짝이 A 날개 가루: 걸을 때 날개 뒤에서 잔잔히 흘러내림(index.html kayInst K.dust·kayDust, 운전 중 숨김, 사용자 선택 A). 이름 PIXIE·소개 문구 'Small but trouble' 확정(사용자 선택)
-- 요정 키 158 → 154cm(모델 15.4단위, 약 0.975배): chars/pixie/pixie_game.json·pixie_magic_game.json(사용자 "요정인데 키가 너무 커 보임")
+- (0.371) 2026-12-12 요정 키 158 → 154cm(모델 15.4단위, 약 0.975배): chars/pixie/pixie_game.json·pixie_magic_game.json(사용자 "요정인데 키가 너무 커 보임")
 - 2026-12-12 네이비스4: NAVIS 손바닥 레이저(사용자 선택 B: 굵은 빔·한 손·왼손 받침, 시안 docs/mockups/navis_laser_ABCD.jpg). 걸을 때 X·왼쪽 클릭·휴대폰 새 버튼(t-atk, 부스터 자리)으로 쏨. 사거리 15m·폭 ±0.9m 가장 가까운 행인 한 명, 맞으면 충격파·뒤로 넘어짐·별+1. 휴대폰 공격 버튼은 모든 인물에(다른 인물은 PUNCH, 사용자 선택 2). 코드: index.html LZ·laser·stepLaser·kayLaser, sfx('laser')
 - (0.368) 2026-12-12 배포: 요정 날개 가루 + 인물 능력 4개(딥다크 검은 안개·악몽의 눈, 세리나 유성우·화염 고리) + 네이비스 손바닥 레이저·휴대폰 공격 버튼 #t-atk(다른 인물 PUNCH)
 - 2026-12-12 베스6: 베스 기술 엉덩이 흔들기(내린 상태 PC X·왼쪽 클릭이 베스만 공격 대신 기술, 6초·걸으면 멈춤·다시 누르면 연장, 사용자 선택 B 무릎 짚고 숙여 흔들기 `HIPS`·`kayShake`·`bessShake`). 30m 안 행인 최대 12명이 앞·양옆 부채꼴로 모여 박수·환호(행인 상태 'fan', 소리 clap·whistle), 끝나면 1~2초 뒤 흩어짐. 시안 docs/mockups/bess_hips_cands.jpg, 시험 tools/tests/bess_shake_test.js·hips_sheet.js. 휴대폰 버튼은 아직 없음
@@ -1021,12 +1021,38 @@
 - 요정 반짝이 A 날개 가루: 걸을 때 날개 뒤에서 잔잔히 흘러내림(index.html kayInst K.dust·kayDust, 운전 중 숨김, 사용자 선택 A). 이름 PIXIE·소개 문구 'Small but trouble' 확정(사용자 선택)
 - 2026-12-12 네이비스4: NAVIS 손바닥 레이저(사용자 선택 B: 굵은 빔·한 손·왼손 받침, 시안 docs/mockups/navis_laser_ABCD.jpg). 걸을 때 X·왼쪽 클릭·휴대폰 새 버튼(t-atk, 부스터 자리)으로 쏨. 사거리 15m·폭 ±0.9m 가장 가까운 행인 한 명, 맞으면 충격파·뒤로 넘어짐·별+1. 휴대폰 공격 버튼은 모든 인물에(다른 인물은 PUNCH, 사용자 선택 2). 코드: index.html LZ·laser·stepLaser·kayLaser, sfx('laser')
 - (0.368) 2026-12-12 배포: 요정 날개 가루 + 인물 능력 4개(딥다크 검은 안개·악몽의 눈, 세리나 유성우·화염 고리) + 네이비스 손바닥 레이저·휴대폰 공격 버튼 #t-atk(다른 인물 PUNCH)
+- 2026-12-12 단체사진 도구: tools/characters/group_photo.{html,js}(게임 모델을 세 줄로 세워 인스타 1080×1350으로 찍음, 팔 포즈는 목표 자리에서 거꾸로 찾음) + 스킬 .claude/skills/group-photo(사용자 요청 '팔 꺾인 동작 개선 및 스킬로 저장')
+- 2026-12-12 단체사진 도구: 포즈 11종 추가(chest·clasp·chin·tada·present·behind·head·salute·heart·shrug·skirt), 몸·머리 돌림, 다양한 포즈 5종 v1~v5(사용자 요청 '너무 팔만 올린 거 말고 다양하게'). 인수인계 HANDOFF '단체2'
+- 2026-12-12 단체2: 인물 단체 릴스 영상 도구 tools/characters/group_video.js(+소리 group_video_sound.py), group_photo.html에 wave@각도·__GP 추가
+- 2026-12-12 단체2: 말하는 단체 릴스 9초 도구 tools/characters/group_reel.js(대사 차례·말풍선), group_video_sound.py에 목소리 얹기
 - 2026-12-12 새 인물 OAK 게임 연결(8번째, 베스는 9번째): CHARS·heroChar·kayModel·KA(잭 값)·idle.js WHO·img/chars/oak.webp. 대사는 임시로 잭 대사에 이름만 Oak, 목소리·혼잣말 자막 끔(PO14)
 - 2026-12-12 OAK: 대사 초안 docs/OAK_LINES.md 182줄, 목소리 후보 docs/mockups/oak_voice_ABCD.mp3, PO14에 게임 연결 요청(OAK 8번째·BESS 9번째)
 - 2026-12-12 OAK: 목소리 B(bm_george .86) 확정, 대사 182줄 승인, sfx/oak/ 182개, PO14에 대사·목소리 연결 요청
+- 2026-12-12 OAK 기술 후보: 10가지 그림 시안(oak_skill_1·2.png) → 사용자 고른 6가지 B·C·E·F·H·I 3D 자세 + 효과(oak_skill3d_1·2.png), 오크2
 - 2026-12-12 OAK 전용 대사 182줄(OLINES)·목소리 sfx/oak/ 연결, 임시 잭 대사 뺌(PO14)
 - 2026-12-12 PO15: 네이비스 피부 보라 → 네이비(사용자 확정, 시안 docs/mockups/color_navis_2.jpg의 B). chars/navis/body.jpg의 보라 색조(240~310도)를 220도·채도 1.35배·밝기 .68배로 바꾸고 카드 사진 img/chars/navis.webp 다시 찍음. 다시 만들 때 주의: vega/paint_vega.py의 skin·lip 값은 아직 보라라서 새로 구우면 같은 변환을 다시 해야 함. 블랙레드 색은 시안만(color_blackred*.jpg), 사용자 선택 대기
 - 2026-12-12 PO15: 블랙레드 빨강 → 어두운 회색(사용자 선택, 시안 docs/mockups/color_blackred_4.jpg의 B). chars/blackred/{body,cap,lens,swords}.jpg의 빨강 색조(325~30도, 채도 .1 이상)를 채도 .07배·밝기 .45배로 바꾸고 카드 사진 img/chars/blackred.webp 다시 찍음. 허리띠 노랑은 그대로
 - 2026-12-12 어려운 일 16: 다리 꼬기 다섯 명 사진 도구 tools/casino/cross/shot5.js(카지노 엔진에 다른 인물 맨몸 모델을 바꿔 끼워 A·C 자세로 찍음, 사진은 커밋 안 함)
 - (0.369) 2026-12-12 배포: 기술 버튼 하나로(캐릭터기술3) + 베스 엉덩이 흔들기·전용 대사 10줄 + 캐릭터 선택 화면 모션(고유 동작·통통 튀기·옆으로 밀기·케이 기지개 6가지, idle.js v=370) + 카지노 VIP 소파 Kay 다리 꼬기 A·C 무작위·롱드레스 옆트임 메움(kay.js v=9)·Kay 무릎 붉은 점 지움 + 새 인물 OAK(고르기 8번째, 베스 9번째, 전용 대사 182줄·목소리 sfx/oak) + 네이비스 피부 네이비·블랙레드 어두운 회색 + CLAUDE.md 어려운 일 세션 16
+- (0.370) 2026-12-12 세리나6: 세리나 가슴 크기 지금의 0.55배(사용자 선택 B, ember.json maxcup 4개, 시안 docs/mockups/serena_bust_size.jpg) → chars/ember/ember_game.json·img/chars/ember.webp 다시 만듦
+- (0.370) 2026-12-12 배포: 세리나 가슴 0.55배(세리나6) + 네이비스 네이비·블랙레드 어두운 회색(PO15)
+- (0.372) 2026-12-12 세리나7: 세리나 운전 자세 D(왼팔 문에 걸치고 한 손 운전, KS_ONE, 시안 docs/mockups/serena_drive_cands.jpg), 운전 중 마법 쓸 때 1.5초 오른손을 앞으로 뻗고 손바닥 펴기(kayDrive m.cast, 사용자 선택 3번)
+- (0.373) 2026-12-12 단체4: 동작 100가지 모음 tools/characters/pose_lib.js + pose100.js·pose_shot.js, group_photo.html 목표를 몸에 붙임·골반 숙임 hip·발바닥 flat·손 모양, 스킬 group-photo에 기록(사진은 커밋 안 함)
+- 2026-12-12 OAK 기술(사용자 선택: C 가지 주먹·F 꽃 피우기·H 쑥 자라기·I 나무 변신 중 누를 때마다 무작위, 버튼 NATURE 초록): oakSkill·stepOak·oakPose·OAKS(index.html), 쑥 자라기 때 카메라 물림. 시험: 4가지 오류 없음(꽃 10명 모임·커짐 2배 14명 도망·나무 8초 수배 빨리 풀림), 오크2
+- 2026-12-12 OAK 쑥 자라기 2배→3배(OAKS.gs 3, 사용자 요청) + 기술마다 전용 대사 한 줄(OLINES opunch·obloom·ogrow·otree, docs/OAK_LINES.md 맨 아래, sfx/oak/o*_0.mp3), 오크2
+- 2026-12-12 OAK 쑥 자라기 때 둘레 차 밀어내기(oakCars: 교통 차는 길 자리에 밀린 만큼 okx·okz·okh 더함·서서 기다림·끝나면 천천히 제자리, 경찰 차는 직접 밀어냄), 오크2
+- (0.374) 2026-12-12 배포: OAK 기술 버튼 NATURE(가지 주먹·꽃 피우기·쑥 자라기 3배·나무 변신 무작위, 기술 전용 대사 4줄, 쑥 자라기 때 둘레 차 밀어내기, 오크2)
+- 2026-12-12 의상공유1: 케이 옷을 다른 인물 몸에 옮기는 도구 tools/characters/makehuman/outfits/kay_outfit_share.py + 시안 3장 docs/mockups/share_*.jpg(베스 롱드레스·세리나 군복·딥다크 검정 재킷, 승인 전·게임 미반영)
+- 2026-12-12 의상공유1: 베스에 케이 옷 목폴라 롱드레스 아이보리+살색 하이힐(chars/bess/longtee_game.json, 세 벌 무작위·시험 ?fit=longtee), 세리나에 장교 군복 차콜 블랙+검정 하이힐(chars/ember/officer_game.json, 코트와 반반·시험 ?fit=coat|officer). 딥다크 검정 재킷+브라는 시안만(브라를 케이 원본 모양으로 다듬음, kay_outfit_share.py BRF·TIGHT·APX)
+- 2026-12-12 입벌림개선1: 게임 인물 9명 말할 때 입 벌리기 공용 모듈 tools/characters/mouth.js(입술 선 자동 찾기, 턱 관절 돌리기, 입 속·윗니·혀, 소리로 입 모양) + 확인 도구 mouth_test.html·mouth_shot.js·mouth_talk.js(게임·롱폼 연결 전)
+- 2026-12-12 입벌림개선1: 스킬 talk-mouth(말할때입벌림) 저장
+- 2026-12-12 입벌림개선1: mouth.js 값 추가 chin(턱 끝 고정)·rim(입술 안쪽 테두리 색), mouth_shot.js talk 모드. 블랙레드 입 벌림 후보 A~D 시안 보냄(사용자 선택 전, 기본값은 아직 sealed)
+- 2026-12-12 입벌림개선1: 블랙레이(blackred) 입 벌림 = 사용자 선택 C(검은 입 속 + 윗니, 턱 끝 고정). 이름 블랙레드 → 블랙레이(사용자 요청, CLAUDE.md에 기록. 파일 이름은 그대로, 입 도구 표시 BLACKRAY)
+- 2026-12-12 입벌림개선1: 스킬 talk-mouth 갱신(인물별 값 목록, talk 모드·MOPT, 한 인물 입 고치는 순서, 블랙레이 이름)
+- (0.375) 2026-12-12 배포: 베스 세 번째 옷 목폴라 롱드레스 아이보리+살색 하이힐, 세리나 장교 군복 차콜 블랙+검정 하이힐(코트와 반반), 의상공유1 + 말할 때 입 벌리기 도구 mouth.js·스킬 talk-mouth, 입벌림개선1
+- 2026-12-12 룸1009호7: 게임 K 몸 변경 3가지(가슴 70%·모아 둥글게·엉덩이 85%)를 Room1009 고해상도 몸에 적용한 비교 시안 → 사용자 선택 4(지금 몸 그대로). base.json·옷 안 바꿈
+- 2026-12-12 룸1009호7: 새 몸짓 100개(room1009/gest100.js 엔진 + gest100_defs.js 데이터, ?kind=word&g=m001~m100으로만 나옴, 무작위에는 안 넣음·승인 전). 안어색할때까지 4회 점검(손이 가슴에 얹힘·얼굴 가림·카메라 쪽 단축 고침, 끈 없는 드레스라 어깨끈 동작은 머리 털기로 바꿈). 팔짱 동작은 넣지 않음(예전 사용자 요청)
+- 2026-12-12 룸1009호7: 새 몸짓 100개 무작위에 반영(사용자 "반영"): 장면마다 기존 반·새 몸짓 반(PICK2, 들어오라 8·핀잔 13·말 없음 20·어때? 31·한마디 28). 한마디는 허리 짚기 반·새 몸짓 반
+- 2026-12-12 룸1009호7: 새 몸짓 100개 손 뚫림 고침(사용자 "손이 몸 뚫는 것 안어색 개선"): 손끝·손·팔뚝이 살·옷 안으로 들어간 깊이를 자동으로 재는 도구로 37개(최대 6cm) 찾아 → 보정값(gest100_adj.js, 깊이만큼 바깥으로) + 엔진에서 손을 붙이고 뗄 때 몸 바깥으로 둥글게 돌아감(머리 쪽은 옆으로 크게), 손 떼면 손가락 원래대로, 두 자리 사이 이동은 살짝 띄움. 6회 반복 뒤 100개 모두 1.3cm 이하(볼 감싸기 닿는 정도)
+- (0.376) 2026-12-12 배포: Room1009 새 몸짓 100개(장면마다 기존 반·새 반 무작위) + 손이 몸·옷을 뚫던 것 고침(gest100_adj.js), 룸1009호7
 - 2026-12-12 픽시17: 픽시 입 둘레 하얀 자국 고침(게임 모델 법선, tools/characters/makehuman/pixie/mouthfix.py, chars/pixie/pixie_game.json·pixie_magic_game.json)
