@@ -1,10 +1,11 @@
 # 게임용 인물 모델에 표정(입 벌림·미소·눈 감기 등 34가지)과 이·혀·입속 가림막을 넣은 '말하는 모델'을 만든다(쇼츠 촬영용, 게임 파일은 그대로)
 # 케이 원본(preview_v2/hero_v2.json)의 표정을 얼굴 그림 좌표(UV)가 같은 점끼리 옮긴다. MakeHuman 몸으로 만든 인물이면 같은 방법이 통한다
-# 실행: python3 face_transfer.py <케이 원본.json> <게임 모델.json> <출력.json>   (출력 폴더에 teeth_w.jpg·tongue.jpg·mouth_dark.jpg도 만든다)
-# 값(환경 변수): TX 이 폭 배율 0.72 · TZ 이를 안으로 0.09 · UY 윗니 내림 0.03 · GY/GZ 혀 내림/안으로 0. 인물마다 입 크기가 달라 확대 사진을 보고 맞춘다
+# 실행: python3 face_transfer.py <케이 원본.json> <게임 모델.json> <출력.json>   (출력 폴더에 teeth_w.jpg·tongue_d.jpg·mouth_dark.jpg·body_talk.jpg도 만든다)
+# 값(환경 변수): TX 이 폭 배율 0.8 · TZ 이를 안으로 0.07 · UY 윗니 내림 0.015 · LY 아랫니 내림 0.09 · SH 이 옆 그늘 0.8 · TG 이 밝기 0.5 · TONGUE=1 혀 넣기(기본 0: 안 넣음) · TC 혀 밝기 0.45 · GY/GZ 혀 내림/안으로 0.15/0.25 · SOCK 입속 살 밝기 0.22. 인물마다 입 크기가 달라 확대 사진을 보고 맞춘다
 # 주의: 찍을 때 장면 o.pre에 teeth __fix 줄을 넣지 말 것(gallery/enh.js의 윗니 보정이 꺼져 이가 분홍 살에 덮임)
 import json,sys,os,numpy as np
-TX=float(os.environ.get('TX',0.72));TZ=float(os.environ.get('TZ',0.09));UY=float(os.environ.get('UY',0.03));GY=float(os.environ.get('GY',0.0));GZ=float(os.environ.get('GZ',0.0))
+TX=float(os.environ.get('TX',0.8));TZ=float(os.environ.get('TZ',0.07));UY=float(os.environ.get('UY',0.015));TC=float(os.environ.get('TC',0.45));GY=float(os.environ.get('GY',0.15));GZ=float(os.environ.get('GZ',0.25))
+LY=float(os.environ.get('LY',0.09));SH=float(os.environ.get('SH',0.8));TG=float(os.environ.get('TG',0.5));SOCK=float(os.environ.get('SOCK',0.22))   # 아랫니 내림·이 옆 그늘(0 없음)·이 밝기 감마·입속 살 밝기
 from scipy.spatial import cKDTree
 K=json.load(open(sys.argv[1]));E=json.load(open(sys.argv[2]))
 km={x['name']:x for x in K['meshes']};em={x['name']:x for x in E['meshes']}
@@ -37,12 +38,18 @@ for nm in ('brows','lashes'):
         if keep.sum(): mm[name]={'i':[int(v) for v in np.nonzero(keep)[0]],'d':[round(float(v),5) for v in d[keep].ravel()]}
     x['morph']=mm
 # 이·혀: 케이 것을 세리나 입 자리에 맞춰 넣는다
+TONGUE=int(os.environ.get('TONGUE',0))   # 혀는 기본으로 넣지 않는다: 낮 조명에서 고개를 숙이거나 올려다보는 각도마다 회보라 판으로 떠서(그림을 검붉게 해도 반사 때문에 남음) 없는 쪽이 자연스럽다
 for nm in ('teeth','tongue'):
+    if nm=='tongue' and not TONGUE: continue
     x=json.loads(json.dumps(km[nm]));flat=not isinstance(x['pos'][0],list)
     p=(np.array(x['pos'],float).reshape(-1,3)-ca)*s+cb
-    if nm=='tongue': p[:,1]-=GY;p[:,2]-=GZ
+    if nm=='tongue': p[:,1]-=GY;p[:,2]-=GZ;x['tex']='tongue_d.jpg';x['mat']={'roughness':1.0}
     if nm=='teeth':
-        p[:,0]*=TX;p[:,2]-=TZ;up=np.ones(len(p),bool);up[np.array(x['morph']['mouth-open']['i'])]=False;p[up,1]-=UY
+        p[:,0]*=TX;p[:,2]-=TZ;up=np.ones(len(p),bool);up[np.array(x['morph']['mouth-open']['i'])]=False;p[up,1]-=UY;p[~up,1]-=LY
+        # 옆·안쪽으로 갈수록 그늘(입속은 어둡다)
+        hw=np.abs(p[:,0]).max();zr=(p[:,2].max()-p[:,2])/(p[:,2].max()-p[:,2].min())
+        cl=np.clip(1-SH*(np.abs(p[:,0])/hw)**1.5-2.2*SH*zr,0.03,1);cl[~up]*=0.18;x['col']=[round(float(v),3) for v in cl];x['mat']={'roughness':0.9}
+        ti=np.array(x['idx'],int).reshape(-1,3);x['idx']=[int(v) for v in ti[zr[ti].mean(1)<0.36].ravel()]   # 안쪽 어금니는 뺀다: 올려다보는 각도에서 번들거려 양 끝이 희끗하게 보인다   # emissive는 넣지 않는다: 값이 밝기 보정 전이라 어둡게 한 아랫니·잇몸이 회색·연보라로 떠 보인다
     x['pos']=[round(float(v),5) for v in p.ravel()] if flat else [[round(float(v),5) for v in r] for r in p]
     for name,mk in x.get('morph',{}).items(): mk['d']=[round(float(v)*s,5) for v in mk['d']]
     x['morph']={k:v for k,v in x.get('morph',{}).items() if k=='mouth-open'}
@@ -50,29 +57,55 @@ for nm in ('teeth','tongue'):
 # 입속 어두운 주머니: 입을 벌렸을 때 뒤가 비치지 않게
 tm=[x for x in E['meshes'] if x['name']=='teeth'][0];tm['tex']='teeth_w.jpg'
 tp=np.array(tm['pos'],float).reshape(-1,3);lo,hi=tp.min(0),tp.max(0);c=(lo+hi)/2
-rx=(hi[0]-lo[0])/2*0.82;ry=(hi[1]-lo[1])/2*0.9;zf=hi[2]-0.16;zd=(hi[2]-lo[2])*0.95
-md=np.array(tm['morph']['mouth-open']['d']).reshape(-1,3).mean(0)
-NA,NR=20,7;pos=[];idx=[]
+cy=(6.94-ca[1])*s+cb[1]   # 윗니·아랫니 사이 높이
+zf=hi[2]-0.13;zd=0.65*s;R0=(0.33*s,0.17*s);R1=(0.38*s,0.3*s)   # 입구는 좁게(뺨 살을 뚫지 않게), 안에서 넓어졌다가 뒤에서 닫히는 주머니: 입꼬리 틈으로도 뒤가 비치지 않는다
+NA,NR=24,10;pos=[];idx=[]
 for r in range(NR+1):
-    u=r/NR*(np.pi/2)
+    q=r/NR
+    if q<=0.35: k=q/0.35;rx=R0[0]+(R1[0]-R0[0])*k;ry=R0[1]+(R1[1]-R0[1])*k
+    else: k=np.cos((q-0.35)/0.65*np.pi/2);rx=R1[0]*k;ry=R1[1]*k
     for a in range(NA):
-        th=a/NA*2*np.pi;pos.append([c[0]+rx*np.cos(u)*np.cos(th),c[1]+ry*np.cos(u)*np.sin(th),zf-zd*np.sin(u)])
+        th=a/NA*2*np.pi;pos.append([c[0]+rx*np.cos(th),cy+ry*np.sin(th),zf-zd*q])
 for r in range(NR):
     for a in range(NA):
-        p0=r*NA+a;p1=r*NA+(a+1)%NA;q0=p0+NA;q1=p1+NA;idx+=[p0,p1,q1,p0,q1,q0,p0,q1,p1,p0,q0,q1]
+        p0=r*NA+a;p1=r*NA+(a+1)%NA;q0=p0+NA;q1=p1+NA;idx+=[p0,p1,q1,p0,q1,q0]
 pos=np.array(pos);hb=[b['name'] for b in E['bones']].index('head')
-low=np.nonzero(pos[:,1]<c[1])[0];w=np.clip((c[1]-pos[low,1])/ry,0,1)
-bag={'name':'mouthbag','pos':[round(float(v),5) for v in pos.ravel()],'uv':[0.5]*(len(pos)*2),'idx':idx,'tex':'mouth_dark.jpg','alpha':False,'order':0,'double':True,'rough':1.0,
-     'skinIndex':[hb,0,0,0]*len(pos),'skinWeight':[1,0,0,0]*len(pos),
-     'morph':{'mouth-open':{'i':[int(v) for v in low],'d':[round(float(v),5) for v in (md[None,:]*w[:,None]*0.45).ravel()]}}}
+bag={'name':'mouthbag','pos':[round(float(v),5) for v in pos.ravel()],'uv':[0.5]*(len(pos)*2),'idx':idx,'tex':'mouth_dark.jpg','alpha':False,'order':0,'mat':{'double':True,'roughness':1.0,'emissive':'#0b0303'},   # 빛을 받지 않는 어두운 색(양면). 색 값은 밝기 보정 전 값이라 화면에서는 훨씬 밝게 나온다(#3a1215를 넣으면 연보라 덩어리로 보임)
+    
+     'skinIndex':[hb,0,0,0]*len(pos),'skinWeight':[1,0,0,0]*len(pos)}
 if isinstance(tm['pos'][0],list):
     bag['pos']=[[round(float(v),5) for v in r] for r in pos];bag['uv']=[[0.5,0.5]]*len(pos)
 E['meshes'].append(bag)
-json.dump(E,open(sys.argv[3],'w'),separators=(',',':'))
+# 뺨 안감: 입 둘레 피부(뺨·턱·입술)를 뒤집어 어두운 색으로 한 겹 더. 옆에서 입속을 볼 때 반대편 뺨 안쪽이 비어 뒤의 옷·하늘이 비치던 것을 막는다(표정도 같이 따라 움직임)
+fl=lambda a,n:np.array(a,float).reshape(-1,n)
+tri=np.array(eb['idx'],int).reshape(-1,3);cen=eP[tri].mean(1);sock=((eU[tri][:,:,1]<0.16)&(eU[tri][:,:,0]>0.7)).all(1)&(np.abs(cen[:,0])<0.5)&(cen[:,1]>6.4)&(cen[:,1]<7.5)&(cen[:,2]>0.2)
+nest=isinstance(eb['pos'][0],list);pk=lambda a:[[round(float(v),5) for v in r] for r in a] if nest else [round(float(v),5) for v in a.ravel()]
+def part(name,kt,flip,tex,mat,uv):   # 몸의 삼각형 일부로 새 조각(뼈 무게·표정 포함)
+    vs=np.unique(kt);rm=-np.ones(len(eP),int);rm[vs]=np.arange(len(vs));lm={}
+    for mn,mk in morph.items():
+        ii=np.array(mk['i']);dd=np.array(mk['d']).reshape(-1,3);k=rm[ii]>=0
+        if k.sum(): lm[mn]={'i':[int(v) for v in rm[ii[k]]],'d':[round(float(v),5) for v in dd[k].ravel()]}
+    si=fl(eb['skinIndex'],4)[vs].astype(int);sw=fl(eb['skinWeight'],4)[vs];uu=eU[vs] if uv else np.full((len(vs),2),0.5)
+    E['meshes'].append({'name':name,'pos':pk(eP[vs]),'uv':pk(uu),'idx':[int(v) for v in (rm[kt][:,::-1] if flip else rm[kt]).ravel()],'tex':tex,'alpha':False,'order':0,'mat':mat,
+        'skinIndex':(si.tolist() if isinstance(eb['skinIndex'][0],list) else [int(v) for v in si.ravel()]),'skinWeight':(sw.tolist() if isinstance(eb['skinWeight'][0],list) else [round(float(v),4) for v in sw.ravel()]),'morph':lm})
+    return len(vs)
+kt=tri[(np.abs(cen[:,0])<0.75)&(np.abs(cen[:,1]-cy)<0.55)&(cen[:,2]>0.45)&~sock]
+nl=part('mouthlining',kt,True,'mouth_dark.jpg',{'roughness':1.0,'emissive':'#0b0303'},False)
+# 입속 살은 몸에서 떼어 번들거리지 않는 재질로: 피부 재질 그대로면 옆에서 볼 때 하늘빛이 반사돼 입속이 희게 뜬다
+ns=part('mouthsock',tri[sock],False,'body_talk.jpg',{'roughness':1.0,'metalness':0.0,'emissive':'#0a0302'},True);E['meshes'][-1]['col']=[0.3]*ns   # 하늘빛을 받아 회보라로 뜨지 않게 어둡게 하고, 따뜻한 어두운 색을 바탕으로
+eb['idx']=[int(v) for v in tri[~sock].ravel()]
+print('lining tris',len(kt),'verts',nl,'sock tris',int(sock.sum()),'verts',ns)
 # 그림: 흰 이, 혀, 입속 어두운 색
 from PIL import Image
 O=os.path.dirname(os.path.abspath(sys.argv[3]));KD=os.path.dirname(os.path.abspath(sys.argv[1]))
-Image.new('RGB',(8,8),(52,10,14)).save(O+'/mouth_dark.jpg')
-Image.open(KD+'/tongue.jpg').save(O+'/tongue.jpg')
-a=np.asarray(Image.open(KD+'/teeth.jpg').convert('RGB')).astype(float);r,g=a[...,0],a[...,1];gray=(np.abs(r-g)<30)&(r>40);v=np.clip((r/255)**0.45,0,1)
-a[gray]=np.stack([v*255,v*250,v*238],-1)[gray];Image.fromarray(a.astype(np.uint8)).save(O+'/teeth_w.jpg',quality=92);print('saved')
+Image.new('RGB',(8,8),(10,3,4)).save(O+'/mouth_dark.jpg')
+tg=np.asarray(Image.open(KD+'/tongue.jpg').convert('RGB')).astype(float);tg=tg/tg.mean()*np.array([TC*71,TC*18,TC*18]);Image.fromarray(np.clip(tg,0,255).astype(np.uint8)).save(O+'/tongue_d.jpg')   # 혀는 거의 검붉은색(평균 32,8,8): 낮 조명이 세서 그림이 조금만 밝아도 고개 숙인 장면에서 회보라 판으로 뜬다(금속 값·반사 끄기로는 안 없어짐, 그림을 어둡게 해야 없어짐)
+# 입속 살(피부 그림 오른쪽 아래의 붉은 섬)을 어둡게: 입술 쪽은 덜, 깊은 쪽은 더
+bt=eb['tex'];sk=Image.open(O+'/'+bt).convert('RGB');SW,SHh=sk.size;sa=np.asarray(sk).astype(float)
+ins=eh[(np.abs(eP[eh,0])<0.35)&(eP[eh,1]>6.8)&(eP[eh,1]<7.3)&(eU[eh,1]<0.16)&(eU[eh,0]>0.7)]   # 입속 섬의 점
+u0,v0=eU[ins].min(0);u1,v1=eU[ins].max(0);x0,x1=int((u0-0.012)*SW),int(min(1,u1+0.012)*SW);y0,y1=int((1-v1-0.012)*SHh),SHh
+yy=np.arange(y0,y1)[:,None];f=np.clip((yy-(y0+(y1-y0)*0.78))/((y1-y0)*0.17),0,1);f=SOCK+(0.55-SOCK)*f   # 아래(입술 쪽) 밝게, 위(깊은 쪽) 어둡게
+sa[y0:y1,x0:x1]=sa[y0:y1,x0:x1]*f[:,:,None]*np.array([1,0.8,0.8]);Image.fromarray(sa.astype(np.uint8)).save(O+'/body_talk.jpg',quality=92)
+a=np.asarray(Image.open(KD+'/teeth.jpg').convert('RGB')).astype(float);r,g=a[...,0],a[...,1];gray=(np.abs(r-g)<30)&(r>40);v=np.clip((r/255)**TG,0,1)
+a[gray]=np.stack([v*255,v*243,v*222],-1)[gray];Image.fromarray(a.astype(np.uint8)).save(O+'/teeth_w.jpg',quality=92)
+eb['tex']='body_talk.jpg';json.dump(E,open(sys.argv[3],'w'),separators=(',',':'));print('saved')
