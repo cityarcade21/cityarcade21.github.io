@@ -60,3 +60,4 @@
 - 사용자 선택(2026-12-12): 베스 C(허리에 손 얹고 크게 천천히 8자) → 대본 줄 58~62 되살림(대사 76줄, render.js 특수 줄 8 가위바위보·53 동시 반응·59 흔들기·62 돌아옴·71 고민·76 끝) / 세리나 A(왼손 허리, pose_trio.json) / 섬네일 A(아래 큰 제목+이름표)
 - 세리나 옷: 사이트가 세리나 옷을 코트·군복 반반 무작위로 바꿈(emberFile) → render.js·cand.js는 `fit=coat`로 고정. trio_shot.js는 `FIT=cocktail_01,coat,dress`
 - 배경음악: `bgm.py <저장> <길이>` 뒤 ffmpeg sidechaincompress로 대사 나올 때 줄이고 voice와 섞음
+- 3화 둘째 판 영상 완성(2026-12-12, 3분 25초, 새 입 방식 포함)
