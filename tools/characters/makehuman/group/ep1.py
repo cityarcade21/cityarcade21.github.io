@@ -19,7 +19,8 @@ def local(i,v): return np.array([np.dot(v,left(i)),v[1],np.dot(v,fwd(i))])
 P['FIRE']=both(side([0.04,0.06,0.97],[1,-0.6,-0.2],[0,1,0.15],[0,0.15,-1]))   # 불 A(2026-12-12 손동작개선1 사용자 선택): hu는 손등 쪽이라 뒤(-z)를 넣어야 손바닥이 앞
 d=local(0,pos(1)-pos(0,1.42)); d=d/np.linalg.norm(d)
 P['POINTB']={'l':P['D']['l'],'r':side(list(d*0.93+np.array([0.04,0,0])),[-0.3,-1,0.1],list(d))}
-HANDS.update(FIRE=('open','open'),POINTB=('relax','point'))
+P['FIRELO']=both(side([0.18,-0.55,0.62],[0.6,-1,0],[0.05,-0.45,1],[0.25,1,0.1]))
+HANDS.update(FIRE=('open','open'),FIRELO=('soft','soft'),POINTB=('relax','point'))
 # ---------- 목소리 ----------
 L=json.load(open(KK+'/lines.json')); aud={}; env={}
 WHO={'kay':0,'bess':1,'se':2}
@@ -37,7 +38,7 @@ def face(i,tk,f,tr=0.4): FACE[i].append((tk,f,tr))
 def look(i,tk,tgt,tr=0.5): LOOKK[i].append((tk,tgt,tr))
 WALLPT=np.array([0,1.5,WALLZ])
 # 세리나: 불(0~2.3초 내뿜음) → 팔 뻗은 채 → 18.3부터 천천히 내림 → 25.1 전구
-ARM[2]=[(0,'FIRE',0.01)]; arm(2,18.3,'D',2.2)
+ARM[2]=[(0,'FIRE',0.01)]; arm(2,16.4,'FIRELO',0.7); arm(2,17.1,'D',0.8)   # 팔 내림(베스 컷 동안 끝냄, 아래에서 올려 찍는 18초 컷에서 팔이 만세처럼 보여서): 앞아래로 한 번 거쳐서(바로 섞으면 팔꿈치가 벌어지고 손이 처짐)
 face(2,0,{'focus':1,'eyeslit':1},0.01); face(2,4.3,{'focus':0.25,'brow':0.35},0.5); face(2,18.0,{'glare':1},0.6); face(2,25.15,{'wide':1},0.25)
 look(2,0,WALLPT,0.01); look(2,25.0,np.array([0,3.2,-0.75]),0.45)
 # 케이: 처음엔 불을 봄 → 6초 허리에 손·고개 한 번 젓기, 짜증 → 14.2 베스를 가리킴, 찌푸림 → 25.1 전구
