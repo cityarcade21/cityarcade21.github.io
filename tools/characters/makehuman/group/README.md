@@ -19,3 +19,4 @@
 - 대화 영상: `tts.py`(kk 폴더에서 lines.json → l00_dd.wav…, Kokoro: 케이 af_bella .95, 딥다크 af_nicole .9 독일어, 베스 bf_isabella·af_nicole 반반 .88 스웨덴어, 세리나 af_sarah 1.0) → `anim5.py meta4.json <kk> meta` → `anim5.py p.json <kk> t1,t2,..`(프레임 시각 목록, 700장씩 나눠 찍기) → `sub4.py <작업> <kk>`(목소리 합치기 voice4.wav + 아래 흰 자막 칸 1080×300, 독일어·스웨덴어는 영어 해석) → ffmpeg
 - 클로즈업 각도: 말하는 사람 반대편에서 ±22°(딥다크 22·338, 케이 202·158, 베스 292·248, 세리나 68·112) — 앞사람에 가리지 않음
 - 손동작: anim5.py GSEQ(줄마다 BEAT·GR·WIDE·GR2·SHRUG·POINT·CR·GLH·GRL·COUNT 차례로). 팔을 뒤로 모으는 동작(BEH)은 사용자가 빼라고 함. 마지막 다 같이 웃기는 어색해서 뺌(미소로 끝)
+- 표정 금지(2026-12-12 사용자 요청): 웃는 얼굴(smile·grin·cheer)은 아직 이상해서 쓰지 않는다. 입을 크게 벌리는 것도 금지(surprise·cheer·grin의 mouth-open, 말할 때 입 벌림도 작게 제한). 놀람은 눈·눈썹만 쓴다
