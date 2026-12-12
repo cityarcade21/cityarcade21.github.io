@@ -27,32 +27,33 @@ def color(p, f, px):
     tor = body & (arm < .5) & (leg < .5)
     front = z > 0.25
     opn = 0.5 + 0.4 * np.clip((y - 3.0) / 3.0, 0, 1)                      # 코트 앞트임 반폭(paint·gear 같은 식)
-    # 코트 속: 팔·등·옆구리·어깨는 검정
-    c[body & (arm >= .5)] = BLACK
-    c[tor & (y < 6.95) & ~(front & (np.abs(x) < opn - 0.03))] = BLACK
-    # 바지
-    c[body & (y < WAIST) & (arm < .5)] = BLACK * (0.9 + 0.2 * (b.mean(1, keepdims=True) / 200.))[0:1].mean()
-    # 코르셋: 허리 ~ 가슴 위(가운데가 살짝 파인 하트 모양)
-    top = CTOP + 0.22 * np.clip(np.abs(x) / 0.75, 0, 1) ** 1.5
-    cor = tor & (y >= WAIST) & (y < top)
-    ang = np.degrees(np.arctan2(x, z - 0.2))
-    bone = (np.abs((ang + 180) % 30 - 15) > 13.6)                           # 세로 뼈대 선
-    c[cor] = RED; c[cor & bone] = DRED
-    CBW = float(os.environ.get('CBW', 0.07)); CBC = {'black': BLACK, 'dred': DRED}.get(os.environ.get('CBC', 'black'))   # 위 테두리 굵기·색(CBC=none이면 없음, 2026-12-11 마녀7)
-    if CBC is not None: c[cor & (y > top - CBW)] = CBC
-    lace = cor & front & (np.abs(x) < 0.2)
-    c[lace] = DRED
-    ph = ((y - WAIST) / 0.32) % 1.0                                          # 앞 끈(X 모양)
-    xs = (np.abs(np.abs(x) - 0.2 * np.abs(2 * ph - 1)) < 0.028) | (np.abs(np.abs(x) - 0.2 * (1 - np.abs(2 * ph - 1))) < 0.028)
-    c[lace & xs] = np.array([236, 220, 224.])
-    # 벨트 + 버클
-    belt = body & (arm < .5) & (y > WAIST - 0.3) & (y < WAIST)
-    c[belt] = np.array([18, 17, 20.]); c[belt & front & (np.abs(x) < 0.26)] = GOLD
-    c[belt & front & (np.abs(x) < 0.15) & (np.abs(y - WAIST + 0.15) < 0.07)] = np.array([18, 17, 20.])
-    # 초커 + 붉은 보석
-    ch = (head < .9) & (y > 7.18) & (y < 7.36) & (np.abs(x) < 1.0) & (hand < .5) & (arm < .3)
-    c[ch] = np.array([14, 13, 16.])
-    c[ch & (z > 0.3) & (np.abs(x) < 0.07) & (np.abs(y - 7.27) < 0.06)] = np.array([230, 30, 60.])
+    if not os.environ.get('MAKEUP'):   # MAKEUP=1이면 옷은 칠하지 않고 입술·눈화장만(드레스용, 2026-12-11 딥다크9)
+        # 코트 속: 팔·등·옆구리·어깨는 검정
+        c[body & (arm >= .5)] = BLACK
+        c[tor & (y < 6.95) & ~(front & (np.abs(x) < opn - 0.03))] = BLACK
+        # 바지
+        c[body & (y < WAIST) & (arm < .5)] = BLACK * (0.9 + 0.2 * (b.mean(1, keepdims=True) / 200.))[0:1].mean()
+        # 코르셋: 허리 ~ 가슴 위(가운데가 살짝 파인 하트 모양)
+        top = CTOP + 0.22 * np.clip(np.abs(x) / 0.75, 0, 1) ** 1.5
+        cor = tor & (y >= WAIST) & (y < top)
+        ang = np.degrees(np.arctan2(x, z - 0.2))
+        bone = (np.abs((ang + 180) % 30 - 15) > 13.6)                           # 세로 뼈대 선
+        c[cor] = RED; c[cor & bone] = DRED
+        CBW = float(os.environ.get('CBW', 0.07)); CBC = {'black': BLACK, 'dred': DRED}.get(os.environ.get('CBC', 'black'))   # 위 테두리 굵기·색(CBC=none이면 없음, 2026-12-11 마녀7)
+        if CBC is not None: c[cor & (y > top - CBW)] = CBC
+        lace = cor & front & (np.abs(x) < 0.2)
+        c[lace] = DRED
+        ph = ((y - WAIST) / 0.32) % 1.0                                          # 앞 끈(X 모양)
+        xs = (np.abs(np.abs(x) - 0.2 * np.abs(2 * ph - 1)) < 0.028) | (np.abs(np.abs(x) - 0.2 * (1 - np.abs(2 * ph - 1))) < 0.028)
+        c[lace & xs] = np.array([236, 220, 224.])
+        # 벨트 + 버클
+        belt = body & (arm < .5) & (y > WAIST - 0.3) & (y < WAIST)
+        c[belt] = np.array([18, 17, 20.]); c[belt & front & (np.abs(x) < 0.26)] = GOLD
+        c[belt & front & (np.abs(x) < 0.15) & (np.abs(y - WAIST + 0.15) < 0.07)] = np.array([18, 17, 20.])
+        # 초커 + 붉은 보석
+        ch = (head < .9) & (y > 7.18) & (y < 7.36) & (np.abs(x) < 1.0) & (hand < .5) & (arm < .3)
+        c[ch] = np.array([14, 13, 16.])
+        c[ch & (z > 0.3) & (np.abs(x) < 0.07) & (np.abs(y - 7.27) < 0.06)] = np.array([230, 30, 60.])
     # 입술: 바탕 그림의 붉은 정도만큼 짙은 와인색
     lip = (np.abs(y - LIPY) < 0.19) & (np.abs(x) < 0.42) & (z > 0.95)
     a = np.clip((b[:, 0] - b[:, 1] - 30) / 12., 0, 1) * lip * 0.92 * np.clip(2.2 - 2 * np.sqrt((x / 0.4) ** 2 + ((y - LIPY) / 0.17) ** 2), 0, 1)
