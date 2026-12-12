@@ -986,3 +986,4 @@
 - 2026-12-12 새인물쇼군1: 304 IDOL 3D 시안 A·B·C(men3d.html?who=idol_a|b|c, docs/mockups/men3d_idol_abc.jpg). 새 남자 후보 301~310 제안, 사용자가 4번(IDOL) 고름
 - 2026-12-12 새인물쇼군1: 남자 IDOL A 선택(사용자). 여자 아이돌 3D 시안 A·B·C(men3d.html?who=gidol_a|b|c, 케이 몸: hero_game + bikiniwide·bunny skin, docs/mockups/men3d_gidol_abc.jpg)
 - 2026-12-12 아이돌 게임연결: 남자 IDOL(시안 A) 8번째 인물로 연결(chars/idol, 잭 대사·목소리에 이름만 Idol, 팔 자세 잭 값), 내보내기 도구 tools/characters/idol_export.js
+- 2026-12-12 시안: 남자 아이돌 콘셉트 10가지 3D(A~J) `docs/mockups/men3d_idol2_{abcd,efg,hij}.jpg`, 도구 men3d.html who=idol2_1…10(V선·밑단은 자르는 면으로 매끈하게). 게임 미연결, 사용자 선택 대기
