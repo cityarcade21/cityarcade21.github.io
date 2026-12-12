@@ -16,7 +16,7 @@ def left(i): a=math.radians(PL[i][2]); return np.array([math.cos(a),0,-math.sin(
 def pos(i,h=None): return np.array([PL[i][0],FACEH[i] if h is None else h,PL[i][1]])
 def local(i,v): return np.array([np.dot(v,left(i)),v[1],np.dot(v,fwd(i))])
 # 새 자세: 불(두 팔 앞으로, 손바닥이 벽), 가리키기(베스 얼굴 쪽)
-P['FIRE']=both(side([-0.07,0.06,0.97],[1,-0.6,-0.2],[0,1,0.2],[0,-0.2,1]))
+P['FIRE']=both(side([0.04,0.06,0.97],[1,-0.6,-0.2],[0,1,0.15],[0,0.15,-1]))   # 불 A(2026-12-12 손동작개선1 사용자 선택): hu는 손등 쪽이라 뒤(-z)를 넣어야 손바닥이 앞
 d=local(0,pos(1)-pos(0,1.42)); d=d/np.linalg.norm(d)
 P['POINTB']={'l':P['D']['l'],'r':side(list(d*0.93+np.array([0.04,0,0])),[-0.3,-1,0.1],list(d))}
 HANDS.update(FIRE=('open','open'),POINTB=('relax','point'))
@@ -47,7 +47,7 @@ face(0,13.9,{'frown':1},0.3); arm(0,14.15,'POINTB',0.35); arm(0,16.6,'HIP',0.7);
 # 베스: 벽 → 케이 → 11초 턱 들고 무심, 한쪽 어깨 으쓱 → 15.6 팔짱 → 16.5 눈 감았다 뜨며 고개 천천히 젓기 → 25.1 전구
 look(1,0,WALLPT,0.01); look(1,6.0,'K',0.6); look(1,11.0,pos(1)+fwd(1)*2+np.array([0,0.35,0]),0.6); look(1,14.1,'K',0.4); look(1,16.4,pos(1)+fwd(1)*2+np.array([0,0.15,0]),0.5); look(1,18.6,'S',0.6); look(1,25.0,BULB,0.45)
 face(1,11.0,{'aloof':1},0.5); EXTRA.append((11.0,14.3,1,'chin')); EXTRA.append((12.4,13.7,1,'shrug1'))
-arm(1,15.4,'CROSS',0.55); face(1,16.3,{'aloof':0.8},0.3); EXTRA.append((16.5,18.1,1,'shakeslow')); face(1,16.55,{'blink':1},0.18); face(1,17.15,{'aloof':0.9,'focus':0.2},0.25); face(1,25.15,{'wide':1},0.25)
+arm(1,15.4,'D',0.55); face(1,16.3,{'aloof':0.8},0.3); EXTRA.append((16.5,18.1,1,'shakeslow')); face(1,16.55,{'blink':1},0.18); face(1,17.15,{'aloof':0.9,'focus':0.2},0.25); face(1,25.15,{'wide':1},0.25)
 # 케이는 세리나 말할 때 세리나를 봄
 look(0,18.7,'S',0.5)
 # 전구: 4~6초 두 번, 23~25초 빠르게 세 번

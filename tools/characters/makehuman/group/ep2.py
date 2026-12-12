@@ -41,11 +41,11 @@ def door_pt(f):
 def aimset(i,side_,tgt,h=1.42,scale=0.93):
   d=local(i,tgt-np.array([PL[i][0],h,PL[i][1]])-left(i)*(0.17 if side_=='l' else -0.17)); d=d/np.linalg.norm(d); return d*scale
 # 새 자세: 픽시 가리키기(케이 8초), 한 팔로 겨누기(세리나), 손바닥 들어 멈춤(베스, 세리나 쪽), 문 가리키기(케이)
-d=aimset(0,'r',HOVER); P['POINTPX']={'l':P['D']['l'],'r':side(list(d),[-0.3,-1,0.1],list(d))}
-d=aimset(2,'r',HOVER,scale=0.9); P['AIM']={'l':P['D']['l'],'r':side(list(d),[-0.6,-1,0],[0,1,0.2],list(d))}
-d=aimset(1,'r',pos(2),scale=0.78); P['STOP']={'l':P['D']['l'],'r':side(list(d*np.array([1,0,1])+np.array([0,0.2,0])),[-0.6,-1,-0.2],[0,1,0.1],list(d))}
-d=aimset(0,'r',DOORC+np.array([0,0.3,0])); P['POINTD']={'l':P['HIP']['l'],'r':side(list(d),[-0.3,-1,0.1],list(d))}
-HANDS.update(POINTPX=('relax','point'),AIM=('relax','open'),STOP=('relax','open'),POINTD=('relax','point'))
+d=aimset(0,'l',HOVER); P['POINTPX']={'l':side(list(d),[0.3,-1,0.1],list(d)),'r':P['D']['r']}   # 대상 쪽(왼)팔로 가리킴: 팔이 가슴을 가로지르지 않게
+d=aimset(2,'r',HOVER,scale=0.9); up=np.array([0,1.0,0]); P['AIM']={'l':P['D']['l'],'r':side(list(d),[-1,-0.6,-0.2],list(up+0.15*d),list(0.15*up-d))}   # 불 A 손 모양을 한 손으로(손바닥이 목표, 손가락 위)
+P['STOP']={'l':P['D']['l'],'r':side([-0.12,0.02,0.85],[-0.6,-1,0],[0,0.85,0.4],[0.2,0.35,-1])}   # 멈춤 A(사용자 선택)
+d=aimset(0,'l',DOORC+np.array([0,0.3,0])); P['POINTD']={'l':side(list(d),[0.3,-1,0.1],list(d)),'r':P['HIP']['r']}
+HANDS.update(POINTPX=('point','relax'),AIM=('relax','open'),STOP=('relax','open'),POINTD=('point','relax'))
 # ---------- 목소리')])
 exec(src[src.index('def track('):src.index('def hand_at(')])
 FPS=24; KK=sys.argv[2]; DUR=34.0
@@ -57,7 +57,7 @@ def left(i): a=math.radians(PL[i][2]); return np.array([math.cos(a),0,-math.sin(
 def pos(i,h=None): return np.array([PL[i][0],FACEH[i] if h is None else h,PL[i][1]])
 def local(i,v): return np.array([np.dot(v,left(i)),v[1],np.dot(v,fwd(i))])
 # 새 자세: 불(두 팔 앞으로, 손바닥이 벽), 가리키기(베스 얼굴 쪽)
-P['FIRE']=both(side([-0.07,0.06,0.97],[1,-0.6,-0.2],[0,1,0.2],[0,-0.2,1]))
+P['FIRE']=both(side([0.04,0.06,0.97],[1,-0.6,-0.2],[0,1,0.15],[0,0.15,-1]))   # 불 A(2026-12-12 손동작개선1 사용자 선택): hu는 손등 쪽이라 뒤(-z)를 넣어야 손바닥이 앞
 d=local(0,pos(1)-pos(0,1.42)); d=d/np.linalg.norm(d)
 P['POINTB']={'l':P['D']['l'],'r':side(list(d*0.93+np.array([0.04,0,0])),[-0.3,-1,0.1],list(d))}
 HANDS.update(FIRE=('open','open'),POINTB=('relax','point'))
@@ -85,7 +85,7 @@ look(0,14.3,'PX',0.3); face(0,16.4,{'brow':0.5},0.5); arm(0,20.3,'POINTD',0.5); 
 look(0,24.6,'S',0.5); look(0,28.4,'B',0.5); look(0,31.0,'PX',0.6); face(0,31.0,{'wide':0.7},0.6)
 # 세리나: 10.3 한 팔로 겨눔, 눈 가늘게 → 13.9 팔 내림 / 문 / 24.4 팔짱, 눈만 날카롭게 / 31 문
 face(2,10.2,{'focus':1,'eyeslit':1},0.3); arm(2,10.3,'AIM',0.4); arm(2,14.0,'D',0.8); face(2,14.2,{'focus':0.4},0.5)
-arm(2,24.3,'CROSS',0.55); face(2,24.4,{'glare':1},0.4); look(2,25.8,'K',0.5); look(2,27.4,'PX',0.6); face(2,31.0,{'focus':0.5,'brow':0.4},0.6)
+arm(2,24.3,'D',0.55); face(2,24.4,{'glare':1},0.4); look(2,25.8,'K',0.5); look(2,27.4,'PX',0.6); face(2,31.0,{'focus':0.5,'brow':0.4},0.6)
 # 베스: 13.3 손바닥 들어 세리나를 멈춤(세리나를 봄) → 15.6 내림 / 문 / 28.4 한쪽 어깨 으쓱, 무심 / 31 문
 look(1,13.1,'S',0.3); face(1,13.2,{'frown':0.6,'brow':0.3},0.3); arm(1,13.3,'STOP',0.35); arm(1,15.8,'D',0.7); look(1,15.2,'PX',0.4)
 face(1,18.0,{'aloof':0.5},0.6); look(1,28.2,'K',0.4); face(1,28.3,{'aloof':1},0.4); EXTRA.append((28.9,30.3,1,'shrug1')); EXTRA.append((28.3,31.0,1,'chin')); look(1,31.0,'PX',0.6)
@@ -97,11 +97,11 @@ def side45(i,deg,r): a=math.radians(deg); return fwd(i)*math.cos(a)+left(i)*math
 CAMS=[
  (0,3,   np.array([0.3,1.95,0.55]), np.array([0.32,1.9,0.6]), BULB+np.array([0,-0.08,0]), np.array([0.05,2.0,-0.12]), 26,34),
  (3,6,   np.array([0.12,1.42,-1.95]), np.array([0.1,1.43,-1.9]), np.array([0,1.75,0.0]), np.array([0,1.72,0.0]), 58,56),
- (6,10,  hd(0,0.06)-toward(0,HOVER,0)*0.62-left(0)*0.3, hd(0,0.06)-toward(0,HOVER,0)*0.56-left(0)*0.28, HOVER*0.7+hd(0)*0.3, HOVER, 42,38),
+ (6,10,  hd(0,0.3)+left(0)*0.6-fwd(0)*0.9, hd(0,0.28)+left(0)*0.58-fwd(0)*0.82, hd(0,0.12)*0.6+HOVER*0.4, hd(0,0.12)*0.58+HOVER*0.42, 64,62),   # 케이 왼쪽 뒤에서: 왼팔과 픽시가 같이 보임
  (10,13, np.array([1.45,1.6,-0.85]), np.array([1.4,1.6,-0.87]), np.array([0.08,1.66,-0.98]), np.array([0.08,1.66,-0.98]), 56,54),
- (13,16, hd(1,-0.05)+toward(1,pos(2),-28)*1.35, hd(1,-0.05)+toward(1,pos(2),-28)*1.3, hd(1,-0.1), hd(1,-0.08), 36,36),
+ (13,16, hd(1,-0.05)+toward(1,pos(2),-28)*1.45, hd(1,-0.05)+toward(1,pos(2),-28)*1.4, hd(1,-0.16)+fwd(1)*0.2, hd(1,-0.14)+fwd(1)*0.2, 44,44),
  (16,20, np.array([0.5,1.1,-0.55]), np.array([0.46,1.08,-0.65]), DOORC+np.array([0,0.08,0]), DOORC+np.array([0,0.08,0]), 66,64),
- (20,24, hd(0,0.0)+toward(0,DOORC,32)*1.35, hd(0,0.0)+toward(0,DOORC,32)*1.2, hd(0,-0.1), hd(0,-0.04), 38,34),
+ (20,24, hd(0,0.0)+toward(0,DOORC,40)*1.6, hd(0,0.0)+toward(0,DOORC,40)*1.45, hd(0,-0.12)+toward(0,DOORC,0)*0.3, hd(0,-0.06)+toward(0,DOORC,0)*0.3, 50,46),
  (24,28, np.array([-0.62,1.52,-1.62]), np.array([-0.58,1.53,-1.58]), hd(2,-0.3), hd(2,-0.27), 42,40),
  (28,31, hd(1,0.0)+side45(1,45,0)*1.1, hd(1,0.01)+side45(1,45,0)*1.05, hd(1,0.06), hd(1,0.07), 26,25),
  (31,34, np.array([0.32,1.95,2.15]), np.array([0.3,1.9,1.95]), np.array([0,1.05,-1.2]), np.array([0,1.02,-1.2]), 60,58),
