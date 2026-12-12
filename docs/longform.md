@@ -33,3 +33,4 @@
 - 만드는 순서(1화 도구의 c팀 판): ① `python3 tools/longform/ep3_build.py` ② `venv/bin/python tools/longform/voices_c.py tools/longform/ep3.json <kokoro모델> <wav폴더>`(목소리는 게임과 같음: 블랙레이 am_puck 5:am_fenrir 5 속도 1.08, 네이비스 af_kore 0.92, 딥다크 af_nicole 0.9) ③ `timeline_c.py ep3.json <wav폴더> <폴더>`(행동 줄 길이는 대본의 dur) ④ `node tools/longform/render_c.js timeline.json <NotoSansKR.ttf> 부분.mp4 시작초 끝초 30`(세 부분 동시) ⑤ ffmpeg concat + voice.wav(loudnorm -16)
 - render_c.js가 render.js와 다른 점: 인물·자세(`pose_c.json`), 네이비스 손바닥 레이저(줄 19~20), 딥다크 저주로 블랙레이 음소거(줄 53~54, 화면 보라빛·손 위 보라 구슬), 블랙레이 자막 가리키기(줄 45). 입 자리는 케이 머리 기준 값이라 인물 파일의 머리뼈 자리 차이만큼 옮겨서 찾음(안 옮기면 네이비스·딥다크 입이 안 열림). 블랙레이는 가면이라 입을 열지 않음
 - 시험: `STILLS=초,초 node render_c.js … <접두어>`(그 시각 장면 jpg), `MT=1 …`(입 시험 18장), `DBG=1 …`(입 찾기 수치)
+- 3화 영상 첫 판 완성(2026-12-12, 3분 26초, 1920×1080 30fps). 긴 자막은 화면 너비에 맞춰 글자가 줄어듦(줄 62). 배경음악 없음
