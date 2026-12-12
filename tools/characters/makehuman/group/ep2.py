@@ -94,10 +94,11 @@ def hd(i,dy=0): return pos(i)+np.array([0,dy,0])
 def toward(i,tgt,deg):
   d=tgt-pos(i); d[1]=0; d=d/np.linalg.norm(d); a=math.radians(deg); return np.array([d[0]*math.cos(a)+d[2]*math.sin(a),0,-d[0]*math.sin(a)+d[2]*math.cos(a)])
 def side45(i,deg,r): a=math.radians(deg); return fwd(i)*math.cos(a)+left(i)*math.sin(a)
+KP2=hd(0,0.05); KD2=HOVER-KP2; KD2[1]=0; KD2=KD2/np.linalg.norm(KD2); KP2P=np.array([-KD2[2],0,KD2[0]])
 CAMS=[
  (0,3,   np.array([0.3,1.95,0.55]), np.array([0.32,1.9,0.6]), BULB+np.array([0,-0.08,0]), np.array([0.05,2.0,-0.12]), 26,34),
  (3,6,   np.array([0.12,1.42,-1.95]), np.array([0.1,1.43,-1.9]), np.array([0,1.75,0.0]), np.array([0,1.72,0.0]), 58,56),
- (6,10,  hd(0,0.3)+left(0)*0.6-fwd(0)*0.9, hd(0,0.28)+left(0)*0.58-fwd(0)*0.82, hd(0,0.12)*0.6+HOVER*0.4, hd(0,0.12)*0.58+HOVER*0.42, 64,62),   # 케이 왼쪽 뒤에서: 왼팔과 픽시가 같이 보임
+ (6,10,  KP2+KD2*1.3+KP2P*1.5+np.array([0,0.1,0]), KP2+KD2*1.25+KP2P*1.43+np.array([0,0.1,0]), KP2+KD2*0.3+np.array([0,-0.28,0]), KP2+KD2*0.3+np.array([0,-0.28,0]), 43,41),   # 케이 왼쪽 옆에서: 얼굴·가리키는 팔(2026-12-12 촬영5 사용자 선택 B)
  (10,13, np.array([1.45,1.6,-0.85]), np.array([1.4,1.6,-0.87]), np.array([0.08,1.66,-0.98]), np.array([0.08,1.66,-0.98]), 56,54),
  (13,16, hd(1,-0.05)+toward(1,pos(2),-28)*1.45, hd(1,-0.05)+toward(1,pos(2),-28)*1.4, hd(1,-0.16)+fwd(1)*0.2, hd(1,-0.14)+fwd(1)*0.2, 44,44),
  (16,20, np.array([0.5,1.1,-0.55]), np.array([0.46,1.08,-0.65]), DOORC+np.array([0,0.08,0]), DOORC+np.array([0,0.08,0]), 66,64),
@@ -107,6 +108,7 @@ CAMS=[
  (31,34, np.array([0.32,1.95,2.15]), np.array([0.3,1.9,1.95]), np.array([0,1.05,-1.2]), np.array([0,1.02,-1.2]), 60,58),
 ]
 UPS={}
+exec(os.environ.get("CAMX",""))   # 시안용 카메라 바꿔 보기(예: CAMS[3]=(...))
 for KS in ARM+FACE+LOOKK: KS.sort(key=lambda k:k[0])
 def hand_at(i,t):
   h=HANDS['D']
