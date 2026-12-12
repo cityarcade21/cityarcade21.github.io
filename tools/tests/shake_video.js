@@ -1,0 +1,40 @@
+// 엉덩이 흔들기를 다른 인물에게 시켜 보는 영상(소리 포함, 2026-12-12): node tools/tests/shake_video.js <저장.mp4> <인물> [주소]
+// 방식은 ability_video.js와 같다(가짜 시계 40ms씩, 소리는 OfflineAudioContext → ffmpeg). SECS초(기본 4.6), 뒤쪽 비스듬히 본 모습(DV)
+const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),os=require('os'),{execFileSync}=require('child_process');
+const out=path.resolve(process.argv[2]||'shake.mp4'),CH=process.argv[3]||'kay',BASE=process.argv[4]||'http://127.0.0.1:8802/',N=Math.round(+(process.env.SECS||4.6)*25);
+const NAME={kay:'Kay',jack:'Jack',blackred:'Blackred',navis:'Navis',deepdark:'Deepdark',ember:'Serena',oak:'Oak',bess:'Bess'}[CH]||CH;
+(async()=>{const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'shv-'));
+ const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--autoplay-policy=no-user-gesture-required']});
+ const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,hasTouch:true,isMobile:true});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+ await p.route(/fonts\.|open-meteo|script\.google|googleusercontent/,r=>r.abort());
+ await p.route(/\/(\?.*)?$/,async r=>{const res=await r.fetch();let t=await res.text();t=t.replace('function stepShake(dt){','window.__BS=bessShake;function stepShake(dt){').replace("'Bess is shaking it',n+","'"+NAME+" is shaking it',n+");r.fulfill({response:res,body:t})});
+ await p.addInitScript(ch=>{try{localStorage.setItem('ca-player',JSON.stringify({char:ch,pid:'qa0',name:'ClaudeTest',sent:1}))}catch(e){}
+  const SR=44100;window.__T0=null;
+  window.AudioContext=window.webkitAudioContext=function(){const o=new OfflineAudioContext(2,SR*180,SR);window.__oac=o;
+   Object.defineProperty(o,'currentTime',{get:()=>window.__T0==null?0:Math.max(0,(performance.now()-window.__T0)/1000)});
+   Object.defineProperty(o,'state',{get:()=>'running'});o.resume=()=>Promise.resolve();return o};
+  for(const P of [AudioScheduledSourceNode.prototype,AudioBufferSourceNode.prototype]){const st=P.start;P.start=function(w,...r){const c=this.context.currentTime;return st.call(this,(w==null||w<c)?c:w,...r)};
+   const sp=P.stop;P.stop=function(w){const c=this.context.currentTime;return sp.call(this,(w==null||w<c)?c:w)}}},CH);
+ await p.clock.install();
+ await p.goto(`${BASE}?city=${process.env.CITY||'manhattan'}&hour=${process.env.HOUR||14}&wx=clear&kay=1&char=${CH}`);
+ const until=async(fn,n=240)=>{for(let i=0;i<n;i++){await p.clock.fastForward(500);await p.waitForTimeout(150);if(await p.evaluate(fn).catch(()=>0))return 1}return 0};
+ const T0=Date.now(),lg=m=>process.env.DEBUG&&console.error(((Date.now()-T0)/1000).toFixed(0)+'s '+m);await until(()=>{const e=document.querySelector('#tapStart');return e&&e.offsetParent});await p.click('#tapStart').catch(()=>{});await p.clock.runFor(800);await p.click('#start').catch(()=>{});
+ await until(()=>{const L=document.querySelector('#loading');return (!L||L.hidden)&&window.__BS});lg('loaded');for(let i=0;i<8;i++){await p.clock.fastForward(500);await p.waitForTimeout(150)}
+ await p.keyboard.press('KeyF');if(!await until(()=>window.__walker&&__walker.P&&__walker.P.K,80))errs.push('걷는 모델 없음');lg('foot');
+ // 행인이 많은 보도로 옮기고 카메라를 뒤쪽 비스듬히
+ await p.evaluate(dv=>{const w=__walker;let best=null,bd=1e9;for(const q of __peds){if(q.state!=='walk')continue;let n=0;for(const o of __peds)if(Math.hypot(o.x-q.x,o.z-q.z)<25)n++;const d=-n+Math.hypot(q.x-w.x,q.z-w.z)/1000;if(d<bd){bd=d;best=q}}if(best){w.x=best.x+1;w.z=best.z+1}w.camYaw=w.h+dv},+(process.env.DV||Math.PI*.15));
+ for(let i=0;i<6;i++){await p.clock.fastForward(300);await p.waitForTimeout(150)}await p.clock.runFor(400);
+ await p.clock.pauseAt(await p.evaluate(()=>Date.now())+200);await p.evaluate(()=>{window.__T0=performance.now()});let k=0;
+ const shot=async n=>{for(let i=0;i<n;i++){await p.clock.runFor(40);await p.waitForTimeout(25);await p.screenshot({path:path.join(tmp,String(k++).padStart(4,'0')+'.png')})}};
+ await shot(12);await p.evaluate(()=>__BS()).catch(e=>errs.push(e.message));const fans=await p.evaluate(()=>__peds.filter(q=>q.state==='fan').length);await shot(N-12);
+ const secs=k*.04;
+ const wav=await p.evaluate(async secs=>{const o=window.__oac;if(!o)return null;const ab=await o.startRendering();const n=Math.min(ab.length,Math.ceil(secs*ab.sampleRate)),ch=[ab.getChannelData(0),ab.getChannelData(1)];
+  const buf=new ArrayBuffer(44+n*4),v=new DataView(buf),w=(o2,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o2+i,s.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+n*4,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,2,true);v.setUint32(24,ab.sampleRate,true);v.setUint32(28,ab.sampleRate*4,true);v.setUint16(32,4,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*4,true);
+  let pk=0;for(let i=0;i<n;i++)for(let c=0;c<2;c++){const s=Math.max(-1,Math.min(1,ch[c][i]));pk=Math.max(pk,Math.abs(s));v.setInt16(44+(i*2+c)*2,s<0?s*0x8000:s*0x7fff,true)}
+  window.__pk=pk;let bin='';const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=0x8000)bin+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(bin)},secs).catch(e=>{errs.push('소리: '+e.message);return null});
+ const pk=await p.evaluate(()=>window.__pk||0);await b.close();
+ const args=['-loglevel','error','-y','-framerate','25','-i',path.join(tmp,'%04d.png')];
+ if(wav){fs.writeFileSync(path.join(tmp,'a.wav'),Buffer.from(wav,'base64'));args.push('-i',path.join(tmp,'a.wav'),'-c:a','aac','-b:a','128k','-ar','44100','-shortest')}
+ args.push('-vf','scale=720:-2,format=yuv420p','-c:v','libx264','-crf','21',out);execFileSync('ffmpeg',args);
+ fs.rmSync(tmp,{recursive:true,force:true});console.log(JSON.stringify({saved:out,ch:CH,secs,fans,sound:wav?'있음(최대 '+pk.toFixed(3)+')':'없음',errs}))})();
