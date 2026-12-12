@@ -6,7 +6,7 @@ B = [b['name'] for b in d['bones']]
 m = [x for x in d['meshes'] if x['name'] == 'body'][0]
 P = np.array(m['pos']); I = np.array(m['idx']).reshape(-1, 3)
 si = np.array(m['skinIndex']).reshape(-1, 4); sw = np.array(m['skinWeight']).reshape(-1, 4)
-LOOK = dict(smooth=20, puff=0.16, nose=0.1, head=1.45, headw=0.14, cheek=0.0, lip=18)   # 몸은 B(굵은 줄기, 2026-12-12 사용자 선택)
+LOOK = dict(smooth=20, puff=0.16, nose=0.1, head=1.45, headw=0.14, cheek=0.0, lip=14, seam=8.93, lid=25, toes=25)   # 몸은 B(굵은 줄기, 2026-12-12 사용자 선택)
 if os.environ.get('OAK_LOOK'): LOOK.update({k: v for k, v in json.load(open(os.environ['OAK_LOOK'])).items() if k in LOOK})
 wsum = lambda pred: (sw * np.array([pred(n) for n in B])[si]).sum(1)
 W_fing = wsum(lambda n: n.startswith(('index', 'middle', 'ring', 'pinky', 'thumb', 'hand')))
@@ -35,13 +35,22 @@ x, y, z = Q.T
 nose = (np.abs(x) < 0.34) & (y > 9.05) & (y < 9.8) & (z > 1.5)
 Q[nose, 2] = 1.5 + (z[nose] - 1.5) * LOOK['nose']
 Q = smooth(Q, ((np.abs(x) < 0.5) & (y > 8.95) & (y < 9.65) & (z > 1.15)).astype(float), 14)
-# 입술
+# 입술: 벌어진 틈을 입 줄로 모으고 편다
 x, y, z = Q.T
-Q = smooth(Q, ((np.abs(x) < 0.6) & (y > 8.62) & (y < 9.15) & (z > 1.05)).astype(float), LOOK['lip'])
+mk = (np.abs(x) < 0.45) & (z > 0.9) & (np.abs(y - LOOK['seam']) < 0.16) & (fing < 0.1)
+fw = np.clip((0.16 - np.abs(y[mk] - LOOK['seam'])) / 0.09, 0, 1)
+Q[mk, 1] = LOOK['seam'] + (y[mk] - LOOK['seam']) * (1 - 0.8 * fw)
+x, y, z = Q.T
+Q = smooth(Q, ((np.abs(x) < 0.6) & (y > 8.55) & (y < 9.2) & (z > 1.0)).astype(float), LOOK['lip'])
 # 볼: 통통하게
 if LOOK['cheek']:
     x, y, z = Q.T; g = np.exp(-(((np.abs(x) - 0.42) / 0.3) ** 2 + ((y - 9.12) / 0.32) ** 2)) * (z > 0.9) * (y > 8.5) * (fing < 0.1)
     Q += normals(Q) * (LOOK['cheek'] * g)[:, None]
+# 눈꺼풀 선 펴기(검은 눈판 옆으로 비치지 않게), 발가락을 뭉툭한 뿌리 끝처럼
+x, y, z = Q.T
+Q = smooth(Q, ((np.abs(np.abs(x) - 0.31) < 0.3) & (np.abs(y - 9.765) < 0.24) & (z > 1.0)).astype(float), LOOK['lid'])
+W_toe = wsum(lambda n: n.startswith('ball'))[first]
+Q = smooth(Q, np.clip(W_toe * 2, 0, 1), LOOK['toes'])
 # 몸: 근육 굴곡 펴고 조금 부풀림(손·발끝·머리는 빼고)
 x, y, z = Q.T
 w = np.clip((8.6 - y) / 0.4, 0, 1) * (1 - np.clip(fing * 2, 0, 1)) * np.clip((y + 7.0) / 0.4, 0, 1)

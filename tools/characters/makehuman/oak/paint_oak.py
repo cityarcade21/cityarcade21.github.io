@@ -37,7 +37,7 @@ def color(p, f):
         b = np.exp(-(((np.abs(x) - ex - 0.16) / 0.17) ** 2 + ((y - ey + 0.42) / 0.11) ** 2)) * face * LOOK['blush']
         c = c * (1 - b[:, None]) + np.array([232, 120, 96.]) * b[:, None]
     # 웃는 입 줄
-    mw = LOOK['mw']; my = LOOK['mouth'] - 0.05 + LOOK['mcurve'] * x * x
+    mw = LOOK['mw']; my = LOOK['mouth'] + LOOK['mcurve'] * x * x
     mo = face & (np.abs(x) < mw) & (np.abs(y - my) < 0.03)
     if LOOK['mtype'] == 'open':   # 살짝 벌린 웃는 입(반달)
         top = LOOK['mouth'] + 0.3 * x * x; bot = LOOK['mouth'] - 0.16 * (1 - (x / mw) ** 2)

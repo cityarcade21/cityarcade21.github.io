@@ -23,3 +23,10 @@
 
 - A 작은 구슬 눈 / B 사람 같은 호박색 눈(eyetype 'real', 눈 그림 `oak_eye_real.png` = 기본 갈색 눈의 홍채만 호박색, 아직 make_oak.sh에 없음) / C 옆으로 긴 순한 눈 / D 작은 눈 + 잔가지 눈썹(brow)
 - 흠: A·D는 검은 눈판 가장자리로 사람 눈꺼풀 선이 조금 비침
+
+## 지금 확정된 모습 (2026-12-12 사용자 선택: 몸 B + 얼굴 D, `docs/mockups/oak_final.jpg`, looks/final.json)
+
+- make_oak.sh 기본값이 final. 작은 세로 눈 + 잔가지 눈썹 + 볼터치, 머리 크게·넓게(hscale 1.15·hwide 1.2), 코 없음
+- 고친 것: 머리 가지를 여섯 모 뿔로 바꾸고 밑동을 머리 겉면 안쪽에 묻음(head_r), 입 틈을 입 줄로 모음(seam), 눈꺼풀 펴기(lid)·눈알 뒤로, 발가락 뭉툭하게(toes)
+- 남은 흠: 머리 가지 색이 살갗 결과 달라 이음매가 보임, 발은 아직 사람 발 모양에 가까움
+- 다음: 게임용 가벼운 모델(decimate.py·textures_game.py, 블랙레드 make_br.sh 마지막 줄 참고), 이름·소개 문구·대사·목소리, 게임 연결

@@ -4,11 +4,11 @@
 # 모양 후보: OAK_LOOK=oak/looks/b.json bash make_oak.sh ...   결과: <출력>/oak.json(몸 + crown + bigeye + leaves)
 set -e; R=${1:?재료폴더}; O=${2:?출력폴더}; mkdir -p "$O"; cd "$(dirname "$0")/.."
 M=$R/mpfb/mpfb/data
-[ -n "$OAK_LOOK" ] && export OAK_LOOK=$(realpath "$OAK_LOOK")
+export OAK_LOOK=$(realpath "${OAK_LOOK:-oak/looks/final.json}")   # 확정 모양(2026-12-12 사용자 선택: 몸 B + 얼굴 D 작은 눈·잔가지 눈썹)
 python3 -I -c "
 from PIL import Image;import sys,glob
 R,O=sys.argv[1],sys.argv[2]
-Image.new('RGB',(64,64),(14,9,6)).save(O+'/oak_eye.png')
+Image.new('RGB',(64,64),(104,68,40)).save(O+'/oak_eye.png')   # 눈알은 껍질색(검은 눈판 뒤에 숨김)
 for src,dst in [('teeth/teeth_base','teeth.jpg'),('tongue/tongue01','tongue.jpg')]:
   f=[x for x in glob.glob(R+'/sys/'+src+'/*') if x.endswith(('png','jpg')) and 'normal' not in x and 'spec' not in x][0]
   im=Image.open(f).convert('RGB');im.thumbnail((256,256));im.save(O+'/'+dst)

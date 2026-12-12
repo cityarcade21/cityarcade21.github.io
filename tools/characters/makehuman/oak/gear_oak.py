@@ -10,7 +10,7 @@ m = [x for x in d['meshes'] if x['name'] == 'body'][0]
 P = np.array(m['pos']); I = np.array(m['idx']).reshape(-1, 3)
 si = np.array(m['skinIndex']).reshape(-1, 4); sw = np.array(m['skinWeight']).reshape(-1, 4)
 LOOK = dict(bark=[138, 90, 52], dark=[70, 42, 22], light=[186, 136, 88], leaf=[111, 191, 58], leaf2=[150, 214, 84], eye=[0.30, 9.765],
-            glint=0.052, glint2=0.0, eyetype='disc', hscale=1.0, hwide=1.0, relief=0.07, spikes=12, spikeh=0.85, eyer=[0.2, 0.235], leaves=1)
+            glint=0.052, glint2=0.0, eyetype='disc', hscale=1.0, hwide=1.0, relief=0.07, spikes=10, spikeh=0.85, eyer=[0.2, 0.235], leaves=1)
 if os.environ.get('OAK_LOOK'): LOOK.update(json.load(open(os.environ['OAK_LOOK'])))
 # 그림: 왼쪽 절반은 어두운 껍질→밝은 껍질 그러데이션, 오른쪽은 초록|연두|검정|흰색
 g = np.zeros((8, 64, 3), np.uint8)
@@ -44,29 +44,41 @@ rs = np.random.RandomState(7)
 hv = P[(W_head > 0.5)]; top = hv[:, 1].max(); hc = hv[hv[:, 1] > top - 1.2]; cx, cz = 0.0, (hc[:, 2].max() + hc[:, 2].min()) / 2
 rx = (hc[:, 0].max() - hc[:, 0].min()) / 2; rz = (hc[:, 2].max() - hc[:, 2].min()) / 2
 V, T, UVs = [], [], []
-def shard(base, tip, w, th, seg=5):
-    # 밑이 네모이고 끝이 뾰족한 조각(끝이 살짝 휨)
+GR = []   # 삼각형마다 조각 가운데(감기 방향 맞춤용)
+def shard(base, tip, w, th):
+    # 밑이 굵고 끝이 뾰족한 여섯 모 가지(마디마다 조금씩 휨)
     ax = tip - base; L = np.linalg.norm(ax); a = ax / L
     out = np.array([base[0] - cx, 0, base[2] - cz]); out = out / (np.linalg.norm(out) + 1e-9) if np.linalg.norm(out) > 0.05 else np.array([0, 0, 1.])
     s = np.cross(a, out); s /= np.linalg.norm(s); f = np.cross(s, a)
-    o = len(V)
-    c0 = 0.2 + 0.25 * rs.rand(); bend = (s * (rs.rand() - .5) + f * (rs.rand() - .5)) * 0.25
-    V.extend([base + s * w * i + f * th * j for i, j in ((-.5, -.5), (.5, -.5), (.5, .5), (-.5, .5))]); UVs.extend([ub(c0)] * 4)
-    V.extend([base + a * L * 0.6 + bend * 0.5 + (s * w * i + f * th * j) * 0.62 for i, j in ((-.5, -.5), (.5, -.5), (.5, .5), (-.5, .5))]); UVs.extend([ub(c0 + 0.2)] * 4)
-    V.append(tip + bend); UVs.append(ub(0.9))
-    for k in range(4):
-        k2 = (k + 1) % 4
-        T.extend([(o + k, o + k2, o + 4 + k2), (o + k, o + 4 + k2, o + 4 + k), (o + 4 + k, o + 4 + k2, o + 8)])
+    c0 = 0.12 + 0.25 * rs.rand(); bend = (s * (rs.rand() - .5) + f * (rs.rand() - .5)) * 0.3
+    o = len(V); NS = 6; rings = ((0, 1.0), (0.4, 0.82), (0.75, 0.5))
+    for t_, r_ in rings:
+        ph = rs.rand() * 0.5
+        for k in range(NS):
+            an_ = 2 * np.pi * k / NS + ph; rr = r_ * (0.85 + 0.3 * rs.rand())
+            V.append(base + a * L * t_ + bend * t_ * t_ + (s * w * np.cos(an_) + f * th * np.sin(an_)) * 0.5 * rr); UVs.append(ub(c0 + 0.45 * t_))
+    V.append(tip + bend); UVs.append(ub(0.92))
+    cen = base + a * L * 0.4
+    for r in range(2):
+        for k in range(NS):
+            p, q = o + r * NS + k, o + r * NS + (k + 1) % NS
+            T.extend([(p, q, q + NS), (p, q + NS, p + NS)]); GR.extend([cen, cen])
+    for k in range(NS): T.append((o + 2 * NS + k, o + 2 * NS + (k + 1) % NS, o + 3 * NS)); GR.append(cen)
 ns = LOOK['spikes']; tips = []
+hall = P2[(W_head > 0.5)]
+def head_r(an, yy):   # 그 방향·높이에서 머리 겉면까지 거리
+    k = np.abs(hall[:, 1] - yy) < 0.25; dx, dz = hall[k, 0] - cx, hall[k, 2] - cz
+    da = np.abs((np.arctan2(dx, dz) - an + np.pi) % (2 * np.pi) - np.pi); k2 = da < 0.45
+    return np.hypot(dx[k2], dz[k2]).max() if k2.any() else 0.4
 for i in range(ns):
     an = 2 * np.pi * (i + 0.5 + 0.5 * (rs.rand() - .5)) / ns; h = LOOK['spikeh'] * (0.35 + 0.75 * rs.rand())
-    bx, bz = cx + rx * 0.9 * np.sin(an), cz + rz * 0.9 * np.cos(an)
-    base = np.array([bx, top - 0.95, bz]); tip = base + np.array([np.sin(an) * 0.1, 0.95 + h, np.cos(an) * 0.1 - 0.05])
-    shard(base, tip, 0.34 + 0.2 * rs.rand(), 0.3); tips.append(tip)
-for i in range(4):   # 가운데 키 큰 조각
-    an = 2 * np.pi * i / 4 + 0.4; h = LOOK['spikeh'] * (1.1 + 0.4 * rs.rand())
-    base = np.array([cx + rx * 0.28 * np.sin(an), top - 0.3, cz + rz * 0.28 * np.cos(an)]); tip = base + np.array([np.sin(an) * 0.1, 0.3 + h, np.cos(an) * 0.1])
-    shard(base, tip, 0.5, 0.42); tips.append(tip)
+    w_ = 0.42 + 0.16 * rs.rand(); yb = top - 0.75; R_ = max(head_r(an, yb) - w_ * 0.5 - 0.02, 0.1)   # 밑동이 머리 속에 묻히게
+    base = np.array([cx + R_ * np.sin(an), yb, cz + R_ * np.cos(an)]); tip = base + np.array([np.sin(an) * 0.3, 0.75 + h, np.cos(an) * 0.3])
+    shard(base, tip, w_, w_ * 0.9); tips.append(tip)
+for i in range(4):   # 가운데 키 큰 가지
+    an = 2 * np.pi * i / 4 + 0.4; h = LOOK['spikeh'] * (1.0 + 0.4 * rs.rand())
+    base = np.array([cx + rx * 0.3 * np.sin(an), top - 0.4, cz + rz * 0.3 * np.cos(an)]); tip = base + np.array([np.sin(an) * 0.12, 0.4 + h, np.cos(an) * 0.12])
+    shard(base, tip, 0.55, 0.5); tips.append(tip)
 V = np.array(V); T = np.array(T)
 hd = bi['head']
 def fix_wind(V, T, cen_of):
@@ -74,7 +86,7 @@ def fix_wind(V, T, cen_of):
         n = np.cross(V[b] - V[a], V[c] - V[a])
         if np.dot(n, (V[a] + V[b] + V[c]) / 3 - cen_of(k)) < 0: T[k] = (a, c, b)
     return T
-T = fix_wind(V, T, lambda k: V[(k // 12) * 9:(k // 12) * 9 + 9].mean(0))
+T = fix_wind(V, T, lambda k: GR[k])
 crown = dict(name='crown', pos=V.round(4).tolist(), uv=UVs, idx=T.ravel().tolist(), tex='oak_gear.png', alpha=False, order=0,
              skinIndex=[hd, 0, 0, 0] * len(V), skinWeight=[1, 0, 0, 0] * len(V))
 
@@ -150,13 +162,15 @@ if LOOK['leaves']:
         lw = (sw * (si == bi['lowerarm_' + n])).sum(1) > 0.5
         along = (P2 - c) @ ax; cand = np.where(lw & (np.abs(along) < 0.35))[0]
         want = np.array([sg * 1.0, 0.5, -0.4]); k = cand[np.argmax(Nn[cand] @ want)]
-        root = P2[k] - Nn[k] * 0.05; nd = Nn[k] * 0.5 + np.array([0, 0.9, 0]); nd /= np.linalg.norm(nd); tipp = root + nd * 0.55
+        root = P2[k] - Nn[k] * 0.05; nd = Nn[k] * 0.3 + np.array([0, 1.0, 0]); nd /= np.linalg.norm(nd); tipp = root + nd * 0.55
         b_ = bi['lowerarm_' + n]; twig(root, tipp, 0.055, b_)
         leaf(tipp - nd * 0.04, nd + np.array([sg * 0.5, 0.2, 0]), np.array([0, 0, 1.]), 0.6, 0.3, b_, U_LEAF)
         leaf(root + nd * 0.3, nd * 0.4 + np.array([-sg * 0.3, 0.7, 0.4]), np.array([sg, 0, 0.]), 0.42, 0.22, b_, U_LEAF2)
 LV = np.array(LV)
 leaves = dict(name='leaves', pos=LV.round(4).tolist(), uv=LU, idx=np.array(LT).ravel().tolist(), tex='oak_gear.png', alpha=False, order=0,
               skinIndex=sum(([b, 0, 0, 0] for b in LS), []), skinWeight=[1, 0, 0, 0] * len(LV))
+for mm in d['meshes']:
+    if mm['name'] == 'eyes': A_ = np.array(mm['pos']); A_[:, 2] -= 0.1; mm['pos'] = A_.round(4).tolist()   # 눈알을 뒤로(눈판 옆으로 안 비치게)
 d['meshes'] += [crown, bigeye] + ([leaves] if len(LV) else [])
 # 머리 전체 크기(hscale): 목 위쪽을 기준점에서 키움(뼈대는 그대로)
 if LOOK['hscale'] != 1 or LOOK['hwide'] != 1:
