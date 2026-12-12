@@ -27,6 +27,7 @@
 - 사진: `python3 gen_cr_zoom.py <out.json> room_concrete.js bounce.js`(줌인 E~J) / `gen_cr_wide.py`(넓게 A~D) → `mk.py` → `group.js`(VW=VH=1080). 표정은 surp2(놀람에서 입 벌림 뺀 것)·focus·smug·neutral만
 - 말할 때 입(2026-12-12 촬영3 사용자 선택 B): `FACES.talk={'mouth-open':0.11,'mouth-pursing':0.15}`, 미소 섞지 않음. 비교 그림 도구 `gen_mouth.py`(후보 A 0.07/0.10 · B 0.11/0.15 · C 0.15/0.20 · D 0.20/0.10)
 - 90초 영상(촬영3): 목소리 `tts.py`(kk 폴더에 새 lines.json 15줄, Kokoro 모델 kokoro-v1.0.onnx·voices-v1.0.bin은 github thewh1teagle/kokoro-onnx 릴리스 model-files-v1.0, `pip install kokoro-onnx soundfile`) → `anim6.py <meta.json> <kk> meta` / `anim6.py all.json <kk> all`(새 대본 시간표·동작·점프·가슴 출렁임 용수철·생수병·전구 깜빡임) → 세 묶음으로 나눠 `mk6.py` → `group.js`(VW=VH=1080, 약 0.6초/장, 세 개 동시에) → `sub6.py <작업> <kk>`(목소리+손뼉·착지 소리, 자막 칸, 독일어·스웨덴어 영어 해석) → ffmpeg
+- 자막(2026-12-12 촬영4 사용자 요청, 앞으로 모든 영상): 아래 흰 대사 칸을 쓰지 않고 화면 위에 큰 글씨 자막으로, 지금 말하는 만큼(몇 단어씩)만 나오게 한다. 말하는 사람 이름은 넣지 않는다
 - 대본: `pixie_script.md`. 예전 남은 일(입 세기·90초 영상은 위에서 함): 말할 때 입(talk mouth-open을 약 1/3로, 오므림 섞기, 항상 섞던 smile 빼기) 세기 3~4개 비교 → 90초 영상(anim5.py를 새 대본·동작·점프에 맞게 고침, sub4.py 영어 해석 바꿈). 딥다크 가슴 아래 날카로운 그림자 선(옆 조명 sideL 그림자) 고치기
 
 ## 촬영3 → "촬영4" 인수인계 (2026-12-12)
