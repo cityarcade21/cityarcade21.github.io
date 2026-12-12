@@ -1044,3 +1044,4 @@
 - (0.373) 2026-12-12 단체4: 동작 100가지 모음 tools/characters/pose_lib.js + pose100.js·pose_shot.js, group_photo.html 목표를 몸에 붙임·골반 숙임 hip·발바닥 flat·손 모양, 스킬 group-photo에 기록(사진은 커밋 안 함)
 - (의상2) 케이 새 옷 추천 10종 모양 시안 `docs/mockups/kay_outfits_new10.html`·`.jpg`(A 산타 드레스·B 차이나드레스·C 메이드복·D 테니스복·E 한복·F 라이더·G 간호사복·H 치어리더·I 요가복·J 데님). 사용자가 아직 고르지 않음
 - (의상2) 새 옷 10종을 케이 3D에 입힌 시험본 `docs/mockups/kay_outfits_new10_try1.jpg`. 만든 스크립트 `tools/characters/makehuman/outfits/try10/`(README). 게임에는 아직 안 넣음, 사용자가 아직 고르지 않음
+- (의상2) 라이더와 나라별 옷 8종(기모노·킬트·아오자이·디른들·플라멩코·사리·훌라)을 케이에 입힌 시험본 `docs/mockups/kay_outfits_world_try1.jpg`, 스크립트 `tools/characters/makehuman/outfits/try10/b3.py`. 게임에는 아직 안 넣음

@@ -17,7 +17,7 @@ FL = E('FL', 0.15)           # 엉덩이 아래 높이 1당 퍼지는 반지름(
 FLF = E('FLF', 1.9)           # 앞뒤 퍼짐 비율(옆=1): 앞으로 나온 허벅지가 안 뚫리게
 FOLD = E('FOLD', 0.08)        # 치마 큰 주름 깊이(밑단에서)
 NF = int(E('NF', 9))          # 주름 개수(둘레)
-NK = int(E('NK', 0)); NAME = os.environ.get('NAME', 'cocktail'); TOPONLY = E('HEM', 0.02) > 3.3          # 덮는 단계: 0 끈 없음 일자, 2 넓은 끈 스퀘어넥, 3 보트넥, 4 라운드넥, 5 목까지(하이넥). 3~5는 짧은 캡 소매
+NK = int(E('NK', 0)); NAME = os.environ.get('NAME', 'cocktail'); SLITAS = [float(x) for x in os.environ.get('SLITAS', os.environ.get('SLITA', '0.9')).split(',')]; TOPONLY = E('HEM', 0.02) > 3.3          # 덮는 단계: 0 끈 없음 일자, 2 넓은 끈 스퀘어넥, 3 보트넥, 4 라운드넥, 5 목까지(하이넥). 3~5는 짧은 캡 소매
 YMAX = {0: 5.15, 2: 5.3}.get(NK, 6.9)   # 그림 v 위쪽 끝은 윗선보다 높게(아니면 윗부분이 한 줄로 늘어남)
 C, R = 64, (52 if NK < 3 else 64)
 M = json.load(open(SRC)); B = Body(M)
@@ -81,6 +81,9 @@ elif NK == 3:  # 보트넥: 쇄골을 덮는 얕고 넓은 목선
     ytop = 5.95 - 0.2 * np.exp(-(phi / 0.8) ** 2) - 0.15 * np.exp(-((np.pi - phi) / 0.8) ** 2) + 0.12 * np.sin(phi) ** 2
 elif NK == 4:  # 라운드넥(목 밑)
     ytop = 6.2 - 0.3 * np.exp(-(phi / 0.9) ** 2)
+elif NK == 7:  # 한쪽 어깨(시험용): 보는 쪽 오른쪽 어깨로 넘어가는 천
+    a_s = (np.arange(C) / C - 0.5) * 2 * np.pi
+    ytop = np.interp(a_s, [-np.pi, -1.9, -1.2, 0.45, 2.7, np.pi], [5.1, E('OS_LO', 4.75), E('OS_LO', 4.75), 6.15, 6.15, 5.1])
 elif NK == 6:  # V넥(시험용)
     ytop = E('VTOP', 6.2) - E('VD', 1.0) * np.clip(1 - phi / E('VW', 0.55), 0, 1) ** E('VP', 1.0)
 elif NK == 5:  # 하이넥: 목을 감싸며 올라감
@@ -97,7 +100,8 @@ for c in range(C):
     r = r + FOLD * dep * (np.sin(NF * th[c] + ph0) * (0.55 + 0.45 * side[c]) + 0.4)
     X[:, c, 0] = np.sin(th[c]) * (r + OFF); X[:, c, 1] = Y[:, c]; X[:, c, 2] = z0 + np.cos(th[c]) * (r + OFF)
 if 'SLITY' in os.environ:
-    c0 = int(round((E('SLITA', 0.9) / (2 * np.pi) + 0.5) * C)) % C
+  for sa_ in SLITAS:
+    c0 = int(round((sa_ / (2 * np.pi) + 0.5) * C)) % C
     for r_ in range(R):
         d_ = E('SLITW', 0.22) * np.clip((E('SLITY', -1) - Y[r_, c0]) / (E('SLITY', -1) - HEM), 0, 1) ** 0.7
         for cc_, k_s in ((c0 - 1, -0.45), (c0, -1.0), (c0 + 1, 1.0), (c0 + 2, 0.45)):
@@ -106,9 +110,11 @@ U = np.tile(np.arange(C) / C, (R, 1)); V = 0.02 + 0.86 * np.clip((YMAX - Y) / (Y
 pos, uv, F = grid_mesh(X, U, V)
 COL = np.ones(len(pos)); COL[:C + 1] = 0.82
 if 'SLITY' in os.environ:
-    c0 = int(round((E('SLITA', 0.9) / (2 * np.pi) + 0.5) * C)) % C; kill = []
-    for r_ in range(R):
-        if Y[r_, c0] < E('SLITY', -1) and r_ < R - 1: kill += [(r_ * C + c0) * 2, (r_ * C + c0) * 2 + 1]
+    kill = []
+    for sa_ in SLITAS:
+        c0 = int(round((sa_ / (2 * np.pi) + 0.5) * C)) % C
+        for r_ in range(R):
+            if Y[r_, c0] < E('SLITY', -1) and r_ < R - 1: kill += [(r_ * C + c0) * 2, (r_ * C + c0) * 2 + 1]
     F = np.delete(F, kill, axis=0)
 if NK >= 3 and not SLEEVE:   # 민소매 팔 구멍: 팔 살에 닿거나 묻히는 천을 도려내고 가장자리 선을 고르게
     ak = cKDTree(B.P[B.isarm]); cen = pos[F].mean(1); da, _ = ak.query(cen)
@@ -197,7 +203,7 @@ yt = (1 - fr) * ytop[c0] + fr * ytop[c1]
 inside = (B.P[:, 1] > HEM + 0.1) & (B.P[:, 1] < yt - 0.2) & (rb < rg + OFF * 0.5) & ~B.isarm
 if NK >= 3 and not SLEEVE:   # 도려낸 팔 구멍 아래 살은 숨기지 않음(구멍으로 비어 보이지 않게)
     used = np.unique(F); dcl, _ = cKDTree(pos[used]).query(B.P); inside &= dcl < E('HIDED', 0.25)
-if 'SLITY' in os.environ: inside &= ~((B.P[:, 0] > 0.05) & (B.P[:, 1] < E('SLITY', -1) + 0.3))
+if 'SLITY' in os.environ and E('SLITKEEP', 1) > 0: inside &= ~((B.P[:, 0] > 0.05) & (B.P[:, 1] < E('SLITY', -1) + 0.3))
 hid = hide_faces(B, pos, F, inside=inside, margin_ring=False)
 if NK >= 3 and SLEEVE:
     pit = (np.abs(B.P[:, 0]) > 0.95) & (np.abs(B.P[:, 0]) < 2.15) & (B.P[:, 1] > 4.4) & (B.P[:, 1] < 5.4)
