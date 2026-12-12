@@ -36,3 +36,4 @@
 - `OAK_BODY=oak/bodies/m_b.json OAK_LOOK=oak/looks/m_b.json bash make_oak.sh ...`. bodies는 근육·몸무게 조절값, looks는 final에 smooth(굴곡 펴기)·puff만 바꿈(근육이 보이게 펴기를 줄임)
 - A 조금(펴기 12) / B 중간(8) / C 많이(5, V자 상체) / D 아주 많이(3, 가슴·등·어깨·위팔 근육 더함)
 - 잰 값(지금 확정 몸): 키 193cm(머리 끝), 머리 가지·잎까지 약 210cm, 몸 부피 약 84L(A 82 / B 86 / C 90 / D 100L)
+- 2026-12-12 사용자 선택: 근육 B(중간) → bodies/final.json·looks/final.json(make_oak.sh 기본값), 사진 docs/mockups/oak_final.jpg 다시 찍음
