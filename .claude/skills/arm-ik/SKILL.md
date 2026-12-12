@@ -50,4 +50,4 @@ o.tx=(mn.x+mx.x)/2;o.tz=(mn.z+mx.z)/2;o.d=4.3;o.ty=0.72;o.cy=0.72;
 ```
 
 - B(다리 꼬기): 왼 허벅지 [−0.2,0.2,1]·종아리 [−0.15,−0.8,0.5]·발 [−0.1,−0.5,0.85], 두 손 모두 왼 허벅지 위(l 0.55·0.85, r 0.5·0.8, 위로 0.45, 바깥 0). 무릎 위에 두 손을 포갠 모양이 된다. start·가운데 맞추기는 A와 같이.
-- 정면은 yaw 0, 옆은 yaw −90. VW=340 VH=560(보낼 사진은 510×840)이면 한 사람 전신이 들어간다. 다섯 명(케이·딥다크·세리나·네이비스·공주) 모두 같은 값으로 맞았다. 공주 몸: `claude/eloquent-mendel-rekkd3`의 princess/make_all.sh 뒤 looks에 glove 1.5(장갑 없음)·KEEPBODY=1로 make_princess → gown·piping·shoes 뺌.
+- 정면은 yaw 0, 옆은 yaw −90. VW=340 VH=560(보낼 사진은 510×840)이면 한 사람 전신이 들어간다. 다섯 명(케이·딥다크·세리나·네이비스·엘리자베스) 모두 같은 값으로 맞았다. 엘리자베스(공주) 몸: `claude/eloquent-mendel-rekkd3`의 princess/make_all.sh 뒤 looks에 glove 1.5(장갑 없음)·KEEPBODY=1로 make_princess → gown·piping·shoes 뺌.
