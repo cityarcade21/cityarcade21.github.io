@@ -2,7 +2,7 @@
 ;HANDS.flat={f:[4,4,5,6],t:6,s:0};
 // 손 확대 카메라(2026-12-12 손동작개선2): HANDCAM(i,'l'|'r'|'b') 뒤 SHOOT는 그 손(들) 가운데를 앞에서 비스듬히 0.8m로 찍는다
 window.HANDCAM=(i,s)=>{const m=__S.MS[i],{T}=__S;m.g2.updateWorldMatrix(true,true);const w=n=>m.BB[n].getWorldPosition(new T.Vector3());
- const hs=s=='b'?['l','r']:[s];const c=new T.Vector3();for(const k of hs)c.add(w('hand_'+k).lerp(w('middle_01_'+k),0.5));c.multiplyScalar(1/hs.length);window.__HCT=c.toArray();window.__HCS=s;window.__HCD=s=='b'?Math.max(1.05,w('hand_l').distanceTo(w('hand_r'))*1.7+0.3):0.8};
+ if(s=='b'&&w('hand_l').distanceTo(w('hand_r'))>0.45)s='r';const hs=s=='b'?['l','r']:[s];const c=new T.Vector3();for(const k of hs)c.add(w('hand_'+k).lerp(w('middle_01_'+k),0.5));c.multiplyScalar(1/hs.length);window.__HCT=c.toArray();window.__HCS=s;window.__HCD=s=='b'?Math.max(1.05,w('hand_l').distanceTo(w('hand_r'))*1.7+0.3):0.8};
 if(!window.__SHOOT0){window.__SHOOT0=window.SHOOT;window.SHOOT=(c,t,fov)=>{if(window.__HCT){const T=__S.T,tg=new T.Vector3(...window.__HCT),sx=window.__HCS=='l'?0.45:window.__HCS=='r'?-0.45:0.0;
  const d=new T.Vector3(sx,0.25,1).normalize().multiplyScalar(window.__HCD);c=tg.clone().add(d).toArray();t=tg.toArray();fov=30;window.__HCT=null}return window.__SHOOT0(c,t,fov)}}
 // 몸 피하기(2026-12-12 손동작개선2): AVOID(i,ik) 팔뚝·손·손끝(+위팔 뒤쪽)이 몸에 묻히면 가장 깊은 곳의 몸 표면 방향으로 손목 자리를 밀어 다시 IK. 8cm 넘게 깊은 값은 잘못 잰 것으로 보고 무시

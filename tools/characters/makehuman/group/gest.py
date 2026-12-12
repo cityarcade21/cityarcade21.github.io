@@ -7,6 +7,7 @@ OUT=sys.argv[1]; ARG=sys.argv[2]
 sys.argv=[sys.argv[0],OUT,os.environ.get('KK','ep2'),'meta']
 src=open(G0+'/ep2.py').read(); exec(src[:src.index("mode=sys.argv[3]")])
 exec(open(G0+'/gestures.py').read())
+if os.environ.get('GEXTRA'): exec(open(os.environ['GEXTRA']).read())   # 시험 후보(G['이름']=...)를 더함
 CAM={'r':([-0.6,1.55,2.1],[0,1.42,0.2],34),'l':([0.6,1.55,2.1],[0,1.42,0.2],34),'c':([0.0,1.45,2.1],[0,1.28,0.1],38),
      'hr':([-0.55,1.45,1.25],[-0.05,1.3,0.3],28),'hl':([0.55,1.45,1.25],[0.05,1.3,0.3],28),'s':([2.1,1.42,0.35],[0,1.3,0.1],38)}
 names=list(G)
