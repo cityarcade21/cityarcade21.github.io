@@ -127,7 +127,8 @@ await p.evaluate(async([POSE,tl,W,H])=>{const T=THREE,sc=window.__scene,{QS,kayM
     let subs=L.filter(e=>e.who&&t>=e.t-.05&&t<=e.t+e.d+.35);if(subs.length){const la=subs[subs.length-1];subs=la.sim?subs.filter(e=>e.sim&&e.n===la.n):[la];const sim=subs.length>1;
       const en=sim?subs.map(e=>e.en).join('  /  '):subs[0].en,ko=sim?subs.map(e=>e.ko).join('  /  '):subs[0].ko;
       if(!sim){const [nm,col]=NAME[subs[0].who];g.font='900 34px KR';const nw=g.measureText(nm).width;g.fillStyle=col;g.fillRect(W/2-nw/2-18,H-262,nw+36,48);g.fillStyle='#111';g.textAlign='center';g.fillText(nm,W/2,H-226)}
-      stroke(ko,W/2,H-140,58,'#fff200',10);stroke(en,W/2,H-74,38,'#ffffff',8)}
+      const fit=(txt,sz)=>{g.font=`900 ${sz}px KR`;const wd=g.measureText(txt).width;return wd>W-120?Math.floor(sz*(W-120)/wd):sz};   // 긴 줄은 화면 너비에 맞춰 글자를 줄인다
+      stroke(ko,W/2,H-140,fit(ko,58),'#fff200',10);stroke(en,W/2,H-74,fit(en,38),'#ffffff',8)}
     // 예능 자막
     for(const e of L){const cap=CAP[e.n];if(!cap)continue;const u=t-e.t-(e.n===54?.9:e.n===20?.5:.15);if(u<0||u>2.2)continue;const s=u<.18?.6+.4*u/.18*1.15:u<.3?1.15-(u-.18)/.12*.15:1;
       const heads=['n','r','d'].filter(w=>C[w].root.visible).map(w=>{const v=new T.Vector3();C[w].K.B.head.getWorldPosition(v);v.y+=.08;v.project(cam);return [(v.x+1)/2*W,(1-v.y)/2*H]});
