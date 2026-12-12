@@ -262,6 +262,28 @@ async function loadKay(){
     for(let i=0;i<C.act.length;i++){const c=sm((R-C.sv[i])/bd);if(c<=0)continue;const o4=4*C.act[i],la=C.lam[i],tau=la+c*(C.W1[i]-la),r=(1-tau)/(1-la);
      for(let j=0;j<4;j++)if(!bi.has(C.AH[o4+j]))a[o4+j]*=r;a[o4+C.kt[i]]+=tau-la}}
    A.needsUpdate=B.needsUpdate=true}};
+ // 두 다리 덮기(2026-12-12 룸1009호8 "치마 깨지는 오류"): 새 몸짓(gest100)에서 무릎을 굽히거나 다리를 움직이면 치마 점의 허벅지 무게가 이웃끼리 들쭉날쭉해 허벅지 살이 밑단을 톱니 모양으로 뚫고 나왔음.
+ //  몸짓 동안만 골반·양 허벅지 몫(q)을 위치로만 다시 나눔: 높이(엉덩이 관절 위 → 0, 아래로 갈수록 허벅지) × 좌우(가운데는 반반). 이웃 점끼리 값이 이어져 치마가 허벅지와 한 판으로 움직임. 끝나면 원래 무게로
+ //  바지·긴 치마(종아리 무게가 있는 옷)·가랑이가 있는 옷은 K.leg와 같은 기준으로 손대지 않음
+ K.cover=on=>{if(!bodyG)return;let any=false;const ti={l:bones.indexOf(BB.thigh_l),r:bones.indexOf(BB.thigh_r)},ci=new Set([bones.indexOf(BB.calf_l),bones.indexOf(BB.calf_r)]),pv=bones.indexOf(BB.pelvis),sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+  const hL=M.bones.find(b=>b.name=='thigh_l').head,hR=M.bones.find(b=>b.name=='thigh_r').head,kL=M.bones.find(b=>b.name=='calf_l').head,hy=(hL[1]+hR[1])/2,ln=hy-kL[1],hw=Math.abs(hL[0]-hR[0])/2,sl=Math.sign(hL[0])||1,hz=(hL[2]+hR[2])/2;
+  for(const me of worn){const g=me.geometry,A=g.attributes.skinIndex,B=g.attributes.skinWeight,U=g.userData;if(!U.sw0){U.sw0=B.array.slice();U.si0=A.array.slice()}
+   if(!on){A.array.set(U.si0);B.array.set(U.sw0);A.needsUpdate=B.needsUpdate=true;continue}
+   let C=U.cv;if(C===undefined){C=U.cv=null;const SI=U.si0,SW=U.sw0,P=g.attributes.position.array,n=A.count;let skip=false,cr=0;
+    for(let v=0;v<SI.length;v++)if(ci.has(SI[v])&&SW[v]>.3){skip=true;break}
+    if(!skip){for(let v=0;v<P.length;v+=3)if(Math.abs(P[v])<.25&&P[v+2]>-.5&&P[v+2]<.8&&P[v+1]<hy)cr++;skip=cr>20}
+    if(!skip){const AI=SI.slice(),AW=SW.slice();let cnt=0;
+     for(let v=0;v<n;v++){const o4=4*v;let q=0;const sl4=[];for(let j=0;j<4;j++){const b=AI[o4+j];if(b==pv||b==ti.l||b==ti.r){q+=AW[o4+j];sl4.push(j)}}
+      if(q<.05)continue;cnt++;const x=P[3*v],y=P[3*v+1],z=P[3*v+2],fz=sm((z-hz+.1*ln)/(.3*ln)),H=sm((hy+lerp(.05,.3,fz)*ln-y)/(lerp(.5,.3,fz)*ln))*q,shL=sm((sl*x+hw*.8)/(hw*1.6));
+      // 골반·양 허벅지 칸이 셋 다 있도록 칸을 마련(다른 뼈 몫은 그대로)
+      const need=[pv,ti.l,ti.r];for(const j of sl4){AW[o4+j]=0}let free=sl4.slice();for(let j=0;j<4&&free.length<3;j++)if(!free.includes(j)&&AW[o4+j]<.02){free.push(j);q+=AW[o4+j];AW[o4+j]=0}
+      if(free.length<3){const lo=[0,1,2,3].filter(j=>!free.includes(j)).sort((a,b)=>AW[o4+a]-AW[o4+b]);while(free.length<3){const j=lo.shift();q+=AW[o4+j];AW[o4+j]=0;free.push(j)}}
+      const val=[q-H,H*shL,H*(1-shL)];free.slice(0,3).forEach((j,i)=>{AI[o4+j]=need[i];AW[o4+j]=val[i]})}
+     if(cnt>50)C=U.cv={AI,AW}}}   // 골반·허벅지에 붙은 점이 거의 없는 조각(구두 등)은 그대로
+   if(!C)continue;any=true;A.array.set(C.AI);B.array.set(C.AW);A.needsUpdate=B.needsUpdate=true}
+  // 옷 속에 숨긴 몸 면 중 허벅지·종아리 면은 다시 그림: 무릎을 굽혀 밑단이 들리면 숨긴 면의 들쭉날쭉한 경계가 구멍처럼 보였음(K.leg의 show와 같은 방식, 양쪽 다리)
+  if(K._hd){on=any;const hd=K._hd,SI=bodyG.attributes.skinIndex.array,SW=bodyG.attributes.skinWeight.array,bi=new Set(['thigh_l','thigh_r','calf_l','calf_r'].map(n=>bones.indexOf(BB[n]))),w=v=>{let a=0;for(let j=0;j<4;j++)if(bi.has(SI[4*v+j]))a+=SW[4*v+j];return a},BP=bodyG.attributes.position.array,hy0=M.bones.find(b=>b.name=='thigh_l').head[1],lk=hy0-M.bones.find(b=>b.name=='calf_l').head[1];let hem=9;for(const me of worn){const P=me.geometry.attributes.position.array;for(let v=0;v<P.length;v+=3)if(P[v+1]<hem&&P[v+1]>hy0-lk*1.05)hem=P[v+1]}const yk=Math.max(hy0-.4*lk,hem+.3*lk);   // 허벅지 위쪽(사타구니·엉덩이 주름)은 치마가 늘 덮으므로 숨긴 채로(다시 그리면 주름에서 살이 비침). 짧은 치마는 밑단(hem) 위 0.3 허벅지 길이까지 다시 그림. 사타구니(허벅지 몫이 작은 면)는 숨긴 채로
+   const ix=[];for(let f=0;f<hd.length;f++)if(!hd[f]||(on&&BP[3*bodyIdx[3*f]+1]<yk&&Math.min(w(bodyIdx[3*f]),w(bodyIdx[3*f+1]),w(bodyIdx[3*f+2]))>.6))ix.push(bodyIdx[3*f],bodyIdx[3*f+1],bodyIdx[3*f+2]);bodyG.setIndex(ix);K._lsh=false} };
  // 옷 갈아입기: list.json에서 한 벌 → 모양 파일 받고, 옷 속 몸 면(hide)은 빼고 그림
  const SH={},shape=n=>SH[n]||(SH[n]=getJ(n+'.json'));let worn=[],wornId=null;
  K.outfits=OL;K.wear=async id=>{const o=OL.find(x=>x.id==id)||OL[0];if(o.id==wornId)return;K.jig=null;const S=await shape(o.shape);
@@ -656,7 +678,7 @@ async function spin(idx,bufP){   // "어때?" 하고 한 바퀴 돌며 옷과 �
  sub.textContent=text;sub.classList.remove('fut');sub.classList.add('on');K.talk=performance.now()+dur;playBuf(b);
  await K.zoomP;await Promise.all([anim(1300,E.io,t=>camTo(NEAR,MID,t)),strokeDress(1500)]);
  const r0=K.g?K.g.rotation.y:0,q=location.search,TAU=2*Math.PI;
- const show=/[?&](half|full|pivot)/.test(q)?null:(/[?&]g=(back|sway|sline|nod)\b/.test(q)||Math.random()<.5)?pickG('show'):null;   // 반은 돌기 대신 뒤돌아 보여 주기
+ const show=/[?&](half|full|pivot)/.test(q)?null:((()=>{const m=q.match(/[?&]g=(\w+)/);return m&&(PICK.show.includes(m[1])||PICK2.show.includes(m[1]))})()||Math.random()<.5)?pickG('show'):null;   // 반은 돌기 대신 뒤돌아 보여 주기
  if(show)await GEST[show](dur);
  const half=/[?&]half/.test(q)?true:/[?&]full/.test(q)||/[?&]pivot/.test(q)?false:Math.random()<0.5;   // 반은 한 바퀴, 반은 반 바퀴 돌고 어깨 너머로 돌아봄
  const pivot=/[?&]pivot/.test(q)?true:/[?&]full/.test(q)?false:Math.random()<0.4;   // 한 바퀴는 걸음으로 또는 한 발 축으로
@@ -744,12 +766,18 @@ const LIKEB={
 for(const k in LIKEB)GEST[k]=d=>turnShow(d,LIKEB[k]);
 // 장면별로 몸짓 고르기(2026-12-05 모션3, 사용자 승인: 말 없음·들어오라·핀잔에 새 몸짓을 섞고, "어때?"는 반은 돌기 반은 뒤돌아 보여 주기). ?g=이름으로 고정
 const PICK={silent:['silent0','stare','pout','headback'],come:['kiss','beckon','walkaway'],snap:['snap0','shoo','kick'],show:['back','sway','sline','nod']};
-const pickG=k=>{const m=location.search.match(/[?&]g=(\w+)/),a=PICK[k];return m&&a.includes(m[1])?m[1]:a[Math.floor(Math.random()*a.length)]};
+const PICK2={come:'001 002 005 012 017 098 099 100',snap:'004 006 018 020 030 037 039 040 056 067 082 083 095',
+ silent:'021 024 025 026 028 029 031 032 033 034 035 036 043 062 071 074 075 077 079 094',
+ show:'010 013 022 023 041 044 046 047 048 049 050 051 052 053 054 055 058 059 060 063 064 065 066 068 069 070 087 088 091 092 097',
+ word:'003 007 008 009 011 014 015 016 019 027 038 042 045 057 061 072 073 076 078 080 081 084 085 086 089 090 093 096'};
+for(const k in PICK2)PICK2[k]=PICK2[k].split(' ').map(n=>'m'+n);   // 새 몸짓 100개(2026-12-12 룸1009호7, 사용자 "반영"): 장면마다 기존 반·새 몸짓 반
+const pickG=k=>{const m=location.search.match(/[?&]g=(\w+)/),a=PICK[k]||[],b=(PICK2[k]||[]).filter(x=>GEST[x]);if(m&&(a.includes(m[1])||b.includes(m[1])))return m[1];const pool=b.length&&(!a.length||Math.random()<.5)?b:a;return pool[Math.floor(Math.random()*pool.length)]};
 Object.assign(GEST,{silent0:GEST.silent,snap0:GEST.snap,come0:GEST.come});
 GEST.silent=d=>GEST[pickG('silent')](d||3000);GEST.snap=d=>GEST[pickG('snap')](d);GEST.come=d=>GEST[pickG('come')](d);
 Object.assign(GEST,{back1:d=>backShow(d,1),back2:d=>backShow(d,2),back:d=>backShow(d,1)});
 const KISS=[[-.01,-.025,.17],[-.15,-.1,.36]];
 if(/[?&]dbg/.test(location.search))Object.assign(window,{GEST,buf,playBuf,clearLay,spin,lay,mixP});   // 시험용
+window.R9={GEST,lay,mixP,addP,anim,E,lerp,wait,aimCam,camTo,MID,FACE,K,LAY,DG};   // 새 몸짓 100개(gest100.js)가 쓰는 것
 // 기다리는 동안 가끔: 몸무게 옮기기
 const shift=()=>{const L=lay({pose:(P,w)=>mixP(P,{dx:.03,hipRoll:5,kneeR:0,kneeL:13},w)});return fin(L,900).then(()=>wait(1800+Math.random()*1500)).then(()=>fout(L,900))};
 async function meet(kind,idx,bufP){
@@ -762,7 +790,7 @@ async function meet(kind,idx,bufP){
  let i2=0,b2P=null,aI=0,aP=null;if(two){i2=LINES[k2].indexOf(pick(k2,LINES[k2]));b2P=buf('voice/'+k2+'_'+i2+'.mp3');aI=Math.floor(Math.random()*AND.length);aP=buf('voice/and_'+aI+'.mp3')}
  const b=await bufP,text=LINES[kind][idx],dur=b?b.duration*1000:1500+text.length*45;
  sub.textContent=text;sub.classList.toggle('fut',kind=='fortune');sub.classList.add('on');K.talk=performance.now()+dur;playBuf(b);FACE.to(kind);
- const g=kind=='word'?(qs.get('g')||'hip'):kind=='shower'?'hip':SCN[kind]?SCN[kind].g:kind;
+ const g=kind=='word'?(qs.get('g')||(Math.random()<.5?'hip':pickG('word'))):kind=='shower'?'hip':SCN[kind]?SCN[kind].g:kind;
  const gp=(GEST[g]||GEST.hip)(dur);if(kind=='word'&&g=='hip'&&!two&&Math.random()<.5)setTimeout(shift,dur*.6);
  await Promise.all([gp,wait(dur+(two?500:1400))]);
  if(two){const ab=await aP,ad=ab?ab.duration*1000:900;sub.textContent=AND[aI];sub.classList.remove('fut');K.talk=performance.now()+ad;playBuf(ab);await wait(ad+150);
@@ -847,4 +875,7 @@ const go=async()=>{
  btn.textContent='KNOCK AGAIN';btn.classList.remove('hide');hint.classList.remove('hide');busy=false};
 })();
 </script>
+<script src="gest100.js"></script>
+<script src="gest100_adj.js"></script>
+<script src="gest100_defs.js"></script>
 </body></html>
