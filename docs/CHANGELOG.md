@@ -1077,3 +1077,4 @@
 - 2026-12-13 docs/CHARACTERS.md에 나이·맨해튼에 온 이유·관계 상성·세계관(판타지 버전 프렌즈)·세리나 기억 상실 추가
 - 2026-12-13 docs/CHARACTERS.md에 사는 곳·취향·악당 더 핸드·블랙레이 집사·무기·오크 노르웨이 출신 추가
 - 2026-12-13 세계관 파일 하나로 합침: docs/WORLD.md (CHARACTERS.md·LOVELINES.md 내용을 옮기고 두 파일은 지움, HANDOFF 목록도 바꿈)
+- 2026-12-12 PO16: 세계관 길잡이 스킬 .claude/skills/world/ 추가(사용자 요청). 설정 원문은 docs/WORLD.md 한 곳, 스킬은 읽게 하는 안내만
