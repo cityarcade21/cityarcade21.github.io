@@ -3,12 +3,6 @@
 새 대화에서 먼저 읽는 문서입니다. 작업 규칙은 `CLAUDE.md`에 있습니다.
 2026-12-04에 사용량을 줄이려고 짧게 나눴습니다. **이 문서만 읽고 시작하고, 아래 "주제별 문서"는 그 주제를 고칠 때만 읽습니다.**
 
-## 새 인물 IDOL(남자 아이돌, 8번째) 게임 연결 (2026-12-12, 세션 "아이돌 게임연결")
-
-- 브랜치 `claude/new-char-shogun`. 시안 A(흰 무대 재킷+금 장식·은발·헤드셋 마이크)를 잭 몸 한 벌 모델 `chars/idol/idol_game.json`(약 1.7MB)으로 내보냄: `node tools/characters/idol_export.js`(서버 8802, men3d.html?who=idol_a&export=1). 고정 소품은 머리·소매 끝은 뼈 하나, 나머지는 가까운 몸 정점 무게로 묶음
-- index.html: CHARS 8번째 `{id:'idol',name:'IDOL',tag:'Born for the stage'}`(문구 임시), KA.idol=잭 값, 잭 대사·목소리에 이름만 Idol. idle.js WHO.idol(v=368), img/chars/idol.webp(`tools/tests/idol_card_shot.js`). 확인 `tools/tests/idol_game_shot.js`(카드·운전석·걷기·달리기, 오류 없음). 배포는 아직 안 함
-- 여자 아이돌(gidol) 고르면 같은 도구로 케이 몸 판을 넣을 것
-
 ## 새 인물 NAVIS(네이비스, 5번째) 진행 중 (2026-12-11, 세션 "새인물 네뷸라")
 
 - 브랜치 `claude/sweet-cray-pnoyua`. 보라 피부 + 온몸 기계(검정 장갑판) 여성. 실제 캐릭터 그대로는 만들지 않고 새 인물로 함. 기록·시안 목록은 `tools/characters/makehuman/vega/README.md`(도구 폴더 이름만 vega)
