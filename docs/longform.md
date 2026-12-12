@@ -50,3 +50,10 @@
   - 한글 글꼴: `curl -sSL -o kr.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/notosanskr/NotoSansKR%5Bwght%5D.ttf"`
 - 다시 만들기: parse.py → voices.py → timeline.py → render.js 세 부분 동시(각 약 70초씩, 합쳐 약 15분) → ffmpeg concat + voice.wav(loudnorm -16)
 - 3화 둘째 판(2026-12-12 사용자 요청): ① 블랙레이도 입을 열고 말함(입 속은 검게) ② 예전 이름(블랙레드)은 대사·자막에서 말하지 않음(줄 47·48 바꿈) ③ 딥다크 시선: 말할 때 고개를 카메라 쪽으로(DTY 14, 시험은 `DYO= DTY=` 환경값) ④ 딥다크 손 위 보라 구슬 뺌(화면 보랏빛과 손 들기는 남김)
+- 3화 입(2026-12-12 롱폼1 알림): 공용 입 모듈 `tools/characters/mouth.js`(스킬 talk-mouth, claude/ecstatic-darwin-hvocsj d8d86312에서 가져옴)로 바꿈. render_c.js는 `Mouth.setup`/`set`, timeline_c.py가 대사마다 소리 다섯 띠(F, 60fps)를 적고 `Mouth.track(F,60,.8)`로 벌림·오므림을 만든다. 예전 방식(입술 선 높이로 가르기, 어두운 덩어리)은 뺌
+
+## 롱폼2 (2026-12-12 23시 KST~)
+
+- 입: 다른 세션이 먼저 공용 mouth.js로 바꿔 올림(커밋 02c8ae2). 롱폼2도 같은 일을 했으나 합칠 때 그쪽 것을 씀. MT=1 시험·짧은 장면으로 입 속(붉은 통·윗니)을 확인함
+- 후보 시안 도구 `tools/longform/cand.js`(후보 JSON: 자세·매 장 동작 식), 배경음악 `tools/longform/bgm.py <저장.wav> <길이초>`(직접 만든 소리만)
+- 시안 보냄(답 기다림): 베스 뒤돌아 흔들기 A 좌우·B 빠르게+무릎·C 허리손 8자·D 허리손 통통+돌아봄 / 세리나 A 한손 허리·B 두손 허리·C 팔짱·D 한손 허리+한손 들기 / 섬네일 A 아래 제목+이름표·B 낚시 문구·C 얼굴 원·D 말풍선
