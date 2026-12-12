@@ -10,7 +10,7 @@ m = [x for x in d['meshes'] if x['name'] == 'body'][0]
 P = np.array(m['pos']); I = np.array(m['idx']).reshape(-1, 3)
 si = np.array(m['skinIndex']).reshape(-1, 4); sw = np.array(m['skinWeight']).reshape(-1, 4)
 LOOK = dict(bark=[138, 90, 52], dark=[70, 42, 22], light=[186, 136, 88], leaf=[111, 191, 58], leaf2=[150, 214, 84], eye=[0.30, 9.765],
-            relief=0.07, spikes=12, spikeh=0.85, eyer=[0.2, 0.235], leaves=1)
+            glint=0.052, glint2=0.0, eyetype='disc', hscale=1.0, hwide=1.0, relief=0.07, spikes=12, spikeh=0.85, eyer=[0.2, 0.235], leaves=1)
 if os.environ.get('OAK_LOOK'): LOOK.update(json.load(open(os.environ['OAK_LOOK'])))
 # 그림: 왼쪽 절반은 어두운 껍질→밝은 껍질 그러데이션, 오른쪽은 초록|연두|검정|흰색
 g = np.zeros((8, 64, 3), np.uint8)
@@ -97,8 +97,18 @@ def disc(cx_, cy_, rx_, ry_, lift, uv, n=18, rings=3):
             ET.extend([(a, c, e), (a, e, b)])
 ex, ey = LOOK['eye']; erx, ery = LOOK['eyer']
 for sg in (1, -1):
+    if LOOK['eyetype'] == 'arc':   # 웃는 눈(∩): 눈 자리를 껍질색 판으로 덮고 그 위에 검은 활
+        disc(sg * ex, ey, erx * 1.0, ery * 0.8, 0.045, ub(0.36))
+        o = len(EV); n_ = 14
+        for k in range(n_ + 1):
+            a = np.radians(15 + 150 * k / n_); th = 0.04 * np.sin(np.pi * k / n_) + 0.012
+            for rr in (erx * 0.8 + th, erx * 0.8 - th):
+                px, py = sg * ex + rr * np.cos(a), ey - 0.1 + rr * 0.85 * np.sin(a); EV.append([px, py, surfz(px, py) + 0.085]); EU.append(U_BLK)
+        for k in range(n_): ET.extend([(o + 2 * k, o + 2 * k + 1, o + 2 * k + 3), (o + 2 * k, o + 2 * k + 3, o + 2 * k + 2)])
+        continue
     disc(sg * ex, ey, erx, ery, 0.05, U_BLK)
-    disc(sg * ex + 0.06, ey + 0.085, 0.052, 0.052, 0.075, U_WHT, n=10, rings=1)
+    gl = LOOK['glint']; disc(sg * ex + erx * 0.3, ey + ery * 0.36, gl, gl, 0.075, U_WHT, n=10, rings=1)
+    if LOOK['glint2']: disc(sg * ex - erx * 0.32, ey - ery * 0.34, LOOK['glint2'], LOOK['glint2'], 0.075, U_WHT, n=10, rings=1)
 EV = np.array(EV)
 ET = [t if np.cross(EV[t[1]] - EV[t[0]], EV[t[2]] - EV[t[0]])[2] > 0 else (t[0], t[2], t[1]) for t in ET]
 bigeye = dict(name='bigeye', pos=EV.round(4).tolist(), uv=EU, idx=np.array(ET).ravel().tolist(), tex='oak_gear.png', alpha=False, order=0,
@@ -137,4 +147,13 @@ LV = np.array(LV)
 leaves = dict(name='leaves', pos=LV.round(4).tolist(), uv=LU, idx=np.array(LT).ravel().tolist(), tex='oak_gear.png', alpha=False, order=0,
               skinIndex=sum(([b, 0, 0, 0] for b in LS), []), skinWeight=[1, 0, 0, 0] * len(LV))
 d['meshes'] += [crown, bigeye] + ([leaves] if len(LV) else [])
+# 머리 전체 크기(hscale): 목 위쪽을 기준점에서 키움(뼈대는 그대로)
+if LOOK['hscale'] != 1 or LOOK['hwide'] != 1:
+    c0 = np.array([0, 8.7, 0.45])
+    for mm in d['meshes']:
+        A = np.array(mm['pos']); t = np.clip((A[:, 1] - 8.45) / 0.6, 0, 1); t = t * t * (3 - 2 * t)
+        if mm['name'] == 'leaves': t = t * (A[:, 1] > 9.5)
+        if mm['name'] == 'body': t = t * (np.abs(A[:, 0]) < 1.6)
+        A2 = c0 + (A - c0) * (1 + (LOOK['hscale'] - 1) * t)[:, None]; A2[:, 0] *= 1 + (LOOK['hwide'] - 1) * t
+        mm['pos'] = A2.round(4).tolist()
 json.dump(d, open(OUT, 'w')); print('crown', len(V), len(T), 'eye', len(EV), 'leaves', len(LV))

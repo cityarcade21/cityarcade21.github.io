@@ -12,3 +12,9 @@
 
 - A 기본 / B 굵은 줄기 몸(puff·smooth) / C 큰 머리·큰 눈(head·headw·eyer·nose) / D 진한 껍질·긴 왕관(bark·dark·light·relief·spikeh·spikes)
 - 알려진 흠: 입 줄 아래로 아랫입술 굴곡이 비침, 왕관 조각이 널빤지처럼 평평함, 발은 사람 발 모양 그대로, 손목 잎이 옆으로 뻗음
+
+## 귀여운 얼굴 5개 (2026-12-12 사용자: 몸은 B 굵은 줄기, "얼굴 안 무섭고 귀엽게 5종", `docs/mockups/oak_face_5.jpg`, looks/fa~fe.json)
+
+- 몸 B(puff 0.16·smooth 20)는 shape_oak.py 기본값이 됨. 사진은 `face_shots.json`(전신 비스듬히 + 얼굴 정면 2장)
+- A 큰 둥근 눈 / B 아기 얼굴(머리 크게·눈 아래로 넓게·볼터치) / C 반짝이는 왕눈(반짝임 2개) / D 웃는 눈(∩)·벌린 입 / E 길쭉한 눈·벌린 입·볼터치
+- 값 추가: eye(눈 자리)·eyer(눈 크기)·glint·glint2(반짝임), eyetype('arc' 웃는 눈), socket(눈 둘레 어둡기), mw·mcurve·mtype('open' 벌린 입), blush(볼터치), cheek(볼 통통), hscale·hwide(머리 크기·너비), lip(입술 펴기)

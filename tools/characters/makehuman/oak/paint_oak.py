@@ -15,7 +15,7 @@ def wsum(pred):
 W_arm = wsum(lambda n: n.startswith(('upperarm', 'lowerarm', 'hand', 'index', 'middle', 'ring', 'pinky', 'thumb')))
 W_head = wsum(lambda n: n == 'head')
 F = np.stack([W_arm, W_head], 1)
-LOOK = dict(bark=[138, 90, 52], dark=[70, 42, 22], light=[186, 136, 88], eye=[0.30, 9.765], eyer=[0.2, 0.235], mouth=8.93)
+LOOK = dict(bark=[138, 90, 52], dark=[70, 42, 22], light=[186, 136, 88], eye=[0.30, 9.765], eyer=[0.2, 0.235], mouth=8.93, socket=0.25, mw=0.4, mcurve=1.2, mtype='line', blush=0.0, eyetype='disc')
 if os.environ.get('OAK_LOOK'): LOOK.update(json.load(open(os.environ['OAK_LOOK'])))
 BARK, DARK, LIGHT = (np.array(LOOK[k], float) for k in ('bark', 'dark', 'light'))
 def color(p, f):
@@ -26,16 +26,22 @@ def color(p, f):
     c = c * 0.45 + BARK * 0.55
     c *= (0.86 + 0.28 * fine)[:, None]
     face = (head > 0.5) & (z > 0.75) & (y > 8.5) & (y < 10.25)
-    cr = crack * np.where(face, 0.35, 1.0)
+    cr = crack * np.where(face, 0.12, 1.0)
     c = c * (1 - cr[:, None]) + DARK * 0.6 * cr[:, None]
     # 눈 둘레: 어둡게 파인 자리
     ex, ey = LOOK['eye']
     r = np.sqrt(((np.abs(x) - ex) / (LOOK['eyer'][0] * 1.3)) ** 2 + ((y - ey) / (LOOK['eyer'][1] * 1.1)) ** 2)
-    s = np.clip((1.25 - r) / 0.45, 0, 1) * face
-    c = c * (1 - 0.75 * s[:, None]) + np.array([14, 9, 6.]) * 0.75 * s[:, None]
+    s = np.clip((1.25 - r) / 0.45, 0, 1) * face * (LOOK['socket'] if LOOK['eyetype'] == 'disc' else 0)
+    c = c * (1 - s[:, None]) + np.array([14, 9, 6.]) * s[:, None]
+    if LOOK['blush']:   # 볼터치
+        b = np.exp(-(((np.abs(x) - ex - 0.16) / 0.17) ** 2 + ((y - ey + 0.42) / 0.11) ** 2)) * face * LOOK['blush']
+        c = c * (1 - b[:, None]) + np.array([232, 120, 96.]) * b[:, None]
     # 웃는 입 줄
-    my = LOOK['mouth'] - 0.05 + 1.2 * x * x
-    mo = face & (np.abs(x) < 0.46) & (np.abs(y - my) < 0.032)
+    mw = LOOK['mw']; my = LOOK['mouth'] - 0.05 + LOOK['mcurve'] * x * x
+    mo = face & (np.abs(x) < mw) & (np.abs(y - my) < 0.03)
+    if LOOK['mtype'] == 'open':   # 살짝 벌린 웃는 입(반달)
+        top = LOOK['mouth'] + 0.3 * x * x; bot = LOOK['mouth'] - 0.16 * (1 - (x / mw) ** 2)
+        mo = face & (np.abs(x) < mw) & (y < top) & (y > bot)
     c[mo] = [20, 12, 8]
     return c
 img = np.zeros((N, N, 3)); have = np.zeros((N, N), bool)
