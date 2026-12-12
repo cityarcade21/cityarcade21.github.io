@@ -1,6 +1,6 @@
 # 롱폼 3화 대본 — "수상한 셋 자기소개" (2026-12-12 롱폼c팀1)
 
-나오는 사람: 블랙레이(예전 이름 블랙레드, 2026-12-12 사용자가 이름 바꿈. 영상 표기 BLACKRAY)·네이비스·딥다크. 장소·형식은 1화와 같다(브라이언트 파크 B 잔디밭 앞 길, 여름 15시, 영어 대사+한글 자막).
+나오는 사람: 블랙레이(영상 표기 BLACKRAY)·네이비스·딥다크. 예전 이름은 대사·자막에서 말하지 않는다(2026-12-12 사용자 요청). 장소·형식은 1화와 같다(브라이언트 파크 B 잔디밭 앞 길, 여름 15시, 영어 대사+한글 자막).
 말투: 블랙레이 = 말 많고 화면 밖 시청자·제작진에게 말 검. 네이비스 = 감정 없는 기계 보고. 딥다크 = 차갑고 느긋, 고양이 녹스에게 말 검.
 원본은 `tools/longform/ep3_build.py`(고치면 `python3 tools/longform/ep3_build.py`로 ep3.json을 다시 만든다. 줄 62의 단어 수는 대본에서 세어 넣는다).
 
@@ -64,8 +64,8 @@
 44. 네이비스: Unknown. He does this often. (알 수 없음. 자주 이럼)
 45. [자막을 가리키며] 블랙레이: See that yellow text down there? That's me. In Korean. I sound great. (저 아래 노란 글자 보여? 저게 나야. 한국어로. 나 멋지게 들리지)
 46. 딥다크: There is nothing down there, darling. (저 아래엔 아무것도 없어, 자기)
-47. 블랙레이: Used to be BlackRed, by the way. New name. Same handsome. (참고로 예전 이름은 블랙레드였어. 이름은 새것. 잘생긴 건 그대로)
-48. 네이비스: You wear a mask. Handsome cannot be verified. (가면 착용 중. 잘생김 확인 불가)
+47. 블랙레이: BlackRay. Great name. Great face. The full package. (블랙레이. 이름도 멋지고. 얼굴도 멋지고. 다 갖췄지)
+48. 네이비스: You wear a mask. Face cannot be verified. (가면 착용 중. 얼굴 확인 불가)
 49. 블랙레이: That's what makes it true! Heh. (그래서 진짜인 거야! 헤헤)
 50. [딴소리] 블랙레이: Hold on. That bus hasn't moved this whole video. (잠깐. 저 버스 영상 내내 안 움직였어)
 51. 네이비스: Correct. The bus is parked. (정확함. 버스는 주차 중)
@@ -82,7 +82,7 @@
 
 ## 5. 마무리
 
-62. 네이비스: Final report. Words spoken. BlackRay: one hundred eighty-six. Deepdark: one hundred thirty-one. NAVIS: one hundred forty-three. (최종 보고. 말한 단어 수. 블랙레이 186. 딥다크 131. 네이비스 143)
+62. 네이비스: Final report. Words spoken. BlackRay: one hundred eighty-three. Deepdark: one hundred thirty-one. NAVIS: one hundred forty-three. (최종 보고. 말한 단어 수. 블랙레이 183. 딥다크 131. 네이비스 143)
 63. 블랙레이: You counted?! (그걸 셌어?!)
 64. 네이비스: I count everything. (나는 전부 센다)
 65. 딥다크: And he still said nothing. (그러고도 한 말은 하나도 없네)

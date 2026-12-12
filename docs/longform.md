@@ -49,3 +49,4 @@
   - Kokoro: `python3 -m venv venv && venv/bin/pip install kokoro-onnx soundfile`, 모델 두 파일 `https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/{kokoro-v1.0.onnx,voices-v1.0.bin}`
   - 한글 글꼴: `curl -sSL -o kr.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/notosanskr/NotoSansKR%5Bwght%5D.ttf"`
 - 다시 만들기: parse.py → voices.py → timeline.py → render.js 세 부분 동시(각 약 70초씩, 합쳐 약 15분) → ffmpeg concat + voice.wav(loudnorm -16)
+- 3화 둘째 판(2026-12-12 사용자 요청): ① 블랙레이도 입을 열고 말함(입 속은 검게) ② 예전 이름(블랙레드)은 대사·자막에서 말하지 않음(줄 47·48 바꿈) ③ 딥다크 시선: 말할 때 고개를 카메라 쪽으로(DTY 14, 시험은 `DYO= DTY=` 환경값) ④ 딥다크 손 위 보라 구슬 뺌(화면 보랏빛과 손 들기는 남김)

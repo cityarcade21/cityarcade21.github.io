@@ -12,10 +12,11 @@ await p.route(/cityarcade21\.github\.io\/(index\.html)?(\?.*)?$/,async r=>{const
 await p.addInitScript(()=>{try{localStorage.setItem('ca-player',JSON.stringify({char:'kay',pid:'qa0',name:'ClaudeTest',sent:1}))}catch(e){}});
 await p.goto('https://cityarcade21.github.io/?city=manhattan&hour=15&date=2026-07-01&char=kay&at=-73.9837,40.7536');await p.waitForTimeout(5000);
 await p.click('#tapStart').catch(()=>{});await p.waitForTimeout(800);await p.evaluate(()=>document.getElementById('start')&&document.getElementById('start').click());await p.waitForTimeout(8000);
+await p.evaluate(o=>{window.__dyo=o[0];window.__dty=o[1]},[+(process.env.DYO||-22),+(process.env.DTY||14)]);
 await p.evaluate(async([POSE,tl,W,H])=>{const T=THREE,sc=window.__scene,{QS,kayModel,kayInst,kayWalk,reset}=window.__TA,wk=window.__walker;
   const f=new FontFace('KR','url(/__kr.ttf)');await f.load();document.fonts.add(f);
   sc.traverse(o=>{if(o.isMesh)o.visible=true});if(wk.P)wk.P.root.traverse(o=>o.visible=false);
-  const CAM=[244.2,1.55,816.3],POS={n:[243.4,814.2,22],r:[244.1,813.7,0],d:[244.85,814.2,-22]},CH={n:'navis',r:'blackred',d:'deepdark'},C={};
+  const CAM=[244.2,1.55,816.3],POS={n:[243.4,814.2,22],r:[244.1,813.7,0],d:[244.85,814.2,window.__dyo]},CH={n:'navis',r:'blackred',d:'deepdark'},C={};
   for(const w of ['n','r','d']){QS.set('char',CH[w]);QS.delete('fit');reset();const _r=Math.random;Math.random=()=>0;const M=await kayModel();Math.random=_r;
     const {root,K}=kayInst(M);const [x,z,yo]=POS[w];root.position.set(x,0.0,z);root.rotation.y=Math.atan2(CAM[0]-x,CAM[2]-z)+yo*Math.PI/180;sc.add(root);kayWalk(K,0,0);
     const rc=new T.Raycaster();rc.camera=new T.PerspectiveCamera();rc.set(new T.Vector3(x,60,z),new T.Vector3(0,-1,0));const h=rc.intersectObjects(sc.children,true).filter(q=>q.object.isMesh);if(h.length)root.position.y=h[0].point.y;
@@ -25,7 +26,7 @@ await p.evaluate(async([POSE,tl,W,H])=>{const T=THREE,sc=window.__scene,{QS,kayM
     C[w].base=Object.fromEntries(Object.entries(K.B).map(([n,bo])=>[n,bo.quaternion.clone()]));
     // 입 벌리기(2026-12-12 사용자 "말할 때 입을 다물고 있다"): 몸 메시에서 입술 선(y≈6.98) 아래 앞쪽 점을 아래로, 윗입술은 조금 위로. 입 속은 어두운 덩어리
     const bodyN=M.meshes.find(m=>m.name==='body').pos.length;let bg=null,bm=null;root.traverse(o=>{if(o.isSkinnedMesh&&o.geometry.attributes.position.count===bodyN){bg=o.geometry;bm=o}});
-    if(bg&&w!=='r'){const A=bg.attributes.position,o0=Float32Array.from(A.array),hb0=M.bones.find(q=>q.name==='head').head,dY=hb0[1]-7.2910811,dZ=hb0[2]-.37775375,o1=Float32Array.from(o0),D=[],ix=bg.index.array,n=A.count;
+    if(bg){const A=bg.attributes.position,o0=Float32Array.from(A.array),hb0=M.bones.find(q=>q.name==='head').head,dY=hb0[1]-7.2910811,dZ=hb0[2]-.37775375,o1=Float32Array.from(o0),D=[],ix=bg.index.array,n=A.count;
       // 같은 자리 점 묶기 + 이웃 → 입술 선(y 6.96~7.0) 점이 윗입술인지 아랫입술인지 이웃 높이로 가른다
       for(let i=0;i<n;i++){o1[i*3+1]-=dY;o1[i*3+2]-=dZ}(window.__dbg=window.__dbg||{})['m'+w]=[dY,dZ];
       const key=i=>Math.round(o1[i*3]*500)+','+Math.round(o1[i*3+1]*500)+','+Math.round(o1[i*3+2]*500),grp={},gid=new Int32Array(n);let gn=0;
@@ -42,7 +43,7 @@ await p.evaluate(async([POSE,tl,W,H])=>{const T=THREE,sc=window.__scene,{QS,kayM
       C[w].mouth={A,o0,D};
       let sz=0;for(let i=0;i<n;i++){const x=o1[i*3],y=o1[i*3+1],z=o1[i*3+2];if(Math.abs(x)<.06&&y>6.95&&y<7.02&&z>sz)sz=z}
       const hy=7.2910811,hz=.37775375,mg=new T.Group();K.B.head.add(mg);
-      const dark=new T.Mesh(new T.SphereGeometry(1,16,10),new T.MeshBasicMaterial({color:0x2a0808}));dark.scale.set(.2,.14,.12);dark.position.set(0,SL-.07-hy,sz-.26-hz);mg.add(dark);   // 입 속(입술보다 훨씬 뒤)
+      const dark=new T.Mesh(new T.SphereGeometry(1,16,10),new T.MeshBasicMaterial({color:w==='r'?0x0c0a0c:0x2a0808}));dark.scale.set(.2,.14,.12);dark.position.set(0,SL-.07-hy,sz-.26-hz);mg.add(dark);   // 입 속(입술보다 훨씬 뒤)
       const teeth=new T.Mesh(new T.CylinderGeometry(.2,.2,.05,18,1,true,-.62,1.24),new T.MeshBasicMaterial({color:0xddd4c6,side:T.DoubleSide}));teeth.position.set(0,SL+.036-hy,sz-.075-.2-hz);mg.add(teeth);   // 윗니(입술 굽이를 따라 둥글게, 윗입술 뒤에 숨음)
       mg.visible=false;C[w].mg=mg}
     {const ys=[];if(bg){const A=bg.attributes.position.array;let my=-1e9,mz=-1e9;for(let i=0;i<A.length;i+=3){if(A[i+1]>my)my=A[i+1]}(window.__dbg=window.__dbg||{})[w]={n:bg.attributes.position.count,top:my,D:C[w].mouth?C[w].mouth.D.length:0,head:K.B.head.position.toArray(),hw:(()=>{root.updateMatrixWorld(true);const v=new T.Vector3();K.B.head.getWorldPosition(v);return v.y-root.position.y})(),sc:root.scale.x,g2:K.g2.scale.x}}else (window.__dbg=window.__dbg||{})[w]={bg:false,bodyN,cnts:(()=>{const c=[];root.traverse(o=>{if(o.isSkinnedMesh)c.push(o.geometry.attributes.position.count)});return c})()}}
@@ -66,7 +67,7 @@ await p.evaluate(async([POSE,tl,W,H])=>{const T=THREE,sc=window.__scene,{QS,kayM
   for(const w of ['n','r','d']){C[w].root.updateMatrixWorld(true);C[w].hp0=new T.Vector3();C[w].K.B.head.getWorldPosition(C[w].hp0);C[w].ry=C[w].root.rotation.y;C[w].px=C[w].root.position.x}
   const sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
   let last=-1;const MU0=L.find(e=>e.n===54&&!e.who);
-  window.__frame=(t)=>{const dt=last<0?1/30:Math.min(.1,t-last);last=t;
+  window.__frame=(t)=>{const dt=last<0?1/30:Math.max(0,Math.min(.1,t-last));last=t;
     // 지금 줄·말하는 사람
     let cur=null,nxt=null;for(const e of L){if(e.t<=t)cur=e;else{nxt=e;break}}
     const speaking=w=>L.some(e=>e.who&&e.who.includes(w)&&t>=e.t&&t<=e.t+e.d);
@@ -75,7 +76,7 @@ await p.evaluate(async([POSE,tl,W,H])=>{const T=THREE,sc=window.__scene,{QS,kayM
       const ph={n:0,r:1.7,d:3.1}[w],sp=speaking(w);
       c.rot('spine_02',[1,0,0],1.2*Math.sin(t*1.75+ph),1);c.rot('pelvis',[0,0,1],.8*Math.sin(t*.45+ph),0);
       // 고개: 말하는 사람은 카메라 쪽, 듣는 사람은 말하는 사람 쪽
-      let ty={n:8,r:0,d:-8}[w],tx=0;const who=sp?w:(lastSpk&&!lastSpk.includes(w)?lastSpk[lastSpk.length-1]:null);
+      let ty={n:8,r:0,d:window.__dty}[w],tx=0;const who=sp?w:(lastSpk&&!lastSpk.includes(w)?lastSpk[lastSpk.length-1]:null);
       if(!sp&&who){const order='nrd';ty=order.indexOf(who)>order.indexOf(w)?26:-26}
       const MU=L.find(e=>e.n===54&&!e.who),mute=MU&&t>=MU.t&&t<MU.t+MU.d;if(mute&&w!=='r'){ty=w==='n'?26:-26}
       if(cur&&cur.n===42&&w==='r')tx=3;if(cur&&cur.n===45&&w==='r')tx=9;if(cur&&cur.n===50&&cur.who){ty=w==='d'?30:24}
@@ -96,7 +97,7 @@ await p.evaluate(async([POSE,tl,W,H])=>{const T=THREE,sc=window.__scene,{QS,kayM
     }
     for(const w of ['n','r','d']){let v=0;for(const e of L){if(e.who&&e.who.includes(w)&&t>=e.t&&t<e.t+e.d&&e.env){const i=Math.floor((t-e.t)*30);v=Math.max(v,e.env[Math.min(e.env.length-1,i)]||0)}}C[w].mo=(C[w].mo||0)+(v-(C[w].mo||0))*.6;window.__mouth(C[w],window.__mt?window.__mt.v:Math.min(1,Math.pow(C[w].mo,.65)))}
     for(const w of ['n','r','d'])C[w].root.updateMatrixWorld(true);
-    const fs=C.d.fx;fire.visible=fs>.01;if(fire.visible){const hb=C.d.K.B.hand_r,v=new T.Vector3();hb.getWorldPosition(v);fire.position.set(v.x,v.y+.1,v.z);const fl1=1+.18*Math.sin(t*23)+.1*Math.sin(t*37);fire.scale.setScalar(fs*fl1);fm.forEach((m,i)=>{m.scale.set(1-.08*Math.sin(t*19+i),1.25+.2*Math.sin(t*(17+i*6)+i),1-.08*Math.sin(t*23+i));m.rotation.z=.15*Math.sin(t*11+i*2)});fl.intensity=2.2*fs*fl1}
+    const fs=C.d.fx;fire.visible=false;if(fire.visible){const hb=C.d.K.B.hand_r,v=new T.Vector3();hb.getWorldPosition(v);fire.position.set(v.x,v.y+.1,v.z);const fl1=1+.18*Math.sin(t*23)+.1*Math.sin(t*37);fire.scale.setScalar(fs*fl1);fm.forEach((m,i)=>{m.scale.set(1-.08*Math.sin(t*19+i),1.25+.2*Math.sin(t*(17+i*6)+i),1-.08*Math.sin(t*23+i));m.rotation.z=.15*Math.sin(t*11+i*2)});fl.intensity=2.2*fs*fl1}
     {const z=C.n.lz||0;beam.visible=z>.01;if(beam.visible){const a=new T.Vector3(),b2=new T.Vector3();C.n.K.B.lowerarm_r.getWorldPosition(a);C.n.K.B.hand_r.getWorldPosition(b2);const dir=b2.clone().sub(a).normalize();beam.position.copy(b2).addScaledVector(dir,.12);beam.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dir);const f=1+.15*Math.sin(t*41);beam.scale.set(z*f,1,z*f);bl.intensity=3*z}}
     // 카메라
     const e2=L.filter(e=>e.who&&e.t<=t+.05).pop();let sh=e2?e2.shot:'W',sw=e2?e2.who[0]:'r',st=e2?e2.t:0;
