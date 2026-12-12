@@ -120,10 +120,11 @@ kbd{font:700 10px var(--f-num);letter-spacing:.04em;padding:1px 5px;border:1px s
 #b-ab{position:fixed;right:calc(var(--sr) + 22px);bottom:calc(var(--sb) + 210px);width:68px;height:68px;border-radius:50%;padding:0;border:0;z-index:6;touch-action:none;
   background:conic-gradient(#fff var(--p,360deg),rgba(255,255,255,.15) 0);display:flex;align-items:center;justify-content:center;font-size:0}
 #b-ab::before{content:'';position:absolute;inset:4px;border-radius:50%;background:var(--c,#8b4dff)}
-#b-ab.fire{--c:#ff4a1c}#b-ab.wait{opacity:.45}#b-ab.wait::before{filter:saturate(.2) brightness(.5)}
+#b-ab.fire,#b-ab.ring{--c:#ff4a1c}#b-ab.meteor{--c:#ff7a1a}#b-ab.fog{--c:#6a35c9}#b-ab.eye{--c:#b3123f}#b-ab.wait{opacity:.45}#b-ab.wait::before{filter:saturate(.2) brightness(.5)}
 #b-ab:not(.wait){animation:abPulse 1s ease-in-out infinite}@keyframes abPulse{50%{transform:scale(1.1);box-shadow:0 0 22px var(--c,#8b4dff)}}
-#b-ab svg{position:relative;width:34px;height:34px;display:none}#b-ab.crow .i-crow,#b-ab.fire .i-fire{display:block}
-#b-ab b{position:absolute;bottom:-17px;left:0;right:0;font:700 11px sans-serif;color:#fff;text-shadow:0 1px 2px #000}#b-ab.crow b::after{content:'CURSE'}#b-ab.fire b::after{content:'FIRE'}
+#b-ab svg{position:relative;width:34px;height:34px;display:none}#b-ab.crow .i-crow,#b-ab.fire .i-fire,#b-ab.fog .i-fog,#b-ab.eye .i-eye,#b-ab.meteor .i-meteor,#b-ab.ring .i-ring{display:block}
+#b-ab b{position:absolute;bottom:-17px;left:0;right:0;font:700 11px sans-serif;color:#fff;text-shadow:0 1px 2px #000}#b-ab.crow b::after{content:'CURSE'}#b-ab.fire b::after{content:'FIRE'}#b-ab.fog b::after{content:'FOG'}#b-ab.eye b::after{content:'EYE'}#b-ab.meteor b::after{content:'METEOR'}#b-ab.ring b::after{content:'RING'}
+#ab-fog{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;transition:opacity .5s;background:radial-gradient(ellipse at 50% 62%,rgba(26,15,56,0) 0,rgba(26,15,56,.5) 42%,rgba(5,3,12,.93) 100%)}
 #b-ab kbd{position:absolute;top:-6px;right:-6px;font-size:10px}
 body.birdOn #b-ab{display:none!important}#b-ab[hidden]{display:none}
 /* 터치 조작 */
@@ -589,7 +590,7 @@ else{(function(){var R=window.__rec=[],A=EventTarget.prototype.addEventListener;
   <div id="ksub"></div>
 </div>
 
-<button id="b-ab" type="button" hidden aria-label="Ability"><svg class="i-crow" viewBox="0 0 24 24"><path d="M2 13c3-1 5-4 8-4 1-2 3-3 5-2l2 1 3-1-2 3c0 3-2 5-5 6l1 4-2-1-1-3c-3 0-6-1-9-3z" fill="#fff"/></svg><svg class="i-fire" viewBox="0 0 24 24"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-7 0 2 1 3 2 3 0-3 0-5 1-8z" fill="#fff"/></svg><b></b><kbd>G</kbd></button>
+<button id="b-ab" type="button" hidden aria-label="Ability"><svg class="i-crow" viewBox="0 0 24 24"><path d="M2 13c3-1 5-4 8-4 1-2 3-3 5-2l2 1 3-1-2 3c0 3-2 5-5 6l1 4-2-1-1-3c-3 0-6-1-9-3z" fill="#fff"/></svg><svg class="i-fire" viewBox="0 0 24 24"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-7 0 2 1 3 2 3 0-3 0-5 1-8z" fill="#fff"/></svg><svg class="i-fog" viewBox="0 0 24 24"><path d="M3 8h14M6 12h15M3 16h13" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg><svg class="i-eye" viewBox="0 0 24 24"><path d="M1 12q11-11 22 0q-11 11-22 0z" fill="#fff"/><ellipse cx="12" cy="12" rx="2" ry="4.6" fill="#b3123f"/></svg><svg class="i-meteor" viewBox="0 0 24 24"><circle cx="8" cy="16" r="5" fill="#fff"/><path d="M11 12L21 3M13 16l8-6M7 10l6-7" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-ring" viewBox="0 0 24 24"><ellipse cx="12" cy="14" rx="9.5" ry="5.5" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M12 3c1 3 3 4 3 7a3 3 0 0 1-6 0c0-2 2-4 3-7z" fill="#fff"/></svg><b></b><kbd>G</kbd></button>
 <div id="touch" hidden>
   <div id="steer"><span class="l">◀</span><span class="r">▶</span><div id="knob"></div><div id="yoke"></div></div>
   <div class="rpad">
@@ -5508,13 +5509,22 @@ function updateHUD(dt){
 function nearestPolice(){let m=1e9;for(const p of police){const d=Math.hypot(p.x-act.x,p.z-act.z);if(d<m)m=d}return m}
 
 /* ---------- 인물 능력: 딥다크 까마귀 떼, 세리나 화염 벽 (2026-12-12 사용자 선택: 오른쪽 둥근 버튼, PC는 G키, 다시 쓰기 30초) ---------- */
-const AB={wait:0,ready:0,READY:10,chase:false,look:0,crows:[],wall:null,el:null};
-function abilityKind(){const c=heroChar();return c==='deepdark'?'crow':c==='ember'?'fire':null}
+const AB={wait:0,ready:0,READY:10,chase:false,look:0,crows:[],wall:null,el:null,cur:null,fx:[],fogT:0,fogEl:null};
+// 2026-12-12 사용자 선택 "3 3": 딥다크는 까마귀 떼·검은 안개·악몽의 눈, 세리나는 화염 벽·유성우·화염 고리 중 하나가 켜질 때마다 무작위로 나온다
+const AB_SET={deepdark:['crow','fog','eye'],ember:['fire','meteor','ring']};
+const AB_NAME={crow:'Curse: Crows',fog:'Curse: Black Fog',eye:'Curse: Nightmare Eye',fire:'Fire Wall',meteor:'Meteor Shower',ring:'Ring of Fire'};
+function abilityPick(){const st=AB_SET[heroChar()];if(!st){AB.cur=null;return}const o=st.filter(k=>k!==AB.cur);AB.cur=o[Math.random()*o.length|0]}   // 같은 것이 연달아 나오지 않게
+function abilityKind(){const st=AB_SET[heroChar()];if(!st)return null;if(st.indexOf(AB.cur)<0)abilityPick();return AB.cur}
 function abilityUse(){const k=abilityKind();if(!k||!running||paused||onFoot||!(AB.ready>0)||stars===0)return;
   if(k==='crow'){const tg=police.filter(p=>Math.hypot(p.x-act.x,p.z-act.z)<90);if(!tg.length){toast('Nobody to curse','Crows only go after police');return}
     for(const p of tg){p.blindT=3;AB.crows.push(crowFlock(p))}sfx('crow');toast('Curse: Crows',`${tg.length} police car${tg.length>1?'s':''} blinded`)}
+  else if(k==='fog'){const tg=police.filter(p=>Math.hypot(p.x-act.x,p.z-act.z)<60);for(const p of tg){p.lostT=5;p.lostH=Math.atan2(p.x-act.x,p.z-act.z)+rf(-.9,.9)}AB.fogT=5;sfx('crow');toast(AB_NAME.fog,'Police lose you for 5s')}
+  else if(k==='eye'){const tg=police.slice().sort((a,b)=>Math.hypot(a.x-act.x,a.z-act.z)-Math.hypot(b.x-act.x,b.z-act.z)).slice(0,2);if(!tg.length){toast('Nobody to curse','The eye only looks at police');return}
+    if(tg.length===2){tg[0].ramP=tg[1];tg[1].ramP=tg[0];tg[0].ramT=tg[1].ramT=3}else tg[0].blindT=4;AB.fx.push(eyeFx());sfx('crow');toast(AB_NAME.eye,tg.length===2?'Two police cars crash into each other':'Police car spins out')}
+  else if(k==='meteor'){meteorFx();sfx('fire');toast(AB_NAME.meteor,'Police hit stop for 3s')}
+  else if(k==='ring'){AB.fx.push(ringFx());sfx('fire');toast(AB_NAME.ring,'Police pushed out of 15m')}
   else{fireWall();sfx('fire');toast('Fire wall','Police can\'t pass for 4s')}
-  AB.ready=0;AB.wait=rf(15,40);AB.look=1.5}   // 쓰는 순간 1.5초 뒤돌아보기(Q와 같은 카메라): 효과가 차 뒤에서 일어나서
+  AB.ready=0;AB.wait=rf(15,40);AB.look=1.5;abilityPick()}   // 쓰는 순간 1.5초 뒤돌아보기(Q와 같은 카메라): 효과가 차 뒤에서 일어나서
 // 까마귀 8마리: 날개 두 장(삼각형)씩, 경찰차 위를 돌다가 3초 뒤 위로 날아간다
 let crowGeo=null,crowMat=null,hazeMat=null;
 function crowFlock(p){if(!crowGeo){crowGeo=new THREE.BufferGeometry();crowGeo.setAttribute('position',new THREE.Float32BufferAttribute([0,0,.35, 0,0,-.3, .75,.05,-.05, 0,0,.35, 0,0,-.3, -.75,.05,-.05, 0,.02,.42, 0,.02,-.45, 0,-.08,0],3));crowGeo.computeVertexNormals();
@@ -5527,7 +5537,8 @@ function crowTick(f,dt){f.t+=dt;const T=3,away=f.t>T,p=f.p,m=Math.min(1,f.t/.55)
 function crowDone(f){scene.remove(f.g);f.hz.material.dispose()}
 // 화염 벽: 차 뒤 7m에 도로를 가로지르는 불꽃 줄(폭 20m). 뒤에서 오던 경찰차는 넘어오지 못하고 4초 동안 멈춘다
 let flameTex=null;
-function fireWall(){if(!flameTex){const c=document.createElement('canvas');c.width=64;c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(32,96,4,32,80,60);g.addColorStop(0,'rgba(255,240,170,1)');g.addColorStop(.3,'rgba(255,150,40,.9)');g.addColorStop(.7,'rgba(255,60,20,.35)');g.addColorStop(1,'rgba(255,30,0,0)');x.fillStyle=g;x.beginPath();x.moveTo(32,0);x.quadraticCurveTo(64,70,52,110);x.quadraticCurveTo(32,132,12,110);x.quadraticCurveTo(0,70,32,0);x.fill();flameTex=new THREE.CanvasTexture(c)}
+function flameTexGet(){if(!flameTex){const c=document.createElement('canvas');c.width=64;c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(32,96,4,32,80,60);g.addColorStop(0,'rgba(255,240,170,1)');g.addColorStop(.3,'rgba(255,150,40,.9)');g.addColorStop(.7,'rgba(255,60,20,.35)');g.addColorStop(1,'rgba(255,30,0,0)');x.fillStyle=g;x.beginPath();x.moveTo(32,0);x.quadraticCurveTo(64,70,52,110);x.quadraticCurveTo(32,132,12,110);x.quadraticCurveTo(0,70,32,0);x.fill();flameTex=new THREE.CanvasTexture(c)}return flameTex}
+function fireWall(){flameTexGet();
   if(AB.wall)wallDone(AB.wall);
   const fx=Math.sin(player.h),fz=Math.cos(player.h),cx=player.x-fx*7,cz=player.z-fz*7,g=new THREE.Group(),fl=[];
   const mat=new THREE.SpriteMaterial({map:flameTex,color:0xffb070,opacity:.75,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
@@ -5538,8 +5549,39 @@ function fireWall(){if(!flameTex){const c=document.createElement('canvas');c.wid
 function wallTick(w,dt){w.t+=dt;const T=4,k=w.t<.25?w.t/.25:w.t>T?Math.max(0,1-(w.t-T)/.6):1;
   for(const s of w.fl){const u=s.userData,h=(2.2+Math.sin(w.t*13+u.f)*.5)*u.k*k;s.scale.set(1.6*k,h,1);s.position.y=h*.45}w.glow.material.opacity=.45*k;return w.t<T+.6}
 function wallDone(w){scene.remove(w.g);w.mat.dispose();w.glow.material.dispose();AB.wall=null}
+// 효과 하나 = {g, tick(dt)→남으면 true, done()}. AB.fx에 넣어 abilityTick이 돌린다
+function glowSpr(color,op){return new THREE.Sprite(new THREE.SpriteMaterial({map:texGlow,color,transparent:true,opacity:op,depthWrite:false,blending:THREE.AdditiveBlending}))}
+// 악몽의 눈: 차 뒤 75m 하늘에 큰 눈. 3.2초 동안 떠 있다 사라진다
+let eyeTex=null;
+function eyeFx(){if(!eyeTex){const c=document.createElement('canvas');c.width=256;c.height=128;const x=c.getContext('2d');x.fillStyle='#f6ecec';x.strokeStyle='#3a0612';x.lineWidth=7;x.beginPath();x.moveTo(8,64);x.quadraticCurveTo(128,-30,248,64);x.quadraticCurveTo(128,158,8,64);x.fill();x.stroke();
+    x.fillStyle='#a00d2e';x.beginPath();x.arc(128,64,44,0,7);x.fill();x.fillStyle='#e0183f';x.beginPath();x.arc(128,64,37,0,7);x.fill();x.fillStyle='#120006';x.beginPath();x.ellipse(128,64,10,35,0,0,7);x.fill();x.fillStyle='rgba(255,255,255,.8)';x.beginPath();x.arc(114,48,7,0,7);x.fill();eyeTex=new THREE.CanvasTexture(c)}
+  const fx=Math.sin(player.h),fz=Math.cos(player.h),g=new THREE.Group(),m=new THREE.SpriteMaterial({map:eyeTex,transparent:true,opacity:0,depthWrite:false,fog:false}),e=new THREE.Sprite(m),gl=glowSpr(0xff2a5a,0);
+  gl.scale.set(44,20,1);g.add(gl);g.add(e);g.position.set(player.x-fx*75,22,player.z-fz*75);scene.add(g);let t=0;
+  return {tick(dt){t+=dt;const k=t<.35?t/.35:t>2.6?Math.max(0,1-(t-2.6)/.6):1;m.opacity=k;gl.material.opacity=.45*k;e.scale.set(26*(.6+.4*k),13*k*(1+Math.sin(t*9)*.04),1);return t<3.2},done(){scene.remove(g);m.dispose();gl.material.dispose()}}}
+// 부딪친 자리의 번쩍임
+function sparkFx(x,z,color,size){const s=glowSpr(color,1);s.position.set(x,1.2,z);scene.add(s);let t=0;return {tick(dt){t+=dt;const k=t/.7;s.scale.setScalar(size*(.4+k));s.material.opacity=Math.max(0,1-k);return t<.7},done(){scene.remove(s);s.material.dispose()}}}
+// 유성우: 불덩이 5개가 차 뒤 40m 안에 떨어진다. 뒤쪽 경찰차를 먼저 노리고, 남는 것은 도로 위 아무 데나. 6m 안 경찰차는 3초 멈춘다
+function meteorFx(){const fx=Math.sin(player.h),fz=Math.cos(player.h),tg=police.filter(p=>{const dx=p.x-player.x,dz=p.z-player.z,ac=dx*fx+dz*fz;return ac<4&&Math.hypot(dx,dz)<45}).slice(0,5);
+  for(let i=0;i<5;i++){const p=tg[i]||null,b=rf(10,40),a=rf(-7,7),ox=player.x-fx*b+fz*a,oz=player.z-fz*b-fx*a,g=new THREE.Group(),ball=glowSpr(0xff7a1a,1),core=glowSpr(0xfff0b0,1),tail=new THREE.Sprite(new THREE.SpriteMaterial({map:flameTexGet(),color:0xffb070,transparent:true,opacity:.8,depthWrite:false,blending:THREE.AdditiveBlending}));
+    ball.scale.setScalar(5);core.scale.setScalar(2.2);tail.scale.set(2.4,9,1);tail.position.y=4.5;g.add(tail);g.add(ball);g.add(core);g.visible=false;scene.add(g);let t=-i*.18,hit=false;const T=.75;
+    AB.fx.push({tick(dt){t+=dt;if(t<0)return true;g.visible=true;const gx=p&&police.indexOf(p)>=0?p.x:ox,gz=p&&police.indexOf(p)>=0?p.z:oz;
+      if(t<T){const k=1-t/T;g.position.set(gx+fz*k*14,1+k*46,gz-fx*k*14);return true}
+      if(!hit){hit=true;tail.visible=false;g.position.set(gx,1,gz);for(const c of police)if(Math.hypot(c.x-gx,c.z-gz)<6){c.blindT=Math.max(c.blindT||0,3);c.speed=0}sfx('crash')}
+      const k=(t-T)/.8;ball.scale.setScalar(5+k*12);ball.material.opacity=Math.max(0,1-k);core.material.opacity=Math.max(0,1-k*1.6);return k<1},
+      done(){scene.remove(g);ball.material.dispose();core.material.dispose();tail.material.dispose()}})}}
+// 화염 고리: 내 차를 따라다니며 반지름 2m→15m로 퍼진다. 고리에 닿은 경찰차는 바깥으로 밀리고 2초 멈춘다
+function ringFx(){const g=new THREE.Group(),fl=[],mat=new THREE.SpriteMaterial({map:flameTexGet(),color:0xffb070,opacity:.8,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
+  for(let i=0;i<30;i++){const s=new THREE.Sprite(mat);s.userData={a:i/30*6.283,f:Math.random()*6,k:.8+Math.random()*.5};g.add(s);fl.push(s)}const gl=glowSpr(0xff5a1c,.5);g.add(gl);scene.add(g);let t=0;
+  return {tick(dt){t+=dt;const G=.9,H=1.4,r=2+13*Math.min(1,t/G),k=t>H?Math.max(0,1-(t-H)/.5):Math.min(1,t/.15);g.position.set(player.x,0,player.z);
+    for(const s of fl){const u=s.userData,h=(2+Math.sin(t*13+u.f)*.5)*u.k*k;s.scale.set(1.5*k,h,1);s.position.set(Math.sin(u.a)*r,h*.45,Math.cos(u.a)*r)}gl.scale.set(r*2.6,r*.7,1);gl.position.y=.8;gl.material.opacity=.35*k;
+    if(t<H)for(const p of police){const dx=p.x-player.x,dz=p.z-player.z,d=Math.hypot(dx,dz)||1;if(d<r+1.5){p.x=player.x+dx/d*(r+1.5);p.z=player.z+dz/d*(r+1.5);p.speed=0;p.blindT=Math.max(p.blindT||0,2)}}
+    return t<H+.5},done(){scene.remove(g);mat.dispose();gl.material.dispose()}}}
 // 경찰 AI 앞에서 부른다: 까마귀에 눈 가린 차는 비틀거리며 서고, 불 벽 뒤 차는 벽을 못 넘는다
 function abilityPolice(p,dt){
+  if(p.ramT>0){const q=p.ramP;p.ramT-=dt;if(!q||police.indexOf(q)<0||p.ramT<=0){p.ramT=0;p.ramP=null}   // 악몽의 눈: 짝을 향해 달려가 들이받는다
+    else{const dx=q.x-p.x,dz=q.z-p.z;if(Math.hypot(dx,dz)<3.6){AB.fx.push(sparkFx((p.x+q.x)/2,(p.z+q.z)/2,0xffe14a,9));sfx('crash');for(const c of [p,q]){c.ramT=0;c.ramP=null;c.speed=0;c.blindT=3.5}}
+      else return {throttle:1,brake:false,steer:clamp(wrapA(Math.atan2(dx,dz)-p.h)*2,-1,1),hand:false,boost:true}}}
+  if(p.lostT>0&&!(p.blindT>0)){p.lostT-=dt;return {throttle:.55,brake:false,steer:clamp(wrapA(p.lostH-p.h)*2,-1,1),hand:false,boost:false}}   // 검은 안개: 나를 놓치고 엉뚱한 쪽으로 간다
   if(p.blindT>0){p.blindT-=dt;return {throttle:0,brake:true,steer:Math.sin(elapsed*7+p.phase)*.7,hand:false,boost:false}}
   const w=AB.wall;if(w&&w.t<4){const dx=p.x-w.cx,dz=p.z-w.cz,along=dx*w.fz-dz*w.fx,across=dx*w.fx+dz*w.fz;
     if(Math.abs(along)<10.5&&across<1.5&&across>-9){if(across>-2.5){p.x-=w.fx*(across+2.5);p.z-=w.fz*(across+2.5);p.speed=Math.min(p.speed,0)}return {throttle:0,brake:true,steer:0,hand:false,boost:false}}}
@@ -5547,9 +5589,11 @@ function abilityPolice(p,dt){
 function abilityTick(dt){const k=abilityKind();if(AB.look>0)AB.look-=dt;
   // 쓸 수 있는 때(2026-12-12 사용자 선택): 경찰에게 쫓길 때만, 그중 15~40초 무작위로 한 번 켜져 10초 동안만 쓸 수 있다
   if(!k||stars===0){AB.chase=false;AB.ready=0}else if(running&&!paused){if(!AB.chase){AB.chase=true;AB.wait=rf(15,40)}
-    if(AB.ready>0){AB.ready-=dt;if(AB.ready<=0){AB.ready=0;AB.wait=rf(15,40)}}else if(!onFoot){AB.wait-=dt;if(AB.wait<=0){AB.ready=AB.READY;sfx('pick');toast(k==='crow'?'Curse ready':'Fire ready','Tap the button now · 10s')}}}
+    if(AB.ready>0){AB.ready-=dt;if(AB.ready<=0){AB.ready=0;AB.wait=rf(15,40)}}else if(!onFoot){AB.wait-=dt;if(AB.wait<=0){AB.ready=AB.READY;sfx('pick');toast(AB_NAME[k]+' ready','Tap the button now · 10s')}}}
   for(let i=AB.crows.length-1;i>=0;i--){const f=AB.crows[i];if(!crowTick(f,dt)||police.indexOf(f.p)<0){crowDone(f);AB.crows.splice(i,1)}}
   if(AB.wall&&!wallTick(AB.wall,dt))wallDone(AB.wall);
+  for(let i=AB.fx.length-1;i>=0;i--)if(!AB.fx[i].tick(dt)){AB.fx[i].done();AB.fx.splice(i,1)}
+  if(AB.fogT>0||AB.fogEl){if(!AB.fogEl){AB.fogEl=document.createElement('div');AB.fogEl.id='ab-fog';document.body.appendChild(AB.fogEl)}if(AB.fogT>0&&(stars===0||!running))AB.fogT=0;AB.fogT=Math.max(0,AB.fogT-dt);AB.fogEl.style.opacity=AB.fogT>0?1:0}
   let b=AB.el;if(!b){b=AB.el=document.getElementById('b-ab');if(!b)return;b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();abilityUse()})}const show=!!k&&running&&!onFoot&&stars>0&&!(typeof BIRD!=='undefined'&&BIRD.on);
   if(b.hidden===show)b.hidden=!show;if(!show)return;if(b.dataset.k!==k){b.dataset.k=k;b.className=k}
   b.style.setProperty('--p',AB.ready/AB.READY*360+'deg');b.classList.toggle('wait',!(AB.ready>0))}   // 켜진 동안 흰 테두리가 줄어든다(남은 시간)
