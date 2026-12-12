@@ -1,10 +1,10 @@
 # 게임용 인물 모델에 표정(입 벌림·미소·눈 감기 등 34가지)과 이·혀·입속 가림막을 넣은 '말하는 모델'을 만든다(쇼츠 촬영용, 게임 파일은 그대로)
 # 케이 원본(preview_v2/hero_v2.json)의 표정을 얼굴 그림 좌표(UV)가 같은 점끼리 옮긴다. MakeHuman 몸으로 만든 인물이면 같은 방법이 통한다
 # 실행: python3 face_transfer.py <케이 원본.json> <게임 모델.json> <출력.json>   (출력 폴더에 teeth_w.jpg·tongue_d.jpg·mouth_dark.jpg·body_talk.jpg도 만든다)
-# 값(환경 변수): TX 이 폭 배율 0.8 · TZ 이를 안으로 0.07 · UY 윗니 내림 0.015 · LY 아랫니 내림 0.09 · SH 이 옆 그늘 0.8 · TG 이 밝기 0.5 · TONGUE=1 혀 넣기(기본 0: 안 넣음) · TC 혀 밝기 0.45 · GY/GZ 혀 내림/안으로 0.15/0.25 · SOCK 입속 살 밝기 0.22. 인물마다 입 크기가 달라 확대 사진을 보고 맞춘다
+# 값(환경 변수): TX 이 폭 배율 0.8 · TZ 이를 안으로 0.07 · UY 윗니 내림 -0.006(음수=윗입술 뒤로 올려 덜 보이게) · LY 아랫니 내림 0.09 · SH 이 옆 그늘 0.8 · TG 이 밝기 0.5 · TONGUE=1 혀 넣기(기본 0: 안 넣음) · TC 혀 밝기 0.45 · GY/GZ 혀 내림/안으로 0.15/0.25 · SOCK 입속 살 밝기 0.22. 인물마다 입 크기가 달라 확대 사진을 보고 맞춘다
 # 주의: 찍을 때 장면 o.pre에 teeth __fix 줄을 넣지 말 것(gallery/enh.js의 윗니 보정이 꺼져 이가 분홍 살에 덮임)
 import json,sys,os,numpy as np
-TX=float(os.environ.get('TX',0.8));TZ=float(os.environ.get('TZ',0.07));UY=float(os.environ.get('UY',0.015));TC=float(os.environ.get('TC',0.45));GY=float(os.environ.get('GY',0.15));GZ=float(os.environ.get('GZ',0.25))
+TX=float(os.environ.get('TX',0.8));TZ=float(os.environ.get('TZ',0.07));UY=float(os.environ.get('UY',-0.006));TC=float(os.environ.get('TC',0.45));GY=float(os.environ.get('GY',0.15));GZ=float(os.environ.get('GZ',0.25))
 LY=float(os.environ.get('LY',0.09));SH=float(os.environ.get('SH',0.8));TG=float(os.environ.get('TG',0.5));SOCK=float(os.environ.get('SOCK',0.22))   # 아랫니 내림·이 옆 그늘(0 없음)·이 밝기 감마·입속 살 밝기
 from scipy.spatial import cKDTree
 K=json.load(open(sys.argv[1]));E=json.load(open(sys.argv[2]))
@@ -31,10 +31,12 @@ eb['morph']=morph;print('body morphs',len(morph),'mouth-open verts',len(morph['m
 bt=cKDTree(eP[eh])
 for nm in ('brows','lashes'):
     if nm not in em: continue
-    x=em[nm];p=np.array(x['pos'],float).reshape(-1,3);_,j=bt.query(p);mm={}
+    x=em[nm];p=np.array(x['pos'],float).reshape(-1,3);dk,jk=bt.query(p,k=12);wk=np.exp(-(dk/0.06)**2);wk/=wk.sum(1,keepdims=True)+1e-9;mm={}   # 가까운 12점의 움직임을 거리 무게로 섞는다: 가장 가까운 한 점만 따르면 속눈썹 일부만 끌려 내려가 세로 줄무늬가 된다
     for name,mk in morph.items():
         if not (name.startswith('eye') ):continue
-        D=np.zeros((len(eP),3));D[np.array(mk['i'])]=np.array(mk['d']).reshape(-1,3);d=D[eh[j]];keep=np.abs(d).max(1)>2e-4
+        D=np.zeros((len(eP),3));D[np.array(mk['i'])]=np.array(mk['d']).reshape(-1,3);d=(D[eh[jk]]*wk[...,None]).sum(1)
+        if 'closure' in name and np.abs(d).max()>0: d*=min(3.0,np.linalg.norm(D,axis=1).max()/np.linalg.norm(d,axis=1).max())   # 섞으면 덜 내려오니, 가장 많이 내려오는 속눈썹이 눈꺼풀 끝만큼 내려오게
+        keep=np.abs(d).max(1)>2e-4
         if keep.sum(): mm[name]={'i':[int(v) for v in np.nonzero(keep)[0]],'d':[round(float(v),5) for v in d[keep].ravel()]}
     x['morph']=mm
 # 이·혀: 케이 것을 세리나 입 자리에 맞춰 넣는다
@@ -105,7 +107,34 @@ bt=eb['tex'];sk=Image.open(O+'/'+bt).convert('RGB');SW,SHh=sk.size;sa=np.asarray
 ins=eh[(np.abs(eP[eh,0])<0.35)&(eP[eh,1]>6.8)&(eP[eh,1]<7.3)&(eU[eh,1]<0.16)&(eU[eh,0]>0.7)]   # 입속 섬의 점
 u0,v0=eU[ins].min(0);u1,v1=eU[ins].max(0);x0,x1=int((u0-0.012)*SW),int(min(1,u1+0.012)*SW);y0,y1=int((1-v1-0.012)*SHh),SHh
 yy=np.arange(y0,y1)[:,None];f=np.clip((yy-(y0+(y1-y0)*0.78))/((y1-y0)*0.17),0,1);f=SOCK+(0.55-SOCK)*f   # 아래(입술 쪽) 밝게, 위(깊은 쪽) 어둡게
-sa[y0:y1,x0:x1]=sa[y0:y1,x0:x1]*f[:,:,None]*np.array([1,0.8,0.8]);Image.fromarray(sa.astype(np.uint8)).save(O+'/body_talk.jpg',quality=92)
+sa[y0:y1,x0:x1]=sa[y0:y1,x0:x1]*f[:,:,None]*np.array([1,0.8,0.8]);
+# 눈꺼풀: 눈 감기 표정에서 크게 움직이는 점들의 그림이 어두운 갈색 띠(뜬 눈에서는 접혀 안 보이는 곳)라 감으면 얼룩으로 보인다 → 그 삼각형들을 둘레 피부색으로 칠한다
+from PIL import ImageDraw,ImageFilter
+EL=float(os.environ.get('EL',0.9));EN=float(os.environ.get('EN',0.8))   # 눈꺼풀 칠하기 세기·법선 바꾸기 세기(0 안 함)
+if EL>0:
+    mv=set()
+    for nm in ('eye-left-closure','eye-right-closure'):
+        if nm in morph: mk=morph[nm];dd=np.linalg.norm(np.array(mk['d']).reshape(-1,3),axis=1);mv|=set(int(v) for v in np.array(mk['i'])[dd>0.008])
+    lt=tri[np.isin(tri,list(mv)).any(1)];mask=Image.new('L',(SW,SHh),0);dr=ImageDraw.Draw(mask)
+    for tt in lt: dr.polygon([(eU[v,0]*SW,(1-eU[v,1])*SHh) for v in tt],fill=255)
+    m0=np.asarray(mask)>0;ring=(np.asarray(mask.filter(ImageFilter.MaxFilter(15)))>0)&~m0
+    rc=sa[ring];br=rc.sum(1);skin=np.median(rc[br>np.percentile(br,50)],0)   # 둘레에서 밝은 쪽 절반의 피부색
+    mf=np.asarray(mask.filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(4))).astype(float)[...,None]/255*EL
+    sa=sa*(1-mf)+(skin*0.93)[None,None,:]*mf
+    print('eyelid tris',len(lt),'skin',skin.round())
+    # 법선: 표정은 위치만 바꾸고 법선은 그대로라, 감긴 눈꺼풀이 뜬 눈 때 방향(아래·안쪽)으로 빛을 받아 V자 그늘이 생긴다 → 눈꺼풀 점의 법선을 감은 모양 기준으로
+    if 'n' in eb:
+        N=np.array(eb['n'],float).reshape(-1,3);Q=eP.copy()
+        for nm in ('eye-left-closure','eye-right-closure'):
+            if nm in morph: Q[np.array(morph[nm]['i'])]+=np.array(morph[nm]['d']).reshape(-1,3)
+        fn=np.cross(Q[tri[:,1]]-Q[tri[:,0]],Q[tri[:,2]]-Q[tri[:,0]]);vn=np.zeros_like(Q)
+        for k in range(3): np.add.at(vn,tri[:,k],fn)
+        vn/=np.linalg.norm(vn,axis=1,keepdims=True)+1e-9;ml=np.array(sorted(mv))
+        if np.dot(vn[ml],N[ml].T).trace()<0: vn=-vn   # 감는 방향 맞추기
+        nb=np.unique(lt);w=np.where(np.isin(nb,ml),EN,EN*0.5)[:,None]   # 움직이는 점은 세게, 둘레 점은 절반
+        N[nb]=N[nb]*(1-w)+vn[nb]*w;N[nb]/=np.linalg.norm(N[nb],axis=1,keepdims=True)
+        eb['n']=[round(float(v),4) for v in N.ravel()]
+Image.fromarray(sa.astype(np.uint8)).save(O+'/body_talk.jpg',quality=92)
 a=np.asarray(Image.open(KD+'/teeth.jpg').convert('RGB')).astype(float);r,g=a[...,0],a[...,1];gray=(np.abs(r-g)<30)&(r>40);v=np.clip((r/255)**TG,0,1)
 a[gray]=np.stack([v*255,v*243,v*222],-1)[gray];Image.fromarray(a.astype(np.uint8)).save(O+'/teeth_w.jpg',quality=92)
 eb['tex']='body_talk.jpg';json.dump(E,open(sys.argv[3],'w'),separators=(',',':'));print('saved')

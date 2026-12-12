@@ -1039,3 +1039,5 @@
 - (0.373) 2026-12-12 단체4: 동작 100가지 모음 tools/characters/pose_lib.js + pose100.js·pose_shot.js, group_photo.html 목표를 몸에 붙임·골반 숙임 hip·발바닥 flat·손 모양, 스킬 group-photo에 기록(사진은 커밋 안 함)
 - 2026-12-12 개인 쇼츠 도구 `tools/shorts/`(세리나 1회 "내 불 마법", 게임 모델에 입 움직임 넣는 face_transfer.py). 게임 파일 변화 없음
 - 2026-12-12 개인 쇼츠: 이빨 개선(안 어색할 때까지) — 아랫니 내림·안쪽 어금니 뺌·혀 기본 제외·입속 살 조각 분리(mouthsock)·뺨 안감(mouthlining)·가림막 폭 줄임. `tools/shorts/face_transfer.py`, 배운 점은 `tools/shorts/README.md`
+- 2026-12-12 개인 쇼츠: 눈 깜박임 얼룩 고침(눈꺼풀 그림 피부색·법선 감은 모양 기준·속눈썹 움직임 섞기). `tools/shorts/face_transfer.py`
+- 2026-12-12 개인 쇼츠: 이 보이는 정도 C(가는 줄만, UY -0.006) 기본값, 스킬 talk-mouth에 쇼츠용 말하는 모델(face_transfer) 부분 추가
