@@ -1,5 +1,5 @@
 <!doctype html><meta charset="utf-8"><base href="../../"><title>남자 후보 3D 시안</title>
-<!-- 3D 시안(2026-12-11 PO12): ?who=golem|grim|zorp|ugg. 잭 몸(chars/jack/outfits/base.json)을 바탕으로 그 자리에서 조립해 한 장 찍는다. 게임 자료는 아님.
+<!-- 3D 시안(2026-12-11 PO12): ?who=golem|grim|zorp|ugg|shogun_b|shogun_c|shogun_d. 잭 몸(chars/jack/outfits/base.json)을 바탕으로 그 자리에서 조립해 한 장 찍는다. 게임 자료는 아님.
      찍기: 저장소 뿌리에서 서버 8802 → node docs/mockups/men3d_shot.js -->
 <style>
 html,body{margin:0}body{width:390px;height:844px;overflow:hidden;background:linear-gradient(#3a1a46,#12060f);font-family:system-ui,sans-serif;position:relative}
@@ -14,7 +14,7 @@ canvas{position:absolute;left:0;top:0}
 <script>
 const T=THREE,D=Math.PI/180,X=new T.Vector3(1,0,0),Y=new T.Vector3(0,1,0),Z=new T.Vector3(0,0,1);
 const who=new URLSearchParams(location.search).get('who')||'ugg';
-const INFO={golem:['A','GOLEM','141 · 돌 거인'],grim:['B','GRIM','148 · 사신'],zorp:['C','ZORP','152 · 회색 외계인'],ugg:['D','UGG','196 · 원시인']}[who];
+const INFO={golem:['A','GOLEM','141 · 돌 거인'],grim:['B','GRIM','148 · 사신'],zorp:['C','ZORP','152 · 회색 외계인'],ugg:['D','UGG','196 · 원시인']}[who]||['','',''];
 lab.textContent=INFO[0];nm.textContent=INFO[1];kr.textContent=INFO[2];
 const qa=(ax,deg)=>new T.Quaternion().setFromAxisAngle(ax,deg*D);
 const FLOOR=-7.52;
@@ -243,10 +243,109 @@ async function golem(){
     for(let i=0;i<2;i++)ball(new T.Vector3(x+rf(-sx,sx)*.6,F+y+sy+.12,z+rf(-sz,sz)*.6),.09,fl[R()*3|0])}
   return {y0:FLOOR,y1:F+16.6,yaw:-20,vis:.53}}
 
-({golem,grim,zorp,ugg})[who]().then(o=>{
+/* ---------- 207 쇼군(갑옷): who=shogun_b|shogun_c|shogun_d ---------- */
+// 갑옷 한 줄(판 + 끈) 그림. 위아래 반복으로 여러 줄을 만든다
+function laceTex(arm,lace,cols=4,ru=1,rv=1,vert=false){const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d'),A=new T.Color(arm),hx=(col,k)=>'#'+col.clone().multiplyScalar(k).getHexString();
+  if(vert){x.fillStyle=hx(A,1);x.fillRect(0,0,256,64);for(let i=0;i<cols;i++){const px=(i+.5)*256/cols;x.fillStyle=hx(A,.6);x.fillRect(px-10,0,3,64);x.fillStyle='#'+new T.Color(lace).getHexString();x.fillRect(px-5,0,10,64)}}
+  else{const g=x.createLinearGradient(0,0,0,64);g.addColorStop(0,hx(A,.55));g.addColorStop(.12,hx(A,1.25));g.addColorStop(.5,hx(A,1));g.addColorStop(.86,hx(A,.8));g.addColorStop(1,hx(A,.35));x.fillStyle=g;x.fillRect(0,0,256,64);
+    x.fillStyle='#'+new T.Color(lace).getHexString();for(let i=0;i<cols;i++){const px=(i+.5)*256/cols;x.fillRect(px-7,10,14,44)}x.fillRect(0,28,256,6);
+    x.fillStyle='rgba(0,0,0,.35)';for(let i=0;i<cols;i++){const px=(i+.5)*256/cols;x.fillRect(px-7,52,14,3)}}
+  const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(ru,rv);t.encoding=T.sRGBEncoding;t.anisotropy=4;return t}
+function ridgeTex(arm,n=32){const c=document.createElement('canvas');c.width=512;c.height=16;const x=c.getContext('2d'),A=new T.Color(arm);x.fillStyle='#'+A.getHexString();x.fillRect(0,0,512,16);
+  for(let i=0;i<n;i++){const px=i*512/n;x.fillStyle='#'+A.clone().multiplyScalar(1.6).getHexString();x.fillRect(px,0,3,16);x.fillStyle='#'+A.clone().multiplyScalar(.5).getHexString();x.fillRect(px+3,0,3,16)}
+  const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.encoding=T.sRGBEncoding;return t}
+async function shogun(v){
+  const P={b:{arm:0x1c1c21,lace:0xd9a62a,under:0x8a1a22,mask:0x16161a,mouth:0xd9a62a,shoe:0x141414,lab:'B',kr:'207 · 검은 갑옷 · 뿔 장식'},
+           c:{arm:0x24366e,lace:0xf0efe8,under:0x34343a,shoe:0x1a1a1e,lab:'C',kr:'207 · 남색 갑옷 · 해 장식'},
+           d:{arm:0xe9e3d2,lace:0xc4262c,under:0x1f4232,mask:0xb9b2a2,mouth:0xc4262c,shoe:0x1e1e1e,lab:'D',kr:'207 · 흰 갑옷 · 사슴뿔'}}[v];
+  lab.textContent=P.lab;nm.textContent='SHOGUN';kr.textContent=P.kr;
+  const ph=(c,o={})=>new T.MeshPhongMaterial(Object.assign({color:c,specular:0x3a3a3a,shininess:35},o));
+  const gold=ph(0xd9a62a,{specular:0x8a6a20,shininess:60,emissive:0x2a1a00}),armM=ph(P.arm),dark=ph(new T.Color(P.arm).multiplyScalar(.55).getHex());
+  const isSkin=n=>n==='head'||/^hand_|^(index|middle|ring|pinky|thumb)_/.test(n);
+  const K=await human({arm:{l:{r:-29,e:16,fin:16},r:{r:-29,e:16,fin:16}},edit(K){const body=K.m('body');
+    K.skin(K.geo(body),lam(0xffe9d6,{map:K.tex('body.jpg'),emissive:0x1c1410}));
+    for(const n of ['eyes','brows','lashes']){const m=K.m(n);K.skin(K.geo(m),lam(0xffffff,{map:K.tex(m.tex),transparent:true,alphaTest:.3,emissive:0x222222}),1)}
+    // 속옷(팔·다리·몸): 뼈대에 붙는 재질은 따로
+    const cov=(c,d)=>!d.some(isSkin)&&(c[1]<7.9||!d.includes('neck_01'));
+    K.skin(K.geo(body,{off:.08,keep:cov}),lam(P.under,{emissive:new T.Color(P.under).multiplyScalar(.15).getHex()}),1);
+    K.skin(K.geo(K.m('shoes'),{off:.05}),lam(P.shoe),1)}});
+  const ell=(m,z=.4,sz=.68)=>{m.scale.z=sz;m.position.z=z;return add(m)};
+  // 가슴 갑옷(도): 가로 7줄
+  const dp=[[1.92,3.45],[1.96,4.4],[2.16,5.6],[2.22,6.6],[2.02,7.35],[1.6,7.62]].map(p=>new T.Vector2(...p));
+  ell(new T.Mesh(new T.LatheGeometry(dp,48),ph(0xffffff,{map:laceTex(P.arm,P.lace,4,10,7),side:T.DoubleSide})));
+  // 어깨 끈
+  for(const s of [-1,1]){const pts=[new T.Vector3(s*1.25,7.35,1.55),new T.Vector3(s*1.3,7.85,.5),new T.Vector3(s*1.25,7.4,-.75)];add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),12,.16,6),dark))}
+  // 가운데 금 문장(동그라미 + 십자)
+  const fz=.4+2.17*.68+.04,mon=new T.Group();mon.position.set(0,5.9,fz);add(mon);
+  mon.add(new T.Mesh(new T.TorusGeometry(.42,.07,8,28),gold));for(const r of [0,Math.PI/2]){const b=new T.Mesh(new T.BoxGeometry(.78,.1,.08),gold);b.rotation.z=r;mon.add(b)}
+  // 허리띠
+  const ob=new T.Mesh(new T.TorusGeometry(1.95,.16,8,40),ph(P.lace,{shininess:20}));ob.rotation.x=Math.PI/2;ob.scale.set(1,.7,1);ob.position.set(0,3.5,.4);add(ob);
+  // 허리 아래 판(쿠사즈리) 6장
+  const kp=[[2.6,.55],[2.3,2.1],[1.98,3.5]].map(p=>new T.Vector2(...p));
+  for(let i=0;i<6;i++){const st=i*Math.PI/3+.05;ell(new T.Mesh(new T.LatheGeometry(kp,8,st,Math.PI/3-.1),ph(0xffffff,{map:laceTex(P.arm,P.lace,4,1,4),side:T.DoubleSide})),.35,.72)}
+  // 어깨 판(소데): 팔 바깥에 휘어진 판, 5줄
+  for(const [s,sg] of [['l',1],['r',-1]]){const S=K.wp('upperarm_'+s).add(new T.Vector3(sg*.15,.45,0)),E=K.wp('lowerarm_'+s),g=new T.Group();g.position.copy(S);g.quaternion.setFromUnitVectors(Y,S.clone().sub(E).normalize());add(g);
+    const m=new T.Mesh(new T.CylinderGeometry(.98,1.22,2.75,16,1,true,sg>0?Math.PI/2-1.15:-Math.PI/2-1.15,2.3),ph(0xffffff,{map:laceTex(P.arm,P.lace,3,3,5),side:T.DoubleSide}));m.position.y=-1.3;m.scale.z=1.05;g.add(m);
+    // 팔 보호대(고테)
+    const lo=K.wp('lowerarm_'+s),ha=K.wp('hand_'+s);cyl(lo.clone().lerp(ha,.05),lo.clone().lerp(ha,.9),.5,.4,ph(0xffffff,{map:laceTex(P.arm,P.lace,3,3,4)}),14);
+    cyl(lo.clone().lerp(ha,.86),lo.clone().lerp(ha,.93),.44,.43,gold,14);
+    // 정강이 보호대: 금속 줄무늬
+    const kn=K.wp('calf_'+s),ft=K.wp('foot_'+s),a=kn.clone().add(new T.Vector3(0,-.2,0)),b=ft.clone().add(new T.Vector3(0,.55,0)),gl=new T.Group(),d=a.clone().sub(b);gl.position.copy(a).add(b).multiplyScalar(.5);gl.quaternion.setFromUnitVectors(Y,d.normalize());add(gl);
+    gl.add(new T.Mesh(new T.CylinderGeometry(.84,.66,a.distanceTo(b),18,1,true,-2.2,4.4),ph(0xffffff,{map:laceTex(P.arm,P.lace,5,1,1,true),side:T.DoubleSide})));
+    // 넓적다리 위 짧은 판(하이다테)
+    const th=K.wp('thigh_'+s);cyl(th.clone().lerp(kn,.45),th.clone().lerp(kn,.88),.98,.9,ph(0xffffff,{map:laceTex(P.arm,P.lace,3,3,3),side:T.DoubleSide}),16)}
+  // 투구: 사발 + 금 띠 + 금 챙 + 목 가리개 + 옆 날개
+  const HC=new T.Vector3(0,9.62,.5),helm=new T.Group();helm.position.copy(HC);add(helm);
+  const bowl=new T.Mesh(new T.SphereGeometry(1.2,40,16,0,Math.PI*2,0,Math.PI/2),ph(0xffffff,{map:ridgeTex(P.arm,36),shininess:70}));bowl.scale.set(1,.98,1.12);bowl.position.y=.2;helm.add(bowl);
+  const band=new T.Mesh(new T.TorusGeometry(1.2,.07,8,48),gold);band.rotation.x=Math.PI/2;band.scale.set(1,1.12,1);band.position.y=.22;helm.add(band);
+  const tk=new T.Mesh(new T.SphereGeometry(.16,12,8),gold);tk.position.y=1.38;helm.add(tk);
+  const brim=new T.Mesh(new T.CylinderGeometry(1.24,1.55,.3,32,1,true,-1.25,2.5),ph(0xd9a62a,{specular:0xfff0b0,shininess:80,emissive:0x2a1a00,side:T.DoubleSide}));brim.scale.z=1.12;brim.position.y=.08;helm.add(brim);
+  for(let i=0;i<3;i++){const h=.5,y=.12-i*.42,rt=1.24+i*.34,rb=rt+.42,m=new T.Mesh(new T.CylinderGeometry(rt,rb,h,40,1,true,1.05,Math.PI*2-2.1),ph(0xffffff,{map:laceTex(P.arm,P.lace,4,9,1),side:T.DoubleSide}));m.position.y=y-h/2;m.scale.z=1.05;helm.add(m)}
+  // 옆 날개(후키가에시): 앞쪽 끝이 바깥으로 꺾임 + 금 세모
+  for(const s of [-1,1]){const w=new T.Group();w.position.set(s*1.18,-.05,.82);w.rotation.y=s*1.15;helm.add(w);
+    const p=new T.Mesh(new T.BoxGeometry(.9,1.0,.08),ph(0xffffff,{map:laceTex(P.arm,P.lace,2,1,2)}));p.position.x=s*.4;w.add(p);
+    const tri=new T.Shape();tri.moveTo(0,0);tri.lineTo(s*.55,0);tri.lineTo(0,.55);tri.lineTo(0,0);const tm=new T.Mesh(new T.ShapeGeometry(tri),ph(0xd9a62a,{side:T.DoubleSide,emissive:0x2a1a00}));tm.position.set(s*.32,.08,.06);w.add(tm)}
+  // 앞 장식(마에다테)
+  const cr=new T.Group();cr.position.set(0,.55,1.28);cr.rotation.x=-.12;helm.add(cr);
+  if(v==='b'){// 큰 초승 뿔
+    const sh=new T.Shape(),R1=1.85,R2=1.55;sh.moveTo(-R1,R1*.95);for(let a=Math.PI+.08;a<=Math.PI*2+.001;a+=.08)sh.lineTo(Math.cos(a)*R1,Math.sin(a)*R1*.95+R1*.95);for(let a=Math.PI*2;a>=Math.PI-.001;a-=.08)sh.lineTo(Math.cos(a)*R2*.98,Math.sin(a)*R2*.8+R1*.95);
+    const hm=new T.Mesh(new T.ExtrudeGeometry(sh,{depth:.07,bevelEnabled:true,bevelThickness:.03,bevelSize:.03,bevelSegments:1,curveSegments:24}),gold);hm.position.y=-.15;cr.add(hm);
+    const bb=new T.Mesh(new T.SphereGeometry(.22,16,12),gold);bb.position.set(0,.05,.1);cr.add(bb)}
+  else if(v==='c'){// 금빛 해(가운데 붉은 원)
+    const st=new T.Mesh(new T.BoxGeometry(.14,.5,.08),gold);st.position.y=.2;cr.add(st);
+    const dsk=new T.Mesh(new T.CylinderGeometry(.62,.62,.1,36),gold);dsk.rotation.x=Math.PI/2;dsk.position.y=.95;cr.add(dsk);
+    const rd=new T.Mesh(new T.CylinderGeometry(.4,.4,.12,32),ph(0xd02a22,{emissive:0x3a0505}));rd.rotation.x=Math.PI/2;rd.position.set(0,.95,.02);cr.add(rd)}
+  else{// 금빛 사슴뿔
+    const rod=(a,b,r)=>{const d=b.clone().sub(a),m=new T.Mesh(new T.CylinderGeometry(r*.7,r,d.length(),8),gold);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(Y,d.normalize());cr.add(m);const k=new T.Mesh(new T.SphereGeometry(r*.7,8,6),gold);k.position.copy(b);cr.add(k)};
+    for(const s of [-1,1]){const p0=new T.Vector3(s*.25,0,0),p1=new T.Vector3(s*.75,1.0,-.05),p2=new T.Vector3(s*1.25,1.9,-.15),p3=new T.Vector3(s*1.45,2.45,-.2);
+      rod(p0,p1,.11);rod(p1,p2,.09);rod(p2,p3,.07);rod(p1,new T.Vector3(s*.45,1.75,.0),.07);rod(p2,new T.Vector3(s*.85,2.5,-.1),.06);rod(p2,new T.Vector3(s*1.9,2.15,-.2),.06);rod(p1,new T.Vector3(s*1.45,1.15,-.05),.06)}}
+  // 얼굴: 면갑(B·D) 또는 맨얼굴·콧수염(C)
+  if(P.mask){const mk=new T.Mesh(new T.SphereGeometry(1.08,32,16,Math.PI/2-1.25,2.5,1.62,1.0),ph(P.mask,{side:T.DoubleSide,shininess:60}));mk.position.set(0,9.15,.5);mk.scale.set(.86,1,1.38);add(mk);
+    const mo=new T.Mesh(new T.BoxGeometry(.6,.06,.06),ph(P.mouth,{emissive:new T.Color(P.mouth).multiplyScalar(.3).getHex()}));mo.position.set(0,8.82,2.0);add(mo);
+    for(const s of [-1,1]){const w=new T.Mesh(new T.BoxGeometry(.38,.05,.05),mo.material);w.position.set(s*.33,8.9,1.94);w.rotation.set(0,s*-.5,s*.35);add(w)}
+    // 목 가리개(요다레카케)
+    const yd=new T.Mesh(new T.CylinderGeometry(.95,1.3,.95,24,1,true,-1.4,2.8),ph(0xffffff,{map:laceTex(P.arm,P.lace,3,4,2),side:T.DoubleSide}));yd.position.set(0,8.05,.55);yd.scale.z=1.05;add(yd)}
+  else{const hm=ph(0x1e140c,{shininess:10});for(const s of [-1,1]){const pts=[new T.Vector3(s*.03,9.03,1.78),new T.Vector3(s*.28,8.99,1.72),new T.Vector3(s*.46,8.86,1.56),new T.Vector3(s*.55,8.68,1.42)];add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),16,.065,6),hm))}
+    const ch=new T.Mesh(new T.ConeGeometry(.08,.3,8),hm);ch.rotation.x=Math.PI;ch.position.set(0,8.4,1.55);add(ch);
+    // 진바오리: 소매 없는 금색 겉옷(앞이 열림)
+    const jp=[[3.05,-1.7],[2.8,1.8],[2.5,4.5],[2.5,6.2],[2.32,7.35],[1.55,7.95],[1.1,8.05]].map(p=>new T.Vector2(...p)),jm=ph(0xc9a03a,{side:T.DoubleSide,shininess:30,emissive:0x1a1000});
+    ell(new T.Mesh(new T.LatheGeometry(jp,48,.62,Math.PI*2-1.24),jm),.35,.74);
+    const ed=ph(0x2a2a30,{shininess:20});for(const s of [-1,1]){const pts=jp.map(p=>new T.Vector3(Math.sin(s*.62)*p.x,p.y,.35+Math.cos(.62)*p.x*.74));add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),24,.07,6),ed))}
+    // 겉옷 등 문장
+    const bm=new T.Mesh(new T.TorusGeometry(.6,.08,8,28),ph(0x2a2a30));bm.position.set(0,5.6,.35-2.5*.74-.03);add(bm)}
+  // 칼(왼쪽 허리): 칼집 뒤로, 손잡이 앞으로
+  const tb=new T.Vector3(2.0,3.35,1.25),hd=new T.Vector3(-.55,.42,1).normalize(),sc=tb.clone().add(new T.Vector3(.7,-2.5,-3.4));
+  cyl(tb,sc,.17,.15,ph(0x111111,{shininess:90,specular:0xaaaaaa}),12);ball(sc,.15,gold);
+  const ts=new T.Mesh(new T.CylinderGeometry(.34,.34,.07,20),gold);ts.position.copy(tb);ts.quaternion.setFromUnitVectors(Y,hd);add(ts);
+  const he=tb.clone().add(hd.clone().multiplyScalar(1.45));cyl(tb,he,.15,.14,ph(0xf0ead6,{shininess:20}),10);
+  for(let i=0;i<6;i++){const a=tb.clone().lerp(he,.08+i*.15),b=tb.clone().lerp(he,.14+i*.15);cyl(a,b,.155,.155,ph(0x141414),10)}ball(he,.15,gold);
+  return {y0:FLOOR,y1:v==='d'?12.8:12.3,yaw:-18,vis:.78}}
+const shogun_b=()=>shogun('b'),shogun_c=()=>shogun('c'),shogun_d=()=>shogun('d');
+
+({golem,grim,zorp,ugg,shogun_b,shogun_c,shogun_d})[who]().then(o=>{
   // 바닥 그림자
-  const w=who==='golem'?9.5:who==='grim'?6.5:who==='ugg'?6:4.8,sh=new T.Mesh(new T.PlaneGeometry(2,2),new T.MeshBasicMaterial({map:gtex,color:0,transparent:true,opacity:.75,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.set(who==='ugg'?.8:0,FLOOR+.02,.2);sh.scale.set(w,w*.6,1);sh.renderOrder=-1;scene.add(sh);
-  const bg=glow(new T.Vector3(0,(o.y0+o.y1)/2+1,-9),(o.y1-o.y0)*1.5,who==='golem'?0xff9a3a:who==='grim'?0x3a7aff:who==='zorp'?0x3ad8c0:0xff7a3a,.2,scene);bg.renderOrder=-2;
+  const w=who==='golem'?9.5:who==='grim'?6.5:who==='ugg'?6:/^shogun/.test(who)?6.5:4.8,sh=new T.Mesh(new T.PlaneGeometry(2,2),new T.MeshBasicMaterial({map:gtex,color:0,transparent:true,opacity:.75,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.set(who==='ugg'?.8:0,FLOOR+.02,.2);sh.scale.set(w,w*.6,1);sh.renderOrder=-1;scene.add(sh);
+  const bg=glow(new T.Vector3(0,(o.y0+o.y1)/2+1,-9),(o.y1-o.y0)*1.5,who==='golem'?0xff9a3a:who==='grim'?0x3a7aff:who==='zorp'?0x3ad8c0:who==='shogun_b'?0xffb03a:who==='shogun_c'?0x4a7aff:who==='shogun_d'?0xff4a4a:0xff7a3a,.2,scene);bg.renderOrder=-2;
   model.rotation.y=(o.yaw||0)*D;
   const r=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});r.outputEncoding=T.sRGBEncoding;r.setPixelRatio(devicePixelRatio);r.setSize(390,844);document.body.prepend(r.domElement);
   const h=o.y1-o.y0,fov=20,cam=new T.PerspectiveCamera(fov,390/844,1,400),vis=o.vis||.74,dist=h/vis/2/Math.tan(fov/2*D),cy=o.y0+h/2-h*.035;
