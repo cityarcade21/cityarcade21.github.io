@@ -1038,3 +1038,4 @@
 - (0.372) 2026-12-12 세리나7: 세리나 운전 자세 D(왼팔 문에 걸치고 한 손 운전, KS_ONE, 시안 docs/mockups/serena_drive_cands.jpg), 운전 중 마법 쓸 때 1.5초 오른손을 앞으로 뻗고 손바닥 펴기(kayDrive m.cast, 사용자 선택 3번)
 - (0.373) 2026-12-12 단체4: 동작 100가지 모음 tools/characters/pose_lib.js + pose100.js·pose_shot.js, group_photo.html 목표를 몸에 붙임·골반 숙임 hip·발바닥 flat·손 모양, 스킬 group-photo에 기록(사진은 커밋 안 함)
 - 2026-12-12 의상공유1: 케이 옷을 다른 인물 몸에 옮기는 도구 tools/characters/makehuman/outfits/kay_outfit_share.py + 시안 3장 docs/mockups/share_*.jpg(베스 롱드레스·세리나 군복·딥다크 검정 재킷, 승인 전·게임 미반영)
+- 2026-12-12 의상공유1: 베스에 케이 옷 목폴라 롱드레스 아이보리+살색 하이힐(chars/bess/longtee_game.json, 세 벌 무작위·시험 ?fit=longtee), 세리나에 장교 군복 차콜 블랙+검정 하이힐(chars/ember/officer_game.json, 코트와 반반·시험 ?fit=coat|officer). 딥다크 검정 재킷+브라는 시안만(브라를 케이 원본 모양으로 다듬음, kay_outfit_share.py BRF·TIGHT·APX)
