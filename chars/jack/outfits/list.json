@@ -4,5 +4,5 @@
  {"id": "bare_01", "shape": "bare", "name": "웃통 벗음 + 검은 슬랙스 + 검은 벨트", "tex": {"pants": "pants_01.jpg", "belt": "belt_01.jpg"}},
  {"id": "tennis_01", "shape": "tennis", "name": "흰 폴로 + 흰 반바지(테니스)", "tex": {"shirt": "shirt_07.jpg", "pants": "pants_07.jpg", "belt": "belt_07.jpg"}, "base": {"shoes": "shoes_07.jpg"}},
  {"id": "seonbi_01", "shape": "seonbi", "name": "선비(미색 도포+세조대+갓+태사혜)", "tex": {"shirt": "shirt_08.jpg", "pants": "pants_08.jpg", "belt": "belt_08.jpg", "hat": "hat_08.jpg"}, "base": {"shoes": "shoes_08.jpg"}},
- {"id": "usmc_util", "shape": "usmc_util", "name": "미 해병대 전투복(위장)", "tex": {"shirt": "shirt_12.jpg", "pants": "pants_12.jpg", "belt": "belt_12.jpg", "hat": "hat_12.jpg", "socks": "socks_12.jpg"}, "base": {"shoes": "shoes_12.jpg"}},
+ {"id": "usmc_full", "shape": "usmc_full", "name": "미 해병대 완전군장(우드랜드)", "tex": {"shirt": "shirt_17.jpg", "pants": "pants_17.jpg", "belt": "belt_17.jpg", "socks": "socks_17.jpg", "hat": "hat_17.jpg", "vest": "vest_17.jpg", "gear": "gear_17.jpg", "knee": "gear_17.jpg", "gun": "gun_real.jpg"}, "base": {"body": "body_17.jpg", "shoes": "shoes_17.jpg"}},
  {"id": "usmc_svc", "shape": "usmc_svc", "name": "미 해병대 근무복(카키 반팔)", "tex": {"shirt": "shirt_13.jpg", "pants": "pants_13.jpg", "belt": "belt_13.jpg"}, "base": {"shoes": "shoes_13.jpg"}}]

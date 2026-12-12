@@ -109,7 +109,7 @@ const lmMats=X=>{if(LM_MAT)return LM_MAT;const THREE=X.THREE,tex=(w,h,draw)=>{co
     cream:new THREE.MeshLambertMaterial({color:0xe6dfd0,emissive:0x141210}),col:new THREE.MeshLambertMaterial({color:0x8a2f2a,emissive:0x140606}),tile:new THREE.MeshLambertMaterial({color:0x3c4a55,emissive:0x080a0c}),stone:new THREE.MeshLambertMaterial({color:0xb8b1a2,emissive:0x141210})}};
 CX.lmWall=(lm,X)=>lm.shape==='hive'?lmMats(X).hive:lm.shape==='dark'?lmMats(X).dark:null;
 let BLINK=null;
-CX.tick=(dt,T)=>{if(BLINK)BLINK.visible=(performance.now()%1600)<800};
+CX.tick=(dt,T)=>{if(BLINK)BLINK.visible=(performance.now()%1600)<800;busPplTick()};
 CX.landmark=(lm,b,X)=>{(window.__lmT=window.__lmT||[]).push([lm.n,Math.round(b.h)]);if(lm.shape==='crown'||lm.shape==='step'){towerTop(lm.shape,b,X);return}
   if(lm.shape!=='dark')return;const THREE=X.THREE,M=lmMats(X),f=footAxis(b.pts);   // 꼭대기 흰 띠
   const g=extrude(THREE,b.pts,f.x,f.z,4);const m=new THREE.Mesh(g,M.white);m.position.set(f.x,b.h-5,f.z);m.scale.set(1.012,1,1.012);X.scene.add(m)};
@@ -223,18 +223,22 @@ CX.init=X=>{const THREE=X.THREE,L=(c,e)=>new THREE.MeshLambertMaterial({color:c,
     put(new THREE.BoxGeometry(3.8,.06,IL-4),GLASS,cx,cz,ry,0,3.12,0);for(let z=-IL/2+2;z<=IL/2-2;z+=3)put(new THREE.BoxGeometry(3.8,.08,.08),MET,cx,cz,ry,0,3.07,z);   // 지붕 살(3m마다)
     for(const s of [-1,1]){put(new THREE.BoxGeometry(.08,.3,IL-4),BLUE,cx,cz,ry,s*1.9,2.98,0);put(new THREE.BoxGeometry(3.8,.3,.08),BLUE,cx,cz,ry,0,2.98,s*(IL/2-2))}
     for(const s of [-1,1]){put(new THREE.CylinderGeometry(.05,.05,2.2,6),MET,cx,cz,ry,-1.2,1.3,s*(IL/2-.8));put(new THREE.BoxGeometry(.5,.6,.04),BLUE,cx,cz,ry,-1.2,2.15,s*(IL/2-.8))}   // 앞뒤 끝 파란 정류장 기둥
-    for(let k=0;k<6;k++){const r=rr(),lx=(k%2?.55:-.55)+(r-.5)*.3,lz=-IL/2+6+k*5.2+r*2,face=ry+(k%2?-1:1)*Math.PI/2+(r-.5)*.8;   // 기다리는 사람: 엔진 행인과 같은 모양·비율(상자 몸통·공 머리·다리·팔), 서 있는 자세, 차도 쪽을 봄
+    const ST=[];    for(let k=0;k<6;k++){const r=rr(),lx=(k%2?.55:-.55)+(r-.5)*.3,lz=-IL/2+6+k*5.2+r*2,face=ry+(k%2?-1:1)*Math.PI/2+(r-.5)*.8;   // 기다리는 사람: 엔진 길 행인과 같은 생김새(X.pedCrowd, 2026-12-11 예전 상자 몸에서 바꿈). 자리만 적어 두고 busPplTick이 그린다
      const cl=CLR[(k*5+Math.floor(r*7))%CLR.length],pa=PNT[(k+Math.floor(r*3))%PNT.length],sk=SKN[(k*3+Math.floor(r*5))%SKN.length],[px,pz]=[cx+Math.cos(ry)*lx+Math.sin(ry)*lz,cz-Math.sin(ry)*lx+Math.cos(ry)*lz];
-     const part=(g,col,x,y)=>{const o=new THREE.Object3D();o.position.set(px+Math.cos(face)*x,.2+y,pz-Math.sin(face)*x);o.rotation.y=face;o.updateMatrix();g.applyMatrix4(o.matrix);const n=g.index?g.toNonIndexed():g,c=new THREE.Color(col),A=new Float32Array(n.attributes.position.count*3);for(let i=0;i<A.length;i+=3){A[i]=c.r;A[i+1]=c.g;A[i+2]=c.b}n.setAttribute('color',new THREE.BufferAttribute(A,3));PPL.push(n)};
-     part(new THREE.BoxGeometry(.15,.84,.17),pa,-.1,.42);part(new THREE.BoxGeometry(.15,.84,.17),pa,.1,.42);part(new THREE.BoxGeometry(.44,.62,.26),cl,0,1.15);
-     part(new THREE.BoxGeometry(.11,.6,.11),cl,-.28,1.16);part(new THREE.BoxGeometry(.11,.6,.11),cl,.28,1.16);part(new THREE.SphereGeometry(.13,10,8),sk,0,1.6)}
+     ST.push([px,pz,face,.86+r*.08])}
+     BUSPPL.push({x:cx,z:cz,p:ST});
     CX.carBoxes.push([+cx.toFixed(2),+cz.toFixed(2),IL/2,IW/2,+ry.toFixed(4)]);window.__busStops.push({x:+cx.toFixed(1),z:+cz.toFixed(1)})}
    const LM=(c,e,o)=>Object.assign(L(c,e),o||{});
    for(const [list,m] of [[SLAB,L(0x8d8f98,0x16171b)],[CURB,L(0xe2c84a,0x2a2410)],[MET,L(0xc9ced8,0x202228)],[GLASS,LM(0x8ccaf0,0x2c5578,{transparent:true,opacity:.72,depthWrite:false})],[BLUE,L(0x1f6fe0,0x0c2a66)]])
     if(list.length)X.scene.add(new THREE.Mesh(merge(THREE,list),m));
-   if(PPL.length){const g=merge(THREE,PPL),C=[];for(const p of PPL)C.push(...p.attributes.color.array);g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));X.scene.add(new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true,emissive:0x15151a})))}}
+   BUSX=X}
   function rr(){return (rr.s=(rr.s||7)*16807%2147483647)/2147483647}
   window.__exits=CX.exits;window.__scene=X.scene;CX.cam=()=>X.camera};   // 시험용(출구 스크린샷, CX.cam은 perf.js·weight.js가 쓴다)
+// 정류장에서 기다리는 사람(정류장마다 6명 한 묶음): 엔진 행인은 CX.init 뒤에 생기므로 가까이 간 정류장만 그때 만든다. 260m 밖은 숨긴다
+const BUSPPL=[];let BUSX=null;window.__busPpl=BUSPPL;   // 시험용
+const busPplTick=()=>{const X=BUSX,cam=X&&X.camera;if(!cam||!X.pedCrowd)return;for(const S of BUSPPL){const near=Math.hypot(S.x-cam.position.x,S.z-cam.position.z)<260;
+  if(near&&!S.C){const C=S.C=X.pedCrowd(S.p.length);let sd=1+Math.round(Math.abs(S.x*7+S.z*13))%9973;const R=()=>(sd=(sd*16807)%2147483647)/2147483647;S.p.forEach(([x,z,h,sc],i)=>{C.look(i,R);C.put(i,x,.2,z,h,sc,{aL:.04,aR:-.04})});C.done();C.flush();S.on=true}
+  else if(S.C&&S.on!==near){S.C.show(near);S.on=near}}};
 // 같은 재질 조각들을 덩어리 하나로 (위치·법선·uv만)
 const merge=(THREE,list)=>{const P=[],N=[],U=[];for(let g of list){if(g.index)g=g.toNonIndexed();P.push(...g.attributes.position.array);N.push(...g.attributes.normal.array);U.push(...g.attributes.uv.array)}
   const m=new THREE.BufferGeometry();m.setAttribute('position',new THREE.Float32BufferAttribute(P,3));m.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));m.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));m.computeBoundingSphere();return m};
@@ -375,7 +379,7 @@ function dunkin(X){const THREE=X.THREE,e=CX.exits.find(v=>v.name==='GANGNAM Exit
   const W=8,pl=(w,h,m,y,z)=>{const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);o.position.set(0,y,z);g.add(o);return o};
   pl(W+.6,1.9,new THREE.MeshBasicMaterial({color:0xcfc6b8}),4.55,.02);   // 유리 위 벽
   pl(W,1.1,B(sign),4.8,.1);   // 간판은 엔진 1층 선반(4m 높이) 위
-  walkIn(X,X.scene,{name:'dunkin',x:wx-nx*.12,z:wz-nz*.12,nx,nz,w:W,d:6,gh:3.6,k:{wall:0xfff0e0,wallE:0x40302a,floor:0xe8d8c8,floorE:0x241a14,counter:0xff671f,top:0xf4f0ea,table:0xffffff,chair:0xe11383,frame:0x555560,board:'#e11383',boardInk:'#fff'}});   // 2026-12-11 사용자 선택: 걸어 들어가는 가게
+  X.walkIn({name:'dunkin',x:wx-nx*.12,z:wz-nz*.12,nx,nz,w:W,d:6,gh:3.6,k:{wall:0xfff0e0,wallE:0x40302a,floor:0xe8d8c8,floorE:0x241a14,counter:0xff671f,top:0xf4f0ea,table:0xffffff,chair:0xe11383,frame:0x555560,board:'#e11383',boardInk:'#fff'}},X.scene);   // 2026-12-11 사용자 선택: 걸어 들어가는 가게
   const aw=pl(W,1.1,B(awn,{side:THREE.DoubleSide}),3.0,.55);aw.rotation.x=.75;
   const d=new THREE.Mesh(new THREE.TorusGeometry(1.1,.48,12,24),new THREE.MeshLambertMaterial({color:0xff7ab4,emissive:0xa83a70}));d.position.set(W/2-.4,7,.7);g.add(d);
   const sp=new THREE.MeshBasicMaterial({color:0xffffff});for(let i=0;i<10;i++){const a=i/10*6.283,q=new THREE.Mesh(new THREE.BoxGeometry(.28,.07,.07),sp);q.position.set(W/2-.4+Math.cos(a)*1.1,7+Math.sin(a)*1.1,.7+.46);q.rotation.z=a*2.3;g.add(q)}
@@ -400,54 +404,9 @@ function roadEdge(px,pz,road){const M=window.CITY_MAP,N=M.nodes,rid=M.names.inde
   if(!best||best.d>32)for(const [,b] of C){const e=edgeOf(b);if(e&&(!best||e.d<best.d))best=e}   // 가장 가까운 건물이 큰길에서 멀면(지도에 빠진 건물) 근처에서 큰길에 가장 가까운 벽
   return best}
 // 걸어 들어가는 가게(2026-12-11 사용자 요청 "스타벅스 치킨집 바나프레소 다 들어갈 수 있게", CU와 같은 방식: 통유리 + 가운데 열린 문 + 가게 안)
-// 엔진 건물 벽은 뚫을 수 없어서, 가게 안을 먼저 그리고(renderOrder -0.8) 벽 바로 앞 투명 판(-0.7, 색 없이 깊이만 씀)이 그 자리의 벽을 가린다. 안에서는 그 판이 뒷면이라 안 그려져 밖이 보임.
-// 부딪힘: 처음 가까이 오면 그 건물(b)에 open을 붙여 가게 자리를 건물에서 빼고, CX.walkBlock이 유리·벽·가구를 막아 문으로만 드나듦. o: {x,z 벽 위 가운데, nx,nz 바깥 방향, w 폭, d 깊이, gh 유리 높이, k 꾸밈}
-const WI=[];
+// 엔진 기능 X.walkIn(o,부모)으로 옮김(2026-12-11 어려운 일 14, 쓰는 법 docs/HANDOFF.md "어려운 일 14: X.walkIn"). o: {x,z 벽 위 가운데, nx,nz 바깥 방향, w 폭, d 깊이, gh 유리 높이, k 꾸밈}
 // 걸어 들어가는 가게가 엔진 건물 벽에 있으면 엔진 기본 1층 상점·차양(벽 앞 0.07m)이 유리를 가려서 그 건물은 기본 상점을 뺀다. 점 = 가게 문에서 건물 안쪽 1m(시험 창 __wi로 잰 값)
-{const NS=[[82.2,306.3],[-145.1,-282.9],[-169.3,-359.6],[-115.7,-399]],inP=(P,x,z)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}return c};   // 던킨·지오다노·파이브가이즈·CGV
- const cb=CX.building;CX.building=(b,X)=>{for(const q of NS)if(inP(b.pts,q[0],q[1]))b.noShop=true;return cb?cb(b,X):false}}
-function walkIn(X,par,o){const THREE=X.THREE,K=o.k,w=o.w,d=o.d,gh=o.gh||3.6,DH=o.dh||1.1,g=new THREE.Group();g.position.set(o.x,0,o.z);g.rotation.y=Math.atan2(o.nx,o.nz);par.add(g);
-  const L=(c,e)=>new THREE.MeshLambertMaterial({color:c,emissive:e==null?0x000000:e,side:THREE.DoubleSide}),rects=[];
-  const add=(geo,m,ro)=>{const me=new THREE.Mesh(geo,m);me.renderOrder=ro==null?-.8:ro;g.add(me);return me};
-  const bx=(u,y,s,a,b,c,m,blk)=>{add(new THREE.BoxGeometry(a,b,c).translate(u,y,-s),m);if(blk)rects.push([u-a/2,u+a/2,s-c/2,s+c/2])};
-  const wm=L(K.wall,K.wallE),fm=L(K.floor,K.floorE),cm=L(0xfffbea,0xe0d8bc);
-  add(new THREE.PlaneGeometry(w,d).rotateX(-Math.PI/2).translate(0,.03,-d/2),fm);add(new THREE.PlaneGeometry(w,d).rotateX(Math.PI/2).translate(0,gh,-d/2),cm);
-  for(const u of [-w/2,w/2])add(new THREE.PlaneGeometry(d,gh).rotateY(Math.PI/2).translate(u,gh/2,-d/2),wm);
-  add(new THREE.PlaneGeometry(w,gh).translate(0,gh/2,-d),wm);
-  for(let u=-w/2+1.5;u<w/2-1;u+=2.6)bx(u,gh-.06,d/2,.4,.08,d*.6,L(0xffffff,0xfff4d0));   // 천장 등
-  // 안쪽 벽: 계산대 + 메뉴판
-  const cw=Math.min(w*.55,6);bx(w/4-cw/4,.55,d-1,cw,1.1,.7,L(K.counter,K.counterE),1);bx(w/4-cw/4,1.12,d-1,cw+.06,.06,.76,L(K.top||0xe8e4dc));
-  for(let i=0;i<3;i++)bx(w/4-cw/4-cw/2+.5+i*.7,1.4,d-1.1,.4,.5,.4,L(i?0x888888:0x333333));   // 커피 기계·포스기
-  {const [c,x]=X.cnv(256,64);x.fillStyle=K.board||'#222';x.fillRect(0,0,256,64);x.fillStyle=K.boardInk||'#eee';for(let r=0;r<3;r++)for(let k=0;k<3;k++)x.fillRect(12+k*82,12+r*16,60-((r*7+k*5)%22),6);
-   const t=new THREE.CanvasTexture(c);add(new THREE.PlaneGeometry(cw,1).translate(w/4-cw/4,2.4,-d+.03),new THREE.MeshLambertMaterial({map:t,emissive:0xffffff,emissiveMap:t}))}
-  // 탁자 + 의자(문 앞 통로는 비움)
-  const tm=L(K.table,K.tableE),sm=L(K.chair);let rkM=null;
-  if(K.rack){const [c,x]=X.cnv(128,64);x.fillStyle='#ddd';x.fillRect(0,0,128,64);const C=['#d7262e','#f4f1ea','#1f5fbf','#222','#8fb8de','#e8d8b0'];for(let i=0;i<16;i++){x.fillStyle=C[i%6];x.fillRect(i*8,8,7,52)}x.fillStyle='#888';x.fillRect(0,4,128,4);const t=new THREE.CanvasTexture(c);rkM=new THREE.MeshLambertMaterial({map:t,emissive:0x404040})}
-  const nc=Math.max(1,Math.floor((w-1.2)/2.2));   // 2026-12-11 사용자 "커피집도 테이블과 의자": 가운데 맞춘 줄, 문 앞(첫 줄 가운데)만 비움
-  for(let s=1.6;s<d-2;s+=1.8)for(let k=0;k<nc;k++){const u=(k-(nc-1)/2)*2.2;if(Math.abs(u)<DH+.8&&s<3)continue;
-    if(K.empty)continue;if(K.rack){bx(u,1,s,1.7,1.5,.45,rkM,1);continue}   // rack: 옷 가게 옷걸이(알록달록 옷), empty: 가구 없음(영화관 로비)
-    bx(u,.72,s,.75,.05,.75,tm,1);bx(u,.36,s,.1,.7,.1,tm);for(const q of [-.65,.65])bx(u+q,.23,s,.4,.46,.4,sm,1)}
-  // 통유리 + 창틀 + 열린 문(양옆으로 밀린 유리문 두 장)
-  const glM=new THREE.MeshLambertMaterial({color:0xcfe0e6,transparent:true,opacity:.2,depthWrite:false,side:THREE.DoubleSide}),frM=L(K.frame||0x3a3c40);
-  for(const [u0,u1] of [[-w/2,-DH],[DH,w/2]]){add(new THREE.PlaneGeometry(u1-u0,gh).translate((u0+u1)/2,gh/2,.05),glM,0);
-    const n=Math.max(1,Math.round((u1-u0)/1.6));for(let k=0;k<=n;k++)add(new THREE.BoxGeometry(.07,gh,.08).translate(u0+(u1-u0)*k/n,gh/2,.05),frM,0)}
-  add(new THREE.BoxGeometry(w,.08,.1).translate(0,.04,.05),frM,0);add(new THREE.BoxGeometry(w,.1,.1).translate(0,gh-.05,.05),frM,0);add(new THREE.BoxGeometry(2*DH+.1,.22,.16).translate(0,2.55,.05),frM,0);
-  {const pw=Math.min(1.05,w/2-DH-.05);for(const sg of [-1,1])add(new THREE.PlaneGeometry(pw,2.4).translate(sg*(DH+pw/2),1.22,-.08),glM,0)}
-  add(new THREE.PlaneGeometry(2*DH,1).rotateX(-Math.PI/2).translate(0,.025,.6),L(0x262626),0);
-  // 벽 가림 판: 색은 안 쓰고 깊이만 → 그 자리 벽이 안 그려져 가게 안이 보인다(앞면만: 안에서는 안 그려짐)
-  add(new THREE.PlaneGeometry(w,gh).translate(0,gh/2,.02),new THREE.MeshBasicMaterial({colorWrite:false}),-.7);
-  {const i=WI.findIndex(q=>q.name===o.name);if(i>=0)WI.splice(i,1)}   // 길 조각을 다시 만들 때 겹치지 않게
-  WI.push({X,x:o.x,z:o.z,nx:o.nx,nz:o.nz,w,d,DH,rects,b:null,name:o.name});return g}
-const wiLocal=(e,x,z)=>{const dx=x-e.x,dz=z-e.z;return {u:dx*e.nz-dz*e.nx,s:-(dx*e.nx+dz*e.nz)}};
-{const wb0=CX.walkBlock;CX.walkBlock=(x,z,y)=>{for(const e of WI){const q=wiLocal(e,x,z);if(q.u<-e.w/2-6||q.u>e.w/2+6||q.s<-6||q.s>e.d+6)continue;
-    if(!e.b){const c=wiLocal(e,0,0);const ix=e.x-e.nx*e.d/2,iz=e.z-e.nz*e.d/2,b=e.X.inBuilding(ix,iz,0);
-      if(b){e.b=b;const o0=b.open,E=e;b.open=(x,z)=>{const q=wiLocal(E,x,z);return (q.u>-E.w/2-1&&q.u<E.w/2+1&&q.s>-1&&q.s<E.d+1)||(o0?o0(x,z):false)}}}
-    if(q.u>-e.w/2-1&&q.u<e.w/2+1&&q.s>.04&&q.s<e.d+1){const R=.36;
-      const inRoom=q.u>-e.w/2+R&&q.u<e.w/2-R&&q.s>.3+R&&q.s<e.d-R,inDoor=Math.abs(q.u)<e.DH-R&&q.s<1.2;
-      if(!inRoom&&!inDoor)return true;
-      for(const r of e.rects)if(q.u>r[0]-R&&q.u<r[1]+R&&q.s>r[2]-R&&q.s<r[3]+R)return true;
-      return false}}
-  return wb0?wb0(x,z,y):undefined};window.__wi=WI}
+CX.noShop=[[82.2,306.3],[-145.1,-282.9],[-169.3,-359.6],[-115.7,-399]];   // 던킨·지오다노·파이브가이즈·CGV
 // 청류벽·스타벅스(서초대로74길 29 건물 서쪽 골목 벽, 나란히)·바나프레소(처음엔 강남대로 359, 2026-12-10 서초대로78길 26 삼성타운점으로 옮김) (2026-12-09 사용자 승인 시안 docs/mockups/seoul_cafe3.html 3번, 실제 사진 참조)
 // 청류벽: 흰 간판·남색 굵은 글자, 초록 천 차양, 검은 메뉴 포스터, 파란 플라스틱 의자 3개, 흰 동그라미 돌출 간판 / 스타벅스: 검은 띠·흰 글자·초록 동그라미, 나무 천장·의자 /
 // 바나프레소: 짙은 갈색 띠·흰 소문자(밤엔 분홍 네온), 분홍 안쪽·분홍 컵 진열
@@ -465,7 +424,7 @@ function shops4(X){const THREE=X.THREE,KF='"Arial","Helvetica",sans-serif',KR='"
       pl(W,1.1,B(tex(512,64,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);txt(x,w,h,'청류벽','900 50px '+KR,'#1c2f6e')})),0,4.8,.1);
       const aw=pl(W,1,C(0x1d6b3a),0,3.9,.5);aw.rotation.x=.9;aw.material.side=THREE.DoubleSide;
       pl(W-.6,3.2,B(tex(256,100,(x,w,h)=>{x.fillStyle='#ffd9a0';x.fillRect(0,0,w,h);x.fillStyle='#e9c48e';x.fillRect(0,70,w,30);x.fillStyle='#555';for(const xx of [85,170])x.fillRect(xx,0,3,h)})),0,1.75,.08);{const o=g.children[g.children.length-1];g.remove(o)}
-      walkIn(X,X.scene,{name:'cheongryu',x:E.x-E.nz*4.3-E.nx*.12,z:E.z+E.nx*4.3-E.nz*.12,nx:E.nx,nz:E.nz,w:W,d:6,gh:3.6,k:{wall:0xf4f2ee,wallE:0x3a3a38,floor:0x9a9890,floorE:0x1c1c1a,counter:0x1c2f6e,top:0xeeeeee,table:0xd9d4c8,chair:0x2a6fd6,board:'#fff',boardInk:'#1c2f6e'}});
+      X.walkIn({name:'cheongryu',x:E.x-E.nz*4.3-E.nx*.12,z:E.z+E.nx*4.3-E.nz*.12,nx:E.nx,nz:E.nz,w:W,d:6,gh:3.6,k:{wall:0xf4f2ee,wallE:0x3a3a38,floor:0x9a9890,floorE:0x1c1c1a,counter:0x1c2f6e,top:0xeeeeee,table:0xd9d4c8,chair:0x2a6fd6,board:'#fff',boardInk:'#1c2f6e'}},X.scene);
       pl(1.3,1.9,B(tex(64,96,(x,w,h)=>{x.fillStyle='#111';x.fillRect(0,0,w,h);x.fillStyle='#d0503a';x.fillRect(6,8,52,30);x.fillStyle='#f4e8d0';x.beginPath();x.arc(20,23,9,0,7);x.fill();x.fillStyle='#ddd';for(let i=0;i<5;i++)x.fillRect(8,46+i*9,40-i*3,3)})),2.6,1.2,.14);
       for(let i=0;i<3;i++){bx(.42,.45,.42,C(0x2a6fd6),-3.2+i*.6,.23,.6)}
       const sg=new THREE.Mesh(new THREE.CylinderGeometry(.45,.45,.1,20),B(tex(96,96,(x,w,h)=>{x.fillStyle='#fff';x.beginPath();x.arc(48,48,46,0,7);x.fill();x.strokeStyle='#1c2f6e';x.lineWidth=4;x.stroke();txt(x,w,h,'청류벽','900 24px '+KR,'#1c2f6e')})));
@@ -479,7 +438,7 @@ function shops4(X){const THREE=X.THREE,KF='"Arial","Helvetica",sans-serif',KR='"
       const sbRe=()=>document.fonts.load('900 50px Montserrat','STARBUCKS').then(f=>{if(f.length){sbDraw(sbT.image.getContext('2d'),512,64);sbT.needsUpdate=true}}).catch(()=>{});
       try{let l=document.getElementById('mont900');if(l)sbRe();else{l=document.createElement('link');l.id='mont900';l.rel='stylesheet';l.onload=sbRe;l.href='https://fonts.googleapis.com/css2?family=Montserrat:wght@900&text=STARBUCKS&display=swap';document.head.appendChild(l)}}catch(e){}
       pl(W-.6,3.2,B(tex(256,100,(x,w,h)=>{x.fillStyle='#ffe0a8';x.fillRect(0,0,w,h);x.fillStyle='#7a5233';x.fillRect(0,0,w,14);for(let i=0;i<5;i++){x.fillStyle='#fff6d0';x.beginPath();x.arc(26+i*50,24,5,0,7);x.fill();x.fillStyle='#7a5233';x.fillRect(16+i*50,72,22,4);x.fillRect(25+i*50,76,4,24)}})),0,1.75,.08);{const o=g.children[g.children.length-1];g.remove(o)}
-      walkIn(X,X.scene,{name:'starbucks',x:E.x+E.nz*4.3-E.nx*.12,z:E.z-E.nx*4.3-E.nz*.12,nx:E.nx,nz:E.nz,w:W,d:6,gh:3.6,k:{wall:0xe9dcc4,wallE:0x3a3226,floor:0x7a5534,floorE:0x221508,counter:0x3e2a1c,top:0xd8d0c0,table:0x8a6440,chair:0x00704a,board:'#1e3932',boardInk:'#e8e0cc'}});done.starbucks=E}
+      X.walkIn({name:'starbucks',x:E.x+E.nz*4.3-E.nx*.12,z:E.z-E.nx*4.3-E.nz*.12,nx:E.nx,nz:E.nz,w:W,d:6,gh:3.6,k:{wall:0xe9dcc4,wallE:0x3a3226,floor:0x7a5534,floorE:0x221508,counter:0x3e2a1c,top:0xd8d0c0,table:0x8a6440,chair:0x00704a,board:'#1e3932',boardInk:'#e8e0cc'}},X.scene);done.starbucks=E}
     done.cheongryu=E}
   // 바나프레소 삼성타운점(서초대로78길 26 강남선인빌딩, 지도 bld 2812). 2026-12-10 사용자 선택 시안 seoul_banapresso_samsungtown 2번:
   // 앞문(78길 쪽 면)은 정식 가게, 후문(강남대로55길 쪽 면 남쪽, 오벨리스크 CU 뒤와 마주 봄)은 작은 유리문 + 세로 돌출 간판. 강남대로 359 지점은 사용자 선택으로 없앰
@@ -489,13 +448,13 @@ function shops4(X){const THREE=X.THREE,KF='"Arial","Helvetica",sans-serif',KR='"
     pl(W+.4,1.9,C(0x2b1d18),0,4.55,.02);
     R.day.push(pl(W,1.1,bnSign('#fff'),0,4.8,.1));const nt=pl(W,1.1,bnSign('#ffa6c4'),0,4.8,.11);nt.visible=false;R.night.push(nt);
     pl(W-.6,3.2,B(tex(256,100,(x,w,h)=>{x.fillStyle='#f4a294';x.fillRect(0,0,w,h);x.fillStyle='#c98a6a';x.fillRect(0,76,w,6);for(let i=0;i<9;i++){x.fillStyle='#fff';x.fillRect(14+i*26,52,14,5);x.fillStyle='#ff8fb0';x.fillRect(14+i*26,57,14,19)}x.fillStyle='#2b1d18';for(const xx of [64,128,192])x.fillRect(xx,0,3,h)})),0,1.75,.08);{const o=g.children[g.children.length-1];g.remove(o)}
-    walkIn(X,X.scene,{name:'banapresso',x:E.x-E.nx*.12,z:E.z-E.nz*.12,nx:E.nx,nz:E.nz,w:W,d:6,gh:3.6,k:{wall:0xf4a294,wallE:0x40241e,floor:0xeee4da,floorE:0x2a2420,counter:0x3a2620,top:0xf4f0ea,table:0xfafafa,chair:0xff8fb0,frame:0x2b1d18,board:'#3a2620',boardInk:'#ffc2d4'}});done.banapresso=E}
+    X.walkIn({name:'banapresso',x:E.x-E.nx*.12,z:E.z-E.nz*.12,nx:E.nx,nz:E.nz,w:W,d:6,gh:3.6,k:{wall:0xf4a294,wallE:0x40241e,floor:0xeee4da,floorE:0x2a2420,counter:0x3a2620,top:0xf4f0ea,table:0xfafafa,chair:0xff8fb0,frame:0x2b1d18,board:'#3a2620',boardInk:'#ffc2d4'}},X.scene);done.banapresso=E}
   E=roadEdge(7.6,291,'Gangnam-daero 55-gil');
   if(E){const off=(7.6-E.x)*E.nz-(291-E.z)*E.nx,{g,pl,bx}=mk(E,off);   // 후문: 면 남쪽 부분(북쪽은 옆 건물 2811에 가려짐)
     pl(3.2,.8,C(0x5d6670),0,3.2,.03);   // 문 위 짙은 회색 판(아래는 걸어 들어가는 후문, 2026-12-11)
     pl(2.4,.55,bnSign('#fff',52),0,3.3,.06);
     pl(2.2,2.7,B(tex(128,160,(x,w,h)=>{x.fillStyle='#2b1d18';x.fillRect(0,0,w,h);x.fillStyle='#f4a294';x.fillRect(8,8,52,152);x.fillRect(68,8,52,152);x.fillStyle='#c98a6a';x.fillRect(8,100,112,4);x.fillStyle='#ddd';x.fillRect(54,70,3,24);x.fillRect(71,70,3,24)})),0,1.35,.06);{const o=g.children[g.children.length-1];g.remove(o)}
-    walkIn(X,X.scene,{name:'banapressoBack',x:E.x+E.nz*off-E.nx*.12,z:E.z-E.nx*off-E.nz*.12,nx:E.nx,nz:E.nz,w:3,d:5.5,gh:2.8,dh:.8,k:{wall:0xf4a294,wallE:0x40241e,floor:0xeee4da,floorE:0x2a2420,counter:0x3a2620,top:0xf4f0ea,table:0xfafafa,chair:0xff8fb0,frame:0x2b1d18,board:'#3a2620',boardInk:'#ffc2d4'}});
+    X.walkIn({name:'banapressoBack',x:E.x+E.nz*off-E.nx*.12,z:E.z-E.nx*off-E.nz*.12,nx:E.nx,nz:E.nz,w:3,d:5.5,gh:2.8,dh:.8,k:{wall:0xf4a294,wallE:0x40241e,floor:0xeee4da,floorE:0x2a2420,counter:0x3a2620,top:0xf4f0ea,table:0xfafafa,chair:0xff8fb0,frame:0x2b1d18,board:'#3a2620',boardInk:'#ffc2d4'}},X.scene);
     // 세로 돌출 간판: 벽에서 튀어나와 골목 양쪽에서 보임(밤엔 분홍 네온)
     const vs=col=>B(tex(64,256,(x,w,h)=>{x.fillStyle='#3a2620';x.fillRect(0,0,w,h);if(col!=='#fff'){x.shadowColor='#ff4f8a';x.shadowBlur=10}x.save();x.translate(w/2,h/2);x.rotate(Math.PI/2);x.font='bold 40px '+KF;x.fillStyle=col;x.textAlign='center';x.textBaseline='middle';x.fillText('banapresso',0,2);x.restore()}),{side:THREE.DoubleSide});
     bx(.06,.06,.7,C(0x222222),1.9,3.9,.35);bx(.06,.06,.7,C(0x222222),1.9,2.3,.35);
@@ -512,7 +471,7 @@ function shops4(X){const THREE=X.THREE,KF='"Arial","Helvetica",sans-serif',KR='"
       x.font='bold 26px '+KR;x.fillStyle='#d6201c';x.fillText('마늘·어니언',w*.86,h/2+3)})),0,4.8,.1);
     pl(NW-.4,3.2,B(tex(512,100,(x,w,h)=>{x.fillStyle='#ffe2a8';x.fillRect(0,0,w,h);x.fillStyle='#b5652a';for(let i=0;i<14;i++){const xx=14+i*36;if(xx>226&&xx<290)continue;x.fillRect(xx,58,22,5);x.fillRect(xx+9,63,4,30)}
       x.fillStyle='#2b2420';for(let i=1;i<6;i++)x.fillRect(i*w/6-2,0,4,h);x.fillStyle='#222';x.fillRect(236,24,44,76);x.fillStyle='#fff1cf';x.fillRect(241,28,34,72)})),0,1.75,.08);{const o=g.children[g.children.length-1];g.remove(o)}
-    walkIn(X,X.scene,{name:'nolan',x:E.x+E.nz*off-E.nx*.12,z:E.z-E.nx*off-E.nz*.12,nx:E.nx,nz:E.nz,w:NW-.4,d:7,gh:3.6,k:{wall:0xffe2a8,wallE:0x40301a,floor:0xcdb894,floorE:0x241c10,counter:0xd6201c,table:0xb5652a,chair:0x7a3a14,board:'#ffd21f',boardInk:'#d6201c'}});
+    X.walkIn({name:'nolan',x:E.x+E.nz*off-E.nx*.12,z:E.z-E.nx*off-E.nz*.12,nx:E.nx,nz:E.nz,w:NW-.4,d:7,gh:3.6,k:{wall:0xffe2a8,wallE:0x40301a,floor:0xcdb894,floorE:0x241c10,counter:0xd6201c,table:0xb5652a,chair:0x7a3a14,board:'#ffd21f',boardInk:'#d6201c'}},X.scene);
     done.nolan=E}
   // 맥도날드 서초뱅뱅점(강남대로 305 현대렉시온 1층, 2026-12-09 사용자 승인 시안 seoul_mcd 2번, 사용자가 보낸 실제 사진 docs/mockups/seoul_mcd_ref.jpg)
   // 짙은 회색 줄무늬 띠(McCafé·노란 M·흰 McDonald's) / 나무 판 벽 / 검은 띠(McCafé·M) 아래 유리 앞면, 창 안 메뉴 사진 5장, 유리 문
@@ -524,7 +483,7 @@ function shops4(X){const THREE=X.THREE,KF='"Arial","Helvetica",sans-serif',KR='"
     const wood=B(tex(256,128,(x,w,h)=>{x.fillStyle='#9c5a32';x.fillRect(0,0,w,h);for(let i=0;i<32;i++){x.fillStyle=i%3?'#8a4c2c':'#a86438';x.fillRect(0,i*4,w,1.5)}})),GW=MW-2.4;
     pl(MW,2.3,wood,0,4.15,.04);for(const sg of [-1,1])pl(1.2,3,wood,sg*(GW/2+.6),1.5,.04);   // 나무 판 벽(가운데 유리 자리는 비움)
     pl(GW,.6,B(tex(256,24,(x,w,h)=>{x.fillStyle='#1d1d1f';x.fillRect(0,0,w,h);x.textBaseline='middle';x.font='italic bold 12px Georgia,serif';x.fillStyle='#fff';x.fillText('McCafé',96,13);x.font='900 20px Arial,sans-serif';x.fillStyle='#ffbc0d';x.fillText('M',150,13)})),0,3.3,.08);
-    walkIn(X,X.scene,{name:'mcdonalds',x:E.x-E.nx*.12,z:E.z-E.nz*.12,nx:E.nx,nz:E.nz,w:GW,d:8,gh:3,k:{wall:0xf2ece2,wallE:0x3a342c,floor:0x6a5444,floorE:0x1a120c,counter:0x1d1d1f,top:0xdddddd,table:0x9c5a32,chair:0xffbc0d,frame:0x1d1d1f,board:'#1d1d1f',boardInk:'#ffbc0d'}});   // 2026-12-11 사용자 선택: 창 그림 대신 걸어 들어가는 가게
+    X.walkIn({name:'mcdonalds',x:E.x-E.nx*.12,z:E.z-E.nz*.12,nx:E.nx,nz:E.nz,w:GW,d:8,gh:3,k:{wall:0xf2ece2,wallE:0x3a342c,floor:0x6a5444,floorE:0x1a120c,counter:0x1d1d1f,top:0xdddddd,table:0x9c5a32,chair:0xffbc0d,frame:0x1d1d1f,board:'#1d1d1f',boardInk:'#ffbc0d'}},X.scene);   // 2026-12-11 사용자 선택: 창 그림 대신 걸어 들어가는 가게
     done.mcdonalds=E}
   window.__shops4=done;return R}
 function shops3(X){const THREE=X.THREE,KF='"Arial","Helvetica",sans-serif',done={};
@@ -534,7 +493,7 @@ function shops3(X){const THREE=X.THREE,KF='"Arial","Helvetica",sans-serif',done=
     const pl=(w,h,m,y,z)=>{const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);o.position.set(0,y,z);g.add(o);return o};return {g,pl}};
   const txt=(x,w,h,s,font,col,ls)=>{x.font=font;x.fillStyle=col;x.textAlign='center';x.textBaseline='middle';if(ls&&'letterSpacing' in x)x.letterSpacing=ls;x.fillText(s,w/2,h/2+2)};
   const shopFront=(pl,W,signTex,winTex,wallCol,E,k,nm)=>{pl(W+.6,1.9,new THREE.MeshBasicMaterial({color:wallCol}),4.55,.02);pl(W,1.1,B(signTex),4.8,.1);   // 간판은 엔진 1층 선반(4m) 위
-    walkIn(X,X.scene,{name:nm,x:E.x-E.nx*.12,z:E.z-E.nz*.12,nx:E.nx,nz:E.nz,w:W,d:7,gh:3.6,k})};   // 2026-12-11 사용자 선택: 창 그림 대신 걸어 들어가는 가게
+    X.walkIn({name:nm,x:E.x-E.nx*.12,z:E.z-E.nz*.12,nx:E.nx,nz:E.nz,w:W,d:7,gh:3.6,k},X.scene)};   // 2026-12-11 사용자 선택: 창 그림 대신 걸어 들어가는 가게
   // 지오다노: 남색 띠 + 흰 글자, 창 안 마네킹 3개(빨강·흰·파랑 옷)
   let E=roadEdge(...W2(127.0258541,37.5004779),'Gangnam-daero');
   if(E){const W=Math.min(10,E.len-1),{pl}=mk(E);
@@ -783,7 +742,7 @@ const kbSign=(b,X)=>{const THREE=X.THREE,P=b.pts,R=[-.34,-.94];let cx=0,cz=0;for
   // 주황 실내 유리(문 하나 검정)
   const [k,kg]=X.cnv(512,128),[ke,keg]=X.cnv(512,128);kg.fillStyle=keg.fillStyle='#111';kg.fillRect(0,0,512,128);keg.fillStyle='#000';keg.fillRect(0,0,512,128);
   for(let i=0;i<5;i++){const x0=i*102+6;if(i===2){kg.fillStyle='#0d0e10';kg.fillRect(x0,6,90,122);continue}const gr=kg.createLinearGradient(0,0,0,128);gr.addColorStop(0,'#ffb36b');gr.addColorStop(1,'#f07c3a');kg.fillStyle=gr;kg.fillRect(x0,6,90,116);keg.fillStyle='#8a4420';keg.fillRect(x0,6,90,116)}
-  walkIn(X,X.CUR,{name:'kkanbu',x:mx,z:mz,nx,nz,w:W,d:7,gh:2.9,k:{wall:0xf6a565,wallE:0x4a2610,floor:0x4a3e36,floorE:0x140e0a,counter:0x161616,top:0x888888,table:0x2a2a2a,chair:0xe0262b,frame:0x111111,board:'#111',boardInk:'#ffb36b'}});   // 예전 주황 유리 그림 대신 걸어 들어가는 가게
+  X.walkIn({name:'kkanbu',x:mx,z:mz,nx,nz,w:W,d:7,gh:2.9,k:{wall:0xf6a565,wallE:0x4a2610,floor:0x4a3e36,floorE:0x140e0a,counter:0x161616,top:0x888888,table:0x2a2a2a,chair:0xe0262b,frame:0x111111,board:'#111',boardInk:'#ffb36b'}},X.CUR);   // 예전 주황 유리 그림 대신 걸어 들어가는 가게
   window.__kbSign={x:mx+nx*1.1,z:mz+nz*1.1,nx,nz}};
 const cb=CX.building;CX.building=(b,X)=>{const r=cb(b,X);if(isKB(b)){b.noShop=true;kbSign(b,X)}return r}}   // noShop: 엔진 기본 상점·차양이 간판을 가려서 뺌
 // 강남선인빌딩(서초대로78길 26, bld 2812): 바나프레소 앞문·후문(shops4)이 엔진 기본 상점·차양과 겹쳐서 기본 상점을 뺌 (2026-12-10)
