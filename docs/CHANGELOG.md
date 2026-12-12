@@ -983,3 +983,4 @@
 - 2026-12-12 블랙레드 카드 소개 문구 "Never shuts up"(사용자 선택)
 - 2026-12-12 새인물쇼군1: 207 SHOGUN 3D 시안 B·C·D 추가(men3d.html?who=shogun_b|c|d, docs/mockups/men3d_shogun_*.jpg)
 - 2026-12-12 새인물쇼군1: 선비 인물 취소(사용자 요청 "선비취소, 다시 잭의상에 넣고") — dde8fb1 되돌림, 잭 무작위 옷에 선비 다시 포함
+- 2026-12-12 새인물쇼군1: 304 IDOL 3D 시안 A·B·C(men3d.html?who=idol_a|b|c, docs/mockups/men3d_idol_abc.jpg). 새 남자 후보 301~310 제안, 사용자가 4번(IDOL) 고름
