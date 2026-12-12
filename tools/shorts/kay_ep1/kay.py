@@ -152,7 +152,10 @@ def compose(ep,W,FT):
     def spin(im,t):
         L=Image.new('RGBA',im.size,(0,0,0,0));d=ImageDraw.Draw(L);cx,cy=540,640;a0=t*2.4
         for k in range(3):
-            a=a0+k*2*math.pi/3;d.arc((cx-420,cy-130,cx+420,cy+130),math.degrees(a),math.degrees(a)+70,fill=col+(200,),width=12)
+            a=a0+k*2*math.pi/3;pts=[(cx+460*math.cos(a+j*0.03),cy+120*math.sin(a+j*0.03)) for j in range(40)]
+            pts=[p for p in pts if abs(p[0]-cx)>190]   # 얼굴 앞은 비움
+            for p,q in zip(pts,pts[1:]):
+                if abs(p[0]-q[0])<40:d.line([p,q],fill=col+(210,),width=12)
         im.alpha_composite(L.filter(ImageFilter.GaussianBlur(2)));return im
     def frame(n):
         Tn=n/FPS;st=T['st'];i=max(k for k in range(4) if st[k]<=Tn+1e-9);c=E['sc'][i];t=Tn-st[i];me=m0(i)+MD;f=max(0,min(1,(t-me+0.2)/0.4))
