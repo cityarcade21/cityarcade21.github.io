@@ -1015,4 +1015,10 @@
 - 2026-12-12 Kay 피부 그림(chars/kay/body.jpg) 무릎 붉은 점 지움: 앉아서 무릎을 굽히면 점이 늘어나 무릎이 빨갛게 보였음(사용자 지적). 본편·카지노가 함께 쓰는 그림. room1009 쪽 그림은 그대로
 - 2026-12-12 카지노 VIP 소파: Kay 다리 꼬고 앉기 2가지(A 깊게 꼬기·C 앞으로 숙이기) 무작위(kay.js KCROSS, docs/casino.md)
 - 2026-12-12 카지노 VIP 소파 다리 꼬기: 롱드레스 옆트임이 벌어질 때 속이 비어 보이던 것 메움(속 몸 조각 chars/kay/outfits/longtee_cross.json, 다리 꼬고 앉았을 때만 보임. 만드는 법 tools/casino/cross/make_under.py)
-- (0.369) 2026-12-12 배포: 기술 버튼 하나로(캐릭터기술3) + 베스 엉덩이 흔들기·전용 대사 10줄 + 캐릭터 선택 화면 모션(고유 동작·통통 튀기·옆으로 밀기·케이 기지개 6가지, idle.js v=370) + 카지노 VIP 소파 Kay 다리 꼬기 2가지·롱드레스 옆트임 메움(kay.js v=8)·Kay 무릎 붉은 점 지움 + CLAUDE.md 어려운 일 세션 16
+- 2026-12-12 새 인물 OAK(참나무 인물, 게임 미연결): 콘셉트 시안 docs/mockups/tree_char.png A안 선택, 3D 시안 4개 docs/mockups/oak_v1_4.jpg, 기록 tools/characters/makehuman/oak/README.md
+- 2026-12-12 OAK: 몸 B·얼굴 D·근육 B 확정, 머리 가지 무늬·뿌리 발가락, 게임용 모델 chars/oak/(게임 미연결)
+- 요정 반짝이 A 날개 가루: 걸을 때 날개 뒤에서 잔잔히 흘러내림(index.html kayInst K.dust·kayDust, 운전 중 숨김, 사용자 선택 A). 이름 PIXIE·소개 문구 'Small but trouble' 확정(사용자 선택)
+- 2026-12-12 네이비스4: NAVIS 손바닥 레이저(사용자 선택 B: 굵은 빔·한 손·왼손 받침, 시안 docs/mockups/navis_laser_ABCD.jpg). 걸을 때 X·왼쪽 클릭·휴대폰 새 버튼(t-atk, 부스터 자리)으로 쏨. 사거리 15m·폭 ±0.9m 가장 가까운 행인 한 명, 맞으면 충격파·뒤로 넘어짐·별+1. 휴대폰 공격 버튼은 모든 인물에(다른 인물은 PUNCH, 사용자 선택 2). 코드: index.html LZ·laser·stepLaser·kayLaser, sfx('laser')
+- (0.368) 2026-12-12 배포: 요정 날개 가루 + 인물 능력 4개(딥다크 검은 안개·악몽의 눈, 세리나 유성우·화염 고리) + 네이비스 손바닥 레이저·휴대폰 공격 버튼 #t-atk(다른 인물 PUNCH)
+- 2026-12-12 새 인물 OAK 게임 연결(8번째, 베스는 9번째): CHARS·heroChar·kayModel·KA(잭 값)·idle.js WHO·img/chars/oak.webp. 대사는 임시로 잭 대사에 이름만 Oak, 목소리·혼잣말 자막 끔(PO14)
+- (0.369) 2026-12-12 배포: 기술 버튼 하나로(캐릭터기술3) + 베스 엉덩이 흔들기·전용 대사 10줄 + 캐릭터 선택 화면 모션(고유 동작·통통 튀기·옆으로 밀기·케이 기지개 6가지, idle.js v=370) + 카지노 VIP 소파 Kay 다리 꼬기 2가지·롱드레스 옆트임 메움(kay.js v=8)·Kay 무릎 붉은 점 지움 + 새 인물 OAK(고르기 8번째, 베스 9번째, 대사는 잭 대사 이름만 Oak 임시) + CLAUDE.md 어려운 일 세션 16

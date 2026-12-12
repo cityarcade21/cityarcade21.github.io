@@ -13,6 +13,7 @@ const WHO={jack:{sig:['wave', 'watch', 'fist'],tw:22,tuck:0,tf:0,file:'jack_game
            navis:{sig:['armchk', 'scan', 'fingers'],tw:20,tuck:9,tf:0,file:'navis_game.json',arm:-31,fwd:0,el:10,leg:0,clav:0,hang:0,fz:0,fin:16,asp:284/531,cut:.47},   // 네이비스(2026-12-11): 케이 값 복사   // 블랙레드(2026-12-10): 잭 값 복사. 요정(2026-12-11): 케이 값 복사
            deepdark:{sig:['ripple', 'stare', 'beckon'],tw:20,tuck:9,tf:0,file:'deepdark_game.json',arm:-31,fwd:0,el:10,leg:0,clav:0,hang:0,fz:0,fin:30,fins:[12,42,34,18],pl:{r:30,f:-15,e:115,t:80},pr:{r:-5,f:35,e:135,t:-60},asp:284/531,cut:.47},   // 딥다크 손(2026-12-11 딥다크8 사용자 선택 B 우아한 손): fins=[검지,중지,약지,새끼] 굽힘. pl·pr 팔별 값 = 자세 C 왼손 허리·오른손 얼굴 옆 마법 손짓(2026-12-12 딥다크9 사용자 선택 B), 없으면 fin+3*i
            ember:{fx:1,sig:['flame', 'snap', 'flame2'],tw:20,tuck:0,tf:0,file:'ember_game.json',arm:-21,fwd:-3,el:8,leg:5.5,clav:-7,hang:0,fz:-18,fin:34,asp:309/583,cut:.50}};   // 세리나(2026-12-11, 파일 이름 ember): 시안 촬영과 같은 서 있기(잭 값)   // 딥다크(2026-12-11 마녀5): 케이 값 복사
+WHO.oak=Object.assign({},WHO.jack,{file:'oak_game.json'});   // 오크(2026-12-12): 잭 값 복사
 WHO.bess=Object.assign({},WHO.kay,{file:'hero_game.json',sig:['curtsy','royal','haughty']});
 /* 2026-12-12 사용자 선택(캐릭터선택화면모션1): 대기 동작 5가지 모두 + 인물별 고유 동작(sig) 3개를 섞어 랜덤. 카드를 고르면 고유 동작 하나를 바로 한다(CharIdlePlay) */
 for(const k in WHO)WHO[k].acts=[...new Set(['neck','twist','reach','roll','side',...WHO[k].sig])];   // 베스(2026-12-11 공주5): 케이 값 복사, 카드는 분홍 드레스
