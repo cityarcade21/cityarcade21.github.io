@@ -899,6 +899,19 @@
 - (0.353) 2026-12-11 배포: 메뉴 키보드 조작: 메뉴(P·Esc·Tab)에서 ↑↓·W S로 고르고 Enter·Space로 누름. 고른 버튼만 노란 테두리(#paused button.kf), 메뉴를 닫으면 지움. 게임하는법 키 목록 4개 언어 추가
 - (0.354) 2026-12-11 배포: PO9 사이렌 조금 작게(경찰 .05→.035, 구급·소방 .045→.032) + 한 번 울리면 최대 3초 + 빈도 낮춤(경찰 15초·구급소방 20초 쉼, 사용자 요청)
 - (0.354) 2026-12-11 배포: PO9 맨손 공격(내린 상태 PC X·왼쪽 클릭, 누를 때마다 잽→스트레이트→훅→어퍼컷, 맞은 행인은 넘어졌다 일어나 도망·처음 맞으면 별+1, 게임하는법 4개 언어에 X 추가). 시험 tools/tests/punch_test.js, 자세 시안 docs/mockups/punch_cands.jpg
+- 2026-12-11 공주(새 인물, 게임 미연결): 공주2 세션이 전반 다듬기(드레스 격자·주름·윗판 장식, 입체 티아라, 구두, 장갑·이마선 매끈, 눈썹) + 전신사진 3장 docs/mockups/princess_full_*.jpg. 기록 tools/characters/makehuman/princess/README.md
+- 2026-12-11 공주 다양한 각도·포즈 10장(docs/mockups/princess_pose10_*.jpg)
+- 2026-12-11 공주 make_princess.py에 KEEPBODY=1(드레스 속 몸을 지우지 않음, 마네킹 확인용) 추가
+- 2026-12-11 공주 bust_adj.py(가슴 줄이기·모으기) 후보 A·B·C, 시안 docs/mockups/princess_bust_4_dress.jpg
+- 2026-12-11 공주 가슴 B(0.2/0.12) 확정, make_all.sh 반영, 전신·포즈 사진 다시
+- 2026-12-11 공주 이름 엘리자베스(베스), 게임용 모델 princess/game(1만 5천 삼각형), 어깨 피부 뚫림 고침
+- 2026-12-11 공주 운전석 치마 후보 seat_skirt.py A·B·C, 시안 docs/mockups/princess_seat_skirt_4.jpg(승인 전)
+- 2026-12-11 공주 운전석 치마 B 다듬음(폭 묶기+매끈하게), 시안 princess_seat_skirt_B2.jpg(승인 전)
+- 2026-12-11 공주 운전석 치마 B(다듬은 것) 확정
+- 2026-12-11 베스 대사 초안 1차 50줄 docs/BESS_LINES.md(승인 전)
+- 2026-12-11 베스 대사 2차(180줄, 플러그 이중 의미 10줄 흩어 둠)·목소리 후보 7개 docs/mockups/bess_voice_7.mp3
+- 2026-12-11 공주5: 베스 게임 연결(배포 전, 카드 시안 선택 대기). chars/bess(드레스+gown_seat, 블랙 정장 suit_game.json 무작위), BLINES 180줄 + sfx/bess 180개(bf_isabella5:af_nicole5, 0.88), index.html kayInst(M,seat) _seat 조각, idle.js WHO.bess
+- 2026-12-12 공주5: 고르기 카드 2×2(가로 화면은 한 줄), 베스 문구 "Royalty at the wheel" 확정(사용자 1·1·1)
 - 2026-12-11 EMBER(이름 세리나) 날씬한 몸 후보 5종 ember_slim5.jpg, 견장을 어깨 면에 붙임
 - 2026-12-11 세리나 코트 어깨를 몸에 붙인 후보 4개 ember_shoulderfit4.jpg (shirt.py SHFIT·SHGAP·SCAP 옵션)
 - 2026-12-11 세리나 어깨 2번 확정, 허리까지 긴 머리 10종 ember_hair10.jpg (hairlen_em.py)
@@ -921,6 +934,9 @@
 - 요정 고르기 카드 대체 사진(img/chars/pixie.webp)을 날개·요술봉 있는 모습으로 다시 찍음 (요정13)
 - 운전게임 요정: 가슴 자리를 3cm 올리고 조금 모음(chars/pixie/pixie_game.json, 도구 pixie/lift.py) (픽시14)
 - (0.356) 2026-12-11 배포: 운전게임 주인공 요정(PIXIE) 추가, 요술봉·고르기 카드 날개·대체 사진
+- 2026-12-11 새 인물 NAVIS(네이비스) 3D 모델·가벼운 모델 chars/navis/(게임 미연결), 고르기 카드 3×2 시안 docs/mockups/navis_card_3x2.jpg, 기록 tools/characters/makehuman/vega/README.md
+- 2026-12-11 NAVIS: 금속 발 A(각진 장갑 발)로 chars/navis 바꿈, 대사 초안 docs/NAVIS_LINES.md, 목소리 A 선택(게임 미연결, 네이비스2)
+- 2026-12-11 NAVIS: 대사 182줄 승인, 목소리 sfx/navis 182개(Kokoro af_kore .92), tools/voice/navis_lines.py (게임 연결은 PO 세션, 네이비스2)
 - 2026-12-11 PO10: 고르기 화면 카드 위쪽 빈칸 줄임(.chF 높이를 인물 비율 309/570에 맞춤, 최대 38vh). 1쪽에 곧 추가 카드 안 보임 확인. 사진 docs/mockups/char_pages_b.jpg. 배포 요청 전
 - 2026-12-11 잭의상4: 사무라이 시안 3벌(갑옷 무사·하오리 하카마·낭인, docs/mockups/jack_samurai3.jpg). suit.py에 HAT=kabuto·kasa, SODE(어깨 가리개), SWORD(칼) 더함, 그림 tex_samurai.py 14·15·16
 - 2026-12-11 잭의상4: 미 해병대 완전군장 시안 3가지(docs/mockups/jack_usmc_full.jpg). suit.py VEST(방탄조끼·어깨 끈·탄창 주머니)·PACK(배낭)·HAT=lwh, 그림 tex_usmc_full.py 17·18·19
@@ -949,12 +965,67 @@
 - (0.359) 2026-12-11 배포: 네이비스 대사·목소리(NLINES, sfx/navis) + 주인공 딥다크(DEEPDARK) 6번째, 대사·목소리 sfx/deepdark
 - (0.360) 2026-12-11 배포(고장 수정 포함): 옷 변경 메뉴 카드 겹침 수정(#fitGrid) + 주행 엔진 소리 절반 + 맨해튼 레지던스 인 로비·그랜드 센트럴 대합실 걸어 들어가기(X.walkIn)
 - 2026-12-11 어려운 일 14: 예전 상자 군중(공원 무리·노점·마부, 파리 광장·거리, MoMA 줄, 서울·잠실 버스 정류장)을 길 행인과 같은 생김새로(X.pedCrowd put·order·sit), 크기 약 90%, 파리 군중 80→50명·가까운 사람만 그림
+- 2026-12-11 PO13: 예전 상자 모양 군중(파리 광장·서울·잠실·맨해튼 MoMA·공원 무리)을 새 행인 모습으로 바꾸기를 어려운 일 14에 넘김(사용자 선택). 요정 목소리 후보 4개 `docs/mockups/pixie_voice.mp3`(A af_sky 1.1 / B af_jessica 1.1 / C bf_lily 1.1 / D af_sky 음높이 +3반음), 사용자 선택 대기
+- 2026-12-11 PO13: 요정 목소리 사용자 선택 B(af_jessica 1.1). 대사 초안 182줄 `docs/PIXIE_LINES.md`(승인 전)
 - 요정 고르기 카드 대체 사진(img/chars/pixie.webp)을 새 가슴 자리로 다시 찍음 (픽시14)
 - 요정 고르기 카드: 요술봉을 세워 들어 별·자루가 보이게(chars/idle.js WHO.pixie wand t -60→-20, v=362), 대체 사진 다시 찍음. 걷기·달리기 자세는 그대로 (픽시14)
 - (0.361) 2026-12-12 배포: 새 인물 세리나(SERENA) 고르기 7번째·게임 연결 + 예전 상자 군중을 새 행인 모습으로(공원·파리·MoMA 줄·버스 정류장, extras.js v=101) + 요정 가슴 자리 3cm 올림·고르기 사진
 - 2026-12-11 마녀7: 딥다크 가슴 맨몸은 올리기 없음(둥근 모양), 코르셋 입은 모델만 부드럽게 2cm(softlift), 코르셋 윗선 검정 테두리 없앰. 게임 모델·고르기 카드 사진 새로 만듦
 - 2026-12-11 마녀7: 딥다크 가슴 출렁임 뼈(breast_l·r, 코트도 따라감, 가운데 앞 끈은 덜 움직임). 게임의 kayJig가 그대로 씀
 - (0.362) 2026-12-12 배포: 요정 고르기 카드 요술봉 세워 들기(idle.js v=362) + 딥다크 가슴 둥글게·코르셋 윗선 테두리 없앰·가슴 출렁임 뼈
+- 2026-12-11 딥다크: 피부 그림 이음선 색 맞춤·가슴 점 지움(chars/deepdark/body.jpg), 사진용 팔짱 자세 C (딥다크8, 배포 대기)
+- 2026-12-11 딥다크: 이마 초승달 장식 뺌(게임 모델·카드 사진) (딥다크8, 배포 대기)
+- 2026-12-11 딥다크: 카드 대기 손 모양 B(손가락별 굽힘 fins, chars/idle.js) (딥다크8, 배포 대기, idle.js?v 올릴 것)
 - (0.362) 2026-12-12 Pages 배포 단계 시간 초과(빌드는 성공)·다시 돌리기도 대기에 멈춰 이 줄로 다시 올림
 - 2026-12-11 세리나6: 세리나 전용 대사 182줄(SLINES, docs/SERENA_LINES.md, 말투 불같은 자신감)·목소리 sfx/ember(af_sarah, 재생 음량 .88)·자막 켬
+- 2026-12-12 배포 세션: 저장소 맨 위 시험 그림 undefined_*.png 8개 지움(0.340 때 잘못 들어감, ember_card_shot.js를 접두어 없이 돌리면 생김) + .gitignore
+- (0.363) 2026-12-12 배포: 세리나 전용 대사 182줄·목소리 sfx/ember·자막 + 시험 그림 undefined_*.png 지움
+- (0.363) 2026-12-12 Pages 배포 단계 시간 초과(빌드 성공)로 이 줄을 더해 다시 올림. 오늘 시간 초과 3번째(4c9e583·e6fa824·38ffd97)
+- 2026-12-11 네이비스3: NAVIS 가슴을 가운데로 모으고 둥글게(크기 3단계 그대로, breast-dist-decr 1·point-decr .5), chars/navis 다시 만듦. gear_vega.py에 LOOK nochest(가슴판만 빼기)
+- 2026-12-11 네이비스3: NAVIS 가슴 부피 65%(밑면 넓이·모양 그대로, bust_volume.py), chars/navis 다시 만듦
+- 2026-12-12 PO13: 요정(PIXIE) 전용 대사 182줄·목소리 연결(사용자 승인, af_jessica 1.1, `PLINES`, `sfx/pixie/` 182개, 음량 .98, 자막·소리 켬). 도시별 대사는 없음(네이비스와 같음). 만들기 `tools/voice/pixie_lines.py`
+- 2026-12-12 PO13: 고르기 카드 이름·설명 줄 맞춤(설명이 한 줄인 카드가 가운데로 내려앉던 것 → 단추 내용을 위쪽 맞춤, 이름 줄 높이 24px 통일). 사용자 요청
+- 요정 거북목 고침: 서기·걷기·달리기와 고르기 카드에서 목을 14도 세움(KA.pixie.nk, idle.js nk, 사용자 선택 C). 어깨 펴기 시험 값 __sb·__co 추가(기본 0). 어깨도 6도 뒤로(sb, 사용자 선택 A)
+- 요정 마법 걸린 모습(흰 띠 톱·반바지) 게임용 모델 저장: chars/pixie/pixie_magic_game.json·body_magic.jpg(게임 연결 전)
+- 요정 목 길이 85% + 키 158cm(모델 약 0.959배): chars/pixie/pixie_game.json·pixie_magic_game.json(사용자 선택 1 5)
+- (0.364) 2026-12-12 배포: 요정 거북목·어깨 말림 고침(KA.pixie nk·sb, idle.js v=365)
+- 2026-12-12 사진2: arm-ik 스킬에 앉은 자세(yoga)와 쓰는 법(opt.after·start·허벅지 위 목표·가운데 맞추기) 더함
+- 딥다크 고르기 카드 자세 C(왼손 허리·오른손 얼굴 옆 마법 손짓, 사용자 B): chars/idle.js 팔별 값 pl·pr 추가 + img/chars/deepdark.webp 다시 찍음(딥다크9)
+- (0.365) 2026-12-12 배포: 딥다크 피부 이음선·점 지움, 초승달 머리 장식 뺌, 고르기 카드 대기 손가락 굽힘(idle.js v=366)
+- 카지노 손님 요정에 요술봉(별 봉 A): 서 있거나 걸을 때 오른손에 쥐고 앉으면 숨김(casino/kay.js v=6, 사용자 선택)
+- 2026-12-12 PO13: 블랙레드 전용 대사 114줄·목소리 114개 연결(데드풀대사1 세션이 2026-12-11에 만든 것, 사용자 승인·목소리 am_puck+am_fenrir 반반 1.08, 브랜치 claude/beautiful-hamilton-1uxj4x @ 57ffb8d에서 `sfx/blackred/`·`docs/BLACKRED_LINES.md`·`tools/voice/blackred_lines.py` 가져옴). index.html `BLINES`, 음량 .74, 자막·소리 켬. door 대사 없음(사용자 요청) → `line()`이 없는 상황은 cargo·cruise로 돌림, meta(제4의 벽) 6줄은 cruise에 30% 섞음. 카드 소개 문구 "Mercenary with a mouth"(사용자 선택 3)
+- 2026-12-12 CLAUDE.md: 게임 제작 업무에는 부정적 견해 금지, 게임 캐릭터 판단 금지(사용자 요청, 모든 세션)
+- (0.366) 2026-12-12 배포: 딥다크 고르기 카드 자세(idle.js v=367) + 네이비스 가슴 65% 모델 + 요정 대사 182줄·블랙레드 대사 114줄 목소리 + 고르기 카드 줄 맞춤 + CLAUDE.md 규칙 한 줄
+- 2026-12-12 블랙레드 카드 소개 문구 "Never shuts up"(사용자 선택)
+- 2026-12-12 공주5: main 합침(인물 7명 넘기기 화면) → 2×2 대신 main 방식, 베스 8번째(3쪽). 대사 이름 BSLINES(BLINES는 블랙레드), 없는 상황은 main의 line() 대체(cargo·cruise)
+- 2026-12-12 인물 능력: 딥다크 까마귀 떼(경찰차 3초 멈춤)·세리나 화염 벽(뒤 경찰 4초 막음). 오른쪽 둥근 버튼(PC G키), 다시 쓰기 30초, 쓰는 순간 1.5초 뒤돌아보기. 시험 tools/tests/ability_shot.js (브랜치 claude/curse-ability)
+- 2026-12-12 인물 능력 조건(사용자 선택 3+무작위): 경찰에게 쫓길 때만 버튼이 보이고, 15~40초 무작위로 켜져 10초 동안만 쓸 수 있음. 불 벽 안쪽 경찰은 벽 뒤로 밀림
+- 2026-12-12 인물 능력 추가: 딥다크 검은 안개·악몽의 눈, 세리나 유성우·화염 고리. 켜질 때마다 셋 중 하나 무작위(사용자 선택 "3 3")
+- (0.367) 2026-12-12 배포: 인물 능력(딥다크 까마귀 떼·세리나 화염 벽, #b-ab·G키) + 새 인물 베스(BESS) 8번째 + 요정 목 85%·키 158cm·카지노 요정 요술봉(kay.js v=6) + 블랙레드 문구 Never shuts up + CLAUDE.md 규칙 2줄(업무 방해 금지·알몸 보기)
+- 2026-12-12 네이비스4: NAVIS 손바닥 레이저(사용자 선택 B: 굵은 빔·한 손·왼손 받침, 시안 docs/mockups/navis_laser_ABCD.jpg). 걸을 때 X·왼쪽 클릭·휴대폰 새 버튼(t-atk, 부스터 자리)으로 쏨. 사거리 15m·폭 ±0.9m 가장 가까운 행인 한 명, 맞으면 충격파·뒤로 넘어짐·별+1. 휴대폰 공격 버튼은 모든 인물에(다른 인물은 PUNCH, 사용자 선택 2). 코드: index.html LZ·laser·stepLaser·kayLaser, sfx('laser')
+- 2026-12-12 캐릭터기술3: 기술 버튼 하나(사용자 선택 A, 오른쪽 둥근 #b-ab). 걸을 때 PUNCH(잭·케이·블랙레드·딥다크·세리나)·WAND(요정)·LASER(네이비스)·SHAKE(베스), 운전할 때 딥다크·세리나 능력. #t-atk 숨김, G·X 둘 다. 요정 요술봉 위에서 내려치기(사용자 선택 A, WAND·dizzyFx). 네이비스 레이저(sweet-cray)·베스 흔들기(eloquent-mendel) 브랜치 합침. 시험 tools/tests/skill_btn_shot.js
+- 2026-12-12 캐릭터선택화면모션1: 선택 화면 모션 시안(인물별 고유 동작 후보 24개를 chars/idle.js G에 넣음 — 아직 아무 인물에도 배정 안 함, 시안 docs/mockups/char_motion.html·char_motion_ui.html·char_motion_1.mp4·char_motion_2.mp4·char_motion_sheet.jpg). 사용자 선택 전
+- 2026-12-12 캐릭터선택화면모션1(사용자 선택 3·1·2·1·1): 선택 화면 모션 적용 — 인물별 고유 동작 3개씩 랜덤(chars/idle.js WHO.sig·G) + 대기 5가지(목·허리·팔 뻗기·어깨·옆구리) 모두 켬, 카드 고르면 통통 튀고 고유 동작 바로(CharIdlePlay, .pop), 쪽 넘김은 옆으로 밀기(chPage(n,1), #chWrap.mv). 딥다크처럼 팔 자세가 따로 있는 인물은 팔 뻗기·옆구리 때 기본 팔로 되돌린 뒤 움직임. idle.js v=369
+- 요정 반짝이 A 날개 가루: 걸을 때 날개 뒤에서 잔잔히 흘러내림(index.html kayInst K.dust·kayDust, 운전 중 숨김, 사용자 선택 A). 이름 PIXIE·소개 문구 'Small but trouble' 확정(사용자 선택)
+- 2026-12-12 네이비스4: NAVIS 손바닥 레이저(사용자 선택 B: 굵은 빔·한 손·왼손 받침, 시안 docs/mockups/navis_laser_ABCD.jpg). 걸을 때 X·왼쪽 클릭·휴대폰 새 버튼(t-atk, 부스터 자리)으로 쏨. 사거리 15m·폭 ±0.9m 가장 가까운 행인 한 명, 맞으면 충격파·뒤로 넘어짐·별+1. 휴대폰 공격 버튼은 모든 인물에(다른 인물은 PUNCH, 사용자 선택 2). 코드: index.html LZ·laser·stepLaser·kayLaser, sfx('laser')
+- (0.368) 2026-12-12 배포: 요정 날개 가루 + 인물 능력 4개(딥다크 검은 안개·악몽의 눈, 세리나 유성우·화염 고리) + 네이비스 손바닥 레이저·휴대폰 공격 버튼 #t-atk(다른 인물 PUNCH)
+- 2026-12-12 베스6: 베스 기술 엉덩이 흔들기(내린 상태 PC X·왼쪽 클릭이 베스만 공격 대신 기술, 6초·걸으면 멈춤·다시 누르면 연장, 사용자 선택 B 무릎 짚고 숙여 흔들기 `HIPS`·`kayShake`·`bessShake`). 30m 안 행인 최대 12명이 앞·양옆 부채꼴로 모여 박수·환호(행인 상태 'fan', 소리 clap·whistle), 끝나면 1~2초 뒤 흩어짐. 시안 docs/mockups/bess_hips_cands.jpg, 시험 tools/tests/bess_shake_test.js·hips_sheet.js. 휴대폰 버튼은 아직 없음
+- 2026-12-12 베스6: 흔들기 전용 대사 10줄(`BSLINES.shake`, docs/BESS_LINES.md 맨 아래) + 목소리 sfx/bess/shake_0~9.mp3(bess_lines.py 그대로), 기술 시작할 때마다 한 줄(자막·목소리). 듣기 docs/mockups/bess_shake_lines.mp3
+- 2026-12-12 캐릭터선택화면모션1: 케이 기지개 6가지(사용자 선택 "전부 다", 시안 docs/mockups/kay_reach_6.png) — 'reach'가 뽑히면 kr0~kr5 중 랜덤(chars/idle.js WHO.kay.rv). 카드 3D 화면 위 여백 TALL 1.3→1.55(손끝 잘림 막음, 모든 인물). idle.js v=370
+- 2026-12-12 Kay 피부 그림(chars/kay/body.jpg) 무릎 붉은 점 지움: 앉아서 무릎을 굽히면 점이 늘어나 무릎이 빨갛게 보였음(사용자 지적). 본편·카지노가 함께 쓰는 그림. room1009 쪽 그림은 그대로
+- 2026-12-12 카지노 VIP 소파: Kay 다리 꼬고 앉기 2가지(A 깊게 꼬기·C 앞으로 숙이기) 무작위(kay.js KCROSS, docs/casino.md)
+- 2026-12-12 카지노 VIP 소파 다리 꼬기: 롱드레스 옆트임이 벌어질 때 속이 비어 보이던 것 메움(속 몸 조각 chars/kay/outfits/longtee_cross.json, 다리 꼬고 앉았을 때만 보임. 만드는 법 tools/casino/cross/make_under.py)
+- 2026-12-12 새 인물 OAK(참나무 인물, 게임 미연결): 콘셉트 시안 docs/mockups/tree_char.png A안 선택, 3D 시안 4개 docs/mockups/oak_v1_4.jpg, 기록 tools/characters/makehuman/oak/README.md
+- 2026-12-12 OAK: 몸 B·얼굴 D·근육 B 확정, 머리 가지 무늬·뿌리 발가락, 게임용 모델 chars/oak/(게임 미연결)
+- 요정 반짝이 A 날개 가루: 걸을 때 날개 뒤에서 잔잔히 흘러내림(index.html kayInst K.dust·kayDust, 운전 중 숨김, 사용자 선택 A). 이름 PIXIE·소개 문구 'Small but trouble' 확정(사용자 선택)
+- 2026-12-12 네이비스4: NAVIS 손바닥 레이저(사용자 선택 B: 굵은 빔·한 손·왼손 받침, 시안 docs/mockups/navis_laser_ABCD.jpg). 걸을 때 X·왼쪽 클릭·휴대폰 새 버튼(t-atk, 부스터 자리)으로 쏨. 사거리 15m·폭 ±0.9m 가장 가까운 행인 한 명, 맞으면 충격파·뒤로 넘어짐·별+1. 휴대폰 공격 버튼은 모든 인물에(다른 인물은 PUNCH, 사용자 선택 2). 코드: index.html LZ·laser·stepLaser·kayLaser, sfx('laser')
+- (0.368) 2026-12-12 배포: 요정 날개 가루 + 인물 능력 4개(딥다크 검은 안개·악몽의 눈, 세리나 유성우·화염 고리) + 네이비스 손바닥 레이저·휴대폰 공격 버튼 #t-atk(다른 인물 PUNCH)
+- 2026-12-12 새 인물 OAK 게임 연결(8번째, 베스는 9번째): CHARS·heroChar·kayModel·KA(잭 값)·idle.js WHO·img/chars/oak.webp. 대사는 임시로 잭 대사에 이름만 Oak, 목소리·혼잣말 자막 끔(PO14)
+- 2026-12-12 OAK: 대사 초안 docs/OAK_LINES.md 182줄, 목소리 후보 docs/mockups/oak_voice_ABCD.mp3, PO14에 게임 연결 요청(OAK 8번째·BESS 9번째)
+- 2026-12-12 OAK: 목소리 B(bm_george .86) 확정, 대사 182줄 승인, sfx/oak/ 182개, PO14에 대사·목소리 연결 요청
+- 2026-12-12 OAK 전용 대사 182줄(OLINES)·목소리 sfx/oak/ 연결, 임시 잭 대사 뺌(PO14)
+- 2026-12-12 PO15: 네이비스 피부 보라 → 네이비(사용자 확정, 시안 docs/mockups/color_navis_2.jpg의 B). chars/navis/body.jpg의 보라 색조(240~310도)를 220도·채도 1.35배·밝기 .68배로 바꾸고 카드 사진 img/chars/navis.webp 다시 찍음. 다시 만들 때 주의: vega/paint_vega.py의 skin·lip 값은 아직 보라라서 새로 구우면 같은 변환을 다시 해야 함. 블랙레드 색은 시안만(color_blackred*.jpg), 사용자 선택 대기
+- 2026-12-12 PO15: 블랙레드 빨강 → 어두운 회색(사용자 선택, 시안 docs/mockups/color_blackred_4.jpg의 B). chars/blackred/{body,cap,lens,swords}.jpg의 빨강 색조(325~30도, 채도 .1 이상)를 채도 .07배·밝기 .45배로 바꾸고 카드 사진 img/chars/blackred.webp 다시 찍음. 허리띠 노랑은 그대로
+- 2026-12-12 어려운 일 16: 다리 꼬기 다섯 명 사진 도구 tools/casino/cross/shot5.js(카지노 엔진에 다른 인물 맨몸 모델을 바꿔 끼워 A·C 자세로 찍음, 사진은 커밋 안 함)
+- (0.369) 2026-12-12 배포: 기술 버튼 하나로(캐릭터기술3) + 베스 엉덩이 흔들기·전용 대사 10줄 + 캐릭터 선택 화면 모션(고유 동작·통통 튀기·옆으로 밀기·케이 기지개 6가지, idle.js v=370) + 카지노 VIP 소파 Kay 다리 꼬기 A·C 무작위·롱드레스 옆트임 메움(kay.js v=9)·Kay 무릎 붉은 점 지움 + 새 인물 OAK(고르기 8번째, 베스 9번째, 전용 대사 182줄·목소리 sfx/oak) + 네이비스 피부 네이비·블랙레드 어두운 회색 + CLAUDE.md 어려운 일 세션 16
 - 2026-12-12 세리나6: 세리나 가슴 크기 지금의 0.55배(사용자 선택 B, ember.json maxcup 4개, 시안 docs/mockups/serena_bust_size.jpg) → chars/ember/ember_game.json·img/chars/ember.webp 다시 만듦
