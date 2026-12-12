@@ -43,7 +43,8 @@ function play(def,d){if(!K.g)return Promise.resolve();
    const used=performance.now()-st.t0;if(d&&d>used+900)await wait(d-used-900);
    await anim(def.out||900,E.io,t=>st.w=1-t);LAY.delete(L);
    if(K.g)K.g.rotation.y=r0;if(c0)Object.assign(K.cam,c0);K.gz=gz0;if(FACE.gs.length){for(const k in FACE.w)FACE.w[k]=0;FACE.apply()}};
- st.w=1;return run()}
+ const legs=!def.nocov&&/knee|leg|lift/.test(JSON.stringify(def.k)+(def.o||''));if(legs&&K.cover)K.cover(true);   // 다리를 쓰는 몸짓은 치마가 허벅지와 한 판으로(K.cover, 치마 밑단 톱니 뚫림 고침)
+ st.w=1;return run().finally(()=>{if(legs&&K.cover)K.cover(false)})}
 // ---- 자주 쓰는 손 자리(뼈 기준, x+ = K의 왼쪽, y+ 위, z+ 앞)
 const H={
  chinR:['head',[-.03,-.09,.12],[-1,-1,-.2]], chinL:['head',[.03,-.09,.12],[1,-1,-.2]],
