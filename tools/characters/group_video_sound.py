@@ -17,7 +17,16 @@ def clap():
 B=.5;hz=lambda m:440*2**((m-69)/12)
 prog=[[60,64,67,71],[57,60,64,67],[53,57,60,64],[55,59,62,67]]   # Cmaj7 Am7 Fmaj7 G
 bass=[36,33,29,31]
-for k in range(int(D/B)+1):
+import os
+CALM=os.environ.get('CALM')=='1'   # 차분한 판(2026-12-12 사용자: "배경음향이 정신없음"): 북·박수·하이햇 없이 느린 화음 깔개 + 드문 종소리
+if CALM:
+    for k in range(int(D/2)+1):
+        at=k*2.0;c=prog[k%4]
+        for m in c:
+            d=2.6;tt=np.arange(int(d*SR))/SR;e=np.minimum(1,tt/.6)*np.exp(-tt/2.2);add((np.sin(2*np.pi*hz(m)*tt)+.3*np.sin(2*np.pi*hz(m)*2*tt))*e*.06,at)
+        add(tone(hz(bass[k%4]+12),2.2,.08,.9,'sin')*.18,at)
+        for i,m in enumerate([c[0]+24,c[2]+12,c[1]+24]):add(tone(hz(m),1.0,.003,.35,'sin')*.07,at+.5+i*.5,(i-1)*.3)
+for k in (range(0) if CALM else range(int(D/B)+1)):
     at=k*B
     if at>=D:break
     add(kick(),at,0,.9)
@@ -28,7 +37,7 @@ for k in range(int(D/B)+1):
         for m in c:add(tone(hz(m),.42,.01,.12,'saw')*.07,at,0,1);add(tone(hz(m+12),.3,.005,.07,'tri')*.05,at+B*.5,.2)
     add(tone(hz(bass[(k//2)%4]),.45,.005,.18,'sq')*.28,at);add(tone(hz(bass[(k//2)%4]+12),.2,.005,.06,'sq')*.12,at+B*.5)
 # 흔들기 시작: 반짝 아르페지오
-for i,m in enumerate([84,88,91,96,100]):add(tone(hz(m),.25,.002,.08,'sin')*.18,.25+i*.06,(i-2)*.2)
+for i,m in (enumerate([84,88,91,96]) if CALM else enumerate([84,88,91,96,100])):add(tone(hz(m),.25,.002,.08,'sin')*.18,.25+i*.06,(i-2)*.2)
 # 3초 전환: 위로 휙
 d=.55;tt=np.arange(int(d*SR))/SR;f=300+2400*(tt/d)**2;sw=rng.standard_normal(len(tt));sw=np.convolve(sw,np.ones(6)/6,'same')*np.sin(np.pi*tt/d)*.35+np.sin(2*np.pi*np.cumsum(f)/SR)*np.sin(np.pi*tt/d)*.08
 if not VO:
@@ -37,7 +46,7 @@ if not VO:
 for m in [72,76,79,84]:add(tone(hz(m),1.2,.01,.5,'tri')*.08,D-1.1)
 x=np.tanh(x*1.2);x/=max(1e-9,np.abs(x).max())/.89
 if VO:
-    x*=.33;v=np.zeros_like(x)
+    x*=.3 if CALM else .33;v=np.zeros_like(x)
     for at,f in VO:
         w=wave.open(f);a=np.frombuffer(w.readframes(w.getnframes()),'<i2').astype(float).reshape(-1,w.getnchannels())/32767;w.close()
         if a.shape[1]==1:a=np.repeat(a,2,1)
