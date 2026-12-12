@@ -171,4 +171,42 @@
 - 맨몸 100장 장면: 스크래치 `p_y60.json`(shots_yoga20 × yaw 0·120·−120, EXTRA=yoga.js) + `p_b40.json`(shots_body20 + yaw ±60·줌 바꾼 20). 따로 찍어야 화면이 맞음. 흠: body20 4번 장면(팔 머리 뒤)이 팔이 얼굴 앞을 가로지름 → armIK로 바꿀 것, 줌인 몇 장 머리·발 잘림
 - 남은 흠(예전부터): 왼쪽 가슴 안쪽 멍 얼룩(피부 그림), 등 가운데 이음선, 왼쪽 엉덩이 옆 얼룩, 고개 기울이면 정수리 빈 곳, 팔짱 낄 때 팔이 가슴에 파고듦
 - 다른 인물 사진(이 세션에서 요청받아 찍음, 저장소 변화 없음): 세리나 `ember/make_ember.sh`(재료폴더에 mpfb·sysx 이름, 머리 1677), 네이비스는 `claude/sweet-cray-pnoyua` 브랜치의 `tools/characters/makehuman/vega/`(STAGE1=1 + paint_vega, 몸이 금속판 무늬라 "맨몸"은 기계 몸 — 보라 피부 몸으로 다시 찍을지 사용자 답 없음). 픽시는 어린 캐릭터라 알몸 대신 톱·마네킹만(답 없음)
+
+## 딥다크8: 팔 IK A 확정 + 스킬 + 100장 다시 (2026-12-11)
+
+- 사용자 선택 **A 뒤통수 깍지**(`back`). 스킬 `.claude/skills/arm-ik/SKILL.md`로 저장
+- 100장 장면을 저장소에 둠: `witch/shots_b40.json`(body20의 3·4번 armIK back + yaw ±60·줌 바꾼 20, 잘림 고침) / `witch/shots_y60.json`(yoga20 × yaw 0·120·−120, 0·17·18·19번 zoom 1.5). 맨몸 모델은 SOFT=·JIG= + shoes no_delete로 만든 뒤 coat·cat·moon·book·shoes 빼고 body 그림 skin_base.jpg
+- 남은 흠: 점프(18번) 손끝이 화면 위에 닿음
+
+## 딥다크8: 몸 흠 고침 (2026-12-11)
+
+- 등 가운데 선: 그림 색 차이보다 UV 이음선 양쪽 법선이 달라서였음(단색 그림으로 확인). `witch/weldn.py`로 같은 자리 점 법선을 합쳐 body `n`에 넣음(make_witch.sh 끝). 게임용은 decimate.py가 원래 맞추고 있어 게임에는 없던 흠
+- 그림: `witch/skinfix.py`(make_witch.sh가 skin_base.png에 적용) — 이음선 양쪽 색 차이 반씩 맞춤(SEAML 90px), 가슴 꼭지 아래 검은 점 지움(SPOTS), 꼭지 위 회색 그늘(멍처럼 보임) 걷어 냄(LIGHTEN)
+- 엉덩이 옆 얼룩: 그림에는 없음. 옆 빛에 손 그림자가 허벅지에 진 것(팔 든 자세로 찍으면 없음). 그림의 어두운 초승달 두 개는 엉덩이 골
+- 정수리 빈 곳: 고개 앞뒤·옆 25도에서 위에서 찍어도 보이지 않음(다시 나오면 자세·각도 기록 필요)
+- 팔짱(poses.json 셋째): 옆에서 보면 팔뚝이 가슴 밑에 파묻힘. 후보 A 지금 / B raise −8 / C raise −8·elbow −10(가슴 아래로 내려 안 파묻힘) / D raise −5·fwd −8. 사용자 선택 **C** → poses.json 반영
+- 게임: chars/deepdark/body.jpg만 바뀜(모델 json·다른 그림은 같음). 사용자 선택 "모아서 배포" — 배포 요청은 다른 작업과 함께 보낼 것(아직 안 보냄)
+- 가슴 아랫선 각짐: `witch/subdiv_bust.py`(꼭지 둘레 R 2.3 안 Loop 나누기 2번, 삼각형 2.7만→5.3만, 크기 차이 1mm 안팎). 사용자 선택 적용 → make_witch.sh 끝(게임용 모델을 만든 뒤라 게임 파일은 그대로, BUSTSD= 빈 값이면 끔)
+- 초승달 머리 장식(moon) 뺌: gear_witch.py(MOON=1이면 넣음), chars/deepdark/deepdark_game.json에서 moon 메시 지움, 카드 사진 img/chars/deepdark.webp 다시 찍음(사용자 선택, 배포 대기)
+- 기본 서 있기 손(카드 대기 동작, chars/idle.js): 손가락별 굽힘 fins 추가(없으면 예전대로), 딥다크 B 우아한 손 fin 30·fins [12,42,34,18](사용자 선택), 카드 사진 다시 찍음. 배포 때 index.html의 idle.js?v= 올려야 함
+
+## "딥다크8" → "딥다크9" 인수인계 (2026-12-11)
+
+- 브랜치 `claude/modest-bardeen-nyugcb`. 이 세션에서 한 것: 팔 IK A 확정 + 스킬 `.claude/skills/arm-ik`, 맨몸 100장 다시(장면 `witch/shots_b40.json`·`shots_y60.json`), 몸 흠(이음선 법선 weldn.py·피부 skinfix.py·가슴 둘레 Loop subdiv_bust.py·팔짱 C), 초승달 장식 뺌, 카드 대기 손 B(chars/idle.js `fins`)
+- **배포 요청 아직 안 보냄**(사용자 선택 "모아서"): 게임에 보이는 변경 3개 — chars/deepdark/body.jpg(피부), deepdark_game.json(moon 뺌), chars/idle.js 손 + img/chars/deepdark.webp. 보낼 때 index.html `idle.js?v=` 올리라고 적을 것. 보내기 직전 최신 main 합치고 그 커밋 번호로
+- 마녀7이 보낸 배포(9e978af, 가슴 SOFT 2cm·코르셋 테두리 없음·출렁임)도 실제 주소 확인 아직
+- 사용자에게 마지막으로 낸 질문(답 없음): 1 세 가지 모아 배포 요청(권장) / 2 실제 주소 확인 / 3 칵테일 드레스 다듬기(하이힐·화장 피부) / 4 몸 전체 자세 후보(허리 손·마법 손짓) / 5 전부
+- 남은 흠: 점프 사진 손끝 화면 위에 닿음, 정수리 빈 곳은 재현 못 함
+- 재료 다시 받기: 위 "마녀2 인수인계"(MPFB2·기본 재료·머리 h2667 + `pip install scipy`). 맨몸 모델: shoes에 no_delete 넣은 설정으로 `SOFT= JIG= CFG=<설정> bash witch/make_witch.sh <재료> <출력>` 뒤 coat·cat·book·shoes 빼고 body 그림 skin_base.jpg. 카드 사진은 저장소 뿌리에서 `python3 -m http.server 8802` 켜고 `node tools/characters/card_photo.js deepdark <png>`(끝나면 서버 끄기)
+
+## 딥다크9: 칵테일 드레스 하이힐·화장 피부 + 자세 후보 (2026-12-11)
+
+- 화장 피부: `MAKEUP=1 python3 -I witch/paint_witch.py <모델> <skin_base.png> <skin_mk.jpg>` → 옷 칠 없이 입술·눈화장만. 드레스 몸 tex를 이것으로
+- 하이힐: `python3 witch/heels.py <드레스 모델> <출력> kal_heels_black.jpg` — 부츠 빼고 outfits/game_heels_pump.py(MODE=room)로 딥다크 발에 펌프스를 짜고 footMorph를 몸에 바로 더함. 출력 `heel`(foot 40·toe 40·lift 0.582 모델 단위). 찍을 때 post 끝에 `;for(const s of ['l','r']){BB['foot_'+s].quaternion.multiply(qa(X,40));BB['ball_'+s].quaternion.copy(qa(X,-40))};__S.g2.position.y=0.8676;`(0.1×(−바닥 y −8.576)+0.01)
+- 순서: 드레스 몸 = SOFT=2 JIG= + shoes no_delete 설정으로 make_witch → coat·cat·book 빼고 tex skin_mk.jpg → makehuman 폴더에서 kay_outfit.py(도구 `outfits/cocktail.py`, POST는 위 칵테일 항목 그대로) → heels.py. 구두 바닥이 땅에 닿고 발 뚫림 없음
+- 종아리 뒤 세로 밝은 띠: 맨발 맨몸에서도 똑같이 보이는 조명 그림자(드레스와 무관)
+- 자세 후보(맨몸, 사진은 스크래치만): A poses.json 1(한 손 허리·짝다리) / B 두 손 허리 / C poses.json 3(마법 손짓, 손 open) / D 두 팔 펼쳐 주문(l raise 55 fwd 35 elbow 35, r raise 75 fwd 25 elbow 25, 손 open). 두 손 앞으로 내민 판은 좀비처럼 보여 버림
+- 결과(사용자 "131"): 칵테일 드레스 하이힐·화장 피부 **승인**(게임 옷 갈아입기는 아직 없음), 자세 **C 확정**(poses.json 3, 손 hr open), 가슴 모으기 시안 요청
+- 가슴 모으기 후보(맨몸 모델에 `pixie/gather.py <모델> <출력> tx`): A 지금 / B 0.12 / C 0.22 / D 0.32(가운데 맞닿음). 상반신 d 2.6·ty 1.3, 정면·35°·옆, 조명은 shots_b40 post. 사진은 스크래치만. 고르면 make_witch.sh에 gather 단계를 넣어야 함(옷·코트는 모은 몸으로 다시 만들기)
+- 가슴 모으기 결과(사용자 "1"): **A 지금 그대로**. gather 단계 넣지 않음
 - armIK 늘림(2026-12-12): 목표를 g2 좌표로 `{abs:[[손목],[손바닥]]}`, yoga 자세와 함께 쓸 때 `opt.after`(setPose가 지운 다리·몸통을 wdir로 되살리고 골반 자리 복원). 머리 공을 서 있는 몸 기준으로 재되 지금 head 뼈 자리로 옮김(앉으면 머리가 내려가서 예전엔 공이 허공에 남음). 예: 투명 의자에 앉아 손을 허벅지에 — 스크래치 shots_sit2.json
