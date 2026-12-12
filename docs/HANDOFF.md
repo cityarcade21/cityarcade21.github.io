@@ -3,6 +3,13 @@
 새 대화에서 먼저 읽는 문서입니다. 작업 규칙은 `CLAUDE.md`에 있습니다.
 2026-12-04에 사용량을 줄이려고 짧게 나눴습니다. **이 문서만 읽고 시작하고, 아래 "주제별 문서"는 그 주제를 고칠 때만 읽습니다.**
 
+## 새 인물 킹 → 오딘 (2026-12-12, 세션 "새로운인물 킹", 브랜치 `claude/dreamy-ritchie-c3903o`)
+
+- 흐름: "새로운인물 킹" → 위대한 왕 26명 3D 시안 → 위인 13~31번 → 오딘·토르, 그리스 신화 8명 → 사용자가 뉴턴·오딘·아테나 고름 → "일단 오딘만"
+- 도구·값: `tools/characters/makehuman/king/`(README). 오딘 = `figures.json`의 `O_odin`(모자·안대 없음, 오른손에 창, 흰 긴 머리·긴 수염, 회색 옷 + 털 단 푸른 망토, 옷 껍질 cloth)
+- 다시 만들기: `LOOKS=king/figures.json bash king/make_king.sh <재료> <출력> O_odin` → `HEADY=7.9 LIPS=0 SHARP=0 COVERS=cloth,skirt,shoes NORMAL_MESHES=body,cloth TARGET='{"body":4300,"cloth":1900,"eyes":200,"brows":120,"lashes":200,"shoes":480,"hair":1100,"skirt":520,"cape":816,"beard":160,"mus":160,"prop":32}' python3 decimate.py king.json tmp.json` → `LIPS=0 SHARP=0 python3 textures_game.py tmp.json game/` → `chars/odin/odin_game.json`(삼각형 약 11,900, 망토는 줄이면 털 테두리가 깨져 그대로 둠)
+- 게임 모델 `chars/odin/`(게임 미연결), 비교 `docs/mockups/odin_game_cmp.jpg`. 남은 것: 카드 이름·문구, 대사·목소리, 게임 연결(사용자에게 번호로 묻는 중)
+
 ## 의상공유1 (2026-12-12) — 케이 옷을 다른 인물에게
 - 브랜치 `claude/eager-mccarthy-zs4gr1`. 사용자 선택: 베스 = 목폴라 롱드레스 아이보리(longtee_03, 살색 하이힐), 세리나 = 장교 군복 차콜 블랙(officer_02, 검정 하이힐), 딥다크 = 검정 재킷+브라 미디엄 그레이(brasuit_03). 시안 `docs/mockups/share_{bess_longtee,serena_officer,deepdark_brasuit}.jpg`(승인 전, 게임 미반영)
 - 새 도구 `tools/characters/makehuman/outfits/kay_outfit_share.py <인물 모델.json> <옷 id> <출력.json>`(쓰는 법·조절값은 파일 머리말). 몸 점 수가 달라도 됨(피부 UV로 대응). 예전 `princess/kay_outfit_fit.py`는 베스 전용

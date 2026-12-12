@@ -1377,7 +1377,9 @@
 "t": "spear",
 "up": 4.5
 },
-"cloth": 1
+"cloth": 1,
+"cloth_smooth": 70,
+"cloth_off": 0.09
 },
 "T_thor": {
 "name": "토르",
