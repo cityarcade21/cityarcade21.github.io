@@ -25,4 +25,4 @@ window.CHECK=(i)=>{const m=__S.MS[i],{T}=__S,B=m.BB;m.g2.updateWorldMatrix(true,
   if(dm>worst){worst=dm;where=s+'.'+dw}
   o.push(s+':bend '+ang.toFixed(0)+' palm '+palm.toArray().map(x=>x.toFixed(2)).join(',')+' pen '+(dm*100).toFixed(1)+(dw?'@'+dw:''))}
  const gap=pal.l.c.distanceTo(pal.r.c),face=-pal.l.n.dot(pal.r.n);
- window.__LOG='LOG '+o.join(' | ')+' | gap '+(gap*100).toFixed(1)+' facing '+face.toFixed(2)+' rev '+T.REVISION};
+ window.__LOG='LOG '+o.join(' | ')+' | gap '+(gap*100).toFixed(1)+' facing '+face.toFixed(2)+' av '+(window.__AV||'')};
