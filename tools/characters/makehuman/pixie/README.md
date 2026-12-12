@@ -520,3 +520,12 @@
 - 값(도): 허벅지 th·종아리 ca·발 ft·골반 pel·허리 sp·목 nk·머리 hd, 팔 AR=[옆 -30, 앞 70, 팔꿈치 150, 비틀기 -20, 앞으로 들기 36]. A th 0 ca 95 / B th -62 ca 150 / C th -8 ca 105 pel 16 sp 24 / D th -70 ca 152 pel 12 sp 30. 바닥 높이는 무릎·발 뼈에서 자동으로 맞춤
 - 남은 흠: 손이 눈이 아니라 입·턱 높이에 옴(더 올리면 팔꿈치가 가슴을 뚫음), 떠는 동작은 아직 그림 없음(게임에 넣을 때 몸통을 좌우로 잘게 흔들 예정)
 
+
+## 마법 연출 게임 반영: 어려운 일 14가 조사한 것 (2026-12-12, 코드 고친 것 없음 → 어려운 일 15가 이어서)
+- 14는 대화가 길어져(약 20만 토큰) 구조만 조사하고 15로 넘김. 아래는 조사 결과와 제안 순서
+- 구조(index.html): `kayModel()`은 `heroChar()` 한 명만 받아 `kayMP`에 한 번 저장하고, 전역 `kayModel.ch`·`kayModel.fk`·`window.__kayFit`·`kayLit.M`(밤 밝기 재질 목록, **덮어씀**)을 건드림. `kayInst(M)`은 M만 있으면 몇 개든 뼈대·SkinnedMesh를 새로 만들 수 있음(모양·재질 공유). 요정 날개·요술봉은 `kayModel.ch==='pixie'`일 때만 붙임. 자세는 `kayWalk(K,dt,sp)`가 `KA[kayModel.ch]`로 고름(확인 필요)
+- 제안: `kayModel(ch)`에 인물 이름을 받게 하고 인물별로 저장(`kayMPs[ch]`). 한 벌 모델(BR 묶음: blackred·pixie·deepdark·navis·ember)은 `chars/<ch>/<ch>_game.json`만 받으면 되니 딥다크(`chars/deepdark/`)·세리나(파일 이름 `ember`, `chars/ember/`)는 옷 고르기(kayFit) 없이 됨. M에 `M.ch`를 실어 `kayInst`·`kayWalk`가 전역 대신 `M.ch`/`K.ch`를 보게 하고, `kayLit.M`은 덮어쓰지 말고 이어 붙일 것. 주인공·운전석(`loadKay`·`kaySeat`)은 지금 동작 그대로여야 함
+- 길에서 세우기: `scene.add(root)` 후 `kayWalk(K,dt,0)`으로 서 있는 자세. 요정 걷는 자리는 `walker`(walker.P.root). 효과 네 가지(A 검은 연기가 감쌈, B 보라 고리가 발끝→머리 위, C 붉은 테두리 뒤 빛 조각이 옆으로 날림, D 붉은 파동 뒤 빛가루)는 Sprite·Points 같은 가벼운 물체로, **옷·몸 모델은 건드리지 않음**(옷이 부서지거나 사라지는 모양으로 그리지 않을 것, pixie_magic_game.json 연결 안 함)
+- 카지노: `casino/index.html`의 SPECIAL 손님에 `ch:'pixie'`만 있음. 딥다크·세리나를 넣는 방식은 요정 넣은 자리를 따라 하면 됨(대사·목소리는 사용자에게 물을 것)
+- 먼저 사용자에게 번호로 물을 것(시안 필요): ① 놀람 동작 후보 3~4개를 한 장에(휴대폰 세로) ② 길에서 두 사람이 나오는 자리·잦기 ③ 카지노 딥다크·세리나 손님 대사·목소리. 답이 없는 것은 하지 않음. 엔진 구조와 효과 네 가지는 답과 상관없이 먼저 만들 수 있음
+- 시험: `tools/tests/pixie_game_shot.js`(서버 8802, 끝나면 끌 것), 14개 도시 스모크는 `node tools/tests/cities_smoke.js http://127.0.0.1:<포트>/`
