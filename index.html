@@ -5053,7 +5053,7 @@ function kayShake(K,w,dt){
   B.spine_01.quaternion.setFromAxisAngle(_kZ,-rl*.7).multiply(q.setFromAxisAngle(_kX,ln*.6)).multiply(_uq2.setFromAxisAngle(_kY,-tw*.6));
   B.spine_02.quaternion.setFromAxisAngle(_kZ,-rl*.3).multiply(q.setFromAxisAngle(_kX,ln*.4));
   if(iso){const Ls=B.spine_02.position.length()+B.spine_03.position.length()+(B.neck_01?B.neck_01.position.length():0),cs=Math.asin(clamp(sw/sc/Ls,-.6,.6))*(c.cs??0);   // cs: 골반을 옆으로 민 만큼 허리를 반대로 굽혀 가슴은 가운데(1 = 다)
-    B.spine_01.quaternion.copy(iso).multiply(q.setFromAxisAngle(_kZ,cs)).multiply(_uq2.setFromAxisAngle(_kX,ln*.6));B.spine_02.quaternion.setFromAxisAngle(_kX,ln*.4);if(cs)B.head.quaternion.multiply(q.setFromAxisAngle(_kZ,-cs))}else B.head.quaternion.multiply(q.setFromAxisAngle(_kZ,rl*.3));
+    B.spine_01.quaternion.copy(iso).multiply(q.setFromAxisAngle(_kZ,cs)).multiply(_uq2.setFromAxisAngle(_kX,ln*.6));B.spine_02.quaternion.setFromAxisAngle(_kX,ln*.4);if(cs)B.head.quaternion.multiply(q.setFromAxisAngle(_kZ,-cs));if(c.hl)B.head.quaternion.multiply(q.setFromAxisAngle(_kX,-ln*c.hl))}   // hl: 숙인 만큼 고개를 들어 앞을 봄(1 = 다)else B.head.quaternion.multiply(q.setFromAxisAngle(_kZ,rl*.3));
   const H=c.hand,mix=(a,b)=>[a[0]*e+b[0]*(1-e),a[1]*e+b[1]*(1-e),a[2]*e+b[2]*(1-e)];
   if(H==='hip'){aimBone(K,'upperarm_r','lowerarm_r',[-.55,-.8,-.2],e);aimBone(K,'lowerarm_r','hand_r',[.85,-.35,.2],e);aimBone(K,'upperarm_l','lowerarm_l',[.55,-.8,-.2],e);aimBone(K,'lowerarm_l','hand_l',[-.85,-.35,.2],e)}
   else if(H==='knee'){aimBone(K,'upperarm_r','lowerarm_r',[-.12,-.75,.65],e);aimBone(K,'lowerarm_r','hand_r',[.05,-.95,.3],e);aimBone(K,'upperarm_l','lowerarm_l',[.12,-.75,.65],e);aimBone(K,'lowerarm_l','hand_l',[-.05,-.95,.3],e)}
