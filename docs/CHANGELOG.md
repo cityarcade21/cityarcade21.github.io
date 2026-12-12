@@ -1032,6 +1032,8 @@
 - 2026-12-12 OAK 전용 대사 182줄(OLINES)·목소리 sfx/oak/ 연결, 임시 잭 대사 뺌(PO14)
 - 2026-12-12 PO15: 네이비스 피부 보라 → 네이비(사용자 확정, 시안 docs/mockups/color_navis_2.jpg의 B). chars/navis/body.jpg의 보라 색조(240~310도)를 220도·채도 1.35배·밝기 .68배로 바꾸고 카드 사진 img/chars/navis.webp 다시 찍음. 다시 만들 때 주의: vega/paint_vega.py의 skin·lip 값은 아직 보라라서 새로 구우면 같은 변환을 다시 해야 함. 블랙레드 색은 시안만(color_blackred*.jpg), 사용자 선택 대기
 - 2026-12-12 PO15: 블랙레드 빨강 → 어두운 회색(사용자 선택, 시안 docs/mockups/color_blackred_4.jpg의 B). chars/blackred/{body,cap,lens,swords}.jpg의 빨강 색조(325~30도, 채도 .1 이상)를 채도 .07배·밝기 .45배로 바꾸고 카드 사진 img/chars/blackred.webp 다시 찍음. 허리띠 노랑은 그대로
+- 2026-12-12 PO15: 오크 운전석 확인 — 인물이 타는 차는 주인공 차(eldo, 지붕 없음) 하나뿐이라 지붕 뚫림은 생기지 않음. 앉은 높이는 잭과 같음(차 기준 머리뼈 1.46m, 잭 1.44m, 가지 끝 1.90m). 고친 것 없음
+- 2026-12-12 PO16: 블랙레드 보이는 이름 BLACKRED → BLACKRAY(사용자 요청). 고르기 카드·카지노 이름, 자막 'Blackray:'. 내부 id·파일 경로(blackred)는 그대로
 - 2026-12-12 어려운 일 16: 다리 꼬기 다섯 명 사진 도구 tools/casino/cross/shot5.js(카지노 엔진에 다른 인물 맨몸 모델을 바꿔 끼워 A·C 자세로 찍음, 사진은 커밋 안 함)
 - (0.369) 2026-12-12 배포: 기술 버튼 하나로(캐릭터기술3) + 베스 엉덩이 흔들기·전용 대사 10줄 + 캐릭터 선택 화면 모션(고유 동작·통통 튀기·옆으로 밀기·케이 기지개 6가지, idle.js v=370) + 카지노 VIP 소파 Kay 다리 꼬기 A·C 무작위·롱드레스 옆트임 메움(kay.js v=9)·Kay 무릎 붉은 점 지움 + 새 인물 OAK(고르기 8번째, 베스 9번째, 전용 대사 182줄·목소리 sfx/oak) + 네이비스 피부 네이비·블랙레드 어두운 회색 + CLAUDE.md 어려운 일 세션 16
 - (0.370) 2026-12-12 세리나6: 세리나 가슴 크기 지금의 0.55배(사용자 선택 B, ember.json maxcup 4개, 시안 docs/mockups/serena_bust_size.jpg) → chars/ember/ember_game.json·img/chars/ember.webp 다시 만듦
@@ -1075,3 +1077,4 @@
 - 2026-12-13 docs/CHARACTERS.md에 나이·맨해튼에 온 이유·관계 상성·세계관(판타지 버전 프렌즈)·세리나 기억 상실 추가
 - 2026-12-13 docs/CHARACTERS.md에 사는 곳·취향·악당 더 핸드·블랙레이 집사·무기·오크 노르웨이 출신 추가
 - 2026-12-13 세계관 파일 하나로 합침: docs/WORLD.md (CHARACTERS.md·LOVELINES.md 내용을 옮기고 두 파일은 지움, HANDOFF 목록도 바꿈)
+- 2026-12-12 PO16: 세계관 길잡이 스킬 .claude/skills/world/ 추가(사용자 요청). 설정 원문은 docs/WORLD.md 한 곳, 스킬은 읽게 하는 안내만
