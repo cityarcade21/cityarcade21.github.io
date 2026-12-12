@@ -19,7 +19,7 @@ await p.evaluate(async([POSE,tl,W,H])=>{const T=THREE,sc=window.__scene,{QS,kayM
   const f=new FontFace('KR','url(/__kr.ttf)');await f.load();document.fonts.add(f);
   sc.traverse(o=>{if(o.isMesh)o.visible=true});if(wk.P)wk.P.root.traverse(o=>o.visible=false);
   const WS=['o','j','s','b','k','p','n','r','d'],IX={};WS.forEach((w,i)=>IX[w]=i);   // 왼쪽부터. 케이가 가운데
-  const CH={k:'kay',s:'ember',b:'bess',j:'jack',o:'oak',p:'pixie',r:'blackred',n:'navis',d:'deepdark'},FIT={k:'cocktail_01',s:'cocktail_01',b:'dress',j:'suit_01'};
+  const CH={k:'kay',s:'ember',b:'bess',j:'jack',o:'oak',p:'pixie',r:'blackred',n:'navis',d:'deepdark'},FIT={k:'tee',s:'cocktail_01',b:'dress',j:'suit_01'};
   const GX=244.1,GZ=814.0,VP=[244.1,820.5],POS={},C={},TOP={o:.52,r:.3};
   WS.forEach((w,i)=>{const u=i-4;POS[w]=[GX+u*.6,GZ+.045*u*u]});
   for(const w of WS){QS.set('char',CH[w]);if(FIT[w])QS.set('fit',FIT[w]);else QS.delete('fit');reset();const _r=Math.random;Math.random=()=>0;const M=await kayModel();Math.random=_r;

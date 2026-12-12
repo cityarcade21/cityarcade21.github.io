@@ -36,6 +36,7 @@
 
 ## 4화 "아홉 명 자기소개" (2026-12-12, 사용자: "9명 다 나오게, 롱폼1 참고, 케이가 한 명 한 명 소개하는데 이놈저놈이 딴소리로 방해")
 
+- 케이 옷은 기본 흰 티+분홍 요가 반바지(fit=tee, 2026-12-12 사용자 요청)
 - 1~3화 아홉 명이 한 줄(살짝 굽은 줄)로 섬. 왼쪽부터 오크·잭·세리나·베스·케이·픽시·네이비스·블랙레이·딥다크. 장소는 1화와 같음
 - 대본: `tools/longform/ep4_build.py` → `ep4.json`(104줄, 읽기용 `docs/longform_script_ep4.md`), 3분 41초
 - 만드는 순서: ① `python3 tools/longform/ep4_build.py` ② `python tools/longform/voices.py tools/longform/ep4.json <kokoro모델> <wav폴더>`(voices.py에 r·n·d 추가, 아홉 목소리 모두 게임과 같음) ③ `python tools/longform/timeline_c.py ep4.json <wav폴더> <폴더>`(동시에 말하는 줄은 소리를 반으로) ④ `node tools/longform/render4.js timeline.json <NotoSansKR.ttf> 부분.mp4 시작초 끝초 30`(네 부분 동시, 조각 앞 1.5초를 미리 돌려 이음매가 튀지 않음) ⑤ ffmpeg concat + voice.wav(loudnorm -16)
