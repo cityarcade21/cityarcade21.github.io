@@ -23,6 +23,7 @@ await p.goto('https://cityarcade21.github.io/?city=manhattan&hour=15&date=2026-0
 await p.click('#tapStart').catch(()=>{});await p.waitForTimeout(800);await p.evaluate(()=>document.getElementById('start')&&document.getElementById('start').click());await p.waitForTimeout(8000);
 await p.waitForFunction(()=>window.__TA&&window.__TA.ENV.hs!==undefined,null,{timeout:90000}).catch(()=>console.log('낮밤 적용 안 됨'));await p.waitForTimeout(2500);   // 게임이 다 켜져 낮 15시 하늘이 적용될 때까지 기다린다(안 기다리면 밤으로 찍힘)
 await p.addScriptTag({content:fs.readFileSync(__dirname+'/../characters/mouth.js','utf8')});
+if(process.env.TEXDBG)await p.evaluate(()=>window.__texdbg=1);
 await p.evaluate(async([POSE,tl,W,H,FE])=>{const T=THREE,sc=window.__scene,{QS,kayModel,kayInst,kayWalk,reset}=window.__TA,wk=window.__walker;
   const f=new FontFace('KR','url(/__kr.ttf)');await f.load();document.fonts.add(f);
   sc.traverse(o=>{if(o.isMesh)o.visible=true});if(wk.P)wk.P.root.traverse(o=>o.visible=false);
@@ -37,7 +38,26 @@ await p.evaluate(async([POSE,tl,W,H,FE])=>{const T=THREE,sc=window.__scene,{QS,k
     C[w].base=Object.fromEntries(Object.entries(K.B).map(([n,bo])=>[n,bo.quaternion.clone()]));
     // 입(2026-12-12 롱폼1 알림: 예전 방식은 입 속이 시커멓게 나옴 → 공용 입 모듈 tools/characters/mouth.js, 스킬 talk-mouth). 입 자리는 모듈이 찾고, 입 속·윗니·혀도 모듈이 머리뼈에 붙인다
     const bodyN=M.meshes.find(m=>m.name==='body').pos.length;let bg=null;root.traverse(o=>{if(o.isSkinnedMesh&&o.geometry.attributes.position.count===bodyN)bg=o.geometry});
-    C[w].mo=bg?Mouth.setup(M,bg,K.B.head,{id:CH[w]}):null;const hb=M.bones.find(q=>q.name==='head');C[w].ms=(hb.tail[1]-hb.head[1])/1.29;   // ms: 머리 크기(케이=1), 한 사람 화면 거리에 씀
+    C[w].mo=bg?Mouth.setup(M,bg,K.B.head,{id:CH[w]}):null;
+    // 입꼬리 흰 자국(2026-12-12 사용자: "픽시 왼쪽 윗입술 옆에 하얀 게 묻은 것 같다"): 몸 그림의 입 안쪽 칸(uv[1]<.08, .74<uv[0]<.93)에 흰 이 조각이 그려져 있어, 비스듬히 보면 입꼬리 안쪽 면에서 비친다.
+    // 그 칸에 쓰이는 삼각형만 입 속 분홍(칸 가운데 색을 조금 어둡게)으로 덮어 칠한 그림을 이 인물 몸에만 쓴다. 오크는 얼굴이 그림이라 그대로
+    if(bg&&w!=='o'){let bm=null;root.traverse(o=>{if(o.isSkinnedMesh&&o.geometry===bg)bm=o});const mt=bm&&bm.material,img=mt&&mt.map&&mt.map.image;
+      if(img){const cw=img.width,ch=img.height,cv2=document.createElement('canvas');cv2.width=cw;cv2.height=ch;const g2=cv2.getContext('2d');g2.drawImage(img,0,0);
+        const px=g2.getImageData(Math.round(.835*cw),Math.round((1-.045)*ch),1,1).data,col=`rgb(${px[0]*.86|0},${px[1]*.8|0},${px[2]*.8|0})`;g2.fillStyle=g2.strokeStyle=col;g2.lineWidth=2;g2.lineJoin='round';
+        const bm0=M.meshes.find(m=>m.name==='body'),U=bm0.uv,ix=bm0.idx,ok=i=>U[i][1]<.08&&U[i][0]>.74&&U[i][0]<.93;
+        for(let t=0;t<ix.length;t+=3){const q=[ix[t],ix[t+1],ix[t+2]];if(!q.every(ok))continue;g2.beginPath();q.forEach((i,k)=>{const x=U[i][0]*cw,y=(1-U[i][1])*ch;k?g2.lineTo(x,y):g2.moveTo(x,y)});g2.closePath();g2.fill();g2.stroke()}
+        // 입꼬리 바깥 살: 이 자리 그림이 밝아 비스듬히 보면 입꼬리에서 흰 쐐기처럼 튀어나와 보인다 → 양쪽 입꼬리 둘레(입 안쪽 칸 가장 바깥 점에서 .07 안 바깥 점들의 그림 자리)를 입꼬리 그늘색으로 곱해 어둡게
+        {const P0=bm0.pos,I=[];for(let i=0;i<P0.length;i++)if(ok(i))I.push(i);g2.globalCompositeOperation='multiply';C[w].cuv=[];
+          let zt=-1e9;for(const i of I)zt=Math.max(zt,P0[i][2]);const IF=I.filter(i=>P0[i][2]>zt-.15);   /* 앞쪽(입술 쪽) 안쪽 점만: 목구멍 쪽 점이 더 바깥일 수 있음 */
+          const mo=C[w].mo;if(!mo)IF.length=0;
+          for(const sg of [1,-1]){if(!IF.length)break;let c=IF[0];const cd=i=>Math.abs(P0[i][0]-sg*mo.hw)+Math.abs(P0[i][1]-mo.yL);for(const i of IF)if(cd(i)<cd(c))c=i;   /* 입꼬리 = 입 모듈이 찾은 입술 선 양 끝(±hw, yL)에 가장 가까운 안쪽 점 */let su=0,sv=0,nn=0;const pts=[];
+            for(let i=0;i<P0.length;i++){if(ok(i))continue;const d=Math.hypot(P0[i][0]-P0[c][0],P0[i][1]-P0[c][1],P0[i][2]-P0[c][2]);if(d<.1){su+=U[i][0];sv+=U[i][1];nn++;pts.push(U[i])}}
+            if(!nn)continue;const uc=su/nn,vc=sv/nn;let rr=0;for(const q of pts)rr=Math.max(rr,Math.hypot(q[0]-uc,q[1]-vc));const x=uc*cw,y=(1-vc)*ch,R=rr*cw+6;C[w].cuv.push([uc,vc,R,nn]);(window.__cuv=window.__cuv||{})[w]=C[w].cuv;
+            const gr=g2.createRadialGradient(x,y,0,x,y,R);gr.addColorStop(0,'rgb(214,184,188)');gr.addColorStop(.6,'rgb(232,212,214)');gr.addColorStop(1,'rgb(255,255,255)');g2.fillStyle=gr;g2.beginPath();g2.arc(x,y,R,0,7);g2.fill()}
+          g2.globalCompositeOperation='source-over'}
+        if(window.__texdbg){g2.fillStyle='#0040ff';g2.beginPath();g2.arc(.91*cw,(1-.499)*ch,9,0,7);g2.fill();g2.fillStyle='#ff00ff';g2.fillRect(.905*cw,(1-.5)*ch,10,60)}   // 시험: 입꼬리 그림 자리 표시
+        const nt=new T.CanvasTexture(cv2);nt.flipY=mt.map.flipY;nt.anisotropy=mt.map.anisotropy;nt.wrapS=mt.map.wrapS;nt.wrapT=mt.map.wrapT;nt.encoding=mt.map.encoding;
+        const nm=mt.clone();nm.map=nt;if(mt.emissiveMap)nm.emissiveMap=nt;nm.needsUpdate=true;root.traverse(o=>{if(o.isSkinnedMesh&&o.material===mt)o.material=nm})}}const hb=M.bones.find(q=>q.name==='head');C[w].ms=(hb.tail[1]-hb.head[1])/1.29;   // ms: 머리 크기(케이=1), 한 사람 화면 거리에 씀
   }
   // 소리 → 입 모양(줄마다 다섯 띠 세기 F를 받아 Mouth.track, 60분의 1초 간격). peak는 기본값(.8) 그대로
   for(let i=0;i<tl.L.length;i++)if(FE[i]){const tr=Mouth.track(FE[i],60);tl.L[i].mt={o:Array.from(tr.open),r:Array.from(tr.round)}}
@@ -154,8 +174,9 @@ await p.evaluate(async([POSE,tl,W,H,FE])=>{const T=THREE,sc=window.__scene,{QS,k
 const ff=spawn('ffmpeg',['-y','-loglevel','error','-f','image2pipe','-framerate',String(fps),'-c:v','mjpeg','-i','-','-c:v','libx264','-preset','medium','-crf','18','-pix_fmt','yuv420p',OUT]);
 if(process.env.FACE)await p.evaluate(w=>window.__faceCam=w,process.env.FACE);
 const N=Math.round((t1-t0)*fps),st=Date.now();
-if(process.env.MT){const fr=[];for(const w of ['j','o','p'])for(const a of [0,.7])for(const v of [0,.5,1]){await p.evaluate(o=>{window.__faceCam=o.w;window.__mt=o},{w,a,v});const d=await p.evaluate(t=>window.__frame(t),40);fr.push(Buffer.from(d.split(',')[1],'base64'))}fr.forEach((b,i)=>fs.writeFileSync(OUT+'_'+String(i).padStart(2,'0')+'.jpg',b));await b.close();process.exit(0)}
+if(process.env.MT){const fr=[],MW=(process.env.MTW||'j,o,p').split(','),MA=(process.env.MTA||'0,.7').split(',').map(Number),MV=(process.env.MTV||'0,.5,1').split(',').map(Number);for(const w of MW)for(const a of MA)for(const v of MV){await p.evaluate(o=>{window.__faceCam=o.w;window.__mt=o},{w,a,v});const d=await p.evaluate(t=>window.__frame(t),40);fr.push(Buffer.from(d.split(',')[1],'base64'))}fr.forEach((b,i)=>fs.writeFileSync(OUT+'_'+String(i).padStart(2,'0')+'.jpg',b));await b.close();process.exit(0)}
 if(process.env.DBG)console.log(await p.evaluate(()=>{try{const {ENV,sunAt,localHour}=window.__TA;return JSON.stringify({fh:ENV.fixedHour,lh:localHour(),hs:ENV.hs,night:ENV.night,wx:ENV.wx,sun:ENV.sun,s15:sunAt(15),url:location.href})}catch(e){return 'x '+e.message}}));
+if(process.env.DBG)console.log(await p.evaluate(()=>JSON.stringify(window.__cuv)));
 if(process.env.SHOTS){for(const t of process.env.SHOTS.split(',')){for(const q of [+t-.2,+t-.1,+t])var d=await p.evaluate(t=>window.__frame(t),q);fs.writeFileSync(OUT+'_'+t+'.jpg',Buffer.from(d.split(',')[1],'base64'))}console.log(errs.slice(0,3));await b.close();process.exit(0)}   // 시험: SHOTS=초,초 로 그 시각 그림만 저장
 for(let i=0;i<N;i++){const t=t0+i/fps;const d=await p.evaluate(t=>window.__frame(t),t);if(!ff.stdin.write(Buffer.from(d.split(',')[1],'base64')))await new Promise(r=>ff.stdin.once('drain',r));
   if(i%150===0)console.log(`${i}/${N} ${((Date.now()-st)/1000/(i+1)).toFixed(2)}s/장`)}
