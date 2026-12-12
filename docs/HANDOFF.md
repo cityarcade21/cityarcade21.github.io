@@ -10,7 +10,9 @@
 - 게임 모델에 입 움직임을 넣는 도구 `tools/shorts/face_transfer.py`(케이 원본의 표정·이·혀를 옮김, 게임 파일은 그대로). 입 모양은 "안 어색할 때까지" 다듬음
 - 이빨 개선·눈 깜박임 얼룩 고침·이 보이는 정도 C(가는 줄만) 끝(2026-12-12). 방법은 스킬 `talk-mouth` 맨 아래 "쇼츠용 말하는 모델"과 `tools/shorts/README.md`
 - 2회 이후는 "개인쇼츠b팀1" 세션이 새 폴더(`tools/shorts/<인물>_ep1/`)에서 만드는 중
-- 사용자가 고를 것(답 없음 = 안 함): 소리별 입 모양
+- **"개인쇼츠2" 세션으로 넘김(2026-12-12 23시)**: 배포 요청 보냄(배포 세션, 커밋 `468f81ae` = main 합친 것, 도구·문서·스킬만). 반영 확인은 `git fetch origin main` 후 `tools/shorts/`가 main에 있는지 보기
+- 다시 만들기: 스크래치는 넘어가지 않는다. 목소리 모델(Kokoro-82M, `github.com/thewh1teagle/kokoro-onnx` 릴리스의 kokoro-v1.0.onnx·voices-v1.0.bin, venv에 `pip install kokoro-onnx soundfile`)과 글꼴(`bash tools/shorts/fetch_fonts.sh <폴더>`)을 받은 뒤 `bash tools/shorts/serena_ep1/run.sh <작업폴더> <목소리 모델폴더> <venv python>`(약 2분)
+- 사용자가 고를 것(답 없음 = 안 함, 마지막에 물은 보기): 1 소리별 입 모양("오"·"이", 권장) / 2 EP.1 다른 부분 다듬기(자막·효과·배경) / 3 전부
 
 ## 의상공유1 (2026-12-12) — 케이 옷을 다른 인물에게
 - 브랜치 `claude/eager-mccarthy-zs4gr1`. 사용자 선택: 베스 = 목폴라 롱드레스 아이보리(longtee_03, 살색 하이힐), 세리나 = 장교 군복 차콜 블랙(officer_02, 검정 하이힐), 딥다크 = 검정 재킷+브라 미디엄 그레이(brasuit_03). 시안 `docs/mockups/share_{bess_longtee,serena_officer,deepdark_brasuit}.jpg`(승인 전, 게임 미반영)
