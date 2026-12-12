@@ -58,11 +58,12 @@ function go(M,G){const root=new T.Group(),B={},BD={},bones=[];
  r.setSize(390,800);cam.aspect=390/800;cam.updateProjectionMatrix();cam.position.set(Math.sin(yaw)*80,11.5,Math.cos(yaw)*80);cam.lookAt(0,7.2,0);r.setScissorTest(false);
  const ST={th:0,ca:0,ft:0,pel:0,sp:0,nk:0,hd:0,arm:[-30,5,14,25,0],fin:16},SU={th:0,ca:4,ft:0,pel:-3,sp:-8,nk:-4,hd:-8,arm:[-14,25,70,0,12],fin:4,cl:9},TR={th:-3,ca:10,ft:0,pel:2,sp:8,nk:6,hd:10,arm:[-30,62,128,-15,22],fin:30,cl:7},DD=Object.assign({},P.D,{fin:10,cl:3});
  const sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x),mix=(a,b,k)=>{const o={};for(const n of new Set([...Object.keys(a),...Object.keys(b)])){const x=a[n]??0,y=b[n]??0;o[n]=Array.isArray(x)||Array.isArray(y)?(x||[0,0,0,0,0]).map((v,i)=>v+(((y||[])[i]||0)-v)*k):x+(y-x)*k}return o};
- window.__frame=t=>{let p;
+ const TE=qn('te',1.9),KE=TE+1.2; // 떠는 끝(초)·내려앉는 끝. 처음 시안은 te=2.9, 2026-12-12 사용자 "떠는 시간 짧게" → 1.9
+ window.__TE=TE;window.__frame=t=>{let p;
   if(t<.7)p=mix(ST,ST,0);else if(t<.95)p=mix(ST,SU,sm((t-.7)/.25));else if(t<1.5)p=mix(SU,TR,sm((t-.95)/.55));
-  else if(t<2.9){p=mix(TR,TR,0)}else if(t<4.1)p=mix(TR,DD,sm((t-2.9)/1.2));else p=mix(DD,DD,0);
-  if(t>=.95&&t<3.3){const a=Math.min(1,(t-.95)/.4)*(1-sm((t-2.9)/.4));p.jy=(p.jy||0)+Math.sin(t*88)*1.5*a;p.jz=(p.jz||0)+Math.sin(t*71+1)*.9*a;p.hd+=Math.sin(t*80)*1.2*a;p.arm=p.arm.map((v,i)=>i===2?v+Math.sin(t*84)*2.2*a:v)}
-  if(t>=4.1){const u=(t-4.1)%1.5,b=u<.9?Math.pow(Math.abs(Math.sin(u/.9*Math.PI*3)),1.5)*(1-u/.9*.4):0;p.cl=(p.cl||0)+7*b;p.sp+=2.4*b;p.hd+=2.5*b;p.jy=Math.sin(t*1.3)*1.2}
+  else if(t<TE){p=mix(TR,TR,0)}else if(t<KE)p=mix(TR,DD,sm((t-TE)/1.2));else p=mix(DD,DD,0);
+  if(t>=.95&&t<TE+.4){const a=Math.min(1,(t-.95)/.4)*(1-sm((t-TE)/.4));p.jy=(p.jy||0)+Math.sin(t*88)*1.5*a;p.jz=(p.jz||0)+Math.sin(t*71+1)*.9*a;p.hd+=Math.sin(t*80)*1.2*a;p.arm=p.arm.map((v,i)=>i===2?v+Math.sin(t*84)*2.2*a:v)}
+  if(t>=KE){const u=(t-KE)%1.5,b=u<.9?Math.pow(Math.abs(Math.sin(u/.9*Math.PI*3)),1.5)*(1-u/.9*.4):0;p.cl=(p.cl||0)+7*b;p.sp+=2.4*b;p.hd+=2.5*b;p.jy=Math.sin(t*1.3)*1.2}
   setPose(p);r.render(sc,cam)};
  document.querySelector('h1').textContent='요정 저주 걸린 뒤 모션 (D)';window.__frame(0);
  document.title='done'}
