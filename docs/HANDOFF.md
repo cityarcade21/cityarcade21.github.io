@@ -36,6 +36,8 @@
 - **진행(세션 "네이비스2", 2026-12-11)**: 사용자 선택 "1 1 1" = 목소리 A(Kokoro af_kore 속도 .92, 효과 없음)·말투 A(기계 보고형)·금속 발 A(매끈한 장갑 발). 금속 발은 `chars/navis/`에 적용함(부품 이름·그림 이름 그대로). 대사 `docs/NAVIS_LINES.md`(182줄)와 금속 발은 사용자 승인("1 1"), 목소리 `sfx/navis/` 182개(2.1MB) 만듦. PO9에 대사·목소리 연결을 요청함 → 반영은 git fetch 후 CHANGELOG로 확인. 남은 것: 연결 뒤 실제 주소에서 걷는 발 모습·목소리 확인, 도시별 대사는 안 만듦. 자세한 기록은 vega/README.md 맨 아래
 - **"네이비스3"에 넘김(2026-12-11 사용자: "가슴 크기·모양 조절, 벗겨서 조정")**: 가슴판(armor_chest·armor_glow)을 뺀 몸으로 가슴 크기·모양 후보 3~4개를 한 장에(A~D) 그려 고르게 하고, 고르면 판을 다시 씌워 `chars/navis/`를 갱신. 먼저 `bust-shape` 스킬을 읽을 것(벌어지지 않게). 지금 값은 `vega/bodies/final.json`. 판을 빼려면 looks에 plates를 끄면 판이 전부 사라지니 gear_vega.py에 가슴판만 끄는 값을 더하는 편이 나음
 - **가슴 확정(세션 "네이비스3", 2026-12-11)**: 사용자 선택 = 3단계 모양을 가운데로 모으고 둥글게 + 밑면 넓이 그대로 부피만 65%(`vega/bust_volume.py`, make_vega.sh `VG_BUSTZ`)(`breast-dist-decr` 1, `breast-point-decr` .5 추가) → `vega/bodies/final.json`·`chars/navis/` 갱신. 판을 다시 씌워 확인함(가슴판 아래 끝 들뜸 없음). 미리보기 꼭지는 연하게 칠하는 방식. 작은 가슴 후보(작고 둥글게·봉우리 등) 값은 vega/README.md 맨 아래
+- **"네이비스4"에 넘김(2026-12-12 사용자: "네이비스 기술은 손을 뻗어서 손바닥에서 아이언맨 같은 레이저 나옴")**: 새 기능이라 시안(A~D, 390×844)부터 보여 주고 고르게 할 것. 다른 인물 기술이 어떻게 들어가 있는지 docs/CODEMAP.md로 찾아볼 것. 가슴 확정 배포는 PO9에 요청함(0b2276ab), 반영은 git fetch 후 CHANGELOG로 확인
+- **손바닥 레이저 완료(세션 "네이비스4", 2026-12-12)**: 사용자 선택 "2 2" = B(굵은 빔·한 손·왼손 받침) + 휴대폰 공격 버튼을 모든 인물에(네이비스 LASER, 나머지 PUNCH). 값 `LZ`(index.html), 시험은 로컬에서 ?char=navis 내려서 X. PO9에 배포 요청함
 - 다시 만들 때: 재료(MPFB2·기본 재료 zip)를 `tools/characters/makehuman/README.md` 1번 주소에서 받아 `<재료>/mpfb/mpfb/data`(zip 안 mpfb 폴더를 한 번 더 감싸거나 링크)와 `<재료>/sys/`로 두고 `bash tools/characters/makehuman/vega/make_vega.sh <재료> <출력>`(약 1~2분, 기본값이 확정 모습·체형). 가벼운 모델은 `<출력>/game/`에 나오며 `chars/navis/`에 복사
 - PO9(session_01CejgdCYsjgygpphoKtLtVL)에 게임 연결을 요청함(커밋 c0615f0b). 반영은 `git fetch origin main` 후 CHANGELOG로 확인. 연결 뒤 실제 주소 확인(?char=navis 카드·걷기·운전석)은 아직 안 함
 - 새 스킬 `bust-shape`(가슴 모양 규칙)가 생김: 체형을 다시 만질 때 먼저 읽을 것
@@ -46,7 +48,8 @@
 - 코드: index.html "인물 능력" 구역(`abilityKind`·`abilityUse`·`abilityTick`·`abilityPolice`, CSS `#b-ab`), policeAI 앞머리·경찰 갱신 뒤·KeyG에 연결. 소리 sfx('crow')·sfx('fire')
 - 시험: `python3 -m http.server 8802` 후 `node tools/tests/ability_shot.js <접두어> deepdark|ember` (버튼이 깜빡여서 tap은 force:true)
 - 픽시 옷벗기기 저주는 픽시 세션에서 진행 중(이 세션 일 아님). 시안 그림(저주 5종·세리나 마법 5종·버튼 A~D)은 이전 세션 스크래치에만 있었음
-- 남은 일: 사용자에게 다음 질문 답 받기 — 1 지금 배포 요청(권장) / 2 더 자주(10~25초) / 3 더 드물게(30~60초). 배포 요청은 배포 세션에 최신 main을 합친 커밋 번호로 보냄. 나머지 저주(A 그림자 사슬·C 석화·D 불운의 표식·E 거꾸로)와 세리나 마법(A·C·D·E)은 고르지 않음
+- **저주와마법2(2026-12-12)**: 사용자 "1"(지금 배포) → 브랜치 `claude/serene-maxwell-i79795`로 합쳐 배포 세션에 요청함. 이어서 사용자 선택 "3 3": 딥다크는 까마귀 떼 + 검은 안개(60m 안 경찰 5초 엉뚱한 쪽) + 악몽의 눈(가까운 경찰 2대 서로 들이받음), 세리나는 화염 벽 + 유성우(뒤 40m 불덩이 5개, 맞으면 3초 멈춤) + 화염 고리(15m 밖으로 밀어 냄). 켜질 때마다 셋 중 하나가 무작위(연달아 같은 것 없음). 코드 `AB_SET`·`abilityPick`·`eyeFx`·`meteorFx`·`ringFx`, 안개 화면은 `#ab-fog`. 시험 `node tools/tests/ability_shot.js <접두어> <인물> <종류>`
+- 남은 일: 배포 뒤 실제 주소에서 여섯 능력 확인. 고르지 않은 후보: 저주 그림자 사슬·석화·불운의 표식·거꾸로·유령 차·가시 덩굴, 마법 불새 돌진·불꽃 분신
 
 ## 세리나4 → "세리나5" 인수인계 (2026-12-11)
 
