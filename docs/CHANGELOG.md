@@ -1008,3 +1008,4 @@
 - 2026-12-12 단체사진 도구: tools/characters/group_photo.{html,js}(게임 모델을 세 줄로 세워 인스타 1080×1350으로 찍음, 팔 포즈는 목표 자리에서 거꾸로 찾음) + 스킬 .claude/skills/group-photo(사용자 요청 '팔 꺾인 동작 개선 및 스킬로 저장')
 - 2026-12-12 단체사진 도구: 포즈 11종 추가(chest·clasp·chin·tada·present·behind·head·salute·heart·shrug·skirt), 몸·머리 돌림, 다양한 포즈 5종 v1~v5(사용자 요청 '너무 팔만 올린 거 말고 다양하게'). 인수인계 HANDOFF '단체2'
 - 2026-12-12 단체2: 인물 단체 릴스 영상 도구 tools/characters/group_video.js(+소리 group_video_sound.py), group_photo.html에 wave@각도·__GP 추가
+- 2026-12-12 단체2: 말하는 단체 릴스 9초 도구 tools/characters/group_reel.js(대사 차례·말풍선), group_video_sound.py에 목소리 얹기

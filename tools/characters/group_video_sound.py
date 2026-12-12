@@ -1,6 +1,7 @@
-# 단체 영상 소리(2026-12-12): 120BPM 짧은 비트 + 흔들기 시작 반짝 소리 + 3초 전환 휙 + 끝 화음. python3 group_video_sound.py <저장.wav> [초]
-import sys,wave,numpy as np
-out=sys.argv[1];D=float(sys.argv[2]) if len(sys.argv)>2 else 6.0;SR=44100;n=int(SR*D);x=np.zeros((n,2));t=np.arange(n)/SR;rng=np.random.default_rng(7)
+# 단체 영상 소리(2026-12-12): 120BPM 짧은 비트 + 흔들기 시작 반짝 소리 + 3초 전환 휙 + 끝 화음. python3 group_video_sound.py <저장.wav> [초] [목소리.json]
+# 목소리.json: [[시작초, wav경로], ...]가 있으면 대사를 얹고 음악을 낮추며(.35), 전환 휙 소리는 뺀다(대사와 겹치지 않게)
+import sys,wave,json,numpy as np
+out=sys.argv[1];D=float(sys.argv[2]) if len(sys.argv)>2 else 6.0;SR=44100;n=int(SR*D);x=np.zeros((n,2));t=np.arange(n)/SR;rng=np.random.default_rng(7);VO=json.load(open(sys.argv[3])) if len(sys.argv)>3 else None
 def add(sig,at,pan=0.0,g=1.0):
     i=int(at*SR);sig=sig[:max(0,n-i)];x[i:i+len(sig),0]+=sig*g*(1-pan);x[i:i+len(sig),1]+=sig*g*(1+pan)
 def env(d,a=.005,r=None):
@@ -30,10 +31,17 @@ for k in range(int(D/B)+1):
 for i,m in enumerate([84,88,91,96,100]):add(tone(hz(m),.25,.002,.08,'sin')*.18,.25+i*.06,(i-2)*.2)
 # 3초 전환: 위로 휙
 d=.55;tt=np.arange(int(d*SR))/SR;f=300+2400*(tt/d)**2;sw=rng.standard_normal(len(tt));sw=np.convolve(sw,np.ones(6)/6,'same')*np.sin(np.pi*tt/d)*.35+np.sin(2*np.pi*np.cumsum(f)/SR)*np.sin(np.pi*tt/d)*.08
-add(sw,2.45)
-add(tone(hz(96),.6,.002,.25,'sin')*.2,2.98);add(tone(hz(103),.6,.002,.25,'sin')*.15,3.02)
+if not VO:
+    add(sw,2.45);add(tone(hz(96),.6,.002,.25,'sin')*.2,2.98);add(tone(hz(103),.6,.002,.25,'sin')*.15,3.02)
 # 끝: 화음 울림
 for m in [72,76,79,84]:add(tone(hz(m),1.2,.01,.5,'tri')*.08,D-1.1)
 x=np.tanh(x*1.2);x/=max(1e-9,np.abs(x).max())/.89
+if VO:
+    x*=.33;v=np.zeros_like(x)
+    for at,f in VO:
+        w=wave.open(f);a=np.frombuffer(w.readframes(w.getnframes()),'<i2').astype(float).reshape(-1,w.getnchannels())/32767;w.close()
+        if a.shape[1]==1:a=np.repeat(a,2,1)
+        a/=max(1e-9,np.abs(a).max())/.8;i=int(at*SR);a=a[:max(0,n-i)];v[i:i+len(a)]+=a
+    x=np.tanh((x+v)*1.1);x/=max(1e-9,np.abs(x).max())/.9
 fo=int(.03*SR);x[-fo:]*=np.linspace(1,0,fo)[:,None]
 w=wave.open(out,'wb');w.setnchannels(2);w.setsampwidth(2);w.setframerate(SR);w.writeframes((x*32767).astype('<i2').tobytes());w.close()

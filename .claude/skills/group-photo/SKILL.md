@@ -58,3 +58,4 @@ description: 인물 단체사진 찍기. "단체사진", "9명 사진", "인물 
 
 - `node tools/characters/group_video.js <저장.mp4> [초 6] [fps 30]` (서버는 같은 방식). 0.25초부터 가운데부터 퍼지게 손 흔들기(`wave@±22` 두 끝을 오감) → 3초부터 각자 포즈(`PLAN`의 sig)와 몸 움직임(bounce·hop·sway·nod·lean), 카메라 천천히 다가감, 3.6초에 "MEET THE CAST". 소리는 `group_video_sound.py`(120BPM 비트+효과음)로 합친다.
 - IK는 인물을 자리에 세우기 전(뿌리 위치·돌림 0) 상태에서 푼다(세운 뒤 풀면 팔이 엉뚱하게 됨). 빠른 확인은 fps 2로 찍어 ffmpeg로 프레임을 뽑아 본다.
+- 말하는 판 9초 `node tools/characters/group_reel.js <저장.mp4> [fps]`: 세 줄을 좁게(x 6)·단 높게(rise 7) 쌓아 세로 화면을 가득 채움(옆·발끝 조금 잘림, 사용자 허락). `SAY` 차례대로 게임 목소리(sfx/<id>/) 한 줄씩, 앞뒤 빈 곳을 잘라 0.08초 띄워 겹치지 않게 + 머리 위 말풍선(제목 아래로만). `ACT`의 talk(말할 때)·post(말한 뒤) 동작. 오크 tada는 옆 사람 얼굴을 가려 up으로 바꿈. 시험은 `ONLY=60,200`(그 프레임만 png)
