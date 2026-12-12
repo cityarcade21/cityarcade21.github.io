@@ -1003,7 +1003,6 @@
 - 2026-12-12 인물 능력 추가: 딥다크 검은 안개·악몽의 눈, 세리나 유성우·화염 고리. 켜질 때마다 셋 중 하나 무작위(사용자 선택 "3 3")
 - (0.367) 2026-12-12 배포: 인물 능력(딥다크 까마귀 떼·세리나 화염 벽, #b-ab·G키) + 새 인물 베스(BESS) 8번째 + 요정 목 85%·키 158cm·카지노 요정 요술봉(kay.js v=6) + 블랙레드 문구 Never shuts up + CLAUDE.md 규칙 2줄(업무 방해 금지·알몸 보기)
 - 2026-12-12 네이비스4: NAVIS 손바닥 레이저(사용자 선택 B: 굵은 빔·한 손·왼손 받침, 시안 docs/mockups/navis_laser_ABCD.jpg). 걸을 때 X·왼쪽 클릭·휴대폰 새 버튼(t-atk, 부스터 자리)으로 쏨. 사거리 15m·폭 ±0.9m 가장 가까운 행인 한 명, 맞으면 충격파·뒤로 넘어짐·별+1. 휴대폰 공격 버튼은 모든 인물에(다른 인물은 PUNCH, 사용자 선택 2). 코드: index.html LZ·laser·stepLaser·kayLaser, sfx('laser')
-- 2026-12-12 베스6: 베스 기술 엉덩이 흔들기(내린 상태 PC X·왼쪽 클릭이 베스만 공격 대신 기술, 6초·걸으면 멈춤·다시 누르면 연장, 사용자 선택 B 무릎 짚고 숙여 흔들기 `HIPS`·`kayShake`·`bessShake`). 30m 안 행인 최대 12명이 앞·양옆 부채꼴로 모여 박수·환호(행인 상태 'fan', 소리 clap·whistle), 끝나면 1~2초 뒤 흩어짐. 시안 docs/mockups/bess_hips_cands.jpg, 시험 tools/tests/bess_shake_test.js·hips_sheet.js. 휴대폰 버튼은 아직 없음
 - 2026-12-12 캐릭터기술3: 기술 버튼 하나(사용자 선택 A, 오른쪽 둥근 #b-ab). 걸을 때 PUNCH(잭·케이·블랙레드·딥다크·세리나)·WAND(요정)·LASER(네이비스)·SHAKE(베스), 운전할 때 딥다크·세리나 능력. #t-atk 숨김, G·X 둘 다. 요정 요술봉 위에서 내려치기(사용자 선택 A, WAND·dizzyFx). 네이비스 레이저(sweet-cray)·베스 흔들기(eloquent-mendel) 브랜치 합침. 시험 tools/tests/skill_btn_shot.js
 - 2026-12-12 캐릭터선택화면모션1: 선택 화면 모션 시안(인물별 고유 동작 후보 24개를 chars/idle.js G에 넣음 — 아직 아무 인물에도 배정 안 함, 시안 docs/mockups/char_motion.html·char_motion_ui.html·char_motion_1.mp4·char_motion_2.mp4·char_motion_sheet.jpg). 사용자 선택 전
 - 2026-12-12 캐릭터선택화면모션1(사용자 선택 3·1·2·1·1): 선택 화면 모션 적용 — 인물별 고유 동작 3개씩 랜덤(chars/idle.js WHO.sig·G) + 대기 5가지(목·허리·팔 뻗기·어깨·옆구리) 모두 켬, 카드 고르면 통통 튀고 고유 동작 바로(CharIdlePlay, .pop), 쪽 넘김은 옆으로 밀기(chPage(n,1), #chWrap.mv). 딥다크처럼 팔 자세가 따로 있는 인물은 팔 뻗기·옆구리 때 기본 팔로 되돌린 뒤 움직임. idle.js v=369
@@ -1012,3 +1011,4 @@
 - (0.368) 2026-12-12 배포: 요정 날개 가루 + 인물 능력 4개(딥다크 검은 안개·악몽의 눈, 세리나 유성우·화염 고리) + 네이비스 손바닥 레이저·휴대폰 공격 버튼 #t-atk(다른 인물 PUNCH)
 - 2026-12-12 베스6: 베스 기술 엉덩이 흔들기(내린 상태 PC X·왼쪽 클릭이 베스만 공격 대신 기술, 6초·걸으면 멈춤·다시 누르면 연장, 사용자 선택 B 무릎 짚고 숙여 흔들기 `HIPS`·`kayShake`·`bessShake`). 30m 안 행인 최대 12명이 앞·양옆 부채꼴로 모여 박수·환호(행인 상태 'fan', 소리 clap·whistle), 끝나면 1~2초 뒤 흩어짐. 시안 docs/mockups/bess_hips_cands.jpg, 시험 tools/tests/bess_shake_test.js·hips_sheet.js. 휴대폰 버튼은 아직 없음
 - 2026-12-12 베스6: 흔들기 전용 대사 10줄(`BSLINES.shake`, docs/BESS_LINES.md 맨 아래) + 목소리 sfx/bess/shake_0~9.mp3(bess_lines.py 그대로), 기술 시작할 때마다 한 줄(자막·목소리). 듣기 docs/mockups/bess_shake_lines.mp3
+- 2026-12-12 캐릭터선택화면모션1: 케이 기지개 6가지(사용자 선택 "전부 다", 시안 docs/mockups/kay_reach_6.png) — 'reach'가 뽑히면 kr0~kr5 중 랜덤(chars/idle.js WHO.kay.rv). 카드 3D 화면 위 여백 TALL 1.3→1.55(손끝 잘림 막음, 모든 인물). idle.js v=370
