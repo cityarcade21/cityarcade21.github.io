@@ -1039,3 +1039,4 @@
 - (0.373) 2026-12-12 단체4: 동작 100가지 모음 tools/characters/pose_lib.js + pose100.js·pose_shot.js, group_photo.html 목표를 몸에 붙임·골반 숙임 hip·발바닥 flat·손 모양, 스킬 group-photo에 기록(사진은 커밋 안 함)
 - 2026-12-12 입벌림개선1: 게임 인물 9명 말할 때 입 벌리기 공용 모듈 tools/characters/mouth.js(입술 선 자동 찾기, 턱 관절 돌리기, 입 속·윗니·혀, 소리로 입 모양) + 확인 도구 mouth_test.html·mouth_shot.js·mouth_talk.js(게임·롱폼 연결 전)
 - 2026-12-12 입벌림개선1: 스킬 talk-mouth(말할때입벌림) 저장
+- 2026-12-12 입벌림개선1: mouth.js 값 추가 chin(턱 끝 고정)·rim(입술 안쪽 테두리 색), mouth_shot.js talk 모드. 블랙레드 입 벌림 후보 A~D 시안 보냄(사용자 선택 전, 기본값은 아직 sealed)

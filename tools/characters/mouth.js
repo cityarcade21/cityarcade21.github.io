@@ -7,7 +7,7 @@
 const sm=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)},lerp=(a,b,t)=>a+(b-a)*t;
 /* gap: 가장 크게 벌렸을 때 입술 사이 틈(입 반폭의 배수), corner: 입꼬리가 턱을 따라 내려가는 비율, lift: 윗입술 들림 */
 const DEF={gap:.62,corner:.3,lift:.07,teeth:1,teethLen:.07,tooth:0xcfc6ba,tongue:1,tong:0x8c3c44,purse:.24,wide:.12,push:.16,sealed:0,dark:0x4a1416,srgb:0};
-const WHO={blackred:{sealed:1,gap:1,teeth:0,tongue:0},oak:{teeth:0,tongue:0,gap:.85,dark:0x0a0604,flat:1},navis:{dark:0x0c1020,tong:0x2c3f78,tooth:0xaebbd6}};
+const WHO={blackred:{sealed:1,chin:1,gap:1,teeth:0,tongue:0},oak:{teeth:0,tongue:0,gap:.85,dark:0x0a0604,flat:1},navis:{dark:0x0c1020,tong:0x2c3f78,tooth:0xaebbd6}};
 function setup(M,geo,head,opt){
   const o=Object.assign({},DEF,WHO[(opt&&opt.id)||'']||{},opt||{}),T=THREE,m=M.meshes.find(q=>q.name==='body'),P=m.pos,U=m.uv,n=P.length;
   // 입 안쪽 면: 그림 좌표가 입 속 칸(uv[1]<0.05, 0.76<uv[0]<0.92)에 있는 점과 삼각형으로 이어진 덩어리 전체(목구멍 쪽까지)
@@ -43,8 +43,9 @@ function setup(M,geo,head,opt){
   const c=o.corner,D=[],R=[];   // D: 벌리기 이동량 [점, dx,dy,dz], R: 오므리기·넓히기 [점, 가로 세기(부호 포함), 앞으로 세기]
   for(let i=0;i<n;i++){const p=P[i];if(p[1]<yL-1.25*L||p[1]>yL+.5*L||p[2]<pz)continue;const h=inn[i]?1:Math.min(1,hwt(i)*2.5);if(h<.02)continue;   /* 턱 끝은 목뼈에도 걸려 있어 그대로 곱하면 입술만 내려가 턱 살을 덮는다 */
     const dx=Math.abs(p[0])/hw,vu=(p[1]-yU(p[0]))/hw,vl=(p[1]-yLo(p[0]))/hw,out=c*(1-sm(1,2.6,dx)),u=lerp(us[i]*(1-sm(.15,.3,-vl)),1,sm(.15,.3,vu));let w;   // 입술 선보다 분명히 아래는 아래쪽, 분명히 위는 위쪽
-    if(o.sealed)w=sm(1.5,-1.1,(p[1]-yL)/hw)*(1-sm(1.2,3,dx))*sm(-2.4,-1.4,(p[1]-yL)/hw);   // 복면: 입술 선에서 끊기지 않게 코 밑에서 턱까지 이어서. 턱 끝은 그대로(복면 목 부분을 뚫고 나온다)
+    if(o.sealed)w=sm(1.5,-1.1,(p[1]-yL)/hw)*(1-sm(1.2,3,dx));   // 복면(입술을 떼지 않음): 입술 선에서 끊기지 않게 코 밑에서 턱까지 이어서
     else{const wu=(dx<=1?c*sm(.5,1,dx):out)*(1-sm(0,1.3,vu)),a=dx<=1?lerp(1,c,sm(.5,1.02,dx)):out,b=1-sm(1.2,3,dx),wl=lerp(a,b,sm(0,.9,-vl));w=lerp(wl,wu,u)}
+    if(o.chin)w*=sm(-2.4,-1.4,(p[1]-yL)/hw);   // 턱 끝은 그대로 둔다(블랙레드: 턱이 복면 목 부분을 뚫고 나옴)
     w*=sm(pz,pz+.3*r,p[2])*h;let ay=0,az=0;
     if(w>1e-4){const a=th*w,y=p[1]-py,z=p[2]-pz,cs=Math.cos(a),sn=Math.sin(a);ay+=y*cs-z*sn-y;az+=y*sn+z*cs-z}   // 턱 관절을 축으로 아래·뒤로 돈다
     if(!o.sealed&&u>0)ay+=o.lift*hw*(1-sm(.2,1,dx))*(1-sm(0,.8,vu))*h*u;   // 윗입술은 조금 들린다
@@ -59,6 +60,9 @@ function setup(M,geo,head,opt){
     for(const [a,b] of ed){const i=ix.get(a),j=ix.get(b);ti.push(i,j,ns+i,j,ns+j,ns+i,ns+i,ns+j,ns*2)}
     const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pa,3));g.setAttribute('color',new T.BufferAttribute(ca,3));g.setIndex(ti);
     const im=new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}));im.frustumCulled=false;im.visible=false;head.add(im);mo.inner={im,ids,pa,hp,ns};
+    if(o.rim!=null){const rt=[],rm=new Map(),rid=[];for(let t=0;t<m.idx.length;t+=3){const q=[m.idx[t],m.idx[t+1],m.idx[t+2]];if(q.every(i=>inn[i])&&q.some(i=>isSeam(i)))for(const i of q){if(!rm.has(i)){rm.set(i,rid.length);rid.push(i)}rt.push(rm.get(i))}}   // 입술 안쪽 테두리 색 바꾸기(블랙레드: 복면 속 빨간 입술 안쪽이 보이지 않게)
+      const rg=new T.BufferGeometry(),rp=new Float32Array(rid.length*3),rc=new T.Color(o.rim);if(o.srgb)rc.convertSRGBToLinear();rg.setAttribute('position',new T.BufferAttribute(rp,3));rg.setIndex(rt);
+      const rmesh=new T.Mesh(rg,new T.MeshBasicMaterial({color:rc,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}));rmesh.frustumCulled=false;rmesh.visible=false;head.add(rmesh);mo.rim={rmesh,rid,rp}}
     if(o.teeth){const N=12,tw=.72*hw,tp=new Float32Array((N+1)*2*3),tc=new Float32Array((N+1)*2*3),ti2=[],c0=new T.Color(o.tooth),c1t=new T.Color(o.tooth).multiplyScalar(.45);if(o.srgb){c0.convertSRGBToLinear();c1t.convertSRGBToLinear()}
       for(let k=0;k<=N;k++){const u=k/N*2-1,x=u*tw,z=zF-.26*hw-.5*hw*u*u-hp[2],y0=yU(x)+.1*hw-hp[1],y1=yU(x)-o.teethLen*hw*(1-.25*u*u)-hp[1],sh=1-.6*u*u;tp.set([x,y0,z,x,y1,z],k*6);tc.set([c1t.r*sh,c1t.g*sh,c1t.b*sh,c0.r*sh,c0.g*sh,c0.b*sh],k*6);if(k<N){const q=k*2;ti2.push(q,q+1,q+2,q+1,q+3,q+2)}}
       const tg=new T.BufferGeometry();tg.setAttribute('position',new T.BufferAttribute(tp,3));tg.setAttribute('color',new T.BufferAttribute(tc,3));tg.setIndex(ti2);
@@ -75,6 +79,7 @@ function setup(M,geo,head,opt){
     A.needsUpdate=true;
     if(mo.inner){const {im,ids,pa,hp,ns}=mo.inner;im.visible=open>.02&&!o.sealed;if(im.visible){let cy=0;for(const i of ids)cy+=a[i*3+1];cy/=ns;
       ids.forEach((i,k)=>{const x=a[i*3],y=a[i*3+1],z=a[i*3+2];pa.set([x-hp[0],y-hp[1],z-hp[2]],k*3);pa.set([x*.45-hp[0],cy+(y-cy)*.6-hp[1],z-.6*hw-hp[2]],(ns+k)*3)});pa.set([-hp[0],cy-hp[1],zF-.9*hw-hp[2]],ns*6);im.geometry.attributes.position.needsUpdate=true}}
+    if(mo.rim){const {rmesh,rid,rp}=mo.rim,hp=mo.inner.hp;rmesh.visible=open>.02&&!o.sealed;if(rmesh.visible){rid.forEach((i,k)=>{rp[k*3]=a[i*3]-hp[0];rp[k*3+1]=a[i*3+1]-hp[1];rp[k*3+2]=a[i*3+2]-hp[2]});rmesh.geometry.attributes.position.needsUpdate=true}}
     if(mo.teeth)mo.teeth.visible=open>.06&&!o.sealed;
     if(mo.tongue){mo.tongue.visible=open>.3&&!o.sealed;const hp=mo.inner.hp,i=mo.lc;mo.tongue.position.set(-hp[0],a[i*3+1]+(.2*open-.07)*hw-hp[1],a[i*3+2]-hp[2])}};
   return mo}
