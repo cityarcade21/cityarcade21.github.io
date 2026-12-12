@@ -5,7 +5,7 @@
 // 크기 1080×1350(인스타 게시물). 팔은 목표 이름(group_photo.html target0), 다리는 각도. 몸은 가장 낮은 점이 땅(y 0)에 닿게 자동으로 세운다(air: 띄우기).
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
 const [,,SPEC,OUTD='.',ONLY]=process.argv,PORT=process.env.PORT||8802,W=+(process.env.W||1080),H=+(process.env.H||1350);
-const scenes=JSON.parse(fs.readFileSync(SPEC,'utf8')).filter(s=>!ONLY||ONLY.split(',').includes(s.name));fs.mkdirSync(OUTD,{recursive:true});
+const MAIN=require.main===module,scenes=MAIN?JSON.parse(fs.readFileSync(SPEC,'utf8')).filter(s=>!ONLY||ONLY.split(',').includes(s.name)):[];if(MAIN)fs.mkdirSync(OUTD,{recursive:true});   // MAIN: scene_reel.js가 BUILD만 빌려 쓸 때는 찍지 않음
 // 무대·소품 만들기(페이지 안에서 돈다)
 const BUILD=({sc:S,T,G})=>{const sc=G.sc,M=(c,o={})=>new T.MeshLambertMaterial({color:c,...o}),B=(w,h,d,c,x,y,z,ry=0)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),typeof c==='number'?M(c):c);m.position.set(x,y,z);m.rotation.y=ry;sc.add(m);return m},
  C=(rt,rb,h,c,x,y,z,n=12)=>{const m=new T.Mesh(new T.CylinderGeometry(rt,rb,h,n),typeof c==='number'?M(c):c);m.position.set(x,y,z);sc.add(m);return m},
@@ -58,7 +58,7 @@ const BUILD=({sc:S,T,G})=>{const sc=G.sc,M=(c,o={})=>new T.MeshLambertMaterial({
   if(q.up||(q.up==null&&['cup','cone','balloon'].includes(q.k))){P2.K.root.updateMatrixWorld(true);m.quaternion.copy(b.getWorldQuaternion(new T.Quaternion()).invert().multiply(P2.K.root.quaternion));if(q.r)m.quaternion.multiply(new T.Quaternion().setFromEuler(new T.Euler(...q.r.map(a=>a*Math.PI/180))))}}   // up: 소품을 똑바로 세움(컵·아이스크림이 손 따라 눕지 않게)
  const c=S.cam||{};G.cam.fov=c.fov||30;G.cam.aspect=innerWidth/innerHeight;G.cam.updateProjectionMatrix();G.cam.position.set(c.x||0,c.y==null?14:c.y,c.z==null?70:c.z);G.cam.lookAt(c.lx||0,c.ly==null?9:c.ly,c.lz||0);
  G.sc.updateMatrixWorld(true);G.r.render(G.sc,G.cam)};
-(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+module.exports={BUILD};if(MAIN)(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  for(const S of scenes){const p=await b.newPage({viewport:{width:W/(+(process.env.DSF||2)),height:H/(+(process.env.DSF||2))},deviceScaleFactor:+(process.env.DSF||2)});p.on('pageerror',e=>console.log('ERR',e.message));
   const sc={...S,title:'',nofloor:true,people:S.people.map(o=>({w:{fin:7,fins:null},...o,ik:o.ik||{}}))};
   if(S.plate&&!S.plate.startsWith('http'))sc.plate='/'+S.plate;

@@ -112,5 +112,5 @@ for(const o of S.people||[]){const id=o.id;if(!WHO[id]){info.push([id,'없음'])
   const z=o.z!=null?o.z:3-GAP*row,gy=(o.y!=null?o.y:row*RISE);K.root.position.set(o.x||0,gy-lo+(o.air||0),z);K.root.rotation.y=(o.yaw||0)*Math.PI/180;sc.add(K.root);info.push([id,er]);PP.push({o,K,W,y0:gy-lo+(o.air||0)});
   const sh=new T.Mesh(new T.PlaneGeometry(7,4.5),new T.MeshBasicMaterial({map:stx,transparent:true,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.set(o.x||0,gy+.03,z);if(o.air)sh.scale.setScalar(Math.max(.5,1-o.air/12));sc.add(sh)}
 const cam=new T.PerspectiveCamera(C.fov||17,Wd/Hd,1,600);cam.position.set(0,C.y==null?20:C.y,C.z||120);cam.lookAt(0,C.ly==null?15.9:C.ly,0);
-await new Promise(r=>setTimeout(r,800));r.render(sc,cam);window.__info=info;window.__GP={T,sc,cam,r,solveArm,poseX,P:PP};document.title='ok'})().catch(e=>{document.title='ERR '+e.message});
+await new Promise(r=>setTimeout(r,800));r.render(sc,cam);window.__info=info;window.__GP={T,sc,cam,r,solveArm,poseX,lowY,P:PP};document.title='ok'})().catch(e=>{document.title='ERR '+e.message});
 </script>
