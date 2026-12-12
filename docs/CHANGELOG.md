@@ -1014,3 +1014,4 @@
 - 2026-12-12 PO15: 네이비스 피부 보라 → 네이비(사용자 확정, 시안 docs/mockups/color_navis_2.jpg의 B). chars/navis/body.jpg의 보라 색조(240~310도)를 220도·채도 1.35배·밝기 .68배로 바꾸고 카드 사진 img/chars/navis.webp 다시 찍음. 다시 만들 때 주의: vega/paint_vega.py의 skin·lip 값은 아직 보라라서 새로 구우면 같은 변환을 다시 해야 함. 블랙레드 색은 시안만(color_blackred*.jpg), 사용자 선택 대기
 - 2026-12-12 PO15: 블랙레드 빨강 → 어두운 회색(사용자 선택, 시안 docs/mockups/color_blackred_4.jpg의 B). chars/blackred/{body,cap,lens,swords}.jpg의 빨강 색조(325~30도, 채도 .1 이상)를 채도 .07배·밝기 .45배로 바꾸고 카드 사진 img/chars/blackred.webp 다시 찍음. 허리띠 노랑은 그대로
 - 2026-12-12 PO15: 오크 운전석 확인 — 인물이 타는 차는 주인공 차(eldo, 지붕 없음) 하나뿐이라 지붕 뚫림은 생기지 않음. 앉은 높이는 잭과 같음(차 기준 머리뼈 1.46m, 잭 1.44m, 가지 끝 1.90m). 고친 것 없음
+- 2026-12-12 PO16: 블랙레드 보이는 이름 BLACKRED → BLACKRAY(사용자 요청). 고르기 카드·카지노 이름, 자막 'Blackray:'. 내부 id·파일 경로(blackred)는 그대로
