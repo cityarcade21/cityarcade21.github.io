@@ -899,6 +899,19 @@
 - (0.353) 2026-12-11 배포: 메뉴 키보드 조작: 메뉴(P·Esc·Tab)에서 ↑↓·W S로 고르고 Enter·Space로 누름. 고른 버튼만 노란 테두리(#paused button.kf), 메뉴를 닫으면 지움. 게임하는법 키 목록 4개 언어 추가
 - (0.354) 2026-12-11 배포: PO9 사이렌 조금 작게(경찰 .05→.035, 구급·소방 .045→.032) + 한 번 울리면 최대 3초 + 빈도 낮춤(경찰 15초·구급소방 20초 쉼, 사용자 요청)
 - (0.354) 2026-12-11 배포: PO9 맨손 공격(내린 상태 PC X·왼쪽 클릭, 누를 때마다 잽→스트레이트→훅→어퍼컷, 맞은 행인은 넘어졌다 일어나 도망·처음 맞으면 별+1, 게임하는법 4개 언어에 X 추가). 시험 tools/tests/punch_test.js, 자세 시안 docs/mockups/punch_cands.jpg
+- 2026-12-11 공주(새 인물, 게임 미연결): 공주2 세션이 전반 다듬기(드레스 격자·주름·윗판 장식, 입체 티아라, 구두, 장갑·이마선 매끈, 눈썹) + 전신사진 3장 docs/mockups/princess_full_*.jpg. 기록 tools/characters/makehuman/princess/README.md
+- 2026-12-11 공주 다양한 각도·포즈 10장(docs/mockups/princess_pose10_*.jpg)
+- 2026-12-11 공주 make_princess.py에 KEEPBODY=1(드레스 속 몸을 지우지 않음, 마네킹 확인용) 추가
+- 2026-12-11 공주 bust_adj.py(가슴 줄이기·모으기) 후보 A·B·C, 시안 docs/mockups/princess_bust_4_dress.jpg
+- 2026-12-11 공주 가슴 B(0.2/0.12) 확정, make_all.sh 반영, 전신·포즈 사진 다시
+- 2026-12-11 공주 이름 엘리자베스(베스), 게임용 모델 princess/game(1만 5천 삼각형), 어깨 피부 뚫림 고침
+- 2026-12-11 공주 운전석 치마 후보 seat_skirt.py A·B·C, 시안 docs/mockups/princess_seat_skirt_4.jpg(승인 전)
+- 2026-12-11 공주 운전석 치마 B 다듬음(폭 묶기+매끈하게), 시안 princess_seat_skirt_B2.jpg(승인 전)
+- 2026-12-11 공주 운전석 치마 B(다듬은 것) 확정
+- 2026-12-11 베스 대사 초안 1차 50줄 docs/BESS_LINES.md(승인 전)
+- 2026-12-11 베스 대사 2차(180줄, 플러그 이중 의미 10줄 흩어 둠)·목소리 후보 7개 docs/mockups/bess_voice_7.mp3
+- 2026-12-11 공주5: 베스 게임 연결(배포 전, 카드 시안 선택 대기). chars/bess(드레스+gown_seat, 블랙 정장 suit_game.json 무작위), BLINES 180줄 + sfx/bess 180개(bf_isabella5:af_nicole5, 0.88), index.html kayInst(M,seat) _seat 조각, idle.js WHO.bess
+- 2026-12-12 공주5: 고르기 카드 2×2(가로 화면은 한 줄), 베스 문구 "Royalty at the wheel" 확정(사용자 1·1·1)
 - 2026-12-11 EMBER(이름 세리나) 날씬한 몸 후보 5종 ember_slim5.jpg, 견장을 어깨 면에 붙임
 - 2026-12-11 세리나 코트 어깨를 몸에 붙인 후보 4개 ember_shoulderfit4.jpg (shirt.py SHFIT·SHGAP·SCAP 옵션)
 - 2026-12-11 세리나 어깨 2번 확정, 허리까지 긴 머리 10종 ember_hair10.jpg (hairlen_em.py)
@@ -973,8 +986,18 @@
 - 2026-12-12 PO13: 요정(PIXIE) 전용 대사 182줄·목소리 연결(사용자 승인, af_jessica 1.1, `PLINES`, `sfx/pixie/` 182개, 음량 .98, 자막·소리 켬). 도시별 대사는 없음(네이비스와 같음). 만들기 `tools/voice/pixie_lines.py`
 - 2026-12-12 PO13: 고르기 카드 이름·설명 줄 맞춤(설명이 한 줄인 카드가 가운데로 내려앉던 것 → 단추 내용을 위쪽 맞춤, 이름 줄 높이 24px 통일). 사용자 요청
 - 요정 거북목 고침: 서기·걷기·달리기와 고르기 카드에서 목을 14도 세움(KA.pixie.nk, idle.js nk, 사용자 선택 C). 어깨 펴기 시험 값 __sb·__co 추가(기본 0). 어깨도 6도 뒤로(sb, 사용자 선택 A)
+- 요정 마법 걸린 모습(흰 띠 톱·반바지) 게임용 모델 저장: chars/pixie/pixie_magic_game.json·body_magic.jpg(게임 연결 전)
+- 요정 목 길이 85% + 키 158cm(모델 약 0.959배): chars/pixie/pixie_game.json·pixie_magic_game.json(사용자 선택 1 5)
 - (0.364) 2026-12-12 배포: 요정 거북목·어깨 말림 고침(KA.pixie nk·sb, idle.js v=365)
+- 2026-12-12 사진2: arm-ik 스킬에 앉은 자세(yoga)와 쓰는 법(opt.after·start·허벅지 위 목표·가운데 맞추기) 더함
+- 딥다크 고르기 카드 자세 C(왼손 허리·오른손 얼굴 옆 마법 손짓, 사용자 B): chars/idle.js 팔별 값 pl·pr 추가 + img/chars/deepdark.webp 다시 찍음(딥다크9)
 - (0.365) 2026-12-12 배포: 딥다크 피부 이음선·점 지움, 초승달 머리 장식 뺌, 고르기 카드 대기 손가락 굽힘(idle.js v=366)
+- 카지노 손님 요정에 요술봉(별 봉 A): 서 있거나 걸을 때 오른손에 쥐고 앉으면 숨김(casino/kay.js v=6, 사용자 선택)
 - 2026-12-12 PO13: 블랙레드 전용 대사 114줄·목소리 114개 연결(데드풀대사1 세션이 2026-12-11에 만든 것, 사용자 승인·목소리 am_puck+am_fenrir 반반 1.08, 브랜치 claude/beautiful-hamilton-1uxj4x @ 57ffb8d에서 `sfx/blackred/`·`docs/BLACKRED_LINES.md`·`tools/voice/blackred_lines.py` 가져옴). index.html `BLINES`, 음량 .74, 자막·소리 켬. door 대사 없음(사용자 요청) → `line()`이 없는 상황은 cargo·cruise로 돌림, meta(제4의 벽) 6줄은 cruise에 30% 섞음. 카드 소개 문구 "Mercenary with a mouth"(사용자 선택 3)
 - 2026-12-12 CLAUDE.md: 게임 제작 업무에는 부정적 견해 금지, 게임 캐릭터 판단 금지(사용자 요청, 모든 세션)
+- (0.366) 2026-12-12 배포: 딥다크 고르기 카드 자세(idle.js v=367) + 네이비스 가슴 65% 모델 + 요정 대사 182줄·블랙레드 대사 114줄 목소리 + 고르기 카드 줄 맞춤 + CLAUDE.md 규칙 한 줄
 - 2026-12-12 블랙레드 카드 소개 문구 "Never shuts up"(사용자 선택)
+- 2026-12-12 공주5: main 합침(인물 7명 넘기기 화면) → 2×2 대신 main 방식, 베스 8번째(3쪽). 대사 이름 BSLINES(BLINES는 블랙레드), 없는 상황은 main의 line() 대체(cargo·cruise)
+- 2026-12-12 인물 능력: 딥다크 까마귀 떼(경찰차 3초 멈춤)·세리나 화염 벽(뒤 경찰 4초 막음). 오른쪽 둥근 버튼(PC G키), 다시 쓰기 30초, 쓰는 순간 1.5초 뒤돌아보기. 시험 tools/tests/ability_shot.js (브랜치 claude/curse-ability)
+- 2026-12-12 인물 능력 조건(사용자 선택 3+무작위): 경찰에게 쫓길 때만 버튼이 보이고, 15~40초 무작위로 켜져 10초 동안만 쓸 수 있음. 불 벽 안쪽 경찰은 벽 뒤로 밀림
+- (0.367) 2026-12-12 배포: 인물 능력(딥다크 까마귀 떼·세리나 화염 벽, #b-ab·G키) + 새 인물 베스(BESS) 8번째 + 요정 목 85%·키 158cm·카지노 요정 요술봉(kay.js v=6) + 블랙레드 문구 Never shuts up + CLAUDE.md 규칙 2줄(업무 방해 금지·알몸 보기)
