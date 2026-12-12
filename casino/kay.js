@@ -119,14 +119,38 @@ function sit(K,g){const B=K.B,q=_kq,P=g.seat!=null?Object.assign({},KSIT,KSOFA):
  for(const s of ['l','r']){const sg=s==='l'?1:-1,cr=P.cross&&s==='r';
   if(cr){B['thigh_'+s].quaternion.setFromAxisAngle(_kX,-100*DEG).multiply(q.setFromAxisAngle(_kZ,20*DEG));B['calf_'+s].quaternion.setFromAxisAngle(_kX,84*DEG).multiply(q.setFromAxisAngle(_kZ,-8*DEG));B['foot_'+s].quaternion.setFromAxisAngle(_kX,20*DEG)}
   else{B['thigh_'+s].quaternion.setFromAxisAngle(_kX,-(84-(P.cross?4:0))*DEG).multiply(q.setFromAxisAngle(_kZ,-sg*(P.knee-(P.cross&&s==='l'?3:0))*DEG));B['calf_'+s].quaternion.setFromAxisAngle(_kX,(80+(P.cross?6:0))*DEG);B['foot_'+s].quaternion.setFromAxisAngle(_kX,-6*DEG)}}
+ if(P.cx)crossLegs(K,P.cx);
  heelFeet(K);
  B.spine_01.quaternion.setFromAxisAngle(_kX,(P.lean-P.back)*.5*DEG);B.spine_02.quaternion.setFromAxisAngle(_kX,P.lean*.3*DEG);B.spine_03.quaternion.setFromAxisAngle(_kX,(P.lean*.3+P.back*.3)*DEG);
  B.neck_01.quaternion.setFromAxisAngle(_kX,P.head*.4*DEG);B.head.quaternion.setFromAxisAngle(_kX,P.head*.6*DEG);
+ if(P.cx){const c=P.cx;B.spine_01.quaternion.premultiply(_cq.copy(B.pelvis.quaternion).invert());   // 골반을 기울여도 윗몸은 그대로 세우고, 따로 준 값만큼만 기울인다
+  B.spine_01.quaternion.multiply(q.setFromAxisAngle(_kX,-(c.rec||0)*.5*DEG));B.spine_02.quaternion.multiply(q.setFromAxisAngle(_kZ,(c.side||0)*.5*DEG)).multiply(q.setFromAxisAngle(_kY,(c.twist||0)*.5*DEG));B.spine_03.quaternion.multiply(q.setFromAxisAngle(_kZ,(c.side||0)*.5*DEG)).multiply(q.setFromAxisAngle(_kY,(c.twist||0)*.5*DEG));
+  B.head.quaternion.multiply(q.setFromAxisAngle(_kY,(c.look||0)*DEG)).multiply(q.setFromAxisAngle(_kZ,(c.tiltH||0)*DEG))}
  K.root.updateWorldMatrix(true,true);
+ if(P.cx&&P.cx.hands){const c=P.cx,t=c.top||'r',st=t==='l'?1:-1;B['calf_'+t].getWorldPosition(_cv);K.root.worldToLocal(_cv);   // 손: 위에 올린 무릎 둘레(윗몸 기준 m)
+  for(const s of ['l','r']){const sg=s==='l'?1:-1,o=c.hands[s===t?0:1];_h.set(_cv.x+o[0]*-st,_cv.y+o[1],_cv.z+o[2]);K.root.localToWorld(_h);_p.set(sg*(c.px!=null?c.px:.9),-.4,c.pz!=null?c.pz:-.3);_p.transformDirection(K.root.matrixWorld);
+   _cw.set(o[3]!=null?o[3]*-st:0,0,1).transformDirection(K.root.matrixWorld);reach(K,s,_h,_p,_cw)}
+  fingers(K,c.curl!=null?c.curl:10);return}
  for(const s of ['l','r']){const sg=s==='l'?1:-1;
   if(P.lap===2||(P.lap&&s==='l')){_h.set(sg*.09,hipW+.06,.3)}else{_h.set(sg*P.hx,P.hy-g.position.y,P.hz)}
   K.root.localToWorld(_h);_p.set(sg*.3,-1,.1);_p.transformDirection(K.root.matrixWorld);reach(K,s,_h,_p)}
  fingers(K,8)}
+// 다리 꼬기(2026-12-12): 방향(몸 기준, x는 위에 올리는 다리 쪽이 −, y 위, z 앞)으로 허벅지·종아리를 놓는다. 허벅지는 방향을 맞춘 뒤 제 축으로 돌려 무릎이 접히는 방향을 종아리에 맞춘다
+// c={top:'r'|'l', bt·bc 아래 다리 허벅지·종아리 방향, tt·tc 위 다리, tf·bf 발목(도), roll 골반 좌우(도, 올린 쪽 엉덩이 들림), tilt 골반 뒤로(도), yaw 골반 돌림(도)}
+const _cq=new T.Quaternion(),_cq2=new T.Quaternion(),_cv=new T.Vector3(),_cw=new T.Vector3(),_ca=new T.Vector3(),_cf=new T.Vector3();
+function aimLeg(K,s,td,cd,pq){const B=K.B,th=B['thigh_'+s],ca=B['calf_'+s],Dt=_ca.fromArray(K.BD['thigh_'+s].tail).sub(_cv.fromArray(K.BD['thigh_'+s].head)).normalize().clone(),Dc=new T.Vector3().fromArray(K.BD['calf_'+s].tail).sub(_cv.fromArray(K.BD['calf_'+s].head)).normalize();
+ const pi=_cq2.copy(pq).invert(),t=td.clone().normalize().applyQuaternion(pi),c=cd.clone().normalize().applyQuaternion(pi);
+ th.quaternion.setFromUnitVectors(Dt,t);const c1=c.applyQuaternion(_cq.copy(th.quaternion).invert());
+ const f=_cf.set(0,0,-1).addScaledVector(Dt,Dt.z).normalize(),cp=_cw.copy(c1).addScaledVector(Dt,-c1.dot(Dt));
+ if(cp.length()>1e-4){cp.normalize();const ang=Math.atan2(_cv.crossVectors(f,cp).dot(Dt),f.dot(cp));_cq.setFromAxisAngle(Dt,ang);th.quaternion.multiply(_cq);c1.applyQuaternion(_cq.invert())}
+ ca.quaternion.setFromUnitVectors(Dc,c1)}
+function crossLegs(K,c){const B=K.B,t=c.top||'r',b=t==='l'?'r':'l',m=t==='r'?1:-1,V=a=>new T.Vector3(a[0]*m,a[1],a[2]);
+ const pq=B.pelvis.quaternion.setFromAxisAngle(_kY,(c.yaw||0)*m*DEG).multiply(_cq.setFromAxisAngle(_kZ,(c.roll||0)*m*DEG)).multiply(_cq.setFromAxisAngle(_kX,-(c.tilt||0)*DEG)).clone();
+ let tt=c.tt&&V(c.tt);if(c.ko){const H=n=>new T.Vector3().fromArray(K.BD[n].head).applyQuaternion(pq);   // ko: 위 무릎 자리 = 아래 무릎 + [옆(아래 다리 바깥쪽 +), 위, 앞] m
+  tt=H('thigh_'+b).addScaledVector(V(c.bt).normalize(),K.Lt).add(V(c.ko).multiplyScalar(1/KC.sc)).sub(H('thigh_'+t))}
+ aimLeg(K,b,V(c.bt),V(c.bc),pq);aimLeg(K,t,tt,V(c.tc),pq);
+ B['foot_'+b].quaternion.setFromAxisAngle(_kX,(c.bf||0)*DEG);B['foot_'+t].quaternion.setFromAxisAngle(_kX,(c.tf||0)*DEG).multiply(_cq.setFromAxisAngle(_kY,(c.tfy||0)*m*DEG));
+ if(c.dy)B.pelvis.position.y+=c.dy/KC.sc}
 const _jw=new T.Vector3(),_jv=new T.Vector3(),_ja=new T.Vector3(),_jp=new T.Vector3(),_jq=new T.Quaternion();
 function jig(K,dt,gain){
  const B=K.B,R=K.root;if(!B.breast_l||!(dt>0))return;dt=Math.min(.1,dt);
