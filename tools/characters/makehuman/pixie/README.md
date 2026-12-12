@@ -566,6 +566,8 @@
 
 ## 픽시17 (2026-12-12, 사용자 "픽시 입 주변이 하얀 거 묻은 느낌")
 - 까닭: 피부 그림(body.jpg)은 정상(조명 없이 그리면 자국 없음). 게임용으로 면을 줄이며(decimate) ① 입 안쪽 면 법선이 위를 보게 되어 입꼬리가 하얗게 빛나고 ② 아랫입술 밑 턱 가운데 법선이 어긋나 네모난 밝은 띠가 생김 → 단순 고장으로 보고 바로 고침
-- 고침: `IT=8 TEX=body.jpg python3 -I pixie/mouthfix.py chars/pixie/pixie_game.json`(마법 모델 pixie_magic_game.json도 같은 명령). 입 안 면 법선은 아래·뒤로, 입 둘레 바깥 면은 같은 자리 정점을 묶어 이웃과 고르게 폄. 입술(그림이 붉은 곳)은 펴지 않음. 게임용 모델을 다시 만들면 textures_game 뒤에 이것도 다시 돌릴 것
+- 고침: `IT=16 TEX=body.jpg python3 -I pixie/mouthfix.py chars/pixie/pixie_game.json`(마법 모델 pixie_magic_game.json도 같은 명령). 입 안 면 법선은 아래·뒤로, 입 둘레 바깥 면은 같은 자리 정점을 묶어 이웃과 고르게 폄. 입술(그림이 붉은 곳)은 펴지 않음. 게임용 모델을 다시 만들면 textures_game 뒤에 이것도 다시 돌릴 것
 - 버린 방법: 입 안 UV를 그림 귀퉁이 어두운 칸으로 옮기기 → 입술 사이 삼각형이 그림을 가로질러 오히려 하얘짐
-- 남은 흠: 아주 가까이 보면 입꼬리에 가는 밝은 조각이 조금 남음(전보다 훨씬 작음)
+- (사용자 "전체반영") 입꼬리 밝은 조각까지 고침: skinwhite가 입술 맞닿는 선·입 안 그림도 회백색으로 만들어, 입꼬리 면이 그 옅은 자리를 씀 → `python3 -I pixie/lipline.py <면 줄인 원본 json> <그림 원본> <결과>`로 입 안 정점이 낀 삼각형 자리만 다시 칠함(입 안 쪽 그늘색 150,92,98, 입술 겉 쪽 입술색). 평소 body.jpg(pixie_game.json 기준)·마법 body_magic.jpg(pixie_magic_game.json 기준) 각각. 그림 원본에 한 번만. 마법 모델은 턱 띠가 8번으로는 남아 펴기 횟수를 16번으로 올림(두 모델 모두 IT=16)
+- 다시 만들 때 순서: textures_game → lipline(그림) → mouthfix(json, TEX=body.jpg)
+- (사용자 "전체반영") 게임 안 크기: 요정만 1.1배를 뺌. index.html `KSC_CH={pixie:.10}`(kayInst), 운전석 자리 계산도 `K.g2.scale.x`를 씀. 게임에서 약 1.54m. 운전석에서 두 손이 운전대에 닿는 것 확인(`seat_car_shot.js`를 char pixie로 바꿔 찍음). 카지노는 모두 .102라 그대로(약 1.57m)
