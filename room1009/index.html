@@ -750,6 +750,7 @@ GEST.silent=d=>GEST[pickG('silent')](d||3000);GEST.snap=d=>GEST[pickG('snap')](d
 Object.assign(GEST,{back1:d=>backShow(d,1),back2:d=>backShow(d,2),back:d=>backShow(d,1)});
 const KISS=[[-.01,-.025,.17],[-.15,-.1,.36]];
 if(/[?&]dbg/.test(location.search))Object.assign(window,{GEST,buf,playBuf,clearLay,spin,lay,mixP});   // 시험용
+window.R9={GEST,lay,mixP,addP,anim,E,lerp,wait,aimCam,camTo,MID,FACE,K,LAY,DG};   // 새 몸짓 100개(gest100.js)가 쓰는 것
 // 기다리는 동안 가끔: 몸무게 옮기기
 const shift=()=>{const L=lay({pose:(P,w)=>mixP(P,{dx:.03,hipRoll:5,kneeR:0,kneeL:13},w)});return fin(L,900).then(()=>wait(1800+Math.random()*1500)).then(()=>fout(L,900))};
 async function meet(kind,idx,bufP){
@@ -847,4 +848,6 @@ const go=async()=>{
  btn.textContent='KNOCK AGAIN';btn.classList.remove('hide');hint.classList.remove('hide');busy=false};
 })();
 </script>
+<script src="gest100.js"></script>
+<script src="gest100_defs.js"></script>
 </body></html>
