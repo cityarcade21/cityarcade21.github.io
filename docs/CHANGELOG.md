@@ -1040,3 +1040,4 @@
 - (0.373) 2026-12-12 단체4: 동작 100가지 모음 tools/characters/pose_lib.js + pose100.js·pose_shot.js, group_photo.html 목표를 몸에 붙임·골반 숙임 hip·발바닥 flat·손 모양, 스킬 group-photo에 기록(사진은 커밋 안 함)
 - 2026-12-12 OAK 기술(사용자 선택: C 가지 주먹·F 꽃 피우기·H 쑥 자라기·I 나무 변신 중 누를 때마다 무작위, 버튼 NATURE 초록): oakSkill·stepOak·oakPose·OAKS(index.html), 쑥 자라기 때 카메라 물림. 시험: 4가지 오류 없음(꽃 10명 모임·커짐 2배 14명 도망·나무 8초 수배 빨리 풀림), 오크2
 - 2026-12-12 OAK 쑥 자라기 2배→3배(OAKS.gs 3, 사용자 요청) + 기술마다 전용 대사 한 줄(OLINES opunch·obloom·ogrow·otree, docs/OAK_LINES.md 맨 아래, sfx/oak/o*_0.mp3), 오크2
+- 2026-12-12 OAK 쑥 자라기 때 둘레 차 밀어내기(oakCars: 교통 차는 길 자리에 밀린 만큼 okx·okz·okh 더함·서서 기다림·끝나면 천천히 제자리, 경찰 차는 직접 밀어냄), 오크2

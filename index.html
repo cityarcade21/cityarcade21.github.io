@@ -4969,6 +4969,14 @@ function stepOak(dt){const w=walker,mv=!onFoot||w.speed>.3;
     for(const q of peds){if(q.state==='dead'||q.state==='down'||q.state==='flee')continue;const dx=q.x-w.x,dz=q.z-w.z,d=Math.hypot(dx,dz);if(d>R||d<.01)continue;
       if(d<1.4*OAKS.gs){q.state='down';q.t=0;q.fall=0;q.vx=dx/d*3;q.vz=dz/d*3;q.h=Math.atan2(-dx,-dz);q.foe=null;q.punched=true}
       else{q.fx=dx/d;q.fz=dz/d;q.state='flee';q.t=0;q.foe=null;q.up=Math.random()<.5;if(Math.random()<.3)sfxNear('scream',q)}}}}
+// 쑥 자라기 때 둘레 차 밀어내기(2026-12-12 사용자 선택): 교통 차는 길 위 자리에 밀린 만큼(okx·okz·okh)을 더해 그리고, 끝나면 천천히 제자리로 돌아온다. 경찰 차는 직접 민다
+function oakCars(dt){const w=walker,on=onFoot&&w.og>0,R=2.2*OAKS.gs+2.4;
+  for(const t of traffic){if(on){const dx=t.x-w.x,dz=t.z-w.z,d=Math.hypot(dx,dz)||.01;if(d<R+1.5||t.okx!==undefined){if(t.okx===undefined){t.okx=t.okz=t.okh=0;t.okd=Math.random()<.5?1:-1}
+        const bx=t.x+t.okx-w.x,bz=t.z+t.okz-w.z,bd=Math.hypot(bx,bz)||.01;if(bd<R){if(!t.okHit){t.okHit=1;sfx('crash');shake=Math.max(shake,.25)}const pu=(R-bd)+.6;t.okx+=dx/d*pu*Math.min(1,dt*8);t.okz+=dz/d*pu*Math.min(1,dt*8);t.okh+=t.okd*dt*2.5*Math.min(1,(R-bd)/2)}
+        t.stop=Math.max(t.stop||0,1.5)}}
+    else if(t.okx!==undefined){const k=Math.min(1,dt*1.2);t.okx-=t.okx*k;t.okz-=t.okz*k;t.okh-=t.okh*k;if(Math.abs(t.okx)+Math.abs(t.okz)<.05){t.okx=t.okz=t.okh=undefined;t.okHit=0}}
+    if(t.okx!==undefined){t.x+=t.okx;t.z+=t.okz;t.h+=t.okh}}
+  if(on)for(const p of police){const dx=p.x-w.x,dz=p.z-w.z,d=Math.hypot(dx,dz)||.01;if(d<R){const pu=(R-d)*Math.min(1,dt*8);p.x+=dx/d*pu;p.z+=dz/d*pu;p.vx=dx/d*6;p.vz=dz/d*6;if(!p.okHit){p.okHit=1;sfx('crash')}}else p.okHit=0}}
 function oakScale(){const w=walker,t=w.og>0?Math.min(1,w.ogt*3,w.og*3):0,s=t*t*(3-2*t);return 1+(OAKS.gs-1)*s}
 function oakBranchFx(){const w=walker,g=new THREE.Group(),m=new THREE.MeshLambertMaterial({color:0x6b4423}),geo=new THREE.CylinderGeometry(.07,.11,1,7);geo.rotateX(Math.PI/2);geo.translate(0,0,.5);
   const b=new THREE.Mesh(geo,m),tip=new THREE.Mesh(new THREE.SphereGeometry(.16,8,6),m),lf=new THREE.Mesh(new THREE.SphereGeometry(.09,6,4),new THREE.MeshLambertMaterial({color:0x5cc040}));lf.scale.set(1,.4,1.6);
@@ -5883,7 +5891,7 @@ function update(dt){
     if(stars===0&&Math.hypot(p.x-act.x,p.z-act.z)>40){removePolice(p);continue}
     stepVehicle(p,policeAI(p,dt),dt,{acc:21,brake:30,max:39+stars*1.8,rev:10,turn:2.05,boostMul:1})}
   abilityTick(dt);
-  for(const t of traffic)updateTraffic(t,dt);
+  for(const t of traffic){if(t.okx!==undefined){t.x-=t.okx;t.z-=t.okz;t.h-=t.okh}updateTraffic(t,dt)}oakCars(dt);
   updateSpecials(dt);updatePeds(dt);PARKLIFE.update(dt);
 
   // 충돌
