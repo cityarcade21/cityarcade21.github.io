@@ -5022,6 +5022,7 @@ function kayPunch(K,w,dt){
 /* 베스 기술: 엉덩이 흔들기(2026-12-12 사용자 요청: 내린 상태에서 엉덩이를 흔들면 주변 행인이 모인다). 걷기 자세 위에 덮어쓴다.
    HIPS 값: sq 무릎 굽힘(도)·ln 상체 숙임(도)·rl 골반 좌우 기울기(도)·tw 골반 비틀기(도)·sw 골반 옆 밀기(m)·bb 위아래(m)·f 박자(Hz)·hand 손 자리(hip 허리·knee 무릎·up 한 손 위) */
 const HIPS=window.__HS={dur:6,r:30,n:12,c:{sq:38,ln:35,rl:10,tw:6,sw:.04,bb:.05,f:2.4,hand:'knee'}};   // 사용자 선택 B(시안 docs/mockups/bess_hips_cands.jpg). dur 흔드는 시간(초)·r 행인을 부르는 거리(m)·n 최대 인원
+const _hv=new THREE.Vector3(),_hv2=new THREE.Vector3(),_hv3=new THREE.Vector3(),_hq=new THREE.Quaternion(),_hq2=new THREE.Quaternion();
 function kayShake(K,w,dt){
   const F=window.__hf;let t,e;if(F){t=F.t;e=1}else{if(!(w.hs>0)){if(K.hsOn){K.hsOn=0;K.fc=-1;if(K.px0!==undefined)K.B.pelvis.position.x=K.px0;K.B.spine_02.quaternion.identity()}return}t=w.hst||0;e=Math.min(1,t*4,w.hs*4)}K.hsOn=1;
   const c=(F&&F.c)||HIPS.c,B=K.B,q=_uq,s=Math.sin(t*c.f*6.2832),s2=Math.sin(t*c.f*12.566),sq=(c.sq||0)*DEG*e,ln=(c.ln||0)*DEG*e;
@@ -5030,7 +5031,15 @@ function kayShake(K,w,dt){
   B.pelvis.quaternion.setFromAxisAngle(_kY,tw).multiply(q.setFromAxisAngle(_kZ,rl));
   const iso=c.iso?_uq3.copy(B.pelvis.quaternion.multiply(q.setFromAxisAngle(_kX,(c.px||0)*DEG*s2*e))).invert():null;   // iso: 엉덩이만(골반이 돈 만큼 허리·다리를 되돌려 윗몸·다리는 제자리). px 골반 앞뒤 까딱(도)
   const la=Math.asin(clamp(sw/sc/LL,-.5,.5));   // 골반을 옆으로 민 만큼 다리를 기울여 발은 제자리
-  for(const sd of ['l','r']){const sg=sd==='l'?1:-1;
+  if(iso){   // 발은 제자리: 골반이 돌아 엉덩이 관절이 움직인 만큼 무릎 굽힘과 허벅지 방향을 다시 풀어 발목을 원래 자리에 둔다
+    for(const sd of ['l','r']){const sg=sd==='l'?1:-1,T=B['thigh_'+sd],C=B['calf_'+sd],Ft=B['foot_'+sd],qT=_hq.setFromAxisAngle(_kX,-sq).multiply(q.setFromAxisAngle(_kZ,-sg*3*DEG));
+      const v0=_hv.copy(Ft.position).applyQuaternion(q.setFromAxisAngle(_kX,2*sq)).add(C.position).applyQuaternion(qT);
+      const d=_hv2.copy(T.position).applyQuaternion(B.pelvis.quaternion).sub(T.position);d.x+=sw/sc;d.y-=bb/sc;const v=d.multiplyScalar(-1).add(v0);
+      const Lt=C.position.length(),Lc=Ft.position.length(),ang=D=>Math.acos(clamp((Lt*Lt+Lc*Lc-D*D)/(2*Lt*Lc),-1,1)),bend=Math.max(0,2*sq+ang(v0.length())-ang(Math.min(v.length(),(Lt+Lc)*.999)));
+      const v1=_hv3.copy(Ft.position).applyQuaternion(C.quaternion.setFromAxisAngle(_kX,bend)).add(C.position).applyQuaternion(qT).normalize();
+      const W=_hq2.setFromUnitVectors(v1,v.normalize()).multiply(qT);T.quaternion.copy(iso).multiply(W);Ft.quaternion.copy(W).multiply(C.quaternion).invert();
+      if(K.heel)Ft.quaternion.multiply(q.setFromAxisAngle(_kX,K.heel.foot*DEG))}}
+  else for(const sd of ['l','r']){const sg=sd==='l'?1:-1;
     (iso?B['thigh_'+sd].quaternion.copy(iso).multiply(_uq2.setFromAxisAngle(_kZ,-la)):B['thigh_'+sd].quaternion.setFromAxisAngle(_kZ,-rl-la)).multiply(q.setFromAxisAngle(_kX,-sq-ln*.0)).multiply(_uq2.setFromAxisAngle(_kZ,-sg*3*DEG));
     B['calf_'+sd].quaternion.setFromAxisAngle(_kX,2*sq);B['foot_'+sd].quaternion.setFromAxisAngle(_kX,-sq).multiply(q.setFromAxisAngle(_kZ,la));
     if(K.heel)B['foot_'+sd].quaternion.multiply(q.setFromAxisAngle(_kX,K.heel.foot*DEG))}
