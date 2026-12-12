@@ -1,6 +1,6 @@
 // 롱폼 4화 "아홉 명 자기소개"(2026-12-12) 그림 만들기: node tools/longform/render4.js <timeline.json> <한글글꼴.ttf> <저장.mp4> [시작초] [끝초] [fps]
 // 1~3화 인물 아홉 명(케이·세리나·베스·잭·오크·픽시·블랙레이·네이비스·딥다크)을 브라이언트 파크 B 잔디밭 앞 길에 한 줄(살짝 굽은 줄)로 세우고, 케이가 한 명씩 소개한다.
-// render2.js(입 찾기·낮밤 기다림)를 바탕으로 아홉 명에 맞춤. 화면: W 아홉 다, G 말하는 사람과 양옆, U 상체, F 얼굴(G·U·F에서 얼굴이 잘리는 사람은 숨김)
+// render2.js(입 찾기·낮밤 기다림)를 바탕으로 아홉 명에 맞춤. 화면: W 아홉 다, G 말하는 사람과 양옆, U 상체, F 얼굴(사람을 숨기지 않음)
 // 시험: STILLS=초,초(그 시각 장면 jpg), MT=1(입 시험), DBG=1
 const {chromium}=require('playwright'),fs=require('fs'),{spawn}=require('child_process');
 const [TL,FONT,OUT,T0='0',T1='',FPS='30']=process.argv.slice(2);const tl=JSON.parse(fs.readFileSync(TL,'utf8'));
@@ -20,7 +20,7 @@ await p.evaluate(async([POSE,tl,W,H])=>{const T=THREE,sc=window.__scene,{QS,kayM
   const f=new FontFace('KR','url(/__kr.ttf)');await f.load();document.fonts.add(f);
   sc.traverse(o=>{if(o.isMesh)o.visible=true});if(wk.P)wk.P.root.traverse(o=>o.visible=false);
   const WS=['o','j','s','b','k','p','n','r','d'],IX={};WS.forEach((w,i)=>IX[w]=i);   // 왼쪽부터. 케이가 가운데
-  const CH={k:'kay',s:'ember',b:'bess',j:'jack',o:'oak',p:'pixie',r:'blackred',n:'navis',d:'deepdark'},FIT={k:'tee',s:'cocktail_01',b:'dress',j:'suit_01'};
+  const CH={k:'kay',s:'ember',b:'bess',j:'jack',o:'oak',p:'pixie',r:'blackred',n:'navis',d:'deepdark'},FIT={k:'tee',s:'coat',b:'dress',j:'suit_01'};
   const GX=244.1,GZ=814.0,VP=[244.1,820.5],POS={},C={},TOP={o:.52,r:.3};
   WS.forEach((w,i)=>{const u=i-4;POS[w]=[GX+u*.6,GZ+.045*u*u]});
   for(const w of WS){QS.set('char',CH[w]);if(FIT[w])QS.set('fit',FIT[w]);else QS.delete('fit');reset();const _r=Math.random;Math.random=()=>0;const M=await kayModel();Math.random=_r;
@@ -44,15 +44,18 @@ await p.evaluate(async([POSE,tl,W,H])=>{const T=THREE,sc=window.__scene,{QS,kayM
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
   const L=tl.L.filter(e=>e.who||e.act),SEC=tl.L.filter(e=>e.sec);
   const NAME={k:['KAY','#3ad6a8'],s:['SERENA','#ff4a4a'],b:['BESS','#ff8ad8'],j:['JACK','#5aa9ff'],o:['OAK','#9ad65a'],p:['PIXIE','#bfeaff'],r:['BLACKRAY','#ff7a3a'],n:['NAVIS','#38e8ff'],d:['DEEPDARK','#b98aff']};
-  const SIMT={1:['(다 같이) 안녕!!','(All) Hello!!'],89:['(다 같이) 핫도그!!','(All) Hot dogs!!']};
-  const CAP={4:'셀프 임명',5:'0표',9:'다람쥐 출현',14:'시끄러운 무승부',19:'핫도그 경보',20:'진짜 개 아님',27:'호수 사건',28:'작은 호수',31:'녹스 마음대로',34:'참을성 0',35:'…천천히',38:'도토리 위험',42:'귀걸이 실종',46:'다이아몬드',48:'카메라 독점',51:'철벽',54:'무례 맞음',58:'정밀 계산',59:'진심 신남',62:'팩트 폭격',67:'즉시 취소',69:'손 하나',76:'충격 고백',78:'확인됨',80:'나만 몰랐음',82:'멘붕',87:'단호',89:'핫도그!'};
-  const E=n=>L.find(e=>e.n===n&&e.who),e9=E(9),e19=E(19),e48=E(48),e81=E(81),e88=E(88),A82=L.find(e=>e.n===82&&!e.who);
-  const HOP=[1,9,41,45,76,88,89];   // 픽시가 신나서 통통 뛰는 줄
-  // 화면 고르기: 같이 말하는 줄·소개 첫 줄은 W, 짧은 줄은 G, 나머지는 U·G·F를 번갈아
-  {const cyc=['U','G','F','U','F','G'],FORCE={2:'G',7:'W',62:'F',77:'F',81:'F',83:'W',88:'G'};let k=0,sec1=false;
+  const SIMT={1:['(다 같이) 안녕!!','(All) Hello!!'],95:['(다 같이) 아이스크림!!','(All) Ice cream!!']};
+  const CAP={5:'맞춤법 검사',7:'승인 거부',9:'아이스크림 트럭',11:'매운맛 중독',12:'범죄',15:'변명',19:'고급 기술',22:'무서운 단추',26:'5시 기상',28:'1/9',31:'늘 나만',33:'매우',35:'숨바꼭질 장인',37:'바로 옆',40:'세 번째 점심',43:'좋은 비',47:'과거형',48:'선글라스 개',52:'고양이 편',56:'잘생긴 덩어리',59:'풍선 안녕',61:'정지',64:'정적…',65:'유일한 관객',72:'내비 노래',76:'일부러',79:'정당한 질문',85:'정확도 40%',88:'반전',90:'멘붕',95:'아이스크림!'};
+  const E=n=>L.find(e=>e.n===n&&e.who),e54=E(54),e89=E(89),e94=E(94),A90=L.find(e=>e.n===90&&!e.who);
+  // 딴소리 때 보는 곳: 줄 번호 → {인물:[좌우,위아래]}(+는 화면 오른쪽·아래). 말하는 사람 말고 한두 명만 따라 봄
+  const LOOK={9:{p:[40,4],k:[-20,0]},20:{r:[10,24],b:[-30,10],d:[-26,8]},48:{n:[38,2],r:[30,0]},57:{b:[34,-22],s:[30,-18]},67:{j:[30,-6],p:[-34,-10]},68:{p:[-38,-10],j:[24,-4]},77:{s:[40,0],k:[-26,0],b:[-20,0]}};
+  const HOP=[1,9,36,45,47,68,75,84,94,95];   // 픽시가 신나서 통통 뛰는 줄
+  // 화면 고르기(G·U·F에서도 옆 사람은 그대로 보임): 같이 말하는 줄·소개 첫 줄은 W, 짧은 줄은 G, 나머지는 U·G·F를 번갈아
+  {const cyc=['U','G','F','U','F','G'],FORCE={2:'G',7:'G',61:'F',63:'U',85:'F',89:'F',91:'W',94:'G'};let k=0,sec1=false;
     for(const e of tl.L){if(e.sec){sec1=true;continue}if(!e.who)continue;
       if(FORCE[e.n])e.shot=FORCE[e.n];else if(e.sim||sec1)e.shot='W';else if(e.d<1.1)e.shot='G';else e.shot=cyc[k++%cyc.length];sec1=false}}
   for(const w of WS){C[w].root.updateMatrixWorld(true);C[w].hp0=new T.Vector3();C[w].K.B.head.getWorldPosition(C[w].hp0)}
+  const R=(a,b)=>{const v=Math.sin(a*12.9898+b*78.233)*43758.5453;return v-Math.floor(v)};
   const sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
   const wp=(w,bn)=>{const v=new T.Vector3();C[w].K.B[bn].getWorldPosition(v);return v};
   const box=(w,q)=>{const v=C[w].hp0,tp=TOP[w]||.24;let ok=true;for(const [ox,oy] of [[-.17,tp],[.17,tp],[-.17,-.12],[.17,-.12]]){const s=v.clone().add(new T.Vector3(ox,oy,0)).project(cam);if(s.x<-q||s.x>q||s.y>.93||s.y<-.9||s.z>1)ok=false}return ok};
@@ -67,18 +70,21 @@ await p.evaluate(async([POSE,tl,W,H])=>{const T=THREE,sc=window.__scene,{QS,kayM
     const lastSpk=(()=>{let s=null;for(const e of L){if(e.t>t)break;if(e.who&&!e.sim)s=e.who}return s})();
     try{kayWalk(C.p.K,dt,0)}catch(e){}   // 픽시 요정 가루 움직임
     const HY={};for(const w of WS)HY[w]=C[w].y0+C[w].hh;
-    const allRight=e88&&t>e88.t+.3, allSim=L.some(e=>e.sim&&t>=e.t&&t<=e.t+e.d);
+    const allRight=e94&&t>e94.t+.4, allSim=L.some(e=>e.sim&&t>=e.t&&t<=e.t+e.d);
     for(const w of WS){const c=C[w],i=IX[w];for(const n in c.base)c.K.B[n].quaternion.copy(c.base[n]);
       const ph=i*1.37,sp=speaking(w);
       c.rot('spine_02',[1,0,0],(w==='o'?.8:1.2)*Math.sin(t*(w==='o'?1.2:1.75)+ph),1);c.rot('pelvis',[0,0,1],.8*Math.sin(t*.45+ph),0);
       // 고개: 말하는 사람은 카메라 쪽, 듣는 사람은 말하는 사람 쪽(멀수록 많이 돌리고, 키 차이만큼 올려다보거나 내려다봄)
-      let ty=(4-i)*2.5,tx=0;const who=sp?w:(lastSpk&&lastSpk!==w?lastSpk:null);
-      if(!sp&&who&&!allSim){const di=IX[who]-i;ty=Math.sign(di)*Math.min(42,16+5*Math.abs(di));tx=Math.max(-14,Math.min(14,-(HY[who]-HY[w])*32))}
-      if(e9&&w==='p'&&t>e9.t-.3&&t<e9.t+e9.d+.3){ty=40;tx=4}   // 다람쥐 쪽
-      if(e19&&(w==='r'||w==='b')&&t>e19.t-.2&&t<e19.t+e19.d+1.2){ty=42;tx=0}   // 핫도그 수레 쪽
-      if(e81&&w==='k'&&t>e81.t&&A82&&t<A82.t+A82.d+.3){ty=0;tx=14}   // 고개 숙임
-      if(allRight){ty=44;tx=0}
-      const k=1-Math.exp(-dt*(w==='o'?4.5:7));c.hy+=(ty-c.hy)*k;c.hx+=(tx-c.hx)*k;c.g+=((sp||(allSim&&L.some(e=>e.sim&&e.who===w&&t>=e.t&&t<=e.t+e.d))?1:0)-c.g)*(1-Math.exp(-dt*5));
+      // 고개(2026-12-12 사용자 "고개 다 같이 움직이는 거 어색함"): 듣는 사람마다 반응 시간(0.15~1.1초)·속도가 다르고, 말하는 사람을 다 보지 않음(일부는 반만 돌리거나 딴 데를 봄)
+      let ty=(4-i)*2.5+4*Math.sin(t*.41+ph*2.3),tx=2*Math.sin(t*.33+ph*1.7);
+      let tg=null;for(const e of L){if(e.t>t)break;if(!e.who||e.sim)continue;if(e.who===w||e.t+.15+.95*R(i,e.n)<=t)tg=e}
+      if(!sp&&tg&&tg.who!==w&&!allSim){const di=IX[tg.who]-i,full=Math.sign(di)*Math.min(42,16+5*Math.abs(di)),ch=R(i+11,tg.n),tl0=Math.max(-14,Math.min(14,-(HY[tg.who]-HY[w])*32));
+        if(ch<.6){ty=full;tx=tl0}else if(ch<.85){ty=full*.5+ty*.5;tx=tl0*.5}else{ty+=(R(i+3,tg.n)-.5)*36;tx+=(R(i+5,tg.n)-.5)*10}}
+      if(allSim)ty+=(R(i,7)-.5)*16;
+      for(const n in LOOK){const e=L.find(q=>q.n===+n&&q.who),v=LOOK[n][w];if(e&&v&&t>e.t-.2+.3*R(i,+n)&&t<e.t+e.d+.5){ty=v[0];tx=v[1]}}
+      if(e89&&w==='k'&&t>e89.t&&A90&&t<A90.t+A90.d+.3){ty=0;tx=14}   // 고개 숙임
+      if(allRight&&t>e94.t+.4+.5*R(i,94)){ty=44-6*R(i,95);tx=0}
+      const k=1-Math.exp(-dt*(w==='o'?3.5:4.5+4*R(i,99)));c.hy+=(ty-c.hy)*k;c.hx+=(tx-c.hx)*k;c.g+=((sp||(allSim&&L.some(e=>e.sim&&e.who===w&&t>=e.t&&t<=e.t+e.d))?1:0)-c.g)*(1-Math.exp(-dt*5));
       const nod=c.g*(w==='o'?(1.8*Math.sin(t*3.2+ph)):(2.6*Math.sin(t*6.1+ph)+1.4*Math.sin(t*9.7+ph*2)));
       c.rot('neck_01',[0,1,0],c.hy*.4,1);c.rot('head',[0,1,0],c.hy*.6,1);c.rot('head',[1,0,0],c.hx+nod,1);
       // 손짓(1~3화와 같음)
@@ -92,8 +98,8 @@ await p.evaluate(async([POSE,tl,W,H])=>{const T=THREE,sc=window.__scene,{QS,kayM
       if(w==='r'){c.rot('lowerarm_l',[1,0,0],-gs*1.5,1);c.rot('upperarm_l',[1,0,0],-c.g*(10+8*Math.sin(t*2.3)),1);c.rot('spine_03',[0,1,0],c.g*4*Math.sin(t*2.6),1)}
       if(w==='d'){c.rot('spine_03',[0,1,0],c.g*3*Math.sin(t*1.6),1);c.rot('lowerarm_l',[1,0,0],-gs*.35,1)}
       if(w==='n')c.rot('head',[0,0,1],c.g*2*Math.sin(t*1.1),0);
-      // 블랙레이: 카메라에 손 흔들기(줄 48)
-      if(w==='r'&&e48){const a=sm(e48.t+.1,e48.t+.5,t)*(1-sm(e48.t+e48.d-.4,e48.t+e48.d+.1,t));if(a>0){c.rot('upperarm_l',[1,0,0],-72*a,1);c.rot('lowerarm_l',[1,0,0],-40*a,1);c.rot('lowerarm_l',[0,0,1],24*a*Math.sin(t*9),1)}}
+      // 블랙레이: "Hi mom"에서 카메라에 손 흔들기(줄 54, 손이 얼굴 높이)
+      if(w==='r'&&e54){const a=sm(e54.t+1.0,e54.t+1.4,t)*(1-sm(e54.t+2.6,e54.t+3.0,t));if(a>0){c.rot('upperarm_l',[1,0,0],-48*a,1);c.rot('lowerarm_l',[1,0,0],-62*a,1);c.rot('lowerarm_l',[0,0,1],24*a*Math.sin(t*9),1)}}
       // 픽시 통통 뛰기
       if(w==='p'){const on=L.some(e=>e.who==='p'&&HOP.includes(e.n)&&t>=e.t-.05&&t<=e.t+e.d+.15);c.hs=(c.hs||0)+((on?1:0)-(c.hs||0))*(1-Math.exp(-dt*8));c.root.position.y=c.y0+.04*c.hs*Math.abs(Math.sin(t*8.5))}
     }
@@ -101,7 +107,7 @@ await p.evaluate(async([POSE,tl,W,H])=>{const T=THREE,sc=window.__scene,{QS,kayM
     for(const w of WS)C[w].root.updateMatrixWorld(true);
     // 카메라
     const e2=L.filter(e=>e.who&&e.t<=t+.05).pop();let sh=e2?e2.shot:'W',sw=e2?e2.who:'k',st=e2?e2.t:0;
-    if(t<3.2)sh='W';if(cur&&!cur.who){sh='F';sw='k'}
+    if(t<3.2)sh='W';if(cur&&!cur.who){if(cur.n===90){sh='F';sw='k'}else sh='W'}
     const dr=Math.sin(t*.37)*.015,dz=Math.sin(t*.29)*.01,push=1-.035*Math.min(1,(t-st)/4);let cp,lp;
     if(sh==='U'||sh==='F'){const hp=C[sw].hp0,[x,z]=POS[sw],dx=VP[0]-x,dz2=VP[1]-z,l=Math.hypot(dx,dz2),ms=.55+.45*(C[sw].ms||1),up=sw==='o'?.07:0,P={F:[.95,0,-.09],U:[1.6,-.02,-.33]}[sh],d=P[0]*push*ms;
       cp=[hp.x+dx/l*d+dr*.5,hp.y+P[1]+up+dz*.5,hp.z+dz2/l*d];lp=[hp.x,hp.y+P[2]*ms+up,hp.z]}
@@ -109,7 +115,7 @@ await p.evaluate(async([POSE,tl,W,H])=>{const T=THREE,sc=window.__scene,{QS,kayM
     if(window.__faceCam){const w=window.__faceCam,hp=wp(w,'head');const [x,z]=POS[w],dx=VP[0]-x,dz2=VP[1]-z;const an=Math.atan2(dx,dz2)+((window.__mt&&window.__mt.a)||0),s=C[w].ms||1;cp=[hp.x+Math.sin(an)*.42*s,hp.y+.01*s,hp.z+Math.cos(an)*.42*s];lp=[hp.x,hp.y,hp.z]}
     cam.position.set(...cp);cam.lookAt(...lp);cam.updateMatrixWorld();
     // 보이는 사람: U·F는 말하는 사람만, G는 얼굴이 화면 안에 다 들어오는 사람만(잘린 얼굴 안 나오게)
-    for(const w of WS)C[w].root.visible=window.__faceCam?w===window.__faceCam:(sh==='U'||sh==='F')?w===sw:sh==='G'?(w===sw||box(w,.97)):true;
+    for(const w of WS)C[w].root.visible=window.__faceCam?w===window.__faceCam:true;   // 2026-12-12 사용자 "사람이 있다가 사라지는 오류": 화면에 따라 사람을 숨기지 않음
     if(C.p.K.dust)C.p.K.dust.visible=C.p.root.visible;
     r.render(sc,cam);g.drawImage(r.domElement,0,0,W,H);
     // 글자
