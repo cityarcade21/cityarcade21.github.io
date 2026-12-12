@@ -1028,6 +1028,7 @@
 - 2026-12-12 새 인물 OAK 게임 연결(8번째, 베스는 9번째): CHARS·heroChar·kayModel·KA(잭 값)·idle.js WHO·img/chars/oak.webp. 대사는 임시로 잭 대사에 이름만 Oak, 목소리·혼잣말 자막 끔(PO14)
 - 2026-12-12 OAK: 대사 초안 docs/OAK_LINES.md 182줄, 목소리 후보 docs/mockups/oak_voice_ABCD.mp3, PO14에 게임 연결 요청(OAK 8번째·BESS 9번째)
 - 2026-12-12 OAK: 목소리 B(bm_george .86) 확정, 대사 182줄 승인, sfx/oak/ 182개, PO14에 대사·목소리 연결 요청
+- 2026-12-12 OAK 기술 후보: 10가지 그림 시안(oak_skill_1·2.png) → 사용자 고른 6가지 B·C·E·F·H·I 3D 자세 + 효과(oak_skill3d_1·2.png), 오크2
 - 2026-12-12 OAK 전용 대사 182줄(OLINES)·목소리 sfx/oak/ 연결, 임시 잭 대사 뺌(PO14)
 - 2026-12-12 PO15: 네이비스 피부 보라 → 네이비(사용자 확정, 시안 docs/mockups/color_navis_2.jpg의 B). chars/navis/body.jpg의 보라 색조(240~310도)를 220도·채도 1.35배·밝기 .68배로 바꾸고 카드 사진 img/chars/navis.webp 다시 찍음. 다시 만들 때 주의: vega/paint_vega.py의 skin·lip 값은 아직 보라라서 새로 구우면 같은 변환을 다시 해야 함. 블랙레드 색은 시안만(color_blackred*.jpg), 사용자 선택 대기
 - 2026-12-12 PO15: 블랙레드 빨강 → 어두운 회색(사용자 선택, 시안 docs/mockups/color_blackred_4.jpg의 B). chars/blackred/{body,cap,lens,swords}.jpg의 빨강 색조(325~30도, 채도 .1 이상)를 채도 .07배·밝기 .45배로 바꾸고 카드 사진 img/chars/blackred.webp 다시 찍음. 허리띠 노랑은 그대로
@@ -1037,5 +1038,9 @@
 - (0.370) 2026-12-12 배포: 세리나 가슴 0.55배(세리나6) + 네이비스 네이비·블랙레드 어두운 회색(PO15)
 - (0.372) 2026-12-12 세리나7: 세리나 운전 자세 D(왼팔 문에 걸치고 한 손 운전, KS_ONE, 시안 docs/mockups/serena_drive_cands.jpg), 운전 중 마법 쓸 때 1.5초 오른손을 앞으로 뻗고 손바닥 펴기(kayDrive m.cast, 사용자 선택 3번)
 - (0.373) 2026-12-12 단체4: 동작 100가지 모음 tools/characters/pose_lib.js + pose100.js·pose_shot.js, group_photo.html 목표를 몸에 붙임·골반 숙임 hip·발바닥 flat·손 모양, 스킬 group-photo에 기록(사진은 커밋 안 함)
+- 2026-12-12 OAK 기술(사용자 선택: C 가지 주먹·F 꽃 피우기·H 쑥 자라기·I 나무 변신 중 누를 때마다 무작위, 버튼 NATURE 초록): oakSkill·stepOak·oakPose·OAKS(index.html), 쑥 자라기 때 카메라 물림. 시험: 4가지 오류 없음(꽃 10명 모임·커짐 2배 14명 도망·나무 8초 수배 빨리 풀림), 오크2
+- 2026-12-12 OAK 쑥 자라기 2배→3배(OAKS.gs 3, 사용자 요청) + 기술마다 전용 대사 한 줄(OLINES opunch·obloom·ogrow·otree, docs/OAK_LINES.md 맨 아래, sfx/oak/o*_0.mp3), 오크2
+- 2026-12-12 OAK 쑥 자라기 때 둘레 차 밀어내기(oakCars: 교통 차는 길 자리에 밀린 만큼 okx·okz·okh 더함·서서 기다림·끝나면 천천히 제자리, 경찰 차는 직접 밀어냄), 오크2
+- (0.374) 2026-12-12 배포: OAK 기술 버튼 NATURE(가지 주먹·꽃 피우기·쑥 자라기 3배·나무 변신 무작위, 기술 전용 대사 4줄, 쑥 자라기 때 둘레 차 밀어내기, 오크2)
 - 2026-12-12 의상공유1: 케이 옷을 다른 인물 몸에 옮기는 도구 tools/characters/makehuman/outfits/kay_outfit_share.py + 시안 3장 docs/mockups/share_*.jpg(베스 롱드레스·세리나 군복·딥다크 검정 재킷, 승인 전·게임 미반영)
 - 2026-12-12 의상공유1: 베스에 케이 옷 목폴라 롱드레스 아이보리+살색 하이힐(chars/bess/longtee_game.json, 세 벌 무작위·시험 ?fit=longtee), 세리나에 장교 군복 차콜 블랙+검정 하이힐(chars/ember/officer_game.json, 코트와 반반·시험 ?fit=coat|officer). 딥다크 검정 재킷+브라는 시안만(브라를 케이 원본 모양으로 다듬음, kay_outfit_share.py BRF·TIGHT·APX)

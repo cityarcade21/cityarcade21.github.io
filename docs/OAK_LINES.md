@@ -225,3 +225,15 @@ OAK(오크)는 참나무 인물이다. 갈색 껍질 몸에 머리 가지와 새
 8. Sun on my bark. Lovely. (껍질에 햇볕이 드네. 좋다)
 9. One leaf at a time. (잎 하나씩 천천히)
 10. Just a tree, out for a drive. (드라이브 나온 나무일 뿐이야)
+
+## 기술: 가지 주먹 opunch (1)
+1. Oak: Branching out. (가지 좀 뻗어 볼게)
+
+## 기술: 꽃 피우기 obloom (1)
+1. Oak: Spring came early today. (오늘은 봄이 일찍 왔네)
+
+## 기술: 쑥 자라기 ogrow (1)
+1. Oak: Growth spurt. Mind your heads. (훌쩍 컸어. 머리 조심해)
+
+## 기술: 나무 변신 otree (1)
+1. Oak: Just a tree. Nothing to see here. (그냥 나무야. 볼 거 없어)
