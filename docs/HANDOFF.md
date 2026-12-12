@@ -86,6 +86,12 @@
 - 사진2의 제안: 실제 사진이나 모션캡처(gallery/cmu_fk.py)로 각도 잡기, 골반 좌우 기울기·허리 비틀기·3/4 각도 검토
 - 순서: 이 일과 위 "요정 마법 연출" 둘 다 14가 /clear 뒤에 이어서 함
 
+## 어려운 일 16: 운전 게임 케이 치마 깨짐 고침 (2026-12-12, 룸1009호8이 넘김)
+
+- 브랜치 `claude/skirt-fix-game`. index.html `kaySkirt`(kayModel 바로 위): 케이 옷을 받을 때 치마 점의 골반+양 허벅지 몫을 위치로 다시 나눔. 걷는 케이만 새 무게, 운전석 케이는 원래 무게(`userData.seat0`로 따로 만든 geometry). 건너뛰는 옷 기준은 스킬 skirt-fix와 같음
+- 카지노(casino/kay.js)는 룸1009호8이 따로 고침. 숨긴 몸 면 경계 문제는 운전 게임에서 못 봄
+- 배포 세션에 요청함 → 실제 주소 확인 남음(?char=kay&fit=cocktail_01 내려서 달리기)
+
 ## 어려운 일 14: 요정 마법 연출 게임 반영 — 조사만 함, 이어서 할 것 (2026-12-12, 픽시15가 넘김)
 
 - 브랜치 `claude/zealous-bohr-jzh6ao`. 기록은 `tools/characters/makehuman/pixie/README.md` 맨 아래 세 항목(정한 것·넘김·14가 조사한 것). 코드는 아직 고치지 않음
