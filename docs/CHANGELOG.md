@@ -965,3 +965,4 @@
 - (0.363) 2026-12-12 Pages 배포 단계 시간 초과(빌드 성공)로 이 줄을 더해 다시 올림. 오늘 시간 초과 3번째(4c9e583·e6fa824·38ffd97)
 - 2026-12-11 네이비스3: NAVIS 가슴을 가운데로 모으고 둥글게(크기 3단계 그대로, breast-dist-decr 1·point-decr .5), chars/navis 다시 만듦. gear_vega.py에 LOOK nochest(가슴판만 빼기)
 - 2026-12-11 네이비스3: NAVIS 가슴 부피 65%(밑면 넓이·모양 그대로, bust_volume.py), chars/navis 다시 만듦
+- 2026-12-12 네이비스4: NAVIS 손바닥 레이저(사용자 선택 B: 굵은 빔·한 손·왼손 받침, 시안 docs/mockups/navis_laser_ABCD.jpg). 걸을 때 X·왼쪽 클릭·휴대폰 새 버튼(t-atk, 부스터 자리)으로 쏨. 사거리 15m·폭 ±0.9m 가장 가까운 행인 한 명, 맞으면 충격파·뒤로 넘어짐·별+1. 휴대폰 공격 버튼은 모든 인물에(다른 인물은 PUNCH, 사용자 선택 2). 코드: index.html LZ·laser·stepLaser·kayLaser, sfx('laser')
