@@ -1,5 +1,5 @@
 // 엉덩이 흔들기를 다른 인물에게 시켜 보는 영상(소리 포함, 2026-12-12): node tools/tests/shake_video.js <저장.mp4> <인물> [주소]
-// 방식은 ability_video.js와 같다(가짜 시계 40ms씩, 소리는 OfflineAudioContext → ffmpeg). SECS초(기본 4.6), 뒤쪽 비스듬히 본 모습(DV)
+// 방식은 ability_video.js와 같다(가짜 시계 40ms씩, 소리는 OfflineAudioContext → ffmpeg). SECS초(기본 4.6), CJ='{"iso":1,…}'로 HIPS.c 값 덮어쓰기, 뒤쪽 비스듬히 본 모습(DV)
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),os=require('os'),{execFileSync}=require('child_process');
 const out=path.resolve(process.argv[2]||'shake.mp4'),CH=process.argv[3]||'kay',BASE=process.argv[4]||'http://127.0.0.1:8802/',N=Math.round(+(process.env.SECS||4.6)*25);
 const NAME={kay:'Kay',jack:'Jack',blackred:'Blackred',navis:'Navis',deepdark:'Deepdark',ember:'Serena',oak:'Oak',bess:'Bess'}[CH]||CH;
@@ -26,7 +26,7 @@ const NAME={kay:'Kay',jack:'Jack',blackred:'Blackred',navis:'Navis',deepdark:'De
  for(let i=0;i<6;i++){await p.clock.fastForward(300);await p.waitForTimeout(150)}await p.clock.runFor(400);
  await p.clock.pauseAt(await p.evaluate(()=>Date.now())+200);await p.evaluate(()=>{window.__T0=performance.now()});let k=0;
  const shot=async n=>{for(let i=0;i<n;i++){await p.clock.runFor(40);await p.waitForTimeout(25);await p.screenshot({path:path.join(tmp,String(k++).padStart(4,'0')+'.png')})}};
- await shot(12);await p.evaluate(()=>__BS()).catch(e=>errs.push(e.message));const fans=await p.evaluate(()=>__peds.filter(q=>q.state==='fan').length);await shot(N-12);
+ await shot(12);await p.evaluate(c=>{Object.assign(__HS.c,c);__BS()},JSON.parse(process.env.CJ||'{}')).catch(e=>errs.push(e.message));const fans=await p.evaluate(()=>__peds.filter(q=>q.state==='fan').length);await shot(N-12);
  const secs=k*.04;
  const wav=await p.evaluate(async secs=>{const o=window.__oac;if(!o)return null;const ab=await o.startRendering();const n=Math.min(ab.length,Math.ceil(secs*ab.sampleRate)),ch=[ab.getChannelData(0),ab.getChannelData(1)];
   const buf=new ArrayBuffer(44+n*4),v=new DataView(buf),w=(o2,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o2+i,s.charCodeAt(i))};

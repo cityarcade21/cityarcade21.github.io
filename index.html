@@ -5028,14 +5028,15 @@ function kayShake(K,w,dt){
   const rl=(c.rl||0)*DEG*s*e,tw=(c.tw||0)*DEG*s*e,sw=(c.sw||0)*s*e,bb=(c.bb||0)*Math.abs(s2)*e,LL=K.Lt+K.Lc,sc=K.g2.scale.x||1;
   B.pelvis.position.y=K.py-LL*(1-Math.cos(sq))-bb/sc;B.pelvis.position.x=(K.px0??(K.px0=B.pelvis.position.x))+sw/sc;
   B.pelvis.quaternion.setFromAxisAngle(_kY,tw).multiply(q.setFromAxisAngle(_kZ,rl));
+  const iso=c.iso?_uq3.copy(B.pelvis.quaternion.multiply(q.setFromAxisAngle(_kX,(c.px||0)*DEG*s2*e))).invert():null;   // iso: 엉덩이만(골반이 돈 만큼 허리·다리를 되돌려 윗몸·다리는 제자리). px 골반 앞뒤 까딱(도)
   const la=Math.asin(clamp(sw/sc/LL,-.5,.5));   // 골반을 옆으로 민 만큼 다리를 기울여 발은 제자리
   for(const sd of ['l','r']){const sg=sd==='l'?1:-1;
-    B['thigh_'+sd].quaternion.setFromAxisAngle(_kZ,-rl-la).multiply(q.setFromAxisAngle(_kX,-sq-ln*.0)).multiply(_uq2.setFromAxisAngle(_kZ,-sg*3*DEG));
+    (iso?B['thigh_'+sd].quaternion.copy(iso).multiply(_uq2.setFromAxisAngle(_kZ,-la)):B['thigh_'+sd].quaternion.setFromAxisAngle(_kZ,-rl-la)).multiply(q.setFromAxisAngle(_kX,-sq-ln*.0)).multiply(_uq2.setFromAxisAngle(_kZ,-sg*3*DEG));
     B['calf_'+sd].quaternion.setFromAxisAngle(_kX,2*sq);B['foot_'+sd].quaternion.setFromAxisAngle(_kX,-sq).multiply(q.setFromAxisAngle(_kZ,la));
     if(K.heel)B['foot_'+sd].quaternion.multiply(q.setFromAxisAngle(_kX,K.heel.foot*DEG))}
   B.spine_01.quaternion.setFromAxisAngle(_kZ,-rl*.7).multiply(q.setFromAxisAngle(_kX,ln*.6)).multiply(_uq2.setFromAxisAngle(_kY,-tw*.6));
   B.spine_02.quaternion.setFromAxisAngle(_kZ,-rl*.3).multiply(q.setFromAxisAngle(_kX,ln*.4));
-  B.head.quaternion.multiply(q.setFromAxisAngle(_kZ,rl*.3));
+  if(iso){B.spine_01.quaternion.copy(iso).multiply(q.setFromAxisAngle(_kX,ln*.6));B.spine_02.quaternion.setFromAxisAngle(_kX,ln*.4)}else B.head.quaternion.multiply(q.setFromAxisAngle(_kZ,rl*.3));
   const H=c.hand,mix=(a,b)=>[a[0]*e+b[0]*(1-e),a[1]*e+b[1]*(1-e),a[2]*e+b[2]*(1-e)];
   if(H==='hip'){aimBone(K,'upperarm_r','lowerarm_r',[-.55,-.8,-.2],e);aimBone(K,'lowerarm_r','hand_r',[.85,-.35,.2],e);aimBone(K,'upperarm_l','lowerarm_l',[.55,-.8,-.2],e);aimBone(K,'lowerarm_l','hand_l',[-.85,-.35,.2],e)}
   else if(H==='knee'){aimBone(K,'upperarm_r','lowerarm_r',[-.12,-.75,.65],e);aimBone(K,'lowerarm_r','hand_r',[.05,-.95,.3],e);aimBone(K,'upperarm_l','lowerarm_l',[.12,-.75,.65],e);aimBone(K,'lowerarm_l','hand_l',[-.05,-.95,.3],e)}
