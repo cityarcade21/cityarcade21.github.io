@@ -985,3 +985,4 @@
 - 2026-12-12 새인물쇼군1: 선비 인물 취소(사용자 요청 "선비취소, 다시 잭의상에 넣고") — dde8fb1 되돌림, 잭 무작위 옷에 선비 다시 포함
 - 2026-12-12 새인물쇼군1: 304 IDOL 3D 시안 A·B·C(men3d.html?who=idol_a|b|c, docs/mockups/men3d_idol_abc.jpg). 새 남자 후보 301~310 제안, 사용자가 4번(IDOL) 고름
 - 2026-12-12 새인물쇼군1: 남자 IDOL A 선택(사용자). 여자 아이돌 3D 시안 A·B·C(men3d.html?who=gidol_a|b|c, 케이 몸: hero_game + bikiniwide·bunny skin, docs/mockups/men3d_gidol_abc.jpg)
+- 2026-12-12 아이돌 게임연결: 남자 IDOL(시안 A) 8번째 인물로 연결(chars/idol, 잭 대사·목소리에 이름만 Idol, 팔 자세 잭 값), 내보내기 도구 tools/characters/idol_export.js
