@@ -11,7 +11,7 @@ function play(def,d){if(!K.g)return Promise.resolve();
  const r0=K.g.rotation.y,c0=K.cam?{...K.cam}:null,gz0=K.gz||0;
  // 자세 이어받기
  let acc={p:{},f:{},ry:0,cam:0,gz:0,aim:0};const ks=def.k.map(k=>{acc={p:merge(acc.p,k.p||{}),f:k.f!==undefined?Object.assign({},k.f||{}):acc.f,ik:k.ik===undefined?acc.ik:k.ik,ry:k.ry??acc.ry,cam:k.cam??acc.cam,gz:k.gz??acc.gz,aim:k.aim??acc.aim};return Object.assign({t:k.t||600,h:k.h||0},acc)});
- const st={i:0,u:0,w:0,t0:performance.now()};
+ const st={i:0,u:0,w:0,t0:performance.now()};R9.cur={st,ks};
  const cur=()=>{const A=st.i>0?ks[st.i-1]:null,B=ks[st.i];return [A,B]};
  const L=lay({w:1,pose:(P,w)=>{const [A,B]=cur(),u=st.u,W=st.w;
    for(const s of ['L','R'])if((B.p['hand'+s]||A&&A.p['hand'+s])&&!P['hand'+s])P['hand'+s]=clone(RX);
@@ -21,7 +21,7 @@ function play(def,d){if(!K.g)return Promise.resolve();
   post:W=>{const [A,B]=cur(),u=st.u;
    for(const s of ['l','r']){const a=A&&A.ik&&A.ik[s],b=B.ik&&B.ik[s];if(!a&&!b)continue;
     const wa=a?1:0,wb=b?1:0,ww=(A?lerp(wa,wb,u):wb*u)*W;if(ww<.001)continue;
-    const ts=(performance.now()-st.t0)/1000,po=e=>e[3]?e[1].map((v,j)=>v+e[3](ts)[j]):e[1],pa=a?K.pt(a[0],po(a)):null,pb=b?K.pt(b[0],po(b)):null,tg=pa&&pb?pa.lerp(pb,E.io(u)):(pa||pb);
+    const ts=(performance.now()-st.t0)/1000,AD=def.adj||{},po=(e,ki)=>{let o=e[3]?e[1].map((v,j)=>v+e[3](ts)[j]):e[1];const ad=AD[ki]&&AD[ki][s];return ad?o.map((v,j)=>v+ad[j]):o},pa=a?K.pt(a[0],po(a,st.i-1)):null,pb=b?K.pt(b[0],po(b,st.i)):null,tg=pa&&pb?pa.lerp(pb,E.io(u)):(pa||pb);
     const pl=a&&b?a[2].map((v,j)=>lerp(v,b[2][j],u)):(a||b)[2];K.ik(s,tg,ww,1,K.V(...pl))}
    if(K.g)K.g.rotation.y=r0+(A?lerp(A.ry,B.ry,u):B.ry*u)*W*DG;
    const cm=(A?lerp(A.cam,B.cam,u):B.cam*u)*W;if(c0)camTo(c0,MID,cm);

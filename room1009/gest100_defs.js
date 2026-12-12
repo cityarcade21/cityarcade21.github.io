@@ -111,4 +111,4 @@ add('m097','뒷짐 지고 몸 흔들기',{k:[{t:800,ik:{r:H.backR,l:H.backL},p:{
 add('m098','엄지로 방 안 가리키기',{k:[{t:800,ik:{r:['spine_03',[-.3,.24,.06],[-1,-.6,.4]]},p:{handR:T,arms:{r:{wrist:30}},head:[-4,-14,-6]},f:F.sly,h:1700},{t:700,ik:{},p:{arms:{r:{wrist:0}},head:[0,0,0]},h:100}]});
 add('m099','두 팔 벌려 환영',{k:[{t:900,ik:{r:['spine_03',[-.5,.08,.2],[-.3,-1,-.6]],l:['spine_03',[.5,.08,.2],[.3,-1,-.6]]},p:{handR:FI.open,handL:FI.open,head:[-4,0,6],spine:[-4,0,0]},f:F.grin,cam:.35,h:1800},{t:800,ik:{},p:{head:[0,0,0],spine:[0,0,0]},cam:0,h:100}]});
 add('m100','손 흔들며 들어가기',{k:[{t:600,ik:{r:['spine_03',[-.26,.28,.2],[-1,-.6,-.4],wob('x',.035,1.6)]},p:{handR:FI.open},f:F.smile,h:1000},{t:1300,ry:120,aim:.8,cam:.3,h:700},{t:600,ik:{},h:100},{t:1200,ry:0,aim:0,cam:0}]});
-for(const id in M)R9.GEST[id]=d=>play100(M[id],d);window.M100=M;window.NM100=NM})();
+for(const id in M)R9.GEST[id]=d=>{const A=window.ADJ100&&ADJ100[id];if(A)M[id].adj=A;return play100(M[id],d)};window.M100=M;window.NM100=NM})();
