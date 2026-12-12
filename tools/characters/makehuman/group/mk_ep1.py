@@ -47,6 +47,6 @@ for s in fr:
   js="(()=>{PLACE(%s);"%json.dumps(s['place'])
   for rep in range(2):
     for i,o in enumerate(s['poses']): js+="POSE(%d,%s);IKAPPLY(%d,%s);"%(i,json.dumps(o),i,json.dumps(o.get("ik")))
-  js+=s.get('post','')+";return SHOOT(%s,%s,%s)})()"%(json.dumps(s['cam']),json.dumps(s['tgt']),json.dumps(s['fov']))
+  js+=s.get('post','')+";return SHOOT(%s,%s,%s)+(window.__LOG||'')})()"%(json.dumps(s['cam']),json.dumps(s['tgt']),json.dumps(s['fov']))
   out.append(js)
 json.dump({'helpers':H,'shots':out},open(sys.argv[3],'w'))

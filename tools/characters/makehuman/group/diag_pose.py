@@ -4,7 +4,7 @@
 import json,sys,os,math
 import numpy as np
 G=os.path.dirname(os.path.abspath(__file__))
-sys.argv=[sys.argv[0],sys.argv[1],'/tmp/claude-0/s/285826642618/scratchpad/ep2','meta']+sys.argv[2:]
+sys.argv=[sys.argv[0],sys.argv[1],os.environ.get('KK','ep2'),'meta']+sys.argv[2:]
 src=open(G+'/ep2.py').read(); src=src[:src.index("mode=sys.argv[3]")]
 exec(src)
 OUT=sys.argv[1]; LST=json.load(open(sys.argv[4]))
