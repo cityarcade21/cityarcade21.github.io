@@ -7,7 +7,6 @@ const T=THREE,D=Math.PI/180,X=new T.Vector3(1,0,0),Y=new T.Vector3(0,1,0),Z=new 
 const qa=(ax,deg)=>new T.Quaternion().setFromAxisAngle(ax,deg*D),sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
 // 사람마다: 모델 파일, 서 있는 자세(팔 내림·팔꿈치·다리 벌림·어깨 내림·손가락 굽힘), 화면에 담을 곳(머리 위~허벅지: 그림과 같은 비율)
 const WHO={jack:{acts:['neck','twist'],tw:22,tuck:0,tf:0,file:'jack_game.json',arm:-21,fwd:-3,el:8,leg:5.5,clav:-7,hang:0,fz:-18,fin:34,asp:309/583,cut:.50},
-           seonbi:{acts:['neck','twist'],tw:22,tuck:0,tf:0,file:'seonbi_game.json',arm:-21,fwd:-3,el:8,leg:5.5,clav:-7,hang:0,fz:-18,fin:34,asp:309/583,cut:.50},   // 선비(2026-12-12): 잭 몸 + 선비 옷을 합친 카드용 모델(tools/characters/seonbi_card.js)
            kay:{acts:['neck','twist'],tw:20,tuck:9,tf:0,file:'hero_game.json',arm:-31,fwd:0,el:10,leg:0,clav:0,hang:0,fz:0,fin:16,asp:284/531,cut:.47},
            blackred:{acts:['neck','twist'],tw:22,tuck:0,tf:0,file:'blackred_game.json',arm:-21,fwd:-3,el:8,leg:5.5,clav:-7,hang:0,fz:-18,fin:34,asp:309/583,cut:.50},
            pixie:{acts:['neck','twist'],tw:20,tuck:9,tf:0,file:'pixie_game.json',arm:-31,fwd:0,el:10,leg:0,clav:0,hang:0,fz:0,fin:16,asp:284/531,cut:.47,wings:1,nk:14,sb:6,wand:{r:-24,f:-30,e:118,t:-20}},
@@ -23,9 +22,9 @@ function load(id){const W=WHO[id],dir='chars/'+id+'/';
       // 어깨 보정(잭, tools/characters/jack_shoulder.py): 팔을 내리면 어깨 솔기에 지는 단을 메우는 이동량. 게임(index.html kayShoulder)과 같다
       if(m.mph){const rel='morphTargetsRelative' in g;if(rel)g.morphTargetsRelative=true;g.morphAttributes.position=m.mph.map(h=>{const a=rel?new Float32Array(m.pos.length*3):Float32Array.from(m.pos.flat());h.i.forEach((v,k)=>{for(let c=0;c<3;c++)a[v*3+c]+=h.d[k*3+c]});const at=new T.Float32BufferAttribute(a,3);at.name='sh_'+h.s;return at})}
       g.setAttribute('skinIndex',new T.Uint16BufferAttribute(m.skinIndex,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(m.skinWeight,4));
-      const hair=m.name==='hair',ds=!!m.alpha||!!m.double||['shorts','tee','suit'].includes(m.name),key=m.tex+(ds?'|2':'')+(m.col?'|c':'');if(m.col){const c=[];for(const v of m.col)c.push(v,v,v);g.setAttribute('color',new T.Float32BufferAttribute(c,3))}let mat=MC[key];
+      const hair=m.name==='hair',ds=!!m.alpha||['shorts','tee','suit'].includes(m.name),key=m.tex+(ds?'|2':'');let mat=MC[key];
       if(!mat){pend++;const t=L.load(dir+m.tex,done,undefined,rej);t.encoding=T.sRGBEncoding;t.anisotropy=4;
-        mat=MC[key]=new T.MeshLambertMaterial({map:t,skinning:true,side:ds?T.DoubleSide:T.FrontSide,transparent:!!m.alpha&&!hair,alphaTest:hair?.55:m.alpha?.35:0,depthWrite:!m.alpha||hair,emissive:0x262626,emissiveMap:t,morphTargets:!!m.mph,vertexColors:!!m.col})}
+        mat=MC[key]=new T.MeshLambertMaterial({map:t,skinning:true,side:ds?T.DoubleSide:T.FrontSide,transparent:!!m.alpha&&!hair,alphaTest:hair?.55:m.alpha?.35:0,depthWrite:!m.alpha||hair,emissive:0x262626,emissiveMap:t,morphTargets:!!m.mph})}
       M.G.push({g,mat,order:m.order||0})}
     done()})))}
 function build(M,W){const root=new T.Group(),B={},BD={},bones=[];

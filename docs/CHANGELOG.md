@@ -982,4 +982,4 @@
 - (0.366) 2026-12-12 배포: 딥다크 고르기 카드 자세(idle.js v=367) + 네이비스 가슴 65% 모델 + 요정 대사 182줄·블랙레드 대사 114줄 목소리 + 고르기 카드 줄 맞춤 + CLAUDE.md 규칙 한 줄
 - 2026-12-12 블랙레드 카드 소개 문구 "Never shuts up"(사용자 선택)
 - 2026-12-12 새인물쇼군1: 207 SHOGUN 3D 시안 B·C·D 추가(men3d.html?who=shogun_b|c|d, docs/mockups/men3d_shogun_*.jpg)
-- 2026-12-12 새인물쇼군1: 선비(SEONBI) 인물 추가(사용자 요청) — 잭 몸·목소리 + 선비 옷 고정, 자막 Seonbi, 카드 chars/seonbi/seonbi_game.json(tools/characters/seonbi_card.js)·img/chars/seonbi.webp, idle.js v368, 잭 무작위 옷에서 선비 뺌. 배포 안 함
+- 2026-12-12 새인물쇼군1: 선비 인물 취소(사용자 요청 "선비취소, 다시 잭의상에 넣고") — dde8fb1 되돌림, 잭 무작위 옷에 선비 다시 포함
