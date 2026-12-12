@@ -1055,3 +1055,4 @@
 - 2026-12-12 개인 쇼츠: 눈 깜박임 얼룩 고침(눈꺼풀 그림 피부색·법선 감은 모양 기준·속눈썹 움직임 섞기). `tools/shorts/face_transfer.py`
 - 2026-12-12 개인 쇼츠: 이 보이는 정도 C(가는 줄만, UY -0.006) 기본값, 스킬 talk-mouth에 쇼츠용 말하는 모델(face_transfer) 부분 추가
 - 2026-12-12 개인쇼츠2: 블랙레이 쇼츠 1편 도구 tools/shorts/blackred_ep1/, face_transfer.py 키 다른 인물 대응
+- 2026-12-12 개인쇼츠2: 9명 소개 34초 쇼츠 도구 tools/shorts/cast9/
