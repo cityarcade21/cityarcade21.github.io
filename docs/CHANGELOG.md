@@ -974,8 +974,11 @@
 - 2026-12-12 PO13: 고르기 카드 이름·설명 줄 맞춤(설명이 한 줄인 카드가 가운데로 내려앉던 것 → 단추 내용을 위쪽 맞춤, 이름 줄 높이 24px 통일). 사용자 요청
 - 요정 거북목 고침: 서기·걷기·달리기와 고르기 카드에서 목을 14도 세움(KA.pixie.nk, idle.js nk, 사용자 선택 C). 어깨 펴기 시험 값 __sb·__co 추가(기본 0). 어깨도 6도 뒤로(sb, 사용자 선택 A)
 - (0.364) 2026-12-12 배포: 요정 거북목·어깨 말림 고침(KA.pixie nk·sb, idle.js v=365)
+- 2026-12-12 사진2: arm-ik 스킬에 앉은 자세(yoga)와 쓰는 법(opt.after·start·허벅지 위 목표·가운데 맞추기) 더함
+- 딥다크 고르기 카드 자세 C(왼손 허리·오른손 얼굴 옆 마법 손짓, 사용자 B): chars/idle.js 팔별 값 pl·pr 추가 + img/chars/deepdark.webp 다시 찍음(딥다크9)
 - (0.365) 2026-12-12 배포: 딥다크 피부 이음선·점 지움, 초승달 머리 장식 뺌, 고르기 카드 대기 손가락 굽힘(idle.js v=366)
 - 2026-12-12 PO13: 블랙레드 전용 대사 114줄·목소리 114개 연결(데드풀대사1 세션이 2026-12-11에 만든 것, 사용자 승인·목소리 am_puck+am_fenrir 반반 1.08, 브랜치 claude/beautiful-hamilton-1uxj4x @ 57ffb8d에서 `sfx/blackred/`·`docs/BLACKRED_LINES.md`·`tools/voice/blackred_lines.py` 가져옴). index.html `BLINES`, 음량 .74, 자막·소리 켬. door 대사 없음(사용자 요청) → `line()`이 없는 상황은 cargo·cruise로 돌림, meta(제4의 벽) 6줄은 cruise에 30% 섞음. 카드 소개 문구 "Mercenary with a mouth"(사용자 선택 3)
 - 2026-12-12 CLAUDE.md: 게임 제작 업무에는 부정적 견해 금지, 게임 캐릭터 판단 금지(사용자 요청, 모든 세션)
+- (0.366) 2026-12-12 배포: 딥다크 고르기 카드 자세(idle.js v=367) + 네이비스 가슴 65% 모델 + 요정 대사 182줄·블랙레드 대사 114줄 목소리 + 고르기 카드 줄 맞춤 + CLAUDE.md 규칙 한 줄
 - 2026-12-12 블랙레드 카드 소개 문구 "Never shuts up"(사용자 선택)
 - 2026-12-12 새인물쇼군1: 207 SHOGUN 3D 시안 B·C·D 추가(men3d.html?who=shogun_b|c|d, docs/mockups/men3d_shogun_*.jpg)
