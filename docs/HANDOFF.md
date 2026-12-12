@@ -20,6 +20,7 @@
 - 대사 초안 `docs/OAK_LINES.md` 182줄(승인 전), 목소리 후보 `docs/mockups/oak_voice_ABCD.mp3`(Kokoro A am_fenrir .85 / B bm_george .86 / C am_michael .88 / D bm_lewis .84, 사용자 선택 전)
 - 사용자 선택(2026-12-12 "2 1"): 목소리 B(bm_george .86), 대사 182줄 그대로 승인 → `sfx/oak/` 182개(2.5MB, `tools/voice/oak_lines.py`) 만들고 PO14에 대사·목소리 연결 요청함. CLAUDE.md에 "목소리 후보는 짧게씩만" 규칙 추가(다음 배포 때 main에 합칠 것)
 - 남은 것: 연결·배포 뒤 실제 주소 확인(?char=oak 카드·걷기·운전석·목소리)
+- **"오크2" 세션으로 넘김(2026-12-12, 사용자 요청)**. 재료(MakeHuman 받는 곳)와 만드는 법은 oak/README.md. 사용자에게 아직 답을 못 받은 질문: 배포 뒤 확인을 오크 세션이 할지 PO에 맡길지(1 이 세션 / 2 PO)
 
 ## 새 인물 "공주" (2026-12-11 시작, 게임에는 아직 넣지 않음)
 
