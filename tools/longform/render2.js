@@ -69,7 +69,11 @@ await p.evaluate(async([POSE,tl,W,H])=>{const T=THREE,sc=window.__scene,{QS,kayM
   const E=n=>L.find(e=>e.n===n&&e.who),ACT=L.find(e=>e.n===8&&!e.who),e22=E(22),e29=E(29),e40=E(40),e54=E(54),e56=E(56),e60=E(60),e69=E(69),e74=E(74);
   const HOP=[2,12,21,25,29,46,50,67,73];   // 픽시가 신나서 통통 뛰는 줄
   // 화면 고르기: 1.6초 넘는 한 사람 줄은 그 사람 가까이, 나머지는 셋 다
-  const shotOf=e=>{if(!e.who||e.who.length>1||e.d<1.6)return 'W';return e.who};
+  // 화면(1화 세 번째 판과 같음): W 셋 다, G 말하는 사람 쪽으로 다가간 셋, U 한 사람 상체, F 한 사람 얼굴(U·F는 옆 사람을 숨겨 잘린 얼굴이 안 나오게)
+  {const cyc=['U','G','F','U','F','G'],FORCE={10:'F',12:'U',22:'U',30:'F',40:'W',53:'F',54:'W',57:'F',58:'G',69:'F',74:'W'};let k=0,sec1=false;
+    for(const e of tl.L){if(e.sec){sec1=true;continue}if(!e.who)continue;
+      if(FORCE[e.n])e.shot=FORCE[e.n];else if(e.who.length>1||e.sim||e.d<1.3||sec1)e.shot='W';else e.shot=cyc[k++%cyc.length];sec1=false}}
+  for(const w of WS){C[w].root.updateMatrixWorld(true);C[w].hp0=new T.Vector3();C[w].K.B.head.getWorldPosition(C[w].hp0)}
   const sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
   const rnd=i=>{const v=Math.sin(i*12.9898)*43758.5453;return v-Math.floor(v)};
   const wp=(w,bn)=>{const v=new T.Vector3();C[w].K.B[bn].getWorldPosition(v);return v};
@@ -120,16 +124,20 @@ await p.evaluate(async([POSE,tl,W,H])=>{const T=THREE,sc=window.__scene,{QS,kayM
     // 낙엽
     leaf.visible=false;if(e40){const u=t-(e40.t-.6);if(u>0&&u<3.4){const hp=wp('o','head');leaf.visible=true;leaf.position.set(hp.x+.2+.1*Math.sin(u*2.6),hp.y+.38-.42*u,hp.z+.28+.05*Math.cos(u*2.1));leaf.rotation.set(u*2.2,u*1.3,.6*Math.sin(u*2.6))}}
     // 카메라: 세 사람 머리(오크는 가지 끝까지)가 다 들어올 때까지 물러선다
-    const e2=L.filter(e=>e.who&&e.t<=t+.05).pop();let sh=e2?shotOf(e2):'W';
-    const secStart=SEC.find(s=>t>=s.t&&t<s.t+1.2);if(secStart||t<3)sh='W';
-    if(cur&&(!cur.who||cur.n===54||cur.n===56||cur.n===74))sh='W';if(e40&&t>e40.t-.6&&t<e40.t+e40.d)sh='W';
+    const e2=L.filter(e=>e.who&&e.t<=t+.05).pop();let sh=e2?e2.shot:'W',sw=e2?e2.who[0]:'o',st=e2?e2.t:0;
+    if(t<3)sh='W';if(cur&&!cur.who)sh='W';if(e40&&t>e40.t-.6&&t<e40.t+e40.d)sh='W';
+    if(e69&&t>e69.t-1.5&&t<e69.t){sh='F';sw='j';st=e69.t-1.5}
+    const solo=sh==='F'||sh==='U';for(const w of WS)C[w].root.visible=!solo||w===sw;if(C.p.K.dust)C.p.K.dust.visible=C.p.root.visible;
+    const push=1-.035*Math.min(1,(t-st)/4);
     const dr=Math.sin(t*.37)*.015,dz=Math.sin(t*.29)*.01,gx=244.1,gz=814.0;let ax=gx,az=gz,dist=2.35;
-    if(sh!=='W'){const [x,z]=POS[sh];ax=gx+(x-gx)*.55;az=gz+(z-gz)*.55;dist=1.8}
-    const dx=CAM[0]-ax,dz2=CAM[2]-az,l=Math.hypot(dx,dz2),hv=WS.map(w=>[wp(w,'head'),sh==='W'?TOP[w]:Math.min(TOP[w],.3)]);
+    if(sh==='G'){const [x,z]=POS[sw];ax=gx+(x-gx)*.55;az=gz+(z-gz)*.55;dist=1.8}
+    const dx=CAM[0]-ax,dz2=CAM[2]-az,l=Math.hypot(dx,dz2),hv=WS.map(w=>[C[w].hp0,sh==='W'?TOP[w]:Math.min(TOP[w],.3)]);
     for(let k=0;k<20;k++){cam.position.set(ax+dx/l*dist+dr,1.62+dz,az+dz2/l*dist);cam.lookAt(ax,1.5,az);cam.updateMatrixWorld();
       let ok=true;for(const [v,tp] of hv)for(const [ox,oy] of [[-.17,tp],[.17,tp],[-.17,-.1],[.17,-.1]]){const q=v.clone().add(new T.Vector3(ox,oy,0)).project(cam);if(q.x<-.94||q.x>.94||q.y>.92)ok=false}
       if(ok)break;dist+=.12}
     let cp=cam.position.toArray(),lp=[ax,1.5,az];
+    if(solo){const hp=C[sw].hp0,[x,z]=POS[sw],dx=CAM[0]-x,dz2=CAM[2]-z,l=Math.hypot(dx,dz2),ms=.55+.45*(C[sw].ms||1),up=sw==='o'?.07:0,P={F:[.95,0,-.09],U:[1.6,-.02,-.33]}[sh],d=P[0]*push*ms;   // 머리 크기만큼 거리를 늘리고, 오크는 가지가 보이게 조금 위를 봄
+      cp=[hp.x+dx/l*d+dr*.5,hp.y+P[1]+up+dz*.5,hp.z+dz2/l*d];lp=[hp.x,hp.y+P[2]*ms+up,hp.z]}
     if(window.__faceCam){const w=window.__faceCam,hp=wp(w,'head');const [x,z]=POS[w],dx=CAM[0]-x,dz2=CAM[2]-z;const an=Math.atan2(dx,dz2)+((window.__mt&&window.__mt.a)||0),s=C[w].ms||1;cp=[hp.x+Math.sin(an)*.42*s,hp.y+.01*s,hp.z+Math.cos(an)*.42*s];lp=[hp.x,hp.y,hp.z]}   // 시험: 얼굴만 크게(FACE=j|o|p)
     cam.position.set(...cp);cam.lookAt(...lp);r.render(sc,cam);
     g.drawImage(r.domElement,0,0,W,H);
@@ -137,8 +145,8 @@ await p.evaluate(async([POSE,tl,W,H])=>{const T=THREE,sc=window.__scene,{QS,kayM
     if(coinP&&cu>1.1&&cu<2.0){const u=cu-1.1,[x,y]=pj(coinP);for(let i=0;i<18;i++){const an=i/18*6.283+rnd(i)*.5,d=(40+110*rnd(i+40))*Math.sqrt(u/.9);star(x+Math.cos(an)*d,y+Math.sin(an)*d,(10+16*rnd(i+9))*(1-u/.9*.6),SC[i%4],1-u/.9)}}
     if(e56){const t0=e56.t+.1,wt=wp('p','hand_r');wt.y+=.22;const jh=wp('j','head');jh.y+=.2;
       for(let i=0;i<70;i++){const tb=t0+i*.022,f=(t-tb)/1.25;if(f<0||f>1)continue;const v=wt.clone().lerp(jh,f);v.x+=(rnd(i)-.5)*.35*f;v.z+=(rnd(i+7)-.5)*.2*f;v.y+=.45*Math.sin(Math.PI*f)+(rnd(i+3)-.5)*.2*f;const [x,y]=pj(v);star(x,y,(7+13*rnd(i+5))*(.6+.4*Math.sin(t*20+i)),SC[i%4],Math.min(1,f*6)*(1-f*f*.5))}
-      if(C.p.wa>.05){const [x,y]=pj(wt);star(x,y,30*C.p.wa*(1+.2*Math.sin(t*30)),'#ffffff',.95)}
-      const ge=(e60?e60.t+e60.d:e56.t+12),ga=sm(t0+1.1,t0+1.7,t)*(1-sm(ge,ge+1.5,t));if(ga>0)for(let i=0;i<16;i++){const v=jh.clone();v.x+=(rnd(i+20)-.5)*.3;v.y+=-.08+rnd(i+31)*.12;v.z+=(rnd(i+12)-.5)*.2;const [x,y]=pj(v);star(x,y,(5+9*rnd(i+2))*(.45+.55*Math.abs(Math.sin(t*3.5+i*1.7))),SC[i%4],ga)}}
+      if(C.p.wa>.05&&C.p.root.visible){const [x,y]=pj(wt);star(x,y,30*C.p.wa*(1+.2*Math.sin(t*30)),'#ffffff',.95)}
+      const ge=(e60?e60.t+e60.d:e56.t+12),ga=sm(t0+1.1,t0+1.7,t)*(1-sm(ge,ge+1.5,t));if(ga>0&&C.j.root.visible)for(let i=0;i<16;i++){const v=jh.clone();v.x+=(rnd(i+20)-.5)*.3;v.y+=-.08+rnd(i+31)*.12;v.z+=(rnd(i+12)-.5)*.2;const [x,y]=pj(v);star(x,y,(5+9*rnd(i+2))*(.45+.55*Math.abs(Math.sin(t*3.5+i*1.7))),SC[i%4],ga)}}
     // 글자
     const stroke=(txt,x,y,sz,col,lw=8)=>{g.font=`900 ${sz}px KR`;const mw=g.measureText(txt).width;if(mw>W-140){sz=Math.floor(sz*(W-140)/mw);g.font=`900 ${sz}px KR`}g.textAlign='center';g.lineJoin='round';g.lineWidth=lw;g.strokeStyle='rgba(0,0,0,.85)';g.strokeText(txt,x,y);g.fillStyle=col;g.fillText(txt,x,y)};
     if(t<3.6){const a=sm(0,.5,t)*(1-sm(3,3.6,t));g.globalAlpha=a;stroke('잭·오크·픽시 자기소개',W/2,170,96,'#fff',14);stroke('JACK · OAK · PIXIE',W/2,240,44,'#ffd34a',10);g.globalAlpha=1}
@@ -151,7 +159,7 @@ await p.evaluate(async([POSE,tl,W,H])=>{const T=THREE,sc=window.__scene,{QS,kayM
       stroke(ko,W/2,H-140,58,'#fff200',10);stroke(en,W/2,H-74,38,'#ffffff',8)}
     // 예능 자막
     for(const e of L){const cap=CAP[e.n];if(!cap||!e.who)continue;const u=t-e.t-(e.n===69?-1.5:.15);if(u<0||u>2.2)continue;const s=u<.18?.6+.4*u/.18*1.15:u<.3?1.15-(u-.18)/.12*.15:1;
-      const heads=WS.map(w=>{const v=wp(w,'head');v.y+=.08;v.project(cam);return [(v.x+1)/2*W,(1-v.y)/2*H]});
+      const heads=WS.filter(w=>C[w].root.visible).map(w=>{const v=wp(w,'head');v.y+=.08;v.project(cam);return [(v.x+1)/2*W,(1-v.y)/2*H]});
       const cand=[[W/2,150],[W*.22,170],[W*.78,170],[W*.22,520],[W*.78,520],[W/2,560]];let best=cand[0],bd=-1;
       for(const [cx,cy] of cand){let d=1e9;for(const [hx,hy] of heads){const ex=Math.max(0,Math.abs(cx-hx)-260),ey=Math.max(0,Math.abs(cy-hy)-150);d=Math.min(d,Math.hypot(ex,ey))}if(d>bd+1){bd=d;best=[cx,cy]}}
       g.save();g.translate(best[0],best[1]);g.rotate(-.04);g.scale(s,s);g.globalAlpha=1-sm(1.9,2.2,u);stroke(cap,0,0,84,'#ff5fa8',14);g.restore()}
