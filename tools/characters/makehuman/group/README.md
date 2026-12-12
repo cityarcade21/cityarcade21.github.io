@@ -34,5 +34,5 @@
 - 한 일: 말할 때 입 B 확정, 픽시의 방 89초 영상 1판 → 사용자 지적(세리나 팔·생수병·손뼉·팔 올림 어색) → 팔을 손 자리(IK) 방식으로 바꿔 2판 보냄
 - 팔 방식(anim6.py): 자세마다 한 팔 `t` 손목 자리(어깨 기준·팔 길이 단위, x 인물 왼쪽 y 위 z 앞) `p` 팔꿈치 방향 `hd` 손 방향 `hu` 손바닥 방향 `cl` 어깨 올림. 예전 방향 자세(RAW)는 `fk()`로 자동 변환. 섞을 때 손 자리는 방향을 돌려서(slerp_t) 팔이 접히지 않음. mk6.py `IKAPPLY`가 두 마디 IK로 풀고 손바닥은 wdir2(fight.js). 손뼉 손바닥은 HUS=1, 병은 hu [-1,0,0]·PNS=-1이 맞음. 병은 손바닥 중심에 knuckle 줄 방향으로 세워 붙임(`BOTTLE`), 쥐는 손 `HANDS.grip`
 - 진단 사진: 스크래치 diag.py 방식(그 인물만 보이게, 앞에서 yaw 각도로) — 고칠 때 이렇게 여러 장 찍어 확인하고 영상은 마지막에 한 번
-- 다시 만들기 순서: 재료(../README.md 1번 + 머리 2667·1677 + scipy) → 위 "모델 준비"대로 케이·베스·딥다크·세리나 nude.json → Kokoro 설치·lines.json(픽시 대본 15줄, 촬영3 세션의 kk/lines.json과 같은 문장: pixie_script.md 대사 그대로, 마지막 둘은 "Gut." / "Did that work?") → tts.py → anim6 meta·all → 세 묶음 mk6 → group.js 3개 동시(약 20분) → sub6.py → ffmpeg
+- 다시 만들기 순서: 재료(../README.md 1번 + 머리 2667·1677 + scipy) → 위 "모델 준비"대로 케이·베스·딥다크·세리나 nude.json → Kokoro 설치·`pixie_lines.json`을 kk 폴더에 lines.json으로 복사 → tts.py → anim6 meta·all → 세 묶음 mk6 → group.js 3개 동시(약 20분) → sub6.py → ffmpeg
 - 남은 일(사용자에게 번호로 물을 것): ① 2판 보고 어색한 곳 ② 딥다크 가슴 아래 날카로운 그림자 선 ③ 가슴 앞 손뼉이 닿기 직전 2~3cm 틈 ④ 베스가 병 주울 때 바닥 병과 따로 손에 새 병이 생김
