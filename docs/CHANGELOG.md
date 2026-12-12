@@ -1072,3 +1072,4 @@
 - 2026-12-12 도메인 cityarcade21.com 연결, CLAUDE.md·README·STATS의 실제 주소를 새 주소로
 - 2026-12-13 러브라인 설정 문서 docs/LOVELINES.md 추가(사용자가 통화로 정리, HANDOFF 주제별 문서에 줄 추가)
 - 2026-12-13 인물 설정 문서 docs/CHARACTERS.md 추가(국적·언어·결핍, 사용자가 통화로 정리)
+- 2026-12-13 docs/CHARACTERS.md에 나이·맨해튼에 온 이유·관계 상성·세계관(판타지 버전 프렌즈)·세리나 기억 상실 추가
