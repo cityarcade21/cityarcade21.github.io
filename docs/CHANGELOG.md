@@ -1036,3 +1036,4 @@
 - (0.370) 2026-12-12 세리나6: 세리나 가슴 크기 지금의 0.55배(사용자 선택 B, ember.json maxcup 4개, 시안 docs/mockups/serena_bust_size.jpg) → chars/ember/ember_game.json·img/chars/ember.webp 다시 만듦
 - (0.370) 2026-12-12 배포: 세리나 가슴 0.55배(세리나6) + 네이비스 네이비·블랙레드 어두운 회색(PO15)
 - (0.372) 2026-12-12 세리나7: 세리나 운전 자세 D(왼팔 문에 걸치고 한 손 운전, KS_ONE, 시안 docs/mockups/serena_drive_cands.jpg), 운전 중 마법 쓸 때 1.5초 오른손을 앞으로 뻗고 손바닥 펴기(kayDrive m.cast, 사용자 선택 3번)
+- 2026-12-12 단체4: 동작 100가지 모음 tools/characters/pose_lib.js + pose100.js·pose_shot.js, group_photo.html 목표를 몸에 붙임·골반 숙임 hip·발바닥 flat·손 모양, 스킬 group-photo에 기록(사진은 커밋 안 함)

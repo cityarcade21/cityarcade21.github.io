@@ -48,16 +48,22 @@ const BUILD=({sc:S,T,G})=>{const sc=G.sc,M=(c,o={})=>new T.MeshLambertMaterial({
   burger:()=>{const g=new T.Group();[[0xd9963c,.5,.35],[0x5a3420,.25,0],[0x5cb84a,.12,-.2],[0xd9963c,.3,-.4]].forEach(([c,h,y])=>{const m=new T.Mesh(new T.CylinderGeometry(.85,.85,h,16),M(c));m.position.y=y;g.add(m)});return g},
   cup:()=>{const g=new T.Group(),m=new T.Mesh(new T.CylinderGeometry(.55,.45,1.4,14),M(0xffffff));g.add(m);const l=new T.Mesh(new T.CylinderGeometry(.57,.57,.25,14),M(0x5a3a22));l.position.y=.7;g.add(l);return g},
   mic:()=>{const g=new T.Group(),h=new T.Mesh(new T.CylinderGeometry(.18,.14,1.6,8),M(0x222222)),b=new T.Mesh(new T.SphereGeometry(.38,10,8),M(0x999999));b.position.y=.95;g.add(h,b);return g},
-  bowl:()=>{const g=new T.Group(),m=new T.Mesh(new T.SphereGeometry(1.1,16,8,0,Math.PI*2,Math.PI/2,Math.PI/2),M(0xf2f2f2,{side:T.DoubleSide}));const n=new T.Mesh(new T.CircleGeometry(1,16),M(0xf0c060));n.rotation.x=-Math.PI/2;n.position.y=-.15;g.add(m,n);return g}};
- for(const P2 of G.P)for(const q of P2.o.prop||[]){const b=P2.K.B[q.b];if(!b||!HP[q.k])continue;const m=HP[q.k](q.c);const s=q.b.endsWith('_l')?1:-1;m.position.set(...(q.at||[s*.3,-.2,.9]));if(q.r)m.rotation.set(...q.r.map(a=>a*Math.PI/180));m.scale.setScalar(q.s||1);m.traverse(o=>o.frustumCulled=false);b.add(m)}
+  phone:()=>{const g=new T.Group(),m=new T.Mesh(new T.BoxGeometry(.75,1.5,.12),M(0x1d1d24));g.add(m);const sc2=new T.Mesh(new T.PlaneGeometry(.62,1.3),M(0x5fa8ff,{emissive:0x2a5a90}));sc2.position.z=.07;g.add(sc2);return g},
+  ball:()=>{const g=new T.Group();g.add(new T.Mesh(new T.SphereGeometry(1.2,20,14),M(0xe8762c)));return g},
+  box:()=>{const g=new T.Group();g.add(new T.Mesh(new T.BoxGeometry(3.6,2.6,2.6),M(0xc89a5c)));const t=new T.Mesh(new T.BoxGeometry(3.62,.3,.6),M(0xe8d9b0));t.position.y=1.3;g.add(t);return g},
+  balloon:()=>{const g=new T.Group(),b=new T.Mesh(new T.SphereGeometry(1.5,20,16),M(0xff4f7a,{emissive:0x401020}));b.scale.set(1,1.2,1);b.position.y=5;const s=new T.Mesh(new T.CylinderGeometry(.03,.03,3.4,4),M(0xffffff));s.position.y=1.7;g.add(b,s);return g},
+ bowl:()=>{const g=new T.Group(),m=new T.Mesh(new T.SphereGeometry(1.1,16,8,0,Math.PI*2,Math.PI/2,Math.PI/2),M(0xf2f2f2,{side:T.DoubleSide}));const n=new T.Mesh(new T.CircleGeometry(1,16),M(0xf0c060));n.rotation.x=-Math.PI/2;n.position.y=-.15;g.add(m,n);return g}};
+ for(const P2 of G.P)for(const q of P2.o.prop||[]){if((q.mid||q.wb)&&HP[q.k]){P2.K.root.updateMatrixWorld(true);const a=P2.K.B[q.wb||'hand_l'].getWorldPosition(new T.Vector3()),b2=P2.K.B[q.wb||'hand_r'].getWorldPosition(new T.Vector3()),m=HP[q.k](q.c);m.position.copy(a.add(b2).multiplyScalar(.5)).add(new T.Vector3(...(q.at||[0,0,0])).applyQuaternion(P2.K.root.quaternion));m.quaternion.copy(P2.K.root.quaternion);if(q.r)m.quaternion.multiply(new T.Quaternion().setFromEuler(new T.Euler(...q.r.map(a=>a*Math.PI/180))));m.scale.setScalar(q.s||1);sc.add(m);continue}   // mid: 두 손 가운데(상자·공), wb:'hand_r' 그 손 자리에 똑바로(마이크)
+  const b=P2.K.B[q.b];if(!b||!HP[q.k])continue;const m=HP[q.k](q.c);const s=q.b.endsWith('_l')?1:-1;m.position.set(...(q.at||[s*.3,-.2,.9]));if(q.r)m.rotation.set(...q.r.map(a=>a*Math.PI/180));m.scale.setScalar(q.s||1);m.traverse(o=>o.frustumCulled=false);b.add(m);
+  if(q.up||(q.up==null&&['cup','cone','balloon'].includes(q.k))){P2.K.root.updateMatrixWorld(true);m.quaternion.copy(b.getWorldQuaternion(new T.Quaternion()).invert().multiply(P2.K.root.quaternion));if(q.r)m.quaternion.multiply(new T.Quaternion().setFromEuler(new T.Euler(...q.r.map(a=>a*Math.PI/180))))}}   // up: 소품을 똑바로 세움(컵·아이스크림이 손 따라 눕지 않게)
  const c=S.cam||{};G.cam.fov=c.fov||30;G.cam.aspect=innerWidth/innerHeight;G.cam.updateProjectionMatrix();G.cam.position.set(c.x||0,c.y==null?14:c.y,c.z==null?70:c.z);G.cam.lookAt(c.lx||0,c.ly==null?9:c.ly,c.lz||0);
  G.sc.updateMatrixWorld(true);G.r.render(G.sc,G.cam)};
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
- for(const S of scenes){const p=await b.newPage({viewport:{width:W/2,height:H/2},deviceScaleFactor:2});p.on('pageerror',e=>console.log('ERR',e.message));
+ for(const S of scenes){const p=await b.newPage({viewport:{width:W/(+(process.env.DSF||2)),height:H/(+(process.env.DSF||2))},deviceScaleFactor:+(process.env.DSF||2)});p.on('pageerror',e=>console.log('ERR',e.message));
   const sc={...S,title:'',nofloor:true,people:S.people.map(o=>({w:{fin:7,fins:null},...o,ik:o.ik||{}}))};
   if(S.plate&&!S.plate.startsWith('http'))sc.plate='/'+S.plate;
   await p.addInitScript(s=>{window.__scene=s},sc);await p.goto(`http://127.0.0.1:${PORT}/tools/characters/group_photo.html`);
-  await p.waitForFunction(()=>document.title!=='',null,{timeout:240000});const t=await p.title();
+  await p.waitForFunction(()=>document.title!=='',null,{timeout:240000});const t=await p.title();if(t!=='ok'){console.log(S.name,t);await p.close();continue}
   await p.evaluate(`(${BUILD.toString()})({sc:window.__scene,T:THREE,G:window.__GP})`);
   const info=await p.evaluate(()=>window.__info);const bad=info.filter(([id,e])=>e==='없음'||Object.values(e).some(v=>v>1));
   await p.screenshot({path:path.join(OUTD,S.name+'.png')});console.log(S.name,t,bad.length?JSON.stringify(bad):'');await p.close()}

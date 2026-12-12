@@ -17,7 +17,17 @@ const gc=document.createElement('canvas');gc.width=gc.height=64;const gx=gc.getC
    side: 검지→새끼 방향 목표(손바닥이 앞을 보게). 팔꿈치가 어깨보다 뒤로 가면 벌점(팔이 머리 뒤로 넘어가 접히면 정면에서 손목이 꺾여 보인다).
    팔 값을 손으로 적으면 팔이 꺾여 보인다(2026-12-12 사용자 지적). 목표 이름: up 만세 / wave 손 흔들기 / hip 손 허리 / face 얼굴 옆 / fwd 손바닥 앞으로 / down 내리기, 또는 {w:[x,y,z],p:[x,y,z]}(모델 좌표) */
 function target(K,s,g){if(typeof g==='string'&&g.includes('@')){const [n,d]=g.split('@'),G=target(K,s,n);if(G&&G.e){const q=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),+d*Math.PI/180);for(const k of ['w','p'])G[k]=G[k].clone().sub(G.e).applyQuaternion(q).add(G.e);if(G.side)G.side=G.side.clone().applyQuaternion(q)}return G}   // 'wave@20': 팔꿈치를 축으로 아래팔을 앞에서 보아 20도 기울인 목표(영상의 손 흔들기)
-  return target0(K,s,g)}
+  const G=target0(K,s,typeof g==='object'&&g.n?g.n:g);if(!G)return G;const an=typeof g==='object'?(g.n?ANC[g.n]:g.a):ANC[g];if(an)anchor(K,G,an);
+  if(typeof g==='object'&&g.d){const d=new T.Vector3(...g.d);for(const k of ['w','p','e'])if(G[k])G[k].add(d)}return G}   // {n:'mouth',d:[x,y,z]}: 목표를 조금 옮김
+/* 목표를 지금 몸에 붙인다(2026-12-12 단체4): 목표는 서 있는 기본 몸 좌표로 적혀 있어, 몸을 숙이거나 돌리면 손이 입·얼굴을 빗나갔다.
+   기준 뼈(머리·가슴·골반)가 기본 자세에서 지금 자세로 옮겨 간 만큼 목표도 같이 옮긴다 */
+const ANC={face:'head',chin:'head',head:'head',salute:'head',heart:'head',mouth:'head',guard:'head',peace:'head',ear:'head',shade:'head',cover:'head',ankle:null,toes:null,kiss:'head',think:'head',phone:'head',
+ up:'spine_03',wave:'spine_03',fwd:'spine_03',tada:'spine_03',present:'spine_03',shrug:'spine_03',tee:'spine_03',punch:'spine_03',runf:'spine_03',runb:'spine_03',chest:'spine_03',hold:'spine_03',point:'spine_03',fold:'spine_03',clap:'spine_03',fist:'spine_03',selfie:'spine_03',
+ hip:'pelvis',clasp:'pelvis',behind:'pelvis',skirt:'pelvis',pocket:'pelvis',hang:'spine_03'};
+function restM(K){if(K._rest)return K._rest;const B=K.B,sv={};for(const n in B){sv[n]=[B[n].quaternion.clone(),B[n].position.clone()];B[n].quaternion.identity()}B.pelvis.position.copy(K.pel);K.root.updateMatrixWorld(true);
+  const inv=new T.Matrix4().copy(K.root.matrixWorld).invert();K._rest={};for(const n in B)K._rest[n]=inv.clone().multiply(B[n].matrixWorld);for(const n in B){B[n].quaternion.copy(sv[n][0]);B[n].position.copy(sv[n][1])}K.root.updateMatrixWorld(true);return K._rest}
+function anchor(K,G,bn){const R=restM(K);K.root.updateMatrixWorld(true);const M=new T.Matrix4().copy(K.root.matrixWorld).invert().multiply(K.B[bn].matrixWorld).multiply(new T.Matrix4().copy(R[bn]).invert()),q=new T.Quaternion().setFromRotationMatrix(M);
+  for(const k of ['w','p','e'])if(G[k])G[k]=G[k].clone().applyMatrix4(M);if(G.side)G.side=G.side.clone().applyQuaternion(q);return G}
 function target0(K,s,g){const sg=s==='l'?1:-1,h=n=>new T.Vector3().fromArray(K.BD[n].head),sh=h('upperarm_'+s),L=h('lowerarm_'+s).distanceTo(sh)+h('hand_'+s).distanceTo(h('lowerarm_'+s)),HL=h('middle_01_'+s).distanceTo(h('hand_'+s)),Lu=h('lowerarm_'+s).distanceTo(sh),Lf=L-Lu,hd=h('head'),hp=h('thigh_'+s),V=(x,y,z)=>new T.Vector3(x,y,z);
   if(typeof g==='object')return {w:V(...g.w),p:V(...g.p),e:g.e?V(...g.e):null,out:g.out||0,back:g.back||0};
   if(g==='up'){const e=sh.clone().add(V(sg*.25*Lu,.96*Lu,.08*Lu)),w=e.clone().add(V(sg*.2*Lf,.96*Lf,.12*Lf));return {w,p:w.clone().add(V(sg*.1*HL,HL,0)),e,side:V(sg,0,0),out:0,back:0}}
@@ -26,7 +36,7 @@ function target0(K,s,g){const sg=s==='l'?1:-1,h=n=>new T.Vector3().fromArray(K.B
   if(g==='face'){const w=V(hd.x+sg*1.7,hd.y-.5,hd.z+.7);return {w,p:V(hd.x+sg*1.45,hd.y-.5+.97*HL,hd.z+.6),out:.1,back:0}}   // 뺨 옆(얼굴을 가리지 않게 바깥으로)
   if(g==='fwd'){const e=sh.clone().add(V(sg*.2*Lu,-.6*Lu,.7*Lu)),w=e.clone().add(V(sg*.05*Lf,.55*Lf,.8*Lf));return {w,p:w.clone().add(V(0,.95*HL,.25*HL)),e,side:V(sg,0,0),out:0,back:0}}   // 팔꿈치는 아래 앞, 손바닥을 앞으로 내밈
   // 몸 겉면: 그 자리(x,y 둘레)의 가장 앞(fz)·가장 뒤(bz) z. 손을 몸에 얹는 포즈가 몸을 뚫지 않게
-  const sc2=(x,y,sgn)=>{let z=-1e9;for(const m of K.M.meshes)for(const q of m.pos)if(Math.abs(q[0]-x)<.7&&Math.abs(q[1]-y)<.5&&sgn*q[2]>z)z=sgn*q[2];return sgn*z},fz=(x,y)=>sc2(x,y,1),bz=(x,y)=>sc2(x,y,-1),D=(x,y,z)=>V(x,y,z).normalize();
+  const sc2=(x,y,sgn)=>{for(const r of [1,2,4]){let z=-1e9;for(const m of K.M.meshes)for(const q of m.pos)if(Math.abs(q[0]-x)<.7*r&&Math.abs(q[1]-y)<.5*r&&sgn*q[2]>z)z=sgn*q[2];if(z>-1e8)return sgn*z}return sgn*1.2},fz=(x,y)=>sc2(x,y,1),bz=(x,y)=>sc2(x,y,-1),D=(x,y,z)=>V(x,y,z).normalize();   // sc2: 못 찾으면 넓혀 찾음(잭 주머니 자리에서 못 찾아 손이 엉뚱했음)
   if(g==='chest'){const y=sh.y-1.6;return {w:V(sg*1.5,y-.8,fz(sg*1.5,y-.8)+.35),p:V(sg*.3,y+.1,fz(sg*.3,y+.1)+.3),out:.2,back:0}}   // 가슴에 손
   if(g==='clasp'){const y=hp.y+.3;return {w:V(sg*1.3,y+.9,fz(sg*1.3,y+.9)+.5),p:V(sg*.25,y,fz(0,y)+.6),out:.2,back:0}}   // 두 손 앞에 모음(양팔에 같이)
   if(g==='chin'){const z=Math.max(hd.z+1.5,fz(sg*.6,hd.y-1.9)+.4);return {w:V(sg*.6,hd.y-1.9,z),p:V(sg*.2,hd.y-.9,z-.05),out:0,back:0}}   // 턱 괴기
@@ -39,17 +49,40 @@ function target0(K,s,g){const sg=s==='l'?1:-1,h=n=>new T.Vector3().fromArray(K.B
   if(g==='shrug'){const e=sh.clone().add(V(sg*.35*Lu,-.9*Lu,.1*Lu)),w=e.clone().add(V(sg*.8*Lf,.45*Lf,.35*Lf));return {w,p:w.clone().add(V(sg*.7*HL,.5*HL,.4*HL)),e,out:0,back:0}}   // 어깨 으쓱(양팔에 같이)
   if(g==='guard'){return {w:V(sg*1.7,hd.y-2.9,hd.z+2.6),p:V(sg*1.4,hd.y-2.1,hd.z+3.0),e:V(sh.x+sg*.5,sh.y-2.8,sh.z+1.0),out:0,back:0}}   // 복싱 가드(주먹을 턱 앞에)
   if(g==='punch'){const d=D(-sg*.12,.04,1),w=sh.clone().addScaledVector(d,.97*L);return {w,p:w.clone().addScaledVector(d,HL),e:sh.clone().addScaledVector(d,Lu),out:0,back:0}}   // 앞으로 곧게 지르기
-  if(g==='mouth'){return {w:V(sg*1.0,hd.y-2.2,hd.z+2.0),p:V(sg*.3,hd.y-1.5,hd.z+2.3),out:0,back:0}}   // 먹기(손을 입 앞에)
-  if(g==='hold'){const y=sh.y-3.6;return {w:V(sg*1.2,y,fz(sg*1.2,y)+2.2),p:V(sg*.7,y+.3,fz(sg*1.2,y)+2.9),out:.1,back:0}}   // 앞에 들고 있기(그릇·컵)
+  if(g==='mouth'){return {w:V(sg*1.0,hd.y-1.5,hd.z+2.0),p:V(sg*.3,hd.y-.8,hd.z+2.3),out:0,back:0}}   // 먹기(손을 입 앞에. 2026-12-12 단체4: 예전 값은 가슴 높이였음)
+  if(g==='cover'){return {w:V(sg*.9,hd.y-1.0,hd.z+1.6),p:V(sg*.2,hd.y-.2,hd.z+1.9),out:0,back:0}}   // 입 가리기   // 먹기(손을 입 앞에)
+  if(g==='hold'){const y=sh.y-3.6,z=Math.min(fz(sg*1.2,y),sh.z+2.2);return {w:V(sg*1.2,y,z+2.2),p:V(sg*.7,y+.3,z+2.9),out:.1,back:0}}   // 몸 앞 z는 어깨+2.2를 넘지 않게(베스 드레스 앞자락을 몸으로 재면 손이 못 닿았음)   // 앞에 들고 있기(그릇·컵)
   if(g==='tee'){const d=D(sg,.06,.08),w=sh.clone().addScaledVector(d,.97*L);return {w,p:w.clone().addScaledVector(d,HL),e:sh.clone().addScaledVector(d,Lu),side:V(0,-1,0),out:0,back:0}}   // 양옆으로 수평(요가 전사)
   if(g==='runf'){const e=sh.clone().add(V(sg*.12*Lu,-.82*Lu,.55*Lu)),w=e.clone().add(V(-sg*.08*Lf,.3*Lf,.95*Lf));return {w,p:w.clone().add(V(0,.3*HL,.95*HL)),e,out:0,back:0}}   // 달리기 앞 팔
   if(g==='runb'){const e=sh.clone().add(V(sg*.15*Lu,-.8*Lu,-.58*Lu)),w=e.clone().add(V(0,-.45*Lf,.89*Lf));return {w,p:w.clone().add(V(0,-.3*HL,.95*HL)),e,out:0,back:1,free:1}}   // 달리기 뒤 팔
   if(g==='knee'){K.root.updateMatrixWorld(true);const k=K.B['calf_'+s].getWorldPosition(V(0,0,0));return {w:V(k.x+sg*.1,k.y+.9,k.z-1.1),p:V(k.x,k.y+.75,k.z+.1),out:.2,back:0,free:1}}   // 무릎 위에 손(지금 자세의 무릎 자리)
   if(g==='floor'){K.root.updateMatrixWorld(true);const k=K.B.pelvis.getWorldPosition(V(0,0,0));return {w:V(k.x+sg*2.6,k.y-1.2,k.z-3.2),p:V(k.x+sg*2.7,k.y-2.0,k.z-3.6),out:.3,back:1,free:1}}   // 바닥 짚기(앉아서 뒤로)   // 무릎 위에 손(앉아서)
+  // 2026-12-12 단체4에서 더함(동작 100가지)
+  const AR=(d,k=.97)=>{const w=sh.clone().addScaledVector(d,k*L);return {w,p:w.clone().addScaledVector(d,HL),e:sh.clone().addScaledVector(d,Lu),side:V(sg,0,0),out:0,back:0}};
+  if(g==='point')return AR(D(sg*.22,.12,1));   // 앞(카메라)을 손가락으로 가리킴
+  if(g==='pointup')return AR(D(sg*.3,.9,.35));   // 위를 가리킴
+  if(g==='pointside')return AR(D(sg,.25,.25));   // 옆을 가리킴
+  if(g==='selfie')return AR(D(sg*.35,.42,.85),.93);   // 셀카 팔
+  if(g==='fist'){const e=sh.clone().add(V(sg*.35*Lu,-.88*Lu,.3*Lu)),w=e.clone().add(V(-sg*.05*Lf,.85*Lf,.5*Lf));return {w,p:w.clone().add(V(0,.9*HL,.3*HL)),e,out:0,back:0}}   // 주먹 불끈(팔꿈치 굽혀 주먹을 어깨 앞으로)
+  if(g==='clap'){const y=sh.y-2.2,z=fz(0,y)+2.6;return {w:V(sg*.95,y-.3,z),p:V(sg*.35,y+.6,z+.2),e:V(sh.x+sg*1.2,sh.y-3.6,sh.z+.6),out:0,back:0}}   // 손뼉(가슴 앞에서 두 손 모음)
+  if(g==='fold'){const y=sh.y-2.9,z=fz(0,y);return {w:V(-sg*1.5,y+.25,z+1.1),p:V(-sg*2.3,y+.35,z+.9),e:V(sh.x+sg*.6,y-.6,z+.7),out:0,back:0,free:1}}   // 팔짱
+  if(g==='peace'){const w=V(hd.x+sg*2.1,hd.y-.1,hd.z+1.0);return {w,p:w.clone().add(V(sg*.1*HL,.97*HL,.15*HL)),e:sh.clone().add(V(sg*.75*Lu,-.55*Lu,.35*Lu)),side:V(sg,0,0),out:0,back:0}}   // 얼굴 옆 브이
+  if(g==='ear'){return {w:V(sg*2.0,hd.y+.1,hd.z-.3),p:V(sg*1.7,hd.y+1.0,hd.z+.2),out:.2,back:0}}   // 귀에 손(잘 안 들려)
+  if(g==='shade'){return {w:V(sg*1.3,hd.y+1.1,hd.z+1.7),p:V(sg*.35,hd.y+1.35,hd.z+2.0),e:sh.clone().add(V(sg*.85*Lu,.25*Lu,.35*Lu)),out:0,back:0}}   // 손차양(멀리 보기)
+  if(g==='phone'){return {w:V(sg*1.55,hd.y-1.0,hd.z+.5),p:V(sg*1.35,hd.y+.05,hd.z+.8),out:.1,back:0}}   // 전화(손을 귀에)
+  if(g==='kiss'){return {w:V(sg*.9,hd.y-1.3,hd.z+2.7),p:V(sg*.7,hd.y-.4,hd.z+3.1),out:0,back:0}}   // 손 키스(입 앞에서 내밈)
+  if(g==='pocket'){const y=hp.y-.2;return {w:V(hp.x+sg*1.0,y,fz(hp.x+sg*1.0,y)+.15),p:V(hp.x+sg*.85,y-.95*HL,fz(hp.x+sg*.85,y-.9)+.1),out:.4,back:.2}}   // 손을 앞주머니에
+  if(g==='hang'){const e=sh.clone().add(V(sg*.14*Lu,-.98*Lu,-.04*Lu)),w=e.clone().add(V(sg*.04*Lf,-.93*Lf,.36*Lf));return {w,p:w.clone().add(V(0,-.95*HL,.2*HL)),e,out:0,back:0}}   // 힘 빼고 내림(팔꿈치 살짝)
+  if(g==='swingb'){const d=D(sg*.15,-.75,-.62);return {...AR(d,.96),back:1,free:1,side:null}}   // 팔을 뒤로 흔듦(걷기·스케이트)
+  if(g==='low'){const d=D(sg*.25,-.8,.55);return {...AR(d,.96),side:null}}   // 비스듬히 앞 아래(공 잡기·인사)
+  if(g==='ankle'){K.root.updateMatrixWorld(true);const k=K.B['foot_'+s].getWorldPosition(V(0,0,0));return {w:V(k.x+sg*.3,k.y+.2,k.z-.6),p:V(k.x+sg*.2,k.y-.6,k.z-.2),out:.2,back:1,free:1}}   // 발목 잡기(허벅지 늘리기)
+  if(g==='toes'){K.root.updateMatrixWorld(true);const k=K.B['foot_'+s].getWorldPosition(V(0,0,0));return {w:V(k.x+sg*.2,k.y+1.4,k.z+1.4),p:V(k.x+sg*.1,k.y+.6,k.z+2.0),out:0,back:0,free:1}}   // 발끝에 손(숙이기)
+  if(g==='seat'){K.root.updateMatrixWorld(true);const k=K.B.pelvis.getWorldPosition(V(0,0,0));return {w:V(k.x+sg*2.5,k.y-.4,k.z-1.6),p:V(k.x+sg*2.6,k.y-1.2,k.z-1.2),out:.3,back:1,free:1}}   // 앉아서 손을 옆 자리에 짚기
   if(g==='skirt'){const w=V(hp.x+sg*2.6,hp.y-.3,hp.z+.6);return {w,p:w.clone().add(V(sg*.5*HL,-.8*HL,.2*HL)),out:.3,back:0}}   // 치맛자락 잡듯 옆 아래로
   return null}
 const ZA=new T.Vector3(0,0,1),_cq=new T.Quaternion();
 // 팔을 든 만큼 어깨(빗장뼈)를 같이 올린다. 안 올리면 어깨가 꺼지고 팔이 꺾여 보인다
+const HANDS={fist:[85,85,85,85],relax:[14,20,26,32],open:[2,2,2,2],point:[0,88,88,88],peace:[0,0,88,88],cup:[38,44,50,56],grip:[70,75,80,85]};
 const _e=new T.Euler(),_q2=new T.Quaternion(),DG=Math.PI/180,rot=(b,x,y,z)=>b.quaternion.multiply(_q2.setFromEuler(_e.set(x*DG,y*DG,z*DG,'YXZ')));
 /* 게임 자세 위에 더하는 것. ① 팔을 든 만큼 어깨(빗장뼈)를 같이 올린다(안 올리면 어깨가 꺼지고 팔이 꺾여 보인다)
    ② W._x: {head:[숙임,돌림,기울임], spine:[숙임,돌림,기울임]} 도. 몸을 돌려 세우고(yaw) 머리만 카메라 쪽으로 돌릴 때 쓴다 */
@@ -57,10 +90,14 @@ function poseX(K,W,t,act,u){pose(K,W,t,act,u,0);const B=K.B,x=W._x;
   for(const [s,sg] of [['l',1],['r',-1]]){const a=W['p'+s];if(a&&a.r>0)B['clavicle_'+s].quaternion.premultiply(_cq.setFromAxisAngle(ZA,sg*Math.min(1,a.r/110)*16*DG))}
   if(x&&x.legs)for(const [s,sg] of [['l',1],['r',-1]]){const L=x.legs[s];if(!L)continue;const [lift,spr,knee,foot,tw]=L;rot(B['thigh_'+s],-lift,sg*(tw||0),sg*spr);rot(B['calf_'+s],knee,0,0);rot(B['foot_'+s],foot||0,0,0)}   // 다리 [들기(앞+),벌리기,무릎 굽힘,발목,허벅지 돌림(바깥+)]
   if(x&&x.pel){const h=x.pel;rot(B.pelvis,h[0],h[1],h[2])}   // 몸 전체 기울이기(눕기·숙이기)
+  if(x&&x.hip){const q=_q2.setFromEuler(_e.set(x.hip[0]*DG,(x.hip[1]||0)*DG,(x.hip[2]||0)*DG,'YXZ')).clone();B.pelvis.quaternion.multiply(q);q.invert();for(const s of ['l','r'])B['thigh_'+s].quaternion.premultiply(q)}   // 골반만 기울이기(다리는 그대로): 짝다리·엉덩이 흔들기
+  if(x&&x.cl)for(const [s,sg] of [['l',1],['r',-1]]){const c=x.cl[s];if(c)B['clavicle_'+s].quaternion.premultiply(_cq.setFromAxisAngle(ZA,sg*c[0]*DG)).premultiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),sg*(c[1]||0)*DG))}   // 어깨 [올림, 앞으로]
+  if(x&&x.hand)for(const [s,sg] of [['l',1],['r',-1]]){const h=x.hand[s];if(!h)continue;const fa=typeof h==='string'?HANDS[h]:h;['index','middle','ring','pinky'].forEach((f,i)=>{for(const [j,k] of [['01',.9],['02',1.1],['03',.8]])B[f+'_'+j+'_'+s].quaternion.setFromAxisAngle(K.fk[s],sg*fa[i]*k*DG)})}   // 손 모양
+  if(x&&x.flat){K.root.updateMatrixWorld(true);const rq=K.root.getWorldQuaternion(new T.Quaternion());for(const s of ['l','r']){if(x.flat!==1&&x.flat!==s)continue;const cq=B['calf_'+s].getWorldQuaternion(new T.Quaternion()).invert();B['foot_'+s].quaternion.copy(cq.multiply(rq));const L=x.legs&&x.legs[s];if(L&&L[3])rot(B['foot_'+s],L[3],0,0)}}   // 발바닥을 땅과 나란히(다리를 굽혀도 발이 들리거나 꺾이지 않게)
   if(x){if(x.head){const h=x.head;rot(B.neck_01,h[0]/2,h[1]/2,h[2]/2);rot(B.head,h[0]/2,h[1]/2,h[2]/2)}if(x.spine){const h=x.spine;for(const n of ['spine_01','spine_02','spine_03'])rot(B[n],h[0]/3,h[1]/3,h[2]/3)}}}
-function solveArm(K,W,s,g,t,act,u){const G=target(K,s,g);if(!G){W['p'+s]=null;return 0}const sg=s==='l'?1:-1,B=K.B,key='p'+s,v=new T.Vector3(),v2=new T.Vector3(),LIM={r:[-45,150],f:[-45,100],e:[0,145],t:[-110,110]};
+function solveArm(K,W,s,g,t,act,u){const G=target(K,s,g);if(!G){W['p'+s]=null;return 0}const sg=s==='l'?1:-1,B=K.B,key='p'+s,v=new T.Vector3(),v2=new T.Vector3(),v3=new T.Vector3(),LIM={r:[-45,150],f:[-45,100],e:[0,145],t:[-110,110]};
   const cost=a=>{W[key]=a;poseX(K,W,t,act,u);K.root.updateMatrixWorld(true);let c=B['hand_'+s].getWorldPosition(v).distanceToSquared(G.w)+B['middle_01_'+s].getWorldPosition(v).distanceToSquared(G.p);
-    B['lowerarm_'+s].getWorldPosition(v);if(G.e)c+=.6*v.distanceToSquared(G.e);if(!G.back&&!G.free)c+=.5*Math.max(0,K.BD['upperarm_'+s].head[2]-.3-v.z)**2;if(G.side)c+=.6*(1-B['pinky_01_'+s].getWorldPosition(v2).sub(B['index_01_'+s].getWorldPosition(v)).normalize().dot(G.side));B['lowerarm_'+s].getWorldPosition(v);c-=G.out*sg*v.x*.3;if(G.back)c+=G.back*Math.max(0,v.z-K.BD['upperarm_'+s].head[2])**2;return c+a.t*a.t*2e-5};
+    B['lowerarm_'+s].getWorldPosition(v);if(G.e)c+=.6*v.distanceToSquared(G.e);const shz=B['upperarm_'+s].getWorldPosition(v3).z;if(!G.back&&!G.free)c+=.5*Math.max(0,shz-.3-v.z)**2;if(G.side)c+=.6*(1-B['pinky_01_'+s].getWorldPosition(v2).sub(B['index_01_'+s].getWorldPosition(v)).normalize().dot(G.side));B['lowerarm_'+s].getWorldPosition(v);c-=G.out*sg*v.x*.3;if(G.back)c+=G.back*Math.max(0,v.z-shz)**2;return c+a.t*a.t*2e-5};
   let best=null,bc=1e9;for(const r of [-40,-10,20,50,80,110,140])for(const f of [-30,0,30,60,90])for(const e of [0,35,70,105,140])for(const tw of [-90,-45,0,45,90]){const a={r,f,e,t:tw},c=cost(a);if(c<bc){bc=c;best=a}}
   for(const st of [24,12,6,3,1.5])for(let n=0,mv=true;mv&&n<12;n++){mv=false;for(const k of ['r','f','e','t'])for(const d of [st,-st]){const a={...best};a[k]=Math.min(LIM[k][1],Math.max(LIM[k][0],a[k]+d));const c=cost(a);if(c<bc-1e-6){bc=c;best=a;mv=true}}}
   W[key]=best;poseX(K,W,t,act,u);K.root.updateMatrixWorld(true);return +Math.sqrt(B['hand_'+s].getWorldPosition(v).distanceToSquared(G.w)).toFixed(2)}
@@ -68,10 +105,10 @@ function solveArm(K,W,s,g,t,act,u){const G=target(K,s,g);if(!G){W['p'+s]=null;re
 const _v=new T.Vector3();function lowY(K){K.root.updateMatrixWorld(true);const inv=new T.Matrix4().copy(K.root.matrixWorld).invert();let lo=1e9;K.root.traverse(m=>{if(!m.isSkinnedMesh)return;const P=m.geometry.attributes.position,st=Math.max(1,P.count/4000|0);
   for(let i=0;i<P.count;i+=st){_v.fromBufferAttribute(P,i);(m.applyBoneTransform||m.boneTransform).call(m,i,_v);_v.applyMatrix4(m.matrixWorld).applyMatrix4(inv);if(_v.y<lo)lo=_v.y}});return lo}
 const info=[],PP=[];   // PP: 영상(group_video.js)이 인물을 움직이려고 쓰는 것
-for(const o of S.people||[]){const id=o.id;if(!WHO[id]){info.push([id,'없음']);continue}const W=Object.assign({},WHO[id],o.ik?{fin:7,fins:null}:{},o.w||{},{_x:o.head||o.spine||o.legs||o.pel?{head:o.head,spine:o.spine,legs:o.legs,pel:o.pel}:null}),M=await load(id),K=build(M,W);K.M=M;const t=o.t||0,act=o.act||null,u=o.u||0,row=o.row||0,er={};
+for(const o of S.people||[]){const id=o.id;if(!WHO[id]){info.push([id,'없음']);continue}const W=Object.assign({},WHO[id],o.ik?{fin:7,fins:null}:{},o.w||{},{_x:o.head||o.spine||o.legs||o.pel||o.hip||o.cl||o.hand||o.flat?{head:o.head,spine:o.spine,legs:o.legs,pel:o.pel,hip:o.hip,cl:o.cl,hand:o.hand,flat:o.flat}:null}),M=await load(id),K=build(M,W);K.M=M;const t=o.t||0,act=o.act||null,u=o.u||0,row=o.row||0,er={};
   poseX(K,W,t,act,u);K.root.updateMatrixWorld(true);
   for(const s of ['l','r'])if(o.ik&&o.ik[s])er[s]=solveArm(K,W,s,o.ik[s],t,act,u);
-  poseX(K,W,t,act,u);let lo=1e9;if(o.legs||o.pel)lo=lowY(K);else for(const m of M.meshes)for(const p of m.pos)if(p[1]<lo)lo=p[1];
+  poseX(K,W,t,act,u);let lo=1e9;if(o.legs||o.pel||o.hip||o.flat)lo=lowY(K);else for(const m of M.meshes)for(const p of m.pos)if(p[1]<lo)lo=p[1];
   const z=o.z!=null?o.z:3-GAP*row,gy=(o.y!=null?o.y:row*RISE);K.root.position.set(o.x||0,gy-lo+(o.air||0),z);K.root.rotation.y=(o.yaw||0)*Math.PI/180;sc.add(K.root);info.push([id,er]);PP.push({o,K,W,y0:gy-lo+(o.air||0)});
   const sh=new T.Mesh(new T.PlaneGeometry(7,4.5),new T.MeshBasicMaterial({map:stx,transparent:true,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.set(o.x||0,gy+.03,z);if(o.air)sh.scale.setScalar(Math.max(.5,1-o.air/12));sc.add(sh)}
 const cam=new T.PerspectiveCamera(C.fov||17,Wd/Hd,1,600);cam.position.set(0,C.y==null?20:C.y,C.z||120);cam.lookAt(0,C.ly==null?15.9:C.ly,0);
