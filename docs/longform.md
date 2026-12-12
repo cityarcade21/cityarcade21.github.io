@@ -33,3 +33,17 @@
 - 만드는 순서(1화 도구의 c팀 판): ① `python3 tools/longform/ep3_build.py` ② `venv/bin/python tools/longform/voices_c.py tools/longform/ep3.json <kokoro모델> <wav폴더>`(목소리는 게임과 같음: 블랙레이 am_puck 5:am_fenrir 5 속도 1.08, 네이비스 af_kore 0.92, 딥다크 af_nicole 0.9) ③ `timeline_c.py ep3.json <wav폴더> <폴더>`(행동 줄 길이는 대본의 dur) ④ `node tools/longform/render_c.js timeline.json <NotoSansKR.ttf> 부분.mp4 시작초 끝초 30`(세 부분 동시) ⑤ ffmpeg concat + voice.wav(loudnorm -16)
 - render_c.js가 render.js와 다른 점: 인물·자세(`pose_c.json`), 네이비스 손바닥 레이저(줄 19~20), 딥다크 저주로 블랙레이 음소거(줄 53~54, 화면 보라빛·손 위 보라 구슬), 블랙레이 자막 가리키기(줄 45). 입 자리는 케이 머리 기준 값이라 인물 파일의 머리뼈 자리 차이만큼 옮겨서 찾음(안 옮기면 네이비스·딥다크 입이 안 열림). 블랙레이는 가면이라 입을 열지 않음
 - 시험: `STILLS=초,초 node render_c.js … <접두어>`(그 시각 장면 jpg), `MT=1 …`(입 시험 18장), `DBG=1 …`(입 찾기 수치)
+
+## 1화 인수인계 — "롱폼1" → "롱폼2" (2026-12-12 22시 50분 KST, 대화가 길어져 넘김)
+
+- 지금 상태: 1화 네 번째 판 완성(3분 22초, 대사 71줄, 사용자에게 보냄). 불꽃·엉덩이 흔들기는 사용자 요청으로 삭제함
+- 사용자가 고른 다음 일 "5 = 전부 다 하기":
+  1. 배경음악: 가벼운 예능풍, 대사 아래 작게(저작권 걱정 없게 직접 만들기). 소리 합칠 때 voice.wav와 섞는다
+  2. 유튜브 섬네일 1280×720: 시안 A~D를 한 장에 그려 번호로 고르게 함(CLAUDE.md: 디자인은 시안 먼저)
+  3. 베스 엉덩이 흔들기 개선: 후보 A~D(뒤돌아서 흔드는 동작의 세기·속도·자세 차이)를 한 장에 나란히 → 고르면 대본 줄 59~63 장면을 되살려 넣음(지운 대사는 git 기록 커밋 "롱폼: 자막 한 줄씩…"의 docs/longform_script.md에 있음)
+  4. 세리나 자세 후보 A~D(지금은 팔이 곧게 내려감) → 고르면 tools/longform/pose_trio.json의 ember 값 바꿈
+  5. 위가 다 정해지면 다시 렌더링해서 보냄
+- 스크래치에 있던 것(저장소에 없음, 새 세션에서 다시 받기):
+  - Kokoro: `python3 -m venv venv && venv/bin/pip install kokoro-onnx soundfile`, 모델 두 파일 `https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/{kokoro-v1.0.onnx,voices-v1.0.bin}`
+  - 한글 글꼴: `curl -sSL -o kr.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/notosanskr/NotoSansKR%5Bwght%5D.ttf"`
+- 다시 만들기: parse.py → voices.py → timeline.py → render.js 세 부분 동시(각 약 70초씩, 합쳐 약 15분) → ffmpeg concat + voice.wav(loudnorm -16)
