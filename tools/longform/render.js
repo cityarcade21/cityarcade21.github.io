@@ -14,7 +14,7 @@ await p.addInitScript(()=>{try{localStorage.setItem('ca-player',JSON.stringify({
 await p.goto('https://cityarcade21.github.io/?city=manhattan&hour=15&date=2026-07-01&char=kay&at=-73.9837,40.7536');await p.waitForTimeout(5000);
 await p.click('#tapStart').catch(()=>{});await p.waitForTimeout(800);await p.evaluate(()=>document.getElementById('start')&&document.getElementById('start').click());await p.waitForTimeout(8000);
 await p.evaluate(async([POSE,tl,W,H])=>{const T=THREE,sc=window.__scene,{QS,kayModel,kayInst,kayWalk,reset}=window.__TA,wk=window.__walker;
-  await new Promise((ok,no)=>{const sc2=document.createElement('script');sc2.src='/__mouth.js';sc2.onload=ok;sc2.onerror=no;document.head.appendChild(sc2)});
+  await new Promise((res,rej)=>{const sc2=document.createElement('script');sc2.src='/__mouth.js';sc2.onload=res;sc2.onerror=rej;document.head.appendChild(sc2)});
   const f=new FontFace('KR','url(/__kr.ttf)');await f.load();document.fonts.add(f);
   sc.traverse(o=>{if(o.isMesh)o.visible=true});if(wk.P)wk.P.root.traverse(o=>o.visible=false);
   const CAM=[244.2,1.55,816.3],POS={k:[243.45,814.2,22],s:[244.05,813.8,0],b:[244.8,814.2,-22]},CH={k:'kay',s:'ember',b:'bess'},C={};
@@ -25,11 +25,11 @@ await p.evaluate(async([POSE,tl,W,H])=>{const T=THREE,sc=window.__scene,{QS,kayM
     const rot=(bn,ax,dg,wd)=>{const bo=K.B[bn];if(!bo)return;const R=new T.Quaternion().setFromAxisAngle(new T.Vector3(...ax),dg*Math.PI/180);if(wd){root.updateMatrixWorld(true);const Pw=new T.Quaternion(),Gw=new T.Quaternion();bo.parent.getWorldQuaternion(Pw);K.g2.getWorldQuaternion(Gw);const Rw=Gw.clone().multiply(R).multiply(Gw.clone().invert());bo.quaternion.premultiply(Pw.clone().invert().multiply(Rw).multiply(Pw))}else bo.quaternion.premultiply(R)};
     C[w].rot=rot;for(const [bn,ax,dg,wd] of POSE[CH[w]])rot(bn,ax,dg,wd);
     C[w].base=Object.fromEntries(Object.entries(K.B).map(([n,bo])=>[n,bo.quaternion.clone()]));
-    // 입(2026-12-12 롱폼2: 예전 한 색 입 속이 너무 시커멓다 → 공용 입 모듈 tools/characters/mouth.js, 입 속·윗니·혀 포함)
+    // 입(2026-12-12 사용자: 입 속이 너무 시커멓다 → 공용 모듈 tools/characters/mouth.js, 스킬 talk-mouth): 입술 고리로 위아래를 가르고 턱을 돌려 벌림, 입 속 통·윗니·혀
     const bodyN=M.meshes.find(m=>m.name==='body').pos.length;let bg=null;root.traverse(o=>{if(o.isSkinnedMesh&&o.geometry.attributes.position.count===bodyN)bg=o.geometry});
     if(bg)C[w].mo=Mouth.setup(M,bg,K.B.head,{id:CH[w]});
   }
-  for(const e of tl.L)if(e.F){const r=Mouth.track(e.F,60,.8);e.op=r.open;e.rd=r.round}   // 소리 → 입(peak .8 그대로: 사용자가 크게 벌리는 것을 싫어함)
+  for(const e of tl.L)if(e.F){const r=Mouth.track(e.F,60,.8);e.op=Array.from(r.open);e.rd=Array.from(r.round)}
   window.requestAnimationFrame=()=>0;   // 게임 반복을 멈춘다(우리가 직접 그림)
   const r=window.__R;r.setSize(W,H,false);const cam=new T.PerspectiveCamera(42,W/H,.1,1500);
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
@@ -68,13 +68,14 @@ await p.evaluate(async([POSE,tl,W,H])=>{const T=THREE,sc=window.__scene,{QS,kayM
       const rps=L.find(e=>e.n===8&&!e.who);if(rps&&t>rps.t-.2&&t<rps.t+rps.d+.3){const u=t-rps.t,up=sm(-.2,.2,u)*(1-sm(rps.d,rps.d+.3,u)),sh=u<1.4?Math.abs(Math.sin(u*Math.PI/.45))*22:0;
         const arm=w==='k'?'l':'r';if(w==='b'){c.rot('lowerarm_r',[0,1,0],-30*up,1);c.rot('lowerarm_r',[1,0,0],60*up,1)}c.rot('upperarm_'+arm,[1,0,0],-28*up,1);c.rot('lowerarm_'+arm,[1,0,0],(-35-sh)*up,1)}
     }
-    for(const w of ['k','s','b']){let v=0,rr=0;for(const e of L){if(e.who&&e.who.includes(w)&&e.op&&t>=e.t&&t<e.t+e.d){const i=Math.min(e.op.length-1,Math.round((t-e.t)*60));if(e.op[i]>v){v=e.op[i];rr=e.rd[i]}}}if(C[w].mo)C[w].mo.set(window.__mt?window.__mt.v:v,window.__mt?0:rr)}
+    for(const w of ['k','s','b']){let o=0,rd=0;for(const e of L){if(e.who&&e.who.includes(w)&&e.op&&t>=e.t&&t<e.t+e.d+.2){const k=Math.round((t-e.t)*60);if(k<e.op.length&&e.op[k]>o){o=e.op[k];rd=e.rd[k]}}}
+      if(window.__mt){o=window.__mt.v;rd=0}if(C[w].mo)C[w].mo.set(o,rd)}
     for(const w of ['k','s','b'])C[w].root.updateMatrixWorld(true);
     // 카메라
     const e2=L.filter(e=>e.who&&e.t<=t+.05).pop();let sh=e2?e2.shot:'W',sw=e2?e2.who[0]:'s',st=e2?e2.t:0;
     if(t<3)sh='W';if(cur&&!cur.who)sh='W';
     if(nxt&&nxt.n===66&&t>nxt.t-1.5){sh='F';sw='s';st=nxt.t-1.5}
-    const solo=sh==='F'||sh==='U'||sh==='H';for(const w of ['k','s','b'])C[w].root.visible=!solo||w===sw||!!window.__faceCam;
+    const solo=sh==='F'||sh==='U'||sh==='H';for(const w of ['k','s','b'])C[w].root.visible=window.__faceCam?true:(!solo||w===sw);
     let cp,lp;const dr=Math.sin(t*.37)*.015,dz=Math.sin(t*.29)*.01,push=1-.035*Math.min(1,(t-st)/4);
     if(sh==='W'){cp=[CAM[0]+dr,CAM[1]+dz,CAM[2]+.15];lp=[244.1,1.3,814.0]}
     else if(solo){const hp=C[sw].hp0,[x,z]=POS[sw],dx=CAM[0]-x,dz2=CAM[2]-z,l=Math.hypot(dx,dz2),P={F:[.95,0,-.09],U:[1.6,-.02,-.33],H:[2.35,-.35,-.62]}[sh],d=P[0]*push;

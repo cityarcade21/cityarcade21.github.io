@@ -2,6 +2,14 @@
 # 결과: timeline.json(줄마다 시작·길이·화면), voice.wav(48kHz)
 import sys,json,numpy as np,soundfile as sf
 J,W,O=sys.argv[1:4];L=json.load(open(J));SR=24000
+def bands(a,sr):   # tools/characters/mouth_talk.js feats()와 같은 다섯 띠(Mouth.track 입력)
+  SRb=16000;x=np.interp(np.arange(0,len(a)/sr,1/SRb),np.arange(len(a))/sr,a).astype(np.float64);N=512;hop=SRb/60;w=.5-.5*np.cos(2*np.pi*np.arange(N)/N)
+  f=np.fft.rfftfreq(N,1/SRb);ed=[150,500,900,1800,3200,7500];out=[];p=0.0
+  while p<len(x):
+    s0=int(round(p))-N//2;seg=np.zeros(N);lo=max(0,s0);hi=min(len(x),s0+N)
+    if hi>lo: seg[lo-s0:hi-s0]=x[lo:hi]
+    e=np.abs(np.fft.rfft(seg*w))**2;out.append([float(e[(f>=ed[i])&(f<ed[i+1])&(np.arange(len(f))>0)].sum()) for i in range(5)]);p+=hop
+  return out
 t=1.2;out=[];mix=np.zeros(SR*600,dtype=np.float32);prev=None;sec=0
 for i,x in enumerate(L):
   if 'sec' in x: sec=x['sec'];t+=0.6 if sec>1 else 0;out.append({'sec':sec,'title':x['title'],'t':t});continue
@@ -17,10 +25,7 @@ for i,x in enumerate(L):
     st=t+gap
   s0=int(st*SR);mix[s0:s0+len(a)]+=a*.9
   fr=int(SR/30);env=[float(np.sqrt(np.mean(a[i:i+fr]**2))) for i in range(0,len(a),fr)];mx=max(env) or 1
-  # 입 모양(2026-12-12 롱폼2, 공용 tools/characters/mouth.js Mouth.track): 60분의 1초마다 다섯 띠 세기
-  N=768;hop=SR//60;win=np.hanning(N);fq=np.fft.rfftfreq(N,1/SR);bd=[(fq>=lo)&(fq<hi) for lo,hi in ((150,500),(500,900),(900,1800),(1800,3200),(3200,7500))];ap=np.pad(a if a.ndim==1 else a.mean(1),(N//2,N))
-  F=[[float(f'{(sp[m].sum()):.3g}') for m in bd] for sp in (np.abs(np.fft.rfft(ap[q:q+N]*win))**2 for q in range(0,len(a),hop))]
-  e={'F':F,'env':[round(min(1,v/mx*1.3),2) for v in env],'n':x['n'],'who':x['who'],'en':x['en'],'ko':x['ko'],'act':x.get('act',''),'sim':x.get('sim',0),'t':round(st,3),'d':round(d,3)}
+  e={'F':[[float('%.4g'%v) for v in b] for b in bands(a,SR)],'env':[round(min(1,v/mx*1.3),2) for v in env],'n':x['n'],'who':x['who'],'en':x['en'],'ko':x['ko'],'act':x.get('act',''),'sim':x.get('sim',0),'t':round(st,3),'d':round(d,3)}
   out.append(e);prev=e;t=max(t,st+d)
 end=t+2.0;mix=mix[:int(end*SR)]
 sf.write(O+'/voice.wav',np.clip(mix,-1,1),SR)
