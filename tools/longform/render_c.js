@@ -13,6 +13,7 @@ await p.addInitScript(()=>{try{localStorage.setItem('ca-player',JSON.stringify({
 await p.goto('https://cityarcade21.github.io/?city=manhattan&hour=15&date=2026-07-01&char=kay&at=-73.9837,40.7536');await p.waitForTimeout(5000);
 await p.click('#tapStart').catch(()=>{});await p.waitForTimeout(800);await p.evaluate(()=>document.getElementById('start')&&document.getElementById('start').click());await p.waitForTimeout(8000);
 await p.evaluate(o=>{window.__dyo=o[0];window.__dty=o[1]},[+(process.env.DYO||-22),+(process.env.DTY||14)]);
+await p.addScriptTag({path:__dirname+'/../characters/mouth.js'});
 await p.evaluate(async([POSE,tl,W,H])=>{const T=THREE,sc=window.__scene,{QS,kayModel,kayInst,kayWalk,reset}=window.__TA,wk=window.__walker;
   const f=new FontFace('KR','url(/__kr.ttf)');await f.load();document.fonts.add(f);
   sc.traverse(o=>{if(o.isMesh)o.visible=true});if(wk.P)wk.P.root.traverse(o=>o.visible=false);
@@ -24,31 +25,12 @@ await p.evaluate(async([POSE,tl,W,H])=>{const T=THREE,sc=window.__scene,{QS,kayM
     const rot=(bn,ax,dg,wd)=>{const bo=K.B[bn];if(!bo)return;const R=new T.Quaternion().setFromAxisAngle(new T.Vector3(...ax),dg*Math.PI/180);if(wd){root.updateMatrixWorld(true);const Pw=new T.Quaternion(),Gw=new T.Quaternion();bo.parent.getWorldQuaternion(Pw);K.g2.getWorldQuaternion(Gw);const Rw=Gw.clone().multiply(R).multiply(Gw.clone().invert());bo.quaternion.premultiply(Pw.clone().invert().multiply(Rw).multiply(Pw))}else bo.quaternion.premultiply(R)};
     C[w].rot=rot;for(const [bn,ax,dg,wd] of POSE[CH[w]])rot(bn,ax,dg,wd);
     C[w].base=Object.fromEntries(Object.entries(K.B).map(([n,bo])=>[n,bo.quaternion.clone()]));
-    // 입 벌리기(2026-12-12 사용자 "말할 때 입을 다물고 있다"): 몸 메시에서 입술 선(y≈6.98) 아래 앞쪽 점을 아래로, 윗입술은 조금 위로. 입 속은 어두운 덩어리
-    const bodyN=M.meshes.find(m=>m.name==='body').pos.length;let bg=null,bm=null;root.traverse(o=>{if(o.isSkinnedMesh&&o.geometry.attributes.position.count===bodyN){bg=o.geometry;bm=o}});
-    if(bg){const A=bg.attributes.position,o0=Float32Array.from(A.array),hb0=M.bones.find(q=>q.name==='head').head,dY=hb0[1]-7.2910811,dZ=hb0[2]-.37775375,o1=Float32Array.from(o0),D=[],ix=bg.index.array,n=A.count;
-      // 같은 자리 점 묶기 + 이웃 → 입술 선(y 6.96~7.0) 점이 윗입술인지 아랫입술인지 이웃 높이로 가른다
-      for(let i=0;i<n;i++){o1[i*3+1]-=dY;o1[i*3+2]-=dZ}(window.__dbg=window.__dbg||{})['m'+w]=[dY,dZ];
-      const key=i=>Math.round(o1[i*3]*500)+','+Math.round(o1[i*3+1]*500)+','+Math.round(o1[i*3+2]*500),grp={},gid=new Int32Array(n);let gn=0;
-      for(let i=0;i<n;i++){const k=key(i);if(!(k in grp))grp[k]=gn++;gid[i]=grp[k]}
-      const nb=Array.from({length:gn},()=>new Set()),gy=new Float32Array(gn);for(let i=0;i<n;i++)gy[gid[i]]=o1[i*3+1];
-      for(let t=0;t<ix.length;t+=3){const a=gid[ix[t]],b=gid[ix[t+1]],c=gid[ix[t+2]];nb[a].add(b).add(c);nb[b].add(a).add(c);nb[c].add(a).add(b)}
-      const SL=6.98,low=new Int8Array(gn);   // 1 아래(턱 쪽), -1 위, 0 모름
-      for(let g=0;g<gn;g++){const y=gy[g];if(y<SL-.014)low[g]=1;else if(y>SL+.014)low[g]=-1}
-      for(let pass=0;pass<4;pass++)for(let g=0;g<gn;g++){if(low[g])continue;let s=0;for(const q of nb[g])s+=low[q];if(s>0)low[g]=1;else if(s<0)low[g]=-1}
-      const cl=(x,a,b)=>Math.min(1,Math.max(0,(x-a)/(b-a)));
-      for(let i=0;i<n;i++){const x=Math.abs(o1[i*3]),y=o1[i*3+1],z=o1[i*3+2];if(z<.78||x>.6||y<6.4||y>7.12)continue;const L=low[gid[i]];
-        if(L>0){const hw=.25+.33*cl(SL-y,0,.3),fx=Math.cos(Math.min(1,x/hw)*Math.PI/2),fy=y>6.78?1:cl(y,6.42,6.78),fz=cl(z,.78,.95);const d=fx*fx*fy*fz;if(d>.01)D.push(i,-.115*d,-.02*d)}
-        else if(L<0){const fx=Math.cos(Math.min(1,x/.25)*Math.PI/2),d=fx*fx*(1-cl(y,SL,SL+.11));if(d>.01)D.push(i,.03*d,0)}}
-      C[w].mouth={A,o0,D};
-      let sz=0;for(let i=0;i<n;i++){const x=o1[i*3],y=o1[i*3+1],z=o1[i*3+2];if(Math.abs(x)<.06&&y>6.95&&y<7.02&&z>sz)sz=z}
-      const hy=7.2910811,hz=.37775375,mg=new T.Group();K.B.head.add(mg);
-      const dark=new T.Mesh(new T.SphereGeometry(1,16,10),new T.MeshBasicMaterial({color:w==='r'?0x0c0a0c:0x2a0808}));dark.scale.set(.2,.14,.12);dark.position.set(0,SL-.07-hy,sz-.26-hz);mg.add(dark);   // 입 속(입술보다 훨씬 뒤)
-      const teeth=new T.Mesh(new T.CylinderGeometry(.2,.2,.05,18,1,true,-.62,1.24),new T.MeshBasicMaterial({color:0xddd4c6,side:T.DoubleSide}));teeth.position.set(0,SL+.036-hy,sz-.075-.2-hz);mg.add(teeth);   // 윗니(입술 굽이를 따라 둥글게, 윗입술 뒤에 숨음)
-      mg.visible=false;C[w].mg=mg}
-    {const ys=[];if(bg){const A=bg.attributes.position.array;let my=-1e9,mz=-1e9;for(let i=0;i<A.length;i+=3){if(A[i+1]>my)my=A[i+1]}(window.__dbg=window.__dbg||{})[w]={n:bg.attributes.position.count,top:my,D:C[w].mouth?C[w].mouth.D.length:0,head:K.B.head.position.toArray(),hw:(()=>{root.updateMatrixWorld(true);const v=new T.Vector3();K.B.head.getWorldPosition(v);return v.y-root.position.y})(),sc:root.scale.x,g2:K.g2.scale.x}}else (window.__dbg=window.__dbg||{})[w]={bg:false,bodyN,cnts:(()=>{const c=[];root.traverse(o=>{if(o.isSkinnedMesh)c.push(o.geometry.attributes.position.count)});return c})()}}
+    // 입: 공용 모듈 tools/characters/mouth.js(스킬 talk-mouth). 입 자리를 UV로 찾아 턱을 돌려 벌리고 입 속·윗니·혀를 붙인다(2026-12-12 롱폼1 알림: 예전 방식은 입 속이 시커멓게 나옴)
+    const bodyN=M.meshes.find(m=>m.name==='body').pos.length;let bg=null;root.traverse(o=>{if(o.isSkinnedMesh&&o.geometry.attributes.position.count===bodyN)bg=o.geometry});
+    if(bg)C[w].mth=Mouth.setup(M,bg,K.B.head,{id:CH[w]});(window.__dbg=window.__dbg||{})[w]=!!C[w].mth;
   }
-  window.__mouth=(c,v)=>{const m=c.mouth;if(!m)return;const a=m.A.array;a.set(m.o0);for(let j=0;j<m.D.length;j+=3){a[m.D[j]*3+1]+=m.D[j+1]*v;a[m.D[j]*3+2]+=m.D[j+2]*v}m.A.needsUpdate=true;c.mg.visible=v>.06};
+  for(const e of tl.L)if(e.F){const tr=Mouth.track(e.F,60,.8);e.op=tr.open;e.rd=tr.round;delete e.F}   // 소리 다섯 띠 → 벌림·오므림(60fps). peak는 올리지 않는다
+  window.__mouth=(c,v,r)=>{if(c.mth)c.mth.set(v,r||0)};
   // 불꽃(세리나 손바닥)
   const fire=new T.Group(),fm=[];for(let i=0;i<3;i++){const m=new T.Mesh(new T.SphereGeometry(.075-.02*i,14,10),new T.MeshBasicMaterial({color:[0x3a0a6a,0x8a2be2,0xe0b0ff][i],transparent:true,opacity:[.75,.9,1][i],depthWrite:false}));m.position.y=.04+.015*i;m.renderOrder=10+i;fire.add(m);fm.push(m)}
   const fl=new T.PointLight(0x9a4aff,0,3);fire.add(fl);fire.visible=false;sc.add(fire);
@@ -95,7 +77,7 @@ await p.evaluate(async([POSE,tl,W,H])=>{const T=THREE,sc=window.__scene,{QS,kayM
       // 딥다크 저주(줄 53에서 손을 들고 행동 54 동안 보라 구슬)
       const cu=L.find(e=>e.n===53);if(w==='d'&&cu&&MU){const a=sm(cu.t+.1,cu.t+.6,t)*(1-sm(MU.t+MU.d-.2,MU.t+MU.d+.5,t));c.fx=a;if(a>0){c.rot('upperarm_r',[1,0,0],-25*a,1);c.rot('lowerarm_r',[1,0,0],-70*a,1)}}
     }
-    for(const w of ['n','r','d']){let v=0;for(const e of L){if(e.who&&e.who.includes(w)&&t>=e.t&&t<e.t+e.d&&e.env){const i=Math.floor((t-e.t)*30);v=Math.max(v,e.env[Math.min(e.env.length-1,i)]||0)}}C[w].mo=(C[w].mo||0)+(v-(C[w].mo||0))*.6;window.__mouth(C[w],window.__mt?window.__mt.v:Math.min(1,Math.pow(C[w].mo,.65)))}
+    for(const w of ['n','r','d']){let v=0,rr=0;for(const e of L){if(e.who&&e.who.includes(w)&&t>=e.t&&t<e.t+e.d&&e.op){const q=Math.min(e.op.length-1,Math.floor((t-e.t)*60));if(e.op[q]>=v){v=e.op[q];rr=e.rd[q]}}}if(window.__mt){v=window.__mt.v*.8;rr=0}window.__mouth(C[w],v,rr)}
     for(const w of ['n','r','d'])C[w].root.updateMatrixWorld(true);
     const fs=C.d.fx;fire.visible=false;if(fire.visible){const hb=C.d.K.B.hand_r,v=new T.Vector3();hb.getWorldPosition(v);fire.position.set(v.x,v.y+.1,v.z);const fl1=1+.18*Math.sin(t*23)+.1*Math.sin(t*37);fire.scale.setScalar(fs*fl1);fm.forEach((m,i)=>{m.scale.set(1-.08*Math.sin(t*19+i),1.25+.2*Math.sin(t*(17+i*6)+i),1-.08*Math.sin(t*23+i));m.rotation.z=.15*Math.sin(t*11+i*2)});fl.intensity=2.2*fs*fl1}
     {const z=C.n.lz||0;beam.visible=z>.01;if(beam.visible){const a=new T.Vector3(),b2=new T.Vector3();C.n.K.B.lowerarm_r.getWorldPosition(a);C.n.K.B.hand_r.getWorldPosition(b2);const dir=b2.clone().sub(a).normalize();beam.position.copy(b2).addScaledVector(dir,.12);beam.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dir);const f=1+.15*Math.sin(t*41);beam.scale.set(z*f,1,z*f);bl.intensity=3*z}}
