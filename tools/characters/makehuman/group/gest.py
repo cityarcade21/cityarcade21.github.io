@@ -23,7 +23,7 @@ FAR=[[50,50,0],[60,50,0],[70,50,0]]; fr=[]
 for nm,who,ck in lst:
   g=G[nm]; hc=None
   if ck=='h':
-    hc='b' if nm in BOTHN else ('l' if g['r'] is P['D']['r'] else 'r'); ck='c'
+    hc='r' if nm.endswith(('_HIP','_BELLY')) else 'b' if nm in BOTHN else ('l' if g['r'] is P['D']['r'] else 'r'); ck='c'
   c,t,fov=CAM[ck]; pl=[list(x) for x in FAR]; pl[who]=[0,0,0]; poses=[]
   for i in range(3):
     a={s:g[s] for s in 'lr'} if i==who else {sd:dict(P['D'][sd]) for sd in 'lr'}

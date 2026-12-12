@@ -94,108 +94,108 @@
 193 HIGHFIVE2 B 양손 하이파이브
 194 FLOWER B 턱 밑 꽃받침
 195 VSIGN2 B 양손 브이
-196 STOP_L 왼손 STOP
-197 POINTF_L 왼손 POINTF
-198 POINTUP_L 왼손 POINTUP
-199 THUMBUP_L 왼손 THUMBUP
-200 FISTUP_L 왼손 FISTUP
-201 THINK_L 왼손 THINK
-202 HEART_L 왼손 HEART
-203 HIPR_L 왼손 HIPR
-204 VSIGN_L 왼손 VSIGN
-205 CHEEK_L 왼손 CHEEK
-206 SCRATCH_L 왼손 SCRATCH
-207 REACH_L 왼손 REACH
-208 PHONE_L 왼손 PHONE
-209 OFFER_L 왼손 OFFER
-210 SHUSH_L 왼손 SHUSH
-211 LISTEN_L 왼손 LISTEN
-212 GASP_L 왼손 GASP
-213 SHADE_L 왼손 SHADE
-214 BECKON_L 왼손 BECKON
-215 WAG_L 왼손 WAG
-216 CHIN_L 왼손 CHIN
-217 OATH_L 왼손 OATH
-218 FLEX_L 왼손 FLEX
-219 INDEXUP_L 왼손 INDEXUP
-220 HAIRTUCK_L 왼손 HAIRTUCK
-221 NECK_L 왼손 NECK
-222 SHOULDERTOUCH_L 왼손 SHOULDERTOUCH
-223 HIGHFIVE_L 왼손 HIGHFIVE
-224 CALL_L 왼손 CALL
-225 KNOCK_L 왼손 KNOCK
-226 BLOWKISS_L 왼손 BLOWKISS
-227 FAN_L 왼손 FAN
-228 EARRING_L 왼손 EARRING
-229 BELLY_L 왼손 BELLY
-230 ONESHRUG_L 왼손 ONESHRUG
-231 WAVELOW_L 왼손 WAVELOW
-232 POINTDIAG_L 왼손 POINTDIAG
-233 VICTORY_L 왼손 VICTORY
-234 CHINTAP_L 왼손 CHINTAP
-235 PRESENT_L 왼손 PRESENT
-236 TAXI_L 왼손 TAXI
-237 BANG_L 왼손 BANG
-238 IDEA_L 왼손 IDEA
-239 SELFIE_L 왼손 SELFIE
-240 NOSE_L 왼손 NOSE
-241 FOREHEAD_L 왼손 FOREHEAD
-242 HANDONHEAD_L 왼손 HANDONHEAD
-243 QUESTION_L 왼손 QUESTION
-244 TIPHAT_L 왼손 TIPHAT
-245 CHEERS_L 왼손 CHEERS
-246 MIC_L 왼손 MIC
-247 SWEAT_L 왼손 SWEAT
-248 GLASSES_L 왼손 GLASSES
-249 TEAR_L 왼손 TEAR
-250 THROW_L 왼손 THROW
-251 WAVE_HIP WAVE + 왼손 허리
-252 POINTF_HIP POINTF + 왼손 허리
-253 THUMBUP_HIP THUMBUP + 왼손 허리
-254 PHONE_HIP PHONE + 왼손 허리
-255 SALUTE_HIP SALUTE + 왼손 허리
-256 VSIGN_HIP VSIGN + 왼손 허리
-257 SCRATCH_HIP SCRATCH + 왼손 허리
-258 REACH_HIP REACH + 왼손 허리
-259 OATH_HIP OATH + 왼손 허리
-260 FLEX_HIP FLEX + 왼손 허리
-261 POINTUP_HIP POINTUP + 왼손 허리
-262 BECKON_HIP BECKON + 왼손 허리
-263 SHADE_HIP SHADE + 왼손 허리
-264 HIGHFIVE_HIP HIGHFIVE + 왼손 허리
-265 CALL_HIP CALL + 왼손 허리
-266 FAN_HIP FAN + 왼손 허리
-267 KNOCK_HIP KNOCK + 왼손 허리
-268 VICTORY_HIP VICTORY + 왼손 허리
-269 INDEXUP_HIP INDEXUP + 왼손 허리
-270 WAG_HIP WAG + 왼손 허리
-271 POINTS_HIP POINTS + 왼손 허리
-272 POINTDIAG_HIP POINTDIAG + 왼손 허리
-273 SHUSH_HIP SHUSH + 왼손 허리
-274 HAIRTUCK_HIP HAIRTUCK + 왼손 허리
-275 NECK_HIP NECK + 왼손 허리
-276 CHEEK_HIP CHEEK + 왼손 허리
-277 LISTEN_HIP LISTEN + 왼손 허리
-278 OFFER_HIP OFFER + 왼손 허리
-279 STOP_HIP STOP + 왼손 허리
-280 THINK_HIP THINK + 왼손 허리
-281 QUESTION_HIP QUESTION + 왼손 허리
-282 IDEA_HIP IDEA + 왼손 허리
-283 SELFIE_HIP SELFIE + 왼손 허리
-284 CHEERS_HIP CHEERS + 왼손 허리
-285 TAXI_HIP TAXI + 왼손 허리
-286 MIC_HIP MIC + 왼손 허리
-287 PRESENT_HIP PRESENT + 왼손 허리
-288 BANG_HIP BANG + 왼손 허리
-289 SWORD_HIP SWORD + 왼손 허리
-290 TRAY_HIP TRAY + 왼손 허리
-291 BIGWAVE_HIP BIGWAVE + 왼손 허리
-292 CONDUCT_HIP CONDUCT + 왼손 허리
-293 GLASSES_HIP GLASSES + 왼손 허리
-294 FOREHEAD_HIP FOREHEAD + 왼손 허리
-295 TIPHAT_HIP TIPHAT + 왼손 허리
-296 WAVE_BELLY WAVE + 왼손 배
-297 POINTF_BELLY POINTF + 왼손 배
-298 THUMBUP_BELLY THUMBUP + 왼손 배
-299 STOP_BELLY STOP + 왼손 배
-300 VSIGN_BELLY VSIGN + 왼손 배
+196 STOP_L 왼손으로: 멈춰(손바닥 앞)
+197 POINTF_L 왼손으로: 앞 가리키기
+198 POINTUP_L 왼손으로: 위 가리키기
+199 THUMBUP_L 왼손으로: 엄지척
+200 FISTUP_L 왼손으로: 주먹 들기
+201 THINK_L 왼손으로: 턱 아래 손(생각)
+202 HEART_L 왼손으로: 왼가슴에 손
+203 HIPR_L 왼손으로: 허리에 한 손
+204 VSIGN_L 왼손으로: 브이
+205 CHEEK_L 왼손으로: 볼에 손
+206 SCRATCH_L 왼손으로: 머리 긁기
+207 REACH_L 왼손으로: 한 팔 위로 뻗기
+208 PHONE_L 왼손으로: 손바닥 위 폰 보기
+209 OFFER_L 왼손으로: 손바닥 위로 내밀기
+210 SHUSH_L 왼손으로: 쉿(검지 입술)
+211 LISTEN_L 왼손으로: 귀에 손
+212 GASP_L 왼손으로: 손으로 입 가리기
+213 SHADE_L 왼손으로: 이마에 손(햇빛 가리기)
+214 BECKON_L 왼손으로: 이리 와(손바닥 위)
+215 WAG_L 왼손으로: 검지 들어 흔들기
+216 CHIN_L 왼손으로: 턱 만지기
+217 OATH_L 왼손으로: OATH
+218 FLEX_L 왼손으로: 알통
+219 INDEXUP_L 왼손으로: 검지 하나 세우기
+220 HAIRTUCK_L 왼손으로: 귀 뒤로 머리 넘기기
+221 NECK_L 왼손으로: 뒷목에 손
+222 SHOULDERTOUCH_L 왼손으로: 반대편 어깨에 손
+223 HIGHFIVE_L 왼손으로: 하이파이브
+224 CALL_L 왼손으로: 전화(손을 귀에)
+225 KNOCK_L 왼손으로: 노크
+226 BLOWKISS_L 왼손으로: 손 키스 날리기
+227 FAN_L 왼손으로: 손부채
+228 EARRING_L 왼손으로: 귀걸이 만지기
+229 BELLY_L 왼손으로: 배에 손
+230 ONESHRUG_L 왼손으로: 한손 으쓱
+231 WAVELOW_L 왼손으로: 낮게 손 흔들기
+232 POINTDIAG_L 왼손으로: 앞위 가리키기
+233 VICTORY_L 왼손으로: 한 주먹 위로
+234 CHINTAP_L 왼손으로: 검지로 턱
+235 PRESENT_L 왼손으로: 손바닥으로 옆 소개(이쪽입니다)
+236 TAXI_L 왼손으로: 택시 부르기(손 높이 앞)
+237 BANG_L 왼손으로: 손가락 총
+238 IDEA_L 왼손으로: 머리 옆 검지 들기(생각났다)
+239 SELFIE_L 왼손으로: 셀카 찍기
+240 NOSE_L 왼손으로: 검지로 코 만지기
+241 FOREHEAD_L 왼손으로: 이마에 손바닥(열 재기)
+242 HANDONHEAD_L 왼손으로: 한 손 머리 위에
+243 QUESTION_L 왼손으로: 손 들어 질문
+244 TIPHAT_L 왼손으로: 모자챙 잡고 인사
+245 CHEERS_L 왼손으로: 건배(잔 들기)
+246 MIC_L 왼손으로: 마이크 들기
+247 SWEAT_L 왼손으로: 손등으로 이마 땀 닦기
+248 GLASSES_L 왼손으로: 검지로 안경 올리기
+249 TEAR_L 왼손으로: 검지로 눈물 닦기
+250 THROW_L 왼손으로: 공 던지기 준비(어깨 뒤)
+251 WAVE_HIP 오른손: 손 흔들기(손 머리 옆) + 왼손 허리
+252 POINTF_HIP 오른손: 앞 가리키기 + 왼손 허리
+253 THUMBUP_HIP 오른손: 엄지척 + 왼손 허리
+254 PHONE_HIP 오른손: 손바닥 위 폰 보기 + 왼손 허리
+255 SALUTE_HIP 오른손: 경례 + 왼손 허리
+256 VSIGN_HIP 오른손: 브이 + 왼손 허리
+257 SCRATCH_HIP 오른손: 머리 긁기 + 왼손 허리
+258 REACH_HIP 오른손: 한 팔 위로 뻗기 + 왼손 허리
+259 OATH_HIP 오른손: OATH + 왼손 허리
+260 FLEX_HIP 오른손: 알통 + 왼손 허리
+261 POINTUP_HIP 오른손: 위 가리키기 + 왼손 허리
+262 BECKON_HIP 오른손: 이리 와(손바닥 위) + 왼손 허리
+263 SHADE_HIP 오른손: 이마에 손(햇빛 가리기) + 왼손 허리
+264 HIGHFIVE_HIP 오른손: 하이파이브 + 왼손 허리
+265 CALL_HIP 오른손: 전화(손을 귀에) + 왼손 허리
+266 FAN_HIP 오른손: 손부채 + 왼손 허리
+267 KNOCK_HIP 오른손: 노크 + 왼손 허리
+268 VICTORY_HIP 오른손: 한 주먹 위로 + 왼손 허리
+269 INDEXUP_HIP 오른손: 검지 하나 세우기 + 왼손 허리
+270 WAG_HIP 오른손: 검지 들어 흔들기 + 왼손 허리
+271 POINTS_HIP 오른손: 옆 가리키기 + 왼손 허리
+272 POINTDIAG_HIP 오른손: 앞위 가리키기 + 왼손 허리
+273 SHUSH_HIP 오른손: 쉿(검지 입술) + 왼손 허리
+274 HAIRTUCK_HIP 오른손: 귀 뒤로 머리 넘기기 + 왼손 허리
+275 NECK_HIP 오른손: 뒷목에 손 + 왼손 허리
+276 CHEEK_HIP 오른손: 볼에 손 + 왼손 허리
+277 LISTEN_HIP 오른손: 귀에 손 + 왼손 허리
+278 OFFER_HIP 오른손: 손바닥 위로 내밀기 + 왼손 허리
+279 STOP_HIP 오른손: 멈춰(손바닥 앞) + 왼손 허리
+280 THINK_HIP 오른손: 턱 아래 손(생각) + 왼손 허리
+281 QUESTION_HIP 오른손: 손 들어 질문 + 왼손 허리
+282 IDEA_HIP 오른손: 머리 옆 검지 들기(생각났다) + 왼손 허리
+283 SELFIE_HIP 오른손: 셀카 찍기 + 왼손 허리
+284 CHEERS_HIP 오른손: 건배(잔 들기) + 왼손 허리
+285 TAXI_HIP 오른손: 택시 부르기(손 높이 앞) + 왼손 허리
+286 MIC_HIP 오른손: 마이크 들기 + 왼손 허리
+287 PRESENT_HIP 오른손: 손바닥으로 옆 소개(이쪽입니다) + 왼손 허리
+288 BANG_HIP 오른손: 손가락 총 + 왼손 허리
+289 SWORD_HIP 오른손: 칼 들기 + 왼손 허리
+290 TRAY_HIP 오른손: 쟁반 받치기(어깨 높이 손바닥 위) + 왼손 허리
+291 BIGWAVE_HIP 오른손: 머리 위로 크게 손 흔들기 + 왼손 허리
+292 CONDUCT_HIP 오른손: 지휘하기 + 왼손 허리
+293 GLASSES_HIP 오른손: 검지로 안경 올리기 + 왼손 허리
+294 FOREHEAD_HIP 오른손: 이마에 손바닥(열 재기) + 왼손 허리
+295 TIPHAT_HIP 오른손: 모자챙 잡고 인사 + 왼손 허리
+296 WAVE_BELLY 오른손: 손 흔들기(손 머리 옆) + 왼손 배
+297 POINTF_BELLY 오른손: 앞 가리키기 + 왼손 배
+298 THUMBUP_BELLY 오른손: 엄지척 + 왼손 배
+299 STOP_BELLY 오른손: 멈춰(손바닥 앞) + 왼손 배
+300 VSIGN_BELLY 오른손: 브이 + 왼손 배
