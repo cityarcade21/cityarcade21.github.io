@@ -32,3 +32,4 @@
 - 사진용으로 고친 법: make_witch.sh의 rig.py 줄 바로 뒤에 `python3 -I expr.py $M $O $O/model.json $O/r.json $O/r.json >/dev/null`를 넣은 복사본으로, `BUSTSD=`(가슴 둘레 면 나누기 끔 — 점 개수가 바뀌어 morph가 어긋남)까지 주고 만든다. 몸 morph 34개 생김
 - 가까이 얼굴 찍기: 카메라를 원 안(얼굴에서 1.0m, 화각 15)에 두면 사이에 가리는 사람이 없고 얼굴 왜곡도 적다(0.5m·화각 30은 코가 커 보임). group/gen_face.py
 - 100장 무작위 장면(2026-12-12): `python3 gen100.py <out.json> gen_act.py <시드>` — 대화 25·앉기 20·점프 15·춤 20·섞기 10·얼굴 10, 카메라 wide/med/two/low/high 섞음, 표정은 웃음 없이(neutral·focus·smug·surp2·윙크). 점프 med는 머리가 잘리기 쉬워 tgt를 0.45 올리고 화각 1.45배로 다시 찍음, 손이 남의 가슴에 겹쳐 보이는 컷은 카메라 각도를 45° 돌려 다시 찍음
+- 100장 두 번째(2026-12-12): `python3 gen100b.py <out.json> gen_act.py gen100.py ../witch/shots_yoga20.json <시드>` — 요가 20·눕기 12·무릎 꿇기/정좌/무릎 안기 12·스트레칭 12·걷기 10·대화/춤/점프 24·얼굴 옆모습 10, 빛 day/sunset/dusk/warm 섞음. 고친 것: 요가 med는 몸이 잘려 넓게, 걷기는 보폭 크게·옆에서, 얼굴 컷은 주인공 말고 팔 내림(남의 손이 얼굴 가림). mk.py에 post0(CIRCLE 뒤 위치 덮어쓰기)

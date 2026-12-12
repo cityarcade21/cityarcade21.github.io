@@ -4,7 +4,7 @@ H=open(MH+'/gallery/enh.js').read()+open(MH+'/gallery/yoga.js').read()+open(G+'/
 shots=json.load(open(sys.argv[2]))
 out=[]
 for s in shots:
-  js="(()=>{"+s.get('pre','')+";CIRCLE(%s,%s);"%(json.dumps(s.get('R',0.8)),json.dumps(s['angs']))
+  js="(()=>{"+s.get('pre','')+";CIRCLE(%s,%s);"%(json.dumps(s.get('R',0.8)),json.dumps(s['angs']))+s.get('post0','')
   for rep in range(2):
     for i,o in enumerate(s['poses']): js+="POSE(%d,%s);"%(i,json.dumps(o))
   js+=s.get('post','')+";return SHOOT(%s,%s,%s)})()"%(json.dumps(s['cam']),json.dumps(s['tgt']),json.dumps(s.get('fov',30)))
