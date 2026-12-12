@@ -600,6 +600,30 @@ elif ht == 'widehat':   # 오딘의 넓은 챙 모자(챙이 처짐)
     rows = np.array(rows); rows = np.concatenate([rows, rows[:, :1]], 1)
     V, T = grid(rows, closed=False); T = fix_out(V, T, np.array([0, BROW_Y + 1.5, cz]))
     mesh('brim', V, T, uv_grid(*rows.shape[:2], key), 'head', double=True)
+elif ht == 'lion':   # 사자 가죽 머리쓰개(헤라클레스)
+    lc = [176, 130, 70]; key = cell(('lion',), lambda u, v: np.array(lc) * (0.75 + 0.35 * np.sin(u * 70 + np.sin(v * 9) * 4) ** 2)[..., None])
+    add_shell('lionhood', BROW_Y + 0.1, TOP_Y, 0.16, key, top_extra=0.35, back_lo=SH_Y - 0.4, flare=0.5)
+    rx, rz, cz = head_ring(BROW_Y + 0.4, 0.16); GV, GT = [], []
+    box([0, BROW_Y + 0.35, cz + rz + 0.15], 0.45, 0.2, 0.25, GV, GT)   # 이마 위 코·주둥이
+    for sg in (-1, 1): box([sg * rx * 0.7, TOP_Y + 0.2, cz + 0.2], 0.16, 0.18, 0.06, GV, GT)   # 귀
+    mesh('lionface', GV, GT, [UVc(key)] * len(GV), 'head')
+    GV, GT = [], []
+    for sg in (-1, 1): box([sg * 0.5, NECK_Y - 0.4, body_sec(NECK_Y - 0.4)[1] + 0.12], 0.2, 0.35, 0.08, GV, GT)   # 앞발(가슴 앞 매듭)
+    mesh('lionpaw', GV, GT, [UVc(key)] * len(GV), [{'spine_03': 1.0}] * len(GV))
+elif ht == 'winged':   # 날개 달린 둥근 모자(헤르메스)
+    c0 = hat.get('col', [200, 170, 90]); rx, rz, cz = head_ring(BROW_Y + 0.3, 0.07)
+    add_shell('cap', BROW_Y + 0.15, TOP_Y, 0.07, solid(c0), top_extra=0.25, mat=GOLDM)
+    add_lathe('brim', [(BROW_Y + 0.22, rx + 0.45), (BROW_Y + 0.3, rx)], solid(c0), sz=rz / rx, cz=cz, mat=GOLDM)
+    GV, GT = [], []
+    for sg in (-1, 1):
+        o = len(GV); b0 = np.array([sg * rx, BROW_Y + 0.6, cz])
+        GV += [b0, b0 + np.array([sg * 0.25, 0.9, -0.5]), b0 + np.array([sg * 0.15, 0.45, -0.75]), b0 + np.array([sg * 0.05, 0.1, -0.6])]
+        GT += [(o, o + 1, o + 2), (o, o + 2, o + 3)]
+    mesh('wings', GV, GT, [UVc(solid([250, 250, 246]))] * len(GV), 'head', double=True)
+elif ht == 'darkcrown':   # 하데스: 검은 뾰족 관
+    rx, rz, cz = crown(BROW_Y, 0.75, 'points')
+    for mm in NEW:
+        if mm['name'] == 'crown': mm['uv'] = [UVc(solid([40, 38, 46]))] * len(mm['pos'])
 elif ht == 'fur':   # 몽골 모자: 흰 둥근 모자 + 털 챙
     add_shell('cap', BROW_Y, TOP_Y, 0.08, solid(hat['col']), top_extra=0.45)
     rx, rz, cz = head_ring(BROW_Y + 0.1, 0.1)
@@ -758,6 +782,48 @@ if K.get('spear'):
     for i in range(6):
         w_ = 0.16 * (1 - i / 6) + 0.03; box(top + dv * (i * 0.12 + 0.06), w_, 0.07, 0.04, GV, GT); UVs += [UVc(solid([200, 204, 212]))] * 8
     mesh('spear', GV, GT, UVs, 'spine_03', mat=dict(roughness=0.4, metalness=0.5))
+# ---- 손에 쥔 소품(오른손): 아래팔 방향과 나란히(서 있는 자세에서 아래팔이 곧게 내려오므로 소품도 곧게 섬)
+pr = K.get('prop')
+if pr:
+    hb = BH['hand_r']; lb = BH['lowerarm_r']; mid = BH['middle_01_r']
+    ax = hb - lb; ax /= np.linalg.norm(ax)          # 손 쪽(아래)으로 향함
+    g0 = 0.5 * (hb + mid) + np.array([0, 0, 0.0])
+    s1 = np.cross(ax, [0, 0, 1.0]); s1 /= np.linalg.norm(s1); s2 = np.cross(ax, s1)
+    grip = g0 + s2 * 0.0 + np.array([0, 0, 0.28])
+    GV, GT, UVs = [], [], []
+    def seg(a, b, r, c, k=6):   # a→b 막대(육각 기둥)
+        a = np.array(a); b = np.array(b); o = len(GV)
+        for p_ in (a, b):
+            for i in range(k):
+                t = i / k * 2 * np.pi; GV.append(p_ + (s1 * np.cos(t) + s2 * np.sin(t)) * r); UVs.append(UVc(solid(c)))
+        for i in range(k):
+            j = (i + 1) % k; GT.extend([(o + i, o + k + i, o + j), (o + j, o + k + i, o + k + j)])
+    up = -ax   # 위쪽
+    ua = BH['upperarm_r']; arm_len = np.linalg.norm(lb - ua) + np.linalg.norm(grip - lb)
+    gy = ua[1] - arm_len * 0.97   # 자세를 잡은 뒤 손 높이(어림)
+    t = pr['t']; L_dn = (gy - FLOOR_Y) * 0.99; L_up = TOP_Y + pr.get('over', 1.2) - gy
+    wood = pr.get('col', [110, 76, 46]); MET = [205, 208, 216]
+    if t in ('spear', 'trident', 'bident', 'staff', 'caduceus'):
+        seg(grip + ax * L_dn, grip + up * L_up, pr.get('r', 0.12), wood, k=8)
+        tip = grip + up * L_up
+        if t == 'spear':
+            seg(tip, tip + up * 0.8, 0.26, MET, k=4); seg(tip + up * 0.8, tip + up * 1.4, 0.1, MET, k=4)
+        if t in ('trident', 'bident'):
+            pr_n = (-1, 0, 1) if t == 'trident' else (-1, 1)
+            seg(tip - s1 * 0.55, tip + s1 * 0.55, 0.07, pr.get('metal', GOLD))
+            for q in pr_n: seg(tip + s1 * 0.55 * q, tip + s1 * 0.55 * q + up * 1.1, 0.06, pr.get('metal', GOLD))
+        if t == 'caduceus':
+            seg(tip, tip + up * 0.35, 0.2, GOLD)
+            for q in (-1, 1): seg(tip + up * 0.1, tip + up * 0.45 + s1 * 0.7 * q, 0.06, [250, 250, 246])
+    elif t == 'bolt':   # 번개: 지그재그 금빛
+        pts = [grip + ax * 2.6, grip + ax * 1.6 + s1 * 0.6, grip + ax * 1.2 - s1 * 0.4, grip + up * 0.2, grip + up * 1.6 + s1 * 0.7, grip + up * 2.4 - s1 * 0.5, grip + up * 4.0 + s1 * 0.3]
+        for a, b in zip(pts[:-1], pts[1:]): seg(a, b, 0.22, [255, 214, 60], k=8)
+    elif t == 'club':   # 몽둥이: 아래로 굵어짐
+        n_ = 8
+        for i in range(n_):
+            a = grip + up * 0.6 + ax * (i / n_) * (L_dn + 0.4); b = grip + up * 0.6 + ax * ((i + 1) / n_) * (L_dn + 0.4)
+            seg(a, b, 0.16 + 0.4 * (i / n_), [100, 70, 44], k=8)
+    mesh('prop', GV, GT, UVs, 'hand_r', mat=dict(roughness=0.4, metalness=0.3))
 # ---- 소품: 허리에 찬 칼 두 자루(katana)
 if K.get('katana'):
     GV, GT, UVs = [], [], []

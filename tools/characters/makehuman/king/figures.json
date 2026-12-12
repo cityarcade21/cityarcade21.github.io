@@ -1320,8 +1320,6 @@
 194
 ],
 "nohairpaint": 1,
-"eyepatch": 1,
-"spear": 1,
 "top": [
 80,
 84,
@@ -1364,14 +1362,7 @@
 32
 ]
 ],
-"hat": {
-"t": "widehat",
-"col": [
-70,
-74,
-84
-]
-},
+"hat": null,
 "beard": {
 "s": "long",
 "len": 1.5,
@@ -1380,6 +1371,10 @@
 212,
 208
 ]
+},
+"prop": {
+"t": "spear",
+"up": 4.5
 }
 },
 "T_thor": {
@@ -1462,6 +1457,623 @@
 70,
 30
 ]
+}
+},
+"B_zeus": {
+"name": "제우스",
+"eth": {
+"caucasian": 1
+},
+"age": 0.7,
+"mus": 0.8,
+"wt": 0.2,
+"cm": 195,
+"hair": "long01",
+"hairc": [
+226,
+224,
+220
+],
+"nohairpaint": 1,
+"top": [
+244,
+242,
+236
+],
+"pat": "none",
+"trim": [
+220,
+180,
+70
+],
+"belt": [
+220,
+180,
+70
+],
+"bare": [
+"arms"
+],
+"armband": 1,
+"skirt": {
+"hem": "ankle",
+"flare": 0.45,
+"col": [
+244,
+242,
+236
+]
+},
+"cape": {
+"col": [
+60,
+80,
+160
+],
+"hem": "floor",
+"trim": "gold"
+},
+"shoes": null,
+"sandal": [
+200,
+160,
+70
+],
+"hat": {
+"t": "laurel"
+},
+"beard": {
+"s": "long",
+"len": 1.1,
+"col": [
+230,
+228,
+224
+]
+},
+"prop": {
+"t": "bolt"
+}
+},
+"C_poseidon": {
+"name": "포세이돈",
+"eth": {
+"caucasian": 1
+},
+"age": 0.6,
+"mus": 0.9,
+"wt": 0.1,
+"cm": 195,
+"hair": "long01",
+"hairc": [
+60,
+90,
+100
+],
+"nohairpaint": 1,
+"top": null,
+"bare": [
+"chest",
+"arms"
+],
+"belt": [
+220,
+180,
+70
+],
+"armband": 1,
+"neckl": 2,
+"skirt": {
+"hem": "ankle",
+"flare": 0.45,
+"col": [
+30,
+110,
+130
+],
+"pat": "waves"
+},
+"cape": {
+"col": [
+30,
+90,
+120
+],
+"hem": "floor"
+},
+"shoes": null,
+"sandal": [
+200,
+160,
+70
+],
+"hat": {
+"t": "crown",
+"style": "points",
+"h": 0.6
+},
+"beard": {
+"s": "long",
+"len": 1.0,
+"col": [
+70,
+100,
+110
+]
+},
+"prop": {
+"t": "trident",
+"up": 3.5,
+"col": [
+220,
+180,
+70
+]
+}
+},
+"D_hercules": {
+"name": "헤라클레스",
+"eth": {
+"caucasian": 1
+},
+"age": 0.2,
+"mus": 1.0,
+"wt": 0.2,
+"cm": 190,
+"hair": null,
+"hairc": [
+60,
+40,
+28
+],
+"top": null,
+"bare": [
+"chest",
+"arms",
+"shin"
+],
+"belt": [
+110,
+70,
+40
+],
+"skirt": {
+"hem": "knee",
+"flare": 0.3,
+"col": [
+176,
+130,
+70
+],
+"pat": "leather"
+},
+"cape": {
+"col": [
+176,
+130,
+70
+],
+"hem": "knee"
+},
+"shoes": null,
+"sandal": [
+110,
+70,
+40
+],
+"hat": {
+"t": "lion"
+},
+"beard": {
+"s": "full",
+"len": 0.3,
+"col": [
+60,
+40,
+28
+]
+},
+"prop": {
+"t": "club"
+}
+},
+"E_hades": {
+"name": "하데스",
+"eth": {
+"caucasian": 1
+},
+"age": 0.55,
+"mus": 0.6,
+"wt": 0.0,
+"cm": 190,
+"hair": "long01",
+"hairc": [
+24,
+22,
+26
+],
+"nohairpaint": 1,
+"skintint": [
+0.88,
+0.9,
+0.95
+],
+"top": [
+30,
+28,
+36
+],
+"pat": "brocade",
+"trim": [
+90,
+60,
+140
+],
+"belt": [
+90,
+60,
+140
+],
+"skirt": {
+"hem": "floor",
+"flare": 0.55,
+"col": [
+30,
+28,
+36
+]
+},
+"cape": {
+"col": [
+20,
+18,
+24
+],
+"hem": "floor",
+"trim": "fur"
+},
+"shoes": [
+"shoes03",
+[
+20,
+18,
+22
+]
+],
+"hat": {
+"t": "darkcrown"
+},
+"beard": {
+"s": "full",
+"len": 0.45,
+"col": [
+24,
+22,
+26
+]
+},
+"prop": {
+"t": "bident",
+"up": 3.5,
+"col": [
+40,
+38,
+44
+],
+"metal": [
+140,
+140,
+150
+]
+}
+},
+"F_apollo": {
+"name": "아폴론",
+"eth": {
+"caucasian": 1
+},
+"age": 0.0,
+"mus": 0.6,
+"wt": -0.1,
+"cm": 185,
+"hair": "short02",
+"hairc": [
+230,
+190,
+90
+],
+"top": [
+250,
+248,
+240
+],
+"pat": "none",
+"trim": [
+220,
+180,
+70
+],
+"belt": [
+220,
+180,
+70
+],
+"bare": [
+"arms",
+"shin"
+],
+"skirt": {
+"hem": "knee",
+"flare": 0.35,
+"col": [
+250,
+248,
+240
+]
+},
+"cape": {
+"col": [
+230,
+180,
+60
+],
+"hem": "calf"
+},
+"shoes": null,
+"sandal": [
+220,
+180,
+70
+],
+"hat": {
+"t": "laurel"
+},
+"beard": {
+"s": "none"
+}
+},
+"G_ares": {
+"name": "아레스",
+"eth": {
+"caucasian": 1
+},
+"age": 0.25,
+"mus": 1.0,
+"wt": 0.1,
+"cm": 192,
+"hair": null,
+"hairc": [
+24,
+20,
+18
+],
+"top": [
+170,
+120,
+60
+],
+"pat": "cuirass",
+"trim": [
+160,
+26,
+32
+],
+"belt": [
+110,
+70,
+40
+],
+"bare": [
+"arms",
+"shin"
+],
+"skirt": {
+"hem": "knee",
+"flare": 0.3,
+"col": [
+140,
+30,
+34
+],
+"pat": "strips"
+},
+"cape": {
+"col": [
+160,
+26,
+32
+],
+"hem": "calf"
+},
+"shoes": null,
+"sandal": [
+110,
+70,
+40
+],
+"hat": {
+"t": "helmet",
+"col": [
+180,
+140,
+70
+],
+"plume": [
+180,
+26,
+30
+],
+"crest": 1
+},
+"beard": {
+"s": "full",
+"len": 0.25,
+"col": [
+24,
+20,
+18
+]
+},
+"prop": {
+"t": "spear",
+"up": 3.5
+}
+},
+"H_hermes": {
+"name": "헤르메스",
+"eth": {
+"caucasian": 1
+},
+"age": 0.0,
+"mus": 0.4,
+"wt": -0.3,
+"cm": 178,
+"hair": "short02",
+"hairc": [
+120,
+80,
+40
+],
+"top": [
+250,
+248,
+240
+],
+"pat": "none",
+"trim": [
+220,
+180,
+70
+],
+"belt": [
+220,
+180,
+70
+],
+"bare": [
+"arms",
+"shin"
+],
+"skirt": {
+"hem": "knee",
+"flare": 0.35,
+"col": [
+250,
+248,
+240
+]
+},
+"cape": {
+"col": [
+60,
+120,
+170
+],
+"hem": "knee"
+},
+"shoes": null,
+"sandal": [
+220,
+180,
+70
+],
+"hat": {
+"t": "winged"
+},
+"beard": {
+"s": "none"
+},
+"prop": {
+"t": "caduceus",
+"up": 2.5,
+"col": [
+220,
+180,
+70
+],
+"r": 0.06
+}
+},
+"I_athena": {
+"name": "아테나",
+"sex": "female",
+"eth": {
+"caucasian": 1
+},
+"age": 0.1,
+"mus": 0.4,
+"wt": -0.1,
+"cm": 178,
+"hair": "long01",
+"hairc": [
+60,
+40,
+28
+],
+"nohairpaint": 1,
+"top": [
+240,
+242,
+248
+],
+"pat": "none",
+"trim": [
+220,
+180,
+70
+],
+"belt": [
+220,
+180,
+70
+],
+"bare": [
+"arms"
+],
+"collar": "egypt",
+"skirt": {
+"hem": "floor",
+"flare": 0.5,
+"col": [
+240,
+242,
+248
+]
+},
+"cape": {
+"col": [
+50,
+80,
+150
+],
+"hem": "floor"
+},
+"shoes": null,
+"sandal": [
+220,
+180,
+70
+],
+"hat": {
+"t": "helmet",
+"col": [
+200,
+160,
+70
+],
+"plume": [
+60,
+90,
+170
+],
+"crest": 1
+},
+"beard": {
+"s": "none"
+},
+"prop": {
+"t": "spear",
+"up": 3.5
 }
 }
 }
