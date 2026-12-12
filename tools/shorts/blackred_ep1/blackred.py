@@ -25,13 +25,14 @@ FX=dict(smile=SMILE,big={'mouth-corner-puller':0.7,'eyebrows-left-up':0.55,'eyeb
         wink={'mouth-corner-puller':0.65,'eye-right-closure':1,'eyebrows-left-up':0.4})
 # 편: 도시·색·장면(자세, 표정, 효과, 제목 ko/en, 자막 2줄, 목소리 대사)
 EPS={
+ # 2026-12-12 사용자 "데드풀만큼 가볍고 유머러스하고 문란하면 좋겠는데" → 야한 농담·제4의 벽 위주(데드풀 이름·대사는 쓰지 않음). sway=몸 흔들기, censor=사타구니 검열 막대(단어 번호), zoom=얼굴 당김
  'B':dict(city='manhattan',col=(225,30,45),tag='블랙레이  ·  EP.1',sc=[
-   dict(po='cross',ex='smile',fx='',ko='작가한테 한마디',en='DEAR WRITER',sub=['어이, 작가. 그래, 너.','키보드 잠깐 내려놔.'],say="Hey, writer. Yes, you. Put the keyboard down."),
-   dict(po='me',ex='big',fx='spot',ko='주인공은 나',en="I'M THE STAR",sub=['주인공은 나잖아.','근데 포스터엔 왜 잭이 있어?'],say="I'm the star. So why is Jack on the poster?",zoom=1),
-   dict(po='shrug',ex='oops',fx='count',ko='대사는 여덟 단어',en='8 WORDS MAX',sub=['대사는 여덟 단어까지래.','이 문장, 벌써 아홉 단어야.'],say="Max eight words per line. This one's already nine.",zoom=1),
-   dict(po='hips',ex='focus',fx='crickets',ko='칼 두 자루',en='TWO SWORDS',sub=['칼이 두 자루나 있는데…','한 번도 안 뽑았어.'],say="Two swords. Never drawn. Not even once.",spine=[0,0,-6]),
-   dict(po='cross',ex='calm',fx='quest',ko='가면 속 얼굴',en='THE FACE?',sub=['가면 속 내 얼굴?','작가도 아직 안 정했어.'],say="My face under the mask? The writer hasn't decided.",zoom=1),
-   dict(po='lowthumb',ex='wink',fx='sparkle',ko='그래도 고마워',en='THANKS ANYWAY',sub=['그래도 고마워, 작가.','다음 편도 나야. 반품 불가.'],say="Still, thanks, writer. Next episode? Me. No returns.")]),
+   dict(po='cross',ex='smile',fx='',ko='블랙레이 등장',en='HELLO, YOU',sub=['어이, 거기 너.','나 보러 온 거 다 알아.'],say="Hey, you. Yeah, you. Like what you see?"),
+   dict(po='hips',ex='big',fx='spot',ko='슈트의 비밀',en='THE SUIT',sub=['이 슈트? 몸에 칠한 거야.','속옷? 없어. 천만에.'],say="This suit? Painted on. No underwear. You're welcome.",sway=1,censor=5),
+   dict(po='me',ex='calm',fx='crickets',ko='칼 두 자루',en='TWO SWORDS',sub=['칼이 두 자루야.','뭘 보상하냐고? …노코멘트.'],say="Two swords. Am I compensating? No comment.",zoom=1),
+   dict(po='shrug',ex='oops',fx='count',ko='여덟 단어 제한',en='8 WORDS MAX',sub=['대사는 여덟 단어까지래.','자기야, 난 짧은 거 안 해.'],say="Eight words per line? Baby, I don't do short.",zoom=1),
+   dict(po='hips',ex='big',fx='hearts',ko='작가에게 요구',en='MY DEMANDS',sub=['작가, 나 러브신 줘.','안 되면 거품 욕조라도.'],say="Writer, give me a love scene. Or a hot tub.",sway=1),
+   dict(po='lowthumb',ex='wink',fx='sparkle',ko='구독해',en='FOLLOW ME',sub=['구독해. 안 하면','네 DM으로 쳐들어간다.'],say="Follow me. Or I slide into your DMs.")]),
 }
 CAM=(5.4,1.3)   # 블랙레이는 케이보다 커서(1.17배) 카메라를 뒤로·위로
 FPS=24;VOICE=0.15;MD=0.5;MOUTH=0.38;TOTAL=20.0
@@ -88,7 +89,8 @@ def anim(ep,W):
         post=head+NOBOX+''.join(f"aim('{b}','{CH[b]}',{json.dumps(nz(tgt[b]))});" for b in CH)
         if c['fx']=='box' and e>=0.98: post+=BOX
         if c['po'] in('thumb','lowthumb') and e>0.5: post+="HANDS.kt={f:[150,160,160,160],t:-25,s:0,ext:1};hand('r','kt');BB['hand_r'].quaternion.multiply(__S.qa(new __S.T.Vector3(0,1,0),-35));"   # 엄지척: 손가락 더 접고 손목 -35도
-        sp=c.get('spine',[0,0,0]);sp0=E['sc'][i-1].get('spine',[0,0,0]) if i>0 else [0,0,0]
+        sp=list(c.get('spine',[0,0,0]));sp0=E['sc'][i-1].get('spine',[0,0,0]) if i>0 else [0,0,0]
+        if c.get('sway'):sp[2]+=7*math.sin((t-m0(i))*2*math.pi*1.4)*min(1,max(0,(t-m0(i))/0.4))   # 몸을 좌우로 살랑(팔은 그대로)
         f=dict(FX[c['ex']]);f['mouth-open']=round(float(mo[n]),3)
         if n in blink: f['eye-left-closure']=1;f['eye-right-closure']=1
         hl,hr=HAND[c['po']] if e>0.5 else (HAND[E['sc'][i-1]['po']] if i>0 else ('relax','relax'))
@@ -102,6 +104,7 @@ def compose(ep,W,FT):
     bg0=Image.open(f"{os.path.dirname(W)}/bg_{E['city']}.png").convert('RGB').resize((1080,1920)).filter(ImageFilter.GaussianBlur(4))
     os.makedirs(W+'/frames',exist_ok=True)
     WT={i:wordt(W,i,9) for i,c in enumerate(E['sc']) if c['fx']=='count'}
+    CT={i:wordt(W,i,len(c['say'].split()))[c['censor']] for i,c in enumerate(E['sc']) if c.get('censor') is not None}   # 검열 막대가 붙는 시각(그 단어 시작)
     def key(fn):
         a=np.asarray(Image.open(fn).convert('RGB')).astype(np.float32);r,g,b=a[...,0],a[...,1],a[...,2];m=np.maximum(r,b)
         al=np.clip(1-(g-m-30)/60,0,1);g2=np.minimum(g,m+10);return Image.fromarray(np.dstack([r,g2,b,al*255]).astype(np.uint8),'RGBA')
@@ -191,6 +194,17 @@ def compose(ep,W,FT):
             s_=min(1,a/0.15);yy=y+8*math.sin(a*5+j)
             d.text((x,yy),'?',font=ImageFont.truetype(FS,max(8,int(sz*s_))),fill=(225,30,45,240),anchor='mm',stroke_width=6,stroke_fill=(255,255,255,240))
         im.alpha_composite(L);return im
+    def hearts(im,t):
+        L=Image.new('RGBA',im.size,(0,0,0,0));d=ImageDraw.Draw(L)
+        for k in range(14):
+            r0=random.Random(k*13+5);ph=(t*0.55+r0.random())%1;x=r0.choice([r0.uniform(80,330),r0.uniform(750,1000)])+30*math.sin(ph*6+k);y=1250-ph*800;sz=(26+r0.uniform(0,30))*min(1,t*3)
+            a=int(230*math.sin(math.pi*ph));cl=(255,60+r0.randint(0,80),120+r0.randint(0,60),a)
+            d.ellipse((x-sz,y-sz*.8,x,y+sz*.2),fill=cl);d.ellipse((x,y-sz*.8,x+sz,y+sz*.2),fill=cl);d.polygon([(x-sz*.97,y-sz*.15),(x+sz*.97,y-sz*.15),(x,y+sz*1.05)],fill=cl)
+        im.alpha_composite(L);return im
+    def censor(im,t):
+        L=Image.new('RGBA',im.size,(0,0,0,0));d=ImageDraw.Draw(L);s_=min(1,t/0.08);w=190*s_
+        d.rectangle((540-w,1430,540+w,1530),fill=(0,0,0,250));d.text((540,1480),'CENSORED',font=ImageFont.truetype(FS,max(8,int(56*s_))),fill=(255,255,255),anchor='mm')
+        im.alpha_composite(L);return im
     def frame(n):
         Tn=n/FPS;st=T['st'];i=max(k for k in range(len(st)) if st[k]<=Tn+1e-9);c=E['sc'][i];t=Tn-st[i];me=m0(i)+MD;f=max(0,min(1,(t-me+0.2)/0.4))
         bg=bg0
@@ -209,12 +223,14 @@ def compose(ep,W,FT):
         if c['fx']=='spin' and f>0:im=spin(im,t)
         if c['fx']=='crickets' and f>0:im=crickets(im,t-me+0.2,VOICE+T['V'][i]-0.2)
         if c['fx']=='quest' and f>0:im=quest(im,t-me+0.2)
+        if c['fx']=='hearts' and f>0:im=hearts(im,t-me+0.2)
         # 화면 당김(글자 넣기 전에): 천천히 다가가기 + 웃음 포인트에서 얼굴로 확
         z=1+0.035*t/T['D'][i];cx,cy=540,960
         if c.get('zoom') and t>=zoomt(T,i):
             q=min(1,(t-zoomt(T,i))/0.12);z*=1+(ZF-1)*q;cx,cy=540+(FACE[0]-540)*q,960+(FACE[1]-960)*q
         w,h=int(1080/z),int(1920/z);x0=int(min(max(cx-w/2,0),1080-w));y0=int(min(max(cy-h/2,0),1920-h));im=im.crop((x0,y0,x0+w,y0+h)).resize((1080,1920),Image.BICUBIC)
         if c['fx']=='count':im=count(im,t,WT[i])   # 단어 세기 표·도장은 확대 뒤에(화면에 고정)
+        if c.get('censor') is not None and t>=CT[i]:im=censor(im,t-CT[i])
         top=Image.new('RGBA',(1080,600),(5,10,30,0));g=Image.linear_gradient('L').rotate(180).resize((1080,600));top.putalpha(Image.eval(g,lambda v:int(v*.5)));im.alpha_composite(top)
         d=ImageDraw.Draw(im);d.text((540,235),E['tag'],font=ImageFont.truetype(K9,34),fill=(225,235,255),anchor='mm')
         gt(im,(540,330),c['ko'],ImageFont.truetype(KB,110 if len(c['ko'])<=7 else 96),(255,255,255),col+(255,))
@@ -258,6 +274,8 @@ def audio(ep,W):
         return out
     def pop():
         n=int(0.09*Rr);t=np.arange(n)/Rr;return np.sin(2*np.pi*(900-3000*t)*t)*np.exp(-t*45)
+    def bleep():
+        n=int(0.35*Rr);t=np.arange(n)/Rr;return np.sin(2*np.pi*1000*t)*env(n,0.35,.005,.02)*0.6
     def tick():
         n=int(0.04*Rr);t=np.arange(n)/Rr;return np.sin(2*np.pi*2400*t)*np.exp(-t*120)
     def buzz():
@@ -290,6 +308,8 @@ def audio(ep,W):
             t0=st[i]+VOICE+T['V'][i]-0.2
             for k in range(6):add(fx,t0+k*0.3,chirp(),0.55)
         if c['fx']=='quest':add(fx,me-0.1,boing(),0.5)
+        if c.get('censor') is not None:add(fx,st[i]+wordt(W,i,len(c['say'].split()))[c['censor']],bleep(),0.55)
+        if c['fx']=='hearts':add(fx,me-0.1,chime(),0.45);add(fx,me+0.6,boing(),0.35)
         if c.get('zoom'):add(fx,st[i]+zoomt(T,i)-0.12,whoosh(0.18),0.6);add(fx,st[i]+zoomt(T,i),thump(),0.9)   # 확 당길 때 '휙-쿵'
     fx=fx/max(1e-6,np.abs(fx).max())*0.45;mix=vo+fx;mix=mix/max(1,np.abs(mix).max()/0.95)
     sf.write(W+'/audio.wav',mix[:int(T['total']*Rr)],Rr);print('audio',T['total'])
