@@ -4922,11 +4922,34 @@ function kayPunch(K,w,dt){
   if(cc.l){aimBone(K,'upperarm_l','lowerarm_l',cc.l[0],g);aimBone(K,'lowerarm_l','hand_l',cc.l[1],g)}
   const fk=g;if(fk>0||K.pfk){K.pfk=fk;K.fc=-1;for(const s2 of ['l','r']){const sg=s2==='l'?1:-1;['index','middle','ring','pinky'].forEach((f,i)=>{[['01',.9],['02',1.1],['03',.8]].forEach(([j,k])=>B[f+'_'+j+'_'+s2].quaternion.setFromAxisAngle(K.fk[s2],sg*((12+4*i)*k+(70-12-4*i)*k*fk)*DEG))})}}
 }
+/* 베스 기술: 엉덩이 흔들기(2026-12-12 사용자 요청: 내린 상태에서 엉덩이를 흔들면 주변 행인이 모인다). 걷기 자세 위에 덮어쓴다.
+   HIPS 값: sq 무릎 굽힘(도)·ln 상체 숙임(도)·rl 골반 좌우 기울기(도)·tw 골반 비틀기(도)·sw 골반 옆 밀기(m)·bb 위아래(m)·f 박자(Hz)·hand 손 자리(hip 허리·knee 무릎·up 한 손 위) */
+const HIPS=window.__HS={c:{sq:12,ln:6,rl:9,tw:6,sw:.05,bb:0,f:1.6,hand:'hip'}};
+function kayShake(K,w,dt){
+  const F=window.__hf;let t,e;if(F){t=F.t;e=1}else{if(!(w.hs>0)){if(K.hsOn){K.hsOn=0;K.fc=-1}return}t=w.hst||0;e=Math.min(1,t*4,w.hs*4)}K.hsOn=1;
+  const c=(F&&F.c)||HIPS.c,B=K.B,q=_uq,s=Math.sin(t*c.f*6.2832),s2=Math.sin(t*c.f*12.566),sq=(c.sq||0)*DEG*e,ln=(c.ln||0)*DEG*e;
+  const rl=(c.rl||0)*DEG*s*e,tw=(c.tw||0)*DEG*s*e,sw=(c.sw||0)*s*e,bb=(c.bb||0)*Math.abs(s2)*e,LL=K.Lt+K.Lc,sc=K.g2.scale.x||1;
+  B.pelvis.position.y=K.py-LL*(1-Math.cos(sq))-bb/sc;B.pelvis.position.x=(K.px0??(K.px0=B.pelvis.position.x))+sw/sc;
+  B.pelvis.quaternion.setFromAxisAngle(_kY,tw).multiply(q.setFromAxisAngle(_kZ,rl));
+  const la=Math.asin(clamp(sw/sc/LL,-.5,.5));   // 골반을 옆으로 민 만큼 다리를 기울여 발은 제자리
+  for(const sd of ['l','r']){const sg=sd==='l'?1:-1;
+    B['thigh_'+sd].quaternion.setFromAxisAngle(_kZ,-rl-la).multiply(q.setFromAxisAngle(_kX,-sq-ln*.0)).multiply(_uq2.setFromAxisAngle(_kZ,-sg*3*DEG));
+    B['calf_'+sd].quaternion.setFromAxisAngle(_kX,2*sq);B['foot_'+sd].quaternion.setFromAxisAngle(_kX,-sq).multiply(q.setFromAxisAngle(_kZ,la));
+    if(K.heel)B['foot_'+sd].quaternion.multiply(q.setFromAxisAngle(_kX,K.heel.foot*DEG))}
+  B.spine_01.quaternion.setFromAxisAngle(_kZ,-rl*.7).multiply(q.setFromAxisAngle(_kX,ln*.6)).multiply(_uq2.setFromAxisAngle(_kY,-tw*.6));
+  B.spine_02.quaternion.setFromAxisAngle(_kZ,-rl*.3).multiply(q.setFromAxisAngle(_kX,ln*.4));
+  B.head.quaternion.multiply(q.setFromAxisAngle(_kZ,rl*.3));
+  const H=c.hand,mix=(a,b)=>[a[0]*e+b[0]*(1-e),a[1]*e+b[1]*(1-e),a[2]*e+b[2]*(1-e)];
+  if(H==='hip'){aimBone(K,'upperarm_r','lowerarm_r',[-.55,-.8,-.2],e);aimBone(K,'lowerarm_r','hand_r',[.85,-.35,.2],e);aimBone(K,'upperarm_l','lowerarm_l',[.55,-.8,-.2],e);aimBone(K,'lowerarm_l','hand_l',[-.85,-.35,.2],e)}
+  else if(H==='knee'){aimBone(K,'upperarm_r','lowerarm_r',[-.12,-.75,.65],e);aimBone(K,'lowerarm_r','hand_r',[.05,-.95,.3],e);aimBone(K,'upperarm_l','lowerarm_l',[.12,-.75,.65],e);aimBone(K,'lowerarm_l','hand_l',[-.05,-.95,.3],e)}
+  else if(H==='up'){aimBone(K,'upperarm_r','lowerarm_r',[-.35,.9,.1+.15*s],e);aimBone(K,'lowerarm_r','hand_r',[.3,.95,0],e);aimBone(K,'upperarm_l','lowerarm_l',[.55,-.8,-.2],e);aimBone(K,'lowerarm_l','hand_l',[-.85,-.35,.2],e)}
+  K.root.updateMatrixWorld(true);
+}
 function animWalker(dt){
   const w=walker,P=w.P;if(!P||!P.root.visible)return;
   P.root.position.set(w.x,w.y,w.z);P.root.rotation.y=w.h;
   if(P.T){toonWalk(P.T,dt,w.speed);return}
-  if(P.K){kayWalk(P.K,dt,w.speed);kayPunch(P.K,w,dt);return}
+  if(P.K){kayWalk(P.K,dt,w.speed);kayPunch(P.K,w,dt);kayShake(P.K,w,dt);return}
   if(!P.mixer)return;
   const s=w.speed,tg=s<.15?'idle':s<2.6?'walk':'run',k=Math.min(1,dt*9);
   for(const n in P.wt){P.wt[n]+=((n===tg?1:0)-P.wt[n])*k;P.acts[n].setEffectiveWeight(P.wt[n])}
