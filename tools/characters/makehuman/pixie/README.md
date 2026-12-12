@@ -494,3 +494,11 @@
 - 목: neck_01을 뒤로 14도, head를 같은 만큼 되돌림(후보 6·10·14·18 중 C). 어깨: 쇄골을 6도 뒤로(후보 A, 가슴 펴기 co는 안 씀)
 - 값: index.html `KA.pixie={...kay, nk:14, sb:6}`(kayWalk: 서기·걷기·달리기), chars/idle.js WHO.pixie `nk:14, sb:6`(고르기 카드). 운전석 자세는 그대로. 시험은 `window.__nk`·`__sb`·`__co`로 값을 바꿔 찍음
 - 배포 요청 보냄. 실제 주소 확인 남음(main의 index.html에 `nk:14,sb:6`이 있으면 걷기 옆모습 확인)
+
+## 마법 걸린 모습 저장 (2026-12-12 사용자 "마법걸린모습 저장", 픽시15)
+- 마법 걸린 모습 = 지금 확정 몸(v56 가슴 자리 포함)에 흰 띠 톱·반바지(v49 B). 사용자가 다섯 각도 사진을 보고 저장하라고 함
+- 저장한 것(게임용 가벼운 모델, 게임에는 아직 연결하지 않음): `chars/pixie/pixie_magic_game.json`(삼각형 9,976, 0.8MB) + `chars/pixie/body_magic.jpg`. 나머지 그림(눈·눈썹·속눈썹·머리·귀걸이)은 pixie_game.json과 같은 파일을 씀. 뼈대는 같아서 pixie_game.json 자리에 바꿔 끼우면 됨(원피스 메시 없음)
+- 만든 순서: 재료·텍스처·make.sh 네 번(cfg_v33 본체, earW0, earE0, cfg_v25) → 본체 m.json에 earlow → earin → eartip → jawsmooth → skullin 0.95 → headscale 0.93 → narrow 0.08 → waist 0.19 → lat 0.06 → scale 0.95 → `CX=0.79 CY=4.31 lift.py 0.3` → `C=0.79,4.61,1.24 gather.py 0.12` → `mannequin.py f.json skin_mk.jpg skin_mq.jpg mq.json` → `STYLE=band YA=4.61 swimpaint.py mq.json skin_mq.jpg skin_sw.jpg sw.json` → earcrystal → `HEADY=6.6 NORMAL_MESHES=body TARGET='{"body":7400,"eyes":200,"hair":1800}' decimate.py` → `LIPS=0 SHARP=0 textures_game.py`
+- 알아 둘 것: lift.py를 CX·CY 없이 온전한 몸에 돌리면 가슴 꼭대기를 x 1.07로 잡아 게임 모델(0.79)과 달라지니 값을 줄 것. YA는 올린 뒤 높이(4.61). 사진(다섯 각도, 서기 `arms raise -30 fwd 4`, 손 calm, yaw 0·-45·-90·-135·180)은 저장소에 두지 않고 파일로만 보냄
+- 남은 흠: 옷이 흰색이라 피부와 경계가 옅음, 칠하기 방식이라 천 두께감 없음. 마법 연출(언제 누가 쓰는지, 사라지는 효과)은 아직 정하지 않음
+
