@@ -854,6 +854,18 @@ if pr:
             pr_n = (-1, 0, 1) if t == 'trident' else (-1, 1)
             seg(tip - s1 * 0.55, tip + s1 * 0.55, 0.07, pr.get('metal', GOLD))
             for q in pr_n: seg(tip + s1 * 0.55 * q, tip + s1 * 0.55 * q + up * 1.1, 0.06, pr.get('metal', GOLD))
+        if t == 'staff':   # 지팡이 머리 모양 st(2026-12-12 올드킹 "창말고 지팡이"): knob 옹이, curl 말린 끝, fork 갈라진 끝, gem 보석
+            st = pr.get('st', 'knob'); W2 = [92, 62, 38]
+            if st == 'knob':
+                seg(tip - up * 0.15, tip + up * 0.15, 0.24, W2, k=8); seg(tip + up * 0.15, tip + up * 0.42, 0.17, W2, k=8)
+            if st == 'curl':
+                pts = [tip] + [tip + up * (0.55 * np.sin(a_)) + s1 * (0.42 * (1 - np.cos(a_))) * (1 - a_ / 9) for a_ in np.linspace(0.3, 5.2, 12)]
+                for a, b in zip(pts[:-1], pts[1:]): seg(a, b, pr.get('r', 0.12) * 0.95, wood, k=8)
+            if st == 'fork':
+                for q, h in ((-1, 0.9), (1, 0.75), (0.2, 0.55)): seg(tip, tip + up * h + s1 * 0.38 * q, 0.08, wood, k=6)
+            if st == 'gem':
+                for q in (-1, 1): seg(tip, tip + up * 0.7 + s1 * 0.3 * q, 0.07, W2, k=6)
+                seg(tip + up * 0.18, tip + up * 0.62, 0.2, [70, 170, 235], k=6)
         if t == 'caduceus':
             seg(tip, tip + up * 0.35, 0.2, GOLD)
             for q in (-1, 1): seg(tip + up * 0.1, tip + up * 0.45 + s1 * 0.7 * q, 0.06, [250, 250, 246])

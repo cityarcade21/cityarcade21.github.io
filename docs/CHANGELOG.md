@@ -1065,3 +1065,4 @@
 - 2026-12-12 픽시17: 픽시 입꼬리 밝은 조각(입술 맞닿는 선 그림, pixie/lipline.py, chars/pixie/body.jpg·body_magic.jpg)·마법 모델 턱 띠(IT 16) 고침, 게임 안 요정만 1.1배 뺌(index.html KSC_CH, 약 1.54m)
 - (0.379) 2026-12-12 배포: 픽시 키 1.1배 줄임(게임 안)·입꼬리 그림·입 둘레 고침(픽시17, 사용자 즉시 배포) + 말할 때 크게 벌린 입 둥글게(oval, 입벌림개선2, mouth.js?v=3)
 - 2026-12-12 올드킹(오딘) 대사 초안 182줄 docs/ODIN_LINES.md, 목소리 후보 odin_voice_ABCD.mp3(A bm_lewis .82 / B bm_daniel .84 / C am_fenrir .80 / D bm_fable .85), 카드 시안 odin_card.png(소개 문구 A~D), 기술 시안 odin_skill.png(A 창 던지기·B 까마귀 떼·C 여덟 다리 말·D 룬 결계), 킹2
+- 2026-12-12 올드킹 사용자 선택 1 1 1 1(목소리 A bm_lewis .82, 문구 A, 기술 A, 대사 승인) + "창말고 지팡이": 대사·문구·기술을 지팡이로, sfx/odin 183개(기술 othrow 포함), tools/voice/odin_lines.py, dress_king.py 지팡이 머리 st(knob·curl·fork·gem), 후보 odin_staff_ABCD.jpg, 킹2

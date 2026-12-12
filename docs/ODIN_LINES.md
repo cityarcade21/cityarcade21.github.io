@@ -1,16 +1,16 @@
-# OLD KING(오딘) 대사 목록 (일반 상황 19가지, 182줄, 2026-12-12 초안·사용자 승인 전. 목소리 `sfx/odin/상황_번호.mp3`, 번호는 0부터)
+# OLD KING(오딘) 대사 목록 (일반 상황 19가지, 182줄, 2026-12-12 사용자 승인. 목소리 `sfx/odin/상황_번호.mp3`, 번호는 0부터)
 
-OLD KING(올드킹, 파일·코드 이름 odin)은 늙은 왕 인물이다. 흰 긴 머리와 긴 수염, 회색 옷에 털 단 푸른 망토, 오른손에 창.
+OLD KING(올드킹, 파일·코드 이름 odin)은 늙은 왕 인물이다. 흰 긴 머리와 긴 수염, 회색 옷에 털 단 푸른 망토, 오른손에 지팡이(2026-12-12 사용자 요청 "창말고 지팡이").
 말투: 느리고 위엄 있는 짧은 말, 왕·까마귀·룬·겨울·전설 비유. 나이 든 왕답게 여유 있고 가끔 농담. 대사는 모두 혼잣말.
 원칙은 케이·잭과 같다(`docs/KAY_LINES.md` 맨 아래 "말하는 규칙"): 짧게(대부분 8단어 안), 어느 도시에서나 맞게, 음식 배달·걸어서 배달 이야기 없음. 실제 영화 캐릭터의 대사·이름은 쓰지 않는다.
-목소리: 사용자 선택 전(후보 `docs/mockups/odin_voice_ABCD.mp3`). 만들기 `tools/voice/odin_lines.py`(이 문서를 읽어 만든다), 저장은 `sfx/odin/`.
+목소리: Kokoro bm_lewis, 속도 0.82, 효과 없음(2026-12-12 사용자 선택 A, 후보 `docs/mockups/odin_voice_ABCD.mp3`). 카드 소개 문구 "One staff. Two ravens."(사용자 선택 A, 창→지팡이). 만들기 `tools/voice/odin_lines.py`(이 문서를 읽어 만든다), 저장은 `sfx/odin/`.
 상황 키는 엔진 `LINES`와 같다(형식은 `docs/OAK_LINES.md`와 같음). 도시별 대사는 만들지 않았다.
 
 ## 출발 welcome (10)
 1. The old king rides again. (늙은 왕이 다시 달린다)
 2. A new realm. Let us see it. (새 왕국이군. 둘러보자)
 3. My ravens told me of this city. (내 까마귀들이 이 도시 얘기를 하더군)
-4. Morning, mortals. Mind the spear. (좋은 아침, 인간들. 창 조심하게)
+4. Morning, mortals. Mind the staff. (좋은 아침, 인간들. 지팡이 조심하게)
 5. Even kings must work sometimes. (왕도 가끔은 일해야지)
 6. I have seen nine worlds. Now this one. (아홉 세상을 봤지. 이제 여기다)
 7. Wheels instead of a horse. Fine. (말 대신 바퀴라. 좋아)
@@ -172,7 +172,7 @@ OLD KING(올드킹, 파일·코드 이름 odin)은 늙은 왕 인물이다. 흰 
 3. Feel the thunder! (천둥을 느껴라!)
 4. Onward, to glory! (앞으로, 영광으로!)
 5. The wind obeys me now. (이제 바람이 내 말을 듣는다)
-6. Hold my spear. Faster! (창 좀 들어라. 더 빨리!)
+6. Hold my staff. Faster! (지팡이 좀 들어라. 더 빨리!)
 7. Like a falling star! (떨어지는 별처럼!)
 8. The ravens cannot keep up! (까마귀들도 못 따라오는군!)
 9. Ride the storm! (폭풍을 타라!)
@@ -186,7 +186,7 @@ OLD KING(올드킹, 파일·코드 이름 odin)은 늙은 왕 인물이다. 흰 
 5. Bow later. Run now! (절은 나중에. 지금은 뛰어라!)
 6. Careful, my children. (조심하거라, 내 아이들아)
 7. The king passes. Kindly. (왕이 지나간다. 공손히)
-8. Mind the spear! (창 조심하게!)
+8. Mind the staff! (지팡이 조심하게!)
 9. Quick feet. Good. (발이 빠르군. 좋아)
 10. Forgive me. Long beard, short temper. (미안하네. 수염은 길고 성질은 짧아서)
 
@@ -194,7 +194,7 @@ OLD KING(올드킹, 파일·코드 이름 odin)은 늙은 왕 인물이다. 흰 
 1. You challenge a king? (감히 왕에게 덤비느냐?)
 2. I have fought giants, boy. (나는 거인과도 싸웠다, 애송아)
 3. Old, but not weak. (늙었지만 약하진 않다)
-4. My spear is bored. (내 창이 심심해하는군)
+4. My staff is bored. (내 지팡이가 심심해하는군)
 5. Kneel, and I may forgive you. (무릎 꿇으면 용서해 주마)
 6. The wisdom of a thousand battles. (천 번 싸움의 지혜다)
 7. Come. Learn something. (오너라. 하나 배워 가라)
@@ -226,8 +226,5 @@ OLD KING(올드킹, 파일·코드 이름 odin)은 늙은 왕 인물이다. 흰 
 9. The runes say: keep going. (룬이 말한다. 계속 가라)
 10. Just an old man, out for a ride. (드라이브 나온 늙은이일 뿐이다)
 
-## 기술 후보(사용자 선택 전, 고른 기술만 남김)
-- A 창 던지기 othrow: Old King: Fly true, my spear. (날아가라, 내 창아)
-- B 까마귀 떼 oravens: Old King: Ravens! Clear the road! (까마귀들아! 길을 터라!)
-- C 여덟 다리 말 질주 osteed: Old King: Run, eight legs! (달려라, 여덟 다리야!)
-- D 룬 결계 orune: Old King: The runes forbid it. (룬이 허락하지 않는다)
+## 기술: 지팡이 던지기 othrow (1)
+1. Old King: Fly true, my staff. (날아가라, 내 지팡이야)
