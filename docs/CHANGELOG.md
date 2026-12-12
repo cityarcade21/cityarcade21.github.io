@@ -897,3 +897,4 @@
 - 2026-12-11 베스 대사 초안 1차 50줄 docs/BESS_LINES.md(승인 전)
 - 2026-12-11 베스 대사 2차(180줄, 플러그 이중 의미 10줄 흩어 둠)·목소리 후보 7개 docs/mockups/bess_voice_7.mp3
 - 2026-12-11 공주5: 베스 게임 연결(배포 전, 카드 시안 선택 대기). chars/bess(드레스+gown_seat, 블랙 정장 suit_game.json 무작위), BLINES 180줄 + sfx/bess 180개(bf_isabella5:af_nicole5, 0.88), index.html kayInst(M,seat) _seat 조각, idle.js WHO.bess
+- 2026-12-12 공주5: 고르기 카드 2×2(가로 화면은 한 줄), 베스 문구 "Royalty at the wheel" 확정(사용자 1·1·1)

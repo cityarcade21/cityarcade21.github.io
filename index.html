@@ -240,13 +240,14 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 #chList button[aria-checked="true"]::after{content:'✓';position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:var(--hot);font-size:14px;line-height:22px;color:#fff}
 #chList svg{width:100%;max-width:150px;height:auto;aspect-ratio:120/170;display:block;margin:0 auto}#chList .chF{display:flex;justify-content:center;align-items:flex-end;height:min(300px,40vh);margin:4px -6px 0;-webkit-mask:linear-gradient(180deg,#000 82%,transparent);mask:linear-gradient(180deg,#000 82%,transparent)}#chList .chF img{height:100%;max-width:calc(100% / 1.06);object-fit:contain;object-position:50% 100%;transform-origin:50% 100%;animation:chBreath 4s ease-in-out infinite}#chList button+button .chF img{animation-delay:-1.7s}@keyframes chBreath{0%,100%{transform:scale(1,1)}50%{transform:scale(1.008,1.018)}}@media (prefers-reduced-motion:reduce){#chList .chF img{animation:none}}
 #chList b{display:block;font:20px 'Bungee',var(--f-display);margin-top:4px}#chList b.long{font-size:15px;letter-spacing:-.02em;line-height:27px}#chList i{font-style:normal;font-size:11px;color:var(--dim)}
+#chList{display:grid;grid-template-columns:1fr 1fr}#chList .chF{height:min(205px,24vh)}   /* 4명이 되며 2×2(2026-12-12 사용자 선택 B, 시안 docs/mockups/bess_card_cands.jpg). 가로 화면은 아래에서 한 줄 */
 #chSoon{border:1px dashed var(--line);border-radius:8px;padding:10px;text-align:center;color:#8a7fa6;font-size:12px;margin-top:10px}
 #chGo{margin-top:auto;padding:16px;width:100%;font:24px 'Bungee',var(--f-display);text-transform:uppercase;position:sticky;bottom:0}
 #idMe{display:flex;align-items:center;gap:12px;width:100%;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:rgba(255,79,163,.1);color:var(--text);text-align:left}
 #idMe svg{width:44px;height:62px;flex:none}#idMe b{display:block;font:18px 'Bungee',var(--f-display)}#idMe small{font-size:12px;color:var(--dim)}
 /* 캐릭터 바꾸기: 오른쪽 위 사람 아이콘 동그라미(2026-12-08 사용자 선택 시안 1, docs/mockups/city_player_button.html). 예전 '캐릭터 · 닉네임 Change' 줄은 지움 */
 #cpChar{position:absolute;right:0;top:50%;transform:translateY(-50%);width:40px;height:40px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid var(--cyan);background:rgba(63,240,255,.1);color:var(--cyan)}#cpChar svg{width:21px;height:21px}
-@media (orientation:landscape) and (max-height:500px){#chPanel .cpIn{max-width:600px}#chPanel h2{font-size:20px;margin:0}#chPanel .idSub{margin:0 0 8px}.idStep{margin-top:0}#chList svg{max-width:84px}#chList .chF{height:130px}#chSoon{display:none}#chGo{padding:9px;font-size:17px;margin-top:10px}#idMe{grid-area:pm;padding:4px 8px}#idMe svg{width:30px;height:42px}#idPanel .idStep{grid-area:st;text-align:left}}
+@media (orientation:landscape) and (max-height:500px){#chPanel .cpIn{max-width:600px}#chList{display:flex}#chPanel h2{font-size:20px;margin:0}#chPanel .idSub{margin:0 0 8px}.idStep{margin-top:0}#chList svg{max-width:84px}#chList .chF{height:130px}#chSoon{display:none}#chGo{padding:9px;font-size:17px;margin-top:10px}#idMe{grid-area:pm;padding:4px 8px}#idMe svg{width:30px;height:42px}#idPanel .idStep{grid-area:st;text-align:left}}
 /* 가로 휴대폰(2026-12-04 사용자 선택 B안): LET'S DRIVE를 오른쪽 위로, 국가·연령대는 두 칸. 키보드가 아래를 덮어도 버튼이 보인다 */
 @media (orientation:landscape) and (max-height:500px){
   #idForm{display:grid;grid-template-columns:1fr 1fr;column-gap:20px;max-width:720px;align-content:start;min-height:0;
@@ -5810,7 +5811,7 @@ const STATS=(()=>{const URL_=window.STATS_URL||'',PK='ca-player';
       if(me&&!me.char&&!edit){me.char=char;saveMe();dispatchEvent(new Event('ca-char'));sendMe();const f=after;after=null;f&&f();return}   // 예전 플레이어: 정보는 있으니 캐릭터만 받는다
       $('#idErr').textContent='';$('#idPanel').hidden=false;setTimeout(()=>{if(!isTouch)$('#idName').focus()},50)})};
   // 잭이 먼저·처음 골라진 값(2026-12-08 사용자 요청). 이미 정보를 넣은 예전 플레이어(char 없음)는 그대로 케이
-  const CHARS=[{id:'jack',name:'JACK',tag:'Knows every shortcut'},{id:'kay',name:'KAY',tag:'Loves the open road'},{id:'blackred',name:'BLACKRED',tag:'Talks too much'},{id:'bess',name:'BESS',tag:'Royalty at the wheel'}];   // 베스(2026-12-11 공주5): 이름·소개 문구는 시안 승인 전 임시   // 블랙레드 소개 문구는 임시(데드풀대사1 세션)
+  const CHARS=[{id:'jack',name:'JACK',tag:'Knows every shortcut'},{id:'kay',name:'KAY',tag:'Loves the open road'},{id:'blackred',name:'BLACKRED',tag:'Talks too much'},{id:'bess',name:'BESS',tag:'Royalty at the wheel'}];   // 베스(2026-12-11 공주5): 소개 문구 2026-12-12 사용자 선택 1번   // 블랙레드 소개 문구는 임시(데드풀대사1 세션)
   let char='jack',edit=false;
   // 카드 대기 동작(2026-12-08 사용자 선택: 잭 목 풀기, 케이 허리 돌리기): 고르기 창을 처음 열 때 chars/idle.js와 두 모델을 받아 카드 사진 자리에 직접 그린다. 못 받으면 사진 그대로. 움직임 줄이기 설정이면 하지 않는다
   let idleOn=0;const chIdle=()=>{if(idleOn||matchMedia('(prefers-reduced-motion:reduce)').matches)return;idleOn=1;const sc=document.createElement('script');sc.src='chars/idle.js?v=285';
