@@ -2,12 +2,12 @@
    게임 모델에는 얼굴 뼈·표정이 없어서, 몸(body) 점을 직접 옮긴다. 아홉 명 모두 같은 그림 좌표(UV)를 쓰므로 입 자리를 UV로 찾는다:
    입 안쪽 면 = uv[1]<0.08 & 0.74<uv[0]<0.93, 입술 선 = 그 면과 바깥 얼굴이 만나는 고리(38칸). 고리를 양쪽 입꼬리에서 둘로 잘라 윗입술 줄·아랫입술 줄로 나눈다.
    쓰는 법: const mo=Mouth.setup(M, bodyGeometry, headBone, {id}); mo.set(open 0~1, round -1(옆으로 넓게)~1(오므림));
-   headBone을 주면 입 속(어두운 통)과 윗니를 머리뼈에 붙인다. 블랙레드(복면)는 입술을 떼지 않고 턱만 움직인다(sealed). */
+   headBone을 주면 입 속(어두운 통)과 윗니를 머리뼈에 붙인다. 블랙레이(파일 이름 blackred, 복면)는 검은 입 속+이, 턱 끝 고정(2026-12-12 사용자 선택 C). sealed:1이면 입술을 떼지 않고 입 둘레만 움직인다(지금 쓰는 인물 없음). */
 (function(){
 const sm=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)},lerp=(a,b,t)=>a+(b-a)*t;
 /* gap: 가장 크게 벌렸을 때 입술 사이 틈(입 반폭의 배수), corner: 입꼬리가 턱을 따라 내려가는 비율, lift: 윗입술 들림 */
 const DEF={gap:.62,corner:.3,lift:.07,teeth:1,teethLen:.07,tooth:0xcfc6ba,tongue:1,tong:0x8c3c44,purse:.24,wide:.12,push:.16,sealed:0,dark:0x4a1416,srgb:0};
-const WHO={blackred:{sealed:1,chin:1,gap:1,teeth:0,tongue:0},oak:{teeth:0,tongue:0,gap:.85,dark:0x0a0604,flat:1},navis:{dark:0x0c1020,tong:0x2c3f78,tooth:0xaebbd6}};
+const WHO={blackred:{chin:1,teeth:1,tongue:0,dark:0x141418,rim:0x26262b},oak:{teeth:0,tongue:0,gap:.85,dark:0x0a0604,flat:1},navis:{dark:0x0c1020,tong:0x2c3f78,tooth:0xaebbd6}};
 function setup(M,geo,head,opt){
   const o=Object.assign({},DEF,WHO[(opt&&opt.id)||'']||{},opt||{}),T=THREE,m=M.meshes.find(q=>q.name==='body'),P=m.pos,U=m.uv,n=P.length;
   // 입 안쪽 면: 그림 좌표가 입 속 칸(uv[1]<0.05, 0.76<uv[0]<0.92)에 있는 점과 삼각형으로 이어진 덩어리 전체(목구멍 쪽까지)

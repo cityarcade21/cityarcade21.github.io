@@ -4,7 +4,7 @@
 const {chromium}=require('playwright'),{execFileSync,spawn}=require('child_process'),fs=require('fs'),path=require('path');
 const out=process.argv[2],ids=(process.argv[3]||'jack,kay,blackred,pixie,navis,deepdark,ember,oak,bess').split(','),key=process.argv[4]||'welcome_0',base=process.argv[5]||'http://127.0.0.1:8802';
 const W=+(process.env.W||720),H=+(process.env.H||900),FPS=30,SR=16000,root=path.resolve(__dirname,'../..');
-const WHO={jack:['JACK','JACK_LINES'],kay:['KAY','KAY_LINES'],blackred:['BLACKRED','BLACKRED_LINES'],pixie:['PIXIE','PIXIE_LINES'],navis:['NAVIS','NAVIS_LINES'],deepdark:['DEEPDARK','DEEPDARK_LINES'],ember:['SERENA','SERENA_LINES'],oak:['OAK','OAK_LINES'],bess:['BESS','BESS_LINES']};
+const WHO={jack:['JACK','JACK_LINES'],kay:['KAY','KAY_LINES'],blackred:['BLACKRAY','BLACKRED_LINES'],pixie:['PIXIE','PIXIE_LINES'],navis:['NAVIS','NAVIS_LINES'],deepdark:['DEEPDARK','DEEPDARK_LINES'],ember:['SERENA','SERENA_LINES'],oak:['OAK','OAK_LINES'],bess:['BESS','BESS_LINES']};
 // 자막: docs/<이름>_LINES.md에서 '출발 welcome' 같은 제목 아래 n번째 줄 "영어 (한글)"
 function lineText(id){const [k,i]=key.split('_'),md=fs.readFileSync(path.join(root,'docs',WHO[id][1]+'.md'),'utf8').split('\n');let on=0;
   for(const l of md){if(/^#+ /.test(l))on=new RegExp('\\b'+k+'\\b').test(l);else if(on){const m=l.match(/^(\d+)\.\s*(?:[★⟳]\s*)?(.+?)\s*\(([^)]*)\)/);if(m&&+m[1]===+i+1)return [m[2],m[3]]}}return ['','']}
