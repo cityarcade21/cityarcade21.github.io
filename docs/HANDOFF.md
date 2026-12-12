@@ -3,6 +3,16 @@
 새 대화에서 먼저 읽는 문서입니다. 작업 규칙은 `CLAUDE.md`에 있습니다.
 2026-12-04에 사용량을 줄이려고 짧게 나눴습니다. **이 문서만 읽고 시작하고, 아래 "주제별 문서"는 그 주제를 고칠 때만 읽습니다.**
 
+## 어려운 일 15 → 16 인수인계 (2026-12-12, 카지노 다리 꼬기)
+
+- 어려운 일 세션은 이제 "어려운 일 16 (Fable)"(session_01CejgdBAkSrZjUn8YrEuGnn). 15(session_01CejgdBoy4VLxis9JBHVbc9)는 대화가 약 27만 토큰이 되어 넘김. 14는 요정 마법 일을 맡은 채 그대로(아래 항목)
+- 15가 끝낸 것(브랜치 `claude/serene-gates-34h7dn` @ f9150eea, 배포 세션에 요청함): 카지노 VIP 소파에서 Kay 다리 꼬고 앉기 A·C 무작위, 롱드레스 옆트임 속 메움, Kay 피부 그림 무릎 붉은 점 지움. 기록은 `docs/casino.md` 맨 아래 "VIP 소파 다리 꼬기" 줄, 도구 `tools/casino/cross/`
+- **실제 주소 확인 남음**: `git fetch origin main` 후 CHANGELOG에 들어갔으면 https://cityarcade21.github.io/casino/ 휴대폰 세로에서 VIP 소파 SIT → Kay 다리 꼬기(두 가지), 오류 없음 확인한 뒤 사용자에게 완료라고 말할 것
+- **남은 일(사용자 "전부 다 하기", 2026-12-12)**: 사진2의 투명 의자 다섯 명(케이·베스·딥다크·세리나·네이비스) 맨몸 사진을 고른 다리 꼬기로 다시 찍기. 만드는 법은 브랜치 `claude/modest-bardeen-nyugcb`의 `tools/characters/makehuman/witch/README.md` "사진2" 항목들과 `witch/cross_try/README.md`(다섯 명 맨몸 모델 만들기·gallery/run.py + EXTRA=yoga.js,armik.js). 픽시는 넣지 않음. 사진은 커밋하지 않고 스크래치 파일로만 보냄
+  - 옮길 값(yoga.js와 같은 방향 벡터 방식, x는 위에 올리는 다리 쪽이 −·y 위·z 앞, 오른 다리를 올릴 때): 아래 허벅지 [−0.12,−0.1,1](몸 가운데로 모음, 이게 빠지면 위 허벅지 속에 묻힘)·아래 종아리 [0.02,−1,0.2]·위 무릎 = 아래 무릎 + [옆 0.03, 위 0.15, 앞 0]m로 위 허벅지 방향 계산·위 종아리 [0.4,−0.9,0.15]·위 발끝 32° 펴기·골반 올린 쪽 8° 들고 뒤로 8°·어깨 반대로 6°. 손은 아래쪽 손을 위 무릎(무릎 위 6cm·뒤 4cm), 올린 쪽 손을 그 허벅지(무릎에서 뒤 20cm), 팔꿈치는 옆으로 벌리지 말고 아래·뒤로. C(앞으로 숙이기)는 윗몸 앞으로 16°·골반 뒤 기울기 0·두 손 위 무릎에 포갬. 정확한 값은 `casino/kay.js` `KCROSS`, 계산은 `crossLegs`·`aimLeg`
+  - 의자는 투명 대신 회색 상자가 덜 떠 보였음(15의 맨몸 확인 사진). 사용자 요청은 "투명 의자"였으니 그대로 하되 어색하면 번호로 물을 것
+  - 케이만이면 `node tools/casino/cross/shot_bare.js <접두어> tools/casino/cross/cands_ABCD.json 1.5`(로컬 서버 8815)로 바로 찍힘. 다른 네 명은 맨몸 모델을 만들어야 함
+
 ## 어려운 일 14: 요정 마법 연출 게임 반영 — 조사만 함, 이어서 할 것 (2026-12-12, 픽시15가 넘김)
 
 - 브랜치 `claude/zealous-bohr-jzh6ao`. 기록은 `tools/characters/makehuman/pixie/README.md` 맨 아래 세 항목(정한 것·넘김·14가 조사한 것). 코드는 아직 고치지 않음
