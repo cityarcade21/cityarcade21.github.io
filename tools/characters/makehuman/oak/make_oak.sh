@@ -13,7 +13,14 @@ for src,dst in [('teeth/teeth_base','teeth.jpg'),('tongue/tongue01','tongue.jpg'
   f=[x for x in glob.glob(R+'/sys/'+src+'/*') if x.endswith(('png','jpg')) and 'normal' not in x and 'spec' not in x][0]
   im=Image.open(f).convert('RGB');im.thumbnail((256,256));im.save(O+'/'+dst)
 Image.new('RGB',(8,8),(138,90,52)).save(O+'/skin.jpg')" $R $O
-python3 -I build.py $M $R/sys $O oak/oak.json | tail -1
+# 체형 덮어쓰기: OAK_BODY=oak/bodies/m_b.json (근육·몸무게 조절값을 통째로 바꿈 + 그 밖의 조절값 더함)
+python3 -c "
+import json,sys,os
+j=json.load(open('oak/oak.json')); b=os.environ.get('OAK_BODY') or 'oak/bodies/final.json'
+if os.path.exists(b):
+    j['targets']={k:v for k,v in j['targets'].items() if 'universal' not in k}; j['targets'].update(json.load(open(b)))
+json.dump(j,open(sys.argv[1],'w'))" $O/body_cfg.json
+python3 -I build.py $M $R/sys $O $O/body_cfg.json | tail -1
 python3 -I rig.py $M $O $O/model.json $O/r.json >/dev/null
 SC=$(python3 -c "import numpy as np,sys;b=np.load(sys.argv[1])[:13380];print(18.8/(b[:,1].max()-b[:,1].min()))" $O/base.npy)
 python3 scale.py $O/r.json $O/r.json $SC   # 머리 늘리기 전 키 188cm

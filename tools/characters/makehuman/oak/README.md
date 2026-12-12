@@ -30,3 +30,9 @@
 - 고친 것: 머리 가지를 여섯 모 뿔로 바꾸고 밑동을 머리 겉면 안쪽에 묻음(head_r), 입 틈을 입 줄로 모음(seam), 눈꺼풀 펴기(lid)·눈알 뒤로, 발가락 뭉툭하게(toes)
 - 남은 흠: 머리 가지 색이 살갗 결과 달라 이음매가 보임, 발은 아직 사람 발 모양에 가까움
 - 다음: 게임용 가벼운 모델(decimate.py·textures_game.py, 블랙레드 make_br.sh 마지막 줄 참고), 이름·소개 문구·대사·목소리, 게임 연결
+
+## 근육 후보 4개 (2026-12-12 사용자: "좀 더 근육 있게", `docs/mockups/oak_muscle_4.jpg`, bodies/m_a~m_d.json + looks/m_a~m_d.json)
+
+- `OAK_BODY=oak/bodies/m_b.json OAK_LOOK=oak/looks/m_b.json bash make_oak.sh ...`. bodies는 근육·몸무게 조절값, looks는 final에 smooth(굴곡 펴기)·puff만 바꿈(근육이 보이게 펴기를 줄임)
+- A 조금(펴기 12) / B 중간(8) / C 많이(5, V자 상체) / D 아주 많이(3, 가슴·등·어깨·위팔 근육 더함)
+- 잰 값(지금 확정 몸): 키 193cm(머리 끝), 머리 가지·잎까지 약 210cm, 몸 부피 약 84L(A 82 / B 86 / C 90 / D 100L)
