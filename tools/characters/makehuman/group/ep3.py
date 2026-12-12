@@ -107,7 +107,8 @@ CAMS=[
  (22,25,   np.array([-0.62,1.52,-1.62]), np.array([-0.58,1.53,-1.58]), hd(2,-0.15)+np.array([-0.15,0,-0.3]), hd(2,-0.12)+np.array([-0.15,0,-0.3]), 50,48),
  (25,28,   np.array([1.2,1.7,0.95]), np.array([1.15,1.68,0.85]), np.array([0.35,1.25,-2.1]), np.array([0.37,1.25,-2.15]), 58,56),   # 베스 어깨 너머: 틈으로 들어가는 픽시
  (28,31,   hd(0,-0.05)+fwd(0)*1.2+left(0)*0.45, hd(0,-0.05)+fwd(0)*1.15+left(0)*0.43, hd(0,-0.15)+left(0)*0.2, hd(0,-0.13)+left(0)*0.2, 46,44),   # 케이 앞에서: 얼굴과 틈 쪽 팔
- (31,34,   WIDE0[0]+np.array([0,0,0.3]), WIDE0[0]+np.array([0,-0.05,0.15]), WIDE0[1], WIDE0[1], 60,58),
+ (31,32.8, np.array([1.1,1.45,-0.1]), np.array([1.05,1.45,-0.25]), np.array([0.1,1.0,-2.2]), np.array([0.1,1.0,-2.2]), 54,52),   # 문 가까이: 틈이 쾅 닫힘
+ (32.8,34, WIDE0[0]+np.array([0,0,0.3]), WIDE0[0]+np.array([0,-0.05,0.15]), WIDE0[1], WIDE0[1], 60,58),   # 뒤에서 넓게: 갇힌 픽시 빛이 틈새로 깜빡
 ]
 UPS={}
 exec(os.environ.get("CAMX",""))   # 시안용 카메라 바꿔 보기(예: CAMS[3]=(...))
@@ -127,7 +128,7 @@ def camera_at(t):
   k=cut(t); c=CAMS[k]; u=min(1,(t-c[0])/(c[1]-c[0])); x=u
   cp=c[2]*(1-x)+c[3]*x; tg=c[4]*(1-x)+c[5]*x; fov=c[6]+(c[7]-c[6])*x
   sh=lambda s,amp: amp*np.array([math.sin(s*1.3+0.4)+0.5*math.sin(s*2.9),0.6*math.sin(s*1.7+1.1),math.sin(s*1.1+2.0)])
-  a=0.006
+  a=0.006+(0.03*math.exp(-(t-31.45)*6) if t>=31.45 else 0)   # 문이 쾅: 화면 흔들림
   return cp+sh(t,a),tg+sh(t+5,a*0.3),fov,UPS.get(k,[0,1,0])
 NAMES={'K':0,'B':1,'S':2}
 def look_at(i,t):
@@ -164,12 +165,14 @@ def frame(t):
   else:
     tr=[[round(float(x),4) for x in q] for q in (pix(max(0.0,t-0.035*(j+1))) for j in range(14)) if q is not None and t>0.04]
     px="PIXIE(%s,%.3f,%s)"%(json.dumps([round(float(x),4) for x in p]),pk,json.dumps(tr))
+  seam=0
   if t<31.45: dg=0.3+0.1*math.sin(t*2.2)
-  else: s=t-31.45; dg=max(0.12,1.0*math.exp(-s*3))+0.35*sum(math.exp(-((t-b)/0.08)**2) for b in (32.2,32.75))
+  else: s=t-31.45; dg=max(0.12,1.0*math.exp(-s*3))
+  KN=(32.1,32.55,33.3); seam=0 if t<31.55 else 0.35+0.65*sum(math.exp(-((t-b)/0.1)**2) for b in KN)
   hp=0 if t<0.7 else min(1,(t-0.7)/0.9); hc=json.dumps([round(float(x),4) for x in HC])
   ek,ecl=eyes(t); e=ember(t)
-  post="CAMUP([0,1,0]);SHOWBULB(1);BULB(1.0);BULBGLOW(1,1);FIRE(2,null);GLINT(1,0);%s;DOOR(1,%.3f);HANDLE(%s,%.4f,%.3f);HBAR(%s,%.4f,%.3f);GAP(%.4f,%.3f);EYES(%.3f,%.3f,%s);EMBER(2,%s,%s)"%(
-    px,dg,hc,hp,dg,hc,hbar(t),hp,gapw(t),gapb(t),ek,ecl,json.dumps([round(float(x),4) for x in EYEP]),'null' if e is None else '%.3f'%e,hc)
+  post="CAMUP([0,1,0]);SHOWBULB(1);BULB(1.0);BULBGLOW(1,1);FIRE(2,null);GLINT(1,0);%s;DOOR(1,%.3f);HANDLE(%s,%.4f,%.3f);HBAR(%s,%.4f,%.3f);GAP(%.4f,%.3f);EYES(%.3f,%.3f,%s);EMBER(2,%s,%s);SEAM(%.3f)"%(
+    px,dg,hc,hp,dg,hc,hbar(t),hp,gapw(t),gapb(t),ek,ecl,json.dumps([round(float(x),4) for x in EYEP]),'null' if e is None else '%.3f'%e,hc,seam)
   post+=os.environ.get("POSTX","")   # 시안 점검용(CHECK·손 클로즈업)
   return {"place":PL,"poses":poses,"post":post,"cam":[round(x,4) for x in cp],"tgt":[round(x,4) for x in tg],"fov":round(fov,3)}
 mode=sys.argv[3] if len(sys.argv)>3 else 'all'

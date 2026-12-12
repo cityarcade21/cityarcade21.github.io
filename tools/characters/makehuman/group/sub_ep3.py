@@ -56,11 +56,11 @@ def sound(KK,meta):
   whoosh(25.0,1.3)
   # 31.35 문이 쾅 → 안에서 픽시가 두드림(막힌 방울) 32.2·32.75
   thud(31.45,0.9,48,0.45); whoosh(31.2,0.3)
-  for t0 in (32.2,32.75): thud(t0,0.18,260,0.05); bell(t0+0.02,1568,0.03,0.12)
+  for t0 in (32.1,32.55,33.3): thud(t0,0.3,240,0.05); bell(t0+0.02,1568,0.05,0.15); bell(t0+0.05,2093,0.03,0.12)   # 갇힌 픽시가 두드림
   # 문이 빛나는 웅 소리, 쾅까지
   i1=int(31.45*sr); tt=np.arange(i1)/sr
   out[:i1]+=0.05*(np.sin(2*np.pi*110*tt)+0.5*np.sin(2*np.pi*165*tt))*np.minimum(1,tt/0.5)
-  out[int(33.3*sr):]=0
+  out[int(33.8*sr):]=0
   m=np.abs(out).max(); out=out/max(m,1)*0.95 if m>0.95 else out
   return out,sr
 if sys.argv[1]=='frames':
