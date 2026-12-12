@@ -1001,3 +1001,4 @@
 - 2026-12-12 인물 능력: 딥다크 까마귀 떼(경찰차 3초 멈춤)·세리나 화염 벽(뒤 경찰 4초 막음). 오른쪽 둥근 버튼(PC G키), 다시 쓰기 30초, 쓰는 순간 1.5초 뒤돌아보기. 시험 tools/tests/ability_shot.js (브랜치 claude/curse-ability)
 - 2026-12-12 인물 능력 조건(사용자 선택 3+무작위): 경찰에게 쫓길 때만 버튼이 보이고, 15~40초 무작위로 켜져 10초 동안만 쓸 수 있음. 불 벽 안쪽 경찰은 벽 뒤로 밀림
 - (0.367) 2026-12-12 배포: 인물 능력(딥다크 까마귀 떼·세리나 화염 벽, #b-ab·G키) + 새 인물 베스(BESS) 8번째 + 요정 목 85%·키 158cm·카지노 요정 요술봉(kay.js v=6) + 블랙레드 문구 Never shuts up + CLAUDE.md 규칙 2줄(업무 방해 금지·알몸 보기)
+- 2026-12-12 캐릭터선택화면모션1: 선택 화면 모션 시안(인물별 고유 동작 후보 24개를 chars/idle.js G에 넣음 — 아직 아무 인물에도 배정 안 함, 시안 docs/mockups/char_motion.html·char_motion_ui.html·char_motion_1.mp4·char_motion_2.mp4·char_motion_sheet.jpg). 사용자 선택 전
