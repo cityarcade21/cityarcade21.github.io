@@ -13,7 +13,7 @@ function away(s,pa,pb,u){const T=THREE,h=K.BB['hand_'+s].getWorldPosition(new T.
   rest=h.clone().add(h.clone().sub(la).normalize().multiplyScalar(.075)),from=pa||rest,to=pb||rest,tg=from.clone().lerp(to,E.io(u));
  const c=K.BB.spine_01.getWorldPosition(new T.Vector3()),q=K.g.getWorldQuaternion(new T.Quaternion()),fw=new T.Vector3(0,0,1).applyQuaternion(q),
   hd=K.BB.head.getWorldPosition(new T.Vector3()),nk=K.BB.neck_01.getWorldPosition(new T.Vector3()),up=Math.max(from.y,to.y)>nk.y-.02,
-  o=tg.clone().sub(up?hd:c);if(!up)o.y=0;o.normalize().add(fw.multiplyScalar(up?.3:.6)).normalize();return tg.add(o.multiplyScalar((up?.1:.07)*Math.sin(Math.PI*u)))}   // 머리 쪽 목표면 머리 둘레로 크게
+  o=tg.clone().sub(up?hd:c);if(!up)o.y=0;else{o.x*=2.5;o.y=Math.max(o.y,0)}o.normalize().add(fw.multiplyScalar(up?.3:.6)).normalize();return tg.add(o.multiplyScalar((up?.14:.07)*Math.sin(Math.PI*u)))}   // 머리 쪽 목표면 머리 둘레로 크게
 function play(def,d){if(!K.g)return Promise.resolve();
  const r0=K.g.rotation.y,c0=K.cam?{...K.cam}:null,gz0=K.gz||0;
  // 자세 이어받기

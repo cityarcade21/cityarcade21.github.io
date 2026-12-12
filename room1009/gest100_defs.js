@@ -77,7 +77,7 @@ add('m065','다리 꼬고 서기',{k:[{t:900,ik:{l:H.hipL},p:{legsIn:20,leg:{r:{
 add('m066','한쪽 발 뒤로 톡 들기',{k:[{t:800,ik:{r:['spine_03',[-.04,-.2,.32],[-1,-1,-.2]],l:['spine_03',[.04,-.2,.32],[1,-1,-.2]]},p:{handR:FI.soft,handL:FI.soft,lift:'l',kneeL:42,leg:{l:{hip:-38}},head:[0,0,10]},f:F.grin,cam:.55,h:1800},{t:800,ik:{},p:{lift:'',kneeL:0,leg:{l:{hip:0}},head:[0,0,0]},cam:0,h:100}]});
 add('m067','발끝으로 바닥 톡톡',{k:[{t:700,ik:{r:H.hipR,l:H.hipL},p:{leg:{r:{hip:8}}},f:F.annoyed,cam:.55,h:2200},{t:700,ik:{},p:{leg:{r:{hip:0,pt:0}}},cam:0,h:100}],o:t=>({leg:{r:{pt:-22*Math.max(0,Math.sin(Math.PI*2*2.2*t))}}}),ow:[0,0]});
 add('m068','짝다리 비스듬히 서기',{k:[{t:900,p:{kneeR:22,kneeL:0,dx:-.06,hipRoll:-11,spine:[0,0,5],head:[0,0,8]},ry:14,aim:.6,f:F.sly,h:2000},{t:800,p:{kneeR:6,dx:-.025,hipRoll:-2.5,spine:[0,0,0],head:[0,0,0]},ry:0,aim:0,h:100}]});
-add('m069','살짝 쪼그려 앉기',{k:[{t:1000,ik:{r:['pelvis',[-.12,-.38,.2],[-1,.2,-.2]],l:['pelvis',[.12,-.38,.2],[1,.2,-.2]]},p:{knee:38,spine:[22,0,0],legsIn:6},aim:1,f:F.smile,cam:.55,h:1600},{t:1000,ik:{},p:{knee:0,spine:[0,0,0],legsIn:11},aim:0,cam:0,h:100}]});
+add('m069','살짝 쪼그려 앉기',{k:[{t:1000,ik:{r:['pelvis',[-.13,-.36,.3],[-1,.2,-.2]],l:['pelvis',[.13,-.36,.3],[1,.2,-.2]]},p:{knee:38,spine:[22,0,0],legsIn:6},aim:1,f:F.smile,cam:.55,h:1600},{t:1000,ik:{},p:{knee:0,spine:[0,0,0],legsIn:11},aim:0,cam:0,h:100}]});
 add('m070','뒤돌아 어깨 너머 손 흔들기',{k:[{t:1200,ry:150,aim:1,cam:.3,f:F.smile},{t:600,ik:{l:['spine_03',[.28,.3,.1],[1,-.6,-.2],wob('x',.04,1.6)]},p:{handL:FI.open},h:1600},{t:600,ik:{},h:100},{t:1200,ry:0,aim:0,cam:0}]});
 // ---- 고개·눈길
 add('m071','고개 갸웃',{k:[{t:700,p:{head:[2,6,18]},f:F.think,h:1900},{t:600,p:{head:[0,0,0]},h:100}]});
