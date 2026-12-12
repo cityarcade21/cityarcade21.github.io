@@ -9,15 +9,16 @@ const qa=(ax,deg)=>new T.Quaternion().setFromAxisAngle(ax,deg*D),sm=x=>x<=0?0:x>
 const WHO={jack:{acts:['neck','twist'],tw:22,tuck:0,tf:0,file:'jack_game.json',arm:-21,fwd:-3,el:8,leg:5.5,clav:-7,hang:0,fz:-18,fin:34,asp:309/583,cut:.50},
            kay:{acts:['neck','twist'],tw:20,tuck:9,tf:0,file:'hero_game.json',arm:-31,fwd:0,el:10,leg:0,clav:0,hang:0,fz:0,fin:16,asp:284/531,cut:.47},
            blackred:{acts:['neck','twist'],tw:22,tuck:0,tf:0,file:'blackred_game.json',arm:-21,fwd:-3,el:8,leg:5.5,clav:-7,hang:0,fz:-18,fin:34,asp:309/583,cut:.50},
-           pixie:{acts:['neck','twist'],tw:20,tuck:9,tf:0,file:'pixie_game.json',arm:-31,fwd:0,el:10,leg:0,clav:0,hang:0,fz:0,fin:16,asp:284/531,cut:.47,wings:1,wand:{r:-24,f:-30,e:118,t:-60}},
+           pixie:{acts:['neck','twist'],tw:20,tuck:9,tf:0,file:'pixie_game.json',arm:-31,fwd:0,el:10,leg:0,clav:0,hang:0,fz:0,fin:16,asp:284/531,cut:.47,wings:1,nk:14,sb:6,wand:{r:-24,f:-30,e:118,t:-20}},
            navis:{acts:['neck','twist'],tw:20,tuck:9,tf:0,file:'navis_game.json',arm:-31,fwd:0,el:10,leg:0,clav:0,hang:0,fz:0,fin:16,asp:284/531,cut:.47},   // 네이비스(2026-12-11): 케이 값 복사   // 블랙레드(2026-12-10): 잭 값 복사. 요정(2026-12-11): 케이 값 복사
-           deepdark:{acts:['neck','twist'],tw:20,tuck:9,tf:0,file:'deepdark_game.json',arm:-31,fwd:0,el:10,leg:0,clav:0,hang:0,fz:0,fin:16,asp:284/531,cut:.47},
+           deepdark:{acts:['neck','twist'],tw:20,tuck:9,tf:0,file:'deepdark_game.json',arm:-31,fwd:0,el:10,leg:0,clav:0,hang:0,fz:0,fin:30,fins:[12,42,34,18],pl:{r:30,f:-15,e:115,t:80},pr:{r:-5,f:35,e:135,t:-60},asp:284/531,cut:.47},   // 딥다크 손(2026-12-11 딥다크8 사용자 선택 B 우아한 손): fins=[검지,중지,약지,새끼] 굽힘. pl·pr 팔별 값 = 자세 C 왼손 허리·오른손 얼굴 옆 마법 손짓(2026-12-12 딥다크9 사용자 선택 B), 없으면 fin+3*i
            ember:{acts:['neck','twist'],tw:20,tuck:0,tf:0,file:'ember_game.json',arm:-21,fwd:-3,el:8,leg:5.5,clav:-7,hang:0,fz:-18,fin:34,asp:309/583,cut:.50}};   // 세리나(2026-12-11, 파일 이름 ember): 시안 촬영과 같은 서 있기(잭 값)   // 딥다크(2026-12-11 마녀5): 케이 값 복사
+WHO.bess=Object.assign({},WHO.kay,{file:'hero_game.json'});   // 베스(2026-12-11 공주5): 케이 값 복사, 카드는 분홍 드레스
 const ACTS=['reach','neck','roll','side','twist'],DUR={reach:5.2,neck:5.5,roll:4.2,side:7,twist:5.5};
 const cache={};
 function load(id){const W=WHO[id],dir='chars/'+id+'/';
   return cache[id]||(cache[id]=fetch(dir+W.file).then(r=>r.json()).then(M=>new Promise((res,rej)=>{const L=new T.TextureLoader(),MC={};let pend=1;const done=()=>{if(--pend===0)res(M)};M.G=[];
-    for(const m of M.meshes){if(id==='kay'&&m.name==='earrings'&&!m.tex)continue;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(m.pos.flat(),3));g.setAttribute('uv',new T.Float32BufferAttribute(m.uv.flat(),2));g.setIndex(m.idx);
+    for(const m of M.meshes){if(id==='kay'&&m.name==='earrings'&&!m.tex)continue;if(/_seat$/.test(m.name))continue;   /* 운전석 치마(베스)는 카드에서 안 그림 */const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(m.pos.flat(),3));g.setAttribute('uv',new T.Float32BufferAttribute(m.uv.flat(),2));g.setIndex(m.idx);
       if(m.n)g.setAttribute('normal',new T.Float32BufferAttribute(m.n,3));else g.computeVertexNormals();
       // 어깨 보정(잭, tools/characters/jack_shoulder.py): 팔을 내리면 어깨 솔기에 지는 단을 메우는 이동량. 게임(index.html kayShoulder)과 같다
       if(m.mph){const rel='morphTargetsRelative' in g;if(rel)g.morphTargetsRelative=true;g.morphAttributes.position=m.mph.map(h=>{const a=rel?new Float32Array(m.pos.length*3):Float32Array.from(m.pos.flat());h.i.forEach((v,k)=>{for(let c=0;c<3;c++)a[v*3+c]+=h.d[k*3+c]});const at=new T.Float32BufferAttribute(a,3);at.name='sh_'+h.s;return at})}
@@ -55,7 +56,7 @@ function build(M,W){const root=new T.Group(),B={},BD={},bones=[];
 function pose(K,W,t,a,u,ph){const B=K.B,e=a?sm(u/.22)*sm((1-u)/.22):0;
   const s=Math.sin((t+ph)*6.2832/6.5)*(1-.7*e),br=.5-.5*Math.cos((t+ph)*6.2832/3.8);            // 무게 옮기기, 숨
   let dx=.16*s,roll=1.2*s,sp=[-1.1*br,1.0*s,-1.6*s],hd=[.6*br,-.8*s,.9*s],cl={l:[.9*br,0],r:[.9*br,0]},fin=W.fin;
-  const A={l:{r:W.arm,f:W.fwd,e:W.el,t:0},r:W.wand?{r:W.wand.r,f:W.wand.f,e:W.wand.e,t:W.wand.t}:{r:W.arm,f:W.fwd,e:W.el,t:0}};let hang=W.hang;   // wand: 요술봉을 쥔 오른팔은 들어 올린 자세
+  const A={l:W.pl?{...W.pl}:{r:W.arm,f:W.fwd,e:W.el,t:0},r:W.pr?{...W.pr}:W.wand?{r:W.wand.r,f:W.wand.f,e:W.wand.e,t:W.wand.t}:{r:W.arm,f:W.fwd,e:W.el,t:0}};let hang=W.hang;   // wand: 요술봉을 쥔 오른팔은 들어 올린 자세
   if(a==='reach'){const k=sm((u-.08)/.3)*sm((1-u)/.3),st=1+.04*Math.sin(u*40)*k;                    // 기지개: 두 팔을 위로 쭉
     for(const n of ['l','r']){A[n].r+=(118-W.arm)*k*st;A[n].f+=10*k+55*Math.sin(Math.PI*k);A[n].e+=(78-W.el)*k;cl[n][0]+=12*k}
     sp[0]-=7*k;hd[0]-=11*k;fin=W.fin*(1-k)+4*k;hang*=1-k}
@@ -67,13 +68,14 @@ function pose(K,W,t,a,u,ph){const B=K.B,e=a?sm(u/.22)*sm((1-u)/.22):0;
   for(const n in B)B[n].quaternion.identity();
   const ab=Math.atan2(-dx,K.LEG)/D;B.pelvis.position.set(K.pel.x+dx,K.pel.y,K.pel.z);B.pelvis.quaternion.copy(qa(Z,roll));const pinv=B.pelvis.quaternion.clone().invert();
   for(const [n,sg] of [['l',1],['r',-1]]){B['thigh_'+n].quaternion.copy(pinv).multiply(qa(Z,ab-sg*W.leg));B['foot_'+n].quaternion.copy(qa(Z,-ab+sg*W.leg));
-    B['clavicle_'+n].quaternion.copy(qa(Z,sg*(W.clav+cl[n][0]))).multiply(qa(Y,sg*cl[n][1]));
+    B['clavicle_'+n].quaternion.copy(qa(Z,sg*(W.clav+cl[n][0]))).multiply(qa(Y,sg*(cl[n][1]+(W.sb||0))));   // sb: 어깨를 뒤로 젖힘(요정 6도, 게임 KA.pixie.sb와 같은 값)
     const a2=A[n],shw=Math.min(1.15,Math.max(0,-(a2.r+W.clav+cl[n][0])/28));for(const me of K.sm)me.morphTargetInfluences[n==='l'?0:1]=shw;   // 팔을 내린 만큼 어깨 보정을 섞는다(서 있는 자세 1, 팔을 들면 0)
     B['upperarm_'+n].quaternion.copy(qa(Y,-sg*a2.f)).multiply(qa(Z,sg*a2.r)).multiply(qa(K.U[n],sg*a2.t));B['lowerarm_'+n].quaternion.copy(qa(Z,sg*W.fz*(Array.isArray(hang)?hang[n==='l'?0:1]:1))).multiply(qa(K.E[n],a2.e-39));   // fz: 아래팔을 안쪽으로 접음(게임 KA.jack.fz와 같은 값, 팔꿈치가 벌어져 보이지 않게)
-    ['index','middle','ring','pinky'].forEach((f,i)=>{for(const [j,k] of [['01',.9],['02',1.1],['03',.8]])B[f+'_'+j+'_'+n].quaternion.setFromAxisAngle(K.fk[n],sg*((W.wand&&n==='r'?78:fin)+3*i)*k*D)})}
+    ['index','middle','ring','pinky'].forEach((f,i)=>{for(const [j,k] of [['01',.9],['02',1.1],['03',.8]])B[f+'_'+j+'_'+n].quaternion.setFromAxisAngle(K.fk[n],sg*((W.wand&&n==='r'?78:W.fins?W.fins[i]*fin/W.fin:fin+3*i))*k*D)})}
   if(K.hd)for(const j of ['01','02','03'])B['thumb_'+j+'_r'].quaternion.setFromAxisAngle(K.hd,-22*D).multiply(qa(K.fk.r,-14));
   for(const n of ['spine_01','spine_02','spine_03'])B[n].quaternion.copy(qa(Y,sp[1]/3)).multiply(qa(Z,sp[2]/3)).multiply(qa(X,sp[0]/3));
-  B.neck_01.quaternion.copy(qa(Y,hd[1]*.4)).multiply(qa(Z,hd[2]*.4)).multiply(qa(X,hd[0]*.4));B.head.quaternion.copy(qa(Y,hd[1]*.6)).multiply(qa(Z,hd[2]*.6)).multiply(qa(X,hd[0]*.6));
+  const nk=W.nk||0;   // nk: 목을 뒤로 세우는 각도(요정 14도, 게임 KA.pixie.nk와 같은 값)
+  B.neck_01.quaternion.copy(qa(Y,hd[1]*.4)).multiply(qa(Z,hd[2]*.4)).multiply(qa(X,hd[0]*.4-nk));B.head.quaternion.copy(qa(Y,hd[1]*.6)).multiply(qa(Z,hd[2]*.6)).multiply(qa(X,hd[0]*.6+nk));
   if(W.hang){K.root.updateMatrixWorld(true);   // 아래팔이 똑바로 아래로 늘어지게(잭의 확정 자세). 팔을 쓰는 동작에서는 그만큼 푼다
     [['l',0],['r',1]].forEach(([n,i])=>{const w=Array.isArray(hang)?hang[i]:hang;if(w<=0)return;const lo=B['lowerarm_'+n],hp=B['hand_'+n].getWorldPosition(new T.Vector3()),f=hp.sub(lo.getWorldPosition(new T.Vector3())).normalize();
       const q=new T.Quaternion().setFromUnitVectors(f,new T.Vector3(0,-1,0)),bw=lo.getWorldQuaternion(new T.Quaternion()),pw=lo.parent.getWorldQuaternion(new T.Quaternion()).invert(),tg=pw.multiply(q.multiply(bw));lo.quaternion.slerp(tg,w)})}

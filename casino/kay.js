@@ -59,9 +59,19 @@ function inst(M,g){
   for(const sg of[1,-1])for(const [len,wid,ang,dy] of [[4.6,1.5,.55,.3],[3.4,1.1,-.35,-.7]]){const sh=new T.Shape();sh.moveTo(0,0);sh.bezierCurveTo(len*.3,wid,len*.85,wid*1.1,len,wid*.2);sh.bezierCurveTo(len*.9,-wid*.5,len*.4,-wid*.5,0,0);
    const w=new T.Group();w.add(new T.Mesh(new T.ShapeGeometry(sh,10),wm),new T.LineLoop(new T.BufferGeometry().setFromPoints(sh.getPoints(14).map(q=>new T.Vector3(q.x,q.y,0))),em));w.children.forEach(o=>{o.frustumCulled=false;o.renderOrder=9});
    w.scale.set(sg*u,u,u);w.rotation.z=sg*ang;w.rotation.y=sg*.5;w.position.set(sg*.3*u,dy*u,-1.1*u);wg.add(w)}
-  B.spine_03.add(wg);K.wings=wg}
+  B.spine_03.add(wg);K.wings=wg;
+  if(B.hand_r){   // 요술봉 A 별 봉: 본편 kayInst와 같은 모양. 서 있거나 걸을 때만 오른손에 쥐고 앉으면 숨김(2026-12-12 사용자 선택)
+   const h=n=>new T.Vector3().fromArray(BD[n].head),hd=dirOf('hand_r').normalize(),fk=K.fk.r,palm=hd.clone().applyAxisAngle(fk,-Math.PI/2);
+   const Lw=2.3,lm=(c,e)=>new T.MeshLambertMaterial({color:c,emissive:e}),wd=new T.Group(),sf=new T.Mesh(new T.CylinderGeometry(.04,.05,Lw+.45,8),lm(0xe9edf5,0x666b77)),sh=new T.Shape();sf.position.y=(Lw-.45)/2;
+   for(let i=0;i<10;i++){const r=i%2?.2:.46,a=i*Math.PI/5+Math.PI/2;sh[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r)}
+   const st=new T.Mesh(new T.ExtrudeGeometry(sh,{depth:.1,bevelEnabled:true,bevelThickness:.04,bevelSize:.04,bevelSegments:1}),lm(0xffe9a0,0x9a7a2c));st.position.set(0,Lw+.36,-.05);
+   const gc=document.createElement('canvas');gc.width=gc.height=64;const gx=gc.getContext('2d'),gg=gx.createRadialGradient(32,32,0,32,32,32);gg.addColorStop(0,'rgba(255,255,255,1)');gg.addColorStop(.25,'rgba(255,255,255,.55)');gg.addColorStop(1,'rgba(255,255,255,0)');gx.fillStyle=gg;gx.fillRect(0,0,64,64);
+   const gl=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(gc),color:0xffe7a0,transparent:true,opacity:.4,blending:T.AdditiveBlending,depthWrite:false}));gl.scale.set(1.6,1.6,1);gl.position.y=Lw+.36;gl.renderOrder=10;
+   wd.add(sf,st,gl);wd.children.forEach(o=>{o.frustumCulled=false});
+   wd.position.copy(h('middle_01_r').add(palm.multiplyScalar(.2)).add(hd.clone().multiplyScalar(.02)).sub(h('hand_r')));wd.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),fk.clone().negate());wd.scale.setScalar(1.2);B.hand_r.add(wd);K.wand=wd;
+   for(const j of ['01','02','03'])B['thumb_'+j+'_r'].quaternion.setFromAxisAngle(hd,-22*DEG).multiply(new T.Quaternion().setFromAxisAngle(fk,-14*DEG));fingers(K,0)}}
  return K}
-function fingers(K,c){const B=K.B;for(const s of ['l','r']){const sg=s==='l'?1:-1;['index','middle','ring','pinky'].forEach((f,i)=>{for(const [j,k] of [['01',.9],['02',1.1],['03',.8]])B[f+'_'+j+'_'+s].quaternion.setFromAxisAngle(K.fk[s],sg*((12+4*i)*k+c)*DEG)})}}
+function fingers(K,c){const B=K.B;for(const s of ['l','r']){const sg=s==='l'?1:-1;['index','middle','ring','pinky'].forEach((f,i)=>{for(const [j,k] of [['01',.9],['02',1.1],['03',.8]])B[f+'_'+j+'_'+s].quaternion.setFromAxisAngle(K.fk[s],sg*(K.wand&&K.wand.visible&&s==='r'?78*k:(12+4*i)*k+c)*DEG)})}}
 function resetBones(K){for(const n in K.B){const b=K.B[n];if(!/^(index|middle|ring|pinky|thumb)/.test(n))b.quaternion.identity()}K.B.pelvis.position.set(K.B.pelvis.position.x,K.py,K.pz);K.g2.position.z=0}
 const _ks=new T.Vector3(),_kd=new T.Vector3(),_ke=new T.Vector3(),_kp=new T.Vector3(),_kv=new T.Vector3(),_kpq=new T.Quaternion(),_kq2=new T.Quaternion();
 function reach(K,s,target,pole,fdir){const B=K.B,R=K.arm[s],up=B['upperarm_'+s],lo=B['lowerarm_'+s],sc=_kv.setFromMatrixScale(K.g2.matrixWorld).x,a=R.La*sc,b=R.Lb*sc;
@@ -147,7 +157,7 @@ window.makeKay=function(scene,o){o=o||{};
  let K=null,lx=null,lz=null,sitK='';
  g.play=(n,sp)=>{g.want=n;if(sp!==undefined)g.speed=sp};
  g.mixer=null;
- g.ready=model(o.ch,o.fit).then(M=>{K=inst(M,g);g.K=K;g.mixer={update(dt){K.t=(K.t||0)+dt;
+ g.ready=model(o.ch,o.fit).then(M=>{K=inst(M,g);g.K=K;g.mixer={update(dt){K.t=(K.t||0)+dt;if(K.wand)K.wand.visible=g.want!=='sit';
    if(g.want==='sit'){const k=JSON.stringify(KSIT)+JSON.stringify(KSOFA)+g.seat+g.position.y+g.rotation.y+KC.sc;if(sitK!==k||K.mv>0){K.mv=0;sit(K,g);sitK=k}lx=null;jig(K,dt,.4);return}
    if(sitK){sitK='';K.B.hand_l.quaternion.identity();K.B.hand_r.quaternion.identity();fingers(K,0)}   // 일어서면 앉을 때 돌린 손목을 되돌린다(2026-12-07: 테이블에서 일어선 뒤 손바닥이 뒤를 향했음)
    const x=g.position.x,z=g.position.z;let sp=0;if(lx!==null&&dt>0)sp=Math.min(3,Math.hypot(x-lx,z-lz)/dt);lx=x;lz=z;
