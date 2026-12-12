@@ -1,0 +1,115 @@
+# 9명 소개 — 롱폼처럼 다 같이(2026-12-12 개인쇼츠3, 사용자 요청: "롱폼처럼 다같이 나와서 줌인으로 말하는 사람 찍고,
+# 중간에 재미있게 껴들기도 하고, 짧게 이름만 말하는 사람·길게 말하는 사람, 블랙레이는 결국 시간 없어서 소개 못 함")
+# 실행: run_roll.sh. 순서 voice(각자 게임 목소리) → roll.js(무대 9명, 말하는 사람 줌인, 입 움직임) → compose(자막) → audio → ffmpeg
+import json,os,sys,math
+import numpy as np
+HERE=os.path.dirname(os.path.abspath(__file__))
+# 인물별 게임 목소리(tools/voice/<id>_lines.py와 같은 값), 이름표, 색
+VO={'blackred':(('am_puck',.5,'am_fenrir',.5),1.08),'jack':('am_onyx',1.0),'kay':('af_bella',1.05),'pixie':('af_jessica',1.1),
+    'navis':('af_kore',.92),'deepdark':('af_nicole',.9),'ember':('af_sarah',1.0),'oak':('bm_george',.86),'bess':(('bf_isabella',.5,'af_nicole',.5),.88)}
+NAME={'blackred':'블랙레이','jack':'잭','kay':'케이','pixie':'픽시','navis':'네이비스','deepdark':'딥다크','ember':'세리나','oak':'오크','bess':'베스'}
+COL={'blackred':(225,30,45),'jack':(40,150,255),'kay':(255,90,150),'pixie':(185,110,255),'navis':(60,120,230),'deepdark':(140,70,220),'ember':(255,120,20),'oak':(90,180,60),'bess':(240,185,60)}
+# 대사: 인물, 영어(목소리), 한글 자막, 옵션(gap 앞 쉼, cut 이 비율까지만 틀고 끊김 = 다음 사람이 끼어듦, shot wide/close/whip)
+L=[
+ ('blackred',"Alright, people! Let's meet the cast. Name, one line. Go!",'자, 다들! 출연진 소개 간다. 이름 하나, 한 줄. 시작!',dict(gap=.9,shot='wide')),
+ ('jack',"Jack.",'잭.',dict(gap=.45)),
+ ('blackred',"That's it?",'그게 다야?',dict(gap=.35,shot='whip')),
+ ('jack',"That's it.",'그게 다야.',dict(gap=.25,shot='whip')),
+ ('kay',"Hi, I'm Kay! I love the open road, and I never, ever miss a turn.",'안녕, 난 케이! 탁 트인 길이 좋고, 갈림길은 절대 안 놓쳐.',dict(gap=.4)),
+ ('pixie',"You missed three yesterday!",'어제 세 번 놓쳤잖아!',dict(gap=.02,shot='whip')),
+ ('kay',"Pixie!",'픽시!',dict(gap=.1,shot='whip')),
+ ('pixie',"Hi hi! I'm Pixie! Tiny, sparkly, and totally innocent!",'안녕안녕! 난 픽시! 작고, 반짝이고, 완전 착해!',dict(gap=.3,shot='whip')),
+ ('deepdark',"Liar.",'거짓말.',dict(gap=.15,shot='whip')),
+ ('navis',"Navis.",'네이비스.',dict(gap=.4)),
+ ('deepdark',"I am Deepdark, witch of the northern lights. My cat Nyx sees everything, knows everything, and judges every single one of you.",
+  '나는 딥다크, 북쪽 오로라의 마녀. 내 고양이 닉스는 모든 걸 보고, 모든 걸 알고, 너희 하나하나를—',dict(gap=.4,cut=.78)),
+ ('oak',"Is... she done?",'끝... 났나?',dict(gap=.0,shot='whip')),
+ ('ember',"Serena. Don't touch. I'm hot.",'세리나. 만지지 마. 뜨거우니까.',dict(gap=.4)),
+ ('blackred',"Literally.",'말 그대로.',dict(gap=.1,shot='whip')),
+ ('oak',"I... am... Oak.",'나는... 오크... 다.',dict(gap=.4)),
+ ('bess',"I am Princess Bess of the royal house, heir to the crown, patron of the arts, champion of the people, and",
+  '나는 왕가의 공주 베스. 왕관의 계승자, 예술의 후원자, 백성의 수호자, 그리고—',dict(gap=.4,cut=.97)),
+ ('blackred',"Okay, okay! Time's up! Thanks, everyone!",'됐어, 됐어! 시간 끝! 다들 수고했어!',dict(gap=.0,shot='wide')),
+ ('blackred',"Wait. I didn't get to say who I",'잠깐. 나 아직 내 소개를—',dict(gap=.35,cut=.95)),
+ ('blackred',"Hey! Come on!",'야! 잠깐만!',dict(gap=.25,shot='black')),
+]
+TAIL=1.1;FPS=24
+def voice(W,M):
+    import soundfile as sf
+    from kokoro_onnx import Kokoro
+    k=Kokoro(M+'/kokoro-v1.0.onnx',M+'/voices-v1.0.bin');os.makedirs(W+'/voice',exist_ok=True);out=[];t=0
+    def vs(v):return v if isinstance(v,str) else k.get_voice_style(v[0])*v[1]+k.get_voice_style(v[2])*v[3]
+    for i,(id,en,ko,o) in enumerate(L):
+        v,sp=VO[id];a,sr=k.create(en,voice=vs(v),speed=sp,lang='en-us')
+        e=np.abs(a)>0.02;nz=np.nonzero(e)[0];a=a[max(0,nz[0]-int(.02*sr)):nz[-1]+int(.06*sr)]   # 앞뒤 빈 곳 자름
+        if o.get('cut'):n=int(len(a)*o['cut']);f=int(.05*sr);a=a[:n].copy();a[-f:]*=np.linspace(1,0,f)   # 끊김
+        sf.write(f'{W}/voice/v{i:02d}.wav',a,sr);t+=o.get('gap',.3);d=len(a)/sr
+        out.append(dict(i=i,id=id,s=round(t,3),e=round(t+d,3),ko=ko,en=en,shot=o.get('shot','close'),wav=f'{W}/voice/v{i:02d}.wav'));t+=d
+    json.dump(dict(lines=out,total=round(t+TAIL,3),fps=FPS),open(W+'/tl.json','w'),ensure_ascii=False,indent=0);print('total',round(t+TAIL,2))
+def compose(W,FT):
+    from PIL import Image,ImageDraw,ImageFont,ImageFilter
+    from multiprocessing import Pool
+    T=json.load(open(W+'/tl.json'));N=int(round(T['total']*FPS));os.makedirs(W+'/frames',exist_ok=True);K9,KB=FT+'/nk9.ttf',FT+'/bh.ttf'
+    LN=T['lines'];black=[l for l in LN if l['shot']=='black'][0]['s']-.25
+    def cur(t):
+        c=None
+        for l in LN:
+            if l['s']-.05<=t<=l['e']+.25:c=l
+        return c
+    def frame(n):
+        t=n/FPS
+        if t>=black or not os.path.exists(f'{W}/raw/{n:05d}.png'):   # 검은 화면 "시간 초과"
+            im=Image.new('RGBA',(1080,1920),(6,6,10,255));d=ImageDraw.Draw(im);a=min(1,(t-black)/.12);sz=int(150*(1+.5*(1-a)))
+            d.text((540,880),'시간 초과',font=ImageFont.truetype(KB,sz),fill=(255,60,70),anchor='mm',stroke_width=6,stroke_fill=(0,0,0))
+            d.text((540,1030),'블랙레이 소개는 다음 기회에…',font=ImageFont.truetype(K9,50),fill=(220,225,240),anchor='mm')
+            l=cur(t)
+            if l and l['shot']=='black':d.text((540,1560),l['ko'],font=ImageFont.truetype(K9,64),fill=(255,255,255),anchor='mm',stroke_width=7,stroke_fill=(0,0,0));d.text((540,1640),l['en'],font=ImageFont.truetype(K9,32),fill=(200,215,255),anchor='mm',stroke_width=4,stroke_fill=(0,0,0))
+            if t>T['total']-1.0:d.text((540,1800),'cityarcade21.github.io',font=ImageFont.truetype(K9,44),fill=(235,242,255),anchor='mm')
+        else:
+            im=Image.open(f'{W}/raw/{n:05d}.png').convert('RGBA')
+            top=Image.new('RGBA',(1080,380),(5,8,20,0));g=Image.linear_gradient('L').rotate(180).resize((1080,380));top.putalpha(Image.eval(g,lambda v:int(v*.5)));im.alpha_composite(top)
+            bot=Image.new('RGBA',(1080,700),(5,8,20,0));g=Image.linear_gradient('L').resize((1080,700));bot.putalpha(Image.eval(g,lambda v:int(v*.8)));im.alpha_composite(bot,(0,1220))
+            d=ImageDraw.Draw(im);d.text((540,215),'CITY ARCADE 출연진 소개',font=ImageFont.truetype(K9,42),fill=(235,240,255),anchor='mm',stroke_width=4,stroke_fill=(5,8,20))
+            l=cur(t)
+            if l:
+                col=COL[l['id']];nm=NAME[l['id']];f=ImageFont.truetype(K9,44);w=d.textlength(nm,font=f)+56
+                d.rounded_rectangle((540-w/2,1395,540+w/2,1465),radius=35,fill=col+(255,));d.text((540,1430),nm,font=f,fill=(255,255,255),anchor='mm')
+                f=ImageFont.truetype(K9,64);words=l['ko'].split(' ');rows=[''];
+                for wd in words:
+                    s=(rows[-1]+' '+wd).strip()
+                    if d.textlength(s,font=f)>960:rows.append(wd)
+                    else:rows[-1]=s
+                y=1545
+                for r in rows:d.text((540,y),r,font=f,fill=(255,255,255),anchor='mm',stroke_width=7,stroke_fill=(0,0,0));y+=82
+                fe=ImageFont.truetype(K9,30);en=l['en']+('—' if l['ko'].endswith('—') else '')
+                ws=en.split(' ');er=['']
+                for wd in ws:
+                    s=(er[-1]+' '+wd).strip()
+                    if d.textlength(s,font=fe)>960:er.append(wd)
+                    else:er[-1]=s
+                for r in er:d.text((540,y),r,font=fe,fill=(200,220,255),anchor='mm',stroke_width=4,stroke_fill=(0,0,0));y+=40
+        im.convert('RGB').save(f'{W}/frames/f_{n:05d}.jpg',quality=90);return n
+    global _F;_F=frame
+    with Pool(os.cpu_count()) as P:P.map(_call,range(N),chunksize=4)
+    print('frames',N)
+def _call(n):return _F(n)
+def audio(W):
+    import soundfile as sf
+    from scipy.signal import lfilter
+    T=json.load(open(W+'/tl.json'));Rr=44100;N=int(T['total']*Rr)+Rr;vo=np.zeros(N);fx=np.zeros(N);rng=np.random.default_rng(3)
+    def add(b,t,x,g=1):i=int(t*Rr);x=x[:max(0,N-i)];b[i:i+len(x)]+=x*g
+    lpf=lambda x,a:lfilter([a],[1,a-1],x)
+    def whoosh(d=.22):n=int(d*Rr);tt=np.arange(n)/Rr;x=rng.standard_normal(n);return lpf(x-lpf(x,.02),.25)*np.sin(np.pi*tt/d)**2
+    def buzz():n=int(.7*Rr);tt=np.arange(n)/Rr;return np.sign(np.sin(2*np.pi*110*tt))*.5*np.exp(-tt*2.5)
+    LN=T['lines'];black=[l for l in LN if l['shot']=='black'][0]['s']-.25
+    for k,l in enumerate(LN):
+        v,sr=sf.read(l['wav']);v=v.mean(1) if v.ndim>1 else v;v=np.interp(np.arange(int(len(v)*Rr/sr))/Rr*sr,np.arange(len(v)),v)
+        add(vo,l['s'],v/np.abs(v).max()*.85)
+        if k and l['id']!=LN[k-1]['id'] and l['shot']!='black':add(fx,l['s']-.18,whoosh(.18 if l['shot']=='whip' else .3),.5 if l['shot']=='whip' else .3)
+    add(fx,black,buzz(),.6)
+    fx=fx/max(1e-6,np.abs(fx).max())*.35;mix=vo+fx;mix/=max(1,np.abs(mix).max()/.95);sf.write(W+'/audio.wav',mix[:int(T['total']*Rr)],Rr)
+if __name__=='__main__':
+    c,W=sys.argv[1],os.path.abspath(sys.argv[2])
+    if c=='voice':voice(W,sys.argv[3])
+    if c=='compose':compose(W,sys.argv[3])
+    if c=='audio':audio(W)

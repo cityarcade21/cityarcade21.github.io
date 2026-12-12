@@ -75,3 +75,10 @@ bash tools/shorts/serena_ep1/run.sh <작업폴더> <목소리 모델폴더> [kok
 - 목소리는 전부 블랙레이(am_puck+am_fenrir 반반 1.08). 처음·끝은 블랙레이가 크게 말하고(입 움직임), 가운데는 인물 얼굴 크게 + 오른쪽 위 원 안에서 블랙레이가 말함
 - 얼굴 크게: 화면 세로 0.66m(머리~가슴), 눈을 위에서 700px에 둠. 인물마다 눈 높이를 모델 `eyes`에서 재서 카메라 높이를 맞춤(`por_cam`). 인물 사진은 2장(A 쉬는 자세 몸 10도 / B 팔짱·허리에 손 + 고개 기울임)을 웃음 포인트(대사 55%)에서 바꾸고 1.18배 확 당김
 - 인물은 게임 모델(`chars/<id>/`)을 그대로 찍는다(표정 없음, 입 안 움직임). 배경은 도시마다 다르게 `bg.js`로 찍음(배경 가운데의 플레이어는 인물 몸에 가려짐)
+
+## 9명 소개 — 다 같이 무대(2026-12-12 개인쇼츠3, 사용자 "롱폼처럼 다같이 나와서 줌인으로 말하는 사람 찍고, 껴들기, 이름만·길게, 블랙레이는 시간 없어 소개 못 함")
+
+- `bash tools/shorts/cast9/run_roll.sh <작업폴더> <목소리 모델폴더> <kokoro venv python>` → `<작업폴더>/cast9_roll.mp4`(약 50초). venv에는 kokoro-onnx soundfile scipy pillow
+- 대본은 `roll.py` 맨 위 `L`(인물, 영어, 한글 자막, gap·cut·shot). cut=그 비율에서 끊고 다음 사람이 끼어듦. shot: close(줌인 0.5초) / whip(휙 0.2초, 끼어들기) / wide(모두) / black(검은 화면 "시간 초과")
+- 목소리는 인물마다 게임 목소리(`tools/voice/<id>_lines.py` 값). 입은 `tools/characters/mouth.js`(9명 모두), 장면은 `group_photo.html`(세 줄, 팔은 차분한 자세). 말 안 하는 사람은 말하는 사람 쪽으로 고개를 돌림
+- `roll.js`가 1144장 찍는 데 약 7분(swiftshader). 시험은 `ONLY=프레임,..`
