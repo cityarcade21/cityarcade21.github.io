@@ -31,7 +31,10 @@ if SHFIT > 0:
     ax_ = np.abs(X[..., 0]); w_ = np.clip((ax_ - 0.45) / 0.5, 0, 1) * np.clip((X[..., 1] - 4.9) / 0.6, 0, 1) * SHFIT
     flat = X.reshape(-1, 3); _, k_ = kt.query(flat); bp = Pb[k_]; v_ = flat - bp; d_ = np.linalg.norm(v_, axis=1, keepdims=True) + 1e-9
     tgt = bp + v_ / d_ * np.minimum(d_, E('SHGAP', 0.04)); wf = w_.reshape(-1, 1)
-    X[...] = (flat * (1 - wf) + tgt * wf).reshape(X.shape)
+    D_ = ((tgt - flat) * wf).reshape(X.shape)
+    for _ in range(int(E('SHSM', 0))):   # 2026-12-12 세리나7: 가장 가까운 몸 점 하나로 당겨 윗선(목·어깨)이 계단처럼 깨지던 것 → 당기는 양을 이웃과 평균해 매끄럽게
+        D_ = 0.5 * D_ + 0.25 * (np.roll(D_, 1, 1) + np.roll(D_, -1, 1)); D_[1:-1] = 0.5 * D_[1:-1] + 0.25 * (D_[:-2] + D_[2:])
+    X[...] = X + D_
 PAD = E('PAD', 0)   # 2026-12-06 정장 재킷: 어깨 패드. 어깨 바깥쪽일수록 윗선을 올려 어깨선을 각지게
 if PAD > 0:
     ax_ = np.abs(X[..., 0]); wx = np.clip((ax_ - 0.6) / 0.9, 0, 1); wy = np.clip((X[..., 1] - 4.7) / 0.8, 0, 1)

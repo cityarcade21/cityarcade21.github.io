@@ -30,12 +30,12 @@ python3 -I rig.py $M $O $O/model.json $O/r.json >/dev/null
 python3 -I expr.py $M $O $O/model.json $O/r.json $O/e.json >/dev/null
 python3 scale.py $O/e.json $O/ember.json 0.913
 python3 outfits/tex_shirt.py $O/coat_01.jpg "${EM_COAT:-#b3122e}" >/dev/null
-NAME=coat LAPEL=1 LW=0.42 PN=0.6 LBR=1.25 LCD=0.3 LOFF=0.045 VK=${EM_VK:-0.5} SIDE=0 OFF=${EM_OFF:-0.16} WAIST=${EM_WAIST:-0} SL1=1.95 PAD=${EM_PAD:-0.12} HFLARE=${EM_HFL:-0.16} SHFIT=${EM_SHFIT:-1} SHGAP=${EM_SHGAP:-0.04} SCAP=${EM_SCAP:-0.3} CSM=${EM_CSM:-0} VJ=${EM_VJ:-0.45} HANGY=-5 SLO=0.07 HEM=-5.6 NECK=6.12 YV=${EM_YV:-3.7} python3 outfits/shirt.py $O/ember.json $O/coat.json | tail -1
+NAME=coat LAPEL=1 LW=0.42 PN=0.6 LBR=1.25 LCD=0.3 LOFF=0.045 VK=${EM_VK:-0.5} SIDE=0 OFF=${EM_OFF:-0.16} WAIST=${EM_WAIST:-0} SL1=1.95 PAD=${EM_PAD:-0.12} HFLARE=${EM_HFL:-0.16} SHFIT=${EM_SHFIT:-1} SHGAP=${EM_SHGAP:-0.04} SHSM=${EM_SHSM:-0} SCAP=${EM_SCAP:-0.3} CSM=${EM_CSM:-0} VJ=${EM_VJ:-0.45} HANGY=-5 SLO=0.07 HEM=-5.6 NECK=6.12 YV=${EM_YV:-3.7} python3 outfits/shirt.py $O/ember.json $O/coat.json | tail -1
 BELTOFF=${EM_BOFF:-0.07} python3 ember/belt_em.py $O/ember.json $O/coat.json $O/ember_coat.json $O
 if [ "${EM_NECKLACE:-1}" = 1 ]; then python3 ember/necklace_em.py $O/ember_coat.json $O/ember_coat.json $O; fi   # 목걸이(EM_NECKLACE=0: 뺌)
 if [ "${EM_EPAULET:-1}" = 1 ]; then EPW=${EPW:-1.0} EPXI=${EPXI:-1.05} EPTH=${EPTH:-0.13} EPOVER=${EPOVER:-0.2} EPFLAT=${EPFLAT:-1} python3 ember/epaulet_em.py $O/ember_coat.json $O/ember_coat.json $O; fi   # 견장 크기: 사용자 선택 c(2026-12-11 세리나4)   # 견장(EM_EPAULET=0: 뺌)
 # 게임용 가벼운 모델(2026-12-11 세리나4, 블랙레드 방식): 이·혀 빼고 삼각형 약 1만 개 → <출력>/game/ember_game.json + 그림
 if [ "${EM_GAME:-1}" = 1 ]; then
-mkdir -p $O/game && COVERS=shoes LIPS=0 SHARP=0 TARGET='{"body":5000,"eyes":200,"brows":120,"lashes":200,"hair":1100,"shoes":600,"coat":2400,"belt":258,"necklace":160,"epaulet":404}' python3 decimate.py $O/ember_coat.json $O/tmp_game.json | tail -1 && LIPS=0 SHARP=0 python3 textures_game.py $O/tmp_game.json $O/game/ | tail -1 && rm -f $O/tmp_game.json
+mkdir -p $O/game && LOCKUV=${EM_LOCKUV-coat:0.98} COVERS=shoes LIPS=0 SHARP=0 TARGET='{"body":5000,"eyes":200,"brows":120,"lashes":200,"hair":1100,"shoes":600,"coat":'"${EM_COATT:-3300}"',"belt":258,"necklace":160,"epaulet":404}' python3 decimate.py $O/ember_coat.json $O/tmp_game.json | tail -1 && LIPS=0 SHARP=0 python3 textures_game.py $O/tmp_game.json $O/game/ | tail -1 && rm -f $O/tmp_game.json
 mv $O/game/hero_game.json $O/game/ember_game.json
 fi
