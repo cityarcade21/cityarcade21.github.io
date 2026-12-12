@@ -23,11 +23,12 @@ const ACT={
  oak:{wave:['r','up'],talk:[{l:'up',r:'up'},'bounce'],post:[{l:'hip',r:'hip'},'sway']},
  ember:{wave:['l','wave'],talk:[{l:'hip',r:'face'},'sway'],post:[{l:'hip',r:'hip'},'nod']}};
 const HEADREL=['face','chin','salute','head','heart'];
+const SPEAK=process.env.SPEAK?process.env.SPEAK.split(','):null;   // SPEAK=pixie,blackred: 이 인물만 소리 내어 말함(나머지는 차례에 동작만. 2026-12-12 사용자: "모두가 한마디씩 할 필요 없음")
 const SP=fs.mkdtempSync(path.join(os.tmpdir(),'gr-'));
 // 대사 앞뒤 빈 곳 자르고 길이 재서 차례 정하기
 let at=T0;const vo=[],turn={};for(const [id,f,name,text] of SAY){const w=path.join(SP,id+'.wav');
  execFileSync('ffmpeg',['-loglevel','error','-y','-i',`sfx/${id}/${f}.mp3`,'-af','silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse','-ar','44100','-ac','2',w]);
- const d=+execFileSync('ffprobe',['-v','error','-show_entries','format=duration','-of','csv=p=0',w]).toString();vo.push([+at.toFixed(3),w]);turn[id]={s:at,e:at+d,name,text};at+=d+GAP_V}
+ const d=+execFileSync('ffprobe',['-v','error','-show_entries','format=duration','-of','csv=p=0',w]).toString();if(!SPEAK||SPEAK.includes(id))vo.push([+at.toFixed(3),w]);turn[id]={s:at,e:at+d,name,text};at+=d+GAP_V}
 console.log('대사 끝',at.toFixed(2),'초');if(at>DUR)throw new Error('대사가 9초를 넘음');
 // 인물마다 동작 순서(시간, 팔, 몸 움직임). 팔 'wave'는 흔들기, 빈 칸은 게임 기본 팔
 const track={};for(const id in ACT){const A=ACT[id],T=turn[id],n=SAY.findIndex(s=>s[0]===id),L=[{t:0,arms:{},fx:'idle'}],ws=.15+.09*n,we=Math.min(T.s-.3,2.4);
@@ -35,7 +36,7 @@ const track={};for(const id in ACT){const A=ACT[id],T=turn[id],n=SAY.findIndex(s
  L.push({t:Math.max(.02,T.s-.22),arms:A.talk[0],fx:A.talk[1]},{t:T.e+.12,arms:A.post[0],fx:A.post[1]});track[id]=L}
 const people=[];LAY.forEach((ids,k)=>{const row=2-k;ids.forEach((id,i)=>{const x=XS[k][i],n=people.length,hr=track[id].some(e=>Object.values(e.arms).some(g=>HEADREL.includes(g))),yaw=hr?0:Math.round(-x*2.2),tilt=hr?0:[5,-4,0,-6,3,6,-5,0,4][n];
  people.push({id,x,row,yaw,t:n*.9,w:{fin:7,fins:null},head:[0,-yaw*.75,tilt],spine:[0,0,-tilt/2]})})});
-const CAM={z0:+(process.env.CZ||136),z1:+(process.env.CZ1||128),y:+(process.env.CY||24),ly:+(process.env.CLY||19.8)};
+const CAM={z0:+(process.env.CZ||100),z1:+(process.env.CZ1||94),y:+(process.env.CY||24),ly:+(process.env.CLY||21.5)};
 const scene={people,title:'CITY ARCADE',rise:7,cam:{z:CAM.z0,y:CAM.y,ly:CAM.ly,fov:17}};
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:540,height:960},deviceScaleFactor:2});
  p.on('pageerror',e=>console.log('ERR',e.message));await p.addInitScript(s=>{window.__scene=s},scene);
@@ -43,7 +44,7 @@ const scene={people,title:'CITY ARCADE',rise:7,cam:{z:CAM.z0,y:CAM.y,ly:CAM.ly,f
  await p.addStyleTag({content:`#t{top:62px!important;font-size:28px!important;letter-spacing:9px!important;z-index:3}
   #bb{position:absolute;z-index:2;transform:translate(-50%,-100%);background:#fff;color:#1b1530;border-radius:16px;padding:8px 14px 9px;font:700 19px/1.15 Arial,sans-serif;white-space:nowrap;box-shadow:0 4px 18px rgba(0,0,0,.45);opacity:0}
   #bb b{display:block;font-size:11px;letter-spacing:2px;color:#ff3f8e;margin-bottom:2px}#bb:after{content:'';position:absolute;left:50%;bottom:-9px;margin-left:-9px;border:9px solid transparent;border-bottom:0;border-top-color:#fff}`});
- await p.evaluate(()=>{const d=document.createElement('div');d.id='bb';document.body.appendChild(d)});
+ await p.evaluate(on=>{const d=document.createElement('div');d.id='bb';if(!on)d.style.display='none';document.body.appendChild(d)},process.env.BUBBLE!=='0');   // BUBBLE=0: 말풍선 없이(2026-12-12 사용자 요청)
  // 팔 자세 미리 풀기(자리에 세우기 전 모델 좌표에서)
  await p.evaluate(track=>{const G=__GP;for(const P of G.P){const id=P.o.id,K=P.K,W=P.W,R={};const rp=K.root.position.clone(),ry=K.root.rotation.y;K.root.position.set(0,0,0);K.root.rotation.y=0;
    for(const s of ['l','r'])R[s]=W['p'+s]?{...W['p'+s]}:s==='r'&&W.wand?{r:W.wand.r,f:W.wand.f,e:W.wand.e,t:W.wand.t}:{r:W.arm,f:W.fwd,e:W.el,t:0};
