@@ -13,6 +13,7 @@ const KSIT=window.__KSIT={seat:.59,lean:4,hx:.17,hz:.5,hy:.97,knee:6,cross:0,lap
 const KSOFA=window.__KSOFA={lean:-4,back:6,head:-4};
 const KW={A:.36,add:5,bob:.65,len:1.5*.102/.11};   // 한 걸음 주기 길이: 본 게임 값을 키에 맞춰 줄임
 const JIG={K:170,C:9,max:.0315,acc:.2,amax:6,walk:.6};
+const EAR={K:260,C:7,gain:.6,max:.4,tip:2,amax:40,gait:.09};   // 바니걸 귀 흔들림: 머리 뼈 위 귀 끝 자리를 용수철로 따라감(세기 gain, 최대 max 모델 단위)
 let MP=null;
 // 카지노 K 옷(2026-12-06 사용자 선택 1·1, 시안 docs/mockups/casino_kay_outfits.jpg): 티+반바지·목폴라·칵테일 드레스·장교 군복 4모양 중 무작위, 색도 무작위.
 // ?fit=<id>면 그 옷, 'tee'면 티+반바지. 오프숄더·후드 등 다른 본편 옷은 쓰지 않는다
@@ -37,6 +38,7 @@ function model(ch,want){ch=ch||'kay';const J=ch==='jack',PX=ch==='pixie',BR=ch==
    pend++;const t=L.load(dir+m.tex,()=>{if(--pend===0)res(M)},undefined,rej);M.heel=F&&F.O.heel||null;t.encoding=T.sRGBEncoding;t.anisotropy=4;
    const hair=m.name==='hair',mat=new T.MeshLambertMaterial({map:t,skinning:true,side:m.ds?T.DoubleSide:T.FrontSide,transparent:!!m.alpha&&!hair,alphaTest:hair?.55:m.alpha?.35:0,depthWrite:!m.alpha||hair,emissive:KC.emi,emissiveMap:t});
    mat.color.setScalar(KC.bright);
+   if(m.sway){const EARU=M.earU||(M.earU={value:new T.Vector3()});g.setAttribute('aSway',new T.Float32BufferAttribute(m.sway,1));mat.onBeforeCompile=sh=>{sh.uniforms.uEar=EARU;sh.vertexShader='attribute float aSway;uniform vec3 uEar;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed+=uEar*aSway*aSway;')}}   // 귀 흔들림(2026-12-12 바니걸 귀)
    if(m.col){const c=[];for(const v of m.col)c.push(v,v,v);g.setAttribute('color',new T.Float32BufferAttribute(c,3));mat.vertexColors=true}
    M.G.push({g,mat,order:m.order||0})}})))}
 function inst(M,g){
@@ -46,7 +48,7 @@ function inst(M,g){
  for(const bd of M.bones){const bn=new T.Bone();bn.name=bd.name;BD[bd.name]=bd;const ph=bd.parent?BD[bd.parent].head:[0,0,0];bn.position.set(bd.head[0]-ph[0],bd.head[1]-ph[1],bd.head[2]-ph[2]);(bd.parent?B[bd.parent]:g2).add(bn);B[bd.name]=bn;bones.push(bn)}
  g.add(root);root.updateMatrixWorld(true);const skel=new T.Skeleton(bones);
  const dirOf=n=>{const b=BD[n];return new T.Vector3(b.tail[0]-b.head[0],b.tail[1]-b.head[1],b.tail[2]-b.head[2])};
- const K={heel:M.heel,B,BD,g2,root,ph:0,mv:0,py:B.pelvis.position.y,pz:B.pelvis.position.z,mn,Lt:dirOf('thigh_l').length(),Lc:dirOf('calf_l').length(),arm:{},fk:{}};
+ const K={earU:M.earU,heel:M.heel,B,BD,g2,root,ph:0,mv:0,py:B.pelvis.position.y,pz:B.pelvis.position.z,mn,Lt:dirOf('thigh_l').length(),Lc:dirOf('calf_l').length(),arm:{},fk:{}};
  for(const s of ['l','r']){const U=dirOf('upperarm_'+s),F=dirOf('lowerarm_'+s);K.arm[s]={La:U.length(),Lb:F.length(),U:U.normalize(),F:F.normalize(),E:U.clone().cross(_kZ)}}
  for(const s of ['l','r']){const sg=s==='l'?1:-1,h=n=>new T.Vector3().fromArray(BD[n].head),kn=h('pinky_01_'+s).sub(h('index_01_'+s)).normalize();K.fk[s]=kn}
  K.palm={};for(const s of ['l','r']){const h=n=>new T.Vector3().fromArray(BD[n].head),f=h('middle_01_'+s).sub(h('hand_'+s)).normalize(),n=new T.Vector3().crossVectors(K.fk[s],f);if(s==='r')n.negate();n.addScaledVector(f,-n.dot(f)).normalize();K.palm[s]={inv:new T.Matrix4().makeBasis(f,n,new T.Vector3().crossVectors(f,n)).invert()}}
@@ -118,7 +120,15 @@ function sit(K,g){const B=K.B,q=_kq,P=g.seat!=null?Object.assign({},KSIT,KSOFA):
   K.root.localToWorld(_h);_p.set(sg*.3,-1,.1);_p.transformDirection(K.root.matrixWorld);reach(K,s,_h,_p)}
  fingers(K,8)}
 const _jw=new T.Vector3(),_jv=new T.Vector3(),_ja=new T.Vector3(),_jp=new T.Vector3(),_jq=new T.Quaternion();
+const _ew=new T.Vector3(),_ev=new T.Vector3(),_ea=new T.Vector3(),_es=new T.Vector3(),_eq=new T.Quaternion();
+function earSw(K,dt){const U=K.earU;if(!U||!(dt>0))return;dt=Math.min(.1,dt);const hb=K.B.head;hb.updateWorldMatrix(true,false);_ew.set(0,EAR.tip,0).applyMatrix4(hb.matrixWorld);
+const S=K.earS||(K.earS={p:new T.Vector3(),w:new T.Vector3(),a:_ew.clone(),u:new T.Vector3()}),sc=hb.getWorldScale(_es).x;if(S.a.distanceTo(_ew)>10*sc){S.p.set(0,0,0);S.w.set(0,0,0);S.u.set(0,0,0);S.a.copy(_ew)}
+ _ev.subVectors(_ew,S.a).divideScalar(dt);S.a.copy(_ew);_ea.subVectors(_ev,S.u).divideScalar(dt);S.u.copy(_ev);if(_ea.length()>EAR.amax)_ea.setLength(EAR.amax);   /* 머리 가속도(세계 좌표). 일정하게 걸을 때는 0 → 귀가 제자리로 */
+ const n=Math.max(1,Math.round(dt*240)),h=dt/n;for(let i=0;i<n;i++){S.w.addScaledVector(S.p,-EAR.K*h).addScaledVector(S.w,-EAR.C*h).addScaledVector(_ea,-h);S.p.addScaledVector(S.w,h)}   /* p: 귀 끝이 제자리에서 밀린 양 */
+ _ev.copy(S.p).applyQuaternion(hb.getWorldQuaternion(_eq).invert()).multiplyScalar(EAR.gain/sc);_ev.y*=.3;{const m=Math.min(1,K.mv||0)*EAR.gait;_ev.x+=Math.sin(K.ph)*m;_ev.z+=Math.sin(K.ph*2)*m*.7}   /* 걸음에 맞춘 출렁임(일정하게 걸을 때는 머리 가속도가 거의 없어 따로 더함) */
+ if(_ev.length()>EAR.max)_ev.setLength(EAR.max);U.value.copy(_ev)}
 function jig(K,dt,gain){
+ earSw(K,dt);
  const B=K.B,R=K.root;if(!B.breast_l||!(dt>0))return;dt=Math.min(.1,dt);
  const J=K.J||(K.J={s:{},w:new T.Vector3(),v:new T.Vector3(),g:new T.Vector3(),ok:false});
  for(const sd of ['l','r']){const bn=B['breast_'+sd],S=J.s[sd]||(J.s[sd]={rest:bn.position.clone(),p:null,v:new T.Vector3()});bn.position.copy(S.rest)}

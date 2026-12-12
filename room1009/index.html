@@ -200,13 +200,14 @@ async function loadKay(){
   const wl=new T.Mesh(new T.PlaneGeometry(6,4),new T.MeshStandardMaterial({color:0x2a1a1c,roughness:1}));wl.position.set(.55,2,-2.2);sc.add(wl);
   const lamp=new T.PointLight(0xffc68a,1.4,7);lamp.position.set(1.8,1.9,-1.2);sc.add(lamp);
   const glow=new T.Mesh(new T.CircleGeometry(.18,24),new T.MeshBasicMaterial({color:0xffe2b0}));glow.position.set(1.9,1.6,-2.18);sc.add(glow);K.env=[fl,wl,glow];K.clear=a=>r.setClearColor(0x1a1014,a)}
- const OD='outfits/',getJ=async u=>(await fetch(OD+u+'?v=hi16')).json();   /* v: 몸·옷 파일을 한꺼번에 바꿀 때 올린다(옛 몸과 새 옷이 섞여 받아지면 숨김 번호가 어긋남) */
+ const OD='outfits/',getJ=async u=>(await fetch(OD+u+'?v=hi17')).json();   /* v: 몸·옷 파일을 한꺼번에 바꿀 때 올린다(옛 몸과 새 옷이 섞여 받아지면 숨김 번호가 어긋남) */
  const [M,OL]=await Promise.all([getJ('base.json'),getJ('list.json')]);const g2=new T.Group();g2.scale.setScalar(0.1);g2.position.x=0.55;{let mn=1e9;for(const m of M.meshes)for(const p of m.pos)mn=Math.min(mn,p[1]);g2.position.y=-mn*0.1+0.01}g2.userData.y0=g2.userData.yb=g2.position.y;sc.add(g2);
  const bones=[],BB={};for(const bd of M.bones){const bn=new T.Bone();bn.name=bd.name;const ph=bd.parent?M.bones.find(x=>x.name===bd.parent).head:[0,0,0];
   bn.position.set(bd.head[0]-ph[0],bd.head[1]-ph[1],bd.head[2]-ph[2]);if(bd.parent)BB[bd.parent].add(bn);else g2.add(bn);BB[bd.name]=bn;bones.push(bn)}
  g2.updateWorldMatrix(true,true);const skel=new T.Skeleton(bones);const L=new T.TextureLoader();const TX={};
  const tex=f=>TX[f]||(TX[f]=new Promise((res,rej)=>{const x=L.load(OD+f,()=>{x.encoding=T.sRGBEncoding;x.anisotropy=4;res(x)},undefined,rej)}));
  let bodyG=null,bodyIdx=null,BM=null;   // BM: 처음(회전 0) 붙인 기준. 갈아입을 때 K가 돌아 있어도 옷이 어긋나지 않게
+ const EARU={value:new T.Vector3()},EAR={K:260,C:7,gain:.6,max:.4,tip:2,amax:40};   // 바니걸 귀 흔들림: 머리 뼈 위 귀 끝 자리를 용수철로 따라감(세기 gain, 최대 max 모델 단위)
  const build=async(m,tf)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(m.pos.flat(),3));g.setAttribute('uv',new T.Float32BufferAttribute(m.uv.flat(),2));g.setIndex(m.idx);
   if(m.n)g.setAttribute('normal',new T.Float32BufferAttribute(m.n,3));else g.computeVertexNormals();
   g.setAttribute('skinIndex',new T.Uint16BufferAttribute(m.skinIndex,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(m.skinWeight,4));
@@ -215,6 +216,7 @@ async function loadKay(){
   const mat=new T.MeshStandardMaterial({map:t,skinning:true,roughness:m.name=='eyes'?0.2:(m.rough??0.75),side:(m.alpha||m.double)?T.DoubleSide:T.FrontSide,transparent:!!m.alpha,alphaTest:m.alpha?0.35:0,depthWrite:!m.alpha||m.name=='hair'});
   if(m.name=='tee'){mat.emissive=new T.Color(0x3a3a3a);mat.emissiveMap=t;mat.roughness=0.95}
   if(m.name=='body'){mat.roughness=0.52;mat.emissive=new T.Color(0x120503);mat.emissiveMap=t;bodyG=g;bodyIdx=m.idx.slice()}
+  if(m.sway){g.setAttribute('aSway',new T.Float32BufferAttribute(m.sway,1));mat.onBeforeCompile=sh=>{sh.uniforms.uEar=EARU;sh.vertexShader='attribute float aSway;uniform vec3 uEar;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed+=uEar*aSway*aSway;')}}   // 귀 흔들림(2026-12-12 바니걸 귀): 점마다 무게 sway(밑 0 → 끝 1)만큼 uEar로 밀림
   if(m.name=='earrings'){mat.metalness=0.4;mat.roughness=0.28;mat.emissive=new T.Color(0x2a1d05)}
   if(m.col){const c=[];for(const v of m.col)c.push(v,v,v);g.setAttribute('color',new T.Float32BufferAttribute(c,3));mat.vertexColors=true}
   const add=(mt,ord)=>{const me=new T.SkinnedMesh(g,mt);me.frustumCulled=false;me.renderOrder=ord;g2.add(me);me.updateMatrixWorld(true);me.bind(skel,BM||me.matrixWorld);if(!BM)BM=me.bindMatrix.clone();out.push(me)};
@@ -379,11 +381,15 @@ async function loadKay(){
    arms:{l:{raise:-31+br*0.8,fwd:4,elbow:6,twist:20},r:{raise:-31+br*0.8,fwd:4,elbow:6,twist:20}}};
   if(K.towel){P.arms.l={raise:-9,fwd:13,elbow:124,twist:20,fore:-5,wrist:-35};P.handL={f:[40,50,58,65],t:30}}   // 수건: 왼손으로 가슴 앞 끝자락을 감싸쥠(2026-12-06 사용자, 하드1 값)
   if(K.pose)K.pose(P,now,t);if(K.towel){P.arms=Object.assign({},P.arms,{l:{raise:-9,fwd:13,elbow:124,twist:20,fore:-5,wrist:-35}});P.handL={f:[40,50,58,65],t:30}}/*수건: 어떤 동작에서도 왼손은 수건을 쥠(2026-12-06 사용자 1번)*/setPose(P);g2.position.x=0.55+(K.ox||0)+(K.gx||0);g2.position.z=(K.oz||0)+(K.gz||0);if(K.reach>0&&K.grip)K.ik(K.grip.s,K.door.grip(K.grip.k),K.reach);if(K.post)K.post(now,t);g2.updateWorldMatrix(true,true);if(BB.breast_l){const J=K.jig||(K.jig={t:null,s:{}}),KS=170,C=9,MX=.9*.1*.35;for(const sd of ['l','r']){const bn=BB['breast_'+sd],S=J.s[sd]||(J.s[sd]={rest:bn.position.clone(),p:null,v:V(0,0,0)});bn.position.copy(S.rest)}g2.updateWorldMatrix(true,true);const dT=J.t==null?0:Math.min(.1,t-J.t);J.t=t;for(const sd of ['l','r']){const bn=BB['breast_'+sd],S=J.s[sd],a=bn.getWorldPosition(V(0,0,0));if(!S.p)S.p=a.clone();const n=Math.max(1,Math.round(dT*240));for(let i=0;i<n&&dT>0;i++){const h=dT/n,acc=a.clone().sub(S.p).multiplyScalar(KS).addScaledVector(S.v,-C);S.v.addScaledVector(acc,h);S.p.addScaledVector(S.v,h)}const off=S.p.clone().sub(a);if(off.length()>MX){off.setLength(MX);S.p.copy(a).add(off)}bn.position.copy(bn.parent.worldToLocal(a.add(off)))}g2.updateWorldMatrix(true,true)}   // 가슴 출렁임(2026-12-06 사용자 승인 K=170 C=9, 최대 약 3cm)
+  if(worn.some(me=>me.geometry.attributes.aSway)){const hb=BB.head,E=K.ear||(K.ear={t:null,p:V(0,0,0),w:V(0,0,0),u:V(0,0,0),a:null}),a=V(0,EAR.tip,0).applyMatrix4(hb.matrixWorld),dT=E.t==null?0:Math.min(.1,t-E.t);E.t=t;if(!E.a||E.a.distanceTo(a)>1){E.p.set(0,0,0);E.w.set(0,0,0);E.u.set(0,0,0);E.a=a.clone()}
+   if(dT>0){const u=a.clone().sub(E.a).divideScalar(dT),ac=u.clone().sub(E.u).divideScalar(dT);E.u.copy(u);E.a.copy(a);if(ac.length()>EAR.amax)ac.setLength(EAR.amax);   /* 머리 가속도. 일정하게 움직일 때는 0 → 귀가 제자리로 */
+    const n=Math.max(1,Math.round(dT*240)),h=dT/n;for(let i=0;i<n;i++){E.w.addScaledVector(E.p,-EAR.K*h).addScaledVector(E.w,-EAR.C*h).addScaledVector(ac,-h);E.p.addScaledVector(E.w,h)}}   /* p: 귀 끝이 제자리에서 밀린 양 */
+   const off=E.p.clone().applyQuaternion(hb.getWorldQuaternion(new T.Quaternion()).invert()).multiplyScalar(EAR.gain/hb.getWorldScale(V(0,0,0)).x);off.y*=.3;if(off.length()>EAR.max)off.setLength(EAR.max);EARU.value.copy(off)}   // 바니걸 귀 흔들림(2026-12-12 사용자 요청)
  cam.position.set(0.55,K.cam.y,K.cam.d);cam.lookAt(0.55,K.cam.ly,0);r.render(sc,cam)};
  K.draw=()=>{const was=K.run;K.run=true;last=0;frame(performance.now());K.run=was};   // 지금 바로 한 장 그리기(CSS 문을 3D 문으로 바꾸는 순간에 씀)
  K.start=()=>{if(K.run)return;K.run=true;requestAnimationFrame(frame)};K.stop=()=>{K.run=false};
  K.BB=BB;K.T=T;K.pt=(n,o)=>{g2.updateWorldMatrix(true,true);return BB[n].getWorldPosition(V(0,0,0)).add(V(...o).applyQuaternion(g2.quaternion))};   // 뼈 위치 + 몸 기준 오프셋(m, x=K의 왼쪽 y=위 z=앞)
- K.V=V;
+ K.V=V;K.earU=EARU;
  K.ok=true;if(/[?&]dbg/.test(location.search))window.K=K;
 }
 const kayReady=loadKay().catch(e=>{console.warn('K 3D 실패, 사진으로',e)});

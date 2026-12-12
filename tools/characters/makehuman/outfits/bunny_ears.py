@@ -74,6 +74,6 @@ def pack(m, Ps, Us, Fs):
     m['pos'] = P.round(4).tolist(); m['uv'] = np.vstack(Us).round(4).tolist(); m['idx'] = F.ravel().tolist(); m['n'] = n.round(3).ravel().tolist()
     m['skinIndex'] = [22, 0, 0, 0] * len(P); m['skinWeight'] = [1.0, 0, 0, 0] * len(P); m.pop('col', None)
 for m in O['meshes']:
-    if m['name'] == 'ears': pack(m, PO, UO, FO)
-    if m['name'] == 'earin': pack(m, PI, UI, FI)
+    if m['name'] == 'ears': pack(m, PO, UO, FO); m['sway'] = [round(v, 3) for u, v in m['uv']]   # sway: 흔들림 무게(귀 밑 0 → 끝 1, 머리띠 0)
+    if m['name'] == 'earin': pack(m, PI, UI, FI); m['sway'] = [round(0.1 + 0.8 * v, 3) for u, v in m['uv']]
 json.dump(O, open(DST, 'w'), separators=(',', ':'))
