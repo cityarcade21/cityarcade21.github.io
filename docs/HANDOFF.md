@@ -18,7 +18,8 @@
 - 사용자 선택(2026-12-12): 이름 OAK, 소개 문구 "Grows on you.", 말투 = 느긋하고 다정한 짧은 말 + 나무·계절 비유
 - 사용자 지시(2026-12-12): 고르기 순서 OAK 8번째·BESS 9번째 → PO14(session_01CejgdBfsQUKoXnehWan7Qk)에 게임 연결 요청함(커밋 51c10624, 대사는 잭 대사에 이름만 바꿔 임시). 반영은 `git fetch origin main` 후 CHANGELOG로 확인
 - 대사 초안 `docs/OAK_LINES.md` 182줄(승인 전), 목소리 후보 `docs/mockups/oak_voice_ABCD.mp3`(Kokoro A am_fenrir .85 / B bm_george .86 / C am_michael .88 / D bm_lewis .84, 사용자 선택 전)
-- 남은 것: 목소리 고르기 → 대사 승인 → 목소리 182개 `sfx/oak/`(tools/voice/navis_lines.py 방식) → PO에 대사·목소리 연결 요청, 연결 뒤 실제 주소 확인(?char=oak)
+- 사용자 선택(2026-12-12 "2 1"): 목소리 B(bm_george .86), 대사 182줄 그대로 승인 → `sfx/oak/` 182개(2.5MB, `tools/voice/oak_lines.py`) 만들고 PO14에 대사·목소리 연결 요청함. CLAUDE.md에 "목소리 후보는 짧게씩만" 규칙 추가(다음 배포 때 main에 합칠 것)
+- 남은 것: 연결·배포 뒤 실제 주소 확인(?char=oak 카드·걷기·운전석·목소리)
 
 ## 새 인물 "공주" (2026-12-11 시작, 게임에는 아직 넣지 않음)
 
