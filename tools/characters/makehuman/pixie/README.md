@@ -554,3 +554,6 @@
 - 게임 반짝이 조각 후보 A~D(사용자 선택 대기): `sparkle_mock.html?d=78&cy=8.6`. A 날개 가루 / B 요술봉 꼬리 / C 발걸음 자국 / D 몸 둘레 큰 조각
 - 운전게임 요정 대사·목소리: **이미 됨**(PO13이 만들어 0.366으로 배포. docs/PIXIE_LINES.md 182줄, af_jessica 1.1, sfx/pixie/). 픽시16이 모르고 목소리 후보 샘플을 보냈으나 쓸 필요 없음
 - 이름·소개 문구(사용자 선택 대기): 지금 PIXIE / 'Small but trouble'(임시)
+- (2026-12-12 사용자 선택 "1 1 1") 반짝이 **A 날개 가루** 확정 → index.html kayInst 요정 구역 `K.dust`(Points 22개, spine_03 뼈에 붙임), `kayDust(K,dt)`를 kayWalk 첫머리에서 부름, 운전석 인물은 숨김. 고르기 카드·카지노에는 넣지 않음. 이름 **PIXIE**, 소개 문구 **'Small but trouble'** 확정(임시 아님). 로컬 `tools/tests/pixie_game_shot.js` 오류 없음
+- 사진 20장 다시 찍음(새 머리 길이·v56 가슴 자리·목 85%·키 158, 5장 요술봉). 파일로만 보냄. 알아 둘 것: scale.py는 `M.earcrystal`(귀걸이 반짝임 자리)을 같이 줄이지 않아 사진용 모델에서 손으로 맞춤
+- 배포 요청: 48a92b4(목·키 + 카지노 요술봉) 보냄, 그 뒤 날개 가루를 다시 요청. **실제 주소 확인 남음**(?char=pixie 카드·걷기에서 목·키·날개 가루, casino/?special=pixie 요술봉)

@@ -4736,6 +4736,10 @@ function kayInst(M){
         const w=new T.Group();w.add(new T.Mesh(new T.ShapeGeometry(sh,10),wm),new T.LineLoop(new T.BufferGeometry().setFromPoints(sh.getPoints(14).map(q=>new T.Vector3(q.x,q.y,0))),em));w.children.forEach(o=>{o.frustumCulled=false;o.renderOrder=9});
         w.scale.set(sg*u,u,u);w.rotation.z=sg*ang;w.rotation.y=sg*.5;w.position.set(sg*.3*u,dy*u,-1.1*u);wg.add(w)}
       B.spine_03.add(wg);K.wings=wg;
+      {const N=22,dg=new T.BufferGeometry(),dc=document.createElement('canvas');dc.width=dc.height=64;const dx=dc.getContext('2d');dx.translate(32,32);dx.fillStyle='#fff';for(let i=0;i<2;i++){dx.rotate(Math.PI/2*i);dx.beginPath();dx.moveTo(0,-30);dx.quadraticCurveTo(2,-2,30,0);dx.quadraticCurveTo(2,2,0,30);dx.quadraticCurveTo(-2,2,-30,0);dx.quadraticCurveTo(-2,-2,0,-30);dx.fill()}   // 요정 반짝이 A 날개 가루(2026-12-12 사용자 선택, pixie/sparkle_mock.html): 날개 뒤에서 잔잔히 흘러내림. 점 22개 한 번에 그림
+       dg.setAttribute('position',new T.BufferAttribute(new Float32Array(N*3),3));dg.setAttribute('color',new T.BufferAttribute(new Float32Array(N*3),3));
+       const du=new T.Points(dg,new T.PointsMaterial({map:new T.CanvasTexture(dc),size:.085,vertexColors:true,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));du.frustumCulled=false;du.renderOrder=11;
+       du.userData.s=Array.from({length:N},(_,i)=>({sg:i%2?1:-1,x:1+3.6*Math.random(),z:-1.2-1.5*Math.random(),y:1.2-Math.random(),ph:Math.random(),sp:.22+.2*Math.random(),k:.55+.45*Math.random()}));B.spine_03.add(du);K.dust=du;kayDust(K,0)}
       // 요술봉 A 별 봉(2026-12-11 요정13 사용자 선택 "1 1 1", 시안 tools/characters/makehuman/pixie/wand_mock.html): 오른손뼈에 붙여 쥔다. 걸을 때만 보이고 운전석에서는 숨김(kaySeat). 고르기 카드(chars/idle.js)에도 같은 모양
       if(B.hand_r){const h=n=>new T.Vector3().fromArray(BD[n].head),hd=dirOf('hand_r').normalize(),fk=K.fk.r,palm=hd.clone().applyAxisAngle(fk,-Math.PI/2);
         const Lw=2.3,lm=(c,e)=>new T.MeshLambertMaterial({color:c,emissive:e}),wd=new T.Group(),sf=new T.Mesh(new T.CylinderGeometry(.04,.05,Lw+.45,8),lm(0xe9edf5,0x666b77)),sh=new T.Shape();sf.position.y=(Lw-.45)/2;
@@ -4756,7 +4760,7 @@ function loadKay(){
 const KS={y:-.02,z:.09,back:14,one:0};   // 2026-12-06 사용자 선택 2번(살짝 기대어 앉음). 시안 docs/mockups/kay_drive_cands.jpg
 function kaySeat(inner,parts,m){
   kayModel().then(M=>{const I=kayInst(M),K=I.K,B=K.B,q=_kq,old=m.P.root;
-    I.root.position.set(.42,.74-K.g2.position.y-(B.Root.position.y+K.py)*KSC+KS.y,-.5+KS.z);I.root.visible=old.visible;if(K.wand)K.wand.visible=false;/* 요정 요술봉은 운전 중 숨김 */inner.add(I.root);inner.remove(old);m.P.root=I.root;m.KD=I;if(m.T)m.T0=m.T;m.T=null;if(!kaySeat.L.some(a=>a[2]===m))kaySeat.L.push([inner,parts,m]);
+    I.root.position.set(.42,.74-K.g2.position.y-(B.Root.position.y+K.py)*KSC+KS.y,-.5+KS.z);I.root.visible=old.visible;if(K.wand)K.wand.visible=false;/* 요정 요술봉은 운전 중 숨김 */if(K.dust)K.dust.visible=false;inner.add(I.root);inner.remove(old);m.P.root=I.root;m.KD=I;if(m.T)m.T0=m.T;m.T=null;if(!kaySeat.L.some(a=>a[2]===m))kaySeat.L.push([inner,parts,m]);
     for(const s of ['l','r']){const sg=s==='l'?1:-1;
       B['thigh_'+s].quaternion.setFromAxisAngle(_kX,-88*DEG).multiply(q.setFromAxisAngle(_kZ,-sg*3*DEG));B['calf_'+s].quaternion.setFromAxisAngle(_kX,36*DEG);B['foot_'+s].quaternion.setFromAxisAngle(_kX,(-30+(K.heel?K.heel.foot:0))*DEG);if(K.heel&&K.heel.toe)B['ball_'+s].quaternion.setFromAxisAngle(_kX,-K.heel.toe*DEG);   // 다리를 앞으로 뻗어 발이 차 바닥 아래로 나오지 않게(1.1배에서 신발이 차 밑으로 보였음)
       ['index','middle','ring','pinky'].forEach(f=>{for(const j of ['01','02','03'])B[f+'_'+j+'_'+s].quaternion.setFromAxisAngle(K.fk[s],sg*((KS.one&&s==='l')?18:55)*DEG)})}
@@ -4799,7 +4803,9 @@ const KW=window.__KW={A:.36,add:5,bob:.65,len:1.5,sp:2};   // 2026-12-06 사용�
 const KA=window.__KA={kay:{l:{r:-29,f:6,e:14,t:25},r:{r:-30,f:5,e:12,t:22},cl:0},jack:{l:{r:-21,f:-3,e:8,t:0},r:{r:-21,f:-3,e:8,t:0},cl:-7,fz:-18,rt:0,fzr:.5,clr:1,swr:1.25,run:{l:{r:-36,f:6,e:24},r:{r:-36,f:6,e:24}}}};   // run·clr·swr: 달릴 때만 팔을 몸에 붙이고 팔꿈치 더 굽힘·쇄골 케이처럼·흔들기 1.25배(2026-12-10 사용자 선택 4번, 시안 docs/mockups/jack_run_arm_cands.jpg)   // rt: 달릴 때 팔 비틀기 기준(케이 25). 잭은 0이라 케이 기준을 쓰면 -25도로 비틀려 팔이 옆으로 뻗쳤음(2026-12-09 사용자 "뛸 때 팔이 이상함"). fzr 1: 달릴수록 아래팔 안쪽 접기를 없앰   // fz: 아래팔을 안쪽으로 접는 각도(2026-12-08 사용자 선택 2번 "팔꿈치 안 벌어지게 일자로", 시안 docs/mockups/jack_elbow_cands.jpg)
 KA.pixie=Object.assign({},KA.kay,{nk:14,sb:6});   // 요정: 목을 14도 세우고 어깨를 6도 뒤로(2026-12-12 사용자 선택 C·A, 거북목·어깨 말림 고침)
 KA.blackred=KA.jack;   // 블랙레드 팔 자세는 잭 값으로 시작(2026-12-10)
-function kayWalk(K,dt,sp){
+function kayDust(K,dt){const d=K.dust,P=d.geometry.attributes.position,C=d.geometry.attributes.color;K.dt=(K.dt||0)+dt;
+  d.userData.s.forEach((q,i)=>{const u=(K.dt*q.sp+q.ph)%1,f=Math.sin(u*Math.PI)*q.k*(.75+.25*Math.sin(K.dt*9+i));P.setXYZ(i,q.sg*(q.x+.5*u),q.y-6.5*u*u,q.z-.8*u);C.setXYZ(i,.92*f,.97*f,f)});P.needsUpdate=C.needsUpdate=true}
+function kayWalk(K,dt,sp){if(K.dust&&K.dust.visible)kayDust(K,dt);
   if(window.__kf){const f=window.__kf;sp=f.sp;dt=0;K.mv=clamp(sp/1.2,0,1);K.run=clamp((sp-KW.sp-.6)/3,0,1);K.ph=f.ph}   // 시험용: 자세를 멈춰 찍기(tools/tests/kay_run_sheet.js)
   const B=K.B,q=_kq;K.mv+=(clamp(sp/1.2,0,1)-K.mv)*Math.min(1,dt*9);K.run+=(clamp((sp-KW.sp-.6)/3,0,1)-K.run)*Math.min(1,dt*7);
   const mv=K.mv,run=K.run;if(sp>.1)K.ph+=dt*sp/(KW.len+(1.35+KR.len-KW.len)*run)*6.2832;
