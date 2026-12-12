@@ -957,3 +957,4 @@
 - (0.362) 2026-12-12 배포: 요정 고르기 카드 요술봉 세워 들기(idle.js v=362) + 딥다크 가슴 둥글게·코르셋 윗선 테두리 없앰·가슴 출렁임 뼈
 - (0.362) 2026-12-12 Pages 배포 단계 시간 초과(빌드는 성공)·다시 돌리기도 대기에 멈춰 이 줄로 다시 올림
 - 2026-12-11 세리나6: 세리나 전용 대사 182줄(SLINES, docs/SERENA_LINES.md, 말투 불같은 자신감)·목소리 sfx/ember(af_sarah, 재생 음량 .88)·자막 켬
+- 2026-12-12 세리나6: 세리나 가슴 크기 지금의 0.55배(사용자 선택 B, ember.json maxcup 4개, 시안 docs/mockups/serena_bust_size.jpg) → chars/ember/ember_game.json·img/chars/ember.webp 다시 만듦
