@@ -13,7 +13,7 @@ add('m004','손바닥 내밀며 "잠깐"',{k:[{t:500,e:E.out,ik:{r:['spine_03',[
 add('m005','검지로 너를 가리키기',{k:[{t:600,e:E.out,ik:{r:['spine_03',[-.26,.2,.38],[-1,-1,-.3]]},p:{handR:FI.point,head:[3,0,-5]},f:F.smirk,aim:.6,h:1500},{t:700,ik:{},h:100}]});
 add('m006','검지 까딱까딱 "안 돼"',{k:[{t:600,ik:{r:['spine_03',[-.12,.22,.36],[-1,-1,-.3],wob('x',.045,2.2)]},p:{handR:FI.point,head:[0,0,-6]},f:F.sly,h:1800},{t:600,ik:{},h:100}]});
 add('m007','쉿 (검지를 입술에)',{k:[{t:800,ik:{r:at(H.lipsR,[0,0,.04])},p:{handR:FI.shh,head:[4,0,5]},f:F.shush,h:1800},{t:700,ik:{},f:F.smile,h:300}]});
-add('m008','엄지 척',{k:[{t:600,e:E.out,ik:{r:['spine_03',[-.26,.16,.32],[-1,-1,-.2]]},p:{handR:T,arms:{r:{wrist:-70}},head:[0,0,6]},f:F.grin,h:1500},{t:700,ik:{},p:{arms:{r:{wrist:0}}},h:100}]});
+add('m008','엄지 척',{k:[{t:600,e:E.out,ik:{r:['spine_03',[-.26,.16,.32],[-1,-1,-.2]]},p:{handR:T,arms:{r:{wrist:-70}},head:[0,0,6]},f:F.grin,h:1500},{t:700,ik:{},p:{arms:{r:{wrist:0,raise:-28}}},h:100}]});
 add('m009','오케이 사인',{k:[{t:700,ik:{r:['spine_03',[-.2,.3,.28],[-1,-1,-.3]]},p:{handR:FI.ok,head:[0,-6,7]},f:F.winkR,h:1600},{t:700,ik:{},f:F.smile,h:100}]});
 add('m010','얼굴 옆 브이',{k:[{t:700,ik:{r:at(H.cheekR,[-.12,.04,.0])},p:{handR:FI.peace,head:[0,0,10],spine:[0,0,4]},f:F.grin,h:1700},{t:700,ik:{},h:100}]});
 add('m011','"전화해" 손짓',{k:[{t:700,ik:{r:at(H.earR,[-.07,-.04,.04])},p:{handR:FI.call,head:[0,0,8]},f:F.winkR,h:1700},{t:700,ik:{},f:F.smile,h:100}]});
