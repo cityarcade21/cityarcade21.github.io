@@ -6,7 +6,7 @@ B = [b['name'] for b in d['bones']]
 m = [x for x in d['meshes'] if x['name'] == 'body'][0]
 P = np.array(m['pos']); I = np.array(m['idx']).reshape(-1, 3)
 si = np.array(m['skinIndex']).reshape(-1, 4); sw = np.array(m['skinWeight']).reshape(-1, 4)
-LOOK = dict(smooth=20, puff=0.16, nose=0.1, head=1.45, headw=0.14, cheek=0.0, lip=14, seam=8.93, lid=25, toes=25)   # 몸은 B(굵은 줄기, 2026-12-12 사용자 선택)
+LOOK = dict(smooth=20, puff=0.16, nose=0.1, head=1.45, headw=0.14, cheek=0.0, lip=14, seam=8.93, lid=25, toes=25, footw=1.22)   # 몸은 B(굵은 줄기, 2026-12-12 사용자 선택)
 if os.environ.get('OAK_LOOK'): LOOK.update({k: v for k, v in json.load(open(os.environ['OAK_LOOK'])).items() if k in LOOK})
 wsum = lambda pred: (sw * np.array([pred(n) for n in B])[si]).sum(1)
 W_fing = wsum(lambda n: n.startswith(('index', 'middle', 'ring', 'pinky', 'thumb', 'hand')))
@@ -56,6 +56,11 @@ x, y, z = Q.T
 w = np.clip((8.6 - y) / 0.4, 0, 1) * (1 - np.clip(fing * 2, 0, 1)) * np.clip((y + 7.0) / 0.4, 0, 1)
 Q0 = Q.copy(); Q = smooth(Q, w, LOOK['smooth'])
 Q += normals(Q) * (LOOK['puff'] * w)[:, None]
+# 발: 옆으로 넓혀 밑동처럼
+x, y, z = Q.T; W_ft = np.clip(wsum(lambda n: n.startswith(('foot', 'ball')))[first] * 1.5, 0, 1)
+for sg in (1, -1):
+    k = (x * sg > 0) & (W_ft > 0); cxf = np.average(x[k], weights=W_ft[k])
+    Q[k, 0] = cxf + (x[k] - cxf) * (1 + (LOOK['footw'] - 1) * W_ft[k])
 # 머리 위: 늘리고 조금 넓힘(줄기 끝)
 x, y, z = Q.T; hd = (y > 10.0) & (np.abs(x) < 1.2) & (fing < 0.1)
 t = np.clip((y[hd] - 10.0) / 1.0, 0, 1)

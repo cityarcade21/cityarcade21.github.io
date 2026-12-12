@@ -44,26 +44,37 @@ rs = np.random.RandomState(7)
 hv = P[(W_head > 0.5)]; top = hv[:, 1].max(); hc = hv[hv[:, 1] > top - 1.2]; cx, cz = 0.0, (hc[:, 2].max() + hc[:, 2].min()) / 2
 rx = (hc[:, 0].max() - hc[:, 0].min()) / 2; rz = (hc[:, 2].max() - hc[:, 2].min()) / 2
 V, T, UVs = [], [], []
+# 가지 그림(oak_bark.png): 살갗과 같은 껍질 무늬를 원통으로 편 것(가로 = 둘레, 세로 = 길이)
+TW, TH = 128, 256
+uu, vv = np.meshgrid((np.arange(TW) + .5) / TW, (np.arange(TH) + .5) / TH)
+tp = np.stack([np.cos(2 * np.pi * uu.ravel()) * 0.3 + 5, vv.ravel() * 6.0 + 20, np.sin(2 * np.pi * uu.ravel()) * 0.3], 1)
+r_, c_, f_ = bark(tp, np.zeros(len(tp)), BH)
+BARK_, DARK_, LIGHT_ = (np.array(LOOK[k], float) for k in ('bark', 'dark', 'light'))
+t_ = np.clip((r_ - 0.25) / 0.5, 0, 1)[:, None]; col = (DARK_ * 1.25 * (1 - t_) + LIGHT_ * t_) * 0.45 + BARK_ * 0.55
+col *= (0.86 + 0.28 * f_)[:, None]; col = col * (1 - c_[:, None]) + DARK_ * 0.6 * c_[:, None]
+col *= (0.82 + 0.18 * vv.ravel())[:, None]   # 밑동 쪽을 조금 어둡게
+Image.fromarray(col.reshape(TH, TW, 3).clip(0, 255).astype(np.uint8)).save(OD + '/oak_bark.jpg', quality=90)
 GR = []   # 삼각형마다 조각 가운데(감기 방향 맞춤용)
-def shard(base, tip, w, th):
-    # 밑이 굵고 끝이 뾰족한 여섯 모 가지(마디마다 조금씩 휨)
+def shard(base, tip, w, th, V=V, T=T, UVs=UVs, GR=GR, out=None):
+    # 밑이 굵고 끝이 뾰족한 여섯 모 가지(마디마다 조금씩 휨). 그림 좌표는 둘레·길이
     ax = tip - base; L = np.linalg.norm(ax); a = ax / L
-    out = np.array([base[0] - cx, 0, base[2] - cz]); out = out / (np.linalg.norm(out) + 1e-9) if np.linalg.norm(out) > 0.05 else np.array([0, 0, 1.])
+    if out is None:
+        out = np.array([base[0] - cx, 0, base[2] - cz]); out = out / (np.linalg.norm(out) + 1e-9) if np.linalg.norm(out) > 0.05 else np.array([0, 0, 1.])
     s = np.cross(a, out); s /= np.linalg.norm(s); f = np.cross(s, a)
-    c0 = 0.12 + 0.25 * rs.rand(); bend = (s * (rs.rand() - .5) + f * (rs.rand() - .5)) * 0.3
+    v0 = rs.rand() * 0.45; bend = (s * (rs.rand() - .5) + f * (rs.rand() - .5)) * 0.3
     o = len(V); NS = 6; rings = ((0, 1.0), (0.4, 0.82), (0.75, 0.5))
     for t_, r_ in rings:
-        ph = rs.rand() * 0.5
-        for k in range(NS):
-            an_ = 2 * np.pi * k / NS + ph; rr = r_ * (0.85 + 0.3 * rs.rand())
-            V.append(base + a * L * t_ + bend * t_ * t_ + (s * w * np.cos(an_) + f * th * np.sin(an_)) * 0.5 * rr); UVs.append(ub(c0 + 0.45 * t_))
-    V.append(tip + bend); UVs.append(ub(0.92))
-    cen = base + a * L * 0.4
+        ph = 0.3; jit = 0.85 + 0.3 * rs.rand(NS)
+        for k in range(NS + 1):
+            an_ = 2 * np.pi * k / NS + ph; rr = r_ * jit[k % NS]
+            V.append(base + a * L * t_ + bend * t_ * t_ + (s * w * np.cos(an_) + f * th * np.sin(an_)) * 0.5 * rr); UVs.append([k / NS, v0 + 0.5 * t_])
+    V.append(tip + bend); UVs.append([0.5, v0 + 0.5])
+    cen = base + a * L * 0.4; W1 = NS + 1
     for r in range(2):
         for k in range(NS):
-            p, q = o + r * NS + k, o + r * NS + (k + 1) % NS
-            T.extend([(p, q, q + NS), (p, q + NS, p + NS)]); GR.extend([cen, cen])
-    for k in range(NS): T.append((o + 2 * NS + k, o + 2 * NS + (k + 1) % NS, o + 3 * NS)); GR.append(cen)
+            p, q = o + r * W1 + k, o + r * W1 + k + 1
+            T.extend([(p, q, q + W1), (p, q + W1, p + W1)]); GR.extend([cen, cen])
+    for k in range(NS): T.append((o + 2 * W1 + k, o + 2 * W1 + k + 1, o + 3 * W1)); GR.append(cen)
 ns = LOOK['spikes']; tips = []
 hall = P2[(W_head > 0.5)]
 def head_r(an, yy):   # 그 방향·높이에서 머리 겉면까지 거리
@@ -87,8 +98,22 @@ def fix_wind(V, T, cen_of):
         if np.dot(n, (V[a] + V[b] + V[c]) / 3 - cen_of(k)) < 0: T[k] = (a, c, b)
     return T
 T = fix_wind(V, T, lambda k: GR[k])
-crown = dict(name='crown', pos=V.round(4).tolist(), uv=UVs, idx=T.ravel().tolist(), tex='oak_gear.png', alpha=False, order=0,
+crown = dict(name='crown', pos=V.round(4).tolist(), uv=UVs, idx=T.ravel().tolist(), tex='oak_bark.jpg', mat=dict(roughness=1.0), alpha=False, order=0,
              skinIndex=[hd, 0, 0, 0] * len(V), skinWeight=[1, 0, 0, 0] * len(V))
+
+# ②-2 뿌리 발가락(roots): 발 앞에서 땅으로 뻗는 짧은 뿌리 세 가닥씩
+RV, RT, RU, RG, RS_ = [], [], [], [], []
+gy = P2[:, 1].min()
+for sg, n in ((1, 'l'), (-1, 'r')):
+    bl = BH['ball_' + n]; ft = (sw * (si == bi['ball_' + n])).sum(1) > 0.4
+    fz = P2[ft, 2].max() if ft.any() else bl[2] + 0.6
+    for da, ln_, w_ in ((-28, 0.75, 0.3), (2, 0.95, 0.36), (34, 0.8, 0.3)):
+        an = np.radians(da) * sg; dv = np.array([np.sin(an), 0, np.cos(an)])
+        base = np.array([bl[0] + dv[0] * 0.15, gy + 0.3, fz - 0.55]); tip = base + dv * ln_; tip[1] = gy + 0.05
+        n0 = len(RV); shard(base, tip, w_, w_ * 0.8, V=RV, T=RT, UVs=RU, GR=RG, out=np.array([0, 1., 0])); RS_ += [bi['ball_' + n]] * (len(RV) - n0)
+RV = np.array(RV); RT = fix_wind(RV, np.array(RT), lambda k: RG[k])
+roots = dict(name='roots', pos=RV.round(4).tolist(), uv=RU, idx=RT.ravel().tolist(), tex='oak_bark.jpg', mat=dict(roughness=1.0), alpha=False, order=0,
+             skinIndex=sum(([b, 0, 0, 0] for b in RS_), []), skinWeight=[1, 0, 0, 0] * len(RV))
 
 # ③ 큰 검은 눈 + 흰 반짝임: 얼굴 살갗에서 조금 띄운 타원판
 fr = P2[(W_head > 0.5) & (z > 0.7)]
@@ -171,7 +196,7 @@ leaves = dict(name='leaves', pos=LV.round(4).tolist(), uv=LU, idx=np.array(LT).r
               skinIndex=sum(([b, 0, 0, 0] for b in LS), []), skinWeight=[1, 0, 0, 0] * len(LV))
 for mm in d['meshes']:
     if mm['name'] == 'eyes': A_ = np.array(mm['pos']); A_[:, 2] -= 0.1; mm['pos'] = A_.round(4).tolist()   # 눈알을 뒤로(눈판 옆으로 안 비치게)
-d['meshes'] += [crown, bigeye] + ([leaves] if len(LV) else [])
+d['meshes'] += [crown, roots, bigeye] + ([leaves] if len(LV) else [])
 # 머리 전체 크기(hscale): 목 위쪽을 기준점에서 키움(뼈대는 그대로)
 if LOOK['hscale'] != 1 or LOOK['hwide'] != 1:
     c0 = np.array([0, 8.7, 0.45])

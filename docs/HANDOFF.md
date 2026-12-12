@@ -10,6 +10,13 @@
 - 이어서 할 순서: ① 엔진 `kayModel(ch)` 인물별로 받게 바꾸기 ② 효과 네 가지 ③ 놀람 동작 후보 3~4개 시안 → 사용자에게 번호로 묻기(길에서 나오는 자리·잦기, 카지노 대사·목소리도 함께) ④ 답 받은 것만 넣기 ⑤ 시험·배포 요청
 - 만들지 않는 것: 요정의 옷을 없애거나 부서지는 모양, 무릎 꿇고 우는 동작(README 참고)
 
+## 새 인물 OAK(참나무 인물) 진행 중 (2026-12-12, 세션 "새인물가오갤나무")
+
+- 브랜치 `claude/great-planck-4c3iwz`. 기록·만드는 법 전부 `tools/characters/makehuman/oak/README.md`. 실제 캐릭터 그대로가 아닌 새 인물(블랙레드·네이비스와 같은 방식)
+- 사용자 선택: 콘셉트 A 갈색 참나무 → 몸 B 굵은 줄기 → 얼굴 D 작은 눈 + 잔가지 눈썹(큰 눈은 "너무 크고 이상") → 근육 B 중간. 키 193cm
+- 끝난 것: 확정 모습 `docs/mockups/oak_final.jpg`, 게임용 가벼운 모델 `chars/oak/`(게임 미연결)
+- 남은 것: 이름·소개 문구·말투(사용자에게 물음), 대사·목소리, 게임 연결
+
 ## 새 인물 "공주" (2026-12-11 시작, 게임에는 아직 넣지 않음)
 
 - 기록·만드는 법 전부: `tools/characters/makehuman/princess/README.md`. 한 번에 만들기 `bash tools/characters/makehuman/princess/make_all.sh <작업폴더>`

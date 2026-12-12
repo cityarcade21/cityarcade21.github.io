@@ -28,4 +28,8 @@ python3 -I oak/shape_oak.py $O/r.json $O/r.json
 python3 -I oak/paint_oak.py $O/r.json $O/skin.jpg
 python3 -I oak/gear_oak.py $O/r.json $O/oak.json $O
 rm -f $O/r.json
+
+# 게임용 가벼운 모델(2026-12-12): 이·혀 빼고 삼각형 약 6,600개 → <출력>/game/oak_game.json + 그림 6장
+mkdir -p $O/game && HEADY=8.3 FACEW=100000 LIPS=0 SHARP=0 TARGET='{"body":5600,"eyes":120,"crown":420,"roots":180,"bigeye":260,"leaves":60}' python3 decimate.py $O/oak.json $O/tmp_game.json | tail -1 && LIPS=0 SHARP=0 python3 textures_game.py $O/tmp_game.json $O/game/ | tail -1 && rm -f $O/tmp_game.json
+mv $O/game/hero_game.json $O/game/oak_game.json
 echo "완료: MHDIR=$O MODEL=oak.json python3 gallery/run.py oak/stand_shots.json <접두어>"

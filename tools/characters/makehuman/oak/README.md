@@ -37,3 +37,11 @@
 - A 조금(펴기 12) / B 중간(8) / C 많이(5, V자 상체) / D 아주 많이(3, 가슴·등·어깨·위팔 근육 더함)
 - 잰 값(지금 확정 몸): 키 193cm(머리 끝), 머리 가지·잎까지 약 210cm, 몸 부피 약 84L(A 82 / B 86 / C 90 / D 100L)
 - 2026-12-12 사용자 선택: 근육 B(중간) → bodies/final.json·looks/final.json(make_oak.sh 기본값), 사진 docs/mockups/oak_final.jpg 다시 찍음
+
+## 다듬기 + 게임용 모델 (2026-12-12 사용자: "전부 다 하기")
+
+- 머리 가지에 살갗과 같은 껍질 무늬 그림(`oak_bark.jpg`, gear_oak.py가 만듦)을 입혀 이음매를 줄임. 가지는 둘레 7점 × 3마디(그림 좌표 = 둘레·길이)
+- 뿌리 발가락(roots): 발 앞에서 땅으로 뻗는 뿌리 세 가닥씩, ball_l·ball_r 뼈에 붙음. 발은 옆으로 넓힘(shape_oak.py footw 1.22)
+- 게임용: `chars/oak/oak_game.json` + 그림 6장(약 700KB, 삼각형 6,584: 몸 5,600·눈 120·가지 420·뿌리 180·눈판 204·잎 60). make_oak.sh 끝에서 만듦(`<출력>/game/`). FACEW=100000이어야 얼굴(입·코 자리)이 안 깨짐(2000이면 코 자리에 어두운 세모)
+- 비교 사진 `docs/mockups/oak_game_cmp.jpg`(위 원본, 아래 게임용). 흠: 게임용은 코 자리에 작은 홈이 남음
+- 아직 안 한 것: 게임 연결(index.html CHARS·kayModel·chars/idle.js WHO — 블랙레드·네이비스 연결 기록은 docs/HANDOFF.md), 이름·소개 문구·대사·목소리
