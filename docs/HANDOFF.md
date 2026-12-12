@@ -3,6 +3,18 @@
 새 대화에서 먼저 읽는 문서입니다. 작업 규칙은 `CLAUDE.md`에 있습니다.
 2026-12-04에 사용량을 줄이려고 짧게 나눴습니다. **이 문서만 읽고 시작하고, 아래 "주제별 문서"는 그 주제를 고칠 때만 읽습니다.**
 
+## 새 인물 NAVIS(네이비스, 5번째) 진행 중 (2026-12-11, 세션 "새인물 네뷸라")
+
+- 브랜치 `claude/sweet-cray-pnoyua`. 보라 피부 + 온몸 기계(검정 장갑판) 여성. 실제 캐릭터 그대로는 만들지 않고 새 인물로 함. 기록·시안 목록은 `tools/characters/makehuman/vega/README.md`(도구 폴더 이름만 vega)
+- 끝난 것: 모습·체형 확정, 게임용 가벼운 모델 `chars/navis/`(게임 미연결), 카드 3×2 배열 시안 `docs/mockups/navis_card_3x2.jpg`
+- 사용자 결정(2026-12-11): 고르기 카드 3×2 배열 a안(여섯째 칸 "곧 추가" 카드, NEXT 위 여백), 소개 문구 "Half machine". PO 세션에 게임 연결(카드 3×2 포함)을 요청함 → 결과는 git fetch로 확인
+
+- **진행(세션 "네이비스2", 2026-12-11)**: 사용자 선택 "1 1 1" = 목소리 A(Kokoro af_kore 속도 .92, 효과 없음)·말투 A(기계 보고형)·금속 발 A(매끈한 장갑 발). 금속 발은 `chars/navis/`에 적용함(부품 이름·그림 이름 그대로). 대사 `docs/NAVIS_LINES.md`(182줄)와 금속 발은 사용자 승인("1 1"), 목소리 `sfx/navis/` 182개(2.1MB) 만듦. PO9에 대사·목소리 연결을 요청함 → 반영은 git fetch 후 CHANGELOG로 확인. 남은 것: 연결 뒤 실제 주소에서 걷는 발 모습·목소리 확인, 도시별 대사는 안 만듦. 자세한 기록은 vega/README.md 맨 아래
+- **"네이비스3"에 넘김(2026-12-11 사용자: "가슴 크기·모양 조절, 벗겨서 조정")**: 가슴판(armor_chest·armor_glow)을 뺀 몸으로 가슴 크기·모양 후보 3~4개를 한 장에(A~D) 그려 고르게 하고, 고르면 판을 다시 씌워 `chars/navis/`를 갱신. 먼저 `bust-shape` 스킬을 읽을 것(벌어지지 않게). 지금 값은 `vega/bodies/final.json`. 판을 빼려면 looks에 plates를 끄면 판이 전부 사라지니 gear_vega.py에 가슴판만 끄는 값을 더하는 편이 나음
+- **가슴 확정(세션 "네이비스3", 2026-12-11)**: 사용자 선택 = 3단계 모양을 가운데로 모으고 둥글게 + 밑면 넓이 그대로 부피만 65%(`vega/bust_volume.py`, make_vega.sh `VG_BUSTZ`)(`breast-dist-decr` 1, `breast-point-decr` .5 추가) → `vega/bodies/final.json`·`chars/navis/` 갱신. 판을 다시 씌워 확인함(가슴판 아래 끝 들뜸 없음). 미리보기 꼭지는 연하게 칠하는 방식. 작은 가슴 후보(작고 둥글게·봉우리 등) 값은 vega/README.md 맨 아래
+- 다시 만들 때: 재료(MPFB2·기본 재료 zip)를 `tools/characters/makehuman/README.md` 1번 주소에서 받아 `<재료>/mpfb/mpfb/data`(zip 안 mpfb 폴더를 한 번 더 감싸거나 링크)와 `<재료>/sys/`로 두고 `bash tools/characters/makehuman/vega/make_vega.sh <재료> <출력>`(약 1~2분, 기본값이 확정 모습·체형). 가벼운 모델은 `<출력>/game/`에 나오며 `chars/navis/`에 복사
+- PO9(session_01CejgdCYsjgygpphoKtLtVL)에 게임 연결을 요청함(커밋 c0615f0b). 반영은 `git fetch origin main` 후 CHANGELOG로 확인. 연결 뒤 실제 주소 확인(?char=navis 카드·걷기·운전석)은 아직 안 함
+- 새 스킬 `bust-shape`(가슴 모양 규칙)가 생김: 체형을 다시 만질 때 먼저 읽을 것
 ## 세리나4 → "세리나5" 인수인계 (2026-12-11)
 
 - 브랜치 `claude/hopeful-keller-ecnbx8` @ 83175e1. 배포 요청 보냄(커밋 6c75bc6, 배포 세션). 0.360까지는 아직 안 들어감
@@ -346,6 +358,20 @@
 - 하던 일: 콜럼버스 서클 B안(가운데 기둥·분수·벤치·나무, 서쪽 쌍둥이 유리 탑, 북쪽 지구본, 메인 기념비). 커밋 c6ba6b96 배포 요청함(city.js v=57, extras.js v=51). **실제 주소에서 화면 확인은 아직 안 함** — 8번가에서 북쪽으로 들어가면 정면에 기둥, 센트럴 파크 사우스에서 서쪽을 보면 기둥 뒤 유리 탑
 - 화면 확인 요령: 실제 주소는 `?at=lon,lat`로 출발하면 가까운 길 한가운데에 놓여 원하는 방향이 잘 안 나온다. 로컬에서는 index.html의 `placeOnEdge(player,e7,...)` 뒤에 임시로 `xzTMP=x,z&hdTMP=각도`(앞 방향 = sin h, cos h; h=3.14가 북쪽) 코드를 넣고 찍은 뒤 커밋 전에 꼭 지운다. 시작 화면은 `window.__cityReady` 뒤 `#start`를 click()
 - 주의: extras.js?v 번호는 모든 도시가 같이 쓴다. main을 합칠 때 번호가 겹치면 하나 올린다. CHANGELOG 합칠 때 이미 번호 붙은 줄이 번호 없이 중복으로 남지 않게 본다
+
+## PO13 → PO14 인수인계 (2026-12-12)
+
+- 지금 PO 세션은 "PO14". 브랜치 `claude/po2-passenger-mission`(다른 세션 커밋도 올라옴. 푸시가 거절되면 fetch 후 merge)
+- PO13이 한 것(배포 세션에 요청함, 마지막 요청 커밋 0aae6745, main 0.365 합침. **실제 주소 확인은 아직** — 요청 때 실제 주소는 0.365. `git fetch origin main` 후 index.html에 `const PLINES=`·`const BLINES=`가 있으면 올라간 것)
+  - 요정(PIXIE) 전용 대사 182줄·목소리: 사용자 선택 목소리 B(Kokoro af_jessica 1.1, 후보 `docs/mockups/pixie_voice.mp3`), 말투 장난꾸러기 요정(사용자 승인). `docs/PIXIE_LINES.md`, `sfx/pixie/` 182개, index.html `PLINES`, 음량 .98, `tools/voice/pixie_lines.py`
+  - 블랙레드 전용 대사 114줄·목소리: 데드풀대사1 세션(끝남)이 만든 것을 브랜치 claude/beautiful-hamilton-1uxj4x @ 57ffb8d에서 가져와 연결. `docs/BLACKRED_LINES.md`, `sfx/blackred/` 114개, `BLINES`, 음량 .74. door 대사 없음 → `line()`이 없는 상황 키를 cargo·cruise로 돌림(다른 인물에게 없는 키도 같은 길), meta 6줄은 cruise에 30% 섞음
+  - 이제 게임 인물 7명(잭·케이·블랙레드·픽시·네이비스·딥다크·엠버) 모두 전용 대사·목소리 있음. 픽시·블랙레드·네이비스는 도시별 대사 없음
+  - 고르기 카드 이름·설명 줄 맞춤(`#chPanel #chList button` 위쪽 맞춤, 이름 줄 높이 24px). 로컬 3쪽 모두 같은 높이 확인
+  - 배포 뒤 확인할 것: 실제 주소 `?char=pixie`·`?char=blackred`에서 자막('Pixie:'·'Blackred:')과 sfx 파일 200, 고르기 화면 줄 맞춤. 시험 방법: `#start`를 눌러 시작(cities_smoke.js 방식) 후 #ksub·#toast q 글자와 sfx 응답을 봄. 소리 크기는 사용자 휴대폰으로만 확인 가능
+- 넘긴 일: 예전 상자 모양 군중(파리 광장·거리, 서울 무리, 잠실 일부, 맨해튼 MoMA, 전 도시 공원 무리 drawCrowd)을 새 행인 모습으로 바꾸기 → 어려운 일 14(사용자 선택 "전 도시 모두", 2026-12-11). 그 파일은 PO가 고치지 않음. 결과는 CHANGELOG·HANDOFF로 확인
+- **사용자가 답하지 않은 것(= 안 함)**: 블랙레드 카드 소개 문구. 지금 "Mercenary with a mouth"(데드풀대사1 세션에서 사용자 선택 3)로 들어가 있음. PO13이 영화 데드풀 별명과 거의 같다고 알리고 1 "Talks too much"로 되돌리기(권장) / 2 그대로 / 3 새 후보 4개를 물었으나 답 없음
+- 사용자가 안 고른 것(= 안 함): 남자 인물 고르기(A GOLEM·B GRIM·C ZORP·D UGG, 권장 D), 3D 시안 더 고치기, 옷 메뉴 카드 겹침·엔진 소리·행인 크기 실제 주소 확인, 쪽마다 카드 높이 맞추기(1쪽 269px, 2·3쪽 252px)
+- 나머지는 아래 "PO12 → PO13" 절 그대로
 
 ## PO12 → PO13 인수인계 (2026-12-11)
 
