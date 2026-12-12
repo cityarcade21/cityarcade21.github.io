@@ -1007,3 +1007,4 @@
 - 요정 반짝이 A 날개 가루: 걸을 때 날개 뒤에서 잔잔히 흘러내림(index.html kayInst K.dust·kayDust, 운전 중 숨김, 사용자 선택 A). 이름 PIXIE·소개 문구 'Small but trouble' 확정(사용자 선택)
 - 2026-12-12 네이비스4: NAVIS 손바닥 레이저(사용자 선택 B: 굵은 빔·한 손·왼손 받침, 시안 docs/mockups/navis_laser_ABCD.jpg). 걸을 때 X·왼쪽 클릭·휴대폰 새 버튼(t-atk, 부스터 자리)으로 쏨. 사거리 15m·폭 ±0.9m 가장 가까운 행인 한 명, 맞으면 충격파·뒤로 넘어짐·별+1. 휴대폰 공격 버튼은 모든 인물에(다른 인물은 PUNCH, 사용자 선택 2). 코드: index.html LZ·laser·stepLaser·kayLaser, sfx('laser')
 - (0.368) 2026-12-12 배포: 요정 날개 가루 + 인물 능력 4개(딥다크 검은 안개·악몽의 눈, 세리나 유성우·화염 고리) + 네이비스 손바닥 레이저·휴대폰 공격 버튼 #t-atk(다른 인물 PUNCH)
+- 2026-12-12 새 인물 OAK 게임 연결(8번째, 베스는 9번째): CHARS·heroChar·kayModel·KA(잭 값)·idle.js WHO·img/chars/oak.webp. 대사는 임시로 잭 대사에 이름만 Oak, 목소리·혼잣말 자막 끔(PO14)
