@@ -138,3 +138,13 @@
 - 대사 규칙(사용자 요청, 앞으로 모든 화): 베스도 영어, 대사 사이 0.2초 안팎으로 받아치기, 한 화에 대사 15~20줄
 - 남은 점: 4화 세리나 어깨 위 주황 빛이 작음, 4화 마지막 컷에서 세리나 가리키는 팔이 베스 머리에 가림, 4화 불길 손목 76°(1화에서 고른 불 A 자세)
 - 남은 일(나중에 물을 것): 5화 대본, 세리나 가슴 원뿔 모양 후보, 팔짱 다시 넣기
+
+## 5화 "손"(2026-12-12 촬영7, 34초 세로, 클로드 대본·사용자 승인, 5·6·7화 대본은 아래 "5~7화 대본")
+- 0~6.7 4화 끝 자리(케이 "Me? Why me?" → "Fine. Just my hand.") · 6.7 컷부터 셋이 문 앞(걷기 없이 컷으로 건너뜀, 케이 (0.05,-2.0) 문을 봄) · 손을 문 안으로(벽 뒤로 들어간 손은 벽에 가려 사라짐) · "Something's in my hand"·"It won't let go"(당김 tug) · 세리나 손바닥 불꽃 "Want me to burn it?" · 베스 "No fire!" · 20.3 손을 빼며 돌아섬, 손바닥에 빛 열쇠 · "Not that door." 열쇠 빛줄기 → 픽시가 바닥 문 윤곽을 그림 · 문 속 두 눈 + 속삭임 "Kay." · "...It knows my name." 32.4초부터 정적
+- 도구: `ep5.py`(목소리 ep5_lines.json, tts.py에 속삭임 'vo' = bf_emma 0.78 추가) → `HELPX="$(cat fx_ep2.js fx_ep3.js fx_ep4.js fx_ep5.js)" python3 mk_ep1.py` → group.js(GNOSELF=1) → `sub_ep5.py`(속삭임에 울림). `fx_ep5.js`: KEY(손바닥 열쇠), KBEAM(열쇠 → 바닥 빛줄기), HATCH(바닥 문 윤곽), DOORBACK, FLAME(손바닥 불꽃: 불꽃 모양 그림 + 깊이 무시. 더하기 빛 방식은 밝은 살·벽 위에서 하얗게 묻혀 안 보였음). fx_ep4 AMBER에 `AMBK`(어깨 위 주황 빛 크기, 5화 1.6)
+- 배운 것: 벽 앞에 붙어 선 인물 얼굴은 방 쪽 카메라로는 옆·뒤통수만 나옴 → 벽 뒤(문 안쪽, z -2.9)에서 찍으면 벽이 안 보여 얼굴이 정면으로 나옴(어둠 속 무언가가 보는 시점). 이 컷에서는 GAP 빛을 0.25로 낮추고 HANDLE·HBAR를 숨김. 팔 자세 `hu`는 손등 방향(손바닥 위 = hu [0,-1,0])
+- 손목: 케이 손 넣기 12~30°, 세리나 불꽃 26°, 베스 멈춤 42°
+
+## 5~7화 대본(2026-12-12 사용자 승인 1)
+- 6화 "이름": 세리나 어깨 주황 빛이 말함("Three of you." "The key opens the floor." "Two go down. One stays.") → 세리나 "I'll stay." / 케이 "No one stays alone." / 목소리 "Then no one goes." / 베스 "It's bargaining." 케이 "So are we." → 전구 꺼짐 → 세리나 "...Who turned off the light?" (18줄)
+- 7화 "남는 것": 어둠 속 세리나 손바닥 불 → 베스 티아라가 떠올라 바닥 가운데에 남음("This stays." "I have three more.") → 목소리 "...Accepted." 전구 다시 켜짐 → 케이가 열쇠로 바닥 문 엶, 계단 → 픽시 먼저 → 목소리 "Bring the fire girl." → 세리나 "...Fire girl?" (19줄). 걷기 없어서 문턱에서 끝

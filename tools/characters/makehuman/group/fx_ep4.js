@@ -10,7 +10,7 @@
  const core=mk(0xfff0c0,26),halo=mk(0xffa040,25),tr=[];for(let k=0;k<12;k++)tr.push(mk(0xff9a30,24));const pl=new T.PointLight(0xffa850,0,3,1.6);sc.add(pl);
  window.AMBER=(p,k,trail,att)=>{core.visible=halo.visible=k>0.01;tr.forEach(s=>s.visible=false);pl.intensity=0;if(!(k>0.01))return;let q=new T.Vector3(...p);
   if(att){const m=__S.MS[att[0]];m.g2.updateWorldMatrix(true,true);const b=m.BB[att[1]].getWorldPosition(new T.Vector3());const o=new T.Vector3(b.x-m.g2.position.x,0,b.z-m.g2.position.z).normalize();b.add(o.multiplyScalar(0.04)).add(new T.Vector3(0,0.11,0));q.lerp(b,att[2])}
-  core.position.copy(q);halo.position.copy(q);const big=att?1+0.6*att[2]:1;core.scale.setScalar(0.03*k*big);halo.scale.setScalar(0.14*k*big);halo.material.opacity=0.8*k;pl.position.copy(q);pl.intensity=0.8*k;
+  core.position.copy(q);halo.position.copy(q);const big=(att?1+0.6*att[2]:1)*(att?(window.AMBK||1):1);core.scale.setScalar(0.03*k*big);halo.scale.setScalar(0.14*k*big);halo.material.opacity=0.8*k;pl.position.copy(q);pl.intensity=0.8*k;
   (trail||[]).forEach((t,j)=>{if(j>=tr.length||att)return;const s=tr[j];s.visible=true;s.position.set(...t);const f=1-j/tr.length;s.scale.setScalar(0.045*f*k+0.008);s.material.opacity=0.5*f*k})};
  const bm=[];for(let k=0;k<40;k++)bm.push(mk(0xfff4d0,28));const bh=mk(0xffe0a0,29);
  window.BEAM=(i,tgt,u,k)=>{bm.forEach(s=>s.visible=false);bh.visible=false;if(!(k>0.01))return;const m=__S.MS[i];m.g2.updateWorldMatrix(true,true);
