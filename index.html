@@ -930,7 +930,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const wrapA=a=>{if(!isFinite(a))return 0;if(a>Math.PI||a<-Math.PI)a-=Math.PI*2*Math.round(a/(Math.PI*2));return a};   // 값이 엉뚱해도 끝없이 돌지 않게
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 /* 도시 설정(cities/<도시>/city.js)으로 시작 화면 글자 채우기 */
-const VERSION='0.363';
+const VERSION='0.365';
 document.title='City Arcade: '+CITY.name;
 if(CITY.intro){const I=CITY.intro,b=$('#cityIntro'),e=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));   // 도시 소개 카드(city.js intro{name,line,items:[{svg,text}]})
   b.innerHTML=`<div class="ciName">${e(I.name||CITY.label)}</div><div class="ciCard">${I.line?`<p>${e(I.line)}</p>`:''}${(I.items||[]).map(it=>`<div class="ciIt">${it.svg||''}<span>${e(it.text)}</span></div>`).join('')}</div>`;b.hidden=false;$('#title').classList.add('hasIntro')}
@@ -4797,6 +4797,7 @@ const KW=window.__KW={A:.36,add:5,bob:.65,len:1.5,sp:2};   // 2026-12-06 사용�
 //   // 걷기 값: 허벅지 흔들기·다리 모으기 더하기(도)·골반 오르내림 배율(1 그대로)·한 주기 길이(m)·걷는 속도(m/s)
 // 서 있을 때 팔 값(r 옆으로 들기·f 앞뒤·e 팔꿈치·t 비틀기, cl 쇄골 내림, 도). 잭은 사진용 확정 자세(tools/characters/makehuman/jack/README.md: 쇄골 7도 내림, raise -21·fwd -3·twist 0·elbow 8). 케이 값(비틀기 25)을 그대로 쓰면 잭 셔츠 어깨가 뾰족하게 솟았음(2026-12-08 사용자 "어깨가 이상함")
 const KA=window.__KA={kay:{l:{r:-29,f:6,e:14,t:25},r:{r:-30,f:5,e:12,t:22},cl:0},jack:{l:{r:-21,f:-3,e:8,t:0},r:{r:-21,f:-3,e:8,t:0},cl:-7,fz:-18,rt:0,fzr:.5,clr:1,swr:1.25,run:{l:{r:-36,f:6,e:24},r:{r:-36,f:6,e:24}}}};   // run·clr·swr: 달릴 때만 팔을 몸에 붙이고 팔꿈치 더 굽힘·쇄골 케이처럼·흔들기 1.25배(2026-12-10 사용자 선택 4번, 시안 docs/mockups/jack_run_arm_cands.jpg)   // rt: 달릴 때 팔 비틀기 기준(케이 25). 잭은 0이라 케이 기준을 쓰면 -25도로 비틀려 팔이 옆으로 뻗쳤음(2026-12-09 사용자 "뛸 때 팔이 이상함"). fzr 1: 달릴수록 아래팔 안쪽 접기를 없앰   // fz: 아래팔을 안쪽으로 접는 각도(2026-12-08 사용자 선택 2번 "팔꿈치 안 벌어지게 일자로", 시안 docs/mockups/jack_elbow_cands.jpg)
+KA.pixie=Object.assign({},KA.kay,{nk:14,sb:6});   // 요정: 목을 14도 세우고 어깨를 6도 뒤로(2026-12-12 사용자 선택 C·A, 거북목·어깨 말림 고침)
 KA.blackred=KA.jack;   // 블랙레드 팔 자세는 잭 값으로 시작(2026-12-10)
 function kayWalk(K,dt,sp){
   if(window.__kf){const f=window.__kf;sp=f.sp;dt=0;K.mv=clamp(sp/1.2,0,1);K.run=clamp((sp-KW.sp-.6)/3,0,1);K.ph=f.ph}   // 시험용: 자세를 멈춰 찍기(tools/tests/kay_run_sheet.js)
@@ -4815,16 +4816,17 @@ function kayWalk(K,dt,sp){
     B['foot_'+s].quaternion.setFromAxisAngle(_kX,ft).multiply(q.setFromAxisAngle(_kZ,sg*6*DEG*(1-mv))).multiply(q.setFromAxisAngle(_kY,sg*6*DEG));if(K.heel)B['foot_'+s].quaternion.multiply(q.setFromAxisAngle(_kX,K.heel.foot*DEG));if(K.heel&&K.heel.toe)B['ball_'+s].quaternion.setFromAxisAngle(_kX,-K.heel.toe*DEG);/* toe: 발끝 뼈를 되꺾어 발 앞쪽이 바닥에 평평(펌프스 모양 2026-12-09) */   // 하이힐 옷: 발끝 세우기
     const R=K.arm[s],KA=window.__KA[kayModel.ch]||window.__KA.kay,S0=KA[s],SR=KA.run&&KA.run[s],S=SR?{r:S0.r+(SR.r-S0.r)*rm,f:S0.f+(SR.f-S0.f)*rm,e:S0.e+(SR.e-S0.e)*rm,t:S0.t}:S0,sw=sn*(.34+KR.sw*run*(KA.swr||1))*mv,el=S.e+(10+KR.el*run)*mv+Math.max(0,-sn)*14*mv,tw=S.t+(KR.tw-(KA.rt??25))*rm;
     B['upperarm_'+s].quaternion.setFromAxisAngle(_kX,sw+.1*run*mv).multiply(q.setFromAxisAngle(_kY,-sg*S.f*DEG)).multiply(q.setFromAxisAngle(_kZ,sg*S.r*DEG)).multiply(q.setFromAxisAngle(R.U,sg*tw*DEG));
-    B['lowerarm_'+s].quaternion.setFromAxisAngle(_kZ,sg*(KA.fz||0)*(1-rm*(KA.fzr||0))*DEG).multiply(q.setFromAxisAngle(R.E,(el-39)*DEG));B['clavicle_'+s].quaternion.setFromAxisAngle(_kZ,sg*KA.cl*(1-rm*(KA.clr||0))*DEG)}
+    B['lowerarm_'+s].quaternion.setFromAxisAngle(_kZ,sg*(KA.fz||0)*(1-rm*(KA.fzr||0))*DEG).multiply(q.setFromAxisAngle(R.E,(el-39)*DEG));B['clavicle_'+s].quaternion.setFromAxisAngle(_kZ,sg*KA.cl*(1-rm*(KA.clr||0))*DEG).multiply(q.setFromAxisAngle(_kY,sg*(window.__sb??KA.sb??0)*DEG))}   /* sb: 어깨를 뒤로 젖히는 각도(도) */
   const fc=Math.round(rm*20)/20;if(fc!==K.fc&&KR.fist){K.fc=fc;   // 달릴 때 손을 가볍게 쥔다(걷기·서기는 힘 뺀 손 그대로, 속도에 따라 섞음)
     for(const s of ['l','r']){const sg=s==='l'?1:-1;['index','middle','ring','pinky'].forEach((f,i)=>{[['01',.9,.85],['02',1.1,1.15],['03',.8,.8]].forEach(([j,k,kf])=>B[f+'_'+j+'_'+s].quaternion.setFromAxisAngle(K.fk[s],sg*(K.wand&&s==='r'?(78+3*i)*k:(12+4*i)*k*(1-fc)+(KR.fist+3*i)*kf*fc)*DEG))});}}
   const tw=Math.sin(p)*mv;
   B.pelvis.position.y=K.py-dE-sh+KR.hop*rm*Math.sin(p)*Math.sin(p);
   B.pelvis.quaternion.setFromAxisAngle(_kY,tw*.07);
   B.spine_01.quaternion.setFromAxisAngle(_kX,(.03+KR.lean*run)*mv+Math.sin(elapsed*1.6)*.008*(1-mv)).multiply(q.setFromAxisAngle(_kY,-tw*.1));
-  B.spine_03.quaternion.setFromAxisAngle(_kY,-tw*.07);
-  B.neck_01.quaternion.setFromAxisAngle(_kY,-1.2*DEG).multiply(q.setFromAxisAngle(_kX,.2*DEG-.06*run*mv));
-  B.head.quaternion.setFromAxisAngle(_kY,-1.8*DEG+tw*.05).multiply(q.setFromAxisAngle(_kX,2.4*DEG*(1-mv)-.07*run*mv));
+  const KP=window.__KA[kayModel.ch]||{},co=(window.__co??KP.co??0)*DEG,nk=(window.__nk??KP.nk??0)*DEG-co;   // co: 가슴을 펴는 각도(도, 윗등을 뒤로 젖히고 목에서 되돌림)
+  B.spine_03.quaternion.setFromAxisAngle(_kY,-tw*.07).multiply(q.setFromAxisAngle(_kX,-co));   // nk: 목을 뒤로 세우는 각도(도). 머리는 같은 만큼 되돌려 얼굴은 정면 그대로(거북목 고침, 시험은 window.__nk)
+  B.neck_01.quaternion.setFromAxisAngle(_kY,-1.2*DEG).multiply(q.setFromAxisAngle(_kX,.2*DEG-.06*run*mv-nk));
+  B.head.quaternion.setFromAxisAngle(_kY,-1.8*DEG+tw*.05).multiply(q.setFromAxisAngle(_kX,2.4*DEG*(1-mv)-.07*run*mv+nk));
   kayShoulder(K);kayJig(K,dt,JIG.walk);
 }
 /* 가슴 출렁임(2026-12-06 사용자 승인 세기, Room1009와 같음: 용수철 170·감쇠 9, 1/240초 간격, 최대 벗어남 약 3cm). 모델의 breast_l·breast_r 뼈(티셔츠 점만 묶여 있음)를 움직인다.
@@ -5943,7 +5945,7 @@ const STATS=(()=>{const URL_=window.STATS_URL||'',PK='ca-player';
   const CHARS=[{id:'jack',name:'JACK',tag:'Knows every shortcut'},{id:'kay',name:'KAY',tag:'Loves the open road'},{id:'blackred',name:'BLACKRED',tag:'Talks too much'},{id:'pixie',name:'PIXIE',tag:'Small but trouble'},{id:'navis',name:'NAVIS',tag:'Half machine'},{id:'deepdark',name:'DEEPDARK',tag:'Nyx is watching'},{id:'ember',name:'SERENA',tag:'Fire in her hands'}];   // 세리나(2026-12-11 세리나4, 파일 이름 ember): 대사·목소리 미정이라 케이 대사에 이름만(요정과 같은 묶음), 팔 자세는 케이 값   /* 딥다크(2026-12-11 마녀5): 사용자 지정 6번째, 대사 DLINES·목소리 sfx/deepdark/ */   // 네이비스(2026-12-11 새인물 네뷸라 세션, 대사·목소리는 미정: 케이 대사에 이름만). 순서는 docs/decisions.md '인물 순서'   // 블랙레드 소개 문구는 임시(데드풀대사1 세션)
   let char='jack',edit=false;
   // 카드 대기 동작(2026-12-08 사용자 선택: 잭 목 풀기, 케이 허리 돌리기): 고르기 창을 처음 열 때 chars/idle.js와 두 모델을 받아 카드 사진 자리에 직접 그린다. 못 받으면 사진 그대로. 움직임 줄이기 설정이면 하지 않는다
-  let idleOn=0;const chIdle=()=>{if(idleOn||matchMedia('(prefers-reduced-motion:reduce)').matches)return;idleOn=1;const sc=document.createElement('script');sc.src='chars/idle.js?v=362';
+  let idleOn=0;const chIdle=()=>{if(idleOn||matchMedia('(prefers-reduced-motion:reduce)').matches)return;idleOn=1;const sc=document.createElement('script');sc.src='chars/idle.js?v=366';
     sc.onload=chLive;document.head.appendChild(sc)};
   let chPg=0;const chPage=n=>{const L=[...$('#chList').children],N=Math.max(1,Math.ceil(L.length/3));chPg=Math.max(0,Math.min(N-1,n));L.forEach((x,i)=>x.classList.toggle('off',(i/3|0)!==chPg));
     $('#chPrev').disabled=$('#chPgL').disabled=chPg===0;$('#chNext').disabled=$('#chPgR').disabled=chPg===N-1;$('#chPgN').textContent=(chPg+1)+' / '+N;chLive()};

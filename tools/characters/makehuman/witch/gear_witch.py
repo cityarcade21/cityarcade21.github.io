@@ -208,5 +208,5 @@ book = b.mesh('book', 'pelvis')
 for mm in d['meshes']:
     if mm['name'] == 'shoes':
         sp_ = np.array(mm['pos']); k = sp_[:, 1] > -6.0; sp_[k, 1] += 0.3 * np.clip((sp_[k, 1] + 6.0) / 0.3, 0, 1); mm['pos'] = sp_.round(4).tolist()
-d['meshes'] += [coat, cat, moon, book]
+d['meshes'] += [coat, cat, book] + ([moon] if os.environ.get('MOON') else [])   # 초승달 머리 장식은 뺌(2026-12-11 딥다크8 사용자 선택, MOON=1이면 넣음)
 json.dump(d, open(OUT, 'w')); print('coat', len(V), len(T), 'cat', len(c.V), len(c.T), 'book', len(b.V))
