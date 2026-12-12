@@ -1,0 +1,797 @@
+[
+{
+"sec": 1,
+"title": "오프닝"
+},
+{
+"n": 1,
+"who": "k",
+"en": "Hi everyone!",
+"ko": "안녕 여러분!",
+"act": "아홉이 동시에",
+"sim": 1
+},
+{
+"n": 1,
+"who": "s",
+"en": "Hey.",
+"ko": "안녕.",
+"act": "",
+"sim": 1
+},
+{
+"n": 1,
+"who": "b",
+"en": "Good afternoon.",
+"ko": "좋은 오후예요.",
+"act": "",
+"sim": 1
+},
+{
+"n": 1,
+"who": "j",
+"en": "Hello.",
+"ko": "안녕.",
+"act": "",
+"sim": 1
+},
+{
+"n": 1,
+"who": "o",
+"en": "Good afternoon.",
+"ko": "좋은 오후야.",
+"act": "",
+"sim": 1
+},
+{
+"n": 1,
+"who": "p",
+"en": "Hiii!",
+"ko": "안녀엉!",
+"act": "",
+"sim": 1
+},
+{
+"n": 1,
+"who": "r",
+"en": "Hey hey hey!",
+"ko": "헤이 헤이 헤이!",
+"act": "",
+"sim": 1
+},
+{
+"n": 1,
+"who": "n",
+"en": "Recording started.",
+"ko": "녹화 시작.",
+"act": "",
+"sim": 1
+},
+{
+"n": 1,
+"who": "d",
+"en": "Hello, darlings.",
+"ko": "안녕, 자기들.",
+"act": "",
+"sim": 1
+},
+{
+"n": 2,
+"who": "k",
+"en": "Okay, okay! One at a time. Today I am the host.",
+"ko": "좋아, 좋아! 한 명씩. 오늘은 내가 진행자야",
+"act": ""
+},
+{
+"n": 3,
+"who": "r",
+"en": "Who decided that?",
+"ko": "누가 정했는데?",
+"act": ""
+},
+{
+"n": 4,
+"who": "k",
+"en": "Me. Just now.",
+"ko": "나. 방금",
+"act": ""
+},
+{
+"n": 5,
+"who": "n",
+"en": "Vote result. Zero votes for Kay.",
+"ko": "투표 결과. 케이 0표",
+"act": ""
+},
+{
+"n": 6,
+"who": "k",
+"en": "There was no vote!",
+"ko": "투표한 적 없거든!",
+"act": ""
+},
+{
+"n": 7,
+"who": "k",
+"en": "Moving on. Nine of us. Let's meet everybody.",
+"ko": "넘어가자. 우리 아홉 명. 한 명씩 만나 보자",
+"act": ""
+},
+{
+"sec": 2,
+"title": "세리나"
+},
+{
+"n": 8,
+"who": "k",
+"en": "First, Serena! Red coat, fire in her hands—",
+"ko": "첫 번째, 세리나! 빨간 코트, 손에는 불—",
+"act": ""
+},
+{
+"n": 9,
+"who": "p",
+"en": "Is that a squirrel? Hi, squirrel!",
+"ko": "저거 다람쥐야? 안녕, 다람쥐!",
+"act": ""
+},
+{
+"n": 10,
+"who": "k",
+"en": "Pixie. Focus.",
+"ko": "픽시. 집중",
+"act": ""
+},
+{
+"n": 11,
+"who": "s",
+"en": "Serena. I don't lose. Ever.",
+"ko": "세리나. 난 안 져. 절대",
+"act": ""
+},
+{
+"n": 12,
+"who": "b",
+"en": "She lost at rock, paper, scissors last week.",
+"ko": "지난주에 가위바위보 졌잖아요",
+"act": ""
+},
+{
+"n": 13,
+"who": "s",
+"en": "That was a draw.",
+"ko": "그건 비긴 거야",
+"act": ""
+},
+{
+"n": 14,
+"who": "o",
+"en": "I heard it was a draw too. A very loud draw.",
+"ko": "나도 비겼다고 들었어. 아주 시끄럽게 비겼지",
+"act": ""
+},
+{
+"sec": 3,
+"title": "베스"
+},
+{
+"n": 15,
+"who": "k",
+"en": "Next, Bess! A real princess—",
+"ko": "다음, 베스! 진짜 공주—",
+"act": ""
+},
+{
+"n": 16,
+"who": "b",
+"en": "Elizabeth. Bess to my friends. And to strangers I like.",
+"ko": "엘리자베스예요. 친구들한텐 베스. 마음에 드는 낯선 사람한테도요",
+"act": ""
+},
+{
+"n": 17,
+"who": "k",
+"en": "She ran away from a palace.",
+"ko": "궁에서 도망 나왔어",
+"act": ""
+},
+{
+"n": 18,
+"who": "b",
+"en": "I relocated. With some of the crown jewels.",
+"ko": "이사했어요. 왕관 보석 몇 개랑",
+"act": ""
+},
+{
+"n": 19,
+"who": "r",
+"en": "Wait. Is that a hot dog cart over there?",
+"ko": "잠깐. 저기 핫도그 수레야?",
+"act": ""
+},
+{
+"n": 20,
+"who": "b",
+"en": "Where? Is it an actual dog?",
+"ko": "어디요? 진짜 개예요?",
+"act": ""
+},
+{
+"n": 21,
+"who": "s",
+"en": "No! Focus!",
+"ko": "아니! 집중해!",
+"act": ""
+},
+{
+"n": 22,
+"who": "k",
+"en": "Thank you, Serena.",
+"ko": "고마워, 세리나",
+"act": ""
+},
+{
+"n": 23,
+"who": "s",
+"en": "I want a hot dog too, but later.",
+"ko": "나도 핫도그 먹고 싶어. 근데 나중에",
+"act": ""
+},
+{
+"sec": 4,
+"title": "잭"
+},
+{
+"n": 24,
+"who": "k",
+"en": "Jack! Our map man. He knows every shortcut.",
+"ko": "잭! 우리 지도 담당. 지름길은 다 알아",
+"act": ""
+},
+{
+"n": 25,
+"who": "j",
+"en": "Jack. I plan the route. Then she ignores it.",
+"ko": "잭. 난 길을 짜. 그럼 케이가 무시하지",
+"act": ""
+},
+{
+"n": 26,
+"who": "k",
+"en": "I don't ignore it. I improve it.",
+"ko": "무시 안 해. 더 좋게 바꾸는 거지",
+"act": ""
+},
+{
+"n": 27,
+"who": "j",
+"en": "You drove into a lake.",
+"ko": "호수로 들어갔잖아",
+"act": ""
+},
+{
+"n": 28,
+"who": "k",
+"en": "A small lake.",
+"ko": "작은 호수였어",
+"act": ""
+},
+{
+"n": 29,
+"who": "d",
+"en": "Nyx is hungry. Is anyone else hungry?",
+"ko": "녹스가 배고프대. 다른 사람도 배고파?",
+"act": ""
+},
+{
+"n": 30,
+"who": "k",
+"en": "Deepdark, it's not your turn yet!",
+"ko": "딥다크, 아직 네 차례 아니야!",
+"act": ""
+},
+{
+"n": 31,
+"who": "d",
+"en": "Nyx does not take turns.",
+"ko": "녹스는 차례 같은 거 안 지켜",
+"act": ""
+},
+{
+"sec": 5,
+"title": "오크"
+},
+{
+"n": 32,
+"who": "k",
+"en": "Oak! The tallest and the kindest.",
+"ko": "오크! 제일 크고 제일 착해",
+"act": ""
+},
+{
+"n": 33,
+"who": "o",
+"en": "Thank you, Kay. I am Oak. I grow slowly. I think slowly. I speak",
+"ko": "고마워, 케이. 난 오크야. 천천히 자라. 천천히 생각해. 그리고 말은",
+"act": ""
+},
+{
+"n": 34,
+"who": "r",
+"en": "Slowly. Yes. We get it.",
+"ko": "천천히. 응. 알았어",
+"act": ""
+},
+{
+"n": 35,
+"who": "o",
+"en": "...slowly. Thank you, BlackRay.",
+"ko": "…천천히. 고마워, 블랙레이",
+"act": ""
+},
+{
+"n": 36,
+"who": "p",
+"en": "Can I sit on your head?",
+"ko": "네 머리에 앉아도 돼?",
+"act": ""
+},
+{
+"n": 37,
+"who": "o",
+"en": "Only if you do not dig for acorns again.",
+"ko": "도토리 또 파지 않으면",
+"act": ""
+},
+{
+"n": 38,
+"who": "p",
+"en": "No promises.",
+"ko": "약속은 못 해",
+"act": ""
+},
+{
+"n": 39,
+"who": "k",
+"en": "I love this family.",
+"ko": "이 가족 너무 좋아",
+"act": ""
+},
+{
+"sec": 6,
+"title": "픽시"
+},
+{
+"n": 40,
+"who": "k",
+"en": "Pixie! Small, fast, and—",
+"ko": "픽시! 작고, 빠르고—",
+"act": ""
+},
+{
+"n": 41,
+"who": "p",
+"en": "Sparkly! Pixie! I collect shiny things!",
+"ko": "반짝반짝! 픽시! 반짝이는 거 모아!",
+"act": ""
+},
+{
+"n": 42,
+"who": "b",
+"en": "Where is my earring?",
+"ko": "내 귀걸이 어디 갔죠?",
+"act": ""
+},
+{
+"n": 43,
+"who": "p",
+"en": "What earring?",
+"ko": "무슨 귀걸이?",
+"act": ""
+},
+{
+"n": 44,
+"who": "j",
+"en": "Pixie, give it back.",
+"ko": "픽시, 돌려줘",
+"act": ""
+},
+{
+"n": 45,
+"who": "p",
+"en": "Fine. It was boring anyway.",
+"ko": "알았어. 어차피 재미없었어",
+"act": ""
+},
+{
+"n": 46,
+"who": "b",
+"en": "It's a diamond!",
+"ko": "다이아몬드라고요!",
+"act": ""
+},
+{
+"sec": 7,
+"title": "블랙레이"
+},
+{
+"n": 47,
+"who": "k",
+"en": "Next, BlackRay—",
+"ko": "다음, 블랙레이—",
+"act": ""
+},
+{
+"n": 48,
+"who": "r",
+"en": "Thank you, thank you. Hi mom. Hi to the editor. Make me look tall.",
+"ko": "고마워, 고마워. 엄마 안녕. 편집자님 안녕. 나 키 크게 나오게 해 줘",
+"act": ""
+},
+{
+"n": 49,
+"who": "n",
+"en": "You are already the tallest. Scientific fact.",
+"ko": "이미 제일 큼. 과학적 사실",
+"act": ""
+},
+{
+"n": 50,
+"who": "r",
+"en": "See? Even the robot likes me.",
+"ko": "봤지? 로봇도 날 좋아해",
+"act": ""
+},
+{
+"n": 51,
+"who": "n",
+"en": "Correction. I measured you. That is all.",
+"ko": "정정. 키를 쟀을 뿐임. 그게 다임",
+"act": ""
+},
+{
+"n": 52,
+"who": "k",
+"en": "He used to be BlackRed. New name, same noise.",
+"ko": "예전 이름은 블랙레드. 이름은 새것, 시끄러운 건 그대로",
+"act": ""
+},
+{
+"n": 53,
+"who": "s",
+"en": "Can we skip him?",
+"ko": "얘 건너뛰면 안 돼?",
+"act": ""
+},
+{
+"n": 54,
+"who": "r",
+"en": "Rude!",
+"ko": "무례해!",
+"act": ""
+},
+{
+"sec": 8,
+"title": "네이비스"
+},
+{
+"n": 55,
+"who": "k",
+"en": "Navis! Half machine. Perfect driver.",
+"ko": "네이비스! 반은 기계. 완벽한 운전사",
+"act": ""
+},
+{
+"n": 56,
+"who": "n",
+"en": "Unit name: NAVIS. Function: driving. Hobby: none.",
+"ko": "기체명: 네이비스. 기능: 운전. 취미: 없음",
+"act": ""
+},
+{
+"n": 57,
+"who": "o",
+"en": "Everyone needs a hobby. I like watching moss grow.",
+"ko": "누구나 취미는 있어야 해. 난 이끼 자라는 걸 봐",
+"act": ""
+},
+{
+"n": 58,
+"who": "n",
+"en": "Calculating. Moss grows point one millimeter a day.",
+"ko": "계산 중. 이끼는 하루에 0.1밀리미터 자람",
+"act": ""
+},
+{
+"n": 59,
+"who": "o",
+"en": "I know. It is very exciting.",
+"ko": "알아. 정말 신나지",
+"act": ""
+},
+{
+"n": 60,
+"who": "p",
+"en": "That is the most boring thing I ever heard!",
+"ko": "세상에서 제일 재미없는 얘기야!",
+"act": ""
+},
+{
+"n": 61,
+"who": "k",
+"en": "Navis, say something nice to the viewers.",
+"ko": "네이비스, 시청자한테 좋은 말 한마디 해 줘",
+"act": ""
+},
+{
+"n": 62,
+"who": "n",
+"en": "Hello, viewers. Your screen is dirty.",
+"ko": "시청자 여러분 안녕. 화면이 더러움",
+"act": ""
+},
+{
+"sec": 9,
+"title": "딥다크"
+},
+{
+"n": 63,
+"who": "k",
+"en": "And Deepdark. With her cat, Nyx.",
+"ko": "그리고 딥다크. 고양이 녹스랑 같이",
+"act": ""
+},
+{
+"n": 64,
+"who": "d",
+"en": "Hello, darlings. Nyx is older than this city.",
+"ko": "안녕, 자기들. 녹스는 이 도시보다 나이가 많아",
+"act": ""
+},
+{
+"n": 65,
+"who": "j",
+"en": "That is not possible.",
+"ko": "그건 말이 안 돼",
+"act": ""
+},
+{
+"n": 66,
+"who": "d",
+"en": "Nyx heard that, Jack.",
+"ko": "녹스가 들었어, 잭",
+"act": ""
+},
+{
+"n": 67,
+"who": "j",
+"en": "...I take it back.",
+"ko": "…취소할게",
+"act": ""
+},
+{
+"n": 68,
+"who": "r",
+"en": "Hey Nyx, can I pet you?",
+"ko": "녹스야, 쓰다듬어도 돼?",
+"act": ""
+},
+{
+"n": 69,
+"who": "d",
+"en": "Only if you want to lose a hand.",
+"ko": "손 하나 잃고 싶으면",
+"act": ""
+},
+{
+"n": 70,
+"who": "r",
+"en": "Maybe later.",
+"ko": "나중에 할게",
+"act": ""
+},
+{
+"sec": 10,
+"title": "케이"
+},
+{
+"n": 71,
+"who": "k",
+"en": "And finally, me! I am Kay. I drive a blue convertible around the—",
+"ko": "그리고 마지막, 나! 난 케이. 파란 컨버터블로 세계를—",
+"act": ""
+},
+{
+"n": 72,
+"who": "s",
+"en": "A very old blue convertible.",
+"ko": "아주 오래된 파란 컨버터블",
+"act": ""
+},
+{
+"n": 73,
+"who": "b",
+"en": "The door only opens from outside.",
+"ko": "문이 밖에서만 열려요",
+"act": ""
+},
+{
+"n": 74,
+"who": "j",
+"en": "The map light is broken.",
+"ko": "지도 불도 고장 났어",
+"act": ""
+},
+{
+"n": 75,
+"who": "o",
+"en": "A bird lives in the trunk.",
+"ko": "트렁크에 새가 살아",
+"act": ""
+},
+{
+"n": 76,
+"who": "p",
+"en": "I live in the glove box!",
+"ko": "난 사물함에 살아!",
+"act": ""
+},
+{
+"n": 77,
+"who": "k",
+"en": "Wait. What?",
+"ko": "잠깐. 뭐?",
+"act": ""
+},
+{
+"n": 78,
+"who": "n",
+"en": "Confirmed. Pixie lives in the glove box.",
+"ko": "확인됨. 픽시는 사물함에 삶",
+"act": ""
+},
+{
+"n": 79,
+"who": "d",
+"en": "Nyx knew.",
+"ko": "녹스는 알았어",
+"act": ""
+},
+{
+"n": 80,
+"who": "r",
+"en": "Everyone knew!",
+"ko": "다 알았어!",
+"act": ""
+},
+{
+"n": 81,
+"who": "k",
+"en": "...I need a minute.",
+"ko": "…나 잠깐만",
+"act": ""
+},
+{
+"n": 82,
+"act": "한참",
+"dur": 1.4
+},
+{
+"sec": 11,
+"title": "마무리"
+},
+{
+"n": 83,
+"who": "k",
+"en": "Okay. That is all nine of us! Subscribe and come drive with us!",
+"ko": "좋아. 이게 우리 아홉 명이야! 구독하고 같이 달리자!",
+"act": ""
+},
+{
+"n": 84,
+"who": "s",
+"en": "Hit the bell. Or I will find you.",
+"ko": "알림 눌러. 안 그러면 찾아간다",
+"act": ""
+},
+{
+"n": 85,
+"who": "b",
+"en": "Like the video, darlings.",
+"ko": "좋아요 눌러 주세요, 여러분",
+"act": ""
+},
+{
+"n": 86,
+"who": "r",
+"en": "And comment! Say BlackRay is the best!",
+"ko": "댓글도! 블랙레이가 최고라고 써!",
+"act": ""
+},
+{
+"n": 87,
+"who": "n",
+"en": "Do not do that.",
+"ko": "그러지 마",
+"act": ""
+},
+{
+"n": 88,
+"who": "p",
+"en": "Now hot dogs!",
+"ko": "이제 핫도그!",
+"act": ""
+},
+{
+"n": 89,
+"who": "k",
+"en": "Hot dogs!",
+"ko": "핫도그!",
+"act": "아홉이 동시에",
+"sim": 1
+},
+{
+"n": 89,
+"who": "s",
+"en": "Hot dogs!",
+"ko": "핫도그!",
+"act": "",
+"sim": 1
+},
+{
+"n": 89,
+"who": "b",
+"en": "Hot dogs!",
+"ko": "핫도그!",
+"act": "",
+"sim": 1
+},
+{
+"n": 89,
+"who": "j",
+"en": "Hot dogs.",
+"ko": "핫도그.",
+"act": "",
+"sim": 1
+},
+{
+"n": 89,
+"who": "o",
+"en": "Hot dogs.",
+"ko": "핫도그.",
+"act": "",
+"sim": 1
+},
+{
+"n": 89,
+"who": "p",
+"en": "Hot dogs!",
+"ko": "핫도그!",
+"act": "",
+"sim": 1
+},
+{
+"n": 89,
+"who": "r",
+"en": "Hot dogs!",
+"ko": "핫도그!",
+"act": "",
+"sim": 1
+},
+{
+"n": 89,
+"who": "n",
+"en": "Hot dogs.",
+"ko": "핫도그.",
+"act": "",
+"sim": 1
+},
+{
+"n": 89,
+"who": "d",
+"en": "Hot dogs.",
+"ko": "핫도그.",
+"act": "",
+"sim": 1
+}
+]
