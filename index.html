@@ -120,7 +120,8 @@ kbd{font:700 10px var(--f-num);letter-spacing:.04em;padding:1px 5px;border:1px s
 #b-ab{position:fixed;right:calc(var(--sr) + 22px);bottom:calc(var(--sb) + 210px);width:68px;height:68px;border-radius:50%;padding:0;border:0;z-index:6;touch-action:none;
   background:conic-gradient(#fff var(--p,360deg),rgba(255,255,255,.15) 0);display:flex;align-items:center;justify-content:center;font-size:0}
 #b-ab::before{content:'';position:absolute;inset:4px;border-radius:50%;background:var(--c,#8b4dff)}
-#b-ab.fire{--c:#ff4a1c}#b-ab.wait::before{filter:saturate(.35) brightness(.6)}
+#b-ab.fire{--c:#ff4a1c}#b-ab.wait{opacity:.45}#b-ab.wait::before{filter:saturate(.2) brightness(.5)}
+#b-ab:not(.wait){animation:abPulse 1s ease-in-out infinite}@keyframes abPulse{50%{transform:scale(1.1);box-shadow:0 0 22px var(--c,#8b4dff)}}
 #b-ab svg{position:relative;width:34px;height:34px;display:none}#b-ab.crow .i-crow,#b-ab.fire .i-fire{display:block}
 #b-ab b{position:absolute;bottom:-17px;left:0;right:0;font:700 11px sans-serif;color:#fff;text-shadow:0 1px 2px #000}#b-ab.crow b::after{content:'CURSE'}#b-ab.fire b::after{content:'FIRE'}
 #b-ab kbd{position:absolute;top:-6px;right:-6px;font-size:10px}
@@ -5505,13 +5506,13 @@ function updateHUD(dt){
 function nearestPolice(){let m=1e9;for(const p of police){const d=Math.hypot(p.x-act.x,p.z-act.z);if(d<m)m=d}return m}
 
 /* ---------- 인물 능력: 딥다크 까마귀 떼, 세리나 화염 벽 (2026-12-12 사용자 선택: 오른쪽 둥근 버튼, PC는 G키, 다시 쓰기 30초) ---------- */
-const AB={cd:0,max:30,look:0,crows:[],wall:null,el:null};
+const AB={wait:0,ready:0,READY:10,chase:false,look:0,crows:[],wall:null,el:null};
 function abilityKind(){const c=heroChar();return c==='deepdark'?'crow':c==='ember'?'fire':null}
-function abilityUse(){const k=abilityKind();if(!k||!running||paused||onFoot||AB.cd>0)return;
+function abilityUse(){const k=abilityKind();if(!k||!running||paused||onFoot||!(AB.ready>0)||stars===0)return;
   if(k==='crow'){const tg=police.filter(p=>Math.hypot(p.x-act.x,p.z-act.z)<90);if(!tg.length){toast('Nobody to curse','Crows only go after police');return}
     for(const p of tg){p.blindT=3;AB.crows.push(crowFlock(p))}sfx('crow');toast('Curse: Crows',`${tg.length} police car${tg.length>1?'s':''} blinded`)}
   else{fireWall();sfx('fire');toast('Fire wall','Police can\'t pass for 4s')}
-  AB.cd=AB.max;AB.look=1.5}   // 쓰는 순간 1.5초 뒤돌아보기(Q와 같은 카메라): 효과가 차 뒤에서 일어나서
+  AB.ready=0;AB.wait=rf(15,40);AB.look=1.5}   // 쓰는 순간 1.5초 뒤돌아보기(Q와 같은 카메라): 효과가 차 뒤에서 일어나서
 // 까마귀 8마리: 날개 두 장(삼각형)씩, 경찰차 위를 돌다가 3초 뒤 위로 날아간다
 let crowGeo=null,crowMat=null,hazeMat=null;
 function crowFlock(p){if(!crowGeo){crowGeo=new THREE.BufferGeometry();crowGeo.setAttribute('position',new THREE.Float32BufferAttribute([0,0,.35, 0,0,-.3, .75,.05,-.05, 0,0,.35, 0,0,-.3, -.75,.05,-.05, 0,.02,.42, 0,.02,-.45, 0,-.08,0],3));crowGeo.computeVertexNormals();
@@ -5530,7 +5531,8 @@ function fireWall(){if(!flameTex){const c=document.createElement('canvas');c.wid
   const mat=new THREE.SpriteMaterial({map:flameTex,color:0xffb070,opacity:.75,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
   for(let i=0;i<14;i++){const s=new THREE.Sprite(mat);const a=(i/13-.5)*20;s.position.set(fz*a,1.2,-fx*a);s.userData={f:Math.random()*6,k:.8+Math.random()*.5};g.add(s);fl.push(s)}
   const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:texGlow,color:0xff5a1c,transparent:true,opacity:.6,depthWrite:false,blending:THREE.AdditiveBlending}));glow.scale.set(24,5,1);glow.position.y=1.2;g.add(glow);
-  g.position.set(cx,0,cz);scene.add(g);AB.wall={g,fl,mat,glow,cx,cz,fx,fz,t:0}}
+  g.position.set(cx,0,cz);scene.add(g);AB.wall={g,fl,mat,glow,cx,cz,fx,fz,t:0};
+  for(const p of police){const dx=p.x-cx,dz=p.z-cz,al=dx*fz-dz*fx,ac=dx*fx+dz*fz;if(Math.abs(al)<10.5&&ac>-2.5&&ac<7.5){p.x-=fx*(ac+3);p.z-=fz*(ac+3);p.speed=0}}}   // 벽과 내 차 사이에 이미 들어온 경찰차는 불길에 밀려 벽 뒤로
 function wallTick(w,dt){w.t+=dt;const T=4,k=w.t<.25?w.t/.25:w.t>T?Math.max(0,1-(w.t-T)/.6):1;
   for(const s of w.fl){const u=s.userData,h=(2.2+Math.sin(w.t*13+u.f)*.5)*u.k*k;s.scale.set(1.6*k,h,1);s.position.y=h*.45}w.glow.material.opacity=.45*k;return w.t<T+.6}
 function wallDone(w){scene.remove(w.g);w.mat.dispose();w.glow.material.dispose();AB.wall=null}
@@ -5540,12 +5542,15 @@ function abilityPolice(p,dt){
   const w=AB.wall;if(w&&w.t<4){const dx=p.x-w.cx,dz=p.z-w.cz,along=dx*w.fz-dz*w.fx,across=dx*w.fx+dz*w.fz;
     if(Math.abs(along)<10.5&&across<1.5&&across>-9){if(across>-2.5){p.x-=w.fx*(across+2.5);p.z-=w.fz*(across+2.5);p.speed=Math.min(p.speed,0)}return {throttle:0,brake:true,steer:0,hand:false,boost:false}}}
   return null}
-function abilityTick(dt){const k=abilityKind();if(AB.look>0)AB.look-=dt;if(AB.cd>0)AB.cd=Math.max(0,AB.cd-dt);
+function abilityTick(dt){const k=abilityKind();if(AB.look>0)AB.look-=dt;
+  // 쓸 수 있는 때(2026-12-12 사용자 선택): 경찰에게 쫓길 때만, 그중 15~40초 무작위로 한 번 켜져 10초 동안만 쓸 수 있다
+  if(!k||stars===0){AB.chase=false;AB.ready=0}else if(running&&!paused){if(!AB.chase){AB.chase=true;AB.wait=rf(15,40)}
+    if(AB.ready>0){AB.ready-=dt;if(AB.ready<=0){AB.ready=0;AB.wait=rf(15,40)}}else if(!onFoot){AB.wait-=dt;if(AB.wait<=0){AB.ready=AB.READY;sfx('pick');toast(k==='crow'?'Curse ready':'Fire ready','Tap the button now · 10s')}}}
   for(let i=AB.crows.length-1;i>=0;i--){const f=AB.crows[i];if(!crowTick(f,dt)||police.indexOf(f.p)<0){crowDone(f);AB.crows.splice(i,1)}}
   if(AB.wall&&!wallTick(AB.wall,dt))wallDone(AB.wall);
-  let b=AB.el;if(!b){b=AB.el=document.getElementById('b-ab');if(!b)return;b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();abilityUse()})}const show=!!k&&running&&!onFoot&&!(typeof BIRD!=='undefined'&&BIRD.on);
+  let b=AB.el;if(!b){b=AB.el=document.getElementById('b-ab');if(!b)return;b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();abilityUse()})}const show=!!k&&running&&!onFoot&&stars>0&&!(typeof BIRD!=='undefined'&&BIRD.on);
   if(b.hidden===show)b.hidden=!show;if(!show)return;if(b.dataset.k!==k){b.dataset.k=k;b.className=k}
-  b.style.setProperty('--p',(1-AB.cd/AB.max)*360+'deg');b.classList.toggle('wait',AB.cd>0)}
+  b.style.setProperty('--p',AB.ready/AB.READY*360+'deg');b.classList.toggle('wait',!(AB.ready>0))}   // 켜진 동안 흰 테두리가 줄어든다(남은 시간)
 /* ---------- 메인 루프 ---------- */
 const camPos=new THREE.Vector3(),camLook=new THREE.Vector3(),tmp=new THREE.Vector3();
 function syncMesh(b,lean,dt=0){b.mesh.position.set(b.x,0,b.z);b.mesh.rotation.y=b.h;if(b.parts.wf){const sp=(lean?b.fwd:(b.v||0))*dt/.41;b.parts.wf.rotation.x+=sp;b.parts.wr.rotation.x+=sp}if(lean&&b.parts.inner)b.parts.inner.rotation.z=clamp(-b.lat*.012,-.08,.08)}
