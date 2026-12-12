@@ -43,6 +43,16 @@ mk('flame2',5,u=>{const k=en(u),a={r:-28,f:48,e:96,t:-25,p:-60},v=sm((u-.15)/.15
 mk('curtsy',4.6,u=>{const k=en(u,.3,.3),a={r:-16,f:-8,e:32,t:0};return{k,l:a,r:a,fl:58,fr:58,dy:-.9*k,sp:[9*k,0,0],hd:[10*k,0,0]}});
 mk('royal',4.6,u=>{const k=en(u);return{k,r:{...UP,e:132},fr:18,wr:[0,16*S(u*3)],hd:[0,0,-3*k]}});
 mk('haughty',5,u=>{const k=en(u,.3,.3);return{k,hd:[-9*k,26*S(u/2)*k,0],cl:[0,5*k]}});
+/* 케이 기지개 6가지(2026-12-12 사용자 선택 "전부 다", 시안 docs/mockups/kay_reach_6.png A~F): 'reach'가 뽑히면 이 중 하나를 랜덤으로 한다(WHO.kay.rv) */
+[[{r:116,f:12,e:40,t:-6},{r:108,f:16,e:52,t:-4},{sp:[-10,0,3],hd:[-12,4,5],cl:[13,-3],dx:.12,wl:[-14,0],wr:[-14,0]}],
+ [{r:121,f:16,e:40,t:-38},{r:119,f:16,e:44,t:-38},{sp:[-9,0,-3],hd:[-13,0,-4],cl:[15,-2],dx:-.1}],
+ [{r:117,f:22,e:76,t:-47,p:30},{r:115,f:22,e:80,t:-47,p:30},{sp:[-8,0,2],hd:[-9,-5,4],cl:[12,0],fl:[30,34,38,42],fr:[30,34,38,42]}],
+ [{r:108,f:-8,e:18,t:0},{r:101,f:-8,e:24,t:0},{sp:[-13,0,2],hd:[-14,0,3],cl:[8,-9],fl:2,fr:2}],
+ [{r:123,f:-10,e:10,t:0},{r:121,f:-10,e:14,t:0},{sp:[-13,0,-2],hd:[-15,0,-3],cl:[12,-7],fl:2,fr:2,wl:[-18,0],wr:[-18,0]}],
+ [{r:18,f:-16,e:150,t:-80},{r:10,f:-14,e:146,t:-78},{fl:90,fr:90,sp:[-10,0,3],hd:[-13,6,6],cl:[11,-10],dx:.1,low:1}]].forEach(([l,r,x],i)=>mk('kr'+i,5.4,u=>{
+  const k=sm((u-.08)/.3)*sm((1-u)/.3),st=1+.03*Math.sin(u*40)*k,fa=x.low?0:42*Math.sin(Math.PI*k)/Math.max(k,.02),sc=a=>a.map(v=>v*k);   // 팔은 앞으로 돌아 올라가고, 다 뻗으면 살짝 떤다
+  return{k,l:{...l,r:l.r*st,f:l.f+fa},r:{...r,r:r.r*st,f:r.f+fa},fl:x.fl||[8,12,16,20],fr:x.fr||[8,12,16,20],sp:sc(x.sp),hd:sc(x.hd),cl:sc(x.cl),dx:(x.dx||0)*k,wl:x.wl,wr:x.wr}}));
+WHO.kay.rv=['kr0','kr1','kr2','kr3','kr4','kr5'];
 const cache={};
 function load(id){const W=WHO[id],dir='chars/'+id+'/';
   return cache[id]||(cache[id]=fetch(dir+W.file).then(r=>r.json()).then(M=>new Promise((res,rej)=>{const L=new T.TextureLoader(),MC={};let pend=1;const done=()=>{if(--pend===0)res(M)};M.G=[];
@@ -135,8 +145,8 @@ window.CharIdle=function(box,id,opt){opt=opt||{};const W=WHO[id],img=box.querySe
       let t=t0+=dt,a=act,u=0;const F=box._frz||window.__idle;
       if(F){t=F.t||0;a=F.act||null;u=F.u||0}
       else if(act){u=(t-at)/(DUR[act]||4);if(u>=1){act=a=null;u=0;next=t+(opt.gap!=null?opt.gap:4+Math.random()*5)}}
-      else if(t>next){const L=opt.acts||W.acts||ACTS;do{act=L[Math.random()*L.length|0]}while(L.length>1&&act===prev);prev=act;at=t;a=act;u=0}
-      if(H.req&&!F){H.req=0;const L=W.sig||W.acts;do{act=L[Math.random()*L.length|0]}while(L.length>1&&act===prev);prev=act;at=t;a=act;u=0}
+      else if(t>next){const L=opt.acts||W.acts||ACTS;do{act=L[Math.random()*L.length|0]}while(L.length>1&&act===prev);prev=act;if(act==='reach'&&W.rv)act=W.rv[Math.random()*W.rv.length|0];at=t;a=act;u=0}
+      if(H.req&&!F){H.req=0;const L=W.sig||W.acts;do{act=L[Math.random()*L.length|0]}while(L.length>1&&act===prev);prev=act;if(act==='reach'&&W.rv)act=W.rv[Math.random()*W.rv.length|0];at=t;a=act;u=0}
       pose(K,W,t,a,u,ph);r.render(sc,cam);if(!shown){shown=true;box.appendChild(cv);if(img)img.style.visibility='hidden'}};
     requestAnimationFrame(tick)}).catch(()=>{})};
 })();
