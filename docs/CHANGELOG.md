@@ -1008,3 +1008,4 @@
 - 2026-12-12 Kay 피부 그림(chars/kay/body.jpg) 무릎 붉은 점 지움: 앉아서 무릎을 굽히면 점이 늘어나 무릎이 빨갛게 보였음(사용자 지적). 본편·카지노가 함께 쓰는 그림. room1009 쪽 그림은 그대로
 - 2026-12-12 카지노 VIP 소파: Kay 다리 꼬고 앉기 2가지(A 깊게 꼬기·C 앞으로 숙이기) 무작위(kay.js KCROSS, docs/casino.md)
 - 2026-12-12 카지노 VIP 소파 다리 꼬기: 롱드레스 옆트임이 벌어질 때 속이 비어 보이던 것 메움(속 몸 조각 chars/kay/outfits/longtee_cross.json, 다리 꼬고 앉았을 때만 보임. 만드는 법 tools/casino/cross/make_under.py)
+- 2026-12-12 어려운 일 16: 다리 꼬기 다섯 명 사진 도구 tools/casino/cross/shot5.js(카지노 엔진에 다른 인물 맨몸 모델을 바꿔 끼워 A·C 자세로 찍음, 사진은 커밋 안 함)
