@@ -1,0 +1,14 @@
+# OAK (참나무 인물, 2026-12-12 시작, 게임에는 아직 넣지 않음)
+
+- 사용자 요청 "새인물가오갤나무" → 실제 캐릭터 그대로가 아닌 그 분위기의 새 인물(블랙레드·네이비스와 같은 방식). 콘셉트 시안 `docs/mockups/tree_char.png`에서 A안 "갈색 참나무 OAK" 선택
+- 이번 범위: 3D 모델 시안까지. 이름·소개 문구("Grows on you.")·대사는 임시, 목소리·게임 연결은 모습 확정 뒤
+- 만들기: `bash make_oak.sh <재료폴더> <출력폴더>`(재료는 `../README.md` 1번, 약 1분). 사진: `MHDIR=<출력> MODEL=oak.json python3 ../gallery/run.py stand_shots.json <접두어>`(stand_shots.json은 잭 것에 몸 광택 끄기만 더함)
+- 몸(`oak.json`): 남자 몸, 마른 편, 목 굵게, 팔 길게. 옷·신발·머리카락·이·혀 없음
+- `shape_oak.py`: 근육 굴곡 펴기, 귀 없앰, 코 낮춤, 입술 폄, 머리 위를 늘림(줄기 끝)
+- `bark.py`: 껍질 무늬(칠과 굴곡이 같이 씀). `paint_oak.py`: 갈색 껍질·세로 결·갈라진 틈, 눈 둘레 어둡게, 웃는 입 줄
+- `gear_oak.py`: 몸 살갗 굴곡, 머리 위 뾰족한 조각 왕관(crown), 큰 검은 눈 + 흰 반짝임(bigeye), 새잎(leaves: 머리 3장 + 손목 잔가지). 그림 `oak_gear.png`
+
+## 3D 시안 4개 (`docs/mockups/oak_v1_4.jpg`, looks/a~d.json)
+
+- A 기본 / B 굵은 줄기 몸(puff·smooth) / C 큰 머리·큰 눈(head·headw·eyer·nose) / D 진한 껍질·긴 왕관(bark·dark·light·relief·spikeh·spikes)
+- 알려진 흠: 입 줄 아래로 아랫입술 굴곡이 비침, 왕관 조각이 널빤지처럼 평평함, 발은 사람 발 모양 그대로, 손목 잎이 옆으로 뻗음
