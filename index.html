@@ -5057,13 +5057,15 @@ function kayShake(K,w,dt){
   const H=c.hand,mix=(a,b)=>[a[0]*e+b[0]*(1-e),a[1]*e+b[1]*(1-e),a[2]*e+b[2]*(1-e)];
   if(H==='hip'){aimBone(K,'upperarm_r','lowerarm_r',[-.55,-.8,-.2],e);aimBone(K,'lowerarm_r','hand_r',[.85,-.35,.2],e);aimBone(K,'upperarm_l','lowerarm_l',[.55,-.8,-.2],e);aimBone(K,'lowerarm_l','hand_l',[-.85,-.35,.2],e)}
   else if(H==='knee'){aimBone(K,'upperarm_r','lowerarm_r',[-.12,-.75,.65],e);aimBone(K,'lowerarm_r','hand_r',[.05,-.95,.3],e);aimBone(K,'upperarm_l','lowerarm_l',[.12,-.75,.65],e);aimBone(K,'lowerarm_l','hand_l',[-.05,-.95,.3],e)}
-  else if(H==='kik'){   // 손으로 무릎 짚기(팔 두 마디 IK): 무릎 위 ku·바깥 ko·앞 kf(m)에 손을 두고 팔꿈치는 바깥 뒤로
+  else if(H==='kik'||H==='head'){   // 팔 두 마디 IK. kik: 손으로 무릎 짚기(무릎 위 ku·바깥 ko·앞 kf m, 팔꿈치 바깥 뒤로) / head: 두 손으로 뒷머리 잡기(머리 뼈에서 옆 hx·위 hy·뒤 hz m, 팔꿈치 옆으로 활짝)
     K.root.updateMatrixWorld(true);const ri=_hq2.copy(K.root.quaternion).invert(),[S,E,T,N,P,X]=_kik,bd=v=>[v.x,v.y,v.z];
     for(const sd of ['l','r']){const sg=sd==='l'?1:-1;B['upperarm_'+sd].getWorldPosition(S);B['lowerarm_'+sd].getWorldPosition(E);B['hand_'+sd].getWorldPosition(X);const L1=S.distanceTo(E),L2=E.distanceTo(X);
-      B['calf_'+sd].getWorldPosition(T);T.add(X.set(sg*(c.ko??.03),c.ku??.1,c.kf??.05).applyQuaternion(K.root.quaternion));
+      if(H==='head'){B.head.getWorldPosition(T);T.add(X.set(sg*(c.hx??.07),c.hy??.1,-(c.hz??.12)).applyQuaternion(B.head.getWorldQuaternion(_hq)))}
+      else{B['calf_'+sd].getWorldPosition(T);T.add(X.set(sg*(c.ko??.03),c.ku??.1,c.kf??.05).applyQuaternion(K.root.quaternion))}
       N.subVectors(T,S);const D=Math.min(N.length(),(L1+L2)*.999);N.normalize();const a=(L1*L1-L2*L2+D*D)/(2*D),h=Math.sqrt(Math.max(0,L1*L1-a*a));
-      P.set(sg,-.3,-.4).applyQuaternion(K.root.quaternion);P.addScaledVector(N,-P.dot(N)).normalize();E.copy(S).addScaledVector(N,a).addScaledVector(P,h);T.copy(S).addScaledVector(N,D);
-      aimBone(K,'upperarm_'+sd,'lowerarm_'+sd,bd(X.subVectors(E,S).applyQuaternion(ri)),e);aimBone(K,'lowerarm_'+sd,'hand_'+sd,bd(X.subVectors(T,E).applyQuaternion(ri)),e)}}
+      P.set(sg,H==='head'?.25:-.3,H==='head'?.1:-.4).applyQuaternion(K.root.quaternion);P.addScaledVector(N,-P.dot(N)).normalize();E.copy(S).addScaledVector(N,a).addScaledVector(P,h);T.copy(S).addScaledVector(N,D);
+      aimBone(K,'upperarm_'+sd,'lowerarm_'+sd,bd(X.subVectors(E,S).applyQuaternion(ri)),e);aimBone(K,'lowerarm_'+sd,'hand_'+sd,bd(X.subVectors(T,E).applyQuaternion(ri)),e);
+      if(H==='head'&&B['middle_01_'+sd])aimBone(K,'hand_'+sd,'middle_01_'+sd,[-sg,.15,-.35],e)}}   // 손끝은 머리 가운데로(깍지)
   else if(H==='up'){aimBone(K,'upperarm_r','lowerarm_r',[-.35,.9,.1+.15*s],e);aimBone(K,'lowerarm_r','hand_r',[.3,.95,0],e);aimBone(K,'upperarm_l','lowerarm_l',[.55,-.8,-.2],e);aimBone(K,'lowerarm_l','hand_l',[-.85,-.35,.2],e)}
   K.root.updateMatrixWorld(true);
 }
