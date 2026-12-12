@@ -1069,3 +1069,4 @@
 - (0.380) 2026-12-12 배포: 카지노 케이 치마 밑단 깨짐 고침(casino/kay.js skirtW, kay.js?v=10) + 스킬 skirt-fix·도구 tools/room1009/skirt_*, 룸1009호8
 - (0.381) 2026-12-12 배포: 운전 게임 케이 치마 옷 걷기·달리기 앞 밑단 톱니 고침(kaySkirt), 어려운 일 16
 - 2026-12-12 배포: 새 주소 cityarcade21.com 연결(CNAME 파일, 사용자 즉시 배포)
+- 2026-12-12 도메인 cityarcade21.com 연결, CLAUDE.md·README·STATS의 실제 주소를 새 주소로
