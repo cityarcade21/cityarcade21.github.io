@@ -1014,3 +1014,4 @@
 - 2026-12-12 캐릭터선택화면모션1: 케이 기지개 6가지(사용자 선택 "전부 다", 시안 docs/mockups/kay_reach_6.png) — 'reach'가 뽑히면 kr0~kr5 중 랜덤(chars/idle.js WHO.kay.rv). 카드 3D 화면 위 여백 TALL 1.3→1.55(손끝 잘림 막음, 모든 인물). idle.js v=370
 - 2026-12-12 Kay 피부 그림(chars/kay/body.jpg) 무릎 붉은 점 지움: 앉아서 무릎을 굽히면 점이 늘어나 무릎이 빨갛게 보였음(사용자 지적). 본편·카지노가 함께 쓰는 그림. room1009 쪽 그림은 그대로
 - 2026-12-12 카지노 VIP 소파: Kay 다리 꼬고 앉기 2가지(A 깊게 꼬기·C 앞으로 숙이기) 무작위(kay.js KCROSS, docs/casino.md)
+- 2026-12-12 카지노 VIP 소파 다리 꼬기: 롱드레스 옆트임이 벌어질 때 속이 비어 보이던 것 메움(속 몸 조각 chars/kay/outfits/longtee_cross.json, 다리 꼬고 앉았을 때만 보임. 만드는 법 tools/casino/cross/make_under.py)
