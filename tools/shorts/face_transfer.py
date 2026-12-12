@@ -21,6 +21,8 @@ ok=du<0.02
 mo=kb['morph']['mouth-open'];mi=set(mo['i'])
 sel=np.array([ok[j] and (nn[j] in mi) for j in range(len(eh))])
 A=kP[nn[sel]];Bp=eP[eh[sel]];ca,cb=A.mean(0),Bp.mean(0);s=np.sqrt(((Bp-cb)**2).sum()/((A-ca)**2).sum());print('mouth fit n',sel.sum(),'scale',s,'shift',cb-ca)
+# 키·크기가 다른 인물(블랙레이: 1.17배, 1.86 높음)도 되게: 높이로 고르는 곳은 케이 자리로 옮긴 좌표(Pk)로 잰다. 세리나는 거의 그대로
+Pk=(eP-cb)/s+ca;kp=Pk[eh,1]>YN;eh,nn,du,ok=eh[kp],nn[kp],du[kp],ok[kp]
 morph={}
 for name,mk in kb['morph'].items():
     D=np.zeros((len(kP),3));D[np.array(mk['i'])]=np.array(mk['d']).reshape(-1,3)
@@ -80,7 +82,7 @@ if isinstance(tm['pos'][0],list):
 E['meshes'].append(bag)
 # 뺨 안감: 입 둘레 피부(뺨·턱·입술)를 뒤집어 어두운 색으로 한 겹 더. 옆에서 입속을 볼 때 반대편 뺨 안쪽이 비어 뒤의 옷·하늘이 비치던 것을 막는다(표정도 같이 따라 움직임)
 fl=lambda a,n:np.array(a,float).reshape(-1,n)
-tri=np.array(eb['idx'],int).reshape(-1,3);cen=eP[tri].mean(1);sock=((eU[tri][:,:,1]<0.16)&(eU[tri][:,:,0]>0.7)).all(1)&(np.abs(cen[:,0])<0.5)&(cen[:,1]>6.4)&(cen[:,1]<7.5)&(cen[:,2]>0.2)
+tri=np.array(eb['idx'],int).reshape(-1,3);cen=Pk[tri].mean(1);sock=((eU[tri][:,:,1]<0.16)&(eU[tri][:,:,0]>0.7)).all(1)&(np.abs(cen[:,0])<0.5)&(cen[:,1]>6.4)&(cen[:,1]<7.5)&(cen[:,2]>0.2)
 nest=isinstance(eb['pos'][0],list);pk=lambda a:[[round(float(v),5) for v in r] for r in a] if nest else [round(float(v),5) for v in a.ravel()]
 def part(name,kt,flip,tex,mat,uv):   # 몸의 삼각형 일부로 새 조각(뼈 무게·표정 포함)
     vs=np.unique(kt);rm=-np.ones(len(eP),int);rm[vs]=np.arange(len(vs));lm={}
@@ -91,7 +93,7 @@ def part(name,kt,flip,tex,mat,uv):   # 몸의 삼각형 일부로 새 조각(뼈
     E['meshes'].append({'name':name,'pos':pk(eP[vs]),'uv':pk(uu),'idx':[int(v) for v in (rm[kt][:,::-1] if flip else rm[kt]).ravel()],'tex':tex,'alpha':False,'order':0,'mat':mat,
         'skinIndex':(si.tolist() if isinstance(eb['skinIndex'][0],list) else [int(v) for v in si.ravel()]),'skinWeight':(sw.tolist() if isinstance(eb['skinWeight'][0],list) else [round(float(v),4) for v in sw.ravel()]),'morph':lm})
     return len(vs)
-kt=tri[(np.abs(cen[:,0])<0.75)&(np.abs(cen[:,1]-cy)<0.55)&(cen[:,2]>0.45)&~sock]
+kt=tri[(np.abs(cen[:,0])<0.75)&(np.abs(cen[:,1]-6.94)<0.55)&(cen[:,2]>0.45)&~sock]
 nl=part('mouthlining',kt,True,'mouth_dark.jpg',{'roughness':1.0,'emissive':'#0b0303'},False)
 # 입속 살은 몸에서 떼어 번들거리지 않는 재질로: 피부 재질 그대로면 옆에서 볼 때 하늘빛이 반사돼 입속이 희게 뜬다
 ns=part('mouthsock',tri[sock],False,'body_talk.jpg',{'roughness':1.0,'metalness':0.0,'emissive':'#0a0302'},True);E['meshes'][-1]['col']=[0.3]*ns   # 하늘빛을 받아 회보라로 뜨지 않게 어둡게 하고, 따뜻한 어두운 색을 바탕으로
@@ -104,7 +106,7 @@ Image.new('RGB',(8,8),(10,3,4)).save(O+'/mouth_dark.jpg')
 tg=np.asarray(Image.open(KD+'/tongue.jpg').convert('RGB')).astype(float);tg=tg/tg.mean()*np.array([TC*71,TC*18,TC*18]);Image.fromarray(np.clip(tg,0,255).astype(np.uint8)).save(O+'/tongue_d.jpg')   # 혀는 거의 검붉은색(평균 32,8,8): 낮 조명이 세서 그림이 조금만 밝아도 고개 숙인 장면에서 회보라 판으로 뜬다(금속 값·반사 끄기로는 안 없어짐, 그림을 어둡게 해야 없어짐)
 # 입속 살(피부 그림 오른쪽 아래의 붉은 섬)을 어둡게: 입술 쪽은 덜, 깊은 쪽은 더
 bt=eb['tex'];sk=Image.open(O+'/'+bt).convert('RGB');SW,SHh=sk.size;sa=np.asarray(sk).astype(float)
-ins=eh[(np.abs(eP[eh,0])<0.35)&(eP[eh,1]>6.8)&(eP[eh,1]<7.3)&(eU[eh,1]<0.16)&(eU[eh,0]>0.7)]   # 입속 섬의 점
+ins=eh[(np.abs(Pk[eh,0])<0.35)&(Pk[eh,1]>6.8)&(Pk[eh,1]<7.3)&(eU[eh,1]<0.16)&(eU[eh,0]>0.7)]   # 입속 섬의 점
 u0,v0=eU[ins].min(0);u1,v1=eU[ins].max(0);x0,x1=int((u0-0.012)*SW),int(min(1,u1+0.012)*SW);y0,y1=int((1-v1-0.012)*SHh),SHh
 yy=np.arange(y0,y1)[:,None];f=np.clip((yy-(y0+(y1-y0)*0.78))/((y1-y0)*0.17),0,1);f=SOCK+(0.55-SOCK)*f   # 아래(입술 쪽) 밝게, 위(깊은 쪽) 어둡게
 sa[y0:y1,x0:x1]=sa[y0:y1,x0:x1]*f[:,:,None]*np.array([1,0.8,0.8]);
