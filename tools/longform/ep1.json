@@ -93,123 +93,116 @@
 "act": ""
 },
 {
-"n": 12,
-"who": "s",
-"en": "There is now.",
-"ko": "이제 있어",
-"act": "손바닥에 작은 불꽃"
-},
-{
 "sec": 2,
 "title": "케이 소개"
 },
 {
-"n": 13,
+"n": 12,
 "who": "k",
 "en": "Okay! I'm Kay. I drive a blue convertible around the world—",
 "ko": "좋아! 난 케이. 파란 컨버터블로 세계를 돌아다니는데—",
 "act": ""
 },
 {
-"n": 14,
+"n": 13,
 "who": "s",
 "en": "A very old blue convertible.",
 "ko": "아주 오래된 파란 컨버터블",
 "act": ""
 },
 {
-"n": 15,
+"n": 14,
 "who": "k",
 "en": "Vintage. It's vintage.",
 "ko": "빈티지야. 빈티지라고",
 "act": ""
 },
 {
-"n": 16,
+"n": 15,
 "who": "b",
 "en": "The passenger door opens from the outside only. I checked.",
 "ko": "조수석 문이 밖에서만 열려요. 제가 확인했어요",
 "act": ""
 },
 {
-"n": 17,
+"n": 16,
 "who": "k",
 "en": "That's a feature!",
 "ko": "그건 기능이야!",
 "act": ""
 },
 {
-"n": 18,
+"n": 17,
 "who": "k",
 "en": "Anyway. I take jobs, I make gas money, then— next city.",
 "ko": "아무튼. 일 받고, 기름값 벌고, 그다음엔— 다음 도시",
 "act": ""
 },
 {
-"n": 19,
+"n": 18,
 "who": "s",
 "en": "She means she's always broke.",
 "ko": "늘 돈 없다는 뜻이야",
 "act": ""
 },
 {
-"n": 20,
+"n": 19,
 "who": "k",
 "en": "Full tank, empty wallet. It's a lifestyle.",
 "ko": "기름은 가득, 지갑은 텅. 이건 삶의 방식이야",
 "act": ""
 },
 {
-"n": 21,
+"n": 20,
 "who": "b",
 "en": "Is that a hot dog cart? Over there?",
 "ko": "저기 핫도그 수레예요? 저쪽?",
 "act": "딴소리"
 },
 {
-"n": 22,
+"n": 21,
 "who": "k",
 "en": "Don't change the subject, it's my turn!",
 "ko": "말 돌리지 마, 내 차례야!",
 "act": ""
 },
 {
-"n": 23,
+"n": 22,
 "who": "b",
 "en": "I've never had a hot dog. Is it an actual dog?",
 "ko": "전 핫도그 먹어 본 적이 없어요. 진짜 개예요?",
 "act": ""
 },
 {
-"n": 24,
+"n": 23,
 "who": "s",
 "en": "...I'm buying you one after this. You need it.",
 "ko": "…끝나고 하나 사 줄게. 너 꼭 먹어 봐야 돼",
 "act": ""
 },
 {
-"n": 25,
+"n": 24,
 "who": "k",
 "en": "Hello? Kay? Still talking?",
 "ko": "여보세요? 케이? 아직 말하는 중이거든?",
 "act": ""
 },
 {
-"n": 26,
+"n": 25,
 "who": "s",
 "en": "Fine. Kay's actually the best driver here. Don't tell her I said that.",
 "ko": "알았어. 사실 여기서 운전은 케이가 제일 잘해. 내가 그랬다고 말하지 마",
 "act": ""
 },
 {
-"n": 27,
+"n": 26,
 "who": "k",
 "en": "I'm standing right here.",
 "ko": "나 바로 옆에 있거든",
 "act": ""
 },
 {
-"n": 28,
+"n": 27,
 "who": "s",
 "en": "Then forget you heard it.",
 "ko": "그럼 못 들은 걸로 해",
@@ -220,119 +213,119 @@
 "title": "세리나 소개"
 },
 {
-"n": 29,
+"n": 28,
 "who": "s",
 "en": "My turn. Serena. Red coat. Fire in my hands.",
 "ko": "내 차례. 세리나. 빨간 코트. 손엔 불",
 "act": ""
 },
 {
-"n": 30,
+"n": 29,
 "who": "k",
 "en": "Literally. Don't stand too close in summer.",
 "ko": "진짜 말 그대로야. 여름엔 가까이 서지 마",
 "act": ""
 },
 {
-"n": 31,
+"n": 30,
 "who": "b",
 "en": "This dress is silk. Please aim elsewhere.",
 "ko": "이 드레스 실크예요. 다른 데 겨눠 주세요",
 "act": "드레스 자락을 슬쩍 당기며"
 },
 {
-"n": 32,
+"n": 31,
 "who": "s",
 "en": "I never miss. Usually.",
 "ko": "난 안 빗나가. 대개는",
 "act": ""
 },
 {
-"n": 33,
+"n": 32,
 "who": "k",
 "en": "She set a parking ticket on fire once.",
 "ko": "얘 주차 딱지 태운 적 있어",
 "act": ""
 },
 {
-"n": 34,
+"n": 33,
 "who": "s",
 "en": "It was rude to me.",
 "ko": "나한테 무례했거든",
 "act": ""
 },
 {
-"n": 35,
+"n": 34,
 "who": "s",
 "en": "I don't lose. Not at races, not at arguments.",
 "ko": "난 안 져. 경주에서도, 말싸움에서도",
 "act": ""
 },
 {
-"n": 36,
+"n": 35,
 "who": "b",
 "en": "You lost the rock-paper-scissors.",
 "ko": "가위바위보는 졌잖아요",
 "act": ""
 },
 {
-"n": 37,
+"n": 36,
 "who": "s",
 "en": "That was a draw.",
 "ko": "그건 비긴 거야",
 "act": ""
 },
 {
-"n": 38,
+"n": 37,
 "who": "k",
 "en": "With fire, apparently.",
 "ko": "불까지 써서",
 "act": ""
 },
 {
-"n": 39,
+"n": 38,
 "who": "k",
 "en": "Wait, is that pigeon looking at us?",
 "ko": "잠깐, 저 비둘기 우리 보고 있는 거야?",
 "act": "딴소리"
 },
 {
-"n": 40,
+"n": 39,
 "who": "b",
 "en": "He's admiring me. They always do.",
 "ko": "저를 감상하는 거예요. 늘 그래요",
 "act": ""
 },
 {
-"n": 41,
+"n": 40,
 "who": "s",
 "en": "He's looking at your crown. He wants to sit on it.",
 "ko": "네 왕관 보는 거야. 거기 앉고 싶은 거지",
 "act": ""
 },
 {
-"n": 42,
+"n": 41,
 "who": "k",
 "en": "Honestly though, that coat is so cool. Where'd you get it?",
 "ko": "근데 진짜 그 코트 너무 멋있다. 어디서 샀어?",
 "act": "칭찬"
 },
 {
-"n": 43,
+"n": 42,
 "who": "s",
 "en": "It found me. Like everything good.",
 "ko": "코트가 날 찾아왔어. 좋은 건 다 그래",
 "act": ""
 },
 {
-"n": 44,
+"n": 43,
 "who": "b",
 "en": "...I want one. In pink.",
 "ko": "…저도 갖고 싶어요. 분홍으로",
 "act": ""
 },
 {
-"n": 45,
+"n": 44,
 "who": "s",
 "en": "Absolutely not.",
 "ko": "절대 안 돼",
@@ -343,197 +336,165 @@
 "title": "베스 소개"
 },
 {
-"n": 46,
+"n": 45,
 "who": "b",
 "en": "At last. I am Elizabeth. Bess, to my friends. And to strangers I like.",
 "ko": "드디어. 저는 엘리자베스예요. 친구들한텐 베스. 마음에 드는 낯선 사람한테도요",
 "act": ""
 },
 {
-"n": 47,
+"n": 46,
 "who": "k",
 "en": "She ran away from a palace.",
 "ko": "얘 궁에서 도망 나왔어",
 "act": ""
 },
 {
-"n": 48,
+"n": 47,
 "who": "b",
 "en": "I \"relocated.\" With a car. And some of the crown jewels.",
 "ko": "전 \"이사\"했어요. 차랑. 왕관 보석 몇 개랑",
 "act": ""
 },
 {
-"n": 49,
+"n": 48,
 "who": "s",
 "en": "That's called stealing.",
 "ko": "그걸 훔쳤다고 하는 거야",
 "act": ""
 },
 {
-"n": 50,
+"n": 49,
 "who": "b",
 "en": "It's called inheritance. Early.",
 "ko": "상속이라고 하죠. 좀 이른",
 "act": ""
 },
 {
-"n": 51,
+"n": 50,
 "who": "b",
 "en": "Mother said behave. Mother isn't here.",
 "ko": "어머니가 얌전히 굴라셨죠. 어머니는 여기 없고요",
 "act": ""
 },
 {
-"n": 52,
+"n": 51,
 "who": "k",
 "en": "That's literally her whole personality.",
 "ko": "그게 그냥 얘 성격 전부야",
 "act": ""
 },
 {
-"n": 53,
+"n": 52,
 "who": "b",
 "en": "If this video gets a million views, I'll kiss the cameraman. Properly.",
 "ko": "이 영상 조회수 백만 넘으면 카메라맨한테 키스할게요. 제대로",
 "act": "카메라를 보며 정색"
 },
 {
-"n": 54,
+"n": 53,
 "who": "ks",
 "en": "Bess!",
 "ko": "베스!",
 "act": "동시에"
 },
 {
-"n": 55,
+"n": 54,
 "who": "b",
 "en": "What? It's motivation.",
 "ko": "왜요? 동기 부여죠",
 "act": ""
 },
 {
-"n": 56,
+"n": 55,
 "who": "s",
 "en": "...She does drive in that dress though. That's impressive.",
 "ko": "…근데 저 드레스 입고 운전하는 건 진짜 대단해",
 "act": "칭찬"
 },
 {
-"n": 57,
+"n": 56,
 "who": "k",
 "en": "The skirt takes up the whole passenger seat.",
 "ko": "치마가 조수석을 다 차지해",
 "act": ""
 },
 {
-"n": 58,
+"n": 57,
 "who": "b",
 "en": "Royalty needs room.",
 "ko": "왕족은 공간이 필요해요",
 "act": ""
 },
 {
-"n": 59,
-"who": "b",
-"en": "A princess is also trained in the royal wiggle. Allow me to demonstrate. Properly.",
-"ko": "공주는 왕실식 엉덩이 흔들기도 배워요. 보여 드릴게요. 제대로",
-"act": ""
-},
-{
-"n": 60,
-"act": "베스가 뒤돌아서 엉덩이를 흔든다"
-},
-{
-"n": 61,
-"who": "k",
-"en": "Nobody asked for that!",
-"ko": "아무도 그거 안 시켰어!",
-"act": ""
-},
-{
-"n": 62,
-"who": "s",
-"en": "...Do it again.",
-"ko": "…한 번 더 해 봐",
-"act": ""
-},
-{
-"n": 63,
-"who": "b",
-"en": "One per video, darling.",
-"ko": "영상 하나에 한 번이에요, 자기",
-"act": "돌아서며"
-},
-{
 "sec": 5,
 "title": "서로 칭찬하기"
 },
 {
-"n": 64,
+"n": 58,
 "who": "k",
 "en": "Okay, new rule. Everyone says one nice thing.",
 "ko": "좋아, 새 규칙. 한 사람씩 좋은 말 하나씩",
 "act": ""
 },
 {
-"n": 65,
+"n": 59,
 "who": "s",
 "en": "Ugh. Fine. Kay... you never give up. Even when the car does.",
 "ko": "으. 알았어. 케이… 넌 절대 포기 안 해. 차가 포기해도",
 "act": ""
 },
 {
-"n": 66,
+"n": 60,
 "who": "k",
 "en": "Aww! Serena, you're scary, but you'd burn down a city for us.",
 "ko": "아앙! 세리나, 넌 무섭지만 우리 위해서라면 도시도 태울 애야",
 "act": ""
 },
 {
-"n": 67,
+"n": 61,
 "who": "s",
 "en": "Correct.",
 "ko": "정답",
 "act": ""
 },
 {
-"n": 68,
+"n": 62,
 "who": "b",
 "en": "My turn. Kay, your laugh is charming. Serena, your eyebrows are... decisive.",
 "ko": "제 차례요. 케이, 웃음소리가 매력적이에요. 세리나, 눈썹이… 단호하네요",
 "act": ""
 },
 {
-"n": 69,
+"n": 63,
 "who": "s",
 "en": "Was that a compliment?",
 "ko": "그거 칭찬이야?",
 "act": ""
 },
 {
-"n": 70,
+"n": 64,
 "who": "b",
 "en": "From a princess, everything is a compliment.",
 "ko": "공주가 하는 말은 다 칭찬이에요",
 "act": ""
 },
 {
-"n": 71,
+"n": 65,
 "who": "k",
 "en": "Now say something nice about Bess.",
 "ko": "이제 베스한테 좋은 말 해 줘",
 "act": ""
 },
 {
-"n": 72,
+"n": 66,
 "who": "s",
 "en": "...Her crown is shiny.",
 "ko": "…왕관이 반짝거려",
 "act": "한참 생각"
 },
 {
-"n": 73,
+"n": 67,
 "who": "b",
 "en": "I'll take it.",
 "ko": "받아들일게요",
@@ -544,42 +505,42 @@
 "title": "마무리"
 },
 {
-"n": 74,
+"n": 68,
 "who": "k",
 "en": "That's us! Subscribe and come drive with us!",
 "ko": "우리가 이래! 구독하고 같이 달리자!",
 "act": ""
 },
 {
-"n": 75,
+"n": 69,
 "who": "s",
 "en": "Hit the bell. Or I'll find you.",
 "ko": "알림 눌러. 안 그러면 찾아간다",
 "act": ""
 },
 {
-"n": 76,
+"n": 70,
 "who": "b",
 "en": "Like the video, darlings. A princess remembers her loyal subjects.",
 "ko": "좋아요 눌러 주세요, 여러분. 공주는 충성스러운 백성을 기억해요",
 "act": ""
 },
 {
-"n": 77,
+"n": 71,
 "who": "b",
 "en": "Now. About that hot dog.",
 "ko": "자. 그 핫도그 말인데요",
 "act": "셋이 돌아서다가"
 },
 {
-"n": 77,
+"n": 71,
 "who": "s",
 "en": "I said after.",
 "ko": "끝나고라고 했잖아",
 "act": ""
 },
 {
-"n": 77,
+"n": 71,
 "who": "k",
 "en": "It IS after!",
 "ko": "지금이 끝났잖아!",
