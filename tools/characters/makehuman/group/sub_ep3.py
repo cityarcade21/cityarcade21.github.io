@@ -1,4 +1,4 @@
-# 3화 세로 영상 합치기(sub_ep2.py를 늘림) (2026-12-12 촬영5): 그림 1080×1400 + 아래 검은 칸(자막은 쇼츠 글자 안전 영역 y 1420~1550, x 60~890)
+# 3화 "틈" 세로 영상 합치기(2026-12-12 촬영6에서 새 대본으로 바꿈)(sub_ep2.py를 늘림) (2026-12-12 촬영5): 그림 1080×1400 + 아래 검은 칸(자막은 쇼츠 글자 안전 영역 y 1420~1550, x 60~890)
 # 자막: 말하는 만큼만 몇 단어씩, 이름 없음, 프랑스어는 영어 해석만(사용자 선택). 소리: 목소리 + 불길·연기·전구 지직(직접 합성), 끝 2초 정적
 # python3 sub_ep1.py frames <그림 접두어> <목소리 폴더> <meta.json> <출력 폴더>   → <출력>/f_00000.png… + audio.wav
 # python3 sub_ep1.py board <meta.json> <출력.jpg> <그림1.png>:<초> ...            → 시안(세로 화면 그대로 줄여 나란히)
@@ -6,7 +6,7 @@ import json,sys,glob,os,math
 import numpy as np, soundfile as sf
 from PIL import Image,ImageDraw,ImageFont
 W,H,PH=1080,1920,1400
-CH={0:["If it's a door,",'it has a handle.'],1:["Then I'll open it."],2:['Wait.','She wants something.'],3:['Water?',"She's thirsty?"],4:['No.',"She's hot."],5:['Fine.']}
+CH={0:['Handle. Done.',"Who's opening it?"],1:['Me.'],2:['Gently, Serina!'],3:['Cold air.',"There's a whole","room back there."],4:['Something blinked.'],5:["She's going.",'Without us.'],6:['Then we follow.']}
 FB=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',66)
 def chunks(meta):
   out=[]
@@ -33,20 +33,34 @@ def sound(KK,meta):
   r2=np.random.default_rng(5)
   def whoosh(t0,d):
     i0=int(t0*sr); L=int(d*sr); tt=np.arange(L)/sr; w=rng.normal(0,1,L)-lp(rng.normal(0,1,L),3); out[i0:i0+L]+=0.12*w*np.sin(np.pi*tt/d)**2
-  # 픽시 반짝임(작은 방울 여럿), 앉을 때까지
-  for t0 in np.arange(0.1,29.3,0.23): bell(t0+r2.uniform(0,0.12),r2.choice([2637,3136,3520,4186]),0.022,0.18)
-  whoosh(6.95,0.7); whoosh(16.95,1.7)
-  # 7.6~9.4 손잡이 그리기: 오르는 소리 + 반짝임
-  i0=int(7.6*sr); L=int(1.9*sr); tt=np.arange(L)/sr; f=330+220*tt/1.9; ph=2*np.pi*np.cumsum(f)/sr
-  out[i0:i0+L]+=0.07*np.sin(ph)*np.minimum(1,tt/0.2)*np.minimum(1,(1.9-tt)/0.3)
-  for t0 in np.arange(7.65,9.4,0.1): bell(t0,r2.choice([1760,2093,2349]),0.02,0.15)
-  bell(9.4,2093,0.08,0.4); bell(9.48,3136,0.06,0.4)
-  # 29.3 병뚜껑에 앉음: 방울 내림
-  for j,f in enumerate((3136,2637,2093,1568)): bell(29.3+j*0.09,f,0.1,0.5)
-  # 문이 빛나는 웅 소리, 29.3부터 부풀고 31.3초 뒤 정적
-  i1=int(31.3*sr); tt=np.arange(i1)/sr; sw=np.where(tt<29.3,0.35,0.35+0.65*np.clip((tt-29.3)/1.6,0,1))
-  out[:i1]+=0.07*sw*(np.sin(2*np.pi*110*tt)+0.5*np.sin(2*np.pi*165*tt))*np.minimum(1,tt/0.5)*np.minimum(1,(i1/sr-tt)/0.15)
-  out[int(31.3*sr):]=0
+  def thud(t0,amp,f=55,dec=0.35):
+    i=int(t0*sr); k=np.arange(int(dec*4*sr)); k=k[:n-i]; e=np.exp(-k/sr/dec); out[i:i+len(k)]+=amp*(np.sin(2*np.pi*f*k/sr*(1+0.4*e))*e+0.5*lp(rng.normal(0,1,len(k)),9)*np.exp(-k/sr/0.06))
+  # 픽시 반짝임(작은 방울 여럿), 문틈으로 들어갈 때까지
+  for t0 in np.arange(0.1,26.2,0.23): bell(t0+r2.uniform(0,0.12),r2.choice([2637,3136,3520,4186]),0.022,0.18)
+  # 0.7~1.6 손잡이 그리기(빠르게)
+  i0=int(0.7*sr); L=int(0.95*sr); tt=np.arange(L)/sr; f=330+330*tt/0.95; ph=2*np.pi*np.cumsum(f)/sr
+  out[i0:i0+L]+=0.07*np.sin(ph)*np.minimum(1,tt/0.1)*np.minimum(1,(0.95-tt)/0.2)
+  bell(1.6,2093,0.08,0.4); bell(1.68,3136,0.06,0.4)
+  # 6.0 불씨 날아감(쉭) → 6.7 맞음(톡·지직)
+  whoosh(5.95,0.8); i0=int(6.0*sr); L=int(0.7*sr); out[i0:i0+L]+=0.05*rng.normal(0,1,L)*np.linspace(0.3,1,L)
+  thud(6.7,0.25,180,0.08); i0=int(6.7*sr); L=int(0.5*sr); out[i0:i0+L]+=0.08*(rng.random(L)<0.02)*rng.normal(0,1,L)*np.exp(-np.arange(L)/sr/0.2)
+  # 7.7 손잡이 딸깍 → 8.3 삐걱(문틈)
+  for j,t0 in enumerate((7.72,7.8,8.12)): thud(t0,0.3 if j<2 else 0.4,900,0.015)
+  i0=int(8.3*sr); L=int(1.0*sr); tt=np.arange(L)/sr; f=420+180*np.sin(tt*9)+120*tt; out[i0:i0+L]+=0.05*np.sign(np.sin(2*np.pi*np.cumsum(f)/sr))*np.sin(np.pi*tt/1.0)*(0.6+0.4*np.sin(tt*40))
+  # 13.3~ 문이 더 열림: 삐걱 + 찬바람(쉭 길게, 31.35까지)
+  i0=int(13.3*sr); L=int(1.3*sr); tt=np.arange(L)/sr; f=380+150*np.sin(tt*7); out[i0:i0+L]+=0.05*np.sign(np.sin(2*np.pi*np.cumsum(f)/sr))*np.sin(np.pi*tt/1.3)
+  i0=int(13.4*sr); i1=int(31.35*sr); L=i1-i0; tt=np.arange(L)/sr; w=lp(rng.normal(0,1,L),6)-lp(rng.normal(0,1,L),60)
+  out[i0:i1]+=0.09*w*np.minimum(1,tt/1.2)*(0.7+0.3*np.sin(tt*0.9))
+  # 20.6·21.5·29.4 두 눈 깜빡: 낮은 웅
+  for t0 in (20.6,21.5,29.4): thud(t0,0.12,70,0.3)
+  whoosh(25.0,1.3)
+  # 31.35 문이 쾅 → 안에서 픽시가 두드림(막힌 방울) 32.2·32.75
+  thud(31.45,0.9,48,0.45); whoosh(31.2,0.3)
+  for t0 in (32.2,32.75): thud(t0,0.18,260,0.05); bell(t0+0.02,1568,0.03,0.12)
+  # 문이 빛나는 웅 소리, 쾅까지
+  i1=int(31.45*sr); tt=np.arange(i1)/sr
+  out[:i1]+=0.05*(np.sin(2*np.pi*110*tt)+0.5*np.sin(2*np.pi*165*tt))*np.minimum(1,tt/0.5)
+  out[int(33.3*sr):]=0
   m=np.abs(out).max(); out=out/max(m,1)*0.95 if m>0.95 else out
   return out,sr
 if sys.argv[1]=='frames':
