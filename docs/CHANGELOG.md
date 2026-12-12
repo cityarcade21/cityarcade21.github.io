@@ -1031,3 +1031,4 @@
 - (0.369) 2026-12-12 배포: 기술 버튼 하나로(캐릭터기술3) + 베스 엉덩이 흔들기·전용 대사 10줄 + 캐릭터 선택 화면 모션(고유 동작·통통 튀기·옆으로 밀기·케이 기지개 6가지, idle.js v=370) + 카지노 VIP 소파 Kay 다리 꼬기 A·C 무작위·롱드레스 옆트임 메움(kay.js v=9)·Kay 무릎 붉은 점 지움 + 새 인물 OAK(고르기 8번째, 베스 9번째, 전용 대사 182줄·목소리 sfx/oak) + 네이비스 피부 네이비·블랙레드 어두운 회색 + CLAUDE.md 어려운 일 세션 16
 - (0.370) 2026-12-12 세리나6: 세리나 가슴 크기 지금의 0.55배(사용자 선택 B, ember.json maxcup 4개, 시안 docs/mockups/serena_bust_size.jpg) → chars/ember/ember_game.json·img/chars/ember.webp 다시 만듦
 - (0.370) 2026-12-12 배포: 세리나 가슴 0.55배(세리나6) + 네이비스 네이비·블랙레드 어두운 회색(PO15)
+- 2026-12-12 롱폼2: 2화 '잭·오크·픽시 자기소개' 영상(3분 32초) 만듦. tools/longform/render2.js·ep2.json·pose_trio2.json, docs/longform.md '2화'

@@ -14,3 +14,22 @@
 - 대본을 고치면: `python3 tools/longform/parse.py docs/longform_script.md tools/longform/ep1.json` → voices.py → timeline.py → render.js(세 부분 동시 약 15분). 줄 번호가 바뀌면 render.js의 CAP·FORCE·특수 줄 번호(8 가위바위보, 12 불꽃, 54, 60·63 엉덩이, 72 고민, 77 끝)를 함께 고친다
 - 네 번째 판(2026-12-12 사용자 요청, 대사 71줄): 세리나 손바닥 불꽃 삭제("어색함", 대사 "There is now."도 뺌), 베스 엉덩이 흔들기 장면 삭제("나중에 개선"). render.js 특수 줄 번호는 8 가위바위보, 53 동시 반응, 66 고민, 71 끝
 - 남은 것(사용자 선택 전): 배경음악, 섬네일, 세리나 자세 후보, 2화 대본, 베스 엉덩이 흔들기 개선
+
+## 2화 — 잭·오크·픽시 자기소개 (2026-12-12, 사용자: "잭 오크 픽시 동일하게 롱폼")
+
+- 장소·화면·형식은 1화와 같음(브라이언트 파크 B, 여름 15시). 왼쪽부터 잭(suit_01)·오크·픽시. 대본 `tools/longform/ep2.json`(74줄, 읽기용 `docs/longform_script2.md`), 3분 32초
+- 목소리는 게임과 같음: 잭 am_onyx 1.0, 오크 bm_george .86, 픽시 af_jessica 1.1(`voices.py`에 j·o·p 추가)
+- 만드는 순서는 1화와 같고 ④만 `node tools/longform/render2.js timeline.json <한글글꼴> 부분.mp4 시작초 끝초 30`(1화 render.js를 복사해 인물·연출만 바꿈, 자세 `pose_trio2.json`). 세 부분(0~83.65, ~165.63, ~끝)을 동시에 돌림
+- 화면은 1화 세 번째 판과 같은 방식(W·G·U·F, U·F는 옆 사람 숨김). 줄마다 화면 지정은 render2.js FORCE, 예능 자막은 CAP. 특수 줄 번호: 8 동전, 22 다람쥐, 29 잭 딴 데 봄, 40 낙엽, 54 동시 반응, 56~60 요정 가루, 69 고민, 74 끝
+- render2.js에서 달라진 것: 입술 높이·머리 크기를 인물마다 찾아 입 벌리기(오크는 얼굴이 그림이라 웃는 선 아래에 어두운 입을 그림, 잭은 윗니 안 그림), 키가 달라 듣는 사람이 올려다보거나 내려다봄, 세 머리(오크 가지 끝까지)가 다 들어오게 카메라가 물러섬, 동전·낙엽·요정 가루(2D 별), 픽시 통통 뛰기
+- 주의: 게임이 다 켜지기 전에 찍으면 밤으로 찍힌다 → render2.js는 낮밤이 적용될 때까지 기다림(render.js·trio_shot.js에는 아직 없음)
+- 시험: `MT=1`(입 모양 18장), `SHOTS=초,초`(그 시각 그림만), `FACE=j|o|p`
+- 촬영 도구 `trio_shot.js`는 `CH=jack,oak,pixie FIT=suit_01,,`로 인물을 바꿀 수 있음
+
+## 3화 "수상한 셋 자기소개" — 세션 "롱폼c팀1"(2026-12-12)
+
+- 나오는 사람: 블랙레이(게임 안 이름은 아직 blackred, 사용자가 2026-12-12 "블랙레이(블랙레드에서 변경)"이라고 함. 영상 표기 BLACKRAY)·네이비스·딥다크. 장소·화면·형식은 1화와 같음. 서는 순서 왼쪽부터 네이비스·블랙레이(키가 커서 가운데, 반 걸음 뒤)·딥다크
+- 대본: `docs/longform_script_ep3.md`(70줄), 원본 `tools/longform/ep3_build.py` → `ep3.json`
+- 만드는 순서(1화 도구의 c팀 판): ① `python3 tools/longform/ep3_build.py` ② `venv/bin/python tools/longform/voices_c.py tools/longform/ep3.json <kokoro모델> <wav폴더>`(목소리는 게임과 같음: 블랙레이 am_puck 5:am_fenrir 5 속도 1.08, 네이비스 af_kore 0.92, 딥다크 af_nicole 0.9) ③ `timeline_c.py ep3.json <wav폴더> <폴더>`(행동 줄 길이는 대본의 dur) ④ `node tools/longform/render_c.js timeline.json <NotoSansKR.ttf> 부분.mp4 시작초 끝초 30`(세 부분 동시) ⑤ ffmpeg concat + voice.wav(loudnorm -16)
+- render_c.js가 render.js와 다른 점: 인물·자세(`pose_c.json`), 네이비스 손바닥 레이저(줄 19~20), 딥다크 저주로 블랙레이 음소거(줄 53~54, 화면 보라빛·손 위 보라 구슬), 블랙레이 자막 가리키기(줄 45). 입 자리는 케이 머리 기준 값이라 인물 파일의 머리뼈 자리 차이만큼 옮겨서 찾음(안 옮기면 네이비스·딥다크 입이 안 열림). 블랙레이는 가면이라 입을 열지 않음
+- 시험: `STILLS=초,초 node render_c.js … <접두어>`(그 시각 장면 jpg), `MT=1 …`(입 시험 18장), `DBG=1 …`(입 찾기 수치)

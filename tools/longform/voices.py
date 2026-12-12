@@ -3,7 +3,8 @@
 import sys,json,numpy as np,soundfile as sf
 from kokoro_onnx import Kokoro
 J,M,O=sys.argv[1:4];k=Kokoro(M+'/kokoro-v1.0.onnx',M+'/voices-v1.0.bin')
-V={'k':('af_bella',1.05),'s':('af_sarah',1.0),'b':(.5*k.get_voice_style('bf_isabella')+.5*k.get_voice_style('af_nicole'),.88)}
+V={'k':('af_bella',1.05),'s':('af_sarah',1.0),'b':(.5*k.get_voice_style('bf_isabella')+.5*k.get_voice_style('af_nicole'),.88),
+   'j':('am_onyx',1.0),'o':('bm_george',.86),'p':('af_jessica',1.1)}   # 2화: 잭·오크·픽시(게임과 같음)
 for i,x in enumerate(json.load(open(J))):
   if 'en' not in x: continue
   t=x['en'].replace('...','').replace('—',',')
