@@ -44,3 +44,8 @@
 - 도구: `ep1.py`(시간표·카메라 10컷·자세, 팔 도구는 anim6.py에서 가져옴) → `mk_ep1.py`(PLACE로 세움, 표정 brow·annoy·aloof·frown·blink·glare·wide 추가) → `group.js`(VW=1080 VH=1400) → `sub_ep1.py frames|board`(자막·소리 합성: 불길·쿵·연기·전구 지직, 25초 뒤 정적)
 - 효과 `fx_ep1.js`: FIRE(손바닥 불길 입자 → 벽에서 흩어짐 → 연기 걷힘), GLINT(티아라 반짝임), SHOWBULB, CAMUP(부감 화면 방향). 주의: three.js는 visible이 정확히 false여야 숨김(0을 넣으면 보임)
 - 목소리: kk 폴더 대신 ep1 폴더에 lines.json 6줄(대사는 스크립트 안 START 시각)
+
+## 2화 "문"(2026-12-12 촬영4, 34초 세로, 클로드가 1화에 이어 지은 대본)
+- 0~3 전구에서 빛 알갱이(픽시)가 떨어져 나옴(방울 소리) · 3~6 셋이 눈으로 쫓음(벽 쪽에서 셋을 잡음) · 6~10 케이 "There. That's her." 검지로 가리킴(케이 어깨 너머) · 10~13 세리나 "Hold still." 한 팔로 손바닥 겨눔(옆에서) · 13~16 베스 "Non. Pas de feu."(No. No fire.) 손바닥 들어 세리나를 멈춤 → 픽시가 벽으로 휙 · 16~20 픽시가 벽에 빛나는 문 윤곽을 그림 · 20~24 케이 "A door. She's showing us a door." 문 가리킴 · 24~28 세리나 "Or a trap." 팔짱, 눈만 날카롭게 · 28~31 베스 "Les deux."(Both.) 한쪽 어깨 으쓱 · 31~34 뒤에서 넓게, 문이 밝아짐, 33.3초부터 정적
+- 도구: `ep2.py`(ep1.py를 늘림: 픽시 길 pix(t), 문 그리기 door_pt, 고개는 위로 38도까지만) → `HELPX="$(cat fx_ep2.js)" python3 mk_ep1.py` → group.js → `sub_ep2.py`(방울·휙·문 웅 소리)
+- 시안은 영상 전에 3회 고침(사용자 요청 "안어색할때까지"): 세리나 목 꺾임, 케이 컷 뒤통수, 겨누는 손목, 베스 멈춤 손, 픽시가 화면 밖, 문 윗변 잘림, 마지막 컷 가림
