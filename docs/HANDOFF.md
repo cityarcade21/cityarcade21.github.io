@@ -30,6 +30,7 @@
 - 확인 도구: `mouth_test.html`(시험 화면) + `mouth_shot.js`(9명 × 입 모양 한 장) + `mouth_talk.js`(게임 목소리 `sfx/<id>/welcome_0.mp3`로 한 줄씩 말하는 영상, 소리 포함, 자막은 docs/*_LINES.md). 서버 8802, 끝나면 끔
 - 스킬 `.claude/skills/talk-mouth/SKILL.md`(말할때입벌림, 사용자 요청으로 저장): 쓰는 법·원리·겪은 것. **먼저 이 스킬을 읽을 것**
 - **이름 바뀜(2026-12-12 사용자 요청 "블랙레이로 이름변경 기억")**: 블랙레드 → **블랙레이**. `CLAUDE.md`에 적음. 파일·폴더·코드 이름(`blackred`, `BLACKRED_LINES.md`, `sfx/blackred/`)은 그대로. 영어 표기는 사용자가 아직 안 정함(입 도구 표시에만 임시로 BLACKRAY). 게임 화면 이름(index.html CHARS의 BLACKRED)·대사 문서는 아직 안 바꿈 → 사용자에게 번호로 물음
+- **연결(2026-12-12 사용자 선택 5 "전부 다 하기")**: ① 게임 화면 이름 BLACKRED → **BLACKRAY**(고르기 카드, 자막 이름표 "Blackray:" 114줄, 카지노 손님). 파일·코드 이름 blackred 그대로 ② 게임 안 말할 때 입 벌림(index.html `kayMouth`: 걷는 인물·운전석 인물, 대사 소리로 음절마다) ③ 고르기 카드를 누르면 인사 한 줄 + 카드 속 입 움직임(`chSay`, chars/idle.js `CharIdleTalk`) ④ 롱폼 도구는 그 세션이 이미 mouth.js로 연결함. 확인 도구 `tools/tests/mouth_game_shot.js`·`mouth_card_shot.js`. 배포 세션에 요청함
 - 보낸 것(스크래치만): 9명 말하는 영상 31초, 입 모양 확인 사진. 아직 게임(index.html)·롱폼 도구(`claude/tender-hypatia-4qnj6n`의 tools/longform/render.js, 케이·세리나·베스만 따로 만든 입)에는 연결하지 않음 → 사용자에게 번호로 물음
 
 ## 단체4 (2026-12-12) — 동작 100가지

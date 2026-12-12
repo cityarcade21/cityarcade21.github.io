@@ -23,7 +23,10 @@ description: 말할 때 입 벌림(말할때입벌림). 게임 인물(잭·케�
   - `teeth`·`teethLen`·`tooth`(윗니 띠 켜기·길이·색), `tongue`·`tong`(혀 켜기·색), `dark`(입 속 색), `flat`(입 속을 한 색으로)
   - `rim`(입술 안쪽 테두리를 이 색으로 덮음: 복면처럼 입술색이 비치면 안 될 때), `chin`(턱 끝 고정: 목까지 덮는 옷·복면), `sealed`(입술을 떼지 않음, 지금 쓰는 인물 없음)
   - `purse`·`wide`·`push`(오므림·넓힘·입술 내밀기 세기)
-  - 지금 값: 블랙레이 `{chin:1,teeth:1,tongue:0,dark:0x141418,rim:0x26262b}`, 오크 `{teeth:0,tongue:0,gap:.85,dark:0x0a0604,flat:1}`, 네이비스 `{dark:0x0c1020,tong:0x2c3f78,tooth:0xaebbd6}`, 나머지 6명은 기본값
+  - `hinge`(턱 관절 높이, 입술 선 위 머리 길이 배수 .24), `narrow`(벌릴수록 입 폭이 좁아지는 정도 .4)
+  - 지금 값: 블랙레이 `{chin:1,gap:.82,teeth:1,tongue:0,dark:0x141418,rim:0x26262b}`(턱 끝을 고정한 만큼 덜 벌어져 보여 gap을 올림), 오크 `{teeth:0,tongue:0,gap:.85,dark:0x0a0604,flat:1,rim:0x0a0604}`, 네이비스 `{dark:0x0c1020,tong:0x2c3f78,tooth:0xaebbd6}`, 딥다크 `{gap:.74}`(진한 입술에 작은 벌림이 묻힘), 나머지 5명은 기본값
+- 목소리 파일에서 바로: `Mouth.track(Mouth.feats(audioBuffer.getChannelData(0), audioBuffer.sampleRate, 60), 60, .8)`(16kHz 가까이로 줄여 계산, 한 줄 약 10ms)
+- 머리뼈가 여럿일 때(게임의 걷는 인물·운전석 인물): `Mouth.setup(M, geo, null, {id})`로 한 번 만들고 `mo.attach(머리뼈)`를 인물마다. 입 속 모양은 함께 써서 `set` 한 번에 모두 바뀐다
 - 몸 geometry는 같은 인물끼리 나눠 쓰므로(게임의 걷는 인물·운전석 인물), 한 번 `set`하면 둘 다 바뀐다
 
 ## 확인 도구 (서버 `python3 -m http.server 8802 --bind 127.0.0.1`, 끝나면 바로 끔)
@@ -55,10 +58,16 @@ description: 말할 때 입 벌림(말할때입벌림). 게임 인물(잭·케�
 - 이는 밝고 길면 흰 판처럼 보인다 → 윗입술 아래로 조금만(`teethLen .07`), 어둡게
 - 블랙레이(이름 바뀜 2026-12-12, 파일·폴더 이름은 blackred 그대로)는 복면: 검은 입 속 + 윗니, 혀 없음, 입술 안쪽 테두리를 복면 색으로 덮음(`dark 0x141418`, `rim 0x26262b`, 2026-12-12 사용자 선택 C). 턱 끝까지 움직이면 복면 목 부분을 뚫고 나오므로 턱 끝은 고정(`chin`). 입술을 떼지 않는 방식(`sealed`)은 "입이 안 벌어진다"고 해서 쓰지 않음
 - 오크는 이·혀 없이 검은 입(`flat`), 네이비스는 파란 혀
+- 2차 다듬기(2026-12-12 "한번더 안어색개선"): ① 혀가 입 속 작은 세모로 보임 → 아랫입술 바로 뒤에서 시작하는 둥근 둔덕, 벌릴수록 솟음(너무 키우면 입 속을 다 채움: `scale.y .1+.12`) ② 턱 관절이 너무 높아(.42) 옆에서 아래턱이 앞으로 밀림 → .24 ③ 크게 벌리면 마름모 → 아랫입술 가운데를 넓게(둥근 U) + 벌릴수록 폭을 조금 좁힘 ④ 말하는 중 약한 음절에서 거의 다묾 → `track`의 기본 벌림 .5→.62, 치찰음 감쇠 .7→.6 ⑤ 시험 화면 `close`는 입 바로 앞을 겨냥(전에는 코 쪽으로 치우침), 옆·위에서 칸 추가
 - 소리 세기만 따라가면 첫 음절만 크게 벌리고 약한 음절은 다문다 → 데시벨로 누르고, 느린 평균을 빼서 음절마다 열고 닫는다. 낮은 띠 비율만으로는 '우'와 '이'를 못 가른다(둘 다 낮은 띠가 셈) → 다섯 띠로 나눔
+
+## 연결된 곳 (2026-12-12 사용자 선택 "전부 다 하기")
+
+- 게임(index.html): `kayMouth`(kaySay 옆). 모델을 받으면 `kayMouth.prep`이 한가할 때 입 자리를 찾고(`requestIdleCallback`에 꼭 `{timeout}`을 준다: 게임이 매 프레임 그리느라 한가한 때가 안 와서 영영 안 불렸음), `kayInst`가 머리뼈를 붙이고, `kaySay`가 대사 소리로 입 모양을 계산, `updateHUD`에서 `AC.currentTime`에 맞춰 `set`. 확인: `node tools/tests/mouth_game_shot.js <접두어> <인물>`(운전석·걷기 얼굴 가까이 + 대사 중 값)
+- 고르기 카드(chars/idle.js `CharIdleTalk`, index.html `chSay`): 카드를 누르면 그 인물의 `welcome_n` 한 줄을 말하고 카드 속 입이 움직인다. 소리를 꺼 두면 안 함. 확인: `node tools/tests/mouth_card_shot.js <접두어> <인물>`
+- 롱폼 영상 도구(`claude/tender-hypatia-4qnj6n`의 tools/longform/render.js): 그 세션이 `Mouth.setup`·`track`으로 연결해 둠(main의 mouth.js를 씀)
 
 ## 남은 것
 
-- 게임(index.html)·고르기 카드(chars/idle.js)·롱폼 영상 도구(`claude/tender-hypatia-4qnj6n`의 tools/longform/render.js, 케이·세리나·베스만 따로 만든 입)에는 아직 연결하지 않았다(2026-12-12 사용자에게 물음, 아직 안 고름 = 안 함). 게임은 `kaySay`(index.html)가 목소리만 틀고 입은 안 움직인다 → 연결할 때는 목소리 mp3의 다섯 띠를 미리 계산하거나 AnalyserNode로 받아 `Mouth.track`과 같은 식으로 `mo.set`을 부른다
-- 블랙레이의 영어 표기는 사용자가 아직 안 정함. 도구 표시(`mouth_shot.js`·`mouth_talk.js`)에만 임시로 BLACKRAY, 게임 화면 이름은 BLACKRED 그대로(2026-12-12)
+- 블랙레이 영어 표기: 게임 카드·자막·카지노 손님 모두 BLACKRAY / Blackray(2026-12-12 "게임 화면 이름을 블랙레이로" 사용자 선택). 목소리 파일 속 말소리는 그대로
 - 가장 크게 벌리면 입 모양이 조금 각진다(입술 점이 적음). 눈 깜빡임은 없다(눈꺼풀 없음)
