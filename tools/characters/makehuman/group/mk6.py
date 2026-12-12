@@ -1,25 +1,44 @@
 # anim6.py 프레임 → group.js spec. python3 mk6.py <makehuman> <frames.json> <spec.json>
 import json,sys,os
 G=os.path.dirname(os.path.abspath(__file__));MH=sys.argv[1]
-H=open(MH+'/gallery/enh.js').read()+open(MH+'/gallery/yoga.js').read()+open(G+'/scene.js').read()+open(G+'/room_concrete.js').read()+open(G+'/bounce.js').read()
+H=open(MH+'/gallery/enh.js').read()+open(MH+'/gallery/yoga.js').read()+open(MH+'/gallery/fight.js').read()+open(G+'/scene.js').read()+open(G+'/room_concrete.js').read()+open(G+'/bounce.js').read()
 H+=""";FACES.surp2=Object.assign({},FACES.surprise);delete FACES.surp2['mouth-open'];delete FACES.surp2['mouth-pursing'];
 FACES.talk={'mouth-open':0.11,'mouth-pursing':0.15};
-window.BOTTLE=(i,on)=>{const m=__S.MS[i];if(!m.bot){const {T}=__S;const g=new T.Group();
- const body=new T.Mesh(new T.CylinderGeometry(0.33,0.33,2.1,20),new T.MeshStandardMaterial({color:0xcfe6f2,roughness:0.15,metalness:0,transparent:true,opacity:0.55}));
- const water=new T.Mesh(new T.CylinderGeometry(0.3,0.3,1.6,20),new T.MeshStandardMaterial({color:0x9cc8e0,roughness:0.2,transparent:true,opacity:0.5}));water.position.y=-0.2;
- const lab=new T.Mesh(new T.CylinderGeometry(0.335,0.335,0.6,20,1,true),new T.MeshStandardMaterial({color:0x2f7fc0,roughness:0.6}));
- const neck=new T.Mesh(new T.CylinderGeometry(0.13,0.3,0.4,16),body.material);neck.position.y=1.25;const cap=new T.Mesh(new T.CylinderGeometry(0.14,0.14,0.18,16),new T.MeshStandardMaterial({color:0x1f5fa8}));cap.position.y=1.54;
- g.add(body,water,lab,neck,cap);g.traverse(o=>{if(o.isMesh)o.castShadow=true});
- const h=m.BB.hand_r;h.add(g);g.position.set(-0.15,0.75,0.35);g.rotation.set(0,0,Math.PI/2);m.bot=g}
- m.bot.visible=!!on};
+HANDS.grip={f:[52,60,64,68],t:28,s:0};
+window.IKAPPLY=(i,ik)=>{if(!ik)return;use(i);const {BB,T,g2,qa,Z}=__S;g2.updateWorldMatrix(true,true);
+ const loc=n=>{BB[n].updateWorldMatrix(true,false);return g2.worldToLocal(BB[n].getWorldPosition(new T.Vector3()))};
+ for(const s of ['l','r']){const k=ik[s];if(!k)continue;const sg=s=='l'?1:-1;
+  if(k.cl){BB['clavicle_'+s].quaternion.multiply(qa(Z,sg*k.cl*(window.CLS??1)));BB['clavicle_'+s].updateWorldMatrix(false,true)}
+  const S=loc('upperarm_'+s),E0=loc('lowerarm_'+s),H0=loc('hand_'+s);const a=E0.distanceTo(S),b=H0.distanceTo(E0);
+  const D=new T.Vector3(...k.t).multiplyScalar(a+b);D.setLength(Math.max(Math.min(D.length(),(a+b)*0.985),Math.abs(a-b)+0.05));const dd=D.length();
+  const x=(a*a-b*b+dd*dd)/(2*dd),h=Math.sqrt(Math.max(0,a*a-x*x));const n=D.clone().normalize();
+  const p=new T.Vector3(...k.p);p.sub(n.clone().multiplyScalar(p.dot(n)));if(p.length()<1e-4)p.set(sg,-1,0);p.normalize();
+  const E=n.clone().multiplyScalar(x).add(p.multiplyScalar(h));
+  wdir('upperarm_'+s,E.toArray());wdir('lowerarm_'+s,D.clone().sub(E).toArray());
+  if(k.hu)wdir2('hand_'+s,k.hd,k.hu.map(v=>v*(window.HUS??1)),s);else wdir('hand_'+s,k.hd)}
+ g2.updateWorldMatrix(true,true)};
+window.BOTTLE=(i,on)=>{const m=__S.MS[i];const {T}=__S;if(!m.bot){const g=new T.Group();
+ const glass=new T.MeshStandardMaterial({color:0xd8ecf6,roughness:0.12,metalness:0,transparent:true,opacity:0.5});
+ const body=new T.Mesh(new T.CylinderGeometry(0.33,0.33,1.6,20),glass);const sh=new T.Mesh(new T.CylinderGeometry(0.15,0.33,0.4,20),glass);sh.position.y=1.0;
+ const water=new T.Mesh(new T.CylinderGeometry(0.3,0.3,1.3,20),new T.MeshStandardMaterial({color:0xa6d0e6,roughness:0.2,transparent:true,opacity:0.45}));water.position.y=-0.1;
+ const lab=new T.Mesh(new T.CylinderGeometry(0.336,0.336,0.45,20,1,true),new T.MeshStandardMaterial({color:0x2f7fc0,roughness:0.6}));lab.position.y=0.15;
+ const cap=new T.Mesh(new T.CylinderGeometry(0.14,0.14,0.16,16),new T.MeshStandardMaterial({color:0x1f5fa8}));cap.position.y=1.28;
+ g.add(body,sh,water,lab,cap);g.traverse(o=>{if(o.isMesh)o.castShadow=true});m.g2.add(g);m.bot=g}
+ m.bot.visible=!!on;if(!on)return;use(i);const {BB,g2}=__S;g2.updateWorldMatrix(true,true);
+ const loc=n=>{BB[n].updateWorldMatrix(true,false);return g2.worldToLocal(BB[n].getWorldPosition(new T.Vector3()))};
+ const h=loc('hand_r'),md=loc('middle_01_r'),ix=loc('index_01_r'),pk=loc('pinky_01_r');const dir=md.clone().sub(h).normalize();
+ const ax=ix.clone().sub(pk).normalize();const pn=new T.Vector3().crossVectors(dir,ax).normalize().multiplyScalar(window.PNS??-1);
+ const c=h.clone().lerp(md,window.BLR??0.75).add(pn.multiplyScalar(window.BOF??0.42)).add(ax.clone().multiplyScalar(-0.15));
+ m.bot.position.copy(c);m.bot.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),ax)};
 window.BULB=(k)=>{const {sc}=__S;if(!__S.bl){sc.traverse(o=>{if(o.isPointLight)__S.pl=o;if(o.isMesh&&o.material&&o.material.isMeshBasicMaterial&&o.geometry.type=='SphereGeometry')__S.bl=o});__S.pli=__S.pl.intensity}
  __S.pl.intensity=__S.pli*k;__S.bl.material.color.setHex(k<0.5?0x6b5a40:0xfff1c8)};
 """
+H+=os.environ.get('HELPX','')
 fr=json.load(open(sys.argv[2])); out=[]
 for s in fr:
   js="(()=>{CIRCLE(%s,%s);"%(json.dumps(s['R']),json.dumps(s['angs']))
   for rep in range(2):
-    for i,o in enumerate(s['poses']): js+="POSE(%d,%s);"%(i,json.dumps(o))
+    for i,o in enumerate(s['poses']): js+="POSE(%d,%s);IKAPPLY(%d,%s);"%(i,json.dumps(o),i,json.dumps(o.get("ik")))
   js+=s.get('post','')+";return SHOOT(%s,%s,%s)})()"%(json.dumps(s['cam']),json.dumps(s['tgt']),json.dumps(s['fov']))
   out.append(js)
 json.dump({'helpers':H,'shots':out},open(sys.argv[3],'w'))
