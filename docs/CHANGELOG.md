@@ -1039,3 +1039,4 @@
 - (0.372) 2026-12-12 세리나7: 세리나 운전 자세 D(왼팔 문에 걸치고 한 손 운전, KS_ONE, 시안 docs/mockups/serena_drive_cands.jpg), 운전 중 마법 쓸 때 1.5초 오른손을 앞으로 뻗고 손바닥 펴기(kayDrive m.cast, 사용자 선택 3번)
 - (0.373) 2026-12-12 단체4: 동작 100가지 모음 tools/characters/pose_lib.js + pose100.js·pose_shot.js, group_photo.html 목표를 몸에 붙임·골반 숙임 hip·발바닥 flat·손 모양, 스킬 group-photo에 기록(사진은 커밋 안 함)
 - 2026-12-12 OAK 기술(사용자 선택: C 가지 주먹·F 꽃 피우기·H 쑥 자라기·I 나무 변신 중 누를 때마다 무작위, 버튼 NATURE 초록): oakSkill·stepOak·oakPose·OAKS(index.html), 쑥 자라기 때 카메라 물림. 시험: 4가지 오류 없음(꽃 10명 모임·커짐 2배 14명 도망·나무 8초 수배 빨리 풀림), 오크2
+- 2026-12-12 OAK 쑥 자라기 2배→3배(OAKS.gs 3, 사용자 요청) + 기술마다 전용 대사 한 줄(OLINES opunch·obloom·ogrow·otree, docs/OAK_LINES.md 맨 아래, sfx/oak/o*_0.mp3), 오크2
