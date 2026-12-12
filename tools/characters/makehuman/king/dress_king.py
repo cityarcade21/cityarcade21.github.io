@@ -4,7 +4,7 @@
 import sys, os, json, math, numpy as np
 from PIL import Image, ImageFilter
 SRC, OUT, OD, KID = sys.argv[1:5]
-K = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'kings.json')))[KID]
+K = json.load(open(os.environ.get('LOOKS') or os.path.join(os.path.dirname(os.path.abspath(__file__)), 'kings.json')))[KID]
 d = json.load(open(SRC))
 B = [b['name'] for b in d['bones']]; bi = {n: i for i, n in enumerate(B)}
 BH = {b['name']: np.array(b['head']) for b in d['bones']}
@@ -154,6 +154,19 @@ def color(p, f, px):
             if pat == 'deel':   # 몽골 델: 오른쪽으로 비스듬한 여밈
                 kk = top_m & (Z > 0.2) & (np.abs((X + 0.0) - (-(Y - NECK_Y) * 0.55 - 0.1)) < 0.12) & (Y > CHEST_Y - 0.9)
                 c[kk] = TRIM; c[top_m & (Y > NECK_Y - 0.35)] = TRIM
+        if pat == 'suit':   # 양복: 흰 셔츠 V + 넥타이 + 깃
+            vw = 0.5 - 0.42 * np.clip((SH_Y - Y) / (SH_Y - CHEST_Y + 0.8), 0, 1)
+            k = top_m & (Z > 0.2) & (np.abs(X) < vw) & (Y > CHEST_Y - 0.9)
+            c[k] = col(K.get('shirt', [244, 242, 236]))
+            kt = k & (np.abs(X) < 0.09 + 0.04 * (Y < CHEST_Y)) & (Y < NECK_Y - 0.2); c[kt] = col(K.get('tie', [40, 30, 34]))
+            kl = top_m & (Z > 0.2) & (np.abs(np.abs(X) - vw - 0.1) < 0.1) & (Y > CHEST_Y - 0.9); c[kl] = t * 0.7
+            for yy_ in (BELT_Y + 0.3, BELT_Y + 0.75):
+                c[top_m & (Z > 0.3) & ((X ** 2 + (Y - yy_) ** 2) < 0.012)] = t * 0.4
+        if pat == 'plate':   # 판금 갑옷(은빛 띠 줄)
+            sh = 0.75 + 0.3 * (np.clip(Z, -1, 1.5) / 1.5) + 0.12 * np.sin(Y * 9)
+            c[top_m | arm_m] = (t[None] * sh[:, None])[top_m | arm_m]
+        if pat == 'leather':
+            c[top_m] = (t[None] * (0.85 + 0.15 * np.sin(Y * 20)[:, None]))[top_m]
         if pat in ('none', 'brocade', 'fleur'):
             k = top_m & (np.abs(np.sqrt(X ** 2 * 1.3 + ((Y - NECK_Y + 0.25)) ** 2) - 0.75) < 0.09) & (Z > 0)
             c[k] = TRIM
@@ -166,6 +179,8 @@ def color(p, f, px):
     if 'shin' in bare: lm &= Y > KNEE_Y + 0.2
     c[lm] = (pants * det[lm])
     c[torso & (Y < BELT_Y)] = (pants * det[torso & (Y < BELT_Y)]) if TOP is None or K.get('pants') else c[torso & (Y < BELT_Y)]
+    if K.get('legpat') == 'plate':
+        kk = lap & lm; c[kk] = (pants[None] * (0.75 + 0.3 * (np.clip(Z, -1, 1.5) / 1.5) + 0.12 * np.sin(Y * 9))[:, None])[kk]
     if K.get('boots'): kk = lap & (Y < KNEE_Y + 0.35); c[kk] = col(K['boots']) * det[kk]
     if K.get('sandal'):   # 샌들 끈
         kk = lap & (Y < ANK_Y + 0.9) & (((Y - ANK_Y) * 5 % 1) < 0.25); c[kk] = col(K['sandal'])
@@ -216,7 +231,8 @@ def color(p, f, px):
     # 머리털 칠(모자 아래 살이 보이는 곳·머리털 없는 왕): 이마 위·뒤통수
     hc_ = col(K.get('hairc', [30, 26, 24]))
     kk = (head > .5) & ((Y > EYE_Y + 0.55 + 0.2 * np.clip(Z - HC[2], 0, 2)) | ((Z < HC[2] - 0.35) & (Y > CHIN_Y + 0.1))) & (np.abs(X) < 2)
-    if K.get('hair') is None or True: c[kk] = hc_ * (0.85 + 0.15 * det[kk])
+    if K.get('bald'): kk = kk & ~((Y > EYE_Y + 0.75) & (Z > HC[2] - 0.6))
+    if not K.get('nohairpaint'): c[kk] = hc_ * (0.85 + 0.15 * det[kk])
     return c
 
 img = np.zeros((N, N, 3)); have = np.zeros((N, N), bool)
@@ -306,7 +322,7 @@ def head_ring(yy, off):
 sk = K.get('skirt')
 if sk:
     y0 = BELT_Y + 0.1
-    hem = {'ankle': ANK_Y + 0.25, 'knee': KNEE_Y - 0.1, 'floor': FLOOR_Y + 0.12, 'calf': 0.5 * (KNEE_Y + ANK_Y)}[sk['hem']]
+    hem = {'ankle': ANK_Y + 0.25, 'knee': KNEE_Y - 0.1, 'floor': FLOOR_Y + 0.12, 'calf': 0.5 * (KNEE_Y + ANK_Y), 'hip': PELV_Y - 0.9}[sk['hem']]
     if sk['hem'] == 'knee': hem = KNEE_Y + 0.15
     n = 56; R_ = 14; ys = np.linspace(y0, hem, R_)
     rows = []; rxs = []
@@ -330,6 +346,8 @@ if sk:
     elif pat == 'pleat': key = cell(('pleat',), lambda u, v: np.array(c_) * (0.9 + 0.1 * np.sin(u * 60))[..., None])
     elif pat == 'lamellar': key = cell(('lam',), lambda u, v: np.array(c_) * (0.75 + 0.35 * ((u * 24 % 1) < 0.85) * ((v * 6 % 1) < 0.8))[..., None])
     elif pat in ('brocade', 'fleur'): key = cell(('broc',) + tuple(c_), lambda u, v: np.where(((((u * 16) % 1 - .5) ** 2 + (((v * 5) + 0.5 * (np.floor(u * 16) % 2)) % 1 - .5) ** 2) < 0.05)[..., None], np.array(GOLD), np.array(c_)) * np.ones(u.shape + (3,)))
+    elif pat == 'tartan': key = cell(('tar',) + tuple(c_), lambda u, v: (np.array(c_) * (0.55 + 0.45 * (((u * 8) % 1 < 0.5) ^ ((v * 4) % 1 < 0.5)))[..., None] + np.where((((u * 8) % 1 < 0.08) | ((v * 4) % 1 < 0.06))[..., None], np.array([200, 30, 30]), 0) * 0.6))
+    elif pat == 'leather': key = cell(('lea',) + tuple(c_), lambda u, v: np.array(c_) * (0.7 + 0.35 * ((u * 18 % 1) < 0.88))[..., None])
     elif pat == 'waves': key = cell(('wav',), lambda u, v: np.where((v > 0.8)[..., None], np.where((np.sin(u * 120 + v * 30) > 0)[..., None], np.array([40, 60, 140]), np.array([240, 240, 240])), np.array(c_)) * np.ones(u.shape + (3,)))
     elif pat == 'dhoti': key = cell(('dho',), lambda u, v: np.where((v > 0.9)[..., None], np.array(GOLD), np.array(c_) * (0.9 + 0.1 * np.sin(u * 40))[..., None]) * np.ones(u.shape + (3,)))
     else: key = cell(('sk',) + tuple(c_), lambda u, v: np.where((v > 0.93)[..., None], np.array(TRIM), np.array(c_) * (0.92 + 0.08 * np.sin(u * 50))[..., None]) * np.ones(u.shape + (3,)))
@@ -548,7 +566,29 @@ elif ht == 'gat':   # 흑립: 넓은 챙 + 원통 꼭대기
 elif ht == 'helmet':   # 철 투구 + 목 가리개 + 붉은 술
     mk_ = cell(('hl',), lambda u, v: np.array(hat['col']) * (0.75 + 0.35 * ((u * 30 % 1) < 0.85))[..., None])
     add_shell('helm', BROW_Y + 0.05, TOP_Y, 0.08, mk_, mat=dict(roughness=0.4, metalness=0.6), top_extra=0.35, back_lo=CHIN_Y - 0.2, flare=0.25)
-    add_lathe('plume', [(TOP_Y + 0.3, 0.12), (TOP_Y + 0.7, 0.08), (TOP_Y + 1.0, 0.35), (TOP_Y + 1.4, 0.01)], solid(hat['plume']), n=20)
+    if hat.get('crest'):   # 앞뒤로 긴 볏(스파르타)
+        GV, GT = [], []; rx, rz, cz = head_ring(TOP_Y - 0.3, 0.1)
+        for a in np.linspace(-1.25, 1.35, 22):
+            box([0, TOP_Y + 0.25 + np.cos(a) * 0.55, cz + np.sin(a) * (rz + 0.45)], 0.09, 0.32, 0.1, GV, GT)
+        mesh('plume', GV, GT, [UVc(solid(hat['plume']))] * len(GV), 'head')
+    elif hat.get('plume'):
+        add_lathe('plume', [(TOP_Y + 0.3, 0.12), (TOP_Y + 0.7, 0.08), (TOP_Y + 1.0, 0.35), (TOP_Y + 1.4, 0.01)], solid(hat['plume']), n=20)
+elif ht == 'scholar':   # 윤건: 위가 높고 뒤로 솟은 천 두건
+    c0 = hat.get('col', [40, 40, 50]); key = cell(('sch',) + tuple(c0), lambda u, v: np.array(c0) * (0.85 + 0.15 * np.sin(u * 40))[..., None])
+    add_shell('cap', BROW_Y + 0.05, TOP_Y, 0.07, key, top_extra=0.15)
+    rx, rz, cz = head_ring(TOP_Y - 0.4, 0.07)
+    add_lathe('cap2', [(TOP_Y - 0.5, rx * 0.95), (TOP_Y + 0.7, rx * 0.75), (TOP_Y + 0.78, 0.01)], key, sz=rz / rx * 0.8, cz=cz - 0.1, n=32)
+elif ht == 'softcap':   # 천 두건(관우 녹색)
+    c0 = hat.get('col', [40, 120, 70])
+    add_shell('cap', BROW_Y + 0.0, TOP_Y, 0.08, solid(c0), top_extra=0.55, back_lo=NECK_Y + 0.3)
+    GV, GT = [], []; rx, rz, cz = head_ring(BROW_Y + 0.2, 0.1)
+    for sg in (-1, 1): box([sg * 0.35, NECK_Y + 0.1, cz - rz - 0.1], 0.12, 0.7, 0.03, GV, GT)
+    mesh('ribbon', GV, GT, [UVc(solid(c0))] * len(GV), 'head')
+elif ht == 'topknot':   # 상투(묶은 머리)
+    rx, rz, cz = head_ring(TOP_Y - 0.2, 0.0)
+    add_lathe('knot', [(TOP_Y - 0.15, 0.2), (TOP_Y + 0.1, 0.18), (TOP_Y + 0.15, 0.01)], solid(K.get('hairc', [20, 18, 16])), cz=cz - 0.15, n=16)
+    GV, GT = [], []; box([0, TOP_Y + 0.08, cz + 0.15], 0.11, 0.09, 0.45, GV, GT)
+    mesh('knot2', GV, GT, [UVc(solid(K.get('hairc', [20, 18, 16])))] * len(GV), 'head')
 elif ht == 'fur':   # 몽골 모자: 흰 둥근 모자 + 털 챙
     add_shell('cap', BROW_Y, TOP_Y, 0.08, solid(hat['col']), top_extra=0.45)
     rx, rz, cz = head_ring(BROW_Y + 0.1, 0.1)
@@ -684,6 +724,16 @@ elif ht == 'indian':   # 층층 금관
         a = k_ / 10 * 2 * np.pi; gem([np.sin(a) * (rx + 0.08), BROW_Y + 0.2, cz + np.cos(a) * (rz + 0.08)], 0.1, GV, GT)
     mesh('jewels', GV, GT, [UVc(solid([200, 30, 50]))] * len(GV), 'head', mat=dict(roughness=0.15))
 
+# ---- 소품: 허리에 찬 칼 두 자루(katana)
+if K.get('katana'):
+    GV, GT, UVs = [], [], []
+    bx, bf, bb = body_sec(BELT_Y, legs=False)
+    for ln, yo, xo in [(3.0, 0.05, 0.25), (2.1, -0.12, 0.38)]:
+        h = np.array([bx + xo, BELT_Y + 0.3 + yo, bf + 0.35]); dv = np.array([0.05, -0.32, -1.0]); dv /= np.linalg.norm(dv)
+        for i in range(16):
+            t0 = i / 15 * ln - 0.7
+            box(h + dv * t0, 0.06, 0.06, 0.08, GV, GT); UVs += [UVc(solid([200, 190, 170] if t0 < 0 else [24, 20, 22]))] * 8
+    mesh('katana', GV, GT, UVs, 'pelvis')
 d['meshes'] += NEW
 Image.fromarray(ATL).save(OD + '/king_gear.png')
 json.dump(d, open(OUT, 'w'), separators=(',', ':'))

@@ -6,7 +6,7 @@ M=$R/mpfb/mpfb/data
 python3 king/prep_king.py $R/sys $O $ID
 python3 -I build.py $M $R/sys $O $O/cfg.json | tail -1
 python3 -I rig.py $M $O $O/model.json $O/r.json >/dev/null
-CM=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))[sys.argv[2]]['cm'])" king/kings.json $ID)
+CM=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))[sys.argv[2]]['cm'])" ${LOOKS:-king/kings.json} $ID)
 SC=$(python3 -c "import numpy as np,sys;b=np.load(sys.argv[1])[:13380];print(float(sys.argv[2])/10/(b[:,1].max()-b[:,1].min()))" $O/base.npy $CM)
 python3 scale.py $O/r.json $O/r.json $SC >/dev/null
 python3 -I king/dress_king.py $O/r.json $O/king.json $O $ID

@@ -1,0 +1,1307 @@
+{
+"13_hannibal": {
+"name": "한니발",
+"eth": {
+"caucasian": 0.6,
+"african": 0.4
+},
+"age": 0.3,
+"mus": 0.7,
+"wt": 0.1,
+"cm": 175,
+"hair": null,
+"hairc": [
+24,
+20,
+18
+],
+"top": [
+176,
+130,
+60
+],
+"pat": "cuirass",
+"trim": [
+150,
+28,
+34
+],
+"belt": [
+120,
+80,
+40
+],
+"bare": [
+"arms",
+"shin"
+],
+"skirt": {
+"hem": "knee",
+"flare": 0.35,
+"col": [
+150,
+100,
+50
+],
+"pat": "leather"
+},
+"cape": {
+"col": [
+150,
+28,
+34
+],
+"hem": "calf"
+},
+"shoes": null,
+"sandal": [
+110,
+70,
+40
+],
+"hat": {
+"t": "helmet",
+"col": [
+180,
+140,
+70
+],
+"plume": [
+240,
+236,
+226
+]
+},
+"beard": {
+"s": "full",
+"len": 0.35,
+"col": [
+24,
+20,
+18
+]
+}
+},
+"14_caesar": {
+"name": "율리우스 카이사르",
+"eth": {
+"caucasian": 1
+},
+"age": 0.55,
+"mus": 0.3,
+"wt": -0.1,
+"cm": 170,
+"hair": "short02",
+"hairc": [
+90,
+70,
+54
+],
+"bald": 1,
+"top": [
+240,
+236,
+226
+],
+"pat": "none",
+"trim": [
+110,
+30,
+90
+],
+"belt": [
+110,
+30,
+90
+],
+"bare": [
+"shin"
+],
+"skirt": {
+"hem": "calf",
+"flare": 0.4,
+"col": [
+240,
+236,
+226
+]
+},
+"cape": {
+"col": [
+110,
+30,
+90
+],
+"hem": "calf"
+},
+"shoes": null,
+"sandal": [
+120,
+80,
+40
+],
+"hat": {
+"t": "laurel"
+},
+"beard": {
+"s": "none"
+}
+},
+"15_leonidas": {
+"name": "레오니다스",
+"eth": {
+"caucasian": 1
+},
+"age": 0.4,
+"mus": 1.0,
+"wt": 0.0,
+"cm": 180,
+"hair": null,
+"hairc": [
+24,
+20,
+18
+],
+"top": null,
+"bare": [
+"chest",
+"arms",
+"shin"
+],
+"belt": [
+110,
+70,
+40
+],
+"armband": 0,
+"skirt": {
+"hem": "knee",
+"flare": 0.3,
+"col": [
+110,
+70,
+40
+],
+"pat": "leather"
+},
+"cape": {
+"col": [
+170,
+26,
+32
+],
+"hem": "calf"
+},
+"shoes": null,
+"sandal": [
+110,
+70,
+40
+],
+"hat": {
+"t": "helmet",
+"col": [
+190,
+150,
+70
+],
+"plume": [
+180,
+26,
+30
+],
+"crest": 1
+},
+"beard": {
+"s": "full",
+"len": 0.45,
+"col": [
+24,
+20,
+18
+]
+}
+},
+"16_zhuge": {
+"name": "제갈량",
+"eth": {
+"asian": 1
+},
+"age": 0.4,
+"mus": 0.1,
+"wt": -0.2,
+"cm": 184,
+"hair": null,
+"hairc": [
+20,
+18,
+16
+],
+"top": [
+226,
+232,
+236
+],
+"pat": "none",
+"trim": [
+30,
+30,
+40
+],
+"belt": [
+30,
+30,
+40
+],
+"skirt": {
+"hem": "floor",
+"flare": 0.6,
+"col": [
+226,
+232,
+236
+]
+},
+"cape": {
+"col": [
+60,
+90,
+140
+],
+"hem": "floor"
+},
+"shoes": [
+"shoes04",
+[
+30,
+30,
+34
+]
+],
+"hat": {
+"t": "scholar",
+"col": [
+40,
+40,
+50
+]
+},
+"beard": {
+"s": "goatee",
+"len": 0.9,
+"col": [
+20,
+18,
+16
+]
+}
+},
+"17_guanyu": {
+"name": "관우",
+"eth": {
+"asian": 1
+},
+"age": 0.4,
+"mus": 0.9,
+"wt": 0.4,
+"cm": 195,
+"hair": null,
+"hairc": [
+18,
+16,
+14
+],
+"skintint": [
+1.25,
+0.7,
+0.62
+],
+"top": [
+40,
+120,
+70
+],
+"pat": "brocade",
+"trim": [
+200,
+160,
+60
+],
+"belt": [
+200,
+160,
+60
+],
+"skirt": {
+"hem": "ankle",
+"flare": 0.5,
+"col": [
+40,
+120,
+70
+]
+},
+"cape": {
+"col": [
+40,
+120,
+70
+],
+"hem": "calf"
+},
+"shoes": [
+"shoes03",
+[
+30,
+26,
+24
+]
+],
+"hat": {
+"t": "softcap",
+"col": [
+40,
+120,
+70
+]
+},
+"beard": {
+"s": "long",
+"len": 1.7,
+"col": [
+18,
+16,
+14
+]
+}
+},
+"18_joan": {
+"name": "잔 다르크",
+"sex": "female",
+"eth": {
+"caucasian": 1
+},
+"age": 0.0,
+"mus": 0.4,
+"wt": -0.1,
+"cm": 158,
+"hair": "bob01",
+"hairc": [
+90,
+60,
+36
+],
+"nohairpaint": 1,
+"top": [
+190,
+194,
+200
+],
+"pat": "plate",
+"trim": [
+230,
+230,
+240
+],
+"belt": [
+60,
+40,
+30
+],
+"pants": [
+190,
+194,
+200
+],
+"legpat": "plate",
+"skirt": {
+"hem": "knee",
+"flare": 0.3,
+"col": [
+240,
+240,
+244
+],
+"pat": "fleur"
+},
+"shoes": [
+"shoes03",
+[
+150,
+154,
+160
+]
+],
+"hat": null,
+"beard": {
+"s": "none"
+}
+},
+"19_saladin": {
+"name": "살라딘",
+"eth": {
+"caucasian": 0.8,
+"asian": 0.2
+},
+"age": 0.45,
+"mus": 0.5,
+"wt": 0.0,
+"cm": 175,
+"hair": null,
+"hairc": [
+26,
+22,
+20
+],
+"top": [
+150,
+150,
+154
+],
+"pat": "mail",
+"surcoat": [
+40,
+110,
+70
+],
+"belt": [
+200,
+160,
+60
+],
+"pants": [
+240,
+236,
+226
+],
+"skirt": {
+"hem": "ankle",
+"flare": 0.45,
+"col": [
+40,
+110,
+70
+]
+},
+"cape": {
+"col": [
+240,
+236,
+226
+],
+"hem": "floor"
+},
+"shoes": [
+"shoes03",
+[
+110,
+70,
+40
+]
+],
+"hat": {
+"t": "turban",
+"col": [
+244,
+240,
+232
+]
+},
+"beard": {
+"s": "full",
+"len": 0.4,
+"col": [
+26,
+22,
+20
+]
+}
+},
+"20_musashi": {
+"name": "미야모토 무사시",
+"eth": {
+"asian": 1
+},
+"age": 0.3,
+"mus": 0.8,
+"wt": 0.0,
+"cm": 180,
+"hair": null,
+"hairc": [
+18,
+16,
+14
+],
+"katana": 1,
+"top": [
+40,
+46,
+70
+],
+"pat": "deel",
+"trim": [
+30,
+30,
+36
+],
+"belt": [
+200,
+190,
+170
+],
+"skirt": {
+"hem": "ankle",
+"flare": 0.7,
+"col": [
+90,
+90,
+96
+],
+"pat": "pleat"
+},
+"shoes": null,
+"sandal": [
+160,
+130,
+90
+],
+"hat": {
+"t": "topknot"
+},
+"beard": {
+"s": "mus",
+"col": [
+18,
+16,
+14
+]
+}
+},
+"21_wallace": {
+"name": "윌리엄 월리스",
+"eth": {
+"caucasian": 1
+},
+"age": 0.2,
+"mus": 0.85,
+"wt": 0.1,
+"cm": 198,
+"hair": "long01",
+"hairc": [
+100,
+64,
+36
+],
+"nohairpaint": 1,
+"top": [
+110,
+80,
+50
+],
+"pat": "leather",
+"trim": [
+70,
+50,
+30
+],
+"belt": [
+50,
+34,
+24
+],
+"bare": [
+"shin"
+],
+"skirt": {
+"hem": "knee",
+"flare": 0.35,
+"col": [
+40,
+80,
+140
+],
+"pat": "tartan"
+},
+"cape": {
+"col": [
+40,
+80,
+140
+],
+"hem": "knee"
+},
+"shoes": [
+"shoes03",
+[
+70,
+50,
+30
+]
+],
+"hat": null,
+"beard": {
+"s": "full",
+"len": 0.25,
+"col": [
+100,
+64,
+36
+]
+}
+},
+"22_spartacus": {
+"name": "스파르타쿠스",
+"eth": {
+"caucasian": 1
+},
+"age": 0.25,
+"mus": 1.0,
+"wt": 0.0,
+"cm": 180,
+"hair": "short02",
+"hairc": [
+60,
+40,
+28
+],
+"top": null,
+"bare": [
+"chest",
+"arms",
+"shin"
+],
+"belt": [
+110,
+70,
+40
+],
+"armband": 1,
+"skirt": {
+"hem": "knee",
+"flare": 0.3,
+"col": [
+120,
+80,
+46
+],
+"pat": "leather"
+},
+"shoes": null,
+"sandal": [
+110,
+70,
+40
+],
+"hat": null,
+"beard": {
+"s": "full",
+"len": 0.15,
+"col": [
+60,
+40,
+28
+]
+}
+},
+"23_davinci": {
+"name": "레오나르도 다빈치",
+"eth": {
+"caucasian": 1
+},
+"age": 0.9,
+"mus": 0.2,
+"wt": 0.0,
+"cm": 178,
+"hair": "long01",
+"hairc": [
+220,
+218,
+212
+],
+"nohairpaint": 1,
+"top": [
+90,
+40,
+40
+],
+"pat": "none",
+"trim": [
+60,
+40,
+30
+],
+"belt": [
+60,
+40,
+30
+],
+"skirt": {
+"hem": "ankle",
+"flare": 0.45,
+"col": [
+90,
+40,
+40
+]
+},
+"cape": {
+"col": [
+40,
+34,
+30
+],
+"hem": "floor",
+"trim": "fur"
+},
+"shoes": [
+"shoes04",
+[
+40,
+30,
+26
+]
+],
+"hat": {
+"t": "flatcap",
+"feather": 0,
+"jewel": 0
+},
+"beard": {
+"s": "long",
+"len": 1.5,
+"col": [
+226,
+224,
+220
+]
+}
+},
+"24_newton": {
+"name": "아이작 뉴턴",
+"eth": {
+"caucasian": 1
+},
+"age": 0.6,
+"mus": 0.1,
+"wt": 0.0,
+"cm": 170,
+"hair": "long01",
+"hairc": [
+200,
+198,
+194
+],
+"hairvol": 0.5,
+"nohairpaint": 1,
+"top": [
+90,
+60,
+40
+],
+"pat": "uniform",
+"trim": [
+80,
+54,
+36
+],
+"vest": [
+90,
+60,
+40
+],
+"neck": "jabot",
+"pants": [
+90,
+60,
+40
+],
+"belt": [
+90,
+60,
+40
+],
+"skirt": {
+"hem": "knee",
+"flare": 0.35,
+"col": [
+90,
+60,
+40
+]
+},
+"shoes": [
+"shoes04",
+[
+30,
+26,
+24
+]
+],
+"hat": null,
+"beard": {
+"s": "none"
+}
+},
+"25_galileo": {
+"name": "갈릴레오",
+"eth": {
+"caucasian": 1
+},
+"age": 0.8,
+"mus": 0.2,
+"wt": 0.2,
+"cm": 172,
+"hair": "short02",
+"hairc": [
+170,
+160,
+150
+],
+"bald": 1,
+"top": [
+30,
+28,
+30
+],
+"pat": "none",
+"trim": [
+240,
+238,
+232
+],
+"belt": [
+30,
+28,
+30
+],
+"skirt": {
+"hem": "ankle",
+"flare": 0.5,
+"col": [
+30,
+28,
+30
+]
+},
+"cape": {
+"col": [
+30,
+28,
+30
+],
+"hem": "floor"
+},
+"shoes": [
+"shoes04",
+[
+30,
+26,
+24
+]
+],
+"hat": null,
+"beard": {
+"s": "full",
+"len": 0.4,
+"col": [
+190,
+184,
+176
+]
+}
+},
+"26_einstein": {
+"name": "아인슈타인",
+"eth": {
+"caucasian": 1
+},
+"age": 0.75,
+"mus": 0.1,
+"wt": 0.2,
+"cm": 175,
+"hair": "afro01",
+"hairc": [
+236,
+234,
+230
+],
+"nohairpaint": 1,
+"top": [
+110,
+104,
+96
+],
+"pat": "suit",
+"shirt": [
+240,
+238,
+232
+],
+"tie": [
+60,
+50,
+46
+],
+"pants": [
+110,
+104,
+96
+],
+"belt": [
+60,
+50,
+46
+],
+"shoes": [
+"shoes04",
+[
+50,
+36,
+28
+]
+],
+"hat": null,
+"beard": {
+"s": "mus",
+"col": [
+210,
+208,
+204
+]
+},
+"skirt": {
+"hem": "hip",
+"flare": 0.12,
+"col": [
+110,
+104,
+96
+]
+}
+},
+"27_tesla": {
+"name": "니콜라 테슬라",
+"eth": {
+"caucasian": 1
+},
+"age": 0.3,
+"mus": 0.1,
+"wt": -0.4,
+"cm": 188,
+"hair": "short02",
+"hairc": [
+24,
+20,
+18
+],
+"top": [
+30,
+30,
+34
+],
+"pat": "suit",
+"shirt": [
+244,
+242,
+236
+],
+"tie": [
+20,
+20,
+24
+],
+"pants": [
+30,
+30,
+34
+],
+"belt": [
+20,
+20,
+24
+],
+"shoes": [
+"shoes04",
+[
+20,
+18,
+18
+]
+],
+"hat": null,
+"beard": {
+"s": "mus",
+"col": [
+24,
+20,
+18
+]
+},
+"skirt": {
+"hem": "hip",
+"flare": 0.12,
+"col": [
+30,
+30,
+34
+]
+}
+},
+"28_edison": {
+"name": "토머스 에디슨",
+"eth": {
+"caucasian": 1
+},
+"age": 0.6,
+"mus": 0.2,
+"wt": 0.4,
+"cm": 178,
+"hair": "short02",
+"hairc": [
+190,
+186,
+180
+],
+"top": [
+60,
+58,
+62
+],
+"pat": "suit",
+"shirt": [
+244,
+242,
+236
+],
+"tie": [
+30,
+30,
+40
+],
+"pants": [
+60,
+58,
+62
+],
+"belt": [
+30,
+30,
+40
+],
+"shoes": [
+"shoes04",
+[
+30,
+26,
+24
+]
+],
+"hat": null,
+"beard": {
+"s": "none"
+},
+"skirt": {
+"hem": "hip",
+"flare": 0.12,
+"col": [
+60,
+58,
+62
+]
+}
+},
+"29_curie": {
+"name": "마리 퀴리",
+"sex": "female",
+"eth": {
+"caucasian": 1
+},
+"age": 0.35,
+"mus": 0.0,
+"wt": -0.2,
+"cm": 160,
+"hair": "ponytail01",
+"hairc": [
+100,
+86,
+70
+],
+"nohairpaint": 1,
+"top": [
+30,
+28,
+32
+],
+"pat": "none",
+"trim": [
+30,
+28,
+32
+],
+"belt": [
+30,
+28,
+32
+],
+"skirt": {
+"hem": "floor",
+"flare": 0.55,
+"col": [
+30,
+28,
+32
+]
+},
+"shoes": [
+"shoes04",
+[
+20,
+18,
+18
+]
+],
+"hat": null,
+"beard": {
+"s": "none"
+}
+},
+"30_darwin": {
+"name": "찰스 다윈",
+"eth": {
+"caucasian": 1
+},
+"age": 0.95,
+"mus": 0.1,
+"wt": 0.1,
+"cm": 180,
+"hair": "short02",
+"hairc": [
+220,
+218,
+214
+],
+"bald": 1,
+"top": [
+40,
+38,
+40
+],
+"pat": "suit",
+"shirt": [
+240,
+238,
+232
+],
+"tie": [
+40,
+38,
+40
+],
+"pants": [
+40,
+38,
+40
+],
+"belt": [
+40,
+38,
+40
+],
+"skirt": {
+"hem": "knee",
+"flare": 0.3,
+"col": [
+40,
+38,
+40
+]
+},
+"shoes": [
+"shoes04",
+[
+30,
+26,
+24
+]
+],
+"hat": null,
+"beard": {
+"s": "long",
+"len": 1.3,
+"col": [
+230,
+228,
+224
+]
+}
+},
+"31_archimedes": {
+"name": "아르키메데스",
+"eth": {
+"caucasian": 1
+},
+"age": 0.85,
+"mus": 0.3,
+"wt": 0.0,
+"cm": 172,
+"hair": "short02",
+"hairc": [
+200,
+196,
+190
+],
+"bald": 1,
+"top": [
+240,
+236,
+226
+],
+"pat": "none",
+"trim": [
+60,
+90,
+150
+],
+"belt": [
+60,
+90,
+150
+],
+"bare": [
+"arms"
+],
+"skirt": {
+"hem": "ankle",
+"flare": 0.45,
+"col": [
+240,
+236,
+226
+]
+},
+"cape": {
+"col": [
+60,
+90,
+150
+],
+"hem": "calf"
+},
+"shoes": null,
+"sandal": [
+120,
+80,
+40
+],
+"hat": null,
+"beard": {
+"s": "full",
+"len": 0.5,
+"col": [
+210,
+206,
+200
+]
+}
+}
+}

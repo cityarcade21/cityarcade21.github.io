@@ -2,7 +2,8 @@
 import sys, json, os, glob, numpy as np
 from PIL import Image
 S, O, KID = sys.argv[1], sys.argv[2], sys.argv[3]
-K = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'kings.json')))[KID]
+K = json.load(open(os.environ.get('LOOKS') or os.path.join(os.path.dirname(os.path.abspath(__file__)), 'kings.json')))[KID]
+SX = K.get('sex', 'male')
 os.makedirs(O, exist_ok=True)
 # ---- 체형 목표값: 나이(young↔old)·근육·체중을 곱으로 섞는다
 age, mus, wt = K['age'], K['mus'], K['wt']
@@ -15,11 +16,11 @@ for a, wa in A.items():
         for w, ww in Wt.items():
             v = wa * wm * ww
             if v > 1e-4:
-                T[f'macrodetails/universal-male-{a}-{m}-{w}'] = round(v, 4)
-                T[f'macrodetails/height/male-{a}-{m}-{w}-maxheight'] = round(v * 0.3, 4)
+                T[f'macrodetails/universal-{SX}-{a}-{m}-{w}'] = round(v, 4)
+                T[f'macrodetails/height/{SX}-{a}-{m}-{w}-maxheight'] = round(v * 0.3, 4)
     for e, we in K['eth'].items():
-        if wa * we > 1e-4: T[f'macrodetails/{e}-male-{a}'] = round(wa * we, 4)
-T['macrodetails/proportions/male-young-averagemuscle-averageweight-idealproportions'] = 1.0
+        if wa * we > 1e-4: T[f'macrodetails/{e}-{SX}-{a}'] = round(wa * we, 4)
+T[f'macrodetails/proportions/{SX}-young-averagemuscle-averageweight-idealproportions'] = 1.0
 T['neck/neck-scale-horiz-incr'] = 0.15
 if K.get('chin'): T['chin/chin-prominent-incr'] = K['chin']; T['chin/chin-height-incr'] = K['chin'] * 0.5
 parts = [dict(name='eyes', dir='eyes/high-poly', tex='eye.png', alpha=True, order=1),
@@ -34,8 +35,9 @@ json.dump(dict(targets=T, parts=parts), open(O + '/cfg.json', 'w'), indent=1)
 grp = 'young' if age < 0.35 else ('middleage' if age < 0.7 else 'old')
 sk = 0
 for e, we in K['eth'].items():
-    f = [x for x in glob.glob(f'{S}/skins/{grp}_{e}_male/*.png') if 'normal' not in x][0]
+    f = [x for x in glob.glob(f'{S}/skins/{grp}_{e}_{SX}/*.png') if 'normal' not in x][0]
     sk = sk + we * np.asarray(Image.open(f).convert('RGB').resize((1024, 1024))).astype(float)
+sk = sk * np.array(K.get('skintint', [1, 1, 1]))
 Image.fromarray(np.clip(sk, 0, 255).astype(np.uint8)).save(O + '/skin_base.png')
 def tint(src, col, dst, mode='RGBA'):
     b = np.asarray(Image.open(src).convert('RGBA')).astype(float); l = b[..., :3].mean(2) / 255.; m = b[..., 3] > 40
@@ -43,7 +45,7 @@ def tint(src, col, dst, mode='RGBA'):
     b[..., :3] = (0.6 + 0.55 * l)[..., None] * np.array(col)
     im = Image.fromarray(np.clip(b, 0, 255).astype(np.uint8), 'RGBA'); im.thumbnail((1024, 1024)); im.save(O + '/' + dst)
 hc = K.get('hairc', [30, 26, 24])
-if K.get('hair'): tint(f'{S}/hair/{K["hair"]}/{K["hair"]}_diffuse.png', hc, 'hair.png')
+if K.get('hair'): tint([x for x in glob.glob(f'{S}/hair/{K["hair"]}/*diffuse*.png')][0], hc, 'hair.png')
 tint(f'{S}/eyebrows/eyebrow001/eyebrow001.png', [min(c, 120) * 0.8 if sum(hc) > 450 else c for c in hc] if sum(hc) < 450 else hc, 'brow.png')
 Image.open(f'{S}/eyes/materials/brown_eye.png').save(O + '/eye.png')
 Image.open(f'{S}/eyelashes/eyelashes01/eyelashes01.png').save(O + '/lash.png')
