@@ -1007,7 +1007,7 @@
 - 2026-12-12 캐릭터선택화면모션1: 선택 화면 모션 시안(인물별 고유 동작 후보 24개를 chars/idle.js G에 넣음 — 아직 아무 인물에도 배정 안 함, 시안 docs/mockups/char_motion.html·char_motion_ui.html·char_motion_1.mp4·char_motion_2.mp4·char_motion_sheet.jpg). 사용자 선택 전
 - 2026-12-12 캐릭터선택화면모션1(사용자 선택 3·1·2·1·1): 선택 화면 모션 적용 — 인물별 고유 동작 3개씩 랜덤(chars/idle.js WHO.sig·G) + 대기 5가지(목·허리·팔 뻗기·어깨·옆구리) 모두 켬, 카드 고르면 통통 튀고 고유 동작 바로(CharIdlePlay, .pop), 쪽 넘김은 옆으로 밀기(chPage(n,1), #chWrap.mv). 딥다크처럼 팔 자세가 따로 있는 인물은 팔 뻗기·옆구리 때 기본 팔로 되돌린 뒤 움직임. idle.js v=369
 - 요정 반짝이 A 날개 가루: 걸을 때 날개 뒤에서 잔잔히 흘러내림(index.html kayInst K.dust·kayDust, 운전 중 숨김, 사용자 선택 A). 이름 PIXIE·소개 문구 'Small but trouble' 확정(사용자 선택)
-- 요정 키 158 → 154cm(모델 15.4단위, 약 0.975배): chars/pixie/pixie_game.json·pixie_magic_game.json(사용자 "요정인데 키가 너무 커 보임")
+- (0.371) 2026-12-12 요정 키 158 → 154cm(모델 15.4단위, 약 0.975배): chars/pixie/pixie_game.json·pixie_magic_game.json(사용자 "요정인데 키가 너무 커 보임")
 - 2026-12-12 네이비스4: NAVIS 손바닥 레이저(사용자 선택 B: 굵은 빔·한 손·왼손 받침, 시안 docs/mockups/navis_laser_ABCD.jpg). 걸을 때 X·왼쪽 클릭·휴대폰 새 버튼(t-atk, 부스터 자리)으로 쏨. 사거리 15m·폭 ±0.9m 가장 가까운 행인 한 명, 맞으면 충격파·뒤로 넘어짐·별+1. 휴대폰 공격 버튼은 모든 인물에(다른 인물은 PUNCH, 사용자 선택 2). 코드: index.html LZ·laser·stepLaser·kayLaser, sfx('laser')
 - (0.368) 2026-12-12 배포: 요정 날개 가루 + 인물 능력 4개(딥다크 검은 안개·악몽의 눈, 세리나 유성우·화염 고리) + 네이비스 손바닥 레이저·휴대폰 공격 버튼 #t-atk(다른 인물 PUNCH)
 - 2026-12-12 베스6: 베스 기술 엉덩이 흔들기(내린 상태 PC X·왼쪽 클릭이 베스만 공격 대신 기술, 6초·걸으면 멈춤·다시 누르면 연장, 사용자 선택 B 무릎 짚고 숙여 흔들기 `HIPS`·`kayShake`·`bessShake`). 30m 안 행인 최대 12명이 앞·양옆 부채꼴로 모여 박수·환호(행인 상태 'fan', 소리 clap·whistle), 끝나면 1~2초 뒤 흩어짐. 시안 docs/mockups/bess_hips_cands.jpg, 시험 tools/tests/bess_shake_test.js·hips_sheet.js. 휴대폰 버튼은 아직 없음
