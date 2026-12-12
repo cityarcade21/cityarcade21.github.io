@@ -3,17 +3,16 @@
 새 대화에서 먼저 읽는 문서입니다. 작업 규칙은 `CLAUDE.md`에 있습니다.
 2026-12-04에 사용량을 줄이려고 짧게 나눴습니다. **이 문서만 읽고 시작하고, 아래 "주제별 문서"는 그 주제를 고칠 때만 읽습니다.**
 
-## 단체2 → "단체3" 인수인계 (2026-12-12)
+## 단체3 → "단체4" 인수인계 (2026-12-12)
 
-- 브랜치 `claude/modest-johnson-c2vqit`. 스킬 `.claude/skills/group-photo/SKILL.md`(영상 절 포함) 먼저 읽기. 인물 9명은 `claude/po2-passenger-mission`에만 다 있어 스크래치 worktree로 꺼내 도구 파일(group_photo.html·group_reel.js·group_video_sound.py)을 복사해 찍음
-- 단체2가 한 일: 인스타 캡션(영어), 릴스 영상 도구 `tools/characters/group_video.js`(6초 손 인사→포즈), `group_reel.js`(9초, 세 줄 좁게·단 높게, 가까이 z 100→94, 게임 목소리 대사, 말풍선 BUBBLE=1, 일부만 말하기 SPEAK=, 예전 큰 동작 BUSY=1, 기본은 차분한 판), 소리 `group_video_sound.py`(CALM=1 느린 화음, 목소리 json 얹기)
-- 사용자 지적(최근 순): "시작하자마자 다 같이 손 흔들고 몸 흔들거리는 게 부자연스럽고 재미없음", "대사도 안 좋음", 그 전 "배경음 정신없음·동작 산만·말할 때 손 올리는 것 이상함", "모두가 한마디씩 할 필요 없음", "말풍선 제거·완전히 가까이"
-- **사용자에게 텍스트로 제안하고 답을 기다리는 중** (질문 두 개):
-  - 기획 "단체사진 찍는 순간"(차례가 온 사람만 움직임): 0.0~0.3 정지 / 0.3 케이 양손 허리·고개만 뒤로 돌려 대사 / 1.0~2.0 뒷줄부터 0.15초 간격 사진 포즈(블랙레드 경례, 오크 두 손 허리, 딥다크 한 손 머리 뒤, 잭 한 손 허리, 네이비스 손바닥 앞, 세리나 뺨 옆 손, 베스 치맛자락) / 2.4 픽시 손 그대로 두 번 깡충+대사 / 4.0 흰 번쩍+찰칵 0.3초 멈춤 / 4.6 반응(블랙레드 으쓱, 잭 머리 긁기, 세리나 옆 봄, 베스 왕관 만짐, 네이비스 갸웃, 딥다크 그대로) / 6.5 오크 천천히 끄덕+대사 / 7.5~9.0 다 같이 손 한 번 흔들고 끝, 픽시 요술봉 번쩍. 질문 1: 1 이대로(권장) 2 바꿀 곳 말하기
-  - 대사 질문 2: 1 A 픽시 "Hi! I'm the tall one." / 케이 "Nine drivers. Zero patience." · 2 B(권장) 케이 "Okay, everyone, smile!" / 픽시 "I can't see! Too many giants!" / 오크 "I am smiling." · 3 C 케이 "Nine drivers. One city." / 픽시 "And zero rules!"
-- 새 대사는 게임 목소리 설정으로 새로 만들어야 함: `tools/voice/<인물>_lines.py` 머리말대로 kokoro-onnx(pip) + 모델 파일(github thewh1teagle/kokoro-onnx 릴리스). 지금 컨테이너엔 안 깔려 있음
-- 영상은 스크래치에서 mp4로만 보냄(소리 필수, 저장소 커밋 안 함). 지금까지 보낸 것: 6초, 9초(모두 말함·말풍선), 9초 가까이(4명), 9초 차분(케이·픽시)
-- 아직 안 고른 것: 단체사진 도구·스킬을 main에 합칠 때(1 다음 배포 묶음 권장 2 지금 3 브랜치에만)
+- 브랜치 `claude/modest-johnson-c2vqit`. 스킬 `.claude/skills/group-photo/SKILL.md` 먼저 읽기. 인물 9명은 `claude/po2-passenger-mission`에만 다 있어 스크래치 worktree로 꺼내 `tools/characters/`의 도구 파일을 복사해 거기서 서버(8802)를 켜고 찍음(끝나면 서버 끄기)
+- 단체3이 끝낸 것(모두 사용자에게 파일로 보냄, 저장소에 커밋 안 함):
+  - 릴스 "단체사진 찍는 순간" 9초 `tools/characters/group_reel_photo.js <저장.mp4> <목소리폴더>`(사용자 선택: 동작 계획 1, 대사 B: 케이 "Okay, everyone, smile!" af_bella 1.05 / 픽시 "I can't see! Too many giants!" af_jessica 1.1 / 오크 "I am smiling." bm_george .86, kokoro-onnx로 새로 만듦)
+  - 릴스 커버 A "SAY CHEESE!"(카메라 CZ=135 CLY=25로 뒤로 뺀 장면 + Lilita One 글꼴), 캡션 A(핵심어 반복판): "Indie game group photo: 9 characters, 1 shot 📸 …"
+  - 장면 사진 100장(1080×1350, zip 1개): 9명 같은 활동 30 / 9명 각자 30 / 1~3명 40, 3D 무대 70 + 게임 도시 배경 30
+- 새 도구: `group_photo.html`에 다리 자세(`legs:{l:[들기,벌리기,무릎,발목,돌림]}`, `pel`, `air`), 스키닝된 가장 낮은 점으로 땅에 세우기, 팔 목표 guard·punch·mouth·hold·tee·runf·runb·knee·floor. `scene_photo.js`(3D 무대 park·picnic·beach·gym·studio·club·cafe·street·rooftop·plate, 손 소품 glove·cone·burger·cup·mic·bowl, 의자·탁자), `city_plate.js`(게임 도시 땅 높이 배경, `t-70,40,1.6`처럼 제목 중심 기준 자리), `scene_gen100.py`(100장 목록, 씨앗으로 다시 만듦)
+- 겪은 것: 책상다리는 다리가 떠서 뺌(다리 뻗고 앉기·의자 앉기 사용). 베스는 치마라 다리 자세 빼고 먹기·만세 등만. 픽시 오른손(요술봉)엔 ik 안 줌. 도시 배경 쓸 만한 곳: bangkok_1 honolulu_2 jamsil_1·2 kathmandu_1 lille_1·2 lofoten_2 manhattan_1·2 patagonia_1 seoul_2 vik_2 paris(수평). 배경 카메라 높이 1.6m·fov 40에 인물 카메라 y 16·같은 위 각도로 맞춤
+- 사용자에게 마지막으로 물은 것(답 없음): 1 끝 2 다시 찍을 장 번호 3 다른 씨앗으로 100장 더 4 도구·스킬 main에 합치기(다음 배포 묶음) 5 전부
 
 ## 단체사진 → "단체2" 인수인계 (2026-12-12)
 
