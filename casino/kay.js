@@ -11,6 +11,9 @@ const KC=window.__KC={sc:.102,emi:0x343434,bright:1};
 const KSIT=window.__KSIT={seat:.59,lean:4,hx:.17,hz:.5,hy:.97,knee:6,cross:0,lap:2,head:3,back:3,fwd:.1};   // 2026-12-06 사용자 선택 D(두 손 무릎 위)
 // KSOFA: VIP 소파(g.seat 있을 때)에서만 덮어쓰는 값. 허리 꼿꼿이·가슴 펴고 턱 들기(2026-12-07 사용자 선택 ②, 시안 docs/mockups/casino_vip_kay_posture.png)
 const KSOFA=window.__KSOFA={lean:-4,back:6,head:-4};
+// KCROSS: VIP 소파 다리 꼬기 두 가지(2026-12-12 사용자 선택 A 깊게 꼬기·C 앞으로 숙이기, 앉을 때마다 무작위. g.cross에 넣으면 KSOFA 위에 덮어쓴다. 값 뜻은 crossLegs, 후보·촬영 도구 tools/casino/cross/)
+const KCROSS=window.__KCROSS=[{lean:3,back:2,head:0,cx:{top:'r',bt:[-0.12,-0.1,1],bc:[0.02,-1,0.2],ko:[0.03,0.15,0],tc:[0.4,-0.9,0.15],tf:32,bf:-8,roll:8,tilt:8,side:6,tiltH:-4,look:-8,hands:[[-0.07,0.075,-0.2,0.35],[0.0,0.06,-0.04,-0.4]],px:0.5,pz:-0.8}},
+ {lean:16,back:0,head:-8,cx:{top:'r',bt:[-0.12,-0.1,1],bc:[0.02,-1,0.05],ko:[0.03,0.14,0],tc:[0.4,-0.9,0.12],tf:32,bf:-2,roll:7,tilt:0,twist:-8,look:-10,hands:[[0.02,0.06,-0.02,0.5],[-0.04,0.085,-0.12,-0.6]],px:0.9,pz:-0.4}}];
 const KW={A:.36,add:5,bob:.65,len:1.5*.102/.11};   // 한 걸음 주기 길이: 본 게임 값을 키에 맞춰 줄임
 const JIG={K:170,C:9,max:.0315,acc:.2,amax:6,walk:.6};
 let MP=null;
@@ -113,20 +116,44 @@ function walk(K,dt,sp){
  B.head.quaternion.setFromAxisAngle(_kY,-1.8*DEG+tw*.05).multiply(q.setFromAxisAngle(_kX,2.4*DEG*(1-mv)))}
 const _h=new T.Vector3(),_p=new T.Vector3();
 function heelFeet(K){if(!K.heel)return;for(const s of ['l','r']){K.B['foot_'+s].quaternion.multiply(_kq.setFromAxisAngle(_kX,K.heel.foot*DEG));if(K.heel.toe)K.B['ball_'+s].quaternion.setFromAxisAngle(_kX,-K.heel.toe*DEG)}}   // 하이힐 옷: 발끝 세우기
-function sit(K,g){const B=K.B,q=_kq,P=g.seat!=null?Object.assign({},KSIT,KSOFA):KSIT,sc=KC.sc;resetBones(K);
+function sit(K,g){const B=K.B,q=_kq,P=g.seat!=null?Object.assign({},KSIT,KSOFA,g.cross):KSIT,sc=KC.sc;resetBones(K);
  // 엉덩이: 골반 뼈를 의자 높이에 맞춘다(엉덩이 살 두께 약 .1m). g(바깥 그룹)의 y는 카지노 코드가 -.05로 둔다
  const hipW=(g.seat!=null?g.seat:P.seat)+.1-g.position.y;/* g.seat: 의자 대신 다른 높이(VIP 소파 2026-12-07) */B.pelvis.position.y=(hipW-K.g2.position.y)/sc-B.Root.position.y;B.pelvis.position.z=K.pz;K.g2.position.z=P.fwd||0;
  for(const s of ['l','r']){const sg=s==='l'?1:-1,cr=P.cross&&s==='r';
   if(cr){B['thigh_'+s].quaternion.setFromAxisAngle(_kX,-100*DEG).multiply(q.setFromAxisAngle(_kZ,20*DEG));B['calf_'+s].quaternion.setFromAxisAngle(_kX,84*DEG).multiply(q.setFromAxisAngle(_kZ,-8*DEG));B['foot_'+s].quaternion.setFromAxisAngle(_kX,20*DEG)}
   else{B['thigh_'+s].quaternion.setFromAxisAngle(_kX,-(84-(P.cross?4:0))*DEG).multiply(q.setFromAxisAngle(_kZ,-sg*(P.knee-(P.cross&&s==='l'?3:0))*DEG));B['calf_'+s].quaternion.setFromAxisAngle(_kX,(80+(P.cross?6:0))*DEG);B['foot_'+s].quaternion.setFromAxisAngle(_kX,-6*DEG)}}
+ if(P.cx)crossLegs(K,P.cx);
  heelFeet(K);
  B.spine_01.quaternion.setFromAxisAngle(_kX,(P.lean-P.back)*.5*DEG);B.spine_02.quaternion.setFromAxisAngle(_kX,P.lean*.3*DEG);B.spine_03.quaternion.setFromAxisAngle(_kX,(P.lean*.3+P.back*.3)*DEG);
  B.neck_01.quaternion.setFromAxisAngle(_kX,P.head*.4*DEG);B.head.quaternion.setFromAxisAngle(_kX,P.head*.6*DEG);
+ if(P.cx){const c=P.cx;B.spine_01.quaternion.premultiply(_cq.copy(B.pelvis.quaternion).invert());   // 골반을 기울여도 윗몸은 그대로 세우고, 따로 준 값만큼만 기울인다
+  B.spine_01.quaternion.multiply(q.setFromAxisAngle(_kX,-(c.rec||0)*.5*DEG));B.spine_02.quaternion.multiply(q.setFromAxisAngle(_kZ,(c.side||0)*.5*DEG)).multiply(q.setFromAxisAngle(_kY,(c.twist||0)*.5*DEG));B.spine_03.quaternion.multiply(q.setFromAxisAngle(_kZ,(c.side||0)*.5*DEG)).multiply(q.setFromAxisAngle(_kY,(c.twist||0)*.5*DEG));
+  B.head.quaternion.multiply(q.setFromAxisAngle(_kY,(c.look||0)*DEG)).multiply(q.setFromAxisAngle(_kZ,(c.tiltH||0)*DEG))}
  K.root.updateWorldMatrix(true,true);
+ if(P.cx&&P.cx.hands){const c=P.cx,t=c.top||'r',st=t==='l'?1:-1;B['calf_'+t].getWorldPosition(_cv);K.root.worldToLocal(_cv);   // 손: 위에 올린 무릎 둘레(윗몸 기준 m)
+  for(const s of ['l','r']){const sg=s==='l'?1:-1,o=c.hands[s===t?0:1];if(o[4])_h.set(o[0]*sg,o[1],o[2]);else _h.set(_cv.x+o[0]*-st,_cv.y+o[1],_cv.z+o[2]);   /* o[4]=1: 무릎 기준이 아니라 몸 기준 자리(제 쪽 옆 +, 바닥에서 높이, 앞) — 손으로 소파 짚기 */K.root.localToWorld(_h);_p.set(sg*(c.px!=null?c.px:.9),-.4,c.pz!=null?c.pz:-.3);_p.transformDirection(K.root.matrixWorld);
+   _cw.set(o[3]!=null?o[3]*(o[4]?sg:-st):0,0,1).transformDirection(K.root.matrixWorld);reach(K,s,_h,_p,_cw)}
+  fingers(K,c.curl!=null?c.curl:10);return}
  for(const s of ['l','r']){const sg=s==='l'?1:-1;
   if(P.lap===2||(P.lap&&s==='l')){_h.set(sg*.09,hipW+.06,.3)}else{_h.set(sg*P.hx,P.hy-g.position.y,P.hz)}
   K.root.localToWorld(_h);_p.set(sg*.3,-1,.1);_p.transformDirection(K.root.matrixWorld);reach(K,s,_h,_p)}
  fingers(K,8)}
+// 다리 꼬기(2026-12-12): 방향(몸 기준, x는 위에 올리는 다리 쪽이 −, y 위, z 앞)으로 허벅지·종아리를 놓는다. 허벅지는 방향을 맞춘 뒤 제 축으로 돌려 무릎이 접히는 방향을 종아리에 맞춘다
+// c={top:'r'|'l', bt·bc 아래 다리 허벅지·종아리 방향, tt·tc 위 다리, tf·bf 발목(도), roll 골반 좌우(도, 올린 쪽 엉덩이 들림), tilt 골반 뒤로(도), yaw 골반 돌림(도)}
+const _cq=new T.Quaternion(),_cq2=new T.Quaternion(),_cv=new T.Vector3(),_cw=new T.Vector3(),_ca=new T.Vector3(),_cf=new T.Vector3();
+function aimLeg(K,s,td,cd,pq){const B=K.B,th=B['thigh_'+s],ca=B['calf_'+s],Dt=_ca.fromArray(K.BD['thigh_'+s].tail).sub(_cv.fromArray(K.BD['thigh_'+s].head)).normalize().clone(),Dc=new T.Vector3().fromArray(K.BD['calf_'+s].tail).sub(_cv.fromArray(K.BD['calf_'+s].head)).normalize();
+ const pi=_cq2.copy(pq).invert(),t=td.clone().normalize().applyQuaternion(pi),c=cd.clone().normalize().applyQuaternion(pi);
+ th.quaternion.setFromUnitVectors(Dt,t);const c1=c.applyQuaternion(_cq.copy(th.quaternion).invert());
+ const f=_cf.set(0,0,-1).addScaledVector(Dt,Dt.z).normalize(),cp=_cw.copy(c1).addScaledVector(Dt,-c1.dot(Dt));
+ if(cp.length()>1e-4){cp.normalize();const ang=Math.atan2(_cv.crossVectors(f,cp).dot(Dt),f.dot(cp));_cq.setFromAxisAngle(Dt,ang);th.quaternion.multiply(_cq);c1.applyQuaternion(_cq.invert())}
+ ca.quaternion.setFromUnitVectors(Dc,c1)}
+function crossLegs(K,c){const B=K.B,t=c.top||'r',b=t==='l'?'r':'l',m=t==='r'?1:-1,V=a=>new T.Vector3(a[0]*m,a[1],a[2]);
+ const pq=B.pelvis.quaternion.setFromAxisAngle(_kY,(c.yaw||0)*m*DEG).multiply(_cq.setFromAxisAngle(_kZ,(c.roll||0)*m*DEG)).multiply(_cq.setFromAxisAngle(_kX,-(c.tilt||0)*DEG)).clone();
+ let tt=c.tt&&V(c.tt);if(c.ko){const H=n=>new T.Vector3().fromArray(K.BD[n].head).applyQuaternion(pq);   // ko: 위 무릎 자리 = 아래 무릎 + [옆(아래 다리 바깥쪽 +), 위, 앞] m
+  tt=H('thigh_'+b).addScaledVector(V(c.bt).normalize(),K.Lt).add(V(c.ko).multiplyScalar(1/KC.sc)).sub(H('thigh_'+t))}
+ aimLeg(K,b,V(c.bt),V(c.bc),pq);aimLeg(K,t,tt,V(c.tc),pq);
+ B['foot_'+b].quaternion.setFromAxisAngle(_kX,(c.bf||0)*DEG);B['foot_'+t].quaternion.setFromAxisAngle(_kX,(c.tf||0)*DEG).multiply(_cq.setFromAxisAngle(_kY,(c.tfy||0)*m*DEG));
+ if(c.dy)B.pelvis.position.y+=c.dy/KC.sc}
 const _jw=new T.Vector3(),_jv=new T.Vector3(),_ja=new T.Vector3(),_jp=new T.Vector3(),_jq=new T.Quaternion();
 function jig(K,dt,gain){
  const B=K.B,R=K.root;if(!B.breast_l||!(dt>0))return;dt=Math.min(.1,dt);
@@ -148,7 +175,7 @@ window.makeKay=function(scene,o){o=o||{};
  g.play=(n,sp)=>{g.want=n;if(sp!==undefined)g.speed=sp};
  g.mixer=null;
  g.ready=model(o.ch,o.fit).then(M=>{K=inst(M,g);g.K=K;g.mixer={update(dt){K.t=(K.t||0)+dt;if(K.wand)K.wand.visible=g.want!=='sit';
-   if(g.want==='sit'){const k=JSON.stringify(KSIT)+JSON.stringify(KSOFA)+g.seat+g.position.y+g.rotation.y+KC.sc;if(sitK!==k||K.mv>0){K.mv=0;sit(K,g);sitK=k}lx=null;jig(K,dt,.4);return}
+   if(g.want==='sit'){const k=JSON.stringify(KSIT)+JSON.stringify(KSOFA)+JSON.stringify(g.cross||0)+g.seat+g.position.y+g.rotation.y+KC.sc;if(sitK!==k||K.mv>0){K.mv=0;sit(K,g);sitK=k}lx=null;jig(K,dt,.4);return}
    if(sitK){sitK='';K.B.hand_l.quaternion.identity();K.B.hand_r.quaternion.identity();fingers(K,0)}   // 일어서면 앉을 때 돌린 손목을 되돌린다(2026-12-07: 테이블에서 일어선 뒤 손바닥이 뒤를 향했음)
    const x=g.position.x,z=g.position.z;let sp=0;if(lx!==null&&dt>0)sp=Math.min(3,Math.hypot(x-lx,z-lz)/dt);lx=x;lz=z;
    if(g.want!=='walk')sp=0;K.spF=(K.spF||0)+(sp-(K.spF||0))*Math.min(1,dt*10);

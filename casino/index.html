@@ -346,7 +346,7 @@ body.fp #bHands{top:38%}
 
 <script src="../lib/three.min.js"></script>
 <script src="../lib/GLTFLoader.js"></script>
-<script src="kay.js?v=6"></script>
+<script src="kay.js?v=7"></script>
 <script src="vip.js?v=3"></script>
 <script src="dealer_shape.js"></script>
 <script src="meshopt_decoder.js"></script>
@@ -689,7 +689,7 @@ let vipMode=null,vipCool=0,vipNo=false,vipMood=0,vipDeck=[],vipHop=0,vipBusy=fal
 const vwait=ms=>new Promise(r=>setTimeout(r,ms));
 function vipShow(){erOff();$('vipAsk').style.display='none';bubG=null;near=null;vipUI.forEach(i=>$(i).style.visibility='hidden');$('vip').style.display='block';showChips()}
 function vipFade(f){const v=$('vipFade');v.style.opacity=1;setTimeout(()=>{f();v.style.opacity=0},320)}
-function vipSit(){if(vipMode)return;vipMode='talk';vipMeetUp();vipLabels();vipShow();kay.visible=true;VP(kay,SL.x-.75+VGAP.sofa,-.03,SL.z+.33,0);kay.seat=.43;/* 2026-12-07 user choice ②: same height and row as the VIP (was -.13, +.21: looked smaller) *//* 2026-12-07: sofa height (not the .59 chair) so the feet reach the floor; level with the VIP */kay.play('sit',1);
+function vipSit(){if(vipMode)return;vipMode='talk';vipMeetUp();vipLabels();vipShow();kay.visible=true;VP(kay,SL.x-.75+VGAP.sofa,-.03,SL.z+.33,0);kay.seat=.43;kay.cross=__KCROSS[Math.random()*__KCROSS.length|0];/* 2026-12-12 user: legs crossed on the VIP sofa, A or C at random *//* 2026-12-07 user choice ②: same height and row as the VIP (was -.13, +.21: looked smaller) *//* 2026-12-07: sofa height (not the .59 chair) so the feet reach the floor; level with the VIP */kay.play('sit',1);
  vipMood=20;vipBar();$('vipMood').style.display='block';$('vipBox').style.display='block';$('vipTable').style.display='none';vipQ()}
 function vipBar(){$('vipBar').style.width=Math.max(0,Math.min(100,vipMood))+'%'}
 function vipBtns(list){const o=$('vipOpts');o.innerHTML='';list.forEach(([t,c,f],i)=>{const b=document.createElement('button');b.textContent=t;if(c)b.className=c;b.onclick=f;o.appendChild(b)})}

@@ -1012,3 +1012,5 @@
 - 2026-12-12 베스6: 베스 기술 엉덩이 흔들기(내린 상태 PC X·왼쪽 클릭이 베스만 공격 대신 기술, 6초·걸으면 멈춤·다시 누르면 연장, 사용자 선택 B 무릎 짚고 숙여 흔들기 `HIPS`·`kayShake`·`bessShake`). 30m 안 행인 최대 12명이 앞·양옆 부채꼴로 모여 박수·환호(행인 상태 'fan', 소리 clap·whistle), 끝나면 1~2초 뒤 흩어짐. 시안 docs/mockups/bess_hips_cands.jpg, 시험 tools/tests/bess_shake_test.js·hips_sheet.js. 휴대폰 버튼은 아직 없음
 - 2026-12-12 베스6: 흔들기 전용 대사 10줄(`BSLINES.shake`, docs/BESS_LINES.md 맨 아래) + 목소리 sfx/bess/shake_0~9.mp3(bess_lines.py 그대로), 기술 시작할 때마다 한 줄(자막·목소리). 듣기 docs/mockups/bess_shake_lines.mp3
 - 2026-12-12 캐릭터선택화면모션1: 케이 기지개 6가지(사용자 선택 "전부 다", 시안 docs/mockups/kay_reach_6.png) — 'reach'가 뽑히면 kr0~kr5 중 랜덤(chars/idle.js WHO.kay.rv). 카드 3D 화면 위 여백 TALL 1.3→1.55(손끝 잘림 막음, 모든 인물). idle.js v=370
+- 2026-12-12 Kay 피부 그림(chars/kay/body.jpg) 무릎 붉은 점 지움: 앉아서 무릎을 굽히면 점이 늘어나 무릎이 빨갛게 보였음(사용자 지적). 본편·카지노가 함께 쓰는 그림. room1009 쪽 그림은 그대로
+- 2026-12-12 카지노 VIP 소파: Kay 다리 꼬고 앉기 2가지(A 깊게 꼬기·C 앞으로 숙이기) 무작위(kay.js KCROSS, docs/casino.md)
