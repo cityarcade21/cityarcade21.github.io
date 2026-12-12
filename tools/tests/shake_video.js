@@ -16,7 +16,7 @@ const NAME={kay:'Kay',jack:'Jack',blackred:'Blackred',navis:'Navis',deepdark:'De
   for(const P of [AudioScheduledSourceNode.prototype,AudioBufferSourceNode.prototype]){const st=P.start;P.start=function(w,...r){const c=this.context.currentTime;return st.call(this,(w==null||w<c)?c:w,...r)};
    const sp=P.stop;P.stop=function(w){const c=this.context.currentTime;return sp.call(this,(w==null||w<c)?c:w)}}},CH);
  await p.clock.install();
- await p.goto(`${BASE}?city=${process.env.CITY||'manhattan'}&hour=${process.env.HOUR||14}&wx=clear&kay=1&char=${CH}`);
+ await p.goto(`${BASE}?city=${process.env.CITY||'manhattan'}&hour=${process.env.HOUR||14}&wx=clear&kay=1&char=${CH}${process.env.FIT?'&fit='+process.env.FIT:''}`);
  const until=async(fn,n=240)=>{for(let i=0;i<n;i++){await p.clock.fastForward(500);await p.waitForTimeout(150);if(await p.evaluate(fn).catch(()=>0))return 1}return 0};
  const T0=Date.now(),lg=m=>process.env.DEBUG&&console.error(((Date.now()-T0)/1000).toFixed(0)+'s '+m);await until(()=>{const e=document.querySelector('#tapStart');return e&&e.offsetParent});await p.click('#tapStart').catch(()=>{});await p.clock.runFor(800);await p.click('#start').catch(()=>{});
  await until(()=>{const L=document.querySelector('#loading');return (!L||L.hidden)&&window.__BS});lg('loaded');for(let i=0;i<8;i++){await p.clock.fastForward(500);await p.waitForTimeout(150)}
