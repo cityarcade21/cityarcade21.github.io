@@ -51,3 +51,15 @@
   [-1,1].forEach((sd,j)=>{const x=p[0]+sd*0.03,y=p[1];eye[j].visible=eyeh[j].visible=true;eye[j].position.set(x,y,WZ+0.01);eyeh[j].position.set(x,y,WZ+0.009);
    eye[j].scale.set(0.022,0.022*Math.max(0.08,op),1);eyeh[j].scale.setScalar(0.06);eye[j].material.opacity=k;eyeh[j].material.opacity=0.45*k*Math.max(0.2,op)})};
 })();
+// SEAM(세기) 닫힌 문 오른쪽 틈새·문 아래로 새어 나오는 픽시 빛(안에 갇힌 픽시가 두드릴 때 깜빡) (2026-12-12 촬영6)
+(()=>{if(window.__FX3C)return;window.__FX3C=1;const {T,sc}=__S;
+ const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(0.3,'rgba(255,255,255,0.5)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);
+ const soft=new T.CanvasTexture(c);const WZ=-2.262,X0=-0.45,X1=0.45;
+ const mk=(col,ord)=>{const s=new T.Sprite(new T.SpriteMaterial({map:soft,color:col,blending:T.AdditiveBlending,depthWrite:false,transparent:true}));s.renderOrder=ord;s.visible=false;sc.add(s);return s};
+ const R=[],B=[];for(let k=0;k<26;k++)R.push(mk(0xbfeeff,28));for(let k=0;k<16;k++)B.push(mk(0xbfeeff,28));const F=[];for(let k=0;k<5;k++)F.push(mk(0x8fd4ff,22));
+ const pl=new T.PointLight(0x9fe0ff,0,3,1.5);pl.position.set(0.35,0.6,WZ+0.4);sc.add(pl);
+ window.SEAM=(k)=>{R.concat(B,F).forEach(s=>s.visible=false);pl.intensity=0;if(!(k>0.01))return;
+  R.forEach((s,j)=>{const y=0.05+j*0.075;const f=Math.exp(-(((y-1.2)/0.6)**2));s.visible=true;s.position.set(X1-0.004,y,WZ+0.01);s.scale.set(0.09,0.16,1);s.material.opacity=Math.min(1,k*(0.35+0.9*f))});
+  B.forEach((s,j)=>{const x=X0+0.05+j*0.055;s.visible=true;s.position.set(x,0.03,WZ+0.02);s.scale.set(0.2,0.09,1);s.material.opacity=Math.min(1,k*0.9)});F.forEach((s,j)=>{s.visible=true;s.position.set(X0+0.15+j*0.2,0.012,WZ+0.18);s.scale.set(0.45,0.3,1);s.material.opacity=0.45*k});
+  pl.intensity=3*k};
+})();
