@@ -840,7 +840,8 @@
 "hat": null,
 "beard": {
 "s": "none"
-}
+},
+"cloth": 1
 },
 "25_galileo": {
 "name": "갈릴레오",
@@ -1375,7 +1376,8 @@
 "prop": {
 "t": "spear",
 "up": 4.5
-}
+},
+"cloth": 1
 },
 "T_thor": {
 "name": "토르",
@@ -2030,7 +2032,6 @@
 "bare": [
 "arms"
 ],
-"collar": "egypt",
 "skirt": {
 "hem": "floor",
 "flare": 0.5,
@@ -2074,6 +2075,8 @@
 "prop": {
 "t": "spear",
 "up": 3.5
-}
+},
+"cloth": 1,
+"neckl": 1
 }
 }

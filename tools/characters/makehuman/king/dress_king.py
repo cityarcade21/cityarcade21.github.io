@@ -259,6 +259,48 @@ for _ in range(8):
     im = Image.fromarray(a.astype(np.uint8)); mk = Image.fromarray((have * 255).astype(np.uint8))
 im.resize((1024, 1024), Image.LANCZOS).save(OD + '/skin.jpg', quality=92)
 
+# ---- 1b) 옷 껍질(cloth): 옷 입은 곳의 살갗을 매끈하게 편 껍질을 몸 그림 그대로 씌운다(근육이 비치지 않게)
+if K.get('cloth'):
+    bare_ = set(K.get('bare', []))
+    torso_v = (W_leg < .5) & (W_arm < .5) & (W_hand < .2) & (W_head < .2) & (y < NECK_Y - 0.1)
+    arm_v = (W_arm >= .5) & (W_hand < .2)
+    leg_v = (W_leg >= .5) & (y > ANK_Y + 0.4)
+    use_m = np.zeros(len(P), bool)
+    if K.get('top') is not None and 'chest' not in bare_: use_m |= torso_v
+    if K.get('top') is not None and 'arms' not in bare_: use_m |= arm_v
+    if K.get('pants') and 'legs' not in bare_: use_m |= leg_v | (torso_v & (y < BELT_Y))
+    key_ = np.round(P, 4); _, inv_ = np.unique(key_, axis=0, return_inverse=True); inv_ = inv_.ravel()
+    nrm_ = np.zeros((inv_.max() + 1, 3)); fn_ = np.cross(P[I[:, 1]] - P[I[:, 0]], P[I[:, 2]] - P[I[:, 0]])
+    for k in range(3): np.add.at(nrm_, inv_[I[:, k]], fn_)
+    nrm_ /= np.linalg.norm(nrm_, axis=1, keepdims=True) + 1e-9
+    tri_ = I[use_m[I].all(1)]; use = np.unique(tri_)
+    remap = -np.ones(len(P), int); remap[use] = np.arange(len(use))
+    ku = inv_[use]; uk, kinv = np.unique(ku, return_inverse=True)
+    Q = np.zeros((len(uk), 3)); np.add.at(Q, kinv, P[use]); Q /= np.bincount(kinv)[:, None]
+    Nk = nrm_[uk]; Q0 = Q.copy()
+    tk = kinv[remap[tri_]]
+    rr = np.concatenate([tk[:, 0], tk[:, 1], tk[:, 2], tk[:, 1], tk[:, 2], tk[:, 0]]); cc = np.concatenate([tk[:, 1], tk[:, 2], tk[:, 0], tk[:, 0], tk[:, 1], tk[:, 2]])
+    pr_ = np.unique(np.stack([rr, cc], 1), axis=0); rr, cc = pr_[:, 0], pr_[:, 1]
+    deg = np.bincount(rr, minlength=len(uk)).astype(float) + 1e-9
+    def nbmean(Q_):
+        o_ = np.zeros_like(Q_); np.add.at(o_, rr, Q_[cc]); return o_
+    # 가장자리(소매 끝·목둘레)는 그대로 두어 몸에 붙게
+    from collections import Counter
+    ec = Counter(tuple(sorted(e)) for t_ in tk for e in ((t_[0], t_[1]), (t_[1], t_[2]), (t_[0], t_[2])))
+    edge = np.zeros(len(uk), bool)
+    for (a_, b_), n_ in ec.items():
+        if n_ == 1: edge[a_] = edge[b_] = True
+    for _ in range(K.get('cloth_smooth', 25)):
+        Q = np.where(edge[:, None], Q, Q + 0.5 * (nbmean(Q) / deg[:, None] - Q))
+    off = K.get('cloth_off', 0.07)
+    push = np.maximum(0, ((Q0 - Q) * Nk).sum(1)) + off
+    Q = Q + Nk * push[:, None]
+    m['pos_cloth'] = None
+    NEWC = dict(name='cloth', pos=Q[kinv].round(4).tolist(), uv=UV[use].tolist(), idx=remap[tri_].ravel().tolist(), tex='skin.jpg', alpha=False, order=0,
+                skinIndex=si[use].ravel().tolist(), skinWeight=sw[use].ravel().tolist())
+    m.pop('pos_cloth')
+else:
+    NEWC = None
 # ---- 2) 조각 만들기 도우미
 NEW = []
 def mesh(name, V, T, UVs, bones, mat=None, double=False):
@@ -834,7 +876,7 @@ if K.get('katana'):
             t0 = i / 15 * ln - 0.7
             box(h + dv * t0, 0.06, 0.06, 0.08, GV, GT); UVs += [UVc(solid([200, 190, 170] if t0 < 0 else [24, 20, 22]))] * 8
     mesh('katana', GV, GT, UVs, 'pelvis')
-d['meshes'] += NEW
+d['meshes'] += NEW + ([NEWC] if NEWC else [])
 Image.fromarray(ATL).save(OD + '/king_gear.png')
 json.dump(d, open(OUT, 'w'), separators=(',', ':'))
 print('dress', KID, 'meshes', [mm['name'] for mm in NEW], 'eyeY %.2f chin %.2f top %.2f mouth %.2f' % (EYE_Y, CHIN_Y, TOP_Y, MOUTH_Y))
