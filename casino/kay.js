@@ -128,8 +128,8 @@ function sit(K,g){const B=K.B,q=_kq,P=g.seat!=null?Object.assign({},KSIT,KSOFA):
   B.head.quaternion.multiply(q.setFromAxisAngle(_kY,(c.look||0)*DEG)).multiply(q.setFromAxisAngle(_kZ,(c.tiltH||0)*DEG))}
  K.root.updateWorldMatrix(true,true);
  if(P.cx&&P.cx.hands){const c=P.cx,t=c.top||'r',st=t==='l'?1:-1;B['calf_'+t].getWorldPosition(_cv);K.root.worldToLocal(_cv);   // 손: 위에 올린 무릎 둘레(윗몸 기준 m)
-  for(const s of ['l','r']){const sg=s==='l'?1:-1,o=c.hands[s===t?0:1];_h.set(_cv.x+o[0]*-st,_cv.y+o[1],_cv.z+o[2]);K.root.localToWorld(_h);_p.set(sg*(c.px!=null?c.px:.9),-.4,c.pz!=null?c.pz:-.3);_p.transformDirection(K.root.matrixWorld);
-   _cw.set(o[3]!=null?o[3]*-st:0,0,1).transformDirection(K.root.matrixWorld);reach(K,s,_h,_p,_cw)}
+  for(const s of ['l','r']){const sg=s==='l'?1:-1,o=c.hands[s===t?0:1];if(o[4])_h.set(o[0]*sg,o[1],o[2]);else _h.set(_cv.x+o[0]*-st,_cv.y+o[1],_cv.z+o[2]);   /* o[4]=1: 무릎 기준이 아니라 몸 기준 자리(제 쪽 옆 +, 바닥에서 높이, 앞) — 손으로 소파 짚기 */K.root.localToWorld(_h);_p.set(sg*(c.px!=null?c.px:.9),-.4,c.pz!=null?c.pz:-.3);_p.transformDirection(K.root.matrixWorld);
+   _cw.set(o[3]!=null?o[3]*(o[4]?sg:-st):0,0,1).transformDirection(K.root.matrixWorld);reach(K,s,_h,_p,_cw)}
   fingers(K,c.curl!=null?c.curl:10);return}
  for(const s of ['l','r']){const sg=s==='l'?1:-1;
   if(P.lap===2||(P.lap&&s==='l')){_h.set(sg*.09,hipW+.06,.3)}else{_h.set(sg*P.hx,P.hy-g.position.y,P.hz)}
