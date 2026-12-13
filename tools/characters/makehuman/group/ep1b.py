@@ -49,7 +49,7 @@ LIMP = dict(pelvis=[0.5258, -0.5258, 0.6686, 111.3], **sp([-1, 0, 0.0], [-1, 0, 
             thigh_l=[0.3, -0.25, 0.92], calf_l=[0.8, -0.1, -0.55], foot_l=[0.5, -0.2, 0.8],
             thigh_r=[0.95, -0.05, 0.25], calf_r=[0.9, 0, -0.38], foot_r=[0.4, 0, 0.9],
             upperarm_l=[-0.1, -0.5, 0.85], lowerarm_l=[-0.5, -0.1, 0.85], hand_l=[-0.4, -0.1, 0.9],
-            upperarm_r=[-0.8, -0.1, 0.55], lowerarm_r=[-0.6, 0, 0.8], hand_r=[-0.4, 0, 0.9])
+            upperarm_r=[-0.3, -0.25, 0.92], lowerarm_r=[0.35, -0.05, 0.93], hand_r=[0.45, 0, 0.89])   # 아래 팔은 머리 밑이 아니라 가슴 앞 바닥으로(얼굴이 팔에 묻혀 깨지던 것, 2026-12-13)
 def mirror(Y):   # 반대쪽으로 누움(왼쪽·오른쪽 바꾸고 x 뒤집기)
     o = {}
     for k, v in Y.items():
@@ -59,6 +59,12 @@ def mirror(Y):   # 반대쪽으로 누움(왼쪽·오른쪽 바꾸고 x 뒤집�
         o[k2] = [-v[0], v[1], v[2]]
     return o
 LIMPM = mirror(LIMP)
+# 옆으로 다리 모아 앉아 한 팔로 짚음(일어나는 중간, 다리가 아래를 가림. 2026-12-13 움직이는 영상) — MERM 오른팔로 짚음, MERMM 왼팔로 짚음
+MERM = dict(**sp([-0.25, 0.96, 0.08], [-0.22, 0.97, 0.1], [-0.18, 0.98, 0.08], [-0.05, 0.99, 0.12], [0, 0.99, 0.12]),
+            thigh_l=[-0.35, -0.12, 0.93], calf_l=[-0.55, -0.05, -0.83], foot_l=[-0.5, -0.4, -0.75],
+            thigh_r=[-0.62, -0.18, 0.76], calf_r=[-0.3, -0.05, -0.95], foot_r=[-0.4, -0.4, -0.8],
+            upperarm_r=[-0.4, -0.9, 0.12], lowerarm_r=[-0.25, -0.96, 0.12], hand_r=[-0.15, -0.25, 0.95])
+MERMM = mirror(MERM)
 # 엎드림: 배가 바닥, 고개는 옆으로, 팔은 머리 옆, 한 무릎 옆으로 굽힘
 FLAT = dict(pelvis=[1, 0, 0, 90], **sp([0, 0, 1], [0, 0, 1], [0, 0.02, 1], [0, 0.02, 1], [0, 0.02, 1]),
             rot={'head': [0, 1, 0, 80]},
@@ -140,6 +146,10 @@ if os.environ.get('DIAG'):   # 자세 점검: 한 사람씩 크게(DIAG=lie 누�
     elif os.environ['DIAG'] == 'knee':   # 앉은 무릎 확대(붉은 기 점검): 셋 각각
         for i in range(3):
             S('knee%d' % i, PLSIT, [bd(SIT, CL)] * 3, [0, 1, 0], [0, 0, 0], 30, [], aim=(i, 'calf_l', [0.15, 0.35, 0.6], 0, 30, 'L'))
+    elif os.environ['DIAG'] == 'four':
+        mc = ["COVER(0,'l','chest',{});", "COVER(1,'r','chest',{});", "COVER(2,'r','chest',{});"]
+        for cm in ([2.0, 1.3, 1.5], [0.1, 2.0, 2.9], [-1.6, 1.0, -1.2]):
+            S('merm', PLSIT, [bd(MERM, CL), bd(MERMM, CL), bd(MERMM, CL)], cm, [0, 0.3, 0], 55, mc)
     elif os.environ['DIAG'] == 'tw':
         for rr in [{}, {'head': [0, 1, 0, 50]}, {'neck_01': [0, 1, 0, 50]}]:
             S('tw', PLS, [bd(dict(SIT, rot=rr), CL), None, None], [0, 1, 0], [0, 0, 0], 30, [], aim=(0, 'head', [-0.2, 0.0, 0.75], 0, 26, 'L'))
@@ -165,6 +175,7 @@ if os.environ.get('DIAG'):   # 자세 점검: 한 사람씩 크게(DIAG=lie 누�
         for i in range(3):
             pl = [list(FAR) for _ in range(3)]; pl[i] = [0, 0, 0]
             S('covs%d' % i, pl, [None] * 3, [1.3, 1.2, 0.9], [0, 1.0, 0], 34, [cover(i, {'dy': -0.1}, {'dy': -0.06})], stand={i: {'look': [0, 1.5, 3]}})
-sel = [int(x) for x in sys.argv[2].split(',')] if len(sys.argv) > 2 else range(len(shots))
-json.dump([shots[k] for k in sel], open(sys.argv[1], 'w'), ensure_ascii=False)
-print(len(sel))
+if __name__ == '__main__':
+    sel = [int(x) for x in sys.argv[2].split(',')] if len(sys.argv) > 2 else range(len(shots))
+    json.dump([shots[k] for k in sel], open(sys.argv[1], 'w'), ensure_ascii=False)
+    print(len(sel))

@@ -254,3 +254,5 @@
 - 도구: `ep1n.py`(ep9.py처럼 대사 시각 자동, 시선은 몸 기준 목·머리 방향 headY, 얼굴 컷은 AIM) · `fx_ep1n.js` ARMTO(세계 목표점 팔 IK)·HUGH(정강이 잡기) · `sub_ep1n.py` · 찍기 `FXL="wrist.js gest_hands.js fx_ep2.js fx_ep3.js wake.js haircol.js fx_ep1n.js" bash render_ep.sh 1n <S>`(render_ep.sh에 FXL 추가, 약 5분)
 - 효과 조절 값(기본 1, 옛 화 그대로): PIXL 픽시 빛, DOORL 문 빛(얼굴이 하얗게 뜸), EYESC 틈 속 눈 크기, FIREHAND·FIREDIR 불 방향
 - 남은 흠: 문틈 가까이 컷에서 벽이 밝게 뜸, 불 컷은 뒤에서 찍어 세리나 얼굴이 안 보임
+- 움직이는 영상(2026-12-13 촬영10-2, 사용자: "사진만 돌리지 말고 움직여야"): `anim_key.js`(KEY로 세 사람 상태 저장, BLEND로 사람마다 두 키 사이 섞기·팔 먼저, 움직이는 중엔 GROUND로 바닥에 붙임) + `ep1b_anim.py <makehuman> <spec.json> [fps] [step]`(키 8개: lie·keio·besso·merm(옆으로 앉아 짚음)·keisitd·sit·rise·stand, 앞 8장은 버림). 20초 24fps 480장 약 5분(1080×1920), `EXPO=1`+VW 540로 전 프레임 노출 점검 → 480장 모두 0. 소리는 직접 합성(snd.py, 스크래치)
+- 누운 컷 아래 팔을 머리 밑에서 빼 가슴 앞 바닥으로(얼굴이 팔에 묻혀 깨지던 것). 케이가 몸을 일으킬 때는 등 뒤 카메라(가리기 전 가슴 안 보이게)
