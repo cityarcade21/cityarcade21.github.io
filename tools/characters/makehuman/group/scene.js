@@ -10,7 +10,7 @@ window.POSE=(i,o)=>{use(i);const {BB,qa,X,Y,Z,T,g2}=__S;
  let yaw=0,pit=0;if(o.look!=null){const tgt=Array.isArray(o.look)?new T.Vector3(...o.look):headPos(o.look);use(i);
    BB.head.getWorldPosition(new T.Vector3());const me=new T.Vector3();setPose({arms:{l:{raise:-21},r:{raise:-21}}});BB.head.getWorldPosition(me);me.y+=0.08;
    const d=tgt.clone().sub(me).applyQuaternion(g2.getWorldQuaternion(new T.Quaternion()).invert());yaw=Math.atan2(d.x,d.z)/__S.D2R;pit=-Math.atan2(d.y,Math.hypot(d.x,d.z))/__S.D2R;yaw=Math.max(-70,Math.min(70,yaw))}
- const ex=o.extra||[0,0,0];const sy=yaw*0.35;
+ const ex=o.extra||[0,0,0];const sy=yaw*(o.sy??0.35);   // 몸통이 나눠 받는 고개 돌림(ep1n은 낮춤: 세리나 상체 비틀림)
  let F;if(o.fm){F={};for(const [nm,wt] of o.fm){const f=FACES[nm]||{};for(const k in f)F[k]=(F[k]||0)+f[k]*wt}}else F=typeof o.face=='string'?FACES[o.face]:(o.face||FACES.neutral);
  const arms=o.arms||{};const A={l:arms.l||{raise:-21,fwd:-3,elbow:8},r:arms.r||{raise:-21,fwd:-3,elbow:8}};
  setPose({arms:A,head:[pit*0.8+ex[1],(yaw-sy)+ex[0],ex[2]],spine:[(o.lean||[0,0,0])[0],sy+(o.lean||[0,0,0])[1],(o.lean||[0,0,0])[2]],hipRoll:o.hip||0,kneeL:o.kneeL||0,kneeR:o.kneeR||0,dx:o.dx||0,face:F});

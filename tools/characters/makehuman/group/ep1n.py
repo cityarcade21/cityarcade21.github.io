@@ -178,7 +178,7 @@ CAMS = [
     (S(5), S(6), AIMC(1, [-0.3, 0.1, -0.9], 0.0, 36)),                            # 베스 "A fairy."
     (S(6), S(7), AIMC(0, [0.35, 0.1, -0.9], 0.0, 36)),                            # 케이 "So she took our clothes."
     (S(7), FI0 + 0.2, AIMC(2, [-0.35, 0.1, -1.0], 0.0, 42)),                      # 세리나 "Fire!"
-    (FI0 + 0.2, S(8), ('w', A([1.3, 1.25, 0.7]), A([-0.1, 1.2, -1.3]), 58)),      # 옆 뒤에서: 불이 픽시를 비껴 벽에 먹힘
+    (FI0 + 0.2, S(8), ('w', A([1.15, 1.5, -1.95]), A([-0.2, 1.25, 0.1]), 56)),     # 벽 앞 옆에서: 세리나 얼굴과 불이 카메라 옆으로 지나 벽에 먹힘(전: 뒤에서라 얼굴 안 보임)
     (S(8), S(9), AIMC(0, [0.85, 0.05, -0.2], 0.0, 36)),                           # 케이 "You missed."
     (S(9), S(10), AIMC(2, [-0.1, 0.1, -0.95], 0.0, 36)),                          # 세리나 "The wall ate it." 벽을 봄
     (S(10), DR0, AIMC(1, [-0.3, 0.05, -0.9], 0.0, 36)),                           # 베스 "Walls don't eat."
@@ -190,6 +190,7 @@ CAMS = [
     (S(15), S(16), ('w', A([-0.2, 1.45, -1.1]), A([0.35, 1.35, -2.27]), 40)),       # 틈 속 두 눈 가까이 "Kay."
     (S(16), DUR, AIMC(0, [0.25, 0.05, -0.75], 0.0, 32)),                          # 케이 "...It knows my name." 가까이
 ]
+SY = float(os.environ.get('SY', 0.12))   # 고개 돌릴 때 몸통 몫(scene.js 기본 0.35는 세리나 상체가 비틀림)
 CAMX = os.environ.get('CAMX');
 if CAMX: exec(CAMX)
 def cam_at(t):
@@ -238,7 +239,7 @@ def frame(t):
     else:
         _, cam, tg, fov = c[2]; dr = 0.04 * u; cam = cam + (tg - cam) * dr
     post += os.environ.get('POSTX', '')
-    poses = [{"look": (STAND[i] or {}).get('look', [0, 1.5, 3]), "fm": (STAND[i] or {}).get('fm', [["neutral", 1]]), "lean": [0, 0, 0], "extra": [0, 0, 0], "hl": "relax", "hr": (STAND[i] or {}).get('hr', 'relax'), "ik": (STAND[i] or {}).get('ik'), "arms": {"l": {}, "r": {}}} for i in range(3)]
+    poses = [{"look": (STAND[i] or {}).get('look', [0, 1.5, 3]), "fm": (STAND[i] or {}).get('fm', [["neutral", 1]]), "lean": [0, 0, 0], "extra": [0, 0, 0], "hl": "relax", "hr": (STAND[i] or {}).get('hr', 'relax'), "ik": (STAND[i] or {}).get('ik'), "sy": SY, "arms": {"l": {}, "r": {}}} for i in range(3)]
     return {"place": place, "poses": poses, "post": post, "cam": [round(float(x), 4) for x in cam], "tgt": [round(float(x), 4) for x in tg], "fov": fov}
 mode = sys.argv[3] if len(sys.argv) > 3 else 'all'
 if mode == 'meta':
