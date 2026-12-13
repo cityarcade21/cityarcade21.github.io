@@ -261,6 +261,34 @@ def teeth(srcj, dstj, srct, dstt, gain, flat, back):
     json.dump(D, open(dstj, 'w'), separators=(',', ':'))
     print(dstt, 'teeth', gain, flat, back)
 
+def teeth2(srcj, dstj, srct, dstt, white, keep, warm, nfwd, up, back):
+    # 이(배스얼굴2): 그림의 이 부분을 흰색(white 0~255)으로 칠하고 그늘은 keep(0~1)만큼만 남김, warm(0~1) 상아색,
+    # 법선을 앞쪽으로(nfwd 0~1: 입 안이라 빛을 못 받아 회색으로 찍힘 → 얼굴처럼 빛을 받게), 윗니를 위로(up dm: 입술 뒤로 숨어 가늘게 보임), 이 전체 뒤로(back dm)
+    from PIL import Image
+    from scipy.ndimage import gaussian_filter
+    import os
+    A = np.asarray(Image.open(srct).convert('RGB'), float)
+    mx, mn = A.max(2), A.min(2)
+    W = gaussian_filter(np.clip((mx - 40) / 40, 0, 1) * np.clip(1 - (mx - mn) / 60, 0, 1), 1.2)
+    L = A.mean(2); Lm = np.maximum(gaussian_filter(L, 8), 1); sh = np.clip(L / Lm, .5, 1.1)
+    col = np.array([1.0, 1 - .06 * warm, 1 - .2 * warm]) * white
+    T_ = (1 - keep + keep * sh)[..., None] * col
+    out = A * (1 - W[..., None]) + W[..., None] * T_
+    if os.path.islink(dstt): os.remove(dstt)
+    Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).save(dstt, quality=94)
+    D = json.load(open(srcj)); m = next(x for x in D['meshes'] if x['name'] == 'teeth')
+    P = np.array(m['pos'], float); mo = m['morph']['mouth-open']
+    low = np.zeros(len(P), bool); low[np.array(mo['i'])[np.abs(np.array(mo['d']).reshape(-1, 3)).max(1) > 1e-3]] = True
+    P[~low, 1] += up; P[:, 2] -= back
+    T = np.array(m['idx']).reshape(-1, 3)
+    fn = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]); VN = np.zeros_like(P)
+    for j in range(3): np.add.at(VN, T[:, j], fn)
+    VN /= np.linalg.norm(VN, axis=1, keepdims=True) + 1e-12
+    VN = VN * (1 - nfwd) + nfwd * np.array([0, .35, .94]); VN /= np.linalg.norm(VN, axis=1, keepdims=True) + 1e-12
+    m['pos'] = np.round(P, 5).tolist(); m['n'] = np.round(VN, 2).ravel().tolist(); m['tex'] = os.path.basename(dstt)
+    json.dump(D, open(dstj, 'w'), separators=(',', ':'))
+    print(dstt, 'teeth2', white, keep, warm, nfwd, up, back)
+
 def ear(src, dst, top, scale, flat):
     # 귀: 위쪽 뾰족한 끝을 둥글게(top 0~1: 귀 가운데보다 위를 눌러 줄임), 크기(scale, 귀 뿌리 기준), 머리에 붙이기(flat 0~1)
     D = json.load(open(src)); m = next(x for x in D['meshes'] if x['name'] == 'body')
@@ -331,5 +359,6 @@ if __name__ == '__main__':
     elif c == 'lowlash': lowlash(a[0], a[1], float(a[2]))
     elif c == 'undereye': undereye(a[0], a[1], float(a[2]))
     elif c == 'teeth': teeth(a[0], a[1], a[2], a[3], *(float(x) for x in a[4:7]))
+    elif c == 'teeth2': teeth2(a[0], a[1], a[2], a[3], *(float(x) for x in a[4:10]))
     elif c == 'ear': ear(a[0], a[1], *(float(x) for x in a[2:5]))
     elif c == 'tex2': tex2(a[0], a[1], *(float(x) for x in a[2:6]))
