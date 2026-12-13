@@ -25,10 +25,10 @@ dur=lambda n: len(aud[n][0])/aud[n][1]
 spk_of=lambda n: WHO[L[n][0]]
 START=[0.4,1.35,5.0,6.35,8.3,10.7,12.0,14.75,15.85,18.5,20.3,21.85,23.2,25.6,26.65,28.0,30.15,32.8]
 lines=[(START[n],START[n]+dur(n),n) for n in range(len(L))]
-# 말 속도 늦추기(2026-12-13 사용자 "살짝 너무 빠름"): 대사 사이 0.4초, 사건이 있던 틈은 0.5초 더. 장면 시각표는 옛 시각(START) 그대로 두고 새 시각 → 옛 시각으로 바꿔 찍는다
+# 말 속도 늦추기(2026-12-13 사용자 "살짝 너무 빠름" → "0.3초로"): 대사 사이 0.3초, 사건이 있던 틈은 0.5초 더. 장면 시각표는 옛 시각(START) 그대로 두고 새 시각 → 옛 시각으로 바꿔 찍는다
 OLDDUR=DUR; NS=[START[0]]
 for n in range(1,len(L)):
-  g=START[n]-(START[n-1]+dur(n-1)); NS.append(NS[-1]+dur(n-1)+(0.9 if n==15 else 0.4 if g<0.5 else g+0.5))
+  g=START[n]-(START[n-1]+dur(n-1)); NS.append(NS[-1]+dur(n-1)+(0.9 if n==15 else 0.3 if g<0.5 else g+0.5))
 KO=[0.0]; KN=[0.0]
 for n in range(len(L)): KO+=[START[n],START[n]+dur(n)]; KN+=[NS[n],NS[n]+dur(n)]
 KO.append(OLDDUR); KN.append(KN[-1]+OLDDUR-KO[-2]); DUR=round(KN[-1],2)
