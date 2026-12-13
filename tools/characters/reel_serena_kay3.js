@@ -1,7 +1,7 @@
 // 릴스 3 "지금 내 가슴 본 거야?"(2026-12-13 사용자 요청). 서로 눈을 보며 시작 → 볼래? 코트를 실제로 벌림(K 등에 가림, coat_open.js) → 오마이갓 →
 //   세리나가 "너도 보여줘" 하며 달려들고 K가 "싫어" 하며 가슴을 가리고 끝.
 // 서버를 저장소 뿌리에서 PORT(기본 8802)로 켜고: node tools/characters/reel_serena_kay3.js <저장.mp4> <목소리폴더> [fps 30]
-// 목소리(kokoro-onnx): ember1 "Were you just looking at my chest? My chest isn't small." af_sarah 1.0 · kay1 "I didn't look. What are you talking about?" af_bella 1.05
+// 목소리(kokoro-onnx): ember1 "Were you just looking at my boobs? My boobs aren't small." af_sarah 1.0 · kay1 "I didn't look. What are you talking about?" af_bella 1.05
 //   · ember2 "Wanna see?" af_sarah 1.0 · kay2 "Oh my God! Don't! Put it back on, quick!" af_bella 1.1 · ember3 "Your turn! Show me yours!" af_sarah 1.1 · kay3 "No way!" af_bella 1.1
 // ONLY=초,초 SEC=1 이면 그 장면만 png(미리보기). FORCE=컷이름 이면 그 카메라로만.
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),os=require('os'),{execFileSync}=require('child_process');
@@ -16,7 +16,7 @@ for(const [k,id,gap] of ORDER){const w=path.join(SP,k+'.wav');execFileSync('ffmp
  const s=t+gap*SLOW;vo.push([s,w]);L[k]={id,s,e:s+d};t=s+d;
  const pcm=execFileSync('ffmpeg',['-v','error','-i',w,'-ac','1','-ar','16000','-f','f32le','-'],{maxBuffer:1<<26});PCM[k]=Array.from(new Float32Array(pcm.buffer,pcm.byteOffset,pcm.length>>2));console.log(k,s.toFixed(2),'~',(s+d).toFixed(2))}
 const COAT=L.ember2.e+.45*SLOW,CLOSE=L.kay2.e+.45*SLOW,LUNGE=L.ember3.s-.15,END=+(L.kay3.e+1.6*SLOW).toFixed(2),ENDC=process.env.NOEND?0:2.6,DUR=+(process.env.DUR||(END+ENDC).toFixed(2));   // 끝 화면(ENDC초, 2026-12-13 사용자 선택 D "Meet them in the city."). NOEND=1이면 뺌
-const SUB=[['ember1','SERENA',"Were you just looking at <em>my chest?</em><br>My chest isn't small."],['kay1','K',"<em>I didn't look.</em><br>What are you talking about?"],['ember2','SERENA','Wanna <em>see?</em>'],['kay2','K',"<em>Oh my God!</em> Don't!<br>Put it back on, quick!"],['ember3','SERENA','<em>Your turn!</em> Show me yours!'],['kay3','K','<em>No way!</em>']].map(([k,n,s],i,A)=>[L[k].s-.1,Math.min(L[k].e+.6,i+1<A.length?L[A[i+1][0]].s-.12:1e9),n,s]);
+const SUB=[['ember1','SERENA',"Were you just looking at <em>my boobs?</em><br>My boobs aren't small."],['kay1','K',"<em>I didn't look.</em><br>What are you talking about?"],['ember2','SERENA','Wanna <em>see?</em>'],['kay2','K',"<em>Oh my God!</em> Don't!<br>Put it back on, quick!"],['ember3','SERENA','<em>Your turn!</em> Show me yours!'],['kay3','K','<em>No way!</em>']].map(([k,n,s],i,A)=>[L[k].s-.1,Math.min(L[k].e+.6,i+1<A.length?L[A[i+1][0]].s-.12:1e9),n,s]);
 // 동작: h=[숙임,돌림,기울임], sp=허리[숙임,돌림,기울임], arms 목표(이름 또는 {n,d})
 // 서로 눈을 보며 시작(고개 바로). 코트를 벌릴 때도 둘이 서로 눈을 봄(2026-12-13 사용자). 코트는 GRIP(깃 끝을 잡은 자리, 코트를 다 연 상태에서 계산). mv=[x,z] 자리 옮김
 const X=[{n:'chest',d:[-1.3,.2,.5]},{n:'chest',d:[1.3,.2,.5]}];   // K 팔 엇갈려 가슴 가리기
