@@ -42,11 +42,7 @@ def render(t):
       for k in range(10):
         an=k*math.pi/5+.3;r=50+190*ease(u);s=max(0,22*(1-u))
         if s>0:heart(d,hx+r*math.cos(an),hy+r*math.sin(an),s,(255,80,120))
-    p=ease((t-10.5)/.6) if t<TAP else 1-ease((t-TAP-.25)/.5)
-    if p>0:
-      fy=hy+30+(1-p)*900;fl=Image.new('RGBA',(W,H));fd=ImageDraw.Draw(fl)
-      fd.rounded_rectangle([hx-46,fy,hx+46,fy+900],radius=46,fill=(236,190,165,255));fd.rounded_rectangle([hx-32,fy+10,hx+32,fy+76],radius=26,fill=(245,212,200,255))
-      fl=fl.filter(ImageFilter.GaussianBlur(1.5));im.paste(fl,(0,0),fl)
+    # 누르는 손가락은 3D 왼손 집게(tap.js, plan15.py의 tap)로 찍힘 — 2D 살색 막대는 뺌(어려운 일 23)
   if t<.35:im=Image.blend(Image.new('RGB',(W,H)),im,t/.35)
   return im
 if OUT.endswith('.jpg'):

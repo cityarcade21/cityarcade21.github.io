@@ -6,7 +6,7 @@
 // o: at 눈에서 본 휴대폰 자리[x,y,z] · tx,ty,tzz 엄지 목표(옆면 밖으로·엄지 뿌리에서 위로·앞뒤) · ang 손 방향(휴대폰 -x에서 +y 쪽으로, 도) · m 가운뎃손가락 뿌리 자리[x,y,z](휴대폰 기준, z는 뒷면에서 떨어진 거리) · roll 휴대폰 기울임(도) · tz 손끝 쪽을 뒷면으로 기울임 · th 엄지 끝 목표[x,y,z] · f,up,sx,sz 휴대폰 자리(face와 같음)
 window.__GRASP=(o)=>{const {T,P,solveArm}=window.__GP,PPp=P[0],K=PPp.K,W=PPp.W,B=K.B,BD=K.BD,ph=window.__ph,D=Math.PI/180;
  const h=n=>new T.Vector3().fromArray(BD[n].head),tl=n=>new T.Vector3().fromArray(BD[n].tail),wp=n=>B[n].getWorldPosition(new T.Vector3());
- const PW=.78,PH=1.6,PD=.075,HX=PW/2+.03,HY=PH/2+.03,HZ=PD/2+.03;
+ const PS=o.ps||1,PW=.78*PS,PH=1.6*PS,PD=.075*PS,HX=PW/2+.03,HY=PH/2+.03,HZ=PD/2+.03;ph.scale.setScalar(PS);window.__PS=PS;   // ps 휴대폰 크기 배율(어려운 일 23: 손 모델이 작아 0.78 너비로는 엄지가 화면 왼쪽에 못 닿음). o의 자리 값은 모두 세계 단위
  const dirR=h('middle_01_r').sub(h('hand_r')),HL=dirR.length();dirR.normalize();const fk=K.fk.r.clone();fk.addScaledVector(dirR,-fk.dot(dirR)).normalize();const palmR=dirR.clone().applyAxisAngle(fk,-Math.PI/2);
  if(o.at){const e=window.__eye,cc=e.clone().add(new T.Vector3(...o.at));ph.position.copy(cc);ph.quaternion.setFromRotationMatrix(new T.Matrix4().lookAt(e,cc,new T.Vector3(0,1,0)))}   // at: 눈에서 본 휴대폰 자리[x,y,z](화면은 눈을 봄)
  if(o.roll)ph.quaternion.multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),o.roll*D));
@@ -15,14 +15,14 @@ window.__GRASP=(o)=>{const {T,P,solveArm}=window.__GP,PPp=P[0],K=PPp.K,W=PPp.W,B
  const ang=(o.ang??28)*D,dirW=vc(-Math.cos(ang),Math.sin(ang),o.tz||0).normalize(),palmW=Z.clone().addScaledVector(X,o.px||0);palmW.addScaledVector(dirW,-palmW.dot(dirW)).normalize();
  const mR=new T.Matrix4().makeBasis(dirR,palmR,new T.Vector3().crossVectors(dirR,palmR)),mW=new T.Matrix4().makeBasis(dirW,palmW,new T.Vector3().crossVectors(dirW,palmW));
  const Qh=new T.Quaternion().setFromRotationMatrix(mW.multiply(mR.transpose()));
- const mv=o.m||[-.27,-.3,.14],mcp=pt(mv[0],mv[1],-HZ-mv[2]),sc=K.root.getWorldScale(new T.Vector3()).x,wr=mcp.clone().addScaledVector(dirW,-HL*sc);
+ const mv=o.m||[-.22,-.3,.14],mcp=pt(mv[0],mv[1],-HZ-mv[2]),sc=K.root.getWorldScale(new T.Vector3()).x,wr=mcp.clone().addScaledVector(dirW,-HL*sc);
  const er=solveArm(K,W,'r',{w:wr.toArray(),p:mcp.toArray()},PPp.o.t||0,null,0);K.root.updateMatrixWorld(true);
  const fa=wp('hand_r').sub(wp('lowerarm_r')).normalize(),bend=Math.acos(Math.min(1,fa.dot(dirW)))/D;
  B.hand_r.quaternion.copy(B.hand_r.parent.getWorldQuaternion(new T.Quaternion()).invert().multiply(Qh));
  const FN=['index','middle','ring','pinky'];for(const f of FN)for(const j of ['01','02','03'])B[f+'_'+j+'_r'].quaternion.identity();
  K.root.updateMatrixWorld(true);ph.position.copy(c).add(wp('hand_r').sub(wr));ph.quaternion.copy(q);ph.updateMatrixWorld(true);window.__pc=ph.position.clone();
  // 휴대폰 상자까지 거리(휴대폰 기준, 음수 = 안)
- const inv=new T.Matrix4().copy(ph.matrixWorld).invert(),v=new T.Vector3();
+ const phM=new T.Matrix4().compose(ph.position,ph.quaternion,new T.Vector3(1,1,1)),inv=new T.Matrix4().copy(phM).invert(),v=new T.Vector3();   // 배율을 뺀 휴대폰 틀(거리는 세계 단위)
  const sd=p=>{v.copy(p).applyMatrix4(inv);const x=Math.abs(v.x)-HX,y=Math.abs(v.y)-HY,z=Math.abs(v.z)-HZ;return Math.hypot(Math.max(x,0),Math.max(y,0),Math.max(z,0))+Math.min(Math.max(x,y,z),0)};
  const seg=(n,nx)=>{const a=wp(n),b=nx?wp(nx):B[n].localToWorld(tl(n).sub(h(n)));return [a,b]};
  const pen=(names,rad,from)=>{let m=0;for(let i=from;i<3;i++){const [a,b]=seg(names[i],names[i+1]);for(let k=(i==from?1:0);k<=4;k++){const d=rad[i]-sd(a.clone().lerp(b,k/4));if(d>m)m=d}}return m};
@@ -43,11 +43,14 @@ window.__GRASP=(o)=>{const {T,P,solveArm}=window.__GP,PPp=P[0],K=PPp.K,W=PPp.W,B
  const setT=a=>{B[tn[0]].quaternion.setFromAxisAngle(palmR,a[0]*D).multiply(new T.Quaternion().setFromAxisAngle(dirR,a[1]*D)).multiply(new T.Quaternion().setFromAxisAngle(fk,a[2]*D));
   B[tn[1]].quaternion.setFromAxisAngle(fx2,a[3]*D);B[tn[2]].quaternion.setFromAxisAngle(fx2,a[4]*D);B[tn[0]].updateWorldMatrix(false,true)};
  const tip=()=>B[tn[2]].localToWorld(tl(tn[2]).sub(h(tn[2])));
- setT([0,0,0,0,0]);const base=wp(tn[0]).applyMatrix4(inv),tv=o.th||[HX+(o.tx??.07),base.y+(o.ty??.4),o.tzz??.02],tg=pt(tv[0],tv[1],tv[2]);
+ setT([0,0,0,0,0]);const base=wp(tn[0]).applyMatrix4(inv),tv=o.th||[HX+(o.tx??.02),base.y+(o.ty??.3),o.tzz??.1],tg=new T.Vector3(tv[0],tv[1],tv[2]).applyMatrix4(phM);   // 옮긴 뒤의 휴대폰 기준(어려운 일 23: 전에는 옮기기 전 자리로 재서 손목 오차만큼 어긋났음)
+
  const TR=o.trad||[.085,.075,.062],TL=[[-65,65],[-65,65],[-65,65],[-15,70],[-15,70]];
- const cost=a=>{setT(a);let cc=tip().distanceToSquared(tg);for(let i=0;i<3;i++){const [p0,p1]=seg(tn[i],tn[i+1]);for(let k=1;k<=4;k++){const d=TR[i]-sd(p0.clone().lerp(p1,k/4));if(d>0)cc+=30*d*d}}
+ const cost=a=>{setT(a);const tp=tip();let cc=tp.distanceToSquared(tg);if(o.th&&tv[2]>HZ){const z=tp.clone().applyMatrix4(inv).z;if(z<HZ+TR[2])cc+=10*(HZ+TR[2]-z)**2}   // 화면 위 목표: 엄지 끝이 앞면보다 뒤에 있으면 큰 벌점(뒷면에서 목표 바로 뒤에 붙는 가짜 답을 막음)
+  for(let i=0;i<3;i++){const [p0,p1]=seg(tn[i],tn[i+1]);for(let k=1;k<=4;k++){const d=TR[i]-sd(p0.clone().lerp(p1,k/4));if(d>0)cc+=(o.tpen??300)*d*d}}
   return cc+5e-7*(a[0]*a[0]+a[1]*a[1]+a[2]*a[2])+1e-6*(a[3]*a[3]+a[4]*a[4])+(a[3]<0?4e-4*a[3]*a[3]:0)+(a[4]<0?4e-4*a[4]*a[4]:0)};
  let best=[0,0,0,0,0],bc=cost(best);for(const a0 of [-60,-30,0,30,60])for(const a1 of [-60,-30,0,30,60])for(const a2 of [-60,-30,0,30,60])for(const a3 of [0,30])for(const a4 of [0,30]){const a=[a0,a1,a2,a3,a4],cc=cost(a);if(cc<bc){bc=cc;best=a}}
  for(const st of [16,8,4,2,1])for(let n=0,mvd=true;mvd&&n<20;n++){mvd=false;for(let k=0;k<5;k++)for(const d of [st,-st]){const a=best.slice();a[k]=Math.min(TL[k][1],Math.max(TL[k][0],a[k]+d));const cc=cost(a);if(cc<bc-1e-7){bc=cc;best=a;mvd=true}}}
  setT(best);K.root.updateMatrixWorld(true);
- console.log('grasp',JSON.stringify({armErr:er,wristBend:+bend.toFixed(1),fingers:out,thumb:best,thumbBase:[+base.x.toFixed(2),+base.y.toFixed(2),+base.z.toFixed(2)],thumbGap:+Math.sqrt(tip().distanceToSquared(tg)).toFixed(3)}))};
+ let pp=0;for(const n of ['index_01_r','middle_01_r','ring_01_r','pinky_01_r','thumb_01_r']){const a0=wp('hand_r'),b0=wp(n);for(let k=0;k<=4;k++){const d=(o.prad??.07)-sd(a0.clone().lerp(b0,k/4));if(d>pp)pp=d}}   // 손바닥이 휴대폰을 파고든 깊이
+ console.log('grasp',JSON.stringify({armErr:er,palmPen:+pp.toFixed(3),tipP:tip().applyMatrix4(inv).toArray().map(x=>+x.toFixed(2)),wristBend:+bend.toFixed(1),fingers:out,thumb:best,thumbBase:[+base.x.toFixed(2),+base.y.toFixed(2),+base.z.toFixed(2)],thumbGap:+Math.sqrt(tip().distanceToSquared(tg)).toFixed(3)}))};

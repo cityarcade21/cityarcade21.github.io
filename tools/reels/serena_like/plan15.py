@@ -11,10 +11,14 @@ def at(t):
   if t<6.4: u=(t-5.2)/1.2;return dict(cam='ots',likes=int(22000+2315*ease(u)),zoom=1+.12*u)
   if t<9.4: return None
   if t<10.4: u=(t-9.4);return dict(cam='palm',likes=24315,zoom=1+.1*u)
-  if t<12.4: TAP=11.2;l=t>=TAP;u=(t-TAP)/.35;return dict(cam='pov',likes=24315+(1 if l else 0),liked=l,pop=1+.45*math.sin(min(1,max(0,u))*math.pi) if l else 1,zoom=1.12)
+  if t<12.4:   # 왼손 집게로 하트 톡(tap.js): 10.5~11.0 들어옴 → 11.05~11.2 내려 누름 → 11.3~11.55 뗌 → 11.55~12.2 나감
+    TAP=11.2;l=t>=TAP;u=(t-TAP)/.35
+    e=1-ease((t-10.5)/.5) if t<TAP else ease((t-11.55)/.65)
+    lift=.28*(1-ease((t-11.05)/.15)) if t<TAP else .28*ease((t-11.3)/.25)
+    return dict(tap=dict(l=round(lift,4),e=round(e,4)),cam='pov',likes=24315+(1 if l else 0),liked=l,pop=1+.45*math.sin(min(1,max(0,u))*math.pi) if l else 1,zoom=1.12)
   if t<13.4: u=(t-12.4);return dict(cam='upper',likes=24316,liked=True,zoom=1.1+.15*u)
   return None
-ts=[.3,1.4,2.0,2.6,3.2,3.8,4.4,5.0,5.6,6.2,9.8,10.8,11.3,11.9,12.8,13.3] if mode=='preview' else [i/FPS for i in range(15*FPS)]
+ts=[.3,1.4,2.0,2.6,3.2,3.8,4.4,5.0,5.6,6.2,9.8,10.8,11.3,11.9,12.8,13.3] if mode=='preview' else [.3,1.4,9.8,10.7,10.9,11.1,11.2,11.4,11.8,12.8] if mode=='hand' else [i/FPS for i in range(15*FPS)]
 L=[]
 for t in ts:
   a=at(t)
