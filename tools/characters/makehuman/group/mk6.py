@@ -9,11 +9,18 @@ window.IKAPPLY=(i,ik)=>{if(!ik)return;use(i);const {BB,T,g2,qa,Z}=__S;g2.updateW
  const loc=n=>{BB[n].updateWorldMatrix(true,false);return g2.worldToLocal(BB[n].getWorldPosition(new T.Vector3()))};
  for(const s of ['l','r']){const k=ik[s];if(!k)continue;const sg=s=='l'?1:-1;
   if(k.cl){BB['clavicle_'+s].quaternion.multiply(qa(Z,sg*k.cl*(window.CLS??1)));BB['clavicle_'+s].updateWorldMatrix(false,true)}
-  const S=loc('upperarm_'+s),E0=loc('lowerarm_'+s),H0=loc('hand_'+s);const a=E0.distanceTo(S),b=H0.distanceTo(E0);
-  const D=new T.Vector3(...k.t).multiplyScalar(a+b);D.setLength(Math.max(Math.min(D.length(),(a+b)*0.985),Math.abs(a-b)+0.05));const dd=D.length();
-  const x=(a*a-b*b+dd*dd)/(2*dd),h=Math.sqrt(Math.max(0,a*a-x*x));const n=D.clone().normalize();
-  const p=new T.Vector3(...k.p);p.sub(n.clone().multiplyScalar(p.dot(n)));if(p.length()<1e-4)p.set(sg,-1,0);p.normalize();
-  const E=n.clone().multiplyScalar(x).add(p.multiplyScalar(h));
+  let S=loc('upperarm_'+s);const E0=loc('lowerarm_'+s),H0=loc('hand_'+s);const a=E0.distanceTo(S),b=H0.distanceTo(E0);
+  let D=new T.Vector3(...k.t).multiplyScalar(a+b);D.setLength(Math.max(Math.min(D.length(),(a+b)*0.985),Math.abs(a-b)+0.05));
+  const elb=D=>{const dd=D.length(),x=(a*a-b*b+dd*dd)/(2*dd),h=Math.sqrt(Math.max(0,a*a-x*x)),n=D.clone().normalize();
+   const p=new T.Vector3(...k.p);p.sub(n.clone().multiplyScalar(p.dot(n)));if(p.length()<1e-4)p.set(sg,-1,0);p.normalize();return n.clone().multiplyScalar(x).add(p.multiplyScalar(h))};
+  /* 팔을 어깨 위로 들면 쇄골도 따라 올림(2026-12-13 신체오류수정1: 두 팔 들면 어깨가 꼬집히듯 좁아짐). 손 자리는 그대로 두고 팔을 다시 푼다.
+     AUTOCL=[시작 각도, 비율, 최대](위팔이 수평에서 위로 든 각도 기준), AUTOCL=0이면 끔 */
+  const AC=window.AUTOCL===0?null:(window.AUTOCL||[0,0.42,26]);
+  if(AC){const el=Math.asin(Math.max(-1,Math.min(1,elb(D).normalize().y)))*180/Math.PI,c=Math.max(0,Math.min(AC[2],(el-AC[0])*AC[1]));
+   if(c>0.5){const W=S.clone().add(D);BB['clavicle_'+s].quaternion.multiply(qa(Z,sg*c*(window.CLS??1)));BB['clavicle_'+s].updateWorldMatrix(false,true);
+    S=loc('upperarm_'+s);D=W.sub(S);D.setLength(Math.max(Math.min(D.length(),(a+b)*0.985),Math.abs(a-b)+0.05))}
+   if(window.CLLOG)window.__LOG=(window.__LOG||'')+'LOG autocl '+s+' el '+el.toFixed(0)+' cl '+c.toFixed(1)+'\\n'}
+  const E=elb(D);
   wdir('upperarm_'+s,E.toArray());wdir('lowerarm_'+s,D.clone().sub(E).toArray());
   if(k.hu)wdir2('hand_'+s,k.hd,k.hu.map(v=>v*(window.HUS??1)),s);else wdir('hand_'+s,k.hd)}
  g2.updateWorldMatrix(true,true)};
