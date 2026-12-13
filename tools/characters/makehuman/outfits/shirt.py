@@ -13,10 +13,12 @@ HEM = E('HEM', -1.35); SIDE = E('SIDE', 0.55); OFF = E('OFF', 0.16); NECK = E('N
 M = json.load(open(SRC)); B = Body(M)
 trunk = ~B.isarm & ~B.ishead
 
+VPW = E('VPW', 1); VR = E('VR', 0)
 VJ = E('VJ', 0)   # 2026-12-11 EMBER 깊은 V: 윗선이 옆구리(90도)까지 목 높이에 못 닿으면 거기서 계단이 져 깃이 찢어져 보인다 → 마지막 VJ(rad) 동안 목 높이로 부드럽게 올림
 def ytop(p):
     if p >= np.pi / 2: return NECK
-    y = min(NECK, YV + np.sin(p) * 1.0 / VK)
+    s_ = np.sin(p); g = (np.sqrt(s_ * s_ + VR * VR) - VR) if VR > 0 else s_ ** VPW   # VR>0: V 바닥만 반지름 VR로 둥글게(2026-12-13 세리나8)
+    y = min(NECK, YV + g * 1.0 / VK)
     if VJ > 0 and p > np.pi / 2 - VJ:
         t = (p - (np.pi / 2 - VJ)) / VJ; t = t * t * (3 - 2 * t); y = y + (NECK - y) * t
     return y
@@ -31,7 +33,10 @@ if SHFIT > 0:
     ax_ = np.abs(X[..., 0]); w_ = np.clip((ax_ - 0.45) / 0.5, 0, 1) * np.clip((X[..., 1] - 4.9) / 0.6, 0, 1) * SHFIT
     flat = X.reshape(-1, 3); _, k_ = kt.query(flat); bp = Pb[k_]; v_ = flat - bp; d_ = np.linalg.norm(v_, axis=1, keepdims=True) + 1e-9
     tgt = bp + v_ / d_ * np.minimum(d_, E('SHGAP', 0.04)); wf = w_.reshape(-1, 1)
-    X[...] = (flat * (1 - wf) + tgt * wf).reshape(X.shape)
+    D_ = ((tgt - flat) * wf).reshape(X.shape)
+    for _ in range(int(E('SHSM', 0))):   # 2026-12-12 세리나7: 가장 가까운 몸 점 하나로 당겨 윗선(목·어깨)이 계단처럼 깨지던 것 → 당기는 양을 이웃과 평균해 매끄럽게
+        D_ = 0.5 * D_ + 0.25 * (np.roll(D_, 1, 1) + np.roll(D_, -1, 1)); D_[1:-1] = 0.5 * D_[1:-1] + 0.25 * (D_[:-2] + D_[2:])
+    X[...] = X + D_
 PAD = E('PAD', 0)   # 2026-12-06 정장 재킷: 어깨 패드. 어깨 바깥쪽일수록 윗선을 올려 어깨선을 각지게
 if PAD > 0:
     ax_ = np.abs(X[..., 0]); wx = np.clip((ax_ - 0.6) / 0.9, 0, 1); wy = np.clip((X[..., 1] - 4.7) / 0.8, 0, 1)
@@ -61,7 +66,7 @@ if E('LAPEL', 0) > 0:   # 2026-12-06 정장 재킷: 서 있는 상자 깃 대신
     LW, LCD, PN, NW, LOFF, K_ = E('LW', 0.7), E('LCD', 0.32), E('PN', 0.75), E('NW', 0.07), E('LOFF', 0.035), 7
     def wl(p_):   # 라펠 너비(윗선에 수직, 몸 위 길이): V 바닥 0 → LW, 노치(PN)에서 홈, 그 뒤는 깃 LCD
         d = LW * np.clip(p_ / E('LTIP', 0.35), 0, 1) ** 1.2 if p_ < PN else LCD
-        return d * (1 - 0.8 * np.exp(-((p_ - PN) / NW) ** 2))
+        return d * (1 - E('LNOTCH', 0.8) * np.exp(-((p_ - PN) / NW) ** 2))   # LNOTCH 0: 홈 없는 숄 깃(2026-12-13)
     ysT, czT = T['ys'], T['cz']
     def surf(P):   # 점 P를 몸판 겉면(같은 높이·같은 둘레 각도)으로 옮김
         y = P[1]; tv = np.arctan2(P[0], P[2] - np.interp(y, ysT, czT)); cf = ((tv - th[0]) % (2 * np.pi)) / (2 * np.pi) * C_

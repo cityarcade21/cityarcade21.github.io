@@ -1,0 +1,26 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>캐릭터 선택 화면 모션 시안</title>
+<base href="../../">
+<style>
+body{margin:0;background:#15121f;color:#eee;font:14px/1.45 system-ui,sans-serif;padding:14px 10px 40px;max-width:390px;box-sizing:border-box}
+h1{font-size:17px;margin:0 0 10px}h2{font-size:20px;margin:0 0 2px;color:#ffd24a;letter-spacing:.04em}h2 small{font-size:12px;color:#b9b3cc;font-weight:400;margin-left:6px}
+.s{background:#1d1830;border:1px solid #3a3358;border-radius:14px;padding:10px 8px 10px;margin:0 0 14px}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.cd{border:2px solid #3a3358;border-radius:8px;padding:6px 2px 8px;text-align:center;background:rgba(255,255,255,.03);overflow:hidden}
+.f{position:relative;display:flex;justify-content:center;align-items:flex-end;height:220px;-webkit-mask:linear-gradient(180deg,#000 85%,transparent);mask:linear-gradient(180deg,#000 85%,transparent)}.f img{height:100%}
+.cd b{display:block;font-size:18px;color:#ff4fa3;margin-top:4px}.cd i{font-style:normal;font-size:12px;color:#ddd;display:block;line-height:1.25;min-height:30px}
+</style>
+<h1>① 인물마다 고유 모션 — 후보 A·B·C</h1><div id="L"></div>
+<script src="lib/three.min.js"></script><script src="chars/idle.js"></script>
+<script>
+const P=[['jack','JACK',[['wave','손 흔들어 인사'],['watch','손목시계 보기'],['fist','주먹 불끈']]],
+['kay','KAY',[['wave','손 흔들어 인사'],['reach','시원한 기지개'],['vsign','브이']]],
+['blackred','BLACKRED',[['shrug','어깨 으쓱'],['guns','손가락 쌍권총'],['wave2','두 손 흔들기']]],
+['pixie','PIXIE',[['flick','요술봉 톡 치기'],['circle','요술봉 원 그리기'],['hop','폴짝 + 날개 파닥']]],
+['navis','NAVIS',[['armchk','팔 돌려 점검'],['scan','끊어 보는 좌우 살핌'],['fingers','손가락 차례로 쥐기']]],
+['deepdark','DEEPDARK',[['ripple','손가락 물결 마법'],['stare','고개 기울여 응시'],['beckon','손짓해 부르기']]],
+['ember','SERENA',[['flame','손바닥 위 불꽃'],['snap','손가락 튕겨 불씨'],['flame2','두 손 불 모으기']]],
+['bess','BESS',[['curtsy','무릎 굽혀 인사'],['royal','왕족 손 인사'],['haughty','턱 들고 도도하게']]]];
+const only=new URLSearchParams(location.search).get('id');
+for(const [id,nm,as] of P){if(only&&only!==id)continue;const s=document.createElement('div');s.className='s';s.id='s-'+id;s.innerHTML=`<h2>${nm}</h2><div class="row">`+as.map(([a,d],i)=>`<div class="cd"><span class="f" data-a="${a}"><img src="img/chars/${id}.webp" alt=""></span><b>${'ABC'[i]}</b><i>${d}</i></div>`).join('')+'</div>';
+  document.getElementById('L').appendChild(s);for(const f of s.querySelectorAll('.f'))CharIdle(f,id,{acts:[f.dataset.a],gap:1.2})}
+</script></html>
