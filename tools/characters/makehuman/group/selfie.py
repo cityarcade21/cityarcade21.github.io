@@ -60,7 +60,7 @@ mid3 = [0.0, 1.52, 0.05]
 # ---- 1 찍는 장면: 케이가 셀카를 들고 셋이 모임(뒤에서 어깨 너머, 화면에 셋이 보임)
 P1 = [pose(ph3, LA('VSIGN'), SELF_R, (('smug', 1),), extra=(0, 0, 8)),
       pose(ph3, None, RA('CHEEKPOKE'), (('wide', 0.5), ('pout', 0.8)), extra=(0, 0, -6)),
-      pose(ph3, LA('BLOWKISS'), None, (('wink2', 1),), extra=(0, 0, -10))]
+      pose(ph3, LA('BLOWKISS'), None, (('pout', 1),), extra=(0, 0, -10))]
 S('1 찍는 장면(케이 셀카)', G3, P1, "PHONE(0,'r',%s,1);SCREEN(1,%s,70);" % (json.dumps(mid3), json.dumps(mid3)), *FR((-0.2, 1.95, -0.95), [ph3, face(G3[0], 1.3), face(G3[1], 1.3), face(G3[2], 1.3), W(G3[1],[0,1.75,0])], pad=1.05))
 # ---- 2 그 셀카(휴대폰 시점)
 S('2 셋 셀카', G3, P1, "PHONE(0,'r',%s,1);POV(%s,70);" % (json.dumps(mid3), json.dumps(mid3)))
@@ -102,14 +102,14 @@ S('10 케이 혼자 셀카', G10, P10, "PHONE(0,'r',[0,1.42,0.05],1);POV([0,1.42
 # ---- 11·12 타이머: 바닥의 생수병에 휴대폰을 기대 놓고 셋이 뒤돌아 엉덩이
 G11 = [[-0.5, -0.35, 180], [0.0, -0.42, 180], [0.5, -0.35, 180]]
 PHF = [0.0, 0.075, 0.85]
-P11 = [pose(None, LA('HIPR'), RA('VSIGN'), (('wink2', 1),), hip=-6, lean=(4, 24, 0), extra=(40, 18, 4)),
+P11 = [pose(None, LA('HIPR'), RA('VSIGN'), (('sexy', 1),), hip=-6, lean=(4, 24, 0), extra=(40, 18, 4)),
        pose(None, LA('HIPR'), RA('HIPR'), (('sexy', 1),), lean=(6, -22, 0), extra=(-40, 18, -4), kr=10),
        pose(None, LA('BLOWKISS'), RA('HIPR'), (('pout', 1),), hip=6, lean=(4, -26, 0), extra=(-38, 18, -4), kl=10)]
 S('11 찍는 장면(바닥 타이머)', G11, P11, "PHONEAT(%s,[0,0.85,-0.4]);" % json.dumps(PHF), *FR((1.3, 1.35, 1.75), [PHF] + BODY(G11[0]) + BODY(G11[2]), pad=1.08))
 S('12 셋이 뒤돌아 엉덩이(바닥에서)', G11, P11, "PHONEAT(%s,[0,0.85,-0.4]);POV([0,0.95,-0.4],76);" % json.dumps(PHF))
 # ---- 13 세리나 혼자 셀카(윙크·브이)
 G13 = [FAR[0], FAR[1], [0.0, 0.0, 0]]
-P13 = [pose(), pose(), pose(W(G13[2], [-0.25, 1.68, 0.55]), LA('VSIGN'), SELF_C, (('wink2', 1),), extra=(0, 0, -12))]
+P13 = [pose(), pose(), pose(W(G13[2], [-0.25, 1.68, 0.55]), LA('VSIGN'), SELF_C, (('sexy', 1),), extra=(0, 0, -12))]
 S('13 세리나 윙크 셀카', G13, P13, "PHONE(2,'r',[0,1.45,0.05],1);POV([0,1.45,0.05],70);")
 # ---- 14 세리나가 베스를 찍음: 앞으로 숙여 가슴 강조(줌인)
 G14 = [[1.4, 0.2, -90], [0.0, -0.4, 0], [0.0, 0.85, 180]]
@@ -131,7 +131,7 @@ P16 = [pose(face(G16[2]), BA('CROSS')[0], BA('CROSS')[1], (('smug', 1),), extra=
 S('16 줌아웃: 등 맞대기', G16, P16, "PHONE(2,'b',[0,1.0,-0.9],0);POV([0,0.95,-0.9],50);")
 # ---- 17 케이 뒤돌아 허리 숙여 엉덩이(베스가 찍음)
 G17 = [[0.0, -0.55, 180], [0.0, 0.9, 180], [1.3, 0.3, -100]]
-P17 = [pose(None, LA('HIPR'), RA('HIPR'), (('wink2', 1),), lean=(62, -14, 0), extra=(-30, -35, 0), kl=6, kr=6),
+P17 = [pose(None, LA('HIPR'), RA('HIPR'), (('sexy', 1),), lean=(62, -14, 0), extra=(-30, -35, 0), kl=6, kr=6),
        pose(W(G17[0], [0, 0.9, 0]), SHOT2[0], SHOT2[1], (('focus', 0.8),), lean=(6, 0, 0)),
        pose(W(G17[0], [0, 0.9, 0]), LA('CHEEK'), None, (('wide', 0.6),))]
 BEND = "use(0);yoga({spine_01:[0,0.55,0.84],spine_02:[0,0.25,0.97],spine_03:[0,0.1,1],neck_01:[0,0.3,0.95],head:[0.15,0.5,0.85],upperarm_l:[0.15,-0.2,0.97],lowerarm_l:[0.05,-1,0.1],hand_l:[0,-1,0.1],upperarm_r:[-0.15,-0.2,0.97],lowerarm_r:[-0.05,-1,0.1],hand_r:[0,-1,0.1]},{});hand('l','relax');hand('r','relax');__S.g2.updateWorldMatrix(true,true);"
@@ -148,12 +148,12 @@ G19 = [[-0.6, -0.4, 10], [0.0, -0.5, 0], [0.6, -0.4, -10]]
 PH19 = [0.0, 0.32, 1.6]
 P19 = [pose(PH19, BA('ARMSUPV')[0], BA('ARMSUPV')[1], (('wide', 0.8), ('pout', 0.3)), kl=30, kr=24, lean=(-6, 0, 0)),
        pose(PH19, BA('UP')[0], BA('UP')[1], (('smug', 1),), kl=26, kr=30),
-       pose(PH19, LA('FISTUP'), RA('VSIGN'), (('wink2', 1),), kl=34, kr=20)]
+       pose(PH19, LA('FISTUP'), RA('VSIGN'), (('sexy', 1),), kl=34, kr=20)]
 S('19 다 같이 점프', G19, P19, "for(const [i,h] of [[0,0.34],[1,0.3],[2,0.4]]){JUMP(i,h)};BOUNCE(0,0.3);BOUNCE(1,0.3);BOUNCE(2,0.34);PHONEAT([0,0.32,1.6],[0,1.15,-0.4],{bottle:0});__S.ph.bt.visible=true;__S.ph.bt.position.set(0,0,1.63);__S.ph.bt.scale.setScalar(0.9);POV([0,1.25,-0.45],74);")
 # ---- 20 마지막 셋 셀카: 머리 위 하트
 P20 = [pose(ph3, LA('VSIGN'), SELF_R, (('smug', 0.8), ('wide', 0.3)), extra=(0, 0, 8)),
        pose(ph3, BA('HEARTUP')[0], BA('HEARTUP')[1], (('pout', 0.8),), extra=(0, 0, -4)),
-       pose(ph3, LA('HEARTUP'), RA('HIPR'), (('wink2', 1),), extra=(0, 0, -10))]
+       pose(ph3, LA('HEARTUP'), RA('HIPR'), (('sexy', 1),), extra=(0, 0, -10))]
 S('20 마지막 하트 셀카', G3, P20, "PHONE(0,'r',%s,1);POV(%s,74);" % (json.dumps(mid3), json.dumps([0.0, 1.6, 0.05])))
 
 if os.environ.get('DIAG') == 'phone':   # 휴대폰이 손에 맞게 들렸는지 가까이 보기
