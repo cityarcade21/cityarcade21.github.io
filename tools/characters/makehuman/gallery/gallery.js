@@ -28,9 +28,10 @@ const types={'.html':'text/html','.js':'application/javascript','.json':'applica
    pend++;const t=L.load('/mh/'+m.tex,()=>{if(--pend==0)res()});t.encoding=T.sRGBEncoding;t.anisotropy=8;
    const mat=new T.MeshStandardMaterial({map:t,skinning:true,morphTargets:mk.length>0,roughness:m.name=='eyes'?0.2:0.75,side:(m.alpha||['teeth','tongue','shorts','tee','cap'].includes(m.name))?T.DoubleSide:T.FrontSide,transparent:m.alpha,alphaTest:m.alpha?0.35:0,depthWrite:!m.alpha||m.name=='hair'});
    if(m.name=='tee'){mat.emissive=new T.Color(0x3a3a3a);mat.emissiveMap=t}
+   if(m.mat){if(m.mat.roughness!=null)mat.roughness=m.mat.roughness;if(m.mat.metalness!=null)mat.metalness=m.mat.metalness;if(m.mat.emissive!=null)mat.emissive=new T.Color(m.mat.emissive);if(m.mat.double)mat.side=T.DoubleSide}   // 조각마다 재질 값(공주 티아라·드레스, 2026-12-11)
    if(m.col){const c=[];for(const v of m.col)c.push(v,v,v);g.setAttribute('color',new T.Float32BufferAttribute(c,3));mat.vertexColors=true}
    if(m.nrm){pend++;mat.normalMap=L.load('/mh/'+m.nrm,()=>{if(--pend==0)res()});mat.normalScale.set(0.8,0.8)}
-   const add=(mt,ord)=>{const me=new T.SkinnedMesh(g,mt);me.name=m.name;me.frustumCulled=false;me.renderOrder=ord;g2.add(me);me.updateMatrixWorld(true);me.bind(skel,me.matrixWorld);if(mk.length){me.morphTargetInfluences=mk.map(()=>0);morphMeshes.push([me,mk])}};
+   const add=(mt,ord)=>{const me=new T.SkinnedMesh(g,mt);me.name=m.name;if(m.mat&&m.mat.roughness!=null)me.userData.rough=m.mat.roughness;me.frustumCulled=false;me.renderOrder=ord;g2.add(me);me.updateMatrixWorld(true);me.bind(skel,me.matrixWorld);if(mk.length){me.morphTargetInfluences=mk.map(()=>0);morphMeshes.push([me,mk])}};
    if(m.name=='hair'){mat.roughness=0.42;mat.transparent=false;mat.alphaTest=0.55;mat.depthWrite=true;const soft=mat.clone();soft.transparent=true;soft.alphaTest=0.04;soft.depthWrite=false;add(soft,5)}
    add(mat,m.order)}});
   // ---- pose helpers (all rest local rotations are identity, frames world-aligned at rest)

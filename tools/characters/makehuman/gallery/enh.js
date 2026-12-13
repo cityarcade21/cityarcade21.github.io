@@ -15,10 +15,11 @@ window.enhance=()=>{const {r,sc,g2,T,k,M}=__S;if(window.__enh)return;window.__en
   if(o.name=='body'){m.roughness=0.52;m.emissive=new T.Color(0x120503);m.emissiveMap=m.map;m.envMapIntensity=0.3}
   if(o.name=='tee'){m.emissive.setHex(0x262626);m.roughness=0.95;m.normalMap=noiseTex(256,60,false);m.normalMap.repeat.set(24,24);m.normalScale.set(0.1,0.1)}
   if(o.name=='shorts'){m.roughness=0.82;m.normalMap=noiseTex(256,50,false);m.normalMap.repeat.set(30,30);m.normalScale.set(0.08,0.08)}
+  if(o.name.startsWith('armor')||o.name.startsWith('gear')){m.metalness=0.55;m.roughness=0.38;m.emissive=new T.Color(0x08090c)}   // 베가 장갑판(2026-12-11)
   if(o.name=='earrings'){m.metalness=0.4;m.roughness=0.28;m.emissive=new T.Color(0x2a1d05)}
   if(o.name=='cap'){m.roughness=0.85;m.normalMap=noiseTex(256,70,true);m.normalMap.repeat.set(16,16);m.normalScale.set(0.15,0.15)}
   if(o.name=='hair'&&!window.__hairDone){window.__hairDone=1;const img=m.map.image;const cv=document.createElement('canvas');cv.width=img.width;cv.height=img.height;const c=cv.getContext('2d');c.filter='saturate(0.78) brightness(1.04)';c.drawImage(img,0,0);
-    const t=new T.CanvasTexture(cv);t.encoding=T.sRGBEncoding;t.anisotropy=8;t.flipY=m.map.flipY;g2.traverse(h=>{if(h.isSkinnedMesh&&h.name=='hair'){h.material.map=t;h.material.roughness=0.38;h.material.needsUpdate=true}})}
+    const t=new T.CanvasTexture(cv);t.encoding=T.sRGBEncoding;t.anisotropy=8;t.flipY=m.map.flipY;g2.traverse(h=>{if(h.isSkinnedMesh&&h.name=='hair'){h.material.map=t;h.material.roughness=h.userData.rough??0.38;h.material.needsUpdate=true}})}
   m.needsUpdate=true});
  // upper teeth: bring slightly forward/down so they show past the inner-mouth surface
  g2.traverse(o=>{if(o.isSkinnedMesh&&o.name=='teeth'&&!o.geometry.__fix){o.geometry.__fix=1;const p=o.geometry.attributes.position;let ymid=6.94;for(let i=0;i<p.count;i++){if(p.getY(i)>ymid){p.setZ(i,p.getZ(i)+0.045);p.setY(i,p.getY(i)-0.03)}}p.needsUpdate=true}});

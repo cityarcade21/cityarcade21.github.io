@@ -1,0 +1,58 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--hot:#ff4fa3;--cyan:#3ff0ff;--dim:#bcaed8;--amber:#ffc34d}
+body{margin:0;background:#2a2340;font-family:'IBM Plex Sans KR',sans-serif;color:#f6effc;padding:24px;display:flex;gap:28px}
+.col{display:flex;flex-direction:column;align-items:center;gap:10px}
+.lbl{font:700 22px 'IBM Plex Sans KR';color:#fff;text-align:center}.lbl small{display:block;font-size:13px;color:var(--dim);font-weight:400}
+.ph{width:390px;height:844px;border-radius:28px;overflow:hidden;position:relative;background:linear-gradient(180deg,#1c1036,#0c0618);box-shadow:0 0 0 6px #000;box-sizing:border-box;padding:56px 18px 28px;display:flex;flex-direction:column}
+.step{font:700 11px 'IBM Plex Sans KR';letter-spacing:.25em;color:var(--amber);text-align:center;margin-bottom:6px}
+h2{font:26px 'Bungee';margin:0 0 4px;text-align:center;color:#fff;text-shadow:3px 3px 0 var(--hot)}
+.sub{text-align:center;color:var(--dim);font-size:13px;margin:0 0 14px}
+.cards{display:flex;gap:6px}.card svg{width:56px;height:70px}
+.card{flex:1;border:2px solid rgba(255,214,240,.16);border-radius:8px;padding:10px 4px 8px;text-align:center;background:rgba(255,255,255,.03);position:relative}
+.card.on{border-color:var(--hot);background:rgba(255,79,163,.12);box-shadow:0 0 14px rgba(255,79,163,.4)}
+.card.on:after{content:'✓';position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:50%;background:var(--hot);font-size:12px;line-height:20px;color:#fff}
+.card b{display:block;font:12px 'Bungee';margin-top:4px}.card i{font-style:normal;font-size:9px;line-height:1.2;display:block;color:var(--dim)}
+.big{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.nm{font:34px 'Bungee';text-shadow:3px 3px 0 var(--hot)}
+.tag{color:var(--dim);font-size:14px;margin-top:2px}
+.line{margin-top:12px;font-size:13px;color:#fff;background:rgba(63,240,255,.08);border:1px solid rgba(63,240,255,.35);border-radius:14px;padding:8px 12px;max-width:300px;text-align:center}
+.go{padding:15px;text-align:center;font:22px 'Bungee';background:var(--hot);border-radius:6px;box-shadow:0 0 14px rgba(255,79,163,.55);color:#fff}
+.note{width:390px;font-size:13px;color:var(--dim);line-height:1.5}
+</style></head><body>
+<script>
+// 공통: 몸통·팔 (사이보그 여성 새 인물 시안, 2026-12-11)
+const kay=`<svg width="70" height="86" viewBox="0 0 100 120"><path d="M28 40c0-26 44-26 44 0v40H28z" fill="#2b1a12"/><circle cx="50" cy="40" r="17" fill="#f0c9a4"/><circle cx="44" cy="40" r="2" fill="#222"/><circle cx="56" cy="40" r="2" fill="#222"/><path d="M45 47q5 4 10 0" stroke="#c0466e" stroke-width="2" fill="none"/><rect x="46" y="55" width="8" height="8" fill="#f0c9a4"/><path d="M26 120l6-50q18-8 36 0l6 50z" fill="#ff4fa3"/></svg>`;
+const jack=`<svg width="70" height="86" viewBox="0 0 100 120"><circle cx="50" cy="40" r="17" fill="#c9926a"/><path d="M33 36q2-18 17-18t17 18q-4-8-17-9t-17 9z" fill="#3b2a1d"/><circle cx="44" cy="40" r="2" fill="#222"/><circle cx="56" cy="40" r="2" fill="#222"/><path d="M38 48q12 12 24 0" stroke="#5a3a26" stroke-width="4" fill="none"/><rect x="46" y="55" width="8" height="8" fill="#c9926a"/><path d="M24 120l6-50q20-8 40 0l6 50z" fill="#243555"/><path d="M42 64l8 14 8-14z" fill="#eee"/></svg>`;
+
+const br=`<svg width="70" height="86" viewBox="0 0 100 120"><path d="M24 120l6-50q20-8 40 0l6 50z" fill="#c8202c"/><path d="M24 120l6-50 8-2-4 52z M76 120l-6-50-8-2 4 52z" fill="#1b1b22"/><ellipse cx="50" cy="40" rx="17" ry="19" fill="#c8202c"/><path d="M34 32h32v12H34z" fill="#1b1b22"/><ellipse cx="43" cy="38" rx="5" ry="3" fill="#fff"/><ellipse cx="57" cy="38" rx="5" ry="3" fill="#fff"/></svg>`;
+// suit 옷, trim 띠, aL 화면 왼팔, aR 화면 오른팔, hL·hR 손
+function body(suit,trim,aL,aR,hL,hR,metal){return `
+<path d="M62 250l8-120q30-14 60 0l8 120z" fill="${suit}"/>
+<path d="M70 130q-18 28-16 88l12 2q0-48 12-78z" fill="${aL}"/><path d="M130 130q18 28 16 88l-12 2q0-48-12-78z" fill="${aR}"/>
+${metal?`<path d="M134 150l11 3 M137 168l11 2 M137 186l10 1 M136 204l10 0" stroke="#3b4350" stroke-width="2.5"/><circle cx="133" cy="138" r="7" fill="#3b4350"/><circle cx="133" cy="138" r="3" fill="${trim}"/>`:''}
+<path d="M70 130l8 0 -6 120h-10z M130 130l-8 0 6 120h10z" fill="${trim}"/>
+<path d="M88 124l12 22 12-22z" fill="${trim}" opacity=".85"/>
+<rect x="66" y="196" width="68" height="10" rx="3" fill="#15151c"/><rect x="93" y="194" width="14" height="14" rx="3" fill="${trim}"/>
+<circle cx="59" cy="221" r="8" fill="${hL}"/><circle cx="141" cy="221" r="8" fill="${hR}"/>`}
+const C=[
+ {k:'A',t:'분홍 피부 · 흰 줄 머리 · 금속 팔',s:'외계 사이보그, 가장 원하신 느낌에 가까움',name:'VEGA',tag:'Half machine. Full throttle.',ln:'"I do not brake. I recalculate."',
+  svg:`${body('#221a3a','#ffc34d','#221a3a','#aeb6c4','#d27bd0','#8a93a3',1)}<rect x="94" y="112" width="12" height="14" fill="#b866b8"/><ellipse cx="100" cy="86" rx="27" ry="32" fill="#d27bd0"/><path d="M93 54q7-6 14 0v30h-14z" fill="#f4f1fa"/><path d="M73 82q4-28 27-28-16 8-18 34z" fill="#aeb6c4"/><path d="M76 96l14 4 M127 92l-12 6" stroke="#8a4f95" stroke-width="2"/><circle cx="88" cy="88" r="4.5" fill="#ffc34d"/><circle cx="88" cy="88" r="8" fill="none" stroke="#ffc34d" stroke-width="1.2" opacity=".6"/><ellipse cx="112" cy="88" rx="4" ry="3" fill="#1a1024"/><path d="M92 104h16" stroke="#6d3877" stroke-width="2.5" stroke-linecap="round"/>`},
+ {k:'B',t:'사람 얼굴 반 · 크롬 반 · 은색 단발',s:'사람에 가까운 사이보그, 차가운 인상',name:'CHROME',tag:'Rebuilt. Twice.',ln:'"Pain is a setting. I turned it off."',
+  svg:`${body('#e9ecf2','#3ff0ff','#e9ecf2','#aeb6c4','#f0c9a4','#8a93a3',1)}<path d="M68 96q-6-50 32-50t32 50l-6 14h-52z" fill="#cfd6e2"/><rect x="94" y="112" width="12" height="14" fill="#f0c9a4"/><ellipse cx="100" cy="88" rx="25" ry="30" fill="#f0c9a4"/><path d="M100 58q25 0 25 30t-25 30z" fill="#aeb6c4"/><path d="M100 58v60" stroke="#6b7482" stroke-width="1.5"/><path d="M106 100h14 M108 106h10" stroke="#6b7482" stroke-width="1.5"/><path d="M72 76q10-22 28-20 20-2 28 20-14-10-28-10t-28 10z" fill="#cfd6e2"/><ellipse cx="89" cy="90" rx="4" ry="3" fill="#2a1a12"/><circle cx="112" cy="90" r="5" fill="#3ff0ff"/><circle cx="112" cy="90" r="2" fill="#fff"/><path d="M90 106q6 3 10 0" stroke="#b0566e" stroke-width="2.5" stroke-linecap="round" fill="none"/>`},
+ {k:'C',t:'우주 조종사 · 청록 짧은 머리 · 눈 가리개',s:'기계 몸 없이 우주 느낌만',name:'ORBIT',tag:'Came down for the traffic.',ln:'"Gravity is just a suggestion."',
+  svg:`${body('#1d2b55','#ff4fa3','#1d2b55','#1d2b55','#15151c','#15151c',0)}<path d="M82 128q18 10 36 0v-8h-36z" fill="#c9ccd4"/><rect x="94" y="110" width="12" height="14" fill="#e2b48e"/><ellipse cx="100" cy="88" rx="25" ry="30" fill="#e2b48e"/><path d="M73 86q-2-36 27-36t27 36q-6-18-14-22-12 6-26 2-10 6-14 20z" fill="#25c2b0"/><path d="M73 82h54v13q-27 8-54 0z" fill="#101425"/><path d="M76 85h48" stroke="#3ff0ff" stroke-width="3" opacity=".9"/><circle cx="71" cy="90" r="6" fill="#c9ccd4"/><circle cx="129" cy="90" r="6" fill="#c9ccd4"/><path d="M92 106q8 5 16 0" stroke="#a04a5c" stroke-width="2.5" stroke-linecap="round" fill="none"/><path d="M84 152l3 6 6 1-5 4 1 6-5-3-5 3 1-6-5-4 6-1z" fill="#ffc34d" transform="translate(28 2) scale(.8)"/>`},
+ {k:'D',t:'구리빛 안드로이드 · 한 줄 눈 · 전선 머리 묶음',s:'온몸이 기계, 가장 로봇다움',name:'RIVET',tag:'Factory settings: reckless.',ln:'"Warranty void. Worth it."',
+  svg:`<path d="M118 62q30 6 26 50l-8-2q2-34-20-40z" fill="#3b4350"/><circle cx="141" cy="114" r="5" fill="#3ff0ff"/>${body('#2a2f3a','#e0864a','#c4703c','#c4703c','#8f4f2a','#8f4f2a',0)}<path d="M57 160h12 M56 180h12 M131 160h12 M132 180h12" stroke="#8f4f2a" stroke-width="2.5"/><rect x="93" y="110" width="14" height="16" fill="#3b4350"/><ellipse cx="100" cy="86" rx="27" ry="32" fill="#c4703c"/><path d="M73 86q0-32 27-32t27 32z" fill="#e0864a"/><path d="M100 54v32" stroke="#8f4f2a" stroke-width="1.5"/><rect x="76" y="82" width="48" height="10" rx="5" fill="#15151c"/><rect x="80" y="85" width="40" height="4" rx="2" fill="#3ff0ff"/><circle cx="78" cy="70" r="2" fill="#8f4f2a"/><circle cx="122" cy="70" r="2" fill="#8f4f2a"/><circle cx="82" cy="106" r="2" fill="#8f4f2a"/><circle cx="118" cy="106" r="2" fill="#8f4f2a"/><path d="M92 104h16 M96 100v8 M100 100v8 M104 100v8" stroke="#8f4f2a" stroke-width="1.6"/>`},
+];
+for(const c of C){
+ const mini=`<svg viewBox="30 40 140 175">${c.svg}</svg>`;
+ document.body.insertAdjacentHTML('beforeend',`<div class="col"><div class="lbl">후보 ${c.k} · ${c.name}<small>${c.t} — ${c.s}</small></div>
+ <div class="ph"><div class="step">STEP 1 / 2</div><h2>CHOOSE PLAYER</h2><p class="sub">Who's behind the wheel?</p>
+ <div class="cards"><div class="card">${kay}<b>KAY</b><i>Loves the open road</i></div><div class="card">${jack}<b>JACK</b><i>Knows every shortcut</i></div><div class="card">${br}<b>BLACKRED</b><i>Talks too much</i></div><div class="card on">${mini}<b>${c.name}</b><i>${c.tag}</i></div></div>
+ <div class="big"><svg width="250" height="320" viewBox="30 30 140 230">${c.svg}</svg><div class="nm">${c.name}</div><div class="tag">${c.tag}</div><div class="line">${c.ln}</div></div>
+ <div class="go">NEXT ▶</div></div></div>`);
+}
+</script>
+</body></html>

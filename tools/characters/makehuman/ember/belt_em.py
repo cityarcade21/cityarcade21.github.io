@@ -22,7 +22,7 @@ if len(ct):
     dmin = np.sqrt(((BPc[hid_i][:, None, :] - ct[None, :, :]) ** 2).sum(2).min(1)); keep[hid_i[(dmin < E('EDGEKEEP', 0.45)) & (BPc[hid_i][:, 1] > 3.0)]] = True
 # V 바닥 가슴 사이(복장뼈 앞)는 몸 면을 남긴다: 가슴을 모은 뒤 그 틈으로 배경이 비치던 것을 막음(2026-12-11 세리나4)
 BPc = np.array(b['pos']).reshape(-1, 3)[F].mean(1)
-keep |= (np.abs(BPc[:, 0]) < E('VKEEPX', 0.6)) & (BPc[:, 1] > 3.0) & (BPc[:, 1] < 4.8) & (BPc[:, 2] > 0.6)
+keep |= (np.abs(BPc[:, 0]) < E('VKEEPX', 0.6)) & (BPc[:, 1] > E('VKEEPY0', 3.0)) & (BPc[:, 1] < 4.8) & (BPc[:, 2] > 0.6)
 # 소매 끝 가까이의 팔뚝 살도 남긴다: 팔을 앞으로 뻗으면 소매 속이 들여다보여 배경이 비쳤음(2026-12-11 세리나4)
 _cp = np.array(c['pos']).reshape(-1, 3); _cu = np.array(c['uv']).reshape(-1, 2)
 ring = _cp[(_cu[:, 1] >= 0.975) & (_cp[:, 1] < 4.0)]

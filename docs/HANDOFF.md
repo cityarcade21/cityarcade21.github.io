@@ -7,6 +7,16 @@
 
 - 촬영 도구(group)만 고침, 브랜치 `claude/keen-gauss-tlavo7`. 밑면 그늘 없앰(group.js), 가장자리 펴기(`hair_edge.py`), 두피 덮개(`scalp_cap.py`) → 두피 틈·어두운 조각은 없어지고 톱니는 줄었음. **케이 관자놀이의 겹 단은 남음**(모델 구조). 자세한 것·남은 흠은 `tools/characters/makehuman/group/README.md` 맨 아래
 - 겨드랑이 접힘 고침(케이·베스)은 다른 브랜치 `claude/laughing-galileo-njhwk0`에 있음(`armpit_fix.py`). 두 브랜치를 합칠 때 `rebuild_models.sh` 끝과 `group.js`가 겹칠 수 있음(둘 다 살릴 것)
+## 엉덩이춤2 결과 (2026-12-13)
+- 브랜치 `claude/amazing-wright-odze0l`. 베스 엉덩이 흔들기 게임 값 확정(사용자 승인): `HIPS.c`·`HIPS.cd`(드레스 rl 24·ha 1.3). 양옆만, 무릎 35 고정(pbs 0), 윗몸 고정(up .85 = 가슴이 엉덩이를 15%만 따라감, 가슴 자리를 재서 맞춤), 두 손바닥 뒤통수(palm·`palmOn`), 박자 1.5배(f .825), 끝날 때 손이 귀 옆→가슴 앞으로 내려옴(rm 2·rel .75, 사용자 선택 B), 흔들 때 대사 자막 41%(#ksub.hi). 값 기록은 CHANGELOG "엉덩이춤2" 줄들
+- 도구: `tools/tests/shake_video.js`에 ORBIT=1(카메라 한 바퀴), STILL=t(머리 가까이 5방향 사진). 로컬 시험 `bess_shake_test.js` 통과(오류 없음, 12명 모임)
+- main과 합칠 때 bessFile(옷 3벌)에 `window.__bessFit` 기록을 되살림(드레스면 HIPS.cd). 배포 요청 보냄
+- 사용자가 말한 "속도 1.5배로 하기로 했다"는 저장소·이전 세션 대화에서 기록을 못 찾아 지금 박자(.55)의 1.5배로 넣음
+
+## 블랙레이1 (2026-12-13) — 눈 모양 바꿈(표절 논란 피하기)
+- 사용자 선택: 흰 렌즈 두 개(검은 눈가 안) → **흰 한 줄 바이저**(시안 H "양끝 뾰족·가운데 두꺼움"을 조금 두껍게, 가운데 두께 0.16). 검은 눈가(둥근 모양)는 그대로
+- 도구 `tools/characters/blackray_visor.py <원본 json> <원본 body.jpg> <출력 json> <출력 body.jpg>`(원본은 커밋 7c8cc0cd의 chars/blackred/): lens·eyes 조각 빼기, 눈구멍을 렌즈 높이까지 메우기(점 344개, 법선 다시), 얼굴 3D 좌표로 바이저 그리기. 카드 사진 `img/chars/blackred.webp`는 card_photo.js로 다시 찍음
+- 시안(스크래치만 보냄): 눈 모양 10종 → 새 모양 10종 → 흰 바이저 20종 → H 다듬기 A~D
 
 ## 새 인물 킹 → 오딘 (2026-12-12, 세션 "새로운인물 킹", 브랜치 `claude/dreamy-ritchie-c3903o`)
 
@@ -18,6 +28,8 @@
 - **킹2(2026-12-12)**: 대사 초안 `docs/ODIN_LINES.md`(182줄, 승인 전), 목소리 후보 `docs/mockups/odin_voice_ABCD.mp3`(A bm_lewis .82 / B bm_daniel .84 / C am_fenrir .80 / D bm_fable .85, 대사 "The old king rides again."), 카드 시안 `odin_card.html·png`(4쪽, 소개 문구 A~D), 기술 시안 `odin_skill.html·png`(A 창 던지기 / B 까마귀 떼 / C 여덟 다리 말 / D 룬 결계), 카드용 사진 `odin_cut.png`(gallery/run.py 정면 사진에서 하늘을 빼 만듦. chars/idle.js 대기 자세로 찍으면 창이 손에서 떨어져 나감 → 게임 연결 때 손볼 것). → 사용자 선택 "1 1 1 1"(목소리 A bm_lewis .82, 문구 A, 기술 A, 대사 승인) + "창말고 지팡이": 대사·문구("One staff. Two ravens.")·기술("지팡이 던지기") 고침, 목소리 `sfx/odin/` 183개. 지팡이 모양 후보 `odin_staff_ABCD.jpg`(A 옹이 knob / B 말린 끝 curl / C 갈라진 끝 fork / D 푸른 보석 gem, `figures.json` prop `{"t":"staff","st":..,"over":0.6,"r":0.11}`) 선택 기다림. 기술은 사용자 요청으로 "벼락이 하늘에서 내려와 꽂힘"(obolt, "Strike from the sky!")으로 바뀜, 꽂히는 모습 후보 `odin_bolt.png`(A 앞에 큰 벼락 하나 / B 세 줄기 차례로 / C 둘레 고리 / D 경찰차에 꽂힘) 선택 기다림. 고르면 O_odin을 바꾸고 게임 모델·카드·기술 시안 다시 만듦
 - **킹2 이어서(2026-12-13)**: 사용자 선택 벼락 A(앞에 큰 벼락 하나, obolt), 지팡이 C(갈라진 끝) → `figures.json` O_odin prop `{"t":"staff","st":"fork","over":0.6,"r":0.11}`, `chars/odin/` 다시 만듦(prop 목표 64). 시안 `odin_card.png`·`odin_bolt.png` 새 모습. 사용자 요청 "목소리 좀 더 할아버지" → 후보 `docs/mockups/odin_voice2_ABCD.mp3`(A bm_lewis .78 피치 .90 / B bm_lewis .76 피치 .86+떨림 / C bm_george .76 피치 .86+떨림 / D bm_daniel .78 피치 .84+떨림 강, ffmpeg asetrate·vibrato) → 사용자 선택 D, sfx/odin 183개 다시 만듦(odin_lines.py 맨 위에 변환 명령). 남은 것: 게임 연결(사용자에게 아직 안 물음)
 - **게임 연결(2026-12-13, 사용자 선택 1)**: index.html — CHARS 10번째 `{id:'odin',name:'OLD KING',tag:'One staff. Two ravens.'}`, heroChar·kayModel에 odin, 대사 `ODLINES`(자막 "Old King:"), 목소리 sfx/odin/, 팔 `KA.odin`(왼팔 잭, 오른팔 지팡이 쥔 채 굽힘 r:-14 f:40 e:62 t:-50, 흔들기 .25배 `rsw`), 지팡이는 모델 prop 대신 코드로 손뼈에 붙이고 `odinStaff()`가 매 장면 몸 기준으로 곧게 세움(운전 중 숨김, K.wand 재사용), 기술 버튼 BOLT(파란색) `odinBolt()`·`odinBoltFx()`: 앞 7m·오른쪽 1.6m에 벼락, 3.2m 안 행인 쓰러짐·수배 +1, 2.5초 쉼. chars/idle.js WHO.odin(staff·sx·tp·cut, 카드에서 지팡이가 틀에 들게), 카드 사진 img/chars/odin.webp. 확인 `tools/tests/odin_game_shot.js`·`odin_bolt_shot.js`. 운전 중 벼락(쫓길 때, AB_SET.odin, 경찰차 2대 4초 멈춤, `ability_shot.js <접두어> odin bolt`). 벼락 쓸 때 동작 시안 `odin_pose_ABCD.png` 선택 기다림(idle.js 팔 값 A r150 f15 e10 / B r70 f85 e5 지팡이 앞으로 / C 두 팔 r140 f40 e60 지팡이 가로 / D r40 f70 e30)
+- **게임 연결(2026-12-13, 사용자 선택 1)**: index.html — CHARS 10번째 `{id:'odin',name:'OLD KING',tag:'One staff. Two ravens.'}`, heroChar·kayModel에 odin, 대사 `ODLINES`(자막 "Old King:"), 목소리 sfx/odin/, 팔 `KA.odin`(왼팔 잭, 오른팔 지팡이 쥔 채 굽힘 r:-14 f:40 e:62 t:-50, 흔들기 .25배 `rsw`), 지팡이는 모델 prop 대신 코드로 손뼈에 붙이고 `odinStaff()`가 매 장면 몸 기준으로 곧게 세움(운전 중 숨김, K.wand 재사용), 기술 버튼 BOLT(파란색) `odinBolt()`·`odinBoltFx()`: 앞 7m·오른쪽 1.6m에 벼락, 3.2m 안 행인 쓰러짐·수배 +1, 2.5초 쉼. chars/idle.js WHO.odin(staff·sx·tp·cut, 카드에서 지팡이가 틀에 들게), 카드 사진 img/chars/odin.webp. 확인 `tools/tests/odin_game_shot.js`·`odin_bolt_shot.js`. 운전 중 벼락(쫓길 때, AB_SET.odin, 경찰차 2대 4초 멈춤, `ability_shot.js <접두어> odin bolt`). 벼락 쓸 때 동작 = 사용자 선택 A 하늘로 치켜들기(`ODP` r150 f15 e10, 지팡이 6 위로, 0.45초에 `odinStrike`)
+- **카드 고유 동작(2026-12-13)** `docs/mockups/odin_idle_ABCD.png`, 사용자 선택 5 = 4가지 모두 넣음(WHO.odin.sig). 시안에 쓴 chars/idle.js 동작(그대로 mk로 넣으면 됨, D는 지팡이를 손 위로 5 밀어야 함): `mk('otap',3.6,u=>{const k=en(u,.2,.2),q=Math.max(0,S(u*2));return{k,r:{r:-14+12*q,f:40+14*q,e:62+48*q,t:-50},fr:78,hd:[-4*k,0,0]}});` / `mk('obeard',4.6,u=>{const k=en(u,.25,.25);return{k,l:{r:-8,f:72,e:150-12*Math.abs(S(u*2)),t:-35},fl:30,hd:[-12*k,-6*k,0]}});` / `mk('ofar',4.6,u=>{const k=en(u,.3,.3);return{k,hd:[-24*k,12*k,0],sp:[-6*k,0,0],cl:[4*k,-4*k]}});` / `mk('ohail',4,u=>{const k=en(u,.2,.25);return{k,r:{r:150,f:15,e:10,t:0},fr:78,hd:[-12*k,0,0]}});`
 ## 도메인 (2026-12-12)
 - 실제 주소가 **https://cityarcade21.com/** 으로 바뀜(DNS Cloudflare, DNS only). 예전 cityarcade21.github.io 주소는 새 주소로 넘어가므로 아래 예전 기록의 주소도 그대로 열림. 자세한 것은 `docs/decisions.md` "도메인" 줄
 
@@ -398,6 +410,7 @@
 - `docs/cities/<도시>.md`: 도시별 작업 상태. paris, seoul, patagonia(파타고니아, 게임 안 이름 Patagonia, 실제 마을 엘 찰텐. 2026-12-04 이름 바꿈), vik(비크), valley(모뉴먼트 밸리, 게임 안 이름 Valley Road. "Monument Valley"는 같은 이름 모바일 게임의 미국 상표라 화면에 쓰지 않음), lofoten(+`docs/LOFOTEN.md`), bangkok(방콕 수쿰윗, BETA), kathmandu(카트만두 옛 시가지, 2026-12-04 시작, 2026-12-05부터 BETA), jamsil(잠실 석촌호수, 2026-12-05 시작·BETA 공개), lille(릴 대학가 빌뇌브다스크, 2026-12-09 시작·BETA 공개). 맨해튼은 `docs/game.md`
 - `docs/CODEMAP.md`: index.html 구역 목차와 찾는 법
 - `docs/KAY_LINES.md`: Kay 대사 목록과 규칙
+- `docs/WORLD.md`: 세계관 파일 하나(세계관 한 줄·악당 더 핸드·인물 9명의 나이·국적·결핍·사는 곳·취향·관계 상성·무기·러브라인). 대사·장면·이야기를 쓸 때 참고(2026-12-13 사용자 정리)
 - `docs/tools.md`: tools 폴더 스크립트 주의 사항
 - `docs/STATS.md`: 플레이어 데이터(처음 시작할 때 닉네임 필수·국가·연령대 선택, 플레이 기록)를 구글 시트에 쌓고 관리자 페이지(/admin/)에서 본다. `stats-config.js`, `admin/`, `tools/stats/Code.gs`. 많아지면 파이어베이스로 옮김(2026-12-03~04 사용자 승인)
 - `docs/room1009.md`: Room1009(/room1009/, 1009호 문을 노크하면 K가 나와서 한마디·욕·들어오라·"어때?"(한 바퀴 돌기) 하거나 없는 척하는 작은 게임. 3D Kay, 옷 6벌이 노크마다 바뀜, 영어 자막·Bella 음성). 남은 일은 그 문서 맨 아래
@@ -534,6 +547,49 @@
 - 하던 일: 콜럼버스 서클 B안(가운데 기둥·분수·벤치·나무, 서쪽 쌍둥이 유리 탑, 북쪽 지구본, 메인 기념비). 커밋 c6ba6b96 배포 요청함(city.js v=57, extras.js v=51). **실제 주소에서 화면 확인은 아직 안 함** — 8번가에서 북쪽으로 들어가면 정면에 기둥, 센트럴 파크 사우스에서 서쪽을 보면 기둥 뒤 유리 탑
 - 화면 확인 요령: 실제 주소는 `?at=lon,lat`로 출발하면 가까운 길 한가운데에 놓여 원하는 방향이 잘 안 나온다. 로컬에서는 index.html의 `placeOnEdge(player,e7,...)` 뒤에 임시로 `xzTMP=x,z&hdTMP=각도`(앞 방향 = sin h, cos h; h=3.14가 북쪽) 코드를 넣고 찍은 뒤 커밋 전에 꼭 지운다. 시작 화면은 `window.__cityReady` 뒤 `#start`를 click()
 - 주의: extras.js?v 번호는 모든 도시가 같이 쓴다. main을 합칠 때 번호가 겹치면 하나 올린다. CHANGELOG 합칠 때 이미 번호 붙은 줄이 번호 없이 중복으로 남지 않게 본다
+
+## PO15 → PO16 인수인계 (2026-12-12)
+
+- 지금 PO 세션은 "PO16"(Opus, 사용자 요청). 브랜치 `claude/po2-passenger-mission`(다른 세션 커밋도 올라옴. 푸시가 거절되면 fetch 후 merge)
+- PO15가 한 것
+  - 네이비스 피부 보라 → 네이비(사용자 확정, 시안 `docs/mockups/color_navis_2.jpg`의 B): `chars/navis/body.jpg`, `img/chars/navis.webp`. 다시 구울 때 `vega/paint_vega.py`의 skin·lip은 아직 보라
+  - 블랙레드 빨강 → 어두운 회색(사용자 선택, 시안 `docs/mockups/color_blackred_4.jpg`의 B): `chars/blackred/{body,cap,lens,swords}.jpg`, `img/chars/blackred.webp`. 허리띠 노랑 그대로
+  - 위 둘 + PO14의 OAK 연결(28efef0)을 **배포 세션에 요청함(커밋 e1a549b). 실제 주소 확인은 아직**. `git fetch origin main` 후 `git merge-base --is-ancestor e1a549b origin/main`으로 확인
+  - 오크 운전석 확인 끝: 인물이 타는 차는 주인공 차(eldo, 지붕 없음)뿐이라 지붕 뚫림 없음, 앉은 높이 잭과 같음. 고친 것 없음
+  - 새 색은 로컬 카드 화면에서만 확인(게임 안 걷기·운전석은 안 봄)
+- **사용자가 답하지 않은 것(= 안 함)**: 배포 뒤 실제 주소 확인 — 1 블랙레드·네이비스 새 색과 오크(카드·걷기·운전석) / 2 1번 + 요정·블랙레드 자막과 소리, 고르기 줄 맞춤, 네이비스 레이저 / 3 전부
+- 색 바꾸는 법: 그림 파일의 해당 색조만 HSV로 바꿈(색조 범위·채도·밝기 배수는 CHANGELOG 2026-12-12 PO15 줄). 카드 사진은 `node tools/characters/card_photo.js <id> <저장.png>` 후 webp(quality 90)
+- 운전석 사진: `node tools/tests/seat_car_shot.js <저장앞글자> "0&char=oak"`(서버 8802, 끝나면 끔)
+- 207 SHOGUN은 "새인물쇼군1" 세션이 진행. PO는 건드리지 않음
+- 나머지는 아래 "PO14 → PO15" 절 그대로
+
+## PO14 → PO15 인수인계 (2026-12-12)
+
+- 지금 PO 세션은 "PO15". 브랜치 `claude/po2-passenger-mission`(다른 세션 커밋도 올라옴. 푸시가 거절되면 fetch 후 merge)
+- PO14가 한 것
+  - CLAUDE.md 규칙 추가(사용자 요청): 게임 제작 업무에 부정적 견해 금지·게임 캐릭터 판단 금지 → main 반영됨
+  - 블랙레드 카드 소개 문구 "Never shuts up"(사용자 선택) → 0.367 반영
+  - 네이비스 손바닥 레이저·휴대폰 공격 버튼(claude/sweet-cray-pnoyua 033ed34, PO9가 넘김) 합쳐 요청 → 0.368 반영
+  - 새 인물 OAK 게임 연결(사용자 결정: 8번째 OAK "Grows on you.", 9번째 BESS): CHARS·heroChar·kayModel·KA.oak(잭 값)·idle.js WHO.oak·img/chars/oak.webp, 전용 대사 OLINES 182줄·목소리 sfx/oak/(음량 기본 1.1). **배포 세션에 요청함(커밋 28efef0), 실제 주소 확인은 아직**. `git fetch origin main` 후 index.html에 `const OLINES=`가 있으면 올라간 것
+  - 207 SHOGUN: 그림 시안 `docs/mockups/men_207_shogun.jpg`에서 사용자가 B·C·D를 골라 "3D로 보여줘" → "새인물쇼군1" 세션(session_01CejgdCUnBmBz7xj6W9Tvs5, 브랜치 claude/new-char-shogun)이 진행. PO는 그 일을 하지 않음
+- **사용자가 답하지 않은 것(= 안 함)**: 오크를 지붕 있는 차에 태워 머리 가지 뚫림 확인·앉은 높이 맞추기(오픈카·걷기만 로컬 확인함) / 실제 주소 확인(요정·블랙레드 자막 'Pixie:'·'Blackred:'과 sfx 200, 고르기 화면 줄 맞춤, 블랙레드 문구, 네이비스 레이저 ?char=navis 내려서 X, 오크 ?char=oak와 고르기 3쪽 SERENA·OAK·BESS)
+- 시험 요령: 서버 8802(`python3 -m http.server 8802 --bind 127.0.0.1`, 끝나면 바로 끔), `window.__cityReady` 기다린 뒤 `#start`를 evaluate로 누름(page.click은 시간 초과). 첫 대사·목소리를 꼭 나오게 하려면 시작 전에 `Math.random=()=>.1`. kayMurmur·kaySay는 밖에서 못 부름. 카드 사진은 `node tools/characters/card_photo.js <id> <저장.png>` 후 webp로 저장
+- 나머지는 아래 "PO13 → PO14" 절 그대로
+
+## PO13 → PO14 인수인계 (2026-12-12)
+
+- PO14(2026-12-12): 블랙레드 문구 "Never shuts up" 적용, 네이비스 레이저(sweet-cray 033ed34) 합쳐 배포 요청, 새 인물 OAK 게임 연결(8번째, 베스 9번째. 전용 대사 OLINES 182줄·목소리 sfx/oak/ 연결됨, 음량은 기본 1.1). 오크 지붕 있는 차 운전석 뚫림은 확인 못 함(오픈카·걷기만 확인). 207 SHOGUN은 "새인물쇼군1" 세션(session_01CejgdCUnBmBz7xj6W9Tvs5, 브랜치 claude/new-char-shogun)이 3D 시안 B·C·D 진행
+- 지금 PO 세션은 "PO14". 브랜치 `claude/po2-passenger-mission`(다른 세션 커밋도 올라옴. 푸시가 거절되면 fetch 후 merge)
+- PO13이 한 것(배포 세션에 요청함, 마지막 요청 커밋 0aae6745, main 0.365 합침. **실제 주소 확인은 아직** — 요청 때 실제 주소는 0.365. `git fetch origin main` 후 index.html에 `const PLINES=`·`const BLINES=`가 있으면 올라간 것)
+  - 요정(PIXIE) 전용 대사 182줄·목소리: 사용자 선택 목소리 B(Kokoro af_jessica 1.1, 후보 `docs/mockups/pixie_voice.mp3`), 말투 장난꾸러기 요정(사용자 승인). `docs/PIXIE_LINES.md`, `sfx/pixie/` 182개, index.html `PLINES`, 음량 .98, `tools/voice/pixie_lines.py`
+  - 블랙레드 전용 대사 114줄·목소리: 데드풀대사1 세션(끝남)이 만든 것을 브랜치 claude/beautiful-hamilton-1uxj4x @ 57ffb8d에서 가져와 연결. `docs/BLACKRED_LINES.md`, `sfx/blackred/` 114개, `BLINES`, 음량 .74. door 대사 없음 → `line()`이 없는 상황 키를 cargo·cruise로 돌림(다른 인물에게 없는 키도 같은 길), meta 6줄은 cruise에 30% 섞음
+  - 이제 게임 인물 7명(잭·케이·블랙레드·픽시·네이비스·딥다크·엠버) 모두 전용 대사·목소리 있음. 픽시·블랙레드·네이비스는 도시별 대사 없음
+  - 고르기 카드 이름·설명 줄 맞춤(`#chPanel #chList button` 위쪽 맞춤, 이름 줄 높이 24px). 로컬 3쪽 모두 같은 높이 확인
+  - 배포 뒤 확인할 것: 실제 주소 `?char=pixie`·`?char=blackred`에서 자막('Pixie:'·'Blackred:')과 sfx 파일 200, 고르기 화면 줄 맞춤. 시험 방법: `#start`를 눌러 시작(cities_smoke.js 방식) 후 #ksub·#toast q 글자와 sfx 응답을 봄. 소리 크기는 사용자 휴대폰으로만 확인 가능
+- 넘긴 일: 예전 상자 모양 군중(파리 광장·거리, 서울 무리, 잠실 일부, 맨해튼 MoMA, 전 도시 공원 무리 drawCrowd)을 새 행인 모습으로 바꾸기 → 어려운 일 14(사용자 선택 "전 도시 모두", 2026-12-11). 그 파일은 PO가 고치지 않음. 결과는 CHANGELOG·HANDOFF로 확인
+- 블랙레드 카드 소개 문구: 사용자 선택 "Never shuts up"(2026-12-12, PO14 적용)
+- 사용자가 안 고른 것(= 안 함): 남자 인물 고르기(A GOLEM·B GRIM·C ZORP·D UGG, 권장 D), 3D 시안 더 고치기, 옷 메뉴 카드 겹침·엔진 소리·행인 크기 실제 주소 확인, 쪽마다 카드 높이 맞추기(1쪽 269px, 2·3쪽 252px)
+- 나머지는 아래 "PO12 → PO13" 절 그대로
 
 ## PO12 → PO13 인수인계 (2026-12-11)
 
