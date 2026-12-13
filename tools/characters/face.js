@@ -39,8 +39,8 @@ function setup(M,geos,opt){opt=opt||{};const mesh=k=>M.meshes.find(q=>q.name===k
       a[q]=x;a[q+1]=y;a[q+2]=z});t.A.needsUpdate=true}};
   // 입꼬리 미소(2026-12-13 "슬픈 게 아니고 애틋한 표정"): 입을 다문 채 입꼬리만 살짝 올림. 입 모듈(skip)이 매 프레임 입 점을 되돌린 뒤에 f.smile(s)를 부른다
   const mo=opt.skip;if(mo){const bm=mesh('body'),A=geos.body.attributes.position,o0=Float32Array.from(A.array),mi=new Set(skip),hw=mo.hw,yL=mo.yL,zF=mo.zF,ids=[],dv=[];
-    bm.pos.forEach((p,i)=>{const ax=Math.abs(p[0]);if(p[2]<zF-1.2*hw)return;const u=(ax-hw)/(.85*hw),v=(p[1]-yL)/(.95*hw),w=Math.exp(-u*u-v*v)*sm(.15*hw,.85*hw,ax);if(w<.01)return;
-      ids.push(i);dv.push(Math.sign(p[0])*.15*hw*w,.45*hw*w,-.08*hw*w)});
+    bm.pos.forEach((p,i)=>{const ax=Math.abs(p[0]);if(p[2]<zF-1.2*hw)return;const u=(ax-hw)/(.85*hw),v=(p[1]-yL)/(.95*hw),w=Math.exp(-u*u-v*v)*sm(.3*hw,.95*hw,ax)*(v<0?.4+.6*Math.exp(-v*v*4):1);const cu=(ax-1.35*hw)/(.8*hw),cv=(p[1]-yL-1.5*hw)/(1.1*hw),ck=Math.exp(-cu*cu-cv*cv);if(w<.01&&ck<.02)return;   /* 아랫입술은 덜 올려 V자가 안 되게. ck=볼(미소 지으면 볼이 살짝 올라가고 앞으로 나옴) */
+      ids.push(i);dv.push(Math.sign(p[0])*.12*hw*w,.36*hw*w+.16*hw*ck,-.06*hw*w+.08*hw*ck)});
     f.smile=k=>{const a=A.array;ids.forEach((i,j)=>{const q=i*3,m=mi.has(i);for(let c=0;c<3;c++)a[q+c]=(m?a[q+c]:o0[q+c])+dv[j*3+c]*(k||0)});A.needsUpdate=true}}
   return f}
 window.Face={setup};
