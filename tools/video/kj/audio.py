@@ -42,7 +42,7 @@ for t1,m in mel:put(t1,note(M(m),3.5,.11,'piano'),.15)
 # 끝으로 갈수록 음악 줄이기
 fade=np.clip((D-t)/2.5,0,1)[:,None];out*=fade
 # 목소리(대사 동안 배경 낮춤)
-P=json.load(open('vo.json'))
+P=json.load(open(__import__("sys").argv[1] if len(__import__("sys").argv)>1 else "vo.json"))
 duck=np.ones(N)
 for v in P:
   i=int(v['t']*SR);duck[max(0,i-6000):i+int(v['d']*SR)+6000]=.55
