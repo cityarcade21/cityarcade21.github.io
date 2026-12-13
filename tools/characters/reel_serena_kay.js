@@ -14,12 +14,12 @@ const SUB=[[turn.kay.s-.1,turn.kay.e+.5,'K','I wish they were bigger.'],[turn.em
 // 동작: h=[숙임,돌림,기울임], sp=허리, arms 목표 이름
 const EV={
  kay:[{t:.35,h:[+(process.env.KP||34),0,-6],arms:{l:'hip',r:'hip'},d:.5},{t:turn.kay.e+.2,h:[8,0,0],d:.5},{t:turn.ember.e+.15,h:[0,-48,6],sp:[0,-14,0],arms:{l:'hip',r:null},d:.45}],
- ember:[{t:2.2,h:[0,42,0],sp:[0,14,0],arms:{r:'hip'},d:.45},{t:turn.ember.e+.35,h:[-4,-30,4],sp:[0,4,0],arms:{r:'hip',l:'chin'},d:.5}]};
+ ember:[{t:2.2,h:[0,42,0],sp:[0,14,0],arms:{l:'hip'},d:.45},{t:turn.ember.e+.35,h:[-4,-30,4],sp:[0,4,0],arms:{l:'hip',r:'chin'},d:.5}]};
 const track={};for(const id in EV){let arms={},h=[0,0,0],sp=[0,0,0];const L=[{t:0,arms:{},h,sp,d:.3}];
  for(const e of EV[id]){arms={...arms,...(e.arms||{})};for(const k in arms)if(arms[k]==null)delete arms[k];h=e.h||h;sp=e.sp||sp;L.push({t:e.t,arms:{...arms},h,sp,d:e.d||.35})}track[id]=L}
-const X={kay:+(process.env.KX||-3.8),ember:+(process.env.EX||3.8)};
+const X={kay:+(process.env.KX||-2.9),ember:+(process.env.EX||2.9)};
 const people=[{id:'kay',x:X.kay,yaw:+(process.env.KY||18),t:0,w:{fin:7,fins:null}},{id:'ember',x:X.ember,yaw:+(process.env.EY||-18),t:.9,w:{fin:7,fins:null}}];
-const CAM={z0:+(process.env.CZ||50),z1:+(process.env.CZ1||45),y:+(process.env.CY||14),ly:+(process.env.CLY||10.5),fov:+(process.env.FOV||36)};
+const CAM={z0:+(process.env.CZ||35),z1:+(process.env.CZ1||32),y:+(process.env.CY||13),ly:+(process.env.CLY||10.2),fov:+(process.env.FOV||36)};
 const scene={people,title:'',rise:0,nofloor:1,cam:{z:CAM.z0,y:CAM.y,ly:CAM.ly,fov:CAM.fov}};
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:540,height:960},deviceScaleFactor:2});
  p.on('pageerror',e=>console.log('ERR',e.message));await p.addInitScript(s=>{window.__scene=s},scene);
