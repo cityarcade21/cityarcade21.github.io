@@ -57,7 +57,7 @@ def fields(P, N, trunk, head):   # 점마다 천 안쪽 정도(위, 아래). 몸
     x, y, z = P[:, 0], P[:, 1], P[:, 2]; ax = np.abs(x)
     # ---- 위(브라) ----
     CB = E('CB', 3.64); CT = E('CT', 4.92); CI = E('CI', 0.2); CO = E('CO', 1.42); CX = E('CX', 0.74)
-    front = (z > 0.55) & (N[:, 2] > -0.1) & trunk
+    front = (z > E('CUPZ', 0.55)) & (N[:, 2] > E('CUPN', -0.1)) & trunk   # CUPZ·CUPN: 컵을 앞면에만 두는 기준(가슴 폭이 좁은 몸은 낮춰야 컵 바깥 모서리가 톱니로 잘리지 않음)
     A_, B_, C_ = (CI, CB), (CO, CB + 0.06), (CX, CT)
     cup = np.where(front & (y > 3.2) & (y < 5.3), tri_sdf(ax, y, A_, B_, C_), -9)
     BY, BW = E('BY', 3.6), E('BW', 0.06)
@@ -122,10 +122,17 @@ def fields(P, N, trunk, head):   # 점마다 천 안쪽 정도(위, 아래). 몸
     K = np.where(back, E('KB', 1.35), E('KF', 1.0))
     TOPF, TOPB = E('TOPF', 1.7), E('TOPB', 1.82)
     ytop = np.where(back, TOPB, TOPF) + 0.08 * (ax / 1.7)
+    KBL = E('KBLEND', 0)   # 앞뒤 폭(KF↔KB)·윗선을 옆에서 z 폭 KBL만큼 고르게 이음(옆 계단 없앰, 2026-12-13 베스 비키니). 0이면 예전 그대로
+    if KBL > 0:
+        t_ = np.clip((E('ZC', 0.1) + KBL - z) / (2 * KBL), 0, 1); t_ = t_ * t_ * (3 - 2 * t_)
+        K = E('KF', 1.0) + (E('KB', 1.35) - E('KF', 1.0)) * t_; ytop = TOPF + (TOPB - TOPF) * t_ + 0.08 * (ax / 1.7)
     hw = E('HW0', 0.2) + (y - E('YC', 0.25)) * K
     s1 = np.minimum(ytop - y, hw - ax)
     s2 = np.minimum(ytop - y, y - (ytop - E('SBAND', 0.13)))
-    s_bot = np.where(pel, np.maximum(s1, s2), -9)
+    BSMK = E('BSMK', 0)   # 팬티 삼각과 옆 띠가 만나는 모서리를 둥글게(부드러운 max, 2026-12-13 베스 비키니). 0이면 예전 그대로
+    if BSMK > 0: h_ = np.clip(0.5 + 0.5 * (s2 - s1) / BSMK, 0, 1); s12 = s1 + (s2 - s1) * h_ + BSMK * h_ * (1 - h_)
+    else: s12 = np.maximum(s1, s2)
+    s_bot = np.where(pel, s12, -9)
     thin = np.maximum(band, hal)
     if E('SBAND', 0.13) < 0.1: thin = np.maximum(thin, np.where(pel, s2, -9))   # 옆 끈 팬티: 옆 끈도 잘게
     return s_top, s_bot, thin   # 셋째: 가는 끈(밑 끈·홀터)만 — 잘게 나눌 곳

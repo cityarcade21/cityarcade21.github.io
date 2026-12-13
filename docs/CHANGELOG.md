@@ -1105,3 +1105,4 @@
 - (0.388) 2026-12-13 배포: 잽을 왼손(앞손)으로, 오른손은 턱 가드(기술1)
 - (0.389) 2026-12-13 배포: 올드킹 운전 중 벼락(쫓길 때 BOLT → 가장 가까운 경찰차 2대 4초 멈춤, 킹2)
 - 2026-12-13 배스노란비키니개선1: 베스 노란 삼각 비키니 4톤 시안 docs/mockups/bess_bikini_yellow4.jpg(A 레몬 #f4df4c·B 머스터드 #d6a321·C 버터 #f5e2a0·D 선플라워 #ffbf1a, 승인 전). kay_outfit_share.py로 옮기면 팬티 밑단이 톱니로 깨져서, 베스 몸(KEEPBODY=1 princess.json, 케이와 점 수 같음)에 bikini.py를 바로 돌려 만듦 → hide 면 빼고 gown·piping·shoes 빼서 합침
+- 2026-12-13 배스노란비키니개선1: 사용자 C(파스텔 버터 #f5e2a0) + 안어색 개선 → docs/mockups/bess_bikini_butter.jpg(승인 전). 만들기: `KEEPBODY=1 make_princess.py` 몸에 `SUB=3 CUPZ=0.2 CUPN=-0.5 CO=1.2 KBLEND=0.9 BSMK=0.06 python3 outfits/bikini.py princess.json bk.json` → `princess/bikini_merge.py princess.json bk.json bk_C.jpg 저장.json 0`(그림 = #f5e2a0 단색 256px 결 σ3·흐림 0.6). bikini.py 새 값(기본은 예전 그대로): CUPZ·CUPN(컵 앞면 기준, 베스는 가슴 폭이 좁아 컵 옆이 톱니로 잘렸음), KBLEND(팬티 앞뒤 폭을 옆에서 고르게 이어 계단 없앰), BSMK(삼각·옆 띠 모서리 둥글게). 겪은 것: OFF를 키우거나 가랑이를 고르게 하면 다리 구멍 테두리가 깨짐. SUB=3이라 1.3MB(게임에 넣을 땐 줄여야 함)
