@@ -178,7 +178,7 @@ CAMS = [
     (S(5), S(6), AIMC(1, [-0.3, 0.1, -0.9], 0.0, 36)),                            # 베스 "A fairy."
     (S(6), S(7), AIMC(0, [0.35, 0.1, -0.9], 0.0, 36)),                            # 케이 "So she took our clothes."
     (S(7), FI0 + 0.2, AIMC(2, [-0.35, 0.1, -1.0], 0.0, 42)),                      # 세리나 "Fire!"
-    (FI0 + 0.2, S(8), ('w', A([1.15, 1.5, -1.95]), A([-0.2, 1.25, 0.1]), 56)),     # 벽 앞 옆에서: 세리나 얼굴과 불이 카메라 옆으로 지나 벽에 먹힘(전: 뒤에서라 얼굴 안 보임)
+    (FI0 + 0.2, S(8), ('w', A([0.3, 1.0, -1.5]), A([0.0, 1.5, 0.25]), 56)),     # 벽 앞 아래에서 올려봄(팔이 얼굴 위로, 불이 머리 위로 지나감): 세리나 얼굴과 불이 카메라 옆으로 지나 벽에 먹힘(전: 뒤에서라 얼굴 안 보임)
     (S(8), S(9), AIMC(0, [0.85, 0.05, -0.2], 0.0, 36)),                           # 케이 "You missed."
     (S(9), S(10), AIMC(2, [-0.1, 0.1, -0.95], 0.0, 36)),                          # 세리나 "The wall ate it." 벽을 봄
     (S(10), DR0, AIMC(1, [-0.3, 0.05, -0.9], 0.0, 36)),                           # 베스 "Walls don't eat."
@@ -199,7 +199,7 @@ def cam_at(t):
 J = lambda v: json.dumps([round(float(x), 4) for x in v])
 def frame(t):
     STAND = [None] * 3
-    c, u = cam_at(t); post = "window.__LOG='';EXPOCLR();CAMUP([0,1,0]);SHOWBULB(1);GLINT(1,0);window.PIXL=0.3;window.DOORL=0.35;window.EYESC=3;"
+    c, u = cam_at(t); post = "window.__LOG='';EXPOCLR();CAMUP([0,1,0]);SHOWBULB(1);GLINT(1,0);window.PIXL=0.3;window.DOORL="+os.environ.get('DOORL','0.12')+";window.EYESC=3;"
     lying = False; sitting = t < PX0; MODE[0] = 'sit' if sitting else 'stand'
     place = PL0 if lying else [list(p) for p in PLN]
     for i in range(3):
@@ -233,7 +233,7 @@ def frame(t):
     else: post += "PIXIE(%s,1,%s);" % (J(p), json.dumps([[round(float(x), 4) for x in (pix(t - 0.035 * (j + 1)) if pix(t - 0.035 * (j + 1)) is not None else p)] for j in range(14)]))
     fp = pix(FI0); hs = headp(2); fd = nv(np.array([0.0, 0.9, WALLZ]) - hs)   # 불은 픽시 옆을 지나 벽 가운데로
     post += "window.FIREHAND='r';window.FIREDIR=%s;window.FIREEND=%.2f;window.SMOKEC=new __S.T.Vector3(0,1.0,%.3f);FIRE(2,%s);" % (J(fd), FI1, WALLZ + 0.05, 'null' if t < FI0 or t > FI0 + FI1 + 1.8 else '%.3f' % (t - FI0))
-    post += "DOOR(%.4f,%.3f);GAP(%.4f,%.3f);EYES(%.3f,%.3f,%s);" % (doorp(t), doorg(t) if t >= DR0 else 0, gapw(t), 0.2, *eyes(t), J(EYEP))
+    post += "DOOR(%.4f,%.3f);GAP(%.4f,%.3f);EYES(%.3f,%.3f,%s);" % (doorp(t), doorg(t) if t >= DR0 else 0, gapw(t), float(os.environ.get('GAPB', 0.1)), *eyes(t), J(EYEP))
     if c[2][0] == 'aim': _, i, off, tdy, fov = c[2]; post += "AIM(%d,'head',%s,%s,%s);" % (i, json.dumps(off), tdy, fov); cam, tg, fov = [0, 1, 3], [0, 1, 0], fov
     elif c[2][0] == 'ep1b': post += "AIML(0,'head',[-0.2,0.0,0.75],0,26);"; cam, tg, fov = [0, 1, 3], [0, 1, 0], 26
     else:
