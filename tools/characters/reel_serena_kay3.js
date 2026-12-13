@@ -37,7 +37,7 @@ const scene={people,title:'',rise:0,nofloor:1,cam:{z:40,y:13,ly:10,fov:34}};
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:540,height:960},deviceScaleFactor:2});
  p.on('pageerror',e=>console.log('ERR',e.message));await p.addInitScript(s=>{window.__scene=s},scene);
  await p.goto(`http://127.0.0.1:${PORT}/tools/characters/group_photo.html`);await p.waitForFunction(()=>document.title!=='',null,{timeout:180000});console.log(await p.title());
- await p.addScriptTag({url:`http://127.0.0.1:${PORT}/tools/characters/mouth.js`});await p.addScriptTag({url:`http://127.0.0.1:${PORT}/tools/characters/coat_open.js`});
+ await p.addScriptTag({url:`http://127.0.0.1:${PORT}/tools/characters/mouth.js`});await p.addScriptTag({url:`http://127.0.0.1:${PORT}/tools/characters/coat_open.js`});await p.addScriptTag({url:`http://127.0.0.1:${PORT}/tools/characters/face.js`});
  await p.evaluate(`(${require('./reel_room3d.js').toString()})()`);
  await p.addStyleTag({content:`html,body{background:#1a1416!important}#t{display:none}
   @font-face{font-family:'Lilita One';src:url(/tools/characters/fonts/LilitaOne.woff2)}
@@ -51,10 +51,11 @@ const scene={people,title:'',rise:0,nofloor:1,cam:{z:40,y:13,ly:10,fov:34}};
   @font-face{font-family:'Poppins';font-weight:800;src:url(/tools/characters/fonts/Poppins800.woff2)}
   #vg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 55%,rgba(0,0,0,.45) 100%);z-index:2;pointer-events:none}`});
  await p.evaluate(SUB=>{document.body.insertAdjacentHTML('beforeend','<div id="vg"></div><div id="end"><div class="t t1">CITY</div><div class="t t2">ARCADE</div><div class="pr">Meet them in the city.</div><div class="dm">cityarcade21.com</div></div>'+SUB.map((s,i)=>`<div class="sub ${s[2]==='K'?'k':'e'}" id="s${i}"><span>${s[3]}</span></div>`).join(''))},SUB);if(process.env.SUBCSS)await p.addStyleTag({content:process.env.SUBCSS});await p.evaluate(async()=>{await document.fonts.load("36px 'Lilita One'");await document.fonts.load("800 26px Poppins");await document.fonts.ready;for(const e of document.querySelectorAll('.sub span')){let f=36;while(e.getBoundingClientRect().width>e.parentElement.clientWidth-12&&f>16){f-=.5;e.style.fontSize=f+'px'}}});   // 자막 자리 시험
+ await p.evaluate(v=>Object.assign(window,v),{E2F:process.env.E2F,E2D:process.env.E2D,UD:process.env.UD,WCY:process.env.WCY,WV:process.env.WV,TDIR:process.env.TDIR,FX:process.env.FX,FXONLY:process.env.FXONLY});
  // 입 모양: 대사마다 목소리 → 초당 60칸
  await p.evaluate(({PCM,L})=>{const G=__GP,GF=100,FIST=[90,95,100,105];for(const P of G.P){const id=P.o.id,bn=P.K.M.meshes.find(m=>m.name==='body').pos.length;let body=null;P.K.root.traverse(o=>{if(o.isSkinnedMesh&&!body&&o.geometry.attributes.position.count===bn)body=o});
-   P.mo=body?Mouth.setup(P.K.M,body.geometry,P.K.B.head,{id,srgb:1}):null;P.clips=[];for(const k in L)if(L[k].id===id)P.clips.push({s:L[k].s,tr:Mouth.track(Mouth.feats(new Float32Array(PCM[k]),16000,60),60,.8)})}},{PCM,L});
- await p.evaluate(v=>Object.assign(window,v),{E2F:process.env.E2F,E2D:process.env.E2D,UD:process.env.UD,WCY:process.env.WCY,WV:process.env.WV,TDIR:process.env.TDIR});
+   P.mo=body?Mouth.setup(P.K.M,body.geometry,P.K.B.head,{id,srgb:1}):null;
+   {const gs={};for(const nm of ['body','brows','lashes']){const c=P.K.M.meshes.find(m=>m.name===nm);if(c)P.K.root.traverse(o=>{if(o.isSkinnedMesh&&!gs[nm]&&o.geometry.attributes.position.count===c.pos.length)gs[nm]=o.geometry})}P.fc=Face.setup(P.K.M,gs,{skip:P.mo,only:window.FXONLY?window.FXONLY.split(','):null})}/* 눈썹·눈 표정(face.js) */P.clips=[];for(const k in L)if(L[k].id===id)P.clips.push({s:L[k].s,tr:Mouth.track(Mouth.feats(new Float32Array(PCM[k]),16000,60),60,.8)})}},{PCM,L});
  await p.evaluate(([x,y,f,h,e])=>{if(x!=null)window.AX=+x;if(y!=null)window.AY=+y;window.FORCE=f||null;window.__END=e;window.HIDE=h||null},[process.env.AX,process.env.AY,process.env.FORCE,process.env.HIDE,ENDC?END:null]);
  // 카메라 자리: 머리·가슴 위치 기준
  await p.evaluate(()=>{const G=__GP,T=G.T;G.sc.updateMatrixWorld(true);const bp=(id,b,dy=0)=>{const P=G.P.find(q=>q.o.id===id),v=new T.Vector3();P.K.B[b].getWorldPosition(v);return [v.x,v.y+dy,v.z]};
@@ -111,6 +112,7 @@ const scene={people,title:'',rise:0,nofloor:1,cam:{z:40,y:13,ly:10,fov:34}};
      r.rotation.y=Math.PI*(1+(+(window.TDIR||1))*sm((t-TURN)/.7));   // 180° 돌기
      if(w>0){W._x.legs={l:[20*sn*w,0,w*(5+24*Math.max(0,cs)),-6*Math.max(0,cs)*w],r:[-20*sn*w,0,w*(5+24*Math.max(0,-cs)),-6*Math.max(0,-cs)*w]};W.pl={...W.pl,f:W.pl.f-14*sn*w};W.pr={...W.pr,f:W.pr.f+14*sn*w};
       r.position.z+=V*Math.max(0,t-WALK);r.position.y=P.y0-.45*w*Math.abs(sn)}}   // 걷기(다리 엇갈림·팔 흔들기·몸 오르내림)
+    if(P.fc){let k={sad:0,up:0,frown:0,lid:0};if(o.id==='ember'){const a=sm((t-TURN-.2)/1.4);k={sad:.9*a,up:.15*a,frown:0,lid:.3*a}}if(window.FX){const v=window.FX.split(',').map(Number);k={sad:v[0]||0,up:v[1]||0,frown:v[2]||0,lid:v[3]||0}}const key=JSON.stringify(k);if(key!==P.fk){P.fc.set(k);P.fk=key}}   // 애틋한 눈빛(2026-12-13 사용자). FX=sad,up,frown,lid 로 시험
     G.poseX(P.K,W,o.t+t,null,0);if(o.id==='ember')CoatOpen.thumb(G,P,gw);if(P.mo)P.mo.set(op,rd)}
    if(window.__END!=null){const e=document.getElementById('end'),a=sm((t-window.__END)/.5),q=sm((t-window.__END-.1)/.6);e.style.opacity=a;for(const c of e.children)c.style.transform=`scale(${.85+.15*q})`}SUB.forEach((s,i)=>{const el=document.getElementById('s'+i),a=Math.min(sm((t-s[0])/.15),1-sm((t-s[1])/.2));el.style.opacity=a;el.style.transform=`translateY(${(1-sm((t-s[0])/.2))*10}px)`});
    let ci=0;for(let i=0;i<CUTS.length;i++)if(t>=CUTS[i][0])ci=i;   const c0=CUTS[ci][0],c1=ci+1<CUTS.length?CUTS[ci+1][0]:DUR,u=(t-c0)/(c1-c0),V=(G.sc.updateMatrixWorld(true),CAM(window.FORCE||CUTS[ci][1]));
