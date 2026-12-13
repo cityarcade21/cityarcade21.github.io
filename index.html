@@ -6308,7 +6308,7 @@ const STATS=(()=>{const URL_=window.STATS_URL||'',PK='ca-player';
   const orient=()=>innerWidth>innerHeight?'landscape':'portrait';
   const refNow=(()=>{const q=new URLSearchParams(location.search),u=q.get('utm_source')||q.get('ref');if(u)return u.slice(0,30);
     if(/KAKAOTALK/i.test(ua))return 'kakaotalk';if(/Instagram/.test(ua))return 'instagram';if(/FBAN|FBAV/.test(ua))return 'facebook';
-    try{const h=document.referrer?new URL(document.referrer).hostname.replace(/^www\./,''):'';return h&&h!==location.hostname?h:''}catch(e){return ''}})();
+    try{const h=document.referrer?new URL(document.referrer).hostname.replace(/^www\./,''):'';return h&&h!==location.hostname&&!/^cityarcade21\.(com|github\.io)$/.test(h)?h:''}catch(e){return ''}})();
   if(refNow&&!ls('ca-ref'))ls('ca-ref',refNow);   // 처음 들어온 경로는 기기에 남겨 둔다
   const ref=ls('ca-ref')||'direct';
   // 방문자 id: 입력 전에도 있다(출발 안 한 방문 기록용). 새 플레이어는 이 id를 플레이어 id로 쓴다
