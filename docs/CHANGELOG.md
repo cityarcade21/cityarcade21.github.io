@@ -1068,3 +1068,4 @@
 - 2026-12-12 올드킹 사용자 선택 1 1 1 1(목소리 A bm_lewis .82, 문구 A, 기술 A, 대사 승인) + "창말고 지팡이": 대사·문구·기술을 지팡이로, sfx/odin 183개(기술 othrow 포함), tools/voice/odin_lines.py, dress_king.py 지팡이 머리 st(knob·curl·fork·gem), 후보 odin_staff_ABCD.jpg, 킹2
 - 2026-12-12 올드킹 기술을 사용자 요청 "벼락이 하늘에서 내려와 꽂힘"으로 바꿈: 대사 obolt "Strike from the sky!"(sfx/odin/obolt_0.mp3, othrow 지움), 꽂히는 모습 후보 odin_bolt.png(A 앞에 하나·B 세 줄기·C 둘레 고리·D 경찰차), 킹2
 - 2026-12-13 올드킹 사용자 선택 "1 3": 벼락 A(앞에 큰 벼락 하나), 지팡이 C(갈라진 끝) → figures.json O_odin prop staff fork, chars/odin 게임 모델 다시 만듦(삼각형 약 11,960). 카드·기술 시안 새 모습으로, 할아버지 목소리 후보 odin_voice2_ABCD.mp3(A lewis .78 피치.90 / B lewis .76 피치.86 떨림 / C george .76 피치.86 떨림 / D daniel .78 피치.84 떨림 강), 킹2
+- 2026-12-13 올드킹 목소리 사용자 선택 D(bm_daniel .78 + 피치 .84·떨림) → sfx/odin 183개 다시 만듦(3.0MB), 킹2
