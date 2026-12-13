@@ -3,8 +3,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Hip Dance Contest · City Arcade</title>
 <style>
+@font-face{font-family:Monoton;src:url(fonts/Monoton.woff2) format('woff2');font-display:block}
+@font-face{font-family:Bungee;src:url(fonts/Bungee.woff2) format('woff2');font-display:block}   /* 글꼴: Google Fonts Monoton·Bungee(SIL OFL), 시안 A 네온 핑크(2026-12-13) */
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
-html,body{height:100%;overflow:hidden;background:#07020f;font-family:'Arial Black',Arial,sans-serif;color:#fff}
+html,body{height:100%;overflow:hidden;background:#07020f;font-family:Bungee,'Arial Black',Arial,sans-serif;color:#fff}
 #bg{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 32%,#6a1f8a 0%,#1d0838 58%,#07020f 100%)}
 #bg.dn{background:radial-gradient(ellipse at 50% 38%,#8a1f5a 0%,#2a0828 58%,#0b0207 100%)}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
@@ -12,10 +14,24 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .scr.on{display:block}
 .scr .hit{pointer-events:auto}
 .c{position:absolute;left:0;right:0;text-align:center}
-.big{font-size:40px;letter-spacing:2px;line-height:1.1;text-shadow:0 0 16px #ff3fa8,0 3px 0 #8a0050}
-.small{font-size:13px;color:#ddd;font-family:Arial}
+.big{font-size:40px;letter-spacing:2px;line-height:1.1;color:#ffd6f0;text-shadow:0 0 6px #fff,0 0 16px #ff2fa0,0 0 34px #ff2fa0}
+.small{font-family:Bungee,Arial;letter-spacing:1.5px}
+/* 클럽 입구(시작 화면) */
+#club{position:fixed;inset:0;z-index:3;overflow:hidden;background:#0d0610;transform-origin:50% 62%;transition:transform 1s cubic-bezier(.6,0,.9,.4),opacity .35s .75s}
+#club.in{transform:scale(7);opacity:0;pointer-events:none}
+#club .wl{position:absolute;inset:0}
+#club .sign{position:absolute;left:0;right:0;top:9vh;text-align:center;font:400 min(17vw,74px)/1.08 Monoton;color:#ffd6f0;text-shadow:0 0 6px #fff,0 0 18px #ff2fa0,0 0 40px #ff2fa0,0 0 70px #ff2fa0;animation:flick 5s infinite}
+#club .sub{position:absolute;left:0;right:0;top:calc(9vh + min(37vw,160px));text-align:center;font:400 min(4.6vw,19px) Bungee;color:#7ff3ff;letter-spacing:3px;text-shadow:0 0 10px #36d6ff,0 0 24px #36d6ff}
+#club .door{position:absolute;left:50%;transform:translateX(-50%);width:min(44vw,190px);top:40vh;bottom:22vh;border-radius:999px 999px 0 0;background:linear-gradient(#3a0a22,#12040a);border:4px solid #ff2fa0;box-shadow:0 0 18px #ff2fa0,inset 0 0 40px #ff2fa066}
+#club .door i{position:absolute;left:50%;top:0;bottom:0;width:3px;background:#ff2fa055}
+#club .lamp{position:absolute;top:44vh;width:14px;height:34px;border-radius:7px;background:#ffd88a;box-shadow:0 0 18px #ffb84a,0 0 40px #ffb84a}
+#club .walk{position:absolute;left:0;right:0;bottom:0;height:22vh;background:linear-gradient(#1a0a14,#07020a);border-top:3px solid #ff2fa055}
+#club .rope{position:absolute;bottom:calc(22vh - 4px);height:0;border-top:6px solid #c8143c;border-radius:50%}
+#club .post{position:absolute;bottom:22vh;width:10px;height:9vh;background:linear-gradient(#ffe08a,#b8862a);border-radius:4px}
+@keyframes flick{0%,92%,100%{opacity:1}93%{opacity:.55}95%{opacity:1}96%{opacity:.7}}
+.small{font-size:12px;color:#ddd;font-family:Bungee,Arial;letter-spacing:1.5px}
 .chip{display:inline-block;padding:6px 12px;border-radius:16px;background:#000a;border:2px solid #ff3fa8;font-size:14px}
-.btn{position:absolute;left:50%;transform:translateX(-50%);width:min(290px,76vw);height:58px;border-radius:30px;background:linear-gradient(#ff5fb8,#d81b7a);display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 0 18px #ff3fa8;border:none;color:#fff;font-family:inherit;cursor:pointer}
+.btn{position:absolute;left:50%;transform:translateX(-50%);width:min(290px,76vw);height:58px;border-radius:30px;background:linear-gradient(#ff5fb8,#d81b7a);display:flex;align-items:center;justify-content:center;font-size:22px;letter-spacing:2px;box-shadow:0 0 22px #ff2fa0;border:none;color:#fff;font-family:Bungee,Arial,sans-serif;cursor:pointer}
 .btn.blue{background:linear-gradient(#36d6ff,#1b7ad8);box-shadow:0 0 18px #36d6ff}
 .btn.off{opacity:.35;pointer-events:none}
 .meter{position:absolute;left:18px;right:18px;max-width:420px;margin:auto;background:#000b;border-radius:16px;padding:10px 14px;border:2px solid #36d6ff55}
@@ -30,17 +46,27 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .card img{height:96px;width:51px;object-fit:cover;object-position:top;border-radius:10px;background:#1d0838}
 .card .n{font-size:19px}
 #load{position:fixed;left:0;right:0;bottom:46%;text-align:center;font-size:14px;color:#ccc;display:none}
-#back{position:fixed;left:10px;top:10px;z-index:5;display:none;padding:8px 14px;border-radius:18px;border:2px solid #ff3fa8;background:#000a;color:#fff;font:15px "Arial Black",Arial;cursor:pointer}
+#back{position:fixed;left:10px;top:10px;z-index:5;display:none;padding:8px 14px;border-radius:18px;border:2px solid #ff3fa8;background:#000a;color:#fff;font:14px Bungee,Arial;letter-spacing:1px;cursor:pointer}
 #back.on{display:block}
 .pick{position:absolute;top:22vh;bottom:22vh;width:33.3%;cursor:pointer}
 .pbtn{display:inline-block;padding:10px 16px;border-radius:22px;background:linear-gradient(#ff5fb8,#d81b7a);box-shadow:0 0 14px #ff3fa8;font-size:16px;cursor:pointer}
 </style></head><body>
 <div id="bg"></div>
 <button class="hit" id="back">◂ BACK</button>
-<!-- ① 셋이 함께 등장 -->
-<div class="scr on" id="s1">
- <div class="c big" style="top:9vh">HIP DANCE<br>CONTEST</div>
- <button class="btn hit off" id="start" style="bottom:12vh">LOADING…</button>
+<!-- ① 클럽 입구(2026-12-13 사용자 "첫 화면은 클럽 입구 모습으로", 시안 docs/mockups/dance_club.png A 네온 핑크). ENTER → 문 안으로 확대되며 들어감 + 전체화면 -->
+<div id="club">
+ <div class="wl" style="background:repeating-linear-gradient(0deg,#2a1218 0 22px,#1a0a0e 22px 24px)"></div>
+ <div class="wl" style="background:repeating-linear-gradient(90deg,transparent 0 46px,#1a0a0e 46px 48px);opacity:.5"></div>
+ <div class="wl" style="background:radial-gradient(ellipse at 50% 20%,#ff2fa060,transparent 55%),radial-gradient(ellipse at 50% 62%,#ff2fa030,transparent 40%)"></div>
+ <div class="sign">HIP<br>CLUB</div><div class="sub">DANCE CONTEST</div>
+ <div class="lamp" style="left:calc(50% - min(22vw,95px) - 34px)"></div><div class="lamp" style="right:calc(50% - min(22vw,95px) - 34px)"></div>
+ <div class="door"><i></i></div>
+ <div class="walk"></div>
+ <div class="post" style="left:9vw"></div><div class="post" style="right:9vw"></div>
+ <div class="rope" style="left:calc(9vw + 6px);width:calc(50% - min(22vw,95px) - 9vw - 10px)"></div><div class="rope" style="right:calc(9vw + 6px);width:calc(50% - min(22vw,95px) - 9vw - 10px)"></div>
+</div>
+<div class="scr on" id="s1" style="z-index:4">
+ <button class="btn hit off" id="start" style="bottom:7vh;z-index:4">LOADING…</button>
 </div>
 <!-- ①-2 셋 중 고르기(ENTER 뒤, BACK으로 돌아오는 곳) -->
 <div class="scr" id="s5">
@@ -147,7 +173,7 @@ function stopMusic(){if(mus){try{mus.gain.cancelScheduledValues(0);mus.gain.valu
 // ---------- 화면 흐름 ----------
 let phase='intro',tDance=0,round=0,rate=0;
 const show=id=>{for(const s of ['s1','s2','s3','s4','s5'])$(s).classList.toggle('on',s===id);$('back').classList.toggle('on',id==='s2'||id==='s3'||id==='s4');$('bg').classList.toggle('dn',id==='s2'||id==='s3')};
-function intro(){phase='intro';view='intro';clearStage();cur=null;stopMusic();show('s1');placeCrowd()}
+function intro(){phase='intro';view='intro';clearStage();cur=null;stopMusic();show('s1');const c=$('club');c.style.display='';c.classList.remove('in');placeCrowd()}
 function select(){phase='select';view='intro';replayMode=false;clearStage();cur=null;stopMusic();show('s5');
   const X={bess:-4.3,kay:0,ember:4.3};for(const c of ORDER){const g=girls[c];if(!g)continue;g.root.position.set(X[c],0,c==='kay'?.6:0);g.root.rotation.y=(c==='bess'?12:c==='ember'?-12:0)*D2;S.add(g.root)}placeCrowd()}
 async function dance(c,P,f){phase='load';$('load').style.display='block';
@@ -163,7 +189,7 @@ function paintStars(){for(const s of $('stars').children)s.classList.toggle('on'
 $('stars').addEventListener('click',e=>{const v=+e.target.dataset.v;if(!v)return;rate=v;paintStars();$('next').classList.remove('off')});
 $('next').addEventListener('click',()=>{if(!rate)return;LOG.push({c:cur.c,fit:cur.f.id,s:cur.P.speed,b:cur.P.bounce,r:rate,n:Date.now()});saveLog();
   dance(cur.c,nextParams(cur.c))});   // 같은 인물이 새 옷·새 값으로 다시
-$('start').addEventListener('click',()=>{audio();const d=document.documentElement,fs=d.requestFullscreen||d.webkitRequestFullscreen;if(fs&&!document.fullscreenElement)try{const r=fs.call(d);if(r&&r.catch)r.catch(()=>{})}catch(e){}select()});   // ENTER: 전체화면으로 들어감
+$('start').addEventListener('click',()=>{audio();const d=document.documentElement,fs=d.requestFullscreen||d.webkitRequestFullscreen;if(fs&&!document.fullscreenElement)try{const r=fs.call(d);if(r&&r.catch)r.catch(()=>{})}catch(e){}$('start').classList.add('off');$('club').classList.add('in');select();setTimeout(()=>{$('club').style.display='none'},1150)});   // ENTER: 전체화면으로 들어감
 for(const el of document.querySelectorAll('[data-c]'))el.addEventListener('click',()=>{audio();const c=el.dataset.c;dance(c,nextParams(c))});
 $('back').addEventListener('click',()=>select());   // 왼쪽 위 BACK: 춤 중간·평가·최고 화면 어디서든 고르기 화면으로(평가 안 한 춤은 기록 안 함)
 $('bestbtn').addEventListener('click',()=>results());
