@@ -197,14 +197,14 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 #cpList{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:14px}
 .cpIn::after{content:"";flex:none;height:calc(var(--sb) + 100px)}   /* 아래 고정 GO 칸에 마지막 카드가 가리지 않게(스크롤 칸의 아래 여백은 브라우저가 무시하기도 함, 2026-12-09 PC 아래 잘림) */
 .cp{box-sizing:border-box;position:relative;display:flex;width:100%;height:118px;padding:0;text-align:left;background:#efe8f7;border:0;border-radius:12px;overflow:hidden;color:#1a0b1e;font:inherit;cursor:pointer}
-.cp.on{background:#fff3fa;outline:3px solid var(--cyan);outline-offset:-3px;box-shadow:0 0 16px rgba(63,240,255,.6)}
+.cp.on{background:#fff3fa;outline:6px solid var(--hot);outline-offset:-6px;box-shadow:0 0 18px rgba(255,79,163,.8)}   /* 고른 도시 굵은 핫핑크(2026-12-13 사용자 선택 B, 시안 city_on) */
 .cpP{flex:none;position:relative;display:block;width:104px;height:100%;background:linear-gradient(180deg,#3a1d5c,#ff8a5c) center/cover no-repeat}
 .cpT{flex:1;min-width:0;display:flex;flex-direction:column;padding:9px 10px 9px 12px;border-right:2px dashed #c7b6dd}
 .cpK{font:700 9px var(--f-num);letter-spacing:.15em;color:#8a7aa8}
 .cpT b{display:block;font:16px 'Bungee',var(--f-display);line-height:1.05;letter-spacing:.01em;color:#1a0b1e;margin:3px 0 2px}
 .cpT small{display:flex;align-items:center;gap:5px;font:600 11px var(--f-body);color:#6a5a8a;white-space:nowrap;overflow:hidden}
 .cpT small u{text-decoration:none;color:#0b8a4c;font-weight:700}
-.cpTm{margin-top:auto;font:700 12px var(--f-num);color:#4a3a68}
+.cpTm{margin-top:auto;font:700 12px var(--f-num);color:#4a3a68;display:flex;align-items:center;justify-content:space-between}.cpDn{flex:none;width:14px;height:14px;border-radius:50%}.cpDn.d{background:#ffc83a;box-shadow:0 0 6px rgba(255,190,40,.9)}.cpDn.n{background:#1f2a5c;box-shadow:0 0 0 1.5px #6b78b8}
 .cpF{flex:none;width:18px;height:12px;border-radius:2px;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.15)}.cpF svg{display:block;width:100%;height:100%}
 .cpW{flex:none;width:86px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:var(--wb,#e8ebf2)}
 .cpW i{font-style:normal;font-size:38px;line-height:1;filter:drop-shadow(0 1px 1.5px rgba(30,20,60,.45))}   /* 흰 구름·눈 아이콘이 밝은 칸에서도 보이게 */
@@ -6357,7 +6357,7 @@ const STATS=(()=>{const URL_=window.STATS_URL||'',PK='ca-player';
      WL.forEach((c,i)=>{const q=a[i];if(q&&q.current)d[c.id]={w:q.current.weather_code,t:Math.round(q.current.temperature_2m),up:q.daily&&q.daily.sunrise[0],dn:q.daily&&q.daily.sunset[0]}});
      WX.d=d;try{localStorage.setItem('ca-cpwx',JSON.stringify({t:Date.now(),d}))}catch(e){}if(!$('#cityPanel').hidden)draw()}).catch(()=>{}).finally(()=>{WX.busy=false})};
  const localISO=tz=>{try{const p={};new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).forEach(x=>p[x.type]=x.value);return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`}catch(e){return null}};
- function cpTime(c){if(!c.tz)return '';try{return '🕐 '+new Date().toLocaleTimeString('en-US',{timeZone:c.tz,hour:'numeric',minute:'2-digit'})}catch(e){return ''}}
+ function cpTime(c){if(!c.tz)return '';try{const d=new Date(),h=+d.toLocaleString('en-US',{timeZone:c.tz,hour:'numeric',hourCycle:'h23'});return '<span>🕐 '+d.toLocaleTimeString('en-US',{timeZone:c.tz,hour:'numeric',minute:'2-digit'})+'</span><span class="cpDn '+(h>=6&&h<19?'d':'n')+'"></span>'}catch(e){return ''}}   /* 현지 시각 옆 동그라미: 06~18시 노랑 해, 밤 네이비(2026-12-13 사용자 요청) */
  // 날씨 칸(2026-12-09 시안 10-A): 큰 아이콘·기온·날씨 이름, 칸 색은 날씨마다. 날씨를 못 받으면 도시 약자와 순번(탑승권 꼬리표)
  const CPW={sunny:['SUNNY','#c77700','#fff1d6'],clear:['CLEAR','#6a5acd','#ece9ff'],cloudy:['CLOUDY','#5a6378','#d6dbe6'],fog:['FOG','#5a6378','#dcdce6'],rain:['RAIN','#1f6fd0','#dcecff'],snow:['SNOW','#168fb0','#dff8ff'],storm:['STORM','#6b35c9','#ece0ff']};
  function cpWx(c,i){const w=WX.d&&WX.d[c.id];if(!w||!c.tz)return `<span class="cpW none"><span>${String(c.name).normalize('NFD').replace(/[^A-Za-z]/g,'').slice(0,3).toUpperCase()} ${String(i+1).padStart(2,'0')}</span></span>`;
