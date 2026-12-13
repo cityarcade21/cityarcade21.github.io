@@ -4,6 +4,13 @@
 2026-12-04에 사용량을 줄이려고 짧게 나눴습니다. **이 문서만 읽고 시작하고, 아래 "주제별 문서"는 그 주제를 고칠 때만 읽습니다.**
 
 
+## 세리나비키니2 → "세리나비키니3"(Fable) 인수인계 (2026-12-13)
+- 브랜치 `claude/sweet-cerf-ya05l9`. 세리나 회색 비키니는 끝남(1차 0.403 배포·확인, 2차 커밋 1cd7ebe 배포 요청 보냄 → `git fetch origin main` 후 CHANGELOG·실제 주소 VERSION으로 들어갔는지 보고 https://cityarcade21.com/dance/?t=4.1&c=ember&fit=bikini&s=1.6&b=.8 확인해 사용자에게 알리기)
+- **할 일(사용자 선택 "5 전부 다 하기")**: 아래 "케이·베스 옷 점검" 줄의 ①~⑦을 모두 고치기. 순서 권장 ① 케이 흰 비키니 탑(세리나와 같은 도구) → ② 소매 찢김 6벌 → ③ 밑단 톱니 4벌 → ④~⑦. 다른 세션 "댄스게임2"가 베스 롱드레스를 만지고 있으니 고치기 전에 `git fetch origin main`으로 최신을 합칠 것
+- 도구(모두 `tools/characters/makehuman/outfits/`, 쓰는 법은 파일 첫 줄, 순서·값은 CHANGELOG "세리나비키니2", "세리나비키니2(2차)" 줄): game_relax.py(가장자리·구김 펴기), game_cloth_hug.py(끈을 몸 면에 붙임, 구역을 꼭 줄 것: 몸 면을 지운 옷 속에 쓰면 살이 뚫고 나옴), game_seam_flat.py(뒤 가운데 이음매 띠 펴기, 맨 마지막), game_weld_normals.py. 이 도구들은 게임 모델 한 파일 안에 body 조각이 있어야 함(세리나 bikini_game.json 구조). 케이 옷(chars/kay/outfits/*.json)은 몸이 hero_game.json에 따로 있으니 body를 거기서 읽게 손봐야 함
+- 배운 것: 선·톱니의 원인은 대개 ① 뒤집히거나 옆으로 선 가는 면(양면 그리기에서 뒷면이 무대 분홍빛을 받음) ② 서 있는 자세에서 이미 살 속에 있는 끈 ③ 가까운 몸 '점' 평균 무게. 면 수 늘리기·무게 고르게 펴기는 효과 없었음. 원인 찾기는 몸 숨기기·철사 모양·앞면만/뒷면만 그리기가 빨랐음
+- 찍기: 서버 `python3 -m http.server 8813`, 전체 훑기 `tools/dance_survey.js`, 확대는 페이지에서 `cur.K.B[뼈].getWorldPosition` 기준으로 cam을 놓고 `R.render(S,cam)`(뼈 pelvis 기준 엉덩이 dy 0, 윗단 dy .85, 허리 옆 dx 1.45 dy .75 / neck_01 기준 목끈 dy -.8). 사용자에게 전·후 사진과 30장을 파일로 보내고(이름에 한국 시간) 번호 객관식으로 묻기. 서버는 끝나면 끄기
+
 ## 비키니수정 → "세리나비키니2"(Fable) 인수인계 (2026-12-13)
 - 브랜치 `claude/sweet-cerf-ya05l9`(커밋 c2f18a5, 배포 전). /dance/ 세리나 회색 비키니(`chars/ember/bikini_game.json`) 고친 것: ① dance.js에서 이 옷만 ClothFix 끔(맨팔 각짐·홀터 끈 끊김 원인) ② 게임 모델 후처리 4단계(CHANGELOG "비키니수정2" 줄, 도구 `tools/characters/makehuman/outfits/game_*.py`)
 - 세리나비키니2(Fable, 2026-12-13)가 남은 흠 3가지를 고침(CHANGELOG "세리나비키니2" 줄: game_relax → game_cloth_hug(끈 구역만) → game_weld_normals → game_seam_flat). 1차는 0.403 배포·실제 주소 확인함. 2차(패임·매듭·목끈 더 폄, CHANGELOG "세리나비키니2(2차)" 줄)는 배포 요청 보냄 → main에 들어갔는지 보고 실제 주소 확인. 남은 것: 뒤 윗단 왼쪽 작은 계단(확대해야 보임)
