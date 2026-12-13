@@ -28,6 +28,11 @@ const DS=['shorts','tee','suit','skirt','gown','longtee','offjk','offpt'];
 function load(id,file,fit){const key=id+'/'+file+'/'+(fit?fit.id:'');if(cache[key])return cache[key];const dir='../chars/'+id+'/';
   return cache[key]=Promise.all([fetch(dir+file).then(r=>r.json()),fit&&fit.shape!=='tee'?fetch(dir+'outfits/'+fit.shape+'.json').then(r=>r.json()):null]).then(([M0,O])=>new Promise((res,rej)=>{
     const M={bones:M0.bones,meshes:M0.meshes,heel:M0.heel||null,G:[]};if(O)skirt(M0,O);const MS=[];
+    // 옷 깨짐 처리(2026-12-13 사용자 "옷깨짐 패치 및 개선", clothfix.js = Room1009과 같음): 어깨 둘레 몸 무게 펴기 + 옷은 가까운 몸 점의 편 무게를 받음.
+    //  베스는 Room1009 엉덩이춤처럼 옷은 원래 무게(wA)로 되돌리고 몸만 폄, 분홍 드레스는 소매 밑 위팔 구멍 메움
+    if(window.ClothFix&&!/[?&]nofix/.test(location.search))try{ClothFix.bessSmooth(M0);const BW=M0._MW&&M0._MW.body;
+      if(id==='bess'){for(const m of M0.meshes)if(m.wA){m.skinIndex=m.wA[0];m.skinWeight=m.wA[1]}if(file==='hero_game.json')ClothFix.bessArmFill(M0)}
+      else if(BW){for(const m of M0.meshes)if(!/^(body|eyes|brows|lashes|hair|earrings)$/.test(m.name))ClothFix.kayClothW(BW,m);if(O)for(const m of O.meshes)ClothFix.kayClothW(BW,m)}}catch(e){console.warn('clothfix',e)}
     for(const m of M0.meshes){if(/_seat$/.test(m.name))continue;if(id==='kay'&&m.name==='earrings'&&!m.tex)continue;
       if(O&&(m.name==='tee'||m.name==='shorts'||(O.noBase||[]).includes(m.name)))continue;let idx=m.idx;
       if(O&&m.name==='body'){const hd=new Uint8Array(idx.length/3),H=O.hide;for(let i=0;i<H.length;i+=2)hd.fill(1,H[i],H[i]+H[i+1]);idx=[];for(let t=0;t<hd.length;t++)if(!hd[t])idx.push(m.idx[t*3],m.idx[t*3+1],m.idx[t*3+2])}

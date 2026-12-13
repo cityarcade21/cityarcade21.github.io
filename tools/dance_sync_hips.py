@@ -11,3 +11,10 @@ s=open('dance/hips.js').read()
 a=s.index('/*SYNC*/\n')+len('/*SYNC*/\n');b=s.index('/*SYNC-END*/')
 open('dance/hips.js','w').write(s[:a]+'\n'.join(body)+'\n'+s[b:])
 print('synced',len(body),'lines')
+# 쇄골 자동 올림(AUTOCL, 2026-12-13 사용자 "옷깨짐 패치"): 손을 머리 뒤로 올릴 때 위팔이 든 만큼 쇄골을 올려 어깨·소매가 꼬집혀 찢어지지 않게.
+# Room1009 영상용 tools/room1009/hipdance2_shake.js의 세 줄을 kayShake 팔 IK의 N.subVectors 앞에 넣는다
+H=open('tools/room1009/hipdance2_shake.js').read().split('\n')
+k=next(i for i,l in enumerate(H) if l.lstrip().startswith("if(H==='head'&&window.AUTOCL"))
+s=open('dance/hips.js').read();anc='      N.subVectors(T,S);const D=Math.min(N.length(),(L1+L2)*.999);'
+assert s.count(anc)==1,'anchor';s=s.replace(anc,'\n'.join(H[k:k+3])+'\n'+anc)
+open('dance/hips.js','w').write(s);print('AUTOCL in')

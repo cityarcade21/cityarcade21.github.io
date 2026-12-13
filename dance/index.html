@@ -77,7 +77,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 </div>
 <!-- ② 춤 -->
 <div class="scr" id="s2">
- <div class="c" style="top:16px"><span class="chip" id="who">KAY</span><div class="small" id="fitname" style="margin-top:6px"></div></div>
+ <div class="c" style="top:16px"><span class="chip" id="who">KAY</span><div class="small" id="fitname" style="margin-top:6px"></div><div class="small" id="song" style="margin-top:4px;color:#7ff3ff"></div></div>
  <div class="meter" id="meter" style="bottom:9vh">
   <div class="row"><span>SPEED</span><span class="gold" id="vsp">1.55</span></div><div class="bar"><i id="bsp" style="background:#36d6ff"></i></div>
   <div class="row" style="margin-top:8px"><span>BOUNCE</span><span class="gold" id="vbo">0.50</span></div><div class="bar"><i id="bbo" style="background:#ff3fa8"></i></div>
@@ -99,7 +99,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
  <button class="btn hit" id="replay" style="bottom:6vh">REPLAY BEST</button>
 </div>
 <div id="load">LOADING…</div>
-<script src="../lib/three.min.js"></script><script src="dance.js"></script><script src="hips.js"></script>
+<script src="../lib/three.min.js"></script><script src="clothfix.js"></script><script src="dance.js"></script><script src="hips.js"></script>
 <script>
 /* 춤 동작: 메인 게임 엉덩이 춤(hips.js, index.html kayShake를 옮긴 것, 2026-12-13 사용자 요청 "메인게임에 엉덩이춤 업데이트된거 패치"). 속도 = 메인 게임 기본 박자(.55Hz)의 배율, 탄력도 = 좌우 탄력(k)
    댄스경연대회(2026-12-13 사용자 요청): 클럽 앞 ENTER(전체화면) → 걸3 중 고르기 → 무작위 옷으로 엉덩이 춤 → 별점 → 같은 인물 다음 춤. 왼쪽 위 BACK = 고르기 화면(홈은 댄스장, 운전 게임으로 가는 버튼 없음).
@@ -160,15 +160,29 @@ function clearStage(){for(const k in girls)S.remove(girls[k].root);if(cur)S.remo
 // ---------- 음악(박자 = 춤 속도) ----------
 let AC=null,mus=null;
 function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
-function music(speed,sec){stopMusic();const A=audio();if(!A)return;const out=A.createGain();out.gain.value=.55;out.connect(A.destination);mus=out;const b=1/speed,t0=A.currentTime+.05,nb=Math.ceil(sec/b)+1;
-  const noise=A.createBuffer(1,A.sampleRate*.3,A.sampleRate),nd=noise.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
-  const BASS=[55,55,65.41,49];
-  for(let k=0;k<nb;k++){const t=t0+k*b;
-    const o=A.createOscillator(),g=A.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(48,t+.08);g.gain.setValueAtTime(.9,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g).connect(out);o.start(t);o.stop(t+.32);   // 킥
-    const hs=A.createBufferSource(),hg=A.createGain(),hf=A.createBiquadFilter();hs.buffer=noise;hf.type='highpass';hf.frequency.value=7000;hg.gain.setValueAtTime(.18,t+b/2);hg.gain.exponentialRampToValueAtTime(.001,t+b/2+.05);hs.connect(hf).connect(hg).connect(out);hs.start(t+b/2);hs.stop(t+b/2+.06);   // 하이햇
-    if(k%2){const cs=A.createBufferSource(),cg=A.createGain(),cf=A.createBiquadFilter();cs.buffer=noise;cf.type='bandpass';cf.frequency.value=1500;cg.gain.setValueAtTime(.45,t);cg.gain.exponentialRampToValueAtTime(.001,t+.14);cs.connect(cf).connect(cg).connect(out);cs.start(t);cs.stop(t+.16)}   // 손뼉
-    const bo=A.createOscillator(),bg=A.createGain(),bf=A.createBiquadFilter();bo.type='square';bo.frequency.value=BASS[(k>>1)%4];bf.type='lowpass';bf.frequency.value=420;bg.gain.setValueAtTime(.16,t);bg.gain.exponentialRampToValueAtTime(.001,t+b*.8);bo.connect(bf).connect(bg).connect(out);bo.start(t);bo.stop(t+b*.85)}   // 베이스
-  out.gain.setValueAtTime(.55,t0+sec-.6);out.gain.linearRampToValueAtTime(0,t0+sec)}
+/* 음악: 춤마다 다른 곡(2026-12-13 사용자 "넥스트 누르면 배경음악도 바뀌게"). 6곡을 섞어 돌림(같은 곡이 연달아 나오지 않음).
+   박자 = 엉덩이 한쪽 치기(메인 게임 박자 .55Hz × 속도 × 2), 16분음표 16칸 = 한 마디. k 킥·s 스네어(손뼉)·h 닫힌 하이햇·o 열린 하이햇: 칸마다 0/1, b 베이스(반음, null 쉼), l 리드 아르페지오(반음), r 기준음 Hz */
+const SONGS=[
+ {n:'NEON HOUSE',k:'1000100010001000',s:'0000100000001000',h:'0010001000100010',o:'0000000000000000',b:[0,null,0,null,12,null,0,null,3,null,3,null,15,null,3,null],l:[12,15,19,24],r:55,w:'sawtooth'},
+ {n:'TRAP QUEEN',k:'1000000010100000',s:'0000100000001000',h:'1111111111111111',o:'0000000000000010',b:[0,null,null,null,null,null,0,null,null,null,-2,null,null,null,null,null],l:[24,22,19,15],r:49,w:'square'},
+ {n:'DEMBOW',k:'1000100010001000',s:'0001001000010010',h:'1010101010101010',o:'0000000000000000',b:[0,null,null,0,null,null,0,null,5,null,null,5,null,null,7,null],l:[12,16,19,16],r:58.27,w:'triangle'},
+ {n:'DISCO FEVER',k:'1000100010001000',s:'0000100000001000',h:'0000000000000000',o:'0010001000100010',b:[0,12,0,12,0,12,0,12,5,17,5,17,7,19,7,19],l:[24,19,16,12],r:65.41,w:'sawtooth'},
+ {n:'FUNK BOUNCE',k:'1000001000100100',s:'0000100000001001',h:'1011101110111011',o:'0000000000000000',b:[0,null,null,0,null,10,null,12,null,null,7,null,0,null,3,null],l:[15,12,10,7],r:61.74,w:'square'},
+ {n:'MOOMBAH',k:'1000100010001000',s:'0001000100010001',h:'0010001000100010',o:'0000000000000000',b:[0,null,0,null,null,null,7,null,8,null,8,null,null,null,7,null],l:[19,20,24,20],r:51.91,w:'sawtooth'}];
+let songOrder=[],songNow=null;
+function nextSong(){if(!songOrder.length){songOrder=SONGS.map((_,i)=>i).sort(()=>Math.random()-.5);if(songOrder[0]===songNow)songOrder.push(songOrder.shift())}return songNow=songOrder.shift()}
+function music(speed,sec,si){stopMusic();const A=audio();if(!A)return;const S2=SONGS[si==null?nextSong():si],out=A.createGain();out.gain.value=.5;out.connect(A.destination);mus=out;
+  const beat=1/(2*.55*speed),st=beat/4,t0=A.currentTime+.05,ns=Math.ceil(sec/st)+1,hz=(r,n)=>r*Math.pow(2,n/12);
+  const noise=A.createBuffer(1,A.sampleRate*.4,A.sampleRate),nd=noise.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+  const nz=(t,f,type,g,d)=>{const s=A.createBufferSource(),gg=A.createGain(),ff=A.createBiquadFilter();s.buffer=noise;ff.type=type;ff.frequency.value=f;gg.gain.setValueAtTime(g,t);gg.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(ff).connect(gg).connect(out);s.start(t);s.stop(t+d+.02)};
+  for(let k=0;k<ns;k++){const t=t0+k*st,i=k%16,bar=(k/16|0)%4;
+    if(S2.k[i]==='1'){const o=A.createOscillator(),g=A.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.09);g.gain.setValueAtTime(.95,t);g.gain.exponentialRampToValueAtTime(.001,t+.32);o.connect(g).connect(out);o.start(t);o.stop(t+.34)}
+    if(S2.s[i]==='1')nz(t,1600,'bandpass',.5,.15);
+    if(S2.h[i]==='1')nz(t,8000,'highpass',.12,.04);
+    if(S2.o[i]==='1')nz(t,7000,'highpass',.16,.22);
+    const bn=S2.b[i];if(bn!=null){const o=A.createOscillator(),f=A.createBiquadFilter(),g=A.createGain();o.type=S2.w==='triangle'?'triangle':'square';o.frequency.value=hz(S2.r,bn+(bar===3?-2:0));f.type='lowpass';f.frequency.value=480;g.gain.setValueAtTime(.17,t);g.gain.exponentialRampToValueAtTime(.001,t+st*1.8);o.connect(f).connect(g).connect(out);o.start(t);o.stop(t+st*1.9)}
+    if(i%2===0&&bar%2===1){const o=A.createOscillator(),f=A.createBiquadFilter(),g=A.createGain();o.type=S2.w;o.frequency.value=hz(S2.r*4,S2.l[(i/2)%S2.l.length]);f.type='lowpass';f.frequency.value=2200;g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.001,t+st*1.5);o.connect(f).connect(g).connect(out);o.start(t);o.stop(t+st*1.6)}}   // 리드: 두 마디에 한 번
+  out.gain.setValueAtTime(.5,t0+sec-.6);out.gain.linearRampToValueAtTime(0,t0+sec);if($('song'))$('song').textContent='♪ '+S2.n}
 function stopMusic(){if(mus){try{mus.gain.cancelScheduledValues(0);mus.gain.value=0;mus.disconnect()}catch(e){}mus=null}}
 // ---------- 화면 흐름 ----------
 let phase='intro',tDance=0,round=0,rate=0;
@@ -178,7 +192,7 @@ function select(){phase='select';view='intro';replayMode=false;clearStage();cur=
   const X={bess:-4.3,kay:0,ember:4.3};for(const c of ORDER){const g=girls[c];if(!g)continue;g.root.position.set(X[c],0,c==='kay'?.6:0);g.root.rotation.y=(c==='bess'?12:c==='ember'?-12:0)*D2;S.add(g.root)}placeCrowd()}
 async function dance(c,P,f){phase='load';$('load').style.display='block';
   f=f||pickFit(c);let M;try{M=await loadGirl(c,f)}catch(e){f=c==='kay'?{id:'tee',shape:'tee'}:GIRLS[c].fits[0];M=await loadGirl(c,f)}
-  $('load').style.display='none';clearStage();const K=makeGirl(M);K.root.rotation.y=150*D2;S.add(K.root);cur={K,c,f,P};
+  $('load').style.display='none';clearStage();const K=makeGirl(M);K.root.rotation.y=Math.PI;S.add(K.root);cur={K,c,f,P};
   view='dance';placeCrowd();show('s2');phase='dance';tDance=0;K.s=null;
   $('who').textContent=GIRLS[c].name;$('fitname').textContent=fitLabel(c,f);
   $('vsp').textContent=P.speed.toFixed(2);$('bsp').style.width=((P.speed-1.4)/.3*100)+'%';$('vbo').textContent=P.bounce.toFixed(2);$('bbo').style.width=(P.bounce*100)+'%';
@@ -216,9 +230,9 @@ Promise.all([kayList,Dance.load('kay','hero_game.json'),Dance.load('bess','hero_
     for(const s of ['l','r']){const g=s==='l'?1:-1;Dance.aim(W,'upperarm_'+s,'lowerarm_'+s,[.17*g,-1,.05],1);Dance.aim(W,'lowerarm_'+s,'hand_'+s,[.08*g,-1,.12],1)}S.add(W.root);CW.push(W)});
   resize();for(const W of CW)W.y0=W.root.position.y;intro();$('start').textContent='ENTER';$('start').classList.remove('off');window.__ok=1;
   // 시험: ?t=초 → 그 춤 그 순간
-  if(Q.get('t')){window.__freeze=1;const c=Q.get('c')||'kay',f=Q.get('fit')?(c==='kay'?KAYFITS.find(o=>o.id===Q.get('fit')):GIRLS[c].fits.find(o=>o.id===Q.get('fit'))):null;round=1;
+  if(Q.get('t')){window.__freeze=1;$('club').style.display='none';$('s1').classList.remove('on');const c=Q.get('c')||'kay',f=Q.get('fit')?(c==='kay'?KAYFITS.find(o=>o.id===Q.get('fit')):GIRLS[c].fits.find(o=>o.id===Q.get('fit'))):null;round=1;
     dance(c,{speed:+(Q.get('s')||1.6),bounce:+(Q.get('b')||.7)},f).then(()=>{stopMusic();let u=0;const T=+Q.get('t');while(u<T){u+=.04;last=0;frame(40)}window.__ready=1})}
-  else if(Q.get('intro')!=null||Q.get('select')!=null){window.__freeze=1;if(Q.get('select')!=null)select();frame(16);frame(32);window.__ready=1}
+  else if(Q.get('intro')!=null||Q.get('select')!=null){window.__freeze=1;if(Q.get('select')!=null){$('club').style.display='none';select()}frame(16);frame(32);window.__ready=1}
 }).catch(e=>{$('start').textContent='LOAD FAILED';console.error(e)});
 requestAnimationFrame(loop);
 </script></body></html>

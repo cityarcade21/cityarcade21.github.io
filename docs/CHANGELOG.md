@@ -1187,3 +1187,4 @@
 - 댄스경연대회 흐름 바꿈(2026-12-13 사용자): ENTER(전체화면) → PICK A DANCER(셋 중 고르기) → 춤 → 별점 → 같은 인물 다음 춤, 왼쪽 위 BACK = 고르기 화면(운전 게임 가는 버튼 뺌), 케이 옷은 종류 먼저 같은 확률로 뽑고 색(색 많은 옷이 자주 나오던 것 고침)
 - 댄스경연대회 첫 화면 클럽 입구(시안 A 네온 핑크, HIP CLUB 네온 간판·네온 문·벽등·차단봉), ENTER 누르면 문 안으로 확대되며 들어가 전체화면 → 고르기. 글꼴 Monoton·Bungee(dance/fonts, OFL)
 - (0.398) 2026-12-13 배포: 댄스경연대회 /dance/ 클럽 입구 첫 화면(HIP CLUB 네온)·ENTER→인물 고르기→춤→BACK 흐름
+- 댄스경연대회(2026-12-13 사용자): NEXT마다 배경음악 바뀜(6곡 SONGS, 곡 이름 표시), 춤 시점 정후방(180도), 옷 깨짐 1차: Room1009 처리 옮김(dance/clothfix.js = kayClothW·bessSmooth·bessArmFill, tools/dance_sync_clothfix.py) + 쇄골 자동 올림(AUTOCL, dance_sync_hips.py가 넣음). 케이 오프숄더 니트 소매 윗단 톱니는 남아 어려운 일 18에 넘김. 시험 ?nofix
