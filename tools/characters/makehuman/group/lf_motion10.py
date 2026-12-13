@@ -116,8 +116,10 @@ def v10():
     DANCE = {0: (0.85, 6.0, 0.0, 7.0, 0.55, 3.0),    # 케이: 작고 무심하게
              1: (1.1, 9.0, 1.3, 10.0, 0.8, 5.0),     # 베스: 크게, 공주처럼
              2: (0.75, 7.0, 2.6, 8.0, 0.45, 2.0)}    # 세리나: 느리고 부드럽게
-    DARM = {0: Q(LA('HIPR'), RA('HIPR'), (('aloof', 0.6), ('smug', 0.3))), 1: Q(LA('HIPR'), RA('POINTUP'), (('smug', 0.8), ('pout', 0.3))), 2: Q(None, RA('HIPR'), (('smug', 0.5),))}
-    DARM2 = {0: Q(None, RA('HIPR'), 'aloof'), 1: Q(BA('ARMSUPV')[0], BA('ARMSUPV')[1], 'smug'), 2: Q(LA('HIPR'), RA('HIPR'), 'smug')}
+    # 베스: 두 손으로 허벅지를 잡고 무릎과 허리를 살짝 굽힘(2026-12-13 사용자 요청)
+    RTH = arm([-0.03, -0.88, 0.36], [-1, 0.2, -0.4], [0.1, -0.8, 0.6], [0, 0.3, -1]); BTHIGH = Q((L(RTH), 'soft'), (RTH, 'soft'), (('smug', 0.8), ('pout', 0.3)), lean=(26, 0, 0))
+    DARM = {0: Q(LA('HIPR'), RA('HIPR'), (('aloof', 0.6), ('smug', 0.3))), 1: BTHIGH, 2: Q(None, RA('HIPR'), (('smug', 0.5),))}
+    DARM2 = {0: Q(None, RA('HIPR'), 'aloof'), 1: BTHIGH, 2: Q(LA('HIPR'), RA('HIPR'), 'smug')}
     def fx6(sc, bi, bt, bu, ps):
         amt = 1.0 if 3 <= bi <= 6 else (0.35 if bi in (0, 2, 7, 8, 9) else 0.0)   # 춤 박자는 크게, 말하는 동안은 살짝만
         if amt <= 0: return ""
@@ -126,7 +128,8 @@ def v10():
             s = math.sin(2 * math.pi * f * t + ph); c2 = math.sin(4 * math.pi * f * t + ph)
             ps[i]['hip'] = round(ps[i].get('hip', 0) + amt * ha * s, 2)
             ps[i]['lean'] = [ps[i]['lean'][0], ps[i]['lean'][1], round(ps[i]['lean'][2] - amt * ha * lr * s, 2)]
-            ps[i]['kneeL'] = round(amt * ka * max(0, s), 2); ps[i]['kneeR'] = round(amt * ka * max(0, -s), 2)
+            kb = 24 * amt if (i == 1 and 3 <= bi <= 6) else 0   # 베스는 무릎을 늘 살짝 굽힌 채
+            ps[i]['kneeL'] = round(kb + amt * ka * max(0, s) * (0.5 if kb else 1), 2); ps[i]['kneeR'] = round(kb + amt * ka * max(0, -s) * (0.5 if kb else 1), 2)
             ps[i]['extra'] = [ps[i]['extra'][0], round(ps[i]['extra'][1] + amt * hd * c2, 2), ps[i]['extra'][2]]
         return ""
     lk3 = {0: mid3, 1: mid3, 2: mid3}
