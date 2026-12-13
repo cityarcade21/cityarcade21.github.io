@@ -4887,7 +4887,7 @@ function kayWalk(K,dt,sp){if(K.dust&&K.dust.visible)kayDust(K,dt);
     B['thigh_'+s].quaternion.setFromAxisAngle(_kX,a).multiply(q.setFromAxisAngle(_kZ,-sg*(6-4*mv+KW.add*wk+KR.add*rm)*DEG)).multiply(q.setFromAxisAngle(_kY,sg*4*DEG));
     B['calf_'+s].quaternion.setFromAxisAngle(_kX,k);
     B['foot_'+s].quaternion.setFromAxisAngle(_kX,ft).multiply(q.setFromAxisAngle(_kZ,sg*6*DEG*(1-mv))).multiply(q.setFromAxisAngle(_kY,sg*6*DEG));if(K.heel)B['foot_'+s].quaternion.multiply(q.setFromAxisAngle(_kX,K.heel.foot*DEG));if(K.heel&&K.heel.toe)B['ball_'+s].quaternion.setFromAxisAngle(_kX,-K.heel.toe*DEG);/* toe: 발끝 뼈를 되꺾어 발 앞쪽이 바닥에 평평(펌프스 모양 2026-12-09) */   // 하이힐 옷: 발끝 세우기
-    const R=K.arm[s],KA=window.__KA[kayModel.ch]||window.__KA.kay,S0=KA[s],SR=KA.run&&KA.run[s],S=SR?{r:S0.r+(SR.r-S0.r)*rm,f:S0.f+(SR.f-S0.f)*rm,e:S0.e+(SR.e-S0.e)*rm,t:S0.t}:S0,sw=sn*(.34+KR.sw*run*(KA.swr||1))*mv*(s==='r'&&KA.rsw!=null?KA.rsw:1),el=S.e+(10+KR.el*run)*mv+Math.max(0,-sn)*14*mv,tw=S.t+(KR.tw-(KA.rt??25))*rm;
+    const R=K.arm[s],KA=window.__KA[kayModel.ch]||window.__KA.kay,S0=s==='r'&&walker.obk>0?odinArm(KA[s],walker.obk):KA[s],SR=KA.run&&KA.run[s]&&!(s==='r'&&walker.obk>0)?KA.run[s]:null,S=SR?{r:S0.r+(SR.r-S0.r)*rm,f:S0.f+(SR.f-S0.f)*rm,e:S0.e+(SR.e-S0.e)*rm,t:S0.t}:S0,sw=sn*(.34+KR.sw*run*(KA.swr||1))*mv*(s==='r'&&KA.rsw!=null?KA.rsw*(1-(walker.obk||0)):1),el=S.e+(10+KR.el*run)*mv+Math.max(0,-sn)*14*mv,tw=S.t+(KR.tw-(KA.rt??25))*rm;
     B['upperarm_'+s].quaternion.setFromAxisAngle(_kX,sw+.1*run*mv).multiply(q.setFromAxisAngle(_kY,-sg*S.f*DEG)).multiply(q.setFromAxisAngle(_kZ,sg*S.r*DEG)).multiply(q.setFromAxisAngle(R.U,sg*tw*DEG));
     B['lowerarm_'+s].quaternion.setFromAxisAngle(_kZ,sg*(KA.fz||0)*(1-rm*(KA.fzr||0))*DEG).multiply(q.setFromAxisAngle(R.E,(el-39)*DEG));B['clavicle_'+s].quaternion.setFromAxisAngle(_kZ,sg*KA.cl*(1-rm*(KA.clr||0))*DEG).multiply(q.setFromAxisAngle(_kY,sg*(window.__sb??KA.sb??0)*DEG))}   /* sb: 어깨를 뒤로 젖히는 각도(도) */
   const fc=Math.round(rm*20)/20;if(fc!==K.fc&&KR.fist){K.fc=fc;   // 달릴 때 손을 가볍게 쥔다(걷기·서기는 힘 뺀 손 그대로, 속도에 따라 섞음)
@@ -4987,13 +4987,17 @@ function bessShake(){const w=walker,fresh=!(w.hs>0);w.hs=HIPS.dur;if(fresh)w.hst
    punch 가지 주먹(주먹 끝에서 가지가 쑥 뻗어 3.6m 앞까지) · bloom 꽃 피우기(6초, 둘레에 꽃·행인이 모여 박수) · grow 쑥 자라기(6초 두 배, 가까운 행인이 도망·넘어짐) · tree 나무 변신(8초, 경찰이 놓침) */
 const OAKS=window.__OK={kinds:['punch','bloom','grow','tree'],reach:3.6,bloom:6,grow:6,gs:3,tree:8,r:30,n:10};
 /* 올드킹 지팡이(2026-12-13 킹2): 손에 붙인 채 몸 기준으로 늘 곧게 선다(팔이 흔들려도 눕지 않게). 걸음에 따라 조금만 기운다 */
-const _osq=new THREE.Quaternion(),_osq2=new THREE.Quaternion(),_ose=new THREE.Euler();
-function odinStaff(K){const s=K&&K.staff;if(!s||!s.parent)return;K.root.updateMatrixWorld(true);K.g2.getWorldQuaternion(_osq);s.parent.getWorldQuaternion(_osq2);
-  const sw=K.B.upperarm_r?K.B.upperarm_r.quaternion.x:0;_ose.set(Math.max(-.25,Math.min(.25,sw*.3)),0,-.05);_osq.multiply(_osq2.setFromEuler(_ose));s.parent.getWorldQuaternion(_osq2);s.quaternion.copy(_osq2.invert().multiply(_osq))}
+const _ose2=new THREE.Vector3(),_osq=new THREE.Quaternion(),_osq2=new THREE.Quaternion(),_ose=new THREE.Euler();
+function odinStaff(K){const s=K&&K.staff;if(!s||!s.parent)return;const w=walker,el=w.odb?(performance.now()-w.odb)/1000:9;
+  w.obk=el<.3?Math.sin(el/.3*Math.PI/2):el<.9?1:el<1.25?Math.cos((el-.9)/.35*Math.PI/2):0;if(w.odb&&!w.obDone&&el>=ODP.at){w.obDone=true;odinStrike()}if(!K.staffP)K.staffP=s.position.clone();K.root.updateMatrixWorld(true);K.g2.getWorldQuaternion(_osq);s.parent.getWorldQuaternion(_osq2);
+  const sw=K.B.upperarm_r?K.B.upperarm_r.quaternion.x:0;_ose.set(Math.max(-.25,Math.min(.25,sw*.3)),0,-.05);_osq.multiply(_osq2.setFromEuler(_ose));s.parent.getWorldQuaternion(_osq2);s.quaternion.copy(_osq2.invert().multiply(_osq));s.position.copy(K.staffP);if(w.obk>0)s.position.add(_ose2.set(0,ODP.sty*w.obk,0).applyQuaternion(s.quaternion))}
 /* 올드킹 기술: 벼락 내리꽂기(2026-12-13 킹2 사용자 선택 A "앞에 큰 벼락 하나", 시안 docs/mockups/odin_bolt.png)
    누르면 앞 6m 땅에 하늘에서 굵은 벼락이 꽂혀 박힌 채 1.2초 번쩍인다. 둘레 3.2m 안 행인은 밖으로 튕겨 쓰러지고, 맞힌 사람이 있으면 수배 +1. 다시 쓰기까지 2.5초 */
 const ODB={dist:7,side:1.6,r:3.2,cd:2.5,kb:3.2};   // side: 몸에 가리지 않게 오른쪽(화면)으로 조금
-function odinBolt(){const w=walker,now=performance.now();if(w.odb&&now-w.odb<ODB.cd*1000)return;w.odb=now;
+function odinBolt(){const w=walker,now=performance.now();if(w.odb&&now-w.odb<ODB.cd*1000)return;w.odb=now;w.obDone=false}   // 누르면 지팡이를 하늘로 치켜들고(odinStaff가 동작), 0.45초에 odinStrike
+const ODP={r:150,f:15,e:10,t:0,sty:6,at:.45};   // 치켜든 오른팔(2026-12-13 사용자 선택 A, 시안 docs/mockups/odin_pose_ABCD.png), sty: 지팡이를 손 위로 밀어 올림
+function odinArm(S,k){return{r:S.r+(ODP.r-S.r)*k,f:S.f+(ODP.f-S.f)*k,e:S.e+(ODP.e-S.e)*k,t:S.t+(ODP.t-S.t)*k}}
+function odinStrike(){const w=walker;
   const fx=Math.sin(w.h),fz=Math.cos(w.h),x=w.x+fx*ODB.dist-fz*ODB.side,z=w.z+fz*ODB.dist+fx*ODB.side;let n=0;
   for(const q of peds){if(q.state==='dead'||q.state==='down')continue;const dx=q.x-x,dz=q.z-z,d=Math.hypot(dx,dz);if(d>ODB.r)continue;const ux=d>.01?dx/d:fx,uz=d>.01?dz/d:fz;
     q.state='down';q.t=0;q.fall=0;q.vx=ux*ODB.kb;q.vz=uz*ODB.kb;q.h=Math.atan2(-ux,-uz);q.foe=null;n++;if(!q.punched){q.punched=true;if(n===1){stars=Math.min(5,stars+1);escapeT=0}}}

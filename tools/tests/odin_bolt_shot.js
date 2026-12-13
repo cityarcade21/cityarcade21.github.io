@@ -10,5 +10,5 @@ const {chromium}=require('playwright');const [,,OUT]=process.argv;
  await p.keyboard.press('KeyF');await p.waitForFunction(()=>window.__walker&&__walker.P&&__walker.P.K,null,{timeout:30000}).catch(()=>errs.push('걷기 안 됨'));await p.waitForTimeout(1500);
  await p.evaluate(()=>{__walker.x+=Math.sin(__walker.h)*9;__walker.z+=Math.cos(__walker.h)*9});await p.waitForTimeout(300);
  await p.screenshot({path:OUT+'_btn.png'});await p.evaluate(()=>document.getElementById('b-ab').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})));
- for(const [n,ms] of [['a',150],['b',350],['c',1000]]){await p.waitForTimeout(ms);await p.screenshot({path:`${OUT}_${n}.png`})}
+ for(const [n,ms] of [['a',280],['b',280],['c',900]]){await p.waitForTimeout(ms);await p.screenshot({path:`${OUT}_${n}.png`})}
  console.log(JSON.stringify(errs.slice(0,6)));await b.close()})();
