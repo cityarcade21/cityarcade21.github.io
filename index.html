@@ -5197,19 +5197,20 @@ function kayShake(K,w,dt){
       let a0=0,f0=cx(),a1=Math.asin(clamp(sw/sc/(B.spine_02.position.length()+B.spine_03.position.length()),-.6,.6));setW(a1);let f1=cx();
       for(let i=0;i<2&&Math.abs(f1-f0)>1e-6;i++){const a2=clamp(a1-f1*(a1-a0)/(f1-f0),-1,1);a0=a1;f0=f1;a1=a2;setW(a1);f1=cx()}}
     else if(cs)B.head.quaternion.multiply(q.setFromAxisAngle(_kZ,-cs));if(c.hl)B.head.quaternion.multiply(q.setFromAxisAngle(_kX,-(ln+cz)*c.hl))}   // hl: 숙인 만큼 고개를 들어 앞을 봄(1 = 다)else B.head.quaternion.multiply(q.setFromAxisAngle(_kZ,rl*.3));
-  if(c.rel&&!F)e=Math.min(1,t*4,w.hs/c.rel);   // rel: 팔은 끝나기 rel초 전부터 천천히 내림(0.25초에 확 벌어지며 내려가던 것 고침, 2026-12-13)
+  let ru=0;if(c.rel&&!F){e=Math.min(1,t*4,w.hs/c.rel);if(c.rm&&w.hs<c.rel){ru=1-e;e=1-Math.max(0,(ru-.55)/.45)**1.5}}   // rm: 내리는 길(1 뒷머리→목 뒤, 2 귀 옆→가슴 앞, 3 목 옆→어깨). ru 0→1 동안 손 목표를 길 따라 옮기고 뒤쪽 45%에서 팔을 놓음(2026-12-13)
+  const RP={1:[[.1,-.06,-.13],[.11,-.2,-.09]],2:[[.15,-.02,.02],[.13,-.24,.16]],3:[[.15,-.1,-.04],[.17,-.26,0]]}[c.rm];   // rel: 팔은 끝나기 rel초 전부터 천천히 내림(0.25초에 확 벌어지며 내려가던 것 고침, 2026-12-13)
   const H=c.hand,mix=(a,b)=>[a[0]*e+b[0]*(1-e),a[1]*e+b[1]*(1-e),a[2]*e+b[2]*(1-e)];
   if(H==='hip'){aimBone(K,'upperarm_r','lowerarm_r',[-.55,-.8,-.2],e);aimBone(K,'lowerarm_r','hand_r',[.85,-.35,.2],e);aimBone(K,'upperarm_l','lowerarm_l',[.55,-.8,-.2],e);aimBone(K,'lowerarm_l','hand_l',[-.85,-.35,.2],e)}
   else if(H==='knee'){aimBone(K,'upperarm_r','lowerarm_r',[-.12,-.75,.65],e);aimBone(K,'lowerarm_r','hand_r',[.05,-.95,.3],e);aimBone(K,'upperarm_l','lowerarm_l',[.12,-.75,.65],e);aimBone(K,'lowerarm_l','hand_l',[-.05,-.95,.3],e)}
   else if(H==='kik'||H==='head'){   // 팔 두 마디 IK. kik: 손으로 무릎 짚기(무릎 위 ku·바깥 ko·앞 kf m, 팔꿈치 바깥 뒤로) / head: 두 손으로 뒷머리 잡기(머리 뼈에서 옆 hx·위 hy·뒤 hz m, 팔꿈치 옆으로 활짝)
     K.root.updateMatrixWorld(true);const ri=_hq2.copy(K.root.quaternion).invert(),[S,E,T,N,P,X]=_kik,bd=v=>[v.x,v.y,v.z];
     for(const sd of ['l','r']){const sg=sd==='l'?1:-1;B['upperarm_'+sd].getWorldPosition(S);B['lowerarm_'+sd].getWorldPosition(E);B['hand_'+sd].getWorldPosition(X);const L1=S.distanceTo(E),L2=E.distanceTo(X);
-      if(H==='head'){B.head.getWorldPosition(T);T.add(X.set(sg*(c.hx??.07),c.hy??.1,-(c.hz??.12)).applyQuaternion(B.head.getWorldQuaternion(_hq)))}
+      if(H==='head'){B.head.getWorldPosition(T);let ox=c.hx??.07,oy=c.hy??.1,oz=-(c.hz??.12);if(ru>0&&RP){const k=Math.min(1,ru/.55),seg=k<.5?0:1,f=k<.5?k*2:(k-.5)*2,s3=f*f*(3-2*f),A=seg?RP[0]:[ox,oy,oz],Bp=RP[seg];ox=A[0]+(Bp[0]-A[0])*s3;oy=A[1]+(Bp[1]-A[1])*s3;oz=A[2]+(Bp[2]-A[2])*s3}T.add(X.set(sg*ox,oy,oz).applyQuaternion(B.head.getWorldQuaternion(_hq)))}
       else{B['calf_'+sd].getWorldPosition(T);T.add(X.set(sg*(c.ko??.03),c.ku??.1,c.kf??.05).applyQuaternion(K.root.quaternion))}
       N.subVectors(T,S);const D=Math.min(N.length(),(L1+L2)*.999);N.normalize();const a=(L1*L1-L2*L2+D*D)/(2*D),h=Math.sqrt(Math.max(0,L1*L1-a*a));
       P.set(sg,H==='head'?.25:-.3,H==='head'?.1:-.4).applyQuaternion(K.root.quaternion);P.addScaledVector(N,-P.dot(N)).normalize();E.copy(S).addScaledVector(N,a).addScaledVector(P,h);T.copy(S).addScaledVector(N,D);
       aimBone(K,'upperarm_'+sd,'lowerarm_'+sd,bd(X.subVectors(E,S).applyQuaternion(ri)),e);aimBone(K,'lowerarm_'+sd,'hand_'+sd,bd(X.subVectors(T,E).applyQuaternion(ri)),e);
-      if(H==='head'&&B['middle_01_'+sd]){if(c.palm)palmOn(K,sd,sg,c,e);else aimBone(K,'hand_'+sd,'middle_01_'+sd,[-sg,.15,-.35],e)}}}   // 손끝은 머리 가운데로(깍지) / palm: 손바닥을 펴서 뒤통수에 댐
+      if(H==='head'&&B['middle_01_'+sd]){if(c.palm)palmOn(K,sd,sg,c,ru>0?e*Math.max(0,1-ru*1.4):e);else aimBone(K,'hand_'+sd,'middle_01_'+sd,[-sg,.15,-.35],e)}}}   // 손끝은 머리 가운데로(깍지) / palm: 손바닥을 펴서 뒤통수에 댐
   else if(H==='up'){aimBone(K,'upperarm_r','lowerarm_r',[-.35,.9,.1+.15*s],e);aimBone(K,'lowerarm_r','hand_r',[.3,.95,0],e);aimBone(K,'upperarm_l','lowerarm_l',[.55,-.8,-.2],e);aimBone(K,'lowerarm_l','hand_l',[-.85,-.35,.2],e)}
   K.root.updateMatrixWorld(true);
 }
