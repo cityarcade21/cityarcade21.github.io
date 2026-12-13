@@ -19,6 +19,8 @@ STC = [list(c) for c in M.STC]
 STC[1] = [('r', 'chest', json.loads(os.environ.get('BSTC', '{"dy":0.04,"dz":-0.03,"hand":"coverflat"}'))), STC[1][1]]
 for i, o in enumerate(json.loads(os.environ.get('CRO', '[null,null,null]'))):   # 아래 가리기 손(전신 컷에서 세리나 손가락 틈)
     if o is not None: STC[i] = [STC[i][0], (STC[i][1][0], 'crotch', o)]
+for i, o in enumerate(json.loads(os.environ.get('CH', '[null,null,null]'))):   # 가슴 가리기 손 값 덧씌움(dx 바깥쪽으로·dy·dz·hl)
+    if o is not None: STC[i] = [(STC[i][0][0], 'chest', dict(STC[i][0][2], **o)), STC[i][1]]
 UP = [0.1, 2.4, -0.3]
 # 키: 사람마다 (시선, 표정, 기울기)
 K = {
@@ -30,7 +32,8 @@ K = {
 }
 LEAN = json.loads(os.environ.get('LEAN', '[0,0,0]'))   # 사람마다 윗몸 앞으로 숙임(도)
 LEGS = json.loads(os.environ.get('LEGS', '[0,0,0]'))   # 사람마다 다리 더 모음(도, STANDPOST 5.5도에 더함)
-LEGJS = "window.LEGADD=(i,a)=>{use(i);const {BB,qa,Z}=__S;for(const [n,sg] of [['l',1],['r',-1]]){BB['thigh_'+n].quaternion.multiply(qa(Z,-sg*a));BB['foot_'+n].quaternion.multiply(qa(Z,sg*a))}__S.g2.updateWorldMatrix(true,true)};"
+LEGJS = "window.LEGADD=(i,a)=>{use(i);const {BB,qa,Z}=__S;for(const [n,sg] of [['l',1],['r',-1]]){BB['thigh_'+n].quaternion.multiply(qa(Z,-sg*a));BB['foot_'+n].quaternion.multiply(qa(Z,sg*a))}__S.g2.updateWorldMatrix(true,true)};window.LEGK=(i,n,f,a,k,r,t)=>{use(i);const {BB,qa,X,Y,Z}=__S;const sg=n=='l'?1:-1;BB['thigh_'+n].quaternion.multiply(qa(Z,-sg*a)).multiply(qa(Y,-sg*r)).multiply(qa(X,-f));BB['calf_'+n].quaternion.multiply(qa(X,k));BB['foot_'+n].quaternion.multiply(qa(X,f-k+t)).multiply(qa(Z,sg*a));__S.g2.updateWorldMatrix(true,true)};"
+KNEE = json.loads(os.environ.get('KNEE', '[null,null,null]'))   # 사람마다 한쪽 무릎 넣어 서기 [허벅지 앞으로, 안으로, 무릎 굽힘, 허벅지 안쪽 돌림, 발끝 내림, 다리 'l'|'r'(기본 l: EXPO 점이 x -0.2쪽이라 왼 무릎이 덮음)](도)
 # 극장7 대사 판(VAR=C 베스 공주병 · D 케이·잭 떡밥): 키 표정·시선만 바꿈(가리기·몸 그대로)
 VARS = {
     'C': {'k1': [None, (H[2], [['glare', 0.8], ['frown', 0.5]], None), None],   # 베스 "How dare she! I'm a princess!"
@@ -45,7 +48,7 @@ for n, row in VARS.get(os.environ.get('VAR', ''), {}).items():
         if v: K[n][i] = (v[0], v[1], v[2] if v[2] is not None else K[n][i][2])
 for n, ks in K.items():
     st = {i: {'look': [round(x, 3) for x in ks[i][0]], 'fm': ks[i][1], 'lean': [ks[i][2][0] + LEAN[i], ks[i][2][1], ks[i][2][2]]} for i in range(3)}
-    E.S(n, [list(p) for p in PS], [None] * 3, [0, 1, 3], [0, 1, 0], 40, ["LEGADD(%d,%s);" % (i, LEGS[i]) for i in range(3) if LEGS[i]] + [M.cvjs(i, STC[i]) for i in range(3)] + ["window.__SITF=[0,0,0];"], stand=st)
+    E.S(n, [list(p) for p in PS], [None] * 3, [0, 1, 3], [0, 1, 0], 40, ["LEGADD(%d,%s);" % (i, LEGS[i]) for i in range(3) if LEGS[i]] + ["LEGK(%d,'%s',%s);" % (i, KNEE[i][5] if len(KNEE[i]) > 5 else 'l', ','.join(str(x) for x in (KNEE[i] + [0, 0])[:5])) for i in range(3) if KNEE[i]] + [M.cvjs(i, STC[i]) for i in range(3)] + ["window.__SITF=[0,0,0];"], stand=st)
 M.KEYS = {n: [(PS[i], None, STC[i], ks[i][1], 0) for i in range(3)] for n, ks in K.items()}
 M.KN = list(K)
 def sg(*a): return [(t0, t0 + d, x, y, 1.0) for (t0, d, x, y) in a]   # (시작, 길이, 키A, 키B)
