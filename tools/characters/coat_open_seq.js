@@ -9,7 +9,7 @@ const scene={people:[{id:'ember',x:0,z:0,yaw:0,t:.9,w:{fin:7,fins:null}}],title:
  await p.addScriptTag({url:`http://127.0.0.1:${PORT}/tools/characters/coat_open.js`});
  await p.evaluate(`(${require('./reel_room3d.js').toString()})()`);await p.addStyleTag({content:'#t{display:none}html,body{background:#1a1416!important}'});
  for(let i=0;i<N;i++){const o=i/(N-1);await p.evaluate(o=>{const G=__GP,P=G.P[0],K=P.K,W=P.W,T=G.T;if(!P.R0)P.R0={l:{r:W.arm,f:W.fwd,e:W.el,t:0},r:{r:W.arm,f:W.fwd,e:W.el,t:0}};
-   CoatOpen.set(P,o);const rp=K.root.position.clone();K.root.position.set(0,0,0);W.pl={...P.R0.l};W.pr={...P.R0.r};W._x={head:[2-4*o,0,2],spine:[-3*o,0,0]};G.poseX(K,W,P.o.t,null,0);
+   CoatOpen.set(P,o);const rp=K.root.position.clone();K.root.position.set(0,0,0);W.pl={...P.R0.l};W.pr={...P.R0.r};W.fin=7+38*Math.min(1,o*4);W._x={head:[2-4*o,0,2],spine:[-3*o,0,0]};G.poseX(K,W,P.o.t,null,0);
    const k=Math.min(1,o*4);   // 처음 1/4 동안 손이 깃으로 올라감
    for(const s of ['l','r']){const sg=s==='l'?1:-1,g=CoatOpen.grip(P,s);if(!g)continue;const w=[g[0]+sg*.15,g[1]-.55,g[2]+.45],pp=[g[0]-sg*.25,g[1]+.1,g[2]+.35];
     G.solveArm(K,W,s,{w,p:pp,out:0,back:0},P.o.t,null,0);const A=W['p'+s],R=P.R0[s];W['p'+s]={r:R.r+(A.r-R.r)*k,f:R.f+(A.f-R.f)*k,e:R.e+(A.e-R.e)*k,t:R.t+(A.t-R.t)*k}}
