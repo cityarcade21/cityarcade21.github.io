@@ -70,7 +70,7 @@ def compose(W,FT):
             l=cur(t)
             if l and l['shot']=='black' and EN:d.text((540,1560),l['en'],font=ImageFont.truetype(K9,64),fill=(255,255,255),anchor='mm',stroke_width=7,stroke_fill=(0,0,0))
             elif l and l['shot']=='black':d.text((540,1560),l['ko'],font=ImageFont.truetype(K9,64),fill=(255,255,255),anchor='mm',stroke_width=7,stroke_fill=(0,0,0));d.text((540,1640),l['en'],font=ImageFont.truetype(K9,32),fill=(200,215,255),anchor='mm',stroke_width=4,stroke_fill=(0,0,0))
-            if t>T['total']-1.0:d.text((540,1800),'cityarcade21.github.io',font=ImageFont.truetype(K9,44),fill=(235,242,255),anchor='mm')
+            if t>T['total']-1.0:d.text((540,1800),'cityarcade21.com',font=ImageFont.truetype(K9,44),fill=(235,242,255),anchor='mm')
         else:
             im=Image.open(f'{W}/raw/{n:05d}.png').convert('RGBA')
             top=Image.new('RGBA',(1080,380),(5,8,20,0));g=Image.linear_gradient('L').rotate(180).resize((1080,380));top.putalpha(Image.eval(g,lambda v:int(v*.5)));im.alpha_composite(top)
