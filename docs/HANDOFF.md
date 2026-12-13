@@ -4,6 +4,11 @@
 2026-12-04에 사용량을 줄이려고 짧게 나눴습니다. **이 문서만 읽고 시작하고, 아래 "주제별 문서"는 그 주제를 고칠 때만 읽습니다.**
 
 
+## 세리나비키니4 (2026-12-13) — 케이·베스 옷 ①~⑦ 끝
+- 브랜치 `claude/sweet-cerf-ya05l9`. ②~⑦을 고치고 배포 요청 보냄(반영은 `git fetch origin main` 후 CHANGELOG·실제 주소 VERSION으로 확인하고 https://cityarcade21.com/dance/?t=2.0&c=kay&fit=kal_01&s=1.6&b=.8 등을 열어 본 뒤 사용자에게 알리기). 방법·값은 CHANGELOG "세리나비키니4" 줄
+- 남은 흠: 베스 롱드레스 어깨(그대로 둠), 반바지 다리 안쪽 밑단 톱니 조금, 오프숄더 니트 밑단 앞 가는 흰 선 2개(치마 안단이 허벅지를 뚫음), 군복 벨트 뒤 가운데 작은 끊김, 롱드레스 뒤 겨드랑이에 접힌 소매 그늘
+- 찍기: 스크래치에 shot.js(`node shot.js <앞이름> <인물> <옷 id> "t,각도,뼈,dx,dy,거리;..." [쿼리] [포트]`)·dbg.js(조각 숨기기·철사로 원인 가리기)를 만들어 씀. 시험 쿼리: `ss= tm= col= nonk nocov nosh sh= shz= notuck tk= nopants bl=`
+
 ## 세리나비키니3 → "세리나비키니4"(Fable) 인수인계 (2026-12-13)
 - 브랜치 `claude/sweet-cerf-ya05l9`. 세리나 회색 비키니 2차는 0.405로 배포됨(실제 주소 파일이 커밋 6a34ac2와 같음을 확인). 아래 ①②는 **아직 배포 요청 안 함**(③~⑦까지 끝난 뒤 한 번에, 또는 사용자가 "지금 배포"라고 하면 바로)
 - **끝난 것** ① 케이 흰 비키니 탑: 빠진 살 채움(`bikiniwide_under.json`, `tools/dance_under_skin.py bikiniwide 2.4,3.2,6.6`, dance.js UNDER) + 이 옷만 ClothFix 끔 + 탑 전체를 몸 면에 붙임·목끈·컵 옆 매듭 꼬리 폄(CHANGELOG "세리나비키니3" 줄에 순서). 케이 옷에 game_* 도구를 쓰는 법: `game_kay_combo.py pack <옷> <임시>` → 도구 → `unpack <옷> <임시> <조각>`
