@@ -41,9 +41,11 @@ def font(p, sz):
 def fit(d, t, p, sz, w=1820):
     while sz > 20 and d.textlength(t, font=font(p, sz)) > w: sz -= 2
     return font(p, sz)
+import re
+def NONAME(x): return re.sub(r'^[^:：]{1,14}[:：]\s*', '', x)   # 자막에 말하는 사람 이름 빼기(2026-12-13 사용자 요청)
 def subat(t):
     for (t0, t1, en, ko) in m['subs']:
-        if t0 <= t < t1: return en, ko
+        if t0 <= t < t1: return NONAME(en), NONAME(ko)
     return None
 def title_img(t):
     im = Image.new('RGB', (1920, 1080), 'black'); d = ImageDraw.Draw(im)
