@@ -263,3 +263,10 @@
 - 이 영상은 Fable 머리카락(haircol.js)·무릎 고침 전 상태로 찍음. ep1b_anim.py의 HELPX에 haircol.js가 없음 → 다시 찍으려면 HELPX에 haircol.js를 넣고 프레임마다 HAIRCOL 호출이 필요한지 확인
 - 같은 브랜치에서 '감독11' 세션이 새 대본 1화 '깨어남' 영상(감독판: 앉아 졸다 깸, 무릎 끌어안기)을 따로 만듦 → 겹치는 일
 - 사용자에게 번호로 물을 것: 1 Fable 머리카락·무릎 고침 넣어 이 영상 다시 찍기(권장) 2 감독11 새 대본 영상을 1화로 쓰고 이 영상은 참고 3 두 영상 장점 합치기(새 대본 흐름 + 이 움직임) 4 1·3 전부
+## 감독11 → "감독12" 인수인계 (2026-12-13)
+- 브랜치 `claude/keen-gauss-tlavo7`. 사용자: 전개가 느려 1회부터 대본 다시 → 10화를 5화로 줄인 새 줄기 승인(위 "1화 새판 깨어남 영상" 칸). 2~5화 대사 원문은 감독11 대화에만 있음 → 아래에 줄거리만: 2 열쇠(세리나 어깨 주황 빛이 말함 "Three of you. One key." → 케이가 문 안에 손을 넣어 열쇠 → "Not that door. The floor." → "Something stays." 베스 티아라가 남음 → 바닥 문 계단 → "Bring the fire girl." "...Fire girl?") 3 세 문(돌방 화로, 문 셋 "Each one costs." "Something you love." 세리나 불을 빼앗김 "Then I want a refund." 불 속 소녀 "I was the fire girl. Before you.") 4 둘째 문(불 되찾기, "The second. Carry me out." 탈출, 같은 방, 티아라 없음, 노크, 'kw' "Kay. Let me out." "That's my voice." "Now you know how I got here.") 5 차가운 손(문 너머가 진짜 케이, 우리 케이는 2화 손 넣을 때 생긴 복제, "This one's warm." "...the copy." "Like me.")
+- **1화는 감독판(노출 가능)**: 사용자 "가리는 성격들이 아닌데 극장판(인스타판)은 할 수 없이 가린 것". 감독판은 가리지 않고 자연스럽게. 처음부터 앉은 채 졸다 깸(쓰러져 누운 장면 없음) → 앉아서 대화 → 픽시가 떨어질 때 일어나 서서 연기. 대사 3·4 "Eyes up, Kay." / "They are up."
+- 어깨(사용자 지적 "팔 들 때·어깨선 이상"): 새 팔 도구는 꼭 IKAPPLY를 거칠 것(쇄골 자동 올림). ep1n.py는 서기 팔을 anim6 P['D'] + side()로, 앉은 손은 REST(허벅지 위). 비교 A/B 보냄, 영상 다시 보냄(스크래치)
+- 다시 찍기: `rebuild_models.sh <S>` → `<S>/v1n`에 ep1n_lines.json을 lines.json, Kokoro 링크, tts.py → `FXL="wrist.js gest_hands.js fx_ep2.js fx_ep3.js wake.js haircol.js fx_ep1n.js" bash render_ep.sh 1n <S>`. 시험 몇 장은 `python3 ep1n.py out.json <S>/v1n t1,t2` → mk_ep1.py(HELPX 같은 목록) → group.js
+- 남은 흠: 문틈 눈 컷 벽이 밝게 뜸, "Fire!" 불 컷은 뒤에서라 세리나 얼굴 안 보임, 세리나가 케이 쪽으로 고개 돌릴 때 상체 비틀림
+- 사용자에게 번호로 물을 것: 1 2화 "열쇠" 스크린샷부터(권장) 2 1화 남은 흠 3 인스타판(가린 판) 1화 4 전부 다. 대본은 짓고 보여 준 뒤, 장면은 스크린샷부터(사용자 "스샷부터")
