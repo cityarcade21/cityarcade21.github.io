@@ -1214,3 +1214,4 @@
 - 들어온 경로: 예전 주소 cityarcade21.github.io에서 넘어온 방문을 바깥 경로로 세지 않음(도메인 변경, 사용자 요청).
 - (0.408) 2026-12-13 배포: 통계 '들어온 경로'에서 예전 주소 cityarcade21.github.io를 우리 사이트로 취급
 - 통계: 시트의 클로드 테스트 기록 정리, Code.gs가 테스트 기록을 저장하지 않게 함(사용자 선택).
+- 관리자 2026-12-13: 방문 기록에 첫 화면 행동(ev: open·ready·tap·누른 버튼·hide·leave 초) 추가. index.html STATS, Code.gs visits ev 열

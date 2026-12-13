@@ -6325,7 +6325,12 @@ const STATS=(()=>{const URL_=window.STATS_URL||'',PK='ca-player';
   if(me&&!me.sent)sendMe();   // 주소가 없던 때 입력했으면 주소가 생긴 뒤 보낸다
   // 방문: 페이지를 열 때마다 한 줄. 어디까지 갔는지(title → signup → started)와 머문 시간을 고쳐 보낸다
   const visId=rid(),t0=Date.now();let stage='title';
-  const visit=b=>post(Object.assign({type:'visit',vid,visId,pid:me?me.pid:'',city:CITY.id,version:VERSION,orient:orient(),stage,staySec:Math.round((Date.now()-t0)/1000)},env),b);
+  // 첫 화면 행동 기록(2026-12-13): 이름@초를 ,로 이어 visits.ev에 보낸다(중복 이름은 처음 한 번만, 최대 200자)
+  const evs=[],evSet={};const ev=n=>{if(evSet[n])return;evSet[n]=1;evs.push(n+'@'+((Date.now()-t0)/1000).toFixed(1))};
+  ev('open');const evRdy=setInterval(()=>{if(window.__cityReady){ev('ready');clearInterval(evRdy)}},200);
+  addEventListener('pointerdown',e=>{ev('tap');const t=e.target&&e.target.closest?e.target.closest('#tapStart,#start,#chGo,#cpBack,#cpChar'):null;if(t)ev('t_'+t.id)},true);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)ev('hide')});addEventListener('pagehide',()=>ev('leave'));
+  const visit=b=>post(Object.assign({type:'visit',vid,visId,pid:me?me.pid:'',city:CITY.id,version:VERSION,orient:orient(),stage,staySec:Math.round((Date.now()-t0)/1000),ev:evs.join(',')},env),b);
   setTimeout(()=>visit(),1500);
   // 판(세션): 출발할 때 만들고, 2분마다·화면을 떠날 때 플레이 기록을 고쳐 보낸다
   let sid=null,cash0=0,play=0,lastSent=0,hour0=0,jobs={},bust=0,maxStars=0,dist=0,lx=null,lz=null;
