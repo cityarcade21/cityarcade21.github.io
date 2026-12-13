@@ -95,23 +95,32 @@ const scene={people,title:'',cam:{z:100,y:31,ly:12.5,fov:19}};
   const close=(k,t)=>{const l=lines[k],c=shot(k);TNOW=t;const h=Hd(l.id),d0=[WIDE.p[0]-h[0],WIDE.p[1]-h[1],WIDE.p[2]-h[2]],n=Math.hypot(...d0),u=d0.map(v=>v/n),a=(c.a+c.dir*1*Math.min(3,(t-l.s)))*DG,cs=Math.cos(a),sn=Math.sin(a);
    const dx=u[0]*cs+u[2]*sn,dz=-u[0]*sn+u[2]*cs;return {p:[h[0]+dx*33,h[1]+u[1]*33,h[2]+dz*33],l:[h[0],h[1]-2.4,h[2]]}};
   const wideAt=t=>{const a=Math.sin(t*.1)*3*DG;return {p:[100*Math.sin(a),31,100*Math.cos(a)],l:[0,12.5,0]}};   // 넓게 볼 때도 천천히 좌우로
-  const dur=l=>l.shot==='whip'?.5:l.shot==='wide'?1.3:.9,mix=(a,b,k)=>({p:a.p.map((x,i)=>x+(b.p[i]-x)*k),l:a.l.map((x,i)=>x+(b.l[i]-x)*k)});
+  // 블랙레이 끼어들기: 빠르게 돌리지 않고 천천히 빠지며 앞사람과 둘이 한 화면에(2026-12-13 사용자 B안: 정신없음)
+  const isPair=k=>k>0&&lines[k].id==='blackred'&&lines[k].shot==='whip';
+  const pair=(k,t)=>{TNOW=t;const a=Hd(lines[k-1].id),b=Hd('blackred'),m=[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2],dx=a[0]-b[0],dz=a[2]-b[2];
+   let best=null;for(let th=-35;th<=35;th+=5){const r=th*DG,lat=Math.abs(dx*Math.cos(r)-dz*Math.sin(r));if(lat<3)continue;if(!best||lat<best.lat)best={r,lat}}
+   if(!best)best={r:0,lat:Math.abs(dx)};const D=Math.max(36,(best.lat*1.25+7)/.187),el=.18;
+   return {p:[m[0]+Math.sin(best.r)*D*Math.cos(el),m[1]+D*Math.sin(el),m[2]+Math.cos(best.r)*D*Math.cos(el)],l:[m[0],m[1]-2.6,m[2]]}};
+  const dur0=l=>l.shot==='whip'?.5:l.shot==='wide'?1.3:.9,dur=l=>{const k=lines.indexOf(l);return isPair(k)||isPair(k-1)?1.1:dur0(l)},mix=(a,b,k)=>({p:a.p.map((x,i)=>x+(b.p[i]-x)*k),l:a.l.map((x,i)=>x+(b.l[i]-x)*k)});
   const camAt=t=>{let c=wideAt(t);for(let k=0;k<lines.length;k++){const l=lines[k];if(l.shot==='black')break;const st=k===0?0:l.s-dur(l)*.6-.05;if(t<st)break;
-     let tg=l.shot==='wide'?wideAt(t):close(k,t);if(k===0){const e=sm((t-l.s)/(l.e-l.s+.5));tg=mix(wideAt(t),close(k,t),.55*e)}
+     let tg=l.shot==='wide'?wideAt(t):isPair(k)?pair(k,t):close(k,t);if(k===0){const e=sm((t-l.s)/(l.e-l.s+.5));tg=mix(wideAt(t),close(k,t),.55*e)}
      c=mix(c,tg,sm((t-st)/dur(l)))}TNOW=t;return c};
   const L=(a,b,k)=>({r:a.r+(b.r-a.r)*k,f:a.f+(b.f-a.f)*k,e:a.e+(b.e-a.e)*k,t:a.t+(b.t-a.t)*k});
-  const armOf=(P,s,g,t)=>{if(!g)return P.R[s];const v=P.S[s+g];if(!v)return P.R[s];if(v.length>1){const o=.5+.5*Math.sin(t*2*Math.PI*1.5);return L(v[0],v[1],o)}return v[0]};
+  // 사람마다 고개 돌림·손 흔들기의 빠르기와 시작 시간을 조금씩 다르게(2026-12-13 사용자: 다 같이 똑같이 움직이면 어색)
+  const VR={};G.P.forEach((P,n)=>{const r=q=>{const x=Math.sin((n+1)*12.9898+q*78.233)*43758.5453;return x-Math.floor(x)};
+   VR[P.o.id]={lag:.05+.45*r(1),rate:.08+.17*r(2),wd:.5*r(3),wr:.25+.35*r(4),hz:1.15+.8*r(5),ph:6.28*r(6),ar:.3+.25*r(7)}});
+  const armOf=(P,s,g,t)=>{if(!g)return P.R[s];const v=P.S[s+g];if(!v)return P.R[s];if(v.length>1){const V=VR[P.o.id],o=.5+.5*Math.sin(t*2*Math.PI*V.hz+V.ph);return L(v[0],v[1],o)}return v[0]};
   window.__frame=t=>{TNOW=t;let sp=null;for(const l of lines)if(t>=l.s-.15&&t<=l.e+.35)sp=l;
-   for(const P of G.P){const id=P.o.id,o=P.o;let op=0,rd=0,nod=0;
+   for(const P of G.P){const id=P.o.id,o=P.o,V=VR[id];let op=0,rd=0,nod=0;let spv=null;for(const l of lines)if(t-V.lag>=l.s-.15&&t-V.lag<=l.e+.35)spv=l;
     for(let k=0;k<lines.length;k++){const l=lines[k];if(l.id!==id||t<l.s||t>l.e)continue;const tr=__tr[k],j=Math.round((t-l.s)*60);op=tr.open[j]||0;rd=tr.round[j]||0;
      let em=0;for(let q=j-9;q<=j+9;q++)em+=tr.open[q]||0;nod=1.4*em/19}
     P.mo.set(op,rd);const S=stAt(id,t);
-    let tgt=0;if(sp&&sp.id!==id){const hs=Hd(sp.id);tgt=Math.atan2(hs[0]-S.x,hs[2]-S.z)/DG-S.y;while(tgt>180)tgt-=360;while(tgt<-180)tgt+=360;tgt=Math.max(-40,Math.min(40,tgt))}
+    let tgt=0;if(spv&&spv.id!==id){const hs=Hd(spv.id);tgt=Math.atan2(hs[0]-S.x,hs[2]-S.z)/DG-S.y;while(tgt>180)tgt-=360;while(tgt<-180)tgt+=360;tgt=Math.max(-40,Math.min(40,tgt))}
     else{tgt=Math.max(-30,Math.min(30,-S.y*.6))}   // 말하는 사람 쪽으로(아니면 카메라 쪽으로) 고개
-    if(S.walk)tgt=0;P.look+=(tgt-P.look)*.2;
+    if(S.walk)tgt=0;P.look+=(tgt-P.look)*V.rate;
     const ev=EV[id];let cur={l:P.R.l,r:P.R.r};
-    for(let k=0;k<ev.length;k++){const e=ev[k];if(t<e[0])break;const k2=sm((t-e[0])/.4);for(const s of ['l','r'])cur[s]=L(cur[s],armOf(P,s,e[1][s],t),k2)}
-    if(id!=='blackred'&&id!=='pixie'&&t>WAVE[0]&&t<WAVE[1]+.5){const k2=sm((t-WAVE[0])/.35)*(1-sm((t-WAVE[1])/.4)),sd=id==='pixie'?'l':(o.x<0?'r':'l');cur[sd]=L(cur[sd],armOf(P,sd,'wave',t),k2)}
+    for(let k=0;k<ev.length;k++){const e=ev[k];if(t<e[0])break;const k2=sm((t-e[0])/V.ar);for(const s of ['l','r'])cur[s]=L(cur[s],armOf(P,s,e[1][s],t),k2)}
+    if(id!=='blackred'&&id!=='pixie'&&t>WAVE[0]+V.wd&&t<WAVE[1]+.5+V.wd){const k2=sm((t-WAVE[0]-V.wd)/V.wr)*(1-sm((t-WAVE[1]-V.wd)/(V.wr+.1))),sd=id==='pixie'?'l':(o.x<0?'r':'l');cur[sd]=L(cur[sd],armOf(P,sd,'wave',t),k2)}
     let legs=null,bob=0,spine=[0,0,0];
     if(S.walk){const w=2*Math.PI*S.ph,A=S.amp,sw=Math.sin(w);   // 걷기: 다리 앞뒤, 앞으로 나가는 다리는 무릎 굽힘, 팔은 반대로 흔듦
      legs={l:[24*sw*A,0,A*32*Math.max(0,Math.cos(w)),0],r:[-24*sw*A,0,A*32*Math.max(0,-Math.cos(w)),0]};bob=.22*A*Math.abs(Math.cos(w));spine=[4*A,6*sw*A,0];
