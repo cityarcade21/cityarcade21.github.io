@@ -321,3 +321,9 @@ if os.environ.get('NOWRINKLE') != '1':
     NL = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'nasolabial.py')
     subprocess.run([sys.executable, NL, OUT + '/princess.json', OUT + '/princess.json', '1.0', '16', '75'], check=True)
     subprocess.run([sys.executable, NL, 'tex', OUT + '/p_body.jpg', OUT + '/p_body.jpg', '1', '90', '3', '26', '86'], check=True)
+    # 안어색 다듬기(같은 날 사용자 요청 "안어색개선", 3회): 입꼬리 아래 그늘·아랫입술 밑 골·턱선 윤곽 펴기, 아래 속눈썹 짧게, 눈 밑 다크서클
+    BF = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'bess_face.py'); J, BJ = OUT + '/princess.json', OUT + '/p_body.jpg'
+    subprocess.run([sys.executable, BF, 'smooth', J, J, '0.9', '0.9', '0.8', '14'], check=True)
+    subprocess.run([sys.executable, BF, 'tex2', BJ, BJ, '1', '1', '3', '22'], check=True)
+    subprocess.run([sys.executable, BF, 'lowlash', J, J, '0.45'], check=True)
+    subprocess.run([sys.executable, BF, 'undereye', BJ, BJ, '0.9'], check=True)

@@ -5,7 +5,7 @@
 
 
 ## 배스얼굴개선1 (2026-12-14)
-- 브랜치 `claude/stoic-planck-bzo5j7`. **감독판 베스 주름 펴기 C 넣음**: `princess/make_princess.py` 끝에서 저절로 nasolabial.py가 돈다(게임용으로 다시 만들 때는 `NOWRINKLE=1`). 감독판 세션은 group README 순서대로 베스를 다시 만들면 저절로 들어감
+- 브랜치 `claude/stoic-planck-bzo5j7`. **감독판 베스 주름 펴기 C 넣음**: `princess/make_princess.py` 끝에서 저절로 nasolabial.py가 돈다(게임용으로 다시 만들 때는 `NOWRINKLE=1`). 감독판 세션은 group README 순서대로 베스를 다시 만들면 저절로 들어감. 이어서 안어색 3회(입꼬리 아래 그늘·아랫입술 밑 골·턱선 윤곽·아래 속눈썹 짧게·다크서클)도 같은 자리에 넣음. 남긴 것: 눈 밑 눈구멍 모양 그늘 약간, 말할 때 회색 윗니 줄(감독판 말하기 입 값 그대로), 뾰족한 귀(EAR 값)
 - 게임 베스 얼굴 후보(①피부 ②볼 ③표정 ④턱, 각 A~D)는 시안만 보냄, 사용자 답 없음 → 하지 않음. 도구 `tools/characters/makehuman/bess_face.py`(skin·blush·morph(케이 표정 morph를 UV로 옮김)·jaw). 넣으려면 옷 3벌 json(hero·suit·longtee_game)에 같이 넣고 index.html kayFace의 `M.fid!=='kay'` 조건을 베스까지 넓혀야 함
 
 ## 케이배스 팔자주름개선1 → "케이표정개선1" 인수인계 (2026-12-13)

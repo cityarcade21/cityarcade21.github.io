@@ -140,9 +140,137 @@ def jaw(src, dst, kc, kn, ka):
     json.dump(D, open(dst, 'w'), separators=(',', ':'))
     print(dst, 'jaw', kc, kn, ka, '움직인 점', int(mv.sum()), '최대', round(float(np.abs(Q - P).max()), 4))
 
+# 안어색 다듬기(감독판 베스, 2026-12-14): 입꼬리 아래 그늘(MAR)·아랫입술 밑 가로 골(MENT)·턱선·턱 밑 윤곽(3D)을 편다
+MAR = [[(260, 470), (232, 540), (222, 615)]]
+MAR += [[(2 * CX - x, y) for x, y in MAR[0]]]
+MENT = [[(285, 572), (352, 580), (419, 572)]]
+
+def _segw(nx, ny, lines, sig):
+    from nasolabial import seg_d
+    d = min(seg_d((nx, ny), a, b) for L in lines for a, b in zip(L, L[1:]))
+    return math.exp(-(d / sig) ** 2)
+
+def smooth(src, dst, km, kt, kj, it=12):
+    D = json.load(open(src)); m = next(x for x in D['meshes'] if x['name'] == 'body')
+    P = np.array(m['pos'], float); n = len(P)
+    key = {}; g = np.zeros(n, int)
+    for i, p in enumerate(P): g[i] = key.setdefault((round(p[0], 4), round(p[1], 4), round(p[2], 4)), len(key))
+    G = len(key); W = np.zeros(G); Q = np.zeros((G, 3))
+    for i in range(n): Q[g[i]] = P[i]
+    for i, (u, v) in enumerate(m['uv']):
+        nx, ny = rot(u, v)
+        if not (-60 < nx < 860 and 300 < ny < 820): continue
+        lipd = ((nx - CX) / 100) ** 2 + ((ny - 455) / 52) ** 2
+        w = max(km * _segw(nx, ny, MAR, 38), kt * _segw(nx, ny, MENT, 30)) * min(1, max(0, (lipd - 1) / .4))
+        W[g[i]] = max(W[g[i]], w)
+    x, y, z = Q[:, 0], Q[:, 1], Q[:, 2]
+    # 턱선·턱 밑: 아래턱 윤곽 띠(옆·아래), 목 아래로는 안 감
+    wj = _ss(y, 6.42, 6.58) * (1 - _ss(y, 6.86 + .14 * _ss(np.abs(x), .28, .4), 6.98 + .14 * _ss(np.abs(x), .28, .4))) * _ss(z, 0.15, 0.5) * (1 - np.exp(-(x / .1) ** 2) * _ss(y, 6.72, 6.8))
+    skin = np.zeros(G)   # 입 안쪽 면(UV 섬이 얼굴 왼쪽 멀리, nx<-1500)은 빼기
+    for i, (u, v) in enumerate(m['uv']):
+        if rot(u, v)[0] > -1500: skin[g[i]] = 1
+    W = np.maximum(W, kj * wj * skin)
+    idx = np.array(m['idx']).reshape(-1, 3); T = g[idx]
+    nb = [set() for _ in range(G)]
+    for a, b, c in T: nb[a] |= {b, c}; nb[b] |= {a, c}; nb[c] |= {a, b}
+    Q0 = Q.copy(); act = np.where(W > 0.01)[0]
+    for _ in range(int(it)):
+        for lam in (0.6, -0.62):
+            L = np.array([Q[list(nb[i])].mean(0) - Q[i] for i in act])
+            Q[act] += (lam * W[act])[:, None] * L
+    def vnorm(X):
+        fn = np.cross(X[T[:, 1]] - X[T[:, 0]], X[T[:, 2]] - X[T[:, 0]])
+        VN = np.zeros((G, 3))
+        for j in range(3): np.add.at(VN, T[:, j], fn)
+        return VN / (np.linalg.norm(VN, axis=1, keepdims=True) + 1e-12)
+    DN = vnorm(Q) - vnorm(Q0)
+    N = np.array(m['n'], float).reshape(-1, 3)
+    for i in range(n):
+        if W[g[i]] > 0.01: m['pos'][i] = [round(float(a), 5) for a in Q[g[i]]]
+        if np.abs(DN[g[i]]).max() > 1e-4:
+            v = N[i] + DN[g[i]]; N[i] = v / (np.linalg.norm(v) + 1e-12)
+    m['n'] = [round(float(a), 2) for a in N.ravel()]
+    json.dump(D, open(dst, 'w'), separators=(',', ':'))
+    print(dst, 'smooth', km, kt, kj, it, '점', len(act), '최대', round(float(np.abs(Q - Q0).max()), 4))
+
+def tex2(src, dst, km, kt, s1=3.0, s2=22.0):
+    # 입꼬리 아래·아랫입술 밑 띠의 명암 단을 고르게(잔결은 둠)
+    from PIL import Image
+    from scipy.ndimage import gaussian_filter
+    from nasolabial import seg_d
+    A = np.asarray(Image.open(src).convert('RGB'), float); S = A.shape[0]; r = S / 1024
+    nx, ny = _grid(S)
+    def band(lines, sig):
+        d = np.full(nx.shape, 1e9)
+        for L in lines:
+            for (ax, ay), (bx, by) in zip(L, L[1:]):
+                dx, dy = bx - ax, by - ay
+                t = np.clip(((nx - ax) * dx + (ny - ay) * dy) / (dx * dx + dy * dy), 0, 1)
+                d = np.minimum(d, np.hypot(nx - ax - t * dx, ny - ay - t * dy))
+        return np.exp(-(d / sig) ** 2)
+    lip = ((nx - CX) / 104) ** 2 + ((ny - 455) / 56) ** 2
+    M = np.maximum(km * band(MAR, 45), kt * band(MENT, 34)) * np.clip((lip - 1) / .35, 0, 1)
+    M[(nx < -60) | (nx > 860) | (ny < 300) | (ny > 820)] = 0
+    ok = (lip > 1.15).astype(float)
+    def lp(X, s):
+        w = gaussian_filter(ok, s * r) + 1e-6
+        return np.stack([gaussian_filter(X[..., c] * ok, s * r) for c in range(3)], -1) / w[..., None]
+    out = A + M[..., None] * (lp(A, s2) - lp(A, s1))
+    Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).save(dst, quality=92)
+    print(dst, 'tex2 최대 변화', round(float(np.abs(out - A).max()), 1))
+
+def undereye(src, dst, k, s2=26.0):
+    # 눈 밑 다크서클: 아래 눈꺼풀 밑 반달 띠의 어두운 명암만 둘레 평균으로(눈·속눈썹 자리는 안 건드림)
+    from PIL import Image
+    from scipy.ndimage import gaussian_filter
+    A = np.asarray(Image.open(src).convert('RGB'), float); S = A.shape[0]; r = S / 1024
+    nx, ny = _grid(S)
+    M = np.zeros(nx.shape)
+    for cx in (172, 2 * CX - 172):
+        eye = ((nx - cx) / 92) ** 2 + ((ny - 88) / 30) ** 2
+        cres = np.exp(-(((nx - cx) / 95) ** 2 + ((ny - 140) / 32) ** 2))
+        M = np.maximum(M, cres * np.clip((eye - 1) / .5, 0, 1))
+    M *= k
+    ok = (M < .9 * k + 1).astype(float)
+    lo = np.stack([gaussian_filter(A[..., c], s2 * r) for c in range(3)], -1)
+    hi = np.stack([gaussian_filter(A[..., c], 2.5 * r) for c in range(3)], -1)
+    d = lo - hi
+    out = A + M[..., None] * np.clip(d, 0, None)   # 둘레보다 어두운 만큼만 밝힘
+    Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).save(dst, quality=92)
+    print(dst, 'undereye', k, '최대 변화', round(float(np.abs(out - A).max()), 1))
+
+def lowlash(src, dst, k):
+    # 아래 속눈썹 짧게: 아래 속눈썹 조각(눈 가운데보다 아래)을 뿌리 쪽으로 k배로 줄임(회색으로 길게 처져 눈 밑 그늘처럼 보임)
+    D = json.load(open(src)); M = {m['name']: m for m in D['meshes']}
+    L = np.array(M['lashes']['pos'], float); E = np.array(M['eyes']['pos'], float)
+    idx = np.array(M['lashes']['idx']).reshape(-1, 3)
+    par = list(range(len(L)))
+    def f(a):
+        while par[a] != a: par[a] = par[par[a]]; a = par[a]
+        return a
+    for a, b, c in idx: par[f(a)] = f(b); par[f(b)] = f(c)
+    comp = np.array([f(i) for i in range(len(L))])
+    ey = E[:, 1].min() / 2 + E[:, 1].max() / 2
+    low = np.zeros(len(L), bool)
+    for c in set(comp):
+        s_ = comp == c
+        if L[s_, 1].mean() < ey - .004: low |= s_
+    Q = L.copy()
+    for i in np.where(low)[0]:
+        nb = low & (np.abs(L[:, 0] - L[i, 0]) < .025)
+        r = np.argmax(L[nb, 1]); R = L[nb][r]
+        Q[i, 1] = R[1] + (L[i, 1] - R[1]) * k; Q[i, 2] = R[2] + (L[i, 2] - R[2]) * k
+    M['lashes']['pos'] = [[round(float(a), 5) for a in q] for q in Q]
+    json.dump(D, open(dst, 'w'), separators=(',', ':'))
+    print(dst, 'lowlash', k, '아래 점', int(low.sum()), '/', len(L))
+
 if __name__ == '__main__':
     c, a = sys.argv[1], sys.argv[2:]
     if c == 'skin': skin(a[0], a[1], *(float(x) for x in a[2:]))
     elif c == 'blush': blush(a[0], a[1], float(a[2]))
     elif c == 'morph': morph(*a[:3])
     elif c == 'jaw': jaw(a[0], a[1], *(float(x) for x in a[2:5]))
+    elif c == 'smooth': smooth(a[0], a[1], *(float(x) for x in a[2:6]))
+    elif c == 'lowlash': lowlash(a[0], a[1], float(a[2]))
+    elif c == 'undereye': undereye(a[0], a[1], float(a[2]))
+    elif c == 'tex2': tex2(a[0], a[1], *(float(x) for x in a[2:6]))
