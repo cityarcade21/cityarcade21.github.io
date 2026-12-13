@@ -1116,3 +1116,4 @@
 - 2026-12-13 릴스 '세리나가 K에게: 안 작아' 스크립트 tools/characters/reel_serena_kay.js (대사 C, Room1009 마카오 방 배경, 미리보기 단계)
 - 2026-12-13 세리나·K 릴스 완성(7초 6컷, 3D 침실 빈 벽, 대사 C). 만들기: 서버 8802 켜고 node tools/characters/reel_serena_kay.js <저장.mp4> <목소리폴더 kay.wav·ember.wav>
 - 2026-12-13 세리나·K 릴스 2 완성(15초 11컷, 코트 장면은 K 등에 가림). 만들기: 서버 8802 켜고 node tools/characters/reel_serena_kay2.js <저장.mp4> <목소리폴더 ember1·kay1·ember2·kay2.wav>
+- 2026-12-13 세리나 코트: 손이 깃 끝을 실제로 집게(CoatOpen.hold, 못 닿은 만큼 자락을 손 쪽으로 당김·손가락 굽힘 75), 코트 양면 그리기로 벌린 자락 안쪽 뚫림 없앰. 릴스3은 열림 0~1 다섯 칸 잡기 표(P.GT)

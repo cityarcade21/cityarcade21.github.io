@@ -43,7 +43,7 @@ const scene={people,title:'',rise:0,nofloor:1,cam:{z:40,y:13,ly:10,fov:34}};
   #vg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 55%,rgba(0,0,0,.45) 100%);z-index:2;pointer-events:none}`});
  await p.evaluate(SUB=>{document.body.insertAdjacentHTML('beforeend','<div id="vg"></div>'+SUB.map((s,i)=>`<div class="sub ${s[2]==='K'?'k':'e'}" id="s${i}"><b>${s[2]}</b>${s[3]}</div>`).join(''))},SUB);
  // 입 모양: 대사마다 목소리 → 초당 60칸
- await p.evaluate(({PCM,L})=>{const G=__GP;for(const P of G.P){const id=P.o.id,bn=P.K.M.meshes.find(m=>m.name==='body').pos.length;let body=null;P.K.root.traverse(o=>{if(o.isSkinnedMesh&&!body&&o.geometry.attributes.position.count===bn)body=o});
+ await p.evaluate(({PCM,L})=>{const G=__GP,GF=75;for(const P of G.P){const id=P.o.id,bn=P.K.M.meshes.find(m=>m.name==='body').pos.length;let body=null;P.K.root.traverse(o=>{if(o.isSkinnedMesh&&!body&&o.geometry.attributes.position.count===bn)body=o});
    P.mo=body?Mouth.setup(P.K.M,body.geometry,P.K.B.head,{id,srgb:1}):null;P.clips=[];for(const k in L)if(L[k].id===id)P.clips.push({s:L[k].s,tr:Mouth.track(Mouth.feats(new Float32Array(PCM[k]),16000,60),60,.8)})}},{PCM,L});
  await p.evaluate(([x,y,f,h])=>{if(x!=null)window.AX=+x;if(y!=null)window.AY=+y;window.FORCE=f||null;window.HIDE=h||null},[process.env.AX,process.env.AY,process.env.FORCE,process.env.HIDE]);
  // 카메라 자리: 머리·가슴 위치 기준
@@ -60,20 +60,23 @@ const scene={people,title:'',rise:0,nofloor:1,cam:{z:40,y:13,ly:10,fov:34}};
   Object.assign(SH,{V0:V(15,-4.2,3,32),V1:V(15,4.6,3,32),V2:V(13,-4.4,-3.5,34,-1.2),V3:V(15,-3.6,8,32,-3.4),V4:V(9,-2.6,2.6,22,-1.4),
    V5:V(26,-5.5,4,34,-6),V6:SH.Kc,V7:SH.B,V8:{pos:a(E,[-2.5,9,-9]),look:a(K,[0,-4,0]),fov:36,dr:[0,0,0]},V9:V(7.5,-3.2,2.2,18,-.9)})});
  // 팔 자세 미리 풀기
- await p.evaluate(track=>{const G=__GP;for(const P of G.P){const id=P.o.id,K=P.K,W=P.W,R={};const rp=K.root.position.clone(),ry=K.root.rotation.y;K.root.position.set(0,0,0);K.root.rotation.y=0;
+ await p.evaluate(track=>{const G=__GP,GF=75;for(const P of G.P){const id=P.o.id,K=P.K,W=P.W,R={};const rp=K.root.position.clone(),ry=K.root.rotation.y;K.root.position.set(0,0,0);K.root.rotation.y=0;
    for(const s of ['l','r'])R[s]=W['p'+s]?{...W['p'+s]}:{r:W.arm,f:W.fwd,e:W.el,t:0};
-   const C={},sv=(s,g)=>{const k=s+JSON.stringify(g);if(g==='GRIP'){CoatOpen.set(P,1);const sg=s==='l'?1:-1,q=CoatOpen.grip(P,s);CoatOpen.set(P,0);g={w:[q[0]+sg*.15,q[1]-.55,q[2]+.45],p:[q[0]-sg*.25,q[1]+.1,q[2]+.35],out:0,back:0}}if(!C[k]){G.solveArm(K,W,s,g,P.o.t,null,0);C[k]={...W['p'+s]};W['p'+s]={...R[s]}}return C[k]};
+   const C={},sv=(s,g)=>{const k=s+JSON.stringify(g);if(g==='GRIP')return 'GRIP';if(!C[k]){G.solveArm(K,W,s,g,P.o.t,null,0);C[k]={...W['p'+s]};W['p'+s]={...R[s]}}return C[k]};
+   // 깃 끝을 실제로 잡는 팔 자세·자락 당김을 코트 열림 0~1 다섯 칸으로 미리 계산(2026-12-13 사용자 "자락을 손으로 못 잡고 있음")
+   if(id==='ember'){const f0=W.fin;W.fin=GF;P.GT=[0,.25,.5,.75,1].map(c=>{P.coat&&(P.coat.pull={});const o={};for(const s of ['l','r'])o[s]=CoatOpen.hold(G,P,s,c);return o});W.fin=f0;CoatOpen.set(P,0);for(const s of ['l','r'])W['p'+s]={...R[s]}}
    for(const e of track[id])for(const s in e.arms)e[s+'P']=sv(s,e.arms[s]);
    K.root.position.copy(rp);K.root.rotation.y=ry;P.R=R;P.TR=track[id]}},track);
  await p.evaluate(({DUR,SUB,CUTS,COAT,CLOSE})=>{const G=__GP,sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x),Lr=(a,b,k)=>({r:a.r+(b.r-a.r)*k,f:a.f+(b.f-a.f)*k,e:a.e+(b.e-a.e)*k,t:a.t+(b.t-a.t)*k}),S=Math.sin;
-  window.__frame=t=>{for(const P of G.P){const W=P.W,o=P.o,ph=o.t;let arms={l:P.R.l,r:P.R.r},h=[0,0,0],sp=[0,0,0],mv=[0,0];
+  const gp=(P,s,c)=>{const T=P.GT,x=c*4,i=Math.min(3,Math.floor(x)),u=x-i,a=T[i][s],b=T[i+1][s];return {...Lr(a,b,u),pull:a.pull&&b.pull?{bi:a.pull.bi,d:a.pull.d.map((v,j)=>v+(b.pull.d[j]-v)*u)}:null}};
+  window.__frame=t=>{for(const P of G.P){const W=P.W,o=P.o,ph=o.t;const cc=o.id==='ember'?sm((t-COAT-.1)/.8)*(1-sm((t-CLOSE)/.7)):0,gw={l:0,r:0};let arms={l:P.R.l,r:P.R.r},h=[0,0,0],sp=[0,0,0],mv=[0,0];
     for(const e of P.TR){if(t<e.t)break;const k=sm((t-e.t)/e.d);h=h.map((x,i)=>x+(e.h[i]-x)*k);sp=sp.map((x,i)=>x+(e.sp[i]-x)*k);mv=mv.map((x,i)=>x+(e.mv[i]-x)*k);
-     for(const s of ['l','r']){const a=e.arms[s]?e[s+'P']:P.R[s];arms[s]=Lr(arms[s],a,k)}}
+     for(const s of ['l','r']){const a=e[s+'P']==='GRIP'?gp(P,s,cc):e.arms[s]?e[s+'P']:P.R[s];arms[s]=Lr(arms[s],a,k);gw[s]+=((e[s+'P']==='GRIP'?1:0)-gw[s])*k}}
     let op=0,rd=0;for(const c of P.clips){const i=Math.floor((t-c.s)*60);if(i>=0&&i<c.tr.open.length){op=c.tr.open[i];rd=c.tr.round[i]}}
     const talk=op>0?2.5*op:0,idle=[.6*S(t*1.1*Math.PI+ph),.7*S(t*.9*Math.PI+ph+1)];
     W.pl=arms.l;W.pr=arms.r;const h0=o.head||[0,0,0],s0=o.spine||[0,0,0];W._x={head:[h0[0]+h[0]+talk,h0[1]+h[1],h0[2]+h[2]+idle[1]],spine:[s0[0]+sp[0],s0[1]+sp[1],s0[2]+sp[2]+idle[0]]};
     P.K.root.position.x=(o.x||0)+mv[0];P.K.root.position.z=(o.z||0)+mv[1];
-    if(o.id==='ember'){const c=sm((t-COAT-.1)/.8)*(1-sm((t-CLOSE)/.7));if(c!==P.co){CoatOpen.set(P,c);P.co=c}}
+    if(o.id==='ember'){const key=cc+','+gw.l+','+gw.r;if(key!==P.co){const pl={};for(const s of ['l','r']){const q=gp(P,s,cc).pull;if(q)pl[s]={bi:q.bi,d:q.d.map(x=>x*gw[s])}}CoatOpen.set(P,cc,pl);P.co=key}W.fin=7+68*Math.max(gw.l,gw.r)}
     G.poseX(P.K,W,o.t+t,null,0);if(P.mo)P.mo.set(op,rd)}
    SUB.forEach((s,i)=>{const el=document.getElementById('s'+i),a=Math.min(sm((t-s[0])/.15),1-sm((t-s[1])/.2));el.style.opacity=a;el.style.transform=`translateY(${(1-sm((t-s[0])/.2))*10}px)`});
    let ci=0;for(let i=0;i<CUTS.length;i++)if(t>=CUTS[i][0])ci=i;const c0=CUTS[ci][0],c1=ci+1<CUTS.length?CUTS[ci+1][0]:DUR,u=(t-c0)/(c1-c0),V=window.SH[window.FORCE||CUTS[ci][1]];
