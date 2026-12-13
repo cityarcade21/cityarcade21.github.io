@@ -4,9 +4,10 @@ import sys, os, glob, json
 import soundfile as sf
 from PIL import Image, ImageDraw, ImageFont
 D, NK, V, O = sys.argv[1], int(sys.argv[2]), sys.argv[3], sys.argv[4]; os.makedirs(O, exist_ok=True)
-LS = [2.0, 5.0, 8.0, 11.0]; FPS = 24; N = 360
+LS = json.loads(os.environ.get('LS', '[2.0, 5.0, 8.0, 11.0]')); FPS = 24; N = 360
 KO = ['어떻게 된 거야?', '픽시의 장난이군.', '어떡하지?', '잭이 어떻게든 하겠지.']
 L = json.load(open(V + '/lines.json'))
+if os.path.exists(V + '/ko.json'): KO = json.load(open(V + '/ko.json'))   # 극장7: 대사 판마다 한국어
 SUB = []
 for n, (_, _, en) in enumerate(L):
     a, sr = sf.read(sorted(glob.glob(f'{V}/l{n:02d}_*.wav'))[0]); SUB.append((LS[n] - 0.1, LS[n] + len(a) / sr + 0.4, en, KO[n]))
