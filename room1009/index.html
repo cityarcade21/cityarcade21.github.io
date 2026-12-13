@@ -815,6 +815,13 @@ GEST.bhip=()=>new Promise(res=>{if(!K.BB||!window.__shakeInit){res();return}cons
  const L=lay({w:1,post:(_,now,t)=>{if(st==null)st=t;const u=t-st;if(u<TOT){w.hst=u;w.hs=TOT-u}else w.hs=0;
   K.g.rotation.y=r0+Math.PI*(sm((u-TURN[0])/(TURN[1]-TURN[0]))+sm((u-TOT)/BK));ks(KO,w,1/30);
   if(u>=TOT+BK){LAY.delete(L);K.g.rotation.y=r0;res()}}})});
+// 베스 웨이브 춤(2026-12-13 댄스1, 사용자 후보 A~D 중 D): 두 손 머리 쓸어 올린 채 가슴→허리→골반 물결 + 골반 원, 끝은 허리 손(약 10초). 방 음악 dance일 때 엉덩이춤과 반반(?g=bwave로 고정)
+GEST.bwave=()=>{const H=H100,FI=FI100,F=F100,at=(h,d)=>[h[0],h[1].map((v,i)=>v+(d?d[i]:0)),h[2]],sn=(f,t,p=0)=>Math.sin(Math.PI*2*(f*t+p)),w=.7;
+ return play100({k:[{t:900,ik:{r:at(H.hairR,[0,-.04,.04]),l:at(H.hairL,[0,-.04,.04])},p:{handR:FI.soft,handL:FI.soft,head:[-4,0,0]},f:F.dreamy,h:200},
+  {t:1100,ik:{r:H.crownR,l:H.crownL},p:{head:[-14,0,0]},h:3600},
+  {t:900,ik:{r:at(H.waistR,[0,0,.03]),l:at(H.waistL,[0,0,.03])},p:{handR:FI.soft,handL:FI.soft,head:[0,0,0]},h:2400},
+  {t:800,ik:{},p:{head:[0,0,0]},h:100}],
+  o:t=>({spine:[9*sn(w,t),0,0],spineLow:-7*sn(w,t,-.18),hipPitch:8*sn(w,t,-.36),knee:6*(1+sn(w,t,-.36)),hipRoll:6*sn(w*.5,t),dz:.03*sn(w*.5,t,.25),dx:.03*sn(w*.5,t),head:[-6*sn(w,t,.18),0,0]}),ow:[1,2]},0)};
 const KISS=[[-.01,-.025,.17],[-.15,-.1,.36]];
 if(/[?&]dbg/.test(location.search))Object.assign(window,{GEST,buf,playBuf,clearLay,spin,lay,mixP});   // 시험용
 window.R9={GEST,lay,mixP,addP,anim,E,lerp,wait,aimCam,camTo,MID,FACE,K,LAY,DG};   // 새 몸짓 100개(gest100.js)가 쓰는 것
@@ -830,7 +837,7 @@ async function meet(kind,idx,bufP){
  let i2=0,b2P=null,aI=0,aP=null;if(two){i2=LINES[k2].indexOf(pick(k2,LINES[k2]));b2P=buf(VP(k2,i2));aI=Math.floor(Math.random()*AND.length);aP=buf('voice/and_'+aI+'.mp3')}
  const b=await bufP,text=LINES[kind][idx],dur=b?b.duration*1000:1500+text.length*45;
  sub.textContent=text;sub.classList.toggle('fut',kind=='fortune');sub.classList.add('on');K.talk=performance.now()+dur;playBuf(b);FACE.to(kind);
- const g=kind=='word'?(qs.get('g')||(Math.random()<.5?'hip':pickG('word'))):kind=='shower'?'hip':BESS&&kind=='dance'?'bhip':SCN[kind]?SCN[kind].g:kind;
+ const g=kind=='word'?(qs.get('g')||(Math.random()<.5?'hip':pickG('word'))):kind=='shower'?'hip':BESS&&kind=='dance'?(qs.get('g')||(Math.random()<.5?'bhip':'bwave')):SCN[kind]?SCN[kind].g:kind;
  const gp=(GEST[g]||GEST.hip)(dur);if(kind=='word'&&g=='hip'&&!two&&Math.random()<.5)setTimeout(shift,dur*.6);
  await Promise.all([gp,wait(dur+(two?500:1400))]);
  if(two){const ab=await aP,ad=ab?ab.duration*1000:900;sub.textContent=AND[aI];sub.classList.remove('fut');K.talk=performance.now()+ad;playBuf(ab);await wait(ad+150);
