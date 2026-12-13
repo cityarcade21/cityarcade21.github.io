@@ -2,6 +2,7 @@
 #  게임 옷(chars/kay/outfits/<옷>.json)의 skin 조각은 서 있을 때 보이는 살만 들어 있어, 팔을 머리 뒤로 들면 옷에 가려 있던 겨드랑이·위팔 살이 없어 구멍·톱니로 보인다.
 #  Room1009 몸(room1009/outfits/base.json)에서 어깨·겨드랑이·위팔 둘레 삼각형 중 skin 조각에 없는 것을 잘라 <옷>_under.json으로 저장한다(댄스만 읽음, dance.js UNDER).
 #  python3 tools/dance_under_skin.py offknit
+#  python3 tools/dance_under_skin.py bikiniwide 2.4,3.2,6.6   ← 구역을 직접 줌(|x|<2.4, 3.2<y<6.6 안의 빠진 살 전부. 비키니 탑처럼 옷 가장자리 옆에 검은 틈이 날 때)
 import json, sys, numpy as np
 from scipy.spatial import cKDTree
 shape = sys.argv[1]
@@ -38,6 +39,8 @@ for s in 'lr':
     arm = [i for i, n in enumerate(bb) if n in ('upperarm_' + s, 'lowerarm_' + s) or n.startswith('lowertwist') and n.endswith('_' + s) or n.startswith('uppertwist') and n.endswith('_' + s)]
     share = (WW * np.isin(WI, arm)).sum(1)[FB].mean(1)
     zone |= (t > -.2) & (t < .85) & (r < .9) & (share > .35)
+if len(sys.argv) > 2:
+    bx = [float(v) for v in sys.argv[2].split(',')]; zone = (np.abs(cen[:, 0]) < bx[0]) & (cen[:, 1] > bx[1]) & (cen[:, 1] < bx[2])
 keep = zone & ~onG[FB].all(1) & np.array([tuple(sorted(f)) not in have for f in FB])
 used = np.unique(FB[keep]); re = -np.ones(len(VB), int); re[used] = np.arange(len(used))
 SI = np.vectorize(lambda x: remap[int(x)])(np.array(bm['skinIndex']).reshape(-1, 4)[used]); SW = np.array(bm['skinWeight'], float).reshape(-1, 4)[used]
