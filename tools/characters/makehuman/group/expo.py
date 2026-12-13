@@ -4,5 +4,5 @@ import numpy as np
 from PIL import Image
 for f in sys.argv[1:]:
     a = np.asarray(Image.open(f).convert('RGB')).astype(int)
-    n = int(((a[..., 1] > 200) & (a[..., 0] < 60) & (a[..., 2] < 70)).sum())
+    n = int(((a[..., 1] > 200) & (a[..., 0] < 60) & (a[..., 2] < 165)).sum())   # 파랑 0·30·55는 sRGB로 0·96·130쯤(2026-12-13 극장2: 전에는 b<70이라 베스·세리나 점을 못 셌음)
     print(f.split('/')[-1], n, 'OK' if n == 0 else '노출')
