@@ -31,9 +31,10 @@ const types={'.html':'text/html','.js':'application/javascript','.json':'applica
    const M=await (await fetch('/mh'+i+'/'+MODEL)).json();const g2=new T.Group();g2.scale.setScalar(0.1);{let mn=1e9;for(const m of M.meshes)if(m.name=='body')for(const p of m.pos)mn=Math.min(mn,p[1]);g2.userData.y0=-mn*0.1+0.003;g2.position.y=g2.userData.y0}sc.add(g2);
    const bones=[],BB={};for(const bd of M.bones){const bn=new T.Bone();bn.name=bd.name;const ph=bd.parent?M.bones.find(x=>x.name===bd.parent).head:[0,0,0];
     bn.position.set(bd.head[0]-ph[0],bd.head[1]-ph[1],bd.head[2]-ph[2]);if(bd.parent)BB[bd.parent].add(bn);else g2.add(bn);BB[bd.name]=bn;bones.push(bn)}
-   g2.updateWorldMatrix(true,true);const skel=new T.Skeleton(bones);const morphMeshes=[];let pend=0;
+   g2.updateWorldMatrix(true,true);const skel=new T.Skeleton(bones);const morphMeshes=[];const fixes=[];let pend=0;
    await new Promise(res=>{for(const m of M.meshes){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(m.pos.flat(),3));g.setAttribute('uv',new T.Float32BufferAttribute(m.uv.flat(),2));g.setIndex(m.idx);if(m.n)g.setAttribute('normal',new T.Float32BufferAttribute(m.n,3));else g.computeVertexNormals();
     const mk=m.morph?Object.keys(m.morph):[];if(mk.length){g.morphAttributes.position=mk.map(k=>{const a=new Float32Array(m.pos.length*3);const M2=m.morph[k];M2.i.forEach((vi,j)=>{a[vi*3]=M2.d[j*3];a[vi*3+1]=M2.d[j*3+1];a[vi*3+2]=M2.d[j*3+2]});return new T.Float32BufferAttribute(a,3)});g.morphTargetsRelative=true}
+    if(m.fix){g.userData.fix=m.fix;g.userData.p0=Float32Array.from(m.pos.flat());fixes.push(g)}
     g.setAttribute('skinIndex',new T.Uint16BufferAttribute(m.skinIndex,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(m.skinWeight,4));
     pend++;const t=L.load('/mh'+i+'/'+m.tex,()=>{if(--pend==0)res()},undefined,()=>{console.log('LOG notex '+i+' '+m.tex);if(--pend==0)res()});t.encoding=T.sRGBEncoding;t.anisotropy=8;
     const mat=new T.MeshStandardMaterial({map:t,skinning:true,morphTargets:mk.length>0,roughness:m.name=='eyes'?0.2:0.75,side:(m.alpha||['teeth','tongue'].includes(m.name))?T.DoubleSide:T.FrontSide,transparent:m.alpha,alphaTest:m.alpha?0.35:0,depthWrite:!m.alpha||m.name=='hair'});
@@ -65,7 +66,7 @@ const types={'.html':'text/html','.js':'application/javascript','.json':'applica
      BB['hand_'+s].quaternion.copy(qa(Z,sg*(a.wrist||0)))}
     g2.updateWorldMatrix(true,true);
     const F=P.face||{};for(const [me,mk] of morphMeshes)me.morphTargetInfluences=mk.map(k=>F[k]||0)};
-   return {g2,BB,M,morphMeshes,setPose};
+   return {g2,BB,M,morphMeshes,setPose,fixes};
   };
   const MS=[];for(let i=0;i<MODELS.length;i++)MS.push(await load(i,MODELS[i]));
   const cam=new T.PerspectiveCamera(30,W/H,.05,100);
@@ -75,12 +76,20 @@ const types={'.html':'text/html','.js':'application/javascript','.json':'applica
   const fnorm=(g,pos)=>{const t=new T.BufferGeometry();t.setAttribute('position',new T.BufferAttribute(pos,3));t.setIndex(g.index);t.computeVertexNormals();return t.attributes.normal.array};
   const MN=()=>{if(window.FACEN===0)return;for(const m of MS)for(const [me,mk] of m.morphMeshes){const g=me.geometry,inf=me.morphTargetInfluences,key=inf.map(v=>v.toFixed(3)).join(',');
     if(g.userData.fk===key)continue;g.userData.fk=key;const P0=g.attributes.position.array,N=g.attributes.normal;
-    if(!g.userData.n0){g.userData.n0=N.array.slice();g.userData.c0=fnorm(g,P0)}
-    const n0=g.userData.n0,c0=g.userData.c0,out=N.array;if(!inf.some(v=>Math.abs(v)>1e-4)){out.set(n0);N.needsUpdate=true;continue}
+    if(!g.userData.n0){g.userData.n0=N.array.slice();g.userData.c0=fnorm(g,g.userData.p0||P0)}
+    const n0=g.userData.n0,c0=g.userData.c0,out=N.array;if(!inf.some(v=>Math.abs(v)>1e-4)&&!g.userData.fa){out.set(n0);N.needsUpdate=true;continue}
     const P=P0.slice(),MA=g.morphAttributes.position;inf.forEach((w,j)=>{if(Math.abs(w)<1e-4)return;const d=MA[j].array;for(let q=0;q<P.length;q++)P[q]+=d[q]*w});
     const c=fnorm(g,P);for(let q=0;q<out.length;q+=3){let x=n0[q]+c[q]-c0[q],y=n0[q+1]+c[q+1]-c0[q+1],z=n0[q+2]+c[q+2]-c0[q+2];const l=Math.hypot(x,y,z)||1;out[q]=x/l;out[q+1]=y/l;out[q+2]=z/l}
     N.needsUpdate=true}};
-  {const _rr=r.render.bind(r);r.render=(a,b)=>{MN();_rr(a,b)}}
+  /* 겨드랑이 앞 주름 펴기(2026-12-13 어려운 일 17, armpit_fix.py가 만든 m.fix): 위팔을 든 각도(수평 기준)에 맞춰 보정 모양을 섞는다.
+     ARMFIX_EL0(기본 -10도)부터 섞기 시작해 보정을 만든 각도(fix.el)에서 다 섞는다. 팔을 내리면 기본 모양 그대로. ARMFIX=0이면 끔 */
+  const AFIX=()=>{const v=new T.Vector3(),q=new T.Quaternion(),gq=new T.Quaternion();for(const m of MS)for(const g of m.fixes){const fx=g.userData.fix,ks=Object.keys(fx);m.g2.getWorldQuaternion(gq).invert();
+    const ws=ks.map(k=>{if(window.ARMFIX===0)return 0;const f=fx[k],b=m.BB[f.bone];b.updateWorldMatrix(true,false);b.getWorldQuaternion(q);v.fromArray(f.dir).applyQuaternion(q).applyQuaternion(gq);
+     const el=Math.asin(Math.max(-1,Math.min(1,v.y)))*180/Math.PI,e0=window.ARMFIX_EL0??-10,u=Math.max(0,Math.min(1,(el-e0)/Math.max(f.el-e0,1)));return +(u*u*(3-2*u)).toFixed(3)});
+    const key=ws.join(',');if(g.userData.fxk===key)continue;g.userData.fxk=key;const P=g.attributes.position,out=P.array;out.set(g.userData.p0);
+    ks.forEach((k,j)=>{const w=ws[j];if(!w)return;const f=fx[k];for(let n=0;n<f.i.length;n++){const o=f.i[n]*3;out[o]+=f.d[n*3]*w;out[o+1]+=f.d[n*3+1]*w;out[o+2]+=f.d[n*3+2]*w}});
+    P.needsUpdate=true;g.userData.fa=ws.some(w=>w>0);g.userData.fk=null}};
+  {const _rr=r.render.bind(r);r.render=(a,b)=>{AFIX();MN();_rr(a,b)}}
   window.use=i=>{const m=MS[i];Object.assign(__S,{g2:m.g2,BB:m.BB,M:m.M,morphMeshes:m.morphMeshes});window.setPose=m.setPose};
  },{MODELS,VW,VH,process_env_GSOFT:+(process.env.GSOFT||0),process_env_GNOSELF:process.env.GNOSELF==="1"});   // GSOFT=그림자 번짐 반지름(0: 예전 PCFSoft), GNOSELF=1: 사람 몸에 그림자 안 받음
  const spec=JSON.parse(fs.readFileSync(SPEC,'utf8'));
