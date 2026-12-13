@@ -1120,3 +1120,5 @@
 - 2026-12-13 댄스1: Room1009 베스 춤을 영상 2판(1.5배·손 머리 뒤·어깨 펴기)으로 맞춤
 - 2026-12-13 룸1009호9: Room1009 베스 춤을 엉덩이춤 2판(kayShake, hipdance2_shake.js)으로 교체
 - 2026-12-13 엉덩이춤대결1: 케이·베스 엉덩이춤 대결 릴스(1080×1920) 도구 tools/room1009/hipdance_duel.py, hipdance2_video.js에 VW·VH·DSF·NOCAP·KEEP 추가
+- 2026-12-13 댄스1: Room1009 베스 웨이브 춤(GEST.bwave) 추가, 댄스 장면에서 엉덩이춤과 반반
+- 2026-12-13 룸1009호9: 엉덩이춤 2판에 치마 처리(K.cover) 켬 — 게임 베스 춤·hipdance2_video.js(케이 슬립 앞 밑단 찢어짐 고침)
