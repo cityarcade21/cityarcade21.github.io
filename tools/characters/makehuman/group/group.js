@@ -105,7 +105,28 @@ const types={'.html':'text/html','.js':'application/javascript','.json':'applica
     const p0=g.userData.p0,out=A.array,v=new T.Vector3();
     for(const c of g.userData.cl)for(const i of c.ix){v.set(p0[3*i],p0[3*i+1],p0[3*i+2]).sub(c.pv).applyQuaternion(R).add(c.pv);out[3*i]=v.x;out[3*i+1]=v.y;out[3*i+2]=v.z}
     A.needsUpdate=true}};
-  {const _rr=r.render.bind(r);r.render=(a,b)=>{AFIX();MN();EG();_rr(a,b)}}
+  /* 누우면 아래쪽 머리카락 끝 집어넣기(2026-12-13 신체오류수정2): 머리카락은 굳은 껍질(hair_rigid.py)이라 옆으로 누우면 아래쪽 단발 끝이
+     팔·바닥을 뚫고 나와 가는 띠(날개)처럼 보였다. 머리가 기운 만큼(HTUCK_A 기본 [35,60]도) 아래쪽(땅 방향)으로 머리 살갗이 닿는 자리보다
+     더 나간 머리카락 점을 머리 가운데 쪽으로 부드럽게 당겨 얼굴·머리 안으로 숨긴다. HTUCK=0이면 끔, HTUCK_M(기본 0.25 모델 단위≈2.5cm, 케이 단발 끝이 0.18에서도 조금 남음), HTDBG=1이면 값 LOG 닿는 자리에서 남기는 여유 */
+  const HT=()=>{if(window.HTUCK===0)return;const up=new T.Vector3(),d=new T.Vector3(),M4=new T.Matrix4(),v=new T.Vector3();
+   for(const m of MS){const hs=m.g2.children.filter(o=>o.isSkinnedMesh&&o.name==='hair');if(!hs.length)continue;const body=m.g2.children.find(o=>o.isSkinnedMesh&&o.name==='body');
+    const hb=m.BB.head;hb.updateWorldMatrix(true,false);const me=hs[0],hi=me.skeleton.bones.indexOf(hb);if(hi<0)continue;
+    M4.copy(hb.matrixWorld).multiply(me.skeleton.boneInverses[hi]).multiply(me.bindMatrix);const inv=M4.clone().invert();
+    up.set(0,1,0).transformDirection(M4);const [a0,a1]=window.HTUCK_A||[35,60];const tilt=Math.acos(Math.max(-1,Math.min(1,up.y)))*180/Math.PI;
+    let w=Math.max(0,Math.min(1,(tilt-a0)/Math.max(a1-a0,1)));w=w*w*(3-2*w);d.set(0,-1,0).transformDirection(inv);
+    for(const g of new Set(hs.map(o=>o.geometry))){const A=g.attributes.position;
+     if(!g.userData.hp0){g.userData.hp0=A.array.slice();const p=g.userData.hp0,c=new T.Vector3();for(let i=0;i<p.length;i+=3)c.x+=p[i],c.y+=p[i+1],c.z+=p[i+2];g.userData.hc=c.divideScalar(p.length/3)}
+     const p0=g.userData.hp0,c=g.userData.hc,out=A.array;
+     if(w<=0){if(g.userData.ht){out.set(p0);A.needsUpdate=true;g.userData.ht=0}continue}
+     if(!body.userData.hsk){const bg=body.geometry,SI=bg.attributes.skinIndex,SW=bg.attributes.skinWeight,BP=bg.attributes.position.array,bi=body.skeleton.bones.indexOf(hb),ix=[];
+      for(let i=0;i<SI.array.length/4;i++){let s=0;for(let k=0;k<4;k++)if(SI.array[4*i+k]===bi)s+=SW.array[4*i+k];if(s>0.9)ix.push(BP[3*i],BP[3*i+1],BP[3*i+2])}body.userData.hsk=ix}
+     const hk=body.userData.hsk;let s0=-1e9;for(let i=0;i<hk.length;i+=3){const s=(hk[i]-c.x)*d.x+(hk[i+1]-c.y)*d.y+(hk[i+2]-c.z)*d.z;if(s>s0)s0=s}
+     const L=s0-(window.HTUCK_M??0.25),Wd=0.08;
+     if(window.HTDBG){let mn=1e9,mx=-1e9;for(let i=0;i<p0.length;i+=3){const t=(p0[i]-c.x)*d.x+(p0[i+1]-c.y)*d.y+(p0[i+2]-c.z)*d.z;mn=Math.min(mn,t);mx=Math.max(mx,t)}console.log('LOG ht tilt '+tilt.toFixed(0)+' w '+w.toFixed(2)+' s0 '+s0.toFixed(3)+' hair '+mn.toFixed(3)+'..'+mx.toFixed(3)+' n '+hk.length/3)}
+     for(let i=0;i<p0.length;i+=3){v.set(p0[i]-c.x,p0[i+1]-c.y,p0[i+2]-c.z);const s=v.dot(d),k0=L-Wd;let f=1;
+      if(s>k0){const s2=k0+Wd*(1-Math.exp(-(s-k0)/Wd));f=1+(s2/s-1)*w}out[i]=c.x+v.x*f;out[i+1]=c.y+v.y*f;out[i+2]=c.z+v.z*f}
+     A.needsUpdate=true;g.userData.ht=1}}};
+  {const _rr=r.render.bind(r);r.render=(a,b)=>{AFIX();MN();EG();HT();_rr(a,b)}}
   window.use=i=>{const m=MS[i];Object.assign(__S,{g2:m.g2,BB:m.BB,M:m.M,morphMeshes:m.morphMeshes});window.setPose=m.setPose};
  },{MODELS,VW,VH,process_env_GSOFT:+(process.env.GSOFT||0),process_env_GNOSELF:process.env.GNOSELF==="1",process_env_GHAIR2:process.env.GHAIR2!=="0"});   // GSOFT=그림자 번짐 반지름(0: 예전 PCFSoft), GNOSELF=1: 사람 몸에 그림자 안 받음
  const spec=JSON.parse(fs.readFileSync(SPEC,'utf8'));

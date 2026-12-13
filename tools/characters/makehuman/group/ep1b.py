@@ -125,7 +125,16 @@ S('섬', PLS, [None, None, None], [0.1, 1.55, 3.0], [0.05, 1.0, -0.25], 44, STC,
 import os
 if os.environ.get('DIAG'):   # 자세 점검: 한 사람씩 크게(DIAG=lie 누운 셋, cover 가리기 셋 앞에서)
     shots = []
-    if os.environ['DIAG'] == 'tw':
+    if os.environ['DIAG'] == 'bow':   # 상체를 숙이고 고개는 든 자세(뒷머리 찢어짐 점검): 숙임 정도 3가지 × 뒤·옆 카메라
+        for k, (lz, hz) in enumerate([(0.5, -0.1), (0.75, -0.25), (0.9, -0.35)]):
+            ly = (1 - lz * lz) ** 0.5; hy = (1 - hz * hz) ** 0.5
+            Y = dict(SIT, **sp([0, ly, lz], [0, ly, lz], [0, ly, lz], [0, 0.95, 0.3 + hz], [0, hy, hz]))
+            for cam in ([-0.35, 0.25, -0.75], [0.8, 0.2, -0.2]):
+                S('bow%d' % k, PLS, [bd(Y, CL), None, None], [0, 1, 0], [0, 0, 0], 30, [], aim=(0, 'head', cam, -0.05, 30, 'L'))
+    elif os.environ['DIAG'] == 'knee':   # 앉은 무릎 확대(붉은 기 점검): 셋 각각
+        for i in range(3):
+            S('knee%d' % i, PLSIT, [bd(SIT, CL)] * 3, [0, 1, 0], [0, 0, 0], 30, [], aim=(i, 'calf_l', [0.15, 0.35, 0.6], 0, 30, 'L'))
+    elif os.environ['DIAG'] == 'tw':
         for rr in [{}, {'head': [0, 1, 0, 50]}, {'neck_01': [0, 1, 0, 50]}]:
             S('tw', PLS, [bd(dict(SIT, rot=rr), CL), None, None], [0, 1, 0], [0, 0, 0], 30, [], aim=(0, 'head', [-0.2, 0.0, 0.75], 0, 26, 'L'))
     elif os.environ['DIAG'] == 'cv':   # 가리는 자세 후보 A~D(10번 '섬' 화면에서 셋 다 같은 후보)

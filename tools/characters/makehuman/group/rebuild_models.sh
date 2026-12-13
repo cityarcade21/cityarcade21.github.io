@@ -59,4 +59,6 @@ for w in kei bess; do python3 $MH/group/armpit_fix.py $S/m/$w/nude.json $S/m/$w/
 for w in kei bess; do python3 $MH/group/hair_edge.py $S/m/$w/nude.json $S/m/$w/nude.json >/dev/null; python3 $MH/group/hair_subdiv.py $S/m/$w/nude.json $S/m/$w/nude.json >/dev/null; ERODE=3 python3 $MH/group/scalp_cap.py $S/m/$w/nude.json $S/m/$w/nude.json >/dev/null; done
 # 머리카락은 머리 뼈만 따라가게(2026-12-13 신체오류수정1: 고개를 들거나 숙이면 뒷머리가 찢어져 살이 보였음)
 for w in kei bess ser; do python3 $MH/group/hair_rigid.py $S/m/$w/nude.json $S/m/$w/nude.json >/dev/null; done
+# 무릎 붉은 얼룩 지우기(2026-12-13 신체오류수정2: 피부 그림 무릎 자리 붉은 칠이 앉으면 멍처럼 보임. 세 사람 같은 UV)
+for f in kei/body.jpg bess/p_body.jpg ser/skin.jpg; do python3 $MH/group/knee_tone.py $S/m/$f $S/m/$f >/dev/null; done
 echo "DONE: $S/m/{kei,bess,ser}/nude.json"
