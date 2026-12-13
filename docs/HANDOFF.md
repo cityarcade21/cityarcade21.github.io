@@ -765,5 +765,7 @@
 ## 세리나·K 릴스 (2026-12-13, 이 세션)
 
 - 릴스 1(7초) `tools/characters/reel_serena_kay.js`, 릴스 2(15초) `reel_serena_kay2.js`, 릴스 3(약 17.5초, 미리보기까지) `reel_serena_kay3.js`. 배경은 3D 침실 `reel_room3d.js`(빈 벽, 침대 일부)
-- 세리나 코트 앞자락 실제로 벌리기 `tools/characters/coat_open.js`(가운데 삼각형 지움, 남은 흠: 배 위 각진 홈). 순서 사진 `coat_open_seq.js`. 맨몸 사진은 커밋하지 않음
+- 세리나 코트 앞자락 실제로 벌리기 `tools/characters/coat_open.js`(2026-12-13 13시 32분 다듬음: 삼각형 지우기 끔 `CUT:0`, 배 위 홈 없앰, 어깨 고정 `Y2 4.75·Y3 5.5`, 손가락 굽힘. 남은 흠: 다 열었을 때 어깨 옆 앞자락 끝이 얇게 펄럭임). 순서 사진 `coat_open_seq.js`. 맨몸 사진은 커밋하지 않음
 - 목소리는 kokoro-onnx로 스크래치에서 만듦(파일 머리말에 문장·목소리 적힘). 새 세션은 venv·모델을 다시 받아야 함(tools/voice/jack_lines.py 머리말)
+- 다음 할 일(세리나케이2 세션으로 넘김): 사용자에게 보기로 물은 것 — 1 릴스 3 스토리보드를 바뀐 코트로 다시 찍기(권장) 2 다 열었을 때 어깨 옆 펄럭임 다듬기 3 릴스 3 영상 만들기 4 전부. 사용자가 고르기 전에는 진행하지 않음
+- 릴스 3 대사: 세리나 "Were you just looking at my chest? My chest isn't small." / K "I didn't look. What are you talking about?" / 세리나 "Wanna see?"(코트 벌림, 가슴은 K에 가림, 세리나는 K 얼굴·K는 가슴을 봄) / K "Oh my God! Don't! Put it back on, quick!" / 세리나 "Your turn! Show me yours!"(달려듦) / K "No way!"(가슴 가리며 물러섬). 목소리 K af_bella 1.05(외침 1.1), 세리나 af_sarah 1.0
