@@ -76,8 +76,8 @@ const scene={people,title:'',rise:0,nofloor:1,cam:{z:40,y:13,ly:10,fov:34}};
   // PK/PK2 = K 눈으로 본 모습(넓게/얼굴 가까이), PE/PE2 = 세리나 눈으로 본 모습. FORCE=PK 처럼 쓴다
   const T=G.T,Pid=id=>G.P.find(q=>q.o.id===id),eye=(id,fw=.55)=>{const B=Pid(id).K.B.head,v=new T.Vector3(),q=new T.Quaternion();B.getWorldPosition(v);B.getWorldQuaternion(q);return v.add(new T.Vector3(0,0,1).applyQuaternion(q).multiplyScalar(fw)).add(new T.Vector3(0,.45,0))};
   const ov=(fr,to,fov,sd=1)=>{const A=eye(fr,0),B=eye(to),d=A.clone().sub(B).setY(0).normalize(),s=new T.Vector3(-d.z,0,d.x);return {pos:A.add(d.multiplyScalar(-.9)).add(s.multiplyScalar(sd*.6)).add(new T.Vector3(0,.1,0)).toArray(),look:B.sub(new T.Vector3(0,.9,0)).toArray(),fov,dr:[0,0,0]}};
-  const pov=(fr,to,fov,dn)=>{const A=eye(fr,.75),B=eye(to);B.y-=dn;return {pos:A.toArray(),look:B.toArray(),fov,dr:[0,0,0],near:.05}};
-  Object.assign(window.SH,{Ec:()=>ov('kay','ember',42),Ec2:()=>ov('kay','ember',34,.8),Kc:()=>ov('ember','kay',42,-1),PK:()=>pov('kay','ember',55,1.6),PK2:()=>pov('kay','ember',36,.4),PE:()=>pov('ember','kay',55,1.6),PE2:()=>pov('ember','kay',36,.4)});
+  const pov=(fr,to,fov,dn,bk=0)=>{const A=eye(fr,.75),B=eye(to);if(bk){const d=B.clone().sub(A).setY(0).normalize();A.add(d.multiplyScalar(bk))}B.y-=dn;return {pos:A.toArray(),look:B.toArray(),fov,dr:[0,0,0],near:.05}};
+  Object.assign(window.SH,{Ec:()=>ov('kay','ember',42),Ec2:()=>ov('kay','ember',34,.8),Kc:()=>ov('ember','kay',42,-1),PK:()=>pov('kay','ember',50,1.4,-2.6),PK2:()=>pov('kay','ember',36,.4),PE:()=>pov('ember','kay',55,1.6),PE2:()=>pov('ember','kay',36,.4)});
   // 상체샷(가슴까지): 상대 어깨 위 비스듬히 뒤에서(2026-12-13 사용자 "얼굴샷이 너무 많아 상체샷 추가")
   const up=(fr,to,fov,sd=1)=>{const A=eye(fr,0),B=eye(to),d=A.clone().sub(B).setY(0).normalize(),s=new T.Vector3(-d.z,0,d.x);return {pos:A.add(d.multiplyScalar(1.6)).add(s.multiplyScalar(sd*2.1)).add(new T.Vector3(0,.5,0)).toArray(),look:B.sub(new T.Vector3(0,1.9,0)).toArray(),fov,dr:[0,0,0]}};
   Object.assign(window.SH,{Eu:()=>up('kay','ember',46),Ku:()=>up('ember','kay',46,-1)});
