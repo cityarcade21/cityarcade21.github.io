@@ -21,7 +21,7 @@ window.COVER1=(i,s,kind,o)=>{use(i);o=o||{};const {BB,T,g2}=__S;g2.updateWorldMa
   let palm,hd,hu,pe,bone;const sa=s=='l'?1:-1,dz=o.dz||0,dy=o.dy||0;
   if(kind=='chest'){const sg=-sa,a=C.ap[sg];bone='spine_03';
     palm=V([sg*(Math.abs(a[0])+0.18),a[1]+0.25+dy,a[2]+0.16+dz]);hd=V([sg,0.15,-0.25]).normalize();hu=V([0,0.05,1]);pe=V(o.p||[sa*1,0,0.6])}
-  else{bone='pelvis';palm=V([-sa*0.38,(C.pub[1]+C.vul[1])/2-0.3+dy,C.pub[2]+0.03+dz]);hd=V([-sa*0.02,-0.94,-0.33]).normalize();hu=V([0,-0.36,0.93]);pe=V(o.p||[sa*1,-0.15,-0.35])}
+  else{bone='pelvis';palm=V([-sa*0.38+(o.dx||0),(C.pub[1]+C.vul[1])/2-0.3+dy,C.pub[2]+0.03+dz]);hd=V([-sa*0.02,-0.94,-0.33]).normalize();hu=V([0,-0.36,0.93]);pe=V(o.p||[sa*1,-0.15,-0.35])}
   if(o.hu)hu=V(o.hu);if(o.hd)hd=V(o.hd).normalize();
   const wr=palm.clone().sub(hd.clone().multiplyScalar(o.hl??(kind=='chest'?0.85:0.55)));
   const M=gi.clone().multiply(SK(bone)),R=new T.Matrix4().extractRotation(M);   // 바인드 → g2 안쪽(모델 단위)
