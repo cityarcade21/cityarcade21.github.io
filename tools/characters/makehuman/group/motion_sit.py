@@ -8,10 +8,11 @@ import motion_cand as C
 E = M.E
 HUGC = dict(C.HUG, **E.sym(thigh=[-0.1, 0.82, 0.56], calf=[-0.12, -0.93, 0.35], foot=[-0.05, -0.35, 0.93]))   # 무릎·발을 모음(정강이 틈으로 아래가 보이던 것)
 DOZE = dict(HUGC, **E.sp([0, 0.85, 0.52], [0, 0.8, 0.6], [0, 0.75, 0.66], [0, 0.45, 0.89], [0, 0.2, 0.98]))   # 고개를 무릎 쪽으로 떨굼
+PSF = [[x, z, float(os.environ.get("YAW%d" % i, [0, -10, 0][i]))] for i, (x, z, _) in enumerate(M.PSIT)]   # 앉은 동안 셋 다 앞(카메라 쪽)을 봄(극장4 사용자: "앉은 옆모습이 이상, 셋 다 앞모습") → prep에서 서로 쪽으로 돌아섬
 FACE_UP = [[['wide', 0.6]], [['frown', 0.6]], [['glare', 0.8]]]
 for name, body, fm in [('doze', DOZE, lambda i: [['blink', 1]]), ('awake', HUGC, lambda i: FACE_UP[i])]:
-    M.KEYS[name] = [(M.PSIT[i], body, M.HG, fm(i), 1) for i in range(3)]
-    E.S(name, M.PSIT, [M.bd(body, fm(i)) for i in range(3)], [0, 1, 3], [0, 1, 0], 40, ['HUGH(%d);' % i for i in range(3)] + ["window.__SITF=[1,1,1];"])
+    M.KEYS[name] = [(PSF[i], body, M.HG, fm(i), 1) for i in range(3)]
+    E.S(name, PSF, [M.bd(body, fm(i)) for i in range(3)], [0, 1, 3], [0, 1, 0], 40, ['HUGH(%d);' % i for i in range(3)] + ["window.__SITF=[1,1,1];"])
 M.KN = list(M.KEYS)
 # 사람마다 (시작, 끝, 키A, 키B, 팔 앞서기): 케이 → 베스 → 세리나 차례로 깸, 5.5초부터 셋이 일어섬
 M.SEG = {0: [(1.6, 2.4, 'doze', 'awake', 1.0), (5.6, 6.4, 'awake', 'prep', 1.6), (6.4, 7.3, 'prep', 'kneel', 1.6), (7.3, 8.4, 'kneel', 'stand', 1.6)],
@@ -27,6 +28,8 @@ WV += [([round(3.2 * math.sin(math.radians(a)), 2), y, round(3.2 * math.cos(math
 WV += [([round(3.2 * math.sin(math.radians(a)), 2), y, round(3.2 * math.cos(math.radians(a)) - 0.2, 2)], [0.0, 0.5, -0.2], 60) for y in (0.9, 1.1, 1.25) for a in range(-90, 91, 10)]
 # 98번 자리를 좁게(104번부터): 화각 44·50, 목표 높이 0.45·0.6, 옆 35·40·45도
 WV += [([round(3.2 * math.sin(math.radians(a)), 2), 1.25, round(3.2 * math.cos(math.radians(a)) - 0.2, 2)], [0.0, ty, -0.2], f) for a in (35, 40, 45) for ty in (0.45, 0.6) for f in (44, 50)]
+# 앞모습 앉은 컷 넓게(116번부터): 앞 높이 1.4·1.7, 거리 3.4·3.8, 화각 72
+WV += [([0.0, y, d - 0.2], [0.05, 0.5, -0.2], 72) for y in (1.4, 1.7) for d in (3.4, 3.8)]
 if __name__ == '__main__':
     MH, out = sys.argv[1], sys.argv[2]; pk = json.load(open(sys.argv[4])) if len(sys.argv) > 4 else None
     ONLY = [int(x) for x in os.environ['ONLY'].split(',')] if os.environ.get('ONLY') else None   # ONLY=0,1: 그 컷의 낮은 카메라만
