@@ -130,9 +130,11 @@ await p.evaluate(async([POSE,tl,W,H])=>{const T=THREE,sc=window.__scene,{QS,kayM
         stroke(la.en,W/2,H-136,54,'#ffffff',10);stroke(la.ko,W/2,H-70,42,'#fff200',8)}}
     // 예능 자막(얼굴을 피해 놓음)
     for(const e of L){const cap=CAP[e.n];if(!cap)continue;if(e.sim&&L.find(q=>q.n===e.n)!==e)continue;const u=t-e.t-(e.who?.15:.2);if(u<0||u>2.2)continue;const s=u<.18?.6+.4*u/.18*1.15:u<.3?1.15-(u-.18)/.12*.15:1;
-      const heads=WS.filter(w=>C[w].root.visible).map(w=>{const v=wp(w,'head');v.y+=.08;v.project(cam);return [(v.x+1)/2*W,(1-v.y)/2*H]});
-      const cand=[[W/2,150],[W*.22,170],[W*.78,170],[W*.22,520],[W*.78,520],[W/2,560]];let best=cand[0],bd=-1;
-      for(const [cx,cy] of cand){let d=1e9;for(const [hx,hy] of heads){const ex=Math.max(0,Math.abs(cx-hx)-260),ey=Math.max(0,Math.abs(cy-hy)-150);d=Math.min(d,Math.hypot(ex,ey))}if(d>bd+1){bd=d;best=[cx,cy]}}
+      // 2026-12-13 사용자: 분홍 자막이 가슴 위에 얹힘 → 머리~골반 몸 전체(사각형)를 피함, 글자 크기도 실제로 재서 겹침을 셈
+      const bodies=WS.filter(w=>C[w].root.visible).map(w=>{const a=wp(w,'head');a.y+=.16;a.project(cam);const b=C[w].K.B.pelvis?wp(w,'pelvis'):C[w].root.position.clone().setY(C[w].y0+C[w].hh*.55);b.project(cam);const ax=(a.x+1)/2*W,ay=(1-a.y)/2*H,bx=(b.x+1)/2*W,by=(1-b.y)/2*H;const hw=Math.max(60,Math.abs(by-ay)*.42);return [Math.min(ax,bx)-hw,Math.max(ax,bx)+hw,ay-20,by+40]});
+      g.font='900 84px KR';const cw=Math.min(g.measureText(cap).width,W-140)*1.15/2+20,ch=62;
+      const cand=[[W/2,150],[W*.25,150],[W*.75,150],[W*.15,300],[W*.85,300],[W/2,300],[W*.15,470],[W*.85,470],[W/2,560]];let best=cand[0],bd=-1e9;
+      for(const [c0x,cy] of cand){const cx=Math.min(Math.max(c0x,cw+30),W-cw-30);let d=1e9;for(const [x0,x1,y0,y1] of bodies){const ex=Math.max(x0-(cx+cw),(cx-cw)-x1),ey=Math.max(y0-(cy+ch),(cy-ch)-y1);d=Math.min(d,ex>0&&ey>0?Math.hypot(ex,ey):Math.max(ex,ey))}if(d>bd+1&&!(bd>=40&&d>=40)){bd=d;best=[cx,cy]}}
       g.save();g.translate(best[0],best[1]);g.rotate(-.04);g.scale(s,s);g.globalAlpha=1-sm(1.9,2.2,u);stroke(cap,0,0,84,'#ff5fa8',14);g.restore()}
     if(t>tl.end-1.2){g.fillStyle=`rgba(0,0,0,${sm(tl.end-1.2,tl.end,t)})`;g.fillRect(0,0,W,H)}
     return cv.toDataURL('image/jpeg',.9)};
