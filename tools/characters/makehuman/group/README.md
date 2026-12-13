@@ -280,3 +280,11 @@
 - 찍기: `bash rebuild_models.sh <S>` → `EXPO=1 python3 motion_ep1.py <makehuman> <S>/e2.json` → group.js(VW 405 VH 525, MODELS nude.json×3, MHDIRS kei,bess,ser) 로그를 파일로 → pick → `python3 motion_ep1.py <makehuman> <S>/f1.json <S>/e2.json.pick.json` → group.js(VW 810 VH 1050). 앞 8장은 키(버림)
 - 영상으로 갈 때: 시각표 SEG는 0~12.6초(케이 2.0~6.2, 베스 4.0~7.6, 세리나 5.5~8.4, 일어서기 9.5~12.6). ep1b_anim.py처럼 카메라 컷을 정하되 컷 안에서 EXPO 0~2가 되게(컷마다 카메라 후보를 pick처럼 고르면 됨). 소리는 극장1 인수인계의 snd.py 설명대로 다시 만듦
 - 머리카락 패치 원복(2026-12-13 감독12, 사용자 선택): rebuild_models.sh의 머리카락 다듬기(hair_edge·hair_subdiv·scalp_cap)와 머리 뼈 붙이기(hair_rigid)를 기본 끔. 가까이 찍으면 겹 끝이 갈라져 보였음. 켜려면 HAIRFIX=1 HAIRRIGID=1
+## 감독12 → "감독13" 인수인계 (2026-12-13)
+- 브랜치 `claude/keen-gauss-tlavo7`. 감독판만 찍는다(인스타판은 말하지 않음). 1화 '깨어남' 감독판 영상 다시 찍어 보냄(마지막 13시 51분, B 모델)
+- 1화 고친 것: 세리나 고개 돌릴 때 몸통 몫 SY 0.12(scene.js `o.sy`), 불 컷 아래에서 올려봄, 문틈 빛 DOORL 0.12·GAPB 0.1, 케이 눈 크게 뜨기 KWIDE 0.35(사용자 C)
+- 카메라 규칙(사용자): 애매하게 자르지 않기 — 얼굴 샷은 xc(목, B+목 조금 더)·cu(가슴 바로 아래, C)·md(가슴 더 아래, D)를 섞고, 상체 샷은 ms(배꼽). 단독샷만 말고 2인샷(`TW`→fx_ep1n.js `AIM2`, 앞 사람·뒤 사람이 겹쳐 보이게)·옆모습 섞기. 그림 세로 1700(`VH=1700`, sub_ep1n.py PH, 자막은 그림 위 테두리 글씨). ep1n.py `FR`·`SH`·`TW`
+- 찍기: `bash rebuild_models.sh <S>` → `<S>/v1n`(ep1n_lines.json을 lines.json, kokoro 링크, tts.py) → `VH=1700 FXL="wrist.js gest_hands.js fx_ep2.js fx_ep3.js wake.js haircol.js fx_ep1n.js" bash render_ep.sh 1n <S>`(약 5분). 컷 한 장씩 보기: `python3 ep1n.py o.json <S>/v1n t1,t2..` → mk_ep1.py → group.js → `sub_ep1n.py sheet`
+- **남은 문제: 머리카락**. 사용자 "머리카락이 전보다 이상해졌다" → 새벽 머리카락 패치(hair_edge·hair_subdiv·scalp_cap, hair_rigid)를 rebuild_models.sh에서 기본 끔(사용자 B 선택)으로 원복했지만 "아직도 이상함". 가까운 얼굴 샷에서 케이 단발 겹(관자놀이·옆 판)이 갈라져 보임. 사용자가 말한 "전"이 언제인지(감독11 영상? 더 옛 화?) 확인 필요. 같은 문제 2번 → 규칙대로 Fable 세션에 넘길 일
+- 2화 '열쇠' 대본 초안(승인 전, 20줄): se "Something's on my shoulder." / vo "Three of you. One key." / bess "It talks." / kay "Where's the key?" / vo "Behind the door. Reach in." / se "Don't." / kay "It knew my name. I'm going." / bess "Kay, your hand—" / kay "Cold. Really cold." / kay "Got it." / se "Okay. Which door?" / vo "Not that door. The floor." / vo "Something stays." / bess "Then something will." / se "Your tiara?" / bess "I have three more." / vo "...Accepted." / kay "Stairs. Of course." / vo "Bring the fire girl." / se "...Fire girl?"
+- 사용자에게 번호로 물을 것: 1 머리카락 문제 Fable 세션에 넘기기(권장) 2 2화 대본 승인·스크린샷 3 1화 더 고칠 컷 4 전부 다
