@@ -464,6 +464,10 @@ async function loadKay(){
    const A=K.acl||(!CHB&&KSM?[-30,.35,28]:null);if(A){/* 케이는 늘 켬(2026-12-13 비키니3, 베스 웨이브 값) */const S0=up.getWorldPosition(V(0,0,0)),t0=target.clone().sub(S0),dd=Math.min(Math.max(t0.length()-.075,.14),L1+L2-.004),n0=t0.normalize(),a0=(L1*L1-L2*L2+dd*dd)/(2*dd),h0=Math.sqrt(Math.max(0,L1*L1-a0*a0)),p0=(pl?pl.clone().applyQuaternion(g2.quaternion):V(s=='l'?.5:-.5,-1,-.35));p0.sub(n0.clone().multiplyScalar(p0.dot(n0))).normalize();
     const el=Math.asin(Math.min(1,Math.max(-1,n0.clone().multiplyScalar(a0).add(p0.multiplyScalar(h0)).normalize().y)))/D2R,cc=Math.max(0,Math.min(A[2],(el-A[0])*A[1]))*w;   // 쇄골 자동 올림(2026-12-13 댄스1, kayShake AUTOCL와 같은 식): 위팔이 든 각도만큼 어깨를 올려 겨드랑이가 꼬집히지 않게. K.acl=[시작 도, 비율, 최대 도]
     if(cc>.5){BB['clavicle_'+s].quaternion.multiply(new Q4().setFromAxisAngle(V(0,0,1),(s=='l'?1:-1)*cc*D2R));g2.updateWorldMatrix(true,true)}}
+   /* 어깨 뒤로 젖힘(2026-12-13 비키니3, 사용자 "6 이상"): 뒷짐처럼 손이 몸 뒤로 가면 위팔만 뒤로 꺾여 어깨가 네모나게 솟았음 → 손이 어깨보다 뒤로 간 각도만큼 쇄골을 뒤로(y)·아래로(x) 돌림. K.arb=[시작 도, 비율, 최대 도, 아래 비율] */
+   if(!CHB&&KSM){const R=window.KARB||[5,.8,30,.45],tl=target.clone().sub(up.getWorldPosition(V(0,0,0))).applyQuaternion(g2.getWorldQuaternion(new Q4()).invert()).normalize(),ang=Math.asin(Math.max(-1,Math.min(1,-tl.z)))/D2R,cb=Math.max(0,Math.min(R[2],(ang-R[0])*R[1]))*w;
+    window.__arb=(window.__arb||{});window.__arb[s]=Math.round(ang);
+    if(cb>.5){const c=BB['clavicle_'+s];c.quaternion.multiply(new Q4().setFromAxisAngle(V(0,1,0),(s=='l'?-1:1)*cb*D2R)).multiply(new Q4().setFromAxisAngle(V(1,0,0),-cb*R[3]*D2R));g2.updateWorldMatrix(true,true)}}
    const S=up.getWorldPosition(V(0,0,0)),tv=target.clone().sub(S),dn=tv.clone().normalize(),d=Math.min(Math.max(tv.length()-.075,.14),L1+L2-.004);
    const a=(L1*L1-L2*L2+d*d)/(2*d),h=Math.sqrt(Math.max(0,L1*L1-a*a)),pole=pl?pl.clone().applyQuaternion(g2.quaternion):V(s=='l'?.5:-.5,-1,-.35);pole.sub(dn.clone().multiplyScalar(pole.dot(dn))).normalize();
    const E=S.clone().add(dn.clone().multiplyScalar(a)).add(pole.multiplyScalar(h)),Wp=S.clone().add(dn.clone().multiplyScalar(d)),d1=E.clone().sub(S).normalize(),d2=Wp.clone().sub(E).normalize();
