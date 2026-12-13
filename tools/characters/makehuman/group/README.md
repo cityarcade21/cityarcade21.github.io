@@ -398,3 +398,20 @@
   3) 시각 6 가슴 노출(세리나 k2·케이 315도)은 따로 보기: 가슴 search가 키마다 dy·hl을 다시 찾는지
   4) 아랫점 자리(EXPO vul)를 가운데 줄 진짜 자리로 옮길지는 사용자·극장6이 정할 일(옮기면 예전 영상 점검 기준도 바뀜). 탐색에는 가운데 점 mid를 따로 넣어 둠(EXPO는 그대로)
 
+
+## 극장7 → "극장8" 인수인계 (2026-12-13)
+- 브랜치 `claude/ecstatic-ptolemy-3e7ky2`. 맨몸 흐름은 끝(사용자 "옷 벗겨짐 포기"). 새 극장판 = **콘크리트 방에 갇힌 케이·베스·세리나, 기본 의상(게임 모델 chars/<id>/ 또는 MakeHuman 기본 옷), 34초, 대사 영어 + 자막 영어 위·한국어 아래, 소리 넣음**
+- 사용자 선택 대본 A(탈출 시도 코미디). 시각은 대사 시작:
+  - 0초 셋이 방 안을 둘러봄
+  - 3 베스 "Where are we?"(여기 어디야?)
+  - 6 세리나(벽을 만지며) "Concrete. No door."(콘크리트야. 문이 없어.)
+  - 9 케이 "Pixie."(픽시 짓이야.)
+  - 11 베스 "Because we laughed? She knelt! It was funny!"(웃었다고? 걔가 무릎 꿇었잖아! 웃겼다고!)
+  - 15 세리나 "Stand back. I've got this."(물러서. 내가 할게.) → 손끝 불꽃이 피식 꺼짐
+  - 19 베스 "...That's it?"(…그게 다야?)
+  - 21 세리나 "It worked yesterday."(어제는 됐거든.)
+  - 24 케이(위를 보며) "Pixie! We're sorry!"(픽시! 미안해!)
+  - 27 베스(위로 외침) "I'm not sorry!"(난 안 미안해!)
+  - 30 케이(바닥에 앉으며) "Jack will find us."(잭이 찾아올 거야.)
+- 사용자 "스샷부터": 영상 전에 장면 스크린샷(대사마다 한 장쯤, 9:16 1080×1920, 다양한 각도·전신 절반) 먼저 보여 줌. 동작은 group-photo·hand-gesture 스킬, 입은 talk-mouth 스킬
+- 쓸 수 있는 것: `stand_talk.py`(키 BLEND·TALK·컷 고르기 틀), `tts.py`(목소리), `stand_talk_sub.py`(자막, ko.json), 모델 `bash rebuild_models.sh <S>`(맨몸 모델 — 옷 입힌 모델은 room1009/outfits·ember·princess 쪽 기본 옷을 찾아 쓸 것). 옷을 입으니 EXPO 노출 점검·가리기 손(STC)은 필요 없음
