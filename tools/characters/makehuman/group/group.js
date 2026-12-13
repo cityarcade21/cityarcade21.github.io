@@ -103,7 +103,21 @@ const types={'.html':'text/html','.js':'application/javascript','.json':'applica
     const hb=m.BB.head;hb.updateWorldMatrix(true,false);const q=hb.getWorldQuaternion(new T.Quaternion());
     const dl=new T.Vector3(0,-1,0).applyQuaternion(q.clone().invert());const R=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,-1,0),dl);
     const p0=g.userData.p0,out=A.array,v=new T.Vector3();
-    for(const c of g.userData.cl)for(const i of c.ix){v.set(p0[3*i],p0[3*i+1],p0[3*i+2]).sub(c.pv).applyQuaternion(R).add(c.pv);out[3*i]=v.x;out[3*i+1]=v.y;out[3*i+2]=v.z}
+    /* 눕히기(2026-12-13 신체오류수정2, 사용자 선택): 머리가 많이 기울면(EARLAY 기본 [60,80]도) 고리를 바닥에 눕힘 — 고리 면이 바닥과 나란하게,
+       고리가 머리 바깥쪽으로 펼쳐지게. 바로 누워 위에서 찍을 때 옆면만 보여 금색 판처럼 보이던 것. EARLAY=0이면 끔 */
+    const tl=Math.acos(Math.max(-1,Math.min(1,-dl.y)))*180/Math.PI,EL=window.EARLAY===0?null:(window.EARLAY||[60,80]);
+    let wl=EL?Math.max(0,Math.min(1,(tl-EL[0])/Math.max(EL[1]-EL[0],1))):0;wl=wl*wl*(3-2*wl);
+    for(const c of g.userData.cl){
+     if(!c.n0){let a=null,da=-1;for(const i of c.ix){v.set(p0[3*i],p0[3*i+1],p0[3*i+2]).sub(c.pv);if(v.length()>da){da=v.length();a=v.clone()}}
+      const an=a.clone().normalize(),b=new T.Vector3(),u=new T.Vector3();let db=-1;for(const i of c.ix){u.set(p0[3*i],p0[3*i+1],p0[3*i+2]).sub(c.pv);u.addScaledVector(an,-u.dot(an));if(u.length()>db){db=u.length();b.copy(u)}}
+      c.n0=new T.Vector3().crossVectors(an,b).normalize();c.hc0=a.multiplyScalar(0.5)}
+     /* 위쪽 귀(옆으로 누웠을 때 하늘 쪽 귀)는 눕히지 않음: 두 귀 가운데보다 하늘 쪽으로 0.2~0.45(모델 단위) 넘게 있으면 줄임. 아니면 고리가 머리 위에 후광처럼 뜸 */
+     const mid=new T.Vector3();for(const cc of g.userData.cl)mid.add(cc.pv);mid.multiplyScalar(1/g.userData.cl.length);
+     let eu=1-Math.max(0,Math.min(1,(-v.copy(c.pv).sub(mid).dot(dl)-0.2)/0.25));eu=eu*eu*(3-2*eu);const wl2=wl*eu;
+     let RR=R;if(wl2>0){const n1=c.n0.clone().applyQuaternion(R),h1=c.hc0.clone().applyQuaternion(R),sg=Math.sign(c.pv.x)||1;let best=null,bx=-1e9;
+      for(const tg of [dl,dl.clone().negate()]){const Q=new T.Quaternion().setFromUnitVectors(n1,tg),x=h1.clone().applyQuaternion(Q).x*sg;if(x>bx){bx=x;best=Q}}
+      RR=new T.Quaternion().slerp(best,wl2).multiply(R)}
+     for(const i of c.ix){v.set(p0[3*i],p0[3*i+1],p0[3*i+2]).sub(c.pv).applyQuaternion(RR).add(c.pv);out[3*i]=v.x;out[3*i+1]=v.y;out[3*i+2]=v.z}}
     A.needsUpdate=true}};
   /* 누우면 아래쪽 머리카락 끝 집어넣기(2026-12-13 신체오류수정2): 머리카락은 굳은 껍질(hair_rigid.py)이라 옆으로 누우면 아래쪽 단발 끝이
      팔·바닥을 뚫고 나와 가는 띠(날개)처럼 보였다. 머리가 기운 만큼(HTUCK_A 기본 [35,60]도) 아래쪽(땅 방향)으로 머리 살갗이 닿는 자리보다
