@@ -1190,3 +1190,4 @@
 - 댄스경연대회(2026-12-13 사용자): NEXT마다 배경음악 바뀜(6곡 SONGS, 곡 이름 표시), 춤 시점 정후방(180도), 옷 깨짐 1차: Room1009 처리 옮김(dance/clothfix.js = kayClothW·bessSmooth·bessArmFill, tools/dance_sync_clothfix.py) + 쇄골 자동 올림(AUTOCL, dance_sync_hips.py가 넣음). 케이 오프숄더 니트 소매 윗단 톱니는 남아 어려운 일 18에 넘김. 시험 ?nofix
 - 댄스경연대회: 관객(픽시·블랙레이) 뒤통수 더 보이게(PEEK .022→.045), 세리나 코트·베스 핑크 드레스 제외(입장 줄서기도 남은 옷에서 무작위), 세리나 회색 비키니 추가(`chars/ember/bikini_game.json`·`bikini_gray.jpg`: make_ember.sh 몸 → `DROP=shoes kay_outfit_share.py ember.json bikini_01` → 그림 #86878b → `COVERS=halter HIDE=0.15 TARGET body 5000·halter 8000 decimate.py` → textures_game.py. 비키니를 1800까지 줄이면 둥근 엉덩이에서 옷 면이 몸 안으로 들어가 구멍이 보임). halter는 양면
 - (0.399) 2026-12-13 배포: 댄스경연대회 /dance/ 곡 6개(춤마다 바뀜·곡 이름 표시), 정후방 시점, 옷 깨짐 처리 1차
+- (0.400) 2026-12-13 배포: 댄스경연대회 관객 뒤통수 더 보이게, 세리나 코트·베스 핑크 드레스 제외, 세리나 회색 비키니 추가
