@@ -9,6 +9,12 @@
 - 18이 끝낸 일(감독13이 넘긴 케이 머리카락 "전보다 이상함", 브랜치 `claude/keen-gauss-tlavo7`): 원인은 패치·그리기 방식이 아니라 케이 단발 모델 관자놀이의 매듭·가로 주름이 가까운 샷에서 드러난 것 → `hair_unfold.py`(기본 켬) + 윤기 약하게(group.js `GHAIRR` 0.82, 사용자 C). 자세한 것은 `tools/characters/makehuman/group/README.md` 맨 아래 "어려운 일 18"
 - 남은 것: 1화 감독판 다시 찍기는 **감독 세션**이 함(사용자 지시). 케이 머리에 남은 흠(귀걸이 옆 머리끝 톱니, 가르마 끝 작은 어두운 조각)은 사용자가 고르지 않아 하지 않음
 
+## 어려운 일 19 → 20 인수인계 (2026-12-13 15시 30분, 대화 약 20만 토큰)
+
+- 어려운 일 세션은 이제 **"어려운 일 20 (Fable)" session_01CejgdBXgXsRmh6chdkhMHM**. 19(session_01CejgdDqQSXihKE49iMWMYN)는 멈춤
+- 19가 끝낸 일: ① 케이 단발 머리끝 흠(아래 칸, 브랜치 `claude/keen-gauss-tlavo7`) ② 1화 앉음→한 무릎 몸 뜸·일어설 때 손 틈(브랜치 `claude/ecstatic-ptolemy-3e7ky2` 79632f8, 중간 키 tuck + 가리기 계속 다시 풀기, `tools/characters/makehuman/group/README.md` 맨 아래 "어려운 일 19"). 사용자 지시("끝나면 다시 전달")로 감독14·극장4에 결과를 보냄
+- 20이 받은 일: /dance/ 케이 오프숄더 니트(offknit_01) 소매 윗단 톱니 찢김(댄스 세션이 넘김, 브랜치 `claude/sweet-cerf-ya05l9` 471d3497). 19는 손대지 않음
+
 ## 어려운 일 19: 케이 단발 머리끝 남은 흠 (2026-12-13, 감독14가 넘김)
 
 - 고침(촬영 도구만, 브랜치 `claude/keen-gauss-tlavo7`): 귀걸이 옆 머리끝 톱니·얼굴 옆 밝은 조각·가르마 앞 끝 어두운 조각 → `hair_rim.py`(rebuild_models.sh 기본 켬). 원인·값·점검 도구(`hair_view.js`)는 `tools/characters/makehuman/group/README.md` 맨 아래 "어려운 일 19". 1화 감독판 다시 찍기는 감독 세션이 함
