@@ -66,7 +66,7 @@ if E('LAPEL', 0) > 0:   # 2026-12-06 정장 재킷: 서 있는 상자 깃 대신
     LW, LCD, PN, NW, LOFF, K_ = E('LW', 0.7), E('LCD', 0.32), E('PN', 0.75), E('NW', 0.07), E('LOFF', 0.035), 7
     def wl(p_):   # 라펠 너비(윗선에 수직, 몸 위 길이): V 바닥 0 → LW, 노치(PN)에서 홈, 그 뒤는 깃 LCD
         d = LW * np.clip(p_ / E('LTIP', 0.35), 0, 1) ** 1.2 if p_ < PN else LCD
-        return d * (1 - 0.8 * np.exp(-((p_ - PN) / NW) ** 2))
+        return d * (1 - E('LNOTCH', 0.8) * np.exp(-((p_ - PN) / NW) ** 2))   # LNOTCH 0: 홈 없는 숄 깃(2026-12-13)
     ysT, czT = T['ys'], T['cz']
     def surf(P):   # 점 P를 몸판 겉면(같은 높이·같은 둘레 각도)으로 옮김
         y = P[1]; tv = np.arctan2(P[0], P[2] - np.interp(y, ysT, czT)); cf = ((tv - th[0]) % (2 * np.pi)) / (2 * np.pi) * C_

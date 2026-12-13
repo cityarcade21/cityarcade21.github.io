@@ -30,7 +30,7 @@ python3 -I rig.py $M $O $O/model.json $O/r.json >/dev/null
 python3 -I expr.py $M $O $O/model.json $O/r.json $O/e.json >/dev/null
 python3 scale.py $O/e.json $O/ember.json 0.913
 python3 outfits/tex_shirt.py $O/coat_01.jpg "${EM_COAT:-#b3122e}" >/dev/null
-NAME=coat LAPEL=1 LW=0.42 PN=0.6 LBR=1.25 LCD=0.3 LOFF=0.045 VK=${EM_VK:-0.5} SIDE=0 OFF=${EM_OFF:-0.16} WAIST=${EM_WAIST:-0} SL1=1.95 PAD=${EM_PAD:-0.12} HFLARE=${EM_HFL:-0.16} SHFIT=${EM_SHFIT:-1} SHGAP=${EM_SHGAP:-0.04} SHSM=${EM_SHSM:-12} SCAP=${EM_SCAP:-0.3} CSM=${EM_CSM:-0} VJ=${EM_VJ:-0.45} HANGY=-5 SLO=0.07 HEM=-5.6 NECK=6.12 YV=${EM_YV:-3.7} VPW=${EM_VPW:-1} VR=${EM_VR:-0} python3 outfits/shirt.py $O/ember.json $O/coat.json | tail -1
+NAME=coat LAPEL=1 LW=${EM_LW:-0.42} PN=${EM_PN:-0.6} LBR=${EM_LBR:-1.25} LCD=${EM_LCD:-0.3} LOFF=${EM_LOFF:-0.045} VK=${EM_VK:-0.5} SIDE=0 OFF=${EM_OFF:-0.16} WAIST=${EM_WAIST:-0} SL1=1.95 PAD=${EM_PAD:-0.12} HFLARE=${EM_HFL:-0.16} SHFIT=${EM_SHFIT:-1} SHGAP=${EM_SHGAP:-0.04} SHSM=${EM_SHSM:-12} SCAP=${EM_SCAP:-0.3} CSM=${EM_CSM:-0} VJ=${EM_VJ:-0.45} HANGY=-5 SLO=0.07 HEM=-5.6 NECK=6.12 YV=${EM_YV:-3.7} VPW=${EM_VPW:-1} VR=${EM_VR:-0} python3 outfits/shirt.py $O/ember.json $O/coat.json | tail -1
 BELTOFF=${EM_BOFF:-0.07} python3 ember/belt_em.py $O/ember.json $O/coat.json $O/ember_coat.json $O
 if [ "${EM_NECKLACE:-1}" = 1 ]; then python3 ember/necklace_em.py $O/ember_coat.json $O/ember_coat.json $O; fi   # 목걸이(EM_NECKLACE=0: 뺌)
 if [ "${EM_EPAULET:-1}" = 1 ]; then EPW=${EPW:-1.0} EPXI=${EPXI:-1.05} EPTH=${EPTH:-0.13} EPOVER=${EPOVER:-0.2} EPFLAT=${EPFLAT:-1} python3 ember/epaulet_em.py $O/ember_coat.json $O/ember_coat.json $O; fi   # 견장 크기: 사용자 선택 c(2026-12-11 세리나4)   # 견장(EM_EPAULET=0: 뺌)
