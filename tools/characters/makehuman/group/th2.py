@@ -39,6 +39,8 @@ def pos(i,h=None): return np.array([PL[i][0],FACEH[i] if h is None else h,PL[i][
 def gp(n): g=GG[n]; return {'l':g['l'],'r':g['r']},g['h']
 for n in ['PHONE','CALL','FACEPALM','HIPS','RUN','PALMSUP']:
   P[n],HANDS[n]=gp(n)
+P['CALL']={'l':P['D']['l'],'r':GS['arm'](json.loads(os.environ.get('CLT','[0.02,0.16,-0.08]')),[-0.6,-1,0.1],[0.05,1,0.05],[1,0,0.2])}   # 잭은 귀가 더 뒤라 손목을 뒤로(gestures CALL은 턱 앞)
+P['PHONE']={'l':P['D']['l'],'r':GS['arm'](json.loads(os.environ.get('PHT','[-0.02,-0.28,0.75]')),[-0.5,-1,0],json.loads(os.environ.get('PHD','[0.25,0.6,0.75]')),json.loads(os.environ.get('PHP','[-0.1,-0.45,0.9]')))}; HANDS['PHONE']=('relax','grip')   # 휴대폰을 세워 쥐고 화면이 얼굴 쪽(gestures PHONE은 손바닥이 위라 쟁반처럼 보임)
 P['CAKE']={'l':P['D']['l'],'r':GS['arm']([-0.08,-0.42,0.62],[-0.4,-1,0],[0.1,0.3,1],[0,1,0.2])}; HANDS['CAKE']=('relax','grip')   # 컵케이크 든 손(명치 아래 앞)
 P['CAKE2']=GS['B2'](GS['arm']([0.14,-0.45,0.6],[-0.5,-1,0],[0.15,0.4,1],[0,1,0.1]),'soft'); P['CAKE2']={'l':P['CAKE2']['l'],'r':P['CAKE2']['r']}; HANDS['CAKE2']=('soft','grip')   # 두 손으로 만지작
 P['BHAND']={'l':P['D']['l'],'r':GS['arm']([-0.1,-0.55,0.75],[-0.4,-1,0.2],[0,-0.5,1],[-0.2,0,1])}; HANDS['BHAND']=('relax','open')   # 베스: 아래로 손 내밀어 케이 손 잡기
@@ -149,7 +151,7 @@ def frame(t):
   if t>=ROOM1: post+=yog(J_,JRUN)
   ph=None
   if t<S_[1]-0.5: ph="PROP(3,'phone','r')"
-  elif t<6.8: ph="PROP(3,'phone','r')"
+  elif t<8.0: ph="PROP(3,'phone','r',1)"   # 귀에 댄 손·내린 손은 손바닥 쪽이 반대(머리·허벅지 쪽)
   elif t>=ROOM1: ph="PROP(3,'bag','r')"
   post+=";"+(ph or "PROP(3,null)")
   post+=";PROP(4,'cupcake','r')" if (8.0<=t<ROOM0 or t>=ROOM1) else ";PROP(4,null)"

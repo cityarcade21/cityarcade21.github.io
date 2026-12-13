@@ -69,14 +69,14 @@
  const P={};const mk={phone:()=>{const q=new T.Group();box(0.72,1.5,0.08,M({color:0x111214,roughness:0.3}),0,0,0,q);const s=new T.Mesh(new T.PlaneGeometry(0.64,1.36),M({color:0x9ec4e8,emissive:0x405a78,roughness:0.2}));s.position.z=0.045;q.add(s);return q},
   cupcake:()=>{const q=new T.Group();cyl(0.32,0.24,0.42,M({color:0xe8a0b8}),0,0,0,0,0,q,16);const top=new T.Mesh(new T.SphereGeometry(0.38,16,10,0,Math.PI*2,0,Math.PI/2),M({color:0xfff2f6,roughness:0.6}));top.position.y=0.2;q.add(top);const ch=new T.Mesh(new T.SphereGeometry(0.1,10,8),M({color:0xc01830,roughness:0.3}));ch.position.y=0.56;q.add(ch);return q},
   bag:()=>{const q=new T.Group();box(1.6,0.9,0.7,M({color:0x6a2a20,roughness:0.6}),0,-0.6,0,q);box(1.62,0.08,0.72,chrome,0,-0.15,0,q);box(0.6,0.06,0.06,M({color:0x222}),0,0.05,0,q);return q}};
- window.PROP=(i,kind,side)=>{const m=__S.MS[i];m.props=m.props||{};for(const k in m.props)m.props[k].visible=false;if(!kind)return;
+ window.PROP=(i,kind,side,flip)=>{const m=__S.MS[i];m.props=m.props||{};for(const k in m.props)m.props[k].visible=false;if(!kind)return;
   if(!m.props[kind]){m.props[kind]=mk[kind]();m.props[kind].traverse(o=>{if(o.isMesh)o.castShadow=true});m.g2.add(m.props[kind])}const q=m.props[kind];q.visible=true;
   const s=side||'r',BB=m.BB;m.g2.updateWorldMatrix(true,true);const loc=n=>{BB[n].updateWorldMatrix(true,false);return m.g2.worldToLocal(BB[n].getWorldPosition(new T.Vector3()))};
   const h=loc('hand_'+s),md=loc('middle_01_'+s),ix=loc('index_01_'+s),pk=loc('pinky_01_'+s);const dir=md.clone().sub(h).normalize(),ax=ix.clone().sub(pk).normalize();
-  const pn=new T.Vector3().crossVectors(dir,ax).normalize().multiplyScalar(s=='r'?-1:1);
+  const pn=new T.Vector3().crossVectors(dir,ax).normalize().multiplyScalar((s=='r'?-1:1)*(kind=='phone'?-1:1)*(flip?-1:1));   /* 휴대폰은 손바닥 쪽(반대면 손등 뒤로 나옴) */
   if(kind=='bag'){q.position.copy(h.clone().lerp(md,0.5));q.quaternion.identity();return}
-  q.position.copy(h.clone().lerp(md,0.8).add(pn.multiplyScalar(kind=='cupcake'?0.45:0.12)));
-  if(kind=='phone')q.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(ax,dir,pn.clone().normalize()));else q.quaternion.identity()};
+  q.position.copy(h.clone().lerp(md,kind=='phone'?0.55:0.8).add(pn.multiplyScalar(kind=='cupcake'?0.32:0.1)));
+  if(kind=='phone'){const z=pn.clone().normalize(),y=dir.clone().sub(z.clone().multiplyScalar(dir.dot(z))).normalize(),x=new T.Vector3().crossVectors(y,z);q.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,z))}else q.quaternion.identity()};   /* 직교 축(예전엔 비뚤어져 휴대폰이 옆으로 삐져나옴) */
 })();
 // MSCALE(i,k): 사람 i 크기 k배 + 바닥 높이를 모든 조각의 가장 낮은 점으로(group.js는 body만 봐서 잭이 바닥에 묻혔음)
 window.MSCALE=(i,k)=>{const m=__S.MS[i];if(m.__k===k)return;m.__k=k;let mn=1e9;for(const q of m.M.meshes)if(!q.alpha)for(const p of q.pos)mn=Math.min(mn,p[1]);/* 몸통·바지·신발 중 가장 낮은 점(잭 body 조각은 셔츠 아래가 없음) */m.g2.scale.setScalar(0.1*k);m.g2.userData.y0=-mn*0.1*k+0.003;m.g2.position.y=m.g2.userData.y0;m.g2.updateWorldMatrix(true,true)};
