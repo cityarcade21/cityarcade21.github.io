@@ -4,6 +4,21 @@
 2026-12-04에 사용량을 줄이려고 짧게 나눴습니다. **이 문서만 읽고 시작하고, 아래 "주제별 문서"는 그 주제를 고칠 때만 읽습니다.**
 
 
+## 비키니수정 → "세리나비키니2"(Fable) 인수인계 (2026-12-13)
+- 브랜치 `claude/sweet-cerf-ya05l9`(커밋 c2f18a5, 배포 전). /dance/ 세리나 회색 비키니(`chars/ember/bikini_game.json`) 고친 것: ① dance.js에서 이 옷만 ClothFix 끔(맨팔 각짐·홀터 끈 끊김 원인) ② 게임 모델 후처리 4단계(CHANGELOG "비키니수정2" 줄, 도구 `tools/characters/makehuman/outfits/game_*.py`)
+- 세리나비키니2(Fable, 2026-12-13)가 남은 흠 3가지를 고침(CHANGELOG "세리나비키니2" 줄: game_relax → game_cloth_hug(끈 구역만) → game_weld_normals → game_seam_flat). 1차는 0.403 배포·실제 주소 확인함. 2차(패임·매듭·목끈 더 폄, CHANGELOG "세리나비키니2(2차)" 줄)는 배포 요청 보냄 → main에 들어갔는지 보고 실제 주소 확인. 남은 것: 뒤 윗단 왼쪽 작은 계단(확대해야 보임)
+- 다시 만들기 재료: 원본은 git의 bikini_game.json(커밋 e507a5a) 또는 ember/README "재료 받기"로 make_ember.sh → kay_outfit_share.py bikini_01 → decimate(halter 8000) → textures_game
+- 찍기: `python3 -m http.server 8813` 후 30장 스크립트(시각 0.6~7.0 10개 × 각도 180·0·90, 페이지 `/dance/?t=<초>&c=ember&fit=bikini&s=1.6&b=.8` 열고 `cur.K.root.rotation.y` 바꾼 뒤 `setCam();R.render(S,cam)`, 확대는 cam.position.set(0,y,z)·lookAt). 끝나면 서버 끄기. 보낼 파일 이름에 한국 시간
+
+## 댄스게임1 → "댄스게임2" 인수인계 (2026-12-13)
+
+- 게임: /dance/ 댄스경연대회(걸3 케이·베스·세리나가 옷을 바꿔 입고 엉덩이 춤, 속도 1.4~1.7·탄력도로 최고의 춤 찾기, 플레이어 별점). 브랜치 `claude/sweet-cerf-ya05l9`
+- 파일: `dance/index.html`(게임 본체: 클럽 입구 ENTER → 전체화면 → PICK A DANCER → 춤 → 별점·NEXT DANCE, 왼쪽 위 BACK, BEST DANCES), `dance/dance.js`(불러오기·옷 입히기·관객), `dance/hips.js`(메인 index.html kayShake 복사, 다시 옮기기 `tools/dance_sync_hips.py`), `dance/clothfix.js`(room1009 옷 깨짐 처리 복사, `tools/dance_sync_clothfix.py`), 시안 `docs/mockups/dance_*`
+- 지금 모습: 곡 6개(NEXT마다 바뀜), 정후방 시점, 관객 픽시·블랙레이 뒤통수(PEEK .045), 케이 옷은 종류를 먼저 고르게 뽑고 그다음 색, 베스 = 정장·롱드레스, 세리나 = 군복·회색 비키니(코트·핑크 드레스 제외). 고르기 화면 줄 서기에서는 베스 롱드레스·세리나 군복 고정
+- 시험 주소: `?t=초&c=kay|bess|ember&fit=<id>&s=&b=`(그 순간에 멈춤), `?nofix`(옷 처리 끔). 서버 8813, 390×844
+- 배포: 0.401까지 들어감(0.399·0.400은 실제 주소에서 직접 확인함). 커밋 `3f6e7858`(베스 롱드레스 고정)은 배포 요청만 보냄 → `git fetch origin main`으로 들어갔는지 보고 실제 주소에서 고르기 화면 확인 뒤 사용자에게 알리기
+- 다른 세션: "세리나비키니수정1"(세리나 비키니 수정, 그쪽이 사용자에게 무엇을 고칠지 묻는 중). 케이 니트 소매는 어려운 일 세션이 고침(0.401)
+
 ## 어려운 일 20 (2026-12-13, session_01CejgdBXgXsRmh6chdkhMHM) — /dance/ 오프숄더 니트 톱니
 - 댄스 세션이 넘긴 일. 브랜치 `claude/sweet-cerf-ya05l9`에서 고치고 배포 요청 보냄. 내용·원인은 CHANGELOG 맨 아래 "어려운 일 20" 줄. 다른 옷에서 팔 들 때 같은 구멍이 보이면 `python3 tools/dance_under_skin.py <옷>` 후 dance.js `UNDER`에 옷 이름을 더하면 됨(소매가 따로 떨어진 옷만 sleevefix가 맞음, 붙은 옷은 살 파일만 쓰게 손봐야 함)
 - 어려운 일 19 → 20 인수인계 글은 브랜치 `claude/keen-gauss-tlavo7`의 HANDOFF 맨 위에 있음(19가 끝낸 일 2개, 남은 것 없음)

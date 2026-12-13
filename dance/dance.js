@@ -24,6 +24,20 @@ function skirt(M,O){const bi=n=>M.bones.findIndex(b=>b.name===n),pv=bi('pelvis')
       if(free.length<3){const lo=[0,1,2,3].filter(j=>!free.includes(j)).sort((a,b)=>AW[o4+a]-AW[o4+b]);while(free.length<3){const j=lo.shift();q+=AW[o4+j];AW[o4+j]=0;free.push(j)}}
       const Hq=Math.min(H,q),need=[pv,tl,tr],val=[q-Hq,Hq*shL,Hq*(1-shL)];free.slice(0,3).forEach((j,i)=>{AI[o4+j]=need[i];AW[o4+j]=val[i]})}
     if(cnt>50){m.skinIndex=AI;m.skinWeight=AW}}}
+/* 긴 드레스(베스 longtee) 종아리 깨짐(2026-12-13 사용자 "종아리깨짐개선"): 원래 무게는 무릎에서 허벅지→종아리가 1칸 만에 바뀌어 무릎을 굽히면 뒤쪽이 톱니로 찢어지고 종아리 살이 비침.
+   골반·허벅지·종아리 몫의 합은 그대로 두고 위치로만 다시 나눔: 높이(엉덩이→골반·허벅지, 무릎 위 .3~아래 .3 허벅지 길이에서 허벅지→종아리, 뒤쪽은 .8까지 넓게 = 무릎 뒤 오금에 접혀 들지 않고 엉덩이→종아리로 한 판), 좌우(가운데 반반). 발 몫은 종아리로 넘김(밑단 톱니), 드레스 속 다리 살은 안 그림 */
+function longW(M,m,body){const bi=n=>M.bones.findIndex(b=>b.name===n),pv=bi('pelvis'),TH=[bi('thigh_l'),bi('thigh_r')],CF=[bi('calf_l'),bi('calf_r')],FT=[bi('foot_l'),bi('foot_r')],LEG=[pv,...TH,...CF,...FT],sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+  const hL=M.bones[TH[0]].head,hR=M.bones[TH[1]].head,hy=(hL[1]+hR[1])/2,ky=M.bones[CF[0]].head[1],ln=hy-ky,hw=Math.abs(hL[0]-hR[0])/2,sl=Math.sign(hL[0])||1;
+  const SI=m.skinIndex.slice(),SW=m.skinWeight.slice(),P=m.pos;let hem=1e9;
+  for(let v=0;v<P.length;v++){const o=4*v;let q=0;for(let j=0;j<4;j++)if(LEG.includes(SI[o+j]))q+=SW[o+j];if(q<.05)continue;const y=P[v][1];if(y>hy+.1*ln)continue;if(y<hem)hem=y;
+    const H=sm((hy+.05*ln-y)/(.45*ln)),fb=sm((M.bones[CF[0]].head[2]-.1-P[v][2])/.8),cw=(.3+.5*fb)*ln,Cf=sm((ky+.1*fb*ln+cw-y)/(2*cw)),lw=hw*(.8+.8*Cf),sL=sm((sl*P[v][0]+lw)/(2*lw));
+    const oth=[];for(let j=0;j<4;j++)if(!LEG.includes(SI[o+j])&&SW[o+j]>0)oth.push([SI[o+j],SW[o+j]]);oth.sort((a,b)=>b[1]-a[1]);
+    const need=Cf>0?[[TH[0],q*(1-Cf)*sL],[TH[1],q*(1-Cf)*(1-sL)],[CF[0],q*Cf*sL],[CF[1],q*Cf*(1-sL)]]:[[pv,q*(1-H)],[TH[0],q*H*sL],[TH[1],q*H*(1-sL)]];
+    const keep=oth.slice(0,4-need.length);let lost=oth.slice(4-need.length).reduce((a,b)=>a+b[1],0);const all=need.concat(keep);if(lost)all[0][1]+=lost;
+    for(let j=0;j<4;j++){SI[o+j]=all[j]?all[j][0]:0;SW[o+j]=all[j]?all[j][1]:0}}
+  m.skinIndex=SI;m.skinWeight=SW;
+  if(body){const B=body,lw=v=>{let s=0;for(let j=0;j<4;j++)if(LEG.includes(B.skinIndex[4*v+j])&&B.skinIndex[4*v+j]!==pv)s+=B.skinWeight[4*v+j];return s},lo=hem+.08*ln,hi=hy-.3*ln,idx=[];
+    const ok=v=>lw(v)>.6&&B.pos[v][1]>lo&&B.pos[v][1]<hi;for(let t=0;t<B.idx.length;t+=3){const a=B.idx[t],b=B.idx[t+1],c=B.idx[t+2];if(ok(a)+ok(b)+ok(c)<1)idx.push(a,b,c)}B.idx=idx}}
 const UNDER=['offknit'];   // 옷 속 살(<옷>_under.json, tools/dance_under_skin.py): 팔을 들면 드러나는 겨드랑이·위팔 살. 게임 옷 skin 조각에는 없음(어려운 일 20)
 const DS=['shorts','tee','suit','skirt','gown','longtee','offjk','offpt','halter'];
 function load(id,file,fit){const key=id+'/'+file+'/'+(fit?fit.id:'');if(cache[key])return cache[key];const dir='../chars/'+id+'/';
@@ -34,8 +48,9 @@ function load(id,file,fit){const key=id+'/'+file+'/'+(fit?fit.id:'');if(cache[ke
     const M={bones:M0.bones,meshes:M0.meshes,heel:M0.heel||null,G:[]};if(O)skirt(M0,O);const MS=[];
     // 옷 깨짐 처리(2026-12-13 사용자 "옷깨짐 패치 및 개선", clothfix.js = Room1009과 같음): 어깨 둘레 몸 무게 펴기 + 옷은 가까운 몸 점의 편 무게를 받음.
     //  베스는 Room1009 엉덩이춤처럼 옷은 원래 무게(wA)로 되돌리고 몸만 폄, 분홍 드레스는 소매 밑 위팔 구멍 메움
-    if(window.ClothFix&&!/[?&]nofix/.test(location.search))try{ClothFix.bessSmooth(M0);const BW=M0._MW&&M0._MW.body;
-      if(id==='bess'){for(const m of M0.meshes)if(m.wA){m.skinIndex=m.wA[0];m.skinWeight=m.wA[1]}if(file==='hero_game.json')ClothFix.bessArmFill(M0)}
+    if(window.ClothFix&&!/[?&]nofix/.test(location.search)&&!(id==='ember'&&file==='bikini_game.json'))try{   // 세리나 회색 비키니는 빼 둠: 몸 무게 펴기가 맨팔을 각지게 하고 홀터 끈을 살 속에 묻음(2026-12-13 비키니수정)
+      ClothFix.bessSmooth(M0);const BW=M0._MW&&M0._MW.body;
+      if(id==='bess'){for(const m of M0.meshes)if(m.wA){m.skinIndex=m.wA[0];m.skinWeight=m.wA[1]}if(file==='longtee_game.json'&&!/[?&]nolong/.test(location.search))longW(M0,M0.meshes.find(m=>m.name==='longtee'),M0.meshes.find(m=>m.name==='body'));if(file==='hero_game.json')ClothFix.bessArmFill(M0)}
       else if(O&&UNDER.includes(fit.shape)&&window.SleeveFix&&SleeveFix(M0,O)){}   // 따로 떨어진 소매가 있는 옷(오프숄더 니트): 소매·몸판 무게를 따로 고침(어려운 일 20)
       else if(BW){for(const m of M0.meshes)if(!/^(body|eyes|brows|lashes|hair|earrings)$/.test(m.name))ClothFix.kayClothW(BW,m);if(O)for(const m of O.meshes)ClothFix.kayClothW(BW,m)}}catch(e){console.warn('clothfix',e)}
     for(const m of M0.meshes){if(/_seat$/.test(m.name))continue;if(id==='kay'&&m.name==='earrings'&&!m.tex)continue;
