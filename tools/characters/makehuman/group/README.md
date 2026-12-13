@@ -199,3 +199,10 @@
 - `selfie.js`: PHONE(i,'r'|'l'|'b',목표,셀카?) 손에 휴대폰, PHONEAT 생수병에 기대 세움(타이머), POV(목표,화각) 휴대폰 카메라 시점, SCREEN 화면에 실시간 미리보기, SCREENIMG 찍은 사진. 표정 pout(입 쭉)·wink2·sexy(웃음 금지 규칙 안)
 - 배운 것: 셀카 시점은 카메라가 손 안에 있어 팔 단면이 보임 → 찍는 동안 든 손 뼈를 0으로 접고 카메라를 4cm 뒤로(팔뚝이 화면 구석으로 나감). 끝에 선 사람은 바깥 팔로 든다. 3인칭 컷은 `FR(카메라, 점들)`로 목표·화각 자동
 - 남은 점: 2·20번 케이 셀카 팔이 가슴 앞을 가로지름, 18번 화면이 작음, 17번 숙인 자세에서 얼굴이 안 보임
+
+## 촬영10 → "촬영10-2" 인수인계 (2026-12-13)
+- 브랜치 `claude/keen-gauss-tlavo7`. 사용자: **1화부터 B안(인스타 올리기용, 노출 없음)으로 다시 찍음, 1화 대본은 사용자가 새로 씀**(아직 안 받음). 배경은 1화와 같은 콘크리트 방
+- 이번에 한 것: 1화 첫 장면 "셋이 쓰러져 자다 깨어 보니 옷이 없어 손으로 가리며 일어남" 사진 10장(3판까지 보냄, 스크래치라 사라짐). 쓰러진 1~3번은 손으로 가리지 않고 자세로(사용자 요청). 10장 모두 EXPO 점검 0~2픽셀
+- 다시 찍기: `bash rebuild_models.sh <S>` → `cd group && EXPO=1 python3 ep1b.py <S>/a.json` → `HELPX="$(cat fx_ep2.js wrist.js gest_hands.js wake.js)" python3 mk_ep1.py <makehuman> <S>/a.json <S>/as.json` → `GNOSELF=1 GD=<makehuman>/gallery MHDIRS=<S>/m/kei,<S>/m/bess,<S>/m/ser MODELS=nude.json,nude.json,nude.json VW=1080 VH=1400 node group.js <저장소> <S>/a/s <S>/as.json` → `python3 expo.py <S>/a/s_*.png`(EXPO 없이 한 번 더 찍은 것을 보냄)
+- 남은 일(사용자에게 번호로 물을 것): ① 1번 넓은 컷 카메라를 머리 쪽으로(엉덩이 옆선 줄이기) ② 깨어난 뒤 4~10번에서 사람마다 가리는 자세 다르게(지금 셋 다 같음) ③ 1화 새 대본 받으면 그대로 촬영·영상
+- 주의: 컷·자세를 바꾸면 반드시 EXPO로 다시 센다(사람·자세마다 손 높이 dy가 다름). 빨강은 손톱과 헷갈려 초록 점을 쓴다. 맨몸 사진은 커밋하지 않는다
