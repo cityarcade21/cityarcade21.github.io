@@ -26,7 +26,8 @@ const now=await p.evaluate(()=>Date.now());await p.clock.pauseAt(now+300);
 await p.evaluate(()=>{window.__T0=performance.now();try{document.getElementById('visit').onclick();for(const id of ['corr','doorL','door','btn','hint','msg','sub','title'])try{document.getElementById(id).style.visibility='hidden'}catch(e){}}catch(e){console.log('room',e.message)}
  const kayShake=window.__shakeInit(),BB=K.BB,c=window.SC,TOT=+(window.TOT||12.6),T0s=.6,TURN=window.TURN||[6.6,7.6];
  const KO={B:BB,py:window.__p0[1],Lt:BB.calf_l.position.length(),Lc:BB.foot_l.position.length(),g2:K.g,root:K.g,heel:K.heel},w={hs:0,hst:0},HIPS={c};window.HIPS=HIPS;
- K.cam=Object.assign(K.cam||{},window.CAM||{d:4.6,y:1.05,ly:.9});const r0=K.g.rotation.y,orig=K.post;let st=null;window.__done=0;
+ K.cam=Object.assign(K.cam||{},window.CAM||{d:4.6,y:1.05,ly:.9});if(K.cover&&!window.NOCOV)K.cover(true);   // 치마 깨짐 막기(K.cover, 2026-12-13 룸1009호9: 안 켜면 슬립 앞 밑단이 무릎 사이에서 찢어짐)
+ const r0=K.g.rotation.y,orig=K.post;let st=null;window.__done=0;
  K.post=(now,t)=>{orig(now,t);if(st==null)st=t;const u=t-st-T0s;
   if(u>=0&&u<TOT){w.hst=u;w.hs=TOT-u}else{w.hs=0}
   const a=Math.min(1,Math.max(0,(u-TURN[0])/(TURN[1]-TURN[0])));K.g.rotation.y=r0+Math.PI*a*a*(3-2*a);
