@@ -55,11 +55,8 @@ cd $R && git checkout -q -- tools/characters/makehuman/outfits/__pycache__ 2>/de
 for w in kei bess ser; do N=60 K=0.6 R=4 python3 $MH/group/shoulder_smooth.py $S/m/$w/nude.json $S/m/$w/nude.json >/dev/null; done
 # 케이·베스 겨드랑이 앞 주름 펴기 보정(2026-12-13 어려운 일 17: 두 팔을 머리 뒤로 올리면 남던 뾰족한 살 조각. group.js가 팔 든 각도에 맞춰 섞음)
 for w in kei bess; do python3 $MH/group/armpit_fix.py $S/m/$w/nude.json $S/m/$w/nude.json $MH/group/armup_$w.json >/dev/null; done
-<<<<<<< HEAD
-# 케이·베스 머리카락 다듬기(2026-12-13 어려운 일 17: 가까이 찍으면 겹 끝이 조각처럼 보이고 틈으로 두피 살색이 보이던 것): 가장자리 펴기 + 두피 덮개
-for w in kei bess; do python3 $MH/group/hair_edge.py $S/m/$w/nude.json $S/m/$w/nude.json >/dev/null; ERODE=3 python3 $MH/group/scalp_cap.py $S/m/$w/nude.json $S/m/$w/nude.json >/dev/null; done
-=======
+# 케이·베스 머리카락 다듬기(2026-12-13 어려운 일 17: 가까이 찍으면 겹 끝이 조각처럼 보이고 틈으로 두피 살색이 보이던 것): 가장자리 펴기 + 잘게 나눠 다듬기 + 두피 덮개
+for w in kei bess; do python3 $MH/group/hair_edge.py $S/m/$w/nude.json $S/m/$w/nude.json >/dev/null; python3 $MH/group/hair_subdiv.py $S/m/$w/nude.json $S/m/$w/nude.json >/dev/null; ERODE=3 python3 $MH/group/scalp_cap.py $S/m/$w/nude.json $S/m/$w/nude.json >/dev/null; done
 # 머리카락은 머리 뼈만 따라가게(2026-12-13 신체오류수정1: 고개를 들거나 숙이면 뒷머리가 찢어져 살이 보였음)
 for w in kei bess ser; do python3 $MH/group/hair_rigid.py $S/m/$w/nude.json $S/m/$w/nude.json >/dev/null; done
->>>>>>> 2dee5c86 (눕기·숙이기: 고리 귀걸이 늘 아래로(EG), 머리카락 머리 뼈에만(hair_rigid.py))
 echo "DONE: $S/m/{kei,bess,ser}/nude.json"
