@@ -37,9 +37,19 @@ def pos(i,h=None): return np.array([PL[i][0],FACEH[i] if h is None else h,PL[i][
 P['WALL']={'l':P['D']['l'],'r':side([-0.12,0.12,0.97],[-1,-0.6,-0.1],[0,1,0.05],[0,0,-1])}   # 오른 손바닥을 벽에(hu는 손등 쪽 → 뒤)
 P['STOPL']={'l':side([0.12,-0.02,0.88],[1,-0.8,-0.1],[0.05,1,0.2],[0,0.1,-1]),'r':P['D']['r']}   # 왼 손바닥을 앞으로 "물러서"
 P['SNAPUP']={'l':P['D']['l'],'r':side([-0.1,0.25,0.75],[-1,-0.7,0],[0,1,0.25],[0,0.2,-1])}   # 오른손 검지를 세워 앞으로(불꽃)
-P['CUPM']=both(side(json.loads(os.environ.get('CUPT','[-0.05,0.26,0.5]')),[1,-1,0.15],json.loads(os.environ.get('CUPD','[-0.15,0.9,0.4]')),[1,0,0.1],2))   # 두 손을 입가 양옆에 모아 위로 외침
+P['CUPM']=both(side(json.loads(os.environ.get('CUPT','[-0.08,0.17,0.5]')),[1,-1,0.15],json.loads(os.environ.get('CUPD','[-0.25,0.9,0.35]')),[1,0,0.1],2))   # 두 손을 입가 양옆에 모아 위로 외침
 P['FISTS']=both(side([0.2,-0.58,0.42],[1,-1,-0.2],[0.05,-0.4,1],None))   # 주먹 쥐고 내림
-HANDS.update(WALL=('relax','open'),STOPL=('open','relax'),SNAPUP=('relax','point'),CUPM=('soft','soft'),FISTS=('grip','grip'))
+HANDS.update(WALL=('relax','open'),STOPL=('open','relax'),SNAPUP=('relax','point'),CUPM=('flat','flat'),FISTS=('grip','grip'))
+def arm(t,p,hd,palm=None,cl=0.0): return side(t,p,hd,None if palm is None else list(-np.array(palm,float)),cl)   # gestures.py와 같음
+DL=lambda: P['D']['l']; DR=lambda: P['D']['r']
+def R1(r,h='relax',l=None,hl='relax'): return {'l':l or DL(),'r':r,'h':(hl,h)}
+def B2(r,h='open'): return {'l':mir(r),'r':r,'h':(h,h)}
+_gl=open(G+'/gestures.py').read().split('\n'); GS={}
+exec("G={}\n"+"\n".join(l for l in _gl if l.startswith(("HIPA=","G['HIPS']","G['PALMSUP']","G['STOP']"))),globals(),GS); GG=GS['G']
+P['HIP']={'l':GG['HIPS']['l'],'r':GG['HIPS']['r']}   # 허리에 손: 손목을 허리 옆면에(예전 anim6 HIP은 주먹이 허리를 파고듦)
+P['APART']={'l':GG['PALMSUP']['l'],'r':GG['PALMSUP']['r']}   # 두 손바닥 위로 펴서 설명(예전은 손목이 뒤로 꺾이고 손바닥이 바깥)
+P['STOPL']={'l':mir(arm([-0.32,-0.08,0.85],[-0.6,-1,0],[-0.1,0.85,0.4],[-0.3,-0.3,1])),'r':P['D']['r']}   # 왼손 멈춰: 가슴 높이 옆으로(gestures STOP은 얼굴을 가림)
+HANDS.update(HIP=('relax','relax'),APART=('open','open'))
 # ---------- 시간표 ----------
 ARM=[[(0,'D',0.5)] for _ in range(3)]; FACE=[[(0,{'neutral':1},0.5)] for _ in range(3)]; LOOKK=[[] for _ in range(3)]; EXTRA=[]
 def arm(i,tk,nm,tr=0.45): ARM[i].append((tk,nm,tr))
@@ -104,7 +114,7 @@ CAMS=[
  (16.7,S_[5], A([1.28,1.55,-2.2]), A([1.22,1.55,-2.19]), A([0.17,1.5,-1.95]), A([0.17,1.52,-1.95]), 50,47),   # 6 벽 쪽에서 세리나 얼굴·손끝 불꽃
  (S_[5],S_[6], ring(1,-25,0.8,-0.05,S_[5]), ring(1,-25,0.75,-0.05,S_[5]), hd(1,-0.02,S_[5]), hd(1,-0.02,S_[5]), 34,33),   # 7 베스 "...That's it?"(얼굴)
  (S_[6],S_[7], A([-1.3,1.35,0.2]), A([-1.25,1.35,0.1]), A([0.1,1.0,-1.72]), A([0.1,1.05,-1.72]), 42,40),   # 8 세리나 "It worked yesterday."(케이 어깨 너머, 전신에 가깝게)
- (S_[7],S_[8], A([-0.15,0.35,-0.75]), A([-0.15,0.38,-0.7]), A([-0.55,1.25,0.25]), A([-0.55,1.3,0.25]), 62,60),   # 9 케이 위로 외침(아래에서 올려 찍은 전신)
+ (S_[7],S_[8], ring(0,-12,1.25,-0.35,S_[7]), ring(0,-12,1.15,-0.33,S_[7]), hd(0,-0.12,S_[7]), hd(0,-0.1,S_[7]), 48,46),   # 9 케이 위로 외침(앞에서 조금 낮게: 두 손 입가가 보이게)
  (S_[8],SIT0+0.4, A([0.75,2.62,-0.35]), A([0.72,2.62,-0.3]), A([0.58,0.7,0.3]), A([0.58,0.7,0.3]), 60,58),   # 10 베스 위로 외침(천장에서 내려다봄)
  (SIT0+0.4,DUR, A([0.35,2.15,2.17]), A([0.32,2.05,2.0]), A([-0.05,0.55,-0.6]), A([-0.08,0.55,-0.55]), 66,62),   # 11 셋 넓게: 케이 바닥에 앉음
 ]
@@ -163,6 +173,7 @@ def frame(t):
       "lean":[round(x,2) for x in lean],"extra":[round(yaw,2),round(pit,2),round(tilt,2)],"kneeL":6 if i==2 else 0,"kneeR":6 if i==0 else 0})
   post="WALLZ=-2.27;SITY(0);BULBGLOW(1,1);CAMUP([0,1,0]);SHOWBULB(1);BULB(1);FIRE(2,null);GLINT(1,0);SPARK(2,%s)"%('null' if t<SPK else '%.4f'%(t-SPK))
   if t>=SIT0+0.4: post+=";use(0);yoga(%s,{});hand('l','relax');hand('r','relax');__S.g2.updateWorldMatrix(true,true)"%json.dumps(KSIT)
+  post+=''.join(';AVOID(%d,%s)'%(i,json.dumps(poses[i]['ik'])) for i in range(3) if not (i==0 and t>=SIT0+0.4))   # 손·팔이 몸에 묻히면 밀어냄(손동작 스킬)
   post+=os.environ.get("POSTX","")
   return {"place":PL,"poses":poses,"post":post,"cam":[round(x,4) for x in cp],"tgt":[round(x,4) for x in tg],"fov":round(fov,3)}
 mode=sys.argv[3] if len(sys.argv)>3 else 'all'
