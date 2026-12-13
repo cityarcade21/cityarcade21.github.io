@@ -3,6 +3,16 @@
 새 대화에서 먼저 읽는 문서입니다. 작업 규칙은 `CLAUDE.md`에 있습니다.
 2026-12-04에 사용량을 줄이려고 짧게 나눴습니다. **이 문서만 읽고 시작하고, 아래 "주제별 문서"는 그 주제를 고칠 때만 읽습니다.**
 
+## 새 인물 킹 → 오딘 (2026-12-12, 세션 "새로운인물 킹", 브랜치 `claude/dreamy-ritchie-c3903o`)
+
+- 흐름: "새로운인물 킹" → 위대한 왕 26명 3D 시안 → 위인 13~31번 → 오딘·토르, 그리스 신화 8명 → 사용자가 뉴턴·오딘·아테나 고름 → "일단 오딘만"
+- 도구·값: `tools/characters/makehuman/king/`(README). 오딘 = `figures.json`의 `O_odin`(모자·안대 없음, 오른손에 창, 흰 긴 머리·긴 수염, 회색 옷 + 털 단 푸른 망토, 옷 껍질 cloth)
+- 다시 만들기: `LOOKS=king/figures.json bash king/make_king.sh <재료> <출력> O_odin` → `HEADY=7.9 LIPS=0 SHARP=0 COVERS=cloth,skirt,shoes NORMAL_MESHES=body,cloth TARGET='{"body":4300,"cloth":1900,"eyes":200,"brows":120,"lashes":200,"shoes":480,"hair":1100,"skirt":520,"cape":816,"beard":160,"mus":160,"prop":32}' python3 decimate.py king.json tmp.json` → `LIPS=0 SHARP=0 python3 textures_game.py tmp.json game/` → `chars/odin/odin_game.json`(삼각형 약 11,900, 망토는 줄이면 털 테두리가 깨져 그대로 둠)
+- 게임 모델 `chars/odin/`(게임 미연결), 비교 `docs/mockups/odin_game_cmp.jpg`. 남은 것: 카드 이름·문구, 대사·목소리, 게임 연결(사용자에게 번호로 묻는 중)
+- **사용자 결정(2026-12-12)**: 카드 이름 "올드킹"(카드 표기 OLD KING, 파일·코드 이름은 odin), 다음 작업 "전부 다 하기" = ① 대사 약 180줄 + 목소리 후보 A~D(후보마다 짧은 대사 한 줄, 한 파일에 A·B·C·D 순서) ② 고르기 카드 시안(390×844) ③ 오딘 기술 시안 A~D(예: 창 던지기, 까마귀 떼). 세션 "킹2"가 이어 함
+- **킹2(2026-12-12)**: 대사 초안 `docs/ODIN_LINES.md`(182줄, 승인 전), 목소리 후보 `docs/mockups/odin_voice_ABCD.mp3`(A bm_lewis .82 / B bm_daniel .84 / C am_fenrir .80 / D bm_fable .85, 대사 "The old king rides again."), 카드 시안 `odin_card.html·png`(4쪽, 소개 문구 A~D), 기술 시안 `odin_skill.html·png`(A 창 던지기 / B 까마귀 떼 / C 여덟 다리 말 / D 룬 결계), 카드용 사진 `odin_cut.png`(gallery/run.py 정면 사진에서 하늘을 빼 만듦. chars/idle.js 대기 자세로 찍으면 창이 손에서 떨어져 나감 → 게임 연결 때 손볼 것). → 사용자 선택 "1 1 1 1"(목소리 A bm_lewis .82, 문구 A, 기술 A, 대사 승인) + "창말고 지팡이": 대사·문구("One staff. Two ravens.")·기술("지팡이 던지기") 고침, 목소리 `sfx/odin/` 183개. 지팡이 모양 후보 `odin_staff_ABCD.jpg`(A 옹이 knob / B 말린 끝 curl / C 갈라진 끝 fork / D 푸른 보석 gem, `figures.json` prop `{"t":"staff","st":..,"over":0.6,"r":0.11}`) 선택 기다림. 기술은 사용자 요청으로 "벼락이 하늘에서 내려와 꽂힘"(obolt, "Strike from the sky!")으로 바뀜, 꽂히는 모습 후보 `odin_bolt.png`(A 앞에 큰 벼락 하나 / B 세 줄기 차례로 / C 둘레 고리 / D 경찰차에 꽂힘) 선택 기다림. 고르면 O_odin을 바꾸고 게임 모델·카드·기술 시안 다시 만듦
+- **킹2 이어서(2026-12-13)**: 사용자 선택 벼락 A(앞에 큰 벼락 하나, obolt), 지팡이 C(갈라진 끝) → `figures.json` O_odin prop `{"t":"staff","st":"fork","over":0.6,"r":0.11}`, `chars/odin/` 다시 만듦(prop 목표 64). 시안 `odin_card.png`·`odin_bolt.png` 새 모습. 사용자 요청 "목소리 좀 더 할아버지" → 후보 `docs/mockups/odin_voice2_ABCD.mp3`(A bm_lewis .78 피치 .90 / B bm_lewis .76 피치 .86+떨림 / C bm_george .76 피치 .86+떨림 / D bm_daniel .78 피치 .84+떨림 강, ffmpeg asetrate·vibrato) → 사용자 선택 D, sfx/odin 183개 다시 만듦(odin_lines.py 맨 위에 변환 명령). 남은 것: 게임 연결(사용자에게 아직 안 물음)
+- **게임 연결(2026-12-13, 사용자 선택 1)**: index.html — CHARS 10번째 `{id:'odin',name:'OLD KING',tag:'One staff. Two ravens.'}`, heroChar·kayModel에 odin, 대사 `ODLINES`(자막 "Old King:"), 목소리 sfx/odin/, 팔 `KA.odin`(왼팔 잭, 오른팔 지팡이 쥔 채 굽힘 r:-14 f:40 e:62 t:-50, 흔들기 .25배 `rsw`), 지팡이는 모델 prop 대신 코드로 손뼈에 붙이고 `odinStaff()`가 매 장면 몸 기준으로 곧게 세움(운전 중 숨김, K.wand 재사용), 기술 버튼 BOLT(파란색) `odinBolt()`·`odinBoltFx()`: 앞 7m·오른쪽 1.6m에 벼락, 3.2m 안 행인 쓰러짐·수배 +1, 2.5초 쉼. chars/idle.js WHO.odin(staff·sx·tp·cut, 카드에서 지팡이가 틀에 들게), 카드 사진 img/chars/odin.webp. 확인 `tools/tests/odin_game_shot.js`·`odin_bolt_shot.js`
 ## 도메인 (2026-12-12)
 - 실제 주소가 **https://cityarcade21.com/** 으로 바뀜(DNS Cloudflare, DNS only). 예전 cityarcade21.github.io 주소는 새 주소로 넘어가므로 아래 예전 기록의 주소도 그대로 열림. 자세한 것은 `docs/decisions.md` "도메인" 줄
 
@@ -66,7 +76,7 @@
 ## 세리나7 → "세리나8" 인수인계 (2026-12-12)
 
 - 브랜치 `claude/hopeful-keller-ecnbx8`. 세리나7이 한 일: 운전 자세 D(왼팔 문에 걸치고 한 손 운전, index.html `KS_ONE`), 운전 중 마법 쓸 때 1.5초 오른손 앞으로 뻗고 손바닥 펴기(`kayDrive`의 m.cast). 배포 세션에 5f8216e로 요청함(실제 주소 확인은 아직, `git fetch origin main` 후 CHANGELOG·VERSION으로 확인)
-- 끝남(세리나8, 2026-12-13): 사용자 "모양은 기존 그대로 선만 정리" → C 적용(EM_SHSM=12), 배포 요청함. 다시 조립할 때도 `EM_SHSM=12`를 넣을 것
+- 끝남(세리나8, 2026-12-13): 윗선 정리(SHSM 12) → 이어서 사용자 선택: V 둥글게·조금 깊게 B(`docs/mockups/serena_neck_round4.jpg`), 깃 A(`serena_lapel4.jpg`, 깃 띠를 `ember/lapeltex.py`로 칠함), 가슴 1cm 위로(`serena_bust_up1.jpg`). 모두 make_ember.sh·ember.json 기본값이라 그냥 조립하면 됨. 배포 요청함
 - **진행 중: 코트 앞 라인 깨짐 고치기(사용자 요청 "코트앞부분 라인 깨진거개선")**. 후보 그림 `docs/mockups/serena_lapel_cands.jpg`(A 지금 · B 깃 보존 · C 깃 보존+윗선 매끄럽게 SHSM 12 · D 같은 것 SHSM 24, 열: 정면·비스듬히·위). 세리나8 첫 일: 사용자에게 1 A · 2 B · 3 C(권장) · 4 D를 번호로 묻기
 - 까닭: ① 게임용 면 줄이기(decimate.py)가 깃까지 줄여 톱니처럼 깨짐 → `LOCKUV=coat:0.98`(깃 점 잠금, make_ember.sh 기본 켬)·코트 목표 3300(`EM_COATT`) ② shirt.py SHFIT가 가장 가까운 몸 점 하나로 당겨 목·어깨 윗선이 계단 → `SHSM`(당김 양 이웃 평균, `EM_SHSM`, 기본 0). CSM(깃 펴기)은 깃 모양이 사라져 쓰지 않음
 - 적용: 재료 받기(아래 세리나6 절 "다시 만들기") 후 B는 `bash ember/make_ember.sh <재료> <출력>`, C는 `EM_SHSM=12`, D는 `EM_SHSM=24`. `<출력>/game/*`를 `chars/ember/`로, 카드 사진 다시 찍기(`node tools/characters/card_photo.js ember`), `outfits/__pycache__` 되돌리기. 확인 스크립트(서 있는 상반신 3장, 서버 8802): 이번 세션 스크래치에만 있었음 — `tools/tests/kay_drive_shot.js`처럼 띄우고 F키로 내린 뒤 `__walker.P.root` 기준 카메라로 찍음
