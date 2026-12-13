@@ -100,7 +100,7 @@ await p.evaluate(async([POSE,tl,W,H])=>{const T=THREE,sc=window.__scene,{QS,kayM
     cam.position.set(...cp);cam.lookAt(...lp);r.render(sc,cam);
     g.drawImage(r.domElement,0,0,W,H);
     // 글자
-    const stroke=(txt,x,y,sz,col,lw=8)=>{g.font=`900 ${sz}px KR`;g.textAlign='center';g.lineJoin='round';g.lineWidth=lw;g.strokeStyle='rgba(0,0,0,.85)';g.strokeText(txt,x,y);g.fillStyle=col;g.fillText(txt,x,y)};
+    const stroke=(txt,x,y,sz,col,lw=8)=>{g.font=`900 ${sz}px KR`;{const mw=W-100,tw=g.measureText(txt).width;if(tw>mw){const k=mw/tw;sz=Math.floor(sz*k);lw=Math.max(4,lw*k);g.font=`900 ${sz}px KR`}}   /* 긴 줄은 화면 너비에 맞춰 줄임 */g.textAlign='center';g.lineJoin='round';g.lineWidth=lw;g.strokeStyle='rgba(0,0,0,.85)';g.strokeText(txt,x,y);g.fillStyle=col;g.fillText(txt,x,y)};
     if(t<3.6){const a=sm(0,.5,t)*(1-sm(3,3.6,t));g.globalAlpha=a;stroke('Meet the Girls',W/2,160,96,'#fff',14);stroke('세 여자 자기소개',W/2,222,42,'#fff200',9);stroke('KAY · SERENA · BESS',W/2,286,44,'#ffd34a',10);g.globalAlpha=1}
     const ss=SEC.filter(s=>s.t<=t).pop();if(ss&&t>3.6){g.textAlign='left';const lab='#'+ss.sec+' '+(SECEN[ss.sec]||ss.title);g.font='700 30px KR';const w1=g.measureText(lab).width;g.font='700 20px KR';const w2=g.measureText(ss.title).width;g.fillStyle='rgba(0,0,0,.45)';g.fillRect(40,40,Math.max(w1,w2)+36,80);g.font='700 30px KR';g.fillStyle='#fff';g.fillText(lab,58,77);g.font='700 20px KR';g.fillStyle='#fff200';g.fillText(ss.title,58,106)}
     if(window.__faceCam)return cv.toDataURL('image/jpeg',.9);
