@@ -39,6 +39,7 @@ const S=[
  {name:'19_pool_pixie_surprise_close',stage:'pool',people:[pp('pixie','surprise',0,16,-10,{face:.6})],cam:cam(1,13.5,31,0,13,16,30)},
  {name:'20_pool_dance3_low',stage:'pool',people:[pp('ember','disco',-7,16,15),pp('kay','sway',0,18,0),pp('bess','dab',7,16,-15,{mir:1})],cam:cam(0,3,62,0,11,16,32)}];
 for(const s of S)s.swim=1;
+module.exports={S,pp,cam,P};if(require.main!==module)return;
 const L=ONLY?S.filter(s=>ONLY.split(',').some(n=>s.name.startsWith(n))):S;
 fs.mkdirSync(OUT,{recursive:true});const sp=path.join(OUT,'_spec.json');fs.writeFileSync(sp,JSON.stringify(L));
 if(!process.env.NORUN)execFileSync('node',[path.join(__dirname,'scene_photo.js'),sp,OUT],{stdio:'inherit',env:{...process.env,W:process.env.W||'1080',H:process.env.H||'1350'}});
