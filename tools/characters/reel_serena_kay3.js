@@ -72,6 +72,13 @@ const scene={people,title:'',rise:0,nofloor:1,cam:{z:40,y:13,ly:10,fov:34}};
   // 서로 눈 바라보기: 상대 머리 쪽으로 고개 돌림·숙임을 매 프레임 계산(2026-12-13 사용자 "시선처리 서로를 바라보기"). 머리 높이 15.45, 앞=+Z, 숙임+ 아래, 돌림+ 왼쪽(+X)
   const aim=P=>{const Q=G.P.find(q=>q!==P),r=P.K.root,o=Q.K.root,ry=r.rotation.y,dx=o.position.x-r.position.x,dz=o.position.z-r.position.z,lx=dx*Math.cos(ry)-dz*Math.sin(ry),lz=dx*Math.sin(ry)+dz*Math.cos(ry),d=Math.hypot(lx,lz);
    return [-Math.atan2(o.position.y-r.position.y,d)*180/Math.PI,Math.atan2(lx,lz)*180/Math.PI]};
+  // 움직이는 카메라(2026-12-13 사용자 "세리나 눈 이상함, K는 어딜 보는지"): 얼굴 컷은 상대 어깨 너머 시선 줄 위에서 찍어 눈이 상대를 보는 게 보이게.
+  // PK/PK2 = K 눈으로 본 모습(넓게/얼굴 가까이), PE/PE2 = 세리나 눈으로 본 모습. FORCE=PK 처럼 쓴다
+  const T=G.T,Pid=id=>G.P.find(q=>q.o.id===id),eye=(id,fw=.55)=>{const B=Pid(id).K.B.head,v=new T.Vector3(),q=new T.Quaternion();B.getWorldPosition(v);B.getWorldQuaternion(q);return v.add(new T.Vector3(0,0,1).applyQuaternion(q).multiplyScalar(fw)).add(new T.Vector3(0,.45,0))};
+  const ov=(fr,to,fov,sd=1)=>{const A=eye(fr,0),B=eye(to),d=A.clone().sub(B).setY(0).normalize(),s=new T.Vector3(-d.z,0,d.x);return {pos:A.add(d.multiplyScalar(-.9)).add(s.multiplyScalar(sd*.6)).add(new T.Vector3(0,.1,0)).toArray(),look:B.sub(new T.Vector3(0,.9,0)).toArray(),fov,dr:[0,0,0]}};
+  const pov=(fr,to,fov,dn)=>{const A=eye(fr,.75),B=eye(to);B.y-=dn;return {pos:A.toArray(),look:B.toArray(),fov,dr:[0,0,0],near:.05}};
+  Object.assign(window.SH,{Ec:()=>ov('kay','ember',42),Ec2:()=>ov('kay','ember',34,.8),Kc:()=>ov('ember','kay',42,-1),PK:()=>pov('kay','ember',55,1.6),PK2:()=>pov('kay','ember',36,.4),PE:()=>pov('ember','kay',55,1.6),PE2:()=>pov('ember','kay',36,.4)});
+  const CAM=n=>{const S=window.SH[n];return typeof S==='function'?S():S};
   window.__frame=t=>{for(const P of G.P){const W=P.W,o=P.o,ph=o.t;const cc=o.id==='ember'?sm((t-COAT-.1)/.8)*(1-sm((t-CLOSE)/.7)):0,gw={l:0,r:0};let arms={l:P.R.l,r:P.R.r},h=[0,0,0],sp=[0,0,0],mv=[0,0];
     for(const e of P.TR){if(t<e.t)break;const k=sm((t-e.t)/e.d);h=h.map((x,i)=>x+(e.h[i]-x)*k);sp=sp.map((x,i)=>x+(e.sp[i]-x)*k);mv=mv.map((x,i)=>x+(e.mv[i]-x)*k);
      for(const s of ['l','r']){const a=e[s+'P']==='GRIP'?gp(P,s,cc):e.arms[s]?e[s+'P']:P.R[s];arms[s]=Lr(arms[s],a,k);gw[s]+=((e[s+'P']==='GRIP'?1:0)-gw[s])*k}}
@@ -82,8 +89,8 @@ const scene={people,title:'',rise:0,nofloor:1,cam:{z:40,y:13,ly:10,fov:34}};
     if(o.id==='ember'){const key=cc+','+gw.l+','+gw.r;if(key!==P.co){const pl={};for(const s of ['l','r']){const q=gp(P,s,cc).pull;if(q)pl[s]={bi:q.bi,d:q.d.map(x=>x*gw[s])}}CoatOpen.set(P,cc,pl);P.co=key}W.fin=7+93*Math.max(gw.l,gw.r)}
     G.poseX(P.K,W,o.t+t,null,0);if(o.id==='ember')CoatOpen.thumb(G,P,gw);if(P.mo)P.mo.set(op,rd)}
    SUB.forEach((s,i)=>{const el=document.getElementById('s'+i),a=Math.min(sm((t-s[0])/.15),1-sm((t-s[1])/.2));el.style.opacity=a;el.style.transform=`translateY(${(1-sm((t-s[0])/.2))*10}px)`});
-   let ci=0;for(let i=0;i<CUTS.length;i++)if(t>=CUTS[i][0])ci=i;const c0=CUTS[ci][0],c1=ci+1<CUTS.length?CUTS[ci+1][0]:DUR,u=(t-c0)/(c1-c0),V=window.SH[window.FORCE||CUTS[ci][1]];
-   if(window.HIDE)for(const Q of G.P)if(Q.o.id===window.HIDE)Q.K.root.visible=false;G.cam.fov=V.fov;G.cam.updateProjectionMatrix();G.cam.position.set(...V.pos.map((x,i)=>x+V.dr[i]*u));G.cam.lookAt(...V.look);G.sc.updateMatrixWorld(true);G.r.render(G.sc,G.cam)}},{DUR,SUB,CUTS,COAT,CLOSE});
+   let ci=0;for(let i=0;i<CUTS.length;i++)if(t>=CUTS[i][0])ci=i;const c0=CUTS[ci][0],c1=ci+1<CUTS.length?CUTS[ci+1][0]:DUR,u=(t-c0)/(c1-c0),V=(G.sc.updateMatrixWorld(true),CAM(window.FORCE||CUTS[ci][1]));
+   if(window.HIDE)for(const Q of G.P)if(Q.o.id===window.HIDE)Q.K.root.visible=false;G.cam.fov=V.fov;G.cam.near=V.near||G.cam.userData.n0||(G.cam.userData.n0=G.cam.near);G.cam.updateProjectionMatrix();G.cam.position.set(...V.pos.map((x,i)=>x+V.dr[i]*u));G.cam.lookAt(...V.look);G.sc.updateMatrixWorld(true);G.r.render(G.sc,G.cam)}},{DUR,SUB,CUTS,COAT,CLOSE});
  const N=Math.round(DUR*fps),fr=path.join(SP,'f');fs.mkdirSync(fr);const only=process.env.ONLY?process.env.ONLY.split(',').map(x=>Math.round(+x*(x.includes('.')||process.env.SEC?fps:1))):null;
  for(let i=0;i<N;i++){if(only&&!only.includes(i))continue;await p.evaluate(t=>__frame(t),i/fps);await p.screenshot({path:path.join(fr,String(i).padStart(5,'0')+'.png')});if(i%60===0)console.log('frame',i)}
  await b.close();console.log('DUR',DUR,'CUTS',JSON.stringify(CUTS.map(c=>[+c[0].toFixed(2),c[1]])));
