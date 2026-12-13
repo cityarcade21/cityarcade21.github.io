@@ -4,6 +4,13 @@
 2026-12-04에 사용량을 줄이려고 짧게 나눴습니다. **이 문서만 읽고 시작하고, 아래 "주제별 문서"는 그 주제를 고칠 때만 읽습니다.**
 
 
+## 케이잭2 (2026-12-13) — K·잭 "돌아보기" 영상, 케이잭3으로 넘김
+- 브랜치 `claude/amazing-wozniak-x7ht16`(커밋 8fde29f 이후). 사용자 선택: 대본 C(차 수리 핑계), 손 흔들기 A, 첫 자리 C, subtitle-rules는 이 브랜치가 가져와 배포 때 합침(아직 안 합침: `claude/keen-gauss-tlavo7`의 `.claude/skills/subtitle-rules/`를 가져와 커밋한 뒤 배포 요청)
+- 끝난 것: vo.py 대본 C 목소리(8줄), plan.js 시각·표정·카메라(25.3~27.3 K 얼굴, 27.3~29.4 넓게), 손 흔들기를 ik_page.js `__wave`로(위팔 내리고 앞으로·손가락 폄·1.8회/초·올리고 내릴 때 'lift' 거침·고개 살짝 기울임), K 27초 인사는 왼손, 첫 화면 카메라를 K·잭 사이로(친구들 보이게)·잭 첫 인사 왼손·세리나·픽시·베스 안쪽, 끝에 카메라 뒤로 빠짐
+- 도구: `node wave_shots.js <폴더>`(손 흔들기 30장), 장면 30장은 `node run.js preview "<시각 30개>" <폴더>` 뒤 6열 격자. 서버는 저장소 뿌리에서 `python3 -m http.server 8802`(끝나면 끄기). venv·km(kokoro 모델)은 .gitignore, 새 세션이면 `python3 -m venv venv && ./venv/bin/pip install kokoro-onnx soundfile` + km/ 에 kokoro-v1.0.onnx·voices-v1.0.bin(github thewh1teagle/kokoro-onnx releases model-files-v1.0) 받기(목소리를 다시 만들 때만 필요, vo/*.wav는 커밋돼 있음)
+- **케이잭3이 할 일(사용자 선택 "4 전부 다 하기")**: ② 엔딩(35~52초, 잭 돌아봄·K 돌아봄) 30장 찍어 안 어색하게 고치기 → ③ 걷는 대화(9~22초) 30장 찍어 고치기 → ① 전체 녹화(`node run.js full fr 30`, 약 15분) + `./venv/bin/python audio.py`로 mix.wav → ffmpeg 합쳐 소리 있는 mp4 보내기. 회차마다 고친 것을 짧게 보고, 사진은 파일 이름에 한국 시간 넣어 보냄. 끝나면 번호 객관식으로 묻기
+- 알게 된 것: K 구두 색이 실행마다 바뀜(흰·빨강·검정), 한 번 녹화 안에서는 같음
+
 ## 케이잭1 (2026-12-13) — K·잭 "돌아보기" 영상, 케이잭2로 넘김
 - 브랜치 `claude/amazing-wozniak-x7ht16`. 사용자 요청: 다같이 놀다 맨해튼 거리에서 둘이 농담 → 헤어짐 → 잭이 돌아보고 애틋하게 보다 돌아섬 → 잠시 뒤 K가 돌아보고 한참 봄 → 엔딩. 추가: 첫 장면에 K를 보는 세리나·잭을 보는 픽시 얼굴 클로즈업
 - 도구 `tools/video/kj/`(첫 줄 주석: run.js). 게임 index.html에 고리(hook.js)를 끼워 맨해튼 W 44 ST 보도(해 질 녘 hour 17.6)에 9명을 세우고 kayWalk로 걷게 함. 목소리 kokoro(K af_bella 1.05, 잭 am_onyx 1.0, vo.py, venv와 모델 파일은 새로 받아야 함), 소리는 audio.py(거리 소리·직접 합성 음악)
