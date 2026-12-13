@@ -378,6 +378,8 @@
 - 대사 C·D 두 판 영상(사용자 "3 4"): `VAR=C|D python3 stand_talk.py <makehuman> <S>/s.json render <목소리 폴더> stand_talk_pick.json`(VARS = 키 k1~k3 표정·시선만 바꿈, 컷·카메라·가리기는 극장6 그대로). 목소리 폴더에 lines.json + ko.json(한국어 자막, stand_talk_sub.py가 읽음). LS 그대로 [2,5,8,11](C 2.35·1.28·1.88·1.56초, D 1.64·1.28·1.64·1.56초)
 - EXPO 1080×1920 360장: C·D 모두 0. 영상 두 개 보냄(맨몸, 커밋 안 함)
 - par.sh(스크래치): `par.sh <spec> <출력> 1080 1920`, 앞 5장 키를 4묶음마다 붙여 group.js 4개 동시. 한국어 글꼴 `apt-get install -y fonts-nanum`(처음 설치가 안 될 때가 있어 두 번째에 깔림)
+- 극장7 방향 바꿈(사용자): "극장판은 옷 벗겨짐 포기, 그냥 갇힌 걸로, 기본 의상으로, 34초, 대본부터 다시" → 대본 후보 A~D 보냄(맨몸 흐름은 여기서 멈춤. 그래서 아래 '어려운 일 21 → 22' 손 가리기는 더 하지 않음)
+
 ## 어려운 일 21 → 22: 서서 가린 전신 컷 아래 손(많이 줄였지만 아직 0 아님, 2026-12-13)
 - 만든 도구(값 찍어 보기 대신 재서 찾기): `crosearch.js`(CROCOST·CROFIT·CROPROF·CROGEO) + `stand_cro.py`(머리말에 쓰는 법). EXPO 두 점에서 카메라(정면·±45·±22도, 높이 0.85·0.3)로 가는 선이 손·팔·몸 삼각형에 막히는지 세고, 손이 몸에 묻힘(pen)·뜸(hov)·손목 꺾임(bend)·팔이 못 닿음(miss)을 벌점으로 넣어 COVER1 값을 찾는다. `PRE='window.CRODENSE=1'`이면 공 하나에 선 37개(손가락 사이 가는 틈까지, 그림 점검과 거의 맞음). `CANDS='[o,..]' DBG=1`은 후보 값의 관절 자리·몸까지 거리, `DBG=2`는 키·카메라별 보이는 선 수
 - COVER1 'crotch' 새 값(모두 숫자, 없으면 예전과 같음): `ax:1` 손 방향을 손목→가운뎃손가락 뿌리로(20이 본 "25도 비스듬"의 원인: 뼈 꼬리 방향과 보이는 손이 다름) · `tx` `tz` 손 방향 기울기 · `ux` 손등 기울기 · `pa` 팔꿈치 방향 각도(0 옆, 90 앞) · `cl` `cf` 어깨 내림·앞으로(쇄골 값을 그대로 넣음, 선 자세 기본이 이미 -7) · `c` `c4` 집게·새끼 굽힘(음수 = 펴기) · `sp` 손가락 벌림. `stand_talk.py`에 `LEGS='[도,도,도]'`(다리 더 모음)·`LEAN`(윗몸 숙임) 환경변수(기본 0 = 예전 그대로)
@@ -399,3 +401,32 @@
 - 어려운 일 22 중간 기록(2026-12-13, 기본값은 아직 안 바꿈): `stand_talk.py`에 `KNEE='[[허벅지 앞으로,안으로,무릎 굽힘,안쪽 돌림,발끝 내림,다리],..]'`(한쪽 무릎 넣어 서기, 다리 기본 l)·`CH='[o,o,o]'`(가슴 손 값 덧씌움), `wake.js` 가슴 손 `dx`(바깥쪽으로) 추가. 값을 안 주면 예전과 같음(9장 57 48 0 22 2 39 2 21 0 확인)
   - 위 "지금 가장 나은 값" CRO + `LEGS='[3,3,3]'` + `KNEE='[[10,5,20,8,0],[10,5,20,8,0],[10,5,20,8,0]]'` → 54장 아래 노출 0(무릎 6,3,12,5부터 0, 오른 다리로 하면 베스·세리나는 더 늘어남). 두 발이 조금 겹쳐 보여 모습 다듬기는 남음
   - 남은 노출은 모두 가슴 쪽이고 기본값에도 똑같이 있던 것(21이 아래 손으로 센 "베스 45도 4~10·세리나 45도 13~49" 일부와 시각 6의 57·292): 손바닥 뒤꿈치 옆(먼 쪽 점)은 `CH` dx 0.12로 없어짐(베스 0). 팔꿈치 접힌 틈(가까운 쪽 점)이 케이 315도 시각 6에 47, 세리나 45도에 8~20 남음. 세리나 정면 컷 왼쪽 가장자리 (41,937)은 옆에 선 케이의 가슴 점(시각 6에 약 300). dz를 키우면 늘어남 → dy·dz를 낮추는 쪽을 재던 중 멈춤
+
+## 극장7 → "극장8" 인수인계 (2026-12-13)
+- 브랜치 `claude/ecstatic-ptolemy-3e7ky2`. 맨몸 흐름은 끝(사용자 "옷 벗겨짐 포기"). 새 극장판 = **콘크리트 방에 갇힌 케이·베스·세리나, 기본 의상(게임 모델 chars/<id>/ 또는 MakeHuman 기본 옷), 34초, 대사 영어 + 자막 영어 위·한국어 아래, 소리 넣음**
+- 사용자 선택 대본 A(탈출 시도 코미디). 시각은 대사 시작:
+  - 0초 셋이 방 안을 둘러봄
+  - 3 베스 "Where are we?"(여기 어디야?)
+  - 6 세리나(벽을 만지며) "Concrete. No door."(콘크리트야. 문이 없어.)
+  - 9 케이 "Pixie."(픽시 짓이야.)
+  - 11 베스 "Because we laughed? She knelt! It was funny!"(웃었다고? 걔가 무릎 꿇었잖아! 웃겼다고!)
+  - 15 세리나 "Stand back. I've got this."(물러서. 내가 할게.) → 손끝 불꽃이 피식 꺼짐
+  - 19 베스 "...That's it?"(…그게 다야?)
+  - 21 세리나 "It worked yesterday."(어제는 됐거든.)
+  - 24 케이(위를 보며) "Pixie! We're sorry!"(픽시! 미안해!)
+  - 27 베스(위로 외침) "I'm not sorry!"(난 안 미안해!)
+  - 30 케이(바닥에 앉으며) "Jack will find us."(잭이 찾아올 거야.)
+- 사용자 "스샷부터": 영상 전에 장면 스크린샷(대사마다 한 장쯤, 9:16 1080×1920, 다양한 각도·전신 절반) 먼저 보여 줌. 동작은 group-photo·hand-gesture 스킬, 입은 talk-mouth 스킬
+- 쓸 수 있는 것: `stand_talk.py`(키 BLEND·TALK·컷 고르기 틀), `tts.py`(목소리), `stand_talk_sub.py`(자막, ko.json), 모델 `bash rebuild_models.sh <S>`(맨몸 모델 — 옷 입힌 모델은 room1009/outfits·ember·princess 쪽 기본 옷을 찾아 쓸 것). 옷을 입으니 EXPO 노출 점검·가리기 손(STC)은 필요 없음
+
+## 극장8 (2026-12-13) 갇힌 방 대본 A, 기본 의상
+- `th1.py`(ep1.py 틀, 34초, 컷 12개) + `fx_th1.js`(SPARK 세리나 검지 끝 불꽃 → 피식 꺼짐 → 연기, SITY). 케이 앉기는 30초부터 yoga(KSIT)
+- 옷 입힌 모델(스크래치): 케이 = room1009/outfits/base.json + tee.json(hide 삼각형 빼고 합침, 스크래치 kei_tee.py 방식) · 베스 = princess.json 그대로 · 세리나 = ember_coat.json. MODELS=dressed.json×3, VW=1080 VH=1920
+- 목소리 폴더 lines.json 10줄(대본 A) + ko.json. 대사 시작 LS 기본 [3,6,9,11,15,19,21,24,27,30]
+- 스크린샷 12장 보냄(사용자 "스샷부터") → 답 기다림
+
+## 극장판 2·3회 대본(2026-12-13 극장8, 사용자 확정)
+- 2회 "연락이 안 돼"(34초): 잭 문자·전화 → 픽시가 컵케이크 들고 지나감 → 머뭇 → 잭 쪼그려 "Pixie. Please." → "They laughed at me. So I locked them in." / "Magic concrete. It won't open for twenty-four hours." → 잭 "Twenty-four hours… she can't."(케이 폐소공포증) → 방 안 웅크린 케이, 베스 "Kay? Breathe. Look at me." → 잭 공구 가방 들고 뛰어나감, 픽시 혼자
+- 3회 "흑마법"(34초): 잭 망치·드릴로 벽(안 됨) → 방 안 세리나 "It's Jack." 케이 "Jack…" → 잭 "I can fix anything. Why not this…" → 픽시 "I'm not allowed to use it…" 흑마법(검붉은 빛) → 벽 무너짐, 픽시 기절 → 잭 픽시에게 가다 쓰러진 케이에게 "Kay! I'm here." → 픽시 눈물 한 방울, 끝
+- 2회 도구 `th2.py`(5명: 0 케이 1 베스 2 세리나 3 잭 jack.json 4 픽시 pixie_game.json) + `garage.js`(GARAGE 정비소·PROP 휴대폰/컵케이크/가방·MSCALE). 잭 모델은 `bash jack/make_jack.sh <재료> <S>/m/jack`(15초). 잭 body 조각은 셔츠 아래가 없어(바지가 따로) group.js가 바닥을 body로 잡으면 다리가 묻힘 → MSCALE(3,1)로 모든 조각 기준. 픽시는 고해상도 `<S>/m/pixie_hi/pixie.json`(표정 34개, 이·혀, 키 15.4단위). 만드는 순서(스크래치 중간 파일 t8/pxb): pixie/README 최신 확정 순서 그대로 — tex.py·hairtint·dresstex·browthin·skinwhite·eyecolor → make.sh 4번(본체 cfg_v33+teeth·tongue, 귀용 cfg_v30_earW0·earE0, cfg_v25; EYEFIX=0.7 FRONT=0 SCALPK=1.28 SCALPTEX=0.35 SCALPSIDE=0 FLARE=0 GAP=0.02 SM=40 HEMD=6.0 HLEN=1.7) → earlow·earin·eartip·jawsmooth·skullin·headscale → narrow·waist·lat·scale 0.95 → lift·gather → earcrystal·neckshort → 키 15.4로 0.93375배(pos·뼈·morph·earcrystal). 가까운 컷 슬픔은 sad 0.45(0.8이면 입가에 수염 같은 그림자)
+- 목소리 임시: 잭 am_michael, 픽시 af_sky(tts.py V에 jack·pix). 영상 전에 후보를 들려줄 것
