@@ -107,7 +107,9 @@ const types={'.html':'text/html','.js':'application/javascript','.json':'applica
     A.needsUpdate=true}};
   /* 누우면 아래쪽 머리카락 끝 집어넣기(2026-12-13 신체오류수정2): 머리카락은 굳은 껍질(hair_rigid.py)이라 옆으로 누우면 아래쪽 단발 끝이
      팔·바닥을 뚫고 나와 가는 띠(날개)처럼 보였다. 머리가 기운 만큼(HTUCK_A 기본 [35,60]도) 아래쪽(땅 방향)으로 머리 살갗이 닿는 자리보다
-     더 나간 머리카락 점을 머리 가운데 쪽으로 부드럽게 당겨 얼굴·머리 안으로 숨긴다. HTUCK=0이면 끔, HTUCK_M(기본 0.25 모델 단위≈2.5cm, 케이 단발 끝이 0.18에서도 조금 남음), HTDBG=1이면 값 LOG 닿는 자리에서 남기는 여유 */
+     더 나간 머리카락 점을 머리 가운데 쪽으로 부드럽게 당겨 얼굴·머리 안으로 숨긴다. HTUCK=0이면 끔, HTUCK_M(기본 0.25 모델 단위≈2.5cm, 케이 단발 끝이 0.18에서도 조금 남음), HTDBG=1이면 값 LOG.
+     아래쪽 끝 늘어뜨리기: 머리가 기울면 머리카락 아래쪽(선 자세 기준 귀 아래 단발 끝)일수록 땅 쪽으로 옮김(HDROOP 기본 0=끔, 해 보니 겹 가장자리가 드러나 나빠짐).
+     아래쪽 끝 붙이기: 머리가 기울면 귀 아래 단발 끝일수록 머리 가운데 세로축 쪽으로 오므림(HHUG 기본 0=끔. 0.12는 바로 누운 얼굴에서 조금 낫지만 옆으로 누우면 위쪽 귀걸이가 머리카락 밖으로 드러나 끔) 닿는 자리에서 남기는 여유 */
   const HT=()=>{if(window.HTUCK===0)return;const up=new T.Vector3(),d=new T.Vector3(),M4=new T.Matrix4(),v=new T.Vector3();
    for(const m of MS){const hs=m.g2.children.filter(o=>o.isSkinnedMesh&&o.name==='hair');if(!hs.length)continue;const body=m.g2.children.find(o=>o.isSkinnedMesh&&o.name==='body');
     const hb=m.BB.head;hb.updateWorldMatrix(true,false);const me=hs[0],hi=me.skeleton.bones.indexOf(hb);if(hi<0)continue;
@@ -123,7 +125,10 @@ const types={'.html':'text/html','.js':'application/javascript','.json':'applica
      const hk=body.userData.hsk;let s0=-1e9;for(let i=0;i<hk.length;i+=3){const s=(hk[i]-c.x)*d.x+(hk[i+1]-c.y)*d.y+(hk[i+2]-c.z)*d.z;if(s>s0)s0=s}
      const L=s0-(window.HTUCK_M??0.25),Wd=0.08;
      if(window.HTDBG){let mn=1e9,mx=-1e9;for(let i=0;i<p0.length;i+=3){const t=(p0[i]-c.x)*d.x+(p0[i+1]-c.y)*d.y+(p0[i+2]-c.z)*d.z;mn=Math.min(mn,t);mx=Math.max(mx,t)}console.log('LOG ht tilt '+tilt.toFixed(0)+' w '+w.toFixed(2)+' s0 '+s0.toFixed(3)+' hair '+mn.toFixed(3)+'..'+mx.toFixed(3)+' n '+hk.length/3)}
-     for(let i=0;i<p0.length;i+=3){v.set(p0[i]-c.x,p0[i+1]-c.y,p0[i+2]-c.z);const s=v.dot(d),k0=L-Wd;let f=1;
+     if(g.userData.hym==null){let m=1e9;for(let i=1;i<p0.length;i+=3)m=Math.min(m,p0[i]);g.userData.hym=m}
+     const G=(window.HDROOP??0)*w,H=(window.HHUG??0)*w,dx=d.x,dz=d.z,yr=Math.max(c.y-g.userData.hym,1e-3);
+     for(let i=0;i<p0.length;i+=3){let t=Math.max(0,Math.min(1,(c.y-p0[i+1])/yr));const t2=t*Math.sqrt(t),hg=1-H*t2,dg=t2*G;
+      v.set((p0[i]-c.x)*hg+dx*dg,p0[i+1]-c.y,(p0[i+2]-c.z)*hg+dz*dg);const s=v.dot(d),k0=L-Wd;let f=1;
       if(s>k0){const s2=k0+Wd*(1-Math.exp(-(s-k0)/Wd));f=1+(s2/s-1)*w}out[i]=c.x+v.x*f;out[i+1]=c.y+v.y*f;out[i+2]=c.z+v.z*f}
      A.needsUpdate=true;g.userData.ht=1}}};
   {const _rr=r.render.bind(r);r.render=(a,b)=>{AFIX();MN();EG();HT();_rr(a,b)}}

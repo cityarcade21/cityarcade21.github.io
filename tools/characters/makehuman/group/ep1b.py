@@ -133,6 +133,10 @@ if os.environ.get('DIAG'):   # 자세 점검: 한 사람씩 크게(DIAG=lie 누�
             Y = dict(SIT, **sp([0, ly, lz], [0, ly, lz], [0, ly, lz], [0, 0.95, 0.3 + hz], [0, hy, hz]))
             for cam in ([-0.35, 0.25, -0.75], [0.8, 0.2, -0.2]):
                 S('bow%d' % k, PLS, [bd(Y, CL), None, None], [0, 1, 0], [0, 0, 0], 30, [], aim=(0, 'head', cam, -0.05, 30, 'L'))
+    elif os.environ['DIAG'] == 'sup':   # 바로 누운 얼굴 확대(단발 옆 끝 점검): 위·옆·비스듬히
+        for cam in ([0.0, 0.75, 0.05], [0.6, 0.3, 0.0], [0.45, 0.55, 0.35]):
+            pl = [list(FAR) for _ in range(3)]; pl[0] = PL0[0]
+            S('sup', pl, [bd(SUP, CL), None, None], [0, 1, 0], [0, 0, 0], 30, [], aim=(0, 'head', cam, 0, 28))
     elif os.environ['DIAG'] == 'knee':   # 앉은 무릎 확대(붉은 기 점검): 셋 각각
         for i in range(3):
             S('knee%d' % i, PLSIT, [bd(SIT, CL)] * 3, [0, 1, 0], [0, 0, 0], 30, [], aim=(i, 'calf_l', [0.15, 0.35, 0.6], 0, 30, 'L'))
