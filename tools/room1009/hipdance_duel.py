@@ -3,7 +3,8 @@
 # 겉 디자인(2026-12-13 춤대결3, 사용자 시안 A 'Neon Arcade' 영어판): Monoton 제목 HIP SHAKE + Bungee SHOWDOWN, 네온 분홍(K)·하늘(BESS),
 #  빛나는 VS 동그라미, 분홍→하늘 가운데 선, 말하는 쪽 테두리 자막 상자(Montserrat Bold), 아래 'WHO WON? K or BESS'. 글꼴은 fonts/(OFL)
 # 사용: python3 hipdance_duel.py <왼쪽 폴더> <오른쪽 폴더> <저장.mp4>
-import sys,os,subprocess,tempfile
+#  다른 상대(2026-12-13 춤대결3): RN=SERENA(오른쪽 이름) CAPS='[[시작,끝,0|1,"자막"],...]'
+import sys,os,subprocess,tempfile,json
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
 L,R,OUT=sys.argv[1:4]
 FD=os.path.join(os.path.dirname(os.path.abspath(__file__)),'fonts')
@@ -16,6 +17,8 @@ PINK,PINK2,CYAN,CYAN2,WH=(255,79,180),(255,127,200),(34,216,255),(127,246,255),(
 Y0,Y1=310,1710   # 인물 화면 위·아래
 CAP=[(1.5,4.3,0,"Okay, I was dancing. Want to join?"),(4.6,7.6,1,"Oh, you want to compete? Adorable."),
      (8.4,11.2,0,"Out of breath? No. Totally normal."),(11.3,14.8,1,"Eyes up here, darlings. Eventually.")]
+if os.environ.get('CAPS'):CAP=json.loads(os.environ['CAPS'])
+RN=os.environ.get('RN','BESS')
 fl=sorted(x for x in os.listdir(L) if x.endswith('.png'));fr=sorted(x for x in os.listdir(R) if x.endswith('.png'))
 n=min(len(fl),len(fr));tmp=tempfile.mkdtemp()
 W,H=1080,1920
@@ -53,14 +56,14 @@ def pill(cx,cy,t,col,txt):
   d.rounded_rectangle([cx-w/2,cy-44,cx+w/2,cy+44],radius=44,fill=(11,6,20,200),outline=col+(255,),width=6)
   g=glow(ly,12,2);d=ImageDraw.Draw(g);d.text((cx,cy+3),t,font=f,fill=txt+(255,),anchor='mm');return g
 ov=Image.alpha_composite(ov,pill(220,258,"K",PINK,PINK2))
-ov=Image.alpha_composite(ov,pill(860,258,"BESS",CYAN,CYAN2))
+ov=Image.alpha_composite(ov,pill(860,258,RN,CYAN,CYAN2))
 # VS 동그라미
 vs=Image.new('RGBA',(W,H));d=ImageDraw.Draw(vs);d.ellipse([540-74,258-68,540+68,258+68],outline=PINK+(255,),width=14)
 vs=glow(vs,18,3);d=ImageDraw.Draw(vs);d.ellipse([540-70,258-64,540+64,258+64],fill=(11,6,20,255),outline=WH+(255,),width=7)
 d.ellipse([540-60,258-55,540+55,258+55],outline=CYAN+(150,),width=3);d.text((540,262),"VS",font=BUN(54),fill=WH+(255,),anchor='mm')
 ov=Image.alpha_composite(ov,vs)
 # 아래 문구: WHO WON? K or BESS ▼
-f=BUN(58);parts=[("WHO WON?  ",WH),("K",PINK2),(" or ",WH),("BESS",CYAN2)]
+f=BUN(58);parts=[("WHO WON?  ",WH),("K",PINK2),(" or ",WH),(RN,CYAN2)]
 dd=ImageDraw.Draw(Image.new('RGBA',(1,1)));tot=sum(dd.textlength(t,font=f) for t,_ in parts)+60;x=540-tot/2
 bt=Image.new('RGBA',(W,H));d=ImageDraw.Draw(bt)
 for t,c in parts:d.text((x,1815),t,font=f,fill=c+(255,),anchor='lm');x+=d.textlength(t,font=f)
