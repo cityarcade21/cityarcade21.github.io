@@ -12,7 +12,7 @@ module.exports=function(){const G=__GP,T=G.T,sc=G.sc;
  const fl=new T.Mesh(new T.PlaneGeometry(140,140),M({map:wood,roughness:.6}));fl.rotation.x=-Math.PI/2;fl.rotation.z=Math.PI/2;sc.add(fl);
  // 벽: 따뜻한 회백색, 아래 걸레받이
  const wall=M({color:0xc9b6a2,roughness:.95});const BZ=-42,RX=34;
- box(140,60,1,wall,0,30,BZ-.5);box(1,60,140,wall,-RX-.5,30,0);box(1,60,140,wall,RX+.5,30,0);
+ box(140,60,1,wall,0,30,BZ-.5);box(1,60,140,wall,-RX-.5,30,0);box(140,60,1,wall,0,30,-BZ+.5);box(1,60,140,wall,RX+.5,30,0);
  const trim=M({color:0xf7f3ee});box(140,1.2,.6,trim,0,.6,BZ+.2);box(.6,1.2,140,trim,-RX+.2,.6,0);box(.6,1.2,140,trim,RX-.2,.6,0);
  // 창은 없앰(2026-12-13 사용자 "창문 정신없어서 빈 벽으로")
  // 침대(오른쪽, 화면 밖으로 잘려 일부만 보임). 머리판은 뒷벽 쪽
@@ -28,7 +28,8 @@ module.exports=function(){const G=__GP,T=G.T,sc=G.sc;
  const rug=new T.Mesh(new T.CircleGeometry(15,48),M({color:0x8f7f6c,roughness:1}));rug.rotation.x=-Math.PI/2;rug.scale.set(1.3,.75,1);rug.position.set(-1,.05,1);sc.add(rug);
  // 빛: 따뜻한 방 불 + 창 쪽 푸른 빛, 그림자 대신 발밑 부드러운 그늘
  sc.children.filter(o=>o.isHemisphereLight||o.isDirectionalLight).forEach(o=>o.intensity*=.42);
- const pl=new T.PointLight(0xffc890,.55,140,1.2);pl.position.set(6,30,10);sc.add(pl);
+ const pl=new T.PointLight(0xffc890,.55,140,1.2);pl.position.set(6,30,10);sc.add(pl);const pf=new T.PointLight(0xffe2c4,.45,120,1.2);pf.position.set(-4,26,-22);sc.add(pf);   // K 얼굴(뒤쪽 보는 쪽) 비추는 빛
+
  const sh=tex(128,128,(g,w,h)=>{const gr=g.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);gr.addColorStop(0,'rgba(0,0,0,.55)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,w,h)});
  for(const P of G.P){const m=new T.Mesh(new T.PlaneGeometry(9,5),new T.MeshBasicMaterial({map:sh,transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(P.K.root.position.x,.08,P.K.root.position.z);sc.add(m)}
  sc.fog=new T.Fog(0x2a2024,120,260);document.body.style.background='#1a1416'};
