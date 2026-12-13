@@ -224,7 +224,7 @@ function frame(t){const dt=Math.min(.1,(t-last)/1000);last=t;tAll+=dt;
 function loop(t){frame(t);if(!window.__freeze)requestAnimationFrame(loop)}
 // ---------- 불러오기 ----------
 const kayList=fetch('../chars/kay/outfits/list.json').then(r=>r.json()).then(L=>{KAYFITS=L.filter(o=>!o.casinoOnly).map(o=>({...o,heels:o.heels&&o.heels[Math.random()*o.heels.length|0]}))}).catch(()=>{});
-Promise.all([kayList,Dance.load('kay','hero_game.json'),Dance.load('bess',pickFit('bess').file),Dance.load('ember',pickFit('ember').file),...CROWD.map(c=>Dance.load(c.id,c.file))]).then(([_,MK,MB,ME,...MC])=>{
+Promise.all([kayList,Dance.load('kay','hero_game.json'),Dance.load('bess',pickFit('bess').file),Dance.load('ember','officer_game.json'),...CROWD.map(c=>Dance.load(c.id,c.file))]).then(([_,MK,MB,ME,...MC])=>{
   girls={kay:makeGirl(MK),bess:makeGirl(MB),ember:makeGirl(ME)};
   MC.forEach((M,i)=>{const c=CROWD[i],W=makeGirl(M);W.c=c;W.root.scale.setScalar(c.sc);W.root.rotation.y=Math.PI;if(c.id==='pixie'){wings(W);W.pix=1}
     for(const s of ['l','r']){const g=s==='l'?1:-1;Dance.aim(W,'upperarm_'+s,'lowerarm_'+s,[.17*g,-1,.05],1);Dance.aim(W,'lowerarm_'+s,'hand_'+s,[.08*g,-1,.12],1)}S.add(W.root);CW.push(W)});
