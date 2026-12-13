@@ -10,7 +10,8 @@
 - 수영장 릴스 34초 12컷(케이·베스·픽시·세리나, 딥다크 뺌, 사용자 승인 대본 `tools/characters/pool_reel_lines.json`): `tools/characters/pool_reel.js`(SHOTS=1 전체 스샷 / 영상), 목소리 `tools/voice/pool_reel_voice.py`(kokoro-onnx, 모델은 스크래치에 받음)
 - 비키니패치(사용자): 몸 칠 대신 비키니2의 케이 홀터 천(room1009/outfits/halter.json)을 UV로 옮겨 입힘 `tools/characters/swim_cloth.py <m.json> <색>`. 모델 만들기: `NOPAINT=1 TARGET='{"body":14000,...}' swim_build.py`(커밋 안 된 _swim, 고해상도 몸: 케이 base.json, 베스 make_all.sh+KEEPBODY make_princess looks/game.json, 세리나 make_ember.sh의 ember.json, 픽시는 pixie/README '비키니6' 순서가 없음 → 이 절 아래 메모) → swim_cloth.py(색 케이 236,236,230 / 베스 245,226,160 / 세리나 200,24,40 / 픽시 245,150,190)
 - 픽시 고해상도 몸: make.sh 네 벌(cfg_v33·earW0·earE0·cfg_v25, EYEFIX=0.7 FRONT=0 SCALPK=1.28 SCALPTEX=0.35 SCALPSIDE=0 FLARE=0 GAP=0.02 SM=40 HEMD=6.0, 본체 HLEN=1.7) → earlow .15 .45 → earin .9 → eartip 3.2 .45 → jawsmooth .6 12 → skullin .95 → headscale .93 → narrow .08 → waist .19 → lat .06 → scale .95 → lift(CX .79 CY 4.31) .3 → gather(C .79,4.61,1.24) .12 → earcrystal → neckshort .85 → scale .93375 → mannequin.py
-- 사용자 마지막 선택: 뒤로 뺀 카메라 되돌리고 가운데 옮김만 두고 영상 만들기 → 영상 녹화함. 끊긴 요청 "측면 후방 근접샷 캐릭터의눈샷 섞어서 34초"는 아직 안 함(다음에 물을 것)
+- 카메라 섞기 완료(사용자 요청 "측면 후방 근접샷 캐릭터의눈샷 섞어서 34초"): 1 정면 넓게 · 2 측면 · 3 근접 · 4 후방 · 5 근접 · 6 정면 · 7 측면 근접 · 8 세리나 눈 · 9 낮은 측면 · 10 세리나 눈 · 11 위 · 12 정면. 전체 스샷을 보냈고 사용자가 **"1 = 이대로 영상 만들기"를 골라 비키니7에서 하라고 함**
+- **비키니7이 할 일**: ① _swim 모델 4명 다시 만들기(위 순서: 고해상도 몸 → NOPAINT swim_build → swim_cloth) ② 목소리 `pool_reel_voice.py`(kokoro-onnx 설치, 모델 두 파일은 github.com/thewh1teagle/kokoro-onnx model-files-v1.0) ③ 서버 `python3 -m http.server 8802 --bind 127.0.0.1` 후 `SHOTS=1`로 전체 스샷을 한 번 찍어 이 세션 판과 같은지 확인 ④ `node tools/characters/pool_reel.js <스크래치>/pool_reel.mp4 <목소리폴더>`(백그라운드, 약 15분) ⑤ 프레임 10장쯤·소리 확인 후 파일 이름에 한국 시간 넣어 보냄 ⑥ 서버 끄기. 영상 뒤 물을 것: 배포 요청 / 다른 장면 릴스 등
 
 ## 비키니5 → "비키니6" 인수인계 (2026-12-13)
 - 브랜치 `claude/great-lovelace-hysxg5`(커밋 46f31be 위). 배포 전(홀터 비키니 halter_01 포함, 배포 요청 아직 안 보냄).
