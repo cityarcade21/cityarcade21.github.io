@@ -28,7 +28,6 @@ L=[
  ('oak',"I am Oak. Three hundred years old... and still wondering why.",'나는 오크. 300살인데… 아직도 내가 왜 있는지 모르겠어.',dict(gap=.9)),
  ('blackred',"Same, buddy.",'나도 그래, 친구.',dict(gap=.5,shot='whip')),
  ('deepdark',"Deepdark.",'딥다크.',dict(gap=.9)),
- ('blackred',"Wow. Chatty.",'와. 말 많네.',dict(gap=.55,shot='whip')),
  ('ember',"Serena. Don't touch. I'm hot.",'세리나. 만지지 마. 뜨거우니까.',dict(gap=.9)),
  ('blackred',"Literally.",'말 그대로.',dict(gap=.35,shot='whip')),
  ('bess',"I am Princess Bess, heir to the crown, patron of the arts,",'나는 공주 베스. 왕관의 계승자, 예술의 후원자,',dict(gap=.9)),

@@ -7,21 +7,22 @@ const W=path.resolve(process.argv[2]),PORT=process.env.PORT||8802,T=JSON.parse(f
 const POS={oak:[-3,-14,5],deepdark:[5,-11,-12],blackred:[-7.5,-9,15],navis:[1.5,-6,-5],jack:[-4.5,-3,12],ember:[6.5,-2,-15],kay:[-1.2,2,6],bess:[4.2,4,-10],pixie:[-6,5,14]};
 const CALM={pixie:{},blackred:{l:'hip',r:'hip'},oak:{l:'hip',r:'hip'},deepdark:{},jack:{l:'hip'},navis:{l:'hip',r:'hip'},ember:{l:'hip'},kay:{l:'clasp',r:'clasp'},bess:{l:'skirt',r:'skirt'}};
 // 손동작(2026-12-12 사용자: "꼼짝 않고 있으니 어색, 가끔 움직이고 손동작도"). 줄 번호: [[대사 안 비율, {팔}],..] → 대사 끝 0.3초 뒤 평소 자세로
+// 2026-12-13 사용자: 블랙레이 "와. 말 많네."(예전 14번) 삭제 → 그 뒤 번호 하나씩 당김
 const GEST={0:[[.05,{r:'fwd'}],[.6,{l:'fwd',r:'fwd'}]],2:[[0,{r:'fwd'}]],3:[[0,{l:'shrug',r:'shrug'}]],4:[[.3,{l:'hip'}]],5:[[0,{l:'point'}]],6:[[0,{l:'hip',r:'hip'}]],
- 7:[[0,{l:'wave'}],[.5,{l:'chest'}]],8:[[0,{l:'fold',r:'fold'}]],9:[[0,{l:'wave'}]],11:[[.45,{r:'chin'}]],12:[[0,{r:'fwd'}]],13:[[0,{l:'fold',r:'fold'}]],14:[[0,{r:'fwd'}]],
- 15:[[.3,{r:'fwd'}]],16:[[0,{l:'fold',r:'fold'}]],17:[[.05,{r:'chest'}],[.5,{r:'fwd'}]],18:[[0,{l:'clasp',r:'clasp'}]],19:[[0,{l:'hip',r:'hip'}],[.5,{l:'present',r:'chest'}]],20:[[0,{l:'fwd',r:'fwd'}]],21:[[0,{r:'fwd'}]]};
+ 7:[[0,{l:'wave'}],[.5,{l:'chest'}]],8:[[0,{l:'fold',r:'fold'}]],9:[[0,{l:'wave'}]],11:[[.45,{r:'chin'}]],12:[[0,{r:'fwd'}]],13:[[0,{l:'fold',r:'fold'}]],
+ 14:[[.3,{r:'fwd'}]],15:[[0,{l:'fold',r:'fold'}]],16:[[.05,{r:'chest'}],[.5,{r:'fwd'}]],17:[[0,{l:'clasp',r:'clasp'}]],18:[[0,{l:'hip',r:'hip'}],[.5,{l:'present',r:'chest'}]],19:[[0,{l:'fwd',r:'fwd'}]],20:[[0,{r:'fwd'}]]};
 // 듣는 사람: 가끔 자세 바꿈·반응 [대사 번호, 그 대사 시작에서 몇 초, 인물, {팔}|'alt'] (빈 {}는 평소 자세로)
 const NOFOLD={kay:1};   // 케이는 팔짱(fold) 금지(2026-12-13 사용자: 팔 엇갈림이 이상함)
 const ALT={pixie:{l:'hip'},blackred:{l:'fold',r:'fold'},oak:{l:'clasp',r:'clasp'},deepdark:{l:'hip'},jack:{l:'hip',r:'hip'},navis:{l:'fold',r:'fold'},ember:{l:'fold',r:'fold'},kay:{l:'hip',r:'hip'},bess:{l:'clasp',r:'clasp'}};
-const REACT=[[2,0,'kay',{r:'face'}],[4,-.4,'kay',{}],[3,.4,'navis','alt'],[7,0,'kay','alt'],[8,0,'pixie',{l:'hip'}],[10,0,'jack','alt'],[11,0,'ember','alt'],[13,0,'bess',{r:'face'}],[15,0,'bess',{}],
- [14,0,'navis',{}],[16,.3,'deepdark',{l:'hip',r:'hip'}],[17,0,'jack',{}],[17,0,'ember',{}],[17,.3,'kay',{r:'chin'}],[18,.5,'blackred','alt'],[19,0,'kay',{}]];
+const REACT=[[2,0,'kay',{r:'face'}],[4,-.4,'kay',{}],[3,.4,'navis','alt'],[7,0,'kay','alt'],[8,0,'pixie',{l:'hip'}],[10,0,'jack','alt'],[11,0,'ember','alt'],[13,0,'bess',{r:'face'}],[14,0,'bess',{}],
+ [14,0,'navis',{}],[15,.3,'deepdark',{l:'hip',r:'hip'}],[16,0,'jack',{}],[16,0,'ember',{}],[16,.3,'kay',{r:'chin'}],[17,.5,'blackred','alt'],[18,0,'kay',{}]];
 // 움직임(2026-12-12 사용자: "미끄러지듯 2D 같다, 블랙레이가 사람을 뚫고 나옴") → 몸 돌리기(turn)와 진짜 걷기(walk: 가는 쪽으로 돌아서 팔다리 저으며 걷고 다시 돌아섬)
 // turn: [대사 번호, 몇 초 뒤, 인물, 'turn', 몸 돌림 더함(도), 걸리는 초] / walk: [대사 번호, 몇 초 뒤, 인물, 'walk', [[x,z],..] 지나갈 자리, 끝 몸 돌림]
 const MOVE=[[4,.4,'jack','turn',-22,1.2],[5,0,'kay','turn',-14,.8],[7,.3,'ember','turn',16,1.2],[10,.1,'kay','walk',[[-3.7,4]],10],[13,0,'navis','turn',14,1.2],
- [15,.2,'jack','turn',22,1.2],[17,.4,'ember','turn',-28,1.2],[17,.8,'deepdark','turn',-14,1.2],[18,0,'oak','turn',-12,1.0],
- [20,.3,'blackred','walk',[[-11.8,-7.5],[-12,2.5],[-7.2,6.3]],12]];   // 블랙레이: 무리 바깥(왼쪽)으로 돌아 픽시가 비운 앞자리로
+ [14,.2,'jack','turn',22,1.2],[16,.4,'ember','turn',-28,1.2],[16,.8,'deepdark','turn',-14,1.2],[17,0,'oak','turn',-12,1.0],
+ [19,.3,'blackred','walk',[[-11.8,-7.5],[-12,2.5],[-7.2,6.3]],12]];   // 블랙레이: 무리 바깥(왼쪽)으로 돌아 픽시가 비운 앞자리로
 const FLY=9;   // 픽시: "안녕~!"과 함께 날아서 나감
-const WAVE=[20,0];   // "시간 끝! 다들 수고했어!"에서 블랙레이 빼고 다 같이 손 흔들기
+const WAVE=[19,0];   // "시간 끝! 다들 수고했어!"에서 블랙레이 빼고 다 같이 손 흔들기
 const BLACK=T.lines.find(l=>l.shot==='black').s-.25,N=Math.ceil(BLACK*FPS);
 // 소리 다섯 띠(mouth_talk.js와 같음)
 function fft(re,im){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){[re[i],re[j]]=[re[j],re[i]];[im[i],im[j]]=[im[j],im[i]]}}
