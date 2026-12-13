@@ -154,7 +154,8 @@ let KAYFITS=null;
 function pickFit(c){if(c==='kay'){const L=KAYFITS||[{id:'tee',shape:'tee'}],sh=[...new Set(L.map(o=>o.shape))],s1=sh[Math.random()*sh.length|0],C=L.filter(o=>o.shape===s1);return C[Math.random()*C.length|0]}/* 옷 종류를 먼저 같은 확률로 고르고 그 안에서 색(2026-12-13 사용자: 색 많은 옷이 자주 나오면 안 됨) */const F=GIRLS[c].fits;return F[Math.random()*F.length|0]}
 function fitLabel(c,f){return c==='kay'?(FITNAME[f.shape]||f.shape.toUpperCase()):f.name}
 function loadGirl(c,f){return c==='kay'?Dance.load('kay','hero_game.json',f.shape==='tee'?null:f):Dance.load(c,f.file)}
-function makeGirl(M){const K=Dance.build(M);K.root.traverse(o=>{if(o.isSkinnedMesh)o.frustumCulled=false});return K}
+function makeGirl(M){const K=Dance.build(M);K.U=10;   // 손 목표 단위: 메인 게임 0.1배 모델 기준 미터 → 이 화면 1배 모델 (hips.js)
+  K.root.traverse(o=>{if(o.isSkinnedMesh)o.frustumCulled=false});return K}
 let girls={},cur=null;   // girls: 등장 화면의 셋, cur: 지금 춤추는 한 명 {K,c,f,P}
 function clearStage(){for(const k in girls)S.remove(girls[k].root);if(cur)S.remove(cur.K.root)}
 // ---------- 음악(박자 = 춤 속도) ----------

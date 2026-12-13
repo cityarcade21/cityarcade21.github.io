@@ -18,3 +18,7 @@ k=next(i for i,l in enumerate(H) if l.lstrip().startswith("if(H==='head'&&window
 s=open('dance/hips.js').read();anc='      N.subVectors(T,S);const D=Math.min(N.length(),(L1+L2)*.999);'
 assert s.count(anc)==1,'anchor';s=s.replace(anc,'\n'.join(H[k:k+3])+'\n'+anc)
 open('dance/hips.js','w').write(s);print('AUTOCL in')
+# 손 자리 단위(2026-12-13 댄스게임2, 사용자 "뒤통수에 손바닥을 대는건데"): 메인 게임 모델은 0.1배(미터)인데 댄스 게임 인물은 1배(모델 단위)라
+# 머리 뼈에서 hx·hy·hz(미터)만큼 떨어진 손 목표가 1/10로 줄어 손이 머리 옆에 멈춤 → K.U(댄스 index.html makeGirl에서 10)를 곱함
+s=open('dance/hips.js').read();a='T.add(X.set(sg*ox,oy,oz).applyQuaternion';assert s.count(a)==1,'U anchor'
+s=s.replace(a,'T.add(X.set(sg*ox,oy,oz).multiplyScalar(K.U||1).applyQuaternion');open('dance/hips.js','w').write(s);print('U in')
