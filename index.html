@@ -5008,6 +5008,15 @@ function kayLaser(K,w){let u=w.lz;if(u===undefined){if(K.lzdone)return;K.lzdone=
 function aimBone(K,bn,cn,d,wt){if(wt<=0)return;const b=K.B[bn],c=K.B[cn];K.root.updateMatrixWorld(true);
   b.getWorldPosition(_uv);c.getWorldPosition(_uv2);const cur=_uv2.sub(_uv).normalize(),tg=_uv.set(d[0],d[1],d[2]).normalize().applyQuaternion(K.root.quaternion);
   _uq.setFromUnitVectors(cur,tg);b.getWorldQuaternion(_uq2);_uq.multiply(_uq2);b.parent.getWorldQuaternion(_uq3).invert();_uq3.multiply(_uq);b.quaternion.slerp(_uq3,wt)}
+/* 손바닥을 뒤통수에 대기(2026-12-13 사용자 '뒷통수에 양손바닥을 대는'): 손끝은 가운데·위로(hfx·hfy·hfz), 손바닥은 앞(머리 쪽), 엄지는 아래. 손가락은 거의 폄(hcu도) */
+const _plm=new THREE.Matrix4(),_plm2=new THREE.Matrix4(),_plv=[0,1,2,3,4].map(()=>new THREE.Vector3()),_plq=new THREE.Quaternion();
+function palmOn(K,sd,sg,c,wt){const B=K.B,h=B['hand_'+sd],[m,a,dW,nW,aW]=_plv;K.root.updateMatrixWorld(true);
+  m.copy(B['middle_01_'+sd].position).normalize();a.copy(B['pinky_01_'+sd].position).sub(B['index_01_'+sd].position);a.addScaledVector(m,-a.dot(m)).normalize();
+  const rq=K.root.getWorldQuaternion(_plq);dW.set(-sg*(c.hfx??.8),c.hfy??.6,c.hfz??.15).normalize().applyQuaternion(rq);nW.set(0,0,1).applyQuaternion(rq);
+  aW.crossVectors(dW,nW).multiplyScalar(sg*(c.hp??1)).normalize();nW.crossVectors(dW,aW);
+  _plm.makeBasis(dW,aW,nW);_plm2.makeBasis(m,a,_plv[3].set(0,0,0).crossVectors(m,a));_plm.multiply(_plm2.transpose());
+  _uq.setFromRotationMatrix(_plm);h.parent.getWorldQuaternion(_uq3).invert();_uq3.multiply(_uq);h.quaternion.slerp(_uq3,wt);
+  const cu=(c.hcu??6)*DEG;['index','middle','ring','pinky'].forEach(f=>{for(const j of ['01','02','03']){const fb=B[f+'_'+j+'_'+sd];if(fb)fb.quaternion.setFromAxisAngle(K.fk[sd],sg*cu)}})}
 function kayPunch(K,w,dt){
   const F=window.__pf;let u=F?F.u:w.pu;if(!F){if(u===undefined)return;if(u>=1){if(K.pdone)return;K.pdone=1;u=1}else K.pdone=0}
   const C=F&&F.c?F.c:w.pc?(w.pc.s?w.pc:{s:w.pc}):PUNCH,cc=C.c||PUNCH.c,ss=C.s||PUNCH.s,sm=x=>x<0?0:x>1?1:x*x*(3-2*x);
@@ -5074,7 +5083,7 @@ function kayShake(K,w,dt){
       N.subVectors(T,S);const D=Math.min(N.length(),(L1+L2)*.999);N.normalize();const a=(L1*L1-L2*L2+D*D)/(2*D),h=Math.sqrt(Math.max(0,L1*L1-a*a));
       P.set(sg,H==='head'?.25:-.3,H==='head'?.1:-.4).applyQuaternion(K.root.quaternion);P.addScaledVector(N,-P.dot(N)).normalize();E.copy(S).addScaledVector(N,a).addScaledVector(P,h);T.copy(S).addScaledVector(N,D);
       aimBone(K,'upperarm_'+sd,'lowerarm_'+sd,bd(X.subVectors(E,S).applyQuaternion(ri)),e);aimBone(K,'lowerarm_'+sd,'hand_'+sd,bd(X.subVectors(T,E).applyQuaternion(ri)),e);
-      if(H==='head'&&B['middle_01_'+sd])aimBone(K,'hand_'+sd,'middle_01_'+sd,[-sg,.15,-.35],e)}}   // 손끝은 머리 가운데로(깍지)
+      if(H==='head'&&B['middle_01_'+sd]){if(c.palm)palmOn(K,sd,sg,c,e);else aimBone(K,'hand_'+sd,'middle_01_'+sd,[-sg,.15,-.35],e)}}}   // 손끝은 머리 가운데로(깍지) / palm: 손바닥을 펴서 뒤통수에 댐
   else if(H==='up'){aimBone(K,'upperarm_r','lowerarm_r',[-.35,.9,.1+.15*s],e);aimBone(K,'lowerarm_r','hand_r',[.3,.95,0],e);aimBone(K,'upperarm_l','lowerarm_l',[.55,-.8,-.2],e);aimBone(K,'lowerarm_l','hand_l',[-.85,-.35,.2],e)}
   K.root.updateMatrixWorld(true);
 }

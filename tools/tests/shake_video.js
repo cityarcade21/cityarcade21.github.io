@@ -35,6 +35,12 @@ const NAME={kay:'Kay',jack:'Jack',blackred:'Blackred',navis:'Navis',deepdark:'De
  const shot=async n=>{for(let i=0;i<n;i++){if(OR)await p.evaluate(a=>{__walker.camYaw=a},h0+dv0+OR*2*Math.PI*k/N);await p.clock.runFor(40);await p.waitForTimeout(25);await p.screenshot({path:path.join(tmp,String(k++).padStart(4,'0')+'.png')})}};
  await p.evaluate(()=>{const w=__walker,d=q=>Math.hypot(q.x-w.x,q.z-w.z),fan=new Set(__peds.filter(q=>(q.state==='walk'||q.state==='cross'||q.state==='watch')&&d(q)<__HS.r).sort((a,b)=>d(a)-d(b)).slice(0,__HS.n));
   for(const q of __peds)if(!fan.has(q)&&d(q)<40){q.x+=3000;q.z+=3000}});   // 모일 사람 말고 근처 행인은 멀리 보내 카메라 앞을 지나가지 않게
+ if(process.env.STILL){   // STILL=t: 그 순간 자세로 멈춰 머리·손을 가까이 5방향(뒤·뒤옆·옆·앞옆·앞) 찍기(out_0~4.png, 2026-12-13)
+  await p.evaluate(c=>{for(const q of __peds)q.x+=5000;window.__hf={t:0,c:Object.assign({},__HS.c,c)};window.__hf.t=c.__t/window.__hf.c.f},Object.assign(JSON.parse(process.env.CJ||'{}'),{__t:+process.env.STILL}));
+  const vs=[0,.7,1.57,2.4,3.14];for(let i=0;i<vs.length;i++){await p.evaluate(v=>{__walker.camYaw=__walker.h+v},vs[i]);await p.clock.runFor(1500);await p.waitForTimeout(200);
+   const c=await p.evaluate(()=>{const v=new THREE.Vector3();__walker.P.K.B.head.getWorldPosition(v);v.project(__cam());return [(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight]});
+   await p.screenshot({path:out.replace(/\.mp4$/,'')+'_'+i+'.png',clip:{x:Math.max(0,c[0]-65),y:Math.max(0,c[1]-60),width:130,height:130}})}
+  console.log(JSON.stringify({still:1,errs}));await b.close();return}
  await shot(12);await p.evaluate(c=>{const w=__walker,fx=Math.sin(w.h),fz=Math.cos(w.h);for(const q of __peds){const dx=q.x-w.x,dz=q.z-w.z,d=dx*fx+dz*fz;if(d<0&&Math.hypot(dx,dz)<30){q.x-=2*d*fx;q.z-=2*d*fz}}   // 카메라 쪽(뒤) 행인은 앞으로 옮겨 모일 때 카메라 앞을 지나가지 않게
   Object.assign(__HS.c,c);if(window.__bessFit==='dress')__HS.cd=Object.assign({},__HS.c);__BS()},JSON.parse(process.env.CJ||'{}')).catch(e=>errs.push(e.message));const fans=await p.evaluate(()=>__peds.filter(q=>q.state==='fan').length);await shot(N-12);
  const secs=k*.04;
