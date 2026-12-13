@@ -3,6 +3,25 @@
 새 대화에서 먼저 읽는 문서입니다. 작업 규칙은 `CLAUDE.md`에 있습니다.
 2026-12-04에 사용량을 줄이려고 짧게 나눴습니다. **이 문서만 읽고 시작하고, 아래 "주제별 문서"는 그 주제를 고칠 때만 읽습니다.**
 
+
+## 비키니3 → "비키니4" 인수인계 (2026-12-13)
+- 브랜치 `claude/great-lovelace-hysxg5`(커밋 aab4972, main 0.394 합침). 배포 전. 비키니3에서 Room1009 케이 몸 고침 3가지(CHANGELOG 맨 아래 "비키니3" 세 줄): ① 겨드랑이 펴기(armfix)를 입은 옷도 같이 따라가게(OFX, 홀터 끈 묻힘 해결) ② 신체오류수정 패치 중 베스에만 켜져 있던 쇄골 자동 올림(K.acl 기본 [-30,.35,28])·어깨 무게 펴기(bessSmooth + 옷 kayClothW)를 케이에도 켬(`?noksm`로 끔) ③ 뒷짐처럼 손이 몸 뒤로 가면 쇄골을 뒤로·아래로 돌림(KARB [5,.8,30,.45]). 사진 도구 `tools/room1009/outfit_ten.js`(시작 기다림 4초로 늘림: 어깨 무게 펴기로 처음 불러오기가 약 0.7초 늦어짐)
+- **사용자 최신 요청(비키니4가 할 일)**: "비키니입고 다양한모습 릴스15초" → 케이 흰 홀터 비키니(`?outfit=halter_01`)로 여러 몸짓(R9.GEST m0xx, 각도 다양, 줌인 섞기)을 이어 붙인 세로 1080×1920 15초 릴스, 소리 꼭 넣기(CLAUDE.md 영상 규칙: `tools/room1009/record_video.js` 방식, OfflineAudioContext+ffmpeg). 쇼츠·릴스 규칙은 스킬 shorts-reels-guide. 잘 나온 몸짓·각도(비키니3 10장): m048 0 / m046 30 / m049 −25 / m068 50 / m021 −40 / m063 90 / m041 15 / m051 −60 / m070 160 / m047 180. 보낼 파일 이름에 한국 시간. 서버·녹화는 끝나면 끄기
+- 그 뒤 물을 것(번호 객관식, 권장 표시): 배포 요청 / 다른 색 시안 A·B·C·D / 파일 크기 줄이기(halter 1.7MB) / 전부 다 하기
+
+## 비키니2 → "비키니3" 인수인계 (2026-12-13)
+- 브랜치 `claude/great-lovelace-hysxg5`(main 0.394 합침 = 신체오류수정 패치 포함: Room1009 `armfix.json` 팔 들 때 겨드랑이 앞 주름 펴기, 쇄골 자동 올림·어깨 피부 무게 펴기 등). 케이 흰 **홀터 비키니** 완성: `room1009/outfits/halter.json` + list.json `halter_01` '홀터 비키니(흰색)'(배포 전, 1.7MB). 시안 `docs/mockups/kay_bikini_white_line.jpg`(마지막). 값·만드는 순서는 CHANGELOG 맨 아래 "비키니2" 줄들(최종 값은 '가슴 옆 감쌈' 줄 + '컵 옆 라인' 줄의 CO=2.3 WTOP=40 WTN=10)
+- 후처리 스크립트: princess/bikini_merge.py(0, slippers 뺌) → 법선 같은 자리 평균 → `CLFADE=0.4 bikini_cleft.py … 0.35` → bikini_seam.py → bikini_island.py → bikini_renorm.py 2. halter.json은 bk.json(shape·hide·noBase)에 처리한 비키니 조각을 넣고 name 'halter', tex bikini_01.jpg
+- **사용자 최신 요청(비키니3가 할 일)**: "신체오류개선 패치 받아서 다시" — 패치가 들어간 몸(main 합친 이 브랜치)으로 Room1009 실제 화면 사진 10장(다양한 각도·포즈·줌인)을 다시 찍기. 찍는 법: 서버 `python3 -m http.server 8811` 후 `node tools/room1009/outfit_ten.js tools/room1009/outfit_ten_halter.json <스크래치>/ten`(`?dbg&outfit=halter_01`, K.start(), **몸 돌림을 먼저 넣고** R9.GEST[m0xx](6000), 2.2초 뒤 clip 스크린샷 배율 3). 지난번 몸짓·각도: m048 0 / m046 30 / m049 −25 / m068 50 / m021 −40 / m063 90 / m041 15 / m051 −60 / m070 160 / m047 180. 팔 드는 몸짓에서 비키니 홀터 끈·컵이 패치된 몸과 어긋나지 않는지(겨드랑이·쇄골 쪽) 보고, 어긋나면 고친 뒤 찍기. 보낼 파일 이름에 한국 시간. 서버는 다 찍으면 끄기
+- 그 뒤 물을 것(번호 객관식, 권장 표시): 배포 요청 / 파일 크기 줄이기(1.7MB) / 다른 색 A·B·C·D / 전부 다 하기
+- **비키니3 결과**: 패치 몸으로 찍으니 팔 든 몸짓(m049·m048)에서 홀터 끈이 가슴 위부터 살 속에 묻힘(원인: armfix가 몸 점만 옮김) → room1009/index.html ARMFX에 OFX(옷도 같이 펴기) 넣어 고침, 다른 옷(slip·hoodie·offknit) 깨짐 없음. 사진 10장 다시 보냄. 배포 전. 사용자 "1 3 아직 이상한데 패치받은건가" → 패치 중 쇄골 자동 올림·어깨 무게 펴기가 베스에만 켜져 있었음 → 케이에도 켬(CHANGELOG 비키니3 둘째 줄), 사진 10장 다시 보냄
+
+## 베스 비키니 → "비키니2" 인수인계 (2026-12-13, 배스노란비키니개선1)
+- 브랜치 `claude/great-lovelace-hysxg5`(main 0.389 위). 베스 비키니 최종 시안 `docs/mockups/bess_bikini_final.jpg`(파스텔 버터 #f5e2a0, 홀터 끈 + 컵 사이 끈만(밑 끈 없음) + 넓은 컵 C + 옆 가는 끈·하이컷 팬티). 값과 겪은 것은 CHANGELOG 맨 아래 "배스노란비키니개선1" 줄들
+- **사용자 최신 요청(비키니2가 할 일)**: "케이로 모델 변경, 같은 모양 흰색 비키니" → 케이 몸(`room1009/outfits/base.json`, 베스와 점 수 같음)에 같은 값으로 `tools/characters/makehuman/outfits/bikini.py`를 돌려 흰색(케이 흰 비키니 #ecece6, `bikini_01.jpg`)으로. 베스 값: `SUB=3 CUPZ=0.2 CUPN=-0.5 KBLEND=0.9 BSMK=0.04 KF=0.7 KB=1.1 SBAND=0.04 TOPF=1.6 TOPB=1.7 NOBAND=1 CT=5.08 CBC=0.15 CBO=0.2 CB=3.8 CTRY=3.93 CO=1.48 CI=0.07 CX=0.8 CBX=0.77`. 케이는 가슴 앞 폭이 베스보다 약 1cm 넓고 가슴 밑 높이도 다를 수 있으니 컵 바닥 CB·CTRY는 사진 보고 맞출 것(베스에서 CB 3.7은 갈비뼈를 판처럼 덮고 3.88부터는 가슴 밑이 드러났음)
+- 후처리(베스에서 만든 것, `tools/characters/makehuman/princess/`): `bikini_merge.py <몸 모델> <bikini.json> <그림> <저장> 0`(마지막 값 0 꼭) → 법선 같은 자리 평균 → `bikini_cleft.py … 0.35` → `bikini_seam.py`(뒤 가운데 이음선 틈 = 검은 세로줄). 순서는 `bikini_post.sh`. 케이 몸 모델 json은 base.json 그대로 쓰면 됨(gown 등 뺄 조각 없음)
+- 사진: `tools/characters/makehuman/gallery/run.py`(MHDIR·MODEL). 시안은 390×844 HTML 목업, 이름표 A·B·C, 보낼 파일 이름에 한국 시간. 사진 찍을 때 천 옆 들쭉날쭉한 밝은 얼룩이 보이면 그림자 탓이 아니라 천 모양 탓이었음(MeshBasic으로 칠해 확인)
+- 게임 넣기는 사용자가 아직 안 정함(베스 시안 끝에 물은 '넣을 곳'은 답 대신 이 요청이 옴)
 ## 어려운 일 17 → 18 인수인계 (2026-12-13)
 
 - 어려운 일 세션은 이제 "어려운 일 18 (Fable)"(session_01CejgdD7JNdRc7tftqCmKXu). 17(session_01CejgdEZs5pUfsrXc4rnVmi)은 대화가 약 35만 토큰이 되어 넘김
