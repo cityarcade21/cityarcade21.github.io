@@ -95,7 +95,17 @@ const types={'.html':'text/html','.js':'application/javascript','.json':'applica
     const key=ws.join(',');if(g.userData.fxk===key)continue;g.userData.fxk=key;const P=g.attributes.position,out=P.array;out.set(g.userData.p0);
     ks.forEach((k,j)=>{const w=ws[j];if(!w)return;const f=fx[k];for(let n=0;n<f.i.length;n++){const o=f.i[n]*3;out[o]+=f.d[n*3]*w;out[o+1]+=f.d[n*3+1]*w;out[o+2]+=f.d[n*3+2]*w}});
     P.needsUpdate=true;g.userData.fa=ws.some(w=>w>0);g.userData.fk=null}};
-  {const _rr=r.render.bind(r);r.render=(a,b)=>{AFIX();MN();_rr(a,b)}}
+  /* 고리 귀걸이가 늘 아래로 늘어지게(2026-12-13 신체오류수정1): 머리에 딱 붙어 있어 눕거나 숙이면 머리 위에 떠 보였다.
+     좌우 고리마다 맨 위 점(귀 구멍)을 축으로, 머리가 돈 만큼 반대로 돌려 바닥 쪽을 향하게 한다. EARG=0이면 끔 */
+  const EG=()=>{if(window.EARG===0)return;for(const m of MS){const me=m.g2.children.find(o=>o.isMesh&&o.name==='earrings');if(!me)continue;
+    const g=me.geometry,A=g.attributes.position;if(!g.userData.p0){const p0=A.array.slice(),cl=[[],[]];for(let i=0;i<p0.length/3;i++)cl[p0[3*i]>0?0:1].push(i);
+      g.userData.p0=p0;g.userData.cl=cl.filter(ix=>ix.length).map(ix=>{let t=ix[0];for(const i of ix)if(p0[3*i+1]>p0[3*t+1])t=i;return {ix,pv:new T.Vector3(p0[3*t],p0[3*t+1],p0[3*t+2])}})}
+    const hb=m.BB.head;hb.updateWorldMatrix(true,false);const q=hb.getWorldQuaternion(new T.Quaternion());
+    const dl=new T.Vector3(0,-1,0).applyQuaternion(q.clone().invert());const R=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,-1,0),dl);
+    const p0=g.userData.p0,out=A.array,v=new T.Vector3();
+    for(const c of g.userData.cl)for(const i of c.ix){v.set(p0[3*i],p0[3*i+1],p0[3*i+2]).sub(c.pv).applyQuaternion(R).add(c.pv);out[3*i]=v.x;out[3*i+1]=v.y;out[3*i+2]=v.z}
+    A.needsUpdate=true}};
+  {const _rr=r.render.bind(r);r.render=(a,b)=>{AFIX();MN();EG();_rr(a,b)}}
   window.use=i=>{const m=MS[i];Object.assign(__S,{g2:m.g2,BB:m.BB,M:m.M,morphMeshes:m.morphMeshes});window.setPose=m.setPose};
  },{MODELS,VW,VH,process_env_GSOFT:+(process.env.GSOFT||0),process_env_GNOSELF:process.env.GNOSELF==="1",process_env_GHAIR2:process.env.GHAIR2!=="0"});   // GSOFT=그림자 번짐 반지름(0: 예전 PCFSoft), GNOSELF=1: 사람 몸에 그림자 안 받음
  const spec=JSON.parse(fs.readFileSync(SPEC,'utf8'));
