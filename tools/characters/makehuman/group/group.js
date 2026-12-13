@@ -12,7 +12,7 @@ const types={'.html':'text/html','.js':'application/javascript','.json':'applica
    if(mm)f=path.join(DIRS[+mm[1]],mm[2]);else if(u==='/'||u==='/index.html')f=path.join(GD,'page.html');else f=path.join(REPO,u);
    if(!fs.existsSync(f))return r.fulfill({status:404,body:''});r.fulfill({status:200,contentType:types[path.extname(f)]||'application/octet-stream',body:fs.readFileSync(f)})});
  await p.goto('http://local/index.html');await p.waitForTimeout(1000);
- await p.evaluate(async({MODELS,VW,VH,process_env_GSOFT,process_env_GNOSELF})=>{
+ await p.evaluate(async({MODELS,VW,VH,process_env_GSOFT,process_env_GNOSELF,process_env_GHAIR2})=>{
   const T=THREE,W=VW,H=VH;document.body.innerHTML='';const cv=document.createElement('canvas');cv.style.cssText='position:fixed;left:0;top:0;z-index:99999';document.body.appendChild(cv);
   const r=new T.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true});r.setSize(W,H);r.outputEncoding=T.sRGBEncoding;
   r.shadowMap.enabled=true;r.shadowMap.type=process_env_GSOFT?T.PCFShadowMap:T.PCFSoftShadowMap;
@@ -43,7 +43,13 @@ const types={'.html':'text/html','.js':'application/javascript','.json':'applica
     if(m.name=='body'){mat.roughness=0.52;mat.emissive=new T.Color(0x120503);mat.emissiveMap=t}
     if(['tiara','gear','earrings'].includes(m.name)){mat.metalness=0.4;mat.roughness=0.3}
     const add=(mt,ord)=>{const me=new T.SkinnedMesh(g,mt);me.name=m.name;me.frustumCulled=false;me.renderOrder=ord;me.castShadow=!['hair','lashes','brows','eyes','teeth','tongue'].includes(m.name);me.receiveShadow=m.name!='eyes'&&!process_env_GNOSELF;g2.add(me);me.updateMatrixWorld(true);me.bind(skel,me.matrixWorld);if(mk.length){me.morphTargetInfluences=mk.map(()=>0);morphMeshes.push([me,mk])}};
-    if(m.name=='hair'){mat.roughness=0.42;mat.transparent=false;mat.alphaTest=0.55;mat.depthWrite=true;const soft=mat.clone();soft.transparent=true;soft.alphaTest=0.04;soft.depthWrite=false;add(soft,5)}
+    /* 머리카락 밑면 그늘(2026-12-13 어려운 일 17): 겹 끝이 들린 곳의 밑면이 법선이 뒤집혀 어둡게 찍혀 조각처럼 보였다.
+       앞면·뒷면을 따로 그리고 뒷면은 법선을 미리 뒤집어 앞면과 같은 밝기로 칠한다. GHAIR2=0이면 예전(양면 한 번에) */
+    if(m.name=='hair'){mat.roughness=0.42;mat.transparent=false;mat.alphaTest=0.55;mat.depthWrite=true;const soft=mat.clone();soft.transparent=true;soft.alphaTest=0.04;soft.depthWrite=false;
+     if(process_env_GHAIR2){const gb=g.clone();const na=gb.attributes.normal.array;for(let q=0;q<na.length;q++)na[q]=-na[q];
+      const g0=g;for(const [mt,ord] of [[soft,5],[mat,m.order]]){mt.side=T.FrontSide;const bk=mt.clone();bk.side=T.BackSide;
+       const me=new T.SkinnedMesh(gb,bk);me.name=m.name;me.frustumCulled=false;me.renderOrder=ord;me.castShadow=false;me.receiveShadow=false;g2.add(me);me.updateMatrixWorld(true);me.bind(skel,me.matrixWorld)}}
+     add(soft,5)}
     add(mat,m.order)}});
    const bd=n=>M.bones.find(x=>x.name===n);
    const dir=n=>{const b=bd(n);return V(b.tail[0]-b.head[0],b.tail[1]-b.head[1],b.tail[2]-b.head[2]).normalize()};
@@ -91,7 +97,7 @@ const types={'.html':'text/html','.js':'application/javascript','.json':'applica
     P.needsUpdate=true;g.userData.fa=ws.some(w=>w>0);g.userData.fk=null}};
   {const _rr=r.render.bind(r);r.render=(a,b)=>{AFIX();MN();_rr(a,b)}}
   window.use=i=>{const m=MS[i];Object.assign(__S,{g2:m.g2,BB:m.BB,M:m.M,morphMeshes:m.morphMeshes});window.setPose=m.setPose};
- },{MODELS,VW,VH,process_env_GSOFT:+(process.env.GSOFT||0),process_env_GNOSELF:process.env.GNOSELF==="1"});   // GSOFT=그림자 번짐 반지름(0: 예전 PCFSoft), GNOSELF=1: 사람 몸에 그림자 안 받음
+ },{MODELS,VW,VH,process_env_GSOFT:+(process.env.GSOFT||0),process_env_GNOSELF:process.env.GNOSELF==="1",process_env_GHAIR2:process.env.GHAIR2!=="0"});   // GSOFT=그림자 번짐 반지름(0: 예전 PCFSoft), GNOSELF=1: 사람 몸에 그림자 안 받음
  const spec=JSON.parse(fs.readFileSync(SPEC,'utf8'));
  await p.evaluate(spec.helpers);
  for(let i=0;i<spec.shots.length;i++){const lg=await p.evaluate(spec.shots[i]);if(lg)console.log(lg);await p.screenshot({path:OUT+'_'+i+'.png'})}
