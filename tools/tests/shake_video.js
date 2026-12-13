@@ -31,7 +31,8 @@ const NAME={kay:'Kay',jack:'Jack',blackred:'Blackred',navis:'Navis',deepdark:'De
   await p.evaluate(([h,dv])=>{__walker.h=h;__walker.camYaw=h+dv},[best[0],dv]);lg('cam '+best[1].toFixed(1))}
  for(let i=0;i<6;i++){await p.clock.fastForward(300);await p.waitForTimeout(150)}await p.clock.runFor(400);
  await p.clock.pauseAt(await p.evaluate(()=>Date.now())+200);await p.evaluate(()=>{window.__T0=performance.now()});let k=0;
- const shot=async n=>{for(let i=0;i<n;i++){await p.clock.runFor(40);await p.waitForTimeout(25);await p.screenshot({path:path.join(tmp,String(k++).padStart(4,'0')+'.png')})}};
+ const OR=+(process.env.ORBIT||0),h0=await p.evaluate(()=>__walker.h),dv0=+(process.env.DV||Math.PI*.15);   // ORBIT: 찍는 동안 카메라가 인물 둘레를 ORBIT바퀴 돎(여러 각도, 2026-12-13)
+ const shot=async n=>{for(let i=0;i<n;i++){if(OR)await p.evaluate(a=>{__walker.camYaw=a},h0+dv0+OR*2*Math.PI*k/N);await p.clock.runFor(40);await p.waitForTimeout(25);await p.screenshot({path:path.join(tmp,String(k++).padStart(4,'0')+'.png')})}};
  await p.evaluate(()=>{const w=__walker,d=q=>Math.hypot(q.x-w.x,q.z-w.z),fan=new Set(__peds.filter(q=>(q.state==='walk'||q.state==='cross'||q.state==='watch')&&d(q)<__HS.r).sort((a,b)=>d(a)-d(b)).slice(0,__HS.n));
   for(const q of __peds)if(!fan.has(q)&&d(q)<40){q.x+=3000;q.z+=3000}});   // 모일 사람 말고 근처 행인은 멀리 보내 카메라 앞을 지나가지 않게
  await shot(12);await p.evaluate(c=>{const w=__walker,fx=Math.sin(w.h),fz=Math.cos(w.h);for(const q of __peds){const dx=q.x-w.x,dz=q.z-w.z,d=dx*fx+dz*fz;if(d<0&&Math.hypot(dx,dz)<30){q.x-=2*d*fx;q.z-=2*d*fz}}   // 카메라 쪽(뒤) 행인은 앞으로 옮겨 모일 때 카메라 앞을 지나가지 않게
