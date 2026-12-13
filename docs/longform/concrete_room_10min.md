@@ -35,8 +35,8 @@
 **SERENA:** Like a tiny knight. With wings.
 ↳ 날개 달린 꼬마 기사처럼.
 
-**K:** Get up, Pixie. You'll get grass on your knees.
-↳ 일어나, 픽시. 무릎에 풀 묻어.
+**K:** Get up, Pixie. You'll scuff your knees.
+↳ 일어나, 픽시. 무릎 까져.
 
 **BESS:** Pixie the Brave! Kneeler of Rooftops!
 ↳ 용감한 픽시! 옥상의 무릎 꿇는 자!
@@ -86,8 +86,8 @@
 **K:** ...Okay. Now I'm awake.
 ↳ …그래. 이제 깼어.
 
-**BESS:** Where are my shoes? Where is the exit? Where is my dignity?
-↳ 내 신발 어디 갔어? 출구는? 내 품위는?
+**BESS:** Where are my clothes? Where is the exit? Where is my dignity?
+↳ 내 옷 어디 갔어? 출구는? 내 품위는?
 
 **K:** Your dignity left years ago.
 ↳ 네 품위는 몇 년 전에 나갔어.
@@ -320,8 +320,8 @@
 ## Scene 12. Blame
 *남 탓*
 
-**BESS:** This is your fault, K. You started it. "Get up, Pixie, grass on your knees."
-↳ 네 탓이야, K. 네가 시작했잖아. "일어나, 픽시, 무릎에 풀 묻어."
+**BESS:** This is your fault, K. You started it. "Get up, Pixie, you'll scuff your knees."
+↳ 네 탓이야, K. 네가 시작했잖아. "일어나, 픽시, 무릎 까져."
 
 **K:** You laughed loudest. "Kneeler of Rooftops"?
 ↳ 제일 크게 웃은 건 너야. "옥상의 무릎 꿇는 자"?
@@ -395,7 +395,7 @@
 *(Serena holds on tight. Too tight, for just a friend. K doesn't notice.)*
 *(세리나가 손을 꼭 쥔다. 친구치고는 너무 꼭. K는 눈치채지 못한다.)*
 
-**K:** I don't stay anywhere long. You know that. But I'd stay in a box with you two.
+**K:** I never stay anywhere long. You know that. But I'd stay in a box with you two.
 ↳ 난 어디에도 오래 안 있어. 알잖아. 근데 너희 둘이랑이면 상자 안에도 있을 수 있어.
 
 **SERENA:** That's the nicest terrible thing anyone's said to me.
@@ -416,8 +416,8 @@
 **K:** You're a lot. We like a lot.
 ↳ 과하지. 우린 과한 게 좋아.
 
-**SERENA:** Without the crown, too.
-↳ 왕관 없어도.
+**SERENA:** Even without the crown.
+↳ 왕관 없어도 좋아.
 
 *(Bess blinks fast. She takes Serena's other hand, then reaches across for K's. Three hands, one knot.)*
 *(베스가 눈을 빠르게 깜빡인다. 세리나의 다른 손을 잡고, 건너편 K의 손까지 잡는다. 세 손이 하나로 묶인다.)*
@@ -437,14 +437,14 @@
 *(The light draws a door in the concrete. A real door, with a handle.)*
 *(빛이 콘크리트에 문을 그린다. 손잡이까지 달린 진짜 문.)*
 
-**BESS:** Oh, that is gorgeous. Somebody film this.
-↳ 와, 저거 예쁘다. 누가 이거 찍어.
+**BESS:** Oh, that is gorgeous. Somebody remember this.
+↳ 와, 저거 예쁘다. 누가 이거 기억해 둬.
 
 **K:** Bess.
 ↳ 베스.
 
-**BESS:** Fine. I'll film it.
-↳ 알았어. 내가 찍을게.
+**BESS:** Fine. I'll remember it.
+↳ 알았어. 내가 기억할게.
 
 *(She makes her finger frame again and holds it up to the door. "Click.")*
 *(베스가 다시 손가락 네모를 만들어 문에 댄다. "찰칵.")*
