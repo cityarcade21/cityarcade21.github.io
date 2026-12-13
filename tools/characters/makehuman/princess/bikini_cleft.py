@@ -13,6 +13,8 @@ zl=np.interp(p[:,1],ys,zt);ax=np.abs(p[:,0])
 t=np.clip(1-ax/W,0,1);t=t*t*(3-2*t)   # 가운데 1 → W에서 0
 zb=zl+0.0*t
 sel=bot&(ax<W)
+import os;FD=float(os.environ.get('CLFADE','0'))   # 2026-12-13 케이: 팬티 밑단 쪽은 FD 높이에 걸쳐 덜 뺌(엉덩이 아래로 판처럼 튀어나오지 않게)
+if FD>0 and sel.any():yl=p[sel,1].min();t=t*np.clip((p[:,1]-yl)/FD,0,1)**2
 new=np.where(sel,np.minimum(p[:,2],p[:,2]+(zl-p[:,2])*t),p[:,2])
 print('moved',int((np.abs(new-p[:,2])>1e-4).sum()),'max',float(np.abs(new-p[:,2]).max().round(3)))
 p[:,2]=new;m['pos']=p.round(4).tolist()
