@@ -37,9 +37,9 @@ def pos(i,h=None): return np.array([PL[i][0],FACEH[i] if h is None else h,PL[i][
 P['WALL']={'l':P['D']['l'],'r':side([-0.12,0.12,0.97],[-1,-0.6,-0.1],[0,1,0.05],[0,0,-1])}   # 오른 손바닥을 벽에(hu는 손등 쪽 → 뒤)
 P['STOPL']={'l':side([0.12,-0.02,0.88],[1,-0.8,-0.1],[0.05,1,0.2],[0,0.1,-1]),'r':P['D']['r']}   # 왼 손바닥을 앞으로 "물러서"
 P['SNAPUP']={'l':P['D']['l'],'r':side([-0.1,0.25,0.75],[-1,-0.7,0],[0,1,0.25],[0,0.2,-1])}   # 오른손 검지를 세워 앞으로(불꽃)
-P['CUPM']={'l':P['D']['l'],'r':mir(side([-0.2,0.32,0.38],[1,-1,0.2],[-0.45,0.8,0.35],[1,0,0.1],2))}   # 오른손을 입가에 대고 위로 외침   # 두 손 입가에 모아 위로 외침
+P['CUPM']=both(side(json.loads(os.environ.get('CUPT','[-0.05,0.26,0.5]')),[1,-1,0.15],json.loads(os.environ.get('CUPD','[-0.15,0.9,0.4]')),[1,0,0.1],2))   # 두 손을 입가 양옆에 모아 위로 외침
 P['FISTS']=both(side([0.2,-0.58,0.42],[1,-1,-0.2],[0.05,-0.4,1],None))   # 주먹 쥐고 내림
-HANDS.update(WALL=('relax','open'),STOPL=('open','relax'),SNAPUP=('relax','point'),CUPM=('relax','open'),FISTS=('grip','grip'))
+HANDS.update(WALL=('relax','open'),STOPL=('open','relax'),SNAPUP=('relax','point'),CUPM=('soft','soft'),FISTS=('grip','grip'))
 # ---------- 시간표 ----------
 ARM=[[(0,'D',0.5)] for _ in range(3)]; FACE=[[(0,{'neutral':1},0.5)] for _ in range(3)]; LOOKK=[[] for _ in range(3)]; EXTRA=[]
 def arm(i,tk,nm,tr=0.45): ARM[i].append((tk,nm,tr))
