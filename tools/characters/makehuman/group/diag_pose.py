@@ -17,7 +17,7 @@ for who,pose,hands,camk,title in LST:
   cams={'front':(np.array([0.35,1.35,2.6]),np.array([0,1.2,0]),34),'side':(np.array([2.6,1.35,0.4]),np.array([0,1.2,0]),34),'back':(np.array([-0.5,1.45,-2.4]),np.array([0,1.25,0]),34),
         'hand_r':(np.array([-0.9,1.55,1.1]),np.array([-0.3,1.4,0.35]),26),'hand_l':(np.array([0.9,1.55,1.1]),np.array([0.3,1.4,0.35]),26),
         'q':(np.array([1.3,1.55,1.9]),np.array([0,1.3,0.2]),30),'qr':(np.array([-1.3,1.55,1.9]),np.array([0,1.3,0.2]),30),'chest':(np.array([0.5,1.35,1.5]),np.array([0,1.15,0.1]),30),
-        'hf':(np.array([0.75,1.5,1.75]),np.array([0,1.38,0.45]),24),'hfr':(np.array([-0.75,1.5,1.75]),np.array([0,1.38,0.45]),24)}
+        'sh':(np.array([0.3,1.5,1.55]),np.array([0,1.36,0]),34),'shb':(np.array([-0.3,1.5,-1.55]),np.array([0,1.36,0]),34),'shq':(np.array([1.0,1.5,1.2]),np.array([0,1.36,0]),34),'hf':(np.array([0.75,1.5,1.75]),np.array([0,1.38,0.45]),24),'hfr':(np.array([-0.75,1.5,1.75]),np.array([0,1.38,0.45]),24)}
   c,t,fov=cams[camk]
   poses=[]
   for i in range(3):
