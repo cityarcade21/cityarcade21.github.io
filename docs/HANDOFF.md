@@ -12,6 +12,8 @@
 - **사용자 결정(2026-12-12)**: 카드 이름 "올드킹"(카드 표기 OLD KING, 파일·코드 이름은 odin), 다음 작업 "전부 다 하기" = ① 대사 약 180줄 + 목소리 후보 A~D(후보마다 짧은 대사 한 줄, 한 파일에 A·B·C·D 순서) ② 고르기 카드 시안(390×844) ③ 오딘 기술 시안 A~D(예: 창 던지기, 까마귀 떼). 세션 "킹2"가 이어 함
 - **킹2(2026-12-12)**: 대사 초안 `docs/ODIN_LINES.md`(182줄, 승인 전), 목소리 후보 `docs/mockups/odin_voice_ABCD.mp3`(A bm_lewis .82 / B bm_daniel .84 / C am_fenrir .80 / D bm_fable .85, 대사 "The old king rides again."), 카드 시안 `odin_card.html·png`(4쪽, 소개 문구 A~D), 기술 시안 `odin_skill.html·png`(A 창 던지기 / B 까마귀 떼 / C 여덟 다리 말 / D 룬 결계), 카드용 사진 `odin_cut.png`(gallery/run.py 정면 사진에서 하늘을 빼 만듦. chars/idle.js 대기 자세로 찍으면 창이 손에서 떨어져 나감 → 게임 연결 때 손볼 것). → 사용자 선택 "1 1 1 1"(목소리 A bm_lewis .82, 문구 A, 기술 A, 대사 승인) + "창말고 지팡이": 대사·문구("One staff. Two ravens.")·기술("지팡이 던지기") 고침, 목소리 `sfx/odin/` 183개. 지팡이 모양 후보 `odin_staff_ABCD.jpg`(A 옹이 knob / B 말린 끝 curl / C 갈라진 끝 fork / D 푸른 보석 gem, `figures.json` prop `{"t":"staff","st":..,"over":0.6,"r":0.11}`) 선택 기다림. 기술은 사용자 요청으로 "벼락이 하늘에서 내려와 꽂힘"(obolt, "Strike from the sky!")으로 바뀜, 꽂히는 모습 후보 `odin_bolt.png`(A 앞에 큰 벼락 하나 / B 세 줄기 차례로 / C 둘레 고리 / D 경찰차에 꽂힘) 선택 기다림. 고르면 O_odin을 바꾸고 게임 모델·카드·기술 시안 다시 만듦
 - **킹2 이어서(2026-12-13)**: 사용자 선택 벼락 A(앞에 큰 벼락 하나, obolt), 지팡이 C(갈라진 끝) → `figures.json` O_odin prop `{"t":"staff","st":"fork","over":0.6,"r":0.11}`, `chars/odin/` 다시 만듦(prop 목표 64). 시안 `odin_card.png`·`odin_bolt.png` 새 모습. 사용자 요청 "목소리 좀 더 할아버지" → 후보 `docs/mockups/odin_voice2_ABCD.mp3`(A bm_lewis .78 피치 .90 / B bm_lewis .76 피치 .86+떨림 / C bm_george .76 피치 .86+떨림 / D bm_daniel .78 피치 .84+떨림 강, ffmpeg asetrate·vibrato) → 사용자 선택 D, sfx/odin 183개 다시 만듦(odin_lines.py 맨 위에 변환 명령). 남은 것: 게임 연결(사용자에게 아직 안 물음)
+## 도메인 (2026-12-12)
+- 실제 주소가 **https://cityarcade21.com/** 으로 바뀜(DNS Cloudflare, DNS only). 예전 cityarcade21.github.io 주소는 새 주소로 넘어가므로 아래 예전 기록의 주소도 그대로 열림. 자세한 것은 `docs/decisions.md` "도메인" 줄
 
 ## 의상공유1 (2026-12-12) — 케이 옷을 다른 인물에게
 - 브랜치 `claude/eager-mccarthy-zs4gr1`. 사용자 선택: 베스 = 목폴라 롱드레스 아이보리(longtee_03, 살색 하이힐), 세리나 = 장교 군복 차콜 블랙(officer_02, 검정 하이힐), 딥다크 = 검정 재킷+브라 미디엄 그레이(brasuit_03). 시안 `docs/mockups/share_{bess_longtee,serena_officer,deepdark_brasuit}.jpg`(승인 전, 게임 미반영)
@@ -70,6 +72,14 @@
 - 사진은 저장소에 커밋하지 않고 스크래치에서 파일(여러 장은 zip 하나)로만 보냄
 - 남은 것: 사용자가 5장을 보고 고칠 곳을 말하면 그 사람 포즈만 `group_photo.js`의 `V`에서 바꿔 다시 찍기. 스킬·도구를 main에 합치는 것은 사용자가 아직 고르지 않음(묻는 중이었음: 1 지금 합치기 2 다음 배포 묶음 3 브랜치에만)
 
+## 세리나7 → "세리나8" 인수인계 (2026-12-12)
+
+- 브랜치 `claude/hopeful-keller-ecnbx8`. 세리나7이 한 일: 운전 자세 D(왼팔 문에 걸치고 한 손 운전, index.html `KS_ONE`), 운전 중 마법 쓸 때 1.5초 오른손 앞으로 뻗고 손바닥 펴기(`kayDrive`의 m.cast). 배포 세션에 5f8216e로 요청함(실제 주소 확인은 아직, `git fetch origin main` 후 CHANGELOG·VERSION으로 확인)
+- 끝남(세리나8, 2026-12-13): 사용자 "모양은 기존 그대로 선만 정리" → C 적용(EM_SHSM=12), 배포 요청함. 다시 조립할 때도 `EM_SHSM=12`를 넣을 것
+- **진행 중: 코트 앞 라인 깨짐 고치기(사용자 요청 "코트앞부분 라인 깨진거개선")**. 후보 그림 `docs/mockups/serena_lapel_cands.jpg`(A 지금 · B 깃 보존 · C 깃 보존+윗선 매끄럽게 SHSM 12 · D 같은 것 SHSM 24, 열: 정면·비스듬히·위). 세리나8 첫 일: 사용자에게 1 A · 2 B · 3 C(권장) · 4 D를 번호로 묻기
+- 까닭: ① 게임용 면 줄이기(decimate.py)가 깃까지 줄여 톱니처럼 깨짐 → `LOCKUV=coat:0.98`(깃 점 잠금, make_ember.sh 기본 켬)·코트 목표 3300(`EM_COATT`) ② shirt.py SHFIT가 가장 가까운 몸 점 하나로 당겨 목·어깨 윗선이 계단 → `SHSM`(당김 양 이웃 평균, `EM_SHSM`, 기본 0). CSM(깃 펴기)은 깃 모양이 사라져 쓰지 않음
+- 적용: 재료 받기(아래 세리나6 절 "다시 만들기") 후 B는 `bash ember/make_ember.sh <재료> <출력>`, C는 `EM_SHSM=12`, D는 `EM_SHSM=24`. `<출력>/game/*`를 `chars/ember/`로, 카드 사진 다시 찍기(`node tools/characters/card_photo.js ember`), `outfits/__pycache__` 되돌리기. 확인 스크립트(서 있는 상반신 3장, 서버 8802): 이번 세션 스크래치에만 있었음 — `tools/tests/kay_drive_shot.js`처럼 띄우고 F키로 내린 뒤 `__walker.P.root` 기준 카메라로 찍음
+
 ## 세리나6 → "세리나7" 인수인계 (2026-12-12)
 
 - 브랜치 `claude/hopeful-keller-ecnbx8`. 세리나6이 한 일은 모두 실제 주소에 들어감(확인함): 전용 대사 182줄·목소리(0.369, `docs/SERENA_LINES.md`, `sfx/ember/`, af_sarah, 재생 음량 .88), 가슴 0.55배(0.370, 사용자 선택 B, 시안 `docs/mockups/serena_bust_size.jpg`, 실제 주소 ember_game.json이 저장소와 같음)
@@ -95,6 +105,18 @@
 - 할 일: 자연스러운 다리 꼬기 후보 4개(A~D, 한 장에 정면 yaw 0·옆 yaw -90)를 딥다크로 만들어 사용자에게 번호로 고르게 하기 → 고르면 다섯 명(케이·엘리자베스·딥다크·세리나·네이비스) 투명 의자 A(손 허벅지)+B(다리 꼬기) 정면·옆 한 장 다시 찍기(만드는 법은 witch/README.md "사진2" 항목들). 픽시는 넣지 않음. 맨몸 사진은 커밋 금지, 스크래치 파일로만 보냄
 - 사진2의 제안: 실제 사진이나 모션캡처(gallery/cmu_fk.py)로 각도 잡기, 골반 좌우 기울기·허리 비틀기·3/4 각도 검토
 - 순서: 이 일과 위 "요정 마법 연출" 둘 다 14가 /clear 뒤에 이어서 함
+
+## 어려운 일 16 → 17 인수인계 (2026-12-13, 사용자 요청 "끝나면 어려운일17로")
+
+- 어려운 일 세션은 이제 "어려운 일 17 (Fable)"(session_01CejgdEZs5pUfsrXc4rnVmi). 16(session_01CejgdBAkSrZjUn8YrEuGnn)은 멈춤
+- 16이 끝낸 것: 다섯 명 다리 꼬기 사진(스크래치로 보냄), 카지노 VIP 소파 다리 꼬기 배포·**실제 주소 확인 끝**(/casino/ 휴대폰 세로, A·C 두 자세, 오류 없음), 운전 게임 케이 치마 깨짐 고침(아래 항목)
+- **남은 일**: 치마 고침(브랜치 `claude/skirt-fix-game`, 배포 세션에 요청함)이 main에 들어가면 실제 주소 `?char=kay&fit=cocktail_01`에서 내려서 달리기 확인 후 사용자에게 완료 보고. 실제 주소 index.html에 `kaySkirt`가 있으면 반영된 것
+
+## 어려운 일 16: 운전 게임 케이 치마 깨짐 고침 (2026-12-12, 룸1009호8이 넘김)
+
+- 브랜치 `claude/skirt-fix-game`. index.html `kaySkirt`(kayModel 바로 위): 케이 옷을 받을 때 치마 점의 골반+양 허벅지 몫을 위치로 다시 나눔. 걷는 케이만 새 무게, 운전석 케이는 원래 무게(`userData.seat0`로 따로 만든 geometry). 건너뛰는 옷 기준은 스킬 skirt-fix와 같음
+- 카지노(casino/kay.js)는 룸1009호8이 따로 고침. 숨긴 몸 면 경계 문제는 운전 게임에서 못 봄
+- 배포 세션에 요청함 → 실제 주소 확인 남음(?char=kay&fit=cocktail_01 내려서 달리기)
 
 ## 어려운 일 14: 요정 마법 연출 게임 반영 — 조사만 함, 이어서 할 것 (2026-12-12, 픽시15가 넘김)
 
@@ -365,6 +387,7 @@
 - `docs/cities/<도시>.md`: 도시별 작업 상태. paris, seoul, patagonia(파타고니아, 게임 안 이름 Patagonia, 실제 마을 엘 찰텐. 2026-12-04 이름 바꿈), vik(비크), valley(모뉴먼트 밸리, 게임 안 이름 Valley Road. "Monument Valley"는 같은 이름 모바일 게임의 미국 상표라 화면에 쓰지 않음), lofoten(+`docs/LOFOTEN.md`), bangkok(방콕 수쿰윗, BETA), kathmandu(카트만두 옛 시가지, 2026-12-04 시작, 2026-12-05부터 BETA), jamsil(잠실 석촌호수, 2026-12-05 시작·BETA 공개), lille(릴 대학가 빌뇌브다스크, 2026-12-09 시작·BETA 공개). 맨해튼은 `docs/game.md`
 - `docs/CODEMAP.md`: index.html 구역 목차와 찾는 법
 - `docs/KAY_LINES.md`: Kay 대사 목록과 규칙
+- `docs/WORLD.md`: 세계관 파일 하나(세계관 한 줄·악당 더 핸드·인물 9명의 나이·국적·결핍·사는 곳·취향·관계 상성·무기·러브라인). 대사·장면·이야기를 쓸 때 참고(2026-12-13 사용자 정리)
 - `docs/tools.md`: tools 폴더 스크립트 주의 사항
 - `docs/STATS.md`: 플레이어 데이터(처음 시작할 때 닉네임 필수·국가·연령대 선택, 플레이 기록)를 구글 시트에 쌓고 관리자 페이지(/admin/)에서 본다. `stats-config.js`, `admin/`, `tools/stats/Code.gs`. 많아지면 파이어베이스로 옮김(2026-12-03~04 사용자 승인)
 - `docs/room1009.md`: Room1009(/room1009/, 1009호 문을 노크하면 K가 나와서 한마디·욕·들어오라·"어때?"(한 바퀴 돌기) 하거나 없는 척하는 작은 게임. 3D Kay, 옷 6벌이 노크마다 바뀜, 영어 자막·Bella 음성). 남은 일은 그 문서 맨 아래
@@ -501,6 +524,21 @@
 - 하던 일: 콜럼버스 서클 B안(가운데 기둥·분수·벤치·나무, 서쪽 쌍둥이 유리 탑, 북쪽 지구본, 메인 기념비). 커밋 c6ba6b96 배포 요청함(city.js v=57, extras.js v=51). **실제 주소에서 화면 확인은 아직 안 함** — 8번가에서 북쪽으로 들어가면 정면에 기둥, 센트럴 파크 사우스에서 서쪽을 보면 기둥 뒤 유리 탑
 - 화면 확인 요령: 실제 주소는 `?at=lon,lat`로 출발하면 가까운 길 한가운데에 놓여 원하는 방향이 잘 안 나온다. 로컬에서는 index.html의 `placeOnEdge(player,e7,...)` 뒤에 임시로 `xzTMP=x,z&hdTMP=각도`(앞 방향 = sin h, cos h; h=3.14가 북쪽) 코드를 넣고 찍은 뒤 커밋 전에 꼭 지운다. 시작 화면은 `window.__cityReady` 뒤 `#start`를 click()
 - 주의: extras.js?v 번호는 모든 도시가 같이 쓴다. main을 합칠 때 번호가 겹치면 하나 올린다. CHANGELOG 합칠 때 이미 번호 붙은 줄이 번호 없이 중복으로 남지 않게 본다
+
+## PO15 → PO16 인수인계 (2026-12-12)
+
+- 지금 PO 세션은 "PO16"(Opus, 사용자 요청). 브랜치 `claude/po2-passenger-mission`(다른 세션 커밋도 올라옴. 푸시가 거절되면 fetch 후 merge)
+- PO15가 한 것
+  - 네이비스 피부 보라 → 네이비(사용자 확정, 시안 `docs/mockups/color_navis_2.jpg`의 B): `chars/navis/body.jpg`, `img/chars/navis.webp`. 다시 구울 때 `vega/paint_vega.py`의 skin·lip은 아직 보라
+  - 블랙레드 빨강 → 어두운 회색(사용자 선택, 시안 `docs/mockups/color_blackred_4.jpg`의 B): `chars/blackred/{body,cap,lens,swords}.jpg`, `img/chars/blackred.webp`. 허리띠 노랑 그대로
+  - 위 둘 + PO14의 OAK 연결(28efef0)을 **배포 세션에 요청함(커밋 e1a549b). 실제 주소 확인은 아직**. `git fetch origin main` 후 `git merge-base --is-ancestor e1a549b origin/main`으로 확인
+  - 오크 운전석 확인 끝: 인물이 타는 차는 주인공 차(eldo, 지붕 없음)뿐이라 지붕 뚫림 없음, 앉은 높이 잭과 같음. 고친 것 없음
+  - 새 색은 로컬 카드 화면에서만 확인(게임 안 걷기·운전석은 안 봄)
+- **사용자가 답하지 않은 것(= 안 함)**: 배포 뒤 실제 주소 확인 — 1 블랙레드·네이비스 새 색과 오크(카드·걷기·운전석) / 2 1번 + 요정·블랙레드 자막과 소리, 고르기 줄 맞춤, 네이비스 레이저 / 3 전부
+- 색 바꾸는 법: 그림 파일의 해당 색조만 HSV로 바꿈(색조 범위·채도·밝기 배수는 CHANGELOG 2026-12-12 PO15 줄). 카드 사진은 `node tools/characters/card_photo.js <id> <저장.png>` 후 webp(quality 90)
+- 운전석 사진: `node tools/tests/seat_car_shot.js <저장앞글자> "0&char=oak"`(서버 8802, 끝나면 끔)
+- 207 SHOGUN은 "새인물쇼군1" 세션이 진행. PO는 건드리지 않음
+- 나머지는 아래 "PO14 → PO15" 절 그대로
 
 ## PO14 → PO15 인수인계 (2026-12-12)
 

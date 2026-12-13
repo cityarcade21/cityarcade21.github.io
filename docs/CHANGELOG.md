@@ -1032,10 +1032,14 @@
 - 2026-12-12 OAK 전용 대사 182줄(OLINES)·목소리 sfx/oak/ 연결, 임시 잭 대사 뺌(PO14)
 - 2026-12-12 PO15: 네이비스 피부 보라 → 네이비(사용자 확정, 시안 docs/mockups/color_navis_2.jpg의 B). chars/navis/body.jpg의 보라 색조(240~310도)를 220도·채도 1.35배·밝기 .68배로 바꾸고 카드 사진 img/chars/navis.webp 다시 찍음. 다시 만들 때 주의: vega/paint_vega.py의 skin·lip 값은 아직 보라라서 새로 구우면 같은 변환을 다시 해야 함. 블랙레드 색은 시안만(color_blackred*.jpg), 사용자 선택 대기
 - 2026-12-12 PO15: 블랙레드 빨강 → 어두운 회색(사용자 선택, 시안 docs/mockups/color_blackred_4.jpg의 B). chars/blackred/{body,cap,lens,swords}.jpg의 빨강 색조(325~30도, 채도 .1 이상)를 채도 .07배·밝기 .45배로 바꾸고 카드 사진 img/chars/blackred.webp 다시 찍음. 허리띠 노랑은 그대로
+- 2026-12-12 PO15: 오크 운전석 확인 — 인물이 타는 차는 주인공 차(eldo, 지붕 없음) 하나뿐이라 지붕 뚫림은 생기지 않음. 앉은 높이는 잭과 같음(차 기준 머리뼈 1.46m, 잭 1.44m, 가지 끝 1.90m). 고친 것 없음
+- 2026-12-12 PO16: 블랙레드 보이는 이름 BLACKRED → BLACKRAY(사용자 요청). 고르기 카드·카지노 이름, 자막 'Blackray:'. 내부 id·파일 경로(blackred)는 그대로
 - 2026-12-12 어려운 일 16: 다리 꼬기 다섯 명 사진 도구 tools/casino/cross/shot5.js(카지노 엔진에 다른 인물 맨몸 모델을 바꿔 끼워 A·C 자세로 찍음, 사진은 커밋 안 함)
 - (0.369) 2026-12-12 배포: 기술 버튼 하나로(캐릭터기술3) + 베스 엉덩이 흔들기·전용 대사 10줄 + 캐릭터 선택 화면 모션(고유 동작·통통 튀기·옆으로 밀기·케이 기지개 6가지, idle.js v=370) + 카지노 VIP 소파 Kay 다리 꼬기 A·C 무작위·롱드레스 옆트임 메움(kay.js v=9)·Kay 무릎 붉은 점 지움 + 새 인물 OAK(고르기 8번째, 베스 9번째, 전용 대사 182줄·목소리 sfx/oak) + 네이비스 피부 네이비·블랙레드 어두운 회색 + CLAUDE.md 어려운 일 세션 16
 - (0.370) 2026-12-12 세리나6: 세리나 가슴 크기 지금의 0.55배(사용자 선택 B, ember.json maxcup 4개, 시안 docs/mockups/serena_bust_size.jpg) → chars/ember/ember_game.json·img/chars/ember.webp 다시 만듦
 - (0.370) 2026-12-12 배포: 세리나 가슴 0.55배(세리나6) + 네이비스 네이비·블랙레드 어두운 회색(PO15)
+- 2026-12-12 세리나7: 세리나 운전 자세 D(왼팔 문에 걸치고 한 손 운전, KS_ONE, 시안 docs/mockups/serena_drive_cands.jpg), 운전 중 마법 쓸 때 1.5초 오른손을 앞으로 뻗고 손바닥 펴기(kayDrive m.cast, 사용자 선택 3번)
+- 2026-12-13 세리나8: 코트 앞 윗선(목·어깨) 계단 깨짐 정리, 후보 C(깃 모양 그대로, EM_SHSM=12). chars/ember/ember_game.json·img/chars/ember.webp 바꿈
 - (0.372) 2026-12-12 세리나7: 세리나 운전 자세 D(왼팔 문에 걸치고 한 손 운전, KS_ONE, 시안 docs/mockups/serena_drive_cands.jpg), 운전 중 마법 쓸 때 1.5초 오른손을 앞으로 뻗고 손바닥 펴기(kayDrive m.cast, 사용자 선택 3번)
 - (0.373) 2026-12-12 단체4: 동작 100가지 모음 tools/characters/pose_lib.js + pose100.js·pose_shot.js, group_photo.html 목표를 몸에 붙임·골반 숙임 hip·발바닥 flat·손 모양, 스킬 group-photo에 기록(사진은 커밋 안 함)
 - 2026-12-12 OAK 기술(사용자 선택: C 가지 주먹·F 꽃 피우기·H 쑥 자라기·I 나무 변신 중 누를 때마다 무작위, 버튼 NATURE 초록): oakSkill·stepOak·oakPose·OAKS(index.html), 쑥 자라기 때 카메라 물림. 시험: 4가지 오류 없음(꽃 10명 모임·커짐 2배 14명 도망·나무 8초 수배 빨리 풀림), 오크2
@@ -1069,3 +1073,18 @@
 - 2026-12-12 올드킹 기술을 사용자 요청 "벼락이 하늘에서 내려와 꽂힘"으로 바꿈: 대사 obolt "Strike from the sky!"(sfx/odin/obolt_0.mp3, othrow 지움), 꽂히는 모습 후보 odin_bolt.png(A 앞에 하나·B 세 줄기·C 둘레 고리·D 경찰차), 킹2
 - 2026-12-13 올드킹 사용자 선택 "1 3": 벼락 A(앞에 큰 벼락 하나), 지팡이 C(갈라진 끝) → figures.json O_odin prop staff fork, chars/odin 게임 모델 다시 만듦(삼각형 약 11,960). 카드·기술 시안 새 모습으로, 할아버지 목소리 후보 odin_voice2_ABCD.mp3(A lewis .78 피치.90 / B lewis .76 피치.86 떨림 / C george .76 피치.86 떨림 / D daniel .78 피치.84 떨림 강), 킹2
 - 2026-12-13 올드킹 목소리 사용자 선택 D(bm_daniel .78 + 피치 .84·떨림) → sfx/odin 183개 다시 만듦(3.0MB), 킹2
+- 2026-12-12 어려운 일 16: 운전 게임 케이 치마 깨짐 고침(룸1009호8이 넘김). 치마 옷(칵테일·니트·후드·승무원)으로 걷기·달리기 때 앞 밑단이 톱니처럼 갈라지고 허벅지가 뚫던 것 → index.html `kaySkirt`(옷을 받을 때 골반·허벅지 무게를 위치로 다시 나눔, Room1009 K.cover와 같은 식). 운전석 케이는 원래 무게 그대로(앉으면 새 무게 쪽이 허리에 주름). 바지·긴 치마·바니걸·베스·세리나 옷은 건드리지 않음. 끄기 시험 ?skirt=0, 확인 `node tools/tests/share_fit_shot.js <접두어> kay <옷>`(서버 8802) 열 벌 오류 없음
+- 2026-12-12 룸1009호8: 카지노 케이 치마 깨짐 고침(kay.js skirtW, v=10). 운전 게임은 어려운 일 16에 넘김
+- (0.380) 2026-12-12 배포: 카지노 케이 치마 밑단 깨짐 고침(casino/kay.js skirtW, kay.js?v=10) + 스킬 skirt-fix·도구 tools/room1009/skirt_*, 룸1009호8
+- (0.381) 2026-12-12 배포: 운전 게임 케이 치마 옷 걷기·달리기 앞 밑단 톱니 고침(kaySkirt), 어려운 일 16
+- 2026-12-12 배포: 새 주소 cityarcade21.com 연결(CNAME 파일, 사용자 즉시 배포)
+- 2026-12-12 도메인 cityarcade21.com 연결, CLAUDE.md·README·STATS의 실제 주소를 새 주소로
+- 2026-12-13 러브라인 설정 문서 docs/LOVELINES.md 추가(사용자가 통화로 정리, HANDOFF 주제별 문서에 줄 추가)
+- 2026-12-13 인물 설정 문서 docs/CHARACTERS.md 추가(국적·언어·결핍, 사용자가 통화로 정리)
+- 2026-12-13 docs/CHARACTERS.md에 나이·맨해튼에 온 이유·관계 상성·세계관(판타지 버전 프렌즈)·세리나 기억 상실 추가
+- 2026-12-13 docs/CHARACTERS.md에 사는 곳·취향·악당 더 핸드·블랙레이 집사·무기·오크 노르웨이 출신 추가
+- 2026-12-13 세계관 파일 하나로 합침: docs/WORLD.md (CHARACTERS.md·LOVELINES.md 내용을 옮기고 두 파일은 지움, HANDOFF 목록도 바꿈)
+- 2026-12-12 PO16: 세계관 길잡이 스킬 .claude/skills/world/ 추가(사용자 요청). 설정 원문은 docs/WORLD.md 한 곳, 스킬은 읽게 하는 안내만
+- 2026-12-12 PO16: 러브라인 대사 24줄(8명×3, cruise 끝) 추가 + 목소리 mp3 24개(사용자 승인). 문서 각 *_LINES.md·WORLD.md 9절
+- (0.382) 2026-12-12 배포: 러브라인 대사 24줄(8명 각 3줄)·목소리 24개, 세계관 스킬 world, PO16
+- (0.383) 2026-12-13 배포: 세리나 코트 앞 윗선(목·어깨) 계단 깨짐 정리(ember_game.json·카드 사진), 세리나8
