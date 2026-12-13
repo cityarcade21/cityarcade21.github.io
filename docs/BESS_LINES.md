@@ -208,7 +208,7 @@
 9. Hope everyone's alright. (다들 무사하길)
 10. Rescue me next. Kidding. Mostly. (다음엔 나 구해 줘. 농담이야. 대체로)
 
-### 그냥 달릴 때 cruise (10)
+### 그냥 달릴 때 cruise (13)
 1. Check the plugs before a long ride. Trust me. ★P (긴 주행 전엔 플러그 점검. 내 말 믿어)
 2. The mechanic asked which plug. I blushed. ★P (정비사가 어떤 플러그냐고 묻더라. 얼굴이 빨개졌지)
 3. Spark plugs, charging plugs... I'm not fussy. ★P (점화 플러그, 충전 플러그... 난 안 가려)
@@ -219,6 +219,9 @@
 8. Lovely day for a royal drive. (왕실 드라이브하기 좋은 날이네)
 9. Wave to the commoners. Smile. Good. (백성들에게 손 흔들고. 미소. 좋아)
 10. I wonder who's single in this city. (이 도시엔 누가 솔로일까)
+11. Ninja, darling. Notice me. That's an order. (닌자 자기. 날 봐. 명령이야) ← 러브라인(2026-12-12 사용자 승인, docs/WORLD.md)
+12. He bows politely. I'll take it as love. (예의 바르게 인사하네. 사랑으로 받아들이지) ← 러브라인(2026-12-12 사용자 승인, docs/WORLD.md)
+13. Kay again? How rude of her to be lovely. (또 케이? 사랑스럽다니 무례하네) ← 러브라인(2026-12-12 사용자 승인, docs/WORLD.md)
 
 ## 목소리 (2026-12-11 확정: 섹시 버전 2번 = bf_isabella 5 : af_nicole 5, 속도 0.88)
 

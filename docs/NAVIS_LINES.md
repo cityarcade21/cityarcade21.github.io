@@ -214,7 +214,7 @@ NAVIS(네이비스)는 다섯 번째 주인공이다. 보라 피부에 온몸이
 9. Loud. But necessary. (시끄럽다. 하지만 필요하다)
 10. Path given. Resume after. (길 내줌. 지나간 뒤 재개)
 
-## 그냥 달릴 때 cruise (10)
+## 그냥 달릴 때 cruise (13)
 1. All systems normal. (전 시스템 정상)
 2. Cruising. No threats. (순항 중. 위협 없음)
 3. Road condition: good. (도로 상태: 양호)
@@ -225,3 +225,6 @@ NAVIS(네이비스)는 다섯 번째 주인공이다. 보라 피부에 온몸이
 8. Fuel use: optimal. (연료 소비: 최적)
 9. This road is acceptable. (이 도로는 쓸 만하다)
 10. Driving. Nothing else required. (주행 중. 그 외 필요 없음)
+11. Heart rate irregular. Cause: the masked one. (심박 불규칙. 원인: 가면 쓴 자) ← 러브라인(2026-12-12 사용자 승인, docs/WORLD.md)
+12. Unknown feeling detected. Hiding it. (알 수 없는 감정 감지. 숨김 처리) ← 러브라인(2026-12-12 사용자 승인, docs/WORLD.md)
+13. He hides too. Similarity: ninety percent. (그도 숨긴다. 유사도 90퍼센트) ← 러브라인(2026-12-12 사용자 승인, docs/WORLD.md)

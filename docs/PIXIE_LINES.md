@@ -214,7 +214,7 @@ PIXIE(픽시)는 네 번째 주인공이다. 날개 달린 작은 요정, 소개
 9. Out of the way, everyone! (다들 비켜 줘!)
 10. Good luck, flashing friends. (잘해, 번쩍이는 친구들)
 
-## 그냥 달릴 때 cruise (10)
+## 그냥 달릴 때 cruise (13)
 1. La la la. Just driving. (랄랄라. 그냥 달리는 중)
 2. I wonder what that button does. (저 버튼은 뭐 하는 걸까)
 3. This seat could fit ten of me. (이 의자엔 내가 열 명은 앉겠다)
@@ -225,3 +225,6 @@ PIXIE(픽시)는 네 번째 주인공이다. 날개 달린 작은 요정, 소개
 8. Do I smell trouble? Oh, that's me. (말썽 냄새가 나네? 아, 나구나)
 9. Hum hum. Tiny wheels, big world. (흥얼흥얼. 작은 바퀴, 큰 세상)
 10. Wonder if anyone misses me back home. (고향에서 누가 날 보고 싶어 할까)
+11. Jack said I'm not broken. Sparkles! (잭이 나 고장 안 났대. 반짝반짝!) ← 러브라인(2026-12-12 사용자 승인, docs/WORLD.md)
+12. Passing the garage. Totally by accident. (정비소 지나가는 중. 완전 우연이야) ← 러브라인(2026-12-12 사용자 승인, docs/WORLD.md)
+13. Kay's nice to me. Ugh. Can't hate her. (케이가 잘해 줘. 으. 미워할 수가 없어) ← 러브라인(2026-12-12 사용자 승인, docs/WORLD.md)
