@@ -1,7 +1,7 @@
 # 1화 새판 "깨어남" 사진(2026-12-13 촬영10): 셋이 바닥에 쓰러져 자다가 깨어나 옷이 없음을 알고 손으로 가리며 일어남
 # python3 ep1b.py <out.json> [컷 번호들 0,3,..]  → HELPX="$(cat fx_ep2.js wrist.js gest_hands.js wake.js)" python3 mk_ep1.py <makehuman> out.json spec.json → group.js(VW 1080 VH 1400)
 # 0 케이 1 베스 2 세리나. 몸 방향은 g2 기준(x 인물 왼쪽, y 위, z 앞), pelvis=[축,각도]. 배경은 1화와 같은 콘크리트 방
-import json, sys
+import json, sys, os
 
 def sym(**kw):
     o = {}
@@ -17,8 +17,8 @@ SUP = dict(pelvis=[1, 0, 0, -90], **sp([0, 0, -1], [0, 0, -1], [0, 0, -1], [0, 0
 SUP['upperarm_l'] = [0.75, -0.02, -0.2]; SUP['lowerarm_l'] = [0.5, 0, -0.85]; SUP['hand_l'] = [0.3, 0, -1]   # 왼팔은 머리 옆으로
 # 오른쪽으로 모로 누움(머리 -x, 몸 앞 +z), 무릎 굽힘
 SIDE = dict(pelvis=[0, 0, 1, 90], **sp([-1, 0, 0.02], [-1, 0, 0.05], [-1, 0, 0.08], [-1, 0, 0.12], [-1, 0.05, 0.15]),
-            thigh_l=[0.45, -0.05, 0.89], calf_l=[0.72, -0.05, -0.69], foot_l=[0.3, 0, 0.95],
-            thigh_r=[0.55, 0, 0.83], calf_r=[0.75, 0, -0.66], foot_r=[0.3, 0, 0.95],
+            thigh_l=[0.0, -0.05, 1], calf_l=[0.75, -0.05, -0.66], foot_l=[0.4, 0, 0.9],
+            thigh_r=[0.1, 0, 1], calf_r=[0.8, 0, -0.6], foot_r=[0.4, 0, 0.9],
             upperarm_l=[0.25, -0.45, 0.85], lowerarm_l=[0.75, -0.3, 0.6], hand_l=[0.6, -0.4, 0.7],
             upperarm_r=[-0.3, 0, 1], lowerarm_r=[-0.9, 0, 0.4], hand_r=[-1, 0, 0.2])
 # 엎드림 비슷하게 반쯤(배 아래, 머리 +z, 고개 옆) — 세리나
@@ -43,21 +43,22 @@ CROUCH = dict(pelvis=[1, 0, 0, 25], **sp([0, 0.85, 0.5], [0, 0.9, 0.42], [0, 0.9
               **sym(thigh=[-0.02, -0.55, 0.83], calf=[0.06, -0.97, -0.2], foot=[0, -0.3, 1]))
 
 FAR = [50, 0, 0]
-PL0 = [[-0.55, 0.35, 120], [0.75, 0.6, 30], [0.2, -0.75, -150]]   # 누운 자리
+PL0 = [[-0.75, 0.55, 150], [0.85, 0.35, 20], [0.05, -0.85, 160]]   # 누운 자리
 PLS = [[-0.55, 0.2, 60], [0.65, 0.25, -60], [0.0, -0.75, 0]]    # 앉아·서서 서로 봄(케이·베스는 비스듬히, 세리나는 둘을 봄)
 
 def bd(Y=None, fm=None, hl='relax', hr='relax'):
     return {'Y': Y, 'fm': fm or [['neutral', 1]], 'hl': hl, 'hr': hr}
 
-def cover(i, o=None): return f"COVER({i},'r','chest',{json.dumps(o or {})});COVER({i},'l','crotch',{json.dumps(o or {})});"
+def cover(i, co=None, cr=None): return f"COVER({i},'r','chest',{json.dumps(co or {})});COVER({i},'l','crotch',{json.dumps(cr or {})});"
 
 CL = [['blink', 1]]
 shots = []
 def S(title, place, bodies, cam, tgt, fov, covers=(), stand=None, aim=None):
-    post = "window.__LOG='';CAMUP([0,1,0]);FIRE(2,null);GLINT(1,0);"
+    post = "window.__LOG='';EXPOCLR();CAMUP([0,1,0]);FIRE(2,null);GLINT(1,0);"
     for i, b in enumerate(bodies):
         if b is not None: post += f"BODY({i},{json.dumps(b)});"
     for c in covers: post += c
+    if os.environ.get('EXPO'): post += 'EXPO();'
     if aim: post += 'AIM(%d,%s,%s,%s,%s);' % (aim[0], json.dumps(aim[1]), json.dumps(aim[2]), aim[3], aim[4])
     poses = []
     for i in range(3):
@@ -66,25 +67,30 @@ def S(title, place, bodies, cam, tgt, fov, covers=(), stand=None, aim=None):
     shots.append({"place": place, "poses": poses, "post": post, "cam": cam, "tgt": tgt, "fov": fov, "title": title})
 
 # 1 넓게 위에서: 셋 다 잠듦
-S('잠듦', PL0, [bd(SUP, CL), bd(SIDE, CL), bd(PRONE, CL)], [0.3, 3.3, 2.1], [0.1, 0.1, -0.05], 52)
+LIE = [cover(0), cover(1), cover(2, {'dy': 0.08})]
+RISE = [cover(0), cover(1, {'dy': 0.06}), cover(2)]
+SITC = [cover(0, {'dy': 0.02}), cover(1, {'dy': 0.1}), cover(2, {'dy': 0.02})]
+STC = [cover(i, {'dy': -0.1}, {'dy': -0.06}) for i in range(3)]   # 서 있을 때
+S('잠듦', PL0, [bd(SIDE, CL), bd(SIDE, CL), bd(SIDE, CL)], [0.2, 3.1, 2.3], [0.05, 0.1, -0.05], 50, LIE)
 # 2 케이 얼굴 가까이: 눈을 가늘게 뜸
-S('케이 깸', PL0, [bd(SUP, [['blink', 0.55], ['brow', 0.2]]), bd(SIDE, CL), bd(PRONE, CL)], [0, 1, 0], [0, 0, 0], 30, aim=(0, 'head', [0.15, 0.55, 0.25], 0, 30))
+S('케이 깸', PL0, [bd(SIDE, [['blink', 0.55], ['brow', 0.2]]), bd(SIDE, CL), bd(SIDE, CL)], [0, 1, 0], [0, 0, 0], 30, LIE, aim=(0, 'head', [0.25, 0.4, -0.35], 0, 30))
 # 3 베스 얼굴 가까이: 눈 뜸
-S('베스 깸', PL0, [bd(SUP, [['blink', 0.3]]), bd(SIDE, [['blink', 0.35], ['frown', 0.3]]), bd(PRONE, CL)], [0, 1, 0], [0, 0, 0], 30, aim=(1, 'head', [0.3, 0.35, 0.45], 0, 30))
+S('베스 깸', PL0, [bd(SIDE, [['blink', 0.3]]), bd(SIDE, [['blink', 0.35], ['frown', 0.3]]), bd(SIDE, CL)], [0, 1, 0], [0, 0, 0], 30, LIE, aim=(1, 'head', [0.3, 0.35, 0.45], 0, 30))
 # 4 케이 팔로 짚고 일어나며 자기 몸을 내려다봄(놀람)
-S('케이 앎', PL0, [bd(PROP, [['wide', 1]]), bd(SIDE, [['blink', 0.2]]), bd(PRONE, [['blink', 0.6]])], [0, 1, 0], [0, 0, 0], 38, aim=(0, 'spine_03', [1.15, 0.5, -0.65], 0.05, 40))
+SITD = dict(SIT, neck_01=[0, 0.9, 0.45], head=[0, 0.7, 0.72])
+S('케이 앎', PLS, [bd(SITD, [['wide', 1]]), bd(SIDE, [['blink', 0.2]]), bd(SIDE, [['blink', 0.6]])], [0, 1, 0], [0, 0, 0], 38, SITC, aim=(0, 'spine_03', [1.0, 0.45, 0.75], 0.15, 40))
 # 5 케이 앉아 가림(가까이)
-S('케이 가림', PLS, [bd(SIT, [['wide', 1]]), bd(SIDE, [['blink', 0.2]]), bd(PRONE, [['blink', 0.6]])], [0, 1, 0], [0, 0, 0], 36, [cover(0)], aim=(0, 'spine_03', [1.0, 0.4, 0.85], 0.2, 40))
+S('케이 가림', PLS, [bd(SIT, [['wide', 1]]), bd(SIDE, [['blink', 0.2]]), bd(SIDE, [['blink', 0.6]])], [0, 1, 0], [0, 0, 0], 36, [cover(0)], aim=(0, 'spine_03', [1.0, 0.4, 0.85], 0.2, 40))
 # 6 세리나 앉아 가림, 노려봄
-S('세리나 가림', PLS, [bd(SIT, [['wide', 0.6]]), bd(SIT, [['frown', 1]]), bd(SIT, [['glare', 1]])], [0.15, 0.95, 0.75], [0.0, 0.55, -0.75], 36, [cover(0), cover(1), cover(2)])
+S('세리나 가림', PLS, [bd(SIT, [['wide', 0.6]]), bd(SIT, [['frown', 1]]), bd(SIT, [['glare', 1]])], [0.15, 0.95, 0.75], [0.0, 0.55, -0.75], 36, SITC)
 # 7 베스 앉아 가림, 무심한 척
-S('베스 가림', PLS, [bd(SIT, [['wide', 0.6]]), bd(SIT, [['aloof', 1]]), bd(SIT, [['glare', 1]])], [0.05, 1.1, 1.35], [0.65, 0.72, 0.25], 38, [cover(0), cover(1), cover(2)])
+S('베스 가림', PLS, [bd(SIT, [['wide', 0.6]]), bd(SIT, [['aloof', 1]]), bd(SIT, [['glare', 1]])], [0.05, 1.1, 1.35], [0.65, 0.72, 0.25], 38, SITC)
 # 8 셋 다 앉아 가림, 넓게
-S('셋 앉음', PLS, [bd(SIT, [['wide', 0.6]]), bd(SIT, [['aloof', 1]]), bd(SIT, [['glare', 1]])], [0.1, 1.7, 2.3], [0.05, 0.45, -0.2], 46, [cover(0), cover(1), cover(2)])
+S('셋 앉음', PLS, [bd(SIT, [['wide', 0.6]]), bd(SIT, [['aloof', 1]]), bd(SIT, [['glare', 1]])], [0.1, 1.7, 2.3], [0.05, 0.45, -0.2], 46, SITC)
 # 9 무릎 세우고 일어나는 중
-S('일어남', PLS, [bd(KNEEL, [['wide', 0.5]]), bd(CROUCH, [['frown', 0.7]]), bd(KNEEL, [['glare', 1]])], [0.1, 1.5, 2.4], [0.05, 0.7, -0.2], 46, [cover(0), cover(1), cover(2)])
+S('일어남', PLS, [bd(KNEEL, [['wide', 0.5]]), bd(CROUCH, [['frown', 0.7]]), bd(KNEEL, [['glare', 1]])], [0.1, 1.5, 2.4], [0.05, 0.7, -0.2], 46, RISE)
 # 10 셋 다 서서 가림, 넓게
-S('섬', PLS, [None, None, None], [0.1, 1.55, 3.0], [0.05, 1.0, -0.25], 44, [cover(0), cover(1), cover(2)],
+S('섬', PLS, [None, None, None], [0.1, 1.55, 3.0], [0.05, 1.0, -0.25], 44, STC,
   stand={0: {'look': [0.65, 1.5, 0.25], 'fm': [['wide', 0.6]]}, 1: {'look': [-0.55, 1.5, 0.2], 'fm': [['aloof', 1]]}, 2: {'look': [-0.55, 1.5, 0.2], 'fm': [['glare', 1]]}})
 
 import os
@@ -97,10 +103,10 @@ if os.environ.get('DIAG'):   # 자세 점검: 한 사람씩 크게(DIAG=lie 누�
     else:
         for i in range(3):
             pl = [list(FAR) for _ in range(3)]; pl[i] = [0, 0, 0]
-            S('cov%d' % i, pl, [None] * 3, [0.25, 1.25, 1.5], [0, 1.05, 0], 34, [cover(i)], stand={i: {'look': [0, 1.5, 3]}})
+            S('cov%d' % i, pl, [None] * 3, [0.25, 1.25, 1.5], [0, 1.05, 0], 34, [cover(i, {'dy': -0.1}, {'dy': -0.06})], stand={i: {'look': [0, 1.5, 3]}})
         for i in range(3):
             pl = [list(FAR) for _ in range(3)]; pl[i] = [0, 0, 0]
-            S('covs%d' % i, pl, [None] * 3, [1.3, 1.2, 0.9], [0, 1.0, 0], 34, [cover(i)], stand={i: {'look': [0, 1.5, 3]}})
+            S('covs%d' % i, pl, [None] * 3, [1.3, 1.2, 0.9], [0, 1.0, 0], 34, [cover(i, {'dy': -0.1}, {'dy': -0.06})], stand={i: {'look': [0, 1.5, 3]}})
 sel = [int(x) for x in sys.argv[2].split(',')] if len(sys.argv) > 2 else range(len(shots))
 json.dump([shots[k] for k in sel], open(sys.argv[1], 'w'), ensure_ascii=False)
 print(len(sel))
