@@ -279,3 +279,4 @@
 - `anim_key.js` 추가: 키에 `__SITF`(엉덩이 바닥 자세) 저장 → BLEND에서 BUTTG(엉덩이 바닥에) → LEGFLOOR(허벅지를 들어 무릎을 세워 발목을 엉덩이 높이로, 모자라면 정강이 접기) → ARMFLOOR(바닥 밑 손은 ARMTO로 짚기) → GROUND(위로만). 살갗 점 세계 자리는 `me.updateMatrixWorld(true)` 뒤 boneTransform × matrixWorld(안 하면 렌더 뒤 bindMatrixInverse가 낡아 xz가 g2 자리만큼 어긋남)
 - 찍기: `bash rebuild_models.sh <S>` → `EXPO=1 python3 motion_ep1.py <makehuman> <S>/e2.json` → group.js(VW 405 VH 525, MODELS nude.json×3, MHDIRS kei,bess,ser) 로그를 파일로 → pick → `python3 motion_ep1.py <makehuman> <S>/f1.json <S>/e2.json.pick.json` → group.js(VW 810 VH 1050). 앞 8장은 키(버림)
 - 영상으로 갈 때: 시각표 SEG는 0~12.6초(케이 2.0~6.2, 베스 4.0~7.6, 세리나 5.5~8.4, 일어서기 9.5~12.6). ep1b_anim.py처럼 카메라 컷을 정하되 컷 안에서 EXPO 0~2가 되게(컷마다 카메라 후보를 pick처럼 고르면 됨). 소리는 극장1 인수인계의 snd.py 설명대로 다시 만듦
+- 머리카락 패치 원복(2026-12-13 감독12, 사용자 선택): rebuild_models.sh의 머리카락 다듬기(hair_edge·hair_subdiv·scalp_cap)와 머리 뼈 붙이기(hair_rigid)를 기본 끔. 가까이 찍으면 겹 끝이 갈라져 보였음. 켜려면 HAIRFIX=1 HAIRRIGID=1
