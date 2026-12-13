@@ -101,9 +101,9 @@ SITC = [cover(0, {'dy': 0.02}), cover(1, {'dy': 0.1}), cover(2, {'dy': 0.02})]
 STC = [cover(i, {'dy': -0.1, 'dz': -0.03} if i == 0 else {'dy': -0.1}, {'dy': -0.06} if i else {'dy': 0.9, 'dz': -0.07, 'dx': -0.55}, i == 0) for i in range(3)]   # 서 있을 때
 S('잠듦', PL0, [bd(LIMPM, CL), bd(LIMP, CL), bd(LIMPM, CL)], [0.2, 3.1, 2.3], [0.05, 0.1, -0.05], 50, LIE)
 # 2 케이 얼굴 가까이: 눈을 가늘게 뜸
-S('케이 깸', PL0, [bd(LIMPM, [['blink', 0.55], ['brow', 0.2]]), bd(LIMP, CL), bd(LIMPM, CL)], [0, 1, 0], [0, 0, 0], 30, LIE, aim=(0, 'head', [0.17, 0.14, 0.72], 0, 30, 'L'))
+S('케이 깸', PL0, [bd(LIMPM, [['blink', 0.55], ['brow', 0.2]]), bd(LIMP, CL), bd(LIMPM, CL)], [0, 1, 0], [0, 0, 0], 30, LIE, aim=(0, 'head', [-0.2, 0.0, 0.75], 0, 26, 'L'))
 # 3 베스 얼굴 가까이: 눈 뜸
-S('베스 깸', PL0, [bd(LIMPM, [['blink', 0.3]]), bd(LIMP, [['blink', 0.35], ['frown', 0.3]]), bd(LIMPM, CL)], [0, 1, 0], [0, 0, 0], 30, LIE, aim=(1, 'head', [-0.17, 0.14, 0.72], 0, 30, 'L'))
+S('베스 깸', PL0, [bd(LIMPM, [['blink', 0.3]]), bd(LIMP, [['blink', 0.35], ['frown', 0.3]]), bd(LIMPM, CL)], [0, 1, 0], [0, 0, 0], 30, LIE, aim=(1, 'head', [0.3, 0.05, 0.7], 0, 30, 'L'))
 # 4 케이 팔로 짚고 일어나며 자기 몸을 내려다봄(놀람)
 SITD = dict(SIT, neck_01=[0, 0.9, 0.45], head=[0, 0.7, 0.72])
 S('케이 앎', [PLS[0], PL0[1], PL0[2]], [bd(SITD, [['wide', 1]]), bd(LIMP, [['blink', 0.2]]), bd(LIMPM, [['blink', 0.6]])], [0, 1, 0], [0, 0, 0], 38, [SITC[0]], aim=(0, 'spine_03', [1.0, 0.45, 0.75], 0.15, 40))
@@ -126,7 +126,18 @@ if os.environ.get('DIAG'):   # 자세 점검: 한 사람씩 크게(DIAG=lie 누�
     shots = []
     if os.environ['DIAG'] == 'tw':
         for rr in [{}, {'head': [0, 1, 0, 50]}, {'neck_01': [0, 1, 0, 50]}]:
-            S('tw', PLS, [bd(dict(SIT, rot=rr), CL), None, None], [0, 1, 0], [0, 0, 0], 30, [], aim=(0, 'head', [0.17, 0.14, 0.72], 0, 30, 'L'))
+            S('tw', PLS, [bd(dict(SIT, rot=rr), CL), None, None], [0, 1, 0], [0, 0, 0], 30, [], aim=(0, 'head', [-0.2, 0.0, 0.75], 0, 26, 'L'))
+    elif os.environ['DIAG'] == 'cv':   # 가리는 자세 후보 A~D(10번 '섬' 화면에서 셋 다 같은 후보)
+        CR = lambda i: {'dy': -0.06} if i else {'dy': 0.06, 'dz': -0.03}
+        CRS = {'dy': 0.9, 'dz': -0.07, 'dx': -0.55}
+        LK = {0: [0.65, 1.5, 0.25], 1: [-0.55, 1.5, 0.2], 2: [-0.55, 1.5, 0.2]}
+        CV = {'A': lambda i: cover(i, {'dy': -0.1}, CR(i)),
+              'B': lambda i: cover(i, {'dy': -0.1, 'hand': 'coverflat'}, CR(i)),
+              'C': lambda i: cover(i, {'dy': -0.1, 'dz': -0.03}, CRS, True),
+              'D': lambda i: cover(i, {'dy': -0.1}, CR(i))}
+        for k, f in CV.items():
+            S('cv' + k, PLS, [None] * 3, [0.1, 1.55, 3.0], [0.05, 1.0, -0.25], 44, [f(i) for i in range(3)],
+              stand={i: {'look': [LK[i][0], 0.6 if k == 'D' else 1.5, LK[i][2]], 'fm': [['wide', 0.6]]} for i in range(3)})
     elif os.environ['DIAG'] == 'lie':
         for i, (Y, c, t) in enumerate([(SUP, [-0.2, 1.9, 1.9], [-0.55, 0.1, 0.35]), (SIDE, [1.3, 1.6, 2.3], [0.75, 0.1, 0.6]), (PRONE, [0.9, 1.8, -0.6], [0.2, 0.1, -0.75])]):
             b = [None] * 3; b[i] = bd(Y, CL); pl = [list(FAR) for _ in range(3)]; pl[i] = PL0[i]
