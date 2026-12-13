@@ -206,3 +206,9 @@
 - 다시 찍기: `bash rebuild_models.sh <S>` → `cd group && EXPO=1 python3 ep1b.py <S>/a.json` → `HELPX="$(cat fx_ep2.js wrist.js gest_hands.js wake.js)" python3 mk_ep1.py <makehuman> <S>/a.json <S>/as.json` → `GNOSELF=1 GD=<makehuman>/gallery MHDIRS=<S>/m/kei,<S>/m/bess,<S>/m/ser MODELS=nude.json,nude.json,nude.json VW=1080 VH=1400 node group.js <저장소> <S>/a/s <S>/as.json` → `python3 expo.py <S>/a/s_*.png`(EXPO 없이 한 번 더 찍은 것을 보냄)
 - 남은 일(사용자에게 번호로 물을 것): ① 1번 넓은 컷 카메라를 머리 쪽으로(엉덩이 옆선 줄이기) ② 깨어난 뒤 4~10번에서 사람마다 가리는 자세 다르게(지금 셋 다 같음) ③ 1화 새 대본 받으면 그대로 촬영·영상
 - 주의: 컷·자세를 바꾸면 반드시 EXPO로 다시 센다(사람·자세마다 손 높이 dy가 다름). 빨강은 손톱과 헷갈려 초록 점을 쓴다. 맨몸 사진은 커밋하지 않는다
+
+## 촬영9 → "감독10" 인수인계 (2026-12-13)
+- 브랜치 `claude/keen-gauss-tlavo7`. 8화 "아래" 영상(39초, 대사 사이 0.3초)을 보냄(스크래치라 사라짐). 다시 만들기: `rebuild_models.sh <S>` → `<S>/v8`에 ep8_lines.json을 lines.json으로 두고 kk의 Kokoro 파일을 링크해 tts.py → `render_ep.sh 8 <S>`
+- 대사 규칙(사용자): 베스도 영어, 대사 사이 0.3초 안팎(사건 앞은 조금 더), 한 화 15~20줄. 이야기 전개가 느리다는 지적 → 화마다 수수께끼 하나에 답 주기
+- 사용자에게 번호로 물을 것: 1 9화를 A(두 화 안에 1부 끝: 9화 목소리 정체 공개·세리나 불 되찾기, 10화 둘째 문으로 탈출 + 반전, 권장) 2 9화를 B(한 화로 1부 끝) 3 8화 남은 점(픽시·주황 빛이 작음, 불 빨려 가는 컷 팔이 손 흔드는 모양) 4 전부 다(9화는 A)
+- 같은 브랜치를 촬영10-2(1화 새판 101화)·단체셀카1도 씀 → 올리기 전 fetch·rebase
