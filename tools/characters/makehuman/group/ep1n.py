@@ -190,7 +190,7 @@ CAMS = [
     (S(15), S(16), ('w', A([-0.2, 1.45, -1.1]), A([0.35, 1.35, -2.27]), 40)),       # 틈 속 두 눈 가까이 "Kay."
     (S(16), DUR, AIMC(0, [0.25, 0.05, -0.75], 0.0, 32)),                          # 케이 "...It knows my name." 가까이
 ]
-KWIDE = float(os.environ.get('KWIDE', 1.0))
+KWIDE = float(os.environ.get('KWIDE', 0.35))
 SY = float(os.environ.get('SY', 0.12))   # 고개 돌릴 때 몸통 몫(scene.js 기본 0.35는 세리나 상체가 비틀림)
 CAMX = os.environ.get('CAMX');
 if CAMX: exec(CAMX)
