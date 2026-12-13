@@ -1172,3 +1172,4 @@
 - 2026-12-13 비키니5: 릴스 녹화 도구 `tools/room1009/reel_video.js <장면.json> <저장.mp4>`(비키니4의 떨림 없는 방식 ①~⑤ 그대로: 시계 멈춤·32ms·제자리 기다림·전체 찍고 소수점 자르기·머리 튐 검사, 자작 배경음악 80bpm·반짝 소리 포함). 케이 홀터 15초 장면 목록 `tools/room1009/reel_halter.json`. 2장면 시험: 1080×1920 31.25fps 소리 있음, 머리 튐 0, 장면당 약 1.5분
 - 2026-12-13 비키니5: 여자 6명 비키니 단체사진 도구 tools/characters/swim_build.py(+ group_photo.html swim 옵션, 장면 ring_bikini6.json). 사진은 스크래치에서만 보냄
 - 2026-12-13 비키니5: 비키니 20장 도구 tools/characters/bikini20.js(바닷가·수영장, 단체·단독·근접·인물 눈 시점) + scene_photo.js에 수영장 무대(pool, 물속 사람 y -12). 사진은 스크래치에서만 보냄
+- 2026-12-13 비키니6: 릴스 비키니를 몸 칠 대신 진짜 천으로(비키니2 케이 홀터를 UV로 옮겨 입힘) tools/characters/swim_cloth.py(MIND 0.035·높이 펴기 80), swim_build.py NOPAINT=1·TARGET body 14000. 수영장 릴스 도구 tools/characters/pool_reel.js(SHOTS=1 전체 스샷)

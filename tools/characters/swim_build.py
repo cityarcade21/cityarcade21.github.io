@@ -2,6 +2,7 @@
 # 게임 모델(chars/<id>/)은 옷 아래 몸 면을 지워 둬서 옷만 빼면 구멍이 난다 → MakeHuman 고해상도 모델(옷 아래 몸이 온전함)에서 옷을 빼고
 # 게임처럼 가볍게 줄인 뒤(decimate.py, 몸 숨김 없음) 몸 그림에 비키니를 칠한다(pixie/swimpaint.py).
 # python3 -I tools/characters/swim_build.py <id> <고해상도 모델.json> <남길 조각 body,eyes,...> <색 r,g,b> [몸 그림 바꾸기 파일]
+# NOPAINT=1: 몸에 비키니를 칠하지 않음(천 비키니는 그 뒤 swim_cloth.py로 입힘, 2026-12-13 비키니6)
 # 결과: tools/characters/_swim/<id>/m.json + 그림(커밋 안 함, .git/info/exclude). group_photo.html에서 장면 json에 "swim":1 이면 이 모델을 씀
 # 만들 고해상도 모델: 케이 room1009/outfits/base.json, 베스 KEEPBODY=1 princess/make_all.sh, 딥다크 witch/make_witch.sh(몸 그림 skin_base.jpg = 코르셋 칠 전),
 #   네이비스 vega/make_vega.sh, 세리나 ember/make_ember.sh(ember.json, 코트 전), 픽시 pixie/make.sh + 귀·체형 후처리(README '전체 재현 순서')
@@ -23,7 +24,7 @@ subprocess.check_call(['python3','-I',os.path.join(MH,'textures_game.py'),os.pat
 G=json.load(open(os.path.join(out,'hero_game.json')));os.remove(os.path.join(out,'hero_game.json'))
 bd=[m for m in G['meshes'] if m['name']=='body'][0];bt=os.path.join(out,bd['tex'])
 json.dump({'bones':G['bones'],'meshes':[bd]},open(os.path.join(w,'b.json'),'w'))
-subprocess.check_call(['python3','-I',os.path.join(MH,'pixie/swimpaint.py'),os.path.join(w,'b.json'),bt,bt,os.path.join(w,'p.json'),col],stdout=subprocess.DEVNULL)
+if not os.environ.get('NOPAINT'):subprocess.check_call(['python3','-I',os.path.join(MH,'pixie/swimpaint.py'),os.path.join(w,'b.json'),bt,bt,os.path.join(w,'p.json'),col],stdout=subprocess.DEVNULL)
 pre='../../tools/characters/_swim/%s/'%id_   # 게임 load()는 chars/<id>/ 기준으로 파일을 찾음
 for m in G['meshes']:m['tex']=pre+m['tex']
 json.dump(G,open(os.path.join(out,'m.json'),'w'));shutil.rmtree(w)
