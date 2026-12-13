@@ -761,3 +761,9 @@
 
 - three.js: MIT License (`lib/THREE-LICENSE`)
 - 지도: NYC Open Data(뉴욕시 공개 데이터). 시작 화면에 출처 표시가 있다
+
+## 세리나·K 릴스 (2026-12-13, 이 세션)
+
+- 릴스 1(7초) `tools/characters/reel_serena_kay.js`, 릴스 2(15초) `reel_serena_kay2.js`, 릴스 3(약 17.5초, 미리보기까지) `reel_serena_kay3.js`. 배경은 3D 침실 `reel_room3d.js`(빈 벽, 침대 일부)
+- 세리나 코트 앞자락 실제로 벌리기 `tools/characters/coat_open.js`(가운데 삼각형 지움, 남은 흠: 배 위 각진 홈). 순서 사진 `coat_open_seq.js`. 맨몸 사진은 커밋하지 않음
+- 목소리는 kokoro-onnx로 스크래치에서 만듦(파일 머리말에 문장·목소리 적힘). 새 세션은 venv·모델을 다시 받아야 함(tools/voice/jack_lines.py 머리말)
