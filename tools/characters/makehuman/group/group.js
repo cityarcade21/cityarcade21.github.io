@@ -110,27 +110,30 @@ const types={'.html':'text/html','.js':'application/javascript','.json':'applica
      더 나간 머리카락 점을 머리 가운데 쪽으로 부드럽게 당겨 얼굴·머리 안으로 숨긴다. HTUCK=0이면 끔, HTUCK_M(기본 0.25 모델 단위≈2.5cm, 케이 단발 끝이 0.18에서도 조금 남음), HTDBG=1이면 값 LOG.
      아래쪽 끝 늘어뜨리기: 머리가 기울면 머리카락 아래쪽(선 자세 기준 귀 아래 단발 끝)일수록 땅 쪽으로 옮김(HDROOP 기본 0=끔, 해 보니 겹 가장자리가 드러나 나빠짐).
      아래쪽 끝 붙이기: 머리가 기울면 귀 아래 단발 끝일수록 머리 가운데 세로축 쪽으로 오므림(HHUG 기본 0=끔. 0.12는 바로 누운 얼굴에서 조금 낫지만 옆으로 누우면 위쪽 귀걸이가 머리카락 밖으로 드러나 끔) 닿는 자리에서 남기는 여유 */
-  const HT=()=>{if(window.HTUCK===0)return;const up=new T.Vector3(),d=new T.Vector3(),M4=new T.Matrix4(),v=new T.Vector3();
+  const HTS=new Map();const HT=()=>{if(window.HTUCK===0)return;const up=new T.Vector3(),d=new T.Vector3(),M4=new T.Matrix4(),v=new T.Vector3();
    for(const m of MS){const hs=m.g2.children.filter(o=>o.isSkinnedMesh&&o.name==='hair');if(!hs.length)continue;const body=m.g2.children.find(o=>o.isSkinnedMesh&&o.name==='body');
     const hb=m.BB.head;hb.updateWorldMatrix(true,false);const me=hs[0],hi=me.skeleton.bones.indexOf(hb);if(hi<0)continue;
     M4.copy(hb.matrixWorld).multiply(me.skeleton.boneInverses[hi]).multiply(me.bindMatrix);const inv=M4.clone().invert();
     up.set(0,1,0).transformDirection(M4);const [a0,a1]=window.HTUCK_A||[35,60];const tilt=Math.acos(Math.max(-1,Math.min(1,up.y)))*180/Math.PI;
     let w=Math.max(0,Math.min(1,(tilt-a0)/Math.max(a1-a0,1)));w=w*w*(3-2*w);d.set(0,-1,0).transformDirection(inv);
     for(const g of new Set(hs.map(o=>o.geometry))){const A=g.attributes.position;
-     if(!g.userData.hp0){g.userData.hp0=A.array.slice();const p=g.userData.hp0,c=new T.Vector3();for(let i=0;i<p.length;i+=3)c.x+=p[i],c.y+=p[i+1],c.z+=p[i+2];g.userData.hc=c.divideScalar(p.length/3)}
-     const p0=g.userData.hp0,c=g.userData.hc,out=A.array;
-     if(w<=0){if(g.userData.ht){out.set(p0);A.needsUpdate=true;g.userData.ht=0}continue}
+     /* 조각마다 상태는 Map에(앞면·뒷면 조각이 userData를 같이 씀). 다른 도구(haircol.js HAIRCOL, PLACE 되돌림)가 점을 바꿨으면 그것을 새 바탕으로 삼는다 */
+     let st=HTS.get(g);const out=A.array;
+     if(!st){const c=new T.Vector3();let ym=1e9;for(let i=0;i<out.length;i+=3){c.x+=out[i];c.y+=out[i+1];c.z+=out[i+2];ym=Math.min(ym,out[i+1])}st={c:c.divideScalar(out.length/3),ym,base:null,last:null};HTS.set(g,st)}
+     let ch=!st.last;if(st.last)for(let i=0;i<out.length;i++)if(out[i]!==st.last[i]){ch=true;break}
+     if(ch)st.base=out.slice();
+     if(w<=0){if(st.last){out.set(st.base);A.needsUpdate=true;st.last=null}continue}
+     const p0=st.base,c=st.c;
      if(!body.userData.hsk){const bg=body.geometry,SI=bg.attributes.skinIndex,SW=bg.attributes.skinWeight,BP=bg.attributes.position.array,bi=body.skeleton.bones.indexOf(hb),ix=[];
       for(let i=0;i<SI.array.length/4;i++){let s=0;for(let k=0;k<4;k++)if(SI.array[4*i+k]===bi)s+=SW.array[4*i+k];if(s>0.9)ix.push(BP[3*i],BP[3*i+1],BP[3*i+2])}body.userData.hsk=ix}
      const hk=body.userData.hsk;let s0=-1e9;for(let i=0;i<hk.length;i+=3){const s=(hk[i]-c.x)*d.x+(hk[i+1]-c.y)*d.y+(hk[i+2]-c.z)*d.z;if(s>s0)s0=s}
      const L=s0-(window.HTUCK_M??0.25),Wd=0.08;
      if(window.HTDBG){let mn=1e9,mx=-1e9;for(let i=0;i<p0.length;i+=3){const t=(p0[i]-c.x)*d.x+(p0[i+1]-c.y)*d.y+(p0[i+2]-c.z)*d.z;mn=Math.min(mn,t);mx=Math.max(mx,t)}console.log('LOG ht tilt '+tilt.toFixed(0)+' w '+w.toFixed(2)+' s0 '+s0.toFixed(3)+' hair '+mn.toFixed(3)+'..'+mx.toFixed(3)+' n '+hk.length/3)}
-     if(g.userData.hym==null){let m=1e9;for(let i=1;i<p0.length;i+=3)m=Math.min(m,p0[i]);g.userData.hym=m}
-     const G=(window.HDROOP??0)*w,H=(window.HHUG??0)*w,dx=d.x,dz=d.z,yr=Math.max(c.y-g.userData.hym,1e-3);
+     const G=(window.HDROOP??0)*w,H=(window.HHUG??0)*w,dx=d.x,dz=d.z,yr=Math.max(c.y-st.ym,1e-3);
      for(let i=0;i<p0.length;i+=3){let t=Math.max(0,Math.min(1,(c.y-p0[i+1])/yr));const t2=t*Math.sqrt(t),hg=1-H*t2,dg=t2*G;
       v.set((p0[i]-c.x)*hg+dx*dg,p0[i+1]-c.y,(p0[i+2]-c.z)*hg+dz*dg);const s=v.dot(d),k0=L-Wd;let f=1;
       if(s>k0){const s2=k0+Wd*(1-Math.exp(-(s-k0)/Wd));f=1+(s2/s-1)*w}out[i]=c.x+v.x*f;out[i+1]=c.y+v.y*f;out[i+2]=c.z+v.z*f}
-     A.needsUpdate=true;g.userData.ht=1}}};
+     A.needsUpdate=true;st.last=out.slice()}}};
   {const _rr=r.render.bind(r);r.render=(a,b)=>{AFIX();MN();EG();HT();_rr(a,b)}}
   window.use=i=>{const m=MS[i];Object.assign(__S,{g2:m.g2,BB:m.BB,M:m.M,morphMeshes:m.morphMeshes});window.setPose=m.setPose};
  },{MODELS,VW,VH,process_env_GSOFT:+(process.env.GSOFT||0),process_env_GNOSELF:process.env.GNOSELF==="1",process_env_GHAIR2:process.env.GHAIR2!=="0"});   // GSOFT=그림자 번짐 반지름(0: 예전 PCFSoft), GNOSELF=1: 사람 몸에 그림자 안 받음
