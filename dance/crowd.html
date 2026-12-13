@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>dance crowd candidates</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#07020f;width:1560px;height:844px;overflow:hidden;font-family:'Arial Black',Arial,sans-serif;color:#fff}
+#bg{position:absolute;inset:0;display:flex}
+#bg div{flex:1;background:radial-gradient(ellipse at 50% 30%,#6a1f8a 0%,#1d0838 58%,#07020f 100%);border-right:3px solid #000}
+canvas{position:absolute;left:0;top:0}
+.lb{position:absolute;top:14px;width:390px;text-align:center}
+.lb b{font-size:46px;color:#ffd84a;text-shadow:0 0 14px #ff8a00;display:block}
+.lb span{font-size:16px;display:block;margin-top:2px}
+</style></head><body>
+<div id="bg"><div></div><div></div><div></div><div></div></div>
+<script src="../lib/three.min.js"></script><script src="dance.js"></script>
+<script>
+/* 관객 배치 후보(2026-12-13 사용자 요청 "픽시랑 블랙레이 구경하러 와서 뒤통수만 보인다"): 무대(높이 ST) 위 케이가 춤추고, 무대 아래 앞에 픽시·블랙레이가 카메라를 등지고 서 있다.
+   L: 후보마다 [이름, 설명, 픽시 {x,z,ry 고개}, 블랙레이 {x,z,ry}, 카메라 높이 더함] */
+const L=[['A','small heads, both sides',{x:-1.45,z:31,ry:0,dy:-.6},{x:1.5,z:31.5,ry:0,dy:-.6},0],
+         ['B','big heads, close',{x:-1.25,z:44,ry:0,dy:1.4},{x:1.3,z:44.5,ry:0,dy:1.4},0],
+         ['C','side by side, left',{x:-1.3,z:41,ry:-12},{x:.05,z:40.5,ry:10},0],
+         ['D','chatting, heads turned',{x:-1.55,z:41,ry:-35},{x:1.4,z:41,ry:35},0]];
+const ST=7.5,PX=4.6,CY=8,CZ=55,KSC={kay:1,pixie:.909,blackred:1};
+L.forEach((c,i)=>{const d=document.createElement('div');d.className='lb';d.style.left=(i*390)+'px';d.innerHTML=`<b>${c[0]}</b><span>${c[1].toUpperCase()}</span>`;document.body.appendChild(d)});
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(devicePixelRatio);R.setSize(1560,844);R.outputEncoding=THREE.sRGBEncoding;R.setScissorTest(true);document.body.appendChild(R.domElement);
+const P={speed:1.6,bounce:.7},cams=[],scenes=[],Ks=[],Ws=[];
+function wings(K){const T=THREE,wm=new T.MeshBasicMaterial({color:0xdff6ff,transparent:true,opacity:.34,side:T.DoubleSide,depthWrite:false}),em=new T.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.75}),u=.95,wg=new T.Group();   // 요정 날개(chars/idle.js와 같은 모양)
+  for(const sg of[1,-1])for(const [len,wid,ang,dy] of [[4.6,1.5,.55,.3],[3.4,1.1,-.35,-.7]]){const sh=new T.Shape();sh.moveTo(0,0);sh.bezierCurveTo(len*.3,wid,len*.85,wid*1.1,len,wid*.2);sh.bezierCurveTo(len*.9,-wid*.5,len*.4,-wid*.5,0,0);
+    const w=new T.Group();w.add(new T.Mesh(new T.ShapeGeometry(sh,10),wm),new T.LineLoop(new T.BufferGeometry().setFromPoints(sh.getPoints(14).map(q=>new T.Vector3(q.x,q.y,0))),em));w.children.forEach(o=>{o.frustumCulled=false;o.renderOrder=9});
+    w.scale.set(sg*u,u,u);w.rotation.z=sg*ang;w.rotation.y=sg*.5;w.position.set(sg*.3*u,dy*u,-1.1*u);wg.add(w)}
+  K.B.spine_03.add(wg)}
+function watcher(K){for(const s of ['l','r']){const g=s==='l'?1:-1;Dance.aim(K,'upperarm_'+s,'lowerarm_'+s,[.17*g,-1,.05],1);Dance.aim(K,'lowerarm_'+s,'hand_'+s,[.08*g,-1,.12],1)}}
+Promise.all([Dance.load('kay','hero_game.json'),Dance.load('pixie','pixie_game.json'),Dance.load('blackred','blackred_game.json')]).then(([MK,MP,MB])=>{
+  L.forEach((c,i)=>{const T=THREE,sc=new T.Scene();sc.add(new T.AmbientLight(0xffffff,.5));const dl=new T.DirectionalLight(0xffffff,.7);dl.position.set(4,10,8);sc.add(dl);
+    const rim=new T.DirectionalLight(0xff5fd0,.6);rim.position.set(-6,8,-8);sc.add(rim);const back=new T.DirectionalLight(0x9fd8ff,.35);back.position.set(0,4,20);sc.add(back);
+    const K=Dance.build(MK);K.root.rotation.y=150*Math.PI/180;sc.add(K.root);const G=K.bot;
+    const stg=new T.Mesh(new T.BoxGeometry(26,ST,16),new T.MeshBasicMaterial({color:0x07010d}));stg.position.set(0,G-ST/2,0);sc.add(stg);
+    const edge=new T.Mesh(new T.BoxGeometry(26,.25,.25),new T.MeshBasicMaterial({color:0xff3fa8}));edge.position.set(0,G,8);sc.add(edge);
+    const w=[];for(const [M,id,p] of [[MP,'pixie',c[2]],[MB,'blackred',c[3]]]){const W=Dance.build(M);if(id==='pixie'){wings(W);W.pix=1}W.root.scale.setScalar(KSC[id]);W.root.rotation.y=Math.PI;
+      W.root.position.set(p.x,G-ST-W.bot*KSC[id]+K.bot*0,p.z);W.root.position.y=G-ST-(W.bot*KSC[id])+(id==='pixie'?PX:0)+(p.dy||0);sc.add(W.root);W.y0=W.root.position.y;watcher(W);W.B.head.quaternion.setFromAxisAngle(new T.Vector3(0,1,0),p.ry*Math.PI/180).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-8*Math.PI/180));w.push(W)}
+    const h=K.top-K.bot,cam=new T.PerspectiveCamera(29,390/844,.1,300);cam.position.set(0,CY+c[4],CZ);cam.lookAt(0,G+h*.35,0);
+    scenes.push(sc);cams.push(cam);Ks.push(K);Ws.push(w)});window.__ok=1;step(0)});
+let T0=0;
+function step(t){const dt=Math.max(1e-3,t-T0);T0=t;for(let i=0;i<4;i++){Dance.pose(Ks[i],t,P,dt);
+  for(const W of Ws[i]){if(W.pix)W.root.position.y=W.y0+.25*Math.sin(t*3);W.B.neck_01.quaternion.setFromAxisAngle(new THREE.Vector3(1,0,0),.06*Math.max(0,Math.sin(t*P.speed*Math.PI*2)))}   // 관객은 박자에 고개만 까딱
+  R.setViewport(i*390,0,390,844);R.setScissor(i*390,0,390,844);R.render(scenes[i],cams[i])}}
+window.__step=t=>step(t);
+</script></body></html>

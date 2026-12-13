@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Hip Dance Contest · City Arcade</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{height:100%;overflow:hidden;background:#07020f;font-family:'Arial Black',Arial,sans-serif;color:#fff}
+#bg{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 32%,#6a1f8a 0%,#1d0838 58%,#07020f 100%)}
+#bg.dn{background:radial-gradient(ellipse at 50% 38%,#8a1f5a 0%,#2a0828 58%,#0b0207 100%)}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.scr{position:fixed;inset:0;display:none;pointer-events:none}
+.scr.on{display:block}
+.scr .hit{pointer-events:auto}
+.c{position:absolute;left:0;right:0;text-align:center}
+.big{font-size:40px;letter-spacing:2px;line-height:1.1;text-shadow:0 0 16px #ff3fa8,0 3px 0 #8a0050}
+.small{font-size:13px;color:#ddd;font-family:Arial}
+.chip{display:inline-block;padding:6px 12px;border-radius:16px;background:#000a;border:2px solid #ff3fa8;font-size:14px}
+.btn{position:absolute;left:50%;transform:translateX(-50%);width:min(290px,76vw);height:58px;border-radius:30px;background:linear-gradient(#ff5fb8,#d81b7a);display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 0 18px #ff3fa8;border:none;color:#fff;font-family:inherit;cursor:pointer}
+.btn.blue{background:linear-gradient(#36d6ff,#1b7ad8);box-shadow:0 0 18px #36d6ff}
+.btn.off{opacity:.35;pointer-events:none}
+.meter{position:absolute;left:18px;right:18px;max-width:420px;margin:auto;background:#000b;border-radius:16px;padding:10px 14px;border:2px solid #36d6ff55}
+.row{display:flex;justify-content:space-between;font-size:14px;margin:3px 0}
+.bar{height:9px;border-radius:5px;background:#fff2;overflow:hidden}.bar i{display:block;height:100%}
+.gold{color:#ffd84a}
+#stars{display:flex;justify-content:center;gap:6px;font-size:54px}
+#stars span{color:#fff3;cursor:pointer;padding:0 2px}
+#stars span.on{color:#ffd84a;text-shadow:0 0 12px #ff8a00}
+.card{display:flex;gap:12px;align-items:center;background:#0009;border-radius:16px;padding:8px 10px;margin:8px auto;width:min(360px,92vw);border:2px solid #ffd84a44;text-align:left;font-size:15px}
+.card.first{border-color:#ffd84a}
+.card img{height:96px;width:51px;object-fit:cover;object-position:top;border-radius:10px;background:#1d0838}
+.card .n{font-size:19px}
+#load{position:fixed;left:0;right:0;bottom:46%;text-align:center;font-size:14px;color:#ccc;display:none}
+#home{position:fixed;left:12px;top:12px;font-size:12px;color:#fff9;text-decoration:none;font-family:Arial;z-index:5}
+</style></head><body>
+<div id="bg"></div>
+<a id="home" href="../">← CITY ARCADE</a>
+<!-- ① 셋이 함께 등장 -->
+<div class="scr on" id="s1">
+ <div class="c big" style="top:9vh">HIP DANCE<br>CONTEST</div>
+ <div class="c" style="bottom:calc(17vh + 70px);display:flex;justify-content:center;gap:9vw"><span class="chip">BESS</span><span class="chip">KAY</span><span class="chip">SERENA</span></div>
+ <button class="btn hit off" id="start" style="bottom:12vh">LOADING…</button>
+</div>
+<!-- ② 춤 -->
+<div class="scr" id="s2">
+ <div class="c" style="top:16px"><span class="chip" id="who">KAY · 1 / 12</span><div class="small" id="fitname" style="margin-top:6px"></div></div>
+ <div class="meter" id="meter" style="bottom:9vh">
+  <div class="row"><span>SPEED</span><span class="gold" id="vsp">1.55</span></div><div class="bar"><i id="bsp" style="background:#36d6ff"></i></div>
+  <div class="row" style="margin-top:8px"><span>BOUNCE</span><span class="gold" id="vbo">0.50</span></div><div class="bar"><i id="bbo" style="background:#ff3fa8"></i></div>
+  <div class="small" style="text-align:center;margin-top:6px" id="clock">0:00 / 0:08</div>
+ </div>
+</div>
+<!-- ③ 평가 -->
+<div class="scr" id="s3">
+ <div class="c big" style="bottom:calc(9vh + 205px);font-size:28px">RATE THIS DANCE</div>
+ <div class="c small" id="rinfo" style="bottom:calc(9vh + 182px)"></div>
+ <div class="c hit" id="stars" style="bottom:calc(9vh + 100px)"><span data-v="1">★</span><span data-v="2">★</span><span data-v="3">★</span><span data-v="4">★</span><span data-v="5">★</span></div>
+ <button class="btn hit off" id="next" style="bottom:9vh">NEXT DANCE</button>
+ <div class="c small" id="bestso" style="bottom:calc(9vh - 26px)"></div>
+</div>
+<!-- ④ 최고의 춤 -->
+<div class="scr" id="s4" style="background:#07020fdd">
+ <div class="c big" style="top:5vh;font-size:32px">BEST DANCE</div>
+ <div class="c" id="list" style="top:calc(5vh + 52px)"></div>
+ <button class="btn hit" id="replay" style="bottom:calc(6vh + 74px)">REPLAY BEST</button>
+ <button class="btn blue hit" id="again" style="bottom:6vh">DANCE AGAIN</button>
+</div>
+<div id="load">LOADING…</div>
+<script src="../lib/three.min.js"></script><script src="dance.js"></script>
+<script>
+/* 댄스경연대회(2026-12-13 사용자 요청): 걸3(케이·베스·세리나)이 함께 나왔다가 한 명씩 옷을 바꿔 엉덩이 춤 → 별점 → 최고의 춤.
+   속도 1.40~1.70(0.01 단위)·탄력도 0.00~1.00을 바꿔 가며 별점으로 인물마다 최고값을 찾는다(기록은 localStorage 'dance-log').
+   관객: 픽시·블랙레이가 무대 앞에서 머리 윗부분만 아주 살짝 보인다(사용자 요청).
+   시험: ?t=초&s=1.6&b=.7&c=kay|bess|ember&fit=<옷 id> → 그 춤 그 순간에 멈춤(window.__step으로 시각 밟기) */
+const Q=new URLSearchParams(location.search),$=id=>document.getElementById(id),D2=Math.PI/180;
+const ROUND=12,DUR=8;
+// 옷: 케이는 chars/kay/outfits/list.json(카지노 전용 빼고), 베스 3벌, 세리나 2벌(게임과 같음)
+const GIRLS={kay:{name:'KAY',fits:null},bess:{name:'BESS',fits:[{id:'dress',file:'hero_game.json',name:'PINK GOWN'},{id:'suit',file:'suit_game.json',name:'BLACK SUIT'},{id:'longtee',file:'longtee_game.json',name:'IVORY LONG DRESS'}]},
+  ember:{name:'SERENA',fits:[{id:'coat',file:'ember_game.json',name:'RED COAT'},{id:'officer',file:'officer_game.json',name:'OFFICER'}]}};
+const FITNAME={tee:'TEE & SHORTS',offknit:'OFF-SHOULDER KNIT',hoodie:'HOODIE',cocktail:'COCKTAIL DRESS',turtleneck:'TURTLENECK',officer:'OFFICER',longtee:'LONG DRESS',bunny:'BUNNY',kal:'FLIGHT ATTENDANT',brasuit:'JACKET & BRA',bikiniwide:'BIKINI'};
+const ORDER=['kay','bess','ember'];
+// ---------- 기록과 다음 값 고르기 ----------
+const LOG=(()=>{try{return JSON.parse(localStorage.getItem('dance-log')||'[]')}catch(e){return[]}})();
+const saveLog=()=>{try{localStorage.setItem('dance-log',JSON.stringify(LOG.slice(-600)))}catch(e){}};
+const r2=x=>Math.round(x*100)/100,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+function best(c){let B=null;for(const e of LOG)if(e.c===c&&(!B||e.r>B.r||(e.r===B.r&&e.n>B.n)))B=e;return B}
+function nextParams(c){const mine=LOG.filter(e=>e.c===c),B=best(c),n=mine.length;
+  if(n<3||!B||Math.random()<.3)return{speed:r2(1.4+Math.random()*.3),bounce:r2(Math.random())};   // 처음 몇 번과 30%는 넓게 찾아봄
+  const rs=Math.max(.02,.12/Math.sqrt(n)),rb=Math.max(.05,.35/Math.sqrt(n));   // 기록이 쌓일수록 최고값 둘레를 좁게
+  return{speed:r2(clamp(B.s+(Math.random()*2-1)*rs,1.4,1.7)),bounce:r2(clamp(B.b+(Math.random()*2-1)*rb,0,1))}}
+// ---------- 3D ----------
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio));R.outputEncoding=THREE.sRGBEncoding;document.body.insertBefore(R.domElement,$('s1'));
+const S=new THREE.Scene();S.add(new THREE.AmbientLight(0xffffff,.5));const dl=new THREE.DirectionalLight(0xffffff,.72);dl.position.set(4,10,8);S.add(dl);
+const rim=new THREE.DirectionalLight(0xff5fd0,.6);rim.position.set(-6,8,-8);S.add(rim);const fr=new THREE.DirectionalLight(0x9fd8ff,.3);fr.position.set(0,4,20);S.add(fr);
+const G0=-8.11,ST=7.5;   // 무대 바닥 높이(케이 발 높이), 무대 높이
+const stg=new THREE.Mesh(new THREE.BoxGeometry(40,ST+60,18),new THREE.MeshBasicMaterial({color:0x07010d}));stg.position.set(0,G0-(ST+60)/2,-1);S.add(stg);
+const edge=new THREE.Mesh(new THREE.BoxGeometry(40,.25,.25),new THREE.MeshBasicMaterial({color:0xff3fa8}));edge.position.set(0,G0,8);S.add(edge);
+const cam=new THREE.PerspectiveCamera(29,1,.1,400);
+function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();placeCrowd()}
+addEventListener('resize',resize);
+// 카메라: 등장(정면, 셋이 다 들어오게)·춤(비스듬히 뒤, 한 명)
+const VIEW={intro:{z:62,y:8,ly:G0+6.2},dance:{z:43,y:6.5,ly:G0+6.6}};let view='intro';
+function setCam(){const v=VIEW[view],k=Math.max(1,.62/cam.aspect);cam.position.set(0,v.y,v.z*k*.62+v.z*.38);cam.lookAt(0,v.ly,0)}
+// ---------- 관객: 픽시·블랙레이 머리 윗부분만 아주 살짝 ----------
+const CROWD=[{id:'pixie',file:'pixie_game.json',x:-.34,z:41,sc:.909},{id:'blackred',file:'blackred_game.json',x:.36,z:41.5,sc:1}],CW=[];
+const PEEK=.022;   // 화면 아래에서 보이는 머리 높이(화면 높이 비율)
+function wings(K){const T=THREE,wm=new T.MeshBasicMaterial({color:0xdff6ff,transparent:true,opacity:.34,side:T.DoubleSide,depthWrite:false}),em=new T.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.75}),u=.95,wg=new T.Group();
+  for(const sg of[1,-1])for(const [len,wid,ang,dy] of [[4.6,1.5,.55,.3],[3.4,1.1,-.35,-.7]]){const sh=new T.Shape();sh.moveTo(0,0);sh.bezierCurveTo(len*.3,wid,len*.85,wid*1.1,len,wid*.2);sh.bezierCurveTo(len*.9,-wid*.5,len*.4,-wid*.5,0,0);
+    const w=new T.Group();w.add(new T.Mesh(new T.ShapeGeometry(sh,10),wm),new T.LineLoop(new T.BufferGeometry().setFromPoints(sh.getPoints(14).map(q=>new T.Vector3(q.x,q.y,0))),em));w.children.forEach(o=>{o.frustumCulled=false;o.renderOrder=9});
+    w.scale.set(sg*u,u,u);w.rotation.z=sg*ang;w.rotation.y=sg*.5;w.position.set(sg*.3*u,dy*u,-1.1*u);wg.add(w)}
+  K.B.spine_03.add(wg)}
+const _v=new THREE.Vector3();
+function placeCrowd(){if(!CW.length)return;setCam();cam.updateMatrixWorld(true);
+  for(const W of CW){const d=W.c.z-0,dist=cam.position.z-W.c.z,hw=dist*Math.tan(cam.fov/2*D2)*cam.aspect;W.root.position.x=W.c.x*hw*1.4;W.root.position.z=W.c.z;
+    // 머리 꼭대기가 화면 아래에서 PEEK만큼 올라오게: 그 높이의 세계 y를 구해 몸을 내림
+    const ndcY=-1+2*PEEK;_v.set(W.root.position.x,0,W.c.z).project(cam);const a=_v.y;_v.set(W.root.position.x,10,W.c.z).project(cam);const b=_v.y;const yTop=(ndcY-a)/(b-a)*10;
+    W.root.position.y=yTop-W.top*W.c.sc;W.y0=W.root.position.y}}
+// ---------- 인물 ----------
+let KAYFITS=null;
+function pickFit(c){if(c==='kay'){const L=KAYFITS||[{id:'tee',shape:'tee'}];return L[Math.random()*L.length|0]}const F=GIRLS[c].fits;return F[Math.random()*F.length|0]}
+function fitLabel(c,f){return c==='kay'?(FITNAME[f.shape]||f.shape.toUpperCase()):f.name}
+function loadGirl(c,f){return c==='kay'?Dance.load('kay','hero_game.json',f.shape==='tee'?null:f):Dance.load(c,f.file)}
+function makeGirl(M){const K=Dance.build(M);K.root.traverse(o=>{if(o.isSkinnedMesh)o.frustumCulled=false});return K}
+let girls={},cur=null;   // girls: 등장 화면의 셋, cur: 지금 춤추는 한 명 {K,c,f,P}
+function clearStage(){for(const k in girls)S.remove(girls[k].root);if(cur)S.remove(cur.K.root)}
+// ---------- 음악(박자 = 춤 속도) ----------
+let AC=null,mus=null;
+function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+function music(speed,sec){stopMusic();const A=audio();if(!A)return;const out=A.createGain();out.gain.value=.55;out.connect(A.destination);mus=out;const b=1/speed,t0=A.currentTime+.05,nb=Math.ceil(sec/b)+1;
+  const noise=A.createBuffer(1,A.sampleRate*.3,A.sampleRate),nd=noise.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+  const BASS=[55,55,65.41,49];
+  for(let k=0;k<nb;k++){const t=t0+k*b;
+    const o=A.createOscillator(),g=A.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(48,t+.08);g.gain.setValueAtTime(.9,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g).connect(out);o.start(t);o.stop(t+.32);   // 킥
+    const hs=A.createBufferSource(),hg=A.createGain(),hf=A.createBiquadFilter();hs.buffer=noise;hf.type='highpass';hf.frequency.value=7000;hg.gain.setValueAtTime(.18,t+b/2);hg.gain.exponentialRampToValueAtTime(.001,t+b/2+.05);hs.connect(hf).connect(hg).connect(out);hs.start(t+b/2);hs.stop(t+b/2+.06);   // 하이햇
+    if(k%2){const cs=A.createBufferSource(),cg=A.createGain(),cf=A.createBiquadFilter();cs.buffer=noise;cf.type='bandpass';cf.frequency.value=1500;cg.gain.setValueAtTime(.45,t);cg.gain.exponentialRampToValueAtTime(.001,t+.14);cs.connect(cf).connect(cg).connect(out);cs.start(t);cs.stop(t+.16)}   // 손뼉
+    const bo=A.createOscillator(),bg=A.createGain(),bf=A.createBiquadFilter();bo.type='square';bo.frequency.value=BASS[(k>>1)%4];bf.type='lowpass';bf.frequency.value=420;bg.gain.setValueAtTime(.16,t);bg.gain.exponentialRampToValueAtTime(.001,t+b*.8);bo.connect(bf).connect(bg).connect(out);bo.start(t);bo.stop(t+b*.85)}   // 베이스
+  out.gain.setValueAtTime(.55,t0+sec-.6);out.gain.linearRampToValueAtTime(0,t0+sec)}
+function stopMusic(){if(mus){try{mus.gain.cancelScheduledValues(0);mus.gain.value=0;mus.disconnect()}catch(e){}mus=null}}
+// ---------- 화면 흐름 ----------
+let phase='intro',tDance=0,round=0,rate=0,queue=[];
+const show=id=>{for(const s of ['s1','s2','s3','s4'])$(s).classList.toggle('on',s===id);$('bg').classList.toggle('dn',id==='s2'||id==='s3')};
+function intro(){phase='intro';view='intro';clearStage();cur=null;stopMusic();show('s1');
+  const X={bess:-4.3,kay:0,ember:4.3};for(const c of ORDER){const g=girls[c];if(!g)continue;g.root.position.set(X[c],0,c==='kay'?.6:0);g.root.rotation.y=(c==='bess'?12:c==='ember'?-12:0)*D2;S.add(g.root)}placeCrowd()}
+function plan(){const q=[];for(let i=0;i<ROUND;i++)q.push(ORDER[i%3]);return q}
+async function dance(c,P,f){phase='load';$('load').style.display='block';
+  f=f||pickFit(c);let M;try{M=await loadGirl(c,f)}catch(e){f=c==='kay'?{id:'tee',shape:'tee'}:GIRLS[c].fits[0];M=await loadGirl(c,f)}
+  $('load').style.display='none';clearStage();const K=makeGirl(M);K.root.rotation.y=150*D2;S.add(K.root);cur={K,c,f,P};
+  view='dance';placeCrowd();show('s2');phase='dance';tDance=0;K.s=null;
+  $('who').textContent=GIRLS[c].name+' · '+(round)+' / '+ROUND;$('fitname').textContent=fitLabel(c,f);
+  $('vsp').textContent=P.speed.toFixed(2);$('bsp').style.width=((P.speed-1.4)/.3*100)+'%';$('vbo').textContent=P.bounce.toFixed(2);$('bbo').style.width=(P.bounce*100)+'%';
+  music(P.speed,DUR+60)}
+function toRate(){phase='rate';show('s3');rate=0;paintStars();$('next').classList.add('off');$('rinfo').textContent='SPEED '+cur.P.speed.toFixed(2)+' · BOUNCE '+cur.P.bounce.toFixed(2);
+  const B=best(cur.c);$('bestso').textContent=B?'BEST SO FAR · '+GIRLS[cur.c].name+' '+B.s.toFixed(2)+' / '+B.b.toFixed(2)+' · ★'+B.r:'';$('next').textContent=round>=ROUND?'SEE THE BEST':'NEXT DANCE'}
+function paintStars(){for(const s of $('stars').children)s.classList.toggle('on',+s.dataset.v<=rate)}
+$('stars').addEventListener('click',e=>{const v=+e.target.dataset.v;if(!v)return;rate=v;paintStars();$('next').classList.remove('off')});
+$('next').addEventListener('click',()=>{if(!rate)return;LOG.push({c:cur.c,fit:cur.f.id,s:cur.P.speed,b:cur.P.bounce,r:rate,n:Date.now()});saveLog();
+  if(round>=ROUND)return results();round++;const c=queue[round-1];dance(c,nextParams(c))});
+$('start').addEventListener('click',()=>{audio();round=1;queue=plan();const c=queue[0];dance(c,nextParams(c))});
+$('again').addEventListener('click',()=>{replayMode=false;intro()});
+let replayMode=false;
+$('replay').addEventListener('click',()=>{const L=ORDER.map(best).filter(Boolean).sort((a,b)=>b.r-a.r||b.n-a.n);if(!L.length)return;const B=L[0];replayMode=true;
+  const f=B.c==='kay'?(KAYFITS||[]).find(o=>o.id===B.fit):GIRLS[B.c].fits.find(o=>o.id===B.fit);dance(B.c,{speed:B.s,bounce:B.b},f)});
+function results(){phase='res';stopMusic();show('s4');const L=ORDER.map(best).filter(Boolean).sort((a,b)=>b.r-a.r||b.n-a.n);
+  $('list').innerHTML=L.map((B,i)=>{const f=B.c==='kay'?(KAYFITS||[]).find(o=>o.id===B.fit):GIRLS[B.c].fits.find(o=>o.id===B.fit);
+    return `<div class="card${i?'':' first'}"><img src="../img/chars/${B.c}.webp"><div><div class="n${i?'':' gold'}">${i+1} · ${GIRLS[B.c].name}</div><div class="small">${f?fitLabel(B.c,f):''}</div><div style="margin-top:4px">SPEED ${B.s.toFixed(2)}</div><div>BOUNCE ${B.b.toFixed(2)}</div><div class="gold">★ ${B.r}</div></div></div>`}).join('')}
+// ---------- 그리기 ----------
+let last=performance.now(),tAll=0;
+function frame(t){const dt=Math.min(.1,(t-last)/1000);last=t;tAll+=dt;
+  if(phase==='intro')for(const c of ORDER)if(girls[c]){girls[c].ph=ORDER.indexOf(c)*1.7;Dance.stand(girls[c],tAll)}
+  if(cur&&(phase==='dance'||phase==='rate'||phase==='res')){tDance+=dt;Dance.pose(cur.K,tDance,cur.P,dt);
+    if(phase==='dance'){const s=Math.min(DUR,tDance);$('clock').textContent='0:0'+Math.floor(s)+' / 0:0'+DUR;if(tDance>=DUR){if(replayMode){replayMode=false;results()}else toRate()}}}
+  for(const W of CW){W.B.neck_01.quaternion.setFromAxisAngle(new THREE.Vector3(1,0,0),phase==='dance'||phase==='rate'?.07*Math.max(0,Math.sin(tDance*(cur?cur.P.speed:1.5)*Math.PI*2)):0);if(W.pix)W.root.position.y=W.y0+.12*(.5+.5*Math.sin(tAll*3))}
+  setCam();R.render(S,cam)}
+function loop(t){frame(t);if(!window.__freeze)requestAnimationFrame(loop)}
+// ---------- 불러오기 ----------
+const kayList=fetch('../chars/kay/outfits/list.json').then(r=>r.json()).then(L=>{KAYFITS=L.filter(o=>!o.casinoOnly).map(o=>({...o,heels:o.heels&&o.heels[Math.random()*o.heels.length|0]}))}).catch(()=>{});
+Promise.all([kayList,Dance.load('kay','hero_game.json'),Dance.load('bess','hero_game.json'),Dance.load('ember','ember_game.json'),...CROWD.map(c=>Dance.load(c.id,c.file))]).then(([_,MK,MB,ME,...MC])=>{
+  girls={kay:makeGirl(MK),bess:makeGirl(MB),ember:makeGirl(ME)};
+  MC.forEach((M,i)=>{const c=CROWD[i],W=makeGirl(M);W.c=c;W.root.scale.setScalar(c.sc);W.root.rotation.y=Math.PI;if(c.id==='pixie'){wings(W);W.pix=1}
+    for(const s of ['l','r']){const g=s==='l'?1:-1;Dance.aim(W,'upperarm_'+s,'lowerarm_'+s,[.17*g,-1,.05],1);Dance.aim(W,'lowerarm_'+s,'hand_'+s,[.08*g,-1,.12],1)}S.add(W.root);CW.push(W)});
+  resize();for(const W of CW)W.y0=W.root.position.y;intro();$('start').textContent='START';$('start').classList.remove('off');window.__ok=1;
+  // 시험: ?t=초 → 그 춤 그 순간
+  if(Q.get('t')){window.__freeze=1;const c=Q.get('c')||'kay',f=Q.get('fit')?(c==='kay'?KAYFITS.find(o=>o.id===Q.get('fit')):GIRLS[c].fits.find(o=>o.id===Q.get('fit'))):null;round=1;
+    dance(c,{speed:+(Q.get('s')||1.6),bounce:+(Q.get('b')||.7)},f).then(()=>{stopMusic();let u=0;const T=+Q.get('t');while(u<T){u+=.04;last=0;frame(40)}window.__ready=1})}
+  else if(Q.get('intro')!=null){window.__freeze=1;frame(16);window.__ready=1}
+}).catch(e=>{$('start').textContent='LOAD FAILED';console.error(e)});
+requestAnimationFrame(loop);
+</script></body></html>
