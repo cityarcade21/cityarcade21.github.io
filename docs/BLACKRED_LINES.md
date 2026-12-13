@@ -152,6 +152,9 @@
 4. This is the boring bit, right? (여기 지루한 장면이지?)
 5. I should get my own spin-off. (난 스핀오프 하나 받아야 해)
 6. La la la. Don't mind me. (랄랄라. 신경 쓰지 마)
+7. Kay ignored me again. Progress! (케이가 또 날 무시했어. 진전이야!) ← 러브라인(2026-12-12 사용자 승인, docs/WORLD.md)
+8. Writer, give me one scene with Kay. Please. (작가님, 케이랑 장면 하나만 줘요. 제발) ← 러브라인(2026-12-12 사용자 승인, docs/WORLD.md)
+9. Always the backup guy. Heh. Fine. (늘 들러리야. 헤. 괜찮아) ← 러브라인(2026-12-12 사용자 승인, docs/WORLD.md)
 
 ## 제4의 벽 전용 (상황 무관, 가끔 섞어 씀)
 1. Are you reading my subtitles? (내 자막 읽고 있어?)
