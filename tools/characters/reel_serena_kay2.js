@@ -41,7 +41,7 @@ const scene={people,title:'',rise:0,nofloor:1,cam:{z:40,y:13,ly:10,fov:34}};
  // 입 모양: 대사마다 목소리 → 초당 60칸
  await p.evaluate(({PCM,L})=>{const G=__GP;for(const P of G.P){const id=P.o.id,bn=P.K.M.meshes.find(m=>m.name==='body').pos.length;let body=null;P.K.root.traverse(o=>{if(o.isSkinnedMesh&&!body&&o.geometry.attributes.position.count===bn)body=o});
    P.mo=body?Mouth.setup(P.K.M,body.geometry,P.K.B.head,{id,srgb:1}):null;P.clips=[];for(const k in L)if(L[k].id===id)P.clips.push({s:L[k].s,tr:Mouth.track(Mouth.feats(new Float32Array(PCM[k]),16000,60),60,.8)})}},{PCM,L});
- await p.evaluate(([x,y])=>{if(x!=null)window.AX=+x;if(y!=null)window.AY=+y},[process.env.AX,process.env.AY]);
+ await p.evaluate(([x,y,f])=>{if(x!=null)window.AX=+x;if(y!=null)window.AY=+y;window.FORCE=f||null},[process.env.AX,process.env.AY,process.env.FORCE]);
  // 카메라 자리: 머리·가슴 위치 기준
  await p.evaluate(()=>{const G=__GP,T=G.T;G.sc.updateMatrixWorld(true);const bp=(id,b,dy=0)=>{const P=G.P.find(q=>q.o.id===id),v=new T.Vector3();P.K.B[b].getWorldPosition(v);return [v.x,v.y+dy,v.z]};
   const K=bp('kay','head',.6),E=bp('ember','head',.6),Kc=bp('kay','spine_03'),Ec=bp('ember','spine_03'),a=(v,d)=>v.map((x,i)=>x+d[i]),m=K.map((x,i)=>(x+E[i])/2);
@@ -49,7 +49,11 @@ const scene={people,title:'',rise:0,nofloor:1,cam:{z:40,y:13,ly:10,fov:34}};
   window.SH={A:{pos:a(K,[-4.6,1.2,14]),look:a(E,[.6,-3.4,0]),fov:30,dr:[.5,0,-1.2]},A2:{pos:A2,look:a(E,[0,-2.6,0]),fov:32,dr:[0,.2,-.8]},
    Kc:{pos:a(K,[-6,-2.6,-6.6]),look:a(K,[0,-1.3,0]),fov:24,dr:[.2,0,.5]},S:{pos:a(m,[24,-2,0]),look:a(m,[0,-3,0]),fov:30,dr:[-1.2,0,0]},Sw:{pos:a(m,[-28,2,3]),look:a(m,[0,-5,0]),fov:36,dr:[1.5,0,0]},
    Ec:{pos:a(E,[-5.2,.4,9.5]),look:a(E,[0,-1.3,0]),fov:24,dr:[.2,0,-.6]},Ec2:{pos:a(E,[-3.8,.2,7.6]),look:a(E,[0,-.9,0]),fov:22,dr:[.1,0,-.4]},
-   B:{pos:a(E,[8,1.2,-12]),look:a(K,[0,-3.4,0]),fov:34,dr:[.4,0,.8]},H:{pos:a(m,[14,14,22]),look:a(m,[0,-6,0]),fov:34,dr:[-2,-1,-2]}}});
+   B:{pos:a(E,[8,1.2,-12]),look:a(K,[0,-3.4,0]),fov:34,dr:[.4,0,.8]},H:{pos:a(m,[14,14,22]),look:a(m,[0,-6,0]),fov:34,dr:[-2,-1,-2]}}
+  // 코트 장면 후보 각도(FORCE=V0..V9로 한 각도만 찍기, 2026-12-13 사용자 "그 신이 핵심이라 스샷 10장"). 모두 세리나 가슴은 K 몸에 가림
+  const V=(d,ax,ay,fov,ly=-2.6,lk=E)=>({pos:a(Kc,[u[0]*d-u[2]*ax,u[1]*d+ay,u[2]*d+u[0]*ax]),look:a(lk,[0,ly,0]),fov,dr:[0,0,0]});
+  Object.assign(SH,{V0:V(15,-4.2,3,32),V1:V(15,4.6,3,32),V2:V(13,-4.4,-3.5,34,-1.2),V3:V(15,-3.6,8,32,-3.4),V4:V(9,-2.6,2.6,22,-1.4),
+   V5:V(26,-5.5,4,34,-6),V6:SH.Kc,V7:SH.B,V8:{pos:a(E,[-2.5,9,-9]),look:a(K,[0,-4,0]),fov:36,dr:[0,0,0]},V9:V(7.5,-3.2,2.2,18,-.9)})});
  // 팔 자세 미리 풀기
  await p.evaluate(track=>{const G=__GP;for(const P of G.P){const id=P.o.id,K=P.K,W=P.W,R={};const rp=K.root.position.clone(),ry=K.root.rotation.y;K.root.position.set(0,0,0);K.root.rotation.y=0;
    for(const s of ['l','r'])R[s]=W['p'+s]?{...W['p'+s]}:{r:W.arm,f:W.fwd,e:W.el,t:0};
@@ -65,7 +69,7 @@ const scene={people,title:'',rise:0,nofloor:1,cam:{z:40,y:13,ly:10,fov:34}};
     W.pl=arms.l;W.pr=arms.r;const h0=o.head||[0,0,0],s0=o.spine||[0,0,0];W._x={head:[h0[0]+h[0]+talk,h0[1]+h[1],h0[2]+h[2]+idle[1]],spine:[s0[0]+sp[0],s0[1]+sp[1],s0[2]+sp[2]+idle[0]]};
     G.poseX(P.K,W,o.t+t,null,0);if(P.mo)P.mo.set(op,rd)}
    SUB.forEach((s,i)=>{const el=document.getElementById('s'+i),a=Math.min(sm((t-s[0])/.15),1-sm((t-s[1])/.2));el.style.opacity=a;el.style.transform=`translateY(${(1-sm((t-s[0])/.2))*10}px)`});
-   let ci=0;for(let i=0;i<CUTS.length;i++)if(t>=CUTS[i][0])ci=i;const c0=CUTS[ci][0],c1=ci+1<CUTS.length?CUTS[ci+1][0]:DUR,u=(t-c0)/(c1-c0),V=window.SH[CUTS[ci][1]];
+   let ci=0;for(let i=0;i<CUTS.length;i++)if(t>=CUTS[i][0])ci=i;const c0=CUTS[ci][0],c1=ci+1<CUTS.length?CUTS[ci+1][0]:DUR,u=(t-c0)/(c1-c0),V=window.SH[window.FORCE||CUTS[ci][1]];
    G.cam.fov=V.fov;G.cam.updateProjectionMatrix();G.cam.position.set(...V.pos.map((x,i)=>x+V.dr[i]*u));G.cam.lookAt(...V.look);G.sc.updateMatrixWorld(true);G.r.render(G.sc,G.cam)}},{DUR,SUB,CUTS});
  const N=Math.round(DUR*fps),fr=path.join(SP,'f');fs.mkdirSync(fr);const only=process.env.ONLY?process.env.ONLY.split(',').map(x=>Math.round(+x*(x.includes('.')||process.env.SEC?fps:1))):null;
  for(let i=0;i<N;i++){if(only&&!only.includes(i))continue;await p.evaluate(t=>__frame(t),i/fps);await p.screenshot({path:path.join(fr,String(i).padStart(5,'0')+'.png')});if(i%60===0)console.log('frame',i)}
