@@ -72,6 +72,17 @@ def reels(pic, mode):
     if mode == 'A': fg = pic.resize((W_, W_ * pic.height // pic.width))
     else: z = pic.resize((int(pic.width * 1.6 * W_ / 1920), int(pic.height * 1.6 * W_ / 1920))); x = (z.width - W_) // 2; fg = z.crop((x, 0, x + W_, z.height))
     bg.paste(fg, (0, (H_ - fg.height) // 2 - 60)); return bg
+_RY = {}
+def reels_y(im, sb):   # 자막이 얼굴·가슴(살색) 위에 얹히지 않는 자리(CLAUDE.md 자막 규칙). 조각마다 처음 프레임에서 정해 끝까지 씀
+    sb = tuple(sb); import subsafe; a = np.asarray(im); m = subsafe.skin(a); dd = ImageDraw.Draw(im)
+    tw = max(dd.textlength(sb[0] or '', font=ImageFont.truetype(EF, 38)), dd.textlength(sb[1] or '', font=ImageFont.truetype(KF, 38))) + 80
+    x1, x2 = max(0, int(540 - tw / 2)), min(1080, int(540 + tw / 2)); best = None
+    if sb in _RY and m[_RY[sb] - 130:_RY[sb], x1:x2].mean() < 0.05: return _RY[sb]   # 컷이 바뀌어 살 위에 얹히면 다시 고름
+    for bt in (1480, 1580, 1680, 1780, 1380, 520, 620, 420):
+        v = m[bt - 130:bt, x1:x2].mean()
+        if v < 0.02: best = bt; break
+        if best is None or v < best[1]: best = (bt, v)
+    _RY[sb] = best if isinstance(best, int) else best[0]; return _RY[sb]
 p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '1080x1920' if REELS else '1920x1080', '-r', str(FPS), '-i', '-',
                       '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p', tmp], stdin=subprocess.PIPE)
 last = None
@@ -99,7 +110,7 @@ for f in (range(0) if AO else range(C0, C1)):
     sb = subat(t)
     if REELS:   # 릴스 세로 1080×1920(2026-12-14 단셀8): 그림을 세로 화면에 놓고 자막은 아래 안전 영역 위에
         im = reels(pic, REELS)
-        if sb: subdraw.draw(im, sb[0], sb[1], EF, KF, sz=38, bottom=1480)
+        if sb: subdraw.draw(im, sb[0], sb[1], EF, KF, sz=38, bottom=reels_y(im, sb))
         p.stdin.write(im.tobytes()); continue
     if sb and FH == 1080: subdraw.draw(im, sb[0], sb[1], EF, KF)   # 그림 위 반투명(50%) 상자
     elif sb:
