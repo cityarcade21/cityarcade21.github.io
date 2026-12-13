@@ -304,3 +304,11 @@
 - 찍기: `rebuild_models.sh <S>` → `EXPO=1 python3 motion_video.py <makehuman> <S>/vs.json search` → group.js 4개 병렬(앞 8장 키 버림, 로그 LOG blk/face 순서 = idx) → 컷마다 고름(pick) → `python3 motion_video.py <makehuman> <S>/vr.json render <pick.json>` → group.js VW 1080 VH 1920 → `python3 snd_ep1.py <S>/ep1.wav` → ffmpeg(fade)
 - 남은 흠: 노출 0을 지키느라 일어서는 컷(10.5~14.5초)이 얼굴·어깨 가까이 컷이 되어 일어서는 몸 움직임이 잘 안 보임. 케이 엎드림(2~4초)·베스 웅크림(4~4.8초)·세리나(6.1~6.6초)는 뒤·옆에서 찍힘
 - 1화 새 시작(사용자 "앉아있다가 정신차리는걸로 시작, 스샷부터"): `motion_sit.py`(무릎 끌어안고 졸기 doze → 깸 awake → prep → kneel → stand, 무릎·발 모은 HUGC). 스크린샷 `python3 motion_sit.py <makehuman> <out.json> shots motion_sit_pick.json`. 안어색수정 3회: A·B·C 카메라(겹침 없게), E 시각 7.5초(셋 다 꿇음), 케이 꿇을 때 가슴 손 dy 0.08, 베스 선 가슴 손 dz -0.03(손가락 틈) → 1080에서 6컷 노출 0. 남은 것: 6.9초쯤 prep→kneel 사이 몸이 바닥에서 뜸(영상 전에 고칠 것), A·B는 높은 곳에서 내려다봄
+
+## 극장3 → "극장4" 인수인계 (2026-12-13)
+- 브랜치 `claude/ecstatic-ptolemy-3e7ky2`(keen-gauss-tlavo7 위에 얹음, 마지막 d24a77a 다음). 맨몸 사진·영상은 커밋 금지
+- 한 일: ③ 지난 1화 노출 재점검(위 "극장3") ② 확인 사진 다듬기 ① `motion_video.py` 영상(쓰러졌다 일어나는 흐름, 348장 노출 0) → 사용자 "다 이상하네" → **새 흐름: 앉아서 졸다 깸으로 시작**(사용자 "앉아있다가 정신차리는걸로 시작, 앉아있으면 이미 많이 가려짐, 스샷부터"). `motion_sit.py` 스크린샷 6컷 A~F 보냄 → 사용자 "스샷기준 안어색수정" → 3회 고쳐 다시 보냄(1080에서 노출 0)
+- 다시 찍기: `bash rebuild_models.sh <S>` → `python3 motion_sit.py <makehuman> <S>/sf.json shots motion_sit_pick.json` → group.js(VW 1080 VH 1920, MODELS nude.json×3, MHDIRS kei,bess,ser, GNOSELF=1), 앞 10장은 키(버림). 노출 점검은 같은 해상도로 `EXPO=1`(작게 찍어 고르면 큰 화면에서 작은 노출이 남음)
+- 병렬 찍기 도구는 스크래치라 사라짐: 프레임을 4묶음으로 나누고 묶음마다 앞에 키 장면을 붙여 group.js 4개 동시 → 키 출력 버리고 이어 붙이면 됨(motion_video.py 머리 주석 참고)
+- 영상으로 갈 때 고칠 것: prep→kneel 사이(6.9초쯤) 몸이 바닥에서 뜸(BLEND에서 sf가 1→0으로 줄 때 BUTTG만 하고 발·무릎을 바닥에 안 붙임). 카메라는 motion_video.py처럼 컷마다 노출 0 후보에서 고르고 소리는 snd_ep1.py(CUTS 시각 맞춰 고칠 것)
+- 사용자에게 번호로 물을 것(사용자가 아직 고르지 않음): 1 뜨는 중간 동작 고치고 이 흐름으로 영상(권장) 2 A·B 낮은 각도로 스샷 다시 3 조는 자세 다른 앉은 자세 후보 3~4개 4 전부 다
