@@ -65,35 +65,35 @@ def compose(W,FT):
         if t>=black or not os.path.exists(f'{W}/raw/{n:05d}.png'):   # 검은 화면 "시간 초과"
             im=Image.new('RGBA',(1080,1920),(6,6,10,255));d=ImageDraw.Draw(im);a=min(1,(t-black)/.12);sz=int(150*(1+.5*(1-a)))
             d.text((540,880),"TIME'S UP" if EN else '시간 초과',font=ImageFont.truetype(KB,sz),fill=(255,60,70),anchor='mm',stroke_width=6,stroke_fill=(0,0,0))
-            d.text((540,1030),"Black Ray's intro… next time!" if EN else '블랙레이 소개는 다음 기회에…',font=ImageFont.truetype(K9,50),fill=(220,225,240),anchor='mm')
+            d.text((475,1030),"Black Ray's intro… next time!" if EN else '블랙레이 소개는 다음 기회에…',font=ImageFont.truetype(K9,50),fill=(220,225,240),anchor='mm')
             l=cur(t)
-            if l and l['shot']=='black' and EN:d.text((540,1560),l['en'],font=ImageFont.truetype(K9,64),fill=(255,255,255),anchor='mm',stroke_width=7,stroke_fill=(0,0,0))
-            elif l and l['shot']=='black':d.text((540,1560),l['ko'],font=ImageFont.truetype(K9,64),fill=(255,255,255),anchor='mm',stroke_width=7,stroke_fill=(0,0,0));d.text((540,1640),l['en'],font=ImageFont.truetype(K9,32),fill=(200,215,255),anchor='mm',stroke_width=4,stroke_fill=(0,0,0))
-            if t>T['total']-1.0:d.text((540,1800),'cityarcade21.com',font=ImageFont.truetype(K9,44),fill=(235,242,255),anchor='mm')
+            if l and l['shot']=='black' and EN:d.text((475,1300),l['en'],font=ImageFont.truetype(K9,64),fill=(255,255,255),anchor='mm',stroke_width=7,stroke_fill=(0,0,0))
+            elif l and l['shot']=='black':d.text((475,1300),l['ko'],font=ImageFont.truetype(K9,64),fill=(255,255,255),anchor='mm',stroke_width=7,stroke_fill=(0,0,0));d.text((475,1380),l['en'],font=ImageFont.truetype(K9,32),fill=(200,215,255),anchor='mm',stroke_width=4,stroke_fill=(0,0,0))
+            if t>T['total']-1.0:d.text((475,1480),'cityarcade21.com',font=ImageFont.truetype(K9,44),fill=(235,242,255),anchor='mm')
         else:
             im=Image.open(f'{W}/raw/{n:05d}.png').convert('RGBA')
             top=Image.new('RGBA',(1080,380),(5,8,20,0));g=Image.linear_gradient('L').rotate(180).resize((1080,380));top.putalpha(Image.eval(g,lambda v:int(v*.5)));im.alpha_composite(top)
             bot=Image.new('RGBA',(1080,700),(5,8,20,0));g=Image.linear_gradient('L').resize((1080,700));bot.putalpha(Image.eval(g,lambda v:int(v*.8)));im.alpha_composite(bot,(0,1220))
-            d=ImageDraw.Draw(im);d.text((540,215),'CITY ARCADE Cast Intro' if EN else 'CITY ARCADE 출연진 소개',font=ImageFont.truetype(K9,42),fill=(235,240,255),anchor='mm',stroke_width=4,stroke_fill=(5,8,20))
+            d=ImageDraw.Draw(im);d.text((540,385),'CITY ARCADE Cast Intro' if EN else 'CITY ARCADE 출연진 소개',font=ImageFont.truetype(K9,42),fill=(235,240,255),anchor='mm',stroke_width=4,stroke_fill=(5,8,20))
             l=cur(t)
             if l:
-                col=COL[l['id']];nm=(NAME_EN if EN else NAME)[l['id']];f=ImageFont.truetype(K9,44);w=d.textlength(nm,font=f)+56
-                d.rounded_rectangle((540-w/2,1395,540+w/2,1465),radius=35,fill=col+(255,));d.text((540,1430),nm,font=f,fill=(255,255,255),anchor='mm')
-                f=ImageFont.truetype(K9,64);words=((l['en']+('—' if l['ko'].endswith('—') else '')) if EN else l['ko']).split(' ');rows=[''];
-                for wd in words:
-                    s=(rows[-1]+' '+wd).strip()
-                    if d.textlength(s,font=f)>960:rows.append(wd)
-                    else:rows[-1]=s
-                y=1545
-                for r in rows:d.text((540,y),r,font=f,fill=(255,255,255),anchor='mm',stroke_width=7,stroke_fill=(0,0,0));y+=82
-                if EN:return im.convert('RGB').save(f'{W}/frames/f_{n:05d}.jpg',quality=90) or n
-                fe=ImageFont.truetype(K9,30);en=l['en']+('—' if l['ko'].endswith('—') else '')
-                ws=en.split(' ');er=['']
-                for wd in ws:
-                    s=(er[-1]+' '+wd).strip()
-                    if d.textlength(s,font=fe)>960:er.append(wd)
-                    else:er[-1]=s
-                for r in er:d.text((540,y),r,font=fe,fill=(200,220,255),anchor='mm',stroke_width=4,stroke_fill=(0,0,0));y+=40
+                # 릴스 글자 안전 영역(y 340~1550, 아래쪽 x 60~890)에 맞춤: 가운데 x 475, 폭 800, 맨 아래 1530(2026-12-13 사용자: 릴스에서 자막이 캡션과 겹침)
+                X=475;MW=800
+                def wrap(txt,f):
+                    rows=['']
+                    for wd in txt.split(' '):
+                        s=(rows[-1]+' '+wd).strip()
+                        if d.textlength(s,font=f)>MW and rows[-1]:rows.append(wd)
+                        else:rows[-1]=s
+                    return rows
+                f=ImageFont.truetype(K9,60);fe=ImageFont.truetype(K9,30);en=l['en']+('—' if l['ko'].endswith('—') else '')
+                rows=wrap(en if EN else l['ko'],f);er=[] if EN else wrap(en,fe)
+                y=1530-len(er)*40-len(rows)*76+38   # 첫 줄 가운데
+                col=COL[l['id']];nm=(NAME_EN if EN else NAME)[l['id']];fn=ImageFont.truetype(K9,44);w=d.textlength(nm,font=fn)+56;cy=y-38-50
+                d.rounded_rectangle((X-w/2,cy-35,X+w/2,cy+35),radius=35,fill=col+(255,));d.text((X,cy),nm,font=fn,fill=(255,255,255),anchor='mm')
+                for r in rows:d.text((X,y),r,font=f,fill=(255,255,255),anchor='mm',stroke_width=7,stroke_fill=(0,0,0));y+=76
+                y+=-38+20
+                for r in er:d.text((X,y),r,font=fe,fill=(200,220,255),anchor='mm',stroke_width=4,stroke_fill=(0,0,0));y+=40
         im.convert('RGB').save(f'{W}/frames/f_{n:05d}.jpg',quality=90);return n
     global _F;_F=frame
     with Pool(os.cpu_count()) as P:P.map(_call,range(N),chunksize=4)
