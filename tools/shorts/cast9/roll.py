@@ -67,7 +67,7 @@ def compose(W,FT):
             d.text((540,880),"TIME'S UP" if EN else '시간 초과',font=ImageFont.truetype(KB,sz),fill=(255,60,70),anchor='mm',stroke_width=6,stroke_fill=(0,0,0))
             d.text((475,1030),"Black Ray's intro… next time!" if EN else '블랙레이 소개는 다음 기회에…',font=ImageFont.truetype(K9,50),fill=(220,225,240),anchor='mm')
             l=cur(t)
-            if l and l['shot']=='black' and EN:d.text((475,1300),l['en'],font=ImageFont.truetype(K9,64),fill=(255,255,255),anchor='mm',stroke_width=7,stroke_fill=(0,0,0))
+            if l and l['shot']=='black' and EN:d.text((475,1300),l['en'],font=ImageFont.truetype(K9,64),fill=(255,255,255),anchor='mm',stroke_width=7,stroke_fill=(0,0,0));d.text((475,1380),l['ko'],font=ImageFont.truetype(K9,32),fill=(200,215,255),anchor='mm',stroke_width=4,stroke_fill=(0,0,0))
             elif l and l['shot']=='black':d.text((475,1300),l['ko'],font=ImageFont.truetype(K9,64),fill=(255,255,255),anchor='mm',stroke_width=7,stroke_fill=(0,0,0));d.text((475,1380),l['en'],font=ImageFont.truetype(K9,32),fill=(200,215,255),anchor='mm',stroke_width=4,stroke_fill=(0,0,0))
             if t>T['total']-1.0:d.text((475,1480),'cityarcade21.com',font=ImageFont.truetype(K9,44),fill=(235,242,255),anchor='mm')
         else:
@@ -91,7 +91,7 @@ def compose(W,FT):
                         else:rows[-1]=s
                     return rows
                 f=ImageFont.truetype(K9,60);fe=ImageFont.truetype(K9,30);en=l['en']+('—' if l['ko'].endswith('—') else '')
-                rows=wrap(en if EN else l['ko'],f);er=[] if EN else wrap(en,fe)
+                rows=wrap(en if EN else l['ko'],f);er=wrap(l['ko'] if EN else en,fe)   # 영어판은 아래에 한글 자막을 작게(2026-12-13 사용자)
                 y=1530-len(er)*40-len(rows)*76+38   # 첫 줄 가운데
                 col=COL[l['id']];nm=(NAME_EN if EN else NAME)[l['id']];fn=ImageFont.truetype(K9,44);w=d.textlength(nm,font=fn)+56;cy=y-38-50
                 d.rounded_rectangle((X-w/2,cy-35,X+w/2,cy+35),radius=35,fill=col+(255,));d.text((X,cy),nm,font=fn,fill=(255,255,255),anchor='mm')
