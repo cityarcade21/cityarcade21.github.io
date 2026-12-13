@@ -6,6 +6,7 @@
  // 게임 모델은 몸 메시가 옷 속에서 잘려 있어 발이 바닥에 묻힘 → 모든 메시의 가장 낮은 점으로 다시 세움
  MS.forEach(m=>{let mn=1e9;for(const me of m.M.meshes)for(const p of me.pos)mn=Math.min(mn,Array.isArray(p)?p[1]:1e9);if(mn<1e8){m.g2.userData.y0=-mn*0.1+0.003;m.g2.position.y=m.g2.userData.y0}});
  MS.forEach((m,i)=>{if(i>=3&&m.BB.pelvis)m.BB.pelvis.userData.p0=m.BB.pelvis.position.clone()});
+ MS.forEach(m=>m.g2.traverse(o=>{if(o.name=='gown_seat')o.visible=false}));   // 베스 드레스의 앉은 자세용 치마 조각은 숨김
  window.YRESET=()=>MS.forEach((m,i)=>{m.g2.position.y=m.g2.userData.y0;if(i>=3&&m.BB.pelvis&&m.BB.pelvis.userData.p0)m.BB.pelvis.position.copy(m.BB.pelvis.userData.p0);m.g2.updateWorldMatrix(true,true)});
  const keep=new Set([floor,...MS.map(m=>m.g2)]);sc.children.forEach(o=>{if(o.isLight&&!o.isPointLight)keep.add(o);if(o.isLight&&o.target)keep.add(o.target)});
  const tex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=8;return t};

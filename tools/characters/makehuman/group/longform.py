@@ -113,7 +113,7 @@ def v10():
     # 1 픽시의 복수: 손가락을 튕기자 회색 가루가 셋을 휘감음
     px = [1.0, 0.3, -110]; tri = {0: [-0.7, -0.2, 70], 1: [-0.3, -0.6, 60], 2: [-0.75, -0.95, 55]}
     P = {3: pose(face_(tri[1], 1.4), None, RA('SNAP'), (('glare', 1),)), 0: pose(face_(px, 1.5), LA('STOP'), RA('STOP'), (('wide', 1),)),
-         1: pose(face_(px, 1.5), BA('EYESCOVER')[0], BA('EYESCOVER')[1], (('wide', 1),)), 2: pose(face_(px, 1.5), None, RA('PUSH2'), (('frown', 1),))}
+         1: pose(face_(px, 1.5), LA('GASP'), None, (('wide', 1),)), 2: pose(face_(px, 1.5), None, RA('PUSH2'), (('frown', 1),))}
     SH('10-1 픽시의 복수', {**tri, 3: px}, P, "SET('roof',{dust:[-0.55,-0.55,0.75]});", (0.8, 1.45, 3.1),
        pts=[[-1.2, 1.8, -0.9], [1.1, 1.75, 0.3], [-1.0, 0.0, -0.2], [1.1, 0.0, 0.3]], sub=("K: Pixie, don't—", "K: 픽시, 하지—"))
     # 2 신호 없음: K는 휴대폰을 높이 들고, 베스는 책상다리로 립스틱
@@ -191,7 +191,7 @@ def v20():
     bp = [0.3, -1.12, 180]
     P = {6: pose(W(bp, [-0.05, 1.05, 0.35]), None, (arm([-0.15, -0.3, 0.9], [-0.8, -1, 0], [0, 0.4, 0.9], [0.1, 0.9, 0.3]), 'phone'), lean=(12, 0, 0))}
     SH('20-4 블랙레이의 문자', {6: bp}, P, "SET('dorm');" + YO(6, SITCH) + "PHONE(6,'r',%s,0);" % json.dumps(W(bp, [0, 1.4, 0.2])), (1.5, 1.3, -0.1), (0.3, 0.95, -1.4), 46,
-       sub=('BLACKRAY: She always replies. Even if it\'s just "no."', 'BLACKRAY: 걔는 늘 답해. "싫어"라도.'))
+       sub=('BLACKRAY: She always replies. Even if it\'s just "no."', '블랙레이: 걔는 늘 답해. "싫어"라도.'))
     # 5 아무 데도 없는 곳: 네이비스의 화면, 빨간 점
     npl = [0.0, -0.62, 180]
     P = {7: pose([0.1, 1.45, -1.6], None, None)}
