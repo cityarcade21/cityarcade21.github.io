@@ -4,6 +4,14 @@
 2026-12-04에 사용량을 줄이려고 짧게 나눴습니다. **이 문서만 읽고 시작하고, 아래 "주제별 문서"는 그 주제를 고칠 때만 읽습니다.**
 
 
+## 배스얼굴개선1 → "배스얼굴2"(Fable) 인수인계 (2026-12-14 02시 50분)
+- 브랜치 `claude/stoic-planck-bzo5j7`. 사용자 요청 "배스얼굴2세션을 페이블로 열어서 재시도" → **감독판 베스 윗니·귀 후보 A~D를 다시 만들어 보여 주고 번호로 고르게 하기**(앞 시안: 윗니 A 조금 밝게 / B 밝게+그늘 고르게(권장) / C B+이 뒤로 / D 아주 하얗게, 귀 A 끝 둥글게 / B A+작게 / C 더 둥글게+머리에 붙임(권장) / D C+작게 — 차이가 작아 잘 안 보였음. 고른 뒤 make_princess.py 끝 주름 펴기 자리에 넣기
+- 모델 다시 만들기(약 1분): `bash tools/characters/makehuman/princess/make_all.sh <스크래치>/pw` → `<스크래치>/pw/out/princess.json`(주름 펴기 C + 안어색 3회가 make_princess.py 끝에서 저절로 들어감)
+- 감독판 촬영 도구: `git archive origin/claude/keen-gauss-tlavo7 tools/characters/makehuman/group tools/characters/makehuman/gallery | tar -x -C <스크래치>/grp` → 장면 json(R 0.62, angs [0], pre=room_concrete.js+bounce.js, poses [{look, fm:[["smug",.6],["talk",1]]}], FACES.talk={'mouth-open':.11,'mouth-pursing':.15}, cam, tgt, fov) → `python3 group/mk.py <저장소>/tools/characters/makehuman <장면.json> <spec>` → `GD=<저장소>/tools/characters/makehuman/gallery MHDIRS=<모델폴더> MODELS=princess.json VW VH node group/group.js <저장소> <접두어> <spec>`. 베스는 z 0.62에 서서 -z 쪽을 봄. 입 tgt [0,1.48,.62], 얼굴 [0,1.50,.62], 귀 3/4 cam [0.5,1.47,0.3]
+- 도구 `tools/characters/makehuman/bess_face.py`: `teeth <json> <json> <이 그림> <저장 그림> 밝기 고르게 뒤로`, `ear <json> <json> 위둥글게 크기 붙이기`(귀 점은 UV (.853,.63/.35) 둘레 + |x|>.5)
+- **주의**: princess 출력의 teeth.jpg 등은 저장소 파일(room1009/outfits/teeth.jpg = 케이 이)로 가는 바로가기. 복사할 때 `cp -rL`, 그림을 쓸 때 바로가기면 먼저 지우기(teeth 명령은 고침). 베스 이 그림은 따로 이름(p_teeth.jpg 등)으로 저장하고 teeth 조각 tex를 바꿀 것
+- 게임 베스 ①~④(피부·볼·표정·턱) 시안은 사용자 답 없음 → 하지 않음
+
 ## 배스얼굴개선1 (2026-12-14)
 - 브랜치 `claude/stoic-planck-bzo5j7`. **감독판 베스 주름 펴기 C 넣음**: `princess/make_princess.py` 끝에서 저절로 nasolabial.py가 돈다(게임용으로 다시 만들 때는 `NOWRINKLE=1`). 감독판 세션은 group README 순서대로 베스를 다시 만들면 저절로 들어감. 이어서 안어색 3회(입꼬리 아래 그늘·아랫입술 밑 골·턱선 윤곽·아래 속눈썹 짧게·다크서클)도 같은 자리에 넣음. 남긴 것: 눈 밑 눈구멍 모양 그늘 약간, 말할 때 회색 윗니 줄(감독판 말하기 입 값 그대로), 뾰족한 귀(EAR 값)
 - 게임 베스 얼굴 후보(①피부 ②볼 ③표정 ④턱, 각 A~D)는 시안만 보냄, 사용자 답 없음 → 하지 않음. 도구 `tools/characters/makehuman/bess_face.py`(skin·blush·morph(케이 표정 morph를 UV로 옮김)·jaw). 넣으려면 옷 3벌 json(hero·suit·longtee_game)에 같이 넣고 index.html kayFace의 `M.fid!=='kay'` 조건을 베스까지 넓혀야 함
