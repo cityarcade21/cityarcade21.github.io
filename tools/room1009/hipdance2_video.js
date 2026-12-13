@@ -55,4 +55,4 @@ ims=[Image.open(f).convert('RGB').resize((195,422)) for f in sys.argv[2:]]
 c=Image.new('RGB',(195*len(ims),422))
 for i,im in enumerate(ims):c.paste(im,(i*195,0))
 c.save(sys.argv[1])`,out.replace('.mp4','_s.png'),...pick.map(f=>path.join(tmp,f))])}
-if(process.env.KEEP){fs.mkdirSync(process.env.KEEP,{recursive:true});for(const f of fs.readdirSync(tmp))fs.renameSync(path.join(tmp,f),path.join(process.env.KEEP,f))}fs.rmSync(tmp,{recursive:true,force:true});console.log('saved',out,secs.toFixed(1)+'s',wav?'sound':'nosound')})();
+if(process.env.KEEP){fs.mkdirSync(process.env.KEEP,{recursive:true});for(const f of fs.readdirSync(tmp))fs.renameSync(path.join(tmp,f),path.join(process.env.KEEP,f))}if(process.env.FRAMES){fs.mkdirSync(process.env.FRAMES,{recursive:true});for(const f of fs.readdirSync(tmp))if(f.endsWith('.png'))fs.copyFileSync(path.join(tmp,f),path.join(process.env.FRAMES,f))}fs.rmSync(tmp,{recursive:true,force:true});   /* FRAMES=<폴더>: 낱장도 남김(점검용) */console.log('saved',out,secs.toFixed(1)+'s',wav?'sound':'nosound')})();
