@@ -57,12 +57,12 @@ const SETUP=async({C,specs,mouth,NAME,COL})=>{const G=__GP,T=G.T,sm=x=>x<=0?0:x>
  const LA=(a,b,k)=>{if(typeof a==='number'&&typeof b==='number')return a+(b-a)*k;if(Array.isArray(a)||Array.isArray(b)){const A=a||[],B=b||[],n=Math.max(A.length,B.length),r=[];for(let i=0;i<n;i++)r.push(LA(A[i]||0,B[i]||0,k));return r}
   if((a&&typeof a==='object')||(b&&typeof b==='object')){if(!(a&&typeof a==='object')||!(b&&typeof b==='object'))return k<.5?a:b;const r={};for(const q of new Set([...Object.keys(a),...Object.keys(b)]))r[q]=LA(a[q],b[q],k);return r}return k<.5?a:b};
  const LR=(a,b,k)=>({r:a.r+(b.r-a.r)*k,f:a.f+(b.f-a.f)*k,e:a.e+(b.e-a.e)*k,t:a.t+(b.t-a.t)*k});
- // 말풍선
+ // 자막(말풍선 아님, 2026-12-13 사용자): 릴스 글자 안전 영역 아래쪽 x 60~890, 아랫선 y 1540(1080×1920 기준)
  const bub=document.createElement('div');bub.id='bub';document.body.appendChild(bub);
- const st=document.createElement('style');st.textContent=`#t{display:none}#bub{position:absolute;left:28px;right:28px;top:118px;z-index:5;opacity:0;transition:none;text-align:center}
-  #bub .b{display:inline-block;max-width:92%;background:rgba(255,255,255,.95);border-radius:22px;padding:12px 20px 12px;box-shadow:0 4px 14px rgba(0,0,0,.25);position:relative}
-  #bub .n{display:inline-block;color:#fff;font:800 15px/1 Arial,sans-serif;letter-spacing:2px;padding:5px 10px;border-radius:10px;margin-bottom:7px}
-  #bub .e{font:700 23px/1.22 Arial,sans-serif;color:#1d1d26}#bub .k{font:500 15px/1.3 'Noto Sans KR','WenQuanYi Zen Hei',sans-serif;color:#555;margin-top:5px}`;document.head.appendChild(st);
+ const st=document.createElement('style');st.textContent=`#t{display:none}#bub{position:absolute;left:30px;width:415px;bottom:190px;z-index:5;opacity:0;text-align:center}
+  #bub .n{display:inline-block;color:#fff;font:800 12px/1 Arial,sans-serif;letter-spacing:2px;padding:4px 8px;border-radius:7px;margin-bottom:6px}
+  #bub .e{font:800 22px/1.2 Arial,sans-serif;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000,0 2px 6px rgba(0,0,0,.8);-webkit-text-stroke:.6px #000}
+  #bub .k{font:700 15px/1.3 'WenQuanYi Zen Hei',sans-serif;color:#fff;margin-top:4px;-webkit-text-stroke:.5px #000;text-shadow:0 0 2px #000,0 0 3px #000,0 0 4px #000,0 1px 5px rgba(0,0,0,.9)}`;document.head.appendChild(st);
  const tracks=mouth.map(m=>{const F=Mouth.feats(new Float32Array(m.pcm),16000,60),tr=Mouth.track(F,60,.8);return {...m,open:tr.open,round:tr.round}});
  // 효과(불꽃·연기·물보라)
  const fxo=[];for(const f of C.fx||[]){const n=f.k==='splash'?90:f.k==='spark'?26:14,g=new T.Group(),ms=[];G.sc.add(g);
@@ -80,7 +80,7 @@ const SETUP=async({C,specs,mouth,NAME,COL})=>{const G=__GP,T=G.T,sm=x=>x<=0?0:x>
    if(f.k==='puff'){const h=hp(f.who),u=t-f.t;ms.forEach(m=>{const v=m.userData.v;m.position.set(h.x+Math.cos(m.userData.a)*u*2.4*v,h.y+.5+u*3*v,h.z+1+Math.sin(m.userData.a)*u*1.5);m.scale.setScalar(.6+u*1.8);m.material.opacity=u<0?0:Math.max(0,.75-u*.55)})}
    if(f.k==='splash'){ms.forEach(m=>{const d=m.userData,per=.9+d.v*.5,u=t<f.t0?-1:((t-f.t0+d.ph*per)%per)/per;m.position.set(d.x+Math.cos(d.a)*u*3,-1.2+Math.max(0,u*(1-u))*4*(3+d.v*4),d.z+Math.sin(d.a)*u*2);m.material.opacity=u<0?0:.9*(1-u*u)})}}
   const sh=speak||tracks.find(m=>t>=m.at-.15&&t<m.at+m.dur+.35);bub.style.opacity=sh?1:0;
-  if(sh&&bub.dataset.c!==sh.c){bub.dataset.c=sh.c;bub.innerHTML=`<div class="b"><div class="n" style="background:${COL[sh.who]}">${NAME[sh.who]}</div><div class="e">${sh.en}</div><div class="k">${sh.ko}</div></div>`}
+  if(sh&&bub.dataset.c!==sh.c){bub.dataset.c=sh.c;bub.innerHTML=`<div class="n" style="background:${COL[sh.who]}">${NAME[sh.who]}</div><div class="e">${sh.en}</div><div class="k">${sh.ko}</div>`}
   const pu=sm(t/C.dur)*C.push,cp=P0.clone().lerp(L0,pu);G.cam.position.copy(cp);G.cam.fov=c0.fov;G.cam.aspect=innerWidth/innerHeight;G.cam.updateProjectionMatrix();G.cam.lookAt(L0);
   G.sc.updateMatrixWorld(true);G.r.render(G.sc,G.cam)}};
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
