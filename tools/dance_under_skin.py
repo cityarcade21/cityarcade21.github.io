@@ -49,7 +49,7 @@ if len(sys.argv) > 2:
     add = sys.argv[2].startswith('+'); bx = [float(v) for v in sys.argv[2].lstrip('+').split(',')]; z2 = (np.abs(cen[:, 0]) < bx[0]) & (cen[:, 1] > bx[1]) & (cen[:, 1] < bx[2])
     if len(bx) > 3:                             # 4번째 값: 세 점 모두 허벅지·종아리 몫이 이 값보다 큰 면만(치마 속 허벅지. 사타구니·엉덩이는 빼기)
         leg = [i for i, n in enumerate(bb) if n in ('thigh_l', 'thigh_r', 'calf_l', 'calf_r')]; z2 &= (WW * np.isin(WI, leg)).sum(1)[FB].min(1) > bx[3]
-    zone = (zone & ~onG[FB].all(1) if add else np.zeros(len(FB), bool)) | (z2 & ~(inG if len(bx) > 3 else onG[FB].all(1)))
+    zone = (zone & ~onG[FB].all(1) if add else np.zeros(len(FB), bool)) | (z2 & ~(np.zeros(len(FB), bool) if len(bx) > 4 and bx[4] else inG if len(bx) > 3 else onG[FB].all(1)))   # 5번째 값 1: 보이는 게임 몸과 겹치는 면도 채움(몸 톱니 가장자리에 가는 틈이 보일 때. offknit '+3,-2.5,0.49,0.5,1')
 else: zone = zone & ~onG[FB].all(1)
 if len(sys.argv) > 3:                            # 3번째 인자 'x,y,z': |x|<x, y보다 낮고 z보다 앞인 면은 빼기(가슴 앞: 채운 살이 드레스 앞판을 뚫고 나옴). 예: cocktail '+3,-0.3,1.18,0.6' 1.7,5.4,0.3
     ex = [float(v) for v in sys.argv[3].split(',')]; zone &= ~((np.abs(cen[:, 0]) < ex[0]) & (cen[:, 1] < ex[1]) & (cen[:, 1] > 2) & (cen[:, 2] > ex[2]))
