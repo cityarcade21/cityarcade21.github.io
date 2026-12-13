@@ -33,7 +33,7 @@ window.COVER1=(i,s,kind,o)=>{use(i);o=o||{};const {BB,T,g2}=__S;g2.updateWorldMa
   const x=(a*a-b*b+dd*dd)/(2*dd),h=Math.sqrt(Math.max(0,a*a-x*x));const n=D.clone().normalize();
   const p=PE.clone();p.sub(n.clone().multiplyScalar(p.dot(n)));p.normalize();const E=n.clone().multiplyScalar(x).add(p.multiplyScalar(h));
   wdir('upperarm_'+s,E.toArray());wdir('lowerarm_'+s,D.clone().sub(E).toArray());wdir2('hand_'+s,HD.toArray(),HU.toArray().map(v=>v*(window.HUS??1)),s,o.ax?'middle_01':undefined);   // ax:1 = 손 방향을 손목→가운뎃손가락 뿌리로(뼈 꼬리 방향은 보이는 손과 약 25도 다름)
-  if(o.c!=null){const c4=o.c4??o.c+6;HANDS.__c={f:[o.c,o.c+(c4-o.c)/3,o.c+(c4-o.c)*2/3,c4],t:o.th??10,s:o.sp??-12};hand(s,'__c')}   // c 집게 굽힘·c4 새끼 굽힘(사이는 고르게)else hand(s,o.hand||(kind=='chest'?'cover':'coverflat'));g2.updateWorldMatrix(true,true);
+  if(o.c!=null){const c4=o.c4??o.c+6;HANDS.__c={f:[o.c,o.c+(c4-o.c)/3,o.c+(c4-o.c)*2/3,c4],t:o.th??10,s:o.sp??-12};hand(s,'__c')}else hand(s,o.hand||(kind=='chest'?'cover':'coverflat'));g2.updateWorldMatrix(true,true);   // c 집게 굽힘·c4 새끼 굽힘(사이는 고르게, 음수 = 펴기)
   const got=loc('hand_'+s);window.__MISS=got.distanceTo(W);window.__LOG=(window.__LOG||'')+`LOG cover ${i}${s} ${kind} miss ${got.distanceTo(W).toFixed(2)}\n`};
 // AIM(i,뼈,[dx,dy,dz] 카메라를 뼈에서 떨어뜨릴 세계 방향·거리, 목표 dy, 화각): 이번 컷 카메라를 그 뼈에 맞춤(SHOOT 값 대신)
 window.AIM=(i,bn,off,tdy,fov)=>{use(i);const {BB,T}=__S;const v=BB[bn].getWorldPosition(new T.Vector3());window.__AIM={c:[v.x+off[0],v.y+off[1],v.z+off[2]],t:[v.x,v.y+(tdy||0),v.z],fov}};

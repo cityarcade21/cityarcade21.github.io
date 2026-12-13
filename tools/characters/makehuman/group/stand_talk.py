@@ -12,7 +12,7 @@ E.shots.clear()
 T = 15.0; FPS = 24
 KK = sys.argv[4] if len(sys.argv) > 4 else None
 WHO = {'kay': 0, 'bess': 1, 'se': 2}
-LS = [2.0, 5.0, 8.0, 11.0]   # 대사 시작
+LS = json.loads(os.environ.get('LS', '[2.0, 5.0, 8.0, 11.0]'))   # 대사 시작
 PS = M.PS
 H = [[p[0], 1.5, p[1]] for p in PS]   # 머리 자리
 STC = [list(c) for c in M.STC]
@@ -25,12 +25,24 @@ K = {
     'k0': [([-1.6, 1.9, 1.6], [['wide', 0.5]], [0, 0, 0]), ([1.0, 0.5, 1.0], [['frown', 0.6]], [0, 0, 0]), ([1.6, 1.6, 1.2], [['glare', 0.6]], [0, 0, 0])],   # 두리번 · 베스는 자기 몸을 내려다봄
     'k1': [(H[1], [['wide', 0.4]], [0.03, 0, 0]), (H[2], [['wide', 0.6], ['frown', 0.4]], [0, 0, 0.03]), ([-1.4, 1.8, 1.0], [['focus', 0.6]], [0, 0, 0])],   # 베스 "What happened?"
     'k2': [(H[2], [['frown', 0.4]], [0, 0, 0]), (H[2], [['wide', 0.3]], [0, 0, 0]), (UP, [['glare', 1]], [0, 0, -0.03])],   # 세리나 위를 보며 "This is Pixie's prank."
-    'k3': [([-0.2, 0.8, 1.4], [['sad', 0.5]], [0, 0, 0.02]), (H[0], [['frown', 0.7], ['sad', 0.3]], [-0.03, 0, 0]), (H[1], [['focus', 0.5]], [0, 0, 0])],   # 베스 "What do we do?" · 케이 생각
+    'k3': [([-0.2, 0.8, 1.4], [['sad', 0.5], ['frown', 0.35]], [0, 0, 0.02]), (H[0], [['frown', 0.7], ['sad', 0.3]], [-0.03, 0, 0]), (H[1], [['focus', 0.5]], [0, 0, 0])],   # 베스 "What do we do?" · 케이 생각
     'k4': [(H[1], [['smile', 0.5]], [0.02, 0, 0.02]), (H[0], [['wide', 0.3]], [0, 0, 0]), (H[0], [['aloof', 0.6]], [0, 0, 0])],   # 케이 "Jack will figure something out."
 }
 LEAN = json.loads(os.environ.get('LEAN', '[0,0,0]'))   # 사람마다 윗몸 앞으로 숙임(도)
 LEGS = json.loads(os.environ.get('LEGS', '[0,0,0]'))   # 사람마다 다리 더 모음(도, STANDPOST 5.5도에 더함)
 LEGJS = "window.LEGADD=(i,a)=>{use(i);const {BB,qa,Z}=__S;for(const [n,sg] of [['l',1],['r',-1]]){BB['thigh_'+n].quaternion.multiply(qa(Z,-sg*a));BB['foot_'+n].quaternion.multiply(qa(Z,sg*a))}__S.g2.updateWorldMatrix(true,true)};"
+# 극장7 대사 판(VAR=C 베스 공주병 · D 케이·잭 떡밥): 키 표정·시선만 바꿈(가리기·몸 그대로)
+VARS = {
+    'C': {'k1': [None, (H[2], [['glare', 0.8], ['frown', 0.5]], None), None],   # 베스 "How dare she! I'm a princess!"
+          'k2': [None, (H[2], [['glare', 0.7]], [0, 0, 0.02]), (H[1], [['aloof', 0.8]], [0, 0, -0.02])],   # 세리나 "Not in here, you're not." 베스를 보며 시큰둥
+          'k3': [None, (H[2], [['frown', 0.8], ['wide', 0.3]], [-0.02, 0, 0]), None]},   # 베스 "Then do some magic!" 세리나에게
+    'D': {'k1': [None, (UP, [['glare', 1]], [0, 0, 0]), None],   # 베스 "That tiny brat!" 위를 노려봄
+          'k2': [None, (H[2], [['sad', 0.4]], None), ([0.9, 0.6, 1.4], [['sad', 0.7], ['frown', 0.3]], [0, 0, 0.02])],   # 세리나 "We shouldn't have laughed." 고개 숙임
+          'k3': [None, (H[0], [['wide', 0.5], ['sad', 0.4]], [-0.03, 0, 0]), None]},   # 베스 "Who's coming for us?" 케이를 봄
+}
+for n, row in VARS.get(os.environ.get('VAR', ''), {}).items():
+    for i, v in enumerate(row):
+        if v: K[n][i] = (v[0], v[1], v[2] if v[2] is not None else K[n][i][2])
 for n, ks in K.items():
     st = {i: {'look': [round(x, 3) for x in ks[i][0]], 'fm': ks[i][1], 'lean': [ks[i][2][0] + LEAN[i], ks[i][2][1], ks[i][2][2]]} for i in range(3)}
     E.S(n, [list(p) for p in PS], [None] * 3, [0, 1, 3], [0, 1, 0], 40, ["LEGADD(%d,%s);" % (i, LEGS[i]) for i in range(3) if LEGS[i]] + [M.cvjs(i, STC[i]) for i in range(3)] + ["window.__SITF=[0,0,0];"], stand=st)
@@ -38,7 +50,7 @@ M.KEYS = {n: [(PS[i], None, STC[i], ks[i][1], 0) for i in range(3)] for n, ks in
 M.KN = list(K)
 def sg(*a): return [(t0, t0 + d, x, y, 1.0) for (t0, d, x, y) in a]   # (시작, 길이, 키A, 키B)
 # 고개를 먼저 돌리고 말함: 말하는 사람은 대사 0.5초 전부터, 듣는 사람은 조금 늦게
-M.SEG = {0: sg((1.7, 0.8, 'k0', 'k1'), (4.9, 0.7, 'k1', 'k2'), (8.4, 0.9, 'k2', 'k3'), (10.3, 0.7, 'k3', 'k4')),
+M.SEG = {0: sg((1.7, 0.8, 'k0', 'k1'), (4.9, 0.7, 'k1', 'k2'), (8.4, 0.9, 'k2', 'k3'), (10.5, 0.5, 'k3', 'k4')),
          1: sg((1.3, 0.7, 'k0', 'k1'), (4.7, 0.7, 'k1', 'k2'), (7.3, 0.7, 'k2', 'k3'), (11.3, 0.8, 'k3', 'k4')),
          2: sg((1.9, 0.8, 'k0', 'k1'), (4.3, 0.7, 'k1', 'k2'), (8.0, 0.8, 'k2', 'k3'), (11.4, 0.8, 'k3', 'k4'))}
 # 목소리 세기 → 입
