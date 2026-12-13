@@ -239,6 +239,61 @@ def undereye(src, dst, k, s2=26.0):
     Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).save(dst, quality=92)
     print(dst, 'undereye', k, '최대 변화', round(float(np.abs(out - A).max()), 1))
 
+def teeth(srcj, dstj, srct, dstt, gain, flat, back):
+    # 이: 그림의 흰 이 부분을 밝게(gain)·그늘 고르게(flat, 0~1), 이 전체를 뒤로(back, 단위 dm, 입술 사이로 덜 보이게)
+    from PIL import Image
+    from scipy.ndimage import gaussian_filter
+    A = np.asarray(Image.open(srct).convert('RGB'), float)
+    mx, mn = A.max(2), A.min(2)
+    W = np.clip((mx - 40) / 40, 0, 1) * np.clip(1 - (mx - mn) / 60, 0, 1)   # 채도 낮고 밝은 곳 = 이(잇몸 빨강은 뺌)
+    W = gaussian_filter(W, 1.2)
+    L = A.mean(2, keepdims=True)
+    Lf = L + flat * (np.clip(gaussian_filter(L[..., 0], 6)[..., None], L, None) - L)
+    ivory = np.array([1.0, .97, .9])
+    out = A * (1 - W[..., None]) + W[..., None] * np.clip(Lf * gain * ivory, 0, 255)
+    Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).save(dstt, quality=92)
+    D = json.load(open(srcj))
+    if back:
+        m = next(x for x in D['meshes'] if x['name'] == 'teeth')
+        m['pos'] = [[p[0], p[1], round(p[2] - back, 5)] for p in m['pos']]
+    json.dump(D, open(dstj, 'w'), separators=(',', ':'))
+    print(dstt, 'teeth', gain, flat, back)
+
+def ear(src, dst, top, scale, flat):
+    # 귀: 위쪽 뾰족한 끝을 둥글게(top 0~1: 귀 가운데보다 위를 눌러 줄임), 크기(scale, 귀 뿌리 기준), 머리에 붙이기(flat 0~1)
+    D = json.load(open(src)); m = next(x for x in D['meshes'] if x['name'] == 'body')
+    P = np.array(m['pos'], float); U = np.array(m['uv'], float); Q = P.copy()
+    for sg, vc in ((1, .63), (-1, .35)):
+        du = np.hypot(U[:, 0] - .853, U[:, 1] - vc)
+        w = np.clip((.05 - du) / .02, 0, 1) * (P[:, 0] * sg > .5) * (P[:, 1] > 7.05) * (P[:, 1] < 7.95)
+        if w.sum() < 5: print('ear side', sg, '못 찾음'); continue
+        core = w > .99
+        c = P[core].mean(0); xr = np.percentile(np.abs(P[core, 0]), 15) * sg   # 귀 뿌리 x
+        r = Q[:, :]
+        # 위 끝 둥글게
+        h = P[core, 1].max() - c[1]
+        t = np.clip((P[:, 1] - c[1]) / h, 0, 1)
+        dy = -(P[:, 1] - c[1]) * top * .35 * t * t
+        Q[:, 1] += w * dy
+        # 크기: 뿌리 가운데 기준
+        piv = np.array([xr, c[1], c[2]])
+        Q += w[:, None] * (piv + (Q - piv) * scale - Q)
+        # 붙이기: 뿌리보다 바깥으로 나온 만큼 줄임
+        out_ = (Q[:, 0] - xr) * sg
+        Q[:, 0] -= w * sg * np.clip(out_, 0, None) * flat
+    T = np.array(m['idx']).reshape(-1, 3)
+    def vnorm(X):
+        fn = np.cross(X[T[:, 1]] - X[T[:, 0]], X[T[:, 2]] - X[T[:, 0]])
+        VN = np.zeros_like(X)
+        for j in range(3): np.add.at(VN, T[:, j], fn)
+        return VN / (np.linalg.norm(VN, axis=1, keepdims=True) + 1e-12)
+    DN = vnorm(Q) - vnorm(P); N = np.array(m['n'], float).reshape(-1, 3)
+    mv = np.abs(Q - P).max(1) > 1e-6
+    N[mv] += DN[mv]; N[mv] /= np.linalg.norm(N[mv], axis=1, keepdims=True)
+    m['pos'] = [[round(float(a), 5) for a in q] for q in Q]; m['n'] = [round(float(a), 2) for a in N.ravel()]
+    json.dump(D, open(dst, 'w'), separators=(',', ':'))
+    print(dst, 'ear', top, scale, flat, '움직인 점', int(mv.sum()), '최대', round(float(np.abs(Q - P).max()), 4))
+
 def lowlash(src, dst, k):
     # 아래 속눈썹 짧게: 아래 속눈썹 조각(눈 가운데보다 아래)을 뿌리 쪽으로 k배로 줄임(회색으로 길게 처져 눈 밑 그늘처럼 보임)
     D = json.load(open(src)); M = {m['name']: m for m in D['meshes']}
@@ -273,4 +328,6 @@ if __name__ == '__main__':
     elif c == 'smooth': smooth(a[0], a[1], *(float(x) for x in a[2:6]))
     elif c == 'lowlash': lowlash(a[0], a[1], float(a[2]))
     elif c == 'undereye': undereye(a[0], a[1], float(a[2]))
+    elif c == 'teeth': teeth(a[0], a[1], a[2], a[3], *(float(x) for x in a[4:7]))
+    elif c == 'ear': ear(a[0], a[1], *(float(x) for x in a[2:5]))
     elif c == 'tex2': tex2(a[0], a[1], *(float(x) for x in a[2:6]))
