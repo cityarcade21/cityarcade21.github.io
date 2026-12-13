@@ -28,13 +28,14 @@ window.__GRASP=(o)=>{const {T,P,solveArm}=window.__GP,PPp=P[0],K=PPp.K,W=PPp.W,B
  const pen=(names,rad,from)=>{let m=0;for(let i=from;i<3;i++){const [a,b]=seg(names[i],names[i+1]);for(let k=(i==from?1:0);k<=4;k++){const d=rad[i]-sd(a.clone().lerp(b,k/4));if(d>m)m=d}}return m};
  const LIM=o.lim||[80,105,75],R4=o.rad||[.085,.075,.062],out={};
  // 네 손가락: 끝이 앞면 왼쪽 가장자리 안쪽 줄(x=-HX+fx, z=HZ+fz)에 가깝게, 뚫지 않게 세 마디 각도를 찾음(가운데 마디가 모서리에 걸려 못 굽는 것을 첫 마디를 들어 풀어 줌)
- const FT=o.ft||[.1,.05],FL=[[-35,80],[0,110],[0,80]];
+ const AD=[0,0,0,0],FT=o.ft||[.1,.05],FS=o.fs||[-.05,0],FL=[[-35,80],[0,110],[0,80]];
  for(const f of FN){const nm=['01','02','03'].map(j=>f+'_'+j+'_r'),ftip=()=>B[nm[2]].localToWorld(tl(nm[2]).sub(h(nm[2])));
-  const setF=a=>{for(let j=0;j<3;j++)B[nm[j]].quaternion.setFromAxisAngle(K.fk.r,-a[j]*D);B[nm[0]].updateWorldMatrix(false,true)};
-  const fc=a=>{setF(a);const t=ftip().applyMatrix4(inv);let cc=(t.x+HX-FT[0])**2+(t.z-HZ-FT[1])**2;for(let i=0;i<3;i++){const [p0,p1]=seg(nm[i],nm[i+1]);for(let k=(i?0:1);k<=4;k++){const d=R4[i]-sd(p0.clone().lerp(p1,k/4));if(d>0)cc+=40*d*d}}
+  const adq=new T.Quaternion().setFromAxisAngle(palmR,((o.ad||AD)[FN.indexOf(f)]||0)*D),setF=a=>{for(let j=0;j<3;j++)B[nm[j]].quaternion.setFromAxisAngle(K.fk.r,-a[j]*D);B[nm[0]].quaternion.premultiply(adq);B[nm[0]].updateWorldMatrix(false,true)};
+  let TG=FT;const fc=a=>{setF(a);const t=ftip().applyMatrix4(inv);let cc=(t.x+HX-TG[0])**2+(t.z-HZ-TG[1])**2;for(let i=0;i<3;i++){const [p0,p1]=seg(nm[i],nm[i+1]);for(let k=(i?0:1);k<=4;k++){const d=R4[i]-sd(p0.clone().lerp(p1,k/4));if(d>0)cc+=40*d*d}}
    return cc+2e-6*(a[0]*a[0])+1e-6*(a[1]-a[2]*1.2)**2};
-  let best=null,bc=1e9;for(const a0 of [-25,-5,15,35])for(const a1 of [20,50,80,105])for(const a2 of [10,40,70]){const a=[a0,a1,a2],cc=fc(a);if(cc<bc){bc=cc;best=a}}
-  for(const st of [12,6,3,1.5])for(let n=0,mvd=true;mvd&&n<20;n++){mvd=false;for(let k=0;k<3;k++)for(const d of [st,-st]){const a=best.slice();a[k]=Math.min(FL[k][1],Math.max(FL[k][0],a[k]+d));const cc=fc(a);if(cc<bc-1e-7){bc=cc;best=a;mvd=true}}}
+  let best,bc;const find=()=>{best=null;bc=1e9;for(const a0 of [-25,-5,15,35])for(const a1 of [20,50,80,105])for(const a2 of [10,40,70]){const a=[a0,a1,a2],cc=fc(a);if(cc<bc){bc=cc;best=a}}
+  for(const st of [12,6,3,1.5])for(let n=0,mvd=true;mvd&&n<20;n++){mvd=false;for(let k=0;k<3;k++)for(const d of [st,-st]){const a=best.slice();a[k]=Math.min(FL[k][1],Math.max(FL[k][0],a[k]+d));const cc=fc(a);if(cc<bc-1e-7){bc=cc;best=a;mvd=true}}}};find();
+  if(Math.sqrt(bc)>(o.fmax??.15)){TG=[FS[0],FS[1]-HZ];find();out[f+'_side']=1}   // 앞면 가장자리에 못 닿으면 옆면 가운데(x=-HX+fs0)에 손끝을 댐
   if(Math.sqrt(bc)>(o.fmax??.15)){best=[0,0,0];for(let j=0;j<3;j++){let a=j==0?-30:0,ok=a;for(;a<=[80,105,75][j];a+=2){best[j]=a;setF(best);if(pen(nm,R4,j)>0)break;ok=a}best[j]=ok}out[f+'_lay']=1}   // 가장자리에 못 닿는 손가락(집게)은 뒷면에 닿을 때까지만 굽혀 받침
   setF(best);out[f]=best.map(x=>+x.toFixed(1)).concat(+Math.sqrt(bc).toFixed(2))}
  // 엄지
