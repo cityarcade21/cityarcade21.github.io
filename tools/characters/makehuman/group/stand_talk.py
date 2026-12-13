@@ -17,6 +17,8 @@ PS = M.PS
 H = [[p[0], 1.5, p[1]] for p in PS]   # 머리 자리
 STC = [list(c) for c in M.STC]
 STC[1] = [('r', 'chest', json.loads(os.environ.get('BSTC', '{"dy":0.04,"dz":-0.03,"hand":"coverflat"}'))), STC[1][1]]
+for i, o in enumerate(json.loads(os.environ.get('CRO', '[null,null,null]'))):   # 아래 가리기 손(전신 컷에서 세리나 손가락 틈)
+    if o is not None: STC[i] = [STC[i][0], (STC[i][1][0], 'crotch', o)]
 UP = [0.1, 2.4, -0.3]
 # 키: 사람마다 (시선, 표정, 기울기)
 K = {
@@ -53,16 +55,21 @@ M.BLKJS += TALKJS
 # 컷(시작, 끝, 사람): 모두 가까이. 카메라 = 1000+10×사람+방향(머리, 8방향 45도) / 3000+10×사람+방향(가슴 위까지, 거리 1.3) / 4000+10×사람+방향(아래에서 올려봄)
 CUTS = [(0.0, 1.5, 0), (1.5, 3.4, 1), (3.4, 4.6, 0), (4.6, 6.4, 2), (6.4, 7.7, 1), (7.7, 9.6, 1), (9.6, 10.9, 0), (10.9, 12.8, 0), (12.8, T, 2)]
 ANG = list(range(0, 360, 45))
+# 전신 컷(사용자 "너무 상반신만 나오면 안 되고 전신샷도 절반"): 짝수 컷을 전신으로. 셋 전신 GW(앞·비스듬, 높이 1.2~1.6)
+FULL = [0, 2, 4, 6, 8]
+GW = [([round(d * math.sin(math.radians(a)), 2), y, round(d * math.cos(math.radians(a)) - 0.2, 2)], [0.05, 0.9, -0.2], f) for d, f in ((3.8, 50), (4.6, 44)) for y in (1.9, 2.3) for a in (-40, -20, 0, 20, 40)]   # 1.2·1.6은 아래 손 틈이 보여(노출 14~100) 위에서 내려다봄
 def vf(f): return round(2 * math.degrees(math.atan(math.tan(math.radians(f / 2)) * (405 / 525) / (1080 / 1920))), 1)
 def cam(c, t, t0, t1):
+    if c // 1000 == 6: cc, tg, fv = GW[c % 1000]; return M.wide(cc, tg, fv)   # 셋 전신
     kind, p, d = c // 1000, (c % 1000) // 10, c % 10; a = math.radians(ANG[d])
     if kind == 1: return M.aim(p, [round(1.0 * math.sin(a), 2), 0.05, round(1.0 * math.cos(a), 2)], vf(30), 0, 'head')
     if kind == 3: return M.aim(p, [round(1.35 * math.sin(a), 2), 0.0, round(1.35 * math.cos(a), 2)], vf(34), -0.2, 'head')
+    if kind == 5: return M.aim(p, [round(2.6 * math.sin(a), 2), 0.85, round(2.6 * math.cos(a), 2)], 42, 0.0, 'pelvis')   # 한 사람 전신
     return M.aim(p, [round(0.95 * math.sin(a), 2), -0.45, round(0.95 * math.cos(a), 2)], vf(32), -0.05, 'head')   # 4: 아래에서
 def frame(t, c, t0, t1):
-    js = M.frame(t, cam(c, t, t0, t1)); i = [w for w in range(3) if talk(w, t) > 0]
+    cj = cam(c, t, t0, t1); js = M.frame(t, cj)
     tk = ''.join("TALK(%d,%.3f);" % (w, talk(w, t)) for w in range(3) if talk(w, t) > 0)
-    return js.replace("(()=>{", "(()=>{" , 1).replace("AIML(", tk + "AIML(", 1) if tk else js
+    return js.replace(cj, tk + cj, 1) if tk else js
 if __name__ == '__main__':
     MH, out, mode = sys.argv[1], sys.argv[2], sys.argv[3]
     if mode == 'sound':   # 목소리 + 방 울림 조금
@@ -81,7 +88,8 @@ if __name__ == '__main__':
         for n, (t0, t1, p) in enumerate(CUTS):
             if os.environ.get('CUTS_ONLY') and n not in eval(os.environ['CUTS_ONLY']): continue
             k = max(3, int((t1 - t0) / float(os.environ.get('STEP', 0.25))))
-            for c in [b * 1000 + 10 * p + d for b in (1, 3, 4) for d in range(8)]:
+            cs = [5000 + 10 * p + d for d in range(8)] + [6000 + g for g in range(len(GW))] if n in FULL else [b * 1000 + 10 * p + d for b in (1, 3, 4) for d in range(8)]
+            for c in cs:
                 for j in range(k + 1):
                     t = min(t0 + (t1 - t0) * j / k, T - 0.01); fr.append(frame(t, c, t0, t1)); idx.append([n, c, t])
     else:
