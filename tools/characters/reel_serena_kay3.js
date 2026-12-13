@@ -16,7 +16,7 @@ for(const [k,id,gap] of ORDER){const w=path.join(SP,k+'.wav');execFileSync('ffmp
  const s=t+gap*SLOW;vo.push([s,w]);L[k]={id,s,e:s+d};t=s+d;
  const pcm=execFileSync('ffmpeg',['-v','error','-i',w,'-ac','1','-ar','16000','-f','f32le','-'],{maxBuffer:1<<26});PCM[k]=Array.from(new Float32Array(pcm.buffer,pcm.byteOffset,pcm.length>>2));console.log(k,s.toFixed(2),'~',(s+d).toFixed(2))}
 const COAT=L.ember2.e+.45*SLOW,CLOSE=L.kay2.e+.45*SLOW,LUNGE=L.ember3.s-.15,DUR=+(process.env.DUR||(L.kay3.e+1.6*SLOW).toFixed(2));
-const SUB=[['ember1','SERENA',"Were you just looking at my chest?<br>My chest isn't small."],['kay1','K',"I didn't look.<br>What are you talking about?"],['ember2','SERENA','Wanna see?'],['kay2','K',"Oh my God! Don't!<br>Put it back on, quick!"],['ember3','SERENA','Your turn! Show me yours!'],['kay3','K','No way!']].map(([k,n,s],i,A)=>[L[k].s-.1,Math.min(L[k].e+.6,i+1<A.length?L[A[i+1][0]].s-.12:1e9),n,s]);
+const SUB=[['ember1','SERENA',"Were you just looking at <em>my chest?</em><br>My chest isn't small."],['kay1','K',"<em>I didn't look.</em><br>What are you talking about?"],['ember2','SERENA','Wanna <em>see?</em>'],['kay2','K',"<em>Oh my God!</em> Don't!<br>Put it back on, quick!"],['ember3','SERENA','<em>Your turn!</em> Show me yours!'],['kay3','K','<em>No way!</em>']].map(([k,n,s],i,A)=>[L[k].s-.1,Math.min(L[k].e+.6,i+1<A.length?L[A[i+1][0]].s-.12:1e9),n,s]);
 // 동작: h=[숙임,돌림,기울임], sp=허리[숙임,돌림,기울임], arms 목표(이름 또는 {n,d})
 // 서로 눈을 보며 시작(고개 바로). 코트를 벌릴 때도 둘이 서로 눈을 봄(2026-12-13 사용자). 코트는 GRIP(깃 끝을 잡은 자리, 코트를 다 연 상태에서 계산). mv=[x,z] 자리 옮김
 const X=[{n:'chest',d:[-1.3,.2,.5]},{n:'chest',d:[1.3,.2,.5]}];   // K 팔 엇갈려 가슴 가리기
@@ -39,10 +39,12 @@ const scene={people,title:'',rise:0,nofloor:1,cam:{z:40,y:13,ly:10,fov:34}};
  await p.addScriptTag({url:`http://127.0.0.1:${PORT}/tools/characters/mouth.js`});await p.addScriptTag({url:`http://127.0.0.1:${PORT}/tools/characters/coat_open.js`});
  await p.evaluate(`(${require('./reel_room3d.js').toString()})()`);
  await p.addStyleTag({content:`html,body{background:#1a1416!important}#t{display:none}
-  .sub{position:absolute;left:30px;right:30px;bottom:40px;text-align:center;font:800 25px/1.25 'Lilita One',Arial Black,sans-serif;color:#fff;text-shadow:0 2px 0 #000,0 0 10px rgba(0,0,0,.85);opacity:0;z-index:5}
+  @font-face{font-family:'Lilita One';src:url(/tools/characters/fonts/LilitaOne.woff2)}
+  .sub{position:absolute;left:14px;right:14px;bottom:34px;text-align:center;color:#fff;opacity:0;z-index:5}   /* 자막 D안(2026-12-13 사용자 선택): Lilita One 36 이하(한 줄이 폭에 맞게 줄임), 검정 테두리, 말한 사람 색 강조어 */
+  .sub span{display:inline-block;white-space:nowrap;font:36px/1.12 'Lilita One',sans-serif;letter-spacing:.5px;-webkit-text-stroke:6px #000;paint-order:stroke fill;text-shadow:0 4px 0 #000}.sub em{font-style:normal}.sub.e em{color:#ff7a5a}.sub.k em{color:#ffcf6a}
   .sub b{display:block;font-size:15px;letter-spacing:4px;color:#ffcf6a;margin-bottom:4px}.sub.e b{color:#ff6a4a}
   #vg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 55%,rgba(0,0,0,.45) 100%);z-index:2;pointer-events:none}`});
- await p.evaluate(SUB=>{document.body.insertAdjacentHTML('beforeend','<div id="vg"></div>'+SUB.map((s,i)=>`<div class="sub ${s[2]==='K'?'k':'e'}" id="s${i}">${s[3]}</div>`).join(''))},SUB);if(process.env.SUBCSS)await p.addStyleTag({content:process.env.SUBCSS});   // 자막 자리 시험
+ await p.evaluate(SUB=>{document.body.insertAdjacentHTML('beforeend','<div id="vg"></div>'+SUB.map((s,i)=>`<div class="sub ${s[2]==='K'?'k':'e'}" id="s${i}"><span>${s[3]}</span></div>`).join(''))},SUB);await p.evaluate(async()=>{await document.fonts.load("36px 'Lilita One'");await document.fonts.ready;for(const e of document.querySelectorAll('.sub span')){let f=36;while(e.getBoundingClientRect().width>500&&f>16){f-=.5;e.style.fontSize=f+'px'}}});if(process.env.SUBCSS)await p.addStyleTag({content:process.env.SUBCSS});   // 자막 자리 시험
  // 입 모양: 대사마다 목소리 → 초당 60칸
  await p.evaluate(({PCM,L})=>{const G=__GP,GF=100,FIST=[90,95,100,105];for(const P of G.P){const id=P.o.id,bn=P.K.M.meshes.find(m=>m.name==='body').pos.length;let body=null;P.K.root.traverse(o=>{if(o.isSkinnedMesh&&!body&&o.geometry.attributes.position.count===bn)body=o});
    P.mo=body?Mouth.setup(P.K.M,body.geometry,P.K.B.head,{id,srgb:1}):null;P.clips=[];for(const k in L)if(L[k].id===id)P.clips.push({s:L[k].s,tr:Mouth.track(Mouth.feats(new Float32Array(PCM[k]),16000,60),60,.8)})}},{PCM,L});
