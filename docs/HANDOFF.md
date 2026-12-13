@@ -6,7 +6,7 @@
 
 ## 비키니수정 → "세리나비키니2"(Fable) 인수인계 (2026-12-13)
 - 브랜치 `claude/sweet-cerf-ya05l9`(커밋 c2f18a5, 배포 전). /dance/ 세리나 회색 비키니(`chars/ember/bikini_game.json`) 고친 것: ① dance.js에서 이 옷만 ClothFix 끔(맨팔 각짐·홀터 끈 끊김 원인) ② 게임 모델 후처리 4단계(CHANGELOG "비키니수정2" 줄, 도구 `tools/characters/makehuman/outfits/game_*.py`)
-- **할 일(사용자 "페이블로 개선")**: 남은 흠 3가지 — 뒤 전신에서 엉덩이 가운데 옅은 세로선(몸 숨겨도 남음 = 천 골), 오른쪽 허리 옆 가는 끈이 가까이서 살에 묻힘, 옆에서 가까이 본 목끈 가장자리 울퉁불퉁. 면 수(14000·24700)·법선 방향 띄우기(game_cloth_offset.py)는 효과 없었음
+- 세리나비키니2(Fable, 2026-12-13)가 남은 흠 3가지를 고침(CHANGELOG "세리나비키니2" 줄: game_relax → game_cloth_hug(끈 구역만) → game_weld_normals → game_seam_flat). 배포 전. 남은 것: 뒤 윗단 한가운데 아주 작은 점 같은 패임(확대해야 보임)
 - 다시 만들기 재료: 원본은 git의 bikini_game.json(커밋 e507a5a) 또는 ember/README "재료 받기"로 make_ember.sh → kay_outfit_share.py bikini_01 → decimate(halter 8000) → textures_game
 - 찍기: `python3 -m http.server 8813` 후 30장 스크립트(시각 0.6~7.0 10개 × 각도 180·0·90, 페이지 `/dance/?t=<초>&c=ember&fit=bikini&s=1.6&b=.8` 열고 `cur.K.root.rotation.y` 바꾼 뒤 `setCam();R.render(S,cam)`, 확대는 cam.position.set(0,y,z)·lookAt). 끝나면 서버 끄기. 보낼 파일 이름에 한국 시간
 
