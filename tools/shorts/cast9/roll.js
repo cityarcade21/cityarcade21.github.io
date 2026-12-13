@@ -7,21 +7,20 @@ const W=path.resolve(process.argv[2]),PORT=process.env.PORT||8802,T=JSON.parse(f
 const POS={oak:[-3,-14,5],deepdark:[5,-11,-12],blackred:[-7.5,-9,15],navis:[1.5,-6,-5],jack:[-4.5,-3,12],ember:[6.5,-2,-15],kay:[-1.2,2,6],bess:[4.2,4,-10],pixie:[-6,5,14]};
 const CALM={pixie:{},blackred:{l:'hip',r:'hip'},oak:{l:'hip',r:'hip'},deepdark:{},jack:{l:'hip'},navis:{l:'hip',r:'hip'},ember:{l:'hip'},kay:{l:'clasp',r:'clasp'},bess:{l:'skirt',r:'skirt'}};
 // 손동작(2026-12-12 사용자: "꼼짝 않고 있으니 어색, 가끔 움직이고 손동작도"). 줄 번호: [[대사 안 비율, {팔}],..] → 대사 끝 0.3초 뒤 평소 자세로
-const GEST={0:[[.05,{r:'fwd'}],[.6,{l:'fwd',r:'fwd'}]],2:[[0,{r:'fwd'}]],3:[[0,{l:'shrug',r:'shrug'}]],4:[[.05,{r:'chest'}],[.5,{r:'fwd'}]],5:[[0,{l:'point'}]],6:[[0,{l:'hip',r:'hip'}]],
- 7:[[0,{l:'wave'}],[.5,{l:'chest'}]],8:[[0,{l:'fold',r:'fold'}]],9:[[0,{l:'wave'}]],11:[[0,{l:'fold',r:'fold'}]],12:[[0,{r:'fwd'}]],13:[[.3,{r:'fwd'}]],14:[[0,{l:'fold',r:'fold'}]],
- 15:[[.5,{r:'fwd'}]],16:[[.05,{r:'chest'}],[.5,{r:'fwd'}]],17:[[0,{r:'chin'}]],18:[[0,{l:'hip',r:'hip'}],[.5,{l:'present',r:'chest'}]],19:[[0,{l:'fwd',r:'fwd'}]],20:[[0,{r:'fwd'}]]};
+const GEST={0:[[.05,{r:'fwd'}],[.6,{l:'fwd',r:'fwd'}]],2:[[0,{r:'fwd'}]],3:[[0,{l:'shrug',r:'shrug'}]],4:[[.3,{l:'hip'}]],5:[[0,{l:'point'}]],6:[[0,{l:'fold',r:'fold'}]],
+ 7:[[0,{l:'wave'}],[.5,{l:'chest'}]],8:[[0,{l:'fold',r:'fold'}]],9:[[0,{l:'wave'}]],11:[[.45,{r:'chin'}]],12:[[0,{r:'fwd'}]],13:[[0,{l:'fold',r:'fold'}]],14:[[0,{r:'fwd'}]],
+ 15:[[.3,{r:'fwd'}]],16:[[0,{l:'fold',r:'fold'}]],17:[[.05,{r:'chest'}],[.5,{r:'fwd'}]],18:[[0,{l:'clasp',r:'clasp'}]],19:[[0,{l:'hip',r:'hip'}],[.5,{l:'present',r:'chest'}]],20:[[0,{l:'fwd',r:'fwd'}]],21:[[0,{r:'fwd'}]]};
 // 듣는 사람: 가끔 자세 바꿈·반응 [대사 번호, 그 대사 시작에서 몇 초, 인물, {팔}|'alt'] (빈 {}는 평소 자세로)
 const ALT={pixie:{l:'hip'},blackred:{l:'fold',r:'fold'},oak:{l:'clasp',r:'clasp'},deepdark:{l:'hip'},jack:{l:'hip',r:'hip'},navis:{l:'fold',r:'fold'},ember:{l:'fold',r:'fold'},kay:{l:'hip',r:'hip'},bess:{l:'clasp',r:'clasp'}};
-const REACT=[[2,0,'kay',{r:'face'}],[4,-.4,'kay',{}],[3,.4,'navis','alt'],[7,0,'kay','alt'],[8,0,'pixie',{l:'hip'}],[10,0,'jack','alt'],[11,0,'ember','alt'],[12,0,'bess',{r:'face'}],[13,0,'bess',{}],
- [13,0,'navis',{}],[14,.3,'deepdark',{l:'hip',r:'hip'}],[15,0,'jack',{}],[15,0,'ember',{}],[16,.3,'kay',{r:'chin'}],[17,0,'blackred','alt'],[18,0,'kay',{}],[18,.3,'oak','alt']];
-// 편하게 움직이기(2026-12-12 사용자: "제자리에만 서 있지 말고 가끔 편하게"): [대사 번호, 몇 초 뒤, 인물, 옆 dx, 앞 dz, 몸 돌림, 걸리는 초]
+const REACT=[[2,0,'kay',{r:'face'}],[4,-.4,'kay',{}],[3,.4,'navis','alt'],[7,0,'kay','alt'],[8,0,'pixie',{l:'hip'}],[10,0,'jack','alt'],[11,0,'ember','alt'],[13,0,'bess',{r:'face'}],[15,0,'bess',{}],
+ [14,0,'navis',{}],[16,.3,'deepdark',{l:'hip',r:'hip'}],[17,0,'jack',{}],[17,0,'ember',{}],[17,.3,'kay',{r:'chin'}],[18,.5,'blackred','alt'],[19,0,'kay',{}]];
 // 움직임(2026-12-12 사용자: "미끄러지듯 2D 같다, 블랙레이가 사람을 뚫고 나옴") → 몸 돌리기(turn)와 진짜 걷기(walk: 가는 쪽으로 돌아서 팔다리 저으며 걷고 다시 돌아섬)
 // turn: [대사 번호, 몇 초 뒤, 인물, 'turn', 몸 돌림 더함(도), 걸리는 초] / walk: [대사 번호, 몇 초 뒤, 인물, 'walk', [[x,z],..] 지나갈 자리, 끝 몸 돌림]
-const MOVE=[[4,.4,'jack','turn',-22,.8],[5,0,'kay','turn',-14,.5],[7,.3,'ember','turn',16,.8],[10,.1,'kay','walk',[[-3.7,4]],10],[13,0,'navis','turn',14,.8],
- [13,.2,'jack','turn',22,.8],[16,.4,'ember','turn',-28,.8],[16,.8,'deepdark','turn',-14,.8],[17,0,'oak','turn',-12,.6],
- [19,.3,'blackred','walk',[[-11.8,-7.5],[-12,2.5],[-7.2,6.3]],12]];   // 블랙레이: 무리 바깥(왼쪽)으로 돌아 픽시가 비운 앞자리로
+const MOVE=[[4,.4,'jack','turn',-22,1.2],[5,0,'kay','turn',-14,.8],[7,.3,'ember','turn',16,1.2],[10,.1,'kay','walk',[[-3.7,4]],10],[13,0,'navis','turn',14,1.2],
+ [15,.2,'jack','turn',22,1.2],[17,.4,'ember','turn',-28,1.2],[17,.8,'deepdark','turn',-14,1.2],[18,0,'oak','turn',-12,1.0],
+ [20,.3,'blackred','walk',[[-11.8,-7.5],[-12,2.5],[-7.2,6.3]],12]];   // 블랙레이: 무리 바깥(왼쪽)으로 돌아 픽시가 비운 앞자리로
 const FLY=9;   // 픽시: "안녕~!"과 함께 날아서 나감
-const WAVE=[19,0];   // "시간 끝! 다들 수고했어!"에서 블랙레이 빼고 다 같이 손 흔들기
+const WAVE=[20,0];   // "시간 끝! 다들 수고했어!"에서 블랙레이 빼고 다 같이 손 흔들기
 const BLACK=T.lines.find(l=>l.shot==='black').s-.25,N=Math.ceil(BLACK*FPS);
 // 소리 다섯 띠(mouth_talk.js와 같음)
 function fft(re,im){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){[re[i],re[j]]=[re[j],re[i]];[im[i],im[j]]=[im[j],im[i]]}}
@@ -90,12 +89,12 @@ const scene={people,title:'',cam:{z:100,y:31,ly:12.5,fov:19}};
   const blocked=(cp,h,id,t)=>{for(const P of G.P){const o=P.o.id;if(o===id||(o==='pixie'&&t>FL.t+FL.d))continue;const s=stAt(o,t),top=P.b.y+P.hoff[1]+2.2;
     for(let q=1;q<20;q++){const f=q/20;for(const dy of [0,-3]){const X=cp[0]+(h[0]-cp[0])*f,Y=cp[1]+(h[1]+dy-cp[1])*f,Z=cp[2]+(h[2]-cp[2])*f;if(Y<top&&Math.hypot(X-s.x,Z-s.z)<1.9)return true}}}return false};
   const shot=k=>{const l=lines[k];if(l._c)return l._c;const t=l.s+.2;TNOW=t;const h=Hd(l.id),d0=[WIDE.p[0]-h[0],WIDE.p[1]-h[1],WIDE.p[2]-h[2]],n=Math.hypot(...d0),u=d0.map(v=>v/n),sy=stAt(l.id,t).y,sg=sy>=0?1:-1;
-   let best=null;for(const a of [22*sg,12*sg,0,-12*sg,-22*sg]){const c=Math.cos(a*DG),sn=Math.sin(a*DG),dx=u[0]*c+u[2]*sn,dz=-u[0]*sn+u[2]*c,cp=[h[0]+dx*33,h[1]+u[1]*33,h[2]+dz*33];if(!blocked(cp,h,l.id,t)){best=a;break}}
+   let best=null;for(const a of [0,8*sg,-8*sg,14*sg,-14*sg]){const c=Math.cos(a*DG),sn=Math.sin(a*DG),dx=u[0]*c+u[2]*sn,dz=-u[0]*sn+u[2]*c,cp=[h[0]+dx*33,h[1]+u[1]*33,h[2]+dz*33];if(!blocked(cp,h,l.id,t)){best=a;break}}
    return l._c={a:best==null?0:best,dir:k%2?1:-1}};
-  const close=(k,t)=>{const l=lines[k],c=shot(k);TNOW=t;const h=Hd(l.id),d0=[WIDE.p[0]-h[0],WIDE.p[1]-h[1],WIDE.p[2]-h[2]],n=Math.hypot(...d0),u=d0.map(v=>v/n),a=(c.a+c.dir*3*Math.min(2,(t-l.s)))*DG,cs=Math.cos(a),sn=Math.sin(a);
+  const close=(k,t)=>{const l=lines[k],c=shot(k);TNOW=t;const h=Hd(l.id),d0=[WIDE.p[0]-h[0],WIDE.p[1]-h[1],WIDE.p[2]-h[2]],n=Math.hypot(...d0),u=d0.map(v=>v/n),a=(c.a+c.dir*1*Math.min(3,(t-l.s)))*DG,cs=Math.cos(a),sn=Math.sin(a);
    const dx=u[0]*cs+u[2]*sn,dz=-u[0]*sn+u[2]*cs;return {p:[h[0]+dx*33,h[1]+u[1]*33,h[2]+dz*33],l:[h[0],h[1]-2.4,h[2]]}};
-  const wideAt=t=>{const a=Math.sin(t*.15)*6*DG;return {p:[100*Math.sin(a),31,100*Math.cos(a)],l:[0,12.5,0]}};   // 넓게 볼 때도 천천히 좌우로
-  const dur=l=>l.shot==='whip'?.22:l.shot==='wide'?.8:.55,mix=(a,b,k)=>({p:a.p.map((x,i)=>x+(b.p[i]-x)*k),l:a.l.map((x,i)=>x+(b.l[i]-x)*k)});
+  const wideAt=t=>{const a=Math.sin(t*.1)*3*DG;return {p:[100*Math.sin(a),31,100*Math.cos(a)],l:[0,12.5,0]}};   // 넓게 볼 때도 천천히 좌우로
+  const dur=l=>l.shot==='whip'?.5:l.shot==='wide'?1.3:.9,mix=(a,b,k)=>({p:a.p.map((x,i)=>x+(b.p[i]-x)*k),l:a.l.map((x,i)=>x+(b.l[i]-x)*k)});
   const camAt=t=>{let c=wideAt(t);for(let k=0;k<lines.length;k++){const l=lines[k];if(l.shot==='black')break;const st=k===0?0:l.s-dur(l)*.6-.05;if(t<st)break;
      let tg=l.shot==='wide'?wideAt(t):close(k,t);if(k===0){const e=sm((t-l.s)/(l.e-l.s+.5));tg=mix(wideAt(t),close(k,t),.55*e)}
      c=mix(c,tg,sm((t-st)/dur(l)))}TNOW=t;return c};

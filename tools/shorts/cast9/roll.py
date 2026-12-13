@@ -10,38 +10,40 @@ VO={'blackred':(('am_puck',.5,'am_fenrir',.5),1.08),'jack':('am_onyx',1.0),'kay'
 NAME={'blackred':'블랙레이','jack':'잭','kay':'케이','pixie':'픽시','navis':'네이비스','deepdark':'딥다크','ember':'세리나','oak':'오크','bess':'베스'}
 COL={'blackred':(225,30,45),'jack':(40,150,255),'kay':(255,90,150),'pixie':(185,110,255),'navis':(60,120,230),'deepdark':(140,70,220),'ember':(255,120,20),'oak':(90,180,60),'bess':(240,185,60)}
 # 대사: 인물, 영어(목소리), 한글 자막, 옵션(gap 앞 쉼, cut 이 비율까지만 틀고 끊김 = 다음 사람이 끼어듦, shot wide/close/whip)
+# 2026-12-13 사용자: "가까운 순으로 소개, 너무 빠르고 급하다, 오크 멘트 이상" → 세계관(docs/WORLD.md)대로 고침, 말 사이를 넉넉히(gap)
 L=[
- ('blackred',"Alright, people! Let's meet the cast. Name, one line. Go!",'자, 다들! 출연진 소개 간다. 이름 하나, 한 줄. 시작!',dict(gap=.9,shot='wide')),
- ('jack',"Jack.",'잭.',dict(gap=.45)),
- ('blackred',"That's it?",'그게 다야?',dict(gap=.35,shot='whip')),
- ('jack',"That's it.",'그게 다야.',dict(gap=.25,shot='whip')),
- ('kay',"Hi, I'm Kay! I love the open road, and I never, ever miss a turn.",'안녕, 난 케이! 탁 트인 길이 좋고, 갈림길은 절대 안 놓쳐.',dict(gap=.4)),
- ('pixie',"You missed three yesterday!",'어제 세 번 놓쳤잖아!',dict(gap=.02,shot='whip')),
- ('kay',"Pixie!",'픽시!',dict(gap=.1,shot='whip')),
- ('pixie',"Hi hi! I'm Pixie! Tiny, sparkly, and totally innocent!",'안녕안녕! 난 픽시! 작고, 반짝이고, 완전 착해!',dict(gap=.3,shot='whip')),
- ('deepdark',"Liar.",'거짓말.',dict(gap=.15,shot='whip')),
- ('pixie',"Bye-bye!",'안녕~!',dict(gap=.25,shot='whip')),
- ('navis',"Navis.",'네이비스.',dict(gap=.6)),
- ('deepdark',"Deepdark.",'딥다크.',dict(gap=.5)),
- ('blackred',"Wow. Chatty.",'와. 말 많네.',dict(gap=.35,shot='whip')),
- ('ember',"Serena. Don't touch. I'm hot.",'세리나. 만지지 마. 뜨거우니까.',dict(gap=.4)),
- ('blackred',"Literally.",'말 그대로.',dict(gap=.1,shot='whip')),
- ('oak',"I... am... Oak.",'나는... 오크... 다.',dict(gap=.4)),
- ('bess',"I am Princess Bess of the royal house, heir to the crown, patron of the arts,",'나는 왕가의 공주 베스. 왕관의 계승자, 예술의 후원자,',dict(gap=.4)),
- ('oak',"Is... she done?",'끝... 났나?',dict(gap=.05,shot='whip')),
- ('bess',"I am not done! Champion of the people, defender of the",'아직 안 끝났거든! 백성의 수호자, 그리고—',dict(gap=.1,cut=.95,shot='whip')),
- ('blackred',"Okay, okay! Time's up! Thanks, everyone!",'됐어, 됐어! 시간 끝! 다들 수고했어!',dict(gap=.0,shot='wide')),
- ('blackred',"Wait. I didn't get to say who I",'잠깐. 나 아직 내 소개를—',dict(gap=.35,cut=.95)),
- ('blackred',"Hey! Come on!",'야! 잠깐만!',dict(gap=.25,shot='black')),
+ ('blackred',"Alright, people! Let's meet the cast. Name, one line. Go!",'자, 다들! 출연진 소개 간다. 이름 하나, 한 줄. 시작!',dict(gap=1.2,shot='wide')),
+ ('jack',"Jack.",'잭.',dict(gap=.9)),
+ ('blackred',"That's it?",'그게 다야?',dict(gap=.6,shot='whip')),
+ ('jack',"That's it.",'그게 다야.',dict(gap=.45,shot='whip')),
+ ('kay',"Kay. I drive, I drink black coffee, and I never get lost.",'케이. 운전하고, 블랙커피 마시고, 길은 절대 안 잃어.',dict(gap=.9)),
+ ('pixie',"You got lost yesterday!",'어제 길 잃었잖아!',dict(gap=.2,shot='whip')),
+ ('kay',"Pixie.",'픽시.',dict(gap=.45,shot='whip')),
+ ('pixie',"Hi hi! I'm Pixie! Tiny, sparkly, and totally innocent!",'안녕안녕! 난 픽시! 작고, 반짝이고, 완전 착해!',dict(gap=.5,shot='whip')),
+ ('deepdark',"Liar.",'거짓말.',dict(gap=.4,shot='whip')),
+ ('pixie',"Bye-bye, Jack!",'잭, 안녕~!',dict(gap=.45,shot='whip')),
+ ('navis',"Navis.",'네이비스.',dict(gap=1.0)),
+ ('oak',"I am Oak. Three hundred years old... and still wondering why.",'나는 오크. 300살인데… 아직도 내가 왜 있는지 모르겠어.',dict(gap=.9)),
+ ('blackred',"Same, buddy.",'나도 그래, 친구.',dict(gap=.5,shot='whip')),
+ ('deepdark',"Deepdark.",'딥다크.',dict(gap=.9)),
+ ('blackred',"Wow. Chatty.",'와. 말 많네.',dict(gap=.55,shot='whip')),
+ ('ember',"Serena. Don't touch. I'm hot.",'세리나. 만지지 마. 뜨거우니까.',dict(gap=.9)),
+ ('blackred',"Literally.",'말 그대로.',dict(gap=.35,shot='whip')),
+ ('bess',"I am Princess Bess, heir to the crown, patron of the arts,",'나는 공주 베스. 왕관의 계승자, 예술의 후원자,',dict(gap=.9)),
+ ('oak',"I'll photosynthesize while we wait.",'기다리는 동안 광합성이나 할게.',dict(gap=.2,shot='whip')),
+ ('bess',"I'm not done! Champion of the people, and Black Ray's future",'아직 안 끝났거든! 백성의 수호자, 그리고 블랙레이의 미래의—',dict(gap=.3,cut=.96,shot='whip')),
+ ('blackred',"Okay! Time's up! Thanks, everyone!",'자! 시간 끝! 다들 수고했어!',dict(gap=.05,shot='wide')),
+ ('blackred',"Wait. I didn't get to say who I",'잠깐. 나 아직 내 소개를—',dict(gap=.7,cut=.95)),
+ ('blackred',"Hey! Come on!",'야! 잠깐만!',dict(gap=.45,shot='black')),
 ]
-TAIL=1.1;FPS=24
+TAIL=1.6;FPS=24
 def voice(W,M):
     import soundfile as sf
     from kokoro_onnx import Kokoro
     k=Kokoro(M+'/kokoro-v1.0.onnx',M+'/voices-v1.0.bin');os.makedirs(W+'/voice',exist_ok=True);out=[];t=0
     def vs(v):return v if isinstance(v,str) else k.get_voice_style(v[0])*v[1]+k.get_voice_style(v[2])*v[3]
     for i,(id,en,ko,o) in enumerate(L):
-        v,sp=VO[id];a,sr=k.create(en,voice=vs(v),speed=sp,lang='en-us')
+        v,sp=VO[id];a,sr=k.create(en,voice=vs(v),speed=sp*.95,lang='en-us')
         e=np.abs(a)>0.02;nz=np.nonzero(e)[0];a=a[max(0,nz[0]-int(.02*sr)):nz[-1]+int(.06*sr)]   # 앞뒤 빈 곳 자름
         if o.get('cut'):n=int(len(a)*o['cut']);f=int(.05*sr);a=a[:n].copy();a[-f:]*=np.linspace(1,0,f)   # 끊김
         sf.write(f'{W}/voice/v{i:02d}.wav',a,sr);t+=o.get('gap',.3);d=len(a)/sr
@@ -106,7 +108,7 @@ def audio(W):
     for k,l in enumerate(LN):
         v,sr=sf.read(l['wav']);v=v.mean(1) if v.ndim>1 else v;v=np.interp(np.arange(int(len(v)*Rr/sr))/Rr*sr,np.arange(len(v)),v)
         add(vo,l['s'],v/np.abs(v).max()*.85)
-        if k and l['id']!=LN[k-1]['id'] and l['shot']!='black':add(fx,l['s']-.18,whoosh(.18 if l['shot']=='whip' else .3),.5 if l['shot']=='whip' else .3)
+        if k and l['id']!=LN[k-1]['id'] and l['shot']!='black':add(fx,l['s']-.4,whoosh(.4 if l['shot']=='whip' else .6),.25 if l['shot']=='whip' else .15)   # 전환 소리 50%(2026-12-13 사용자)
     add(fx,black,buzz(),.6)
     fx=fx/max(1e-6,np.abs(fx).max())*.35;mix=vo+fx;mix/=max(1,np.abs(mix).max()/.95);sf.write(W+'/audio.wav',mix[:int(T['total']*Rr)],Rr)
 if __name__=='__main__':
