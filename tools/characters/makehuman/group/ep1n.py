@@ -90,8 +90,8 @@ def arm(i, tk, kind, t1=None): ARMS[i].append((tk, t1 if t1 is not None else 1e9
 for i in range(3): look(i, 0, 'C', 0.01)
 face(0, SITT, {'wide': 0.8}); look(0, SITT, 'AROUND', 0.3)                       # 케이 "Where are we?" 두리번
 face(1, S(1) - 0.2, {'wide': 0.6, 'frown': 0.3}); look(1, S(1) - 0.3, 'DOWN', 0.3); look(1, E(1) - 0.2, 'K', 0.3)   # 베스 "Where are our clothes?" 자기 몸을 내려다봄
-face(2, S(2) - 0.2, {'glare': 1}); look(2, S(2) - 0.3, 'K', 0.3)               # 세리나 "Don't look." 케이를 노려봄
-face(0, S(3) - 0.1, {'aloof': 0.8}); look(0, S(3) - 0.2, 'UPL', 0.3)            # 케이 "Nobody's looking." 딴 데 봄
+face(2, S(2) - 0.2, {'glare': 1}); look(2, S(2) - 0.3, 'K', 0.3)               # 세리나 "Eyes up, Kay." 케이를 노려봄
+face(0, S(3) - 0.1, {'aloof': 0.8}); look(0, S(3) - 0.2, 'UPL', 0.3)            # 케이 "They are up." 위를 봄
 for i, k in ((2, 0.1), (0, 0.3), (1, 0.4)): look(i, PX0 + k, 'PX', 0.3); face(i, PX0 + k, {'wide': 0.7}, 0.25)
 face(2, S(4), {'frown': 0.6, 'focus': 0.4}); arm(2, S(4) - 0.15, ('pt', 'PX'), E(4) + 0.3)    # 세리나 "Up there." 가리킴
 face(1, S(5), {'aloof': 0.6, 'brow': 0.4}); face(0, S(6), {'annoy': 0.7})

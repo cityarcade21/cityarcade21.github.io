@@ -6,7 +6,7 @@ import json,sys,glob,os,math
 import numpy as np, soundfile as sf
 from PIL import Image,ImageDraw,ImageFont
 W,H,PH=1080,1920,1400
-CH={0:['Where are we?'],1:['Where are','our clothes?'],2:["Don't look."],3:["Nobody's looking."],4:['Up there.','Something laughed.'],5:['A fairy.','A tiny little thief.'],6:['So she took','our clothes.'],7:['Fire!'],8:['You missed.'],9:['The wall ate it.'],10:["Walls don't eat."],11:["She's drawing","a door."],12:['Or a trap.'],13:['Both.'],14:["Something's","in there."],15:['Kay.'],16:['...It knows','my name.']}
+CH={0:['Where are we?'],1:['Where are','our clothes?'],2:['Eyes up, Kay.'],3:['They are up.'],4:['Up there.','Something laughed.'],5:['A fairy.','A tiny little thief.'],6:['So she took','our clothes.'],7:['Fire!'],8:['You missed.'],9:['The wall ate it.'],10:["Walls don't eat."],11:["She's drawing","a door."],12:['Or a trap.'],13:['Both.'],14:["Something's","in there."],15:['Kay.'],16:['...It knows','my name.']}
 WH0,WH1=99,100   # 9화는 흰빛으로 덮지 않음
 FB=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',66)
 def chunks(meta):
