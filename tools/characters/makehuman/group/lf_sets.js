@@ -141,3 +141,10 @@
 // 화면 높이가 880보다 크면(1920×1080 등) 같은 가로 구도를 지키고 위아래만 넓힘(2026-12-13 단셀7: 자막 뒤 반투명 배경용)
 (()=>{const cam=__S.cam;if(cam.__fk)return;cam.__fk=1;const u=cam.updateProjectionMatrix.bind(cam);
  cam.updateProjectionMatrix=function(){const K=(__S.H/880)*(1920/__S.W);if(K>1.001){const f=this.fov;this.fov=2*Math.atan(Math.tan(f*Math.PI/360)*K)*180/Math.PI;u();this.fov=f}else u()}})();
+// 엉덩이 춤 패치(2026-12-13 단셀7, 사용자 "엉덩이춤패치"): 메인 게임 승인판 엉덩이 춤(dance/hips.js의 kayShake)을 그대로 씀.
+// HIPDANCE(i, 춤 시작 뒤 초, {speed 1.4~1.7, bounce 0~1, hand 'head'|'hip'|'knee'|'kik'|'up'}). setPose 뒤(post)에 부름. setPose가 매 프레임 뼈를 처음으로 되돌리므로 남는 것 없음
+window.HIPDANCE=(i,t,o)=>{if(!window.DanceHips)return;const m=__S.MS[i],B=m.BB;window.__HK=window.__HK||{};let K=__HK[i];
+ if(!K){K={B,root:m.g2,g2:m.g2,fk:{}};K.Lt=B.calf_l.position.length();K.Lc=B.foot_l.position.length();
+  for(const s of ['l','r'])K.fk[s]=new __S.T.Vector3().copy(B['pinky_01_'+s].position).sub(B['index_01_'+s].position).normalize();K.py=B.pelvis.position.y;K.px0=B.pelvis.position.x;K.pz0=B.pelvis.position.z;__HK[i]=K}
+ const H=DanceHips.HIPS;window.__hf={t,c:Object.assign({},H.c,{f:.55*(o.speed||1.5),k:1+3*(o.bounce??.5),hand:o.hand||'head'})};
+ try{DanceHips.kayShake(K,{hs:1,hst:t},1/24)}finally{window.__hf=null}m.g2.updateWorldMatrix(true,true)};

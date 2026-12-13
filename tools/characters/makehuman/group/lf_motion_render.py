@@ -26,6 +26,7 @@ else:
 FX = ['fx_ep2.js', 'fx_ep3.js', 'wrist.js', 'gest_hands.js', 'wake.js', 'haircol.js', 'fx_ep1n.js', 'selfie.js', 'lf_sets.js']
 HELPX = ''.join(open(f'{G}/{x}').read() + '\n' for x in FX) + 'window.THREE=window.THREE||__S.T;\n' + open(MH + '/../mouth.js').read() + '\n' + open(G + '/gmouth.js').read()
 HELPX += "\nwindow.GMID={3:'pixie',4:'deepdark',1:'bess',2:'ember'};\n"
+HELPX += '\n' + open(R + '/dance/hips.js').read().replace('window.DanceHips={pose,HIPS,prep};', 'window.DanceHips={pose,HIPS,prep,kayShake};') + '\n'   # 엉덩이 춤 패치(메인 게임 승인판)
 def run(j):
     k, (cl, sel, f0) = j; P = f'{O}/j{k}'
     subprocess.run(['python3', G + '/lf_motion.py', V, 'frames', f'{S}/v{V}', P + '.json', sel], check=True, capture_output=True)

@@ -116,22 +116,17 @@ def v10():
     DANCE = {0: (0.85, 6.0, 0.0, 7.0, 0.55, 3.0),    # 케이: 작고 무심하게
              1: (1.1, 9.0, 1.3, 10.0, 0.8, 5.0),     # 베스: 크게, 공주처럼
              2: (0.75, 7.0, 2.6, 8.0, 0.45, 2.0)}    # 세리나: 느리고 부드럽게
-    # 베스: 두 손으로 허벅지를 잡고 무릎과 허리를 살짝 굽힘(2026-12-13 사용자 요청)
-    RTH = arm([-0.03, -0.88, 0.36], [-1, 0.2, -0.4], [0.1, -0.8, 0.6], [0, 0.3, -1]); BTHIGH = Q((L(RTH), 'soft'), (RTH, 'soft'), (('smug', 0.8), ('pout', 0.3)), lean=(26, 0, 0))
-    DARM = {0: Q(LA('HIPR'), RA('HIPR'), (('aloof', 0.6), ('smug', 0.3))), 1: BTHIGH, 2: Q(None, RA('HIPR'), (('smug', 0.5),))}
-    DARM2 = {0: Q(None, RA('HIPR'), 'aloof'), 1: BTHIGH, 2: Q(LA('HIPR'), RA('HIPR'), 'smug')}
+    # 엉덩이 춤 패치(2026-12-13 사용자 "엉덩이춤패치"): 메인 게임 승인판 kayShake(dance/hips.js)를 그대로, 사람마다 빠르기·탄력·손을 다르게
+    HIPP = {0: dict(speed=1.5, bounce=0.5, hand='head'),   # 케이: 메인 게임 그대로(두 손 뒤통수)
+            1: dict(speed=1.65, bounce=0.7, hand='kik'),   # 베스: 조금 빠르고 탄력 있게, 두 손으로 무릎 위 허벅지 짚기
+            2: dict(speed=1.4, bounce=0.35, hand='hip')}   # 세리나: 느리고 부드럽게, 손은 허리
+    DARM = {0: Q(None, None, (('aloof', 0.6), ('smug', 0.3))), 1: Q(None, None, (('smug', 0.8), ('pout', 0.3))), 2: Q(None, None, (('smug', 0.5),))}
+    DARM2 = DARM
     def fx6(sc, bi, bt, bu, ps):
-        amt = 1.0 if 3 <= bi <= 11 else (0.35 if bi in (0, 2, 12, 13, 14) else 0.0)   # 춤 박자는 크게, 말하는 동안은 살짝만
-        if amt <= 0: return ""
-        t = sc.get('_t', bt)
-        for i, (f, ha, ph, ka, lr, hd) in DANCE.items():
-            s = math.sin(2 * math.pi * f * t + ph); c2 = math.sin(4 * math.pi * f * t + ph)
-            ps[i]['hip'] = round(ps[i].get('hip', 0) + amt * ha * s, 2)
-            ps[i]['lean'] = [ps[i]['lean'][0], ps[i]['lean'][1], round(ps[i]['lean'][2] - amt * ha * lr * s, 2)]
-            kb = 24 * amt if (i == 1 and 3 <= bi <= 11) else 0   # 베스는 무릎을 늘 살짝 굽힌 채
-            ps[i]['kneeL'] = round(kb + amt * ka * max(0, s) * (0.5 if kb else 1), 2); ps[i]['kneeR'] = round(kb + amt * ka * max(0, -s) * (0.5 if kb else 1), 2)
-            ps[i]['extra'] = [ps[i]['extra'][0], round(ps[i]['extra'][1] + amt * hd * c2, 2), ps[i]['extra'][2]]
-        return ""
+        if not (3 <= bi <= 11): return ""
+        t = sc.get('_t', bt) - sc['beats'][3]['t0'] if 't0' in sc['beats'][3] else sc.get('_t', bt)
+        for i in range(3): ps[i]['kneeL'] = 0; ps[i]['kneeR'] = 0; ps[i]['hip'] = 0
+        return ''.join("HIPDANCE(%d,%.3f,%s);" % (i, t + 0.37 * i, json.dumps(o)) for i, o in HIPP.items())
     lk3 = {0: mid3, 1: mid3, 2: mid3}
     SCN('6 춤 타임', G3, [
         X(6, 0, cam=AIMC(1, 1.0, 0.3, fov=32), p={1: BPH}, lk={1: [0.0, 1.5, 1.6]}),
