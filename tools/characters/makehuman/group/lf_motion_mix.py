@@ -61,7 +61,18 @@ def bezel(pic):
     d = ImageDraw.Draw(bg); d.rounded_rectangle((x - 26, y - 26, x + w + 26, y + h + 26), 46, fill=(30, 30, 34), outline=(70, 70, 76), width=3)
     bg.paste(pic.resize((w, h)), (x, y)); d.ellipse((x + w + 6, y + h // 2 - 7, x + w + 20, y + h // 2 + 7), fill=(12, 12, 14)); return bg
 tmp = OUT + '.v.mp4'
-p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '1920x1080', '-r', str(FPS), '-i', '-',
+REELS = os.environ.get('REELS')   # A 가로 그림 가운데+흐린 배경 | B 세로로 꽉 채워 자르기 | C 1.6배 키워 가운데+흐린 배경
+def reels(pic, mode):
+    from PIL import ImageFilter
+    W_, H_ = 1080, 1920
+    def fill(im):
+        k = H_ / im.height; z = im.resize((int(im.width * k), H_)); x = (z.width - W_) // 2; return z.crop((x, 0, x + W_, H_))
+    if mode == 'B': return fill(pic)
+    bg = fill(pic.resize((480, 270))).filter(ImageFilter.GaussianBlur(18)); bg = ImageEnhance.Brightness(bg).enhance(0.55)
+    if mode == 'A': fg = pic.resize((W_, W_ * pic.height // pic.width))
+    else: z = pic.resize((int(pic.width * 1.6 * W_ / 1920), int(pic.height * 1.6 * W_ / 1920))); x = (z.width - W_) // 2; fg = z.crop((x, 0, x + W_, z.height))
+    bg.paste(fg, (0, (H_ - fg.height) // 2 - 60)); return bg
+p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '1080x1920' if REELS else '1920x1080', '-r', str(FPS), '-i', '-',
                       '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p', tmp], stdin=subprocess.PIPE)
 last = None
 CLIP = os.environ.get('CLIP')   # 구간만 영상으로(예: CLIP=117.05,136.4 초)
@@ -86,6 +97,10 @@ for f in (range(0) if AO else range(C0, C1)):
     if fl > 0: pic = Image.blend(pic, Image.new('RGB', pic.size, 'white'), fl)
     im = Image.new('RGB', (1920, 1080), 'black'); im.paste(pic, (0, 0)); d = ImageDraw.Draw(im)
     sb = subat(t)
+    if REELS:   # 릴스 세로 1080×1920(2026-12-14 단셀8): 그림을 세로 화면에 놓고 자막은 아래 안전 영역 위에
+        im = reels(pic, REELS)
+        if sb: subdraw.draw(im, sb[0], sb[1], EF, KF, sz=38, bottom=1480)
+        p.stdin.write(im.tobytes()); continue
     if sb and FH == 1080: subdraw.draw(im, sb[0], sb[1], EF, KF)   # 그림 위 반투명(50%) 상자
     elif sb:
         en, ko = sb; d.text((960, 935), en, font=fit(d, en, EF, 42), fill='white', anchor='mm')
