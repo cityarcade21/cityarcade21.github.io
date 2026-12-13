@@ -378,3 +378,4 @@
 - 대사 C·D 두 판 영상(사용자 "3 4"): `VAR=C|D python3 stand_talk.py <makehuman> <S>/s.json render <목소리 폴더> stand_talk_pick.json`(VARS = 키 k1~k3 표정·시선만 바꿈, 컷·카메라·가리기는 극장6 그대로). 목소리 폴더에 lines.json + ko.json(한국어 자막, stand_talk_sub.py가 읽음). LS 그대로 [2,5,8,11](C 2.35·1.28·1.88·1.56초, D 1.64·1.28·1.64·1.56초)
 - EXPO 1080×1920 360장: C·D 모두 0. 영상 두 개 보냄(맨몸, 커밋 안 함)
 - par.sh(스크래치): `par.sh <spec> <출력> 1080 1920`, 앞 5장 키를 4묶음마다 붙여 group.js 4개 동시. 한국어 글꼴 `apt-get install -y fonts-nanum`(처음 설치가 안 될 때가 있어 두 번째에 깔림)
+- 극장7 방향 바꿈(사용자): "극장판은 옷 벗겨짐 포기, 그냥 갇힌 걸로, 기본 의상으로, 34초, 대본부터 다시" → 대본 후보 A~D 보냄(맨몸 흐름은 여기서 멈춤)
