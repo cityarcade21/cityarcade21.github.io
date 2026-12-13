@@ -421,3 +421,9 @@
 - 옷 입힌 모델(스크래치): 케이 = room1009/outfits/base.json + tee.json(hide 삼각형 빼고 합침, 스크래치 kei_tee.py 방식) · 베스 = princess.json 그대로 · 세리나 = ember_coat.json. MODELS=dressed.json×3, VW=1080 VH=1920
 - 목소리 폴더 lines.json 10줄(대본 A) + ko.json. 대사 시작 LS 기본 [3,6,9,11,15,19,21,24,27,30]
 - 스크린샷 12장 보냄(사용자 "스샷부터") → 답 기다림
+
+## 극장판 2·3회 대본(2026-12-13 극장8, 사용자 확정)
+- 2회 "연락이 안 돼"(34초): 잭 문자·전화 → 픽시가 컵케이크 들고 지나감 → 머뭇 → 잭 쪼그려 "Pixie. Please." → "They laughed at me. So I locked them in." / "Magic concrete. It won't open for twenty-four hours." → 잭 "Twenty-four hours… she can't."(케이 폐소공포증) → 방 안 웅크린 케이, 베스 "Kay? Breathe. Look at me." → 잭 공구 가방 들고 뛰어나감, 픽시 혼자
+- 3회 "흑마법"(34초): 잭 망치·드릴로 벽(안 됨) → 방 안 세리나 "It's Jack." 케이 "Jack…" → 잭 "I can fix anything. Why not this…" → 픽시 "I'm not allowed to use it…" 흑마법(검붉은 빛) → 벽 무너짐, 픽시 기절 → 잭 픽시에게 가다 쓰러진 케이에게 "Kay! I'm here." → 픽시 눈물 한 방울, 끝
+- 2회 도구 `th2.py`(5명: 0 케이 1 베스 2 세리나 3 잭 jack.json 4 픽시 pixie_game.json) + `garage.js`(GARAGE 정비소·PROP 휴대폰/컵케이크/가방·MSCALE). 잭 모델은 `bash jack/make_jack.sh <재료> <S>/m/jack`(15초). 잭 body 조각은 셔츠 아래가 없어(바지가 따로) group.js가 바닥을 body로 잡으면 다리가 묻힘 → MSCALE(3,1)로 모든 조각 기준. 픽시는 게임 모델이라 표정·입 모양 없음
+- 목소리 임시: 잭 am_michael, 픽시 af_sky(tts.py V에 jack·pix). 영상 전에 후보를 들려줄 것
