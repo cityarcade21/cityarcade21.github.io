@@ -6,6 +6,7 @@
      up -1~1 : 눈썹 전체 올림(+ 놀람) / 내림(-)
      frown 0~1: 눈썹 안쪽을 내리고 가운데로 모음(화남·찡그림)
      lid -0.3~1: 윗눈꺼풀 내림(+ 지그시·졸림, 1이면 눈의 반쯤) / 크게 뜸(-)
+   fc.smile(0~1): 입꼬리 미소. 입 모듈이 있을 때만, 매 프레임 mo.set 다음에 부른다
    skip: Mouth.setup 결과를 주면 입이 쓰는 점은 건드리지 않는다. */
 (function(){
 const sm=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
@@ -36,6 +37,11 @@ function setup(M,geos,opt){opt=opt||{};const mesh=k=>M.meshes.find(q=>q.name===k
       if(t.lw[j]>0&&k.lid){const top=cy+r;let dy=-k.lid*.55*r*t.lw[j]*Math.max(.25,1-Math.max(0,(p[1]-top))/(.6*r));y+=dy;
         const ex=sg*cx,vx=x-ex,vy=y-cy,vz=z-cz,dd=Math.hypot(vx,vy,vz),R=r*1.06;if(dd<R&&vz>0){const s=R/dd;x=ex+vx*s;y=cy+vy*s;z=cz+vz*s}}   // 눈알을 뚫지 않게 눈알 겉으로 밀어냄
       a[q]=x;a[q+1]=y;a[q+2]=z});t.A.needsUpdate=true}};
+  // 입꼬리 미소(2026-12-13 "슬픈 게 아니고 애틋한 표정"): 입을 다문 채 입꼬리만 살짝 올림. 입 모듈(skip)이 매 프레임 입 점을 되돌린 뒤에 f.smile(s)를 부른다
+  const mo=opt.skip;if(mo){const bm=mesh('body'),A=geos.body.attributes.position,o0=Float32Array.from(A.array),mi=new Set(skip),hw=mo.hw,yL=mo.yL,zF=mo.zF,ids=[],dv=[];
+    bm.pos.forEach((p,i)=>{const ax=Math.abs(p[0]);if(p[2]<zF-1.2*hw)return;const u=(ax-hw)/(.85*hw),v=(p[1]-yL)/(.95*hw),w=Math.exp(-u*u-v*v)*sm(.15*hw,.85*hw,ax);if(w<.01)return;
+      ids.push(i);dv.push(Math.sign(p[0])*.15*hw*w,.45*hw*w,-.08*hw*w)});
+    f.smile=k=>{const a=A.array;ids.forEach((i,j)=>{const q=i*3,m=mi.has(i);for(let c=0;c<3;c++)a[q+c]=(m?a[q+c]:o0[q+c])+dv[j*3+c]*(k||0)});A.needsUpdate=true}}
   return f}
 window.Face={setup};
 })();
