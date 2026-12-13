@@ -41,41 +41,8 @@ def font(p, sz):
 def fit(d, t, p, sz, w=1820):
     while sz > 20 and d.textlength(t, font=font(p, sz)) > w: sz -= 2
     return font(p, sz)
-import re
-# 자막 규칙(2026-12-13 사용자: "자막이 자막처럼 나와야 하는데 대사처럼 나옴" → 스킬 subtitle-rules): 이름 빼기, 짧게 나눠 목소리에 맞춰 차례로, 목소리 나올 때만
-def NONAME(x): return re.sub(r'^[^:：]{1,14}[:：]\s*', '', x)
-def _cut(t, mx):   # 문장 → mx자 안 조각들(문장 끝, 그다음 쉼표·띄어쓰기에서 자름)
-    sents = [x for x in re.split(r'(?<=[.!?…])\s+', t.strip()) if x]; out = []
-    for x in sents:
-        while len(x) > mx:
-            cs = [m_.end() for m_ in re.finditer(r'[,，—]\s*|\s', x) if m_.end() <= mx] or [mx]
-            k = max(cs); out.append(x[:k].strip()); x = x[k:].strip()
-        out.append(x)
-    res = []
-    for x in out:   # 짧은 조각은 합침
-        if res and len(res[-1]) + 1 + len(x) <= mx: res[-1] += ' ' + x
-        else: res.append(x)
-    return res
-def _split_n(t, n):   # 한국어를 영어 조각 수 n에 맞춰 나눔(문장 끝 → 띄어쓰기 순)
-    if n <= 1: return [t]
-    parts = [x for x in re.split(r'(?<=[.!?…])\s+', t.strip()) if x]
-    while len(parts) < n:
-        i = max(range(len(parts)), key=lambda j: len(parts[j])); x = parts[i]; sp = [m_.start() for m_ in re.finditer(r'\s', x)]
-        if not sp: break
-        c = min(sp, key=lambda q: abs(q - len(x) / 2)); parts[i:i + 1] = [x[:c].strip(), x[c:].strip()]
-    while len(parts) > n:
-        i = min(range(len(parts) - 1), key=lambda j: len(parts[j]) + len(parts[j + 1])); parts[i:i + 2] = [parts[i] + ' ' + parts[i + 1]]
-    return parts
-SUBS = []
-for i, (t0, t1, en, ko) in enumerate(m['subs']):
-    v0, v1 = (m['vox'][i][0], m['vox'][i][1]) if i < len(m['vox']) else (t0, t1)
-    en, ko = NONAME(en), NONAME(ko); E = _cut(en, 42); K = _split_n(ko, len(E))
-    if len(K) != len(E): E, K = [en], [ko]
-    tot = sum(len(x) for x in E); a = v0 - 0.05
-    for e_, k_ in zip(E, K):
-        d = (v1 - v0) * len(e_) / tot; SUBS.append([a, a + d, e_, k_]); a += d
-    SUBS[-1][1] = max(SUBS[-1][1] + 0.3, SUBS[-1][0] + 1.0)   # 끝나고 0.3초 더, 최소 1초
-for j in range(len(SUBS) - 1): SUBS[j][1] = min(SUBS[j][1], SUBS[j + 1][0])
+import subdraw   # 자막 규칙(스킬 subtitle-rules): 이름 빼기, 한 줄이면 안 나눔, 문장 끝·쉼표에서 나눠 목소리에 맞춤, 목소리 나올 때만
+SUBS = subdraw.build(m['subs'], m['vox'])
 def subat(t):
     for (t0, t1, en, ko) in SUBS:
         if t0 <= t < t1: return en, ko
@@ -86,8 +53,10 @@ def title_img(t):
     d.text((960, 470), 'The Concrete Room', font=font(EF, 92), fill=(c, c, c), anchor='mm')
     d.text((960, 580), '콘크리트 방', font=font(KF, 44), fill=(int(c * 0.85),) * 3, anchor='mm')
     return im
+_f0 = sorted(glob.glob(f'{S}/mo{V}/fr/f_*.png'))
+FH = Image.open(_f0[0]).size[1] if _f0 else 880   # 프레임 높이 880(아래 검은 칸) 또는 1080(전체 그림 + 반투명 자막)
 def bezel(pic):
-    bg = Image.new('RGB', (1920, 880), (14, 14, 18)); w, h = 1560, 715; x, y = (1920 - w) // 2, (880 - h) // 2
+    bg = Image.new('RGB', (1920, FH), (14, 14, 18)); w, h = 1560, int(715 * FH / 880); x, y = (1920 - w) // 2, (FH - h) // 2
     d = ImageDraw.Draw(bg); d.rounded_rectangle((x - 26, y - 26, x + w + 26, y + h + 26), 46, fill=(30, 30, 34), outline=(70, 70, 76), width=3)
     bg.paste(pic.resize((w, h)), (x, y)); d.ellipse((x + w + 6, y + h // 2 - 7, x + w + 20, y + h // 2 + 7), fill=(12, 12, 14)); return bg
 tmp = OUT + '.v.mp4'
@@ -99,8 +68,8 @@ for f in range(NF):
     if t < m['title']: p.stdin.write(title_img(t).tobytes()); continue
     fp = f'{S}/mo{V}/fr/f_%05d.png' % f
     if os.path.exists(fp): pic = Image.open(fp).convert('RGB'); last = pic
-    else: pic = last if last is not None else Image.new('RGB', (1920, 880))
-    if pic.size != (1920, 880): pic = pic.resize((1920, 880))
+    else: pic = last if last is not None else Image.new('RGB', (1920, FH))
+    if pic.size != (1920, FH): pic = pic.resize((1920, FH))
     s = segat(t)
     if s['photo']: pic = bezel(pic)
     k = bright(t)
@@ -113,7 +82,8 @@ for f in range(NF):
     if fl > 0: pic = Image.blend(pic, Image.new('RGB', pic.size, 'white'), fl)
     im = Image.new('RGB', (1920, 1080), 'black'); im.paste(pic, (0, 0)); d = ImageDraw.Draw(im)
     sb = subat(t)
-    if sb:
+    if sb and FH == 1080: subdraw.draw(im, sb[0], sb[1], EF, KF)   # 그림 위 반투명(50%) 상자
+    elif sb:
         en, ko = sb; d.text((960, 935), en, font=fit(d, en, EF, 42), fill='white', anchor='mm')
         d.text((960, 1015), ko, font=fit(d, ko, KF, 42), fill=(255, 236, 170), anchor='mm')
     p.stdin.write(im.tobytes())

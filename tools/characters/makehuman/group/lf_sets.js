@@ -138,3 +138,6 @@
    m.BB.spine_03.add(g);g.scale.setScalar(10);m.wings=g}
   const g=m.wings;g.visible=true;g.position.set(0,0.6,-1.2);g.rotation.set(0,0,0);g.children.forEach(pv=>{const w=pv.children[0];w.rotation.set(0,0,0);if(bent&&pv.userData.sx>0&&pv.userData.up>0){w.rotation.z=-0.5;w.position.y=-0.05}})};
 })();
+// 화면 높이가 880보다 크면(1920×1080 등) 같은 가로 구도를 지키고 위아래만 넓힘(2026-12-13 단셀7: 자막 뒤 반투명 배경용)
+(()=>{const cam=__S.cam;if(cam.__fk)return;cam.__fk=1;const u=cam.updateProjectionMatrix.bind(cam);
+ cam.updateProjectionMatrix=function(){const K=(__S.H/880)*(1920/__S.W);if(K>1.001){const f=this.fov;this.fov=2*Math.atan(Math.tan(f*Math.PI/360)*K)*180/Math.PI;u();this.fov=f}else u()}})();
