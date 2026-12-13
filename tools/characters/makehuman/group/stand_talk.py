@@ -30,7 +30,7 @@ K = {
 }
 # 극장7 대사 판(VAR=C 베스 공주병 · D 케이·잭 떡밥): 키 표정·시선만 바꿈(가리기·몸 그대로)
 VARS = {
-    'C': {'k1': [None, (H[1], [['glare', 0.8], ['frown', 0.5]], None), None],   # 베스 "How dare she! I'm a princess!"
+    'C': {'k1': [None, (H[2], [['glare', 0.8], ['frown', 0.5]], None), None],   # 베스 "How dare she! I'm a princess!"
           'k2': [None, (H[2], [['glare', 0.7]], [0, 0, 0.02]), (H[1], [['aloof', 0.8]], [0, 0, -0.02])],   # 세리나 "Not in here, you're not." 베스를 보며 시큰둥
           'k3': [None, (H[2], [['frown', 0.8], ['wide', 0.3]], [-0.02, 0, 0]), None]},   # 베스 "Then do some magic!" 세리나에게
     'D': {'k1': [None, (UP, [['glare', 1]], [0, 0, 0]), None],   # 베스 "That tiny brat!" 위를 노려봄
