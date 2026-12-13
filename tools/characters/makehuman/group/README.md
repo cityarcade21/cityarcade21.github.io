@@ -415,3 +415,9 @@
   - 30 케이(바닥에 앉으며) "Jack will find us."(잭이 찾아올 거야.)
 - 사용자 "스샷부터": 영상 전에 장면 스크린샷(대사마다 한 장쯤, 9:16 1080×1920, 다양한 각도·전신 절반) 먼저 보여 줌. 동작은 group-photo·hand-gesture 스킬, 입은 talk-mouth 스킬
 - 쓸 수 있는 것: `stand_talk.py`(키 BLEND·TALK·컷 고르기 틀), `tts.py`(목소리), `stand_talk_sub.py`(자막, ko.json), 모델 `bash rebuild_models.sh <S>`(맨몸 모델 — 옷 입힌 모델은 room1009/outfits·ember·princess 쪽 기본 옷을 찾아 쓸 것). 옷을 입으니 EXPO 노출 점검·가리기 손(STC)은 필요 없음
+
+## 극장8 (2026-12-13) 갇힌 방 대본 A, 기본 의상
+- `th1.py`(ep1.py 틀, 34초, 컷 12개) + `fx_th1.js`(SPARK 세리나 검지 끝 불꽃 → 피식 꺼짐 → 연기, SITY). 케이 앉기는 30초부터 yoga(KSIT)
+- 옷 입힌 모델(스크래치): 케이 = room1009/outfits/base.json + tee.json(hide 삼각형 빼고 합침, 스크래치 kei_tee.py 방식) · 베스 = princess.json 그대로 · 세리나 = ember_coat.json. MODELS=dressed.json×3, VW=1080 VH=1920
+- 목소리 폴더 lines.json 10줄(대본 A) + ko.json. 대사 시작 LS 기본 [3,6,9,11,15,19,21,24,27,30]
+- 스크린샷 12장 보냄(사용자 "스샷부터") → 답 기다림
