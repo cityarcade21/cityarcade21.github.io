@@ -17,9 +17,18 @@ window.LEGFLOOR = (i, w) => { const m = __S.MS[i], { T, BB } = __S, g2 = m.g2, m
   const P = wp(bn('pelvis')); let yb = 1e9; const n = me.geometry.attributes.position.count;
   for (let q = 0; q < n; q += 4) { me.boneTransform(q, v); v.applyMatrix4(me.matrixWorld); if (v.distanceTo(P) < 0.22 && v.y < yb) yb = v.y }
   const gq = g2.getWorldQuaternion(new T.Quaternion()), gi = gq.clone().invert();
+  const FD = {}; for (const s of ['l', 'r']) { const fb = bn('foot_' + s), ch = fb.children.find(b => b.isBone); FD[s] = ch ? wp(ch).sub(wp(fb)).normalize().applyQuaternion(gi).toArray() : [0, -0.3, 1] } const fd0 = s => FD[s];
   for (const s of ['l', 'r']) { const cb = bn('calf_' + s), fb = bn('foot_' + s); const K = wp(cb), F = wp(fb), c = K.distanceTo(F), ty = yb + (window.LEGF_H ?? 0.075);
-    if (F.y >= ty) continue; const tgt = Math.min(ty, F.y + (ty - F.y) * w); const ch = fb.children.find(b => b.isBone); const fd = ch ? wp(ch).sub(F) : new T.Vector3(0, -0.3, 1).applyQuaternion(gq);
-    const dy = Math.max(-c * 0.999, Math.min(c * 0.999, tgt - K.y)); const h = new T.Vector3(F.x - K.x, 0, F.z - K.z); if (h.lengthSq() < 1e-8) h.set(0, 0, 1).applyQuaternion(gq); h.setLength(Math.sqrt(c * c - dy * dy));
+    if (F.y >= ty) continue;
+    { // 먼저 허벅지를 들어(무릎을 세워) 발목을 올림 — 정강이만 접으면 다리가 엉덩이 밑으로 꼬였음(베스)
+      const tb = bn('thigh_' + s), Hp = wp(tb), d0 = K.clone().sub(Hp), hz = new T.Vector3(d0.x, 0, d0.z); if (hz.lengthSq() < 1e-6) hz.set(0, 0, 1).applyQuaternion(gq);
+      const ax = new T.Vector3().crossVectors(new T.Vector3(0, 1, 0), hz).normalize(); const q0 = tb.quaternion.clone(); const pw = tb.parent.getWorldQuaternion(new T.Quaternion());
+      const setA = a => { const R = new T.Quaternion().setFromAxisAngle(ax, -a); tb.quaternion.copy(pw.clone().invert().multiply(R).multiply(pw).multiply(q0)); tb.updateWorldMatrix(false, true) };
+      const fy = a => { setA(a); return wp(fb).y }; const amax = (window.LEGF_A ?? 50) * Math.PI / 180 * w;
+      if (fy(amax) < ty) setA(amax); else { let lo = 0, hi = amax; for (let it = 0; it < 12; it++) { const md = (lo + hi) / 2; if (fy(md) < ty) lo = md; else hi = md } setA(hi) }
+      K.copy(wp(cb)); F.copy(wp(fb)); if (F.y >= ty - 0.005) { fb.updateWorldMatrix(true, false); wdir('foot_' + s, fd0(s)); continue } }
+    const tgt = Math.min(ty, F.y + (ty - F.y) * w); const ch = fb.children.find(b => b.isBone); const fd = ch ? wp(ch).sub(F) : new T.Vector3(0, -0.3, 1).applyQuaternion(gq);
+    const dy = Math.max(-c * 0.999, Math.min(c * 0.999, tgt - K.y)); const h = new T.Vector3(F.x - K.x, 0, F.z - K.z); if (h.length() < 0.3 * c) { const Hp = wp(bn('thigh_' + s)); h.set(K.x - Hp.x, 0, K.z - Hp.z).negate(); if (h.lengthSq() < 1e-8) h.set(0, 0, -1).applyQuaternion(gq) }   // 발이 무릎 바로 밑이면 엉덩이 쪽으로 접음(정강이가 옆으로 엇갈리던 것) h.setLength(Math.sqrt(c * c - dy * dy));
     const d = h.add(new T.Vector3(0, dy, 0)).applyQuaternion(gi); wdir('calf_' + s, d.toArray()); fb.updateWorldMatrix(true, false); wdir('foot_' + s, fd.normalize().applyQuaternion(gi).toArray()) }
   g2.updateWorldMatrix(true, true) };
 // 움직이는 중간에는 몸이 뜨거나 바닥에 묻히므로 가장 낮은 살갗 점을 바닥에 붙인다(groundFrame과 같은 방법, 점을 6개마다)
