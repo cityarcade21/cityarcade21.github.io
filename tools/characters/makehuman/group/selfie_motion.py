@@ -186,6 +186,22 @@ else:
         if len(s) > 6: n = s[6]; t0 = t + 0.5; VOX.append((t0, t0 + len(aud[n][0]) / aud[n][1], n, 1))
         t += d
 DUR = round(SEGS[-1][1], 3)
+# 입 모양(2026-12-13 "말할때입모양패치"): 공용 mouth.js(feats·track)로 소리 → 벌림 open·오므림 round(+오·우, -이·에) → MakeHuman 얼굴 단위
+import subprocess, tempfile
+TRK = {}
+for n, (a, sr) in aud.items():
+    tf = tempfile.NamedTemporaryFile(suffix='.f32', delete=False); np.asarray(a, np.float32).tofile(tf.name)
+    TRK[n] = json.loads(subprocess.run(['node', G0 + '/talkshape.js', tf.name, str(sr), str(FPS)], capture_output=True, text=True).stdout); os.unlink(tf.name)
+MO = json.loads(os.environ['MOUTH'] if os.environ.get('MOUTH', 'old') != 'old' else os.environ.get('MOUTHD', '{"o":0.16,"p0":0.04,"p":0.35,"u":0.22,"c":0.14,"d":0.12}'))   # MOUTH=old 이면 예전(소리 세기만, talk 하나)
+def mouth_fm(i, t):
+    for (t0, t1, n, w) in VOX:
+        if w == i and t0 <= t < t1 and n in TRK:
+            k = min(int((t - t0) * FPS), len(TRK[n]['open']) - 1); o = TRK[n]['open'][k]; r = TRK[n]['round'][k]
+            if o < 0.02: return []
+            rp, rn = max(r, 0), max(-r, 0)
+            return [['xmo', round(MO['o'] * o, 3)], ['xmp', round(MO['p0'] + MO['p'] * rp * min(1, o * 2), 3)], ['xmu', round(MO['u'] * rn * min(1, o * 2), 3)],
+                    ['xmc', round(MO['c'] * rn * min(1, o * 2), 3)], ['xmd', round(MO['d'] * rn * min(1, o * 2), 3)]]
+    return []
 def mouth(i, t):
     for (t0, t1, n, w) in VOX:
         if w == i and t0 <= t < t1: k = int((t - t0) * FPS); e = env[n]; return float(e[min(k, len(e) - 1)])
@@ -202,14 +218,16 @@ def frame(t):
     pl, ps, post, c = fn(lt, cam)
     for i in range(3):
         ps[i] = dict(ps[i]); fm = [x for x in ps[i]['fm'] if x[0] not in ('talk', 'blink')]
-        m = mouth(i, t)
-        if m > 0.02: fm.append(['talk', round(min(m, 1), 3)])
+        if os.environ.get('MOUTH') == 'old':
+            m = mouth(i, t)
+            if m > 0.02: fm.append(['talk', round(min(m, 1), 3)])
+        else: fm += [x for x in mouth_fm(i, t) if x[1] > 0.005]
         b = blink(i, t)
         if b > 0: fm.append(['blink', round(b, 3)])
         ps[i]['fm'] = fm; ps[i]['sy'] = 0.12
         if ps[i]['look'] is None: ps[i]['look'] = J(lookdef(pl[i]))
         ex = ps[i]['extra']; ps[i]['extra'] = [round(ex[0] + 2.0 * math.sin(t * 1.3 + i), 3), round(ex[1] + 1.5 * math.sin(t * 1.1 + 2 * i), 3), ex[2]]   # 살짝 고개 움직임
-    base = "window.__LOG='';CAMUP([0,1,0]);FIRE(2,null);GLINT(1,0);PH_OFF();for(let i=0;i<3;i++){JUMP(i,0);BOUNCE(i,0)};"
+    base = "Object.assign(FACES,{xmo:{'mouth-open':1},xmp:{'mouth-pursing':1},xmu:{'mouth-upward-retraction':1},xmc:{'mouth-corner-puller':1},xmd:{'mouth-depression-retraction':1}});window.__LOG='';CAMUP([0,1,0]);FIRE(2,null);GLINT(1,0);PH_OFF();for(let i=0;i<3;i++){JUMP(i,0);BOUNCE(i,0)};"
     return {"place": pl, "poses": ps, "post": base + post, "cam": J(c[0]), "tgt": J(c[1]), "fov": c[2]}
 if MODE == 'meta':
     json.dump({'dur': DUR, 'segs': SEGS, 'vox': VOX, 'lines': LN}, open(OUTM, 'w'), ensure_ascii=False); print('dur', DUR, 'frames', int(DUR * FPS))
