@@ -53,6 +53,8 @@ python3 $MH/group/strip.py $S/m/bess/princess.json $S/m/bess/nude.json gown,pipi
 cd $R && git checkout -q -- tools/characters/makehuman/outfits/__pycache__ 2>/dev/null || true   # 실행하며 바뀐 캐시 되돌리기
 # 어깨 피부 무게 펴기(2026-12-13 신체오류수정1, 사용자 선택 D: 팔 들 때 겨드랑이·가슴 위 주름 없앰)
 for w in kei bess ser; do N=60 K=0.6 R=4 python3 $MH/group/shoulder_smooth.py $S/m/$w/nude.json $S/m/$w/nude.json >/dev/null; done
+# 세리나 가슴 바깥 위·겨드랑이 앞 혹 펴기(2026-12-13 감독14, 사용자 선택 C). 끄려면 AXILLA=0
+[ "${AXILLA:-1}" = 1 ] && CX=1.28 CY=4.72 CZ=0.95 R=0.45 N=60 python3 $MH/group/axilla_smooth.py $S/m/ser/nude.json $S/m/ser/nude.json >/dev/null
 # 케이·베스 겨드랑이 앞 주름 펴기 보정(2026-12-13 어려운 일 17: 두 팔을 머리 뒤로 올리면 남던 뾰족한 살 조각. group.js가 팔 든 각도에 맞춰 섞음)
 for w in kei bess; do python3 $MH/group/armpit_fix.py $S/m/$w/nude.json $S/m/$w/nude.json $MH/group/armup_$w.json >/dev/null; done
 # 머리카락 패치 2개는 기본 끔(2026-12-13 감독12, 사용자: 가까이 찍으면 전보다 이상함 → 원복). 켜려면 HAIRFIX=1 HAIRRIGID=1
