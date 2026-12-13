@@ -87,6 +87,11 @@
 - 남은 일(사용자에게 번호로 물을 것, 마지막 보기 "전부 다 하기"): 운전 자세, 스킬 자세(두 손 앞으로, `ember/skill_pose.json`) 게임에 넣기, 휴대폰 성능 확인
 - 다시 만들기: 재료는 세션마다 새로 받음(`tools/characters/makehuman/ember/README.md` 137줄, 머리 1677은 assets.json의 files 주소를 https로), 조립 `bash ember/make_ember.sh <재료> <출력>` → `<출력>/game/*`를 `chars/ember/`로. 카드 사진은 `node tools/characters/card_photo.js ember <png>`(서버 8802) 후 예전 사진과 같은 자리·크기로 맞춰 webp. 조립하면 `outfits/__pycache__/garment.cpython-313.pyc`가 바뀌니 커밋 전에 되돌림
 
+## 어려운 일 17: 케이 겨드랑이 앞 접힘 고침 (2026-12-13, 신체오류수정1이 넘김, 끝)
+
+- 촬영 도구(group)에서 케이가 두 팔을 머리 뒤로 올리면 남던 겨드랑이 앞 뾰족한 살 조각을 없앰. 원인은 기본 자세의 날카로운 주름(모양)이라 무게 펴기로는 안 풀림 → 팔 들 때만 주름을 펴는 보정(`group/armpit_fix.py`, `group.js`가 든 각도에 맞춰 섞음). `rebuild_models.sh`에 넣어 둠. 자세한 것은 `tools/characters/makehuman/group/README.md` 맨 아래
+- 브랜치 `claude/laughing-galileo-njhwk0`. 사이트 파일은 안 바뀜(배포 필요 없음). 팔 내린 모습·옆으로 벌린 모습은 그대로임을 사진으로 확인
+
 ## 어려운 일 15 → 16 인수인계 (2026-12-12, 카지노 다리 꼬기)
 
 - 어려운 일 세션은 이제 "어려운 일 16 (Fable)"(session_01CejgdBAkSrZjUn8YrEuGnn). 15(session_01CejgdBoy4VLxis9JBHVbc9)는 대화가 약 27만 토큰이 되어 넘김. 14는 요정 마법 일을 맡은 채 그대로(아래 항목)
