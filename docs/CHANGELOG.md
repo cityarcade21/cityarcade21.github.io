@@ -1104,3 +1104,4 @@
 - 2026-12-13 기술1: 잽을 앞손(왼손)으로(사용자 선택, PUNCH.list[0] side:'l', kayPunch가 왼팔로 뻗고 오른손은 턱 가드)
 - (0.388) 2026-12-13 배포: 잽을 왼손(앞손)으로, 오른손은 턱 가드(기술1)
 - (0.389) 2026-12-13 배포: 올드킹 운전 중 벼락(쫓길 때 BOLT → 가장 가까운 경찰차 2대 4초 멈춤, 킹2)
+- 2026-12-13 배스노란비키니개선1: 베스 노란 삼각 비키니 4톤 시안 docs/mockups/bess_bikini_yellow4.jpg(A 레몬 #f4df4c·B 머스터드 #d6a321·C 버터 #f5e2a0·D 선플라워 #ffbf1a, 승인 전). kay_outfit_share.py로 옮기면 팬티 밑단이 톱니로 깨져서, 베스 몸(KEEPBODY=1 princess.json, 케이와 점 수 같음)에 bikini.py를 바로 돌려 만듦 → hide 면 빼고 gown·piping·shoes 빼서 합침
