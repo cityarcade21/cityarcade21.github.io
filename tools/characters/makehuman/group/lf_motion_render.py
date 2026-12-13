@@ -6,7 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 G = os.path.dirname(os.path.abspath(__file__)); MH = os.path.dirname(G); R = os.path.abspath(MH + '/../../..')
 S, V = sys.argv[1], sys.argv[2]; TEST = sys.argv[3] if len(sys.argv) > 3 else None
 VW, VH = os.environ.get('VW', '1920'), os.environ.get('VH', '880'); NP = int(os.environ.get('NP', '4'))
-m = json.load(open(f'{S}/m{V}.json')); FPS = 24; O = f'{S}/mo{V}' + ('t' if TEST else '')
+m = json.load(open(f'{S}/m{V}.json')); FPS = 24; O = f'{S}/mo{V}' + ('t' if TEST else '') + os.environ.get('OUTSUF', '')
 os.makedirs(O, exist_ok=True)
 def seg_at(t): return [s for s in m['segs'] if s['t0'] <= t + 1e-9][-1]
 NUDE = (f'{S}/m/kei,{S}/m/bess,{S}/m/ser,{R}/chars/pixie,{R}/chars/deepdark', 'nude.json,nude.json,nude.json,pixie_game.json,deepdark_game.json')
@@ -37,6 +37,7 @@ def run(j):
         subprocess.run(['node', G + '/group.js', R, P + '/q', P + 's.json'], cwd=G, stdout=lg, stderr=subprocess.STDOUT,
                        env=dict(os.environ, GNOSELF='1', GD=MH + '/gallery', MHDIRS=D, MODELS=M, VW=VW, VH=VH))
     return k, len(glob.glob(P + '/q_*.png'))
+if os.environ.get('ONLY'): jobs = [j for j in jobs if j[1] in os.environ['ONLY'].split(',')]   # 일부 묶음만 다시 찍기(예: ONLY=4415:4482)
 for k in range(len(jobs)): os.makedirs(f'{O}/j{k}', exist_ok=True)
 print('jobs', [(j[0], j[1]) for j in jobs], flush=True)
 with ThreadPoolExecutor(NP) as ex:

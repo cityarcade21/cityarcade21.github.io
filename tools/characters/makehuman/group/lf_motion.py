@@ -270,7 +270,7 @@ def v5():
     SPH = Q(None, (arm([-0.15, -0.3, 0.9], [-0.8, -1, 0], [0, 0.4, 0.9], [0.1, 0.9, 0.3]), 'phone'), 'sad', lean=(12, 0, 0))
     phw = W(bp, [-0.05, 0.98, 0.35])
     def fx15(sc, bi, bt, bu, ps):
-        return "{const g=__S.MS[2].g2;g.position.y+=0.42;g.updateWorldMatrix(true,true)};PHONE(2,'r',%s,0);" % json.dumps(W(bp, [0, 1.4, 0.2])) if bi != 1 else ''
+        return "{const g=__S.MS[2].g2;if(g.userData.yb==null)g.userData.yb=g.position.y+0.42;g.position.y=g.userData.yb;const pb=__S.MS[2].BB.pelvis;if(pb){if(pb.userData.pb==null)pb.userData.pb=pb.position.clone();pb.position.copy(pb.userData.pb)}g.updateWorldMatrix(true,true)};PHONE(2,'r',%s,0);" % json.dumps(W(bp, [0, 1.4, 0.2])) if bi != 1 else ''
     path = [mid, WTF(G4[1], 1.52), WTF(G4[3], 1.4), WTF(G4[0], 1.5), WTF(G4[0], 1.52)]
     SCN('15 확대', {2: bp}, [
         A(2.8, cam=FIX((1.3, 1.35, 2.6), (0.1, 0.85, 0.0), 38, 0.06), p={2: SPH}, lk={2: phw}),
@@ -398,6 +398,8 @@ def frame(t):
     if sc['fx']: post += sc['fx'](sc, bi, bt, bu, ps)
     if b.get('wings'): post += "WINGS(3,%.3f);" % (1 + 0.25 * math.sin(bt * 31))
     gm = GAMEIDX(cl); gpost = ''
+    # 게임 모델 골반 자리 되돌리기(옷 입은 세리나가 앉기(yoga)를 이어 찍으면 골반이 프레임마다 쌓여 떠오름. lf_sets YRESET은 3번 이후만 되돌림)
+    post = "__S.MS.forEach((m,i)=>{if(!%s.includes(i))return;const p=m.BB.pelvis;if(!p)return;if(!p.userData.q0)p.userData.q0=p.position.clone();p.position.copy(p.userData.q0);m.g2.updateWorldMatrix(true,true)});" % json.dumps(list(gm)) + post
     for i in range(NMOD):
         fm = [x_ for x_ in ps[i]['fm'] if x_[0] not in ('talk', 'blink')]
         o, r = trk(i, t)

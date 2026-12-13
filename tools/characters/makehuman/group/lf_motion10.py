@@ -326,7 +326,7 @@ def v10():
     SPH = Q(None, (arm([-0.15, -0.3, 0.9], [-0.8, -1, 0], [0, 0.4, 0.9], [0.1, 0.9, 0.3]), 'phone'), 'sad', lean=(12, 0, 0))
     phw = W(bp20, [-0.05, 0.98, 0.35])
     def fx20(sc, bi, bt, bu, ps):
-        return "{const g=__S.MS[2].g2;g.position.y+=0.42;g.updateWorldMatrix(true,true)};" + ("PHONE(2,'r',%s,0);" % json.dumps(W(bp20, [0, 1.4, 0.2])) if bi < 3 else '')
+        return "{const g=__S.MS[2].g2;if(g.userData.yb==null)g.userData.yb=g.position.y+0.42;g.position.y=g.userData.yb;const pb=__S.MS[2].BB.pelvis;if(pb){if(pb.userData.pb==null)pb.userData.pb=pb.position.clone();pb.position.copy(pb.userData.pb)}g.updateWorldMatrix(true,true)};" + ("PHONE(2,'r',%s,0);" % json.dumps(W(bp20, [0, 1.4, 0.2])) if bi < 3 else '')
     path = [mid, WTF(G4[1], 1.52), WTF(G4[3], 1.4), WTF(G4[0], 1.5), WTF(G4[0], 1.52)]
     sel_si = len(SC) - 1
     SCN('20 확대', {2: bp20}, [
