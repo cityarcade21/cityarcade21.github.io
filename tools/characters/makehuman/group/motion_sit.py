@@ -30,6 +30,17 @@ LEADS = float(os.environ.get('LEADS', 1.6))   # 한 무릎→섬 팔 앞서기
 TKT = float(os.environ.get('TKT', 0.5))   # prep→tuck 길이(초), 나머지는 tuck→kneel
 def seg(w0, a0, p0, k0, s0, s1): return [(w0, w0 + 0.8, 'doze', 'awake', 1.0), (a0, p0, 'awake', 'prep', 1.6), (p0, p0 + TKT, 'prep', 'tuck', 1.6), (p0 + TKT, k0, 'tuck', 'kneel', 1.0), (k0, s1, 'kneel', 'stand', LEADS)]
 M.SEG = {0: seg(1.6, 5.6, 6.4, 7.3, 7.3, 8.4), 1: seg(2.6, 5.8, 6.6, 7.5, 7.5, 8.6), 2: seg(3.4, 5.5, 6.3, 7.2, 7.2, 8.3)}
+# 베스 한 무릎 아래 손(극장4 영상): 앞 카메라에서 7.3~7.7초 손 아래 틈 → 가리기 값 고침(recover가 중간 프레임에서 이 값으로 다시 풂)
+if os.environ.get('BCV'): M.RISE[1][1][2].update(json.loads(os.environ['BCV']))
+# 베스 선 자세 가슴 손 위 가장자리 1~4픽셀(극장4 영상, 앞 멀리 카메라) → 섬 키에 들어간 뒤 COVER를 BSTC 값으로 다시 풂
+BSTC = os.environ.get('BSTC', '{"dy":0.04,"dz":-0.03,"hand":"coverflat"}')   # 원래 STC[1] dy -0.1
+_fr = M.frame
+def _frame(t, camjs):
+    js = _fr(t, camjs)
+    if BSTC and M.state(1, t)[1] == 'stand' and M.state(1, t)[2] > 0.95 or (BSTC and M.state(1, t)[0] == 'stand'):
+        js = js.replace("(()=>{", "(()=>{", 1).replace(camjs, "COVER(1,'r','chest',%s);" % BSTC + camjs, 1)
+    return js
+M.frame = _frame
 SHOT = [1.0, 2.4, 4.6, 6.3, 7.5, 9.0]   # 졸음 · 케이 깸 · 셋 다 깸 · 무릎 세움 · 한 무릎 · 섬
 if os.environ.get('SHOTT'): SHOT = [float(x) for x in os.environ['SHOTT'].split(',')]   # 극장4: 한 다리 짚고 일어서기 순차 10장 SHOTT=6.0,6.3,..,8.7
 WV = [([0.1, 1.9, 3.6], [0.05, 0.6, -0.2], 62), ([0.1, 1.3, 3.8], [0.05, 0.6, -0.2], 60), ([-1.9, 1.6, 2.9], [0.0, 0.6, -0.2], 62), ([1.9, 1.6, 2.9], [0.0, 0.6, -0.2], 62), ([0.1, 1.0, 3.3], [0.05, 0.55, -0.2], 64)]
@@ -43,6 +54,10 @@ WV += [([round(3.2 * math.sin(math.radians(a)), 2), y, round(3.2 * math.cos(math
 WV += [([round(3.2 * math.sin(math.radians(a)), 2), 1.25, round(3.2 * math.cos(math.radians(a)) - 0.2, 2)], [0.0, ty, -0.2], f) for a in (35, 40, 45) for ty in (0.45, 0.6) for f in (44, 50)]
 # 앞모습 앉은 컷 넓게(116번부터): 앞 높이 1.4·1.7, 거리 3.4·3.8, 화각 72
 WV += [([0.0, y, d - 0.2], [0.05, 0.5, -0.2], 72) for y in (1.4, 1.7) for d in (3.4, 3.8)]
+# 왼쪽(케이·세리나)만 담는 카메라(120번부터, 극장4 영상: 7.3~7.7초 베스 꿇은 자세가 어느 쪽에서나 보여 그 순간은 베스를 화면 밖으로)
+WV += [([x, y, 3.2], [-0.45, ty, -0.2], f) for x in (-0.3, -0.9) for y in (1.4, 1.8) for ty in (0.6,) for f in (40, 48)]
+# 선 컷 멀리(128번부터): 앞 거리 4.2·4.8, 높이 1.5·2.1, 화각 50·58
+WV += [([0.0, y, d - 0.2], [0.05, 0.9, -0.2], f) for d in (4.2, 4.8) for y in (1.5, 2.1) for f in (50, 58)]
 if __name__ == '__main__':
     MH, out = sys.argv[1], sys.argv[2]; pk = json.load(open(sys.argv[4])) if len(sys.argv) > 4 else None
     ONLY = [int(x) for x in os.environ['ONLY'].split(',')] if os.environ.get('ONLY') else None   # ONLY=0,1: 그 컷의 낮은 카메라만

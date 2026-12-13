@@ -329,3 +329,6 @@
 - 새 시작 자세 A(다리 세워 앉아 졺, 52a0961)와 합친 코드(16503dc)로 같은 구간을 다시 셈: 6.45~7.2초 셋 다 0, 7.7~8.6초 0~1, 7.35·7.5초 베스 61·27(위와 같음). 모습도 같음(prep부터는 시작 자세와 무관)
 - `anim_key_legdown_try.js.txt`는 이제 필요 없음(지워도 됨)
 
+- 영상(사용자 1번 "이 흐름으로 소리 넣은 영상"): `motion_sitvideo.py` 10초 컷 9개. 찍기: `EXPO=1 [STEP=0.0417] [CUTS_ONLY='[..]'] [VCAMS='[..]'] python3 motion_sitvideo.py <makehuman> <S>/vs.json search` → group.js(1080×1920, 앞 11장 키 버림) → `python3 motion_sitvideo.py <makehuman> <S>/vr.json render motion_sitvideo_pick.json` → `CUTMOD=motion_sitvideo python3 snd_ep1.py <S>/a.wav 10`(snd_ep1.py가 CUTMOD 모듈의 CUTS·SND를 씀) → ffmpeg(fade). EXPO로 찍은 240장 모두 노출 0
+- 카메라: 0~5.9초 117(앞), 5.9~6.3 세리나 얼굴(1020), 6.3~7.2 0번, 7.2~7.9 케이 얼굴(1000. 이 0.7초는 베스 꿇은 자세가 넓은 카메라 어디서나 38픽셀 넘게 보임 — 가리기 값 바꿔도 안 변함), 7.9~8.6 베스 얼굴(1010), 8.6~10 0번. cam 1000+10×사람+방향 = 얼굴 가까이(motion_video.py HEAD). 넓은 카메라 120~135 추가(왼쪽만, 멀리)
+- 베스 선 자세 가슴 손 위 1~4픽셀 → motion_sit.py `BSTC`(섬 키에 들어간 뒤 COVER(1,'r','chest') dy 0.04 dz -0.03 coverflat로 다시 풂)
