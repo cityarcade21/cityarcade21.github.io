@@ -66,6 +66,7 @@ function env_(o, d) {
 function doPost(e) {
   let d;
   try { d = JSON.parse(e.postData.contents); } catch (err) { return out_({ ok: false }); }
+  if (d.test) return out_({ ok: true });   // 클로드 테스트 기록은 저장하지 않는다(2026-12-13 사용자 선택, 시트가 시험 기록으로 가득 찼음)
   if (d.type === 'visit') return visit_(d);
   const pid = id_(d.pid);
   if (!pid || tooMany_(pid)) return out_({ ok: false });
