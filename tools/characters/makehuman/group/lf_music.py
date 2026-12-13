@@ -44,7 +44,7 @@ def voicing(pcs, center, prev):
 
 
 class Synth:
-    def __init__(s, n, SR, rng): s.n, s.SR, s.rng = n, SR, rng; s.pad = np.zeros(n); s.dry = np.zeros(n); s.bass = np.zeros(n)
+    def __init__(s, n, SR, rng): s.n, s.SR, s.rng = n, SR, rng; s.pad = np.zeros(n); s.dry = np.zeros(n); s.bass = np.zeros(n); s.drum = np.zeros(n)
 
     def _put(s, buf, a, x):
         if a >= s.n or a + len(x) <= 0: return
@@ -73,7 +73,42 @@ class Synth:
         s._put(s.dry, int(t * s.SR), g * y * np.minimum(1, x / 0.003))
 
 
+def dance_part(sy, t0, t1, rng, bpm=112):
+    # 신나는 춤 음악(2026-12-13 사용자: "배경음악 신나는 걸로"): 4박 킥, 2·4박 손뼉, 8분 하이햇, 뒷박 열린 햇, 당김음 베이스, 뒷박 화음 찌르기, 짧은 후크 선율
+    SR = sy.SR; b = 60.0 / bpm; key = -9 + int(rng.choice([0, 2, -3]))
+    prog = [(0, 'M'), (7, 'M'), (9, 'm'), (5, 'M')] if rng.random() < .5 else [(9, 'm'), (5, 'M'), (0, 'M'), (7, 'M')]
+    def kick(t): N = int(.35 * SR); x = np.arange(N) / SR; f = 45 + 80 * np.exp(-x * 30); sy._put(sy.drum, int(t * SR), .55 * np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-x * 9))
+    def clap(t):
+        N = int(.18 * SR); x = np.arange(N) / SR; nz = rng.standard_normal(N); nz = nz - lpf(nz, 6)
+        e = np.exp(-x * 28) + .6 * np.exp(-np.maximum(0, x - .012) * 30) * (x > .012); sy._put(sy.drum, int(t * SR), .22 * nz * e)
+    def hat(t, op=False):
+        L = .22 if op else .05; N = int(L * SR); x = np.arange(N) / SR; nz = rng.standard_normal(N); nz = nz - lpf(nz, 3)
+        sy._put(sy.drum, int(t * SR), (.07 if op else .05) * nz * np.exp(-x * (14 if op else 70)))
+    bars = int((t1 - t0) / (4 * b)) + 1; hook = [int(rng.choice([0, 2, 4, 7, 9])) for _ in range(6)]
+    for br in range(bars):
+        tb = t0 + br * 4 * b
+        if tb >= t1 - .2: break
+        r, ty = prog[br % 4]; pcs = [(key + r + q) % 12 for q in CT[ty]]; v = voicing(pcs, key + 5, None); root = key + r - 24
+        while root > key - 14: root -= 12
+        for k in range(4):
+            tt = tb + k * b
+            if tt >= t1 - .05: break
+            kick(tt)
+            if k % 2 == 1: clap(tt)
+            hat(tt); hat(tt + b / 2, op=True)
+            for q in v[:3]: sy.pluck(tt + b / 2, NOTE(q + 12), .028, dec=7, L=.4)      # 뒷박 화음 찌르기
+        for k, (off, oc) in enumerate(((0, 0), (.75, 0), (1.5, 12), (2, 0), (2.75, 0), (3.5, 7))):   # 당김음 베이스
+            tt = tb + off * b
+            if tt < t1 - .1: sy.bassnote(tt, b * .45, NOTE(root + oc), .09)
+        if br % 2 == 1:   # 두 마디마다 짧은 후크
+            for j, deg in enumerate(hook):
+                tt = tb + (j * .5 + .5) * b
+                if tt < t1 - .2: sy.pluck(tt, NOTE(key + 12 + deg), .06, dec=3.5)
+
+
 def scene_part(sy, mood, t0, t1, st, rng):
+    if mood is None: st['mood'] = None; return   # 반주 없음(2026-12-13 사용자: 중간에 안 나와도 됨)
+    if mood == 'dance': dance_part(sy, t0, t1, rng); st['mood'] = 'dance'; return
     M = MOODS[mood]; minor = M['minor']
     # 같은 분위기가 이어지면 앞 진행·화음 자리·조를 이어 받고, 아니면 새로 고름(바로 앞에 쓴 진행은 피함)
     # 장면마다 진행을 새로 고름(바로 앞에 쓴 진행은 피함). 같은 분위기가 이어지면 화음 자리만 이어 받아 매끄럽게 넘어감
@@ -135,11 +170,11 @@ def scene_part(sy, mood, t0, t1, st, rng):
 
 def score(scenes, moods, title, n, SR, seed=13):
     rng = np.random.default_rng(seed); sy = Synth(n, SR, rng); st = {}
-    scene_part(sy, 'night', 0.0, title + 0.5, st, rng)
+    scene_part(sy, 'soft', 0.0, title + 0.5, st, rng)
     for i, (ti, t0, d) in enumerate(scenes): scene_part(sy, moods[i], t0, t0 + d, st, rng)
     # 장면 분위기에 따라 패드 밝기(저역 거르기)를 천천히 바꿔 섞음
     kk = np.full(n, 30.0)
-    for i, (ti, t0, d) in enumerate(scenes): kk[int(t0 * SR):int((t0 + d) * SR)] = MOODS[moods[i]]['k']
+    for i, (ti, t0, d) in enumerate(scenes): kk[int(t0 * SR):int((t0 + d) * SR)] = MOODS.get(moods[i] or '', {'k': 12})['k']
     kk = _ma(kk, SR)
     darkp, brightp = lpf(sy.pad, 36), lpf(sy.pad, 12); w = np.clip((36 - kk) / 24, 0, 1)
     pad = darkp * (1 - w) + brightp * w
@@ -151,6 +186,6 @@ def score(scenes, moods, title, n, SR, seed=13):
         wet = fftconvolve(wet_in, ir)[:n] * .5
     except Exception:
         wet = np.zeros(n)
-    out = pad + bass + sy.dry + wet
-    r = np.sqrt(np.mean(out[int(title * SR):] ** 2)) + 1e-9
+    out = pad + bass + sy.dry + wet + sy.drum
+    act = np.abs(out) > 1e-4; r = np.sqrt(np.mean(out[act] ** 2)) + 1e-9 if act.any() else 1.0   # 반주 없는 곳은 빼고 크기 맞춤
     return out / r * 0.09   # 예전 반주와 비슷한 평균 크기

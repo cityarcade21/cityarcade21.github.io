@@ -11,7 +11,8 @@ EF = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 MOOD = {'5': ['night', 'tense', 'eerie', 'tense', 'light', 'soft', 'soft', 'soft', 'tense', 'warm', 'warm', 'warm', 'warm', 'light', 'soft', 'eerie']}
 SFX = {'5': [(1, 1, 0.55, 'snap'), (1, 1, 0.7, 'dust'), (1, 3, 0.0, 'boom'), (3, 1, 0.35, 'fire'), (4, 6, 0.25, 'jump'), (8, 0, 0.0, 'rumble'),
              (11, 1, 0.0, 'shimmer'), (11, 4, 0.0, 'chime'), (11, 5, 0.0, 'door'), (13, 4, 0.0, 'shutter'), (15, 0, 0.0, 'ember')]}
-MOOD['10'] = ['night', 'tense', 'eerie', 'tense', 'soft', 'light', 'soft', 'soft', 'soft', 'soft', 'tense', 'tense', 'eerie', 'tense', 'warm', 'warm', 'warm', 'warm', 'light', 'soft', 'eerie']
+# 2026-12-13 단셀7(사용자: "전체적으로 너무 우울함, 중간에 안 나와도 됨, 춤은 신나는 걸로"): None = 반주 없음, 'dance' = 신나는 춤 음악
+MOOD['10'] = ['light', None, 'soft', None, None, 'dance', 'light', 'light', 'warm', None, 'tense', None, 'eerie', 'tense', 'warm', 'warm', 'warm', 'warm', 'dance', 'soft', None]
 SFX['10'] = [(1, 3, 0.55, 'snap'), (1, 3, 0.7, 'dust'), (1, 5, 0.0, 'boom'), (3, 3, 0.35, 'fire'), (3, 6, 0.25, 'fire'), (3, 6, 1.55, 'fire'),
              (10, 0, 0.0, 'rumble'), (12, 1, 0.0, 'boom'), (12, 1, 0.0, 'ember'), (16, 1, 0.0, 'shimmer'), (16, 8, 0.0, 'chime'), (16, 9, 0.0, 'door'), (18, 6, 0.0, 'shutter'),
              (20, 0, 0.0, 'shimmer'), (20, 1, 0.0, 'ember')]
@@ -65,7 +66,8 @@ p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-
 last = None
 CLIP = os.environ.get('CLIP')   # 구간만 영상으로(예: CLIP=117.05,136.4 초)
 C0, C1 = (int(float(x) * FPS) for x in CLIP.split(',')) if CLIP else (0, NF)
-for f in range(C0, C1):
+AO = os.environ.get('AUDIOONLY') == '1'   # 소리만 mp3로(반주 미리 듣기)
+for f in (range(0) if AO else range(C0, C1)):
     t = f / FPS
     if t < m['title']: p.stdin.write(title_img(t).tobytes()); continue
     fp = f'{S}/mo{V}/fr/f_%05d.png' % f
@@ -150,5 +152,7 @@ if CLIP:   # 구간 소리만, 앞뒤 0.3초 페이드
 vp = np.percentile(np.abs(vox[np.abs(vox) > 1e-4]), 99.5) if (np.abs(vox) > 1e-4).any() else 1.0
 a = np.tanh(a / vp * 0.8) * 0.95   # 목소리 기준으로 맞추고 넘치는 효과음은 부드럽게 눌러 줌
 sf.write(OUT + '.wav', a.astype(np.float32), SR)
-subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', tmp, '-i', OUT + '.wav', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', OUT], check=True)
-os.remove(tmp); os.remove(OUT + '.wav'); print(OUT, round(DUR, 2))
+if AO: subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', OUT + '.wav', '-b:a', '160k', OUT], check=True)
+else: subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', tmp, '-i', OUT + '.wav', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', OUT], check=True)
+if os.path.exists(tmp): os.remove(tmp)
+os.remove(OUT + '.wav'); print(OUT, round(DUR, 2))
