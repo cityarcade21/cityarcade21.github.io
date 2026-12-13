@@ -5,9 +5,9 @@
 import json,os,random
 from PIL import Image,ImageFilter
 D=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../room1009/outfits')
-WAIST,ANKLE,WOFF=2.05,-7.0,.035   # 모델 단위(1=10cm): 허리 높이, 발목 높이, 띄움 3.5mm
+WAIST,ANKLE,WOFF=2.75,-7.0,.035   # 모델 단위(1=10cm): 허리 높이, 발목 높이, 띄움 3.5mm
 b=json.load(open(os.path.join(D,'base.json')));t=json.load(open(os.path.join(D,'tee.json')))
-bn=[x['name'] for x in b['bones']];LEG={bn.index(n) for n in ['pelvis','thigh_l','calf_l','foot_l','thigh_r','calf_r','foot_r','spine_01']}
+bn=[x['name'] for x in b['bones']];LEG={bn.index(n) for n in ['pelvis','thigh_l','calf_l','foot_l','thigh_r','calf_r','foot_r','spine_01','spine_02']}
 m=b['meshes'][0];P,N,SI,SW,I=m['pos'],m['n'],m['skinIndex'],m['skinWeight'],m['idx']
 def leg(v):
   w=sum(SW[4*v+k] for k in range(4) if SI[4*v+k] in LEG);return w>.6 and ANKLE<P[v][1]<WAIST
