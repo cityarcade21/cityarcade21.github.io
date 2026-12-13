@@ -45,7 +45,7 @@ const types={'.html':'text/html','.js':'application/javascript','.json':'applica
     const add=(mt,ord)=>{const me=new T.SkinnedMesh(g,mt);me.name=m.name;me.frustumCulled=false;me.renderOrder=ord;me.castShadow=!['hair','lashes','brows','eyes','teeth','tongue'].includes(m.name);me.receiveShadow=m.name!='eyes'&&!process_env_GNOSELF;g2.add(me);me.updateMatrixWorld(true);me.bind(skel,me.matrixWorld);if(mk.length){me.morphTargetInfluences=mk.map(()=>0);morphMeshes.push([me,mk])}};
     /* 머리카락 밑면 그늘(2026-12-13 어려운 일 17): 겹 끝이 들린 곳의 밑면이 법선이 뒤집혀 어둡게 찍혀 조각처럼 보였다.
        앞면·뒷면을 따로 그리고 뒷면은 법선을 미리 뒤집어 앞면과 같은 밝기로 칠한다. GHAIR2=0이면 예전(양면 한 번에) */
-    if(m.name=='hair'){mat.roughness=process_env_GHAIRR;   /* 머리카락 윤기: GHAIRR(기본 0.42, 클수록 윤기 없음) */
+    if(m.name=='hair'){mat.roughness=process_env_GHAIRR;   /* 머리카락 윤기: GHAIRR(기본 0.82 = 2026-12-13 사용자 선택 C "윤기 아주 약하게", 예전 0.42, 클수록 윤기 없음) */
      mat.transparent=false;mat.alphaTest=0.55;mat.depthWrite=true;const soft=mat.clone();soft.transparent=true;soft.alphaTest=0.04;soft.depthWrite=false;
      if(process_env_GHAIR2){const gb=g.clone();const na=gb.attributes.normal.array;for(let q=0;q<na.length;q++)na[q]=-na[q];
       const g0=g;for(const [mt,ord] of [[soft,5],[mat,m.order]]){mt.side=T.FrontSide;const bk=mt.clone();bk.side=T.BackSide;
@@ -151,7 +151,7 @@ const types={'.html':'text/html','.js':'application/javascript','.json':'applica
      A.needsUpdate=true;st.last=out.slice()}}};
   {const _rr=r.render.bind(r);r.render=(a,b)=>{AFIX();MN();EG();HT();_rr(a,b)}}
   window.use=i=>{const m=MS[i];Object.assign(__S,{g2:m.g2,BB:m.BB,M:m.M,morphMeshes:m.morphMeshes});window.setPose=m.setPose};
- },{MODELS,VW,VH,process_env_GSOFT:+(process.env.GSOFT||0),process_env_GNOSELF:process.env.GNOSELF==="1",process_env_GHAIR2:process.env.GHAIR2!=="0",process_env_GHAIRR:+(process.env.GHAIRR||0.42)});   // GSOFT=그림자 번짐 반지름(0: 예전 PCFSoft), GNOSELF=1: 사람 몸에 그림자 안 받음
+ },{MODELS,VW,VH,process_env_GSOFT:+(process.env.GSOFT||0),process_env_GNOSELF:process.env.GNOSELF==="1",process_env_GHAIR2:process.env.GHAIR2!=="0",process_env_GHAIRR:+(process.env.GHAIRR||0.82)});   // GSOFT=그림자 번짐 반지름(0: 예전 PCFSoft), GNOSELF=1: 사람 몸에 그림자 안 받음
  const spec=JSON.parse(fs.readFileSync(SPEC,'utf8'));
  await p.evaluate(spec.helpers);
  for(let i=0;i<spec.shots.length;i++){const lg=await p.evaluate(spec.shots[i]);if(lg)console.log(lg);await p.screenshot({path:OUT+'_'+i+'.png'})}

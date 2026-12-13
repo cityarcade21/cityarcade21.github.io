@@ -58,8 +58,8 @@ for w in kei bess; do python3 $MH/group/armpit_fix.py $S/m/$w/nude.json $S/m/$w/
 # 머리카락 패치 2개는 기본 끔(2026-12-13 감독12, 사용자: 가까이 찍으면 전보다 이상함 → 원복). 켜려면 HAIRFIX=1 HAIRRIGID=1
 # 케이·베스 머리카락 다듬기(2026-12-13 어려운 일 17: 가까이 찍으면 겹 끝이 조각처럼 보이고 틈으로 두피 살색이 보이던 것): 가장자리 펴기 + 잘게 나눠 다듬기 + 두피 덮개
 [ "${HAIRFIX:-0}" = 1 ] && for w in kei bess; do python3 $MH/group/hair_edge.py $S/m/$w/nude.json $S/m/$w/nude.json >/dev/null; python3 $MH/group/hair_subdiv.py $S/m/$w/nude.json $S/m/$w/nude.json >/dev/null; ERODE=3 python3 $MH/group/scalp_cap.py $S/m/$w/nude.json $S/m/$w/nude.json >/dev/null; done
-# 케이 관자놀이 머리카락 매듭·가로 주름 펴기(2026-12-13 어려운 일 18: 얼굴 가까운 샷에서 겹 끝이 갈라져 보이던 것). 사용자 승인 전이라 기본 끔, 켜려면 HAIRKNOT=1
-[ "${HAIRKNOT:-0}" = 1 ] && python3 $MH/group/hair_unfold.py $S/m/kei/nude.json $S/m/kei/nude.json >/dev/null
+# 케이 관자놀이 머리카락 매듭·가로 주름 펴기(2026-12-13 어려운 일 18: 얼굴 가까운 샷에서 겹 끝이 갈라져 보이던 것). 사용자 승인으로 기본 켬, 끄려면 HAIRKNOT=0
+[ "${HAIRKNOT:-1}" = 1 ] && python3 $MH/group/hair_unfold.py $S/m/kei/nude.json $S/m/kei/nude.json >/dev/null
 # 머리카락은 머리 뼈만 따라가게(2026-12-13 신체오류수정1: 고개를 들거나 숙이면 뒷머리가 찢어져 살이 보였음)
 [ "${HAIRRIGID:-0}" = 1 ] && for w in kei bess ser; do python3 $MH/group/hair_rigid.py $S/m/$w/nude.json $S/m/$w/nude.json >/dev/null; done
 # 무릎 붉은 얼룩 지우기(2026-12-13 신체오류수정2: 피부 그림 무릎 자리 붉은 칠이 앉으면 멍처럼 보임. 세 사람 같은 UV)
