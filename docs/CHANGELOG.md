@@ -1175,3 +1175,4 @@
 - 2026-12-13 춤대결2: 케이도 말할 때 입 벌림(room1009 Mouth.setup을 케이에도, id kay). hipdance2_video.js VO 넷째 값 1이면 그 녹화 인물 입을 대사에 맞춰 벌림 → 대결 릴스 다시(hipdance_duel_20261213_142738.mp4, 케이 VO 1·3줄에 1, 베스 녹화 VO는 베스 두 줄에 1)
 - 2026-12-13 춤대결2: 겹치는 흰 비키니 halter_01 뺌(bikini_01과 같은 그림·모양). outfit_ten.js 기본값 bikini_01로
 - 2026-12-13 어려운 일 세션을 17 → 18로 옮김(CLAUDE.md·HANDOFF)
+- 2026-12-13 춤대결3: 대결 릴스 겉 디자인 영어판 시안 A(Neon Arcade) 적용, 글꼴 tools/room1009/fonts/
