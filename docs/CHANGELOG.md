@@ -1186,3 +1186,4 @@
 - 2026-12-13 단체셀카2: 셀카 17번을 '숙여 두 손 무릎 짚기'로 고쳐 다시 넣음(안어색 수정, KNEEH·HIDEB), 다시 20장
 - 2026-12-13 단체셀카2: 셀카 80장 더(selfie80.py, 캐릭터 시선 10 포함)·릴스 크기(ASPECT), 100장 1080×1920
 - 2026-12-13 단셀4: 롱폼 대본 'The Concrete Room' 5·10·20분 판(docs/longform, 원본 master.txt → build.py)
+- 2026-12-13 단셀6: 롱폼 「The Concrete Room」 5·10분 판 모션 영상 도구(lf_motion.py·lf_motion10.py·lf_motion_render.py·lf_motion_mix.py·gmouth.js·dress.py)
