@@ -22,6 +22,14 @@ const BUILD=({sc:S,T,G})=>{const sc=G.sc,M=(c,o={})=>new T.MeshLambertMaterial({
   picnic:()=>{st.park();P(26,20,M(0xe8505b),.05);for(let i=0;i<6;i++)P(26,1.4,M(0xffffff),.06).position.z=-9+i*3.6},
   beach:()=>{grad('#4fb3ff','#ffe3b0');P(600,400,0xf2d79c);const sea=P(600,200,M(0x2a9fd6,{emissive:0x0a3550}),.05);sea.position.z=-160;P(600,8,M(0xffffff),.08).position.z=-60;Sp(14,M(0xfff3b0,{emissive:0xffd36a}),70,60,-300);palm(-30,-30);palm(38,-38,.9);
    C(.25,.25,16,0xffffff,24,8,-8);const u=new T.Mesh(new T.ConeGeometry(9,4,10),M(0xff5d73));u.position.set(24,16,-8);sc.add(u)},
+  pool:()=>{grad('#5cc3ff','#e9f6ff');const X0=-34,X1=34,Z0=-40,Z1=8,deck=0xe9e2d4;   // 수영장(2026-12-13 비키니5): 물속 사람은 y -12(바닥)에 세우면 물이 가슴 아래까지
+   P(600,Z0+200,deck).position.z=(Z0-200)/2+0;const f=P(600,300,deck);f.position.z=Z1+150;P(X0+300,Z1-Z0,deck).position.set((X0-300)/2,0,(Z0+Z1)/2);P(300-X1,Z1-Z0,deck).position.set((X1+300)/2,0,(Z0+Z1)/2);
+   const tile=M(0x7fd3e8);B(X1-X0,.4,Z1-Z0,0x5ec4dc,0,-12.2,(Z0+Z1)/2);for(const [w,d,x,z] of [[X1-X0,.5,0,Z0],[X1-X0,.5,0,Z1],[.5,Z1-Z0,X0,(Z0+Z1)/2],[.5,Z1-Z0,X1,(Z0+Z1)/2]])B(w,12,d,tile,x,-6,z);
+   for(const [w,d,x,z] of [[X1-X0+3,1.5,0,Z0-.6],[X1-X0+3,1.5,0,Z1+.6],[1.5,Z1-Z0,X0-.6,(Z0+Z1)/2],[1.5,Z1-Z0,X1+.6,(Z0+Z1)/2]])B(w,.35,d,0xf7f7f2,x,.1,z);   // 물가 돌
+   const w=P(X1-X0,Z1-Z0,new T.MeshLambertMaterial({color:0x37b6e6,emissive:0x0b4a66,transparent:true,opacity:.62,depthWrite:false}),-1.2);w.position.x=0;w.position.z=(Z0+Z1)/2;w.renderOrder=5;
+   for(let k=0;k<3;k++){const lg=new T.Group();lg.add(new T.Mesh(new T.BoxGeometry(6,.6,15),M(0xffffff)));const bk=new T.Mesh(new T.BoxGeometry(6,.6,6),M(0xffffff));bk.position.set(0,2.2,-7);bk.rotation.x=-.7;lg.add(bk);lg.position.set(48+k*9,2.2,-14);sc.add(lg)}
+   C(.25,.25,16,0xffffff,-46,8,-18);const u=new T.Mesh(new T.ConeGeometry(9,4,10),M(0x2fb38a));u.position.set(-46,16,-18);sc.add(u);
+   B(260,40,4,0xf3efe6,0,20,-110);for(let k=-5;k<=5;k++)B(10,14,.3,0x9fd8f0,k*22,24,-107.8);palm(-60,-70);palm(62,-74,.95);palm(-20,-90,.85)},
   gym:()=>{grad('#2b2d3a','#15161f');P(600,400,0x8a5a36);B(400,60,1,0x3d4252,0,30,-60);for(let i=-3;i<=3;i++)B(14,10,.3,M(0xffffff,{emissive:0x888888}),i*30,40,-59.4);
    const r=26;P(2*r,2*r,0x2f6fd6,.06).position.z=-14;for(const [x,z] of [[-r,-r-14],[r,-r-14],[-r,r-14],[r,r-14]])C(.6,.6,14,0xdddddd,x,7,z);
    for(const h of [6,9,12])for(const [a,b,len,ry,x,z] of [[0,0,2*r,0,0,-r-14],[0,0,2*r,Math.PI/2,-r,-14],[0,0,2*r,Math.PI/2,r,-14]]){const m=new T.Mesh(new T.CylinderGeometry(.15,.15,len,6),M(0xff3344));m.rotation.z=Math.PI/2;m.rotation.y=ry;m.position.set(x,h,z);sc.add(m)}
