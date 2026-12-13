@@ -42,7 +42,7 @@ await p.evaluate(async([POSE,tl,W,H])=>{const T=THREE,sc=window.__scene,{QS,kayM
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
   const L=tl.L.filter(e=>e.who||e.act),SEC=tl.L.filter(e=>e.sec);
   const NAME={n:['NAVIS','#38e8ff'],r:['BLACKRAY','#ff4a4a'],d:['DEEPDARK','#b98aff'],nd:['NAVIS·DEEPDARK','#ffd34a']};
-  const CAP={3:'팩트 폭격',6:'준비 중',10:'단호',13:'7단어 소개',17:'명답',20:'출력 2%',25:'저장 완료',28:'…농담 아님',32:'세 살',36:'빠른 포기',40:'토스트 가능',44:'늘 있는 일',48:'확인 불가',52:'제작진 저격',54:'음소거',59:'동시 대답',60:'칭찬 (1회 한정)',62:'전부 세고 있었음',65:'마무리 일침',70:'아직 안 끝남'};
+  const CAP={3:'FACT CHECK',6:'IN PROGRESS',10:'FIRM',13:'7-WORD INTRO',17:'NAILED IT',20:'OUTPUT 2%',25:'SAVED',28:'...NOT A JOKE',32:'AGE: 3',36:'QUICK QUIT',40:'TOAST-CAPABLE',44:'HAPPENS A LOT',48:'UNVERIFIABLE',52:'SHOTS AT THE CREW',54:'MUTED',59:'IN SYNC',60:'COMPLIMENT (ONE TIME ONLY)',62:'COUNTING ALL ALONG',65:'FINAL BLOW',70:'NOT OVER YET'};   // 2026-12-13 사용자: 기본 언어가 영어라 제목·예능 자막은 영어
   // 화면 고르기: 1.6초 넘는 한 사람 줄은 그 사람 가까이, 나머지는 셋 다
   // 화면(2026-12-12 사용자: 계속 풀샷이면 지루함): W 셋 다, G 말하는 사람 쪽으로 다가간 셋, U 한 사람 상체, F 한 사람 얼굴(U·F는 옆 사람을 숨겨 잘린 얼굴이 안 나오게)
   {const cyc=['U','G','F','U','F','G'],FORCE={19:'U',28:'F',36:'F',40:'F',42:'F',45:'U',53:'U',59:'W',62:'U',70:'F'};let k=0,sec1=false;
@@ -103,7 +103,7 @@ await p.evaluate(async([POSE,tl,W,H])=>{const T=THREE,sc=window.__scene,{QS,kayM
     g.drawImage(r.domElement,0,0,W,H);
     // 글자
     const stroke=(txt,x,y,sz,col,lw=8)=>{g.font=`900 ${sz}px KR`;g.textAlign='center';g.lineJoin='round';g.lineWidth=lw;g.strokeStyle='rgba(0,0,0,.85)';g.strokeText(txt,x,y);g.fillStyle=col;g.fillText(txt,x,y)};
-    if(t<3.6){const a=sm(0,.5,t)*(1-sm(3,3.6,t));g.globalAlpha=a;stroke('수상한 셋 자기소개',W/2,170,96,'#fff',14);stroke('BLACKRAY · NAVIS · DEEPDARK',W/2,240,44,'#ffd34a',10);g.globalAlpha=1}
+    if(t<3.6){const a=sm(0,.5,t)*(1-sm(3,3.6,t));g.globalAlpha=a;stroke('MEET THE SUSPICIOUS THREE',W/2,170,96,'#fff',14);stroke('BLACKRAY · NAVIS · DEEPDARK',W/2,240,44,'#ffd34a',10);g.globalAlpha=1}
     const ss=SEC.filter(s=>s.t<=t).pop();if(ss&&t>3.6){g.font='700 30px KR';g.textAlign='left';g.fillStyle='rgba(0,0,0,.45)';const lab='#'+ss.sec+' '+ss.title;const wd=g.measureText(lab).width;g.fillRect(40,40,wd+36,52);g.fillStyle='#fff';g.fillText(lab,58,77)}
     if(window.__faceCam)return cv.toDataURL('image/jpeg',.9);
     if(MU0&&t>MU0.t-.2&&t<MU0.t+MU0.d+.4){const u=t-MU0.t,a=.5*sm(-.2,.15,u)*(1-sm(.5,1.3,u))+.16*sm(0,.5,u)*(1-sm(MU0.d,MU0.d+.4,u));g.fillStyle=`rgba(45,0,80,${a})`;g.fillRect(0,0,W,H);
