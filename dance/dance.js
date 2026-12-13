@@ -25,7 +25,7 @@ function skirt(M,O){const bi=n=>M.bones.findIndex(b=>b.name===n),pv=bi('pelvis')
       const Hq=Math.min(H,q),need=[pv,tl,tr],val=[q-Hq,Hq*shL,Hq*(1-shL)];free.slice(0,3).forEach((j,i)=>{AI[o4+j]=need[i];AW[o4+j]=val[i]})}
     if(cnt>50){m.skinIndex=AI;m.skinWeight=AW}}}
 const UNDER=['offknit'];   // 옷 속 살(<옷>_under.json, tools/dance_under_skin.py): 팔을 들면 드러나는 겨드랑이·위팔 살. 게임 옷 skin 조각에는 없음(어려운 일 20)
-const DS=['shorts','tee','suit','skirt','gown','longtee','offjk','offpt'];
+const DS=['shorts','tee','suit','skirt','gown','longtee','offjk','offpt','halter'];
 function load(id,file,fit){const key=id+'/'+file+'/'+(fit?fit.id:'');if(cache[key])return cache[key];const dir='../chars/'+id+'/';
   return cache[key]=Promise.all([fetch(dir+file).then(r=>r.json()),fit&&fit.shape!=='tee'?fetch(dir+'outfits/'+fit.shape+'.json').then(r=>r.json()):null,
     fit&&UNDER.includes(fit.shape)?fetch(dir+'outfits/'+fit.shape+'_under.json').then(r=>r.json()).catch(()=>null):null]).then(([M0,O,U])=>new Promise((res,rej)=>{if(O&&U){const sk=O.meshes.find(m=>m.name==='skin'),u=U.meshes[0],km={},re=[],ky=p=>Math.round(p[0]*1e3)+','+Math.round(p[1]*1e3)+','+Math.round((p[2]||0)*1e3)+';';   // 옷 속 살을 skin 조각에 이어 붙임(같은 자리 점은 하나로 → 빛이 이어짐)
