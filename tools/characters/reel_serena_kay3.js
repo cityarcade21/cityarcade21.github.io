@@ -15,7 +15,7 @@ for(const [k,id,gap] of ORDER){const w=path.join(SP,k+'.wav');execFileSync('ffmp
  if(k==='kay2')t+=.65*SLOW;   // 코트 벌린 뒤 K가 얼어붙는 틈
  const s=t+gap*SLOW;vo.push([s,w]);L[k]={id,s,e:s+d};t=s+d;
  const pcm=execFileSync('ffmpeg',['-v','error','-i',w,'-ac','1','-ar','16000','-f','f32le','-'],{maxBuffer:1<<26});PCM[k]=Array.from(new Float32Array(pcm.buffer,pcm.byteOffset,pcm.length>>2));console.log(k,s.toFixed(2),'~',(s+d).toFixed(2))}
-const COAT=L.ember2.e+.45*SLOW,CLOSE=L.kay2.e+.45*SLOW,LUNGE=L.ember3.s-.15,END=+(L.kay3.e+1.6*SLOW).toFixed(2),ENDC=process.env.NOEND?0:2.6,DUR=+(process.env.DUR||(END+ENDC).toFixed(2));   // 끝 화면(ENDC초, 2026-12-13 사용자 선택 D "Meet them in the city."). NOEND=1이면 뺌
+const COAT=L.ember2.e+.45*SLOW,CLOSE=L.kay2.e+.45*SLOW,LUNGE=L.ember3.s-.15,TURN=L.kay3.e+.35,WALK=TURN+.55,END=+(L.kay3.e+(+process.env.TAIL||6.2)).toFixed(2),ENDC=process.env.NOEND?0:2.6,DUR=+(process.env.DUR||(END+ENDC).toFixed(2));   // 끝 화면(ENDC초, 2026-12-13 사용자 선택 D "Meet them in the city."). NOEND=1이면 뺌
 const SUB=[['ember1','SERENA',"Were you just looking at <em>my boobs?</em><br>My boobs aren't small."],['kay1','K',"<em>I didn't look.</em><br>What are you talking about?"],['ember2','SERENA','Wanna <em>see?</em>'],['kay2','K',"<em>Oh my God!</em> Don't!<br>Put it back on, quick!"],['ember3','SERENA','<em>Your turn!</em> Show me yours!'],['kay3','K','<em>No way!</em>']].map(([k,n,s],i,A)=>[L[k].s-.1,Math.min(L[k].e+.6,i+1<A.length?L[A[i+1][0]].s-.12:1e9),n,s]);
 // 동작: h=[숙임,돌림,기울임], sp=허리[숙임,돌림,기울임], arms 목표(이름 또는 {n,d})
 // 서로 눈을 보며 시작(고개 바로). 코트를 벌릴 때도 둘이 서로 눈을 봄(2026-12-13 사용자). 코트는 GRIP(깃 끝을 잡은 자리, 코트를 다 연 상태에서 계산). mv=[x,z] 자리 옮김
@@ -23,15 +23,16 @@ const X=[{n:'chest',d:[-1.3,.2,.5]},{n:'chest',d:[1.3,.2,.5]}];   // K 팔 엇�
 const EV={
  ember:[{t:L.ember1.s-.15,h:[0,0,2],arms:{l:'hip'},d:.4},{t:L.ember1.e+.3,h:[0,0,0],d:.6},{t:L.ember2.s-.2,h:[-2,0,8],d:.4},
    {t:COAT-.1,h:[0,0,2],sp:[-3,0,0],arms:{l:'GRIP',r:'GRIP'},d:.6},{t:CLOSE,h:[0,0,0],sp:[0,0,0],arms:{l:null,r:null},d:.6},
-   {t:LUNGE,h:[4,0,-6],sp:[12,0,0],arms:{l:'fwd',r:'fwd'},mv:[1.2,2.6],d:.45}],
+   {t:LUNGE,h:[4,0,-6],sp:[12,0,0],arms:{l:'fwd',r:'fwd'},mv:[1.2,2.6],d:.45},
+   {t:L.kay3.e+.25,h:[2,0,3],sp:[0,0,0],arms:{l:null,r:null},mv:[.9,2.1],d:.9},{t:L.kay3.e+2.4,h:[5,0,14],sp:[2,0,0],d:1.6}],   // K가 돌아서 가면 애틋하게 바라봄(고개 기울임, 2026-12-13 사용자)
  kay:[{t:L.ember1.e+.25,h:[0,0,-6],d:.5},{t:L.kay1.s,h:[0,0,4],d:.4},{t:L.kay1.e+.3,h:[0,0,0],d:.6},
    {t:COAT+.15,h:[-3,0,0],sp:[-5,0,0],arms:{l:'fwd',r:'fwd'},d:.3},{t:CLOSE+.1,h:[0,0,0],sp:[0,0,0],arms:{l:null,r:null},d:.7},
-   {t:LUNGE+.25,h:[-6,0,6],sp:[-10,0,0],arms:{l:{n:'chest',d:[-.5,1.3,.6]},r:{n:'chest',d:[.5,1.3,.6]}},mv:[.4,1.4],d:.35}]};
+   {t:LUNGE+.25,h:[-6,0,6],sp:[-10,0,0],arms:{l:{n:'chest',d:[-.5,1.3,.6]},r:{n:'chest',d:[.5,1.3,.6]}},mv:[.4,1.4],d:.35},{t:TURN,h:[2,0,0],sp:[0,0,0],arms:{l:null,r:null},d:.5}]};   // 싫다고 한 뒤 돌아서 걸어감(돌기·걷기는 __frame에서)
 const track={};for(const id in EV){let arms={},h=[0,0,0],sp=[0,0,0],mv=[0,0];const T0=[{t:0,arms:{},h,sp,mv,d:.3}];
  for(const e of EV[id]){arms={...arms,...(e.arms||{})};for(const k in arms)if(arms[k]==null)delete arms[k];h=e.h||h;sp=e.sp||sp;mv=e.mv||mv;T0.push({t:e.t,arms:{...arms},h,sp,mv,d:e.d||.35})}track[id]=T0}
 const people=[{id:'kay',x:1.6,z:5.2,yaw:180,t:0,w:{fin:7,fins:null}},{id:'ember',x:0,z:0,yaw:0,t:.9,w:{fin:7,fins:null}}];
 // 컷: A=K 등 너머 세리나 정면, A2=K 등 바로 뒤(K 몸이 세리나 가슴을 가림), Kc=K 얼굴 단독, S=옆모습 둘, Sw=옆 넓게, Ec=세리나 얼굴 단독, Ec2=더 가까이, B=세리나 등 너머 K 정면, H=위에서 비스듬히
-const CUTS=[[0,'S'],[L.ember1.s+.2,'Eu'],[L.ember1.e+.2,'Ku'],[L.kay1.e+.3,'S'],[L.ember2.s-.2,'Ec2'],[COAT-.15,'A2'],[L.kay2.s-.1,'F'],[CLOSE+.75,'Se'],[L.kay3.s-.1,'Ke'],[L.kay3.e+.7,'Se']];
+const CUTS=[[0,'S'],[L.ember1.s+.2,'Eu'],[L.ember1.e+.2,'Ku'],[L.kay1.e+.3,'S'],[L.ember2.s-.2,'Ec2'],[COAT-.15,'A2'],[L.kay2.s-.1,'F'],[CLOSE+.75,'Se'],[L.kay3.s-.1,'Ke'],[L.kay3.e+.2,'Bk'],[L.kay3.e+3.3,'Ew']];
 const scene={people,title:'',rise:0,nofloor:1,cam:{z:40,y:13,ly:10,fov:34}};
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:540,height:960},deviceScaleFactor:2});
  p.on('pageerror',e=>console.log('ERR',e.message));await p.addInitScript(s=>{window.__scene=s},scene);
@@ -53,7 +54,7 @@ const scene={people,title:'',rise:0,nofloor:1,cam:{z:40,y:13,ly:10,fov:34}};
  // 입 모양: 대사마다 목소리 → 초당 60칸
  await p.evaluate(({PCM,L})=>{const G=__GP,GF=100,FIST=[90,95,100,105];for(const P of G.P){const id=P.o.id,bn=P.K.M.meshes.find(m=>m.name==='body').pos.length;let body=null;P.K.root.traverse(o=>{if(o.isSkinnedMesh&&!body&&o.geometry.attributes.position.count===bn)body=o});
    P.mo=body?Mouth.setup(P.K.M,body.geometry,P.K.B.head,{id,srgb:1}):null;P.clips=[];for(const k in L)if(L[k].id===id)P.clips.push({s:L[k].s,tr:Mouth.track(Mouth.feats(new Float32Array(PCM[k]),16000,60),60,.8)})}},{PCM,L});
- await p.evaluate(v=>Object.assign(window,v),{E2F:process.env.E2F,E2D:process.env.E2D,UD:process.env.UD});
+ await p.evaluate(v=>Object.assign(window,v),{E2F:process.env.E2F,E2D:process.env.E2D,UD:process.env.UD,WCY:process.env.WCY,WV:process.env.WV,TDIR:process.env.TDIR});
  await p.evaluate(([x,y,f,h,e])=>{if(x!=null)window.AX=+x;if(y!=null)window.AY=+y;window.FORCE=f||null;window.__END=e;window.HIDE=h||null},[process.env.AX,process.env.AY,process.env.FORCE,process.env.HIDE,ENDC?END:null]);
  // 카메라 자리: 머리·가슴 위치 기준
  await p.evaluate(()=>{const G=__GP,T=G.T;G.sc.updateMatrixWorld(true);const bp=(id,b,dy=0)=>{const P=G.P.find(q=>q.o.id===id),v=new T.Vector3();P.K.B[b].getWorldPosition(v);return [v.x,v.y+dy,v.z]};
@@ -77,7 +78,7 @@ const scene={people,title:'',rise:0,nofloor:1,cam:{z:40,y:13,ly:10,fov:34}};
    if(id==='ember'){const f0=W.fin,x0=W._x;W.fin=GF;W._x={hand:{l:FIST,r:FIST}};P.GT=[0,.25,.5,.75,1].map(c=>{P.coat&&(P.coat.pull={});const o={};for(const s of ['l','r'])o[s]=CoatOpen.hold(G,P,s,c);return o});W.fin=f0;W._x=x0;CoatOpen.set(P,0);for(const s of ['l','r'])W['p'+s]={...R[s]}}
    for(const e of track[id])for(const s in e.arms)e[s+'P']=sv(s,e.arms[s]);
    K.root.position.copy(rp);K.root.rotation.y=ry;P.R=R;P.TR=track[id]}},track);
- await p.evaluate(({DUR,SUB,CUTS,COAT,CLOSE})=>{const G=__GP,FIST=[90,95,100,105],sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x),Lr=(a,b,k)=>({r:a.r+(b.r-a.r)*k,f:a.f+(b.f-a.f)*k,e:a.e+(b.e-a.e)*k,t:a.t+(b.t-a.t)*k}),S=Math.sin;
+ await p.evaluate(({DUR,SUB,CUTS,COAT,CLOSE,TURN,WALK})=>{const G=__GP,FIST=[90,95,100,105],sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x),Lr=(a,b,k)=>({r:a.r+(b.r-a.r)*k,f:a.f+(b.f-a.f)*k,e:a.e+(b.e-a.e)*k,t:a.t+(b.t-a.t)*k}),S=Math.sin;
   const gp=(P,s,c)=>{const T=P.GT,x=c*4,i=Math.min(3,Math.floor(x)),u=x-i,a=T[i][s],b=T[i+1][s];return {...Lr(a,b,u),pull:a.pull&&b.pull?{bi:a.pull.bi,d:a.pull.d.map((v,j)=>v+(b.pull.d[j]-v)*u)}:null}};
   // 서로 눈 바라보기: 상대 머리 쪽으로 고개 돌림·숙임을 매 프레임 계산(2026-12-13 사용자 "시선처리 서로를 바라보기"). 머리 높이 15.45, 앞=+Z, 숙임+ 아래, 돌림+ 왼쪽(+X)
   const aim=(P,ty=0)=>{const Q=G.P.find(q=>q!==P),r=P.K.root,o=Q.K.root,ry=r.rotation.y,dx=o.position.x-r.position.x,dz=o.position.z-r.position.z,lx=dx*Math.cos(ry)-dz*Math.sin(ry),lz=dx*Math.sin(ry)+dz*Math.cos(ry),d=Math.hypot(lx,lz);
@@ -91,6 +92,10 @@ const scene={people,title:'',rise:0,nofloor:1,cam:{z:40,y:13,ly:10,fov:34}};
   // 상체샷(가슴까지): 상대 어깨 위 비스듬히 뒤에서(2026-12-13 사용자 "얼굴샷이 너무 많아 상체샷 추가")
   const up=(fr,to,fov,sd=1,dn=1.9)=>{const A=eye(fr,0),B=eye(to),d=A.clone().sub(B).setY(0).normalize(),s=new T.Vector3(-d.z,0,d.x);return {pos:A.add(d.multiplyScalar(1.6)).add(s.multiplyScalar(sd*2.1)).add(new T.Vector3(0,.5,0)).toArray(),look:B.sub(new T.Vector3(0,dn,0)).toArray(),fov,dr:[0,0,0]}};
   Object.assign(window.SH,{Eu:()=>up('kay','ember',46,1,+(window.UD||1.0)),Ku:()=>up('ember','kay',46,-1,+(window.UD||1.0))});
+  // 끝: Bk=세리나 등 너머로 K가 돌아서 걸어가는 모습, Ew=멀어지는 K를 바라보는 세리나 얼굴(2026-12-13 사용자 "애틋한 눈빛으로 지켜보며 엔딩")
+  const hp=id=>{const v=new T.Vector3();Pid(id).K.B.head.getWorldPosition(v);return v},rp=id=>Pid(id).K.root.position;
+  Object.assign(window.SH,{Bk:()=>{const e=hp('ember'),k=rp('kay');return {pos:[e.x-4.6,e.y+1.6,e.z-13],look:[k.x,k.y+6,k.z],fov:50,dr:[0,0,0]}},
+   Ew:()=>{const e=hp('ember');return {pos:[e.x-3.2,e.y-.2,e.z+10],look:[e.x,e.y+.5,e.z],fov:20,dr:[.3,0,-2]}}});
   const CAM=n=>{const S=window.SH[n];return typeof S==='function'?S():S};
   window.__frame=t=>{for(const P of G.P){const W=P.W,o=P.o,ph=o.t;const cc=o.id==='ember'?sm((t-COAT-.1)/.8)*(1-sm((t-CLOSE)/.7)):0,gw={l:0,r:0};let arms={l:P.R.l,r:P.R.r},h=[0,0,0],sp=[0,0,0],mv=[0,0];
     for(const e of P.TR){if(t<e.t)break;const k=sm((t-e.t)/e.d);h=h.map((x,i)=>x+(e.h[i]-x)*k);sp=sp.map((x,i)=>x+(e.sp[i]-x)*k);mv=mv.map((x,i)=>x+(e.mv[i]-x)*k);
@@ -98,13 +103,18 @@ const scene={people,title:'',rise:0,nofloor:1,cam:{z:40,y:13,ly:10,fov:34}};
     let op=0,rd=0;for(const c of P.clips){const i=Math.floor((t-c.s)*60);if(i>=0&&i<c.tr.open.length){op=c.tr.open[i];rd=c.tr.round[i]}}
     const talk=op>0?2.5*op:0,idle=[.6*S(t*1.1*Math.PI+ph),.7*S(t*.9*Math.PI+ph+1)];
     W.pl=arms.l;W.pr=arms.r;const h0=o.head||[0,0,0],s0=o.spine||[0,0,0];const A=aim(P,o.id==='kay'?-3.2*sm((t-COAT-.1)/.8)*(1-sm((t-CLOSE)/.7)):0);   // 세리나가 가슴을 보여 줄 때 K는 가슴을 봄(2026-12-13 사용자)
+    if(o.id==='kay'){const k=1-sm((t-TURN)/.4);A[0]*=k;A[1]*=k}   // 돌아서면 세리나를 보지 않음
     W._x={head:[h0[0]+h[0]+talk+A[0]-(s0[0]+sp[0]),h0[1]+h[1]+A[1],h0[2]+h[2]+idle[1]],spine:[s0[0]+sp[0],s0[1]+sp[1],s0[2]+sp[2]+idle[0]],hand:o.id==='ember'&&(gw.l||gw.r)?{l:FIST.map(x=>7+(x-7)*gw.l),r:FIST.map(x=>7+(x-7)*gw.r)}:undefined};
     P.K.root.position.x=(o.x||0)+mv[0];P.K.root.position.z=(o.z||0)+mv[1];
     if(o.id==='ember'){const key=cc+','+gw.l+','+gw.r;if(key!==P.co){const pl={};for(const s of ['l','r']){const q=gp(P,s,cc).pull;if(q)pl[s]={bi:q.bi,d:q.d.map(x=>x*gw[s])}}CoatOpen.set(P,cc,pl);P.co=key}W.fin=7+93*Math.max(gw.l,gw.r)}
+    if(o.id==='kay'){const r=P.K.root;if(P.y0==null)P.y0=r.position.y;const CY=+(window.WCY||1.1),V=+(window.WV||8),w=sm((t-WALK+.25)/.45),ph=Math.max(0,t-WALK+.25)*2*Math.PI/CY,sn=Math.sin(ph),cs=Math.cos(ph);
+     r.rotation.y=Math.PI*(1+(+(window.TDIR||1))*sm((t-TURN)/.7));   // 180° 돌기
+     if(w>0){W._x.legs={l:[20*sn*w,0,w*(5+24*Math.max(0,cs)),-6*Math.max(0,cs)*w],r:[-20*sn*w,0,w*(5+24*Math.max(0,-cs)),-6*Math.max(0,-cs)*w]};W.pl={...W.pl,f:W.pl.f-14*sn*w};W.pr={...W.pr,f:W.pr.f+14*sn*w};
+      r.position.z+=V*Math.max(0,t-WALK);r.position.y=P.y0-.45*w*Math.abs(sn)}}   // 걷기(다리 엇갈림·팔 흔들기·몸 오르내림)
     G.poseX(P.K,W,o.t+t,null,0);if(o.id==='ember')CoatOpen.thumb(G,P,gw);if(P.mo)P.mo.set(op,rd)}
    if(window.__END!=null){const e=document.getElementById('end'),a=sm((t-window.__END)/.5),q=sm((t-window.__END-.1)/.6);e.style.opacity=a;for(const c of e.children)c.style.transform=`scale(${.85+.15*q})`}SUB.forEach((s,i)=>{const el=document.getElementById('s'+i),a=Math.min(sm((t-s[0])/.15),1-sm((t-s[1])/.2));el.style.opacity=a;el.style.transform=`translateY(${(1-sm((t-s[0])/.2))*10}px)`});
    let ci=0;for(let i=0;i<CUTS.length;i++)if(t>=CUTS[i][0])ci=i;   const c0=CUTS[ci][0],c1=ci+1<CUTS.length?CUTS[ci+1][0]:DUR,u=(t-c0)/(c1-c0),V=(G.sc.updateMatrixWorld(true),CAM(window.FORCE||CUTS[ci][1]));
-   if(window.HIDE)for(const Q of G.P)if(Q.o.id===window.HIDE)Q.K.root.visible=false;G.cam.fov=V.fov;G.cam.near=V.near||G.cam.userData.n0||(G.cam.userData.n0=G.cam.near);G.cam.updateProjectionMatrix();G.cam.position.set(...V.pos.map((x,i)=>x+V.dr[i]*u));G.cam.lookAt(...V.look);G.sc.updateMatrixWorld(true);G.r.render(G.sc,G.cam)}},{DUR,SUB,CUTS,COAT,CLOSE});
+   if(window.HIDE)for(const Q of G.P)if(Q.o.id===window.HIDE)Q.K.root.visible=false;G.cam.fov=V.fov;G.cam.near=V.near||G.cam.userData.n0||(G.cam.userData.n0=G.cam.near);G.cam.updateProjectionMatrix();G.cam.position.set(...V.pos.map((x,i)=>x+V.dr[i]*u));G.cam.lookAt(...V.look);G.sc.updateMatrixWorld(true);G.r.render(G.sc,G.cam)}},{DUR,SUB,CUTS,COAT,CLOSE,TURN,WALK});
  const N=Math.round(DUR*fps),fr=path.join(SP,'f');fs.mkdirSync(fr);const only=process.env.ONLY?process.env.ONLY.split(',').map(x=>Math.round(+x*(x.includes('.')||process.env.SEC?fps:1))):null;
  for(let i=0;i<N;i++){if(only&&!only.includes(i))continue;await p.evaluate(t=>__frame(t),i/fps);await p.screenshot({path:path.join(fr,String(i).padStart(5,'0')+'.png')});if(i%60===0)console.log('frame',i)}
  await b.close();console.log('DUR',DUR,'CUTS',JSON.stringify(CUTS.map(c=>[+c[0].toFixed(2),c[1]])));
