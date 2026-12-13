@@ -7,13 +7,13 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),os=
 const [,,OUT='reel_serena_kay2.mp4',VD='.',FPS='30']=process.argv,PORT=process.env.PORT||8802,fps=+FPS;
 const SP=fs.mkdtempSync(path.join(os.tmpdir(),'rsk2-'));
 // 대사 차례(앞 대사 끝 + 쉼). 호흡을 길게(사용자 요청)
-const ORDER=[['ember1','ember',1.4],['kay1','kay',.95],['ember2','ember',1.1],['kay2','kay',.95]],vo=[],L={},PCM={};let t=0;
+const ORDER=[['ember1','ember',1.4],['kay1','kay',1.2],['ember2','ember',1.3],['kay2','kay',.95]],vo=[],L={},PCM={};let t=0;
 for(const [k,id,gap] of ORDER){const w=path.join(SP,k+'.wav');execFileSync('ffmpeg',['-loglevel','error','-y','-i',path.join(VD,k+'.wav'),'-af','silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse','-ar','44100','-ac','2',w]);
  const d=+execFileSync('ffprobe',['-v','error','-show_entries','format=duration','-of','csv=p=0',w]).toString();
- if(k==='kay2')t+=.5;   // 코트 벌린 뒤 K가 얼어붙는 틈
+ if(k==='kay2')t+=.65;   // 코트 벌린 뒤 K가 얼어붙는 틈
  const s=t+gap;vo.push([s,w]);L[k]={id,s,e:s+d};t=s+d;
  const pcm=execFileSync('ffmpeg',['-v','error','-i',w,'-ac','1','-ar','16000','-f','f32le','-'],{maxBuffer:1<<26});PCM[k]=Array.from(new Float32Array(pcm.buffer,pcm.byteOffset,pcm.length>>2));console.log(k,s.toFixed(2),'~',(s+d).toFixed(2))}
-const COAT=L.ember2.e+.45,CLOSE=L.kay2.e+.45,DUR=+(process.env.DUR||(CLOSE+2.1).toFixed(2));
+const COAT=L.ember2.e+.45,CLOSE=L.kay2.e+.45,DUR=+(process.env.DUR||15);
 const SUB=[['ember1','SERENA',"My chest isn't small."],['kay1','K','Who said it was?<br>Nobody said your chest was small.'],['ember2','SERENA','Wanna see?'],['kay2','K',"Oh my God! Don't!<br>Put it back on, quick!"]].map(([k,n,s])=>[L[k].s-.1,L[k].e+.6,n,s]);
 // 동작: h=[숙임,돌림,기울임], sp=허리[숙임,돌림,기울임], arms 목표(이름 또는 {n,d})
 const OPEN={l:{n:'chest',d:[1.7,.2,.9]},r:{n:'chest',d:[-1.7,.2,.9]}};   // 코트 자락을 잡고 양옆으로 벌림

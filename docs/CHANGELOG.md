@@ -1115,3 +1115,4 @@
 - (0.391) 2026-12-13 배포: 올드킹 BOLT 지팡이 치켜들고 벼락, 고르기 카드 고유 동작 4가지, WORLD.md 올드킹 절, 올드킹 대사 9줄 세계관 맞춤(킹2)
 - 2026-12-13 릴스 '세리나가 K에게: 안 작아' 스크립트 tools/characters/reel_serena_kay.js (대사 C, Room1009 마카오 방 배경, 미리보기 단계)
 - 2026-12-13 세리나·K 릴스 완성(7초 6컷, 3D 침실 빈 벽, 대사 C). 만들기: 서버 8802 켜고 node tools/characters/reel_serena_kay.js <저장.mp4> <목소리폴더 kay.wav·ember.wav>
+- 2026-12-13 세리나·K 릴스 2 완성(15초 11컷, 코트 장면은 K 등에 가림). 만들기: 서버 8802 켜고 node tools/characters/reel_serena_kay2.js <저장.mp4> <목소리폴더 ember1·kay1·ember2·kay2.wav>
