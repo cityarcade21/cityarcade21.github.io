@@ -14,3 +14,9 @@ window.HUGH=(i,o)=>{o=o||{};use(i);const {BB,T,g2}=__S;g2.updateWorldMatrix(true
   const fw=new T.Vector3(0,0,1).applyQuaternion(g2.getWorldQuaternion(new T.Quaternion()));
   for(const s of (o.only||['l','r'])){const k=wp('calf_'+s),f=wp('foot_'+s);const t=k.clone().lerp(f,o.u??0.3).add(fw.clone().multiplyScalar(o.f??0.05));t.y+=o.dy||0;
     const sg=s=='l'?1:-1;ARMTO(i,s,t.toArray(),'grip',[sg,-0.3,-0.6],null)}};
+// 다리 모으기(서서 가릴 때): s 쪽 무릎을 안쪽 앞으로 굽혀 허벅지 사이를 막음. k 세기(0~1)
+window.LEGX=(i,s,k)=>{use(i);k=k??1;const sg=s=='l'?1:-1;wdir('thigh_'+s,[-sg*0.13*k,-1,0.1*k]);wdir('calf_'+s,[-sg*0.02*k,-1,-0.12*k]);wdir('foot_'+s,[-sg*0.1,-0.45,0.9]);__S.g2.updateWorldMatrix(true,true)};
+// 앉아서 팔을 무릎 위에 걸침(가리지 않는 편한 자세)
+window.REST=(i)=>{use(i);const {BB,T,g2}=__S;g2.updateWorldMatrix(true,true);const wp=n=>{BB[n].updateWorldMatrix(true,false);return BB[n].getWorldPosition(new T.Vector3())};
+  const fw=new T.Vector3(0,0,1).applyQuaternion(g2.getWorldQuaternion(new T.Quaternion()));
+  for(const s of ['l','r']){const sg=s=='l'?1:-1;const t=wp('calf_'+s).add(fw.clone().multiplyScalar(0.1));t.y+=0.02;ARMTO(i,s,t.toArray(),'relax',[sg,-0.6,-0.4],[0,-0.3,1])}};
