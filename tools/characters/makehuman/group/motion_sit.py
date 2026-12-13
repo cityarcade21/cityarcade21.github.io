@@ -21,12 +21,20 @@ SHOT = [1.0, 2.4, 4.6, 6.3, 7.5, 9.0]   # 졸음 · 케이 깸 · 셋 다 깸 ·
 WV = [([0.1, 1.9, 3.6], [0.05, 0.6, -0.2], 62), ([0.1, 1.3, 3.8], [0.05, 0.6, -0.2], 60), ([-1.9, 1.6, 2.9], [0.0, 0.6, -0.2], 62), ([1.9, 1.6, 2.9], [0.0, 0.6, -0.2], 62), ([0.1, 1.0, 3.3], [0.05, 0.55, -0.2], 64)]
 import math   # 넓은 카메라 둘레 후보 더(앞쪽 -60~60도, 높이 1.4·2.0·2.6)
 WV += [([round(3.4 * math.sin(math.radians(a)), 2), y, round(3.4 * math.cos(math.radians(a)) - 0.2, 2)], [0.0, 0.6, -0.2], 62) for y in (1.4, 2.0, 2.6) for a in range(-60, 61, 20)]
+# 낮은 카메라(극장4, 사용자 "A·B 낮은 각도로 스샷 다시"): 높이 0.5·0.8·1.0, 목표 높이 0.5 → 26번부터
+WV += [([round(3.2 * math.sin(math.radians(a)), 2), y, round(3.2 * math.cos(math.radians(a)) - 0.2, 2)], [0.0, 0.5, -0.2], 60) for y in (0.5, 0.8, 1.0) for a in range(-60, 61, 20)]
+# 더 촘촘한 낮은 둘레(47번부터): 높이 0.9·1.1·1.25, -90~90도 10도마다
+WV += [([round(3.2 * math.sin(math.radians(a)), 2), y, round(3.2 * math.cos(math.radians(a)) - 0.2, 2)], [0.0, 0.5, -0.2], 60) for y in (0.9, 1.1, 1.25) for a in range(-90, 91, 10)]
+# 98번 자리를 좁게(104번부터): 화각 44·50, 목표 높이 0.45·0.6, 옆 35·40·45도
+WV += [([round(3.2 * math.sin(math.radians(a)), 2), 1.25, round(3.2 * math.cos(math.radians(a)) - 0.2, 2)], [0.0, ty, -0.2], f) for a in (35, 40, 45) for ty in (0.45, 0.6) for f in (44, 50)]
 if __name__ == '__main__':
     MH, out = sys.argv[1], sys.argv[2]; pk = json.load(open(sys.argv[4])) if len(sys.argv) > 4 else None
+    ONLY = [int(x) for x in os.environ['ONLY'].split(',')] if os.environ.get('ONLY') else None   # ONLY=0,1: 그 컷의 낮은 카메라만
+    ONLYC = eval(os.environ.get('ONLYC', 'range(26, 99)'))   # 볼 카메라 번호
     fr, idx = [], []
     for k, t in enumerate(SHOT):
         for c, w in enumerate(WV):
-            if pk is None or pk[str(k)] == c:
+            if (pk is None or pk[str(k)] == c) and (ONLY is None or (k in ONLY and c in ONLYC)):
                 cc, tg, fv = w
                 if t > 8.5: tg = [tg[0], 1.0, tg[2]]   # 선 컷은 목표를 올림
                 fr.append(M.frame(t, M.wide(cc, tg, fv))); idx.append([k, c])
