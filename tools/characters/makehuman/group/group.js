@@ -70,6 +70,17 @@ const types={'.html':'text/html','.js':'application/javascript','.json':'applica
   const MS=[];for(let i=0;i<MODELS.length;i++)MS.push(await load(i,MODELS[i]));
   const cam=new T.PerspectiveCamera(30,W/H,.05,100);
   window.__S={sc,r,T,W,H,qa,X,Y,Z,D2R,cam,MS,sideL,k,floor};
+  /* 표정 법선(2026-12-13 신체오류수정1): 표정(morph)은 모양만 바꾸고 법선은 그대로라 감은 눈꺼풀이 안쪽 면 그늘(붉고 어둡게)로 보였다.
+     그리기 직전에 표정이 바뀐 조각만 '표정 넣은 모양의 법선 - 처음 모양의 법선'을 원래 법선에 더한다. FACEN=0이면 끔 */
+  const fnorm=(g,pos)=>{const t=new T.BufferGeometry();t.setAttribute('position',new T.BufferAttribute(pos,3));t.setIndex(g.index);t.computeVertexNormals();return t.attributes.normal.array};
+  const MN=()=>{if(window.FACEN===0)return;for(const m of MS)for(const [me,mk] of m.morphMeshes){const g=me.geometry,inf=me.morphTargetInfluences,key=inf.map(v=>v.toFixed(3)).join(',');
+    if(g.userData.fk===key)continue;g.userData.fk=key;const P0=g.attributes.position.array,N=g.attributes.normal;
+    if(!g.userData.n0){g.userData.n0=N.array.slice();g.userData.c0=fnorm(g,P0)}
+    const n0=g.userData.n0,c0=g.userData.c0,out=N.array;if(!inf.some(v=>Math.abs(v)>1e-4)){out.set(n0);N.needsUpdate=true;continue}
+    const P=P0.slice(),MA=g.morphAttributes.position;inf.forEach((w,j)=>{if(Math.abs(w)<1e-4)return;const d=MA[j].array;for(let q=0;q<P.length;q++)P[q]+=d[q]*w});
+    const c=fnorm(g,P);for(let q=0;q<out.length;q+=3){let x=n0[q]+c[q]-c0[q],y=n0[q+1]+c[q+1]-c0[q+1],z=n0[q+2]+c[q+2]-c0[q+2];const l=Math.hypot(x,y,z)||1;out[q]=x/l;out[q+1]=y/l;out[q+2]=z/l}
+    N.needsUpdate=true}};
+  {const _rr=r.render.bind(r);r.render=(a,b)=>{MN();_rr(a,b)}}
   window.use=i=>{const m=MS[i];Object.assign(__S,{g2:m.g2,BB:m.BB,M:m.M,morphMeshes:m.morphMeshes});window.setPose=m.setPose};
  },{MODELS,VW,VH,process_env_GSOFT:+(process.env.GSOFT||0),process_env_GNOSELF:process.env.GNOSELF==="1"});   // GSOFT=그림자 번짐 반지름(0: 예전 PCFSoft), GNOSELF=1: 사람 몸에 그림자 안 받음
  const spec=JSON.parse(fs.readFileSync(SPEC,'utf8'));

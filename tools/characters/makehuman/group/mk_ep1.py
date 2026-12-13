@@ -23,7 +23,7 @@ window.IKAPPLY=(i,ik)=>{if(!ik)return;use(i);const {BB,T,g2,qa,Z}=__S;g2.updateW
    const p=new T.Vector3(...k.p);p.sub(n.clone().multiplyScalar(p.dot(n)));if(p.length()<1e-4)p.set(sg,-1,0);p.normalize();return n.clone().multiplyScalar(x).add(p.multiplyScalar(h))};
   /* 팔을 어깨 위로 들면 쇄골도 따라 올림(2026-12-13 신체오류수정1: 두 팔 들면 어깨가 꼬집히듯 좁아짐). 손 자리는 그대로 두고 팔을 다시 푼다.
      AUTOCL=[시작 각도, 비율, 최대](위팔이 수평에서 위로 든 각도 기준), AUTOCL=0이면 끔 */
-  const AC=window.AUTOCL===0?null:(window.AUTOCL||[0,0.42,26]);
+  const AC=window.AUTOCL===0?null:(window.AUTOCL||[-30,0.35,28]);
   if(AC){const el=Math.asin(Math.max(-1,Math.min(1,elb(D).normalize().y)))*180/Math.PI,c=Math.max(0,Math.min(AC[2],(el-AC[0])*AC[1]));
    if(c>0.5){const W=S.clone().add(D);BB['clavicle_'+s].quaternion.multiply(qa(Z,sg*c*(window.CLS??1)));BB['clavicle_'+s].updateWorldMatrix(false,true);
     S=loc('upperarm_'+s);D=W.sub(S);D.setLength(Math.max(Math.min(D.length(),(a+b)*0.985),Math.abs(a-b)+0.05))}
