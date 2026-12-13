@@ -19,9 +19,9 @@ const SUB=[['ember1','SERENA',"My chest isn't small."],['kay1','K','Who said it 
 const OPEN={l:{n:'chest',d:[1.7,.2,.9]},r:{n:'chest',d:[-1.7,.2,.9]}};   // 코트 자락을 잡고 양옆으로 벌림
 const EV={
  ember:[{t:L.ember1.s-.15,h:[-7,0,3],arms:{l:'hip'},d:.4},{t:L.ember1.e+.3,h:[0,0,0],d:.6},{t:L.ember2.s-.2,h:[-3,0,9],d:.4},
-   {t:COAT,h:[-7,0,3],sp:[-3,0,0],arms:OPEN,d:.55},{t:CLOSE,h:[2,-16,0],sp:[0,0,0],arms:{l:'hip',r:null},d:.6}],
+   {t:COAT,h:[+(process.env.EP||1),+(process.env.EYW||0),2],sp:[-3,0,0],arms:OPEN,d:.55},{t:CLOSE,h:[2,-16,0],sp:[0,0,0],arms:{l:'hip',r:null},d:.6}],
  kay:[{t:L.ember1.e+.25,h:[-2,0,-9],d:.5},{t:L.kay1.s,h:[0,0,5],arms:{l:'shrug',r:'shrug'},d:.4},{t:L.kay1.e+.3,h:[0,0,0],arms:{l:null,r:null},d:.6},
-   {t:COAT+.15,h:[-9,0,0],sp:[-7,0,0],arms:{l:'fwd',r:'fwd'},d:.3},{t:CLOSE+.1,h:[8,0,0],sp:[0,0,0],arms:{l:null,r:null},d:.7}]};
+   {t:COAT+.15,h:[+(process.env.KP2||26),+(process.env.KYW||0),0],sp:[-5,0,0],arms:{l:'fwd',r:'fwd'},d:.3},{t:CLOSE+.1,h:[8,0,0],sp:[0,0,0],arms:{l:null,r:null},d:.7}]};
 const track={};for(const id in EV){let arms={},h=[0,0,0],sp=[0,0,0];const T0=[{t:0,arms:{},h,sp,d:.3}];
  for(const e of EV[id]){arms={...arms,...(e.arms||{})};for(const k in arms)if(arms[k]==null)delete arms[k];h=e.h||h;sp=e.sp||sp;T0.push({t:e.t,arms:{...arms},h,sp,d:e.d||.35})}track[id]=T0}
 const people=[{id:'kay',x:1.6,z:5.2,yaw:180,t:0,w:{fin:7,fins:null}},{id:'ember',x:0,z:0,yaw:0,t:.9,w:{fin:7,fins:null}}];
@@ -45,7 +45,7 @@ const scene={people,title:'',rise:0,nofloor:1,cam:{z:40,y:13,ly:10,fov:34}};
  // 카메라 자리: 머리·가슴 위치 기준
  await p.evaluate(()=>{const G=__GP,T=G.T;G.sc.updateMatrixWorld(true);const bp=(id,b,dy=0)=>{const P=G.P.find(q=>q.o.id===id),v=new T.Vector3();P.K.B[b].getWorldPosition(v);return [v.x,v.y+dy,v.z]};
   const K=bp('kay','head',.6),E=bp('ember','head',.6),Kc=bp('kay','spine_03'),Ec=bp('ember','spine_03'),a=(v,d)=>v.map((x,i)=>x+d[i]),m=K.map((x,i)=>(x+E[i])/2);
-  const dir=Kc.map((x,i)=>x-Ec[i]),n=Math.hypot(...dir),u=dir.map(x=>x/n),A2=a(Kc,[u[0]*15-u[2]*(window.AX??-4.2),u[1]*15+(window.AY??3),u[2]*15+u[0]*(window.AX??-4.2)]);   // 세리나 가슴 → K 등 → 카메라가 한 줄
+  const dir=Kc.map((x,i)=>x-Ec[i]),n=Math.hypot(...dir),u=dir.map(x=>x/n),A2=a(Kc,[u[0]*15-u[2]*(window.AX??-6.4),u[1]*15+(window.AY??3),u[2]*15+u[0]*(window.AX??-6.4)]);   // 세리나 가슴 → K 등 → 카메라가 한 줄
   window.SH={A:{pos:a(K,[-4.6,1.2,14]),look:a(E,[.6,-3.4,0]),fov:30,dr:[.5,0,-1.2]},A2:{pos:A2,look:a(E,[0,-2.6,0]),fov:32,dr:[0,.2,-.8]},
    Kc:{pos:a(K,[-6,-2.6,-6.6]),look:a(K,[0,-1.3,0]),fov:24,dr:[.2,0,.5]},S:{pos:a(m,[24,-2,0]),look:a(m,[0,-3,0]),fov:30,dr:[-1.2,0,0]},Sw:{pos:a(m,[-28,2,3]),look:a(m,[0,-5,0]),fov:36,dr:[1.5,0,0]},
    Ec:{pos:a(E,[-5.2,.4,9.5]),look:a(E,[0,-1.3,0]),fov:24,dr:[.2,0,-.6]},Ec2:{pos:a(E,[-3.8,.2,7.6]),look:a(E,[0,-.9,0]),fov:22,dr:[.1,0,-.4]},
