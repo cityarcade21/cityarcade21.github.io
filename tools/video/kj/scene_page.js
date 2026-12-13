@@ -18,8 +18,8 @@ window.__initScene=async(VO)=>{const G=__G,T=THREE,DEG=Math.PI/180,X=new T.Vecto
  // 인물 계획: p 자리 [t,f,s] (직선 보간=걸음 일정), y 몸 방향 [t,각도(0=+f)], h 머리 [t,돌림,숙임,기울임](도), wv 손 흔들기 [시작,끝,팔 l|r,세기]
  const P=window.__PLAN;
  window.__SC=(t,dt,noR)=>{{const Sq=window.__S;for(const q of __G.peds){const rx=q.x-Sq.x,rz=q.z-Sq.z,f=rx*Sq.dx+rz*Sq.dz,sd=rx*Sq.n[0]+rz*Sq.n[1];if(f>-40&&f<60&&Math.abs(sd)<4.5){q.x+=Sq.dx*200;q.z+=Sq.dz*200}}}/*케이잭3: 주인공 보도 근처 행인 치우기*/for(const id of IDS){const I=C[id],pl=P.ch[id];if(!pl){I.root.visible=false;continue}I.root.visible=true;
-   const [f,s]=LIN(pl.p,t),[f0,s0]=LIN(pl.p,t-.05),sp=Math.hypot(f-f0,s-s0)/.05;const [yw]=KF(pl.y,t);
-   I.root.position.copy(W(f,s));I.root.rotation.y=yaw0+yw*DEG;G.kayModel.ch=I.ch;G.kayWalk(I.K,dt,sp);if(id==='jack'&&P.JA){const [ax,dg]=P.JA,k=Math.min(1,sp/.8);const A=ax==='x'?X:ax==='y'?Y:Z;I.K.B.upperarm_l.quaternion.multiply(q.setFromAxisAngle(A,dg*k*DEG));I.K.B.upperarm_r.quaternion.multiply(q.setFromAxisAngle(A,-dg*k*DEG))}
+   const [f,s]=LIN(pl.p,t),[f0,s0]=LIN(pl.p,t-.05);const [yw]=KF(pl.y,t),[yw0]=KF(pl.y,t-.05);const sp=Math.max(Math.hypot(f-f0,s-s0)/.05,Math.min(.5,Math.abs(yw-yw0)/.05*.003));/*케이잭3: 제자리 돌 때 발 떼기*/
+   I.root.position.copy(W(f,s));I.root.rotation.y=yaw0+yw*DEG;G.kayModel.ch=I.ch;if(!I._ph0){I._ph0=1;I.K.ph=(I.K.ph||0)+({jack:2.3,kay:0}[id]??(id.length*1.7))}G.kayWalk(I.K,dt*(id==='jack'?.9:1),sp);/*케이잭3: 발 안 맞추기(잭 박자 다르게)*/if(id==='jack'&&P.JA){const [ax,dg]=P.JA,k=Math.min(1,sp/.8);const A=ax==='x'?X:ax==='y'?Y:Z;I.K.B.upperarm_l.quaternion.multiply(q.setFromAxisAngle(A,dg*k*DEG));I.K.B.upperarm_r.quaternion.multiply(q.setFromAxisAngle(A,-dg*k*DEG))}
    const B=I.K.B;const [hy,hp,hr]=pl.h?KF(pl.h,t):[0,0,0];
    // 말하기: 고개 살짝 끄덕
    let mo=0,rd=0;for(const v of VO)if(v.who===id&&t>=v.t&&t<v.t+v.d){const i=Math.floor((t-v.t)*60);mo=v.tr.open[i]||0;rd=v.tr.round[i]||0}
