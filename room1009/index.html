@@ -200,7 +200,7 @@ FACE.SET.shower=FACE.SET.word;FACE.SET.spin=FACE.SET.word;
 const K={ok:false,run:false,talk:0,ox:0,reach:0};const KR={raise:48,fwd:22,elbow:18};   // 문 모서리를 잡은 왼팔
 // 베스 어깨 무게 펴기(2026-12-13 댄스1, 신체오류수정1 shoulder_smooth.py N60 K.6 R4를 옮김): 두 팔을 머리 뒤로 들 때 겨드랑이~가슴 위 날카로운 주름을 줄임. 불러올 때 한 번만, 파일은 그대로
 function bessSmooth(d,N=60,Kk=.6,R=4){const nm=d.bones.map(b=>b.name),bi={};nm.forEach((n,i)=>bi[n]=i);const SET=['spine_02','spine_03','clavicle_l','clavicle_r','upperarm_l','upperarm_r'].filter(n=>n in bi).map(n=>bi[n]),ARM=['upperarm_l','upperarm_r','clavicle_l','clavicle_r'].filter(n=>n in bi).map(n=>bi[n]),S=SET.length;
- for(const m of d.meshes){if(!/^(body|jacket|sshirt|gown|piping|longtee)$/.test(m.name))continue;const P=m.pos,n=P.length,SI=m.skinIndex,SW=m.skinWeight,km={},grp=new Int32Array(n);let G=0;
+ const MW={};for(const m of d.meshes){if(!/^(body|jacket|gown|piping|longtee)$/.test(m.name))continue;const P=m.pos,n=P.length,SI=m.skinIndex,SW=m.skinWeight,km={},grp=new Int32Array(n);let G=0;
   for(let i=0;i<n;i++){const k=Math.round(P[i][0]*1e4)+','+Math.round(P[i][1]*1e4)+','+Math.round(P[i][2]*1e4);grp[i]=k in km?km[k]:(km[k]=G++)}
   const nb=nm.length,Wg=new Float64Array(G*nb),cnt=new Float64Array(G);
   for(let i=0;i<n;i++){cnt[grp[i]]++;for(let j=0;j<4;j++)Wg[grp[i]*nb+SI[i*4+j]]+=SW[i*4+j]}for(let g=0;g<G;g++)for(let b=0;b<nb;b++)Wg[g*nb+b]/=cnt[g];
@@ -213,7 +213,14 @@ function bessSmooth(d,N=60,Kk=.6,R=4){const nm=d.bones.map(b=>b.name),bi={};nm.f
    for(let g=0;g<G;g++){const k=Kk*mask[g];if(!k)continue;const dg=Math.max(deg[g],1);let s=0;for(let j=0;j<S;j++){const v=sub[g*S+j];sub[g*S+j]=v+k*(acc[g*S+j]/dg-v);s+=sub[g*S+j]}const f=tot[g]/Math.max(s,1e-9);for(let j=0;j<S;j++)sub[g*S+j]*=f}}
   for(let g=0;g<G;g++)for(let j=0;j<S;j++)Wg[g*nb+SET[j]]=sub[g*S+j];
   for(let i=0;i<n;i++){const o=grp[i]*nb,ix=[];for(let b=0;b<nb;b++)if(Wg[o+b]>0)ix.push(b);ix.sort((x,y)=>Wg[o+y]-Wg[o+x]);let t=0;for(let j=0;j<4;j++)t+=ix[j]!=null?Wg[o+ix[j]]:0;
-   for(let j=0;j<4;j++){SI[i*4+j]=ix[j]??0;SW[i*4+j]=ix[j]!=null?Wg[o+ix[j]]/Math.max(t,1e-9):0}}}}
+   for(let j=0;j<4;j++){SI[i*4+j]=ix[j]??0;SW[i*4+j]=ix[j]!=null?Wg[o+ix[j]]/Math.max(t,1e-9):0}}
+  MW[m.name]={P,SI,SW,mk:Array.from(grp,g=>mask[g])}}
+ // 셔츠(2026-12-13 댄스1, 안어색 수정): 셔츠 점마다 가까운 재킷 점 8개의 편 무게를 거리로 섞어 받음 → 셔츠가 재킷 깃과 함께 움직여 V자 사이가 구겨지거나 겨드랑이로 뚫고 나오지 않음
+ //  (따로 펴면 가슴을 뚫고, 몸 점에서 받으면 소매가 날개처럼, 윗가슴으로만 옮기면 깃만 올라가 V자가 들쭉날쭉했음)
+ const JW=MW.jacket,sh=d.meshes.find(m=>m.name=='sshirt');if(JW&&sh)for(let i=0;i<sh.pos.length;i++){const q=sh.pos[i],nb=[];if(q[1]>(window.BSHY||5.75))continue;   /* 목 둘레 깃은 원래 무게(재킷을 따라 올라가면 목에 회색 톱니) */
+  for(let j=0;j<JW.P.length;j++){const a=JW.P[j],dd=(a[0]-q[0])**2+(a[1]-q[1])**2+(a[2]-q[2])**2;if(nb.length<8||dd<nb[7][0]){nb.push([dd,j]);nb.sort((x,y)=>x[0]-y[0]);if(nb.length>8)nb.pop()}}
+  const acc={};for(const [dd,j] of nb){const w=1/(Math.sqrt(dd)+.02);for(let k=0;k<4;k++){const b=JW.SI[j*4+k],v=JW.SW[j*4+k]*w;if(v>0)acc[b]=(acc[b]||0)+v}}
+  const top=Object.entries(acc).sort((x,y)=>y[1]-x[1]).slice(0,4),t=top.reduce((a,x)=>a+x[1],0);for(let k=0;k<4;k++){sh.skinIndex[i*4+k]=top[k]?+top[k][0]:0;sh.skinWeight[i*4+k]=top[k]?top[k][1]/t:0}}}
 // 드레스 퍼프 소매 밑 팔 메우기(2026-12-13 댄스1, 안어색 수정): 드레스 모델은 소매에 가려진 위팔 살이 지워져 있어 팔을 머리 뒤로 들면 구멍이 보임 → 위팔 뼈에 붙은 살색 관(위팔 살 반지름의 97%)을 넣어 메움
 function bessArmFill(d){const nm=d.bones.map(b=>b.name),body=d.meshes.find(m=>m.name=='body');if(!body)return;
  for(const s of ['l','r']){const bi=nm.indexOf('upperarm_'+s),A=d.bones[bi].head,B=d.bones[nm.indexOf('lowerarm_'+s)].head,ax=[B[0]-A[0],B[1]-A[1],B[2]-A[2]],Ln=Math.hypot(...ax),u=ax.map(v=>v/Ln);
@@ -842,11 +849,12 @@ GEST.bhip=()=>new Promise(res=>{if(!K.BB||!window.__shakeInit){res();return}cons
   if(u>=TOT+BK){LAY.delete(L);K.g.rotation.y=r0;if(K.cover)K.cover(false);res()}}})});
 // 베스 웨이브 춤(2026-12-13 댄스1, 사용자 후보 A~D 중 D): 두 손 머리 쓸어 올린 채 가슴→허리→골반 물결 + 골반 원, 끝은 허리 손(약 10초). 방 음악 dance일 때 엉덩이춤과 반반(?g=bwave로 고정)
 GEST.bwave=()=>{K.acl=window.BACL||[-30,.35,28];const H=H100,FI=FI100,F=F100,at=(h,d)=>[h[0],h[1].map((v,i)=>v+(d?d[i]:0)),h[2]],sn=(f,t,p=0)=>Math.sin(Math.PI*2*(f*t+p)),w=.7;
- return play100({k:[{t:900,ik:{r:at(H.hairR,[0,-.04,.04]),l:at(H.hairL,[0,-.04,.04])},p:{handR:FI.soft,handL:FI.soft,head:[-4,0,0]},f:F.dreamy,h:200},
+ return play100({k:[{t:900,ik:{r:['head',[-.12,.08,-.03],[-1,-.3,.4]],l:['head',[.12,.08,-.03],[1,-.3,.4]]},p:{handR:FI.soft,handL:FI.soft,head:[-4,0,0]},f:F.dreamy,h:200},   /* 손은 얼굴 앞을 지나지 않고 머리 옆으로 올라감 */
   {t:1100,ik:{r:['head',[-.06,.1,-.09],[-1,0,.2]],l:['head',[.06,.1,-.09],[1,0,.2]]},p:{handR:FI.soft,handL:FI.soft,head:[-14,0,0]},h:3600},   /* 손은 왕관 뒤 뒷머리에(왕관을 뚫지 않게) */
-  {t:900,ik:{r:at(H.waistR,[0,0,.03]),l:at(H.waistL,[0,0,.03])},p:{handR:FI.soft,handL:FI.soft,head:[0,0,0]},h:2400},
+  {t:650,ik:{r:['spine_03',[-.45,.12,.06],[-.3,-1,-.6]],l:['spine_03',[.45,.12,.06],[.3,-1,-.6]]},p:{head:[-4,0,0]}},   /* 머리에서 허리로 갈 때 팔을 옆으로 펼쳐 내림(목 앞을 가로지르지 않게) */
+  {t:650,ik:{r:H.hipR,l:H.hipL},p:{head:[0,0,0]},h:2400},   /* 허리 옆을 짚음(m047과 같은 자리) */
   {t:800,ik:{},p:{head:[0,0,0]},h:100}],
-  o:t=>({spine:[9*sn(w,t),0,0],spineLow:-7*sn(w,t,-.18),hipPitch:8*sn(w,t,-.36),knee:6*(1+sn(w,t,-.36)),hipRoll:6*sn(w*.5,t),dz:.03*sn(w*.5,t,.25),dx:.03*sn(w*.5,t),head:[-6*sn(w,t,.18),0,0]}),ow:[1,2]},0).finally(()=>{K.acl=null})};
+  o:t=>({spine:[9*sn(w,t),0,0],spineLow:-7*sn(w,t,-.18),hipPitch:8*sn(w,t,-.36),knee:6*(1+sn(w,t,-.36)),hipRoll:6*sn(w*.5,t),dz:.03*sn(w*.5,t,.25),dx:.03*sn(w*.5,t),head:[-6*sn(w,t,.18),0,0]}),ow:[1,3]},0).finally(()=>{K.acl=null})};
 const KISS=[[-.01,-.025,.17],[-.15,-.1,.36]];
 if(/[?&]dbg/.test(location.search))Object.assign(window,{GEST,buf,playBuf,clearLay,spin,lay,mixP});   // 시험용
 window.R9={GEST,lay,mixP,addP,anim,E,lerp,wait,aimCam,camTo,MID,FACE,K,LAY,DG};   // 새 몸짓 100개(gest100.js)가 쓰는 것
