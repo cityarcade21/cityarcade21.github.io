@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>dance candidates</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#07020f;width:1560px;height:844px;overflow:hidden;font-family:'Arial Black',Arial,sans-serif;color:#fff}
+#bg{position:absolute;inset:0;display:flex}
+#bg div{flex:1;background:radial-gradient(ellipse at 50% 35%,#6a1f8a 0%,#1d0838 58%,#07020f 100%);border-right:3px solid #000}
+canvas{position:absolute;left:0;top:0}
+.lb{position:absolute;top:18px;width:390px;text-align:center}
+.lb b{font-size:46px;color:#ffd84a;text-shadow:0 0 14px #ff8a00;display:block}
+.lb span{font-size:20px;display:block;margin-top:4px}
+</style></head><body>
+<div id="bg"><div></div><div></div><div></div><div></div></div>
+<script src="../lib/three.min.js"></script><script src="dance.js"></script>
+<script>
+// 후보 4개(속도·탄력도). ?who=kay|bess|ember&file=…&c=A,1.40,0.20;B,…
+const Q=new URLSearchParams(location.search),who=Q.get('who')||'kay',file=Q.get('file')||'hero_game.json',view=+(Q.get('view')||150);
+const CAND=(Q.get('c')||'A,1.40,0.15;B,1.50,0.45;C,1.60,0.70;D,1.70,0.95').split(';').map(s=>{const [n,sp,bo]=s.split(',');return{n,speed:+sp,bounce:+bo}});
+CAND.forEach((c,i)=>{const d=document.createElement('div');d.className='lb';d.style.left=(i*390)+'px';d.innerHTML=`<b>${c.n}</b><span>SPEED ${c.speed.toFixed(2)}</span><span>BOUNCE ${c.bounce.toFixed(2)}</span>`;document.body.appendChild(d)});
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(devicePixelRatio);R.setSize(1560,844);R.outputEncoding=THREE.sRGBEncoding;R.setScissorTest(true);document.body.appendChild(R.domElement);
+const cams=[],scenes=[],Ks=[];
+Dance.load(who,file).then(M=>{for(let i=0;i<4;i++){const sc=new THREE.Scene();sc.add(new THREE.AmbientLight(0xffffff,.55));const dl=new THREE.DirectionalLight(0xffffff,.7);dl.position.set(4,10,8);sc.add(dl);
+  const rim=new THREE.DirectionalLight(0xff5fd0,.5);rim.position.set(-6,6,-8);sc.add(rim);
+  const K=Dance.build(M);K.root.rotation.y=view*Math.PI/180;sc.add(K.root);
+  const fl=new THREE.Mesh(new THREE.CircleGeometry(5,40),new THREE.MeshBasicMaterial({color:0x16051f}));fl.rotation.x=-Math.PI/2;fl.position.y=K.bot;sc.add(fl);
+  const h=K.top-K.bot,cam=new THREE.PerspectiveCamera(30,390/844,.1,200);cam.position.set(0,K.bot+h*.5,h*2.25);cam.lookAt(0,K.bot+h*.42,0);
+  scenes.push(sc);cams.push(cam);Ks.push(K)}window.__ok=1;step(0)});
+let T0=0;
+function step(t){const dt=Math.max(1e-3,t-T0)||1/25;T0=t;for(let i=0;i<4;i++){Dance.pose(Ks[i],t,CAND[i],dt);R.setViewport(i*390,0,390,844);R.setScissor(i*390,0,390,844);R.render(scenes[i],cams[i])}}
+window.__step=t=>step(t);
+</script></body></html>

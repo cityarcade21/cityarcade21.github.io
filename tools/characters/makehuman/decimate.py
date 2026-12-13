@@ -112,6 +112,10 @@ def decimate(m, target):
             e = (min(a, b), max(a, b)); ec[e] = ec.get(e, 0) + 1
     for (a, b), c in ec.items():
         if c == 1: locked[a] = locked[b] = True
+    lk = os.environ.get('LOCKUV', '')   # 'coat:0.98' = coat 조각에서 uv v가 이 값 이상인 점(깃)은 줄이지 않는다(2026-12-12 세리나7: 깃 가장자리 깨짐)
+    for it in filter(None, lk.split(',')):
+        nm, vv = it.split(':')
+        if nm == m['name'] and 'uv' in m: locked |= np.array(m['uv'], float).reshape(-1, 2)[:, 1] >= float(vv)
     # 이음매 점 묶음은 같은 무리로 보고 같이 잠금(위에서 함)
     Fa = np.array(F); N, A = tri_normals(P, Fa)
     Q = np.zeros((nv, 4, 4))

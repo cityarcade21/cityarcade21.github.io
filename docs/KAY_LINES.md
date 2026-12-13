@@ -217,7 +217,7 @@
 9. Hope everyone's okay. (다들 무사하길)
 10. Fast and loud. I respect it. (빠르고 시끄럽네. 인정)
 
-### 그냥 달릴 때 cruise: 한동안 일 없이 달릴 때 (10)
+### 그냥 달릴 때 cruise: 한동안 일 없이 달릴 때 (13)
 1. Just me and the road. (나랑 길뿐)
 2. I could drive forever. (영원히 달릴 수도 있겠다)
 3. Where to next? (다음은 어디로?)
@@ -228,6 +228,9 @@
 8. Feels good to just drive. (그냥 달리는 것도 좋다)
 9. Okay, find a mission, Kay. (좋아, 일 좀 찾자, 케이)
 10. Nice day for a drive. Or night. Whatever. (드라이브하기 좋은 날. 아니 밤인가. 아무튼)
+11. Jack would've fixed this by now. (잭이었으면 벌써 고쳤겠지) ← 러브라인(2026-12-12 사용자 승인, docs/WORLD.md)
+12. Don't get attached. Too late, probably. (정 붙이지 마. 아마 이미 늦었지만) ← 러브라인(2026-12-12 사용자 승인, docs/WORLD.md)
+13. Black coffee. Bridge at dawn. Not thinking about him. (블랙커피, 새벽 다리. 걔 생각 안 해) ← 러브라인(2026-12-12 사용자 승인, docs/WORLD.md)
 
 ### 도시 도착 city: 그 도시에서 출발할 때 출발 대사 대신 가끔 (15)
 맨해튼

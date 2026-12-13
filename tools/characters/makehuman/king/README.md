@@ -1,0 +1,9 @@
+# 새 인물 KING 후보: 위대한 왕 26명 3D 시안 (2026-12-12, 게임에는 아직 넣지 않음)
+
+- 사용자 요청 "새로운인물 킹" → "역사상 위대한왕 전부다" → "3d인물로". 26명(A 세종대왕 ~ Z 솔로몬) 값은 `kings.json`
+- 만들기: `bash make_king.sh <재료폴더> <출력폴더> <왕 id>`(재료는 `../README.md` 1번, 한 명 약 15초). 사진: `MHDIR=<출력> MODEL=king.json python3 ../gallery/run.py shots.json <접두어>`(전신 비스듬히 + 얼굴)
+- `prep_king.py`: 나이·근육·체중·인종 목표값을 섞어 cfg.json, 나이대·인종 피부 그림을 섞음, 머리털·신발 색
+- `dress_king.py`: 몸 그림에 옷을 3D 위치로 칠함(곤룡포 용 원, 군복 단추·깃, 사슬·비늘 갑옷, 흉갑, 금 무늬, 띠, 이집트 목걸이 등) + 조각(긴 옷자락 skirt, 망토 cape, 수염 beard·mus, 관·모자). 모자 종류 `hat.t`: crown(points·crenel·octa·byz) ikseon gat helmet fur diadem laurel nemes bicorne tricorne flatcap mian qing turban turbanbig coifcrown indian
+- 시안 그림은 스크래치에서만 보냄(`kings_3d.jpg`)
+- 위인 13~31번(장군·전사·과학자 19명): `figures.json`, `LOOKS=king/figures.json bash king/make_king.sh <재료> <출력> <id>`. 더한 것: 여자 몸(sex), 피부 칠(skintint), 대머리(bald), 무늬 suit·plate·leather·tartan, 모자 scholar·softcap·topknot·투구 볏(crest), 허리 칼(katana), 옷자락 hem 'hip'(양복 윗도리)
+- 다듬기(2026-12-12 사용자 선택: 뉴턴·오딘·아테나): 옷 껍질 `cloth`(옷 입은 살갗을 매끈하게 편 껍질에 몸 그림을 씌움), 네 방향 사진 `shots4.json`. 손 소품 `prop`(spear·trident·bident·bolt·club·caduceus)은 오른손 아래팔과 나란히 세움
