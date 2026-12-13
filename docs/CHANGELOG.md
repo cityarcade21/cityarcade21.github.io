@@ -1176,3 +1176,4 @@
 - 2026-12-13 춤대결2: 겹치는 흰 비키니 halter_01 뺌(bikini_01과 같은 그림·모양). outfit_ten.js 기본값 bikini_01로
 - 2026-12-13 어려운 일 세션을 17 → 18로 옮김(CLAUDE.md·HANDOFF)
 - 2026-12-13 춤대결3: 대결 릴스 겉 디자인 영어판 시안 A(Neon Arcade) 적용, 글꼴 tools/room1009/fonts/
+- 2026-12-13 춤대결3: 케이 VS 세리나 대결 릴스(CHR=ember 끼워 넣기), 케이 흰 크롭티+핑크 요가 반바지 crop.json(목록 밖)
