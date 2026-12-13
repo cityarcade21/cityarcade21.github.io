@@ -29,7 +29,7 @@ const scene={people,title:'',rise:0,nofloor:1,cam:{z:CAM.z0,y:CAM.y,ly:CAM.ly,fo
  await p.addScriptTag({url:`http://127.0.0.1:${PORT}/tools/characters/mouth.js`});
  if((process.env.STAGE||'bedroom')==='bedroom')await p.evaluate(`(${require('./reel_room3d.js').toString()})()`);   // 3D 침실
  await p.addStyleTag({content:`html,body{background:${(process.env.STAGE||'bedroom')?'#1a1416':''} url(${process.env.BG||'/room1009/rooms/'+ROOM+'.svg'}) center/cover no-repeat!important}#t{display:none}
-  .sub{position:absolute;left:30px;right:95px;top:640px;text-align:center;font:800 25px/1.25 'Lilita One',Arial Black,sans-serif;color:#fff;text-shadow:0 2px 0 #000,0 0 10px rgba(0,0,0,.85);opacity:0;z-index:5}
+  .sub{position:absolute;left:30px;right:95px;bottom:192px;text-align:center;font:800 25px/1.25 'Lilita One',Arial Black,sans-serif;color:#fff;text-shadow:0 2px 0 #000,0 0 10px rgba(0,0,0,.85);opacity:0;z-index:5}
   .sub b{display:block;font-size:15px;letter-spacing:4px;color:#ffcf6a;margin-bottom:4px}.sub.e b{color:#ff6a4a}
   #vg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 55%,rgba(0,0,0,.45) 100%);z-index:2;pointer-events:none}`});
  await p.evaluate(SUB=>{document.body.insertAdjacentHTML('beforeend','<div id="vg"></div>'+SUB.map((s,i)=>`<div class="sub ${s[2]==='K'?'k':'e'}" id="s${i}"><b>${s[2]}</b>${s[3]}</div>`).join(''))},SUB);
@@ -38,8 +38,8 @@ const scene={people,title:'',rise:0,nofloor:1,cam:{z:CAM.z0,y:CAM.y,ly:CAM.ly,fo
    P.mo=body?Mouth.setup(P.K.M,body.geometry,P.K.B.head,{id,srgb:1}):null;if(PCM[id])P.tr=Mouth.track(Mouth.feats(new Float32Array(PCM[id]),16000,60),60,.8);P.ts=turn[id]?turn[id].s:null}},{PCM,turn});
  // 카메라 자리: 머리 위치 기준
  await p.evaluate(()=>{const G=__GP,T=G.T;G.sc.updateMatrixWorld(true);const hp=id=>{const P=G.P.find(q=>q.o.id===id),v=new T.Vector3();P.K.B.head.getWorldPosition(v);return [v.x,v.y+.6,v.z]};const K=hp('kay'),E=hp('ember'),a=(v,d)=>v.map((x,i)=>x+d[i]),m=K.map((x,i)=>(x+E[i])/2);
-  window.SH={A:{pos:a(K,[-4.6,1.2,14]),look:a(E,[.6,-3.4,0]),fov:30,dr:[.5,0,-1.2]},Kc:{pos:a(K,[-6,-2.6,-6.6]),look:a(K,[0,-.6,0]),fov:24,dr:[.2,0,.6]},S:{pos:a(m,[26,-2,0]),look:a(m,[0,-4,0]),fov:34,dr:[-1.5,0,0]},
-   Ec:{pos:a(E,[-5.2,.4,9.5]),look:a(E,[0,-.6,0]),fov:24,dr:[.2,0,-.6]},B:{pos:a(E,[8,1.2,-12]),look:a(K,[0,-3.4,0]),fov:34,dr:[.4,0,.8]}}});
+  window.SH={A:{pos:a(K,[-4.6,1.2,14]),look:a(E,[.6,-3.4,0]),fov:30,dr:[.5,0,-1.2]},Kc:{pos:a(K,[-6,-2.6,-6.6]),look:a(K,[0,-1.3,0]),fov:24,dr:[.2,0,.6]},S:{pos:a(m,[26,-2,0]),look:a(m,[0,-4,0]),fov:34,dr:[-1.5,0,0]},
+   Ec:{pos:a(E,[-5.2,.4,9.5]),look:a(E,[0,-1.3,0]),fov:24,dr:[.2,0,-.6]},B:{pos:a(E,[8,1.2,-12]),look:a(K,[0,-3.4,0]),fov:34,dr:[.4,0,.8]}}});
  // 팔 자세 미리 풀기
  await p.evaluate(track=>{const G=__GP;for(const P of G.P){const id=P.o.id,K=P.K,W=P.W,R={};const rp=K.root.position.clone(),ry=K.root.rotation.y;K.root.position.set(0,0,0);K.root.rotation.y=0;
    for(const s of ['l','r'])R[s]=W['p'+s]?{...W['p'+s]}:{r:W.arm,f:W.fwd,e:W.el,t:0};
