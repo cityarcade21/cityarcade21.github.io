@@ -762,7 +762,7 @@
 - three.js: MIT License (`lib/THREE-LICENSE`)
 - 지도: NYC Open Data(뉴욕시 공개 데이터). 시작 화면에 출처 표시가 있다
 
-## 세리나·K 릴스 (2026-12-13, 세리나케이3 → 세리나케이4)
+## 세리나·K 릴스 (2026-12-13, 세리나케이3 → 세리나케이4 → 세리나케이5)
 
 - 릴스 1(7초) `tools/characters/reel_serena_kay.js`, 릴스 2(15초) `reel_serena_kay2.js`, 릴스 3(24초) `reel_serena_kay3.js`. 배경 3D 침실 `reel_room3d.js`. 코트 벌리기 `coat_open.js`
 - 만들기: venv·모델은 `tools/voice/jack_lines.py` 머리말대로 받고 `tools/voice/reel3_lines.py 모델폴더 출력폴더`로 목소리 6개 → 저장소 뿌리에서 `python3 -m http.server 8802` → `node tools/characters/reel_serena_kay3.js 저장.mp4 목소리폴더`(약 5분, 세 개 동시에 돌려도 됨). 미리보기 `ONLY=초,초 SEC=1`, 자막 자리 시험 `SUBCSS='.sub{...}'`. 끝나면 서버 끄기
@@ -770,3 +770,4 @@
 - 세리나케이3에서 한 일: 자막 D안(Lilita One 글꼴 파일 `tools/characters/fonts/`, 36 이하 자동 맞춤, 검정 테두리, 세리나 주황·K 노랑 강조어 `<em>`), 끝 화면 2.6초(CITY ARCADE · "Meet them in the city." · cityarcade21.com, `NOEND=1`이면 뺌), 세리나 첫 대사 chest → boobs("Were you just looking at my boobs? My boobs aren't small."), 세계관 `docs/WORLD.md` "말투·단어" 칸 + world 스킬 한 줄. 본·K눈·세리나눈 영상 보냄(K눈·세리나눈은 chest 대사판)
 - **다음 할 일(세리나케이4)**: ① 자막을 맨 위로(사용자 결정). 미리보기 값 `SUBCSS='.sub{bottom:auto!important;top:172px!important;left:30px!important;right:30px!important}'`(540×960 기준, 릴스 안전 영역 y 340 = css 170) → 스크립트 `.sub` CSS에 반영. 가까운 장면(Eu·Ku·Ec2, 3.5초·7초·10.5초)은 자막이 얼굴에 걸리므로 카메라를 뒤로·아래로 고쳐 얼굴이 자막 아래 오게 (CLAUDE.md 자막 규칙). 안전 영역: 글자는 y 340~1550, 아래쪽은 x 60~890(shorts-reels-guide 스킬) ② 사용자가 "수정할 게 하나 더 있음"이라고 함 → 무엇인지 먼저 물어보기 ③ 둘 다 반영해 본 영상 다시 만들어 보내기
 - 세리나케이4에서 한 일: 자막 C안(아래 1/4, bottom 260·right 95), Eu·Ku·Ec2·Ke 카메라를 자막이 얼굴·가슴에 안 걸리게(UF·UD·E2D·KEY 값), 끝 장면 K가 돌아서 걸어가고(TURN·WALK, 컷 Bk) 세리나가 애틋하게 바라봄(컷 Ew). 표정 모듈 `tools/characters/face.js`(눈썹 sad·up·frown, 윗눈꺼풀 lid. lid는 0.5 넘으면 눈 위에 빨간 조각이 보임). 시험 `FX=sad,up,frown,lid`. 본 영상(27.7초, 소리 포함) 보냄. 이후: 영어 자막 밑 한글 자막(글꼴 fonts/NotoSansKR800_reel3.ttf는 대사 글자만 담음, 대사 바꾸면 다시 받기), 2.5·3.5초 정면 눈높이 카메라(mid)·10.3초 Wanna see 가까이 정면 쪽(자막 .sub.low), K 마지막 대사 kay4 "I'm gonna go fix my makeup real quick."(잠깐 화장 좀 고치고 올게) 후 돌아서 감, 끝 표정 애틋하게(sad .35 up .1 lid .25 + 입꼬리 미소 fc.smile .6, 볼 같이 올림). 본 영상 v5(29.6초) 보냄. 이어서 첫 대사·Wanna see·달려듦을 K 눈 각도(컷 PKw·PKl, 그 컷만 K 숨김, 자막 .sub.low)로 바꾼 v6 보냄
+- **다음 할 일(세리나케이5)**: K가 끝에 벽 쪽으로 걸어가는 게 이상함(사용자) → K가 걸어가는 방향(+z 앞벽, 방 `reel_room3d.js` 앞벽 z≈42, K는 x≈2에서 z+로 걷기, 속도 WV 8, 걷기 시작 WALK, 컷 Bk)에 3D 문을 하나 넣고 K가 그 문으로 나가게. 문은 실제 집 침실 문처럼(문틀·문짝·손잡이, 3D). 문이 열리고 K가 나가는 흐름이면 자연스러움. 스샷(시안)부터 → 승인 후 영상. 목소리는 스크래치 vo(새 세션은 `tools/voice/reel3_lines.py`로 다시 만들기)
