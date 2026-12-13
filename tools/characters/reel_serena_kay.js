@@ -25,7 +25,7 @@ const scene={people,title:'',rise:0,nofloor:1,cam:{z:CAM.z0,y:CAM.y,ly:CAM.ly,fo
  p.on('pageerror',e=>console.log('ERR',e.message));await p.addInitScript(s=>{window.__scene=s},scene);
  await p.goto(`http://127.0.0.1:${PORT}/tools/characters/group_photo.html`);await p.waitForFunction(()=>document.title!=='',null,{timeout:180000});console.log(await p.title());
  await p.addScriptTag({url:`http://127.0.0.1:${PORT}/tools/characters/mouth.js`});
- await p.addStyleTag({content:`html,body{background:#1a1014 url(/room1009/rooms/${ROOM}.svg) center/cover no-repeat!important}#t{display:none}
+ await p.addStyleTag({content:`html,body{background:#1a1014 url(${process.env.BG||'/room1009/rooms/'+ROOM+'.svg'}) center/cover no-repeat!important}#t{display:none}
   .sub{position:absolute;left:30px;right:95px;top:640px;text-align:center;font:800 25px/1.25 'Lilita One',Arial Black,sans-serif;color:#fff;text-shadow:0 2px 0 #000,0 0 10px rgba(0,0,0,.85);opacity:0;z-index:5}
   .sub b{display:block;font-size:15px;letter-spacing:4px;color:#ffcf6a;margin-bottom:4px}.sub.e b{color:#ff6a4a}
   #vg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 55%,rgba(0,0,0,.45) 100%);z-index:2;pointer-events:none}`});
