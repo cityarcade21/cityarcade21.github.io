@@ -261,7 +261,8 @@ def teeth(srcj, dstj, srct, dstt, gain, flat, back):
     json.dump(D, open(dstj, 'w'), separators=(',', ':'))
     print(dstt, 'teeth', gain, flat, back)
 
-def teeth2(srcj, dstj, srct, dstt, white, keep, warm, nfwd, up, back):
+def teeth2(srcj, dstj, srct, dstt, white, keep, warm, nfwd, up, back, down=0.0):
+    # down: 아랫니를 아래로(dm, 입술 사이로 보이는 흰 띠가 가늘어짐)
     # 이(배스얼굴2): 그림의 이 부분을 흰색(white 0~255)으로 칠하고 그늘은 keep(0~1)만큼만 남김, warm(0~1) 상아색,
     # 법선을 앞쪽으로(nfwd 0~1: 입 안이라 빛을 못 받아 회색으로 찍힘 → 얼굴처럼 빛을 받게), 윗니를 위로(up dm: 입술 뒤로 숨어 가늘게 보임), 이 전체 뒤로(back dm)
     from PIL import Image
@@ -279,7 +280,7 @@ def teeth2(srcj, dstj, srct, dstt, white, keep, warm, nfwd, up, back):
     D = json.load(open(srcj)); m = next(x for x in D['meshes'] if x['name'] == 'teeth')
     P = np.array(m['pos'], float); mo = m['morph']['mouth-open']
     low = np.zeros(len(P), bool); low[np.array(mo['i'])[np.abs(np.array(mo['d']).reshape(-1, 3)).max(1) > 1e-3]] = True
-    P[~low, 1] += up; P[:, 2] -= back
+    P[~low, 1] += up; P[low, 1] -= down; P[:, 2] -= back
     T = np.array(m['idx']).reshape(-1, 3)
     fn = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]); VN = np.zeros_like(P)
     for j in range(3): np.add.at(VN, T[:, j], fn)
@@ -324,6 +325,31 @@ def ear(src, dst, top, scale, flat):
     json.dump(D, open(dst, 'w'), separators=(',', ':'))
     print(dst, 'ear', top, scale, flat, '움직인 점', int(mv.sum()), '최대', round(float(np.abs(Q - P).max()), 4))
 
+def earskin(srcj, srct, dstt, out_min=0.012):
+    # 귀를 머리카락 밖으로(배스얼굴2, 사용자 요청): 피부 그림의 두피 칠(머리카락 색)이 귀 위쪽까지 덮여 귀가 머리카락에 묻혀 보였다.
+    # 귀 면(귀 뿌리보다 out_min dm 넘게 나온 점의 세모)의 UV 자리에서 머리카락 색 픽셀을 귀 살색으로 바꾼다
+    from PIL import Image, ImageDraw
+    from scipy.ndimage import gaussian_filter, binary_dilation
+    D = json.load(open(srcj)); m = next(x for x in D['meshes'] if x['name'] == 'body')
+    P = np.array(m['pos'], float); U = np.array(m['uv'], float); T = np.array(m['idx']).reshape(-1, 3)
+    A = np.asarray(Image.open(srct).convert('RGB'), float); H, W = A.shape[:2]
+    mk = Image.new('L', (W, H), 0); dr = ImageDraw.Draw(mk)
+    for sg, vc in ((1, .63), (-1, .35)):
+        du = np.hypot(U[:, 0] - .853, U[:, 1] - vc)
+        e = (du < .05) & (P[:, 0] * sg > .5) & (P[:, 1] > 7.05) & (P[:, 1] < 7.95)
+        xr = np.percentile(np.abs(P[e & (du < .03), 0]), 15)
+        e &= (np.abs(P[:, 0]) - xr) > out_min
+        for t in T[e[T].sum(1) >= 2]: dr.polygon([(U[i, 0] * W, (1 - U[i, 1]) * H) for i in t], fill=255)
+    M = np.asarray(mk) > 0
+    hair = (A[..., 0] - A[..., 2] > 45) & (A.mean(2) < 150)          # 갈색·어두움 = 두피 칠
+    skin = M & ~binary_dilation(hair, iterations=3)
+    col = np.median(A[skin], 0) if skin.sum() > 50 else np.array([225., 180., 160.])
+    w = gaussian_filter((M & binary_dilation(hair, iterations=2)).astype(float), 1.5)
+    tex = (A.mean(2, keepdims=True) - gaussian_filter(A.mean(2), 3)[..., None]) * .15   # 결 조금 남김
+    out = A * (1 - w[..., None]) + w[..., None] * (col * .97 + tex)
+    Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).save(dstt, quality=92)
+    print(dstt, 'earskin 귀 픽셀', int(M.sum()), '바꾼 픽셀', int((w > .5).sum()), '살색', col.round())
+
 def lowlash(src, dst, k):
     # 아래 속눈썹 짧게: 아래 속눈썹 조각(눈 가운데보다 아래)을 뿌리 쪽으로 k배로 줄임(회색으로 길게 처져 눈 밑 그늘처럼 보임)
     D = json.load(open(src)); M = {m['name']: m for m in D['meshes']}
@@ -359,6 +385,7 @@ if __name__ == '__main__':
     elif c == 'lowlash': lowlash(a[0], a[1], float(a[2]))
     elif c == 'undereye': undereye(a[0], a[1], float(a[2]))
     elif c == 'teeth': teeth(a[0], a[1], a[2], a[3], *(float(x) for x in a[4:7]))
-    elif c == 'teeth2': teeth2(a[0], a[1], a[2], a[3], *(float(x) for x in a[4:10]))
+    elif c == 'teeth2': teeth2(a[0], a[1], a[2], a[3], *(float(x) for x in a[4:11]))
+    elif c == 'earskin': earskin(a[0], a[1], a[2], *(float(x) for x in a[3:4]))
     elif c == 'ear': ear(a[0], a[1], *(float(x) for x in a[2:5]))
     elif c == 'tex2': tex2(a[0], a[1], *(float(x) for x in a[2:6]))

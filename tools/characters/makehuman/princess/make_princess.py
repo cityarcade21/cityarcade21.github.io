@@ -327,3 +327,10 @@ if os.environ.get('NOWRINKLE') != '1':
     subprocess.run([sys.executable, BF, 'tex2', BJ, BJ, '1', '1', '3', '22'], check=True)
     subprocess.run([sys.executable, BF, 'lowlash', J, J, '0.45'], check=True)
     subprocess.run([sys.executable, BF, 'undereye', BJ, BJ, '0.9'], check=True)
+    # 윗니·귀(2026-12-14 배스얼굴2, 사용자 선택 "윗니 C 더 가늘게 / 귀 A + 머리카락 밖으로 나오게"):
+    # 이 = 하얗게(그늘 25%만 남김, 살짝 따뜻하게) + 법선 앞으로(입 안에서 회색으로 찍히던 것) + 윗니 위로 0.06·아랫니 아래로 0.012(흰 띠 가늘게).
+    #   그림은 p_teeth.jpg로 따로 저장(teeth.jpg는 케이 이 그림 room1009/outfits/teeth.jpg로 가는 바로가기라 덮어쓰지 않음)
+    # 귀 = 귀 면의 두피 칠(머리카락 색)을 살색으로(귀가 머리카락 밖으로 나옴) + 뾰족한 위 끝 둥글게
+    subprocess.run([sys.executable, BF, 'teeth2', J, J, OUT + '/teeth.jpg', OUT + '/p_teeth.jpg', '250', '.25', '.3', '.85', '.06', '0', '.012'], check=True)
+    subprocess.run([sys.executable, BF, 'earskin', J, BJ, BJ, '0.005'], check=True)
+    subprocess.run([sys.executable, BF, 'ear', J, J, '1.0', '1.0', '0'], check=True)

@@ -1222,3 +1222,4 @@
 - (0.411) 2026-12-14 배포: 케이 표정 다듬기(Room1009 딱 자름·이리 와 표정, 웃음 표정, 눈 깜빡임 / 게임에서 말할 때 눈·눈썹 움직임·깜빡임 kayFace)
 - 2026-12-14 배스얼굴개선1: 감독판 베스(princess 고해상도) 팔자·입가 주름 펴기 C(사용자 선택 3), make_princess.py 끝에서 nasolabial.py 자동 실행(NOWRINKLE=1로 끔). 게임에는 영향 없음
 - 2026-12-14 배스얼굴개선1: 감독판 베스 안어색 3회(입꼬리 아래 그늘·아랫입술 밑 골·턱선 윤곽 펴기, 아래 속눈썹 짧게, 눈 밑 다크서클), make_princess.py 끝에서 자동(bess_face.py smooth·tex2·lowlash·undereye)
+- 2026-12-14 배스얼굴2: 감독판 베스(princess) 윗니 하얗고 가늘게(bess_face.py teeth2, p_teeth.jpg 따로 저장)·귀를 머리카락 밖으로(earskin: 귀 면 두피 칠을 살색으로) + 위 끝 둥글게(ear 1.0). make_princess.py 끝에 넣음. 게임 파일은 바뀌지 않음
