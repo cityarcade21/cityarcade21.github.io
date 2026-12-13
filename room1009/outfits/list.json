@@ -543,14 +543,6 @@
   }
  },
  {
-  "id": "halter_01",
-  "shape": "halter",
-  "name": "홀터 비키니(흰색)",
-  "tex": {
-   "halter": "bikini_01.jpg"
-  }
- },
- {
   "id": "turtleneck_01",
   "shape": "turtleneck",
   "name": "목폴라 크롭 니트+스키니진(블랙+진청), 금 십자가 목걸이",
