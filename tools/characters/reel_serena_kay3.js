@@ -15,7 +15,7 @@ for(const [k,id,gap] of ORDER){const w=path.join(SP,k+'.wav');execFileSync('ffmp
  if(k==='kay2')t+=.65*SLOW;   // 코트 벌린 뒤 K가 얼어붙는 틈
  const s=t+gap*SLOW;vo.push([s,w]);L[k]={id,s,e:s+d};t=s+d;
  const pcm=execFileSync('ffmpeg',['-v','error','-i',w,'-ac','1','-ar','16000','-f','f32le','-'],{maxBuffer:1<<26});PCM[k]=Array.from(new Float32Array(pcm.buffer,pcm.byteOffset,pcm.length>>2));console.log(k,s.toFixed(2),'~',(s+d).toFixed(2))}
-const COAT=L.ember2.e+.45*SLOW,CLOSE=L.kay2.e+.45*SLOW,LUNGE=L.ember3.s-.15,DUR=+(process.env.DUR||(L.kay3.e+1.6*SLOW).toFixed(2));
+const COAT=L.ember2.e+.45*SLOW,CLOSE=L.kay2.e+.45*SLOW,LUNGE=L.ember3.s-.15,END=+(L.kay3.e+1.6*SLOW).toFixed(2),ENDC=process.env.NOEND?0:2.6,DUR=+(process.env.DUR||(END+ENDC).toFixed(2));   // 끝 화면(ENDC초, 2026-12-13 사용자 선택 D "Meet them in the city."). NOEND=1이면 뺌
 const SUB=[['ember1','SERENA',"Were you just looking at <em>my chest?</em><br>My chest isn't small."],['kay1','K',"<em>I didn't look.</em><br>What are you talking about?"],['ember2','SERENA','Wanna <em>see?</em>'],['kay2','K',"<em>Oh my God!</em> Don't!<br>Put it back on, quick!"],['ember3','SERENA','<em>Your turn!</em> Show me yours!'],['kay3','K','<em>No way!</em>']].map(([k,n,s],i,A)=>[L[k].s-.1,Math.min(L[k].e+.6,i+1<A.length?L[A[i+1][0]].s-.12:1e9),n,s]);
 // 동작: h=[숙임,돌림,기울임], sp=허리[숙임,돌림,기울임], arms 목표(이름 또는 {n,d})
 // 서로 눈을 보며 시작(고개 바로). 코트를 벌릴 때도 둘이 서로 눈을 봄(2026-12-13 사용자). 코트는 GRIP(깃 끝을 잡은 자리, 코트를 다 연 상태에서 계산). mv=[x,z] 자리 옮김
@@ -43,12 +43,17 @@ const scene={people,title:'',rise:0,nofloor:1,cam:{z:40,y:13,ly:10,fov:34}};
   .sub{position:absolute;left:14px;right:14px;bottom:34px;text-align:center;color:#fff;opacity:0;z-index:5}   /* 자막 D안(2026-12-13 사용자 선택): Lilita One 36 이하(한 줄이 폭에 맞게 줄임), 검정 테두리, 말한 사람 색 강조어 */
   .sub span{display:inline-block;white-space:nowrap;font:36px/1.12 'Lilita One',sans-serif;letter-spacing:.5px;-webkit-text-stroke:6px #000;paint-order:stroke fill;text-shadow:0 4px 0 #000}.sub em{font-style:normal}.sub.e em{color:#ff7a5a}.sub.k em{color:#ffcf6a}
   .sub b{display:block;font-size:15px;letter-spacing:4px;color:#ffcf6a;margin-bottom:4px}.sub.e b{color:#ff6a4a}
+  #end{position:absolute;inset:0;z-index:8;opacity:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;background:rgba(10,6,12,.72);backdrop-filter:blur(6px)}
+  #end .t{font:96px/.95 'Lilita One';letter-spacing:2px;-webkit-text-stroke:10px #000;paint-order:stroke fill;text-shadow:0 7px 0 #000}#end .t1{color:#ffcf6a}#end .t2{color:#ff7a5a}
+  #end .pr{margin:34px 30px 0;font:30px/1.2 'Lilita One';-webkit-text-stroke:6px #000;paint-order:stroke fill;text-shadow:0 4px 0 #000}
+  #end .dm{margin-top:30px;font:800 26px 'Poppins',sans-serif;background:#fff;color:#111;padding:8px 22px;border-radius:40px}
+  @font-face{font-family:'Poppins';font-weight:800;src:url(/tools/characters/fonts/Poppins800.woff2)}
   #vg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 55%,rgba(0,0,0,.45) 100%);z-index:2;pointer-events:none}`});
- await p.evaluate(SUB=>{document.body.insertAdjacentHTML('beforeend','<div id="vg"></div>'+SUB.map((s,i)=>`<div class="sub ${s[2]==='K'?'k':'e'}" id="s${i}"><span>${s[3]}</span></div>`).join(''))},SUB);await p.evaluate(async()=>{await document.fonts.load("36px 'Lilita One'");await document.fonts.ready;for(const e of document.querySelectorAll('.sub span')){let f=36;while(e.getBoundingClientRect().width>500&&f>16){f-=.5;e.style.fontSize=f+'px'}}});if(process.env.SUBCSS)await p.addStyleTag({content:process.env.SUBCSS});   // 자막 자리 시험
+ await p.evaluate(SUB=>{document.body.insertAdjacentHTML('beforeend','<div id="vg"></div><div id="end"><div class="t t1">CITY</div><div class="t t2">ARCADE</div><div class="pr">Meet them in the city.</div><div class="dm">cityarcade21.com</div></div>'+SUB.map((s,i)=>`<div class="sub ${s[2]==='K'?'k':'e'}" id="s${i}"><span>${s[3]}</span></div>`).join(''))},SUB);await p.evaluate(async()=>{await document.fonts.load("36px 'Lilita One'");await document.fonts.load("800 26px Poppins");await document.fonts.ready;for(const e of document.querySelectorAll('.sub span')){let f=36;while(e.getBoundingClientRect().width>500&&f>16){f-=.5;e.style.fontSize=f+'px'}}});if(process.env.SUBCSS)await p.addStyleTag({content:process.env.SUBCSS});   // 자막 자리 시험
  // 입 모양: 대사마다 목소리 → 초당 60칸
  await p.evaluate(({PCM,L})=>{const G=__GP,GF=100,FIST=[90,95,100,105];for(const P of G.P){const id=P.o.id,bn=P.K.M.meshes.find(m=>m.name==='body').pos.length;let body=null;P.K.root.traverse(o=>{if(o.isSkinnedMesh&&!body&&o.geometry.attributes.position.count===bn)body=o});
    P.mo=body?Mouth.setup(P.K.M,body.geometry,P.K.B.head,{id,srgb:1}):null;P.clips=[];for(const k in L)if(L[k].id===id)P.clips.push({s:L[k].s,tr:Mouth.track(Mouth.feats(new Float32Array(PCM[k]),16000,60),60,.8)})}},{PCM,L});
- await p.evaluate(([x,y,f,h])=>{if(x!=null)window.AX=+x;if(y!=null)window.AY=+y;window.FORCE=f||null;window.HIDE=h||null},[process.env.AX,process.env.AY,process.env.FORCE,process.env.HIDE]);
+ await p.evaluate(([x,y,f,h,e])=>{if(x!=null)window.AX=+x;if(y!=null)window.AY=+y;window.FORCE=f||null;window.__END=e;window.HIDE=h||null},[process.env.AX,process.env.AY,process.env.FORCE,process.env.HIDE,ENDC?END:null]);
  // 카메라 자리: 머리·가슴 위치 기준
  await p.evaluate(()=>{const G=__GP,T=G.T;G.sc.updateMatrixWorld(true);const bp=(id,b,dy=0)=>{const P=G.P.find(q=>q.o.id===id),v=new T.Vector3();P.K.B[b].getWorldPosition(v);return [v.x,v.y+dy,v.z]};
   const K=bp('kay','head',.6),E=bp('ember','head',.6),Kc=bp('kay','spine_03'),Ec=bp('ember','spine_03'),a=(v,d)=>v.map((x,i)=>x+d[i]),m=K.map((x,i)=>(x+E[i])/2);
@@ -96,7 +101,7 @@ const scene={people,title:'',rise:0,nofloor:1,cam:{z:40,y:13,ly:10,fov:34}};
     P.K.root.position.x=(o.x||0)+mv[0];P.K.root.position.z=(o.z||0)+mv[1];
     if(o.id==='ember'){const key=cc+','+gw.l+','+gw.r;if(key!==P.co){const pl={};for(const s of ['l','r']){const q=gp(P,s,cc).pull;if(q)pl[s]={bi:q.bi,d:q.d.map(x=>x*gw[s])}}CoatOpen.set(P,cc,pl);P.co=key}W.fin=7+93*Math.max(gw.l,gw.r)}
     G.poseX(P.K,W,o.t+t,null,0);if(o.id==='ember')CoatOpen.thumb(G,P,gw);if(P.mo)P.mo.set(op,rd)}
-   SUB.forEach((s,i)=>{const el=document.getElementById('s'+i),a=Math.min(sm((t-s[0])/.15),1-sm((t-s[1])/.2));el.style.opacity=a;el.style.transform=`translateY(${(1-sm((t-s[0])/.2))*10}px)`});
+   if(window.__END!=null){const e=document.getElementById('end'),a=sm((t-window.__END)/.5),q=sm((t-window.__END-.1)/.6);e.style.opacity=a;for(const c of e.children)c.style.transform=`scale(${.85+.15*q})`}SUB.forEach((s,i)=>{const el=document.getElementById('s'+i),a=Math.min(sm((t-s[0])/.15),1-sm((t-s[1])/.2));el.style.opacity=a;el.style.transform=`translateY(${(1-sm((t-s[0])/.2))*10}px)`});
    let ci=0;for(let i=0;i<CUTS.length;i++)if(t>=CUTS[i][0])ci=i;   const c0=CUTS[ci][0],c1=ci+1<CUTS.length?CUTS[ci+1][0]:DUR,u=(t-c0)/(c1-c0),V=(G.sc.updateMatrixWorld(true),CAM(window.FORCE||CUTS[ci][1]));
    if(window.HIDE)for(const Q of G.P)if(Q.o.id===window.HIDE)Q.K.root.visible=false;G.cam.fov=V.fov;G.cam.near=V.near||G.cam.userData.n0||(G.cam.userData.n0=G.cam.near);G.cam.updateProjectionMatrix();G.cam.position.set(...V.pos.map((x,i)=>x+V.dr[i]*u));G.cam.lookAt(...V.look);G.sc.updateMatrixWorld(true);G.r.render(G.sc,G.cam)}},{DUR,SUB,CUTS,COAT,CLOSE});
  const N=Math.round(DUR*fps),fr=path.join(SP,'f');fs.mkdirSync(fr);const only=process.env.ONLY?process.env.ONLY.split(',').map(x=>Math.round(+x*(x.includes('.')||process.env.SEC?fps:1))):null;
