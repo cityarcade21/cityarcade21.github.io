@@ -27,14 +27,14 @@ const now=await p.evaluate(()=>Date.now());await p.clock.pauseAt(now+300);
 await p.evaluate(()=>{window.__T0=performance.now();try{document.getElementById('visit').onclick();for(const id of ['corr','doorL','door','btn','hint','msg','sub','title'])try{document.getElementById(id).style.visibility='hidden'}catch(e){}}catch(e){console.log('room',e.message)}
  const kayShake=window.__shakeInit(),BB=K.BB,c=window.SC,TOT=+(window.TOT||12.6),T0s=.6,TURN=window.TURN||[6.6,7.6];
  const KO={B:BB,py:window.__p0[1],Lt:BB.calf_l.position.length(),Lc:BB.foot_l.position.length(),g2:K.g,root:K.g,heel:K.heel},w={hs:0,hst:0},HIPS={c};window.HIPS=HIPS;
- K.cam=Object.assign(K.cam||{},window.CAM||{d:4.6,y:1.05,ly:.9});if(K.cover&&!window.NOCOV)K.cover(true);   // 치마 깨짐 막기(K.cover, 2026-12-13 룸1009호9: 안 켜면 슬립 앞 밑단이 무릎 사이에서 찢어짐)
+ K.cam=Object.assign(K.cam||{},window.CAM||{d:4.6,y:1.05,ly:.9});if(K.bw)K.bw(true);if(K.cover&&!window.NOCOV)K.cover(true);   // 치마 깨짐 막기(K.cover, 2026-12-13 룸1009호9: 안 켜면 슬립 앞 밑단이 무릎 사이에서 찢어짐)
  const r0=K.g.rotation.y,orig=K.post;let st=null;window.__done=0;
  K.post=(now,t)=>{orig(now,t);if(st==null)st=t;const u=t-st-T0s;
   if(u>=0&&u<TOT){w.hst=u;w.hs=TOT-u}else{w.hs=0}
   const a=Math.min(1,Math.max(0,(u-TURN[0])/(TURN[1]-TURN[0])));K.g.rotation.y=r0+Math.PI*a*a*(3-2*a);
-  kayShake(KO,w,1/25);if(u>TOT+1)window.__done=1};
+  kayShake(KO,w,1/25);if(K.mo&&window.__MT){const nt=(performance.now()-window.__T0)/1000;let v=[0,0];for(const m of window.__MT){const i=Math.floor((nt-m.t)*60);if(i>=0&&i<m.tr.open.length)v=[m.tr.open[i],m.tr.round[i]]}K.mo.set(v[0],v[1])}if(u>TOT+1)window.__done=1};
  const VO=window.VO||[];if(VO.length){const a=ac(),cap=document.createElement('div');cap.style.cssText='position:fixed;left:16px;right:16px;bottom:18px;text-align:center;font:600 17px sans-serif;color:#fff;text-shadow:0 1px 3px #000,0 0 8px #000;z-index:99';if(!window.NOCAP)document.body.appendChild(cap);
-  for(const [t,u,tx] of VO){fetch(u).then(r=>r.arrayBuffer()).then(x=>a.decodeAudioData(x)).then(bf=>{const s=a.createBufferSource(),g=a.createGain();g.gain.value=1.4;s.buffer=bf;s.connect(g).connect(a.destination);s.start(t);
+  for(const [t,u,tx,mo] of VO){fetch(u).then(r=>r.arrayBuffer()).then(x=>a.decodeAudioData(x)).then(bf=>{if(mo&&window.Mouth)(window.__MT=window.__MT||[]).push({t,tr:Mouth.track(Mouth.feats(bf.getChannelData(0),bf.sampleRate,60),60,.8)});   /* 넷째 값 1: 이 녹화 인물의 입을 이 대사에 맞춰 벌림(talk-mouth) */const s=a.createBufferSource(),g=a.createGain();g.gain.value=1.4;s.buffer=bf;s.connect(g).connect(a.destination);s.start(t);
    const t0=window.__T0;const iv=setInterval(()=>{const now=(performance.now()-t0)/1000;if(now>=t&&now<t+bf.duration+.4)cap.textContent=tx;else if(now>=t+bf.duration+.4&&cap.textContent==tx){cap.textContent='';clearInterval(iv)}},40)})}}});
 let k=0;const shot=()=>p.screenshot({path:path.join(tmp,String(k++).padStart(5,'0')+'.png')});let after=0;
 for(let i=0;i<600;i++){await p.clock.runFor(40);await shot();if(await p.evaluate(()=>window.__done)&&++after>15)break}
