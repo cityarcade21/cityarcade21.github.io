@@ -167,7 +167,8 @@ CRO = [{'dy': 0.9, 'dz': -0.07, 'dx': -0.55}, {'dy': -0.06}, {'dy': -0.06}]
 A = np.array
 def AIMC(i, off, tdy=0.0, fov=34): return ('aim', i, off, tdy, fov)
 # 샷 크기(2026-12-13 감독12, 사용자: 어깨에서 자르거나(얼굴) 배꼽에서 자르기(상체 전부), 애매하게 자르지 않기). 머리 뼈 기준 위·아래 끝
-FR = {'cu': (0.25, -0.21), 'ms': (0.27, -0.80)}   # cu 어깨선, ms 배꼽
+FR = {'cu': (0.25, -0.21), 'ms': (0.27, -0.80)}
+if os.environ.get('FRCU'): FR['cu'] = tuple(float(x) for x in os.environ['FRCU'].split(','))   # cu 어깨선, ms 배꼽
 def _off(f, ang, d, cy):
     a = math.radians(ang); v = f * math.cos(a) + np.array([f[2], 0, -f[0]]) * math.sin(a); v = nv(v) * d
     return [round(float(v[0]), 3), round(float(cy), 3), round(float(v[2]), 3)]
