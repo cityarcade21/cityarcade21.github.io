@@ -11,7 +11,7 @@ const [,,OUT,CJ,BASE='http://127.0.0.1:8802/']=process.argv;const C=JSON.parse(C
  await p.keyboard.press('KeyF');await p.waitForFunction(()=>window.__walker&&__walker.P&&__walker.P.K,null,{timeout:30000});await p.waitForTimeout(800);
  await p.evaluate(()=>{window.__kf={ph:0,sp:0};window.__h0=__walker.h;__walker.x+=Math.sin(__walker.h)*9;__walker.z+=Math.cos(__walker.h)*9;document.querySelectorAll('#hud,#touch,#b-ab,#b-foot,#toast').forEach(e=>e&&(e.style.visibility='hidden'))});
  const yaw=+(process.env.YAW||1.75),PKS=(process.env.PKS||'0,1,2').split(',').map(Number);let n=0;const hits=[],starts=[];
- const shot=async(u,pk,st)=>{await p.evaluate(([st,u,pk,yaw])=>{window.__pf={u,c:{s:__PU.list[pk]},st};__walker.h=window.__h0;__walker.camYaw=window.__h0+yaw},[st,u,pk,yaw]);
+ const shot=async(u,pk,st)=>{await p.evaluate(([st,u,pk,yaw,fc])=>{window.__pf={u,c:{s:__PU.list[pk]},st};__walker.h=window.__h0+fc;__walker.camYaw=window.__h0+yaw},[st,u,pk,st.yaw??yaw,st.face||0]);
   await p.waitForTimeout(n===0?1500:70);await p.screenshot({path:`${OUT}/f${String(n++).padStart(5,'0')}.png`,clip:{x:60,y:330,width:270,height:400}})};
  for(const st of C){starts.push(n/FPS);for(let k=0;k<8;k++)await shot(0,1,st);
   for(const pk of PKS){const N=Math.round(st.dur*FPS);hits.push((n+st.s1*N)/FPS);for(let f=0;f<=N;f++)await shot(f/N,pk,st);for(let k=0;k<4;k++)await shot(1,pk,st)}
