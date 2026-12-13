@@ -40,7 +40,7 @@ const scene={people,title:'',rise:0,nofloor:1,cam:{z:40,y:13,ly:10,fov:34}};
  await p.evaluate(`(${require('./reel_room3d.js').toString()})()`);
  await p.addStyleTag({content:`html,body{background:#1a1416!important}#t{display:none}
   @font-face{font-family:'Lilita One';src:url(/tools/characters/fonts/LilitaOne.woff2)}
-  .sub{position:absolute;left:14px;right:14px;bottom:34px;text-align:center;color:#fff;opacity:0;z-index:5}   /* 자막 D안(2026-12-13 사용자 선택): Lilita One 36 이하(한 줄이 폭에 맞게 줄임), 검정 테두리, 말한 사람 색 강조어 */
+  .sub{position:absolute;left:30px;right:30px;top:172px;text-align:center;color:#fff;opacity:0;z-index:5}   /* 자막 맨 위(릴스 안전 영역 y340=css170, 2026-12-13 사용자 결정. 가까운 장면 Eu·Ku·Ec2는 얼굴이 자막 아래 오게 카메라 조정). 자막 D안(2026-12-13 사용자 선택): Lilita One 36 이하(한 줄이 폭에 맞게 줄임), 검정 테두리, 말한 사람 색 강조어 */
   .sub span{display:inline-block;white-space:nowrap;font:36px/1.12 'Lilita One',sans-serif;letter-spacing:.5px;-webkit-text-stroke:6px #000;paint-order:stroke fill;text-shadow:0 4px 0 #000}.sub em{font-style:normal}.sub.e em{color:#ff7a5a}.sub.k em{color:#ffcf6a}
   .sub b{display:block;font-size:15px;letter-spacing:4px;color:#ffcf6a;margin-bottom:4px}.sub.e b{color:#ff6a4a}
   #end{position:absolute;inset:0;z-index:8;opacity:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;background:rgba(10,6,12,.72);backdrop-filter:blur(6px)}
@@ -53,6 +53,7 @@ const scene={people,title:'',rise:0,nofloor:1,cam:{z:40,y:13,ly:10,fov:34}};
  // 입 모양: 대사마다 목소리 → 초당 60칸
  await p.evaluate(({PCM,L})=>{const G=__GP,GF=100,FIST=[90,95,100,105];for(const P of G.P){const id=P.o.id,bn=P.K.M.meshes.find(m=>m.name==='body').pos.length;let body=null;P.K.root.traverse(o=>{if(o.isSkinnedMesh&&!body&&o.geometry.attributes.position.count===bn)body=o});
    P.mo=body?Mouth.setup(P.K.M,body.geometry,P.K.B.head,{id,srgb:1}):null;P.clips=[];for(const k in L)if(L[k].id===id)P.clips.push({s:L[k].s,tr:Mouth.track(Mouth.feats(new Float32Array(PCM[k]),16000,60),60,.8)})}},{PCM,L});
+ await p.evaluate(v=>Object.assign(window,v),{E2F:process.env.E2F,E2D:process.env.E2D,UD:process.env.UD});
  await p.evaluate(([x,y,f,h,e])=>{if(x!=null)window.AX=+x;if(y!=null)window.AY=+y;window.FORCE=f||null;window.__END=e;window.HIDE=h||null},[process.env.AX,process.env.AY,process.env.FORCE,process.env.HIDE,ENDC?END:null]);
  // 카메라 자리: 머리·가슴 위치 기준
  await p.evaluate(()=>{const G=__GP,T=G.T;G.sc.updateMatrixWorld(true);const bp=(id,b,dy=0)=>{const P=G.P.find(q=>q.o.id===id),v=new T.Vector3();P.K.B[b].getWorldPosition(v);return [v.x,v.y+dy,v.z]};
@@ -84,12 +85,12 @@ const scene={people,title:'',rise:0,nofloor:1,cam:{z:40,y:13,ly:10,fov:34}};
   // 움직이는 카메라(2026-12-13 사용자 "세리나 눈 이상함, K는 어딜 보는지"): 얼굴 컷은 상대 어깨 너머 시선 줄 위에서 찍어 눈이 상대를 보는 게 보이게.
   // PK/PK2 = K 눈으로 본 모습(넓게/얼굴 가까이), PE/PE2 = 세리나 눈으로 본 모습. FORCE=PK 처럼 쓴다
   const T=G.T,Pid=id=>G.P.find(q=>q.o.id===id),eye=(id,fw=.55)=>{const B=Pid(id).K.B.head,v=new T.Vector3(),q=new T.Quaternion();B.getWorldPosition(v);B.getWorldQuaternion(q);return v.add(new T.Vector3(0,0,1).applyQuaternion(q).multiplyScalar(fw)).add(new T.Vector3(0,.45,0))};
-  const ov=(fr,to,fov,sd=1)=>{const A=eye(fr,0),B=eye(to),d=A.clone().sub(B).setY(0).normalize(),s=new T.Vector3(-d.z,0,d.x);return {pos:A.add(d.multiplyScalar(-.9)).add(s.multiplyScalar(sd*.6)).add(new T.Vector3(0,.1,0)).toArray(),look:B.sub(new T.Vector3(0,.9,0)).toArray(),fov,dr:[0,0,0]}};
+  const ov=(fr,to,fov,sd=1,dn=.9)=>{const A=eye(fr,0),B=eye(to),d=A.clone().sub(B).setY(0).normalize(),s=new T.Vector3(-d.z,0,d.x);return {pos:A.add(d.multiplyScalar(-.9)).add(s.multiplyScalar(sd*.6)).add(new T.Vector3(0,.1,0)).toArray(),look:B.sub(new T.Vector3(0,dn,0)).toArray(),fov,dr:[0,0,0]}};
   const pov=(fr,to,fov,dn,bk=0)=>{const A=eye(fr,.75),B=eye(to);if(bk){const d=B.clone().sub(A).setY(0),n=d.length();d.normalize();A.add(d.multiplyScalar(bk.D?n-bk.D:bk))}B.y-=dn;return {pos:A.toArray(),look:B.toArray(),fov,dr:[0,0,0],near:.05}};
-  Object.assign(window.SH,{Ec:()=>ov('kay','ember',42),Ec2:()=>ov('kay','ember',34,.8),Kc:()=>ov('ember','kay',42,-1),PK:()=>pov('kay','ember',50,1.5,{D:8.4}),PK2:()=>pov('kay','ember',36,.4),PE:()=>pov('ember','kay',55,1.6),PE2:()=>pov('ember','kay',36,.4)});
+  Object.assign(window.SH,{Ec:()=>ov('kay','ember',42),Ec2:()=>ov('kay','ember',+(window.E2F||58),.8,+(window.E2D||0)),Kc:()=>ov('ember','kay',42,-1),PK:()=>pov('kay','ember',50,1.5,{D:8.4}),PK2:()=>pov('kay','ember',36,.4),PE:()=>pov('ember','kay',55,1.6),PE2:()=>pov('ember','kay',36,.4)});
   // 상체샷(가슴까지): 상대 어깨 위 비스듬히 뒤에서(2026-12-13 사용자 "얼굴샷이 너무 많아 상체샷 추가")
-  const up=(fr,to,fov,sd=1)=>{const A=eye(fr,0),B=eye(to),d=A.clone().sub(B).setY(0).normalize(),s=new T.Vector3(-d.z,0,d.x);return {pos:A.add(d.multiplyScalar(1.6)).add(s.multiplyScalar(sd*2.1)).add(new T.Vector3(0,.5,0)).toArray(),look:B.sub(new T.Vector3(0,1.9,0)).toArray(),fov,dr:[0,0,0]}};
-  Object.assign(window.SH,{Eu:()=>up('kay','ember',46),Ku:()=>up('ember','kay',46,-1)});
+  const up=(fr,to,fov,sd=1,dn=1.9)=>{const A=eye(fr,0),B=eye(to),d=A.clone().sub(B).setY(0).normalize(),s=new T.Vector3(-d.z,0,d.x);return {pos:A.add(d.multiplyScalar(1.6)).add(s.multiplyScalar(sd*2.1)).add(new T.Vector3(0,.5,0)).toArray(),look:B.sub(new T.Vector3(0,dn,0)).toArray(),fov,dr:[0,0,0]}};
+  Object.assign(window.SH,{Eu:()=>up('kay','ember',46,1,+(window.UD||1.0)),Ku:()=>up('ember','kay',46,-1,+(window.UD||1.0))});
   const CAM=n=>{const S=window.SH[n];return typeof S==='function'?S():S};
   window.__frame=t=>{for(const P of G.P){const W=P.W,o=P.o,ph=o.t;const cc=o.id==='ember'?sm((t-COAT-.1)/.8)*(1-sm((t-CLOSE)/.7)):0,gw={l:0,r:0};let arms={l:P.R.l,r:P.R.r},h=[0,0,0],sp=[0,0,0],mv=[0,0];
     for(const e of P.TR){if(t<e.t)break;const k=sm((t-e.t)/e.d);h=h.map((x,i)=>x+(e.h[i]-x)*k);sp=sp.map((x,i)=>x+(e.sp[i]-x)*k);mv=mv.map((x,i)=>x+(e.mv[i]-x)*k);
