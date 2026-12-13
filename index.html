@@ -5055,8 +5055,13 @@ function kayShake(K,w,dt){
   B.spine_01.quaternion.setFromAxisAngle(_kZ,-rl*.7).multiply(q.setFromAxisAngle(_kX,ln*.6)).multiply(_uq2.setFromAxisAngle(_kY,-tw*.6));
   B.spine_02.quaternion.setFromAxisAngle(_kZ,-rl*.3).multiply(q.setFromAxisAngle(_kX,ln*.4));
   if(iso){const Ls=B.spine_02.position.length()+B.spine_03.position.length()+(B.neck_01?B.neck_01.position.length():0),cs=Math.asin(clamp(sw/sc/Ls,-.6,.6))*(c.cs??0);const cz=Math.asin(clamp(-fz/sc/Ls,-.6,.6))*(c.cs??0);   // cs: 골반을 옆으로 민 만큼 허리를 반대로 굽혀 가슴은 가운데(1 = 다)
-    const Lu=B.spine_02.position.length()+B.spine_03.position.length(),cu=c.up?Math.asin(clamp(sw/sc/Lu,-.7,.7)):0;   // up: 윗몸 고정(2026-12-13 사용자 '상체는 움직이지 말고 엉덩이만') — 허리만 S자로 굽혀 가슴 자리·방향을 그대로 둠
-    B.spine_01.quaternion.copy(iso).multiply(q.setFromAxisAngle(_kZ,c.up?cu:cs)).multiply(_uq2.setFromAxisAngle(_kX,ln*.6+cz));B.spine_02.quaternion.setFromAxisAngle(_kX,ln*.4);if(c.up)B.spine_03.quaternion.premultiply(q.setFromAxisAngle(_kZ,-cu));else if(cs)B.head.quaternion.multiply(q.setFromAxisAngle(_kZ,-cs));if(c.hl)B.head.quaternion.multiply(q.setFromAxisAngle(_kX,-(ln+cz)*c.hl))}   // hl: 숙인 만큼 고개를 들어 앞을 봄(1 = 다)else B.head.quaternion.multiply(q.setFromAxisAngle(_kZ,rl*.3));
+    const s3q=c.up?_hq.copy(B.spine_03.quaternion):null,setW=a=>{B.spine_01.quaternion.copy(iso).multiply(q.setFromAxisAngle(_kZ,a)).multiply(_uq2.setFromAxisAngle(_kX,ln*.6+cz));if(s3q)B.spine_03.quaternion.copy(s3q).premultiply(q.setFromAxisAngle(_kZ,-a))};
+    B.spine_02.quaternion.setFromAxisAngle(_kX,ln*.4);setW(cs);
+    if(c.up&&Math.abs(sw)>1e-4){   // up: 윗몸 고정(2026-12-13 사용자 '상체는 움직이지 말고 엉덩이만') — 허리만 S자로 굽혀 가슴 자리를 골반 원래 자리 위에 둠(가슴 자리를 재서 두 번 맞춤)
+      const P=B.pelvis.parent,cx=()=>{B.spine_03.updateWorldMatrix(true,false);return P.worldToLocal(B.spine_03.getWorldPosition(_hv3)).x-K.px0};
+      let a0=0,f0=cx(),a1=Math.asin(clamp(sw/sc/(B.spine_02.position.length()+B.spine_03.position.length()),-.6,.6));setW(a1);let f1=cx();
+      for(let i=0;i<2&&Math.abs(f1-f0)>1e-6;i++){const a2=clamp(a1-f1*(a1-a0)/(f1-f0),-1,1);a0=a1;f0=f1;a1=a2;setW(a1);f1=cx()}}
+    else if(cs)B.head.quaternion.multiply(q.setFromAxisAngle(_kZ,-cs));if(c.hl)B.head.quaternion.multiply(q.setFromAxisAngle(_kX,-(ln+cz)*c.hl))}   // hl: 숙인 만큼 고개를 들어 앞을 봄(1 = 다)else B.head.quaternion.multiply(q.setFromAxisAngle(_kZ,rl*.3));
   const H=c.hand,mix=(a,b)=>[a[0]*e+b[0]*(1-e),a[1]*e+b[1]*(1-e),a[2]*e+b[2]*(1-e)];
   if(H==='hip'){aimBone(K,'upperarm_r','lowerarm_r',[-.55,-.8,-.2],e);aimBone(K,'lowerarm_r','hand_r',[.85,-.35,.2],e);aimBone(K,'upperarm_l','lowerarm_l',[.55,-.8,-.2],e);aimBone(K,'lowerarm_l','hand_l',[-.85,-.35,.2],e)}
   else if(H==='knee'){aimBone(K,'upperarm_r','lowerarm_r',[-.12,-.75,.65],e);aimBone(K,'lowerarm_r','hand_r',[.05,-.95,.3],e);aimBone(K,'upperarm_l','lowerarm_l',[.12,-.75,.65],e);aimBone(K,'lowerarm_l','hand_l',[-.05,-.95,.3],e)}
