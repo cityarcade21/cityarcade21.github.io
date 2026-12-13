@@ -2,21 +2,21 @@
 //   세리나가 "너도 보여줘" 하며 달려들고 K가 "싫어" 하며 가슴을 가리고 끝.
 // 서버를 저장소 뿌리에서 PORT(기본 8802)로 켜고: node tools/characters/reel_serena_kay3.js <저장.mp4> <목소리폴더> [fps 30]
 // 목소리(kokoro-onnx): ember1 "Were you just looking at my boobs? My boobs aren't small." af_sarah 1.0 · kay1 "I didn't look. What are you talking about?" af_bella 1.05
-//   · ember2 "Wanna see?" af_sarah 1.0 · kay2 "Oh my God! Don't! Put it back on, quick!" af_bella 1.1 · ember3 "Your turn! Show me yours!" af_sarah 1.1 · kay3 "No way!" af_bella 1.1
+//   · ember2 "Wanna see?" af_sarah 1.0 · kay2 "Oh my God! Don't! Put it back on, quick!" af_bella 1.1 · ember3 "Your turn! Show me yours!" af_sarah 1.1 · kay3 "No way!" af_bella 1.1 · kay4 "I'm gonna go fix my makeup real quick." af_bella 1.05
 // ONLY=초,초 SEC=1 이면 그 장면만 png(미리보기). FORCE=컷이름 이면 그 카메라로만.
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),os=require('os'),{execFileSync}=require('child_process');
 const [,,OUT='reel_serena_kay2.mp4',VD='.',FPS='30']=process.argv,PORT=process.env.PORT||8802,fps=+FPS;
 const SP=fs.mkdtempSync(path.join(os.tmpdir(),'rsk3-'));
 // 대사 차례(앞 대사 끝 + 쉼). 호흡을 길게(사용자 요청)
 const SLOW=1.5;   // 호흡 1.5배 느리게(2026-12-13 사용자)
-const ORDER=[['ember1','ember',1.2],['kay1','kay',.9],['ember2','ember',1.3],['kay2','kay',.95],['ember3','ember',1.05],['kay3','kay',.2]],vo=[],L={},PCM={};let t=0;
+const ORDER=[['ember1','ember',1.2],['kay1','kay',.9],['ember2','ember',1.3],['kay2','kay',.95],['ember3','ember',1.05],['kay3','kay',.2],['kay4','kay',.45]],vo=[],L={},PCM={};let t=0;
 for(const [k,id,gap] of ORDER){const w=path.join(SP,k+'.wav');execFileSync('ffmpeg',['-loglevel','error','-y','-i',path.join(VD,k+'.wav'),'-af','silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse','-ar','44100','-ac','2',w]);
  const d=+execFileSync('ffprobe',['-v','error','-show_entries','format=duration','-of','csv=p=0',w]).toString();
  if(k==='kay2')t+=.65*SLOW;   // 코트 벌린 뒤 K가 얼어붙는 틈
  const s=t+gap*SLOW;vo.push([s,w]);L[k]={id,s,e:s+d};t=s+d;
  const pcm=execFileSync('ffmpeg',['-v','error','-i',w,'-ac','1','-ar','16000','-f','f32le','-'],{maxBuffer:1<<26});PCM[k]=Array.from(new Float32Array(pcm.buffer,pcm.byteOffset,pcm.length>>2));console.log(k,s.toFixed(2),'~',(s+d).toFixed(2))}
-const COAT=L.ember2.e+.45*SLOW,CLOSE=L.kay2.e+.45*SLOW,LUNGE=L.ember3.s-.15,TURN=L.kay3.e+.35,WALK=TURN+.55,END=+(L.kay3.e+(+process.env.TAIL||6.2)).toFixed(2),ENDC=process.env.NOEND?0:2.6,DUR=+(process.env.DUR||(END+ENDC).toFixed(2));   // 끝 화면(ENDC초, 2026-12-13 사용자 선택 D "Meet them in the city."). NOEND=1이면 뺌
-const SUB=[['ember1','SERENA',"Were you just looking at <em>my boobs?</em><br>My boobs aren't small.",'방금 내 가슴 본 거야? 내 가슴 작지 않거든.'],['kay1','K',"<em>I didn't look.</em><br>What are you talking about?",'안 봤어. 무슨 소리야?'],['ember2','SERENA','Wanna <em>see?</em>','볼래?'],['kay2','K',"<em>Oh my God!</em> Don't!<br>Put it back on, quick!",'세상에! 하지 마! 빨리 다시 입어!'],['ember3','SERENA','<em>Your turn!</em> Show me yours!','이제 네 차례! 너도 보여줘!'],['kay3','K','<em>No way!</em>','절대 싫어!']].map(([k,n,s,ko],i,A)=>[L[k].s-.1,Math.min(L[k].e+.6,i+1<A.length?L[A[i+1][0]].s-.12:1e9),n,s,ko]);   // 한글 자막: 영어 밑 작은 글씨(2026-12-13 사용자). 글꼴 fonts/NotoSansKR800_reel3.ttf는 이 대사 글자만 담음(대사 바꾸면 다시 받기)
+const COAT=L.ember2.e+.45*SLOW,CLOSE=L.kay2.e+.45*SLOW,LUNGE=L.ember3.s-.15,TURN=L.kay4.e-.15,WALK=TURN+.55,END=+(L.kay4.e+(+process.env.TAIL||5.4)).toFixed(2),ENDC=process.env.NOEND?0:2.6,DUR=+(process.env.DUR||(END+ENDC).toFixed(2));   // 끝 화면(ENDC초, 2026-12-13 사용자 선택 D "Meet them in the city."). NOEND=1이면 뺌
+const SUB=[['ember1','SERENA',"Were you just looking at <em>my boobs?</em><br>My boobs aren't small.",'방금 내 가슴 본 거야? 내 가슴 작지 않거든.'],['kay1','K',"<em>I didn't look.</em><br>What are you talking about?",'안 봤어. 무슨 소리야?'],['ember2','SERENA','Wanna <em>see?</em>','볼래?'],['kay2','K',"<em>Oh my God!</em> Don't!<br>Put it back on, quick!",'세상에! 하지 마! 빨리 다시 입어!'],['ember3','SERENA','<em>Your turn!</em> Show me yours!','이제 네 차례! 너도 보여줘!'],['kay3','K','<em>No way!</em>','절대 싫어!'],['kay4','K',"I'm gonna go fix<br>my <em>makeup</em> real quick.",'잠깐 화장 좀 고치고 올게.']].map(([k,n,s,ko],i,A)=>[L[k].s-.1,Math.min(L[k].e+.6,i+1<A.length?L[A[i+1][0]].s-.12:1e9),n,s,ko]);   // 한글 자막: 영어 밑 작은 글씨(2026-12-13 사용자). 글꼴 fonts/NotoSansKR800_reel3.ttf는 이 대사 글자만 담음(대사 바꾸면 다시 받기)
 // 동작: h=[숙임,돌림,기울임], sp=허리[숙임,돌림,기울임], arms 목표(이름 또는 {n,d})
 // 서로 눈을 보며 시작(고개 바로). 코트를 벌릴 때도 둘이 서로 눈을 봄(2026-12-13 사용자). 코트는 GRIP(깃 끝을 잡은 자리, 코트를 다 연 상태에서 계산). mv=[x,z] 자리 옮김
 const X=[{n:'chest',d:[-1.3,.2,.5]},{n:'chest',d:[1.3,.2,.5]}];   // K 팔 엇갈려 가슴 가리기
@@ -24,7 +24,7 @@ const EV={
  ember:[{t:L.ember1.s-.15,h:[0,0,2],arms:{l:'hip'},d:.4},{t:L.ember1.e+.3,h:[0,0,0],d:.6},{t:L.ember2.s-.2,h:[-2,0,8],d:.4},
    {t:COAT-.1,h:[0,0,2],sp:[-3,0,0],arms:{l:'GRIP',r:'GRIP'},d:.6},{t:CLOSE,h:[0,0,0],sp:[0,0,0],arms:{l:null,r:null},d:.6},
    {t:LUNGE,h:[4,0,-6],sp:[12,0,0],arms:{l:'fwd',r:'fwd'},mv:[1.2,2.6],d:.45},
-   {t:L.kay3.e+.25,h:[2,0,3],sp:[0,0,0],arms:{l:null,r:null},mv:[.9,2.1],d:.9},{t:L.kay3.e+2.4,h:[5,0,14],sp:[2,0,0],d:1.6}],   // K가 돌아서 가면 애틋하게 바라봄(고개 기울임, 2026-12-13 사용자)
+   {t:L.kay3.e+.25,h:[2,0,3],sp:[0,0,0],arms:{l:null,r:null},mv:[.9,2.1],d:.9},{t:L.kay4.e+1.3,h:[5,0,14],sp:[2,0,0],d:1.6}],   // K가 돌아서 가면 애틋하게 바라봄(고개 기울임, 2026-12-13 사용자)
  kay:[{t:L.ember1.e+.25,h:[0,0,-6],d:.5},{t:L.kay1.s,h:[0,0,4],d:.4},{t:L.kay1.e+.3,h:[0,0,0],d:.6},
    {t:COAT+.15,h:[-3,0,0],sp:[-5,0,0],arms:{l:'fwd',r:'fwd'},d:.3},{t:CLOSE+.1,h:[0,0,0],sp:[0,0,0],arms:{l:null,r:null},d:.7},
    {t:LUNGE+.25,h:[-6,0,6],sp:[-10,0,0],arms:{l:{n:'chest',d:[-.5,1.3,.6]},r:{n:'chest',d:[.5,1.3,.6]}},mv:[.4,1.4],d:.35},{t:TURN,h:[2,0,0],sp:[0,0,0],arms:{l:null,r:null},d:.5}]};   // 싫다고 한 뒤 돌아서 걸어감(돌기·걷기는 __frame에서)
@@ -32,7 +32,7 @@ const track={};for(const id in EV){let arms={},h=[0,0,0],sp=[0,0,0],mv=[0,0];con
  for(const e of EV[id]){arms={...arms,...(e.arms||{})};for(const k in arms)if(arms[k]==null)delete arms[k];h=e.h||h;sp=e.sp||sp;mv=e.mv||mv;T0.push({t:e.t,arms:{...arms},h,sp,mv,d:e.d||.35})}track[id]=T0}
 const people=[{id:'kay',x:1.6,z:5.2,yaw:180,t:0,w:{fin:7,fins:null}},{id:'ember',x:0,z:0,yaw:0,t:.9,w:{fin:7,fins:null}}];
 // 컷: A=K 등 너머 세리나 정면, A2=K 등 바로 뒤(K 몸이 세리나 가슴을 가림), Kc=K 얼굴 단독, S=옆모습 둘, Sw=옆 넓게, Ec=세리나 얼굴 단독, Ec2=더 가까이, B=세리나 등 너머 K 정면, H=위에서 비스듬히
-const CUTS=[[0,'S'],[L.ember1.s+.2,'Eu'],[L.ember1.e+.2,'Ku'],[L.kay1.e+.3,'S'],[L.ember2.s-.2,'Ec2'],[COAT-.15,'A2'],[L.kay2.s-.1,'F'],[CLOSE+.75,'Se'],[L.kay3.s-.1,'Ke'],[L.kay3.e+.2,'Bk'],[L.kay3.e+3.3,'Ew']];
+const CUTS=[[0,'S'],[L.ember1.s+.2,'Eu'],[L.ember1.e+.2,'Ku'],[L.kay1.e+.3,'S'],[L.ember2.s-.2,'Ec2'],[COAT-.15,'A2'],[L.kay2.s-.1,'F'],[CLOSE+.75,'Se'],[L.kay3.s-.1,'Ke'],[TURN-.05,'Bk'],[L.kay4.e+2.4,'Ew']];
 const scene={people,title:'',rise:0,nofloor:1,cam:{z:40,y:13,ly:10,fov:34}};
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:540,height:960},deviceScaleFactor:2});
  p.on('pageerror',e=>console.log('ERR',e.message));await p.addInitScript(s=>{window.__scene=s},scene);
