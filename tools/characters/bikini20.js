@@ -12,6 +12,7 @@ let tt=0;
 // id, 동작, x, z, 몸 돌림, {mir 좌우 바꿈, y 높이(물속 -12), face 얼굴을 카메라 쪽으로 돌리는 비율(기본 .45)}
 function pp(id,name,x,z,yaw,o={}){let q=JSON.parse(JSON.stringify(P[name].p));let mir=o.mir;if(id==='pixie')mir=!mir;if(mir)q=mirror(q);
   if(id==='pixie'){if(q.ik)delete q.ik.r;if(q.hand)delete q.hand.r;q.prop=(q.prop||[]).filter(r=>r.b!=='hand_r')}
+  if(o.noprop){delete q.prop;q.hand={l:'open',r:'open'}}   // 소품 빼고 손 펴기(2026-12-14 비키니8: 상자 없는 carry = 두 손을 앞으로, 선크림 바르기)
   const h=q.head||[0,0,0];q.head=[h[0]+(o.up||0),(h[1]||0)-(o.face==null?.45:o.face)*yaw,h[2]||0];
   return {id,x,z,yaw,t:+((tt+=1.7)%6).toFixed(2),...q,...(o.y!=null?{y:o.y}:{})}}
 const cam=(x,y,z,lx,ly,lz,fov)=>({x,y,z,lx,ly,lz,fov});

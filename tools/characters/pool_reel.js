@@ -14,16 +14,16 @@ const NAME={kay:'KAY',bess:'BESS',pixie:'PIXIE',ember:'SERENA'},COL={kay:'#7f8aa
 // 사람: [id, 처음 자세, x, z, 몸 돌림, pp 옵션, [[시각, 자세], ...]]
 const W12={y:-12};
 const CUTS=[
- {id:'c01',dur:3.6,say:[['c01',.3]],cam:cam(0,12,104,0,9.5,17,32),push:.07,people:[
-   ['pixie','peace',-10,16,15,{},[[2.2,'excited']]],['kay','wave',-3.4,18,6,{}],['bess','love',3.4,19,-6,{},[[.3,'vogue']]],['ember','relaxed',10,16,-15,{mir:1},[[1.4,'peace']]]]},
+ {id:'c01',dur:3.6,say:[['c01',.3]],cam:cam(0,12.5,62,0,10.4,18,32),push:.07,people:[
+   ['pixie','peace',-4,19.5,10,{},[[2.2,'excited']]],['bess','love',1.5,20.5,-4,{},[[.3,'vogue']]],['kay','hiphand',-1.2,16,6,{}],['ember','relaxed',4.6,16.5,-12,{mir:1},[[1.4,'peace']]]]},
  {id:'c02',dur:2.6,say:[['c02',.3]],seat:1,props:[{k:'bench',x:0,z:17.4,w:8,h:4.8}],cam:cam(30,10.5,36,-5,9,19.6,30),push:.1,people:[
    ['kay','chair',0,18,-25,{},[[.3,'chaireat']]]]},
  {id:'c03',dur:2.4,say:[['c03',.3]],cam:cam(2.5,14.6,29,0,13.6,14,30),push:.08,people:[
    ['ember','surprise',0,14,-15,{face:.6},[[.9,'shy']]]]},
- {id:'c04',dur:2.6,say:[['c04',.4]],cam:cam(5,13.5,38,-2,9,-12,36),push:.06,people:[
-   ['kay','relaxed',0,11,180,{face:.15},[[.3,'listen']]]]},
- {id:'c05',dur:2.6,say:[['c05',.3]],cam:cam(-3,14.4,29,0,13.6,14,30),push:.08,fx:[{k:'spark',who:'ember',t0:.2,t1:2.5}],people:[
-   ['ember','shy',0,14,10,{face:.6}]]},
+ {id:'c04',dur:2.6,say:[['c04',.4]],cam:cam(2.2,14.2,46,2,12.9,16,30),push:.06,people:[
+   ['kay','relaxed',.6,16,-90,{face:.5}],['ember','carry',3.8,16,-90,{noprop:1,face:.55}]]},
+ {id:'c05',dur:2.6,say:[['c05',.3]],cam:cam(6,14.8,36,2.8,13.6,16,32),push:.08,fx:[{k:'spark',who:'ember',t0:.2,t1:2.5}],people:[
+   ['kay','relaxed',.6,16,-90,{face:.5}],['ember','carry',3.8,16,-90,{noprop:1,face:.75},[[1.2,'shy']]]]},
  {id:'c06',dur:2.6,say:[['c06',.3]],cam:cam(1,13.8,31,0,12.7,16,28),push:.1,fx:[{k:'steam',t0:0}],people:[
    ['pixie','surprise',0,16,-10,{face:.6},[[.9,'point']]]]},
  {id:'c07',dur:2.6,say:[['c07',.3]],cam:cam(-7,14.6,32,0,14.3,16,30),push:.08,fx:[{k:'steam',who:'bess',t0:0}],people:[
@@ -32,12 +32,12 @@ const CUTS=[
    ['ember','gasp',0,14,-15,{face:.6},[[1.2,'facepalm']]]]},
  {id:'c09',dur:2.4,say:[['c09',.3]],cam:cam(0,14.2,40,0,13.8,16,32),push:.06,people:[
    ['kay','relaxed',0,16,0,{},[[.3,'think']]]]},
- {id:'c10',dur:2.0,say:[['c10',.3]],cam:cam(6,14.2,28,0,13.4,14,30),push:.08,people:[
+ {id:'c10',dur:2.4,say:[['c10',.3]],cam:cam(6,14.2,28,0,13.4,14,30),push:.08,people:[
    ['ember','listen',0,14,15,{face:.2},[[.25,'shy']]]]},
- {id:'c11',dur:3.0,say:[['c11',.3]],cam:cam(0,55,8,0,-8,-16,32),push:.05,fx:[{k:'steam',t0:0}],people:[
-   ['pixie','surprise',0,-21,360,W12,[[.3,'excited']]],['bess','relaxed',5,-16,270,W12,[[1.9,'cheer']]],['kay','relaxed',0,-11,180,W12,[[1.9,'cheer']]],['ember','shy',-5,-16,450,W12,[[1.9,'cheer']]]]},
- {id:'c12',dur:4.0,say:[['c12a',.3],['c12b',2.1]],cam:cam(0,7,26,0,2,-16,58),push:.04,fx:[{k:'steam',t0:0}],people:[
-   ['kay','cheer',-9,-14,15,W12,[[2.1,'wink']]],['ember','cheer',-3,-17,5,W12,[[3.3,'shy']]],['bess','cheer',3,-17,-5,{...W12,mir:1},[[.3,'victory']]],['pixie','cheer',9,-14,-15,{...W12,mir:1},[[.8,'excited']]]]}];
+ {id:'c11',dur:3.0,say:[['c11',.3]],cam:cam(0,36,6,0,-8,-16,36),push:.05,fx:[{k:'steam',t0:0}],people:[
+   ['pixie','surprise',0,-20,360,W12,[[.3,'excited']]],['bess','relaxed',4.5,-16,270,W12,[[1.9,'cheer']]],['kay','relaxed',0,-12,180,W12,[[1.9,'cheer']]],['ember','shy',-4.5,-16,450,W12,[[1.9,'cheer']]]]},
+ {id:'c12',dur:4.0,say:[['c12a',.3],['c12b',2.1]],cam:cam(3,4.5,16,0,1.6,-14,46),push:.04,fx:[{k:'steam',t0:0}],people:[
+   ['bess','cheer',.8,-12.5,-4,{...W12,mir:1},[[.3,'victory']]],['kay','cheer',-3.4,-14.5,12,W12,[[2.1,'wink']]],['pixie','cheer',3.8,-14,-14,{...W12,mir:1},[[.8,'excited']]],['ember','cheer',-.6,-17.5,4,W12,[[3.3,'shy']]]]}];
 const SP=fs.mkdtempSync(path.join(os.tmpdir(),'pool-'));
 // 목소리: 앞뒤 빈 곳을 자르고 길이·입 모양 재료(16kHz 소리)
 const VO={};for(const c in LINES){const w=path.join(SP,c+'.wav');execFileSync('ffmpeg',['-loglevel','error','-y','-i',path.join(VD,c+'.wav'),'-af','silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse','-ar','44100','-ac','1',w]);
@@ -61,9 +61,9 @@ const SETUP=async({C,specs,mouth,NAME,COL})=>{const G=__GP,T=G.T,sm=x=>x<=0?0:x>
  // 자막(말풍선 아님, 2026-12-13 사용자): 릴스 글자 안전 영역 아래쪽 x 60~890, 아랫선 y 1540(1080×1920 기준)
  const bub=document.createElement('div');bub.id='bub';document.body.appendChild(bub);
  const st=document.createElement('style');st.textContent=`#t{display:none}#bub{position:absolute;left:30px;width:415px;bottom:190px;z-index:5;opacity:0;text-align:center}
-  #bub .n{display:inline-block;color:#fff;font:800 12px/1 Arial,sans-serif;letter-spacing:2px;padding:4px 8px;border-radius:7px;margin-bottom:6px}
-  #bub .e{font:800 22px/1.2 Arial,sans-serif;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000,0 2px 6px rgba(0,0,0,.8);-webkit-text-stroke:.6px #000}
-  #bub .k{font:700 15px/1.3 'WenQuanYi Zen Hei',sans-serif;color:#fff;margin-top:4px;-webkit-text-stroke:.5px #000;text-shadow:0 0 2px #000,0 0 3px #000,0 0 4px #000,0 1px 5px rgba(0,0,0,.9)}`;document.head.appendChild(st);
+  #bub .n{display:inline-block;color:#fff;font:800 13px/1 Arial,sans-serif;letter-spacing:2px;padding:4px 8px;border-radius:7px;margin-bottom:6px}
+  #bub .e{font:800 23px/1.2 Arial,sans-serif;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000,0 2px 6px rgba(0,0,0,.8);-webkit-text-stroke:.6px #000}
+  #bub .k{font:700 21px/1.3 'WenQuanYi Zen Hei',sans-serif;color:#fff;margin-top:4px;-webkit-text-stroke:.5px #000;text-shadow:0 0 2px #000,0 0 3px #000,0 0 4px #000,0 1px 5px rgba(0,0,0,.9)}`;document.head.appendChild(st);
  const tracks=mouth.map(m=>{const F=Mouth.feats(new Float32Array(m.pcm),16000,60),tr=Mouth.track(F,60,.8);return {...m,open:tr.open,round:tr.round}});
  // 효과(불꽃·연기·물보라)
  const fxo=[];for(const f of C.fx||[]){const n=f.k==='splash'?90:f.k==='spark'?26:f.k==='steam'?(f.who?18:46):14,g=new T.Group(),ms=[];G.sc.add(g);
