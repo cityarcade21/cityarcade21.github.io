@@ -67,3 +67,9 @@ if(!window.__SHOOTPH){window.__SHOOTPH=window.SHOOT;window.SHOOT=(c,t,fov)=>{con
   __S.cam.position.copy(cm.position);__S.cam.up.copy(cm.up);const d=new T.Vector3(0,0,-1).applyQuaternion(cm.quaternion);const tt=cm.position.clone().add(d);
   const out=window.__SHOOTPH(cm.position.toArray(),tt.toArray(),fv||68);__S.cam.up.set(0,1,0);__S.cam.near=0.05;if(hb){hb.scale.setScalar(1);__S.MS[p.who].g2.updateWorldMatrix(true,true)}p.g.visible=vis;return out}
  return window.__SHOOTPH(c,t,fov)}}
+// 숙여 두 손 무릎 위 짚기(2026-12-13 단체셀카2): u 허벅지→무릎 비율, f 앞으로, dy 위로(미터). ARMTO(fx_ep1n.js) 필요
+window.KNEEH=(i,u,f,dy,pe,hd)=>{use(i);const {BB,T,g2}=__S;g2.updateWorldMatrix(true,true);const wp=n=>{BB[n].updateWorldMatrix(true,false);return BB[n].getWorldPosition(new T.Vector3())};
+  const fw=new T.Vector3(0,0,1).applyQuaternion(g2.getWorldQuaternion(new T.Quaternion()));
+  for(const s of ['l','r']){const sg=s=='l'?1:-1;const t=wp('thigh_'+s).lerp(wp('calf_'+s),u??0.85).add(fw.clone().multiplyScalar(f??0.06));t.y+=dy??0.02;ARMTO(i,s,t.toArray(),'relax',pe?[sg*pe[0],pe[1],pe[2]]:[sg,-0.2,-0.5],hd?[sg*hd[0],hd[1],hd[2]]:[0,-1,0.15]);if(window.K17DBG)console.log('LOG '+s+' '+t.toArray().map(v=>v.toFixed(3))+' / '+wp('hand_'+s).toArray().map(v=>v.toFixed(3)))}};
+// 사람 둘레 r 안의 바닥 생수병 숨기기
+window.HIDEB=(x,z,r)=>{if(window.K17DBG)console.log('LOG nb '+__S.sc.children.filter(o=>o.isGroup).length);__S.sc.children.forEach(o=>{if(o.isGroup&&o.children.some(c=>c.geometry&&/Lathe/.test(c.geometry.type))&&Math.hypot(o.position.x-x,o.position.z-z)<r)o.visible=false})};
