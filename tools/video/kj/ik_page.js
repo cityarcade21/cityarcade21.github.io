@@ -34,5 +34,7 @@ window.__wave=(I,st,ph,k,side)=>{const W=__WAVES[st],B=I.K.B;for(const s of (W.s
   const qu=A[0].clone().slerp(Bq[0],w),ql=A[1].clone().slerp(Bq[1],w),U=B['upperarm_'+s].quaternion,Lq=B['lowerarm_'+s].quaternion,sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
   if(k>=1){U.copy(qu);Lq.copy(ql)}else{const M=__ik(I,s,'lift');if(k<.5){U.slerp(M[0],sm(k*2));Lq.slerp(M[1],sm(k*2))}else{U.copy(M[0]).slerp(qu,sm(k*2-1));Lq.copy(M[1]).slerp(ql,sm(k*2-1))}}
   // 흔드는 손은 손가락을 편다(걷기의 힘 뺀 굽힘 12~24도 → 3도)
-  const sg=s==='l'?1:-1,DG=Math.PI/180;if(I.K.fk&&I.K.fk[s])['index','middle','ring','pinky'].forEach((f,i)=>{[['01',.9],['02',1.1],['03',.8]].forEach(([j,m])=>{const fb=B[f+'_'+j+'_'+s];if(fb)fb.quaternion.setFromAxisAngle(I.K.fk[s],sg*((12+4*i)*m*(1-k)+3*k)*DG)})})}};
+  const sg=s==='l'?1:-1,DG=Math.PI/180;if(I.K.fk&&I.K.fk[s])['index','middle','ring','pinky'].forEach((f,i)=>{[['01',.9],['02',1.1],['03',.8]].forEach(([j,m])=>{const fb=B[f+'_'+j+'_'+s];if(fb)fb.quaternion.setFromAxisAngle(I.K.fk[s],sg*((12+4*i)*m*(1-k)+3*k)*DG)})})}
+  // 흔드는 동안 고개를 흔드는 손 쪽으로 살짝 기울이고 아주 조금 끄덕(케이잭2)
+  const s0=W.s==='both'?'r':(side||W.s),g0=s0==='l'?1:-1,D=Math.PI/180;B.head.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),(window.__HT??-6)*g0*k*D)).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),(2+1.5*Math.sin(ph*Math.PI*2*W.hz))*k*D))};
 })();

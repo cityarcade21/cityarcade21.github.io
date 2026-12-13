@@ -37,9 +37,9 @@ const cam=[
 const SH=t=>t<=22.3?t:t<26?22.3+(t-22.3)*7.1/3.7:t+3.4;
 for(const id in ch){const c=ch[id];for(const k of ['p','y','h'])if(c[k])c[k].forEach(r=>r[0]=SH(r[0]));if(c.wv)c.wv.forEach(w=>{w[0]=SH(w[0]);w[1]=SH(w[1])})}
 for(const c of cam){c.t0=SH(c.t0);c.t1=SH(c.t1)}
-{const i=cam.findIndex(c=>Math.abs(c.t0-22.3)<.01),c=cam[i];c.t1=25.3;cam.splice(i+1,0,{t0:25.3,t1:27.3,face:'kay',a:[.95,28,0],b:[.82,24,0],fov:32,ease:1},{t0:27.3,t1:29.4,a:c.b,b:[c.b[0]-.3,c.b[1],c.b[2]],la:c.lb,lb:c.lb,fov:36,ease:1})}
-ch.kay.wv[1]=[27.0,27.9,'r',1];ch.jack.wv[1]=[28.4,29.3,'r',1];
+{const i=cam.findIndex(c=>Math.abs(c.t0-22.3)<.01),c=cam[i];c.t1=25.3;cam.splice(i+1,0,{t0:25.3,t1:27.3,face:'kay',a:[.95,28,0],b:[.82,24,0],fov:32,ease:1},{t0:27.3,t1:29.4,a:[c.b[0]+.6,c.b[1],c.b[2]],b:[c.b[0]+.35,c.b[1],c.b[2]],la:c.lb,lb:c.lb,fov:46,ease:1})}
+ch.kay.wv[1]=[27.0,27.9,'l',1];ch.jack.wv[1]=[28.4,29.3,'r',1];
 // 멈춘 뒤 표정: 잭 'And you keep coming back to check' 고개 기울여 놀림, K '...Shut up' 고개 돌리며 숙였다가 'Night, Jack'에 돌아옴
 ch.jack.h.push([22.9,0,0,0],[23.4,0,0,-7],[24.8,0,0,-6],[25.3,0,0,0]);ch.jack.h.sort((a,b)=>a[0]-b[0]);
-ch.kay.h.push([25.7,0,0,0],[26.1,-14,9,0],[26.5,-12,8,0],[26.9,0,2,3],[27.6,0,0,0]);ch.kay.h.sort((a,b)=>a[0]-b[0]);
+ch.kay.h.push([25.7,0,0,0],[26.1,-5,10,0],[26.5,-4,9,0],[26.9,0,2,3],[27.6,0,0,0]);ch.kay.h.sort((a,b)=>a[0]-b[0]);
 module.exports={ch,cam,VO:VO.map(([who,t],i)=>({who,t,i,tx:TX[i],d:DUR[i],url:`/__vo/${i}_${who}.wav`})),END:52.4,FADE:49.4};
