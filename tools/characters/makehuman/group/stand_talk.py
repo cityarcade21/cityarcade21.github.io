@@ -1,0 +1,92 @@
+# 1화 서서 가리고 대화 15초(극장5, 사용자: "그냥 서서 가리고 시작 / 어떻게 된거야 / 픽시의 장난이군 / 어떻게하지 / 잭이 어떻게하겠지(케이) / 다양한 포즈 각도 근접샷으로 15초")
+# 대사(영어, 목소리 tts.py): 베스 What happened? · 세리나 This is Pixie's prank. · 베스 What do we do? · 케이 Jack will figure something out.
+# 셋 다 선 채 가림(motion_ep1 STC, 베스 가슴은 BSTC 값) — 시선·표정·몸 기울기가 다른 선 키 여럿을 BLEND로 잇고, 말하는 사람 입은 TALK(목소리 세기)
+# 1) EXPO=1 python3 stand_talk.py <makehuman> <S>/ss.json search <목소리 폴더>   → group.js(1080×1920) → 컷마다 노출 0·가림 없는 카메라
+# 2) python3 stand_talk.py <makehuman> <S>/sr.json render <목소리 폴더> stand_talk_pick.json → group.js → python3 stand_talk.py - <S>/out.wav sound <목소리 폴더> → 자막 합치기
+import json, os, sys, math, glob
+G = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, G)
+import numpy as np
+import motion_ep1 as M
+E = M.E
+E.shots.clear()
+T = 15.0; FPS = 24
+KK = sys.argv[4] if len(sys.argv) > 4 else None
+WHO = {'kay': 0, 'bess': 1, 'se': 2}
+LS = [2.0, 5.0, 8.0, 11.0]   # 대사 시작
+PS = M.PS
+H = [[p[0], 1.5, p[1]] for p in PS]   # 머리 자리
+STC = [list(c) for c in M.STC]
+STC[1] = [('r', 'chest', json.loads(os.environ.get('BSTC', '{"dy":0.04,"dz":-0.03,"hand":"coverflat"}'))), STC[1][1]]
+UP = [0.1, 2.4, -0.3]
+# 키: 사람마다 (시선, 표정, 기울기)
+K = {
+    'k0': [([-1.6, 1.9, 1.6], [['wide', 0.5]], [0, 0, 0]), ([1.0, 0.5, 1.0], [['frown', 0.6]], [0, 0, 0]), ([1.6, 1.6, 1.2], [['glare', 0.6]], [0, 0, 0])],   # 두리번 · 베스는 자기 몸을 내려다봄
+    'k1': [(H[1], [['wide', 0.4]], [0.03, 0, 0]), (H[2], [['wide', 0.6], ['frown', 0.4]], [0, 0, 0.03]), ([-1.4, 1.8, 1.0], [['focus', 0.6]], [0, 0, 0])],   # 베스 "What happened?"
+    'k2': [(H[2], [['frown', 0.4]], [0, 0, 0]), (H[2], [['wide', 0.3]], [0, 0, 0]), (UP, [['glare', 1]], [0, 0, -0.03])],   # 세리나 위를 보며 "This is Pixie's prank."
+    'k3': [([-0.2, 0.8, 1.4], [['sad', 0.5]], [0, 0, 0.02]), (H[0], [['frown', 0.7], ['sad', 0.3]], [-0.03, 0, 0]), (H[1], [['focus', 0.5]], [0, 0, 0])],   # 베스 "What do we do?" · 케이 생각
+    'k4': [(H[1], [['smile', 0.5]], [0.02, 0, 0.02]), (H[0], [['wide', 0.3]], [0, 0, 0]), (H[0], [['aloof', 0.6]], [0, 0, 0])],   # 케이 "Jack will figure something out."
+}
+for n, ks in K.items():
+    st = {i: {'look': [round(x, 3) for x in ks[i][0]], 'fm': ks[i][1], 'lean': ks[i][2]} for i in range(3)}
+    E.S(n, [list(p) for p in PS], [None] * 3, [0, 1, 3], [0, 1, 0], 40, [M.cvjs(i, STC[i]) for i in range(3)] + ["window.__SITF=[0,0,0];"], stand=st)
+M.KEYS = {n: [(PS[i], None, STC[i], ks[i][1], 0) for i in range(3)] for n, ks in K.items()}
+M.KN = list(K)
+def sg(*a): return [(t0, t0 + d, x, y, 1.0) for (t0, d, x, y) in a]   # (시작, 길이, 키A, 키B)
+# 고개를 먼저 돌리고 말함: 말하는 사람은 대사 0.5초 전부터, 듣는 사람은 조금 늦게
+M.SEG = {0: sg((1.7, 0.8, 'k0', 'k1'), (4.9, 0.7, 'k1', 'k2'), (8.4, 0.9, 'k2', 'k3'), (10.3, 0.7, 'k3', 'k4')),
+         1: sg((1.3, 0.7, 'k0', 'k1'), (4.7, 0.7, 'k1', 'k2'), (7.3, 0.7, 'k2', 'k3'), (11.3, 0.8, 'k3', 'k4')),
+         2: sg((1.9, 0.8, 'k0', 'k1'), (4.3, 0.7, 'k1', 'k2'), (8.0, 0.8, 'k2', 'k3'), (11.4, 0.8, 'k3', 'k4'))}
+# 목소리 세기 → 입
+L = json.load(open(KK + '/lines.json')) if KK else []
+ENV = {}
+for n in range(len(L)):
+    import soundfile as sf
+    a, sr = sf.read(sorted(glob.glob(f'{KK}/l{n:02d}_*.wav'))[0]); hop = sr // FPS; k = len(a) // hop
+    r = np.array([np.sqrt(np.mean(a[i * hop:(i + 1) * hop] ** 2)) for i in range(k)]); ENV[n] = (np.clip(r / (np.percentile(r, 90) + 1e-6), 0, 1.2), len(a) / sr)
+def talk(i, t):
+    for n, (who, _, _) in enumerate(L):
+        e, d = ENV[n]
+        if WHO[who] == i and LS[n] <= t < LS[n] + d: return float(e[min(int((t - LS[n]) * FPS), len(e) - 1)])
+    return 0.0
+TALKJS = "window.TALK=(i,w)=>{const F=FACES.talk;for(const [me,mk] of __S.MS[i].morphMeshes){const f=me.morphTargetInfluences;for(const k in F){const j=mk.indexOf(k);if(j>=0)f[j]+=F[k]*w*1.6}}};"
+M.BLKJS += TALKJS
+# 컷(시작, 끝, 사람): 모두 가까이. 카메라 = 1000+10×사람+방향(머리, 8방향 45도) / 3000+10×사람+방향(가슴 위까지, 거리 1.3) / 4000+10×사람+방향(아래에서 올려봄)
+CUTS = [(0.0, 1.5, 0), (1.5, 3.4, 1), (3.4, 4.6, 0), (4.6, 6.4, 2), (6.4, 7.7, 1), (7.7, 9.6, 1), (9.6, 10.9, 0), (10.9, 12.8, 0), (12.8, T, 2)]
+ANG = list(range(0, 360, 45))
+def vf(f): return round(2 * math.degrees(math.atan(math.tan(math.radians(f / 2)) * (405 / 525) / (1080 / 1920))), 1)
+def cam(c, t, t0, t1):
+    kind, p, d = c // 1000, (c % 1000) // 10, c % 10; a = math.radians(ANG[d])
+    if kind == 1: return M.aim(p, [round(1.0 * math.sin(a), 2), 0.05, round(1.0 * math.cos(a), 2)], vf(30), 0, 'head')
+    if kind == 3: return M.aim(p, [round(1.35 * math.sin(a), 2), 0.0, round(1.35 * math.cos(a), 2)], vf(34), -0.2, 'head')
+    return M.aim(p, [round(0.95 * math.sin(a), 2), -0.45, round(0.95 * math.cos(a), 2)], vf(32), -0.05, 'head')   # 4: 아래에서
+def frame(t, c, t0, t1):
+    js = M.frame(t, cam(c, t, t0, t1)); i = [w for w in range(3) if talk(w, t) > 0]
+    tk = ''.join("TALK(%d,%.3f);" % (w, talk(w, t)) for w in range(3) if talk(w, t) > 0)
+    return js.replace("(()=>{", "(()=>{" , 1).replace("AIML(", tk + "AIML(", 1) if tk else js
+if __name__ == '__main__':
+    MH, out, mode = sys.argv[1], sys.argv[2], sys.argv[3]
+    if mode == 'sound':   # 목소리 + 방 울림 조금
+        R = 48000; o = np.zeros(int(R * T)); rng = np.random.default_rng(5)
+        o += np.convolve(rng.normal(0, 0.004, len(o)), np.ones(200) / 200, 'same')
+        import soundfile as sf
+        for n in range(len(L)):
+            a, sr = sf.read(sorted(glob.glob(f'{KK}/l{n:02d}_*.wav'))[0]); a = np.interp(np.arange(int(len(a) * R / sr)) * sr / R, np.arange(len(a)), a)
+            s = int(LS[n] * R); a = a[:len(o) - s]; o[s:s + len(a)] += a * 0.9
+            rv = np.zeros_like(a)
+            for dl, g in ((0.045, 0.18), (0.09, 0.1), (0.14, 0.05)): k = int(dl * R); rv[k:] += a[:-k] * g
+            o[s:s + len(a)] += rv
+        sf.write(out, np.clip(o, -1, 1).astype(np.float32), R); sys.exit()
+    fr, idx = [], []
+    if mode == 'search':
+        for n, (t0, t1, p) in enumerate(CUTS):
+            if os.environ.get('CUTS_ONLY') and n not in eval(os.environ['CUTS_ONLY']): continue
+            k = max(3, int((t1 - t0) / float(os.environ.get('STEP', 0.25))))
+            for c in [b * 1000 + 10 * p + d for b in (1, 3, 4) for d in range(8)]:
+                for j in range(k + 1):
+                    t = min(t0 + (t1 - t0) * j / k, T - 0.01); fr.append(frame(t, c, t0, t1)); idx.append([n, c, t])
+    else:
+        pk = json.load(open(sys.argv[5]))
+        for f in range(int(T * FPS)):
+            t = f / FPS; n = [k for k, c in enumerate(CUTS) if c[0] <= t][-1]; t0, t1, _ = CUTS[n]
+            fr.append(frame(t, pk[str(n)], t0, t1)); idx.append([n, pk[str(n)], t])
+    json.dump(idx, open(out + '.idx.json', 'w')); print(*M.build(MH, out, fr))
