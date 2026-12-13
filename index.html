@@ -254,6 +254,7 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 #chPanel #chList .chMore{border:1px dashed var(--line);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#8a7fa6;font-size:11px;text-align:center;padding:6px}#chPanel #chList .chMore u{text-decoration:none;font:34px 'Bungee',var(--f-display);color:#5d5280;margin-bottom:6px}
 #chPanel #chList .chF{height:auto!important;aspect-ratio:309/570;max-height:38vh}#chPanel #chList b{font-size:17px;line-height:24px}#chPanel #chList b.long{font-size:13px;line-height:24px}#chPanel #chList button{display:flex;flex-direction:column;justify-content:flex-start}   /* 이름·설명 줄을 카드마다 같은 높이에(설명이 한 줄인 카드가 가운데로 내려앉던 것, 2026-12-12 사용자 요청) */
 #chPanel .idHd{margin-top:0;min-height:24px}#chPanel{padding-top:calc(var(--st) + 4px)}   /* 위 빈칸 줄임(2026-12-11 사용자 요청) */
+@media (orientation:portrait){#chPanel .idHd{margin-top:auto}}   /* 세로 화면은 제목~넘기기 버튼 묶음을 위와 NEXT 사이 가운데로(폰마다 높이가 달라서, 2026-12-13 사용자 요청) */
 #chList button{flex:1 1 0;min-width:0;position:relative;border:2px solid var(--line);border-radius:8px;padding:8px 6px 10px;text-align:center;background:rgba(255,255,255,.03);color:var(--text)}
 #chList button[aria-checked="true"]{border-color:var(--hot);background:rgba(255,79,163,.14);box-shadow:0 0 16px rgba(255,79,163,.45)}
 #chList button[aria-checked="true"]::after{content:'✓';position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:var(--hot);font-size:14px;line-height:22px;color:#fff}
