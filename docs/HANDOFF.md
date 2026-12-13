@@ -4,12 +4,28 @@
 2026-12-04에 사용량을 줄이려고 짧게 나눴습니다. **이 문서만 읽고 시작하고, 아래 "주제별 문서"는 그 주제를 고칠 때만 읽습니다.**
 
 
+## 비키니2 → "비키니3" 인수인계 (2026-12-13)
+- 브랜치 `claude/great-lovelace-hysxg5`(main 0.394 합침 = 신체오류수정 패치 포함: Room1009 `armfix.json` 팔 들 때 겨드랑이 앞 주름 펴기, 쇄골 자동 올림·어깨 피부 무게 펴기 등). 케이 흰 **홀터 비키니** 완성: `room1009/outfits/halter.json` + list.json `halter_01` '홀터 비키니(흰색)'(배포 전, 1.7MB). 시안 `docs/mockups/kay_bikini_white_line.jpg`(마지막). 값·만드는 순서는 CHANGELOG 맨 아래 "비키니2" 줄들(최종 값은 '가슴 옆 감쌈' 줄 + '컵 옆 라인' 줄의 CO=2.3 WTOP=40 WTN=10)
+- 후처리 스크립트: princess/bikini_merge.py(0, slippers 뺌) → 법선 같은 자리 평균 → `CLFADE=0.4 bikini_cleft.py … 0.35` → bikini_seam.py → bikini_island.py → bikini_renorm.py 2. halter.json은 bk.json(shape·hide·noBase)에 처리한 비키니 조각을 넣고 name 'halter', tex bikini_01.jpg
+- **사용자 최신 요청(비키니3가 할 일)**: "신체오류개선 패치 받아서 다시" — 패치가 들어간 몸(main 합친 이 브랜치)으로 Room1009 실제 화면 사진 10장(다양한 각도·포즈·줌인)을 다시 찍기. 찍는 법: 서버 `python3 -m http.server 8811` 후 스크래치의 ten.js 방식(`?dbg&outfit=halter_01`, K.start(), **몸 돌림을 먼저 넣고** R9.GEST[m0xx](6000), 2.2초 뒤 clip 스크린샷 배율 3). 지난번 몸짓·각도: m048 0 / m046 30 / m049 −25 / m068 50 / m021 −40 / m063 90 / m041 15 / m051 −60 / m070 160 / m047 180. 팔 드는 몸짓에서 비키니 홀터 끈·컵이 패치된 몸과 어긋나지 않는지(겨드랑이·쇄골 쪽) 보고, 어긋나면 고친 뒤 찍기. 보낼 파일 이름에 한국 시간. 서버는 다 찍으면 끄기
+- 그 뒤 물을 것(번호 객관식, 권장 표시): 배포 요청 / 파일 크기 줄이기(1.7MB) / 다른 색 A·B·C·D / 전부 다 하기
+
 ## 베스 비키니 → "비키니2" 인수인계 (2026-12-13, 배스노란비키니개선1)
 - 브랜치 `claude/great-lovelace-hysxg5`(main 0.389 위). 베스 비키니 최종 시안 `docs/mockups/bess_bikini_final.jpg`(파스텔 버터 #f5e2a0, 홀터 끈 + 컵 사이 끈만(밑 끈 없음) + 넓은 컵 C + 옆 가는 끈·하이컷 팬티). 값과 겪은 것은 CHANGELOG 맨 아래 "배스노란비키니개선1" 줄들
 - **사용자 최신 요청(비키니2가 할 일)**: "케이로 모델 변경, 같은 모양 흰색 비키니" → 케이 몸(`room1009/outfits/base.json`, 베스와 점 수 같음)에 같은 값으로 `tools/characters/makehuman/outfits/bikini.py`를 돌려 흰색(케이 흰 비키니 #ecece6, `bikini_01.jpg`)으로. 베스 값: `SUB=3 CUPZ=0.2 CUPN=-0.5 KBLEND=0.9 BSMK=0.04 KF=0.7 KB=1.1 SBAND=0.04 TOPF=1.6 TOPB=1.7 NOBAND=1 CT=5.08 CBC=0.15 CBO=0.2 CB=3.8 CTRY=3.93 CO=1.48 CI=0.07 CX=0.8 CBX=0.77`. 케이는 가슴 앞 폭이 베스보다 약 1cm 넓고 가슴 밑 높이도 다를 수 있으니 컵 바닥 CB·CTRY는 사진 보고 맞출 것(베스에서 CB 3.7은 갈비뼈를 판처럼 덮고 3.88부터는 가슴 밑이 드러났음)
 - 후처리(베스에서 만든 것, `tools/characters/makehuman/princess/`): `bikini_merge.py <몸 모델> <bikini.json> <그림> <저장> 0`(마지막 값 0 꼭) → 법선 같은 자리 평균 → `bikini_cleft.py … 0.35` → `bikini_seam.py`(뒤 가운데 이음선 틈 = 검은 세로줄). 순서는 `bikini_post.sh`. 케이 몸 모델 json은 base.json 그대로 쓰면 됨(gown 등 뺄 조각 없음)
 - 사진: `tools/characters/makehuman/gallery/run.py`(MHDIR·MODEL). 시안은 390×844 HTML 목업, 이름표 A·B·C, 보낼 파일 이름에 한국 시간. 사진 찍을 때 천 옆 들쭉날쭉한 밝은 얼룩이 보이면 그림자 탓이 아니라 천 모양 탓이었음(MeshBasic으로 칠해 확인)
 - 게임 넣기는 사용자가 아직 안 정함(베스 시안 끝에 물은 '넣을 곳'은 답 대신 이 요청이 옴)
+## 엉덩이춤2 결과 (2026-12-13)
+- 브랜치 `claude/amazing-wright-odze0l`. 베스 엉덩이 흔들기 게임 값 확정(사용자 승인): `HIPS.c`·`HIPS.cd`(드레스 rl 24·ha 1.3). 양옆만, 무릎 35 고정(pbs 0), 윗몸 고정(up .85 = 가슴이 엉덩이를 15%만 따라감, 가슴 자리를 재서 맞춤), 두 손바닥 뒤통수(palm·`palmOn`), 박자 1.5배(f .825), 끝날 때 손이 귀 옆→가슴 앞으로 내려옴(rm 2·rel .75, 사용자 선택 B), 흔들 때 대사 자막 41%(#ksub.hi). 값 기록은 CHANGELOG "엉덩이춤2" 줄들
+- 도구: `tools/tests/shake_video.js`에 ORBIT=1(카메라 한 바퀴), STILL=t(머리 가까이 5방향 사진). 로컬 시험 `bess_shake_test.js` 통과(오류 없음, 12명 모임)
+- main과 합칠 때 bessFile(옷 3벌)에 `window.__bessFit` 기록을 되살림(드레스면 HIPS.cd). 배포 요청 보냄
+- 사용자가 말한 "속도 1.5배로 하기로 했다"는 저장소·이전 세션 대화에서 기록을 못 찾아 지금 박자(.55)의 1.5배로 넣음
+
+## 블랙레이1 (2026-12-13) — 눈 모양 바꿈(표절 논란 피하기)
+- 사용자 선택: 흰 렌즈 두 개(검은 눈가 안) → **흰 한 줄 바이저**(시안 H "양끝 뾰족·가운데 두꺼움"을 조금 두껍게, 가운데 두께 0.16). 검은 눈가(둥근 모양)는 그대로
+- 도구 `tools/characters/blackray_visor.py <원본 json> <원본 body.jpg> <출력 json> <출력 body.jpg>`(원본은 커밋 7c8cc0cd의 chars/blackred/): lens·eyes 조각 빼기, 눈구멍을 렌즈 높이까지 메우기(점 344개, 법선 다시), 얼굴 3D 좌표로 바이저 그리기. 카드 사진 `img/chars/blackred.webp`는 card_photo.js로 다시 찍음
+- 시안(스크래치만 보냄): 눈 모양 10종 → 새 모양 10종 → 흰 바이저 20종 → H 다듬기 A~D
 
 ## 새 인물 킹 → 오딘 (2026-12-12, 세션 "새로운인물 킹", 브랜치 `claude/dreamy-ritchie-c3903o`)
 
@@ -20,7 +36,8 @@
 - **사용자 결정(2026-12-12)**: 카드 이름 "올드킹"(카드 표기 OLD KING, 파일·코드 이름은 odin), 다음 작업 "전부 다 하기" = ① 대사 약 180줄 + 목소리 후보 A~D(후보마다 짧은 대사 한 줄, 한 파일에 A·B·C·D 순서) ② 고르기 카드 시안(390×844) ③ 오딘 기술 시안 A~D(예: 창 던지기, 까마귀 떼). 세션 "킹2"가 이어 함
 - **킹2(2026-12-12)**: 대사 초안 `docs/ODIN_LINES.md`(182줄, 승인 전), 목소리 후보 `docs/mockups/odin_voice_ABCD.mp3`(A bm_lewis .82 / B bm_daniel .84 / C am_fenrir .80 / D bm_fable .85, 대사 "The old king rides again."), 카드 시안 `odin_card.html·png`(4쪽, 소개 문구 A~D), 기술 시안 `odin_skill.html·png`(A 창 던지기 / B 까마귀 떼 / C 여덟 다리 말 / D 룬 결계), 카드용 사진 `odin_cut.png`(gallery/run.py 정면 사진에서 하늘을 빼 만듦. chars/idle.js 대기 자세로 찍으면 창이 손에서 떨어져 나감 → 게임 연결 때 손볼 것). → 사용자 선택 "1 1 1 1"(목소리 A bm_lewis .82, 문구 A, 기술 A, 대사 승인) + "창말고 지팡이": 대사·문구("One staff. Two ravens.")·기술("지팡이 던지기") 고침, 목소리 `sfx/odin/` 183개. 지팡이 모양 후보 `odin_staff_ABCD.jpg`(A 옹이 knob / B 말린 끝 curl / C 갈라진 끝 fork / D 푸른 보석 gem, `figures.json` prop `{"t":"staff","st":..,"over":0.6,"r":0.11}`) 선택 기다림. 기술은 사용자 요청으로 "벼락이 하늘에서 내려와 꽂힘"(obolt, "Strike from the sky!")으로 바뀜, 꽂히는 모습 후보 `odin_bolt.png`(A 앞에 큰 벼락 하나 / B 세 줄기 차례로 / C 둘레 고리 / D 경찰차에 꽂힘) 선택 기다림. 고르면 O_odin을 바꾸고 게임 모델·카드·기술 시안 다시 만듦
 - **킹2 이어서(2026-12-13)**: 사용자 선택 벼락 A(앞에 큰 벼락 하나, obolt), 지팡이 C(갈라진 끝) → `figures.json` O_odin prop `{"t":"staff","st":"fork","over":0.6,"r":0.11}`, `chars/odin/` 다시 만듦(prop 목표 64). 시안 `odin_card.png`·`odin_bolt.png` 새 모습. 사용자 요청 "목소리 좀 더 할아버지" → 후보 `docs/mockups/odin_voice2_ABCD.mp3`(A bm_lewis .78 피치 .90 / B bm_lewis .76 피치 .86+떨림 / C bm_george .76 피치 .86+떨림 / D bm_daniel .78 피치 .84+떨림 강, ffmpeg asetrate·vibrato) → 사용자 선택 D, sfx/odin 183개 다시 만듦(odin_lines.py 맨 위에 변환 명령). 남은 것: 게임 연결(사용자에게 아직 안 물음)
-- **게임 연결(2026-12-13, 사용자 선택 1)**: index.html — CHARS 10번째 `{id:'odin',name:'OLD KING',tag:'One staff. Two ravens.'}`, heroChar·kayModel에 odin, 대사 `ODLINES`(자막 "Old King:"), 목소리 sfx/odin/, 팔 `KA.odin`(왼팔 잭, 오른팔 지팡이 쥔 채 굽힘 r:-14 f:40 e:62 t:-50, 흔들기 .25배 `rsw`), 지팡이는 모델 prop 대신 코드로 손뼈에 붙이고 `odinStaff()`가 매 장면 몸 기준으로 곧게 세움(운전 중 숨김, K.wand 재사용), 기술 버튼 BOLT(파란색) `odinBolt()`·`odinBoltFx()`: 앞 7m·오른쪽 1.6m에 벼락, 3.2m 안 행인 쓰러짐·수배 +1, 2.5초 쉼. chars/idle.js WHO.odin(staff·sx·tp·cut, 카드에서 지팡이가 틀에 들게), 카드 사진 img/chars/odin.webp. 확인 `tools/tests/odin_game_shot.js`·`odin_bolt_shot.js`. 운전 중 벼락(쫓길 때, AB_SET.odin, 경찰차 2대 4초 멈춤, `ability_shot.js <접두어> odin bolt`). 벼락 쓸 때 동작 시안 `odin_pose_ABCD.png` 선택 기다림(idle.js 팔 값 A r150 f15 e10 / B r70 f85 e5 지팡이 앞으로 / C 두 팔 r140 f40 e60 지팡이 가로 / D r40 f70 e30)
+- **게임 연결(2026-12-13, 사용자 선택 1)**: index.html — CHARS 10번째 `{id:'odin',name:'OLD KING',tag:'One staff. Two ravens.'}`, heroChar·kayModel에 odin, 대사 `ODLINES`(자막 "Old King:"), 목소리 sfx/odin/, 팔 `KA.odin`(왼팔 잭, 오른팔 지팡이 쥔 채 굽힘 r:-14 f:40 e:62 t:-50, 흔들기 .25배 `rsw`), 지팡이는 모델 prop 대신 코드로 손뼈에 붙이고 `odinStaff()`가 매 장면 몸 기준으로 곧게 세움(운전 중 숨김, K.wand 재사용), 기술 버튼 BOLT(파란색) `odinBolt()`·`odinBoltFx()`: 앞 7m·오른쪽 1.6m에 벼락, 3.2m 안 행인 쓰러짐·수배 +1, 2.5초 쉼. chars/idle.js WHO.odin(staff·sx·tp·cut, 카드에서 지팡이가 틀에 들게), 카드 사진 img/chars/odin.webp. 확인 `tools/tests/odin_game_shot.js`·`odin_bolt_shot.js`. 운전 중 벼락(쫓길 때, AB_SET.odin, 경찰차 2대 4초 멈춤, `ability_shot.js <접두어> odin bolt`). 벼락 쓸 때 동작 = 사용자 선택 A 하늘로 치켜들기(`ODP` r150 f15 e10, 지팡이 6 위로, 0.45초에 `odinStrike`)
+- **카드 고유 동작(2026-12-13)** `docs/mockups/odin_idle_ABCD.png`, 사용자 선택 5 = 4가지 모두 넣음(WHO.odin.sig). 시안에 쓴 chars/idle.js 동작(그대로 mk로 넣으면 됨, D는 지팡이를 손 위로 5 밀어야 함): `mk('otap',3.6,u=>{const k=en(u,.2,.2),q=Math.max(0,S(u*2));return{k,r:{r:-14+12*q,f:40+14*q,e:62+48*q,t:-50},fr:78,hd:[-4*k,0,0]}});` / `mk('obeard',4.6,u=>{const k=en(u,.25,.25);return{k,l:{r:-8,f:72,e:150-12*Math.abs(S(u*2)),t:-35},fl:30,hd:[-12*k,-6*k,0]}});` / `mk('ofar',4.6,u=>{const k=en(u,.3,.3);return{k,hd:[-24*k,12*k,0],sp:[-6*k,0,0],cl:[4*k,-4*k]}});` / `mk('ohail',4,u=>{const k=en(u,.2,.25);return{k,r:{r:150,f:15,e:10,t:0},fr:78,hd:[-12*k,0,0]}});`
 ## 도메인 (2026-12-12)
 - 실제 주소가 **https://cityarcade21.com/** 으로 바뀜(DNS Cloudflare, DNS only). 예전 cityarcade21.github.io 주소는 새 주소로 넘어가므로 아래 예전 기록의 주소도 그대로 열림. 자세한 것은 `docs/decisions.md` "도메인" 줄
 

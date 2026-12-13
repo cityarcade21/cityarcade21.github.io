@@ -15,7 +15,7 @@ const WHO={jack:{sig:['wave', 'watch', 'fist'],tw:22,tuck:0,tf:0,file:'jack_game
            ember:{fx:1,sig:['flame', 'snap', 'flame2'],tw:20,tuck:0,tf:0,file:'ember_game.json',arm:-21,fwd:-3,el:8,leg:5.5,clav:-7,hang:0,fz:-18,fin:34,asp:309/583,cut:.50}};   // 세리나(2026-12-11, 파일 이름 ember): 시안 촬영과 같은 서 있기(잭 값)   // 딥다크(2026-12-11 마녀5): 케이 값 복사
 WHO.oak=Object.assign({},WHO.jack,{file:'oak_game.json'});   // 오크(2026-12-12): 잭 값 복사
 WHO.bess=Object.assign({},WHO.kay,{file:'hero_game.json',sig:['curtsy','royal','haughty']});
-WHO.odin=Object.assign({},WHO.jack,{file:'odin_game.json',staff:1,sx:.7,tp:2.6,cut:1.2,pr:{r:-14,f:40,e:62,t:-50}});   // sx: 지팡이가 카드 틀 안에 들게 몸을 오른쪽으로 옮김   // 올드킹(2026-12-13 킹2): 잭 값 + 오른손 지팡이(게임 kayInst와 같은 모양)
+WHO.odin=Object.assign({},WHO.jack,{file:'odin_game.json',sig:['otap','obeard','ofar','ohail'],staff:1,sx:.7,tp:2.6,cut:1.2,pr:{r:-14,f:40,e:62,t:-50}});   // sx: 지팡이가 카드 틀 안에 들게 몸을 오른쪽으로 옮김   // 올드킹(2026-12-13 킹2): 잭 값 + 오른손 지팡이(게임 kayInst와 같은 모양)
 /* 2026-12-12 사용자 선택(캐릭터선택화면모션1): 대기 동작 5가지 모두 + 인물별 고유 동작(sig) 3개를 섞어 랜덤. 카드를 고르면 고유 동작 하나를 바로 한다(CharIdlePlay) */
 for(const k in WHO)WHO[k].acts=[...new Set(['neck','twist','reach','roll','side',...WHO[k].sig])];   // 베스(2026-12-11 공주5): 케이 값 복사, 카드는 분홍 드레스
 const ACTS=['reach','neck','roll','side','twist'],DUR={reach:5.2,neck:5.5,roll:4.2,side:7,twist:5.5};
@@ -38,6 +38,11 @@ mk('scan',4.6,u=>{const k=en(u,.1,.1),q=Math.round(S(u)*2)/2;return{k,hd:[0,30*q
 mk('fingers',4.6,u=>{const k=en(u);return{k,r:{r:-20,f:45,e:125,t:-30},fr:[0,1,2,3].map(i=>45+45*S(u*2.5-i*.12)),hd:[10*k,12*k,0]}});
 mk('ripple',4.6,(u,W)=>{const k=en(u),b=W.fins||[20,20,20,20];return{k,r:{},fr:b.map((x,i)=>x+28*S(u*3-i*.14)),wr:[12*S(u*1.5),0],hd:[0,8*k,5*k]}});
 mk('stare',5,u=>{const k=en(u,.3,.3);return{k,hd:[9*k,0,17*k],sp:[0,0,-3*k]}});
+/* 올드킹 고유 동작 4가지(2026-12-13 킹2 사용자 선택 5 전부, 시안 docs/mockups/odin_idle_ABCD.png): 지팡이 쿵 짚기·수염 쓸기·하늘 올려다보기·지팡이 들어 인사(sty: 지팡이를 손 위로 밀어 올림) */
+mk('otap',3.6,u=>{const k=en(u,.2,.2),q=Math.max(0,S(u*2));return{k,r:{r:-14+12*q,f:40+14*q,e:62+48*q,t:-50},fr:78,hd:[-4*k,0,0]}});
+mk('obeard',4.6,u=>{const k=en(u,.25,.25);return{k,l:{r:-8,f:72,e:150-12*Math.abs(S(u*2)),t:-35},fl:30,hd:[-12*k,-6*k,0]}});
+mk('ofar',4.6,u=>{const k=en(u,.3,.3);return{k,hd:[-24*k,12*k,0],sp:[-6*k,0,0],cl:[4*k,-4*k]}});
+mk('ohail',4,u=>{const k=en(u,.2,.25);return{k,r:{r:150,f:15,e:10,t:0},fr:78,hd:[-12*k,0,0],sty:5*k}});
 mk('beckon',4.6,u=>{const k=en(u);return{k,r:{r:-18,f:55,e:80,t:-75,p:-70},fr:40+38*S(u*3),hd:[4*k,0,-6*k]}});
 mk('flame',5,u=>{const k=en(u);return{k,r:{r:-14,f:40,e:100,t:-62,p:-80},fr:14,hd:[10*k,-14*k,0],fx:{r:sm((u-.15)/.15)*sm((.9-u)/.15),s:.7}}});
 mk('snap',3.6,u=>{const k=en(u),q=sm((u-.45)/.04);return{k,r:{...UP,r:-12,e:128},fr:[30+50*q,70,80,85],hd:[0,8*k,-4*k],fx:{r:q*sm((.75-u)/.2),s:.55}}});
@@ -102,7 +107,7 @@ function build(M,W){const root=new T.Group(),B={},BD={},bones=[];
 // 한 순간의 자세. t: 흐른 시간(초), a: 지금 하는 스트레칭 이름(없으면 null), u: 그 진행(0~1)
 function pose(K,W,t,a,u,ph){const B=K.B,e=a?sm(u/.22)*sm((1-u)/.22):0;
   const s=Math.sin((t+ph)*6.2832/6.5)*(1-.7*e),br=.5-.5*Math.cos((t+ph)*6.2832/3.8);            // 무게 옮기기, 숨
-  let g=null,dy=0;const HK={l:1,r:1};let dx=.16*s,roll=1.2*s,sp=[-1.1*br,1.0*s,-1.6*s],hd=[.6*br,-.8*s,.9*s],cl={l:[.9*br,0],r:[.9*br,0]},fin=W.fin;
+  let g=null,dy=0;const HK={l:1,r:1};K.gsty=0;let dx=.16*s,roll=1.2*s,sp=[-1.1*br,1.0*s,-1.6*s],hd=[.6*br,-.8*s,.9*s],cl={l:[.9*br,0],r:[.9*br,0]},fin=W.fin;
   const A={l:W.pl?{...W.pl}:{r:W.arm,f:W.fwd,e:W.el,t:0},r:W.pr?{...W.pr}:W.wand?{r:W.wand.r,f:W.wand.f,e:W.wand.e,t:W.wand.t}:{r:W.arm,f:W.fwd,e:W.el,t:0}};let hang=W.hang;   // wand: 요술봉을 쥔 오른팔은 들어 올린 자세
   if(a==='reach'){const k=sm((u-.08)/.3)*sm((1-u)/.3),st=1+.04*Math.sin(u*40)*k;                    // 기지개: 두 팔을 위로 쭉
     for(const n of ['l','r']){if(W.pl){const b=A[n];b.r+=(W.arm-b.r)*k;b.f+=(W.fwd-b.f)*k;b.e+=(W.el-b.e)*k;b.t*=1-k}A[n].r+=(118-W.arm)*k*st;A[n].f+=10*k+55*Math.sin(Math.PI*k);A[n].e+=(78-W.el)*k;cl[n][0]+=12*k}
@@ -111,7 +116,7 @@ function pose(K,W,t,a,u,ph){const B=K.B,e=a?sm(u/.22)*sm((1-u)/.22):0;
   else if(a==='roll'){const g=u*12.566;for(const n of ['l','r']){cl[n][0]+=9*Math.sin(g)*e+4*e;cl[n][1]+=10*Math.cos(g)*e}sp[0]-=2*Math.sin(g)*e;hd[0]+=2*Math.sin(g)*e}   // 어깨 돌리기 두 번
   else if(a==='side'){const k0=Math.sin(u*6.2832),k=Math.sign(k0)*sm(Math.abs(k0)*1.6)*e,up=k>0?'l':'r',m=Math.abs(k);                  // 옆구리 늘리기: 한 팔 위로, 몸은 반대쪽으로
     if(W.pl){const b=A[up];b.r+=(W.arm-b.r)*m;b.f+=(W.fwd-b.f)*m;b.e+=(W.el-b.e)*m;b.t*=1-m}A[up].r+=(128-W.arm)*m;A[up].f+=8*m+50*Math.sin(Math.PI*m);A[up].e+=(72-W.el)*m;cl[up][0]+=12*m;sp[2]-=11*k;hd[2]-=6*k;dx+=.1*k;roll+=1.5*k;if(up==='l')hang=[1-m,1];else hang=[1,1-m]}
-  else if(G[a]){g=G[a](u,W,t);for(const n of ['l','r'])if(g[n]){const k=g['k'+n]!=null?g['k'+n]:g.k;for(const c of ['r','f','e','t','p'])if(g[n][c]!=null)A[n][c]=(A[n][c]||0)+(g[n][c]-(A[n][c]||0))*k;HK[n]=1-k}
+  else if(G[a]){g=G[a](u,W,t);K.gsty=g.sty||0;for(const n of ['l','r'])if(g[n]){const k=g['k'+n]!=null?g['k'+n]:g.k;for(const c of ['r','f','e','t','p'])if(g[n][c]!=null)A[n][c]=(A[n][c]||0)+(g[n][c]-(A[n][c]||0))*k;HK[n]=1-k}
     if(g.sp)for(let i=0;i<3;i++)sp[i]+=g.sp[i];if(g.hd)for(let i=0;i<3;i++)hd[i]+=g.hd[i];if(g.cl)for(const n of ['l','r']){cl[n][0]+=g.cl[0];cl[n][1]+=g.cl[1]}dy=g.dy||0;if(g.dx)dx+=g.dx}
   else if(a==='twist'){const k=Math.sin(u*6.2832)*e;sp[1]+=W.tw*k;hd[1]+=9*k;for(const n of ['l','r']){A[n].r-=W.tuck*e;A[n].f-=(n==='l'?1:-1)*W.tf*k}}   // 허리 돌리기
   for(const n in B)B[n].quaternion.identity();
@@ -156,6 +161,6 @@ window.CharIdle=function(box,id,opt){opt=opt||{};const W=WHO[id],img=box.querySe
       else if(act){u=(t-at)/(DUR[act]||4);if(u>=1){act=a=null;u=0;next=t+(opt.gap!=null?opt.gap:4+Math.random()*5)}}
       else if(t>next){const L=opt.acts||W.acts||ACTS;do{act=L[Math.random()*L.length|0]}while(L.length>1&&act===prev);prev=act;if(act==='reach'&&W.rv)act=W.rv[Math.random()*W.rv.length|0];at=t;a=act;u=0}
       if(H.req&&!F){H.req=0;const L=W.sig||W.acts;do{act=L[Math.random()*L.length|0]}while(L.length>1&&act===prev);prev=act;if(act==='reach'&&W.rv)act=W.rv[Math.random()*W.rv.length|0];at=t;a=act;u=0}
-      pose(K,W,t,a,u,ph);if(K.staff){K.root.updateMatrixWorld(true);const q=new T.Quaternion(),q2=new T.Quaternion();K.root.getWorldQuaternion(q);K.staff.parent.getWorldQuaternion(q2);K.staff.quaternion.copy(q2.invert().multiply(q))}if(W.sx)K.root.position.x=W.sx;if(H.talk){const T2=H.talk,i=Math.floor(T2.clock()*60);if(i>=T2.tr.open.length){H.mo.set(0,0);H.talk=null}else if(i>=0)H.mo.set(T2.tr.open[i],T2.tr.round[i])}r.render(sc,cam);if(!shown){shown=true;box.appendChild(cv);if(img)img.style.visibility='hidden'}};
+      pose(K,W,t,a,u,ph);if(K.staff){K.root.updateMatrixWorld(true);const q=new T.Quaternion(),q2=new T.Quaternion();K.root.getWorldQuaternion(q);K.staff.parent.getWorldQuaternion(q2);K.staff.quaternion.copy(q2.invert().multiply(q));if(!K.staffP)K.staffP=K.staff.position.clone();K.staff.position.copy(K.staffP);if(K.gsty)K.staff.position.add(new T.Vector3(0,K.gsty,0).applyQuaternion(K.staff.quaternion))}if(W.sx)K.root.position.x=W.sx;if(H.talk){const T2=H.talk,i=Math.floor(T2.clock()*60);if(i>=T2.tr.open.length){H.mo.set(0,0);H.talk=null}else if(i>=0)H.mo.set(T2.tr.open[i],T2.tr.round[i])}r.render(sc,cam);if(!shown){shown=true;box.appendChild(cv);if(img)img.style.visibility='hidden'}};
     requestAnimationFrame(tick)}).catch(()=>{})};
 })();
