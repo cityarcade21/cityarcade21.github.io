@@ -1,4 +1,4 @@
-# OLD KING(오딘) 대사 목록 (일반 상황 19가지, 182줄, 2026-12-12 사용자 승인. 목소리 `sfx/odin/상황_번호.mp3`, 번호는 0부터)
+# OLD KING(오딘) 대사 목록 (일반 상황 19가지, 182줄, 2026-12-12 사용자 승인, 2026-12-13 세계관에 맞춰 9줄 바꿈. 목소리 `sfx/odin/상황_번호.mp3`, 번호는 0부터)
 
 OLD KING(올드킹, 파일·코드 이름 odin)은 늙은 왕 인물이다. 흰 긴 머리와 긴 수염, 회색 옷에 털 단 푸른 망토, 오른손에 지팡이(2026-12-12 사용자 요청 "창말고 지팡이").
 말투: 느리고 위엄 있는 짧은 말, 왕·까마귀·룬·겨울·전설 비유. 나이 든 왕답게 여유 있고 가끔 농담. 대사는 모두 혼잣말.
@@ -12,7 +12,7 @@ OLD KING(올드킹, 파일·코드 이름 odin)은 늙은 왕 인물이다. 흰 
 3. My ravens told me of this city. (내 까마귀들이 이 도시 얘기를 하더군)
 4. Morning, mortals. Mind the staff. (좋은 아침, 인간들. 지팡이 조심하게)
 5. Even kings must work sometimes. (왕도 가끔은 일해야지)
-6. I have seen nine worlds. Now this one. (아홉 세상을 봤지. 이제 여기다)
+6. My kingdom is gone. This city will do. (내 왕국은 사라졌다. 이 도시면 됐지)
 7. Wheels instead of a horse. Fine. (말 대신 바퀴라. 좋아)
 8. The day is young. I am not. (하루는 젊고, 나는 아니지)
 9. Let the old king drive. (늙은 왕이 몰겠다)
@@ -60,7 +60,7 @@ OLD KING(올드킹, 파일·코드 이름 odin)은 늙은 왕 인물이다. 흰 
 
 ## 미션 성공 done (10)
 1. Delivered. As foretold. (전했다. 예언대로)
-2. Another tale for the songs. (노래로 남길 이야기가 하나 더)
+2. Remember this one, city. (이건 기억해 다오, 도시여)
 3. The king's word is kept. (왕의 말은 지켜졌다)
 4. Well done, old man. (잘했네, 늙은이)
 5. Glory, and a small tip. (영광, 그리고 약간의 팁)
@@ -128,7 +128,7 @@ OLD KING(올드킹, 파일·코드 이름 odin)은 늙은 왕 인물이다. 흰 
 7. White world. Quiet world. (하얀 세상, 조용한 세상)
 8. Snowflakes on the crown. Lovely. (왕관에 눈송이라. 좋구나)
 9. Steady now. Ice bites. (침착하게. 얼음은 문다)
-10. The frost giants would love this. (서리 거인들이 좋아하겠군)
+10. Like the winters of my lost kingdom. (사라진 내 왕국의 겨울 같구나)
 
 ## 깊은 밤 night (10)
 1. The night has many eyes. (밤에는 눈이 많지)
@@ -136,7 +136,7 @@ OLD KING(올드킹, 파일·코드 이름 odin)은 늙은 왕 인물이다. 흰 
 3. Stars, old companions. (별들아, 옛 동무들아)
 4. One eye open, always. (늘 한쪽 눈은 뜨고 있지)
 5. The moon lights the king's road. (달이 왕의 길을 비춘다)
-6. Quiet streets. Good for thinking. (조용한 거리. 생각하기 좋다)
+6. Central Park sleeps. So should I. (센트럴파크가 잠든다. 나도 자야 하는데)
 7. Late hours suit old kings. (늦은 시간은 늙은 왕에게 맞지)
 8. Wolves howl. Let them. (늑대가 운다. 울라지)
 9. Darkness holds no fear for me. (어둠은 내게 두렵지 않다)
@@ -187,7 +187,7 @@ OLD KING(올드킹, 파일·코드 이름 odin)은 늙은 왕 인물이다. 흰 
 6. Careful, my children. (조심하거라, 내 아이들아)
 7. The king passes. Kindly. (왕이 지나간다. 공손히)
 8. Mind the staff! (지팡이 조심하게!)
-9. Quick feet. Good. (발이 빠르군. 좋아)
+9. Look up from your phone, child! (폰에서 눈 좀 떼거라, 얘야!)
 10. Forgive me. Long beard, short temper. (미안하네. 수염은 길고 성질은 짧아서)
 
 ## 길거리 싸움 fight (10)
@@ -217,12 +217,12 @@ OLD KING(올드킹, 파일·코드 이름 odin)은 늙은 왕 인물이다. 흰 
 ## 그냥 달릴 때 cruise (10)
 1. A fine road for an old king. (늙은 왕에게 좋은 길이군)
 2. My ravens circle above. (내 까마귀들이 위에서 맴돈다)
-3. I traded an eye for wisdom once. Worth it. (지혜를 얻으려 눈 하나를 줬었지. 그럴 만했다)
-4. The world is wide. Drive on. (세상은 넓다. 계속 가자)
+3. Oak and I should play chess again. (오크랑 또 체스 둬야겠군)
+4. They forgot my kingdom. I have not. (다들 내 왕국을 잊었지. 나는 아니다)
 5. Every road is a story. (모든 길이 이야기다)
 6. Humming an old war song. (옛 전쟁 노래를 흥얼거린다)
-7. Peaceful. For now. (평화롭군. 지금은)
-8. Kings need fresh air too. (왕도 바람은 쐬어야지)
+7. Navis asked me what love is. Hm. (네이비스가 사랑이 뭐냐고 묻더군. 흠)
+8. Bess calls me grandfather. I allow it. (베스가 날 할아버지라 부르지. 허락하지)
 9. The runes say: keep going. (룬이 말한다. 계속 가라)
 10. Just an old man, out for a ride. (드라이브 나온 늙은이일 뿐이다)
 
