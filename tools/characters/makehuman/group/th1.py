@@ -162,7 +162,7 @@ def frame(t):
     poses.append({"look":[round(x,4) for x in tgt],"ik":{sd:{k:(None if v is None else ([round(float(x),4) for x in v] if hasattr(v,'__len__') else round(v,2))) for k,v in arms[sd].items()} for sd in 'lr'},"arms":{"l":{},"r":{}},"hl":hl,"hr":hr,"fm":fm,
       "lean":[round(x,2) for x in lean],"extra":[round(yaw,2),round(pit,2),round(tilt,2)],"kneeL":6 if i==2 else 0,"kneeR":6 if i==0 else 0})
   post="WALLZ=-2.27;SITY(0);BULBGLOW(1,1);CAMUP([0,1,0]);SHOWBULB(1);BULB(1);FIRE(2,null);GLINT(1,0);SPARK(2,%s)"%('null' if t<SPK else '%.4f'%(t-SPK))
-  if t>=SIT0: post+=";use(0);yoga(%s,{});hand('l','relax');hand('r','relax');__S.g2.updateWorldMatrix(true,true)"%json.dumps(KSIT)
+  if t>=SIT0+0.4: post+=";use(0);yoga(%s,{});hand('l','relax');hand('r','relax');__S.g2.updateWorldMatrix(true,true)"%json.dumps(KSIT)
   post+=os.environ.get("POSTX","")
   return {"place":PL,"poses":poses,"post":post,"cam":[round(x,4) for x in cp],"tgt":[round(x,4) for x in tg],"fov":round(fov,3)}
 mode=sys.argv[3] if len(sys.argv)>3 else 'all'
