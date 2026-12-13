@@ -2,6 +2,7 @@
 //  hipdance2_shake.js로 떼어 Room1009 뼈에 그대로 씀(K.post 뒤). 앞 6초 → 1초 동안 뒤돌기 → 뒤 → 끝 0.9초 강하게 치기
 // 사용: 서버 8811 켜고 SC='<kayShake 값 JSON>' VO='[[초,"소리","자막"]]' node tools/room1009/hipdance2_video.js <저장.mp4> "char=bess&fit=suit"
 //  보낸 값: {"iso":1,"f":0.55,"els":3,"k":2.5,"rl":15,"sw":0.08,"tw":6,"cs":1,"pbs":0,"ft":3,"fin":0.12,"sq":35,"ln":5,"hl":1,"hand":"head","hit":0.9,"ha":1.8,"hd":1,"ob":2,"up":0.85}
+//  신체오류수정1 패치: BJSON=<shoulder_smooth.py(브랜치 claude/laughing-galileo-njhwk0 group/) N60 K.6 R4로 편 suit_game.json>(가로채 씀), AUTOCL 기본 켜짐(0이면 끔)
 //  kayShake가 바뀌면 hipdance2_shake.js를 다시 떼어 올 것
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),{execFileSync}=require('child_process');
 const out=path.resolve(process.argv[2]),q=process.argv[3]||'outfit=slip_01',SHOTS=!!process.env.SHOTS;
@@ -15,7 +16,7 @@ await p.addInitScript(()=>{const SR=44100;window.__T0=null;
  for(const P of [AudioScheduledSourceNode.prototype,AudioBufferSourceNode.prototype]){const st=P.start;P.start=function(w,...r){const c=this.context.currentTime;return st.call(this,(w==null||w<c)?c:w,...r)}}
  for(const P of [AudioScheduledSourceNode.prototype,AudioBufferSourceNode.prototype]){const sp=P.stop;P.stop=function(w){const c=this.context.currentTime;return sp.call(this,(w==null||w<c)?c:w)}}});
 await p.clock.install();
-await p.addInitScript(v=>{if(v)window.HC=JSON.parse(v)},process.env.HC||'');await p.addInitScript(v=>{window.NOCOV=v},!!process.env.NOCOV);await p.addInitScript(v=>{if(v)window.VO=JSON.parse(v)},process.env.VO||'');await p.addInitScript(v=>{if(v)window.CAM=JSON.parse(v)},process.env.CAM||'');await p.addInitScript({path:__dirname+'/hipdance2_shake.js'});await p.addInitScript(v=>{window.SC=JSON.parse(v)},process.env.SC||'{}');await p.goto('http://127.0.0.1:8811/room1009/?dbg&room=dance&'+q);
+await p.addInitScript(v=>{if(v)window.HC=JSON.parse(v)},process.env.HC||'');await p.addInitScript(v=>{window.NOCOV=v},!!process.env.NOCOV);await p.addInitScript(v=>{if(v)window.VO=JSON.parse(v)},process.env.VO||'');await p.addInitScript(v=>{if(v)window.CAM=JSON.parse(v)},process.env.CAM||'');if(process.env.BJSON)await p.route(/chars\/bess\/suit_game\.json/,r=>r.fulfill({status:200,contentType:'application/json',body:fs.readFileSync(process.env.BJSON)}));await p.addInitScript(v=>{if(v)window.AUTOCL=JSON.parse(v)},process.env.AUTOCL||'');await p.addInitScript({path:__dirname+'/hipdance2_shake.js'});await p.addInitScript(v=>{window.SC=JSON.parse(v)},process.env.SC||'{}');await p.goto('http://127.0.0.1:8811/room1009/?dbg&room=dance&'+q);
 for(let i=0;i<160;i++){await p.clock.runFor(500);await p.waitForTimeout(150);if(await p.evaluate(()=>window.K&&K.ok))break}
 await p.evaluate(()=>{window.__p0=K.BB.pelvis.position.toArray()});
 await p.evaluate(()=>{document.getElementById('title').style.display='none';document.getElementById('kcv').style.opacity=1;

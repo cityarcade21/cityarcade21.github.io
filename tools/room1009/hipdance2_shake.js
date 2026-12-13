@@ -1,4 +1,4 @@
-// 운전 게임 kayShake(엉덩이춤2, c4a6b90a)를 Room1009 영상용으로 뗀 것. hipdance2_video.js가 씀
+// 운전 게임 kayShake(엉덩이춤2, c4a6b90a)를 Room1009 영상용으로 뗀 것 + 신체오류수정1 쇄골 자동 올림(AUTOCL, hand head일 때). hipdance2_video.js가 씀
 window.__shakeInit=function(){
 var shake=0;const DEG=Math.PI/180,clamp=(v,a,b)=>v<a?a:v>b?b:v,_kX=new THREE.Vector3(1,0,0),_kY=new THREE.Vector3(0,1,0),_kZ=new THREE.Vector3(0,0,1);
 const _uv=new THREE.Vector3(),_uv2=new THREE.Vector3(),_uq=new THREE.Quaternion(),_uq2=new THREE.Quaternion(),_uq3=new THREE.Quaternion();
@@ -53,6 +53,9 @@ function kayShake(K,w,dt){
     for(const sd of ['l','r']){const sg=sd==='l'?1:-1;B['upperarm_'+sd].getWorldPosition(S);B['lowerarm_'+sd].getWorldPosition(E);B['hand_'+sd].getWorldPosition(X);const L1=S.distanceTo(E),L2=E.distanceTo(X);
       if(H==='head'){B.head.getWorldPosition(T);T.add(X.set(sg*(c.hx??.07),c.hy??.1,-(c.hz??.12)).applyQuaternion(B.head.getWorldQuaternion(_hq)))}
       else{B['calf_'+sd].getWorldPosition(T);T.add(X.set(sg*(c.ko??.03),c.ku??.1,c.kf??.05).applyQuaternion(K.root.quaternion))}
+      if(H==='head'&&window.AUTOCL!==0){const AC=window.AUTOCL||[-30,.35,28];N.subVectors(T,S);const D0=Math.min(N.length(),(L1+L2)*.999);N.normalize();const a0=(L1*L1-L2*L2+D0*D0)/(2*D0),h0=Math.sqrt(Math.max(0,L1*L1-a0*a0));   // 신체오류수정1 쇄골 자동 올림(AUTOCL [-30,.35,28]): 위팔이 수평에서 든 각도만큼 쇄골을 올려 어깨가 꼬집히지 않게
+        P.set(sg,.25,.1).applyQuaternion(K.root.quaternion);P.addScaledVector(N,-P.dot(N)).normalize();const ed=N.multiplyScalar(a0).addScaledVector(P,h0).normalize(),el=Math.asin(clamp(ed.y,-1,1))/DEG,cc=Math.max(0,Math.min(AC[2],(el-AC[0])*AC[1]));
+        if(cc>.5){B['clavicle_'+sd].quaternion.multiply(q.setFromAxisAngle(_kZ,sg*cc*DEG*(window.CLS??1)));K.root.updateMatrixWorld(true);B['upperarm_'+sd].getWorldPosition(S)}}
       N.subVectors(T,S);const D=Math.min(N.length(),(L1+L2)*.999);N.normalize();const a=(L1*L1-L2*L2+D*D)/(2*D),h=Math.sqrt(Math.max(0,L1*L1-a*a));
       P.set(sg,H==='head'?.25:-.3,H==='head'?.1:-.4).applyQuaternion(K.root.quaternion);P.addScaledVector(N,-P.dot(N)).normalize();E.copy(S).addScaledVector(N,a).addScaledVector(P,h);T.copy(S).addScaledVector(N,D);
       aimBone(K,'upperarm_'+sd,'lowerarm_'+sd,bd(X.subVectors(E,S).applyQuaternion(ri)),e);aimBone(K,'lowerarm_'+sd,'hand_'+sd,bd(X.subVectors(T,E).applyQuaternion(ri)),e);
