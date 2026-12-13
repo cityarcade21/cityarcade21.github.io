@@ -10,9 +10,9 @@ const W=1920,H=1080,fps=+FPS,t0=+T0,t1=T1?+T1:tl.end;
 const p=await b.newPage({viewport:{width:W,height:H}});const errs=[];p.on('pageerror',x=>errs.push(x.message));
 await p.route(/fonts\.|open-meteo|script\.google|googleusercontent/,r=>r.abort());
 await p.route(/__kr\.ttf/,r=>r.fulfill({path:FONT,contentType:'font/ttf'}));
-await p.route(/cityarcade21\.github\.io\/(index\.html)?(\?.*)?$/,async r=>{const res=await r.fetch();let t=await res.text();t=t.replace('let kayMP=null;','let kayMP=null;window.__TA={QS,kayModel,kayInst,kayWalk,reset:()=>{kayMP=null},ENV,applyEnv,sunAt,localHour};');r.fulfill({response:res,body:t,headers:{...res.headers(),'content-type':'text/html'}})});
+await p.route(/cityarcade21\.(github\.io|com)\/(index\.html)?(\?.*)?$/,async r=>{const res=await r.fetch();let t=await res.text();t=t.replace('let kayMP=null;','let kayMP=null;window.__TA={QS,kayModel,kayInst,kayWalk,reset:()=>{kayMP=null},ENV,applyEnv,sunAt,localHour};');r.fulfill({response:res,body:t,headers:{...res.headers(),'content-type':'text/html'}})});
 await p.addInitScript(()=>{try{localStorage.setItem('ca-player',JSON.stringify({char:'kay',pid:'qa0',name:'ClaudeTest',sent:1}))}catch(e){}});
-await p.goto('https://cityarcade21.github.io/?city=manhattan&hour=15&date=2026-07-01&char=kay&at=-73.9837,40.7536');await p.waitForTimeout(5000);
+await p.goto('https://cityarcade21.com/?city=manhattan&hour=15&date=2026-07-01&char=kay&at=-73.9837,40.7536');await p.waitForTimeout(5000);
 await p.click('#tapStart').catch(()=>{});await p.waitForTimeout(800);await p.evaluate(()=>document.getElementById('start')&&document.getElementById('start').click());await p.waitForTimeout(8000);
 await p.waitForFunction(()=>window.__TA&&window.__TA.ENV.hs!==undefined,null,{timeout:90000}).catch(()=>console.log('낮밤 적용 안 됨'));await p.waitForTimeout(2500);   // 낮 15시 하늘이 적용될 때까지 기다림
 await p.addScriptTag({path:__dirname+'/../characters/mouth.js'});
@@ -125,9 +125,9 @@ await p.evaluate(async([POSE,tl,W,H])=>{const T=THREE,sc=window.__scene,{QS,kayM
     if(window.__faceCam)return cv.toDataURL('image/jpeg',.9);
     // 자막: 한 번에 한 줄, 아홉이 같이 말하는 줄은 한 줄로 묶음
     const subs=L.filter(e=>e.who&&t>=e.t-.05&&t<=e.t+e.d+.35);if(subs.length){const la=subs[subs.length-1];
-      if(la.sim&&SIMT[la.n]){stroke(SIMT[la.n][0],W/2,H-140,58,'#fff200',10);stroke(SIMT[la.n][1],W/2,H-74,38,'#ffffff',8)}
+      if(la.sim&&SIMT[la.n]){stroke(SIMT[la.n][1],W/2,H-136,54,'#ffffff',10);stroke(SIMT[la.n][0],W/2,H-70,42,'#fff200',8)}   // 자막: 영어 위·한국어 아래(2026-12-13 사용자)
       else{const [nm,col]=NAME[la.who];g.font='900 34px KR';const nw=g.measureText(nm).width;g.fillStyle=col;g.fillRect(W/2-nw/2-18,H-262,nw+36,48);g.fillStyle='#111';g.textAlign='center';g.fillText(nm,W/2,H-226);
-        stroke(la.ko,W/2,H-140,58,'#fff200',10);stroke(la.en,W/2,H-74,38,'#ffffff',8)}}
+        stroke(la.en,W/2,H-136,54,'#ffffff',10);stroke(la.ko,W/2,H-70,42,'#fff200',8)}}
     // 예능 자막(얼굴을 피해 놓음)
     for(const e of L){const cap=CAP[e.n];if(!cap)continue;if(e.sim&&L.find(q=>q.n===e.n)!==e)continue;const u=t-e.t-(e.who?.15:.2);if(u<0||u>2.2)continue;const s=u<.18?.6+.4*u/.18*1.15:u<.3?1.15-(u-.18)/.12*.15:1;
       const heads=WS.filter(w=>C[w].root.visible).map(w=>{const v=wp(w,'head');v.y+=.08;v.project(cam);return [(v.x+1)/2*W,(1-v.y)/2*H]});
