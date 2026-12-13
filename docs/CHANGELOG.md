@@ -1183,3 +1183,4 @@
 - 극장6: stand_talk 컷0 케이 뒷모습 전신 → 얼굴 근접 1007, 자막 stand_talk_sub.py(영어 위·한국어 아래, 나눔고딕 Bold: apt fonts-nanum), 360장 노출 0
 - 극장6 → 극장7 인수인계(대사 C·D 두 판)
 - 2026-12-13 어려운 일 21: 서서 가린 전신 컷 아래 손 — 재서 찾는 도구(`group/crosearch.js`·`stand_cro.py`)와 COVER1 새 값(ax·tx·tz·pa·cl·cf·c·c4·sp), stand_talk LEGS·LEAN(기본 0). 노출 케이 228→7·베스 99→0·세리나 12→0(정면), 45도는 4~49 남음(아직 0 아님, 기본값 안 바꿈). 알아낸 것·값·다음 할 일은 group/README.md 맨 아래 "어려운 일 21 → 22"
+- 어려운 일 22(중간): 서서 가린 전신 컷 — stand_talk.py KNEE·CH 환경변수, wake.js 가슴 손 dx 추가(기본값 그대로). 무릎 넣어 서기로 아래 노출 54장 0, 가슴 쪽 남음(group/README.md)

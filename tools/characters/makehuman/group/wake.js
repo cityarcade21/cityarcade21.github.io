@@ -20,7 +20,7 @@ window.COVER1=(i,s,kind,o)=>{use(i);o=o||{};const {BB,T,g2}=__S;g2.updateWorldMa
   const gi=new T.Matrix4().copy(g2.matrixWorld).invert();const V=a=>new T.Vector3(a[0],a[1],a[2]);
   let palm,hd,hu,pe,bone;const sa=s=='l'?1:-1,dz=o.dz||0,dy=o.dy||0;
   if(kind=='chest'){const sg=-sa,a=C.ap[sg];bone='spine_03';
-    palm=V([sg*(Math.abs(a[0])+0.18),a[1]+0.25+dy,a[2]+0.16+dz]);hd=V([sg,0.15,-0.25]).normalize();hu=V([0,0.05,1]);pe=V(o.p||[sa*1,0,0.6])}
+    palm=V([sg*(Math.abs(a[0])+0.18+(o.dx||0)),a[1]+0.25+dy,a[2]+0.16+dz]);hd=V([sg,0.15,-0.25]).normalize();hu=V([0,0.05,1]);pe=V(o.p||[sa*1,0,0.6])}
   else{bone='pelvis';palm=V([-sa*0.38+(o.dx||0),(C.pub[1]+C.vul[1])/2-0.3+dy,C.pub[2]+0.03+dz]);hd=V([-sa*0.02+(o.tx||0),-0.94,-0.33+(o.tz||0)]).normalize();hu=V([o.ux||0,-0.36,0.93]);pe=V(o.p||(o.pa!=null?[sa*Math.cos(o.pa*Math.PI/180),-0.15,Math.sin(o.pa*Math.PI/180)]:[sa*1,-0.15,-0.35+(o.pz||0)]))}   // tx·tz 손 방향 기울기, ux 손등 방향 기울기, pa 팔꿈치 방향 각도(0 옆·90 앞, 아래팔이 아랫배를 뚫지 않게 앞으로)(어려운 일 21, 숫자만: recover가 섞음)
   if(o.hu)hu=V(o.hu);if(o.hd)hd=V(o.hd).normalize();
   const wr=palm.clone().sub(hd.clone().multiplyScalar(o.hl??(kind=='chest'?0.85:0.55)));
