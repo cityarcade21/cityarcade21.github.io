@@ -10,6 +10,7 @@ HUGC = dict(C.HUG, **E.sym(thigh=[-0.1, 0.82, 0.56], calf=[-0.12, -0.93, 0.35], 
 DOZE = dict(HUGC, **E.sp([0, 0.85, 0.52], [0, 0.8, 0.6], [0, 0.75, 0.66], [0, 0.45, 0.89], [0, 0.2, 0.98]))   # 고개를 무릎 쪽으로 떨굼
 PSF = [[x, z, float(os.environ.get("YAW%d" % i, [0, -10, 0][i]))] for i, (x, z, _) in enumerate(M.PSIT)]   # 앉은 동안 셋 다 앞(카메라 쪽)을 봄(극장4 사용자: "앉은 옆모습이 이상, 셋 다 앞모습") → prep에서 서로 쪽으로 돌아섬
 FACE_UP = [[['wide', 0.6]], [['frown', 0.6]], [['glare', 0.8]]]
+<<<<<<< Updated upstream
 # 극장4 사용자 선택 A: 다리 앞으로 세워 앉아 고개 떨굼(E.SIT, 팔로 가슴·아래 가림 SIT0~2). SITPOSE=hug면 예전 무릎 끌어안기
 HEADDOWN = E.sp([0, 1, 0.08], [0, 0.97, 0.25], [0, 0.85, 0.52], [0, 0.55, 0.83], [0, 0.3, 0.95])
 if os.environ.get('SITPOSE') == 'hug': POSE = [(DOZE, HUGC, lambda i: M.HG)]
@@ -18,12 +19,23 @@ for name, body, fm in [('doze', POSE[0][0], lambda i: [['blink', 1]]), ('awake',
     cv = POSE[0][2]
     M.KEYS[name] = [(PSF[i], body, cv(i), fm(i), 1) for i in range(3)]
     E.S(name, PSF, [M.bd(body, fm(i)) for i in range(3)], [0, 1, 3], [0, 1, 0], 40, [M.cvjs(i, cv(i)) for i in range(3)] + ["window.__SITF=[1,1,1];"])
+=======
+for name, body, fm in [('doze', DOZE, lambda i: [['blink', 1]]), ('awake', HUGC, lambda i: FACE_UP[i])]:
+    M.KEYS[name] = [(PSF[i], body, M.HG, fm(i), 1) for i in range(3)]
+    E.S(name, PSF, [M.bd(body, fm(i)) for i in range(3)], [0, 1, 3], [0, 1, 0], 40, ['HUGH(%d);' % i for i in range(3)] + ["window.__SITF=[1,1,1];"])
+# 무릎 세움 → 한 무릎 사이 중간 키(2026-12-13 어려운 일 19): 바로 섞으면 꿇는 다리 허벅지가 앞으로 뻗은 자세를 지나가 다리가 들리고 몸이 떴다.
+# tuck = 꿇을 다리 무릎을 앞 바닥에 내리고 정강이를 접어 발뒤꿈치에 앉음, 다른 다리는 무릎 세운 채. 여기서 kneel로는 무릎·정강이가 바닥에 붙은 채 엉덩이만 올라감
+def TUCK(K): return dict(K, thigh_l=[0.1, float(os.environ.get('TKY', -0.38)), 0.92], calf_l=[0, 0.02, -1], thigh_r=[-0.08, 0.72, 0.69], calf_r=[0, -0.97, -0.24], foot_r=[0, -0.25, 1])
+TK = [TUCK(M.KNEELK), M.mirror(TUCK(M.KNEEL)), TUCK(M.KNEEL)]; TKF = [[['wide', 0.5]], [['frown', 0.6]], [['glare', 1]]]
+M.KEYS['tuck'] = [(M.PS[i], TK[i], M.RISE[i], TKF[i], 0) for i in range(3)]
+E.S('tuck', M.PS, [M.bd(TK[i], TKF[i]) for i in range(3)], [0, 1, 3], [0, 1, 0], 40, [M.cvjs(i, M.RISE[i]) for i in range(3)] + ["window.__SITF=[0,0,0];"])
+>>>>>>> Stashed changes
 M.KN = list(M.KEYS)
 # 사람마다 (시작, 끝, 키A, 키B, 팔 앞서기): 케이 → 베스 → 세리나 차례로 깸, 5.5초부터 셋이 일어섬
 LEADS = float(os.environ.get('LEADS', 1.6))   # 한 무릎→섬 팔 앞서기
-M.SEG = {0: [(1.6, 2.4, 'doze', 'awake', 1.0), (5.6, 6.4, 'awake', 'prep', 1.6), (6.4, 7.3, 'prep', 'kneel', 1.6), (7.3, 8.4, 'kneel', 'stand', LEADS)],
-         1: [(2.6, 3.4, 'doze', 'awake', 1.0), (5.8, 6.6, 'awake', 'prep', 1.6), (6.6, 7.5, 'prep', 'kneel', 1.6), (7.5, 8.6, 'kneel', 'stand', LEADS)],
-         2: [(3.4, 4.2, 'doze', 'awake', 1.0), (5.5, 6.3, 'awake', 'prep', 1.6), (6.3, 7.2, 'prep', 'kneel', 1.6), (7.2, 8.3, 'kneel', 'stand', LEADS)]}
+TKT = float(os.environ.get('TKT', 0.5))   # prep→tuck 길이(초), 나머지는 tuck→kneel
+def seg(w0, a0, p0, k0, s0, s1): return [(w0, w0 + 0.8, 'doze', 'awake', 1.0), (a0, p0, 'awake', 'prep', 1.6), (p0, p0 + TKT, 'prep', 'tuck', 1.6), (p0 + TKT, k0, 'tuck', 'kneel', 1.0), (k0, s1, 'kneel', 'stand', LEADS)]
+M.SEG = {0: seg(1.6, 5.6, 6.4, 7.3, 7.3, 8.4), 1: seg(2.6, 5.8, 6.6, 7.5, 7.5, 8.6), 2: seg(3.4, 5.5, 6.3, 7.2, 7.2, 8.3)}
 SHOT = [1.0, 2.4, 4.6, 6.3, 7.5, 9.0]   # 졸음 · 케이 깸 · 셋 다 깸 · 무릎 세움 · 한 무릎 · 섬
 if os.environ.get('SHOTT'): SHOT = [float(x) for x in os.environ['SHOTT'].split(',')]   # 극장4: 한 다리 짚고 일어서기 순차 10장 SHOTT=6.0,6.3,..,8.7
 WV = [([0.1, 1.9, 3.6], [0.05, 0.6, -0.2], 62), ([0.1, 1.3, 3.8], [0.05, 0.6, -0.2], 60), ([-1.9, 1.6, 2.9], [0.0, 0.6, -0.2], 62), ([1.9, 1.6, 2.9], [0.0, 0.6, -0.2], 62), ([0.1, 1.0, 3.3], [0.05, 0.55, -0.2], 64)]

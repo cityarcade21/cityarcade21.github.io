@@ -70,7 +70,7 @@ def state(i, t):
     return [ka, ka, 0, 0]
 def recover(i, st):   # 두 키의 가리기가 같은 팔·자리면 값을 섞어 다시 풂
     a, b, u, ua = st
-    if a == b or not (0 < ua < 1 and u < 1): return ''
+    if a == b or not (0 < u < 1): return ''   # 팔이 먼저 끝나도(ua=1) 몸이 아직 움직이는 동안은 가리기를 다시 풂(2026-12-13 어려운 일 19: 그 사이 손이 몸에서 어긋나 틈이 보였음)
     A, B = KEYS[a][i][2], KEYS[b][i][2]
     if A == HG or B == HG or not A or not B: return ''
     out = ''
