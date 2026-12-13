@@ -134,17 +134,17 @@
 **K:** Hey. It's Pixie's room. Pixie's rules. Not your fault.
 ↳ 야. 픽시 방이야. 규칙도 픽시 거. 네 잘못 아니야.
 
-## Scene 5. No Signal
-*신호 없음*
+## Scene 5. No Way Out
+*빠져나갈 틈 없음*
 
-*(K walks the walls holding her phone up high.)*
-*(K가 휴대폰을 높이 들고 벽을 따라 걷는다.)*
+*(K walks the walls, knocking, palm flat on the concrete.)*
+*(K가 벽을 따라 걸으며 두드리고, 손바닥을 콘크리트에 댄다.)*
 
-**K:** Zero bars. Not even one.
-↳ 신호 0칸. 한 칸도 없어.
+**K:** Solid. Every inch. Not one hollow spot.
+↳ 꽉 찼어. 한 뼘도 빈 데가 없어.
 
-*(Bess sits cross-legged, fixing her lipstick in her phone camera.)*
-*(베스는 책상다리로 앉아 휴대폰 카메라로 립스틱을 고친다.)*
+*(Bess sits cross-legged, combing her hair with her fingers.)*
+*(베스는 책상다리로 앉아 손가락으로 머리를 빗는다.)*
 
 **K:** What are you doing?
 ↳ 뭐 해?
@@ -164,20 +164,20 @@
 ## Scene 6. Selfie Time
 *셀카 타임*
 
-*(Hours later. Nothing left to try. Bess holds up her phone.)*
-*(몇 시간 뒤. 더 해 볼 게 없다. 베스가 휴대폰을 든다.)*
+*(Hours later. Nothing left to try. Bess makes a little frame with her fingers.)*
+*(몇 시간 뒤. 더 해 볼 게 없다. 베스가 손가락으로 작은 네모를 만든다.)*
 
 **BESS:** Okay. We have no exit plan. So... selfie!
 ↳ 좋아. 탈출 계획은 없어. 그러니까… 셀카!
 
-**K:** Seriously?
-↳ 진심이야?
+**K:** With what? We don't even have a phone.
+↳ 뭘로? 휴대폰도 없잖아.
 
-**BESS:** Content is content, darling. "Trapped But Cute." Episode one.
-↳ 콘텐츠는 콘텐츠야, 자기야. "갇혔지만 귀여움." 1화.
+**BESS:** With these, darling. "Trapped But Cute." Episode one.
+↳ 이걸로, 자기야. "갇혔지만 귀여움." 1화.
 
-*(They pose. Cheek pokes, peace signs, a blown kiss. The phone leans on a water bottle, timer on.)*
-*(셋이 포즈를 잡는다. 볼 콕, 브이, 키스 날리기. 휴대폰을 생수병에 기대고 타이머를 켠다.)*
+*(They pose for Bess's finger frame. Cheek pokes, peace signs, a blown kiss. "Click," Bess says, every time.)*
+*(셋이 베스의 손가락 네모 앞에서 포즈를 잡는다. 볼 콕, 브이, 키스 날리기. 베스가 매번 "찰칵" 하고 말한다.)*
 
 **BESS:** Pose! Pose! Jump!
 ↳ 포즈! 포즈! 점프!
@@ -446,6 +446,9 @@
 **BESS:** Fine. I'll film it.
 ↳ 알았어. 내가 찍을게.
 
+*(She makes her finger frame again and holds it up to the door. "Click.")*
+*(베스가 다시 손가락 네모를 만들어 문에 댄다. "찰칵.")*
+
 *(The door opens.)*
 *(문이 열린다.)*
 
@@ -485,8 +488,8 @@
 **BESS:** Episode two! "Trapped But Cute: We Got Out."
 ↳ 2화! "갇혔지만 귀여움: 탈출 성공."
 
-*(Bess, K, Serena and Pixie squeeze together in the doorway.)*
-*(베스, K, 세리나, 픽시가 문간에 꼭 붙어 선다.)*
+*(Pixie holds up her phone, the only one among them. Bess, K, Serena and Pixie squeeze together in the doorway.)*
+*(픽시가 휴대폰을 든다. 넷 중에 휴대폰은 그것 하나뿐. 베스, K, 세리나, 픽시가 문간에 꼭 붙어 선다.)*
 
 **PIXIE:** Can I be in the middle?
 ↳ 나 가운데 서도 돼?
@@ -500,8 +503,8 @@
 ## Scene 20. Zoom
 *확대*
 
-*(Later. Serena alone on a bench outside. She opens the photo.)*
-*(나중. 밖의 벤치에 세리나 혼자. 사진을 연다.)*
+*(Later. Serena alone on a bench outside. She opens the photo Pixie sent.)*
+*(나중. 밖의 벤치에 세리나 혼자. 픽시가 보내 준 사진을 연다.)*
 
 *(She zooms in. Past Bess, past Pixie. Only K.)*
 *(확대한다. 베스를 지나, 픽시를 지나. K만.)*

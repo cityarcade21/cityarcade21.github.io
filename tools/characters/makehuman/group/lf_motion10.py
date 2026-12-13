@@ -92,30 +92,31 @@ def v10():
         X(4, 6, cam=AIMC(2, 1.05, 0.25), p={2: Q(None, None, 'sad')}, lk={2: W(GF[2], [0.2, 0.7, 1.0])}, shake={2: 0.8}),
         X(4, 7, cam=AIMC(0, 1.0, -0.25), p={0: Q(None, RA('SHOULDERTOUCH') if 'SHOULDERTOUCH' in G else None, 'focus'), 2: Q(None, None, 'sad')}, to=2),
     ], "SET('room');", {0: Q(None, None, 'wide'), 1: Q(None, None, 'wide'), 2: Q()}, fx=fx4, wide=firecam)
-    # 5 신호 없음: K가 휴대폰을 높이 들고, 베스는 책상다리로 립스틱
+    FRAME2 = ((L(arm([-0.13, 0.50, 0.50], [-0.6, -1, 0], [1, 0, 0], [0, 0, 1])), 'point'), (arm([-0.13, 0.66, 0.50], [-0.6, -1, 0], [1, 0, 0], [0, 0, 1]), 'point'))   # 손가락 네모: 오른손 위 모서리·왼손 아래 모서리, 검지는 안쪽으로
+    # 5 빠져나갈 틈 없음(예전 신호 없음): K가 휴대폰을 높이 들고, 베스는 책상다리로 립스틱
     kp5 = [-0.7, -1.6, 160]; bp5 = [0.55, 0.1, -40]; spl = [1.4, -1.5, -60]
-    phk = W(kp5, [-0.2, 2.15, 0.25]); UPPH = (arm([-0.15, 0.95, 0.2], [-1, 0, 0], [0, 1, 0.1], [0, 0, -1]), 'phone')
-    BLIP = Q(LA('CHEEK'), (arm([-0.25, 0.25, 0.85], [-0.8, -1, 0], [0, 0.6, 0.8], [0.2, -0.1, -1]), 'phone'), 'pout')
+    phk = W(kp5, [-0.2, 1.7, 0.6]); UPPH = (arm([-0.15, 0.62, 0.38], [-1, 0, 0], [0, 1, 0.1], [0, 0, 1]), 'flat')   # 휴대폰 대신 벽에 손바닥(2026-12-13 단셀7)
+    BLIP = Q(LA('HAIRTUCK'), None, 'pout')   # 손가락으로 머리 빗기
     w5 = FRC((1.3, 1.35, 2.4), [[-0.9, 2.2, -1.6], [0.9, 1.0, 0.1], [0.6, 0, 0.1], [-0.7, 0.0, -1.6]])
-    def fx5b(sc, bi, bt, bu, ps): return "PHONE(0,'r',%s,0);PHONE(1,'r',%s,1);" % (json.dumps(W(kp5, [0, 1.5, 2])), json.dumps(W(bp5, [0, 0.85, 0.0])))
+    def fx5b(sc, bi, bt, bu, ps): return ""
     SCN('5 신호 없음', {0: kp5, 1: bp5, 2: spl}, [
         A(2.4, cam=w5, lk={0: phk, 1: W(bp5, [0, 0.95, 0.35])}),
         X(5, 0, cam=FIX((0.25, 1.55, -0.45), (-0.7, 1.65, -1.6), 40, 0.06), lk={0: phk}, p={0: Q(None, UPPH, 'annoy', lean=(-8, 0, 0))}),
         X(5, 1, cam=FIX((0.35, 1.5, -0.2), (-0.7, 1.55, -1.6), 30, 0.06), place={0: [-0.7, -1.6, 36]}, p={0: Q(None, None, 'brow')}, to=1),
         X(5, 2, cam=AIMC(1, 0.95, -0.25, fov=34), lk={1: W(bp5, [0, 0.95, 0.35])}),
         X(5, 3, cam=FIX((0.35, 1.5, -0.2), (-0.7, 1.55, -1.6), 30, 0.06), p={0: Q(None, None, 'aloof')}, to=1),
-        X(5, 4, cam=AIMC(1, 0.95, -0.25, fov=32, push=0.12), p={1: Q(LA('HIPR'), (arm([-0.25, 0.25, 0.85], [-0.8, -1, 0], [0, 0.6, 0.8], [0.2, -0.1, -1]), 'phone'), (('smug', 0.6), ('sad', 0.3)))}, to=0, tail=1.0),
+        X(5, 4, cam=AIMC(1, 0.95, -0.25, fov=32, push=0.12), p={1: Q(LA('HIPR'), RA('HAIRTUCK'), (('smug', 0.6), ('sad', 0.3)))}, to=0, tail=1.0),
     ], "", {0: Q(None, UPPH, 'annoy', lean=(-8, 0, 0)), 1: BLIP, 2: Q(None, None, 'aloof')}, yo={1: CROSSL, 2: SITB}, fh={1: 0.85, 2: 0.85}, fx=fx5b, wide=w5)
     SC[-1]['post'] = "SET('room',{bulb:0.85});"
     # 6 셀카 타임(+ 콘텐츠, 턱 들어, 조명)
     G3 = {1: [-0.36, 0.05, 8], 2: [0.0, 0.0, 0], 0: [0.36, 0.05, -8]}; ph3 = W(G3[1], [-0.42, 1.78, 0.52]); mid3 = [0.0, 1.52, 0.05]
     selw = FRC((-0.6, 1.6, 2.2), [[-0.85, 1.85, 0], [0.55, 1.85, 0], [-0.6, 0.85, 0], [0.55, 0.85, 0]])
-    BPH = Q(LA('HIPR'), SELF_R, (('smug', 0.8), ('wide', 0.3)), extra=(0, 0, 8))
+    BPH = Q(*FRAME2, (('smug', 0.8), ('wide', 0.3)), extra=(0, 0, 8))   # 휴대폰 대신 손가락 네모(2026-12-13 단셀7)
     G19_ = {0: [-0.6, -0.4, 10], 1: [0.0, -0.5, 0], 2: [0.6, -0.4, -10]}; PH19 = [0.0, 0.32, 1.6]
     jcam = FRC((1.0, 1.3, 1.9), [[-0.8, 2.25, -0.4], [0.8, 2.25, -0.4], [-0.8, 0.0, -0.4], [0.8, 0.0, -0.5]], 1.1)
     def fx6(sc, bi, bt, bu, ps):
-        if bi < 5 or bi >= 7: return "PHONE(1,'r',%s,1);" % json.dumps(mid3)
-        post = "PHONEAT([0,0.32,1.6],[0,1.15,-0.4],{bottle:0});__S.ph.bt.visible=true;__S.ph.bt.position.set(0,0,1.63);__S.ph.bt.scale.setScalar(0.9);"
+        if bi < 5 or bi >= 7: return ""
+        post = ""
         if bi == 6:
             j = max(0.0, math.sin(math.pi * (bt - 0.25) / 0.7)) if 0.25 <= bt < 0.95 else 0.0
             for i, (kl, kr) in enumerate(((30, 24), (26, 30), (34, 20))): ps[i]['kneeL'] = round(kl * j, 2); ps[i]['kneeR'] = round(kr * j, 2)
@@ -264,7 +265,7 @@ def v10():
     # 17 문(+ 베스가 찍음)
     W2 = -2.27; G12 = {0: [0.46, 0.3, 180], 1: [0.0, 0.42, 180], 2: [-0.46, 0.3, 180]}
     back12 = FIX((0.9, 1.35, 1.9), (0.0, 0.8, -0.3), 46, 0.05); hand = [-0.23, 0.4, 0.25]
-    BFILM = Q(HL, (arm([-0.15, 0.25, 0.9], [-0.8, -1, 0], [0, 0.7, 0.7], [0.1, 0.2, -1]), 'phone'), 'wide')
+    BFILM = Q(*FRAME2, 'wide')
     def fx17(sc, bi, bt, bu, ps):
         o = {'s': 1.0, 'bulb': 0.35, 'glow': [hand]}
         if bi >= 1:
@@ -278,7 +279,6 @@ def v10():
         if bi == 8: p += "DOOR(%.3f,1);" % min(1, bt / 2.6)
         elif 2 <= bi < 8: p += "DOOR(%.3f,1);" % (0.05 + 0.12 * (bi - 2) / 6)
         elif bi >= 9: p += "DOOR(1,%.2f);" % max(0, 1 - bt)
-        if bi >= 7: p += "PHONE(1,'r',%s,0);" % json.dumps([0, 1.0, W2])
         return p
     SCN('17 문', G12, [
         A(2.6, cam=FIX((-0.5, 0.95, -0.85), (-0.25, 0.5, 0.25), 44, 0.08), p={2: Q(None, HR, 'wide'), 1: Q(HL, HR, 'wide'), 0: Q(HL, None, 'wide')}, lk={0: hand, 1: hand, 2: hand}),
@@ -309,18 +309,18 @@ def v10():
     ], "SET('room',{s:1,bulb:0.4,open:[0]});WINGS(3,1);", {0: Q(None, None, 'sad'), 3: Q(None, None), 1: Q(LA('HEART'), None, 'wide'), 2: Q(None, None, 'focus')})
     # 19 단체 셀카(+ "베스." "에피소드 2!")
     z = W2 + 0.55; G4 = {1: [-0.56, z + 0.06, 12], 3: [-0.19, z, 4], 0: [0.19, z, -4], 2: [0.56, z + 0.06, -12]}
-    mid = [0.0, 1.5, z]; phb = W(G4[1], [-0.48, 1.74, 0.5])
+    mid = [0.0, 1.5, z]; phb = W(G4[3], [-0.45, 1.45, 0.5])   # 휴대폰은 픽시가 듦(2026-12-13 단셀7)
     g14 = FRC((0.25, 1.55, z + 2.4), [[-0.9, 1.8, z], [0.8, 1.8, z], [-0.7, 0.9, z], [0.8, 0.9, z]], 1.08)
     BSEL = Q(LA('HIPR'), SELF_R, (('pout', 0.8),), extra=(0, 0, 8)); lk14 = {0: phb, 1: phb, 2: phb, 3: phb}
     SCN('19 단체 셀카', G4, [
-        X(19, 0, cam=AIMC(1, 1.0, 0.25, fov=32), p={1: BSEL}, lk={1: phb}),
+        X(19, 0, cam=AIMC(1, 1.0, 0.25, fov=32), p={3: BSEL}, lk={1: WTF(G4[3], 1.4)}),
         X(19, 1, cam=AIMC(0, 0.95, -0.2, fov=32), p={0: Q(None, None, 'annoy')}, to=1),
-        X(19, 2, cam=AIMC(1, 1.0, 0.25, fov=32), lk={1: phb}),
+        X(19, 2, cam=AIMC(1, 1.0, 0.25, fov=32), lk={1: WTF(G4[3], 1.4)}),
         X(19, 3, cam=AIMC(3, 0.9, 0.2, fov=32), to=0),
         X(19, 4, cam=AIMC(0, 0.95, -0.2, fov=32), p={0: Q(None, None, 'focus')}, to=3),
-        A(1.0, cam=g14, p={3: Q(LA('VSIGN'), RA('VSIGN')), 0: Q(LA('CHEEK'), None, 'smug'), 2: Q(None, RA('VSIGN'), 'focus')}, lk=lk14),
+        A(1.0, cam=g14, p={3: Q(LA('VSIGN'), SELF_R), 1: Q(LA('VSIGN'), None, 'smug'), 0: Q(LA('CHEEK'), None, 'smug'), 2: Q(None, RA('VSIGN'), 'focus')}, lk=lk14),
         A(1.4, cam=('pov', [0.12, 1.42, z], 60), flash=1, lk=lk14),
-    ], "SET('room',{s:1,bulb:0.3,open:[0]});PHONE(1,'r',%s,1);" % json.dumps(mid), {1: BSEL, 3: Q(), 0: Q(None, None, 'focus'), 2: Q(None, None, 'focus')}, wide=g14)
+    ], "SET('room',{s:1,bulb:0.3,open:[0]});PHONE(3,'r',%s,1);" % json.dumps(mid), {3: BSEL, 1: Q(), 0: Q(None, None, 'focus'), 2: Q(None, None, 'focus')}, wide=g14)
     # 20 확대(+ "절대 안 돼.")
     bp20 = [0.15, 0.05, 0]
     SPH = Q(None, (arm([-0.15, -0.3, 0.9], [-0.8, -1, 0], [0, 0.4, 0.9], [0.1, 0.9, 0.3]), 'phone'), 'sad', lean=(12, 0, 0))

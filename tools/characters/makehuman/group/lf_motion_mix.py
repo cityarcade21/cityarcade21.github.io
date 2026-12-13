@@ -91,34 +91,9 @@ def _ma(x, k):
 def lpf(x, k=64):   # 빠른 저역(이동 평균 두 번, 누적합)
     k = max(1, int(k)); return _ma(_ma(x, k), k)
 NOTE = lambda s: 440 * 2 ** (s / 12)
-CH = {'night': [[-21, -14, -9, -5], [-23, -16, -11, -7], [-26, -19, -14, -9], [-24, -17, -12, -9]],      # 가단조 계열, 어둡고 넓게
-      'tense': [[-24, -23, -12, -11], [-22, -21, -10, -9]], 'eerie': [[-21, -15, -9, -3], [-20, -14, -8, -2]],
-      'light': [[-9, -5, -2, 3], [-14, -10, -7, -2], [-11, -7, -4, 1], [-16, -12, -9, -4]],             # 다장조 계열
-      'soft': [[-16, -9, -5, -2], [-19, -12, -7, -4], [-14, -7, -4, 0], [-21, -14, -9, -5]],
-      'warm': [[-16, -12, -9, -4], [-11, -7, -4, 1], [-18, -14, -11, -6], [-13, -9, -6, -1]]}
-def pad(t0, t1, mood):
-    out = np.zeros(int((t1 - t0) * SR)); cl = 4.0 if mood not in ('tense',) else 2.5; tl = np.arange(len(out)) / SR
-    for ci in range(int((t1 - t0) / cl) + 1):
-        a = int(ci * cl * SR); b = min(len(out), int((ci + 1) * cl * SR + 1.0 * SR))
-        if a >= len(out): break
-        x = tl[a:b] - ci * cl; e = np.minimum(1, x / 1.2) * np.minimum(1, np.maximum(0, (cl + 1.0 - x) / 1.2))
-        for s in CH[mood][ci % len(CH[mood])]:
-            fq = NOTE(s)
-            for dt in (-0.12, 0.12): out[a:b] += 0.035 * e * (np.sin(2 * np.pi * fq * (1 + dt / 100) * x) + 0.3 * np.sin(4 * np.pi * fq * x))
-    if mood == 'tense': out *= 0.7 + 0.3 * np.sin(2 * np.pi * 3.0 * tl); out += 0.05 * np.sin(2 * np.pi * NOTE(-36) * tl)
-    if mood == 'eerie': out += 0.02 * np.sin(2 * np.pi * NOTE(15) * tl) * (0.5 + 0.5 * np.sin(2 * np.pi * 0.25 * tl))
-    if mood in ('light', 'warm', 'soft'):   # 피아노 같은 짧은 음(아르페지오)
-        step = 0.3 if mood == 'light' else 0.6
-        for k in range(int((t1 - t0) / step)):
-            ch = CH[mood][int(k * step / cl) % len(CH[mood])]; s = ch[k % 4] + 12; a = int(k * step * SR); N = min(int(1.4 * SR), len(out) - a)
-            if N <= 0: break
-            x = np.arange(N) / SR; out[a:a + N] += (0.05 if mood == 'light' else 0.035) * np.sin(2 * np.pi * NOTE(s) * x) * np.exp(-x * 3.2)
-    return out
-mus = np.zeros(n); tot = m['title']
+import lf_music   # 반주(2026-12-13 단셀7: 장면마다 다른 진행·악기 층·잔향, 예전 4화음 되풀이를 바꿈)
 mood = MOOD[V]
-mus[:int(tot * SR)] += pad(0, tot, 'night')[:int(tot * SR)] * np.linspace(0, 1, int(tot * SR))
-for si, (ti, t0, d) in enumerate(scenes):
-    a = int(t0 * SR); x = pad(t0, t0 + d + 1.0, mood[si]); e = env_ad(len(x), 0.8, 1.0); b = min(n, a + len(x)); mus[a:b] += (x * e)[:b - a]
+mus = lf_music.score(scenes, mood, m['title'], n, SR)
 # 목소리
 vox = np.zeros(n)
 for (t0, t1, k, w) in m['vox']:
