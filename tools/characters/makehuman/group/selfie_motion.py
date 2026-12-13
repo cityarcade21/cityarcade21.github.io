@@ -147,22 +147,37 @@ CL['endb'] = (c_endb, 3.2)
 # 픽시 시점 카메라(B): 위에서 살짝 흔들리며 내려다봄
 def pxcam(t, tg, back=(0.3, 2.12, 1.25), fov=56):
     c = (back[0] + 0.04 * math.sin(t * 2.6), back[1] + 0.05 * math.sin(t * 1.9), back[2] + 0.03 * math.sin(t * 1.3)); return (c, tg, fov)
-# ---------- 릴스 시간표: (장면, 장면 안 시작, 길이, 글자, 아래 글자, 말하는 줄) ----------
-REELS = {
- 'A': [('wide', 0.0, 1.5, '픽시가 우리를 가뒀다', None), ('wide', 1.5, 1.5, '탈출 계획: 없음', None),
-       ('sel', 0.0, 1.5, '그래서 셀카를 찍었다', None), ('bess', 0.3, 1.5, '베스: 공주는 조명이 생명', None), ('kei', 0.2, 1.5, 'K: …이게 최선이야?', None),
-       ('fire', 0.2, 1.1, '세리나: 마법으로 문 열어 볼게', None), ('fire', 1.3, 0.8, '(실패)', None),
-       ('timer', 0.0, 3.0, None, None), ('look', 0.6, 1.5, '픽시한테 보내자', None), ('endk', 0.3, 1.5, '다음은 너야', None)],
- 'B': [('wide', 0.6, 2.0, '벌 주려고 가뒀는데', None, 'px'), ('sel', 0.4, 2.0, '왜 셀카를 찍고 있어?', None, 'px'),
-       ('timer', 0.0, 2.0, '포즈까지 맞춰서?', None, 'px'), ('look', 0.4, 2.2, '…나만 빼고?', None, 'px'),
-       ('timer', 1.7, 1.3, '(다 같이 V)', None), ('endb', 0.0, 3.2, '베스: "Let us out, Pixie."', '픽시, 꺼내 줘', None, 0)],
+# ---------- 릴스 대본(2026-12-13 단셀3: 세 편 모두 말하기 넣음, 길이는 대사에 맞춤) ----------
+# 한 줄: (사람, 영어, 한글 자막, 장면, 장면 안 시작, 카메라종류, 뒤 여유초). 사람 None이면 말 없는 칸(영어 자리에 길이). px = 픽시(목소리만, 화면 밖)
+LINES = {
+ 'A': [('kay', "Pixie locked us in.", '픽시가 우리를 가뒀어', 'wide', 0.0, None, 0.2),
+       ('se', "Escape plan?", '탈출 계획은?', 'wide', 1.4, None, 0.1),
+       ('bess', "None. So... selfie!", '없어. 그러니까… 셀카!', 'sel', 0.0, None, 0.3),
+       ('bess', "A princess needs good lighting.", '공주는 조명이 생명이야', 'bess', 0.2, None, 0.2),
+       ('kay', "This is our best idea?", '이게 최선이야?', 'kei', 0.1, None, 0.2),
+       ('se', "Fine. I'll open the door.", '좋아. 내가 문 열어 볼게', 'fire', 0.0, None, 0.6),
+       ('kay', "The wall ate it.", '벽이 먹었네', 'fire', 1.9, None, 0.2),
+       ('bess', "Pose! Pose! Jump!", '포즈! 포즈! 점프!', 'timer', 0.4, None, 0.4),
+       ('se', "Send it to Pixie.", '픽시한테 보내자', 'look', 0.4, None, 0.2),
+       ('kay', "You're next.", '다음은 너야', 'endk', 0.2, None, 0.7)],
+ 'B': [('px', "I locked them up to punish them.", '벌 주려고 가뒀는데', 'wide', 0.6, 'px', 0.2),
+       ('px', "Why are they taking selfies?", '왜 셀카를 찍고 있어?', 'sel', 0.2, 'px', 0.1),
+       ('bess', "Chin up, Kay.", '턱 들어, 케이', 'sel', 1.6, 'px', 0.2),
+       ('px', "Matching poses, too?", '포즈까지 맞춰서?', 'timer', 0.0, 'px', 0.3),
+       ('se', "She'll be so jealous.", '걔 엄청 샘날걸', 'look', 0.2, 'px', 0.1),
+       ('px', "...Without me?", '…나만 빼고?', 'look', 1.4, 'px', 0.3),
+       (None, 1.3, None, 'timer', 1.7, None, 0),
+       ('bess', "Let us out, Pixie.", '픽시, 꺼내 줘', 'endb', 0.0, None, 0.3),
+       ('px', "...Maybe tomorrow.", '…내일쯤?', 'endb', 1.8, None, 0.8)],
+ 'C': [('se', "Okay. Door's gone.", '문이 없어졌어', 'fire', 1.5, None, 0.45),
+       ('kay', "Great. Pixie's still mad.", '픽시 아직 화났네', 'kei', 0.1, None, 0.45),
+       ('bess', "Then we document it. Phone!", '그럼 기록해. 폰!', 'bess', 0.0, None, 0.45),
+       ('kay', "Seriously?", '진심이야?', 'sel', 0.0, None, 0.45),
+       ('bess', "Pose. Pose. Pose.", '포즈, 포즈, 포즈', 'timer', 0.0, None, 0.9),
+       ('se', "Send it to her. She'll want in.", '픽시한테 보내. 끼고 싶어질걸', 'look', 0.3, None, 0.45),
+       ('kay', "Pixie. Your turn.", '픽시. 다음은 너야', 'endk', 0.2, None, 0.8)],
 }
-LINES_C = [('se', "Okay. Door's gone.", '문이 없어졌어', 'fire', 1.5), ('kay', "Great. Pixie's still mad.", '픽시 아직 화났네', 'kei', 0.1),
-           ('bess', "Then we document it. Phone!", '그럼 기록해. 폰!', 'bess', 0.0), ('kay', "Seriously?", '진심이야?', 'sel', 0.0),
-           ('bess', "Pose. Pose. Pose.", '포즈, 포즈, 포즈', 'timer', 0.0), ('se', "Send it to her. She'll want in.", '픽시한테 보내. 끼고 싶어질걸', 'look', 0.3)]
-LINES_B = [('bess', "Let us out, Pixie.", '픽시, 꺼내 줘')]
-WHO = {'kay': 0, 'bess': 1, 'se': 2}; NM = {'kay': 'K', 'bess': '베스', 'se': '세리나'}
-# 목소리(대사가 있는 릴스): kk/l00_<who>.wav …
+WHO = {'kay': 0, 'bess': 1, 'se': 2, 'px': -1}; NM = {'kay': 'K', 'bess': '베스', 'se': '세리나', 'px': '픽시'}
 import glob, soundfile as sf
 env = {}; aud = {}
 def load_lines(LN):
@@ -172,19 +187,13 @@ def load_lines(LN):
         a, sr = sf.read(fs[0]); aud[n] = (a, sr); hop = sr // FPS; k = len(a) // hop
         r = np.array([np.sqrt(np.mean(a[i * hop:(i + 1) * hop] ** 2)) for i in range(k)]); env[n] = np.clip(r / (np.percentile(r, 90) + 1e-6), 0, 1.2)
 SEGS = []; VOX = []   # SEGS: (t0, t1, 장면, 장면 시작, 글자, 아래, 카메라종류), VOX: (t0, t1, 줄 번호, 사람)
-if REEL == 'C':
-    LN = [[w, 'en-gb' if w == 'bess' else 'en-us', en] for w, en, *_ in LINES_C]; load_lines(LN); t = 0.3
-    for n, (w, en, ko, cl, s0) in enumerate(LINES_C):
-        d = len(aud[n][0]) / aud[n][1] + 0.45 + (0.6 if n == len(LINES_C) - 1 else 0) + (0.3 if n == 0 else 0)
-        SEGS.append((t - (0.3 if n == 0 else 0), t + d - (0.3 if n == 0 else 0), cl, s0, f'{NM[w]}: {en}', ko, None)); VOX.append((t + (0.3 if n else 0), t + (0.3 if n else 0) + len(aud[n][0]) / aud[n][1], n, WHO[w])); t += d
-    SEGS[0] = (0.0,) + SEGS[0][1:]
-else:
-    LN = [[w, 'en-gb', en] for w, en, _ in LINES_B] if REEL == 'B' else []; load_lines(LN); t = 0.0
-    for s in REELS[REEL]:
-        cl, s0, d, txt, sub = s[:5]; cm = s[5] if len(s) > 5 else None
-        SEGS.append((t, t + d, cl, s0, txt, sub, cm))
-        if len(s) > 6: n = s[6]; t0 = t + 0.5; VOX.append((t0, t0 + len(aud[n][0]) / aud[n][1], n, 1))
-        t += d
+LN = []; t = 0.0; LEAD = 0.25
+for who, en, ko, cl, s0, cm, tail in LINES[REEL]:
+    if who is None: SEGS.append((t, t + en, cl, s0, None, None, cm)); t += en; continue
+    n = len(LN); LN.append([who, 'en-gb' if who == 'bess' else 'en-us', en])
+    fs = sorted(glob.glob(f'{VDIR}/l{n:02d}_*.wav')); d = (sf.info(fs[0]).duration if fs else 1.5)
+    SEGS.append((t, t + LEAD + d + tail, cl, s0, f'{NM[who]}: {en}', ko, cm)); VOX.append((t + LEAD, t + LEAD + d, n, WHO[who])); t += LEAD + d + tail
+load_lines(LN)
 DUR = round(SEGS[-1][1], 3)
 # 입 모양(2026-12-13 "말할때입모양패치"): 공용 mouth.js(feats·track)로 소리 → 벌림 open·오므림 round(+오·우, -이·에) → MakeHuman 얼굴 단위
 import subprocess, tempfile
@@ -192,7 +201,7 @@ TRK = {}
 for n, (a, sr) in aud.items():
     tf = tempfile.NamedTemporaryFile(suffix='.f32', delete=False); np.asarray(a, np.float32).tofile(tf.name)
     TRK[n] = json.loads(subprocess.run(['node', G0 + '/talkshape.js', tf.name, str(sr), str(FPS)], capture_output=True, text=True).stdout); os.unlink(tf.name)
-MO = json.loads(os.environ['MOUTH'] if os.environ.get('MOUTH', 'old') != 'old' else os.environ.get('MOUTHD', '{"o":0.16,"p0":0.04,"p":0.35,"u":0.22,"c":0.14,"d":0.12}'))   # MOUTH=old 이면 예전(소리 세기만, talk 하나)
+MO = json.loads(os.environ['MOUTH'] if os.environ.get('MOUTH', 'old') != 'old' else os.environ.get('MOUTHD', '{"o":0.30,"p0":0.05,"p":0.5,"u":0.3,"c":0.15,"d":0.2}'))   # 기본 = 2026-12-13 사용자 선택 C. MOUTH=old 이면 예전(소리 세기만, talk 하나)
 def mouth_fm(i, t):
     for (t0, t1, n, w) in VOX:
         if w == i and t0 <= t < t1 and n in TRK:
