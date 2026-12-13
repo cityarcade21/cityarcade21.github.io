@@ -26,11 +26,11 @@ const CUTS=[
    ['ember','shy',0,14,10,{face:.6}]]},
  {id:'c06',dur:2.6,say:[['c06',.3]],cam:cam(1,13.8,31,0,12.7,16,28),push:.1,fx:[{k:'steam',t0:0}],people:[
    ['pixie','surprise',0,16,-10,{face:.6},[[.9,'point']]]]},
- {id:'c07',dur:2.6,say:[['c07',.3]],cam:cam(-7,13.6,30,0,13,16,28),push:.08,fx:[{k:'steam',who:'bess',t0:0}],people:[
+ {id:'c07',dur:2.6,say:[['c07',.3]],cam:cam(-7,14.6,32,0,14.3,16,30),push:.08,fx:[{k:'steam',who:'bess',t0:0}],people:[
    ['bess','surprise',0,16,-15,{face:.5},[[.4,'headhands']]]]},
  {id:'c08',dur:2.6,say:[['c08',.3]],cam:cam(2.5,14.6,29,0,13.6,14,30),push:.08,fx:[{k:'puff',who:'ember',t:.25}],people:[
    ['ember','gasp',0,14,-15,{face:.6},[[1.2,'facepalm']]]]},
- {id:'c09',dur:2.4,say:[['c09',.3]],cam:cam(0,13.4,30,0,12.8,16,30),push:.06,people:[
+ {id:'c09',dur:2.4,say:[['c09',.3]],cam:cam(0,14.2,40,0,13.8,16,32),push:.06,people:[
    ['kay','relaxed',0,16,0,{},[[.3,'think']]]]},
  {id:'c10',dur:2.0,say:[['c10',.3]],cam:cam(6,14.2,28,0,13.4,14,30),push:.08,people:[
    ['ember','listen',0,14,15,{face:.2},[[.25,'shy']]]]},
