@@ -39,11 +39,17 @@ def pose(look=None, l=None, r=None, fm=(('neutral', 1),), lean=(0, 0, 0), extra=
 
 FAR = [[50, 50, 0], [60, 50, 0], [70, 50, 0]]
 shots = []
+# 릴스 크기(2026-12-13 단체셀카2): ASPECT=0.5625(1080×1920)이면 세로 화각을 넓혀 가로 폭을 예전의 90%쯤으로 유지
+ASP = float(os.environ.get('ASPECT', '0.75')); FOVK = 1.0 if ASP == 0.75 else 0.75 / ASP * 0.9
+def vf(f): return round(2 * math.degrees(math.atan(math.tan(math.radians(f / 2)) * FOVK)), 1)
 def S(title, place, poses, post, cam=(0, 1.5, 3), tgt=(0, 1.3, 0), fov=40):
+    import re
+    fov = vf(fov); post = re.sub(r'POV\((\[[^\]]*\]),\s*([\d.]+)', lambda m: 'POV(%s,%s' % (m.group(1), vf(float(m.group(2)))), post)
     base = "window.__LOG='';CAMUP([0,1,0]);FIRE(2,null);GLINT(1,0);PH_OFF();for(let i=0;i<3;i++){JUMP(i,0);BOUNCE(i,0)};"
     shots.append({"title": title, "place": place, "poses": poses, "post": base + post, "cam": list(cam), "tgt": list(tgt), "fov": fov})
 
-def FR(cam, pts, aspect=0.75, pad=1.15):
+def FR(cam, pts, aspect=None, pad=1.15):
+    aspect = aspect or ASP
     """카메라 자리에서 점들이 다 들어오게 목표·화각(세로) 계산"""
     c = np.array(cam, float); P_ = np.array(pts, float); t = P_.mean(0); f = t - c; f /= np.linalg.norm(f)
     r = np.cross(f, [0, 1, 0]); r /= np.linalg.norm(r); u = np.cross(r, f); hv = vv = 0
