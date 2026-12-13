@@ -96,9 +96,10 @@ def S(title, place, bodies, cam, tgt, fov, covers=(), stand=None, aim=None):
 
 # 1 넓게 위에서: 셋 다 잠듦
 LIE = []   # 쓰러져 있을 때는 가리지 않음(자세로 안 보이게)
-RISE = [cover(0, None, {'dy': 0.8, 'dz': -0.07, 'dx': -0.55}, True), "COVER(1,'r','chest',{\"dy\": 0.06});", cover(2)]   # 베스는 웅크려 허벅지가 아래를 가림(손을 넣으면 허벅지에 묻힘)
-SITC = [cover(0, {'dy': 0.02}), cover(1, {'dy': 0.1}), cover(2, {'dy': 0.02})]
-STC = [cover(i, {'dy': -0.1, 'dz': -0.03} if i == 0 else {'dy': -0.1}, {'dy': -0.06} if i else {'dy': 0.9, 'dz': -0.07, 'dx': -0.55}, i == 0) for i in range(3)]   # 서 있을 때
+RISE = [cover(0, None, {'dy': 0.8, 'dz': -0.07, 'dx': -0.55}, True), "COVER(1,'r','chest',{\"dy\": 0.06,\"hand\":\"coverflat\"});", cover(2)]   # 베스는 웅크려 허벅지가 아래를 가림(손을 넣으면 허벅지에 묻힘)
+KCS = {'dy': 0.9, 'dz': -0.07, 'dx': -0.55}   # 케이 C안(팔 바꿈) 아래 손
+SITC = [cover(0, {'dy': 0.02}, KCS, True), cover(1, {'dy': 0.1, 'hand': 'coverflat'}), cover(2, {'dy': 0.02})]   # 사용자 2026-12-13: 케이 C 팔 바꿈, 베스 B 손 펴기, 세리나 A
+STC = [cover(i, {'dy': -0.1, 'dz': -0.03} if i == 0 else {'dy': -0.1, 'hand': 'coverflat'} if i == 1 else {'dy': -0.1}, {'dy': -0.06} if i else {'dy': 0.9, 'dz': -0.07, 'dx': -0.55}, i == 0) for i in range(3)]   # 서 있을 때
 S('잠듦', PL0, [bd(LIMPM, CL), bd(LIMP, CL), bd(LIMPM, CL)], [0.2, 3.1, 2.3], [0.05, 0.1, -0.05], 50, LIE)
 # 2 케이 얼굴 가까이: 눈을 가늘게 뜸
 S('케이 깸', PL0, [bd(LIMPM, [['blink', 0.55], ['brow', 0.2]]), bd(LIMP, CL), bd(LIMPM, CL)], [0, 1, 0], [0, 0, 0], 30, LIE, aim=(0, 'head', [-0.2, 0.0, 0.75], 0, 26, 'L'))
@@ -108,7 +109,7 @@ S('베스 깸', PL0, [bd(LIMPM, [['blink', 0.3]]), bd(LIMP, [['blink', 0.35], ['
 SITD = dict(SIT, neck_01=[0, 0.9, 0.45], head=[0, 0.7, 0.72])
 S('케이 앎', [PLS[0], PL0[1], PL0[2]], [bd(SITD, [['wide', 1]]), bd(LIMP, [['blink', 0.2]]), bd(LIMPM, [['blink', 0.6]])], [0, 1, 0], [0, 0, 0], 38, [SITC[0]], aim=(0, 'spine_03', [1.0, 0.45, 0.75], 0.15, 40))
 # 5 케이 앉아 가림(가까이)
-S('케이 가림', [PLS[0], PL0[1], PL0[2]], [bd(SIT, [['wide', 1]]), bd(LIMP, [['blink', 0.2]]), bd(LIMPM, [['blink', 0.6]])], [0, 1, 0], [0, 0, 0], 36, [cover(0)], aim=(0, 'spine_03', [1.0, 0.4, 0.85], 0.2, 40))
+S('케이 가림', [PLS[0], PL0[1], PL0[2]], [bd(SIT, [['wide', 1]]), bd(LIMP, [['blink', 0.2]]), bd(LIMPM, [['blink', 0.6]])], [0, 1, 0], [0, 0, 0], 36, [SITC[0]], aim=(0, 'spine_03', [1.0, 0.4, 0.85], 0.2, 40))
 # 6 세리나 앉아 가림, 노려봄
 S('세리나 가림', PLSIT, [bd(SIT, [['wide', 0.6]]), bd(SIT, [['frown', 1]]), bd(SIT, [['glare', 1]])], [0.15, 0.95, 0.75], [0.0, 0.55, -0.75], 36, SITC)
 # 7 베스 앉아 가림, 무심한 척
