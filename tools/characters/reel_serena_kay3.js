@@ -90,13 +90,13 @@ const scene={people,title:'',rise:0,nofloor:1,cam:{z:40,y:13,ly:10,fov:34}};
   const T=G.T,Pid=id=>G.P.find(q=>q.o.id===id),eye=(id,fw=.55)=>{const B=Pid(id).K.B.head,v=new T.Vector3(),q=new T.Quaternion();B.getWorldPosition(v);B.getWorldQuaternion(q);return v.add(new T.Vector3(0,0,1).applyQuaternion(q).multiplyScalar(fw)).add(new T.Vector3(0,.45,0))};
   const ov=(fr,to,fov,sd=1,dn=.9)=>{const A=eye(fr,0),B=eye(to),d=A.clone().sub(B).setY(0).normalize(),s=new T.Vector3(-d.z,0,d.x);return {pos:A.add(d.multiplyScalar(-.9)).add(s.multiplyScalar(sd*.6)).add(new T.Vector3(0,.1,0)).toArray(),look:B.sub(new T.Vector3(0,dn,0)).toArray(),fov,dr:[0,0,0]}};
   const pov=(fr,to,fov,dn,bk=0)=>{const A=eye(fr,.75),B=eye(to);if(bk){const d=B.clone().sub(A).setY(0),n=d.length();d.normalize();A.add(d.multiplyScalar(bk.D?n-bk.D:bk))}B.y-=dn;return {pos:A.toArray(),look:B.toArray(),fov,dr:[0,0,0],near:.05}};
-  Object.assign(window.SH,{Ec:()=>ov('kay','ember',42),Ec2:()=>window.E2M?mid(...window.E2M.split(',').map(Number)):ov('kay','ember',+(window.E2F||92),.8,+(window.E2D||2.9)),Kc:()=>ov('ember','kay',42,-1),PK:()=>pov('kay','ember',50,1.5,{D:8.4}),PK2:()=>pov('kay','ember',36,.4),PE:()=>pov('ember','kay',55,1.6),PE2:()=>pov('ember','kay',36,.4)});
+  Object.assign(window.SH,{Ec:()=>ov('kay','ember',42),Ec2:()=>mid(...(window.E2M||'7,16,30,2.5,3').split(',').map(Number)),Kc:()=>ov('ember','kay',42,-1),PK:()=>pov('kay','ember',50,1.5,{D:8.4}),PK2:()=>pov('kay','ember',36,.4),PE:()=>pov('ember','kay',55,1.6),PE2:()=>pov('ember','kay',36,.4)});
   // 상체샷(가슴까지): 상대 어깨 위 비스듬히 뒤에서(2026-12-13 사용자 "얼굴샷이 너무 많아 상체샷 추가")
   const up=(fr,to,fov,sd=1,dn=1.9)=>{const A=eye(fr,0),B=eye(to),d=A.clone().sub(B).setY(0).normalize(),s=new T.Vector3(-d.z,0,d.x);return {pos:A.add(d.multiplyScalar(1.6)).add(s.multiplyScalar(sd*2.1)).add(new T.Vector3(0,.5,0)).toArray(),look:B.sub(new T.Vector3(0,dn,0)).toArray(),fov,dr:[0,0,0]}};
   // 정면 보통 화각(2026-12-13 사용자 "왜 위에서 아래로 광각으로?"): 세리나 앞 멀리·가슴 높이에서 찍어 얼굴~가슴골이 자막 위에 오게. K에 가리지 않게 옆으로 비킴
   const mid=(D,sd,fov,cy,ly)=>{const A=eye('ember',0),B=eye('kay',0),d=B.clone().sub(A).setY(0).normalize(),s=new T.Vector3(-d.z,0,d.x);return {pos:A.clone().add(d.multiplyScalar(D)).add(s.multiplyScalar(sd)).add(new T.Vector3(0,-cy,0)).toArray(),look:A.clone().add(new T.Vector3(0,-ly,0)).toArray(),fov,dr:[0,0,0]}};
   window.MID=mid;
-  Object.assign(window.SH,{Eu:()=>window.EUM?mid(...window.EUM.split(',').map(Number)):up('kay','ember',+(window.EUF||70),1,+(window.EUD||3.3)),Ku:()=>up('ember','kay',+(window.UF||30),-1,+(window.UD||1.25))});
+  Object.assign(window.SH,{Eu:()=>mid(...(window.EUM||'16,10,30,2.5,3').split(',').map(Number)),Ku:()=>up('ember','kay',+(window.UF||30),-1,+(window.UD||1.25))});
   // 끝: Bk=세리나 등 너머로 K가 돌아서 걸어가는 모습, Ew=멀어지는 K를 바라보는 세리나 얼굴(2026-12-13 사용자 "애틋한 눈빛으로 지켜보며 엔딩")
   const hp=id=>{const v=new T.Vector3();Pid(id).K.B.head.getWorldPosition(v);return v},rp=id=>Pid(id).K.root.position;
   Object.assign(window.SH,{Bk:()=>{const e=hp('ember'),k=rp('kay');return {pos:[e.x-4.6,e.y+1.6,e.z-13],look:[k.x,k.y+6,k.z],fov:50,dr:[0,0,0]}},
