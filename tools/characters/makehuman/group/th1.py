@@ -39,7 +39,7 @@ P['STOPL']={'l':side([0.12,-0.02,0.88],[1,-0.8,-0.1],[0.05,1,0.2],[0,0.1,-1]),'r
 P['SNAPUP']={'l':P['D']['l'],'r':side([-0.1,0.25,0.75],[-1,-0.7,0],[0,1,0.25],[0,0.2,-1])}   # 오른손 검지를 세워 앞으로(불꽃)
 P['CUPM']=both(side(json.loads(os.environ.get('CUPT','[-0.08,0.17,0.5]')),[1,-1,0.15],json.loads(os.environ.get('CUPD','[-0.25,0.9,0.35]')),[1,0,0.1],2))   # 두 손을 입가 양옆에 모아 위로 외침
 P['FISTS']=both(side([0.2,-0.58,0.42],[1,-1,-0.2],[0.05,-0.4,1],None))   # 주먹 쥐고 내림
-HANDS.update(WALL=('relax','open'),STOPL=('open','relax'),SNAPUP=('relax','point'),CUPM=('flat','flat'),FISTS=('grip','grip'))
+HANDS.update(WALL=('relax','open'),STOPL=('open','relax'),SNAPUP=('relax','point'),CUPM=('soft','soft'),FISTS=('grip','grip'))
 def arm(t,p,hd,palm=None,cl=0.0): return side(t,p,hd,None if palm is None else list(-np.array(palm,float)),cl)   # gestures.py와 같음
 DL=lambda: P['D']['l']; DR=lambda: P['D']['r']
 def R1(r,h='relax',l=None,hl='relax'): return {'l':l or DL(),'r':r,'h':(hl,h)}
