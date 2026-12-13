@@ -53,11 +53,12 @@ def talk(i, t):
 TALKJS = "window.TALK=(i,w)=>{const F=FACES.talk;for(const [me,mk] of __S.MS[i].morphMeshes){const f=me.morphTargetInfluences;for(const k in F){const j=mk.indexOf(k);if(j>=0)f[j]+=F[k]*w*1.6}}};"
 M.BLKJS += TALKJS
 # 컷(시작, 끝, 사람): 모두 가까이. 카메라 = 1000+10×사람+방향(머리, 8방향 45도) / 3000+10×사람+방향(가슴 위까지, 거리 1.3) / 4000+10×사람+방향(아래에서 올려봄)
-CUTS = [(0.0, 1.5, 0), (1.5, 3.4, 1), (3.4, 4.6, 0), (4.6, 6.4, 2), (6.4, 7.7, 1), (7.7, 9.6, 1), (9.6, 10.9, 0), (10.9, 12.8, 0), (12.8, T, 2)]
+CUTS = [(0.0, 1.5, 0), (1.5, 3.4, 1), (3.4, 4.6, 0), (4.6, 6.4, 2), (6.4, 7.7, 1), (7.7, 9.6, 1), (9.6, 10.9, 0), (10.9, 12.8, 0), (12.8, 13.9, 2), (13.9, T, 2)]   # 극장6: 마지막을 세리나 전신 → 셋 넓은 위 컷으로 나눔
 ANG = list(range(0, 360, 45))
 # 전신 컷(사용자 "너무 상반신만 나오면 안 되고 전신샷도 절반"): 짝수 컷을 전신으로. 셋 전신 GW(앞·비스듬, 높이 1.2~1.6)
-FULL = [0, 2, 4, 6, 8]
+FULL = json.loads(os.environ.get('FULL', '[0, 2, 6, 8, 9]'))   # 극장6: 컷4(베스)는 전신이 모두 가려지거나 노출이라 근접으로
 GW = [([round(d * math.sin(math.radians(a)), 2), y, round(d * math.cos(math.radians(a)) - 0.2, 2)], [0.05, 0.9, -0.2], f) for d, f in ((3.8, 50), (4.6, 44)) for y in (1.9, 2.3) for a in (-40, -20, 0, 20, 40)]   # 1.2·1.6은 아래 손 틈이 보여(노출 14~100) 위에서 내려다봄
+GW += [([round(d * math.sin(math.radians(a)), 2), y, round(d * math.cos(math.radians(a)) - 0.2, 2)], [0.05, 0.85, -0.2], f) for d, y, f in ((5.6, 2.8, 36), (6.4, 3.3, 32), (5.6, 3.6, 36)) for a in (-30, -15, 0, 15, 30)]   # 6020~: 더 멀고 높은 셋 넓은 위 컷(극장6, 손 틈이 작아져 안 보이게)
 def vf(f): return round(2 * math.degrees(math.atan(math.tan(math.radians(f / 2)) * (405 / 525) / (1080 / 1920))), 1)
 def cam(c, t, t0, t1):
     if c // 1000 == 6: cc, tg, fv = GW[c % 1000]; return M.wide(cc, tg, fv)   # 셋 전신
@@ -88,7 +89,7 @@ if __name__ == '__main__':
         for n, (t0, t1, p) in enumerate(CUTS):
             if os.environ.get('CUTS_ONLY') and n not in eval(os.environ['CUTS_ONLY']): continue
             k = max(3, int((t1 - t0) / float(os.environ.get('STEP', 0.25))))
-            cs = [5000 + 10 * p + d for d in range(8)] + [6000 + g for g in range(len(GW))] if n in FULL else [b * 1000 + 10 * p + d for b in (1, 3, 4) for d in range(8)]
+            cs = eval(os.environ['ONLYC']) if os.environ.get('ONLYC') else [5000 + 10 * p + d for d in range(8)] + [6000 + g for g in range(len(GW))] if n in FULL else [b * 1000 + 10 * p + d for b in (1, 3, 4) for d in range(8)]
             for c in cs:
                 for j in range(k + 1):
                     t = min(t0 + (t1 - t0) * j / k, T - 0.01); fr.append(frame(t, c, t0, t1)); idx.append([n, c, t])
