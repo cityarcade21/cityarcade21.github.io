@@ -148,3 +148,21 @@ window.HIPDANCE=(i,t,o)=>{if(!window.DanceHips)return;const m=__S.MS[i],B=m.BB;w
   for(const s of ['l','r'])K.fk[s]=new __S.T.Vector3().copy(B['pinky_01_'+s].position).sub(B['index_01_'+s].position).normalize();K.py=B.pelvis.position.y;K.px0=B.pelvis.position.x;K.pz0=B.pelvis.position.z;__HK[i]=K}
  const H=DanceHips.HIPS;window.__hf={t,c:Object.assign({},H.c,{f:.55*(o.speed||1.5),k:1+3*(o.bounce??.5),hand:o.hand||'head'})};
  try{DanceHips.kayShake(K,{hs:1,hst:t},1/24)}finally{window.__hf=null}m.g2.updateWorldMatrix(true,true)};
+// 손을 허벅지 겉에 딱 붙이기(2026-12-14 단셀8, 사용자: 비스듬한 컷에서 베스 손이 허벅지 옆에 떠 보임).
+// HIPDANCE 뒤에 부름: 춤으로 골반·허벅지가 움직인 다음, 그 프레임의 실제 허벅지 살 표면을 찾아 손바닥을 대고 팔을 다시 푼다.
+// THIGHHAND(i,{f:허벅지 위에서 몇 할 아래, side:바깥쪽으로 돌린 비율(0=정면), gap:손바닥 띄움(팔 길이 비율), palm:손목→손바닥 가운데(팔 길이 비율)})
+window.THIGHHAND=(i,o)=>{o=o||{};const m=__S.MS[i],{T}=__S,B=m.BB,g2=m.g2;g2.updateWorldMatrix(true,true);
+ const loc=n=>g2.worldToLocal(B[n].getWorldPosition(new T.Vector3()));const inv=new T.Matrix4().copy(g2.matrixWorld).invert();
+ const {pos,nrm}=__BODY(i);const V=[],N=[];for(let j=0;j<pos.length;j+=3){V.push(g2.worldToLocal(new T.Vector3(pos[j],pos[j+1],pos[j+2])));N.push(new T.Vector3(nrm[j],nrm[j+1],nrm[j+2]).transformDirection(inv))}
+ const K={};
+ for(const s of ['l','r']){const sg=s=='l'?1:-1;const S=loc('upperarm_'+s),E0=loc('lowerarm_'+s),H0=loc('hand_'+s),L=E0.distanceTo(S)+H0.distanceTo(E0);
+  const Hp=loc('thigh_'+s),Kp=loc('calf_'+s),A=Kp.clone().sub(Hp),Al=A.length();A.normalize();const C=Hp.clone().add(A.clone().multiplyScalar(Al*(o.f??0.36)));
+  const d=new T.Vector3(sg*(o.side??0.45),0,1);d.sub(A.clone().multiplyScalar(d.dot(A))).normalize();
+  let best=-1e9,bi=-1;const band=Al*0.06;
+  for(let j=0;j<V.length;j++){const r=V[j].clone().sub(C),ax=r.dot(A);if(Math.abs(ax)>band)continue;const rad=r.clone().sub(A.clone().multiplyScalar(ax));if(rad.length()>Al*0.45)continue;
+   if(sg*(V[j].x-(Hp.x*0.35))<0)continue;const sc=rad.dot(d);if(sc>best){best=sc;bi=j}}
+  if(bi<0)continue;const P=V[bi],n=N[bi].clone();if(n.dot(d)<0.3)n.copy(d);n.normalize();
+  const hd=A.clone().sub(n.clone().multiplyScalar(A.dot(n))).add(new T.Vector3(-sg*0.12,0,0)).normalize();
+  const W=P.clone().add(n.clone().multiplyScalar(L*(o.gap??0.03))).sub(hd.clone().multiplyScalar(L*(o.palm??0.1)));
+  K[s]={t:W.sub(S).multiplyScalar(1/L).toArray(),p:[sg,-0.2,-0.5],hd:hd.toArray(),hu:n.toArray(),cl:0}}
+ IKAPPLY(i,K);if(o.avoid!==false&&window.AVOID)AVOID(i,K,{n:4})};

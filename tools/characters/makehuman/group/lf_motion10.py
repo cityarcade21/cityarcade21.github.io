@@ -124,14 +124,14 @@ def v10():
     RTH = arm([-0.03, -0.88, 0.36], [-1, 0, -0.3], [0.15, -1, 0.25], [0, 0, -1])                  # 허벅지 앞
     RPV = arm([-0.05, -0.80, 0.14], [-1, 0, -0.4], [0.5, -0.6, 0.3], [0.3, 0, -1])                  # 골반 앞(엉덩이뼈)
     DARM = {0: Q(LA('HIPR'), RA('HIPR'), (('aloof', 0.6), ('smug', 0.3))),                          # 케이: 허리
-            1: Q((L(RTH), 'soft'), (RTH, 'soft'), (('smug', 0.8), ('pout', 0.3))),                  # 베스: 허벅지
+            1: Q((L(RTH), 'flat'), (RTH, 'flat'), (('smug', 0.8), ('pout', 0.3))),                  # 베스: 허벅지
             2: Q((L(RPV), 'soft'), (RPV, 'soft'), (('smug', 0.5),))}                                 # 세리나: 골반
     DARM2 = DARM
     def fx6(sc, bi, bt, bu, ps):
         if not (3 <= bi <= 11): return ""
         t = sc.get('_t', bt) - sc['beats'][3]['t0'] if 't0' in sc['beats'][3] else sc.get('_t', bt)
         for i in range(3): ps[i]['kneeL'] = 0; ps[i]['kneeR'] = 0; ps[i]['hip'] = 0
-        return ''.join("HIPDANCE(%d,%.3f,%s);" % (i, t + 0.37 * i, json.dumps(o)) for i, o in HIPP.items())
+        return ''.join("HIPDANCE(%d,%.3f,%s);" % (i, t + 0.37 * i, json.dumps(o)) for i, o in HIPP.items()) + "THIGHHAND(1,{side:0.05,gap:0.02});"   # 베스 손을 춤 뒤 허벅지 겉에 붙임
     lk3 = {0: mid3, 1: mid3, 2: mid3}
     SCN('6 춤 타임', G3, [
         X(6, 0, cam=AIMC(1, 1.0, 0.3, fov=32), p={1: BPH}, lk={1: [0.0, 1.5, 1.6]}),
