@@ -7,7 +7,9 @@ const BDof=I=>{if(I.BD)return I.BD;I.BD={};for(const b of I.M.bones)I.BD[b.name]
 function target(I,s,g){const BD=BDof(I),sg=s==='l'?1:-1,h=n=>new T.Vector3().fromArray(BD[n].head),sh=h('upperarm_'+s),Lu=h('lowerarm_'+s).distanceTo(sh),Lf=h('hand_'+s).distanceTo(h('lowerarm_'+s)),HL=h('middle_01_'+s).distanceTo(h('hand_'+s)),V=(x,y,z)=>new T.Vector3(x,y,z);
   let rot=0;if(g.includes('@')){rot=+g.split('@')[1];g=g.split('@')[0]}
   let G;
-  if(g==='wave'){const e=sh.clone().add(V(sg*.9*Lu,-.18*Lu,.22*Lu)),w=e.clone().add(V(sg*.16*Lf,.96*Lf,.12*Lf));G={w,p:w.clone().add(V(sg*.1*HL,HL,0)),e,side:V(sg,0,0)}}
+  if(g==='wave'){const e=sh.clone().add(V(sg*.66*Lu,-.5*Lu,.48*Lu)),w=e.clone().add(V(sg*.08*Lf,.97*Lf,.1*Lf));   // 케이잭2: 위팔을 내리고 앞으로(어깨 높이 T자 → 팔꿈치가 가슴 옆)
+ G={w,p:w.clone().add(V(sg*.1*HL,HL,0)),e,side:V(sg,0,0)}}
+  if(g==='lift'){const e=sh.clone().add(V(sg*.3*Lu,-.93*Lu,.2*Lu)),w=e.clone().add(V(sg*.25*Lf,.45*Lf,.86*Lf));G={w,p:w.clone().add(V(sg*.15*HL,.5*HL,.85*HL)),e,side:V(sg,0,0)}}   // 케이잭2: 올리고 내릴 때 거치는 자세(팔꿈치 굽혀 손을 앞으로)
   if(g==='high'){const e=sh.clone().add(V(sg*.55*Lu,.75*Lu,.25*Lu)),w=e.clone().add(V(sg*.12*Lf,.98*Lf,.1*Lf));G={w,p:w.clone().add(V(sg*.05*HL,HL,0)),e,side:V(sg,0,0)}}
   if(g==='low'){const e=sh.clone().add(V(sg*.35*Lu,-.92*Lu,.15*Lu)),w=e.clone().add(V(sg*.12*Lf,.55*Lf,.8*Lf));G={w,p:w.clone().add(V(sg*.05*HL,.9*HL,.3*HL)),e,side:V(sg,0,0)}}
   if(g==='mid'){const e=sh.clone().add(V(sg*.5*Lu,-.75*Lu,.3*Lu)),w=e.clone().add(V(sg*.1*Lf,.9*Lf,.35*Lf));G={w,p:w.clone().add(V(sg*.05*HL,HL,.1*HL)),e,side:V(sg,0,0)}}
@@ -23,11 +25,14 @@ window.__ik=(I,s,g)=>{I.ikc=I.ikc||{};const key=s+g;if(I.ikc[key])return I.ikc[k
   const res=armQ(I,s,best);U.quaternion.copy(u0);L.quaternion.copy(l0);I.root.updateMatrixWorld(true);res.a=best;res.c=bc;I.ikc[key]=res;return res};
 // 손 흔들기 스타일: 두 목표 사이를 오감
 window.__WAVES={
- A:{s:'r',a:'wave@-22',b:'wave@22',hz:1.3},          // 옆으로 든 팔, 아래팔 좌우
+ A:{s:'r',a:'wave@-20',b:'wave@20',hz:1.8},          // 옆으로 든 팔, 아래팔 좌우
  B:{s:'r',a:'high@-16',b:'high@16',hz:1.1},          // 머리 위로 크게
  C:{s:'r',a:'mid@-14',b:'mid@14',hz:2.0},            // 가슴 높이 작게 빠르게
  D:{s:'both',a:'wave@-22',b:'wave@22',hz:1.4}};      // 두 손
 // I에 손 흔들기 적용(kayWalk 뒤에). k: 섞는 정도 0~1, ph: 박자 시각
 window.__wave=(I,st,ph,k,side)=>{const W=__WAVES[st],B=I.K.B;for(const s of (W.s==='both'?['r','l']:[side||W.s])){const g=x=>s==='l'?x.replace(/@(-?)/,(m,n)=>'@'+(n?'':'-')):x;const A=__ik(I,s,g(W.a)),Bq=__ik(I,s,g(W.b)),w=.5+.5*Math.sin(ph*Math.PI*2*W.hz);
-  const qu=A[0].clone().slerp(Bq[0],w),ql=A[1].clone().slerp(Bq[1],w);B['upperarm_'+s].quaternion.slerp(qu,k);B['lowerarm_'+s].quaternion.slerp(ql,k)}};
+  const qu=A[0].clone().slerp(Bq[0],w),ql=A[1].clone().slerp(Bq[1],w),U=B['upperarm_'+s].quaternion,Lq=B['lowerarm_'+s].quaternion,sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+  if(k>=1){U.copy(qu);Lq.copy(ql)}else{const M=__ik(I,s,'lift');if(k<.5){U.slerp(M[0],sm(k*2));Lq.slerp(M[1],sm(k*2))}else{U.copy(M[0]).slerp(qu,sm(k*2-1));Lq.copy(M[1]).slerp(ql,sm(k*2-1))}}
+  // 흔드는 손은 손가락을 편다(걷기의 힘 뺀 굽힘 12~24도 → 3도)
+  const sg=s==='l'?1:-1,DG=Math.PI/180;if(I.K.fk&&I.K.fk[s])['index','middle','ring','pinky'].forEach((f,i)=>{[['01',.9],['02',1.1],['03',.8]].forEach(([j,m])=>{const fb=B[f+'_'+j+'_'+s];if(fb)fb.quaternion.setFromAxisAngle(I.K.fk[s],sg*((12+4*i)*m*(1-k)+3*k)*DG)})})}};
 })();
