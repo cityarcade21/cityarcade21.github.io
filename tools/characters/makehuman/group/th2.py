@@ -39,8 +39,10 @@ def pos(i,h=None): return np.array([PL[i][0],FACEH[i] if h is None else h,PL[i][
 def gp(n): g=GG[n]; return {'l':g['l'],'r':g['r']},g['h']
 for n in ['PHONE','CALL','FACEPALM','HIPS','RUN','PALMSUP']:
   P[n],HANDS[n]=gp(n)
-P['CALL']={'l':P['D']['l'],'r':GS['arm'](json.loads(os.environ.get('CLT','[0.02,0.16,-0.08]')),[-0.6,-1,0.1],[0.05,1,0.05],[1,0,0.2])}   # 잭은 귀가 더 뒤라 손목을 뒤로(gestures CALL은 턱 앞)
-P['PHONE']={'l':P['D']['l'],'r':GS['arm'](json.loads(os.environ.get('PHT','[-0.02,-0.28,0.75]')),[-0.5,-1,0],json.loads(os.environ.get('PHD','[0.25,0.6,0.75]')),json.loads(os.environ.get('PHP','[-0.1,-0.45,0.9]')))}; HANDS['PHONE']=('relax','grip')   # 휴대폰을 세워 쥐고 화면이 얼굴 쪽(gestures PHONE은 손바닥이 위라 쟁반처럼 보임)
+P['CALL']={'l':P['D']['l'],'r':GS['arm'](json.loads(os.environ.get('CLT','[0.0,0.05,-0.2]')),json.loads(os.environ.get('CLE','[-0.3,-1,0.5]')),json.loads(os.environ.get('CLD','[0.05,1,-0.15]')),json.loads(os.environ.get('CLP','[1,0,0.2]')))}   # 잭은 귀가 더 뒤라 손목을 뒤로(gestures CALL은 턱 앞). 팔꿈치는 앞아래로
+P['PHONE']={'l':P['D']['l'],'r':GS['arm'](json.loads(os.environ.get('PHT','[0.12,-0.38,0.7]')),json.loads(os.environ.get('PHE','[-0.5,-1,0]')),json.loads(os.environ.get('PHD','[0.2,0.75,0.6]')),json.loads(os.environ.get('PHP','[0.15,0.5,-0.85]')))}; HANDS['PHONE']=('relax',os.environ.get('PHH','phone'))   # 어려운 일 22: 손바닥이 얼굴 쪽(손등이 카메라 쪽), 휴대폰은 손바닥 쪽·손가락 쪽으로 올려(PHA 1.1) 손바닥에서 띄움(PHO 0.3), 손 모양 phone(garage.js). 예전 값은 손바닥이 앞·아래를 보고 휴대폰이 손등 뒤에 붙어 갈고리처럼 보였음
+_m=json.loads(os.environ.get('MID','[[-0.3,0.0,0.25],[-0.5,-1,0.2],[0.1,0.95,0.2],[0.9,0.1,-0.3]]'))
+if _m: P['PHMID']={'l':P['D']['l'],'r':GS['arm'](*_m)}; HANDS['PHMID']=('relax','grip')   # 귀로 올리는 중간 자리(얼굴 앞을 지나가지 않게 바깥으로 돌아감)
 P['CAKE']={'l':P['D']['l'],'r':GS['arm']([-0.08,-0.42,0.62],[-0.4,-1,0],[0.1,0.3,1],[0,1,0.2])}; HANDS['CAKE']=('relax','grip')   # 컵케이크 든 손(명치 아래 앞)
 P['CAKE2']=GS['B2'](GS['arm']([0.14,-0.45,0.6],[-0.5,-1,0],[0.15,0.4,1],[0,1,0.1]),'soft'); P['CAKE2']={'l':P['CAKE2']['l'],'r':P['CAKE2']['r']}; HANDS['CAKE2']=('soft','grip')   # 두 손으로 만지작
 P['BHAND']={'l':P['D']['l'],'r':GS['arm']([-0.1,-0.55,0.75],[-0.4,-1,0.2],[0,-0.5,1],[-0.2,0,1])}; HANDS['BHAND']=('relax','open')   # 베스: 아래로 손 내밀어 케이 손 잡기
@@ -53,7 +55,10 @@ def look(i,tk,tgt,tr=0.5): LOOKK[i].append((tk,tgt,tr))
 J_,X_=3,4
 # 0~8 잭 휴대폰
 arm(J_,0,'PHONE',0.01); look(J_,0,A([1.0,0.25,-0.95]),0.01); face(J_,0,{'frown':0.4,'focus':0.4},0.01)
-arm(J_,S_[1]-0.9,'CALL',0.5); face(J_,S_[1]-0.4,{'frown':0.7,'sad':0.3},0.4); look(J_,S_[1]-0.6,A([0.4,1.4,1.0]),0.5)
+MT=json.loads(os.environ.get('MIDT','[0.9,0.3,0.62,0.4]'))
+if 'PHMID' in P: arm(J_,S_[1]-MT[0],'PHMID',MT[1]); arm(J_,S_[1]-MT[2],'CALL',MT[3])
+else: arm(J_,S_[1]-0.9,'CALL',0.5)
+face(J_,S_[1]-0.4,{'frown':0.7,'sad':0.3},0.4); look(J_,S_[1]-0.6,A([0.4,1.4,1.0]),0.5)
 arm(J_,6.6,'D',0.5); EXTRA.append((6.3,7.6,J_,'shakeslow'))
 # 8~12 픽시 지나감 → 잭이 부름
 arm(J_,8.0,'D',0.01); look(J_,8.0,'X',0.01); face(J_,8.0,{'brow':0.5,'wide':0.3},0.01)
@@ -150,8 +155,8 @@ def frame(t):
   if KNEEL0+0.3<=t<KNEEL1 and not room: post+=yog(J_,JKNEEL)
   if t>=ROOM1: post+=yog(J_,JRUN)
   ph=None
-  if t<S_[1]-0.5: ph="PROP(3,'phone','r')"
-  elif t<8.0: ph="PROP(3,'phone','r',1)"   # 귀에 댄 손·내린 손은 손바닥 쪽이 반대(머리·허벅지 쪽)
+  if t<S_[1]-float(os.environ.get('FLT','0.5')): ph="PROP(3,'phone','r',%s,%s,%s)"%(os.environ.get('FLIP0','1'),os.environ.get('PHA','1.1'),os.environ.get('PHO','0.3'))
+  elif t<8.0: ph="PROP(3,'phone','r',1,%s,%s)"%(os.environ.get('PHA','1.1'),os.environ.get('PHO','0.3'))   # 귀에 댄 손·내린 손은 손바닥 쪽이 반대(머리·허벅지 쪽)
   elif t>=ROOM1: ph="PROP(3,'bag','r')"
   post+=";"+(ph or "PROP(3,null)")
   post+=";PROP(4,'cupcake','r')" if (8.0<=t<ROOM0 or t>=ROOM1) else ";PROP(4,null)"
