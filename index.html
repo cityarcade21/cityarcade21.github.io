@@ -4967,7 +4967,7 @@ function stepWalker(dt){
 const PUNCH=window.__PU={dur:1.12,c:{r:[[-.16,-.8,.5],[.28,.9,.3]],l:[[.16,-.8,.5],[-.28,.9,.3]],tw:-14},   // 2026-12-13 사용자: 2배 느리게(.56→1.12), 가드 팔꿈치가 안으로 몰려 바깥·아래로(주먹은 볼 앞)
   
   s:{r:[[-.12,.12,1],[0,.05,1]],tw:24,lean:6},
-  list:[{r:[[-.1,.1,1],[0,.08,1]],tw:20,lean:4},{r:[[-.02,.12,1],[.05,.1,1]],tw:55,lean:15},{r:[[-.9,.1,.4],[.95,0,.3]],tw:60,lean:6},{r:[[0,-.55,.8],[.15,1,.3]],tw:30,lean:10},{weave:{dip:28,roll:25,ln:10,u:1},tw:0}],   // 어퍼컷 다음 위빙(2026-12-13 사용자 선택 B)
+  list:[{side:'l',r:[[.1,.12,1],[0,.1,1]],tw:-20,lean:4},{r:[[-.02,.12,1],[.05,.1,1]],tw:55,lean:15},{r:[[-.9,.1,.4],[.95,0,.3]],tw:60,lean:6},{r:[[0,-.55,.8],[.15,1,.3]],tw:30,lean:10},{weave:{dip:28,roll:25,ln:10,u:1},tw:0}],   // 어퍼컷 다음 위빙(2026-12-13 사용자 선택 B)
   /* 복싱 자세(2026-12-13 기술1): 시간 비율 a 가드 올리기 끝·s0 뻗기 시작·s1 뻗기 끝(맞는 순간)·h 멈춤 끝·r 거두기 끝·o 가드 내리기 시작, dip 무릎 굽힘(도)·drive 칠 때 더 낮추기·hip 골반 돌리기·wind 뒤로 감기·hunch 웅크리기·chin 턱 당기기 */
   st:{a:.2,s0:.3,s1:.42,h:.5,r:.72,o:.78,dip:12,drive:5,hip:14,wind:10,hunch:8,chin:6}};   // 사용자 선택 B(0.56초, 시안 punch_ABCD)   // 누를 때마다 잽→스트레이트→훅→어퍼컷→위빙(2026-12-11·12-13 사용자 선택)
 const _uv=new THREE.Vector3(),_uv2=new THREE.Vector3(),_uq=new THREE.Quaternion(),_uq2=new THREE.Quaternion(),_uq3=new THREE.Quaternion();
@@ -5136,8 +5136,8 @@ function kayPunch(K,w,dt){
   B.spine_02.quaternion.setFromAxisAngle(_kY,tw*.5).multiply(_uq2.setFromAxisAngle(_kX,ln*.5));B.spine_03.quaternion.multiply(_uq.setFromAxisAngle(_kY,tw*.5)).multiply(_uq2.setFromAxisAngle(_kX,ln*.5));
   if(rl){const r=rl*g*DEG;B.spine_02.quaternion.multiply(_uq.setFromAxisAngle(_kZ,r*.5));B.spine_03.quaternion.multiply(_uq.setFromAxisAngle(_kZ,r*.5));B.head.quaternion.multiply(_uq.setFromAxisAngle(_kZ,-r*.4))}
   B.head.quaternion.multiply(_uq.setFromAxisAngle(_kY,-(tw+hp)*.8)).multiply(_uq2.setFromAxisAngle(_kX,ch-ln*.6));
-  const sr=ss.r||cc.r,R0=mix(cc.r[0],sr[0],s),R1=mix(cc.r[1],sr[1],s);aimBone(K,'upperarm_r','lowerarm_r',R0,g);aimBone(K,'lowerarm_r','hand_r',R1,g);
-  if(cc.l){aimBone(K,'upperarm_l','lowerarm_l',cc.l[0],g);aimBone(K,'lowerarm_l','hand_l',cc.l[1],g)}
+  const LH=ss.side==='l',sr=LH?cc.r:(ss.r||cc.r),R0=mix(cc.r[0],sr[0],s),R1=mix(cc.r[1],sr[1],s);aimBone(K,'upperarm_r','lowerarm_r',R0,g);aimBone(K,'lowerarm_r','hand_r',R1,g);   // side:'l'이면 왼손(앞손)으로 친다(잽, 2026-12-13 사용자 선택)
+  if(cc.l){const sl=LH?ss.r:cc.l;aimBone(K,'upperarm_l','lowerarm_l',mix(cc.l[0],sl[0],s),g);aimBone(K,'lowerarm_l','hand_l',mix(cc.l[1],sl[1],s),g)}
   const fk=g;if(fk>0||K.pfk){K.pfk=fk;K.fc=-1;for(const s2 of ['l','r']){const sg=s2==='l'?1:-1;['index','middle','ring','pinky'].forEach((f,i)=>{[['01',.9],['02',1.1],['03',.8]].forEach(([j,k])=>B[f+'_'+j+'_'+s2].quaternion.setFromAxisAngle(K.fk[s2],sg*((12+4*i)*k+(70-12-4*i)*k*fk)*DEG))})}}
 }
 /* 베스 기술: 엉덩이 흔들기(2026-12-12 사용자 요청: 내린 상태에서 엉덩이를 흔들면 주변 행인이 모인다). 걷기 자세 위에 덮어쓴다.
