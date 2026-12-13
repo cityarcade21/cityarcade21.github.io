@@ -343,3 +343,11 @@
 - 극장5(2026-12-13): 사용자 답 "3 그대로" → 가슴 위치 바꾸지 않음. 모델 다시 만들지 않음
 - 극장5 천천히 일어나기(사용자 "일어나기 시작할 때 상체샷·근접샷 → 다 일어나면 풀샷"): `motion_sitvideo.py` SLOW(기본 1.8, 5.4초 뒤 시각을 늘림, SLOW=1이면 예전 10초판) → 13.06초. 컷 5.4~7.0 케이 얼굴(1007) · 7.0~8.4 베스 얼굴(1011) · 8.4~9.8 세리나 상체(2200: 2000+100×사람+10×방향+거리, 가슴 spine_03 따라감) · 9.8~11.31 케이 얼굴(1000) · 그 뒤 풀샷(0). pick `motion_sitvideo_slow_pick.json`, 소리 `CUTMOD=motion_sitvideo snd_ep1.py a.wav 13.06`. EXPO 313장 모두 0. 베스 상체 컷은 어느 방향이든 노출(570~31624)이라 얼굴로, 케이 선 상체 정면도 노출(1158)
 - 극장5 서서 가리고 대화 15초(사용자 "그냥 서서 가리고 시작 / 어떻게 된거야 / 픽시의 장난이군 / 어떻게하지 / 잭이 어떻게하겠지(케이) / 다양한 포즈 각도 근접샷 15초"): `stand_talk.py`. 대사 영어(베스 What happened? · 세리나 This is Pixie's prank. · 베스 What do we do? · 케이 Jack will figure something out., 목소리 폴더에 lines.json → tts.py). 선 키 k0~k4(시선·표정·기울기만 다르고 가리기는 STC, 베스 가슴 BSTC)를 BLEND, 입은 TALK(목소리 세기 × FACES.talk). 카메라 1000(머리 가까이)·3000(가슴 위)·4000(아래에서)+10×사람+8방향, pick `stand_talk_pick.json`, EXPO 360장 0. 베스 말하는 컷은 앞에서 노출이라 옆얼굴(1010·1017)
+
+## 극장5 → "극장6" 인수인계 (2026-12-13)
+- 브랜치 `claude/ecstatic-ptolemy-3e7ky2`. 맨몸 사진·영상 커밋 금지. 모델은 `bash rebuild_models.sh <S>`(약 5분)
+- 한 일: 가슴 위치 그대로(사용자 3) → 천천히 일어나기 13초(`motion_sitvideo.py` SLOW) 보냄 → 서서 가리고 대화 15초(`stand_talk.py`, 근접 9컷) 보냄 → 사용자 "너무 상반신만 나오면 안 되고 전신샷도 절반, 스샷부터" → 짝수 컷 전신(5000 한 사람·6000 셋) 시안 9장 보냄
+- 시안 문제: 정면·비스듬 전신은 아래 가리는 손 틈 노출(정면 케이 228·베스 267·세리나 342), 그래서 옆·뒤 각도만 남음. 컷5(베스 전신 5016)는 세리나 뒷모습에 가림. 셋 넓은 컷(6002)만 0
+- 사용자 선택 4(전부 다 하기) = ① 아래 손 고쳐 정면·비스듬 전신 ② 컷5 바꾸기 ③ 셋 넓은 위 컷 섞기. ①은 두 번 실패(위 시도들)라 "어려운 일 20 (Fable)"(session_01CejgdBXgXsRmh6chdkhMHM)에 넘김. 그 세션이 stand_talk.py 기본 CRO와 README·CHANGELOG에 적음 → 극장6은 `git fetch` 후 그 결과를 확인하고, 그 손 값으로 ②③ 하고 9컷 스크린샷부터 다시 보여 줌(사용자 "스샷부터")
+- 목소리 폴더: lines.json = [["bess","en-gb","What happened?"],["se","en-us","This is Pixie's prank."],["bess","en-gb","What do we do?"],["kay","en-us","Jack will figure something out."]] + kokoro 링크 → tts.py
+- 병렬 찍기(par.sh, 스크래치라 사라짐): spec 앞의 KEY 장(키) 다음 프레임을 4묶음(i%4)으로 나눠 각 묶음 앞에 키를 붙여 group.js 4개 동시 → q{i%4}_{i//4+NK}.png. 컷 고르기는 expo.py 최대 0 + LOG blk>0.3(가림 없음) + LOG face>0.3(얼굴이 보임)
