@@ -5,6 +5,8 @@
 import json,sys,glob,os,math
 import numpy as np, soundfile as sf
 from PIL import Image,ImageDraw,ImageFont
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import subsafe
+SHEET=len(sys.argv)>1 and sys.argv[1]!='frames'
 W,H,PH=1080,1920,int(os.environ.get('PH',1700))   # 그림 세로(2026-12-13 감독12: 1400→1700, 자막은 그림 위에 테두리 글씨)
 CH={0:['Where are we?'],1:['Where are','our clothes?'],2:['Eyes up, Kay.'],3:['They are up.'],4:['Up there.','Something laughed.'],5:['A fairy.','A tiny little thief.'],6:['So she took','our clothes.'],7:['Fire!'],8:['You missed.'],9:['The wall ate it.'],10:["Walls don't eat."],11:["She's drawing","a door."],12:['Or a trap.'],13:['Both.'],14:["Something's","in there."],15:['Kay.'],16:['...It knows','my name.']}
 WH0,WH1=99,100   # 9화는 흰빛으로 덮지 않음
@@ -26,7 +28,8 @@ def compose(pic,t,CK):
     if a<=t<b:
       f=FB
       while d.textlength(x,font=f)>820: f=ImageFont.truetype(f.path,f.size-4)
-      d.text((475,1485),x,font=f,fill='white',anchor='mm',stroke_width=5,stroke_fill='black')
+      y=subsafe.pick(p,d.textlength(x,font=f),PH,(a,x,pic if SHEET else None))   # 자막은 얼굴·가슴을 가리지 않음(2026-12-13 사용자 규칙)
+      d.text((475,y),x,font=f,fill='white',anchor='mm',stroke_width=5,stroke_fill='black')
   return im
 def sound(KK,meta):
   sr=24000; n=int(sr*meta['dur']); out=np.zeros(n); rng=np.random.default_rng(3)
