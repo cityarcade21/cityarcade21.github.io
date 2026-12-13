@@ -199,8 +199,17 @@ const FACE={gs:[],w:{},af:{},
 FACE.SET.shower=FACE.SET.word;FACE.SET.spin=FACE.SET.word;
 const K={ok:false,run:false,talk:0,ox:0,reach:0};const KR={raise:48,fwd:22,elbow:18};   // 문 모서리를 잡은 왼팔
 // 베스 어깨 무게 펴기(2026-12-13 댄스1, 신체오류수정1 shoulder_smooth.py N60 K.6 R4를 옮김): 두 팔을 머리 뒤로 들 때 겨드랑이~가슴 위 날카로운 주름을 줄임. 불러올 때 한 번만, 파일은 그대로
+// 케이 어깨 무게 펴기(2026-12-13 비키니3): 베스용 bessSmooth를 케이 몸에도. 옷은 따로 펴지 않고 가까운 몸 점 8개의 편 무게를 받음(베스 셔츠와 같은 방식, 따로 펴면 가슴을 뚫음). 펴는 자리(mk) 밖은 원래 무게
+const KSM=!/[?&]noksm/.test(location.search);
+function kayClothW(BW,m){if(!m.skinIndex)return;const P=BW.P,mk=BW.mk,ci=[];let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(let j=0;j<P.length;j++)if(mk[j]>0){ci.push(j);for(let c=0;c<3;c++){mn[c]=Math.min(mn[c],P[j][c]);mx[c]=Math.max(mx[c],P[j][c])}}
+ const R=.4;for(let j=0;j<P.length;j++)if(!(mk[j]>0)){const q=P[j];if(q[0]>mn[0]-R&&q[0]<mx[0]+R&&q[1]>mn[1]-R&&q[1]<mx[1]+R&&q[2]>mn[2]-R&&q[2]<mx[2]+R)ci.push(j)}
+ for(let i=0;i<m.pos.length;i++){const q=m.pos[i];if(!(q[0]>mn[0]-R&&q[0]<mx[0]+R&&q[1]>mn[1]-R&&q[1]<mx[1]+R&&q[2]>mn[2]-R&&q[2]<mx[2]+R))continue;const nb=[];
+  for(const j of ci){const a=P[j],dd=(a[0]-q[0])**2+(a[1]-q[1])**2+(a[2]-q[2])**2;if(nb.length<8||dd<nb[7][0]){nb.push([dd,j]);nb.sort((x,y)=>x[0]-y[0]);if(nb.length>8)nb.pop()}}
+  if(!nb.length||nb[0][0]>R*R)continue;let km=0,ws=0;const acc={};for(const [dd,j] of nb){const w=1/(Math.sqrt(dd)+.02);ws+=w;km+=mk[j]*w;for(let k=0;k<4;k++){const b=BW.SI[j*4+k],v=BW.SW[j*4+k]*w;if(v>0)acc[b]=(acc[b]||0)+v}}
+  km/=ws;if(km<.01)continue;for(const b in acc)acc[b]*=km/ws;for(let k=0;k<4;k++){const b=m.skinIndex[i*4+k],v=m.skinWeight[i*4+k]*(1-km);if(v>0)acc[b]=(acc[b]||0)+v}   /* 몸 무게(km만큼) + 옷 원래 무게(나머지) */
+  const top=Object.entries(acc).sort((x,y)=>y[1]-x[1]).slice(0,4),t=top.reduce((a,x)=>a+x[1],0);for(let k=0;k<4;k++){m.skinIndex[i*4+k]=top[k]?+top[k][0]:0;m.skinWeight[i*4+k]=top[k]?top[k][1]/t:0}}}
 function bessSmooth(d,N=60,Kk=.6,R=4){const nm=d.bones.map(b=>b.name),bi={};nm.forEach((n,i)=>bi[n]=i);const SET=['spine_02','spine_03','clavicle_l','clavicle_r','upperarm_l','upperarm_r'].filter(n=>n in bi).map(n=>bi[n]),ARM=['upperarm_l','upperarm_r','clavicle_l','clavicle_r'].filter(n=>n in bi).map(n=>bi[n]),S=SET.length;
- const MW={};for(const m of d.meshes){if(!/^(body|jacket|gown|piping|longtee)$/.test(m.name))continue;const P=m.pos,n=P.length,SI=m.skinIndex,SW=m.skinWeight,km={},grp=new Int32Array(n);let G=0;
+ const MW=d._MW={};for(const m of d.meshes){if(!/^(body|jacket|gown|piping|longtee)$/.test(m.name))continue;const P=m.pos,n=P.length,SI=m.skinIndex,SW=m.skinWeight,km={},grp=new Int32Array(n);let G=0;
   for(let i=0;i<n;i++){const k=Math.round(P[i][0]*1e4)+','+Math.round(P[i][1]*1e4)+','+Math.round(P[i][2]*1e4);grp[i]=k in km?km[k]:(km[k]=G++)}
   const nb=nm.length,Wg=new Float64Array(G*nb),cnt=new Float64Array(G);
   for(let i=0;i<n;i++){cnt[grp[i]]++;for(let j=0;j<4;j++)Wg[grp[i]*nb+SI[i*4+j]]+=SW[i*4+j]}for(let g=0;g<G;g++)for(let b=0;b<nb;b++)Wg[g*nb+b]/=cnt[g];
@@ -248,7 +257,7 @@ async function loadKay(){
  const OD='outfits/',getJ=async u=>(await fetch(OD+u+'?v=hi16')).json();   /* v: 몸·옷 파일을 한꺼번에 바꿀 때 올린다(옛 몸과 새 옷이 섞여 받아지면 숨김 번호가 어긋남) */
  // 베스 불러오기(2026-12-13 룸1009호8, 사용자 "베스 엉덩이춤 룸1009에서"): ?char=bess&fit=dress|suit|longtee. 운전 게임용 한 벌 모델(chars/bess/*_game.json)을 그대로 씀 — 옷 갈아입기·케이 얼굴 손질은 끔
  const CHB=BESS,BD='../chars/bess/',BFIT=(location.search.match(/[?&]fit=(dress|suit|longtee)\b/)||[])[1]||['dress','suit','longtee'][Math.random()*3|0];
- const [M,OL]=await Promise.all([CHB?fetch(BD+{dress:'hero_game.json',suit:'suit_game.json',longtee:'longtee_game.json'}[BFIT]+'?v=1').then(r=>r.json()).then(J=>(J.meshes=J.meshes.filter(m=>!/_seat$/.test(m.name)),bessSmooth(J),BFIT=='dress'&&bessArmFill(J),J)):getJ('base.json'),getJ('list.json')]);const g2=new T.Group();g2.scale.setScalar(0.1);g2.position.x=0.55;{let mn=1e9;for(const m of M.meshes)for(const p of m.pos)mn=Math.min(mn,p[1]);g2.position.y=-mn*0.1+0.01}g2.userData.y0=g2.userData.yb=g2.position.y;sc.add(g2);
+ const [M,OL]=await Promise.all([CHB?fetch(BD+{dress:'hero_game.json',suit:'suit_game.json',longtee:'longtee_game.json'}[BFIT]+'?v=1').then(r=>r.json()).then(J=>(J.meshes=J.meshes.filter(m=>!/_seat$/.test(m.name)),bessSmooth(J),BFIT=='dress'&&bessArmFill(J),J)):getJ('base.json').then(J=>(KSM&&bessSmooth(J),J)),getJ('list.json')]);const g2=new T.Group();g2.scale.setScalar(0.1);g2.position.x=0.55;{let mn=1e9;for(const m of M.meshes)for(const p of m.pos)mn=Math.min(mn,p[1]);g2.position.y=-mn*0.1+0.01}g2.userData.y0=g2.userData.yb=g2.position.y;sc.add(g2);
  const bones=[],BB={};for(const bd of M.bones){const bn=new T.Bone();bn.name=bd.name;const ph=bd.parent?M.bones.find(x=>x.name===bd.parent).head:[0,0,0];
   bn.position.set(bd.head[0]-ph[0],bd.head[1]-ph[1],bd.head[2]-ph[2]);if(bd.parent)BB[bd.parent].add(bn);else g2.add(bn);BB[bd.name]=bn;bones.push(bn)}
  g2.updateWorldMatrix(true,true);const skel=new T.Skeleton(bones);const L=new T.TextureLoader();const TX={};
@@ -351,6 +360,7 @@ async function loadKay(){
  const SH={},shape=n=>SH[n]||(SH[n]=getJ(n+'.json'));let worn=[],wornId=null;
  K.outfits=OL;K.wear=async id=>{const o=OL.find(x=>x.id==id)||OL[0];if(o.id==wornId)return;K.jig=null;const S=await shape(o.shape);
   const pk=v=>Array.isArray(v)?v[Math.random()*v.length|0]:v;   // 그림 이름이 목록이면 입을 때마다 하나 무작위(2026-12-08 승무원 하이힐 색)
+  if(KSM&&M._MW&&M._MW.body&&!S._ksm){S._ksm=1;for(const m of S.meshes)kayClothW(M._MW.body,m)}
   const nw=[];for(const m of S.meshes)nw.push(...await build(m,pk((o.tex||{})[m.name])));
   // 차려입은 옷 하이힐 무작위(2026-12-08 사용자): 편한 옷·맨발 옷(noBase slippers)·이미 하이힐인 옷이 아니면 75%로 바니걸 하이힐 조각을 색 4가지 중 하나로 신김
   let hz=null,hs=S.heel?S:null;   /* hs: 하이힐 조각을 가진 모양(발을 구두 속으로 넣는 footMorph를 함께 씀) */if(!S.heel&&!(S.noBase||[]).includes('slippers')&&!isComfy(o.id)&&!o.noHeel&&Math.random()<0.75){const Bs=await shape('bunny'),hm=Bs.meshes.find(m=>m.name=='heels');if(hm){nw.push(...await build(hm,pk(['kal_heels.jpg','kal_heels_black.jpg','kal_heels_red.jpg','kal_heels_nude.jpg'])));hz=Bs.heel;hs=Bs}}
@@ -451,7 +461,7 @@ async function loadKay(){
   const REFU={},REFL={};for(const s of ['l','r']){const sg=s=='l'?1:-1;REFU[s]=qa(Y,-sg*KR.fwd).multiply(qa(Z,sg*KR.raise));REFL[s]=qa(ELB[s],KR.elbow-39)}
   const L1=len('upperarm_l')*.1,L2=len('lowerarm_l')*.1,GRIP={f:[58,62,64,66],t:26},REST={f:[4,10,18,28],t:50};
   K.ik=(s,target,w,keep,pl)=>{const up=BB['upperarm_'+s],lo=BB['lowerarm_'+s];g2.updateWorldMatrix(true,true);
-   if(K.acl){const A=K.acl,S0=up.getWorldPosition(V(0,0,0)),t0=target.clone().sub(S0),dd=Math.min(Math.max(t0.length()-.075,.14),L1+L2-.004),n0=t0.normalize(),a0=(L1*L1-L2*L2+dd*dd)/(2*dd),h0=Math.sqrt(Math.max(0,L1*L1-a0*a0)),p0=(pl?pl.clone().applyQuaternion(g2.quaternion):V(s=='l'?.5:-.5,-1,-.35));p0.sub(n0.clone().multiplyScalar(p0.dot(n0))).normalize();
+   const A=K.acl||(!CHB&&KSM?[-30,.35,28]:null);if(A){/* 케이는 늘 켬(2026-12-13 비키니3, 베스 웨이브 값) */const S0=up.getWorldPosition(V(0,0,0)),t0=target.clone().sub(S0),dd=Math.min(Math.max(t0.length()-.075,.14),L1+L2-.004),n0=t0.normalize(),a0=(L1*L1-L2*L2+dd*dd)/(2*dd),h0=Math.sqrt(Math.max(0,L1*L1-a0*a0)),p0=(pl?pl.clone().applyQuaternion(g2.quaternion):V(s=='l'?.5:-.5,-1,-.35));p0.sub(n0.clone().multiplyScalar(p0.dot(n0))).normalize();
     const el=Math.asin(Math.min(1,Math.max(-1,n0.clone().multiplyScalar(a0).add(p0.multiplyScalar(h0)).normalize().y)))/D2R,cc=Math.max(0,Math.min(A[2],(el-A[0])*A[1]))*w;   // 쇄골 자동 올림(2026-12-13 댄스1, kayShake AUTOCL와 같은 식): 위팔이 든 각도만큼 어깨를 올려 겨드랑이가 꼬집히지 않게. K.acl=[시작 도, 비율, 최대 도]
     if(cc>.5){BB['clavicle_'+s].quaternion.multiply(new Q4().setFromAxisAngle(V(0,0,1),(s=='l'?1:-1)*cc*D2R));g2.updateWorldMatrix(true,true)}}
    const S=up.getWorldPosition(V(0,0,0)),tv=target.clone().sub(S),dn=tv.clone().normalize(),d=Math.min(Math.max(tv.length()-.075,.14),L1+L2-.004);

@@ -8,7 +8,7 @@ await p.goto('http://127.0.0.1:8811/room1009/?dbg&outfit='+(process.env.OUTFIT||
 await p.waitForFunction(()=>window.K&&K.ok,null,{timeout:90000});
 await p.evaluate(()=>{document.getElementById('title').style.display='none';document.getElementById('kcv').style.opacity=1;
  for(const id of ['corr','doorL','door','btn','hint','msg'])try{const e=document.getElementById(id);if(e)e.style.visibility='hidden'}catch(e){}K.start()});
-await p.waitForTimeout(1500);
+await p.waitForTimeout(4000);
 const ok=await p.evaluate(([g,ry])=>{if(!R9.GEST[g])return 'no '+g;K.g.rotation.y=ry*Math.PI/180;R9.GEST[g](6000);return 'ok'},[s.g,s.ry]);
 console.log(i,s.g,ok);await p.waitForTimeout(s.ms||2200);
 await p.screenshot({path:`${out}_${i}.png`,clip:s.c});await p.close()}
