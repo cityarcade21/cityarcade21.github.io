@@ -4,6 +4,12 @@
 2026-12-04에 사용량을 줄이려고 짧게 나눴습니다. **이 문서만 읽고 시작하고, 아래 "주제별 문서"는 그 주제를 고칠 때만 읽습니다.**
 
 
+## 케이배스 팔자주름개선1 → "케이표정개선1" 인수인계 (2026-12-13)
+- 브랜치 `claude/dreamy-brown-anws1u`. 팔자주름 펴기 끝: 케이·베스(0.409 배포·실제 주소 파일 같음 확인) + 잭·픽시·네이비스·딥다크·세리나·오딘, 카드 사진 8장, 딥다크 점 자국 지움 → 커밋 c7ea6ed 배포 요청함(반영 확인 아직: `curl https://cityarcade21.com/chars/deepdark/body.jpg | md5sum`과 `git show c7ea6ed:chars/deepdark/body.jpg | md5sum` 비교, 카드 img/chars/*.webp도). 블랙레이(바이저)·오크(나무)는 뺌, 오딘은 콧수염이 그림에 있어 모양만
+- 도구 `tools/characters/makehuman/nasolabial.py`: 모양(`<json> <json> 0.8 6`, 법선은 원래 값 + 바뀐 만큼), `tex <jpg> <jpg> 1 75 3 20 86`(딥다크는 입술 반폭 108), `spots <jpg> <jpg> 7 10`. 얼굴 점은 MakeHuman 공통 UV로 고름(rot() 좌표)
+- 얼굴 확인 사진: `tools/characters/mouth_test.html`(서버 8802)을 playwright로 열고 `__mt.sheet([{cells:[{id,zoom,yaw,open,round}]}],w,h)`. 다른 json·텍스처는 page.route로 `/chars/<id>/*game.json`·`body.jpg`를 바꿔 끼움. Room1009 얼굴은 `tools/room1009/motion_pose_shot.js`(cam {d:.75,y:1.5,ly:1.48})
+- **케이표정개선1 할 일(사용자 요청 "케이표정개선1 세션 만들고 이어서")**: 케이 표정 개선. 먼저 지금 케이 표정(게임 mouth.js 입 벌림·Room1009 얼굴 morph: eye-*-closure/slit, eyebrows-*, mouth-corner-puller/elevation/depression/pursing/compression)을 한 장에 찍어 보여 주고, 고칠 곳을 번호로 고르게 한 뒤 후보 A~D(한 장에 나란히, 390×844 세로, 배율 2, 파일 이름에 한국 시간)
+
 ## 세리나비키니5 (2026-12-13) — 케이 옷 남은 흠 3가지 끝
 - 브랜치 `claude/sweet-cerf-ya05l9`. ① 반바지 밑단(뒤는 없어짐, 앞 안쪽은 작게 남음) ② 오프숄더 니트 밑단 흰 선 ③ 군복 벨트 뒤 끊김을 고치고 배포 요청 보냄. 방법·값은 CHANGELOG "세리나비키니5" 줄. 앞 배포(0.406, 세리나비키니4 ②~⑦)는 실제 주소 반영 확인함
 - 남은 흠: 반바지 앞 안쪽 밑단 작은 톱니, 베스 롱드레스 어깨(그대로 둠), 롱드레스 뒤 겨드랑이 소매 그늘, 후디 뒤 밑단 가운데 아주 작은 홈, 니트 등 위쪽 작은 무늬 없는 세모 1개. (니트·후디 등 가운데 얼룩·틈은 고침, 후디·칵테일 밑단 틈은 없음을 확인)
