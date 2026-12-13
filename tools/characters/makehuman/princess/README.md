@@ -156,3 +156,8 @@
 - 드레스: `game/` 그대로 `chars/bess/`에 복사 → `python3 seat_skirt.py chars/bess/hero_game.json <임시.json> B` → `python3 add_seat_mesh.py chars/bess/hero_game.json <임시.json>`(gown_seat 조각 추가. 게임은 걷는 베스는 _seat 조각을 빼고, 운전석 베스는 gown 대신 gown_seat)
 - 정장: `KEEPBODY=1 python3 make_princess.py <작업>/n <작업>/gs looks/game.json` → `<작업2>/n`·`<작업2>/out`을 n·gs로 연결 → `HEELS=kal_heels_black.jpg python3 kay_outfit_fit.py <작업2> suit_01 p_suit.json` → gs에서 `TARGET='{"body":5600,"hair":1200,"eyes":320,"tiara":1200,"jacket":2600,"sshirt":700,"skirt":1000,"heels":500}' COVERS=jacket,sshirt,skirt,heels NORMAL_MESHES=body,jacket python3 ../decimate.py p_suit.json suit_tmp.json` → `LIPS=0 BROW=1 python3 ../textures_game.py suit_tmp.json <출력>` → `python3 ../outfits/game_skirt_sit.py <출력>/hero_game.json <출력>/hero_game.json skirt` → json에 `"heel":{"foot":40,"toe":40,"lift":0.0545}` 넣어 `chars/bess/suit_game.json`, 그림 jacket·sshirt·skirt·heels.jpg 복사(몸·머리·눈·티아라 그림은 드레스와 같은 파일). 삼각형 13,716
 - 카드 사진 `img/chars/bess.webp` = `node tools/characters/card_photo.js bess <png>`(드레스)
+
+## 주름 펴기 (2026-12-14 배스얼굴개선1, 사용자 선택 C)
+
+- `make_princess.py` 끝에서 저절로 `../nasolabial.py`(모양 1.0 16 75, 텍스처 tex 1 90 3 26 86)를 돌린다. 감독판 콘크리트 방 조명에서 팔자·입가 골이 주름처럼 보이던 것
+- 게임 베스(chars/bess/)는 0.409에서 게임 모델에 따로 폈으므로, 게임용으로 다시 만들 때는 `NOWRINKLE=1`로 끈다(두 번 펴지 않게)

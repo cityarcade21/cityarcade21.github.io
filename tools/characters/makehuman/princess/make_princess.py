@@ -314,3 +314,10 @@ if L['head'] != 1:   # 머리 크기: 머리뼈에 묶인 만큼만 목 위 기�
         for mo in m.get('morph', {}).values(): mo['d'] = np.round(np.array(mo['d'], float).reshape(-1, 3) * k_[np.array(mo['i'], int)][:, None], 4).ravel().tolist()
 json.dump(B, open(OUT + '/princess.json', 'w'), separators=(',', ':')); os.remove(OUT + '/gown_raw.json')
 print('princess', os.path.basename(LOOKF), {m['name']: len(m['idx']) // 3 for m in B['meshes']})
+# 주름 펴기(2026-12-14 배스얼굴개선1, 사용자 선택 C): 감독판 콘크리트 방 조명에서 팔자·입가 골이 주름처럼 보여 모양·피부 그림을 편다.
+# 게임 베스(chars/bess/)는 0.409에서 따로 폈으므로 게임용으로 다시 만들 때 두 번 펴지 않으려면 NOWRINKLE=1
+if os.environ.get('NOWRINKLE') != '1':
+    import subprocess
+    NL = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'nasolabial.py')
+    subprocess.run([sys.executable, NL, OUT + '/princess.json', OUT + '/princess.json', '1.0', '16', '75'], check=True)
+    subprocess.run([sys.executable, NL, 'tex', OUT + '/p_body.jpg', OUT + '/p_body.jpg', '1', '90', '3', '26', '86'], check=True)

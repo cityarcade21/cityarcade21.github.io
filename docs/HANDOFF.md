@@ -4,6 +4,10 @@
 2026-12-04에 사용량을 줄이려고 짧게 나눴습니다. **이 문서만 읽고 시작하고, 아래 "주제별 문서"는 그 주제를 고칠 때만 읽습니다.**
 
 
+## 배스얼굴개선1 (2026-12-14)
+- 브랜치 `claude/stoic-planck-bzo5j7`. **감독판 베스 주름 펴기 C 넣음**: `princess/make_princess.py` 끝에서 저절로 nasolabial.py가 돈다(게임용으로 다시 만들 때는 `NOWRINKLE=1`). 감독판 세션은 group README 순서대로 베스를 다시 만들면 저절로 들어감
+- 게임 베스 얼굴 후보(①피부 ②볼 ③표정 ④턱, 각 A~D)는 시안만 보냄, 사용자 답 없음 → 하지 않음. 도구 `tools/characters/makehuman/bess_face.py`(skin·blush·morph(케이 표정 morph를 UV로 옮김)·jaw). 넣으려면 옷 3벌 json(hero·suit·longtee_game)에 같이 넣고 index.html kayFace의 `M.fid!=='kay'` 조건을 베스까지 넓혀야 함
+
 ## 케이배스 팔자주름개선1 → "케이표정개선1" 인수인계 (2026-12-13)
 - 브랜치 `claude/dreamy-brown-anws1u`. 팔자주름 펴기 끝: 케이·베스(0.409 배포·실제 주소 파일 같음 확인) + 잭·픽시·네이비스·딥다크·세리나·오딘, 카드 사진 8장, 딥다크 점 자국 지움 → 커밋 c7ea6ed 배포 요청함(반영 확인 아직: `curl https://cityarcade21.com/chars/deepdark/body.jpg | md5sum`과 `git show c7ea6ed:chars/deepdark/body.jpg | md5sum` 비교, 카드 img/chars/*.webp도). 블랙레이(바이저)·오크(나무)는 뺌, 오딘은 콧수염이 그림에 있어 모양만
 - 도구 `tools/characters/makehuman/nasolabial.py`: 모양(`<json> <json> 0.8 6`, 법선은 원래 값 + 바뀐 만큼), `tex <jpg> <jpg> 1 75 3 20 86`(딥다크는 입술 반폭 108), `spots <jpg> <jpg> 7 10`. 얼굴 점은 MakeHuman 공통 UV로 고름(rot() 좌표)
