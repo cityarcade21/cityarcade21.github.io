@@ -54,7 +54,8 @@
   "eyes/r-eye-eyefold-convex": 0.85,
   "eyes/l-eye-scale-incr": 0.255,
   "eyes/r-eye-scale-incr": 0.255,
-  "breast/breast-dist-decr": 1.0
+  "breast/breast-dist-decr": 1.0,
+  "breast/breast-trans-up": 0.615
  },
  "parts": [
   {
