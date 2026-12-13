@@ -69,12 +69,15 @@ const scene={people,title:'',rise:0,nofloor:1,cam:{z:40,y:13,ly:10,fov:34}};
    K.root.position.copy(rp);K.root.rotation.y=ry;P.R=R;P.TR=track[id]}},track);
  await p.evaluate(({DUR,SUB,CUTS,COAT,CLOSE})=>{const G=__GP,FIST=[90,95,100,105],sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x),Lr=(a,b,k)=>({r:a.r+(b.r-a.r)*k,f:a.f+(b.f-a.f)*k,e:a.e+(b.e-a.e)*k,t:a.t+(b.t-a.t)*k}),S=Math.sin;
   const gp=(P,s,c)=>{const T=P.GT,x=c*4,i=Math.min(3,Math.floor(x)),u=x-i,a=T[i][s],b=T[i+1][s];return {...Lr(a,b,u),pull:a.pull&&b.pull?{bi:a.pull.bi,d:a.pull.d.map((v,j)=>v+(b.pull.d[j]-v)*u)}:null}};
+  // 서로 눈 바라보기: 상대 머리 쪽으로 고개 돌림·숙임을 매 프레임 계산(2026-12-13 사용자 "시선처리 서로를 바라보기"). 머리 높이 15.45, 앞=+Z, 숙임+ 아래, 돌림+ 왼쪽(+X)
+  const aim=P=>{const Q=G.P.find(q=>q!==P),r=P.K.root,o=Q.K.root,ry=r.rotation.y,dx=o.position.x-r.position.x,dz=o.position.z-r.position.z,lx=dx*Math.cos(ry)-dz*Math.sin(ry),lz=dx*Math.sin(ry)+dz*Math.cos(ry),d=Math.hypot(lx,lz);
+   return [-Math.atan2(o.position.y-r.position.y,d)*180/Math.PI,Math.atan2(lx,lz)*180/Math.PI]};
   window.__frame=t=>{for(const P of G.P){const W=P.W,o=P.o,ph=o.t;const cc=o.id==='ember'?sm((t-COAT-.1)/.8)*(1-sm((t-CLOSE)/.7)):0,gw={l:0,r:0};let arms={l:P.R.l,r:P.R.r},h=[0,0,0],sp=[0,0,0],mv=[0,0];
     for(const e of P.TR){if(t<e.t)break;const k=sm((t-e.t)/e.d);h=h.map((x,i)=>x+(e.h[i]-x)*k);sp=sp.map((x,i)=>x+(e.sp[i]-x)*k);mv=mv.map((x,i)=>x+(e.mv[i]-x)*k);
      for(const s of ['l','r']){const a=e[s+'P']==='GRIP'?gp(P,s,cc):e.arms[s]?e[s+'P']:P.R[s];arms[s]=Lr(arms[s],a,k);gw[s]+=((e[s+'P']==='GRIP'?1:0)-gw[s])*k}}
     let op=0,rd=0;for(const c of P.clips){const i=Math.floor((t-c.s)*60);if(i>=0&&i<c.tr.open.length){op=c.tr.open[i];rd=c.tr.round[i]}}
     const talk=op>0?2.5*op:0,idle=[.6*S(t*1.1*Math.PI+ph),.7*S(t*.9*Math.PI+ph+1)];
-    W.pl=arms.l;W.pr=arms.r;const h0=o.head||[0,0,0],s0=o.spine||[0,0,0];W._x={head:[h0[0]+h[0]+talk,h0[1]+h[1],h0[2]+h[2]+idle[1]],spine:[s0[0]+sp[0],s0[1]+sp[1],s0[2]+sp[2]+idle[0]],hand:o.id==='ember'&&(gw.l||gw.r)?{l:FIST.map(x=>7+(x-7)*gw.l),r:FIST.map(x=>7+(x-7)*gw.r)}:undefined};
+    W.pl=arms.l;W.pr=arms.r;const h0=o.head||[0,0,0],s0=o.spine||[0,0,0];const A=aim(P);W._x={head:[h0[0]+h[0]+talk+A[0]-(s0[0]+sp[0]),h0[1]+h[1]+A[1],h0[2]+h[2]+idle[1]],spine:[s0[0]+sp[0],s0[1]+sp[1],s0[2]+sp[2]+idle[0]],hand:o.id==='ember'&&(gw.l||gw.r)?{l:FIST.map(x=>7+(x-7)*gw.l),r:FIST.map(x=>7+(x-7)*gw.r)}:undefined};
     P.K.root.position.x=(o.x||0)+mv[0];P.K.root.position.z=(o.z||0)+mv[1];
     if(o.id==='ember'){const key=cc+','+gw.l+','+gw.r;if(key!==P.co){const pl={};for(const s of ['l','r']){const q=gp(P,s,cc).pull;if(q)pl[s]={bi:q.bi,d:q.d.map(x=>x*gw[s])}}CoatOpen.set(P,cc,pl);P.co=key}W.fin=7+93*Math.max(gw.l,gw.r)}
     G.poseX(P.K,W,o.t+t,null,0);if(o.id==='ember')CoatOpen.thumb(G,P,gw);if(P.mo)P.mo.set(op,rd)}
