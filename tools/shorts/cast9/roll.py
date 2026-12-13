@@ -7,6 +7,8 @@ HERE=os.path.dirname(os.path.abspath(__file__))
 # 인물별 게임 목소리(tools/voice/<id>_lines.py와 같은 값), 이름표, 색
 VO={'blackred':(('am_puck',.5,'am_fenrir',.5),1.08),'jack':('am_onyx',1.0),'kay':('af_bella',1.05),'pixie':('af_jessica',1.1),
     'navis':('af_kore',.92),'deepdark':('af_nicole',.9),'ember':('af_sarah',1.0),'oak':('bm_george',.86),'bess':(('bf_isabella',.5,'af_nicole',.5),.88)}
+EN=os.environ.get('EN')=='1'   # 영어판: EN=1 이면 자막·이름·제목을 영어로(2026-12-13 사용자)
+NAME_EN={'blackred':'Black Ray','jack':'Jack','kay':'Kay','pixie':'Pixie','navis':'Navis','deepdark':'Deepdark','ember':'Serena','oak':'Oak','bess':'Bess'}
 NAME={'blackred':'블랙레이','jack':'잭','kay':'케이','pixie':'픽시','navis':'네이비스','deepdark':'딥다크','ember':'세리나','oak':'오크','bess':'베스'}
 COL={'blackred':(225,30,45),'jack':(40,150,255),'kay':(255,90,150),'pixie':(185,110,255),'navis':(60,120,230),'deepdark':(140,70,220),'ember':(255,120,20),'oak':(90,180,60),'bess':(240,185,60)}
 # 대사: 인물, 영어(목소리), 한글 자막, 옵션(gap 앞 쉼, cut 이 비율까지만 틀고 끊김 = 다음 사람이 끼어듦, shot wide/close/whip)
@@ -63,27 +65,29 @@ def compose(W,FT):
         t=n/FPS
         if t>=black or not os.path.exists(f'{W}/raw/{n:05d}.png'):   # 검은 화면 "시간 초과"
             im=Image.new('RGBA',(1080,1920),(6,6,10,255));d=ImageDraw.Draw(im);a=min(1,(t-black)/.12);sz=int(150*(1+.5*(1-a)))
-            d.text((540,880),'시간 초과',font=ImageFont.truetype(KB,sz),fill=(255,60,70),anchor='mm',stroke_width=6,stroke_fill=(0,0,0))
-            d.text((540,1030),'블랙레이 소개는 다음 기회에…',font=ImageFont.truetype(K9,50),fill=(220,225,240),anchor='mm')
+            d.text((540,880),"TIME'S UP" if EN else '시간 초과',font=ImageFont.truetype(KB,sz),fill=(255,60,70),anchor='mm',stroke_width=6,stroke_fill=(0,0,0))
+            d.text((540,1030),"Black Ray's intro… next time!" if EN else '블랙레이 소개는 다음 기회에…',font=ImageFont.truetype(K9,50),fill=(220,225,240),anchor='mm')
             l=cur(t)
-            if l and l['shot']=='black':d.text((540,1560),l['ko'],font=ImageFont.truetype(K9,64),fill=(255,255,255),anchor='mm',stroke_width=7,stroke_fill=(0,0,0));d.text((540,1640),l['en'],font=ImageFont.truetype(K9,32),fill=(200,215,255),anchor='mm',stroke_width=4,stroke_fill=(0,0,0))
+            if l and l['shot']=='black' and EN:d.text((540,1560),l['en'],font=ImageFont.truetype(K9,64),fill=(255,255,255),anchor='mm',stroke_width=7,stroke_fill=(0,0,0))
+            elif l and l['shot']=='black':d.text((540,1560),l['ko'],font=ImageFont.truetype(K9,64),fill=(255,255,255),anchor='mm',stroke_width=7,stroke_fill=(0,0,0));d.text((540,1640),l['en'],font=ImageFont.truetype(K9,32),fill=(200,215,255),anchor='mm',stroke_width=4,stroke_fill=(0,0,0))
             if t>T['total']-1.0:d.text((540,1800),'cityarcade21.github.io',font=ImageFont.truetype(K9,44),fill=(235,242,255),anchor='mm')
         else:
             im=Image.open(f'{W}/raw/{n:05d}.png').convert('RGBA')
             top=Image.new('RGBA',(1080,380),(5,8,20,0));g=Image.linear_gradient('L').rotate(180).resize((1080,380));top.putalpha(Image.eval(g,lambda v:int(v*.5)));im.alpha_composite(top)
             bot=Image.new('RGBA',(1080,700),(5,8,20,0));g=Image.linear_gradient('L').resize((1080,700));bot.putalpha(Image.eval(g,lambda v:int(v*.8)));im.alpha_composite(bot,(0,1220))
-            d=ImageDraw.Draw(im);d.text((540,215),'CITY ARCADE 출연진 소개',font=ImageFont.truetype(K9,42),fill=(235,240,255),anchor='mm',stroke_width=4,stroke_fill=(5,8,20))
+            d=ImageDraw.Draw(im);d.text((540,215),'CITY ARCADE Cast Intro' if EN else 'CITY ARCADE 출연진 소개',font=ImageFont.truetype(K9,42),fill=(235,240,255),anchor='mm',stroke_width=4,stroke_fill=(5,8,20))
             l=cur(t)
             if l:
-                col=COL[l['id']];nm=NAME[l['id']];f=ImageFont.truetype(K9,44);w=d.textlength(nm,font=f)+56
+                col=COL[l['id']];nm=(NAME_EN if EN else NAME)[l['id']];f=ImageFont.truetype(K9,44);w=d.textlength(nm,font=f)+56
                 d.rounded_rectangle((540-w/2,1395,540+w/2,1465),radius=35,fill=col+(255,));d.text((540,1430),nm,font=f,fill=(255,255,255),anchor='mm')
-                f=ImageFont.truetype(K9,64);words=l['ko'].split(' ');rows=[''];
+                f=ImageFont.truetype(K9,64);words=((l['en']+('—' if l['ko'].endswith('—') else '')) if EN else l['ko']).split(' ');rows=[''];
                 for wd in words:
                     s=(rows[-1]+' '+wd).strip()
                     if d.textlength(s,font=f)>960:rows.append(wd)
                     else:rows[-1]=s
                 y=1545
                 for r in rows:d.text((540,y),r,font=f,fill=(255,255,255),anchor='mm',stroke_width=7,stroke_fill=(0,0,0));y+=82
+                if EN:return im.convert('RGB').save(f'{W}/frames/f_{n:05d}.jpg',quality=90) or n
                 fe=ImageFont.truetype(K9,30);en=l['en']+('—' if l['ko'].endswith('—') else '')
                 ws=en.split(' ');er=['']
                 for wd in ws:
