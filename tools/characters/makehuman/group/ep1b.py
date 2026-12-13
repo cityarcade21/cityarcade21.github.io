@@ -1,5 +1,5 @@
 # 1화 새판 "깨어남" 사진(2026-12-13 촬영10): 셋이 바닥에 쓰러져 자다가 깨어나 옷이 없음을 알고 손으로 가리며 일어남
-# python3 ep1b.py <out.json> [컷 번호들 0,3,..]  → HELPX="$(cat fx_ep2.js wrist.js gest_hands.js wake.js)" python3 mk_ep1.py <makehuman> out.json spec.json → group.js(VW 1080 VH 1400)
+# python3 ep1b.py <out.json> [컷 번호들 0,3,..]  → HELPX="$(cat fx_ep2.js wrist.js gest_hands.js wake.js haircol.js)" python3 mk_ep1.py <makehuman> out.json spec.json → group.js(VW 1080 VH 1400)
 # 0 케이 1 베스 2 세리나. 몸 방향은 g2 기준(x 인물 왼쪽, y 위, z 앞), pelvis=[축,각도]. 배경은 1화와 같은 콘크리트 방
 import json, sys, os
 
@@ -86,6 +86,8 @@ def S(title, place, bodies, cam, tgt, fov, covers=(), stand=None, aim=None):
     for i, b in enumerate(bodies):
         if b is not None: post += f"BODY({i},{json.dumps(b)});"
     for c in covers: post += c
+    for i, b in enumerate(bodies):   # 누운 사람 머리카락이 팔을 뚫지 않게(haircol.js가 있을 때만, 2026-12-13 어려운 일 17)
+        if b is not None: post += f"window.HAIRCOL&&HAIRCOL({i});"
     if os.environ.get('EXPO'): post += 'EXPO();'
     if aim: post += ('AIML' if len(aim) > 5 else 'AIM') + '(%d,%s,%s,%s,%s);' % tuple([aim[0], json.dumps(aim[1]), json.dumps(aim[2]), aim[3], aim[4]])
     poses = []
