@@ -146,7 +146,7 @@ for (sc, bi, off, kind) in SFX[V]:
     elif kind == 'jump': N = int(0.25 * SR); xx = np.arange(N) / SR; x = 0.5 * np.sin(2 * np.pi * 70 * xx) * np.exp(-xx * 18); put(t0 + 0.68, x); x = None
     elif kind == 'rumble':
         d = s['t1'] - s['t0']; dd = [q for q in scenes if q[1] <= s['t0'] + 1e-6][-1][2]; N = int(dd * SR); xx = np.arange(N) / SR
-        x = lpf(noise(dd), 400) * 6 * (0.6 + 0.4 * np.sin(2 * np.pi * 0.35 * xx)) * np.minimum(1, xx / 1.0) * np.minimum(1, (dd - xx) / 1.0)
+        x = lpf(noise(dd), 400) * 1.6 * (0.6 + 0.4 * np.sin(2 * np.pi * 0.35 * xx)) * np.minimum(1, xx / 1.0) * np.minimum(1, (dd - xx) / 1.0)
     elif kind == 'shimmer':
         N = int(5.0 * SR); xx = np.arange(N) / SR; x = sum(np.sin(2 * np.pi * NOTE(s_) * xx) for s_ in (15, 19, 22, 27)) * 0.02 * np.minimum(1, xx / 2) * np.minimum(1, (5 - xx) / 1)
     elif kind == 'chime':
@@ -163,7 +163,8 @@ for s in segs:
     if s['black']:
         i0, i1 = int(s['t0'] * SR), int(s['t1'] * SR); r = np.linspace(1, 0.15, i1 - i0); a[i0:i1] *= r
 end = int(DUR * SR); a = a[:end]; a[-int(1.5 * SR):] *= np.linspace(1, 0, int(1.5 * SR))
-a = a / (np.abs(a).max() + 1e-9) * 0.92
+vp = np.percentile(np.abs(vox[np.abs(vox) > 1e-4]), 99.5) if (np.abs(vox) > 1e-4).any() else 1.0
+a = np.tanh(a / vp * 0.8) * 0.95   # 목소리 기준으로 맞추고 넘치는 효과음은 부드럽게 눌러 줌
 sf.write(OUT + '.wav', a.astype(np.float32), SR)
 subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', tmp, '-i', OUT + '.wav', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', OUT], check=True)
 os.remove(tmp); os.remove(OUT + '.wav'); print(OUT, round(DUR, 2))
