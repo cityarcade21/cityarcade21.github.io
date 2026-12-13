@@ -1,7 +1,7 @@
-# 극장판 2회 "연락이 안 돼"(극장8, 34초 세로 1080×1920). 대본 README "극장판 2·3회 대본". 0 케이 1 베스 2 세리나 3 잭 4 픽시(게임 모델)
+# 극장판 2회 "연락이 안 돼"(극장8, 34초 세로 1080×1920). 대본 README "극장판 2·3회 대본". 0 케이 1 베스 2 세리나 3 잭 4 픽시(고해상도 pixie_hi/pixie.json, 표정 있음)
 # python3 th2.py <out.json> <목소리 폴더> meta | all | t1,t2,..
 # → HELPX="$(cat wrist.js gest_hands.js fx_th1.js garage.js)" python3 mk_ep1.py <makehuman> out.json spec.json
-# → GNOSELF=1 GD=<makehuman>/gallery MHDIRS=<S>/m/kei,<S>/m/bess,<S>/m/ser,<S>/m/jack,<S>/m/pixie MODELS=dressed.json,dressed.json,dressed.json,jack.json,pixie_game.json VW=1080 VH=1920 node group.js ..
+# → GNOSELF=1 GD=<makehuman>/gallery MHDIRS=<S>/m/kei,<S>/m/bess,<S>/m/ser,<S>/m/jack,<S>/m/pixie_hi MODELS=dressed.json,dressed.json,dressed.json,jack.json,pixie.json VW=1080 VH=1920 node group.js ..
 import json,math,sys,glob,os
 import numpy as np, soundfile as sf
 G=os.path.dirname(os.path.abspath(__file__))
@@ -65,7 +65,7 @@ EXTRA.append((S_[3]+0.2,S_[3]+1.4,X_,'shakeslow'))
 KNEEL0=S_[4]-0.6; KNEEL1=25.6
 arm(J_,KNEEL0,'KNEEH',0.4); face(J_,S_[4],{'sad':0.4,'focus':0.4},0.3); look(X_,S_[4]+0.3,'J',0.4)
 # 18~26 픽시 털어놓음
-look(X_,S_[5]-0.3,A([0.55,0.9,1.0]),0.4); face(X_,S_[5],{'sad':0.8},0.4); look(X_,S_[6]-0.2,'J',0.4); face(X_,S_[6],{'sad':0.6,'frown':0.2},0.4)
+look(X_,S_[5]-0.3,A([0.55,0.9,1.0]),0.4); face(X_,S_[5],{'sad':0.45,'blink':0.25},0.4); look(X_,S_[6]-0.2,'J',0.4); face(X_,S_[6],{'sad':0.6,'frown':0.2},0.4)
 face(J_,S_[5]+0.5,{'wide':0.6},0.3)
 # 26~29 잭 얼굴 굳음
 face(J_,S_[7]-0.4,{'frown':0.6,'wide':0.4,'sad':0.3},0.3); look(J_,S_[7]-0.3,A([0.3,1.5,3.0]),0.4)
