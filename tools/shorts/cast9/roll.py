@@ -108,7 +108,7 @@ def audio(W):
     for k,l in enumerate(LN):
         v,sr=sf.read(l['wav']);v=v.mean(1) if v.ndim>1 else v;v=np.interp(np.arange(int(len(v)*Rr/sr))/Rr*sr,np.arange(len(v)),v)
         add(vo,l['s'],v/np.abs(v).max()*.85)
-        if k and l['id']!=LN[k-1]['id'] and l['shot']!='black':add(fx,l['s']-.4,whoosh(.4 if l['shot']=='whip' else .6),.125 if l['shot']=='whip' else .075)   # 전환 소리 25%(2026-12-13 사용자: 50%에서 한 번 더 절반)
+        if k and l['id']!=LN[k-1]['id'] and l['shot']!='black':add(fx,l['s']-.4,whoosh(.4 if l['shot']=='whip' else .6),.031 if l['shot']=='whip' else .019)   # 전환 소리: 앞 판의 25%(2026-12-13 사용자)
     add(fx,black,buzz(),.6)
     fx=fx/max(1e-6,np.abs(fx).max())*.35;mix=vo+fx;mix/=max(1,np.abs(mix).max()/.95);sf.write(W+'/audio.wav',mix[:int(T['total']*Rr)],Rr)
 if __name__=='__main__':
