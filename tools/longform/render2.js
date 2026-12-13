@@ -71,7 +71,7 @@ await p.evaluate(async([POSE,tl,W,H,FE])=>{const T=THREE,sc=window.__scene,{QS,k
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
   const L=tl.L.filter(e=>e.who||e.act),SEC=tl.L.filter(e=>e.sec);
   const NAME={j:['JACK','#5aa9ff'],o:['OAK','#9ad65a'],p:['PIXIE','#bfeaff'],jo:['JACK·OAK','#ffd34a']};
-  const CAP={5:'칭찬…인가?',6:'보습 비결',9:'동전 실종',10:'모르는 척',12:'배신자 나무',15:'진지함',17:'정신 승리',20:'전과 있음',24:'도토리 경계 중',30:'웃었음',33:'명언',37:'오픈카의 꿈',43:'공손한 사과',47:'인정',53:'폭탄 선언',54:'동시 반응',55:'과학 (?)',57:'반짝이 테러',58:'칭찬 맞음',64:'쿨하게 수용',65:'칭찬… 맞죠?',69:'고민 중…',70:'동전은 안 돌려줌'};
+  const CAP={5:'A compliment...?',6:'Skincare secret',9:'Coin: missing',10:'Playing dumb',12:'Traitor tree',15:'Dead serious',17:'Denial',20:'Prior record',24:'Acorn alert',30:'He smiled',33:'Wise words',37:'Convertible dreams',43:'Polite apology',47:'Confirmed',53:'Bombshell',54:'In sync',55:'Science (?)',57:'Glitter attack',58:'Sincere',64:'Taking it well',65:'A compliment...?',69:'Thinking...',70:'Keeping the coin'};   // 2026-12-13 사용자: 예능 자막도 영어로
   const E=n=>L.find(e=>e.n===n&&e.who),ACT=L.find(e=>e.n===8&&!e.who),e22=E(22),e29=E(29),e40=E(40),e54=E(54),e56=E(56),e60=E(60),e69=E(69),e74=E(74);
   const HOP=[2,12,21,25,29,46,50,67,73];   // 픽시가 신나서 통통 뛰는 줄
   // 화면 고르기: 1.6초 넘는 한 사람 줄은 그 사람 가까이, 나머지는 셋 다
@@ -155,14 +155,14 @@ await p.evaluate(async([POSE,tl,W,H,FE])=>{const T=THREE,sc=window.__scene,{QS,k
       const ge=(e60?e60.t+e60.d:e56.t+12),ga=sm(t0+1.1,t0+1.7,t)*(1-sm(ge,ge+1.5,t));if(ga>0&&C.j.root.visible)for(let i=0;i<16;i++){const v=jh.clone();v.x+=(rnd(i+20)-.5)*.3;v.y+=-.08+rnd(i+31)*.12;v.z+=(rnd(i+12)-.5)*.2;const [x,y]=pj(v);star(x,y,(5+9*rnd(i+2))*(.45+.55*Math.abs(Math.sin(t*3.5+i*1.7))),SC[i%4],ga)}}
     // 글자
     const stroke=(txt,x,y,sz,col,lw=8)=>{g.font=`900 ${sz}px KR`;const mw=g.measureText(txt).width;if(mw>W-140){sz=Math.floor(sz*(W-140)/mw);g.font=`900 ${sz}px KR`}g.textAlign='center';g.lineJoin='round';g.lineWidth=lw;g.strokeStyle='rgba(0,0,0,.85)';g.strokeText(txt,x,y);g.fillStyle=col;g.fillText(txt,x,y)};
-    if(t<3.6){const a=sm(0,.5,t)*(1-sm(3,3.6,t));g.globalAlpha=a;stroke('잭·오크·픽시 자기소개',W/2,170,96,'#fff',14);stroke('JACK · OAK · PIXIE',W/2,240,44,'#ffd34a',10);g.globalAlpha=1}
-    const ss=SEC.filter(s=>s.t<=t).pop();if(ss&&t>3.6){g.font='700 30px KR';g.textAlign='left';g.fillStyle='rgba(0,0,0,.45)';const lab='#'+ss.sec+' '+ss.title;const wd=g.measureText(lab).width;g.fillRect(40,40,wd+36,52);g.fillStyle='#fff';g.fillText(lab,58,77)}
+    if(t<3.6){const a=sm(0,.5,t)*(1-sm(3,3.6,t));g.globalAlpha=a;stroke('Meet the Crew',W/2,170,96,'#fff',14);stroke('JACK · OAK · PIXIE',W/2,240,44,'#ffd34a',10);g.globalAlpha=1}
+    const ss=SEC.filter(s=>s.t<=t).pop();if(ss&&t>3.6){g.font='700 30px KR';g.textAlign='left';g.fillStyle='rgba(0,0,0,.45)';const lab='#'+ss.sec+' '+(['','Opening','Jack','Oak','Pixie','Kind Words','Wrap-up'][ss.sec]||ss.title);   /* 구간 이름표도 영어 */const wd=g.measureText(lab).width;g.fillRect(40,40,wd+36,52);g.fillStyle='#fff';g.fillText(lab,58,77)}
     if(window.__faceCam)return cv.toDataURL('image/jpeg',.9);
     // 자막
     const subs=L.filter(e=>e.who&&t>=e.t-.05&&t<=e.t+e.d+.35);if(subs.length){const sim=subs.length>1&&subs.every(e=>e.sim);const one=sim?null:subs[subs.length-1];
       const en=sim?subs.map(e=>e.en).join('  /  '):one.en,ko=sim?subs.map(e=>e.ko).join('  /  '):one.ko;
       if(!sim){const [nm,col]=NAME[one.who];g.font='900 34px KR';const nw=g.measureText(nm).width;g.fillStyle=col;g.fillRect(W/2-nw/2-18,H-262,nw+36,48);g.fillStyle='#111';g.textAlign='center';g.fillText(nm,W/2,H-226)}
-      stroke(ko,W/2,H-140,58,'#fff200',10);stroke(en,W/2,H-74,38,'#ffffff',8)}
+      stroke(en,W/2,H-140,58,'#ffffff',10);stroke(ko,W/2,H-76,40,'#fff200',8)}   // 2026-12-13 사용자: 기본 언어는 영어(위, 크게), 한글 자막은 아래(작게)
     // 예능 자막
     for(const e of L){const cap=CAP[e.n];if(!cap||!e.who)continue;const u=t-e.t-(e.n===69?-1.5:.15);if(u<0||u>2.2)continue;if(SEC.some(q=>q.t>e.t&&t>=q.t))continue;/* 다음 구간으로 넘어가면 지움 */const s=u<.18?.6+.4*u/.18*1.15:u<.3?1.15-(u-.18)/.12*.15:1;
       const heads=WS.filter(w=>C[w].root.visible).map(w=>{const v=wp(w,'head');v.y+=.08;v.project(cam);return [(v.x+1)/2*W,(1-v.y)/2*H]});

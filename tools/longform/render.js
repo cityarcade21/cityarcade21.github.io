@@ -9,9 +9,10 @@ const p=await b.newPage({viewport:{width:W,height:H}});const errs=[];p.on('pagee
 await p.route(/fonts\.|open-meteo|script\.google|googleusercontent/,r=>r.abort());
 await p.route(/__mouth\.js/,r=>r.fulfill({path:__dirname+'/../characters/mouth.js',contentType:'text/javascript'}));
 await p.route(/__kr\.ttf/,r=>r.fulfill({path:FONT,contentType:'font/ttf'}));
-await p.route(/cityarcade21\.github\.io\/(index\.html)?(\?.*)?$/,async r=>{const res=await r.fetch();let t=await res.text();t=t.replace('let kayMP=null;','let kayMP=null;window.__TA={QS,kayModel,kayInst,kayWalk,reset:()=>{kayMP=null}};');r.fulfill({response:res,body:t,headers:{...res.headers(),'content-type':'text/html'}})});
+await p.route(/cityarcade21\.(github\.io|com)\/(index\.html)?(\?.*)?$/,async r=>{const res=await r.fetch();let t=await res.text();t=t.replace('let kayMP=null;','let kayMP=null;window.__TA={QS,kayModel,kayInst,kayWalk,reset:()=>{kayMP=null},ENV,applyEnv,sunAt,localHour};');r.fulfill({response:res,body:t,headers:{...res.headers(),'content-type':'text/html'}})});
 await p.addInitScript(()=>{try{localStorage.setItem('ca-player',JSON.stringify({char:'kay',pid:'qa0',name:'ClaudeTest',sent:1}))}catch(e){}});
-await p.goto('https://cityarcade21.github.io/?city=manhattan&hour=15&date=2026-07-01&char=kay&at=-73.9837,40.7536');await p.waitForTimeout(5000);
+await p.goto('https://cityarcade21.com/?city=manhattan&hour=15&date=2026-07-01&char=kay&at=-73.9837,40.7536');await p.waitForTimeout(5000);
+await p.waitForFunction(()=>window.__TA&&window.__TA.ENV.hs!==undefined,null,{timeout:90000}).catch(()=>console.log('낮밤 적용 안 됨'));await p.waitForTimeout(2500);   // 게임이 다 켜져 낮밤이 적용될 때까지(3화 render_c.js 방식)
 await p.click('#tapStart').catch(()=>{});await p.waitForTimeout(800);await p.evaluate(()=>document.getElementById('start')&&document.getElementById('start').click());await p.waitForTimeout(8000);
 await p.evaluate(async([POSE,tl,W,H])=>{const T=THREE,sc=window.__scene,{QS,kayModel,kayInst,kayWalk,reset}=window.__TA,wk=window.__walker;
   await new Promise((res,rej)=>{const sc2=document.createElement('script');sc2.src='/__mouth.js';sc2.onload=res;sc2.onerror=rej;document.head.appendChild(sc2)});
@@ -35,7 +36,9 @@ await p.evaluate(async([POSE,tl,W,H])=>{const T=THREE,sc=window.__scene,{QS,kayM
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
   const L=tl.L.filter(e=>e.who||e.act),SEC=tl.L.filter(e=>e.sec);
   const NAME={k:['KAY','#3ad6a8'],s:['SERENA','#ff4a4a'],b:['BESS','#ff8ad8'],ks:['KAY·SERENA','#ffd34a']};
-  const CAP={9:'무승부…?',10:'억지 주장',15:'팩트 체크',19:'정신 승리',22:'???',32:'전과 있음',40:'비둘기 전용 의자',44:'단칼 거절',47:'이사 (?)',52:'폭탄 발언',53:'동시 반응',59:'왕실 조기 교육',61:'진심',67:'칭찬… 맞죠?',71:'고민 중…',72:'쿨하게 수용'};
+  // 2026-12-13 사용자: 기본 언어는 영어 → 예능 자막·코너 이름표·제목은 영어 위(크게), 한글 아래(작게)
+  const CAP={9:['A draw…?','무승부…?'],10:['Bold claim','억지 주장'],15:['Fact check','팩트 체크'],19:['Pure denial','정신 승리'],22:['???','???'],32:['Has a record','전과 있음'],40:['Pigeon throne','비둘기 전용 의자'],44:['Hard no','단칼 거절'],47:['"Relocated" (?)','이사 (?)'],52:['Bombshell','폭탄 발언'],53:['Perfect sync','동시 반응'],59:['Royal training','왕실 조기 교육'],61:['Sincere','진심'],67:['A compliment… right?','칭찬… 맞죠?'],71:['Thinking…','고민 중…'],72:['Accepted, coolly','쿨하게 수용']};
+  const SECEN={1:'Opening',2:'Meet Kay',3:'Meet Serena',4:'Meet Bess',5:'Compliment Round',6:'Wrap-up'};
   // 화면 고르기: 1.6초 넘는 한 사람 줄은 그 사람 가까이, 나머지는 셋 다
   // 화면(2026-12-12 사용자: 계속 풀샷이면 지루함): W 셋 다, G 말하는 사람 쪽으로 다가간 셋, U 한 사람 상체, F 한 사람 얼굴(U·F는 옆 사람을 숨겨 잘린 얼굴이 안 나오게)
   {const cyc=['U','G','F','U','F','G'],FORCE={52:'F',53:'W',58:'U',60:'W',61:'F',62:'W',71:'F',76:'W'};let k=0,sec1=false;
@@ -98,21 +101,21 @@ await p.evaluate(async([POSE,tl,W,H])=>{const T=THREE,sc=window.__scene,{QS,kayM
     g.drawImage(r.domElement,0,0,W,H);
     // 글자
     const stroke=(txt,x,y,sz,col,lw=8)=>{g.font=`900 ${sz}px KR`;g.textAlign='center';g.lineJoin='round';g.lineWidth=lw;g.strokeStyle='rgba(0,0,0,.85)';g.strokeText(txt,x,y);g.fillStyle=col;g.fillText(txt,x,y)};
-    if(t<3.6){const a=sm(0,.5,t)*(1-sm(3,3.6,t));g.globalAlpha=a;stroke('세 여자 자기소개',W/2,170,96,'#fff',14);stroke('KAY · SERENA · BESS',W/2,240,44,'#ffd34a',10);g.globalAlpha=1}
-    const ss=SEC.filter(s=>s.t<=t).pop();if(ss&&t>3.6){g.font='700 30px KR';g.textAlign='left';g.fillStyle='rgba(0,0,0,.45)';const lab='#'+ss.sec+' '+ss.title;const wd=g.measureText(lab).width;g.fillRect(40,40,wd+36,52);g.fillStyle='#fff';g.fillText(lab,58,77)}
+    if(t<3.6){const a=sm(0,.5,t)*(1-sm(3,3.6,t));g.globalAlpha=a;stroke('Meet the Girls',W/2,160,96,'#fff',14);stroke('세 여자 자기소개',W/2,222,42,'#fff200',9);stroke('KAY · SERENA · BESS',W/2,286,44,'#ffd34a',10);g.globalAlpha=1}
+    const ss=SEC.filter(s=>s.t<=t).pop();if(ss&&t>3.6){g.textAlign='left';const lab='#'+ss.sec+' '+(SECEN[ss.sec]||ss.title);g.font='700 30px KR';const w1=g.measureText(lab).width;g.font='700 20px KR';const w2=g.measureText(ss.title).width;g.fillStyle='rgba(0,0,0,.45)';g.fillRect(40,40,Math.max(w1,w2)+36,80);g.font='700 30px KR';g.fillStyle='#fff';g.fillText(lab,58,77);g.font='700 20px KR';g.fillStyle='#fff200';g.fillText(ss.title,58,106)}
     if(window.__faceCam)return cv.toDataURL('image/jpeg',.9);
     // 자막
     let subs=L.filter(e=>e.who&&t>=e.t-.05&&t<=e.t+e.d+.35);if(subs.length){const la=subs[subs.length-1];subs=la.sim?subs.filter(e=>e.sim&&e.n===la.n):[la];const sim=subs.length>1;
       const en=sim?subs.map(e=>e.en).join('  /  '):subs[0].en,ko=sim?subs.map(e=>e.ko).join('  /  '):subs[0].ko;
       if(!sim){const [nm,col]=NAME[subs[0].who];g.font='900 34px KR';const nw=g.measureText(nm).width;g.fillStyle=col;g.fillRect(W/2-nw/2-18,H-262,nw+36,48);g.fillStyle='#111';g.textAlign='center';g.fillText(nm,W/2,H-226)}
-      stroke(ko,W/2,H-140,58,'#fff200',10);stroke(en,W/2,H-74,38,'#ffffff',8)}
+      stroke(en,W/2,H-140,58,'#ffffff',10);stroke(ko,W/2,H-76,40,'#fff200',8)}   // 2026-12-13 사용자: 영어 위(크게), 한글 아래(작게) — 2화 46734350과 같음
     // 예능 자막
     for(const e of L){const cap=CAP[e.n];if(!cap)continue;const u=t-e.t-(e.n===71?-1.6:e.n===59?1.4:.15);if(u<0||u>2.2)continue;const s=u<.18?.6+.4*u/.18*1.15:u<.3?1.15-(u-.18)/.12*.15:1;
       const heads=['k','s','b'].filter(w=>C[w].root.visible).map(w=>{const v=new T.Vector3();C[w].K.B.head.getWorldPosition(v);v.y+=.08;v.project(cam);return [(v.x+1)/2*W,(1-v.y)/2*H]});
       const cand=[[W/2,150],[W*.22,170],[W*.78,170],[W*.22,520],[W*.78,520],[W/2,560]];let best=cand[0],bd=-1;
       for(const [cx,cy] of cand){let d=1e9;for(const [hx,hy] of heads){const ex=Math.max(0,Math.abs(cx-hx)-260),ey=Math.max(0,Math.abs(cy-hy)-150);d=Math.min(d,Math.hypot(ex,ey))}if(d>bd+1){bd=d;best=[cx,cy]}}
-      g.save();g.translate(best[0],best[1]);g.rotate(-.04);g.scale(s,s);g.globalAlpha=1-sm(1.9,2.2,u);stroke(cap,0,0,84,'#ff5fa8',14);g.restore()}
-    if(cur&&cur.n===8&&!cur.who){const u=t-cur.t;if(u>1.3){const lab={k:'보',s:'바위',b:'가위'};for(const w of ['k','s','b']){const hp=new T.Vector3();C[w].K.B.head.getWorldPosition(hp);hp.y-=.42;hp.project(cam);stroke(lab[w],(hp.x+1)/2*W,(1-hp.y)/2*H,70,'#fff',12)}}}
+      g.save();g.translate(best[0],best[1]);g.rotate(-.04);g.scale(s,s);g.globalAlpha=1-sm(1.9,2.2,u);stroke(cap[0],0,0,84,'#ff5fa8',14);if(cap[1]!==cap[0])stroke(cap[1],0,62,40,'#fff',9);g.restore()}
+    if(cur&&cur.n===8&&!cur.who){const u=t-cur.t;if(u>1.3){const lab={k:['Paper','보'],s:['Rock','바위'],b:['Scissors','가위']};for(const w of ['k','s','b']){const hp=new T.Vector3();C[w].K.B.head.getWorldPosition(hp);hp.y-=.42;hp.project(cam);{const x=(hp.x+1)/2*W,y=(1-hp.y)/2*H;stroke(lab[w][0],x,y,70,'#fff',12);stroke(lab[w][1],x,y+50,36,'#fff200',8)}}}}
     if(t>tl.end-1.2){g.fillStyle=`rgba(0,0,0,${sm(tl.end-1.2,tl.end,t)})`;g.fillRect(0,0,W,H)}
     return cv.toDataURL('image/jpeg',.9)};
 },[POSE,tl,W,H]);
