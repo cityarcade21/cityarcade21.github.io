@@ -30,7 +30,7 @@ const track={};for(const id in EV){let arms={},h=[0,0,0],sp=[0,0,0],mv=[0,0];con
  for(const e of EV[id]){arms={...arms,...(e.arms||{})};for(const k in arms)if(arms[k]==null)delete arms[k];h=e.h||h;sp=e.sp||sp;mv=e.mv||mv;T0.push({t:e.t,arms:{...arms},h,sp,mv,d:e.d||.35})}track[id]=T0}
 const people=[{id:'kay',x:1.6,z:5.2,yaw:180,t:0,w:{fin:7,fins:null}},{id:'ember',x:0,z:0,yaw:0,t:.9,w:{fin:7,fins:null}}];
 // 컷: A=K 등 너머 세리나 정면, A2=K 등 바로 뒤(K 몸이 세리나 가슴을 가림), Kc=K 얼굴 단독, S=옆모습 둘, Sw=옆 넓게, Ec=세리나 얼굴 단독, Ec2=더 가까이, B=세리나 등 너머 K 정면, H=위에서 비스듬히
-const CUTS=[[0,'S'],[L.ember1.s+.2,'Ec'],[L.ember1.e+.2,'Kc'],[L.kay1.e+.3,'S'],[L.ember2.s-.2,'Ec2'],[COAT-.15,'A2'],[L.kay2.s-.1,'Kc'],[L.kay2.s+1.0,'B'],[CLOSE+.75,'Se'],[L.kay3.s-.1,'Ke'],[L.kay3.e+.7,'Se']];
+const CUTS=[[0,'S'],[L.ember1.s+.2,'Eu'],[L.ember1.e+.2,'Ku'],[L.kay1.e+.3,'S'],[L.ember2.s-.2,'Ec2'],[COAT-.15,'A2'],[L.kay2.s-.1,'Kc'],[L.kay2.s+1.0,'B'],[CLOSE+.75,'Se'],[L.kay3.s-.1,'Ke'],[L.kay3.e+.7,'Se']];
 const scene={people,title:'',rise:0,nofloor:1,cam:{z:40,y:13,ly:10,fov:34}};
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:540,height:960},deviceScaleFactor:2});
  p.on('pageerror',e=>console.log('ERR',e.message));await p.addInitScript(s=>{window.__scene=s},scene);
@@ -41,7 +41,7 @@ const scene={people,title:'',rise:0,nofloor:1,cam:{z:40,y:13,ly:10,fov:34}};
   .sub{position:absolute;left:30px;right:95px;bottom:192px;text-align:center;font:800 25px/1.25 'Lilita One',Arial Black,sans-serif;color:#fff;text-shadow:0 2px 0 #000,0 0 10px rgba(0,0,0,.85);opacity:0;z-index:5}
   .sub b{display:block;font-size:15px;letter-spacing:4px;color:#ffcf6a;margin-bottom:4px}.sub.e b{color:#ff6a4a}
   #vg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 55%,rgba(0,0,0,.45) 100%);z-index:2;pointer-events:none}`});
- await p.evaluate(SUB=>{document.body.insertAdjacentHTML('beforeend','<div id="vg"></div>'+SUB.map((s,i)=>`<div class="sub ${s[2]==='K'?'k':'e'}" id="s${i}"><b>${s[2]}</b>${s[3]}</div>`).join(''))},SUB);
+ await p.evaluate(SUB=>{document.body.insertAdjacentHTML('beforeend','<div id="vg"></div>'+SUB.map((s,i)=>`<div class="sub ${s[2]==='K'?'k':'e'}" id="s${i}">${s[3]}</div>`).join(''))},SUB);
  // 입 모양: 대사마다 목소리 → 초당 60칸
  await p.evaluate(({PCM,L})=>{const G=__GP,GF=100,FIST=[90,95,100,105];for(const P of G.P){const id=P.o.id,bn=P.K.M.meshes.find(m=>m.name==='body').pos.length;let body=null;P.K.root.traverse(o=>{if(o.isSkinnedMesh&&!body&&o.geometry.attributes.position.count===bn)body=o});
    P.mo=body?Mouth.setup(P.K.M,body.geometry,P.K.B.head,{id,srgb:1}):null;P.clips=[];for(const k in L)if(L[k].id===id)P.clips.push({s:L[k].s,tr:Mouth.track(Mouth.feats(new Float32Array(PCM[k]),16000,60),60,.8)})}},{PCM,L});
@@ -78,6 +78,9 @@ const scene={people,title:'',rise:0,nofloor:1,cam:{z:40,y:13,ly:10,fov:34}};
   const ov=(fr,to,fov,sd=1)=>{const A=eye(fr,0),B=eye(to),d=A.clone().sub(B).setY(0).normalize(),s=new T.Vector3(-d.z,0,d.x);return {pos:A.add(d.multiplyScalar(-.9)).add(s.multiplyScalar(sd*.6)).add(new T.Vector3(0,.1,0)).toArray(),look:B.sub(new T.Vector3(0,.9,0)).toArray(),fov,dr:[0,0,0]}};
   const pov=(fr,to,fov,dn)=>{const A=eye(fr,.75),B=eye(to);B.y-=dn;return {pos:A.toArray(),look:B.toArray(),fov,dr:[0,0,0],near:.05}};
   Object.assign(window.SH,{Ec:()=>ov('kay','ember',42),Ec2:()=>ov('kay','ember',34,.8),Kc:()=>ov('ember','kay',42,-1),PK:()=>pov('kay','ember',55,1.6),PK2:()=>pov('kay','ember',36,.4),PE:()=>pov('ember','kay',55,1.6),PE2:()=>pov('ember','kay',36,.4)});
+  // 상체샷(가슴까지): 상대 어깨 위 비스듬히 뒤에서(2026-12-13 사용자 "얼굴샷이 너무 많아 상체샷 추가")
+  const up=(fr,to,fov,sd=1)=>{const A=eye(fr,0),B=eye(to),d=A.clone().sub(B).setY(0).normalize(),s=new T.Vector3(-d.z,0,d.x);return {pos:A.add(d.multiplyScalar(1.6)).add(s.multiplyScalar(sd*2.1)).add(new T.Vector3(0,.5,0)).toArray(),look:B.sub(new T.Vector3(0,1.9,0)).toArray(),fov,dr:[0,0,0]}};
+  Object.assign(window.SH,{Eu:()=>up('kay','ember',46),Ku:()=>up('ember','kay',46,-1)});
   const CAM=n=>{const S=window.SH[n];return typeof S==='function'?S():S};
   window.__frame=t=>{for(const P of G.P){const W=P.W,o=P.o,ph=o.t;const cc=o.id==='ember'?sm((t-COAT-.1)/.8)*(1-sm((t-CLOSE)/.7)):0,gw={l:0,r:0};let arms={l:P.R.l,r:P.R.r},h=[0,0,0],sp=[0,0,0],mv=[0,0];
     for(const e of P.TR){if(t<e.t)break;const k=sm((t-e.t)/e.d);h=h.map((x,i)=>x+(e.h[i]-x)*k);sp=sp.map((x,i)=>x+(e.sp[i]-x)*k);mv=mv.map((x,i)=>x+(e.mv[i]-x)*k);
