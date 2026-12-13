@@ -40,4 +40,42 @@ function sleeveFix(M,O){const nm=M.bones.map(b=>b.name),bi=n=>nm.indexOf(n),nb=n
     const acc={};let ch=0;for(const b in own){if(mv.includes(+b)){acc[s3]=(acc[s3]||0)+own[b]*f;acc[b]=(acc[b]||0)+own[b]*(1-f);ch=1}else acc[b]=(acc[b]||0)+own[b]}if(ch)putK(i,acc)}}}
  return did}
 window.SleeveFix=sleeveFix;
+/* 소매가 몸판과 한 조각인 옷(후드티·목폴라·군복·롱드레스·승무원 유니폼, 2026-12-13 세리나비키니3): 팔을 들면 어깨·겨드랑이 둘레가 톱니처럼 찢김.
+   원인은 이웃한 옷 점끼리 팔·몸통 무게가 들쭉날쭉한 것 → 어깨 관절에서 R 안쪽 점의 무게를 옷 면을 따라 이웃 평균으로 여러 번 폄(관절에 가까울수록 많이) */
+function sleeveSmooth(M,O,IT,R,opt){IT=IT||8;R=R||1.4;opt=opt||{};const nm=M.bones.map(b=>b.name),A=['l','r'].map(s=>M.bones[nm.indexOf('upperarm_'+s)].head),E=['l','r'].map(s=>M.bones[nm.indexOf('lowerarm_'+s)].head),TM=opt.tm||9,
+  tf=p=>{let f=1;for(let s=0;s<2;s++){const a=A[s],e=E[s],ax=[e[0]-a[0],e[1]-a[1],e[2]-a[2]],t=((p[0]-a[0])*ax[0]+(p[1]-a[1])*ax[1]+(p[2]-a[2])*ax[2])/(ax[0]*ax[0]+ax[1]*ax[1]+ax[2]*ax[2]);if(p[0]*a[0]>0){const x=Math.min(1,Math.max(0,(TM-t)/.15));f=x*x*(3-2*x)}}return f};   /* tm: 팔 축을 따라 이 자리(0 어깨~1 팔꿈치)보다 먼 소매 끝은 그대로 둠(짧은 소매 끝이 팔에서 뜨지 않게) */
+ for(const m of O.meshes){if(/^(skin|heels)$/.test(m.name)||!m.skinIndex)continue;const P=m.pos,n=P.length,SI=m.skinIndex,SW=m.skinWeight,km={},g=new Int32Array(n);let G=0;
+  for(let i=0;i<n;i++){const k=Math.round(P[i][0]*500)+','+Math.round(P[i][1]*500)+','+Math.round(P[i][2]*500);g[i]=k in km?km[k]:(km[k]=G++)}
+  const f=new Float32Array(G),rep=new Int32Array(G).fill(-1);for(let i=0;i<n;i++){if(rep[g[i]]<0)rep[g[i]]=i;let d=1e9;for(const a of A)d=Math.min(d,Math.hypot(P[i][0]-a[0],P[i][1]-a[1],P[i][2]-a[2]));const x=Math.min(1,Math.max(0,(R-d)/(R*.4)));f[g[i]]=x*x*(3-2*x)*tf(P[i])}
+  const nb=Array.from({length:G},()=>new Set()),I=m.idx;for(let t=0;t<I.length;t+=3)for(let k=0;k<3;k++){const a=g[I[t+k]],b=g[I[t+(k+1)%3]];if(a!==b&&(f[a]>0||f[b]>0)){nb[a].add(b);nb[b].add(a)}}
+  let W=Array.from({length:G},(_,q)=>{const o={},i=rep[q];for(let j=0;j<4;j++)if(SW[i*4+j]>0)o[SI[i*4+j]]=(o[SI[i*4+j]]||0)+SW[i*4+j];return o});
+  for(let it=0;it<IT;it++){const N=W.slice();for(let q=0;q<G;q++){if(!(f[q]>0)||!nb[q].size)continue;const o={},c=f[q]*.6/nb[q].size;for(const b in W[q])o[b]=W[q][b]*(1-f[q]*.6);for(const r of nb[q])for(const b in W[r])o[b]=(o[b]||0)+W[r][b]*c;N[q]=o}W=N}
+  for(let i=0;i<n;i++){const q=g[i];if(!(f[q]>0))continue;const top=Object.entries(W[q]).sort((x,y)=>y[1]-x[1]).slice(0,4),t=top.reduce((a,x)=>a+x[1],0);for(let k=0;k<4;k++){SI[i*4+k]=top[k]?+top[k][0]:0;SW[i*4+k]=top[k]?top[k][1]/t:0}}
+  // 옷 속 살(skin 조각): 관절 둘레에서는 가장 가까운 옷 점의 편 무게를 섞어 받음(옷과 같이 움직여 옷을 뚫고 나오지 않게). 옷에서 0.5보다 먼 맨살은 그대로
+  for(const sk of O.meshes.concat(opt.body?M.meshes.filter(x=>x.name==='body'):[])){if(sk.name!=='skin'&&sk.name!=='body')continue;const Q=sk.pos,KI=sk.skinIndex,KW=sk.skinWeight,cl=[];for(let q=0;q<G;q++)if(f[q]>0)cl.push(q);
+   for(let i=0;i<Q.length;i++){let d=1e9;for(const a of A)d=Math.min(d,Math.hypot(Q[i][0]-a[0],Q[i][1]-a[1],Q[i][2]-a[2]));const x=Math.min(1,Math.max(0,(R-d)/(R*.4)))*tf(Q[i]);if(!(x>0))continue;
+    let bq=-1,bd=.5*.5;for(const q of cl){const r=rep[q],e=(P[r][0]-Q[i][0])**2+(P[r][1]-Q[i][1])**2+(P[r][2]-Q[i][2])**2;if(e<bd){bd=e;bq=q}}if(bq<0)continue;
+    const fb=x*x*(3-2*x),o={};for(let j=0;j<4;j++)if(KW[i*4+j]>0)o[KI[i*4+j]]=(o[KI[i*4+j]]||0)+KW[i*4+j]*(1-fb);for(const b in W[bq])o[b]=(o[b]||0)+W[bq][b]*fb;
+    const top=Object.entries(o).sort((x,y)=>y[1]-x[1]).slice(0,4),t=top.reduce((a,x)=>a+x[1],0);for(let k=0;k<4;k++){KI[i*4+k]=top[k]?+top[k][0]:0;KW[i*4+k]=top[k]?top[k][1]/t:0}}}}}
+window.SleeveSmooth=sleeveSmooth;
+/* 목깃(목폴라·롱드레스, 2026-12-13 세리나비키니4): 팔을 들면 목 옆 살이 깃을 뚫고 세로로 비침. 깃 점은 옷 원래 무게, 목 살은 몸 무게라 따로 움직이는 것이 원인
+   → 높이 y0 위의 옷 점은 가까운 몸 점 6개의 무게를 받음(y0~y1 사이는 섞음) */
+function collarFollow(M,O,y0,y1,xm){const body=M.meshes.find(m=>m.name==='body');if(!body)return;const BP=body.pos,BI=body.skinIndex,BW=body.skinWeight,ci=[];xm=xm||1.6;for(let j=0;j<BP.length;j++)if(BP[j][1]>y0-.6&&Math.abs(BP[j][0])<xm+.6)ci.push(j);
+ for(const m of O.meshes){if(/^(skin|heels)$/.test(m.name)||!m.skinIndex)continue;const P=m.pos,SI=m.skinIndex,SW=m.skinWeight;
+  for(let i=0;i<P.length;i++){const q=P[i];if(q[1]<=y0||Math.abs(q[0])>xm)continue;const x=Math.min(1,(q[1]-y0)/(y1-y0)),xx=Math.min(1,(xm-Math.abs(q[0]))/.3),k=x*x*(3-2*x)*xx,nb=[];
+   for(const j of ci){const a=BP[j],dd=(a[0]-q[0])**2+(a[1]-q[1])**2+(a[2]-q[2])**2;if(nb.length<6||dd<nb[5][0]){nb.push([dd,j]);nb.sort((u,v)=>u[0]-v[0]);if(nb.length>6)nb.pop()}}
+   if(!nb.length)continue;const acc={};let ws=0;for(const [dd,j] of nb)ws+=1/(Math.sqrt(dd)+.02);for(const [dd,j] of nb){const w=1/(Math.sqrt(dd)+.02)/ws*k;for(let c=0;c<4;c++){const v=BW[j*4+c]*w;if(v>0)acc[BI[j*4+c]]=(acc[BI[j*4+c]]||0)+v}}
+   for(let c=0;c<4;c++){const v=SW[i*4+c]*(1-k);if(v>0)acc[SI[i*4+c]]=(acc[SI[i*4+c]]||0)+v}
+   const top=Object.entries(acc).sort((u,v)=>v[1]-u[1]).slice(0,4),t=top.reduce((a,u)=>a+u[1],0);for(let c=0;c<4;c++){SI[i*4+c]=top[c]?+top[c][0]:0;SW[i*4+c]=top[c]?top[c][1]/t:0}}}}
+window.CollarFollow=collarFollow;
+/* 목깃 속 목 살 숨기기: 게임 몸(body)의 목 삼각형이 깃 속에 그대로 있어 팔을 들면 깃을 뚫고 비침 → 깃 윗단(목 둘레 48칸마다 가장 높은 옷 점)보다 mg 넘게 아래에 있는 목 삼각형은 안 그림 */
+function neckHide(M,O,body,idx,mg){const nk=M.bones.find(b=>b.name==='neck_01').head,NA=48,ye=new Float64Array(NA).fill(-1e9),ab=p=>((Math.atan2(p[2]-nk[2],p[0])/(2*Math.PI)+1.5)%1*NA)|0,RX=1.5,Y0=nk[1]-1;mg=mg==null?.12:mg;
+ for(const m of O.meshes){if(/^(skin|heels|necklace)$/.test(m.name))continue;for(const p of m.pos)if(p[1]>Y0&&Math.hypot(p[0],p[2]-nk[2])<RX){const k=ab(p);if(p[1]>ye[k])ye[k]=p[1]}}
+ for(let r=0;r<NA;r++)for(let k=0;k<NA;k++)if(ye[k]<-1e8){const q=ye[(k+1)%NA]>-1e8?(k+1)%NA:(k+NA-1)%NA;if(ye[q]>-1e8)ye[k]=ye[q]}
+ const P=body.pos,ok=v=>{const p=P[v];return p[1]>Y0&&Math.hypot(p[0],p[2]-nk[2])<RX&&p[1]<ye[ab(p)]-mg},out=[];
+ for(let t=0;t<idx.length;t+=3){const a=idx[t],b=idx[t+1],c=idx[t+2];if(!(ok(a)&&ok(b)&&ok(c)))out.push(a,b,c)}
+ for(let v=0;v<P.length;v++)if(ok(v)){const p=P[v],x=Math.min(1,(ye[ab(p)]-mg-p[1])/.2),g=1-(window.NKS||.18)*x*x*(3-2*x);p[0]*=g;p[2]=nk[2]+(p[2]-nk[2])*g}   /* 길쭉한 목 삼각형은 깃 위아래에 걸쳐 있어 못 숨김 → 깃 속 점을 목 안쪽으로 조금 당김 */
+ return out}
+window.NeckHide=neckHide;
+
 })();
