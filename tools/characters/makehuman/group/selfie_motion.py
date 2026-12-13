@@ -201,7 +201,7 @@ TRK = {}
 for n, (a, sr) in aud.items():
     tf = tempfile.NamedTemporaryFile(suffix='.f32', delete=False); np.asarray(a, np.float32).tofile(tf.name)
     TRK[n] = json.loads(subprocess.run(['node', G0 + '/talkshape.js', tf.name, str(sr), str(FPS)], capture_output=True, text=True).stdout); os.unlink(tf.name)
-MO = json.loads(os.environ['MOUTH'] if os.environ.get('MOUTH', 'old') != 'old' else os.environ.get('MOUTHD', '{"o":0.30,"p0":0.05,"p":0.5,"u":0.3,"c":0.15,"d":0.2}'))   # 기본 = 2026-12-13 사용자 선택 C. MOUTH=old 이면 예전(소리 세기만, talk 하나)
+MO = json.loads(os.environ['MOUTH'] if os.environ.get('MOUTH', 'old') != 'old' else os.environ.get('MOUTHD', '{"o":0.22,"p0":0.04,"p":0.4,"u":0.25,"c":0.12,"d":0.15}'))   # 기본 = 2026-12-13 사용자 선택 B(예전 C는 o .30 p0 .05 p .5 u .3 c .15 d .2). MOUTH=old 이면 예전(소리 세기만, talk 하나)
 def mouth_fm(i, t):
     for (t0, t1, n, w) in VOX:
         if w == i and t0 <= t < t1 and n in TRK:
@@ -218,6 +218,26 @@ def mouth(i, t):
 def blink(i, t):
     ph = (t + i * 1.3) % (3.1 + 0.4 * i); return math.sin(math.pi * ph / 0.16) if ph < 0.16 else 0
 J = lambda v: [round(float(x), 4) for x in v]
+# 세리나 시선(2026-12-13 단셀4, 사용자: "세리나 시선처리개선 다른데보지않도록"): 셀카·타이머·사진 보기는 휴대폰(장면 값 그대로),
+# 불 쏘는 동안은 벽, 그 밖에는 말하는 사람 얼굴(자기가 말하면 케이, 끝 장면은 카메라·위의 픽시). 0.35초 평균으로 고개를 부드럽게 돌림
+def se_target(sg, lt, t, pl, ps, c):
+    cl = sg[2]
+    if cl in ('sel', 'timer', 'look'): return None
+    if cl == 'fire' and lt < 1.7: return None
+    if cl == 'wide' and lt >= 2.0: return None
+    sp = [w for (t0, t1, n, w) in VOX if t0 - 0.15 <= t < t1 + 0.1]
+    if sp and sp[0] in (0, 1): return face(pl[sp[0]], 1.55)
+    if cl == 'endk': return list(c[0])
+    if cl == 'endb': return W(GW[1], [0.0, 1.95, 0.8])
+    if cl == 'bess': return face(pl[1], 1.55)
+    return face(pl[0], 1.55)
+def se_look(sg, lt, t, pl, ps, c):
+    acc = []
+    for k in range(8):
+        dt = 0.35 * k / 7; tt = t - dt
+        if tt < sg[0]: break
+        v = se_target(sg, lt - dt, tt, pl, ps, c); acc.append(np.array(v if v is not None else ps[2]['look'], float))
+    return J(np.mean(acc, 0)) if acc else None
 def frame(t):
     sg = [s for s in SEGS if s[0] <= t][-1]; lt = sg[3] + (t - sg[0]); fn = CL[sg[2]][0]
     cam = None
@@ -235,6 +255,9 @@ def frame(t):
         if b > 0: fm.append(['blink', round(b, 3)])
         ps[i]['fm'] = fm; ps[i]['sy'] = 0.12
         if ps[i]['look'] is None: ps[i]['look'] = J(lookdef(pl[i]))
+        if i == 2 and os.environ.get('SELOOK', '1') == '1':
+            v = se_look(sg, lt, t, pl, ps, c)
+            if v is not None: ps[i]['look'] = v
         ex = ps[i]['extra']; ps[i]['extra'] = [round(ex[0] + 2.0 * math.sin(t * 1.3 + i), 3), round(ex[1] + 1.5 * math.sin(t * 1.1 + 2 * i), 3), ex[2]]   # 살짝 고개 움직임
     base = "Object.assign(FACES,{xmo:{'mouth-open':1},xmp:{'mouth-pursing':1},xmu:{'mouth-upward-retraction':1},xmc:{'mouth-corner-puller':1},xmd:{'mouth-depression-retraction':1}});window.__LOG='';CAMUP([0,1,0]);FIRE(2,null);GLINT(1,0);PH_OFF();for(let i=0;i<3;i++){JUMP(i,0);BOUNCE(i,0)};"
     return {"place": pl, "poses": ps, "post": base + post, "cam": J(c[0]), "tgt": J(c[1]), "fov": c[2]}
