@@ -1129,3 +1129,4 @@
 - 2026-12-13 릴스3 자막 D안: Lilita One 글꼴 파일을 함께 불러옴(tools/characters/fonts), 36 이하 자동 맞춤·검정 테두리·말한 사람 색 강조어
 - 2026-12-13 릴스3 끝 화면 2.6초(CITY ARCADE · "Meet them in the city." · cityarcade21.com, 사용자 선택 D). NOEND=1이면 뺌
 - 2026-12-13 릴스3: 자막 아래 1/4(C), 가까운 장면 카메라를 자막이 얼굴·가슴에 안 걸리게, 끝 장면(K 돌아서 걸어감·세리나 애틋한 눈빛), 표정 모듈 tools/characters/face.js
+- 2026-12-13 릴스3: 한글 자막, 눈높이 카메라, K 화장 대사(kay4), 끝 표정 미소(face.js smile), 영상 v5
