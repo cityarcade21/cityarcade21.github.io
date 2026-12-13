@@ -1,0 +1,16 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;width:390px;background:#15131c;color:#eee;font-family:'Noto Sans CJK KR',sans-serif}
+h1{font-size:18px;margin:14px 14px 2px}p.s{font-size:12px;color:#aaa;margin:0 14px 8px}.c{margin:0 10px 10px;background:#221f2c;border-radius:8px;overflow:hidden}
+.t{font-size:12px;padding:6px 9px 9px;line-height:1.5}.t b{color:#ffcf7a;font-size:14px}svg{display:block;width:100%}</style></head><body>
+<h1>첫 화면 서 있는 자리 후보 (위에서 본 그림)</h1><p class="s">위쪽 = 가게 앞, 아래쪽 = 차도 쪽. 화살표 = 바라보는 쪽. 카메라는 오른쪽 아래</p>
+<div id="g"></div><script>
+const C={K:'#d97a4a',J:'#8fb4ff',세:'#c0282d',픽:'#cfe8ff',블:'#666',베:'#f39bd0',네:'#3a4f9a',딥:'#5a2a6a',오:'#7a5a2a'};
+const L={
+A:['둥글게 모여 선 반원','방금까지 수다 떨던 모양 그대로. 친구들이 K·잭을 향해 반원으로 서서 손 흔들기',[['K',230,80,180],['J',230,120,180],['세',170,55,0],['픽',165,140,0],['블',140,40,10],['베',130,75,0],['네',135,150,-10],['딥',105,95,0],['오',110,125,0]]],
+B:['두세 명씩 자연스러운 무리','가게 앞에 삼삼오오. 서로 다른 쪽을 보다가 손 흔들기',[['K',240,90,200],['J',255,120,170],['세',175,50,20],['베',150,45,60],['블',120,60,-20],['픽',185,135,-10],['오',160,150,30],['네',95,120,40],['딥',75,90,-30]]],
+C:['걸어가다 뒤돌아 인사','친구들은 이미 2~4m 떠나는 중, 몸은 반쯤 돌려 손 흔들기. 덜 꾸민 느낌',[['K',260,85,180],['J',260,120,180],['세',185,60,20],['픽',175,135,-25],['베',145,80,35],['블',120,45,40],['네',115,150,-35],['딥',85,95,45],['오',70,130,-40]]],
+D:['한 줄로 나란히','친구 7명이 가로로 한 줄, K·잭과 마주 봄. 단체 사진 같은 느낌',[['K',235,80,180],['J',235,120,180],['블',150,30,0],['세',150,55,0],['베',150,80,0],['딥',150,105,0],['오',150,130,0],['픽',150,155,0],['네',150,178,0]]]};
+document.getElementById('g').innerHTML=Object.entries(L).map(([k,[n,d,P]])=>{let s='<svg viewBox="0 0 320 200"><rect width="320" height="200" fill="#3d3a46"/><rect width="320" height="18" fill="#6b4a3a"/><text x="6" y="13" font-size="10" fill="#fff">가게 앞</text><rect y="188" width="320" height="12" fill="#222"/><text x="6" y="198" font-size="9" fill="#aaa">차도</text><text x="290" y="182" font-size="16">🎥</text>';
+ for(const [w,x,y,a] of P){const r=a*Math.PI/180,dx=Math.cos(r)*0,ax=x+Math.cos(r)*0;const ex=x-Math.cos(r)*18,ey=y+Math.sin(r)*18;
+  s+=`<line x1="${x}" y1="${y}" x2="${x+Math.cos(Math.PI-r)*-0+(-Math.cos(r))*-16}" y2="${y-Math.sin(r)*16}" stroke="#ffcf7a" stroke-width="2"/><circle cx="${x}" cy="${y}" r="11" fill="${C[w]}" stroke="#fff" stroke-width="1"/><text x="${x}" y="${y+4}" font-size="10" text-anchor="middle" fill="${w==='픽'||w==='K'||w==='J'?'#000':'#fff'}">${w}</text>`}
+ return `<div class="c">${s}</svg><div class="t"><b>${k}. ${n}</b><br>${d}</div></div>`}).join('');
+</script></body></html>

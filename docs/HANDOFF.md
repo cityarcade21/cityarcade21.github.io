@@ -4,6 +4,15 @@
 2026-12-04에 사용량을 줄이려고 짧게 나눴습니다. **이 문서만 읽고 시작하고, 아래 "주제별 문서"는 그 주제를 고칠 때만 읽습니다.**
 
 
+## 케이잭1 (2026-12-13) — K·잭 "돌아보기" 영상, 케이잭2로 넘김
+- 브랜치 `claude/amazing-wozniak-x7ht16`. 사용자 요청: 다같이 놀다 맨해튼 거리에서 둘이 농담 → 헤어짐 → 잭이 돌아보고 애틋하게 보다 돌아섬 → 잠시 뒤 K가 돌아보고 한참 봄 → 엔딩. 추가: 첫 장면에 K를 보는 세리나·잭을 보는 픽시 얼굴 클로즈업
+- 도구 `tools/video/kj/`(첫 줄 주석: run.js). 게임 index.html에 고리(hook.js)를 끼워 맨해튼 W 44 ST 보도(해 질 녘 hour 17.6)에 9명을 세우고 kayWalk로 걷게 함. 목소리 kokoro(K af_bella 1.05, 잭 am_onyx 1.0, vo.py, venv와 모델 파일은 새로 받아야 함), 소리는 audio.py(거리 소리·직접 합성 음악)
+- 52초 영상을 두 번 보냄(지금 대본 A 라면·커피). 사용자 지적: ① 대본 고친 것을 승인 없이 바로 녹화함(→ 대본 후보부터 보여 주기) ② 첫 화면 서 있는 자리 어색 ③ 손동작 전부 이상 → 손 흔들기 안 어색하게 ④ 자막이 대사처럼 나옴(단셀7 스킬 subtitle-rules가 `claude/keen-gauss-tlavo7` 브랜치에만 있어 이 세션에 없었음 → run.js에 규칙 넣음)
+- 손 흔들기는 group_photo.html 목표 IK를 옮긴 ik_page.js로 다시 만듦(예전 영상은 손으로 적은 팔 값이라 어색했음, 아직 scene_page.js에는 안 바꿈)
+- **사용자 답을 기다리는 질문 4개**(답 없으면 하지 않음): 1 대본 A 라면·커피 / B 노래방 / C 차 수리 핑계(권장) / D 브루클린 바래다주기(대사 전문은 아래) 2 손 흔들기 `docs/mockups/kj_wave_ABCD.jpg` A 옆으로 든 팔(권장)·B 머리 위·C 가슴 높이 작게·D 두 손 3 서 있는 자리 `docs/mockups/kj_pos_ABCD.jpg` A 반원·B 무리·C 걸어가다 뒤돌아 인사(권장)·D 한 줄 4 subtitle-rules를 main에 합치기(1 이 세션이 가져와 배포 때 올림, 권장 / 2 단셀7에 맡김)
+- 대본 후보 B: J "You sang 'Dancing Queen' four times." K "Bess kept requesting it. I'm a good friend." J "You fought Blackray for the mic." K "He sings like a ninja. Silent." J "Next time, duet?" K "Your voice sounds like a broken engine." J "I can fix that." K "...I know. Night, Jack." J "Night, K." / C: K "So. When's my car ready?" J "Honestly? It was ready Tuesday." K "It's Saturday." J "I'm a slow mechanic." K "You're a terrible liar." J "And you keep coming back to check." K "...Shut up. Night, Jack." J "Night, K." / D: J "Want me to walk you to Brooklyn?" K "It's a bridge, Jack. Not a war." J "Bridges are dangerous. Pigeons. Joggers." K "My hero. Defender of pigeons." J "I'd fight a pigeon for you." K "...That's the nicest thing anyone's ever said to me." J "Low bar." K "Night, Jack." J "Night, K."
+- 고른 뒤 할 일: vo.py 대사 바꿔 목소리 → plan.js VO 시각·DUR·머리 돌림 맞춤 → 손 흔들기를 __wave(ik_page.js)로 바꿈(scene_page.js wv 부분, run.js에서 ik_page.js도 심기) → 첫 장면 자리 바꿈 → 미리보기 15장(grid.py) 보여 주고 승인 뒤 전체 녹화(1080×1920, 약 15분) → 소리 합쳐 보냄. 표정 기능 없음(애틋함은 고개 기울임·숙임·카메라로)
+
 ## 세리나비키니5 (2026-12-13) — 케이 옷 남은 흠 3가지 끝
 - 브랜치 `claude/sweet-cerf-ya05l9`. ① 반바지 밑단(뒤는 없어짐, 앞 안쪽은 작게 남음) ② 오프숄더 니트 밑단 흰 선 ③ 군복 벨트 뒤 끊김을 고치고 배포 요청 보냄. 방법·값은 CHANGELOG "세리나비키니5" 줄. 앞 배포(0.406, 세리나비키니4 ②~⑦)는 실제 주소 반영 확인함
 - 남은 흠: 반바지 앞 안쪽 밑단 작은 톱니, 베스 롱드레스 어깨(그대로 둠), 롱드레스 뒤 겨드랑이 소매 그늘, 후디 뒤 밑단 가운데 아주 작은 홈, 니트 등 위쪽 작은 무늬 없는 세모 1개. (니트·후디 등 가운데 얼룩·틈은 고침, 후디·칵테일 밑단 틈은 없음을 확인)
