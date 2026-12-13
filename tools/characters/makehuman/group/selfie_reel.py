@@ -4,7 +4,7 @@ import sys, os, subprocess, numpy as np, soundfile as sf
 from PIL import Image, ImageDraw, ImageFont
 sys.path.insert(0, '/home/user/cityarcade21.github.io/tools/characters/makehuman/group')
 from subsafe import skin
-S = '/tmp/claude-0/s/984006241659/scratchpad/s'; T0 = '20261213_164731'
+S = os.environ.get('S', '.'); T0 = os.environ.get('T0', '')  # S=스크래치, T0=reels_<T0> 폴더 시각
 PH = lambda n: f'{S}/reels_{T0}/selfie_{n:03d}_{T0}.png'
 FONT = '/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc'
 W, H, FPS, SR = 1080, 1920, 30, 24000
