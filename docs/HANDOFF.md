@@ -4,6 +4,15 @@
 2026-12-04에 사용량을 줄이려고 짧게 나눴습니다. **이 문서만 읽고 시작하고, 아래 "주제별 문서"는 그 주제를 고칠 때만 읽습니다.**
 
 
+
+## 비키니패치 안어색개선 (2026-12-14, 브랜치 `claude/youthful-davinci-qgget0`)
+- 사용자 요청 "비키니패치받아서 안어색개선": 비키니 브랜치(`claude/great-lovelace-hysxg5`)를 합치고 스킬 until-not-awkward로 3회 돌림. 케이·베스·세리나·픽시 `_swim` 모델과 Room1009 비키니(bikini_01~04가 쓰는 `room1009/outfits/halter.json`)를 고침
+- **목끈**: 원본 홀터는 앞 끈이 목 옆에서 끊기고 목 뒤에 조각만 떠 있었음 → `tools/characters/halter_neck.py <천 json> room1009/outfits/base.json <저장 json>`이 컵 꼭대기 → 목 옆 → 목 뒤 → 반대 컵으로 한 줄 띠를 새로 만듦(새 점 시작 번호는 mesh의 `neck0`, 다시 돌려도 됨). **halter.json은 이미 이 판으로 바꿔 커밋함 = 배포해야 Room1009에 반영됨(배포 요청은 아직 안 보냄, 사용자 선택 대기)**
+- **몸에 붙이기**(`tools/characters/swim_cloth.py`, 쓰는 법은 그대로 `<m.json> <색>`): 튄 점 메우기(OUTL) → 2-3 대상 몸의 가장 가까운 면에 원본과 같은 높이로 조금씩 다시 붙임(HUG 12·HSTEP 0.4, 골 건너는 곳은 BRS 60번 더 고르게) → 2-3b 가랑이 밑 다듬기(CROTCH 14·CRH 0.9) → 2-4 목끈은 대상 몸에서 다시 팽팽하게 당김 → 뼈 무게·법선은 마지막 자리의 가장 가까운 삼각형에서 받음. 공용 함수는 `tools/characters/surf.py`(Surf.closest·taut·strip·wsmooth, `python3 -I surf.py <모델> [천]`으로 천 높이·속에 든 점 수 점검)
+- 결과: 네 명 모두 천 높이가 원본(3mm)과 같은 수준, 속에 든 점 0. 남긴 곳: 골반 옆 끈 끝 작은 삐침(원본 디자인), 가랑이 밑 끝이 아주 낮은 각도에서 살짝 벌어짐, 픽시 팬티 뒤 가장자리 약한 물결
+- **비키니8(수영장 릴스)이 알 것**: `_swim` 4명은 커밋 안 됨 → 아래 비키니7 절 순서로 다시 만들면 새 도구가 저절로 쓰임(이 브랜치를 합친 뒤). 픽시 몸 실제 명령 순서는 CHANGELOG 맨 아래 두 줄
+- 점검 사진은 `tools/characters/scene_photo.js`(8802, `"swim":1`)와 `tools/room1009/outfit_ten.js`(8811, 기본 bikini_01)로 찍음. 비키니 사진은 커밋하지 않고 스크래치에서 파일로만 보냄
+
 ## 케이배스 팔자주름개선1 → "케이표정개선1" 인수인계 (2026-12-13)
 - 브랜치 `claude/dreamy-brown-anws1u`. 팔자주름 펴기 끝: 케이·베스(0.409 배포·실제 주소 파일 같음 확인) + 잭·픽시·네이비스·딥다크·세리나·오딘, 카드 사진 8장, 딥다크 점 자국 지움 → 커밋 c7ea6ed 배포 요청함(반영 확인 아직: `curl https://cityarcade21.com/chars/deepdark/body.jpg | md5sum`과 `git show c7ea6ed:chars/deepdark/body.jpg | md5sum` 비교, 카드 img/chars/*.webp도). 블랙레이(바이저)·오크(나무)는 뺌, 오딘은 콧수염이 그림에 있어 모양만
 - 도구 `tools/characters/makehuman/nasolabial.py`: 모양(`<json> <json> 0.8 6`, 법선은 원래 값 + 바뀐 만큼), `tex <jpg> <jpg> 1 75 3 20 86`(딥다크는 입술 반폭 108), `spots <jpg> <jpg> 7 10`. 얼굴 점은 MakeHuman 공통 UV로 고름(rot() 좌표)
