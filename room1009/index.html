@@ -272,7 +272,18 @@ async function loadKay(){
  let ARMFX=()=>{};if(!CHB&&bodyG)getJ('armfix.json').then(fx=>{if(!fx||!FACE.gs.includes(bodyG))return;bodyG.userData.fx=fx;const ks=Object.keys(fx),q=new T.Quaternion(),gq=new T.Quaternion(),v=new T.Vector3();
   ARMFX=()=>{if(!bodyG.userData.p0)return;/* 첫 옷을 입은 뒤부터(기준 몸 저장 뒤) */g2.getWorldQuaternion(gq).invert();let ch=false;for(const k of ks){const f=fx[k];BB[f.bone].getWorldQuaternion(q);v.fromArray(f.dir).applyQuaternion(q).applyQuaternion(gq);
     const el=Math.asin(Math.max(-1,Math.min(1,v.y)))*57.2958,u=Math.max(0,Math.min(1,(el+10)/Math.max(f.el+10,1))),w=Math.round(u*u*(3-2*u)*50)/50;if(w!==(FACE.af[k]||0)){FACE.af[k]=w;ch=true}}
-   if(ch)FACE.apply()}}).catch(()=>{});
+   /* 옷도 같이 펴기(2026-12-13 비키니3): 펴기는 몸 점만 옮겨서 팔을 들면 홀터 끈 같은 몸에 붙은 옷이 살 속에 묻혔음. 입은 옷마다 가까운 몸 점(2.5cm 안)의 옮김을 그대로 받아 같이 옮긴다 */
+   if(OFX.w!==worn){OFX.w=worn;OFX.g=[];const pb=bodyG.userData.pb,BN=bodyG.userData.nb,R=.25,R2=R*R;for(const me of worn){const g=me.geometry,P=g.attributes.position.array,NN=g.attributes.normal.array,L={};let any=false;
+     for(const k of ks){const f=fx[k],I=f.i,D=f.d,mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9],dm=new Map(),pk=b=>Math.round(pb[3*b]*2e3)+','+Math.round(pb[3*b+1]*2e3)+','+Math.round(pb[3*b+2]*2e3);for(let j=0;j<I.length;j++){dm.set(pk(I[j]),j);for(let c=0;c<3;c++){const x=pb[3*I[j]+c];if(x<mn[c])mn[c]=x;if(x>mx[c])mx[c]=x}}
+      const inb=(A,o)=>A[o]>mn[0]-R&&A[o]<mx[0]+R&&A[o+1]>mn[1]-R&&A[o+1]<mx[1]+R&&A[o+2]>mn[2]-R&&A[o+2]<mx[2]+R,cd=[];for(let b=0;b<pb.length/3;b++)if(inb(pb,3*b))cd.push(b);
+      const cj=cd.map(b=>{const j=dm.get(pk(b));return j===undefined?-1:j}),oi=[],od=[];   /* 같은 자리 겹친 점(그림 이음선)도 같은 옮김. 가까운 12점을 가우스로 섞어 끈이 물결치지 않게 */
+      for(let o=0;o<P.length/3;o++){if(!inb(P,3*o))continue;const nb=[];for(let c=0;c<cd.length;c++){const b=cd[c],dx=P[3*o]-pb[3*b],dy=P[3*o+1]-pb[3*b+1],dz=P[3*o+2]-pb[3*b+2],d=dx*dx+dy*dy+dz*dz;if(d<R2){nb.push([d,cj[c]]);if(nb.length>24){nb.sort((x,y)=>x[0]-y[0]);nb.length=12}}}
+       if(!nb.length)continue;nb.sort((x,y)=>x[0]-y[0]);nb.length=Math.min(12,nb.length);let ws=0,wp=0,x=0,y=0,z=0;for(const [d,j] of nb){const w=Math.exp(-d/.012);ws+=w;if(j>=0){wp+=w;const q=3*I[j],nx=BN[q],ny=BN[q+1],nz=BN[q+2],nl=Math.hypot(nx,ny,nz)||1,t=(D[3*j]*nx+D[3*j+1]*ny+D[3*j+2]*nz)/nl/nl;x+=nx*t*w;y+=ny*t*w;z+=nz*t*w}}   /* 살 바깥쪽(법선) 몫만: 옆으로 미끄러지는 몫까지 받으면 끈이 휘었음 */
+       if(!x&&!y&&!z)continue;oi.push(o);const e=1.25/ws,h=.03*wp/ws;od.push(x*e+NN[3*o]*h,y*e+NN[3*o+1]*h,z*e+NN[3*o+2]*h)}   /* 옷은 살보다 25% 더, 제 바깥쪽으로 3mm 더 띄워 가장자리가 살에 먹히지 않게 */
+      if(oi.length){L[k]={i:oi,d:od};any=true}}
+     if(any)OFX.g.push([g,P.slice(),L])}ch=true}
+   if(ch){FACE.apply();for(const [g,b,L] of OFX.g){const a=g.attributes.position.array;a.set(b);for(const k in L){const v=FACE.af[k]||0;if(!v)continue;const I=L[k].i,D=L[k].d;for(let j=0;j<I.length;j++){const o=3*I[j];a[o]+=D[3*j]*v;a[o+1]+=D[3*j+1]*v;a[o+2]+=D[3*j+2]*v}}g.attributes.position.needsUpdate=true}}}}).catch(()=>{});
+ const OFX={w:null,g:[]};
  // 표정(2026-12-05 모션3): 모델에 표정 장치가 없어 얼굴 살 점을 직접 옮긴다. K.face(감기 0~1, 입술 내밀기 0~1). 단위는 모델 기준(1=10cm)
  {const EYE=[[.256,7.55],[-.273,7.55]],MY=7.065,sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
   const prep=g=>{const p=g.attributes.position,o=p.array.slice(),L=[];

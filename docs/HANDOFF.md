@@ -9,6 +9,7 @@
 - 후처리 스크립트: princess/bikini_merge.py(0, slippers 뺌) → 법선 같은 자리 평균 → `CLFADE=0.4 bikini_cleft.py … 0.35` → bikini_seam.py → bikini_island.py → bikini_renorm.py 2. halter.json은 bk.json(shape·hide·noBase)에 처리한 비키니 조각을 넣고 name 'halter', tex bikini_01.jpg
 - **사용자 최신 요청(비키니3가 할 일)**: "신체오류개선 패치 받아서 다시" — 패치가 들어간 몸(main 합친 이 브랜치)으로 Room1009 실제 화면 사진 10장(다양한 각도·포즈·줌인)을 다시 찍기. 찍는 법: 서버 `python3 -m http.server 8811` 후 `node tools/room1009/outfit_ten.js tools/room1009/outfit_ten_halter.json <스크래치>/ten`(`?dbg&outfit=halter_01`, K.start(), **몸 돌림을 먼저 넣고** R9.GEST[m0xx](6000), 2.2초 뒤 clip 스크린샷 배율 3). 지난번 몸짓·각도: m048 0 / m046 30 / m049 −25 / m068 50 / m021 −40 / m063 90 / m041 15 / m051 −60 / m070 160 / m047 180. 팔 드는 몸짓에서 비키니 홀터 끈·컵이 패치된 몸과 어긋나지 않는지(겨드랑이·쇄골 쪽) 보고, 어긋나면 고친 뒤 찍기. 보낼 파일 이름에 한국 시간. 서버는 다 찍으면 끄기
 - 그 뒤 물을 것(번호 객관식, 권장 표시): 배포 요청 / 파일 크기 줄이기(1.7MB) / 다른 색 A·B·C·D / 전부 다 하기
+- **비키니3 결과**: 패치 몸으로 찍으니 팔 든 몸짓(m049·m048)에서 홀터 끈이 가슴 위부터 살 속에 묻힘(원인: armfix가 몸 점만 옮김) → room1009/index.html ARMFX에 OFX(옷도 같이 펴기) 넣어 고침, 다른 옷(slip·hoodie·offknit) 깨짐 없음. 사진 10장 다시 보냄. 배포 전
 
 ## 베스 비키니 → "비키니2" 인수인계 (2026-12-13, 배스노란비키니개선1)
 - 브랜치 `claude/great-lovelace-hysxg5`(main 0.389 위). 베스 비키니 최종 시안 `docs/mockups/bess_bikini_final.jpg`(파스텔 버터 #f5e2a0, 홀터 끈 + 컵 사이 끈만(밑 끈 없음) + 넓은 컵 C + 옆 가는 끈·하이컷 팬티). 값과 겪은 것은 CHANGELOG 맨 아래 "배스노란비키니개선1" 줄들
