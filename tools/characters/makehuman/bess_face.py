@@ -251,6 +251,8 @@ def teeth(srcj, dstj, srct, dstt, gain, flat, back):
     Lf = L + flat * (np.clip(gaussian_filter(L[..., 0], 6)[..., None], L, None) - L)
     ivory = np.array([1.0, .97, .9])
     out = A * (1 - W[..., None]) + W[..., None] * np.clip(Lf * gain * ivory, 0, 255)
+    import os
+    if os.path.islink(dstt): os.remove(dstt)   # princess 출력의 teeth.jpg는 room1009/outfits/teeth.jpg(케이) 바로가기: 그 파일을 덮어쓰지 않게
     Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).save(dstt, quality=92)
     D = json.load(open(srcj))
     if back:
