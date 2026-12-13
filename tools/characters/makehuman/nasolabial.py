@@ -3,6 +3,7 @@
 # 점은 MakeHuman 공통 그림 좌표(UV)로 고르므로 케이·베스, 게임용(약 3.7천 점)·Room1009 고해상(1.5만 점) 모두 같은 방식.
 # 원인은 대부분 텍스처: 코·입 둘레는 밝고 볼은 어두워 그 밝기 경계가 선처럼 보임 → tex로 그 띠의 명암 단을 고르게 함.
 # python3 nasolabial.py <입력.json> <출력.json> [세기 0~1] [횟수] [폭] [--dbg 그림.png]   (모양)
+# python3 nasolabial.py spots <입력.jpg> <출력.jpg> [어두운 정도 7] [둘레 반경 10]   (작은 점 자국, 딥다크)
 # python3 nasolabial.py tex <입력.jpg> <출력.jpg> [세기] [폭] [잔결] [평균] [입술 가로 반폭]               (텍스처)
 import json, sys, math
 import numpy as np
@@ -113,7 +114,34 @@ def tex(src, dst, k=1.0, sig=60, s1=3.0, s2=12.0, lr=100):
     Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).save(dst, quality=92)
     print(dst, '텍스처 띠 최대 변화', round(float(np.abs(out - A).max()), 1))
 
+def spots(src, dst, th=7.0, rad=10.0):
+    # 볼·콧방울 옆의 작은 어두운 점 자국 지우기(딥다크): 둘레 평균보다 th 이상 어두운 점을 둘레 평균 색으로 메움.
+    # 눈·입술·콧구멍은 건드리지 않음. 좌표는 rot() 얼굴 그림 기준
+    from PIL import Image
+    from scipy.ndimage import gaussian_filter, binary_dilation
+    im = Image.open(src).convert('RGB'); S = im.size[0]; r = S / 1024
+    A = np.asarray(im, float)
+    ys, xs = np.mgrid[0:S, 0:S]
+    nx, ny = rot(xs / S, 1 - ys / S)
+    face = (nx > 40) & (nx < 760) & (ny > 190) & (ny < 700)
+    lip = ((nx - CX) / 128) ** 2 + ((ny - 452) / 72) ** 2 < 1
+    nos = (((nx - 312) / 30) ** 2 + ((ny - 298) / 24) ** 2 < 1) | (((nx - 398) / 30) ** 2 + ((ny - 298) / 24) ** 2 < 1)
+    ok = (face & ~lip & ~nos).astype(float)
+    Lm = A.mean(2)
+    w = gaussian_filter(ok, rad * r) + 1e-6
+    bg = np.stack([gaussian_filter(A[..., c] * ok, rad * r) / w for c in range(3)], -1)
+    D = bg.mean(2) - Lm
+    sp = (D > th) & (ok > 0)
+    sp = binary_dilation(sp, iterations=max(1, int(round(r))))
+    M = gaussian_filter(sp.astype(float), 1.0 * r) * ok
+    M = np.clip(M * 1.6, 0, 1)
+    out = A * (1 - M[..., None]) + bg * M[..., None]
+    Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).save(dst, quality=92)
+    print(dst, '점 자국 픽셀', int(sp.sum()))
+
 if __name__ == '__main__':
+    if sys.argv[1] == 'spots':
+        a = sys.argv[2:]; spots(a[0], a[1], *(float(x) for x in a[2:])); sys.exit()
     if sys.argv[1] == 'tex':
         a = sys.argv[2:]; tex(a[0], a[1], *(float(x) for x in a[2:])); sys.exit()
     a = [x for x in sys.argv[1:] if not x.startswith('--')]
