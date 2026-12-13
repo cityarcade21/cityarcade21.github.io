@@ -10,28 +10,29 @@ const {pp,cam}=require('./bikini20.js'),{BUILD}=require('./scene_photo.js');
 const [,,OUT,VD]=process.argv,PORT=process.env.PORT||8802,FPS=+(process.env.FPS||30),SHOTS=!!process.env.SHOTS,ONLY=process.env.ONLY?process.env.ONLY.split(','):null;
 const LINES={};for(const [c,who,en,ko] of JSON.parse(fs.readFileSync(path.join(__dirname,'pool_reel_lines.json'),'utf8')))LINES[c]={who,en,ko};
 const NAME={kay:'KAY',bess:'BESS',pixie:'PIXIE',ember:'SERENA'},COL={kay:'#7f8aa8',bess:'#d9a92e',pixie:'#ff6fae',ember:'#e0283c'};
+// 카메라 섞기(2026-12-14 사용자 "측면·후방·근접·캐릭터의 눈 샷 섞어서"): 1 정면 넓게 · 2 측면 · 3 근접 · 4 후방 · 5 근접 · 6 정면 · 7 측면 근접 · 8 세리나 눈 · 9 낮은 측면 · 10 세리나 눈 · 11 위 · 12 정면
 // 사람: [id, 처음 자세, x, z, 몸 돌림, pp 옵션, [[시각, 자세], ...]]
 const W12={y:-12};
 const CUTS=[
  {id:'c01',dur:3.3,say:[['c01',.35]],cam:cam(0,12,104,0,9.5,17,32),push:.07,people:[
    ['pixie','peace',-10,16,15,{},[[2.2,'excited']]],['kay','hiphand',-3.4,18,6,{}],['bess','love',3.4,19,-6,{},[[.35,'vogue']]],['ember','relaxed',10,16,-15,{mir:1}]]},
- {id:'c02',dur:3.0,say:[['c02',.35]],seat:1,props:[{k:'bench',x:0,z:17.4,w:8,h:4.8}],cam:cam(-8,9,48,0,7,18,32),push:.1,people:[
+ {id:'c02',dur:3.0,say:[['c02',.35]],seat:1,props:[{k:'bench',x:0,z:17.4,w:8,h:4.8}],cam:cam(30,10.5,36,-5,9,19.6,30),push:.1,people:[
    ['bess','chairlean',0,18,-25,{},[[.35,'chairchin']]]]},
- {id:'c03',dur:2.8,say:[['c03',.3]],cam:cam(5,14,46,0,12.5,14,32),push:.08,fx:[{k:'spark',who:'ember',t0:.45,t1:1.55},{k:'puff',who:'ember',t:1.55}],people:[
+ {id:'c03',dur:2.8,say:[['c03',.3]],cam:cam(2.5,14.6,29,0,13.6,14,30),push:.08,fx:[{k:'spark',who:'ember',t0:.45,t1:1.55},{k:'puff',who:'ember',t:1.55}],people:[
    ['ember','relaxed',0,14,-15,{face:.6},[[.3,'pointside'],[1.5,'gasp']]]]},
- {id:'c04',dur:2.2,say:[['c04',.4]],cam:cam(-28,10,44,0,10,11,32),push:.06,people:[
-   ['kay','relaxed',0,11,-60,{face:.15},[[.2,'lookfar']]]]},
- {id:'c05',dur:2.8,say:[['c05',.3]],cam:cam(1,13.3,41,0,12.3,16,30),push:.1,people:[
+ {id:'c04',dur:2.2,say:[['c04',.4]],cam:cam(5,13.5,38,-2,9,-12,36),push:.06,people:[
+   ['kay','relaxed',0,11,180,{face:0},[[.2,'lookfar']]]]},
+ {id:'c05',dur:2.8,say:[['c05',.3]],cam:cam(1,13.8,31,0,12.7,16,28),push:.1,people:[
    ['pixie','surprise',0,16,-10,{face:.6},[[.9,'point']]]]},
  {id:'c06',dur:2.3,say:[['c06',.3]],cam:cam(0,13,48,0,12,16,30),push:.05,people:[
    ['kay','wink',-2.8,16,15,{mir:1},[[.3,'shrug']]],['pixie','scared',2.8,16,-15,{}]]},
- {id:'c07',dur:2.9,say:[['c07',.3]],cam:cam(4.5,13,41,2,12,16,30),push:.08,people:[
+ {id:'c07',dur:2.9,say:[['c07',.3]],cam:cam(-7,13.2,30,2.6,12.4,16,26),push:.08,people:[
    ['kay','shrug',-2.8,16,15,{mir:1}],['pixie','scared',2.8,16,-15,{},[[.3,'sad']]]]},
  {id:'c08',dur:2.6,say:[['c08',.3]],cam:cam(0,16,14,0,2,-12,56),push:.06,people:[
    ['kay','relaxed',-2,-12,10,{...W12,face:0},[[.3,'bigwave']]],['pixie','shy',5,-17,-12,{...W12,face:.3},[[1.5,'excited']]]]},
- {id:'c09',dur:3.0,say:[['c09',.3]],cam:cam(0,4,84,0,11,16,32),push:.06,people:[
+ {id:'c09',dur:3.0,say:[['c09',.3]],cam:cam(34,5,58,0,10,16,32),push:.06,people:[
    ['ember','disco',-7,16,15,{},[[.3,'shy']]],['kay','sway',0,18,0,{}],['bess','dab',7,16,-15,{mir:1}]]},
- {id:'c10',dur:2.2,say:[['c10',.3]],cam:cam(-1,13.3,41,0,12.3,16,30),push:.08,people:[
+ {id:'c10',dur:2.2,say:[['c10',.3]],cam:cam(-7,15.6,27,0,13.2,16,44),push:.08,people:[
    ['pixie','peace',0,16,-10,{face:.6},[[.3,'folded']]]]},
  {id:'c11',dur:3.0,say:[['c11',.3]],cam:cam(0,55,8,0,-8,-16,32),push:.05,people:[
    ['kay','wave',0,-11,180,W12,[[.3,'pointup']]],['bess','cheer',5,-16,270,W12,[[1.9,'excited']]],['pixie','peace',0,-21,360,W12,[[1.9,'cheer']]],['ember','heart',-5,-16,450,W12,[[1.9,'cheer']]]]},
