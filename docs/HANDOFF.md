@@ -762,12 +762,10 @@
 - three.js: MIT License (`lib/THREE-LICENSE`)
 - 지도: NYC Open Data(뉴욕시 공개 데이터). 시작 화면에 출처 표시가 있다
 
-## 세리나·K 릴스 (2026-12-13, 세리나케이2 → 세리나케이3)
+## 세리나·K 릴스 (2026-12-13, 세리나케이3 → 세리나케이4)
 
-- 릴스 1(7초) `tools/characters/reel_serena_kay.js`, 릴스 2(15초) `reel_serena_kay2.js`, 릴스 3(약 21초) `reel_serena_kay3.js`. 배경 3D 침실 `reel_room3d.js`
-- 코트 벌리기 `tools/characters/coat_open.js`: 70%만 열기(MAX 29.4), 양면 그리기(안쪽 뚫림 없음), `CoatOpen.hold`로 손 전체(주먹 [90,95,100,105]·엄지 감싸기 `thumb`)가 깃 끝을 실제로 쥠(못 닿은 만큼 자락을 손 쪽으로 당김). 릴스3은 열림 0~1 다섯 칸 잡기 표 `P.GT`
-- 릴스3 현재 상태: 호흡 1.5배(`SLOW`), 둘이 늘 서로 바라봄(`aim`), 코트 열린 동안 K는 세리나 가슴을 봄, 첫 두 컷 상체샷(Eu·Ku), "Wanna see?" 얼굴 컷(Ec2, 시선 줄 위 카메라), K "Oh my God" 때 세리나 뒷모습까지 전신 풀샷(F), 자막 이름 없음·맨 아래(CLAUDE.md 규칙)
-- 눈 시점 영상: `FORCE=PK HIDE=kay`(K 눈, 세리나와 늘 8.4 거리, K 몸 숨김), `FORCE=PE`(세리나 눈). PK2·PE2는 얼굴 가까이판(사용자가 1개씩만 원해 안 씀)
-- 목소리: `tools/voice/reel3_lines.py 모델폴더 출력폴더`(venv·모델은 jack_lines.py 머리말대로 새로 받기)
-- 만들기: 서버를 저장소 뿌리에서 `python3 -m http.server 8802`로 켜고 `node tools/characters/reel_serena_kay3.js 저장.mp4 목소리폴더`. 미리보기는 `ONLY=초,초 SEC=1`. 끝나면 서버 끄기
-- 다음 할 일(세리나케이3 세션): 릴스3 영상 만들기. 사용자에게 마지막으로 물은 보기는 1 본·K눈·세리나눈 3개 2 본 영상만 3 "Wanna see?"도 상체샷 4 전부였고, 사용자는 "세리나케이3에서 영상만들기"라고만 답함
+- 릴스 1(7초) `tools/characters/reel_serena_kay.js`, 릴스 2(15초) `reel_serena_kay2.js`, 릴스 3(24초) `reel_serena_kay3.js`. 배경 3D 침실 `reel_room3d.js`. 코트 벌리기 `coat_open.js`
+- 만들기: venv·모델은 `tools/voice/jack_lines.py` 머리말대로 받고 `tools/voice/reel3_lines.py 모델폴더 출력폴더`로 목소리 6개 → 저장소 뿌리에서 `python3 -m http.server 8802` → `node tools/characters/reel_serena_kay3.js 저장.mp4 목소리폴더`(약 5분, 세 개 동시에 돌려도 됨). 미리보기 `ONLY=초,초 SEC=1`, 자막 자리 시험 `SUBCSS='.sub{...}'`. 끝나면 서버 끄기
+- 눈 시점: `FORCE=PK HIDE=kay`(K 눈, 맨몸 나옴 → 커밋 금지, 스크래치만), `FORCE=PE`(세리나 눈)
+- 세리나케이3에서 한 일: 자막 D안(Lilita One 글꼴 파일 `tools/characters/fonts/`, 36 이하 자동 맞춤, 검정 테두리, 세리나 주황·K 노랑 강조어 `<em>`), 끝 화면 2.6초(CITY ARCADE · "Meet them in the city." · cityarcade21.com, `NOEND=1`이면 뺌), 세리나 첫 대사 chest → boobs("Were you just looking at my boobs? My boobs aren't small."), 세계관 `docs/WORLD.md` "말투·단어" 칸 + world 스킬 한 줄. 본·K눈·세리나눈 영상 보냄(K눈·세리나눈은 chest 대사판)
+- **다음 할 일(세리나케이4)**: ① 자막을 맨 위로(사용자 결정). 미리보기 값 `SUBCSS='.sub{bottom:auto!important;top:172px!important;left:30px!important;right:30px!important}'`(540×960 기준, 릴스 안전 영역 y 340 = css 170) → 스크립트 `.sub` CSS에 반영. 가까운 장면(Eu·Ku·Ec2, 3.5초·7초·10.5초)은 자막이 얼굴에 걸리므로 카메라를 뒤로·아래로 고쳐 얼굴이 자막 아래 오게 (CLAUDE.md 자막 규칙). 안전 영역: 글자는 y 340~1550, 아래쪽은 x 60~890(shorts-reels-guide 스킬) ② 사용자가 "수정할 게 하나 더 있음"이라고 함 → 무엇인지 먼저 물어보기 ③ 둘 다 반영해 본 영상 다시 만들어 보내기
