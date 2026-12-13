@@ -25,6 +25,15 @@ dur=lambda n: len(aud[n][0])/aud[n][1]
 spk_of=lambda n: WHO[L[n][0]]
 START=[0.4,1.35,5.0,6.35,8.3,10.7,12.0,14.75,15.85,18.5,20.3,21.85,23.2,25.6,26.65,28.0,30.15,32.8]
 lines=[(START[n],START[n]+dur(n),n) for n in range(len(L))]
+# 말 속도 늦추기(2026-12-13 사용자 "살짝 너무 빠름"): 대사 사이 0.4초, 사건이 있던 틈은 0.5초 더. 장면 시각표는 옛 시각(START) 그대로 두고 새 시각 → 옛 시각으로 바꿔 찍는다
+OLDDUR=DUR; NS=[START[0]]
+for n in range(1,len(L)):
+  g=START[n]-(START[n-1]+dur(n-1)); NS.append(NS[-1]+dur(n-1)+(0.9 if n==15 else 0.4 if g<0.5 else g+0.5))
+KO=[0.0]; KN=[0.0]
+for n in range(len(L)): KO+=[START[n],START[n]+dur(n)]; KN+=[NS[n],NS[n]+dur(n)]
+KO.append(OLDDUR); KN.append(KN[-1]+OLDDUR-KO[-2]); DUR=round(KN[-1],2)
+def told(t): return float(np.interp(t,KN,KO))
+def tnew(t): return float(np.interp(t,KO,KN))
 # ---------- 자리 ----------
 CUTD=3.4   # 이 시각부터 아래 돌방
 KZ=-2.0; PLB=[[0.05,KZ,360],[0.74,-1.28,-128],[-0.72,-1.24,128]]   # 7화 끝(위층)
@@ -143,8 +152,7 @@ CAMS=[
  FC(23.2,25.0,2,door(0),deg=0,dist=0.95,dy=-0.2,f=38),   # "Not yours. Hers."
  (25.0,26.65, np.array([0.3,2.25,1.15]), np.array([0.28,2.2,1.08]), np.array([0.0,1.0,-0.75]), np.array([0.0,1.0,-0.8]), 56,54),   # 불이 문으로 빨려 감(옆 넓게)
  FC(26.65,28.0,1,hd(2,0,10),deg=-40,dist=0.8,f=38),   # 베스 "Serina!"
- (28.0,29.0, np.array([0.1,1.75,1.3]), np.array([0.1,1.7,1.2]), np.array([0.35,1.0,-1.4]), np.array([0.45,1.0,-1.4]), 58,56),
- FC(29.0,30.15,0,door(1),deg=0,dist=0.9,dy=-0.2,f=38),   # 가운데 문 닫힘, 오른쪽 문 빛
+ (28.0,30.15, np.array([0.1,1.75,1.3]), np.array([0.1,1.65,1.1]), np.array([0.35,1.0,-1.4]), np.array([0.5,1.0,-1.4]), 58,54),   # 가운데 문 닫힘, 오른쪽 문 빛
  (30.15,32.8, np.array([0.45,1.3,-0.25]), np.array([0.5,1.28,-0.35]), door(1,1.0), door(1,1.0), 46,44),   # "That was the first door's price."
  FC(32.8,35.0,2,HE,deg=0,dist=0.85,dy=-0.4,f=38),   # 세리나 "...Then I want a refund."
 ]
@@ -187,6 +195,7 @@ def look_at(i,t):
   if d[1]>mx: cur=np.array([cur[0],h[1]+mx,cur[2]])
   return cur
 def frame(t):
+  t=told(t)
   global PL; PL=place(t)
   cp,tg,fov,up=camera_at(t); poses=[]; post=[]
   for i in range(3):
@@ -230,7 +239,7 @@ def frame(t):
   return {"place":PLX,"poses":poses,"post":post,"cam":[round(x,4) for x in cp],"tgt":[round(x,4) for x in tg],"fov":round(fov,3)}
 mode=sys.argv[3] if len(sys.argv)>3 else 'all'
 if mode=='meta':
-  json.dump({'cuts':[c[0] for c in CAMS],'lines':lines,'dur':DUR,'flick':FLICK},open(sys.argv[1],'w')); print('dur',DUR,'frames',int(DUR*FPS))
+  json.dump({'cuts':[tnew(c[0]) for c in CAMS],'lines':[(NS[n],NS[n]+dur(n),n) for n in range(len(L))],'dur':DUR,'flick':FLICK,'KO':KO,'KN':KN},open(sys.argv[1],'w')); print('dur',DUR,'frames',int(DUR*FPS))
 else:
   ts=[float(x) for x in mode.split(',')] if mode!='all' else [f/FPS for f in range(int(FPS*DUR))]
   json.dump([frame(t) for t in ts],open(sys.argv[1],'w')); print(len(ts))
