@@ -167,13 +167,13 @@ CRO = [{'dy': 0.9, 'dz': -0.07, 'dx': -0.55}, {'dy': -0.06}, {'dy': -0.06}]
 A = np.array
 def AIMC(i, off, tdy=0.0, fov=34): return ('aim', i, off, tdy, fov)
 # 샷 크기(2026-12-13 감독12, 사용자: 어깨에서 자르거나(얼굴) 배꼽에서 자르기(상체 전부), 애매하게 자르지 않기). 머리 뼈 기준 위·아래 끝
-FR = {'cu': (0.25, -0.21), 'ms': (0.27, -0.80)}
+FR = {'xc': (0.21, -0.15), 'cu': (0.27, -0.42), 'md': (0.28, -0.55), 'ms': (0.27, -0.80)}   # xc 목(사용자 B+목 조금 더), cu 가슴 아래(C), md 가슴 더 아래(D), ms 배꼽
 if os.environ.get('FRCU'): FR['cu'] = tuple(float(x) for x in os.environ['FRCU'].split(','))   # cu 어깨선, ms 배꼽
 def _off(f, ang, d, cy):
     a = math.radians(ang); v = f * math.cos(a) + np.array([f[2], 0, -f[0]]) * math.sin(a); v = nv(v) * d
     return [round(float(v[0]), 3), round(float(cy), 3), round(float(v[2]), 3)]
 def SH(i, kind, ang=0.0, d=None):   # 한 사람. ang +는 그 사람 왼쪽으로 돌아감(80쯤이면 옆모습)
-    top, bot = FR[kind]; d = d or (0.85 if kind == 'cu' else 1.45); cy = (top + bot) / 2
+    top, bot = FR[kind]; d = d or {'xc': 0.8, 'cu': 1.0, 'md': 1.15}.get(kind, 1.45); cy = (top + bot) / 2
     fov = math.degrees(2 * math.atan((top - bot) / 2 / d)); return ('aim', i, _off(fwd(i), ang, d, cy), cy, round(fov, 2))
 def TW(i, j, kind, ang=0.0, d=None, k=1.0):   # 두 사람: i가 카메라 쪽 앞, j가 뒤로 겹쳐 보이게(세로 화면이라 옆으로 나란히는 안 들어감). 자리는 JS AIM2가 실제 머리로 계산
     top, bot = FR[kind]; d = d or (1.9 if kind == 'cu' else 2.4); cy = (top + bot) / 2; span = (top - bot) * 1.2
@@ -188,19 +188,19 @@ CAMS = [   # 2026-12-13 감독12: 어깨(cu)·배꼽(ms)에서 자름, 2인샷·
     (PX0, PX0 + 1.3, ('w', A([0.0, 0.55, 1.4]), A([0.0, 1.85, -0.9]), 58)),       # 뒤 아래에서 전구 → 픽시가 떨어짐
     (PX0 + 1.3, S(5), SH(2, 'ms', -20, 1.7)),                                   # 세리나 "Up there." 가리킴
     (S(5), S(6), TW(1, 2, 'ms', 15)),                                          # 베스·케이 2인 "A fairy."
-    (S(6), S(7), SH(0, 'cu', 20)),                                              # 케이 "So she took our clothes."
+    (S(6), S(7), SH(0, 'xc', 20)),                                              # 케이 "So she took our clothes."
     (S(7), FI0 + 0.2, SH(2, 'ms', 35)),                                         # 세리나 "Fire!"(손이 얼굴을 가리지 않는 왼쪽에서)
     (FI0 + 0.2, S(8), ('w', A([0.3, 1.0, -1.5]), A([0.0, 1.5, 0.25]), 56)),     # 벽 앞 아래에서 올려봄(팔이 얼굴 위로, 불이 머리 위로 지나감)
     (S(8), S(9), TW(0, 2, 'ms', -15)),                                           # 케이·세리나 2인 "You missed."
-    (S(9), S(10), SH(2, 'cu', 0)),                                              # 세리나 "The wall ate it." 벽을 봄
+    (S(9), S(10), SH(2, 'md', 0)),                                              # 세리나 "The wall ate it." 벽을 봄
     (S(10), DR0, SH(1, 'ms', -80)),                                             # 베스 옆모습 "Walls don't eat."
     (DR0, S(12), ('w', A([0.1, 1.95, 1.7]), A([0.0, 1.05, -2.27]), 50)),           # 뒤에서 넓게: 픽시가 문을 그림
     (S(12), S(13), SH(2, 'cu', 20)),                                         # 세리나 "Or a trap."
-    (S(13), GP0, SH(1, 'cu', -15)),                                             # 베스 "Both."
+    (S(13), GP0, SH(1, 'xc', -15)),                                             # 베스 "Both."
     (GP0, S(14), ('w', A([-0.35, 1.3, -0.9]), A([0.3, 1.25, -2.27]), 46)),        # 문틈이 열리고 두 눈
     (S(14), S(15), SH(0, 'ms', 25)),                                            # 케이 "Something's in there." 가리킴
     (S(15), S(16), ('w', A([-0.2, 1.45, -1.1]), A([0.35, 1.35, -2.27]), 40)),       # 틈 속 두 눈 가까이 "Kay."
-    (S(16), DUR, SH(0, 'cu', 10)),                                              # 케이 "...It knows my name." 가까이
+    (S(16), DUR, SH(0, 'xc', 10)),                                              # 케이 "...It knows my name." 가까이
 ]
 KWIDE = float(os.environ.get('KWIDE', 0.35))
 SY = float(os.environ.get('SY', 0.12))   # 고개 돌릴 때 몸통 몫(scene.js 기본 0.35는 세리나 상체가 비틀림)
