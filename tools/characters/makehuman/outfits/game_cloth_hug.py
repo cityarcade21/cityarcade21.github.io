@@ -3,7 +3,7 @@
 #  ② 뼈 무게를 그 삼각형 세 꼭짓점 무게를 섞은 값으로 바꿈(가까운 몸 '점' 평균이 아니라 닿는 '면' 자리 그대로 → 춤출 때 살과 똑같이 움직여 묻히지 않음)
 #     몸에서 R0보다 멀면 덜 섞고 R1부터는 원래 무게(엉덩이 골 위에 뜬 천, 몸 면을 지운 옷 속)
 #  구역을 주면 그 안에서만 함(가장자리 0.15 안쪽부터 다 적용). 몸 면을 지운 옷 속(팬티 앞판 등)은 가까운 면이 엉뚱한 허벅지 면이 되므로 끈 구역만 줄 것
-# python3 game_cloth_hug.py <게임 모델.json> <조각> [EPS=0.03] [R0=0.08] [R1=0.2] [구역 'x0,x1,y0,y1,z0,z1;...' x는 |x|]   단위 0.1m. 뒤에 game_weld_normals.py로 법선을 다시 넣을 것
+# python3 game_cloth_hug.py <게임 모델.json> <조각> [EPS=0.03] [R0=0.08] [R1=0.2] [구역 'x0,x1,y0,y1,z0,z1;...' x는 |x|] [SMAX]   단위 0.1m. SMAX를 주면 몸 겉에서 SMAX보다 뜬 점도 SMAX까지 눌러 붙임(옆으로 삐져나온 매듭 꼬리). 뒤에 game_weld_normals.py로 법선을 다시 넣을 것
 import json,sys,numpy as np
 from scipy.spatial import cKDTree
 a=sys.argv;src,name=a[1],a[2];d=['0.03','0.08','0.2'];EPS,R0,R1=[float(x) for x in (a[3:6]+d[len(a[3:6]):])]
@@ -43,6 +43,8 @@ n=0
 for it in range(3):                                           # 밀어 내기(면이 바뀔 수 있어 몇 번)
   T,UVW,Qc,dist=closest(P);N=(BN[BI[T]]*UVW[...,None]).sum(1);N/=np.linalg.norm(N,axis=1,keepdims=True)+1e-12
   s=((P-Qc)*N).sum(1);mv=(s<EPS)&(dist<R1)&(RG>0);P[mv]+=N[mv]*((EPS-s[mv])*RG[mv])[:,None]
+  if len(a)>7:
+    SM=float(a[7]);fl=(s>SM)&(RG>0)&(dist<1);P[fl]-=N[fl]*((s[fl]-SM)*RG[fl])[:,None]
   if it==0:n=mv.sum();mx=(EPS-s[mv]).max() if n else 0
 T,UVW,Qc,dist=closest(P);W3=(BD[BI[T]]*UVW[...,None]).sum(1)
 al=(RG*np.clip((R1-dist)/(R1-R0),0,1))[:,None];D=al*W3+(1-al)*D
