@@ -49,6 +49,16 @@ hh=np.maximum(dist,MIND)+OFF   # 몸 위 자리(tq)는 그대로 두고 몸에�
 for _ in range(int(os.environ.get('SMOOTH','80'))):
     a=np.zeros(len(hh));np.add.at(a,ed[:,0],hh[ed[:,1]]);np.add.at(a,ed[:,1],hh[ed[:,0]]);hh=np.maximum(.5*hh+.5*a/deg[:,0],MIND)
 NP=tq+tn*hh[:,None]
+# 2-2) 끈 반듯하게(2026-12-13 사용자 "끈도 반듯하게"): 케이 천 모양(CP, 끈이 반듯함)은 그대로 두고 '옮긴 차이'(NP-CP)만 크게 고르게 펴서 더함.
+#   차이는 몸 모양 차이라 천천히 변하는 값이고, 자잘한 꺾임(UV 옮김에서 생긴 들쭉날쭉)은 펴서 사라진다. 같은 자리의 겹친 점은 함께 움직임.
+DS=int(os.environ.get('DSMOOTH','2000'))
+if DS:
+    gi=np.unique(CP.round(4),axis=0,return_inverse=True)[1].ravel();gn=np.bincount(gi).astype(float)[:,None]
+    D=NP-CP
+    for _ in range(DS):
+        a=np.zeros_like(D);np.add.at(a,ed[:,0],D[ed[:,1]]);np.add.at(a,ed[:,1],D[ed[:,0]]);D=.5*D+.5*a/deg
+        s=np.zeros((gn.shape[0],3));np.add.at(s,gi,D);D=(s/gn)[gi]
+    NP=CP+D;h=((NP-tq)*tn).sum(1);NP=NP+tn*np.maximum(0,MIND-h)[:,None]   # 펴다가 몸 속으로 들어간 점은 다시 띄움
 # 3) 뼈 무게: 대상 몸 세 점의 무게를 섞고 큰 4개
 SI4=np.zeros((len(NP),4),int);SW4=np.zeros((len(NP),4))
 for n in range(len(NP)):
