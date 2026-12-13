@@ -63,7 +63,11 @@ def fields(P, N, trunk, head):   # 점마다 천 안쪽 정도(위, 아래). 몸
     if E('WRAP', 0) > 0:   # 컵이 옆을 감싸는 정도를 몸통 둘레 각도로 매끈하게 자름(앞 0°, 옆 90°, 법선 기준 CUPN은 톱니가 남, 2026-12-13 케이 흰 비키니)
         # WTOP: 위로 갈수록 덜 감쌈(바깥 테두리가 세로로 잘리지 않고 비스듬하게). WY0·WBOT: 컵 바깥 끝을 WY0 높이(옆 끈 BKY)로 뾰족하게 모음(아래로도 WBOT만큼 덜 감쌈, WTN 끈 바로 위 0.25 안에서 덜 감쌈, 끈과 자연스럽게 이어지게)
         ang = np.degrees(np.arctan2(ax, z - E('WZ0', 0.5)))
-        cup = np.where(trunk & (z > E('WZMIN', -0.1)) & (y > 3.2) & (y < 5.3), np.minimum(tri_sdf(ax, y, A_, B_, C_), (np.maximum(E('WRAP', 0) - E('WTOP', 0) * np.clip((y - E('WY0', CB)) / (CT - E('WY0', CB)), 0, 1) - E('WBOT', 0) * np.clip((E('WY0', CB) - y) / 0.3, 0, 1) - E('WTN', 0) * np.clip((y - E('WY0', CB)) / 0.25, 0, 1), E('WMIN', 55)) - ang) * 0.02), -9)
+        ss = (lambda t: np.clip(t, 0, 1) ** 2 * (3 - 2 * np.clip(t, 0, 1))) if E('WSM', 0) > 0 else (lambda t: np.clip(t, 0, 1))   # WSM>0: 꺾임 없는 곡선(smoothstep) + 두 경계를 부드럽게 합침(반경 WSM)
+        Y0 = E('WY0', CB); lim = np.maximum(E('WRAP', 0) - E('WTOP', 0) * ss((y - Y0) / (CT - Y0)) - E('WBOT', 0) * ss((Y0 - y) / 0.3) - E('WTN', 0) * ss((y - Y0) / 0.25), E('WMIN', 55))
+        ta, wa = tri_sdf(ax, y, A_, B_, C_), (lim - ang) * 0.02; k_ = E('WSM', 0)
+        cm = -k_ * np.logaddexp(-ta / k_, -wa / k_) if k_ > 0 else np.minimum(ta, wa)
+        cup = np.where(trunk & (z > E('WZMIN', -0.1)) & (y > 3.2) & (y < 5.3), cm, -9)
     if E('CBC', 0) > 0:   # 컵 아랫선을 가슴 밑 곡선처럼 둥글게(가운데 CBX에서 가장 낮고 안·밖 끝으로 CBC만큼 올라감, 2026-12-13 베스 비키니)
         xm = E('CBX', (CI + CO) / 2); hw_ = (CO - CI) / 2
         yb = CB + E('CBC', 0) * ((ax - xm) / hw_) ** 2
