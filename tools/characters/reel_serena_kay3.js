@@ -100,7 +100,7 @@ const scene={people,title:'',rise:0,nofloor:1,cam:{z:40,y:13,ly:10,fov:34}};
   Object.assign(window.SH,{Eu:()=>mid(...(window.EUM||'16,10,30,2.5,3').split(',').map(Number)),Ku:()=>up('ember','kay',+(window.UF||30),-1,+(window.UD||1.25))});
   // 끝: Bk=세리나 등 너머로 K가 돌아서 걸어가는 모습, Ew=멀어지는 K를 바라보는 세리나 얼굴(2026-12-13 사용자 "애틋한 눈빛으로 지켜보며 엔딩")
   const hp=id=>{const v=new T.Vector3();Pid(id).K.B.head.getWorldPosition(v);return v},rp=id=>Pid(id).K.root.position;
-  Object.assign(window.SH,{Bk:()=>{const e=hp('ember'),k=rp('kay');return {pos:[e.x-4.6,e.y+1.6,e.z-13],look:[k.x,k.y+6,k.z],fov:50,dr:[0,0,0]}},
+  Object.assign(window.SH,{Bk:()=>{const e=window.BKE||(window.BKE=hp('ember').clone()),k=rp('kay'),y0=Pid('kay').y0??k.y;return {pos:[e.x-4.6,e.y+1.6,e.z-13],look:[k.x,y0+6,k.z],fov:50,dr:[0,0,0]}},
    Ew:()=>{const e=hp('ember'),W=(window.EW||'.8,-.6,10,-.6,26').split(',').map(Number);return {pos:[e.x+W[0],e.y+W[1],e.z+W[2]],look:[e.x,e.y+W[3],e.z],fov:W[4],dr:[.3,0,-2]}}});
   const CAM=n=>{const S=window.SH[n];return typeof S==='function'?S():S};
   window.__frame=t=>{for(const P of G.P){const W=P.W,o=P.o,ph=o.t;const cc=o.id==='ember'?sm((t-COAT-.1)/.8)*(1-sm((t-CLOSE)/.7)):0,gw={l:0,r:0};let arms={l:P.R.l,r:P.R.r},h=[0,0,0],sp=[0,0,0],mv=[0,0];
