@@ -24,14 +24,19 @@ function skirt(M,O){const bi=n=>M.bones.findIndex(b=>b.name===n),pv=bi('pelvis')
       if(free.length<3){const lo=[0,1,2,3].filter(j=>!free.includes(j)).sort((a,b)=>AW[o4+a]-AW[o4+b]);while(free.length<3){const j=lo.shift();q+=AW[o4+j];AW[o4+j]=0;free.push(j)}}
       const Hq=Math.min(H,q),need=[pv,tl,tr],val=[q-Hq,Hq*shL,Hq*(1-shL)];free.slice(0,3).forEach((j,i)=>{AI[o4+j]=need[i];AW[o4+j]=val[i]})}
     if(cnt>50){m.skinIndex=AI;m.skinWeight=AW}}}
-const DS=['shorts','tee','suit','skirt','gown','longtee','offjk','offpt'];
+const UNDER=['offknit'];   // 옷 속 살(<옷>_under.json, tools/dance_under_skin.py): 팔을 들면 드러나는 겨드랑이·위팔 살. 게임 옷 skin 조각에는 없음(어려운 일 20)
+const DS=['shorts','tee','suit','skirt','gown','longtee','offjk','offpt','halter'];
 function load(id,file,fit){const key=id+'/'+file+'/'+(fit?fit.id:'');if(cache[key])return cache[key];const dir='../chars/'+id+'/';
-  return cache[key]=Promise.all([fetch(dir+file).then(r=>r.json()),fit&&fit.shape!=='tee'?fetch(dir+'outfits/'+fit.shape+'.json').then(r=>r.json()):null]).then(([M0,O])=>new Promise((res,rej)=>{
+  return cache[key]=Promise.all([fetch(dir+file).then(r=>r.json()),fit&&fit.shape!=='tee'?fetch(dir+'outfits/'+fit.shape+'.json').then(r=>r.json()):null,
+    fit&&UNDER.includes(fit.shape)?fetch(dir+'outfits/'+fit.shape+'_under.json').then(r=>r.json()).catch(()=>null):null]).then(([M0,O,U])=>new Promise((res,rej)=>{if(O&&U){const sk=O.meshes.find(m=>m.name==='skin'),u=U.meshes[0],km={},re=[],ky=p=>Math.round(p[0]*1e3)+','+Math.round(p[1]*1e3)+','+Math.round((p[2]||0)*1e3)+';';   // 옷 속 살을 skin 조각에 이어 붙임(같은 자리 점은 하나로 → 빛이 이어짐)
+      sk.pos.forEach((p,i)=>{km[ky(p)+ky(sk.uv[i])]=i});u.pos.forEach((p,i)=>{const k=ky(p)+ky(u.uv[i]);if(k in km)re[i]=km[k];else{re[i]=km[k]=sk.pos.length;sk.pos.push(p);sk.uv.push(u.uv[i]);for(let j=0;j<4;j++){sk.skinIndex.push(u.skinIndex[i*4+j]);sk.skinWeight.push(u.skinWeight[i*4+j])}}});
+      for(const v of u.idx)sk.idx.push(re[v]);delete sk.n}
     const M={bones:M0.bones,meshes:M0.meshes,heel:M0.heel||null,G:[]};if(O)skirt(M0,O);const MS=[];
     // 옷 깨짐 처리(2026-12-13 사용자 "옷깨짐 패치 및 개선", clothfix.js = Room1009과 같음): 어깨 둘레 몸 무게 펴기 + 옷은 가까운 몸 점의 편 무게를 받음.
     //  베스는 Room1009 엉덩이춤처럼 옷은 원래 무게(wA)로 되돌리고 몸만 폄, 분홍 드레스는 소매 밑 위팔 구멍 메움
     if(window.ClothFix&&!/[?&]nofix/.test(location.search))try{ClothFix.bessSmooth(M0);const BW=M0._MW&&M0._MW.body;
       if(id==='bess'){for(const m of M0.meshes)if(m.wA){m.skinIndex=m.wA[0];m.skinWeight=m.wA[1]}if(file==='hero_game.json')ClothFix.bessArmFill(M0)}
+      else if(O&&UNDER.includes(fit.shape)&&window.SleeveFix&&SleeveFix(M0,O)){}   // 따로 떨어진 소매가 있는 옷(오프숄더 니트): 소매·몸판 무게를 따로 고침(어려운 일 20)
       else if(BW){for(const m of M0.meshes)if(!/^(body|eyes|brows|lashes|hair|earrings)$/.test(m.name))ClothFix.kayClothW(BW,m);if(O)for(const m of O.meshes)ClothFix.kayClothW(BW,m)}}catch(e){console.warn('clothfix',e)}
     for(const m of M0.meshes){if(/_seat$/.test(m.name))continue;if(id==='kay'&&m.name==='earrings'&&!m.tex)continue;
       if(O&&(m.name==='tee'||m.name==='shorts'||(O.noBase||[]).includes(m.name)))continue;let idx=m.idx;
@@ -50,7 +55,7 @@ function load(id,file,fit){const key=id+'/'+file+'/'+(fit?fit.id:'');if(cache[ke
 function build(M){const root=new T.Group(),B={},BD={},bones=[];
   for(const bd of M.bones){const bn=new T.Bone();BD[bd.name]=bd;const ph=bd.parent?BD[bd.parent].head:[0,0,0];bn.position.set(bd.head[0]-ph[0],bd.head[1]-ph[1],bd.head[2]-ph[2]);(bd.parent?B[bd.parent]:root).add(bn);B[bd.name]=bn;bones.push(bn)}
   root.updateMatrixWorld(true);const sk=new T.Skeleton(bones),len=n=>{const b=BD[n];return Math.hypot(b.tail[0]-b.head[0],b.tail[1]-b.head[1],b.tail[2]-b.head[2])};
-  for(const o of M.G){const me=new T.SkinnedMesh(o.g,o.mat);me.frustumCulled=false;me.renderOrder=o.order;root.add(me);me.updateMatrixWorld(true);me.bind(sk,me.matrixWorld)}
+  for(const o of M.G){const me=new T.SkinnedMesh(o.g,o.mat);me.frustumCulled=false;me.name=o.name;me.renderOrder=o.order;root.add(me);me.updateMatrixWorld(true);me.bind(sk,me.matrixWorld)}
   let top=-1e9,bot=1e9;for(const m of M.meshes)if(m.name!=='swords')for(const p of m.pos){if(p[1]>top)top=p[1];if(p[1]<bot)bot=p[1]}
   return {root,B,py:B.pelvis.position.y,px:B.pelvis.position.x,LL:len('thigh_l')+len('calf_l'),top,bot,heel:M.heel||null,s:null}}
 // 팔 뼈 bn이 자식 cn 쪽으로 d(몸 기준 방향)를 가리키게(index.html aimBone과 같음)

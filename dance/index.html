@@ -99,7 +99,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
  <button class="btn hit" id="replay" style="bottom:6vh">REPLAY BEST</button>
 </div>
 <div id="load">LOADING…</div>
-<script src="../lib/three.min.js"></script><script src="clothfix.js"></script><script src="dance.js"></script><script src="hips.js"></script>
+<script src="../lib/three.min.js"></script><script src="clothfix.js"></script><script src="sleevefix.js"></script><script src="dance.js"></script><script src="hips.js"></script>
 <script>
 /* 춤 동작: 메인 게임 엉덩이 춤(hips.js, index.html kayShake를 옮긴 것, 2026-12-13 사용자 요청 "메인게임에 엉덩이춤 업데이트된거 패치"). 속도 = 메인 게임 기본 박자(.55Hz)의 배율, 탄력도 = 좌우 탄력(k)
    댄스경연대회(2026-12-13 사용자 요청): 클럽 앞 ENTER(전체화면) → 걸3 중 고르기 → 무작위 옷으로 엉덩이 춤 → 별점 → 같은 인물 다음 춤. 왼쪽 위 BACK = 고르기 화면(홈은 댄스장, 운전 게임으로 가는 버튼 없음).
@@ -109,8 +109,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 const Q=new URLSearchParams(location.search),$=id=>document.getElementById(id),D2=Math.PI/180;
 const DUR=8;
 // 옷: 케이는 chars/kay/outfits/list.json(카지노 전용 빼고), 베스 3벌, 세리나 2벌(게임과 같음)
-const GIRLS={kay:{name:'KAY',fits:null},bess:{name:'BESS',fits:[{id:'dress',file:'hero_game.json',name:'PINK GOWN'},{id:'suit',file:'suit_game.json',name:'BLACK SUIT'},{id:'longtee',file:'longtee_game.json',name:'IVORY LONG DRESS'}]},
-  ember:{name:'SERENA',fits:[{id:'coat',file:'ember_game.json',name:'RED COAT'},{id:'officer',file:'officer_game.json',name:'OFFICER'}]}};
+const GIRLS={kay:{name:'KAY',fits:null},bess:{name:'BESS',fits:[{id:'suit',file:'suit_game.json',name:'BLACK SUIT'},{id:'longtee',file:'longtee_game.json',name:'IVORY LONG DRESS'}]},
+  ember:{name:'SERENA',fits:[{id:'officer',file:'officer_game.json',name:'OFFICER'},{id:'bikini',file:'bikini_game.json',name:'GRAY BIKINI'}]}};
 const FITNAME={tee:'TEE & SHORTS',offknit:'OFF-SHOULDER KNIT',hoodie:'HOODIE',cocktail:'COCKTAIL DRESS',turtleneck:'TURTLENECK',officer:'OFFICER',longtee:'LONG DRESS',bunny:'BUNNY',kal:'FLIGHT ATTENDANT',brasuit:'JACKET & BRA',bikiniwide:'BIKINI'};
 const ORDER=['kay','bess','ember'];
 // ---------- 기록과 다음 값 고르기 ----------
@@ -137,7 +137,7 @@ const VIEW={intro:{z:62,y:8,ly:G0+6.2},dance:{z:43,y:6.5,ly:G0+6.6}};let view='i
 function setCam(){const v=VIEW[view],k=Math.max(1,.62/cam.aspect);cam.position.set(0,v.y,v.z*k*.62+v.z*.38);cam.lookAt(0,v.ly,0)}
 // ---------- 관객: 픽시·블랙레이 머리 윗부분만 아주 살짝 ----------
 const CROWD=[{id:'pixie',file:'pixie_game.json',x:-.34,z:41,sc:.909},{id:'blackred',file:'blackred_game.json',x:.36,z:41.5,sc:1}],CW=[];
-const PEEK=.022;   // 화면 아래에서 보이는 머리 높이(화면 높이 비율)
+const PEEK=.045;   // 화면 아래에서 보이는 머리 높이(화면 높이 비율)
 function wings(K){const T=THREE,wm=new T.MeshBasicMaterial({color:0xdff6ff,transparent:true,opacity:.34,side:T.DoubleSide,depthWrite:false}),em=new T.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.75}),u=.95,wg=new T.Group();
   for(const sg of[1,-1])for(const [len,wid,ang,dy] of [[4.6,1.5,.55,.3],[3.4,1.1,-.35,-.7]]){const sh=new T.Shape();sh.moveTo(0,0);sh.bezierCurveTo(len*.3,wid,len*.85,wid*1.1,len,wid*.2);sh.bezierCurveTo(len*.9,-wid*.5,len*.4,-wid*.5,0,0);
     const w=new T.Group();w.add(new T.Mesh(new T.ShapeGeometry(sh,10),wm),new T.LineLoop(new T.BufferGeometry().setFromPoints(sh.getPoints(14).map(q=>new T.Vector3(q.x,q.y,0))),em));w.children.forEach(o=>{o.frustumCulled=false;o.renderOrder=9});
@@ -224,7 +224,7 @@ function frame(t){const dt=Math.min(.1,(t-last)/1000);last=t;tAll+=dt;
 function loop(t){frame(t);if(!window.__freeze)requestAnimationFrame(loop)}
 // ---------- 불러오기 ----------
 const kayList=fetch('../chars/kay/outfits/list.json').then(r=>r.json()).then(L=>{KAYFITS=L.filter(o=>!o.casinoOnly).map(o=>({...o,heels:o.heels&&o.heels[Math.random()*o.heels.length|0]}))}).catch(()=>{});
-Promise.all([kayList,Dance.load('kay','hero_game.json'),Dance.load('bess','hero_game.json'),Dance.load('ember','ember_game.json'),...CROWD.map(c=>Dance.load(c.id,c.file))]).then(([_,MK,MB,ME,...MC])=>{
+Promise.all([kayList,Dance.load('kay','hero_game.json'),Dance.load('bess','longtee_game.json'),Dance.load('ember','officer_game.json'),...CROWD.map(c=>Dance.load(c.id,c.file))]).then(([_,MK,MB,ME,...MC])=>{
   girls={kay:makeGirl(MK),bess:makeGirl(MB),ember:makeGirl(ME)};
   MC.forEach((M,i)=>{const c=CROWD[i],W=makeGirl(M);W.c=c;W.root.scale.setScalar(c.sc);W.root.rotation.y=Math.PI;if(c.id==='pixie'){wings(W);W.pix=1}
     for(const s of ['l','r']){const g=s==='l'?1:-1;Dance.aim(W,'upperarm_'+s,'lowerarm_'+s,[.17*g,-1,.05],1);Dance.aim(W,'lowerarm_'+s,'hand_'+s,[.08*g,-1,.12],1)}S.add(W.root);CW.push(W)});
