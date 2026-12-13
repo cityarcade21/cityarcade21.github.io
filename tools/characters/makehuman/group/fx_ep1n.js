@@ -3,12 +3,8 @@
 window.ARMTO=(i,s,wt,hs,pe,hd)=>{use(i);const {BB,T,g2}=__S;g2.updateWorldMatrix(true,true);
   const loc=n=>{BB[n].updateWorldMatrix(true,false);return g2.worldToLocal(BB[n].getWorldPosition(new T.Vector3()))};
   const W=g2.worldToLocal(new T.Vector3(...wt));const S=loc('upperarm_'+s),E0=loc('lowerarm_'+s),H0=loc('hand_'+s);const a=E0.distanceTo(S),b=H0.distanceTo(E0);
-  const D=W.clone().sub(S);D.setLength(Math.max(Math.min(D.length(),(a+b)*0.985),Math.abs(a-b)+0.05));const dd=D.length();
-  const x=(a*a-b*b+dd*dd)/(2*dd),h=Math.sqrt(Math.max(0,a*a-x*x));const n=D.clone().normalize();
-  const sg=s=='l'?1:-1;const p=new T.Vector3(...(pe||[sg,-1,-0.3]));p.sub(n.clone().multiplyScalar(p.dot(n)));if(p.length()<1e-4)p.set(sg,-1,0);p.normalize();
-  const E=n.clone().multiplyScalar(x).add(p.multiplyScalar(h));
-  wdir('upperarm_'+s,E.toArray());const fa=D.clone().sub(E);wdir('lowerarm_'+s,fa.toArray());wdir('hand_'+s,(hd?new T.Vector3(...hd):fa.clone().normalize()).toArray());
-  hand(s,hs||'relax');g2.updateWorldMatrix(true,true)};
+  const sg=s=='l'?1:-1;const D=W.clone().sub(S).multiplyScalar(1/(a+b));   // IKAPPLY로 풀어 쇄골 자동 올림(AUTOCL)이 같이 들어가게(2026-12-13 신체오류: 어깨선)
+  IKAPPLY(i,{[s]:{t:D.toArray(),p:pe||[sg,-1,-0.3],hd:hd||D.clone().normalize().toArray()}});hand(s,hs||'relax');g2.updateWorldMatrix(true,true)};
 // 무릎 끌어안기: 양손을 정강이 앞에(손 모양 grip)
 window.HUGH=(i,o)=>{o=o||{};use(i);const {BB,T,g2}=__S;g2.updateWorldMatrix(true,true);const wp=n=>{BB[n].updateWorldMatrix(true,false);return BB[n].getWorldPosition(new T.Vector3())};
   const fw=new T.Vector3(0,0,1).applyQuaternion(g2.getWorldQuaternion(new T.Quaternion()));
@@ -19,4 +15,4 @@ window.LEGX=(i,s,k)=>{use(i);k=k??1;const sg=s=='l'?1:-1;wdir('thigh_'+s,[-sg*0.
 // 앉아서 팔을 무릎 위에 걸침(가리지 않는 편한 자세)
 window.REST=(i)=>{use(i);const {BB,T,g2}=__S;g2.updateWorldMatrix(true,true);const wp=n=>{BB[n].updateWorldMatrix(true,false);return BB[n].getWorldPosition(new T.Vector3())};
   const fw=new T.Vector3(0,0,1).applyQuaternion(g2.getWorldQuaternion(new T.Quaternion()));
-  for(const s of ['l','r']){const sg=s=='l'?1:-1;const t=wp('calf_'+s).add(fw.clone().multiplyScalar(0.1));t.y+=0.02;ARMTO(i,s,t.toArray(),'relax',[sg,-0.6,-0.4],[0,-0.3,1])}};
+  for(const s of ['l','r']){const sg=s=='l'?1:-1;const t=wp('thigh_'+s).lerp(wp('calf_'+s),0.62).add(fw.clone().multiplyScalar(0.02));t.y+=0.06;ARMTO(i,s,t.toArray(),'relax',[sg,-0.6,-0.4],[0,-0.3,1])}};

@@ -8,6 +8,7 @@ FPS = 24; KK = sys.argv[2]
 def sm(x): x = min(max(x, 0), 1); return x * x * (3 - 2 * x)
 def nv(v): v = np.array(v, float); return v / np.linalg.norm(v)
 G = os.path.dirname(os.path.abspath(__file__))
+src6 = open(G + '/anim6.py').read(); exec(src6[src6.index('# ---------- 팔 자세'):src6.index('# ---------- 목소리')])   # P['D'] 기본 팔·side()
 src = open(G + '/ep1b.py').read(); exec(src[src.index('def sym('):src.index('# 1 넓게 위에서')].replace('CL = [', 'CL0 = ['))   # 자세(LIMP 등)·cover·PL0
 # ---------- 목소리 ----------
 L = json.load(open(KK + '/lines.json')); aud = {}; env = {}
@@ -146,7 +147,7 @@ WK = [WAKE + 0.25, SITT + 0.15, SITT + 0.45]   # 깨는 시각(케이 먼저)
 def droop(i, t): return 1 - sm((t - WK[i]) / 0.7)   # 1이면 졸며 고개를 떨굼
 def headY(i, t):   # 시선 → 몸 기준 목·머리 방향(숙인 상체 위에서 고개를 듦)
     d = look_at(i, t) - headp(i); lx = float(np.dot(d, left(i))); lz = float(np.dot(d, fwd(i))); ly = float(d[1])
-    yaw = max(-70, min(70, math.degrees(math.atan2(lx, max(lz, 0.05)))))
+    yaw = max(-55, min(55, math.degrees(math.atan2(lx, max(lz, 0.05)))))
     pit = max(-35, min(40, math.degrees(math.atan2(ly, math.hypot(lx, lz)))))   # 위가 +
     dr = droop(i, t); pit = pit * (1 - dr) - 40 * dr; yaw = yaw * (1 - dr) + 12 * dr * (1 if i == 1 else -1)
     base = 0.1 + 0.04 * math.sin(t * 2.1 + i)
@@ -213,14 +214,18 @@ def frame(t):
         if sitting:
             post += "BODY(%d,%s);REST(%d);" % (i, json.dumps({'Y': headY(i, t), 'fm': fm}), i); continue
         STAND[i] = {'look': [round(float(x), 4) for x in look_at(i, t)], 'fm': fm}
-        ga = 'r'; sg = -1   # 감독판(노출 가능, 2026-12-13 사용자): 가리지 않음. 동작은 오른팔
         free = None
         for (k0, k1, kind) in ARMS[i]:
             if k0 <= t < k1: free = kind
-        if free:
-            p = tgt_of(i, free[1], t) if free[0] == 'pt' else pix(FI0); h = headp(i); d = nv(p - h)
-            w = h + np.array([0, -0.15, 0]) + d * 0.58 + left(i) * 0.12 * sg
-            post += "ARMTO(%d,'%s',%s,'%s',%s%s);" % (i, ga, J(w), 'point' if free[0] == 'pt' else 'open', J([0.6 * sg, -1, -0.2]), '' if free[0] == 'pt' else ',' + J([0, 0.6, 0.8]))
+        ik = {sd: dict(P['D'][sd]) for sd in 'lr'}; hr = 'relax'
+        if free:   # 오른팔: 어깨에서 목표 쪽(몸 기준), IKAPPLY가 쇄골도 올림
+            p = tgt_of(i, free[1], t) if free[0] == 'pt' else pix(FI0)
+            sh = np.array([PLN[i][0], 1.42, PLN[i][1]]) - left(i) * 0.17; v = p - sh
+            d = nv([float(np.dot(v, left(i))), float(v[1]), float(np.dot(v, fwd(i)))])
+            up = np.array([0, 1.0, 0])
+            if free[0] == 'pt': ik['r'] = side(list(d * 0.93), [-0.3, -1, 0.1], list(nv(d + np.array([0, 0.12, 0])))); hr = 'point'
+            else: ik['r'] = side(list(d * 0.9), [-1, -0.6, -0.2], list(0.55 * up + 0.6 * d), list(0.3 * up - d)); hr = 'open'
+        STAND[i]['ik'] = {sd: {k: (None if v is None else ([round(float(x), 4) for x in v] if hasattr(v, '__len__') else round(float(v), 3))) for k, v in ik[sd].items()} for sd in 'lr'}; STAND[i]['hr'] = hr
     if os.environ.get('EXPO'): post += 'EXPO();'
     p = pix(t)
     if p is None: post += "PIXIE([0,0,0],0,[]);"
@@ -233,7 +238,7 @@ def frame(t):
     else:
         _, cam, tg, fov = c[2]; dr = 0.04 * u; cam = cam + (tg - cam) * dr
     post += os.environ.get('POSTX', '')
-    poses = [{"look": (STAND[i] or {}).get('look', [0, 1.5, 3]), "fm": (STAND[i] or {}).get('fm', [["neutral", 1]]), "lean": [0, 0, 0], "extra": [0, 0, 0], "hl": "relax", "hr": "relax"} for i in range(3)]
+    poses = [{"look": (STAND[i] or {}).get('look', [0, 1.5, 3]), "fm": (STAND[i] or {}).get('fm', [["neutral", 1]]), "lean": [0, 0, 0], "extra": [0, 0, 0], "hl": "relax", "hr": (STAND[i] or {}).get('hr', 'relax'), "ik": (STAND[i] or {}).get('ik'), "arms": {"l": {}, "r": {}}} for i in range(3)]
     return {"place": place, "poses": poses, "post": post, "cam": [round(float(x), 4) for x in cam], "tgt": [round(float(x), 4) for x in tg], "fov": fov}
 mode = sys.argv[3] if len(sys.argv) > 3 else 'all'
 if mode == 'meta':
