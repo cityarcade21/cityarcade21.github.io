@@ -37,6 +37,9 @@ def run(j):
         subprocess.run(['node', G + '/group.js', R, P + '/q', P + 's.json'], cwd=G, stdout=lg, stderr=subprocess.STDOUT,
                        env=dict(os.environ, GNOSELF='1', GD=MH + '/gallery', MHDIRS=D, MODELS=M, VW=VW, VH=VH))
     return k, len(glob.glob(P + '/q_*.png'))
+if os.environ.get('RANGE'):   # 구간만 찍기(예: RANGE=2809:3274, 2026-12-13 단셀7 춤 장면만). 4묶음으로 나눠 동시에
+    r0, r1 = map(int, os.environ['RANGE'].split(':')); st = max(1, (r1 - r0 + NP - 1) // NP)
+    jobs = [(seg_at(a_ / FPS)['clothed'], '%d:%d' % (a_, min(r1, a_ + st)), a_) for a_ in range(r0, r1, st)]
 if os.environ.get('ONLY'): jobs = [j for j in jobs if j[1] in os.environ['ONLY'].split(',')]   # 일부 묶음만 다시 찍기(예: ONLY=4415:4482)
 for k in range(len(jobs)): os.makedirs(f'{O}/j{k}', exist_ok=True)
 print('jobs', [(j[0], j[1]) for j in jobs], flush=True)

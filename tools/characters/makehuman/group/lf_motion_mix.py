@@ -63,7 +63,9 @@ tmp = OUT + '.v.mp4'
 p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '1920x1080', '-r', str(FPS), '-i', '-',
                       '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p', tmp], stdin=subprocess.PIPE)
 last = None
-for f in range(NF):
+CLIP = os.environ.get('CLIP')   # 구간만 영상으로(예: CLIP=117.05,136.4 초)
+C0, C1 = (int(float(x) * FPS) for x in CLIP.split(',')) if CLIP else (0, NF)
+for f in range(C0, C1):
     t = f / FPS
     if t < m['title']: p.stdin.write(title_img(t).tobytes()); continue
     fp = f'{S}/mo{V}/fr/f_%05d.png' % f
@@ -143,6 +145,8 @@ for s in segs:
     if s['black']:
         i0, i1 = int(s['t0'] * SR), int(s['t1'] * SR); r = np.linspace(1, 0.15, i1 - i0); a[i0:i1] *= r
 end = int(DUR * SR); a = a[:end]; a[-int(1.5 * SR):] *= np.linspace(1, 0, int(1.5 * SR))
+if CLIP:   # 구간 소리만, 앞뒤 0.3초 페이드
+    a = a[int(C0 / FPS * SR):int(C1 / FPS * SR)].copy(); k_ = int(0.3 * SR); a[:k_] *= np.linspace(0, 1, k_); a[-k_:] *= np.linspace(1, 0, k_)
 vp = np.percentile(np.abs(vox[np.abs(vox) > 1e-4]), 99.5) if (np.abs(vox) > 1e-4).any() else 1.0
 a = np.tanh(a / vp * 0.8) * 0.95   # 목소리 기준으로 맞추고 넘치는 효과음은 부드럽게 눌러 줌
 sf.write(OUT + '.wav', a.astype(np.float32), SR)

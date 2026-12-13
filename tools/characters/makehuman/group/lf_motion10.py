@@ -121,14 +121,14 @@ def v10():
     DARM = {0: Q(LA('HIPR'), RA('HIPR'), (('aloof', 0.6), ('smug', 0.3))), 1: BTHIGH, 2: Q(None, RA('HIPR'), (('smug', 0.5),))}
     DARM2 = {0: Q(None, RA('HIPR'), 'aloof'), 1: BTHIGH, 2: Q(LA('HIPR'), RA('HIPR'), 'smug')}
     def fx6(sc, bi, bt, bu, ps):
-        amt = 1.0 if 3 <= bi <= 6 else (0.35 if bi in (0, 2, 7, 8, 9) else 0.0)   # 춤 박자는 크게, 말하는 동안은 살짝만
+        amt = 1.0 if 3 <= bi <= 11 else (0.35 if bi in (0, 2, 12, 13, 14) else 0.0)   # 춤 박자는 크게, 말하는 동안은 살짝만
         if amt <= 0: return ""
         t = sc.get('_t', bt)
         for i, (f, ha, ph, ka, lr, hd) in DANCE.items():
             s = math.sin(2 * math.pi * f * t + ph); c2 = math.sin(4 * math.pi * f * t + ph)
             ps[i]['hip'] = round(ps[i].get('hip', 0) + amt * ha * s, 2)
             ps[i]['lean'] = [ps[i]['lean'][0], ps[i]['lean'][1], round(ps[i]['lean'][2] - amt * ha * lr * s, 2)]
-            kb = 24 * amt if (i == 1 and 3 <= bi <= 6) else 0   # 베스는 무릎을 늘 살짝 굽힌 채
+            kb = 24 * amt if (i == 1 and 3 <= bi <= 11) else 0   # 베스는 무릎을 늘 살짝 굽힌 채
             ps[i]['kneeL'] = round(kb + amt * ka * max(0, s) * (0.5 if kb else 1), 2); ps[i]['kneeR'] = round(kb + amt * ka * max(0, -s) * (0.5 if kb else 1), 2)
             ps[i]['extra'] = [ps[i]['extra'][0], round(ps[i]['extra'][1] + amt * hd * c2, 2), ps[i]['extra'][2]]
         return ""
@@ -137,10 +137,16 @@ def v10():
         X(6, 0, cam=AIMC(1, 1.0, 0.3, fov=32), p={1: BPH}, lk={1: [0.0, 1.5, 1.6]}),
         X(6, 1, cam=AIMC(0, 1.0, 0.25), p={0: Q(None, None, 'aloof')}),
         X(6, 2, cam=AIMC(1, 1.0, 0.3, fov=32), p={1: Q(LA('HIPR'), RA('HIPR'), 'smug')}),
-        A(1.6, cam=selw, p=DARM, lk=lk3),
-        A(1.4, cam=selw, p=DARM2, lk=lk3),
-        X(6, 3, cam=selw, p=DARM, lk=lk3, tail=0.3),
-        A(1.6, cam=FIX((0.0, 1.0, 2.4), (0.0, 0.85, 0.0), 44, 0.05), p=DARM2, lk=lk3),
+        # 춤: 앞·뒤·옆·가까이·낮은 각도로 컷을 나눔(2026-12-13 사용자: 풀샷만 말고 다양하게)
+        A(1.8, cam=FIX((0.0, 1.15, 2.3), (0.0, 0.85, 0.0), 48, 0.05), p=DARM, lk=lk3),                       # 정면 전체
+        A(1.6, cam=FIX((0.35, 1.05, -1.9), (0.0, 0.8, 0.0), 46, 0.04), p=DARM2, lk=lk3),                      # 뒤
+        A(1.5, cam=FIX((1.95, 1.05, 1.35), (-0.1, 0.85, 0.0), 46, 0.04), p=DARM, lk=lk3),                        # 옆(케이 쪽)
+        A(1.5, cam=FIX(tuple(W(G3[1], [0.55, 1.0, 1.45])), W(G3[1], [0.0, 0.85, 0.0]), 40, 0.06), p=DARM2, lk=lk3),   # 베스 가까이(허벅지 잡고 굽힘)
+        X(6, 3, cam=AIMC(1, 1.0, 0.3, fov=34), p=DARM, lk=lk3, tail=0.3),                                     # "왼쪽! 오른쪽!" 베스 얼굴
+        A(1.4, cam=FIX(tuple(W(G3[2], [-0.35, 1.45, 1.2])), W(G3[2], [0.0, 1.25, 0.0]), 36, 0.05), p=DARM, lk=lk3),    # 세리나 가까이
+        A(1.3, cam=AIMC(0, 0.9, 0.25, fov=34), p=DARM2, lk=lk3),                                                # 케이 가까이
+        A(1.6, cam=FIX((-1.7, 0.5, 1.6), (0.0, 0.95, 0.0), 46, 0.05), p=DARM, lk=lk3),                        # 낮은 각도 비스듬히
+        A(1.4, cam=FIX((-0.4, 1.05, -1.8), (0.0, 0.85, 0.2), 44, 0.04), p=DARM2, lk=lk3),                     # 뒤 비스듬히
         X(6, 4, cam=AIMC(2, 1.0, -0.25), p={0: Q(None, None, 'aloof'), 1: Q(LA('HIPR'), None, 'smug'), 2: Q(None, RA('HIPR'), 'smug')}, to=0),
         X(6, 5, cam=AIMC(0, 1.0, 0.25), p={0: Q(LA('HIPR'), None, 'aloof', extra=(0, -6, 0))}, to=2),
         X(6, 6, cam=AIMC(1, 1.0, 0.3, fov=32), p={1: Q(LA('HIPR'), RA('POINTUP'), 'annoy')}, lk={1: [0.0, 1.95, 1.2]}),
