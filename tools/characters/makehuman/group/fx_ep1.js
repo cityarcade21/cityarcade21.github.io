@@ -21,8 +21,8 @@ window.SHOWBULB=(on)=>{__S.sc.traverse(o=>{if(o.isMesh&&!o.isSkinnedMesh&&o.pare
  window.FIRE=(i,t)=>{for(const s of F)s.visible=false;for(const s of S)s.visible=false;glow.forEach(s=>s.visible=false);L1.intensity=0;L2.intensity=0;if(t==null)return;
   const m=__S.MS[i];const {BB}=m;m.g2.updateWorldMatrix(true,true);
   const wp=n=>BB[n].getWorldPosition(new T.Vector3());
-  const palm=[wp('hand_l').lerp(wp('middle_01_l'),0.6),wp('hand_r').lerp(wp('middle_01_r'),0.6)];
-  const WZ=window.WALLZ??-2.27,E0=0.0,E1=window.FIREEND??2.3;const dir=new T.Vector3(0,0.02,-1).normalize();
+  const palm=[wp('hand_l').lerp(wp('middle_01_l'),0.6),wp('hand_r').lerp(wp('middle_01_r'),0.6)];if(window.FIREHAND){const q=palm[window.FIREHAND=='l'?0:1];palm[0]=q.clone();palm[1]=q.clone()}
+  const WZ=window.WALLZ??-2.27,E0=0.0,E1=window.FIREEND??2.3;const dir=new T.Vector3(...(window.FIREDIR||[0,0.02,-1])).normalize();
   const on=t>=E0&&t<E1+0.15;const fl=0.75+0.25*Math.sin(t*37)*Math.sin(t*23+1);
   if(on){const a=Math.min(1,t/0.12)*(t>E1?Math.max(0,1-(t-E1)/0.15):1);palm.forEach((p,j)=>{glow[j].visible=true;glow[j].position.copy(p).add(dir.clone().multiplyScalar(0.05));glow[j].scale.setScalar(0.2*fl*a+0.04);glow[j].material.opacity=0.7*a});
    L1.position.copy(palm[0]).lerp(palm[1],0.5).add(dir.clone().multiplyScalar(0.25));L1.intensity=2.6*fl*a}

@@ -48,8 +48,8 @@
   gl.position.set(xm,0.9,WZ+0.35);gl.intensity=Math.min(2.2,0.6+9*w)*b};   // 활짝 열려도 얼굴이 하얗게 날지 않게
  const eye=[mk(0xffd27a,29),mk(0xffd27a,29)],eyeh=[mk(0xff9a3a,28),mk(0xff9a3a,28)];
  window.EYES=(k,cl,p)=>{[...eye,...eyeh].forEach(s=>s.visible=false);if(!(k>0.01))return;const op=1-(cl||0);
-  [-1,1].forEach((sd,j)=>{const x=p[0]+sd*0.03,y=p[1];eye[j].visible=eyeh[j].visible=true;eye[j].position.set(x,y,WZ+0.01);eyeh[j].position.set(x,y,WZ+0.009);
-   eye[j].scale.set(0.022,0.022*Math.max(0.08,op),1);eyeh[j].scale.setScalar(0.06);eye[j].material.opacity=k;eyeh[j].material.opacity=0.45*k*Math.max(0.2,op)})};
+  [-1,1].forEach((sd,j)=>{const x=p[0]+sd*0.03*(window.EYESC??1)**0.5,y=p[1];eye[j].visible=eyeh[j].visible=true;eye[j].position.set(x,y,WZ+0.01);eyeh[j].position.set(x,y,WZ+0.009);
+   const ES=window.EYESC??1;eye[j].scale.set(0.022*ES,0.022*ES*Math.max(0.08,op),1);eyeh[j].scale.setScalar(0.06*ES);eye[j].material.opacity=k;eyeh[j].material.opacity=0.45*k*Math.max(0.2,op)})};
 })();
 // SEAM(세기) 닫힌 문 오른쪽 틈새·문 아래로 새어 나오는 픽시 빛(안에 갇힌 픽시가 두드릴 때 깜빡) (2026-12-12 촬영6)
 (()=>{if(window.__FX3C)return;window.__FX3C=1;const {T,sc}=__S;

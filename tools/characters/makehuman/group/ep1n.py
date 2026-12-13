@@ -1,0 +1,228 @@
+# 1화 새판 "깨어남" 영상(2026-12-13 감독11, 사용자: 1회부터 빠른 전개로 다시, 대본 ep1n_lines.json 17줄). 인스타 B안: 꼭지·아랫도리가 보이지 않게
+# 셋이 쓰러져 자다 깸 → 앉아서 무릎을 끌어안음(무릎·정강이가 가림, 팔은 자유) → 전구에서 픽시 → 세리나 불(빗나가 벽이 먹음) → 픽시가 벽에 문을 그림 → 문틈·두 눈 → "Kay."
+# python3 ep1n.py <out.json> <목소리 폴더> meta | all | t1,t2,..   (EXPO=1 노출 점검 공)
+# → HELPX="$(cat wrist.js gest_hands.js fx_ep2.js fx_ep3.js wake.js haircol.js fx_ep1n.js)" python3 mk_ep1.py <makehuman> out.json spec.json → group.js(MODELS=nude.json x3)
+import json, math, sys, glob, os
+import numpy as np, soundfile as sf
+FPS = 24; KK = sys.argv[2]
+def sm(x): x = min(max(x, 0), 1); return x * x * (3 - 2 * x)
+def nv(v): v = np.array(v, float); return v / np.linalg.norm(v)
+G = os.path.dirname(os.path.abspath(__file__))
+src = open(G + '/ep1b.py').read(); exec(src[src.index('def sym('):src.index('# 1 넓게 위에서')].replace('CL = [', 'CL0 = ['))   # 자세(LIMP 등)·cover·PL0
+# ---------- 목소리 ----------
+L = json.load(open(KK + '/lines.json')); aud = {}; env = {}
+WHO = {'kay': 0, 'bess': 1, 'se': 2, 'vo': -1}
+for n in range(len(L)):
+    f = sorted(glob.glob(f'{KK}/l{n:02d}_*.wav'))[0]; a, sr = sf.read(f); aud[n] = (a, sr)
+    hop = sr // FPS; k = len(a) // hop; r = np.array([np.sqrt(np.mean(a[i * hop:(i + 1) * hop] ** 2)) for i in range(k)]); env[n] = np.clip(r / (np.percentile(r, 90) + 1e-6), 0, 1.2)
+dur = lambda n: len(aud[n][0]) / aud[n][1]
+GAP = {4: 1.7, 8: 1.2, 11: 1.0, 14: 1.5}   # 4 앞: 픽시가 전구에서 떨어짐, 8 앞: 불, 11 앞: 문 그리기 시작, 14 앞: 문틈·두 눈
+START = [3.6]
+for n in range(1, len(L)): START.append(START[-1] + dur(n - 1) + GAP.get(n, 0.3))
+def S(n): return START[n]
+def E(n): return START[n] + dur(n)
+lines = [(S(n), E(n), n) for n in range(len(L))]
+DUR = round(E(len(L) - 1) + 1.8, 2)
+WAKE = 1.7                       # 넓은 잠 컷 → 케이 얼굴(눈 뜸)
+SITT = 2.9                       # 앉은 컷 시작
+PX0 = E(3) + 0.25                # 픽시가 전구에서 떨어짐(킥킥)
+FI0 = S(7) + 0.35; FI1 = 1.0     # 불(세리나 오른손), 길이
+DR0 = E(10) + 0.25; DR1 = DR0 + 3.2   # 문 그리기
+GP0 = E(13) + 0.25               # 문틈 열림
+EY0 = GP0 + 0.8                  # 두 눈
+# ---------- 자리 ----------
+WALLZ = -2.27; BULB = np.array([0, 2.27, 0])
+PLN = [[-0.72, -0.15, 162], [0.72, -0.15, -162], [0.0, 0.25, 180]]   # 앉은 자리: 셋 다 벽(-z) 쪽, 케이 왼쪽·베스 오른쪽·세리나 가운데 뒤
+HEADH = 0.92
+def fwd(i): a = math.radians(PLN[i][2]); return np.array([math.sin(a), 0, math.cos(a)])
+def left(i): a = math.radians(PLN[i][2]); return np.array([math.cos(a), 0, -math.sin(a)])
+def headp(i): return np.array([PLN[i][0], HEADH, PLN[i][1]]) + fwd(i) * 0.12
+# 무릎 끌어안기(앉음): 허벅지를 가슴 쪽으로 세우고 상체를 숙임
+HUG = dict(**sp([0, 0.9, 0.42], [0, 0.88, 0.45], [0, 0.92, 0.38], [0, 0.95, 0.3], [0, 1, 0.1]),
+           thigh_l=[-0.04, 0.82, 0.57], calf_l=[-0.05, -0.93, 0.36], foot_l=[0, -0.35, 0.94],
+           thigh_r=[0.04, 0.82, 0.57], calf_r=[0.05, -0.93, 0.36], foot_r=[0, -0.35, 0.94])
+X0, X1, Y0, Y1 = -0.45, 0.45, 0.02, 1.98
+GW = 0.2; GAPC = np.array([X1 - GW / 2, 1.25, WALLZ]); EYEP = np.array([X1 - GW / 2, 1.45, WALLZ])
+SEG = [((X0, Y0), (X0, Y1)), ((X0, Y1), (X1, Y1)), ((X1, Y1), (X1, Y0))]
+SEGL = [math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in SEG]; TOT = sum(SEGL)
+def door_pt(u):
+    d = u * TOT
+    for (a, b), l in zip(SEG, SEGL):
+        if d <= l: k = d / l; return np.array([a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, WALLZ + 0.07])
+        d -= l
+    return np.array([X1, Y0, WALLZ + 0.07])
+HOV = np.array([0.05, 1.55, -1.05])     # 셋 앞 위에서 떠 있음
+DODGE = np.array([0.55, 1.95, -1.4])    # 불을 피해 위로
+def wob(c, t): return c + np.array([0.03 * math.sin(t * 3.1), 0.04 * math.sin(t * 2.3), 0.03 * math.sin(t * 1.7)])
+def pix(t):
+    if t < PX0: return None
+    if t < PX0 + 1.1:   # 전구에서 툭 떨어져 통통
+        u = (t - PX0) / 1.1; p = BULB * (1 - sm(u)) + HOV * sm(u); p = p + np.array([0, 0.12 * math.sin(u * math.pi * 3) * (1 - u), 0]); return p
+    if t < FI0 + 0.1: return wob(HOV, t)
+    if t < FI0 + 0.45: u = sm((t - FI0 - 0.1) / 0.35); return wob(HOV, t) * (1 - u) + wob(DODGE, t) * u
+    if t < DR0 - 0.6: return wob(DODGE, t)
+    if t < DR0: u = sm((t - DR0 + 0.6) / 0.6); return wob(DODGE, t) * (1 - u) + door_pt(0) * u
+    if t < DR1: return door_pt((t - DR0) / (DR1 - DR0))
+    if t < DR1 + 0.6: u = sm((t - DR1) / 0.6); return door_pt(1) * (1 - u) + wob(HOV + np.array([0.2, 0.1, -0.4]), t) * u
+    return wob(HOV + np.array([0.2, 0.1, -0.4]), t)
+def doorp(t): return 0.0 if t < DR0 else min(1.0, (t - DR0) / (DR1 - DR0))
+def doorg(t): return 0.15 + 0.25 * sm((t - DR1) / 0.5) * (1 - 0.4 * sm((t - GP0) / 0.8))
+def gapw(t): return 0.0 if t < GP0 else GW * sm((t - GP0) / 0.8)
+def eyes(t):
+    if t < EY0: return 0, 0
+    k = sm((t - EY0) / 0.4); cl = 0
+    for b in (EY0 + 0.9, S(16) + 0.3):
+        if b <= t < b + 0.18: cl = math.sin(math.pi * (t - b) / 0.18)
+    return k, cl
+def vo_env(t):
+    for (t0, t1, n) in lines:
+        if L[n][0] == 'vo' and t0 - 0.05 <= t < t1 + 0.1: k = int((t - t0) * FPS); e = env[n]; return float(e[min(max(k, 0), len(e) - 1)])
+    return 0.0
+# ---------- 표정·시선·팔 시간표 ----------
+FACE = [[(0, {'neutral': 1}, 0.3)] for _ in range(3)]; LOOK = [[] for _ in range(3)]; ARMS = [[] for _ in range(3)]
+def face(i, tk, f, tr=0.3): FACE[i].append((tk, f, tr))
+def look(i, tk, tgt, tr=0.4): LOOK[i].append((tk, tgt, tr))
+def arm(i, tk, kind, t1=None): ARMS[i].append((tk, t1 if t1 is not None else 1e9, kind))   # kind: ('pt',목표이름) 가리킴 | ('fire',) 불
+for i in range(3): look(i, 0, 'C', 0.01)
+face(0, SITT, {'wide': 0.8}); look(0, SITT, 'AROUND', 0.3)                       # 케이 "Where are we?" 두리번
+face(1, S(1) - 0.2, {'wide': 0.6, 'frown': 0.3}); look(1, S(1) - 0.3, 'DOWN', 0.3); look(1, E(1) - 0.2, 'K', 0.3)   # 베스 "Where are our clothes?" 자기 몸을 내려다봄
+face(2, S(2) - 0.2, {'glare': 1}); look(2, S(2) - 0.3, 'K', 0.3)               # 세리나 "Don't look." 케이를 노려봄
+face(0, S(3) - 0.1, {'aloof': 0.8}); look(0, S(3) - 0.2, 'UPL', 0.3)            # 케이 "Nobody's looking." 딴 데 봄
+for i, k in ((2, 0.1), (0, 0.3), (1, 0.4)): look(i, PX0 + k, 'PX', 0.3); face(i, PX0 + k, {'wide': 0.7}, 0.25)
+face(2, S(4), {'frown': 0.6, 'focus': 0.4}); arm(2, S(4) - 0.15, ('pt', 'PX'), E(4) + 0.3)    # 세리나 "Up there." 가리킴
+face(1, S(5), {'aloof': 0.6, 'brow': 0.4}); face(0, S(6), {'annoy': 0.7})
+face(2, S(7) - 0.2, {'glare': 1}); arm(2, S(7) - 0.25, ('fire',), FI0 + FI1 + 0.4)         # "Fire!"
+for i in (0, 1): look(i, FI0 + 0.4, 'PX', 0.3)
+face(0, S(8), {'brow': 0.5, 'aloof': 0.4}); look(0, S(8) - 0.2, 'S', 0.3)         # "You missed."
+look(2, S(9) - 0.3, 'WALL', 0.3); face(2, S(9), {'wide': 0.5, 'frown': 0.4})       # "The wall ate it."
+look(1, S(10) - 0.2, 'WALL', 0.3); face(1, S(10), {'aloof': 0.7})                  # "Walls don't eat."
+for i, k in ((0, 0.2), (1, 0.35), (2, 0.5)): look(i, DR0 + k, 'PX', 0.35); face(i, DR0 + k, {'wide': 0.6, 'focus': 0.3})
+arm(0, S(11) - 0.2, ('pt', 'DOOR'), E(11) + 0.4)                                    # 케이 "She's drawing a door." 가리킴
+face(2, S(12), {'glare': 0.8}); face(1, S(13), {'aloof': 0.8, 'brow': 0.3})
+for i, k in ((0, 0.1), (1, 0.25), (2, 0.3)): look(i, GP0 + k, 'GAP', 0.3); face(i, EY0 + k, {'wide': 1}, 0.2)
+arm(0, S(14) - 0.2, ('pt', 'GAP'), E(14) + 0.3)                                     # "Something's in there."
+face(0, S(16) - 0.2, {'wide': 0.9, 'frown': 0.3})
+for i in (1, 2): look(i, S(16) - 0.2, 'K', 0.4)
+for K in FACE + LOOK: K.sort(key=lambda k: k[0])
+def tgt_of(i, v, t):
+    if not isinstance(v, str): return np.array(v, float)
+    h = headp(i)
+    if v == 'C': return h + fwd(i) * 2 + np.array([0, -0.2, 0])
+    if v == 'AROUND': a = math.sin((t - SITT) * 2.2) * 0.9; return h + fwd(i) * 1.5 + left(i) * a + np.array([0, 0.5, 0])
+    if v == 'DOWN': return h + fwd(i) * 0.5 + np.array([0, -0.9, 0])
+    if v == 'UPL': return h + fwd(i) * 1.5 - left(i) * 1.2 + np.array([0, 0.9, 0])
+    if v == 'PX': p = pix(t); return p if p is not None else BULB
+    if v == 'WALL': return np.array([0, 1.0, WALLZ])
+    if v == 'DOOR': return np.array([0, 1.1, WALLZ])
+    if v == 'GAP': return GAPC
+    return headp({'K': 0, 'B': 1, 'S': 2}[v])
+def look_at(i, t):
+    cur = tgt_of(i, 'C', t)
+    for (k0, v, tr) in LOOK[i]:
+        x = sm((t - k0) / tr)
+        if x <= 0: break
+        cur = cur * (1 - x) + tgt_of(i, v, t) * x
+    return cur
+def face_at(i, t):
+    f = {'neutral': 1}
+    for (k0, nf, tr) in FACE[i]:
+        x = sm((t - k0) / tr)
+        if x <= 0: break
+        keys = set(f) | set(nf); f = {k: f.get(k, 0) * (1 - x) + nf.get(k, 0) * x for k in keys}
+    return f
+def mouth(i, t):
+    m = 0
+    for (t0, t1, n) in lines:
+        if WHO[L[n][0]] == i and t0 <= t < t1: k = int((t - t0) * FPS); e = env[n]; m = max(m, e[min(k, len(e) - 1)])
+    return m
+def blink(i, t):   # 3~4초마다 깜빡임
+    ph = (t + i * 1.3) % (3.1 + 0.4 * i)
+    return math.sin(math.pi * ph / 0.16) if ph < 0.16 else 0
+def headY(i, t):   # 시선 → 몸 기준 목·머리 방향(숙인 상체 위에서 고개를 듦)
+    d = look_at(i, t) - headp(i); lx = float(np.dot(d, left(i))); lz = float(np.dot(d, fwd(i))); ly = float(d[1])
+    yaw = max(-70, min(70, math.degrees(math.atan2(lx, max(lz, 0.05)))))
+    pit = max(-35, min(40, math.degrees(math.atan2(ly, math.hypot(lx, lz)))))   # 위가 +
+    base = 0.25 + 0.04 * math.sin(t * 2.1 + i)   # 기본으로 앞을 봄(숙인 상체를 보상)
+    hz = base - math.sin(math.radians(pit)) * 0.9
+    Y = dict(HUG); Y['neck_01'] = [0, 0.95, 0.3 - math.sin(math.radians(pit)) * 0.4]; Y['head'] = [0, 1, hz]
+    Y['rot'] = {'neck_01': [0, 1, 0, yaw * 0.4], 'head': [0, 1, 0, yaw * 0.6]}
+    return Y
+# ---------- 카메라 ----------
+A = np.array
+def AIMC(i, off, tdy=0.0, fov=34): return ('aim', i, off, tdy, fov)
+CAMS = [
+    (0, WAKE, ('w', A([0.2, 3.1, 2.3]), A([0.05, 0.1, -0.05]), 50)),            # 잠듦 넓게(위에서)
+    (WAKE, SITT, ('ep1b', 1)),                                                    # 케이 얼굴(누운 채 눈 뜸)
+    (SITT, S(1), AIMC(0, [0.35, 0.05, -0.9], -0.05, 36)),                         # 케이 "Where are we?"
+    (S(1), S(2), AIMC(1, [-0.3, 0.05, -0.9], -0.05, 36)),                         # 베스
+    (S(2), S(3), AIMC(2, [0.0, 0.1, -0.95], -0.05, 36)),                          # 세리나 "Don't look."
+    (S(3), PX0, ('w', A([0.0, 1.55, -2.0]), A([0.0, 0.55, 0.0]), 52)),            # 셋 앞에서 넓게 "Nobody's looking."
+    (PX0, PX0 + 1.3, ('w', A([0.0, 0.55, 1.4]), A([0.0, 1.85, -0.9]), 58)),       # 뒤 아래에서 전구 → 픽시가 떨어짐
+    (PX0 + 1.3, S(5), AIMC(2, [0.15, 0.15, -0.95], 0.05, 40)),                    # 세리나 "Up there." 가리킴
+    (S(5), S(6), AIMC(1, [-0.3, 0.1, -0.9], 0.0, 36)),                            # 베스 "A fairy."
+    (S(6), S(7), AIMC(0, [0.35, 0.1, -0.9], 0.0, 36)),                            # 케이 "So she took our clothes."
+    (S(7), FI0 + 0.2, AIMC(2, [-0.35, 0.1, -1.0], 0.0, 42)),                      # 세리나 "Fire!"
+    (FI0 + 0.2, S(8), ('w', A([1.3, 1.25, 0.7]), A([-0.1, 1.2, -1.3]), 58)),      # 옆 뒤에서: 불이 픽시를 비껴 벽에 먹힘
+    (S(8), S(9), AIMC(0, [0.85, 0.05, -0.2], 0.0, 36)),                           # 케이 "You missed."
+    (S(9), S(10), AIMC(2, [-0.1, 0.1, -0.95], 0.0, 36)),                          # 세리나 "The wall ate it." 벽을 봄
+    (S(10), DR0, AIMC(1, [-0.3, 0.05, -0.9], 0.0, 36)),                           # 베스 "Walls don't eat."
+    (DR0, S(12), ('w', A([0.1, 1.35, 1.3]), A([0.0, 1.0, -2.27]), 52)),           # 뒤에서 넓게: 픽시가 문을 그림
+    (S(12), S(13), AIMC(2, [0.0, 0.1, -0.95], 0.0, 36)),                          # 세리나 "Or a trap."
+    (S(13), GP0, AIMC(1, [-0.3, 0.05, -0.9], 0.0, 36)),                           # 베스 "Both."
+    (GP0, S(14), ('w', A([-0.35, 1.3, -0.9]), A([0.3, 1.25, -2.27]), 46)),        # 문틈이 열리고 두 눈
+    (S(14), S(15), AIMC(0, [0.35, 0.05, -0.9], 0.0, 36)),                         # 케이 "Something's in there."
+    (S(15), S(16), ('w', A([-0.95, 1.2, 0.45]), A([0.33, 1.3, -2.27]), 30)),       # 틈 속 두 눈 가까이 "Kay."
+    (S(16), DUR, AIMC(0, [0.25, 0.05, -0.75], 0.0, 32)),                          # 케이 "...It knows my name." 가까이
+]
+CAMX = os.environ.get('CAMX');
+if CAMX: exec(CAMX)
+def cam_at(t):
+    c = [c for c in CAMS if c[0] <= t][-1]; u = (t - c[0]) / max(0.01, c[1] - c[0]); return c, u
+# ---------- 프레임 ----------
+J = lambda v: json.dumps([round(float(x), 4) for x in v])
+def frame(t):
+    c, u = cam_at(t); post = "window.__LOG='';EXPOCLR();CAMUP([0,1,0]);SHOWBULB(1);GLINT(1,0);window.PIXL=0.3;window.DOORL=0.35;window.EYESC=3;"
+    lying = t < SITT
+    place = PL0 if lying else [list(p) for p in PLN]
+    for i in range(3):
+        f = face_at(i, t)
+        if lying:
+            op = 0 if i else sm((t - WAKE - 0.2) / 0.8)   # 케이만 눈을 뜸
+            fm = [['blink', round(1 - op * 0.6, 3)]] + ([['brow', 0.2 * op]] if i == 0 else [])
+            post += "BODY(%d,%s);window.HAIRCOL&&HAIRCOL(%d);" % (i, json.dumps({'Y': LIMPM if i != 1 else LIMP, 'fm': fm}), i)
+            continue
+        fm = [[k, round(v, 3)] for k, v in f.items() if v > 0.01] + [['talk', round(min(mouth(i, t), 1), 3)]]
+        b = blink(i, t)
+        if b > 0: fm.append(['blink', round(b, 3)])
+        post += "BODY(%d,%s);" % (i, json.dumps({'Y': headY(i, t), 'fm': fm}))
+        free = None
+        for (k0, k1, kind) in ARMS[i]:
+            if k0 <= t < k1: free = kind
+        if free and free[0] == 'pt':   # 오른손으로 가리킴(왼손은 정강이를 잡은 채)
+            p = tgt_of(i, free[1], t); h = headp(i); d = nv(p - h); w = h + np.array([0, -0.12, 0]) + d * 0.55 - left(i) * 0.12
+            post += "HUGH(%d,{only:['l']});ARMTO(%d,'r',%s,'point',%s);" % (i, i, J(w), J([-0.6, -1, -0.2]))
+        elif free and free[0] == 'fire':
+            p = pix(FI0) if t < FI0 else pix(FI0); h = headp(i); d = nv(p - h); w = h + np.array([0, -0.15, 0]) + d * 0.58 - left(i) * 0.1
+            post += "HUGH(%d,{only:['l']});ARMTO(%d,'r',%s,'open',%s,%s);" % (i, i, J(w), J([-0.6, -1, -0.2]), J([0, 0.6, 0.8]))
+        else:
+            post += "HUGH(%d);" % i
+    if os.environ.get('EXPO'): post += 'EXPO();'
+    p = pix(t)
+    if p is None: post += "PIXIE([0,0,0],0,[]);"
+    else: post += "PIXIE(%s,1,%s);" % (J(p), json.dumps([[round(float(x), 4) for x in (pix(t - 0.035 * (j + 1)) if pix(t - 0.035 * (j + 1)) is not None else p)] for j in range(14)]))
+    fp = pix(FI0); hs = headp(2); fd = nv(np.array([0.0, 0.9, WALLZ]) - hs)   # 불은 픽시 옆을 지나 벽 가운데로
+    post += "window.FIREHAND='r';window.FIREDIR=%s;window.FIREEND=%.2f;window.SMOKEC=new __S.T.Vector3(0,1.0,%.3f);FIRE(2,%s);" % (J(fd), FI1, WALLZ + 0.05, 'null' if t < FI0 or t > FI0 + FI1 + 1.8 else '%.3f' % (t - FI0))
+    post += "DOOR(%.4f,%.3f);GAP(%.4f,%.3f);EYES(%.3f,%.3f,%s);" % (doorp(t), doorg(t) if t >= DR0 else 0, gapw(t), 0.2, *eyes(t), J(EYEP))
+    if c[2][0] == 'aim': _, i, off, tdy, fov = c[2]; post += "AIM(%d,'head',%s,%s,%s);" % (i, json.dumps(off), tdy, fov); cam, tg, fov = [0, 1, 3], [0, 1, 0], fov
+    elif c[2][0] == 'ep1b': post += "AIML(0,'head',[-0.2,0.0,0.75],0,26);"; cam, tg, fov = [0, 1, 3], [0, 1, 0], 26
+    else:
+        _, cam, tg, fov = c[2]; dr = 0.04 * u; cam = cam + (tg - cam) * dr
+    post += os.environ.get('POSTX', '')
+    poses = [{"look": [0, 1.5, 3], "fm": [["neutral", 1]], "lean": [0, 0, 0], "extra": [0, 0, 0], "hl": "relax", "hr": "relax"} for _ in range(3)]
+    return {"place": place, "poses": poses, "post": post, "cam": [round(float(x), 4) for x in cam], "tgt": [round(float(x), 4) for x in tg], "fov": fov}
+mode = sys.argv[3] if len(sys.argv) > 3 else 'all'
+if mode == 'meta':
+    json.dump({'cuts': [c[0] for c in CAMS], 'lines': lines, 'dur': DUR, 'ev': {'PX0': PX0, 'FI0': FI0, 'FI1': FI1, 'DR0': DR0, 'DR1': DR1, 'GP0': GP0, 'EY0': EY0, 'WAKE': WAKE, 'SITT': SITT}}, open(sys.argv[1], 'w')); print('dur', DUR, 'frames', int(DUR * FPS))
+else:
+    ts = [float(x) for x in mode.split(',')] if mode != 'all' else [f / FPS for f in range(int(FPS * DUR))]
+    json.dump([frame(t) for t in ts], open(sys.argv[1], 'w')); print(len(ts))

@@ -6,7 +6,7 @@ cd $G && rm -rf $O && mkdir -p $O && python3 ep$E.py $S/m$E.json $S/v$E meta >/d
 python3 -c "
 import json;a=json.load(open('$O/all.json'));n=len(a);k=(n+3)//4
 for j in range(4): json.dump(a[j*k:(j+1)*k],open('$O/p%d.json'%j,'w'))"
-FX="wrist.js gest_hands.js"; for k in $(seq 2 $E); do [ -f fx_ep$k.js ] && FX="$FX fx_ep$k.js"; done
+if [ -n "$FXL" ]; then FX="$FXL"; else FX="wrist.js gest_hands.js"; for k in $(seq 2 $E); do [ -f fx_ep$k.js ] && FX="$FX fx_ep$k.js"; done; fi   # FXL: 효과 파일 목록을 직접(1n 같은 새판)
 for j in 0 1 2 3; do HELPX="$(cat $FX)" python3 mk_ep1.py $MH $O/p$j.json $O/s$j.json; done
 for j in 0 1 2 3; do GNOSELF=1 GD=$MH/gallery MHDIRS=$S/m/kei,$S/m/bess,$S/m/ser MODELS=nude.json,nude.json,nude.json VW=1080 VH=1400 node group.js $R $O/q$j $O/s$j.json > $O/log$j.txt 2>&1 & done; wait
 mkdir -p $O/fr; i=0; for j in 0 1 2 3; do for f in $(ls $O/q${j}_*.png | sort -t_ -k2 -n); do ln -sf $f $O/fr/f_$i.png; i=$((i+1)); done; done
