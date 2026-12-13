@@ -373,3 +373,8 @@
   - C 베스 공주병: 베스 "How dare she! I'm a princess!"(감히! 나 공주라고!) · 세리나 "Not in here, you're not."(여기선 아니거든.) · 베스 "Then do some magic!"(그럼 마법 좀 써!) · 케이 "Jack will figure something out."(잭이 어떻게든 하겠지.)
   - D 케이·잭 떡밥: 베스 "That tiny brat!"(그 꼬맹이가!) · 세리나 "We shouldn't have laughed."(비웃지 말 걸 그랬어.) · 베스 "Who's coming for us?"(누가 구하러 와?) · 케이 "Jack. He always does."(잭. 늘 그랬잖아.)
 - 목소리 폴더 lines.json 형식 [["bess","en-gb",..],["se","en-us",..],["bess","en-gb",..],["kay","en-us",..]] + kokoro 두 파일 링크 → `python3 tts.py`. 표정은 대사 뜻에 맞게 K 키(k1 베스 놀람→C는 화남 glare, k2 세리나 위를 봄 등) 조정 가능
+
+## 극장7 (2026-12-13)
+- 대사 C·D 두 판 영상(사용자 "3 4"): `VAR=C|D python3 stand_talk.py <makehuman> <S>/s.json render <목소리 폴더> stand_talk_pick.json`(VARS = 키 k1~k3 표정·시선만 바꿈, 컷·카메라·가리기는 극장6 그대로). 목소리 폴더에 lines.json + ko.json(한국어 자막, stand_talk_sub.py가 읽음). LS 그대로 [2,5,8,11](C 2.35·1.28·1.88·1.56초, D 1.64·1.28·1.64·1.56초)
+- EXPO 1080×1920 360장: C·D 모두 0. 영상 두 개 보냄(맨몸, 커밋 안 함)
+- par.sh(스크래치): `par.sh <spec> <출력> 1080 1920`, 앞 5장 키를 4묶음마다 붙여 group.js 4개 동시. 한국어 글꼴 `apt-get install -y fonts-nanum`(처음 설치가 안 될 때가 있어 두 번째에 깔림)
