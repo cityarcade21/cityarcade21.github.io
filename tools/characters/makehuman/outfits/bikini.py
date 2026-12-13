@@ -63,6 +63,7 @@ def fields(P, N, trunk, head):   # 점마다 천 안쪽 정도(위, 아래). 몸
     if E('CBC', 0) > 0:   # 컵 아랫선을 가슴 밑 곡선처럼 둥글게(가운데 CBX에서 가장 낮고 안·밖 끝으로 CBC만큼 올라감, 2026-12-13 베스 비키니)
         xm = E('CBX', (CI + CO) / 2); hw_ = (CO - CI) / 2
         yb = CB + E('CBC', 0) * ((ax - xm) / hw_) ** 2
+        yb = yb + E('CBO', 0) * np.clip((ax - xm) / hw_, 0, 1.5) ** 2   # 바깥쪽만 더 올림(넓은 컵이 옆구리로 판처럼 퍼지지 않게)
         cup = np.where(cup > -9, np.minimum(cup, y - yb), -9)
     BY, BW = E('BY', 3.6), E('BW', 0.06)
     band = np.where(trunk & (y > 3.0) & (y < 4.2), BW - np.abs(y - BY), -9)
