@@ -32,8 +32,8 @@ SIT2 = [('r', 'chest', {'dy': 0.02}), ('l', 'crotch', {})]
 K_CH = [('l', 'chest', {})]
 S_CH = [('r', 'chest', {'dy': 0.06})]
 S_CH2 = [('r', 'chest', {'dy': 0.03})]
-RISE = [[('l', 'chest', {}), ('r', 'crotch', dict(KC))], [('r', 'chest', {'dy': 0.06, 'hand': 'coverflat'}), ('l', 'crotch', {'dy': 0.05})], [('r', 'chest', {}), ('l', 'crotch', {})]]
-STC = [[('l', 'chest', {'dy': -0.1, 'dz': -0.03}), ('r', 'crotch', {'dy': 0.9, 'dz': -0.07, 'dx': -0.55})], [('r', 'chest', {'dy': -0.1, 'hand': 'coverflat'}), ('l', 'crotch', {'dy': -0.06})],
+RISE = [[('l', 'chest', {'dy': 0.08}), ('r', 'crotch', dict(KC))], [('r', 'chest', {'dy': 0.06, 'hand': 'coverflat'}), ('l', 'crotch', {'dy': 0.05})], [('r', 'chest', {}), ('l', 'crotch', {})]]
+STC = [[('l', 'chest', {'dy': -0.1, 'dz': -0.03}), ('r', 'crotch', {'dy': 0.9, 'dz': -0.07, 'dx': -0.55})], [('r', 'chest', {'dy': -0.1, 'dz': -0.03, 'hand': 'coverflat'}), ('l', 'crotch', {'dy': -0.06})],
        [('r', 'chest', {'dy': -0.1}), ('l', 'crotch', {'dy': -0.06, 'dx': -0.07})]]
 HG = 'HUGH'
 def cvjs(i, cv): return 'HUGH(%d);' % i if cv == HG else ''.join("COVER(%d,'%s','%s',%s);" % (i, a, k, json.dumps(o)) for a, k, o in cv)
@@ -88,7 +88,8 @@ def frame(t, camjs):
     return js + camjs + "})()"
 def aim(i, off, fov, tdy=0.1, bone='pelvis'):   # 몸 방향 기준 카메라(그 프레임의 자세로). BLK: 다른 사람이 앞을 가리는지 LOG
     return "AIML(%d,'%s',%s,%s,%s);BLK(%d);return SHOOT([0,1,3],[0,1,0],40)" % (i, bone, json.dumps(off), tdy, fov, i)
-BLKJS = """window.BLK=i=>{const a=window.__AIM;if(!a)return;const T=__S.T,c=new T.Vector3(...a.c),t=new T.Vector3(...a.t),d=t.clone().sub(c);const L=d.length();d.normalize();let mn=9;
+BLKJS = """HANDS.coverflat2={f:[3,5,7,9],t:10,s:-12};   // 편 손인데 손가락 사이를 붙임(베스 선 자세 손가락 틈, 2026-12-13 극장3)
+window.BLK=i=>{const a=window.__AIM;if(!a)return;const T=__S.T,c=new T.Vector3(...a.c),t=new T.Vector3(...a.t),d=t.clone().sub(c);const L=d.length();d.normalize();let mn=9;
  __S.MS.forEach((m,j)=>{if(j==i||m.g2.position.x>20)return;const me=m.g2.children.find(x=>x.isSkinnedMesh&&x.name=='body');for(const n of ['head','neck_01','spine_03','spine_01','pelvis','calf_l','calf_r','lowerarm_l','lowerarm_r']){
   const p=me.skeleton.bones.find(b=>b.name==n).getWorldPosition(new T.Vector3());const k=Math.max(0,Math.min(L,p.clone().sub(c).dot(d)));mn=Math.min(mn,p.distanceTo(c.clone().add(d.clone().multiplyScalar(k))))}});
  console.log('LOG blk '+mn.toFixed(3));FACE(i)};
