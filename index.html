@@ -5769,8 +5769,8 @@ function nearestPolice(){let m=1e9;for(const p of police){const d=Math.hypot(p.x
 /* ---------- 인물 능력: 딥다크 까마귀 떼, 세리나 화염 벽 (2026-12-12 사용자 선택: 오른쪽 둥근 버튼, PC는 G키, 다시 쓰기 30초) ---------- */
 const AB={wait:0,ready:0,READY:10,chase:false,look:0,crows:[],wall:null,el:null,cur:null,fx:[],fogT:0,fogEl:null};
 // 2026-12-12 사용자 선택 "3 3": 딥다크는 까마귀 떼·검은 안개·악몽의 눈, 세리나는 화염 벽·유성우·화염 고리 중 하나가 켜질 때마다 무작위로 나온다
-const AB_SET={deepdark:['crow','fog','eye'],ember:['fire','meteor','ring']};
-const AB_NAME={crow:'Curse: Crows',fog:'Curse: Black Fog',eye:'Curse: Nightmare Eye',fire:'Fire Wall',meteor:'Meteor Shower',ring:'Ring of Fire'};
+const AB_SET={deepdark:['crow','fog','eye'],ember:['fire','meteor','ring'],odin:['bolt']};   // 올드킹(2026-12-13 킹2 사용자 선택 3): 운전 중 쫓길 때 벼락
+const AB_NAME={crow:'Curse: Crows',fog:'Curse: Black Fog',eye:'Curse: Nightmare Eye',fire:'Fire Wall',meteor:'Meteor Shower',ring:'Ring of Fire',bolt:'Strike from the sky'};
 function abilityPick(){const st=AB_SET[heroChar()];if(!st){AB.cur=null;return}const o=st.filter(k=>k!==AB.cur);AB.cur=o[Math.random()*o.length|0]}   // 같은 것이 연달아 나오지 않게
 function abilityKind(){const st=AB_SET[heroChar()];if(!st)return null;if(st.indexOf(AB.cur)<0)abilityPick();return AB.cur}
 function abilityUse(){const k=abilityKind();if(!k||!running||paused||onFoot||!(AB.ready>0)||stars===0)return;
@@ -5779,6 +5779,8 @@ function abilityUse(){const k=abilityKind();if(!k||!running||paused||onFoot||!(A
   else if(k==='fog'){const tg=police.filter(p=>Math.hypot(p.x-act.x,p.z-act.z)<60);for(const p of tg){p.lostT=5;p.lostH=Math.atan2(p.x-act.x,p.z-act.z)+rf(-.9,.9)}AB.fogT=5;sfx('crow');toast(AB_NAME.fog,'Police lose you for 5s')}
   else if(k==='eye'){const tg=police.slice().sort((a,b)=>Math.hypot(a.x-act.x,a.z-act.z)-Math.hypot(b.x-act.x,b.z-act.z)).slice(0,2);if(!tg.length){toast('Nobody to curse','The eye only looks at police');return}
     if(tg.length===2){tg[0].ramP=tg[1];tg[1].ramP=tg[0];tg[0].ramT=tg[1].ramT=3}else tg[0].blindT=4;AB.fx.push(eyeFx());sfx('crow');toast(AB_NAME.eye,tg.length===2?'Two police cars crash into each other':'Police car spins out')}
+  else if(k==='bolt'){const tg=police.filter(p=>Math.hypot(p.x-act.x,p.z-act.z)<90).sort((a,b)=>Math.hypot(a.x-act.x,a.z-act.z)-Math.hypot(b.x-act.x,b.z-act.z)).slice(0,2);if(!tg.length){toast('Nobody to strike','Bolts only hit police');return}
+    for(const p of tg){p.blindT=4;p.speed=0;AB.fx.push(odinBoltFx(p.x,p.z))}sfx('crash');sfx('laser');shake=Math.max(shake,.4);toast(AB_NAME.bolt,`${tg.length} police car${tg.length>1?'s':''} stopped`);if(LINES.obolt){kayT=performance.now();kaySub(line('obolt'));kaySay(lastKey)}}   // 가장 가까운 경찰차 2대에 벼락, 4초 동안 길을 잃음
   else if(k==='meteor'){meteorFx();sfx('fire');toast(AB_NAME.meteor,'Police hit stop for 3s')}
   else if(k==='ring'){AB.fx.push(ringFx());sfx('fire');toast(AB_NAME.ring,'Police pushed out of 15m')}
   else{fireWall();sfx('fire');toast('Fire wall','Police can\'t pass for 4s')}
