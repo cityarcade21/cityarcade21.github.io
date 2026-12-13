@@ -48,13 +48,19 @@ function shortsW(M,m){const bi=n=>M.bones.findIndex(b=>b.name===n),pv=bi('pelvis
     const H=sm((hy+q0[0]*ln-P[v][1])/(q0[1]*ln)),sL=sm((sl*P[v][0]+q0[2])/(2*q0[2])),all=[[pv,q*(1-H)],[tl,q*H*sL],[tr,q*H*(1-sL)]],k=sm((P[v][2]-hz+(+(/[?&]shz=([-\d.]+)/.exec(location.search)||[0,.6])[1]))/.5),acc={};if(!(k>0))continue;   /* 앞쪽만(뒤 밑단은 원래 무게가 깨끗함) */
     for(const [b,w] of all)acc[b]=(acc[b]||0)+w*k;for(const [b,w] of oth)acc[b]=(acc[b]||0)+w*k;for(let j=0;j<4;j++)if(SW[o+j]>0)acc[SI[o+j]]=(acc[SI[o+j]]||0)+SW[o+j]*(1-k);
     const top=Object.entries(acc).sort((x,y)=>y[1]-x[1]).slice(0,4),t=top.reduce((a,x)=>a+x[1],0);for(let j=0;j<4;j++){SI[o+j]=top[j]?+top[j][0]:0;SW[o+j]=top[j]?top[j][1]/t:0}}}
+/* 재킷 속옷 정리(승무원 유니폼·장교 군복, 2026-12-13 세리나비키니4): 엉덩이춤에서 ① 셔츠 뒤판이 재킷 등을 뚫고 흰 얼룩으로 비침 → 뒤판(재킷 뒷깃 윗단 아래)은 안 그림 ② 치마·바지 허리단이 재킷 밑단을 뚫고 구멍처럼 비침 → 재킷 밑단 위쪽 허리단을 몸 안쪽으로 조금 당김 */
+const TUCK={kal:['jacket','sshirt','skirt'],officer:['offjk','offsh','offpt']};
+function tuck(O,[jk,sh,bt]){const f=n=>O.meshes.find(m=>m.name===n),J=f(jk),S=f(sh),B=f(bt),sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x),q=(/[?&]tk=([\d.,]+)/.exec(location.search)||[0,'.12,.3'])[1].split(',').map(Number);
+  if(S){let jt=-1e9;if(J)for(const p of J.pos)if(p[2]<0&&Math.abs(p[0])<.6&&p[1]>jt)jt=p[1];const I=S.idx,P=S.pos,k=[];for(let t=0;t<I.length;t+=3){const a=P[I[t]],b=P[I[t+1]],c=P[I[t+2]];if(!(a[2]<-.1&&b[2]<-.1&&c[2]<-.1&&Math.max(a[1],b[1],c[1])<jt-.05))k.push(I[t],I[t+1],I[t+2])}S.idx=k}
+  if(J&&B){let hem=1e9,zc=0,n=0;for(const p of J.pos)if(p[1]<hem)hem=p[1];for(const p of B.pos)if(p[1]>hem){zc+=p[2];n++}zc/=Math.max(n,1);
+    for(const p of B.pos){const g=1-q[0]*sm((p[1]-hem+.05)/q[1]);p[0]*=g;p[2]=zc+(p[2]-zc)*g}delete B.n}}
 const DS=['shorts','tee','suit','skirt','gown','longtee','offjk','offpt','halter'];
 function load(id,file,fit){const key=id+'/'+file+'/'+(fit?fit.id:'');if(cache[key])return cache[key];const dir='../chars/'+id+'/';
   return cache[key]=Promise.all([fetch(dir+file).then(r=>r.json()),fit&&fit.shape!=='tee'?fetch(dir+'outfits/'+fit.shape+'.json').then(r=>r.json()):null,
     fit&&UNDER.includes(fit.shape)?fetch(dir+'outfits/'+fit.shape+'_under.json').then(r=>r.json()).catch(()=>null):null]).then(([M0,O,U])=>new Promise((res,rej)=>{if(O&&U){const sk=O.meshes.find(m=>m.name==='skin'),u=U.meshes[0],km={},re=[],ky=p=>Math.round(p[0]*1e3)+','+Math.round(p[1]*1e3)+','+Math.round((p[2]||0)*1e3)+';';   // 옷 속 살을 skin 조각에 이어 붙임(같은 자리 점은 하나로 → 빛이 이어짐)
       sk.pos.forEach((p,i)=>{km[ky(p)+ky(sk.uv[i])]=i});u.pos.forEach((p,i)=>{const k=ky(p)+ky(u.uv[i]);if(k in km)re[i]=km[k];else{re[i]=km[k]=sk.pos.length;sk.pos.push(p);sk.uv.push(u.uv[i]);for(let j=0;j<4;j++){sk.skinIndex.push(u.skinIndex[i*4+j]);sk.skinWeight.push(u.skinWeight[i*4+j])}}});
       for(const v of u.idx)sk.idx.push(re[v]);delete sk.n}
-    const M={bones:M0.bones,meshes:M0.meshes,heel:M0.heel||null,G:[]};if(!O&&id==='kay'&&!/[?&]nosh/.test(location.search)){const sh=M0.meshes.find(m=>m.name==='shorts');if(sh)shortsW(M0,sh)}const SK=O&&skirt(M0,O)&&!/[?&]nocov/.test(location.search);const MS=[];
+    const M={bones:M0.bones,meshes:M0.meshes,heel:M0.heel||null,G:[]};if(!O&&id==='kay'&&!/[?&]nosh/.test(location.search)){const sh=M0.meshes.find(m=>m.name==='shorts');if(sh)shortsW(M0,sh)}if(O&&TUCK[fit.shape]&&!/[?&]notuck/.test(location.search))tuck(O,TUCK[fit.shape]);const SK=O&&skirt(M0,O)&&!/[?&]nocov/.test(location.search);const MS=[];
     // 옷 깨짐 처리(2026-12-13 사용자 "옷깨짐 패치 및 개선", clothfix.js = Room1009과 같음): 어깨 둘레 몸 무게 펴기 + 옷은 가까운 몸 점의 편 무게를 받음.
     //  베스는 Room1009 엉덩이춤처럼 옷은 원래 무게(wA)로 되돌리고 몸만 폄, 분홍 드레스는 소매 밑 위팔 구멍 메움
     if(window.ClothFix&&!/[?&]nofix/.test(location.search)&&!(id==='ember'&&file==='bikini_game.json')&&!(fit&&fit.shape==='bikiniwide'))try{   // 세리나 회색 비키니는 빼 둠: 몸 무게 펴기가 맨팔을 각지게 하고 홀터 끈을 살 속에 묻음(2026-12-13 비키니수정)
