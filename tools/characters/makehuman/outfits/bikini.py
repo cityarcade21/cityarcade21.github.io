@@ -60,6 +60,10 @@ def fields(P, N, trunk, head):   # 점마다 천 안쪽 정도(위, 아래). 몸
     front = (z > E('CUPZ', 0.55)) & (N[:, 2] > E('CUPN', -0.1)) & trunk   # CUPZ·CUPN: 컵을 앞면에만 두는 기준(가슴 폭이 좁은 몸은 낮춰야 컵 바깥 모서리가 톱니로 잘리지 않음)
     A_, B_, C_ = (CI, CB), (CO, CB + 0.06), (CX, CT)
     cup = np.where(front & (y > 3.2) & (y < 5.3), tri_sdf(ax, y, A_, B_, C_), -9)
+    if E('WRAP', 0) > 0:   # 컵이 옆을 감싸는 정도를 몸통 둘레 각도로 매끈하게 자름(앞 0°, 옆 90°, 법선 기준 CUPN은 톱니가 남, 2026-12-13 케이 흰 비키니)
+        # WTOP: 위로 갈수록 덜 감쌈(바깥 테두리가 세로로 잘리지 않고 비스듬하게)
+        ang = np.degrees(np.arctan2(ax, z - E('WZ0', 0.5)))
+        cup = np.where(trunk & (z > E('WZMIN', -0.1)) & (y > 3.2) & (y < 5.3), np.minimum(tri_sdf(ax, y, A_, B_, C_), (np.maximum(E('WRAP', 0) - E('WTOP', 0) * np.clip((y - CB) / (CT - CB), 0, 1), E('WMIN', 55)) - ang) * 0.02), -9)
     if E('CBC', 0) > 0:   # 컵 아랫선을 가슴 밑 곡선처럼 둥글게(가운데 CBX에서 가장 낮고 안·밖 끝으로 CBC만큼 올라감, 2026-12-13 베스 비키니)
         xm = E('CBX', (CI + CO) / 2); hw_ = (CO - CI) / 2
         yb = CB + E('CBC', 0) * ((ax - xm) / hw_) ** 2
@@ -69,6 +73,9 @@ def fields(P, N, trunk, head):   # 점마다 천 안쪽 정도(위, 아래). 몸
     band = np.where(trunk & (y > 3.0) & (y < 4.2), BW - np.abs(y - BY), -9)
     if E('NOBAND', 0) > 0:   # 밑 끈 없이 두 컵 사이만 가는 끈(CTRW 반폭, CTRY 높이, 2026-12-13 베스 비키니)
         band = np.where(front & (ax < E('CI', 0.2) + 0.12) & (y > 3.0) & (y < 4.2), E('CTRW', 0.025) - np.abs(y - E('CTRY', E('CB', 3.64) + 0.04)), -9)
+    if E('BACKS', 0) > 0:   # 컵 바깥 모서리에서 옆·뒤로 도는 가는 끈(BKY 높이, BKW 반폭, 앞 |x|<BKX는 컵 자리라 뺌, 2026-12-13 케이 흰 비키니)
+        sb = np.where(trunk & (y > 3.0) & (y < 4.6) & ((ax > E('BKX', 1.1)) | (z < E('BKZ', 0.3))), E('BKW', 0.025) - np.abs(y - E('BKY', 3.95)), -9)
+        band = np.maximum(band, sb)
     SW = E('SW', 0.045)
     # 홀터 끈: 앞(목 중심보다 앞)은 컵 꼭대기 → 목 옆, 뒤는 목 옆 → 목 뒤 가운데. 앞에서 본 (x, y) 평면 거리라 매끈함
     NX, NY = E('NX', 0.42), E('NY', 6.0)
