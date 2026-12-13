@@ -4,6 +4,13 @@
 2026-12-04에 사용량을 줄이려고 짧게 나눴습니다. **이 문서만 읽고 시작하고, 아래 "주제별 문서"는 그 주제를 고칠 때만 읽습니다.**
 
 
+## 세리나비키니3 → "세리나비키니4"(Fable) 인수인계 (2026-12-13)
+- 브랜치 `claude/sweet-cerf-ya05l9`. 세리나 회색 비키니 2차는 0.405로 배포됨(실제 주소 파일이 커밋 6a34ac2와 같음을 확인). 아래 ①②는 **아직 배포 요청 안 함**(③~⑦까지 끝난 뒤 한 번에, 또는 사용자가 "지금 배포"라고 하면 바로)
+- **끝난 것** ① 케이 흰 비키니 탑: 빠진 살 채움(`bikiniwide_under.json`, `tools/dance_under_skin.py bikiniwide 2.4,3.2,6.6`, dance.js UNDER) + 이 옷만 ClothFix 끔 + 탑 전체를 몸 면에 붙임·목끈·컵 옆 매듭 꼬리 폄(CHANGELOG "세리나비키니3" 줄에 순서). 케이 옷에 game_* 도구를 쓰는 법: `game_kay_combo.py pack <옷> <임시>` → 도구 → `unpack <옷> <임시> <조각>`
+- ② 소매 찢김: dance/sleevefix.js `SleeveSmooth`(어깨 관절 둘레 옷 무게를 이웃 평균으로 폄 + 옷 속 살이 옷 무게를 따라감), dance.js `SMOOTH=['hoodie','officer','kal']`. **목폴라(turtleneck)·케이 롱드레스(longtee)는 뺌**: 넣으면 목폴라는 게임 몸(hero_game body) 어깨 살이 옷을 뚫고, 롱드레스는 뒤에서 짧은 소매가 팔에서 떨어져 뜸 → 다른 방법 필요(목폴라는 그 몸 삼각형 숨기기, 롱드레스는 소매 고리 무게). 시험 쿼리 `&ss=<횟수>,<반경>`. **베스 롱드레스 소매는 아직 안 봄**
+- **남은 것**: ② 목폴라·케이 롱드레스·베스 롱드레스, ③ 밑단 앞 가운데 톱니 4벌(skirt-fix 스킬), ④ 승무원 재킷 밑단 구멍·뒷깃 얼룩, ⑤ 군복 등 가운데 금(game_seam_flat 후보), ⑥ 검정 바지 엉덩이 옆 살 점(brasuit·bikiniwide: 바지 속 살이 뚫고 나옴 → game_cloth_hug 또는 그 살 숨기기), ⑦ 칵테일 어깨끈 톱니(game_relax → hug). 묶음마다 전·후 사진을 파일로 보내고(이름에 한국 시간) 끝나면 번호 객관식으로 묻기
+- 찍기: 스크래치에 `shot.js`(`node shot.js <저장 앞이름> kay <옷 id> "t,각도,뼈,dx,dy,거리;..." [쿼리]`, 옷 id는 list.json의 `bikiniwide_01`처럼 번호까지)를 만들어 씀. 전 사진은 `git worktree add <스크래치>/before <예전 커밋>` 후 다른 포트로 띄우면 편함(**git stash는 쓰지 말 것**: 중간에 끊겨 작업이 치워진 채 남은 적 있음). 어깨 확대는 `2.0,0,clavicle_l,.6,0,6`, 비키니 컵 옆은 `2.0,50,neck_01,0,-2.3,5`. scipy가 없으면 `pip install scipy`
+
 ## 세리나비키니2 → "세리나비키니3"(Fable) 인수인계 (2026-12-13)
 - 브랜치 `claude/sweet-cerf-ya05l9`. 세리나 회색 비키니는 끝남(1차 0.403 배포·확인, 2차 커밋 1cd7ebe 배포 요청 보냄 → `git fetch origin main` 후 CHANGELOG·실제 주소 VERSION으로 들어갔는지 보고 https://cityarcade21.com/dance/?t=4.1&c=ember&fit=bikini&s=1.6&b=.8 확인해 사용자에게 알리기)
 - **할 일(사용자 선택 "5 전부 다 하기")**: 아래 "케이·베스 옷 점검" 줄의 ①~⑦을 모두 고치기. 순서 권장 ① 케이 흰 비키니 탑(세리나와 같은 도구) → ② 소매 찢김 6벌 → ③ 밑단 톱니 4벌 → ④~⑦. 다른 세션 "댄스게임2"가 베스 롱드레스를 만지고 있으니 고치기 전에 `git fetch origin main`으로 최신을 합칠 것

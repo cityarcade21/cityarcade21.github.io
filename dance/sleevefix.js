@@ -40,4 +40,22 @@ function sleeveFix(M,O){const nm=M.bones.map(b=>b.name),bi=n=>nm.indexOf(n),nb=n
     const acc={};let ch=0;for(const b in own){if(mv.includes(+b)){acc[s3]=(acc[s3]||0)+own[b]*f;acc[b]=(acc[b]||0)+own[b]*(1-f);ch=1}else acc[b]=(acc[b]||0)+own[b]}if(ch)putK(i,acc)}}}
  return did}
 window.SleeveFix=sleeveFix;
+/* 소매가 몸판과 한 조각인 옷(후드티·목폴라·군복·롱드레스·승무원 유니폼, 2026-12-13 세리나비키니3): 팔을 들면 어깨·겨드랑이 둘레가 톱니처럼 찢김.
+   원인은 이웃한 옷 점끼리 팔·몸통 무게가 들쭉날쭉한 것 → 어깨 관절에서 R 안쪽 점의 무게를 옷 면을 따라 이웃 평균으로 여러 번 폄(관절에 가까울수록 많이) */
+function sleeveSmooth(M,O,IT,R){IT=IT||8;R=R||1.4;const nm=M.bones.map(b=>b.name),A=['l','r'].map(s=>M.bones[nm.indexOf('upperarm_'+s)].head);
+ for(const m of O.meshes){if(/^(skin|heels)$/.test(m.name)||!m.skinIndex)continue;const P=m.pos,n=P.length,SI=m.skinIndex,SW=m.skinWeight,km={},g=new Int32Array(n);let G=0;
+  for(let i=0;i<n;i++){const k=Math.round(P[i][0]*500)+','+Math.round(P[i][1]*500)+','+Math.round(P[i][2]*500);g[i]=k in km?km[k]:(km[k]=G++)}
+  const f=new Float32Array(G),rep=new Int32Array(G).fill(-1);for(let i=0;i<n;i++){if(rep[g[i]]<0)rep[g[i]]=i;let d=1e9;for(const a of A)d=Math.min(d,Math.hypot(P[i][0]-a[0],P[i][1]-a[1],P[i][2]-a[2]));const x=Math.min(1,Math.max(0,(R-d)/(R*.4)));f[g[i]]=x*x*(3-2*x)}
+  const nb=Array.from({length:G},()=>new Set()),I=m.idx;for(let t=0;t<I.length;t+=3)for(let k=0;k<3;k++){const a=g[I[t+k]],b=g[I[t+(k+1)%3]];if(a!==b&&(f[a]>0||f[b]>0)){nb[a].add(b);nb[b].add(a)}}
+  let W=Array.from({length:G},(_,q)=>{const o={},i=rep[q];for(let j=0;j<4;j++)if(SW[i*4+j]>0)o[SI[i*4+j]]=(o[SI[i*4+j]]||0)+SW[i*4+j];return o});
+  for(let it=0;it<IT;it++){const N=W.slice();for(let q=0;q<G;q++){if(!(f[q]>0)||!nb[q].size)continue;const o={},c=f[q]*.6/nb[q].size;for(const b in W[q])o[b]=W[q][b]*(1-f[q]*.6);for(const r of nb[q])for(const b in W[r])o[b]=(o[b]||0)+W[r][b]*c;N[q]=o}W=N}
+  for(let i=0;i<n;i++){const q=g[i];if(!(f[q]>0))continue;const top=Object.entries(W[q]).sort((x,y)=>y[1]-x[1]).slice(0,4),t=top.reduce((a,x)=>a+x[1],0);for(let k=0;k<4;k++){SI[i*4+k]=top[k]?+top[k][0]:0;SW[i*4+k]=top[k]?top[k][1]/t:0}}
+  // 옷 속 살(skin 조각): 관절 둘레에서는 가장 가까운 옷 점의 편 무게를 섞어 받음(옷과 같이 움직여 옷을 뚫고 나오지 않게). 옷에서 0.5보다 먼 맨살은 그대로
+  for(const sk of O.meshes){if(sk.name!=='skin')continue;const Q=sk.pos,KI=sk.skinIndex,KW=sk.skinWeight,cl=[];for(let q=0;q<G;q++)if(f[q]>0)cl.push(q);
+   for(let i=0;i<Q.length;i++){let d=1e9;for(const a of A)d=Math.min(d,Math.hypot(Q[i][0]-a[0],Q[i][1]-a[1],Q[i][2]-a[2]));const x=Math.min(1,Math.max(0,(R-d)/(R*.4)));if(!(x>0))continue;
+    let bq=-1,bd=.5*.5;for(const q of cl){const r=rep[q],e=(P[r][0]-Q[i][0])**2+(P[r][1]-Q[i][1])**2+(P[r][2]-Q[i][2])**2;if(e<bd){bd=e;bq=q}}if(bq<0)continue;
+    const fb=x*x*(3-2*x),o={};for(let j=0;j<4;j++)if(KW[i*4+j]>0)o[KI[i*4+j]]=(o[KI[i*4+j]]||0)+KW[i*4+j]*(1-fb);for(const b in W[bq])o[b]=(o[b]||0)+W[bq][b]*fb;
+    const top=Object.entries(o).sort((x,y)=>y[1]-x[1]).slice(0,4),t=top.reduce((a,x)=>a+x[1],0);for(let k=0;k<4;k++){KI[i*4+k]=top[k]?+top[k][0]:0;KW[i*4+k]=top[k]?top[k][1]/t:0}}}}}
+window.SleeveSmooth=sleeveSmooth;
+
 })();

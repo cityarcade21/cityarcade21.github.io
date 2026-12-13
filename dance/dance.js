@@ -39,6 +39,7 @@ function longW(M,m,body){const bi=n=>M.bones.findIndex(b=>b.name===n),pv=bi('pel
   if(body){const B=body,lw=v=>{let s=0;for(let j=0;j<4;j++)if(LEG.includes(B.skinIndex[4*v+j])&&B.skinIndex[4*v+j]!==pv)s+=B.skinWeight[4*v+j];return s},lo=hem+.08*ln,hi=hy-.3*ln,idx=[];
     const ok=v=>lw(v)>.6&&B.pos[v][1]>lo&&B.pos[v][1]<hi;for(let t=0;t<B.idx.length;t+=3){const a=B.idx[t],b=B.idx[t+1],c=B.idx[t+2];if(ok(a)+ok(b)+ok(c)<1)idx.push(a,b,c)}B.idx=idx}}
 const UNDER=['offknit','bikiniwide'];   // 옷 속 살(<옷>_under.json, tools/dance_under_skin.py): 팔을 들면 드러나는 겨드랑이·위팔 살. 게임 옷 skin 조각에는 없음(어려운 일 20)
+const SMOOTH=['hoodie','officer','kal'];   // 소매가 몸판과 한 조각인 옷: 어깨 둘레 무게 폄(sleevefix.js SleeveSmooth)
 const DS=['shorts','tee','suit','skirt','gown','longtee','offjk','offpt','halter'];
 function load(id,file,fit){const key=id+'/'+file+'/'+(fit?fit.id:'');if(cache[key])return cache[key];const dir='../chars/'+id+'/';
   return cache[key]=Promise.all([fetch(dir+file).then(r=>r.json()),fit&&fit.shape!=='tee'?fetch(dir+'outfits/'+fit.shape+'.json').then(r=>r.json()):null,
@@ -52,7 +53,7 @@ function load(id,file,fit){const key=id+'/'+file+'/'+(fit?fit.id:'');if(cache[ke
       ClothFix.bessSmooth(M0);const BW=M0._MW&&M0._MW.body;
       if(id==='bess'){for(const m of M0.meshes)if(m.wA){m.skinIndex=m.wA[0];m.skinWeight=m.wA[1]}if(file==='longtee_game.json'&&!/[?&]nolong/.test(location.search))longW(M0,M0.meshes.find(m=>m.name==='longtee'),M0.meshes.find(m=>m.name==='body'));if(file==='hero_game.json')ClothFix.bessArmFill(M0)}
       else if(O&&UNDER.includes(fit.shape)&&window.SleeveFix&&SleeveFix(M0,O)){}   // 따로 떨어진 소매가 있는 옷(오프숄더 니트): 소매·몸판 무게를 따로 고침(어려운 일 20)
-      else if(BW){for(const m of M0.meshes)if(!/^(body|eyes|brows|lashes|hair|earrings)$/.test(m.name))ClothFix.kayClothW(BW,m);if(O)for(const m of O.meshes)ClothFix.kayClothW(BW,m)}}catch(e){console.warn('clothfix',e)}
+      else if(BW){for(const m of M0.meshes)if(!/^(body|eyes|brows|lashes|hair|earrings)$/.test(m.name))ClothFix.kayClothW(BW,m);if(O)for(const m of O.meshes)ClothFix.kayClothW(BW,m);if(O&&window.SleeveSmooth&&SMOOTH.includes(fit.shape)){const q=/[?&]ss=([\d.]+),([\d.]+)/.exec(location.search);SleeveSmooth(M0,O,q?+q[1]:8,q?+q[2]:1.4)}}}catch(e){console.warn('clothfix',e)}
     for(const m of M0.meshes){if(/_seat$/.test(m.name))continue;if(id==='kay'&&m.name==='earrings'&&!m.tex)continue;
       if(O&&(m.name==='tee'||m.name==='shorts'||(O.noBase||[]).includes(m.name)))continue;let idx=m.idx;
       if(O&&m.name==='body'){const hd=new Uint8Array(idx.length/3),H=O.hide;for(let i=0;i<H.length;i+=2)hd.fill(1,H[i],H[i]+H[i+1]);idx=[];for(let t=0;t<hd.length;t++)if(!hd[t])idx.push(m.idx[t*3],m.idx[t*3+1],m.idx[t*3+2])}
