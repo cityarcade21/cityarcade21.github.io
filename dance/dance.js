@@ -24,7 +24,7 @@ function skirt(M,O){const bi=n=>M.bones.findIndex(b=>b.name===n),pv=bi('pelvis')
       if(free.length<3){const lo=[0,1,2,3].filter(j=>!free.includes(j)).sort((a,b)=>AW[o4+a]-AW[o4+b]);while(free.length<3){const j=lo.shift();q+=AW[o4+j];AW[o4+j]=0;free.push(j)}}
       const Hq=Math.min(H,q),need=[pv,tl,tr],val=[q-Hq,Hq*shL,Hq*(1-shL)];free.slice(0,3).forEach((j,i)=>{AI[o4+j]=need[i];AW[o4+j]=val[i]})}
     if(cnt>50){m.skinIndex=AI;m.skinWeight=AW}}}
-const DS=['shorts','tee','suit','skirt','gown','longtee','offjk','offpt'];
+const DS=['shorts','tee','suit','skirt','gown','longtee','offjk','offpt','halter'];
 function load(id,file,fit){const key=id+'/'+file+'/'+(fit?fit.id:'');if(cache[key])return cache[key];const dir='../chars/'+id+'/';
   return cache[key]=Promise.all([fetch(dir+file).then(r=>r.json()),fit&&fit.shape!=='tee'?fetch(dir+'outfits/'+fit.shape+'.json').then(r=>r.json()):null]).then(([M0,O])=>new Promise((res,rej)=>{
     const M={bones:M0.bones,meshes:M0.meshes,heel:M0.heel||null,G:[]};if(O)skirt(M0,O);const MS=[];
