@@ -12,7 +12,7 @@ MOOD = {'5': ['night', 'tense', 'eerie', 'tense', 'light', 'soft', 'soft', 'soft
 SFX = {'5': [(1, 1, 0.55, 'snap'), (1, 1, 0.7, 'dust'), (1, 3, 0.0, 'boom'), (3, 1, 0.35, 'fire'), (4, 6, 0.25, 'jump'), (8, 0, 0.0, 'rumble'),
              (11, 1, 0.0, 'shimmer'), (11, 4, 0.0, 'chime'), (11, 5, 0.0, 'door'), (13, 4, 0.0, 'shutter'), (15, 0, 0.0, 'ember')]}
 MOOD['10'] = ['night', 'tense', 'eerie', 'tense', 'soft', 'light', 'soft', 'soft', 'soft', 'soft', 'tense', 'tense', 'eerie', 'tense', 'warm', 'warm', 'warm', 'warm', 'light', 'soft', 'eerie']
-SFX['10'] = [(1, 3, 0.55, 'snap'), (1, 3, 0.7, 'dust'), (1, 5, 0.0, 'boom'), (3, 3, 0.35, 'fire'), (3, 6, 0.25, 'fire'), (3, 6, 1.55, 'fire'), (5, 6, 0.25, 'jump'),
+SFX['10'] = [(1, 3, 0.55, 'snap'), (1, 3, 0.7, 'dust'), (1, 5, 0.0, 'boom'), (3, 3, 0.35, 'fire'), (3, 6, 0.25, 'fire'), (3, 6, 1.55, 'fire'),
              (10, 0, 0.0, 'rumble'), (12, 1, 0.0, 'boom'), (12, 1, 0.0, 'ember'), (16, 1, 0.0, 'shimmer'), (16, 8, 0.0, 'chime'), (16, 9, 0.0, 'door'), (18, 6, 0.0, 'shutter'),
              (20, 0, 0.0, 'shimmer'), (20, 1, 0.0, 'ember')]
 if os.environ.get('LFTAB'): exec(open(os.environ['LFTAB']).read())   # 10분 판 등은 표를 파일로 덧붙일 수 있음

@@ -161,35 +161,35 @@
 *(She says it lightly. For half a second, she doesn't look so sure.)*
 *(가볍게 말하지만, 아주 잠깐 확신 없는 얼굴이 된다.)*
 
-## Scene 6. Selfie Time
-*셀카 타임*
+## Scene 6. Dance Break
+*춤 타임*
 
-*(Hours later. Nothing left to try. Bess makes a little frame with her fingers.)*
-*(몇 시간 뒤. 더 해 볼 게 없다. 베스가 손가락으로 작은 네모를 만든다.)*
+*(Hours later. Nothing left to try. Bess stands up and rolls her shoulders.)*
+*(몇 시간 뒤. 더 해 볼 게 없다. 베스가 일어나 어깨를 푼다.)*
 
-**BESS:** Okay. We have no exit plan. So... selfie!
-↳ 좋아. 탈출 계획은 없어. 그러니까… 셀카!
+**BESS:** Okay. We have no exit plan. So... dance!
+↳ 좋아. 탈출 계획은 없어. 그러니까… 춤!
 
-**K:** With what? We don't even have a phone.
-↳ 뭘로? 휴대폰도 없잖아.
+**K:** Seriously? There's no music.
+↳ 진심이야? 음악도 없잖아.
 
-**BESS:** With these, darling. "Trapped But Cute." Episode one.
-↳ 이걸로, 자기야. "갇혔지만 귀여움." 1화.
+**BESS:** Then we hum, darling. Hips first. Princess rules.
+↳ 그럼 흥얼거리면 돼, 자기야. 엉덩이부터. 공주 규칙.
 
-*(They pose for Bess's finger frame. Cheek pokes, peace signs, a blown kiss. "Click," Bess says, every time.)*
-*(셋이 베스의 손가락 네모 앞에서 포즈를 잡는다. 볼 콕, 브이, 키스 날리기. 베스가 매번 "찰칵" 하고 말한다.)*
+*(They sway their hips, each a little differently. Bess big, Serena slow, K barely. Bess hums off-key.)*
+*(셋이 엉덩이를 흔든다. 조금씩 다르게. 베스는 크게, 세리나는 느리게, K는 겨우. 베스가 음 이탈하며 흥얼거린다.)*
 
-**BESS:** Pose! Pose! Jump!
-↳ 포즈! 포즈! 점프!
+**BESS:** Left! Right! Again!
+↳ 왼쪽! 오른쪽! 한 번 더!
 
-*(They jump. For a moment they forget the walls.)*
-*(셋이 뛰어오른다. 잠깐 벽을 잊는다.)*
+*(For a moment they forget the walls.)*
+*(잠깐 벽을 잊는다.)*
 
-**SERENA:** Chin up, K.
-↳ 턱 들어, K.
+**SERENA:** Loosen up, K.
+↳ 힘 좀 빼, K.
 
-**K:** My chin is perfect where it is.
-↳ 내 턱은 지금 자리가 완벽해.
+**K:** I am loose. This is loose.
+↳ 빼고 있어. 이게 뺀 거야.
 
 **BESS:** A princess needs good lighting. That bulb is an insult.
 ↳ 공주는 조명이 생명이야. 저 전구는 모욕이야.
@@ -203,8 +203,8 @@
 **PIXIE:** Why are they having fun? I locked them up to punish them.
 ↳ 왜 재밌어해? 벌 주려고 가뒀는데.
 
-**PIXIE:** Matching poses, too?
-↳ 포즈까지 맞추고?
+**PIXIE:** Dancing, too?
+↳ 춤까지 춰?
 
 *(She almost smiles. She stops herself.)*
 *(픽시가 웃을 뻔하다가 참는다.)*
@@ -446,9 +446,6 @@
 **BESS:** Fine. I'll remember it.
 ↳ 알았어. 내가 기억할게.
 
-*(She makes her finger frame again and holds it up to the door. "Click.")*
-*(베스가 다시 손가락 네모를 만들어 문에 댄다. "찰칵.")*
-
 *(The door opens.)*
 *(문이 열린다.)*
 
@@ -485,8 +482,8 @@
 **K:** Bess.
 ↳ 베스.
 
-**BESS:** Episode two! "Trapped But Cute: We Got Out."
-↳ 2화! "갇혔지만 귀여움: 탈출 성공."
+**BESS:** Pixie, you hold the phone. "Trapped But Cute: We Got Out."
+↳ 픽시, 휴대폰은 네가 들어. "갇혔지만 귀여움: 탈출 성공."
 
 *(Pixie holds up her phone, the only one among them. Bess, K, Serena and Pixie squeeze together in the doorway.)*
 *(픽시가 휴대폰을 든다. 넷 중에 휴대폰은 그것 하나뿐. 베스, K, 세리나, 픽시가 문간에 꼭 붙어 선다.)*

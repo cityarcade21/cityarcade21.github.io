@@ -108,33 +108,38 @@ def v10():
         X(5, 4, cam=AIMC(1, 0.95, -0.25, fov=32, push=0.12), p={1: Q(LA('HIPR'), RA('HAIRTUCK'), (('smug', 0.6), ('sad', 0.3)))}, to=0, tail=1.0),
     ], "", {0: Q(None, UPPH, 'annoy', lean=(-8, 0, 0)), 1: BLIP, 2: Q(None, None, 'aloof')}, yo={1: CROSSL, 2: SITB}, fh={1: 0.85, 2: 0.85}, fx=fx5b, wide=w5)
     SC[-1]['post'] = "SET('room',{bulb:0.85});"
-    # 6 셀카 타임(+ 콘텐츠, 턱 들어, 조명)
-    G3 = {1: [-0.36, 0.05, 8], 2: [0.0, 0.0, 0], 0: [0.36, 0.05, -8]}; ph3 = W(G3[1], [-0.42, 1.78, 0.52]); mid3 = [0.0, 1.52, 0.05]
-    selw = FRC((-0.6, 1.6, 2.2), [[-0.85, 1.85, 0], [0.55, 1.85, 0], [-0.6, 0.85, 0], [0.55, 0.85, 0]])
-    BPH = Q(*FRAME2, (('smug', 0.8), ('wide', 0.3)), extra=(0, 0, 8))   # 휴대폰 대신 손가락 네모(2026-12-13 단셀7)
-    G19_ = {0: [-0.6, -0.4, 10], 1: [0.0, -0.5, 0], 2: [0.6, -0.4, -10]}; PH19 = [0.0, 0.32, 1.6]
-    jcam = FRC((1.0, 1.3, 1.9), [[-0.8, 2.25, -0.4], [0.8, 2.25, -0.4], [-0.8, 0.0, -0.4], [0.8, 0.0, -0.5]], 1.1)
+    # 6 춤 타임(2026-12-13 단셀7, 사용자 선택 1: 휴대폰 없는 셀카 대신 엉덩이 춤. 셋이 조금씩 다르게, 점프 금지)
+    G3 = {1: [-0.6, 0.05, 10], 2: [0.0, 0.0, 0], 0: [0.6, 0.05, -10]}; mid3 = [0.0, 1.52, 0.05]   # 춤추느라 팔꿈치가 닿지 않게 간격 넓힘
+    selw = FRC((-0.6, 1.6, 2.2), [[-0.85, 1.85, 0], [0.55, 1.85, 0], [-0.6, 0.0, 0], [0.55, 0.0, 0]])
+    BPH = Q(LA('HIPR'), RA('POINTUP'), (('smug', 0.8), ('wide', 0.3)), extra=(0, 0, 8))
+    # 사람마다 춤 버릇: (빠르기 Hz, 엉덩이 흔들기 도, 박자 어긋남, 무릎 굽힘 도, 윗몸 반대로 기울기 비율, 고개 까딱 도)
+    DANCE = {0: (0.85, 6.0, 0.0, 7.0, 0.55, 3.0),    # 케이: 작고 무심하게
+             1: (1.1, 9.0, 1.3, 10.0, 0.8, 5.0),     # 베스: 크게, 공주처럼
+             2: (0.75, 7.0, 2.6, 8.0, 0.45, 2.0)}    # 세리나: 느리고 부드럽게
+    DARM = {0: Q(LA('HIPR'), RA('HIPR'), (('aloof', 0.6), ('smug', 0.3))), 1: Q(LA('HIPR'), RA('POINTUP'), (('smug', 0.8), ('pout', 0.3))), 2: Q(None, RA('HIPR'), (('smug', 0.5),))}
+    DARM2 = {0: Q(None, RA('HIPR'), 'aloof'), 1: Q(BA('ARMSUPV')[0], BA('ARMSUPV')[1], 'smug'), 2: Q(LA('HIPR'), RA('HIPR'), 'smug')}
     def fx6(sc, bi, bt, bu, ps):
-        if bi < 5 or bi >= 7: return ""
-        post = ""
-        if bi == 6:
-            j = max(0.0, math.sin(math.pi * (bt - 0.25) / 0.7)) if 0.25 <= bt < 0.95 else 0.0
-            for i, (kl, kr) in enumerate(((30, 24), (26, 30), (34, 20))): ps[i]['kneeL'] = round(kl * j, 2); ps[i]['kneeR'] = round(kr * j, 2)
-            post += "JUMP(0,%.3f);JUMP(1,%.3f);JUMP(2,%.3f);" % (0.34 * j, 0.3 * j, 0.4 * j)
-        return post
-    lk3 = {0: ph3, 1: ph3, 2: ph3}
-    SCN('6 셀카 타임', G3, [
-        X(6, 0, cam=AIMC(1, 1.0, 0.3, fov=32), p={1: BPH}, lk={1: ph3}),
+        amt = 1.0 if 3 <= bi <= 6 else (0.35 if bi in (0, 2, 7, 8, 9) else 0.0)   # 춤 박자는 크게, 말하는 동안은 살짝만
+        if amt <= 0: return ""
+        t = sc.get('_t', bt)
+        for i, (f, ha, ph, ka, lr, hd) in DANCE.items():
+            s = math.sin(2 * math.pi * f * t + ph); c2 = math.sin(4 * math.pi * f * t + ph)
+            ps[i]['hip'] = round(ps[i].get('hip', 0) + amt * ha * s, 2)
+            ps[i]['lean'] = [ps[i]['lean'][0], ps[i]['lean'][1], round(ps[i]['lean'][2] - amt * ha * lr * s, 2)]
+            ps[i]['kneeL'] = round(amt * ka * max(0, s), 2); ps[i]['kneeR'] = round(amt * ka * max(0, -s), 2)
+            ps[i]['extra'] = [ps[i]['extra'][0], round(ps[i]['extra'][1] + amt * hd * c2, 2), ps[i]['extra'][2]]
+        return ""
+    lk3 = {0: mid3, 1: mid3, 2: mid3}
+    SCN('6 춤 타임', G3, [
+        X(6, 0, cam=AIMC(1, 1.0, 0.3, fov=32), p={1: BPH}, lk={1: [0.0, 1.5, 1.6]}),
         X(6, 1, cam=AIMC(0, 1.0, 0.25), p={0: Q(None, None, 'aloof')}),
-        X(6, 2, cam=AIMC(1, 1.0, 0.3, fov=32), lk={1: ph3}),
-        A(1.1, cam=selw, p={0: Q(LA('CHEEK'), RA('VSIGN'), (('pout', 0.8),)), 2: Q(LA('HEART'), None, 'sexy', extra=(0, 0, -10))}, lk=lk3),
-        A(1.0, cam=selw, p={0: Q(None, RA('CHEEK'), (('wide', 0.5), ('pout', 0.8)), extra=(0, 0, -6)), 2: Q(LA('BLOWKISS'), None, 'pout', extra=(0, 0, -10))}, lk=lk3),
-        X(6, 3, cam=jcam, place=G19_, p={0: Q(BA('ARMSUPV')[0], BA('ARMSUPV')[1], 'wide'), 1: Q(LA('HIPR'), RA('VSIGN'), 'smug'), 2: Q(LA('VSIGN'), RA('VSIGN'), 'smug')},
-          seq=[(0.7, {0: Q(LA('HEART'), RA('HIPR'), 'pout'), 1: Q(BA('HEARTUP')[0], BA('HEARTUP')[1], 'pout'), 2: Q(BA('BEHINDHEAD')[0], BA('BEHINDHEAD')[1], 'sexy')})],
-          lk={0: PH19, 1: PH19, 2: PH19}, tail=0.1),
-        A(1.3, cam=jcam, p={0: Q(BA('ARMSUPV')[0], BA('ARMSUPV')[1], (('wide', 0.8), ('pout', 0.3)), lean=(-6, 0, 0)), 1: Q(LA('FISTUP'), RA('FISTUP'), 'wide'), 2: Q(LA('FISTUP'), RA('VSIGN'), 'sexy')}, lk={0: PH19, 1: PH19, 2: PH19}, tr=0.18),
-        X(6, 4, cam=AIMC(2, 1.0, -0.25), place=G3, p={0: Q(None, None, 'aloof'), 1: BPH, 2: Q(None, None, 'smug')}, to=0),
-        X(6, 5, cam=AIMC(0, 1.0, 0.25), p={0: Q(None, None, 'aloof', extra=(0, -6, 0))}, to=2),
+        X(6, 2, cam=AIMC(1, 1.0, 0.3, fov=32), p={1: Q(LA('HIPR'), RA('HIPR'), 'smug')}),
+        A(1.6, cam=selw, p=DARM, lk=lk3),
+        A(1.4, cam=selw, p=DARM2, lk=lk3),
+        X(6, 3, cam=selw, p=DARM, lk=lk3, tail=0.3),
+        A(1.6, cam=FIX((0.0, 1.0, 2.4), (0.0, 0.85, 0.0), 44, 0.05), p=DARM2, lk=lk3),
+        X(6, 4, cam=AIMC(2, 1.0, -0.25), p={0: Q(None, None, 'aloof'), 1: Q(LA('HIPR'), None, 'smug'), 2: Q(None, RA('HIPR'), 'smug')}, to=0),
+        X(6, 5, cam=AIMC(0, 1.0, 0.25), p={0: Q(LA('HIPR'), None, 'aloof', extra=(0, -6, 0))}, to=2),
         X(6, 6, cam=AIMC(1, 1.0, 0.3, fov=32), p={1: Q(LA('HIPR'), RA('POINTUP'), 'annoy')}, lk={1: [0.0, 1.95, 1.2]}),
     ], "SET('room');", {0: Q(), 1: BPH, 2: Q()}, fx=fx6, wide=selw)
     # 7 지켜보는 픽시: 원룸 물그릇(셀카 장면이 물에 비침 = <S>/m/kei/bowl.png)
@@ -265,7 +270,7 @@ def v10():
     # 17 문(+ 베스가 찍음)
     W2 = -2.27; G12 = {0: [0.46, 0.3, 180], 1: [0.0, 0.42, 180], 2: [-0.46, 0.3, 180]}
     back12 = FIX((0.9, 1.35, 1.9), (0.0, 0.8, -0.3), 46, 0.05); hand = [-0.23, 0.4, 0.25]
-    BFILM = Q(*FRAME2, 'wide')
+    BFILM = Q(HL, HR, 'wide')   # 손가락 네모 뺌(2026-12-13 단셀7)
     def fx17(sc, bi, bt, bu, ps):
         o = {'s': 1.0, 'bulb': 0.35, 'glow': [hand]}
         if bi >= 1:

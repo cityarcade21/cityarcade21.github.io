@@ -395,6 +395,7 @@ def frame(t):
             acc.append(np.array(v, float))
         ps[i]['look'] = J(np.mean(acc, 0)) if acc else J(W(pl[i], [0, FH0[i], 2.0]))
     post = sc['post'] + ''.join(YO(i, Y) for i, Y in b['yoS'].items())
+    sc['_t'] = t
     if sc['fx']: post += sc['fx'](sc, bi, bt, bu, ps)
     if b.get('wings'): post += "WINGS(3,%.3f);" % (1 + 0.25 * math.sin(bt * 31))
     gm = GAMEIDX(cl); gpost = ''
