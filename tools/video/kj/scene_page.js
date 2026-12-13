@@ -27,11 +27,7 @@ window.__initScene=async(VO)=>{const G=__G,T=THREE,DEG=Math.PI/180,X=new T.Vecto
    B.neck_01.quaternion.multiply(q.setFromAxisAngle(Y,hy*.4*DEG)).multiply(q2.setFromAxisAngle(X,hp*.4*DEG));
    B.head.quaternion.multiply(q.setFromAxisAngle(Y,hy*.6*DEG)).multiply(q2.setFromAxisAngle(X,(hp*.6+mo*4)*DEG)).multiply(q.setFromAxisAngle(Z,hr*DEG));
    // 손 흔들기
-   for(const w of (pl.wv||[])){const [a,b,sd,amp]=w;if(t<a-.4||t>b+.5)continue;const k=Math.min(sm((t-a+.4)/.4),1-sm((t-b)/.5)),sg=sd==='l'?1:-1,R=I.K.arm[sd],KA=(window.__KA[I.ch]||window.__KA.kay),osc=Math.sin((t-a)*Math.PI*2*1.6)*18;
-     const Sx={r:120*amp+10,f:25,e:70+osc*.5,t:-20+osc};
-     const qu=new T.Quaternion().setFromAxisAngle(Y,-sg*Sx.f*DEG).multiply(q.setFromAxisAngle(Z,sg*Sx.r*DEG)).multiply(q2.setFromAxisAngle(R.U,sg*Sx.t*DEG));
-     const ql=new T.Quaternion().setFromAxisAngle(Z,sg*(KA.fz||0)*DEG).multiply(q.setFromAxisAngle(R.E,(Sx.e-39)*DEG));
-     B['upperarm_'+sd].quaternion.slerp(qu,k);B['lowerarm_'+sd].quaternion.slerp(ql,k)}
+   for(const w of (pl.wv||[])){const [a,b,sd]=w;if(t<a-.4||t>b+.5)continue;const k=Math.min(sm((t-a+.4)/.4),1-sm((t-b)/.5));I.root.updateMatrixWorld(true);__wave(I,'A',t-a,k,sd)}
   }
   // 카메라
   const c=__cam;let sh=null;for(const x of P.cam)if(t>=x.t0&&t<x.t1)sh=x;sh=sh||P.cam[P.cam.length-1];const k=(t-sh.t0)/(sh.t1-sh.t0),kk=sh.ease?sm(k):k;

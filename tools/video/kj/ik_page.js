@@ -28,6 +28,6 @@ window.__WAVES={
  C:{s:'r',a:'mid@-14',b:'mid@14',hz:2.0},            // 가슴 높이 작게 빠르게
  D:{s:'both',a:'wave@-22',b:'wave@22',hz:1.4}};      // 두 손
 // I에 손 흔들기 적용(kayWalk 뒤에). k: 섞는 정도 0~1, ph: 박자 시각
-window.__wave=(I,st,ph,k)=>{const W=__WAVES[st],B=I.K.B;for(const s of (W.s==='both'?['r','l']:[W.s])){const g=x=>s==='l'?x.replace(/@(-?)/,(m,n)=>'@'+(n?'':'-')):x;const A=__ik(I,s,g(W.a)),Bq=__ik(I,s,g(W.b)),w=.5+.5*Math.sin(ph*Math.PI*2*W.hz);
+window.__wave=(I,st,ph,k,side)=>{const W=__WAVES[st],B=I.K.B;for(const s of (W.s==='both'?['r','l']:[side||W.s])){const g=x=>s==='l'?x.replace(/@(-?)/,(m,n)=>'@'+(n?'':'-')):x;const A=__ik(I,s,g(W.a)),Bq=__ik(I,s,g(W.b)),w=.5+.5*Math.sin(ph*Math.PI*2*W.hz);
   const qu=A[0].clone().slerp(Bq[0],w),ql=A[1].clone().slerp(Bq[1],w);B['upperarm_'+s].quaternion.slerp(qu,k);B['lowerarm_'+s].quaternion.slerp(ql,k)}};
 })();

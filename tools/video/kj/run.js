@@ -10,7 +10,7 @@ await p.route(/\/__vo\//,r=>r.fulfill({body:fs.readFileSync(path.join(__dirname,
 await p.goto('http://127.0.0.1:8802/?city=manhattan&hour='+(process.env.HR||17.6)+'&wx=clear');await p.waitForTimeout(4000);
 await p.click('#tapStart').catch(()=>{});await p.waitForTimeout(800);await p.click('#start').catch(()=>{});await p.waitForTimeout(8000);
 await require('./lib.js').setup(p,{DPR:full?2:1});
-await p.addScriptTag({path:path.join(__dirname,'scene_page.js')});
+await p.addScriptTag({path:path.join(__dirname,'ik_page.js')});await p.addScriptTag({path:path.join(__dirname,'scene_page.js')});
 await p.evaluate(P=>{window.__PLAN=P},PL);
 const info=await p.evaluate(VO=>__initScene(VO),PL.VO);console.log(JSON.stringify(info.S));
 await p.addStyleTag({content:`#ov{position:fixed;inset:0;z-index:100000;pointer-events:none;font-family:'DejaVu Sans',sans-serif}
