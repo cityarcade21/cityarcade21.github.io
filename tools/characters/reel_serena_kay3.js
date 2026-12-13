@@ -17,14 +17,14 @@ for(const [k,id,gap] of ORDER){const w=path.join(SP,k+'.wav');execFileSync('ffmp
 const COAT=L.ember2.e+.45,CLOSE=L.kay2.e+.45,LUNGE=L.ember3.s-.15,DUR=+(process.env.DUR||(L.kay3.e+1.6).toFixed(2));
 const SUB=[['ember1','SERENA',"Were you just looking at my chest?<br>My chest isn't small."],['kay1','K',"I didn't look.<br>What are you talking about?"],['ember2','SERENA','Wanna see?'],['kay2','K',"Oh my God! Don't!<br>Put it back on, quick!"],['ember3','SERENA','Your turn! Show me yours!'],['kay3','K','No way!']].map(([k,n,s],i,A)=>[L[k].s-.1,Math.min(L[k].e+.6,i+1<A.length?L[A[i+1][0]].s-.12:1e9),n,s]);
 // 동작: h=[숙임,돌림,기울임], sp=허리[숙임,돌림,기울임], arms 목표(이름 또는 {n,d})
-// 서로 눈을 보며 시작(고개 바로). 코트는 GRIP(깃 끝을 잡은 자리, 코트를 다 연 상태에서 계산). mv=[x,z] 자리 옮김
+// 서로 눈을 보며 시작(고개 바로). 코트를 벌릴 때도 둘이 서로 눈을 봄(2026-12-13 사용자). 코트는 GRIP(깃 끝을 잡은 자리, 코트를 다 연 상태에서 계산). mv=[x,z] 자리 옮김
 const X=[{n:'chest',d:[-1.3,.2,.5]},{n:'chest',d:[1.3,.2,.5]}];   // K 팔 엇갈려 가슴 가리기
 const EV={
  ember:[{t:L.ember1.s-.15,h:[0,0,2],arms:{l:'hip'},d:.4},{t:L.ember1.e+.3,h:[0,0,0],d:.6},{t:L.ember2.s-.2,h:[-2,0,8],d:.4},
    {t:COAT-.1,h:[0,0,2],sp:[-3,0,0],arms:{l:'GRIP',r:'GRIP'},d:.6},{t:CLOSE,h:[0,0,0],sp:[0,0,0],arms:{l:null,r:null},d:.6},
    {t:LUNGE,h:[4,0,-6],sp:[12,0,0],arms:{l:'fwd',r:'fwd'},mv:[1.2,2.6],d:.45}],
  kay:[{t:L.ember1.e+.25,h:[0,0,-6],d:.5},{t:L.kay1.s,h:[0,0,4],d:.4},{t:L.kay1.e+.3,h:[0,0,0],d:.6},
-   {t:COAT+.15,h:[24,0,0],sp:[-5,0,0],arms:{l:'fwd',r:'fwd'},d:.3},{t:CLOSE+.1,h:[0,0,0],sp:[0,0,0],arms:{l:null,r:null},d:.7},
+   {t:COAT+.15,h:[-3,0,0],sp:[-5,0,0],arms:{l:'fwd',r:'fwd'},d:.3},{t:CLOSE+.1,h:[0,0,0],sp:[0,0,0],arms:{l:null,r:null},d:.7},
    {t:LUNGE+.25,h:[-6,0,6],sp:[-10,0,0],arms:{l:{n:'chest',d:[-.5,1.3,.6]},r:{n:'chest',d:[.5,1.3,.6]}},mv:[.4,1.4],d:.35}]};
 const track={};for(const id in EV){let arms={},h=[0,0,0],sp=[0,0,0],mv=[0,0];const T0=[{t:0,arms:{},h,sp,mv,d:.3}];
  for(const e of EV[id]){arms={...arms,...(e.arms||{})};for(const k in arms)if(arms[k]==null)delete arms[k];h=e.h||h;sp=e.sp||sp;mv=e.mv||mv;T0.push({t:e.t,arms:{...arms},h,sp,mv,d:e.d||.35})}track[id]=T0}
