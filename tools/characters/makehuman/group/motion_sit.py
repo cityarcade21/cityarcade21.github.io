@@ -1,0 +1,33 @@
+# 1화 깨어남 새 시작(2026-12-13 극장3, 사용자: "앉아있다가 정신차리는걸로 시작, 앉아있으면 이미 많이 가려짐, 스샷부터")
+# 셋 다 무릎을 끌어안고 고개 숙여 졸다(doze) → 차례로 고개 들어 깸(awake) → 무릎 세움(prep) → 한 무릎(kneel) → 섬(stand). motion_ep1.py 키·BLEND를 그대로 씀
+# python3 motion_sit.py <makehuman> <out.json> shots [pick.json]   → 스크린샷 후보(시각 SHOT마다 넓은 카메라 WV 5개) / pick 있으면 고른 것만
+import json, os, sys
+G = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, G)
+import motion_ep1 as M
+import motion_cand as C
+E = M.E
+HUGC = dict(C.HUG, **E.sym(thigh=[-0.1, 0.82, 0.56], calf=[-0.12, -0.93, 0.35], foot=[-0.05, -0.35, 0.93]))   # 무릎·발을 모음(정강이 틈으로 아래가 보이던 것)
+DOZE = dict(HUGC, **E.sp([0, 0.85, 0.52], [0, 0.8, 0.6], [0, 0.75, 0.66], [0, 0.45, 0.89], [0, 0.2, 0.98]))   # 고개를 무릎 쪽으로 떨굼
+FACE_UP = [[['wide', 0.6]], [['frown', 0.6]], [['glare', 0.8]]]
+for name, body, fm in [('doze', DOZE, lambda i: [['blink', 1]]), ('awake', HUGC, lambda i: FACE_UP[i])]:
+    M.KEYS[name] = [(M.PSIT[i], body, M.HG, fm(i), 1) for i in range(3)]
+    E.S(name, M.PSIT, [M.bd(body, fm(i)) for i in range(3)], [0, 1, 3], [0, 1, 0], 40, ['HUGH(%d);' % i for i in range(3)] + ["window.__SITF=[1,1,1];"])
+M.KN = list(M.KEYS)
+# 사람마다 (시작, 끝, 키A, 키B, 팔 앞서기): 케이 → 베스 → 세리나 차례로 깸, 5.5초부터 셋이 일어섬
+M.SEG = {0: [(1.6, 2.4, 'doze', 'awake', 1.0), (5.6, 6.4, 'awake', 'prep', 1.6), (6.4, 7.3, 'prep', 'kneel', 1.6), (7.3, 8.4, 'kneel', 'stand', 1.6)],
+         1: [(2.6, 3.4, 'doze', 'awake', 1.0), (5.8, 6.6, 'awake', 'prep', 1.6), (6.6, 7.5, 'prep', 'kneel', 1.6), (7.5, 8.6, 'kneel', 'stand', 1.6)],
+         2: [(3.4, 4.2, 'doze', 'awake', 1.0), (5.5, 6.3, 'awake', 'prep', 1.6), (6.3, 7.2, 'prep', 'kneel', 1.6), (7.2, 8.3, 'kneel', 'stand', 1.6)]}
+SHOT = [1.0, 2.4, 4.6, 6.3, 7.3, 9.0]   # 졸음 · 케이 깸 · 셋 다 깸 · 무릎 세움 · 한 무릎 · 섬
+WV = [([0.1, 1.9, 3.6], [0.05, 0.6, -0.2], 62), ([0.1, 1.3, 3.8], [0.05, 0.6, -0.2], 60), ([-1.9, 1.6, 2.9], [0.0, 0.6, -0.2], 62), ([1.9, 1.6, 2.9], [0.0, 0.6, -0.2], 62), ([0.1, 1.0, 3.3], [0.05, 0.55, -0.2], 64)]
+import math   # 넓은 카메라 둘레 후보 더(앞쪽 -60~60도, 높이 1.4·2.0·2.6)
+WV += [([round(3.4 * math.sin(math.radians(a)), 2), y, round(3.4 * math.cos(math.radians(a)) - 0.2, 2)], [0.0, 0.6, -0.2], 62) for y in (1.4, 2.0, 2.6) for a in range(-60, 61, 20)]
+if __name__ == '__main__':
+    MH, out = sys.argv[1], sys.argv[2]; pk = json.load(open(sys.argv[4])) if len(sys.argv) > 4 else None
+    fr, idx = [], []
+    for k, t in enumerate(SHOT):
+        for c, w in enumerate(WV):
+            if pk is None or pk[str(k)] == c:
+                cc, tg, fv = w
+                if t > 8.5: tg = [tg[0], 1.0, tg[2]]   # 선 컷은 목표를 올림
+                fr.append(M.frame(t, M.wide(cc, tg, fv))); idx.append([k, c])
+    json.dump(idx, open(out + '.idx.json', 'w')); print(*M.build(MH, out, fr))
