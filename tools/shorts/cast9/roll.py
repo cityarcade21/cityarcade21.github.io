@@ -74,7 +74,11 @@ def compose(W,FT):
             im=Image.open(f'{W}/raw/{n:05d}.png').convert('RGBA')
             top=Image.new('RGBA',(1080,380),(5,8,20,0));g=Image.linear_gradient('L').rotate(180).resize((1080,380));top.putalpha(Image.eval(g,lambda v:int(v*.5)));im.alpha_composite(top)
             bot=Image.new('RGBA',(1080,700),(5,8,20,0));g=Image.linear_gradient('L').resize((1080,700));bot.putalpha(Image.eval(g,lambda v:int(v*.8)));im.alpha_composite(bot,(0,1220))
-            d=ImageDraw.Draw(im);d.text((540,385),'CITY ARCADE Cast Intro' if EN else 'CITY ARCADE 출연진 소개',font=ImageFont.truetype(K9,42),fill=(235,240,255),anchor='mm',stroke_width=4,stroke_fill=(5,8,20))
+            d=ImageDraw.Draw(im)
+            ta=max(0.,min(1.,(3.0-t)/.3))   # 맨 위 제목은 시작 3초 뒤 사라짐(0.3초 흐려짐, 2026-12-13 사용자)
+            if ta>0:
+                tl=Image.new('RGBA',im.size,(0,0,0,0));ImageDraw.Draw(tl).text((540,385),'CITY ARCADE Cast Intro' if EN else 'CITY ARCADE 출연진 소개',font=ImageFont.truetype(K9,42),fill=(235,240,255),anchor='mm',stroke_width=4,stroke_fill=(5,8,20))
+                tl.putalpha(Image.eval(tl.getchannel('A'),lambda v:int(v*ta)));im.alpha_composite(tl);d=ImageDraw.Draw(im)
             l=cur(t)
             if l:
                 # 릴스 글자 안전 영역(y 340~1550, 아래쪽 x 60~890)에 맞춤: 가운데 x 475, 폭 800, 맨 아래 1530(2026-12-13 사용자: 릴스에서 자막이 캡션과 겹침)
