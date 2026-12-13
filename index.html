@@ -298,11 +298,12 @@ h1{font:clamp(40px,9vw,72px)/1 var(--f-display);margin:6px 0 10px;text-wrap:bala
 .hpLang{position:relative;flex:none}
 .hpLang button{display:flex;align-items:center;gap:7px;font:600 13px var(--f-body);color:#fff;background:#1f1640;border:1px solid rgba(255,255,255,.5);border-radius:6px;padding:6px 10px;cursor:pointer;white-space:nowrap}
 .hpLang svg{width:21px;height:14px;flex:none;border-radius:2px;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
-#hpLangBtn{padding-right:26px}#hpLangBtn:after{content:'▾';position:absolute;right:9px;color:#3ff0ff}
-#hpLangList{position:absolute;right:0;top:calc(100% + 4px);z-index:2;min-width:140px;background:#1f1640;border:1px solid rgba(255,255,255,.5);border-radius:6px;overflow:hidden;box-shadow:0 6px 20px #000}
-#hpLangList[hidden]{display:none}
-#hpLangList button{width:100%;border:0;border-radius:0;background:none;padding:9px 10px}
-#hpLangList button.on{background:#3ff0ff;color:#111}
+#pmLang{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);right:14px;z-index:3}   /* 메뉴 언어 상자(2026-12-13 시안 D) */
+#hpLangBtn,#pmLangBtn{padding-right:26px}#pmLangBtn:after{content:'▾';position:absolute;right:9px;color:#3ff0ff}#hpLangBtn:after{content:'▾';position:absolute;right:9px;color:#3ff0ff}
+#hpLangList,#pmLangList{position:absolute;right:0;top:calc(100% + 4px);z-index:2;min-width:140px;background:#1f1640;border:1px solid rgba(255,255,255,.5);border-radius:6px;overflow:hidden;box-shadow:0 6px 20px #000}
+#hpLangList[hidden],#pmLangList[hidden]{display:none}
+#hpLangList button,#pmLangList button{width:100%;border:0;border-radius:0;background:none;padding:9px 10px}
+#hpLangList button.on,#pmLangList button.on{background:#3ff0ff;color:#111}
 .hpTabs{display:flex;border-bottom:2px solid rgba(255,255,255,.2);margin-bottom:12px}
 .hpTabs button{flex:1;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:8px 2px 9px;font:700 13.5px var(--f-body);color:#a99cc4;cursor:pointer}
 .hpTabs button.on{color:#fff;border-bottom-color:var(--hot)}
@@ -662,7 +663,7 @@ if(window.EMBED){try{parent.__shell.ready()}catch(e){}}</script>
   </div></div>
 </div>
 <!-- 설정 메뉴(2026-12-03 사용자 승인, 시안 2 + Game off 확인): 온도 아래 톱니(#b-set)나 P키로 연다. 여는 동안 게임이 멈춘다 -->
-<div id="paused" class="over" hidden><div class="pm">
+<div id="paused" class="over" hidden><div class="hpLang" id="pmLang"><button id="pmLangBtn" type="button" aria-label="Language"></button><div id="pmLangList" hidden></div></div><div class="pm">
   <h2>Paused</h2>
   <div class="pmB" id="pmMain"><button class="pmGo" id="resume" type="button">Resume</button><button class="pmBtn" id="pmBird" type="button">Bird view</button><button class="pmBtn" id="pmSound" type="button">Sound: On</button><button class="pmBtn" id="pmHow" type="button">How to play<small>게임하는법</small></button><button class="pmBtn" id="pmFit" type="button" hidden>Change outfit<small>옷 변경하기 (관리자)</small></button><button class="pmBtn off" id="pmOff" type="button">Game off</button></div>
   <div class="pmB" id="pmFitP" hidden><div id="fitTabs"></div><div id="fitGrid"></div><button class="pmGo" id="fitGo" type="button">Apply</button><button class="pmBtn" id="fitBack" type="button">Back</button></div>
@@ -6166,7 +6167,8 @@ const HOWTO=(()=>{
   try{const s=localStorage.getItem('cx-howlang');if(L[s])lang=s;else{const n=(navigator.language||'').slice(0,2);if(L[n])lang=n}}catch(e){}
   const dl=(rows,cl)=>'<dl class="hpDl">'+rows.map(r=>`<dt class="${cl}">${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')+'</dl>';
   // 메뉴 How to play 버튼 아래 작은 글씨도 고른 언어를 따른다(영어면 숨김)
-  const sub=()=>{const T=L[lang],m=document.querySelector('#pmHow small');if(m){m.textContent=T.sub==='How to play'?'':T.sub;m.hidden=!m.textContent}};
+  const sub=()=>{const T=L[lang],m=document.querySelector('#pmHow small');if(m){m.textContent=T.sub==='How to play'?'':T.sub;m.hidden=!m.textContent}
+    $('#pmLangBtn').innerHTML=FL[lang]+'<span>'+T.n+'</span>';$('#pmLangList').innerHTML=Object.keys(L).map(k=>`<button type="button" data-l="${k}" class="${k===lang?'on':''}">${FL[k]}<span>${L[k].n}</span></button>`).join('')};
   function render(){const T=L[lang],P=$('#howPanel');sub();let g='$20,000';try{g=fmt(CITY.goal)}catch(e){}
     $('#hpSub').textContent=T.sub==='How to play'?'':T.sub;$('#howClose').textContent=T.ok;
     $('#hpLangBtn').innerHTML=FL[lang]+'<span>'+T.n+'</span>';
@@ -6179,6 +6181,10 @@ const HOWTO=(()=>{
     $('#hpBody').innerHTML=h;P.scrollTop=0}
   $('#hpLangBtn').addEventListener('click',e=>{e.stopPropagation();$('#hpLangList').hidden=!$('#hpLangList').hidden});
   $('#hpLangList').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;lang=b.dataset.l;try{localStorage.setItem('cx-howlang',lang)}catch(_){}$('#hpLangList').hidden=true;render()});
+  // 메뉴 언어 상자: 게임하는법 창과 같은 언어를 쓴다
+  $('#pmLangBtn').addEventListener('click',e=>{e.stopPropagation();$('#pmLangList').hidden=!$('#pmLangList').hidden});
+  $('#pmLangList').addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-l]');if(!b)return;lang=b.dataset.l;try{localStorage.setItem('cx-howlang',lang)}catch(_){}$('#pmLangList').hidden=true;sub()});
+  $('#paused').addEventListener('click',e=>{if(!e.target.closest('#pmLang'))$('#pmLangList').hidden=true});
   $('#hpTabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=+b.dataset.t;render()});
   $('#howPanel').addEventListener('click',e=>{if(!e.target.closest('.hpLang'))$('#hpLangList').hidden=true});
   sub();
