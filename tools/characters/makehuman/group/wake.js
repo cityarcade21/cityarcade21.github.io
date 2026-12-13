@@ -50,7 +50,7 @@ window.EXPO=()=>{const {T,sc}=__S;__S.MS.forEach((m,i)=>{if(m.g2.position.x>20)r
   const mat=new T.MeshBasicMaterial({color:[0x00ff00,0x00ff1e,0x00ff37][i]});mat.toneMapped=false;   // 사람마다 파랑 값을 조금 달리(0·30·55)
   const ga=me.geometry.attributes,sk=me.skeleton;m.g2.updateWorldMatrix(true,true);
   for(const j of m.__ex){const p0=new T.Vector3().fromBufferAttribute(ga.position,j),v=new T.Vector3();   // 뼈.matrixWorld × boneInverse × bindMatrix (README 촬영8)
-    for(let q=0;q<4;q++){const G=['getX','getY','getZ','getW'][q];const w=ga.skinWeight[G](j);if(!w)continue;const b=ga.skinIndex[G](j);v.add(p0.clone().applyMatrix4(new T.Matrix4().multiplyMatrices(sk.bones[b].matrixWorld,sk.boneInverses[b]).multiply(me.bindMatrix)).multiplyScalar(w))}const s=new T.Mesh(new T.SphereGeometry(0.008,10,8),mat);s.position.copy(v);s.name='EXPO';sc.add(s)}})};
+    for(let q=0;q<4;q++){const G=['getX','getY','getZ','getW'][q];const w=ga.skinWeight[G](j);if(!w)continue;const b=ga.skinIndex[G](j);v.add(p0.clone().applyMatrix4(new T.Matrix4().multiplyMatrices(sk.bones[b].matrixWorld,sk.boneInverses[b]).multiply(me.bindMatrix)).multiplyScalar(w))}const s=new T.Mesh(new T.SphereGeometry(0.012,10,8),mat);s.position.copy(v);s.name='EXPO';sc.add(s)}})};
 window.EXPOCLR=()=>{const r=[];__S.sc.traverse(o=>{if(o.name=='EXPO')r.push(o)});r.forEach(o=>o.parent.remove(o))};
 // 가슴 가리기: 손 높이 dy·손목 자리 hl을 찾아서 두 꼭지가 팔뚝·손 뼈 줄에 가장 가깝게(사람·자세마다 다름)
 const __skin=(i,j)=>{const m=__S.MS[i],{T}=__S,me=m.g2.children.find(c=>c.isSkinnedMesh&&c.name=='body'),ga=me.geometry.attributes,sk=me.skeleton;
@@ -68,3 +68,5 @@ window.COVER=(i,s,kind,o)=>{o=o||{};if(kind!='chest'||!o.search)return COVER1(i,
     const fr=(p,a,b)=>{const ab=b.clone().sub(a),t=Math.max(0,Math.min(1,p.clone().sub(a).dot(ab)/ab.lengthSq()));const q=a.clone().add(ab.multiplyScalar(t));return Math.max(0,p.clone().sub(q).dot(fw)+0.01)};   // 꼭지가 팔보다 앞으로 나오면 벌점(옆에서 보임)
     const sc=sd(nN,e,w)+sd(nF,w,f)*1.2+fr(nN,e,w)*1.5+fr(nF,w,f)*1.5;if(!best||sc<best[0])best=[sc,dy,hl]}
   window.__LOG=save;COVER1(i,s,kind,Object.assign({},o,{dy:(o.dy||0)+best[1],hl:best[2]}));window.__LOG=(window.__LOG||'')+`LOG chest ${i} dy ${best[1]} hl ${best[2]} sc ${best[0].toFixed(3)}\n`};
+// AIML: AIM과 같고 카메라 떨어짐을 그 사람 몸 방향(g2: x 왼쪽, y 위, z 앞) 기준으로 준다
+window.AIML=(i,bn,off,tdy,fov)=>{use(i);const {T,g2}=__S;const v=new T.Vector3(...off).applyQuaternion(g2.getWorldQuaternion(new T.Quaternion()));AIM(i,bn,[v.x,v.y,v.z],tdy,fov)};

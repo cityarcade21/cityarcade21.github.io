@@ -42,8 +42,33 @@ KNEEL = dict(**sp([0, 1, 0.15], [0, 1, 0.2], [0, 1, 0.15], [0, 1, 0.15], [0, 1, 
 CROUCH = dict(pelvis=[1, 0, 0, 25], **sp([0, 0.85, 0.5], [0, 0.9, 0.42], [0, 0.95, 0.3], [0, 0.95, 0.3], [0, 0.98, 0.2]),
               **sym(thigh=[-0.02, -0.55, 0.83], calf=[0.06, -0.97, -0.2], foot=[0, -0.3, 1]))
 
+
+# ---- 쓰러진 자세(정신 없음: 손으로 가리지 않고, 몸이 저절로 가림. 2026-12-13 사용자) ----
+# 모로 늘어짐: 위 다리 무릎이 앞으로 겹침(아래 가림), 위 팔이 가슴 앞 바닥으로 툭(가슴 가림), 아래 팔은 머리 밑
+LIMP = dict(pelvis=[0.5258, -0.5258, 0.6686, 111.3], **sp([-1, 0, 0.0], [-1, 0, 0.0], [-1, -0.02, 0.0], [-1, -0.1, 0.05], [-1, -0.15, 0.1]), rot={'head': [0, 1, 0, 50]},   # 고개를 옆으로 돌려 얼굴이 보이게 · 모로 누워 앞으로 65° 엎어짐(가슴이 바닥 쪽)
+            thigh_l=[0.3, -0.25, 0.92], calf_l=[0.8, -0.1, -0.55], foot_l=[0.5, -0.2, 0.8],
+            thigh_r=[0.95, -0.05, 0.25], calf_r=[0.9, 0, -0.38], foot_r=[0.4, 0, 0.9],
+            upperarm_l=[-0.1, -0.5, 0.85], lowerarm_l=[-0.5, -0.1, 0.85], hand_l=[-0.4, -0.1, 0.9],
+            upperarm_r=[-0.8, -0.1, 0.55], lowerarm_r=[-0.6, 0, 0.8], hand_r=[-0.4, 0, 0.9])
+def mirror(Y):   # 반대쪽으로 누움(왼쪽·오른쪽 바꾸고 x 뒤집기)
+    o = {}
+    for k, v in Y.items():
+        if k == 'pelvis': o[k] = [v[0], -v[1], -v[2], v[3]]; continue
+        if k == 'rot': o[k] = {n: [a[0], a[1], a[2], -a[3]] for n, a in v.items()}; continue
+        k2 = k[:-2] + ('_r' if k.endswith('_l') else '_l') if k[-2:] in ('_l', '_r') else k
+        o[k2] = [-v[0], v[1], v[2]]
+    return o
+LIMPM = mirror(LIMP)
+# 엎드림: 배가 바닥, 고개는 옆으로, 팔은 머리 옆, 한 무릎 옆으로 굽힘
+FLAT = dict(pelvis=[1, 0, 0, 90], **sp([0, 0, 1], [0, 0, 1], [0, 0.02, 1], [0, 0.02, 1], [0, 0.02, 1]),
+            rot={'head': [0, 1, 0, 80]},
+            thigh_l=[0.4, 0, -0.92], calf_l=[0.05, 0, -1], foot_l=[0, -0.9, -0.4],
+            thigh_r=[-0.08, 0, -1], calf_r=[-0.03, 0.05, -1], foot_r=[0, -0.9, -0.4],
+            upperarm_l=[0.9, 0, 0.42], lowerarm_l=[-0.25, 0, 0.97], hand_l=[-0.3, 0, 0.95],
+            upperarm_r=[-0.95, 0, -0.3], lowerarm_r=[0.1, 0, -1], hand_r=[0.05, 0, -1])
+
 FAR = [50, 0, 0]
-PL0 = [[-0.75, 0.55, 150], [0.85, 0.35, 20], [0.05, -0.85, 160]]   # 누운 자리
+PL0 = [[-0.8, 0.45, 10], [0.8, 0.5, -10], [0.1, -0.8, 5]]   # 누운 자리
 PLS = [[-0.55, 0.2, 60], [0.65, 0.25, -60], [0.0, -0.75, 0]]    # 앉아·서서 서로 봄(케이·베스는 비스듬히, 세리나는 둘을 봄)
 
 def bd(Y=None, fm=None, hl='relax', hr='relax'):
@@ -59,7 +84,7 @@ def S(title, place, bodies, cam, tgt, fov, covers=(), stand=None, aim=None):
         if b is not None: post += f"BODY({i},{json.dumps(b)});"
     for c in covers: post += c
     if os.environ.get('EXPO'): post += 'EXPO();'
-    if aim: post += 'AIM(%d,%s,%s,%s,%s);' % (aim[0], json.dumps(aim[1]), json.dumps(aim[2]), aim[3], aim[4])
+    if aim: post += ('AIML' if len(aim) > 5 else 'AIM') + '(%d,%s,%s,%s,%s);' % tuple([aim[0], json.dumps(aim[1]), json.dumps(aim[2]), aim[3], aim[4]])
     poses = []
     for i in range(3):
         st = (stand or {}).get(i, {})
@@ -67,20 +92,20 @@ def S(title, place, bodies, cam, tgt, fov, covers=(), stand=None, aim=None):
     shots.append({"place": place, "poses": poses, "post": post, "cam": cam, "tgt": tgt, "fov": fov, "title": title})
 
 # 1 넓게 위에서: 셋 다 잠듦
-LIE = [cover(0), cover(1), cover(2, {'dy': 0.08})]
-RISE = [cover(0), cover(1, {'dy': 0.06}), cover(2)]
+LIE = []   # 쓰러져 있을 때는 가리지 않음(자세로 안 보이게)
+RISE = [cover(0, None, {'dy': 0.06, 'dz': -0.03}), cover(1, {'dy': 0.06}), cover(2)]
 SITC = [cover(0, {'dy': 0.02}), cover(1, {'dy': 0.1}), cover(2, {'dy': 0.02})]
-STC = [cover(i, {'dy': -0.1}, {'dy': -0.06}) for i in range(3)]   # 서 있을 때
-S('잠듦', PL0, [bd(SIDE, CL), bd(SIDE, CL), bd(SIDE, CL)], [0.2, 3.1, 2.3], [0.05, 0.1, -0.05], 50, LIE)
+STC = [cover(i, {'dy': -0.1}, {'dy': -0.06} if i else {'dy': 0.06, 'dz': -0.03}) for i in range(3)]   # 서 있을 때
+S('잠듦', PL0, [bd(LIMPM, CL), bd(LIMP, CL), bd(LIMPM, CL)], [0.2, 3.1, 2.3], [0.05, 0.1, -0.05], 50, LIE)
 # 2 케이 얼굴 가까이: 눈을 가늘게 뜸
-S('케이 깸', PL0, [bd(SIDE, [['blink', 0.55], ['brow', 0.2]]), bd(SIDE, CL), bd(SIDE, CL)], [0, 1, 0], [0, 0, 0], 30, LIE, aim=(0, 'head', [0.25, 0.4, -0.35], 0, 30))
+S('케이 깸', PL0, [bd(LIMPM, [['blink', 0.55], ['brow', 0.2]]), bd(LIMP, CL), bd(LIMPM, CL)], [0, 1, 0], [0, 0, 0], 30, LIE, aim=(0, 'head', [0.12, 0.1, 0.5], 0, 30, 'L'))
 # 3 베스 얼굴 가까이: 눈 뜸
-S('베스 깸', PL0, [bd(SIDE, [['blink', 0.3]]), bd(SIDE, [['blink', 0.35], ['frown', 0.3]]), bd(SIDE, CL)], [0, 1, 0], [0, 0, 0], 30, LIE, aim=(1, 'head', [0.3, 0.35, 0.45], 0, 30))
+S('베스 깸', PL0, [bd(LIMPM, [['blink', 0.3]]), bd(LIMP, [['blink', 0.35], ['frown', 0.3]]), bd(LIMPM, CL)], [0, 1, 0], [0, 0, 0], 30, LIE, aim=(1, 'head', [-0.12, 0.1, 0.5], 0, 30, 'L'))
 # 4 케이 팔로 짚고 일어나며 자기 몸을 내려다봄(놀람)
 SITD = dict(SIT, neck_01=[0, 0.9, 0.45], head=[0, 0.7, 0.72])
-S('케이 앎', PLS, [bd(SITD, [['wide', 1]]), bd(SIDE, [['blink', 0.2]]), bd(SIDE, [['blink', 0.6]])], [0, 1, 0], [0, 0, 0], 38, SITC, aim=(0, 'spine_03', [1.0, 0.45, 0.75], 0.15, 40))
+S('케이 앎', [PLS[0], PL0[1], PL0[2]], [bd(SITD, [['wide', 1]]), bd(LIMP, [['blink', 0.2]]), bd(LIMPM, [['blink', 0.6]])], [0, 1, 0], [0, 0, 0], 38, [SITC[0]], aim=(0, 'spine_03', [1.0, 0.45, 0.75], 0.15, 40))
 # 5 케이 앉아 가림(가까이)
-S('케이 가림', PLS, [bd(SIT, [['wide', 1]]), bd(SIDE, [['blink', 0.2]]), bd(SIDE, [['blink', 0.6]])], [0, 1, 0], [0, 0, 0], 36, [cover(0)], aim=(0, 'spine_03', [1.0, 0.4, 0.85], 0.2, 40))
+S('케이 가림', [PLS[0], PL0[1], PL0[2]], [bd(SIT, [['wide', 1]]), bd(LIMP, [['blink', 0.2]]), bd(LIMPM, [['blink', 0.6]])], [0, 1, 0], [0, 0, 0], 36, [cover(0)], aim=(0, 'spine_03', [1.0, 0.4, 0.85], 0.2, 40))
 # 6 세리나 앉아 가림, 노려봄
 S('세리나 가림', PLS, [bd(SIT, [['wide', 0.6]]), bd(SIT, [['frown', 1]]), bd(SIT, [['glare', 1]])], [0.15, 0.95, 0.75], [0.0, 0.55, -0.75], 36, SITC)
 # 7 베스 앉아 가림, 무심한 척
