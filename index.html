@@ -107,6 +107,7 @@ kbd{font:700 10px var(--f-num);letter-spacing:.04em;padding:1px 5px;border:1px s
 #toast.show{opacity:1}
 #ksub{position:absolute;left:50%;top:48%;transform:translateX(-50%);max-width:min(300px,80vw);text-align:center;pointer-events:none;font:italic 600 13px var(--f-body);color:#ffe08a;text-shadow:0 1px 3px #000,0 0 8px #000;opacity:0;transition:opacity .25s}
 #ksub.show{opacity:1}
+#ksub.hi{top:41%}   /* 베스 엉덩이 흔들 때는 머리·손 위로(2026-12-13 사용자 요청) */
 #ksub b{font-style:normal;color:#ffd23f;margin-right:5px}
 #toast small{display:block;font:600 14px var(--f-body);color:var(--dim);margin-top:4px}
 #toast q{display:block;font:italic 600 14px var(--f-body);color:#ffe08a;margin-top:6px;quotes:none}
@@ -4948,7 +4949,7 @@ function bessShake(){const w=walker,fresh=!(w.hs>0);w.hs=HIPS.dur;if(fresh)w.hst
   const cand=peds.filter(q=>(q.state==='walk'||q.state==='cross'||q.state==='watch'||q.state==='fan')&&Math.hypot(q.x-w.x,q.z-w.z)<HIPS.r).sort((a,b)=>Math.hypot(a.x-w.x,a.z-w.z)-Math.hypot(b.x-w.x,b.z-w.z)).slice(0,HIPS.n);
   const n=cand.length;cand.forEach((q,i)=>{const a=w.h+(i-(n-1)/2)*(n>1?Math.min(.5,4.6/(n-1)):0);   // 앞쪽·양옆으로 부채꼴(뒤 ±50도는 비워 카메라를 가리지 않게)
     if(q.state!=='fan')Object.assign(q,{state:'fan',t:0,foe:w,cl:Math.random()*6});q.fa=a;q.fr=2.6+(i%2)*.9+Math.random()*.3});
-  if(fresh&&LINES.shake){kayT=performance.now();kaySub(line('shake'));kaySay(lastKey)}   // 흔들기 전용 대사(docs/BESS_LINES.md shake 10줄, 목소리 sfx/bess/shake_*.mp3)
+  if(fresh&&LINES.shake){kayT=performance.now();kaySub(line('shake'));$('#ksub').classList.add('hi');kaySay(lastKey)}   // 흔들기 전용 대사(docs/BESS_LINES.md shake 10줄, 목소리 sfx/bess/shake_*.mp3)
   if(fresh){if(n)toast('Bess is shaking it',n+' people gather to watch');else toast('Bess is shaking it','Nobody around to watch')}}
 function stepShake(dt){const w=walker;if(!(w.hs>0))return;if(!onFoot||w.speed>.3)w.hs=Math.min(w.hs,.25);w.hst=(w.hst||0)+dt;w.hs-=dt}
 function stepPunch(dt){const w=walker;if(w.pu===undefined||w.pu>=1)return;w.pu=Math.min(1,w.pu+dt/PUNCH.dur);
@@ -5630,7 +5631,7 @@ const MMZ={z:0};try{MMZ.z=Math.min(2,Math.max(0,+(localStorage.getItem('ca-mmzoo
 document.querySelectorAll('#mmZoom button').forEach(b=>{b.classList.toggle('on',+b.dataset.z===MMZ.z);b.addEventListener('click',e=>{e.stopPropagation();MMZ.z=+b.dataset.z;document.querySelectorAll('#mmZoom button').forEach(x=>x.classList.toggle('on',x===b));try{localStorage.setItem('ca-mmzoom',MMZ.z)}catch(e){}});b.addEventListener('pointerdown',e=>e.stopPropagation())});
 let hudT=0,locT=0;const _lq={d:0,nx:0,nz:0,e:null};
 function updateHUD(dt){
-  hudT-=dt;if(toastT>0){toastT-=dt;if(toastT<=0)el.toast.classList.remove('show')}if(ksubT>0){ksubT-=dt;if(ksubT<=0)$('#ksub').classList.remove('show')}
+  hudT-=dt;if(toastT>0){toastT-=dt;if(toastT<=0)el.toast.classList.remove('show')}if(ksubT>0){ksubT-=dt;if(ksubT<=0)$('#ksub').classList.remove('show','hi')}
   el.boost.style.width=(boost*100).toFixed(1)+'%';
   if(el.nitroN!==nitro){el.nitroN=nitro;$('#nitro').textContent='×'+nitro}
   const emp=boost<=.02&&nitro===0;if(el.emp!==emp){el.emp=emp;$('#b-boost').classList.toggle('empty',emp);$('#t-boost').classList.toggle('empty',emp)}
