@@ -63,3 +63,12 @@
 - 세리나 옷: 사이트가 세리나 옷을 코트·군복 반반 무작위로 바꿈(emberFile) → render.js·cand.js는 `fit=coat`로 고정. trio_shot.js는 `FIT=cocktail_01,coat,dress`
 - 배경음악: `bgm.py <저장> <길이>` 뒤 ffmpeg sidechaincompress로 대사 나올 때 줄이고 voice와 섞음
 - 3화 둘째 판 영상 완성(2026-12-12, 3분 25초, 새 입 방식 포함)
+
+### 3화 → 세션 "롱폼c2"에 넘김 (2026-12-13 사용자: "롱폼c2세션에 이어서, 블랙레이 패치받아서 다시영상")
+
+- 할 일: 블랙레이 패치(흰 한 줄 바이저 0.390 `6c18359c`, main의 새 `tools/characters/mouth.js`, 새 주소 cityarcade21.com)를 받아 3화 영상을 다시 만들어 보낸다. 대본·연출은 둘째 판 그대로(사용자가 더 고치라고 한 것 없음)
+- 받는 법: 이 브랜치에 최신 main을 합친다(mouth.js는 main 판). 렌더 도구 `tools/longform/render_c.js`는 실제 사이트에서 모델을 받으므로 바이저는 저절로 들어오지만, 주소가 `cityarcade21.github.io`로 적혀 있다(goto와 route 정규식 두 곳). 새 주소로 넘어가는지 확인하고 2화(`3e41cfa1`)·4화(`f4d5f958`)가 고친 방식대로 맞춘다
+- 준비물(새 세션에는 없음): kokoro 모델 2개·venv(`tools/voice/kay_lines.py` 머리말), 한글 글꼴 NotoSansKR(`https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/notosanskr/NotoSansKR%5Bwght%5D.ttf`)
+- 순서: 위 "만드는 순서" ①~⑤. 세 부분(0~69, 69~138, 138~끝)을 동시에 돌리면 약 12분. 셋째 부분의 끝초는 비워 둔다(크게 주면 끝난 뒤까지 찍음)
+- 보내기 전 확인: `STILLS=114,123,148.5` 장면(블랙레이 얼굴·바이저·입), `MT=1` 입 시험, 완성본에서 17초 간격 장면
+- 사용자가 지금까지 정한 것: 블랙레이도 입 열고 말함, 예전 이름(블랙레드) 말하지 않음, 딥다크는 말할 때 카메라 쪽(DTY 14), 보라 구슬 없음(보랏빛 화면·손 들기는 남김)
