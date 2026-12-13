@@ -28,6 +28,9 @@ K = {
     'k3': [([-0.2, 0.8, 1.4], [['sad', 0.5], ['frown', 0.35]], [0, 0, 0.02]), (H[0], [['frown', 0.7], ['sad', 0.3]], [-0.03, 0, 0]), (H[1], [['focus', 0.5]], [0, 0, 0])],   # 베스 "What do we do?" · 케이 생각
     'k4': [(H[1], [['smile', 0.5]], [0.02, 0, 0.02]), (H[0], [['wide', 0.3]], [0, 0, 0]), (H[0], [['aloof', 0.6]], [0, 0, 0])],   # 케이 "Jack will figure something out."
 }
+LEAN = json.loads(os.environ.get('LEAN', '[0,0,0]'))   # 사람마다 윗몸 앞으로 숙임(도)
+LEGS = json.loads(os.environ.get('LEGS', '[0,0,0]'))   # 사람마다 다리 더 모음(도, STANDPOST 5.5도에 더함)
+LEGJS = "window.LEGADD=(i,a)=>{use(i);const {BB,qa,Z}=__S;for(const [n,sg] of [['l',1],['r',-1]]){BB['thigh_'+n].quaternion.multiply(qa(Z,-sg*a));BB['foot_'+n].quaternion.multiply(qa(Z,sg*a))}__S.g2.updateWorldMatrix(true,true)};"
 # 극장7 대사 판(VAR=C 베스 공주병 · D 케이·잭 떡밥): 키 표정·시선만 바꿈(가리기·몸 그대로)
 VARS = {
     'C': {'k1': [None, (H[2], [['glare', 0.8], ['frown', 0.5]], None), None],   # 베스 "How dare she! I'm a princess!"
@@ -41,8 +44,8 @@ for n, row in VARS.get(os.environ.get('VAR', ''), {}).items():
     for i, v in enumerate(row):
         if v: K[n][i] = (v[0], v[1], v[2] if v[2] is not None else K[n][i][2])
 for n, ks in K.items():
-    st = {i: {'look': [round(x, 3) for x in ks[i][0]], 'fm': ks[i][1], 'lean': ks[i][2]} for i in range(3)}
-    E.S(n, [list(p) for p in PS], [None] * 3, [0, 1, 3], [0, 1, 0], 40, [M.cvjs(i, STC[i]) for i in range(3)] + ["window.__SITF=[0,0,0];"], stand=st)
+    st = {i: {'look': [round(x, 3) for x in ks[i][0]], 'fm': ks[i][1], 'lean': [ks[i][2][0] + LEAN[i], ks[i][2][1], ks[i][2][2]]} for i in range(3)}
+    E.S(n, [list(p) for p in PS], [None] * 3, [0, 1, 3], [0, 1, 0], 40, ["LEGADD(%d,%s);" % (i, LEGS[i]) for i in range(3) if LEGS[i]] + [M.cvjs(i, STC[i]) for i in range(3)] + ["window.__SITF=[0,0,0];"], stand=st)
 M.KEYS = {n: [(PS[i], None, STC[i], ks[i][1], 0) for i in range(3)] for n, ks in K.items()}
 M.KN = list(K)
 def sg(*a): return [(t0, t0 + d, x, y, 1.0) for (t0, d, x, y) in a]   # (시작, 길이, 키A, 키B)
@@ -63,7 +66,7 @@ def talk(i, t):
         if WHO[who] == i and LS[n] <= t < LS[n] + d: return float(e[min(int((t - LS[n]) * FPS), len(e) - 1)])
     return 0.0
 TALKJS = "window.TALK=(i,w)=>{const F=FACES.talk;for(const [me,mk] of __S.MS[i].morphMeshes){const f=me.morphTargetInfluences;for(const k in F){const j=mk.indexOf(k);if(j>=0)f[j]+=F[k]*w*1.6}}};"
-M.BLKJS += TALKJS
+M.BLKJS += TALKJS + LEGJS
 # 컷(시작, 끝, 사람): 모두 가까이. 카메라 = 1000+10×사람+방향(머리, 8방향 45도) / 3000+10×사람+방향(가슴 위까지, 거리 1.3) / 4000+10×사람+방향(아래에서 올려봄)
 CUTS = [(0.0, 1.5, 0), (1.5, 3.4, 1), (3.4, 4.6, 0), (4.6, 6.4, 2), (6.4, 7.7, 1), (7.7, 9.6, 1), (9.6, 10.9, 0), (10.9, 12.8, 0), (12.8, 13.9, 2), (13.9, T, 2)]   # 극장6: 마지막을 세리나 전신 → 셋 넓은 위 컷으로 나눔
 ANG = list(range(0, 360, 45))
