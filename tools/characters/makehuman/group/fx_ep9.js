@@ -6,14 +6,22 @@
  const soft=new T.CanvasTexture(c);const mk=(col,ord)=>{const s=new T.Sprite(new T.SpriteMaterial({map:soft,color:col,blending:T.AdditiveBlending,depthWrite:false,transparent:true}));s.renderOrder=ord;s.visible=false;sc.add(s);return s};
  // 소녀 모양: 머리·목·어깨·몸통, 아래는 불꽃 혀로 흩어짐
  const fc=document.createElement('canvas');fc.width=256;fc.height=512;const q=fc.getContext('2d');
- const girl=(s,col,bl)=>{q.save();q.translate(128,512);q.scale(s,s);q.filter=`blur(${bl}px)`;q.fillStyle=col;q.beginPath();
+ const girl=(s,col,bl,noFill)=>{q.save();q.translate(128,512);q.scale(s,s);if(bl)q.filter=`blur(${bl}px)`;q.fillStyle=col;q.beginPath();
   q.moveTo(-70,0);q.bezierCurveTo(-60,-80,-78,-150,-66,-230);   // 왼쪽 허리 → 옆구리
   q.bezierCurveTo(-60,-280,-78,-300,-72,-330);q.bezierCurveTo(-60,-350,-30,-352,-18,-362);   // 어깨
   q.lineTo(-16,-384);q.bezierCurveTo(-44,-392,-44,-470,0,-474);q.bezierCurveTo(44,-470,44,-392,16,-384);   // 목·머리
   q.lineTo(18,-362);q.bezierCurveTo(30,-352,60,-350,72,-330);q.bezierCurveTo(78,-300,60,-280,66,-230);q.bezierCurveTo(78,-150,60,-80,70,0);
   for(let k=6;k>=0;k--){const x=-70+k*140/6;q.lineTo(x+10,-30-((k*37)%25));q.lineTo(x,0)}   // 아래 불꽃 혀
-  q.closePath();q.fill();q.restore()};
- girl(1.0,'rgba(255,60,0,0.8)',5);girl(0.92,'rgba(255,140,20,0.9)',3);girl(0.78,'rgba(255,210,110,0.95)',3);girl(0.55,'rgba(255,250,220,1)',3);
+  q.closePath();if(!noFill)q.fill();q.restore()};
+ const girl2=()=>{q.save();q.shadowColor='rgba(255,90,0,1)';q.shadowBlur=28;girl(0.92,'rgba(255,120,20,0.95)',0);q.restore();   // 바깥 붉은 번짐 + 몸
+  q.save();q.translate(0,0);q.beginPath();q.globalCompositeOperation='source-atop';const lg=q.createLinearGradient(0,512,0,60);lg.addColorStop(0,'rgba(255,225,130,1)');lg.addColorStop(0.45,'rgba(255,150,40,1)');lg.addColorStop(1,'rgba(240,90,15,1)');q.fillStyle=lg;q.fillRect(0,0,256,512);
+  const rg=q.createRadialGradient(128,300,10,128,300,120);rg.addColorStop(0,'rgba(255,240,180,0.6)');rg.addColorStop(1,'rgba(255,255,240,0)');q.fillStyle=rg;q.fillRect(0,0,256,512);q.restore()};
+ girl2();
+ // 둘레 불꽃 혀(머리·어깨·옆구리에서 위로) + 안쪽 일렁이는 줄
+ const tongue=(x,y,s,col)=>{q.save();q.translate(x,y);q.scale(s,s);q.beginPath();q.moveTo(0,-60);q.bezierCurveTo(10,-34,20,-18,16,0);q.bezierCurveTo(12,14,-12,14,-16,0);q.bezierCurveTo(-20,-18,-10,-34,0,-60);q.closePath();q.fillStyle=col;q.filter='blur(2px)';q.fill();q.restore()};
+ const TP=[[128,80,0.5],[108,96,0.45],[148,96,0.45],[102,178,0.55],[154,178,0.55],[72,206,0.85],[184,206,0.85],[66,270,0.65],[190,270,0.65],[64,340,0.55],[192,340,0.55],[66,420,0.5],[190,420,0.5]];
+ TP.forEach(([x,y,s])=>{tongue(x,y,s*1.1,'rgba(255,90,10,0.85)');tongue(x,y+4,s*0.65,'rgba(255,200,80,0.95)')});
+ q.save();q.globalCompositeOperation='source-atop';for(let k=0;k<40;k++){const x=40+Math.random()*176,y=80+Math.random()*420;q.strokeStyle=`rgba(255,${120+Math.random()*80|0},20,${0.25+Math.random()*0.3})`;q.lineWidth=2+Math.random()*4;q.beginPath();q.moveTo(x,y);q.bezierCurveTo(x+8,y-20,x-8,y-40,x+4,y-60-Math.random()*40);q.stroke()}q.restore();
  const ftex=new T.CanvasTexture(fc);
  const fig=new T.Sprite(new T.SpriteMaterial({map:ftex,transparent:true,depthWrite:false,toneMapped:false}));fig.renderOrder=46;fig.visible=false;sc.add(fig);
  const glow=mk(0xff8a30,45);const fl=new T.PointLight(0xff9a50,0,5,1.3);sc.add(fl);

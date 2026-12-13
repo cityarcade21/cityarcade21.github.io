@@ -74,7 +74,7 @@ def pix(t):
   return np.array([0.0,1.9,-1.9])+wob
 def aimset(i,side_,tgt,h=1.42,scale=0.93):
   d=local(i,tgt-np.array([PL[i][0],h,PL[i][1]])-left(i)*(0.17 if side_=='l' else -0.17)); d=d/np.linalg.norm(d); return d*scale
-P['EMBH']={'l':P['D']['l'],'r':side([0.02,-0.5,0.8],[-1,-0.6,-0.2],[0.05,0.15,1],[0,-1,0.15])}   # 손바닥을 화로 위로
+P['EMBH']={'l':P['D']['l'],'r':side([0.02,-0.45,0.78],[-1,-0.6,-0.2],[0.05,-0.05,1],[0,-1,0.15])}   # 손바닥을 위로(부르는 손, 안어색 1회차)
 d=aimset(0,'r',door(1,1.15)); P['KOFF']={'l':P['D']['l'],'r':side(list(d*0.9),[-0.6,-1,0.1],list(nv(d+np.array([0,0.1,0]))),[0,-1,0.1])}   # 열쇠를 둘째 문 쪽으로
 HANDS.update(EMBH=('relax','open'),KOFF=('relax','soft'))
 # ---------- 시간표 ----------
@@ -99,7 +99,7 @@ look(0,S(9)-0.2,'B',0.3); face(0,S(9),{'focus':0.8,'frown':0.2},0.3)   # 케이 
 for i in range(3): look(i,UP0,'HT',0.01); face(i,UP0,{'wide':0.4},0.01)
 look(1,UP0+0.9,'RM',0.6); look(2,UP0+1.0,'RM',0.6); look(0,UP0+1.1,'RM',0.6)
 look(1,S(10)-0.2,'S',0.3); face(1,S(10),{'frown':0.6,'wide':0.3},0.3)   # 베스 "We're back."
-look(1,S(11)-0.3,'HT',0.3); face(1,S(11),{'wide':0.8,'sad':0.3},0.25)   # "My tiara's gone."
+look(1,S(11)-0.3,A([0.0,0.6,-0.05]) if False else np.array([0.0,0.5,-0.05]),0.3); face(1,S(11),{'wide':0.8,'sad':0.3},0.25)   # "My tiara's gone."
 look(0,S(12)-0.2,'B',0.3); face(0,S(12),{'frown':0.7},0.3)   # 케이 "Then someone took it."
 for i in range(3): look(i,KN+0.15,'WD',0.3); face(i,KN+0.2,{'wide':0.9},0.15)
 face(2,S(13),{'frown':0.5,'wide':0.5},0.3)   # 세리나 "Someone's behind the door."
@@ -119,17 +119,17 @@ HE=HX+np.array([0,0.3,0]); A=np.array; RM=A([0.0,1.2,1.5])
 CAMS=[
  FC(0,S(1),2,FGP,deg=0,dist=0.9,dy=-0.3),   # 세리나 "Take you how?"
  (S(1),S(2), A([-0.95,1.3,-0.3]), A([-0.9,1.28,-0.32]), FGP+A([0,0.1,0]), FGP+A([0,0.1,0]), 50,47),   # 불 속 소녀 "Carry me."
- FC(S(2),S(3),1,FGP,deg=0,dist=0.95,dy=-0.25),   # 베스
- FC(S(3),S(4),0,FGP,deg=12,dist=0.95,dy=-0.25),   # 케이
- (S(4),AMB1+0.3, A([0.0,0.65,-1.25]), A([0.0,0.68,-1.15]), A([0.0,1.15,0.2]), A([0.0,1.2,0.25]), 62,58),   # 소녀가 빛이 되어 세리나 어깨로
+ FC(S(2),S(3),1,hd(2),deg=-25,dist=0.95,dy=-0.05),   # 베스
+ FC(S(3),S(4),0,hd(1),deg=25,dist=0.95,dy=-0.05),   # 케이
+ (S(4),AMB1+0.3, A([0.0,1.05,-1.3]), A([0.0,1.05,-1.2]), A([0.0,1.15,0.2]), A([0.0,1.2,0.25]), 62,58),   # 소녀가 빛이 되어 세리나 어깨로
  FC(AMB1+0.3,S(6),2,HE,deg=-25,dist=0.85,dy=-0.2),   # "Hey. It's you."
  (S(6),S(7), hd(2,-0.05)+tw(2,HE,-15)*0.8, hd(2,-0.05)+tw(2,HE,-15)*0.75, hd(2,-0.1)-lf(2,0)*0.14, hd(2,-0.1)-lf(2,0)*0.14, 40,38),   # 어깨 위 주황 빛 "Now, the key."
  (S(7),KEY0, A([-1.3,1.85,0.75]), A([-1.25,1.83,0.7]), A([0.3,1.0,-0.5]), A([0.3,1.0,-0.5]), 55,53),   # 케이 열쇠를 둘째 문으로
- (KEY0,S(8), A([-0.4,1.3,0.0]), A([-0.32,1.28,-0.1]), door(1,1.0), door(1,1.0), 52,48),   # 둘째 문이 열림
+ (KEY0,S(8), A([-0.15,1.35,0.12]), A([-0.1,1.33,0.04]), door(1,1.0), door(1,1.0), 52,48),   # 둘째 문이 열림
  FC(S(8),S(9),1,door(1),deg=10,dist=0.9,dy=-0.1),   # 베스 "It's opening!"
  FC(S(9),UP0,0,door(1),deg=-15,dist=0.95,dy=-0.1),   # 케이 "Up. Everyone. Now."
  (UP0,S(11), A([0.0,2.05,1.35]), A([0.0,2.0,1.2]), A([0.0,0.85,-1.2]), A([0.0,0.85,-1.2]), 60,58),   # 위층 넓게: 바닥 문, 셋, 뒤에 문
- FC(S(11),S(12),1,hd(2,0,UP0),deg=-30,dist=0.85,at=0) if False else (S(11),S(12), hd(1,-0.05,UP0)+tw(1,hd(2,0,UP0),-30,UP0)*0.85, hd(1,-0.05,UP0)+tw(1,hd(2,0,UP0),-30,UP0)*0.8, hd(1,-0.07,UP0), hd(1,-0.06,UP0), 38,36.5),   # 베스 "My tiara's gone."
+ FC(S(11),S(12),1,hd(2,0,UP0),deg=-30,dist=0.85,at=0) if False else (S(11),S(12), hd(1,-0.4,UP0)+tw(1,hd(2,0,UP0),-30,UP0)*0.85, hd(1,-0.4,UP0)+tw(1,hd(2,0,UP0),-30,UP0)*0.8, hd(1,-0.07,UP0), hd(1,-0.06,UP0), 38,36.5),   # 베스 "My tiara's gone."
  (S(12),KN, hd(0,-0.05,UP0)+A([0.15,0,0.95]), hd(0,-0.05,UP0)+A([0.14,0,0.9]), hd(0,-0.07,UP0), hd(0,-0.06,UP0), 38,36.5),   # 케이 "Then someone took it."
  (KN,S(13), A([0.35,1.45,0.4]), A([0.3,1.43,0.25]), WD, WD, 52,48),   # 문 노크(케이 너머)
  FC(S(13),S(14),2,WD,deg=0,dist=0.9,dy=-0.1),   # 세리나 "Someone's behind the door."
@@ -165,7 +165,7 @@ def look_at(i,t):
     if x<=0: break
     if isinstance(v,str):
       if v=='HE': tgt=HE
-      elif v=='FG': tgt=FGP+np.array([0,0.15,0])
+      elif v=='FG': tgt=FGP+np.array([0,0.45,0])
       elif v=='AM': a_,att=amber(t); tgt=(hd(2,-0.05,t)-lf(2,t)*0.25) if (a_ is None or att>0.9) else a_
       elif v=='HT': tgt=np.array([HTC[0],0.0,HTC[1]])
       elif v=='RM': tgt=RM
