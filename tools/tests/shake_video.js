@@ -30,7 +30,7 @@ const NAME={kay:'Kay',jack:'Jack',blackred:'Blackred',navis:'Navis',deepdark:'De
   for(let i=0;i<NS;i++){const sc=ds[i][1]+Math.min(ds[(i+NS/2)%NS][1],ds[i][1]);if(sc>best[1])best=[ds[i][0],sc]}   // 뒤(카메라 쪽)와 앞(행인이 모일 쪽) 둘 다 트인 방향
   await p.evaluate(([h,dv])=>{__walker.h=h;__walker.camYaw=h+dv},[best[0],dv]);lg('cam '+best[1].toFixed(1))}
  for(let i=0;i<6;i++){await p.clock.fastForward(300);await p.waitForTimeout(150)}await p.clock.runFor(400);
- await p.clock.pauseAt(await p.evaluate(()=>Date.now())+200);await p.evaluate(()=>{window.__T0=performance.now()});let k=0;
+ for(let i=0;;i++){try{await p.clock.pauseAt(await p.evaluate(()=>Date.now())+1000*(i+1));break}catch(e){if(i>4)throw e}}   // 여럿 동시에 찍으면 시계가 앞서 나가 '과거로 못 감' 오류가 나서 다시 시도await p.evaluate(()=>{window.__T0=performance.now()});let k=0;
  const OR=+(process.env.ORBIT||0),h0=await p.evaluate(()=>__walker.h),dv0=+(process.env.DV||Math.PI*.15);   // ORBIT: 찍는 동안 카메라가 인물 둘레를 ORBIT바퀴 돎(여러 각도, 2026-12-13)
  const shot=async n=>{for(let i=0;i<n;i++){if(OR)await p.evaluate(a=>{__walker.camYaw=a},h0+dv0+OR*2*Math.PI*k/N);await p.clock.runFor(40);await p.waitForTimeout(25);await p.screenshot({path:path.join(tmp,String(k++).padStart(4,'0')+'.png')})}};
  await p.evaluate(()=>{const w=__walker,d=q=>Math.hypot(q.x-w.x,q.z-w.z),fan=new Set(__peds.filter(q=>(q.state==='walk'||q.state==='cross'||q.state==='watch')&&d(q)<__HS.r).sort((a,b)=>d(a)-d(b)).slice(0,__HS.n));
