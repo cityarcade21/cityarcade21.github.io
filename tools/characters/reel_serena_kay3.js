@@ -8,13 +8,14 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),os=
 const [,,OUT='reel_serena_kay2.mp4',VD='.',FPS='30']=process.argv,PORT=process.env.PORT||8802,fps=+FPS;
 const SP=fs.mkdtempSync(path.join(os.tmpdir(),'rsk3-'));
 // 대사 차례(앞 대사 끝 + 쉼). 호흡을 길게(사용자 요청)
+const SLOW=1.5;   // 호흡 1.5배 느리게(2026-12-13 사용자)
 const ORDER=[['ember1','ember',1.2],['kay1','kay',.9],['ember2','ember',1.3],['kay2','kay',.95],['ember3','ember',1.05],['kay3','kay',.2]],vo=[],L={},PCM={};let t=0;
 for(const [k,id,gap] of ORDER){const w=path.join(SP,k+'.wav');execFileSync('ffmpeg',['-loglevel','error','-y','-i',path.join(VD,k+'.wav'),'-af','silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse','-ar','44100','-ac','2',w]);
  const d=+execFileSync('ffprobe',['-v','error','-show_entries','format=duration','-of','csv=p=0',w]).toString();
- if(k==='kay2')t+=.65;   // 코트 벌린 뒤 K가 얼어붙는 틈
- const s=t+gap;vo.push([s,w]);L[k]={id,s,e:s+d};t=s+d;
+ if(k==='kay2')t+=.65*SLOW;   // 코트 벌린 뒤 K가 얼어붙는 틈
+ const s=t+gap*SLOW;vo.push([s,w]);L[k]={id,s,e:s+d};t=s+d;
  const pcm=execFileSync('ffmpeg',['-v','error','-i',w,'-ac','1','-ar','16000','-f','f32le','-'],{maxBuffer:1<<26});PCM[k]=Array.from(new Float32Array(pcm.buffer,pcm.byteOffset,pcm.length>>2));console.log(k,s.toFixed(2),'~',(s+d).toFixed(2))}
-const COAT=L.ember2.e+.45,CLOSE=L.kay2.e+.45,LUNGE=L.ember3.s-.15,DUR=+(process.env.DUR||(L.kay3.e+1.6).toFixed(2));
+const COAT=L.ember2.e+.45*SLOW,CLOSE=L.kay2.e+.45*SLOW,LUNGE=L.ember3.s-.15,DUR=+(process.env.DUR||(L.kay3.e+1.6*SLOW).toFixed(2));
 const SUB=[['ember1','SERENA',"Were you just looking at my chest?<br>My chest isn't small."],['kay1','K',"I didn't look.<br>What are you talking about?"],['ember2','SERENA','Wanna see?'],['kay2','K',"Oh my God! Don't!<br>Put it back on, quick!"],['ember3','SERENA','Your turn! Show me yours!'],['kay3','K','No way!']].map(([k,n,s],i,A)=>[L[k].s-.1,Math.min(L[k].e+.6,i+1<A.length?L[A[i+1][0]].s-.12:1e9),n,s]);
 // 동작: h=[숙임,돌림,기울임], sp=허리[숙임,돌림,기울임], arms 목표(이름 또는 {n,d})
 // 서로 눈을 보며 시작(고개 바로). 코트를 벌릴 때도 둘이 서로 눈을 봄(2026-12-13 사용자). 코트는 GRIP(깃 끝을 잡은 자리, 코트를 다 연 상태에서 계산). mv=[x,z] 자리 옮김
@@ -30,7 +31,7 @@ const track={};for(const id in EV){let arms={},h=[0,0,0],sp=[0,0,0],mv=[0,0];con
  for(const e of EV[id]){arms={...arms,...(e.arms||{})};for(const k in arms)if(arms[k]==null)delete arms[k];h=e.h||h;sp=e.sp||sp;mv=e.mv||mv;T0.push({t:e.t,arms:{...arms},h,sp,mv,d:e.d||.35})}track[id]=T0}
 const people=[{id:'kay',x:1.6,z:5.2,yaw:180,t:0,w:{fin:7,fins:null}},{id:'ember',x:0,z:0,yaw:0,t:.9,w:{fin:7,fins:null}}];
 // 컷: A=K 등 너머 세리나 정면, A2=K 등 바로 뒤(K 몸이 세리나 가슴을 가림), Kc=K 얼굴 단독, S=옆모습 둘, Sw=옆 넓게, Ec=세리나 얼굴 단독, Ec2=더 가까이, B=세리나 등 너머 K 정면, H=위에서 비스듬히
-const CUTS=[[0,'S'],[L.ember1.s+.2,'Eu'],[L.ember1.e+.2,'Ku'],[L.kay1.e+.3,'S'],[L.ember2.s-.2,'Ec2'],[COAT-.15,'A2'],[L.kay2.s-.1,'Kc'],[L.kay2.s+1.0,'B'],[CLOSE+.75,'Se'],[L.kay3.s-.1,'Ke'],[L.kay3.e+.7,'Se']];
+const CUTS=[[0,'S'],[L.ember1.s+.2,'Eu'],[L.ember1.e+.2,'Ku'],[L.kay1.e+.3,'S'],[L.ember2.s-.2,'Ec2'],[COAT-.15,'A2'],[L.kay2.s-.1,'F'],[CLOSE+.75,'Se'],[L.kay3.s-.1,'Ke'],[L.kay3.e+.7,'Se']];
 const scene={people,title:'',rise:0,nofloor:1,cam:{z:40,y:13,ly:10,fov:34}};
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:540,height:960},deviceScaleFactor:2});
  p.on('pageerror',e=>console.log('ERR',e.message));await p.addInitScript(s=>{window.__scene=s},scene);
@@ -41,7 +42,7 @@ const scene={people,title:'',rise:0,nofloor:1,cam:{z:40,y:13,ly:10,fov:34}};
   .sub{position:absolute;left:30px;right:95px;bottom:192px;text-align:center;font:800 25px/1.25 'Lilita One',Arial Black,sans-serif;color:#fff;text-shadow:0 2px 0 #000,0 0 10px rgba(0,0,0,.85);opacity:0;z-index:5}
   .sub b{display:block;font-size:15px;letter-spacing:4px;color:#ffcf6a;margin-bottom:4px}.sub.e b{color:#ff6a4a}
   #vg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 55%,rgba(0,0,0,.45) 100%);z-index:2;pointer-events:none}`});
- await p.evaluate(SUB=>{document.body.insertAdjacentHTML('beforeend','<div id="vg"></div>'+SUB.map((s,i)=>`<div class="sub ${s[2]==='K'?'k':'e'}" id="s${i}">${s[3]}</div>`).join(''))},SUB);
+ await p.evaluate(SUB=>{document.body.insertAdjacentHTML('beforeend','<div id="vg"></div>'+SUB.map((s,i)=>`<div class="sub ${s[2]==='K'?'k':'e'}" id="s${i}">${s[3]}</div>`).join(''))},SUB);if(process.env.SUBCSS)await p.addStyleTag({content:process.env.SUBCSS});   // 자막 자리 시험
  // 입 모양: 대사마다 목소리 → 초당 60칸
  await p.evaluate(({PCM,L})=>{const G=__GP,GF=100,FIST=[90,95,100,105];for(const P of G.P){const id=P.o.id,bn=P.K.M.meshes.find(m=>m.name==='body').pos.length;let body=null;P.K.root.traverse(o=>{if(o.isSkinnedMesh&&!body&&o.geometry.attributes.position.count===bn)body=o});
    P.mo=body?Mouth.setup(P.K.M,body.geometry,P.K.B.head,{id,srgb:1}):null;P.clips=[];for(const k in L)if(L[k].id===id)P.clips.push({s:L[k].s,tr:Mouth.track(Mouth.feats(new Float32Array(PCM[k]),16000,60),60,.8)})}},{PCM,L});
@@ -50,7 +51,8 @@ const scene={people,title:'',rise:0,nofloor:1,cam:{z:40,y:13,ly:10,fov:34}};
  await p.evaluate(()=>{const G=__GP,T=G.T;G.sc.updateMatrixWorld(true);const bp=(id,b,dy=0)=>{const P=G.P.find(q=>q.o.id===id),v=new T.Vector3();P.K.B[b].getWorldPosition(v);return [v.x,v.y+dy,v.z]};
   const K=bp('kay','head',.6),E=bp('ember','head',.6),Kc=bp('kay','spine_03'),Ec=bp('ember','spine_03'),a=(v,d)=>v.map((x,i)=>x+d[i]),m=K.map((x,i)=>(x+E[i])/2);
   const dir=Kc.map((x,i)=>x-Ec[i]),n=Math.hypot(...dir),u=dir.map(x=>x/n),A2=a(Kc,[u[0]*15-u[2]*(window.AX??-6.4),u[1]*15+(window.AY??3),u[2]*15+u[0]*(window.AX??-6.4)]);   // 세리나 가슴 → K 등 → 카메라가 한 줄
-  window.SH={A:{pos:a(K,[-4.6,1.2,14]),look:a(E,[.6,-3.4,0]),fov:30,dr:[.5,0,-1.2]},A2:{pos:A2,look:a(E,[0,-2.6,0]),fov:32,dr:[0,.2,-.8]},
+  window.SH={F:{pos:[Ec[0]-u[0]*26-u[2]*9,9.5,Ec[2]-u[2]*26+u[0]*9],look:[(Ec[0]+Kc[0])/2,8,(Ec[2]+Kc[2])/2],fov:40,dr:[0,0,0]},   // K "Oh my God" 때 세리나 뒷모습까지 둘 다 전신 풀샷
+   A:{pos:a(K,[-4.6,1.2,14]),look:a(E,[.6,-3.4,0]),fov:30,dr:[.5,0,-1.2]},A2:{pos:A2,look:a(E,[0,-2.6,0]),fov:32,dr:[0,.2,-.8]},
    Kc:{pos:a(K,[-6,-2.6,-6.6]),look:a(K,[0,-1.3,0]),fov:24,dr:[.2,0,.5]},S:{pos:a(m,[24,-2,0]),look:a(m,[0,-3,0]),fov:30,dr:[-1.2,0,0]},Sw:{pos:a(m,[-28,2,3]),look:a(m,[0,-5,0]),fov:36,dr:[1.5,0,0]},
    Ec:{pos:a(E,[-5.2,.4,9.5]),look:a(E,[0,-1.3,0]),fov:24,dr:[.2,0,-.6]},Ec2:{pos:a(E,[-3.8,.2,7.6]),look:a(E,[0,-.9,0]),fov:22,dr:[.1,0,-.4]},
    B:{pos:a(E,[8,1.2,-12]),look:a(K,[0,-3.4,0]),fov:34,dr:[.4,0,.8]},H:{pos:a(m,[14,14,22]),look:a(m,[0,-6,0]),fov:34,dr:[-2,-1,-2]},
