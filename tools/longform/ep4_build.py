@@ -9,7 +9,7 @@ def L(n,who,en,ko,act='',sim=0):
     if sim:d['sim']=1
     return d
 A=lambda n,act,dur:{'n':n,'act':act,'dur':dur}
-E=[S(1,'오프닝'),
+E=[S(1,'Opening'),
 L(1,'k','Hi everyone!','안녕 여러분!','아홉이 동시에',1),L(1,'s','Hey!','안녕!','',1),L(1,'b','Good afternoon.','좋은 오후예요.','',1),
 L(1,'j','Hey there.','안녕.','',1),L(1,'o','Hello, friends.','안녕, 친구들.','',1),L(1,'p','Hiii!','안녀엉!','',1),
 L(1,'r',"What's up!",'왓썹!','',1),L(1,'n','Greetings.','인사드림.','',1),L(1,'d','Good evening.','좋은 저녁.','',1),
@@ -20,7 +20,7 @@ L(5,'n','Correction. You spelled my name with a K.','정정. 내 이름을 K로 
 L(6,'k',"It's a nickname!",'별명이야!'),
 L(7,'n','Nickname not approved.','별명 승인 안 됨'),
 
-S(2,'세리나'),
+S(2,'Serena'),
 L(8,'k','First up, Serena! She eats the spiciest food in every city—','첫 번째, 세리나! 어느 도시에서든 제일 매운 걸 먹어—'),
 L(9,'p','Ooh! An ice cream truck! Do you hear the music?','우와! 아이스크림 트럭! 음악 들려?'),
 L(10,'k','Pixie. Later.','픽시. 나중에'),
@@ -30,7 +30,7 @@ L(13,'s',"It's a flavor.",'그건 맛이야'),
 L(14,'j','She also wins every arm wrestle. I still have the bruise.','팔씨름도 다 이겨. 아직 멍 있어'),
 L(15,'s','You said go too late.','네가 시작을 너무 늦게 외쳤잖아'),
 
-S(3,'베스'),
+S(3,'Bess'),
 L(16,'k',"Next, Bess! She's learning to cook this week—",'다음, 베스! 이번 주에 요리 배우는 중이야—'),
 L(17,'b','Yesterday I boiled water. All by myself.','어제 물을 끓였어요. 혼자서요'),
 L(18,'s','She set off the smoke alarm.','화재경보기 울렸잖아'),
@@ -41,7 +41,7 @@ L(22,'r',"...It's a very scary button.",'…아주 무서운 단추네'),
 L(23,'k','Back to Bess!','다시 베스!'),
 L(24,'b','I also sing. Only in the bathtub. The echo is lovely.','노래도 해요. 욕조에서만요. 울림이 좋거든요'),
 
-S(4,'잭'),
+S(4,'Jack'),
 L(25,'k','Jack! He makes coffee for all of us. Every morning.','잭! 매일 아침 우리 모두한테 커피를 타 줘'),
 L(26,'j','Five a.m. Nine cups. Nobody says thank you.','새벽 5시. 아홉 잔. 고맙다는 사람이 없어'),
 L(27,'o','Thank you, Jack.','고마워, 잭'),
@@ -52,7 +52,7 @@ L(31,'d',"It's always just me.",'늘 나만 그렇지'),
 L(32,'j','Anyway. I also play the harmonica. Badly.','아무튼. 하모니카도 불어. 못 불어'),
 L(33,'k','Very badly.','아주 못 불어'),
 
-S(5,'오크'),
+S(5,'Oak'),
 L(34,'k','Oak! The best hide-and-seek player in the world.','오크! 세계 최고의 숨바꼭질 선수'),
 L(35,'o','Hello. I stand in a park. Nobody ever finds me.','안녕. 난 공원에 서 있어. 아무도 날 못 찾아'),
 L(36,'p','We looked for three days last time!','지난번에 사흘 동안 찾았어!'),
@@ -64,7 +64,7 @@ L(41,'o','I also make playlists. Rain sounds. Ten hours.','난 노래 목록도 
 L(42,'s',"That's just rain.",'그냥 비잖아'),
 L(43,'o','Good rain.','좋은 비야'),
 
-S(6,'픽시'),
+S(6,'Pixie'),
 L(44,'k','Pixie! Our smallest member—','픽시! 우리 중에 제일 작은—'),
 L(45,'p','And the loudest! I sleep in a teacup!','그리고 제일 시끄러운! 난 찻잔에서 자!'),
 L(46,'b','That is my teacup.','그거 제 찻잔이에요'),
@@ -75,7 +75,7 @@ L(50,'n','He is very cool. Noted.','아주 멋짐. 기록함'),
 L(51,'p','I also talk to cats! They are so rude!','난 고양이랑도 말해! 걔네 진짜 무례해!'),
 L(52,'d','Only the smart ones.','똑똑한 애들만 그래'),
 
-S(7,'블랙레이'),
+S(7,'Blackray'),
 L(53,'k','BlackRay! He makes the best pancakes—','블랙레이! 팬케이크를 제일 잘 만들어—'),
 L(54,'r','Thank you, thank you! Hi mom! Pancakes every Sunday. Shaped like me.','고마워, 고마워! 엄마 안녕! 일요일마다 팬케이크. 내 얼굴 모양으로'),
 L(55,'s',"They're shaped like blobs.",'그냥 덩어리 모양이던데'),
@@ -86,7 +86,7 @@ L(59,'b','It is floating away. Goodbye, balloon.','날아가요. 잘 가, 풍선
 L(60,'r','I also write poems. Roses are red—','나 시도 써. 장미는 빨개—'),
 L(61,'n','Stop.','정지'),
 
-S(8,'네이비스'),
+S(8,'Navis'),
 L(62,'k',"Navis! She's learning to tell jokes.",'네이비스! 농담하는 법을 배우는 중이야'),
 L(63,'n','Correct. Joke number one. Why did the car stop? It was tired.','맞음. 농담 1번. 차가 왜 멈췄게? 피곤해서'),
 A(64,'정적',1.5),
@@ -99,7 +99,7 @@ L(70,'n','I also sing karaoke. Score: one hundred. Every song.','노래방도 �
 L(71,'r','She sings like a GPS.','내비게이션처럼 불러'),
 L(72,'n','In five hundred meters. Turn left.','500미터 앞에서. 좌회전'),
 
-S(9,'딥다크'),
+S(9,'Deepdark'),
 L(73,'k','And Deepdark! She grows black roses.','그리고 딥다크! 검은 장미를 키워'),
 L(74,'d','And I knit. Small sweaters. For Nyx.','뜨개질도 해. 작은 스웨터. 녹스 거'),
 L(75,'p','Nyx wears sweaters?!','녹스가 스웨터를 입어?!'),
@@ -109,7 +109,7 @@ L(78,'k','Serena!','세리나!'),
 L(79,'s',"It's a fair question.",'궁금할 수 있잖아'),
 L(80,'d','I go to bed at nine. Every night. Darkness needs sleep.','난 9시에 자. 매일 밤. 어둠도 잠이 필요해'),
 
-S(10,'케이'),
+S(10,'Kay'),
 L(81,'k','And me! I am Kay. I love sunrise drives and singing in the car—','그리고 나! 난 케이. 해 뜰 때 드라이브랑 차에서 노래하는 걸 좋아해—'),
 L(82,'j','Off key.','음 이탈'),
 L(83,'o','Very loud.','아주 크게'),
@@ -121,7 +121,7 @@ L(88,'r',"I wasn't finished. Great for a scarecrow.",'말 안 끝났어. 허수�
 L(89,'k','...I need a minute.','…나 잠깐만'),
 A(90,'한참',1.4),
 
-S(11,'마무리'),
+S(11,'Finale'),
 L(91,'k',"Okay! That's all nine of us! Thanks for watching!",'좋아! 이게 우리 아홉 명이야! 봐 줘서 고마워!'),
 L(92,'s',"Subscribe. You won't regret it.",'구독해. 후회 안 할 거야'),
 L(93,'o','And drink water. It helps.','그리고 물 마셔. 도움 돼'),

@@ -45,7 +45,7 @@ await p.evaluate(async([POSE,tl,W,H])=>{const T=THREE,sc=window.__scene,{QS,kayM
   const L=tl.L.filter(e=>e.who||e.act),SEC=tl.L.filter(e=>e.sec);
   const NAME={k:['KAY','#3ad6a8'],s:['SERENA','#ff4a4a'],b:['BESS','#ff8ad8'],j:['JACK','#5aa9ff'],o:['OAK','#9ad65a'],p:['PIXIE','#bfeaff'],r:['BLACKRAY','#ff7a3a'],n:['NAVIS','#38e8ff'],d:['DEEPDARK','#b98aff']};
   const SIMT={1:['(다 같이) 안녕!!','(All) Hello!!'],95:['(다 같이) 아이스크림!!','(All) Ice cream!!']};
-  const CAP={5:'맞춤법 검사',7:'승인 거부',9:'아이스크림 트럭',11:'매운맛 중독',12:'범죄',15:'변명',19:'고급 기술',22:'무서운 단추',26:'5시 기상',28:'1/9',31:'늘 나만',33:'매우',35:'숨바꼭질 장인',37:'바로 옆',40:'세 번째 점심',43:'좋은 비',47:'과거형',48:'선글라스 개',52:'고양이 편',56:'잘생긴 덩어리',59:'풍선 안녕',61:'정지',64:'정적…',65:'유일한 관객',72:'내비 노래',76:'일부러',79:'정당한 질문',85:'정확도 40%',88:'반전',90:'멘붕',95:'아이스크림!'};
+  const CAP={5:'Spell check',7:'Denied',9:'Ice cream truck',11:'Spice addict',12:'Crime',15:'Excuses',19:'Advanced tech',22:'Scary button',26:'5 a.m. shift',28:'1/9',31:'Always me',33:'Very',35:'Hide-and-seek pro',37:'Right next to it',40:'Third lunch',43:'Good rain',47:'Past tense',48:'Sunglasses dog',52:"Cat's side",56:'Handsome blobs',59:'Bye, balloon',61:'STOP',64:'Silence…',65:'Audience of one',72:'Navi song',76:'On purpose',79:'Fair question',85:'40% accurate',88:'Plot twist',90:'Meltdown',95:'ICE CREAM!'};   // 2026-12-13 사용자 "기본 언어 영어, 아래 한글 자막 빼고 다 영어"
   const E=n=>L.find(e=>e.n===n&&e.who),e54=E(54),e89=E(89),e94=E(94),A90=L.find(e=>e.n===90&&!e.who);
   // 딴소리 때 보는 곳: 줄 번호 → {인물:[좌우,위아래]}(+는 화면 오른쪽·아래). 말하는 사람 말고 한두 명만 따라 봄
   const LOOK={9:{p:[40,4],k:[-20,0]},20:{r:[10,24],b:[-30,10],d:[-26,8]},48:{n:[38,2],r:[30,0]},57:{b:[34,-22],s:[30,-18]},67:{j:[30,-6],p:[-34,-10]},68:{p:[-38,-10],j:[24,-4]},77:{s:[40,0],k:[-26,0],b:[-20,0]}};
@@ -120,7 +120,7 @@ await p.evaluate(async([POSE,tl,W,H])=>{const T=THREE,sc=window.__scene,{QS,kayM
     r.render(sc,cam);g.drawImage(r.domElement,0,0,W,H);
     // 글자
     const stroke=(txt,x,y,sz,col,lw=8)=>{g.font=`900 ${sz}px KR`;const mw=g.measureText(txt).width;if(mw>W-140){sz=Math.floor(sz*(W-140)/mw);g.font=`900 ${sz}px KR`}g.textAlign='center';g.lineJoin='round';g.lineWidth=lw;g.strokeStyle='rgba(0,0,0,.85)';g.strokeText(txt,x,y);g.fillStyle=col;g.fillText(txt,x,y)};
-    if(t<3.8){const a=sm(0,.5,t)*(1-sm(3.2,3.8,t));g.globalAlpha=a;stroke('아홉 명 자기소개',W/2,170,96,'#fff',14);stroke('KAY · SERENA · BESS · JACK · OAK · PIXIE · BLACKRAY · NAVIS · DEEPDARK',W/2,236,36,'#ffd34a',9);g.globalAlpha=1}
+    if(t<3.8){const a=sm(0,.5,t)*(1-sm(3.2,3.8,t));g.globalAlpha=a;stroke('MEET THE NINE',W/2,170,96,'#fff',14);stroke('KAY · SERENA · BESS · JACK · OAK · PIXIE · BLACKRAY · NAVIS · DEEPDARK',W/2,236,36,'#ffd34a',9);g.globalAlpha=1}
     const ss=SEC.filter(s=>s.t<=t).pop();if(ss&&t>3.8){g.font='700 30px KR';g.textAlign='left';g.fillStyle='rgba(0,0,0,.45)';const lab='#'+ss.sec+' '+ss.title;const wd=g.measureText(lab).width;g.fillRect(40,40,wd+36,52);g.fillStyle='#fff';g.fillText(lab,58,77)}
     if(window.__faceCam)return cv.toDataURL('image/jpeg',.9);
     // 자막: 한 번에 한 줄, 아홉이 같이 말하는 줄은 한 줄로 묶음
