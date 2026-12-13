@@ -1,0 +1,115 @@
+// 수영장 비키니 릴스 34초(2026-12-13 비키니6, 사용자 승인 대본: 12컷, 케이·베스·픽시·세리나. 딥다크 뺌). 스킬 reels-make 순서대로 만든 것.
+// 대사 tools/characters/pool_reel_lines.json, 목소리 tools/voice/pool_reel_voice.py(→ <목소리폴더>/<컷>.wav).
+// 모델: tools/characters/_swim/<id>/m.json(swim_build.py, 커밋 안 함). 무대: scene_photo.js의 pool, 인물 자세: pose_lib.js(bikini20.js의 pp).
+// 서버를 저장소 뿌리에서 PORT(기본 8802)로 켜고
+//   전체 스크린샷: SHOTS=1 node tools/characters/pool_reel.js <저장폴더> <목소리폴더>   → 컷마다 말하는 중간 장면 png + 한 장 모음(_sheet.jpg)
+//   영상:          node tools/characters/pool_reel.js <저장.mp4> <목소리폴더>        (ONLY=c03,c05 처럼 컷만 골라 시험)
+// 장면 하나 = 새 페이지. 키 자세 사이를 .35초에 부드럽게 바꾸고, 말하는 사람은 목소리 세기로 입을 연다(mouth.js).
+const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),os=require('os'),{execFileSync}=require('child_process');
+const {pp,cam}=require('./bikini20.js'),{BUILD}=require('./scene_photo.js');
+const [,,OUT,VD]=process.argv,PORT=process.env.PORT||8802,FPS=+(process.env.FPS||30),SHOTS=!!process.env.SHOTS,ONLY=process.env.ONLY?process.env.ONLY.split(','):null;
+const LINES={};for(const [c,who,en,ko] of JSON.parse(fs.readFileSync(path.join(__dirname,'pool_reel_lines.json'),'utf8')))LINES[c]={who,en,ko};
+const NAME={kay:'KAY',bess:'BESS',pixie:'PIXIE',ember:'SERENA'},COL={kay:'#7f8aa8',bess:'#d9a92e',pixie:'#ff6fae',ember:'#e0283c'};
+// 카메라 섞기(2026-12-14 사용자 "측면·후방·근접·캐릭터의 눈 샷 섞어서"): 1 정면 넓게 · 2 측면 · 3 근접 · 4 후방 · 5 근접 · 6 정면 · 7 측면 근접 · 8 세리나 눈 · 9 낮은 측면 · 10 세리나 눈 · 11 위 · 12 정면
+// 사람: [id, 처음 자세, x, z, 몸 돌림, pp 옵션, [[시각, 자세], ...]]
+const W12={y:-12};
+const CUTS=[
+ {id:'c01',dur:3.3,say:[['c01',.35]],cam:cam(0,12,104,0,9.5,17,32),push:.07,people:[
+   ['pixie','peace',-10,16,15,{},[[2.2,'excited']]],['kay','hiphand',-3.4,18,6,{}],['bess','love',3.4,19,-6,{},[[.35,'vogue']]],['ember','relaxed',10,16,-15,{mir:1}]]},
+ {id:'c02',dur:3.0,say:[['c02',.35]],seat:1,props:[{k:'bench',x:0,z:17.4,w:8,h:4.8}],cam:cam(30,10.5,36,-5,9,19.6,30),push:.1,people:[
+   ['bess','chairlean',0,18,-25,{},[[.35,'chairchin']]]]},
+ {id:'c03',dur:2.8,say:[['c03',.3]],cam:cam(2.5,14.6,29,0,13.6,14,30),push:.08,fx:[{k:'spark',who:'ember',t0:.45,t1:1.55},{k:'puff',who:'ember',t:1.55}],people:[
+   ['ember','relaxed',0,14,-15,{face:.6},[[.3,'pointside'],[1.5,'gasp']]]]},
+ {id:'c04',dur:2.2,say:[['c04',.4]],cam:cam(5,13.5,38,-2,9,-12,36),push:.06,people:[
+   ['kay','relaxed',0,11,180,{face:0},[[.2,'lookfar']]]]},
+ {id:'c05',dur:2.8,say:[['c05',.3]],cam:cam(1,13.8,31,0,12.7,16,28),push:.1,people:[
+   ['pixie','surprise',0,16,-10,{face:.6},[[.9,'point']]]]},
+ {id:'c06',dur:2.3,say:[['c06',.3]],cam:cam(0,13,48,0,12,16,30),push:.05,people:[
+   ['kay','wink',-2.8,16,15,{mir:1},[[.3,'shrug']]],['pixie','scared',2.8,16,-15,{}]]},
+ {id:'c07',dur:2.9,say:[['c07',.3]],cam:cam(-7,13.2,30,2.6,12.4,16,26),push:.08,people:[
+   ['kay','shrug',-2.8,16,15,{mir:1}],['pixie','scared',2.8,16,-15,{},[[.3,'sad']]]]},
+ {id:'c08',dur:2.6,say:[['c08',.3]],cam:cam(0,16,14,0,2,-12,56),push:.06,people:[
+   ['kay','relaxed',-2,-12,10,{...W12,face:0},[[.3,'bigwave']]],['pixie','shy',5,-17,-12,{...W12,face:.3},[[1.5,'excited']]]]},
+ {id:'c09',dur:3.0,say:[['c09',.3]],cam:cam(34,5,58,0,10,16,32),push:.06,people:[
+   ['ember','disco',-7,16,15,{},[[.3,'shy']]],['kay','sway',0,18,0,{}],['bess','dab',7,16,-15,{mir:1}]]},
+ {id:'c10',dur:2.2,say:[['c10',.3]],cam:cam(-7,15.6,27,0,13.2,16,44),push:.08,people:[
+   ['pixie','peace',0,16,-10,{face:.6},[[.3,'folded']]]]},
+ {id:'c11',dur:3.0,say:[['c11',.3]],cam:cam(0,55,8,0,-8,-16,32),push:.05,people:[
+   ['kay','wave',0,-11,180,W12,[[.3,'pointup']]],['bess','cheer',5,-16,270,W12,[[1.9,'excited']]],['pixie','peace',0,-21,360,W12,[[1.9,'cheer']]],['ember','heart',-5,-16,450,W12,[[1.9,'cheer']]]]},
+ {id:'c12',dur:3.9,say:[['c12a',.3],['c12b',1.35]],cam:cam(0,7,26,0,2,-16,58),push:.04,fx:[{k:'splash',t0:.15}],people:[
+   ['kay','cheer',-9,-14,15,W12,[[1.1,'starjump']]],['ember','cheer',-3,-17,5,W12,[[.3,'excited']]],['bess','cheer',3,-17,-5,{...W12,mir:1},[[1.35,'headhands']]],['pixie','cheer',9,-14,-15,{...W12,mir:1},[[.8,'excited']]]]}];
+const SP=fs.mkdtempSync(path.join(os.tmpdir(),'pool-'));
+// 목소리: 앞뒤 빈 곳을 자르고 길이·입 모양 재료(16kHz 소리)
+const VO={};for(const c in LINES){const w=path.join(SP,c+'.wav');execFileSync('ffmpeg',['-loglevel','error','-y','-i',path.join(VD,c+'.wav'),'-af','silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse','-ar','44100','-ac','1',w]);
+ const pcm=execFileSync('ffmpeg',['-v','error','-i',w,'-ac','1','-ar','16000','-f','f32le','-'],{maxBuffer:1<<26});VO[c]={w,dur:pcm.length/4/16000,pcm:Array.from(new Float32Array(pcm.buffer,pcm.byteOffset,pcm.length>>2))}}
+let T0=0;for(const C of CUTS){C.t0=T0;T0+=C.dur;for(const [c,at] of C.say){const e=at+VO[c].dur;if(e>C.dur-.15)console.log('주의: 대사가 컷보다 김',C.id,c,e.toFixed(2),'>',C.dur)}}
+const DUR=T0;console.log('전체',DUR.toFixed(2),'초');
+// 페이지 안: 키 자세 미리 풀기 + 프레임 그리기
+const SETUP=async({C,specs,mouth,NAME,COL})=>{const G=__GP,T=G.T,sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x),V=new T.Vector3();
+ const lowY=K=>{K.root.updateMatrixWorld(true);const inv=new T.Matrix4().copy(K.root.matrixWorld).invert();let lo=1e9;K.root.traverse(m=>{if(!m.isSkinnedMesh)return;const P=m.geometry.attributes.position,st=Math.max(1,P.count/3000|0);
+  for(let i=0;i<P.count;i+=st){V.fromBufferAttribute(P,i);(m.applyBoneTransform||m.boneTransform).call(m,i,V);V.applyMatrix4(m.matrixWorld).applyMatrix4(inv);if(V.y<lo)lo=V.y}});return lo};
+ G.P.forEach((P,n)=>{const K=P.K,W=P.W,rp=K.root.position.clone(),ry=K.root.rotation.y;K.root.position.set(0,0,0);K.root.rotation.y=0;
+  const R={};for(const s of ['l','r'])R[s]={r:W.arm,f:W.fwd,e:W.el,t:0};
+  P.keys=specs[n].map(([t,o])=>{W._x={head:o.head,spine:o.spine,legs:o.legs,pel:o.pel,hip:o.hip,cl:o.cl,hand:o.hand,flat:o.flat};W.pl={...R.l};W.pr={...R.r};G.poseX(K,W,0,null,0);K.root.updateMatrixWorld(true);
+   for(const s of ['l','r'])if(o.ik&&o.ik[s])G.solveArm(K,W,s,o.ik[s],0,null,0);G.poseX(K,W,0,null,0);return {t,pl:{...W.pl},pr:{...W.pr},x:JSON.parse(JSON.stringify(W._x)),lo:lowY(K)}});
+  K.root.position.copy(rp);K.root.rotation.y=ry;P.gy=P.o.y!=null?P.o.y:0;
+  let body=null;const bn=P.K.M.meshes.find(m=>m.name==='body').pos.length;K.root.traverse(o=>{if(o.isSkinnedMesh&&!body&&o.geometry.attributes.position.count===bn)body=o});
+  try{P.mo=Mouth.setup(K.M,body.geometry,K.B.head,{id:P.o.id,srgb:1})}catch(e){console.log('mouth',P.o.id,e.message)}});
+ const LA=(a,b,k)=>{if(typeof a==='number'&&typeof b==='number')return a+(b-a)*k;if(Array.isArray(a)||Array.isArray(b)){const A=a||[],B=b||[],n=Math.max(A.length,B.length),r=[];for(let i=0;i<n;i++)r.push(LA(A[i]||0,B[i]||0,k));return r}
+  if((a&&typeof a==='object')||(b&&typeof b==='object')){if(!(a&&typeof a==='object')||!(b&&typeof b==='object'))return k<.5?a:b;const r={};for(const q of new Set([...Object.keys(a),...Object.keys(b)]))r[q]=LA(a[q],b[q],k);return r}return k<.5?a:b};
+ const LR=(a,b,k)=>({r:a.r+(b.r-a.r)*k,f:a.f+(b.f-a.f)*k,e:a.e+(b.e-a.e)*k,t:a.t+(b.t-a.t)*k});
+ // 자막(말풍선 아님, 2026-12-13 사용자): 릴스 글자 안전 영역 아래쪽 x 60~890, 아랫선 y 1540(1080×1920 기준)
+ const bub=document.createElement('div');bub.id='bub';document.body.appendChild(bub);
+ const st=document.createElement('style');st.textContent=`#t{display:none}#bub{position:absolute;left:30px;width:415px;bottom:190px;z-index:5;opacity:0;text-align:center}
+  #bub .n{display:inline-block;color:#fff;font:800 12px/1 Arial,sans-serif;letter-spacing:2px;padding:4px 8px;border-radius:7px;margin-bottom:6px}
+  #bub .e{font:800 22px/1.2 Arial,sans-serif;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000,0 2px 6px rgba(0,0,0,.8);-webkit-text-stroke:.6px #000}
+  #bub .k{font:700 15px/1.3 'WenQuanYi Zen Hei',sans-serif;color:#fff;margin-top:4px;-webkit-text-stroke:.5px #000;text-shadow:0 0 2px #000,0 0 3px #000,0 0 4px #000,0 1px 5px rgba(0,0,0,.9)}`;document.head.appendChild(st);
+ const tracks=mouth.map(m=>{const F=Mouth.feats(new Float32Array(m.pcm),16000,60),tr=Mouth.track(F,60,.8);return {...m,open:tr.open,round:tr.round}});
+ // 효과(불꽃·연기·물보라)
+ const fxo=[];for(const f of C.fx||[]){const n=f.k==='splash'?90:f.k==='spark'?26:14,g=new T.Group(),ms=[];G.sc.add(g);
+  for(let i=0;i<n;i++){const c=f.k==='spark'?[0xffb03a,0xff6a2a,0xffe27a][i%3]:f.k==='puff'?0x9a9aa4:0xffffff;const m=new T.Mesh(new T.SphereGeometry(f.k==='splash'?.35:f.k==='puff'?.9:.18,8,6),new T.MeshBasicMaterial({color:c,transparent:true,opacity:0,depthWrite:false}));
+   m.userData={ph:Math.random(),a:Math.random()*Math.PI*2,v:.6+Math.random()*.8,x:(Math.random()-.5)*26,z:-17+(Math.random()-.5)*8};g.add(m);ms.push(m)}fxo.push({f,ms})}
+ const hp=id=>{const P=G.P.find(q=>q.o.id===id);if(!P)return new T.Vector3();P.K.root.updateMatrixWorld(true);const a=P.K.B.hand_r.getWorldPosition(new T.Vector3()),b=P.K.B.hand_l.getWorldPosition(new T.Vector3());return a.y>b.y?a:b};
+ const c0=C.cam,L0=new T.Vector3(c0.lx,c0.ly,c0.lz),P0=new T.Vector3(c0.x,c0.y,c0.z).sub(L0).multiplyScalar(C.far||1).add(L0);
+ // 릴스 안전 영역(2026-12-13 사용자 "릴스영역주의"): 오른쪽 버튼 자리(x 890~1080)를 피해 화면 가운데를 x 475(안전 영역 가운데)로 옮김 = 65px 왼쪽
+ G.cam.setViewOffset(innerWidth,innerHeight,65*innerWidth/1080,0,innerWidth,innerHeight);
+ window.__frame=t=>{let speak=null;for(const m of tracks){const u=t-m.at;if(u>=0&&u<m.dur){speak=m;break}}
+  for(const P of G.P){const K=P.K,W=P.W,ks=P.keys;let i=0;while(i+1<ks.length&&t>=ks[i+1].t)i++;const a=ks[Math.max(0,i-1)],b=ks[i],k=i===0?1:sm((t-b.t)/.35);
+   W.pl=LR(a.pl,b.pl,k);W.pr=LR(a.pr,b.pr,k);const x=LA(a.x,b.x,k),ph=P.o.t||0,me=speak&&speak.who===P.o.id,nod=me?3.2*Math.max(0,Math.sin((t-speak.at)*Math.PI*3.1)):0;
+   const h=x.head||[0,0,0],s=x.spine||[0,0,0];x.head=[h[0]+nod+.6*Math.sin(t*1.7+ph),(h[1]||0)+.8*Math.sin(t*.9+ph),(h[2]||0)+(me?2:0)+.8*Math.sin(t*1.1+ph+1)];x.spine=[s[0]||0,s[1]||0,(s[2]||0)+.6*Math.sin(t*1.2+ph)];W._x=x;
+   G.poseX(K,W,ph+t,null,0);K.root.position.y=P.gy-(a.lo+(b.lo-a.lo)*k)+(P.o.air||0);
+   if(P.mo){if(me){const j=Math.min(speak.open.length-1,Math.floor((t-speak.at)*60));P.mo.set(speak.open[j],speak.round[j])}else P.mo.set(0,0)}}
+  for(const {f,ms} of fxo){if(f.k==='spark'){const h=hp(f.who),on=t>=f.t0&&t<f.t1;ms.forEach((m,i)=>{const u=((t*1.6+m.userData.ph)%1);m.position.set(h.x+Math.cos(m.userData.a)*u*2.2,h.y+u*2.6,h.z+Math.sin(m.userData.a)*u*2.2+1);m.material.opacity=on?(1-u):0;m.scale.setScalar(1-u*.6)})}
+   if(f.k==='puff'){const h=hp(f.who),u=t-f.t;ms.forEach(m=>{const v=m.userData.v;m.position.set(h.x+Math.cos(m.userData.a)*u*2.4*v,h.y+.5+u*3*v,h.z+1+Math.sin(m.userData.a)*u*1.5);m.scale.setScalar(.6+u*1.8);m.material.opacity=u<0?0:Math.max(0,.75-u*.55)})}
+   if(f.k==='splash'){ms.forEach(m=>{const d=m.userData,per=.9+d.v*.5,u=t<f.t0?-1:((t-f.t0+d.ph*per)%per)/per;m.position.set(d.x+Math.cos(d.a)*u*3,-1.2+Math.max(0,u*(1-u))*4*(3+d.v*4),d.z+Math.sin(d.a)*u*2);m.material.opacity=u<0?0:.9*(1-u*u)})}}
+  const sh=speak||tracks.find(m=>t>=m.at-.15&&t<m.at+m.dur+.35);bub.style.opacity=sh?1:0;
+  if(sh&&bub.dataset.c!==sh.c){bub.dataset.c=sh.c;bub.innerHTML=`<div class="n" style="background:${COL[sh.who]}">${NAME[sh.who]}</div><div class="e">${sh.en}</div><div class="k">${sh.ko}</div>`}
+  const pu=sm(t/C.dur)*C.push,cp=P0.clone().lerp(L0,pu);G.cam.position.copy(cp);G.cam.fov=c0.fov;G.cam.aspect=innerWidth/innerHeight;G.cam.updateProjectionMatrix();G.cam.lookAt(L0);
+  G.sc.updateMatrixWorld(true);G.r.render(G.sc,G.cam)}};
+(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+ const fr=path.join(SP,'f');fs.mkdirSync(fr);if(SHOTS)fs.mkdirSync(OUT,{recursive:true});let fi=0;const shots=[];
+ for(const C of CUTS){const N=Math.round(C.dur*FPS);if(ONLY&&!ONLY.includes(C.id)){fi+=N;continue}
+  const people=[],specs=[];for(const [id,p0,x,z,yaw,o,ks] of C.people){const s0=pp(id,p0,x,z,yaw,o);people.push(s0);specs.push([[0,s0],...(ks||[]).map(([t,pn])=>[t,pp(id,pn,x,z,yaw,o)])])}
+  const sc={stage:'pool',seat:C.seat,props:C.props,cam:C.cam,swim:1,title:'',nofloor:true,people:people.map(o=>({w:{fin:7,fins:null},...o,ik:o.ik||{}}))};
+  const p=await b.newPage({viewport:{width:540,height:960},deviceScaleFactor:2});p.on('pageerror',e=>console.log('ERR',C.id,e.message));p.on('console',m=>{if(/mouth|ERR/.test(m.text()))console.log(C.id,m.text())});
+  await p.addInitScript(s=>{window.__scene=s},sc);await p.goto(`http://127.0.0.1:${PORT}/tools/characters/group_photo.html`);
+  await p.waitForFunction(()=>document.title!=='',null,{timeout:240000});const tt=await p.title();if(tt!=='ok'){console.log(C.id,tt);await p.close();continue}
+  await p.evaluate(`(${BUILD.toString()})({sc:window.__scene,T:THREE,G:window.__GP})`);await p.addScriptTag({url:'/tools/characters/mouth.js'});
+  const mouth=C.say.map(([c,at])=>({c,at,who:LINES[c].who,en:LINES[c].en,ko:LINES[c].ko,dur:VO[c].dur,pcm:VO[c].pcm}));
+  await p.evaluate(`(${SETUP.toString()})(${JSON.stringify({C,specs,mouth,NAME,COL})})`);
+  if(SHOTS){const m=mouth[mouth.length-1],t=Math.min(C.dur-.1,m.at+m.dur*.55);await p.evaluate(t=>__frame(t),t);const f=path.join(OUT,C.id+'.png');await p.screenshot({path:f});shots.push(f);console.log(C.id,'shot',t.toFixed(2))}
+  else{for(let i=0;i<N;i++){await p.evaluate(t=>__frame(t),i/FPS);await p.screenshot({path:path.join(fr,String(fi+i).padStart(5,'0')+'.png'),type:'png'})}console.log(C.id,'frames',N)}
+  fi+=N;await p.close()}
+ await b.close();
+ if(SHOTS){execFileSync('python3',['-c',`
+import sys
+from PIL import Image,ImageDraw,ImageFont
+fs=sys.argv[2:];W,H=360,640;cols=4;rows=(len(fs)+cols-1)//cols;S=Image.new('RGB',(cols*W+(cols+1)*16,rows*(H+44)+16),(24,24,30));d=ImageDraw.Draw(S);F=ImageFont.truetype('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc',26)
+for i,f in enumerate(fs):
+  x=16+(i%cols)*(W+16);y=16+(i//cols)*(H+44);S.paste(Image.open(f).convert('RGB').resize((W,H)),(x,y+36));d.text((x,y),'컷 %d'%(i+1),fill=(255,255,255),font=F)
+S.save(sys.argv[1],quality=90)`,path.join(OUT,'_sheet.jpg'),...shots]);fs.rmSync(SP,{recursive:true,force:true});console.log('saved',path.join(OUT,'_sheet.jpg'));return}
+ const vo=[];for(const C of CUTS)for(const [c,at] of C.say)vo.push([C.t0+at,VO[c].w]);
+ const a=path.join(SP,'a.wav'),vj=path.join(SP,'vo.json');fs.writeFileSync(vj,JSON.stringify(vo));execFileSync('python3',[path.join(__dirname,'group_video_sound.py'),a,String(DUR),vj],{env:{...process.env,CALM:'1'}});
+ const inp=ONLY?['-pattern_type','glob','-i',path.join(fr,'*.png')]:['-i',path.join(fr,'%05d.png')];
+ execFileSync('ffmpeg',['-loglevel','error','-y','-framerate',String(FPS),...inp,'-i',a,'-c:a','aac','-b:a','160k','-shortest','-vf','format=yuv420p','-c:v','libx264','-crf','19','-movflags','+faststart',path.resolve(OUT)]);
+ fs.rmSync(SP,{recursive:true,force:true});console.log('saved',OUT)})();

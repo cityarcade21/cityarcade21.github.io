@@ -5,7 +5,7 @@
 // 크기 1080×1350(인스타 게시물). 팔은 목표 이름(group_photo.html target0), 다리는 각도. 몸은 가장 낮은 점이 땅(y 0)에 닿게 자동으로 세운다(air: 띄우기).
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
 const [,,SPEC,OUTD='.',ONLY]=process.argv,PORT=process.env.PORT||8802,W=+(process.env.W||1080),H=+(process.env.H||1350);
-const scenes=JSON.parse(fs.readFileSync(SPEC,'utf8')).filter(s=>!ONLY||ONLY.split(',').includes(s.name));fs.mkdirSync(OUTD,{recursive:true});
+const MAIN=require.main===module,scenes=MAIN?JSON.parse(fs.readFileSync(SPEC,'utf8')).filter(s=>!ONLY||ONLY.split(',').includes(s.name)):[];if(MAIN)fs.mkdirSync(OUTD,{recursive:true});
 // 무대·소품 만들기(페이지 안에서 돈다)
 const BUILD=({sc:S,T,G})=>{const sc=G.sc,M=(c,o={})=>new T.MeshLambertMaterial({color:c,...o}),B=(w,h,d,c,x,y,z,ry=0)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),typeof c==='number'?M(c):c);m.position.set(x,y,z);m.rotation.y=ry;sc.add(m);return m},
  C=(rt,rb,h,c,x,y,z,n=12)=>{const m=new T.Mesh(new T.CylinderGeometry(rt,rb,h,n),typeof c==='number'?M(c):c);m.position.set(x,y,z);sc.add(m);return m},
@@ -22,6 +22,14 @@ const BUILD=({sc:S,T,G})=>{const sc=G.sc,M=(c,o={})=>new T.MeshLambertMaterial({
   picnic:()=>{st.park();P(26,20,M(0xe8505b),.05);for(let i=0;i<6;i++)P(26,1.4,M(0xffffff),.06).position.z=-9+i*3.6},
   beach:()=>{grad('#4fb3ff','#ffe3b0');P(600,400,0xf2d79c);const sea=P(600,200,M(0x2a9fd6,{emissive:0x0a3550}),.05);sea.position.z=-160;P(600,8,M(0xffffff),.08).position.z=-60;Sp(14,M(0xfff3b0,{emissive:0xffd36a}),70,60,-300);palm(-30,-30);palm(38,-38,.9);
    C(.25,.25,16,0xffffff,24,8,-8);const u=new T.Mesh(new T.ConeGeometry(9,4,10),M(0xff5d73));u.position.set(24,16,-8);sc.add(u)},
+  pool:()=>{grad('#5cc3ff','#e9f6ff');const X0=-34,X1=34,Z0=-40,Z1=8,deck=0xe9e2d4;   // 수영장(2026-12-13 비키니5): 물속 사람은 y -12(바닥)에 세우면 물이 가슴 아래까지
+   P(600,Z0+200,deck).position.z=(Z0-200)/2+0;const f=P(600,300,deck);f.position.z=Z1+150;P(X0+300,Z1-Z0,deck).position.set((X0-300)/2,0,(Z0+Z1)/2);P(300-X1,Z1-Z0,deck).position.set((X1+300)/2,0,(Z0+Z1)/2);
+   const tile=M(0x7fd3e8);B(X1-X0,.4,Z1-Z0,0x5ec4dc,0,-12.2,(Z0+Z1)/2);for(const [w,d,x,z] of [[X1-X0,.5,0,Z0],[X1-X0,.5,0,Z1],[.5,Z1-Z0,X0,(Z0+Z1)/2],[.5,Z1-Z0,X1,(Z0+Z1)/2]])B(w,12,d,tile,x,-6,z);
+   for(const [w,d,x,z] of [[X1-X0+3,1.5,0,Z0-.6],[X1-X0+3,1.5,0,Z1+.6],[1.5,Z1-Z0,X0-.6,(Z0+Z1)/2],[1.5,Z1-Z0,X1+.6,(Z0+Z1)/2]])B(w,.35,d,0xf7f7f2,x,.1,z);   // 물가 돌
+   const w=P(X1-X0,Z1-Z0,new T.MeshLambertMaterial({color:0x37b6e6,emissive:0x0b4a66,transparent:true,opacity:.62,depthWrite:false}),-1.2);w.position.x=0;w.position.z=(Z0+Z1)/2;w.renderOrder=5;
+   for(let k=0;k<3;k++){const lg=new T.Group();lg.add(new T.Mesh(new T.BoxGeometry(6,.6,15),M(0xffffff)));const bk=new T.Mesh(new T.BoxGeometry(6,.6,6),M(0xffffff));bk.position.set(0,2.2,-7);bk.rotation.x=-.7;lg.add(bk);lg.position.set(48+k*9,2.2,-14);sc.add(lg)}
+   C(.25,.25,16,0xffffff,-46,8,-18);const u=new T.Mesh(new T.ConeGeometry(9,4,10),M(0x2fb38a));u.position.set(-46,16,-18);sc.add(u);
+   B(260,40,4,0xf3efe6,0,20,-110);for(let k=-5;k<=5;k++)B(10,14,.3,0x9fd8f0,k*22,24,-107.8);palm(-60,-70);palm(62,-74,.95);palm(-20,-90,.85)},
   gym:()=>{grad('#2b2d3a','#15161f');P(600,400,0x8a5a36);B(400,60,1,0x3d4252,0,30,-60);for(let i=-3;i<=3;i++)B(14,10,.3,M(0xffffff,{emissive:0x888888}),i*30,40,-59.4);
    const r=26;P(2*r,2*r,0x2f6fd6,.06).position.z=-14;for(const [x,z] of [[-r,-r-14],[r,-r-14],[-r,r-14],[r,r-14]])C(.6,.6,14,0xdddddd,x,7,z);
    for(const h of [6,9,12])for(const [a,b,len,ry,x,z] of [[0,0,2*r,0,0,-r-14],[0,0,2*r,Math.PI/2,-r,-14],[0,0,2*r,Math.PI/2,r,-14]]){const m=new T.Mesh(new T.CylinderGeometry(.15,.15,len,6),M(0xff3344));m.rotation.z=Math.PI/2;m.rotation.y=ry;m.position.set(x,h,z);sc.add(m)}
@@ -58,7 +66,8 @@ const BUILD=({sc:S,T,G})=>{const sc=G.sc,M=(c,o={})=>new T.MeshLambertMaterial({
   if(q.up||(q.up==null&&['cup','cone','balloon'].includes(q.k))){P2.K.root.updateMatrixWorld(true);m.quaternion.copy(b.getWorldQuaternion(new T.Quaternion()).invert().multiply(P2.K.root.quaternion));if(q.r)m.quaternion.multiply(new T.Quaternion().setFromEuler(new T.Euler(...q.r.map(a=>a*Math.PI/180))))}}   // up: 소품을 똑바로 세움(컵·아이스크림이 손 따라 눕지 않게)
  const c=S.cam||{};G.cam.fov=c.fov||30;G.cam.aspect=innerWidth/innerHeight;G.cam.updateProjectionMatrix();G.cam.position.set(c.x||0,c.y==null?14:c.y,c.z==null?70:c.z);G.cam.lookAt(c.lx||0,c.ly==null?9:c.ly,c.lz||0);
  G.sc.updateMatrixWorld(true);G.r.render(G.sc,G.cam)};
-(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+module.exports={BUILD};   // pool_reel.js가 무대를 빌려 씀
+if(MAIN)(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  for(const S of scenes){const p=await b.newPage({viewport:{width:W/(+(process.env.DSF||2)),height:H/(+(process.env.DSF||2))},deviceScaleFactor:+(process.env.DSF||2)});p.on('pageerror',e=>console.log('ERR',e.message));
   const sc={...S,title:'',nofloor:true,people:S.people.map(o=>({w:{fin:7,fins:null},...o,ik:o.ik||{}}))};
   if(S.plate&&!S.plate.startsWith('http'))sc.plate='/'+S.plate;
