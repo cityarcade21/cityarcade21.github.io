@@ -13,7 +13,7 @@ const NAME={kay:'KAY',bess:'BESS',pixie:'PIXIE',ember:'SERENA'},COL={kay:'#7f8aa
 // 사람: [id, 처음 자세, x, z, 몸 돌림, pp 옵션, [[시각, 자세], ...]]
 const W12={y:-12};
 const CUTS=[
- {id:'c01',far:1.25,dur:3.3,say:[['c01',.35]],cam:cam(0,12,104,0,9.5,17,32),push:.07,people:[
+ {id:'c01',dur:3.3,say:[['c01',.35]],cam:cam(0,12,104,0,9.5,17,32),push:.07,people:[
    ['pixie','peace',-10,16,15,{},[[2.2,'excited']]],['kay','hiphand',-3.4,18,6,{}],['bess','love',3.4,19,-6,{},[[.35,'vogue']]],['ember','relaxed',10,16,-15,{mir:1}]]},
  {id:'c02',dur:3.0,say:[['c02',.35]],seat:1,props:[{k:'bench',x:0,z:17.4,w:8,h:4.8}],cam:cam(-8,9,48,0,7,18,32),push:.1,people:[
    ['bess','chairlean',0,18,-25,{},[[.35,'chairchin']]]]},
@@ -23,19 +23,19 @@ const CUTS=[
    ['kay','relaxed',0,11,-60,{face:.15},[[.2,'lookfar']]]]},
  {id:'c05',dur:2.8,say:[['c05',.3]],cam:cam(1,13.3,41,0,12.3,16,30),push:.1,people:[
    ['pixie','surprise',0,16,-10,{face:.6},[[.9,'point']]]]},
- {id:'c06',far:1.17,dur:2.3,say:[['c06',.3]],cam:cam(0,13,48,0,12,16,30),push:.05,people:[
+ {id:'c06',dur:2.3,say:[['c06',.3]],cam:cam(0,13,48,0,12,16,30),push:.05,people:[
    ['kay','wink',-2.8,16,15,{mir:1},[[.3,'shrug']]],['pixie','scared',2.8,16,-15,{}]]},
  {id:'c07',dur:2.9,say:[['c07',.3]],cam:cam(4.5,13,41,2,12,16,30),push:.08,people:[
    ['kay','shrug',-2.8,16,15,{mir:1}],['pixie','scared',2.8,16,-15,{},[[.3,'sad']]]]},
- {id:'c08',far:1.08,dur:2.6,say:[['c08',.3]],cam:cam(0,16,14,0,2,-12,56),push:.06,people:[
+ {id:'c08',dur:2.6,say:[['c08',.3]],cam:cam(0,16,14,0,2,-12,56),push:.06,people:[
    ['kay','relaxed',-2,-12,10,{...W12,face:0},[[.3,'bigwave']]],['pixie','shy',5,-17,-12,{...W12,face:.3},[[1.5,'excited']]]]},
- {id:'c09',far:1.22,dur:3.0,say:[['c09',.3]],cam:cam(0,4,84,0,11,16,32),push:.06,people:[
+ {id:'c09',dur:3.0,say:[['c09',.3]],cam:cam(0,4,84,0,11,16,32),push:.06,people:[
    ['ember','disco',-7,16,15,{},[[.3,'shy']]],['kay','sway',0,18,0,{}],['bess','dab',7,16,-15,{mir:1}]]},
  {id:'c10',dur:2.2,say:[['c10',.3]],cam:cam(-1,13.3,41,0,12.3,16,30),push:.08,people:[
    ['pixie','peace',0,16,-10,{face:.6},[[.3,'folded']]]]},
- {id:'c11',far:1.15,dur:3.0,say:[['c11',.3]],cam:cam(0,55,8,0,-8,-16,32),push:.05,people:[
+ {id:'c11',dur:3.0,say:[['c11',.3]],cam:cam(0,55,8,0,-8,-16,32),push:.05,people:[
    ['kay','wave',0,-11,180,W12,[[.3,'pointup']]],['bess','cheer',5,-16,270,W12,[[1.9,'excited']]],['pixie','peace',0,-21,360,W12,[[1.9,'cheer']]],['ember','heart',-5,-16,450,W12,[[1.9,'cheer']]]]},
- {id:'c12',far:1.34,dur:3.9,say:[['c12a',.3],['c12b',1.35]],cam:cam(0,7,26,0,2,-16,58),push:.04,fx:[{k:'splash',t0:.15}],people:[
+ {id:'c12',dur:3.9,say:[['c12a',.3],['c12b',1.35]],cam:cam(0,7,26,0,2,-16,58),push:.04,fx:[{k:'splash',t0:.15}],people:[
    ['kay','cheer',-9,-14,15,W12,[[1.1,'starjump']]],['ember','cheer',-3,-17,5,W12,[[.3,'excited']]],['bess','cheer',3,-17,-5,{...W12,mir:1},[[1.35,'headhands']]],['pixie','cheer',9,-14,-15,{...W12,mir:1},[[.8,'excited']]]]}];
 const SP=fs.mkdtempSync(path.join(os.tmpdir(),'pool-'));
 // 목소리: 앞뒤 빈 곳을 자르고 길이·입 모양 재료(16kHz 소리)

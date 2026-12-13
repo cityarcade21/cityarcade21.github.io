@@ -4,6 +4,14 @@
 2026-12-04에 사용량을 줄이려고 짧게 나눴습니다. **이 문서만 읽고 시작하고, 아래 "주제별 문서"는 그 주제를 고칠 때만 읽습니다.**
 
 
+## 비키니6 → "비키니7" 인수인계 (2026-12-14)
+- 브랜치 `claude/great-lovelace-hysxg5`. 배포 전(halter_01 포함, 배포 요청 안 보냄).
+- 새 스킬 `.claude/skills/reels-make`(릴스제작: 대사 있는 모션 영상, 대본 점검 → 전체 스샷 확인 → 영상. 자막은 말풍선 말고 아래 자막, 글자 안전 영역. 인물은 버튼 경계 걸쳐도 됨)
+- 수영장 릴스 34초 12컷(케이·베스·픽시·세리나, 딥다크 뺌, 사용자 승인 대본 `tools/characters/pool_reel_lines.json`): `tools/characters/pool_reel.js`(SHOTS=1 전체 스샷 / 영상), 목소리 `tools/voice/pool_reel_voice.py`(kokoro-onnx, 모델은 스크래치에 받음)
+- 비키니패치(사용자): 몸 칠 대신 비키니2의 케이 홀터 천(room1009/outfits/halter.json)을 UV로 옮겨 입힘 `tools/characters/swim_cloth.py <m.json> <색>`. 모델 만들기: `NOPAINT=1 TARGET='{"body":14000,...}' swim_build.py`(커밋 안 된 _swim, 고해상도 몸: 케이 base.json, 베스 make_all.sh+KEEPBODY make_princess looks/game.json, 세리나 make_ember.sh의 ember.json, 픽시는 pixie/README '비키니6' 순서가 없음 → 이 절 아래 메모) → swim_cloth.py(색 케이 236,236,230 / 베스 245,226,160 / 세리나 200,24,40 / 픽시 245,150,190)
+- 픽시 고해상도 몸: make.sh 네 벌(cfg_v33·earW0·earE0·cfg_v25, EYEFIX=0.7 FRONT=0 SCALPK=1.28 SCALPTEX=0.35 SCALPSIDE=0 FLARE=0 GAP=0.02 SM=40 HEMD=6.0, 본체 HLEN=1.7) → earlow .15 .45 → earin .9 → eartip 3.2 .45 → jawsmooth .6 12 → skullin .95 → headscale .93 → narrow .08 → waist .19 → lat .06 → scale .95 → lift(CX .79 CY 4.31) .3 → gather(C .79,4.61,1.24) .12 → earcrystal → neckshort .85 → scale .93375 → mannequin.py
+- 사용자 마지막 선택: 뒤로 뺀 카메라 되돌리고 가운데 옮김만 두고 영상 만들기 → 영상 녹화함. 끊긴 요청 "측면 후방 근접샷 캐릭터의눈샷 섞어서 34초"는 아직 안 함(다음에 물을 것)
+
 ## 비키니5 → "비키니6" 인수인계 (2026-12-13)
 - 브랜치 `claude/great-lovelace-hysxg5`(커밋 46f31be 위). 배포 전(홀터 비키니 halter_01 포함, 배포 요청 아직 안 보냄).
 - 비키니5에서 한 것: ① 릴스 녹화 도구 `tools/room1009/reel_video.js`(+ `reel_halter.json`, 떨림 없는 방식) ② 여자 비키니 단체사진: 게임 모델은 옷 아래 몸이 비어 있어 `tools/characters/swim_build.py`로 MakeHuman 고해상도 몸에서 옷 빼고 줄여 몸 그림에 비키니 칠(결과 `tools/characters/_swim/<id>/`는 커밋 안 함, 새 세션에선 다시 만들어야 함 — 몸 만드는 순서는 swim_build.py 맨 위, 재료는 makehuman/README 1번, 픽시는 pixie/README '전체 재현 순서'). `group_photo.html`의 장면 `"swim":1`. 둥글게 선 장면 `ring_bikini6.json` ③ 비키니 20장 `node tools/characters/bikini20.js <폴더>`(바닷가·수영장, 단체·단독·근접·인물 눈 시점), scene_photo.js에 수영장 무대(pool, 물속 사람 y −12) 추가
