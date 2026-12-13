@@ -46,7 +46,7 @@ def build(subs, vox):   # 대본 줄 → 자막 조각 [t0, t1, en, ko] (목소�
         S[-1][1] = max(S[-1][1] + 0.3, S[-1][0] + 1.0)
     for j in range(len(S) - 1): S[j][1] = min(S[j][1], S[j + 1][0])
     return S
-def draw(im, en, ko, EF, KF, sz=40, alpha=0.5, bottom=1040):   # 그림 위 반투명 검은 상자(투명도 50%) + 글자 두 줄
+def draw(im, en, ko, EF, KF, sz=40, alpha=0.3, bottom=1040):   # 그림 위 반투명 검은 상자(진하기 30%, 2026-12-13 사용자 선택 A + 30%) + 글자 두 줄
     d = ImageDraw.Draw(im); fe, fk = ImageFont.truetype(EF, sz), ImageFont.truetype(KF, sz)
     we = d.textlength(en, font=fe) if en else 0; wk = d.textlength(ko, font=fk) if ko else 0; w = max(we, wk) + 56
     lh = sz + 14; h = lh * (bool(en) + bool(ko)) + 22; x0 = (im.width - w) / 2; y0 = bottom - h
