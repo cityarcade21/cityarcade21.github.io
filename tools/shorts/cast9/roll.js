@@ -95,15 +95,15 @@ const scene={people,title:'',cam:{z:100,y:31,ly:12.5,fov:19}};
   const close=(k,t)=>{const l=lines[k],c=shot(k);TNOW=t;const h=Hd(l.id),d0=[WIDE.p[0]-h[0],WIDE.p[1]-h[1],WIDE.p[2]-h[2]],n=Math.hypot(...d0),u=d0.map(v=>v/n),a=(c.a+c.dir*1*Math.min(3,(t-l.s)))*DG,cs=Math.cos(a),sn=Math.sin(a);
    const dx=u[0]*cs+u[2]*sn,dz=-u[0]*sn+u[2]*cs;return {p:[h[0]+dx*33,h[1]+u[1]*33,h[2]+dz*33],l:[h[0],h[1]-2.4,h[2]]}};
   const wideAt=t=>{const a=Math.sin(t*.1)*3*DG;return {p:[100*Math.sin(a),31,100*Math.cos(a)],l:[0,12.5,0]}};   // 넓게 볼 때도 천천히 좌우로
-  // 블랙레이 끼어들기: 빠르게 돌리지 않고 천천히 빠지며 앞사람과 둘이 한 화면에(2026-12-13 사용자 B안: 정신없음)
+  // 블랙레이 끼어들기: 카메라는 소개하는 사람에 그대로, 블랙레이는 화면 밖 목소리·자막만(2026-12-13 사용자 A안. pair()는 둘이 한 화면 B안, 지금 안 씀)
   const isPair=k=>k>0&&lines[k].id==='blackred'&&lines[k].shot==='whip';
   const pair=(k,t)=>{TNOW=t;const a=Hd(lines[k-1].id),b=Hd('blackred'),m=[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2],dx=a[0]-b[0],dz=a[2]-b[2];
    let best=null;for(let th=-35;th<=35;th+=5){const r=th*DG,lat=Math.abs(dx*Math.cos(r)-dz*Math.sin(r));if(lat<3)continue;if(!best||lat<best.lat)best={r,lat}}
    if(!best)best={r:0,lat:Math.abs(dx)};const D=Math.max(36,(best.lat*1.25+7)/.187),el=.18;
    return {p:[m[0]+Math.sin(best.r)*D*Math.cos(el),m[1]+D*Math.sin(el),m[2]+Math.cos(best.r)*D*Math.cos(el)],l:[m[0],m[1]-2.6,m[2]]}};
-  const dur0=l=>l.shot==='whip'?.5:l.shot==='wide'?1.3:.9,dur=l=>{const k=lines.indexOf(l);return isPair(k)||isPair(k-1)?1.1:dur0(l)},mix=(a,b,k)=>({p:a.p.map((x,i)=>x+(b.p[i]-x)*k),l:a.l.map((x,i)=>x+(b.l[i]-x)*k)});
+  const dur0=l=>l.shot==='whip'?.5:l.shot==='wide'?1.3:.9,dur=dur0,mix=(a,b,k)=>({p:a.p.map((x,i)=>x+(b.p[i]-x)*k),l:a.l.map((x,i)=>x+(b.l[i]-x)*k)});
   const camAt=t=>{let c=wideAt(t);for(let k=0;k<lines.length;k++){const l=lines[k];if(l.shot==='black')break;const st=k===0?0:l.s-dur(l)*.6-.05;if(t<st)break;
-     let tg=l.shot==='wide'?wideAt(t):isPair(k)?pair(k,t):close(k,t);if(k===0){const e=sm((t-l.s)/(l.e-l.s+.5));tg=mix(wideAt(t),close(k,t),.55*e)}
+     let tg=l.shot==='wide'?wideAt(t):isPair(k)?close(k-1,t):close(k,t);if(k===0){const e=sm((t-l.s)/(l.e-l.s+.5));tg=mix(wideAt(t),close(k,t),.55*e)}
      c=mix(c,tg,sm((t-st)/dur(l)))}TNOW=t;return c};
   const L=(a,b,k)=>({r:a.r+(b.r-a.r)*k,f:a.f+(b.f-a.f)*k,e:a.e+(b.e-a.e)*k,t:a.t+(b.t-a.t)*k});
   // 사람마다 고개 돌림·손 흔들기의 빠르기와 시작 시간을 조금씩 다르게(2026-12-13 사용자: 다 같이 똑같이 움직이면 어색)
