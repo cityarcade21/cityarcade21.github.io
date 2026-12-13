@@ -44,4 +44,4 @@ ch.kay.wv[1]=[27.0,27.9,'l',1];ch.jack.wv[1]=[28.4,29.3,'r',1];
 // 멈춘 뒤 표정: 잭 'And you keep coming back to check' 고개 기울여 놀림, K '...Shut up' 고개 돌리며 숙였다가 'Night, Jack'에 돌아옴
 ch.jack.h.push([22.9,0,0,0],[23.4,0,0,-7],[24.8,0,0,-6],[25.3,0,0,0]);ch.jack.h.sort((a,b)=>a[0]-b[0]);
 ch.kay.h.push([25.7,0,0,0],[26.1,-5,10,0],[26.5,-4,9,0],[26.9,0,2,3],[27.6,0,0,0]);ch.kay.h.sort((a,b)=>a[0]-b[0]);
-module.exports={ch,cam,VO:VO.map(([who,t],i)=>({who,t,i,tx:TX[i],ko:KO[i],d:DUR[i],url:`/__vo/${i}_${who}.wav`})),END:54.4,FADE:49.4,SLOGAN:'Real Manhattan. Real time.',DOMAIN:'cityarcade21.com',JA:process.env.JA?[process.env.JA.split(',')[0],+process.env.JA.split(',')[1]]:['z',-10]}/*케이잭3: 잭 걸을 때 팔 벌어짐 줄임*/;
+module.exports={ch,cam,VO:VO.map(([who,t],i)=>({who,t,i,tx:TX[i],ko:KO[i],d:DUR[i],url:`/__vo/${i}_${who}.wav`})),END:54.4,FADE:49.4,SLOGAN:'Your city. Your story.',DOMAIN:'cityarcade21.com',JA:process.env.JA?[process.env.JA.split(',')[0],+process.env.JA.split(',')[1]]:['z',-10]}/*케이잭3: 잭 걸을 때 팔 벌어짐 줄임*/;
