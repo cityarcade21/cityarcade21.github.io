@@ -1374,8 +1374,10 @@
 ]
 },
 "prop": {
-"t": "spear",
-"up": 4.5
+"t": "staff",
+"st": "fork",
+"over": 0.6,
+"r": 0.11
 },
 "cloth": 1,
 "cloth_smooth": 70,
