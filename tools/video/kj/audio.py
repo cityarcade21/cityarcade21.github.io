@@ -1,5 +1,5 @@
 import numpy as np,soundfile as sf,json,subprocess
-SR=44100;D=52.4;N=int(SR*D);rng=np.random.default_rng(3)
+SR=44100;D=54.4;N=int(SR*D);rng=np.random.default_rng(3)
 out=np.zeros((N,2))
 def lp(x,a):
   y=np.empty_like(x);s=0.
