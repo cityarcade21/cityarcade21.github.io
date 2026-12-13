@@ -42,7 +42,7 @@ const UNDER=['offknit','bikiniwide','hoodie','cocktail'],SLV=['offknit'];   // �
 const SMOOTH={hoodie:{},officer:{},kal:{},turtleneck:{body:1,col:[5.3,5.9],nk:.12},longtee:{tm:.3,col:[5.3,5.9],nk:.12}};   // 소매가 몸판과 한 조각인 옷: 어깨 둘레 무게 폄(sleevefix.js SleeveSmooth)
 /* 기본 옷 반바지(hero_game.json shorts) 밑단 톱니: 밑단 점마다 골반·허벅지 몫이 제각각이라 엉덩이춤에서 밑단이 들쭉날쭉 찢기고 허벅지 살이 뚫고 나옴
    → 골반·허벅지 몫의 합은 그대로, 높이로만 다시 나눔(엉덩이 관절 위 a 허벅지 길이부터 아래 b까지 골반→그쪽 허벅지, 가운데는 반반) */
-function shortsW(M,m){const bi=n=>M.bones.findIndex(b=>b.name===n),pv=bi('pelvis'),tl=bi('thigh_l'),tr=bi('thigh_r'),sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x),q0=(/[?&]sh=([-\d.,]+)/.exec(location.search)||[0,'-.05,.15,.1'])[1].split(',').map(Number);
+function shortsW(M,m){const bi=n=>M.bones.findIndex(b=>b.name===n),pv=bi('pelvis'),tl=bi('thigh_l'),tr=bi('thigh_r'),sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x),q0=(/[?&]sh=([-\d.,]+)/.exec(location.search)||[0,'.2,.5,.5'])[1].split(',').map(Number);
   const hL=M.bones[tl].head,hR=M.bones[tr].head,hy=(hL[1]+hR[1])/2,hz=(hL[2]+hR[2])/2,ln=hy-M.bones[bi('calf_l')].head[1],sl=Math.sign(hL[0])||1,SI=m.skinIndex,SW=m.skinWeight,P=m.pos;
   for(let v=0;v<P.length;v++){const o=4*v;let q=0;const oth=[];for(let j=0;j<4;j++){const b=SI[o+j];if(b===pv||b===tl||b===tr)q+=SW[o+j];else if(SW[o+j]>0)oth.push([b,SW[o+j]])}if(q<.05)continue;
     const H=sm((hy+q0[0]*ln-P[v][1])/(q0[1]*ln)),sL=sm((sl*P[v][0]+q0[2])/(2*q0[2])),all=[[pv,q*(1-H)],[tl,q*H*sL],[tr,q*H*(1-sL)]],k=sm((P[v][2]-hz+(+(/[?&]shz=([-\d.]+)/.exec(location.search)||[0,.6])[1]))/.5),acc={};if(!(k>0))continue;   /* 앞쪽만(뒤 밑단은 원래 무게가 깨끗함) */
