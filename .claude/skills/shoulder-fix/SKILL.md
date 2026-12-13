@@ -29,7 +29,7 @@ description: 신체오류수정(팔 들 때 어깨·겨드랑이). MakeHuman 인
 ## 같이 고친 것 (눕기·숙이기)
 
 - 고리 귀걸이가 머리 위에 뜸 → group.js `EG`(귀 구멍 축으로 늘 아래로, `EARG=0` 끔)
-- 뒷머리 찢어짐 → `hair_rigid.py`(머리카락을 머리 뼈에만), rebuild_models.sh에 들어 있음
+- 뒷머리 찢어짐 → `hair_rigid.py`(머리카락을 머리 뼈에만). rebuild_models.sh에서는 기본 끔(감독12: 가까이 찍으면 이상해 원복, `HAIRRIGID=1`로 켬) → 숙인 컷만 복사본 모델에 따로 적용해 찍는다
 - 손동작 사진에서 병이 몸 앞에 뜸 → gest.py가 병 동작이 아니면 병을 숨김
 - 앉은 무릎이 붉게(멍처럼) 보임 → 피부 그림 무릎 칠. `knee_tone.py`(rebuild_models.sh에 들어 있음), 점검 ep1b `DIAG=knee`
 - 옆으로 누우면 아래쪽 머리카락 끝이 팔·바닥을 뚫고 띠(날개)처럼 → group.js `HT`(`HTUCK=0` 끔, `HTUCK_M`, `HTDBG=1`)
