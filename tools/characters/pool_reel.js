@@ -1,4 +1,4 @@
-// 수영장 비키니 릴스 34초(2026-12-13 비키니6, 사용자 승인 대본: 12컷, 케이·베스·픽시·세리나. 딥다크 뺌). 스킬 reels-make 순서대로 만든 것.
+// 수영장 비키니 릴스 34초(2026-12-13 비키니6 처음 판, 2026-12-14 비키니8 새 스토리 C '세리나의 선크림'으로 대본 바꿈: 12컷, 케이·베스·픽시·세리나). 스킬 reels-make 순서대로 만든 것.
 // 대사 tools/characters/pool_reel_lines.json, 목소리 tools/voice/pool_reel_voice.py(→ <목소리폴더>/<컷>.wav).
 // 모델: tools/characters/_swim/<id>/m.json(swim_build.py, 커밋 안 함). 무대: scene_photo.js의 pool, 인물 자세: pose_lib.js(bikini20.js의 pp).
 // 서버를 저장소 뿌리에서 PORT(기본 8802)로 켜고
@@ -14,30 +14,30 @@ const NAME={kay:'KAY',bess:'BESS',pixie:'PIXIE',ember:'SERENA'},COL={kay:'#7f8aa
 // 사람: [id, 처음 자세, x, z, 몸 돌림, pp 옵션, [[시각, 자세], ...]]
 const W12={y:-12};
 const CUTS=[
- {id:'c01',dur:3.3,say:[['c01',.35]],cam:cam(0,12,104,0,9.5,17,32),push:.07,people:[
-   ['pixie','peace',-10,16,15,{},[[2.2,'excited']]],['kay','hiphand',-3.4,18,6,{}],['bess','love',3.4,19,-6,{},[[.35,'vogue']]],['ember','relaxed',10,16,-15,{mir:1}]]},
- {id:'c02',dur:3.0,say:[['c02',.35]],seat:1,props:[{k:'bench',x:0,z:17.4,w:8,h:4.8}],cam:cam(30,10.5,36,-5,9,19.6,30),push:.1,people:[
-   ['bess','chairlean',0,18,-25,{},[[.35,'chairchin']]]]},
- {id:'c03',dur:2.8,say:[['c03',.3]],cam:cam(2.5,14.6,29,0,13.6,14,30),push:.08,fx:[{k:'spark',who:'ember',t0:.45,t1:1.55},{k:'puff',who:'ember',t:1.55}],people:[
-   ['ember','relaxed',0,14,-15,{face:.6},[[.3,'pointside'],[1.5,'gasp']]]]},
- {id:'c04',dur:2.2,say:[['c04',.4]],cam:cam(5,13.5,38,-2,9,-12,36),push:.06,people:[
-   ['kay','relaxed',0,11,180,{face:0},[[.2,'lookfar']]]]},
- {id:'c05',dur:2.8,say:[['c05',.3]],cam:cam(1,13.8,31,0,12.7,16,28),push:.1,people:[
+ {id:'c01',dur:3.6,say:[['c01',.3]],cam:cam(0,12,104,0,9.5,17,32),push:.07,people:[
+   ['pixie','peace',-10,16,15,{},[[2.2,'excited']]],['kay','wave',-3.4,18,6,{}],['bess','love',3.4,19,-6,{},[[.3,'vogue']]],['ember','relaxed',10,16,-15,{mir:1},[[1.4,'peace']]]]},
+ {id:'c02',dur:2.6,say:[['c02',.3]],seat:1,props:[{k:'bench',x:0,z:17.4,w:8,h:4.8}],cam:cam(30,10.5,36,-5,9,19.6,30),push:.1,people:[
+   ['kay','chair',0,18,-25,{},[[.3,'chaireat']]]]},
+ {id:'c03',dur:2.4,say:[['c03',.3]],cam:cam(2.5,14.6,29,0,13.6,14,30),push:.08,people:[
+   ['ember','surprise',0,14,-15,{face:.6},[[.9,'shy']]]]},
+ {id:'c04',dur:2.6,say:[['c04',.4]],cam:cam(5,13.5,38,-2,9,-12,36),push:.06,people:[
+   ['kay','relaxed',0,11,180,{face:.15},[[.3,'listen']]]]},
+ {id:'c05',dur:2.6,say:[['c05',.3]],cam:cam(-3,14.4,29,0,13.6,14,30),push:.08,fx:[{k:'spark',who:'ember',t0:.2,t1:2.5}],people:[
+   ['ember','shy',0,14,10,{face:.6}]]},
+ {id:'c06',dur:2.6,say:[['c06',.3]],cam:cam(1,13.8,31,0,12.7,16,28),push:.1,fx:[{k:'steam',t0:0}],people:[
    ['pixie','surprise',0,16,-10,{face:.6},[[.9,'point']]]]},
- {id:'c06',dur:2.3,say:[['c06',.3]],cam:cam(0,13,48,0,12,16,30),push:.05,people:[
-   ['kay','wink',-2.8,16,15,{mir:1},[[.3,'shrug']]],['pixie','scared',2.8,16,-15,{}]]},
- {id:'c07',dur:2.9,say:[['c07',.3]],cam:cam(-7,13.2,30,2.6,12.4,16,26),push:.08,people:[
-   ['kay','shrug',-2.8,16,15,{mir:1}],['pixie','scared',2.8,16,-15,{},[[.3,'sad']]]]},
- {id:'c08',dur:2.6,say:[['c08',.3]],cam:cam(0,16,14,0,2,-12,56),push:.06,people:[
-   ['kay','relaxed',-2,-12,10,{...W12,face:0},[[.3,'bigwave']]],['pixie','shy',5,-17,-12,{...W12,face:.3},[[1.5,'excited']]]]},
- {id:'c09',dur:3.0,say:[['c09',.3]],cam:cam(34,5,58,0,10,16,32),push:.06,people:[
-   ['ember','disco',-7,16,15,{},[[.3,'shy']]],['kay','sway',0,18,0,{}],['bess','dab',7,16,-15,{mir:1}]]},
- {id:'c10',dur:2.2,say:[['c10',.3]],cam:cam(-7,15.6,27,0,13.2,16,44),push:.08,people:[
-   ['pixie','peace',0,16,-10,{face:.6},[[.3,'folded']]]]},
- {id:'c11',dur:3.0,say:[['c11',.3]],cam:cam(0,55,8,0,-8,-16,32),push:.05,people:[
-   ['kay','wave',0,-11,180,W12,[[.3,'pointup']]],['bess','cheer',5,-16,270,W12,[[1.9,'excited']]],['pixie','peace',0,-21,360,W12,[[1.9,'cheer']]],['ember','heart',-5,-16,450,W12,[[1.9,'cheer']]]]},
- {id:'c12',dur:3.9,say:[['c12a',.3],['c12b',1.35]],cam:cam(0,7,26,0,2,-16,58),push:.04,fx:[{k:'splash',t0:.15}],people:[
-   ['kay','cheer',-9,-14,15,W12,[[1.1,'starjump']]],['ember','cheer',-3,-17,5,W12,[[.3,'excited']]],['bess','cheer',3,-17,-5,{...W12,mir:1},[[1.35,'headhands']]],['pixie','cheer',9,-14,-15,{...W12,mir:1},[[.8,'excited']]]]}];
+ {id:'c07',dur:2.6,say:[['c07',.3]],cam:cam(-7,13.6,30,0,13,16,28),push:.08,fx:[{k:'steam',who:'bess',t0:0}],people:[
+   ['bess','surprise',0,16,-15,{face:.5},[[.4,'headhands']]]]},
+ {id:'c08',dur:2.6,say:[['c08',.3]],cam:cam(2.5,14.6,29,0,13.6,14,30),push:.08,fx:[{k:'puff',who:'ember',t:.25}],people:[
+   ['ember','gasp',0,14,-15,{face:.6},[[1.2,'facepalm']]]]},
+ {id:'c09',dur:2.4,say:[['c09',.3]],cam:cam(0,13.4,30,0,12.8,16,30),push:.06,people:[
+   ['kay','relaxed',0,16,0,{},[[.3,'think']]]]},
+ {id:'c10',dur:2.0,say:[['c10',.3]],cam:cam(6,14.2,28,0,13.4,14,30),push:.08,people:[
+   ['ember','listen',0,14,15,{face:.2},[[.25,'shy']]]]},
+ {id:'c11',dur:3.0,say:[['c11',.3]],cam:cam(0,55,8,0,-8,-16,32),push:.05,fx:[{k:'steam',t0:0}],people:[
+   ['pixie','surprise',0,-21,360,W12,[[.3,'excited']]],['bess','relaxed',5,-16,270,W12,[[1.9,'cheer']]],['kay','relaxed',0,-11,180,W12,[[1.9,'cheer']]],['ember','shy',-5,-16,450,W12,[[1.9,'cheer']]]]},
+ {id:'c12',dur:4.0,say:[['c12a',.3],['c12b',2.1]],cam:cam(0,7,26,0,2,-16,58),push:.04,fx:[{k:'steam',t0:0}],people:[
+   ['kay','cheer',-9,-14,15,W12,[[2.1,'wink']]],['ember','cheer',-3,-17,5,W12,[[3.3,'shy']]],['bess','cheer',3,-17,-5,{...W12,mir:1},[[.3,'victory']]],['pixie','cheer',9,-14,-15,{...W12,mir:1},[[.8,'excited']]]]}];
 const SP=fs.mkdtempSync(path.join(os.tmpdir(),'pool-'));
 // 목소리: 앞뒤 빈 곳을 자르고 길이·입 모양 재료(16kHz 소리)
 const VO={};for(const c in LINES){const w=path.join(SP,c+'.wav');execFileSync('ffmpeg',['-loglevel','error','-y','-i',path.join(VD,c+'.wav'),'-af','silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse','-ar','44100','-ac','1',w]);
@@ -66,8 +66,8 @@ const SETUP=async({C,specs,mouth,NAME,COL})=>{const G=__GP,T=G.T,sm=x=>x<=0?0:x>
   #bub .k{font:700 15px/1.3 'WenQuanYi Zen Hei',sans-serif;color:#fff;margin-top:4px;-webkit-text-stroke:.5px #000;text-shadow:0 0 2px #000,0 0 3px #000,0 0 4px #000,0 1px 5px rgba(0,0,0,.9)}`;document.head.appendChild(st);
  const tracks=mouth.map(m=>{const F=Mouth.feats(new Float32Array(m.pcm),16000,60),tr=Mouth.track(F,60,.8);return {...m,open:tr.open,round:tr.round}});
  // 효과(불꽃·연기·물보라)
- const fxo=[];for(const f of C.fx||[]){const n=f.k==='splash'?90:f.k==='spark'?26:14,g=new T.Group(),ms=[];G.sc.add(g);
-  for(let i=0;i<n;i++){const c=f.k==='spark'?[0xffb03a,0xff6a2a,0xffe27a][i%3]:f.k==='puff'?0x9a9aa4:0xffffff;const m=new T.Mesh(new T.SphereGeometry(f.k==='splash'?.35:f.k==='puff'?.9:.18,8,6),new T.MeshBasicMaterial({color:c,transparent:true,opacity:0,depthWrite:false}));
+ const fxo=[];for(const f of C.fx||[]){const n=f.k==='splash'?90:f.k==='spark'?26:f.k==='steam'?(f.who?18:46):14,g=new T.Group(),ms=[];G.sc.add(g);
+  for(let i=0;i<n;i++){const c=f.k==='spark'?[0xffb03a,0xff6a2a,0xffe27a][i%3]:f.k==='puff'?0x9a9aa4:f.k==='steam'?0xf2f4f8:0xffffff;const m=new T.Mesh(new T.SphereGeometry(f.k==='splash'?.35:f.k==='puff'?.9:f.k==='steam'?(f.who?.6:1.4):.18,8,6),new T.MeshBasicMaterial({color:c,transparent:true,opacity:0,depthWrite:false}));
    m.userData={ph:Math.random(),a:Math.random()*Math.PI*2,v:.6+Math.random()*.8,x:(Math.random()-.5)*26,z:-17+(Math.random()-.5)*8};g.add(m);ms.push(m)}fxo.push({f,ms})}
  const hp=id=>{const P=G.P.find(q=>q.o.id===id);if(!P)return new T.Vector3();P.K.root.updateMatrixWorld(true);const a=P.K.B.hand_r.getWorldPosition(new T.Vector3()),b=P.K.B.hand_l.getWorldPosition(new T.Vector3());return a.y>b.y?a:b};
  const c0=C.cam,L0=new T.Vector3(c0.lx,c0.ly,c0.lz),P0=new T.Vector3(c0.x,c0.y,c0.z).sub(L0).multiplyScalar(C.far||1).add(L0);
@@ -81,6 +81,8 @@ const SETUP=async({C,specs,mouth,NAME,COL})=>{const G=__GP,T=G.T,sm=x=>x<=0?0:x>
    if(P.mo){if(me){const j=Math.min(speak.open.length-1,Math.floor((t-speak.at)*60));P.mo.set(speak.open[j],speak.round[j])}else P.mo.set(0,0)}}
   for(const {f,ms} of fxo){if(f.k==='spark'){const h=hp(f.who),on=t>=f.t0&&t<f.t1;ms.forEach((m,i)=>{const u=((t*1.6+m.userData.ph)%1);m.position.set(h.x+Math.cos(m.userData.a)*u*2.2,h.y+u*2.6,h.z+Math.sin(m.userData.a)*u*2.2+1);m.material.opacity=on?(1-u):0;m.scale.setScalar(1-u*.6)})}
    if(f.k==='puff'){const h=hp(f.who),u=t-f.t;ms.forEach(m=>{const v=m.userData.v;m.position.set(h.x+Math.cos(m.userData.a)*u*2.4*v,h.y+.5+u*3*v,h.z+1+Math.sin(m.userData.a)*u*1.5);m.scale.setScalar(.6+u*1.8);m.material.opacity=u<0?0:Math.max(0,.75-u*.55)})}
+   if(f.k==='steam'){const H=f.who?(()=>{const P=G.P.find(q=>q.o.id===f.who);P.K.root.updateMatrixWorld(true);return P.K.B.head.getWorldPosition(new T.Vector3())})():null;ms.forEach(m=>{const d=m.userData,per=2.2+d.v,u=t<f.t0?-1:((t-f.t0+d.ph*per)%per)/per;
+    if(H)m.position.set(H.x+Math.cos(d.a)*(.6+u*1.2),H.y+.8+u*3.2,H.z+Math.sin(d.a)*(.6+u*1.2));else m.position.set(d.x+Math.cos(d.a)*u*1.5,-1+u*7,d.z+Math.sin(d.a)*u*1.5);m.scale.setScalar(.6+u*1.4);m.material.opacity=u<0?0:.5*Math.sin(Math.PI*u)})}
    if(f.k==='splash'){ms.forEach(m=>{const d=m.userData,per=.9+d.v*.5,u=t<f.t0?-1:((t-f.t0+d.ph*per)%per)/per;m.position.set(d.x+Math.cos(d.a)*u*3,-1.2+Math.max(0,u*(1-u))*4*(3+d.v*4),d.z+Math.sin(d.a)*u*2);m.material.opacity=u<0?0:.9*(1-u*u)})}}
   const sh=speak||tracks.find(m=>t>=m.at-.15&&t<m.at+m.dur+.35);bub.style.opacity=sh?1:0;
   if(sh&&bub.dataset.c!==sh.c){bub.dataset.c=sh.c;bub.innerHTML=`<div class="n" style="background:${COL[sh.who]}">${NAME[sh.who]}</div><div class="e">${sh.en}</div><div class="k">${sh.ko}</div>`}
