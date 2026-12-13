@@ -10,22 +10,43 @@ const qa=(ax,r)=>q1.setFromAxisAngle(ax,r);
 // 자세 값: sq 무릎 굽힘·ln 상체 숙임·pt 엉덩이 앞뒤 튕김·rl 좌우 기울기·tw 비틀기(도), sw 옆 밀기·bb 위아래(모델 단위, 케이 키 약 15.5)
 const C={sq:36,ln:34,pt:15,rl:9,tw:6,sw:.32,bb:.42,hand:'knee'};
 const cache={};
-function load(id,file){const key=id+'/'+file;if(cache[key])return cache[key];const dir='../chars/'+id+'/';
-  return cache[key]=fetch(dir+file).then(r=>r.json()).then(M=>new Promise((res,rej)=>{const L=new T.TextureLoader(),MC={};let pend=1;const done=()=>{if(--pend===0)res(M)};M.G=[];
-    for(const m of M.meshes){if(/_seat$/.test(m.name))continue;if(id==='kay'&&m.name==='earrings'&&!m.tex)continue;
-      const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(m.pos.flat(),3));g.setAttribute('uv',new T.Float32BufferAttribute(m.uv.flat(),2));g.setIndex(m.idx);
+/* 케이 옷: index.html kayFit·kayModel과 같은 방식. fit={shape,tex,heels} → 티·반바지(와 noBase)를 빼고, 몸 삼각형 중 옷 속(hide)을 빼고, 옷 메시를 더함.
+   치마는 무릎을 굽히면 깨지므로 index.html kaySkirt(골반·허벅지 무게 다시 나눔)를 그대로 옮겨 씀 */
+function skirt(M,O){const bi=n=>M.bones.findIndex(b=>b.name===n),pv=bi('pelvis'),tl=bi('thigh_l'),tr=bi('thigh_r'),ci=[bi('calf_l'),bi('calf_r')],sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x),lp=(a,b,t)=>a+(b-a)*t;
+  const hL=M.bones[tl].head,hR=M.bones[tr].head,kL=M.bones[ci[0]].head,hy=(hL[1]+hR[1])/2,ln=hy-kL[1],hw=Math.abs(hL[0]-hR[0])/2,sl=Math.sign(hL[0])||1,hz=(hL[2]+hR[2])/2;
+  for(const m of O.meshes){const SI=m.skinIndex,SW=m.skinWeight,P=m.pos,n=P.length;let skip=false,cr=0;
+    for(let v=0;v<SI.length;v++)if(ci.includes(SI[v])&&SW[v]>.3){skip=true;break}
+    if(!skip){for(let v=0;v<n;v++)if(Math.abs(P[v][0])<.25&&P[v][2]>-.5&&P[v][2]<.8&&P[v][1]<hy)cr++;skip=cr>20}
+    if(skip)continue;const AI=SI.slice(),AW=SW.slice();let cnt=0;
+    for(let v=0;v<n;v++){const o4=4*v;let q=0;const s4=[];for(let j=0;j<4;j++){const b=AI[o4+j];if(b===pv||b===tl||b===tr){q+=AW[o4+j];s4.push(j)}}
+      if(q<.05)continue;cnt++;const x=P[v][0],y=P[v][1],z=P[v][2],fz=sm((z-hz+.1*ln)/(.3*ln)),H=sm((hy+lp(.05,.3,fz)*ln-y)/(lp(.5,.3,fz)*ln))*q,shL=sm((sl*x+hw*.8)/(hw*1.6));
+      for(const j of s4)AW[o4+j]=0;const free=s4.slice();for(let j=0;j<4&&free.length<3;j++)if(!free.includes(j)&&AW[o4+j]<.02){free.push(j);q+=AW[o4+j];AW[o4+j]=0}
+      if(free.length<3){const lo=[0,1,2,3].filter(j=>!free.includes(j)).sort((a,b)=>AW[o4+a]-AW[o4+b]);while(free.length<3){const j=lo.shift();q+=AW[o4+j];AW[o4+j]=0;free.push(j)}}
+      const Hq=Math.min(H,q),need=[pv,tl,tr],val=[q-Hq,Hq*shL,Hq*(1-shL)];free.slice(0,3).forEach((j,i)=>{AI[o4+j]=need[i];AW[o4+j]=val[i]})}
+    if(cnt>50){m.skinIndex=AI;m.skinWeight=AW}}}
+const DS=['shorts','tee','suit','skirt','gown','longtee','offjk','offpt'];
+function load(id,file,fit){const key=id+'/'+file+'/'+(fit?fit.id:'');if(cache[key])return cache[key];const dir='../chars/'+id+'/';
+  return cache[key]=Promise.all([fetch(dir+file).then(r=>r.json()),fit&&fit.shape!=='tee'?fetch(dir+'outfits/'+fit.shape+'.json').then(r=>r.json()):null]).then(([M0,O])=>new Promise((res,rej)=>{
+    const M={bones:M0.bones,meshes:M0.meshes,heel:M0.heel||null,G:[]};if(O)skirt(M0,O);const MS=[];
+    for(const m of M0.meshes){if(/_seat$/.test(m.name))continue;if(id==='kay'&&m.name==='earrings'&&!m.tex)continue;
+      if(O&&(m.name==='tee'||m.name==='shorts'||(O.noBase||[]).includes(m.name)))continue;let idx=m.idx;
+      if(O&&m.name==='body'){const hd=new Uint8Array(idx.length/3),H=O.hide;for(let i=0;i<H.length;i+=2)hd.fill(1,H[i],H[i]+H[i+1]);idx=[];for(let t=0;t<hd.length;t++)if(!hd[t])idx.push(m.idx[t*3],m.idx[t*3+1],m.idx[t*3+2])}
+      MS.push({m,idx,tex:m.tex,ds:!!m.alpha||DS.includes(m.name)})}
+    if(O){M.heel=O.heel||null;M.meshes=M0.meshes.concat(O.meshes);for(const m of O.meshes)MS.push({m,idx:m.idx,tex:m.name==='skin'?'body.jpg':'outfits/'+(m.name==='heels'?(fit.heels||m.tex):typeof fit.tex==='object'?fit.tex[m.name]:fit.tex),ds:!!m.double})}
+    const L=new T.TextureLoader(),MC={};let pend=1;const done=()=>{if(--pend===0)res(M)};
+    for(const {m,idx,tex,ds} of MS){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(m.pos.flat(),3));g.setAttribute('uv',new T.Float32BufferAttribute(m.uv.flat(),2));g.setIndex(idx);
       if(m.n)g.setAttribute('normal',new T.Float32BufferAttribute(m.n,3));else g.computeVertexNormals();
       g.setAttribute('skinIndex',new T.Uint16BufferAttribute(m.skinIndex,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(m.skinWeight,4));
-      const hair=m.name==='hair',ds=!!m.alpha||['shorts','tee','suit','skirt','gown','longtee','offjk','offpt'].includes(m.name),k=m.tex+(ds?'|2':'');let mat=MC[k];
-      if(!mat){pend++;const t=L.load(dir+m.tex,done,undefined,rej);t.encoding=T.sRGBEncoding;t.anisotropy=4;
+      const hair=m.name==='hair',k=tex+(ds?'|2':'');let mat=MC[k];
+      if(!mat){pend++;const t=L.load(dir+tex,done,undefined,rej);t.encoding=T.sRGBEncoding;t.anisotropy=4;
         mat=MC[k]=new T.MeshLambertMaterial({map:t,skinning:true,side:ds?T.DoubleSide:T.FrontSide,transparent:!!m.alpha&&!hair,alphaTest:hair?.55:m.alpha?.35:0,depthWrite:!m.alpha||hair,emissive:0x262626,emissiveMap:t})}
-      M.G.push({g,mat,order:m.order||0})}
+      M.G.push({g,mat,order:m.order||0,name:m.name})}
     done()}))}
 function build(M){const root=new T.Group(),B={},BD={},bones=[];
   for(const bd of M.bones){const bn=new T.Bone();BD[bd.name]=bd;const ph=bd.parent?BD[bd.parent].head:[0,0,0];bn.position.set(bd.head[0]-ph[0],bd.head[1]-ph[1],bd.head[2]-ph[2]);(bd.parent?B[bd.parent]:root).add(bn);B[bd.name]=bn;bones.push(bn)}
   root.updateMatrixWorld(true);const sk=new T.Skeleton(bones),len=n=>{const b=BD[n];return Math.hypot(b.tail[0]-b.head[0],b.tail[1]-b.head[1],b.tail[2]-b.head[2])};
   for(const o of M.G){const me=new T.SkinnedMesh(o.g,o.mat);me.frustumCulled=false;me.renderOrder=o.order;root.add(me);me.updateMatrixWorld(true);me.bind(sk,me.matrixWorld)}
-  let top=-1e9,bot=1e9;for(const m of M.meshes)for(const p of m.pos){if(p[1]>top)top=p[1];if(p[1]<bot)bot=p[1]}
+  let top=-1e9,bot=1e9;for(const m of M.meshes)if(m.name!=='swords')for(const p of m.pos){if(p[1]>top)top=p[1];if(p[1]<bot)bot=p[1]}
   return {root,B,py:B.pelvis.position.y,px:B.pelvis.position.x,LL:len('thigh_l')+len('calf_l'),top,bot,heel:M.heel||null,s:null}}
 // 팔 뼈 bn이 자식 cn 쪽으로 d(몸 기준 방향)를 가리키게(index.html aimBone과 같음)
 function aim(K,bn,cn,d,wt){const b=K.B[bn],c=K.B[cn];K.root.updateMatrixWorld(true);b.getWorldPosition(v1);c.getWorldPosition(v2);
@@ -47,7 +68,8 @@ function pose(K,t,P,dt){const B=K.B,c=Object.assign({},C,P.c||{}),f=P.speed||1.5
   for(const sd of ['l','r']){const sg=sd==='l'?1:-1;
     B['thigh_'+sd].quaternion.setFromAxisAngle(Z,-RL-la).multiply(qa(X,-sq+PT)).multiply(q2.setFromAxisAngle(Z,-sg*3*D));
     B['calf_'+sd].quaternion.setFromAxisAngle(X,2*sq);B['foot_'+sd].quaternion.setFromAxisAngle(X,-sq).multiply(qa(Z,la));
-    if(K.heel)B['foot_'+sd].quaternion.multiply(qa(X,K.heel.foot*D))}
+    if(K.heel){B['foot_'+sd].quaternion.multiply(qa(X,K.heel.foot*D));if(B['ball_'+sd])B['ball_'+sd].quaternion.setFromAxisAngle(X,-(K.heel.toe||K.heel.foot)*D)}}
+  K.root.position.y=(K.y0||0)+(K.heel?K.heel.lift/.11:0);
   B.spine_01.quaternion.setFromAxisAngle(Z,-RL*.7).multiply(qa(X,ln*.6+PT*.8)).multiply(q2.setFromAxisAngle(Y,-TW*.6));
   B.spine_02.quaternion.setFromAxisAngle(Z,-RL*.3).multiply(qa(X,ln*.4));
   B.head.quaternion.setFromAxisAngle(Z,RL*.3).multiply(qa(X,-ln*.5));
@@ -55,5 +77,11 @@ function pose(K,t,P,dt){const B=K.B,c=Object.assign({},C,P.c||{}),f=P.speed||1.5
   // 가슴 출렁임: 몸통 흔들림을 용수철로 늦게 따라감(게임 kayJig보다 단순)
   if(B.breast_l){const j=spring(S,'bj',bb,w*1.3,.18+.3*(1-e),dt)-bb;for(const sd of ['l','r']){const bn=B['breast_'+sd];if(!bn.r0)bn.r0=bn.position.clone();bn.position.copy(bn.r0);bn.position.y+=j*.25*ein}}
   K.root.updateMatrixWorld(true)}
-window.Dance={load,build,pose,C};
+function stand(K,t){const B=K.B,w=Math.sin(t*1.3+(K.ph||0));B.pelvis.position.set(K.px+.12*w,K.py,B.pelvis.position.z);B.pelvis.quaternion.setFromAxisAngle(Z,.02*w);
+  for(const sd of ['l','r']){B['thigh_'+sd].quaternion.setFromAxisAngle(Z,-.02*w);B['calf_'+sd].quaternion.identity();B['foot_'+sd].quaternion.identity();
+    if(K.heel){B['foot_'+sd].quaternion.setFromAxisAngle(X,K.heel.foot*D);if(B['ball_'+sd])B['ball_'+sd].quaternion.setFromAxisAngle(X,-(K.heel.toe||K.heel.foot)*D)}}
+  K.root.position.y=(K.y0||0)+(K.heel?K.heel.lift/.11:0);B.spine_01.quaternion.setFromAxisAngle(Z,-.015*w);B.spine_02.quaternion.identity();B.head.quaternion.setFromAxisAngle(Z,.02*w);
+  for(const s of ['l','r']){const g=s==='l'?1:-1;aim(K,'upperarm_'+s,'lowerarm_'+s,[.2*g,-1,.04],1);aim(K,'lowerarm_'+s,'hand_'+s,[.1*g,-1,.14],1)}
+  K.root.updateMatrixWorld(true)}
+window.Dance={load,build,pose,stand,aim,C};
 })();
