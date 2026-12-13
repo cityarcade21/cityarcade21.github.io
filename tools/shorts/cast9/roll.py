@@ -13,7 +13,7 @@ COL={'blackred':(225,30,45),'jack':(40,150,255),'kay':(255,90,150),'pixie':(185,
 # 2026-12-13 사용자: "가까운 순으로 소개, 너무 빠르고 급하다, 오크 멘트 이상" → 세계관(docs/WORLD.md)대로 고침, 말 사이를 넉넉히(gap)
 L=[
  ('blackred',"Alright, people! Let's meet the cast. Name, one line. Go!",'자, 다들! 출연진 소개 간다. 이름 하나, 한 줄. 시작!',dict(gap=1.2,shot='wide')),
- ('jack',"Jack.",'잭.',dict(gap=.9)),
+ ('jack',"I'm Jack.",'난 잭.',dict(gap=.9)),   # "Jack." 한 단어는 "옉"처럼 들려 바꿈(2026-12-13 사용자)
  ('blackred',"That's it?",'그게 다야?',dict(gap=.6,shot='whip')),
  ('jack',"That's it.",'그게 다야.',dict(gap=.45,shot='whip')),
  ('kay',"Kay. I drive, I drink black coffee, and I never get lost.",'케이. 운전하고, 블랙커피 마시고, 길은 절대 안 잃어.',dict(gap=.9)),
