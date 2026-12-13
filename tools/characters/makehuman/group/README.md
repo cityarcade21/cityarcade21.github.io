@@ -324,3 +324,4 @@
 - 다시 찍기: `bash rebuild_models.sh <S>` → 감독12→13 칸 찍기 명령 그대로(VH=1700). 자막만 바꿀 때는 `<S>/r1n/fr`가 있으면 sub_ep1n.py frames + ffmpeg만(render_ep.sh 마지막 줄)
 - 사용자 질문 "세리나 가슴 위치가 너무 아래인지": 재 보니 정수리→꼭지 머리 1.77개(보통 2개, 케이·베스 1.85)라 낮지 않음. 감독15에서 사용자 답 "1 그대로" → 바꾸지 않음
 - 2화 '열쇠' 대본 초안(감독12→13 칸)은 아직 승인 전
+- 2026-12-13 단셀3 움직이는 판(사용자: "사진기반말고 모션으로"): `selfie_motion.py`(selfie.py 장면 틀을 키로 두고 섞음. 장면 wide·sel(휴대폰 시점)·bess·kei·fire(세리나 불이 벽에 먹힘)·timer(포즈 바뀜→점프)·look(찍은 사진 보기)·endk·endb, B는 픽시 시점 카메라 px) → `bash selfie_motion.sh <S> <A|B|C> [시험 시각들]` → `python3 selfie_motion_sub.py <S> <R> <저장.mp4>`(글자 + 반주·목소리). 먼저 `python3 selfie_motion.py <S>/m<R>.json <R> <S>/v<R> meta`, 목소리 <S>/vB·vC에 lines.json(대사는 selfie_motion.py LINES_B·LINES_C) + tts.py. 3편 약 4분. 배운 것: 고개를 많이 젖히면 뒷머리가 찢어짐(전구는 낮게 봄), 모델 0번 금발 귀걸이가 케이, 2번 갈색 단발이 세리나
