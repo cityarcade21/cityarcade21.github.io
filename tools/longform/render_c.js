@@ -8,10 +8,11 @@ const W=1920,H=1080,fps=+FPS,t0=+T0,t1=T1?+T1:tl.end;
 const p=await b.newPage({viewport:{width:W,height:H}});const errs=[];p.on('pageerror',x=>errs.push(x.message));
 await p.route(/fonts\.|open-meteo|script\.google|googleusercontent/,r=>r.abort());
 await p.route(/__kr\.ttf/,r=>r.fulfill({path:FONT,contentType:'font/ttf'}));
-await p.route(/cityarcade21\.github\.io\/(index\.html)?(\?.*)?$/,async r=>{const res=await r.fetch();let t=await res.text();t=t.replace('let kayMP=null;','let kayMP=null;window.__TA={QS,kayModel,kayInst,kayWalk,reset:()=>{kayMP=null}};');r.fulfill({response:res,body:t,headers:{...res.headers(),'content-type':'text/html'}})});
+await p.route(/cityarcade21\.(github\.io|com)\/(index\.html)?(\?.*)?$/,async r=>{const res=await r.fetch();let t=await res.text();t=t.replace('let kayMP=null;','let kayMP=null;window.__TA={QS,kayModel,kayInst,kayWalk,reset:()=>{kayMP=null},ENV,applyEnv,sunAt,localHour};');r.fulfill({response:res,body:t,headers:{...res.headers(),'content-type':'text/html'}})});
 await p.addInitScript(()=>{try{localStorage.setItem('ca-player',JSON.stringify({char:'kay',pid:'qa0',name:'ClaudeTest',sent:1}))}catch(e){}});
-await p.goto('https://cityarcade21.github.io/?city=manhattan&hour=15&date=2026-07-01&char=kay&at=-73.9837,40.7536');await p.waitForTimeout(5000);
+await p.goto('https://cityarcade21.com/?city=manhattan&hour=15&date=2026-07-01&char=kay&at=-73.9837,40.7536');await p.waitForTimeout(5000);
 await p.click('#tapStart').catch(()=>{});await p.waitForTimeout(800);await p.evaluate(()=>document.getElementById('start')&&document.getElementById('start').click());await p.waitForTimeout(8000);
+await p.waitForFunction(()=>window.__TA&&window.__TA.ENV.hs!==undefined,null,{timeout:90000}).catch(()=>console.log('낮밤 적용 안 됨'));await p.waitForTimeout(2500);   // 게임이 다 켜져 낮밤이 적용될 때까지(2화 방식)
 await p.evaluate(o=>{window.__dyo=o[0];window.__dty=o[1]},[+(process.env.DYO||-22),+(process.env.DTY||14)]);
 await p.addScriptTag({path:__dirname+'/../characters/mouth.js'});
 await p.evaluate(async([POSE,tl,W,H])=>{const T=THREE,sc=window.__scene,{QS,kayModel,kayInst,kayWalk,reset}=window.__TA,wk=window.__walker;
@@ -35,6 +36,7 @@ await p.evaluate(async([POSE,tl,W,H])=>{const T=THREE,sc=window.__scene,{QS,kayM
   const fire=new T.Group(),fm=[];for(let i=0;i<3;i++){const m=new T.Mesh(new T.SphereGeometry(.075-.02*i,14,10),new T.MeshBasicMaterial({color:[0x3a0a6a,0x8a2be2,0xe0b0ff][i],transparent:true,opacity:[.75,.9,1][i],depthWrite:false}));m.position.y=.04+.015*i;m.renderOrder=10+i;fire.add(m);fm.push(m)}
   const fl=new T.PointLight(0x9a4aff,0,3);fire.add(fl);fire.visible=false;sc.add(fire);
   const beam=new T.Group();for(const [rd,op,col] of [[.03,1,0xeaffff],[.07,.55,0x38e8ff],[.14,.22,0x38e8ff]]){const m=new T.Mesh(new T.CylinderGeometry(rd,rd,80,12,1,true),new T.MeshBasicMaterial({color:col,transparent:true,opacity:op,depthWrite:false,side:T.DoubleSide}));m.position.y=40;m.renderOrder=12;beam.add(m)}const bl=new T.PointLight(0x38e8ff,0,4);beam.add(bl);beam.visible=false;sc.add(beam);
+  try{window.__TA.applyEnv(5)}catch(e){}
   window.requestAnimationFrame=()=>0;   // 게임 반복을 멈춘다(우리가 직접 그림)
   const r=window.__R;r.setSize(W,H,false);const cam=new T.PerspectiveCamera(42,W/H,.1,1500);
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
