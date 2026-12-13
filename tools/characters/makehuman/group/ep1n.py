@@ -166,29 +166,40 @@ CRO = [{'dy': 0.9, 'dz': -0.07, 'dx': -0.55}, {'dy': -0.06}, {'dy': -0.06}]
 # ---------- 카메라 ----------
 A = np.array
 def AIMC(i, off, tdy=0.0, fov=34): return ('aim', i, off, tdy, fov)
-CAMS = [
+# 샷 크기(2026-12-13 감독12, 사용자: 어깨에서 자르거나(얼굴) 배꼽에서 자르기(상체 전부), 애매하게 자르지 않기). 머리 뼈 기준 위·아래 끝
+FR = {'cu': (0.25, -0.21), 'ms': (0.27, -0.80)}   # cu 어깨선, ms 배꼽
+def _off(f, ang, d, cy):
+    a = math.radians(ang); v = f * math.cos(a) + np.array([f[2], 0, -f[0]]) * math.sin(a); v = nv(v) * d
+    return [round(float(v[0]), 3), round(float(cy), 3), round(float(v[2]), 3)]
+def SH(i, kind, ang=0.0, d=None):   # 한 사람. ang +는 그 사람 왼쪽으로 돌아감(80쯤이면 옆모습)
+    top, bot = FR[kind]; d = d or (0.85 if kind == 'cu' else 1.45); cy = (top + bot) / 2
+    fov = math.degrees(2 * math.atan((top - bot) / 2 / d)); return ('aim', i, _off(fwd(i), ang, d, cy), cy, round(fov, 2))
+def TW(i, j, kind, ang=0.0, d=None, k=1.0):   # 두 사람: i가 카메라 쪽 앞, j가 뒤로 겹쳐 보이게(세로 화면이라 옆으로 나란히는 안 들어감). 자리는 JS AIM2가 실제 머리로 계산
+    top, bot = FR[kind]; d = d or (1.9 if kind == 'cu' else 2.4); cy = (top + bot) / 2; span = (top - bot) * 1.2
+    return ('aim2', i, j, k, ang, d, cy, round(math.degrees(2 * math.atan(span / 2 / d)), 2))
+CAMS = [   # 2026-12-13 감독12: 어깨(cu)·배꼽(ms)에서 자름, 2인샷·옆모습 섞음
     (0, WAKE, ('w', A([0.1, 1.5, -2.5]), A([0.0, 0.6, 0.0]), 48)),             # 셋이 앉은 채 졸고 있음(앞에서 넓게)
-    (WAKE, SITT, AIMC(0, [0.3, -0.1, -0.75], -0.05, 32)),                         # 케이 얼굴: 눈을 뜨고 고개를 듦
-    (SITT, S(1), AIMC(0, [0.35, 0.05, -0.9], -0.05, 36)),                         # 케이 "Where are we?"
-    (S(1), S(2), AIMC(1, [-0.3, 0.05, -0.9], -0.05, 36)),                         # 베스
-    (S(2), S(3), AIMC(2, [-0.6, 0.05, -0.7], -0.05, 36)),                          # 세리나 "Don't look."
-    (S(3), PX0, ('w', A([0.1, 1.35, -2.4]), A([0.0, 0.55, 0.0]), 48)),            # 셋 앞에서 넓게 "Nobody's looking."
+    (WAKE, SITT, ('aim', 0, [-0.25, -0.35, -0.8], -0.05, 32)),   # 아래에서(고개 숙인 얼굴이 보이게)                                              # 케이 얼굴: 눈을 뜨고 고개를 듦
+    (SITT, S(1), SH(0, 'ms', 25)),                                              # 케이 "Where are we?"
+    (S(1), S(2), SH(1, 'ms', -25)),                                             # 베스 "Where are our clothes?"
+    (S(2), S(3), TW(0, 2, 'ms')),                                           # 세리나·케이 2인 "Eyes up, Kay."
+    (S(3), PX0, SH(0, 'cu', -65)),                                               # 케이 옆모습 "They are up."
     (PX0, PX0 + 1.3, ('w', A([0.0, 0.55, 1.4]), A([0.0, 1.85, -0.9]), 58)),       # 뒤 아래에서 전구 → 픽시가 떨어짐
-    (PX0 + 1.3, S(5), AIMC(2, [-0.3, -0.3, -0.95], 0.25, 52)),                    # 세리나 "Up there." 가리킴
-    (S(5), S(6), AIMC(1, [-0.3, 0.1, -0.9], 0.0, 36)),                            # 베스 "A fairy."
-    (S(6), S(7), AIMC(0, [0.35, 0.1, -0.9], 0.0, 36)),                            # 케이 "So she took our clothes."
-    (S(7), FI0 + 0.2, AIMC(2, [-0.35, 0.1, -1.0], 0.0, 42)),                      # 세리나 "Fire!"
-    (FI0 + 0.2, S(8), ('w', A([0.3, 1.0, -1.5]), A([0.0, 1.5, 0.25]), 56)),     # 벽 앞 아래에서 올려봄(팔이 얼굴 위로, 불이 머리 위로 지나감): 세리나 얼굴과 불이 카메라 옆으로 지나 벽에 먹힘(전: 뒤에서라 얼굴 안 보임)
-    (S(8), S(9), AIMC(0, [0.85, 0.05, -0.2], 0.0, 36)),                           # 케이 "You missed."
-    (S(9), S(10), AIMC(2, [-0.1, 0.1, -0.95], 0.0, 36)),                          # 세리나 "The wall ate it." 벽을 봄
-    (S(10), DR0, AIMC(1, [-0.3, 0.05, -0.9], 0.0, 36)),                           # 베스 "Walls don't eat."
+    (PX0 + 1.3, S(5), SH(2, 'ms', -20, 1.7)),                                   # 세리나 "Up there." 가리킴
+    (S(5), S(6), TW(1, 2, 'ms', 15)),                                          # 베스·케이 2인 "A fairy."
+    (S(6), S(7), SH(0, 'cu', 20)),                                              # 케이 "So she took our clothes."
+    (S(7), FI0 + 0.2, SH(2, 'ms', 35)),                                         # 세리나 "Fire!"(손이 얼굴을 가리지 않는 왼쪽에서)
+    (FI0 + 0.2, S(8), ('w', A([0.3, 1.0, -1.5]), A([0.0, 1.5, 0.25]), 56)),     # 벽 앞 아래에서 올려봄(팔이 얼굴 위로, 불이 머리 위로 지나감)
+    (S(8), S(9), TW(0, 2, 'ms', -15)),                                           # 케이·세리나 2인 "You missed."
+    (S(9), S(10), SH(2, 'cu', 0)),                                              # 세리나 "The wall ate it." 벽을 봄
+    (S(10), DR0, SH(1, 'ms', -80)),                                             # 베스 옆모습 "Walls don't eat."
     (DR0, S(12), ('w', A([0.1, 1.95, 1.7]), A([0.0, 1.05, -2.27]), 50)),           # 뒤에서 넓게: 픽시가 문을 그림
-    (S(12), S(13), AIMC(2, [0.0, 0.1, -0.95], 0.0, 36)),                          # 세리나 "Or a trap."
-    (S(13), GP0, AIMC(1, [-0.3, 0.05, -0.9], 0.0, 36)),                           # 베스 "Both."
+    (S(12), S(13), SH(2, 'cu', 20)),                                         # 세리나 "Or a trap."
+    (S(13), GP0, SH(1, 'cu', -15)),                                             # 베스 "Both."
     (GP0, S(14), ('w', A([-0.35, 1.3, -0.9]), A([0.3, 1.25, -2.27]), 46)),        # 문틈이 열리고 두 눈
-    (S(14), S(15), AIMC(0, [0.35, 0.05, -0.9], 0.0, 36)),                         # 케이 "Something's in there."
+    (S(14), S(15), SH(0, 'ms', 25)),                                            # 케이 "Something's in there." 가리킴
     (S(15), S(16), ('w', A([-0.2, 1.45, -1.1]), A([0.35, 1.35, -2.27]), 40)),       # 틈 속 두 눈 가까이 "Kay."
-    (S(16), DUR, AIMC(0, [0.25, 0.05, -0.75], 0.0, 32)),                          # 케이 "...It knows my name." 가까이
+    (S(16), DUR, SH(0, 'cu', 10)),                                              # 케이 "...It knows my name." 가까이
 ]
 KWIDE = float(os.environ.get('KWIDE', 0.35))
 SY = float(os.environ.get('SY', 0.12))   # 고개 돌릴 때 몸통 몫(scene.js 기본 0.35는 세리나 상체가 비틀림)
@@ -237,6 +248,7 @@ def frame(t):
     post += "window.FIREHAND='r';window.FIREDIR=%s;window.FIREEND=%.2f;window.SMOKEC=new __S.T.Vector3(0,1.0,%.3f);FIRE(2,%s);" % (J(fd), FI1, WALLZ + 0.05, 'null' if t < FI0 or t > FI0 + FI1 + 1.8 else '%.3f' % (t - FI0))
     post += "DOOR(%.4f,%.3f);GAP(%.4f,%.3f);EYES(%.3f,%.3f,%s);" % (doorp(t), doorg(t) if t >= DR0 else 0, gapw(t), float(os.environ.get('GAPB', 0.1)), *eyes(t), J(EYEP))
     if c[2][0] == 'aim': _, i, off, tdy, fov = c[2]; post += "AIM(%d,'head',%s,%s,%s);" % (i, json.dumps(off), tdy, fov); cam, tg, fov = [0, 1, 3], [0, 1, 0], fov
+    elif c[2][0] == 'aim2': _, i, j, k, ang, d, cy, fov = c[2]; post += "AIM2(%d,%d,%s,%s,%s,%s,%s);" % (i, j, k, ang, d, cy, fov); cam, tg, fov = [0, 1, 3], [0, 1, 0], fov
     elif c[2][0] == 'ep1b': post += "AIML(0,'head',[-0.2,0.0,0.75],0,26);"; cam, tg, fov = [0, 1, 3], [0, 1, 0], 26
     else:
         _, cam, tg, fov = c[2]; dr = 0.04 * u; cam = cam + (tg - cam) * dr

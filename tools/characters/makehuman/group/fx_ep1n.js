@@ -16,3 +16,9 @@ window.LEGX=(i,s,k)=>{use(i);k=k??1;const sg=s=='l'?1:-1;wdir('thigh_'+s,[-sg*0.
 window.REST=(i)=>{use(i);const {BB,T,g2}=__S;g2.updateWorldMatrix(true,true);const wp=n=>{BB[n].updateWorldMatrix(true,false);return BB[n].getWorldPosition(new T.Vector3())};
   const fw=new T.Vector3(0,0,1).applyQuaternion(g2.getWorldQuaternion(new T.Quaternion()));
   for(const s of ['l','r']){const sg=s=='l'?1:-1;const t=wp('thigh_'+s).lerp(wp('calf_'+s),0.62).add(fw.clone().multiplyScalar(0.02));t.y+=0.06;ARMTO(i,s,t.toArray(),'relax',[sg,-0.6,-0.4],[0,-0.3,1])}};
+// 두 사람 샷(2026-12-13 감독12): i·j 머리 뼈 가운데를 보고 off만큼 떨어진 곳에서
+window.AIM2=(i,j,k,ang,d,cy,fov)=>{const {T}=__S;const hp=n=>{use(n);__S.g2.updateWorldMatrix(true,true);return __S.BB.head.getWorldPosition(new T.Vector3())};
+  const fw=n=>{use(n);return new T.Vector3(0,0,1).applyQuaternion(__S.g2.getWorldQuaternion(new T.Quaternion()))};
+  const a=hp(i),b=hp(j),v=a.clone().add(b).multiplyScalar(0.5);const u=a.clone().sub(b);u.y=0;u.normalize();const fm=fw(i).add(fw(j));fm.y=0;fm.normalize();
+  const f=u.multiplyScalar(k).add(fm);f.y=0;f.normalize().applyAxisAngle(new T.Vector3(0,1,0),ang*Math.PI/180).multiplyScalar(d);
+  window.__AIM={c:[v.x+f.x,v.y+cy,v.z+f.z],t:[v.x,v.y+cy,v.z],fov}};
