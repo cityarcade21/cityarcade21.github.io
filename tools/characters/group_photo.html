@@ -104,6 +104,7 @@ function solveArm(K,W,s,g,t,act,u){const G=target(K,s,g);if(!G){W['p'+s]=null;re
 // 스키닝된 몸의 가장 낮은 점(모델 좌표, root 기준). 앉기·눕기 자세에서 땅에 닿게 하려고 쓴다
 const _v=new T.Vector3();function lowY(K){K.root.updateMatrixWorld(true);const inv=new T.Matrix4().copy(K.root.matrixWorld).invert();let lo=1e9;K.root.traverse(m=>{if(!m.isSkinnedMesh)return;const P=m.geometry.attributes.position,st=Math.max(1,P.count/4000|0);
   for(let i=0;i<P.count;i+=st){_v.fromBufferAttribute(P,i);(m.applyBoneTransform||m.boneTransform).call(m,i,_v);_v.applyMatrix4(m.matrixWorld).applyMatrix4(inv);if(_v.y<lo)lo=_v.y}});return lo}
+for(const o of S.people||[])if((o.swim||S.swim)&&WHO[o.id])WHO[o.id].file='../../tools/characters/_swim/'+o.id+'/m.json';   // 비키니(2026-12-13 비키니5): tools/characters/swim_build.py로 만든 옷 뺀 모델
 const info=[],PP=[];   // PP: 영상(group_video.js)이 인물을 움직이려고 쓰는 것
 for(const o of S.people||[]){const id=o.id;if(!WHO[id]){info.push([id,'없음']);continue}const W=Object.assign({},WHO[id],o.ik?{fin:7,fins:null}:{},o.w||{},{_x:o.head||o.spine||o.legs||o.pel||o.hip||o.cl||o.hand||o.flat?{head:o.head,spine:o.spine,legs:o.legs,pel:o.pel,hip:o.hip,cl:o.cl,hand:o.hand,flat:o.flat}:null}),M=await load(id),K=build(M,W);K.M=M;const t=o.t||0,act=o.act||null,u=o.u||0,row=o.row||0,er={};
   poseX(K,W,t,act,u);K.root.updateMatrixWorld(true);
