@@ -270,3 +270,4 @@
 - 다시 찍기: `rebuild_models.sh <S>` → `<S>/v1n`에 ep1n_lines.json을 lines.json, Kokoro 링크, tts.py → `FXL="wrist.js gest_hands.js fx_ep2.js fx_ep3.js wake.js haircol.js fx_ep1n.js" bash render_ep.sh 1n <S>`. 시험 몇 장은 `python3 ep1n.py out.json <S>/v1n t1,t2` → mk_ep1.py(HELPX 같은 목록) → group.js
 - 남은 흠: 문틈 눈 컷 벽이 밝게 뜸, "Fire!" 불 컷은 뒤에서라 세리나 얼굴 안 보임, 세리나가 케이 쪽으로 고개 돌릴 때 상체 비틀림
 - 사용자에게 번호로 물을 것: 1 2화 "열쇠" 스크린샷부터(권장) 2 1화 남은 흠 3 인스타판(가린 판) 1화 4 전부 다. 대본은 짓고 보여 준 뒤, 장면은 스크린샷부터(사용자 "스샷부터")
+- **감독판만 찍는다**(2026-12-13 감독12, 사용자): 감독판 작업에서는 감독판만 만들고, 인스타판(가린 판)은 보기·제안·언급 모두 하지 않는다
