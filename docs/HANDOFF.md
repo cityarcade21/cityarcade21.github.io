@@ -762,10 +762,12 @@
 - three.js: MIT License (`lib/THREE-LICENSE`)
 - 지도: NYC Open Data(뉴욕시 공개 데이터). 시작 화면에 출처 표시가 있다
 
-## 세리나·K 릴스 (2026-12-13, 이 세션)
+## 세리나·K 릴스 (2026-12-13, 세리나케이2 → 세리나케이3)
 
-- 릴스 1(7초) `tools/characters/reel_serena_kay.js`, 릴스 2(15초) `reel_serena_kay2.js`, 릴스 3(약 17.5초, 미리보기까지) `reel_serena_kay3.js`. 배경은 3D 침실 `reel_room3d.js`(빈 벽, 침대 일부)
-- 세리나 코트 앞자락 실제로 벌리기 `tools/characters/coat_open.js`(2026-12-13 13시 32분 다듬음: 삼각형 지우기 끔 `CUT:0`, 배 위 홈 없앰, 어깨 고정 `Y2 4.75·Y3 5.5`, 손가락 굽힘. 남은 흠: 다 열었을 때 어깨 옆 앞자락 끝이 얇게 펄럭임). 순서 사진 `coat_open_seq.js`. 맨몸 사진은 커밋하지 않음
-- 목소리는 kokoro-onnx로 스크래치에서 만듦(파일 머리말에 문장·목소리 적힘). 새 세션은 venv·모델을 다시 받아야 함(tools/voice/jack_lines.py 머리말)
-- 다음 할 일(세리나케이2 세션으로 넘김): 사용자에게 보기로 물은 것 — 1 릴스 3 스토리보드를 바뀐 코트로 다시 찍기(권장) 2 다 열었을 때 어깨 옆 펄럭임 다듬기 3 릴스 3 영상 만들기 4 전부. 사용자가 고르기 전에는 진행하지 않음
-- 릴스 3 대사: 세리나 "Were you just looking at my chest? My chest isn't small." / K "I didn't look. What are you talking about?" / 세리나 "Wanna see?"(코트 벌림, 가슴은 K에 가림, 세리나는 K 얼굴·K는 가슴을 봄) / K "Oh my God! Don't! Put it back on, quick!" / 세리나 "Your turn! Show me yours!"(달려듦) / K "No way!"(가슴 가리며 물러섬). 목소리 K af_bella 1.05(외침 1.1), 세리나 af_sarah 1.0
+- 릴스 1(7초) `tools/characters/reel_serena_kay.js`, 릴스 2(15초) `reel_serena_kay2.js`, 릴스 3(약 21초) `reel_serena_kay3.js`. 배경 3D 침실 `reel_room3d.js`
+- 코트 벌리기 `tools/characters/coat_open.js`: 70%만 열기(MAX 29.4), 양면 그리기(안쪽 뚫림 없음), `CoatOpen.hold`로 손 전체(주먹 [90,95,100,105]·엄지 감싸기 `thumb`)가 깃 끝을 실제로 쥠(못 닿은 만큼 자락을 손 쪽으로 당김). 릴스3은 열림 0~1 다섯 칸 잡기 표 `P.GT`
+- 릴스3 현재 상태: 호흡 1.5배(`SLOW`), 둘이 늘 서로 바라봄(`aim`), 코트 열린 동안 K는 세리나 가슴을 봄, 첫 두 컷 상체샷(Eu·Ku), "Wanna see?" 얼굴 컷(Ec2, 시선 줄 위 카메라), K "Oh my God" 때 세리나 뒷모습까지 전신 풀샷(F), 자막 이름 없음·맨 아래(CLAUDE.md 규칙)
+- 눈 시점 영상: `FORCE=PK HIDE=kay`(K 눈, 세리나와 늘 8.4 거리, K 몸 숨김), `FORCE=PE`(세리나 눈). PK2·PE2는 얼굴 가까이판(사용자가 1개씩만 원해 안 씀)
+- 목소리: `tools/voice/reel3_lines.py 모델폴더 출력폴더`(venv·모델은 jack_lines.py 머리말대로 새로 받기)
+- 만들기: 서버를 저장소 뿌리에서 `python3 -m http.server 8802`로 켜고 `node tools/characters/reel_serena_kay3.js 저장.mp4 목소리폴더`. 미리보기는 `ONLY=초,초 SEC=1`. 끝나면 서버 끄기
+- 다음 할 일(세리나케이3 세션): 릴스3 영상 만들기. 사용자에게 마지막으로 물은 보기는 1 본·K눈·세리나눈 3개 2 본 영상만 3 "Wanna see?"도 상체샷 4 전부였고, 사용자는 "세리나케이3에서 영상만들기"라고만 답함
