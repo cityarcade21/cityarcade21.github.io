@@ -22,7 +22,7 @@ if SLOW != 1:
 else: CUTS, SND = CUTS0, SND0
 UCAMS = {3: 2000, 4: 2100, 5: 2200, 6: 2000}   # 상체 컷 사람
 UB = [(0, 0), (30, 0), (-30, 0), (50, 0), (-50, 0)]   # 몸 방향 기준 각도
-UD = [1.5, 1.9]
+UD = [1.0, 1.25]
 import math
 HEAD = [[round(1.0 * math.sin(math.radians(a)), 2), 0.05, round(1.0 * math.cos(math.radians(a)), 2)] for a in range(0, 360, 45)]   # 얼굴·어깨 가까이(motion_video.py와 같음)
 def vf(f): return round(2 * math.degrees(math.atan(math.tan(math.radians(f / 2)) * (405 / 525) / (1080 / 1920))), 1)
@@ -43,7 +43,7 @@ if __name__ == '__main__':
         for n, (t0, t1, _) in enumerate(CUTS):
             k = max(3, int((t1 - t0) / float(os.environ.get('STEP', 0.167))))   # STEP=0.0417: 24fps 모두
             if os.environ.get('CUTS_ONLY') and n not in eval(os.environ['CUTS_ONLY']): continue
-            cs = [UCAMS[n] + 10 * d + r for d in range(len(UB)) for r in range(len(UD))] if CUTS[n][2] == 'U' else (CAMS if SLOW == 1 or n < 3 else [0, 128, 129, 130, 131, 132, 133, 134, 135, 117])
+            cs = [UCAMS[n] + 10 * d + r for d in range(len(UB)) for r in range(len(UD))] + [1000 + (UCAMS[n] - 2000) // 10 + d for d in (0, 1, 7)] if CUTS[n][2] == 'U' else (CAMS if SLOW == 1 or n < 3 else [0, 128, 129, 130, 131, 132, 133, 134, 135, 117])
             for c in eval(os.environ['VCAMS']) if os.environ.get('VCAMS') else cs:
                 for j in range(k + 1):
                     t = min(t0 + (t1 - t0) * j / k, T - 0.01); fr.append(M.frame(t, cam(c, t, t0, t1))); idx.append([n, c, t])
