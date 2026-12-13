@@ -29,7 +29,7 @@ const names=ONLY?ONLY.split(','):Object.keys(P).filter(n=>!P[n].skip);
 const sizes=[];for(let i=0;i<names.length;i++)sizes.push(i%25<15?1:i%25<22?2:3);
 const cnt=Object.fromEntries(IDS.map(i=>[i,0]));
 const LONG={bess:1,ember:1};   // 긴 치마·긴 옷: 다리 동작을 하면 옷 때문에 무릎 꿇은 것처럼 보인다(1차 지적). 베스는 앉기도 빼기(치마가 의자를 덮어 서 있는 것처럼 보임)
-let recent=[];const scenes=names.map((nm,i)=>{const d=P[nm],ok=IDS.filter(id=>!(LONG[id]&&d.skirt===0)&&!(id==='bess'&&d.seat)&&!(id==='deepdark'&&d.coat===0)),c=[];if(d.solo)sizes[i]=1;
+let recent=[];const scenes=names.map((nm,i)=>{const d=P[nm],ok=IDS.filter(id=>!(LONG[id]&&d.skirt===0)&&!(id==='bess'&&d.seat)&&!(id==='deepdark'&&d.coat===0)&&!(id==='kay'&&/fold/.test(JSON.stringify(d.p.ik||{})))),c=[];if(d.solo)sizes[i]=1;
   for(let k=0;k<sizes[i];k++){const pool=ok.filter(id=>!c.includes(id)).sort((a,b)=>(cnt[a]+(recent.includes(a)?8:0))-(cnt[b]+(recent.includes(b)?8:0))||R()-.5);c.push(pool[0]);cnt[pool[0]]++}recent=[...c,...recent].slice(0,5);return make(i,nm,c.map(id=>d.no&&d.no.includes(id)?d.alt:id))});   // no·alt: 그 사람만 바꿈(차례 세기는 그대로 두어 다른 장이 바뀌지 않게)   // recent: 바로 앞 장에 나온 사람은 미룸(2차: 베스가 5장 잇달아 나옴)
 fs.mkdirSync(OUT,{recursive:true});const sp=path.join(OUT,'_spec.json');fs.writeFileSync(sp,JSON.stringify(scenes));console.log('인물별 장 수',JSON.stringify(cnt));
 if(!process.env.NORUN)execFileSync('node',[path.join(__dirname,'scene_photo.js'),sp,OUT],{stdio:'inherit',env:{...process.env,W:process.env.W||'1080',H:process.env.H||'1350'}});

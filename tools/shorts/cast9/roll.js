@@ -7,10 +7,11 @@ const W=path.resolve(process.argv[2]),PORT=process.env.PORT||8802,T=JSON.parse(f
 const POS={oak:[-3,-14,5],deepdark:[5,-11,-12],blackred:[-7.5,-9,15],navis:[1.5,-6,-5],jack:[-4.5,-3,12],ember:[6.5,-2,-15],kay:[-1.2,2,6],bess:[4.2,4,-10],pixie:[-6,5,14]};
 const CALM={pixie:{},blackred:{l:'hip',r:'hip'},oak:{l:'hip',r:'hip'},deepdark:{},jack:{l:'hip'},navis:{l:'hip',r:'hip'},ember:{l:'hip'},kay:{l:'clasp',r:'clasp'},bess:{l:'skirt',r:'skirt'}};
 // 손동작(2026-12-12 사용자: "꼼짝 않고 있으니 어색, 가끔 움직이고 손동작도"). 줄 번호: [[대사 안 비율, {팔}],..] → 대사 끝 0.3초 뒤 평소 자세로
-const GEST={0:[[.05,{r:'fwd'}],[.6,{l:'fwd',r:'fwd'}]],2:[[0,{r:'fwd'}]],3:[[0,{l:'shrug',r:'shrug'}]],4:[[.3,{l:'hip'}]],5:[[0,{l:'point'}]],6:[[0,{l:'fold',r:'fold'}]],
+const GEST={0:[[.05,{r:'fwd'}],[.6,{l:'fwd',r:'fwd'}]],2:[[0,{r:'fwd'}]],3:[[0,{l:'shrug',r:'shrug'}]],4:[[.3,{l:'hip'}]],5:[[0,{l:'point'}]],6:[[0,{l:'hip',r:'hip'}]],
  7:[[0,{l:'wave'}],[.5,{l:'chest'}]],8:[[0,{l:'fold',r:'fold'}]],9:[[0,{l:'wave'}]],11:[[.45,{r:'chin'}]],12:[[0,{r:'fwd'}]],13:[[0,{l:'fold',r:'fold'}]],14:[[0,{r:'fwd'}]],
  15:[[.3,{r:'fwd'}]],16:[[0,{l:'fold',r:'fold'}]],17:[[.05,{r:'chest'}],[.5,{r:'fwd'}]],18:[[0,{l:'clasp',r:'clasp'}]],19:[[0,{l:'hip',r:'hip'}],[.5,{l:'present',r:'chest'}]],20:[[0,{l:'fwd',r:'fwd'}]],21:[[0,{r:'fwd'}]]};
 // 듣는 사람: 가끔 자세 바꿈·반응 [대사 번호, 그 대사 시작에서 몇 초, 인물, {팔}|'alt'] (빈 {}는 평소 자세로)
+const NOFOLD={kay:1};   // 케이는 팔짱(fold) 금지(2026-12-13 사용자: 팔 엇갈림이 이상함)
 const ALT={pixie:{l:'hip'},blackred:{l:'fold',r:'fold'},oak:{l:'clasp',r:'clasp'},deepdark:{l:'hip'},jack:{l:'hip',r:'hip'},navis:{l:'fold',r:'fold'},ember:{l:'fold',r:'fold'},kay:{l:'hip',r:'hip'},bess:{l:'clasp',r:'clasp'}};
 const REACT=[[2,0,'kay',{r:'face'}],[4,-.4,'kay',{}],[3,.4,'navis','alt'],[7,0,'kay','alt'],[8,0,'pixie',{l:'hip'}],[10,0,'jack','alt'],[11,0,'ember','alt'],[13,0,'bess',{r:'face'}],[15,0,'bess',{}],
  [14,0,'navis',{}],[16,.3,'deepdark',{l:'hip',r:'hip'}],[17,0,'jack',{}],[17,0,'ember',{}],[17,.3,'kay',{r:'chin'}],[18,.5,'blackred','alt'],[19,0,'kay',{}]];
@@ -31,7 +32,7 @@ function feats(file){const pcm=execFileSync('ffmpeg',['-v','error','-i',file,'-a
 const EV={};for(const id in POS)EV[id]=[];
 T.lines.forEach((l,k)=>{const g=GEST[k];if(!g)return;const d=l.e-l.s;for(const [f,a] of g)EV[l.id].push([l.s-.15+f*d,a]);const nx=T.lines[k+1];if(!(nx&&nx.id===l.id&&GEST[k+1]))EV[l.id].push([l.e+.3,{}])});
 for(const [k,o,id,a] of REACT)EV[id].push([T.lines[k].s+o,a==='alt'?ALT[id]:a]);
-const MV=MOVE.map(([k,o,id,ty,a,b])=>({id,t:T.lines[k].s+o,ty,a,b})),FL={t:T.lines[FLY].s+.35,d:1.7},WV=[T.lines[WAVE[0]].s,T.lines[WAVE[0]].e];for(const id in EV)EV[id].sort((a,b)=>a[0]-b[0]);
+const MV=MOVE.map(([k,o,id,ty,a,b])=>({id,t:T.lines[k].s+o,ty,a,b})),FL={t:T.lines[FLY].s+.35,d:1.7},WV=[T.lines[WAVE[0]].s,T.lines[WAVE[0]].e];for(const id in EV){if(NOFOLD[id])EV[id]=EV[id].map(([t,g])=>[t,Object.fromEntries(Object.entries(g).map(([s,v])=>[s,v==='fold'?'hip':v]))]);EV[id].sort((a,b)=>a[0]-b[0]);}
 const people=Object.entries(POS).map(([id,[x,z,yaw]],n)=>({id,x,z,y:0,yaw,t:n*.9,w:{fin:7,fins:null},head:[0,-yaw*.6,0]}));
 const scene={people,title:'',cam:{z:100,y:31,ly:12.5,fov:19}};
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:540,height:960},deviceScaleFactor:2});
