@@ -345,7 +345,7 @@ async function loadKay(){
    if(!on){A.array.set(U.si0);B.array.set(U.sw0);A.needsUpdate=B.needsUpdate=true;continue}
    let C=U.cv;if(C===undefined){C=U.cv=null;const SI=U.si0,SW=U.sw0,P=g.attributes.position.array,n=A.count;let skip=false,cr=0;
     for(let v=0;v<SI.length;v++)if(ci.has(SI[v])&&SW[v]>.3){skip=true;break}
-    if(!skip){for(let v=0;v<P.length;v+=3)if(Math.abs(P[v])<.25&&P[v+2]>-.5&&P[v+2]<.8&&P[v+1]<hy)cr++;skip=cr>20}
+    if(!skip){for(let v=0;v<P.length;v+=3)if(Math.abs(P[v])<.25&&P[v+2]>-.5&&P[v+2]<.8&&P[v+1]<hy)cr++;skip=cr>20;U.crotch=skip}
     if(!skip){const AI=SI.slice(),AW=SW.slice();let cnt=0;
      for(let v=0;v<n;v++){const o4=4*v;let q=0;const sl4=[];for(let j=0;j<4;j++){const b=AI[o4+j];if(b==pv||b==ti.l||b==ti.r){q+=AW[o4+j];sl4.push(j)}}
       if(q<.05)continue;cnt++;const x=P[3*v],y=P[3*v+1],z=P[3*v+2],fz=sm((z-hz+.1*ln)/(.3*ln)),H=sm((hy+lerp(.05,.3,fz)*ln-y)/(lerp(.5,.3,fz)*ln))*q,shL=sm((sl*x+hw*.8)/(hw*1.6));
@@ -355,6 +355,8 @@ async function loadKay(){
       const val=[q-H,H*shL,H*(1-shL)];free.slice(0,3).forEach((j,i)=>{AI[o4+j]=need[i];AW[o4+j]=val[i]})}
      if(cnt>50)C=U.cv={AI,AW}}}   // 골반·허벅지에 붙은 점이 거의 없는 조각(구두 등)은 그대로
    if(!C)continue;any=true;A.array.set(C.AI);B.array.set(C.AW);A.needsUpdate=B.needsUpdate=true}
+  // 가랑이 있는 옷(반바지 등)을 함께 입었으면 아무것도 바꾸지 않음: 티 밑단만 바뀌어도 반바지 속 허벅지 면을 다시 그려 살이 반바지를 뚫고 보였음(2026-12-13 춤대결4)
+  if(on&&worn.some(me=>me.geometry.userData.crotch)){for(const me of worn){const g=me.geometry,U=g.userData;if(U.si0){g.attributes.skinIndex.array.set(U.si0);g.attributes.skinWeight.array.set(U.sw0);g.attributes.skinIndex.needsUpdate=g.attributes.skinWeight.needsUpdate=true}}any=false}
   // 옷 속에 숨긴 몸 면 중 허벅지·종아리 면은 다시 그림: 무릎을 굽혀 밑단이 들리면 숨긴 면의 들쭉날쭉한 경계가 구멍처럼 보였음(K.leg의 show와 같은 방식, 양쪽 다리)
   if(K._hd){on=any;const hd=K._hd,SI=bodyG.attributes.skinIndex.array,SW=bodyG.attributes.skinWeight.array,bi=new Set(['thigh_l','thigh_r','calf_l','calf_r'].map(n=>bones.indexOf(BB[n]))),w=v=>{let a=0;for(let j=0;j<4;j++)if(bi.has(SI[4*v+j]))a+=SW[4*v+j];return a},BP=bodyG.attributes.position.array,hy0=M.bones.find(b=>b.name=='thigh_l').head[1],lk=hy0-M.bones.find(b=>b.name=='calf_l').head[1];let hem=9;for(const me of worn){const P=me.geometry.attributes.position.array;for(let v=0;v<P.length;v+=3)if(P[v+1]<hem&&P[v+1]>hy0-lk*1.05)hem=P[v+1]}const yk=Math.max(hy0-.4*lk,hem+.3*lk);   // 허벅지 위쪽(사타구니·엉덩이 주름)은 치마가 늘 덮으므로 숨긴 채로(다시 그리면 주름에서 살이 비침). 짧은 치마는 밑단(hem) 위 0.3 허벅지 길이까지 다시 그림. 사타구니(허벅지 몫이 작은 면)는 숨긴 채로
    const ix=[];for(let f=0;f<hd.length;f++)if(!hd[f]||(on&&BP[3*bodyIdx[3*f]+1]<yk&&Math.min(w(bodyIdx[3*f]),w(bodyIdx[3*f+1]),w(bodyIdx[3*f+2]))>.6))ix.push(bodyIdx[3*f],bodyIdx[3*f+1],bodyIdx[3*f+2]);bodyG.setIndex(ix);K._lsh=false} };

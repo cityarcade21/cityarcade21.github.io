@@ -1177,3 +1177,4 @@
 - 2026-12-13 어려운 일 세션을 17 → 18로 옮김(CLAUDE.md·HANDOFF)
 - 2026-12-13 춤대결3: 대결 릴스 겉 디자인 영어판 시안 A(Neon Arcade) 적용, 글꼴 tools/room1009/fonts/
 - 2026-12-13 춤대결3: 케이 VS 세리나 대결 릴스(CHR=ember 끼워 넣기), 케이 흰 크롭티+핑크 요가 반바지 crop.json(목록 밖)
+- 2026-12-13 춤대결4: K.cover 가랑이 옷 함께면 건너뜀(반바지 허벅지 뚫림), hipdance2_video.js PREJS, duel_fix_ember.js·duel_fix_kay_tee.js
