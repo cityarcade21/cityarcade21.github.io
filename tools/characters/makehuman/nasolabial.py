@@ -55,19 +55,21 @@ def run(src, dst, k=0.8, it=6, sig=55, dbg=None):
         for lam in (0.6, -0.62):
             L = np.array([Q[list(nb[i])].mean(0) - Q[i] for i in act])
             Q[act] += (lam * W[act])[:, None] * L
-    # 법선 다시(움직인 점과 그 이웃만)
-    fn = np.cross(Q[T[:, 1]] - Q[T[:, 0]], Q[T[:, 2]] - Q[T[:, 0]])
-    VN = np.zeros((G, 3))
-    for j in range(3): np.add.at(VN, T[:, j], fn)
-    VN /= np.linalg.norm(VN, axis=1, keepdims=True) + 1e-12
-    ch = set(act.tolist())
-    for i in act: ch |= nb[i]
+    # 법선: 원래 법선에 "모양이 바뀐 만큼"만 더함(새로 계산해 바꾸면 원래 법선과 어긋나 얼룩이 생김, 픽시 턱)
+    Q0 = Q.copy(); Q0[g] = P
+    def vnorm(X):
+        fn = np.cross(X[T[:, 1]] - X[T[:, 0]], X[T[:, 2]] - X[T[:, 0]])
+        VN = np.zeros((G, 3))
+        for j in range(3): np.add.at(VN, T[:, j], fn)
+        return VN / (np.linalg.norm(VN, axis=1, keepdims=True) + 1e-12)
+    DN = vnorm(Q) - vnorm(Q0)
     N = np.array(m['n'], float).reshape(-1, 3) if 'n' in m else None
     moved = 0
     for i in range(n):
         if W[g[i]] > 0.01:
             m['pos'][i] = [round(float(x), 5) for x in Q[g[i]]]; moved += 1
-        if N is not None and g[i] in ch: N[i] = VN[g[i]]
+        if N is not None and np.abs(DN[g[i]]).max() > 1e-4:
+            v = N[i] + DN[g[i]]; N[i] = v / (np.linalg.norm(v) + 1e-12)
     if N is not None: m['n'] = [round(float(x), 2) for x in N.ravel()]
     json.dump(D, open(dst, 'w'), separators=(',', ':'))
     print(dst, '움직인 점', moved, '최대 이동', round(float(np.abs(Q - np.array([P[np.where(g == j)[0][0]] for j in range(G)])).max()), 4))
