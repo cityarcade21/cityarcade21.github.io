@@ -15,10 +15,12 @@ for name, body, fm in [('doze', DOZE, lambda i: [['blink', 1]]), ('awake', HUGC,
     E.S(name, PSF, [M.bd(body, fm(i)) for i in range(3)], [0, 1, 3], [0, 1, 0], 40, ['HUGH(%d);' % i for i in range(3)] + ["window.__SITF=[1,1,1];"])
 M.KN = list(M.KEYS)
 # 사람마다 (시작, 끝, 키A, 키B, 팔 앞서기): 케이 → 베스 → 세리나 차례로 깸, 5.5초부터 셋이 일어섬
-M.SEG = {0: [(1.6, 2.4, 'doze', 'awake', 1.0), (5.6, 6.4, 'awake', 'prep', 1.6), (6.4, 7.3, 'prep', 'kneel', 1.6), (7.3, 8.4, 'kneel', 'stand', 1.6)],
-         1: [(2.6, 3.4, 'doze', 'awake', 1.0), (5.8, 6.6, 'awake', 'prep', 1.6), (6.6, 7.5, 'prep', 'kneel', 1.6), (7.5, 8.6, 'kneel', 'stand', 1.6)],
-         2: [(3.4, 4.2, 'doze', 'awake', 1.0), (5.5, 6.3, 'awake', 'prep', 1.6), (6.3, 7.2, 'prep', 'kneel', 1.6), (7.2, 8.3, 'kneel', 'stand', 1.6)]}
+LEADS = float(os.environ.get('LEADS', 1.6))   # 한 무릎→섬 팔 앞서기
+M.SEG = {0: [(1.6, 2.4, 'doze', 'awake', 1.0), (5.6, 6.4, 'awake', 'prep', 1.6), (6.4, 7.3, 'prep', 'kneel', 1.6), (7.3, 8.4, 'kneel', 'stand', LEADS)],
+         1: [(2.6, 3.4, 'doze', 'awake', 1.0), (5.8, 6.6, 'awake', 'prep', 1.6), (6.6, 7.5, 'prep', 'kneel', 1.6), (7.5, 8.6, 'kneel', 'stand', LEADS)],
+         2: [(3.4, 4.2, 'doze', 'awake', 1.0), (5.5, 6.3, 'awake', 'prep', 1.6), (6.3, 7.2, 'prep', 'kneel', 1.6), (7.2, 8.3, 'kneel', 'stand', LEADS)]}
 SHOT = [1.0, 2.4, 4.6, 6.3, 7.5, 9.0]   # 졸음 · 케이 깸 · 셋 다 깸 · 무릎 세움 · 한 무릎 · 섬
+if os.environ.get('SHOTT'): SHOT = [float(x) for x in os.environ['SHOTT'].split(',')]   # 극장4: 한 다리 짚고 일어서기 순차 10장 SHOTT=6.0,6.3,..,8.7
 WV = [([0.1, 1.9, 3.6], [0.05, 0.6, -0.2], 62), ([0.1, 1.3, 3.8], [0.05, 0.6, -0.2], 60), ([-1.9, 1.6, 2.9], [0.0, 0.6, -0.2], 62), ([1.9, 1.6, 2.9], [0.0, 0.6, -0.2], 62), ([0.1, 1.0, 3.3], [0.05, 0.55, -0.2], 64)]
 import math   # 넓은 카메라 둘레 후보 더(앞쪽 -60~60도, 높이 1.4·2.0·2.6)
 WV += [([round(3.4 * math.sin(math.radians(a)), 2), y, round(3.4 * math.cos(math.radians(a)) - 0.2, 2)], [0.0, 0.6, -0.2], 62) for y in (1.4, 2.0, 2.6) for a in range(-60, 61, 20)]
