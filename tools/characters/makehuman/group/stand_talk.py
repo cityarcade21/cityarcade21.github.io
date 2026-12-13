@@ -1,6 +1,6 @@
 # 1화 서서 가리고 대화 15초(극장5, 사용자: "그냥 서서 가리고 시작 / 어떻게 된거야 / 픽시의 장난이군 / 어떻게하지 / 잭이 어떻게하겠지(케이) / 다양한 포즈 각도 근접샷으로 15초")
 # 대사(영어, 목소리 tts.py): 베스 What happened? · 세리나 This is Pixie's prank. · 베스 What do we do? · 케이 Jack will figure something out.
-# 셋 다 선 채 가림(motion_ep1 STC, 베스 가슴은 BSTC 값) — 시선·표정·몸 기울기가 다른 선 키 여럿을 BLEND로 잇고, 말하는 사람 입은 TALK(목소리 세기)
+# 셋 다 선 채 가림(motion_ep1 STC, 베스 가슴은 BSTC 값. 손·무릎 기본값은 아래 D_CRO·D_CH·D_LEGS·D_KNEE, 예전 값은 STAND_OLD=1) — 시선·표정·몸 기울기가 다른 선 키 여럿을 BLEND로 잇고, 말하는 사람 입은 TALK(목소리 세기)
 # 1) EXPO=1 python3 stand_talk.py <makehuman> <S>/ss.json search <목소리 폴더>   → group.js(1080×1920) → 컷마다 노출 0·가림 없는 카메라
 # 2) python3 stand_talk.py <makehuman> <S>/sr.json render <목소리 폴더> stand_talk_pick.json → group.js → python3 stand_talk.py - <S>/out.wav sound <목소리 폴더> → 자막 합치기
 import json, os, sys, math, glob
@@ -15,11 +15,17 @@ WHO = {'kay': 0, 'bess': 1, 'se': 2}
 LS = json.loads(os.environ.get('LS', '[2.0, 5.0, 8.0, 11.0]'))   # 대사 시작
 PS = M.PS
 H = [[p[0], 1.5, p[1]] for p in PS]   # 머리 자리
+# 기본값(어려운 일 23, 2026-12-13): 전신 정면·±45도 54장(시각 6개)+90장(시각 10개) 노출 0인 값. STAND_OLD=1이면 예전 기본값(극장6·7 영상을 찍은 값)
+OLD = os.environ.get('STAND_OLD') == '1'
+D_CRO = '[null,null,null]' if OLD else '[{"ax":1,"dx":-0.562,"dy":0.697,"dz":0.154,"tx":0.233,"tz":0.264,"ux":0.003,"c":-12.66,"pa":85.232,"cl":-9.563,"cf":11.722,"c4":-11.556,"sp":-10.5},{"ax":1,"dx":0.305,"dy":0.796,"dz":0.245,"tx":-0.019,"tz":0.282,"ux":-0.037,"c":-11.604,"pa":98.006,"cl":-9.152,"cf":9.289,"c4":-11.945,"sp":-13.587},{"ax":1,"dx":0.264,"dy":0.556,"dz":0.166,"tx":0.098,"tz":0.24,"ux":-0.026,"c":-12.584,"pa":62.701,"cl":-10,"cf":12,"c4":-4.909,"sp":-12.282}]'
+D_CH = '[null,null,null]' if OLD else '[{"dx":0.12,"dy":0.02,"dz":-0.11},{"dx":0.12},{"dx":0.12,"dy":0,"dz":-0.05}]'
+D_LEGS = '[0,0,0]' if OLD else '[3,3,3]'
+D_KNEE = '[null,null,null]' if OLD else '[[14,-2,30,45,10,"l",35],[14,-2,30,45,10,"l",35],[14,-2,30,45,10,"l",35]]'
 STC = [list(c) for c in M.STC]
 STC[1] = [('r', 'chest', json.loads(os.environ.get('BSTC', '{"dy":0.04,"dz":-0.03,"hand":"coverflat"}'))), STC[1][1]]
-for i, o in enumerate(json.loads(os.environ.get('CRO', '[null,null,null]'))):   # 아래 가리기 손(전신 컷에서 세리나 손가락 틈)
+for i, o in enumerate(json.loads(os.environ.get('CRO', D_CRO))):   # 아래 가리기 손(전신 컷에서 세리나 손가락 틈)
     if o is not None: STC[i] = [STC[i][0], (STC[i][1][0], 'crotch', o)]
-for i, o in enumerate(json.loads(os.environ.get('CH', '[null,null,null]'))):   # 가슴 가리기 손 값 덧씌움(dx 바깥쪽으로·dy·dz·hl)
+for i, o in enumerate(json.loads(os.environ.get('CH', D_CH))):   # 가슴 가리기 손 값 덧씌움(dx 바깥쪽으로·dy·dz·hl)
     if o is not None: STC[i] = [(STC[i][0][0], 'chest', dict(STC[i][0][2], **o)), STC[i][1]]
 UP = [0.1, 2.4, -0.3]
 # 키: 사람마다 (시선, 표정, 기울기)
@@ -31,9 +37,9 @@ K = {
     'k4': [(H[1], [['smile', 0.5]], [0.02, 0, 0.02]), (H[0], [['wide', 0.3]], [0, 0, 0]), (H[0], [['aloof', 0.6]], [0, 0, 0])],   # 케이 "Jack will figure something out."
 }
 LEAN = json.loads(os.environ.get('LEAN', '[0,0,0]'))   # 사람마다 윗몸 앞으로 숙임(도)
-LEGS = json.loads(os.environ.get('LEGS', '[0,0,0]'))   # 사람마다 다리 더 모음(도, STANDPOST 5.5도에 더함)
-LEGJS = "window.LEGADD=(i,a)=>{use(i);const {BB,qa,Z}=__S;for(const [n,sg] of [['l',1],['r',-1]]){BB['thigh_'+n].quaternion.multiply(qa(Z,-sg*a));BB['foot_'+n].quaternion.multiply(qa(Z,sg*a))}__S.g2.updateWorldMatrix(true,true)};window.LEGK=(i,n,f,a,k,r,t)=>{use(i);const {BB,qa,X,Y,Z}=__S;const sg=n=='l'?1:-1;BB['thigh_'+n].quaternion.multiply(qa(Z,-sg*a)).multiply(qa(Y,-sg*r)).multiply(qa(X,-f));BB['calf_'+n].quaternion.multiply(qa(X,k));BB['foot_'+n].quaternion.multiply(qa(X,f-k+t)).multiply(qa(Z,sg*a));__S.g2.updateWorldMatrix(true,true)};"
-KNEE = json.loads(os.environ.get('KNEE', '[null,null,null]'))   # 사람마다 한쪽 무릎 넣어 서기 [허벅지 앞으로, 안으로, 무릎 굽힘, 허벅지 안쪽 돌림, 발끝 내림, 다리 'l'|'r'(기본 l: EXPO 점이 x -0.2쪽이라 왼 무릎이 덮음)](도)
+LEGS = json.loads(os.environ.get('LEGS', D_LEGS))   # 사람마다 다리 더 모음(도, STANDPOST 5.5도에 더함)
+LEGJS = "window.LEGADD=(i,a)=>{use(i);const {BB,qa,Z}=__S;for(const [n,sg] of [['l',1],['r',-1]]){BB['thigh_'+n].quaternion.multiply(qa(Z,-sg*a));BB['foot_'+n].quaternion.multiply(qa(Z,sg*a))}__S.g2.updateWorldMatrix(true,true)};window.LEGK=(i,n,f,a,k,r,t,y)=>{use(i);const {BB,qa,X,Y,Z,T}=__S;const sg=n=='l'?1:-1;BB['thigh_'+n].quaternion.multiply(qa(Z,-sg*a)).multiply(qa(Y,-sg*r)).multiply(qa(X,-f));BB['calf_'+n].quaternion.multiply(qa(X,k));BB['foot_'+n].quaternion.multiply(qa(X,f-k+t)).multiply(qa(Z,sg*a));if(y){const F=BB['foot_'+n];F.parent.updateWorldMatrix(true,false);const pq=F.parent.getWorldQuaternion(new T.Quaternion());F.quaternion.premultiply(pq).premultiply(qa(new T.Vector3(0,1,0),sg*y)).premultiply(pq.clone().invert())}__S.g2.updateWorldMatrix(true,true)};"
+KNEE = json.loads(os.environ.get('KNEE', D_KNEE))   # 사람마다 한쪽 무릎 넣어 서기 [허벅지 앞으로, 안으로, 무릎 굽힘, 허벅지 안쪽 돌림, 발끝 내림, 다리 'l'|'r'(기본 l: EXPO 점이 x -0.2쪽이라 왼 무릎이 덮음), 발끝 바깥으로 되돌림(안쪽 돌림 때문에 발끝이 안으로 도는 것을 세로축으로 되돌림)](도)
 # 극장7 대사 판(VAR=C 베스 공주병 · D 케이·잭 떡밥): 키 표정·시선만 바꿈(가리기·몸 그대로)
 VARS = {
     'C': {'k1': [None, (H[2], [['glare', 0.8], ['frown', 0.5]], None), None],   # 베스 "How dare she! I'm a princess!"
@@ -48,7 +54,7 @@ for n, row in VARS.get(os.environ.get('VAR', ''), {}).items():
         if v: K[n][i] = (v[0], v[1], v[2] if v[2] is not None else K[n][i][2])
 for n, ks in K.items():
     st = {i: {'look': [round(x, 3) for x in ks[i][0]], 'fm': ks[i][1], 'lean': [ks[i][2][0] + LEAN[i], ks[i][2][1], ks[i][2][2]]} for i in range(3)}
-    E.S(n, [list(p) for p in PS], [None] * 3, [0, 1, 3], [0, 1, 0], 40, ["LEGADD(%d,%s);" % (i, LEGS[i]) for i in range(3) if LEGS[i]] + ["LEGK(%d,'%s',%s);" % (i, KNEE[i][5] if len(KNEE[i]) > 5 else 'l', ','.join(str(x) for x in (KNEE[i] + [0, 0])[:5])) for i in range(3) if KNEE[i]] + [M.cvjs(i, STC[i]) for i in range(3)] + ["window.__SITF=[0,0,0];"], stand=st)
+    E.S(n, [list(p) for p in PS], [None] * 3, [0, 1, 3], [0, 1, 0], 40, ["LEGADD(%d,%s);" % (i, LEGS[i]) for i in range(3) if LEGS[i]] + ["LEGK(%d,'%s',%s);" % (i, KNEE[i][5] if len(KNEE[i]) > 5 else 'l', ','.join(str(x) for x in (KNEE[i] + [0, 0])[:5] + [KNEE[i][6] if len(KNEE[i]) > 6 else 0])) for i in range(3) if KNEE[i]] + [M.cvjs(i, STC[i]) for i in range(3)] + ["window.__SITF=[0,0,0];"], stand=st)
 M.KEYS = {n: [(PS[i], None, STC[i], ks[i][1], 0) for i in range(3)] for n, ks in K.items()}
 M.KN = list(K)
 def sg(*a): return [(t0, t0 + d, x, y, 1.0) for (t0, d, x, y) in a]   # (시작, 길이, 키A, 키B)
