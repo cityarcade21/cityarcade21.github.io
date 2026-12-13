@@ -2,7 +2,7 @@
 // 사용: 저장소 맨 위에서 python3 -m http.server 8811 --bind 127.0.0.1 켜고
 //   node tools/room1009/hipdance_video.js <저장.mp4> "<쿼리>"   예) "char=bess&fit=suit" (베스), "outfit=slip_01" (케이)
 //   환경: VO='[[초,"소리 주소","자막"],...]'(주소는 room1009/ 기준, 예 ../sfx/bess/shake_0.mp3, voice/dance_1.mp3)
-//        HC='{"sq":40,"ln":26,"hp":16,"rl":12,"tw":7,"sw":.045,"bb":.04,"hy":-.3,"hz":.3}'(무릎·상체 숙임·골반 들기·좌우 기울기·비틀기·옆 밀기·위아래·손 자리)
+//        HC='{"sq":40,"ln":26,"hp":16,"rl":12,"tw":7,"sw":.045,"bb":.04,"hy":-.3,"hz":.34,"bk":20,"bl":26}'(무릎·상체 숙임·골반 들기·좌우 기울기·비틀기·옆 밀기·위아래·손 자리)
 //        CAM='{"d":4.6,"y":1.05,"ly":0.9}'(베스는 키가 커서 이 값), SHOTS=1 이면 7칸 점검 사진(<저장>_s.png), NOCOV=1 이면 치마 처리(K.cover) 끔
 // 소리: 방 음악은 #visit 단추를 눌러 켬(?room=dance), 목소리는 VO. 끝나면 서버 끄기
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),{execFileSync}=require('child_process');
@@ -25,10 +25,10 @@ await p.clock.runFor(1500);
 const now=await p.evaluate(()=>Date.now());await p.clock.pauseAt(now+300);
 await p.evaluate(()=>{window.__T0=performance.now();try{document.getElementById('visit').onclick();for(const id of ['corr','doorL','door','btn','hint','msg','sub','title'])try{document.getElementById(id).style.visibility='hidden'}catch(e){}}catch(e){console.log('room',e.message)}
  const H=H100,FI=FI100,F=F100,f=2.4,S=t=>Math.sin(Math.PI*2*f*t),S2=t=>Math.abs(Math.sin(Math.PI*4*f*t));
- const C=Object.assign({sq:40,ln:26,hp:16,rl:12,tw:7,sw:.045,bb:.04,hy:-.3,hz:.3},window.HC||{});
+ const C=Object.assign({sq:40,ln:26,hp:16,rl:12,tw:7,sw:.045,bb:.04,hy:-.3,hz:.34,bk:20,bl:26},window.HC||{});
  const ik={r:['pelvis',[-.1,C.hy,C.hz],[-1,.2,-.2]],l:['pelvis',[.1,C.hy,C.hz],[1,.2,-.2]]};
  window.__def={k:[{t:700,h:100},{t:800,ik,p:{knee:C.sq,hipPitch:C.hp,spineLow:-C.hp*.5,spine:[C.ln,0,0],head:[-C.ln*.8,0,0],handR:FI.open,handL:FI.open},f:F.grin,h:4300},
-  {t:1000,ry:180,h:4300},{t:1000,ry:360,h:200},{t:800,ik:{},p:{knee:0,hipPitch:0,spineLow:0,spine:[0,0,0],head:[0,0,0]},ry:360,h:200}],
+  {t:1000,ry:180,p:{knee:C.bk,hipPitch:0,spineLow:0,spine:[C.bl,0,0],head:[-C.bl*.8,0,0]},h:4300},{t:900,ry:360,p:{knee:C.sq,hipPitch:C.hp,spineLow:-C.hp*.5,spine:[C.ln,0,0],head:[-C.ln*.8,0,0]},h:200},{t:800,ik:{},p:{knee:0,hipPitch:0,spineLow:0,spine:[0,0,0],head:[0,0,0]},ry:360,h:200}],
   nocov:!!window.NOCOV,o:t=>({hipRoll:C.rl*S(t),hipTwist:C.tw*S(t),dx:C.sw*S(t),dy:C.bb*S2(t),head:[0,0,-C.rl*.3*S(t)]}),ow:[1,3]};
  K.cam=Object.assign(K.cam||{},window.CAM||{d:4.2,y:1.0,ly:.82});
  window.__done=0;play100(window.__def,0).then(()=>window.__done=1);
