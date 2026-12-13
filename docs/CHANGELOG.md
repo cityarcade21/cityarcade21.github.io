@@ -982,3 +982,4 @@
 - 2026-12-13 신체오류수정1: 윙크 표정 제외(사용자 요청), selfie.py wink2 → sexy·pout, group/README 표정 금지에 기록
 - 2026-12-13 감독10: 9화 '불의 주인'·10화 '둘째 문' 대본·도구(ep9/10.py, fx_ep9.js, sub_ep9/10.py, tts 'kw')
 - 2026-12-13 어려운 일 17: 촬영 도구(group) 케이 겨드랑이 앞 접힘 고침 — 기본 자세 주름을 팔 들 때만 펴는 보정 armpit_fix.py + group.js 섞기(rebuild_models.sh에 넣음, 사이트 변화 없음)
+- 2026-12-13 어려운 일 17: 베스 겨드랑이 앞 접힘도 같은 보정(armup_bess.json, 사이트 변화 없음)
