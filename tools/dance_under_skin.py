@@ -51,6 +51,8 @@ if len(sys.argv) > 2:
         leg = [i for i, n in enumerate(bb) if n in ('thigh_l', 'thigh_r', 'calf_l', 'calf_r')]; z2 &= (WW * np.isin(WI, leg)).sum(1)[FB].min(1) > bx[3]
     zone = (zone & ~onG[FB].all(1) if add else np.zeros(len(FB), bool)) | (z2 & ~(inG if len(bx) > 3 else onG[FB].all(1)))
 else: zone = zone & ~onG[FB].all(1)
+if len(sys.argv) > 3:                            # 3번째 인자 'x,y,z': |x|<x, y보다 낮고 z보다 앞인 면은 빼기(가슴 앞: 채운 살이 드레스 앞판을 뚫고 나옴). 예: cocktail '+3,-0.3,1.18,0.6' 1.7,5.4,0.3
+    ex = [float(v) for v in sys.argv[3].split(',')]; zone &= ~((np.abs(cen[:, 0]) < ex[0]) & (cen[:, 1] < ex[1]) & (cen[:, 1] > 2) & (cen[:, 2] > ex[2]))
 keep = zone & np.array([tuple(sorted(f)) not in have for f in FB])
 used = np.unique(FB[keep]); re = -np.ones(len(VB), int); re[used] = np.arange(len(used))
 SI = np.vectorize(lambda x: remap[int(x)])(np.array(bm['skinIndex']).reshape(-1, 4)[used]); SW = np.array(bm['skinWeight'], float).reshape(-1, 4)[used]

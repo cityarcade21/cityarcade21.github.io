@@ -54,13 +54,17 @@ function tuck(O,[jk,sh,bt]){const f=n=>O.meshes.find(m=>m.name===n),J=f(jk),S=f(
   if(S){let jt=-1e9;if(J)for(const p of J.pos)if(p[2]<0&&Math.abs(p[0])<.6&&p[1]>jt)jt=p[1];const I=S.idx,P=S.pos,k=[];for(let t=0;t<I.length;t+=3){const a=P[I[t]],b=P[I[t+1]],c=P[I[t+2]];if(!(a[2]<-.1&&b[2]<-.1&&c[2]<-.1&&Math.max(a[1],b[1],c[1])<jt-.05))k.push(I[t],I[t+1],I[t+2])}S.idx=k}
   if(J&&B){let hem=1e9,zc=0,n=0;for(const p of J.pos)if(p[1]<hem)hem=p[1];for(const p of B.pos)if(p[1]>hem){zc+=p[2];n++}zc/=Math.max(n,1);
     for(const p of B.pos){const g=1-q[0]*sm((p[1]-hem+.05)/q[1]);p[0]*=g;p[2]=zc+(p[2]-zc)*g}delete B.n}}
+/* 바지 속 살(검정 슬랙스·와이드 팬츠·군복 바지, 2026-12-13 세리나비키니4): 엉덩이춤에서 엉덩이 옆 살이 바지를 뚫고 점으로 비침 → 바지 윗단 .5 아래~밑단 .5 위 사이의 살 면은 안 그림(바지가 늘 덮는 곳) */
+const PANTS={brasuit:'bspants',bikiniwide:'bkpants',officer:'offpt'};
+function inPants(O,name,pos,idx){const B=O.meshes.find(m=>m.name===name);if(!B)return idx;let lo=1e9,hi=-1e9;for(const p of B.pos){if(p[1]<lo)lo=p[1];if(p[1]>hi)hi=p[1]}lo+=.5;hi-=.5;const out=[],ok=v=>pos[v][1]>lo&&pos[v][1]<hi&&Math.abs(pos[v][0])<3;
+  for(let t=0;t<idx.length;t+=3)if(!(ok(idx[t])&&ok(idx[t+1])&&ok(idx[t+2])))out.push(idx[t],idx[t+1],idx[t+2]);return out}
 const DS=['shorts','tee','suit','skirt','gown','longtee','offjk','offpt','halter'];
 function load(id,file,fit){const key=id+'/'+file+'/'+(fit?fit.id:'');if(cache[key])return cache[key];const dir='../chars/'+id+'/';
   return cache[key]=Promise.all([fetch(dir+file).then(r=>r.json()),fit&&fit.shape!=='tee'?fetch(dir+'outfits/'+fit.shape+'.json').then(r=>r.json()):null,
     fit&&UNDER.includes(fit.shape)?fetch(dir+'outfits/'+fit.shape+'_under.json').then(r=>r.json()).catch(()=>null):null]).then(([M0,O,U])=>new Promise((res,rej)=>{if(O&&U){const sk=O.meshes.find(m=>m.name==='skin'),u=U.meshes[0],km={},re=[],ky=p=>Math.round(p[0]*1e3)+','+Math.round(p[1]*1e3)+','+Math.round((p[2]||0)*1e3)+';';   // 옷 속 살을 skin 조각에 이어 붙임(같은 자리 점은 하나로 → 빛이 이어짐)
       sk.pos.forEach((p,i)=>{km[ky(p)+ky(sk.uv[i])]=i});u.pos.forEach((p,i)=>{const k=ky(p)+ky(u.uv[i]);if(k in km)re[i]=km[k];else{re[i]=km[k]=sk.pos.length;sk.pos.push(p);sk.uv.push(u.uv[i]);for(let j=0;j<4;j++){sk.skinIndex.push(u.skinIndex[i*4+j]);sk.skinWeight.push(u.skinWeight[i*4+j])}}});
       for(const v of u.idx)sk.idx.push(re[v]);delete sk.n}
-    const M={bones:M0.bones,meshes:M0.meshes,heel:M0.heel||null,G:[]};if(!O&&id==='kay'&&!/[?&]nosh/.test(location.search)){const sh=M0.meshes.find(m=>m.name==='shorts');if(sh)shortsW(M0,sh)}if(O&&TUCK[fit.shape]&&!/[?&]notuck/.test(location.search))tuck(O,TUCK[fit.shape]);const SK=O&&skirt(M0,O)&&!/[?&]nocov/.test(location.search);const MS=[];
+    const M={bones:M0.bones,meshes:M0.meshes,heel:M0.heel||null,G:[]};if(!O&&id==='kay'&&!/[?&]nosh/.test(location.search)){const sh=M0.meshes.find(m=>m.name==='shorts');if(sh)shortsW(M0,sh)}if(O&&TUCK[fit.shape]&&!/[?&]notuck/.test(location.search))tuck(O,TUCK[fit.shape]);if(O&&PANTS[fit.shape]&&!/[?&]nopants/.test(location.search)){const sk=O.meshes.find(m=>m.name==='skin');if(sk)sk.idx=inPants(O,PANTS[fit.shape],sk.pos,sk.idx)}const SK=O&&skirt(M0,O)&&!/[?&]nocov/.test(location.search);const MS=[];
     // 옷 깨짐 처리(2026-12-13 사용자 "옷깨짐 패치 및 개선", clothfix.js = Room1009과 같음): 어깨 둘레 몸 무게 펴기 + 옷은 가까운 몸 점의 편 무게를 받음.
     //  베스는 Room1009 엉덩이춤처럼 옷은 원래 무게(wA)로 되돌리고 몸만 폄, 분홍 드레스는 소매 밑 위팔 구멍 메움
     if(window.ClothFix&&!/[?&]nofix/.test(location.search)&&!(id==='ember'&&file==='bikini_game.json')&&!(fit&&fit.shape==='bikiniwide'))try{   // 세리나 회색 비키니는 빼 둠: 몸 무게 펴기가 맨팔을 각지게 하고 홀터 끈을 살 속에 묻음(2026-12-13 비키니수정)
@@ -74,7 +78,7 @@ function load(id,file,fit){const key=id+'/'+file+'/'+(fit?fit.id:'');if(cache[ke
         if(SK){const bi=['thigh_l','thigh_r','calf_l','calf_r'].map(n=>M0.bones.findIndex(b=>b.name===n)),w=v=>{let a=0;for(let j=0;j<4;j++)if(bi.includes(m.skinIndex[4*v+j]))a+=m.skinWeight[4*v+j];return a},hy=M0.bones[bi[0]].head[1],lk=hy-M0.bones[bi[2]].head[1];let hem=9;   // 치마 속에 숨긴 허벅지 면을 다시 그림(Room1009 K.cover와 같음, skirt-fix 스킬): 엉덩이춤에서 밑단이 들리면 숨긴 면의 들쭉날쭉한 경계가 앞 가운데 톱니로 보였음
           for(const o of O.meshes)if(!/^(skin|heels)$/.test(o.name))for(const p of o.pos)if(p[1]<hem&&p[1]>hy-lk*1.05)hem=p[1];const yk=Math.max(hy-.4*lk,hem+.3*lk);
           for(let t=0;t<hd.length;t++)if(hd[t]&&m.pos[m.idx[t*3]][1]<yk&&Math.min(w(m.idx[t*3]),w(m.idx[t*3+1]),w(m.idx[t*3+2]))>.6)hd[t]=0}
-        idx=[];for(let t=0;t<hd.length;t++)if(!hd[t])idx.push(m.idx[t*3],m.idx[t*3+1],m.idx[t*3+2]);if(window.NeckHide&&SMOOTH[fit.shape]&&SMOOTH[fit.shape].nk!=null&&!/[?&]nonk/.test(location.search))idx=NeckHide(M0,O,m,idx,SMOOTH[fit.shape].nk)}
+        idx=[];for(let t=0;t<hd.length;t++)if(!hd[t])idx.push(m.idx[t*3],m.idx[t*3+1],m.idx[t*3+2]);if(PANTS[fit.shape]&&!/[?&]nopants/.test(location.search))idx=inPants(O,PANTS[fit.shape],m.pos,idx);if(window.NeckHide&&SMOOTH[fit.shape]&&SMOOTH[fit.shape].nk!=null&&!/[?&]nonk/.test(location.search))idx=NeckHide(M0,O,m,idx,SMOOTH[fit.shape].nk)}
       MS.push({m,idx,tex:m.tex,ds:!!m.alpha||DS.includes(m.name)})}
     if(O){M.heel=O.heel||null;M.meshes=M0.meshes.concat(O.meshes);for(const m of O.meshes)MS.push({m,idx:m.idx,tex:m.name==='skin'?'body.jpg':'outfits/'+(m.name==='heels'?(fit.heels||m.tex):typeof fit.tex==='object'?fit.tex[m.name]:fit.tex),ds:!!m.double})}
     const L=new T.TextureLoader(),MC={};let pend=1;const done=()=>{if(--pend===0)res(M)};
