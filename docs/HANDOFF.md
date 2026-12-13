@@ -9,6 +9,7 @@
 - 세리나비키니2(Fable, 2026-12-13)가 남은 흠 3가지를 고침(CHANGELOG "세리나비키니2" 줄: game_relax → game_cloth_hug(끈 구역만) → game_weld_normals → game_seam_flat). 1차는 0.403 배포·실제 주소 확인함. 2차(패임·매듭·목끈 더 폄, CHANGELOG "세리나비키니2(2차)" 줄)는 배포 요청 보냄 → main에 들어갔는지 보고 실제 주소 확인. 남은 것: 뒤 윗단 왼쪽 작은 계단(확대해야 보임)
 - 다시 만들기 재료: 원본은 git의 bikini_game.json(커밋 e507a5a) 또는 ember/README "재료 받기"로 make_ember.sh → kay_outfit_share.py bikini_01 → decimate(halter 8000) → textures_game
 - 찍기: `python3 -m http.server 8813` 후 30장 스크립트(시각 0.6~7.0 10개 × 각도 180·0·90, 페이지 `/dance/?t=<초>&c=ember&fit=bikini&s=1.6&b=.8` 열고 `cur.K.root.rotation.y` 바꾼 뒤 `setCam();R.render(S,cam)`, 확대는 cam.position.set(0,y,z)·lookAt). 끝나면 서버 끄기. 보낼 파일 이름에 한국 시간
+- **케이·베스 옷 점검(세리나비키니2, 2026-12-13, 사용자 선택 "3")**: /dance/ 12가지 모양을 t=2.0·4.8 × 뒤·앞·옆으로 찍어 봄(`node tools/dance_survey.js kay:tee,kay:offknit_01,...,bess:suit,bess:longtee`, 서버 8813, 스크래치에 `sv/` 폴더를 만들고 거기서 실행). 고치지는 않음. 찾은 것: ① 케이 흰 비키니 탑(bikiniwide): 홀터 목끈 가장자리 톱니, 컵 옆 검은 틈, 등끈 옆 톱니 = 세리나 비키니와 같은 종류(같은 도구 game_relax → game_cloth_hug로 될 가능성 큼) ② 팔 들 때 어깨·겨드랑이 소매 찢김: 후드티, 목폴라 니트, 장교 군복, 케이 롱드레스, 승무원 유니폼, 베스 롱드레스(어려운 일 20의 dance_under_skin 방식 대상) ③ 치마·반바지 밑단 앞 가운데 톱니: 흰 티 반바지, 오프숄더 니트, 후드티, 칵테일 드레스(skirt-fix 스킬 대상) ④ 승무원 유니폼 재킷 밑단에 속 옷이 비치는 구멍(뒤 왼쪽·앞 오른쪽), 뒷깃 흰 얼룩 ⑤ 장교 군복 등 가운데 세로 금 ⑥ 검정 바지(brasuit·bikiniwide) 엉덩이 옆 살 점 2~3개 ⑦ 칵테일 드레스 어깨끈 톱니. 멀쩡: 베스 정장, 목폴라의 청바지
 
 ## 댄스게임1 → "댄스게임2" 인수인계 (2026-12-13)
 
