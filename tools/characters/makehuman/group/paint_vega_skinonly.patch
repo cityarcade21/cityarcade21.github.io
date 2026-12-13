@@ -1,0 +1,24 @@
+--- /tmp/claude-0/s/817184635273/scratchpad/pv_orig.py	2026-12-12 03:35:03.848967550 +0000
++++ /tmp/claude-0/s/817184635273/scratchpad/mhc/makehuman/vega/paint_vega.py	2026-12-12 02:26:37.096372894 +0000
+@@ -1,3 +1,4 @@
++import os
+ # 베가 몸 그림: python3 paint_vega.py <r.json> <sys 재료> <출력 skin.jpg>
+ # 몸 UV 그림을 3D 위치로 칠한다(분홍 피부, 어두운 보라 슈트 + 호박색 띠, 왼팔(+x)은 은색 금속, 머리 오른쪽 은판, 오른눈 둘레 호박색 고리).
+ # 피부 결은 기본 재료 young_caucasian_female(CC0)의 밝기, 천 결은 special_suit(CC0)의 밝기를 빌린다.
+@@ -38,6 +39,7 @@
+     sd = sdet[px[:, 1], px[:, 0]][:, None]; lq = lipq[px[:, 1], px[:, 0]]
+     c = SKIN * sd
+     c = c * (1 - lq[:, None]) + PLUM * 0.9 * lq[:, None] * (y > 7.0)[:, None] + c * (lq * (y <= 7.0))[:, None]
++    c0 = c.copy()
+     dt = det[px[:, 1], px[:, 0]][:, None]
+     # 슈트: 목선 아래 몸통·다리·오른팔(-x)
+     vneck = 6.35 - 1.0 * np.clip(1 - np.abs(x) / 0.85, 0, 1) * (z > 0.2)
+@@ -116,6 +118,8 @@
+         for sg in (1, -1):
+             ln = np.abs((y - 7.78) - 0.28 * (sg * x - 0.3)) < 0.016
+             c[hd & (z > 0.5) & ln & (sg * x > 0.34) & (sg * x < 0.78)] = PLUM * 0.75
++    if os.environ.get('SKINONLY'):
++        m = head < .5; c[m] = c0[m]
+     return c
+ 
+ img = np.zeros((N, N, 3)); have = np.zeros((N, N), bool)

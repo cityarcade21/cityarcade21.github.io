@@ -1,0 +1,11 @@
+동작 번호와 뜻(오른팔 기준, B=양손):
+1 WAVE 손 흔들기(손 머리 옆) 2 HI 가볍게 손 들어 인사 3 STOP 멈춰(손바닥 앞) 4 PUSH2 B 양손 손바닥 앞 5 POINTF 앞 가리키기 6 POINTS 옆 가리키기 7 POINTUP 위 가리키기 8 POINTDN 아래 가리키기 9 THUMBUP 엄지척 10 FISTUP 주먹 들기
+11 SALUTE 경례 12 THINK 턱 아래 손(생각) 13 HEART 왼가슴에 손 14 HIPR 허리에 한 손 15 HIPS B 양손 허리 16 SHRUG B 어깨 으쓱 손바닥 위 17 WIDE B 팔 벌리기 18 VSIGN 브이 19 POINTL 왼팔로 옆 가리키기 20 FACEPALM 손으로 얼굴 감싸기
+21 CHEEK 볼에 손 22 SCRATCH 머리 긁기 23 REACH 한 팔 위로 뻗기 24 UP B 만세 25 CLAP B 손뼉(손바닥 맞닿음) 26 CLAPUP B 머리 위 손뼉 27 PRAY B 기도 28 PHONE 손바닥 위 폰 보기 29 OFFER 손바닥 위로 내밀기 30 PALMSUP B 양손바닥 위
+31 CROSS B 팔짱 32 STEEPLE B 손끝 맞대기 33 SHUSH 쉿(검지 입술) 34 LISTEN 귀에 손 35 GASP 손으로 입 가리기 36 SHADE 이마에 손(햇빛 가리기) 37 BECKON 이리 와(손바닥 위) 38 GUARD B 주먹 가드 39 PUNCH 주먹 지르기 40 WAG 검지 들어 흔들기
+41 CHIN 턱 만지기 42 HEADHANDS B 머리 위에 양손 43 OATH 선서(손바닥 앞, 팔꿈치 90도) 44 FLEX 알통 45 CALM B 진정해(손바닥 아래) 46 STACK B 손 포개기 47 SNAP 손가락(브이 모양으로 대신) 48 COUNT 손가락 세기 49 BOTTLE 생수병 들기 50 DRINK 병을 가슴 높이로
+51 WAVE2 B 양손 흔들기 52 WAVELOW 낮게 손 흔들기 53 WAVEL 왼손 흔들기 54 POINTDIAG 앞위 가리키기 55 POINTCAM 카메라 쪽 가리키기 56 POINT2 B 양손 앞 가리키기 57 SELFPOINT 검지로 자기 가슴 가리키기 58 INDEXUP 검지 하나 세우기 59 HAIRTUCK 귀 뒤로 머리 넘기기 60 NECK 뒷목에 손
+61 CHESTPAT B 양손 자기 가슴에 62 SHOULDERTOUCH 반대편 어깨에 손 63 HERO B 주먹 허리 64 ARMSUPV B 팔 V자 위로 65 STRETCHUP B 깍지 끼고 위로 기지개(손바닥 위) 66 ARMSFWD B 두 팔 앞으로 뻗기 67 TPOSE B 팔 옆으로 68 WELCOME B 환영(팔 벌려 손바닥 위) 69 CHEER B 양주먹 위로 70 VICTORY 한 주먹 위로
+71 HANDSHAKE 악수 내밀기 72 HIGHFIVE 하이파이브 73 FISTBUMP 주먹 인사 74 RECEIVE B 두 손 모아 받기 75 PLEAD B 턱 앞 합장 부탁 76 WORRY B 양 볼에 손 77 EARSCOVER B 귀 막기 78 EYESCOVER B 눈 가리기 79 HEADACHE B 관자놀이 짚기 80 CHINBOTH B 두 손으로 턱 괴기
+81 CHINTAP 검지로 턱 82 MEASURE B 크기 보여주기(손바닥 마주) 83 BALL B 공 잡듯 84 BEHINDHEAD B 뒤통수에 깍지 85 CALL 전화(손을 귀에) 86 TYPE B 폰 두 손 타자 87 WATCH 왼손목 시계 보기 88 KNOCK 노크 89 NOWAY B 손 엇갈려 안돼 90 BLOWKISS 손 키스 날리기
+91 SURRENDER B 손 들어 항복 92 SHIELD 팔뚝으로 막기 93 THUMBS2 B 양손 엄지척 94 FAN 손부채 95 EARRING 귀걸이 만지기 96 BELLY 배에 손 97 BELLY2 B 양손 배 98 TIMEOUT B T자 타임아웃 99 ONESHRUG 한손 으쓱 100 XBLOCK B 팔 X자 막기
