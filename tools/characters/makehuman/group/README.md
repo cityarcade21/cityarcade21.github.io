@@ -288,3 +288,10 @@
 - **남은 문제: 머리카락**. 사용자 "머리카락이 전보다 이상해졌다" → 새벽 머리카락 패치(hair_edge·hair_subdiv·scalp_cap, hair_rigid)를 rebuild_models.sh에서 기본 끔(사용자 B 선택)으로 원복했지만 "아직도 이상함". 가까운 얼굴 샷에서 케이 단발 겹(관자놀이·옆 판)이 갈라져 보임. 사용자가 말한 "전"이 언제인지(감독11 영상? 더 옛 화?) 확인 필요. 같은 문제 2번 → 규칙대로 Fable 세션에 넘길 일
 - 2화 '열쇠' 대본 초안(승인 전, 20줄): se "Something's on my shoulder." / vo "Three of you. One key." / bess "It talks." / kay "Where's the key?" / vo "Behind the door. Reach in." / se "Don't." / kay "It knew my name. I'm going." / bess "Kay, your hand—" / kay "Cold. Really cold." / kay "Got it." / se "Okay. Which door?" / vo "Not that door. The floor." / vo "Something stays." / bess "Then something will." / se "Your tiara?" / bess "I have three more." / vo "...Accepted." / kay "Stairs. Of course." / vo "Bring the fire girl." / se "...Fire girl?"
 - 사용자에게 번호로 물을 것: 1 머리카락 문제 Fable 세션에 넘기기(권장) 2 2화 대본 승인·스크린샷 3 1화 더 고칠 컷 4 전부 다
+
+## 어려운 일 18: 케이 머리카락 "전보다 이상함" 원인과 고침 (2026-12-13, 감독13이 넘김)
+- 원인: 머리카락 패치도, group.js 앞면·뒷면 따로 그리기(GHAIR2)도 아님. 같은 컷(1화 32.5초 케이 xc)을 ① GHAIR2=0+패치 끔 ② 지금 ③ HAIRFIX+HAIRRIGID ④ HAIRRIGID만으로 찍으면 넷 다 똑같이 갈라져 보임. 케이 단발 모델(room1009 base.json, 1517점) 양쪽 관자놀이 모서리 (±0.50, 7.97, 1.11)에 90도 넘게 꺾인 모서리 약 40개가 뭉친 매듭이 있고 거기서 뒤로 가로 주름이 이어짐. 감독12에서 얼굴 샷이 xc(거리 0.8)로 가까워지며 드러난 것(감독11 영상은 멀어서 안 보임)
+- 고침: `hair_unfold.py <in> <out>`(매듭을 좌우에서 찾아 둘레 R 0.14 안의 점 135개를 고르게 폄, 최대 이동 0.2. 베스·세리나 머리에는 매듭이 없어 아무것도 안 함). `HAIRKNOT=1 bash rebuild_models.sh <S>`로 켬(사용자 승인 전이라 기본 끔 — 승인하면 기본 1로 바꿀 것). HAIRCOL은 ep1n.py에서 불리지 않음(lying이 늘 False)
+- 사용자에게 A(지금)·B(펴기) 비교 사진을 보내고 번호로 물음. 남은 흠: 귀걸이 옆 머리끝 톱니, 정수리 가르마 끝 작은 어두운 조각
+- 확인 도구(스크래치에만 있었음): 머리카락 껍질을 여러 각도로 그려 열린 가장자리를 빨갛게 보는 그림 → 필요하면 다시 만들 것
+
