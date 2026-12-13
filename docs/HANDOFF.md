@@ -4,6 +4,64 @@
 2026-12-04에 사용량을 줄이려고 짧게 나눴습니다. **이 문서만 읽고 시작하고, 아래 "주제별 문서"는 그 주제를 고칠 때만 읽습니다.**
 
 
+
+## 비키니패치 안어색개선 (2026-12-14, 브랜치 `claude/youthful-davinci-qgget0`)
+- 사용자 요청 "비키니패치받아서 안어색개선": 비키니 브랜치(`claude/great-lovelace-hysxg5`)를 합치고 스킬 until-not-awkward로 3회 돌림. 케이·베스·세리나·픽시 `_swim` 모델과 Room1009 비키니(bikini_01~04가 쓰는 `room1009/outfits/halter.json`)를 고침
+- **목끈**: 원본 홀터는 앞 끈이 목 옆에서 끊기고 목 뒤에 조각만 떠 있었음 → `tools/characters/halter_neck.py <천 json> room1009/outfits/base.json <저장 json>`이 컵 꼭대기 → 목 옆 → 목 뒤 → 반대 컵으로 한 줄 띠를 새로 만듦(새 점 시작 번호는 mesh의 `neck0`, 다시 돌려도 됨). **halter.json은 이미 이 판으로 바꿔 커밋함 = 배포해야 Room1009에 반영됨(배포 요청은 아직 안 보냄, 사용자 선택 대기)**
+- **몸에 붙이기**(`tools/characters/swim_cloth.py`, 쓰는 법은 그대로 `<m.json> <색>`): 튄 점 메우기(OUTL) → 2-3 대상 몸의 가장 가까운 면에 원본과 같은 높이로 조금씩 다시 붙임(HUG 12·HSTEP 0.4, 골 건너는 곳은 BRS 60번 더 고르게) → 2-3b 가랑이 밑 다듬기(CROTCH 14·CRH 0.9) → 2-4 목끈은 대상 몸에서 다시 팽팽하게 당김 → 뼈 무게·법선은 마지막 자리의 가장 가까운 삼각형에서 받음. 공용 함수는 `tools/characters/surf.py`(Surf.closest·taut·strip·wsmooth, `python3 -I surf.py <모델> [천]`으로 천 높이·속에 든 점 수 점검)
+- 결과: 네 명 모두 천 높이가 원본(3mm)과 같은 수준, 속에 든 점 0. 남긴 곳: 골반 옆 끈 끝 작은 삐침(원본 디자인), 가랑이 밑 끝이 아주 낮은 각도에서 살짝 벌어짐, 픽시 팬티 뒤 가장자리 약한 물결
+- **비키니8(수영장 릴스)이 알 것**: `_swim` 4명은 커밋 안 됨 → 아래 비키니7 절 순서로 다시 만들면 새 도구가 저절로 쓰임(이 브랜치를 합친 뒤). 픽시 몸 실제 명령 순서는 CHANGELOG 맨 아래 두 줄
+- 점검 사진은 `tools/characters/scene_photo.js`(8802, `"swim":1`)와 `tools/room1009/outfit_ten.js`(8811, 기본 bikini_01)로 찍음. 비키니 사진은 커밋하지 않고 스크래치에서 파일로만 보냄
+
+## 케이배스 팔자주름개선1 → "케이표정개선1" 인수인계 (2026-12-13)
+- 브랜치 `claude/dreamy-brown-anws1u`. 팔자주름 펴기 끝: 케이·베스(0.409 배포·실제 주소 파일 같음 확인) + 잭·픽시·네이비스·딥다크·세리나·오딘, 카드 사진 8장, 딥다크 점 자국 지움 → 커밋 c7ea6ed 배포 요청함(반영 확인 아직: `curl https://cityarcade21.com/chars/deepdark/body.jpg | md5sum`과 `git show c7ea6ed:chars/deepdark/body.jpg | md5sum` 비교, 카드 img/chars/*.webp도). 블랙레이(바이저)·오크(나무)는 뺌, 오딘은 콧수염이 그림에 있어 모양만
+- 도구 `tools/characters/makehuman/nasolabial.py`: 모양(`<json> <json> 0.8 6`, 법선은 원래 값 + 바뀐 만큼), `tex <jpg> <jpg> 1 75 3 20 86`(딥다크는 입술 반폭 108), `spots <jpg> <jpg> 7 10`. 얼굴 점은 MakeHuman 공통 UV로 고름(rot() 좌표)
+- 얼굴 확인 사진: `tools/characters/mouth_test.html`(서버 8802)을 playwright로 열고 `__mt.sheet([{cells:[{id,zoom,yaw,open,round}]}],w,h)`. 다른 json·텍스처는 page.route로 `/chars/<id>/*game.json`·`body.jpg`를 바꿔 끼움. Room1009 얼굴은 `tools/room1009/motion_pose_shot.js`(cam {d:.75,y:1.5,ly:1.48})
+- **케이표정개선1 할 일(사용자 요청 "케이표정개선1 세션 만들고 이어서")**: 케이 표정 개선. 먼저 지금 케이 표정(게임 mouth.js 입 벌림·Room1009 얼굴 morph: eye-*-closure/slit, eyebrows-*, mouth-corner-puller/elevation/depression/pursing/compression)을 한 장에 찍어 보여 주고, 고칠 곳을 번호로 고르게 한 뒤 후보 A~D(한 장에 나란히, 390×844 세로, 배율 2, 파일 이름에 한국 시간)
+
+## 세리나비키니5 (2026-12-13) — 케이 옷 남은 흠 3가지 끝
+- 브랜치 `claude/sweet-cerf-ya05l9`. ① 반바지 밑단(뒤는 없어짐, 앞 안쪽은 작게 남음) ② 오프숄더 니트 밑단 흰 선 ③ 군복 벨트 뒤 끊김을 고치고 배포 요청 보냄. 방법·값은 CHANGELOG "세리나비키니5" 줄. 앞 배포(0.406, 세리나비키니4 ②~⑦)는 실제 주소 반영 확인함
+- 남은 흠: 반바지 앞 안쪽 밑단 작은 톱니, 베스 롱드레스 어깨(그대로 둠), 롱드레스 뒤 겨드랑이 소매 그늘, 후디 뒤 밑단 가운데 아주 작은 홈, 니트 등 위쪽 작은 무늬 없는 세모 1개. (니트·후디 등 가운데 얼룩·틈은 고침, 후디·칵테일 밑단 틈은 없음을 확인)
+
+## 세리나비키니4 (2026-12-13) — 케이·베스 옷 ①~⑦ 끝
+- 브랜치 `claude/sweet-cerf-ya05l9`. ②~⑦을 고치고 배포 요청 보냄(반영은 `git fetch origin main` 후 CHANGELOG·실제 주소 VERSION으로 확인하고 https://cityarcade21.com/dance/?t=2.0&c=kay&fit=kal_01&s=1.6&b=.8 등을 열어 본 뒤 사용자에게 알리기). 방법·값은 CHANGELOG "세리나비키니4" 줄
+- 남은 흠: 베스 롱드레스 어깨(그대로 둠), 반바지 다리 안쪽 밑단 톱니 조금, 오프숄더 니트 밑단 앞 가는 흰 선 2개(치마 안단이 허벅지를 뚫음), 군복 벨트 뒤 가운데 작은 끊김, 롱드레스 뒤 겨드랑이에 접힌 소매 그늘
+- **세리나비키니5로 넘김(사용자 선택 "2 남은 흠 더 고치기")**: ① 반바지 다리 안쪽 밑단 톱니(dance.js shortsW, 시험 `&sh=a,b,c&shz=`. 앞 안쪽 밑단은 반바지 자체 면이 거칠어서 남음 → 밑단 점 펴기(game_relax를 hero_game.json shorts에) 후보) ② 오프숄더 니트 밑단 앞 가는 흰 선 2개(4.8초 앞, `4.8,0,pelvis,0,-1,7`. 치마 안단이 채운 허벅지 살을 뚫는 것으로 보임 → dbg.js로 offknit를 숨겨 확인, 그 자리 살을 조금 안쪽으로 또는 안단 면 정리) ③ 군복 벨트 뒤 가운데 끊김(`2.0,180,spine_03,0,.3,9`. game_uv_seam_fix가 벨트 자리 가는 면에 이웃 가운데 색을 써서 생김 → 벨트 높이의 면은 벨트 쪽 이웃을 고르게). 끝나면 전·후 사진을 보내고 배포 요청, 번호 객관식으로 묻기. 앞 배포 요청(12d606a)이 반영됐는지도 확인해 알리기
+- 찍기: 스크래치에 shot.js(`node shot.js <앞이름> <인물> <옷 id> "t,각도,뼈,dx,dy,거리;..." [쿼리] [포트]`)·dbg.js(조각 숨기기·철사로 원인 가리기)를 만들어 씀. 시험 쿼리: `ss= tm= col= nonk nocov nosh sh= shz= notuck tk= nopants bl=`
+
+## 세리나비키니3 → "세리나비키니4"(Fable) 인수인계 (2026-12-13)
+- 브랜치 `claude/sweet-cerf-ya05l9`. 세리나 회색 비키니 2차는 0.405로 배포됨(실제 주소 파일이 커밋 6a34ac2와 같음을 확인). 아래 ①②는 **아직 배포 요청 안 함**(③~⑦까지 끝난 뒤 한 번에, 또는 사용자가 "지금 배포"라고 하면 바로)
+- **끝난 것** ① 케이 흰 비키니 탑: 빠진 살 채움(`bikiniwide_under.json`, `tools/dance_under_skin.py bikiniwide 2.4,3.2,6.6`, dance.js UNDER) + 이 옷만 ClothFix 끔 + 탑 전체를 몸 면에 붙임·목끈·컵 옆 매듭 꼬리 폄(CHANGELOG "세리나비키니3" 줄에 순서). 케이 옷에 game_* 도구를 쓰는 법: `game_kay_combo.py pack <옷> <임시>` → 도구 → `unpack <옷> <임시> <조각>`
+- ② 소매 찢김: dance/sleevefix.js `SleeveSmooth`(어깨 관절 둘레 옷 무게를 이웃 평균으로 폄 + 옷 속 살이 옷 무게를 따라감), dance.js `SMOOTH=['hoodie','officer','kal']`. **목폴라(turtleneck)·케이 롱드레스(longtee)는 뺌**: 넣으면 목폴라는 게임 몸(hero_game body) 어깨 살이 옷을 뚫고, 롱드레스는 뒤에서 짧은 소매가 팔에서 떨어져 뜸 → 다른 방법 필요(목폴라는 그 몸 삼각형 숨기기, 롱드레스는 소매 고리 무게). 시험 쿼리 `&ss=<횟수>,<반경>`. **베스 롱드레스 소매는 아직 안 봄**
+- **남은 것**: ② 목폴라·케이 롱드레스·베스 롱드레스, ③ 밑단 앞 가운데 톱니 4벌(skirt-fix 스킬), ④ 승무원 재킷 밑단 구멍·뒷깃 얼룩, ⑤ 군복 등 가운데 금(game_seam_flat 후보), ⑥ 검정 바지 엉덩이 옆 살 점(brasuit·bikiniwide: 바지 속 살이 뚫고 나옴 → game_cloth_hug 또는 그 살 숨기기), ⑦ 칵테일 어깨끈 톱니(game_relax → hug). 묶음마다 전·후 사진을 파일로 보내고(이름에 한국 시간) 끝나면 번호 객관식으로 묻기
+- 찍기: 스크래치에 `shot.js`(`node shot.js <저장 앞이름> kay <옷 id> "t,각도,뼈,dx,dy,거리;..." [쿼리]`, 옷 id는 list.json의 `bikiniwide_01`처럼 번호까지)를 만들어 씀. 전 사진은 `git worktree add <스크래치>/before <예전 커밋>` 후 다른 포트로 띄우면 편함(**git stash는 쓰지 말 것**: 중간에 끊겨 작업이 치워진 채 남은 적 있음). 어깨 확대는 `2.0,0,clavicle_l,.6,0,6`, 비키니 컵 옆은 `2.0,50,neck_01,0,-2.3,5`. scipy가 없으면 `pip install scipy`
+
+## 세리나비키니2 → "세리나비키니3"(Fable) 인수인계 (2026-12-13)
+- 브랜치 `claude/sweet-cerf-ya05l9`. 세리나 회색 비키니는 끝남(1차 0.403 배포·확인, 2차 커밋 1cd7ebe 배포 요청 보냄 → `git fetch origin main` 후 CHANGELOG·실제 주소 VERSION으로 들어갔는지 보고 https://cityarcade21.com/dance/?t=4.1&c=ember&fit=bikini&s=1.6&b=.8 확인해 사용자에게 알리기)
+- **할 일(사용자 선택 "5 전부 다 하기")**: 아래 "케이·베스 옷 점검" 줄의 ①~⑦을 모두 고치기. 순서 권장 ① 케이 흰 비키니 탑(세리나와 같은 도구) → ② 소매 찢김 6벌 → ③ 밑단 톱니 4벌 → ④~⑦. 다른 세션 "댄스게임2"가 베스 롱드레스를 만지고 있으니 고치기 전에 `git fetch origin main`으로 최신을 합칠 것
+- 도구(모두 `tools/characters/makehuman/outfits/`, 쓰는 법은 파일 첫 줄, 순서·값은 CHANGELOG "세리나비키니2", "세리나비키니2(2차)" 줄): game_relax.py(가장자리·구김 펴기), game_cloth_hug.py(끈을 몸 면에 붙임, 구역을 꼭 줄 것: 몸 면을 지운 옷 속에 쓰면 살이 뚫고 나옴), game_seam_flat.py(뒤 가운데 이음매 띠 펴기, 맨 마지막), game_weld_normals.py. 이 도구들은 게임 모델 한 파일 안에 body 조각이 있어야 함(세리나 bikini_game.json 구조). 케이 옷(chars/kay/outfits/*.json)은 몸이 hero_game.json에 따로 있으니 body를 거기서 읽게 손봐야 함
+- 배운 것: 선·톱니의 원인은 대개 ① 뒤집히거나 옆으로 선 가는 면(양면 그리기에서 뒷면이 무대 분홍빛을 받음) ② 서 있는 자세에서 이미 살 속에 있는 끈 ③ 가까운 몸 '점' 평균 무게. 면 수 늘리기·무게 고르게 펴기는 효과 없었음. 원인 찾기는 몸 숨기기·철사 모양·앞면만/뒷면만 그리기가 빨랐음
+- 찍기: 서버 `python3 -m http.server 8813`, 전체 훑기 `tools/dance_survey.js`, 확대는 페이지에서 `cur.K.B[뼈].getWorldPosition` 기준으로 cam을 놓고 `R.render(S,cam)`(뼈 pelvis 기준 엉덩이 dy 0, 윗단 dy .85, 허리 옆 dx 1.45 dy .75 / neck_01 기준 목끈 dy -.8). 사용자에게 전·후 사진과 30장을 파일로 보내고(이름에 한국 시간) 번호 객관식으로 묻기. 서버는 끝나면 끄기
+
+## 비키니수정 → "세리나비키니2"(Fable) 인수인계 (2026-12-13)
+- 브랜치 `claude/sweet-cerf-ya05l9`(커밋 c2f18a5, 배포 전). /dance/ 세리나 회색 비키니(`chars/ember/bikini_game.json`) 고친 것: ① dance.js에서 이 옷만 ClothFix 끔(맨팔 각짐·홀터 끈 끊김 원인) ② 게임 모델 후처리 4단계(CHANGELOG "비키니수정2" 줄, 도구 `tools/characters/makehuman/outfits/game_*.py`)
+- 세리나비키니2(Fable, 2026-12-13)가 남은 흠 3가지를 고침(CHANGELOG "세리나비키니2" 줄: game_relax → game_cloth_hug(끈 구역만) → game_weld_normals → game_seam_flat). 1차는 0.403 배포·실제 주소 확인함. 2차(패임·매듭·목끈 더 폄, CHANGELOG "세리나비키니2(2차)" 줄)는 배포 요청 보냄 → main에 들어갔는지 보고 실제 주소 확인. 남은 것: 뒤 윗단 왼쪽 작은 계단(확대해야 보임)
+- 다시 만들기 재료: 원본은 git의 bikini_game.json(커밋 e507a5a) 또는 ember/README "재료 받기"로 make_ember.sh → kay_outfit_share.py bikini_01 → decimate(halter 8000) → textures_game
+- 찍기: `python3 -m http.server 8813` 후 30장 스크립트(시각 0.6~7.0 10개 × 각도 180·0·90, 페이지 `/dance/?t=<초>&c=ember&fit=bikini&s=1.6&b=.8` 열고 `cur.K.root.rotation.y` 바꾼 뒤 `setCam();R.render(S,cam)`, 확대는 cam.position.set(0,y,z)·lookAt). 끝나면 서버 끄기. 보낼 파일 이름에 한국 시간
+- **케이·베스 옷 점검(세리나비키니2, 2026-12-13, 사용자 선택 "3")**: /dance/ 12가지 모양을 t=2.0·4.8 × 뒤·앞·옆으로 찍어 봄(`node tools/dance_survey.js kay:tee,kay:offknit_01,...,bess:suit,bess:longtee`, 서버 8813, 스크래치에 `sv/` 폴더를 만들고 거기서 실행). 고치지는 않음. 찾은 것: ① 케이 흰 비키니 탑(bikiniwide): 홀터 목끈 가장자리 톱니, 컵 옆 검은 틈, 등끈 옆 톱니 = 세리나 비키니와 같은 종류(같은 도구 game_relax → game_cloth_hug로 될 가능성 큼) ② 팔 들 때 어깨·겨드랑이 소매 찢김: 후드티, 목폴라 니트, 장교 군복, 케이 롱드레스, 승무원 유니폼, 베스 롱드레스(어려운 일 20의 dance_under_skin 방식 대상) ③ 치마·반바지 밑단 앞 가운데 톱니: 흰 티 반바지, 오프숄더 니트, 후드티, 칵테일 드레스(skirt-fix 스킬 대상) ④ 승무원 유니폼 재킷 밑단에 속 옷이 비치는 구멍(뒤 왼쪽·앞 오른쪽), 뒷깃 흰 얼룩 ⑤ 장교 군복 등 가운데 세로 금 ⑥ 검정 바지(brasuit·bikiniwide) 엉덩이 옆 살 점 2~3개 ⑦ 칵테일 드레스 어깨끈 톱니. 멀쩡: 베스 정장, 목폴라의 청바지
+
+## 댄스게임1 → "댄스게임2" 인수인계 (2026-12-13)
+
+- 게임: /dance/ 댄스경연대회(걸3 케이·베스·세리나가 옷을 바꿔 입고 엉덩이 춤, 속도 1.4~1.7·탄력도로 최고의 춤 찾기, 플레이어 별점). 브랜치 `claude/sweet-cerf-ya05l9`
+- 파일: `dance/index.html`(게임 본체: 클럽 입구 ENTER → 전체화면 → PICK A DANCER → 춤 → 별점·NEXT DANCE, 왼쪽 위 BACK, BEST DANCES), `dance/dance.js`(불러오기·옷 입히기·관객), `dance/hips.js`(메인 index.html kayShake 복사, 다시 옮기기 `tools/dance_sync_hips.py`), `dance/clothfix.js`(room1009 옷 깨짐 처리 복사, `tools/dance_sync_clothfix.py`), 시안 `docs/mockups/dance_*`
+- 지금 모습: 곡 6개(NEXT마다 바뀜), 정후방 시점, 관객 픽시·블랙레이 뒤통수(PEEK .045), 케이 옷은 종류를 먼저 고르게 뽑고 그다음 색, 베스 = 정장·롱드레스, 세리나 = 군복·회색 비키니(코트·핑크 드레스 제외). 고르기 화면 줄 서기에서는 베스 롱드레스·세리나 군복 고정
+- 시험 주소: `?t=초&c=kay|bess|ember&fit=<id>&s=&b=`(그 순간에 멈춤), `?nofix`(옷 처리 끔). 서버 8813, 390×844
+- 배포: 0.401까지 들어감(0.399·0.400은 실제 주소에서 직접 확인함). 커밋 `3f6e7858`(베스 롱드레스 고정)은 배포 요청만 보냄 → `git fetch origin main`으로 들어갔는지 보고 실제 주소에서 고르기 화면 확인 뒤 사용자에게 알리기
+- 다른 세션: "세리나비키니수정1"(세리나 비키니 수정, 그쪽이 사용자에게 무엇을 고칠지 묻는 중). 케이 니트 소매는 어려운 일 세션이 고침(0.401)
+
+## 어려운 일 20 (2026-12-13, session_01CejgdBXgXsRmh6chdkhMHM) — /dance/ 오프숄더 니트 톱니
+- 댄스 세션이 넘긴 일. 브랜치 `claude/sweet-cerf-ya05l9`에서 고치고 배포 요청 보냄. 내용·원인은 CHANGELOG 맨 아래 "어려운 일 20" 줄. 다른 옷에서 팔 들 때 같은 구멍이 보이면 `python3 tools/dance_under_skin.py <옷>` 후 dance.js `UNDER`에 옷 이름을 더하면 됨(소매가 따로 떨어진 옷만 sleevefix가 맞음, 붙은 옷은 살 파일만 쓰게 손봐야 함)
+- 어려운 일 19 → 20 인수인계 글은 브랜치 `claude/keen-gauss-tlavo7`의 HANDOFF 맨 위에 있음(19가 끝낸 일 2개, 남은 것 없음)
 ## 비키니7 → "비키니8" 인수인계 (2026-12-14)
 - 브랜치 `claude/great-lovelace-hysxg5`. 배포 전(halter_01 포함, 배포 요청 안 보냄).
 - 비키니7 결과: 수영장 릴스 34초 12컷 영상(소리 포함)을 만들어 보냄. _swim 4명 다시 만든 실제 명령은 CHANGELOG 맨 아래 "비키니7" 줄(재료 받기부터 약 15분, scipy·kokoro-onnx 설치 필요). 베스는 장갑·티아라 그대로(CLAUDE.md 규칙)
@@ -49,6 +107,12 @@
 - 후처리(베스에서 만든 것, `tools/characters/makehuman/princess/`): `bikini_merge.py <몸 모델> <bikini.json> <그림> <저장> 0`(마지막 값 0 꼭) → 법선 같은 자리 평균 → `bikini_cleft.py … 0.35` → `bikini_seam.py`(뒤 가운데 이음선 틈 = 검은 세로줄). 순서는 `bikini_post.sh`. 케이 몸 모델 json은 base.json 그대로 쓰면 됨(gown 등 뺄 조각 없음)
 - 사진: `tools/characters/makehuman/gallery/run.py`(MHDIR·MODEL). 시안은 390×844 HTML 목업, 이름표 A·B·C, 보낼 파일 이름에 한국 시간. 사진 찍을 때 천 옆 들쭉날쭉한 밝은 얼룩이 보이면 그림자 탓이 아니라 천 모양 탓이었음(MeshBasic으로 칠해 확인)
 - 게임 넣기는 사용자가 아직 안 정함(베스 시안 끝에 물은 '넣을 곳'은 답 대신 이 요청이 옴)
+## 어려운 일 17 → 18 인수인계 (2026-12-13)
+
+- 어려운 일 세션은 이제 "어려운 일 18 (Fable)"(session_01CejgdD7JNdRc7tftqCmKXu). 17(session_01CejgdEZs5pUfsrXc4rnVmi)은 대화가 약 35만 토큰이 되어 넘김
+- 17이 끝낸 것: ① 촬영 도구 케이·베스 겨드랑이 앞 접힘(`group/armpit_fix.py`, group.js가 팔 든 각도로 섞음) ② 케이·베스 머리카락(밑면 그늘 `GHAIR2`, `hair_edge.py`·`hair_subdiv.py`·`scalp_cap.py`, 누운 컷 `haircol.js`) — 둘 다 브랜치 `claude/keen-gauss-tlavo7`, 자세한 것은 `tools/characters/makehuman/group/README.md` ③ 게임 Room1009 케이 겨드랑이 앞 어두운 삼각형(`room1009/outfits/armfix.json`, `docs/room1009_outfits.md` 맨 아래) — 브랜치 `claude/great-davinci-okohbx` @ da6622cb, 배포 요청 보냄(반영은 `git fetch origin main` 후 CHANGELOG로 확인)
+- 18이 받은 일(감독13이 넘김): 1화 감독판 얼굴 가까운 샷에서 케이 단발 겹 끝이 갈라져 보임("전보다 이상해졌다"). 머리카락 패치(HAIRFIX·HAIRRIGID)를 꺼도 그대로 → 먼저 group.js 머리카락 그리기 방식(`GHAIR2=0`이면 예전 양면 한 번 그리기)을 의심할 것. 브랜치 `claude/keen-gauss-tlavo7`
+
 ## 엉덩이춤2 결과 (2026-12-13)
 - 브랜치 `claude/amazing-wright-odze0l`. 베스 엉덩이 흔들기 게임 값 확정(사용자 승인): `HIPS.c`·`HIPS.cd`(드레스 rl 24·ha 1.3). 양옆만, 무릎 35 고정(pbs 0), 윗몸 고정(up .85 = 가슴이 엉덩이를 15%만 따라감, 가슴 자리를 재서 맞춤), 두 손바닥 뒤통수(palm·`palmOn`), 박자 1.5배(f .825), 끝날 때 손이 귀 옆→가슴 앞으로 내려옴(rm 2·rel .75, 사용자 선택 B), 흔들 때 대사 자막 41%(#ksub.hi). 값 기록은 CHANGELOG "엉덩이춤2" 줄들
 - 도구: `tools/tests/shake_video.js`에 ORBIT=1(카메라 한 바퀴), STILL=t(머리 가까이 5방향 사진). 로컬 시험 `bess_shake_test.js` 통과(오류 없음, 12명 모임)

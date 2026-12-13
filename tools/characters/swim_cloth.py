@@ -5,6 +5,8 @@
 # 뼈 무게는 대상 몸의 그 자리 무게를 섞어 쓴다(몸과 똑같이 움직임).
 # python3 -I tools/characters/swim_cloth.py <대상 m.json> <색 r,g,b> [천 json=room1009/outfits/halter.json] [기준 몸=room1009/outfits/base.json]
 import sys,json,os,numpy as np
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from surf import Surf,taut,strip,wsmooth
 from PIL import Image
 from scipy.spatial import cKDTree
 R=os.path.dirname(os.path.abspath(__file__));ROOT=os.path.abspath(os.path.join(R,'../..'))
@@ -54,12 +56,65 @@ NP=tq+tn*hh[:,None]
 DS=int(os.environ.get('DSMOOTH','2000'))
 if DS:
     gi=np.unique(CP.round(4),axis=0,return_inverse=True)[1].ravel();gn=np.bincount(gi).astype(float)[:,None]
-    D=NP-CP
+    D=NP-CP;bad=gd>1e-3
+    # 엉뚱한 자리로 옮겨진 점 찾기: 줄인 몸은 그림 이음매를 가로지르는 삼각형이 있어 그 안에 든 점은 멀리 튄다(픽시 컵 위쪽이 계단처럼 뜯겨 보임).
+    #   옮긴 차이가 이웃 평균과 OUTL보다 많이 다르면 튄 점으로 보고 이웃 값으로 메움(2번 되풀이)
+    nav=lambda V:(lambda a:(np.add.at(a,ed[:,0],V[ed[:,1]]),np.add.at(a,ed[:,1],V[ed[:,0]]),a/deg)[2])(np.zeros_like(V))
+    for _ in range(2):
+        Dn=D.copy()
+        for _ in range(40):Dn[bad]=nav(Dn)[bad]
+        Ds=Dn.copy()
+        for _ in range(12):Ds=.5*Ds+.5*nav(Ds)
+        bad=bad|(np.linalg.norm(Dn-Ds,axis=1)>float(os.environ.get('OUTL','0.06')))
+    print('튄 점',int(bad.sum()))
+    if bad.any():   # 그림 좌표가 대상 몸 삼각형 밖에 떨어진 점(이음매 근처 몇 개)은 엉뚱한 자리로 가므로 이웃 값으로 메우고 시작(안 그러면 가랑이에 뾰족한 조각이 남음)
+        for _ in range(60):a=np.zeros_like(D);np.add.at(a,ed[:,0],D[ed[:,1]]);np.add.at(a,ed[:,1],D[ed[:,0]]);D[bad]=(a/deg)[bad]
     for _ in range(DS):
         a=np.zeros_like(D);np.add.at(a,ed[:,0],D[ed[:,1]]);np.add.at(a,ed[:,1],D[ed[:,0]]);D=.5*D+.5*a/deg
         s=np.zeros((gn.shape[0],3));np.add.at(s,gi,D);D=(s/gn)[gi]
     NP=CP+D;h=((NP-tq)*tn).sum(1);NP=NP+tn*np.maximum(0,MIND-h)[:,None]   # 펴다가 몸 속으로 들어간 점은 다시 띄움
+# 2-3) 몸에 다시 붙이기(2026-12-14 안어색개선): 2-2는 케이 천 모양에 '고르게 편 차이'만 더하므로 몸 모양이 케이와 많이 다른 곳(세리나 엉덩이·가슴, 베스 가슴)에서
+#   천이 몸에서 2~3cm 떠 껍데기처럼 보였다 → 점마다 대상 몸 면까지의 진짜 거리를 재서 케이에서 떠 있던 만큼(dist)만 뜨게 몸 법선 쪽으로 옮긴다.
+#   옮기는 양은 이웃끼리 조금 고르게 해서(HUGS) 새 톱니가 생기지 않게 하고, 끝에 몸 속으로 든 점만 다시 띄운다. HUG=0이면 끔
+HUG=int(os.environ.get('HUG','12'));HSTEP=float(os.environ.get('HSTEP','0.4'))
+if HUG:
+    TS=Surf(TP,TI);want=np.maximum(dist,MIND)+OFF
+    gi=np.unique(CP.round(4),axis=0,return_inverse=True)[1].ravel();gn=np.bincount(gi).astype(float)[:,None]
+    def same(V):s_=np.zeros((gn.shape[0],V.shape[1]));np.add.at(s_,gi,V);return (s_/gn)[gi]   # 같은 자리에 겹친 점(이음매)은 함께 움직임
+    def avg(V):a_=np.zeros_like(V);np.add.at(a_,ed[:,0],V[ed[:,1]]);np.add.at(a_,ed[:,1],V[ed[:,0]]);return a_/deg
+    # 골을 건너는 천(엉덩이 골·가랑이: 케이에서 몸에서 BR보다 멀리 떠 있던 곳)은 몸에 붙이지 않는다(붙이면 골 속으로 끌려 들어가 가운데가 갈라짐).
+    #   그 자리는 둘레의 붙인 점들이 옮겨 간 만큼을 고르게 이어받는다.
+    br=same((dist>float(os.environ.get('BR','0.045')))[:,None].astype(float))[:,0]>0
+    for _ in range(3):br=avg(br[:,None].astype(float))[:,0]>0   # 둘레 3칸 넓힘
+    for it in range(HUG):
+        _,n_,sd,_,_=TS.closest(NP);mv=n_*(want-sd)[:,None]
+        for _ in range(int(os.environ.get('HUGS','12'))):mv=same(.5*mv+.5*avg(mv))
+        m0=mv.copy()
+        for _ in range(int(os.environ.get('BRS','60'))):mv=same(.5*mv+.5*avg(mv));mv[~br]=m0[~br]   # 골 건너는 곳만 훨씬 많이 고르게(양쪽으로 벌어지는 힘이 서로 지워짐)
+        NP=NP+mv*(HSTEP if it<HUG-3 else 1)   # 멀리서 한 번에 붙이면 가까운 면이 점마다 달라 가장자리가 물결침(몸이 케이와 많이 다른 픽시) → 조금씩 다가가고 마지막 3번만 끝까지
+    _,n_,sd,_,_=TS.closest(NP);NP=NP+n_*np.maximum(0,MIND-sd)[:,None];_,_,sd,_,_=TS.closest(NP)
+    print('몸에 붙임: 천 높이 %.3f~%.3f(케이 원본 %.3f~%.3f), 평균 차이 %.4f, 골 건너는 점 %d'%(sd.min(),sd.max(),want.min(),want.max(),np.abs(sd-want)[~br].mean(),br.sum()))
+    # 2-3b) 가랑이 밑 다듬기: 몸 그림의 이음매가 가랑이를 지나서 옮긴 천 가장자리가 들쭉날쭉해짐 → 팬티 맨 아래(CRH 높이 안)만 자리를 이웃 평균으로 고르게 한 뒤 다시 몸에 붙임
+    CRN=int(os.environ.get('CROTCH','14'))
+    if CRN:
+        lowm=CP[:,1]<CP[:,1].min()+3.0;y0=NP[lowm,1].min();wz=np.clip(1-(NP[:,1]-y0)/float(os.environ.get('CRH','0.9')),0,1)*lowm;wz=(wz*wz*(3-2*wz))[:,None]
+        for _ in range(CRN):NP=NP+wz*(same(.5*NP+.5*avg(NP))-NP)
+        for it in range(2):
+            _,n_,sd,_,_=TS.closest(NP);mv=n_*(want-sd)[:,None]*wz;mv[br]=0
+            for _ in range(4):mv=same(.5*mv+.5*avg(mv))
+            NP=NP+mv
+        _,n_,sd,_,_=TS.closest(NP);NP=NP+n_*np.maximum(0,MIND-sd)[:,None]
+    # 2-4) 목끈(halter_neck.py가 만든 띠, neck0부터)은 이 몸 위에서 다시 팽팽하게 당겨 만든다(옮겨 온 띠는 목 굵기·어깨 높이가 달라 구불거림)
+    RB=None
+    if 'neck0' in c:
+        k0=c['neck0'];cs=.5*(CP[k0::2]+CP[k0+1::2]);cl0=.5*(NP[k0::2]+NP[k0+1::2]);ne=int(os.environ.get('NEND','6'))
+        # 띠의 두 끝(컵 꼭대기 속에 겹친 부분)은 그 자리 컵 천이 옮겨 간 만큼 따라가게 해서 컵 꼭대기와 어긋나지 않게 함
+        _,nb=cKDTree(CP[:k0]).query(cs,8);De=(NP[:k0]-CP[:k0])[nb].mean(1);cl0[:ne]=(cs+De)[:ne];cl0[-ne:]=(cs+De)[-ne:]
+        cl=np.vstack([cl0[:ne],cl0[ne:-ne:2],cl0[-ne:]]);fx=np.zeros(len(cl),bool);fx[:ne]=True;fx[-ne:]=True
+        V,VN,_,rbf,rbb,_=strip(TS,taut(TS,cl,fx,MIND+OFF),float(os.environ.get('HW','0.045')),MIND+OFF,m=len(cl0),taper=0);NP[k0:]=V;RB=(k0,rbf,rbb,VN)
 # 3) 뼈 무게: 대상 몸 세 점의 무게를 섞고 큰 4개
+if HUG:   # 뼈 무게·법선은 '마지막 자리에서 가장 가까운 몸 삼각형'에서 받음(그림 좌표로 찾은 삼각형은 튄 점에서 엉뚱한 곳이라, 자세를 취하면 그 점이 살 속으로 끌려 들어가 천이 뜯겨 보였음)
+    _,tn,_,G,GB=TS.closest(NP)
 SI4=np.zeros((len(NP),4),int);SW4=np.zeros((len(NP),4))
 for n in range(len(NP)):
     w={}
@@ -68,7 +123,16 @@ for n in range(len(NP)):
         for b,ww in zip(TSI[vi],TSW[vi]):w[b]=w.get(b,0)+ww*GB[n,k]
     top=sorted(w.items(),key=lambda x:-x[1])[:4];s=sum(x[1] for x in top) or 1
     for k,(b,ww) in enumerate(top):SI4[n,k]=b;SW4[n,k]=ww/s
+if HUG and RB:
+    k0,rbf,rbb,VN=RB;W=np.zeros((len(rbf),int(TSI.max())+1))
+    for i in range(len(rbf)):
+        for k in range(3):vi=TI[rbf[i],k];np.add.at(W[i],TSI[vi],TSW[vi]*rbb[i,k])
+    W=wsmooth(W)
+    for i in range(len(rbf)):
+        top=np.argsort(-W[i])[:4];ww=W[i][top]/W[i][top].sum()
+        for j in (0,1):SI4[k0+2*i+j]=top;SW4[k0+2*i+j]=ww
 CI=np.array(c['idx'],int).reshape(-1,3);NN=vnorm(NP,CI);NN=np.where(((NN*tn).sum(1)<0)[:,None],-tn,tn)   # 몸의 매끈한 법선을 씀(각져 보이지 않게)
+if HUG and RB:NN[RB[0]:]=RB[3]
 # 4) 색: 흰 천 그림을 그 색으로(밝기 비율 유지)
 col=np.array([int(v) for v in COLS.split(',')],float);od=os.path.dirname(os.path.abspath(TGT));pre=T['meshes'][0]['tex'].rsplit('/',1)[0]+'/' if '/' in T['meshes'][0]['tex'] else ''
 im=np.asarray(Image.open(os.path.join(ROOT,'room1009/outfits',c['tex'])).convert('RGB')).astype(float);im=im/np.median(im.reshape(-1,3).mean(1))
