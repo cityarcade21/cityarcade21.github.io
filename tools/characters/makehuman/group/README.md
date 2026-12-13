@@ -207,3 +207,10 @@
 - 다시 찍기: `bash rebuild_models.sh <S>` → `cd group && EXPO=1 python3 ep1b.py <S>/a.json` → `HELPX="$(cat fx_ep2.js wrist.js gest_hands.js wake.js)" python3 mk_ep1.py <makehuman> <S>/a.json <S>/as.json` → `GNOSELF=1 GD=<makehuman>/gallery MHDIRS=<S>/m/kei,<S>/m/bess,<S>/m/ser MODELS=nude.json,nude.json,nude.json VW=1080 VH=1400 node group.js <저장소> <S>/a/s <S>/as.json` → `python3 expo.py <S>/a/s_*.png`(EXPO 없이 한 번 더 찍은 것을 보냄)
 - 남은 일(사용자에게 번호로 물을 것): ① 1번 넓은 컷 카메라를 머리 쪽으로(엉덩이 옆선 줄이기) ② 깨어난 뒤 4~10번에서 사람마다 가리는 자세 다르게(지금 셋 다 같음) ③ 1화 새 대본 받으면 그대로 촬영·영상
 - 주의: 컷·자세를 바꾸면 반드시 EXPO로 다시 센다(사람·자세마다 손 높이 dy가 다름). 빨강은 손톱과 헷갈려 초록 점을 쓴다. 맨몸 사진은 커밋하지 않는다
+
+## 팔 들 때 어깨 고침(2026-12-13 신체오류수정1, 사용자 선택 D)
+- 쇄골 자동 올림: mk_ep1.py·mk6.py IKAPPLY가 위팔 높이에 따라 쇄골을 올리고 손 자리는 그대로 다시 푼다. `window.AUTOCL=[시작 각도,비율,최대]`(기본 [-30,0.35,28], 0이면 끔)
+- 어깨 피부 무게 펴기: `shoulder_smooth.py`(N=60 K=0.6 R=4)를 rebuild_models.sh 끝에서 세 사람 nude.json에 적용
+- 표정 법선: group.js가 그리기 직전 표정이 바뀐 조각의 법선을 다시 계산(`window.FACEN=0`이면 끔)
+- 진단: diag_pose.py 카메라 sh·shq·shb(어깨), eye·face·faceq(얼굴), 목록 6번째 칸에 표정
+- 남은 것: 케이·베스(같은 바탕 몸) 겨드랑이 앞 작은 접힘 → 어려운 일 17에 넘김. 세리나는 없음
