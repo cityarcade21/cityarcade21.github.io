@@ -171,3 +171,8 @@
 - 남은 점: 7화 케이 "The key." 컷에서 열쇠를 내미는 팔이 위에서 찍어 잘 안 보임, 바닥 문 둘레가 밝게 날리는 편, 넓은 컷에서 티아라가 날아가는 모습이 작음
 - 남은 일(나중에 물을 것): 8화 대본(계단 아래), 5화 열쇠를 열쇠 모양으로 크게, 팔짱 다시 넣기, 걷는 동작(계단 내려가기에 필요)
 - 2026-12-13 세리나 가슴 원뿔 모양 후보(bust_round.py: A 지금 / B K .5 T 1 / C K .8 T .95 / D K 1 T .9, 판은 bust_views.py)를 보여 줌 → 사용자가 **A 지금 그대로**를 고름. 이 일은 끝(남은 일 목록에서 뺌)
+
+## 1화 새판 "깨어남" 사진(2026-12-13 촬영10, 사용자: 1화부터 B안으로 다시, 대본은 사용자가 새로 씀)
+- B안 = 세리나 가슴 B(`K=0.5 T=1 python3 bust_round.py ser/nude.json ser/nude_b.json`, 이 세션의 해석 — 사용자 확인 전)
+- `wake.js`: BODY(yoga로 눕기·앉기·무릎), COVER(i,'r','chest')(팔뚝이 두 꼭지를 가로로 덮고 손바닥은 반대쪽 가슴) · COVER(i,'l','crotch')(손끝 아래), 목표는 바인드 몸에서 재어 spine_03·pelvis 스킨 변환으로 옮김. AIM(i,뼈,카메라 떨어짐,목표 dy,화각)으로 그 컷 카메라를 뼈에 맞춤
+- `ep1b.py <out.json> [컷들]`(DIAG=lie|cover 점검 컷) → `HELPX="$(cat fx_ep2.js wrist.js gest_hands.js wake.js)" mk_ep1.py` → group.js(MODELS=nude.json,nude.json,nude_b.json). 10컷: 잠듦 넓게 → 케이 깸 → 베스 깸 → 케이 앎 → 케이 가림 → 세리나 가림 → 베스 가림 → 셋 앉음 → 일어남 → 섬
