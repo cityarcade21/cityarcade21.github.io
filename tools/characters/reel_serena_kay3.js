@@ -41,7 +41,7 @@ const scene={people,title:'',rise:0,nofloor:1,cam:{z:40,y:13,ly:10,fov:34}};
  await p.evaluate(`(${require('./reel_room3d.js').toString()})()`);
  await p.addStyleTag({content:`html,body{background:#1a1416!important}#t{display:none}
   @font-face{font-family:'Lilita One';src:url(/tools/characters/fonts/LilitaOne.woff2)}
-  .sub{position:absolute;left:30px;right:30px;top:172px;text-align:center;color:#fff;opacity:0;z-index:5}   /* 자막 맨 위(릴스 안전 영역 y340=css170, 2026-12-13 사용자 결정. 가까운 장면 Eu·Ku·Ec2는 얼굴이 자막 아래 오게 카메라 조정). 자막 D안(2026-12-13 사용자 선택): Lilita One 36 이하(한 줄이 폭에 맞게 줄임), 검정 테두리, 말한 사람 색 강조어 */
+  .sub{position:absolute;left:30px;right:95px;bottom:260px;text-align:center;color:#fff;opacity:0;z-index:5}   /* 자막 아래 1/4(C안, 2026-12-13 사용자 선택. 릴스 아래 안전 영역 x60~890 → 오른쪽 95). 얼굴·가슴을 가리지 않게 가까운 장면 카메라 조정. 자막 D안(2026-12-13 사용자 선택): Lilita One 36 이하(한 줄이 폭에 맞게 줄임), 검정 테두리, 말한 사람 색 강조어 */
   .sub span{display:inline-block;white-space:nowrap;font:36px/1.12 'Lilita One',sans-serif;letter-spacing:.5px;-webkit-text-stroke:6px #000;paint-order:stroke fill;text-shadow:0 4px 0 #000}.sub em{font-style:normal}.sub.e em{color:#ff7a5a}.sub.k em{color:#ffcf6a}
   .sub b{display:block;font-size:15px;letter-spacing:4px;color:#ffcf6a;margin-bottom:4px}.sub.e b{color:#ff6a4a}
   #end{position:absolute;inset:0;z-index:8;opacity:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;background:rgba(10,6,12,.72);backdrop-filter:blur(6px)}
@@ -51,7 +51,7 @@ const scene={people,title:'',rise:0,nofloor:1,cam:{z:40,y:13,ly:10,fov:34}};
   @font-face{font-family:'Poppins';font-weight:800;src:url(/tools/characters/fonts/Poppins800.woff2)}
   #vg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 55%,rgba(0,0,0,.45) 100%);z-index:2;pointer-events:none}`});
  await p.evaluate(SUB=>{document.body.insertAdjacentHTML('beforeend','<div id="vg"></div><div id="end"><div class="t t1">CITY</div><div class="t t2">ARCADE</div><div class="pr">Meet them in the city.</div><div class="dm">cityarcade21.com</div></div>'+SUB.map((s,i)=>`<div class="sub ${s[2]==='K'?'k':'e'}" id="s${i}"><span>${s[3]}</span></div>`).join(''))},SUB);if(process.env.SUBCSS)await p.addStyleTag({content:process.env.SUBCSS});await p.evaluate(async()=>{await document.fonts.load("36px 'Lilita One'");await document.fonts.load("800 26px Poppins");await document.fonts.ready;for(const e of document.querySelectorAll('.sub span')){let f=36;while(e.getBoundingClientRect().width>e.parentElement.clientWidth-12&&f>16){f-=.5;e.style.fontSize=f+'px'}}});   // 자막 자리 시험
- await p.evaluate(v=>Object.assign(window,v),{E2F:process.env.E2F,E2D:process.env.E2D,UD:process.env.UD,WCY:process.env.WCY,WV:process.env.WV,TDIR:process.env.TDIR,FX:process.env.FX,FXONLY:process.env.FXONLY});
+ await p.evaluate(v=>Object.assign(window,v),{E2F:process.env.E2F,E2D:process.env.E2D,UD:process.env.UD,WCY:process.env.WCY,WV:process.env.WV,TDIR:process.env.TDIR,FX:process.env.FX,UF:process.env.UF,KEY:process.env.KEY,FXONLY:process.env.FXONLY});
  // 입 모양: 대사마다 목소리 → 초당 60칸
  await p.evaluate(({PCM,L})=>{const G=__GP,GF=100,FIST=[90,95,100,105];for(const P of G.P){const id=P.o.id,bn=P.K.M.meshes.find(m=>m.name==='body').pos.length;let body=null;P.K.root.traverse(o=>{if(o.isSkinnedMesh&&!body&&o.geometry.attributes.position.count===bn)body=o});
    P.mo=body?Mouth.setup(P.K.M,body.geometry,P.K.B.head,{id,srgb:1}):null;
@@ -66,7 +66,7 @@ const scene={people,title:'',rise:0,nofloor:1,cam:{z:40,y:13,ly:10,fov:34}};
    Kc:{pos:a(K,[-6,-2.6,-6.6]),look:a(K,[0,-1.3,0]),fov:24,dr:[.2,0,.5]},S:{pos:a(m,[24,-2,0]),look:a(m,[0,-3,0]),fov:30,dr:[-1.2,0,0]},Sw:{pos:a(m,[-28,2,3]),look:a(m,[0,-5,0]),fov:36,dr:[1.5,0,0]},
    Ec:{pos:a(E,[-5.2,.4,9.5]),look:a(E,[0,-1.3,0]),fov:24,dr:[.2,0,-.6]},Ec2:{pos:a(E,[-3.8,.2,7.6]),look:a(E,[0,-.9,0]),fov:22,dr:[.1,0,-.4]},
    B:{pos:a(E,[8,1.2,-12]),look:a(K,[0,-3.4,0]),fov:34,dr:[.4,0,.8]},H:{pos:a(m,[14,14,22]),look:a(m,[0,-6,0]),fov:34,dr:[-2,-1,-2]},
-   Se:{pos:a(m,[-24,1,6]),look:a(m,[.8,-5,2.2]),fov:38,dr:[1.2,0,0]},Ke:{pos:a(K,[12,0,-8]),look:a(K,[.2,-2.6,1.4]),fov:32,dr:[.3,0,.3]}}
+   Se:{pos:a(m,[-24,1,6]),look:a(m,[.8,-5,2.2]),fov:38,dr:[1.2,0,0]},Ke:{pos:a(K,[12,0,-8]),look:a(K,[.2,+(window.KEY||-3.6),1.4]),fov:32,dr:[.3,0,.3]}}
   // 코트 장면 후보 각도(FORCE=V0..V9로 한 각도만 찍기, 2026-12-13 사용자 "그 신이 핵심이라 스샷 10장"). 모두 세리나 가슴은 K 몸에 가림
   const V=(d,ax,ay,fov,ly=-2.6,lk=E)=>({pos:a(Kc,[u[0]*d-u[2]*ax,u[1]*d+ay,u[2]*d+u[0]*ax]),look:a(lk,[0,ly,0]),fov,dr:[0,0,0]});
   Object.assign(SH,{V0:V(15,-4.2,3,32),V1:V(15,4.6,3,32),V2:V(13,-4.4,-3.5,34,-1.2),V3:V(15,-3.6,8,32,-3.4),V4:V(9,-2.6,2.6,22,-1.4),
@@ -89,10 +89,10 @@ const scene={people,title:'',rise:0,nofloor:1,cam:{z:40,y:13,ly:10,fov:34}};
   const T=G.T,Pid=id=>G.P.find(q=>q.o.id===id),eye=(id,fw=.55)=>{const B=Pid(id).K.B.head,v=new T.Vector3(),q=new T.Quaternion();B.getWorldPosition(v);B.getWorldQuaternion(q);return v.add(new T.Vector3(0,0,1).applyQuaternion(q).multiplyScalar(fw)).add(new T.Vector3(0,.45,0))};
   const ov=(fr,to,fov,sd=1,dn=.9)=>{const A=eye(fr,0),B=eye(to),d=A.clone().sub(B).setY(0).normalize(),s=new T.Vector3(-d.z,0,d.x);return {pos:A.add(d.multiplyScalar(-.9)).add(s.multiplyScalar(sd*.6)).add(new T.Vector3(0,.1,0)).toArray(),look:B.sub(new T.Vector3(0,dn,0)).toArray(),fov,dr:[0,0,0]}};
   const pov=(fr,to,fov,dn,bk=0)=>{const A=eye(fr,.75),B=eye(to);if(bk){const d=B.clone().sub(A).setY(0),n=d.length();d.normalize();A.add(d.multiplyScalar(bk.D?n-bk.D:bk))}B.y-=dn;return {pos:A.toArray(),look:B.toArray(),fov,dr:[0,0,0],near:.05}};
-  Object.assign(window.SH,{Ec:()=>ov('kay','ember',42),Ec2:()=>ov('kay','ember',+(window.E2F||58),.8,+(window.E2D||0)),Kc:()=>ov('ember','kay',42,-1),PK:()=>pov('kay','ember',50,1.5,{D:8.4}),PK2:()=>pov('kay','ember',36,.4),PE:()=>pov('ember','kay',55,1.6),PE2:()=>pov('ember','kay',36,.4)});
+  Object.assign(window.SH,{Ec:()=>ov('kay','ember',42),Ec2:()=>ov('kay','ember',+(window.E2F||58),.8,+(window.E2D||1)),Kc:()=>ov('ember','kay',42,-1),PK:()=>pov('kay','ember',50,1.5,{D:8.4}),PK2:()=>pov('kay','ember',36,.4),PE:()=>pov('ember','kay',55,1.6),PE2:()=>pov('ember','kay',36,.4)});
   // 상체샷(가슴까지): 상대 어깨 위 비스듬히 뒤에서(2026-12-13 사용자 "얼굴샷이 너무 많아 상체샷 추가")
   const up=(fr,to,fov,sd=1,dn=1.9)=>{const A=eye(fr,0),B=eye(to),d=A.clone().sub(B).setY(0).normalize(),s=new T.Vector3(-d.z,0,d.x);return {pos:A.add(d.multiplyScalar(1.6)).add(s.multiplyScalar(sd*2.1)).add(new T.Vector3(0,.5,0)).toArray(),look:B.sub(new T.Vector3(0,dn,0)).toArray(),fov,dr:[0,0,0]}};
-  Object.assign(window.SH,{Eu:()=>up('kay','ember',46,1,+(window.UD||1.0)),Ku:()=>up('ember','kay',46,-1,+(window.UD||1.0))});
+  Object.assign(window.SH,{Eu:()=>up('kay','ember',+(window.UF||30),1,+(window.UD||.9)),Ku:()=>up('ember','kay',+(window.UF||30),-1,+(window.UD||.9))});
   // 끝: Bk=세리나 등 너머로 K가 돌아서 걸어가는 모습, Ew=멀어지는 K를 바라보는 세리나 얼굴(2026-12-13 사용자 "애틋한 눈빛으로 지켜보며 엔딩")
   const hp=id=>{const v=new T.Vector3();Pid(id).K.B.head.getWorldPosition(v);return v},rp=id=>Pid(id).K.root.position;
   Object.assign(window.SH,{Bk:()=>{const e=hp('ember'),k=rp('kay');return {pos:[e.x-4.6,e.y+1.6,e.z-13],look:[k.x,k.y+6,k.z],fov:50,dr:[0,0,0]}},
