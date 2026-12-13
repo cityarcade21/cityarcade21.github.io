@@ -62,6 +62,8 @@ def fields(P, N, trunk, head):   # 점마다 천 안쪽 정도(위, 아래). 몸
     cup = np.where(front & (y > 3.2) & (y < 5.3), tri_sdf(ax, y, A_, B_, C_), -9)
     BY, BW = E('BY', 3.6), E('BW', 0.06)
     band = np.where(trunk & (y > 3.0) & (y < 4.2), BW - np.abs(y - BY), -9)
+    if E('NOBAND', 0) > 0:   # 밑 끈 없이 두 컵 사이만 가는 끈(CTRW 반폭, CTRY 높이, 2026-12-13 베스 비키니)
+        band = np.where(front & (ax < E('CI', 0.2) + 0.12) & (y > 3.0) & (y < 4.2), E('CTRW', 0.025) - np.abs(y - E('CTRY', E('CB', 3.64) + 0.04)), -9)
     SW = E('SW', 0.045)
     # 홀터 끈: 앞(목 중심보다 앞)은 컵 꼭대기 → 목 옆, 뒤는 목 옆 → 목 뒤 가운데. 앞에서 본 (x, y) 평면 거리라 매끈함
     NX, NY = E('NX', 0.42), E('NY', 6.0)
