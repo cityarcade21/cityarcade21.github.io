@@ -17,13 +17,14 @@ const W=1920,H=1080,fps=+FPS,t0=+T0,t1=T1?+T1:tl.end;
 const p=await b.newPage({viewport:{width:W,height:H}});const errs=[];p.on('pageerror',x=>errs.push(x.message));
 await p.route(/fonts\.|open-meteo|script\.google|googleusercontent/,r=>r.abort());
 await p.route(/__kr\.ttf/,r=>r.fulfill({path:FONT,contentType:'font/ttf'}));
-await p.route(/cityarcade21\.github\.io\/(index\.html)?(\?.*)?$/,async r=>{const res=await r.fetch();let t=await res.text();t=t.replace('let kayMP=null;','let kayMP=null;window.__TA={QS,kayModel,kayInst,kayWalk,reset:()=>{kayMP=null},ENV,applyEnv,sunAt,localHour};');r.fulfill({response:res,body:t,headers:{...res.headers(),'content-type':'text/html'}})});
+await p.route(/cityarcade21\.(github\.io|com)\/(index\.html)?(\?.*)?$/,async r=>{const res=await r.fetch();let t=await res.text();t=t.replace('let kayMP=null;','let kayMP=null;window.__TA={QS,kayModel,kayInst,kayWalk,reset:()=>{kayMP=null},ENV,applyEnv,sunAt,localHour};');r.fulfill({response:res,body:t,headers:{...res.headers(),'content-type':'text/html'}})});
 await p.addInitScript(()=>{try{localStorage.setItem('ca-player',JSON.stringify({char:'kay',pid:'qa0',name:'ClaudeTest',sent:1}))}catch(e){}});
-await p.goto('https://cityarcade21.github.io/?city=manhattan&hour=15&date=2026-07-01&char=kay&at=-73.9837,40.7536');await p.waitForTimeout(5000);
+await p.goto('https://cityarcade21.com/?city=manhattan&hour=15&date=2026-07-01&char=kay&at=-73.9837,40.7536');await p.waitForTimeout(5000);
 await p.click('#tapStart').catch(()=>{});await p.waitForTimeout(800);await p.evaluate(()=>document.getElementById('start')&&document.getElementById('start').click());await p.waitForTimeout(8000);
 await p.waitForFunction(()=>window.__TA&&window.__TA.ENV.hs!==undefined,null,{timeout:90000}).catch(()=>console.log('낮밤 적용 안 됨'));await p.waitForTimeout(2500);   // 게임이 다 켜져 낮 15시 하늘이 적용될 때까지 기다린다(안 기다리면 밤으로 찍힘)
 await p.addScriptTag({content:fs.readFileSync(__dirname+'/../characters/mouth.js','utf8')});
 if(process.env.TEXDBG)await p.evaluate(()=>window.__texdbg=1);
+if(process.env.CORNER)await p.evaluate(()=>window.__corner=1);
 await p.evaluate(async([POSE,tl,W,H,FE])=>{const T=THREE,sc=window.__scene,{QS,kayModel,kayInst,kayWalk,reset}=window.__TA,wk=window.__walker;
   const f=new FontFace('KR','url(/__kr.ttf)');await f.load();document.fonts.add(f);
   sc.traverse(o=>{if(o.isMesh)o.visible=true});if(wk.P)wk.P.root.traverse(o=>o.visible=false);
@@ -47,7 +48,7 @@ await p.evaluate(async([POSE,tl,W,H,FE])=>{const T=THREE,sc=window.__scene,{QS,k
         const bm0=M.meshes.find(m=>m.name==='body'),U=bm0.uv,ix=bm0.idx,ok=i=>U[i][1]<.08&&U[i][0]>.74&&U[i][0]<.93;
         for(let t=0;t<ix.length;t+=3){const q=[ix[t],ix[t+1],ix[t+2]];if(!q.every(ok))continue;g2.beginPath();q.forEach((i,k)=>{const x=U[i][0]*cw,y=(1-U[i][1])*ch;k?g2.lineTo(x,y):g2.moveTo(x,y)});g2.closePath();g2.fill();g2.stroke()}
         // 입꼬리 바깥 살: 이 자리 그림이 밝아 비스듬히 보면 입꼬리에서 흰 쐐기처럼 튀어나와 보인다 → 양쪽 입꼬리 둘레(입 안쪽 칸 가장 바깥 점에서 .07 안 바깥 점들의 그림 자리)를 입꼬리 그늘색으로 곱해 어둡게
-        {const P0=bm0.pos,I=[];for(let i=0;i<P0.length;i++)if(ok(i))I.push(i);g2.globalCompositeOperation='multiply';C[w].cuv=[];
+        if(window.__corner){const P0=bm0.pos,I=[];   /* 2026-12-13: 픽시는 게임 모델·그림이 고쳐져(main 26cc1a2c·74fafb42) 기본은 끔. 켜기 CORNER=1 */for(let i=0;i<P0.length;i++)if(ok(i))I.push(i);g2.globalCompositeOperation='multiply';C[w].cuv=[];
           let zt=-1e9;for(const i of I)zt=Math.max(zt,P0[i][2]);const IF=I.filter(i=>P0[i][2]>zt-.15);   /* 앞쪽(입술 쪽) 안쪽 점만: 목구멍 쪽 점이 더 바깥일 수 있음 */
           const mo=C[w].mo;if(!mo)IF.length=0;
           for(const sg of [1,-1]){if(!IF.length)break;let c=IF[0];const cd=i=>Math.abs(P0[i][0]-sg*mo.hw)+Math.abs(P0[i][1]-mo.yL);for(const i of IF)if(cd(i)<cd(c))c=i;   /* 입꼬리 = 입 모듈이 찾은 입술 선 양 끝(±hw, yL)에 가장 가까운 안쪽 점 */let su=0,sv=0,nn=0;const pts=[];
