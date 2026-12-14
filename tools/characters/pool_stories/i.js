@@ -9,6 +9,6 @@ module.exports=(cam,W12)=>[
  {id:'i06',say:[['i06',.3]],cam:cam(0,14.4,34,0,14.1,16,28),push:.1,people:[['kay','mh_hero',0,16,0,{face:.6},[[.3,'present']]]]},
  // 결말 B '결과는 2편에서'(2026-12-14 비키니9 사용자 선택): 검은 화면 글자 → 픽시 "야!!" → 베스가 케이를 물에 밀어 첨벙
  {id:'i07',say:[['i07',1.35]],cam:cam(1,13.8,31,0,12.7,16,28),push:.1,fx:[{k:'card',t0:0,t1:1.2,en:'RESULTS IN PART 2',ko:'결과는 2편에서'}],people:[['pixie','mh_ouh',0,16,-6,{face:.7},[[1.3,'angry']]]]},
- {id:'i08',say:[['i08',1.2]],cam:cam(0,7,-30,0,4,6,44),push:.05,fx:[{k:'splash',t0:.05,x:0,z:1}],people:[
-   ['bess','mh_push',-3,11,180,{face:.6}],['pixie','mh_laugh',5.5,12,195,{face:.6}],['ember','mh_shycover',-9.5,12.5,165,{face:.6}],
-   ['kay','mh_peace',0,1,180,{...W12,face:.6},[[.4,'wink']]]]}];
+ {id:'i08',say:[['i08',1.2]],cam:cam(0,8,-36,0,3,6,46),push:.05,fx:[{k:'splash',t0:.05,x:-2.5,z:-1}],people:[   // 뒤돌린 몸(yaw 180)이라 face:0(고개 되돌림 끔)
+   ['bess','mh_hero',2.5,11,180,{face:0}],['pixie','mh_happy',6,12,180,{face:0}],['ember','mh_cheek',-7,12.5,180,{face:0}],
+   ['kay','mh_peace',-2.5,-1,180,{...W12,face:0}]]}];
