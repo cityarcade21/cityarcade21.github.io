@@ -12,11 +12,14 @@ def flat(x):
   return [t for y in x.values() for t in flat(y)]
 slug=lambda t:re.sub(r'^_|_$','',re.sub(r'[^a-z0-9]+','_',t.lower()))
 k=Kokoro(M+'/kokoro-v1.0.onnx',M+'/voices-v1.0.bin');n=0
+# 섞은 목소리(폴더 이름 → (목소리, 속도)): 베스 = bf_isabella 5 : af_nicole 5, 속도 0.88(bess_lines.py와 같음, 2026-12-15 댄스게임4)
+VX={'bess':(.5*k.get_voice_style('bf_isabella')+.5*k.get_voice_style('af_nicole'),.88)}
 for v,L in d['S']:
   os.makedirs(f'{O}/{v}',exist_ok=True)
   for t in dict.fromkeys(flat(L)+d['W']):
     f=f'{O}/{v}/{slug(t)}.mp3'
     if os.path.exists(f):continue
-    a,sr=k.create(t,voice=v,speed=1.0,lang='en-gb' if v[0]=='b' else 'en-us');w=f[:-4]+'.wav';sf.write(w,a,sr)
+    vv,sp=VX[v] if v in VX else (v,1.0)
+    a,sr=k.create(t,voice=vv,speed=sp,lang='en-gb' if v[0]=='b' and v not in VX else 'en-us');w=f[:-4]+'.wav';sf.write(w,a,sr)
     subprocess.run(['ffmpeg','-loglevel','error','-y','-i',w,'-ac','1','-ar','24000','-b:a','40k',f],check=True);os.remove(w);n+=1
 print('ok',n)
