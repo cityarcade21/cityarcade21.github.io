@@ -1222,3 +1222,6 @@
 - (0.411) 2026-12-14 배포: 케이 표정 다듬기(Room1009 딱 자름·이리 와 표정, 웃음 표정, 눈 깜빡임 / 게임에서 말할 때 눈·눈썹 움직임·깜빡임 kayFace)
 - 2026-12-14 MakeHuman 자료실 포즈 105개 가져옴(사진 도구만, 배포 없음): `tools/characters/pose_mh.js`(mh_…), 변환 `tools/characters/makehuman/poses/`(bvh2pose.py·build_lib.py·list.json·README), group_photo.html `poseMH`(세계 돌림 + 뼈 방향 맞춤), pose_shot.js `mh`, pose100.js `MH=1|only`·좌우 뒤집기 `mirrorMH`. 기본 100장은 그대로
 - 2026-12-14 MakeHuman 자료실 포즈 33개 더함(모두 138개, 사용자 선택 '33개 전부 넣기'): 정면에서 안 읽혀 뺐던 것에 `yaw`를 적어 그 각도로 찍힘. pose100.js `keephead`(숙이거나 누운 자세는 얼굴을 카메라로 돌리지 않음)
+- 케이 웃을 때 팔자주름 줄임(2026-12-14 케이표정개선1, 사용자 선택 D): 입 표정 morph(mouth-*)의 볼 띠(코 옆~입꼬리 옆, 입술 타원 0.8 밖) 옮김을 이웃 점과 고르게 섞음. tools/characters/makehuman/smile_fold.py — room1009/outfits/base.json 100회·세기 .9, chars/kay/hero_game.json 25회·세기 .9(점이 성겨서 줄임). 주름은 빛 방향을 다시 계산하는 사진·영상 도구(group.js)에서만 진하게 보였음
+- (0.412) 2026-12-14 배포: 케이 웃을 때 팔자주름 줄임(Room1009 base.json·게임 hero_game.json, 입 표정 morph)
+- 2026-12-14 자산2: Room1009 케이 이 그림자 옅게(사용자 선택 D): 아랫니 사이 어두운 곳을 흰색에 가까운 회색(teeth_gray.py 232) + 이 그림 속 그림자 절반(teeth_soften.py 0.5) → `room1009/outfits/teeth2.jpg`(새 이름이라 옛 그림 캐시 안 씀), 이 재질 emissive 0x4d4d4d. 자료실 표정 43개 변환 도구 `tools/characters/makehuman/expressions/mh2units.py`(아직 게임에 표정 안 넣음)
