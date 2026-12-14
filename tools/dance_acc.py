@@ -3,8 +3,7 @@
 # 두 모델은 좌표·뼈 자리가 같고, Room1009에만 있는 팔 비틀림 뼈(lowertwist*)는 부모 쪽 게임 뼈로 옮김. 몸 숨김(hide)은 Room1009 몸 기준이라 버림.
 # 쓰는 법: 저장소 맨 위에서 python3 tools/dance_acc.py   (목록은 아래 ACC: 키, 게임 이름, 종류, Room1009 번호들)
 import json,os,shutil
-ACC=[('cap','NEWSBOY CAP','hat',[78],1.04),('cloche','CLOCHE HAT','hat',[582],1.1),('beanie','BEANIE','hat',[232]),('fez','FEZ','hat',[793],1,.1),
- ('bonnet','BONNET','hat',[79]),('santa','SANTA HAT','hat',[3608]),('horns','HORNS','hat',[1564]),
+ACC=[  # 모자 7개는 2026-12-15 사용자 '모자전체삭제'로 뺌
  ('pearls','PEARL NECKLACE','neck',[1028]),('choker','LACE CHOKER','neck',[792]),('scarf','SCARF','neck',[73]),('bow','SIDE BOW','hair',[1707]),
  ('hoops','HOOP EARRINGS','ear',[1242]),
  ('longgl','LONG GLOVES','glove',[1850]),('medgl','MEDIUM GLOVES','glove',[1851]),('handgl','HAND GLOVES','glove',[1852]),('watch','WRISTWATCH','wrist',[3522])]
