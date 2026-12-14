@@ -26,7 +26,7 @@ def segat(t):
     return r
 # ---------- 밝기(장면 사이 짧은 암전, 암전 박자, 섬광) ----------
 def bright(t):
-    if t < m['title']: return 1.0
+    if t < m['title'] or os.environ.get('NOFADE') == '1': return 1.0   # NOFADE=1: 장면 사이 검은 페이드 끔(릴스 한 씬, 단셀10)
     s = segat(t); k = 1.0
     for (ti, t0, d) in scenes:
         k = min(k, min(1, (t - t0) / 0.3) if t >= t0 else 1, min(1, (t0 + d - t) / 0.25) if t < t0 + d else 1)
