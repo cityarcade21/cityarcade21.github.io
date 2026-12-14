@@ -5132,6 +5132,7 @@ function palmOn(K,sd,sg,c,wt){const B=K.B,h=B['hand_'+sd],[m,a,dW,nW,aW]=_plv;K.
   _plm.makeBasis(dW,aW,nW);_plm2.makeBasis(m,a,_plv[3].set(0,0,0).crossVectors(m,a));_plm.multiply(_plm2.transpose());
   _uq.setFromRotationMatrix(_plm);h.parent.getWorldQuaternion(_uq3).invert();_uq3.multiply(_uq);h.quaternion.slerp(_uq3,wt);
   const cu=(c.hcu??6)*DEG;['index','middle','ring','pinky'].forEach(f=>{for(const j of ['01','02','03']){const fb=B[f+'_'+j+'_'+sd];if(fb)fb.quaternion.setFromAxisAngle(K.fk[sd],sg*cu)}})}
+const _pxw=[0,0,0,0,0,0].map(()=>new THREE.Vector3()),_pxm=new THREE.Matrix4(),_pxm2=new THREE.Matrix4();
 function kayPunch(K,w,dt){
   const F=window.__pf;let u=F?F.u:w.pu;if(!F){if(u===undefined)return;if(u>=1){if(K.pdone)return;K.pdone=1;u=1}else K.pdone=0}
   const C=F&&F.c?F.c:w.pc?(w.pc.s?w.pc:{s:w.pc}):PUNCH,cc=C.c||PUNCH.c,ss=C.s||PUNCH.s,sm=x=>x<0?0:x>1?1:x*x*(3-2*x);
@@ -5141,18 +5142,40 @@ function kayPunch(K,w,dt){
   else{g=sm(u/T.a)*(1-sm((u-T.o)/(1-T.o)));const x=clamp((u-T.s0)/(T.s1-T.s0),0,1);s=(1-Math.pow(1-x,3))*(1-sm((u-T.h)/(T.r-T.h)));   // 빠르게 나가 끝에서 멈추고 천천히 거둔다
     L=sm((u-T.a*.4)/(T.s0-T.a*.4))*(1-sm((u-T.s0)/((T.s1-T.s0)*.7)));const sd=Math.sign(ss.tw||1);   // L: 치기 전에 반대로 살짝 감기
     if(ss.weave){s=0;L=0}   // 위빙: 팔은 가드 그대로, 무릎을 더 굽혀 U자로 숙였다 반대쪽으로 올라온다
-    hp=((T.hip||0)*s-(T.wind||0)*.6*L)*sd*g*DEG;dp=((T.dip||0)+(T.drive||0)*s)*g*DEG;hn=(T.hunch||0)*g*DEG;ch=(T.chin||0)*g*DEG}
+    hp=((T.hip||0)*s-(T.wind||0)*.6*L)*sd*g*DEG;dp=((T.dip||0)+(T.drive||0)*s+(ss.dip||0)*s)*g*DEG;hn=(T.hunch||0)*g*DEG;ch=(T.chin||0)*g*DEG}
+  /* 복싱 스탠스(2026-12-14 잭복싱1): st.fs가 있으면 서 있을 때 앞발(왼발)·뒷발(오른발)을 벌려 딛고 골반을 비스듬히 돌린다(걷는 중에는 빠짐).
+     ff·fr 앞발·뒷발 자리[옆 m, 앞 m]·bl 골반 비틀기(도)·sq 더 낮추기(m)·hl 뒷발 뒤꿈치 들기(도)·fy 발끝 방향[앞발, 뒷발](도)·piv 뒷손으로 칠 때 뒷발 돌리기(도)·nk 고개 돌림을 목이 나눠 맡는 몫 */
+  const ws=T&&T.fs?T.fs*g*(1-clamp(Math.abs(w.speed||0)/1.2,0,1)):0;if(ws>0)hp-=(T.bl||0)*ws*DEG;
   let rl=0;if(T&&ss.weave){const W=ss.weave,x=clamp((u-T.a)/(T.r-T.a),0,1),e=Math.sin(Math.PI*x);dp+=(W.dip||0)*e*g*DEG;hn+=(W.ln||0)*e*g*DEG;rl=(W.roll||0)*Math.sin(2*Math.PI*x)*(W.u?1:0)+(W.roll||0)*(W.u?0:e)}   // u:1 U자(한쪽으로 숙여 반대쪽으로), 0 한쪽으로만
   const tw=((cc.tw||0)*(1-s)+(ss.tw||0)*s-(T?(T.wind||0)*Math.sign(ss.tw||1)*L:0))*g*DEG,ln=(ss.lean||0)*s*g*DEG+hn;
   if(dp>0){const LL=K.Lt+K.Lc;B.pelvis.position.y-=LL*(1-Math.cos(dp));   // 무릎을 굽혀 낮게(발은 제자리)
     for(const sd2 of ['l','r']){B['thigh_'+sd2].quaternion.premultiply(_uq.setFromAxisAngle(_kX,-dp));B['calf_'+sd2].quaternion.premultiply(_uq.setFromAxisAngle(_kX,2*dp));B['foot_'+sd2].quaternion.premultiply(_uq.setFromAxisAngle(_kX,-dp))}}
   if(hp)B.pelvis.quaternion.premultiply(_uq.setFromAxisAngle(_kY,hp));   // 골반부터 돌려 체중을 싣는다
+  if(ws>0){const sc=K.g2.scale.x||1,Qp=B.pelvis.quaternion;B.pelvis.position.y-=((T.sq||0)-(ss.up||0)*s)*ws/sc;const D=K.py-B.pelvis.position.y,Qi=_hq.copy(Qp).invert(),sdn=Math.sign(ss.tw||1);
+    for(const sd2 of ['l','r']){const sg=sd2==='l'?1:-1,Tb=B['thigh_'+sd2],Cb=B['calf_'+sd2],Fb=B['foot_'+sd2],o=sd2==='l'?T.ff:T.fr,i=sd2==='l'?0:1;
+      const pv=(sd2==='r'&&sdn>0?(T.piv||0):sd2==='l'&&sdn<0&&ss.piv?-ss.piv:0)*s,hl=(sd2==='r'?(T.hl||0)+pv*.5:Math.abs(pv)*.5)*DEG,fy=((T.fy?T.fy[i]:0)+pv)*DEG;   // 칠 때 그 쪽 발을 돌리고 뒤꿈치를 든다
+      const v=_hv.copy(Fb.position).add(Cb.position).applyQuaternion(_uq.setFromAxisAngle(_kZ,-sg*6*DEG));v.x+=o[0]/sc;v.z+=o[1]/sc;v.y+=D+.12*Math.sin(hl)/sc;
+      v.add(Tb.position).sub(_hv2.copy(Tb.position).applyQuaternion(Qp)).applyQuaternion(Qi);   // 엉덩이 관절에서 발목까지(골반 기준)
+      const Lt=Cb.position.length(),Lc=Fb.position.length(),ang=d=>Math.acos(clamp((Lt*Lt+Lc*Lc-d*d)/(2*Lt*Lc),-1,1)),bend=Math.max(0,ang(_hv2.copy(Fb.position).add(Cb.position).length())-ang(Math.min(v.length(),(Lt+Lc)*.999)));
+      const Cq=_uq2.setFromAxisAngle(_kX,bend),Ry=_uq3.setFromAxisAngle(_kY,(fy-hp)*(T.ky??.7)),v1=_hv3.copy(Fb.position).applyQuaternion(Cq).add(Cb.position).applyQuaternion(Ry).normalize();   // 무릎은 발끝 쪽으로
+      const W=_hq2.setFromUnitVectors(v1,v.normalize()).multiply(Ry);Tb.quaternion.slerp(W,ws);Cb.quaternion.slerp(Cq,ws);
+      W.premultiply(Qp).multiply(Cq).invert().multiply(_uq.setFromAxisAngle(_kY,fy)).multiply(_uq2.setFromAxisAngle(_kX,hl));if(K.heel)W.multiply(_uq.setFromAxisAngle(_kX,K.heel.foot*DEG));Fb.quaternion.slerp(W,ws)}}
   B.spine_02.quaternion.setFromAxisAngle(_kY,tw*.5).multiply(_uq2.setFromAxisAngle(_kX,ln*.5));B.spine_03.quaternion.multiply(_uq.setFromAxisAngle(_kY,tw*.5)).multiply(_uq2.setFromAxisAngle(_kX,ln*.5));
   if(rl){const r=rl*g*DEG;B.spine_02.quaternion.multiply(_uq.setFromAxisAngle(_kZ,r*.5));B.spine_03.quaternion.multiply(_uq.setFromAxisAngle(_kZ,r*.5));B.head.quaternion.multiply(_uq.setFromAxisAngle(_kZ,-r*.4))}
-  B.head.quaternion.multiply(_uq.setFromAxisAngle(_kY,-(tw+hp)*.8)).multiply(_uq2.setFromAxisAngle(_kX,ch-ln*.6));
+  const nk=T&&T.nk||0;if(nk)B.neck_01.quaternion.multiply(_uq.setFromAxisAngle(_kY,-(tw+hp)*.8*nk));   // nk: 고개 돌림을 목과 머리가 나눠 맡아 목 뒤가 접히지 않게
+  B.head.quaternion.multiply(_uq.setFromAxisAngle(_kY,-(tw+hp)*.8*(1-nk))).multiply(_uq2.setFromAxisAngle(_kX,ch-ln*.6));
   const LH=ss.side==='l',sr=LH?cc.r:(ss.r||cc.r),R0=mix(cc.r[0],sr[0],s),R1=mix(cc.r[1],sr[1],s);aimBone(K,'upperarm_r','lowerarm_r',R0,g);aimBone(K,'lowerarm_r','hand_r',R1,g);   // side:'l'이면 왼손(앞손)으로 친다(잽, 2026-12-13 사용자 선택)
   if(cc.l){const sl=LH?ss.r:cc.l;aimBone(K,'upperarm_l','lowerarm_l',mix(cc.l[0],sl[0],s),g);aimBone(K,'lowerarm_l','hand_l',mix(cc.l[1],sl[1],s),g)}
-  const fk=g;if(fk>0||K.pfk){K.pfk=fk;K.fc=-1;for(const s2 of ['l','r']){const sg=s2==='l'?1:-1;['index','middle','ring','pinky'].forEach((f,i)=>{[['01',.9],['02',1.1],['03',.8]].forEach(([j,k])=>B[f+'_'+j+'_'+s2].quaternion.setFromAxisAngle(K.fk[s2],sg*((12+4*i)*k+(70-12-4*i)*k*fk)*DEG))})}}
+  /* 손목·주먹(2026-12-14 잭복싱1): st.wr이 있으면 손을 아래팔과 곧게 맞추고 손바닥 방향을 정한다(가드 c.pl·c.pr, 치는 손 s.p, 몸 기준). st.fc 주먹 쥐는 각도(기본 70), st.th 엄지 접기[[손 방향, 손바닥 쪽, 새끼손가락 쪽]×3마디] */
+  if(T&&T.wr&&g>0){K.root.updateMatrixWorld(true);const rq=K.root.getWorldQuaternion(_uq3),[d,n,t,d0,n0,t0]=_pxw;
+    for(const s2 of ['l','r']){const sg=s2==='l'?1:-1,h=B['hand_'+s2],pg=(s2==='l'?cc.pl:cc.pr)||[-sg,0,0],ps=(s2==='l')===LH&&ss.p?ss.p:pg,pn=mix(pg,ps,s);
+      h.getWorldPosition(d).sub(B['lowerarm_'+s2].getWorldPosition(t)).normalize();n.set(pn[0],pn[1],pn[2]).applyQuaternion(rq);n.addScaledVector(d,-n.dot(d)).normalize();t.crossVectors(d,n);
+      d0.copy(B['middle_01_'+s2].position).normalize();n0.copy(d0).applyAxisAngle(K.fk[s2],sg*Math.PI/2);n0.addScaledVector(d0,-n0.dot(d0)).normalize();t0.crossVectors(d0,n0);
+      _pxm.makeBasis(d,n,t);_pxm2.makeBasis(d0,n0,t0);_pxm.multiply(_pxm2.transpose());_uq.setFromRotationMatrix(_pxm);h.parent.getWorldQuaternion(_uq2).invert();_uq2.multiply(_uq);h.quaternion.slerp(_uq2,g)}}
+  const fk=g,fc=T&&T.fc||70;if(fk>0||K.pfk){K.pfk=fk;K.fc=-1;for(const s2 of ['l','r']){const sg=s2==='l'?1:-1;['index','middle','ring','pinky'].forEach((f,i)=>{[['01',.9],['02',1.1],['03',.8]].forEach(([j,k])=>B[f+'_'+j+'_'+s2].quaternion.setFromAxisAngle(K.fk[s2],sg*((12+4*i)*k+(fc-12-4*i)*k*fk)*DEG))});
+    if(T&&T.th&&!K.wand){const [d0,n0,t0]=_pxw,Qc=_hq.identity();d0.copy(B['middle_01_'+s2].position).normalize();n0.copy(d0).applyAxisAngle(K.fk[s2],sg*Math.PI/2);t0.copy(K.fk[s2]);   // 엄지를 접어 손가락 위에 얹는다(마디마다 손 방향·손바닥·새끼손가락 쪽 성분으로 준 방향을 겨눔)
+      ['01','02','03'].forEach((j,i)=>{const a=T.th[i],r=_hv.copy(B['thumb_'+(i?'03':'02')+'_'+s2].position).normalize().applyQuaternion(Qc),tg=_hv2.set(0,0,0).addScaledVector(d0,a[0]).addScaledVector(n0,a[1]).addScaledVector(t0,a[2]).normalize(),dq=_hq2.setFromUnitVectors(r,tg);
+        _uq.copy(Qc).invert().multiply(dq).multiply(Qc);B['thumb_'+j+'_'+s2].quaternion.identity().slerp(_uq,fk);Qc.premultiply(dq)})}}}
 }
 /* 베스 기술: 엉덩이 흔들기(2026-12-12 사용자 요청: 내린 상태에서 엉덩이를 흔들면 주변 행인이 모인다). 걷기 자세 위에 덮어쓴다.
    HIPS 값: sq 무릎 굽힘(도)·ln 상체 숙임(도)·rl 골반 좌우 기울기(도)·tw 골반 비틀기(도)·sw 골반 옆 밀기(m)·bb 위아래(m)·f 박자(Hz)·hand 손 자리(hip 허리·knee 무릎·up 한 손 위) */
