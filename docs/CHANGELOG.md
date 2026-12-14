@@ -1220,5 +1220,10 @@
 - (0.410) 2026-12-13 배포: 팔자주름 펴기 전체 인물(잭·픽시·네이비스·딥다크·세리나·오딘) 반영, 케이·베스 다시 적용, 딥다크 피부 점 자국 지움, 인물 고르기 카드 사진 다시 찍음
 - 케이 표정 개선(2026-12-14 케이표정개선1, 사용자 선택 3·2·1·1·1): Room1009 딱 자름 C(한쪽 눈썹만 내림, 입꼬리 당김 뺌)·이리 와 B(눈 0.45→0.18 감기, 입술 벌림 뺌)·웃음 A(입 다문 미소, FACE.SET.smile, 장면에는 아직 안 씀)·깜빡임 B(0.25초, 3~5초마다, 아래 눈꺼풀 0.3, K.face 쓰는 동안 멈춤). 게임: 케이가 말할 때 눈썹 올림 .45·눈 가늘게 .5·입꼬리 .6 + 깜빡임 B(kayFace, 게임 json에 있던 morph를 처음 씀, 입 벌림 기준 mo.o0에 더함). 사진 찍을 때 주의: K.face(0,0)를 부르면 표정 morph가 지워지고, 시계를 멈추면 그리기도 멈춤
 - (0.411) 2026-12-14 배포: 케이 표정 다듬기(Room1009 딱 자름·이리 와 표정, 웃음 표정, 눈 깜빡임 / 게임에서 말할 때 눈·눈썹 움직임·깜빡임 kayFace)
+- 2026-12-14 MakeHuman 자료실 포즈 105개 가져옴(사진 도구만, 배포 없음): `tools/characters/pose_mh.js`(mh_…), 변환 `tools/characters/makehuman/poses/`(bvh2pose.py·build_lib.py·list.json·README), group_photo.html `poseMH`(세계 돌림 + 뼈 방향 맞춤), pose_shot.js `mh`, pose100.js `MH=1|only`·좌우 뒤집기 `mirrorMH`. 기본 100장은 그대로
+- 2026-12-14 MakeHuman 자료실 포즈 33개 더함(모두 138개, 사용자 선택 '33개 전부 넣기'): 정면에서 안 읽혀 뺐던 것에 `yaw`를 적어 그 각도로 찍힘. pose100.js `keephead`(숙이거나 누운 자세는 얼굴을 카메라로 돌리지 않음)
 - 케이 웃을 때 팔자주름 줄임(2026-12-14 케이표정개선1, 사용자 선택 D): 입 표정 morph(mouth-*)의 볼 띠(코 옆~입꼬리 옆, 입술 타원 0.8 밖) 옮김을 이웃 점과 고르게 섞음. tools/characters/makehuman/smile_fold.py — room1009/outfits/base.json 100회·세기 .9, chars/kay/hero_game.json 25회·세기 .9(점이 성겨서 줄임). 주름은 빛 방향을 다시 계산하는 사진·영상 도구(group.js)에서만 진하게 보였음
+- (0.412) 2026-12-14 배포: 케이 웃을 때 팔자주름 줄임(Room1009 base.json·게임 hero_game.json, 입 표정 morph)
+- 2026-12-14 자산2: Room1009 케이 이 그림자 옅게(사용자 선택 D): 아랫니 사이 어두운 곳을 흰색에 가까운 회색(teeth_gray.py 232) + 이 그림 속 그림자 절반(teeth_soften.py 0.5) → `room1009/outfits/teeth2.jpg`(새 이름이라 옛 그림 캐시 안 씀), 이 재질 emissive 0x4d4d4d. 자료실 표정 43개 변환 도구 `tools/characters/makehuman/expressions/mh2units.py`(아직 게임에 표정 안 넣음)
+- (0.413) 2026-12-14 배포: Room1009 케이 이 그림자 옅게(teeth2.jpg, 이 재질 emissive, 사용자 선택 D)
 - 베스·세리나 웃을 때 팔자주름 줄이기(2026-12-14 케이표정개선1): smile_fold.py가 입 높이·앞뒤를 mouth-compression 무게 중심으로 맞추게 함(케이 결과는 그대로). 두 사람 고해상도 몸은 영상 브랜치 claude/keen-gauss-tlavo7의 rebuild_models.sh가 만들므로, 그 끝에 'for w in bess ser; smile_fold.py nude.json 100 .9 "" .8' 한 줄 넣기를 단셀9 세션에 요청함(그 브랜치에 직접 올리기는 막힘)
