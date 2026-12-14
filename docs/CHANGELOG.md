@@ -1233,3 +1233,5 @@
 - 2026-12-14 자산3: MakeHuman 옷 211개(CC0)를 케이에게 입혀 보는 도구(tools/characters/makehuman/cloth_lib), 묶음 사진 A~G 보냄
 - 2026-12-14 K표정개선2: 자산 패치(자산3, 브랜치 claude/wonderful-clarke-ks904t @2d1581f)를 받음 — 표정 43개 face_mh.js, 머리 hair_lib, 옷 cloth_lib, 포즈 138개 등. Room1009 오류 없음 확인
 - 2026-12-14 어려운 일 23: 게임에서 말할 때 눈·눈썹 + 깜빡임(kayFace)을 케이 → 베스(3벌)·잭·픽시(2벌)·네이비스·딥다크·세리나(3벌)·오딘으로 넓힘. 표정 unit 17개를 게임 모델에 넣음(tools/characters/makehuman/expr_game.py, 파일마다 +39~66KB). 블랙레이·오크는 뺌. 확인 tools/tests/face_game_shot.js
+- 2026-12-14 자산3: MakeHuman 옷 211벌을 Room1009 케이 옷으로(room1009/outfits/mh, ?outfit=mh<번호>로만, 무작위 옷 아님)
+- (0.414) 2026-12-14 배포: Room1009 MakeHuman 표정 43개(face_mh.js, ?face=) + 옷 211벌(outfits/mh, ?outfit=mh번호로만)

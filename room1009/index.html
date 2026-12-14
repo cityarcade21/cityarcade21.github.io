@@ -366,7 +366,8 @@ async function loadKay(){
    const ix=[];for(let f=0;f<hd.length;f++)if(!hd[f]||(on&&BP[3*bodyIdx[3*f]+1]<yk&&Math.min(w(bodyIdx[3*f]),w(bodyIdx[3*f+1]),w(bodyIdx[3*f+2]))>.6))ix.push(bodyIdx[3*f],bodyIdx[3*f+1],bodyIdx[3*f+2]);bodyG.setIndex(ix);K._lsh=false} };
  // 옷 갈아입기: list.json에서 한 벌 → 모양 파일 받고, 옷 속 몸 면(hide)은 빼고 그림
  const SH={},shape=n=>SH[n]||(SH[n]=getJ(n+'.json'));let worn=[],wornId=null;
- K.outfits=OL;K.wear=async id=>{const o=OL.find(x=>x.id==id)||OL[0];if(o.id==wornId)return;K.jig=null;const S=await shape(o.shape);
+ K.outfits=OL;let MHL=null;K.wear=async id=>{if(/^mh\d/.test(id)&&!MHL)MHL=await getJ('mh/list.json').catch(()=>[]);const o=OL.find(x=>x.id==id)||(MHL||[]).find(x=>x.id==id)||OL[0];   /* mh…: MakeHuman 자료실 옷 211벌(2026-12-14 자산3). 무작위 옷에는 안 들어가고 ?outfit=mh<번호>로만 */
+ if(o.id==wornId)return;K.jig=null;const S=await shape(o.shape);
   const pk=v=>Array.isArray(v)?v[Math.random()*v.length|0]:v;   // 그림 이름이 목록이면 입을 때마다 하나 무작위(2026-12-08 승무원 하이힐 색)
   if(KSM&&M._MW&&M._MW.body&&!S._ksm){S._ksm=1;for(const m of S.meshes)kayClothW(M._MW.body,m)}
   const nw=[];for(const m of S.meshes)nw.push(...await build(m,pk((o.tex||{})[m.name])));
