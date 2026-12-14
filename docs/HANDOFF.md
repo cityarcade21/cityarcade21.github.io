@@ -22,6 +22,12 @@
 - **사용자 답을 기다리는 질문 4개**(답 없으면 하지 않음): 1 대본 A 라면·커피 / B 노래방 / C 차 수리 핑계(권장) / D 브루클린 바래다주기(대사 전문은 아래) 2 손 흔들기 `docs/mockups/kj_wave_ABCD.jpg` A 옆으로 든 팔(권장)·B 머리 위·C 가슴 높이 작게·D 두 손 3 서 있는 자리 `docs/mockups/kj_pos_ABCD.jpg` A 반원·B 무리·C 걸어가다 뒤돌아 인사(권장)·D 한 줄 4 subtitle-rules를 main에 합치기(1 이 세션이 가져와 배포 때 올림, 권장 / 2 단셀7에 맡김)
 - 대본 후보 B: J "You sang 'Dancing Queen' four times." K "Bess kept requesting it. I'm a good friend." J "You fought Blackray for the mic." K "He sings like a ninja. Silent." J "Next time, duet?" K "Your voice sounds like a broken engine." J "I can fix that." K "...I know. Night, Jack." J "Night, K." / C: K "So. When's my car ready?" J "Honestly? It was ready Tuesday." K "It's Saturday." J "I'm a slow mechanic." K "You're a terrible liar." J "And you keep coming back to check." K "...Shut up. Night, Jack." J "Night, K." / D: J "Want me to walk you to Brooklyn?" K "It's a bridge, Jack. Not a war." J "Bridges are dangerous. Pigeons. Joggers." K "My hero. Defender of pigeons." J "I'd fight a pigeon for you." K "...That's the nicest thing anyone's ever said to me." J "Low bar." K "Night, Jack." J "Night, K."
 - 고른 뒤 할 일: vo.py 대사 바꿔 목소리 → plan.js VO 시각·DUR·머리 돌림 맞춤 → 손 흔들기를 __wave(ik_page.js)로 바꿈(scene_page.js wv 부분, run.js에서 ik_page.js도 심기) → 첫 장면 자리 바꿈 → 미리보기 15장(grid.py) 보여 주고 승인 뒤 전체 녹화(1080×1920, 약 15분) → 소리 합쳐 보냄. 표정 기능 없음(애틋함은 고개 기울임·숙임·카메라로)
+## 자산4 → "자산5" 인수인계 (2026-12-14, 사용자 "자산5")
+- 브랜치 `claude/wonderful-clarke-ks904t`. 자산4가 한 일: ①② 신발·모자·장신구·보석·장갑 155개(`?outfit=mh<번호>`, 실제 주소 반영 확인함) ③ 조절값 313개 `?morph=T…` ④ 피부·눈썹·속눈썹·손톱 152개 `?skin=S…`(방법·번호표 `tools/characters/makehuman/morph_lib/README.md`)
+- **자산5 첫 일**: ③④ 배포 요청 보냄(커밋 0f825c2, 배포 세션). `https://cityarcade21.com/room1009/?dbg&morph=T028`(눈이 아주 큰 얼굴)을 실제로 열어 반영을 확인할 것. 손톱(S002 등)은 손이 보이는 사진으로 아직 확인 안 함
+- 사용자가 고르지 않은 남은 일(묻기 전엔 하지 않음): 옷이 조절값을 따라 움직이지 않음, 부츠·양말 딸린 옷 211벌 중 슬리퍼를 함께 신는 흠, 옷 201벌 게임 화면 확인 안 함, 한 페이지에서 K.wear를 오래 반복하면 가슴이 옆으로 넓어지는 일(cloth_lib/README.md)
+- 재료는 스크래치라 사라짐: 받는 법 `tools/characters/makehuman/README.md`, 자료실은 빨리 받으면 429 → `morph_lib/dl2.py`로 천천히
+
 ## 자산4 진행 (2026-12-14 15시 50분)
 - 앞 배포(be14b70) 실제 주소 반영 확인함(`?dbg&outfit=mh12` 케이 옷 보임)
 - ①② 끝: 신발 44·모자 37·장신구 37·보석 22·장갑 15 = 155개 → `room1009/outfits/mh/`(`?outfit=mh<번호>`, 이름표 `cloth_lib/acclab.txt` H01~L15, 신발은 noBase slippers). 3735·3736·3739 신발은 자료실 404. 방법 `cloth_lib/README.md` 끝 절
