@@ -30,19 +30,20 @@ def v10():
     # 다양한 샷(2026-12-14 단셀10, 스킬 shot-variety): 단체·2인·3인·상체·얼굴·근접·시점·어깨 너머·후방·측면·위·아래를 섞음
     K_, B_, S_ = tri[0], tri[1], tri[2]; pxs = [-0.15, -0.15, 215]
     trio3 = [W(K_, [0, 1.62, 0]), W(K_, [0, 0.9, 0]), W(S_, [0, 1.62, 0]), W(S_, [0, 0.9, 0]), W(B_, [0, 1.75, 0])]
+    # 픽시 빼고 모두 즐거운 분위기(2026-12-14 단셀10 사용자), 첫 장면(단체·위에서) 뺌
+    JA = {0: 'happy', 1: 'hello', 2: 'peace'}; JB = {0: 'peace', 1: 'happy', 2: 'hello'}; LG = {0: 0.9, 1: 0.9, 2: 0.9}
     SCN('1 그 눈빛', {**tri, 3: px, 4: dd}, [
-        A(2.8, cam=FRC((2.4, 3.3, 2.8), [[-1.6, 1.7, -1.6], [-1.6, 0.0, -1.6], [0.9, 1.8, -0.35], [-0.3, 0, 0.1], [-0.4, 0, -1.9]], 1.1), p={3: Q(PXR, None, lean=(8, 0, 0))}, lk={3: [0.85, 0.95, -0.25]}, mh={2: 'model'}),   # 단체샷, 위에서
-        X(1, 0, cam=CLOW(4, -0.4), p={4: Q(DDB, None, 'glare')}, to=3),   # 아래에서(딥다크 위압감)
-        X(1, 1, cam=CPOV(dd, 1.68, px, 1.3, fov=60), p={3: Q(LA('STOP'), RA('STOP'), lean=(-4, 0, 0))}, shake={3: 1.6}, to=4),   # 딥다크 눈으로 본 픽시
-        A(1.6, cam=FRC((1.9, 1.0, 1.7), [W(pxk, [0, 0.85, 0]), W(pxk, [0, 0, 0]), W(dd, [0, 1.75, 0]), W(dd, [0, 0, 0])], 1.15), place={3: pxk}, yo={3: KNEELS}, fh={3: 0.8}, p={3: Q(None, None, 'wide')}, lk={3: [0.1, 1.0, 2.5]}),   # 2인샷, 측면
-        X(1, 2, cam=FRC((-0.75, 1.5, 0.5), trio3, 1.25), p={1: Q(LA('PALMSUP'), None, (('smug', 0.5), ('wide', 0.4)))}, lk={0: WTF(px, 0.8), 2: WTF(px, 0.8)}, to=3),   # 3인샷
-        X(1, 3, cam=COTS(dd, 1.68, S_, 1.62), p={2: Q(LA('HIPR'), None, 'smug')}, to=4),   # 딥다크 어깨 너머 세리나
-        X(1, 4, cam=CFACE(0), p={0: Q(None, RA('OFFER'), 'neutral')}, to=3),   # 얼굴샷
-        A(1.3, cam=CBACK(1), yo={3: None}, fh={3: 1.45}, p={3: Q(None, None, 'wide')}, lk={3: [-0.9, 1.6, -1.7]}),   # 후방샷(베스 뒤에서 일어나는 픽시)
-        A(1.0, cam=CECU(4), p={4: Q(DDB, None, 'glare')}, to=3),   # 근접샷(딥다크 눈빛)
-        A(1.2, cam=CHIGH(3), yo={3: KNEELS}, fh={3: 0.8}, p={3: Q(None, None, 'wide')}, lk={3: [0.1, 1.0, 2.5]}, shake={3: 1.6}),   # 위에서(다시 주저앉는 픽시)
-        A(1.6, cam=FRC((-0.7, 0.9, 0.3), trio3, 1.1), shake={0: 0.8, 1: 0.8, 2: 0.8}, p={0: Q(LA('HIPR'), None, 'smug'), 1: Q(BA('CROSS')[0], BA('CROSS')[1], 'smug'), 2: Q(None, None, 'smug')}),   # 3인샷, 아래에서(비웃음)
-        X(1, 5, cam=CPOV(B_, 1.6, pxs, 0.55, fov=52), place={3: pxs}, p={3: Q(LA('HIPR'), RA('HIPR'), 'frown')}, to=1),   # 베스 눈으로 본 픽시
+        X(1, 0, cam=CLOW(4, -0.4), p={4: Q(DDB, None)}, to=3, mh=JA, shake={4: 0.5}),   # 아래에서
+        X(1, 1, cam=CPOV(dd, 1.68, px, 1.3, fov=60), p={3: Q(LA('STOP'), RA('STOP'), lean=(-4, 0, 0))}, shake={3: 1.6}, to=4, mh=JA),   # 딥다크 눈으로 본 픽시
+        A(1.6, cam=FRC((1.9, 1.0, 1.7), [W(pxk, [0, 0.85, 0]), W(pxk, [0, 0, 0]), W(dd, [0, 1.75, 0]), W(dd, [0, 0, 0])], 1.15), place={3: pxk}, yo={3: KNEELS}, fh={3: 0.8}, p={3: Q(None, None, 'wide')}, lk={3: [0.1, 1.0, 2.5]}, mh=JB, shake={**LG, 4: 0.5}),   # 2인·측면
+        X(1, 2, cam=FRC((-0.75, 1.5, 0.5), trio3, 1.25), lk={0: WTF(px, 0.8), 2: WTF(px, 0.8)}, to=3, mh={0: 'happy', 1: 'cheek', 2: 'peace'}, shake={0: 0.9, 2: 0.9}),   # 3인
+        X(1, 3, cam=COTS(dd, 1.68, S_, 1.62), to=4, mh={0: 'happy', 1: 'hello', 2: 'happy'}),   # 어깨 너머 세리나
+        X(1, 4, cam=CFACE(0), p={0: Q(None, RA('OFFER'))}, to=3, mh={1: 'happy', 2: 'peace'}),   # 얼굴샷
+        A(1.3, cam=CBACK(1), yo={3: None}, fh={3: 1.45}, p={3: Q(None, None, 'wide')}, lk={3: [-0.9, 1.6, -1.7]}, mh=JA, shake=LG),   # 후방샷
+        A(1.0, cam=CECU(4), p={4: Q(DDB, None)}, to=3, mh=JA),   # 근접샷(딥다크가 다시 봄)
+        A(1.2, cam=CHIGH(3), yo={3: KNEELS}, fh={3: 0.8}, p={3: Q(None, None, 'wide')}, lk={3: [0.1, 1.0, 2.5]}, shake={3: 1.6, **LG}, mh=JB),   # 위에서
+        A(1.6, cam=FRC((-0.7, 0.9, 0.3), trio3, 1.1), shake={0: 1.3, 1: 1.3, 2: 1.3}, mh={0: 'peace', 1: 'happy', 2: 'hello'}),   # 3인·아래에서(셋이 신나게 웃음)
+        X(1, 5, cam=CPOV(B_, 1.6, pxs, 0.55, fov=52), place={3: pxs}, p={3: Q(LA('HIPR'), RA('HIPR'), 'frown')}, to=1, mh=JA),   # 베스 눈으로 본 픽시
     ], "SET('roof');WINGS(3,1);" + BOOK, base, fh={3: 1.45}, clothed=True)
     # 2 픽시의 복수
     px2 = [1.0, 0.3, -110]; tri2 = {0: [-0.7, -0.2, 70], 1: [-0.3, -0.6, 60], 2: [-0.75, -0.95, 55]}

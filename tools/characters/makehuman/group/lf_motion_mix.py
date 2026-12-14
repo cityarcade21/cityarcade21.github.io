@@ -171,7 +171,7 @@ for (sc, bi, off, kind) in SFX[V]:
         N = int(0.12 * SR); x = noise(0.12) * np.exp(-np.arange(N) / SR * 60) * 0.5; x[int(0.06 * SR):] += noise(0.06) * np.exp(-np.arange(N - int(0.06 * SR)) / SR * 70) * 0.4
     elif kind == 'ember': N = int(4.0 * SR); xx = np.arange(N) / SR; x = lpf(noise(4.0), 6) * 0.25 * np.minimum(1, xx / 1) * np.minimum(1, (4 - xx) / 1)
     if x is not None: put(t0, x)
-a = mus * 0.9 + vox + fx * 0.8
+a = mus * (0.0 if os.environ.get('NOMUSIC') == '1' else 0.9) + vox + fx * 0.8   # NOMUSIC=1 배경음악 끔(단셀10)
 for s in segs:
     if s['black']:
         i0, i1 = int(s['t0'] * SR), int(s['t1'] * SR); r = np.linspace(1, 0.15, i1 - i0); a[i0:i1] *= r
