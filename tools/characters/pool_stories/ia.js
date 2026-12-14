@@ -28,17 +28,17 @@ module.exports=(cam,W12)=>[
  {id:'a10',react:[['ember','tilt',.5]],say:[['a10',.25]],cam:cam(-1,16.5,-8,1,11,18,40),push:.08,fx:[{k:'phone',t0:0,t1:1.6,top:230,scale:.8,rot:6,dx:45,sub:'집계 중…',rows:[['Pixie','#ff6fb5',12000,29998],['Bess','#e8c14a',0,0],['Serena','#e03040',0,0],['Kay','#9aa4b8',0,0]]}],people:[
    ['pixie','think',2.2,9.5,0,{face:0}],['bess','folded',-2,24,180,{face:0}],['ember','listen',4.5,23,180,{face:0}]]},
  // 11 두 명: 픽시가 케이에게 결과를 넘김(폰은 안 보임)
- {id:'a11',react:[['pixie','nod',.6]],say:[['a11',.3]],cam:cam(0,11.5,50,0,10.5,16,30),push:.06,people:[
+ {id:'a11',react:[['pixie','nod',.35]],say:[['a11',.3]],cam:cam(0,11.5,50,0,10.5,16,30),push:.06,people:[
    ['kay','listen',-2.4,16,25,{face:.3}],['pixie','present',2.4,16,-25,{face:.3}]]},
  // 12 케이 눈 시점: 결과 화면(배경은 흐린 수영장)
  {id:'a12',say:[['a12',.3]],cam:cam(0,14,30,0,9,10,40),push:.03,fx:[{k:'phone',t0:0,t1:.01,top:120,scale:1.25,sub:'최종 결과',foot:'집계: 픽시',rows:[['Pixie','#ff6fb5',30000,30000],['Bess','#e8c14a',0,0],['Serena','#e03040',0,0],['Kay','#9aa4b8',0,0]]}],people:[]},
  // 13 픽시 근접: 윙크
  {id:'a13',say:[['a13',.25]],cam:cam(0,13.8,33,1,12.7,16,28),push:.1,people:[['pixie','wink',0,16,6,{face:.7}]]},
  // 14 픽시 눈 시점(아래에서 올려봄): 노려보는 셋
- {id:'a14',react:[['kay','nod','e-.15'],['ember','nod','e+.05',.8]],pov:1,say:[['a14',.3]],cam:cam(0,11,40,0,14,17,44),push:.06,people:[
+ {id:'a14',react:[['kay','nod',.3],['ember','nod',.5,.8]],pov:1,say:[['a14',.3]],cam:cam(0,11,40,0,14,17,44),push:.06,people:[
    ['bess','angry',-3.6,18,12,{face:.6}],['kay','folded',0,17,0,{face:.6}],['ember','bothhips',3.6,18,-12,{face:.6}]]},
  // 15 옆에서 전신: 물가로 몰리는 픽시(lookAt: 셋 모두 픽시를 봄, 2026-12-15 비키니11)
- {id:'a15',lookAt:'pixie',react:[['bess','nod','e-.2'],['kay','nod','e+.05',.8],['pixie','shrug',.5,.7]],say:[['a15',.3]],cam:cam(44,9,15,0,8,14.5,32),push:.06,people:[
+ {id:'a15',lookAt:'pixie',react:[['bess','nod',.3],['kay','nod',.5,.8],['pixie','shrug',.2,.7]],say:[['a15',.3]],cam:cam(44,9,15,0,8,14.5,32),push:.06,people:[
    ['pixie','scared',0,10.5,0,{face:0}],['bess','angry',-1.5,17,180,{face:0}],['ember','point',2,18,180,{face:0}],['kay','folded',-3.5,19,180,{face:0}]]},
  // 16 미는 순간(대사 없음): 베스·세리나가 픽시를 밀고, 픽시는 뒤로 넘어감
  {id:'a16',dur:1.6,ease:.6,say:[],shot:1.15,cam:cam(30,10,6,0,7.5,10,38),push:.1,people:[
