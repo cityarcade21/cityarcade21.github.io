@@ -781,5 +781,158 @@
   "tex": {
    "pixie": "pixie_01.jpg"
   }
+ },
+ {
+  "id": "mh2762",
+  "shape": "mh/2762",
+  "name": "빈티지 드레스",
+  "tex": {
+   "mh2762": "mh/mh2762.jpg"
+  },
+  "noHeel": true
+ },
+ {
+  "id": "mh1239",
+  "shape": "mh/1239",
+  "name": "우주선 제복",
+  "tex": {
+   "mh1239": "mh/mh1239.jpg"
+  },
+  "noHeel": true
+ },
+ {
+  "id": "mh3239",
+  "shape": "mh/3239",
+  "name": "플러그수트",
+  "tex": {
+   "mh3239": "mh/mh3239.jpg"
+  },
+  "noHeel": true
+ },
+ {
+  "id": "mh23",
+  "shape": "mh/23",
+  "name": "기본 여성 속옷",
+  "tex": {
+   "mh23": "mh/mh23.jpg"
+  },
+  "noHeel": true
+ },
+ {
+  "id": "mh26",
+  "shape": "mh/26",
+  "name": "기본 레깅스",
+  "tex": {
+   "mh26": "mh/mh26.jpg"
+  },
+  "noHeel": true
+ },
+ {
+  "id": "mh27",
+  "shape": "mh/27",
+  "name": "기본 헐렁 바지",
+  "tex": {
+   "mh27": "mh/mh27.jpg"
+  },
+  "noHeel": true
+ },
+ {
+  "id": "mh132",
+  "shape": "mh/132",
+  "name": "분홍 팬티",
+  "tex": {
+   "mh132": "mh/mh132.png"
+  },
+  "noHeel": true
+ },
+ {
+  "id": "mh133",
+  "shape": "mh/133",
+  "name": "분홍 팬티 (내려 입음)",
+  "tex": {
+   "mh133": "mh/mh133.png"
+  },
+  "noHeel": true
+ },
+ {
+  "id": "mh138",
+  "shape": "mh/138",
+  "name": "스타킹 1",
+  "tex": {
+   "mh138": "mh/mh138.png"
+  },
+  "noHeel": true
+ },
+ {
+  "id": "mh140",
+  "shape": "mh/140",
+  "name": "끈 팬티",
+  "tex": {
+   "mh140": "mh/mh140.jpg"
+  },
+  "noHeel": true
+ },
+ {
+  "id": "mh246",
+  "shape": "mh/246",
+  "name": "슈퍼히어로 티셔츠",
+  "tex": {
+   "mh246": "mh/mh246.png"
+  },
+  "noHeel": true
+ },
+ {
+  "id": "mh294",
+  "shape": "mh/294",
+  "name": "검정 그물 스타킹 (소)",
+  "tex": {
+   "mh294": "mh/mh294.png"
+  },
+  "noHeel": true
+ },
+ {
+  "id": "mh295",
+  "shape": "mh/295",
+  "name": "검정 그물 스타킹 (중)",
+  "tex": {
+   "mh295": "mh/mh295.png"
+  },
+  "noHeel": true
+ },
+ {
+  "id": "mh338",
+  "shape": "mh/338",
+  "name": "여성 팬티 1",
+  "tex": {
+   "mh338": "mh/mh338.jpg"
+  },
+  "noHeel": true
+ },
+ {
+  "id": "mh674",
+  "shape": "mh/674",
+  "name": "후드 카디건",
+  "tex": {
+   "mh674": "mh/mh674.jpg"
+  },
+  "noHeel": true
+ },
+ {
+  "id": "mh3440",
+  "shape": "mh/3440",
+  "name": "바람 치마 1",
+  "tex": {
+   "mh3440": "mh/mh3440.jpg"
+  },
+  "noHeel": true
+ },
+ {
+  "id": "mh3453",
+  "shape": "mh/3453",
+  "name": "리루풍 흰 의상",
+  "tex": {
+   "mh3453": "mh/mh3453.jpg"
+  },
+  "noHeel": true
  }
 ]

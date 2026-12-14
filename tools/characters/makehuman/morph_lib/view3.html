@@ -1,0 +1,29 @@
+<!doctype html><meta charset=utf-8><body style="margin:0;background:#8a6f78"><script src="/lib/three.min.js"></script><script>
+// 조절값·피부·눈썹·속눈썹·손톱 미리보기(자산4). prev.py가 만든 common.json + <번호>.json
+const T=THREE,r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setPixelRatio(1);r.setClearColor(0x8a6f78);document.body.appendChild(r.domElement);r.outputEncoding=T.sRGBEncoding;
+const sc=new T.Scene();sc.add(new T.HemisphereLight(0xffffff,0x665555,.9));const dl=new T.DirectionalLight(0xffffff,.7);dl.position.set(2,4,6);sc.add(dl);
+const cam=new T.PerspectiveCamera(30,.5,.1,200);const L=new T.TextureLoader();let C,root,KT={},M={};
+function tx(u){return new Promise(res=>L.load(u,t=>{t.encoding=T.sRGBEncoding;res(t)},undefined,()=>res(null)))}
+function fitPart(p,P){const n=p.ref.length/9,o=new Float32Array(n*3),s=[0,1,2].map(a=>p.sc[a]?Math.abs(P[p.sc[a][0]*3+a]-P[p.sc[a][1]*3+a])/p.sc[a][2]:1);
+ for(let i=0;i<n;i++){const q=p.ref.slice(i*9,i*9+9);for(let a=0;a<3;a++)o[i*3+a]=q[3]*P[q[0]*3+a]+q[4]*P[q[1]*3+a]+q[5]*P[q[2]*3+a]+q[6+a]*s[a]}return o}
+function geo(m,V){const g=new T.BufferGeometry(),pos=new Float32Array(m.src.length*3);for(let i=0;i<m.src.length;i++)for(let a=0;a<3;a++)pos[i*3+a]=V[m.src[i]*3+a];
+ g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(m.uv,2));g.setIndex(m.idx);g.computeVertexNormals();return g}
+function mat(t,o,col){return new T.MeshLambertMaterial({map:t,color:col?new T.Color(...col.map(x=>Math.min(1,x))):0xffffff,transparent:o>0,alphaTest:o>0?.3:0,side:o>0?T.DoubleSide:T.FrontSide,depthWrite:o<2})}
+window.init=async(base,kay)=>{C=await (await fetch(base+'common.json')).json();for(const k of ['body','eyes','brows','lashes','hair'])KT[k]=await tx(kay+k+(k=='body'?'.jpg':'.png'));return 1};
+window.show=async(item,mode,yaw)=>{if(root)sc.remove(root);root=new T.Group();sc.add(root);
+ const P=Float32Array.from(C.P);const N=item?item.split('/').pop().slice(0,-5):null;let it=item?await (await fetch(item)).json():{},parts={eyes:C.eyes,brows:C.brows,lashes:C.lashes,hair:C.hair},tex={...KT},extra=null,del=new Set();
+ if(it.kind=='target')for(let i=0;i<it.t.length;i+=4)for(let a=0;a<3;a++)P[it.t[i]*3+a]+=it.t[i+1+a];
+ if(it.kind=='skin')tex.body=await tx('/src/'+N+'/'+it.skin);
+ if(it.kind=='brows'||it.kind=='lashes'){parts[it.kind]=it;tex[it.kind]=it.tex?await tx('/src/'+N+'/'+it.tex):null;M.col=it.col}
+ if(it.kind=='nails'){extra=it;(it.del||[]).forEach(v=>del.add(v))}
+ const B=C.body,ix=[];for(let i=0;i<B.idx.length;i+=3){const a=B.idx[i],b=B.idx[i+1],c=B.idx[i+2];if(del.has(B.src[a])||del.has(B.src[b])||del.has(B.src[c]))continue;ix.push(a,b,c)}
+ const bm=new T.Mesh(geo({...B,idx:ix},P),mat(tex.body,0));root.add(bm);
+ const ord={eyes:1,brows:2,lashes:2,hair:3};for(const k in parts){const p=parts[k],V=fitPart(p,P),m=new T.Mesh(geo({src:[...Array(p.src.length).keys()].map(i=>p.src[i]),uv:p.uv,idx:p.idx},V),mat(tex[k],ord[k],tex[k]?null:(p.col||[.2,.15,.1])));m.renderOrder=ord[k];root.add(m)}
+ if(extra){const V=fitPart(extra,P),t=extra.tex?await tx('/src/'+N+'/'+extra.tex):null,m=new T.Mesh(geo({src:extra.src,uv:extra.uv,idx:extra.idx},V),mat(t,1,t?null:(extra.col||[.8,.3,.4])));m.renderOrder=3;root.add(m)}
+ let ymax=-1e9;for(let i=1;i<P.length;i+=3)ymax=Math.max(ymax,P[i]);
+ root.rotation.y=(yaw||0)*Math.PI/180;
+ if(mode=='face'){r.setSize(240,240);cam.aspect=1;cam.position.set(0,ymax-1.1,11);cam.lookAt(0,ymax-1.1,0)}
+ else if(mode=='hand'){r.setSize(240,240);cam.aspect=1;root.rotation.y=0;cam.position.set(9.5,1.4,4.2);cam.lookAt(4.8,1.3,2.4)}
+ else{r.setSize(240,480);cam.aspect=.5;cam.position.set(0,0,46);cam.lookAt(0,-0.3,0)}
+ cam.updateProjectionMatrix();r.render(sc,cam);return 1};
+</script>

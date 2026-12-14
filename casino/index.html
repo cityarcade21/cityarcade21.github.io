@@ -346,7 +346,7 @@ body.fp #bHands{top:38%}
 
 <script src="../lib/three.min.js"></script>
 <script src="../lib/GLTFLoader.js"></script>
-<script src="kay.js?v=10"></script>
+<script src="kay.js?v=11"></script>
 <script src="vip.js?v=3"></script>
 <script src="dealer_shape.js"></script>
 <script src="meshopt_decoder.js"></script>
@@ -502,7 +502,20 @@ const SPECIAL=[
   bar:["Something with bubbles, Mia!","Just a sip. I'm small.","Cheers, Kay!"],
   bj:{hit:["One more, please!","Ooh, another!","Hit me, sparkly."],stand:["I'll stay right here.","That's plenty."],bust:["Oh, fiddlesticks.","Too many!"],win:["Yay!","Lucky wings!"],lose:["Aww.","Next time!"],bj:["Twenty-one! Magic!"],join:["Room for a little one?","Can I play too?"],leave:["Bye-bye, Kay!","Off I flutter!"]},
   bac:{bet:["Banker, please!","Player! For luck.","A tie! Why not?"],win:["Yay!","Lucky wings!"],lose:["Aww.","Next time!"],join:["Room for a little one?"],leave:["Bye-bye, Kay!"]},
-  hold:{think:["Hmm, hmm...","Let me think, Kay.","What's in your hand?"],raise:["A little more!","Raise, please!"],call:["Okay, I'll come along.","Call!"],check:["Check!"],fold:["Not these ones.","I'll sit out."],allin:["All my sparkles!"],win:["I won? I won!","Magic!"],bust:["All gone. Oh well!"],join:["Deal me in, please!"],leave:["Bye-bye, Kay!"]}}}];
+  hold:{think:["Hmm, hmm...","Let me think, Kay.","What's in your hand?"],raise:["A little more!","Raise, please!"],call:["Okay, I'll come along.","Call!"],check:["Check!"],fold:["Not these ones.","I'll sit out."],allin:["All my sparkles!"],win:["I won? I won!","Magic!"],bust:["All gone. Oh well!"],join:["Deal me in, please!"],leave:["Bye-bye, Kay!"]}}},
+ // 베스·세리나(2026-12-15 댄스게임4, 사용자 "카지노 손님으로 베스 세리나 추가"): 케이 새 옷 17벌 중 하나를 입고 옴(casino/kay.js model, chars/<bess|ember>/outfits/dance_list.json). 설정 docs/WORLD.md
+ {name:'BESS',ch:'bess',sex:'f',sv:'bess',body:0xf3e3c3,style:'bold',L:{
+  lobby:["Kay! Darling! Did anyone recognize me?","A princess in a casino. Scandalous, non?","Film me, Kay. The lighting is perfect.","I sold one little ring. Just for tonight.","Don't tell anyone I had a hot dog on the way."],
+  bar:["Champagne, Mia. The good one.","Something sparkly. Like me.","Santé, Kay!"],
+  bj:{hit:["Another card. Royally.","Hit me, darling.","Encore!"],stand:["A princess knows when to stop.","I'll stay. Gracefully."],bust:["Mon dieu.","That card has no manners."],win:["Of course I won.","Bow, please."],lose:["That never happened.","Off with its head!"],bj:["Blackjack! Applause, please!"],join:["Is this seat worthy of me?","Make room for royalty."],leave:["Au revoir, Kay!","Kiss kiss, darling!"]},
+  bac:{bet:["Banker. Old money.","Player. I feel lucky.","A tie! Drama!"],win:["Of course I won.","Bow, please."],lose:["That never happened.","Mon dieu."],join:["Make room for royalty."],leave:["Au revoir, Kay!"]},
+  hold:{think:["Hmm. Très difficile.","Kay, darling, are you bluffing?","Let me think. Prettily."],raise:["Raise. Like a queen.","Higher, darling!"],call:["Fine. I'll come along.","Call."],check:["Check. For now."],fold:["Beneath me.","I'll pass. Elegantly."],allin:["All in! Write about this!"],win:["The crown stays with me!","Magnifique!"],bust:["There goes a diamond."],join:["Deal the princess in."],leave:["Au revoir, Kay!"]}}},
+ {name:'SERENA',ch:'ember',sex:'f',sv:'af_sarah',body:0x6b3fa0,style:'careful',L:{
+  lobby:["Kay. I saved you a spot.","These lights feel familiar. I don't know why.","I tried a luck spell. Nothing happened.","I'd rather be eating a bagel.","Stay close, okay? It's crowded."],
+  bar:["Just tea, Mia. Warm, please.","Whatever Kay's having.","Cheers, Kay."],
+  bj:{hit:["One more.","Hit, please.","Let's see."],stand:["I'll stay.","That feels right."],bust:["My spell slipped.","Oops."],win:["It worked!","Finally."],lose:["Of course.","Next time."],bj:["Twenty-one. Was that magic?"],join:["Can I sit by Kay?","Mind if I join?"],leave:["See you, Kay.","I'll be at the bagel place."]},
+  bac:{bet:["Banker.","Player. Just a feeling.","Same as Kay."],win:["It worked!","Finally."],lose:["Of course.","Next time."],join:["Can I sit by Kay?"],leave:["See you, Kay."]},
+  hold:{think:["Hmm.","I almost remember how this goes.","Kay, don't look at me like that."],raise:["Raise.","A little more."],call:["Call.","I'll stay in."],check:["Check."],fold:["Not this time.","Fold."],allin:["All in. Don't laugh."],win:["I won? I won.","Something came back."],bust:["That's all I had."],join:["Deal me in."],leave:["See you, Kay."]}}}];
 const SPECIAL_P=.3;// chance each special shows up on a visit (QS ?special=jack,pixie forces them, for tests)
 {const q=(new URLSearchParams(location.search).get('special')||'').split(','),used=new Set();
  for(const sp of SPECIAL){if(!(q.includes(sp.ch)||Math.random()<SPECIAL_P))continue;const c=GUESTS.filter(g=>g.sex===sp.sex&&!used.has(g));if(!c.length)continue;
