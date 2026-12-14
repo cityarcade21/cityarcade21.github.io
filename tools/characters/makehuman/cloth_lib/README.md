@@ -16,3 +16,10 @@
 - `python3 -I mhlist.py <스크래치> ../../../../room1009/outfits/mh` → `mh/list.json`(id mh<번호>, noHeel)
 - 게임: 무작위 옷에는 안 들어감. `room1009/?outfit=mh<번호>`로만 입음(K.wear가 처음 mh 옷을 찾을 때 mh/list.json을 받음)
 - 확인: `node gshot.js <사진폴더> mh12 mh22 …`(서버 8809)
+
+## 신발·모자·장신구·보석·장갑 155개 (2026-12-14 자산4, 사용자 "전부 다 하기")
+- assets.json CC0 clothes 중 `Shoes/Boots/Socks` 47·`Hat/Helmet` 37·`Accessory` 37·`Jewelry` 22·`Gloves` 15 = 158. 3735·3736·3739(신발)는 자료실 파일이 404 → 155개
+- 받기: 자료실이 빨리 받으면 429(Too Many Requests) HTML을 파일 대신 준다. 한 줄씩 쉬며 받고 429면 다시 받는 스크래치 `dl2.py` 방식으로 받을 것(dlc.sh를 여러 개 동시에 돌리면 절반이 429로 깨짐)
+- 변환은 옷과 같음(`mh2outfit.py`). 신발은 모양 json에 `"noBase":["slippers"]`를 넣어 기본 슬리퍼를 숨김. 3555(The Moon)는 delete_verts가 몸 전체라 hide를 비움
+- 이름표 `acclab.txt`(H01~L15, 옷 A~G 다음). `mhlist.py <assets.json> <outdir>`가 clothlab·acclab을 함께 읽어 list.json(366벌)
+- 게임 확인 `node gshot2.js <사진폴더> <번호목록파일>`: 한 페이지에서 K.wear로 갈아입히며 찍음. 한 페이지를 오래 쓰면 가슴이 옆으로 넓어지는 일이 있어 15개마다 새로 연다
