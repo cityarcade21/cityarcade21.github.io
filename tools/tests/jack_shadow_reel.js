@@ -1,6 +1,6 @@
 // 잭 쉐도우 복싱 릴스(2026-12-14 잭복싱2): node tools/tests/jack_shadow_reel.js <저장 폴더>  (서버 8802, 1080×1920 30fps 프레임 PNG + times.json)
 // 동작은 moves100.json의 값을 이어 붙임. 동작마다 u .02→.78(가드 유지 구간)로 움직여 동작 사이에 팔이 내려가지 않게 함(st.a .01).
-// PREVIEW=1이면 동작마다 한 장만 찍음(구도 확인용). 브라우저 시계를 멈춰 1/30초씩 넘기며 찍음(행인·차가 순간이동하지 않게). 소리는 jack_shadow_reel_mix.py가 times.json으로 합성. FIT 옷(기본 suit_01), CAMB 카메라
+// FRAMES=시작,끝 프레임만 다시 찍기(나머지는 폴더에 있는 것 그대로). PREVIEW=1이면 동작마다 한 장만 찍음(구도 확인용). 브라우저 시계를 멈춰 1/30초씩 넘기며 찍음(행인·차가 순간이동하지 않게). 소리는 jack_shadow_reel_mix.py가 times.json으로 합성. FIT 옷(기본 suit_01), CAMB 카메라
 const {chromium}=require('playwright');const fs=require('fs');
 const [,,OUT]=process.argv;const BASE='http://127.0.0.1:8802/',FPS=30;
 const MJ=JSON.parse(fs.readFileSync(__dirname+'/jack_shadow/moves100.json','utf8')),BY=Object.fromEntries(MJ.moves.map(m=>[m.n,m]));
@@ -10,7 +10,7 @@ const SEQ=[['guard_0',.4],['jab_hit',.5],['guard_0',.25],['jab_hit',.5],['straig
 // 발놀림(2026-12-15 사용자 '가만히 서서 하지 말고 복싱 액션처럼 돌면서'): 앞 1.25m에 가상의 상대 O를 두고 그 둘레를 돈다. [초, 각도(도, +는 잭의 왼쪽으로 돎), 거리 m]. 콤보 때 들어가고(0.95~1.05) 피할 때 빠진다(1.4)
 const PATH=[[0,0,1.25],[1.3,-40,1.25],[2.3,-48,1.0],[3.6,-48,1.02],[4.6,-32,1.45],[6.2,25,1.3],[7.4,45,1.05],[8.8,45,1.05],[10.0,15,1.35],[11.2,-12,1.3],[12.0,-12,0.95],[13.0,-6,1.0],[13.8,8,1.42],[15.5,25,1.35]];
 // 컷(2026-12-15 사용자 '다양한 샷으로 15초 릴스'): [시작 초, 끝 초, 각도 a(도, 0=잭 앞, -=잭 오른쪽, +=왼쪽, 180=뒤) 시작→끝, 거리 m 시작→끝, 카메라 높이 m 시작→끝, 볼 높이 m, 볼 자리 앞쪽 m]. NOSHOTS=1이면 예전 따라가는 카메라
-const SHOTS=[[0,1.15,[-40,-35],[2.8,2.3],[.45,.55],1.2,0],[1.15,2.25,[-30,-25],[1.75,1.65],[1.5,1.5],1.35,0],[2.25,2.95,[135,145],[1.5,1.45],[1.6,1.6],1.4,.9],[2.95,4.2,[-90,-85],[2.8,2.8],[1.1,1.1],1.0,0],
+const SHOTS=[[0,1.15,[-40,-35],[2.8,2.3],[.45,.55],1.2,0],[1.15,2.25,[-30,-25],[1.75,1.65],[1.5,1.5],1.35,0],[2.25,2.95,[150,158],[1.7,1.65],[1.6,1.6],1.3,.25],[2.95,4.2,[-90,-85],[2.8,2.8],[1.1,1.1],1.0,0],
  [4.2,5.55,[-65,10],[2.0,2.0],[1.4,1.45],1.3,0],[5.55,7.15,[-35,-28],[1.75,1.6],[.9,.95],1.1,0],[7.15,8.3,[-45,-40],[2.6,2.4],[3.6,3.4],.9,0],[8.3,10.25,[-12,-8],[1.45,1.35],[1.55,1.55],1.5,0],
  [10.25,11.7,[95,100],[3.0,2.9],[1.2,1.2],1.0,0],[11.7,13.05,[-105,-35],[1.8,1.8],[.85,.9],1.15,0],[13.05,15.1,[-35,-35],[1.6,3.4],[1.25,1.6],1.2,0]];
 const PV=new Set(SHOTS.flatMap(s=>[Math.round((s[0]+.12)*30),Math.round((s[0]+s[1])/2*30)]));   // PREVIEW=shots: 컷마다 시작·가운데 두 장
@@ -52,5 +52,5 @@ const CAMB=(process.env.CAMB||'2.5,1.6,0,1.15').split(',').map(Number),Y0=+(proc
  const now=await p.evaluate(()=>Date.now());await p.clock.pauseAt(now+3000);
  for(const [n,d] of SEQ){const m=BY[n],isP=!/guard|weave|duck|slip|pull/.test(n);times.push({n,t:t0,d,strike:isP?t0+d*(.33-.02)/.76:null,weave:/weave|duck|slip|pull/.test(n)});
   const nf=Math.round(d*FPS);for(let i=0;i<nf;i++){const pr=i/nf,u=/guard/.test(n)?.02:.02+.76*pr,P0=pose(m,u,Math.sin(Math.PI*pr)),[st,B]=feet(k/FPS,P0.st);P0.st=st;
-   await set(P0,camOf(B,k));await p.clock.runFor(1000/FPS);if(!process.env.PREVIEW||(process.env.PREVIEW==='shots'?PV.has(k):i===Math.round(nf*.42)))await p.screenshot({path:`${OUT}/${String(k).padStart(4,'0')}.png`});k++}t0+=d}
+   await set(P0,camOf(B,k));await p.clock.runFor(1000/FPS);const FR=process.env.FRAMES?process.env.FRAMES.split(',').map(Number):null;if(FR&&(k<FR[0]||k>FR[1])){k++;continue}if(!process.env.PREVIEW||(process.env.PREVIEW==='shots'?PV.has(k):i===Math.round(nf*.42)))await p.screenshot({path:`${OUT}/${String(k).padStart(4,'0')}.png`});k++}t0+=d}
  fs.writeFileSync(`${OUT}/times.json`,JSON.stringify({fps:FPS,frames:k,total,times,steps}));console.log(JSON.stringify({frames:k,total,errs}));await b.close()})();
