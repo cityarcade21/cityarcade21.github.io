@@ -91,14 +91,22 @@ const TH=[[.57,.8,-.26],[.75,.42,.5],[.46,0,.89]];
 function foldThumb(K,s,sg){const B=K.B;if(!B['thumb_01_'+s])return;const d0=B['middle_01_'+s].position.clone().normalize(),n0=d0.clone().applyAxisAngle(K.fk[s],sg*Math.PI/2),t0=K.fk[s].clone(),Qc=new T.Quaternion();
   ['01','02','03'].forEach((j,i)=>{const a=TH[i],r=B['thumb_'+(i?'03':'02')+'_'+s].position.clone().normalize().applyQuaternion(Qc),tg=new T.Vector3().addScaledVector(d0,a[0]).addScaledVector(n0,a[1]).addScaledVector(t0,a[2]).normalize(),dq=new T.Quaternion().setFromUnitVectors(r,tg);
     B['thumb_'+j+'_'+s].quaternion.copy(Qc.clone().invert().multiply(dq).multiply(Qc));Qc.premultiply(dq)})}
+/* 맨주먹(2026-12-15 어려운 일 23). 예전엔 네 손가락을 너클 선(K.fk) 둘레로 같은 각도만큼 굽혀 ① 손끝이 손바닥을 뚫고 손등으로 나오고 ② 새끼손가락이 손날 밖으로 말려 뾰족한 조각이 됐다
+   고침: 굽히는 축을 손 방향에 수직으로(SQ), 손가락을 모으고(AD) 약지·새끼는 손바닥 안쪽으로 더 모음(CV 도), 마디별 각도 FA[검지·중지·약지·새끼][첫·둘·끝 마디], 주먹 속에 숨는 끝 마디는 줄임(S3). 엄지는 foldThumb
+   시험 값은 장면에 fist:{...}로 덮어쓴다. 게임 index.html 주먹(st.fc·st.th)은 이것과 따로다 */
+const FIST=Object.assign({AD:1,SQ:1,S2:1,S3:.5,CV:[-4,0,8,20],FA:[[75,95,40],[75,95,40],[80,95,40],[92,88,30]]},(window.__scene||{}).fist||{});
+function fistPose(K,s,sg){const B=K.B,h=n=>new T.Vector3().fromArray(K.BD[n].head),d0=h('middle_01_'+s).sub(h('hand_'+s)).normalize(),A=K.fk[s].clone().addScaledVector(d0,-K.fk[s].dot(d0)*FIST.SQ).normalize();   // 굽히는 축을 손 방향에 수직으로(너클 선이 비스듬해 그대로 쓰면 손가락이 새끼손가락 쪽 바깥으로 말린다)
+
+  ['index','middle','ring','pinky'].forEach((f,i)=>{const d=h(f+'_02_'+s).sub(h(f+'_01_'+s)).normalize(),p=d.clone().addScaledVector(A,-d.dot(A)*FIST.AD).normalize().addScaledVector(A,-Math.tan(FIST.CV[i]*DG)).normalize(),Qa=new T.Quaternion().setFromUnitVectors(d,p);let C0=new T.Quaternion(),a=0;
+    ['01','02','03'].forEach((j,k)=>{a+=FIST.FA[i][k];const C=new T.Quaternion().setFromAxisAngle(A,sg*a*DG).multiply(Qa);B[f+'_'+j+'_'+s].quaternion.copy(C0.clone().invert().multiply(C));C0=C;if(k)B[f+'_'+j+'_'+s].scale.setScalar(k===2?FIST.S3:FIST.S2)})});
+  if(FIST.TH!==0)foldThumb(K,s,sg)}
 function poseX(K,W,t,act,u){pose(K,W,t,act,u,0);const B=K.B,x=W._x;
   if(x&&x.mh)poseMH(K,x.mh);else for(const [s,sg] of [['l',1],['r',-1]]){const a=W['p'+s];if(a&&a.r>0)B['clavicle_'+s].quaternion.premultiply(_cq.setFromAxisAngle(ZA,sg*Math.min(1,a.r/110)*16*DG))}
   if(x&&x.legs)for(const [s,sg] of [['l',1],['r',-1]]){const L=x.legs[s];if(!L)continue;const [lift,spr,knee,foot,tw]=L;rot(B['thigh_'+s],-lift,sg*(tw||0),sg*spr);rot(B['calf_'+s],knee,0,0);rot(B['foot_'+s],foot||0,0,0)}   // 다리 [들기(앞+),벌리기,무릎 굽힘,발목,허벅지 돌림(바깥+)]
   if(x&&x.pel){const h=x.pel;rot(B.pelvis,h[0],h[1],h[2])}   // 몸 전체 기울이기(눕기·숙이기)
   if(x&&x.hip){const q=_q2.setFromEuler(_e.set(x.hip[0]*DG,(x.hip[1]||0)*DG,(x.hip[2]||0)*DG,'YXZ')).clone();B.pelvis.quaternion.multiply(q);q.invert();for(const s of ['l','r'])B['thigh_'+s].quaternion.premultiply(q)}   // 골반만 기울이기(다리는 그대로): 짝다리·엉덩이 흔들기
   if(x&&x.cl)for(const [s,sg] of [['l',1],['r',-1]]){const c=x.cl[s];if(c)B['clavicle_'+s].quaternion.premultiply(_cq.setFromAxisAngle(ZA,sg*c[0]*DG)).premultiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),sg*(c[1]||0)*DG))}   // 어깨 [올림, 앞으로]
-  if(x&&x.hand)for(const [s,sg] of [['l',1],['r',-1]]){const h=x.hand[s];if(!h)continue;const fa=typeof h==='string'?HANDS[h]:h;['index','middle','ring','pinky'].forEach((f,i)=>{for(const [j,k] of [['01',.9],['02',1.1],['03',.8]])B[f+'_'+j+'_'+s].quaternion.setFromAxisAngle(K.fk[s],sg*fa[i]*k*DG)});
-    if(h==='fist')foldThumb(K,s,sg)}   // 손 모양. 주먹은 엄지도 접는다(2026-12-15 잭복싱2: 엄지가 펴져 손이 갈고리처럼 보였음)
+  if(x&&x.hand)for(const [s,sg] of [['l',1],['r',-1]]){const h=x.hand[s];if(!h)continue;if(h==='fist'){fistPose(K,s,sg);continue}const fa=typeof h==='string'?HANDS[h]:h;['index','middle','ring','pinky'].forEach((f,i)=>{for(const [j,k] of [['01',.9],['02',1.1],['03',.8]])B[f+'_'+j+'_'+s].quaternion.setFromAxisAngle(K.fk[s],sg*fa[i]*k*DG)})}   // 손 모양. 주먹은 엄지도 접는다(2026-12-15 잭복싱2: 엄지가 펴져 손이 갈고리처럼 보였음)
   if(x&&x.flat){K.root.updateMatrixWorld(true);const rq=K.root.getWorldQuaternion(new T.Quaternion());for(const s of ['l','r']){if(x.flat!==1&&x.flat!==s)continue;const cq=B['calf_'+s].getWorldQuaternion(new T.Quaternion()).invert();B['foot_'+s].quaternion.copy(cq.multiply(rq));const L=x.legs&&x.legs[s];if(L&&L[3])rot(B['foot_'+s],L[3],0,0)}}   // 발바닥을 땅과 나란히(다리를 굽혀도 발이 들리거나 꺾이지 않게)
   if(x){if(x.head){const h=x.head;rot(B.neck_01,h[0]/2,h[1]/2,h[2]/2);rot(B.head,h[0]/2,h[1]/2,h[2]/2)}if(x.spine){const h=x.spine;for(const n of ['spine_01','spine_02','spine_03'])rot(B[n],h[0]/3,h[1]/3,h[2]/3)}}}
 /* MakeHuman 자료실 포즈(tools/characters/pose_mh.js, 변환은 makehuman/poses/bvh2pose.py). m.q = 뼈마다 세계 돌림(9면 부모를 따름), m.a = 그 뼈가 가리킬 방향.
