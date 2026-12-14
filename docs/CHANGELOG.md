@@ -1237,3 +1237,4 @@
 - 2026-12-14 자산4: Room1009 케이 MakeHuman 신발·모자·장신구·보석·장갑 155개 추가(outfits/mh, ?outfit=mh<번호>, 무작위 옷 아님)
 - (0.414) 2026-12-14 배포: Room1009 MakeHuman 표정 43개(face_mh.js, ?face=) + 옷 211벌(outfits/mh, ?outfit=mh번호로만)
 - 2026-12-14 K표정개선2: 대사 끝 웃음을 흐뭇한 웃음(A16)에서 웃음 A(FACE.SET.smile)로 바꿈(사용자 '웃음이상한데' → '지금 웃음 A')
+- (0.415) 2026-12-14 배포: Room1009 케이 대사 끝 웃음 A(K표정개선2) + MakeHuman 신발·모자·장신구·보석·장갑 155개(mh/list.json 366벌, ?outfit=mh번호로만, 자산4)
