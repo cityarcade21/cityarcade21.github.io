@@ -8,7 +8,7 @@ const ST0={fs:1,ff:[.05,.17],fr:[-.12,-.2],bl:25,sq:.05,hl:25,fy:[-10,-50],piv:3
 // [moves100 이름, 길이 초]
 const SEQ=[['guard_0',.4],['jab_hit',.5],['guard_0',.25],['jab_hit',.5],['straight_hit',.6],['hook_hit',.7],['weave_0',.8],['guard_0',.45],['uppercut_hit',.65],['lhook_hit',.7],['guard_0',.4],['bjab_hit',.5],['rbhook_hit',.7],['duck_low',.75],['guard_0',.4],['overhand_hit',.75],['slipR',.6],['slipL',.6],['guard_0',.3],['jabstep_hit',.55],['onetwo_A',.6],['lupper_hit',.7],['hook_hit',.65],['pull',.65],['guard_0',.4],['straight_hit',.6],['guard_0',.3]];
 // 발놀림(2026-12-15 사용자 '가만히 서서 하지 말고 복싱 액션처럼 돌면서'): 앞 1.25m에 가상의 상대 O를 두고 그 둘레를 돈다. [초, 각도(도, +는 잭의 왼쪽으로 돎), 거리 m]. 콤보 때 들어가고(0.95~1.05) 피할 때 빠진다(1.4)
-const PATH=[[0,0,1.25],[1.2,-30,1.25],[2.3,-38,1.0],[3.6,-38,1.02],[4.6,-25,1.45],[6.2,20,1.3],[7.4,35,1.05],[8.8,35,1.05],[10.0,10,1.35],[11.2,-8,1.3],[12.0,-8,0.95],[13.0,-4,1.0],[13.8,6,1.42],[15.5,18,1.35]];
+const PATH=[[0,0,1.25],[1.3,-40,1.25],[2.3,-48,1.0],[3.6,-48,1.02],[4.6,-32,1.45],[6.2,25,1.3],[7.4,45,1.05],[8.8,45,1.05],[10.0,15,1.35],[11.2,-12,1.3],[12.0,-12,0.95],[13.0,-6,1.0],[13.8,8,1.42],[15.5,25,1.35]];
 const CAMB=(process.env.CAMB||'2.5,1.6,0,1.15').split(',').map(Number),Y0=+(process.env.Y0||2.35),Y1=+(process.env.Y1||1.55);
 (async()=>{fs.mkdirSync(OUT,{recursive:true});const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  const ctx=await b.newContext({viewport:{width:405,height:720},deviceScaleFactor:8/3,hasTouch:true,isMobile:true});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
@@ -34,13 +34,13 @@ const CAMB=(process.env.CAMB||'2.5,1.6,0,1.15').split(',').map(Number),Y0=+(proc
  const want=(B,s,st)=>{const o=s==='l'?st.ff:st.fr;return toW(B,REST[s][0]+o[0],REST[s][1]+o[1])};
  const FT={},steps=[];
  const feet=(t,st)=>{const B=path(t);if(!FT.l)for(const s of ['l','r'])FT[s]={w:want(B,s,st),y:B.h,mv:null};
-  if(!FT.l.mv&&!FT.r.mv){const B2=path(t+.1);let best=null,be=.07;for(const s of ['l','r']){const D=want(B2,s,st),e=Math.hypot(FT[s].w[0]-D[0],FT[s].w[1]-D[1])+.25*Math.abs(FT[s].y-B2.h);if(e>be){be=e;best=s}}
+  if(!FT.l.mv&&!FT.r.mv){const B2=path(t+.1);let best=null,be=.09;for(const s of ['l','r']){const D=want(B2,s,st),e=Math.hypot(FT[s].w[0]-D[0],FT[s].w[1]-D[1])+.25*Math.abs(FT[s].y-B2.h);if(e>be){be=e;best=s}}
    if(best){FT[best].mv={t0:t,a:FT[best].w.slice(),ay:FT[best].y,b:want(B2,best,st),by:B2.h};steps.push(t)}}
   for(const s of ['l','r']){const M=FT[s].mv;if(M){const k=sm((t-M.t0)/.13);FT[s].w=[M.a[0]+(M.b[0]-M.a[0])*k,M.a[1]+(M.b[1]-M.a[1])*k];FT[s].y=M.ay+(M.by-M.ay)*k;if(k>=1)FT[s].mv=null}}
   const L=toL(B,FT.l.w),R=toL(B,FT.r.w),o=Object.assign({},st);o.ff=[L[0]-REST.l[0],L[1]-REST.l[1]];o.fr=[R[0]-REST.r[0],R[1]-REST.r[1]];
   o.fy=[st.fy[0]+(FT.l.y-B.h)*180/Math.PI,st.fy[1]+(FT.r.y-B.h)*180/Math.PI];o.sq=st.sq+.012+.01*Math.cos(2*Math.PI*2*t);return [o,B]};
  const total=SEQ.reduce((a,s)=>a+s[1],0),N=Math.round(total*FPS),times=[];let t0=0,k=0;
- const camOf=(B,kk)=>({x:B.x,z:B.z,h:B.h,yaw:H0+Y0+(Y1-Y0)*(kk/N)+.5*(B.h-H0)});
+ const camOf=(B,kk)=>({x:B.x,z:B.z,h:B.h,yaw:H0+Y0+(Y1-Y0)*(kk/N)+.15*(B.h-H0)});
  {const [st,B]=feet(0,pose(BY.guard_0,.02,0).st);await set(Object.assign(pose(BY.guard_0,.02,0),{st}),camOf(B,0));for(let i=0;i<40;i++)await p.waitForTimeout(150)}   // 카메라가 자리 잡을 때까지(실제 시간)
  const now=await p.evaluate(()=>Date.now());await p.clock.pauseAt(now+3000);
  for(const [n,d] of SEQ){const m=BY[n],isP=!/guard|weave|duck|slip|pull/.test(n);times.push({n,t:t0,d,strike:isP?t0+d*(.33-.02)/.76:null,weave:/weave|duck|slip|pull/.test(n)});
