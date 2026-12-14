@@ -24,10 +24,28 @@
 - 촬영 도구(group)만 고침, 브랜치 `claude/keen-gauss-tlavo7`. 밑면 그늘 없앰(group.js), 가장자리 펴기(`hair_edge.py`), 두피 덮개(`scalp_cap.py`) → 두피 틈·어두운 조각은 없어지고 톱니는 줄었음. **케이 관자놀이의 겹 단은 남음**(모델 구조). 자세한 것·남은 흠은 `tools/characters/makehuman/group/README.md` 맨 아래
 - 겨드랑이 접힘 고침(케이·베스)은 다른 브랜치 `claude/laughing-galileo-njhwk0`에 있음(`armpit_fix.py`). 두 브랜치를 합칠 때 `rebuild_models.sh` 끝과 `group.js`가 겹칠 수 있음(둘 다 살릴 것)
 
+## 자산2 → "자산3" 인수인계 (2026-12-14, 사용자 요청 "자산3")
+- 브랜치 `claude/wonderful-clarke-ks904t`. 자산2가 한 일: MakeHuman 자료실 **표정** 43개(CC0)를 Room1009 케이 얼굴 모양 값으로 옮김 + 케이 이 손질
+- 도구(모두 `tools/characters/makehuman/expressions/`): `mh2units.py`(자료실 .mhpose 얼굴 뼈 57가지 → 우리 morph 35가지 근사 짝. 혀·눈동자·볼 부풀림·턱 옆은 버림, 입은 좌우 평균. 입을 크게 벌리면 입술 값(올림·당김·다물기·내밀기)을 줄여 입속 살이 볼을 뚫지 않게 함), `teeth_soften.py`·`teeth_gray.py`(이 그림), `newteeth.py`(MakeHuman 이 자료를 케이 입에 옮김: 기본 이→케이 이 아핀(오차 0.0012) + mouth-open 자료로 입 벌림)
+- 배포됨(0.413, 실제 주소 teeth2.jpg 같음 확인): Room1009 케이 이 = 아랫니 사이 흰색에 가까운 회색 + 그림자 절반(`room1009/outfits/teeth2.jpg`) + 이 재질 emissive 0x4d4d4d (사용자 선택 D)
+- 이 모양 후보 14개(기본 이 모양 1~5, Mind Teeth 01~06, Star 2, 만화 이)를 보여 줬고 사용자는 **"지금 이 그대로"**(15번)를 고름 → 이 모양은 바꾸지 않음
+- **사용자가 아직 고르지 않은 것**(자산3이 처음에 번호로 물을 것, 답 없으면 하지 않음): ① 표정 43개 중 넣을 번호 고르기(묶음 사진 A01~A22·B01~B21, 이름은 자료실 번호 순: A=648,649,650,651,742,771~775,892,1063,1221~1224,1454,1848,1989~1992 / B=1993,1994,2236~2239,2830~2834,2842,2843,2916,3026,3169,3170,3483~3485,3682) ② 43개 모두 표정 모음으로 넣기 ③ 다른 종류 가져오기(머리 38·옷 약 215·신발 47·모자·장신구 약 110·얼굴·몸 조절값 326·피부 등 약 155) — 마지막에 "전부 다 하기"
+- 남은 흠: 뽀뽀(A12)는 입술을 오므려도 이가 안 따라가 아랫니가 아랫입술 위로 보임. A01 '크게 웃음' 파일 안에는 AGPL3라고 적혀 있음(자료실 표기는 CC0)
+- 다시 찍기: 스크래치는 사라짐. 자료실 목록 assets.json(type expression, CC0) → `files.mhpose` 받기 → `python3 -I mh2units.py <폴더>`. 사진은 Room1009를 playwright로 열고 `R9.FACE.w={...};R9.FACE.apply()`, `K.fc=true`(깜빡임 멈춤), 카메라는 머리 뼈 높이 기준(`K.cam={d:1.1,y:머리y+.05,ly:같음}`, 입 확대 d .45·-.04). 신발이 실행마다 바뀌어 키가 달라지니 고정 높이 쓰지 말 것. 받는 재료: MPFB `mpfb2-latest.zip`(base.obj, targets/expression), 기본 재료 zip의 `teeth/`
+
+## 자산1("Makehuman 자산 선택") → "자산2" 인수인계 (2026-12-14, 사용자 요청 "자산2에 이어서")
+- 자산1은 대화가 약 27만 토큰이 되어 멈춤. 브랜치 `claude/wonderful-clarke-ks904t` @ 이 문서를 올린 커밋(main에 안 들어감, 사진 도구만이라 배포 없음)
+- 끝난 것: 포즈 138개(아래 절). 사용자에게 보낸 것: 묶음 사진 A·B·C(105개), 뺀 것 D·E·F·G(132개), 각도 바꾼 H·I(33개), 더한 것 J(33개), 아홉 인물 큰 사진 105장 zip
+- 사용자가 아직 고르지 않은 질문(자산2가 처음에 다시 물을 것, 답이 없으면 하지 않음): ① 더한 33개를 아홉 인물 큰 사진 zip으로 받기(`MH=only node tools/characters/pose100.js <폴더> 7 <mh_… 이름들>`) ② 남은 뺀 포즈 98개 중 넣을 번호 ③ 포즈 말고 다른 종류 가져오기(아래 절 마지막 줄의 개수)
+- 스크래치 재료는 사라졌으니 다시 받는다: `assets.json` → 번호별 `files.bvh`(http를 https로, 주소의 빈칸은 %20으로, 2개씩 천천히 — 8개씩 받으면 429). 미리보기 그림은 `files.render`·`files.thumb`
+- 한글 글꼴: `apt-get update` 뒤 `apt-get install -y fonts-noto-cjk`(update 없이는 패키지를 못 찾음). 묶음 사진은 PIL로 5칸×7줄(1080 폭), 이름표 `A01`처럼, 파일 이름에 한국 시간
+- 확인 못 한 것: 더한 33개는 케이 한 명으로만 찍어 봄(다른 인물·여럿 사진은 안 찍음). 처음 105개는 케이·잭 전부 + 아홉 인물 섞은 105장으로 봄
+
+
 ## MakeHuman 자료실 포즈 가져오기 (2026-12-14, 사용자 요청 "makehuman에서 괜찮은것들 가져오기" → 1번 포즈)
-- 브랜치 `claude/wonderful-clarke-ks904t`(배포할 것 없음: 사진 도구만, 게임 파일은 안 바뀜). 자료실 CC0 포즈 241개 중 105개를 우리 뼈대 값으로 옮김 → `tools/characters/pose_mh.js`(이름 `mh_…`)
+- 브랜치 `claude/wonderful-clarke-ks904t`(배포할 것 없음: 사진 도구만, 게임 파일은 안 바뀜). 자료실 CC0 포즈 241개 중 138개(처음 105개 + 각도 바꿔 더한 33개, 사용자 선택)를 우리 뼈대 값으로 옮김 → `tools/characters/pose_mh.js`(이름 `mh_…`)
 - 쓰는 법·옮기는 원리·다시 만들기: `tools/characters/makehuman/poses/README.md`, 단체사진 스킬(group-photo)의 "MakeHuman 자료실 포즈" 항목. 케이·잭과 아홉 인물 섞은 105장으로 확인함
-- 사용자에게 묶음 사진 A·B·C(케이 105개)를 보내고 물어 둔 것: 105개 그대로 둘지·뺄 것. 답이 없으면 그대로 둔다
+- 사용자 확인 끝: 105개 그대로 + 아홉 인물 큰 사진 105장 zip 보냄 + 뺀 것 132개 묶음 사진 보냄 + '정면에서 안 읽힘' 33개는 각도 바꿔 전부 넣음. 남은 뺀 것 98개(발만·비슷한 프레임·도구 필요 등)는 사용자가 말할 때만
 - 자료실에는 포즈 말고도 머리 38·옷 약 215·신발 47·모자·장신구 약 110·표정 43·조절값 326·피부 등 약 155개(CC0)가 있다. 사용자가 9번(전부)을 눌렀다가 1번(포즈)으로 바꿨으니 나머지는 사용자가 말할 때만 한다
 
 
@@ -35,6 +53,7 @@
 - 브랜치 `claude/dreamy-brown-anws1u`. 팔자주름 펴기 끝: 케이·베스(0.409 배포·실제 주소 파일 같음 확인) + 잭·픽시·네이비스·딥다크·세리나·오딘, 카드 사진 8장, 딥다크 점 자국 지움 → 커밋 c7ea6ed 배포 요청함(반영 확인 아직: `curl https://cityarcade21.com/chars/deepdark/body.jpg | md5sum`과 `git show c7ea6ed:chars/deepdark/body.jpg | md5sum` 비교, 카드 img/chars/*.webp도). 블랙레이(바이저)·오크(나무)는 뺌, 오딘은 콧수염이 그림에 있어 모양만
 - 도구 `tools/characters/makehuman/nasolabial.py`: 모양(`<json> <json> 0.8 6`, 법선은 원래 값 + 바뀐 만큼), `tex <jpg> <jpg> 1 75 3 20 86`(딥다크는 입술 반폭 108), `spots <jpg> <jpg> 7 10`. 얼굴 점은 MakeHuman 공통 UV로 고름(rot() 좌표)
 - 얼굴 확인 사진: `tools/characters/mouth_test.html`(서버 8802)을 playwright로 열고 `__mt.sheet([{cells:[{id,zoom,yaw,open,round}]}],w,h)`. 다른 json·텍스처는 page.route로 `/chars/<id>/*game.json`·`body.jpg`를 바꿔 끼움. Room1009 얼굴은 `tools/room1009/motion_pose_shot.js`(cam {d:.75,y:1.5,ly:1.48})
+- **케이표정개선1 결과(2026-12-14)**: c7ea6ed 배포(0.410) 확인함. 딱 자름 C·이리 와 B·웃음 A(FACE.SET.smile, 장면엔 아직 안 씀)·깜빡임 B(Room1009·게임) + 게임에서 케이 말할 때 눈·눈썹 B(kayFace) 넣고 배포 요청(5155613). 사진 찍는 스크립트: K.face(0,0) 부르지 말 것(표정 morph를 지움), 시계 멈추면 그리기도 멈춤, 카메라는 머리뼈(K.g.getObjectByName('head')) 위치로 매번 맞춤(cam d=z+.76, y=+.015, ly=-.005)
 - **케이표정개선1 할 일(사용자 요청 "케이표정개선1 세션 만들고 이어서")**: 케이 표정 개선. 먼저 지금 케이 표정(게임 mouth.js 입 벌림·Room1009 얼굴 morph: eye-*-closure/slit, eyebrows-*, mouth-corner-puller/elevation/depression/pursing/compression)을 한 장에 찍어 보여 주고, 고칠 곳을 번호로 고르게 한 뒤 후보 A~D(한 장에 나란히, 390×844 세로, 배율 2, 파일 이름에 한국 시간)
 
 ## 세리나비키니5 (2026-12-13) — 케이 옷 남은 흠 3가지 끝

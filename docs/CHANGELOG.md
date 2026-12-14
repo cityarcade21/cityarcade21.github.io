@@ -1256,3 +1256,12 @@
 - 케이 표정 개선(2026-12-14 케이표정개선1, 사용자 선택 3·2·1·1·1): Room1009 딱 자름 C(한쪽 눈썹만 내림, 입꼬리 당김 뺌)·이리 와 B(눈 0.45→0.18 감기, 입술 벌림 뺌)·웃음 A(입 다문 미소, FACE.SET.smile, 장면에는 아직 안 씀)·깜빡임 B(0.25초, 3~5초마다, 아래 눈꺼풀 0.3, K.face 쓰는 동안 멈춤). 게임: 케이가 말할 때 눈썹 올림 .45·눈 가늘게 .5·입꼬리 .6 + 깜빡임 B(kayFace, 게임 json에 있던 morph를 처음 씀, 입 벌림 기준 mo.o0에 더함). 사진 찍을 때 주의: K.face(0,0)를 부르면 표정 morph가 지워지고, 시계를 멈추면 그리기도 멈춤
 - (0.411) 2026-12-14 배포: 케이 표정 다듬기(Room1009 딱 자름·이리 와 표정, 웃음 표정, 눈 깜빡임 / 게임에서 말할 때 눈·눈썹 움직임·깜빡임 kayFace)
 - 2026-12-14 MakeHuman 자료실 포즈 105개 가져옴(사진 도구만, 배포 없음): `tools/characters/pose_mh.js`(mh_…), 변환 `tools/characters/makehuman/poses/`(bvh2pose.py·build_lib.py·list.json·README), group_photo.html `poseMH`(세계 돌림 + 뼈 방향 맞춤), pose_shot.js `mh`, pose100.js `MH=1|only`·좌우 뒤집기 `mirrorMH`. 기본 100장은 그대로
+- 2026-12-14 MakeHuman 자료실 포즈 33개 더함(모두 138개, 사용자 선택 '33개 전부 넣기'): 정면에서 안 읽혀 뺐던 것에 `yaw`를 적어 그 각도로 찍힘. pose100.js `keephead`(숙이거나 누운 자세는 얼굴을 카메라로 돌리지 않음)
+- 케이 웃을 때 팔자주름 줄임(2026-12-14 케이표정개선1, 사용자 선택 D): 입 표정 morph(mouth-*)의 볼 띠(코 옆~입꼬리 옆, 입술 타원 0.8 밖) 옮김을 이웃 점과 고르게 섞음. tools/characters/makehuman/smile_fold.py — room1009/outfits/base.json 100회·세기 .9, chars/kay/hero_game.json 25회·세기 .9(점이 성겨서 줄임). 주름은 빛 방향을 다시 계산하는 사진·영상 도구(group.js)에서만 진하게 보였음
+- (0.412) 2026-12-14 배포: 케이 웃을 때 팔자주름 줄임(Room1009 base.json·게임 hero_game.json, 입 표정 morph)
+- 2026-12-14 자산2: Room1009 케이 이 그림자 옅게(사용자 선택 D): 아랫니 사이 어두운 곳을 흰색에 가까운 회색(teeth_gray.py 232) + 이 그림 속 그림자 절반(teeth_soften.py 0.5) → `room1009/outfits/teeth2.jpg`(새 이름이라 옛 그림 캐시 안 씀), 이 재질 emissive 0x4d4d4d. 자료실 표정 43개 변환 도구 `tools/characters/makehuman/expressions/mh2units.py`(아직 게임에 표정 안 넣음)
+- (0.413) 2026-12-14 배포: Room1009 케이 이 그림자 옅게(teeth2.jpg, 이 재질 emissive, 사용자 선택 D)
+- 2026-12-14 자산2: 0.413 배포 실제 주소 확인(teeth2.jpg 같음). 이 모양 후보 14개 보여 줌 → 사용자 '지금 그대로'. 자산3으로 넘김
+- 2026-12-14 자산3: MakeHuman 표정 43개(CC0)를 Room1009 표정 모음으로 넣음(room1009/face_mh.js, FACE.SET.mh_<번호>·A01~B21, 시험 ?face=A01)
+- 2026-12-14 자산3: MakeHuman 머리 37개(CC0)를 케이에게 씌워 보는 도구(tools/characters/makehuman/hair_lib), 묶음 사진 보냄
+- 2026-12-14 자산3: MakeHuman 옷 211개(CC0)를 케이에게 입혀 보는 도구(tools/characters/makehuman/cloth_lib), 묶음 사진 A~G 보냄
