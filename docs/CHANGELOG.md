@@ -1240,3 +1240,4 @@
 - (0.414) 2026-12-14 배포: Room1009 MakeHuman 표정 43개(face_mh.js, ?face=) + 옷 211벌(outfits/mh, ?outfit=mh번호로만)
 - 2026-12-14 K표정개선2: 대사 끝 웃음을 흐뭇한 웃음(A16)에서 웃음 A(FACE.SET.smile)로 바꿈(사용자 '웃음이상한데' → '지금 웃음 A')
 - 2026-12-14 K표정개선2: Room1009 케이 눈 감을 때 눈꺼풀 주황·갈색 세로 줄무늬 없앰(눈 틈 텍스처를 눈꺼풀 피부색으로 메움, tools/characters/makehuman/lidfill.py 3 2.5 0.92, room1009/outfits/body.jpg). 눈 감은 얼굴 20장 3회 반복 확인, 뜬 눈도 그대로
+- 2026-12-14 케이표정3: Room1009 케이 웃을 때 입꼬리 흰 줄 없앰(옆니 |x|.08~.16을 좁히고 뒤로 넣음, 사용자 선택 C, room1009/index.html teeth onBeforeCompile)

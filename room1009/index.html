@@ -279,6 +279,8 @@ async function loadKay(){
   if(m.name=='tee'){mat.emissive=new T.Color(0x3a3a3a);mat.emissiveMap=t;mat.roughness=0.95}
   if(m.name=='body'){mat.roughness=0.52;mat.emissive=new T.Color(0x120503);mat.emissiveMap=t;bodyG=g;bodyIdx=m.idx.slice()}
   if(m.name=='teeth'){mat.emissive=new T.Color(0x4d4d4d);mat.emissiveMap=t}   // 이가 조금 스스로 빛남(그림자 옅게, 자산2 D)
+  /* 옆니 볼 안쪽으로(2026-12-14 케이표정3 사용자 선택 C): 웃을 때 입꼬리 안쪽 옆니가 흰 줄로 비치던 것. 가운데에서 먼 이(|x| .08~.16)를 좁히고 뒤로 넣는다. 앞니는 그대로 */
+  if(m.name=='teeth'){mat.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n{float q=smoothstep(.08,.16,abs(position.x));transformed.x*=1.0-.18*q;transformed.z-=.10*q;}')};mat.customProgramCacheKey=()=>'teethIn'}
   if(m.name=='earrings'){mat.metalness=0.4;mat.roughness=0.28;mat.emissive=new T.Color(0x2a1d05)}
   if(m.col){const c=[];for(const v of m.col)c.push(v,v,v);g.setAttribute('color',new T.Float32BufferAttribute(c,3));mat.vertexColors=true}
   const add=(mt,ord)=>{const me=new T.SkinnedMesh(g,mt);me.frustumCulled=false;me.renderOrder=ord;g2.add(me);me.updateMatrixWorld(true);me.bind(skel,BM||me.matrixWorld);if(!BM)BM=me.bindMatrix.clone();out.push(me)};
