@@ -35,6 +35,20 @@
   for(let k=0;k<14;k++){const x=-3.5+k*0.55,y=2.35+0.18*Math.sin(k*0.9);spr(g,0xffd27a,0.35,x,y,-3.2);Sph(g,0.025,new T.MeshBasicMaterial({color:0xfff0c0}),x,y,-3.2)}
   const pl=new T.PointLight(0xffc880,1.1,9,1.5);pl.position.set(0,2.4,-2.4);g.add(pl);const moon=new T.PointLight(0x8aa6ff,0.5,30,1);moon.position.set(4,8,6);g.add(moon);
   spr(g,0xdfe8ff,3.5,12,14,-30);return g};
+ // 오후 옥상(2026-12-14 단셀10 사용자: "오후 시간대로"): 밤 옥상과 같은 화분·난간, 파란 하늘·낮 빌딩·햇빛
+ mk.roofday=()=>{const g=new T.Group();dome(g,sky('#5f9fe0','#cfe3f4',0));
+  const ft=tex(512,512,(c,w,h)=>{c.fillStyle='#77726a';c.fillRect(0,0,w,h);c.strokeStyle='#5d5850';c.lineWidth=3;for(let i=0;i<=8;i++){c.beginPath();c.moveTo(i*64,0);c.lineTo(i*64,h);c.stroke();c.beginPath();c.moveTo(0,i*64);c.lineTo(w,i*64);c.stroke()}});ft.wrapS=ft.wrapT=T.RepeatWrapping;ft.repeat.set(6,6);
+  g.userData.floor=M(0xffffff,{map:ft,roughness:0.9});
+  const wood=M(0x7a5634),soil=M(0x4a3524),leaf=M(0x3d7a36,{roughness:0.9}),leaf2=M(0x56963f,{roughness:0.9}),fl=M(0xe07a96);
+  for(const [x,z,w] of [[-2.6,-2.4,2.2],[0.4,-2.6,2.6],[2.9,-1.6,1.2],[-3.2,0.4,1.2]]){B(g,w,0.55,0.7,wood,x,0.275,z);B(g,w-0.08,0.04,0.62,soil,x,0.56,z);for(let k=0;k<w*3;k++){const s=Sph(g,0.22+Math.random()*0.18,Math.random()<.5?leaf:leaf2,x-w/2+0.2+Math.random()*(w-0.4),0.75+Math.random()*0.25,z+(Math.random()-.5)*0.4);if(Math.random()<.4)Sph(g,0.05,fl,s.position.x,s.position.y+0.2,s.position.z+0.12)}}
+  const rail=M(0x2a2d33,{metalness:0.6,roughness:0.4});B(g,12,0.05,0.05,rail,0,1.05,-3.4);for(let x=-6;x<=6;x+=0.6)B(g,0.04,1.05,0.04,rail,x,0.52,-3.4);
+  const facade=['#8d939c','#a8a196','#6f7884','#b9b2a6','#7d8a96'];
+  for(let k=0;k<26;k++){const w=2+Math.random()*4,h=6+Math.random()*22,x=-30+k*2.4+Math.random(),z=-14-Math.random()*14;const fc=facade[k%facade.length];
+   const t=tex(256,512,(c,W,H)=>{c.fillStyle=fc;c.fillRect(0,0,W,H);for(let y=8;y<H;y+=22)for(let xx=8;xx<W;xx+=20){const r=Math.random();c.fillStyle=r<.15?'#e8eef4':(r<.6?'#5d7a96':'#7d98b2');c.fillRect(xx,y,12,14)}});t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(w/3,h/6);
+   const b=new T.Mesh(new T.BoxGeometry(w,h,w),new T.MeshBasicMaterial({map:t,fog:false,color:0xf2f2f2}));b.position.set(x,h/2-6,z);g.add(b)}
+  for(let k=0;k<14;k++){const x=-3.5+k*0.55,y=2.35+0.18*Math.sin(k*0.9);Sph(g,0.025,M(0xeae2c8),x,y,-3.2)}   // 낮이라 전구는 꺼짐
+  const hemi=new T.HemisphereLight(0xdcecff,0x8f8576,0.28);g.add(hemi);const sun=new T.DirectionalLight(0xfff0d8,0.55);sun.position.set(6,9,5);g.add(sun);g.add(sun.target);
+  spr(g,0xfff6dc,7,14,16,-30,0.9);return g};
  const box=(g,w,h,d,col,map)=>{const m=M(col,{side:T.BackSide,map:map||null,roughness:0.95});const b=new T.Mesh(new T.BoxGeometry(w,h,d),m);b.position.y=h/2;b.receiveShadow=true;g.add(b);return b};
  mk.apt=()=>{const g=new T.Group();sc.background=new T.Color(0x201418);
   const wp=tex(256,256,(c,w,h)=>{c.fillStyle='#d9b8b4';c.fillRect(0,0,w,h);c.fillStyle='rgba(255,255,255,0.25)';for(let y=0;y<h;y+=32)for(let x=(y/32%2)*16;x<w;x+=32){c.beginPath();c.arc(x,y,3,0,7);c.fill()}});wp.wrapS=wp.wrapT=T.RepeatWrapping;wp.repeat.set(4,2);
