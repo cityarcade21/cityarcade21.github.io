@@ -68,4 +68,6 @@ for w in kei bess; do python3 $MH/group/armpit_fix.py $S/m/$w/nude.json $S/m/$w/
 [ "${HAIRRIGID:-0}" = 1 ] && for w in kei bess ser; do python3 $MH/group/hair_rigid.py $S/m/$w/nude.json $S/m/$w/nude.json >/dev/null; done
 # 무릎 붉은 얼룩 지우기(2026-12-13 신체오류수정2: 피부 그림 무릎 자리 붉은 칠이 앉으면 멍처럼 보임. 세 사람 같은 UV)
 for f in kei/body.jpg bess/p_body.jpg ser/skin.jpg; do python3 $MH/group/knee_tone.py $S/m/$f $S/m/$f >/dev/null; done
+# 베스·세리나 웃을 때 팔자주름 줄이기(2026-12-14 케이표정개선1, 사용자 선택 D). 케이는 base.json에 이미 들어가 여기서 다시 하지 않음. 끄려면 SMILEFOLD=0
+[ "${SMILEFOLD:-1}" = 1 ] && for w in bess ser; do python3 $MH/smile_fold.py $S/m/$w/nude.json $S/m/$w/nude.json 100 .9 "" .8 >/dev/null; done
 echo "DONE: $S/m/{kei,bess,ser}/nude.json"
