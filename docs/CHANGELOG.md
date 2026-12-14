@@ -1133,3 +1133,8 @@
 - 2026-12-13 릴스3: K 걸어 나가는 컷(Bk) 카메라 흔들림 없앰(세리나 머리 자리 고정, K 걸음 오르내림 안 따라감)
 - 2026-12-13 릴스3: 문 열리기 전에 세리나 얼굴 컷(Ew)으로 넘어감(EWT 2.3, TAIL 5.8, 30초)
 - 2026-12-13 릴스3 커버 A(MY BOOBS AREN'T SMALL!, tools/characters/reel3_cover.js)·캡션 A 사용자 선택, 스크래치에서 보냄
+- 2026-12-14 자산2: 0.413 배포 실제 주소 확인(teeth2.jpg 같음). 이 모양 후보 14개 보여 줌 → 사용자 '지금 그대로'. 자산3으로 넘김
+- 2026-12-14 자산3: MakeHuman 표정 43개(CC0)를 Room1009 표정 모음으로 넣음(room1009/face_mh.js, FACE.SET.mh_<번호>·A01~B21, 시험 ?face=A01)
+- 2026-12-14 자산3: MakeHuman 머리 37개(CC0)를 케이에게 씌워 보는 도구(tools/characters/makehuman/hair_lib), 묶음 사진 보냄
+- 2026-12-14 자산3: MakeHuman 옷 211개(CC0)를 케이에게 입혀 보는 도구(tools/characters/makehuman/cloth_lib), 묶음 사진 A~G 보냄
+- 2026-12-14 세리나케이5: 자산3(2d1581f) MakeHuman 자산 작업을 이 브랜치에 받음 + CLAUDE.md "<세션 이름> 패치 받아줘" 규칙

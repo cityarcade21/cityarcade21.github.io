@@ -3,6 +3,9 @@
 새 대화에서 먼저 읽는 문서입니다. 작업 규칙은 `CLAUDE.md`에 있습니다.
 2026-12-04에 사용량을 줄이려고 짧게 나눴습니다. **이 문서만 읽고 시작하고, 아래 "주제별 문서"는 그 주제를 고칠 때만 읽습니다.**
 
+
+## 자산 패치 받음 (2026-12-14, 세리나케이5)
+- 자산3 브랜치 `claude/wonderful-clarke-ks904t`(커밋 2d1581f)의 MakeHuman 자산 작업을 이 브랜치에 옮김: `room1009/face_mh.js`(표정 43개, index.html에 한 줄), `tools/characters/makehuman/expressions`(mh2units.py·newteeth.py·teeth_*.py), `hair_lib`(머리 37개), `cloth_lib`(옷 211개). 자세한 쓰는 법은 그 브랜치 HANDOFF의 "자산2 → 자산3 인수인계" 절. 케이 이 색(teeth2.jpg, 0.413 배포분)은 main에 있어 옮기지 않음
 ## 블랙레이1 (2026-12-13) — 눈 모양 바꿈(표절 논란 피하기)
 - 사용자 선택: 흰 렌즈 두 개(검은 눈가 안) → **흰 한 줄 바이저**(시안 H "양끝 뾰족·가운데 두꺼움"을 조금 두껍게, 가운데 두께 0.16). 검은 눈가(둥근 모양)는 그대로
 - 도구 `tools/characters/blackray_visor.py <원본 json> <원본 body.jpg> <출력 json> <출력 body.jpg>`(원본은 커밋 7c8cc0cd의 chars/blackred/): lens·eyes 조각 빼기, 눈구멍을 렌즈 높이까지 메우기(점 344개, 법선 다시), 얼굴 3D 좌표로 바이저 그리기. 카드 사진 `img/chars/blackred.webp`는 card_photo.js로 다시 찍음
