@@ -4,6 +4,15 @@
 2026-12-04에 사용량을 줄이려고 짧게 나눴습니다. **이 문서만 읽고 시작하고, 아래 "주제별 문서"는 그 주제를 고칠 때만 읽습니다.**
 
 
+## 자산3 → "자산4" 인수인계 (2026-12-14, 자산3 대화가 약 20만 토큰이 되어 넘김)
+- 브랜치 `claude/wonderful-clarke-ks904t`. 자산3이 한 일: ① 표정 43개 → `room1009/face_mh.js`(FACE.SET.mh_<번호>·A01~B21, `?face=A01`) ② 머리 37개 케이에게 씌운 사진(사용자 "그대로 두기", 도구 `tools/characters/makehuman/hair_lib`) ③ 옷 211벌 → Room1009 케이 옷 `room1009/outfits/mh/`(`?outfit=mh<번호>`로만, 무작위 옷 아님. 도구·방법 `tools/characters/makehuman/cloth_lib/README.md`). 배포 요청 보냄(커밋 be14b70, 배포 세션) — **실제 주소 반영 확인 아직**(`https://cityarcade21.com/room1009/?outfit=mh12`)
+- **자산4 할 일(사용자 선택 "5 전부 다 하기")**: 자료실 CC0 ① 신발·양말 47개(category `Shoes/Boots/Socks`) ② 모자·장신구·보석·장갑 약 110개(`Hat/Helmet` 37, `Accessory` 37, `Jewelry`, `Gloves` 15 등) ③ 얼굴·몸 조절값 326개(type `target`) ④ 피부·눈썹·속눈썹·손톱 약 155개(type `skin` 127 등, category `Eyebrows`·`Eyelashes`·`Nails`)
+  - ①②는 옷과 같은 방식: `cloth_lib/dlc.sh`로 받기(목록 줄 `번호 종류 주소`, 두 줄 동시) → `mh2outfit.py`로 `room1009/outfits/mh/`에 변환 → `mhlist.py`로 list.json 다시 만들기(mhlist는 clothlab.txt·cloth.json을 읽으니 신발 등 분류 이름을 더해야 함). **신발은 모양 json에 `"noBase":["slippers"]`를 넣어 기본 슬리퍼를 숨길 것**. 한 켤레·한 개씩 따로(사용자 선택). 확인은 `gshot.js`(게임 화면), 묶음 사진은 이름표 A01…·파일 이름에 한국 시간
+  - ③④는 형식이 다르니(조절값은 몸 모양, 피부는 그림) 먼저 케이에게 적용한 묶음 사진으로 보여 주고 넣을 번호를 객관식으로 물을 것
+  - 재료(스크래치는 사라짐): MPFB `mpfb2-latest.zip`, 기본 재료 `makehuman_system_assets_cc0.zip`(주소는 `tools/characters/makehuman/README.md`), `assets.json`. scipy는 `pip install scipy`. 한글 글꼴 `apt-get update` 뒤 `fonts-noto-cjk`
+  - 사용자가 고르지 않은 남은 일: 부츠·양말 딸린 옷(옷 211벌 중)도 슬리퍼를 함께 신는 흠, 옷 201벌은 게임 화면 확인 안 함
+  - 맨몸이 보이는 묶음 사진은 스크래치에서 파일로만 보내고 커밋하지 않음(CLAUDE.md)
+
 ## 자산2 → "자산3" 인수인계 (2026-12-14, 사용자 요청 "자산3")
 - 브랜치 `claude/wonderful-clarke-ks904t`. 자산2가 한 일: MakeHuman 자료실 **표정** 43개(CC0)를 Room1009 케이 얼굴 모양 값으로 옮김 + 케이 이 손질
 - 도구(모두 `tools/characters/makehuman/expressions/`): `mh2units.py`(자료실 .mhpose 얼굴 뼈 57가지 → 우리 morph 35가지 근사 짝. 혀·눈동자·볼 부풀림·턱 옆은 버림, 입은 좌우 평균. 입을 크게 벌리면 입술 값(올림·당김·다물기·내밀기)을 줄여 입속 살이 볼을 뚫지 않게 함), `teeth_soften.py`·`teeth_gray.py`(이 그림), `newteeth.py`(MakeHuman 이 자료를 케이 입에 옮김: 기본 이→케이 이 아핀(오차 0.0012) + mouth-open 자료로 입 벌림)
