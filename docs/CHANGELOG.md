@@ -1313,3 +1313,4 @@
 - 2026-12-15 댄스게임5: 케이 OFF-SHOULDER KNIT(offknit_01~10) 본게임·카지노·댄스에서 삭제(chars/kay/outfits/list.json, Room1009 옷장은 그대로)
 - (0.442) 2026-12-15 배포: 댄스 새 춤 요소 5개·막대 7개·전체 화면, JACKET & BRA 뺌, 케이 웃는 표정 뺌(댄스게임5)
 - 2026-12-15 댄스게임5: Room1009 옷장에서도 OFF-SHOULDER KNIT 10벌 뺌(room1009/outfits/list.json, 'pack' 상황은 다른 옷으로 나옴)
+- (0.443) 2026-12-15 배포: 케이 OFF-SHOULDER KNIT 10벌 뺌(본게임·카지노·댄스·Room1009, 댄스게임5)
