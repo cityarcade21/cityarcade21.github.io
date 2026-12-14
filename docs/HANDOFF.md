@@ -24,6 +24,21 @@
 - 촬영 도구(group)만 고침, 브랜치 `claude/keen-gauss-tlavo7`. 밑면 그늘 없앰(group.js), 가장자리 펴기(`hair_edge.py`), 두피 덮개(`scalp_cap.py`) → 두피 틈·어두운 조각은 없어지고 톱니는 줄었음. **케이 관자놀이의 겹 단은 남음**(모델 구조). 자세한 것·남은 흠은 `tools/characters/makehuman/group/README.md` 맨 아래
 - 겨드랑이 접힘 고침(케이·베스)은 다른 브랜치 `claude/laughing-galileo-njhwk0`에 있음(`armpit_fix.py`). 두 브랜치를 합칠 때 `rebuild_models.sh` 끝과 `group.js`가 겹칠 수 있음(둘 다 살릴 것)
 
+## 자산4 진행 (2026-12-14 15시 50분)
+- 앞 배포(be14b70) 실제 주소 반영 확인함(`?dbg&outfit=mh12` 케이 옷 보임)
+- ①② 끝: 신발 44·모자 37·장신구 37·보석 22·장갑 15 = 155개 → `room1009/outfits/mh/`(`?outfit=mh<번호>`, 이름표 `cloth_lib/acclab.txt` H01~L15, 신발은 noBase slippers). 3735·3736·3739 신발은 자료실 404. 방법 `cloth_lib/README.md` 끝 절
+- ③④ 묶음 사진 보냄(조절값 T001~T323, 피부·눈썹·속눈썹·손톱 S001~S152, 도구 `tools/characters/makehuman/morph_lib/`). **사용자 답 기다림**: 넣는 방식·번호
+- 자료실은 빨리 받으면 429를 줌(README에 적음)
+
+## 자산3 → "자산4" 인수인계 (2026-12-14, 자산3 대화가 약 20만 토큰이 되어 넘김)
+- 브랜치 `claude/wonderful-clarke-ks904t`. 자산3이 한 일: ① 표정 43개 → `room1009/face_mh.js`(FACE.SET.mh_<번호>·A01~B21, `?face=A01`) ② 머리 37개 케이에게 씌운 사진(사용자 "그대로 두기", 도구 `tools/characters/makehuman/hair_lib`) ③ 옷 211벌 → Room1009 케이 옷 `room1009/outfits/mh/`(`?outfit=mh<번호>`로만, 무작위 옷 아님. 도구·방법 `tools/characters/makehuman/cloth_lib/README.md`). 배포 요청 보냄(커밋 be14b70, 배포 세션) — **실제 주소 반영 확인 아직**(`https://cityarcade21.com/room1009/?outfit=mh12`)
+- **자산4 할 일(사용자 선택 "5 전부 다 하기")**: 자료실 CC0 ① 신발·양말 47개(category `Shoes/Boots/Socks`) ② 모자·장신구·보석·장갑 약 110개(`Hat/Helmet` 37, `Accessory` 37, `Jewelry`, `Gloves` 15 등) ③ 얼굴·몸 조절값 326개(type `target`) ④ 피부·눈썹·속눈썹·손톱 약 155개(type `skin` 127 등, category `Eyebrows`·`Eyelashes`·`Nails`)
+  - ①②는 옷과 같은 방식: `cloth_lib/dlc.sh`로 받기(목록 줄 `번호 종류 주소`, 두 줄 동시) → `mh2outfit.py`로 `room1009/outfits/mh/`에 변환 → `mhlist.py`로 list.json 다시 만들기(mhlist는 clothlab.txt·cloth.json을 읽으니 신발 등 분류 이름을 더해야 함). **신발은 모양 json에 `"noBase":["slippers"]`를 넣어 기본 슬리퍼를 숨길 것**. 한 켤레·한 개씩 따로(사용자 선택). 확인은 `gshot.js`(게임 화면), 묶음 사진은 이름표 A01…·파일 이름에 한국 시간
+  - ③④는 형식이 다르니(조절값은 몸 모양, 피부는 그림) 먼저 케이에게 적용한 묶음 사진으로 보여 주고 넣을 번호를 객관식으로 물을 것
+  - 재료(스크래치는 사라짐): MPFB `mpfb2-latest.zip`, 기본 재료 `makehuman_system_assets_cc0.zip`(주소는 `tools/characters/makehuman/README.md`), `assets.json`. scipy는 `pip install scipy`. 한글 글꼴 `apt-get update` 뒤 `fonts-noto-cjk`
+  - 사용자가 고르지 않은 남은 일: 부츠·양말 딸린 옷(옷 211벌 중)도 슬리퍼를 함께 신는 흠, 옷 201벌은 게임 화면 확인 안 함
+  - 맨몸이 보이는 묶음 사진은 스크래치에서 파일로만 보내고 커밋하지 않음(CLAUDE.md)
+
 ## 자산2 → "자산3" 인수인계 (2026-12-14, 사용자 요청 "자산3")
 - 브랜치 `claude/wonderful-clarke-ks904t`. 자산2가 한 일: MakeHuman 자료실 **표정** 43개(CC0)를 Room1009 케이 얼굴 모양 값으로 옮김 + 케이 이 손질
 - 도구(모두 `tools/characters/makehuman/expressions/`): `mh2units.py`(자료실 .mhpose 얼굴 뼈 57가지 → 우리 morph 35가지 근사 짝. 혀·눈동자·볼 부풀림·턱 옆은 버림, 입은 좌우 평균. 입을 크게 벌리면 입술 값(올림·당김·다물기·내밀기)을 줄여 입속 살이 볼을 뚫지 않게 함), `teeth_soften.py`·`teeth_gray.py`(이 그림), `newteeth.py`(MakeHuman 이 자료를 케이 입에 옮김: 기본 이→케이 이 아핀(오차 0.0012) + mouth-open 자료로 입 벌림)
@@ -48,6 +63,12 @@
 - 사용자 확인 끝: 105개 그대로 + 아홉 인물 큰 사진 105장 zip 보냄 + 뺀 것 132개 묶음 사진 보냄 + '정면에서 안 읽힘' 33개는 각도 바꿔 전부 넣음. 남은 뺀 것 98개(발만·비슷한 프레임·도구 필요 등)는 사용자가 말할 때만
 - 자료실에는 포즈 말고도 머리 38·옷 약 215·신발 47·모자·장신구 약 110·표정 43·조절값 326·피부 등 약 155개(CC0)가 있다. 사용자가 9번(전부)을 눌렀다가 1번(포즈)으로 바꿨으니 나머지는 사용자가 말할 때만 한다
 
+
+## 케이표정개선1 → "K표정개선2" 인수인계 (2026-12-14)
+- 브랜치 `claude/dreamy-brown-anws1u`. 끝낸 것(모두 실제 주소 반영 확인): 케이 Room1009 딱 자름 C·이리 와 B·웃음 A(`FACE.SET.smile`, 장면엔 아직 안 씀)·깜빡임 B, 게임에서 케이 말할 때 눈·눈썹 B + 깜빡임(`kayFace`, index.html), 웃을 때 팔자주름 줄임 D(`tools/characters/makehuman/smile_fold.py`, base.json 100회·game json 25회, 세기 .9, 입술 타원 .8)
+- 베스·세리나 웃을 때 팔자주름: 영상 브랜치 `claude/keen-gauss-tlavo7` 커밋 965218a3에 단셀9가 rebuild_models.sh 한 줄로 반영함(게임 모델엔 표정 데이터 없음)
+- 사진 찍는 법(Room1009 얼굴): `K.face(0,0)` 부르지 말 것(표정 morph를 지움), 시계 멈추면 그리기도 멈춤, 장면 흐름이 카메라를 바꾸므로 매번 머리뼈(`K.g.getObjectByName('head')`) 위치로 `K.cam={d:z+.76,y:y+.015,ly:y-.005}`. FACE는 `window.K=K;` 뒤에 `window.FACE=FACE;`를 page.route로 끼워 넣어 씀. 주름은 빛 방향을 다시 계산해야 보임(게임·Room1009는 안 함)
+- **K표정개선2 할 일**: 사용자 지시를 기다림. 남은 보기: 웃음 A를 넣을 장면 정하기, 다른 인물 게임 말할 때 눈·눈썹(게임 모델엔 케이만 표정 데이터 있음)
 
 ## 케이배스 팔자주름개선1 → "케이표정개선1" 인수인계 (2026-12-13)
 - 브랜치 `claude/dreamy-brown-anws1u`. 팔자주름 펴기 끝: 케이·베스(0.409 배포·실제 주소 파일 같음 확인) + 잭·픽시·네이비스·딥다크·세리나·오딘, 카드 사진 8장, 딥다크 점 자국 지움 → 커밋 c7ea6ed 배포 요청함(반영 확인 아직: `curl https://cityarcade21.com/chars/deepdark/body.jpg | md5sum`과 `git show c7ea6ed:chars/deepdark/body.jpg | md5sum` 비교, 카드 img/chars/*.webp도). 블랙레이(바이저)·오크(나무)는 뺌, 오딘은 콧수염이 그림에 있어 모양만
