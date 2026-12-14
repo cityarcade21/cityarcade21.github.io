@@ -4,6 +4,13 @@
 2026-12-04에 사용량을 줄이려고 짧게 나눴습니다. **이 문서만 읽고 시작하고, 아래 "주제별 문서"는 그 주제를 고칠 때만 읽습니다.**
 
 
+## 잭 흰 셔츠 어깨 이음 고침 (2026-12-15 01시 40분, 어려운 일 23 ← 잭복싱2 요청)
+- 브랜치 `claude/clever-babbage-ysxbtv`(배포 요청 안 함, 사용자 승인 전). `chars/jack/outfits/suit.json`(suit_01~03 공통)의 셔츠만 바뀜. 게임 코드·PUNCH 값은 그대로
+- 원인: 셔츠가 몸판·깃·소매 따로 겹친 조각이라 ① 소매 머리가 몸판과 얕게 겹쳐 겹침 선이 기본 자세부터 계단 모양 ② 조각마다 따르는 뼈가 달라 팔을 들면 서로 뚫음(톱니·혹) ③ 깃 밑 몸판이 솟아 깃을 뚫음
+- 고침: `tools/characters/makehuman/jack/shirt_shoulder.py`(소매 끝을 몸판 표면에 맞춰 붙이고 숨은 면 120개 없앰, 이음 둘레는 몸 피부 무게를 같이 받음, 겨드랑이는 소매가 몸판 무게에서 3줄에 걸쳐 팔 무게로, 깃은 밑 몸판 무게). 예전 `shirt_weights.py`(이웃 섞기)는 지움
+- 확인함: guard_0·jab_hit·hook_hit(각도 3)과 straight·uppercut·lhook·overhand·lupper·duck, 평소 서기·걷기·달리기(game_shot.js)에서 톱니·틈·지느러미 없음
+- suit.py로 셔츠를 다시 만들면 hide_armpit.py → shirt_shoulder.py 순서로 한 번씩 다시 돌린다(`pip install libigl` 필요, 두 번 돌리면 멈춤). 다른 옷(seonbi 등)에는 안 돌렸다
+
 ## 잭복싱2 결과 (2026-12-14 23시 10분)
 - 쉐도우 복싱 100장을 찍고 '안어색개선' 4회 뒤 사용자에게 보냄(zip + 묶음 사진 5장, 스크래치). 목록은 `tools/tests/jack_shadow/gen100.js` → `moves100.json`(주먹 12가지 × 준비·맞는 순간·거두기·다른 각도 2, 위빙·더킹·슬립·풀백, 스텝 4방향·피벗, 가드 6각도, 섞기 6). 찍기: `MOVES=tools/tests/jack_shadow/moves100.json node tools/tests/jack_shadow_shots.js <폴더> 2`(배율 2 약 13분)
 - 고친 것: 준비 u .325(훅·어퍼컷 .345)·거두기 .64(.6)(처음엔 가드와 같거나 맞는 순간과 같았음), 어퍼컷 팔을 앞·위로, 바디 훅을 옆으로 넓게, 슬립 roll 30·풀백 ln -24·더킹 dip 32, 스텝 폭 키움, 찍을 때 잭이 내린 자기 차와 60m 안 차를 숨김(9m 뒤 차가 비스듬한 각도에서 잭을 가렸음). 행인이 앞을 지나가면 그 장만 `ONLY`로 다시 찍음
