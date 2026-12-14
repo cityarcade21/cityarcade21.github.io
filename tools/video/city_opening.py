@@ -3,6 +3,8 @@ import sys, subprocess, numpy as np, soundfile as sf
 from PIL import Image
 D, OUT = sys.argv[1], sys.argv[2]; FPS = 24; SR = 44100
 shots = [('tsq', 2.2, 1.0, 1.10), ('cc', 2.2, 1.0, 1.08), ('tower', 2.0, 1.0, 1.10)]
+import os
+if os.environ.get('SHOTS'): shots = [s_ for s_ in shots if s_[0] in os.environ['SHOTS'].split(',')]   # 예: SHOTS=cc,tower(단셀10 사용자: 타임스퀘어 뺌)
 p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '1080x1920', '-r', str(FPS), '-i', '-',
                       '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p', OUT + '.v.mp4'], stdin=subprocess.PIPE)
 for n, d, z0, z1 in shots:
