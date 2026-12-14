@@ -1279,3 +1279,4 @@
 - 댄스게임4 2026-12-15: 카지노 특별 손님에 베스(BESS)·세리나(SERENA) 추가(사용자 요청). casino/index.html SPECIAL 대사(WORLD.md 설정: 베스 공주병·몰래 핫도그·보석 팔기, 세리나 기억 상실·마법 실패·베이글·K 옆), casino/kay.js model ch bess|ember = 케이 새 옷 17벌 중 하나(girlFit, ?gfit=<id>), kay.js v=11. 목소리 casino/voice/bess(bf_isabella5:af_nicole5 속도 .88)·af_sarah, tools/voice/casino_special.py VX. 시험 casino/?special=bess,ember
 - (0.429) 2026-12-14 배포: 댄스 베스·세리나에 케이 새 옷 17벌씩(댄스게임4)
 - 댄스게임4 2026-12-15: 댄스 중 버튼(사용자 시안 A, 1 1): SPEED·BOUNCE 칸 위 왼쪽 앞·뒤 돌기 토글(#turn, 다음 춤에도 이어짐), 오른쪽 다음 옷(#nextfit, 춤 안 멈추고 옷만 목록 차례로)
+- (0.430) 2026-12-14 배포: 카지노 특별 손님에 베스·세리나 추가(댄스게임4)
