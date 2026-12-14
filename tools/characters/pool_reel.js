@@ -7,15 +7,15 @@
 // 장면 하나 = 새 페이지. 키 자세 사이를 .35초에 부드럽게 바꾸고, 말하는 사람은 목소리 세기로 입을 연다(mouth.js).
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),os=require('os'),{execFileSync}=require('child_process');
 const {pp,cam}=require('./bikini20.js'),{BUILD}=require('./scene_photo.js');
-const [,,OUT,VD]=process.argv,PORT=process.env.PORT||8802,FPS=+(process.env.FPS||30),SHOTS=!!process.env.SHOTS,ONLY=process.env.ONLY?process.env.ONLY.split(','):null;
-const LINES={};for(const [c,who,en,ko,hi] of JSON.parse(fs.readFileSync(path.join(__dirname,'pool_reel_lines.json'),'utf8')))LINES[c]={who,en,ko,hi};
+const [,,OUT,VD]=process.argv,PORT=process.env.PORT||8802,FPS=+(process.env.FPS||30),SHOTS=!!process.env.SHOTS,ONLY=process.env.ONLY?process.env.ONLY.split(','):null,STORY=process.env.STORY;   // STORY=e → pool_stories/e.js·e_lines.json(2026-12-14 비키니8, 다른 스토리)
+const LINES={};for(const [c,who,en,ko,hi] of JSON.parse(fs.readFileSync(path.join(__dirname,STORY?`pool_stories/${STORY}_lines.json`:'pool_reel_lines.json'),'utf8')))LINES[c]={who,en,ko,hi};
 // 자막 강조 단어 색(2026-12-14 사용자 레퍼런스 '자막스타일': 이름표 없이 둥근 굵은 글자 + 진한 테두리 + 핵심 단어 색)
 const HI={kay:'#ffd23f',bess:'#ffb02e',pixie:'#ff8fcf',ember:'#ff6b4a'};
 const NAME={kay:'KAY',bess:'BESS',pixie:'PIXIE',ember:'SERENA'},COL={kay:'#7f8aa8',bess:'#d9a92e',pixie:'#ff6fae',ember:'#e0283c'};
 // 카메라 섞기(2026-12-14 사용자 "측면·후방·근접·캐릭터의 눈 샷 섞어서"): 1 정면 넓게 · 2 측면 · 3 근접 · 4 후방 · 5 근접 · 6 정면 · 7 측면 근접 · 8 세리나 눈 · 9 낮은 측면 · 10 세리나 눈 · 11 위 · 12 정면
 // 사람: [id, 처음 자세, x, z, 몸 돌림, pp 옵션, [[시각, 자세], ...]]
 const W12={y:-12};
-const CUTS=[
+let CUTS=[
  {id:'c01',dur:3.6,say:[['c01',.3]],cam:cam(0,12.5,62,0,10.4,18,32),push:.07,people:[
    ['pixie','peace',-4,19.5,10,{},[[2.2,'excited']]],['bess','love',1.5,20.5,-4,{},[[.3,'vogue']]],['kay','hiphand',-1.2,16,6,{}],['ember','relaxed',4.6,16.5,-12,{mir:1},[[1.4,'peace']]]]},
  {id:'c02',dur:2.6,say:[['c02',.3]],seat:1,props:[{k:'bench',x:0,z:17.4,w:8,h:4.8}],cam:cam(30,10.5,36,-5,9,19.6,30),push:.1,people:[
@@ -40,11 +40,12 @@ const CUTS=[
    ['pixie','surprise',0,-20,360,W12,[[.3,'excited']]],['bess','relaxed',4.5,-16,270,W12,[[1.9,'cheer']]],['kay','relaxed',0,-12,180,W12,[[1.9,'cheer']]],['ember','shy',-4.5,-16,450,W12,[[1.9,'cheer']]]]},
  {id:'c12',dur:4.0,say:[['c12a',.3],['c12b',2.1]],cam:cam(3,4.5,16,0,1.6,-14,46),push:.04,fx:[{k:'steam',t0:0}],people:[
    ['bess','cheer',.8,-12.5,-4,{...W12,mir:1},[[.3,'victory']]],['kay','cheer',-3.4,-14.5,12,W12,[[2.1,'wink']]],['pixie','cheer',3.8,-14,-14,{...W12,mir:1},[[.8,'excited']]],['ember','cheer',-.6,-17.5,4,W12,[[3.3,'shy']]]]}];
+if(STORY)CUTS=require('./pool_stories/'+STORY+'.js')(cam,W12);
 const SP=fs.mkdtempSync(path.join(os.tmpdir(),'pool-'));
 // 목소리: 앞뒤 빈 곳을 자르고 길이·입 모양 재료(16kHz 소리)
 const VO={};for(const c in LINES){const w=path.join(SP,c+'.wav');execFileSync('ffmpeg',['-loglevel','error','-y','-i',path.join(VD,c+'.wav'),'-af','silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse','-ar','44100','-ac','1',w]);
  const pcm=execFileSync('ffmpeg',['-v','error','-i',w,'-ac','1','-ar','16000','-f','f32le','-'],{maxBuffer:1<<26});VO[c]={w,dur:pcm.length/4/16000,pcm:Array.from(new Float32Array(pcm.buffer,pcm.byteOffset,pcm.length>>2))}}
-let T0=0;for(const C of CUTS){C.t0=T0;T0+=C.dur;for(const [c,at] of C.say){const e=at+VO[c].dur;if(e>C.dur-.15)console.log('주의: 대사가 컷보다 김',C.id,c,e.toFixed(2),'>',C.dur)}}
+let T0=0;for(const C of CUTS){if(!C.dur)C.dur=+(Math.max(...C.say.map(([c,at])=>at+VO[c].dur))+.6).toFixed(2);C.t0=T0;T0+=C.dur;for(const [c,at] of C.say){const e=at+VO[c].dur;if(e>C.dur-.15)console.log('주의: 대사가 컷보다 김',C.id,c,e.toFixed(2),'>',C.dur)}}
 const DUR=T0;console.log('전체',DUR.toFixed(2),'초');
 // 페이지 안: 키 자세 미리 풀기 + 프레임 그리기
 const SETUP=async({C,specs,mouth,NAME,COL,HI})=>{const G=__GP,T=G.T,sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x),V=new T.Vector3();
