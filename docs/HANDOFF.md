@@ -87,6 +87,13 @@
 ## 어려운 일 20 (2026-12-13, session_01CejgdBXgXsRmh6chdkhMHM) — /dance/ 오프숄더 니트 톱니
 - 댄스 세션이 넘긴 일. 브랜치 `claude/sweet-cerf-ya05l9`에서 고치고 배포 요청 보냄. 내용·원인은 CHANGELOG 맨 아래 "어려운 일 20" 줄. 다른 옷에서 팔 들 때 같은 구멍이 보이면 `python3 tools/dance_under_skin.py <옷>` 후 dance.js `UNDER`에 옷 이름을 더하면 됨(소매가 따로 떨어진 옷만 sleevefix가 맞음, 붙은 옷은 살 파일만 쓰게 손봐야 함)
 - 어려운 일 19 → 20 인수인계 글은 브랜치 `claude/keen-gauss-tlavo7`의 HANDOFF 맨 위에 있음(19가 끝낸 일 2개, 남은 것 없음)
+## 비키니8 → "비키니9" 인수인계 (2026-12-14)
+- 브랜치 `claude/great-lovelace-hysxg5`. 배포 전(halter_01·목끈 고친 halter.json 포함, 배포 요청 안 보냄). 합친 것: 비키니패치 안어색개선(youthful-davinci), MakeHuman 자산 패치(wonderful-clarke: 포즈 138개 `pose_mh.js`·표정·머리·옷 도구, main 0.413까지)
+- 수영장 릴스 도구 `tools/characters/pool_reel.js`: 자막 = 사용자 레퍼런스 스타일(이름표 없음, Lilita One + 진한 테두리, 대사마다 핵심 단어 하나 인물 색 `HI`, 한국어 Black Han Sans 20px, 글꼴 `tools/characters/fonts/`). 대사 json 5번째 칸 = 강조 단어. MakeHuman 포즈 `mh_…`를 이름으로 씀(bikini20.js pp). `STORY=e|f|i`면 `tools/characters/pool_stories/<x>.js`·`<x>_lines.json`, 컷 dur 없으면 대사 길이+.6초. 김 효과 `{k:'steam'}`, 손 펴고 앞으로 `carry`+`{noprop:1}`
+- 스토리 C '세리나의 선크림'(본 `pool_reel_lines.json`·CUTS, 33.4초 12컷): 영상 2번 보냄 → 사용자 지적(한글 자막 작음·일렬 풀샷·인물 작음·이해 어려움·손 드는 동작·같은 포즈) 고침. MakeHuman 포즈 적용 후 판은 `tools/characters/_prv_after.js`(커밋 안 함, 새 세션엔 없음 → 필요하면 CHANGELOG 비키니8 줄 참고해 본 CUTS에 다시 넣기)
+- 데드풀 느낌(카메라에 대고 말하기) 스토리 E 대본 바꿔치기 · F 끝까지 보기 챌린지 · I 시청자 투표, 각 8컷 약 19~21초 전체 스샷 보냄. **사용자 규칙: 목소리는 스토리 고른 뒤에 만든다**(스킬 reels-make에 적음)
+- **비키니9가 할 일**: 사용자에게 물어 둔 것 다시 묻기 — 1 E / 2 F / 3 I(권장) / 4 고칠 스토리·컷. 고르면 목소리(`python3 tools/voice/pool_reel_voice.py tools/characters/pool_stories/<x>_lines.json <kokoro 모델폴더> <출력>`) → 전체 스샷(`STORY=<x> SHOTS=1 node tools/characters/pool_reel.js <폴더> <목소리폴더>`, 서버 8802) → 영상. 새 컨테이너라 `_swim` 4명(CHANGELOG "비키니7" 줄 순서 + 합친 swim_cloth)·kokoro-onnx(pip, 모델 github.com/thewh1teagle/kokoro-onnx model-files-v1.0)·scipy 다시 준비
+
 ## 비키니7 → "비키니8" 인수인계 (2026-12-14)
 - 브랜치 `claude/great-lovelace-hysxg5`. 배포 전(halter_01 포함, 배포 요청 안 보냄).
 - 비키니7 결과: 수영장 릴스 34초 12컷 영상(소리 포함)을 만들어 보냄. _swim 4명 다시 만든 실제 명령은 CHANGELOG 맨 아래 "비키니7" 줄(재료 받기부터 약 15분, scipy·kokoro-onnx 설치 필요). 베스는 장갑·티아라 그대로(CLAUDE.md 규칙)
