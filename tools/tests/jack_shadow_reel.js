@@ -1,0 +1,33 @@
+// 잭 쉐도우 복싱 릴스(2026-12-14 잭복싱2): node tools/tests/jack_shadow_reel.js <저장 폴더>  (서버 8802, 1080×1920 30fps 프레임 PNG + times.json)
+// 동작은 moves100.json의 값을 이어 붙임. 동작마다 u .02→.78(가드 유지 구간)로 움직여 동작 사이에 팔이 내려가지 않게 함(st.a .01).
+// PREVIEW=1이면 동작마다 한 장만 찍음(구도 확인용). 브라우저 시계를 멈춰 1/30초씩 넘기며 찍음(행인·차가 순간이동하지 않게). 소리는 jack_shadow_reel_mix.py가 times.json으로 합성. FIT 옷(기본 suit_01), CAMB 카메라
+const {chromium}=require('playwright');const fs=require('fs');
+const [,,OUT]=process.argv;const BASE='http://127.0.0.1:8802/',FPS=30;
+const MJ=JSON.parse(fs.readFileSync(__dirname+'/jack_shadow/moves100.json','utf8')),BY=Object.fromEntries(MJ.moves.map(m=>[m.n,m]));
+const ST0={fs:1,ff:[.05,.17],fr:[-.12,-.2],bl:25,sq:.05,hl:25,fy:[-10,-50],piv:35,nk:.5,wr:1,fc:88,th:[[.57,.8,-.26],[.75,.42,.5],[.46,0,.89]],a:.01};
+// [moves100 이름, 길이 초]
+const SEQ=[['guard_0',.5],['jab_hit',.55],['jab_hit',.6],['straight_hit',.7],['hook_hit',.8],['weave_0',1.0],['uppercut_hit',.75],['lhook_hit',.8],['bjab_hit',.6],['rbhook_hit',.8],['duck_low',.95],['overhand_hit',.85],['slipR',.7],['slipL',.7],['jabstep_hit',.65],['onetwo_A',.7],['lupper_hit',.8],['hook_hit',.75],['pull',.75],['straight_hit',.7],['guard_0',.35]];
+const CAMB=(process.env.CAMB||'2.5,1.6,0,1.15').split(',').map(Number),Y0=+(process.env.Y0||2.35),Y1=+(process.env.Y1||1.55);
+(async()=>{fs.mkdirSync(OUT,{recursive:true});const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+ const ctx=await b.newContext({viewport:{width:405,height:720},deviceScaleFactor:8/3,hasTouch:true,isMobile:true});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+ await p.route(/fonts\.|open-meteo|script\.google|googleusercontent/,r=>r.abort());
+ await p.route(/chars\/jack\/outfits\/list\.json/,async r=>{const j=JSON.parse(fs.readFileSync(__dirname+'/../../chars/jack/outfits/list.json','utf8')).filter(o=>o.id===(process.env.FIT||'suit_01'));r.fulfill({contentType:'application/json',body:JSON.stringify(j)})});
+ await p.route(u=>/127\.0\.0\.1:8802\/(\?|index\.html)/.test(u.href||u),async r=>{let t=fs.readFileSync(__dirname+'/../../index.html','utf8');const [cb,cu,cl,cy]=CAMB;
+   const a='let back=onFoot?4.4:8.6+sp*.06,up=onFoot?2.5+walker.y:3.5+sp*.025;',b2='camLook.set(act.x+fx*(onFoot?2:5),onFoot?1.45+walker.y:1.2,act.z+fz*(onFoot?2:5));';if(!t.includes(a)||!t.includes(b2))throw new Error('patch');
+   t=t.replace(a,`let back=onFoot?${cb}:8.6+sp*.06,up=onFoot?${cu}+walker.y:3.5+sp*.025;`).replace(b2,`camLook.set(act.x+fx*${cl},${cy}+walker.y,act.z+fz*${cl});`);r.fulfill({contentType:'text/html',body:t})});
+ await p.addInitScript(()=>{try{localStorage.setItem('ca-player',JSON.stringify({char:'jack',pid:'qa0',name:'ClaudeTest',sent:1}))}catch(e){}});
+ await p.clock.install();
+ await p.goto(`${BASE}?city=manhattan&hour=14&wx=clear&char=jack`);
+ await p.waitForFunction(()=>window.__cityReady&&document.getElementById('start'),null,{timeout:120000});await p.waitForTimeout(1500);await p.evaluate(()=>document.getElementById('start').click());await p.waitForTimeout(4000);
+ await p.keyboard.press('KeyF');await p.waitForFunction(()=>window.__walker&&__walker.P&&__walker.P.K,null,{timeout:30000});await p.waitForTimeout(800);
+ await p.evaluate(MV=>{window.__h0=__walker.h;__walker.x+=Math.sin(__walker.h)*MV;__walker.z+=Math.cos(__walker.h)*MV;document.querySelectorAll('#hud,#touch,#b-ab,#b-foot,#toast,#ksub').forEach(e=>e&&(e.style.visibility='hidden'))},9);
+ const set=async(f,yaw)=>p.evaluate(([f,yaw])=>{__walker.h=window.__h0;__walker.camYaw=window.__h0+yaw;window.__pf=f;if(window.__player&&__player.mesh)__player.mesh.visible=false;for(const t of window.__traffic||[])if(t.mesh&&Math.hypot(t.x-__walker.x,t.z-__walker.z)<60)t.mesh.visible=false},[f,yaw]);
+ const pose=(m,u,k)=>{const st=Object.assign({},window_PU_st,ST0);if(m.st)for(const key in m.st)st[key]=st[key].map((v,i)=>v+(m.st[key][i]-v)*k);const c=JSON.parse(JSON.stringify(m.c));c.c=Object.assign({},PUc,MJ.G);return {u,c,st}};
+ const [window_PU_st,PUc]=await p.evaluate(()=>[__PU.st,__PU.c]);
+ await set(pose(BY.guard_0,.02,0),Y0);for(let i=0;i<40;i++){await p.waitForTimeout(150)}   // 카메라가 자리 잡을 때까지(실제 시간)
+ const now=await p.evaluate(()=>Date.now());await p.clock.pauseAt(now+3000);
+ const total=SEQ.reduce((a,s)=>a+s[1],0),N=Math.round(total*FPS),times=[];let t0=0,k=0;
+ for(const [n,d] of SEQ){const m=BY[n],isP=!/guard|weave|duck|slip|pull/.test(n);times.push({n,t:t0,d,strike:isP?t0+d*(.33-.02)/.76:null,weave:/weave|duck|slip|pull/.test(n)});
+  const nf=Math.round(d*FPS);for(let i=0;i<nf;i++){const pr=i/nf,u=/guard/.test(n)?.02:.02+.76*pr,yaw=Y0+(Y1-Y0)*(k/N);
+   await set(pose(m,u,Math.sin(Math.PI*pr)),yaw);await p.clock.runFor(1000/FPS);if(!process.env.PREVIEW||i===Math.round(nf*.42))await p.screenshot({path:`${OUT}/${String(k).padStart(4,'0')}.png`});k++}t0+=d}
+ fs.writeFileSync(`${OUT}/times.json`,JSON.stringify({fps:FPS,frames:k,total,times}));console.log(JSON.stringify({frames:k,total,errs}));await b.close()})();
