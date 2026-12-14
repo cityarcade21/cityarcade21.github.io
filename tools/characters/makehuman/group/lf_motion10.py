@@ -25,14 +25,14 @@ def v10():
     base = {4: Q(DDB, None, 'aloof'), 3: Q(None, None), 0: Q(LA('HIPR'), None, 'smug'), 1: Q(BA('CROSS')[0], BA('CROSS')[1], 'aloof'), 2: Q(None, None, 'aloof')}
     laugh = {0: 2.5, 1: 2.5, 2: 2.5}
     SCN('1 그 눈빛', {**tri, 3: px, 4: dd}, [
-        A(2.8, cam=FRC((1.6, 1.3, 2.2), [[-0.3, 1.6, -0.15], [0.9, 1.8, -0.35], [-0.3, 0, -0.15], [0.9, 0, -0.35]], 1.25), p={3: Q(PXR, None, lean=(8, 0, 0))}, lk={3: [0.85, 0.95, -0.25]}),
+        A(2.8, cam=FRC((1.6, 1.3, 2.2), [[-0.3, 1.6, -0.15], [0.9, 1.8, -0.35], [-0.3, 0, -0.15], [0.9, 0, -0.35]], 1.25), p={3: Q(PXR, None, lean=(8, 0, 0))}, lk={3: [0.85, 0.95, -0.25]}, mh={2: 'model'}),
         X(1, 0, cam=AIMC(4, 1.0, 0.3), p={4: Q(DDB, None, 'glare')}, to=3),
         X(1, 1, cam=AIMC(3, 1.0, -0.3, fov=32), p={3: Q(LA('STOP'), RA('STOP'), lean=(-4, 0, 0))}, shake={3: 1.6}, to=4),
         A(1.6, cam=wide1, yo={3: KNEELU}, fh={3: 1.0}, lk={3: [0.6, 0.3, -0.3]}, shake=laugh),
         X(1, 2, cam=AIMC(1, 1.0, 0.3), p={1: Q(LA('POINTF'), None, (('smug', 0.8), ('wide', 0.3)))}, lk={0: WTF(px, 1.0), 2: WTF(px, 1.0)}, shake={0: 2.0, 2: 2.0}),
         X(1, 3, cam=AIMC(2, 1.0, 0.25), p={2: Q(LA('SHUSH'), None, 'smug')}, to=3, shake={1: 2.0}),
         X(1, 4, cam=AIMC(0, 1.05, 0.3), p={0: Q(LA('HIPR'), RA('POINTF'), 'smug')}, to=3),
-        X(1, 5, cam=wide1, p={1: Q(BA('ARMSUPV')[0], BA('ARMSUPV')[1], (('smug', 1),))}, shake={0: 2.5, 2: 2.5}, to=3),
+        X(1, 5, cam=wide1, p={1: Q(BA('ARMSUPV')[0], BA('ARMSUPV')[1], (('smug', 1),))}, shake={0: 2.5, 2: 2.5}, to=3, mh={2: 'ohmy'}),
     ], "SET('roof');WINGS(3,1);" + BOOK, base, fh={3: 1.45}, clothed=True)
     # 2 픽시의 복수
     px2 = [1.0, 0.3, -110]; tri2 = {0: [-0.7, -0.2, 70], 1: [-0.3, -0.6, 60], 2: [-0.75, -0.95, 55]}
@@ -82,14 +82,14 @@ def v10():
                 if st <= bt < st + 1.25: p += "FIRE(2,%.3f);" % (bt - st)
         return p
     SCN('4 불을 먹는 벽', {i: GF[i] for i in range(3)}, [
-        X(4, 0, cam=AIMC(2, 1.1, 0.3), p={2: Q(None, None, 'glare'), 0: Q(None, None, 'wide'), 1: Q(None, None, 'wide')}),
+        X(4, 0, cam=AIMC(2, 1.1, 0.3), p={2: Q(None, None, 'glare'), 0: Q(None, None, 'wide'), 1: Q(None, None, 'wide')}, mh={0: 'holdarm', 1: 'shycover', 2: 'hero'}),
         X(4, 1, cam=AIMC(1, 1.0, 0.25), p={1: Q(LA('HIPR'), None, 'smug')}, to=2),
         X(4, 2, cam=AIMC(2, 1.1, 0.3), p={2: Q(None, None, 'aloof')}, to=1),
         A(3.0, cam=firecam, p={2: Q(None, FA, 'glare')}, lk={0: list(WT), 1: list(WT), 2: list(WT)}, mh={0: 'ohmy', 1: 'omg'}),
         X(4, 3, cam=AIMC(0, 1.0, -0.25), p={0: Q(None, None, 'aloof'), 2: Q(None, None, 'annoy')}, lk={0: list(WT)}),
         X(4, 4, cam=AIMC(1, 1.0, 0.25), p={1: Q(LA('GASP'), None, 'wide')}, lk={1: list(WT)}),
         LN_(*_TX[4][5], cam=firecam, p={2: Q(None, FA, 'glare')}, lk={0: list(WT), 1: list(WT), 2: list(WT)}, tail=2.4),
-        X(4, 6, cam=AIMC(2, 1.05, 0.25), p={2: Q(None, None, 'sad')}, lk={2: W(GF[2], [0.2, 0.7, 1.0])}, shake={2: 0.8}),
+        X(4, 6, cam=AIMC(2, 1.05, 0.25), p={2: Q(None, None, 'sad')}, lk={2: W(GF[2], [0.2, 0.7, 1.0])}, shake={2: 0.8}, mh={0: 'embarrassed', 1: 'holdarm'}),
         X(4, 7, cam=AIMC(0, 1.0, -0.25), p={0: Q(None, RA('SHOULDERTOUCH') if 'SHOULDERTOUCH' in G else None, 'focus'), 2: Q(None, None, 'sad')}, to=2),
     ], "SET('room');", {0: Q(None, None, 'wide'), 1: Q(None, None, 'wide'), 2: Q()}, fx=fx4, wide=firecam)
     FRAME2 = ((L(arm([-0.13, 0.50, 0.50], [-0.6, -1, 0], [1, 0, 0], [0, 0, 1])), 'point'), (arm([-0.13, 0.66, 0.50], [-0.6, -1, 0], [1, 0, 0], [0, 0, 1]), 'point'))   # 손가락 네모: 오른손 위 모서리·왼손 아래 모서리, 검지는 안쪽으로
@@ -313,7 +313,7 @@ def v10():
     hug = FIX((1.5, 1.5, W2 + 1.15), (0.0, 1.3, W2 + 0.57), 30, 0.06); hug2 = FIX((-1.3, 1.5, W2 + 1.2), (0.0, 1.3, W2 + 0.57), 30, 0.06)
     lkh = {0: WTF(pp, 1.45), 3: WTF(kp18, 1.45)}
     SCN('18 문 앞의 픽시', {0: K0, 3: pp, 1: [-1.0, W2 + 1.6, 150], 2: [-0.55, W2 + 1.9, 165]}, [
-        A(2.6, cam=FIX((0.9, 1.45, W2 + 2.8), (0.0, 1.15, W2 + 0.5), 44, 0.05), lk={0: WTF(pp, 1.45), 1: WTF(pp, 1.45), 2: WTF(pp, 1.45), 3: [0, 1.5, W2 + 2.5]}),
+        A(2.6, cam=FIX((0.9, 1.45, W2 + 2.8), (0.0, 1.15, W2 + 0.5), 44, 0.05), lk={0: WTF(pp, 1.45), 1: WTF(pp, 1.45), 2: WTF(pp, 1.45), 3: [0, 1.5, W2 + 2.5]}, mh={0: 'atease', 3: 'modest'}),
         X(18, 0, cam=AIMC(3, 0.85, 0.2, fov=32), to=0, tail=0.6),
         A(1.0, cam=FIX((1.3, 1.6, W2 + 2.4), (0.1, 1.2, W2 + 1.0), 40), lk={3: WTF(K0, 1.56)}),
         X(18, 1, cam=hug, place={0: kp18}, p={0: KHUG}, lk=lkh),
