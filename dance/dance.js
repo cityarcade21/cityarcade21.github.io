@@ -15,7 +15,7 @@ const cache={};
 function skirt(M,O){const bi=n=>M.bones.findIndex(b=>b.name===n),pv=bi('pelvis'),tl=bi('thigh_l'),tr=bi('thigh_r'),ci=[bi('calf_l'),bi('calf_r')],sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x),lp=(a,b,t)=>a+(b-a)*t;
   const hL=M.bones[tl].head,hR=M.bones[tr].head,kL=M.bones[ci[0]].head,hy=(hL[1]+hR[1])/2,ln=hy-kL[1],hw=Math.abs(hL[0]-hR[0])/2,sl=Math.sign(hL[0])||1,hz=(hL[2]+hR[2])/2;
   let any=0;for(const m of O.meshes){const SI=m.skinIndex,SW=m.skinWeight,P=m.pos,n=P.length;let skip=false,cr=0;
-    for(let v=0;v<SI.length;v++)if(ci.includes(SI[v])&&SW[v]>.3){skip=true;break}
+    for(let v=0;v<SI.length;v++)if(ci.includes(SI[v])&&SW[v]>.3&&P[v>>2][1]>kL[1]){skip=true;break}   // 무릎 위 점만 봄: 부츠가 붙은 옷(빈티지 드레스 mh2762)은 부츠의 종아리 무게 때문에 통째로 건너뛰어 밑단이 톱니로 깨졌음(2026-12-15)
     if(!skip){for(let v=0;v<n;v++)if(Math.abs(P[v][0])<.25&&P[v][2]>-.5&&P[v][2]<.8&&P[v][1]<hy)cr++;skip=cr>20}
     if(skip)continue;const AI=SI.slice(),AW=SW.slice();let cnt=0;
     for(let v=0;v<n;v++){const o4=4*v;let q=0;const s4=[];for(let j=0;j<4;j++){const b=AI[o4+j];if(b===pv||b===tl||b===tr){q+=AW[o4+j];s4.push(j)}}
