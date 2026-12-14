@@ -1229,3 +1229,12 @@
 - 2026-12-14 비키니패치 안어색개선(브랜치 claude/youthful-davinci-qgget0): 홀터 목끈을 목 뒤까지 한 줄로 이음(`tools/characters/halter_neck.py`, `room1009/outfits/halter.json` 새 판 = Room1009 bikini_01~04), `swim_cloth.py`에 튄 점 메우기·몸에 다시 붙이기(HUG)·가랑이 다듬기(CROTCH)·목끈 다시 당기기·마지막 자리에서 뼈 무게 받기 추가, 공용 `tools/characters/surf.py`. 픽시 몸 순서 나머지: eartip 뒤 jawsmooth .6 12 → skullin .95 → headscale .93 → narrow .08 → waist .19 → lat .06 → scale .95 → `CX=0.79 CY=4.31 lift .3` → `C=0.79,4.61,1.24 gather .12` → earcrystal → neckshort .85 → scale .93375 → mannequin. 배포 요청은 아직 안 보냄
 - 2026-12-14 비키니8: 비키니패치 안어색개선(claude/youthful-davinci-qgget0) 합친 뒤 _swim 4명 swim_cloth 다시 입혀 수영장 릴스 C 영상 다시 만듦(스크래치)
 - 2026-12-14 MakeHuman 자료실 포즈 105개 가져옴(사진 도구만, 배포 없음): `tools/characters/pose_mh.js`(mh_…), 변환 `tools/characters/makehuman/poses/`(bvh2pose.py·build_lib.py·list.json·README), group_photo.html `poseMH`(세계 돌림 + 뼈 방향 맞춤), pose_shot.js `mh`, pose100.js `MH=1|only`·좌우 뒤집기 `mirrorMH`. 기본 100장은 그대로
+- 2026-12-14 MakeHuman 자료실 포즈 33개 더함(모두 138개, 사용자 선택 '33개 전부 넣기'): 정면에서 안 읽혀 뺐던 것에 `yaw`를 적어 그 각도로 찍힘. pose100.js `keephead`(숙이거나 누운 자세는 얼굴을 카메라로 돌리지 않음)
+- 케이 웃을 때 팔자주름 줄임(2026-12-14 케이표정개선1, 사용자 선택 D): 입 표정 morph(mouth-*)의 볼 띠(코 옆~입꼬리 옆, 입술 타원 0.8 밖) 옮김을 이웃 점과 고르게 섞음. tools/characters/makehuman/smile_fold.py — room1009/outfits/base.json 100회·세기 .9, chars/kay/hero_game.json 25회·세기 .9(점이 성겨서 줄임). 주름은 빛 방향을 다시 계산하는 사진·영상 도구(group.js)에서만 진하게 보였음
+- (0.412) 2026-12-14 배포: 케이 웃을 때 팔자주름 줄임(Room1009 base.json·게임 hero_game.json, 입 표정 morph)
+- 2026-12-14 자산2: Room1009 케이 이 그림자 옅게(사용자 선택 D): 아랫니 사이 어두운 곳을 흰색에 가까운 회색(teeth_gray.py 232) + 이 그림 속 그림자 절반(teeth_soften.py 0.5) → `room1009/outfits/teeth2.jpg`(새 이름이라 옛 그림 캐시 안 씀), 이 재질 emissive 0x4d4d4d. 자료실 표정 43개 변환 도구 `tools/characters/makehuman/expressions/mh2units.py`(아직 게임에 표정 안 넣음)
+- (0.413) 2026-12-14 배포: Room1009 케이 이 그림자 옅게(teeth2.jpg, 이 재질 emissive, 사용자 선택 D)
+- 2026-12-14 자산2: 0.413 배포 실제 주소 확인(teeth2.jpg 같음). 이 모양 후보 14개 보여 줌 → 사용자 '지금 그대로'. 자산3으로 넘김
+- 2026-12-14 자산3: MakeHuman 표정 43개(CC0)를 Room1009 표정 모음으로 넣음(room1009/face_mh.js, FACE.SET.mh_<번호>·A01~B21, 시험 ?face=A01)
+- 2026-12-14 자산3: MakeHuman 머리 37개(CC0)를 케이에게 씌워 보는 도구(tools/characters/makehuman/hair_lib), 묶음 사진 보냄
+- 2026-12-14 자산3: MakeHuman 옷 211개(CC0)를 케이에게 입혀 보는 도구(tools/characters/makehuman/cloth_lib), 묶음 사진 A~G 보냄

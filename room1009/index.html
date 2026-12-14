@@ -272,10 +272,11 @@ async function loadKay(){
   if(m.n)g.setAttribute('normal',new T.Float32BufferAttribute(m.n,3));else g.computeVertexNormals();
   g.setAttribute('skinIndex',new T.Uint16BufferAttribute(m.skinIndex,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(m.skinWeight,4));if(m.wA){g.userData.wA=m.wA;g.userData.wB=[m.skinIndex.slice(),m.skinWeight.slice()]}
   if(m.morph){g.userData.mo=m.morph;g.userData.pb=g.attributes.position.array.slice();FACE.gs.push(g)}   // 표정 morph(고해상도 몸, 2026-12-06)
-  const t=await tex(tf||m.tex);const out=[];
+  const t=await tex(tf||(m.name=='teeth'&&m.tex=='teeth.jpg'?'teeth2.jpg':m.tex));const out=[];   // 이 그림 teeth2: 아랫니 사이 흰색에 가까운 회색 + 그림자 절반(2026-12-14 자산2 사용자 D)
   const mat=new T.MeshStandardMaterial({map:t,skinning:true,roughness:m.name=='eyes'?0.2:(m.rough??0.75),side:(m.alpha||m.double)?T.DoubleSide:T.FrontSide,transparent:!!m.alpha,alphaTest:m.alpha?0.35:0,depthWrite:!m.alpha||m.name=='hair'});
   if(m.name=='tee'){mat.emissive=new T.Color(0x3a3a3a);mat.emissiveMap=t;mat.roughness=0.95}
   if(m.name=='body'){mat.roughness=0.52;mat.emissive=new T.Color(0x120503);mat.emissiveMap=t;bodyG=g;bodyIdx=m.idx.slice()}
+  if(m.name=='teeth'){mat.emissive=new T.Color(0x4d4d4d);mat.emissiveMap=t}   // 이가 조금 스스로 빛남(그림자 옅게, 자산2 D)
   if(m.name=='earrings'){mat.metalness=0.4;mat.roughness=0.28;mat.emissive=new T.Color(0x2a1d05)}
   if(m.col){const c=[];for(const v of m.col)c.push(v,v,v);g.setAttribute('color',new T.Float32BufferAttribute(c,3));mat.vertexColors=true}
   const add=(mt,ord)=>{const me=new T.SkinnedMesh(g,mt);me.frustumCulled=false;me.renderOrder=ord;g2.add(me);me.updateMatrixWorld(true);me.bind(skel,BM||me.matrixWorld);if(!BM)BM=me.bindMatrix.clone();out.push(me)};
@@ -993,4 +994,5 @@ const go=async()=>{
 <script src="gest100.js"></script>
 <script src="gest100_adj.js"></script>
 <script src="gest100_defs.js"></script>
+<script src="face_mh.js"></script>
 </body></html>
