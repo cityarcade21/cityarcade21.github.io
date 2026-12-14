@@ -43,16 +43,17 @@ def fit(d, t, p, sz, w=1820):
     while sz > 20 and d.textlength(t, font=font(p, sz)) > w: sz -= 2
     return font(p, sz)
 import subdraw   # 자막 규칙(스킬 subtitle-rules): 이름 빼기, 한 줄이면 안 나눔, 문장 끝·쉼표에서 나눠 목소리에 맞춤, 목소리 나올 때만
-SUBS = subdraw.build(m['subs'], m['vox'])
+SUBS = subdraw.build(m['subs'], m['vox'], 40 if os.environ.get('REELS') else 55)   # 릴스는 폭이 좁아 40자에서 나눔(단셀10)
 def subat(t):
     for (t0, t1, en, ko) in SUBS:
         if t0 <= t < t1: return en, ko
     return None
 def title_img(t):
-    im = Image.new('RGB', (1920, 1080), 'black'); d = ImageDraw.Draw(im)
+    rl = bool(os.environ.get('REELS')); W_, Y_ = (1080, 900) if rl else (1920, 470)   # 릴스면 세로 제목(2026-12-14 단셀10)
+    im = Image.new('RGB', (1080, 1920) if rl else (1920, 1080), 'black'); d = ImageDraw.Draw(im)
     a = min(1, t / 0.8, (m['title'] - t) / 0.6); c = int(235 * max(0, a))
-    d.text((960, 470), 'The Concrete Room', font=font(EF, 92), fill=(c, c, c), anchor='mm')
-    d.text((960, 580), '콘크리트 방', font=font(KF, 44), fill=(int(c * 0.85),) * 3, anchor='mm')
+    d.text((W_ // 2, Y_), 'The Concrete Room', font=font(EF, 84 if rl else 92), fill=(c, c, c), anchor='mm')
+    d.text((W_ // 2, Y_ + 110), '콘크리트 방', font=font(KF, 44), fill=(int(c * 0.85),) * 3, anchor='mm')
     return im
 _f0 = sorted(glob.glob(f'{S}/mo{V}/fr/f_*.png'))
 FH = Image.open(_f0[0]).size[1] if _f0 else 880   # 프레임 높이 880(아래 검은 칸) 또는 1080(전체 그림 + 반투명 자막)
@@ -68,7 +69,7 @@ def reels(pic, mode):
     def fill(im):
         k = H_ / im.height; z = im.resize((int(im.width * k), H_)); x = (z.width - W_) // 2; return z.crop((x, 0, x + W_, H_))
     if mode == 'B': return fill(pic)
-    bg = fill(pic.resize((480, 270))).filter(ImageFilter.GaussianBlur(18)); bg = ImageEnhance.Brightness(bg).enhance(0.55)
+    bg = fill(pic.resize((480, 270))).filter(ImageFilter.GaussianBlur(40)); bg = ImageEnhance.Brightness(bg).enhance(float(os.environ.get('REELBG', '0.3')))   # 흐린 배경 더 흐리고 어둡게(단셀10)
     if mode == 'A': fg = pic.resize((W_, W_ * pic.height // pic.width))
     else: z = pic.resize((int(pic.width * 1.6 * W_ / 1920), int(pic.height * 1.6 * W_ / 1920))); x = (z.width - W_) // 2; fg = z.crop((x, 0, x + W_, z.height))
     bg.paste(fg, (0, (H_ - fg.height) // 2 - 60)); return bg

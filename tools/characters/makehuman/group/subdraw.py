@@ -34,11 +34,11 @@ def split_ko(t, E):   # 영어 조각 길이 비율에 맞춰 한국어를 나�
         if not c: return [t] if not cuts else None
         p = min(c, key=lambda q: abs(q[0] / len(t) - f) + 0.12 * q[1])[0]; cuts.append(p); last = p
     b = [0] + cuts + [len(t)]; return [t[b[i]:b[i + 1]].strip() for i in range(n)]
-def build(subs, vox):   # 대본 줄 → 자막 조각 [t0, t1, en, ko] (목소리 나올 때만)
+def build(subs, vox, mx=55):   # 대본 줄 → 자막 조각 [t0, t1, en, ko] (목소리 나올 때만)
     S = []
     for i, (t0, t1, en, ko) in enumerate(subs):
         v0, v1 = (vox[i][0], vox[i][1]) if i < len(vox) else (t0, t1)
-        en, ko = NONAME(en), NONAME(ko); E = cut_en(en); K = split_ko(ko, E)
+        en, ko = NONAME(en), NONAME(ko); E = cut_en(en, mx); K = split_ko(ko, E)
         if not K or len(K) != len(E): E, K = [en], [ko]
         tot = sum(len(x) for x in E); a = v0 - 0.05
         for e_, k_ in zip(E, K):
