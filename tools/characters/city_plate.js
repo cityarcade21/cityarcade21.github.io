@@ -7,7 +7,7 @@ const [,,OUT,CITY,HOUR,CAM,LOOK,FOV]=process.argv,PORT=process.env.PORT||8802,RO
 (async()=>{let s=fs.readFileSync(path.join(ROOT,'index.html'),'utf8');const o="camera.lookAt(TITLE_C[0],10,TITLE_C[1]);";if(!s.includes(o))throw new Error('제목 카메라 줄을 못 찾음');
  s=s.replace(o,o+"if(window.__SHOT){const S=window.__SHOT,R=(v)=>S.rel?[TITLE_C[0]+v[0],TITLE_C[1]+v[1]]:LL(v[0],v[1]),a=R(S.cam),b=R(S.look);camera.position.set(a[0],S.cam[2],a[1]);camera.lookAt(b[0],S.look[2],b[1]);if(S.fov){camera.fov=S.fov;camera.updateProjectionMatrix()}}");
  const tmp=path.join(ROOT,'t_plate.html');fs.writeFileSync(tmp,s);const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
- try{const c=await b.newContext({viewport:{width:540,height:675},deviceScaleFactor:2});
+ try{const c=await b.newContext({viewport:{width:+(process.env.VW||540),height:+(process.env.VH||675)},deviceScaleFactor:2});
   await c.addInitScript(()=>localStorage.setItem('ca-player',JSON.stringify({char:'kay',pid:'shot',name:'ClaudeTest'})));await c.route(/script\.google/,r=>r.abort());
   const p=await c.newPage();await p.goto(`http://127.0.0.1:${PORT}/t_plate.html?city=${CITY}&hour=${HOUR}&wx=clear`);await p.waitForFunction(()=>window.__cityReady,null,{timeout:180000});
   await p.addStyleTag({content:'body>*:not(canvas){display:none!important}'});
