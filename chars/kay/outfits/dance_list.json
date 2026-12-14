@@ -1,0 +1,377 @@
+[
+{
+"id": "mh141",
+"shape": "mh141",
+"name": "A21 드레스 Dress Mini 01",
+"en": "MINI DRESS",
+"tex": {
+"mh141": "mh141.jpg"
+},
+"heels": [
+"kal_heels.jpg",
+"kal_heels_black.jpg",
+"kal_heels_red.jpg",
+"kal_heels_nude.jpg"
+]
+},
+{
+"id": "mh151",
+"shape": "mh151",
+"name": "A24 드레스 Dress Mini 02",
+"en": "MINI DRESS II",
+"tex": {
+"mh151": "mh151.jpg"
+},
+"heels": [
+"kal_heels.jpg",
+"kal_heels_black.jpg",
+"kal_heels_red.jpg",
+"kal_heels_nude.jpg"
+]
+},
+{
+"id": "mh179",
+"shape": "mh179",
+"name": "A31 드레스 Dress Mini 03",
+"en": "MINI DRESS III",
+"tex": {
+"mh179": "mh179.jpg"
+},
+"heels": [
+"kal_heels.jpg",
+"kal_heels_black.jpg",
+"kal_heels_red.jpg",
+"kal_heels_nude.jpg"
+]
+},
+{
+"id": "mh581",
+"shape": "mh581",
+"name": "B30 드레스 Flapper Dress 1",
+"en": "FLAPPER DRESS",
+"tex": {
+"mh581": "mh581.jpg"
+},
+"heels": [
+"kal_heels.jpg",
+"kal_heels_black.jpg",
+"kal_heels_red.jpg",
+"kal_heels_nude.jpg"
+]
+},
+{
+"id": "mh1157",
+"shape": "mh1157",
+"name": "C08 드레스 Princess Diaries Gown1",
+"en": "PRINCESS GOWN",
+"tex": {
+"mh1157": "mh1157.jpg"
+},
+"heels": [
+"kal_heels.jpg",
+"kal_heels_black.jpg",
+"kal_heels_red.jpg",
+"kal_heels_nude.jpg"
+]
+},
+{
+"id": "mh1613",
+"shape": "mh1613",
+"name": "C31 드레스 Keyhole Neck Dress",
+"en": "KEYHOLE DRESS",
+"tex": {
+"mh1613": "mh1613.jpg"
+},
+"heels": [
+"kal_heels.jpg",
+"kal_heels_black.jpg",
+"kal_heels_red.jpg",
+"kal_heels_nude.jpg"
+]
+},
+{
+"id": "mh1640",
+"shape": "mh1640",
+"name": "C32 드레스 Dress with Tiered Skirt",
+"en": "TIERED DRESS",
+"tex": {
+"mh1640": "mh1640.jpg"
+},
+"heels": [
+"kal_heels.jpg",
+"kal_heels_black.jpg",
+"kal_heels_red.jpg",
+"kal_heels_nude.jpg"
+]
+},
+{
+"id": "mh1704",
+"shape": "mh1704",
+"name": "D02 드레스 Cut Outs Dress",
+"en": "CUT-OUT DRESS",
+"tex": {
+"mh1704": "mh1704.jpg"
+},
+"heels": [
+"kal_heels.jpg",
+"kal_heels_black.jpg",
+"kal_heels_red.jpg",
+"kal_heels_nude.jpg"
+]
+},
+{
+"id": "mh1705",
+"shape": "mh1705",
+"name": "D03 드레스 Strapless Ruffle Top Dress",
+"en": "RUFFLE TOP DRESS",
+"tex": {
+"mh1705": "mh1705.png"
+},
+"heels": [
+"kal_heels.jpg",
+"kal_heels_black.jpg",
+"kal_heels_red.jpg",
+"kal_heels_nude.jpg"
+]
+},
+{
+"id": "mh1706",
+"shape": "mh1706",
+"name": "D04 드레스 Bodice Dress with Lace Ruffle Skirt",
+"en": "LACE RUFFLE DRESS",
+"tex": {
+"mh1706": "mh1706.png"
+},
+"heels": [
+"kal_heels.jpg",
+"kal_heels_black.jpg",
+"kal_heels_red.jpg",
+"kal_heels_nude.jpg"
+]
+},
+{
+"id": "mh1724",
+"shape": "mh1724",
+"name": "D05 드레스 Shift Dress",
+"en": "SHIFT DRESS",
+"tex": {
+"mh1724": "mh1724.jpg"
+},
+"heels": [
+"kal_heels.jpg",
+"kal_heels_black.jpg",
+"kal_heels_red.jpg",
+"kal_heels_nude.jpg"
+]
+},
+{
+"id": "mh1730",
+"shape": "mh1730",
+"name": "D09 드레스 Camisole Dress with Full Skirt",
+"en": "CAMISOLE DRESS",
+"tex": {
+"mh1730": "mh1730.jpg"
+},
+"heels": [
+"kal_heels.jpg",
+"kal_heels_black.jpg",
+"kal_heels_red.jpg",
+"kal_heels_nude.jpg"
+]
+},
+{
+"id": "mh1853",
+"shape": "mh1853",
+"name": "D20 드레스 Knee-length Halter Dress",
+"en": "HALTER DRESS",
+"tex": {
+"mh1853": "mh1853.jpg"
+},
+"heels": [
+"kal_heels.jpg",
+"kal_heels_black.jpg",
+"kal_heels_red.jpg",
+"kal_heels_nude.jpg"
+]
+},
+{
+"id": "mh1854",
+"shape": "mh1854",
+"name": "D21 드레스 Midi Halter Dress",
+"en": "MIDI HALTER DRESS",
+"tex": {
+"mh1854": "mh1854.jpg"
+},
+"heels": [
+"kal_heels.jpg",
+"kal_heels_black.jpg",
+"kal_heels_red.jpg",
+"kal_heels_nude.jpg"
+]
+},
+{
+"id": "mh1855",
+"shape": "mh1855",
+"name": "D22 드레스 Halter Dress with Fluted Skirt",
+"en": "FLUTED HALTER DRESS",
+"tex": {
+"mh1855": "mh1855.jpg"
+},
+"heels": [
+"kal_heels.jpg",
+"kal_heels_black.jpg",
+"kal_heels_red.jpg",
+"kal_heels_nude.jpg"
+]
+},
+{
+"id": "mh2762",
+"shape": "mh2762",
+"name": "E11 드레스 Vestit vintage",
+"en": "VINTAGE DRESS",
+"tex": {
+"mh2762": "mh2762.jpg"
+},
+"heels": [
+"kal_heels.jpg",
+"kal_heels_black.jpg",
+"kal_heels_red.jpg",
+"kal_heels_nude.jpg"
+]
+},
+{
+"id": "mh2802",
+"shape": "mh2802",
+"name": "E16 드레스 Sequind Bodikon Dress",
+"en": "SEQUIN DRESS",
+"tex": {
+"mh2802": "mh2802.png"
+},
+"heels": [
+"kal_heels.jpg",
+"kal_heels_black.jpg",
+"kal_heels_red.jpg",
+"kal_heels_nude.jpg"
+]
+},
+{
+"id": "mh3438",
+"shape": "mh3438",
+"name": "F18 드레스 Qixiong ruqun 01",
+"en": "RUQUN",
+"tex": {
+"mh3438": "mh3438.jpg"
+},
+"heels": [
+"kal_heels.jpg",
+"kal_heels_black.jpg",
+"kal_heels_red.jpg",
+"kal_heels_nude.jpg"
+]
+},
+{
+"id": "mh3606",
+"shape": "mh3606",
+"name": "F28 드레스 SR Santa Dress 01 Christmas XMAS",
+"en": "SANTA DRESS",
+"tex": {
+"mh3606": "mh3606.jpg"
+},
+"heels": [
+"kal_heels.jpg",
+"kal_heels_black.jpg",
+"kal_heels_red.jpg",
+"kal_heels_nude.jpg"
+]
+},
+{
+"id": "mh1239",
+"shape": "mh1239",
+"name": "C14 제복 starship uniform gold",
+"en": "STARSHIP UNIFORM",
+"tex": {
+"mh1239": "mh1239.jpg"
+},
+"heels": [
+"kal_heels.jpg",
+"kal_heels_black.jpg",
+"kal_heels_red.jpg",
+"kal_heels_nude.jpg"
+]
+},
+{
+"id": "mh2889",
+"shape": "mh2889",
+"name": "E24 제복 U.A. gym uniform",
+"en": "GYM UNIFORM",
+"tex": {
+"mh2889": "mh2889.jpg"
+},
+"heels": [
+"kal_heels.jpg",
+"kal_heels_black.jpg",
+"kal_heels_red.jpg",
+"kal_heels_nude.jpg"
+]
+},
+{
+"id": "mh1355",
+"shape": "mh1355",
+"name": "C26 제복 Team USA Leotard 2016",
+"en": "LEOTARD",
+"tex": {
+"mh1355": "mh1355.jpg"
+},
+"heels": [
+"kal_heels.jpg",
+"kal_heels_black.jpg",
+"kal_heels_red.jpg",
+"kal_heels_nude.jpg"
+]
+},
+{
+"id": "mh2708",
+"shape": "mh2708",
+"name": "E08 제복 Water polo swimsuit 1",
+"en": "SWIMSUIT",
+"tex": {
+"mh2708": "mh2708.jpg"
+},
+"heels": [
+"kal_heels.jpg",
+"kal_heels_black.jpg",
+"kal_heels_red.jpg",
+"kal_heels_nude.jpg"
+]
+},
+{
+"id": "mh2701",
+"shape": "mh2701",
+"name": "E04 제복 Classic Wonder Woman Suit",
+"en": "HERO SUIT",
+"tex": {
+"mh2701": "mh2701.jpg"
+},
+"heels": [
+"kal_heels.jpg",
+"kal_heels_black.jpg",
+"kal_heels_red.jpg",
+"kal_heels_nude.jpg"
+]
+},
+{
+"id": "mh3239",
+"shape": "mh3239",
+"name": "F13 제복 Rei Ayanami",
+"en": "PLUGSUIT",
+"tex": {
+"mh3239": "mh3239.jpg"
+},
+"heels": [
+"kal_heels.jpg",
+"kal_heels_black.jpg",
+"kal_heels_red.jpg",
+"kal_heels_nude.jpg"
+]
+}
+]

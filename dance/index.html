@@ -157,7 +157,7 @@ function pickAcc(){const r=Math.random(),n=r<.3?0:r<.7?1:2,P=ACC.slice().sort(()
 function accLabel(f){return (f&&f.acc||[]).map(id=>(ACC.find(a=>a.id===id)||{name:id}).name).join(' · ')}
 function withAcc(f,acc){return f?{...f,acc:acc||[]}:f}
 function pickFit(c){if(c==='kay'){const L=KAYFITS||[{id:'tee',shape:'tee'}],sh=[...new Set(L.map(o=>o.shape))],s1=sh[Math.random()*sh.length|0],C=L.filter(o=>o.shape===s1);return withAcc(C[Math.random()*C.length|0],pickAcc())}/* 옷 종류를 먼저 같은 확률로 고르고 그 안에서 색(2026-12-13 사용자: 색 많은 옷이 자주 나오면 안 됨) */const F=GIRLS[c].fits;return F[Math.random()*F.length|0]}
-function fitLabel(c,f){return c==='kay'?(FITNAME[f.shape]||f.shape.toUpperCase()):f.name}
+function fitLabel(c,f){return c==='kay'?(FITNAME[f.shape]||f.en||f.shape.toUpperCase()):f.name}
 function loadGirl(c,f){return c==='kay'?Dance.load('kay','hero_game.json',f.shape==='tee'?(f.acc&&f.acc.length?{id:'tee',shape:'tee',acc:f.acc}:null):f):Dance.load(c,f.file)}
 function makeGirl(M){const K=Dance.build(M);K.U=10;   // 손 목표 단위: 메인 게임 0.1배 모델 기준 미터 → 이 화면 1배 모델 (hips.js)
   K.root.traverse(o=>{if(o.isSkinnedMesh)o.frustumCulled=false});return K}
@@ -229,7 +229,8 @@ function frame(t){const dt=Math.min(.1,(t-last)/1000);last=t;tAll+=dt;
   setCam();R.render(S,cam)}
 function loop(t){frame(t);if(!window.__freeze)requestAnimationFrame(loop)}
 // ---------- 불러오기 ----------
-const kayList=fetch('../chars/kay/outfits/list.json').then(r=>r.json()).then(L=>{KAYFITS=L.filter(o=>!o.casinoOnly).map(o=>({...o,heels:o.heels&&o.heels[Math.random()*o.heels.length|0]}))}).catch(()=>{});
+const kayList=Promise.all([fetch('../chars/kay/outfits/list.json').then(r=>r.json()),fetch('../chars/kay/outfits/dance_list.json').then(r=>r.json()).catch(()=>[])]).then(([L,L2])=>{L=L.concat(L2);   // dance_list: 댄스 전용 새 옷 29벌(tools/dance_mh_fits.py, 2026-12-14)
+  KAYFITS=L.filter(o=>!o.casinoOnly).map(o=>({...o,heels:o.heels&&o.heels[Math.random()*o.heels.length|0]}))}).catch(()=>{});
 Promise.all([kayList,Dance.load('kay','hero_game.json'),Dance.load('bess','longtee_game.json'),Dance.load('ember','officer_game.json'),...CROWD.map(c=>Dance.load(c.id,c.file))]).then(([_,MK,MB,ME,...MC])=>{
   girls={kay:makeGirl(MK),bess:makeGirl(MB),ember:makeGirl(ME)};
   MC.forEach((M,i)=>{const c=CROWD[i],W=makeGirl(M);W.c=c;W.root.scale.setScalar(c.sc);W.root.rotation.y=Math.PI;if(c.id==='pixie'){wings(W);W.pix=1}
