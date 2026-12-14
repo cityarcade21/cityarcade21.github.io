@@ -166,3 +166,22 @@ window.THIGHHAND=(i,o)=>{o=o||{};const m=__S.MS[i],{T}=__S,B=m.BB,g2=m.g2;g2.upd
   const W=P.clone().add(n.clone().multiplyScalar(L*(o.gap??0.03))).sub(hd.clone().multiplyScalar(L*(o.palm??0.1)));
   K[s]={t:W.sub(S).multiplyScalar(1/L).toArray(),p:[sg,-0.2,-0.5],hd:hd.toArray(),hu:n.toArray(),cl:0}}
  IKAPPLY(i,K);if(o.avoid!==false&&window.AVOID)AVOID(i,K,{n:4})};
+// MakeHuman 자료실 포즈(2026-12-14 단셀8, 사용자: "메이크휴먼 패치 적용하면 동작이 훨씬 괜찮아질 것"). tools/characters/pose_mh.js의 MH_LIB(이름 mh_…).
+// MHPOSE(i, 이름, {m:거울, w:섞는 비율 0~1, keep:[그대로 둘 뼈]}) — group_photo.html poseMH와 같은 방법(뼈마다 세계 돌림 + 가리킬 방향 맞춤).
+// 고개(neck_01·head)는 기본으로 그대로 둬서 바라보기(look)가 살아 있게 함. 발 높이는 바꾸기 전 가장 낮은 발에 맞춰 g2 높이를 고침
+window.MHPOSE=(i,name,o)=>{o=o||{};const L=window.MH_LIB&&MH_LIB[name];if(!L)return;const m=__S.MS[i],{T}=__S,B=m.BB,g2=m.g2;let P=L.p.mh;if(o.m)P=mirrorMH(P);
+ const w=o.w??1,keep=o.keep||['neck_01','head'];if(w<=0)return;
+ if(!m.__BD){m.__BD={};for(const b of m.M.bones)m.__BD[b.name]=b}const BD=m.__BD;
+ const MHB='Root,pelvis,thigh_l,calf_l,foot_l,ball_l,thigh_r,calf_r,foot_r,ball_r,spine_01,spine_02,spine_03,clavicle_l,clavicle_r,upperarm_l,lowerarm_l,hand_l,upperarm_r,lowerarm_r,hand_r,neck_01,head'.split(',');
+ for(const f of ['thumb','index','middle','ring','pinky'])for(const k of '123')for(const s of 'lr')MHB.push(f+'_0'+k+'_'+s);
+ const MHC={thigh:'calf',calf:'foot',foot:'ball',clavicle:'upperarm',upperarm:'lowerarm',lowerarm:'hand',hand:'middle_01'};
+ g2.updateWorldMatrix(true,true);const low=()=>{let y=1e9;for(const n of ['foot_l','foot_r','ball_l','ball_r'])if(B[n])y=Math.min(y,B[n].getWorldPosition(new T.Vector3()).y);return y};const y0=low();
+ const Wq={},d=new T.Vector3(),tg=new T.Vector3(),A=new T.Quaternion();
+ for(const b of m.M.bones){const n=b.name,bd=b,pw=Wq[bd.parent]||new T.Quaternion(),k=MHB.indexOf(n),q=new T.Quaternion();
+  if(!B[n])continue;
+  if(k<0||P.q[4*k]===9||keep.includes(n)){Wq[n]=pw.clone().multiply(B[n].quaternion);continue}
+  q.set(P.q[4*k],P.q[4*k+1],P.q[4*k+2],P.q[4*k+3]).normalize();const a=P.a&&P.a[n];
+  if(a){const s=n.slice(-2),b0=n.slice(0,-2),fm=/^(\w+)_0([12])$/.exec(b0),cn=MHC[b0]?MHC[b0]+s:fm?fm[1]+'_0'+(+fm[2]+1)+s:null,c=cn&&BD[cn]?BD[cn].head:bd.tail;
+   d.set(c[0]-bd.head[0],c[1]-bd.head[1],c[2]-bd.head[2]);if(d.lengthSq()>1e-8){d.normalize().applyQuaternion(q);q.premultiply(A.setFromUnitVectors(d,tg.set(a[0],a[1],a[2]).normalize()))}}
+  const loc=pw.clone().invert().multiply(q);if(w<1)B[n].quaternion.slerp(loc,w);else B[n].quaternion.copy(loc);Wq[n]=pw.clone().multiply(B[n].quaternion)}
+ g2.updateWorldMatrix(true,true);if(o.ground!==false){const dy=y0-low();const s=g2.scale.y||1;const par=g2.parent;g2.position.y+=dy/(par?par.getWorldScale(new T.Vector3()).y:1);g2.updateWorldMatrix(true,true)}};

@@ -398,6 +398,14 @@ def frame(t):
     sc['_t'] = t
     if sc['fx']: post += sc['fx'](sc, bi, bt, bu, ps)
     if b.get('wings'): post += "WINGS(3,%.3f);" % (1 + 0.25 * math.sin(bt * 31))
+    if os.environ.get('MHOFF') != '1':   # MakeHuman 자료실 포즈(단셀8): 박자 키 mh={사람: '이름' 또는 ('이름', 거울)}. 새로 들어오면 0.45초 섞어 들어가고, 빠지면 섞어 빠짐
+        pb = sc['beats'][bi - 1].get('mh', {}) if bi > 0 and not b.get('cut') else {}
+        cm = b.get('mh', {}); u = sm(bt / 0.45)
+        for i in set(cm) | set(pb):
+            if i in b['yoS']: continue   # 앉거나 누운 사람에게는 넣지 않음(선 자세라 몸이 일어섬)
+            v = cm.get(i) or pb.get(i); nm, mr = (v, 0) if isinstance(v, str) else (v[0], v[1])
+            w = (1.0 if pb.get(i) == cm.get(i) else u) if i in cm else 1 - u
+            if w > 0.001: post += "MHPOSE(%d,%s,{m:%d,w:%.3f});" % (i, json.dumps('mh_' + nm), mr, w)
     gm = GAMEIDX(cl); gpost = ''
     # 게임 모델 골반 자리 되돌리기(옷 입은 세리나가 앉기(yoga)를 이어 찍으면 골반이 프레임마다 쌓여 떠오름. lf_sets YRESET은 3번 이후만 되돌림)
     post = "__S.MS.forEach((m,i)=>{if(!%s.includes(i))return;const p=m.BB.pelvis;if(!p)return;if(!p.userData.q0)p.userData.q0=p.position.clone();p.position.copy(p.userData.q0);m.g2.updateWorldMatrix(true,true)});" % json.dumps(list(gm)) + post

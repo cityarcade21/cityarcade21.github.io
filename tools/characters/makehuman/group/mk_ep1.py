@@ -48,7 +48,7 @@ window.BOTTLE=(i,on)=>{const m=__S.MS[i];const {T}=__S;if(!m.bot){const g=new T.
 window.BULB=(k)=>{const {sc}=__S;if(!__S.bl){sc.traverse(o=>{if(o.isPointLight)__S.pl=o;if(o.isMesh&&o.material&&o.material.isMeshBasicMaterial&&o.geometry.type=='SphereGeometry')__S.bl=o});__S.pli=__S.pl.intensity}
  __S.pl.intensity=__S.pli*k;__S.bl.material.color.setHex(k<0.5?0x6b5a40:0xfff1c8)};
 """
-H+=os.environ.get('HELPX','')
+H+=os.environ.get('HELPX','')+(open(os.environ['HELPXF']).read() if os.environ.get('HELPXF') else '')   # 길면 파일로(단셀8: 자료실 포즈를 넣어 환경 변수 한도 넘음)
 fr=json.load(open(sys.argv[2])); out=[]
 for s in fr:
   js="(()=>{PLACE(%s);"%json.dumps(s['place'])

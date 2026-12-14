@@ -85,7 +85,7 @@ def v10():
         X(4, 0, cam=AIMC(2, 1.1, 0.3), p={2: Q(None, None, 'glare'), 0: Q(None, None, 'wide'), 1: Q(None, None, 'wide')}),
         X(4, 1, cam=AIMC(1, 1.0, 0.25), p={1: Q(LA('HIPR'), None, 'smug')}, to=2),
         X(4, 2, cam=AIMC(2, 1.1, 0.3), p={2: Q(None, None, 'aloof')}, to=1),
-        A(3.0, cam=firecam, p={2: Q(None, FA, 'glare')}, lk={0: list(WT), 1: list(WT), 2: list(WT)}),
+        A(3.0, cam=firecam, p={2: Q(None, FA, 'glare')}, lk={0: list(WT), 1: list(WT), 2: list(WT)}, mh={0: 'ohmy', 1: 'omg'}),
         X(4, 3, cam=AIMC(0, 1.0, -0.25), p={0: Q(None, None, 'aloof'), 2: Q(None, None, 'annoy')}, lk={0: list(WT)}),
         X(4, 4, cam=AIMC(1, 1.0, 0.25), p={1: Q(LA('GASP'), None, 'wide')}, lk={1: list(WT)}),
         LN_(*_TX[4][5], cam=firecam, p={2: Q(None, FA, 'glare')}, lk={0: list(WT), 1: list(WT), 2: list(WT)}, tail=2.4),
@@ -211,7 +211,7 @@ def v10():
         fl = 0.55 + 0.25 * math.sin(sc['lt'] * 23) * math.sin(sc['lt'] * 7.3) - (0.35 if (sc['lt'] * 1.7) % 2.3 < 0.12 else 0)
         return "SET('room',{s:%.4f,bulb:%.3f});" % (s, max(0.2, fl))
     SCN('11 좁아지는 방', G9, [
-        A(2.8, cam=w9, p={0: Q(None, None, 'wide'), 1: Q(None, None, 'wide'), 2: Q(None, None, 'frown')}, lk={0: [-1.4, 1.6, -0.5], 1: [0, 2.0, -1.4], 2: [1.4, 1.5, -0.4]}),
+        A(2.8, cam=w9, p={0: Q(None, None, 'wide'), 1: Q(None, None, 'wide'), 2: Q(None, None, 'frown')}, lk={0: [-1.4, 1.6, -0.5], 1: [0, 2.0, -1.4], 2: [1.4, 1.5, -0.4]}, mh={0: 'curious', 1: 'omg', 2: 'holdarm'}),
         X(11, 0, cam=AIMC(1, 0.9, 0.2, fov=34), p={1: Q(BA('PLEAD')[0], BA('PLEAD')[1], 'wide')}, lk={0: [-1.4, 1.5, -0.5]}),
         X(11, 1, cam=AIMC(0, 0.9, -0.2, fov=34), p={0: Q(LA('GUARD'), None, 'wide')}, lk={0: [-1.4, 1.5, -0.5]}),
         X(11, 2, cam=AIMC(2, 0.9, 0.2, fov=34), p={2: Q(None, RA('STOP'), 'frown')}, lk={2: [1.4, 1.4, -0.4]}),
