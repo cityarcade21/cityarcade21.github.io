@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Hip Dance Contest · City Arcade</title>
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2"><link rel="icon" type="image/png" sizes="512x512" href="favicon-512.png?v=2"><link rel="apple-touch-icon" href="favicon-180.png?v=2">   <!-- 파비콘: 사용자가 보낸 PICK A DANCER 사진(2026-12-15, 시안 D에서 바꿈) -->
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3"><link rel="icon" type="image/png" sizes="512x512" href="favicon-512.png?v=3"><link rel="apple-touch-icon" href="favicon-180.png?v=3">   <!-- 파비콘: 사용자가 보낸 PICK A DANCER 사진(2026-12-15, 시안 D에서 바꿈) -->
 <style>
 @font-face{font-family:Monoton;src:url(fonts/Monoton.woff2) format('woff2');font-display:block}
 @font-face{font-family:Bungee;src:url(fonts/Bungee.woff2) format('woff2');font-display:block}   /* 글꼴: Google Fonts Monoton·Bungee(SIL OFL), 시안 A 네온 핑크(2026-12-13) */
@@ -42,6 +42,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .dbtn.off{opacity:.4;pointer-events:none}
 .row{display:flex;justify-content:space-between;font-size:14px;margin:3px 0}
 .bar{height:9px;border-radius:5px;background:#fff2;overflow:hidden}.bar i{display:block;height:100%}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;column-gap:14px;row-gap:6px}.mgrid .row{font-size:13px}.mgrid .bar{height:6px;margin-top:3px}   /* 값 7개 2줄(2026-12-15 사용자 선택 시안 A) */
 .gold{color:#ffd84a}
 #stars{display:flex;justify-content:center;gap:6px;font-size:54px}
 #stars span{color:#fff3;cursor:pointer;padding:0 2px}
@@ -85,15 +86,15 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
  <div class="c" style="top:16px"><span class="chip" id="who">KAY</span><div class="small" id="fitname" style="margin-top:6px"></div><div id="accname" style="display:none;margin:6px auto 0;width:max-content;max-width:92vw;padding:3px 10px;border-radius:12px;background:#ffd84a;color:#2a0a20;font-size:11px"></div><div class="small" id="song" style="margin-top:4px;color:#7ff3ff"></div></div>
  <div class="meter" id="meter" style="bottom:9vh">
   <div class="dbtns"><button class="dbtn hit" id="turn">⟲ FRONT</button><button class="dbtn hit" id="nextfit">NEXT FIT ▸</button></div>
-  <div class="row"><span>SPEED</span><span class="gold" id="vsp">1.55</span></div><div class="bar"><i id="bsp" style="background:#36d6ff"></i></div>
-  <div class="row" style="margin-top:8px"><span>BOUNCE</span><span class="gold" id="vbo">0.50</span></div><div class="bar"><i id="bbo" style="background:#ff3fa8"></i></div>
+  <div class="mgrid"><div><div class="row"><span>SPEED</span><span class="gold" id="vsp"></span></div><div class="bar"><i id="bsp" style="background:#36d6ff"></i></div></div><div><div class="row"><span>BOUNCE</span><span class="gold" id="vbo"></span></div><div class="bar"><i id="bbo" style="background:#ff3fa8"></i></div></div><div><div class="row"><span>SWAY</span><span class="gold" id="vsw"></span></div><div class="bar"><i id="bsw" style="background:#ffd84a"></i></div></div><div><div class="row"><span>DROP</span><span class="gold" id="vdr"></span></div><div class="bar"><i id="bdr" style="background:#7dff8a"></i></div></div><div><div class="row"><span>TWIST</span><span class="gold" id="vtw"></span></div><div class="bar"><i id="btw" style="background:#b07dff"></i></div></div><div><div class="row"><span>FLOW</span><span class="gold" id="vfl"></span></div><div class="bar"><i id="bfl" style="background:#ff9a4a"></i></div></div></div>
+  <div class="row" style="justify-content:center;gap:10px"><span>HANDS</span><span class="gold" id="vha"></span></div>
   <div class="small" style="text-align:center;margin-top:6px" id="clock">0:00 / 0:08</div>
  </div>
 </div>
 <!-- ③ 평가 -->
 <div class="scr" id="s3">
- <div class="c big" style="bottom:calc(9vh + 205px);font-size:28px">RATE THIS DANCE</div>
- <div class="c small" id="rinfo" style="bottom:calc(9vh + 182px)"></div>
+ <div class="c big" style="bottom:calc(9vh + 222px);font-size:28px">RATE THIS DANCE</div>
+ <div class="c small" id="rinfo" style="bottom:calc(9vh + 168px);font-size:11px;line-height:1.5"></div>
  <div class="c hit" id="stars" style="bottom:calc(9vh + 100px)"><span data-v="1">★</span><span data-v="2">★</span><span data-v="3">★</span><span data-v="4">★</span><span data-v="5">★</span></div>
  <button class="btn hit off" id="next" style="bottom:9vh">NEXT DANCE</button>
  <div class="c small" id="bestso" style="bottom:calc(9vh - 26px)"></div>
@@ -113,7 +114,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
    관객: 픽시·블랙레이가 무대 앞에서 머리 윗부분만 아주 살짝 보인다(사용자 요청).
    시험: ?t=초&s=1.6&b=.7&c=kay|bess|ember&fit=<옷 id> → 그 춤 그 순간에 멈춤(window.__step으로 시각 밟기) */
 const Q=new URLSearchParams(location.search),$=id=>document.getElementById(id),D2=Math.PI/180;
-const DUR=60;   // 춤 1분(2026-12-15 사용자 요청, 예전 8초)
+const DUR=90;   // 춤 90초(2026-12-15 사용자 요청, 8초→1분→90초)
 // 옷: 케이는 chars/kay/outfits/list.json(카지노 전용 빼고), 베스 3벌, 세리나 2벌(게임과 같음)
 const GIRLS={kay:{name:'KAY',fits:null},bess:{name:'BESS',fits:[{id:'suit',file:'suit_game.json',name:'BLACK SUIT'},{id:'longtee',file:'longtee_game.json',name:'IVORY LONG DRESS'}]},
   ember:{name:'SERENA',fits:[{id:'officer',file:'officer_game.json',name:'OFFICER'},{id:'bikini',file:'bikini_game.json',name:'GRAY BIKINI'}]}};
@@ -124,7 +125,13 @@ const LOG=(()=>{try{return JSON.parse(localStorage.getItem('dance-log')||'[]')}c
 const saveLog=()=>{try{localStorage.setItem('dance-log',JSON.stringify(LOG.slice(-600)))}catch(e){}};
 const r2=x=>Math.round(x*100)/100,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 function best(c){let B=null;for(const e of LOG)if(e.c===c&&(!B||e.r>B.r||(e.r===B.r&&e.n>B.n)))B=e;return B}
-function nextParams(c){const mine=LOG.filter(e=>e.c===c),B=best(c),n=mine.length;
+const HANDS=['head','hip','up','up2'],HANDN={head:'HEAD',hip:'HIPS',knee:'KNEES',up:'UP',up2:'BOTH UP'};
+/* 7가지 값 모두 무작위(2026-12-15 댄스게임5 사용자 "기존 포함 전부 수치는 랜덤하게"). 별점 기록(LOG)은 BEST DANCES에만 씀 */
+function nextParams(c){return{speed:r2(1.4+Math.random()*.3),bounce:r2(Math.random()),sway:r2(Math.random()),drop:r2(Math.random()),twist:r2(Math.random()),flow:r2(Math.random()),hands:HANDS[Math.random()*HANDS.length|0]}}
+function paintP(P){$('vsp').textContent=P.speed.toFixed(2);$('bsp').style.width=((P.speed-1.4)/.3*100)+'%';
+  for(const [k,v,b] of [['bounce','vbo','bbo'],['sway','vsw','bsw'],['drop','vdr','bdr'],['twist','vtw','btw'],['flow','vfl','bfl']]){const x=P[k]==null?.5:P[k];$(v).textContent=x.toFixed(2);$(b).style.width=(x*100)+'%'}
+  $('vha').textContent=HANDN[P.hands||'head']}
+function nextParamsOld(c){const mine=LOG.filter(e=>e.c===c),B=best(c),n=mine.length;
   if(n<3||!B||Math.random()<.3)return{speed:r2(1.4+Math.random()*.3),bounce:r2(Math.random())};   // 처음 몇 번과 30%는 넓게 찾아봄
   const rs=Math.max(.02,.12/Math.sqrt(n)),rb=Math.max(.05,.35/Math.sqrt(n));   // 기록이 쌓일수록 최고값 둘레를 좁게
   return{speed:r2(clamp(B.s+(Math.random()*2-1)*rs,1.4,1.7)),bounce:r2(clamp(B.b+(Math.random()*2-1)*rb,0,1))}}
@@ -175,9 +182,8 @@ const XP={bess:[
  {'mouth-corner-puller':.85,'eye-left-slit':.6,'eye-right-slit':.6,'eyebrows-left-up':.4,'eyebrows-right-up':.4,open:.7,round:-.4},   // G 신나서 웃음
  {'eye-left-slit':.45,'eye-right-slit':.45,'eye-left-closure':.25,'eye-right-closure':.25,'eyebrows-left-down':.2,'eyebrows-right-down':.2,'mouth-corner-puller':.25,open:.08},   // I 유혹 눈빛
  {'eyebrows-left-down':.7,'eyebrows-right-down':.7,'eye-left-slit':.3,'eye-right-slit':.3,'mouth-compression':.5}],   // J 벼르기
- kay:[   // 케이 A·B·I(사용자 선택, 새 후보)
+ kay:[   // 케이 A·I(사용자 선택, 새 후보. B 웃는 표정은 2026-12-15 사용자 요청으로 뺌)
  {'mouth-pursing':.5,'mouth-compression':.6,'eyebrows-left-down':.2,'eyebrows-right-down':.2,'eye-left-slit':.2,'eye-right-slit':.2},   // A 새침
- {'mouth-corner-puller':1,'eye-left-slit':.5,'eye-right-slit':.5,'mouth-compression':.3,'eyebrows-left-up':.2,'eyebrows-right-up':.2},   // B 입 다문 함박미소
  {'eyebrows-left-inner-up':.7,'eyebrows-right-inner-up':.7,'mouth-corner-puller':.5,'mouth-pursing':.3,'eye-left-opened-up':.3,'eye-right-opened-up':.3}],   // I 애교
  ember:[   // 세리나 C·I(사용자 선택, 새 후보)
  {open:.85,round:.8,'eye-left-closure':.5,'eye-right-closure':.5,'eyebrows-left-inner-up':.4,'eyebrows-right-inner-up':.4},   // C 노래하듯
@@ -196,6 +202,22 @@ const Face={last:{},
   if(F.n<=0){let k;do k=Math.floor(Math.random()*F.L.length);while(F.L.length>1&&k===F.k);F.k=k;F.a=F.w||{};F.b={};for(const q in F.L[k])F.b[q]=q==='open'||q==='round'?F.L[k][q]:Math.min(1,F.L[k][q]*1.5);F.u=0;F.n=1e9;this.last[F.c]=k}
   if(F.u<1){F.u=Math.min(1,F.u+dt/.4);const e=F.u*F.u*(3-2*F.u),w={};for(const q of new Set([...Object.keys(F.a),...Object.keys(F.b)]))w[q]=(F.a[q]||0)+((F.b[q]||0)-(F.a[q]||0))*e;F.w=w;this.apply(F,w)}},
  reset(K){const F=K&&K.fx;if(!F)return;F.w={};this.apply(F,{});K.fx=null}};
+/* 가슴 출렁임(2026-12-15 댄스게임5 사용자 "댄스게임에서 가슴흔들림모션 적용"). 메인 게임 kayJig처럼 가슴 뼈(breast_l/r)를 용수철로 늦게 따라가게 하되,
+   엉덩이 춤은 윗몸을 고정하므로 가슴 자리 가속도에 골반 가속도(JG.pel배)를 더해 흔듦. 엉덩이(butt_l/r)와 세리나 가슴은 dance.js softBones가 불러올 때 더한 뼈. 값 window.__JG로 조절 */
+const JG=window.__JG={K:170,C:7,max:.3,pel:.4,g:.5,bK:220,bmax:.12,bg:.6};   /* g: 가슴 흔들림 크기(2026-12-15 사용자 "현재의 50%로" 1→.5), b…: 엉덩이(살짝: 더 단단하고 작게) */const _gv=new THREE.Vector3(),_gw=new THREE.Vector3(),_gq=new THREE.Quaternion(),_gq2=new THREE.Quaternion();
+function danceJig(K,dt){const B=K.B,R=K.root;if(!(B.breast_l||B.butt_l)||!(dt>0))return;dt=Math.min(.05,dt);
+  const J=K.J||(K.J={s:{},pp:null,pv:new THREE.Vector3(),cp:null,cv:new THREE.Vector3()});
+  const NB=['breast_l','breast_r','butt_l','butt_r'].filter(n=>B[n]);for(const nm of NB){const bn=B[nm];const S=J.s[nm]||(J.s[nm]={rest:bn.position.clone(),d:new THREE.Vector3(),v:new THREE.Vector3()});bn.position.copy(S.rest)}
+  R.updateMatrixWorld(true);const lp=o=>R.worldToLocal(o.getWorldPosition(new THREE.Vector3()));
+  const pp=lp(B.pelvis),cp=lp(B.spine_03),acc=new THREE.Vector3(),accP=new THREE.Vector3();
+  if(J.pp){const pv=pp.clone().sub(J.pp).divideScalar(dt),cv=cp.clone().sub(J.cp).divideScalar(dt);accP.copy(pv).sub(J.pv).divideScalar(dt);acc.copy(pv).sub(J.pv).multiplyScalar(JG.pel).add(cv.clone().sub(J.cv)).divideScalar(dt);J.pv.copy(pv);J.cv.copy(cv)}
+  J.pp=pp;J.cp=cp;if(acc.length()>60)acc.setLength(60);if(accP.length()>60)accP.setLength(60);
+  const n=Math.max(1,Math.round(dt*240)),h=dt/n;R.getWorldQuaternion(_gq);
+  for(const nm of NB){const bn=B[nm],S=J.s[nm],bt=nm[1]==='u',A=bt?accP:acc,mx=bt?JG.bmax:JG.max,kk=bt?JG.bK:JG.K;
+    for(let i=0;i<n;i++){_gv.copy(S.d).multiplyScalar(-kk).addScaledVector(S.v,-JG.C).sub(A);S.v.addScaledVector(_gv,h);S.d.addScaledVector(S.v,h)}
+    if(S.d.length()>mx){S.d.setLength(mx);S.v.multiplyScalar(.5)}
+    _gw.copy(S.d).multiplyScalar(bt?JG.bg:JG.g).applyQuaternion(_gq);bn.parent.getWorldQuaternion(_gq2).invert();_gw.applyQuaternion(_gq2);bn.position.add(_gw)}
+  R.updateMatrixWorld(true)}
 let girls={},cur=null;   // girls: 등장 화면의 셋, cur: 지금 춤추는 한 명 {K,c,f,P}
 function clearStage(){for(const k in girls)S.remove(girls[k].root);if(cur){Face.reset(cur.K);S.remove(cur.K.root)}}
 // ---------- 음악(박자 = 춤 속도) ----------
@@ -254,7 +276,7 @@ async function dance(c,P,f){phase='load';$('load').style.display='block';
   $('load').style.display='none';clearStage();const K=makeGirl(M);K.root.rotation.y=front?0:Math.PI;S.add(K.root);cur={K,c,f,P};Face.setup(K,M,c);
   view='dance';placeCrowd();show('s2');phase='dance';tDance=0;K.s=null;
   $('who').textContent=GIRLS[c].name;$('fitname').textContent=fitLabel(c,f);{const al=accLabel(f);$('accname').textContent=al?'+ '+al:'';$('accname').style.display=al?'block':'none'}
-  $('vsp').textContent=P.speed.toFixed(2);$('bsp').style.width=((P.speed-1.4)/.3*100)+'%';$('vbo').textContent=P.bounce.toFixed(2);$('bbo').style.width=(P.bounce*100)+'%';
+  paintP(P);
   music(P.speed,DUR+60)}
 // 앞·뒤 돌기(토글, 다음 춤에도 이어짐)와 다음 옷(춤은 멈추지 않고 옷만 바꿈, 사용자 선택 1). 옷 순서는 목록 차례대로 돌아감
 let front=false,fitBusy=false;function paintTurn(){$('turn').textContent=front?'⟲ BACK':'⟲ FRONT'}
@@ -263,21 +285,24 @@ $('nextfit').addEventListener('click',async()=>{if(!cur||fitBusy||phase!=='dance
   const i=L.findIndex(o=>o.id===cur.f.id);let j=Math.floor(Math.random()*L.length);if(L.length>1)while(j===i)j=Math.floor(Math.random()*L.length);const f=c==='kay'?withAcc(L[j],[]):L[j];   // 다음 옷 무작위(2026-12-15 사용자 요청)
   fitBusy=true;$('nextfit').classList.add('off');
   try{const M=await loadGirl(c,f);if(cur&&cur.c===c&&phase==='dance'){const K=makeGirl(M);K.root.rotation.y=front?0:Math.PI;Face.reset(cur.K);S.remove(cur.K.root);S.add(K.root);cur.K=K;Face.setup(K,M,c);cur.f=f;$('fitname').textContent=fitLabel(c,f);$('accname').style.display='none';
-    const P=nextParams(c);cur.P=P;$('vsp').textContent=P.speed.toFixed(2);$('bsp').style.width=((P.speed-1.4)/.3*100)+'%';$('vbo').textContent=P.bounce.toFixed(2);$('bbo').style.width=(P.bounce*100)+'%';music(P.speed,DUR-tDance+60)/* 다음 옷이면 스피드·바운스·음악도 새로(2026-12-15 사용자 요청) */}}catch(e){console.warn('nextfit',e)}
+    const P=nextParams(c);cur.P=P;paintP(P);music(P.speed,DUR-tDance+60)/* 다음 옷이면 스피드·바운스·음악도 새로(2026-12-15 사용자 요청) */}}catch(e){console.warn('nextfit',e)}
   fitBusy=false;$('nextfit').classList.remove('off')});
-function toRate(){phase='rate';show('s3');rate=0;paintStars();$('next').classList.add('off');$('rinfo').textContent='SPEED '+cur.P.speed.toFixed(2)+' · BOUNCE '+cur.P.bounce.toFixed(2);
+function toRate(){phase='rate';show('s3');rate=0;paintStars();$('next').classList.add('off');{const Q=cur.P,f=x=>(x==null?.5:x).toFixed(2);$('rinfo').innerHTML='SPEED '+Q.speed.toFixed(2)+' · BOUNCE '+f(Q.bounce)+' · SWAY '+f(Q.sway)+'<br>DROP '+f(Q.drop)+' · TWIST '+f(Q.twist)+' · FLOW '+f(Q.flow)+' · HANDS '+HANDN[Q.hands||'head']}
   const B=best(cur.c);$('bestso').textContent=B?'BEST SO FAR · '+GIRLS[cur.c].name+' '+B.s.toFixed(2)+' / '+B.b.toFixed(2)+' · ★'+B.r:'';$('next').textContent='NEXT DANCE'}
 function paintStars(){for(const s of $('stars').children)s.classList.toggle('on',+s.dataset.v<=rate)}
 $('stars').addEventListener('click',e=>{const v=+e.target.dataset.v;if(!v)return;rate=v;paintStars();$('next').classList.remove('off')});
-$('next').addEventListener('click',()=>{if(!rate)return;LOG.push({c:cur.c,fit:cur.f.id,acc:cur.f.acc||[],s:cur.P.speed,b:cur.P.bounce,r:rate,n:Date.now()});saveLog();
+$('next').addEventListener('click',()=>{if(!rate)return;LOG.push({c:cur.c,fit:cur.f.id,acc:cur.f.acc||[],s:cur.P.speed,b:cur.P.bounce,x:{sway:cur.P.sway,drop:cur.P.drop,twist:cur.P.twist,flow:cur.P.flow,hands:cur.P.hands},r:rate,n:Date.now()});saveLog();
   dance(cur.c,nextParams(cur.c))});   // 같은 인물이 새 옷·새 값으로 다시
+/* 아무 버튼이나 누르면 전체 화면이 아닐 때 전체 화면으로(2026-12-15 댄스게임5 사용자 요청). 버튼·고르기 자리(.hit, button, [data-c])를 누를 때만 */
+document.addEventListener('pointerup',e=>{if(document.fullscreenElement||document.webkitFullscreenElement)return;if(!e.target.closest('button,.hit,[data-c],.btn'))return;
+  const d=document.documentElement,fs=d.requestFullscreen||d.webkitRequestFullscreen;if(fs)try{const r=fs.call(d);if(r&&r.catch)r.catch(()=>{})}catch(err){}},true);
 $('start').addEventListener('click',()=>{audio();const d=document.documentElement,fs=d.requestFullscreen||d.webkitRequestFullscreen;if(fs&&!document.fullscreenElement)try{const r=fs.call(d);if(r&&r.catch)r.catch(()=>{})}catch(e){}$('start').classList.add('off');$('club').classList.add('in');select();setTimeout(()=>{$('club').style.display='none'},1150)});   // ENTER: 전체화면으로 들어감
 for(const el of document.querySelectorAll('[data-c]'))el.addEventListener('click',()=>{audio();const c=el.dataset.c;dance(c,nextParams(c))});
 $('back').addEventListener('click',()=>select());   // 왼쪽 위 BACK: 춤 중간·평가·최고 화면 어디서든 고르기 화면으로(평가 안 한 춤은 기록 안 함)
 $('bestbtn').addEventListener('click',()=>results());
 let replayMode=false;
 $('replay').addEventListener('click',()=>{const L=ORDER.map(best).filter(Boolean).sort((a,b)=>b.r-a.r||b.n-a.n);if(!L.length)return;const B=L[0];replayMode=true;
-  const f=B.c==='kay'?withAcc((KAYFITS||[]).find(o=>o.id===B.fit),B.acc):GIRLS[B.c].fits.find(o=>o.id===B.fit);dance(B.c,{speed:B.s,bounce:B.b},f)});
+  const f=B.c==='kay'?withAcc((KAYFITS||[]).find(o=>o.id===B.fit),B.acc):GIRLS[B.c].fits.find(o=>o.id===B.fit);dance(B.c,Object.assign({speed:B.s,bounce:B.b},B.x||{}),f)});
 function results(){phase='res';stopMusic();show('s4');const L=ORDER.map(best).filter(Boolean).sort((a,b)=>b.r-a.r||b.n-a.n);
   $('list').innerHTML=L.map((B,i)=>{const f=B.c==='kay'?(KAYFITS||[]).find(o=>o.id===B.fit):GIRLS[B.c].fits.find(o=>o.id===B.fit);
     return `<div class="card${i?'':' first'}"><img src="../img/chars/${B.c}.webp"><div><div class="n${i?'':' gold'}">${i+1} · ${GIRLS[B.c].name}</div><div class="small">${f?fitLabel(B.c,f):''}${B.acc&&B.acc.length?' + '+accLabel({acc:B.acc}):''}</div><div style="margin-top:4px">SPEED ${B.s.toFixed(2)}</div><div>BOUNCE ${B.b.toFixed(2)}</div><div class="gold">★ ${B.r}</div></div></div>`}).join('')}
@@ -285,7 +310,7 @@ function results(){phase='res';stopMusic();show('s4');const L=ORDER.map(best).fi
 let last=performance.now(),tAll=0;
 function frame(t){const dt=Math.min(.1,(t-last)/1000);last=t;tAll+=dt;
   if(phase==='select')for(const c of ORDER)if(girls[c]){girls[c].ph=ORDER.indexOf(c)*1.7;Dance.stand(girls[c],tAll)}
-  if(cur&&(phase==='dance'||phase==='rate'||phase==='res')){tDance+=dt;if(phase==='dance')Face.tick(cur.K,dt);DanceHips.pose(cur.K,Math.min(tDance,DUR),cur.P,DUR,cur.f.id);
+  if(cur&&(phase==='dance'||phase==='rate'||phase==='res')){tDance+=dt;if(phase==='dance')Face.tick(cur.K,dt);DanceHips.pose(cur.K,Math.min(tDance,DUR),cur.P,DUR,cur.f.id);danceJig(cur.K,dt);
     if(phase==='dance'){const s=Math.min(DUR,tDance);const mm=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0');$('clock').textContent=mm(s)+' / '+mm(DUR);if(tDance>=DUR){if(replayMode){replayMode=false;results()}else toRate()}}}
   for(const W of CW){W.B.neck_01.quaternion.setFromAxisAngle(new THREE.Vector3(1,0,0),phase==='dance'||phase==='rate'?.07*Math.max(0,Math.sin(tDance*(cur?cur.P.speed:1.5)*Math.PI*2)):0);if(W.pix)W.root.position.y=W.y0+.12*(.5+.5*Math.sin(tAll*3))}
   setCam();R.render(S,cam)}
@@ -293,8 +318,9 @@ function loop(t){frame(t);if(!window.__freeze)requestAnimationFrame(loop)}
 // ---------- 불러오기 ----------
 // 베스·세리나 케이 새 옷 17벌(2026-12-15 댄스게임4, 사용자 "17벌 전부, 댄스게임"): chars/<인물>/outfits/dance_list.json(tools/fit_other.py로 케이 옷을 옮김)
 const girlLists=Promise.all(['bess','ember'].map(c=>fetch('../chars/'+c+'/outfits/dance_list.json').then(r=>r.json()).then(L=>{for(const o of L)GIRLS[c].fits.push({id:o.id,file:c==='bess'?'longtee_game.json':'bikini_game.json',name:o.en||o.name,fit:{...o,heels:o.heels&&o.heels[Math.random()*o.heels.length|0]}})}).catch(()=>{})));
+const NODANCE=['brasuit'];   // 댄스에서 뺀 옷 종류(2026-12-15 사용자: JACKET & BRA 3벌 전체 삭제, 메인 게임 옷장은 그대로)
 const kayList=Promise.all([fetch('../chars/kay/outfits/list.json').then(r=>r.json()),fetch('../chars/kay/outfits/dance_list.json').then(r=>r.json()).catch(()=>[])]).then(([L,L2])=>{L=L.concat(L2);   // dance_list: 댄스 전용 새 옷(3벌 + 2026-12-14 자산5 15벌)(tools/dance_mh_fits.py, 2026-12-14)
-  KAYFITS=L.filter(o=>!o.casinoOnly).map(o=>({...o,heels:o.heels&&o.heels[Math.random()*o.heels.length|0]}))}).catch(()=>{});
+  KAYFITS=L.filter(o=>!o.casinoOnly&&!NODANCE.includes(o.shape)).map(o=>({...o,heels:o.heels&&o.heels[Math.random()*o.heels.length|0]}))}).catch(()=>{});
 Promise.all([kayList,girlLists,Dance.load('kay','hero_game.json'),Dance.load('bess','longtee_game.json'),Dance.load('ember','officer_game.json'),...CROWD.map(c=>Dance.load(c.id,c.file))]).then(([_,__,MK,MB,ME,...MC])=>{
   girls={kay:makeGirl(MK),bess:makeGirl(MB),ember:makeGirl(ME)};
   MC.forEach((M,i)=>{const c=CROWD[i],W=makeGirl(M);W.c=c;W.root.scale.setScalar(c.sc);W.root.rotation.y=Math.PI;if(c.id==='pixie'){wings(W);W.pix=1}

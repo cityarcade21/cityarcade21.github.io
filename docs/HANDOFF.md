@@ -12,6 +12,12 @@
 - 얼굴 사진 찍는 법: Room1009 `?dbg&outfit=slip_01`, K.start() 뒤 `K.fc=true;R9.FACE.w={...};R9.FACE.apply()`, 카메라는 머리뼈 위치로 `K.cam={d:z+.76,y:y+.015,ly:y-.005}`. 후보 값은 `Object.assign(R9.FACE.SET,{...})`로 끼워 넣음
 - **댄스 케이 짧은 옷 구멍(어려운 일 23, 2026-12-14 끝, 배포 요청함)**: 원인은 살 조각(skin)을 여러 옷에서 모은 것 — 조각마다 그 옷에 덮인 자리가 잘려 있어 속옷만 입으면 허리띠 높이·엉덩이 아래가 빔. `tools/dance_mh_fits.py`가 이제 고해상도 케이 몸(room1009/outfits/base.json)에서 게임 몸에 없는 자리(티셔츠·반바지 밑)를 통째로 떠서 씀(6445점). 뒤모습 확인: mh23·mh674·mh295·mh2762·mh3440·mh246. 앞모습은 따로 찍지 않음
 
+## 댄스게임5 → "댄스게임6" 인수인계 (2026-12-15)
+- 브랜치 `claude/sweet-cerf-ya05l9`. 댄스게임5가 한 일(CHANGELOG "댄스게임5" 줄들, 대부분 배포·실제 주소 확인함): 춤 90초, NEXT FIT = 옷·7개 값·음악·표정 모두 무작위, 음악 24곡, 파비콘(사용자 사진), 표정(dance/index.html `XP`·`Face`: 베스 E·D·G·I·J, 케이 A·I, 세리나 C·I, 시안 페이지 `dance/_face.html`), 새 춤 요소 SWAY·DROP·TWIST·FLOW·HANDS(hips.js) + 막대 7개 패널, 아무 버튼 누르면 전체 화면, 가슴·엉덩이 출렁임(`danceJig`, 세리나 가슴·세 사람 엉덩이 뼈는 dance.js `softBones`가 불러올 때 더함), 빈티지 드레스 부츠·밑단, 우주선 제복 허리(`tools/waist_tuck.py`), 베스 후드면 티아라 벗김, JACKET & BRA 댄스에서 뺌, OFF-SHOULDER KNIT 본게임·카지노·댄스·Room1009에서 삭제, 잭 셔츠 어깨 고침(어려운 일 23 브랜치에서 셔츠만 가져옴)
+- **배포 확인 아직**: 마지막 요청 커밋 e0c79bab(가슴 흔들림 50% `JG.g .5`, 잭 셔츠 `chars/jack/outfits/suit.json`). 실제 주소 https://cityarcade21.com/dance/ 에서 `pel:.4,g:.5,`가 보이는지, 잭 셔츠 파일이 저장소와 같은지 확인
+- 사용자가 고르지 않은 것: 픽시는 댄스에 넣지 않음(어린 인물), 딥다크 취소. 세리나 속옷(mh23)에서 가슴 끝 작은 구멍(원래 흠). 댄스 js에 `?v=` 캐시 번호 없음
+- 사용자에게 짧게 인사하고 다음 할 일을 번호 보기로 물어 시작
+
 ## 댄스게임4 → "댄스게임5" 인수인계 (2026-12-15)
 - 브랜치 `claude/sweet-cerf-ya05l9`. 댄스게임4가 한 일(모두 배포 요청함): ① 케이 롱드레스 댄스 종아리 깨짐 고침(0.427, dance.js longW + `_cut`) ② 댄스 베스·세리나에 케이 새 옷 17벌씩(0.429, chars/<bess|ember>/outfits/dance_list.json) ③ 카지노 특별 손님 베스·세리나(0.430, casino/index.html SPECIAL·casino/kay.js girlFit·목소리 casino/voice/bess, af_sarah, 시험 `casino/?special=bess,ember&gfit=mh2762`) ④ 댄스 중 버튼 시안 A(왼쪽 ⟲ FRONT/BACK, 오른쪽 NEXT FIT ▸, 커밋 e6a269c 배포 요청 — 들어갔는지 `git fetch origin main` 후 CHANGELOG로 확인)
 - 실제 주소 확인은 아직 하나도 안 함: https://cityarcade21.com/dance/ (버튼·새 옷), https://cityarcade21.com/casino/?special=bess,ember
