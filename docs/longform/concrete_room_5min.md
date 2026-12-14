@@ -20,8 +20,8 @@
 **DEEPDARK:** Touch it, little one. I dare you.
 ↳ 만져 봐, 꼬맹이. 어디 한번.
 
-*(Deepdark only looks at her. Pixie freezes, trembles, and drops to her knees.)*
-*(딥다크가 쳐다보기만 한다. 픽시가 굳어 덜덜 떨다가 무릎을 꿇는다.)*
+*(Deepdark only looks at her. Pixie freezes, trembles, and drops to her knees, completely dazed.)*
+*(딥다크가 쳐다보기만 한다. 픽시가 굳어 덜덜 떨다가 털썩 무릎을 꿇고 넋이 나간다.)*
 
 *(Behind them, K, Bess and Serena burst out laughing.)*
 *(뒤에서 K, 베스, 세리나가 웃음을 터뜨린다.)*

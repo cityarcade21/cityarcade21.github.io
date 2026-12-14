@@ -7,7 +7,7 @@
 
 - Cast: K (29), Bess (27), Serena (28), Pixie, Deepdark
 - Scenes: 21
-- Estimated runtime: about 10.1 min
+- Estimated runtime: about 10.2 min
 
 ---
 
@@ -17,29 +17,32 @@
 *(Manhattan, night. A rooftop garden. Pixie tiptoes too close to Deepdark's spellbook.)*
 *(맨해튼의 밤, 옥상 정원. 픽시가 딥다크의 마법책 가까이 살금살금 다가간다.)*
 
-**DEEPDARK:** Touch it, little one. I dare you.
-↳ 만져 봐, 꼬맹이. 어디 한번.
+**DEEPDARK:** Hands off the book, little one.
+↳ 책에서 손 떼, 꼬맹이.
 
-*(Deepdark only looks at her. Pixie freezes, trembles, and drops to her knees.)*
-*(딥다크가 쳐다보기만 한다. 픽시가 굳어 덜덜 떨다가 무릎을 꿇는다.)*
+**PIXIE:** I didn't touch it! I swear! On my wings! On BOTH wings!
+↳ 안 만졌어! 진짜야! 내 날개를 걸고! 양쪽 다!
 
-**PIXIE:** I-I wasn't touching it! I was just... breathing near it!
-↳ 아, 안 만졌어! 그냥… 근처에서 숨 쉰 거야!
+*(Deepdark only looks at her. Pixie freezes, trembles, and drops to her knees, completely dazed.)*
+*(딥다크가 쳐다보기만 한다. 픽시가 굳어 덜덜 떨다가 털썩 무릎을 꿇고 넋이 나간다.)*
 
-*(Behind them, K, Bess and Serena burst out laughing.)*
-*(뒤에서 K, 베스, 세리나가 웃음을 터뜨린다.)*
+**BESS:** Why are you shaking? She's barely even looking at you.
+↳ 왜 떨어? 쳐다보지도 않는데.
 
-**BESS:** She knelt. She actually knelt.
-↳ 무릎 꿇었어. 진짜 꿇었어.
+**SERENA:** Relax. She doesn't eat fairies. ...Do you?
+↳ 진정해. 요정은 안 잡아먹어. …안 먹죠?
 
-**SERENA:** Like a tiny knight. With wings.
-↳ 날개 달린 꼬마 기사처럼.
+**K:** Pixie, it's okay. Breathe. Get up.
+↳ 픽시, 괜찮아. 숨 쉬어. 일어나.
 
-**K:** Get up, Pixie. You'll scuff your knees.
-↳ 일어나, 픽시. 무릎 까져.
+*(Pixie barely gets up. Deepdark glances at her again. Pixie drops right back to her knees.)*
+*(픽시가 겨우 일어나는데 딥다크가 다시 쳐다본다. 픽시가 바로 다시 무릎을 꿇는다.)*
 
-**BESS:** Pixie the Brave! Kneeler of Rooftops!
-↳ 용감한 픽시! 옥상의 무릎 꿇는 자!
+*(K, Bess and Serena smirk.)*
+*(K, 베스, 세리나가 살짝 비웃는다.)*
+
+**PIXIE:** Oh, that's funny? Then try a funny fairy spell!
+↳ 웃겨? 그럼 웃긴 요정 마법에 한번 걸려 봐!
 
 ## Scene 2. Pixie's Revenge
 *픽시의 복수*
@@ -86,8 +89,8 @@
 **K:** ...Okay. Now I'm awake.
 ↳ …그래. 이제 깼어.
 
-**BESS:** Where are my clothes? Where is the exit? Where is my dignity?
-↳ 내 옷 어디 갔어? 출구는? 내 품위는?
+**BESS:** Where are my shoes? Where is the exit? Where is my dignity?
+↳ 내 신발 어디 갔어? 출구는? 내 품위는?
 
 **K:** Your dignity left years ago.
 ↳ 네 품위는 몇 년 전에 나갔어.
@@ -134,17 +137,17 @@
 **K:** Hey. It's Pixie's room. Pixie's rules. Not your fault.
 ↳ 야. 픽시 방이야. 규칙도 픽시 거. 네 잘못 아니야.
 
-## Scene 5. No Way Out
-*빠져나갈 틈 없음*
+## Scene 5. No Signal
+*신호 없음*
 
-*(K walks the walls, knocking, palm flat on the concrete.)*
-*(K가 벽을 따라 걸으며 두드리고, 손바닥을 콘크리트에 댄다.)*
+*(K walks the walls holding her phone up high.)*
+*(K가 휴대폰을 높이 들고 벽을 따라 걷는다.)*
 
-**K:** Solid. Every inch. Not one hollow spot.
-↳ 꽉 찼어. 한 뼘도 빈 데가 없어.
+**K:** Zero bars. Not even one.
+↳ 신호 0칸. 한 칸도 없어.
 
-*(Bess sits cross-legged, combing her hair with her fingers.)*
-*(베스는 책상다리로 앉아 손가락으로 머리를 빗는다.)*
+*(Bess sits cross-legged, fixing her lipstick in her phone camera.)*
+*(베스는 책상다리로 앉아 휴대폰 카메라로 립스틱을 고친다.)*
 
 **K:** What are you doing?
 ↳ 뭐 해?
@@ -161,35 +164,35 @@
 *(She says it lightly. For half a second, she doesn't look so sure.)*
 *(가볍게 말하지만, 아주 잠깐 확신 없는 얼굴이 된다.)*
 
-## Scene 6. Dance Break
-*춤 타임*
+## Scene 6. Selfie Time
+*셀카 타임*
 
-*(Hours later. Nothing left to try. Bess stands up and rolls her shoulders.)*
-*(몇 시간 뒤. 더 해 볼 게 없다. 베스가 일어나 어깨를 푼다.)*
+*(Hours later. Nothing left to try. Bess holds up her phone.)*
+*(몇 시간 뒤. 더 해 볼 게 없다. 베스가 휴대폰을 든다.)*
 
-**BESS:** Okay. We have no exit plan. So... dance!
-↳ 좋아. 탈출 계획은 없어. 그러니까… 춤!
+**BESS:** Okay. We have no exit plan. So... selfie!
+↳ 좋아. 탈출 계획은 없어. 그러니까… 셀카!
 
-**K:** Seriously? There's no music.
-↳ 진심이야? 음악도 없잖아.
+**K:** Seriously?
+↳ 진심이야?
 
-**BESS:** Then we hum, darling. Hips first. Princess rules.
-↳ 그럼 흥얼거리면 돼, 자기야. 엉덩이부터. 공주 규칙.
+**BESS:** Content is content, darling. "Trapped But Cute." Episode one.
+↳ 콘텐츠는 콘텐츠야, 자기야. "갇혔지만 귀여움." 1화.
 
-*(They sway their hips, each a little differently. Bess big, Serena slow, K barely. Bess hums off-key.)*
-*(셋이 엉덩이를 흔든다. 조금씩 다르게. 베스는 크게, 세리나는 느리게, K는 겨우. 베스가 음 이탈하며 흥얼거린다.)*
+*(They pose. Cheek pokes, peace signs, a blown kiss. The phone leans on a water bottle, timer on.)*
+*(셋이 포즈를 잡는다. 볼 콕, 브이, 키스 날리기. 휴대폰을 생수병에 기대고 타이머를 켠다.)*
 
-**BESS:** Left! Right! Again!
-↳ 왼쪽! 오른쪽! 한 번 더!
+**BESS:** Pose! Pose! Jump!
+↳ 포즈! 포즈! 점프!
 
-*(For a moment they forget the walls.)*
-*(잠깐 벽을 잊는다.)*
+*(They jump. For a moment they forget the walls.)*
+*(셋이 뛰어오른다. 잠깐 벽을 잊는다.)*
 
-**SERENA:** Loosen up, K.
-↳ 힘 좀 빼, K.
+**SERENA:** Chin up, K.
+↳ 턱 들어, K.
 
-**K:** I am loose. This is loose.
-↳ 빼고 있어. 이게 뺀 거야.
+**K:** My chin is perfect where it is.
+↳ 내 턱은 지금 자리가 완벽해.
 
 **BESS:** A princess needs good lighting. That bulb is an insult.
 ↳ 공주는 조명이 생명이야. 저 전구는 모욕이야.
@@ -203,8 +206,8 @@
 **PIXIE:** Why are they having fun? I locked them up to punish them.
 ↳ 왜 재밌어해? 벌 주려고 가뒀는데.
 
-**PIXIE:** Dancing, too?
-↳ 춤까지 춰?
+**PIXIE:** Matching poses, too?
+↳ 포즈까지 맞추고?
 
 *(She almost smiles. She stops herself.)*
 *(픽시가 웃을 뻔하다가 참는다.)*
@@ -320,8 +323,8 @@
 ## Scene 12. Blame
 *남 탓*
 
-**BESS:** This is your fault, K. You started it. "Get up, Pixie, you'll scuff your knees."
-↳ 네 탓이야, K. 네가 시작했잖아. "일어나, 픽시, 무릎 까져."
+**BESS:** This is your fault, K. You started it. "Get up, Pixie, grass on your knees."
+↳ 네 탓이야, K. 네가 시작했잖아. "일어나, 픽시, 무릎에 풀 묻어."
 
 **K:** You laughed loudest. "Kneeler of Rooftops"?
 ↳ 제일 크게 웃은 건 너야. "옥상의 무릎 꿇는 자"?
@@ -395,7 +398,7 @@
 *(Serena holds on tight. Too tight, for just a friend. K doesn't notice.)*
 *(세리나가 손을 꼭 쥔다. 친구치고는 너무 꼭. K는 눈치채지 못한다.)*
 
-**K:** I never stay anywhere long. You know that. But I'd stay in a box with you two.
+**K:** I don't stay anywhere long. You know that. But I'd stay in a box with you two.
 ↳ 난 어디에도 오래 안 있어. 알잖아. 근데 너희 둘이랑이면 상자 안에도 있을 수 있어.
 
 **SERENA:** That's the nicest terrible thing anyone's said to me.
@@ -416,8 +419,8 @@
 **K:** You're a lot. We like a lot.
 ↳ 과하지. 우린 과한 게 좋아.
 
-**SERENA:** Even without the crown.
-↳ 왕관 없어도 좋아.
+**SERENA:** Without the crown, too.
+↳ 왕관 없어도.
 
 *(Bess blinks fast. She takes Serena's other hand, then reaches across for K's. Three hands, one knot.)*
 *(베스가 눈을 빠르게 깜빡인다. 세리나의 다른 손을 잡고, 건너편 K의 손까지 잡는다. 세 손이 하나로 묶인다.)*
@@ -437,14 +440,14 @@
 *(The light draws a door in the concrete. A real door, with a handle.)*
 *(빛이 콘크리트에 문을 그린다. 손잡이까지 달린 진짜 문.)*
 
-**BESS:** Oh, that is gorgeous. Somebody remember this.
-↳ 와, 저거 예쁘다. 누가 이거 기억해 둬.
+**BESS:** Oh, that is gorgeous. Somebody film this.
+↳ 와, 저거 예쁘다. 누가 이거 찍어.
 
 **K:** Bess.
 ↳ 베스.
 
-**BESS:** Fine. I'll remember it.
-↳ 알았어. 내가 기억할게.
+**BESS:** Fine. I'll film it.
+↳ 알았어. 내가 찍을게.
 
 *(The door opens.)*
 *(문이 열린다.)*
@@ -482,11 +485,11 @@
 **K:** Bess.
 ↳ 베스.
 
-**BESS:** Pixie, you hold the phone. "Trapped But Cute: We Got Out."
-↳ 픽시, 휴대폰은 네가 들어. "갇혔지만 귀여움: 탈출 성공."
+**BESS:** Episode two! "Trapped But Cute: We Got Out."
+↳ 2화! "갇혔지만 귀여움: 탈출 성공."
 
-*(Pixie holds up her phone, the only one among them. Bess, K, Serena and Pixie squeeze together in the doorway.)*
-*(픽시가 휴대폰을 든다. 넷 중에 휴대폰은 그것 하나뿐. 베스, K, 세리나, 픽시가 문간에 꼭 붙어 선다.)*
+*(Bess, K, Serena and Pixie squeeze together in the doorway.)*
+*(베스, K, 세리나, 픽시가 문간에 꼭 붙어 선다.)*
 
 **PIXIE:** Can I be in the middle?
 ↳ 나 가운데 서도 돼?
@@ -500,8 +503,8 @@
 ## Scene 20. Zoom
 *확대*
 
-*(Later. Serena alone on a bench outside. She opens the photo Pixie sent.)*
-*(나중. 밖의 벤치에 세리나 혼자. 픽시가 보내 준 사진을 연다.)*
+*(Later. Serena alone on a bench outside. She opens the photo.)*
+*(나중. 밖의 벤치에 세리나 혼자. 사진을 연다.)*
 
 *(She zooms in. Past Bess, past Pixie. Only K.)*
 *(확대한다. 베스를 지나, 픽시를 지나. K만.)*

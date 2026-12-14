@@ -4,14 +4,18 @@
 
 @ 5,10,20 | Cold Open: The Glare | 오프닝: 그 눈빛
 > Manhattan, night. A rooftop garden. Pixie tiptoes too close to Deepdark's spellbook. // 맨해튼의 밤, 옥상 정원. 픽시가 딥다크의 마법책 가까이 살금살금 다가간다.
-DEEPDARK: Touch it, little one. I dare you. // 만져 봐, 꼬맹이. 어디 한번.
-> Deepdark only looks at her. Pixie freezes, trembles, and drops to her knees. // 딥다크가 쳐다보기만 한다. 픽시가 굳어 덜덜 떨다가 무릎을 꿇는다.
-[10,20] PIXIE: I-I wasn't touching it! I was just... breathing near it! // 아, 안 만졌어! 그냥… 근처에서 숨 쉰 거야!
-> Behind them, K, Bess and Serena burst out laughing. // 뒤에서 K, 베스, 세리나가 웃음을 터뜨린다.
-[10,20] BESS: She knelt. She actually knelt. // 무릎 꿇었어. 진짜 꿇었어.
-[10,20] SERENA: Like a tiny knight. With wings. // 날개 달린 꼬마 기사처럼.
-K: Get up, Pixie. You'll get grass on your knees. // 일어나, 픽시. 무릎에 풀 묻어.
-[10,20] BESS: Pixie the Brave! Kneeler of Rooftops! // 용감한 픽시! 옥상의 무릎 꿇는 자!
+[5] DEEPDARK: Touch it, little one. I dare you. // 만져 봐, 꼬맹이. 어디 한번.
+[10,20] DEEPDARK: Hands off the book, little one. // 책에서 손 떼, 꼬맹이.
+[10,20] PIXIE: I didn't touch it! I swear! On my wings! On BOTH wings! // 안 만졌어! 진짜야! 내 날개를 걸고! 양쪽 다!
+> Deepdark only looks at her. Pixie freezes, trembles, and drops to her knees, completely dazed. // 딥다크가 쳐다보기만 한다. 픽시가 굳어 덜덜 떨다가 털썩 무릎을 꿇고 넋이 나간다.
+[5] > Behind them, K, Bess and Serena burst out laughing. // 뒤에서 K, 베스, 세리나가 웃음을 터뜨린다.
+[10,20] BESS: Why are you shaking? She's barely even looking at you. // 왜 떨어? 쳐다보지도 않는데.
+[10,20] SERENA: Relax. She doesn't eat fairies. ...Do you? // 진정해. 요정은 안 잡아먹어. …안 먹죠?
+[5] K: Get up, Pixie. You'll get grass on your knees. // 일어나, 픽시. 무릎에 풀 묻어.
+[10,20] K: Pixie, it's okay. Breathe. Get up. // 픽시, 괜찮아. 숨 쉬어. 일어나.
+[10,20] > Pixie barely gets up. Deepdark glances at her again. Pixie drops right back to her knees. // 픽시가 겨우 일어나는데 딥다크가 다시 쳐다본다. 픽시가 바로 다시 무릎을 꿇는다.
+[10,20] > K, Bess and Serena smirk. // K, 베스, 세리나가 살짝 비웃는다.
+[10,20] PIXIE: Oh, that's funny? Then try a funny fairy spell! // 웃겨? 그럼 웃긴 요정 마법에 한번 걸려 봐!
 
 @ 5,10,20 | Pixie's Revenge | 픽시의 복수
 > Pixie stands, cheeks burning. Her broken wings twitch. // 픽시가 일어난다. 볼이 빨갛다. 다친 날개가 파르르 떨린다.

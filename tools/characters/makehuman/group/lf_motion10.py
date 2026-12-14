@@ -28,11 +28,15 @@ def v10():
         A(2.8, cam=FRC((1.6, 1.3, 2.2), [[-0.3, 1.6, -0.15], [0.9, 1.8, -0.35], [-0.3, 0, -0.15], [0.9, 0, -0.35]], 1.25), p={3: Q(PXR, None, lean=(8, 0, 0))}, lk={3: [0.85, 0.95, -0.25]}, mh={2: 'model'}),
         X(1, 0, cam=AIMC(4, 1.0, 0.3), p={4: Q(DDB, None, 'glare')}, to=3),
         X(1, 1, cam=AIMC(3, 1.0, -0.3, fov=32), p={3: Q(LA('STOP'), RA('STOP'), lean=(-4, 0, 0))}, shake={3: 1.6}, to=4),
-        A(1.6, cam=wide1, yo={3: KNEELU}, fh={3: 1.0}, lk={3: [0.6, 0.3, -0.3]}, shake=laugh, mh={0: 'laugh', 1: 'happy'}),
-        X(1, 2, cam=AIMC(1, 1.0, 0.3), p={1: Q(LA('POINTF'), None, (('smug', 0.8), ('wide', 0.3)))}, lk={0: WTF(px, 1.0), 2: WTF(px, 1.0)}, shake={0: 2.0, 2: 2.0}),
-        X(1, 3, cam=AIMC(2, 1.0, 0.25), p={2: Q(LA('SHUSH'), None, 'smug')}, to=3, shake={1: 2.0}),
-        X(1, 4, cam=AIMC(0, 1.05, 0.3), p={0: Q(LA('HIPR'), RA('POINTF'), 'smug')}, to=3),
-        X(1, 5, cam=wide1, p={1: Q(BA('ARMSUPV')[0], BA('ARMSUPV')[1], (('smug', 1),))}, shake={0: 2.5, 2: 2.5}, to=3, mh={2: 'ohmy'}),
+        A(1.6, cam=wide1, yo={3: KNEELU}, fh={3: 1.0}, p={3: Q(None, None, 'wide')}, lk={3: [0.6, 0.3, -0.3]}),   # 털썩 무릎, 넋 나감
+        X(1, 2, cam=AIMC(1, 1.0, 0.3), p={1: Q(LA('PALMSUP'), None, (('smug', 0.5), ('wide', 0.4)))}, lk={0: WTF(px, 1.0), 2: WTF(px, 1.0)}, to=3),
+        X(1, 3, cam=AIMC(2, 1.0, 0.25), p={2: Q(LA('HIPR'), None, 'smug')}, to=4),
+        X(1, 4, cam=AIMC(0, 1.05, 0.3), p={0: Q(None, RA('OFFER'), 'neutral')}, to=3),
+        A(1.3, cam=wide1, yo={3: None}, fh={3: 1.45}, p={3: Q(None, None, 'wide')}, lk={3: [-0.9, 1.6, -1.7]}),   # 겨우 일어남
+        A(1.0, cam=AIMC(4, 1.0, 0.3), p={4: Q(DDB, None, 'glare')}, to=3),   # 딥다크가 다시 쳐다봄
+        A(1.2, cam=wide1, yo={3: KNEELU}, fh={3: 1.0}, p={3: Q(None, None, 'wide')}, lk={3: [0.6, 0.3, -0.3]}, shake={3: 1.6}),   # 바로 다시 무릎
+        A(1.6, cam=wide1, shake={0: 0.8, 1: 0.8, 2: 0.8}, p={0: Q(LA('HIPR'), None, 'smug'), 1: Q(BA('CROSS')[0], BA('CROSS')[1], 'smug'), 2: Q(None, None, 'smug')}),   # 셋이 살짝 비웃음
+        X(1, 5, cam=FRC((0.55, 1.15, -2.4), [[-0.15, 1.25, -0.15], [-0.15, 0.0, -0.15], [-0.5, 1.2, -1.2]], 1.15), p={3: Q(LA('HIPR'), RA('HIPR'), 'frown')}, to=1),
     ], "SET('roof');WINGS(3,1);" + BOOK, base, fh={3: 1.45}, clothed=True)
     # 2 픽시의 복수
     px2 = [1.0, 0.3, -110]; tri2 = {0: [-0.7, -0.2, 70], 1: [-0.3, -0.6, 60], 2: [-0.75, -0.95, 55]}

@@ -315,6 +315,7 @@ for sc in SC:
     for b in sc['beats']:
         b['prev'] = (dict(pl), {i: ps[i] for i in ps})
         pl.update(b.get('place', {})); yo.update(b.get('yo', {})); fh.update(b.get('fh', {}))
+        yo = {k: v for k, v in yo.items() if v is not None}   # yo={사람: None}이면 다시 섬(2026-12-14 단셀10)
         for i, p in b.get('p', {}).items(): ps[i] = p
         b['pl'] = dict(pl); b['ps'] = dict(ps); b['yoS'] = dict(yo); b['fhS'] = dict(fh)
         b['cut'] = bool(b.get('place')) or bool(b.get('yo'))
