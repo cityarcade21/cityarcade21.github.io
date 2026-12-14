@@ -7,7 +7,7 @@
 ## 자산4 진행 (2026-12-14 15시 50분)
 - 앞 배포(be14b70) 실제 주소 반영 확인함(`?dbg&outfit=mh12` 케이 옷 보임)
 - ①② 끝: 신발 44·모자 37·장신구 37·보석 22·장갑 15 = 155개 → `room1009/outfits/mh/`(`?outfit=mh<번호>`, 이름표 `cloth_lib/acclab.txt` H01~L15, 신발은 noBase slippers). 3735·3736·3739 신발은 자료실 404. 방법 `cloth_lib/README.md` 끝 절
-- ③④ 묶음 사진 보냄(조절값 T001~T323, 피부·눈썹·속눈썹·손톱 S001~S152, 도구 `tools/characters/makehuman/morph_lib/`). **사용자 답 기다림**: 넣는 방식·번호
+- ③④ 끝(사용자 ③1·④1 "전부 넣되 주소로만"): `room1009/?morph=T001~T323`(얼굴·몸 모양), `?skin=S001~S152`(피부·눈썹·속눈썹·손톱). 번호표·방법 `tools/characters/makehuman/morph_lib/README.md`
 - 자료실은 빨리 받으면 429를 줌(README에 적음)
 
 ## 자산3 → "자산4" 인수인계 (2026-12-14, 자산3 대화가 약 20만 토큰이 되어 넘김)
