@@ -1231,3 +1231,4 @@
 - 2026-12-14 자산3: MakeHuman 머리 37개(CC0)를 케이에게 씌워 보는 도구(tools/characters/makehuman/hair_lib), 묶음 사진 보냄
 - 2026-12-14 자산3: MakeHuman 옷 211개(CC0)를 케이에게 입혀 보는 도구(tools/characters/makehuman/cloth_lib), 묶음 사진 A~G 보냄
 - 2026-12-14 자산3: MakeHuman 옷 211벌을 Room1009 케이 옷으로(room1009/outfits/mh, ?outfit=mh<번호>로만, 무작위 옷 아님)
+- 2026-12-14 자산4: Room1009 케이 MakeHuman 신발·모자·장신구·보석·장갑 155개 추가(outfits/mh, ?outfit=mh<번호>, 무작위 옷 아님)

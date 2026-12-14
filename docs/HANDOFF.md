@@ -4,6 +4,12 @@
 2026-12-04에 사용량을 줄이려고 짧게 나눴습니다. **이 문서만 읽고 시작하고, 아래 "주제별 문서"는 그 주제를 고칠 때만 읽습니다.**
 
 
+## 자산4 진행 (2026-12-14 15시 50분)
+- 앞 배포(be14b70) 실제 주소 반영 확인함(`?dbg&outfit=mh12` 케이 옷 보임)
+- ①② 끝: 신발 44·모자 37·장신구 37·보석 22·장갑 15 = 155개 → `room1009/outfits/mh/`(`?outfit=mh<번호>`, 이름표 `cloth_lib/acclab.txt` H01~L15, 신발은 noBase slippers). 3735·3736·3739 신발은 자료실 404. 방법 `cloth_lib/README.md` 끝 절
+- ③④ 묶음 사진 보냄(조절값 T001~T323, 피부·눈썹·속눈썹·손톱 S001~S152, 도구 `tools/characters/makehuman/morph_lib/`). **사용자 답 기다림**: 넣는 방식·번호
+- 자료실은 빨리 받으면 429를 줌(README에 적음)
+
 ## 자산3 → "자산4" 인수인계 (2026-12-14, 자산3 대화가 약 20만 토큰이 되어 넘김)
 - 브랜치 `claude/wonderful-clarke-ks904t`. 자산3이 한 일: ① 표정 43개 → `room1009/face_mh.js`(FACE.SET.mh_<번호>·A01~B21, `?face=A01`) ② 머리 37개 케이에게 씌운 사진(사용자 "그대로 두기", 도구 `tools/characters/makehuman/hair_lib`) ③ 옷 211벌 → Room1009 케이 옷 `room1009/outfits/mh/`(`?outfit=mh<번호>`로만, 무작위 옷 아님. 도구·방법 `tools/characters/makehuman/cloth_lib/README.md`). 배포 요청 보냄(커밋 be14b70, 배포 세션) — **실제 주소 반영 확인 아직**(`https://cityarcade21.com/room1009/?outfit=mh12`)
 - **자산4 할 일(사용자 선택 "5 전부 다 하기")**: 자료실 CC0 ① 신발·양말 47개(category `Shoes/Boots/Socks`) ② 모자·장신구·보석·장갑 약 110개(`Hat/Helmet` 37, `Accessory` 37, `Jewelry`, `Gloves` 15 등) ③ 얼굴·몸 조절값 326개(type `target`) ④ 피부·눈썹·속눈썹·손톱 약 155개(type `skin` 127 등, category `Eyebrows`·`Eyelashes`·`Nails`)
