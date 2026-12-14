@@ -1229,3 +1229,4 @@
 - 2026-12-14 자산2: 0.413 배포 실제 주소 확인(teeth2.jpg 같음). 이 모양 후보 14개 보여 줌 → 사용자 '지금 그대로'. 자산3으로 넘김
 - 2026-12-14 자산3: MakeHuman 표정 43개(CC0)를 Room1009 표정 모음으로 넣음(room1009/face_mh.js, FACE.SET.mh_<번호>·A01~B21, 시험 ?face=A01)
 - 2026-12-14 자산3: MakeHuman 머리 37개(CC0)를 케이에게 씌워 보는 도구(tools/characters/makehuman/hair_lib), 묶음 사진 보냄
+- 2026-12-14 자산3: MakeHuman 옷 211개(CC0)를 케이에게 입혀 보는 도구(tools/characters/makehuman/cloth_lib), 묶음 사진 A~G 보냄
