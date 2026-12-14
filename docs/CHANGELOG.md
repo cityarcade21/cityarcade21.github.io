@@ -1251,3 +1251,4 @@
 - 2026-12-14 댄스게임2: 새 옷 허벅지 맨 위·골반 옆 살 빈틈 고침(칵테일·바니 살 조각 더함, 옷 밑 살 숨김을 '바깥으로 쏜 선이 옷에 닿을 때'로 바꿔 밑단 아래 살은 남김)
 - 2026-12-14 댄스게임2: 새 옷은 사용자 선택 4벌만(16 빈티지 mh2762·19 산타 드레스 mh3606·20 우주선 제복 mh1239·25 플러그수트 mh3239), 나머지 21벌 파일 지움(tools/dance_mh_fits.py KEEP)
 - 댄스게임3 2026-12-14: 본게임 케이 옷장(chars/kay/outfits/list.json)·Room1009 옷장(room1009/outfits/list.json)에 빈티지 드레스(mh2762)·산타 드레스(mh3606)·우주선 제복(mh1239)·플러그수트(mh3239) 추가, 카드 사진 img/outfits/kay_mh*.webp
+- 댄스게임3 2026-12-14: 세리나 새 옷 3벌(빈티지·산타 드레스·우주선 제복, 사용자 "베스는 0개 세리나는 123") chars/ember/outfits/(tools/fit_other.py로 케이 옷을 옮김) + index.html emberPick(제복·코트·새 옷 중 하나, 새 옷은 bikini_game.json 몸) + img/outfits/ember_mh*.webp
