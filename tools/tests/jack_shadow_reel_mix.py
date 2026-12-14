@@ -16,9 +16,9 @@ def step():
 for k,e in enumerate(J['times']):
   pan=(-.25 if 'l' in e['n'][:2] or e['n'].startswith(('jab','bjab','lhook','lupper')) else .25)
   if e['strike'] is not None:
-    add(whoosh(.15 if 'jab' in e['n'] else .2,600+60*(k%5),3800),e['strike']-.05,pan,.055);add(huff(),e['strike']-.02,0,.22)
+    add(whoosh(.15 if 'jab' in e['n'] else .2,600+60*(k%5),3800),e['strike']-.05,pan,.0275);add(huff(),e['strike']-.02,0,.11)   # 2026-12-15 사용자: 펀치 소리 50%
   if e['weave']:add(whoosh(.35,300,1500),e['t']+e['d']*.2,0,.03)
-for s in J.get('steps',[]):add(step(),s+.1,0,.3)   # 발 디딤(영상의 스텝 끝 무렵)
+# 발 디딤 소리는 뺌(2026-12-15 사용자 '걸을 때 나는 소리 삭제')
 amb=bp(rng.standard_normal(n),60,900);amb=amb/np.abs(amb).max()*.06*(1+.3*np.sin(np.linspace(0,9,n)));L+=amb;R+=np.roll(amb,900)
 bt=60/100;t=np.arange(int(.18*SR))/SR;kick=np.sin(2*np.pi*(55+90*np.exp(-t*30))*t)*np.exp(-t*18);hat=bp(rng.standard_normal(int(.05*SR)),6000,12000)*np.exp(-np.arange(int(.05*SR))/SR*80)
 b=0.0
