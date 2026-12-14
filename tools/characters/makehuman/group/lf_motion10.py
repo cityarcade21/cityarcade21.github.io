@@ -28,7 +28,7 @@ def v10():
         A(2.8, cam=FRC((1.6, 1.3, 2.2), [[-0.3, 1.6, -0.15], [0.9, 1.8, -0.35], [-0.3, 0, -0.15], [0.9, 0, -0.35]], 1.25), p={3: Q(PXR, None, lean=(8, 0, 0))}, lk={3: [0.85, 0.95, -0.25]}, mh={2: 'model'}),
         X(1, 0, cam=AIMC(4, 1.0, 0.3), p={4: Q(DDB, None, 'glare')}, to=3),
         X(1, 1, cam=AIMC(3, 1.0, -0.3, fov=32), p={3: Q(LA('STOP'), RA('STOP'), lean=(-4, 0, 0))}, shake={3: 1.6}, to=4),
-        A(1.6, cam=wide1, yo={3: KNEELU}, fh={3: 1.0}, lk={3: [0.6, 0.3, -0.3]}, shake=laugh),
+        A(1.6, cam=wide1, yo={3: KNEELU}, fh={3: 1.0}, lk={3: [0.6, 0.3, -0.3]}, shake=laugh, mh={0: 'laugh', 1: 'happy'}),
         X(1, 2, cam=AIMC(1, 1.0, 0.3), p={1: Q(LA('POINTF'), None, (('smug', 0.8), ('wide', 0.3)))}, lk={0: WTF(px, 1.0), 2: WTF(px, 1.0)}, shake={0: 2.0, 2: 2.0}),
         X(1, 3, cam=AIMC(2, 1.0, 0.25), p={2: Q(LA('SHUSH'), None, 'smug')}, to=3, shake={1: 2.0}),
         X(1, 4, cam=AIMC(0, 1.05, 0.3), p={0: Q(LA('HIPR'), RA('POINTF'), 'smug')}, to=3),
@@ -131,7 +131,7 @@ def v10():
         if not (3 <= bi <= 11): return ""
         t = sc.get('_t', bt) - sc['beats'][3]['t0'] if 't0' in sc['beats'][3] else sc.get('_t', bt)
         for i in range(3): ps[i]['kneeL'] = 0; ps[i]['kneeR'] = 0; ps[i]['hip'] = 0
-        return ''.join("HIPDANCE(%d,%.3f,%s);" % (i, t + 0.37 * i, json.dumps(o)) for i, o in HIPP.items()) + "THIGHHAND(1,{side:0.05,gap:0.02});THIGHHAND(2,{f:0.08,side:0.5,gap:0.02});"   # 베스 손(허벅지 앞, 후보 A)·세리나 손(골반 앞~허벅지 시작, 후보 C)을 춤 뒤 살에 붙임
+        return ''.join("HIPDANCE(%d,%.3f,%s);" % (i, t + 0.37 * i, json.dumps(o)) for i, o in HIPP.items()) + (os.environ.get('KWAIST') and "THIGHHAND(0,%s);" % os.environ['KWAIST'] or "") + "THIGHHAND(1,{side:0.05,gap:0.02});THIGHHAND(2,{f:0.08,side:0.5,gap:0.02});"   # 베스 손(허벅지 앞, 후보 A)·세리나 손(골반 앞~허벅지 시작, 후보 C)을 춤 뒤 살에 붙임
     lk3 = {0: mid3, 1: mid3, 2: mid3}
     SCN('6 춤 타임', G3, [
         X(6, 0, cam=AIMC(1, 1.0, 0.3, fov=32), p={1: BPH}, lk={1: [0.0, 1.5, 1.6]}),
@@ -147,7 +147,7 @@ def v10():
         A(1.3, cam=AIMC(0, 0.9, 0.25, fov=34), p=DARM2, lk=lk3),                                                # 케이 가까이
         A(1.6, cam=FIX((-1.7, 0.5, 1.6), (0.0, 0.95, 0.0), 46, 0.05), p=DARM, lk=lk3),                        # 낮은 각도 비스듬히
         A(1.4, cam=FIX((-0.4, 1.05, -1.8), (0.0, 0.85, 0.2), 44, 0.04), p=DARM2, lk=lk3),                     # 뒤 비스듬히
-        X(6, 4, cam=AIMC(2, 1.0, -0.25), p={0: Q(None, None, 'aloof'), 1: Q(LA('HIPR'), None, 'smug'), 2: Q(None, RA('HIPR'), 'smug')}, to=0),
+        X(6, 4, cam=AIMC(2, 1.0, -0.25), p={0: Q(None, None, 'aloof'), 1: Q(LA('HIPR'), None, 'smug'), 2: Q(None, RA('HIPR'), 'smug')}, to=0, mh={0: 'atease'}),
         X(6, 5, cam=AIMC(0, 1.0, 0.25), p={0: Q(LA('HIPR'), None, 'aloof', extra=(0, -6, 0))}, to=2),
         X(6, 6, cam=AIMC(1, 1.0, 0.3, fov=32), p={1: Q(LA('HIPR'), RA('POINTUP'), 'annoy')}, lk={1: [0.0, 1.95, 1.2]}),
     ], "SET('room');", {0: Q(), 1: BPH, 2: Q()}, fx=fx6, wide=selw)
@@ -215,7 +215,7 @@ def v10():
         X(11, 0, cam=AIMC(1, 0.9, 0.2, fov=34), p={1: Q(BA('PLEAD')[0], BA('PLEAD')[1], 'wide')}, lk={0: [-1.4, 1.5, -0.5]}),
         X(11, 1, cam=AIMC(0, 0.9, -0.2, fov=34), p={0: Q(LA('GUARD'), None, 'wide')}, lk={0: [-1.4, 1.5, -0.5]}),
         X(11, 2, cam=AIMC(2, 0.9, 0.2, fov=34), p={2: Q(None, RA('STOP'), 'frown')}, lk={2: [1.4, 1.4, -0.4]}),
-        A(1.4, cam=w9, p={1: Q(BA('EARSCOVER')[0], BA('EARSCOVER')[1], 'wide')}),
+        A(1.4, cam=w9, p={1: Q(BA('EARSCOVER')[0], BA('EARSCOVER')[1], 'wide')}, mh={0: 'embarrassed', 2: 'sidelook'}),
     ], "", {i: Q() for i in range(3)}, fx=fx11, wide=w9)
     # 12 남 탓: 베스가 돌아섬(방 0.8)
     bp12 = [0.45, -0.2, -150]; kp12 = [-0.35, 0.2, 120]; sp12 = [-1.0, -1.1, 40]
@@ -227,7 +227,7 @@ def v10():
         X(12, 3, cam=AIMC(0, 1.0, -0.25), p={0: Q(None, None, 'sad')}, to=1),
         X(12, 4, cam=AIMC(1, 1.0, 0.25), p={1: Q(BA('CROSS')[0], BA('CROSS')[1], 'sad')}, lk={1: W(bp12, [0.4, 1.3, 1.5])}),
         X(12, 5, cam=AIMC(0, 1.0, -0.25), p={0: Q(None, RA('OFFER'), 'sad')}, to=1),
-        X(12, 6, cam=w12, p={1: Q(BA('CROSS')[0], BA('CROSS')[1], (('sad', 0.8), ('frown', 0.4)), extra=(10, 0, 0))}, lk={1: W(bp12, [0.2, 1.4, 1.5])}),
+        X(12, 6, cam=w12, p={1: Q(BA('CROSS')[0], BA('CROSS')[1], (('sad', 0.8), ('frown', 0.4)), extra=(10, 0, 0))}, lk={1: W(bp12, [0.2, 1.4, 1.5])}, mh={0: 'shoulder'}),
         A(2.0, cam=w12, place={1: [0.45, -0.2, 30]}, p={1: Q(BA('CROSS')[0], BA('CROSS')[1], 'sad')}, lk={1: [1.0, 1.4, 1.5]}),
         A(1.6, cam=AIMC(0, 0.9, 0.5, fov=32, push=0.08), p={0: Q(None, RA('OFFER'), (('sad', 0.8), ('wide', 0.2)))}, lk={0: WTF([0.45, -0.2, 30], 1.56)}),
     ], "SET('room',{s:0.8,bulb:0.7});", {0: Q(None, None, 'sad'), 1: Q(), 2: Q(None, None, 'sad')}, yo={2: SITB}, fh={2: 0.85})
