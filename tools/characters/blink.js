@@ -43,5 +43,14 @@ function setup(M,geos){
 // 시각 t에 감은 정도. seed마다 2~5초 간격(가끔 두 번 연달아), 한 번에 0.16초(빨리 감고 조금 천천히 뜸)
 function at(t,seed){let s=(seed||1)*9301+49297,x=.3+((s%233280)/233280)*1.5;const rnd=()=>{s=(s*9301+49297)%233280;return s/233280};
   while(x<t+1){const d=t-x;if(d>=0&&d<.16)return d<.06?sm(0,.06,d):1-sm(.06,.16,d);x+=rnd()<.15?.28:2+rnd()*3}return 0}
-const api={setup,at};if(typeof window!=='undefined')window.Blink=api;if(typeof module!=='undefined')module.exports=api;
+
+/* 눈동자 돌리기(2026-12-14 비키니10 "시선처리"): 눈알(eyes) 점을 눈마다 맞춘 구의 가운데를 축으로 돌린다. 고개보다 먼저, 빨리 움직이는 데 쓴다.
+   const ey=Blink.eyes(M,eyesGeo); ey.set(좌우 각도(도, +는 인물의 왼쪽=+x), 위아래 각도(도, +는 위)) */
+function fit(q){const N=[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]],y=[0,0,0,0];for(const p of q){const r=[2*p[0],2*p[1],2*p[2],1],b=p[0]*p[0]+p[1]*p[1]+p[2]*p[2];for(let a=0;a<4;a++){y[a]+=r[a]*b;for(let c=0;c<4;c++)N[a][c]+=r[a]*r[c]}}
+  for(let i=0;i<4;i++)for(let k=i+1;k<4;k++){const f=N[k][i]/N[i][i];for(let c=i;c<4;c++)N[k][c]-=f*N[i][c];y[k]-=f*y[i]}const x=[0,0,0,0];for(let i=3;i>=0;i--){let s=y[i];for(let c=i+1;c<4;c++)s-=N[i][c]*x[c];x[i]=s/N[i][i]}return x.slice(0,3)}
+function eyes(M,geo){const me=M.meshes.find(q=>q.name==='eyes');if(!me||!geo)return null;const A=geo.attributes.position,o0=A.array.slice(),side=me.pos.map(p=>p[0]>0?1:0),C=[0,1].map(s=>fit(me.pos.filter((p,i)=>side[i]===s)));
+  // 눈알 점과 geometry 점의 차이(모양 바꿈이 들어간 경우)는 그대로 두고, 돌림 축만 맞춘 가운데를 씀
+  const ey={y:0,p:0,set(yd,pd){if(Math.abs(yd-ey.y)<.05&&Math.abs(pd-ey.p)<.05)return;ey.y=yd;ey.p=pd;const a=A.array,cy=Math.cos(yd*Math.PI/180),sy=Math.sin(yd*Math.PI/180),cp=Math.cos(pd*Math.PI/180),sp=Math.sin(pd*Math.PI/180);
+    for(let i=0;i<side.length;i++){const c=C[side[i]],k=i*3;let x=o0[k]-c[0],y=o0[k+1]-c[1],z=o0[k+2]-c[2];const y2=y*cp+z*sp,z2=-y*sp+z*cp;y=y2;z=z2;const x2=x*cy+z*sy,z3=-x*sy+z*cy;a[k]=x2+c[0];a[k+1]=y+c[1];a[k+2]=z3+c[2]}A.needsUpdate=true}};return ey}
+const api={setup,at,eyes};if(typeof window!=='undefined')window.Blink=api;if(typeof module!=='undefined')module.exports=api;
 })();

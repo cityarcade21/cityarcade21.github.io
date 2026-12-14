@@ -13,7 +13,7 @@ module.exports=(cam,W12)=>[
  {id:'a04',say:[['a04',.3]],cam:cam(6,15,-8,-1,12,20,36),push:.06,people:[
    ['ember','folded',3,9.2,0,{face:0}],['bess','angry',-3,22,180,{face:0}],['pixie','point',1.5,23,180,{face:0}]]},
  // 5 픽시 눈 시점: 세리나가 몰래 속삭임
- {id:'a05',say:[['a05',.25]],cam:cam(0,13,33,0,13.8,18,34),push:.1,people:[['ember','wink',0,18,0,{face:.6}]]},
+ {id:'a05',pov:1,say:[['a05',.25]],cam:cam(0,13,33,0,13.8,18,34),push:.1,people:[['ember','wink',0,18,0,{face:.6}]]},
  // 6 전신: 픽시 깡충
  {id:'a06',say:[['a06',.25]],cam:cam(-4,8,52,0,8.5,16,30),push:.06,people:[['pixie','excited',0,16,-8,{}]]},
  // 7 두 명: 케이와 베스
@@ -22,7 +22,7 @@ module.exports=(cam,W12)=>[
  // 8 픽시 근접(아래에서): 손 들고 자원
  {id:'a08',say:[['a08',.3]],cam:cam(1,11.5,32,0,12.5,16,28),push:.08,people:[['pixie','pointup',0,16,-6,{face:.6}]]},
  // 9 픽시 눈 시점: 폰 화면(집계 중) 너머로 의심하는 셋
- {id:'a09',say:[['a09',.3]],cam:cam(0,13,-14,0,10,22,40),push:.04,fx:[{k:'phone',t0:0,t1:2,top:385,scale:.7,rot:-4,sub:'집계 중…',rows:[['Pixie','#ff6fb5',0,12000],['Bess','#e8c14a',0,0],['Serena','#e03040',0,0],['Kay','#9aa4b8',0,0]]}],people:[
+ {id:'a09',pov:1,say:[['a09',.3]],cam:cam(0,13,-14,0,10,22,40),push:.04,fx:[{k:'phone',t0:0,t1:2,top:385,scale:.7,rot:-4,sub:'집계 중…',rows:[['Pixie','#ff6fb5',0,12000],['Bess','#e8c14a',0,0],['Serena','#e03040',0,0],['Kay','#9aa4b8',0,0]]}],people:[
    ['bess','folded',-5.5,22,180,{face:0}],['kay','think',0,23,180,{face:0}],['ember','listen',5.5,22,180,{face:0}]]},
  // 10 베스 어깨 너머 시점: 등 돌린 픽시 머리 옆으로 폰 화면, 픽시 표만 계속 오름
  {id:'a10',say:[['a10',.25]],cam:cam(-1,16.5,-8,1,11,18,40),push:.08,fx:[{k:'phone',t0:0,t1:1.6,top:230,scale:.8,rot:6,dx:45,sub:'집계 중…',rows:[['Pixie','#ff6fb5',12000,29998],['Bess','#e8c14a',0,0],['Serena','#e03040',0,0],['Kay','#9aa4b8',0,0]]}],people:[
@@ -35,7 +35,7 @@ module.exports=(cam,W12)=>[
  // 13 픽시 근접: 윙크
  {id:'a13',say:[['a13',.25]],cam:cam(0,13.8,33,1,12.7,16,28),push:.1,people:[['pixie','wink',0,16,6,{face:.7}]]},
  // 14 픽시 눈 시점(아래에서 올려봄): 노려보는 셋
- {id:'a14',say:[['a14',.3]],cam:cam(0,11,40,0,14,17,44),push:.06,people:[
+ {id:'a14',pov:1,say:[['a14',.3]],cam:cam(0,11,40,0,14,17,44),push:.06,people:[
    ['bess','angry',-3.6,18,12,{face:.6}],['kay','folded',0,17,0,{face:.6}],['ember','bothhips',3.6,18,-12,{face:.6}]]},
  // 15 옆에서 전신: 물가로 몰리는 픽시
  {id:'a15',say:[['a15',.3]],cam:cam(44,9,15,0,8,14.5,32),push:.06,people:[
