@@ -215,7 +215,8 @@ $('turn').addEventListener('click',()=>{front=!front;paintTurn();if(cur)cur.K.ro
 $('nextfit').addEventListener('click',async()=>{if(!cur||fitBusy||phase!=='dance')return;const c=cur.c,L=c==='kay'?KAYFITS:GIRLS[c].fits;if(!L||!L.length)return;
   const i=L.findIndex(o=>o.id===cur.f.id);let j=Math.floor(Math.random()*L.length);if(L.length>1)while(j===i)j=Math.floor(Math.random()*L.length);const f=c==='kay'?withAcc(L[j],[]):L[j];   // 다음 옷 무작위(2026-12-15 사용자 요청)
   fitBusy=true;$('nextfit').classList.add('off');
-  try{const M=await loadGirl(c,f);if(cur&&cur.c===c&&phase==='dance'){const K=makeGirl(M);K.root.rotation.y=front?0:Math.PI;S.remove(cur.K.root);S.add(K.root);cur.K=K;cur.f=f;$('fitname').textContent=fitLabel(c,f);$('accname').style.display='none'}}catch(e){console.warn('nextfit',e)}
+  try{const M=await loadGirl(c,f);if(cur&&cur.c===c&&phase==='dance'){const K=makeGirl(M);K.root.rotation.y=front?0:Math.PI;S.remove(cur.K.root);S.add(K.root);cur.K=K;cur.f=f;$('fitname').textContent=fitLabel(c,f);$('accname').style.display='none';
+    const P=nextParams(c);cur.P=P;$('vsp').textContent=P.speed.toFixed(2);$('bsp').style.width=((P.speed-1.4)/.3*100)+'%';$('vbo').textContent=P.bounce.toFixed(2);$('bbo').style.width=(P.bounce*100)+'%';music(P.speed,DUR-tDance+60)/* 다음 옷이면 스피드·바운스·음악도 새로(2026-12-15 사용자 요청) */}}catch(e){console.warn('nextfit',e)}
   fitBusy=false;$('nextfit').classList.remove('off')});
 function toRate(){phase='rate';show('s3');rate=0;paintStars();$('next').classList.add('off');$('rinfo').textContent='SPEED '+cur.P.speed.toFixed(2)+' · BOUNCE '+cur.P.bounce.toFixed(2);
   const B=best(cur.c);$('bestso').textContent=B?'BEST SO FAR · '+GIRLS[cur.c].name+' '+B.s.toFixed(2)+' / '+B.b.toFixed(2)+' · ★'+B.r:'';$('next').textContent='NEXT DANCE'}
