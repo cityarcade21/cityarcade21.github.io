@@ -38,7 +38,8 @@ RM=move(RP)
 # 바탕 몸 표면을 촘촘히 찍은 점(면마다 15점) → 메울 맨몸 면 중 꼭짓점·변 가운데·무게중심 하나라도 표면에서 HOLE 넘게 떨어진 면만
 bw=np.array([(a/4,b/4,1-a/4-b/4) for a in range(5) for b in range(5-a)]);bs=cKDTree(np.einsum('kj,fjd->fkd',bw,BP[BF]).reshape(-1,3))
 fw=np.array([(1,0,0),(0,1,0),(0,0,1),(.5,.5,0),(0,.5,.5),(.5,0,.5),(1/3,1/3,1/3)]);db,_=bs.query(np.einsum('kj,fjd->fkd',fw,RM[RF]).reshape(-1,3))
-fill_f=RF[(db.reshape(len(RF),-1)>float(os.environ.get("HOLE",.03))).any(1)]
+FULL=ch=='bess'   # 베스: 바탕 몸이 군데군데 비고 모양이 달라 메운 살과 겹쳐 얼룩 → 머리·손·발만 바탕 몸, 나머지 살은 옮긴 맨몸 통째로(2026-12-15 댄스게임4)
+fill_f=RF if FULL else RF[(db.reshape(len(RF),-1)>float(os.environ.get("HOLE",.03))).any(1)]
 # 머리·손·발 쪽은 메우지 않음(인물 얼굴·손이 있음)
 RBN=[b['name'] for b in R['bones']];RI=np.array(RB['skinIndex']).reshape(-1,4);RW=np.array(RB['skinWeight']).reshape(-1,4)
 skipn=('head','neck','hand','thumb','index','middle','ring','pinky','foot','ball','eye','jaw','tongue','lid','brow','lip','cheek','ear','nose','teeth')
@@ -48,6 +49,18 @@ used=np.unique(fill_f);rem=-np.ones(len(RP),int);rem[used]=np.arange(len(used))
 FP=RM[used];FF=rem[fill_f];FN=vnorm(FP,FF)
 _,fj=tt.query(FP);FI=TI[fj];FW=TW[fj]
 FUV=np.array(RB['uv'])[used]
+if FULL:   # 베스 허리는 바탕 몸이 없어 가까운 몸 점이 팔 → 팔을 따라 찢어짐. 맨몸 자기 무게를 뼈 이름으로 옮겨 씀
+  def bmap0(n):
+    if n in bi:return bi[n]
+    return bi['spine_03'] if n.startswith('breast') else bi[next(x for x in ('spine_03','Root') if x in bi)]
+  RMAP=[bmap0(n) for n in RBN];FI=[];FW=[]
+  for v in used:
+    acc={}
+    for i,w in zip(RI[v],RW[v]):
+      if w>0:g=RMAP[i];acc[g]=acc.get(g,0)+w
+    it=sorted(acc.items(),key=lambda x:-x[1])[:4]+[(0,0)]*4;t=sum(y for _,y in it[:4]) or 1
+    FI.append([int(x) for x,_ in it[:4]]);FW.append([y/t for _,y in it[:4]])
+  FI=np.array(FI);FW=np.array(FW)
 # 살 표면(밀어내기용): 바탕 몸 + 메운 살
 SP=np.concatenate([BP,FP]);SN=np.concatenate([BN,FN]);st=cKDTree(SP)
 K=json.load(open('chars/kay/hero_game.json'));kb=[b['name'] for b in K['bones']]
@@ -66,7 +79,7 @@ def covered(V,N,TA,TB,TC,tct,back=.02):
     tv=o-a;u=(tv*pv).sum(1)*inv;qv=np.cross(tv,e1);v=(qv*dv).sum(1)*inv;t=(qv*e2).sum(1)*inv
     res[i]=np.any(okk&(u>=0)&(v>=0)&(u+v<=1)&(t>-back)&(t<RAY))
   return res
-KL={o['id']:o for o in json.load(open('chars/kay/outfits/list.json'))}
+KL={o['id']:o for o in json.load(open('chars/kay/outfits/list.json'))+json.load(open('chars/kay/outfits/dance_list.json'))}
 lst=[]
 for n in NS:
   O=json.load(open(f'chars/kay/outfits/mh{n}.json'));ms=[]
@@ -89,8 +102,9 @@ for n in NS:
   for m in ms:
     P=np.array(m['pos']);F=np.array(m['idx']).reshape(-1,3);TA.append(P[F[:,0]]);TB.append(P[F[:,1]]);TC.append(P[F[:,2]])
   TA=np.concatenate(TA);TB=np.concatenate(TB);TC=np.concatenate(TC);tct=cKDTree((TA+TB+TC)/3)
-  cov=covered(BP,BN,TA,TB,TC,tct,back=.3)&~VS;hid=cov[BF].all(1)   # 옷보다 살짝 바깥에 있는 살(뚫고 나온 가슴 등)도 숨김
-  fc=covered(FP,FN,TA,TB,TC,tct,back=.3)
+  cov=covered(BP,BN,TA,TB,TC,tct,back=.3)&~VS;hid=cov[BF].all(1)
+  if FULL:hid=~VS[BF].any(1)   # 옷보다 살짝 바깥에 있는 살(뚫고 나온 가슴 등)도 숨김
+  fc=covered(FP,FN,TA,TB,TC,tct,back=.02 if FULL else .3)
   for _ in range(1):   # 덮인 곳을 두 겹 줄임(밑단·목둘레 바로 옆 살이 빠져 틈이 보이지 않게)
     un=np.zeros(len(FP),bool);np.logical_or.at(un,FF.ravel(),np.repeat(~fc[FF].all(1),3));fc=fc&~un
   ff=FF[~fc[FF].all(1)]
@@ -107,4 +121,4 @@ for n in NS:
   it=dict(KL[f'mh{n}']);lst.append(it)
   for h in it.get('heels',[]):shutil.copy('chars/kay/outfits/'+h,OUT+h)
   print(ch,n,'hide',int(hid.sum()),'/',len(hid),'fill tris',len(ff))
-json.dump(lst,open(OUT+'list.json','w'),ensure_ascii=False,indent=1)
+json.dump(lst,open(OUT+os.environ.get('LIST','list.json'),'w'),ensure_ascii=False,indent=1)
