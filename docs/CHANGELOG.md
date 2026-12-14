@@ -1235,3 +1235,7 @@
 - 2026-12-14 어려운 일 23: 게임에서 말할 때 눈·눈썹 + 깜빡임(kayFace)을 케이 → 베스(3벌)·잭·픽시(2벌)·네이비스·딥다크·세리나(3벌)·오딘으로 넓힘. 표정 unit 17개를 게임 모델에 넣음(tools/characters/makehuman/expr_game.py, 파일마다 +39~66KB). 블랙레이·오크는 뺌. 확인 tools/tests/face_game_shot.js
 - 2026-12-14 자산3: MakeHuman 옷 211벌을 Room1009 케이 옷으로(room1009/outfits/mh, ?outfit=mh<번호>로만, 무작위 옷 아님)
 - (0.414) 2026-12-14 배포: Room1009 MakeHuman 표정 43개(face_mh.js, ?face=) + 옷 211벌(outfits/mh, ?outfit=mh번호로만)
+- 2026-12-14 K표정개선2: Room1009 케이가 한마디·방 안 대사를 마친 뒤 흐뭇한 웃음(MakeHuman A16, 사용자 선택 E)으로 약 1초 웃고 표정을 풂(smileEnd, 사용자 선택 2-2). 다른 인물 게임 눈·눈썹은 어려운 일 23에 넘김
+- 2026-12-14 자산3: MakeHuman 옷 211벌을 Room1009 케이 옷으로(room1009/outfits/mh, ?outfit=mh<번호>로만, 무작위 옷 아님)
+- (0.414) 2026-12-14 배포: Room1009 MakeHuman 표정 43개(face_mh.js, ?face=) + 옷 211벌(outfits/mh, ?outfit=mh번호로만)
+- 2026-12-14 K표정개선2: 대사 끝 웃음을 흐뭇한 웃음(A16)에서 웃음 A(FACE.SET.smile)로 바꿈(사용자 '웃음이상한데' → '지금 웃음 A')
