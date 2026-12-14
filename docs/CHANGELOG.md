@@ -1226,3 +1226,4 @@
 - (0.412) 2026-12-14 배포: 케이 웃을 때 팔자주름 줄임(Room1009 base.json·게임 hero_game.json, 입 표정 morph)
 - 2026-12-14 자산2: Room1009 케이 이 그림자 옅게(사용자 선택 D): 아랫니 사이 어두운 곳을 흰색에 가까운 회색(teeth_gray.py 232) + 이 그림 속 그림자 절반(teeth_soften.py 0.5) → `room1009/outfits/teeth2.jpg`(새 이름이라 옛 그림 캐시 안 씀), 이 재질 emissive 0x4d4d4d. 자료실 표정 43개 변환 도구 `tools/characters/makehuman/expressions/mh2units.py`(아직 게임에 표정 안 넣음)
 - (0.413) 2026-12-14 배포: Room1009 케이 이 그림자 옅게(teeth2.jpg, 이 재질 emissive, 사용자 선택 D)
+- 2026-12-14 자산2: 0.413 배포 실제 주소 확인(teeth2.jpg 같음). 이 모양 후보 14개 보여 줌 → 사용자 '지금 그대로'. 자산3으로 넘김
