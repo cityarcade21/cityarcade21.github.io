@@ -432,6 +432,8 @@ def frame(t):
     elif cam[0] == 'pov': aim = "POV(%s,%.1f);" % (json.dumps(cam[1]), cam[2])
     base = ("Object.assign(FACES,{xmo:{'mouth-open':1},xmp:{'mouth-pursing':1},xmu:{'mouth-upward-retraction':1},xmc:{'mouth-corner-puller':1},xmd:{'mouth-depression-retraction':1}});"
             + BASE.replace("SET('room');", "") + "YRESET();")
+    if os.environ.get('REELK'):   # 릴스 세로로 찍기(2026-12-14 단셀10): 가까운 컷/넓은 컷 세로 화각 배율 "가까움,넓음"
+        rk = [float(x) for x in os.environ['REELK'].split(',')]; base = "window.__RK=%.3f;" % (rk[0] if cam[0] == 'aim' else rk[1]) + base
     return {"place": [pl[i] for i in range(NMOD)], "poses": ps, "post": base + post + gpost + aim, "_pre": base + post + gpost, "cam": J(c), "tgt": J(tg), "fov": fov,
             "meta": dict(scene=si, beat=bi, clothed=cl)}
 if MODE == 'meta':
@@ -439,7 +441,7 @@ if MODE == 'meta':
     for si, sc in enumerate(SC):
         for bi, b in enumerate(sc['beats']):
             segs.append(dict(scene=si, beat=bi, t0=round(b['t0'], 3), t1=round(b['t0'] + b['dur'], 3), black=b.get('black', 0), flash=b.get('flash', 0), photo=b.get('photo', 0), memory=b.get('memory', 0),
-                             clothed=clothed_of(sc, b), title=sc['title']))
+                             clothed=clothed_of(sc, b), title=sc['title'], aim=b['cam'][0] == 'aim'))
     json.dump({'dur': DUR, 'nf': NF, 'title': TITLE, 'segs': segs, 'subs': SUB, 'vox': VOX, 'scenes': [(sc['title'], round(sc['t0'], 3), round(sc['dur'], 3)) for sc in SC]},
               open(ARGS[0], 'w'), ensure_ascii=False, indent=0)
     print('dur', DUR, 'frames', NF, 'lines', len(LN)); sys.exit()

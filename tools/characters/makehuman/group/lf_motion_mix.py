@@ -68,6 +68,7 @@ def reels(pic, mode):
     W_, H_ = 1080, 1920
     def fill(im):
         k = H_ / im.height; z = im.resize((int(im.width * k), H_)); x = (z.width - W_) // 2; return z.crop((x, 0, x + W_, H_))
+    if mode == 'V' or pic.size == (W_, H_): return pic   # V: 처음부터 세로로 찍은 프레임(단셀10, REELK)
     if mode == 'B': return fill(pic)
     bg = fill(pic.resize((480, 270))).filter(ImageFilter.GaussianBlur(40)); bg = ImageEnhance.Brightness(bg).enhance(float(os.environ.get('REELBG', '0.3')))   # 흐린 배경 더 흐리고 어둡게(단셀10)
     if mode == 'A': fg = pic.resize((W_, W_ * pic.height // pic.width))
@@ -96,7 +97,7 @@ for f in (range(0) if AO else range(C0, C1)):
     fp = f'{S}/mo{V}/fr/f_%05d.png' % f
     if os.path.exists(fp): pic = Image.open(fp).convert('RGB'); last = pic
     else: pic = last if last is not None else Image.new('RGB', (1920, FH))
-    if pic.size != (1920, FH): pic = pic.resize((1920, FH))
+    if pic.size != (1920, FH) and REELS != 'V': pic = pic.resize((1920, FH))
     s = segat(t)
     if s['photo']: pic = bezel(pic)
     k = bright(t)
@@ -107,11 +108,11 @@ for f in (range(0) if AO else range(C0, C1)):
         if u < 0.18 or 0.9 < u < 1.0: pic = Image.blend(pic, Image.new('RGB', pic.size, 'white'), 0.7)
     fl = flash(t)
     if fl > 0: pic = Image.blend(pic, Image.new('RGB', pic.size, 'white'), fl)
-    im = Image.new('RGB', (1920, 1080), 'black'); im.paste(pic, (0, 0)); d = ImageDraw.Draw(im)
+    im = Image.new('RGB', (1920, 1080), 'black'); im.paste(pic, (0, 0)) if REELS != 'V' else None; d = ImageDraw.Draw(im)
     sb = subat(t)
     if REELS:   # 릴스 세로 1080×1920(2026-12-14 단셀8): 그림을 세로 화면에 놓고 자막은 아래 안전 영역 위에
         im = reels(pic, REELS)
-        if sb: subdraw.draw(im, sb[0], sb[1], EF, KF, sz=38, bottom=reels_y(im, sb))
+        if sb: subdraw.draw(im, sb[0], sb[1], EF, KF, sz=38, bottom=(520 if s.get('aim') else 1560) if REELS == 'V' else reels_y(im, sb))   # V: 가까운 컷은 머리 위, 넓은 컷은 바닥 위
         p.stdin.write(im.tobytes()); continue
     if sb and FH == 1080: subdraw.draw(im, sb[0], sb[1], EF, KF)   # 그림 위 반투명(50%) 상자
     elif sb:
