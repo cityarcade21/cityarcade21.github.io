@@ -222,7 +222,7 @@ def v10():
     w12 = FIX((-0.2, 1.5, 1.9), (0.05, 1.3, -0.1), 40, 0.04)
     SCN('12 남 탓', {1: bp12, 0: kp12, 2: sp12}, [
         X(12, 0, cam=AIMC(1, 1.0, 0.25), p={1: Q(None, RA('POINTF'), 'frown')}, to=0),
-        X(12, 1, cam=AIMC(0, 1.0, -0.25), p={0: Q(None, None, 'annoy')}, to=1, mh={0: 'defensive'}),
+        X(12, 1, cam=AIMC(0, 1.0, -0.25), p={0: Q(None, None, 'annoy')}, to=1, mh={0: 'holdarm'}),
         X(12, 2, cam=AIMC(1, 1.0, 0.25), p={1: Q(BA('CROSS')[0], BA('CROSS')[1], 'frown')}, to=0),
         X(12, 3, cam=AIMC(0, 1.0, -0.25), p={0: Q(None, None, 'sad')}, to=1),
         X(12, 4, cam=AIMC(1, 1.0, 0.25), p={1: Q(BA('CROSS')[0], BA('CROSS')[1], 'sad')}, lk={1: W(bp12, [0.4, 1.3, 1.5])}),
@@ -332,7 +332,7 @@ def v10():
         X(19, 2, cam=AIMC(1, 1.0, 0.25, fov=32), lk={1: WTF(G4[3], 1.4)}),
         X(19, 3, cam=AIMC(3, 0.9, 0.2, fov=32), to=0),
         X(19, 4, cam=AIMC(0, 0.95, -0.2, fov=32), p={0: Q(None, None, 'focus')}, to=3),
-        A(1.0, cam=g14, p={3: Q(LA('VSIGN'), SELF_R), 1: Q(LA('VSIGN'), None, 'smug'), 0: Q(LA('CHEEK'), None, 'smug'), 2: Q(None, RA('VSIGN'), 'focus')}, lk=lk14, mh={1: 'peace', 0: 'cheek', 2: 'fashion1'}),
+        A(1.0, cam=g14, p={3: Q(LA('VSIGN'), SELF_R), 1: Q(LA('VSIGN'), None, 'smug'), 0: Q(LA('CHEEK'), None, 'smug'), 2: Q(None, RA('VSIGN'), 'focus')}, lk=lk14, mh={2: 'fashion1'}),
         A(1.4, cam=('pov', [0.12, 1.42, z], 60), flash=1, lk=lk14),
     ], "SET('room',{s:1,bulb:0.3,open:[0]});PHONE(3,'r',%s,1);" % json.dumps(mid), {3: BSEL, 1: Q(), 0: Q(None, None, 'focus'), 2: Q(None, None, 'focus')}, wide=g14)
     # 20 확대(+ "절대 안 돼.")
