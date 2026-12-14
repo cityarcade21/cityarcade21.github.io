@@ -5,6 +5,7 @@
 //   전체 스크린샷: SHOTS=1 node tools/characters/pool_reel.js <저장폴더> <목소리폴더>   → 컷마다 말하는 중간 장면 png + 한 장 모음(_sheet.jpg)
 //   영상:          node tools/characters/pool_reel.js <저장.mp4> <목소리폴더>        (ONLY=c03,c05 처럼 컷만 골라 시험)
 // 장면 하나 = 새 페이지. 키 자세 사이를 .35초에 부드럽게 바꾸고, 말하는 사람은 목소리 세기로 입을 연다(mouth.js).
+// 듣는 사람(2026-12-14 비키니10, 사용자 "말하는 사람 말고는 돌처럼 서 있어 어색"): 말하는 사람 쪽으로 0.25초 늦게 고개·상체 돌림, 무게 옮기기·숨쉬기·팔 조금, 눈 깜빡임(blink.js). 끄기 LIVE=0, 컷마다 look:0·idle:0·blink:0
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),os=require('os'),{execFileSync}=require('child_process');
 const {pp,cam}=require('./bikini20.js'),{BUILD}=require('./scene_photo.js');
 const [,,OUT,VD]=process.argv,PORT=process.env.PORT||8802,FPS=+(process.env.FPS||30),SHOTS=!!process.env.SHOTS,ONLY=process.env.ONLY?process.env.ONLY.split(','):null,STORY=process.env.STORY;   // STORY=e → pool_stories/e.js·e_lines.json(2026-12-14 비키니8, 다른 스토리)
@@ -48,7 +49,7 @@ const VO={};for(const c in LINES){const w=path.join(SP,c+'.wav');execFileSync('f
 let T0=0;for(const C of CUTS){if(!C.dur)C.dur=+(Math.max(...C.say.map(([c,at])=>at+VO[c].dur))+(C.tail!=null?C.tail:.6)).toFixed(2);C.t0=T0;T0+=C.dur;for(const [c,at] of C.say){const e=at+VO[c].dur;if(e>C.dur-.15)console.log('주의: 대사가 컷보다 김',C.id,c,e.toFixed(2),'>',C.dur)}}
 const DUR=T0;console.log('전체',DUR.toFixed(2),'초');
 // 페이지 안: 키 자세 미리 풀기 + 프레임 그리기
-const SETUP=async({C,specs,mouth,NAME,COL,HI})=>{const G=__GP,T=G.T,sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x),V=new T.Vector3();
+const SETUP=async({C,specs,mouth,NAME,COL,HI,LIVE})=>{const G=__GP,T=G.T,sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x),V=new T.Vector3();
  const lowY=K=>{K.root.updateMatrixWorld(true);const inv=new T.Matrix4().copy(K.root.matrixWorld).invert();let lo=1e9;K.root.traverse(m=>{if(!m.isSkinnedMesh)return;const P=m.geometry.attributes.position,st=Math.max(1,P.count/3000|0);
   for(let i=0;i<P.count;i+=st){V.fromBufferAttribute(P,i);(m.applyBoneTransform||m.boneTransform).call(m,i,V);V.applyMatrix4(m.matrixWorld).applyMatrix4(inv);if(V.y<lo)lo=V.y}});return lo};
  G.P.forEach((P,n)=>{const K=P.K,W=P.W,rp=K.root.position.clone(),ry=K.root.rotation.y;K.root.position.set(0,0,0);K.root.rotation.y=0;
@@ -57,7 +58,10 @@ const SETUP=async({C,specs,mouth,NAME,COL,HI})=>{const G=__GP,T=G.T,sm=x=>x<=0?0
    for(const s of ['l','r'])if(o.ik&&o.ik[s])G.solveArm(K,W,s,o.ik[s],0,null,0);G.poseX(K,W,0,null,0);return {t,pl:{...W.pl},pr:{...W.pr},x:JSON.parse(JSON.stringify(W._x)),lo:lowY(K)}});
   K.root.position.copy(rp);K.root.rotation.y=ry;P.gy=P.o.y!=null?P.o.y:0;
   let body=null;const bn=P.K.M.meshes.find(m=>m.name==='body').pos.length;K.root.traverse(o=>{if(o.isSkinnedMesh&&!body&&o.geometry.attributes.position.count===bn)body=o});
-  try{P.mo=Mouth.setup(K.M,body.geometry,K.B.head,{id:P.o.id,srgb:1})}catch(e){console.log('mouth',P.o.id,e.message)}});
+  try{P.mo=Mouth.setup(K.M,body.geometry,K.B.head,{id:P.o.id,srgb:1})}catch(e){console.log('mouth',P.o.id,e.message)}
+  const ln=(P.K.M.meshes.find(m=>m.name==='lashes')||{pos:[]}).pos.length;let lash=null;K.root.traverse(o=>{if(o.isSkinnedMesh&&!lash&&o!==body&&ln&&o.geometry.attributes.position.count===ln)lash=o});
+  try{P.bl=window.Blink&&Blink.setup(K.M,{body:body.geometry,lashes:lash&&lash.geometry});if(P.bl)console.log('mouth blink',P.o.id,P.bl.info.join('|'))}catch(e){console.log('mouth blink',P.o.id,e.message)}
+  P.seed=[...P.o.id].reduce((a,c)=>a*31+c.charCodeAt(0),7)%997+1;P.ph2=P.seed*.37});
  const LA=(a,b,k)=>{if(typeof a==='number'&&typeof b==='number')return a+(b-a)*k;if(Array.isArray(a)||Array.isArray(b)){const A=a||[],B=b||[],n=Math.max(A.length,B.length),r=[];for(let i=0;i<n;i++)r.push(LA(A[i]||0,B[i]||0,k));return r}
   if((a&&typeof a==='object')||(b&&typeof b==='object')){if(!(a&&typeof a==='object')||!(b&&typeof b==='object'))return k<.5?a:b;const r={};for(const q of new Set([...Object.keys(a),...Object.keys(b)]))r[q]=LA(a[q],b[q],k);return r}return k<.5?a:b};
  const LR=(a,b,k)=>({r:a.r+(b.r-a.r)*k,f:a.f+(b.f-a.f)*k,e:a.e+(b.e-a.e)*k,t:a.t+(b.t-a.t)*k});
@@ -88,11 +92,16 @@ const SETUP=async({C,specs,mouth,NAME,COL,HI})=>{const G=__GP,T=G.T,sm=x=>x<=0?0
  const c0=C.cam,L0=new T.Vector3(c0.lx,c0.ly,c0.lz),P0=new T.Vector3(c0.x,c0.y,c0.z).sub(L0).multiplyScalar(C.far||1).add(L0);
  // 릴스 안전 영역(2026-12-13 사용자 "릴스영역주의"): 오른쪽 버튼 자리(x 890~1080)를 피해 화면 가운데를 x 475(안전 영역 가운데)로 옮김 = 65px 왼쪽
  G.cam.setViewOffset(innerWidth,innerHeight,65*innerWidth/1080,0,innerWidth,innerHeight);
+ const IDLE=C.idle!=null?C.idle:LIVE,BLINK=LIVE&&C.blink!==0,yawOf=P=>P.K.root.rotation.y;
+ const LOOK=(P,t)=>{if(!LIVE||C.look===0)return [0,0];let ang=0,pit=0,wsum=0;for(const m of tracks){if(m.who===P.o.id)continue;const S=G.P.find(q=>q.o.id===m.who);if(!S)continue;
+   const w=sm((t-m.at-.25)/.4)*(1-sm((t-(m.at+m.dur+.4))/.6));if(w<=0)continue;const a=P.K.root.position,b=S.K.root.position,dx=b.x-a.x,dz=b.z-a.z,ry=yawOf(P),lx=dx*Math.cos(-ry)+dz*Math.sin(-ry),lz=-dx*Math.sin(-ry)+dz*Math.cos(-ry);
+   let g=Math.atan2(lx,lz)*180/Math.PI;g=Math.max(-40,Math.min(40,g));ang+=g*w;wsum+=w}return [ang,wsum?-2*Math.min(1,wsum):0]};
  window.__frame=t=>{let speak=null;for(const m of tracks){const u=t-m.at;if(u>=0&&u<m.dur){speak=m;break}}
   for(const P of G.P){const K=P.K,W=P.W,ks=P.keys;let i=0;while(i+1<ks.length&&t>=ks[i+1].t)i++;const a=ks[Math.max(0,i-1)],b=ks[i],k=i===0?1:sm((t-b.t)/(C.ease||.35));
    W.pl=LR(a.pl,b.pl,k);W.pr=LR(a.pr,b.pr,k);const x=LA(a.x,b.x,k),ph=P.o.t||0,me=speak&&speak.who===P.o.id,nod=me?3.2*Math.max(0,Math.sin((t-speak.at)*Math.PI*3.1)):0;
-   const h=x.head||[0,0,0],s=x.spine||[0,0,0];x.head=[h[0]+nod+.6*Math.sin(t*1.7+ph),(h[1]||0)+.8*Math.sin(t*.9+ph),(h[2]||0)+(me?2:0)+.8*Math.sin(t*1.1+ph+1)];x.spine=[s[0]||0,s[1]||0,(s[2]||0)+.6*Math.sin(t*1.2+ph)];W._x=x;
+   const q2=P.ph2,lk=LOOK(P,t),h=x.head||[0,0,0],s=x.spine||[0,0,0],hp0=x.hip||[0,0,0],sw=IDLE*2.2*Math.sin(t*.55+q2);x.head=[h[0]+nod+.6*Math.sin(t*1.7+ph+q2)+lk[1],(h[1]||0)+.8*Math.sin(t*.9+ph+q2)+lk[0]*.75,(h[2]||0)+(me?2:0)+.8*Math.sin(t*1.1+ph+1+q2)-sw*.5];x.spine=[(s[0]||0)+IDLE*.9*Math.sin(t*2.1+q2),(s[1]||0)+lk[0]*.25,(s[2]||0)+.6*Math.sin(t*1.2+ph)-sw*.6];x.hip=[hp0[0]||0,hp0[1]||0,(hp0[2]||0)+sw];if(IDLE&&!me){const e=3*Math.sin(t*.8+q2*1.3);W.pl={...W.pl,e:W.pl.e+e,f:W.pl.f+1.5*Math.sin(t*.6+q2)};W.pr={...W.pr,e:W.pr.e-e,f:W.pr.f+1.5*Math.sin(t*.7+q2*2)}}W._x=x;
    G.poseX(K,W,ph+t,null,0);K.root.position.y=P.gy-(a.lo+(b.lo-a.lo)*k)+(P.o.air||0);
+   if(P.bl)P.bl.set(BLINK?Blink.at(C.t0+t,P.seed):0);
    if(P.mo){if(me){const j=Math.min(speak.open.length-1,Math.floor((t-speak.at)*60));P.mo.set(speak.open[j],speak.round[j])}else P.mo.set(0,0)}}
   for(const {f,ms} of fxo){if(f.k==='spark'){const h=hp(f.who),on=t>=f.t0&&t<f.t1;ms.forEach((m,i)=>{const u=((t*1.6+m.userData.ph)%1);m.position.set(h.x+Math.cos(m.userData.a)*u*2.2,h.y+u*2.6,h.z+Math.sin(m.userData.a)*u*2.2+1);m.material.opacity=on?(1-u):0;m.scale.setScalar(1-u*.6)})}
    if(f.k==='puff'){const h=hp(f.who),u=t-f.t;ms.forEach(m=>{const v=m.userData.v;m.position.set(h.x+Math.cos(m.userData.a)*u*2.4*v,h.y+.5+u*3*v,h.z+1+Math.sin(m.userData.a)*u*1.5);m.scale.setScalar(.6+u*1.8);m.material.opacity=u<0?0:Math.max(0,.75-u*.55)})}
@@ -114,9 +123,9 @@ const SETUP=async({C,specs,mouth,NAME,COL,HI})=>{const G=__GP,T=G.T,sm=x=>x<=0?0
   const p=await b.newPage({viewport:{width:540,height:960},deviceScaleFactor:2});p.on('pageerror',e=>console.log('ERR',C.id,e.message));p.on('console',m=>{if(/mouth|ERR/.test(m.text()))console.log(C.id,m.text())});
   await p.addInitScript(s=>{window.__scene=s},sc);await p.goto(`http://127.0.0.1:${PORT}/tools/characters/group_photo.html`);
   await p.waitForFunction(()=>document.title!=='',null,{timeout:240000});const tt=await p.title();if(tt!=='ok'){console.log(C.id,tt);await p.close();continue}
-  await p.evaluate(`(${BUILD.toString()})({sc:window.__scene,T:THREE,G:window.__GP})`);await p.addScriptTag({url:'/tools/characters/mouth.js'});
+  await p.evaluate(`(${BUILD.toString()})({sc:window.__scene,T:THREE,G:window.__GP})`);await p.addScriptTag({url:'/tools/characters/mouth.js'});await p.addScriptTag({url:'/tools/characters/blink.js'});
   const mouth=C.say.map(([c,at])=>({c,at,who:LINES[c].who,en:LINES[c].en,ko:LINES[c].ko,hi:LINES[c].hi,dur:VO[c].dur,pcm:VO[c].pcm}));
-  await p.evaluate(`(${SETUP.toString()})(${JSON.stringify({C,specs,mouth,NAME,COL,HI})})`);await p.evaluate(()=>Promise.all([document.fonts.load('28px Lil'),document.fonts.load('18px BHS','가나다')]));
+  await p.evaluate(`(${SETUP.toString()})(${JSON.stringify({C,specs,mouth,NAME,COL,HI,LIVE:process.env.LIVE==='0'?0:1})})`);await p.evaluate(()=>Promise.all([document.fonts.load('28px Lil'),document.fonts.load('18px BHS','가나다')]));
   if(SHOTS){const m=mouth[mouth.length-1],t=C.shot!=null?C.shot:m?Math.min(C.dur-.1,m.at+m.dur*.55):C.dur*.6;await p.evaluate(t=>__frame(t),t);const f=path.join(OUT,C.id+'.png');await p.screenshot({path:f});shots.push(f);console.log(C.id,'shot',t.toFixed(2));
    for(const f of (C.fx||[]).filter(f=>f.k==='card')){await p.evaluate(t=>__frame(t),(f.t0+f.t1)/2);const g=path.join(OUT,C.id+'_card.png');await p.screenshot({path:g});shots.splice(shots.length-1,0,g)}}
   else{for(let i=0;i<N;i++){await p.evaluate(t=>__frame(t),i/FPS);await p.screenshot({path:path.join(fr,String(fi+i).padStart(5,'0')+'.png'),type:'png'})}console.log(C.id,'frames',N)}
