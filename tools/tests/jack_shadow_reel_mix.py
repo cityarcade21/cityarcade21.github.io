@@ -1,5 +1,5 @@
 # 잭 쉐도우 복싱 릴스 소리·합치기(2026-12-14 잭복싱2): python3 tools/tests/jack_shadow_reel_mix.py <프레임 폴더> <저장.mp4>
-# 소리는 모두 직접 합성(기존 곡·효과음 안 씀): 주먹 바람 소리+짧은 숨, 피하기 바람 소리, 스텝 발소리, 거리 소음, 가벼운 박자(100bpm)
+# 2026-12-15 사용자: 쉭(바람) 소리 10%로. 소리는 모두 직접 합성(기존 곡·효과음 안 씀): 주먹 바람 소리+짧은 숨, 피하기 바람 소리, 스텝 발소리, 거리 소음, 가벼운 박자(100bpm)
 import sys,json,subprocess,numpy as np,wave,os
 D,OUT=sys.argv[1],sys.argv[2];J=json.load(open(f'{D}/times.json'));SR=44100;T=J['frames']/J['fps'];n=int(T*SR);rng=np.random.default_rng(7)
 L=np.zeros(n);R=np.zeros(n)
@@ -16,9 +16,9 @@ def step():
 for k,e in enumerate(J['times']):
   pan=(-.25 if 'l' in e['n'][:2] or e['n'].startswith(('jab','bjab','lhook','lupper')) else .25)
   if e['strike'] is not None:
-    add(whoosh(.15 if 'jab' in e['n'] else .2,600+60*(k%5),3800),e['strike']-.05,pan,.55);add(huff(),e['strike']-.02,0,.22)
-  if e['weave']:add(whoosh(.35,300,1500),e['t']+e['d']*.2,0,.3)
-  if e['n'].startswith(('jabstep','onetwo')):add(step(),e['t']+e['d']*.15,0,.35)
+    add(whoosh(.15 if 'jab' in e['n'] else .2,600+60*(k%5),3800),e['strike']-.05,pan,.055);add(huff(),e['strike']-.02,0,.22)
+  if e['weave']:add(whoosh(.35,300,1500),e['t']+e['d']*.2,0,.03)
+for s in J.get('steps',[]):add(step(),s+.1,0,.3)   # 발 디딤(영상의 스텝 끝 무렵)
 amb=bp(rng.standard_normal(n),60,900);amb=amb/np.abs(amb).max()*.06*(1+.3*np.sin(np.linspace(0,9,n)));L+=amb;R+=np.roll(amb,900)
 bt=60/100;t=np.arange(int(.18*SR))/SR;kick=np.sin(2*np.pi*(55+90*np.exp(-t*30))*t)*np.exp(-t*18);hat=bp(rng.standard_normal(int(.05*SR)),6000,12000)*np.exp(-np.arange(int(.05*SR))/SR*80)
 b=0.0

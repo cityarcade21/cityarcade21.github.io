@@ -1,4 +1,4 @@
-// 잭 쉐도우 복싱 스샷(2026-12-14 잭복싱1): node tools/tests/jack_shadow_shots.js <출력 폴더> [배율]  (서버 8802. 환경변수 ST 스탠스·주먹 값 JSON, ONLY 동작 이름들, YAWS 각도 덮어쓰기, FIT 옷 id, CAMB 카메라 당기기 '뒤,위,앞,시선높이', HDUMP 손 방향 숫자)
+// 잭 쉐도우 복싱 스샷(2026-12-14 잭복싱1): node tools/tests/jack_shadow_shots.js <출력 폴더> [배율]  (서버 8802. 환경변수 ST 스탠스·주먹 값 JSON, ONLY 동작 이름들, YAWS 각도 덮어쓰기, FIT 옷 id, TINT=1 몸 피부를 빨갛게(옷 구멍 원인 보기), CAMB 카메라 당기기 '뒤,위,앞,시선높이', HDUMP 손 방향 숫자)
 // 동작 값은 tools/tests/jack_shadow/moves.json(게임에 없는 값은 __pf로만 넣어 찍음). 사진은 390×844 전체 화면이고, 잭 둘레는 (40,290)-(350,705)를 자른다
 // 찍는 동안 내 차(잭이 내린 차)와 60m 안 차는 숨긴다(잭을 가림, 2026-12-14 잭복싱2). 100장 목록: MOVES=tools/tests/jack_shadow/moves100.json(gen100.js로 만듦)
 const {chromium}=require('playwright');const fs=require('fs');
@@ -21,7 +21,7 @@ const MJ=JSON.parse(fs.readFileSync(process.env.MOVES||__dirname+'/jack_shadow/m
  for(const m of L){n++;if(only&&!only.includes(m.n))continue;
   for(const [yi,yaw] of (yaws||[m.yaw]).entries()){
   await p.evaluate(([m,yaw,ST,GP])=>{const [G,P]=GP,st=Object.assign({},__PU.st,ST,m.st||{}),cc=m.c||{s:Object.assign({},__PU.list[m.pk])};cc.c=Object.assign({},__PU.c,G);if(P[m.n])cc.s=Object.assign({},cc.s,{p:P[m.n]});window.__pf={u:m.u||st.s1+.03,c:cc,st};__walker.h=window.__h0;__walker.camYaw=window.__h0+yaw;if(window.__player&&__player.mesh)__player.mesh.visible=false;for(const t of window.__traffic||[])if(t.mesh&&Math.hypot(t.x-__walker.x,t.z-__walker.z)<60)t.mesh.visible=false},[m,yaw,ST,[MJ.G,MJ.P]]);
-  await p.waitForTimeout((first?6000:2500)*(+DSF>1?2.6:1));first=0;if(process.env.HDUMP)console.log(m.n,await p.evaluate(()=>{const K=__walker.P.K,B=K.B,T=THREE,ri=K.root.getWorldQuaternion(new T.Quaternion()).invert(),f=v=>[v.x,v.y,v.z].map(n=>+n.toFixed(2)),wp=n=>B[n].getWorldPosition(new T.Vector3()),o={};
+  await p.waitForTimeout((first?6000:2500)*(+DSF>1?2.6:1));first=0;if(process.env.TINT)await p.evaluate(()=>__walker.P.K.root.traverse(o=>{if(o.isMesh&&o.material&&o.material.map&&/body\.jpg/.test(o.material.map.image&&o.material.map.image.src||'')){o.material.map=null;o.material.color.set(0xff0000);o.material.needsUpdate=true}}));if(process.env.HDUMP)console.log(m.n,await p.evaluate(()=>{const K=__walker.P.K,B=K.B,T=THREE,ri=K.root.getWorldQuaternion(new T.Quaternion()).invert(),f=v=>[v.x,v.y,v.z].map(n=>+n.toFixed(2)),wp=n=>B[n].getWorldPosition(new T.Vector3()),o={};
    for(const s of ['l','r']){const sg=s==='l'?1:-1,hq=B['hand_'+s].getWorldQuaternion(new T.Quaternion()),d0=B['middle_01_'+s].position.clone().normalize(),n0=d0.clone().applyAxisAngle(K.fk[s],sg*Math.PI/2);
     const rel=(a,b)=>wp(b).sub(wp(a)).normalize().applyQuaternion(ri);
     o[s]={fore:f(rel('lowerarm_'+s,'hand_'+s)),hand:f(d0.clone().applyQuaternion(hq).applyQuaternion(ri)),palm:f(n0.clone().applyQuaternion(hq).applyQuaternion(ri)),f1:f(rel('middle_01_'+s,'middle_02_'+s)),f2:f(rel('middle_02_'+s,'middle_03_'+s)),th:f(rel('thumb_01_'+s,'thumb_03_'+s))}}
