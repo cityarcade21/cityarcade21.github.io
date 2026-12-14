@@ -8,7 +8,9 @@
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),os=require('os'),{execFileSync}=require('child_process');
 const {pp,cam}=require('./bikini20.js'),{BUILD}=require('./scene_photo.js');
 const [,,OUT,VD]=process.argv,PORT=process.env.PORT||8802,FPS=+(process.env.FPS||30),SHOTS=!!process.env.SHOTS,ONLY=process.env.ONLY?process.env.ONLY.split(','):null;
-const LINES={};for(const [c,who,en,ko] of JSON.parse(fs.readFileSync(path.join(__dirname,'pool_reel_lines.json'),'utf8')))LINES[c]={who,en,ko};
+const LINES={};for(const [c,who,en,ko,hi] of JSON.parse(fs.readFileSync(path.join(__dirname,'pool_reel_lines.json'),'utf8')))LINES[c]={who,en,ko,hi};
+// 자막 강조 단어 색(2026-12-14 사용자 레퍼런스 '자막스타일': 이름표 없이 둥근 굵은 글자 + 진한 테두리 + 핵심 단어 색)
+const HI={kay:'#ffd23f',bess:'#ffb02e',pixie:'#ff8fcf',ember:'#ff6b4a'};
 const NAME={kay:'KAY',bess:'BESS',pixie:'PIXIE',ember:'SERENA'},COL={kay:'#7f8aa8',bess:'#d9a92e',pixie:'#ff6fae',ember:'#e0283c'};
 // 카메라 섞기(2026-12-14 사용자 "측면·후방·근접·캐릭터의 눈 샷 섞어서"): 1 정면 넓게 · 2 측면 · 3 근접 · 4 후방 · 5 근접 · 6 정면 · 7 측면 근접 · 8 세리나 눈 · 9 낮은 측면 · 10 세리나 눈 · 11 위 · 12 정면
 // 사람: [id, 처음 자세, x, z, 몸 돌림, pp 옵션, [[시각, 자세], ...]]
@@ -45,7 +47,7 @@ const VO={};for(const c in LINES){const w=path.join(SP,c+'.wav');execFileSync('f
 let T0=0;for(const C of CUTS){C.t0=T0;T0+=C.dur;for(const [c,at] of C.say){const e=at+VO[c].dur;if(e>C.dur-.15)console.log('주의: 대사가 컷보다 김',C.id,c,e.toFixed(2),'>',C.dur)}}
 const DUR=T0;console.log('전체',DUR.toFixed(2),'초');
 // 페이지 안: 키 자세 미리 풀기 + 프레임 그리기
-const SETUP=async({C,specs,mouth,NAME,COL})=>{const G=__GP,T=G.T,sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x),V=new T.Vector3();
+const SETUP=async({C,specs,mouth,NAME,COL,HI})=>{const G=__GP,T=G.T,sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x),V=new T.Vector3();
  const lowY=K=>{K.root.updateMatrixWorld(true);const inv=new T.Matrix4().copy(K.root.matrixWorld).invert();let lo=1e9;K.root.traverse(m=>{if(!m.isSkinnedMesh)return;const P=m.geometry.attributes.position,st=Math.max(1,P.count/3000|0);
   for(let i=0;i<P.count;i+=st){V.fromBufferAttribute(P,i);(m.applyBoneTransform||m.boneTransform).call(m,i,V);V.applyMatrix4(m.matrixWorld).applyMatrix4(inv);if(V.y<lo)lo=V.y}});return lo};
  G.P.forEach((P,n)=>{const K=P.K,W=P.W,rp=K.root.position.clone(),ry=K.root.rotation.y;K.root.position.set(0,0,0);K.root.rotation.y=0;
@@ -61,9 +63,10 @@ const SETUP=async({C,specs,mouth,NAME,COL})=>{const G=__GP,T=G.T,sm=x=>x<=0?0:x>
  // 자막(말풍선 아님, 2026-12-13 사용자): 릴스 글자 안전 영역 아래쪽 x 60~890, 아랫선 y 1540(1080×1920 기준)
  const bub=document.createElement('div');bub.id='bub';document.body.appendChild(bub);
  const st=document.createElement('style');st.textContent=`#t{display:none}#bub{position:absolute;left:30px;width:415px;bottom:190px;z-index:5;opacity:0;text-align:center}
-  #bub .n{display:inline-block;color:#fff;font:800 13px/1 Arial,sans-serif;letter-spacing:2px;padding:4px 8px;border-radius:7px;margin-bottom:6px}
-  #bub .e{font:800 23px/1.2 Arial,sans-serif;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000,0 2px 6px rgba(0,0,0,.8);-webkit-text-stroke:.6px #000}
-  #bub .k{font:700 21px/1.3 'WenQuanYi Zen Hei',sans-serif;color:#fff;margin-top:4px;-webkit-text-stroke:.5px #000;text-shadow:0 0 2px #000,0 0 3px #000,0 0 4px #000,0 1px 5px rgba(0,0,0,.9)}`;document.head.appendChild(st);
+  @font-face{font-family:Lil;src:url(/tools/characters/fonts/LilitaOne.ttf)}@font-face{font-family:BHS;src:url(/tools/characters/fonts/BlackHan.ttf)}
+  #bub .e{font:400 28px/1.12 Lil,Arial,sans-serif;text-wrap:balance;color:#fff;-webkit-text-stroke:6px #15151c;paint-order:stroke fill;letter-spacing:.3px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+  #bub .e b{font-weight:400}
+  #bub .k{font:400 20px/1.3 BHS,'WenQuanYi Zen Hei',sans-serif;color:#fff;margin-top:6px;-webkit-text-stroke:4px #15151c;paint-order:stroke fill;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}`;document.head.appendChild(st);
  const tracks=mouth.map(m=>{const F=Mouth.feats(new Float32Array(m.pcm),16000,60),tr=Mouth.track(F,60,.8);return {...m,open:tr.open,round:tr.round}});
  // 효과(불꽃·연기·물보라)
  const fxo=[];for(const f of C.fx||[]){const n=f.k==='splash'?90:f.k==='spark'?26:f.k==='steam'?(f.who?18:46):14,g=new T.Group(),ms=[];G.sc.add(g);
@@ -85,7 +88,7 @@ const SETUP=async({C,specs,mouth,NAME,COL})=>{const G=__GP,T=G.T,sm=x=>x<=0?0:x>
     if(H)m.position.set(H.x+Math.cos(d.a)*(.6+u*1.2),H.y+.8+u*3.2,H.z+Math.sin(d.a)*(.6+u*1.2));else m.position.set(d.x+Math.cos(d.a)*u*1.5,-1+u*7,d.z+Math.sin(d.a)*u*1.5);m.scale.setScalar(.6+u*1.4);m.material.opacity=u<0?0:.5*Math.sin(Math.PI*u)})}
    if(f.k==='splash'){ms.forEach(m=>{const d=m.userData,per=.9+d.v*.5,u=t<f.t0?-1:((t-f.t0+d.ph*per)%per)/per;m.position.set(d.x+Math.cos(d.a)*u*3,-1.2+Math.max(0,u*(1-u))*4*(3+d.v*4),d.z+Math.sin(d.a)*u*2);m.material.opacity=u<0?0:.9*(1-u*u)})}}
   const sh=speak||tracks.find(m=>t>=m.at-.15&&t<m.at+m.dur+.35);bub.style.opacity=sh?1:0;
-  if(sh&&bub.dataset.c!==sh.c){bub.dataset.c=sh.c;bub.innerHTML=`<div class="n" style="background:${COL[sh.who]}">${NAME[sh.who]}</div><div class="e">${sh.en}</div><div class="k">${sh.ko}</div>`}
+  if(sh&&bub.dataset.c!==sh.c){bub.dataset.c=sh.c;const en=sh.hi?sh.en.replace(sh.hi,`<b style="color:${HI[sh.who]}">${sh.hi}</b>`):sh.en;bub.innerHTML=`<div class="e">${en}</div><div class="k">${sh.ko}</div>`}
   const pu=sm(t/C.dur)*C.push,cp=P0.clone().lerp(L0,pu);G.cam.position.copy(cp);G.cam.fov=c0.fov;G.cam.aspect=innerWidth/innerHeight;G.cam.updateProjectionMatrix();G.cam.lookAt(L0);
   G.sc.updateMatrixWorld(true);G.r.render(G.sc,G.cam)}};
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
@@ -97,8 +100,8 @@ const SETUP=async({C,specs,mouth,NAME,COL})=>{const G=__GP,T=G.T,sm=x=>x<=0?0:x>
   await p.addInitScript(s=>{window.__scene=s},sc);await p.goto(`http://127.0.0.1:${PORT}/tools/characters/group_photo.html`);
   await p.waitForFunction(()=>document.title!=='',null,{timeout:240000});const tt=await p.title();if(tt!=='ok'){console.log(C.id,tt);await p.close();continue}
   await p.evaluate(`(${BUILD.toString()})({sc:window.__scene,T:THREE,G:window.__GP})`);await p.addScriptTag({url:'/tools/characters/mouth.js'});
-  const mouth=C.say.map(([c,at])=>({c,at,who:LINES[c].who,en:LINES[c].en,ko:LINES[c].ko,dur:VO[c].dur,pcm:VO[c].pcm}));
-  await p.evaluate(`(${SETUP.toString()})(${JSON.stringify({C,specs,mouth,NAME,COL})})`);
+  const mouth=C.say.map(([c,at])=>({c,at,who:LINES[c].who,en:LINES[c].en,ko:LINES[c].ko,hi:LINES[c].hi,dur:VO[c].dur,pcm:VO[c].pcm}));
+  await p.evaluate(`(${SETUP.toString()})(${JSON.stringify({C,specs,mouth,NAME,COL,HI})})`);await p.evaluate(()=>Promise.all([document.fonts.load('28px Lil'),document.fonts.load('18px BHS','가나다')]));
   if(SHOTS){const m=mouth[mouth.length-1],t=Math.min(C.dur-.1,m.at+m.dur*.55);await p.evaluate(t=>__frame(t),t);const f=path.join(OUT,C.id+'.png');await p.screenshot({path:f});shots.push(f);console.log(C.id,'shot',t.toFixed(2))}
   else{for(let i=0;i<N;i++){await p.evaluate(t=>__frame(t),i/FPS);await p.screenshot({path:path.join(fr,String(fi+i).padStart(5,'0')+'.png'),type:'png'})}console.log(C.id,'frames',N)}
   fi+=N;await p.close()}
