@@ -81,7 +81,7 @@ const SETUP=async({C,specs,mouth,NAME,COL,HI})=>{const G=__GP,T=G.T,sm=x=>x<=0?0
  // 릴스 안전 영역(2026-12-13 사용자 "릴스영역주의"): 오른쪽 버튼 자리(x 890~1080)를 피해 화면 가운데를 x 475(안전 영역 가운데)로 옮김 = 65px 왼쪽
  G.cam.setViewOffset(innerWidth,innerHeight,65*innerWidth/1080,0,innerWidth,innerHeight);
  window.__frame=t=>{let speak=null;for(const m of tracks){const u=t-m.at;if(u>=0&&u<m.dur){speak=m;break}}
-  for(const P of G.P){const K=P.K,W=P.W,ks=P.keys;let i=0;while(i+1<ks.length&&t>=ks[i+1].t)i++;const a=ks[Math.max(0,i-1)],b=ks[i],k=i===0?1:sm((t-b.t)/.35);
+  for(const P of G.P){const K=P.K,W=P.W,ks=P.keys;let i=0;while(i+1<ks.length&&t>=ks[i+1].t)i++;const a=ks[Math.max(0,i-1)],b=ks[i],k=i===0?1:sm((t-b.t)/(C.ease||.35));
    W.pl=LR(a.pl,b.pl,k);W.pr=LR(a.pr,b.pr,k);const x=LA(a.x,b.x,k),ph=P.o.t||0,me=speak&&speak.who===P.o.id,nod=me?3.2*Math.max(0,Math.sin((t-speak.at)*Math.PI*3.1)):0;
    const h=x.head||[0,0,0],s=x.spine||[0,0,0];x.head=[h[0]+nod+.6*Math.sin(t*1.7+ph),(h[1]||0)+.8*Math.sin(t*.9+ph),(h[2]||0)+(me?2:0)+.8*Math.sin(t*1.1+ph+1)];x.spine=[s[0]||0,s[1]||0,(s[2]||0)+.6*Math.sin(t*1.2+ph)];W._x=x;
    G.poseX(K,W,ph+t,null,0);K.root.position.y=P.gy-(a.lo+(b.lo-a.lo)*k)+(P.o.air||0);
