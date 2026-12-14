@@ -1317,3 +1317,4 @@
 - (0.443) 2026-12-15 배포: 케이 OFF-SHOULDER KNIT 10벌 뺌(본게임·카지노·댄스·Room1009, 댄스게임5)
 - 2026-12-15 댄스게임5: 세리나 가슴 뼈·세 사람 엉덩이 뼈를 불러올 때 더해(dance.js softBones·softSkin) 출렁임(엉덩이는 살짝: bK 220·bmax .12·bg .6)
 - (0.444) 2026-12-15 배포: 댄스 가슴 출렁임(케이·베스, 댄스게임5)
+- 2026-12-15 댄스게임5: 잭 셔츠 어깨·겨드랑이 고침(어려운 일 23, 브랜치 clever-babbage-ysxbtv의 8d5527ce·a96ad6fb·15f9fda1) 중 셔츠 파일만 가져옴(chars/jack/outfits/suit.json, 도구 shirt_shoulder.py·hide_armpit.py)
