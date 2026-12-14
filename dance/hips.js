@@ -62,7 +62,8 @@ function kayShake(K,w,dt){
   let ru=0;if(c.rel&&!F){e=Math.min(1,t*4,w.hs/c.rel);if(c.rm&&w.hs<c.rel){ru=1-e;e=1-Math.max(0,(ru-.55)/.45)**1.5}}   // rm: 내리는 길(1 뒷머리→목 뒤, 2 귀 옆→가슴 앞, 3 목 옆→어깨). ru 0→1 동안 손 목표를 길 따라 옮기고 뒤쪽 45%에서 팔을 놓음(2026-12-13)
   const RP={1:[[.1,-.06,-.13],[.11,-.2,-.09]],2:[[.15,-.02,.02],[.13,-.24,.16]],3:[[.15,-.1,-.04],[.17,-.26,0]]}[c.rm];   // rel: 팔은 끝나기 rel초 전부터 천천히 내림(0.25초에 확 벌어지며 내려가던 것 고침, 2026-12-13)
   const H=c.hand,mix=(a,b)=>[a[0]*e+b[0]*(1-e),a[1]*e+b[1]*(1-e),a[2]*e+b[2]*(1-e)];
-  if(H==='hip'){aimBone(K,'upperarm_r','lowerarm_r',[-.55,-.8,-.2],e);aimBone(K,'lowerarm_r','hand_r',[.85,-.35,.2],e);aimBone(K,'upperarm_l','lowerarm_l',[.55,-.8,-.2],e);aimBone(K,'lowerarm_l','hand_l',[-.85,-.35,.2],e)}
+  if(H==='hip'){const hz=window.HIPZ??.12,ux=window.HIPUX??.55;   // hz .2→.12: 손끝이 허리 옆 옷을 뚫고 점으로 비침(칵테일 드레스, 2026-12-15 댄스게임6)
+  aimBone(K,'upperarm_r','lowerarm_r',[-ux,-.8,-.2],e);aimBone(K,'lowerarm_r','hand_r',[.85,-.35,hz],e);aimBone(K,'upperarm_l','lowerarm_l',[ux,-.8,-.2],e);aimBone(K,'lowerarm_l','hand_l',[-.85,-.35,hz],e)}
   else if(H==='knee'){aimBone(K,'upperarm_r','lowerarm_r',[-.12,-.75,.65],e);aimBone(K,'lowerarm_r','hand_r',[.05,-.95,.3],e);aimBone(K,'upperarm_l','lowerarm_l',[.12,-.75,.65],e);aimBone(K,'lowerarm_l','hand_l',[-.05,-.95,.3],e)}
   else if(H==='kik'||H==='head'){   // 팔 두 마디 IK. kik: 손으로 무릎 짚기(무릎 위 ku·바깥 ko·앞 kf m, 팔꿈치 바깥 뒤로) / head: 두 손으로 뒷머리 잡기(머리 뼈에서 옆 hx·위 hy·뒤 hz m, 팔꿈치 옆으로 활짝)
     K.root.updateMatrixWorld(true);const ri=_hq2.copy(K.root.quaternion).invert(),[S,E,T,N,P,X]=_kik,bd=v=>[v.x,v.y,v.z];
