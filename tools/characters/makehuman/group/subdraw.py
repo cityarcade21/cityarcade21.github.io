@@ -46,12 +46,17 @@ def build(subs, vox, mx=55):   # 대본 줄 → 자막 조각 [t0, t1, en, ko] (
         S[-1][1] = max(S[-1][1] + 0.3, S[-1][0] + 1.0)
     for j in range(len(S) - 1): S[j][1] = min(S[j][1], S[j + 1][0])
     return S
-def draw(im, en, ko, EF, KF, sz=40, alpha=0.5, bottom=1040):   # 그림 위 반투명 검은 상자(진하기 50%, 2026-12-13 사용자 선택) + 글자 두 줄
-    d = ImageDraw.Draw(im); fe, fk = ImageFont.truetype(EF, sz), ImageFont.truetype(KF, sz)
-    we = d.textlength(en, font=fe) if en else 0; wk = d.textlength(ko, font=fk) if ko else 0; w = max(we, wk) + 56
-    lh = sz + 14; h = lh * (bool(en) + bool(ko)) + 22; x0 = (im.width - w) / 2; y0 = bottom - h
+def draw(im, en, ko, EF, KF, sz=40, alpha=0.5, bottom=1040, cx=None, maxw=None):   # 그림 위 반투명 검은 상자(진하기 50%, 2026-12-13 사용자 선택) + 글자 두 줄. cx 가운데, maxw 넘으면 글자 줄임(릴스 안전 영역, 단셀10)
+    d = ImageDraw.Draw(im)
+    while True:
+        fe, fk = ImageFont.truetype(EF, sz), ImageFont.truetype(KF, sz)
+        we = d.textlength(en, font=fe) if en else 0; wk = d.textlength(ko, font=fk) if ko else 0; w = max(we, wk) + 56
+        if not maxw or w <= maxw or sz <= 26: break
+        sz -= 2
+    cx = im.width / 2 if cx is None else cx
+    lh = sz + 14; h = lh * (bool(en) + bool(ko)) + 22; x0 = cx - w / 2; y0 = bottom - h
     ov = Image.new('RGBA', im.size, (0, 0, 0, 0)); ImageDraw.Draw(ov).rounded_rectangle((x0, y0, x0 + w, bottom), 14, fill=(0, 0, 0, int(255 * alpha)))
     im.paste(Image.alpha_composite(im.convert('RGBA'), ov).convert('RGB')); d = ImageDraw.Draw(im); y = y0 + 11 + lh / 2
-    if en: d.text((im.width / 2, y), en, font=fe, fill='white', anchor='mm'); y += lh
-    if ko: d.text((im.width / 2, y), ko, font=fk, fill=(255, 236, 170), anchor='mm')
+    if en: d.text((cx, y), en, font=fe, fill='white', anchor='mm'); y += lh
+    if ko: d.text((cx, y), ko, font=fk, fill=(255, 236, 170), anchor='mm')
     return (x0, y0, x0 + w, bottom)

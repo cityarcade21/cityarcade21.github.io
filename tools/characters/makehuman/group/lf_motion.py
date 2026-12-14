@@ -445,13 +445,14 @@ def frame(t):
         c0, tg, fov, push = np.array(cam[1], float), cam[2], cam[3], cam[4]; c = J(c0 + (np.array(tg) - c0) * push * sm(bu))
     elif cam[0] == 'aim':
         _, i, dd, sd, dy, tdy, fov, push = cam; dd = dd * (1 - push * sm(bu)); p_ = pl[i]
+        if os.environ.get('REELK'): tdy -= -0.02 if dd < 0.7 else float(os.environ.get('REELTDY', '0.2'))   # 얼굴·근접샷은 거의 그대로(넓게 잡음)   # 릴스 세로: 인물을 위로 올려 하단 고정 자막이 얼굴·가슴에 안 걸리게(단셀10)
         off = fwdv(p_) * dd + leftv(p_) * sd + np.array([0, dy, 0]); aim = "AIM(%d,'head',%s,%.3f,%.2f);" % (i, json.dumps(J(off)), tdy, fov)
     elif cam[0] == 'pov': aim = "POV(%s,%.1f);" % (json.dumps(cam[1]), cam[2])
     base = ("Object.assign(FACES,{xmo:{'mouth-open':1},xmp:{'mouth-pursing':1},xmu:{'mouth-upward-retraction':1},xmc:{'mouth-corner-puller':1},xmd:{'mouth-depression-retraction':1}});"
             + BASE.replace("SET('room');", "") + "YRESET();")
     if os.environ.get('REELK'):   # 릴스 세로로 찍기(2026-12-14 단셀10): 가까운 컷/넓은 컷 세로 화각 배율 "가까움,넓음"
-        rk = [float(x) for x in os.environ['REELK'].split(',')]; cl_ = 'c' if cam[0] == 'aim' else (cam[5] if cam[0] == 'fix' and len(cam) > 5 else 'w')
-        base = "window.__RK=%.3f;" % {'c': rk[0], 'w': rk[1], 'n': 1.0}[cl_] + base
+        rk = [float(x) for x in os.environ['REELK'].split(',')]; cl_ = ('f' if cam[2] < 0.7 else 'c') if cam[0] == 'aim' else (cam[5] if cam[0] == 'fix' and len(cam) > 5 else 'w')
+        base = "window.__RK=%.3f;" % {'c': rk[0], 'w': rk[1], 'n': 1.0, 'f': rk[2] if len(rk) > 2 else 2.4}[cl_] + base
     return {"place": [pl[i] for i in range(NMOD)], "poses": ps, "post": base + post + gpost + aim, "_pre": base + post + gpost, "cam": J(c), "tgt": J(tg), "fov": fov,
             "meta": dict(scene=si, beat=bi, clothed=cl)}
 if MODE == 'meta':

@@ -10,7 +10,8 @@ m = json.load(open(f'{S}/m{V}.json')); FPS = 24; O = f'{S}/mo{V}' + ('t' if TEST
 os.makedirs(O, exist_ok=True)
 def seg_at(t): return [s for s in m['segs'] if s['t0'] <= t + 1e-9][-1]
 NUDE = (f'{S}/m/kei,{S}/m/bess,{S}/m/ser,{R}/chars/pixie,{R}/chars/deepdark', 'nude.json,nude.json,nude.json,pixie_game.json,deepdark_game.json')
-CLO = (f'{S}/m/kei,{R}/chars/bess,{R}/chars/ember,{R}/chars/pixie,{R}/chars/deepdark', 'cocktail.json,hero_game.json,ember_game.json,pixie_game.json,deepdark_game.json')
+CLO = (f'{R}/chars/kay,{R}/chars/bess,{R}/chars/ember,{R}/chars/pixie,{R}/chars/deepdark', 'hero_game.json,hero_game.json,ember_game.json,pixie_game.json,deepdark_game.json')   # 케이는 게임 기본 옷(2026-12-14 단셀10 사용자). 예전 칵테일: KCOCKTAIL=1
+if os.environ.get('KCOCKTAIL') == '1': CLO = (f'{S}/m/kei,' + CLO[0].split(',', 1)[1], 'cocktail.json,' + CLO[1].split(',', 1)[1])
 if TEST:
     ts = [float(x) for x in TEST.split(',')]; jobs = {}
     for t in ts: jobs.setdefault(seg_at(t)['clothed'], []).append(t)
@@ -25,7 +26,7 @@ else:
     jobs.append((cur[0], '%d:%d' % (cur[1], m['nf']), cur[1]))
 FX = ['fx_ep2.js', 'fx_ep3.js', 'wrist.js', 'gest_hands.js', 'wake.js', 'haircol.js', 'fx_ep1n.js', 'selfie.js', 'lf_sets.js']
 HELPX = ''.join(open(f'{G}/{x}').read() + '\n' for x in FX) + 'window.THREE=window.THREE||__S.T;\n' + open(MH + '/../mouth.js').read() + '\n' + open(G + '/gmouth.js').read()
-HELPX += "\nwindow.GMID={3:'pixie',4:'deepdark',1:'bess',2:'ember'};\n"
+HELPX += "\nwindow.GMID={3:'pixie',4:'deepdark',1:'bess',2:'ember',0:'kay'};\n"
 HELPX += '\n' + open(R + '/tools/characters/pose_mh.js').read().replace('const MH={', 'window.MH_LIB={', 1).replace('module.exports={MH,BONES,mirrorMH};', 'window.mirrorMH=mirrorMH;') + '\n'   # MakeHuman 자료실 포즈(단셀8)
 HELPX += '\n' + open(R + '/dance/hips.js').read().replace('window.DanceHips={pose,HIPS,prep};', 'window.DanceHips={pose,HIPS,prep,kayShake};') + '\n'   # 엉덩이 춤 패치(메인 게임 승인판)
 HX = O + '/helpx.js'; open(HX, 'w').write(HELPX)
