@@ -21,16 +21,17 @@ module.exports=(cam,W12)=>[
    ['kay','relaxed',2.5,16,-25,{face:.4},[[1.8,'thumbs']]],['bess','bothhips',-2.5,16,25,{face:.4}]]},
  // 8 픽시 근접(아래에서): 손 들고 자원
  {id:'a08',say:[['a08',.3]],cam:cam(1,11.5,32,0,12.5,16,28),push:.08,people:[['pixie','pointup',0,16,-6,{face:.6}]]},
- // 9 후방: 휴대폰 보는 픽시 등 너머로 의심하는 셋
- {id:'a09',say:[['a09',.3]],cam:cam(1.5,13.5,-14,0,11,22,40),push:.06,people:[
-   ['pixie','texting',0,10,0,{face:0}],['bess','folded',-5.5,24,180,{face:0}],['kay','think',0,25,180,{face:0}],['ember','listen',5.5,24,180,{face:0}]]},
- // 10 베스 눈 시점: 픽시가 휴대폰을 두드림
- {id:'a10',say:[['a10',.25]],cam:cam(-2,14.5,32,1,12,16,30),push:.1,people:[['pixie','texting',1,16,10,{face:.4}]]},
- // 11 두 명: 픽시가 케이에게 결과를 넘김
+ // 9 픽시 눈 시점: 폰 화면(집계 중) 너머로 의심하는 셋
+ {id:'a09',say:[['a09',.3]],cam:cam(0,13,-14,0,10,22,40),push:.04,fx:[{k:'phone',t0:0,t1:2,top:385,scale:.7,rot:-4,sub:'집계 중…',rows:[['Pixie','#ff6fb5',0,12000],['Bess','#e8c14a',0,0],['Serena','#e03040',0,0],['Kay','#9aa4b8',0,0]]}],people:[
+   ['bess','folded',-5.5,22,180,{face:0}],['kay','think',0,23,180,{face:0}],['ember','listen',5.5,22,180,{face:0}]]},
+ // 10 베스 어깨 너머 시점: 등 돌린 픽시 머리 옆으로 폰 화면, 픽시 표만 계속 오름
+ {id:'a10',say:[['a10',.25]],cam:cam(-1,16.5,-8,1,11,18,40),push:.08,fx:[{k:'phone',t0:0,t1:1.6,top:230,scale:.8,rot:6,dx:45,sub:'집계 중…',rows:[['Pixie','#ff6fb5',12000,29998],['Bess','#e8c14a',0,0],['Serena','#e03040',0,0],['Kay','#9aa4b8',0,0]]}],people:[
+   ['pixie','think',2.2,9.5,0,{face:0}],['bess','folded',-2,24,180,{face:0}],['ember','listen',4.5,23,180,{face:0}]]},
+ // 11 두 명: 픽시가 케이에게 결과를 넘김(폰은 안 보임)
  {id:'a11',say:[['a11',.3]],cam:cam(0,11.5,50,0,10.5,16,30),push:.06,people:[
-   ['kay','texting',-2.4,16,25,{face:.3}],['pixie','present',2.4,16,-25,{face:.3}]]},
- // 12 케이 근접: 결과 보고 굳음
- {id:'a12',say:[['a12',.3]],cam:cam(0,14.4,34,0,14.1,16,28),push:.1,people:[['kay','texting',0,16,0,{face:.6},[[1.0,'surprise']]]]},
+   ['kay','listen',-2.4,16,25,{face:.3}],['pixie','present',2.4,16,-25,{face:.3}]]},
+ // 12 케이 눈 시점: 결과 화면(배경은 흐린 수영장)
+ {id:'a12',say:[['a12',.3]],cam:cam(0,14,30,0,9,10,40),push:.03,fx:[{k:'phone',t0:0,t1:.01,top:120,scale:1.25,sub:'최종 결과',foot:'집계: 픽시',rows:[['Pixie','#ff6fb5',30000,30000],['Bess','#e8c14a',0,0],['Serena','#e03040',0,0],['Kay','#9aa4b8',0,0]]}],people:[]},
  // 13 픽시 근접: 윙크
  {id:'a13',say:[['a13',.25]],cam:cam(0,13.8,33,1,12.7,16,28),push:.1,people:[['pixie','wink',0,16,6,{face:.7}]]},
  // 14 픽시 눈 시점(아래에서 올려봄): 노려보는 셋

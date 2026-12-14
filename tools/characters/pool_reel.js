@@ -76,6 +76,14 @@ const SETUP=async({C,specs,mouth,NAME,COL,HI})=>{const G=__GP,T=G.T,sm=x=>x<=0?0
  // 검은 화면 글자(card, 2026-12-14 비키니9 결말 B "결과는 2편에서"): t0~t1 동안 화면 전체를 덮음
  const cards=(C.fx||[]).filter(f=>f.k==='card').map(f=>{const d=document.createElement('div');d.style.cssText='position:absolute;inset:0;z-index:6;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0';
   d.innerHTML=`<div style="font:400 40px/1.1 Lil,Arial;color:#fff;letter-spacing:1px;margin-right:65px">${f.en}</div><div style="font:400 24px/1.4 BHS,sans-serif;color:#fff;margin:10px 65px 0 0">${f.ko}</div>`;document.body.appendChild(d);return {f,d}});
+ // 폰 화면(phone, 2026-12-14 비키니9 사용자 "손으로 폰 잡는 게 어색 → 어깨 너머·눈 시점"): 손 없이 화면만 띄움. rows=[[이름,색,시작수,끝수]], 수는 t0~t1 동안 늘어남
+ const phones=(C.fx||[]).filter(f=>f.k==='phone').map(f=>{const d=document.createElement('div'),sc=f.scale||1;
+  d.style.cssText=`position:absolute;left:${237-120*sc+(f.dx||0)}px;top:${f.top||150}px;width:${240*sc}px;height:${430*sc}px;z-index:4;border-radius:${30*sc}px;background:#111;padding:${10*sc}px;box-sizing:border-box;box-shadow:0 10px 40px rgba(0,0,0,.45);transform:rotate(${f.rot||0}deg)`;
+  d.innerHTML=`<div style="width:100%;height:100%;border-radius:${22*sc}px;background:linear-gradient(#fff6fb,#ffe3f1);padding:${22*sc}px ${16*sc}px;box-sizing:border-box;font-family:Lil,Arial">
+   <div style="font-size:${22*sc}px;color:#ff4fa3;text-align:center;margin-bottom:${4*sc}px">POOL VOTE</div><div style="font:400 ${12*sc}px BHS,sans-serif;color:#a06;text-align:center;margin-bottom:${18*sc}px">${f.sub||'누가 제일 귀여워?'}</div>
+   ${f.rows.map(([n,c],i)=>`<div style="display:flex;align-items:center;margin:${10*sc}px 0"><div style="width:${62*sc}px;font-size:${15*sc}px;color:#333">${n}</div><div style="flex:1;height:${16*sc}px;background:#f3d3e3;border-radius:${8*sc}px;overflow:hidden"><div class="bar" style="height:100%;width:0;background:${c}"></div></div><div class="num" style="width:${58*sc}px;text-align:right;font-size:${15*sc}px;color:#333">0</div></div>`).join('')}
+   ${f.foot?`<div style="margin-top:${18*sc}px;font:400 ${12*sc}px BHS,sans-serif;color:#a06;text-align:center">${f.foot}</div>`:''}</div>`;
+  document.body.appendChild(d);return {f,d,bars:[...d.querySelectorAll('.bar')],nums:[...d.querySelectorAll('.num')]}});
  const hp=id=>{const P=G.P.find(q=>q.o.id===id);if(!P)return new T.Vector3();P.K.root.updateMatrixWorld(true);const a=P.K.B.hand_r.getWorldPosition(new T.Vector3()),b=P.K.B.hand_l.getWorldPosition(new T.Vector3());return a.y>b.y?a:b};
  const c0=C.cam,L0=new T.Vector3(c0.lx,c0.ly,c0.lz),P0=new T.Vector3(c0.x,c0.y,c0.z).sub(L0).multiplyScalar(C.far||1).add(L0);
  // 릴스 안전 영역(2026-12-13 사용자 "릴스영역주의"): 오른쪽 버튼 자리(x 890~1080)를 피해 화면 가운데를 x 475(안전 영역 가운데)로 옮김 = 65px 왼쪽
@@ -91,6 +99,8 @@ const SETUP=async({C,specs,mouth,NAME,COL,HI})=>{const G=__GP,T=G.T,sm=x=>x<=0?0
    if(f.k==='steam'){const H=f.who?(()=>{const P=G.P.find(q=>q.o.id===f.who);P.K.root.updateMatrixWorld(true);return P.K.B.head.getWorldPosition(new T.Vector3())})():null;ms.forEach(m=>{const d=m.userData,per=2.2+d.v,u=t<f.t0?-1:((t-f.t0+d.ph*per)%per)/per;
     if(H)m.position.set(H.x+Math.cos(d.a)*(.6+u*1.2),H.y+.8+u*3.2,H.z+Math.sin(d.a)*(.6+u*1.2));else m.position.set(d.x+Math.cos(d.a)*u*1.5,-1+u*7,d.z+Math.sin(d.a)*u*1.5);m.scale.setScalar(.6+u*1.4);m.material.opacity=u<0?0:.5*Math.sin(Math.PI*u)})}
    if(f.k==='splash'){ms.forEach(m=>{const d=m.userData,per=.9+d.v*.5,u=t<f.t0?-1:((t-f.t0+d.ph*per)%per)/per;m.position.set(d.x+Math.cos(d.a)*u*3,-1.2+Math.max(0,u*(1-u))*4*(3+d.v*4),d.z+Math.sin(d.a)*u*2);m.material.opacity=u<0?0:.9*(1-u*u)})}}
+  for(const {f,d,bars,nums} of phones){const u=sm(((t-(f.t0||0))/Math.max(.01,(f.t1||1)-(f.t0||0))));const mx=Math.max(...f.rows.map(r=>r[3]),1);
+   f.rows.forEach((r,i)=>{const v=Math.round(r[2]+(r[3]-r[2])*u);nums[i].textContent=v.toLocaleString('en-US');bars[i].style.width=(100*v/mx)+'%'})}
   for(const {f,d} of cards)d.style.opacity=t>=f.t0&&t<f.t1?1:0;
   const sh=speak||tracks.find(m=>t>=m.at-.15&&t<m.at+m.dur+.35);bub.style.opacity=sh?1:0;
   if(sh&&bub.dataset.c!==sh.c){bub.dataset.c=sh.c;const en=sh.hi?sh.en.replace(sh.hi,`<b style="color:${HI[sh.who]}">${sh.hi}</b>`):sh.en;bub.innerHTML=`<div class="e">${en}</div><div class="k">${sh.ko}</div>`}
