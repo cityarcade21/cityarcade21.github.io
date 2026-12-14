@@ -201,6 +201,8 @@ const FACE={gs:[],w:{},af:{},
  to(kind,ms=300){const T=this.SET[kind]||{},S={...this.w},keys=new Set([...Object.keys(S),...Object.keys(T)]),t0=performance.now();clearInterval(this.iv);if(!this.gs.length)return;
   this.iv=setInterval(()=>{const u=Math.min(1,(performance.now()-t0)/ms),e=u*u*(3-2*u);for(const k of keys)this.w[k]=(S[k]||0)+((T[k]||0)-(S[k]||0))*e;this.apply();if(u>=1)clearInterval(this.iv)},33)}};
 FACE.SET.shower=FACE.SET.word;FACE.SET.spin=FACE.SET.word;
+/* 한마디 끝난 뒤 웃음(2026-12-14 K표정개선2 사용자 선택 2-2, 표정은 '지금 웃음 A'로 바꿈): 대사가 끝나면 웃음 A(FACE.SET.smile)로 1초쯤 웃고 표정을 푼다 */
+const smileEnd=async()=>{FACE.to('smile',350);await new Promise(r=>setTimeout(r,1100));FACE.to(null,500)};
 const K={ok:false,run:false,talk:0,ox:0,reach:0};const KR={raise:48,fwd:22,elbow:18};   // 문 모서리를 잡은 왼팔
 // 베스 어깨 무게 펴기(2026-12-13 댄스1, 신체오류수정1 shoulder_smooth.py N60 K.6 R4를 옮김): 두 팔을 머리 뒤로 들 때 겨드랑이~가슴 위 날카로운 주름을 줄임. 불러올 때 한 번만, 파일은 그대로
 // 케이 어깨 무게 펴기(2026-12-13 비키니3): 베스용 bessSmooth를 케이 몸에도. 옷은 따로 펴지 않고 가까운 몸 점 8개의 편 무게를 받음(베스 셔츠와 같은 방식, 따로 펴면 가슴을 뚫음). 펴는 자리(mk) 밖은 원래 무게
@@ -919,7 +921,7 @@ async function meet(kind,idx,bufP){
  if(two){const ab=await aP,ad=ab?ab.duration*1000:900;sub.textContent=AND[aI];sub.classList.remove('fut');K.talk=performance.now()+ad;playBuf(ab);await wait(ad+150);
   const b2=await b2P,t2=LINES[k2][i2],d2=b2?b2.duration*1000:1500+t2.length*45;sub.textContent=t2;sub.classList.toggle('fut',k2=='fortune');K.talk=performance.now()+d2;playBuf(b2);FACE.to(k2);
   await Promise.all([GEST[k2=='fortune'?'fortune':'hip'](d2),wait(d2+1400)])}
- sub.classList.remove('on');FACE.to(null,500);await wait(300);
+ sub.classList.remove('on');await smileEnd();await wait(300);
  if(kind=='come'){await clearLay(400);if(K.ok&&K.env&&!BESS)await enterRoom();else{tbc.classList.add('on');await wait(2600)}return}
  await clearLay(400)}
 // ---- 방 안 장면(2026-12-06 사용자: C안 "방 둘러보기", 방 4개 무작위, 물건마다 대사 2개 중 하나, 다 보거나 20초면 끝) ----
@@ -929,7 +931,7 @@ const RMS=[{id:'macau',x:150,hy:330,s:.95,o:[[70,560],[315,550],[110,250]]},{id:
  {id:'velvet',x:150,hy:320,s:.95,o:[[300,570],[56,466],[336,672]]},{id:'pent',x:285,hy:330,s:1,o:[[100,650],[345,676],[195,520]]}];
 const RLINES=["Welcome to my side of the city.","Shoes off. The floor is marble.","Close the door. Red suits this room.","You took the private elevator? Good.","Don't read that. ...Fine. Read it.","It's a phone number. Not yours.","Let it ring. He'll call again.","Don't you dare pick that up.","Somewhere out there, someone's losing everything.","Pretty, isn't it? From a distance.","Silk. Try not to drool on it.","I take them off for special people.","Smell it. Now you'll think of me all night.","It's called 'Trouble.' Fitting.","The Lovers. Don't get excited.","Death. Relax, it means change.","Play something. Badly, if you must.","Only one song. You know which.","Something slow. Always something slow.","Don't touch the needle. It's older than you.","It says you'll leave soon. Sadly.","Cloudy. Like your intentions.","Pour two. Don't spill.","It's warm. Like my patience.","Everyone looks small from up here.","Don't lean. It's a long way down.","That? A friend's. Don't ask.","He left in a hurry. They always do.","Time's up.","That's enough snooping. Out."];
 async function rSay(i,g){const b=await buf('voice/room_'+i+'.mp3'),t=RLINES[i],d=b?b.duration*1000:1500+t.length*45;sub.textContent=t;sub.classList.remove('fut');sub.classList.add('on');K.talk=performance.now()+d;playBuf(b);FACE.to('word');
- await Promise.all([(GEST[g]||GEST.hip)(d),wait(d+900)]);sub.classList.remove('on');FACE.to(null,500);await clearLay(300)}
+ await Promise.all([(GEST[g]||GEST.hip)(d),wait(d+900)]);sub.classList.remove('on');await smileEnd();await clearLay(300)}
 async function enterRoom(){const ph=$('ph'),q=location.search.match(/[?&]rm=(\w+)/),ri=q?Math.max(0,RMS.findIndex(r=>r.id==q[1])):Math.floor(Math.random()*RMS.length),R0=RMS[ri];
  const rbg=$('rbg');rbg.src='rooms/'+R0.id+'.svg';const bgP=new Promise(r=>{rbg.onload=rbg.onerror=r});
  tbc.textContent='';tbc.classList.add('on');await wait(1300);await bgP;
