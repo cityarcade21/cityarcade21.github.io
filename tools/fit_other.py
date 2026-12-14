@@ -43,7 +43,8 @@ fill_f=RF if FULL else RF[(db.reshape(len(RF),-1)>float(os.environ.get("HOLE",.0
 # 머리·손·발 쪽은 메우지 않음(인물 얼굴·손이 있음)
 RBN=[b['name'] for b in R['bones']];RI=np.array(RB['skinIndex']).reshape(-1,4);RW=np.array(RB['skinWeight']).reshape(-1,4)
 skipn=('head','neck','hand','thumb','index','middle','ring','pinky','foot','ball','eye','jaw','tongue','lid','brow','lip','cheek','ear','nose','teeth')
-sk=np.array([sum(w for i,w in zip(RI[v],RW[v]) if RBN[i].startswith(tuple(x for x in skipn if x!='neck'))) for v in range(len(RP))])>.3
+skf=tuple(x for x in skipn if x!='neck' and not (FULL and x in('foot','ball')))   # 베스는 발까지 메운 살로 이음(발목 경계에 점·틈이 생기던 것)
+sk=np.array([sum(w for i,w in zip(RI[v],RW[v]) if RBN[i].startswith(skf)) for v in range(len(RP))])>.3
 fill_f=fill_f[~sk[fill_f].any(1)]
 used=np.unique(fill_f);rem=-np.ones(len(RP),int);rem[used]=np.arange(len(used))
 FP=RM[used];FF=rem[fill_f];FN=vnorm(FP,FF)
@@ -68,7 +69,7 @@ def bmap(n):
   if n in bi:return bi[n]
   return bi['spine_03'] if n.startswith('breast') else bi[next(x for x in ('spine_03','Root') if x in bi)]
 KM=[bmap(n) for n in kb]
-skip={bi[n] for n in bi if n.startswith(skipn)}
+skip={bi[n] for n in bi if n.startswith(tuple(x for x in skipn if not (FULL and x in('foot','ball'))))}
 VS=np.array([sum(w for i,w in zip(BI[v],BW[v]) if i in skip)>.5 for v in range(len(BP))])
 def covered(V,N,TA,TB,TC,tct,back=.02):
   res=np.zeros(len(V),bool)
