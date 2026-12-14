@@ -82,10 +82,10 @@ def v10():
                 if st <= bt < st + 1.25: p += "FIRE(2,%.3f);" % (bt - st)
         return p
     SCN('4 불을 먹는 벽', {i: GF[i] for i in range(3)}, [
-        X(4, 0, cam=AIMC(2, 1.1, 0.3), p={2: Q(None, None, 'glare'), 0: Q(None, None, 'wide'), 1: Q(None, None, 'wide')}, mh={0: 'holdarm', 1: 'shycover', 2: 'hero'}),
+        X(4, 0, cam=AIMC(2, 1.1, 0.3), p={2: Q(None, None, 'glare'), 0: Q(None, None, 'wide'), 1: Q(None, None, 'wide')}, mh={0: 'holdarm', 1: 'shycover', 2: 'sidelook'}),
         X(4, 1, cam=AIMC(1, 1.0, 0.25), p={1: Q(LA('HIPR'), None, 'smug')}, to=2),
         X(4, 2, cam=AIMC(2, 1.1, 0.3), p={2: Q(None, None, 'aloof')}, to=1),
-        A(3.0, cam=firecam, p={2: Q(None, FA, 'glare')}, lk={0: list(WT), 1: list(WT), 2: list(WT)}, mh={0: 'ohmy', 1: 'omg'}),
+        A(3.0, cam=firecam, p={2: Q(None, FA, 'glare')}, lk={0: list(WT), 1: list(WT), 2: list(WT)}, mh={0: 'curious', 1: 'omg'}),
         X(4, 3, cam=AIMC(0, 1.0, -0.25), p={0: Q(None, None, 'aloof'), 2: Q(None, None, 'annoy')}, lk={0: list(WT)}),
         X(4, 4, cam=AIMC(1, 1.0, 0.25), p={1: Q(LA('GASP'), None, 'wide')}, lk={1: list(WT)}),
         LN_(*_TX[4][5], cam=firecam, p={2: Q(None, FA, 'glare')}, lk={0: list(WT), 1: list(WT), 2: list(WT)}, tail=2.4),
