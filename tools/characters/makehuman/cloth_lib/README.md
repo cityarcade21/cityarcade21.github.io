@@ -23,3 +23,4 @@
 - 변환은 옷과 같음(`mh2outfit.py`). 신발은 모양 json에 `"noBase":["slippers"]`를 넣어 기본 슬리퍼를 숨김. 3555(The Moon)는 delete_verts가 몸 전체라 hide를 비움
 - 이름표 `acclab.txt`(H01~L15, 옷 A~G 다음). `mhlist.py <assets.json> <outdir>`가 clothlab·acclab을 함께 읽어 list.json(366벌)
 - 게임 확인 `node gshot2.js <사진폴더> <번호목록파일>`: 한 페이지에서 K.wear로 갈아입히며 찍음. 한 페이지를 오래 쓰면 가슴이 옆으로 넓어지는 일이 있어 15개마다 새로 연다
+- 2026-12-14 자산5: 사용자가 고른 15벌만 room1009/outfits/mh/에 남기고 나머지는 지움(다시 만들려면 위 방법으로 받아 mh2outfit.py). 휴대폰용 묶음 사진은 oshot.js·osheet.py, 한글 이름 clothlab_ko.txt·acclab_ko.txt
