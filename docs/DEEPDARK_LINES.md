@@ -213,7 +213,7 @@
 9. Go on. Save them. (가. 구해 줘)
 10. I hope they make it. Really. (무사하길 바라. 진심으로)
 
-## 그냥 달릴 때 cruise (10)
+## 그냥 달릴 때 cruise (14)
 1. Quiet roads. Quiet thoughts. (조용한 길. 조용한 생각)
 2. Mm. This is nice. (음. 좋다)
 3. Purr for me, Nyx. (녹스, 가르랑거려 봐)
@@ -224,3 +224,7 @@
 8. I could drive forever. (영원히 달릴 수도 있어)
 9. Where shall we haunt next? (다음엔 어디에 출몰할까)
 10. Not a bad night. (나쁘지 않은 밤이야)
+11. Little fairy. One look is enough. (꼬마 요정. 한 번 쳐다보면 끝이지) ← 천적 고리(2026-12-14 사용자 승인, docs/WORLD.md)
+12. That lightning tree. I keep my distance. (벼락 맞은 그 나무. 난 멀찍이 있어) ← 천적 고리(2026-12-14 사용자 승인, docs/WORLD.md)
+13. The fire girl thinks she's a witch. Cute. (불 다루는 꼬마가 마녀인 줄 아네. 귀여워) ← 라이벌(2026-12-14 사용자 승인, docs/WORLD.md)
+14. Serena's flames. Warm. Not hot enough. (세리나의 불꽃. 따뜻하네. 뜨겁진 않고) ← 라이벌(2026-12-14 사용자 승인, docs/WORLD.md)
