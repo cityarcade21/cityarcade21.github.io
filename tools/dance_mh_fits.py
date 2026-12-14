@@ -105,7 +105,8 @@ for n,en in FITS:
       while t<len(hid) and hid[t]:t+=1
       H+=[int(s),int(t-s)]
     else:t+=1
-  J={'shape':f'mh{n}','meshes':d['meshes']+[HEEL,SK],'hide':H,'noBase':['shoes'],'heel':C.get('heel')}
+  BOOT=str(n) in ('2762',)   # 빈티지 드레스는 부츠가 옷에 붙어 있어 하이힐을 신기지 않고 발도 평평하게(2026-12-15 사용자 요청: 부츠·하이힐 겹침)
+  J={'shape':f'mh{n}','meshes':d['meshes']+([SK] if BOOT else [HEEL,SK]),'hide':H,'noBase':['shoes'],'heel':None if BOOT else C.get('heel')}
   json.dump(J,open(f'{out}/mh{n}.json','w'),separators=(',',':'))
   lst.append({'id':f'mh{n}','shape':f'mh{n}','name':LT[f'mh{n}']['name'],'en':en,'tex':T,'heels':['kal_heels.jpg','kal_heels_black.jpg','kal_heels_red.jpg','kal_heels_nude.jpg']})
   print(n,en,'hide',int(hid.sum()),'/',len(hid))
