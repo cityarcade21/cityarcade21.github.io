@@ -4,6 +4,13 @@
 2026-12-04에 사용량을 줄이려고 짧게 나눴습니다. **이 문서만 읽고 시작하고, 아래 "주제별 문서"는 그 주제를 고칠 때만 읽습니다.**
 
 
+## MakeHuman 자료실 포즈 가져오기 (2026-12-14, 사용자 요청 "makehuman에서 괜찮은것들 가져오기" → 1번 포즈)
+- 브랜치 `claude/wonderful-clarke-ks904t`(배포할 것 없음: 사진 도구만, 게임 파일은 안 바뀜). 자료실 CC0 포즈 241개 중 105개를 우리 뼈대 값으로 옮김 → `tools/characters/pose_mh.js`(이름 `mh_…`)
+- 쓰는 법·옮기는 원리·다시 만들기: `tools/characters/makehuman/poses/README.md`, 단체사진 스킬(group-photo)의 "MakeHuman 자료실 포즈" 항목. 케이·잭과 아홉 인물 섞은 105장으로 확인함
+- 사용자에게 묶음 사진 A·B·C(케이 105개)를 보내고 물어 둔 것: 105개 그대로 둘지·뺄 것. 답이 없으면 그대로 둔다
+- 자료실에는 포즈 말고도 머리 38·옷 약 215·신발 47·모자·장신구 약 110·표정 43·조절값 326·피부 등 약 155개(CC0)가 있다. 사용자가 9번(전부)을 눌렀다가 1번(포즈)으로 바꿨으니 나머지는 사용자가 말할 때만 한다
+
+
 ## 케이배스 팔자주름개선1 → "케이표정개선1" 인수인계 (2026-12-13)
 - 브랜치 `claude/dreamy-brown-anws1u`. 팔자주름 펴기 끝: 케이·베스(0.409 배포·실제 주소 파일 같음 확인) + 잭·픽시·네이비스·딥다크·세리나·오딘, 카드 사진 8장, 딥다크 점 자국 지움 → 커밋 c7ea6ed 배포 요청함(반영 확인 아직: `curl https://cityarcade21.com/chars/deepdark/body.jpg | md5sum`과 `git show c7ea6ed:chars/deepdark/body.jpg | md5sum` 비교, 카드 img/chars/*.webp도). 블랙레이(바이저)·오크(나무)는 뺌, 오딘은 콧수염이 그림에 있어 모양만
 - 도구 `tools/characters/makehuman/nasolabial.py`: 모양(`<json> <json> 0.8 6`, 법선은 원래 값 + 바뀐 만큼), `tex <jpg> <jpg> 1 75 3 20 86`(딥다크는 입술 반폭 108), `spots <jpg> <jpg> 7 10`. 얼굴 점은 MakeHuman 공통 UV로 고름(rot() 좌표)
