@@ -27,10 +27,17 @@ M={  # 자료실 단위: [(우리 모양, 곱)]
 }
 out={}
 d=sys.argv[1]
-for f in sorted(os.listdir(d),key=lambda s:int(s.split('.')[0])):
-    J=json.load(open(os.path.join(d,f),encoding='utf-8',errors='ignore'))
+for fn in sorted(os.listdir(d),key=lambda s:int(s.split('.')[0])):
+    J=json.load(open(os.path.join(d,fn),encoding='utf-8',errors='ignore'))
     r={}
     for k,v in J.get('unit_poses',{}).items():
         for u,c in M.get(k,[]): r[u]=r.get(u,0)+v*c
-    out[f.split('.')[0]]={k:round(min(1.2,v),3) for k,v in sorted(r.items()) if v>=.02}
+    # 입을 크게 벌린 채 윗입술 올림·옆으로 당김·입술 다물기·내밀기를 함께 쓰면 몸의 입속 살이 볼 밖으로 나온다(2026-12-14 자산2) → 벌린 만큼 줄임
+    if r.get('mouth-open',0)>1: r['mouth-open']=1
+    o=r.get('mouth-open',0)
+    if o>.3:
+        f=max(.15,1-(o-.3)*1.2)
+        for k in ('mouth-upward-retraction','mouth-retraction','mouth-depression-retraction','mouth-compression','mouth-protusion','mouth-eversion'):
+            if k in r: r[k]*=f
+    out[fn.split('.')[0]]={k:round(min(1.2,v),3) for k,v in sorted(r.items()) if v>=.02}
 print(json.dumps(out,ensure_ascii=False,indent=0))
