@@ -21,7 +21,12 @@ for m in J['meshes']:
     idx = np.array(m['idx']).reshape(-1, 3); nb = [set() for _ in range(ng)]
     for a, b, c in grp[idx]:
         nb[a] |= {b, c}; nb[b] |= {a, c}; nb[c] |= {a, b}
-    x, y, z = gp.T
+    # 인물마다 입 높이·앞뒤가 달라서 입 다물기(mouth-compression) 옮김의 무게 중심으로 맞춘다(케이 원래 morph 기준 6.9939, 1.2574면 옮김 0)
+    Mc = m['morph'].get('mouth-compression'); dy = dz = 0.
+    if Mc:
+        Ic = np.array(Mc['i']); w = np.linalg.norm(np.array(Mc['d']).reshape(-1, 3), axis=1); cc = (P[Ic] * w[:, None]).sum(0) / w.sum()
+        dy, dz = cc[1] - 6.9939, cc[2] - 1.2574
+    x, y, z = gp.T; y = y - dy; z = z - dz
     # 볼 띠: 코 옆~입꼬리 옆, 얼굴 앞쪽. 입술(입 가운데 타원)은 빼서 입 모양은 그대로
     r = np.sqrt((x / .27) ** 2 + ((y - 7.065) / .12) ** 2)
     band = sm((np.abs(x) - .08) / .1) * sm((.62 - np.abs(x)) / .1) * sm((y - 6.78) / .08) * sm((7.4 - y) / .08) * sm((z - .95) / .1)

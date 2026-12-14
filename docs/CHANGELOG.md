@@ -1234,6 +1234,7 @@
 - (0.412) 2026-12-14 배포: 케이 웃을 때 팔자주름 줄임(Room1009 base.json·게임 hero_game.json, 입 표정 morph)
 - 2026-12-14 자산2: Room1009 케이 이 그림자 옅게(사용자 선택 D): 아랫니 사이 어두운 곳을 흰색에 가까운 회색(teeth_gray.py 232) + 이 그림 속 그림자 절반(teeth_soften.py 0.5) → `room1009/outfits/teeth2.jpg`(새 이름이라 옛 그림 캐시 안 씀), 이 재질 emissive 0x4d4d4d. 자료실 표정 43개 변환 도구 `tools/characters/makehuman/expressions/mh2units.py`(아직 게임에 표정 안 넣음)
 - (0.413) 2026-12-14 배포: Room1009 케이 이 그림자 옅게(teeth2.jpg, 이 재질 emissive, 사용자 선택 D)
+- 베스·세리나 웃을 때 팔자주름 줄이기(2026-12-14 케이표정개선1): smile_fold.py가 입 높이·앞뒤를 mouth-compression 무게 중심으로 맞추게 함(케이 결과는 그대로). 두 사람 고해상도 몸은 영상 브랜치 claude/keen-gauss-tlavo7의 rebuild_models.sh가 만들므로, 그 끝에 'for w in bess ser; smile_fold.py nude.json 100 .9 "" .8' 한 줄 넣기를 단셀9 세션에 요청함(그 브랜치에 직접 올리기는 막힘)
 - 2026-12-14 자산2: 0.413 배포 실제 주소 확인(teeth2.jpg 같음). 이 모양 후보 14개 보여 줌 → 사용자 '지금 그대로'. 자산3으로 넘김
 - 2026-12-14 자산3: MakeHuman 표정 43개(CC0)를 Room1009 표정 모음으로 넣음(room1009/face_mh.js, FACE.SET.mh_<번호>·A01~B21, 시험 ?face=A01)
 - 2026-12-14 자산3: MakeHuman 머리 37개(CC0)를 케이에게 씌워 보는 도구(tools/characters/makehuman/hair_lib), 묶음 사진 보냄
@@ -1243,3 +1244,7 @@
 - 2026-12-14 자산4: Room1009 케이 MakeHuman 신발·모자·장신구·보석·장갑 155개 추가(outfits/mh, ?outfit=mh<번호>, 무작위 옷 아님)
 - (0.414) 2026-12-14 배포: Room1009 MakeHuman 표정 43개(face_mh.js, ?face=) + 옷 211벌(outfits/mh, ?outfit=mh번호로만)
 - 2026-12-14 비키니9: 수영장 릴스 I 결말 B '결과는 2편에서'(i06~i08), pool_reel.js 검은 화면 글자 fx card·물보라 x/z 지정
+- 2026-12-14 K표정개선2: 자산 패치(자산3, 브랜치 claude/wonderful-clarke-ks904t @2d1581f)를 받음 — 표정 43개 face_mh.js, 머리 hair_lib, 옷 cloth_lib, 포즈 138개 등. Room1009 오류 없음 확인
+- 2026-12-14 K표정개선2: Room1009 케이가 한마디·방 안 대사를 마친 뒤 흐뭇한 웃음(MakeHuman A16, 사용자 선택 E)으로 약 1초 웃고 표정을 풂(smileEnd, 사용자 선택 2-2). 다른 인물 게임 눈·눈썹은 어려운 일 23에 넘김
+- 2026-12-14 K표정개선2: 대사 끝 웃음을 흐뭇한 웃음(A16)에서 웃음 A(FACE.SET.smile)로 바꿈(사용자 '웃음이상한데' → '지금 웃음 A')
+- (0.415) 2026-12-14 배포: Room1009 케이 대사 끝 웃음 A(K표정개선2) + MakeHuman 신발·모자·장신구·보석·장갑 155개(mh/list.json 366벌, ?outfit=mh번호로만, 자산4)
