@@ -45,6 +45,7 @@ if not VO:
 # 끝: 화음 울림
 for m in [72,76,79,84]:add(tone(hz(m),1.2,.01,.5,'tri')*.08,D-1.1)
 x=np.tanh(x*1.2);x/=max(1e-9,np.abs(x).max())/.89
+if os.environ.get('NOBGM')=='1':x*=0   # 배경음악 빼기(2026-12-14 비키니9 사용자 "배경음악빼기"), 목소리만
 if VO:
     x*=.3 if CALM else .33;v=np.zeros_like(x)
     for at,f in VO:

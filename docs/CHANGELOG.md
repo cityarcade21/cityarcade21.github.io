@@ -1220,6 +1220,14 @@
 - (0.410) 2026-12-13 배포: 팔자주름 펴기 전체 인물(잭·픽시·네이비스·딥다크·세리나·오딘) 반영, 케이·베스 다시 적용, 딥다크 피부 점 자국 지움, 인물 고르기 카드 사진 다시 찍음
 - 케이 표정 개선(2026-12-14 케이표정개선1, 사용자 선택 3·2·1·1·1): Room1009 딱 자름 C(한쪽 눈썹만 내림, 입꼬리 당김 뺌)·이리 와 B(눈 0.45→0.18 감기, 입술 벌림 뺌)·웃음 A(입 다문 미소, FACE.SET.smile, 장면에는 아직 안 씀)·깜빡임 B(0.25초, 3~5초마다, 아래 눈꺼풀 0.3, K.face 쓰는 동안 멈춤). 게임: 케이가 말할 때 눈썹 올림 .45·눈 가늘게 .5·입꼬리 .6 + 깜빡임 B(kayFace, 게임 json에 있던 morph를 처음 씀, 입 벌림 기준 mo.o0에 더함). 사진 찍을 때 주의: K.face(0,0)를 부르면 표정 morph가 지워지고, 시계를 멈추면 그리기도 멈춤
 - (0.411) 2026-12-14 배포: 케이 표정 다듬기(Room1009 딱 자름·이리 와 표정, 웃음 표정, 눈 깜빡임 / 게임에서 말할 때 눈·눈썹 움직임·깜빡임 kayFace)
+- 2026-12-13 비키니5: 릴스 녹화 도구 `tools/room1009/reel_video.js <장면.json> <저장.mp4>`(비키니4의 떨림 없는 방식 ①~⑤ 그대로: 시계 멈춤·32ms·제자리 기다림·전체 찍고 소수점 자르기·머리 튐 검사, 자작 배경음악 80bpm·반짝 소리 포함). 케이 홀터 15초 장면 목록 `tools/room1009/reel_halter.json`. 2장면 시험: 1080×1920 31.25fps 소리 있음, 머리 튐 0, 장면당 약 1.5분
+- 2026-12-13 비키니5: 여자 6명 비키니 단체사진 도구 tools/characters/swim_build.py(+ group_photo.html swim 옵션, 장면 ring_bikini6.json). 사진은 스크래치에서만 보냄
+- 2026-12-13 비키니5: 비키니 20장 도구 tools/characters/bikini20.js(바닷가·수영장, 단체·단독·근접·인물 눈 시점) + scene_photo.js에 수영장 무대(pool, 물속 사람 y -12). 사진은 스크래치에서만 보냄
+- 2026-12-13 비키니6: 릴스 비키니를 몸 칠 대신 진짜 천으로(비키니2 케이 홀터를 UV로 옮겨 입힘) tools/characters/swim_cloth.py(MIND 0.035·높이 펴기 80·옮긴 차이 펴기 DSMOOTH 2000 = 끈 반듯), swim_build.py NOPAINT=1·TARGET body 14000. 수영장 릴스 도구 tools/characters/pool_reel.js(SHOTS=1 전체 스샷)
+- 2026-12-13 비키니7: _swim 4명 다시 만든 실제 명령. 공통 `NOPAINT=1 TARGET='{"body":14000,"eyes":320,"brows":200,"lashes":160,"hair":1800,"earrings":400,"tiara":1200}'`. 케이 `swim_build.py kay room1009/outfits/base.json body,eyes,brows,lashes,hair,earrings 0,0,0` / 베스 `KEEPBODY=1 bash princess/make_all.sh $S/bess looks/game.json` → `$S/bess/out/princess.json body,eyes,brows,lashes,hair,tiara` / 세리나 재료폴더(mpfb/data·sysx, sysx/comm/h1677은 assets.json nid 1677로 받음) `EM_GAME=0 bash ember/make_ember.sh` → ember.json `body,eyes,brows,lashes,hair` / 픽시 tex.py(pixie 폴더에서)·hairtint·dresstex 0·browthin·skinwhite·eyecolor → make.sh 네 벌(HANDOFF 비키니6 환경변수) → earlow(W0 E0 f .15 .45 N33/m) → earin(W0 E0 f f .9) → eartip(W0 N f 3.2 .45 f) → … → mannequin(N33 폴더에서) → mq.json `body,eyes,brows,lashes,hair,earrings`. 그 뒤 swim_cloth.py(scipy 설치 필요). 전부 약 15분
+- 2026-12-14 비키니8: 수영장 릴스 새 스토리 C '세리나의 선크림'(사용자가 5종 중 고름) 대본·컷 33초 12컷, 김 효과(steam: 수영장 전체 또는 who 머리 위). 영상 만들어 보냄(스크래치)
+- 2026-12-14 비키니패치 안어색개선(브랜치 claude/youthful-davinci-qgget0): 홀터 목끈을 목 뒤까지 한 줄로 이음(`tools/characters/halter_neck.py`, `room1009/outfits/halter.json` 새 판 = Room1009 bikini_01~04), `swim_cloth.py`에 튄 점 메우기·몸에 다시 붙이기(HUG)·가랑이 다듬기(CROTCH)·목끈 다시 당기기·마지막 자리에서 뼈 무게 받기 추가, 공용 `tools/characters/surf.py`. 픽시 몸 순서 나머지: eartip 뒤 jawsmooth .6 12 → skullin .95 → headscale .93 → narrow .08 → waist .19 → lat .06 → scale .95 → `CX=0.79 CY=4.31 lift .3` → `C=0.79,4.61,1.24 gather .12` → earcrystal → neckshort .85 → scale .93375 → mannequin. 배포 요청은 아직 안 보냄
+- 2026-12-14 비키니8: 비키니패치 안어색개선(claude/youthful-davinci-qgget0) 합친 뒤 _swim 4명 swim_cloth 다시 입혀 수영장 릴스 C 영상 다시 만듦(스크래치)
 - 2026-12-14 MakeHuman 자료실 포즈 105개 가져옴(사진 도구만, 배포 없음): `tools/characters/pose_mh.js`(mh_…), 변환 `tools/characters/makehuman/poses/`(bvh2pose.py·build_lib.py·list.json·README), group_photo.html `poseMH`(세계 돌림 + 뼈 방향 맞춤), pose_shot.js `mh`, pose100.js `MH=1|only`·좌우 뒤집기 `mirrorMH`. 기본 100장은 그대로
 - 2026-12-14 MakeHuman 자료실 포즈 33개 더함(모두 138개, 사용자 선택 '33개 전부 넣기'): 정면에서 안 읽혀 뺐던 것에 `yaw`를 적어 그 각도로 찍힘. pose100.js `keephead`(숙이거나 누운 자세는 얼굴을 카메라로 돌리지 않음)
 - 케이 웃을 때 팔자주름 줄임(2026-12-14 케이표정개선1, 사용자 선택 D): 입 표정 morph(mouth-*)의 볼 띠(코 옆~입꼬리 옆, 입술 타원 0.8 밖) 옮김을 이웃 점과 고르게 섞음. tools/characters/makehuman/smile_fold.py — room1009/outfits/base.json 100회·세기 .9, chars/kay/hero_game.json 25회·세기 .9(점이 성겨서 줄임). 주름은 빛 방향을 다시 계산하는 사진·영상 도구(group.js)에서만 진하게 보였음
@@ -1231,17 +1239,21 @@
 - 2026-12-14 자산3: MakeHuman 표정 43개(CC0)를 Room1009 표정 모음으로 넣음(room1009/face_mh.js, FACE.SET.mh_<번호>·A01~B21, 시험 ?face=A01)
 - 2026-12-14 자산3: MakeHuman 머리 37개(CC0)를 케이에게 씌워 보는 도구(tools/characters/makehuman/hair_lib), 묶음 사진 보냄
 - 2026-12-14 자산3: MakeHuman 옷 211개(CC0)를 케이에게 입혀 보는 도구(tools/characters/makehuman/cloth_lib), 묶음 사진 A~G 보냄
-- 2026-12-14 K표정개선2: 자산 패치(자산3, 브랜치 claude/wonderful-clarke-ks904t @2d1581f)를 받음 — 표정 43개 face_mh.js, 머리 hair_lib, 옷 cloth_lib, 포즈 138개 등. Room1009 오류 없음 확인
-- 2026-12-14 어려운 일 23: 게임에서 말할 때 눈·눈썹 + 깜빡임(kayFace)을 케이 → 베스(3벌)·잭·픽시(2벌)·네이비스·딥다크·세리나(3벌)·오딘으로 넓힘. 표정 unit 17개를 게임 모델에 넣음(tools/characters/makehuman/expr_game.py, 파일마다 +39~66KB). 블랙레이·오크는 뺌. 확인 tools/tests/face_game_shot.js
-- 2026-12-14 자산3: MakeHuman 옷 211벌을 Room1009 케이 옷으로(room1009/outfits/mh, ?outfit=mh<번호>로만, 무작위 옷 아님)
-- (0.414) 2026-12-14 배포: Room1009 MakeHuman 표정 43개(face_mh.js, ?face=) + 옷 211벌(outfits/mh, ?outfit=mh번호로만)
-- 2026-12-14 K표정개선2: Room1009 케이가 한마디·방 안 대사를 마친 뒤 흐뭇한 웃음(MakeHuman A16, 사용자 선택 E)으로 약 1초 웃고 표정을 풂(smileEnd, 사용자 선택 2-2). 다른 인물 게임 눈·눈썹은 어려운 일 23에 넘김
+- 2026-12-14 비키니8: 릴스 자막 레퍼런스 스타일·MakeHuman 포즈 연결·STORY 스토리 E·F·I(pool_stories), 인수인계 → 비키니9
 - 2026-12-14 자산3: MakeHuman 옷 211벌을 Room1009 케이 옷으로(room1009/outfits/mh, ?outfit=mh<번호>로만, 무작위 옷 아님)
 - 2026-12-14 자산4: Room1009 케이 MakeHuman 신발·모자·장신구·보석·장갑 155개 추가(outfits/mh, ?outfit=mh<번호>, 무작위 옷 아님)
 - (0.414) 2026-12-14 배포: Room1009 MakeHuman 표정 43개(face_mh.js, ?face=) + 옷 211벌(outfits/mh, ?outfit=mh번호로만)
-- 2026-12-14 자산4: Room1009 케이 MakeHuman 조절값 313개(?morph=T…)·피부·눈썹·속눈썹·손톱 152개(?skin=S…) 추가, 주소로만
+- 2026-12-14 비키니9: 수영장 릴스 I 결말 B '결과는 2편에서'(i06~i08), pool_reel.js 검은 화면 글자 fx card·물보라 x/z 지정
+- 2026-12-14 K표정개선2: 자산 패치(자산3, 브랜치 claude/wonderful-clarke-ks904t @2d1581f)를 받음 — 표정 43개 face_mh.js, 머리 hair_lib, 옷 cloth_lib, 포즈 138개 등. Room1009 오류 없음 확인
+- 2026-12-14 K표정개선2: Room1009 케이가 한마디·방 안 대사를 마친 뒤 흐뭇한 웃음(MakeHuman A16, 사용자 선택 E)으로 약 1초 웃고 표정을 풂(smileEnd, 사용자 선택 2-2). 다른 인물 게임 눈·눈썹은 어려운 일 23에 넘김
 - 2026-12-14 K표정개선2: 대사 끝 웃음을 흐뭇한 웃음(A16)에서 웃음 A(FACE.SET.smile)로 바꿈(사용자 '웃음이상한데' → '지금 웃음 A')
 - (0.415) 2026-12-14 배포: Room1009 케이 대사 끝 웃음 A(K표정개선2) + MakeHuman 신발·모자·장신구·보석·장갑 155개(mh/list.json 366벌, ?outfit=mh번호로만, 자산4)
+- 2026-12-14 비키니9: 수영장 릴스 I에 베스가 케이를 미는 컷 i08p(대사 없음) 추가. pp 옵션 spine(상체 숙임)·ik(팔 목표), 키 포즈마다 옵션, 대사 없는 컷 스샷
+- 2026-12-14 비키니9: 릴스 I 배경음악 빼기(NOBGM=1), 픽시 i07 'Hey! No fair!'+허리 짚기+김, 미는 컷 i08p 1.9초·ease .7(컷마다 자세 옮김 시간)
+- 2026-12-14 비키니9: 수영장 릴스 I-A '집계 담당 픽시'(STORY=ia, 18컷 약 34초: 근접·인물 눈 시점·전신·두 명·후방 섞음), 컷 tail(대사 뒤 빈 시간) 옵션
+- 2026-12-14 비키니9: 릴스 I-A 폰 컷(9~12)을 손 없는 폰 화면(fx phone: 투표 막대·수 늘어남)으로, 눈 시점·어깨 너머 구도
+- 2026-12-14 어려운 일 23: 게임에서 말할 때 눈·눈썹 + 깜빡임(kayFace)을 케이 → 베스(3벌)·잭·픽시(2벌)·네이비스·딥다크·세리나(3벌)·오딘으로 넓힘. 표정 unit 17개를 게임 모델에 넣음(tools/characters/makehuman/expr_game.py, 파일마다 +39~66KB). 블랙레이·오크는 뺌. 확인 tools/tests/face_game_shot.js
+- 2026-12-14 자산4: Room1009 케이 MakeHuman 조절값 313개(?morph=T…)·피부·눈썹·속눈썹·손톱 152개(?skin=S…) 추가, 주소로만
 - (0.416) 2026-12-14 배포: 게임 인물 8명 말할 때 눈·눈썹·깜빡임(어려운 일 23, expr_game.py·kayFace 일반화)
 - 2026-12-14 자산5: 조절값 313개 게임 화면 묶음 사진 16장 보냄(도구 morph_lib/gmshot.js·gmsheet.py)
 - (0.417) 2026-12-14 배포: Room1009 케이 MakeHuman 조절값 313개(?morph=T…) + 피부·눈썹·속눈썹·손톱 152개(?skin=S…)(자산4 둘째)

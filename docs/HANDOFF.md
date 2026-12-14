@@ -6,6 +6,16 @@
 
 - **댄스 케이 짧은 옷 구멍(어려운 일 23, 2026-12-14 끝, 배포 요청함)**: 원인은 살 조각(skin)을 여러 옷에서 모은 것 — 조각마다 그 옷에 덮인 자리가 잘려 있어 속옷만 입으면 허리띠 높이·엉덩이 아래가 빔. `tools/dance_mh_fits.py`가 이제 고해상도 케이 몸(room1009/outfits/base.json)에서 게임 몸에 없는 자리(티셔츠·반바지 밑)를 통째로 떠서 씀(6445점). 뒤모습 확인: mh23·mh674·mh295·mh2762·mh3440·mh246. 앞모습은 따로 찍지 않음
 
+## 비키니9 → "비키니10" 인수인계 (2026-12-15)
+- 브랜치 `claude/great-lovelace-hysxg5`. 배포 전(배포 요청 안 보냄). 비키니9에서 자산 패치 두 번 받음(자산3 옷 211벌, 자산4 소품 155개, main 0.415)
+- 수영장 릴스(데드풀 느낌, 카메라에 대고 말하기). 도구 `tools/characters/pool_reel.js` 새 기능: 검은 화면 글자 `{k:'card'}`, 폰 화면 `{k:'phone',rows:[[이름,색,시작수,끝수]],t0,t1,top,scale,rot,dx}`(손 없이 화면만, 사용자 "손으로 폰 잡는 게 어색"), 물보라 위치 `{k:'splash',x,z}`, 컷 `ease`(자세 옮김 시간)·`tail`(대사 뒤 빈 시간)·`shot`(스샷 시각)·대사 없는 컷(`say:[]`+`dur`), 키 포즈마다 옵션 `[t,'자세',{spine,ik,...}]`, `pp` 옵션 `spine`(숙이기)·`ik`(예: 밀기 `{l:'fwd',r:'fwd'}`). 배경음악 빼기 `NOBGM=1`(사용자 "배경음악빼기" → 앞으로 수영장 릴스는 배경음악 없이)
+- 뒤돌린 몸(yaw 180)은 `face:0`(아니면 고개가 옆으로 돌아감). 근접은 카메라 거리 약 15(fov 28), 전신은 약 36~47
+- 완성 1: 스토리 I 결말 B '결과는 2편에서'(`STORY=i`, 10컷 21.5초): 영상 보냄(배경음악 없음, 픽시 "Hey! No fair!" 허리 짚기+김, 베스가 케이 미는 컷 i08p)
+- 진행 2: 스토리 I-A 결말 A '집계 담당 픽시'(`STORY=ia`, `pool_stories/ia.js`·`ia_lines.json`, 18컷 약 34초, 사용자 "단독샷만 재미없음 → 근접·인물 눈 시점·전신·두 명·후방"). 전체 스샷 승인 → 목소리·영상 녹화를 비키니9가 시작함. **영상은 비키니9가 녹화를 마치면 보냄**(비키니10은 다시 만들 필요 없음)
+- 결말 후보 10개(A~J, 비키니9 답변): A 집계 담당 픽시(만듦) / B 편집자 개입 / C 시청자가 범인 / D 동점 결승 / E 1등 상품 / F 투표 무효 / G 셀프 카메라 탈취 / H 아무도 투표 안 함 / I 사회자 1등 / J 2편 예고 속임수
+- 새 컨테이너 준비(다시 만들 때): `_swim` 4명 = HANDOFF 비키니6 절 + CHANGELOG 비키니7 줄 순서(하위 작업 Opus로 약 7분, 베스 make_all.sh 재료를 세리나·픽시가 같이 씀, 머리 nid 1677), pip `scipy kokoro-onnx soundfile`, kokoro 모델 두 파일(github.com/thewh1teagle/kokoro-onnx 릴리스 model-files-v1.0). 목소리 승인 전 스샷은 임시 소리(사인파 0.32초/단어)로 찍음. **사용자 규칙: 목소리는 스샷 승인 뒤**
+- **비키니10이 할 일**: 사용자에게 다음 할 일을 번호로 묻기 — 1 I-A 영상 보고 고칠 컷 번호 알려 주기 / 2 다른 결말(B~J)로 같은 34초 다양한 샷 판 만들기 / 3 스토리 E·F도 같은 방식으로 / 4 배포 요청 / 5 전부 다 하기
+
 ## 댄스게임3 → "댄스게임4" 인수인계 (2026-12-14)
 - 브랜치 `claude/sweet-cerf-ya05l9`(= main 0.424, 할 일 없이 깨끗함). 댄스게임3이 한 일: 케이 새 옷(빈티지 mh2762·우주선 제복 mh1239·플러그수트 mh3239)을 본게임 옷장(chars/kay/outfits/list.json)·Room1009 옷장에 넣음(0.420), 세리나에게 빈티지·우주선 제복(chars/ember/outfits/, index.html `emberPick`: 제복·코트·새 옷 중 하나, 새 옷은 bikini_game.json 몸), 산타 드레스(mh3606) 전체 삭제(0.421), 자산5 의상 패치 받음(main 합침)
 - 다른 인물에 케이 옷 옮기기 도구: `tools/fit_other.py <bess|ember> <번호…>`(Room1009 맨몸 기준 이동량 + 빈 몸 메움 + 숨김). 베스는 착용샷만 만들고 게임에는 안 넣음(사용자 "베스는 0개")
@@ -52,6 +62,14 @@
   - 사용자가 고르지 않은 남은 일: 부츠·양말 딸린 옷(옷 211벌 중)도 슬리퍼를 함께 신는 흠, 옷 201벌은 게임 화면 확인 안 함
   - 맨몸이 보이는 묶음 사진은 스크래치에서 파일로만 보내고 커밋하지 않음(CLAUDE.md)
 
+
+## 비키니패치 안어색개선 (2026-12-14, 브랜치 `claude/youthful-davinci-qgget0`)
+- 사용자 요청 "비키니패치받아서 안어색개선": 비키니 브랜치(`claude/great-lovelace-hysxg5`)를 합치고 스킬 until-not-awkward로 3회 돌림. 케이·베스·세리나·픽시 `_swim` 모델과 Room1009 비키니(bikini_01~04가 쓰는 `room1009/outfits/halter.json`)를 고침
+- **목끈**: 원본 홀터는 앞 끈이 목 옆에서 끊기고 목 뒤에 조각만 떠 있었음 → `tools/characters/halter_neck.py <천 json> room1009/outfits/base.json <저장 json>`이 컵 꼭대기 → 목 옆 → 목 뒤 → 반대 컵으로 한 줄 띠를 새로 만듦(새 점 시작 번호는 mesh의 `neck0`, 다시 돌려도 됨). **halter.json은 이미 이 판으로 바꿔 커밋함 = 배포해야 Room1009에 반영됨(배포 요청은 아직 안 보냄, 사용자 선택 대기)**
+- **몸에 붙이기**(`tools/characters/swim_cloth.py`, 쓰는 법은 그대로 `<m.json> <색>`): 튄 점 메우기(OUTL) → 2-3 대상 몸의 가장 가까운 면에 원본과 같은 높이로 조금씩 다시 붙임(HUG 12·HSTEP 0.4, 골 건너는 곳은 BRS 60번 더 고르게) → 2-3b 가랑이 밑 다듬기(CROTCH 14·CRH 0.9) → 2-4 목끈은 대상 몸에서 다시 팽팽하게 당김 → 뼈 무게·법선은 마지막 자리의 가장 가까운 삼각형에서 받음. 공용 함수는 `tools/characters/surf.py`(Surf.closest·taut·strip·wsmooth, `python3 -I surf.py <모델> [천]`으로 천 높이·속에 든 점 수 점검)
+- 결과: 네 명 모두 천 높이가 원본(3mm)과 같은 수준, 속에 든 점 0. 남긴 곳: 골반 옆 끈 끝 작은 삐침(원본 디자인), 가랑이 밑 끝이 아주 낮은 각도에서 살짝 벌어짐, 픽시 팬티 뒤 가장자리 약한 물결
+- **비키니8(수영장 릴스)이 알 것**: `_swim` 4명은 커밋 안 됨 → 아래 비키니7 절 순서로 다시 만들면 새 도구가 저절로 쓰임(이 브랜치를 합친 뒤). 픽시 몸 실제 명령 순서는 CHANGELOG 맨 아래 두 줄
+- 점검 사진은 `tools/characters/scene_photo.js`(8802, `"swim":1`)와 `tools/room1009/outfit_ten.js`(8811, 기본 bikini_01)로 찍음. 비키니 사진은 커밋하지 않고 스크래치에서 파일로만 보냄
 ## 자산2 → "자산3" 인수인계 (2026-12-14, 사용자 요청 "자산3")
 - 브랜치 `claude/wonderful-clarke-ks904t`. 자산2가 한 일: MakeHuman 자료실 **표정** 43개(CC0)를 Room1009 케이 얼굴 모양 값으로 옮김 + 케이 이 손질
 - 도구(모두 `tools/characters/makehuman/expressions/`): `mh2units.py`(자료실 .mhpose 얼굴 뼈 57가지 → 우리 morph 35가지 근사 짝. 혀·눈동자·볼 부풀림·턱 옆은 버림, 입은 좌우 평균. 입을 크게 벌리면 입술 값(올림·당김·다물기·내밀기)을 줄여 입속 살이 볼을 뚫지 않게 함), `teeth_soften.py`·`teeth_gray.py`(이 그림), `newteeth.py`(MakeHuman 이 자료를 케이 입에 옮김: 기본 이→케이 이 아핀(오차 0.0012) + mouth-open 자료로 입 벌림)
@@ -134,6 +152,39 @@
 ## 어려운 일 20 (2026-12-13, session_01CejgdBXgXsRmh6chdkhMHM) — /dance/ 오프숄더 니트 톱니
 - 댄스 세션이 넘긴 일. 브랜치 `claude/sweet-cerf-ya05l9`에서 고치고 배포 요청 보냄. 내용·원인은 CHANGELOG 맨 아래 "어려운 일 20" 줄. 다른 옷에서 팔 들 때 같은 구멍이 보이면 `python3 tools/dance_under_skin.py <옷>` 후 dance.js `UNDER`에 옷 이름을 더하면 됨(소매가 따로 떨어진 옷만 sleevefix가 맞음, 붙은 옷은 살 파일만 쓰게 손봐야 함)
 - 어려운 일 19 → 20 인수인계 글은 브랜치 `claude/keen-gauss-tlavo7`의 HANDOFF 맨 위에 있음(19가 끝낸 일 2개, 남은 것 없음)
+## 비키니8 → "비키니9" 인수인계 (2026-12-14)
+- 브랜치 `claude/great-lovelace-hysxg5`. 배포 전(halter_01·목끈 고친 halter.json 포함, 배포 요청 안 보냄). 합친 것: 비키니패치 안어색개선(youthful-davinci), MakeHuman 자산 패치(wonderful-clarke: 포즈 138개 `pose_mh.js`·표정·머리·옷 도구, main 0.413까지)
+- 수영장 릴스 도구 `tools/characters/pool_reel.js`: 자막 = 사용자 레퍼런스 스타일(이름표 없음, Lilita One + 진한 테두리, 대사마다 핵심 단어 하나 인물 색 `HI`, 한국어 Black Han Sans 20px, 글꼴 `tools/characters/fonts/`). 대사 json 5번째 칸 = 강조 단어. MakeHuman 포즈 `mh_…`를 이름으로 씀(bikini20.js pp). `STORY=e|f|i`면 `tools/characters/pool_stories/<x>.js`·`<x>_lines.json`, 컷 dur 없으면 대사 길이+.6초. 김 효과 `{k:'steam'}`, 손 펴고 앞으로 `carry`+`{noprop:1}`
+- 스토리 C '세리나의 선크림'(본 `pool_reel_lines.json`·CUTS, 33.4초 12컷): 영상 2번 보냄 → 사용자 지적(한글 자막 작음·일렬 풀샷·인물 작음·이해 어려움·손 드는 동작·같은 포즈) 고침. MakeHuman 포즈 적용 후 판은 `tools/characters/_prv_after.js`(커밋 안 함, 새 세션엔 없음 → 필요하면 CHANGELOG 비키니8 줄 참고해 본 CUTS에 다시 넣기)
+- 데드풀 느낌(카메라에 대고 말하기) 스토리 E 대본 바꿔치기 · F 끝까지 보기 챌린지 · I 시청자 투표, 각 8컷 약 19~21초 전체 스샷 보냄. **사용자 규칙: 목소리는 스토리 고른 뒤에 만든다**(스킬 reels-make에 적음)
+- **비키니9가 할 일**: 사용자에게 물어 둔 것 다시 묻기 — 1 E / 2 F / 3 I(권장) / 4 고칠 스토리·컷. 고르면 목소리(`python3 tools/voice/pool_reel_voice.py tools/characters/pool_stories/<x>_lines.json <kokoro 모델폴더> <출력>`) → 전체 스샷(`STORY=<x> SHOTS=1 node tools/characters/pool_reel.js <폴더> <목소리폴더>`, 서버 8802) → 영상. 새 컨테이너라 `_swim` 4명(CHANGELOG "비키니7" 줄 순서 + 합친 swim_cloth)·kokoro-onnx(pip, 모델 github.com/thewh1teagle/kokoro-onnx model-files-v1.0)·scipy 다시 준비
+
+## 비키니7 → "비키니8" 인수인계 (2026-12-14)
+- 브랜치 `claude/great-lovelace-hysxg5`. 배포 전(halter_01 포함, 배포 요청 안 보냄).
+- 비키니7 결과: 수영장 릴스 34초 12컷 영상(소리 포함)을 만들어 보냄. _swim 4명 다시 만든 실제 명령은 CHANGELOG 맨 아래 "비키니7" 줄(재료 받기부터 약 15분, scipy·kokoro-onnx 설치 필요). 베스는 장갑·티아라 그대로(CLAUDE.md 규칙)
+- **사용자 최신 요청(비키니8이 할 일)**: "대본수정부터" → 수영장 릴스 대본(`tools/characters/pool_reel_lines.json`, 컷·장면은 `tools/characters/pool_reel.js` CUTS)을 스킬 reels-make 2단계대로 컷마다 번호 목록으로 보여 주고(컷·길이·장면·인물·영어 대사+한국어 뜻·몸짓), 어떻게 고칠지 번호 객관식으로 묻기(1 고칠 컷 번호 알려 주기 / 2 새 대본 후보 A·B·C / …). 세계관은 스킬 world(docs/WORLD.md). 승인 뒤 → 목소리 → 전체 스샷 → 영상(비키니7 순서 그대로)
+
+## 비키니6 → "비키니7" 인수인계 (2026-12-14)
+- 브랜치 `claude/great-lovelace-hysxg5`. 배포 전(halter_01 포함, 배포 요청 안 보냄).
+- 새 스킬 `.claude/skills/reels-make`(릴스제작: 대사 있는 모션 영상, 대본 점검 → 전체 스샷 확인 → 영상. 자막은 말풍선 말고 아래 자막, 글자 안전 영역. 인물은 버튼 경계 걸쳐도 됨)
+- 수영장 릴스 34초 12컷(케이·베스·픽시·세리나, 딥다크 뺌, 사용자 승인 대본 `tools/characters/pool_reel_lines.json`): `tools/characters/pool_reel.js`(SHOTS=1 전체 스샷 / 영상), 목소리 `tools/voice/pool_reel_voice.py`(kokoro-onnx, 모델은 스크래치에 받음)
+- 비키니패치(사용자): 몸 칠 대신 비키니2의 케이 홀터 천(room1009/outfits/halter.json)을 UV로 옮겨 입힘 `tools/characters/swim_cloth.py <m.json> <색>`. 모델 만들기: `NOPAINT=1 TARGET='{"body":14000,...}' swim_build.py`(커밋 안 된 _swim, 고해상도 몸: 케이 base.json, 베스 make_all.sh+KEEPBODY make_princess looks/game.json, 세리나 make_ember.sh의 ember.json, 픽시는 pixie/README '비키니6' 순서가 없음 → 이 절 아래 메모) → swim_cloth.py(색 케이 236,236,230 / 베스 245,226,160 / 세리나 200,24,40 / 픽시 245,150,190)
+- 픽시 고해상도 몸: make.sh 네 벌(cfg_v33·earW0·earE0·cfg_v25, EYEFIX=0.7 FRONT=0 SCALPK=1.28 SCALPTEX=0.35 SCALPSIDE=0 FLARE=0 GAP=0.02 SM=40 HEMD=6.0, 본체 HLEN=1.7) → earlow .15 .45 → earin .9 → eartip 3.2 .45 → jawsmooth .6 12 → skullin .95 → headscale .93 → narrow .08 → waist .19 → lat .06 → scale .95 → lift(CX .79 CY 4.31) .3 → gather(C .79,4.61,1.24) .12 → earcrystal → neckshort .85 → scale .93375 → mannequin.py
+- 카메라 섞기 완료(사용자 요청 "측면 후방 근접샷 캐릭터의눈샷 섞어서 34초"): 1 정면 넓게 · 2 측면 · 3 근접 · 4 후방 · 5 근접 · 6 정면 · 7 측면 근접 · 8 세리나 눈 · 9 낮은 측면 · 10 세리나 눈 · 11 위 · 12 정면. 전체 스샷을 보냈고 사용자가 **"1 = 이대로 영상 만들기"를 골라 비키니7에서 하라고 함**
+- **비키니7이 할 일**: ① _swim 모델 4명 다시 만들기(위 순서: 고해상도 몸 → NOPAINT swim_build → swim_cloth) ② 목소리 `pool_reel_voice.py`(kokoro-onnx 설치, 모델 두 파일은 github.com/thewh1teagle/kokoro-onnx model-files-v1.0) ③ 서버 `python3 -m http.server 8802 --bind 127.0.0.1` 후 `SHOTS=1`로 전체 스샷을 한 번 찍어 이 세션 판과 같은지 확인 ④ `node tools/characters/pool_reel.js <스크래치>/pool_reel.mp4 <목소리폴더>`(백그라운드, 약 15분) ⑤ 프레임 10장쯤·소리 확인 후 파일 이름에 한국 시간 넣어 보냄 ⑥ 서버 끄기. 영상 뒤 물을 것: 배포 요청 / 다른 장면 릴스 등
+
+## 비키니5 → "비키니6" 인수인계 (2026-12-13)
+- 브랜치 `claude/great-lovelace-hysxg5`(커밋 46f31be 위). 배포 전(홀터 비키니 halter_01 포함, 배포 요청 아직 안 보냄).
+- 비키니5에서 한 것: ① 릴스 녹화 도구 `tools/room1009/reel_video.js`(+ `reel_halter.json`, 떨림 없는 방식) ② 여자 비키니 단체사진: 게임 모델은 옷 아래 몸이 비어 있어 `tools/characters/swim_build.py`로 MakeHuman 고해상도 몸에서 옷 빼고 줄여 몸 그림에 비키니 칠(결과 `tools/characters/_swim/<id>/`는 커밋 안 함, 새 세션에선 다시 만들어야 함 — 몸 만드는 순서는 swim_build.py 맨 위, 재료는 makehuman/README 1번, 픽시는 pixie/README '전체 재현 순서'). `group_photo.html`의 장면 `"swim":1`. 둥글게 선 장면 `ring_bikini6.json` ③ 비키니 20장 `node tools/characters/bikini20.js <폴더>`(바닷가·수영장, 단체·단독·근접·인물 눈 시점), scene_photo.js에 수영장 무대(pool, 물속 사람 y −12) 추가
+- 색: 케이 흰 · 베스 버터 #f5e2a0(장갑·티아라 그대로, 원래 princess.json + tiara) · 픽시 분홍 · 딥다크 검정(skin_base.jpg) · 세리나 빨강. 네이비스는 성별 없음 → '여자 전원'에서 뺌(CLAUDE.md 새 규칙 2개: 베스 장갑·티아라, 네이비스 성별)
+- 남은 흠: 20장 중 18번 세리나 손 목표 조금 못 닿음, 17번 손차양 손이 머리 쪽. 비키니는 몸 그림 칠이라 가장자리 살짝 들쭉날쭉
+- 사용자에게 물어 둔 것(답 없음 → 하지 않음): 1 다시 찍을 장 번호 받아 고치기(권장) / 2 배경 더 실제처럼(파도·사다리·파라솔) / 3 같은 장면 릴스 / 4 전부 다 하기. 그 밖에 남은 후보: 배포 요청, 배경음악 바꾸기, 다른 색 시안, halter 파일 크기 줄이기
+
+## 비키니4 → "비키니5" 인수인계 (2026-12-13)
+- 브랜치 `claude/great-lovelace-hysxg5`(비키니3 커밋 그대로, 비키니4는 저장소 코드 안 고침). 배포 전.
+- 비키니4 결과: 케이 흰 홀터 비키니 릴스 15초(1080×1920, 31.25fps, 자작 배경음악 80bpm·장면 바뀔 때 반짝 소리) 만들어 보냄. 몸짓 10개 1.5초씩: m048 0 / m046 30 / m049 −25 / m068 50 / m021 −40 / m063 90 / m041 15 / m051 −60 / m070 160 / m047 180, 장면마다 전신↔가까이 번갈아 천천히 밀고 당김. 사용자가 "덜덜 떨림" 2번 지적 → 고침.
+- **떨림 원인과 만드는 법(다음 릴스도 이대로)**: ① `p.clock.install()` 뒤 꼭 `p.clock.pauseAt(Date.now()+300)`으로 시계를 멈춤(안 멈추면 스크린샷 찍는 동안 실제 시간 0.8~1.6초가 제멋대로 흘러 몸짓이 들쭉날쭉 = 떨림. record_video.js는 이미 멈춤) ② 프레임 간격 32ms(게임 갱신 16ms의 2배, 40ms면 2·3번 번갈아 갱신돼 출렁임), 영상 125/4fps ③ 몸짓은 앞 몸짓이 끝나 제자리로 돌아온 뒤 시작(GEST 6000 → 약 8초 기다림, 기다리는 동안 K.stop()으로 그리기 멈춰 빠르게) — 몸짓 시작 후 2.8초부터 1.5초 찍음 ④ 확대·이동은 스크린샷 clip으로 하지 말고 화면 전체(390×844, 배율 3)를 찍은 뒤 PIL `resize(box=소수점)`로 잘라 1080×1920(clip은 정수로 반올림돼 튐) ⑤ 확인: 매 프레임 뼈(head·pelvis·hand) 위치를 재서 속도가 고르게 오르내리는지 봄.
+- 사용자에게 물어 둔 것(답 없음 → 하지 않음): 1 고친 녹화 방식을 저장소 도구로 남기기(권장) / 2 배경음악 바꾸기 / 3 다른 옷으로 한 편 더 / 4 전부 다 하기. 비키니3 때 물을 것(배포 요청 / 다른 색 시안 / halter 파일 크기 줄이기)도 아직 안 물음.
 
 ## 비키니3 → "비키니4" 인수인계 (2026-12-13)
 - 브랜치 `claude/great-lovelace-hysxg5`(커밋 aab4972, main 0.394 합침). 배포 전. 비키니3에서 Room1009 케이 몸 고침 3가지(CHANGELOG 맨 아래 "비키니3" 세 줄): ① 겨드랑이 펴기(armfix)를 입은 옷도 같이 따라가게(OFX, 홀터 끈 묻힘 해결) ② 신체오류수정 패치 중 베스에만 켜져 있던 쇄골 자동 올림(K.acl 기본 [-30,.35,28])·어깨 무게 펴기(bessSmooth + 옷 kayClothW)를 케이에도 켬(`?noksm`로 끔) ③ 뒷짐처럼 손이 몸 뒤로 가면 쇄골을 뒤로·아래로 돌림(KARB [5,.8,30,.45]). 사진 도구 `tools/room1009/outfit_ten.js`(시작 기다림 4초로 늘림: 어깨 무게 펴기로 처음 불러오기가 약 0.7초 늦어짐)
