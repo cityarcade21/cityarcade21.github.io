@@ -1138,3 +1138,4 @@
 - 2026-12-14 자산3: MakeHuman 머리 37개(CC0)를 케이에게 씌워 보는 도구(tools/characters/makehuman/hair_lib), 묶음 사진 보냄
 - 2026-12-14 자산3: MakeHuman 옷 211개(CC0)를 케이에게 입혀 보는 도구(tools/characters/makehuman/cloth_lib), 묶음 사진 A~G 보냄
 - 2026-12-14 세리나케이5: 자산3(2d1581f) MakeHuman 자산 작업을 이 브랜치에 받음 + CLAUDE.md "<세션 이름> 패치 받아줘" 규칙
+- 2026-12-14 세리나케이5: 자산 머리 37개를 게임 인물 머리뼈에 붙여 씌우기(tools/characters/hair_swap.js, 찍기 hair_shot.js, 맞춤은 hair_lib/hairfit.py를 인물 cfg로 돌리고 0.913배). K·세리나 스샷 보냄
