@@ -16,7 +16,7 @@ function mirror(p){const q=JSON.parse(JSON.stringify(p));for(const k of ['ik','h
 function person(id,name,x,z,yaw,mir){const d=P[name];let o=JSON.parse(JSON.stringify(d.p));if(id==='pixie')mir=true;if(mir)o=mirror(o);
   if(id==='pixie'){if(o.ik)delete o.ik.r;if(o.hand)delete o.hand.r;o.prop=(o.prop||[]).filter(q=>q.b!=='hand_r')}
   if(o.glove){delete o.glove;const c=pick([0xd92b2b,0x2b5fd9,0x222222,0xf0c020]);o.prop=[{b:'hand_l',k:'glove',s:.8,c},{b:'hand_r',k:'glove',s:.8,c}]}
-  const h=o.head||[0,0,0];o.head=[h[0],(h[1]||0)-.45*yaw,h[2]||0];   // 몸은 돌려도 얼굴은 카메라 쪽으로 반쯤
+  if(!d.keephead){const h=o.head||[0,0,0];o.head=[h[0],(h[1]||0)-.45*yaw,h[2]||0]}   // 몸은 돌려도 얼굴은 카메라 쪽으로 반쯤
   return {id,x,z,yaw:Math.round(yaw),t:+(R()*6).toFixed(2),...o}}
 const CAMB={stand:[10,8.5,0],wide:[10,8.5,0],sit:[9,7,0],low:[8,5.5,0],lie:[13,3,0]};
 function make(i,name,cast){const d=P[name],n=cast.length,base=d.yaw!=null?d.yaw:pick([-30,-22,22,30]),xs=(d.same?{1:[0],2:[-6.5,6.5],3:[-12,0,12]}:{1:[0],2:[-4.8,4.8],3:[-7.8,0,7.8]})[n],people=[],props=[];
