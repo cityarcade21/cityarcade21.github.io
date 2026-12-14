@@ -124,7 +124,10 @@ const LOG=(()=>{try{return JSON.parse(localStorage.getItem('dance-log')||'[]')}c
 const saveLog=()=>{try{localStorage.setItem('dance-log',JSON.stringify(LOG.slice(-600)))}catch(e){}};
 const r2=x=>Math.round(x*100)/100,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 function best(c){let B=null;for(const e of LOG)if(e.c===c&&(!B||e.r>B.r||(e.r===B.r&&e.n>B.n)))B=e;return B}
-function nextParams(c){const mine=LOG.filter(e=>e.c===c),B=best(c),n=mine.length;
+const HANDS=['head','hip','knee','up'],HANDN={head:'HEAD',hip:'HIPS',knee:'KNEES',up:'UP'};
+/* 7가지 값 모두 무작위(2026-12-15 댄스게임5 사용자 "기존 포함 전부 수치는 랜덤하게"). 별점 기록(LOG)은 BEST DANCES에만 씀 */
+function nextParams(c){return{speed:r2(1.4+Math.random()*.3),bounce:r2(Math.random()),sway:r2(Math.random()),drop:r2(Math.random()),twist:r2(Math.random()),flow:r2(Math.random()),hands:HANDS[Math.random()*HANDS.length|0]}}
+function nextParamsOld(c){const mine=LOG.filter(e=>e.c===c),B=best(c),n=mine.length;
   if(n<3||!B||Math.random()<.3)return{speed:r2(1.4+Math.random()*.3),bounce:r2(Math.random())};   // 처음 몇 번과 30%는 넓게 찾아봄
   const rs=Math.max(.02,.12/Math.sqrt(n)),rb=Math.max(.05,.35/Math.sqrt(n));   // 기록이 쌓일수록 최고값 둘레를 좁게
   return{speed:r2(clamp(B.s+(Math.random()*2-1)*rs,1.4,1.7)),bounce:r2(clamp(B.b+(Math.random()*2-1)*rb,0,1))}}
@@ -269,15 +272,18 @@ function toRate(){phase='rate';show('s3');rate=0;paintStars();$('next').classLis
   const B=best(cur.c);$('bestso').textContent=B?'BEST SO FAR · '+GIRLS[cur.c].name+' '+B.s.toFixed(2)+' / '+B.b.toFixed(2)+' · ★'+B.r:'';$('next').textContent='NEXT DANCE'}
 function paintStars(){for(const s of $('stars').children)s.classList.toggle('on',+s.dataset.v<=rate)}
 $('stars').addEventListener('click',e=>{const v=+e.target.dataset.v;if(!v)return;rate=v;paintStars();$('next').classList.remove('off')});
-$('next').addEventListener('click',()=>{if(!rate)return;LOG.push({c:cur.c,fit:cur.f.id,acc:cur.f.acc||[],s:cur.P.speed,b:cur.P.bounce,r:rate,n:Date.now()});saveLog();
+$('next').addEventListener('click',()=>{if(!rate)return;LOG.push({c:cur.c,fit:cur.f.id,acc:cur.f.acc||[],s:cur.P.speed,b:cur.P.bounce,x:{sway:cur.P.sway,drop:cur.P.drop,twist:cur.P.twist,flow:cur.P.flow,hands:cur.P.hands},r:rate,n:Date.now()});saveLog();
   dance(cur.c,nextParams(cur.c))});   // 같은 인물이 새 옷·새 값으로 다시
+/* 아무 버튼이나 누르면 전체 화면이 아닐 때 전체 화면으로(2026-12-15 댄스게임5 사용자 요청). 버튼·고르기 자리(.hit, button, [data-c])를 누를 때만 */
+document.addEventListener('pointerup',e=>{if(document.fullscreenElement||document.webkitFullscreenElement)return;if(!e.target.closest('button,.hit,[data-c],.btn'))return;
+  const d=document.documentElement,fs=d.requestFullscreen||d.webkitRequestFullscreen;if(fs)try{const r=fs.call(d);if(r&&r.catch)r.catch(()=>{})}catch(err){}},true);
 $('start').addEventListener('click',()=>{audio();const d=document.documentElement,fs=d.requestFullscreen||d.webkitRequestFullscreen;if(fs&&!document.fullscreenElement)try{const r=fs.call(d);if(r&&r.catch)r.catch(()=>{})}catch(e){}$('start').classList.add('off');$('club').classList.add('in');select();setTimeout(()=>{$('club').style.display='none'},1150)});   // ENTER: 전체화면으로 들어감
 for(const el of document.querySelectorAll('[data-c]'))el.addEventListener('click',()=>{audio();const c=el.dataset.c;dance(c,nextParams(c))});
 $('back').addEventListener('click',()=>select());   // 왼쪽 위 BACK: 춤 중간·평가·최고 화면 어디서든 고르기 화면으로(평가 안 한 춤은 기록 안 함)
 $('bestbtn').addEventListener('click',()=>results());
 let replayMode=false;
 $('replay').addEventListener('click',()=>{const L=ORDER.map(best).filter(Boolean).sort((a,b)=>b.r-a.r||b.n-a.n);if(!L.length)return;const B=L[0];replayMode=true;
-  const f=B.c==='kay'?withAcc((KAYFITS||[]).find(o=>o.id===B.fit),B.acc):GIRLS[B.c].fits.find(o=>o.id===B.fit);dance(B.c,{speed:B.s,bounce:B.b},f)});
+  const f=B.c==='kay'?withAcc((KAYFITS||[]).find(o=>o.id===B.fit),B.acc):GIRLS[B.c].fits.find(o=>o.id===B.fit);dance(B.c,Object.assign({speed:B.s,bounce:B.b},B.x||{}),f)});
 function results(){phase='res';stopMusic();show('s4');const L=ORDER.map(best).filter(Boolean).sort((a,b)=>b.r-a.r||b.n-a.n);
   $('list').innerHTML=L.map((B,i)=>{const f=B.c==='kay'?(KAYFITS||[]).find(o=>o.id===B.fit):GIRLS[B.c].fits.find(o=>o.id===B.fit);
     return `<div class="card${i?'':' first'}"><img src="../img/chars/${B.c}.webp"><div><div class="n${i?'':' gold'}">${i+1} · ${GIRLS[B.c].name}</div><div class="small">${f?fitLabel(B.c,f):''}${B.acc&&B.acc.length?' + '+accLabel({acc:B.acc}):''}</div><div style="margin-top:4px">SPEED ${B.s.toFixed(2)}</div><div>BOUNCE ${B.b.toFixed(2)}</div><div class="gold">★ ${B.r}</div></div></div>`}).join('')}
