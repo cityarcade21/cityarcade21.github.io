@@ -98,7 +98,16 @@ const SETUP=async({C,specs,mouth,NAME,COL,HI,LIVE})=>{const G=__GP,T=G.T,sm=x=>x
  G.cam.setViewOffset(innerWidth,innerHeight,65*innerWidth/1080,0,innerWidth,innerHeight);
  const IDLE=C.idle!=null?C.idle:LIVE,BLINK=LIVE&&C.blink!==0,yawOf=P=>P.K.root.rotation.y;
  // 탄력(2026-12-14 사용자 "작게 천천히 자연스럽게 탄력있게"): 늦게 따라와 7%쯤 넘쳤다가 돌아옴
- const SPR=x=>x<=0?0:x>=1.6?1:1-Math.exp(-6*x)*Math.cos(7*x),LOOK=(P,t)=>{if(!LIVE||C.look===0||C.pov)return [0,0,0];let ang=0,pit=0,wsum=0;for(const m of tracks){if(m.who===P.o.id)continue;const S=G.P.find(q=>q.o.id===m.who);if(!S)continue;
+ // 시선 대상(2026-12-15 비키니11, 사용자 "a15에서 베스·케이가 세리나 대신 픽시를 보게"): 컷 옵션 lookAt:'pixie' → 그 인물 말고는 모두(말하는 사람 포함) 그 인물을 봄
+ const TGT=(P,m)=>C.lookAt&&G.P.find(q=>q.o.id===C.lookAt)?(P.o.id===C.lookAt?(m.who===P.o.id?null:m.who):C.lookAt):(m.who===P.o.id?null:m.who);
+ // 반응 몸짓(2026-12-15 비키니11): 컷 옵션 react:[[인물,'nod'|'tilt'|'shrug',시각,세기]]. 시각이 'e+.1'·'e-.3' 꼴이면 대사 끝 기준
+ const SEND=tracks.reduce((q,m)=>Math.max(q,m.at+m.dur),0),RE=(C.react||[]).map(([who,k,at,a])=>({who,k,a:a||1,at:typeof at==='string'?SEND+parseFloat(at.slice(1)):at}));
+ const RX=(P,t)=>{const r={p:0,y:0,r:0,c:0,s:0};if(!LIVE)return r;for(const e of RE){if(e.who!==P.o.id)continue;const u=t-e.at;if(u<0)continue;
+   if(e.k==='nod'){const D=1.05;if(u>D)continue;const v=u/D;r.p+=e.a*7.5*(.5-.5*Math.cos(Math.PI*4*v))*(1-.5*v);r.s+=e.a*1.5*Math.sin(Math.PI*v)}   // 끄덕끄덕(두 번째는 작게)
+   else if(e.k==='tilt'){const D=1.7;if(u>D+.5)continue;const v=SPR(u/.5)*(1-sm((u-D)/.5));r.r+=e.a*11*v;r.y+=e.a*4*v;r.p-=e.a*2*v}   // 갸웃(탄력 있게 기울였다 천천히 돌아옴)
+   else if(e.k==='shrug'){const D=1.15;if(u>D)continue;const v=u<.28?SPR(u/.28*1.1):1-sm((u-.55)/.6);r.c+=e.a*13*v;r.p-=e.a*2.5*v;r.r+=e.a*3*v}}   // 어깨 으쓱
+  return r};
+ const SPR=x=>x<=0?0:x>=1.6?1:1-Math.exp(-6*x)*Math.cos(7*x),LOOK=(P,t)=>{if(!LIVE||C.look===0||C.pov)return [0,0,0];let ang=0,pit=0,wsum=0;for(const m of tracks){const wid=TGT(P,m);if(!wid)continue;const S=G.P.find(q=>q.o.id===wid);if(!S)continue;
    const w=SPR((t-m.at-.35)/.9)*(1-SPR((t-(m.at+m.dur+.5))/1.1));if(w<=0)continue;const a=P.K.root.position,b=S.K.root.position,dx=b.x-a.x,dz=b.z-a.z,ry=yawOf(P),lx=dx*Math.cos(-ry)+dz*Math.sin(-ry),lz=-dx*Math.sin(-ry)+dz*Math.cos(-ry);
    let g=Math.atan2(lx,lz)*180/Math.PI*.6;g=Math.max(-24,Math.min(24,g));ang+=g*w;wsum+=w}return [ang,-1.2*wsum,(ang>0?-1:1)*2.2*Math.min(1,wsum)]};
  // 시선·움직임(2026-12-14 비키니10 "시선처리, 움직임 자연스럽게"): 사인파 대신 '가만히 있다가 가끔 바뀌는' 값(HN), 눈이 먼저 가고 고개가 따라감
@@ -107,19 +116,21 @@ const SETUP=async({C,specs,mouth,NAME,COL,HI,LIVE})=>{const G=__GP,T=G.T,sm=x=>x
  // 눈이 볼 곳(세계 좌표) → 눈알 좌우·위아래 각도(인물 바탕 자세 공간에서)
  const GAZE=(P,wp)=>{if(!P.hinv)return [0,0];const m=new T.Matrix4().multiplyMatrices(P.K.B.head.matrixWorld,P.hinv).invert(),q=wp.clone().applyMatrix4(m),dx=q.x-P.ec[0],dy=q.y-P.ec[1],dz=q.z-P.ec[2];
   return [Math.atan2(dx,dz)*180/Math.PI,Math.atan2(dy,Math.hypot(dx,dz))*180/Math.PI]};
- const ENG=(P,t)=>{let best=null,bw=0;for(const m of tracks){if(m.who===P.o.id)continue;if(!G.P.find(q=>q.o.id===m.who))continue;const w=sm((t-m.at-.12)/.14)*(1-sm((t-(m.at+m.dur+.35))/.2));if(w>bw){bw=w;best=m}}return [best,bw]};
+ const ENG=(P,t)=>{let best=null,bw=0;for(const m of tracks){const wid=TGT(P,m);if(!wid||(m.who===P.o.id&&!C.lookAt))continue;if(!G.P.find(q=>q.o.id===wid))continue;const w=sm((t-m.at-.12)/.14)*(1-sm((t-(m.at+m.dur+.35))/.2));if(w>bw){bw=w;best=m}}return [best,bw]};
  window.__frame=t=>{let speak=null;for(const m of tracks){const u=t-m.at;if(u>=0&&u<m.dur){speak=m;break}}
   for(const P of G.P){const K=P.K,W=P.W,ks=P.keys;let i=0;while(i+1<ks.length&&t>=ks[i+1].t)i++;const a=ks[Math.max(0,i-1)],b=ks[i],k=i===0?1:sm((t-b.t)/(C.ease||.35));
    W.pl=LR(a.pl,b.pl,k);W.pr=LR(a.pr,b.pr,k);const x=LA(a.x,b.x,k),ph=P.o.t||0,me=speak&&speak.who===P.o.id;
    const q2=P.ph2,TT=C.t0+t,sd=P.seed,lk=LOOK(P,t),h=x.head||[0,0,0],s=x.spine||[0,0,0],hp0=x.hip||[0,0,0],sw=IDLE*1.3*HN(TT,sd,3.9,1.5),br=IDLE*.5*Math.sin(TT*1.45+q2);
    let nod=0;if(me){let o=0,c=0;for(let j=Math.floor((t-speak.at)*60)-10;j<=Math.floor((t-speak.at)*60)-3;j++)if(j>=0&&j<speak.open.length){o+=speak.open[j];c++}nod=c?2.6*o/c:0}   // 말하는 사람: 음절 세기를 0.1초 늦게 따라 끄덕임
-   x.head=[h[0]+nod+lk[1]+IDLE*.5*HN(TT,sd+1,2.6,.9),(h[1]||0)+lk[0]*.75+IDLE*.7*HN(TT,sd+2,3.1,1.1),(h[2]||0)+(me?2:0)+lk[2]+IDLE*.6*HN(TT,sd+3,3.4,1.2)-sw*.4];
-   x.spine=[(s[0]||0)+br,(s[1]||0)+lk[0]*.25,(s[2]||0)-sw*.55];x.hip=[hp0[0]||0,hp0[1]||0,(hp0[2]||0)+sw];
+   const rx=RX(P,t);if(rx.c){const c0=x.cl||{};x.cl={l:[((c0.l||[])[0]||0)+rx.c,((c0.l||[])[1]||0)+rx.c*.25],r:[((c0.r||[])[0]||0)+rx.c,((c0.r||[])[1]||0)+rx.c*.25]}}
+   x.head=[h[0]+nod+rx.p+lk[1]+IDLE*.5*HN(TT,sd+1,2.6,.9),(h[1]||0)+rx.y+lk[0]*.75+IDLE*.7*HN(TT,sd+2,3.1,1.1),(h[2]||0)+(me?2:0)+rx.r+lk[2]+IDLE*.6*HN(TT,sd+3,3.4,1.2)-sw*.4];
+   x.spine=[(s[0]||0)+br+rx.s,(s[1]||0)+lk[0]*.25,(s[2]||0)-sw*.55];x.hip=[hp0[0]||0,hp0[1]||0,(hp0[2]||0)+sw];
    if(IDLE&&!me){const e=1.4*HN(TT,sd+4,4.3,1.3);W.pl={...W.pl,e:W.pl.e+e,f:W.pl.f+.7*HN(TT,sd+5,3.7,1.2)};W.pr={...W.pr,e:W.pr.e-e*.8,f:W.pr.f+.7*HN(TT,sd+6,4.1,1.2)}}W._x=x;
    G.poseX(K,W,ph+t,null,0);K.root.position.y=P.gy-(a.lo+(b.lo-a.lo)*k)+(P.o.air||0);
    if(P.mo){if(me){const j=Math.min(speak.open.length-1,Math.floor((t-speak.at)*60));P.mo.set(speak.open[j],speak.round[j])}else P.mo.set(0,0)}
    if(P.ey&&LIVE){K.root.updateMatrixWorld(true);const TT=C.t0+t,sd=P.seed,mic=[2.2*HN(TT,sd+7,1.7,.07),1.2*HN(TT,sd+8,2.3,.07)];let tg=null,w=0,ex=0;   // 눈: 말하는 사람은 카메라, 듣는 사람은 말하는 사람 머리(0.12초 만에 먼저 감), 아니면 앞쪽 + 가끔 작은 눈 옮김
-    if(me||C.pov){tg=G.cam.position.clone();w=1;if(!C.pov&&Math.abs(GAZE(P,tg)[0])>30){tg=null;let bd=40;for(const Q of G.P){if(Q===P)continue;const e=HEADW(Q),g=GAZE(P,e);if(Math.abs(g[0])<bd){bd=Math.abs(g[0]);tg=e}}}}   // 카메라가 얼굴 앞 30도 밖이면(옆에서 찍은 컷) 곁눈질 대신 앞에 있는 인물을 봄   // pov: 카메라가 어떤 인물의 눈인 컷 → 모두 그 인물(카메라)을 봄else{const [m,bw]=ENG(P,t);if(m){tg=HEADW(G.P.find(q=>q.o.id===m.who));w=bw;const d=t-m.at-.12;if(d>=0&&d<.16)ex=d<.06?sm(0,.06,d):1-sm(.06,.16,d)}}   // 시선을 크게 옮길 때 한 번 깜빡
+    if((me&&!(C.lookAt&&C.lookAt!==P.o.id))||C.pov){tg=G.cam.position.clone();w=1;if(!C.pov&&Math.abs(GAZE(P,tg)[0])>30){tg=null;let bd=40;for(const Q of G.P){if(Q===P)continue;const e=HEADW(Q),g=GAZE(P,e);if(Math.abs(g[0])<bd){bd=Math.abs(g[0]);tg=e}}}}   // 카메라가 얼굴 앞 30도 밖이면(옆에서 찍은 컷) 곁눈질 대신 앞에 있는 인물을 봄   // pov: 카메라가 어떤 인물의 눈인 컷 → 모두 그 인물(카메라)을 봄
+    else{const [m,bw]=ENG(P,t);if(m){tg=HEADW(G.P.find(q=>q.o.id===TGT(P,m)));w=bw;const d=t-m.at-.12;if(d>=0&&d<.16)ex=d<.06?sm(d/.06):1-sm((d-.06)/.1)}}   // 시선을 크게 옮길 때 한 번 깜빡
     let gy=mic[0],gp=mic[1]-2;if(tg){const g=GAZE(P,tg);gy=gy*(1-w)+Math.max(-24,Math.min(24,g[0]))*w+mic[0]*.3*w;gp=gp*(1-w)+Math.max(-12,Math.min(10,g[1]))*w}P.ey.set(gy,gp);P.ex=ex}
    if(P.bl)P.bl.set(LIVE===2?1:BLINK?Math.max(Blink.at(C.t0+t,P.seed),P.ex||0):0)}   // 입 다음에(입이 눈가 점을 되돌림). LIVE=2: 눈 감은 채(점검용)
   for(const {f,ms} of fxo){if(f.k==='spark'){const h=hp(f.who),on=t>=f.t0&&t<f.t1;ms.forEach((m,i)=>{const u=((t*1.6+m.userData.ph)%1);m.position.set(h.x+Math.cos(m.userData.a)*u*2.2,h.y+u*2.6,h.z+Math.sin(m.userData.a)*u*2.2+1);m.material.opacity=on?(1-u):0;m.scale.setScalar(1-u*.6)})}
