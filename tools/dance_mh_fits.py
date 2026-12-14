@@ -43,6 +43,20 @@ for src,ylim in (('bunny',1.2),)+EXTRA:   # 골반 옆·엉덩이 아래 살(하
   CK=next(m for m in json.load(open(f'chars/kay/outfits/{src}.json'))['meshes'] if m['name']=='skin');CK={k:CK[k] for k in ('pos','uv','skinIndex','skinWeight','idx')}
   o=len(SK0['pos']);cf=[CK['idx'][i:i+3] for i in range(0,len(CK['idx']),3) if all(CK['pos'][v][1]<ylim for v in CK['idx'][i:i+3])]
   SK0={**SK0,'pos':SK0['pos']+CK['pos'],'uv':SK0['uv']+CK['uv'],'skinIndex':SK0['skinIndex']+CK['skinIndex'],'skinWeight':SK0['skinWeight']+CK['skinWeight'],'idx':SK0['idx']+[v+o for f in cf for v in f]}
+# 2026-12-14 어려운 일 23: 위처럼 여러 옷의 살 조각을 모으면 속옷만 입는 옷에서 허리띠 높이·엉덩이 아래에 빈 곳이 남음(조각마다 그 옷에 덮인 자리가 이미 잘려 있어서).
+#  → 고해상도 케이 몸(room1009/outfits/base.json body, 게임 몸과 모양·UV 같음)에서 게임 몸에 없는 자리(티셔츠·반바지 밑: 게임 몸 면에서 0.05 넘게 떨어진 점이 낀 면에서 두 겹 더 넓혀 게임 몸과 겹치게, 발 빼고)를 통째로 떠서 살 조각으로 씀. OLD_SKIN=1이면 예전 방식
+if os.environ.get('OLD_SKIN')!='1':
+  RB=next(m for m in json.load(open('room1009/outfits/base.json'))['meshes'] if m['name']=='body');QP=np.array(RB['pos']);QF=np.array(RB['idx']).reshape(-1,3)
+  smp=np.concatenate([BP[BF].mean(1),BP,(BP[BF[:,0]]+BP[BF[:,1]])/2,(BP[BF[:,1]]+BP[BF[:,2]])/2,(BP[BF[:,0]]+BP[BF[:,2]])/2])
+  far=(cKDTree(smp).query(QP)[0]>.05)&(QP[:,1]>-6);far[np.unique(QF[far[QF].any(1)])]=True;QF=QF[far[QF].any(1)];used=np.unique(QF);re=-np.ones(len(QP),int);re[used]=np.arange(len(used))
+  QI=np.array(RB['skinIndex']).reshape(-1,4);QW=np.array(RB['skinWeight']).reshape(-1,4);NI=[];NW=[]
+  for v in used:
+    acc={}
+    for i,w in zip(QI[v],QW[v]):
+      if w>0:g=MAP[i];acc[g]=acc.get(g,0)+float(w)
+    it=sorted(acc.items(),key=lambda x:-x[1])[:4]+[(0,0)]*4;NI+=[a for a,_ in it[:4]];NW+=[round(b,4) for _,b in it[:4]]
+  SK0={'name':'skin','tex':SK0['tex'],'alpha':SK0.get('alpha',False),'order':SK0.get('order',0),'pos':QP[used].round(4).tolist(),'uv':[RB['uv'][v] for v in used],'skinIndex':NI,'skinWeight':NW,'idx':re[QF].ravel().tolist()}
+  print('살 조각(고해상도 몸에서):',len(used),'점',len(QF),'면')
 SP=np.array(SK0['pos']);SF=np.array(SK0['idx']).reshape(-1,3);SN=np.zeros_like(SP);sfn=np.cross(SP[SF[:,1]]-SP[SF[:,0]],SP[SF[:,2]]-SP[SF[:,0]])
 for k in range(3):np.add.at(SN,SF[:,k],sfn)
 SN/=np.linalg.norm(SN,axis=1,keepdims=True)+1e-9
