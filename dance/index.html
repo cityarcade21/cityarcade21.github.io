@@ -125,7 +125,7 @@ const LOG=(()=>{try{return JSON.parse(localStorage.getItem('dance-log')||'[]')}c
 const saveLog=()=>{try{localStorage.setItem('dance-log',JSON.stringify(LOG.slice(-600)))}catch(e){}};
 const r2=x=>Math.round(x*100)/100,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 function best(c){let B=null;for(const e of LOG)if(e.c===c&&(!B||e.r>B.r||(e.r===B.r&&e.n>B.n)))B=e;return B}
-const HANDS=['head','hip','up'],HANDN={head:'HEAD',hip:'HIPS',knee:'KNEES',up:'UP'};
+const HANDS=['head','hip','up','up2'],HANDN={head:'HEAD',hip:'HIPS',knee:'KNEES',up:'UP',up2:'BOTH UP'};
 /* 7가지 값 모두 무작위(2026-12-15 댄스게임5 사용자 "기존 포함 전부 수치는 랜덤하게"). 별점 기록(LOG)은 BEST DANCES에만 씀 */
 function nextParams(c){return{speed:r2(1.4+Math.random()*.3),bounce:r2(Math.random()),sway:r2(Math.random()),drop:r2(Math.random()),twist:r2(Math.random()),flow:r2(Math.random()),hands:HANDS[Math.random()*HANDS.length|0]}}
 function paintP(P){$('vsp').textContent=P.speed.toFixed(2);$('bsp').style.width=((P.speed-1.4)/.3*100)+'%';
