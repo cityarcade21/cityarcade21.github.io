@@ -202,6 +202,22 @@ const Face={last:{},
   if(F.n<=0){let k;do k=Math.floor(Math.random()*F.L.length);while(F.L.length>1&&k===F.k);F.k=k;F.a=F.w||{};F.b={};for(const q in F.L[k])F.b[q]=q==='open'||q==='round'?F.L[k][q]:Math.min(1,F.L[k][q]*1.5);F.u=0;F.n=1e9;this.last[F.c]=k}
   if(F.u<1){F.u=Math.min(1,F.u+dt/.4);const e=F.u*F.u*(3-2*F.u),w={};for(const q of new Set([...Object.keys(F.a),...Object.keys(F.b)]))w[q]=(F.a[q]||0)+((F.b[q]||0)-(F.a[q]||0))*e;F.w=w;this.apply(F,w)}},
  reset(K){const F=K&&K.fx;if(!F)return;F.w={};this.apply(F,{});K.fx=null}};
+/* 가슴 출렁임(2026-12-15 댄스게임5 사용자 "댄스게임에서 가슴흔들림모션 적용"). 메인 게임 kayJig처럼 가슴 뼈(breast_l/r)를 용수철로 늦게 따라가게 하되,
+   엉덩이 춤은 윗몸을 고정하므로 가슴 자리 가속도에 골반 가속도(JG.pel배)를 더해 흔듦. 가슴 뼈가 없는 모델(세리나)은 건너뜀. 값 window.__JG로 조절 */
+const JG=window.__JG={K:170,C:7,max:.3,pel:.4,g:1};const _gv=new THREE.Vector3(),_gw=new THREE.Vector3(),_gq=new THREE.Quaternion(),_gq2=new THREE.Quaternion();
+function danceJig(K,dt){const B=K.B,R=K.root;if(!B.breast_l||!(dt>0))return;dt=Math.min(.05,dt);
+  const J=K.J||(K.J={s:{},pp:null,pv:new THREE.Vector3(),cp:null,cv:new THREE.Vector3()});
+  for(const sd of ['l','r']){const bn=B['breast_'+sd];const S=J.s[sd]||(J.s[sd]={rest:bn.position.clone(),d:new THREE.Vector3(),v:new THREE.Vector3()});bn.position.copy(S.rest)}
+  R.updateMatrixWorld(true);const lp=o=>R.worldToLocal(o.getWorldPosition(new THREE.Vector3()));
+  const pp=lp(B.pelvis),cp=lp(B.spine_03),acc=new THREE.Vector3();
+  if(J.pp){const pv=pp.clone().sub(J.pp).divideScalar(dt),cv=cp.clone().sub(J.cp).divideScalar(dt);acc.copy(pv).sub(J.pv).multiplyScalar(JG.pel).add(cv.clone().sub(J.cv)).divideScalar(dt);J.pv.copy(pv);J.cv.copy(cv)}
+  J.pp=pp;J.cp=cp;if(acc.length()>60)acc.setLength(60);
+  const n=Math.max(1,Math.round(dt*240)),h=dt/n;R.getWorldQuaternion(_gq);
+  for(const sd of ['l','r']){const bn=B['breast_'+sd],S=J.s[sd];
+    for(let i=0;i<n;i++){_gv.copy(S.d).multiplyScalar(-JG.K).addScaledVector(S.v,-JG.C).sub(acc);S.v.addScaledVector(_gv,h);S.d.addScaledVector(S.v,h)}
+    if(S.d.length()>JG.max){S.d.setLength(JG.max);S.v.multiplyScalar(.5)}
+    _gw.copy(S.d).multiplyScalar(JG.g).applyQuaternion(_gq);bn.parent.getWorldQuaternion(_gq2).invert();_gw.applyQuaternion(_gq2);bn.position.add(_gw)}
+  R.updateMatrixWorld(true)}
 let girls={},cur=null;   // girls: 등장 화면의 셋, cur: 지금 춤추는 한 명 {K,c,f,P}
 function clearStage(){for(const k in girls)S.remove(girls[k].root);if(cur){Face.reset(cur.K);S.remove(cur.K.root)}}
 // ---------- 음악(박자 = 춤 속도) ----------
@@ -294,7 +310,7 @@ function results(){phase='res';stopMusic();show('s4');const L=ORDER.map(best).fi
 let last=performance.now(),tAll=0;
 function frame(t){const dt=Math.min(.1,(t-last)/1000);last=t;tAll+=dt;
   if(phase==='select')for(const c of ORDER)if(girls[c]){girls[c].ph=ORDER.indexOf(c)*1.7;Dance.stand(girls[c],tAll)}
-  if(cur&&(phase==='dance'||phase==='rate'||phase==='res')){tDance+=dt;if(phase==='dance')Face.tick(cur.K,dt);DanceHips.pose(cur.K,Math.min(tDance,DUR),cur.P,DUR,cur.f.id);
+  if(cur&&(phase==='dance'||phase==='rate'||phase==='res')){tDance+=dt;if(phase==='dance')Face.tick(cur.K,dt);DanceHips.pose(cur.K,Math.min(tDance,DUR),cur.P,DUR,cur.f.id);danceJig(cur.K,dt);
     if(phase==='dance'){const s=Math.min(DUR,tDance);const mm=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0');$('clock').textContent=mm(s)+' / '+mm(DUR);if(tDance>=DUR){if(replayMode){replayMode=false;results()}else toRate()}}}
   for(const W of CW){W.B.neck_01.quaternion.setFromAxisAngle(new THREE.Vector3(1,0,0),phase==='dance'||phase==='rate'?.07*Math.max(0,Math.sin(tDance*(cur?cur.P.speed:1.5)*Math.PI*2)):0);if(W.pix)W.root.position.y=W.y0+.12*(.5+.5*Math.sin(tAll*3))}
   setCam();R.render(S,cam)}
