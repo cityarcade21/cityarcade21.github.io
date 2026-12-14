@@ -1,4 +1,5 @@
 // 잭 쉐도우 복싱 100장 목록 만들기(2026-12-14 잭복싱2): node tools/tests/jack_shadow/gen100.js → moves100.json
+// 정면에서 팔이 가려지는 훅·바디 훅·어퍼컷은 준비·거두기를 다른 각도에서(2026-12-14 사용자 선택 2)
 // 주먹 12가지 × (준비·맞는 순간·거두기 + 다른 각도 2) 60장, 피하기 18장, 발놀림 10장, 가드 6장, 섞기 6장
 const fs=require('fs');
 const PU=(n,s,y)=>({n,s,y});   // s: c.s 값, y: [주 각도, 다른 각도 1, 다른 각도 2]
@@ -17,7 +18,7 @@ const P=[
  PU('jabstep',{side:'l',r:[[.1,.12,1],[0,.1,1]],tw:-20,lean:8,p:[0,-1,0]},[1.6,2.4,1.0])];
 const STEP={jabstep:{ff:[.05,.32]}},M=[];
 for(const m of P){const st=STEP[m.n];const add=(t,u,yaw)=>M.push(Object.assign({n:m.n+'_'+t,c:{s:m.s},u,yaw},st?{st}:{}));
- const arc=/hook|upper/.test(m.n);add('ready',arc?.345:.325,m.y[0]);add('hit',.45,m.y[0]);add('back',arc?.6:.64,m.y[0]);add('hitB',.45,m.y[1]);add('hitC',.45,m.y[2])}
+ const arc=/hook|upper/.test(m.n);const ry=/^(hook|rbhook|uppercut)$/.test(m.n)?m.y[1]:m.y[0];add('ready',arc?.345:.325,ry);add('hit',.45,m.y[0]);add('back',arc?.6:.64,ry);add('hitB',.45,m.y[1]);add('hitC',.45,m.y[2])}
 const WV=(n,w,u,yaw)=>M.push({n,c:{s:{weave:w,tw:0}},u,yaw});
 [.3,.38,.48,.58,.68].forEach((u,i)=>WV('weave_'+i,{dip:28,roll:25,ln:10,u:1},u,2.9));
 const DK={dip:32,roll:0,ln:14,u:0};WV('duck_down',DK,.33,2.0);WV('duck_low',DK,.46,2.0);WV('duck_up',DK,.62,2.0);WV('duck_lowB',DK,.46,1.2);
