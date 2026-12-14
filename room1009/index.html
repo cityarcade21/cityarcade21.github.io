@@ -379,12 +379,12 @@ async function loadKay(){
   const ix=[];for(let f=0;f<hd.length;f++)if(!hd[f])ix.push(bodyIdx[3*f],bodyIdx[3*f+1],bodyIdx[3*f+2]);bodyG.setIndex(ix);K._hd=hd;K._lsh=false;
   // 옷마다 몸 모양(morph: [점 번호, dx,dy,dz, nx,ny,nz]×n, bind 자세 기준). 늘 원래 몸에서 다시 시작
   {const P=bodyG.attributes.position,N=bodyG.attributes.normal;if(!bodyG.userData.p0){bodyG.userData.p0=P.array.slice();bodyG.userData.n0=N.array.slice()}
-   P.array.set(bodyG.userData.p0);N.array.set(bodyG.userData.n0);const mo=(S.morph||[]).concat(hs&&hs.footMorph||[]);
+   P.array.set(bodyG.userData.p0);N.array.set(bodyG.userData.n0);const mo=(S.morph||[]).concat(hs&&hs.footMorph||[]).concat(K.xm&&K.xm.body||[]);
    for(let k=0;k+6<mo.length;k+=7){const i=3*mo[k];P.array[i]+=mo[k+1];P.array[i+1]+=mo[k+2];P.array[i+2]+=mo[k+3];N.array[i]=mo[k+4];N.array[i+1]=mo[k+5];N.array[i+2]=mo[k+6]}
    P.needsUpdate=N.needsUpdate=true;bodyG.computeBoundingSphere();bodyG.userData.pb=P.array.slice();bodyG.userData.nb=N.array.slice();FACE.apply()}
   K.heel=S.heel||hz||null;g2.userData.y0=g2.userData.yb+(K.heel?K.heel.lift:0);g2.position.y=g2.userData.y0;   // heel: 하이힐 옷이면 발끝 세우기(foot 도)·몸 올리기(lift, 2026-12-07 바니걸)
   for(const me of worn){g2.remove(me);me.material.dispose();me.geometry.dispose()}worn=nw;wornId=o.id;
-  const nb=(S.noBase||[]).concat(hz?['slippers']:[]);for(const n in baseMs)for(const me of baseMs[n])me.visible=!nb.includes(n);K.towel=o.shape=='towel'};   // noBase: 그 옷을 입으면 기본 몸의 그 메시(슬리퍼 등)를 숨김
+  const nb=(S.noBase||[]).concat(hz?['slippers']:[]).concat(K.nb0||[]);for(const n in baseMs)for(const me of baseMs[n])me.visible=!nb.includes(n);K.towel=o.shape=='towel'};   // noBase: 그 옷을 입으면 기본 몸의 그 메시(슬리퍼 등)를 숨김
  // 옷 규칙(2026-12-05 사용자): 들어올 때 차려입은 옷 한 벌(밤 11시~새벽 5시엔 처음부터 편한 옷), 문을 3~4번째 열 때 한 번만 편한 옷으로 갈아입고 그 뒤로는 그대로
  const COMFY=new Set(['pajama','hoodie','tee','robe','towel']),isComfy=id=>{const o=OL.find(x=>x.id==id);return o&&(o.comfy!=null?o.comfy:COMFY.has(o.shape))};   // 편한 옷은 모양으로(색 바꾼 가운·잠옷도 함께, 2026-12-06)
  const qO=(location.search.match(/[?&]outfit=([\w-]+)/)||[])[1],anyOf=a=>a[Math.floor(Math.random()*a.length)].id;
@@ -396,7 +396,13 @@ async function loadKay(){
   return wornId};
  if(CHB){const own=new Set(['body','eyes','brows','lashes','hair','tiara']);worn=[].concat(...Object.entries(baseMs).filter(([n])=>!own.has(n)).map(([,v])=>v));wornId='bess_'+BFIT;   // 베스 옷 조각을 입은 옷으로(K.cover·K.leg가 치마를 다룸)
   K.heel=M.heel||null;g2.userData.y0=g2.userData.yb+(K.heel?K.heel.lift:0);g2.position.y=g2.userData.y0;K.wear=async()=>{};K.face=()=>{};K.towel=false}
- else{const pool=OL.filter(x=>!!isComfy(x.id)==late);await K.wear(qO||anyOf(pool.length?pool:OL))}
+ // MakeHuman 자료실 조절값·피부(2026-12-14 자산4, 사용자 "전부 넣되 주소로만"): ?morph=T001~T323(얼굴·몸 모양) ?skin=S001~S152(피부 그림·눈썹·속눈썹·손톱). 번호표 tools/characters/makehuman/morph_lib/README.md
+ if(!CHB){const qM=(location.search.match(/[?&]morph=(T\d+)/)||[])[1],qS=(location.search.match(/[?&]skin=(S\d+)/)||[])[1];
+  if(qM)try{K.xm=await getJ('mhm/'+qM+'.json');for(const n in K.xm.parts){const D=K.xm.parts[n];for(const me of baseMs[n]||[]){const g=me.geometry,a=g.attributes.position.array,pb=g.userData.pb;for(let k=0;k+3<D.length;k+=4){const o=3*D[k];for(let c=0;c<3;c++){a[o+c]+=D[k+1+c];if(pb)pb[o+c]+=D[k+1+c]}}g.attributes.position.needsUpdate=true;break}}}catch(e){K.xm=null}
+  if(qS){const j=await getJ('mhs/'+qS+'.json').catch(()=>null);
+   if(!j){try{const t=await tex('mhs/'+qS+'.jpg');const mt=baseMs.body[0].material;mt.map=t;mt.emissiveMap=t;mt.needsUpdate=true}catch(e){}}
+   else{const o=await build(j.mesh,'mhs/'+j.mesh.tex);if(j.kind!='nails')K.nb0=[j.kind]}}}
+ if(!CHB){const pool=OL.filter(x=>!!isComfy(x.id)==late);await K.wear(qO||anyOf(pool.length?pool:OL))}
  // 자세 (사진 찍는 도구의 setPose와 같은 방식)
  const D2R=Math.PI/180,V=(x,y,z)=>new T.Vector3(x,y,z),qa=(ax,deg)=>new T.Quaternion().setFromAxisAngle(ax.clone().normalize(),deg*D2R);
  const X=V(1,0,0),Y=V(0,1,0),Z=V(0,0,1);const bd=n=>M.bones.find(x=>x.name===n);

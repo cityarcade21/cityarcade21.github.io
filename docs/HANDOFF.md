@@ -7,7 +7,7 @@
 ## 자산4 진행 (2026-12-14 15시 50분)
 - 앞 배포(be14b70) 실제 주소 반영 확인함(`?dbg&outfit=mh12` 케이 옷 보임)
 - ①② 끝: 신발 44·모자 37·장신구 37·보석 22·장갑 15 = 155개 → `room1009/outfits/mh/`(`?outfit=mh<번호>`, 이름표 `cloth_lib/acclab.txt` H01~L15, 신발은 noBase slippers). 3735·3736·3739 신발은 자료실 404. 방법 `cloth_lib/README.md` 끝 절
-- ③④ 묶음 사진 보냄(조절값 T001~T323, 피부·눈썹·속눈썹·손톱 S001~S152, 도구 `tools/characters/makehuman/morph_lib/`). **사용자 답 기다림**: 넣는 방식·번호
+- ③④ 끝(사용자 ③1·④1 "전부 넣되 주소로만"): `room1009/?morph=T001~T323`(얼굴·몸 모양), `?skin=S001~S152`(피부·눈썹·속눈썹·손톱). 번호표·방법 `tools/characters/makehuman/morph_lib/README.md`
 - 자료실은 빨리 받으면 429를 줌(README에 적음)
 
 ## 자산3 → "자산4" 인수인계 (2026-12-14, 자산3 대화가 약 20만 토큰이 되어 넘김)
@@ -48,6 +48,7 @@
 - 브랜치 `claude/dreamy-brown-anws1u`. 끝낸 것(모두 실제 주소 반영 확인): 케이 Room1009 딱 자름 C·이리 와 B·웃음 A(`FACE.SET.smile`, 장면엔 아직 안 씀)·깜빡임 B, 게임에서 케이 말할 때 눈·눈썹 B + 깜빡임(`kayFace`, index.html), 웃을 때 팔자주름 줄임 D(`tools/characters/makehuman/smile_fold.py`, base.json 100회·game json 25회, 세기 .9, 입술 타원 .8)
 - 베스·세리나 웃을 때 팔자주름: 영상 브랜치 `claude/keen-gauss-tlavo7` 커밋 965218a3에 단셀9가 rebuild_models.sh 한 줄로 반영함(게임 모델엔 표정 데이터 없음)
 - 사진 찍는 법(Room1009 얼굴): `K.face(0,0)` 부르지 말 것(표정 morph를 지움), 시계 멈추면 그리기도 멈춤, 장면 흐름이 카메라를 바꾸므로 매번 머리뼈(`K.g.getObjectByName('head')`) 위치로 `K.cam={d:z+.76,y:y+.015,ly:y-.005}`. FACE는 `window.K=K;` 뒤에 `window.FACE=FACE;`를 page.route로 끼워 넣어 씀. 주름은 빛 방향을 다시 계산해야 보임(게임·Room1009는 안 함)
+- **다른 인물 말할 때 눈·눈썹(어려운 일 23, 2026-12-14 끝, 배포 요청함)**: `kayFace`가 표정 데이터(m.morph)가 있는 모든 인물에서 돎(값은 케이와 같은 B + 깜빡임). 데이터는 `python3 -I tools/characters/makehuman/expr_game.py <game.json...>`로 넣음 — 인물을 다시 만들지 않고, 몸 UV가 모두 같아서 고해상도 케이(room1009/outfits/base.json)의 점을 UV로 찾아 옮김 값을 가져옴. 눈 unit은 속눈썹으로 잰 눈 뜬 높이 비(베스 0.88·픽시 0.93·잭 1.00·오딘 1.10·세리나 1.17·네이비스 1.18·딥다크 1.26)를 곱하고, 감긴 눈꺼풀이 눈알 안으로 들어가는 점은 눈알 겉으로 밀어냄. **게임 모델을 다시 만들면(decimate 등) 표정이 지워지므로 이 도구를 다시 돌릴 것**. 잭은 게임이 `chars/jack/outfits/base.json`을 읽으므로 거기에 넣음(jack_game.json은 카드용이라 안 넣음). 블랙레이·오크는 안 넣음. 확인: `node tools/tests/face_game_shot.js <접두어> <인물>`(게임 안 운전석·걷기, 서버 8802), `node tools/tests/expr_face_shot.js <폴더> <인물,...>`(모델만 가까이, 서버 8811, EYE=1·2 눈 확대)
 - **K표정개선2 할 일**: 사용자 지시를 기다림. 남은 보기: 웃음 A를 넣을 장면 정하기, 다른 인물 게임 말할 때 눈·눈썹(게임 모델엔 케이만 표정 데이터 있음)
 
 ## 케이배스 팔자주름개선1 → "케이표정개선1" 인수인계 (2026-12-13)

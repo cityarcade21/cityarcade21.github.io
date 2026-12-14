@@ -1232,12 +1232,18 @@
 - 2026-12-14 자산3: MakeHuman 머리 37개(CC0)를 케이에게 씌워 보는 도구(tools/characters/makehuman/hair_lib), 묶음 사진 보냄
 - 2026-12-14 자산3: MakeHuman 옷 211개(CC0)를 케이에게 입혀 보는 도구(tools/characters/makehuman/cloth_lib), 묶음 사진 A~G 보냄
 - 2026-12-14 K표정개선2: 자산 패치(자산3, 브랜치 claude/wonderful-clarke-ks904t @2d1581f)를 받음 — 표정 43개 face_mh.js, 머리 hair_lib, 옷 cloth_lib, 포즈 138개 등. Room1009 오류 없음 확인
+- 2026-12-14 어려운 일 23: 게임에서 말할 때 눈·눈썹 + 깜빡임(kayFace)을 케이 → 베스(3벌)·잭·픽시(2벌)·네이비스·딥다크·세리나(3벌)·오딘으로 넓힘. 표정 unit 17개를 게임 모델에 넣음(tools/characters/makehuman/expr_game.py, 파일마다 +39~66KB). 블랙레이·오크는 뺌. 확인 tools/tests/face_game_shot.js
+- 2026-12-14 자산3: MakeHuman 옷 211벌을 Room1009 케이 옷으로(room1009/outfits/mh, ?outfit=mh<번호>로만, 무작위 옷 아님)
+- (0.414) 2026-12-14 배포: Room1009 MakeHuman 표정 43개(face_mh.js, ?face=) + 옷 211벌(outfits/mh, ?outfit=mh번호로만)
 - 2026-12-14 K표정개선2: Room1009 케이가 한마디·방 안 대사를 마친 뒤 흐뭇한 웃음(MakeHuman A16, 사용자 선택 E)으로 약 1초 웃고 표정을 풂(smileEnd, 사용자 선택 2-2). 다른 인물 게임 눈·눈썹은 어려운 일 23에 넘김
 - 2026-12-14 자산3: MakeHuman 옷 211벌을 Room1009 케이 옷으로(room1009/outfits/mh, ?outfit=mh<번호>로만, 무작위 옷 아님)
 - 2026-12-14 자산4: Room1009 케이 MakeHuman 신발·모자·장신구·보석·장갑 155개 추가(outfits/mh, ?outfit=mh<번호>, 무작위 옷 아님)
 - (0.414) 2026-12-14 배포: Room1009 MakeHuman 표정 43개(face_mh.js, ?face=) + 옷 211벌(outfits/mh, ?outfit=mh번호로만)
+- 2026-12-14 자산4: Room1009 케이 MakeHuman 조절값 313개(?morph=T…)·피부·눈썹·속눈썹·손톱 152개(?skin=S…) 추가, 주소로만
 - 2026-12-14 K표정개선2: 대사 끝 웃음을 흐뭇한 웃음(A16)에서 웃음 A(FACE.SET.smile)로 바꿈(사용자 '웃음이상한데' → '지금 웃음 A')
 - (0.415) 2026-12-14 배포: Room1009 케이 대사 끝 웃음 A(K표정개선2) + MakeHuman 신발·모자·장신구·보석·장갑 155개(mh/list.json 366벌, ?outfit=mh번호로만, 자산4)
+- (0.416) 2026-12-14 배포: 게임 인물 8명 말할 때 눈·눈썹·깜빡임(어려운 일 23, expr_game.py·kayFace 일반화)
+- (0.417) 2026-12-14 배포: Room1009 케이 MakeHuman 조절값 313개(?morph=T…) + 피부·눈썹·속눈썹·손톱 152개(?skin=S…)(자산4 둘째)
 - 2026-12-14 댄스게임2: 자산 패치 받음(자산1~4 전부 main에 있어 main 0.415를 합침: MakeHuman 포즈·표정 43·머리·옷 211·소품 155)
 - 2026-12-14 댄스게임2: /dance/ 케이 소품 무작위(사용자 시안 A): 춤마다 모자·목걸이·귀걸이·장갑 등 16가지 중 0~2개(서로 다른 종류)를 얹고 옷 이름 밑 노란 띠에 표시. 자산4 MakeHuman 소품을 tools/dance_acc.py로 chars/kay/outfits/acc/에 옮김(뼈 번호 바꿈, 모자는 키우고 머리카락 윗부분 눌러 뚫림 막음, 뒷모습에서 안 보이는 귀걸이 3개 뺌). 시험 ?fit=<옷>&acc=a,b. BEST DANCES·다시 보기에도 소품 남김
 - 2026-12-14 댄스게임2: /dance/ 케이 새 옷 25벌(자산3 MakeHuman 드레스·수영복·유니폼 등, tools/dance_mh_fits.py → chars/kay/outfits/mh<번호>.json + dance_list.json(댄스만 읽음)). 뼈 번호 바꿈, 옷 밑 몸 면 숨김을 게임 몸 기준으로 다시 계산, 몸통 살은 비키니 살+속 살에서 옷에 덮인 면을 뺀 것, 구두는 칵테일 구두. 뺀 4벌은 도구 주석
