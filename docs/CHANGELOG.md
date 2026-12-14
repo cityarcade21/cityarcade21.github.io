@@ -1239,3 +1239,4 @@
 - 2026-12-14 자산3: MakeHuman 옷 211벌을 Room1009 케이 옷으로(room1009/outfits/mh, ?outfit=mh<번호>로만, 무작위 옷 아님)
 - (0.414) 2026-12-14 배포: Room1009 MakeHuman 표정 43개(face_mh.js, ?face=) + 옷 211벌(outfits/mh, ?outfit=mh번호로만)
 - 2026-12-14 K표정개선2: 대사 끝 웃음을 흐뭇한 웃음(A16)에서 웃음 A(FACE.SET.smile)로 바꿈(사용자 '웃음이상한데' → '지금 웃음 A')
+- 2026-12-14 케이표정3: Room1009 케이 웃을 때 입꼬리 흰 줄 없앰(옆니 |x|.08~.16을 좁히고 뒤로 넣음, 사용자 선택 C, room1009/index.html teeth onBeforeCompile)
