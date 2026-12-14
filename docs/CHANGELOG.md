@@ -1263,3 +1263,4 @@
 - 2026-12-15 어려운 일 23: 사진 도구 맨주먹 모양 고침(group_photo.html fistPose: 굽히는 축 바로잡음·손가락 모으기·마디별 각도·끝 마디 줄임). 게임 주먹은 그대로
 - 2026-12-15 잭복싱2: Fable 주먹 고침(f6ea246)으로 맨주먹 스파링 12장면 다시 찍음
 - 2026-12-15 잭복싱2: 잭·케이 맨주먹 스파링 15초 영상, 맨해튼 거리 배경판(컷 12개, tools/characters/spar_video.js, city_plate.js VW·VH)
+- 2026-12-15 잭복싱2: 근접 스파링 스샷 1차(tools/characters/spar_close.py, group_photo.html 근접 팔 목표 hook·bhook·upper·shortp·block), 펀치 소리 다시 절반(.01375). 근접 자세는 어려운 일 23에 넘김
