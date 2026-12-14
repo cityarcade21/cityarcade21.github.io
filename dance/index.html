@@ -77,7 +77,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 </div>
 <!-- ② 춤 -->
 <div class="scr" id="s2">
- <div class="c" style="top:16px"><span class="chip" id="who">KAY</span><div class="small" id="fitname" style="margin-top:6px"></div><div class="small" id="song" style="margin-top:4px;color:#7ff3ff"></div></div>
+ <div class="c" style="top:16px"><span class="chip" id="who">KAY</span><div class="small" id="fitname" style="margin-top:6px"></div><div id="accname" style="display:none;margin:6px auto 0;width:max-content;max-width:92vw;padding:3px 10px;border-radius:12px;background:#ffd84a;color:#2a0a20;font-size:11px"></div><div class="small" id="song" style="margin-top:4px;color:#7ff3ff"></div></div>
  <div class="meter" id="meter" style="bottom:9vh">
   <div class="row"><span>SPEED</span><span class="gold" id="vsp">1.55</span></div><div class="bar"><i id="bsp" style="background:#36d6ff"></i></div>
   <div class="row" style="margin-top:8px"><span>BOUNCE</span><span class="gold" id="vbo">0.50</span></div><div class="bar"><i id="bbo" style="background:#ff3fa8"></i></div>
@@ -151,9 +151,14 @@ function placeCrowd(){if(!CW.length)return;setCam();cam.updateMatrixWorld(true);
     W.root.position.y=yTop-W.top*W.c.sc;W.y0=W.root.position.y}}
 // ---------- 인물 ----------
 let KAYFITS=null;
-function pickFit(c){if(c==='kay'){const L=KAYFITS||[{id:'tee',shape:'tee'}],sh=[...new Set(L.map(o=>o.shape))],s1=sh[Math.random()*sh.length|0],C=L.filter(o=>o.shape===s1);return C[Math.random()*C.length|0]}/* 옷 종류를 먼저 같은 확률로 고르고 그 안에서 색(2026-12-13 사용자: 색 많은 옷이 자주 나오면 안 됨) */const F=GIRLS[c].fits;return F[Math.random()*F.length|0]}
-function fitLabel(c,f){return c==='kay'?(FITNAME[f.shape]||f.shape.toUpperCase()):f.name}
-function loadGirl(c,f){return c==='kay'?Dance.load('kay','hero_game.json',f.shape==='tee'?null:f):Dance.load(c,f.file)}
+/* 케이 소품(2026-12-14 사용자 시안 A "춤마다 소품 무작위"): 옷에 모자·목걸이·귀걸이·장갑 등 0~2개(30%·40%·30%)를 서로 다른 종류로 더 얹음. 목록 chars/kay/outfits/acc/list.json(tools/dance_acc.py) */
+let ACC=[];fetch('../chars/kay/outfits/acc/list.json').then(r=>r.json()).then(L=>{ACC=L}).catch(()=>{});
+function pickAcc(){const r=Math.random(),n=r<.3?0:r<.7?1:2,P=ACC.slice().sort(()=>Math.random()-.5),out=[],cats=new Set();for(const a of P){if(out.length>=n)break;if(cats.has(a.cat))continue;cats.add(a.cat);out.push(a.id)}return out}
+function accLabel(f){return (f&&f.acc||[]).map(id=>(ACC.find(a=>a.id===id)||{name:id}).name).join(' · ')}
+function withAcc(f,acc){return f?{...f,acc:acc||[]}:f}
+function pickFit(c){if(c==='kay'){const L=KAYFITS||[{id:'tee',shape:'tee'}],sh=[...new Set(L.map(o=>o.shape))],s1=sh[Math.random()*sh.length|0],C=L.filter(o=>o.shape===s1);return withAcc(C[Math.random()*C.length|0],pickAcc())}/* 옷 종류를 먼저 같은 확률로 고르고 그 안에서 색(2026-12-13 사용자: 색 많은 옷이 자주 나오면 안 됨) */const F=GIRLS[c].fits;return F[Math.random()*F.length|0]}
+function fitLabel(c,f){return c==='kay'?(FITNAME[f.shape]||f.en||f.shape.toUpperCase()):f.name}
+function loadGirl(c,f){return c==='kay'?Dance.load('kay','hero_game.json',f.shape==='tee'?(f.acc&&f.acc.length?{id:'tee',shape:'tee',acc:f.acc}:null):f):Dance.load(c,f.file,f.fit)}
 function makeGirl(M){const K=Dance.build(M);K.U=10;   // 손 목표 단위: 메인 게임 0.1배 모델 기준 미터 → 이 화면 1배 모델 (hips.js)
   K.root.traverse(o=>{if(o.isSkinnedMesh)o.frustumCulled=false});return K}
 let girls={},cur=null;   // girls: 등장 화면의 셋, cur: 지금 춤추는 한 명 {K,c,f,P}
@@ -195,14 +200,14 @@ async function dance(c,P,f){phase='load';$('load').style.display='block';
   f=f||pickFit(c);let M;try{M=await loadGirl(c,f)}catch(e){f=c==='kay'?{id:'tee',shape:'tee'}:GIRLS[c].fits[0];M=await loadGirl(c,f)}
   $('load').style.display='none';clearStage();const K=makeGirl(M);K.root.rotation.y=Math.PI;S.add(K.root);cur={K,c,f,P};
   view='dance';placeCrowd();show('s2');phase='dance';tDance=0;K.s=null;
-  $('who').textContent=GIRLS[c].name;$('fitname').textContent=fitLabel(c,f);
+  $('who').textContent=GIRLS[c].name;$('fitname').textContent=fitLabel(c,f);{const al=accLabel(f);$('accname').textContent=al?'+ '+al:'';$('accname').style.display=al?'block':'none'}
   $('vsp').textContent=P.speed.toFixed(2);$('bsp').style.width=((P.speed-1.4)/.3*100)+'%';$('vbo').textContent=P.bounce.toFixed(2);$('bbo').style.width=(P.bounce*100)+'%';
   music(P.speed,DUR+60)}
 function toRate(){phase='rate';show('s3');rate=0;paintStars();$('next').classList.add('off');$('rinfo').textContent='SPEED '+cur.P.speed.toFixed(2)+' · BOUNCE '+cur.P.bounce.toFixed(2);
   const B=best(cur.c);$('bestso').textContent=B?'BEST SO FAR · '+GIRLS[cur.c].name+' '+B.s.toFixed(2)+' / '+B.b.toFixed(2)+' · ★'+B.r:'';$('next').textContent='NEXT DANCE'}
 function paintStars(){for(const s of $('stars').children)s.classList.toggle('on',+s.dataset.v<=rate)}
 $('stars').addEventListener('click',e=>{const v=+e.target.dataset.v;if(!v)return;rate=v;paintStars();$('next').classList.remove('off')});
-$('next').addEventListener('click',()=>{if(!rate)return;LOG.push({c:cur.c,fit:cur.f.id,s:cur.P.speed,b:cur.P.bounce,r:rate,n:Date.now()});saveLog();
+$('next').addEventListener('click',()=>{if(!rate)return;LOG.push({c:cur.c,fit:cur.f.id,acc:cur.f.acc||[],s:cur.P.speed,b:cur.P.bounce,r:rate,n:Date.now()});saveLog();
   dance(cur.c,nextParams(cur.c))});   // 같은 인물이 새 옷·새 값으로 다시
 $('start').addEventListener('click',()=>{audio();const d=document.documentElement,fs=d.requestFullscreen||d.webkitRequestFullscreen;if(fs&&!document.fullscreenElement)try{const r=fs.call(d);if(r&&r.catch)r.catch(()=>{})}catch(e){}$('start').classList.add('off');$('club').classList.add('in');select();setTimeout(()=>{$('club').style.display='none'},1150)});   // ENTER: 전체화면으로 들어감
 for(const el of document.querySelectorAll('[data-c]'))el.addEventListener('click',()=>{audio();const c=el.dataset.c;dance(c,nextParams(c))});
@@ -210,10 +215,10 @@ $('back').addEventListener('click',()=>select());   // 왼쪽 위 BACK: 춤 중�
 $('bestbtn').addEventListener('click',()=>results());
 let replayMode=false;
 $('replay').addEventListener('click',()=>{const L=ORDER.map(best).filter(Boolean).sort((a,b)=>b.r-a.r||b.n-a.n);if(!L.length)return;const B=L[0];replayMode=true;
-  const f=B.c==='kay'?(KAYFITS||[]).find(o=>o.id===B.fit):GIRLS[B.c].fits.find(o=>o.id===B.fit);dance(B.c,{speed:B.s,bounce:B.b},f)});
+  const f=B.c==='kay'?withAcc((KAYFITS||[]).find(o=>o.id===B.fit),B.acc):GIRLS[B.c].fits.find(o=>o.id===B.fit);dance(B.c,{speed:B.s,bounce:B.b},f)});
 function results(){phase='res';stopMusic();show('s4');const L=ORDER.map(best).filter(Boolean).sort((a,b)=>b.r-a.r||b.n-a.n);
   $('list').innerHTML=L.map((B,i)=>{const f=B.c==='kay'?(KAYFITS||[]).find(o=>o.id===B.fit):GIRLS[B.c].fits.find(o=>o.id===B.fit);
-    return `<div class="card${i?'':' first'}"><img src="../img/chars/${B.c}.webp"><div><div class="n${i?'':' gold'}">${i+1} · ${GIRLS[B.c].name}</div><div class="small">${f?fitLabel(B.c,f):''}</div><div style="margin-top:4px">SPEED ${B.s.toFixed(2)}</div><div>BOUNCE ${B.b.toFixed(2)}</div><div class="gold">★ ${B.r}</div></div></div>`}).join('')}
+    return `<div class="card${i?'':' first'}"><img src="../img/chars/${B.c}.webp"><div><div class="n${i?'':' gold'}">${i+1} · ${GIRLS[B.c].name}</div><div class="small">${f?fitLabel(B.c,f):''}${B.acc&&B.acc.length?' + '+accLabel({acc:B.acc}):''}</div><div style="margin-top:4px">SPEED ${B.s.toFixed(2)}</div><div>BOUNCE ${B.b.toFixed(2)}</div><div class="gold">★ ${B.r}</div></div></div>`}).join('')}
 // ---------- 그리기 ----------
 let last=performance.now(),tAll=0;
 function frame(t){const dt=Math.min(.1,(t-last)/1000);last=t;tAll+=dt;
@@ -224,14 +229,17 @@ function frame(t){const dt=Math.min(.1,(t-last)/1000);last=t;tAll+=dt;
   setCam();R.render(S,cam)}
 function loop(t){frame(t);if(!window.__freeze)requestAnimationFrame(loop)}
 // ---------- 불러오기 ----------
-const kayList=fetch('../chars/kay/outfits/list.json').then(r=>r.json()).then(L=>{KAYFITS=L.filter(o=>!o.casinoOnly).map(o=>({...o,heels:o.heels&&o.heels[Math.random()*o.heels.length|0]}))}).catch(()=>{});
-Promise.all([kayList,Dance.load('kay','hero_game.json'),Dance.load('bess','longtee_game.json'),Dance.load('ember','officer_game.json'),...CROWD.map(c=>Dance.load(c.id,c.file))]).then(([_,MK,MB,ME,...MC])=>{
+// 베스·세리나 케이 새 옷 17벌(2026-12-15 댄스게임4, 사용자 "17벌 전부, 댄스게임"): chars/<인물>/outfits/dance_list.json(tools/fit_other.py로 케이 옷을 옮김)
+const girlLists=Promise.all(['bess','ember'].map(c=>fetch('../chars/'+c+'/outfits/dance_list.json').then(r=>r.json()).then(L=>{for(const o of L)GIRLS[c].fits.push({id:o.id,file:c==='bess'?'longtee_game.json':'bikini_game.json',name:o.en||o.name,fit:{...o,heels:o.heels&&o.heels[Math.random()*o.heels.length|0]}})}).catch(()=>{})));
+const kayList=Promise.all([fetch('../chars/kay/outfits/list.json').then(r=>r.json()),fetch('../chars/kay/outfits/dance_list.json').then(r=>r.json()).catch(()=>[])]).then(([L,L2])=>{L=L.concat(L2);   // dance_list: 댄스 전용 새 옷(3벌 + 2026-12-14 자산5 15벌)(tools/dance_mh_fits.py, 2026-12-14)
+  KAYFITS=L.filter(o=>!o.casinoOnly).map(o=>({...o,heels:o.heels&&o.heels[Math.random()*o.heels.length|0]}))}).catch(()=>{});
+Promise.all([kayList,girlLists,Dance.load('kay','hero_game.json'),Dance.load('bess','longtee_game.json'),Dance.load('ember','officer_game.json'),...CROWD.map(c=>Dance.load(c.id,c.file))]).then(([_,__,MK,MB,ME,...MC])=>{
   girls={kay:makeGirl(MK),bess:makeGirl(MB),ember:makeGirl(ME)};
   MC.forEach((M,i)=>{const c=CROWD[i],W=makeGirl(M);W.c=c;W.root.scale.setScalar(c.sc);W.root.rotation.y=Math.PI;if(c.id==='pixie'){wings(W);W.pix=1}
     for(const s of ['l','r']){const g=s==='l'?1:-1;Dance.aim(W,'upperarm_'+s,'lowerarm_'+s,[.17*g,-1,.05],1);Dance.aim(W,'lowerarm_'+s,'hand_'+s,[.08*g,-1,.12],1)}S.add(W.root);CW.push(W)});
   resize();for(const W of CW)W.y0=W.root.position.y;intro();$('start').textContent='ENTER';$('start').classList.remove('off');window.__ok=1;
   // 시험: ?t=초 → 그 춤 그 순간
-  if(Q.get('t')){window.__freeze=1;$('club').style.display='none';$('s1').classList.remove('on');const c=Q.get('c')||'kay',f=Q.get('fit')?(c==='kay'?KAYFITS.find(o=>o.id===Q.get('fit')):GIRLS[c].fits.find(o=>o.id===Q.get('fit'))):null;round=1;
+  if(Q.get('t')){window.__freeze=1;$('club').style.display='none';$('s1').classList.remove('on');const c=Q.get('c')||'kay',f=Q.get('fit')?(c==='kay'?withAcc(KAYFITS.find(o=>o.id===Q.get('fit')),Q.get('acc')?Q.get('acc').split(','):[]):GIRLS[c].fits.find(o=>o.id===Q.get('fit'))):null;round=1;
     dance(c,{speed:+(Q.get('s')||1.6),bounce:+(Q.get('b')||.7)},f).then(()=>{stopMusic();let u=0;const T=+Q.get('t');while(u<T){u+=.04;last=0;frame(40)}window.__ready=1})}
   else if(Q.get('intro')!=null||Q.get('select')!=null){window.__freeze=1;if(Q.get('select')!=null){$('club').style.display='none';select()}frame(16);frame(32);window.__ready=1}
 }).catch(e=>{$('start').textContent='LOAD FAILED';console.error(e)});
