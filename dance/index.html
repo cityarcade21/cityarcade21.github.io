@@ -113,7 +113,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
    관객: 픽시·블랙레이가 무대 앞에서 머리 윗부분만 아주 살짝 보인다(사용자 요청).
    시험: ?t=초&s=1.6&b=.7&c=kay|bess|ember&fit=<옷 id> → 그 춤 그 순간에 멈춤(window.__step으로 시각 밟기) */
 const Q=new URLSearchParams(location.search),$=id=>document.getElementById(id),D2=Math.PI/180;
-const DUR=60;   // 춤 1분(2026-12-15 사용자 요청, 예전 8초)
+const DUR=90;   // 춤 90초(2026-12-15 사용자 요청, 8초→1분→90초)
 // 옷: 케이는 chars/kay/outfits/list.json(카지노 전용 빼고), 베스 3벌, 세리나 2벌(게임과 같음)
 const GIRLS={kay:{name:'KAY',fits:null},bess:{name:'BESS',fits:[{id:'suit',file:'suit_game.json',name:'BLACK SUIT'},{id:'longtee',file:'longtee_game.json',name:'IVORY LONG DRESS'}]},
   ember:{name:'SERENA',fits:[{id:'officer',file:'officer_game.json',name:'OFFICER'},{id:'bikini',file:'bikini_game.json',name:'GRAY BIKINI'}]}};
