@@ -57,14 +57,14 @@ def bmap(n):
 KM=[bmap(n) for n in kb]
 skip={bi[n] for n in bi if n.startswith(skipn)}
 VS=np.array([sum(w for i,w in zip(BI[v],BW[v]) if i in skip)>.5 for v in range(len(BP))])
-def covered(V,N,TA,TB,TC,tct):
+def covered(V,N,TA,TB,TC,tct,back=.02):
   res=np.zeros(len(V),bool)
   for i,(o,dv) in enumerate(zip(V,N)):
     c=tct.query_ball_point(o+dv*RAY*.5,RAY*.5+.4)
     if not c:continue
     a,b_,cc=TA[c],TB[c],TC[c];e1=b_-a;e2=cc-a;pv=np.cross(dv,e2);det=(e1*pv).sum(1);okk=np.abs(det)>1e-9;inv=np.where(okk,1/np.where(okk,det,1),0)
     tv=o-a;u=(tv*pv).sum(1)*inv;qv=np.cross(tv,e1);v=(qv*dv).sum(1)*inv;t=(qv*e2).sum(1)*inv
-    res[i]=np.any(okk&(u>=0)&(v>=0)&(u+v<=1)&(t>-.02)&(t<RAY))
+    res[i]=np.any(okk&(u>=0)&(v>=0)&(u+v<=1)&(t>-back)&(t<RAY))
   return res
 KL={o['id']:o for o in json.load(open('chars/kay/outfits/list.json'))}
 lst=[]
@@ -89,9 +89,9 @@ for n in NS:
   for m in ms:
     P=np.array(m['pos']);F=np.array(m['idx']).reshape(-1,3);TA.append(P[F[:,0]]);TB.append(P[F[:,1]]);TC.append(P[F[:,2]])
   TA=np.concatenate(TA);TB=np.concatenate(TB);TC=np.concatenate(TC);tct=cKDTree((TA+TB+TC)/3)
-  cov=covered(BP,BN,TA,TB,TC,tct)&~VS;hid=cov[BF].all(1)
-  fc=covered(FP,FN,TA,TB,TC,tct)
-  for _ in range(3):   # 덮인 곳을 두 겹 줄임(밑단·목둘레 바로 옆 살이 빠져 틈이 보이지 않게)
+  cov=covered(BP,BN,TA,TB,TC,tct,back=.3)&~VS;hid=cov[BF].all(1)   # 옷보다 살짝 바깥에 있는 살(뚫고 나온 가슴 등)도 숨김
+  fc=covered(FP,FN,TA,TB,TC,tct,back=.3)
+  for _ in range(1):   # 덮인 곳을 두 겹 줄임(밑단·목둘레 바로 옆 살이 빠져 틈이 보이지 않게)
     un=np.zeros(len(FP),bool);np.logical_or.at(un,FF.ravel(),np.repeat(~fc[FF].all(1),3));fc=fc&~un
   ff=FF[~fc[FF].all(1)]
   ms.append({'name':'skin','pos':FP.round(4).tolist(),'uv':FUV.tolist(),'idx':ff.ravel().tolist(),'skinIndex':FI.ravel().tolist(),'skinWeight':FW.round(4).ravel().tolist(),'order':0})
