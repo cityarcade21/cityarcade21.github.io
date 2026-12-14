@@ -13,3 +13,4 @@
 - 게임(`room1009/index.html` K.wear 앞): `?morph=T028` → K.xm(몸은 K.wear의 morph에 더하고, 다른 조각은 점·pb에 더함). `?skin=S003` → 몸 그림 바꿈, 눈썹·속눈썹은 새 조각을 붙이고 기본 조각 숨김(K.nb0), 손톱은 붙이기만. `?outfit=`과 함께 쓸 수 있음
 - 옷은 조절값을 따라 움직이지 않음(몸을 크게 바꾸는 번호에서는 옷이 살에 묻힐 수 있음)
 - 게임 화면 묶음 사진(2026-12-14 자산5): 로컬 서버 8809 켠 뒤 `node gmshot.js <폴더> 5 base T001 …`(비키니 bikini_01, 얼굴·정면·옆) → `python3 gmsheet.py <폴더> kay_morph_labels.txt <출력> <한국시간>`(저장소 루트에서 실행, 20칸씩). 게임에 없는 10개(T073 T074 T094 T095 T100 T101 T135 T263 T272 T273)는 뺌
+- 옷 없는 몸·휴대폰용 한글 묶음 사진(2026-12-14 자산5): `node gmshot_nude.js <폴더> 5 base T001 …`(halter 모양을 빈 옷으로 바꿔 끼움, 얼굴·정면·옆·뒤) → `python3 gmsheet_ko.py <폴더> kay_morph_labels_ko.txt <출력> <한국시간>`(1080×1920, 한 장 3개, 한글 이름 kay_morph_labels_ko.txt). 맨몸 사진은 커밋하지 않음
