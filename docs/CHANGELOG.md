@@ -1272,3 +1272,4 @@
 - 2026-12-15 자산6: 사용자 '모자전체삭제' — 댄스게임 케이 소품 모자 7개(cap cloche beanie fez bonnet santa horns) 파일·목록에서 뺌(Room1009 모자는 dfb5029에서 이미 뺌)
 - (0.426) 2026-12-14 배포: 댄스 케이 소품 중 모자 7개 전체 삭제(자산6)
 - 댄스게임4 2026-12-15: 케이 롱드레스(longtee) 댄스 종아리 깨짐 고침(dance.js: 베스와 같은 longW 다리 무게 + 옷 속 다리 살 면 빼기 _cut, ?nolong으로 끔). 베스 착용샷 발목 점 고침(fit_other.py: 베스는 발까지 메운 살로 이음)
+- 댄스게임4 2026-12-15: 댄스 게임 베스·세리나에 케이 새 옷 17벌씩(사용자 '17벌 전부, 댄스게임') chars/<bess|ember>/outfits/dance_list.json + mh*.json(tools/fit_other.py LIST=dance_list.json). dance/index.html GIRLS fits에 더함(옷 fit은 Dance.load 셋째 값), dance.js 베스 옷일 때 longW 건너뜀. 카지노에는 베스·세리나가 없어 못 넣음
