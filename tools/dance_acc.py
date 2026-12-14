@@ -3,10 +3,7 @@
 # 두 모델은 좌표·뼈 자리가 같고, Room1009에만 있는 팔 비틀림 뼈(lowertwist*)는 부모 쪽 게임 뼈로 옮김. 몸 숨김(hide)은 Room1009 몸 기준이라 버림.
 # 쓰는 법: 저장소 맨 위에서 python3 tools/dance_acc.py   (목록은 아래 ACC: 키, 게임 이름, 종류, Room1009 번호들)
 import json,os,shutil
-ACC=[  # 모자 7개는 2026-12-15 사용자 '모자전체삭제'로 뺌
- ('pearls','PEARL NECKLACE','neck',[1028]),('choker','LACE CHOKER','neck',[792]),('scarf','SCARF','neck',[73]),('bow','SIDE BOW','hair',[1707]),
- ('hoops','HOOP EARRINGS','ear',[1242]),
- ('longgl','LONG GLOVES','glove',[1850]),('medgl','MEDIUM GLOVES','glove',[1851]),('handgl','HAND GLOVES','glove',[1852]),('watch','WRISTWATCH','wrist',[3522])]
+ACC=[]  # 소품 전부 2026-12-15 사용자 '모자전체삭제'·소품 3번(전부 지우기)으로 뺌
 
 def fill_holes(m):   # 모자 꼭대기 구멍 메우기: 경계 고리 중 가장 낮은 것(머리 들어가는 입구)만 두고 나머지는 가운데 점으로 부채꼴 채움
   import collections
