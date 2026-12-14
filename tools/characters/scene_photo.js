@@ -65,6 +65,7 @@ const BUILD=({sc:S,T,G})=>{const sc=G.sc,M=(c,o={})=>new T.MeshLambertMaterial({
   await p.addInitScript(s=>{window.__scene=s},sc);await p.goto(`http://127.0.0.1:${PORT}/tools/characters/group_photo.html`);
   await p.waitForFunction(()=>document.title!=='',null,{timeout:240000});const t=await p.title();if(t!=='ok'){console.log(S.name,t);await p.close();continue}
   await p.evaluate(`(${BUILD.toString()})({sc:window.__scene,T:THREE,G:window.__GP})`);
+  if(sc.plate)await p.evaluate(src=>new Promise(r=>{const i=new Image();i.onload=i.onerror=r;i.src=src}),sc.plate).then(()=>p.waitForTimeout(300));   // 배경판이 다 그려지기 전에 찍혀 아래가 비었던 일(2026-12-15)
   const info=await p.evaluate(()=>window.__info);const bad=info.filter(([id,e])=>e==='없음'||Object.values(e).some(v=>v>1));
-  await p.screenshot({path:path.join(OUTD,S.name+'.png')});console.log(S.name,t,bad.length?JSON.stringify(bad):'');await p.close()}
+  await p.screenshot({path:path.join(OUTD,S.name+'.png')});console.log(S.name,t,process.env.INFO?JSON.stringify(info):bad.length?JSON.stringify(bad):'');await p.close()}
  await b.close()})();
