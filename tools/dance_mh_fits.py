@@ -6,11 +6,14 @@
 import json,os,shutil,numpy as np
 from scipy.spatial import cKDTree
 # 뺀 것(게임 화면에서 깨짐): 12 켈트 드레스·111 여름 드레스(허리 빈틈·천 찢김), 137 단순 가운(살 비침), 3171 기모노(소매가 크게 부풂)
-KEEP={2762,1239,3239}   # 산타 드레스(3606)는 사용자 "산타드레스 전체삭제"(2026-12-14)로 뺌   # 사용자 선택(2026-12-14 "16 19 20 25 4벌만 적용"): 빈티지·산타 드레스·우주선 제복·플러그수트만
+KEEP={2762,1239,3239,23,26,27,132,133,138,140,246,294,295,338,674,3440,3453}   # 2026-12-14 자산5: 사용자가 고른 15벌 더함("15벌 댄스게임에도")
+   # 산타 드레스(3606)는 사용자 "산타드레스 전체삭제"(2026-12-14)로 뺌   # 사용자 선택(2026-12-14 "16 19 20 25 4벌만 적용"): 빈티지·산타 드레스·우주선 제복·플러그수트만
 FITS=[(141,'MINI DRESS'),(151,'MINI DRESS II'),(179,'MINI DRESS III'),(581,'FLAPPER DRESS'),
  (1157,'PRINCESS GOWN'),(1613,'KEYHOLE DRESS'),(1640,'TIERED DRESS'),(1704,'CUT-OUT DRESS'),(1705,'RUFFLE TOP DRESS'),(1706,'LACE RUFFLE DRESS'),(1724,'SHIFT DRESS'),
  (1730,'CAMISOLE DRESS'),(1853,'HALTER DRESS'),(1854,'MIDI HALTER DRESS'),(1855,'FLUTED HALTER DRESS'),(2762,'VINTAGE DRESS'),(2802,'SEQUIN DRESS'),
- (3438,'RUQUN'),(3606,'SANTA DRESS'),(1239,'STARSHIP UNIFORM'),(2889,'GYM UNIFORM'),(1355,'LEOTARD'),(2708,'SWIMSUIT'),(2701,'HERO SUIT'),(3239,'PLUGSUIT')]
+ (3438,'RUQUN'),(3606,'SANTA DRESS'),(1239,'STARSHIP UNIFORM'),(2889,'GYM UNIFORM'),(1355,'LEOTARD'),(2708,'SWIMSUIT'),(2701,'HERO SUIT'),(3239,'PLUGSUIT'),
+ (23,'UNDERWEAR'),(26,'LEGGINGS'),(27,'LOOSE PANTS'),(132,'PINK PANTY'),(133,'PINK PANTY II'),(138,'STOCKINGS'),(140,'STRING PANTY'),(246,'HERO TEE'),
+ (294,'FISHNET STOCKINGS'),(295,'FISHNET STOCKINGS II'),(338,'PANTIES'),(674,'HOODED CARDIGAN'),(3440,'WIND SKIRT'),(3453,'WHITE OUTFIT')]
 RAY=float(os.environ.get('RAY',.6))
 from PIL import Image
 R=json.load(open('room1009/outfits/base.json'))['bones'];G0=json.load(open('chars/kay/hero_game.json'));G=G0['bones']
@@ -35,10 +38,25 @@ o=len(SK0['pos']);SK0={**SK0,'pos':SK0['pos']+U0['pos'],'uv':SK0['uv']+U0['uv'],
 CK=next(m for m in json.load(open('chars/kay/outfits/cocktail.json'))['meshes'] if m['name']=='skin')   # 허벅지 맨 위 살(기본 반바지 자리): 칵테일 드레스 살 조각에서 y<0.3 면만
 o=len(SK0['pos']);cf=[CK['idx'][i:i+3] for i in range(0,len(CK['idx']),3) if all(CK['pos'][v][1]<.3 for v in CK['idx'][i:i+3])]
 SK0={**SK0,'pos':SK0['pos']+CK['pos'],'uv':SK0['uv']+CK['uv'],'skinIndex':SK0['skinIndex']+CK['skinIndex'],'skinWeight':SK0['skinWeight']+CK['skinWeight'],'idx':SK0['idx']+[v+o for f in cf for v in f]}
-for src,ylim in (('bunny',1.2),):   # 골반 옆·엉덩이 아래 살(하이컷 수영복·레오타드): 바니 살 조각에서 y<1.2 면만
-  CK=next(m for m in json.load(open(f'chars/kay/outfits/{src}.json'))['meshes'] if m['name']=='skin')
+EXTRA=tuple((x,99) for x in os.environ.get('EXTRA','').split(',') if x)   # 2026-12-14 자산5: 속옷만 입는 옷은 엉덩이·허리 살이 비어 보여 다른 옷의 살 조각도 더함(EXTRA=kal,brasuit,...)
+for src,ylim in (('bunny',1.2),)+EXTRA:   # 골반 옆·엉덩이 아래 살(하이컷 수영복·레오타드): 바니 살 조각에서 y<1.2 면만
+  CK=next(m for m in json.load(open(f'chars/kay/outfits/{src}.json'))['meshes'] if m['name']=='skin');CK={k:CK[k] for k in ('pos','uv','skinIndex','skinWeight','idx')}
   o=len(SK0['pos']);cf=[CK['idx'][i:i+3] for i in range(0,len(CK['idx']),3) if all(CK['pos'][v][1]<ylim for v in CK['idx'][i:i+3])]
   SK0={**SK0,'pos':SK0['pos']+CK['pos'],'uv':SK0['uv']+CK['uv'],'skinIndex':SK0['skinIndex']+CK['skinIndex'],'skinWeight':SK0['skinWeight']+CK['skinWeight'],'idx':SK0['idx']+[v+o for f in cf for v in f]}
+# 2026-12-14 어려운 일 23: 위처럼 여러 옷의 살 조각을 모으면 속옷만 입는 옷에서 허리띠 높이·엉덩이 아래에 빈 곳이 남음(조각마다 그 옷에 덮인 자리가 이미 잘려 있어서).
+#  → 고해상도 케이 몸(room1009/outfits/base.json body, 게임 몸과 모양·UV 같음)에서 게임 몸에 없는 자리(티셔츠·반바지 밑: 게임 몸 면에서 0.05 넘게 떨어진 점이 낀 면에서 두 겹 더 넓혀 게임 몸과 겹치게, 발 빼고)를 통째로 떠서 살 조각으로 씀. OLD_SKIN=1이면 예전 방식
+if os.environ.get('OLD_SKIN')!='1':
+  RB=next(m for m in json.load(open('room1009/outfits/base.json'))['meshes'] if m['name']=='body');QP=np.array(RB['pos']);QF=np.array(RB['idx']).reshape(-1,3)
+  smp=np.concatenate([BP[BF].mean(1),BP,(BP[BF[:,0]]+BP[BF[:,1]])/2,(BP[BF[:,1]]+BP[BF[:,2]])/2,(BP[BF[:,0]]+BP[BF[:,2]])/2])
+  far=(cKDTree(smp).query(QP)[0]>.05)&(QP[:,1]>-6);far[np.unique(QF[far[QF].any(1)])]=True;QF=QF[far[QF].any(1)];used=np.unique(QF);re=-np.ones(len(QP),int);re[used]=np.arange(len(used))
+  QI=np.array(RB['skinIndex']).reshape(-1,4);QW=np.array(RB['skinWeight']).reshape(-1,4);NI=[];NW=[]
+  for v in used:
+    acc={}
+    for i,w in zip(QI[v],QW[v]):
+      if w>0:g=MAP[i];acc[g]=acc.get(g,0)+float(w)
+    it=sorted(acc.items(),key=lambda x:-x[1])[:4]+[(0,0)]*4;NI+=[a for a,_ in it[:4]];NW+=[round(b,4) for _,b in it[:4]]
+  SK0={'name':'skin','tex':SK0['tex'],'alpha':SK0.get('alpha',False),'order':SK0.get('order',0),'pos':QP[used].round(4).tolist(),'uv':[RB['uv'][v] for v in used],'skinIndex':NI,'skinWeight':NW,'idx':re[QF].ravel().tolist()}
+  print('살 조각(고해상도 몸에서):',len(used),'점',len(QF),'면')
 SP=np.array(SK0['pos']);SF=np.array(SK0['idx']).reshape(-1,3);SN=np.zeros_like(SP);sfn=np.cross(SP[SF[:,1]]-SP[SF[:,0]],SP[SF[:,2]]-SP[SF[:,0]])
 for k in range(3):np.add.at(SN,SF[:,k],sfn)
 SN/=np.linalg.norm(SN,axis=1,keepdims=True)+1e-9
