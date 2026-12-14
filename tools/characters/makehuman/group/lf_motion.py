@@ -71,9 +71,9 @@ def _hd(pl, h): return np.array(WTF(pl, h), float)
 def COTS(pa, ha, pb, hb, side=0.28, fov=30):   # 어깨 너머 샷: A 어깨 뒤에서 B를 봄
     a, b = _hd(pa, ha), _hd(pb, hb); d = (a - b) / (np.linalg.norm(a - b) + 1e-6); l = np.array([-d[2], 0, d[0]])
     return ('fix', J(a + d * 0.55 + l * side + np.array([0, 0.1, 0])), J(b - np.array([0, 0.08, 0])), fov, 0.03, 'c')
-def CPOV(pa, ha, pb, hb, fov=46):   # 캐릭터의 눈으로 본 샷: A 눈 자리에서 B를 봄
-    a, b = _hd(pa, ha), _hd(pb, hb); d = (b - a) / (np.linalg.norm(b - a) + 1e-6)
-    return ('fix', J(a + d * 0.12), J(b - np.array([0, 0.1, 0])), fov, 0.02, 'n')
+def CPOV(pa, ha, pb, hb, fov=46, side=0.0, fwd=0.12):   # 캐릭터의 눈으로 본 샷: A 눈 자리에서 B를 봄(side: 옆으로, fwd: 앞으로 — 손 소품이 렌즈 앞에 오면 비킴)
+    a, b = _hd(pa, ha), _hd(pb, hb); d = (b - a) / (np.linalg.norm(b - a) + 1e-6); l = np.array([-d[2], 0, d[0]])
+    return ('fix', J(a + d * fwd + l * side), J(b - np.array([0, 0.1, 0])), fov, 0.02, 'n')
 WTF = lambda pl, h: W(pl, [0, h, 0.02])
 # ---------- 5분 판 ----------
 def v5():

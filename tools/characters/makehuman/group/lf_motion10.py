@@ -34,16 +34,16 @@ def v10():
     JA = {1: 'hello'}; JB = {1: 'happy'}; LG = {1: 0.9}   # 케이·세리나는 즐겁지만 몸짓으로 티내지 않음(사용자)
     SCN('1 그 눈빛', {**tri, 3: px, 4: dd}, [
         X(1, 0, cam=CLOW(4, -0.4), p={4: Q(DDB, None)}, to=3, mh=JA, shake={4: 0.5}),   # 아래에서
-        X(1, 1, cam=CPOV(dd, 1.68, px, 1.3, fov=60), p={3: Q(LA('STOP'), RA('STOP'), lean=(-4, 0, 0))}, shake={3: 1.6}, to=4, mh=JA),   # 딥다크 눈으로 본 픽시
+        X(1, 1, cam=COTS(dd, 1.68, px, 1.38, side=-0.3, fov=34), p={3: Q(LA('STOP'), RA('STOP'), lean=(-4, 0, 0))}, shake={3: 1.6}, to=4, mh=JA),   # 딥다크 눈으로 본 픽시
         A(1.6, cam=FRC((1.9, 1.0, 1.7), [W(pxk, [0, 0.85, 0]), W(pxk, [0, 0, 0]), W(dd, [0, 1.75, 0]), W(dd, [0, 0, 0])], 1.15), place={3: pxk}, yo={3: KNEELS}, fh={3: 0.8}, p={3: Q(None, None, 'wide')}, lk={3: [0.1, 1.0, 2.5]}, mh=JB, shake={**LG, 4: 0.5}),   # 2인·측면
-        X(1, 2, cam=FRC((-0.75, 1.5, 0.5), trio3, 1.25), lk={0: WTF(px, 0.8), 2: WTF(px, 0.8)}, to=3, mh={1: 'cheek'}, shake={}),   # 3인
+        X(1, 2, cam=FRC((-0.75, 1.5, 0.5), trio3, 1.25), lk={0: WTF(px, 0.8), 2: WTF(px, 0.8)}, to=3, mh={1: 'happy'}),   # 3인
         X(1, 3, cam=COTS(dd, 1.68, S_, 1.62), to=4, mh={1: 'hello'}),   # 어깨 너머 세리나
         X(1, 4, cam=CFACE(0), p={0: Q(None, RA('OFFER'))}, to=3, mh={1: 'happy'}),   # 얼굴샷
         A(1.3, cam=CBACK(1), yo={3: None}, fh={3: 1.45}, p={3: Q(None, None, 'wide')}, lk={3: [-0.9, 1.6, -1.7]}, mh=JA, shake=LG),   # 후방샷
         A(1.0, cam=CECU(4), p={4: Q(DDB, None)}, to=3, mh=JA),   # 근접샷(딥다크가 다시 봄)
         A(1.2, cam=CHIGH(3), yo={3: KNEELS}, fh={3: 0.8}, p={3: Q(None, None, 'wide')}, lk={3: [0.1, 1.0, 2.5]}, shake={3: 1.6, **LG}, mh=JB),   # 위에서
         A(1.6, cam=FRC((-0.7, 0.9, 0.3), trio3, 1.1), shake={1: 1.3}, mh={1: 'happy'}),   # 3인·아래에서(셋이 신나게 웃음)
-        X(1, 5, cam=CPOV(B_, 1.6, pxs, 0.55, fov=52), place={3: pxs}, p={3: Q(LA('HIPR'), RA('HIPR'), 'frown')}, to=1, mh=JA),   # 베스 눈으로 본 픽시
+        X(1, 5, cam=CPOV(B_, 1.6, pxs, 0.55, fov=46, side=-0.4), place={3: pxs}, p={3: Q(LA('HIPR'), RA('HIPR'), 'frown')}, to=1, mh=JA),   # 베스 눈으로 본 픽시
     ], "SET('roofday');WINGS(3,1);" + BOOK, base, fh={3: 1.45}, clothed=True)
     # 2 픽시의 복수
     px2 = [1.0, 0.3, -110]; tri2 = {0: [-0.7, -0.2, 70], 1: [-0.3, -0.6, 60], 2: [-0.75, -0.95, 55]}
