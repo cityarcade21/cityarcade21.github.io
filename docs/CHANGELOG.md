@@ -1234,5 +1234,6 @@
 - 2026-12-14 K표정개선2: 자산 패치(자산3, 브랜치 claude/wonderful-clarke-ks904t @2d1581f)를 받음 — 표정 43개 face_mh.js, 머리 hair_lib, 옷 cloth_lib, 포즈 138개 등. Room1009 오류 없음 확인
 - 2026-12-14 K표정개선2: Room1009 케이가 한마디·방 안 대사를 마친 뒤 흐뭇한 웃음(MakeHuman A16, 사용자 선택 E)으로 약 1초 웃고 표정을 풂(smileEnd, 사용자 선택 2-2). 다른 인물 게임 눈·눈썹은 어려운 일 23에 넘김
 - 2026-12-14 자산3: MakeHuman 옷 211벌을 Room1009 케이 옷으로(room1009/outfits/mh, ?outfit=mh<번호>로만, 무작위 옷 아님)
+- 2026-12-14 자산4: Room1009 케이 MakeHuman 신발·모자·장신구·보석·장갑 155개 추가(outfits/mh, ?outfit=mh<번호>, 무작위 옷 아님)
 - (0.414) 2026-12-14 배포: Room1009 MakeHuman 표정 43개(face_mh.js, ?face=) + 옷 211벌(outfits/mh, ?outfit=mh번호로만)
 - 2026-12-14 K표정개선2: 대사 끝 웃음을 흐뭇한 웃음(A16)에서 웃음 A(FACE.SET.smile)로 바꿈(사용자 '웃음이상한데' → '지금 웃음 A')
