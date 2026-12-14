@@ -99,7 +99,7 @@ const SETUP=async({C,specs,mouth,NAME,COL,HI})=>{const G=__GP,T=G.T,sm=x=>x<=0?0
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  const fr=path.join(SP,'f');fs.mkdirSync(fr);if(SHOTS)fs.mkdirSync(OUT,{recursive:true});let fi=0;const shots=[];
  for(const C of CUTS){const N=Math.round(C.dur*FPS);if(ONLY&&!ONLY.includes(C.id)){fi+=N;continue}
-  const people=[],specs=[];for(const [id,p0,x,z,yaw,o,ks] of C.people){const s0=pp(id,p0,x,z,yaw,o);people.push(s0);specs.push([[0,s0],...(ks||[]).map(([t,pn])=>[t,pp(id,pn,x,z,yaw,o)])])}
+  const people=[],specs=[];for(const [id,p0,x,z,yaw,o,ks] of C.people){const s0=pp(id,p0,x,z,yaw,o);people.push(s0);specs.push([[0,s0],...(ks||[]).map(([t,pn,ko])=>[t,pp(id,pn,x,z,yaw,ko?{...o,...ko}:o)])])}
   const sc={stage:'pool',seat:C.seat,props:C.props,cam:C.cam,swim:1,title:'',nofloor:true,people:people.map(o=>({w:{fin:7,fins:null},...o,ik:o.ik||{}}))};
   const p=await b.newPage({viewport:{width:540,height:960},deviceScaleFactor:2});p.on('pageerror',e=>console.log('ERR',C.id,e.message));p.on('console',m=>{if(/mouth|ERR/.test(m.text()))console.log(C.id,m.text())});
   await p.addInitScript(s=>{window.__scene=s},sc);await p.goto(`http://127.0.0.1:${PORT}/tools/characters/group_photo.html`);
@@ -107,7 +107,7 @@ const SETUP=async({C,specs,mouth,NAME,COL,HI})=>{const G=__GP,T=G.T,sm=x=>x<=0?0
   await p.evaluate(`(${BUILD.toString()})({sc:window.__scene,T:THREE,G:window.__GP})`);await p.addScriptTag({url:'/tools/characters/mouth.js'});
   const mouth=C.say.map(([c,at])=>({c,at,who:LINES[c].who,en:LINES[c].en,ko:LINES[c].ko,hi:LINES[c].hi,dur:VO[c].dur,pcm:VO[c].pcm}));
   await p.evaluate(`(${SETUP.toString()})(${JSON.stringify({C,specs,mouth,NAME,COL,HI})})`);await p.evaluate(()=>Promise.all([document.fonts.load('28px Lil'),document.fonts.load('18px BHS','가나다')]));
-  if(SHOTS){const m=mouth[mouth.length-1],t=Math.min(C.dur-.1,m.at+m.dur*.55);await p.evaluate(t=>__frame(t),t);const f=path.join(OUT,C.id+'.png');await p.screenshot({path:f});shots.push(f);console.log(C.id,'shot',t.toFixed(2));
+  if(SHOTS){const m=mouth[mouth.length-1],t=C.shot!=null?C.shot:m?Math.min(C.dur-.1,m.at+m.dur*.55):C.dur*.6;await p.evaluate(t=>__frame(t),t);const f=path.join(OUT,C.id+'.png');await p.screenshot({path:f});shots.push(f);console.log(C.id,'shot',t.toFixed(2));
    for(const f of (C.fx||[]).filter(f=>f.k==='card')){await p.evaluate(t=>__frame(t),(f.t0+f.t1)/2);const g=path.join(OUT,C.id+'_card.png');await p.screenshot({path:g});shots.splice(shots.length-1,0,g)}}
   else{for(let i=0;i<N;i++){await p.evaluate(t=>__frame(t),i/FPS);await p.screenshot({path:path.join(fr,String(fi+i).padStart(5,'0')+'.png'),type:'png'})}console.log(C.id,'frames',N)}
   fi+=N;await p.close()}
