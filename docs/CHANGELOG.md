@@ -1277,3 +1277,4 @@
 - 2026-12-15 자산6: 사용자 소품 '전부 지우기' — 댄스게임 케이 소품 9개(목걸이·초커·스카프·리본·귀걸이·장갑3·시계) 파일 지움, acc/list.json은 빈 목록(소품 없이 춤)
 - (0.428) 2026-12-14 배포: 댄스 케이 소품 9개 전부 삭제, 소품 없이 춤(자산6)
 - 댄스게임4 2026-12-15: 카지노 특별 손님에 베스(BESS)·세리나(SERENA) 추가(사용자 요청). casino/index.html SPECIAL 대사(WORLD.md 설정: 베스 공주병·몰래 핫도그·보석 팔기, 세리나 기억 상실·마법 실패·베이글·K 옆), casino/kay.js model ch bess|ember = 케이 새 옷 17벌 중 하나(girlFit, ?gfit=<id>), kay.js v=11. 목소리 casino/voice/bess(bf_isabella5:af_nicole5 속도 .88)·af_sarah, tools/voice/casino_special.py VX. 시험 casino/?special=bess,ember
+- (0.429) 2026-12-14 배포: 댄스 베스·세리나에 케이 새 옷 17벌씩(댄스게임4)
