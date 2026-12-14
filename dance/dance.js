@@ -60,6 +60,20 @@ const PANTS={brasuit:'bspants',bikiniwide:'bkpants',officer:'offpt'};
 function inPants(O,name,pos,idx){const B=O.meshes.find(m=>m.name===name);if(!B)return idx;let lo=1e9,hi=-1e9;for(const p of B.pos){if(p[1]<lo)lo=p[1];if(p[1]>hi)hi=p[1]}lo+=.5;hi-=.5;const out=[],ok=v=>pos[v][1]>lo&&pos[v][1]<hi&&Math.abs(pos[v][0])<3;
   for(let t=0;t<idx.length;t+=3)if(!(ok(idx[t])&&ok(idx[t+1])&&ok(idx[t+2])))out.push(idx[t],idx[t+1],idx[t+2]);return out}
 const DS=['shorts','tee','suit','skirt','gown','longtee','offjk','offpt','halter'];
+/* 출렁이는 뼈 더하기(2026-12-15 댄스게임5 사용자: 세리나 가슴 뼈 새로 만들기 1번, "엉덩이도 살짝 흔들리기"). 모델 파일은 고치지 않고 불러올 때만:
+   SOFT[인물] 가장 튀어나온 자리(apex, 모델 좌표 — 몸·옷 속 살에서 잼)에서 몸 안쪽(n) depth만큼 들어간 곳에 뼈를 두고, 그 둘레 R 안의 점(몸·옷 모두 같은 식이라 옷과 살이 함께 움직임)에
+   wmax까지 무게를 줌(가운데에서 멀수록 부드럽게 줄고, 안쪽 반은 안 줌). 케이·베스 가슴은 원래 뼈가 있어 엉덩이만. 흔드는 건 index.html danceJig */
+const SOFT={kay:{butt:[.47,1.27,-1.104]},bess:{butt:[.471,1.121,-1.09]},ember:{butt:[.42,.98,-.94],breast:[.584,4.28,1.681]}},
+  SOFTP={butt:{par:'pelvis',n:[0,0,1],depth:.6,R:1.05,w:.75},breast:{par:'spine_03',n:[0,0,-1],depth:.45,R:.8,w:.85}};
+function softBones(id,M){const S=SOFT[id],out=[];if(!S)return out;let bones=M.bones.slice();
+  for(const k in S)for(const sg of [1,-1]){const name=k+'_'+(sg>0?'l':'r');if(bones.some(b=>b.name===name))continue;const q=SOFTP[k],a=[sg*S[k][0],S[k][1],S[k][2]],c=a.map((v,i)=>v+q.n[i]*q.depth);
+    bones.push({name,parent:q.par,head:c,tail:a});out.push({i:bones.length-1,a,c,n:q.n,R:q.R,w:q.w})}
+  M.bones=bones;return out}
+function softSkin(m,SB){if(!SB.length)return [m.skinIndex,m.skinWeight];const SI=Uint16Array.from(m.skinIndex),SW=Float32Array.from(m.skinWeight),P=m.pos;
+  for(let v=0;v<P.length;v++){const p=P[v];for(const b of SB){const dx=p[0]-b.c[0],dy=p[1]-b.c[1],dz=p[2]-b.c[2],d=Math.hypot(dx,dy,dz);if(d>=b.R)continue;
+      const out=-(dx*b.n[0]+dy*b.n[1]+dz*b.n[2]);if(out<-.1)continue;let x=1-d/b.R;x=x*x*(3-2*x)*Math.min(1,(out+.1)/.3);const w=b.w*x;if(w<.01)continue;
+      const o=4*v;let k=0;for(let j=1;j<4;j++)if(SW[o+j]<SW[o+k])k=j;const fr=SW[o+k],rest=1-fr;for(let j=0;j<4;j++)if(j!==k)SW[o+j]=rest>1e-6?SW[o+j]*(1-w)/rest:(1-w)/3;SI[o+k]=b.i;SW[o+k]=w}}
+  return [SI,SW]}
 function load(id,file,fit){const AC=(fit&&fit.acc)||[],key=id+'/'+file+'/'+(fit?fit.id:'')+'/'+AC.join(',');if(cache[key])return cache[key];const dir='../chars/'+id+'/';
   return cache[key]=Promise.all([fetch(dir+file).then(r=>r.json()),fit&&fit.shape!=='tee'?fetch(dir+'outfits/'+fit.shape+'.json').then(r=>r.json()):null,
     fit&&UNDER.includes(fit.shape)?fetch(dir+'outfits/'+fit.shape+'_under.json').then(r=>r.json()).catch(()=>null):null,
@@ -87,10 +101,11 @@ function load(id,file,fit){const AC=(fit&&fit.acc)||[],key=id+'/'+file+'/'+(fit?
     // 소품(모자·목걸이·귀걸이·장갑, tools/dance_acc.py): 원래 무게 그대로 더함(2026-12-14 사용자 시안 A '춤마다 소품 무작위')
     for(const D of A)if(D&&D.squash){const [yc,k]=D.squash;for(const m of M0.meshes)if(m.name==='hair')m.pos=m.pos.map(p=>p[1]>yc?[p[0],yc+(p[1]-yc)*k,p[2]]:p)}   // 모자: 머리카락 윗부분을 눌러 모자를 뚫지 않게
     for(const D of A)if(D)for(const m of D.meshes){M.meshes=M.meshes.concat([m]);MS.push({m,idx:m.idx,tex:'outfits/acc/'+m.tex,ds:!!m.double})}
+    const SB=softBones(id,M);
     const L=new T.TextureLoader(),MC={};let pend=1;const done=()=>{if(--pend===0)res(M)};
     for(const {m,idx,tex,ds} of MS){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(m.pos.flat(),3));g.setAttribute('uv',new T.Float32BufferAttribute(m.uv.flat(),2));g.setIndex(idx);
       if(m.n)g.setAttribute('normal',new T.Float32BufferAttribute(m.n,3));else g.computeVertexNormals();
-      g.setAttribute('skinIndex',new T.Uint16BufferAttribute(m.skinIndex,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(m.skinWeight,4));
+      {const [SI,SW]=softSkin(m,SB);g.setAttribute('skinIndex',new T.Uint16BufferAttribute(SI,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(SW,4))}
       const hair=m.name==='hair',k=tex+(ds?'|2':'');let mat=MC[k];
       if(!mat){pend++;const t=L.load(dir+tex,done,undefined,rej);t.encoding=T.sRGBEncoding;t.anisotropy=4;if(m.wrapU)t.wrapS=T.RepeatWrapping;   /* 그림판 좌우 끝을 넘는 면(game_uv_wrap_split.py) */
         mat=MC[k]=new T.MeshLambertMaterial({map:t,skinning:true,side:ds?T.DoubleSide:T.FrontSide,transparent:!!m.alpha&&!hair,alphaTest:hair?.55:m.alpha?.35:0,depthWrite:!m.alpha||hair,emissive:0x262626,emissiveMap:t})}

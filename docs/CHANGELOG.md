@@ -1315,3 +1315,4 @@
 - 2026-12-15 댄스게임5: Room1009 옷장에서도 OFF-SHOULDER KNIT 10벌 뺌(room1009/outfits/list.json, 'pack' 상황은 다른 옷으로 나옴)
 - 2026-12-15 댄스게임5: 댄스 가슴 출렁임(danceJig, 케이·베스. 세리나 모델은 가슴 뼈 없음)
 - (0.443) 2026-12-15 배포: 케이 OFF-SHOULDER KNIT 10벌 뺌(본게임·카지노·댄스·Room1009, 댄스게임5)
+- 2026-12-15 댄스게임5: 세리나 가슴 뼈·세 사람 엉덩이 뼈를 불러올 때 더해(dance.js softBones·softSkin) 출렁임(엉덩이는 살짝: bK 220·bmax .12·bg .6)
