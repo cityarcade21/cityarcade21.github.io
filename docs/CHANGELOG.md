@@ -1232,3 +1232,4 @@
 - 2026-12-14 자산3: MakeHuman 머리 37개(CC0)를 케이에게 씌워 보는 도구(tools/characters/makehuman/hair_lib), 묶음 사진 보냄
 - 2026-12-14 자산3: MakeHuman 옷 211개(CC0)를 케이에게 입혀 보는 도구(tools/characters/makehuman/cloth_lib), 묶음 사진 A~G 보냄
 - 2026-12-14 K표정개선2: 자산 패치(자산3, 브랜치 claude/wonderful-clarke-ks904t @2d1581f)를 받음 — 표정 43개 face_mh.js, 머리 hair_lib, 옷 cloth_lib, 포즈 138개 등. Room1009 오류 없음 확인
+- 2026-12-14 K표정개선2: Room1009 케이가 한마디·방 안 대사를 마친 뒤 흐뭇한 웃음(MakeHuman A16, 사용자 선택 E)으로 약 1초 웃고 표정을 풂(smileEnd, 사용자 선택 2-2). 다른 인물 게임 눈·눈썹은 어려운 일 23에 넘김
