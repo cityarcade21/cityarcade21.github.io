@@ -1,9 +1,8 @@
-[["i01","kay","Who's the cutest? Comment below.","누가 제일 귀여워? 댓글로 알려 줘.","the cutest?"],
- ["i02","pixie","Me. Obviously me.","나지. 당연히 나.","Obviously me."],
- ["i03","bess","Royal cuteness. Vote Bess.","왕실 귀여움. 베스에게 투표해.","Vote Bess."],
- ["i04","ember","I'm not competing... but vote for me.","난 안 나가… 근데 나 뽑아 줘.","vote for me."],
- ["i05","pixie","Pick me, pick me!","나 뽑아, 나 뽑아!","Pick me,"],
- ["i06","kay","The results are in.","결과 나왔어.","results"],
- ["i07","kay","It's all four of us.","우리 넷 다야.","all four"],
- ["i08a","bess","Rigged!","조작이야!","Rigged!"],
- ["i08b","pixie","I'll take it!","좋아, 인정!","take it!"]]
+[["i01", "kay", "Who's the cutest? Comment below.", "누가 제일 귀여워? 댓글로 알려 줘.", "the cutest?"],
+ ["i02", "pixie", "Me. Obviously me.", "나지. 당연히 나.", "Obviously me."],
+ ["i03", "bess", "Royal cuteness. Vote Bess.", "왕실 귀여움. 베스에게 투표해.", "Vote Bess."],
+ ["i04", "ember", "I'm not competing... but vote for me.", "난 안 나가… 근데 나 뽑아 줘.", "vote for me."],
+ ["i05", "pixie", "Pick me, pick me!", "나 뽑아, 나 뽑아!", "Pick me,"],
+ ["i06", "kay", "And the winner is…", "1등은…", "winner"],
+ ["i07", "pixie", "Hey!!", "야!!", "Hey!!"],
+ ["i08", "kay", "Follow to find out.", "팔로우하면 알려 줌.", "Follow"]]

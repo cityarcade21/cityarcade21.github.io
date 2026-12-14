@@ -72,7 +72,10 @@ const SETUP=async({C,specs,mouth,NAME,COL,HI})=>{const G=__GP,T=G.T,sm=x=>x<=0?0
  // 효과(불꽃·연기·물보라)
  const fxo=[];for(const f of C.fx||[]){const n=f.k==='splash'?90:f.k==='spark'?26:f.k==='steam'?(f.who?18:46):14,g=new T.Group(),ms=[];G.sc.add(g);
   for(let i=0;i<n;i++){const c=f.k==='spark'?[0xffb03a,0xff6a2a,0xffe27a][i%3]:f.k==='puff'?0x9a9aa4:f.k==='steam'?0xf2f4f8:0xffffff;const m=new T.Mesh(new T.SphereGeometry(f.k==='splash'?.35:f.k==='puff'?.9:f.k==='steam'?(f.who?.6:1.4):.18,8,6),new T.MeshBasicMaterial({color:c,transparent:true,opacity:0,depthWrite:false}));
-   m.userData={ph:Math.random(),a:Math.random()*Math.PI*2,v:.6+Math.random()*.8,x:(Math.random()-.5)*26,z:-17+(Math.random()-.5)*8};g.add(m);ms.push(m)}fxo.push({f,ms})}
+   m.userData={ph:Math.random(),a:Math.random()*Math.PI*2,v:.6+Math.random()*.8,x:f.z!=null?(f.x||0)+(Math.random()-.5)*7:(Math.random()-.5)*26,z:f.z!=null?f.z+(Math.random()-.5)*4:-17+(Math.random()-.5)*8};g.add(m);ms.push(m)}fxo.push({f,ms})}
+ // 검은 화면 글자(card, 2026-12-14 비키니9 결말 B "결과는 2편에서"): t0~t1 동안 화면 전체를 덮음
+ const cards=(C.fx||[]).filter(f=>f.k==='card').map(f=>{const d=document.createElement('div');d.style.cssText='position:absolute;inset:0;z-index:6;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0';
+  d.innerHTML=`<div style="font:400 40px/1.1 Lil,Arial;color:#fff;letter-spacing:1px;margin-right:65px">${f.en}</div><div style="font:400 24px/1.4 BHS,sans-serif;color:#fff;margin:10px 65px 0 0">${f.ko}</div>`;document.body.appendChild(d);return {f,d}});
  const hp=id=>{const P=G.P.find(q=>q.o.id===id);if(!P)return new T.Vector3();P.K.root.updateMatrixWorld(true);const a=P.K.B.hand_r.getWorldPosition(new T.Vector3()),b=P.K.B.hand_l.getWorldPosition(new T.Vector3());return a.y>b.y?a:b};
  const c0=C.cam,L0=new T.Vector3(c0.lx,c0.ly,c0.lz),P0=new T.Vector3(c0.x,c0.y,c0.z).sub(L0).multiplyScalar(C.far||1).add(L0);
  // 릴스 안전 영역(2026-12-13 사용자 "릴스영역주의"): 오른쪽 버튼 자리(x 890~1080)를 피해 화면 가운데를 x 475(안전 영역 가운데)로 옮김 = 65px 왼쪽
@@ -88,6 +91,7 @@ const SETUP=async({C,specs,mouth,NAME,COL,HI})=>{const G=__GP,T=G.T,sm=x=>x<=0?0
    if(f.k==='steam'){const H=f.who?(()=>{const P=G.P.find(q=>q.o.id===f.who);P.K.root.updateMatrixWorld(true);return P.K.B.head.getWorldPosition(new T.Vector3())})():null;ms.forEach(m=>{const d=m.userData,per=2.2+d.v,u=t<f.t0?-1:((t-f.t0+d.ph*per)%per)/per;
     if(H)m.position.set(H.x+Math.cos(d.a)*(.6+u*1.2),H.y+.8+u*3.2,H.z+Math.sin(d.a)*(.6+u*1.2));else m.position.set(d.x+Math.cos(d.a)*u*1.5,-1+u*7,d.z+Math.sin(d.a)*u*1.5);m.scale.setScalar(.6+u*1.4);m.material.opacity=u<0?0:.5*Math.sin(Math.PI*u)})}
    if(f.k==='splash'){ms.forEach(m=>{const d=m.userData,per=.9+d.v*.5,u=t<f.t0?-1:((t-f.t0+d.ph*per)%per)/per;m.position.set(d.x+Math.cos(d.a)*u*3,-1.2+Math.max(0,u*(1-u))*4*(3+d.v*4),d.z+Math.sin(d.a)*u*2);m.material.opacity=u<0?0:.9*(1-u*u)})}}
+  for(const {f,d} of cards)d.style.opacity=t>=f.t0&&t<f.t1?1:0;
   const sh=speak||tracks.find(m=>t>=m.at-.15&&t<m.at+m.dur+.35);bub.style.opacity=sh?1:0;
   if(sh&&bub.dataset.c!==sh.c){bub.dataset.c=sh.c;const en=sh.hi?sh.en.replace(sh.hi,`<b style="color:${HI[sh.who]}">${sh.hi}</b>`):sh.en;bub.innerHTML=`<div class="e">${en}</div><div class="k">${sh.ko}</div>`}
   const pu=sm(t/C.dur)*C.push,cp=P0.clone().lerp(L0,pu);G.cam.position.copy(cp);G.cam.fov=c0.fov;G.cam.aspect=innerWidth/innerHeight;G.cam.updateProjectionMatrix();G.cam.lookAt(L0);
@@ -103,7 +107,8 @@ const SETUP=async({C,specs,mouth,NAME,COL,HI})=>{const G=__GP,T=G.T,sm=x=>x<=0?0
   await p.evaluate(`(${BUILD.toString()})({sc:window.__scene,T:THREE,G:window.__GP})`);await p.addScriptTag({url:'/tools/characters/mouth.js'});
   const mouth=C.say.map(([c,at])=>({c,at,who:LINES[c].who,en:LINES[c].en,ko:LINES[c].ko,hi:LINES[c].hi,dur:VO[c].dur,pcm:VO[c].pcm}));
   await p.evaluate(`(${SETUP.toString()})(${JSON.stringify({C,specs,mouth,NAME,COL,HI})})`);await p.evaluate(()=>Promise.all([document.fonts.load('28px Lil'),document.fonts.load('18px BHS','가나다')]));
-  if(SHOTS){const m=mouth[mouth.length-1],t=Math.min(C.dur-.1,m.at+m.dur*.55);await p.evaluate(t=>__frame(t),t);const f=path.join(OUT,C.id+'.png');await p.screenshot({path:f});shots.push(f);console.log(C.id,'shot',t.toFixed(2))}
+  if(SHOTS){const m=mouth[mouth.length-1],t=Math.min(C.dur-.1,m.at+m.dur*.55);await p.evaluate(t=>__frame(t),t);const f=path.join(OUT,C.id+'.png');await p.screenshot({path:f});shots.push(f);console.log(C.id,'shot',t.toFixed(2));
+   for(const f of (C.fx||[]).filter(f=>f.k==='card')){await p.evaluate(t=>__frame(t),(f.t0+f.t1)/2);const g=path.join(OUT,C.id+'_card.png');await p.screenshot({path:g});shots.splice(shots.length-1,0,g)}}
   else{for(let i=0;i<N;i++){await p.evaluate(t=>__frame(t),i/FPS);await p.screenshot({path:path.join(fr,String(fi+i).padStart(5,'0')+'.png'),type:'png'})}console.log(C.id,'frames',N)}
   fi+=N;await p.close()}
  await b.close();
