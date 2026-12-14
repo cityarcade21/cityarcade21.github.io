@@ -1,12 +1,13 @@
 // 비키니 20장(2026-12-13 비키니5, 사용자: "바닷가·수영장, 다양한 포즈·행동·각도·줌인, 단체·몇 명·단독·근접·캐릭터 눈으로 본 화면까지 20장")
 // 여자 5명(케이·베스·픽시·딥다크·세리나. 네이비스는 성별 없음이라 뺌). 모델은 swim_build.py로 먼저 만든다(tools/characters/_swim/).
 // node tools/characters/bikini20.js <저장폴더> [이름,..]   (서버는 저장소 뿌리에서 PORT 8802) → scene_photo.js로 찍음
-const {P}=require('./pose_lib.js'),fs=require('fs'),path=require('path'),{execFileSync}=require('child_process');
+const {MH,mirrorMH}=require('./pose_mh.js'),P={...require('./pose_lib.js').P,...MH},fs=require('fs'),path=require('path'),{execFileSync}=require('child_process');
 const [,,OUT,ONLY]=process.argv;
 const SW=o=>{if(!o)return o;const r={};for(const k in o)r[k==='l'?'r':k==='r'?'l':k]=o[k];return r};
 function mirror(p){const q=JSON.parse(JSON.stringify(p));for(const k of ['ik','hand','legs','cl'])if(q[k])q[k]=SW(q[k]);
   for(const k of ['spine','head','hip','pel'])if(q[k])q[k]=[q[k][0],-(q[k][1]||0),-(q[k][2]||0)];if(q.flat==='l'||q.flat==='r')q.flat=q.flat==='l'?'r':'l';
   for(const t of Object.values(q.ik||{}))if(t&&typeof t==='object'){if(t.d)t.d=[-t.d[0],t.d[1],t.d[2]];for(const k of ['w','p','e'])if(t[k])t[k]=[-t[k][0],t[k][1],t[k][2]]}
+  if(q.mh)q.mh=mirrorMH(q.mh);
   for(const pr of q.prop||[]){if(pr.b)pr.b=pr.b.endsWith('_r')?'hand_l':'hand_r';if(pr.at)pr.at=[-pr.at[0],pr.at[1],pr.at[2]]}return q}
 let tt=0;
 // id, 동작, x, z, 몸 돌림, {mir 좌우 바꿈, y 높이(물속 -12), face 얼굴을 카메라 쪽으로 돌리는 비율(기본 .45)}

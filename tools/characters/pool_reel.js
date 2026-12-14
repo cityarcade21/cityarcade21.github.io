@@ -52,7 +52,7 @@ const SETUP=async({C,specs,mouth,NAME,COL,HI})=>{const G=__GP,T=G.T,sm=x=>x<=0?0
   for(let i=0;i<P.count;i+=st){V.fromBufferAttribute(P,i);(m.applyBoneTransform||m.boneTransform).call(m,i,V);V.applyMatrix4(m.matrixWorld).applyMatrix4(inv);if(V.y<lo)lo=V.y}});return lo};
  G.P.forEach((P,n)=>{const K=P.K,W=P.W,rp=K.root.position.clone(),ry=K.root.rotation.y;K.root.position.set(0,0,0);K.root.rotation.y=0;
   const R={};for(const s of ['l','r'])R[s]={r:W.arm,f:W.fwd,e:W.el,t:0};
-  P.keys=specs[n].map(([t,o])=>{W._x={head:o.head,spine:o.spine,legs:o.legs,pel:o.pel,hip:o.hip,cl:o.cl,hand:o.hand,flat:o.flat};W.pl={...R.l};W.pr={...R.r};G.poseX(K,W,0,null,0);K.root.updateMatrixWorld(true);
+  P.keys=specs[n].map(([t,o])=>{W._x={head:o.head,spine:o.spine,legs:o.legs,pel:o.pel,hip:o.hip,cl:o.cl,hand:o.hand,flat:o.flat,mh:o.mh};W.pl={...R.l};W.pr={...R.r};G.poseX(K,W,0,null,0);K.root.updateMatrixWorld(true);
    for(const s of ['l','r'])if(o.ik&&o.ik[s])G.solveArm(K,W,s,o.ik[s],0,null,0);G.poseX(K,W,0,null,0);return {t,pl:{...W.pl},pr:{...W.pr},x:JSON.parse(JSON.stringify(W._x)),lo:lowY(K)}});
   K.root.position.copy(rp);K.root.rotation.y=ry;P.gy=P.o.y!=null?P.o.y:0;
   let body=null;const bn=P.K.M.meshes.find(m=>m.name==='body').pos.length;K.root.traverse(o=>{if(o.isSkinnedMesh&&!body&&o.geometry.attributes.position.count===bn)body=o});
