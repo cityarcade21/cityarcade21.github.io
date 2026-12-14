@@ -55,8 +55,25 @@ def SCN(title, place, beats, set_post='', base=None, fh=None, clothed=False, fx=
     SC.append(dict(title=title, place=pl, beats=beats, post=set_post, base=base or {}, fh={**FH0, **(fh or {})}, clothed=clothed, fx=fx, wide=wide, yo=yo or {}, noblink=noblink, raise_=raise_ or {}))
 def AIMC(i, d=1.0, side=0.25, dy=0.0, tdy=0.0, fov=30, push=0.07): return ('aim', i, d, side, dy, tdy, fov, push)
 def FIX(c, t, fov, push=0.04): return ('fix', c, t, fov, push)
+ASPV = 1080 / 1920 if os.environ.get('REELK') else ASPL   # 릴스 세로로 찍을 때는 세로 비율로 맞춤(단셀10)
 def FRC(c, pts, pad=1.12, push=0.04):
-    c_, t_, f_ = FR(c, pts, ASPL, pad); return ('fix', c_, t_, f_, push)
+    c_, t_, f_ = FR(c, pts, ASPV, pad); return ('fix', c_, t_, f_, push, 'n')
+# ---------- 다양한 샷(2026-12-14 단셀10, 스킬 shot-variety) ----------
+# AIMC(사람, 앞으로 거리, 옆, 위, 목표 높이, 화각): 그 사람 머리 기준, 그 사람이 보는 쪽에서
+def CFACE(i, side=0.15, fov=24): return AIMC(i, 0.62, side, 0.02, 0.0, fov)          # 얼굴샷
+def CECU(i, side=0.08): return AIMC(i, 0.6, side, 0.0, 0.03, 19)                    # 근접샷(눈·입)
+def CBUST(i, side=0.25): return AIMC(i, 1.0, side, 0.0, -0.25, 30)                   # 상체샷
+def CSIDE(i, s=1): return AIMC(i, 0.12, 0.95 * s, 0.0, -0.1, 30)                     # 측면샷(s=-1 반대쪽)
+def CHIGH(i, side=0.2): return AIMC(i, 0.75, side, 0.95, -0.25, 34)                  # 위에서
+def CLOW(i, side=0.2): return AIMC(i, 0.9, side, -0.5, -0.12, 32)                     # 아래에서
+def CBACK(i, side=0.3): return AIMC(i, -1.1, side, 0.2, -0.15, 34)                   # 후방샷(뒤통수 너머)
+def _hd(pl, h): return np.array(WTF(pl, h), float)
+def COTS(pa, ha, pb, hb, side=0.28, fov=30):   # 어깨 너머 샷: A 어깨 뒤에서 B를 봄
+    a, b = _hd(pa, ha), _hd(pb, hb); d = (a - b) / (np.linalg.norm(a - b) + 1e-6); l = np.array([-d[2], 0, d[0]])
+    return ('fix', J(a + d * 0.55 + l * side + np.array([0, 0.1, 0])), J(b - np.array([0, 0.08, 0])), fov, 0.03, 'c')
+def CPOV(pa, ha, pb, hb, fov=46):   # 캐릭터의 눈으로 본 샷: A 눈 자리에서 B를 봄
+    a, b = _hd(pa, ha), _hd(pb, hb); d = (b - a) / (np.linalg.norm(b - a) + 1e-6)
+    return ('fix', J(a + d * 0.12), J(b - np.array([0, 0.1, 0])), fov, 0.02, 'n')
 WTF = lambda pl, h: W(pl, [0, h, 0.02])
 # ---------- 5분 판 ----------
 def v5():
@@ -433,7 +450,8 @@ def frame(t):
     base = ("Object.assign(FACES,{xmo:{'mouth-open':1},xmp:{'mouth-pursing':1},xmu:{'mouth-upward-retraction':1},xmc:{'mouth-corner-puller':1},xmd:{'mouth-depression-retraction':1}});"
             + BASE.replace("SET('room');", "") + "YRESET();")
     if os.environ.get('REELK'):   # 릴스 세로로 찍기(2026-12-14 단셀10): 가까운 컷/넓은 컷 세로 화각 배율 "가까움,넓음"
-        rk = [float(x) for x in os.environ['REELK'].split(',')]; base = "window.__RK=%.3f;" % (rk[0] if cam[0] == 'aim' else rk[1]) + base
+        rk = [float(x) for x in os.environ['REELK'].split(',')]; cl_ = 'c' if cam[0] == 'aim' else (cam[5] if cam[0] == 'fix' and len(cam) > 5 else 'w')
+        base = "window.__RK=%.3f;" % {'c': rk[0], 'w': rk[1], 'n': 1.0}[cl_] + base
     return {"place": [pl[i] for i in range(NMOD)], "poses": ps, "post": base + post + gpost + aim, "_pre": base + post + gpost, "cam": J(c), "tgt": J(tg), "fov": fov,
             "meta": dict(scene=si, beat=bi, clothed=cl)}
 if MODE == 'meta':
@@ -441,7 +459,7 @@ if MODE == 'meta':
     for si, sc in enumerate(SC):
         for bi, b in enumerate(sc['beats']):
             segs.append(dict(scene=si, beat=bi, t0=round(b['t0'], 3), t1=round(b['t0'] + b['dur'], 3), black=b.get('black', 0), flash=b.get('flash', 0), photo=b.get('photo', 0), memory=b.get('memory', 0),
-                             clothed=clothed_of(sc, b), title=sc['title'], aim=b['cam'][0] == 'aim'))
+                             clothed=clothed_of(sc, b), title=sc['title'], aim=b['cam'][0] == 'aim' or (b['cam'][0] == 'fix' and len(b['cam']) > 5 and b['cam'][5] == 'c'), subpos=b.get('sub')))   # sub='top'|'low': 릴스 세로 자막 자리 직접 정함
     json.dump({'dur': DUR, 'nf': NF, 'title': TITLE, 'segs': segs, 'subs': SUB, 'vox': VOX, 'scenes': [(sc['title'], round(sc['t0'], 3), round(sc['dur'], 3)) for sc in SC]},
               open(ARGS[0], 'w'), ensure_ascii=False, indent=0)
     print('dur', DUR, 'frames', NF, 'lines', len(LN)); sys.exit()

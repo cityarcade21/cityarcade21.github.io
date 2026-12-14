@@ -112,7 +112,7 @@ for f in (range(0) if AO else range(C0, C1)):
     sb = subat(t)
     if REELS:   # 릴스 세로 1080×1920(2026-12-14 단셀8): 그림을 세로 화면에 놓고 자막은 아래 안전 영역 위에
         im = reels(pic, REELS)
-        if sb: subdraw.draw(im, sb[0], sb[1], EF, KF, sz=38, bottom=(520 if s.get('aim') else 1560) if REELS == 'V' else reels_y(im, sb))   # V: 가까운 컷은 머리 위, 넓은 컷은 바닥 위
+        if sb: subdraw.draw(im, sb[0], sb[1], EF, KF, sz=38, bottom=({'top': 520, 'low': 1880}.get(s.get('subpos')) or (520 if s.get('aim') else 1560)) if REELS == 'V' else reels_y(im, sb))   # V: 가까운 컷은 머리 위, 넓은 컷은 바닥 위
         p.stdin.write(im.tobytes()); continue
     if sb and FH == 1080: subdraw.draw(im, sb[0], sb[1], EF, KF)   # 그림 위 반투명(50%) 상자
     elif sb:
