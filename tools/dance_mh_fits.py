@@ -10,7 +10,7 @@ FITS=[(141,'MINI DRESS'),(151,'MINI DRESS II'),(179,'MINI DRESS III'),(581,'FLAP
  (1157,'PRINCESS GOWN'),(1613,'KEYHOLE DRESS'),(1640,'TIERED DRESS'),(1704,'CUT-OUT DRESS'),(1705,'RUFFLE TOP DRESS'),(1706,'LACE RUFFLE DRESS'),(1724,'SHIFT DRESS'),
  (1730,'CAMISOLE DRESS'),(1853,'HALTER DRESS'),(1854,'MIDI HALTER DRESS'),(1855,'FLUTED HALTER DRESS'),(2762,'VINTAGE DRESS'),(2802,'SEQUIN DRESS'),
  (3438,'RUQUN'),(3606,'SANTA DRESS'),(1239,'STARSHIP UNIFORM'),(2889,'GYM UNIFORM'),(1355,'LEOTARD'),(2708,'SWIMSUIT'),(2701,'HERO SUIT'),(3239,'PLUGSUIT')]
-OFF=float(os.environ.get('OFF',.12));RR=float(os.environ.get('RR',.22))
+RAY=float(os.environ.get('RAY',.6))
 from PIL import Image
 R=json.load(open('room1009/outfits/base.json'))['bones'];G0=json.load(open('chars/kay/hero_game.json'));G=G0['bones']
 gi={b['name']:i for i,b in enumerate(G)};rb={b['name']:b for b in R}
@@ -31,6 +31,13 @@ VN/=np.linalg.norm(VN,axis=1,keepdims=True)+1e-9
 SK0=next(m for m in json.load(open('chars/kay/outfits/bikiniwide.json'))['meshes'] if m['name']=='skin')   # 몸통 살: 게임 몸은 티셔츠 밑 몸통이 비어 있어 옷마다 살 조각(skin)을 붙임. 가장 넓은 비키니 살을 쓰고 옷에 덮인 면은 뺌
 U0=json.load(open('chars/kay/outfits/bikiniwide_under.json'))['meshes'][0]   # 비키니 속 살(가슴·골반)도 이어 붙임
 o=len(SK0['pos']);SK0={**SK0,'pos':SK0['pos']+U0['pos'],'uv':SK0['uv']+U0['uv'],'skinIndex':SK0['skinIndex']+U0['skinIndex'],'skinWeight':SK0['skinWeight']+U0['skinWeight'],'idx':SK0['idx']+[i+o for i in U0['idx']]};SK0.pop('footN',None)
+CK=next(m for m in json.load(open('chars/kay/outfits/cocktail.json'))['meshes'] if m['name']=='skin')   # 허벅지 맨 위 살(기본 반바지 자리): 칵테일 드레스 살 조각에서 y<0.3 면만
+o=len(SK0['pos']);cf=[CK['idx'][i:i+3] for i in range(0,len(CK['idx']),3) if all(CK['pos'][v][1]<.3 for v in CK['idx'][i:i+3])]
+SK0={**SK0,'pos':SK0['pos']+CK['pos'],'uv':SK0['uv']+CK['uv'],'skinIndex':SK0['skinIndex']+CK['skinIndex'],'skinWeight':SK0['skinWeight']+CK['skinWeight'],'idx':SK0['idx']+[v+o for f in cf for v in f]}
+for src,ylim in (('bunny',1.2),):   # 골반 옆·엉덩이 아래 살(하이컷 수영복·레오타드): 바니 살 조각에서 y<1.2 면만
+  CK=next(m for m in json.load(open(f'chars/kay/outfits/{src}.json'))['meshes'] if m['name']=='skin')
+  o=len(SK0['pos']);cf=[CK['idx'][i:i+3] for i in range(0,len(CK['idx']),3) if all(CK['pos'][v][1]<ylim for v in CK['idx'][i:i+3])]
+  SK0={**SK0,'pos':SK0['pos']+CK['pos'],'uv':SK0['uv']+CK['uv'],'skinIndex':SK0['skinIndex']+CK['skinIndex'],'skinWeight':SK0['skinWeight']+CK['skinWeight'],'idx':SK0['idx']+[v+o for f in cf for v in f]}
 SP=np.array(SK0['pos']);SF=np.array(SK0['idx']).reshape(-1,3);SN=np.zeros_like(SP);sfn=np.cross(SP[SF[:,1]]-SP[SF[:,0]],SP[SF[:,2]]-SP[SF[:,0]])
 for k in range(3):np.add.at(SN,SF[:,k],sfn)
 SN/=np.linalg.norm(SN,axis=1,keepdims=True)+1e-9
@@ -50,17 +57,27 @@ for n,en in FITS:
     m['skinIndex']=NI;m['skinWeight']=NW;m.pop('alpha',None) if False else None
     t=tex.get(m['name']) if isinstance(tex,dict) else tex
     dst=f'mh{n}'+os.path.splitext(t)[1];shutil.copy('room1009/outfits/'+t,os.path.join(out,dst));T[m['name']]=dst;m['tex']=dst
-  # 덮인 몸 점: 점에서 바깥(법선)으로 OFF 옮긴 자리 R 안에 옷 점(투명 그림 자리는 빼고)이 있으면. 세 점 모두 덮인 면만 숨김
-  pts=[]
+  # 덮인 몸 점: 점에서 바깥(법선)으로 쏜 선이 RAY 안에서 옷 면(투명 그림 자리 빼고)에 닿으면. 세 점 모두 덮인 면만 숨김(밑단 아래 살은 선이 옷에 안 닿아 남음)
+  TA=[];TB=[];TC=[]
   for m in d['meshes']:
-    P=np.array(m['pos']);ok=np.ones(len(P),bool)
+    P=np.array(m['pos']);F=np.array(m['idx']).reshape(-1,3);ok=np.ones(len(P),bool)
     if m.get('alpha'):
       im=Image.open(os.path.join(out,m['tex'])).convert('RGBA');w,h=im.size;A=np.array(im)[:,:,3];U=np.array(m['uv'])
       ok=A[np.clip(((1-U[:,1])*h).astype(int),0,h-1),np.clip((U[:,0]*w).astype(int),0,w-1)]>128
-    pts.append(P[ok])
-  tr=cKDTree(np.concatenate(pts));dd,_=tr.query(BP+VN*OFF);cov=(dd<RR)&~VS
+    F=F[ok[F].all(1)];TA.append(P[F[:,0]]);TB.append(P[F[:,1]]);TC.append(P[F[:,2]])
+  TA=np.concatenate(TA);TB=np.concatenate(TB);TC=np.concatenate(TC);tct=cKDTree((TA+TB+TC)/3)
+  def covered(V,N):
+    res=np.zeros(len(V),bool)
+    for i,(o,dv) in enumerate(zip(V,N)):
+      c=tct.query_ball_point(o+dv*RAY*.5,RAY*.5+.4)
+      if not c:continue
+      a,b_,cc=TA[c],TB[c],TC[c];e1=b_-a;e2=cc-a;pv=np.cross(dv,e2);det=(e1*pv).sum(1);ok=np.abs(det)>1e-9;inv=np.where(ok,1/np.where(ok,det,1),0)
+      tv=o-a;u=(tv*pv).sum(1)*inv;qv=np.cross(tv,e1);v=(qv*dv).sum(1)*inv;t=(qv*e2).sum(1)*inv
+      res[i]=np.any(ok&(u>=0)&(v>=0)&(u+v<=1)&(t>-.02)&(t<RAY))
+    return res
+  cov=covered(BP,VN)&~VS
   hid=cov[BF].all(1)
-  sd,_=tr.query(SP+SN*OFF);sc=sd<RR;SK=dict(SK0);SK['idx']=SF[~sc[SF].all(1)].ravel().tolist();SK.pop('n',None)
+  sc=covered(SP,SN);SK=dict(SK0);SK['idx']=SF[~sc[SF].all(1)].ravel().tolist();SK.pop('n',None)
   H=[];t=0
   while t<len(hid):
     if hid[t]:
