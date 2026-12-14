@@ -1256,3 +1256,5 @@
 - 댄스게임3 2026-12-14: 세리나 새 옷 3벌(빈티지·산타 드레스·우주선 제복, 사용자 "베스는 0개 세리나는 123") chars/ember/outfits/(tools/fit_other.py로 케이 옷을 옮김) + index.html emberPick(제복·코트·새 옷 중 하나, 새 옷은 bikini_game.json 몸) + img/outfits/ember_mh*.webp
 - (0.420) 2026-12-14 배포: 본게임·Room1009 케이 옷장에 새 옷 4벌 + 세리나 새 옷 3벌(emberPick)(댄스게임3)
 - 2026-12-14 자산5: Room1009 조절값 313개(?morph=T…, room1009/outfits/mhm/ 57MB) 뺌(사용자 "쓸만한것이 없어보이는데" → 5 전부). 도구·번호표는 tools/characters/makehuman/morph_lib에 남김
+- 댄스게임3 2026-12-14: 산타 드레스(mh3606) 전체 삭제(사용자 요청): 케이 본게임·댄스·Room1009 옷장과 자료실 옷(mh/3606), 세리나 옷, 카드 사진
+- (0.421) 2026-12-14 배포: 산타 드레스(mh3606) 전체 삭제(케이·Room1009·세리나·댄스)(댄스게임3)

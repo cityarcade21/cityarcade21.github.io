@@ -792,15 +792,6 @@
   "noHeel": true
  },
  {
-  "id": "mh3606",
-  "shape": "mh/3606",
-  "name": "산타 드레스",
-  "tex": {
-   "mh3606": "mh/mh3606.jpg"
-  },
-  "noHeel": true
- },
- {
   "id": "mh1239",
   "shape": "mh/1239",
   "name": "우주선 제복",

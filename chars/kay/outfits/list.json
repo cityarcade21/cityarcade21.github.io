@@ -549,20 +549,6 @@
   ]
  },
  {
-  "id": "mh3606",
-  "shape": "mh3606",
-  "name": "산타 드레스",
-  "tex": {
-   "mh3606": "mh3606.jpg"
-  },
-  "heels": [
-   "kal_heels.jpg",
-   "kal_heels_black.jpg",
-   "kal_heels_red.jpg",
-   "kal_heels_nude.jpg"
-  ]
- },
- {
   "id": "mh1239",
   "shape": "mh1239",
   "name": "우주선 제복",
