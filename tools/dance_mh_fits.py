@@ -6,7 +6,7 @@
 import json,os,shutil,numpy as np
 from scipy.spatial import cKDTree
 # 뺀 것(게임 화면에서 깨짐): 12 켈트 드레스·111 여름 드레스(허리 빈틈·천 찢김), 137 단순 가운(살 비침), 3171 기모노(소매가 크게 부풂)
-KEEP={2762,3606,1239,3239}   # 사용자 선택(2026-12-14 "16 19 20 25 4벌만 적용"): 빈티지·산타 드레스·우주선 제복·플러그수트만
+KEEP={2762,1239,3239}   # 산타 드레스(3606)는 사용자 "산타드레스 전체삭제"(2026-12-14)로 뺌   # 사용자 선택(2026-12-14 "16 19 20 25 4벌만 적용"): 빈티지·산타 드레스·우주선 제복·플러그수트만
 FITS=[(141,'MINI DRESS'),(151,'MINI DRESS II'),(179,'MINI DRESS III'),(581,'FLAPPER DRESS'),
  (1157,'PRINCESS GOWN'),(1613,'KEYHOLE DRESS'),(1640,'TIERED DRESS'),(1704,'CUT-OUT DRESS'),(1705,'RUFFLE TOP DRESS'),(1706,'LACE RUFFLE DRESS'),(1724,'SHIFT DRESS'),
  (1730,'CAMISOLE DRESS'),(1853,'HALTER DRESS'),(1854,'MIDI HALTER DRESS'),(1855,'FLUTED HALTER DRESS'),(2762,'VINTAGE DRESS'),(2802,'SEQUIN DRESS'),

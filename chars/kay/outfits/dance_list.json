@@ -15,21 +15,6 @@
 ]
 },
 {
-"id": "mh3606",
-"shape": "mh3606",
-"name": "F28 드레스 SR Santa Dress 01 Christmas XMAS",
-"en": "SANTA DRESS",
-"tex": {
-"mh3606": "mh3606.jpg"
-},
-"heels": [
-"kal_heels.jpg",
-"kal_heels_black.jpg",
-"kal_heels_red.jpg",
-"kal_heels_nude.jpg"
-]
-},
-{
 "id": "mh1239",
 "shape": "mh1239",
 "name": "C14 제복 starship uniform gold",
