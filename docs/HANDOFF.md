@@ -4,6 +4,13 @@
 2026-12-04에 사용량을 줄이려고 짧게 나눴습니다. **이 문서만 읽고 시작하고, 아래 "주제별 문서"는 그 주제를 고칠 때만 읽습니다.**
 
 
+## K표정개선2 → "케이표정3" 인수인계 (2026-12-14, 사용자 요청 "케이표정3에서 이어서")
+- 브랜치 `claude/dreamy-brown-anws1u` @ 이 문서를 올린 커밋. 자산3 패치(표정 43개 face_mh.js·머리 hair_lib·옷 cloth_lib) 받음
+- 한 일: Room1009 케이가 한마디·방 안 대사 끝에 웃음 A(`FACE.SET.smile`)로 약 1초 웃고 풂(`smileEnd`, index.html 205줄 근처). 흐뭇한 웃음(A16)을 넣었다가 사용자 "웃음이상한데" → 웃음 A로 바꿈. 배포 요청 39ca4f2(배포 세션 session_01CejgdBMB12DMDaFzW4JBMx), 실제 주소 확인은 아직
+- 다른 인물 게임 말할 때 눈·눈썹(케이와 같은 B + 깜빡임)은 어려운 일 23(Fable)에 넘김: 게임 모델 중 표정 morph는 chars/kay/hero_game.json(17개)뿐. 블랙레이·오크는 뺌. 결과는 그 세션이 CHANGELOG·HANDOFF에 적음
+- **케이표정3 할 일(사용자 선택 2)**: 웃을 때 입꼬리 양끝에 보이는 흰 줄 없애기. 입꼬리 당김(mouth-corner-puller)을 쓰는 모든 웃음(웃음 A·A16·후보 모두)에서 입꼬리 안쪽 이가 비쳐 흰 줄로 보임. 방법: 웃을 때 입꼬리 쪽 이(teeth2.jpg/이 재질)를 어둡게 하거나 이 점을 안으로 넣기 등. 고친 뒤 3~4개 후보를 한 장에(390×844, 배율 2, 파일 이름에 한국 시간) 보여 주고 고르게
+- 얼굴 사진 찍는 법: Room1009 `?dbg&outfit=slip_01`, K.start() 뒤 `K.fc=true;R9.FACE.w={...};R9.FACE.apply()`, 카메라는 머리뼈 위치로 `K.cam={d:z+.76,y:y+.015,ly:y-.005}`. 후보 값은 `Object.assign(R9.FACE.SET,{...})`로 끼워 넣음
+
 ## 자산2 → "자산3" 인수인계 (2026-12-14, 사용자 요청 "자산3")
 - 브랜치 `claude/wonderful-clarke-ks904t`. 자산2가 한 일: MakeHuman 자료실 **표정** 43개(CC0)를 Room1009 케이 얼굴 모양 값으로 옮김 + 케이 이 손질
 - 도구(모두 `tools/characters/makehuman/expressions/`): `mh2units.py`(자료실 .mhpose 얼굴 뼈 57가지 → 우리 morph 35가지 근사 짝. 혀·눈동자·볼 부풀림·턱 옆은 버림, 입은 좌우 평균. 입을 크게 벌리면 입술 값(올림·당김·다물기·내밀기)을 줄여 입속 살이 볼을 뚫지 않게 함), `teeth_soften.py`·`teeth_gray.py`(이 그림), `newteeth.py`(MakeHuman 이 자료를 케이 입에 옮김: 기본 이→케이 이 아핀(오차 0.0012) + mouth-open 자료로 입 벌림)
