@@ -2,11 +2,12 @@
    게임용 인물 모델에는 눈꺼풀 뼈가 없어서, 입(mouth.js)처럼 몸(body) 점을 직접 옮긴다.
    눈 구멍 = 몸 면의 가장자리 변(삼각형 하나만 붙은 변) 가운데 눈알(eyes) 가운데 가까이 있는 고리. 고리의 위 줄(윗눈꺼풀 선)을 아래 줄까지 내리고,
    그 위 살은 멀어질수록 덜 내린다. 내린 점이 눈알 속으로 들어가지 않게 눈알 둘레 밖으로 민다. 위 속눈썹(lashes)도 같이 내린다.
-   쓰는 법: const bl=Blink.setup(M,{body:bodyGeo,lashes:lashGeo}); bl.set(0 뜸 ~ 1 감음); Blink.at(t,seed) = 그 시각 감은 정도(2~5초마다 0.15초) */
+   입(mouth.js)의 set이 눈가 점까지 원래 자리로 되돌리므로, 프레임마다 입 set 다음에 부른다(bl.force=1이면 0일 때도 씀).
+   쓰는 법: const bl=Blink.setup(M,{body:bodyGeo,lashes:lashGeo}); bl.set(0 뜸 ~ 1 감음). 몸이 두 겹(수영복 고해상도 몸 bikini)이면 {name:'bikini',body:그 geometry}로 하나 더 만든다; Blink.at(t,seed) = 그 시각 감은 정도(2~5초마다 0.15초) */
 (function(){
 const sm=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
 function setup(M,geos){
-  const mb=M.meshes.find(q=>q.name==='body'),me=M.meshes.find(q=>q.name==='eyes');if(!mb||!me||!geos.body)return null;
+  const mb=M.meshes.find(q=>q.name===(geos.name||'body')),me=M.meshes.find(q=>q.name==='eyes');if(!mb||!me||!geos.body)return null;
   const P=mb.pos,n=P.length,key=p=>Math.round(p[0]*5e3)+','+Math.round(p[1]*5e3)+','+Math.round(p[2]*5e3);
   // 눈알 두 개: x 부호로 나눠 가운데·반지름
   const eyes=[-1,1].map(s=>{const q=me.pos.filter(p=>Math.sign(p[0])===s);const c=[0,1,2].map(k=>q.reduce((a,p)=>a+p[k],0)/q.length);
@@ -32,13 +33,13 @@ function setup(M,geos){
     if(geos.lashes){const ml=M.meshes.find(q=>q.name==='lashes');if(ml)ml.pos.forEach((p,i)=>{const dx=(p[0]-xc)/hw;if(Math.abs(dx)>1.3||p[1]<yc)return;const gap=Math.max(0,yU(p[0])-yL(p[0]));LD.push(i,-gap*.97*(1-sm(.9,1.3,Math.abs(dx))))})}
     E.xc=xc}
   const A=geos.body.attributes.position,LA=geos.lashes&&geos.lashes.attributes.position,o0l=LA&&LA.array.slice(),EZ=eyes;
-  const bl={info,b:0,set(b){b=Math.min(1,Math.max(0,b||0));if(Math.abs(b-bl.b)<1e-4)return;bl.b=b;const a=A.array;
+  const bl={info,b:0,set(b){b=Math.min(1,Math.max(0,b||0));if(b===0&&bl.b===0&&!bl.force)return;bl.b=b;const a=A.array;
     for(let j=0;j<D.length;j+=3){const k=D[j]*3;let x=o0b[k],y=o0b[k+1]+D[j+1]*b,z=o0b[k+2];
       // 눈알 속으로 들어가지 않게: 눈알 가운데에서 반지름 1.04배 밖으로
       const E=EZ[x<0?0:1];if(E&&b>0){const vx=x-E.c[0],vy=y-E.c[1],vz=z-E.c[2],d=Math.hypot(vx,vy,vz),R=E.r*1.04;if(d<R&&vz>0){const zz=Math.sqrt(Math.max(0,R*R-vx*vx-vy*vy));if(zz>vz)z=E.c[2]+zz}}
       a[k]=x;a[k+1]=y;a[k+2]=z}
-    A.needsUpdate=true;if(LA){const l=LA.array;for(let j=0;j<LD.length;j+=2){const k=LD[j]*3;l[k+1]=o0l[k+1]+LD[j+1]*b}LA.needsUpdate=true}}};
-  return bl}
+    A.needsUpdate=true;if(LA&&b===bl.lb)return;bl.lb=b;if(LA){const l=LA.array;for(let j=0;j<LD.length;j+=2){const k=LD[j]*3;l[k+1]=o0l[k+1]+LD[j+1]*b}LA.needsUpdate=true}}};
+  bl.nD=D.length/3;bl.nL=LD.length/2;info.push("lid "+bl.nD+" lash "+bl.nL);return bl}
 // 시각 t에 감은 정도. seed마다 2~5초 간격(가끔 두 번 연달아), 한 번에 0.16초(빨리 감고 조금 천천히 뜸)
 function at(t,seed){let s=(seed||1)*9301+49297,x=.3+((s%233280)/233280)*1.5;const rnd=()=>{s=(s*9301+49297)%233280;return s/233280};
   while(x<t+1){const d=t-x;if(d>=0&&d<.16)return d<.06?sm(0,.06,d):1-sm(.06,.16,d);x+=rnd()<.15?.28:2+rnd()*3}return 0}
