@@ -1,0 +1,62 @@
+[
+{
+"id": "mh2762",
+"shape": "mh2762",
+"name": "E11 드레스 Vestit vintage",
+"en": "VINTAGE DRESS",
+"tex": {
+"mh2762": "mh2762.jpg"
+},
+"heels": [
+"kal_heels.jpg",
+"kal_heels_black.jpg",
+"kal_heels_red.jpg",
+"kal_heels_nude.jpg"
+]
+},
+{
+"id": "mh3606",
+"shape": "mh3606",
+"name": "F28 드레스 SR Santa Dress 01 Christmas XMAS",
+"en": "SANTA DRESS",
+"tex": {
+"mh3606": "mh3606.jpg"
+},
+"heels": [
+"kal_heels.jpg",
+"kal_heels_black.jpg",
+"kal_heels_red.jpg",
+"kal_heels_nude.jpg"
+]
+},
+{
+"id": "mh1239",
+"shape": "mh1239",
+"name": "C14 제복 starship uniform gold",
+"en": "STARSHIP UNIFORM",
+"tex": {
+"mh1239": "mh1239.jpg"
+},
+"heels": [
+"kal_heels.jpg",
+"kal_heels_black.jpg",
+"kal_heels_red.jpg",
+"kal_heels_nude.jpg"
+]
+},
+{
+"id": "mh3239",
+"shape": "mh3239",
+"name": "F13 제복 Rei Ayanami",
+"en": "PLUGSUIT",
+"tex": {
+"mh3239": "mh3239.jpg"
+},
+"heels": [
+"kal_heels.jpg",
+"kal_heels_black.jpg",
+"kal_heels_red.jpg",
+"kal_heels_nude.jpg"
+]
+}
+]

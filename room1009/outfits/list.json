@@ -781,5 +781,41 @@
   "tex": {
    "pixie": "pixie_01.jpg"
   }
+ },
+ {
+  "id": "mh2762",
+  "shape": "mh/2762",
+  "name": "빈티지 드레스",
+  "tex": {
+   "mh2762": "mh/mh2762.jpg"
+  },
+  "noHeel": true
+ },
+ {
+  "id": "mh3606",
+  "shape": "mh/3606",
+  "name": "산타 드레스",
+  "tex": {
+   "mh3606": "mh/mh3606.jpg"
+  },
+  "noHeel": true
+ },
+ {
+  "id": "mh1239",
+  "shape": "mh/1239",
+  "name": "우주선 제복",
+  "tex": {
+   "mh1239": "mh/mh1239.jpg"
+  },
+  "noHeel": true
+ },
+ {
+  "id": "mh3239",
+  "shape": "mh/3239",
+  "name": "플러그수트",
+  "tex": {
+   "mh3239": "mh/mh3239.jpg"
+  },
+  "noHeel": true
  }
 ]
