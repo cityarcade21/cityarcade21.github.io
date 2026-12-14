@@ -1253,3 +1253,4 @@
 - (0.419) 2026-12-14 배포: /dance/ 케이 새 옷 4벌만 남김(빈티지·산타 드레스·우주선 제복·플러그수트) + 허벅지·골반 살 빈틈 고침(댄스게임2)
 - 댄스게임3 2026-12-14: 본게임 케이 옷장(chars/kay/outfits/list.json)·Room1009 옷장(room1009/outfits/list.json)에 빈티지 드레스(mh2762)·산타 드레스(mh3606)·우주선 제복(mh1239)·플러그수트(mh3239) 추가, 카드 사진 img/outfits/kay_mh*.webp
 - 댄스게임3 2026-12-14: 세리나 새 옷 3벌(빈티지·산타 드레스·우주선 제복, 사용자 "베스는 0개 세리나는 123") chars/ember/outfits/(tools/fit_other.py로 케이 옷을 옮김) + index.html emberPick(제복·코트·새 옷 중 하나, 새 옷은 bikini_game.json 몸) + img/outfits/ember_mh*.webp
+- (0.420) 2026-12-14 배포: 본게임·Room1009 케이 옷장에 새 옷 4벌 + 세리나 새 옷 3벌(emberPick)(댄스게임3)
