@@ -14,3 +14,15 @@ window.FaceNorm={
  apply(g,morph,p0){const F=this.prep(g,morph,p0),R=this.calc(F,g.attributes.position.array),m=g.attributes.normal.array;
   F.S.forEach((i,k)=>{const x=F.n0[3*i]+R[3*k]-F.r0[3*k],y=F.n0[3*i+1]+R[3*k+1]-F.r0[3*k+1],z=F.n0[3*i+2]+R[3*k+2]-F.r0[3*k+2],l=Math.hypot(x,y,z)||1;m[3*i]=x/l;m[3*i+1]=y/l;m[3*i+2]=z/l});
   g.attributes.normal.needsUpdate=true}};
+/* 웃음 올림(2026-12-15 댄스게임8 "슬프거나 화난 표정만 있고 무표정이나 즐거운 표정이 안 보임"): 세리나는 입꼬리 당김 unit이 옆으로만 당겨 웃어도 입꼬리가 안 올라감.
+   입꼬리 당김이 가장 큰 점 둘레(입꼬리)를 위로, 그 위 볼을 조금 올리는 unit 'smile-up'을 몸 morph에 만들어 붙인다(입꼬리 당김 값과 같이 씀).
+   FaceNorm.addSmile(meshMorph, pos(쉬는 자리 Float32Array), up, cheek) */
+FaceNorm.addSmile=function(morph,pos,up,cheek){const U=morph['mouth-corner-puller'];if(!U||morph['smile-up'])return;
+ let mx=0;const L=U.i.map((i,n)=>{const m=Math.hypot(U.d[3*n],U.d[3*n+1],U.d[3*n+2]);if(m>mx)mx=m;return [i,m]});
+ const C=[[0,0,0,0],[0,0,0,0]];for(const [i,m] of L)if(m>mx*.6){const s=pos[3*i]>0?0:1;C[s][0]+=pos[3*i];C[s][1]+=pos[3*i+1];C[s][2]+=pos[3*i+2];C[s][3]++}
+ const P=C.map(c=>[c[0]/c[3],c[1]/c[3],c[2]/c[3]]),hw=Math.abs(P[0][0]-P[1][0])/2,R=hw*1.1,RC=hw*1.3,sm=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
+ const I=[],D=[];for(let i=0;i<pos.length/3;i++){const x=pos[3*i],y=pos[3*i+1],z=pos[3*i+2],c=P[x>0?0:1];
+  const dc=Math.hypot(x-c[0],(y-c[1])*1.3,z-c[2]),w1=sm(1-dc/R);   // 입꼬리
+  const dk=Math.hypot(x-c[0]*1.25,y-(c[1]+hw*.9),(z-c[2])*.7),w2=sm(1-dk/RC);   // 볼
+  const dy=up*hw*w1+cheek*hw*w2;if(dy>1e-5){I.push(i);D.push(c[0]*.06*w1*up,dy,-.15*dy)}}
+ morph['smile-up']={i:I,d:D}};
