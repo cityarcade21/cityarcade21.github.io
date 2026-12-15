@@ -100,6 +100,7 @@ look(1,S_[9]+0.2,A([-0.6,0.5,0.4]),0.5); look(2,S_[9]+0.3,A([-0.6,0.5,0.4]),0.5)
 KSIT={'spine_01':[0,1,0.0],'spine_02':[0,1,0.05],'spine_03':[0,1,0.1],'neck_01':[0,1,-0.1],'head':[0,1,-0.35],
  'thigh_l':[0.16,0.45,0.88],'calf_l':[0.05,-0.88,0.45],'foot_l':[0.05,-0.4,0.9],'thigh_r':[-0.16,0.45,0.88],'calf_r':[-0.05,-0.88,0.45],'foot_r':[-0.05,-0.4,0.9],
  'upperarm_l':[0.3,-0.55,0.78],'lowerarm_l':[-0.15,0.05,1],'hand_l':[-0.3,-0.3,0.9],'upperarm_r':[-0.3,-0.55,0.78],'lowerarm_r':[0.15,0.05,1],'hand_r':[0.3,-0.3,0.9]}
+KSIT.update(json.loads(os.environ.get('KSITX','{}'))); KH=json.loads(os.environ.get('KHANDS','["relax","relax"]'))
 # ---------- 카메라 (시작, 끝, 카메라 시작, 끝, 목표 시작, 끝, 화각 시작, 끝) ----------
 def hd(i,dy=0,at=0): q=place(at); return np.array([q[i][0],FACEH[i]+dy,q[i][1]])
 def ring(i,deg,dist,dy,at=0):   # 사람 i 앞 방향에서 deg만큼 돈 자리
@@ -188,7 +189,7 @@ def frame(t):
     poses.append({"look":[round(x,4) for x in tgt],"ik":{sd:{k:(None if v is None else ([round(float(x),4) for x in v] if hasattr(v,'__len__') else round(v,2))) for k,v in arms[sd].items()} for sd in 'lr'},"arms":{"l":{},"r":{}},"hl":hl,"hr":hr,"fm":fm,
       "lean":[round(x,2) for x in lean],"extra":[round(yaw,2),round(pit,2),round(tilt,2)],"kneeL":6 if i==2 else 0,"kneeR":6 if i==0 else 0})
   post="FACEFILL(0,%.2f);"%(float(os.environ.get("FILL","0"))*sm((t-SIT0)/0.6)) + "WALLZ=-2.27;SITY(0);BULBGLOW(1,1);CAMUP([0,1,0]);SHOWBULB(1);BULB(1);FIRE(2,null);GLINT(1,0);SPARK(2,%s)"%('null' if t<SPK else '%.4f'%(t-SPK))
-  if t>=SIT0+0.4: post+=";use(0);yoga(%s,{});hand('l','relax');hand('r','relax');__S.g2.updateWorldMatrix(true,true)"%json.dumps(KSIT)
+  if t>=SIT0+0.4: post+=";use(0);yoga(%s,{});hand('l','%s');hand('r','%s');__S.g2.updateWorldMatrix(true,true)"%(json.dumps(KSIT),KH[0],KH[1])
   post+=''.join(';AVOID(%d,%s)'%(i,json.dumps(poses[i]['ik'])) for i in range(3) if not (i==0 and t>=SIT0+0.4))   # 손·팔이 몸에 묻히면 밀어냄(손동작 스킬)
   post+=os.environ.get("POSTX","")
   return {"place":PL,"poses":poses,"post":post,"cam":[round(x,4) for x in cp],"tgt":[round(x,4) for x in tg],"fov":round(fov,3)}
