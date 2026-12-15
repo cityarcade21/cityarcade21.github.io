@@ -1,4 +1,4 @@
-# 카지노 8명(잭·블랙레이·요정·네이비스·딥다크·세리나·오크·베스) 목소리 만들기 (Kokoro-82M, Apache 2.0). 준비는 kay_lines.py 머리말과 같음
+# 카지노 9명(잭·블랙레이·요정·네이비스·딥다크·세리나·오크·베스·올드킹) 목소리 만들기 (Kokoro-82M, Apache 2.0). 준비는 kay_lines.py 머리말과 같음
 #  python3 -m venv venv && ./venv/bin/pip install kokoro-onnx soundfile, 모델 kokoro-v1.0.onnx·voices-v1.0.bin 은
 #  github.com/thewh1teagle/kokoro-onnx 의 model-files-v1.0 릴리스에서 받아 저장소 밖 폴더에 둔다
 # 2026-12-15 "8명 전원 게스트·VIP·딜러·바텐더로 등장": 방문마다 누가 어느 역할일지 모르므로 한 사람마다 아래 대사를 전부 만든다
@@ -22,7 +22,9 @@ k=Kokoro(M+'/kokoro-v1.0.onnx',M+'/voices-v1.0.bin');n=0
 # 섞은 목소리·전용 폴더(폴더 이름 → (목소리, 속도, 말씨)). 다른 사람이 쓰는 af_kore·bm_george 폴더와 섞이지 않게 따로 둔다
 #  베스 = bf_isabella 5 : af_nicole 5, 속도 0.88(bess_lines.py와 같음). 네이비스·딥다크·오크는 본편 navis/deepdark/oak_lines.py와 같은 목소리
 VX={'bess':(.5*k.get_voice_style('bf_isabella')+.5*k.get_voice_style('af_nicole'),.88,'en-us'),
-    'navis':('af_kore',.92,'en-us'),'deepdark':('af_nicole',.9,'en-us'),'oak':('bm_george',.86,'en-us')}
+    'navis':('af_kore',.92,'en-us'),'deepdark':('af_nicole',.9,'en-us'),'oak':('bm_george',.86,'en-us'),'odin':('bm_daniel',.78,'en-gb')}
+# 올드킹(2026-12-15 카지노8): 본편 odin_lines.py와 같은 할아버지 효과(낮춤·떨림)
+FX={'odin':'asetrate=24000*0.84,aresample=24000,atempo=1.08,vibrato=f=6.5:d=0.22,highpass=f=120,lowpass=f=4200,aformat=sample_fmts=s16'}
 COMMON=d['W']+['Mind if I sit?']+flat(d['D'])+flat(d['B'])
 for ch,v,L in d['S']:
   if ONLY and ch not in ONLY:continue
@@ -32,5 +34,6 @@ for ch,v,L in d['S']:
     if os.path.exists(f):continue
     vv,sp,lg=VX[v] if v in VX else (v,1.0,'en-gb' if v[0]=='b' else 'en-us')
     a,sr=k.create(t,voice=vv,speed=sp,lang=lg);w=f[:-4]+'.wav';sf.write(w,a,sr)
+    if v in FX:subprocess.run(['ffmpeg','-loglevel','error','-y','-i',w,'-af',FX[v],'-ac','1','-ar','24000',w[:-4]+'_fx.wav'],check=True);os.replace(w[:-4]+'_fx.wav',w)
     subprocess.run(['ffmpeg','-loglevel','error','-y','-i',w,'-ac','1','-ar','24000','-b:a','40k',f],check=True);os.remove(w);n+=1
 print('ok',n)
