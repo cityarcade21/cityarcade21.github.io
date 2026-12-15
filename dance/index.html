@@ -208,10 +208,14 @@ const XP={bess:[   // 베스: 기존 E·D·G·I·J + 자료실 표정 11개(2026
  {open:.85,round:.8,'eye-left-closure':.5,'eye-right-closure':.5,'eyebrows-left-inner-up':.4,'eyebrows-right-inner-up':.4},   // C 노래하듯
  {'eyebrows-left-inner-up':.7,'eyebrows-right-inner-up':.7,'mouth-corner-puller':.5,'mouth-pursing':.3,'eye-left-opened-up':.3,'eye-right-opened-up':.3}]};   // I 애교
 /* 세리나 표정 안어색(2026-12-15 댄스게임8 사용자 "세리나 표정 이미지는 안어색개선"): ① 입속 색을 sRGB로 맞춤(이 화면은 sRGB 출력이라 어두운 입속이 붉게 떠 보였음) ② 표정을 바꿀 때 눈 둘레 점 법선을 다시 계산(감긴 눈꺼풀이 뜬 눈 때 법선을 써서 얼룩처럼 보이던 것). 메인 게임 kayFace 눈 둘레 법선과 같은 방법 */
+/* 세리나 눈썹(2026-12-15 댄스게임8 사용자 선택 B "그냥 다 화난표정으로 보임", "눈썹은 표정마다 그에 맞게"): 눈썹 판 안쪽 끝을 올려 기본 기울기를 누그러뜨리고(lift, tools/characters/makehuman/brow_lift.py와 같은 식 .12~.36),
+   표정의 눈썹 unit 값을 mul배로 키워 표정마다 눈썹이 분명히 움직이게. 댄스 화면에서만(본게임 세리나는 그대로) */
+const BROW={ember:{lift:.035,mul:2}};
 const FXN={ember:1},EYEU=['eye-left-closure','eye-right-closure','eye-left-slit','eye-right-slit'];   // 법선은 눈 둘레 점만(얼굴 전체를 다시 계산하면 턱 uv 이음매에 줄이 생김)
 const Face={last:{},
  setup(K,M,c){K.fx=null;const L=XP[c];if(!L||!window.Mouth)return;try{
    const bo=M.G.find(o=>o.name==='body');if(!bo)return;if(!M._mo){M._mo=Mouth.setup(M,bo.g,null,{id:c,srgb:FXN[c]?1:0});M._o0=M._mo?Float32Array.from(M._mo.o0):null}
+   const BW=BROW[c];if(BW)for(const o of M.G)if(o.name==='brows'&&!o.g.userData.lift){const a=o.g.attributes.position.array;for(let j=0;j<a.length;j+=3){let t=Math.min(1,Math.max(0,(.36-Math.abs(a[j]))/.24));t=t*t*(3-2*t);a[j+1]+=BW.lift*t}o.g.attributes.position.needsUpdate=true;o.g.userData.lift=1;if(o.g.userData.p0)o.g.userData.p0=a.slice()}
    const mo=M._mo,GS=[];for(const o of M.G){const m=M.meshes.find(x=>x.name===o.name&&x.morph);if(!m)continue;const body=o===bo;if(body&&!mo)continue;
      if(!o.g.userData.p0)o.g.userData.p0=o.g.attributes.position.array.slice();GS.push({o,m,body})}
    if(mo)mo.attach(K.B.head);K.fx={c,L,M,mo,GS,a:{},b:{},u:1,n:.3,k:Face.last[c]??-1}}catch(e){console.warn('face',e);K.fx=null}},
@@ -224,7 +228,7 @@ const Face={last:{},
   const t=new Float32Array(U.EU.length*3);g.computeVertexNormals();const m=g.attributes.normal.array;U.EU.forEach((i,k)=>{t[3*k]=m[3*i];t[3*k+1]=m[3*i+1];t[3*k+2]=m[3*i+2]});
   m.set(U.n0);U.EU.forEach((i,k)=>{m[3*i]=t[3*k];m[3*i+1]=t[3*k+1];m[3*i+2]=t[3*k+2]});g.attributes.normal.needsUpdate=true},
  tick(K,dt){const F=K&&K.fx;if(!F)return;F.n-=dt;
-  if(F.n<=0){let k;do k=Math.floor(Math.random()*F.L.length);while(F.L.length>1&&k===F.k);F.k=k;F.a=F.w||{};F.b={};for(const q in F.L[k])F.b[q]=q==='open'||q==='round'?F.L[k][q]:Math.min(1,F.L[k][q]*1.5);F.u=0;F.n=1e9;this.last[F.c]=k}
+  if(F.n<=0){let k;do k=Math.floor(Math.random()*F.L.length);while(F.L.length>1&&k===F.k);F.k=k;F.a=F.w||{};F.b={};for(const q in F.L[k])F.b[q]=q==='open'||q==='round'?F.L[k][q]:Math.min(1,F.L[k][q]*1.5*(BROW[F.c]&&q.startsWith('eyebrows')?BROW[F.c].mul:1));F.u=0;F.n=1e9;this.last[F.c]=k}
   if(F.u<1){F.u=Math.min(1,F.u+dt/.4);const e=F.u*F.u*(3-2*F.u),w={};for(const q of new Set([...Object.keys(F.a),...Object.keys(F.b)]))w[q]=(F.a[q]||0)+((F.b[q]||0)-(F.a[q]||0))*e;F.w=w;this.apply(F,w)}},
  reset(K){const F=K&&K.fx;if(!F)return;F.w={};this.apply(F,{});K.fx=null}};
 /* 가슴 출렁임(2026-12-15 댄스게임5 사용자 "댄스게임에서 가슴흔들림모션 적용"). 메인 게임 kayJig처럼 가슴 뼈(breast_l/r)를 용수철로 늦게 따라가게 하되,
