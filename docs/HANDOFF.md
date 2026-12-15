@@ -5,6 +5,13 @@
 
 
 
+## 세리나케이6 → "세리나케이7" 인수인계 (2026-12-15, 사용자 요청 "세리나케이7")
+- 브랜치 `claude/kind-darwin-gwpks5`. 세리나케이6이 한 일: 표정개선 패치(main 0.452 게임 얼굴·kayFace·도구)와 옷 패치(Room1009·게임 케이·세리나 옷, cloth_lib) 받음. 세리나·K 표정 40개 시트(`tools/tests/face_sheet_game.js`, UNITS=all 복사본) 보냄 — 대사별 표정 배정안 A는 사용자가 아직 안 고름(릴스에 넣지 않음). 옷 17벌 착용샷 보냄(의상은 "나중에", 사용자)
+- **릴스 4** `tools/characters/reel_serena_kay4.js`(릴스 3을 복사해 끝만 바꿈, 34초): K "No way!" 뒤 조금 열린 문(DAJ .45, 처음부터 끝까지 그대로) 밖에서 엿보던 블랙레이가 들켜 멈칫·두 손바닥으로 눈 가림(group_photo 목표 `palms`, 후보 A) → "W-wait! I didn't see anything! Nothing! I swear!" → K 놀라 뒤돌아봄(컷 Kt) → 세리나 화난 얼굴 클로즈업(Ea) → 전신 가슴 앞 불 모으기 2.2초(Ef) → 두 팔 뻗어 쏨 → 블랙레이 놀란 얼굴 클로즈업(Bs) → 세리나 등 뒤에서 불길(Fw) → 블랙레이 복도로 도망(Rn) → 끝 화면. 화염은 스프라이트(FIREFX), 소리 `fire_sfx.py`. 목소리 `tools/voice/reel4_lines.py`(br1 = 블랙레이 목소리 am_puck+am_fenrir), 한글 자막 글꼴 `fonts/NotoSansKR800_reel4.woff2`
+- 사용자 규칙(이 세션): 영상 전에 스샷부터 보여 주고 승인받기. 버튼 달린 질문 창(WrapUp ask) 꼭 필요할 때만, 번호 보기는 글로
+- 새 세션은 목소리(스크래치)를 다시 만들어야 함: kokoro venv·모델 받기(jack_lines.py 머리말) → `python tools/voice/reel4_lines.py 모델폴더 vo4` → 서버 8802 켜고 `node tools/characters/reel_serena_kay4.js 저장.mp4 vo4`(ONLY=초,초 SEC=1 NOEND=1 이면 스샷)
+- 다음에 물을 것(답 없으면 하지 않음): 1 릴스 4 고칠 곳 2 릴스 4 커버·캡션 3 대사별 표정(40개 중) 넣기 4 옷 입히기
+
 ## 세리나케이5 → "세리나케이6" 인수인계 (2026-12-15, 사용자 요청 "세리나케이6")
 - 브랜치 `claude/kind-darwin-gwpks5`(main과 이력이 따로라 merge base 없음. main 것을 가져올 때는 바뀐 파일만 옮김). 먼저 아래 "세리나·K 릴스" 절을 읽기
 - 세리나케이5가 끝낸 것(모두 사용자에게 보냄): 릴스 3 끝 장면에 3D 문(A 흰 패널, `reel_room3d.js` DOOR), K 다리 모아 걷기(WSP -7), Bk 컷 카메라 흔들림 없앰, 문 열리기 전 세리나 얼굴 컷(EWT 2.3, 30초). 커버 A "MY BOOBS AREN'T SMALL!"(`reel3_cover.js`)·캡션 A, zip 묶음. 자산3 MakeHuman 자산 받음(위 절). CLAUDE.md "<세션 이름> 패치 받아줘" 규칙(main에 넣어 달라고 배포 세션에 보냄 — main에 들어갔는지 `git fetch origin main` 후 CLAUDE.md에서 확인)
