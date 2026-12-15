@@ -8,7 +8,7 @@ module.exports=(cam,W12)=>[
  {id:'a02',say:[['a02',.25]],cam:cam(1,13.8,31,0,12.7,16,28),push:.1,people:[['pixie','peace',0,16,-6,{face:.7}]]},
  // 3 두 명: 베스가 픽시 앞으로 끼어듦
  {id:'a03',react:[['pixie','shrug','e-.3']],say:[['a03',.3]],cam:cam(0,11.5,52,0,10,16,30),push:.08,people:[
-   ['bess','vogue',-2.2,16,20,{face:.5}],['pixie','angry',2.6,16.5,-25,{face:.3}]]},
+   ['bess','vogue',-2.8,16,20,{face:.5}],['pixie','angry',3.5,16.5,-8,{face:.3}]]},
  // 4 후방: 세리나 등 너머로 다투는 둘
  {id:'a04',say:[['a04',.3]],cam:cam(6,15,-8,-1,12,20,36),push:.06,people:[
    ['ember','folded',3,9.2,0,{face:0}],['bess','angry',-3,22,180,{face:0}],['pixie','point',1.5,23,180,{face:0}]]},
@@ -51,4 +51,4 @@ module.exports=(cam,W12)=>[
    ['pixie','peace',2.5,-4,0,{...W12,face:.4}]]},
  // 18 케이가 시청자에게(뒤에 물속 픽시)
  {id:'a18',say:[['a18',.3]],cam:cam(0,13.6,40,0,12,14,32),push:.08,people:[
-   ['kay','point',0,14,0,{face:.6}],['pixie','cheer',-5,-10,10,{...W12}]]}].map(C=>(C.say.length&&(C.tail=.3,C.say=C.say.map(([c,at])=>[c,Math.min(at,.15)])),C));   // 34초에 맞추려고 대사 앞뒤 빈 시간 줄임
+   ['kay','point',0,14,0,{face:.6}],['pixie','cheer',-5,-10,10,{...W12}]]}].map(C=>(C.say.length&&(C.tail=.45,C.say=C.say.map(([c,at])=>[c,Math.min(at,.25)])),C));   // 34초에 맞춤(2026-12-15 비키니11 사용자 "너무 급하고 빠름 → 34초": 앞 .25·뒤 .45)

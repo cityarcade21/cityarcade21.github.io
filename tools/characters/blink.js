@@ -39,7 +39,7 @@ function setup(M,geos){
       const E=EZ[x<0?0:1];if(E&&b>0){const vx=x-E.c[0],vy=y-E.c[1],vz=z-E.c[2],d=Math.hypot(vx,vy,vz),R=E.r*1.04;if(d<R&&vz>0){const zz=Math.sqrt(Math.max(0,R*R-vx*vx-vy*vy));if(zz>vz)z=E.c[2]+zz}}
       a[k]=x;a[k+1]=y;a[k+2]=z}
     A.needsUpdate=true;if(LA&&b===bl.lb)return;bl.lb=b;if(LA){const l=LA.array;for(let j=0;j<LD.length;j+=2){const k=LD[j]*3;l[k+1]=o0l[k+1]+LD[j+1]*b}LA.needsUpdate=true}}};
-  bl.nD=D.length/3;bl.nL=LD.length/2;info.push("lid "+bl.nD+" lash "+bl.nL);return bl}
+  bl.o0=o0b;bl.o0l=o0l;bl.nD=D.length/3;bl.nL=LD.length/2;info.push("lid "+bl.nD+" lash "+bl.nL);return bl}
 // 시각 t에 감은 정도. seed마다 2~5초 간격(가끔 두 번 연달아), 한 번에 0.16초(빨리 감고 조금 천천히 뜸)
 function at(t,seed){let s=(seed||1)*9301+49297,x=.3+((s%233280)/233280)*1.5;const rnd=()=>{s=(s*9301+49297)%233280;return s/233280};
   while(x<t+1){const d=t-x;if(d>=0&&d<.16)return d<.06?sm(0,.06,d):1-sm(.06,.16,d);x+=rnd()<.15?.28:2+rnd()*3}return 0}
