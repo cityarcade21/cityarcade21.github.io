@@ -347,7 +347,7 @@ body.fp #bHands{top:38%}
 <script src="../lib/three.min.js"></script>
 <script src="../lib/GLTFLoader.js"></script>
 <script src="../chars/face_expr.js?v=1"></script>
-<script src="kay.js?v=13"></script>
+<script src="kay.js?v=14"></script>
 <script src="vip.js?v=4"></script>
 <script src="dealer_shape.js"></script>
 <script src="meshopt_decoder.js"></script>
@@ -755,7 +755,7 @@ function vipQ(){const m=vipMeet(),Q=VIP.q.concat(VIP.qF.slice(0,m>=4?2:m>=2?1:0)
  vipBtns(a.map(([k,t],i)=>[(i+1)+'. “'+t+'”','',()=>vipAns(k,a)]))}
 function vipAns(k,a){if(vipBusy||vipMode!=='talk')return;vipBusy=true;
  [...$('vipOpts').children].forEach((b,i)=>{b.disabled=true;if(a[i][0]===k)b.className=k==='o'?'':k});
- $('vipLine').textContent='“'+pick(VIP.r[k])+'”';vipMood+=VIP.mood[k==='g'?0:k==='o'?1:2];vipBar();
+ $('vipLine').textContent='“'+pick(VIP.r[k])+'”';vipMood+=VIP.mood[k==='g'?0:k==='o'?1:2];vipBar();if(vipF.gest){const L={g:['nod','nod1','tilt'],o:['tilt','nod1','shake'],b:['shake','back']}[k];vipF.gest(L[Math.random()*L.length|0])}
  if(k==='g'){const tip=vipRand(VIP.tip,5);S.chips+=tip;save();showChips();erPop(tip)}
  setTimeout(()=>{if(vipMode!=='talk')return;
   if(vipMood>=100){const tip=VIP.fin;S.chips+=tip;save();showChips();erPop(tip);$('vipLine').textContent='“'+VIP.up+'”';
