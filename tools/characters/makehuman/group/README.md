@@ -449,3 +449,14 @@
 - 2회(`th2.py`·`garage.js`): 스크린샷 10장 보냄. 첫 장면 잭 휴대폰 손은 어려운 일 22가 고침(2aae817) — 아직 그 결과로 다시 찍어 보지 않음. 목소리 잭 am_michael·픽시 af_sky는 임시(후보를 들려줄 것, 후보마다 한 줄씩 A·B·C·D로 이어 한 파일)
 - 3회(`th3.py`·`fx_th3.js`): 첫 스크린샷 10장 보냄. 남은 흠(사용자에게 물은 것, 답 없음): B 잭 손이 드릴을 안 쥠 · H 쓰러진 픽시가 화면 끝 · I "안아 일으킴"이 아니라 옆에서 손 댐 · J 눈물이 눈가가 아니라 머리 쪽 하얀 막대(TEARP·TEARD 머리뼈 기준 값 조정)
 - 다음(사용자에게 번호로 물을 것): ① 2회 잭 손 고친 결과 확인 스크린샷 ② 3회 흠 고치기 ③ 잭·픽시 목소리 후보 ④ 2·3회 영상
+
+## 극장9 → "극장10" 인수인계 (2026-12-15)
+- 브랜치 `claude/ecstatic-ptolemy-3e7ky2`(main 0.460 합침). 모델·목소리는 스크래치라 새로 만든다: 위 "극장8 → 극장9" 순서 + 케이 옷 모델은 `python3 kei_tee.py <S>/m/kei/nude.json <저장소>/room1009/outfits/tee.json <S>/m/kei/dressed.json`. 그 뒤 main 표정 개선을 극장판 모델에 입힘(전부 스크래치, 순서대로 한 번씩):
+  - 케이: room1009/outfits/body.jpg·teeth2.jpg(→ teeth.jpg)를 <S>/m/kei에 복사, `python3 ../teeth_in.py dressed.json dressed.json`(옆니 흰 줄)
+  - 베스(dressed=princess.json)·세리나(dressed=ember_coat.json)·잭(jack.json)·픽시(pixie.json), 몸 그림 p_body.jpg·skin.jpg·skin.jpg·skin_mk.jpg: `nasolabial.py <json> t1.json 0.8 6` → `smile_fold.py t1.json <json> 100 .9 body .8` → `nasolabial.py tex <그림> t1.jpg 1 75 3 20 86` → `lidfill.py t1.jpg <json> t2.jpg 4 2.5 0.97` → `innerdark.py t2.jpg <그림> 110 45 42 2`
+  - 다섯 명 모두 입꼬리 틈: 저장소 뿌리에서 `python3 -m http.server 8811` 띄우고 `node tools/characters/makehuman/expr_seal.js kay <다섯 json>`(한 번만), 서버 끔
+- 목소리 폴더(lines.json·ko.json)도 스크래치: 1회는 README "대본 A" 10줄 그대로(v1, ko.json 포함), 2·3회 lines.json은 대본에 문장이 없던 줄을 극장9가 임시로 채움(2회: "Kay? Where are you?" / "Kay, pick up. Call me back." / "Pixie. Have you seen Kay?" / "Nope." … 3회: "Come on. Come on!" / "Nothing. Not even a scratch." / "Pixie, don't!" / "Pixie!" … 나머지는 대본 그대로). 잭 am_michael·픽시 af_sky 임시, 후보 A~D(잭 michael·eric·liam·bm_george, 픽시 sky·nova·jessica·aoede) 보냈고 답 없음
+- 1회 영상(37.5초) 확정에 가까움: 컷마다 카메라 CAMMODE(가만히·다가감·물러남), 18초 세리나 정면 불꽃(무표정, ring 1.5), 마지막 컷 케이가 앉으며 30도로 돌아앉아 얼굴 보이고 고개 살짝 듦(KSIT neck -0.1 head -0.35), 마지막 케이 무표정(미소는 팔자주름처럼 보여 사용자가 무표정 선택). 얼굴 보조 조명 FACEFILL은 이상하다고 해서 기본 0(FILL 환경변수). 끝 화면 `endcard.py <out> 3.5`(CITY ARCADE · To be continued... · cityarcade21.com)
+- 영상 찍기(1회): th1.py all → 4등분 → mk_ep1.py(HELPX wrist.js gest_hands.js fx_th1.js) → group.js 4개 동시(MODELS dressed.json×3, 1080×1920, 약 2분) → th1_sub.py → endcard.py → ffmpeg(약 10분)
+- 2회(th2.py)·3회(th3.py): 3회 흠 B 드릴 권총 손잡이·H 쓰러진 픽시 화면 안·I 안아 일으킴 후보 A(잭 꿇어앉아 숙임 JKNEEL, 바닥 맞춤 GROUNDM)·J 눈물 눈꼬리 고침. 2·3회도 CAMMODE. 2·3회 영상은 아직(끝 화면도 붙일지 사용자 답 없음 — 물어볼 것)
+- 다음(사용자에게 번호로): ① 잭·픽시 목소리 고르기 ② 2·3회 영상 ③ 전부
