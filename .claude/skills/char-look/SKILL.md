@@ -22,7 +22,7 @@ description: 캐릭터외모. 시티 아케이드 인물(케이·잭·베스·�
 1. 고칠 인물의 README를 연다(아래 표 대신 목록). `grep -n "^## " <README>`로 절을 찾고 **"지금 확정된 모습"·마지막 인수인계 절**만 읽는다.
 2. 그 인물의 `make_*.sh` / looks json이 지금 모습을 만드는 원본이다. 값을 바꿀 때는 looks json에 넣고 make 스크립트로 다시 만든다(손으로 게임 json을 고치지 않는다).
 3. 바꿀 부위에 맞는 도구를 아래 "부위별 도구"에서 고른다. 처음 보는 도구는 파일 첫 줄 설명만 본다(`head -3`).
-4. 후보 3~4개를 만들어 한 장 시안으로 찍는다: `MHDIR=<출력> MODEL=<모델>.json python3 tools/characters/makehuman/gallery/run.py <shots.json> <접두어>`(장면 json은 각 인물 폴더의 `stand_shots.json`·`face_shots.json` 등).
+4. 후보 3~4개를 만들어 한 장 시안으로 찍는다: `MHDIR=<출력> MODEL=<모델>.json python3 tools/characters/makehuman/gallery/run.py <shots.json> <접두어>`(장면 json은 각 인물 폴더의 `stand_shots.json`·`face_shots.json` 등). 첫 장(`_0000`)은 준비용이라 버리고 `_0001`부터가 장면 순서다.
 5. 사용자가 고르면 looks json·make 스크립트에 반영 → 게임용 가벼운 모델(`chars/<id>/`)을 다시 만든다 → README에 확정값 한 줄, 이 스킬의 "지금 확정된 모습"·"버린 후보" 줄도 고친다.
 6. 재료(MakeHuman 자산)는 컨테이너에 없을 수 있다. 받는 법은 `tools/characters/makehuman/README.md` "만드는 방법" 1번. 자료실은 빨리 받으면 429 → `morph_lib/dl2.py`처럼 천천히.
 
@@ -30,7 +30,7 @@ description: 캐릭터외모. 시티 아케이드 인물(케이·잭·베스·�
 
 - 케이(K) — 폴더 자체(`README.md`, `hero_v2.json`), 게임 `chars/kay/`, Room1009 옷·피부·표정은 `docs/room1009_outfits.md`. 케이 인수인계 `docs/HANDOFF_KAY.md`
 - 잭 — `jack/` (`make_jack.sh`, `jack.json`), 게임 `chars/jack/`
-- 베스(엘리자베스) — `princess/` (`make_all.sh`, `looks/`, 얼굴 `faces/`·입술 `faces/lips/`), 게임 `chars/bess/`
+- 베스(엘리자베스) — `princess/` (`make_all.sh`, `looks/`, 얼굴 `faces/`·입술 `faces/lips/`), 게임 `chars/bess/`. 옷 뺀 몸(자세 사진용): `claude/eloquent-mendel-rekkd3`의 princess/make_all.sh 뒤 looks에 glove 1.5(장갑 없음)·KEEPBODY=1로 make_princess → gown·piping·shoes 뺌
 - 픽시 — `pixie/` (`cfg_*.json`, 어린 인물), 게임 `chars/pixie/`
 - 세리나 — `ember/` (`make_ember.sh`), 게임 `chars/ember/`
 - 네이비스 — `vega/` (`make_vega.sh`), 게임 `chars/navis/`
@@ -101,7 +101,7 @@ description: 캐릭터외모. 시티 아케이드 인물(케이·잭·베스·�
 
 ## 동작·자세
 
-- 몸 전체 자세 100가지: `tools/characters/pose_lib.js`(고르는 법은 **group-photo** 스킬), 자료실 포즈를 뼈대 값으로 옮긴 것 `tools/characters/pose_mh.js`(손으로 고치지 않음, 만드는 곳 `makehuman/poses/`)
+- 몸 전체 자세(`pose_lib.js` 100가지, 자료실 포즈 `pose_mh.js`): **group-photo** 스킬을 따른다
 - 팔을 머리 둘레에 놓는 자세: **arm-ik** 스킬(값을 손으로 맞추지 않음)
 - 걷기: `makehuman/walk.js` / 춤: `makehuman/dance.js`, 댄스 게임은 HANDOFF.md "댄스게임" 절 / 고르기 카드 대기 동작: `chars/idle.js`
 - 격투 동작 기준: `makehuman/ACTION_PATTERNS.md`
