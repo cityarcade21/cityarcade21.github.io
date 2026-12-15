@@ -24,6 +24,14 @@
 - 결말 후보 10개(A~J, 비키니9 답변): A 집계 담당 픽시(만듦) / B 편집자 개입 / C 시청자가 범인 / D 동점 결승 / E 1등 상품 / F 투표 무효 / G 셀프 카메라 탈취 / H 아무도 투표 안 함 / I 사회자 1등 / J 2편 예고 속임수
 - 새 컨테이너 준비(다시 만들 때): `_swim` 4명 = HANDOFF 비키니6 절 + CHANGELOG 비키니7 줄 순서(하위 작업 Opus로 약 7분, 베스 make_all.sh 재료를 세리나·픽시가 같이 씀, 머리 nid 1677), pip `scipy kokoro-onnx soundfile`, kokoro 모델 두 파일(github.com/thewh1teagle/kokoro-onnx 릴리스 model-files-v1.0). 목소리 승인 전 스샷은 임시 소리(사인파 0.32초/단어)로 찍음. **사용자 규칙: 목소리는 스샷 승인 뒤**
 - **비키니10이 할 일**: 사용자에게 다음 할 일을 번호로 묻기 — 1 I-A 영상 보고 고칠 컷 번호 알려 주기 / 2 다른 결말(B~J)로 같은 34초 다양한 샷 판 만들기 / 3 스토리 E·F도 같은 방식으로 / 4 배포 요청 / 5 전부 다 하기
+
+## 세리나표정1 → "세리나표정2" 인수인계 (2026-12-15)
+- 브랜치 `claude/epic-brown-iv1qqt`. 한 일: 세리나·케이·베스·픽시·네이비스·딥다크·잭·오딘 표정 40개 시트(자료실 43개에서 메스꺼움 A02·눈 오른쪽 위 B03·잠2 B16 뺌)를 찍고 어색한 곳 고침 → 게임에 적용·배포(0.451 세리나, 0.452 7명, 실제 주소 확인함)
+- 고친 방법: 눈꺼풀 번짐 = `lidfill.py <body.jpg> room1009/outfits/base.json <out> 4 2.5 0.97` + 깜빡일 때 눈 둘레 법선 다시 계산(index.html kayFace, 모든 인물) / 입 안쪽 입술 빨간 면 = `innerdark.py <in> <out> 110 45 42 2` / 웃을 때 입꼬리 틈 = `expr_seal.js <id> <game.json...>`(게임 모델에 이미 구움, **다시 돌리지 말 것**, 모델을 새로 만들면 expr_game.py 뒤에 한 번) / 입 벌림은 mouth.js, 뽀뽀·황홀은 내밀기 0+오므림(round 1)
+- 시트 도구: `node tools/tests/face_sheet_game.js <모델json> <저장접두어>`(env ID·FILE·TITLE·ONLY·EX·MG·SL=0,0.9·NM=1·PHONE=1·TEX·Z, 서버 8811). 시트용 모델은 `UNITS=all python3 -I tools/characters/makehuman/expr_game.py <복사본>`로 34개 unit(게임 모델은 17개)
+- 사용자 선택: 웃음 세기 A(입 값 1.2배, MG=1.2)
+- **세리나표정2 할 일(사용자 선택 2)**: 40개 표정을 게임 장면(대사 등)에서 쓸 수 있게 넣기. 게임 모델엔 unit 17개뿐이고 kayFace는 말할 때 값 B+깜빡임만 씀. 새 기능이라 먼저 어디서·어떻게 쓸지(예: 대사마다 표정 이름, 인물 카드, 장면별) 번호 객관식으로 묻고 시안부터. 필요한 unit(입 벌림 제외 mouth-retraction·nose 등)을 게임 모델에 더하면 파일이 인물당 약 +70KB
+
 ## K표정개선2 → "케이표정3" 인수인계 (2026-12-14, 사용자 요청 "케이표정3에서 이어서")
 - 브랜치 `claude/dreamy-brown-anws1u` @ 이 문서를 올린 커밋. 자산3 패치(표정 43개 face_mh.js·머리 hair_lib·옷 cloth_lib) 받음
 - 한 일: Room1009 케이가 한마디·방 안 대사 끝에 웃음 A(`FACE.SET.smile`)로 약 1초 웃고 풂(`smileEnd`, index.html 205줄 근처). 흐뭇한 웃음(A16)을 넣었다가 사용자 "웃음이상한데" → 웃음 A로 바꿈. 배포 요청 39ca4f2(배포 세션 session_01CejgdBMB12DMDaFzW4JBMx), 실제 주소 확인은 아직
