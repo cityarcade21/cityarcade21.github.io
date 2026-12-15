@@ -74,3 +74,6 @@
  const SP=[...Array(24)].map(()=>{const s=new T.Sprite(new T.SpriteMaterial({map:soft,color:0xffc060,blending:T.AdditiveBlending,depthWrite:false,transparent:true}));s.visible=false;sc.add(s);return s});
  window.SPARKS=(p,t)=>{if(p==='tip')p=window.__TIP?[window.__TIP.x,window.__TIP.y,window.__TIP.z]:null;SP.forEach((s,k)=>{if(!p){s.visible=false;return}const a=hs(k,1)*6.283,u=(t*3+hs(k,2))%1;s.visible=true;s.position.set(p[0]+Math.cos(a)*u*0.25,p[1]+Math.sin(a)*u*0.2-0.2*u*u,p[2]+u*0.15);s.scale.setScalar(0.025*(1-u)+0.005);s.material.opacity=1-u})};
 })();
+// 잭 무릎 꿇기 바닥 맞춤(극장9): yoga의 groundFrame이 잭(셔츠 아래 몸 없음·바지 따로)을 바닥 밑 0.8쯤에 묻었음 → 뼈 자리로 맞춤(무릎 0.05·발목 0.08이 가장 낮게)
+window.GROUNDM=(i)=>{use(i);const {g2,T,BB}=__S;g2.updateWorldMatrix(true,true);const y=n=>{BB[n].updateWorldMatrix(true,false);return BB[n].getWorldPosition(new T.Vector3()).y};
+ const mn=Math.min(y('calf_l')-0.05,y('calf_r')-0.05,y('foot_l')-0.08,y('foot_r')-0.08);BB.pelvis.position.y+=-mn/g2.scale.y;g2.updateWorldMatrix(true,true)};

@@ -150,7 +150,7 @@ def frame(t):
   mag=sm((t-MAG0)/0.8)*(1 if t<COL else 0)
   post+=";CRACK(%.3f,%.3f);HOLE(%d);%sDUST(%s);DARKMAGIC(4,%.3f,%.3f)"%(min(1,max(0,(t-MAG0-0.6)/3.4)) if t<COL else 1.0, mag if t<COL else max(0,0.6-(t-COL)*0.4), 1 if t>=COL else 0, ('ROOMSEE(1);' if (t>=COL and not inside) else ''), 'null' if t<COL else '%.3f'%(t-COL), mag, t)
   if t>=COL: post+=yog(X_,PSUP)
-  if t>=28.6 and t<32.0: post+=yog(0,KHUG2)+yog(J_,JKNEEL)
+  if t>=28.6 and t<32.0: post+=yog(0,KHUG2)+yog(J_,JKNEEL)+";GROUNDM(3)"
   tl="null"
   if t<3.9: tl="'hammer'"
   elif t<IN0: tl="'drill'"
