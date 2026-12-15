@@ -6394,7 +6394,7 @@ const STATS=(()=>{const URL_=window.STATS_URL||'',PK='ca-player';
       b.innerHTML=`<span class="chF"><img src="img/chars/${c.id}.webp" alt=""></span><b${c.name.length>6?' class="long"':''}>${c.name}</b><i>${c.tag}</i>`;b.querySelector('img').onerror=function(){this.parentNode.outerHTML=`<svg><use href="#ch-${c.id}"/></svg>`};
       b.addEventListener('click',()=>{char=c.id;for(const x of cl.children)if(x.dataset.id)x.setAttribute('aria-checked',String(x===b));
         if(!matchMedia('(prefers-reduced-motion:reduce)').matches){b.classList.remove('pop');b.offsetWidth;b.classList.add('pop');if(window.CharIdlePlay)CharIdlePlay(b.querySelector('.chF'));chSay(c.id,b.querySelector('.chF'))}});cl.appendChild(b)});
-    {const d=document.createElement('div');d.className='chMore';d.innerHTML='<u>?</u>More players<br>coming soon';cl.appendChild(d)}   // 마지막 칸 "곧 추가"(2026-12-11 사용자 선택 a)
+    if(0){const d=document.createElement('div');d.className='chMore';d.innerHTML='<u>?</u>More players<br>coming soon';cl.appendChild(d)}   // 2026-12-15 사용자 요청: 4쪽(곧 추가 칸)을 임시로 뺌, 3쪽이 마지막. 되살리려면 if(0) 지우기   // 마지막 칸 "곧 추가"(2026-12-11 사용자 선택 a)
     for(const [id,k] of [['chPrev',-1],['chNext',1],['chPgL',-1],['chPgR',1]])$('#'+id).addEventListener('click',()=>chPage(chPg+k,1));
     {let sx=null;cl.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});cl.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>45)chPage(chPg+(dx<0?1:-1),1)},{passive:true})}   // 휴대폰은 밀어서도 넘김
     $('#chGo').addEventListener('click',()=>{const c=CHARS.find(x=>x.id===char)||CHARS[0];char=c.id;
