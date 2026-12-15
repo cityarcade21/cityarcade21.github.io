@@ -902,12 +902,10 @@ const BHIP2={iso:1,f:.825,els:3,k:2.5,rl:15,sw:.08,tw:6,cs:1,pbs:0,ft:3,fin:.12,
 // 댄스 게임(dance/index.html nextParams·dance/hips.js pose)과 같은 6가지를 춤출 때마다 새로 뽑음 — BOUNCE 좌우 탄력, SWAY 좌우 폭, DROP 무릎 굽힘, TWIST 허리 비틀기, FLOW 부드럽게/박마다 튕김, HANDS 손 위치. 박자(f .825, 1.5배)는 사용자가 고른 값 그대로
 // 주의 항목(DCAU, 댄스 게임6·7과 Room1009에서 깨졌던 것): ① 손 KNEES 안 씀(무릎 짚으면 치마·코트를 뚫음, 댄스게임6에서 뺌) ② SWAY 최대 1.2배·FLOW 튕김 작게(dmp 8~5, osc 3: 동작 과함, 댄스게임6)
 //  ③ 손 HIPS는 허리손 IK 판(손끝이 허리 옆 옷을 뚫던 예전 판 안 씀) ④ 손 UP·BOTH UP은 쇄골 자동 올림 켬(재킷 어깨선 패임) ⑤ 머리손은 뒷머리(hy .03 hz .13: 베스 왕관 뚫림)
-//  ⑥ 긴 치마·코트(베스 롱드레스, 세리나 코트)는 DROP을 낮게(무릎 굽혀 뒤돌 때 밑단 깨짐) ⑦ 같은 손 위치는 연달아 안 나옴. ⑧ 센 값(.7 넘음)은 한 번에 하나만. 시험: ?dp={"hands":"up2","drop":1} 등으로 고정, ?dbg면 window.__DP에 뽑힌 값
-const DCAU={hi:.7,hands:['head','hip','up','up2'],sway:[.5,1.2],drop:[15,50],dropLong:[15,32],twist:[0,16],dmp:[8,5],osc:3,long:['longtee','coat']};
+//  ⑥ 긴 치마·코트(베스 롱드레스, 세리나 코트)는 DROP을 낮게(무릎 굽혀 뒤돌 때 밑단 깨짐) ⑦ 같은 손 위치는 연달아 안 나옴. 시험: ?dp={"hands":"up2","drop":1} 등으로 고정, ?dbg면 window.__DP에 뽑힌 값
+const DCAU={hands:['head','hip','up','up2'],sway:[.5,1.2],drop:[15,50],dropLong:[15,32],twist:[0,16],dmp:[8,5],osc:3,long:['longtee','coat']};
 function danceParams(){const r2=x=>Math.round(x*100)/100,P={bounce:r2(Math.random()),sway:r2(Math.random()),drop:r2(Math.random()),twist:r2(Math.random()),flow:r2(Math.random())};
  const last=LS.get('dhand',''),hp=DCAU.hands.filter(h=>h!=last);P.hands=hp[Math.random()*hp.length|0];LS.set('dhand',P.hands);
- // ⑧ 센 값은 하나만(2026-12-15 사용자 "2가지 값이 과하면 춤이 이상해졌는데"): BOUNCE·SWAY·DROP·TWIST·FLOW(튕김 쪽 .5~1을 0~1로 봄) 중 DCAU.hi(.7)를 넘는 것이 둘 이상이면 하나만 남기고 나머지는 .7 아래로 다시 뽑음
- {const ex=k=>k=='flow'?(P.flow-.5)*2:P[k],hot=['bounce','sway','drop','twist','flow'].filter(k=>ex(k)>DCAU.hi);if(hot.length>1){const keep=hot[Math.random()*hot.length|0];for(const k of hot)if(k!=keep)P[k]=r2(k=='flow'?.5+Math.random()*DCAU.hi/2:Math.random()*DCAU.hi)}}
  try{Object.assign(P,JSON.parse(new URLSearchParams(location.search).get('dp')||'{}'))}catch(e){}return P}
 function danceC(P){const lp=(a,b,x)=>a+(b-a)*x,c=Object.assign({},BHIP2,{k:1+3*P.bounce});c.sw=BHIP2.sw*lp(DCAU.sway[0],DCAU.sway[1],P.sway);
  const dr=DCAU.long.includes(BFIT_)?DCAU.dropLong:DCAU.drop;c.sq=lp(dr[0],dr[1],P.drop);c.tw=lp(DCAU.twist[0],DCAU.twist[1],P.twist);
