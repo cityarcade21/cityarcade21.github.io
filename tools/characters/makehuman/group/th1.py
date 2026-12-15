@@ -120,10 +120,13 @@ CAMS=[
 ]
 # 극장9 사용자: 18초 불꽃은 세리나 정면, 마지막 단체 컷은 케이 얼굴이 보이게(앉으며 카메라 쪽으로 돌아앉음)
 CAMS[6]=(16.7,S_[5], ring(2,0,1.5,-0.2,17.5), ring(2,0,1.5,-0.2,17.5), hd(2,-0.28,17.5)-left(2)*0.1, hd(2,-0.28,17.5)-left(2)*0.1, 60,60)
+# 극장10 사용자 선택 B: 마지막 단체 컷은 왼쪽 앞 조금 위에서(케이 앞에 크게, 뒤 세리나, 오른쪽 베스), 케이는 카메라 쪽으로 돌아앉아(-20도) 카메라를 봄
+KYAW=-20; KCAM=A([-1.4,1.5,1.5]); KTGT=A([-0.04,0.75,-0.06])
+CAMS[11]=(SIT0+0.4,DUR, KCAM, KCAM+(KTGT-KCAM)*0.06, KTGT, KTGT, 68,66)
 _pl0=place
 def place(t):
-  r=_pl0(t); u=sm((t-SIT0)/0.8); r[0]=[r[0][0],r[0][1],r[0][2]+(30-r[0][2])*u]; return r
-LOOKK[0]=[k for k in LOOKK[0] if k[0]<SIT0]+[(SIT0+0.4,A([0.2,1.2,2.0]),0.6)]
+  r=_pl0(t); u=sm((t-SIT0)/0.8); r[0]=[r[0][0],r[0][1],r[0][2]+(KYAW-r[0][2])*u]; return r
+LOOKK[0]=[k for k in LOOKK[0] if k[0]<SIT0]+[(SIT0+0.4,KCAM,0.6)]
 # 컷마다 카메라 움직임(극장9 사용자: "모든 장면이 서서히 줌되는 게 부자연스러움"): in 다가감 · still 가만히 · out 물러남. 환경변수 CAMMODE로 바꿀 수 있음
 CAMMODE=json.loads(os.environ.get("CAMMODE",json.dumps(['still','in','still','still','out','in','still','in','still','out','still','out'])))
 def _vary(c,m):
