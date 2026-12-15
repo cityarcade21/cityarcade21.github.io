@@ -169,6 +169,6 @@ G.cam.fov=V.fov;G.cam.near=V.near||G.cam.userData.n0||(G.cam.userData.n0=G.cam.n
  if(process.env.DBG)console.log(JSON.stringify(await p.evaluate(()=>__GP.P.map(P=>[P.o.id,P.K.root.position.toArray().map(x=>+x.toFixed(1)),+P.K.root.rotation.y.toFixed(2)]))),JSON.stringify(await p.evaluate(()=>[__GP.cam.position.toArray().map(x=>+x.toFixed(1))])));
  await b.close();console.log('DUR',DUR,'CUTS',JSON.stringify(CUTS.map(c=>[+c[0].toFixed(2),c[1]])));
  if(only){for(const f of fs.readdirSync(fr))fs.copyFileSync(path.join(fr,f),path.resolve(OUT+'_'+f));console.log('frames only');return}
- const a=path.join(SP,'a.wav'),vj=path.join(SP,'vo.json');fs.writeFileSync(vj,JSON.stringify(vo));execFileSync('python3',[path.join(__dirname,'group_video_sound.py'),a,String(DUR),vj],{env:{...process.env,CALM:'1'}});
+ const a=path.join(SP,'a.wav'),vj=path.join(SP,'vo.json');fs.writeFileSync(vj,JSON.stringify(vo));execFileSync('python3',[path.join(__dirname,'group_video_sound.py'),a,String(DUR),vj],{env:{...process.env,CALM:'1'}});execFileSync('python3',[path.join(__dirname,'fire_sfx.py'),a,a,String(FIRE)]);   // 화염 소리
  execFileSync('ffmpeg',['-loglevel','error','-y','-framerate',String(fps),'-i',path.join(fr,'%05d.png'),'-i',a,'-c:a','aac','-b:a','160k','-shortest','-vf','format=yuv420p','-c:v','libx264','-crf','19','-movflags','+faststart',path.resolve(OUT)]);
  fs.rmSync(SP,{recursive:true,force:true});console.log('saved',OUT)})();
