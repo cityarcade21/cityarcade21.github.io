@@ -22,6 +22,7 @@ const SUB=[['ember1','SERENA',"Were you just looking at <em>my boobs?</em><br>My
 // 동작: h=[숙임,돌림,기울임], sp=허리[숙임,돌림,기울임], arms 목표(이름 또는 {n,d})
 // 서로 눈을 보며 시작(고개 바로). 코트를 벌릴 때도 둘이 서로 눈을 봄(2026-12-13 사용자). 코트는 GRIP(깃 끝을 잡은 자리, 코트를 다 연 상태에서 계산). mv=[x,z] 자리 옮김
 const X=[{n:'chest',d:[-1.3,.2,.5]},{n:'chest',d:[1.3,.2,.5]}];   // K 팔 엇갈려 가슴 가리기
+const FC=(process.env.FACE||'0,0,0').split(',').map(Number),FCV={l:{n:'palms',d:[-FC[0],FC[1],FC[2]]},r:{n:'palms',d:[FC[0],FC[1],FC[2]]}};   // 블랙레이: 두 손바닥으로 얼굴 감싸기(2026-12-15 사용자)
 const EV={
  ember:[{t:L.ember1.s-.15,h:[0,0,2],arms:{l:'hip'},d:.4},{t:L.ember1.e+.3,h:[0,0,0],d:.6},{t:L.ember2.s-.2,h:[-2,0,8],d:.4},
    {t:COAT-.1,h:[0,0,2],sp:[-3,0,0],arms:{l:'GRIP',r:'GRIP'},d:.6},{t:CLOSE,h:[0,0,0],sp:[0,0,0],arms:{l:null,r:null},d:.6},
@@ -31,7 +32,7 @@ const EV={
  kay:[{t:L.ember1.e+.25,h:[0,0,-6],d:.5},{t:L.kay1.s,h:[0,0,4],d:.4},{t:L.kay1.e+.3,h:[0,0,0],d:.6},
    {t:COAT+.15,h:[-3,0,0],sp:[-5,0,0],arms:{l:'fwd',r:'fwd'},d:.3},{t:CLOSE+.1,h:[0,0,0],sp:[0,0,0],arms:{l:null,r:null},d:.7},
    {t:LUNGE+.25,h:[-6,0,6],sp:[-10,0,0],arms:{l:{n:'chest',d:[-.5,1.3,.6]},r:{n:'chest',d:[.5,1.3,.6]}},mv:[.4,1.4],d:.35},{t:L.br1.s+.1,h:[-6,0,0],sp:[-6,0,0],d:.2},{t:FIRE+.2,h:[3,0,0],sp:[6,0,0],mv:[1.6,1.4],d:.4}],   // 블랙레이 목소리에 놀라 뒤돌아봄(고개는 aim) → 불이 나가면 몸을 움츠림
- blackred:[{t:STOP-.05,h:[-10,0,0],sp:[-8,0,0],arms:{l:{n:'chest',d:[-3.2,4.2,2.6]},r:{n:'chest',d:[3.2,4.2,2.6]}},d:.15},{t:L.br1.s-.1,h:[0,0,-6],sp:[-4,0,0],arms:{l:{n:'chest',d:[-2.6,2.6,3.6]},r:{n:'chest',d:[2.6,2.6,3.6]}},d:.3},{t:L.br1.s+.9,h:[0,0,8],d:.35},{t:L.br1.s+1.6,h:[0,0,-8],d:.35},{t:FIRE-.3,h:[-8,0,0],sp:[-8,0,0],arms:{l:{n:'chest',d:[-1,3.8,2.6]},r:{n:'chest',d:[1,3.8,2.6]}},d:.3}]};   // 블랙레이: 두 손 들고 고개 흔들며 변명 → 불을 보고 움찔
+ blackred:[{t:STOP-.05,h:[-10,0,0],sp:[-8,0,0],arms:FCV,d:.15},{t:L.br1.s-.1,h:[0,0,-6],sp:[-4,0,0],arms:{l:{n:'chest',d:[-2.6,2.6,3.6]},r:{n:'chest',d:[2.6,2.6,3.6]}},d:.3},{t:L.br1.s+.9,h:[0,0,8],d:.35},{t:L.br1.s+1.6,h:[0,0,-8],d:.35},{t:FIRE-.3,h:[-8,0,0],sp:[-8,0,0],arms:FCV,d:.3}]};   // 블랙레이: 두 손 들고 고개 흔들며 변명 → 불을 보고 움찔
 const track={};for(const id in EV){let arms={},h=[0,0,0],sp=[0,0,0],mv=[0,0];const T0=[{t:0,arms:{},h,sp,mv,d:.3}];
  for(const e of EV[id]){arms={...arms,...(e.arms||{})};for(const k in arms)if(arms[k]==null)delete arms[k];h=e.h||h;sp=e.sp||sp;mv=e.mv||mv;T0.push({t:e.t,arms:{...arms},h,sp,mv,d:e.d||.35})}track[id]=T0}
 const people=[{id:'kay',x:1.6,z:5.2,yaw:180,t:0,w:{fin:7,fins:null}},{id:'ember',x:0,z:0,yaw:0,t:.9,w:{fin:7,fins:null}},{id:'blackred',x:+(process.env.BRX||2),z:46,yaw:180,t:.4,w:{fin:7,fins:null}}];
