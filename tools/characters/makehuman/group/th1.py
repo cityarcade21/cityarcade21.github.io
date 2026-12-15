@@ -118,6 +118,13 @@ CAMS=[
  (S_[8],SIT0+0.4, A([0.75,2.62,-0.35]), A([0.72,2.62,-0.3]), A([0.58,0.7,0.3]), A([0.58,0.7,0.3]), 60,58),   # 10 베스 위로 외침(천장에서 내려다봄)
  (SIT0+0.4,DUR, A([0.35,2.15,2.17]), A([0.32,2.05,2.0]), A([-0.05,0.55,-0.6]), A([-0.08,0.55,-0.55]), 66,62),   # 11 셋 넓게: 케이 바닥에 앉음
 ]
+# 컷마다 카메라 움직임(극장9 사용자: "모든 장면이 서서히 줌되는 게 부자연스러움"): in 다가감 · still 가만히 · out 물러남. 환경변수 CAMMODE로 바꿀 수 있음
+CAMMODE=json.loads(os.environ.get("CAMMODE",json.dumps(['still','in','still','still','out','in','still','in','still','out','still','out'])))
+def _vary(c,m):
+  if m=="still": return (c[0],c[1],c[2],c[2],c[4],c[4],c[6],c[6])
+  if m=="out": return (c[0],c[1],c[3],c[2],c[5],c[4],c[7],c[6])
+  return c
+CAMS=[_vary(c,CAMMODE[k] if k<len(CAMMODE) else "in") for k,c in enumerate(CAMS)]
 exec(os.environ.get("CAMX",""))
 for KS in ARM+FACE+LOOKK: KS.sort(key=lambda k:k[0])
 def hand_at(i,t):
