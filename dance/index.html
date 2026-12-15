@@ -204,7 +204,13 @@ const XP={bess:[   // 베스: 기존 E·D·G·I·J + 자료실 표정 11개(2026
  {"eye-left-opened-up":0.217,"eye-right-opened-up":0.217,"eyebrows-left-extern-up":0.3,"eyebrows-left-inner-up":0.267,"eyebrows-right-extern-up":0.3,"eyebrows-right-inner-up":0.267,open:0.45,"mouth-protusion":0.102,"mouth-pursing":0.224},   // B11 걱정 (자료실 face_mh, 사용자가 본 1배 그대로: 화면에서 1.5배 하므로 ÷1.5)
  {"mouth-compression":0.493},   // B17 무표정 (자료실 face_mh, 사용자가 본 1배 그대로: 화면에서 1.5배 하므로 ÷1.5)
  {'eyebrows-left-inner-up':.7,'eyebrows-right-inner-up':.7,'mouth-corner-puller':.5,'mouth-pursing':.3,'eye-left-opened-up':.3,'eye-right-opened-up':.3}],   // I 애교
- ember:[   // 세리나 C·I(사용자 선택, 새 후보)
+ ember:[   // 세리나 C·I(사용자 선택, 새 후보) + 자료실 6개(2026-12-15 댄스게임8 사용자 선택 16 23 26 27 38 39, 눈썹·웃음은 BROW)
+ {"eye-left-closure": 0.023, "eye-right-closure": 0.019, "mouth-corner-puller": 0.514, "mouth-elevation": 0.103, "mouth-retraction": 0.228, "mouth-upward-retraction": 0.089},   // A16 흐뭇한 웃음 (자료실 face_mh, 사용자가 본 1배 그대로 ÷1.5)
+ {"eye-left-opened-up": 0.101, "eye-left-slit": 0.133, "eye-right-opened-up": 0.087, "eye-right-slit": 0.129, "eyebrows-left-extern-up": 0.082, "eyebrows-right-extern-up": 0.077, "mouth-corner-puller": 0.168, "mouth-elevation": 0.03, "mouth-parling": 0.018, "mouth-retraction": 0.154, "nose-left-elevation": 0.055, "nose-right-elevation": 0.056},   // B01 포즈 짓기 (자료실 face_mh, 사용자가 본 1배 그대로 ÷1.5)
+ {"eyebrows-left-extern-up": 0.144, "mouth-compression": 0.234},   // B04 벼르기 (자료실 face_mh, 사용자가 본 1배 그대로 ÷1.5)
+ {"mouth-corner-puller": 0.224, "mouth-elevation": 0.045, open: 0.238, "mouth-retraction": 0.148},   // B05 아래 보고 감탄 (자료실 face_mh, 사용자가 본 1배 그대로 ÷1.5)
+ {"eye-left-closure": 0.667, "eye-right-closure": 0.667, "mouth-compression": 0.493},   // B16 잠 2 (자료실 face_mh, 사용자가 본 1배 그대로 ÷1.5)
+ {"mouth-compression": 0.493},   // B17 무표정 (자료실 face_mh, 사용자가 본 1배 그대로 ÷1.5)
  {open:.85,round:.8,'eye-left-closure':.5,'eye-right-closure':.5,'eyebrows-left-inner-up':.4,'eyebrows-right-inner-up':.4},   // C 노래하듯
  {'eyebrows-left-inner-up':.7,'eyebrows-right-inner-up':.7,'mouth-corner-puller':.5,'mouth-pursing':.3,'eye-left-opened-up':.3,'eye-right-opened-up':.3}]};   // I 애교
 /* 세리나 표정 안어색(2026-12-15 댄스게임8 사용자 "세리나 표정 이미지는 안어색개선"): ① 입속 색을 sRGB로 맞춤(이 화면은 sRGB 출력이라 어두운 입속이 붉게 떠 보였음) ② 표정을 바꿀 때 얼굴 법선을 고침(dance/facenorm.js. 감긴 눈꺼풀이 뜬 눈 때 법선을 써서 얼룩처럼 보이던 것). 메인 게임 kayFace 눈 둘레 법선과 같은 방법 */
