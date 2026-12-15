@@ -25,3 +25,7 @@ description: 목소리(TTS) 발음 확인. kokoro 등으로 인물 대사 목소
 - 화면 자막은 "W-wait!"처럼 써도 되지만, **목소리 대본은 소리 나는 대로** 쓴다: "Weh... wait!"(→ wait, wait), "Wuh-, wait!"(→ well wait), "Wait, wait!".
 - 약어·이름 첫 글자도 같다: "I-I"는 "I... I", "N-no"는 "No... no"처럼 단어로 쓴다.
 - 확인 예(2026-12-15): `W-wait` → dˈʌbəljˌuːwˈeɪt ✗ / `Wh-wait` → dˌʌbəljˌuːˈeɪtʃwˈeɪt ✗ / `Weh... wait` → wˈeɪ... wˈeɪt ✓(인식 "Wait, wait") / `Wuh-, wait` → wˈʌ, wˈeɪt ✓(인식 "Well wait")
+
+## 자동 검사(2026-12-15)
+- `tools/voice/vo_check.py <대본.py> <wav폴더>`: 대사마다 음성 인식으로 받아 적어, 알파벳으로 읽혔거나(W·WH 등) 대본과 낱말 일치가 0.6 미만이면 실패.
+- 릴스 스크립트(`reel_serena_kay3.js`·`reel_serena_kay4.js`)는 `tools/characters/reel_checks.js`로 영상을 만들기 전에 이 검사를 돌리고, 실패하면 영상을 만들지 않는다. `VOPY=<faster-whisper가 깔린 파이썬>`을 줘야 한다.

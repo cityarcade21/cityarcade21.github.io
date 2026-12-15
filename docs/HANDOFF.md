@@ -10,6 +10,7 @@
 - **릴스 4** `tools/characters/reel_serena_kay4.js`(릴스 3을 복사해 끝만 바꿈, 34초): K "No way!" 뒤 조금 열린 문(DAJ .45, 처음부터 끝까지 그대로) 밖에서 엿보던 블랙레이가 들켜 멈칫·두 손바닥으로 눈 가림(group_photo 목표 `palms`, 후보 A) → "W-wait! I didn't see anything! Nothing! I swear!" → K 놀라 뒤돌아봄(컷 Kt) → 세리나 화난 얼굴 클로즈업(Ea) → 전신 가슴 앞 불 모으기 2.2초(Ef) → 두 팔 뻗어 쏨 → 블랙레이 놀란 얼굴 클로즈업(Bs) → 세리나 등 뒤에서 불길(Fw) → 블랙레이 복도로 도망(Rn) → 끝 화면. 화염은 스프라이트(FIREFX), 소리 `fire_sfx.py`. 목소리 `tools/voice/reel4_lines.py`(br1 = 블랙레이 목소리 am_puck+am_fenrir), 한글 자막 글꼴 `fonts/NotoSansKR800_reel4.woff2`
 - 사용자 규칙(이 세션): 영상 전에 스샷부터 보여 주고 승인받기. 버튼 달린 질문 창(WrapUp ask) 꼭 필요할 때만, 번호 보기는 글로
 - 새 세션은 목소리(스크래치)를 다시 만들어야 함: kokoro venv·모델 받기(jack_lines.py 머리말) → `python tools/voice/reel4_lines.py 모델폴더 vo4` → 서버 8802 켜고 `node tools/characters/reel_serena_kay4.js 저장.mp4 vo4`(ONLY=초,초 SEC=1 NOEND=1 이면 스샷)
+- 재발 방지(2026-12-15, 세리나케이6 끝): 릴스 영상 스크립트는 목소리 자동 검사(VOPY=faster-whisper 깔린 파이썬 필요: `pip install faster-whisper`)와 자막 안전 영역 검사를 통과해야 영상과 검사 표를 만든다. 보내기 직전 훅이 검사 표 없는 mp4 전송을 막는다. 스킬 verify-first·no-extra·reel-safe·voice-check
 - 다음에 물을 것(답 없으면 하지 않음): 1 릴스 4 고칠 곳 2 릴스 4 커버·캡션 3 대사별 표정(40개 중) 넣기 4 옷 입히기
 
 ## 세리나케이5 → "세리나케이6" 인수인계 (2026-12-15, 사용자 요청 "세리나케이6")

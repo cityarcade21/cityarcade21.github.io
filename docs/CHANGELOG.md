@@ -1149,3 +1149,4 @@
 - 2026-12-15 세리나케이6: 릴스4 완성본(문틈 엿보기, 문 뚫림 고침 BRX 6.2·BRZ 49.5) 33.7초, 커버 K(C 바탕+MY BOOBS AREN'T SMALL!+한글)·캡션 보냄
 - 2026-12-15 세리나케이6: 목소리 발음 확인 스킬(.claude/skills/voice-check)·tools/voice/asr_check.py(음성 인식으로 받아 적기). W-wait·Wh-wait가 알파벳으로 읽힌 일 재발 방지
 - 2026-12-15 세리나케이6: 릴스 자막 안전 영역 자동 검사(reel_safe.js, reel-safe 스킬, CLAUDE.md 규칙). 릴스4 .sub.low 150→190으로 세 장면 자막을 안전 영역 안으로
+- 2026-12-15 세리나케이6: 재발 방지 장치 — 목소리 자동 검사(tools/voice/vo_check.py, reel_checks.js), 릴스3·4가 검사 통과 시에만 영상과 검사 표(<mp4>.check.json)를 씀, 보내기 직전 훅(.claude/settings.json PreToolUse SendUserFile → tools/hooks/presend_check.py)이 검사 표 없는 mp4를 막음. 릴스 영상을 만들 때 VOPY=<faster-whisper 파이썬> 필요

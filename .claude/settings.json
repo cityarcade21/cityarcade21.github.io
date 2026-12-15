@@ -4,5 +4,21 @@
       "Read(./lib/three.min.js)",
       "Read(./tools/characters/source/**)"
     ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "SendUserFile",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/tools/hooks/presend_check.py\"",
+            "timeout": 30,
+            "onFailure": "block",
+            "statusMessage": "보내기 전 영상 검사"
+          }
+        ]
+      }
+    ]
   }
 }
