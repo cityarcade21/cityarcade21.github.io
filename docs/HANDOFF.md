@@ -4,6 +4,12 @@
 2026-12-04에 사용량을 줄이려고 짧게 나눴습니다. **이 문서만 읽고 시작하고, 아래 "주제별 문서"는 그 주제를 고칠 때만 읽습니다.**
 
 
+## 스킬제작1 → "스킬제작2" 인수인계 (2026-12-15)
+- 브랜치 `claude/stoic-pasteur-7emoau` @ 이 문서를 올린 커밋. 한 일: 캐릭터외모 스킬 `.claude/skills/char-look/SKILL.md`(인물별 폴더·확정 모습·키 비교·옷장·버린 후보·얼굴/표정/몸/동작 도구), 오딘 → 올드킹 이름 규칙(CLAUDE.md), world 스킬 인물 목록에 올드킹
+- 계정 스킬(korean-only-replies·numbered-choice-questions·balanced-opinion·model-recommend)은 CLAUDE.md와 겹치지만 사용자 선택 1번 "그대로 두기"
+- **스킬제작2 할 일(사용자 "외모스킬과 겹치는스킬")**: char-look과 저장소 스킬(arm-ik·bust-shape·group-photo·skirt-fix·talk-mouth·world)이 겹치는 내용을 찾아, 한 곳만 원문으로 남기고 다른 곳은 "그 스킬을 따른다" 한 줄로 바꾼다. 겹침 목록과 어떻게 합칠지 번호 보기로 먼저 보여 주고 사용자가 고르면 고침
+- 배포할 것 없음(스킬·문서만)
+
 ## K표정개선2 → "케이표정3" 인수인계 (2026-12-14, 사용자 요청 "케이표정3에서 이어서")
 - 브랜치 `claude/dreamy-brown-anws1u` @ 이 문서를 올린 커밋. 자산3 패치(표정 43개 face_mh.js·머리 hair_lib·옷 cloth_lib) 받음
 - 한 일: Room1009 케이가 한마디·방 안 대사 끝에 웃음 A(`FACE.SET.smile`)로 약 1초 웃고 풂(`smileEnd`, index.html 205줄 근처). 흐뭇한 웃음(A16)을 넣었다가 사용자 "웃음이상한데" → 웃음 A로 바꿈. 배포 요청 39ca4f2(배포 세션 session_01CejgdBMB12DMDaFzW4JBMx), 실제 주소 확인은 아직
