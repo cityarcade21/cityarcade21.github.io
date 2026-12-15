@@ -180,7 +180,7 @@ def frame(t):
         for sd in 'lr': arms[sd]=dict(arms[sd]); arms[sd]['cl']=arms[sd]['cl']+12*k
         tilt-=3*k
     f=track(FACE[i],t,blend_face,{'neutral':1}); mo=mouth(i,t)
-    fm=[[k,round(v,3)] for k,v in f.items() if v>0.01 and k in ('neutral','smug','sad','focus','surp2','brow','annoy','aloof','frown','blink','glare','wide','eyeslit')]+[['talk',round(min(mo,1),3)]]
+    fm=[[k,round(v,3)] for k,v in f.items() if v>0.01 and k in ('neutral','smile','smug','sad','focus','surp2','brow','annoy','aloof','frown','blink','glare','wide','eyeslit')]+[['talk',round(min(mo,1),3)]]
     hl,hr=hand_at(i,t); tgt=look_at(i,t)
     poses.append({"look":[round(x,4) for x in tgt],"ik":{sd:{k:(None if v is None else ([round(float(x),4) for x in v] if hasattr(v,'__len__') else round(v,2))) for k,v in arms[sd].items()} for sd in 'lr'},"arms":{"l":{},"r":{}},"hl":hl,"hr":hr,"fm":fm,
       "lean":[round(x,2) for x in lean],"extra":[round(yaw,2),round(pit,2),round(tilt,2)],"kneeL":6 if i==2 else 0,"kneeR":6 if i==0 else 0})
