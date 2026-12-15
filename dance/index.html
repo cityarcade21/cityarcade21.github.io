@@ -106,7 +106,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
  <button class="btn hit" id="replay" style="bottom:6vh">REPLAY BEST</button>
 </div>
 <div id="load">LOADING…</div>
-<script src="../lib/three.min.js"></script><script src="clothfix.js"></script><script src="sleevefix.js"></script><script src="dance.js"></script><script src="hips.js"></script><script src="../tools/characters/mouth.js?v=3"></script>
+<script src="../lib/three.min.js"></script><script src="clothfix.js"></script><script src="sleevefix.js"></script><script src="dance.js"></script><script src="facenorm.js"></script><script src="hips.js"></script><script src="../tools/characters/mouth.js?v=3"></script>
 <script>
 /* 춤 동작: 메인 게임 엉덩이 춤(hips.js, index.html kayShake를 옮긴 것, 2026-12-13 사용자 요청 "메인게임에 엉덩이춤 업데이트된거 패치"). 속도 = 메인 게임 기본 박자(.55Hz)의 배율, 탄력도 = 좌우 탄력(k)
    댄스경연대회(2026-12-13 사용자 요청): 클럽 앞 ENTER(전체화면) → 걸3 중 고르기 → 무작위 옷으로 엉덩이 춤 → 별점 → 같은 인물 다음 춤. 왼쪽 위 BACK = 고르기 화면(홈은 댄스장, 운전 게임으로 가는 버튼 없음).
@@ -207,11 +207,11 @@ const XP={bess:[   // 베스: 기존 E·D·G·I·J + 자료실 표정 11개(2026
  ember:[   // 세리나 C·I(사용자 선택, 새 후보)
  {open:.85,round:.8,'eye-left-closure':.5,'eye-right-closure':.5,'eyebrows-left-inner-up':.4,'eyebrows-right-inner-up':.4},   // C 노래하듯
  {'eyebrows-left-inner-up':.7,'eyebrows-right-inner-up':.7,'mouth-corner-puller':.5,'mouth-pursing':.3,'eye-left-opened-up':.3,'eye-right-opened-up':.3}]};   // I 애교
-/* 세리나 표정 안어색(2026-12-15 댄스게임8 사용자 "세리나 표정 이미지는 안어색개선"): ① 입속 색을 sRGB로 맞춤(이 화면은 sRGB 출력이라 어두운 입속이 붉게 떠 보였음) ② 표정을 바꿀 때 눈 둘레 점 법선을 다시 계산(감긴 눈꺼풀이 뜬 눈 때 법선을 써서 얼룩처럼 보이던 것). 메인 게임 kayFace 눈 둘레 법선과 같은 방법 */
+/* 세리나 표정 안어색(2026-12-15 댄스게임8 사용자 "세리나 표정 이미지는 안어색개선"): ① 입속 색을 sRGB로 맞춤(이 화면은 sRGB 출력이라 어두운 입속이 붉게 떠 보였음) ② 표정을 바꿀 때 얼굴 법선을 고침(dance/facenorm.js. 감긴 눈꺼풀이 뜬 눈 때 법선을 써서 얼룩처럼 보이던 것). 메인 게임 kayFace 눈 둘레 법선과 같은 방법 */
 /* 세리나 눈썹(2026-12-15 댄스게임8 사용자 선택 B "그냥 다 화난표정으로 보임", "눈썹은 표정마다 그에 맞게"): 눈썹 판 안쪽 끝을 올려 기본 기울기를 누그러뜨리고(lift, tools/characters/makehuman/brow_lift.py와 같은 식 .12~.36),
    표정의 눈썹 unit 값을 mul배로 키워 표정마다 눈썹이 분명히 움직이게. 댄스 화면에서만(본게임 세리나는 그대로) */
 const BROW={ember:{lift:.035,mul:2}};
-const FXN={ember:1},EYEU=['eye-left-closure','eye-right-closure','eye-left-slit','eye-right-slit'];   // 법선은 눈 둘레 점만(얼굴 전체를 다시 계산하면 턱 uv 이음매에 줄이 생김)
+const FXN={ember:1};
 const Face={last:{},
  setup(K,M,c){K.fx=null;const L=XP[c];if(!L||!window.Mouth)return;try{
    const bo=M.G.find(o=>o.name==='body');if(!bo)return;if(!M._mo){M._mo=Mouth.setup(M,bo.g,null,{id:c,srgb:FXN[c]?1:0});M._o0=M._mo?Float32Array.from(M._mo.o0):null}
@@ -223,10 +223,7 @@ const Face={last:{},
    for(const k in w){const U=m.morph[k],v=w[k];if(!U||!v||k==='open'||k==='round')continue;const I=U.i,D=U.d;for(let j=0;j<I.length;j++){const q=I[j]*3;a[q]+=D[3*j]*v;a[q+1]+=D[3*j+1]*v;a[q+2]+=D[3*j+2]*v}}
    if(!body)o.g.attributes.position.needsUpdate=true}
   if(mo)mo.set(w.open||0,w.round||0);if(FXN[F.c])this.norm(F)},
- norm(F){const E=F.GS.find(x=>x.body);if(!E)return;const g=E.o.g,na=g.attributes.normal;if(!na)return;
-  const U=g.userData;if(!U.EU){const S=new Set();for(const k of EYEU)if(E.m.morph[k])for(const i of E.m.morph[k].i)S.add(i);U.EU=[...S];U.n0=Float32Array.from(na.array)}
-  const t=new Float32Array(U.EU.length*3);g.computeVertexNormals();const m=g.attributes.normal.array;U.EU.forEach((i,k)=>{t[3*k]=m[3*i];t[3*k+1]=m[3*i+1];t[3*k+2]=m[3*i+2]});
-  m.set(U.n0);U.EU.forEach((i,k)=>{m[3*i]=t[3*k];m[3*i+1]=t[3*k+1];m[3*i+2]=t[3*k+2]});g.attributes.normal.needsUpdate=true},
+ norm(F){const E=F.GS.find(x=>x.body);if(!E||!window.FaceNorm||!E.o.g.attributes.normal)return;FaceNorm.apply(E.o.g,E.m.morph,F.M._o0)},   // dance/facenorm.js
  tick(K,dt){const F=K&&K.fx;if(!F)return;F.n-=dt;
   if(F.n<=0){let k;do k=Math.floor(Math.random()*F.L.length);while(F.L.length>1&&k===F.k);F.k=k;F.a=F.w||{};F.b={};for(const q in F.L[k])F.b[q]=q==='open'||q==='round'?F.L[k][q]:Math.min(1,F.L[k][q]*1.5*(BROW[F.c]&&q.startsWith('eyebrows')?BROW[F.c].mul:1));F.u=0;F.n=1e9;this.last[F.c]=k}
   if(F.u<1){F.u=Math.min(1,F.u+dt/.4);const e=F.u*F.u*(3-2*F.u),w={};for(const q of new Set([...Object.keys(F.a),...Object.keys(F.b)]))w[q]=(F.a[q]||0)+((F.b[q]||0)-(F.a[q]||0))*e;F.w=w;this.apply(F,w)}},
