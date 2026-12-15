@@ -955,7 +955,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const wrapA=a=>{if(!isFinite(a))return 0;if(a>Math.PI||a<-Math.PI)a-=Math.PI*2*Math.round(a/(Math.PI*2));return a};   // 값이 엉뚱해도 끝없이 돌지 않게
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 /* 도시 설정(cities/<도시>/city.js)으로 시작 화면 글자 채우기 */
-const VERSION='0.454';
+const VERSION='0.456';
 document.title='City Arcade: '+CITY.name;
 if(CITY.intro){const I=CITY.intro,b=$('#cityIntro'),e=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));   // 도시 소개 카드(city.js intro{name,line,items:[{svg,text}]})
   b.innerHTML=`<div class="ciName">${e(I.name||CITY.label)}</div><div class="ciCard">${I.line?`<p>${e(I.line)}</p>`:''}${(I.items||[]).map(it=>`<div class="ciIt">${it.svg||''}<span>${e(it.text)}</span></div>`).join('')}</div>`;b.hidden=false;$('#title').classList.add('hasIntro')}
@@ -4733,7 +4733,7 @@ function bessFile(){const F={dress:'hero_game.json',suit:'suit_game.json',longte
 function emberPick(){if(emberPick.v!=null)return emberPick.v;let f=QS.get('fit');if(!f)try{const c=JSON.parse(localStorage.getItem('ca-fit')||'null');if(c&&c.c==='ember')f=c.id}catch(e){}   /* 세리나 새 옷(2026-12-14 댄스게임3, 사용자 "세리나는 123 3개 적용"): 제복·코트·새 옷 3벌(chars/ember/outfits/list.json, 케이 옷을 tools/fit_other.py로 옮김) 중 하나. 새 옷은 비키니 몸(bikini_game.json) 위에 입는다 */
   return emberPick.v=f||(Math.random()<.6?'mh':'')}
 function emberFile(){const f=emberPick();if(/^mh/.test(f))return 'bikini_game.json';return (f==='officer'||(f!=='coat'&&Math.random()<.5))?'officer_game.json':'ember_game.json'}
-function heroChar(){const q=QS.get('char');if(q==='jack'||q==='kay'||q==='blackred'||q==='pixie'||q==='navis'||q==='deepdark'||q==='ember'||q==='oak'||q==='bess'||q==='odin')return q;try{return STATS.char()}catch(e){return 'kay'}}
+function heroChar(){const q=QS.get('char');if(q==='jack'||q==='kay'||q==='blackred'||q==='pixie'||q==='navis'||q==='deepdark'||q==='ember'||q==='oak'||q==='bess')return q;try{return STATS.char()}catch(e){return 'kay'}}
 /* 치마 깨짐 고침(2026-12-12 어려운 일 16, 룸1009호8이 넘김): 케이가 치마 옷을 입고 걷거나 달리면 앞 밑단이 톱니처럼 갈라지고 허벅지가 뚫고 나왔다.
    까닭: 옷 점의 골반·허벅지 무게가 이웃끼리 들쭉날쭉. 골반+양 허벅지 몫의 합은 두고 위치로만 다시 나눈다(Room1009 K.cover와 같은 식, .claude/skills/skirt-fix).
    걷기가 늘 돌아가므로 옷을 받을 때 한 번 바꿔 둔다. 건너뜀: 종아리 무게가 있는 옷(바지·긴 치마), 가랑이가 있는 조각(반바지·속살), 골반·허벅지 점 50개 이하(구두). 끄기 시험 ?skirt=0 */
@@ -6404,7 +6404,7 @@ const STATS=(()=>{const URL_=window.STATS_URL||'',PK='ca-player';
       if(me&&!me.char&&!edit){me.char=char;saveMe();dispatchEvent(new Event('ca-char'));sendMe();const f=after;after=null;f&&f();return}   // 예전 플레이어: 정보는 있으니 캐릭터만 받는다
       $('#idErr').textContent='';$('#idPanel').hidden=false;setTimeout(()=>{if(!isTouch)$('#idName').focus()},50)})};
   // 잭이 먼저·처음 골라진 값(2026-12-08 사용자 요청). 이미 정보를 넣은 예전 플레이어(char 없음)는 그대로 케이
-  const CHARS=[{id:'jack',name:'JACK',tag:'Knows every shortcut'},{id:'kay',name:'KAY',tag:'Loves the open road'},{id:'blackred',name:'BLACKRAY',tag:'Never shuts up'},{id:'pixie',name:'PIXIE',tag:'Small but trouble'},{id:'navis',name:'NAVIS',tag:'Half machine'},{id:'deepdark',name:'DEEPDARK',tag:'Nyx is watching'},{id:'ember',name:'SERENA',tag:'Fire in her hands'},{id:'oak',name:'OAK',tag:'Grows on you.'},{id:'bess',name:'BESS',tag:'Royalty at the wheel'},{id:'odin',name:'OLD KING',tag:'One staff. Two ravens.'}];   // 올드킹(2026-12-13 킹2, 파일 이름 odin): 10번째, 문구 사용자 선택 A   // 오크(2026-12-12 사용자 결정: 8번째 오크, 9번째 베스. 새인물가오갤나무 세션 모델)   // 베스(2026-12-11 공주5): 소개 문구 2026-12-12 사용자 선택 1번   // 세리나(2026-12-11 세리나4, 파일 이름 ember): 대사·목소리 미정이라 케이 대사에 이름만(요정과 같은 묶음), 팔 자세는 케이 값   /* 딥다크(2026-12-11 마녀5): 사용자 지정 6번째, 대사 DLINES·목소리 sfx/deepdark/ */   // 네이비스(2026-12-11 새인물 네뷸라 세션, 대사·목소리는 미정: 케이 대사에 이름만). 순서는 docs/decisions.md '인물 순서'   // 블랙레드 소개 문구는 임시(데드풀대사1 세션)
+  const CHARS=[{id:'jack',name:'JACK',tag:'Knows every shortcut'},{id:'kay',name:'KAY',tag:'Loves the open road'},{id:'blackred',name:'BLACKRAY',tag:'Never shuts up'},{id:'pixie',name:'PIXIE',tag:'Small but trouble'},{id:'navis',name:'NAVIS',tag:'Half machine'},{id:'deepdark',name:'DEEPDARK',tag:'Nyx is watching'},{id:'ember',name:'SERENA',tag:'Fire in her hands'},{id:'oak',name:'OAK',tag:'Grows on you.'},{id:'bess',name:'BESS',tag:'Royalty at the wheel'}];   // 올드킹(2026-12-13 킹2, 파일 이름 odin): 10번째, 문구 사용자 선택 A   // 오크(2026-12-12 사용자 결정: 8번째 오크, 9번째 베스. 새인물가오갤나무 세션 모델)   // 베스(2026-12-11 공주5): 소개 문구 2026-12-12 사용자 선택 1번   // 세리나(2026-12-11 세리나4, 파일 이름 ember): 대사·목소리 미정이라 케이 대사에 이름만(요정과 같은 묶음), 팔 자세는 케이 값   /* 딥다크(2026-12-11 마녀5): 사용자 지정 6번째, 대사 DLINES·목소리 sfx/deepdark/ */   // 네이비스(2026-12-11 새인물 네뷸라 세션, 대사·목소리는 미정: 케이 대사에 이름만). 순서는 docs/decisions.md '인물 순서'   // 블랙레드 소개 문구는 임시(데드풀대사1 세션)
   let char='jack',edit=false;
   // 카드 대기 동작(2026-12-08 사용자 선택: 잭 목 풀기, 케이 허리 돌리기): 고르기 창을 처음 열 때 chars/idle.js와 두 모델을 받아 카드 사진 자리에 직접 그린다. 못 받으면 사진 그대로. 움직임 줄이기 설정이면 하지 않는다
   let idleOn=0;const chIdle=()=>{if(idleOn||matchMedia('(prefers-reduced-motion:reduce)').matches)return;idleOn=1;const sc=document.createElement('script');sc.src='chars/idle.js?v=371';
@@ -6429,8 +6429,9 @@ const STATS=(()=>{const URL_=window.STATS_URL||'',PK='ca-player';
   return{has:()=>!!(me&&me.char),
     admin:()=>adm,
     setChar(c){if(me&&CHARS.some(x=>x.id===c)){me.char=c;saveMe();sendMe()}},
-    char:()=>(me&&me.char)||'kay',chars:()=>CHARS.map(c=>[c.id,c.name]),
-    who:()=>me?{name:me.name,char:(CHARS.find(c=>c.id===me.char)||CHARS[0]).name}:null,
+    char:()=>(me&&CHARS.some(c=>c.id===me.char)&&me.char)||'kay',   /* 목록에 없는 인물(2026-12-15 올드킹 임시 제외)을 골랐던 사람은 케이 */
+    chars:()=>CHARS.map(c=>[c.id,c.name]),
+    who:()=>me?{name:me.name,char:(CHARS.find(c=>c.id===me.char)||CHARS.find(c=>c.id==='kay')).name}:null,
     ask(then){build();after=then;edit=false;showCh()},
     change(then){build();after=then;edit=true;showCh()},
     flush(){ping(true)},
