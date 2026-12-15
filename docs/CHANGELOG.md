@@ -1140,3 +1140,4 @@
 - 2026-12-14 세리나케이5: 자산3(2d1581f) MakeHuman 자산 작업을 이 브랜치에 받음 + CLAUDE.md "<세션 이름> 패치 받아줘" 규칙
 - 2026-12-14 세리나케이5: 자산 머리 37개를 게임 인물 머리뼈에 붙여 씌우기(tools/characters/hair_swap.js, 찍기 hair_shot.js, 맞춤은 hair_lib/hairfit.py를 인물 cfg로 돌리고 0.913배). K·세리나 스샷 보냄
 - 2026-12-15 세리나케이6: 표정개선 패치 받음(main 0.452의 7명+세리나 게임 얼굴 눈꺼풀·입꼬리 보정, kayFace, room1009 옆니, 도구 expr_game·expr_seal·lidfill·innerdark·face_sheet_game 등). 세리나·K 화면 확인함
+- 2026-12-15 세리나케이6: 옷 패치 받음(main의 room1009/outfits·chars/kay/outfits·chars/ember/outfits·cloth_lib, 사용자가 고른 15벌+빈티지·제복). 세리나(bikini_game 바탕)·K 17벌 앞·뒤 착용샷 보냄(착용샷 페이지 main dance/_try.html)
