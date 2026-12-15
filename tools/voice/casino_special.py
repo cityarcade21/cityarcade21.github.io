@@ -1,25 +1,36 @@
-# 카지노 특별 손님(잭·블랙레드·요정) 목소리 만들기 (Kokoro-82M, Apache 2.0, 2026-12-11). 준비는 kay_lines.py 머리말과 같음
-# 대사: casino/index.html의 SPECIAL(각자 sv 목소리, L 대사 전부) + HWORD(홀덤 짧은 말). node로 그 구역을 읽는다
-# 실행: ./venv/bin/python casino_special.py casino/index.html 모델폴더 casino/voice  → <목소리>/<slug>.mp3 (있는 파일은 건너뜀, ffmpeg 필요)
+# 카지노 8명(잭·블랙레이·요정·네이비스·딥다크·세리나·오크·베스) 목소리 만들기 (Kokoro-82M, Apache 2.0). 준비는 kay_lines.py 머리말과 같음
+#  python3 -m venv venv && ./venv/bin/pip install kokoro-onnx soundfile, 모델 kokoro-v1.0.onnx·voices-v1.0.bin 은
+#  github.com/thewh1teagle/kokoro-onnx 의 model-files-v1.0 릴리스에서 받아 저장소 밖 폴더에 둔다
+# 2026-12-15 "8명 전원 게스트·VIP·딜러·바텐더로 등장": 방문마다 누가 어느 역할일지 모르므로 한 사람마다 아래 대사를 전부 만든다
+#  손님 대사 SPECIAL L 전부 + HWORD(홀덤 짧은 말) + 'Mind if I sit?'(바 자리 앉을 때)
+#  + 딜러 대사 DLN_BJ·DLN_BAC·DLN_HOLD 전부 + 바텐더 대사(BAR_HI, TOPICS 대답, BAR_EXTRA.mia, DRINKS s) 전부
+#  VIP 대사(vip.js)는 원래 목소리가 없어 만들지 않는다
+# 실행: ./venv/bin/python casino_special.py casino/index.html 모델폴더 casino/voice [ch ...]
+#  → casino/voice/<sv>/<slug>.mp3 (slug 규칙은 index.html hVoice와 같음. 있는 파일은 건너뜀, ffmpeg·node 필요). ch를 주면 그 사람만
 import sys,re,json,os,subprocess,soundfile as sf
 from kokoro_onnx import Kokoro
-html,M,O=sys.argv[1:4];src=open(html,encoding='utf-8').read()
-i=src.index('const SPECIAL=[');j=src.index('const SPECIAL_P=');h=src.index('const HWORD=');hj=src.index('};',h)+2
-d=json.loads(subprocess.run(['node','-e',src[i:j]+src[h:hj]+'console.log(JSON.stringify({S:SPECIAL.map(s=>[s.sv,s.L]),W:Object.values(HWORD)}))'],capture_output=True,text=True,check=True).stdout)
+html,M,O=sys.argv[1:4];ONLY=set(sys.argv[4:]);src=open(html,encoding='utf-8').read()
+def cut(a,b):i=src.index(a);return src[i:src.index(b,i)]
+js='const CAST={};'+(cut('const SPECIAL=[','// the guest-role friends')+cut('const DLN_BJ=','let lastV=0')+cut('const HWORD=','const hVC=')+cut('const DRINKS=','const MIA_V='))
+d=json.loads(subprocess.run(['node','-e',js+'console.log(JSON.stringify({S:SPECIAL.map(s=>[s.ch,s.sv,s.L]),W:Object.values(HWORD),D:[DLN_BJ,DLN_BAC,DLN_HOLD],B:[BAR_HI,TOPICS.map(t=>t[1]),BAR_EXTRA.mia,DRINKS.map(x=>x.s)]}))'],capture_output=True,text=True,check=True).stdout)
 def flat(x):
   if isinstance(x,str):return [x]
   if isinstance(x,list):return [t for y in x for t in flat(y)]
   return [t for y in x.values() for t in flat(y)]
 slug=lambda t:re.sub(r'^_|_$','',re.sub(r'[^a-z0-9]+','_',t.lower()))
 k=Kokoro(M+'/kokoro-v1.0.onnx',M+'/voices-v1.0.bin');n=0
-# 섞은 목소리(폴더 이름 → (목소리, 속도)): 베스 = bf_isabella 5 : af_nicole 5, 속도 0.88(bess_lines.py와 같음, 2026-12-15 댄스게임4)
-VX={'bess':(.5*k.get_voice_style('bf_isabella')+.5*k.get_voice_style('af_nicole'),.88)}
-for v,L in d['S']:
+# 섞은 목소리·전용 폴더(폴더 이름 → (목소리, 속도, 말씨)). 다른 사람이 쓰는 af_kore·bm_george 폴더와 섞이지 않게 따로 둔다
+#  베스 = bf_isabella 5 : af_nicole 5, 속도 0.88(bess_lines.py와 같음). 네이비스·딥다크·오크는 본편 navis/deepdark/oak_lines.py와 같은 목소리
+VX={'bess':(.5*k.get_voice_style('bf_isabella')+.5*k.get_voice_style('af_nicole'),.88,'en-us'),
+    'navis':('af_kore',.92,'en-us'),'deepdark':('af_nicole',.9,'en-us'),'oak':('bm_george',.86,'en-us')}
+COMMON=d['W']+['Mind if I sit?']+flat(d['D'])+flat(d['B'])
+for ch,v,L in d['S']:
+  if ONLY and ch not in ONLY:continue
   os.makedirs(f'{O}/{v}',exist_ok=True)
-  for t in dict.fromkeys(flat(L)+d['W']):
+  for t in dict.fromkeys(flat(L)+COMMON):
     f=f'{O}/{v}/{slug(t)}.mp3'
     if os.path.exists(f):continue
-    vv,sp=VX[v] if v in VX else (v,1.0)
-    a,sr=k.create(t,voice=vv,speed=sp,lang='en-gb' if v[0]=='b' and v not in VX else 'en-us');w=f[:-4]+'.wav';sf.write(w,a,sr)
+    vv,sp,lg=VX[v] if v in VX else (v,1.0,'en-gb' if v[0]=='b' else 'en-us')
+    a,sr=k.create(t,voice=vv,speed=sp,lang=lg);w=f[:-4]+'.wav';sf.write(w,a,sr)
     subprocess.run(['ffmpeg','-loglevel','error','-y','-i',w,'-ac','1','-ar','24000','-b:a','40k',f],check=True);os.remove(w);n+=1
 print('ok',n)
