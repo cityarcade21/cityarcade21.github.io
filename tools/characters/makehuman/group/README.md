@@ -414,7 +414,7 @@
   - 3 베스 "Where are we?"(여기 어디야?)
   - 6 세리나(벽을 만지며) "Concrete. No door."(콘크리트야. 문이 없어.)
   - 9 케이 "Pixie."(픽시 짓이야.)
-  - 11 베스 "Because we laughed? She knelt! It was funny!"(웃었다고? 걔가 무릎 꿇었잖아! 웃겼다고!)
+  - 11 베스 "Because we laughed? She knelt! It was funny!"(우리가 좀 웃었다고? 걔가 무릎 꿇었잖아! 웃겼다고!)
   - 15 세리나 "Stand back. I've got this."(물러서. 내가 할게.) → 손끝 불꽃이 피식 꺼짐
   - 19 베스 "...That's it?"(…그게 다야?)
   - 21 세리나 "It worked yesterday."(어제는 됐거든.)
