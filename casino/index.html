@@ -474,11 +474,13 @@ const tBack=(t,dx,dz)=>dx*Math.sin(t.r)+dz*Math.cos(t.r)<0;// behind the dealer,
 // CAST.<role> = friend id, or null = the old person (CAST.vipOld: a fixed old VIP id). Test: ?cast=bj:jack,bac:pixie,hold:oak,bar:bess,vip:navis
 // (old people: bj:dealer, bar:mia, vip:vance = a VIPS id; roles not named are random). ?special=jack,pixie = those as guests
 const CAST_IDS=['jack','blackred','pixie','navis','deepdark','ember','oak','bess'];
+const VIP_OK=['deepdark','oak','navis'];// VIP 자리에는 이 셋만(2026-12-15 사용자 요청)
 const CAST={guest:[],bj:null,bac:null,hold:null,bar:null,vip:null,vipOld:null};{const Q=new URLSearchParams(location.search),fix={},taken=new Set(),SL=['bj','bac','hold','bar','vip'];
  (Q.get('cast')||'').split(',').forEach(s=>{const[r,c]=s.split(':');if(!c)return;if(r==='guest'||r==='g'){if(CAST_IDS.includes(c)&&!taken.has(c)){taken.add(c);CAST.guest.push(c)}return}
-  if(!SL.includes(r)||r in fix)return;if(CAST_IDS.includes(c)){if(taken.has(c))return;taken.add(c);fix[r]=c}else{fix[r]=null;if(r==='vip'&&VIPS.some(v=>v.id===c))CAST.vipOld=c}});
+  if(!SL.includes(r)||r in fix)return;if(r==='vip'&&!VIP_OK.includes(c))return;if(CAST_IDS.includes(c)){if(taken.has(c))return;taken.add(c);fix[r]=c}else{fix[r]=null;if(r==='vip'&&VIPS.some(v=>v.id===c))CAST.vipOld=c}});
  (Q.get('special')||'').split(',').forEach(c=>{if(CAST_IDS.includes(c)&&!taken.has(c)){taken.add(c);CAST.guest.push(c)}});
  for(const r of SL)if(r in fix)CAST[r]=fix[r];
+ if(!('vip' in fix)){const free=VIP_OK.filter(c=>!taken.has(c));if(free.length){CAST.vip=free[Math.random()*free.length|0];taken.add(CAST.vip)}fix.vip=CAST.vip}
  for(const r of SL.filter(r=>!(r in fix)).sort(()=>Math.random()-.5)){const free=CAST_IDS.filter(c=>!taken.has(c)),k=Math.random()*(free.length+1)|0;
   if(k<free.length){CAST[r]=free[k];taken.add(free[k])}}
  for(const c of CAST_IDS)if(!taken.has(c))CAST.guest.push(c);window.__CAST=CAST}
