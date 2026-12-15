@@ -5,6 +5,12 @@
 
 
 
+## 세리나표정2 → "캐릭터외모3" 인수인계 (2026-12-15)
+- 브랜치 `claude/epic-brown-iv1qqt`. 아래 "세리나표정2" 일을 마치고 배포 세션에 요청함(커밋 6c540ce2). **실제 주소 확인은 아직**: https://cityarcade21.com/chars/face_expr.js 가 열리는지, 본게임 시작 때 콘솔 오류 없는지(`git fetch origin main` 후 CHANGELOG로 배포 여부 먼저 확인)
+- 사용자에게 물어 둔 다음 할 일(답 없음): 1 실제 주소 확인(권장) 2 카지노에도 입속 그리기(mouth.js) 붙여 놀랄 때 입 벌리기 3 전부 다 하기
+- 시험 도구: 본게임 `node tools/tests/face_expr_game_shot.js <접두어> <인물> http://127.0.0.1:8811`, 카지노 `node tools/tests/casino_face_shot.js <저장.jpg> <인물>`(서버 `python3 -m http.server 8811`, 끝나면 끔)
+- 참고: 캐릭터외모 스킬(char-look)은 다른 브랜치 `claude/stoic-pasteur-7emoau`(스킬제작2, 5a7a7104)에 있음
+
 ## 세리나표정2 (2026-12-15)
 - 브랜치 `claude/epic-brown-iv1qqt`. 상황별 표정을 본게임·Room1009·카지노에 넣음(CHANGELOG "세리나표정2"). 표 `chars/face_expr.js`(MAP 인물별 8칸 = 출발·인사, 신남·속도, 도착·성공, 충돌, 쫓김·위험, 늦음, 비·눈·밤, 짐·문 / KEY 본게임 대사 열쇠 → 묶음 / CKEY 카지노 열쇠 → 묶음). 시안 face_plan 1~4(스크래치, 사용자 승인)
 - **올드킹은 사용자 요청으로 모든 곳에서 뺌 → 나중에 다시 넣음**(MAP에 odin 줄 추가 + chars/odin/odin_game.json에 `UNITS=all expr_game.py` 후 `expr_seal.js odin`). 블랙레이·오크는 얼굴 데이터 없음
