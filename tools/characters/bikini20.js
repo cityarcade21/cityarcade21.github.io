@@ -16,7 +16,7 @@ function pp(id,name,x,z,yaw,o={}){let q=JSON.parse(JSON.stringify(P[name].p));le
   if(o.noprop){delete q.prop;q.hand={l:'open',r:'open'}}   // 소품 빼고 손 펴기(2026-12-14 비키니8: 상자 없는 carry = 두 손을 앞으로, 선크림 바르기)
   if(o.ik)q.ik={...(q.ik||{}),...o.ik};   // 팔 목표 바꾸기(예: 밀기 fwd)
   if(o.spine)q.spine=[0,1,2].map(i=>((q.spine||[])[i]||0)+(o.spine[i]||0));   // 상체 더 숙이기 등(2026-12-14 비키니9)
-  const h=q.head||[0,0,0];q.head=[h[0]+(o.up||0),(h[1]||0)-(o.face==null?.45:o.face)*yaw,h[2]||0];
+  const h=q.head||[0,0,0];q.head=[h[0]+(o.up||0),(h[1]||0)-(o.face==null?.45:o.face)*yaw+(o.turn||0),h[2]||0];
   return {id,x,z,yaw,t:+((tt+=1.7)%6).toFixed(2),...q,...(o.y!=null?{y:o.y}:{})}}
 const cam=(x,y,z,lx,ly,lz,fov)=>({x,y,z,lx,ly,lz,fov});
 const S=[

@@ -192,7 +192,7 @@ const SETUP=async({C,specs,moods,mouth,NAME,COL,HI,LIVE,CHIN0,FACESET})=>{const 
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  const fr=path.join(SP,'f');fs.mkdirSync(fr);if(SHOTS)fs.mkdirSync(OUT,{recursive:true});let fi=0;const shots=[];
  for(const C of CUTS){const N=Math.round(C.dur*FPS);if(ONLY&&!ONLY.includes(C.id)){fi+=N;continue}
-  const people=[],specs=[],moods=[];for(const [id,p0,x,z,yaw,o,ks] of C.people){const s0=pp(id,p0,x,z,yaw,o);if(o.chin!=null)s0.chin=o.chin;people.push(s0);moods.push([[0,MOODOF(p0)],...(ks||[]).map(([t,pn])=>[t,MOODOF(pn)])]);specs.push([[0,s0],...(ks||[]).map(([t,pn,ko])=>[t,pp(id,pn,x,z,yaw,ko?{...o,...ko}:o)])])}
+  const people=[],specs=[],moods=[];for(const [id,p0,x,z,yaw,o,ks] of C.people){const s0=pp(id,p0,x,z,yaw,o);if(o.chin!=null)s0.chin=o.chin;if(o.nowand)s0.w={fin:7,fins:null,wand:null};people.push(s0);moods.push([[0,MOODOF(p0)],...(ks||[]).map(([t,pn])=>[t,MOODOF(pn)])]);specs.push([[0,s0],...(ks||[]).map(([t,pn,ko])=>[t,pp(id,pn,x,z,yaw,ko?{...o,...ko}:o)])])}
   const sc={stage:'pool',seat:C.seat,props:C.props,cam:C.cam,swim:1,title:'',nofloor:true,people:people.map(o=>({w:{fin:7,fins:null},...o,ik:o.ik||{}}))};
   const p=await b.newPage({viewport:{width:540,height:960},deviceScaleFactor:2});p.on('pageerror',e=>console.log('ERR',C.id,e.message));p.on('console',m=>{if(/mouth|ERR/.test(m.text()))console.log(C.id,m.text())});
   await p.addInitScript(s=>{window.__scene=s},sc);await p.goto(`http://127.0.0.1:${PORT}/tools/characters/group_photo.html`);
