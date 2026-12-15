@@ -31,7 +31,7 @@ def place(t):
   if t<MAG0: return [FAR,FAR,FAR,[0.0,2.85,180],[0.85,3.65,200]]
   if t<COL: return [FAR,FAR,FAR,[-0.85,3.0,150],[0.0,2.72,180]]
   if t<28.6: return [FAR,FAR,FAR,[-0.55,3.1,150],[0.45,3.85,0]]
-  if t<32.0: return [[0.0,1.7,25],FAR,FAR,[0.68,1.78,-95],[0.45,3.85,0]]
+  if t<32.0: return [[0.0,1.7,25],FAR,FAR,[0.5,1.68,-108],[0.45,3.85,0]]
   return [FAR,FAR,FAR,FAR,[0.45,3.85,0]]
 PL=place(0)
 def fwd(i): a=math.radians(PL[i][2]); return np.array([math.sin(a),0,math.cos(a)])
@@ -47,7 +47,7 @@ P['EAR']=R([-0.42,0.3,0.25],[-1,-0.5,-0.2],[0,1,0.1],[-1,0,0.2]); HANDS['EAR']=(
 P['FISTS']=BB2([0.18,-0.6,0.35],[1,-1,-0.2],[0.05,-0.4,1],[0,0,-1]); HANDS['FISTS']=('fist','fist')
 P['MAGIC']=BB2([0.1,0.18,0.95],[1,-0.6,-0.1],[0,1,0.05],[0,0,1]); HANDS['MAGIC']=('open','open')   # 두 손바닥을 벽에
 P['REACH']=BB2([0.25,0.05,0.85],[1,-1,0],[0,0.2,1],[0,0,1]); HANDS['REACH']=('open','open')
-P['HOLDK']=BB2([0.15,-0.35,0.75],[1,-1,0],[0.1,-0.2,1],[0.6,0,0.6]); HANDS['HOLDK']=('soft','soft')   # 케이를 안아 받침
+P['HOLDK']={'l':GS['L'](arm_([0.32,-0.45,0.35],[0.6,-1,0.2],[-0.8,0,0.5],[-1,0,0])),'r':arm_([-0.25,-0.45,0.45],[-1,-0.4,0],[0.7,0,0.7],[1,0,0])}; HANDS['HOLDK']=('soft','soft')   # 케이를 안음(극장9 후보 A)
 ARM=[[(0,'D',0.5)] for _ in range(NP)]; FACE=[[(0,{'neutral':1},0.5)] for _ in range(NP)]; LOOKK=[[] for _ in range(NP)]; EXTRA=[]
 def arm(i,tk,nm,tr=0.45): ARM[i].append((tk,nm,tr))
 def face(i,tk,f,tr=0.4): FACE[i].append((tk,f,tr))
@@ -72,20 +72,21 @@ look(J_,MAG0,'X',0.01); face(J_,MAG0,{'wide':0.9},0.01); arm(J_,S_[6]-0.3,'REACH
 face(X_,COL,{'blink':1,'sad':0.3},0.01); face(J_,COL,{'wide':1},0.01); look(J_,COL,'X',0.01); arm(J_,COL,'REACH',0.01)
 look(J_,27.3,A([0.0,0.6,1.6]),0.3); face(J_,27.3,{'wide':0.8,'sad':0.4},0.3)
 # 28.6~ 케이 안아 일으킴
-arm(J_,28.6,'HOLDK',0.01); look(J_,28.6,'K',0.01); face(J_,28.6,{'sad':0.6,'focus':0.4},0.01)
-face(0,28.6,{'blink':0.8,'sad':0.5},0.01); look(0,28.6,'J',0.01)
+arm(J_,28.6,'HOLDK',0.01); look(J_,28.6,A([0.05,0.7,1.75]),0.01); face(J_,28.6,{'sad':0.6,'focus':0.4},0.01)
+face(0,28.6,{'blink':0.8,'sad':0.5},0.01); look(0,28.6,A([0.4,1.05,2.2]),0.01)
 # 몸
 KHUG={'spine_01':[0,1,0.15],'spine_02':[0,1,0.3],'spine_03':[0,1,0.35],'neck_01':[0,0.9,0.45],'head':[0,0.75,0.65],
  'thigh_l':[0.08,0.75,0.65],'calf_l':[0.02,-0.95,0.3],'foot_l':[0,-0.4,0.9],'thigh_r':[-0.08,0.75,0.65],'calf_r':[-0.02,-0.95,0.3],'foot_r':[0,-0.4,0.9],
  'upperarm_l':[0.25,-0.6,0.75],'lowerarm_l':[-0.55,-0.1,0.83],'hand_l':[-0.8,0,0.5],'upperarm_r':[-0.25,-0.6,0.75],'lowerarm_r':[0.55,-0.1,0.83],'hand_r':[0.8,0,0.5]}
 KHUG2=dict(KHUG,neck_01=[0,0.98,0.2],head=[0,0.95,0.3])   # 고개 듦
+KHUG3=dict(KHUG,spine_02=[0.18,1,0.25],spine_03=[0.3,1,0.2],neck_01=[0.3,0.9,0.2],head=[0.3,0.85,0.25])   # 잭 쪽으로 기댐(극장9 후보 A)
 KPROP={'spine_01':[0,0.75,-0.65],'spine_02':[0,0.8,-0.6],'spine_03':[0,0.85,-0.5],'neck_01':[0.15,0.9,-0.2],'head':[0.3,0.85,0.1],
  'thigh_l':[0.05,0.1,1],'calf_l':[0.02,-0.2,1],'foot_l':[0.15,0.95,0.25],'thigh_r':[-0.1,0.25,0.96],'calf_r':[0,-0.6,0.8],'foot_r':[-0.15,0.6,0.8],
  'upperarm_l':[0.35,-0.85,-0.2],'lowerarm_l':[0.2,-0.6,0.75],'hand_l':[0.1,-0.4,0.9],'upperarm_r':[-0.4,-0.8,0.3],'lowerarm_r':[-0.2,-0.5,0.85],'hand_r':[-0.1,-0.3,0.95]}   # 반쯤 누워 기댐(잭이 받침)
 PSUP={'pelvis':[1,0,0,-90],'spine_01':[0,0,-1],'spine_02':[0,0,-1],'spine_03':[0,0,-1],'neck_01':[0,0.05,-1],'head':[0.35,0.1,-1],
  'thigh_l':[0.07,0,1],'calf_l':[0.04,0,1],'foot_l':[0.45,0.8,0.35],'thigh_r':[-0.07,0,1],'calf_r':[-0.04,0,1],'foot_r':[-0.45,0.8,0.35],
  'upperarm_l':[0.75,-0.02,-0.2],'lowerarm_l':[0.5,0,-0.85],'hand_l':[0.3,0,-1],'upperarm_r':[-0.4,-0.02,0.9],'lowerarm_r':[-0.3,0,0.95],'hand_r':[-0.1,0,1]}   # 쓰러져 누움(ep1b SUP)
-JKNEEL={'spine_01':[0,1,0.15],'spine_02':[0,1,0.2],'spine_03':[0,1,0.15],'thigh_r':[-0.08,-0.15,0.99],'calf_r':[0,-1,-0.02],'foot_r':[0,-0.2,1],'thigh_l':[0.1,-1,0.1],'calf_l':[0,-0.1,-1],'foot_l':[0,-0.6,-0.8]}
+JKNEEL={'spine_01':[0,1,0.3],'spine_02':[0,1,0.3],'spine_03':[0,1,0.25],'neck_01':[0,0.9,0.4],'head':[0,0.6,0.8],'thigh_l':[0.08,-0.45,0.9],'calf_l':[0,-0.15,-1],'foot_l':[0,-0.7,-0.7],'thigh_r':[-0.08,-0.45,0.9],'calf_r':[0,-0.15,-1],'foot_r':[0,-0.7,-0.7]}   # 꿇어앉아 케이 쪽으로 숙임(극장9 후보 A)
 # ---------- 카메라 ----------
 def hd(i,dy=0,at=0): q=place(at); return np.array([q[i][0],FACEH[i]+dy,q[i][1]])
 def ring(i,deg,dist,dy,at=0): q=place(at); a=math.radians(q[i][2]+deg); return hd(i,dy,at)+np.array([math.sin(a),0,math.cos(a)])*dist
@@ -150,7 +151,7 @@ def frame(t):
   mag=sm((t-MAG0)/0.8)*(1 if t<COL else 0)
   post+=";CRACK(%.3f,%.3f);HOLE(%d);%sDUST(%s);DARKMAGIC(4,%.3f,%.3f)"%(min(1,max(0,(t-MAG0-0.6)/3.4)) if t<COL else 1.0, mag if t<COL else max(0,0.6-(t-COL)*0.4), 1 if t>=COL else 0, ('ROOMSEE(1);' if (t>=COL and not inside) else ''), 'null' if t<COL else '%.3f'%(t-COL), mag, t)
   if t>=COL: post+=yog(X_,PSUP)
-  if t>=28.6 and t<32.0: post+=yog(0,KHUG2)+yog(J_,JKNEEL)+";GROUNDM(3)"
+  if t>=28.6 and t<32.0: post+=yog(0,KHUG3)+yog(J_,JKNEEL)+";GROUNDM(3)"
   tl="null"
   if t<3.9: tl="'hammer'"
   elif t<IN0: tl="'drill'"
