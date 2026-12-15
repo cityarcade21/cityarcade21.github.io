@@ -5,6 +5,13 @@
 
 
 
+## 댄스게임8 → "댄스게임9" 인수인계 (2026-12-15)
+- 브랜치 `claude/sweet-cerf-ya05l9` @ a54a434a(main 합침). CA배포 세션에 배포 요청함(케이 표정·베스 11개·세리나 안어색·세리나 6개). 반영은 `git fetch origin main` 후 CHANGELOG·실제 주소로 확인, 확인 뒤에만 완료라고 말하기
+- 한 일(CHANGELOG "댄스게임8" 줄들): 베스 XP에 자료실 11개(기존 E·D·G·I·J 둠), 세리나 XP에 자료실 6개(16 23 26 27 38 39, C·I 둠). 세리나: 비키니 몸 눈꺼풀 점 빠짐 → 제복 몸 얼굴 면 옮김(`tools/characters/makehuman/head_swap.py <받을> <줄> 7.0`, 열린 모서리 전후 같음), 입속 sRGB(FXN), 표정 법선 `dance/facenorm.js`(이음매 점 묶고 쉬는 얼굴과 차이만), 눈썹 A(BROW lift .02·안쪽 올림 1배·나머지 2배 — B는 울상이었음), 웃음 올림 C(`FaceNorm.addSmile` .55·.2, 입꼬리 당김 1.5배+기본 .12). 모두 dance/index.html BROW·FXN, 세리나만
+- 시안: `dance/_face.html?c=ember&file=bikini_game.json&km=1&srgb=1&nm=1&lift=.02&bm=2&bmi=1&smile=.55,.2,1.5,.12&fy=0&fd=.36&L=...`(L=[[이름표,이름,값]], 값은 face_mh 값에 입 1.2배). 바둑판은 7칸, 칸 위에 번호·이름(CLAUDE.md 새 규칙)
+- 사용자가 고르지 않은 것: 케이 WIND SKIRT 뒷모습, 소리 넣은 점검 영상, 케이·베스에도 눈썹·웃음 올림 적용할지, 세리나 표정이 실제 춤 화면에서 어떤지(시안 페이지로만 봄)
+- 사용자에게 짧게 인사하고, 배포 반영 확인과 다음 할 일을 번호 보기(마지막 "전부 다 하기")로 물어 시작
+
 ## 댄스게임7 → "댄스게임8" 인수인계 (2026-12-15)
 - 브랜치 `claude/sweet-cerf-ya05l9`. 댄스게임7이 한 일(CHANGELOG "댄스게임7" 줄들): 댄스 손 네 가지 안어색(허리손 IK로 허리 옆·베스 K.hipK 1.15, 머리손 hx .13·베스 K.hd, UP 안 든 손 허리손·손가락 UPCU 20도, BOTH UP UP2A [.25,.65,.15]) → 0.462 배포·실제 주소 확인함. 주의: `tools/dance_sync_hips.py`를 다시 돌리면 hips.js의 이 수정이 덮임
 - 표정: 케이 A 새침 뺌. 케이에 자료실 표정(room1009/face_mh.js) 우와 A15·포즈 짓기 B01·아래 보고 감탄 B05·걱정 B11·무표정 B17 추가(사용자 선택 "15 23 27 33 39", 사용자가 본 1배 사진 그대로라 dance/index.html XP에 ÷1.5로 넣음, 입 값 1.2배·mouth-open은 open으로). **배포 아직**(이 커밋)
