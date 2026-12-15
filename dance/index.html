@@ -150,7 +150,9 @@ const VIEW={intro:{z:62,y:8,ly:G0+6.2},dance:{z:43,y:6.5,ly:G0+6.6}};let view='i
 function setCam(){const v=VIEW[view],k=Math.max(1,.62/cam.aspect);cam.position.set(0,v.y,v.z*k*.62+v.z*.38);cam.lookAt(0,v.ly,0)}
 // ---------- 관객: 픽시·블랙레이 머리 윗부분만 아주 살짝 ----------
 const CROWD=[{id:'pixie',file:'pixie_game.json',x:-.34,z:41,sc:.909},{id:'blackred',file:'blackred_game.json',x:.36,z:41.5,sc:1}],CW=[];
-const PEEK=.045;   // 화면 아래에서 보이는 머리 높이(화면 높이 비율)
+const PEEK=.045,CSC=.5,CPEEK=[.065,.09];   // PEEK: 예전 값(안 씀). CSC 관객 크기 배율(머리 작게), CPEEK 보이는 머리 높이 범위(화면 높이 비율) — 2026-12-15 사용자 "머리크기 줄여 뒤통수 조금 더, 랜덤위치"
+// 춤마다 관객 자리를 새로 뽑음: 두 사람이 좌우 한쪽씩(가끔 자리 바꿈), 가로 위치·보이는 높이 무작위
+function rndCrowd(){const sw=Math.random()<.5;CW.forEach((W,i)=>{const sd=(i===0)!==sw?-1:1;W.rx=sd*(.16+Math.random()*.3);W.rp=CPEEK[0]+Math.random()*(CPEEK[1]-CPEEK[0])})}
 function wings(K){const T=THREE,wm=new T.MeshBasicMaterial({color:0xdff6ff,transparent:true,opacity:.34,side:T.DoubleSide,depthWrite:false}),em=new T.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.75}),u=.95,wg=new T.Group();
   for(const sg of[1,-1])for(const [len,wid,ang,dy] of [[4.6,1.5,.55,.3],[3.4,1.1,-.35,-.7]]){const sh=new T.Shape();sh.moveTo(0,0);sh.bezierCurveTo(len*.3,wid,len*.85,wid*1.1,len,wid*.2);sh.bezierCurveTo(len*.9,-wid*.5,len*.4,-wid*.5,0,0);
     const w=new T.Group();w.add(new T.Mesh(new T.ShapeGeometry(sh,10),wm),new T.LineLoop(new T.BufferGeometry().setFromPoints(sh.getPoints(14).map(q=>new T.Vector3(q.x,q.y,0))),em));w.children.forEach(o=>{o.frustumCulled=false;o.renderOrder=9});
@@ -158,10 +160,10 @@ function wings(K){const T=THREE,wm=new T.MeshBasicMaterial({color:0xdff6ff,trans
   K.B.spine_03.add(wg)}
 const _v=new THREE.Vector3();
 function placeCrowd(){if(!CW.length)return;setCam();cam.updateMatrixWorld(true);
-  for(const W of CW){const d=W.c.z-0,dist=cam.position.z-W.c.z,hw=dist*Math.tan(cam.fov/2*D2)*cam.aspect;W.root.position.x=W.c.x*hw*1.4;W.root.position.z=W.c.z;
+  for(const W of CW){const d=W.c.z-0,dist=cam.position.z-W.c.z,hw=dist*Math.tan(cam.fov/2*D2)*cam.aspect;W.root.position.x=(W.rx??W.c.x)*hw*1.4;W.root.position.z=W.c.z;
     // 머리 꼭대기가 화면 아래에서 PEEK만큼 올라오게: 그 높이의 세계 y를 구해 몸을 내림
-    const ndcY=-1+2*PEEK;_v.set(W.root.position.x,0,W.c.z).project(cam);const a=_v.y;_v.set(W.root.position.x,10,W.c.z).project(cam);const b=_v.y;const yTop=(ndcY-a)/(b-a)*10;
-    W.root.position.y=yTop-W.top*W.c.sc;W.y0=W.root.position.y}}
+    const ndcY=-1+2*(W.rp??CPEEK[0]);_v.set(W.root.position.x,0,W.c.z).project(cam);const a=_v.y;_v.set(W.root.position.x,10,W.c.z).project(cam);const b=_v.y;const yTop=(ndcY-a)/(b-a)*10;
+    W.root.position.y=yTop-W.top*W.c.sc*CSC;W.y0=W.root.position.y}}
 // ---------- 인물 ----------
 let KAYFITS=null;
 /* 케이 소품(2026-12-14 사용자 시안 A "춤마다 소품 무작위"): 옷에 모자·목걸이·귀걸이·장갑 등 0~2개(30%·40%·30%)를 서로 다른 종류로 더 얹음. 목록 chars/kay/outfits/acc/list.json(tools/dance_acc.py) */
@@ -274,7 +276,7 @@ function select(){phase='select';view='intro';replayMode=false;clearStage();cur=
 async function dance(c,P,f){phase='load';$('load').style.display='block';
   f=f||pickFit(c);let M;try{M=await loadGirl(c,f)}catch(e){f=c==='kay'?{id:'tee',shape:'tee'}:GIRLS[c].fits[0];M=await loadGirl(c,f)}
   $('load').style.display='none';clearStage();const K=makeGirl(M);K.root.rotation.y=front?0:Math.PI;S.add(K.root);cur={K,c,f,P};Face.setup(K,M,c);
-  view='dance';placeCrowd();show('s2');phase='dance';tDance=0;K.s=null;
+  view='dance';rndCrowd();placeCrowd();show('s2');phase='dance';tDance=0;K.s=null;
   $('who').textContent=GIRLS[c].name;$('fitname').textContent=fitLabel(c,f);{const al=accLabel(f);$('accname').textContent=al?'+ '+al:'';$('accname').style.display=al?'block':'none'}
   paintP(P);
   music(P.speed,DUR+60)}
@@ -323,7 +325,7 @@ const kayList=Promise.all([fetch('../chars/kay/outfits/list.json').then(r=>r.jso
   KAYFITS=L.filter(o=>!o.casinoOnly&&!NODANCE.includes(o.shape)).map(o=>({...o,heels:o.heels&&o.heels[Math.random()*o.heels.length|0]}))}).catch(()=>{});
 Promise.all([kayList,girlLists,Dance.load('kay','hero_game.json'),Dance.load('bess','longtee_game.json'),Dance.load('ember','officer_game.json'),...CROWD.map(c=>Dance.load(c.id,c.file))]).then(([_,__,MK,MB,ME,...MC])=>{
   girls={kay:makeGirl(MK),bess:makeGirl(MB),ember:makeGirl(ME)};
-  MC.forEach((M,i)=>{const c=CROWD[i],W=makeGirl(M);W.c=c;W.root.scale.setScalar(c.sc);W.root.rotation.y=Math.PI;if(c.id==='pixie'){wings(W);W.pix=1}
+  MC.forEach((M,i)=>{const c=CROWD[i],W=makeGirl(M);W.c=c;W.root.scale.setScalar(c.sc*CSC);W.root.rotation.y=Math.PI;if(c.id==='pixie'){wings(W);W.pix=1}
     for(const s of ['l','r']){const g=s==='l'?1:-1;Dance.aim(W,'upperarm_'+s,'lowerarm_'+s,[.17*g,-1,.05],1);Dance.aim(W,'lowerarm_'+s,'hand_'+s,[.08*g,-1,.12],1)}S.add(W.root);CW.push(W)});
   resize();for(const W of CW)W.y0=W.root.position.y;intro();$('start').textContent='ENTER';$('start').classList.remove('off');window.__ok=1;
   // 시험: ?t=초 → 그 춤 그 순간
