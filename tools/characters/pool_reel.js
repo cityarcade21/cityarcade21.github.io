@@ -97,7 +97,7 @@ const SETUP=async({C,specs,mouth,NAME,COL,HI,LIVE,CHIN0})=>{const G=__GP,T=G.T,s
  // 릴스 안전 영역(2026-12-13 사용자 "릴스영역주의"): 오른쪽 버튼 자리(x 890~1080)를 피해 화면 가운데를 x 475(안전 영역 가운데)로 옮김 = 65px 왼쪽
  G.cam.setViewOffset(innerWidth,innerHeight,65*innerWidth/1080,0,innerWidth,innerHeight);
  // 턱 내리기(2026-12-15 비키니11, 사용자 "너무 다들 고개를 들고 있음"): 모든 인물 고개를 CHIN도 숙임(+가 숙임). 컷 옵션 chin, 시험 CHIN 환경변수
- const CHIN=C.chin!=null?C.chin:CHIN0;
+ const CHS=[5,9,13],CHIN_=P=>C.chin!=null?C.chin:CHIN0!=null?CHIN0:CHS[[...P.o.id+C.id].reduce((a,c)=>a*31+c.charCodeAt(0),3)%3];   // 사용자 "2 3 4 각각 다양하게": 인물·컷마다 5·9·13도 중 하나
  const IDLE=C.idle!=null?C.idle:LIVE,BLINK=LIVE&&C.blink!==0,yawOf=P=>P.K.root.rotation.y;
  // 탄력(2026-12-14 사용자 "작게 천천히 자연스럽게 탄력있게"): 늦게 따라와 7%쯤 넘쳤다가 돌아옴
  // 시선 대상(2026-12-15 비키니11, 사용자 "a15에서 베스·케이가 세리나 대신 픽시를 보게"): 컷 옵션 lookAt:'pixie' → 그 인물 말고는 모두(말하는 사람 포함) 그 인물을 봄
@@ -125,7 +125,7 @@ const SETUP=async({C,specs,mouth,NAME,COL,HI,LIVE,CHIN0})=>{const G=__GP,T=G.T,s
    const q2=P.ph2,TT=C.t0+t,sd=P.seed,lk=LOOK(P,t),h=x.head||[0,0,0],s=x.spine||[0,0,0],hp0=x.hip||[0,0,0],sw=IDLE*1.3*HN(TT,sd,3.9,1.5),br=IDLE*.5*Math.sin(TT*1.45+q2);
    let nod=0;if(me){let o=0,c=0;for(let j=Math.floor((t-speak.at)*60)-10;j<=Math.floor((t-speak.at)*60)-3;j++)if(j>=0&&j<speak.open.length){o+=speak.open[j];c++}nod=c?2.6*o/c:0}   // 말하는 사람: 음절 세기를 0.1초 늦게 따라 끄덕임
    const rx=RX(P,t);if(rx.c){const c0=x.cl||{};x.cl={l:[((c0.l||[])[0]||0)+rx.c,((c0.l||[])[1]||0)+rx.c*.25],r:[((c0.r||[])[0]||0)+rx.c,((c0.r||[])[1]||0)+rx.c*.25]}}
-   x.head=[h[0]+CHIN+nod+rx.p+lk[1]+IDLE*.5*HN(TT,sd+1,2.6,.9),(h[1]||0)+rx.y+lk[0]*.75+IDLE*.7*HN(TT,sd+2,3.1,1.1),(h[2]||0)+(me?2:0)+rx.r+lk[2]+IDLE*.6*HN(TT,sd+3,3.4,1.2)-sw*.4];
+   x.head=[h[0]+CHIN_(P)+nod+rx.p+lk[1]+IDLE*.5*HN(TT,sd+1,2.6,.9),(h[1]||0)+rx.y+lk[0]*.75+IDLE*.7*HN(TT,sd+2,3.1,1.1),(h[2]||0)+(me?2:0)+rx.r+lk[2]+IDLE*.6*HN(TT,sd+3,3.4,1.2)-sw*.4];
    x.spine=[(s[0]||0)+br+rx.s,(s[1]||0)+lk[0]*.25,(s[2]||0)-sw*.55];x.hip=[hp0[0]||0,hp0[1]||0,(hp0[2]||0)+sw];
    if(IDLE&&!me){const e=1.4*HN(TT,sd+4,4.3,1.3);W.pl={...W.pl,e:W.pl.e+e,f:W.pl.f+.7*HN(TT,sd+5,3.7,1.2)};W.pr={...W.pr,e:W.pr.e-e*.8,f:W.pr.f+.7*HN(TT,sd+6,4.1,1.2)}}W._x=x;
    G.poseX(K,W,ph+t,null,0);K.root.position.y=P.gy-(a.lo+(b.lo-a.lo)*k)+(P.o.air||0);
@@ -157,7 +157,7 @@ const SETUP=async({C,specs,mouth,NAME,COL,HI,LIVE,CHIN0})=>{const G=__GP,T=G.T,s
   await p.waitForFunction(()=>document.title!=='',null,{timeout:240000});const tt=await p.title();if(tt!=='ok'){console.log(C.id,tt);await p.close();continue}
   await p.evaluate(`(${BUILD.toString()})({sc:window.__scene,T:THREE,G:window.__GP})`);await p.addScriptTag({url:'/tools/characters/mouth.js'});await p.addScriptTag({url:'/tools/characters/blink.js'});
   const mouth=C.say.map(([c,at])=>({c,at,who:LINES[c].who,en:LINES[c].en,ko:LINES[c].ko,hi:LINES[c].hi,dur:VO[c].dur,pcm:VO[c].pcm}));
-  await p.evaluate(`(${SETUP.toString()})(${JSON.stringify({C,specs,mouth,NAME,COL,HI,CHIN0:+(process.env.CHIN||6),LIVE:process.env.LIVE==='0'?0:process.env.LIVE==='2'?2:1})})`);await p.evaluate(()=>Promise.all([document.fonts.load('28px Lil'),document.fonts.load('18px BHS','가나다')]));
+  await p.evaluate(`(${SETUP.toString()})(${JSON.stringify({C,specs,mouth,NAME,COL,HI,CHIN0:process.env.CHIN?+process.env.CHIN:null,LIVE:process.env.LIVE==='0'?0:process.env.LIVE==='2'?2:1})})`);await p.evaluate(()=>Promise.all([document.fonts.load('28px Lil'),document.fonts.load('18px BHS','가나다')]));
   if(SHOTS){const m=mouth[mouth.length-1],t=C.shot!=null?C.shot:m?Math.min(C.dur-.1,m.at+m.dur*.55):C.dur*.6;await p.evaluate(t=>__frame(t),t);const f=path.join(OUT,C.id+'.png');await p.screenshot({path:f});shots.push(f);console.log(C.id,'shot',t.toFixed(2));
    for(const f of (C.fx||[]).filter(f=>f.k==='card')){await p.evaluate(t=>__frame(t),(f.t0+f.t1)/2);const g=path.join(OUT,C.id+'_card.png');await p.screenshot({path:g});shots.splice(shots.length-1,0,g)}}
   else{for(let i=0;i<N;i++){await p.evaluate(t=>__frame(t),i/FPS);await p.screenshot({path:path.join(fr,String(fi+i).padStart(5,'0')+'.png'),type:'png'})}console.log(C.id,'frames',N)}
