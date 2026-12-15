@@ -678,6 +678,7 @@ if(window.EMBED){try{parent.__shell.ready()}catch(e){}}</script>
 <script src="stats-config.js?v=1"></script>
 <script src="lib/three.min.js"></script>
 <script src="tools/characters/mouth.js?v=3"></script>
+<script src="chars/face_expr.js?v=1"></script>
 <script src="lib/GLTFLoader.js"></script>
 <!--CITY-LOAD-->
 <script>
@@ -5595,7 +5596,7 @@ function heroLines(){const c=heroChar(),J=c==='jack',BK=c==='blackred',PX=c==='p
 let lastLine='',lastKey='';
 /* 같은 상황 대사는 한 바퀴 다 나오기 전엔 다시 안 나온다(섞은 순서대로 꺼냄). 새로 섞을 때 방금 한 말이 맨 앞에 오지 않게 한다 */
 const lineBag={},lineLast={};
-const line=k=>{if(!LINES[k])k=k==='door'&&LINES.cargo?'cargo':'cruise';if(k==='cruise'&&LINES.meta&&Math.random()<.3)k='meta';let b=lineBag[k];
+const line=k=>{kayFace.show(k);if(!LINES[k])k=k==='door'&&LINES.cargo?'cargo':'cruise';if(k==='cruise'&&LINES.meta&&Math.random()<.3)k='meta';let b=lineBag[k];
   if(!b||!b.length){b=lineBag[k]=[...LINES[k].keys()];for(let j=b.length-1;j>0;j--){const r=Math.floor(Math.random()*(j+1));[b[j],b[r]]=[b[r],b[j]]}
     if(b.length>1&&b[b.length-1]===lineLast[k])[b[0],b[b.length-1]]=[b[b.length-1],b[0]]}
   const i=b.pop();lineLast[k]=i;lastKey=k+'_'+i;return lastLine=LINES[k][i]};
@@ -5617,25 +5618,31 @@ const kayMouth={M:null,tr:null,t0:0,on:0,
   prep(M,id){M.heads=M.heads||[];this.M=M;M.fid=id;if(!window.Mouth)return;const go=()=>{try{const b=M.G.find(o=>o.name==='body');M.mo=b?Mouth.setup(M,b.g,null,{id}):null;if(M.mo)for(const h of M.heads)M.mo.attach(h)}catch(e){M.mo=null;window.__mouthErr=e.message}};if(window.requestIdleCallback)requestIdleCallback(go,{timeout:3000});else setTimeout(go,300)},
   head(M,h){(M.heads||(M.heads=[])).push(h);if(M.mo)M.mo.attach(h)},
   say(b){const M=this.M;if(!M||!M.mo)return;try{if(!b.__mt)b.__mt=Mouth.track(Mouth.feats(b.getChannelData(0),b.sampleRate,60),60,.8);this.tr=b.__mt;this.t0=AC.currentTime;this.on=1}catch(e){this.on=0}},
-  tick(){const M=this.M;if(!this.on||!M||!M.mo)return;const tr=this.tr,i=Math.floor((AC.currentTime-this.t0)*60);if(muted||!tr||i>=tr.open.length){M.mo.set(0,0);this.on=0;return}if(i>=0)M.mo.set(tr.open[i],tr.round[i])}};/* 케이 표정(2026-12-14 케이표정개선1 사용자 선택: 말할 때 눈·눈썹 B, 깜빡임 B). 게임 모델 json의 morph(MakeHuman 표정)를 몸·눈썹·속눈썹 점에 직접 더한다.
+  tick(){const M=this.M;if(!this.on||!M||!M.mo)return;const tr=this.tr,i=Math.floor((AC.currentTime-this.t0)*60),eo=kayFace.op||0;if(muted||!tr||i>=tr.open.length){this.cur=this.cr=0;M.mo.set(eo,0);this.on=0;return}if(i>=0){this.cur=tr.open[i];this.cr=tr.round[i];M.mo.set(Math.max(this.cur,eo),this.cr)}}};   /* eo: 상황 표정의 입 벌림(kayFace.op)보다 덜 닫히게 *//* 케이 표정(2026-12-14 케이표정개선1 사용자 선택: 말할 때 눈·눈썹 B, 깜빡임 B). 게임 모델 json의 morph(MakeHuman 표정)를 몸·눈썹·속눈썹 점에 직접 더한다.
    몸은 입 벌림(mouth.js)의 기준 모양 mo.o0에도 같이 더하고 mo.set을 다시 불러, 입 벌림이 그 위에 얹히게 한다.
    2026-12-14 어려운 일 23: 케이만 → 표정 데이터(m.morph)가 있는 모든 인물(tools/characters/makehuman/expr_game.py로 넣음. 블랙레이·오크는 데이터가 없어 저절로 빠짐) */
-const kayFace={T:{'eyebrows-left-up':.45,'eyebrows-right-up':.45,'eye-left-slit':.5,'eye-right-slit':.5,'mouth-corner-puller':.6},M:null,G:null,talk:0,bl:0,n:3,s:-1,k:'',
+/* 상황별 표정(세리나표정2, 2026-12-15 사용자 선택, chars/face_expr.js): 대사가 나오면(line) 그 상황 묶음의 인물 표정을 약 3초(말하는 동안은 계속) 짓고 풂.
+   충돌·도착은 대사가 없어도 짧게 반응(show). 표정이 있는 동안 말할 때 값 T 대신 표정 값을 쓰고, 입 벌림은 표정 값과 목소리 중 큰 쪽 */
+const kayFace={T:{'eyebrows-left-up':.45,'eyebrows-right-up':.45,'eye-left-slit':.5,'eye-right-slit':.5,'mouth-corner-puller':.6},M:null,G:null,talk:0,bl:0,n:3,s:-1,k:'',E:null,ex:0,hold:0,op:0,
+  show(key,sec=3.2){try{if(!window.FACE_EXPR)return;const e=FACE_EXPR.get(heroLines.ch||'kay',FACE_EXPR.group(key));if(!e)return;if(this.E&&this.E.c!==e.c&&this.ex>.05){this.nx=e;this.hold=sec;return}this.E=e;this.nx=null;this.hold=sec}catch(e){}},
   init(M){this.M=M;this.G=null;if(!M.mo||!M.G.some(o=>o.mo))return;const o0=M.mo.o0,G=[];
     for(const o of M.G){if(!o.mo)continue;const a=o.g.attributes.position,body=a===M.mo.A,U=new Set();for(const k in o.mo)for(const i of o.mo[k].i)U.add(i);
       G.push({o,a,body,U:[...U],b:Float32Array.from(body?o0:a.array)})}this.G=G},
   tick(dt){const M=kayMouth.M;if(!M)return;if(M!==this.M||!this.G&&M.mo&&this.M0!==M.mo){this.M0=M.mo;this.init(M)}if(!this.G)return;
     this.talk+=((kayMouth.on?1:0)-this.talk)*Math.min(1,dt*8);if(this.talk<.003)this.talk=0;
+    this.hold-=dt;const xt=this.E&&!this.nx&&(this.hold>0||kayMouth.on&&this.hold>-6)?1:0;this.ex+=(xt-this.ex)*Math.min(1,dt*6);if(this.ex<.003){this.ex=0;if(this.nx){this.E=this.nx;this.nx=null}else if(!xt)this.E=null}
+    const ex=this.ex,XE=this.E;this.op=XE?XE.open*ex:0;
     let bl=0;this.n-=dt;if(this.s<0&&this.n<=0)this.s=0;if(this.s>=0){this.s+=dt;const u=this.s/.25;if(u>=1){this.s=-1;this.n=3+Math.random()*2}else{const x=u<.4?u/.4:1-(u-.4)/.6;bl=x*x*(3-2*x)}}
-    const tk=this.talk,W={};for(const k in this.T)W[k]=this.T[k]*tk;for(const sd of ['left','right']){W['eye-'+sd+'-closure']=bl;W['eye-'+sd+'-slit']=Math.min(1,(W['eye-'+sd+'-slit']||0)+.3*bl)}
-    const key=Math.round(tk*50)+','+Math.round(bl*50);if(key===this.k)return;this.k=key;const o0=M.mo.o0;
+    const tk=this.talk,W={};for(const k in this.T)W[k]=this.T[k]*tk*(1-ex);if(XE)for(const k in XE.w)if(k!=='mouth-open')W[k]=(W[k]||0)+XE.w[k]*ex;
+    for(const sd of ['left','right']){W['eye-'+sd+'-closure']=Math.min(1,(W['eye-'+sd+'-closure']||0)+bl);W['eye-'+sd+'-slit']=Math.min(1,(W['eye-'+sd+'-slit']||0)+.3*bl)}
+    const key=Math.round(tk*50)+','+Math.round(bl*50)+','+Math.round(ex*50)+(XE?XE.c:'');if(key===this.k)return;this.k=key;const o0=M.mo.o0;
     for(const E of this.G){const a=E.a.array,b=E.b;for(const i of E.U){const j=3*i;a[j]=b[j];a[j+1]=b[j+1];a[j+2]=b[j+2]}
       for(const k in W){const v=W[k],D=E.o.mo[k];if(!v||!D)continue;for(let q=0;q<D.i.length;q++){const j=3*D.i[q];a[j]+=D.d[3*q]*v;a[j+1]+=D.d[3*q+1]*v;a[j+2]+=D.d[3*q+2]*v}}
       if(E.body)for(const i of E.U){const j=3*i;o0[j]=a[j];o0[j+1]=a[j+1];o0[j+2]=a[j+2]}E.a.needsUpdate=true}
-    M.mo.set(M.mo.open,M.mo.round);
+    M.mo.set(Math.max(kayMouth.on?kayMouth.cur||0:0,this.op),kayMouth.on?kayMouth.cr||0:0);
     /* 눈 감을 때 눈꺼풀 빛(세리나표정1, 2026-12-14): 감긴 눈꺼풀 점이 뜬 눈 때 법선을 그대로 써서 갈색 얼룩처럼 어둡게 보이던 것 → 깜빡이는 동안만 몸 법선을 다시 계산해 눈 둘레 점에만 쓰고, 끝나면 되돌림 */
-    for(const E of this.G){if(!E.body)continue;const g=E.o.g,na=g.attributes.normal;if(!na)continue;if(!E.EU){const S=new Set();for(const k of ['eye-left-closure','eye-right-closure','eye-left-slit','eye-right-slit'])if(E.o.mo[k])for(const i of E.o.mo[k].i)S.add(i);E.EU=[...S];E.n0=Float32Array.from(na.array)}
-      const n=na.array;if(bl>.02){const t=new Float32Array(E.EU.length*3);g.computeVertexNormals();const m=g.attributes.normal.array;E.EU.forEach((i,k)=>{t[3*k]=m[3*i];t[3*k+1]=m[3*i+1];t[3*k+2]=m[3*i+2]});g.attributes.normal.array.set(E.n0);E.EU.forEach((i,k)=>{const j=3*i;g.attributes.normal.array[j]=t[3*k];g.attributes.normal.array[j+1]=t[3*k+1];g.attributes.normal.array[j+2]=t[3*k+2]});g.attributes.normal.needsUpdate=true;E.nd=1}
+    for(const E of this.G){if(!E.body)continue;const g=E.o.g,na=g.attributes.normal;if(!na)continue;if(!E.EU){E.EU=E.U;E.n0=Float32Array.from(na.array)}   /* 세리나표정2: 눈 둘레만 → 표정 점 전부(상황 표정도 빛이 맞게) */
+      const n=na.array;if(bl>.02||ex>.02){const t=new Float32Array(E.EU.length*3);g.computeVertexNormals();const m=g.attributes.normal.array;E.EU.forEach((i,k)=>{t[3*k]=m[3*i];t[3*k+1]=m[3*i+1];t[3*k+2]=m[3*i+2]});g.attributes.normal.array.set(E.n0);E.EU.forEach((i,k)=>{const j=3*i;g.attributes.normal.array[j]=t[3*k];g.attributes.normal.array[j+1]=t[3*k+1];g.attributes.normal.array[j+2]=t[3*k+2]});g.attributes.normal.needsUpdate=true;E.nd=1}
       else if(E.nd){g.attributes.normal.array.set(E.n0);g.attributes.normal.needsUpdate=true;E.nd=0}}}};
 window.__mouth={kayMouth,kayFace,kaySeat,say:k=>kaySay(k),ac:()=>AC};   // 시험용(tools/tests/mouth_game_shot.js)
 /* 글자 없이 목소리로만 하는 혼잣말(2026-12-03, 사용자 승인 목록 docs/KAY_LINES.md). 화면은 바꾸지 않는다.
@@ -6034,7 +6041,7 @@ function update(dt){
   if(FUEL)stepFuel(dt);
   if(TUNS.length)stepTunnel(dt);
   if(SKYL.stars||SKYL.aur)stepSkyLayers();
-  if(hit>6){shake=Math.min(1,hit/25);sfx('crash');if(hit>10)kayMurmur('crash',60)}
+  if(hit>6){shake=Math.min(1,hit/25);sfx('crash');if(hit>10){kayFace.show('crash',1.4);kayMurmur('crash',60)}}
 
   // 경찰
   spawnCD-=dt;
@@ -6062,7 +6069,7 @@ function update(dt){
   else if(player.stuckT>1&&(player.wnx||player.wnz)){const tx=-player.wnz,tz=player.wnx;let d=Math.sin(player.h)*tx+Math.cos(player.h)*tz;if(Math.abs(d)<.05)d=-(player.steer||0)||1;
     const sg=d>=0?1:-1,tg=Math.atan2(tx*sg+player.wnx*.25,tz*sg+player.wnz*.25);player.h=wrapA(player.h+wrapA(tg-player.h)*Math.min(1,dt*2.2))}   // 벽에서 살짝 떨어지는 쪽으로
   for(const t of traffic.concat(parked)){if(t.ghost>0)t.ghost-=dt;if(player.jamT>1.2&&!(t.ghost>0)&&(t.x-player.x)**2+(t.z-player.z)**2<30)t.ghost=1.5}
-  for(const t of traffic){const v=collidePair(player,t,true);if(v>6){shake=Math.max(shake,Math.min(.5,v/44));sfx('crash');if(v>10)kayMurmur('crash',60)}for(const p of police)collidePair(p,t,true)}
+  for(const t of traffic){const v=collidePair(player,t,true);if(v>6){shake=Math.max(shake,Math.min(.5,v/44));sfx('crash');if(v>10){kayFace.show('crash',1.4);kayMurmur('crash',60)}}for(const p of police)collidePair(p,t,true)}
 
   // 드리프트 점수
   if(Math.abs(player.lat)>3.6&&Math.abs(player.fwd)>9){driftScore+=Math.abs(player.lat)*dt*28;driftIdle=0;boost=Math.min(1,boost+dt*.05)}

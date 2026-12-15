@@ -346,7 +346,8 @@ body.fp #bHands{top:38%}
 
 <script src="../lib/three.min.js"></script>
 <script src="../lib/GLTFLoader.js"></script>
-<script src="kay.js?v=11"></script>
+<script src="../chars/face_expr.js?v=1"></script>
+<script src="kay.js?v=12"></script>
 <script src="vip.js?v=3"></script>
 <script src="dealer_shape.js"></script>
 <script src="meshopt_decoder.js"></script>
@@ -521,7 +522,8 @@ const SPECIAL_P=.3;// chance each special shows up on a visit (QS ?special=jack,
  for(const sp of SPECIAL){if(!(q.includes(sp.ch)||Math.random()<SPECIAL_P))continue;const c=GUESTS.filter(g=>g.sex===sp.sex&&!used.has(g));if(!c.length)continue;
   const g=c[Math.random()*c.length|0];used.add(g);Object.assign(g,{name:sp.name,v:sp.sv,body:sp.body,style:sp.style,L:sp.L,ch:sp.ch,file:null})}}
 // own lines for a special guest: same moment (the key the generic line came from), their own words
-function ownLine(g,S,t,set){const L=g&&g.L&&(set?g.L[set]:g.L);if(!L)return t;if(Array.isArray(S))return Array.isArray(L)?pick(L):t;for(const k in S)if(S[k].includes(t)&&L[k])return pick(L[k]);return t}
+// 세리나표정2(2026-12-15): 특별 손님이 자기 대사를 하면 그 순간(열쇠)에 맞는 표정을 짓는다(kay.js g.face, ../chars/face_expr.js)
+function ownLine(g,S,t,set){const L=g&&g.L&&(set?g.L[set]:g.L);if(!L)return t;const fc=k=>{try{g.fig&&g.fig.face&&g.fig.face(k)}catch(e){}};if(Array.isArray(S)){if(!Array.isArray(L))return t;fc(set);return pick(L)}for(const k in S)if(S[k].includes(t)&&L[k]){fc(k);return pick(L[k])}return t}
 GUESTS.forEach(g=>{if(g.ch){const f=makeKay(scene,{ch:g.ch});f.sex=g.sex;FIGS.push(f);g.fig=f}else g.fig=figure(g.file,g.sex);g.fig.visible=false});
 const BJ_TABLE={x:0,z:-6};
 const SEAT_A=[-.5,.5];// left, right stools (angle on the table)

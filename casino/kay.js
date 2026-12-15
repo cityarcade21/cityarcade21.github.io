@@ -63,7 +63,7 @@ function model(ch,want){ch=ch||'kay';const J=ch==='jack',PX=ch==='pixie',BR=ch==
    const hair=m.name==='hair',mat=new T.MeshLambertMaterial({map:t,skinning:true,side:m.ds?T.DoubleSide:T.FrontSide,transparent:!!m.alpha&&!hair,alphaTest:hair?.55:m.alpha?.35:0,depthWrite:!m.alpha||hair,emissive:KC.emi,emissiveMap:t});
    mat.color.setScalar(KC.bright);
    if(m.col){const c=[];for(const v of m.col)c.push(v,v,v);g.setAttribute('color',new T.Float32BufferAttribute(c,3));mat.vertexColors=true}
-   M.G.push({g,mat,order:m.order||0,cross:m.cross})}})))}
+   M.G.push({g,mat,order:m.order||0,cross:m.cross,mo:m.morph||null})}})))}
 function inst(M,g){
  const root=new T.Group(),g2=new T.Group();g2.scale.setScalar(KC.sc);
  let mn=1e9;for(const m of M.meshes)for(const q of m.pos)if(q[1]<mn)mn=q[1];g2.position.y=-mn*KC.sc+.01+(M.heel?M.heel.lift*10*KC.sc:0);root.add(g2);   /* heel.lift: Room1009 단위(몸 0.1배) → 몸 단위 ×10 */
@@ -76,6 +76,8 @@ function inst(M,g){
  for(const s of ['l','r']){const sg=s==='l'?1:-1,h=n=>new T.Vector3().fromArray(BD[n].head),kn=h('pinky_01_'+s).sub(h('index_01_'+s)).normalize();K.fk[s]=kn}
  K.palm={};for(const s of ['l','r']){const h=n=>new T.Vector3().fromArray(BD[n].head),f=h('middle_01_'+s).sub(h('hand_'+s)).normalize(),n=new T.Vector3().crossVectors(K.fk[s],f);if(s==='r')n.negate();n.addScaledVector(f,-n.dot(f)).normalize();K.palm[s]={inv:new T.Matrix4().makeBasis(f,n,new T.Vector3().crossVectors(f,n)).invert()}}
  fingers(K,0);
+ /* 상황별 표정(세리나표정2, 2026-12-15 사용자 선택, ../chars/face_expr.js): 표정 데이터(morph)가 있는 메시만. 블랙레이는 데이터가 없어 저절로 빠짐 */
+ K.ch=M.ch;K.FX=M.G.filter(o=>o.mo).map(o=>{const U=new Set();for(const k in o.mo)for(const i of o.mo[k].i)U.add(i);return {g:o.g,mo:o.mo,U:[...U],b:Float32Array.from(o.g.attributes.position.array)}});K.fx={E:null,nx:null,ex:0,hold:0,k:''};
  for(const o of M.G){const me=new T.SkinnedMesh(o.g,o.mat);me.frustumCulled=false;me.renderOrder=o.order;if(o.cross){me.visible=false;K.crossM.push(me)}g2.add(me);me.updateMatrixWorld(true);me.bind(skel,me.matrixWorld)}
  if(M.ch==='pixie'&&B.spine_03){   // 요정 날개 4장: 본편 index.html kayInst와 같은 모양(2026-12-11 요정12)
   const wm=new T.MeshBasicMaterial({color:0xdff6ff,transparent:true,opacity:.34,side:T.DoubleSide,depthWrite:false}),em=new T.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.75}),u=.95,wg=new T.Group();
@@ -191,12 +193,20 @@ function jig(K,dt,gain){
   _jv.subVectors(S.p,a);if(_jv.length()>m){_jv.setLength(m);S.p.copy(a).add(_jv);S.v.multiplyScalar(.5)}
   bn.position.copy(bn.parent.worldToLocal(R.localToWorld(_jv.multiplyScalar(gain||1).add(a))))}}
 // g.hand={s:'l'|'r',t:world target,p:elbow pole}: one arm reaches a point (VIP shoulder, 2026-12-07)
+// 표정 한 틀(입 벌림은 뺌: 카지노엔 입속을 그리는 mouth.js가 없어 벌리면 붉은 면만 보임): 0.17초쯤에 걸쳐 짓고 hold가 끝나면 풂. 바뀔 때만 점을 다시 쓰고, 표정 동안은 표정 점의 빛 방향도 다시 계산
+function faceTick(K,dt){const F=K.fx;if(!F||!K.FX.length)return;F.hold-=dt;const xt=F.E&&!F.nx&&F.hold>0?1:0;F.ex+=(xt-F.ex)*Math.min(1,dt*6);
+ if(F.ex<.003){F.ex=0;if(F.nx){F.E=F.nx;F.nx=null}else if(!xt)F.E=null}const ex=F.ex,E=F.E,key=Math.round(ex*50)+(E?E.c:'');if(key===F.k)return;F.k=key;
+ for(const X of K.FX){const a=X.g.attributes.position.array,b=X.b;for(const i of X.U){const j=3*i;a[j]=b[j];a[j+1]=b[j+1];a[j+2]=b[j+2]}
+  if(E&&ex){const W=E.w;for(const k in W)if(k!=='mouth-open'){const v=W[k]*ex,D=X.mo[k];if(!v||!D)continue;for(let q=0;q<D.i.length;q++){const j=3*D.i[q];a[j]+=D.d[3*q]*v;a[j+1]+=D.d[3*q+1]*v;a[j+2]+=D.d[3*q+2]*v}}}
+  X.g.attributes.position.needsUpdate=true;const na=X.g.attributes.normal;if(!na)continue;if(!X.n0)X.n0=Float32Array.from(na.array);
+  if(ex>.02){X.g.computeVertexNormals();const m=X.g.attributes.normal.array,t=X.U.map(i=>[m[3*i],m[3*i+1],m[3*i+2]]);m.set(X.n0);X.U.forEach((i,k)=>{m[3*i]=t[k][0];m[3*i+1]=t[k][1];m[3*i+2]=t[k][2]})}else na.array.set(X.n0);X.g.attributes.normal.needsUpdate=true}}
 window.makeKay=function(scene,o){o=o||{};
  const g=new T.Group();scene.add(g);g.legs=[{rotation:{x:0}},{rotation:{x:0}}];g.want='idle';g.speed=1;
  let K=null,lx=null,lz=null,sitK='';
  g.play=(n,sp)=>{g.want=n;if(sp!==undefined)g.speed=sp};
  g.mixer=null;
- g.ready=model(o.ch,o.fit).then(M=>{K=inst(M,g);g.K=K;g.mixer={update(dt){K.t=(K.t||0)+dt;if(K.wand)K.wand.visible=g.want!=='sit';
+ g.face=(key,sec=2.8)=>{if(!K||!K.FX.length||!window.FACE_EXPR)return;const e=FACE_EXPR.get(K.ch||'kay',FACE_EXPR.cgroup(key));if(!e)return;const F=K.fx;if(F.E&&F.E.c!==e.c&&F.ex>.05)F.nx=e;else{F.E=e;F.nx=null}F.hold=sec};
+ g.ready=model(o.ch,o.fit).then(M=>{K=inst(M,g);g.K=K;g.mixer={update(dt){K.t=(K.t||0)+dt;faceTick(K,dt);if(K.wand)K.wand.visible=g.want!=='sit';
    if(g.want==='sit'){const k=JSON.stringify(KSIT)+JSON.stringify(KSOFA)+JSON.stringify(g.cross||0)+g.seat+g.position.y+g.rotation.y+KC.sc;if(sitK!==k||K.mv>0){K.mv=0;sit(K,g);sitK=k;for(const me of K.crossM)me.visible=!!(g.cross&&g.seat!=null)}lx=null;jig(K,dt,.4);return}
    if(sitK){sitK='';for(const me of K.crossM)me.visible=false;K.B.hand_l.quaternion.identity();K.B.hand_r.quaternion.identity();fingers(K,0)}   // 일어서면 앉을 때 돌린 손목을 되돌린다(2026-12-07: 테이블에서 일어선 뒤 손바닥이 뒤를 향했음)
    const x=g.position.x,z=g.position.z;let sp=0;if(lx!==null&&dt>0)sp=Math.min(3,Math.hypot(x-lx,z-lz)/dt);lx=x;lz=z;
