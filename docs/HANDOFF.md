@@ -5,6 +5,13 @@
 
 
 
+## 댄스게임7 → "댄스게임8" 인수인계 (2026-12-15)
+- 브랜치 `claude/sweet-cerf-ya05l9`. 댄스게임7이 한 일(CHANGELOG "댄스게임7" 줄들): 댄스 손 네 가지 안어색(허리손 IK로 허리 옆·베스 K.hipK 1.15, 머리손 hx .13·베스 K.hd, UP 안 든 손 허리손·손가락 UPCU 20도, BOTH UP UP2A [.25,.65,.15]) → 0.462 배포·실제 주소 확인함. 주의: `tools/dance_sync_hips.py`를 다시 돌리면 hips.js의 이 수정이 덮임
+- 표정: 케이 A 새침 뺌. 케이에 자료실 표정(room1009/face_mh.js) 우와 A15·포즈 짓기 B01·아래 보고 감탄 B05·걱정 B11·무표정 B17 추가(사용자 선택 "15 23 27 33 39", 사용자가 본 1배 사진 그대로라 dance/index.html XP에 ÷1.5로 넣음, 입 값 1.2배·mouth-open은 open으로). **배포 아직**(이 커밋)
+- 도구(스크래치, 새 세션엔 없음): 손 모드 고정 20장 = 실제 dance/index.html을 시계 멈춰 열고 #start 누른 뒤 `front=..;P=nextParams(c);P.hands=H;dance(c,P)`, `tDance` 바꿔 찍음. 표정 사진 = `dance/_face.html?c=kay&file=hero_game.json&km=1&fy=-.01&fd=.45&L=...`(뷰포트 높이 넉넉히, 한글 글꼴 apt fonts-noto-cjk)
+- 사용자가 고르지 않은 것: 케이 WIND SKIRT 뒷모습(치마가 옆 조각만 남음, 원래 그런지 확인 안 함), 소리 넣은 점검 영상, 베스·세리나도 자료실 표정으로 바꿀지
+- 사용자에게 짧게 인사하고, 먼저 케이 표정 배포 요청 여부와 다음 할 일을 번호 보기(마지막 "전부 다 하기")로 물어 시작
+
 ## 세리나표정2 (2026-12-15)
 - 브랜치 `claude/epic-brown-iv1qqt`. 상황별 표정을 본게임·Room1009·카지노에 넣음(CHANGELOG "세리나표정2"). 표 `chars/face_expr.js`(MAP 인물별 8칸 = 출발·인사, 신남·속도, 도착·성공, 충돌, 쫓김·위험, 늦음, 비·눈·밤, 짐·문 / KEY 본게임 대사 열쇠 → 묶음 / CKEY 카지노 열쇠 → 묶음). 시안 face_plan 1~4(스크래치, 사용자 승인)
 - **올드킹은 사용자 요청으로 모든 곳에서 뺌 → 나중에 다시 넣음**(MAP에 odin 줄 추가 + chars/odin/odin_game.json에 `UNITS=all expr_game.py` 후 `expr_seal.js odin`). 블랙레이·오크는 얼굴 데이터 없음
