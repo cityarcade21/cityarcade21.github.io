@@ -100,7 +100,9 @@ look(1,S_[9]+0.2,A([-0.6,0.5,0.4]),0.5); look(2,S_[9]+0.3,A([-0.6,0.5,0.4]),0.5)
 KSIT={'spine_01':[0,1,0.0],'spine_02':[0,1,0.05],'spine_03':[0,1,0.1],'neck_01':[0,1,-0.1],'head':[0,1,-0.35],
  'thigh_l':[0.16,0.45,0.88],'calf_l':[0.05,-0.88,0.45],'foot_l':[0.05,-0.4,0.9],'thigh_r':[-0.16,0.45,0.88],'calf_r':[-0.05,-0.88,0.45],'foot_r':[-0.05,-0.4,0.9],
  'upperarm_l':[0.3,-0.55,0.78],'lowerarm_l':[-0.15,0.05,1],'hand_l':[-0.3,-0.3,0.9],'upperarm_r':[-0.3,-0.55,0.78],'lowerarm_r':[0.15,0.05,1],'hand_r':[0.3,-0.3,0.9]}
-KSIT.update(json.loads(os.environ.get('KSITX','{}'))); KH=json.loads(os.environ.get('KHANDS','["relax","relax"]'))
+# 극장10 사용자 선택: 무릎 모으고 두 손 깍지 껴 무릎 위(예전 자세는 다리가 벌어지고 손이 가랑이 쪽으로 늘어져 어색)
+KSIT.update({"thigh_l":[0.03,0.58,0.81],"calf_l":[0.0,-0.9,0.42],"thigh_r":[-0.03,0.58,0.81],"calf_r":[0.0,-0.9,0.42],"upperarm_l":[0.1,-0.4,0.91],"lowerarm_l":[-0.45,0.2,0.87],"hand_l":[-0.7,0.0,0.7],"upperarm_r":[-0.1,-0.4,0.91],"lowerarm_r":[0.45,0.2,0.87],"hand_r":[0.7,0.0,0.7]})
+KSIT.update(json.loads(os.environ.get('KSITX','{}'))); KH=json.loads(os.environ.get('KHANDS','["soft","soft"]'))
 # ---------- 카메라 (시작, 끝, 카메라 시작, 끝, 목표 시작, 끝, 화각 시작, 끝) ----------
 def hd(i,dy=0,at=0): q=place(at); return np.array([q[i][0],FACEH[i]+dy,q[i][1]])
 def ring(i,deg,dist,dy,at=0):   # 사람 i 앞 방향에서 deg만큼 돈 자리
