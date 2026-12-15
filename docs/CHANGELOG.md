@@ -1367,3 +1367,4 @@
 - 2026-12-15 세리나 표정 안어색(댄스게임8): 비키니 몸(chars/ember/bikini_game.json, 댄스 세리나 새 옷 전부·본게임 비키니)이 얼굴을 다르게 줄여 눈꺼풀 점이 빠져 눈이 다 안 감기던 것 → 제복 몸 얼굴 면을 옮겨 붙임(tools/characters/makehuman/head_swap.py <받을> <줄> 7.0, 이음매 구멍 없음 확인). 댄스 세리나 입속 색 sRGB(dance/index.html FXN), 표정 바꿀 때 눈 둘레 법선 다시 계산(Face.norm). 시안 페이지 _face.html에 srgb·nm 추가, 홀수 칸 빈 자리 배경색
 - 2026-12-15 댄스 세리나 눈썹 B(댄스게임8 사용자 선택): 눈썹 판 안쪽 .035 올림 + 표정 눈썹 unit 2배(dance/index.html BROW, 댄스 화면만. _face.html lift·bm)
 - 2026-12-15 댄스 세리나 표정 법선 고침(댄스게임8): 감은 눈 둘레 네모 얼룩 → dance/facenorm.js(이음매 점 묶고 쉬는 얼굴과의 차이만 더함), _face.html hide 추가
+- 2026-12-15 댄스 세리나 눈썹 A·웃음 C(댄스게임8 사용자 선택): B는 울상이라 안쪽 .02·안쪽 올림 unit 1배·나머지 눈썹 2배로, 입꼬리·볼 올리는 smile-up unit(dance/facenorm.js addSmile .55·.2, 입꼬리 당김 1.5배+기본 .12). dance/index.html BROW
