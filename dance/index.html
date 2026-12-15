@@ -255,7 +255,13 @@ let girls={},cur=null;   // girls: 등장 화면의 셋, cur: 지금 춤추는 �
 function clearStage(){for(const k in girls)S.remove(girls[k].root);if(cur){Face.reset(cur.K);S.remove(cur.K.root)}}
 // ---------- 음악(박자 = 춤 속도) ----------
 let AC=null,mus=null;
-function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+/* 아이폰 무음 스위치가 켜져 있어도 음악이 나오게(2026-12-15 댄스게임9: 사용자 "음악이 안 나오는 것 같다"): audioSession playback(iOS 17+), 옛 iOS는 소리 없는 audio 태그를 같이 틀어 재생 모드로 바꿈. 앱을 나갔다 오면 다시 켬 */
+let silentEl=null;function unlockIOS(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  if(!silentEl){try{const n=800,b=new ArrayBuffer(44+n),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);for(let i=0;i<n;i++)v.setUint8(44+i,128);
+    silentEl=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));silentEl.loop=true;silentEl.setAttribute('playsinline','');const r=silentEl.play();if(r&&r.catch)r.catch(()=>{})}catch(e){}}}
+function audio(){unlockIOS();if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state!=='running'&&AC.state!=='closed')AC.resume();return AC}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AC&&AC.state!=='running'&&AC.state!=='closed')AC.resume().catch(()=>{})});
+for(const ev of ['touchend','click'])document.addEventListener(ev,()=>{if(AC&&AC.state!=='running'&&AC.state!=='closed')AC.resume().catch(()=>{})},{passive:true});
 /* 음악: 춤마다 다른 곡(2026-12-13 사용자 "넥스트 누르면 배경음악도 바뀌게"). 6곡을 섞어 돌림(같은 곡이 연달아 나오지 않음).
    박자 = 엉덩이 한쪽 치기(메인 게임 박자 .55Hz × 속도 × 2), 16분음표 16칸 = 한 마디. k 킥·s 스네어(손뼉)·h 닫힌 하이햇·o 열린 하이햇: 칸마다 0/1, b 베이스(반음, null 쉼), l 리드 아르페지오(반음), r 기준음 Hz */
 const SONGS=[
