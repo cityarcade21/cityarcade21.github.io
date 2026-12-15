@@ -8,10 +8,10 @@ module.exports=(cam,W12)=>[
  {id:'a02',say:[['a02',.25]],cam:cam(1,13.8,31,0,12.7,16,28),push:.1,people:[['pixie','peace',0,16,-6,{face:.7}]]},
  // 3 두 명: 베스가 픽시 앞으로 끼어듦
  {id:'a03',react:[['pixie','shrug','e-.3']],say:[['a03',.3]],cam:cam(0,11.5,52,0,10,16,30),push:.08,people:[
-   ['bess','vogue',-2.8,16,20,{face:.5}],['pixie','angry',3.5,16.5,-8,{face:.3}]]},
+   ['bess','vogue',-2.8,16,20,{face:.5}],['pixie','angry',3.5,16.5,-8,{face:.3,up:-10,spine:[-6,0,0],chin:0}]]},
  // 4 후방: 세리나 등 너머로 다투는 둘
  {id:'a04',say:[['a04',.3]],cam:cam(6,15,-8,-1,12,20,36),push:.06,people:[
-   ['ember','folded',3,9.2,0,{face:0}],['bess','angry',-3,22,180,{face:0}],['pixie','point',1.5,23,180,{face:0}]]},
+   ['ember','folded',3,9.2,0,{face:0}],['bess','angry',-3,22,180,{face:0,up:-10,spine:[-6,0,0],chin:0}],['pixie','point',1.5,23,180,{face:0}]]},
  // 5 픽시 눈 시점: 세리나가 몰래 속삭임
  {id:'a05',pov:1,say:[['a05',.25]],cam:cam(0,13,33,0,13.8,18,34),push:.1,people:[['ember','wink',0,18,0,{face:.6}]]},
  // 6 전신: 픽시 깡충

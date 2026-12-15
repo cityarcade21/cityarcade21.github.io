@@ -103,7 +103,7 @@ const SETUP=async({C,specs,moods,mouth,NAME,COL,HI,LIVE,CHIN0})=>{const G=__GP,T
  // 릴스 안전 영역(2026-12-13 사용자 "릴스영역주의"): 오른쪽 버튼 자리(x 890~1080)를 피해 화면 가운데를 x 475(안전 영역 가운데)로 옮김 = 65px 왼쪽
  G.cam.setViewOffset(innerWidth,innerHeight,65*innerWidth/1080,0,innerWidth,innerHeight);
  // 턱 내리기(2026-12-15 비키니11, 사용자 "너무 다들 고개를 들고 있음"): 모든 인물 고개를 CHIN도 숙임(+가 숙임). 컷 옵션 chin, 시험 CHIN 환경변수
- const CHS=[5,9,13],CHIN_=P=>C.chin!=null?C.chin:CHIN0!=null?CHIN0:CHS[[...P.o.id+C.id].reduce((a,c)=>a*31+c.charCodeAt(0),3)%3];   // 사용자 "2 3 4 각각 다양하게": 인물·컷마다 5·9·13도 중 하나
+ const CHS=[5,9,13],CHIN_=P=>P.o.chin!=null?P.o.chin:C.chin!=null?C.chin:CHIN0!=null?CHIN0:CHS[[...P.o.id+C.id].reduce((a,c)=>a*31+c.charCodeAt(0),3)%3];   // 사용자 "2 3 4 각각 다양하게": 인물·컷마다 5·9·13도 중 하나
  const IDLE=C.idle!=null?C.idle:LIVE,BLINK=LIVE&&C.blink!==0,yawOf=P=>P.K.root.rotation.y;
  // 탄력(2026-12-14 사용자 "작게 천천히 자연스럽게 탄력있게"): 늦게 따라와 7%쯤 넘쳤다가 돌아옴
  // 시선 대상(2026-12-15 비키니11, 사용자 "a15에서 베스·케이가 세리나 대신 픽시를 보게"): 컷 옵션 lookAt:'pixie' → 그 인물 말고는 모두(말하는 사람 포함) 그 인물을 봄
@@ -175,7 +175,7 @@ const SETUP=async({C,specs,moods,mouth,NAME,COL,HI,LIVE,CHIN0})=>{const G=__GP,T
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  const fr=path.join(SP,'f');fs.mkdirSync(fr);if(SHOTS)fs.mkdirSync(OUT,{recursive:true});let fi=0;const shots=[];
  for(const C of CUTS){const N=Math.round(C.dur*FPS);if(ONLY&&!ONLY.includes(C.id)){fi+=N;continue}
-  const people=[],specs=[],moods=[];for(const [id,p0,x,z,yaw,o,ks] of C.people){const s0=pp(id,p0,x,z,yaw,o);people.push(s0);moods.push([[0,MOODOF(p0)],...(ks||[]).map(([t,pn])=>[t,MOODOF(pn)])]);specs.push([[0,s0],...(ks||[]).map(([t,pn,ko])=>[t,pp(id,pn,x,z,yaw,ko?{...o,...ko}:o)])])}
+  const people=[],specs=[],moods=[];for(const [id,p0,x,z,yaw,o,ks] of C.people){const s0=pp(id,p0,x,z,yaw,o);if(o.chin!=null)s0.chin=o.chin;people.push(s0);moods.push([[0,MOODOF(p0)],...(ks||[]).map(([t,pn])=>[t,MOODOF(pn)])]);specs.push([[0,s0],...(ks||[]).map(([t,pn,ko])=>[t,pp(id,pn,x,z,yaw,ko?{...o,...ko}:o)])])}
   const sc={stage:'pool',seat:C.seat,props:C.props,cam:C.cam,swim:1,title:'',nofloor:true,people:people.map(o=>({w:{fin:7,fins:null},...o,ik:o.ik||{}}))};
   const p=await b.newPage({viewport:{width:540,height:960},deviceScaleFactor:2});p.on('pageerror',e=>console.log('ERR',C.id,e.message));p.on('console',m=>{if(/mouth|ERR/.test(m.text()))console.log(C.id,m.text())});
   await p.addInitScript(s=>{window.__scene=s},sc);await p.goto(`http://127.0.0.1:${PORT}/tools/characters/group_photo.html`);
