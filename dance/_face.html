@@ -6,8 +6,8 @@ h1{font-size:20px;text-align:center;padding:10px 0 6px;color:#ff5fb8;letter-spac
 const Q=new URLSearchParams(location.search),FY=+(Q.get("fy")||.03),FD=+(Q.get("fd")||.3),KM=+(Q.get("km")||1.5),c=Q.get('c'),file=Q.get('file'),L=JSON.parse(decodeURIComponent(Q.get('L')));
 document.getElementById('h').textContent=Q.get('title');
 (async()=>{const M=await Dance.load(c,file,null),g=document.getElementById('g'),W=390,H=150*Math.ceil(L.length/2);
- const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(devicePixelRatio);R.setSize(W,H);R.outputEncoding=THREE.sRGBEncoding;R.setScissorTest(true);R.domElement.style.top=g.offsetTop+'px';document.body.appendChild(R.domElement);
- const bodyO=M.G.find(o=>o.name==='body'),mo=Mouth.setup(M,bodyO.g,null,{id:c}),o0=Float32Array.from(mo.o0);
+ const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(devicePixelRatio);R.setSize(W,H);R.outputEncoding=THREE.sRGBEncoding;R.setClearColor(0x2a0d4a,1);R.clear();R.setScissorTest(true);R.domElement.style.top=g.offsetTop+'px';document.body.appendChild(R.domElement);
+ const bodyO=M.G.find(o=>o.name==='body'),mo=Mouth.setup(M,bodyO.g,null,{id:c,srgb:+(Q.get('srgb')||0)}),NM=+(Q.get('nm')||0),o0=Float32Array.from(mo.o0);
  const GS=M.G.map(o=>({o,m:M.meshes.find(x=>x.name===o.name&&x.morph),p0:o.g.attributes.position.array.slice()})).filter(x=>x.m);
  for(let i=0;i<L.length;i++){const [lab,nm,w]=L[i],d=document.createElement('div');d.className='cell';d.innerHTML='<b>'+lab+'</b><i>'+nm+'</i>';g.appendChild(d);
   const sc=new THREE.Scene();sc.background=new THREE.Color(0x2a0d4a);sc.add(new THREE.AmbientLight(0xffffff,.65));const dl=new THREE.DirectionalLight(0xffffff,.7);dl.position.set(3,6,10);sc.add(dl);
@@ -16,6 +16,8 @@ document.getElementById('h').textContent=Q.get('title');
    for(const k in w){const U=m.morph[k],v=Math.min(1,w[k]*KM);if(!U||!v)continue;for(let j=0;j<U.i.length;j++){const q=U.i[j]*3;a[q]+=U.d[3*j]*v;a[q+1]+=U.d[3*j+1]*v;a[q+2]+=U.d[3*j+2]*v}}
    if(!body)o.g.attributes.position.needsUpdate=true}
   mo.set(w.open||0,w.round||0);
+  if(NM){const g=bodyO.g,U=g.userData,na=g.attributes.normal;if(!U.EU){const S=new Set(),bm=GS.find(x=>x.o===bodyO).m;for(const k of ['eye-left-closure','eye-right-closure','eye-left-slit','eye-right-slit'])if(bm.morph[k])for(const i of bm.morph[k].i)S.add(i);U.EU=[...S];U.n0=Float32Array.from(na.array)}   // 댄스 화면 Face.norm과 같음(nm=1)
+   const t=new Float32Array(U.EU.length*3);g.computeVertexNormals();const m=g.attributes.normal.array;U.EU.forEach((i,k)=>{t[3*k]=m[3*i];t[3*k+1]=m[3*i+1];t[3*k+2]=m[3*i+2]});m.set(U.n0);U.EU.forEach((i,k)=>{m[3*i]=t[3*k];m[3*i+1]=t[3*k+1];m[3*i+2]=t[3*k+2]});g.attributes.normal.needsUpdate=true}
   K.root.updateMatrixWorld(true);const hp=new THREE.Vector3();K.B.head.getWorldPosition(hp);const h=K.top-K.bot;
   const cam=new THREE.PerspectiveCamera(22,195/150,.1,200);cam.position.set(hp.x,hp.y+h*FY,hp.z+h*FD);cam.lookAt(hp.x,hp.y+h*FY,hp.z);
   const x=(i%2)*195,y=H-((i/2|0)+1)*150;R.setViewport(x,y,195,150);R.setScissor(x,y,195,150);R.render(sc,cam)}
