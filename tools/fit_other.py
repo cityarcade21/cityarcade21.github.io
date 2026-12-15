@@ -117,7 +117,8 @@ for n in NS:
       while t<len(hid) and hid[t]:t+=1
       H+=[int(s),int(t-s)]
     else:t+=1
-  J={'shape':f'mh{n}','meshes':ms,'hide':H,'noBase':CFG['noBase'],'heel':O.get('heel'),'base':CFG['base']}
+  J={'shape':f'mh{n}','meshes':ms,'hide':H,'noBase':CFG['noBase']+(['tiara'] if ch=='bess' and n=='674' else []),   # 베스 후드 카디건만 티아라 벗김(2026-12-15 사용자 요청)
+       'heel':O.get('heel'),'base':CFG['base']}
   json.dump(J,open(f'{OUT}mh{n}.json','w'),separators=(',',':'))
   it=dict(KL[f'mh{n}']);lst.append(it)
   for h in it.get('heels',[]):shutil.copy('chars/kay/outfits/'+h,OUT+h)

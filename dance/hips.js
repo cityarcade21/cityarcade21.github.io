@@ -62,7 +62,8 @@ function kayShake(K,w,dt){
   let ru=0;if(c.rel&&!F){e=Math.min(1,t*4,w.hs/c.rel);if(c.rm&&w.hs<c.rel){ru=1-e;e=1-Math.max(0,(ru-.55)/.45)**1.5}}   // rm: 내리는 길(1 뒷머리→목 뒤, 2 귀 옆→가슴 앞, 3 목 옆→어깨). ru 0→1 동안 손 목표를 길 따라 옮기고 뒤쪽 45%에서 팔을 놓음(2026-12-13)
   const RP={1:[[.1,-.06,-.13],[.11,-.2,-.09]],2:[[.15,-.02,.02],[.13,-.24,.16]],3:[[.15,-.1,-.04],[.17,-.26,0]]}[c.rm];   // rel: 팔은 끝나기 rel초 전부터 천천히 내림(0.25초에 확 벌어지며 내려가던 것 고침, 2026-12-13)
   const H=c.hand,mix=(a,b)=>[a[0]*e+b[0]*(1-e),a[1]*e+b[1]*(1-e),a[2]*e+b[2]*(1-e)];
-  if(H==='hip'){aimBone(K,'upperarm_r','lowerarm_r',[-.55,-.8,-.2],e);aimBone(K,'lowerarm_r','hand_r',[.85,-.35,.2],e);aimBone(K,'upperarm_l','lowerarm_l',[.55,-.8,-.2],e);aimBone(K,'lowerarm_l','hand_l',[-.85,-.35,.2],e)}
+  if(H==='hip'){const hz=window.HIPZ??.12,ux=window.HIPUX??.55;   // hz .2→.12: 손끝이 허리 옆 옷을 뚫고 점으로 비침(칵테일 드레스, 2026-12-15 댄스게임6)
+  aimBone(K,'upperarm_r','lowerarm_r',[-ux,-.8,-.2],e);aimBone(K,'lowerarm_r','hand_r',[.85,-.35,hz],e);aimBone(K,'upperarm_l','lowerarm_l',[ux,-.8,-.2],e);aimBone(K,'lowerarm_l','hand_l',[-.85,-.35,hz],e)}
   else if(H==='knee'){aimBone(K,'upperarm_r','lowerarm_r',[-.12,-.75,.65],e);aimBone(K,'lowerarm_r','hand_r',[.05,-.95,.3],e);aimBone(K,'upperarm_l','lowerarm_l',[.12,-.75,.65],e);aimBone(K,'lowerarm_l','hand_l',[-.05,-.95,.3],e)}
   else if(H==='kik'||H==='head'){   // 팔 두 마디 IK. kik: 손으로 무릎 짚기(무릎 위 ku·바깥 ko·앞 kf m, 팔꿈치 바깥 뒤로) / head: 두 손으로 뒷머리 잡기(머리 뼈에서 옆 hx·위 hy·뒤 hz m, 팔꿈치 옆으로 활짝)
     K.root.updateMatrixWorld(true);const ri=_hq2.copy(K.root.quaternion).invert(),[S,E,T,N,P,X]=_kik,bd=v=>[v.x,v.y,v.z];
@@ -76,7 +77,8 @@ function kayShake(K,w,dt){
       P.set(sg,H==='head'?.25:-.3,H==='head'?.1:-.4).applyQuaternion(K.root.quaternion);P.addScaledVector(N,-P.dot(N)).normalize();E.copy(S).addScaledVector(N,a).addScaledVector(P,h);T.copy(S).addScaledVector(N,D);
       aimBone(K,'upperarm_'+sd,'lowerarm_'+sd,bd(X.subVectors(E,S).applyQuaternion(ri)),e);aimBone(K,'lowerarm_'+sd,'hand_'+sd,bd(X.subVectors(T,E).applyQuaternion(ri)),e);
       if(H==='head'&&B['middle_01_'+sd]){if(c.palm)palmOn(K,sd,sg,c,ru>0?e*Math.max(0,1-ru*1.4):e);else aimBone(K,'hand_'+sd,'middle_01_'+sd,[-sg,.15,-.35],e)}}}   // 손끝은 머리 가운데로(깍지) / palm: 손바닥을 펴서 뒤통수에 댐
-  else if(H==='up'){aimBone(K,'upperarm_r','lowerarm_r',[-.35,.9,.1+.15*s],e);aimBone(K,'lowerarm_r','hand_r',[.3,.95,0],e);aimBone(K,'upperarm_l','lowerarm_l',[.55,-.8,-.2],e);aimBone(K,'lowerarm_l','hand_l',[-.85,-.35,.2],e)}
+  else if(H==='up'||H==='up2'){const two=H==='up2';if(window.AUTOCL!==0&&B.clavicle_r){const AC=window.AUTOCL||[-30,.35,28],ud=[-.35,.9,.1+.15*s],el=Math.asin(ud[1]/Math.hypot(...ud))/DEG,cc=Math.max(0,Math.min(AC[2],(el-AC[0])*AC[1]))*e;if(cc>.5){B.clavicle_r.quaternion.multiply(q.setFromAxisAngle(_kZ,-cc*DEG*(window.CLS??1)));if(two&&B.clavicle_l)B.clavicle_l.quaternion.multiply(q.setFromAxisAngle(_kZ,cc*DEG*(window.CLS??1)));K.root.updateMatrixWorld(true)}}   // 든 팔 쇄골 자동 올림(감독11·신체오류수정1 AUTOCL): 어깨가 따라 올라가 재킷 어깨선이 패이지 않게(2026-12-15 댄스게임6)
+    aimBone(K,'upperarm_r','lowerarm_r',[-.35,.9,.1+.15*s],e);aimBone(K,'lowerarm_r','hand_r',[.3,.95,0],e);if(two){aimBone(K,'upperarm_l','lowerarm_l',[.35,.9,.1-.15*s],e);aimBone(K,'lowerarm_l','hand_l',[-.3,.95,0],e)}else{aimBone(K,'upperarm_l','lowerarm_l',[.55,-.8,-.2],e);aimBone(K,'lowerarm_l','hand_l',[-.85,-.35,.2],e)}}   // up2: 두 손 다 위로(2026-12-15 사용자 요청)
   K.root.updateMatrixWorld(true);
 }
 /*SYNC-END*/
@@ -87,6 +89,10 @@ function prep(K){if(K.g2)return;const B=K.B;
   for(const s of ['l','r'])K.fk[s]=v1.copy(B['pinky_01_'+s].position).sub(B['index_01_'+s].position).normalize().clone()}
 function pose(K,t,P,dur,fit){prep(K);K.root.traverse(o=>{if(o.isBone)o.quaternion.identity()});K.B.pelvis.position.set(K.px,K.py,K.B.pelvis.position.z);if(window.Dance)Dance.stand(K,0);const w={hs:Math.max(0,dur-t),hst:t};
   const base=(fit==='dress'?HIPS.cd:HIPS.c),c=Object.assign({},base,{f:.55*(P.speed||1.5),k:1+3*(P.bounce==null?.5:P.bounce)});
+  /* 새 요소(2026-12-15 댄스게임5 사용자 "전부 다 하기", 값은 모두 무작위): sway 0~1 좌우 폭(기본 폭의 .5~1.6배), drop 0~1 무릎 굽힘(15~50도),
+     twist 0~1 허리 비틀기(0~16도), flow 0~1 끈적함(.5 아래 부드럽게 이어짐 els 3, 위는 박마다 탁 끊김 els 2), hands 'head'|'hip'|'knee'|'up' 손 위치 */
+  const lp=(a,b,x)=>a+(b-a)*x;if(P.sway!=null)c.sw=base.sw*lp(.5,1.2,P.sway);if(P.drop!=null)c.sq=lp(15,50,P.drop);if(P.twist!=null)c.tw=lp(0,16,P.twist);
+  if(P.flow!=null){c.els=P.flow<.5?3:2;if(c.els===2){c.dmp=lp(8,5,(P.flow-.5)*2);c.osc=3}}   /* 2026-12-15 댄스게임6 사용자 선택: 동작 과함 → sway 최대 1.6→1.2배, flow 튕김 넘침 최대 47%→약 19%(dmp 7~3→8~5, osc 4→3) */if(P.hands)c.hand=P.hands;
   window.__hf=null;const keep=HIPS.c,keepD=HIPS.cd;HIPS.c=c;HIPS.cd=c;try{kayShake(K,w,1/60)}finally{HIPS.c=keep;HIPS.cd=keepD}
   K.root.position.y=(K.y0||0)+(K.heel?K.heel.lift/.11:0)}
 window.DanceHips={pose,HIPS,prep};

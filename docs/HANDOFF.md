@@ -24,6 +24,26 @@
 - 결말 후보 10개(A~J, 비키니9 답변): A 집계 담당 픽시(만듦) / B 편집자 개입 / C 시청자가 범인 / D 동점 결승 / E 1등 상품 / F 투표 무효 / G 셀프 카메라 탈취 / H 아무도 투표 안 함 / I 사회자 1등 / J 2편 예고 속임수
 - 새 컨테이너 준비(다시 만들 때): `_swim` 4명 = HANDOFF 비키니6 절 + CHANGELOG 비키니7 줄 순서(하위 작업 Opus로 약 7분, 베스 make_all.sh 재료를 세리나·픽시가 같이 씀, 머리 nid 1677), pip `scipy kokoro-onnx soundfile`, kokoro 모델 두 파일(github.com/thewh1teagle/kokoro-onnx 릴리스 model-files-v1.0). 목소리 승인 전 스샷은 임시 소리(사인파 0.32초/단어)로 찍음. **사용자 규칙: 목소리는 스샷 승인 뒤**
 - **비키니10이 할 일**: 사용자에게 다음 할 일을 번호로 묻기 — 1 I-A 영상 보고 고칠 컷 번호 알려 주기 / 2 다른 결말(B~J)로 같은 34초 다양한 샷 판 만들기 / 3 스토리 E·F도 같은 방식으로 / 4 배포 요청 / 5 전부 다 하기
+## K표정개선2 → "케이표정3" 인수인계 (2026-12-14, 사용자 요청 "케이표정3에서 이어서")
+- 브랜치 `claude/dreamy-brown-anws1u` @ 이 문서를 올린 커밋. 자산3 패치(표정 43개 face_mh.js·머리 hair_lib·옷 cloth_lib) 받음
+- 한 일: Room1009 케이가 한마디·방 안 대사 끝에 웃음 A(`FACE.SET.smile`)로 약 1초 웃고 풂(`smileEnd`, index.html 205줄 근처). 흐뭇한 웃음(A16)을 넣었다가 사용자 "웃음이상한데" → 웃음 A로 바꿈. 배포 요청 39ca4f2(배포 세션 session_01CejgdBMB12DMDaFzW4JBMx), 실제 주소 확인은 아직
+- 다른 인물 게임 말할 때 눈·눈썹(케이와 같은 B + 깜빡임)은 어려운 일 23(Fable)에 넘김: 게임 모델 중 표정 morph는 chars/kay/hero_game.json(17개)뿐. 블랙레이·오크는 뺌. 그 세션이 같은 브랜치에 8ee8dcf(expr_game.py, kayFace 일반화)로 올림 — 배포·실제 주소 확인 여부는 CHANGELOG로 확인
+- **케이표정3 할 일(사용자 선택 2)**: 웃을 때 입꼬리 양끝에 보이는 흰 줄 없애기. 입꼬리 당김(mouth-corner-puller)을 쓰는 모든 웃음(웃음 A·A16·후보 모두)에서 입꼬리 안쪽 이가 비쳐 흰 줄로 보임. 방법: 웃을 때 입꼬리 쪽 이(teeth2.jpg/이 재질)를 어둡게 하거나 이 점을 안으로 넣기 등. 고친 뒤 3~4개 후보를 한 장에(390×844, 배율 2, 파일 이름에 한국 시간) 보여 주고 고르게
+- 얼굴 사진 찍는 법: Room1009 `?dbg&outfit=slip_01`, K.start() 뒤 `K.fc=true;R9.FACE.w={...};R9.FACE.apply()`, 카메라는 머리뼈 위치로 `K.cam={d:z+.76,y:y+.015,ly:y-.005}`. 후보 값은 `Object.assign(R9.FACE.SET,{...})`로 끼워 넣음
+- **댄스 케이 짧은 옷 구멍(어려운 일 23, 2026-12-14 끝, 배포 요청함)**: 원인은 살 조각(skin)을 여러 옷에서 모은 것 — 조각마다 그 옷에 덮인 자리가 잘려 있어 속옷만 입으면 허리띠 높이·엉덩이 아래가 빔. `tools/dance_mh_fits.py`가 이제 고해상도 케이 몸(room1009/outfits/base.json)에서 게임 몸에 없는 자리(티셔츠·반바지 밑)를 통째로 떠서 씀(6445점). 뒤모습 확인: mh23·mh674·mh295·mh2762·mh3440·mh246. 앞모습은 따로 찍지 않음
+
+## 댄스게임5 → "댄스게임6" 인수인계 (2026-12-15)
+- 브랜치 `claude/sweet-cerf-ya05l9`. 댄스게임5가 한 일(CHANGELOG "댄스게임5" 줄들, 대부분 배포·실제 주소 확인함): 춤 90초, NEXT FIT = 옷·7개 값·음악·표정 모두 무작위, 음악 24곡, 파비콘(사용자 사진), 표정(dance/index.html `XP`·`Face`: 베스 E·D·G·I·J, 케이 A·I, 세리나 C·I, 시안 페이지 `dance/_face.html`), 새 춤 요소 SWAY·DROP·TWIST·FLOW·HANDS(hips.js) + 막대 7개 패널, 아무 버튼 누르면 전체 화면, 가슴·엉덩이 출렁임(`danceJig`, 세리나 가슴·세 사람 엉덩이 뼈는 dance.js `softBones`가 불러올 때 더함), 빈티지 드레스 부츠·밑단, 우주선 제복 허리(`tools/waist_tuck.py`), 베스 후드면 티아라 벗김, JACKET & BRA 댄스에서 뺌, OFF-SHOULDER KNIT 본게임·카지노·댄스·Room1009에서 삭제, 잭 셔츠 어깨 고침(어려운 일 23 브랜치에서 셔츠만 가져옴)
+- **배포 확인 아직**: 마지막 요청 커밋 e0c79bab(가슴 흔들림 50% `JG.g .5`, 잭 셔츠 `chars/jack/outfits/suit.json`). 실제 주소 https://cityarcade21.com/dance/ 에서 `pel:.4,g:.5,`가 보이는지, 잭 셔츠 파일이 저장소와 같은지 확인
+- 사용자가 고르지 않은 것: 픽시는 댄스에 넣지 않음(어린 인물), 딥다크 취소. 세리나 속옷(mh23)에서 가슴 끝 작은 구멍(원래 흠). 댄스 js에 `?v=` 캐시 번호 없음
+- 사용자에게 짧게 인사하고 다음 할 일을 번호 보기로 물어 시작
+
+## 댄스게임4 → "댄스게임5" 인수인계 (2026-12-15)
+- 브랜치 `claude/sweet-cerf-ya05l9`. 댄스게임4가 한 일(모두 배포 요청함): ① 케이 롱드레스 댄스 종아리 깨짐 고침(0.427, dance.js longW + `_cut`) ② 댄스 베스·세리나에 케이 새 옷 17벌씩(0.429, chars/<bess|ember>/outfits/dance_list.json) ③ 카지노 특별 손님 베스·세리나(0.430, casino/index.html SPECIAL·casino/kay.js girlFit·목소리 casino/voice/bess, af_sarah, 시험 `casino/?special=bess,ember&gfit=mh2762`) ④ 댄스 중 버튼 시안 A(왼쪽 ⟲ FRONT/BACK, 오른쪽 NEXT FIT ▸, 커밋 e6a269c 배포 요청 — 들어갔는지 `git fetch origin main` 후 CHANGELOG로 확인)
+- 실제 주소 확인은 아직 하나도 안 함: https://cityarcade21.com/dance/ (버튼·새 옷), https://cityarcade21.com/casino/?special=bess,ember
+- 옷 옮기기 도구 `tools/fit_other.py <bess|ember> <번호…>`(LIST=dance_list.json). 베스는 바탕 몸이 비어 머리·손만 바탕 몸, 나머지 살은 옮긴 맨몸 통째 + 맨몸 뼈 무게(허리 찢어짐·발목 점 고침). 착용샷 페이지 `dance/_try.html?c=…&base=…&ids=…`(id `file:<모델>`이면 인물 원래 옷), 전체 착용샷 14장 사용자에게 보냄
+- 남은 흠: 빈티지 드레스(mh2762) 흰 부츠 위에 하이힐이 겹침, 베스 우주선 제복 바지 허리선 들쭉날쭉, 댄스 js `?v=` 캐시 번호 없음
+- 사용자에게 다음 할 일을 번호 보기로 물어 시작(실제 주소 확인 권장)
 
 ## 댄스게임3 → "댄스게임4" 인수인계 (2026-12-14)
 - 브랜치 `claude/sweet-cerf-ya05l9`(= main 0.424, 할 일 없이 깨끗함). 댄스게임3이 한 일: 케이 새 옷(빈티지 mh2762·우주선 제복 mh1239·플러그수트 mh3239)을 본게임 옷장(chars/kay/outfits/list.json)·Room1009 옷장에 넣음(0.420), 세리나에게 빈티지·우주선 제복(chars/ember/outfits/, index.html `emberPick`: 제복·코트·새 옷 중 하나, 새 옷은 bikini_game.json 몸), 산타 드레스(mh3606) 전체 삭제(0.421), 자산5 의상 패치 받음(main 합침)

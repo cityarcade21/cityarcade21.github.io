@@ -9,6 +9,8 @@ import sys, json, os, numpy as np
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../..')
 UNITS = ['eye-left-closure', 'eye-right-closure', 'eye-left-slit', 'eye-right-slit', 'eye-left-opened-up', 'eye-right-opened-up', 'eyebrows-left-up', 'eyebrows-right-up', 'eyebrows-left-down', 'eyebrows-right-down',
          'eyebrows-left-inner-up', 'eyebrows-right-inner-up', 'mouth-corner-puller', 'mouth-elevation', 'mouth-depression', 'mouth-pursing', 'mouth-compression']
+if os.environ.get('UNITS') == 'all':   # 세리나표정1(2026-12-14): 고해상도 케이 얼굴 unit 34개 전부(입 벌림·코·입술 포함)
+    UNITS = sorted({k for m in json.load(open(os.path.join(ROOT, 'room1009/outfits/base.json')))['meshes'] for k in m.get('morph', {})} - {'knuckle', 'palmfill', 'webfill'})
 THR = float(os.environ.get('THR', 4e-4)); PUSH = float(os.environ.get('PUSH', .08))
 B = {m['name']: m for m in json.load(open(os.path.join(ROOT, 'room1009/outfits/base.json')))['meshes']}
 J = {m['name']: m for m in json.load(open(os.path.join(ROOT, 'chars/jack/jack_game.json')))['meshes']}
