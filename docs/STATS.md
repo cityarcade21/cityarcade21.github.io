@@ -84,3 +84,5 @@
 - visits 시트 맨 뒤에 `ev` 열 추가(Code.gs가 제목을 알아서 붙임). 값 예: `open@0.0,ready@1.1,tap@14.0,t_tapStart@14.0,hide@15.4,leave@15.5`. 이름@초(페이지 연 뒤). open 열림, ready 도시 장면 준비 완료, tap 처음 화면 누름, t_<버튼id> 누른 버튼(tapStart·start·chGo·cpBack·cpChar), hide 화면 가려짐, leave 떠남. 같은 이름은 처음 한 번만
 - **Code.gs 변경이라 사용자가 Apps Script를 새 버전으로 올려야 ev가 저장됨**(올리기 전엔 무시되고 나머지는 그대로 저장). 앞서 밀린 변경 ①키 속성 저장 ②테스트 기록 미저장도 같이 올라감
 - 휴대폰 점검(iPhone 13 크기, 로컬): 준비 완료 약 1초, 첫 화면 정상, TAP TO START는 1초 간격으로 깜빡임(꺼진 순간엔 로고와 How to play만 보임). 실제 망에서 로딩이 느린지는 ev의 ready 초로 확인
+
+- 2026-12-15 사고와 재발 방지: Code.gs에 키를 넣으려고 `sed`로 일괄 치환해 10번째 줄 비교(`ADMIN_KEY !== 'PUT_ADMIN_KEY_HERE'`)까지 바뀜 → 서버가 키를 인식하지 못해 관리자 로그인 불가. 이제 `tools/stats/make_gs.js`로 만든다(7번째 줄만 바꾸고 가짜 Apps Script로 키 통과·거절·저장 유지를 시험). 키는 저장소에 적지 않는다.
