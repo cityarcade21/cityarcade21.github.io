@@ -1180,3 +1180,4 @@
 - 2026-12-13 춤대결4: K.cover 가랑이 옷 함께면 건너뜀(반바지 허벅지 뚫림), hipdance2_video.js PREJS, duel_fix_ember.js·duel_fix_kay_tee.js
 - 2026-12-13 룸1009호10: 세리나 단독 엉덩이춤 영상(군복). 녹화 `CHR=ember CHRF=officer_game.json`, 주소 `char=bess&fit=suit`, SC는 베스 값(k 2.5·f .825·hy .03·hz .13), VO escape_5 1.0초·race_8 9.0초(넷째 값 1), CAM d4.3 y1.0 ly.84, PREJS 없음(코트 전용). 스크래치만
 - 2026-12-15 룸1009호11: 세리나 정식 인물 추가, 등장 비율 케이50·베스30·세리나20 (room1009/index.html)
+- 2026-12-15 룸1009호11: 베스·세리나 엉덩이춤 6가지 무작위(댄스 게임 방식)+주의 항목 DCAU, 엔진 hipdance3_shake.js
