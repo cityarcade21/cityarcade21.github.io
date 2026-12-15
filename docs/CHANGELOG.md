@@ -1179,3 +1179,4 @@
 - 2026-12-13 춤대결3: 케이 VS 세리나 대결 릴스(CHR=ember 끼워 넣기), 케이 흰 크롭티+핑크 요가 반바지 crop.json(목록 밖)
 - 2026-12-13 춤대결4: K.cover 가랑이 옷 함께면 건너뜀(반바지 허벅지 뚫림), hipdance2_video.js PREJS, duel_fix_ember.js·duel_fix_kay_tee.js
 - 2026-12-13 룸1009호10: 세리나 단독 엉덩이춤 영상(군복). 녹화 `CHR=ember CHRF=officer_game.json`, 주소 `char=bess&fit=suit`, SC는 베스 값(k 2.5·f .825·hy .03·hz .13), VO escape_5 1.0초·race_8 9.0초(넷째 값 1), CAM d4.3 y1.0 ly.84, PREJS 없음(코트 전용). 스크래치만
+- 2026-12-15 룸1009호11: 세리나 정식 인물 추가, 등장 비율 케이50·베스30·세리나20 (room1009/index.html)
