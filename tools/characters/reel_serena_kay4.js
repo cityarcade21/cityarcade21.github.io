@@ -11,13 +11,13 @@ const [,,OUT='reel_serena_kay2.mp4',VD='.',FPS='30']=process.argv,PORT=process.e
 const SP=fs.mkdtempSync(path.join(os.tmpdir(),'rsk3-'));
 // 대사 차례(앞 대사 끝 + 쉼). 호흡을 길게(사용자 요청)
 const SLOW=1.5;   // 호흡 1.5배 느리게(2026-12-13 사용자)
-const ORDER=[['ember1','ember',1.2],['kay1','kay',.9],['ember2','ember',1.3],['kay2','kay',.95],['ember3','ember',1.05],['kay3','kay',.2],['br1','blackred',1.77]],vo=[],L={},PCM={};let t=0;
+const ORDER=[['ember1','ember',1.2],['kay1','kay',.9],['ember2','ember',1.3],['kay2','kay',.95],['ember3','ember',1.05],['kay3','kay',.2],['br1','blackred',.92]],vo=[],L={},PCM={};let t=0;
 for(const [k,id,gap] of ORDER){const w=path.join(SP,k+'.wav');execFileSync('ffmpeg',['-loglevel','error','-y','-i',path.join(VD,k+'.wav'),'-af','silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse','-ar','44100','-ac','2',w]);
  const d=+execFileSync('ffprobe',['-v','error','-show_entries','format=duration','-of','csv=p=0',w]).toString();
  if(k==='kay2')t+=.65*SLOW;   // 코트 벌린 뒤 K가 얼어붙는 틈
  const s=t+gap*SLOW;vo.push([s,w]);L[k]={id,s,e:s+d};t=s+d;
  const pcm=execFileSync('ffmpeg',['-v','error','-i',w,'-ac','1','-ar','16000','-f','f32le','-'],{maxBuffer:1<<26});PCM[k]=Array.from(new Float32Array(pcm.buffer,pcm.byteOffset,pcm.length>>2));console.log(k,s.toFixed(2),'~',(s+d).toFixed(2))}
-const COAT=L.ember2.e+.45*SLOW,CLOSE=L.kay2.e+.45*SLOW,LUNGE=L.ember3.s-.15,BRS=L.kay3.e+.3,BRZ0=46,BRZ1=+(process.env.BRZ||26),BRV=12.5,STOP=BRS+.25+(BRZ0-BRZ1)/BRV,FIRE=L.br1.e+.15,RUN=FIRE+.55,TURN=L.br1.s+.15,WALK=1e9,END=+(RUN+(+process.env.TAIL||3.4)).toFixed(2),ENDC=process.env.NOEND?0:2.6,DUR=+(process.env.DUR||(END+ENDC).toFixed(2));   // 끝 화면(ENDC초, 2026-12-13 사용자 선택 D "Meet them in the city."). NOEND=1이면 뺌
+const COAT=L.ember2.e+.45*SLOW,CLOSE=L.kay2.e+.45*SLOW,LUNGE=L.ember3.s-.15,BRS=L.kay3.e+.3,BRZ0=46,BRZ1=+(process.env.BRZ||40),BRV=12.5,STOP=BRS+.25+(BRZ0-BRZ1)/BRV,FIRE=L.br1.e+.15,RUN=FIRE+.55,TURN=L.br1.s+.15,WALK=1e9,END=+(RUN+(+process.env.TAIL||3.4)).toFixed(2),ENDC=process.env.NOEND?0:2.6,DUR=+(process.env.DUR||(END+ENDC).toFixed(2));   // 끝 화면(ENDC초, 2026-12-13 사용자 선택 D "Meet them in the city."). NOEND=1이면 뺌
 const SUB=[['ember1','SERENA',"Were you just looking at <em>my boobs?</em><br>My boobs aren't small.",'방금 내 가슴 본 거야? 내 가슴 작지 않거든.'],['kay1','K',"<em>I didn't look.</em><br>What are you talking about?",'안 봤어. 무슨 소리야?'],['ember2','SERENA','Wanna <em>see?</em>','볼래?'],['kay2','K',"<em>Oh my God!</em> Don't!<br>Put it back on, quick!",'세상에! 하지 마! 빨리 다시 입어!'],['ember3','SERENA','<em>Your turn!</em> Show me yours!','이제 네 차례! 너도 보여줘!'],['kay3','K','<em>No way!</em>','절대 싫어!'],['br1','BLACKRAY',"W-wait! <em>I didn't see anything!</em><br>Nothing! I swear!",'자, 잠깐! 나 아무것도 못 봤어! 진짜야!']].map(([k,n,s,ko],i,A)=>[L[k].s-.1,Math.min(L[k].e+.6,i+1<A.length?L[A[i+1][0]].s-.12:1e9),n,s,ko]);   // 한글 자막: 영어 밑 작은 글씨(2026-12-13 사용자). 글꼴 fonts/NotoSansKR800_reel3.ttf는 이 대사 글자만 담음(대사 바꾸면 다시 받기)
 // 동작: h=[숙임,돌림,기울임], sp=허리[숙임,돌림,기울임], arms 목표(이름 또는 {n,d})
 // 서로 눈을 보며 시작(고개 바로). 코트를 벌릴 때도 둘이 서로 눈을 봄(2026-12-13 사용자). 코트는 GRIP(깃 끝을 잡은 자리, 코트를 다 연 상태에서 계산). mv=[x,z] 자리 옮김
@@ -32,7 +32,7 @@ const EV={
  kay:[{t:L.ember1.e+.25,h:[0,0,-6],d:.5},{t:L.kay1.s,h:[0,0,4],d:.4},{t:L.kay1.e+.3,h:[0,0,0],d:.6},
    {t:COAT+.15,h:[-3,0,0],sp:[-5,0,0],arms:{l:'fwd',r:'fwd'},d:.3},{t:CLOSE+.1,h:[0,0,0],sp:[0,0,0],arms:{l:null,r:null},d:.7},
    {t:LUNGE+.25,h:[-6,0,6],sp:[-10,0,0],arms:{l:{n:'chest',d:[-.5,1.3,.6]},r:{n:'chest',d:[.5,1.3,.6]}},mv:[.4,1.4],d:.35},{t:L.br1.s+.1,h:[-6,0,0],sp:[-6,0,0],d:.2},{t:FIRE+.2,h:[3,0,0],sp:[6,0,0],mv:[1.6,1.4],d:.4}],   // 블랙레이 목소리에 놀라 뒤돌아봄(고개는 aim) → 불이 나가면 몸을 움츠림
- blackred:[{t:STOP-.05,h:[-10,0,0],sp:[-8,0,0],arms:FCV,d:.15},{t:L.br1.s-.1,h:[0,0,-6],sp:[-4,0,0],arms:{l:{n:'chest',d:[-2.6,2.6,3.6]},r:{n:'chest',d:[2.6,2.6,3.6]}},d:.3},{t:L.br1.s+.9,h:[0,0,8],d:.35},{t:L.br1.s+1.6,h:[0,0,-8],d:.35},{t:FIRE-.3,h:[-8,0,0],sp:[-8,0,0],arms:FCV,d:.3}]};   // 블랙레이: 두 손 들고 고개 흔들며 변명 → 불을 보고 움찔
+ blackred:[{t:STOP-.05,h:[-10,0,0],sp:[-8,0,0],arms:FCV,d:.15},{t:L.br1.s-.1,h:[-4,0,-6],sp:[-4,0,0],d:.3},{t:L.br1.s+.9,h:[0,0,8],d:.35},{t:L.br1.s+1.6,h:[0,0,-8],d:.35},{t:FIRE-.3,h:[-8,0,0],sp:[-8,0,0],arms:FCV,d:.3}]};   // 블랙레이: 두 손 들고 고개 흔들며 변명 → 불을 보고 움찔
 const track={};for(const id in EV){let arms={},h=[0,0,0],sp=[0,0,0],mv=[0,0];const T0=[{t:0,arms:{},h,sp,mv,d:.3}];
  for(const e of EV[id]){arms={...arms,...(e.arms||{})};for(const k in arms)if(arms[k]==null)delete arms[k];h=e.h||h;sp=e.sp||sp;mv=e.mv||mv;T0.push({t:e.t,arms:{...arms},h,sp,mv,d:e.d||.35})}track[id]=T0}
 const people=[{id:'kay',x:1.6,z:5.2,yaw:180,t:0,w:{fin:7,fins:null}},{id:'ember',x:0,z:0,yaw:0,t:.9,w:{fin:7,fins:null}},{id:'blackred',x:+(process.env.BRX||2),z:46,yaw:180,t:.4,w:{fin:7,fins:null}}];
@@ -167,7 +167,7 @@ const CY=.62,V=+(window.RV||26),w=sm((t-RUN-.1)/.25),ph=Math.max(0,t-RUN-.1)*2*M
    window.FIREFX&&FIREFX(t);   // 문: K가 다가가면 복도 쪽으로 열림
    if(window.__END!=null){const e=document.getElementById('end'),a=sm((t-window.__END)/.5),q=sm((t-window.__END-.1)/.6);e.style.opacity=a;for(const c of e.children)c.style.transform=`scale(${.85+.15*q})`}SUB.forEach((s,i)=>{const el=document.getElementById('s'+i),a=Math.min(sm((t-s[0])/.15),1-sm((t-s[1])/.2));el.style.opacity=a;el.style.transform=`translateY(${(1-sm((t-s[0])/.2))*10}px)`});
    let ci=0;for(let i=0;i<CUTS.length;i++)if(t>=CUTS[i][0])ci=i;   const c0=CUTS[ci][0],c1=ci+1<CUTS.length?CUTS[ci+1][0]:DUR,u=(t-c0)/(c1-c0),V=(G.sc.updateMatrixWorld(true),CAM(window.FORCE||CUTS[ci][1]));
-   {const cn=window.FORCE||CUTS[ci][1];for(const Q of G.P)Q.K.root.visible=!(Q.o.id===window.HIDE||(Q.o.id==='blackred'&&t<BRS)||((cn==='PKw'||cn==='PKl')&&Q.o.id==='kay'))}   // PKw: K 눈으로 본 컷(그 컷만 K를 숨김)
+   {const cn=window.FORCE||CUTS[ci][1];for(const Q of G.P)Q.K.root.visible=!(Q.o.id===window.HIDE||(Q.o.id==='blackred'&&t<BRS+.2)||((cn==='PKw'||cn==='PKl')&&Q.o.id==='kay'))}   // PKw: K 눈으로 본 컷(그 컷만 K를 숨김)
 G.cam.fov=V.fov;G.cam.near=V.near||G.cam.userData.n0||(G.cam.userData.n0=G.cam.near);G.cam.updateProjectionMatrix();G.cam.position.set(...V.pos.map((x,i)=>x+V.dr[i]*u));G.cam.lookAt(...V.look);G.sc.updateMatrixWorld(true);G.r.render(G.sc,G.cam)}},{DUR,SUB,CUTS,COAT,CLOSE,TURN,WALK,BRS,FIRE,RUN,BRZ1,BRV,STOP,L_BR1:L.br1.s});
  const N=Math.round(DUR*fps),fr=path.join(SP,'f');fs.mkdirSync(fr);const only=process.env.ONLY?process.env.ONLY.split(',').map(x=>Math.round(+x*(x.includes('.')||process.env.SEC?fps:1))):null;
  for(let i=0;i<N;i++){if(only&&!only.includes(i))continue;await p.evaluate(t=>__frame(t),i/fps);await p.screenshot({path:path.join(fr,String(i).padStart(5,'0')+'.png')});if(i%60===0)console.log('frame',i)}
