@@ -60,17 +60,17 @@
  const tear=new T.Mesh(new T.SphereGeometry(0.0042,12,10),tearM);tear.scale.set(1,1.5,1);tear.visible=false;tear.renderOrder=30;sc.add(tear);
  const trail=new T.Mesh(new T.CylinderGeometry(0.0009,0.0009,1,6),tearM);trail.visible=false;sc.add(trail);
  window.TEAR=(i,u)=>{tear.visible=trail.visible=false;if(u==null||u<0)return;const m=__S.MS[i];m.g2.updateWorldMatrix(true,true);const h=m.BB.head;
-  const E=window.TEARP||[0.42,0.72,0.8],D=window.TEARD||[0.3,-0.12,-0.3];   /* 누운 얼굴: 눈꼬리에서 관자놀이 쪽으로 */   // 머리뼈 기준(모델 단위): 왼눈 아래 → 볼
+  const E=window.TEARP||[0.36,0.17,0.72],D=window.TEARD||[0.12,-0.06,-0.3];   /* 누운 얼굴: 눈꼬리에서 관자놀이 쪽으로 */   // 머리뼈 기준(모델 단위): 왼눈 아래 → 볼
   const p0=h.localToWorld(new T.Vector3(...E)),p1=h.localToWorld(new T.Vector3(E[0]+D[0],E[1]+D[1],E[2]+D[2]));const p=p0.clone().lerp(p1,Math.min(1,u));
   tear.position.copy(p);tear.visible=true;const mid=p0.clone().lerp(p,0.5);trail.position.copy(mid);trail.scale.set(1,Math.max(0.0001,p.distanceTo(p0)),1);trail.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),p.clone().sub(p0).normalize());trail.visible=u>0.05};
  // 공구
  const TL={};const mt=M({color:0x9aa0a6,metalness:0.8,roughness:0.3});
  const mkT={hammer:()=>{const q=new T.Group();const hd=new T.Mesh(new T.BoxGeometry(0.4,1.4,0.4),mt);hd.position.y=0;hd.rotation.z=Math.PI/2;hd.position.set(0,3.0,0);const hn=new T.Mesh(new T.CylinderGeometry(0.12,0.14,3.0,10),M({color:0x7a5030}));hn.position.y=1.5;q.add(hd,hn);return q},
-  drill:()=>{const q=new T.Group();const b=new T.Mesh(new T.BoxGeometry(0.5,0.6,1.6),M({color:0xe0a020,roughness:0.5}));b.position.set(0,0.9,0.4);const gr=new T.Mesh(new T.BoxGeometry(0.35,1.0,0.4),M({color:0x222}));gr.position.set(0,0.3,0);const bit=new T.Mesh(new T.CylinderGeometry(0.05,0.03,1.0,8),mt);bit.rotation.x=Math.PI/2;bit.position.set(0,0.9,1.7);q.add(b,gr,bit);return q}};
+  drill:()=>{const q=new T.Group();const b=new T.Mesh(new T.BoxGeometry(0.5,0.6,1.6),M({color:0xe0a020,roughness:0.5}));b.position.set(0,-0.55,0.35);const gr=new T.Mesh(new T.BoxGeometry(0.3,1.1,0.4),M({color:0x222}));gr.position.set(0,0.1,0);const bit=new T.Mesh(new T.CylinderGeometry(0.05,0.03,1.0,8),mt);bit.rotation.x=Math.PI/2;bit.position.set(0,-0.55,1.65);q.add(b,gr,bit);return q}};
  window.TOOL=(i,kind)=>{const m=__S.MS[i];m.tl=m.tl||{};for(const k in m.tl)m.tl[k].visible=false;if(!kind)return;if(!m.tl[kind]){m.tl[kind]=mkT[kind]();m.g2.add(m.tl[kind])}const q=m.tl[kind];q.visible=true;
   const BB=m.BB;const loc=n=>{BB[n].updateWorldMatrix(true,false);return m.g2.worldToLocal(BB[n].getWorldPosition(new T.Vector3()))};const h=loc('hand_r'),md=loc('middle_01_r'),ix=loc('index_01_r'),pk=loc('pinky_01_r');
   const ax=ix.clone().sub(pk).normalize(),dir=md.clone().sub(h).normalize();q.position.copy(h.clone().lerp(md,0.6));
-  const y=ax.clone().negate(),z=dir.clone().sub(y.clone().multiplyScalar(dir.dot(y))).normalize(),x=new T.Vector3().crossVectors(y,z);q.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,z))};
+  const y=ax.clone().negate(),z=dir.clone().sub(y.clone().multiplyScalar(dir.dot(y))).normalize(),x=new T.Vector3().crossVectors(y,z);q.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,z));if(kind==='drill'){q.updateWorldMatrix(true,false);window.__TIP=q.localToWorld(new T.Vector3(0,-0.55,2.15))}};
  const SP=[...Array(24)].map(()=>{const s=new T.Sprite(new T.SpriteMaterial({map:soft,color:0xffc060,blending:T.AdditiveBlending,depthWrite:false,transparent:true}));s.visible=false;sc.add(s);return s});
- window.SPARKS=(p,t)=>{SP.forEach((s,k)=>{if(!p){s.visible=false;return}const a=hs(k,1)*6.283,u=(t*3+hs(k,2))%1;s.visible=true;s.position.set(p[0]+Math.cos(a)*u*0.25,p[1]+Math.sin(a)*u*0.2-0.2*u*u,p[2]+u*0.15);s.scale.setScalar(0.025*(1-u)+0.005);s.material.opacity=1-u})};
+ window.SPARKS=(p,t)=>{if(p==='tip')p=window.__TIP?[window.__TIP.x,window.__TIP.y,window.__TIP.z]:null;SP.forEach((s,k)=>{if(!p){s.visible=false;return}const a=hs(k,1)*6.283,u=(t*3+hs(k,2))%1;s.visible=true;s.position.set(p[0]+Math.cos(a)*u*0.25,p[1]+Math.sin(a)*u*0.2-0.2*u*u,p[2]+u*0.15);s.scale.setScalar(0.025*(1-u)+0.005);s.material.opacity=1-u})};
 })();

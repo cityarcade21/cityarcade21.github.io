@@ -30,9 +30,9 @@ def place(t):
   if t<IN0: return [FAR,FAR,FAR,[0.0,3.05,180],FAR]
   if t<MAG0: return [FAR,FAR,FAR,[0.0,2.85,180],[0.85,3.65,200]]
   if t<COL: return [FAR,FAR,FAR,[-0.85,3.0,150],[0.0,2.72,180]]
-  if t<28.6: return [FAR,FAR,FAR,[-0.55,3.1,150],[1.3,4.0,0]]
-  if t<32.0: return [[0.0,1.7,25],FAR,FAR,[0.68,1.78,-95],[1.3,4.0,0]]
-  return [FAR,FAR,FAR,FAR,[1.3,4.0,0]]
+  if t<28.6: return [FAR,FAR,FAR,[-0.55,3.1,150],[0.45,3.85,0]]
+  if t<32.0: return [[0.0,1.7,25],FAR,FAR,[0.68,1.78,-95],[0.45,3.85,0]]
+  return [FAR,FAR,FAR,FAR,[0.45,3.85,0]]
 PL=place(0)
 def fwd(i): a=math.radians(PL[i][2]); return np.array([math.sin(a),0,math.cos(a)])
 def pos(i,h=None): return np.array([PL[i][0],FACEH[i] if h is None else h,PL[i][1]])
@@ -41,7 +41,7 @@ def R(t,p,hd,palm,cl=0): return {'l':P['D']['l'],'r':arm_(t,p,hd,palm,cl)}
 def BB2(t,p,hd,palm,cl=0): b=B2(arm_(t,p,hd,palm,cl)); return {'l':b['l'],'r':b['r']}
 P['HAMUP']=R([-0.12,0.88,0.15],[-1,0.2,-0.3],[0,1,0.2],[1,0,0],10); HANDS['HAMUP']=('relax','grip')   # 망치 치켜듦
 P['HAMHIT']=R([-0.1,0.25,0.72],[-0.6,-1,0],[0,0.6,0.8],[1,0,0]); HANDS['HAMHIT']=('relax','grip')   # 벽에 내리침
-P['DRILL']={'l':arm_([0.02,-0.05,0.8],[0.6,-1,0],[0,0.4,1],[-1,0,0]),'r':arm_([-0.14,-0.1,0.86],[-0.6,-1,0],[0,0.2,1],[1,0,0])}; P['DRILL']={'l':GS['L'](P['DRILL']['l']),'r':P['DRILL']['r']}; HANDS['DRILL']=('soft','grip')
+P['DRILL']={'l':P['D']['l'],'r':arm_([-0.1,-0.05,0.55],[-0.6,-1,0],[0,0.15,1],[1,0,0])}; HANDS['DRILL']=('relax','fist')   # 한 손 권총 손잡이(드릴 몸통이 주먹 위)
 P['WALLP']=R([-0.12,0.15,0.95],[-1,-0.6,-0.1],[0,1,0.05],[0,0,1]); HANDS['WALLP']=('relax','open')   # 손바닥을 벽에
 P['EAR']=R([-0.42,0.3,0.25],[-1,-0.5,-0.2],[0,1,0.1],[-1,0,0.2]); HANDS['EAR']=('relax','open')   # 세리나: 옆 벽에 손바닥(오른쪽이 벽)
 P['FISTS']=BB2([0.18,-0.6,0.35],[1,-1,-0.2],[0.05,-0.4,1],[0,0,-1]); HANDS['FISTS']=('fist','fist')
@@ -56,7 +56,7 @@ WALLC=A([0.0,1.2,2.32])
 # 0~4 망치, 4~8 드릴
 for k in range(4): arm(J_,0.0+k*0.9,'HAMUP',0.3); arm(J_,0.45+k*0.9,'HAMHIT',0.15)
 look(J_,0,WALLC,0.01); face(J_,0,{'frown':0.8,'glare':0.3},0.01)
-arm(J_,3.9,'DRILL',0.4); face(J_,S_[1]-0.2,{'wide':0.4,'frown':0.6},0.3); look(J_,S_[1]-0.2,A([0.0,1.6,2.32]),0.3)
+arm(J_,3.9,'DRILL',0.4); face(J_,S_[1]-0.2,{'wide':0.4,'frown':0.6},0.3); look(J_,S_[1]-0.2,A([0.0,0.6,2.32]),0.3)
 # 8~14 방 안
 look(2,IN0,A([0.0,1.0,1.4]),0.01); face(2,IN0,{'focus':0.8,'wide':0.3},0.01); arm(2,IN0,'EAR',0.01)
 look(0,IN0,A([-0.4,0.4,0.9]),0.01); face(0,IN0,{'sad':0.9,'blink':0.6},0.01)
@@ -99,7 +99,7 @@ CAMS=[
  (MAG0,COL, A([1.3,1.3,2.55]), A([1.25,1.3,2.6]), A([-0.2,1.2,2.6]), A([-0.2,1.2,2.6]), 58,56),   # G 흑마법: 벽 금·빛, 잭 놀람
  (COL,28.6, A([-0.2,1.75,5.9]), A([-0.18,1.7,5.8]), A([0.4,0.7,3.1]), A([0.4,0.7,3.1]), 60,58),   # H 무너진 벽·먼지, 쓰러진 픽시, 잭
  (28.6,32.0, A([0.05,1.15,3.5]), A([0.05,1.12,3.4]), A([0.15,0.65,1.8]), A([0.15,0.65,1.8]), 48,46),   # I 구멍 너머: 잭이 케이를 안아 일으킴
- (32.0,DUR, A([1.38,0.62,3.6]), A([1.36,0.55,3.56]), A([1.3,0.08,3.43]), A([1.3,0.08,3.43]), 40,36),   # J 픽시 얼굴 위에서, 눈물(자리는 아래 TEARCAM이 고침)
+ (32.0,DUR, A([0.53,0.62,3.45]), A([0.51,0.55,3.41]), A([0.45,0.08,3.28]), A([0.45,0.08,3.28]), 40,36),   # J 픽시 얼굴 위에서, 눈물(자리는 아래 TEARCAM이 고침)
 ]
 exec(os.environ.get("CAMX",""))
 for KS in ARM+FACE+LOOKK: KS.sort(key=lambda k:k[0])
@@ -155,7 +155,7 @@ def frame(t):
   if t<3.9: tl="'hammer'"
   elif t<IN0: tl="'drill'"
   post+=";TOOL(3,%s)"%tl
-  post+=";SPARKS(%s,%.3f)"%("[0.0,1.35,2.36]" if 4.3<=t<IN0 else "null",t)
+  post+=";SPARKS(%s,%.3f)"%("'tip'" if 4.3<=t<IN0 else "null",t)
   post+=";TEAR(4,%s)"%("%.3f"%((t-32.4)/1.4) if t>=32.4 else "null")
   post+=os.environ.get("POSTX","")
   return {"place":PL,"poses":poses,"post":post,"cam":[round(x,4) for x in cp],"tgt":[round(x,4) for x in tg],"fov":round(fov,3)}
