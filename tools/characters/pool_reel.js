@@ -48,6 +48,13 @@ const VO={};for(const c in LINES){const w=path.join(SP,c+'.wav');execFileSync('f
  const pcm=execFileSync('ffmpeg',['-v','error','-i',w,'-ac','1','-ar','16000','-f','f32le','-'],{maxBuffer:1<<26});VO[c]={w,dur:pcm.length/4/16000,pcm:Array.from(new Float32Array(pcm.buffer,pcm.byteOffset,pcm.length>>2))}}
 // 자세 이름 → 기분(표정)
 const MOODOF=p=>/angry|gasp|facepalm/.test(p)?'angry':/surprise/.test(p)?'surprise':/scared/.test(p)?'worry':/think|listen/.test(p)?'think':/folded|bothhips/.test(p)?'stern':/shy|wink|love|peace|cheer|excited|victory|present|thumbs|pointup|vogue|hiphand|point|chaireat/.test(p)?'happy':'calm';
+// 한 장면에 대사 여러 줄(2026-12-15 비키니11, 사용자 "씬이 너무 많고 정신없음 → 8장면"): say의 시각이 null이면 앞 대사 끝 + C.gap(기본 .45)에 이어 말함(첫 줄은 C.lead, 기본 .3).
+// 자세 키·반응·효과의 시각은 'a03+.4'(그 대사 시작 기준)·'a03e-.2'(그 대사 끝 기준) 꼴로 적을 수 있음
+for(const C of CUTS){let cur=C.lead!=null?C.lead:.3;C.say=C.say.map(([c,at])=>{if(at==null)at=cur;cur=at+VO[c].dur+(C.gap!=null?C.gap:.45);return [c,+at.toFixed(3)]});
+ const RT=x=>{if(typeof x!=='string')return x;const m=/^(a\d+)(e?)([+-][\d.]+)?$/.exec(x);if(!m)return x;const sy=C.say.find(q=>q[0]===m[1]);if(!sy)throw new Error('시각 '+x);return +(sy[1]+(m[2]?VO[m[1]].dur:0)+(+(m[3]||0))).toFixed(3)};
+ for(const p of C.people)if(p[6])p[6]=p[6].map(k=>[RT(k[0]),...k.slice(1)]);
+ if(C.react)C.react=C.react.map(r=>[r[0],r[1],/^a/.test(r[2])?RT(r[2]):r[2],r[3]]);
+ for(const f of C.fx||[])for(const k of ['t0','t1','t'])if(f[k]!=null)f[k]=RT(f[k]);for(const f of C.fx||[])if(f.vis)f.vis=f.vis.map(RT)}
 let T0=0;for(const C of CUTS){if(!C.dur)C.dur=+(Math.max(...C.say.map(([c,at])=>at+VO[c].dur))+(C.tail!=null?C.tail:.6)).toFixed(2);C.t0=T0;T0+=C.dur;for(const [c,at] of C.say){const e=at+VO[c].dur;if(e>C.dur-.15)console.log('주의: 대사가 컷보다 김',C.id,c,e.toFixed(2),'>',C.dur)}}
 const DUR=T0;console.log('전체',DUR.toFixed(2),'초');
 // 페이지 안: 키 자세 미리 풀기 + 프레임 그리기
@@ -174,6 +181,7 @@ const SETUP=async({C,specs,moods,mouth,NAME,COL,HI,LIVE,CHIN0,FACESET})=>{const 
    if(f.k==='steam'){const H=f.who?(()=>{const P=G.P.find(q=>q.o.id===f.who);P.K.root.updateMatrixWorld(true);return P.K.B.head.getWorldPosition(new T.Vector3())})():null;ms.forEach(m=>{const d=m.userData,per=2.2+d.v,u=t<f.t0?-1:((t-f.t0+d.ph*per)%per)/per;
     if(H)m.position.set(H.x+Math.cos(d.a)*(.6+u*1.2),H.y+.8+u*3.2,H.z+Math.sin(d.a)*(.6+u*1.2));else m.position.set(d.x+Math.cos(d.a)*u*1.5,-1+u*7,d.z+Math.sin(d.a)*u*1.5);m.scale.setScalar(.6+u*1.4);m.material.opacity=u<0?0:.5*Math.sin(Math.PI*u)})}
    if(f.k==='splash'){ms.forEach(m=>{const d=m.userData,per=.9+d.v*.5,u=t<f.t0?-1:((t-f.t0+d.ph*per)%per)/per;m.position.set(d.x+Math.cos(d.a)*u*3,-1.2+Math.max(0,u*(1-u))*4*(3+d.v*4),d.z+Math.sin(d.a)*u*2);m.material.opacity=u<0?0:.9*(1-u*u)})}}
+  for(const {f,d} of phones)if(f.vis)d.style.opacity=t>=f.vis[0]&&t<f.vis[1]?1:0;   // vis:[보이기 시작, 끝]
   for(const {f,d,bars,nums} of phones){const u=sm(((t-(f.t0||0))/Math.max(.01,(f.t1||1)-(f.t0||0))));const mx=Math.max(...f.rows.map(r=>r[3]),1);
    f.rows.forEach((r,i)=>{const v=Math.round(r[2]+(r[3]-r[2])*u);nums[i].textContent=v.toLocaleString('en-US');bars[i].style.width=(100*v/mx)+'%'})}
   for(const {f,d} of cards)d.style.opacity=t>=f.t0&&t<f.t1?1:0;
