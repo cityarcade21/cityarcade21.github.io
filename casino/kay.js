@@ -40,7 +40,7 @@ function skirtW(M,m){const bi=n=>M.bones.findIndex(b=>b.name===n),pv=bi('pelvis'
  return cnt>50?{skinIndex:AI,skinWeight:AW}:null}
 const MPS={};
 // 베스·세리나 손님(2026-12-15 댄스게임4): 케이 새 옷 17벌(chars/<bess|ember>/outfits/dance_list.json, tools/fit_other.py) 중 하나. ?gfit=<id>면 그 옷
-function girlFit(dir){const want=new URLSearchParams(location.search).get('gfit');return fetch(dir+'outfits/dance_list.json').then(r=>r.json()).then(Ls=>{const it=(want&&Ls.find(o=>o.id===want))||Ls[Math.random()*Ls.length|0];
+function girlFit(dir){const want=new URLSearchParams(location.search).get('gfit');return fetch(dir+'outfits/dance_list.json').then(r=>r.json()).then(Ls=>{Ls=Ls.filter(o=>!o.secret);   /* 비밀 의상(secret)은 댄스게임·Room1009에만(2026-12-15 사용자 지정) */const it=(want&&Ls.find(o=>o.id===want))||Ls[Math.random()*Ls.length|0];
  return fetch(dir+'outfits/'+it.shape+'.json').then(r=>r.json()).then(O=>({O,X:null,tex:it.tex,id:it.id,base:null,heels:it.heels&&it.heels[Math.random()*it.heels.length|0]}))}).catch(()=>null)}
 function model(ch,want){ch=ch||'kay';const J=ch==='jack',PX=ch==='pixie',BR=ch==='blackred'||PX,GB=ch==='bess'||ch==='ember',dir='../chars/'+(J?'jack/':PX?'pixie/':BR?'blackred/':GB?ch+'/':'kay/'),key=ch+'|'+(want||'');   /* pixie 요정(2026-12-11 요정12 부탁): 블랙레드처럼 한 벌 모델, 날개는 inst()에서 코드로 */
  return MPS[key]||(MPS[key]=Promise.all([fetch(dir+(J?'outfits/base.json':PX?'pixie_game.json':BR?'blackred_game.json':ch==='bess'?'longtee_game.json':ch==='ember'?'bikini_game.json':'hero_game.json')).then(r=>r.json()),BR?null:GB?girlFit(dir):fit(dir,J,want)]).then(([M,F])=>new Promise((res,rej)=>{const L=new T.TextureLoader();let pend=0;M.G=[];if(!J&&!BR&&!GB)window.__kayFit=F?F.id:'tee';

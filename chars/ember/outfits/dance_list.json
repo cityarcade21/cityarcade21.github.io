@@ -57,7 +57,8 @@
    "kal_heels_black.jpg",
    "kal_heels_red.jpg",
    "kal_heels_nude.jpg"
-  ]
+  ],
+  "secret": true
  },
  {
   "id": "mh26",
@@ -72,7 +73,8 @@
    "kal_heels_black.jpg",
    "kal_heels_red.jpg",
    "kal_heels_nude.jpg"
-  ]
+  ],
+  "secret": true
  },
  {
   "id": "mh27",
@@ -87,7 +89,8 @@
    "kal_heels_black.jpg",
    "kal_heels_red.jpg",
    "kal_heels_nude.jpg"
-  ]
+  ],
+  "secret": true
  },
  {
   "id": "mh132",
@@ -102,7 +105,8 @@
    "kal_heels_black.jpg",
    "kal_heels_red.jpg",
    "kal_heels_nude.jpg"
-  ]
+  ],
+  "secret": true
  },
  {
   "id": "mh133",
@@ -117,7 +121,8 @@
    "kal_heels_black.jpg",
    "kal_heels_red.jpg",
    "kal_heels_nude.jpg"
-  ]
+  ],
+  "secret": true
  },
  {
   "id": "mh138",
@@ -132,7 +137,8 @@
    "kal_heels_black.jpg",
    "kal_heels_red.jpg",
    "kal_heels_nude.jpg"
-  ]
+  ],
+  "secret": true
  },
  {
   "id": "mh140",
@@ -147,7 +153,8 @@
    "kal_heels_black.jpg",
    "kal_heels_red.jpg",
    "kal_heels_nude.jpg"
-  ]
+  ],
+  "secret": true
  },
  {
   "id": "mh246",
@@ -162,7 +169,8 @@
    "kal_heels_black.jpg",
    "kal_heels_red.jpg",
    "kal_heels_nude.jpg"
-  ]
+  ],
+  "secret": true
  },
  {
   "id": "mh294",
@@ -177,7 +185,8 @@
    "kal_heels_black.jpg",
    "kal_heels_red.jpg",
    "kal_heels_nude.jpg"
-  ]
+  ],
+  "secret": true
  },
  {
   "id": "mh295",
@@ -192,7 +201,8 @@
    "kal_heels_black.jpg",
    "kal_heels_red.jpg",
    "kal_heels_nude.jpg"
-  ]
+  ],
+  "secret": true
  },
  {
   "id": "mh338",
@@ -207,7 +217,8 @@
    "kal_heels_black.jpg",
    "kal_heels_red.jpg",
    "kal_heels_nude.jpg"
-  ]
+  ],
+  "secret": true
  },
  {
   "id": "mh674",
@@ -222,7 +233,8 @@
    "kal_heels_black.jpg",
    "kal_heels_red.jpg",
    "kal_heels_nude.jpg"
-  ]
+  ],
+  "secret": true
  },
  {
   "id": "mh3440",
@@ -237,7 +249,8 @@
    "kal_heels_black.jpg",
    "kal_heels_red.jpg",
    "kal_heels_nude.jpg"
-  ]
+  ],
+  "secret": true
  },
  {
   "id": "mh3453",
@@ -252,6 +265,7 @@
    "kal_heels_black.jpg",
    "kal_heels_red.jpg",
    "kal_heels_nude.jpg"
-  ]
+  ],
+  "secret": true
  }
 ]
