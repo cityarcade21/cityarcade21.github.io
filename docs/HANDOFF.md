@@ -25,6 +25,13 @@
 - 얼굴 사진 찍는 법: Room1009 `?dbg&outfit=slip_01`, K.start() 뒤 `K.fc=true;R9.FACE.w={...};R9.FACE.apply()`, 카메라는 머리뼈 위치로 `K.cam={d:z+.76,y:y+.015,ly:y-.005}`. 후보 값은 `Object.assign(R9.FACE.SET,{...})`로 끼워 넣음
 - **댄스 케이 짧은 옷 구멍(어려운 일 23, 2026-12-14 끝, 배포 요청함)**: 원인은 살 조각(skin)을 여러 옷에서 모은 것 — 조각마다 그 옷에 덮인 자리가 잘려 있어 속옷만 입으면 허리띠 높이·엉덩이 아래가 빔. `tools/dance_mh_fits.py`가 이제 고해상도 케이 몸(room1009/outfits/base.json)에서 게임 몸에 없는 자리(티셔츠·반바지 밑)를 통째로 떠서 씀(6445점). 뒤모습 확인: mh23·mh674·mh295·mh2762·mh3440·mh246. 앞모습은 따로 찍지 않음
 
+## 댄스게임6 → "댄스게임7" 인수인계 (2026-12-15)
+- 브랜치 `claude/sweet-cerf-ya05l9`. 댄스게임6이 한 일(CHANGELOG "댄스게임6" 줄들, 0.447~0.455 배포·실제 주소 확인함): 손 KNEES 뺌, 손 UP 쇄골 자동 올림(재킷 어깨선), BOTH UP(up2) 추가, 손 HIPS 손끝 드레스 뚫음 고침(HIPZ .12), 세리나 속옷 mh23 가슴 끝 구멍·조각남 고침(tools/fill_skin_holes.py·hide_under_cloth.py·push_cloth_out.py), 파비콘 HIP CLUB 네온(?v=3), 동작 과함 줄임(SWAY 최대 1.2배, FLOW 튕김 dmp 8~5·osc 3), 비밀 의상 지정(docs/decisions.md "비밀 의상", dance_list secret, 카지노 girlFit에서 뺌)
+- **배포 확인 아직**: 마지막 요청 커밋 ae371752(관객 픽시·블랙레이 머리 CSC .5, 보이는 높이 CPEEK .065~.09, 춤마다 자리 무작위 rndCrowd). 실제 주소 https://cityarcade21.com/dance/index.html 에 `rndCrowd`가 있는지 확인
+- 도구: 점검 영상(소리 포함) `node tools/dance_record.js <저장.mp4> "" https://cityarcade21.com/dance/` (CH=kay,bess,ember SEC=10). 전체 의상 착용샷은 게임 loadGirl·makeGirl로 찍음(스크래치 fits.js 방식: dance/index.html?select 열고 girlLists·kayList 기다린 뒤 인물별 앞·뒤 렌더, 한글 글꼴은 apt fonts-noto-cjk)
+- 사용자가 고르지 않은 것: 댄스 js `?v=` 캐시 번호, 오늘 고친 것이 모두 들어간 점검 영상 다시 찍기
+- 사용자에게 짧게 인사하고 다음 할 일을 번호 보기(마지막 "전부 다 하기")로 물어 시작
+
 ## 댄스게임5 → "댄스게임6" 인수인계 (2026-12-15)
 - 브랜치 `claude/sweet-cerf-ya05l9`. 댄스게임5가 한 일(CHANGELOG "댄스게임5" 줄들, 대부분 배포·실제 주소 확인함): 춤 90초, NEXT FIT = 옷·7개 값·음악·표정 모두 무작위, 음악 24곡, 파비콘(사용자 사진), 표정(dance/index.html `XP`·`Face`: 베스 E·D·G·I·J, 케이 A·I, 세리나 C·I, 시안 페이지 `dance/_face.html`), 새 춤 요소 SWAY·DROP·TWIST·FLOW·HANDS(hips.js) + 막대 7개 패널, 아무 버튼 누르면 전체 화면, 가슴·엉덩이 출렁임(`danceJig`, 세리나 가슴·세 사람 엉덩이 뼈는 dance.js `softBones`가 불러올 때 더함), 빈티지 드레스 부츠·밑단, 우주선 제복 허리(`tools/waist_tuck.py`), 베스 후드면 티아라 벗김, JACKET & BRA 댄스에서 뺌, OFF-SHOULDER KNIT 본게임·카지노·댄스·Room1009에서 삭제, 잭 셔츠 어깨 고침(어려운 일 23 브랜치에서 셔츠만 가져옴)
 - **배포 확인 아직**: 마지막 요청 커밋 e0c79bab(가슴 흔들림 50% `JG.g .5`, 잭 셔츠 `chars/jack/outfits/suit.json`). 실제 주소 https://cityarcade21.com/dance/ 에서 `pel:.4,g:.5,`가 보이는지, 잭 셔츠 파일이 저장소와 같은지 확인
