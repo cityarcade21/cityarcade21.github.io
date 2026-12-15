@@ -4,6 +4,13 @@
 2026-12-04에 사용량을 줄이려고 짧게 나눴습니다. **이 문서만 읽고 시작하고, 아래 "주제별 문서"는 그 주제를 고칠 때만 읽습니다.**
 
 
+
+## 세리나케이5 → "세리나케이6" 인수인계 (2026-12-15, 사용자 요청 "세리나케이6")
+- 브랜치 `claude/kind-darwin-gwpks5`(main과 이력이 따로라 merge base 없음. main 것을 가져올 때는 바뀐 파일만 옮김). 먼저 아래 "세리나·K 릴스" 절을 읽기
+- 세리나케이5가 끝낸 것(모두 사용자에게 보냄): 릴스 3 끝 장면에 3D 문(A 흰 패널, `reel_room3d.js` DOOR), K 다리 모아 걷기(WSP -7), Bk 컷 카메라 흔들림 없앰, 문 열리기 전 세리나 얼굴 컷(EWT 2.3, 30초). 커버 A "MY BOOBS AREN'T SMALL!"(`reel3_cover.js`)·캡션 A, zip 묶음. 자산3 MakeHuman 자산 받음(위 절). CLAUDE.md "<세션 이름> 패치 받아줘" 규칙(main에 넣어 달라고 배포 세션에 보냄 — main에 들어갔는지 `git fetch origin main` 후 CLAUDE.md에서 확인)
+- 머리 37개 씌워 보기: `tools/characters/hair_swap.js`(머리뼈에 붙임, 0.913배), `hair_shot.js`. 재료(MPFB2·기본 재료·assets.json·머리 37개)와 맞춤(fitK=hero_v2.json, fitE=ember/ember.json)은 스크래치라 새 세션은 다시 받기(makehuman/README.md 1번, hair_lib/README.md). 사용자는 "지금 머리 그대로"(4번)를 고름 → 머리 바꾸지 않음
+- 목소리는 스크래치라 새 세션은 `tools/voice/reel3_lines.py`로 다시 만듦(jack_lines.py 머리말대로 venv·모델)
+- 다음에 물을 것(답 없으면 하지 않음): 1 자산3 옷 작업이 끝나면 "자산 패치 받아줘"로 옷 받아 세리나·K 스샷 2 규칙 main 반영 확인 3 새 릴스·수정 등 사용자가 정함
 ## 자산 패치 받음 (2026-12-14, 세리나케이5)
 - 자산3 브랜치 `claude/wonderful-clarke-ks904t`(커밋 2d1581f)의 MakeHuman 자산 작업을 이 브랜치에 옮김: `room1009/face_mh.js`(표정 43개, index.html에 한 줄), `tools/characters/makehuman/expressions`(mh2units.py·newteeth.py·teeth_*.py), `hair_lib`(머리 37개), `cloth_lib`(옷 211개). 자세한 쓰는 법은 그 브랜치 HANDOFF의 "자산2 → 자산3 인수인계" 절. 케이 이 색(teeth2.jpg, 0.413 배포분)은 main에 있어 옮기지 않음
 ## 블랙레이1 (2026-12-13) — 눈 모양 바꿈(표절 논란 피하기)
