@@ -1141,3 +1141,4 @@
 - 2026-12-14 세리나케이5: 자산 머리 37개를 게임 인물 머리뼈에 붙여 씌우기(tools/characters/hair_swap.js, 찍기 hair_shot.js, 맞춤은 hair_lib/hairfit.py를 인물 cfg로 돌리고 0.913배). K·세리나 스샷 보냄
 - 2026-12-15 세리나케이6: 표정개선 패치 받음(main 0.452의 7명+세리나 게임 얼굴 눈꺼풀·입꼬리 보정, kayFace, room1009 옆니, 도구 expr_game·expr_seal·lidfill·innerdark·face_sheet_game 등). 세리나·K 화면 확인함
 - 2026-12-15 세리나케이6: 옷 패치 받음(main의 room1009/outfits·chars/kay/outfits·chars/ember/outfits·cloth_lib, 사용자가 고른 15벌+빈티지·제복). 세리나(bikini_game 바탕)·K 17벌 앞·뒤 착용샷 보냄(착용샷 페이지 main dance/_try.html)
+- 2026-12-15 세리나케이6: 릴스4 끝 장면 바꿈(tools/characters/reel_serena_kay4.js, 목소리 tools/voice/reel4_lines.py) — K 'No way!' 뒤 블랙레이 등장 'I didn't see anything!' → 세리나 화염 마법 → 블랙레이 문으로 도망. 한글 자막 글꼴 NotoSansKR800_reel4.woff2. 스샷 A~F 보냄, 영상은 승인 뒤
