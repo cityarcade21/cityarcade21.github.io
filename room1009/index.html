@@ -156,6 +156,7 @@ html,body{height:100%;background:#0e1420;overflow:hidden;font-family:-apple-syst
 </div></div>
 <script src="../lib/three.min.js"></script>
 <script src="../tools/characters/mouth.js?v=3"></script>
+<script src="../chars/face_expr.js?v=1"></script>
 <script src="../tools/room1009/hipdance2_shake.js?v=1"></script>
 <script>
 (()=>{
@@ -201,6 +202,9 @@ const FACE={gs:[],w:{},af:{},
  to(kind,ms=300){const T=this.SET[kind]||{},S={...this.w},keys=new Set([...Object.keys(S),...Object.keys(T)]),t0=performance.now();clearInterval(this.iv);if(!this.gs.length)return;
   this.iv=setInterval(()=>{const u=Math.min(1,(performance.now()-t0)/ms),e=u*u*(3-2*u);for(const k of keys)this.w[k]=(S[k]||0)+((T[k]||0)-(S[k]||0))*e;this.apply();if(u>=1)clearInterval(this.iv)},33)}};
 FACE.SET.shower=FACE.SET.word;FACE.SET.spin=FACE.SET.word;
+/* 상황별 표정(세리나표정2, 2026-12-15 사용자 선택, ../chars/face_expr.js): 표정이 없던 상황(파티·잠·울음·정전·손님·편지·짐·피아노·춤)에 본게임과 같은 인물 표정 묶음을 씀.
+   이미 고른 한마디·딱 자름·이리 와·운세·웃음은 그대로. 입 벌림은 목소리(mouth.js)가 맡으니 뺌. 묶음: 0 인사 1 신남 5 늦음 6 밤 7 짐·문 */
+if(window.FACE_EXPR){const R={party:1,dance:1,sleep:6,dark:6,cry:5,pack:5,guest:7,letter:7,piano:0};for(const k in R)if(!FACE.SET[k]){const e=FACE_EXPR.get(BESS?'bess':'kay',R[k]);if(e){const w={...e.w};delete w['mouth-open'];FACE.SET[k]=w}}}
 /* 한마디 끝난 뒤 웃음(2026-12-14 K표정개선2 사용자 선택 2-2, 표정은 '지금 웃음 A'로 바꿈): 대사가 끝나면 웃음 A(FACE.SET.smile)로 1초쯤 웃고 표정을 푼다 */
 const smileEnd=async()=>{FACE.to('smile',350);await new Promise(r=>setTimeout(r,1100));FACE.to(null,500)};
 const K={ok:false,run:false,talk:0,ox:0,reach:0};const KR={raise:48,fwd:22,elbow:18};   // 문 모서리를 잡은 왼팔
@@ -279,6 +283,8 @@ async function loadKay(){
   if(m.name=='tee'){mat.emissive=new T.Color(0x3a3a3a);mat.emissiveMap=t;mat.roughness=0.95}
   if(m.name=='body'){mat.roughness=0.52;mat.emissive=new T.Color(0x120503);mat.emissiveMap=t;bodyG=g;bodyIdx=m.idx.slice()}
   if(m.name=='teeth'){mat.emissive=new T.Color(0x4d4d4d);mat.emissiveMap=t}   // 이가 조금 스스로 빛남(그림자 옅게, 자산2 D)
+  /* 옆니 볼 안쪽으로(2026-12-14 케이표정3 사용자 선택 C): 웃을 때 입꼬리 안쪽 옆니가 흰 줄로 비치던 것. 가운데에서 먼 이(|x| .08~.16)를 좁히고 뒤로 넣는다. 앞니는 그대로 */
+  if(m.name=='teeth'){mat.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n{float q=smoothstep(.08,.16,abs(position.x));transformed.x*=1.0-.18*q;transformed.z-=.10*q;}')};mat.customProgramCacheKey=()=>'teethIn'}
   if(m.name=='earrings'){mat.metalness=0.4;mat.roughness=0.28;mat.emissive=new T.Color(0x2a1d05)}
   if(m.col){const c=[];for(const v of m.col)c.push(v,v,v);g.setAttribute('color',new T.Float32BufferAttribute(c,3));mat.vertexColors=true}
   const add=(mt,ord)=>{const me=new T.SkinnedMesh(g,mt);me.frustumCulled=false;me.renderOrder=ord;g2.add(me);me.updateMatrixWorld(true);me.bind(skel,BM||me.matrixWorld);if(!BM)BM=me.bindMatrix.clone();out.push(me)};
@@ -379,7 +385,7 @@ async function loadKay(){
   const ix=[];for(let f=0;f<hd.length;f++)if(!hd[f])ix.push(bodyIdx[3*f],bodyIdx[3*f+1],bodyIdx[3*f+2]);bodyG.setIndex(ix);K._hd=hd;K._lsh=false;
   // 옷마다 몸 모양(morph: [점 번호, dx,dy,dz, nx,ny,nz]×n, bind 자세 기준). 늘 원래 몸에서 다시 시작
   {const P=bodyG.attributes.position,N=bodyG.attributes.normal;if(!bodyG.userData.p0){bodyG.userData.p0=P.array.slice();bodyG.userData.n0=N.array.slice()}
-   P.array.set(bodyG.userData.p0);N.array.set(bodyG.userData.n0);const mo=(S.morph||[]).concat(hs&&hs.footMorph||[]).concat(K.xm&&K.xm.body||[]);
+   P.array.set(bodyG.userData.p0);N.array.set(bodyG.userData.n0);const mo=(S.morph||[]).concat(hs&&hs.footMorph||[]);
    for(let k=0;k+6<mo.length;k+=7){const i=3*mo[k];P.array[i]+=mo[k+1];P.array[i+1]+=mo[k+2];P.array[i+2]+=mo[k+3];N.array[i]=mo[k+4];N.array[i+1]=mo[k+5];N.array[i+2]=mo[k+6]}
    P.needsUpdate=N.needsUpdate=true;bodyG.computeBoundingSphere();bodyG.userData.pb=P.array.slice();bodyG.userData.nb=N.array.slice();FACE.apply()}
   K.heel=S.heel||hz||null;g2.userData.y0=g2.userData.yb+(K.heel?K.heel.lift:0);g2.position.y=g2.userData.y0;   // heel: 하이힐 옷이면 발끝 세우기(foot 도)·몸 올리기(lift, 2026-12-07 바니걸)
@@ -396,9 +402,8 @@ async function loadKay(){
   return wornId};
  if(CHB){const own=new Set(['body','eyes','brows','lashes','hair','tiara']);worn=[].concat(...Object.entries(baseMs).filter(([n])=>!own.has(n)).map(([,v])=>v));wornId='bess_'+BFIT;   // 베스 옷 조각을 입은 옷으로(K.cover·K.leg가 치마를 다룸)
   K.heel=M.heel||null;g2.userData.y0=g2.userData.yb+(K.heel?K.heel.lift:0);g2.position.y=g2.userData.y0;K.wear=async()=>{};K.face=()=>{};K.towel=false}
- // MakeHuman 자료실 조절값·피부(2026-12-14 자산4, 사용자 "전부 넣되 주소로만"): ?morph=T001~T323(얼굴·몸 모양) ?skin=S001~S152(피부 그림·눈썹·속눈썹·손톱). 번호표 tools/characters/makehuman/morph_lib/README.md
- if(!CHB){const qM=(location.search.match(/[?&]morph=(T\d+)/)||[])[1],qS=(location.search.match(/[?&]skin=(S\d+)/)||[])[1];
-  if(qM)try{K.xm=await getJ('mhm/'+qM+'.json');for(const n in K.xm.parts){const D=K.xm.parts[n];for(const me of baseMs[n]||[]){const g=me.geometry,a=g.attributes.position.array,pb=g.userData.pb;for(let k=0;k+3<D.length;k+=4){const o=3*D[k];for(let c=0;c<3;c++){a[o+c]+=D[k+1+c];if(pb)pb[o+c]+=D[k+1+c]}}g.attributes.position.needsUpdate=true;break}}}catch(e){K.xm=null}
+ // MakeHuman 자료실 피부(2026-12-14 자산4, 사용자 "전부 넣되 주소로만". 조절값 ?morph는 2026-12-14 자산5에서 뺌, 사용자 "쓸만한것이 없어보이는데"): ?skin=S001~S152(피부 그림·눈썹·속눈썹·손톱). 번호표 tools/characters/makehuman/morph_lib/README.md
+ if(!CHB){const qS=(location.search.match(/[?&]skin=(S\d+)/)||[])[1];
   if(qS){const j=await getJ('mhs/'+qS+'.json').catch(()=>null);
    if(!j){try{const t=await tex('mhs/'+qS+'.jpg');const mt=baseMs.body[0].material;mt.map=t;mt.emissiveMap=t;mt.needsUpdate=true}catch(e){}}
    else{const o=await build(j.mesh,'mhs/'+j.mesh.tex);if(j.kind!='nails')K.nb0=[j.kind]}}}

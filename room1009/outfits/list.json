@@ -144,86 +144,6 @@
   }
  },
  {
-  "id": "offknit_01",
-  "shape": "offknit",
-  "name": "오프숄더 니트",
-  "tex": {
-   "offknit": "offknit_01.jpg"
-  }
- },
- {
-  "id": "offknit_02",
-  "shape": "offknit",
-  "name": "오프숄더 니트(블랙)",
-  "tex": {
-   "offknit": "offknit_02.jpg"
-  }
- },
- {
-  "id": "offknit_03",
-  "shape": "offknit",
-  "name": "오프숄더 니트(크림)",
-  "tex": {
-   "offknit": "offknit_03.jpg"
-  }
- },
- {
-  "id": "offknit_04",
-  "shape": "offknit",
-  "name": "오프숄더 니트(카멜)",
-  "tex": {
-   "offknit": "offknit_04.jpg"
-  }
- },
- {
-  "id": "offknit_05",
-  "shape": "offknit",
-  "name": "오프숄더 니트(와인)",
-  "tex": {
-   "offknit": "offknit_05.jpg"
-  }
- },
- {
-  "id": "offknit_06",
-  "shape": "offknit",
-  "name": "오프숄더 니트(차콜)",
-  "tex": {
-   "offknit": "offknit_06.jpg"
-  }
- },
- {
-  "id": "offknit_07",
-  "shape": "offknit",
-  "name": "오프숄더 니트(더스티 핑크)",
-  "tex": {
-   "offknit": "offknit_07.jpg"
-  }
- },
- {
-  "id": "offknit_08",
-  "shape": "offknit",
-  "name": "오프숄더 니트(하늘색)",
-  "tex": {
-   "offknit": "offknit_08.jpg"
-  }
- },
- {
-  "id": "offknit_09",
-  "shape": "offknit",
-  "name": "오프숄더 니트(올리브)",
-  "tex": {
-   "offknit": "offknit_09.jpg"
-  }
- },
- {
-  "id": "offknit_10",
-  "shape": "offknit",
-  "name": "오프숄더 니트(레드)",
-  "tex": {
-   "offknit": "offknit_10.jpg"
-  }
- },
- {
   "id": "pajama_01",
   "shape": "pajama",
   "name": "새틴 잠옷 세트(핑크)",
@@ -452,54 +372,6 @@
   "tex": {
    "shorts": "shorts_07.jpg",
    "tee": "tee_07.jpg"
-  }
- },
- {
-  "id": "knitwide_01",
-  "shape": "knitwide",
-  "name": "지퍼 니트 + 와이드 팬츠(크림·남색)",
-  "tex": {
-   "knitwide": "knitwide_01.jpg"
-  }
- },
- {
-  "id": "knitwide_02",
-  "shape": "knitwide",
-  "name": "지퍼 니트 + 와이드 팬츠(차콜·회색)",
-  "tex": {
-   "knitwide": "knitwide_02.jpg"
-  }
- },
- {
-  "id": "knitwide_03",
-  "shape": "knitwide",
-  "name": "지퍼 니트 + 와이드 팬츠(와인·블랙)",
-  "tex": {
-   "knitwide": "knitwide_03.jpg"
-  }
- },
- {
-  "id": "knitwide_04",
-  "shape": "knitwide",
-  "name": "지퍼 니트 + 와이드 팬츠(슬레이트 블루·크림)",
-  "tex": {
-   "knitwide": "knitwide_04.jpg"
-  }
- },
- {
-  "id": "knitwide_05",
-  "shape": "knitwide",
-  "name": "지퍼 니트 + 와이드 팬츠(올리브·베이지)",
-  "tex": {
-   "knitwide": "knitwide_05.jpg"
-  }
- },
- {
-  "id": "knitwide_06",
-  "shape": "knitwide",
-  "name": "지퍼 니트 + 와이드 팬츠(화이트·블랙)",
-  "tex": {
-   "knitwide": "knitwide_06.jpg"
   }
  },
  {
@@ -781,5 +653,158 @@
   "tex": {
    "pixie": "pixie_01.jpg"
   }
+ },
+ {
+  "id": "mh2762",
+  "shape": "mh/2762",
+  "name": "빈티지 드레스",
+  "tex": {
+   "mh2762": "mh/mh2762.jpg"
+  },
+  "noHeel": true
+ },
+ {
+  "id": "mh1239",
+  "shape": "mh/1239",
+  "name": "우주선 제복",
+  "tex": {
+   "mh1239": "mh/mh1239.jpg"
+  },
+  "noHeel": true
+ },
+ {
+  "id": "mh3239",
+  "shape": "mh/3239",
+  "name": "플러그수트",
+  "tex": {
+   "mh3239": "mh/mh3239.jpg"
+  },
+  "noHeel": true
+ },
+ {
+  "id": "mh23",
+  "shape": "mh/23",
+  "name": "기본 여성 속옷",
+  "tex": {
+   "mh23": "mh/mh23.jpg"
+  },
+  "noHeel": true
+ },
+ {
+  "id": "mh26",
+  "shape": "mh/26",
+  "name": "기본 레깅스",
+  "tex": {
+   "mh26": "mh/mh26.jpg"
+  },
+  "noHeel": true
+ },
+ {
+  "id": "mh27",
+  "shape": "mh/27",
+  "name": "기본 헐렁 바지",
+  "tex": {
+   "mh27": "mh/mh27.jpg"
+  },
+  "noHeel": true
+ },
+ {
+  "id": "mh132",
+  "shape": "mh/132",
+  "name": "분홍 팬티",
+  "tex": {
+   "mh132": "mh/mh132.png"
+  },
+  "noHeel": true
+ },
+ {
+  "id": "mh133",
+  "shape": "mh/133",
+  "name": "분홍 팬티 (내려 입음)",
+  "tex": {
+   "mh133": "mh/mh133.png"
+  },
+  "noHeel": true
+ },
+ {
+  "id": "mh138",
+  "shape": "mh/138",
+  "name": "스타킹 1",
+  "tex": {
+   "mh138": "mh/mh138.png"
+  },
+  "noHeel": true
+ },
+ {
+  "id": "mh140",
+  "shape": "mh/140",
+  "name": "끈 팬티",
+  "tex": {
+   "mh140": "mh/mh140.jpg"
+  },
+  "noHeel": true
+ },
+ {
+  "id": "mh246",
+  "shape": "mh/246",
+  "name": "슈퍼히어로 티셔츠",
+  "tex": {
+   "mh246": "mh/mh246.png"
+  },
+  "noHeel": true
+ },
+ {
+  "id": "mh294",
+  "shape": "mh/294",
+  "name": "검정 그물 스타킹 (소)",
+  "tex": {
+   "mh294": "mh/mh294.png"
+  },
+  "noHeel": true
+ },
+ {
+  "id": "mh295",
+  "shape": "mh/295",
+  "name": "검정 그물 스타킹 (중)",
+  "tex": {
+   "mh295": "mh/mh295.png"
+  },
+  "noHeel": true
+ },
+ {
+  "id": "mh338",
+  "shape": "mh/338",
+  "name": "여성 팬티 1",
+  "tex": {
+   "mh338": "mh/mh338.jpg"
+  },
+  "noHeel": true
+ },
+ {
+  "id": "mh674",
+  "shape": "mh/674",
+  "name": "후드 카디건",
+  "tex": {
+   "mh674": "mh/mh674.jpg"
+  },
+  "noHeel": true
+ },
+ {
+  "id": "mh3440",
+  "shape": "mh/3440",
+  "name": "바람 치마 1",
+  "tex": {
+   "mh3440": "mh/mh3440.jpg"
+  },
+  "noHeel": true
+ },
+ {
+  "id": "mh3453",
+  "shape": "mh/3453",
+  "name": "리루풍 흰 의상",
+  "tex": {
+   "mh3453": "mh/mh3453.jpg"
+  },
+  "noHeel": true
  }
 ]

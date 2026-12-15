@@ -155,6 +155,8 @@
 7. Kay ignored me again. Progress! (케이가 또 날 무시했어. 진전이야!) ← 러브라인(2026-12-12 사용자 승인, docs/WORLD.md)
 8. Writer, give me one scene with Kay. Please. (작가님, 케이랑 장면 하나만 줘요. 제발) ← 러브라인(2026-12-12 사용자 승인, docs/WORLD.md)
 9. Always the backup guy. Heh. Fine. (늘 들러리야. 헤. 괜찮아) ← 러브라인(2026-12-12 사용자 승인, docs/WORLD.md)
+10. Boxer boy throws punches. I throw stars. Easy. (복서는 주먹을 던지고, 난 표창을 던지지. 쉽네) ← 라이벌(2026-12-14 사용자 승인, docs/WORLD.md)
+11. Writer, give me a fight scene with Jack. Please? (작가님, 잭이랑 싸우는 장면 좀 주세요. 네?) ← 라이벌(2026-12-14 사용자 승인, docs/WORLD.md)
 
 ## 제4의 벽 전용 (상황 무관, 가끔 섞어 씀)
 1. Are you reading my subtitles? (내 자막 읽고 있어?)
