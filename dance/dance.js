@@ -15,7 +15,7 @@ const cache={};
 function skirt(M,O){const bi=n=>M.bones.findIndex(b=>b.name===n),pv=bi('pelvis'),tl=bi('thigh_l'),tr=bi('thigh_r'),ci=[bi('calf_l'),bi('calf_r')],sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x),lp=(a,b,t)=>a+(b-a)*t;
   const hL=M.bones[tl].head,hR=M.bones[tr].head,kL=M.bones[ci[0]].head,hy=(hL[1]+hR[1])/2,ln=hy-kL[1],hw=Math.abs(hL[0]-hR[0])/2,sl=Math.sign(hL[0])||1,hz=(hL[2]+hR[2])/2;
   let any=0;for(const m of O.meshes){const SI=m.skinIndex,SW=m.skinWeight,P=m.pos,n=P.length;let skip=false,cr=0;
-    for(let v=0;v<SI.length;v++)if(ci.includes(SI[v])&&SW[v]>.3){skip=true;break}
+    for(let v=0;v<SI.length;v++)if(ci.includes(SI[v])&&SW[v]>.3&&P[v>>2][1]>kL[1]){skip=true;break}   // 무릎 위 점만 봄: 부츠가 붙은 옷(빈티지 드레스 mh2762)은 부츠의 종아리 무게 때문에 통째로 건너뛰어 밑단이 톱니로 깨졌음(2026-12-15)
     if(!skip){for(let v=0;v<n;v++)if(Math.abs(P[v][0])<.25&&P[v][2]>-.5&&P[v][2]<.8&&P[v][1]<hy)cr++;skip=cr>20}
     if(skip)continue;const AI=SI.slice(),AW=SW.slice();let cnt=0;
     for(let v=0;v<n;v++){const o4=4*v;let q=0;const s4=[];for(let j=0;j<4;j++){const b=AI[o4+j];if(b===pv||b===tl||b===tr){q+=AW[o4+j];s4.push(j)}}
@@ -36,8 +36,9 @@ function longW(M,m,body){const bi=n=>M.bones.findIndex(b=>b.name===n),pv=bi('pel
     const keep=oth.slice(0,4-need.length);let lost=oth.slice(4-need.length).reduce((a,b)=>a+b[1],0);const all=need.concat(keep);if(lost)all[0][1]+=lost;
     for(let j=0;j<4;j++){SI[o+j]=all[j]?all[j][0]:0;SW[o+j]=all[j]?all[j][1]:0}}
   m.skinIndex=SI;m.skinWeight=SW;
-  if(body){const B=body,lw=v=>{let s=0;for(let j=0;j<4;j++)if(LEG.includes(B.skinIndex[4*v+j])&&B.skinIndex[4*v+j]!==pv)s+=B.skinWeight[4*v+j];return s},lo=hem+.08*ln,hi=hy-.3*ln,idx=[];
-    const ok=v=>lw(v)>.6&&B.pos[v][1]>lo&&B.pos[v][1]<hi;for(let t=0;t<B.idx.length;t+=3){const a=B.idx[t],b=B.idx[t+1],c=B.idx[t+2];if(ok(a)+ok(b)+ok(c)<1)idx.push(a,b,c)}B.idx=idx}}
+  m._cut=(B,I)=>{const lw=v=>{let s=0;for(let j=0;j<4;j++)if(LEG.includes(B.skinIndex[4*v+j])&&B.skinIndex[4*v+j]!==pv)s+=B.skinWeight[4*v+j];return s},lo=hem+.08*ln,hi=hy-.3*ln,idx=[];   // 옷 속 다리 살 면 빼기(케이는 숨김 뒤 몸 면에도 씀)
+    const ok=v=>lw(v)>.6&&B.pos[v][1]>lo&&B.pos[v][1]<hi;for(let t=0;t<I.length;t+=3){const a=I[t],b=I[t+1],c=I[t+2];if(ok(a)+ok(b)+ok(c)<1)idx.push(a,b,c)}return idx};
+  if(body)body.idx=m._cut(body,body.idx)}
 const UNDER=['offknit','bikiniwide','hoodie','cocktail'],SLV=['offknit'];   // 옷 속 살(<옷>_under.json, tools/dance_under_skin.py): 팔을 들면 드러나는 겨드랑이·위팔 살. 게임 옷 skin 조각에는 없음(어려운 일 20)
 const SMOOTH={hoodie:{},officer:{},kal:{},turtleneck:{body:1,col:[5.3,5.9],nk:.12},longtee:{tm:.3,col:[5.3,5.9],nk:.12}};   // 소매가 몸판과 한 조각인 옷: 어깨 둘레 무게 폄(sleevefix.js SleeveSmooth)
 /* 기본 옷 반바지(hero_game.json shorts) 밑단 톱니: 밑단 점마다 골반·허벅지 몫이 제각각이라 엉덩이춤에서 밑단이 들쭉날쭉 찢기고 허벅지 살이 뚫고 나옴
@@ -59,9 +60,24 @@ const PANTS={brasuit:'bspants',bikiniwide:'bkpants',officer:'offpt'};
 function inPants(O,name,pos,idx){const B=O.meshes.find(m=>m.name===name);if(!B)return idx;let lo=1e9,hi=-1e9;for(const p of B.pos){if(p[1]<lo)lo=p[1];if(p[1]>hi)hi=p[1]}lo+=.5;hi-=.5;const out=[],ok=v=>pos[v][1]>lo&&pos[v][1]<hi&&Math.abs(pos[v][0])<3;
   for(let t=0;t<idx.length;t+=3)if(!(ok(idx[t])&&ok(idx[t+1])&&ok(idx[t+2])))out.push(idx[t],idx[t+1],idx[t+2]);return out}
 const DS=['shorts','tee','suit','skirt','gown','longtee','offjk','offpt','halter'];
-function load(id,file,fit){const key=id+'/'+file+'/'+(fit?fit.id:'');if(cache[key])return cache[key];const dir='../chars/'+id+'/';
+/* 출렁이는 뼈 더하기(2026-12-15 댄스게임5 사용자: 세리나 가슴 뼈 새로 만들기 1번, "엉덩이도 살짝 흔들리기"). 모델 파일은 고치지 않고 불러올 때만:
+   SOFT[인물] 가장 튀어나온 자리(apex, 모델 좌표 — 몸·옷 속 살에서 잼)에서 몸 안쪽(n) depth만큼 들어간 곳에 뼈를 두고, 그 둘레 R 안의 점(몸·옷 모두 같은 식이라 옷과 살이 함께 움직임)에
+   wmax까지 무게를 줌(가운데에서 멀수록 부드럽게 줄고, 안쪽 반은 안 줌). 케이·베스 가슴은 원래 뼈가 있어 엉덩이만. 흔드는 건 index.html danceJig */
+const SOFT={kay:{butt:[.47,1.27,-1.104]},bess:{butt:[.471,1.121,-1.09]},ember:{butt:[.42,.98,-.94],breast:[.584,4.28,1.681]}},
+  SOFTP={butt:{par:'pelvis',n:[0,0,1],depth:.6,R:1.05,w:.75},breast:{par:'spine_03',n:[0,0,-1],depth:.45,R:.8,w:.85}};
+function softBones(id,M){const S=SOFT[id],out=[];if(!S)return out;let bones=M.bones.slice();
+  for(const k in S)for(const sg of [1,-1]){const name=k+'_'+(sg>0?'l':'r');if(bones.some(b=>b.name===name))continue;const q=SOFTP[k],a=[sg*S[k][0],S[k][1],S[k][2]],c=a.map((v,i)=>v+q.n[i]*q.depth);
+    bones.push({name,parent:q.par,head:c,tail:a});out.push({i:bones.length-1,a,c,n:q.n,R:q.R,w:q.w})}
+  M.bones=bones;return out}
+function softSkin(m,SB){if(!SB.length)return [m.skinIndex,m.skinWeight];const SI=Uint16Array.from(m.skinIndex),SW=Float32Array.from(m.skinWeight),P=m.pos;
+  for(let v=0;v<P.length;v++){const p=P[v];for(const b of SB){const dx=p[0]-b.c[0],dy=p[1]-b.c[1],dz=p[2]-b.c[2],d=Math.hypot(dx,dy,dz);if(d>=b.R)continue;
+      const out=-(dx*b.n[0]+dy*b.n[1]+dz*b.n[2]);if(out<-.1)continue;let x=1-d/b.R;x=x*x*(3-2*x)*Math.min(1,(out+.1)/.3);const w=b.w*x;if(w<.01)continue;
+      const o=4*v;let k=0;for(let j=1;j<4;j++)if(SW[o+j]<SW[o+k])k=j;const fr=SW[o+k],rest=1-fr;for(let j=0;j<4;j++)if(j!==k)SW[o+j]=rest>1e-6?SW[o+j]*(1-w)/rest:(1-w)/3;SI[o+k]=b.i;SW[o+k]=w}}
+  return [SI,SW]}
+function load(id,file,fit){const AC=(fit&&fit.acc)||[],key=id+'/'+file+'/'+(fit?fit.id:'')+'/'+AC.join(',');if(cache[key])return cache[key];const dir='../chars/'+id+'/';
   return cache[key]=Promise.all([fetch(dir+file).then(r=>r.json()),fit&&fit.shape!=='tee'?fetch(dir+'outfits/'+fit.shape+'.json').then(r=>r.json()):null,
-    fit&&UNDER.includes(fit.shape)?fetch(dir+'outfits/'+fit.shape+'_under.json').then(r=>r.json()).catch(()=>null):null]).then(([M0,O,U])=>new Promise((res,rej)=>{if(O&&U){const sk=O.meshes.find(m=>m.name==='skin'),u=U.meshes[0],km={},re=[],ky=p=>Math.round(p[0]*1e3)+','+Math.round(p[1]*1e3)+','+Math.round((p[2]||0)*1e3)+';';   // 옷 속 살을 skin 조각에 이어 붙임(같은 자리 점은 하나로 → 빛이 이어짐)
+    fit&&UNDER.includes(fit.shape)?fetch(dir+'outfits/'+fit.shape+'_under.json').then(r=>r.json()).catch(()=>null):null,
+    Promise.all(AC.map(a=>fetch(dir+'outfits/acc/'+a+'.json').then(r=>r.json()).catch(()=>null)))]).then(([M0,O,U,A])=>new Promise((res,rej)=>{if(O&&U){const sk=O.meshes.find(m=>m.name==='skin'),u=U.meshes[0],km={},re=[],ky=p=>Math.round(p[0]*1e3)+','+Math.round(p[1]*1e3)+','+Math.round((p[2]||0)*1e3)+';';   // 옷 속 살을 skin 조각에 이어 붙임(같은 자리 점은 하나로 → 빛이 이어짐)
       sk.pos.forEach((p,i)=>{km[ky(p)+ky(sk.uv[i])]=i});u.pos.forEach((p,i)=>{const k=ky(p)+ky(u.uv[i]);if(k in km)re[i]=km[k];else{re[i]=km[k]=sk.pos.length;sk.pos.push(p);sk.uv.push(u.uv[i]);for(let j=0;j<4;j++){sk.skinIndex.push(u.skinIndex[i*4+j]);sk.skinWeight.push(u.skinWeight[i*4+j])}}});
       for(const v of u.idx)sk.idx.push(re[v]);delete sk.n}
     const M={bones:M0.bones,meshes:M0.meshes,heel:M0.heel||null,G:[]};if(!O&&id==='kay'&&!/[?&]nosh/.test(location.search)){const sh=M0.meshes.find(m=>m.name==='shorts');if(sh){shortsW(M0,sh);const bd=M0.meshes.find(m=>m.name==='body'),bw=/[?&]bw=([-\d.]+)/.exec(location.search);if(bd&&!/[?&]nobw/.test(location.search))shortsW(M0,bd,bw?+bw[1]:-1.5)}}if(O&&TUCK[fit.shape]&&!/[?&]notuck/.test(location.search))tuck(O,TUCK[fit.shape]);if(O&&PANTS[fit.shape]&&!/[?&]nopants/.test(location.search)){const sk=O.meshes.find(m=>m.name==='skin');if(sk)sk.idx=inPants(O,PANTS[fit.shape],sk.pos,sk.idx)}const SK=O&&skirt(M0,O)&&!/[?&]nocov/.test(location.search);const MS=[];
@@ -69,22 +85,27 @@ function load(id,file,fit){const key=id+'/'+file+'/'+(fit?fit.id:'');if(cache[ke
     //  베스는 Room1009 엉덩이춤처럼 옷은 원래 무게(wA)로 되돌리고 몸만 폄, 분홍 드레스는 소매 밑 위팔 구멍 메움
     if(window.ClothFix&&!/[?&]nofix/.test(location.search)&&!(id==='ember'&&file==='bikini_game.json')&&!(fit&&fit.shape==='bikiniwide'))try{   // 세리나 회색 비키니는 빼 둠: 몸 무게 펴기가 맨팔을 각지게 하고 홀터 끈을 살 속에 묻음(2026-12-13 비키니수정)
       ClothFix.bessSmooth(M0);const BW=M0._MW&&M0._MW.body;
-      if(id==='bess'){for(const m of M0.meshes)if(m.wA){m.skinIndex=m.wA[0];m.skinWeight=m.wA[1]}if(file==='longtee_game.json'&&!/[?&]nolong/.test(location.search))longW(M0,M0.meshes.find(m=>m.name==='longtee'),M0.meshes.find(m=>m.name==='body'));if(file==='longtee_game.json'&&window.SleeveSmooth&&/[?&]bl=/.test(location.search)){   /* 베스 롱드레스 어깨 펴기는 시험용(?bl=횟수,반경,소매끝,몸,깃)으로만: 어떤 값도 앞 어깨에 틈·뒤 소매 들뜸이 생겨 원래가 가장 나음(세리나비키니4) */const lt={meshes:[M0.meshes.find(m=>m.name==='longtee')]},bd=M0.meshes.find(m=>m.name==='body');const qb=(/[?&]bl=([\d.,]+)/.exec(location.search)||[0,'8,1.4,.3,0,0'])[1].split(',').map(Number);SleeveSmooth(M0,lt,qb[0],qb[1],{tm:qb[2],body:qb[3]});if(qb[4]){CollarFollow(M0,lt,5.3,5.9);bd.idx=NeckHide(M0,lt,bd,bd.idx,.12)}}if(file==='hero_game.json')ClothFix.bessArmFill(M0)}
+      if(id==='bess'){for(const m of M0.meshes)if(m.wA){m.skinIndex=m.wA[0];m.skinWeight=m.wA[1]}if(file==='longtee_game.json'&&!O&&!/[?&]nolong/.test(location.search))longW(M0,M0.meshes.find(m=>m.name==='longtee'),M0.meshes.find(m=>m.name==='body'));if(file==='longtee_game.json'&&window.SleeveSmooth&&/[?&]bl=/.test(location.search)){   /* 베스 롱드레스 어깨 펴기는 시험용(?bl=횟수,반경,소매끝,몸,깃)으로만: 어떤 값도 앞 어깨에 틈·뒤 소매 들뜸이 생겨 원래가 가장 나음(세리나비키니4) */const lt={meshes:[M0.meshes.find(m=>m.name==='longtee')]},bd=M0.meshes.find(m=>m.name==='body');const qb=(/[?&]bl=([\d.,]+)/.exec(location.search)||[0,'8,1.4,.3,0,0'])[1].split(',').map(Number);SleeveSmooth(M0,lt,qb[0],qb[1],{tm:qb[2],body:qb[3]});if(qb[4]){CollarFollow(M0,lt,5.3,5.9);bd.idx=NeckHide(M0,lt,bd,bd.idx,.12)}}if(file==='hero_game.json')ClothFix.bessArmFill(M0)}
       else if(O&&SLV.includes(fit.shape)&&window.SleeveFix&&SleeveFix(M0,O)){}   // 따로 떨어진 소매가 있는 옷(오프숄더 니트): 소매·몸판 무게를 따로 고침(어려운 일 20)
       else if(BW){for(const m of M0.meshes)if(!/^(body|eyes|brows|lashes|hair|earrings)$/.test(m.name))ClothFix.kayClothW(BW,m);if(O)for(const m of O.meshes)ClothFix.kayClothW(BW,m);const so=O&&SMOOTH[fit.shape];if(so&&window.SleeveSmooth){const q=/[?&]ss=([\d.]+),([\d.]+)/.exec(location.search),qc=/[?&]col=([\d.]+),([\d.]+)/.exec(location.search),qt=/[?&]tm=([\d.]+)/.exec(location.search);if(!q||+q[1])SleeveSmooth(M0,O,q?+q[1]:8,q?+q[2]:1.4,qt?Object.assign({},so,{tm:+qt[1]}):so);const cc=qc?[+qc[1],+qc[2]]:so.col;if(cc&&cc[1]>cc[0])CollarFollow(M0,O,cc[0],cc[1])}}}catch(e){console.warn('clothfix',e)}
-    for(const m of M0.meshes){if(/_seat$/.test(m.name))continue;if(id==='kay'&&m.name==='earrings'&&!m.tex)continue;
+    if(id==='kay'&&O&&fit.shape==='longtee'&&!/[?&]nolong/.test(location.search)){const lt=O.meshes.find(m=>m.name==='longtee');if(lt)longW(M0,lt,O.meshes.find(m=>m.name==='skin'))}   // 케이 롱드레스 종아리 깨짐: 베스와 같은 다리 무게 고침(2026-12-15 댄스게임4)
+    for(const m of M0.meshes){if(/_seat$/.test(m.name))continue;if(id==='kay'&&m.name==='earrings'&&!m.tex)continue;if(m.name==='earrings'&&A.some(D=>D&&D.noEar))continue;
       if(O&&(m.name==='tee'||m.name==='shorts'||(O.noBase||[]).includes(m.name)))continue;let idx=m.idx;
       if(O&&m.name==='body'){const hd=new Uint8Array(idx.length/3),H=O.hide;for(let i=0;i<H.length;i+=2)hd.fill(1,H[i],H[i]+H[i+1]);
         if(SK){const bi=['thigh_l','thigh_r','calf_l','calf_r'].map(n=>M0.bones.findIndex(b=>b.name===n)),w=v=>{let a=0;for(let j=0;j<4;j++)if(bi.includes(m.skinIndex[4*v+j]))a+=m.skinWeight[4*v+j];return a},hy=M0.bones[bi[0]].head[1],lk=hy-M0.bones[bi[2]].head[1];let hem=9;   // 치마 속에 숨긴 허벅지 면을 다시 그림(Room1009 K.cover와 같음, skirt-fix 스킬): 엉덩이춤에서 밑단이 들리면 숨긴 면의 들쭉날쭉한 경계가 앞 가운데 톱니로 보였음
           for(const o of O.meshes)if(!/^(skin|heels)$/.test(o.name))for(const p of o.pos)if(p[1]<hem&&p[1]>hy-lk*1.05)hem=p[1];const yk=Math.max(hy-.4*lk,hem+.3*lk);
           for(let t=0;t<hd.length;t++)if(hd[t]&&m.pos[m.idx[t*3]][1]<yk&&Math.min(w(m.idx[t*3]),w(m.idx[t*3+1]),w(m.idx[t*3+2]))>.6)hd[t]=0}
-        idx=[];for(let t=0;t<hd.length;t++)if(!hd[t])idx.push(m.idx[t*3],m.idx[t*3+1],m.idx[t*3+2]);if(PANTS[fit.shape]&&!/[?&]nopants/.test(location.search))idx=inPants(O,PANTS[fit.shape],m.pos,idx);if(window.NeckHide&&SMOOTH[fit.shape]&&SMOOTH[fit.shape].nk!=null&&!/[?&]nonk/.test(location.search))idx=NeckHide(M0,O,m,idx,SMOOTH[fit.shape].nk)}
+        idx=[];for(let t=0;t<hd.length;t++)if(!hd[t])idx.push(m.idx[t*3],m.idx[t*3+1],m.idx[t*3+2]);{const lt=id==='kay'&&O.meshes.find(x=>x.name==='longtee');if(lt&&lt._cut)idx=lt._cut(m,idx)}if(PANTS[fit.shape]&&!/[?&]nopants/.test(location.search))idx=inPants(O,PANTS[fit.shape],m.pos,idx);if(window.NeckHide&&SMOOTH[fit.shape]&&SMOOTH[fit.shape].nk!=null&&!/[?&]nonk/.test(location.search))idx=NeckHide(M0,O,m,idx,SMOOTH[fit.shape].nk)}
       MS.push({m,idx,tex:m.tex,ds:!!m.alpha||DS.includes(m.name)})}
     if(O){M.heel=O.heel||null;M.meshes=M0.meshes.concat(O.meshes);for(const m of O.meshes)MS.push({m,idx:m.idx,tex:m.name==='skin'?'body.jpg':'outfits/'+(m.name==='heels'?(fit.heels||m.tex):typeof fit.tex==='object'?fit.tex[m.name]:fit.tex),ds:!!m.double})}
+    // 소품(모자·목걸이·귀걸이·장갑, tools/dance_acc.py): 원래 무게 그대로 더함(2026-12-14 사용자 시안 A '춤마다 소품 무작위')
+    for(const D of A)if(D&&D.squash){const [yc,k]=D.squash;for(const m of M0.meshes)if(m.name==='hair')m.pos=m.pos.map(p=>p[1]>yc?[p[0],yc+(p[1]-yc)*k,p[2]]:p)}   // 모자: 머리카락 윗부분을 눌러 모자를 뚫지 않게
+    for(const D of A)if(D)for(const m of D.meshes){M.meshes=M.meshes.concat([m]);MS.push({m,idx:m.idx,tex:'outfits/acc/'+m.tex,ds:!!m.double})}
+    const SB=softBones(id,M);
     const L=new T.TextureLoader(),MC={};let pend=1;const done=()=>{if(--pend===0)res(M)};
     for(const {m,idx,tex,ds} of MS){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(m.pos.flat(),3));g.setAttribute('uv',new T.Float32BufferAttribute(m.uv.flat(),2));g.setIndex(idx);
       if(m.n)g.setAttribute('normal',new T.Float32BufferAttribute(m.n,3));else g.computeVertexNormals();
-      g.setAttribute('skinIndex',new T.Uint16BufferAttribute(m.skinIndex,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(m.skinWeight,4));
+      {const [SI,SW]=softSkin(m,SB);g.setAttribute('skinIndex',new T.Uint16BufferAttribute(SI,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(SW,4))}
       const hair=m.name==='hair',k=tex+(ds?'|2':'');let mat=MC[k];
       if(!mat){pend++;const t=L.load(dir+tex,done,undefined,rej);t.encoding=T.sRGBEncoding;t.anisotropy=4;if(m.wrapU)t.wrapS=T.RepeatWrapping;   /* 그림판 좌우 끝을 넘는 면(game_uv_wrap_split.py) */
         mat=MC[k]=new T.MeshLambertMaterial({map:t,skinning:true,side:ds?T.DoubleSide:T.FrontSide,transparent:!!m.alpha&&!hair,alphaTest:hair?.55:m.alpha?.35:0,depthWrite:!m.alpha||hair,emissive:0x262626,emissiveMap:t})}
