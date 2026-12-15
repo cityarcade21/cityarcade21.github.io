@@ -97,7 +97,7 @@ SIT0=29.6
 look(0,SIT0+0.4,A([0.3,0.9,1.6]),0.6); face(0,SIT0+0.4,{'sad':0.4,'focus':0.3},0.5)
 look(1,S_[9]+0.2,A([-0.6,0.5,0.4]),0.5); look(2,S_[9]+0.3,A([-0.6,0.5,0.4]),0.5); face(1,S_[9]+1.0,{'sad':0.3},0.6); face(2,S_[9]+1.2,{'focus':0.4},0.6)
 # 케이 앉은 몸(yoga): 무릎 세우고 팔뚝을 무릎 위에
-KSIT={'spine_01':[0,1,0.0],'spine_02':[0,1,0.05],'spine_03':[0,1,0.1],'neck_01':[0,1,-0.05],'head':[0,1,-0.2],
+KSIT={'spine_01':[0,1,0.0],'spine_02':[0,1,0.05],'spine_03':[0,1,0.1],'neck_01':[0,1,-0.1],'head':[0,1,-0.35],
  'thigh_l':[0.16,0.45,0.88],'calf_l':[0.05,-0.88,0.45],'foot_l':[0.05,-0.4,0.9],'thigh_r':[-0.16,0.45,0.88],'calf_r':[-0.05,-0.88,0.45],'foot_r':[-0.05,-0.4,0.9],
  'upperarm_l':[0.3,-0.55,0.78],'lowerarm_l':[-0.15,0.05,1],'hand_l':[-0.3,-0.3,0.9],'upperarm_r':[-0.3,-0.55,0.78],'lowerarm_r':[0.15,0.05,1],'hand_r':[0.3,-0.3,0.9]}
 # ---------- 카메라 (시작, 끝, 카메라 시작, 끝, 목표 시작, 끝, 화각 시작, 끝) ----------
@@ -184,7 +184,7 @@ def frame(t):
     hl,hr=hand_at(i,t); tgt=look_at(i,t)
     poses.append({"look":[round(x,4) for x in tgt],"ik":{sd:{k:(None if v is None else ([round(float(x),4) for x in v] if hasattr(v,'__len__') else round(v,2))) for k,v in arms[sd].items()} for sd in 'lr'},"arms":{"l":{},"r":{}},"hl":hl,"hr":hr,"fm":fm,
       "lean":[round(x,2) for x in lean],"extra":[round(yaw,2),round(pit,2),round(tilt,2)],"kneeL":6 if i==2 else 0,"kneeR":6 if i==0 else 0})
-  post="WALLZ=-2.27;SITY(0);BULBGLOW(1,1);CAMUP([0,1,0]);SHOWBULB(1);BULB(1);FIRE(2,null);GLINT(1,0);SPARK(2,%s)"%('null' if t<SPK else '%.4f'%(t-SPK))
+  post="FACEFILL(0,%.2f);"%(float(os.environ.get("FILL","1.2"))*sm((t-SIT0)/0.6)) + "WALLZ=-2.27;SITY(0);BULBGLOW(1,1);CAMUP([0,1,0]);SHOWBULB(1);BULB(1);FIRE(2,null);GLINT(1,0);SPARK(2,%s)"%('null' if t<SPK else '%.4f'%(t-SPK))
   if t>=SIT0+0.4: post+=";use(0);yoga(%s,{});hand('l','relax');hand('r','relax');__S.g2.updateWorldMatrix(true,true)"%json.dumps(KSIT)
   post+=''.join(';AVOID(%d,%s)'%(i,json.dumps(poses[i]['ik'])) for i in range(3) if not (i==0 and t>=SIT0+0.4))   # 손·팔이 몸에 묻히면 밀어냄(손동작 스킬)
   post+=os.environ.get("POSTX","")

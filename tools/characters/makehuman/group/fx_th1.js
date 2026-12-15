@@ -34,3 +34,7 @@ window.SITY=(i)=>{const m=__S.MS[i];m.g2.position.y=m.g2.userData.y0;m.g2.update
    s.material.opacity=Math.min(1,age/0.15)*0.42*(1-age/life)});
  };
 })();
+// 얼굴 보조 조명(극장9 사용자: 천장 전구 하나라 웃을 때 코 옆·볼 아래 그늘이 팔자주름처럼 보임) FACEFILL(i,세기) — 머리에서 카메라 쪽 0.7, 조금 위에 약한 점 조명. null이면 끔
+(()=>{if(window.__FF)return;window.__FF=1;const {T,sc}=__S;const L=new T.PointLight(0xfff1e0,0,2.2,2);L.castShadow=false;sc.add(L);
+ window.FACEFILL=(i,k)=>{if(i==null||!k){L.intensity=0;return}const m=__S.MS[i];m.g2.updateWorldMatrix(true,true);const h=m.BB.head.getWorldPosition(new T.Vector3());
+  const c=__S.cam.position.clone().sub(h);c.y=Math.max(c.y,0);c.normalize();L.position.copy(h).addScaledVector(c,0.7);L.position.y+=0.12;L.intensity=k}})();
