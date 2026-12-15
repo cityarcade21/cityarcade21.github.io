@@ -4,6 +4,14 @@
 2026-12-04에 사용량을 줄이려고 짧게 나눴습니다. **이 문서만 읽고 시작하고, 아래 "주제별 문서"는 그 주제를 고칠 때만 읽습니다.**
 
 
+
+## 세리나표정1 → "세리나표정2" 인수인계 (2026-12-15)
+- 브랜치 `claude/epic-brown-iv1qqt`. 한 일: 세리나·케이·베스·픽시·네이비스·딥다크·잭·오딘 표정 40개 시트(자료실 43개에서 메스꺼움 A02·눈 오른쪽 위 B03·잠2 B16 뺌)를 찍고 어색한 곳 고침 → 게임에 적용·배포(0.451 세리나, 0.452 7명, 실제 주소 확인함)
+- 고친 방법: 눈꺼풀 번짐 = `lidfill.py <body.jpg> room1009/outfits/base.json <out> 4 2.5 0.97` + 깜빡일 때 눈 둘레 법선 다시 계산(index.html kayFace, 모든 인물) / 입 안쪽 입술 빨간 면 = `innerdark.py <in> <out> 110 45 42 2` / 웃을 때 입꼬리 틈 = `expr_seal.js <id> <game.json...>`(게임 모델에 이미 구움, **다시 돌리지 말 것**, 모델을 새로 만들면 expr_game.py 뒤에 한 번) / 입 벌림은 mouth.js, 뽀뽀·황홀은 내밀기 0+오므림(round 1)
+- 시트 도구: `node tools/tests/face_sheet_game.js <모델json> <저장접두어>`(env ID·FILE·TITLE·ONLY·EX·MG·SL=0,0.9·NM=1·PHONE=1·TEX·Z, 서버 8811). 시트용 모델은 `UNITS=all python3 -I tools/characters/makehuman/expr_game.py <복사본>`로 34개 unit(게임 모델은 17개)
+- 사용자 선택: 웃음 세기 A(입 값 1.2배, MG=1.2)
+- **세리나표정2 할 일(사용자 선택 2)**: 40개 표정을 게임 장면(대사 등)에서 쓸 수 있게 넣기. 게임 모델엔 unit 17개뿐이고 kayFace는 말할 때 값 B+깜빡임만 씀. 새 기능이라 먼저 어디서·어떻게 쓸지(예: 대사마다 표정 이름, 인물 카드, 장면별) 번호 객관식으로 묻고 시안부터. 필요한 unit(입 벌림 제외 mouth-retraction·nose 등)을 게임 모델에 더하면 파일이 인물당 약 +70KB
+
 ## K표정개선2 → "케이표정3" 인수인계 (2026-12-14, 사용자 요청 "케이표정3에서 이어서")
 - 브랜치 `claude/dreamy-brown-anws1u` @ 이 문서를 올린 커밋. 자산3 패치(표정 43개 face_mh.js·머리 hair_lib·옷 cloth_lib) 받음
 - 한 일: Room1009 케이가 한마디·방 안 대사 끝에 웃음 A(`FACE.SET.smile`)로 약 1초 웃고 풂(`smileEnd`, index.html 205줄 근처). 흐뭇한 웃음(A16)을 넣었다가 사용자 "웃음이상한데" → 웃음 A로 바꿈. 배포 요청 39ca4f2(배포 세션 session_01CejgdBMB12DMDaFzW4JBMx), 실제 주소 확인은 아직
