@@ -49,7 +49,7 @@ const VO={};for(const c in LINES){const w=path.join(SP,c+'.wav');execFileSync('f
 let T0=0;for(const C of CUTS){if(!C.dur)C.dur=+(Math.max(...C.say.map(([c,at])=>at+VO[c].dur))+(C.tail!=null?C.tail:.6)).toFixed(2);C.t0=T0;T0+=C.dur;for(const [c,at] of C.say){const e=at+VO[c].dur;if(e>C.dur-.15)console.log('주의: 대사가 컷보다 김',C.id,c,e.toFixed(2),'>',C.dur)}}
 const DUR=T0;console.log('전체',DUR.toFixed(2),'초');
 // 페이지 안: 키 자세 미리 풀기 + 프레임 그리기
-const SETUP=async({C,specs,mouth,NAME,COL,HI,LIVE})=>{const G=__GP,T=G.T,sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x),V=new T.Vector3();
+const SETUP=async({C,specs,mouth,NAME,COL,HI,LIVE,CHIN0})=>{const G=__GP,T=G.T,sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x),V=new T.Vector3();
  const lowY=K=>{K.root.updateMatrixWorld(true);const inv=new T.Matrix4().copy(K.root.matrixWorld).invert();let lo=1e9;K.root.traverse(m=>{if(!m.isSkinnedMesh)return;const P=m.geometry.attributes.position,st=Math.max(1,P.count/3000|0);
   for(let i=0;i<P.count;i+=st){V.fromBufferAttribute(P,i);(m.applyBoneTransform||m.boneTransform).call(m,i,V);V.applyMatrix4(m.matrixWorld).applyMatrix4(inv);if(V.y<lo)lo=V.y}});return lo};
  G.P.forEach((P,n)=>{const K=P.K,W=P.W,rp=K.root.position.clone(),ry=K.root.rotation.y;K.root.position.set(0,0,0);K.root.rotation.y=0;
@@ -96,6 +96,8 @@ const SETUP=async({C,specs,mouth,NAME,COL,HI,LIVE})=>{const G=__GP,T=G.T,sm=x=>x
  const c0=C.cam,L0=new T.Vector3(c0.lx,c0.ly,c0.lz),P0=new T.Vector3(c0.x,c0.y,c0.z).sub(L0).multiplyScalar(C.far||1).add(L0);
  // 릴스 안전 영역(2026-12-13 사용자 "릴스영역주의"): 오른쪽 버튼 자리(x 890~1080)를 피해 화면 가운데를 x 475(안전 영역 가운데)로 옮김 = 65px 왼쪽
  G.cam.setViewOffset(innerWidth,innerHeight,65*innerWidth/1080,0,innerWidth,innerHeight);
+ // 턱 내리기(2026-12-15 비키니11, 사용자 "너무 다들 고개를 들고 있음"): 모든 인물 고개를 CHIN도 숙임(+가 숙임). 컷 옵션 chin, 시험 CHIN 환경변수
+ const CHIN=C.chin!=null?C.chin:CHIN0;
  const IDLE=C.idle!=null?C.idle:LIVE,BLINK=LIVE&&C.blink!==0,yawOf=P=>P.K.root.rotation.y;
  // 탄력(2026-12-14 사용자 "작게 천천히 자연스럽게 탄력있게"): 늦게 따라와 7%쯤 넘쳤다가 돌아옴
  // 시선 대상(2026-12-15 비키니11, 사용자 "a15에서 베스·케이가 세리나 대신 픽시를 보게"): 컷 옵션 lookAt:'pixie' → 그 인물 말고는 모두(말하는 사람 포함) 그 인물을 봄
@@ -109,7 +111,7 @@ const SETUP=async({C,specs,mouth,NAME,COL,HI,LIVE})=>{const G=__GP,T=G.T,sm=x=>x
   return r};
  const SPR=x=>x<=0?0:x>=1.6?1:1-Math.exp(-6*x)*Math.cos(7*x),LOOK=(P,t)=>{if(!LIVE||C.look===0||C.pov)return [0,0,0];let ang=0,pit=0,wsum=0;for(const m of tracks){const wid=TGT(P,m);if(!wid)continue;const S=G.P.find(q=>q.o.id===wid);if(!S)continue;
    const w=SPR((t-m.at-.35)/.9)*(1-SPR((t-(m.at+m.dur+.5))/1.1));if(w<=0)continue;const a=P.K.root.position,b=S.K.root.position,dx=b.x-a.x,dz=b.z-a.z,ry=yawOf(P),lx=dx*Math.cos(-ry)+dz*Math.sin(-ry),lz=-dx*Math.sin(-ry)+dz*Math.cos(-ry);
-   let g=Math.atan2(lx,lz)*180/Math.PI*.6;g=Math.max(-24,Math.min(24,g));ang+=g*w;wsum+=w}return [ang,-1.2*wsum,(ang>0?-1:1)*2.2*Math.min(1,wsum)]};
+   let g=Math.atan2(lx,lz)*180/Math.PI*.6;g=Math.max(-24,Math.min(24,g));ang+=g*w;wsum+=w}return [ang,0,(ang>0?-1:1)*2.2*Math.min(1,wsum)]};
  // 시선·움직임(2026-12-14 비키니10 "시선처리, 움직임 자연스럽게"): 사인파 대신 '가만히 있다가 가끔 바뀌는' 값(HN), 눈이 먼저 가고 고개가 따라감
  const RN=(i,sd)=>{const v=Math.sin(i*12.9898+sd*78.233)*43758.5453;return (v-Math.floor(v))*2-1},HN=(T,sd,L,tr)=>{const i=Math.floor(T/L),u=T-i*L;return RN(i-1,sd)+(RN(i,sd)-RN(i-1,sd))*sm(u/tr)};
  const HEADW=P=>{P.K.root.updateMatrixWorld(true);if(P.hinv)return new T.Vector3(...P.ec).applyMatrix4(new T.Matrix4().multiplyMatrices(P.K.B.head.matrixWorld,P.hinv));return P.K.B.head.getWorldPosition(new T.Vector3())};   // 상대의 두 눈 가운데
@@ -123,7 +125,7 @@ const SETUP=async({C,specs,mouth,NAME,COL,HI,LIVE})=>{const G=__GP,T=G.T,sm=x=>x
    const q2=P.ph2,TT=C.t0+t,sd=P.seed,lk=LOOK(P,t),h=x.head||[0,0,0],s=x.spine||[0,0,0],hp0=x.hip||[0,0,0],sw=IDLE*1.3*HN(TT,sd,3.9,1.5),br=IDLE*.5*Math.sin(TT*1.45+q2);
    let nod=0;if(me){let o=0,c=0;for(let j=Math.floor((t-speak.at)*60)-10;j<=Math.floor((t-speak.at)*60)-3;j++)if(j>=0&&j<speak.open.length){o+=speak.open[j];c++}nod=c?2.6*o/c:0}   // 말하는 사람: 음절 세기를 0.1초 늦게 따라 끄덕임
    const rx=RX(P,t);if(rx.c){const c0=x.cl||{};x.cl={l:[((c0.l||[])[0]||0)+rx.c,((c0.l||[])[1]||0)+rx.c*.25],r:[((c0.r||[])[0]||0)+rx.c,((c0.r||[])[1]||0)+rx.c*.25]}}
-   x.head=[h[0]+nod+rx.p+lk[1]+IDLE*.5*HN(TT,sd+1,2.6,.9),(h[1]||0)+rx.y+lk[0]*.75+IDLE*.7*HN(TT,sd+2,3.1,1.1),(h[2]||0)+(me?2:0)+rx.r+lk[2]+IDLE*.6*HN(TT,sd+3,3.4,1.2)-sw*.4];
+   x.head=[h[0]+CHIN+nod+rx.p+lk[1]+IDLE*.5*HN(TT,sd+1,2.6,.9),(h[1]||0)+rx.y+lk[0]*.75+IDLE*.7*HN(TT,sd+2,3.1,1.1),(h[2]||0)+(me?2:0)+rx.r+lk[2]+IDLE*.6*HN(TT,sd+3,3.4,1.2)-sw*.4];
    x.spine=[(s[0]||0)+br+rx.s,(s[1]||0)+lk[0]*.25,(s[2]||0)-sw*.55];x.hip=[hp0[0]||0,hp0[1]||0,(hp0[2]||0)+sw];
    if(IDLE&&!me){const e=1.4*HN(TT,sd+4,4.3,1.3);W.pl={...W.pl,e:W.pl.e+e,f:W.pl.f+.7*HN(TT,sd+5,3.7,1.2)};W.pr={...W.pr,e:W.pr.e-e*.8,f:W.pr.f+.7*HN(TT,sd+6,4.1,1.2)}}W._x=x;
    G.poseX(K,W,ph+t,null,0);K.root.position.y=P.gy-(a.lo+(b.lo-a.lo)*k)+(P.o.air||0);
@@ -155,7 +157,7 @@ const SETUP=async({C,specs,mouth,NAME,COL,HI,LIVE})=>{const G=__GP,T=G.T,sm=x=>x
   await p.waitForFunction(()=>document.title!=='',null,{timeout:240000});const tt=await p.title();if(tt!=='ok'){console.log(C.id,tt);await p.close();continue}
   await p.evaluate(`(${BUILD.toString()})({sc:window.__scene,T:THREE,G:window.__GP})`);await p.addScriptTag({url:'/tools/characters/mouth.js'});await p.addScriptTag({url:'/tools/characters/blink.js'});
   const mouth=C.say.map(([c,at])=>({c,at,who:LINES[c].who,en:LINES[c].en,ko:LINES[c].ko,hi:LINES[c].hi,dur:VO[c].dur,pcm:VO[c].pcm}));
-  await p.evaluate(`(${SETUP.toString()})(${JSON.stringify({C,specs,mouth,NAME,COL,HI,LIVE:process.env.LIVE==='0'?0:process.env.LIVE==='2'?2:1})})`);await p.evaluate(()=>Promise.all([document.fonts.load('28px Lil'),document.fonts.load('18px BHS','가나다')]));
+  await p.evaluate(`(${SETUP.toString()})(${JSON.stringify({C,specs,mouth,NAME,COL,HI,CHIN0:+(process.env.CHIN||6),LIVE:process.env.LIVE==='0'?0:process.env.LIVE==='2'?2:1})})`);await p.evaluate(()=>Promise.all([document.fonts.load('28px Lil'),document.fonts.load('18px BHS','가나다')]));
   if(SHOTS){const m=mouth[mouth.length-1],t=C.shot!=null?C.shot:m?Math.min(C.dur-.1,m.at+m.dur*.55):C.dur*.6;await p.evaluate(t=>__frame(t),t);const f=path.join(OUT,C.id+'.png');await p.screenshot({path:f});shots.push(f);console.log(C.id,'shot',t.toFixed(2));
    for(const f of (C.fx||[]).filter(f=>f.k==='card')){await p.evaluate(t=>__frame(t),(f.t0+f.t1)/2);const g=path.join(OUT,C.id+'_card.png');await p.screenshot({path:g});shots.splice(shots.length-1,0,g)}}
   else{for(let i=0;i<N;i++){await p.evaluate(t=>__frame(t),i/FPS);await p.screenshot({path:path.join(fr,String(fi+i).padStart(5,'0')+'.png'),type:'png'})}console.log(C.id,'frames',N)}
