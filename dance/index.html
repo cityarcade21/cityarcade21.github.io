@@ -147,7 +147,9 @@ function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspe
 addEventListener('resize',resize);
 // 카메라: 등장(정면, 셋이 다 들어오게)·춤(비스듬히 뒤, 한 명)
 const VIEW={intro:{z:62,y:8,ly:G0+6.2},dance:{z:43,y:6.5,ly:G0+6.6}};let view='intro';
-function setCam(){const v=VIEW[view],k=Math.max(1,.62/cam.aspect);cam.position.set(0,v.y,v.z*k*.62+v.z*.38);cam.lookAt(0,v.ly,0)}
+// PC(가로 화면) 춤 화면: 위쪽 이름·옷·곡 글씨가 얼굴을 가리지 않게 카메라를 위로 옮겨 사람을 아래로 내림(발·종아리는 잘려도 됨, 2026-12-15 사용자 요청)
+const PCDN={dy:+(new URLSearchParams(location.search).get('pcdy')||2.2)};
+function setCam(){const v=VIEW[view],k=Math.max(1,.62/cam.aspect),d=view==='dance'&&cam.aspect>1?PCDN.dy:0;cam.position.set(0,v.y+d,v.z*k*.62+v.z*.38);cam.lookAt(0,v.ly+d,0)}
 // ---------- 관객: 픽시·블랙레이 머리 윗부분만 아주 살짝 ----------
 const CROWD=[{id:'pixie',file:'pixie_game.json',x:-.34,z:41,sc:.909},{id:'blackred',file:'blackred_game.json',x:.36,z:41.5,sc:1}],CW=[];
 const PEEK=.045,CSC=.5,CPEEK=[.065,.09];   // PEEK: 예전 값(안 씀). CSC 관객 크기 배율(머리 작게), CPEEK 보이는 머리 높이 범위(화면 높이 비율) — 2026-12-15 사용자 "머리크기 줄여 뒤통수 조금 더, 랜덤위치"
