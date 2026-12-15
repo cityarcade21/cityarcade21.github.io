@@ -4,6 +4,176 @@
 2026-12-04에 사용량을 줄이려고 짧게 나눴습니다. **이 문서만 읽고 시작하고, 아래 "주제별 문서"는 그 주제를 고칠 때만 읽습니다.**
 
 
+
+## 세리나표정2 (2026-12-15)
+- 브랜치 `claude/epic-brown-iv1qqt`. 상황별 표정을 본게임·Room1009·카지노에 넣음(CHANGELOG "세리나표정2"). 표 `chars/face_expr.js`(MAP 인물별 8칸 = 출발·인사, 신남·속도, 도착·성공, 충돌, 쫓김·위험, 늦음, 비·눈·밤, 짐·문 / KEY 본게임 대사 열쇠 → 묶음 / CKEY 카지노 열쇠 → 묶음). 시안 face_plan 1~4(스크래치, 사용자 승인)
+- **올드킹은 사용자 요청으로 모든 곳에서 뺌 → 나중에 다시 넣음**(MAP에 odin 줄 추가 + chars/odin/odin_game.json에 `UNITS=all expr_game.py` 후 `expr_seal.js odin`). 블랙레이·오크는 얼굴 데이터 없음
+- 게임 모델을 다시 만들면: `UNITS=all python3 -I tools/characters/makehuman/expr_game.py <파일>` 뒤 `node tools/characters/makehuman/expr_seal.js <id> <파일>` 한 번(서버 8811)
+
+## 세리나표정1 → "세리나표정2" 인수인계 (2026-12-15)
+- 브랜치 `claude/epic-brown-iv1qqt`. 한 일: 세리나·케이·베스·픽시·네이비스·딥다크·잭·오딘 표정 40개 시트(자료실 43개에서 메스꺼움 A02·눈 오른쪽 위 B03·잠2 B16 뺌)를 찍고 어색한 곳 고침 → 게임에 적용·배포(0.451 세리나, 0.452 7명, 실제 주소 확인함)
+- 고친 방법: 눈꺼풀 번짐 = `lidfill.py <body.jpg> room1009/outfits/base.json <out> 4 2.5 0.97` + 깜빡일 때 눈 둘레 법선 다시 계산(index.html kayFace, 모든 인물) / 입 안쪽 입술 빨간 면 = `innerdark.py <in> <out> 110 45 42 2` / 웃을 때 입꼬리 틈 = `expr_seal.js <id> <game.json...>`(게임 모델에 이미 구움, **다시 돌리지 말 것**, 모델을 새로 만들면 expr_game.py 뒤에 한 번) / 입 벌림은 mouth.js, 뽀뽀·황홀은 내밀기 0+오므림(round 1)
+- 시트 도구: `node tools/tests/face_sheet_game.js <모델json> <저장접두어>`(env ID·FILE·TITLE·ONLY·EX·MG·SL=0,0.9·NM=1·PHONE=1·TEX·Z, 서버 8811). 시트용 모델은 `UNITS=all python3 -I tools/characters/makehuman/expr_game.py <복사본>`로 34개 unit(게임 모델은 17개)
+- 사용자 선택: 웃음 세기 A(입 값 1.2배, MG=1.2)
+- **세리나표정2 할 일(사용자 선택 2)**: 40개 표정을 게임 장면(대사 등)에서 쓸 수 있게 넣기. 게임 모델엔 unit 17개뿐이고 kayFace는 말할 때 값 B+깜빡임만 씀. 새 기능이라 먼저 어디서·어떻게 쓸지(예: 대사마다 표정 이름, 인물 카드, 장면별) 번호 객관식으로 묻고 시안부터. 필요한 unit(입 벌림 제외 mouth-retraction·nose 등)을 게임 모델에 더하면 파일이 인물당 약 +70KB
+
+## K표정개선2 → "케이표정3" 인수인계 (2026-12-14, 사용자 요청 "케이표정3에서 이어서")
+- 브랜치 `claude/dreamy-brown-anws1u` @ 이 문서를 올린 커밋. 자산3 패치(표정 43개 face_mh.js·머리 hair_lib·옷 cloth_lib) 받음
+- 한 일: Room1009 케이가 한마디·방 안 대사 끝에 웃음 A(`FACE.SET.smile`)로 약 1초 웃고 풂(`smileEnd`, index.html 205줄 근처). 흐뭇한 웃음(A16)을 넣었다가 사용자 "웃음이상한데" → 웃음 A로 바꿈. 배포 요청 39ca4f2(배포 세션 session_01CejgdBMB12DMDaFzW4JBMx), 실제 주소 확인은 아직
+- 다른 인물 게임 말할 때 눈·눈썹(케이와 같은 B + 깜빡임)은 어려운 일 23(Fable)에 넘김: 게임 모델 중 표정 morph는 chars/kay/hero_game.json(17개)뿐. 블랙레이·오크는 뺌. 그 세션이 같은 브랜치에 8ee8dcf(expr_game.py, kayFace 일반화)로 올림 — 배포·실제 주소 확인 여부는 CHANGELOG로 확인
+- **케이표정3 할 일(사용자 선택 2)**: 웃을 때 입꼬리 양끝에 보이는 흰 줄 없애기. 입꼬리 당김(mouth-corner-puller)을 쓰는 모든 웃음(웃음 A·A16·후보 모두)에서 입꼬리 안쪽 이가 비쳐 흰 줄로 보임. 방법: 웃을 때 입꼬리 쪽 이(teeth2.jpg/이 재질)를 어둡게 하거나 이 점을 안으로 넣기 등. 고친 뒤 3~4개 후보를 한 장에(390×844, 배율 2, 파일 이름에 한국 시간) 보여 주고 고르게
+- 얼굴 사진 찍는 법: Room1009 `?dbg&outfit=slip_01`, K.start() 뒤 `K.fc=true;R9.FACE.w={...};R9.FACE.apply()`, 카메라는 머리뼈 위치로 `K.cam={d:z+.76,y:y+.015,ly:y-.005}`. 후보 값은 `Object.assign(R9.FACE.SET,{...})`로 끼워 넣음
+- **댄스 케이 짧은 옷 구멍(어려운 일 23, 2026-12-14 끝, 배포 요청함)**: 원인은 살 조각(skin)을 여러 옷에서 모은 것 — 조각마다 그 옷에 덮인 자리가 잘려 있어 속옷만 입으면 허리띠 높이·엉덩이 아래가 빔. `tools/dance_mh_fits.py`가 이제 고해상도 케이 몸(room1009/outfits/base.json)에서 게임 몸에 없는 자리(티셔츠·반바지 밑)를 통째로 떠서 씀(6445점). 뒤모습 확인: mh23·mh674·mh295·mh2762·mh3440·mh246. 앞모습은 따로 찍지 않음
+
+## 댄스게임6 → "댄스게임7" 인수인계 (2026-12-15)
+- 브랜치 `claude/sweet-cerf-ya05l9`. 댄스게임6이 한 일(CHANGELOG "댄스게임6" 줄들, 0.447~0.455 배포·실제 주소 확인함): 손 KNEES 뺌, 손 UP 쇄골 자동 올림(재킷 어깨선), BOTH UP(up2) 추가, 손 HIPS 손끝 드레스 뚫음 고침(HIPZ .12), 세리나 속옷 mh23 가슴 끝 구멍·조각남 고침(tools/fill_skin_holes.py·hide_under_cloth.py·push_cloth_out.py), 파비콘 HIP CLUB 네온(?v=3), 동작 과함 줄임(SWAY 최대 1.2배, FLOW 튕김 dmp 8~5·osc 3), 비밀 의상 지정(docs/decisions.md "비밀 의상", dance_list secret, 카지노 girlFit에서 뺌)
+- **배포 확인 아직**: 마지막 요청 커밋 ae371752(관객 픽시·블랙레이 머리 CSC .5, 보이는 높이 CPEEK .065~.09, 춤마다 자리 무작위 rndCrowd). 실제 주소 https://cityarcade21.com/dance/index.html 에 `rndCrowd`가 있는지 확인
+- 도구: 점검 영상(소리 포함) `node tools/dance_record.js <저장.mp4> "" https://cityarcade21.com/dance/` (CH=kay,bess,ember SEC=10). 전체 의상 착용샷은 게임 loadGirl·makeGirl로 찍음(스크래치 fits.js 방식: dance/index.html?select 열고 girlLists·kayList 기다린 뒤 인물별 앞·뒤 렌더, 한글 글꼴은 apt fonts-noto-cjk)
+- 사용자가 고르지 않은 것: 댄스 js `?v=` 캐시 번호, 오늘 고친 것이 모두 들어간 점검 영상 다시 찍기
+- 사용자에게 짧게 인사하고 다음 할 일을 번호 보기(마지막 "전부 다 하기")로 물어 시작
+
+## 댄스게임5 → "댄스게임6" 인수인계 (2026-12-15)
+- 브랜치 `claude/sweet-cerf-ya05l9`. 댄스게임5가 한 일(CHANGELOG "댄스게임5" 줄들, 대부분 배포·실제 주소 확인함): 춤 90초, NEXT FIT = 옷·7개 값·음악·표정 모두 무작위, 음악 24곡, 파비콘(사용자 사진), 표정(dance/index.html `XP`·`Face`: 베스 E·D·G·I·J, 케이 A·I, 세리나 C·I, 시안 페이지 `dance/_face.html`), 새 춤 요소 SWAY·DROP·TWIST·FLOW·HANDS(hips.js) + 막대 7개 패널, 아무 버튼 누르면 전체 화면, 가슴·엉덩이 출렁임(`danceJig`, 세리나 가슴·세 사람 엉덩이 뼈는 dance.js `softBones`가 불러올 때 더함), 빈티지 드레스 부츠·밑단, 우주선 제복 허리(`tools/waist_tuck.py`), 베스 후드면 티아라 벗김, JACKET & BRA 댄스에서 뺌, OFF-SHOULDER KNIT 본게임·카지노·댄스·Room1009에서 삭제, 잭 셔츠 어깨 고침(어려운 일 23 브랜치에서 셔츠만 가져옴)
+- **배포 확인 아직**: 마지막 요청 커밋 e0c79bab(가슴 흔들림 50% `JG.g .5`, 잭 셔츠 `chars/jack/outfits/suit.json`). 실제 주소 https://cityarcade21.com/dance/ 에서 `pel:.4,g:.5,`가 보이는지, 잭 셔츠 파일이 저장소와 같은지 확인
+- 사용자가 고르지 않은 것: 픽시는 댄스에 넣지 않음(어린 인물), 딥다크 취소. 세리나 속옷(mh23)에서 가슴 끝 작은 구멍(원래 흠). 댄스 js에 `?v=` 캐시 번호 없음
+- 사용자에게 짧게 인사하고 다음 할 일을 번호 보기로 물어 시작
+
+## 댄스게임4 → "댄스게임5" 인수인계 (2026-12-15)
+- 브랜치 `claude/sweet-cerf-ya05l9`. 댄스게임4가 한 일(모두 배포 요청함): ① 케이 롱드레스 댄스 종아리 깨짐 고침(0.427, dance.js longW + `_cut`) ② 댄스 베스·세리나에 케이 새 옷 17벌씩(0.429, chars/<bess|ember>/outfits/dance_list.json) ③ 카지노 특별 손님 베스·세리나(0.430, casino/index.html SPECIAL·casino/kay.js girlFit·목소리 casino/voice/bess, af_sarah, 시험 `casino/?special=bess,ember&gfit=mh2762`) ④ 댄스 중 버튼 시안 A(왼쪽 ⟲ FRONT/BACK, 오른쪽 NEXT FIT ▸, 커밋 e6a269c 배포 요청 — 들어갔는지 `git fetch origin main` 후 CHANGELOG로 확인)
+- 실제 주소 확인은 아직 하나도 안 함: https://cityarcade21.com/dance/ (버튼·새 옷), https://cityarcade21.com/casino/?special=bess,ember
+- 옷 옮기기 도구 `tools/fit_other.py <bess|ember> <번호…>`(LIST=dance_list.json). 베스는 바탕 몸이 비어 머리·손만 바탕 몸, 나머지 살은 옮긴 맨몸 통째 + 맨몸 뼈 무게(허리 찢어짐·발목 점 고침). 착용샷 페이지 `dance/_try.html?c=…&base=…&ids=…`(id `file:<모델>`이면 인물 원래 옷), 전체 착용샷 14장 사용자에게 보냄
+- 남은 흠: 빈티지 드레스(mh2762) 흰 부츠 위에 하이힐이 겹침, 베스 우주선 제복 바지 허리선 들쭉날쭉, 댄스 js `?v=` 캐시 번호 없음
+- 사용자에게 다음 할 일을 번호 보기로 물어 시작(실제 주소 확인 권장)
+
+## 댄스게임3 → "댄스게임4" 인수인계 (2026-12-14)
+- 브랜치 `claude/sweet-cerf-ya05l9`(= main 0.424, 할 일 없이 깨끗함). 댄스게임3이 한 일: 케이 새 옷(빈티지 mh2762·우주선 제복 mh1239·플러그수트 mh3239)을 본게임 옷장(chars/kay/outfits/list.json)·Room1009 옷장에 넣음(0.420), 세리나에게 빈티지·우주선 제복(chars/ember/outfits/, index.html `emberPick`: 제복·코트·새 옷 중 하나, 새 옷은 bikini_game.json 몸), 산타 드레스(mh3606) 전체 삭제(0.421), 자산5 의상 패치 받음(main 합침)
+- 다른 인물에 케이 옷 옮기기 도구: `tools/fit_other.py <bess|ember> <번호…>`(Room1009 맨몸 기준 이동량 + 빈 몸 메움 + 숨김). 베스는 착용샷만 만들고 게임에는 안 넣음(사용자 "베스는 0개")
+- 남은 흠: 케이 롱드레스(longtee) 댄스 종아리 깨짐(longW를 케이에도 쓰면 됨), 댄스 페이지 js에 ?v= 캐시 번호 없음
+- 새 할 일은 사용자에게 번호 보기로 물어 시작
+## 자산5 → "자산6" 인수인계 (2026-12-14 23시 59분, 사용자 "자산6")
+- 브랜치 `claude/wonderful-clarke-ks904t`. 자산5가 한 일: ① Room1009 조절값 ?morph 313개 뺌 ② MakeHuman 옷 211·소품 155 휴대폰용 한글 묶음 사진(도구 `tools/characters/makehuman/cloth_lib/oshot.js`·`osheet.py`, 이름 `clothlab_ko.txt`·`acclab_ko.txt`) ③ 사용자가 고른 옷 15벌(A05 A06 A07 A15 A16 A18 A20 B06 B10 B11 B22 B33 F13 F19 F20)만 Room1009 케이 옷장(room1009/outfits/list.json)에 넣고 나머지 옷·소품(모자 포함)은 room1009/outfits/mh/에서 지움 → 배포 요청 커밋 dfb5029(실제 주소 반영 확인 아직) ④ 15벌을 댄스게임에도 넣었으나 짧은 옷 엉덩이·허리 구멍 → 어려운 일 23(Fable)에 넘김(커밋 40dd16a, 배포 보류)
+- **자산6 할 일(사용자 "모자목록 케이가써서보여주기")**: 모자 37개(acclab_ko.txt의 분류 "모자" 줄, 번호 I…)를 케이에게 씌운 모습을 휴대폰용(1080×1920, 한글 이름) 사진으로 보여 주기
+  - 모자 파일은 dfb5029에서 지워졌으니 `git show aa6ee7f:room1009/outfits/mh/<번호>.json`·`mh<번호>.jpg`(그 커밋의 mh/list.json에 모자 이름 있음)로 스크래치에 꺼내 쓴다. 저장소에 되살리지 않는다(사용자가 고르면 그때 넣음)
+  - Room1009는 옷을 한 벌만 입혀 모자만 씌우면 몸이 맨몸으로 나옴. 옷 하나(예: 기본 옷)를 입힌 뒤 모자 메시를 더해 찍는 방법이 필요(K.wear는 한 벌만). 찍는 방식 참고 oshot.js(모드 head: 전신 정면·뒤, 얼굴 정면·60°)
+  - 로컬 서버 `python3 -m http.server 8809`, 다 쓰면 끄기. 사진 파일 이름에 한국 시간
+- 남은 일(사용자가 고르기 전엔 하지 않음): 피부·눈썹·속눈썹·손톱 152개(?skin) 정리, 실제 주소에서 Room1009 15벌 확인
+
+## 자산4 → "자산5" 인수인계 (2026-12-14, 사용자 "자산5")
+- 브랜치 `claude/wonderful-clarke-ks904t`. 자산4가 한 일: ①② 신발·모자·장신구·보석·장갑 155개(`?outfit=mh<번호>`, 실제 주소 반영 확인함) ③ 조절값 313개 `?morph=T…` ④ 피부·눈썹·속눈썹·손톱 152개 `?skin=S…`(방법·번호표 `tools/characters/makehuman/morph_lib/README.md`)
+- **자산5 첫 일**: ③④ 배포 요청 보냄(커밋 0f825c2, 배포 세션). `https://cityarcade21.com/room1009/?dbg&morph=T028`(눈이 아주 큰 얼굴)을 실제로 열어 반영을 확인할 것. 손톱(S002 등)은 손이 보이는 사진으로 아직 확인 안 함
+- 사용자가 고르지 않은 남은 일(묻기 전엔 하지 않음): 옷이 조절값을 따라 움직이지 않음, 부츠·양말 딸린 옷 211벌 중 슬리퍼를 함께 신는 흠, 옷 201벌 게임 화면 확인 안 함, 한 페이지에서 K.wear를 오래 반복하면 가슴이 옆으로 넓어지는 일(cloth_lib/README.md)
+- 재료는 스크래치라 사라짐: 받는 법 `tools/characters/makehuman/README.md`, 자료실은 빨리 받으면 429 → `morph_lib/dl2.py`로 천천히
+
+## 댄스게임2 → "댄스게임3" 인수인계 (2026-12-14)
+
+- 브랜치 `claude/sweet-cerf-ya05l9`(커밋 2d07649c, main 0.418 합침). 배포 요청 보냄(2d07649c): 댄스 케이 새 옷 4벌만 남김 + 허벅지·골반 살 빈틈 고침. 들어갔는지 `git fetch origin main`으로 보고 https://cityarcade21.com/dance/?t=3&c=kay&fit=mh3606 직접 확인
+- 댄스게임2가 한 일(CHANGELOG "댄스게임2" 줄들): 베스 롱드레스 종아리 깨짐(dance.js longW), 엉덩이 춤 손바닥 뒤통수(hips.js 손 목표 × K.U=10, 메인 게임 0.1배 모델 기준이었음), 케이 소품 무작위 16가지(시안 A, `tools/dance_acc.py` → chars/kay/outfits/acc/), 케이 새 옷(`tools/dance_mh_fits.py` → chars/kay/outfits/mh<번호>.json + dance_list.json, 댄스만 읽음)
+- 새 옷 만드는 법(dance_mh_fits.py): Room1009 MakeHuman 옷(room1009/outfits/mh/<번호>.json, 좌표·뼈 자리가 게임 케이와 같음)을 ① 뼈 번호 이름으로 바꿈(lowertwist→부모) ② 게임 몸 hide: 몸 점에서 바깥으로 쏜 선이 0.6 안에서 옷 면에 닿는 면만 ③ 몸통 살(skin)은 비키니 살+속 살+칵테일 허벅지 살(y<.3)+바니 골반 살(y<1.2)에서 옷에 덮인 면 뺌(게임 몸은 티셔츠·반바지 밑이 비어 있음) ④ 구두는 칵테일 heels
+- **사용자 최신 요청(댄스게임3가 할 일)**: "16 19 20 25 4벌만 적용(끝남) / 본게임에도 케이옷장에 4벌넣기 / 룸1009에도 4벌 / 베스 세리나 착용샷도 주세요"
+  - 4벌 = mh2762 VINTAGE DRESS(빈티지), mh3606 SANTA DRESS(산타 드레스), mh1239 STARSHIP UNIFORM(우주선 제복), mh3239 PLUGSUIT(플러그수트)
+  - 본게임(루트 index.html) 케이 옷장: chars/kay/outfits/list.json을 메인 게임·카지노가 읽음(casinoOnly 등 표시 있음). 게임 파일 mh<번호>.json은 이미 chars/kay/outfits/에 있음 → list.json에 4줄 더하고 메인 게임 옷장 화면 이름 표시 확인(index.html은 CODEMAP대로 grep). 카지노에도 나오게 할지 물을 것
+  - Room1009: 이미 `?outfit=mh2762`처럼 열림(room1009/outfits/mh/list.json). 옷장 목록(room1009/outfits/list.json, 93개)에 4벌을 이름 붙여 더하기
+  - 베스·세리나 착용샷: 베스(chars/bess/, 몸이 케이와 다름)·세리나(chars/ember/)에게 4벌을 입힌 앞·뒤 사진(번호 1~4, 파일 이름에 한국 시간). 몸이 달라 옮겨 맞추는 일이 필요(자산3 cloth_lib 도구 `tools/characters/makehuman/cloth_lib/` 참고). 착용샷만 요청, 게임에 넣을지는 사진 뒤 번호 객관식으로 물을 것
+- 남은 흠(사용자에게 알림): 케이 롱드레스(longtee) 종아리 깨짐(베스와 같은 원인, longW를 케이 옷에도 쓰면 됨), 댄스 페이지 js에 ?v= 캐시 번호 없음(휴대폰이 10분 동안 옛 파일 씀)
+
+## 자산4 진행 (2026-12-14 15시 50분)
+- 앞 배포(be14b70) 실제 주소 반영 확인함(`?dbg&outfit=mh12` 케이 옷 보임)
+- ①② 끝: 신발 44·모자 37·장신구 37·보석 22·장갑 15 = 155개 → `room1009/outfits/mh/`(`?outfit=mh<번호>`, 이름표 `cloth_lib/acclab.txt` H01~L15, 신발은 noBase slippers). 3735·3736·3739 신발은 자료실 404. 방법 `cloth_lib/README.md` 끝 절
+- ③④ 끝(사용자 ③1·④1 "전부 넣되 주소로만"): `room1009/?morph=T001~T323`(얼굴·몸 모양), `?skin=S001~S152`(피부·눈썹·속눈썹·손톱). 번호표·방법 `tools/characters/makehuman/morph_lib/README.md`
+- 자료실은 빨리 받으면 429를 줌(README에 적음)
+
+## 자산3 → "자산4" 인수인계 (2026-12-14, 자산3 대화가 약 20만 토큰이 되어 넘김)
+- 브랜치 `claude/wonderful-clarke-ks904t`. 자산3이 한 일: ① 표정 43개 → `room1009/face_mh.js`(FACE.SET.mh_<번호>·A01~B21, `?face=A01`) ② 머리 37개 케이에게 씌운 사진(사용자 "그대로 두기", 도구 `tools/characters/makehuman/hair_lib`) ③ 옷 211벌 → Room1009 케이 옷 `room1009/outfits/mh/`(`?outfit=mh<번호>`로만, 무작위 옷 아님. 도구·방법 `tools/characters/makehuman/cloth_lib/README.md`). 배포 요청 보냄(커밋 be14b70, 배포 세션) — **실제 주소 반영 확인 아직**(`https://cityarcade21.com/room1009/?outfit=mh12`)
+- **자산4 할 일(사용자 선택 "5 전부 다 하기")**: 자료실 CC0 ① 신발·양말 47개(category `Shoes/Boots/Socks`) ② 모자·장신구·보석·장갑 약 110개(`Hat/Helmet` 37, `Accessory` 37, `Jewelry`, `Gloves` 15 등) ③ 얼굴·몸 조절값 326개(type `target`) ④ 피부·눈썹·속눈썹·손톱 약 155개(type `skin` 127 등, category `Eyebrows`·`Eyelashes`·`Nails`)
+  - ①②는 옷과 같은 방식: `cloth_lib/dlc.sh`로 받기(목록 줄 `번호 종류 주소`, 두 줄 동시) → `mh2outfit.py`로 `room1009/outfits/mh/`에 변환 → `mhlist.py`로 list.json 다시 만들기(mhlist는 clothlab.txt·cloth.json을 읽으니 신발 등 분류 이름을 더해야 함). **신발은 모양 json에 `"noBase":["slippers"]`를 넣어 기본 슬리퍼를 숨길 것**. 한 켤레·한 개씩 따로(사용자 선택). 확인은 `gshot.js`(게임 화면), 묶음 사진은 이름표 A01…·파일 이름에 한국 시간
+  - ③④는 형식이 다르니(조절값은 몸 모양, 피부는 그림) 먼저 케이에게 적용한 묶음 사진으로 보여 주고 넣을 번호를 객관식으로 물을 것
+  - 재료(스크래치는 사라짐): MPFB `mpfb2-latest.zip`, 기본 재료 `makehuman_system_assets_cc0.zip`(주소는 `tools/characters/makehuman/README.md`), `assets.json`. scipy는 `pip install scipy`. 한글 글꼴 `apt-get update` 뒤 `fonts-noto-cjk`
+  - 사용자가 고르지 않은 남은 일: 부츠·양말 딸린 옷(옷 211벌 중)도 슬리퍼를 함께 신는 흠, 옷 201벌은 게임 화면 확인 안 함
+  - 맨몸이 보이는 묶음 사진은 스크래치에서 파일로만 보내고 커밋하지 않음(CLAUDE.md)
+
+## 자산2 → "자산3" 인수인계 (2026-12-14, 사용자 요청 "자산3")
+- 브랜치 `claude/wonderful-clarke-ks904t`. 자산2가 한 일: MakeHuman 자료실 **표정** 43개(CC0)를 Room1009 케이 얼굴 모양 값으로 옮김 + 케이 이 손질
+- 도구(모두 `tools/characters/makehuman/expressions/`): `mh2units.py`(자료실 .mhpose 얼굴 뼈 57가지 → 우리 morph 35가지 근사 짝. 혀·눈동자·볼 부풀림·턱 옆은 버림, 입은 좌우 평균. 입을 크게 벌리면 입술 값(올림·당김·다물기·내밀기)을 줄여 입속 살이 볼을 뚫지 않게 함), `teeth_soften.py`·`teeth_gray.py`(이 그림), `newteeth.py`(MakeHuman 이 자료를 케이 입에 옮김: 기본 이→케이 이 아핀(오차 0.0012) + mouth-open 자료로 입 벌림)
+- 배포됨(0.413, 실제 주소 teeth2.jpg 같음 확인): Room1009 케이 이 = 아랫니 사이 흰색에 가까운 회색 + 그림자 절반(`room1009/outfits/teeth2.jpg`) + 이 재질 emissive 0x4d4d4d (사용자 선택 D)
+- 이 모양 후보 14개(기본 이 모양 1~5, Mind Teeth 01~06, Star 2, 만화 이)를 보여 줬고 사용자는 **"지금 이 그대로"**(15번)를 고름 → 이 모양은 바꾸지 않음
+- **사용자가 아직 고르지 않은 것**(자산3이 처음에 번호로 물을 것, 답 없으면 하지 않음): ① 표정 43개 중 넣을 번호 고르기(묶음 사진 A01~A22·B01~B21, 이름은 자료실 번호 순: A=648,649,650,651,742,771~775,892,1063,1221~1224,1454,1848,1989~1992 / B=1993,1994,2236~2239,2830~2834,2842,2843,2916,3026,3169,3170,3483~3485,3682) ② 43개 모두 표정 모음으로 넣기 ③ 다른 종류 가져오기(머리 38·옷 약 215·신발 47·모자·장신구 약 110·얼굴·몸 조절값 326·피부 등 약 155) — 마지막에 "전부 다 하기"
+- 남은 흠: 뽀뽀(A12)는 입술을 오므려도 이가 안 따라가 아랫니가 아랫입술 위로 보임. A01 '크게 웃음' 파일 안에는 AGPL3라고 적혀 있음(자료실 표기는 CC0)
+- 다시 찍기: 스크래치는 사라짐. 자료실 목록 assets.json(type expression, CC0) → `files.mhpose` 받기 → `python3 -I mh2units.py <폴더>`. 사진은 Room1009를 playwright로 열고 `R9.FACE.w={...};R9.FACE.apply()`, `K.fc=true`(깜빡임 멈춤), 카메라는 머리 뼈 높이 기준(`K.cam={d:1.1,y:머리y+.05,ly:같음}`, 입 확대 d .45·-.04). 신발이 실행마다 바뀌어 키가 달라지니 고정 높이 쓰지 말 것. 받는 재료: MPFB `mpfb2-latest.zip`(base.obj, targets/expression), 기본 재료 zip의 `teeth/`
+
+## 자산1("Makehuman 자산 선택") → "자산2" 인수인계 (2026-12-14, 사용자 요청 "자산2에 이어서")
+- 자산1은 대화가 약 27만 토큰이 되어 멈춤. 브랜치 `claude/wonderful-clarke-ks904t` @ 이 문서를 올린 커밋(main에 안 들어감, 사진 도구만이라 배포 없음)
+- 끝난 것: 포즈 138개(아래 절). 사용자에게 보낸 것: 묶음 사진 A·B·C(105개), 뺀 것 D·E·F·G(132개), 각도 바꾼 H·I(33개), 더한 것 J(33개), 아홉 인물 큰 사진 105장 zip
+- 사용자가 아직 고르지 않은 질문(자산2가 처음에 다시 물을 것, 답이 없으면 하지 않음): ① 더한 33개를 아홉 인물 큰 사진 zip으로 받기(`MH=only node tools/characters/pose100.js <폴더> 7 <mh_… 이름들>`) ② 남은 뺀 포즈 98개 중 넣을 번호 ③ 포즈 말고 다른 종류 가져오기(아래 절 마지막 줄의 개수)
+- 스크래치 재료는 사라졌으니 다시 받는다: `assets.json` → 번호별 `files.bvh`(http를 https로, 주소의 빈칸은 %20으로, 2개씩 천천히 — 8개씩 받으면 429). 미리보기 그림은 `files.render`·`files.thumb`
+- 한글 글꼴: `apt-get update` 뒤 `apt-get install -y fonts-noto-cjk`(update 없이는 패키지를 못 찾음). 묶음 사진은 PIL로 5칸×7줄(1080 폭), 이름표 `A01`처럼, 파일 이름에 한국 시간
+- 확인 못 한 것: 더한 33개는 케이 한 명으로만 찍어 봄(다른 인물·여럿 사진은 안 찍음). 처음 105개는 케이·잭 전부 + 아홉 인물 섞은 105장으로 봄
+
+
+## MakeHuman 자료실 포즈 가져오기 (2026-12-14, 사용자 요청 "makehuman에서 괜찮은것들 가져오기" → 1번 포즈)
+- 브랜치 `claude/wonderful-clarke-ks904t`(배포할 것 없음: 사진 도구만, 게임 파일은 안 바뀜). 자료실 CC0 포즈 241개 중 138개(처음 105개 + 각도 바꿔 더한 33개, 사용자 선택)를 우리 뼈대 값으로 옮김 → `tools/characters/pose_mh.js`(이름 `mh_…`)
+- 쓰는 법·옮기는 원리·다시 만들기: `tools/characters/makehuman/poses/README.md`, 단체사진 스킬(group-photo)의 "MakeHuman 자료실 포즈" 항목. 케이·잭과 아홉 인물 섞은 105장으로 확인함
+- 사용자 확인 끝: 105개 그대로 + 아홉 인물 큰 사진 105장 zip 보냄 + 뺀 것 132개 묶음 사진 보냄 + '정면에서 안 읽힘' 33개는 각도 바꿔 전부 넣음. 남은 뺀 것 98개(발만·비슷한 프레임·도구 필요 등)는 사용자가 말할 때만
+- 자료실에는 포즈 말고도 머리 38·옷 약 215·신발 47·모자·장신구 약 110·표정 43·조절값 326·피부 등 약 155개(CC0)가 있다. 사용자가 9번(전부)을 눌렀다가 1번(포즈)으로 바꿨으니 나머지는 사용자가 말할 때만 한다
+
+
+## 케이표정개선1 → "K표정개선2" 인수인계 (2026-12-14)
+- 브랜치 `claude/dreamy-brown-anws1u`. 끝낸 것(모두 실제 주소 반영 확인): 케이 Room1009 딱 자름 C·이리 와 B·웃음 A(`FACE.SET.smile`, 장면엔 아직 안 씀)·깜빡임 B, 게임에서 케이 말할 때 눈·눈썹 B + 깜빡임(`kayFace`, index.html), 웃을 때 팔자주름 줄임 D(`tools/characters/makehuman/smile_fold.py`, base.json 100회·game json 25회, 세기 .9, 입술 타원 .8)
+- 베스·세리나 웃을 때 팔자주름: 영상 브랜치 `claude/keen-gauss-tlavo7` 커밋 965218a3에 단셀9가 rebuild_models.sh 한 줄로 반영함(게임 모델엔 표정 데이터 없음)
+- 사진 찍는 법(Room1009 얼굴): `K.face(0,0)` 부르지 말 것(표정 morph를 지움), 시계 멈추면 그리기도 멈춤, 장면 흐름이 카메라를 바꾸므로 매번 머리뼈(`K.g.getObjectByName('head')`) 위치로 `K.cam={d:z+.76,y:y+.015,ly:y-.005}`. FACE는 `window.K=K;` 뒤에 `window.FACE=FACE;`를 page.route로 끼워 넣어 씀. 주름은 빛 방향을 다시 계산해야 보임(게임·Room1009는 안 함)
+- **다른 인물 말할 때 눈·눈썹(어려운 일 23, 2026-12-14 끝, 배포 요청함)**: `kayFace`가 표정 데이터(m.morph)가 있는 모든 인물에서 돎(값은 케이와 같은 B + 깜빡임). 데이터는 `python3 -I tools/characters/makehuman/expr_game.py <game.json...>`로 넣음 — 인물을 다시 만들지 않고, 몸 UV가 모두 같아서 고해상도 케이(room1009/outfits/base.json)의 점을 UV로 찾아 옮김 값을 가져옴. 눈 unit은 속눈썹으로 잰 눈 뜬 높이 비(베스 0.88·픽시 0.93·잭 1.00·오딘 1.10·세리나 1.17·네이비스 1.18·딥다크 1.26)를 곱하고, 감긴 눈꺼풀이 눈알 안으로 들어가는 점은 눈알 겉으로 밀어냄. **게임 모델을 다시 만들면(decimate 등) 표정이 지워지므로 이 도구를 다시 돌릴 것**. 잭은 게임이 `chars/jack/outfits/base.json`을 읽으므로 거기에 넣음(jack_game.json은 카드용이라 안 넣음). 블랙레이·오크는 안 넣음. 확인: `node tools/tests/face_game_shot.js <접두어> <인물>`(게임 안 운전석·걷기, 서버 8802), `node tools/tests/expr_face_shot.js <폴더> <인물,...>`(모델만 가까이, 서버 8811, EYE=1·2 눈 확대)
+- **K표정개선2 할 일**: 사용자 지시를 기다림. 남은 보기: 웃음 A를 넣을 장면 정하기, 다른 인물 게임 말할 때 눈·눈썹(게임 모델엔 케이만 표정 데이터 있음)
+
+## 케이배스 팔자주름개선1 → "케이표정개선1" 인수인계 (2026-12-13)
+- 브랜치 `claude/dreamy-brown-anws1u`. 팔자주름 펴기 끝: 케이·베스(0.409 배포·실제 주소 파일 같음 확인) + 잭·픽시·네이비스·딥다크·세리나·오딘, 카드 사진 8장, 딥다크 점 자국 지움 → 커밋 c7ea6ed 배포 요청함(반영 확인 아직: `curl https://cityarcade21.com/chars/deepdark/body.jpg | md5sum`과 `git show c7ea6ed:chars/deepdark/body.jpg | md5sum` 비교, 카드 img/chars/*.webp도). 블랙레이(바이저)·오크(나무)는 뺌, 오딘은 콧수염이 그림에 있어 모양만
+- 도구 `tools/characters/makehuman/nasolabial.py`: 모양(`<json> <json> 0.8 6`, 법선은 원래 값 + 바뀐 만큼), `tex <jpg> <jpg> 1 75 3 20 86`(딥다크는 입술 반폭 108), `spots <jpg> <jpg> 7 10`. 얼굴 점은 MakeHuman 공통 UV로 고름(rot() 좌표)
+- 얼굴 확인 사진: `tools/characters/mouth_test.html`(서버 8802)을 playwright로 열고 `__mt.sheet([{cells:[{id,zoom,yaw,open,round}]}],w,h)`. 다른 json·텍스처는 page.route로 `/chars/<id>/*game.json`·`body.jpg`를 바꿔 끼움. Room1009 얼굴은 `tools/room1009/motion_pose_shot.js`(cam {d:.75,y:1.5,ly:1.48})
+- **케이표정개선1 결과(2026-12-14)**: c7ea6ed 배포(0.410) 확인함. 딱 자름 C·이리 와 B·웃음 A(FACE.SET.smile, 장면엔 아직 안 씀)·깜빡임 B(Room1009·게임) + 게임에서 케이 말할 때 눈·눈썹 B(kayFace) 넣고 배포 요청(5155613). 사진 찍는 스크립트: K.face(0,0) 부르지 말 것(표정 morph를 지움), 시계 멈추면 그리기도 멈춤, 카메라는 머리뼈(K.g.getObjectByName('head')) 위치로 매번 맞춤(cam d=z+.76, y=+.015, ly=-.005)
+- **케이표정개선1 할 일(사용자 요청 "케이표정개선1 세션 만들고 이어서")**: 케이 표정 개선. 먼저 지금 케이 표정(게임 mouth.js 입 벌림·Room1009 얼굴 morph: eye-*-closure/slit, eyebrows-*, mouth-corner-puller/elevation/depression/pursing/compression)을 한 장에 찍어 보여 주고, 고칠 곳을 번호로 고르게 한 뒤 후보 A~D(한 장에 나란히, 390×844 세로, 배율 2, 파일 이름에 한국 시간)
+
+## 세리나비키니5 (2026-12-13) — 케이 옷 남은 흠 3가지 끝
+- 브랜치 `claude/sweet-cerf-ya05l9`. ① 반바지 밑단(뒤는 없어짐, 앞 안쪽은 작게 남음) ② 오프숄더 니트 밑단 흰 선 ③ 군복 벨트 뒤 끊김을 고치고 배포 요청 보냄. 방법·값은 CHANGELOG "세리나비키니5" 줄. 앞 배포(0.406, 세리나비키니4 ②~⑦)는 실제 주소 반영 확인함
+- 남은 흠: 반바지 앞 안쪽 밑단 작은 톱니, 베스 롱드레스 어깨(그대로 둠), 롱드레스 뒤 겨드랑이 소매 그늘, 후디 뒤 밑단 가운데 아주 작은 홈, 니트 등 위쪽 작은 무늬 없는 세모 1개. (니트·후디 등 가운데 얼룩·틈은 고침, 후디·칵테일 밑단 틈은 없음을 확인)
+
+## 세리나비키니4 (2026-12-13) — 케이·베스 옷 ①~⑦ 끝
+- 브랜치 `claude/sweet-cerf-ya05l9`. ②~⑦을 고치고 배포 요청 보냄(반영은 `git fetch origin main` 후 CHANGELOG·실제 주소 VERSION으로 확인하고 https://cityarcade21.com/dance/?t=2.0&c=kay&fit=kal_01&s=1.6&b=.8 등을 열어 본 뒤 사용자에게 알리기). 방법·값은 CHANGELOG "세리나비키니4" 줄
+- 남은 흠: 베스 롱드레스 어깨(그대로 둠), 반바지 다리 안쪽 밑단 톱니 조금, 오프숄더 니트 밑단 앞 가는 흰 선 2개(치마 안단이 허벅지를 뚫음), 군복 벨트 뒤 가운데 작은 끊김, 롱드레스 뒤 겨드랑이에 접힌 소매 그늘
+- **세리나비키니5로 넘김(사용자 선택 "2 남은 흠 더 고치기")**: ① 반바지 다리 안쪽 밑단 톱니(dance.js shortsW, 시험 `&sh=a,b,c&shz=`. 앞 안쪽 밑단은 반바지 자체 면이 거칠어서 남음 → 밑단 점 펴기(game_relax를 hero_game.json shorts에) 후보) ② 오프숄더 니트 밑단 앞 가는 흰 선 2개(4.8초 앞, `4.8,0,pelvis,0,-1,7`. 치마 안단이 채운 허벅지 살을 뚫는 것으로 보임 → dbg.js로 offknit를 숨겨 확인, 그 자리 살을 조금 안쪽으로 또는 안단 면 정리) ③ 군복 벨트 뒤 가운데 끊김(`2.0,180,spine_03,0,.3,9`. game_uv_seam_fix가 벨트 자리 가는 면에 이웃 가운데 색을 써서 생김 → 벨트 높이의 면은 벨트 쪽 이웃을 고르게). 끝나면 전·후 사진을 보내고 배포 요청, 번호 객관식으로 묻기. 앞 배포 요청(12d606a)이 반영됐는지도 확인해 알리기
+- 찍기: 스크래치에 shot.js(`node shot.js <앞이름> <인물> <옷 id> "t,각도,뼈,dx,dy,거리;..." [쿼리] [포트]`)·dbg.js(조각 숨기기·철사로 원인 가리기)를 만들어 씀. 시험 쿼리: `ss= tm= col= nonk nocov nosh sh= shz= notuck tk= nopants bl=`
+
+## 세리나비키니3 → "세리나비키니4"(Fable) 인수인계 (2026-12-13)
+- 브랜치 `claude/sweet-cerf-ya05l9`. 세리나 회색 비키니 2차는 0.405로 배포됨(실제 주소 파일이 커밋 6a34ac2와 같음을 확인). 아래 ①②는 **아직 배포 요청 안 함**(③~⑦까지 끝난 뒤 한 번에, 또는 사용자가 "지금 배포"라고 하면 바로)
+- **끝난 것** ① 케이 흰 비키니 탑: 빠진 살 채움(`bikiniwide_under.json`, `tools/dance_under_skin.py bikiniwide 2.4,3.2,6.6`, dance.js UNDER) + 이 옷만 ClothFix 끔 + 탑 전체를 몸 면에 붙임·목끈·컵 옆 매듭 꼬리 폄(CHANGELOG "세리나비키니3" 줄에 순서). 케이 옷에 game_* 도구를 쓰는 법: `game_kay_combo.py pack <옷> <임시>` → 도구 → `unpack <옷> <임시> <조각>`
+- ② 소매 찢김: dance/sleevefix.js `SleeveSmooth`(어깨 관절 둘레 옷 무게를 이웃 평균으로 폄 + 옷 속 살이 옷 무게를 따라감), dance.js `SMOOTH=['hoodie','officer','kal']`. **목폴라(turtleneck)·케이 롱드레스(longtee)는 뺌**: 넣으면 목폴라는 게임 몸(hero_game body) 어깨 살이 옷을 뚫고, 롱드레스는 뒤에서 짧은 소매가 팔에서 떨어져 뜸 → 다른 방법 필요(목폴라는 그 몸 삼각형 숨기기, 롱드레스는 소매 고리 무게). 시험 쿼리 `&ss=<횟수>,<반경>`. **베스 롱드레스 소매는 아직 안 봄**
+- **남은 것**: ② 목폴라·케이 롱드레스·베스 롱드레스, ③ 밑단 앞 가운데 톱니 4벌(skirt-fix 스킬), ④ 승무원 재킷 밑단 구멍·뒷깃 얼룩, ⑤ 군복 등 가운데 금(game_seam_flat 후보), ⑥ 검정 바지 엉덩이 옆 살 점(brasuit·bikiniwide: 바지 속 살이 뚫고 나옴 → game_cloth_hug 또는 그 살 숨기기), ⑦ 칵테일 어깨끈 톱니(game_relax → hug). 묶음마다 전·후 사진을 파일로 보내고(이름에 한국 시간) 끝나면 번호 객관식으로 묻기
+- 찍기: 스크래치에 `shot.js`(`node shot.js <저장 앞이름> kay <옷 id> "t,각도,뼈,dx,dy,거리;..." [쿼리]`, 옷 id는 list.json의 `bikiniwide_01`처럼 번호까지)를 만들어 씀. 전 사진은 `git worktree add <스크래치>/before <예전 커밋>` 후 다른 포트로 띄우면 편함(**git stash는 쓰지 말 것**: 중간에 끊겨 작업이 치워진 채 남은 적 있음). 어깨 확대는 `2.0,0,clavicle_l,.6,0,6`, 비키니 컵 옆은 `2.0,50,neck_01,0,-2.3,5`. scipy가 없으면 `pip install scipy`
+
+## 세리나비키니2 → "세리나비키니3"(Fable) 인수인계 (2026-12-13)
+- 브랜치 `claude/sweet-cerf-ya05l9`. 세리나 회색 비키니는 끝남(1차 0.403 배포·확인, 2차 커밋 1cd7ebe 배포 요청 보냄 → `git fetch origin main` 후 CHANGELOG·실제 주소 VERSION으로 들어갔는지 보고 https://cityarcade21.com/dance/?t=4.1&c=ember&fit=bikini&s=1.6&b=.8 확인해 사용자에게 알리기)
+- **할 일(사용자 선택 "5 전부 다 하기")**: 아래 "케이·베스 옷 점검" 줄의 ①~⑦을 모두 고치기. 순서 권장 ① 케이 흰 비키니 탑(세리나와 같은 도구) → ② 소매 찢김 6벌 → ③ 밑단 톱니 4벌 → ④~⑦. 다른 세션 "댄스게임2"가 베스 롱드레스를 만지고 있으니 고치기 전에 `git fetch origin main`으로 최신을 합칠 것
+- 도구(모두 `tools/characters/makehuman/outfits/`, 쓰는 법은 파일 첫 줄, 순서·값은 CHANGELOG "세리나비키니2", "세리나비키니2(2차)" 줄): game_relax.py(가장자리·구김 펴기), game_cloth_hug.py(끈을 몸 면에 붙임, 구역을 꼭 줄 것: 몸 면을 지운 옷 속에 쓰면 살이 뚫고 나옴), game_seam_flat.py(뒤 가운데 이음매 띠 펴기, 맨 마지막), game_weld_normals.py. 이 도구들은 게임 모델 한 파일 안에 body 조각이 있어야 함(세리나 bikini_game.json 구조). 케이 옷(chars/kay/outfits/*.json)은 몸이 hero_game.json에 따로 있으니 body를 거기서 읽게 손봐야 함
+- 배운 것: 선·톱니의 원인은 대개 ① 뒤집히거나 옆으로 선 가는 면(양면 그리기에서 뒷면이 무대 분홍빛을 받음) ② 서 있는 자세에서 이미 살 속에 있는 끈 ③ 가까운 몸 '점' 평균 무게. 면 수 늘리기·무게 고르게 펴기는 효과 없었음. 원인 찾기는 몸 숨기기·철사 모양·앞면만/뒷면만 그리기가 빨랐음
+- 찍기: 서버 `python3 -m http.server 8813`, 전체 훑기 `tools/dance_survey.js`, 확대는 페이지에서 `cur.K.B[뼈].getWorldPosition` 기준으로 cam을 놓고 `R.render(S,cam)`(뼈 pelvis 기준 엉덩이 dy 0, 윗단 dy .85, 허리 옆 dx 1.45 dy .75 / neck_01 기준 목끈 dy -.8). 사용자에게 전·후 사진과 30장을 파일로 보내고(이름에 한국 시간) 번호 객관식으로 묻기. 서버는 끝나면 끄기
+
+## 비키니수정 → "세리나비키니2"(Fable) 인수인계 (2026-12-13)
+- 브랜치 `claude/sweet-cerf-ya05l9`(커밋 c2f18a5, 배포 전). /dance/ 세리나 회색 비키니(`chars/ember/bikini_game.json`) 고친 것: ① dance.js에서 이 옷만 ClothFix 끔(맨팔 각짐·홀터 끈 끊김 원인) ② 게임 모델 후처리 4단계(CHANGELOG "비키니수정2" 줄, 도구 `tools/characters/makehuman/outfits/game_*.py`)
+- 세리나비키니2(Fable, 2026-12-13)가 남은 흠 3가지를 고침(CHANGELOG "세리나비키니2" 줄: game_relax → game_cloth_hug(끈 구역만) → game_weld_normals → game_seam_flat). 1차는 0.403 배포·실제 주소 확인함. 2차(패임·매듭·목끈 더 폄, CHANGELOG "세리나비키니2(2차)" 줄)는 배포 요청 보냄 → main에 들어갔는지 보고 실제 주소 확인. 남은 것: 뒤 윗단 왼쪽 작은 계단(확대해야 보임)
+- 다시 만들기 재료: 원본은 git의 bikini_game.json(커밋 e507a5a) 또는 ember/README "재료 받기"로 make_ember.sh → kay_outfit_share.py bikini_01 → decimate(halter 8000) → textures_game
+- 찍기: `python3 -m http.server 8813` 후 30장 스크립트(시각 0.6~7.0 10개 × 각도 180·0·90, 페이지 `/dance/?t=<초>&c=ember&fit=bikini&s=1.6&b=.8` 열고 `cur.K.root.rotation.y` 바꾼 뒤 `setCam();R.render(S,cam)`, 확대는 cam.position.set(0,y,z)·lookAt). 끝나면 서버 끄기. 보낼 파일 이름에 한국 시간
+- **케이·베스 옷 점검(세리나비키니2, 2026-12-13, 사용자 선택 "3")**: /dance/ 12가지 모양을 t=2.0·4.8 × 뒤·앞·옆으로 찍어 봄(`node tools/dance_survey.js kay:tee,kay:offknit_01,...,bess:suit,bess:longtee`, 서버 8813, 스크래치에 `sv/` 폴더를 만들고 거기서 실행). 고치지는 않음. 찾은 것: ① 케이 흰 비키니 탑(bikiniwide): 홀터 목끈 가장자리 톱니, 컵 옆 검은 틈, 등끈 옆 톱니 = 세리나 비키니와 같은 종류(같은 도구 game_relax → game_cloth_hug로 될 가능성 큼) ② 팔 들 때 어깨·겨드랑이 소매 찢김: 후드티, 목폴라 니트, 장교 군복, 케이 롱드레스, 승무원 유니폼, 베스 롱드레스(어려운 일 20의 dance_under_skin 방식 대상) ③ 치마·반바지 밑단 앞 가운데 톱니: 흰 티 반바지, 오프숄더 니트, 후드티, 칵테일 드레스(skirt-fix 스킬 대상) ④ 승무원 유니폼 재킷 밑단에 속 옷이 비치는 구멍(뒤 왼쪽·앞 오른쪽), 뒷깃 흰 얼룩 ⑤ 장교 군복 등 가운데 세로 금 ⑥ 검정 바지(brasuit·bikiniwide) 엉덩이 옆 살 점 2~3개 ⑦ 칵테일 드레스 어깨끈 톱니. 멀쩡: 베스 정장, 목폴라의 청바지
+
+## 댄스게임1 → "댄스게임2" 인수인계 (2026-12-13)
+
+- 게임: /dance/ 댄스경연대회(걸3 케이·베스·세리나가 옷을 바꿔 입고 엉덩이 춤, 속도 1.4~1.7·탄력도로 최고의 춤 찾기, 플레이어 별점). 브랜치 `claude/sweet-cerf-ya05l9`
+- 파일: `dance/index.html`(게임 본체: 클럽 입구 ENTER → 전체화면 → PICK A DANCER → 춤 → 별점·NEXT DANCE, 왼쪽 위 BACK, BEST DANCES), `dance/dance.js`(불러오기·옷 입히기·관객), `dance/hips.js`(메인 index.html kayShake 복사, 다시 옮기기 `tools/dance_sync_hips.py`), `dance/clothfix.js`(room1009 옷 깨짐 처리 복사, `tools/dance_sync_clothfix.py`), 시안 `docs/mockups/dance_*`
+- 지금 모습: 곡 6개(NEXT마다 바뀜), 정후방 시점, 관객 픽시·블랙레이 뒤통수(PEEK .045), 케이 옷은 종류를 먼저 고르게 뽑고 그다음 색, 베스 = 정장·롱드레스, 세리나 = 군복·회색 비키니(코트·핑크 드레스 제외). 고르기 화면 줄 서기에서는 베스 롱드레스·세리나 군복 고정
+- 시험 주소: `?t=초&c=kay|bess|ember&fit=<id>&s=&b=`(그 순간에 멈춤), `?nofix`(옷 처리 끔). 서버 8813, 390×844
+- 배포: 0.401까지 들어감(0.399·0.400은 실제 주소에서 직접 확인함). 커밋 `3f6e7858`(베스 롱드레스 고정)은 배포 요청만 보냄 → `git fetch origin main`으로 들어갔는지 보고 실제 주소에서 고르기 화면 확인 뒤 사용자에게 알리기
+- 다른 세션: "세리나비키니수정1"(세리나 비키니 수정, 그쪽이 사용자에게 무엇을 고칠지 묻는 중). 케이 니트 소매는 어려운 일 세션이 고침(0.401)
+
+## 어려운 일 20 (2026-12-13, session_01CejgdBXgXsRmh6chdkhMHM) — /dance/ 오프숄더 니트 톱니
+- 댄스 세션이 넘긴 일. 브랜치 `claude/sweet-cerf-ya05l9`에서 고치고 배포 요청 보냄. 내용·원인은 CHANGELOG 맨 아래 "어려운 일 20" 줄. 다른 옷에서 팔 들 때 같은 구멍이 보이면 `python3 tools/dance_under_skin.py <옷>` 후 dance.js `UNDER`에 옷 이름을 더하면 됨(소매가 따로 떨어진 옷만 sleevefix가 맞음, 붙은 옷은 살 파일만 쓰게 손봐야 함)
+- 어려운 일 19 → 20 인수인계 글은 브랜치 `claude/keen-gauss-tlavo7`의 HANDOFF 맨 위에 있음(19가 끝낸 일 2개, 남은 것 없음)
+
 ## 비키니3 → "비키니4" 인수인계 (2026-12-13)
 - 브랜치 `claude/great-lovelace-hysxg5`(커밋 aab4972, main 0.394 합침). 배포 전. 비키니3에서 Room1009 케이 몸 고침 3가지(CHANGELOG 맨 아래 "비키니3" 세 줄): ① 겨드랑이 펴기(armfix)를 입은 옷도 같이 따라가게(OFX, 홀터 끈 묻힘 해결) ② 신체오류수정 패치 중 베스에만 켜져 있던 쇄골 자동 올림(K.acl 기본 [-30,.35,28])·어깨 무게 펴기(bessSmooth + 옷 kayClothW)를 케이에도 켬(`?noksm`로 끔) ③ 뒷짐처럼 손이 몸 뒤로 가면 쇄골을 뒤로·아래로 돌림(KARB [5,.8,30,.45]). 사진 도구 `tools/room1009/outfit_ten.js`(시작 기다림 4초로 늘림: 어깨 무게 펴기로 처음 불러오기가 약 0.7초 늦어짐)
 - **사용자 최신 요청(비키니4가 할 일)**: "비키니입고 다양한모습 릴스15초" → 케이 흰 홀터 비키니(`?outfit=halter_01`)로 여러 몸짓(R9.GEST m0xx, 각도 다양, 줌인 섞기)을 이어 붙인 세로 1080×1920 15초 릴스, 소리 꼭 넣기(CLAUDE.md 영상 규칙: `tools/room1009/record_video.js` 방식, OfflineAudioContext+ffmpeg). 쇼츠·릴스 규칙은 스킬 shorts-reels-guide. 잘 나온 몸짓·각도(비키니3 10장): m048 0 / m046 30 / m049 −25 / m068 50 / m021 −40 / m063 90 / m041 15 / m051 −60 / m070 160 / m047 180. 보낼 파일 이름에 한국 시간. 서버·녹화는 끝나면 끄기

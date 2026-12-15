@@ -1,0 +1,16 @@
+<!doctype html><meta charset=utf-8><body style="margin:0;background:#8a6f78"><script src="/lib/three.min.js"></script><script>
+const T=THREE,r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(300,380);r.setPixelRatio(1);r.setClearColor(0x8a6f78);document.body.appendChild(r.domElement);
+r.outputEncoding=T.sRGBEncoding;
+const sc=new T.Scene();sc.add(new T.HemisphereLight(0xffffff,0x665555,.9));const dl=new T.DirectionalLight(0xffffff,.7);dl.position.set(2,4,6);sc.add(dl);
+const cam=new T.PerspectiveCamera(30,300/380,.1,100);const L=new T.TextureLoader();
+function geo(m){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(m.pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(m.uv,2));g.setIndex(m.idx);g.computeVertexNormals();return g}
+function tx(u){return new Promise(res=>L.load(u,t=>{t.encoding=T.sRGBEncoding;t.flipY=true;res(t)},undefined,()=>res(null)))}
+let C,H=null,root;
+window.init=async(base,kay)=>{C=await (await fetch(base+'common.json')).json();root=new T.Group();sc.add(root);
+ const P=[['body','body.jpg',0],['eyes','eyes.png',1],['brows','brows.png',2],['lashes','lashes.png',2]];
+ for(const [k,t,o] of P){const m=new T.Mesh(geo(C[k]),new T.MeshLambertMaterial({map:await tx(kay+t),transparent:o>0,alphaTest:o>0?.3:0,side:o>1?T.DoubleSide:T.FrontSide,depthWrite:o<2}));m.renderOrder=o;root.add(m)}
+ return 1};
+window.show=async(url,texurl,yaw)=>{if(H){root.remove(H);H=null}if(url){const m=await (await fetch(url)).json();const t=texurl?await tx(texurl):null;
+ const mat=new T.MeshLambertMaterial({map:t,color:t?0xffffff:0x8a6a40,transparent:true,alphaTest:.35,side:T.DoubleSide});H=new T.Mesh(geo(m),mat);H.renderOrder=3;root.add(H)}
+ root.rotation.y=(yaw||0)*Math.PI/180;cam.position.set(0,8.1,10.5);cam.lookAt(0,7.6,0);r.render(sc,cam);return 1};
+</script>

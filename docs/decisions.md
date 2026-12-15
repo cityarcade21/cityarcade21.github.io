@@ -116,3 +116,9 @@
 - 저장소 맨 위 `CNAME` 파일(cityarcade21.com)은 DNS가 잡힌 뒤에 배포한다. 먼저 올리면 github.io 주소가 아직 안 열리는 새 주소로 넘어가 사이트가 끊긴다
 - 배포 후 GitHub Settings → Pages에서 "Enforce HTTPS" 켜기(인증서는 보통 15분~1시간)
 - 주소가 바뀌면 브라우저 저장(localStorage: 닉네임 `ca-player` 등)이 새 주소에서는 비어 있어 기존 플레이어는 입력 창을 한 번 다시 봄
+
+## 비밀 의상 (2026-12-15 사용자 지정, 댄스게임6)
+- 아래 옷은 **댄스게임과 Room1009에만** 나온다. 본게임·카지노 등 다른 곳에는 넣지 않는다.
+  - 케이(댄스 번호 40~51, 12벌): mh23 UNDERWEAR, mh26 LEGGINGS, mh27 LOOSE PANTS, mh132 PINK PANTY, mh133 PINK PANTY II, mh138 STOCKINGS, mh140 STRING PANTY, mh246 HERO TEE, mh294 FISHNET STOCKINGS, mh295 FISHNET STOCKINGS II, mh338 PANTIES, mh674 HOODED CARDIGAN
+  - 베스·세리나(댄스 번호 6~19, 14벌씩): 위 12벌 + mh3440 WIND SKIRT, mh3453 WHITE OUTFIT
+- 표시: `chars/<kay|bess|ember>/outfits/dance_list.json` 해당 항목에 `"secret": true`. dance_list를 읽는 다른 화면은 secret을 걸러야 한다(카지노 `casino/kay.js` girlFit에 적용함). 새 옷 목록을 만들 때도 이 표시를 지킨다.
