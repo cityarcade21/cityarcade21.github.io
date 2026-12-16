@@ -148,7 +148,7 @@ const rim=new THREE.DirectionalLight(0xff5fd0,.6);rim.position.set(-6,8,-8);S.ad
 const G0=-8.11,ST=7.5;   // 무대 바닥 높이(케이 발 높이), 무대 높이
 const stg=new THREE.Mesh(new THREE.BoxGeometry(40,ST+60,18),new THREE.MeshBasicMaterial({color:0x07010d}));stg.position.set(0,G0-(ST+60)/2,-1);S.add(stg);
 const edge=new THREE.Mesh(new THREE.BoxGeometry(40,.25,.25),new THREE.MeshBasicMaterial({color:0xff3fa8}));edge.position.set(0,G0,8);S.add(edge);
-const cam=new THREE.PerspectiveCamera(29,1,.1,400);
+const cam=new THREE.PerspectiveCamera(29,1,4,400);   // 가까운 경계 .1→4(2026-12-17 미도리6): 휴대폰 낮은 깊이 정밀도에서 옷 밑 살·얼굴 위 머리 조각이 비쳐 보임. 관객(약 11칸 앞)보다 가까움
 function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();placeCrowd()}
 addEventListener('resize',resize);
 // 카메라: 등장(정면, 셋이 다 들어오게)·춤(비스듬히 뒤, 한 명)
