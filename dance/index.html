@@ -121,7 +121,7 @@ const GIRLS={kay:{name:'KAY',fits:null},bess:{name:'BESS',fits:[{id:'suit',file:
   midori:{name:'MIDORI',fits:[]}};   // 미도리(2026-12-16 어려운 일 25, 사용자 "댄스게임 / 룸1009 / 카지노에는 손님으로만"): 케이 옷 전체(chars/midori/outfits/dance_list.json, tools/fit_other.py midori)
 const FITNAME={tee:'TEE & SHORTS',offknit:'OFF-SHOULDER KNIT',hoodie:'HOODIE',cocktail:'COCKTAIL DRESS',turtleneck:'TURTLENECK',officer:'OFFICER',longtee:'LONG DRESS',bunny:'BUNNY',kal:'FLIGHT ATTENDANT',brasuit:'JACKET & BRA',bikiniwide:'BIKINI'};
 const ORDER=['kay','bess','ember','midori'];
-const MIDORI0='turtleneck_01';   // 미도리 고르기 화면 옷(기본 옷, 사용자 답 오기 전 임시 = 미도리3 추천 블랙 목폴라+진청 스키니진)
+const MIDORI0=new URLSearchParams(location.search).get('m0')||'turtleneck_01';   // 미도리 고르기 화면 옷(기본 옷, 사용자 답 오기 전 임시 = 미도리3 추천 블랙 목폴라+진청 스키니진)
 // ---------- 기록과 다음 값 고르기 ----------
 const LOG=(()=>{try{return JSON.parse(localStorage.getItem('dance-log')||'[]')}catch(e){return[]}})();
 const saveLog=()=>{try{localStorage.setItem('dance-log',JSON.stringify(LOG.slice(-600)))}catch(e){}};
