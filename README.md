@@ -17,3 +17,4 @@
 ## 라이선스 표시
 
 - three.js: MIT License (`lib/THREE-LICENSE`)
+- 미도리 머리카락(`chars/midori/`): MakeHuman 커뮤니티 "Hairstyle Curly 2 (alpha 7 adaptation)", MH1.1 adaptation by punkduck, CC-BY

@@ -22,7 +22,8 @@ k=Kokoro(M+'/kokoro-v1.0.onnx',M+'/voices-v1.0.bin');n=0
 # 섞은 목소리·전용 폴더(폴더 이름 → (목소리, 속도, 말씨)). 다른 사람이 쓰는 af_kore·bm_george 폴더와 섞이지 않게 따로 둔다
 #  베스 = bf_isabella 5 : af_nicole 5, 속도 0.88(bess_lines.py와 같음). 네이비스·딥다크·오크는 본편 navis/deepdark/oak_lines.py와 같은 목소리
 VX={'bess':(.5*k.get_voice_style('bf_isabella')+.5*k.get_voice_style('af_nicole'),.88,'en-us'),
-    'navis':('af_kore',.92,'en-us'),'deepdark':('af_nicole',.9,'en-us'),'oak':('bm_george',.86,'en-us'),'odin':('bm_daniel',.78,'en-gb')}
+    'navis':('af_kore',.92,'en-us'),'deepdark':('af_nicole',.9,'en-us'),'oak':('bm_george',.86,'en-us'),'odin':('bm_daniel',.78,'en-gb'),
+    'midori':('af_aoede',1.0,'en-us')}   # 미도리(2026-12-16): 사용자 선택 전 임시 목소리(후보 A), 고르면 이 값과 tools/voice/midori_lines.py VOICE를 바꾸고 다시 만듦
 # 올드킹(2026-12-15 카지노8): 본편 odin_lines.py와 같은 할아버지 효과(낮춤·떨림)
 FX={'odin':'asetrate=24000*0.84,aresample=24000,atempo=1.08,vibrato=f=6.5:d=0.22,highpass=f=120,lowpass=f=4200,aformat=sample_fmts=s16'}
 COMMON=d['W']+['Mind if I sit?']+flat(d['D'])+flat(d['B'])

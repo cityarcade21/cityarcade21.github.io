@@ -244,6 +244,7 @@
 ## 새 인물 미도리 (2026-12-16, 세션 "새인물 걸그룹카리나" → "미도리2" → "미도리3")
 
 - 기록·만드는 법 전부 `tools/characters/makehuman/midori/README.md`. 실제 인물을 닮게 하지 않는 새 인물. 브랜치 `claude/great-ptolemy-g0xtbd`
+- **게임 넣기(2026-12-16 어려운 일 25, 같은 브랜치)**: 댄스·Room1009·카지노(손님만) 연결함. 남은 사용자 답: ① Room1009 등장 비율(지금 미도리 0 = `?char=midori`로만, room1009/index.html `CHR`) ② 목소리 A~D(후보 파일은 스크래치에서 보냄, 지금 임시 A af_aoede. 고르면 `VOICE=<목소리> tools/voice/midori_lines.py`로 sfx/midori 다시, casino_special.py VX midori 바꾸고 casino/voice/midori 지운 뒤 다시) ③ 기본 옷(미도리3이 물어봄, 지금 임시 turtleneck_01: dance MIDORI0, room1009 BFIT, chars/idle.js WHO.midori, 카드 사진). 답이 오면 바꾸고 배포 요청. 만드는 법은 README '게임 모델'
 - (2026-12-17 미도리2 → 미도리3) 얼굴·머리(커뮤니티 477, 안 넘김) 확정. 지금은 "키가 커 보인다" → 다리 길이 후보 A~D를 전신 사진으로 보여 줄 차례. 자세한 것은 README 맨 위 '지금 상태와 다음 할 일'
 
 ## 새 인물 킹 → 오딘 (2026-12-12, 세션 "새로운인물 킹", 브랜치 `claude/dreamy-ritchie-c3903o`)
