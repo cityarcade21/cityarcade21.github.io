@@ -30,16 +30,16 @@ fi = np.minimum(1, np.arange(len(mix)) / (0.3 * SR)); fo = np.minimum(1, (len(mi
 sf.write(O + '/audio.wav', mix, SR)
 # 자막
 fb = '/usr/share/fonts/truetype/nanum/NanumGothicBold.ttf'; FE = ImageFont.truetype(fb, 58); FK = ImageFont.truetype(fb, 54)
-def cap(d, y, txt, f):
+def cap(d, y, txt, f, down=False):   # 길면 두 줄: 영어는 위로, 한국어(down)는 아래로 늘림(극장10: 둘 다 두 줄이면 겹쳤음)
     w = d.textlength(txt, font=f)
     if w > 980:
-        ws = txt.split(' '); h = len(ws) // 2; cap(d, y - 64, ' '.join(ws[:h]), f); cap(d, y, ' '.join(ws[h:]), f); return
+        ws = txt.split(' '); h = len(ws) // 2; y0 = y if down else y - 64; cap(d, y0, ' '.join(ws[:h]), f); cap(d, y0 + 64, ' '.join(ws[h:]), f); return
     d.text(((1080 - w) / 2, y), txt, font=f, fill='white', stroke_width=5, stroke_fill='black')
 fr = []
 for j in range(4): fr += sorted(glob.glob(f'{D}/q{j}_*.png'), key=lambda p: int(p.rsplit('_', 1)[1][:-4]))
 for k, p in enumerate(fr):
     tt = k / FPS; im = Image.open(p).convert('RGB'); d = ImageDraw.Draw(im)
     for n, (_, _, en, du) in enumerate(L):
-        if LS[n] - 0.1 <= tt < LS[n] + du + 0.4: cap(d, 1540, en, FE); cap(d, 1630, KO[n], FK)
+        if LS[n] - 0.1 <= tt < LS[n] + du + 0.4: cap(d, 1540, en, FE); cap(d, 1630, KO[n], FK, True)
     im.save(f'{O}/f_{k:05d}.png')
 print(len(fr), 'frames')
