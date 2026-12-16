@@ -325,7 +325,13 @@ if K.get('cloth'):
     Qr = Q0.copy()
     for _ in range(K.get('cloth_flat', 0)):   # 기준 살갗을 조금 펴서 가슴 꼭지 같은 작은 돌기가 옷 위로 비치지 않게(2026-12-16 메이파커)
         Qr = np.where(edge[:, None], Qr, Qr + 0.5 * (nbmean(Qr) / deg[:, None] - Qr))
-    push = np.maximum(0, ((Qr - Q) * Nk).sum(1)) + off
+    push = np.maximum(0, ((Qr - Q) * Nk).sum(1))
+    if K.get('cloth_cover'):   # 진짜 살갗도 덮기(2026-12-17 어려운 일 25 메이파커): 편 살갗만 보면 꼭지 끝이 옷을 뚫음 → 진짜 살 높이를 넘게 두고, 그 둘레를 완만하게(텐트) 이어 돌기가 덜 보이게
+        pr0 = np.maximum(0, ((Q0 - Q) * Nk).sum(1)); pr = pr0.copy()
+        for _ in range(int(K['cloth_cover'])):
+            pr = np.where(edge, pr0, np.maximum(pr0, (nbmean(pr[:, None])[:, 0] / deg)))
+        push = np.maximum(push, pr)
+    push = push + off
     Q = Q + Nk * push[:, None]
     m['pos_cloth'] = None
     NEWC = dict(name='cloth', pos=Q[kinv].round(4).tolist(), uv=UV[use].tolist(), idx=remap[tri_].ravel().tolist(), tex='skin.jpg', alpha=False, order=0,

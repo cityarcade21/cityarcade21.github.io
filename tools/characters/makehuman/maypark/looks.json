@@ -526,7 +526,7 @@
    ]
   ],
   "hoops": 1,
-  "name": "확정(가슴 B컵 모음·몸매D·얼굴선A·입B 하트 90%·눈 95%·얼굴 폭 .28·턱 짧게 .3)",
+  "name": "확정(가슴 B(MakeHuman 값, 위가 찬 모음 32.8in)·몸매D·얼굴선A·입B 하트 90%·눈 95%·얼굴 폭 .28·턱 짧게 .3)",
   "targets": {
    "torso/measure-shoulder-dist-decr": 0.5,
    "torso/torso-vshape-decr": 0.4,
@@ -546,19 +546,14 @@
    "eyes/l-eye-scale-decr": 0.38,
    "eyes/r-eye-scale-decr": 0.38,
    "head/head-scale-horiz-decr": 0.28,
-   "chin/chin-height-decr": 0.3
+   "chin/chin-height-decr": 0.3,
+   "breast/female-young-averagemuscle-averageweight-maxcup-maxfirmness": 0.67,
+   "breast/breast-dist-decr": 0.8,
+   "breast/breast-trans-up": 1,
+   "breast/breast-volume-vert-up": 0.4
   },
-  "bust": {
-   "TX": 0.32,
-   "TY": 0.06,
-   "RX": 1.14,
-   "RYU": 1.14,
-   "RYD": 0.9,
-   "H": 0.6,
-   "RO": 0.9,
-   "MIDK": 0.3
-  },
-  "jaw": 0.5
+  "jaw": 0.5,
+  "cloth_cover": 12
  },
  "LA": {
   "sex": "female",
@@ -1224,87 +1219,6 @@
   },
   "jaw": 0.5
  },
- "MAY_KA": {
-  "sex": "female",
-  "eth": {
-   "caucasian": 1
-  },
-  "age": 0.53,
-  "mus": 0.05,
-  "wt": -0.05,
-  "cm": 165,
-  "skingrp": "young",
-  "nohairpaint": 1,
-  "hair": "long01",
-  "hairc": [
-   100,
-   66,
-   44
-  ],
-  "pat": "ombre",
-  "top": [
-   150,
-   72,
-   170
-  ],
-  "trim": [
-   214,
-   52,
-   70
-  ],
-  "pants": [
-   178,
-   190,
-   206
-  ],
-  "knot": [
-   96,
-   150,
-   222
-  ],
-  "hat": null,
-  "beard": {
-   "s": "none"
-  },
-  "cloth": 1,
-  "cloth_flat": 8,
-  "cloth_off": 0.1,
-  "shoes": [
-   "shoes04",
-   [
-    236,
-    232,
-    226
-   ]
-  ],
-  "hoops": 1,
-  "name": "가슴 후보(2026-12-17 어려운 일 25, dome 없이 MakeHuman 가슴 값) A 둥글게 모음",
-  "targets": {
-   "torso/measure-shoulder-dist-decr": 0.5,
-   "torso/torso-vshape-decr": 0.4,
-   "arms/l-upperarm-fat-decr": 0.5,
-   "arms/r-upperarm-fat-decr": 0.5,
-   "arms/l-lowerarm-fat-decr": 0.4,
-   "arms/r-lowerarm-fat-decr": 0.4,
-   "chin/chin-width-decr": 0.4,
-   "mouth/mouth-cupidsbow-incr": 0.7,
-   "mouth/mouth-upperlip-volume-incr": 0.6,
-   "mouth/mouth-upperlip-middle-up": 0.3,
-   "mouth/mouth-lowerlip-volume-incr": 0.4,
-   "mouth/mouth-angles-up": 0.3,
-   "mouth/mouth-philtrum-volume-incr": 0.3,
-   "mouth/mouth-scale-horiz-decr": 0.55,
-   "mouth/mouth-scale-vert-decr": 0.55,
-   "eyes/l-eye-scale-decr": 0.38,
-   "eyes/r-eye-scale-decr": 0.38,
-   "head/head-scale-horiz-decr": 0.28,
-   "chin/chin-height-decr": 0.3,
-   "breast/female-young-averagemuscle-averageweight-maxcup-maxfirmness": 0.62,
-   "breast/breast-dist-decr": 0.6,
-   "breast/breast-trans-up": 0.8
-  },
-  "jaw": 0.5
- },
  "MAY_KB": {
   "sex": "female",
   "eth": {
@@ -1384,172 +1298,6 @@
    "breast/breast-dist-decr": 0.8,
    "breast/breast-trans-up": 1,
    "breast/breast-volume-vert-up": 0.4
-  },
-  "jaw": 0.5
- },
- "MAY_KC": {
-  "sex": "female",
-  "eth": {
-   "caucasian": 1
-  },
-  "age": 0.53,
-  "mus": 0.05,
-  "wt": -0.05,
-  "cm": 165,
-  "skingrp": "young",
-  "nohairpaint": 1,
-  "hair": "long01",
-  "hairc": [
-   100,
-   66,
-   44
-  ],
-  "pat": "ombre",
-  "top": [
-   150,
-   72,
-   170
-  ],
-  "trim": [
-   214,
-   52,
-   70
-  ],
-  "pants": [
-   178,
-   190,
-   206
-  ],
-  "knot": [
-   96,
-   150,
-   222
-  ],
-  "hat": null,
-  "beard": {
-   "s": "none"
-  },
-  "cloth": 1,
-  "cloth_flat": 8,
-  "cloth_off": 0.1,
-  "shoes": [
-   "shoes04",
-   [
-    236,
-    232,
-    226
-   ]
-  ],
-  "hoops": 1,
-  "name": "가슴 후보(2026-12-17 어려운 일 25, dome 없이 MakeHuman 가슴 값) C 더 둥글고 덜 뾰족",
-  "targets": {
-   "torso/measure-shoulder-dist-decr": 0.5,
-   "torso/torso-vshape-decr": 0.4,
-   "arms/l-upperarm-fat-decr": 0.5,
-   "arms/r-upperarm-fat-decr": 0.5,
-   "arms/l-lowerarm-fat-decr": 0.4,
-   "arms/r-lowerarm-fat-decr": 0.4,
-   "chin/chin-width-decr": 0.4,
-   "mouth/mouth-cupidsbow-incr": 0.7,
-   "mouth/mouth-upperlip-volume-incr": 0.6,
-   "mouth/mouth-upperlip-middle-up": 0.3,
-   "mouth/mouth-lowerlip-volume-incr": 0.4,
-   "mouth/mouth-angles-up": 0.3,
-   "mouth/mouth-philtrum-volume-incr": 0.3,
-   "mouth/mouth-scale-horiz-decr": 0.55,
-   "mouth/mouth-scale-vert-decr": 0.55,
-   "eyes/l-eye-scale-decr": 0.38,
-   "eyes/r-eye-scale-decr": 0.38,
-   "head/head-scale-horiz-decr": 0.28,
-   "chin/chin-height-decr": 0.3,
-   "breast/female-young-averagemuscle-averageweight-maxcup-maxfirmness": 0.68,
-   "breast/breast-dist-decr": 0.7,
-   "breast/breast-trans-up": 0.8,
-   "breast/breast-point-decr": 0.4
-  },
-  "jaw": 0.5
- },
- "MAY_KD": {
-  "sex": "female",
-  "eth": {
-   "caucasian": 1
-  },
-  "age": 0.53,
-  "mus": 0.05,
-  "wt": -0.05,
-  "cm": 165,
-  "skingrp": "young",
-  "nohairpaint": 1,
-  "hair": "long01",
-  "hairc": [
-   100,
-   66,
-   44
-  ],
-  "pat": "ombre",
-  "top": [
-   150,
-   72,
-   170
-  ],
-  "trim": [
-   214,
-   52,
-   70
-  ],
-  "pants": [
-   178,
-   190,
-   206
-  ],
-  "knot": [
-   96,
-   150,
-   222
-  ],
-  "hat": null,
-  "beard": {
-   "s": "none"
-  },
-  "cloth": 1,
-  "cloth_flat": 8,
-  "cloth_off": 0.1,
-  "shoes": [
-   "shoes04",
-   [
-    236,
-    232,
-    226
-   ]
-  ],
-  "hoops": 1,
-  "name": "가슴 후보(2026-12-17 어려운 일 25, dome 없이 MakeHuman 가슴 값) D 부드럽고 꼭지 납작",
-  "targets": {
-   "torso/measure-shoulder-dist-decr": 0.5,
-   "torso/torso-vshape-decr": 0.4,
-   "arms/l-upperarm-fat-decr": 0.5,
-   "arms/r-upperarm-fat-decr": 0.5,
-   "arms/l-lowerarm-fat-decr": 0.4,
-   "arms/r-lowerarm-fat-decr": 0.4,
-   "chin/chin-width-decr": 0.4,
-   "mouth/mouth-cupidsbow-incr": 0.7,
-   "mouth/mouth-upperlip-volume-incr": 0.6,
-   "mouth/mouth-upperlip-middle-up": 0.3,
-   "mouth/mouth-lowerlip-volume-incr": 0.4,
-   "mouth/mouth-angles-up": 0.3,
-   "mouth/mouth-philtrum-volume-incr": 0.3,
-   "mouth/mouth-scale-horiz-decr": 0.55,
-   "mouth/mouth-scale-vert-decr": 0.55,
-   "eyes/l-eye-scale-decr": 0.38,
-   "eyes/r-eye-scale-decr": 0.38,
-   "head/head-scale-horiz-decr": 0.28,
-   "chin/chin-height-decr": 0.3,
-   "breast/female-young-averagemuscle-averageweight-maxcup-maxfirmness": 0.7,
-   "breast/breast-dist-decr": 0.6,
-   "breast/breast-trans-up": 0.6,
-   "breast/breast-volume-vert-up": 0.3,
-   "breast/breast-point-decr": 0.3,
-   "breast/nipple-point-decr": 0.3
   },
   "jaw": 0.5
  }
