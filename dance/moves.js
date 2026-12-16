@@ -44,7 +44,7 @@ function wave(K,t,P,v,e){const c=WAVE[v]||WAVE.A,beat=1/(1.1*(P.speed||1.55)),ph
   const z=i=>c.amp*S(ph-dir*i*c.dl*PI2*(c.up?1:1)+(c.up?Math.PI:0)),aw=[.35,.9,1,.8,.55];   // 마디: 0 머리 1 가슴 2 허리 3 골반 4 무릎
   const zH=z(0)*aw[0]*e,zC=z(1)*aw[1]*e,zW=z(2)*aw[2]*e,zP=z(3)*aw[3]*c.hip*e,kq=.5+.5*S(ph-dir*4*c.dl*PI2+(c.up?Math.PI:0));
   const sway=.12*S(ph/2)*e,drop=-(.25+c.kn*.55*kq)*e;
-  torso(K,{x:sway,y:drop,z:zP,pt:-.35*zP},[{x:sway*.6,z:zW},{x:sway*.3,z:zC},{x:0,z:zC*.6+zH*.4},{}],{p:-.25*(zC-zW),y:0,r:.04*S(ph/2)*e});
+  torso(K,{x:sway,y:drop,z:zP,pt:-(c.tl||.35)*zP},[{x:sway*.6,z:zW},{x:sway*.3,z:zC},{x:0,z:zC*.6+zH*.4},{}],{p:-.25*(zC-zW),y:0,r:.04*S(ph/2)*e});
   legs(K);relax(K,.04*S(ph-dir*1.5*c.dl*PI2))}
 /* ── 골반 돌리기: 골반으로 원(8자)을 그리고 가슴은 거의 제자리. r 옆 폭, f 앞뒤 폭, per 한 바퀴 박 수, sq 무릎, eight 8자, arms 'hip'|'up2'|'relax' */
 const CIRC={A:{per:2,r:.45,f:.35,sq:.5,arms:'relax'},B:{per:4,r:.75,f:.55,sq:.8,arms:'up2'},C:{per:4,r:.6,f:.45,sq:.6,eight:1,arms:'relax'},D:{per:2,r:.6,f:.45,sq:1.8,arms:'relax'}};
