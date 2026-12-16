@@ -1417,3 +1417,4 @@
 - 2026-12-17 미도리5: 카지노 손님으로 미도리(CAST_IDS midori, GUEST_ONLY라 딜러·바텐더·VIP 안 됨, 손님 8자리 넘으면 섞어서 빠짐), 옷 brasuit 한 벌, 대사 SPECIAL MIDORI, 목소리 casino/voice/midori 48개(jf_alpha .9, 안 들리는 22줄은 jf_alpha 6:af_bella 4 섞음, 'Bet.'은 'I bet.'으로 읽음). 확인 ?special=midori
 - 2026-12-17 미도리5: 미도리 목 +3.2cm(사용자 B, tools/midori_neck.py 0.3을 midori_game.json·outfits 전부에, 한 벌 모델 다시 만듦), Room1009 케이·베스·세리나·미도리 25%씩(사용자)
 - 2026-12-17 미도리5: 미도리 얼굴 — 눈썹 안쪽 +8mm(B, midori_face_soft.py 0 0 0.08), 아랫입술 60%(C, midori_lip_thin.py 0.6), 턱 −14mm(D, midori_chin.py 0.13). 한 벌 모델 다시 만듦
+- 2026-12-17 미도리5: 미도리 아이라인 = 속눈썹 그림 투명값 살림(lashes.png, 사용자 B). 미도리6으로 넘김
