@@ -26,3 +26,4 @@
 - **입 확정(2026-12-17 "2, 90% 크기로")**: B 하트 입술(cupidsbow-incr .7, upperlip-volume-incr .6, upperlip-middle-up .3, lowerlip-volume-incr .4, angles-up .3, philtrum-volume-incr .3) + mouth-scale-horiz-decr .55·vert-decr .55(입 폭을 재서 90.1%). looks `MAY`에 넣음(MAY_MB는 100% 기록용으로 남김). 남은 일: 가슴(후보 MAY_SA~SD, 사용자가 나중에 다시), 게임용 모델, 카드, 대사·목소리, 게임 연결, 세계관
 - 눈 95%(2026-12-17 사용자 "눈크기95%"): eyes/l·r-eye-scale-decr .38(눈 폭을 재서 95.1%), looks MAY에 넣음
 - 12차(2026-12-17): 사용자 "얼굴 좀 더 갸름하게" + "턱 조금 짧게" → 후보 looks MAY_FA 턱 더 깎기(jaw .7, chin-width-decr .55) / MAY_FB 볼살 빼기(cheek-volume-decr .4, head-fat-decr .3) / MAY_FC 얼굴 폭(head-scale-horiz-decr .12) / MAY_FD 조금씩(jaw .6, chin-width .5, cheek .25, head-fat .2), 넷 다 chin-height-decr .3. 선택 기다림
+- 얼굴 확정(2026-12-17 "3, 얼굴 폭 좀 더 줄이기"): C에서 head-scale-horiz-decr .12→.2 + chin-height-decr .3을 looks MAY에 넣음. A·B·D 후보는 지움(MAY_FC는 기록용)
