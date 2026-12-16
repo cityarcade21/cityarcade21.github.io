@@ -1467,3 +1467,4 @@
 - 2026-12-17 미도리8: 미도리 머리숱 20% 줄임(가닥 덩어리 68개 중 14개, tools/midori_hair_thin.py) — 게임 모델 6벌(midori·kal·brasuit·turtleneck·suit·officer)
 - (0.480) 2026-12-17 배포: 미도리8 머리숱 20% 줄임(게임 모델 6벌)
 - 가슴 스킬 2(2026-12-17): 베스·세리나 가슴 후보 A~D 시안(MakeHuman 가슴 조절값, 값 outfits/bust_cands_bess_ember.json). 점이 더 붙은 몸(K·베스)용 outfits/kmorph_nn.py 추가
+- 가슴 스킬 2: 베스·세리나 K F 방식 후보(베스=K 옛 몸 021ffd4c+베스 얼굴(face_morph·hair_swap·face_oval, bust_adj 뺌)+kmorph, 세리나=ember.json 가슴 값을 K F 값으로 바꿔 다시 조립). 값 outfits/bust_cands_kf.json(B=K F, C 작게, D 크게)
