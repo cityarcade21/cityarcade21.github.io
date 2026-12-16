@@ -121,7 +121,7 @@ const GIRLS={kay:{name:'KAY',fits:null},bess:{name:'BESS',fits:[{id:'suit',file:
   midori:{name:'MIDORI',fits:[]}};   // 미도리(2026-12-16 어려운 일 25, 사용자 "댄스게임 / 룸1009 / 카지노에는 손님으로만"): 케이 옷 전체(chars/midori/outfits/dance_list.json, tools/fit_other.py midori)
 const FITNAME={tee:'TEE & SHORTS',offknit:'OFF-SHOULDER KNIT',hoodie:'HOODIE',cocktail:'COCKTAIL DRESS',turtleneck:'TURTLENECK',officer:'OFFICER',longtee:'LONG DRESS',bunny:'BUNNY',kal:'FLIGHT ATTENDANT',brasuit:'JACKET & BRA',bikiniwide:'BIKINI'};
 const ORDER=['kay','bess','ember','midori'];
-const MIDORI0=new URLSearchParams(location.search).get('m0')||'cocktail_01';   // 미도리 고르기 화면 옷 = 에메랄드 칵테일 드레스(2026-12-16 댄스게임12 사용자 선택 C). 예전(기본 옷, 사용자 답 오기 전 임시 = 미도리3 추천 블랙 목폴라+진청 스키니진)
+const MIDORI0=new URLSearchParams(location.search).get('m0')||'kal_0'+(1+Math.random()*3|0);   // 2026-12-17 미도리8 사용자 "스튜어디스 복을 기본으로": 고르기 화면·춤 처음 옷 = 승무원 유니폼(색 무작위). 그 전 = 에메랄드 칵테일 드레스   // 미도리 고르기 화면 옷 = 에메랄드 칵테일 드레스(2026-12-16 댄스게임12 사용자 선택 C). 예전(기본 옷, 사용자 답 오기 전 임시 = 미도리3 추천 블랙 목폴라+진청 스키니진)
 // ---------- 기록과 다음 값 고르기 ----------
 const LOG=(()=>{try{return JSON.parse(localStorage.getItem('dance-log')||'[]')}catch(e){return[]}})();
 const saveLog=()=>{try{localStorage.setItem('dance-log',JSON.stringify(LOG.slice(-600)))}catch(e){}};
@@ -179,7 +179,7 @@ let ACC=[];fetch('../chars/kay/outfits/acc/list.json').then(r=>r.json()).then(L=
 function pickAcc(){const r=Math.random(),n=r<.3?0:r<.7?1:2,P=ACC.slice().sort(()=>Math.random()-.5),out=[],cats=new Set();for(const a of P){if(out.length>=n)break;if(cats.has(a.cat))continue;cats.add(a.cat);out.push(a.id)}return out}
 function accLabel(f){return (f&&f.acc||[]).map(id=>(ACC.find(a=>a.id===id)||{name:id}).name).join(' · ')}
 function withAcc(f,acc){return f?{...f,acc:acc||[]}:f}
-function pickFit(c){if(c==='kay'){const L=KAYFITS||[{id:'tee',shape:'tee'}],sh=[...new Set(L.map(o=>o.shape))],s1=sh[Math.random()*sh.length|0],C=L.filter(o=>o.shape===s1);return withAcc(C[Math.random()*C.length|0],pickAcc())}/* 옷 종류를 먼저 같은 확률로 고르고 그 안에서 색(2026-12-13 사용자: 색 많은 옷이 자주 나오면 안 됨) */const F=GIRLS[c].fits;if(c==='midori'&&F.length){const sh=[...new Set(F.map(o=>o.fit.shape))],s1=sh[Math.random()*sh.length|0],C=F.filter(o=>o.fit.shape===s1);return C[Math.random()*C.length|0]}return F[Math.random()*F.length|0]}   // 미도리: 케이처럼 옷 종류 먼저
+function pickFit(c){if(c==='kay'){const L=KAYFITS||[{id:'tee',shape:'tee'}],sh=[...new Set(L.map(o=>o.shape))],s1=sh[Math.random()*sh.length|0],C=L.filter(o=>o.shape===s1);return withAcc(C[Math.random()*C.length|0],pickAcc())}/* 옷 종류를 먼저 같은 확률로 고르고 그 안에서 색(2026-12-13 사용자: 색 많은 옷이 자주 나오면 안 됨) */const F=GIRLS[c].fits;if(c==='midori'&&F.length){const KL=F.filter(o=>o.fit.shape==='kal');if(KL.length)return KL[Math.random()*KL.length|0];const sh=[...new Set(F.map(o=>o.fit.shape))],s1=sh[Math.random()*sh.length|0],C=F.filter(o=>o.fit.shape===s1);return C[Math.random()*C.length|0]}return F[Math.random()*F.length|0]}   // 미도리: 케이처럼 옷 종류 먼저
 function fitLabel(c,f){return c==='kay'?(FITNAME[f.shape]||f.en||f.shape.toUpperCase()):f.name}
 function loadGirl(c,f){return c==='kay'?Dance.load('kay','hero_game.json',f.shape==='tee'?(f.acc&&f.acc.length?{id:'tee',shape:'tee',acc:f.acc}:null):f):Dance.load(c,f.file,f.fit)}
 /* 후드 구멍 메꾸기(2026-12-16 댄스게임10 사용자 "후드구멍메꾸기"): 후드(mh674)를 쓰면 머리카락이 후드 뒤·위를 뚫고 나옴 → 뒷머리 면은 숨기고(앞 40%만 남김), 남은 머리는 같은 방향 후드 안쪽 면의 99% 안으로 넣음. 앞머리는 그대로. 머리 모양을 복제해서 고치므로 다른 옷에는 영향 없음 */
@@ -222,7 +222,7 @@ const XP={bess:[   // 2026-12-16 댄스게임11 사용자 "1 17 18 20 27 제외"
 /* 세리나 눈썹(2026-12-15 댄스게임8 사용자 선택 B "그냥 다 화난표정으로 보임", "눈썹은 표정마다 그에 맞게"): 눈썹 판 안쪽 끝을 올려 기본 기울기를 누그러뜨리고(lift, tools/characters/makehuman/brow_lift.py와 같은 식 .12~.36),
    표정의 눈썹 unit 값을 mul배로 키워 표정마다 눈썹이 분명히 움직이게. 댄스 화면에서만(본게임 세리나는 그대로) */
 const BROW={ember:{lift:.02,mul:2,inner:1,smile:[.55,.2,1.5,.12]}};BROW.kay=BROW.bess=BROW.ember;   // 2026-12-16 댄스게임10 사용자 선택 B: 케이·베스도 세리나와 같게   // 2026-12-15 댄스게임8: B(.035·2배)는 울상 → 사용자 선택 A(안쪽 .02, 안쪽 올림 unit은 1배, 나머지 눈썹 2배). smile: 웃음 올림 C(입꼬리 .55·볼 .2, 입꼬리 당김의 1.5배, 기본 .12 — dance/facenorm.js addSmile)
-const FXN={ember:1,midori:1};XP.midori=XP.ember;BROW.midori=BROW.ember;   // 미도리 표정: 세리나와 같은 묶음(2026-12-16, 자기 표정은 아직 안 고름)
+const FXN={ember:1,midori:1};XP.midori=XP.ember.filter(e=>!e.open&&!e.round).map(e=>{const o={...e};delete o['mouth-parling'];return o});   /* 미도리 입 벌린 표정 전부 뺌(2026-12-17 미도리8 사용자 "입 벌린 표정은 다 삭제") */BROW.midori=BROW.ember;   // 미도리 표정: 세리나와 같은 묶음(2026-12-16, 자기 표정은 아직 안 고름)
 const Face={last:{},
  setup(K,M,c){K.fx=null;const L=XP[c];if(!L||!window.Mouth)return;try{
    const bo=M.G.find(o=>o.name==='body');if(!bo)return;if(!M._mo){M._mo=Mouth.setup(M,bo.g,null,{id:c,srgb:FXN[c]?1:0});M._o0=M._mo?Float32Array.from(M._mo.o0):null}
