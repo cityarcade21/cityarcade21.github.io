@@ -237,6 +237,9 @@ def color(p, f, px):
     hc_ = col(K.get('hairc', [30, 26, 24]))
     kk = (head > .5) & ((Y > EYE_Y + 0.55 + 0.2 * np.clip(Z - HC[2], 0, 2)) | ((Z < HC[2] - 0.35) & (Y > CHIN_Y + 0.1))) & (np.abs(X) < 2)
     if K.get('bald'): kk = kk & ~((Y > EYE_Y + 0.75) & (Z > HC[2] - 0.6))
+    if K.get('part'):   # 5:5 가르마 이마선(2026-12-16 존윅풍): 가운데가 높은 ∧ 모양으로 이마를 열고, 가르마 줄은 살짝 밝게
+        pv = K['part']; kk = kk & ~((Z > HC[2] + 0.2) & (Y < EYE_Y + 0.55 + pv * np.clip(1 - np.abs(X) / 0.75, 0, 1)))
+        kk = kk & ~((np.abs(X) < 0.045) & (Z > HC[2] - 0.2) & (Y > EYE_Y + 0.5))   # 가르마 줄(살갗)
     if not K.get('nohairpaint'): c[kk] = hc_ * (0.85 + 0.15 * det[kk])
     return c
 
@@ -880,9 +883,9 @@ if pr:
     elif t == 'pistol':   # 권총(2026-12-16 새 인물 존윅풍): 팔을 내린 채 쥐어 총구가 아래·조금 앞, 손잡이는 손바닥 안
         fw = np.array([0, 0, 1.0]); fw = fw - ax * np.dot(fw, ax); fw /= np.linalg.norm(fw)
         BK = pr.get('col', [26, 26, 28]); g2 = grip + fw * pr.get('fz', 0.15)
-        seg(g2 - fw * 0.55 - ax * 0.1, g2 + fw * 0.35 + ax * 0.35, 0.13, BK, k=4)          # 손잡이(손바닥 안)
+        pw = pr.get('w', 1.0); seg(g2 - fw * 0.55 - ax * 0.1, g2 + fw * 0.35 + ax * 0.35, 0.13 * pw, BK, k=4)          # 손잡이(손바닥 안)
         b0 = g2 + fw * 0.15 - ax * 0.15
-        seg(b0, b0 + ax * 1.9 + fw * 0.15, 0.17, BK, k=4)                                # 슬라이드·총열
+        seg(b0, b0 + ax * 1.9 + fw * 0.15, 0.17 * pw, BK, k=4)                                # 슬라이드·총열
         seg(b0 + ax * 0.2 + fw * 0.22, b0 + ax * 0.9 + fw * 0.28, 0.06, BK, k=4)          # 방아쇠울
     elif t == 'club':   # 몽둥이: 아래로 굵어짐
         n_ = 8

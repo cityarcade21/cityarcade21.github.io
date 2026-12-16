@@ -14,3 +14,4 @@
 - 값 `wick.json`(W_A 깔끔 / W_B 수염 자국 / W_C 동양인 / W_D 큰 체격, 사용자 선택 D + "단발머리" → W_E bob01 안으로 말림 / W_F bob02 일자, 옷 껍질 띄움 0.22). `LOOKS=king/wick.json bash king/make_king.sh <재료> <출력> W_A`, 사진 shots4.json
 - 더한 것(dress_king.py): 손 소품 `pistol`(총구 아래, 손잡이 손바닥 안), 수염 `stubble`(조각 없이 칠, a=진하기), 양복 깃 색 `lapel`·폭 `lapw`
 - 사용자 "5대5단발"(2026-12-16): W_F(bob02)를 만든 뒤 `CUT=9.95,1.15,1.0 SWEEP=0.75,10.95,9.9,1.0 python3 king/hair_mirror.py <W_F king.json> <out> 1` (오른쪽 절반을 거울로 복사해 가운데 가르마 + 앞머리를 양옆으로 넘김)
+- 확정(2026-12-16 사용자 "1 근육50% 안어색개선"): `wick.json` W_G = D 체격 근육 0.5, bob02 + 5:5(가르마 줄 `part` 칠, ∧ 이마선), 윗도리 자락 flare 0.2, 옷 껍질 0.14, 자락 끝선 검정(trim), 권총 굵기 w 1.35. `S=<재료> bash king/make_wick.sh 4 0,0,0`(앞머리 자르기 없음, SWEEP 0.75). 남은 흠: 목둘레 옷 껍질 테두리가 들쭉날쭉, 머리카락 광택
