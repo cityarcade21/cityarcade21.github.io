@@ -216,7 +216,7 @@ const XP={bess:[   // 베스: 기존 E·D·G·I·J + 자료실 표정 11개(2026
 /* 세리나 표정 안어색(2026-12-15 댄스게임8 사용자 "세리나 표정 이미지는 안어색개선"): ① 입속 색을 sRGB로 맞춤(이 화면은 sRGB 출력이라 어두운 입속이 붉게 떠 보였음) ② 표정을 바꿀 때 얼굴 법선을 고침(dance/facenorm.js. 감긴 눈꺼풀이 뜬 눈 때 법선을 써서 얼룩처럼 보이던 것). 메인 게임 kayFace 눈 둘레 법선과 같은 방법 */
 /* 세리나 눈썹(2026-12-15 댄스게임8 사용자 선택 B "그냥 다 화난표정으로 보임", "눈썹은 표정마다 그에 맞게"): 눈썹 판 안쪽 끝을 올려 기본 기울기를 누그러뜨리고(lift, tools/characters/makehuman/brow_lift.py와 같은 식 .12~.36),
    표정의 눈썹 unit 값을 mul배로 키워 표정마다 눈썹이 분명히 움직이게. 댄스 화면에서만(본게임 세리나는 그대로) */
-const BROW={ember:{lift:.02,mul:2,inner:1,smile:[.55,.2,1.5,.12]}};   // 2026-12-15 댄스게임8: B(.035·2배)는 울상 → 사용자 선택 A(안쪽 .02, 안쪽 올림 unit은 1배, 나머지 눈썹 2배). smile: 웃음 올림 C(입꼬리 .55·볼 .2, 입꼬리 당김의 1.5배, 기본 .12 — dance/facenorm.js addSmile)
+const BROW={ember:{lift:.02,mul:2,inner:1,smile:[.55,.2,1.5,.12]}};BROW.kay=BROW.bess=BROW.ember;   // 2026-12-16 댄스게임10 사용자 선택 B: 케이·베스도 세리나와 같게   // 2026-12-15 댄스게임8: B(.035·2배)는 울상 → 사용자 선택 A(안쪽 .02, 안쪽 올림 unit은 1배, 나머지 눈썹 2배). smile: 웃음 올림 C(입꼬리 .55·볼 .2, 입꼬리 당김의 1.5배, 기본 .12 — dance/facenorm.js addSmile)
 const FXN={ember:1};
 const Face={last:{},
  setup(K,M,c){K.fx=null;const L=XP[c];if(!L||!window.Mouth)return;try{
