@@ -1,0 +1,320 @@
+{
+"W_A": {
+"eth": {
+"caucasian": 1
+},
+"age": 0.45,
+"mus": 0.45,
+"wt": -0.2,
+"cm": 185,
+"hair": "short04",
+"hairc": [
+40,
+35,
+32
+],
+"top": [
+28,
+28,
+32
+],
+"pat": "suit",
+"shirt": [
+244,
+242,
+238
+],
+"tie": [
+14,
+14,
+16
+],
+"pants": [
+28,
+28,
+32
+],
+"belt": [
+14,
+14,
+16
+],
+"shoes": [
+"shoes04",
+[
+16,
+15,
+15
+]
+],
+"hat": null,
+"beard": {
+"s": "none"
+},
+"skirt": {
+"hem": "hip",
+"flare": 0.12,
+"col": [
+22,
+22,
+25
+]
+},
+"prop": {
+"t": "pistol"
+},
+"cloth": 1,
+"cloth_smooth": 70,
+"cloth_off": 0.09,
+"name": "A 깔끔한 얼굴",
+"lapel": [
+58,
+58,
+64
+],
+"lapw": 0.15
+},
+"W_B": {
+"eth": {
+"caucasian": 1
+},
+"age": 0.45,
+"mus": 0.45,
+"wt": -0.2,
+"cm": 185,
+"hair": "short03",
+"hairc": [
+40,
+35,
+32
+],
+"top": [
+28,
+28,
+32
+],
+"pat": "suit",
+"shirt": [
+244,
+242,
+238
+],
+"tie": [
+14,
+14,
+16
+],
+"pants": [
+28,
+28,
+32
+],
+"belt": [
+14,
+14,
+16
+],
+"shoes": [
+"shoes04",
+[
+16,
+15,
+15
+]
+],
+"hat": null,
+"beard": {
+"s": "stubble",
+"col": [
+24,
+20,
+18
+],
+"a": 0.5
+},
+"skirt": {
+"hem": "hip",
+"flare": 0.12,
+"col": [
+22,
+22,
+25
+]
+},
+"prop": {
+"t": "pistol"
+},
+"cloth": 1,
+"cloth_smooth": 70,
+"cloth_off": 0.09,
+"name": "B 수염 자국",
+"lapel": [
+58,
+58,
+64
+],
+"lapw": 0.15
+},
+"W_C": {
+"eth": {
+"asian": 1
+},
+"age": 0.45,
+"mus": 0.45,
+"wt": -0.2,
+"cm": 185,
+"hair": "short01",
+"hairc": [
+40,
+35,
+32
+],
+"top": [
+28,
+28,
+32
+],
+"pat": "suit",
+"shirt": [
+244,
+242,
+238
+],
+"tie": [
+14,
+14,
+16
+],
+"pants": [
+28,
+28,
+32
+],
+"belt": [
+14,
+14,
+16
+],
+"shoes": [
+"shoes04",
+[
+16,
+15,
+15
+]
+],
+"hat": null,
+"beard": {
+"s": "stubble",
+"col": [
+20,
+18,
+16
+],
+"a": 0.35
+},
+"skirt": {
+"hem": "hip",
+"flare": 0.12,
+"col": [
+22,
+22,
+25
+]
+},
+"prop": {
+"t": "pistol"
+},
+"cloth": 1,
+"cloth_smooth": 70,
+"cloth_off": 0.09,
+"name": "C 동양인",
+"lapel": [
+58,
+58,
+64
+],
+"lapw": 0.15
+},
+"W_D": {
+"eth": {
+"caucasian": 1
+},
+"age": 0.45,
+"mus": 0.85,
+"wt": 0.1,
+"cm": 190,
+"hair": "short02",
+"hairc": [
+40,
+35,
+32
+],
+"top": [
+28,
+28,
+32
+],
+"pat": "suit",
+"shirt": [
+244,
+242,
+238
+],
+"tie": [
+14,
+14,
+16
+],
+"pants": [
+28,
+28,
+32
+],
+"belt": [
+14,
+14,
+16
+],
+"shoes": [
+"shoes04",
+[
+16,
+15,
+15
+]
+],
+"hat": null,
+"beard": {
+"s": "stubble",
+"col": [
+24,
+20,
+18
+],
+"a": 0.5
+},
+"skirt": {
+"hem": "hip",
+"flare": 0.12,
+"col": [
+22,
+22,
+25
+]
+},
+"prop": {
+"t": "pistol"
+},
+"cloth": 1,
+"cloth_smooth": 70,
+"cloth_off": 0.09,
+"name": "D 큰 체격",
+"lapel": [
+58,
+58,
+64
+],
+"lapw": 0.15
+}
+}

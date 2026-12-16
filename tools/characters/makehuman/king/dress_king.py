@@ -159,7 +159,7 @@ def color(p, f, px):
             k = top_m & (Z > 0.2) & (np.abs(X) < vw) & (Y > CHEST_Y - 0.9)
             c[k] = col(K.get('shirt', [244, 242, 236]))
             kt = k & (np.abs(X) < 0.09 + 0.04 * (Y < CHEST_Y)) & (Y < NECK_Y - 0.2); c[kt] = col(K.get('tie', [40, 30, 34]))
-            kl = top_m & (Z > 0.2) & (np.abs(np.abs(X) - vw - 0.1) < 0.1) & (Y > CHEST_Y - 0.9); c[kl] = t * 0.7
+            lw = K.get('lapw', 0.1); kl = top_m & (Z > 0.2) & (np.abs(np.abs(X) - vw - lw) < lw) & (Y > CHEST_Y - 0.9); c[kl] = col(K['lapel']) if K.get('lapel') else t * 0.7   # lapel: 깃 색(검은 양복은 공단 깃을 밝게)
             for yy_ in (BELT_Y + 0.3, BELT_Y + 0.75):
                 c[top_m & (Z > 0.3) & ((X ** 2 + (Y - yy_) ** 2) < 0.012)] = t * 0.4
         if pat == 'plate':   # 판금 갑옷(은빛 띠 줄)
@@ -222,6 +222,11 @@ def color(p, f, px):
     if s in ('full', 'long', 'square'):
         kk = hd & (Z > HC[2] - 0.3) & (Y < MOUTH_Y + 0.05 + 0.45 * np.clip(np.abs(X) / 0.9, 0, 1)) & (Y > CHIN_Y - 0.5) & (np.abs(X) < 1.0)
         c[kk] = c[kk] * 0.4 + bc * 0.6
+    if s == 'stubble':   # 짧은 수염 자국(2026-12-16 새 인물 존윅풍): 조각 없이 턱·입 둘레만 칠
+        yt = MOUTH_Y + 0.2 + 0.3 * np.clip(np.abs(X) / 0.9, 0, 1)                    # 위 경계(볼 쪽으로 올라감)
+        w = np.clip((yt - Y) / 0.25, 0, 1) * np.clip((0.95 - np.abs(X)) / 0.25, 0, 1) * np.clip((Y - CHIN_Y + 0.6) / 0.3, 0, 1)
+        w = w * hd * (Z > HC[2] - 0.4) * (0.6 + 0.8 * np.random.RandomState(5).rand(len(Y)))   # 가장자리 흐리게 + 점점이
+        a_ = np.clip(w * bd.get('a', 0.45), 0, 0.85)[:, None]; c[:] = c * (1 - a_) + bc * a_
     if s in ('goatee', 'mus', 'thinmus', 'full', 'long', 'square'):
         th = 0.035 if s == 'thinmus' else 0.07
         kk = hd & (Z > FACE_Z - 0.55) & (np.abs(X) < 0.42) & (np.abs(Y - (MOUTH_Y + 0.14 - 0.1 * (np.abs(X) / 0.42) ** 2)) < th)
@@ -872,6 +877,13 @@ if pr:
     elif t == 'bolt':   # 번개: 지그재그 금빛
         pts = [grip + ax * 2.6, grip + ax * 1.6 + s1 * 0.6, grip + ax * 1.2 - s1 * 0.4, grip + up * 0.2, grip + up * 1.6 + s1 * 0.7, grip + up * 2.4 - s1 * 0.5, grip + up * 4.0 + s1 * 0.3]
         for a, b in zip(pts[:-1], pts[1:]): seg(a, b, 0.22, [255, 214, 60], k=8)
+    elif t == 'pistol':   # 권총(2026-12-16 새 인물 존윅풍): 팔을 내린 채 쥐어 총구가 아래·조금 앞, 손잡이는 손바닥 안
+        fw = np.array([0, 0, 1.0]); fw = fw - ax * np.dot(fw, ax); fw /= np.linalg.norm(fw)
+        BK = pr.get('col', [26, 26, 28]); g2 = grip + fw * pr.get('fz', 0.15)
+        seg(g2 - fw * 0.55 - ax * 0.1, g2 + fw * 0.35 + ax * 0.35, 0.13, BK, k=4)          # 손잡이(손바닥 안)
+        b0 = g2 + fw * 0.15 - ax * 0.15
+        seg(b0, b0 + ax * 1.9 + fw * 0.15, 0.17, BK, k=4)                                # 슬라이드·총열
+        seg(b0 + ax * 0.2 + fw * 0.22, b0 + ax * 0.9 + fw * 0.28, 0.06, BK, k=4)          # 방아쇠울
     elif t == 'club':   # 몽둥이: 아래로 굵어짐
         n_ = 8
         for i in range(n_):

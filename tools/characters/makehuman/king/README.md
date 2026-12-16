@@ -7,3 +7,9 @@
 - 시안 그림은 스크래치에서만 보냄(`kings_3d.jpg`)
 - 위인 13~31번(장군·전사·과학자 19명): `figures.json`, `LOOKS=king/figures.json bash king/make_king.sh <재료> <출력> <id>`. 더한 것: 여자 몸(sex), 피부 칠(skintint), 대머리(bald), 무늬 suit·plate·leather·tartan, 모자 scholar·softcap·topknot·투구 볏(crest), 허리 칼(katana), 옷자락 hem 'hip'(양복 윗도리)
 - 다듬기(2026-12-12 사용자 선택: 뉴턴·오딘·아테나): 옷 껍질 `cloth`(옷 입은 살갗을 매끈하게 편 껍질에 몸 그림을 씌움), 네 방향 사진 `shots4.json`. 손 소품 `prop`(spear·trident·bident·bolt·club·caduceus)은 오른손 아래팔과 나란히 세움
+
+## 새 인물 존윅풍 (2026-12-16, 세션 "새인물 존윅")
+
+- 존윅 그대로가 아닌 그 분위기의 새 인물. 콘셉트 C(연필 한 자루) + 사용자 지시 "연필 대신 권총", "장례식용 검은 정장"
+- 값 `wick.json`(W_A 깔끔 / W_B 수염 자국 / W_C 동양인 / W_D 큰 체격). `LOOKS=king/wick.json bash king/make_king.sh <재료> <출력> W_A`, 사진 shots4.json
+- 더한 것(dress_king.py): 손 소품 `pistol`(총구 아래, 손잡이 손바닥 안), 수염 `stubble`(조각 없이 칠, a=진하기), 양복 깃 색 `lapel`·폭 `lapw`
