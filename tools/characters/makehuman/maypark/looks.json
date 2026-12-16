@@ -305,5 +305,422 @@
   "shoes": null,
   "hoops": 1,
   "name": "몸선 확인용"
+ },
+ "NB": {
+  "sex": "female",
+  "eth": {
+   "caucasian": 1
+  },
+  "age": 0.53,
+  "mus": 0.05,
+  "wt": -0.05,
+  "cm": 165,
+  "skingrp": "young",
+  "nohairpaint": 1,
+  "hair": "long01",
+  "hairc": [
+   100,
+   66,
+   44
+  ],
+  "pat": "ombre",
+  "top": [
+   150,
+   72,
+   170
+  ],
+  "trim": [
+   214,
+   52,
+   70
+  ],
+  "pants": [
+   178,
+   190,
+   206
+  ],
+  "knot": [
+   96,
+   150,
+   222
+  ],
+  "hat": null,
+  "beard": {
+   "s": "none"
+  },
+  "cloth": 1,
+  "cloth_flat": 8,
+  "cloth_off": 0.1,
+  "shoes": null,
+  "hoops": 1,
+  "name": "몸선 확인용",
+  "targets": {
+   "legs/l-upperleg-scale-vert-incr": 0.5,
+   "legs/r-upperleg-scale-vert-incr": 0.5,
+   "legs/l-lowerleg-scale-vert-incr": 0.4,
+   "legs/r-lowerleg-scale-vert-incr": 0.4
+  }
+ },
+ "NC": {
+  "sex": "female",
+  "eth": {
+   "caucasian": 1
+  },
+  "age": 0.53,
+  "mus": 0.05,
+  "wt": -0.05,
+  "cm": 165,
+  "skingrp": "young",
+  "nohairpaint": 1,
+  "hair": "long01",
+  "hairc": [
+   100,
+   66,
+   44
+  ],
+  "pat": "ombre",
+  "top": [
+   150,
+   72,
+   170
+  ],
+  "trim": [
+   214,
+   52,
+   70
+  ],
+  "pants": [
+   178,
+   190,
+   206
+  ],
+  "knot": [
+   96,
+   150,
+   222
+  ],
+  "hat": null,
+  "beard": {
+   "s": "none"
+  },
+  "cloth": 1,
+  "cloth_flat": 8,
+  "cloth_off": 0.1,
+  "shoes": null,
+  "hoops": 1,
+  "name": "몸선 확인용",
+  "targets": {
+   "buttocks/buttocks-volume-incr": 0.5,
+   "hip/hip-scale-horiz-incr": 0.2,
+   "torso/measure-waist-circ-decr": 0.3
+  }
+ },
+ "ND": {
+  "sex": "female",
+  "eth": {
+   "caucasian": 1
+  },
+  "age": 0.53,
+  "mus": 0.05,
+  "wt": -0.05,
+  "cm": 165,
+  "skingrp": "young",
+  "nohairpaint": 1,
+  "hair": "long01",
+  "hairc": [
+   100,
+   66,
+   44
+  ],
+  "pat": "ombre",
+  "top": [
+   150,
+   72,
+   170
+  ],
+  "trim": [
+   214,
+   52,
+   70
+  ],
+  "pants": [
+   178,
+   190,
+   206
+  ],
+  "knot": [
+   96,
+   150,
+   222
+  ],
+  "hat": null,
+  "beard": {
+   "s": "none"
+  },
+  "cloth": 1,
+  "cloth_flat": 8,
+  "cloth_off": 0.1,
+  "shoes": null,
+  "hoops": 1,
+  "name": "몸선 확인용",
+  "targets": {
+   "torso/measure-shoulder-dist-decr": 0.5,
+   "torso/torso-vshape-decr": 0.4,
+   "arms/l-upperarm-fat-decr": 0.5,
+   "arms/r-upperarm-fat-decr": 0.5,
+   "arms/l-lowerarm-fat-decr": 0.4,
+   "arms/r-lowerarm-fat-decr": 0.4
+  }
+ },
+ "FA": {
+  "sex": "female",
+  "eth": {
+   "caucasian": 1
+  },
+  "age": 0.53,
+  "mus": 0.05,
+  "wt": -0.05,
+  "cm": 165,
+  "skingrp": "young",
+  "nohairpaint": 1,
+  "hair": "long01",
+  "hairc": [
+   100,
+   66,
+   44
+  ],
+  "pat": "ombre",
+  "top": [
+   150,
+   72,
+   170
+  ],
+  "trim": [
+   214,
+   52,
+   70
+  ],
+  "pants": [
+   178,
+   190,
+   206
+  ],
+  "knot": [
+   96,
+   150,
+   222
+  ],
+  "hat": null,
+  "beard": {
+   "s": "none"
+  },
+  "cloth": 1,
+  "cloth_flat": 8,
+  "cloth_off": 0.1,
+  "shoes": [
+   "shoes04",
+   [
+    236,
+    232,
+    226
+   ]
+  ],
+  "hoops": 1,
+  "name": "A 사진대로",
+  "targets": {}
+ },
+ "FB": {
+  "sex": "female",
+  "eth": {
+   "caucasian": 1
+  },
+  "age": 0.53,
+  "mus": 0.05,
+  "wt": -0.05,
+  "cm": 165,
+  "skingrp": "young",
+  "nohairpaint": 1,
+  "hair": "long01",
+  "hairc": [
+   100,
+   66,
+   44
+  ],
+  "pat": "ombre",
+  "top": [
+   150,
+   72,
+   170
+  ],
+  "trim": [
+   214,
+   52,
+   70
+  ],
+  "pants": [
+   178,
+   190,
+   206
+  ],
+  "knot": [
+   96,
+   150,
+   222
+  ],
+  "hat": null,
+  "beard": {
+   "s": "none"
+  },
+  "cloth": 1,
+  "cloth_flat": 8,
+  "cloth_off": 0.1,
+  "shoes": [
+   "shoes04",
+   [
+    236,
+    232,
+    226
+   ]
+  ],
+  "hoops": 1,
+  "name": "A 사진대로",
+  "targets": {
+   "head/head-oval": 1.0,
+   "chin/chin-width-decr": 0.7,
+   "head/head-fat-decr": 0.6,
+   "cheek/l-cheek-volume-decr": 0.5,
+   "cheek/r-cheek-volume-decr": 0.5
+  }
+ },
+ "FC": {
+  "sex": "female",
+  "eth": {
+   "caucasian": 1
+  },
+  "age": 0.53,
+  "mus": 0.05,
+  "wt": -0.05,
+  "cm": 165,
+  "skingrp": "young",
+  "nohairpaint": 1,
+  "hair": "long01",
+  "hairc": [
+   100,
+   66,
+   44
+  ],
+  "pat": "ombre",
+  "top": [
+   150,
+   72,
+   170
+  ],
+  "trim": [
+   214,
+   52,
+   70
+  ],
+  "pants": [
+   178,
+   190,
+   206
+  ],
+  "knot": [
+   96,
+   150,
+   222
+  ],
+  "hat": null,
+  "beard": {
+   "s": "none"
+  },
+  "cloth": 1,
+  "cloth_flat": 8,
+  "cloth_off": 0.1,
+  "shoes": [
+   "shoes04",
+   [
+    236,
+    232,
+    226
+   ]
+  ],
+  "hoops": 1,
+  "name": "A 사진대로",
+  "targets": {
+   "head/head-invertedtriangular": 0.7,
+   "head/head-oval": 0.6,
+   "chin/chin-width-decr": 1.0,
+   "head/head-fat-decr": 0.8,
+   "cheek/l-cheek-volume-decr": 0.7,
+   "cheek/r-cheek-volume-decr": 0.7,
+   "head/head-scale-horiz-decr": 0.3
+  }
+ },
+ "FD": {
+  "sex": "female",
+  "eth": {
+   "caucasian": 1
+  },
+  "age": 0.53,
+  "mus": 0.05,
+  "wt": -0.05,
+  "cm": 165,
+  "skingrp": "young",
+  "nohairpaint": 1,
+  "hair": "long01",
+  "hairc": [
+   100,
+   66,
+   44
+  ],
+  "pat": "ombre",
+  "top": [
+   150,
+   72,
+   170
+  ],
+  "trim": [
+   214,
+   52,
+   70
+  ],
+  "pants": [
+   178,
+   190,
+   206
+  ],
+  "knot": [
+   96,
+   150,
+   222
+  ],
+  "hat": null,
+  "beard": {
+   "s": "none"
+  },
+  "cloth": 1,
+  "cloth_flat": 8,
+  "cloth_off": 0.1,
+  "shoes": [
+   "shoes04",
+   [
+    236,
+    232,
+    226
+   ]
+  ],
+  "hoops": 1,
+  "name": "A 사진대로",
+  "targets": {
+   "head/head-invertedtriangular": 1.0,
+   "chin/chin-width-decr": 1.0,
+   "chin/chin-triangle": 0.6,
+   "head/head-fat-decr": 1.0,
+   "cheek/l-cheek-volume-decr": 0.8,
+   "cheek/r-cheek-volume-decr": 0.8,
+   "head/head-scale-horiz-decr": 0.45,
+   "head/head-scale-vert-incr": 0.25
+  }
  }
 }
