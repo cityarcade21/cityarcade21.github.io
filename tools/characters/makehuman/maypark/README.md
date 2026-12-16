@@ -6,3 +6,4 @@
 - king/dress_king.py에 더한 것: 무늬 `pat:'cardigan'`(앞이 열린 카디건 + 블라우스 `shirt`), 치마 `pat:'floral'`(잔꽃), `neckl:'pearl'`, `tights`(치마 아래 다리 색, 옷 껍질 없이 칠만), `cloth_flat`(옷 껍질 기준 살갗을 펴서 가슴 돌기가 비치지 않게). prep_king.py에 `skingrp`
 - 시안 그림은 스크래치에서만 보냄. 사용자 선택 기다림
 - 2차(2026-12-16 사용자 사진 참고): 사진의 옷·머리·분위기만 따름(얼굴은 새 얼굴). 긴 갈색 머리, 빨강→보라→파랑 물든 셔츠(`pat:'ombre'`, V깃·단추·걷은 소매 `cuff`), 허리 앞 매듭(`knot`), 연청 바지, 금색 링 귀걸이(`hoops`, `lobe.py`로 귓불 재서 `earrings.py HOOP_LOBE`), 안경 없음, 웃는 얼굴(`expr.py` 표정 + `shots_smile.json`). 후보 A 사진대로 / B 진한 색 / C 밝은 머리·연한 색 / D 더 동안(age .47)
+- 3차(2026-12-16): 사용자 선택 A. 허리 매듭을 천 조각으로(`knot` 3D 덩이+두 자락). 허리 두 치수 줄여 봤다가(`targets` measure-waist-circ-decr .6, 57.9→52.7cm, `waist.py`) 사용자 요청으로 원래대로. prep_king.py에 `targets`(세부 몸매 값). 몸선 확인 사진은 `NUDE`(신발 없음)로 prep→build→rig→expr→scale만 하고 skin_base를 skin.jpg로 써서 찍음(스크래치에서만)

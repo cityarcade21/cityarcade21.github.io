@@ -211,7 +211,7 @@ def color(p, f, px):
         c[lap & (Y < FLOOR_Y + 0.25)] = col(K['sandal'])
     if K.get('knot'):   # 셔츠 앞자락 매듭(허리 앞, 바지 위로 늘어진 두 끝)
         kc_ = col(K['knot'])
-        kk = (hand < .5) & (arm < .5) & (head < .5) & (Z > 0.2) & (np.abs(X - 0.1) < 0.65 - 0.35 * np.clip(BELT_Y - Y, 0, 1.4)) & (Y < BELT_Y + 0.3) & (Y > BELT_Y - 1.4)
+        kk = (hand < .5) & (arm < .5) & (head < .5) & (Z > 0.2) & (np.abs(X - 0.1) < 0.65 - 0.35 * np.clip(BELT_Y - Y, 0, 1.4)) & (Y < BELT_Y + 0.3) & (Y > BELT_Y - 0.2)
         kk &= ~((np.abs(X) < 0.08) & (Y < BELT_Y - 0.45))
         c[kk] = kc_ * det[kk]
     # 띠
@@ -438,6 +438,22 @@ if sk:
     mesh('skirt', V, T, UVs, bones, double=True)
 
 # ---- 망토
+if K.get('knot'):   # 셔츠 앞자락 매듭 천 조각(2026-12-16 메이파커): 허리 앞 매듭 덩이 + 아래로 늘어진 두 자락
+    kc_ = K['knot']; kkey = cell(('knot',) + tuple(kc_), lambda u, v: np.array(kc_) * (0.86 + 0.14 * np.sin(u * 9 + v * 3))[..., None] * np.ones(u.shape + (3,)))
+    kx0 = 0.2; ky0 = BELT_Y - 0.15; bx_, bf_, _ = body_sec(ky0, legs=False); kz0 = bf_ + 0.08
+    th = np.linspace(0, 2 * np.pi, 12, endpoint=False); ph = np.linspace(-np.pi / 2, np.pi / 2, 7)
+    rows = np.array([[[kx0 + 0.34 * np.cos(a) * np.cos(b), ky0 + 0.24 * np.sin(b), kz0 + 0.12 * np.sin(a) * np.cos(b)] for a in th] for b in ph])
+    V, T = grid(rows, closed=True); T = fix_out(V, T, np.array([kx0, ky0, kz0]))
+    mesh('knot', V, T, [UVc(kkey, (j % 12) / 12, i / 6) for i in range(7) for j in range(12)], 'pelvis', double=True)
+    for sx_, ln, ang in ((-1, 1.3, 0.35), (1, 1.0, 0.3)):   # 두 자락: 길이·기울기 조금씩 다르게
+        R_ = 8; rows = []
+        for i in range(R_):
+            t_ = i / (R_ - 1); yy = ky0 - 0.12 - ln * t_
+            _, fz, _ = body_sec(yy, legs=True)
+            cx = kx0 + sx_ * 0.22 + ang * t_ * ln * sx_; w = 0.2 * (1 - 0.5 * t_)
+            rows.append([[cx + w * u_, yy, max(fz, kz0 - 0.12) + 0.05 - 0.02 * abs(u_)] for u_ in (-1, -0.33, 0.33, 1)])
+        V, T = grid(np.array(rows), closed=False)
+        mesh('knot', V, T, [UVc(kkey, j / 3, i / (R_ - 1)) for i in range(R_) for j in range(4)], 'pelvis', double=True)
 cp = K.get('cape')
 if cp:
     hem = {'floor': FLOOR_Y + 0.15, 'calf': 0.5 * (KNEE_Y + ANK_Y), 'knee': KNEE_Y - 0.2}[cp['hem']]
