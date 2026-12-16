@@ -171,8 +171,8 @@ const clock=()=>{const d=new Date();let h=d.getHours(),m=d.getMinutes();const ap
 // ---- 저장 (방문 횟수, 연속 허탕, 겹치지 않게 뽑기)
 // 베스 정식 인물(2026-12-13 룸1009호9, 사용자 시안 승인): 방문(페이지 열 때) 25%로 그 방문 내내 케이 대신 베스. ?char=bess·?char=kay로 고정, 시험 주소(?dbg·?outfit=)는 케이
 // 세리나 정식 인물(2026-12-15 룸1009호11, 사용자 "케이5 베스3 세리나2 비율로 등장"): 방문 때 케이 50%·베스 30%·세리나 20%. ?char=serena(또는 ember)로 고정. 세리나는 베스 자리(한 벌 모델·운전 게임 목소리)를 같이 씀 — BESS가 참이고 SER로 구분
-// 미도리(2026-12-17 미도리4): 케이 40%·베스 24%·세리나 16%·미도리 20%(예전 5:3:2 비율은 그대로 두고 미도리 20%를 더함). ?char=midori로 고정. 베스 자리(한 벌 모델)를 같이 씀 — MDR로 구분, 목소리 sfx/midori/(tools/voice/midori_lines.py)
-const CHQ=(location.search.match(/[?&]char=(kay|bess|serena|ember|midori)\b/)||[])[1],CHW=CHQ?(CHQ=='ember'?'serena':CHQ):/[?&](char=|outfit=|dbg)/.test(location.search)?'kay':(r=>r<.4?'kay':r<.64?'bess':r<.8?'serena':'midori')(Math.random());
+// 미도리(2026-12-17 미도리4): 케이·베스·세리나·미도리 25%씩(2026-12-17 미도리5 사용자 "넷다 25%"). ?char=midori로 고정. 베스 자리(한 벌 모델)를 같이 씀 — MDR로 구분, 목소리 sfx/midori/(tools/voice/midori_lines.py)
+const CHQ=(location.search.match(/[?&]char=(kay|bess|serena|ember|midori)\b/)||[])[1],CHW=CHQ?(CHQ=='ember'?'serena':CHQ):/[?&](char=|outfit=|dbg)/.test(location.search)?'kay':(r=>r<.25?'kay':r<.5?'bess':r<.75?'serena':'midori')(Math.random());
 const SER=CHW=='serena',MDR=CHW=='midori',BESS=CHW!='kay';let BFIT_='';   // BFIT_: 베스·세리나가 입은 옷(춤 주의 항목 DCAU.long에 씀)
 const LS={get:(k,d)=>{try{const v=localStorage.getItem('r9_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem('r9_'+k,JSON.stringify(v))}catch(e){}}};
 const pick=(name,arr)=>{if(BESS)name=(SER?'sr_':'bs_')+name;let bag=LS.get('bag_'+name,[]).filter(i=>i<arr.length);if(!bag.length){bag=arr.map((_,i)=>i);for(let i=bag.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[bag[i],bag[j]]=[bag[j],bag[i]]}}let i=bag.pop();if(/out of the shower/.test(arr[i])&&Math.random()<.5&&bag.length)i=bag.pop();LS.set('bag_'+name,bag);return arr[i]};   // 샤워 대사는 너무 자주 나와서 절반만(2026-12-06 사용자)
