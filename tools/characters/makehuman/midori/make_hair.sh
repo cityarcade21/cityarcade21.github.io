@@ -18,7 +18,6 @@ lo,hi=np.percentile(l,5),np.percentile(l,95);n=np.clip((l-lo)/max(hi-lo,1),0,1)
 a[...,:3]=8+n*34*np.array([1,0.9,1.0]);Image.fromarray(a.astype('uint8')).save('$W/hair_black.png')"
 python3 $P/hair_swap.py $B/y $W/x/out/f.json $W/hair_black.png $W/z >/dev/null
 for f in eyes.png brows.png body.jpg; do rm -f $W/z/$f; done; cp $B/y/body.jpg $W/z/; cp $B/eyes_brown.png $W/z/eyes.png; cp $B/brows_dark.png $W/z/brows.png
-python3 $S/../pixie/gather.py $W/z/base.json $W/z/base.json 0.2 >/dev/null
 DY=0.631 SOFT=0.35 python3 $S/face_narrow_dy.py $W/z $W/n 0.55 0.7 >/dev/null
 if [ -n "$SWEEP" ]; then python3 $S/sweep_hair.py $W/n $W/n2 $SWEEP >/dev/null; else cp -rL $W/n $W/n2; fi   # SWEEP=얼굴 앞 머리를 양옆으로 넘기는 세기(도)
 HAIRLINE=$HAIRLINE python3 $S/makeup_k.py $W/n2 >/dev/null
