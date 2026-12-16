@@ -304,7 +304,7 @@ async function loadKay(){
   if(m.name=='earrings'){mat.metalness=0.4;mat.roughness=0.28;mat.emissive=new T.Color(0x2a1d05)}
   if(m.col){const c=[];for(const v of m.col)c.push(v,v,v);g.setAttribute('color',new T.Float32BufferAttribute(c,3));mat.vertexColors=true}
   const add=(mt,ord)=>{const me=new T.SkinnedMesh(g,mt);me.frustumCulled=false;me.renderOrder=ord;g2.add(me);me.updateMatrixWorld(true);me.bind(skel,BM||me.matrixWorld);if(!BM)BM=me.bindMatrix.clone();out.push(me)};
-  if(m.name=='hair'){mat.roughness=0.42;mat.transparent=false;mat.alphaTest=0.55;mat.depthWrite=true;const soft=mat.clone();soft.transparent=true;soft.alphaTest=0.04;soft.depthWrite=false;add(soft,5)}
+  if(m.name=='hair'){mat.roughness=MDR?0.9:0.42;mat.transparent=false;mat.alphaTest=0.55;mat.depthWrite=true;const soft=mat.clone();soft.transparent=true;soft.alphaTest=0.04;soft.depthWrite=false;add(soft,5)}
   add(mat,m.order||0);return out};
  let lashG=null;const baseMs={};for(const m of M.meshes){const o=await build(m);baseMs[m.name]=o;if(m.name=='lashes')lashG=o[0].geometry}
  // 겨드랑이 앞 주름 펴기(2026-12-13 어려운 일 17): 케이 몸에만. 위팔이 수평 -10도보다 올라가면 섞기 시작해 보정을 만든 각도(el)에서 다 섞는다. 팔을 내리면 원래 모양 그대로

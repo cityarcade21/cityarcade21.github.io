@@ -1,4 +1,4 @@
-# 미도리 (새 인물, 2026-12-16 세션 "새인물 걸그룹카리나" 시작, 게임에는 아직 안 넣음)
+# 미도리 (새 인물, 2026-12-16 세션 "새인물 걸그룹카리나" 시작, 2026-12-16 어려운 일 25가 댄스·Room1009·카지노 손님으로 넣음)
 
 ## 지금 상태와 다음 할 일 (2026-12-17 00:50, 미도리2 → 미도리3 인수인계)
 - **확정된 것**: 얼굴(생김새 B·화장 A·표정 B + 광대 5단계·볼살 B·관자놀이 C·입 C·머리통 C), 머리 = 커뮤니티 477 "Hairstyle Curly 2"(CC-BY, 안 넘김). 값·명령은 아래 '미도리2에서 정한 얼굴'과 '머리' 항목
@@ -27,6 +27,13 @@
 - **그다음**: 몸 살 붙이기 후보(maxweight 크게, waist-circ-decr·fat-decr 작게. 미도리2가 만들다 멈춘 값: 살 조금~많이 = maxweight .15/.30/.45/.60, 허리 줄임 .70/.50/.30/.15), 가슴 '작은 가슴 모양'(bust-shape 스킬), 머리 다듬기(뒤통수 아래 네모난 판 비침, 어깨 앞 회색 번들거림), 케이 옷 공유·기본 옷
 - **사용자에게 보여 주는 방식(이번 세션에서 받은 요청)**: 휴대폰에서 보기 쉽게 — 가로로 넓은 사진 대신 세로 사진, 한 줄 2~3칸. 후보가 많으면 한 파일 HTML(3칸 바둑판, 번호·이름을 **사진 아래**에. 위에 적었더니 확대했을 때 아래 칸 번호로 잘못 읽힘). 단계 조절은 "10단계로" 같은 요청이 올 수 있음. 손가락으로 돌려 보는 3D 페이지(three r128·모델·그림을 한 파일에 넣음)도 보냈었음 — 만드는 스크립트는 스크래치에만 있었음(필요하면 다시 작성: 팔은 위팔뼈 둘레로 36도 내려 굽고, 한 손가락 돌리기·두 손가락 확대)
 - 맨몸이 보이는 사진·페이지는 저장소에 넣지 않고 스크래치에서 파일로만 보냄. 파일 이름에 한국 시간
+
+## 게임 모델 (2026-12-16 어려운 일 25)
+- 확정 모델(스크래치 `<작업>/o/fin/base.json`) → 줄이기: `cd <작업>/o/fin && HEADY=6.3 COVERS= NORMAL_MESHES=body TARGET='{"body":5800,"eyes":200,"brows":120,"lashes":200,"hair":2600}' python3 ../../decimate.py base.json g_tmp.json && LIPS=0 SHARP=0 python3 ../../textures_game.py g_tmp.json <작업>/o/g` = 온전한 몸 게임 모델(맨몸, **저장소에 넣지 않음**)
+- 저장소 바탕 `chars/midori/under_game.json`: 저장소 뿌리에서 `export UVFULL=<작업>/o/fin/base.json FULL=<같은 것>` 후 ① `BASE=<작업>/o/g/hero_game.json LIST=_tmp.json python3 tools/fit_other.py midori bikiniwide 23` → 두 결과를 옮겨 두고 `python3 under_game.py cut <작업>/o/g/hero_game.json <bikiniwide.json> <mh23.json> <stage1.json>` ② bktop+mh23을 합친 임시 옷 `chars/kay/outfits/_mbase.json`을 만들어 `BASE=<stage1> python3 tools/fit_other.py midori _mbase` → `python3 under_game.py add <stage1> chars/midori/outfits/_mbase.json chars/midori/under_game.json`(임시 파일은 지움) ③ 그림 body.jpg·brows·eyes·hair·lashes는 `<작업>/o/g`에서, bikiniwide_01.jpg·mh23.jpg는 케이 옷에서 ④ `UNITS=all python3 -I tools/characters/makehuman/expr_game.py chars/midori/under_game.json` → `node tools/characters/makehuman/expr_seal.js midori chars/midori/under_game.json`(서버 8811, 한 번만)
+- 케이 옷 전체: `UVFULL=… FULL=… LIST=dance_list.json python3 tools/fit_other.py midori hoodie cocktail turtleneck officer longtee bunny kal brasuit bikiniwide 2762 1239 3239 23 26 27 132 133 138 140 246 294 295 338 674 3440 3453` 뒤 dance_list.json에 en 이름(댄스 FITNAME)·mh3440·mh3453 secret 표시(비밀 의상 규칙, 베스·세리나와 같음). fit_other.py의 midori 줄: 같은 UV 자리로 옮김(UVFULL), 메울 살은 바탕 몸 UV에 없는 자리만
+- 한 벌 모델: `python3 tools/characters/makehuman/midori/bake_fit.py turtleneck_01 turtleneck_game.json 1`(마지막 숫자 = 구두 색 번호). 카드 사진 `PORT=8811 node tools/characters/card_photo.js midori <png>` → img/chars/midori.webp
+- 대사·목소리: docs/MIDORI_LINES.md → `tools/voice/midori_lines.py`(VOICE 환경값), 카지노는 casino/index.html SPECIAL midori → `tools/voice/casino_special.py … casino/voice midori`
 
 ## 사용자가 정한 설정
 - 이름 **미도리**. 25세, 키 163cm, 49kg. 후쿠오카 출신, 어머니 일본인·아버지 이탈리아인 혼혈. 직업 패션 디자이너

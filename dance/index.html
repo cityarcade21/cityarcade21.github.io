@@ -77,8 +77,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 <!-- ①-2 셋 중 고르기(ENTER 뒤, BACK으로 돌아오는 곳) -->
 <div class="scr" id="s5">
  <div class="c big" style="top:7vh;font-size:30px">PICK A DANCER</div>
- <div class="pick hit" data-c="bess" style="left:0"></div><div class="pick hit" data-c="kay" style="left:25%"></div><div class="pick hit" data-c="ember" style="left:50%"></div><div class="pick hit" data-c="midori" style="left:75%"></div>
- <div class="c" style="bottom:calc(15vh + 4px);display:flex;justify-content:space-around;padding:0 3vw"><span class="pbtn hit" data-c="bess">BESS</span><span class="pbtn hit" data-c="kay">KAY</span><span class="pbtn hit" data-c="ember">SERENA</span><span class="pbtn hit" data-c="midori">MIDORI</span></div>
+ <div class="pick hit" data-c="bess" style="left:0;width:33.3%"></div><div class="pick hit" data-c="kay" style="left:33.3%;width:33.3%"></div><div class="pick hit" data-c="ember" style="left:66.6%;width:33.4%"></div><div class="pick hit" data-c="midori" style="left:55%;width:13%;bottom:auto;height:14vh;z-index:2"></div>
+ <div class="c" style="bottom:calc(15vh + 4px);display:flex;justify-content:space-around;padding:0 1vw"><span class="pbtn hit" data-c="bess">BESS</span><span class="pbtn hit" data-c="kay">KAY</span><span class="pbtn hit" data-c="ember">SERENA</span><span class="pbtn hit" data-c="midori">MIDORI</span></div>
  <button class="btn blue hit" id="bestbtn" style="bottom:6vh;height:46px;font-size:17px">BEST DANCES</button>
 </div>
 <!-- ② 춤 -->
@@ -118,9 +118,10 @@ const DUR=90;   // 춤 90초(2026-12-15 사용자 요청, 8초→1분→90초)
 // 옷: 케이는 chars/kay/outfits/list.json(카지노 전용 빼고), 베스 3벌, 세리나 2벌(게임과 같음)
 const GIRLS={kay:{name:'KAY',fits:null},bess:{name:'BESS',fits:[{id:'suit',file:'suit_game.json',name:'BLACK SUIT'},{id:'longtee',file:'longtee_game.json',name:'IVORY LONG DRESS'}]},
   ember:{name:'SERENA',fits:[{id:'officer',file:'officer_game.json',name:'OFFICER'},{id:'bikini',file:'bikini_game.json',name:'GRAY BIKINI'}]},
-  midori:{name:'MIDORI',fits:[]}};   // 미도리(2026-12-17 사용자 "댄스게임에는 케이 의상 전부 미도리도 입도록"): 케이 옷 목록을 그대로 씀, 옷 모양은 chars/midori/outfits(tools/fit_other.py midori), 그림은 케이 폴더
+  midori:{name:'MIDORI',fits:[]}};   // 미도리(2026-12-16 어려운 일 25, 사용자 "댄스게임 / 룸1009 / 카지노에는 손님으로만"): 케이 옷 전체(chars/midori/outfits/dance_list.json, tools/fit_other.py midori)
 const FITNAME={tee:'TEE & SHORTS',offknit:'OFF-SHOULDER KNIT',hoodie:'HOODIE',cocktail:'COCKTAIL DRESS',turtleneck:'TURTLENECK',officer:'OFFICER',longtee:'LONG DRESS',bunny:'BUNNY',kal:'FLIGHT ATTENDANT',brasuit:'JACKET & BRA',bikiniwide:'BIKINI'};
 const ORDER=['kay','bess','ember','midori'];
+const MIDORI0=new URLSearchParams(location.search).get('m0')||'cocktail_01';   // 미도리 고르기 화면 옷 = 에메랄드 칵테일 드레스(2026-12-16 댄스게임12 사용자 선택 C). 예전(기본 옷, 사용자 답 오기 전 임시 = 미도리3 추천 블랙 목폴라+진청 스키니진)
 // ---------- 기록과 다음 값 고르기 ----------
 const LOG=(()=>{try{return JSON.parse(localStorage.getItem('dance-log')||'[]')}catch(e){return[]}})();
 const saveLog=()=>{try{localStorage.setItem('dance-log',JSON.stringify(LOG.slice(-600)))}catch(e){}};
@@ -131,7 +132,7 @@ const HANDS=['head','hip','up','up2'],HANDN={head:'HEAD',hip:'HIPS',knee:'KNEES'
 function nextParams(c){return{speed:r2(1.4+Math.random()*.3),bounce:r2(Math.random()),sway:r2(Math.random()),drop:r2(Math.random()),twist:r2(Math.random()),flow:r2(Math.random()),hands:HANDS[Math.random()*HANDS.length|0],...pickMove()}}
 /* 새 춤(2026-12-16 새로운춤웨이브1 사용자 "bd만 댄스게임에 넣기"): 엉덩이 춤·어깨 털기 반반, 어깨 털기 모양은 B 팔 벌리고·D 손 허리 옆(dance/moves.js). ?move=shimmy&form=B로 하나만 */
 const MOVES={shimmy:['B','D'],circle:['A']},MOVEN={shimmy:{B:'SHIMMY · ARMS OPEN',D:'SHIMMY · HIPS'},circle:{A:'HIP CIRCLE'}},MOVEL=['hips','shimmy','circle'];   // 골반 돌리기 A 손 허리 옆(2026-12-16 사용자 선택). 세 춤 같은 확률
-function pickMove(){const m=Q.get('move')||MOVEL[Math.random()*MOVEL.length|0];if(!MOVES[m])return{move:'hips'};const L=MOVES[m];return{move:m,form:Q.get('form')||L[Math.random()*L.length|0]}}
+function pickMove(){const m=Q.get('move')||MOVEL[Math.random()*MOVEL.length|0];if(!MOVES[m])return{move:'hips'};const L=MOVES[m];const RCV=[1,1.8,2.6,3.4];return{move:m,form:Q.get('form')||L[Math.random()*L.length|0],rc:Q.get('rc')!=null?+Q.get('rc'):RCV[Math.random()*4|0]}}   // rc: 어깨 털기 골반 반동 A 살짝·B 보통·C 크게·D 아주 크게 무작위(2026-12-16 댄스게임12 사용자 "전부 다 하기")
 function handLabel(P){return P.move&&MOVEN[P.move]?MOVEN[P.move][P.form]||P.move.toUpperCase():HANDN[P.hands||'head']}
 function paintP(P){$('vsp').textContent=P.speed.toFixed(2);$('bsp').style.width=((P.speed-1.4)/.3*100)+'%';
   for(const [k,v,b] of [['bounce','vbo','bbo'],['sway','vsw','bsw'],['drop','vdr','bdr'],['twist','vtw','btw'],['flow','vfl','bfl']]){const x=P[k]==null?.5:P[k];$(v).textContent=x.toFixed(2);$(b).style.width=(x*100)+'%'}
@@ -178,7 +179,7 @@ let ACC=[];fetch('../chars/kay/outfits/acc/list.json').then(r=>r.json()).then(L=
 function pickAcc(){const r=Math.random(),n=r<.3?0:r<.7?1:2,P=ACC.slice().sort(()=>Math.random()-.5),out=[],cats=new Set();for(const a of P){if(out.length>=n)break;if(cats.has(a.cat))continue;cats.add(a.cat);out.push(a.id)}return out}
 function accLabel(f){return (f&&f.acc||[]).map(id=>(ACC.find(a=>a.id===id)||{name:id}).name).join(' · ')}
 function withAcc(f,acc){return f?{...f,acc:acc||[]}:f}
-function pickFit(c){if(c==='kay'){const L=KAYFITS||[{id:'tee',shape:'tee'}],sh=[...new Set(L.map(o=>o.shape))],s1=sh[Math.random()*sh.length|0],C=L.filter(o=>o.shape===s1);return withAcc(C[Math.random()*C.length|0],pickAcc())}/* 옷 종류를 먼저 같은 확률로 고르고 그 안에서 색(2026-12-13 사용자: 색 많은 옷이 자주 나오면 안 됨) */const F=GIRLS[c].fits;if(c==='midori'){const sh=[...new Set(F.map(o=>o.fit.shape))],s1=sh[Math.random()*sh.length|0],C=F.filter(o=>o.fit.shape===s1);return C[Math.random()*C.length|0]}return F[Math.random()*F.length|0]}
+function pickFit(c){if(c==='kay'){const L=KAYFITS||[{id:'tee',shape:'tee'}],sh=[...new Set(L.map(o=>o.shape))],s1=sh[Math.random()*sh.length|0],C=L.filter(o=>o.shape===s1);return withAcc(C[Math.random()*C.length|0],pickAcc())}/* 옷 종류를 먼저 같은 확률로 고르고 그 안에서 색(2026-12-13 사용자: 색 많은 옷이 자주 나오면 안 됨) */const F=GIRLS[c].fits;if(c==='midori'&&F.length){const sh=[...new Set(F.map(o=>o.fit.shape))],s1=sh[Math.random()*sh.length|0],C=F.filter(o=>o.fit.shape===s1);return C[Math.random()*C.length|0]}return F[Math.random()*F.length|0]}   // 미도리: 케이처럼 옷 종류 먼저
 function fitLabel(c,f){return c==='kay'?(FITNAME[f.shape]||f.en||f.shape.toUpperCase()):f.name}
 function loadGirl(c,f){return c==='kay'?Dance.load('kay','hero_game.json',f.shape==='tee'?(f.acc&&f.acc.length?{id:'tee',shape:'tee',acc:f.acc}:null):f):Dance.load(c,f.file,f.fit)}
 /* 후드 구멍 메꾸기(2026-12-16 댄스게임10 사용자 "후드구멍메꾸기"): 후드(mh674)를 쓰면 머리카락이 후드 뒤·위를 뚫고 나옴 → 뒷머리 면은 숨기고(앞 40%만 남김), 남은 머리는 같은 방향 후드 안쪽 면의 99% 안으로 넣음. 앞머리는 그대로. 머리 모양을 복제해서 고치므로 다른 옷에는 영향 없음 */
@@ -221,7 +222,7 @@ const XP={bess:[   // 2026-12-16 댄스게임11 사용자 "1 17 18 20 27 제외"
 /* 세리나 눈썹(2026-12-15 댄스게임8 사용자 선택 B "그냥 다 화난표정으로 보임", "눈썹은 표정마다 그에 맞게"): 눈썹 판 안쪽 끝을 올려 기본 기울기를 누그러뜨리고(lift, tools/characters/makehuman/brow_lift.py와 같은 식 .12~.36),
    표정의 눈썹 unit 값을 mul배로 키워 표정마다 눈썹이 분명히 움직이게. 댄스 화면에서만(본게임 세리나는 그대로) */
 const BROW={ember:{lift:.02,mul:2,inner:1,smile:[.55,.2,1.5,.12]}};BROW.kay=BROW.bess=BROW.ember;   // 2026-12-16 댄스게임10 사용자 선택 B: 케이·베스도 세리나와 같게   // 2026-12-15 댄스게임8: B(.035·2배)는 울상 → 사용자 선택 A(안쪽 .02, 안쪽 올림 unit은 1배, 나머지 눈썹 2배). smile: 웃음 올림 C(입꼬리 .55·볼 .2, 입꼬리 당김의 1.5배, 기본 .12 — dance/facenorm.js addSmile)
-const FXN={ember:1};
+const FXN={ember:1,midori:1};XP.midori=XP.ember;BROW.midori=BROW.ember;   // 미도리 표정: 세리나와 같은 묶음(2026-12-16, 자기 표정은 아직 안 고름)
 const Face={last:{},
  setup(K,M,c){K.fx=null;const L=XP[c];if(!L||!window.Mouth)return;try{
    const bo=M.G.find(o=>o.name==='body');if(!bo)return;if(!M._mo){M._mo=Mouth.setup(M,bo.g,null,{id:c,srgb:FXN[c]?1:0});M._o0=M._mo?Float32Array.from(M._mo.o0):null}
@@ -339,7 +340,7 @@ let phase='intro',tDance=0,round=0,rate=0;
 const show=id=>{for(const s of ['s1','s2','s3','s4','s5'])$(s).classList.toggle('on',s===id);$('back').classList.toggle('on',id==='s2'||id==='s3'||id==='s4');$('bg').classList.toggle('dn',id==='s2'||id==='s3')};
 function intro(){phase='intro';view='intro';clearStage();cur=null;stopMusic();show('s1');const c=$('club');c.style.display='';c.classList.remove('in');placeCrowd()}
 function select(){phase='select';view='intro';replayMode=false;clearStage();cur=null;if(!(mus&&mus.lobby)){music(1.2,1800);if(mus)mus.lobby=1}show('s5');   // 고르기 화면부터 음악(2026-12-16 댄스게임10 사용자 "이 화면에서부터 음악 나오도록"). 춤을 고르면 dance()가 새 곡으로 바꿈
-  const X={bess:-6.3,kay:-2.1,ember:2.1,midori:6.3};for(const c of ORDER){const g=girls[c];if(!g)continue;g.root.position.set(X[c],0,(c==='kay'||c==='ember')?.6:0);g.root.rotation.y=(c==='bess'?14:c==='midori'?-14:c==='kay'?4:c==='ember'?-4:0)*D2;S.add(g.root)}placeCrowd()}
+  const X={bess:-4.3,kay:0,ember:4.3,midori:2.6},Z={bess:0,kay:.6,ember:0,midori:-6},RY={bess:12,kay:0,ember:-12,midori:-6};for(const c of ORDER){const g=girls[c];if(!g)continue;g.root.position.set(X[c],0,Z[c]);g.root.rotation.y=RY[c]*D2;S.add(g.root)}placeCrowd()}   // 앞줄 셋은 예전 그대로, 미도리는 케이·세리나 사이 뒷줄(2026-12-16 댄스게임12 사용자 선택 A)
 async function dance(c,P,f){phase='load';$('load').style.display='block';
   f=f||pickFit(c);let M;try{M=await loadGirl(c,f)}catch(e){f=c==='kay'?{id:'tee',shape:'tee'}:GIRLS[c].fits[0];M=await loadGirl(c,f)}
   $('load').style.display='none';clearStage();const K=makeGirl(M);K.root.rotation.y=front?0:Math.PI;K.hipK=c==='bess'?1.15:1;K.hd=c==='bess'?{hx:.11,hy:-.01,hz:.13}:null;S.add(K.root);cur={K,c,f,P};Face.setup(K,M,c);
@@ -396,8 +397,8 @@ const NODANCE=['brasuit','mh3239'];   // mh3239 PLUGSUIT: 2026-12-16 댄스게�
    // 댄스에서 뺀 옷 종류(2026-12-15 사용자: JACKET & BRA 3벌 전체 삭제, 메인 게임 옷장은 그대로)
 const kayList=Promise.all([fetch('../chars/kay/outfits/list.json').then(r=>r.json()),fetch('../chars/kay/outfits/dance_list.json').then(r=>r.json()).catch(()=>[])]).then(([L,L2])=>{L=L.concat(L2);   // dance_list: 댄스 전용 새 옷(3벌 + 2026-12-14 자산5 15벌)(tools/dance_mh_fits.py, 2026-12-14)
   KAYFITS=L.filter(o=>!o.casinoOnly&&!NODANCE.includes(o.shape)).map(o=>({...o,heels:o.heels&&o.heels[Math.random()*o.heels.length|0]}))
-  for(const o of KAYFITS){const tee=o.shape==='tee';GIRLS.midori.fits.push({id:o.id,file:'midori_game.json',name:FITNAME[o.shape]||o.en||o.name,fit:{...o,shape:tee?'teeset':o.shape,tex:tee?{tee:'../tee.jpg',shorts:'../shorts.jpg',shoes:'../shoes.jpg'}:o.tex}})}}).catch(()=>{});
-Promise.all([kayList,girlLists,Dance.load('kay','hero_game.json'),Dance.load('bess','longtee_game.json'),Dance.load('ember','officer_game.json'),kayList.then(()=>Dance.load('midori','midori_game.json',GIRLS.midori.fits.find(o=>o.id==='turtleneck_01').fit)),...CROWD.map(c=>Dance.load(c.id,c.file))]).then(([_,__,MK,MB,ME,MM,...MC])=>{
+  for(const o of KAYFITS){const tee=o.shape==='tee';GIRLS.midori.fits.push({id:o.id,file:'midori_game.json',name:FITNAME[o.shape]||o.en||o.name,fit:{...o,shape:tee?'teeset':o.shape,tex:tee?{tee:'../tee.jpg',shorts:'../shorts.jpg',shoes:'../shoes.jpg'}:o.tex}})}}).catch(()=>{});   // 미도리(미도리4): 케이 옷 목록 그대로, 옷 모양 chars/midori/outfits(tools/fit_other.py midori), 몸 midori_game.json
+Promise.all([kayList,girlLists,Dance.load('kay','hero_game.json'),Dance.load('bess','longtee_game.json'),Dance.load('ember','officer_game.json'),kayList.then(()=>Dance.load('midori','midori_game.json',(GIRLS.midori.fits.find(o=>o.id===MIDORI0)||GIRLS.midori.fits.find(o=>o.id==='turtleneck_01')||{}).fit)),...CROWD.map(c=>Dance.load(c.id,c.file))]).then(([_,__,MK,MB,ME,MM,...MC])=>{
   girls={kay:makeGirl(MK),bess:makeGirl(MB),ember:makeGirl(ME),midori:makeGirl(MM)};
   MC.forEach((M,i)=>{const c=CROWD[i],W=makeGirl(M);W.c=c;W.root.scale.setScalar(c.sc*CSC);W.root.rotation.y=Math.PI;if(c.id==='pixie'){wings(W);W.pix=1}
     for(const s of ['l','r']){const g=s==='l'?1:-1;Dance.aim(W,'upperarm_'+s,'lowerarm_'+s,[.17*g,-1,.05],1);Dance.aim(W,'lowerarm_'+s,'hand_'+s,[.08*g,-1,.12],1)}S.add(W.root);CW.push(W)});

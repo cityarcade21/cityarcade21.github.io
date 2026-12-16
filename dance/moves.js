@@ -81,7 +81,10 @@ function shimmy(K,t,P,v,e){const c=SHIM[v]||SHIM.A,q=k=>P[k]==null?.5:P[k],lp=(a
   const y=lp(5,16,q('twist'))*D*s0*gate*e*(c.a/9);
   const bob=lp(0,.4,q('bounce'))*Math.abs(S(u*Math.PI))*e,sx=lp(0,.7,q('sway'))*S(u*Math.PI/2)*e,drop=lp(.15,1.7,q('drop'))*e;
   const dp=c.dip?(.5-.5*C(t/(c.dip*beat)*PI2))*1.6*e:0,ln=c.ln*D*e,Lc=rest(K).L;
-  torso(K,{x:sx,y:-(drop+dp+bob),z:0,pt:0,rl:-.05*sx},[{x:sx*.8,z:Math.tan(ln*.4)*Lc[0]},{x:sx*.7,z:Math.tan(ln*.4)*Lc[0]+Math.tan(ln)*Lc[1]},{x:sx*.65,z:Math.tan(ln*.4)*Lc[0]+Math.tan(ln)*(Lc[1]+Lc[2])},{}],{p:-ln*.6,y:-y*.35,r:.05*sx},{y});legs(K);
+  /* 반동(2026-12-16 댄스게임12 사용자 "어깨털기할 때 반동 때문에 엉덩이도 좀 흔들려야"): 어깨와 반대로 골반이 조금 늦게 돌고(rtw) 옆으로 툭 밀리며(rx) 기울어짐(rrl). rc 세기(0 = 예전) */
+  const rc=P.rc??c.rc??0,s1=Math.tanh(kk*S(ph-.45))/Math.tanh(kk),yb=lp(5,16,q('twist'))*D*s1*gate*e*(c.a/9),RC=window.__RC||[.55,.06,3];
+  const rtw=-yb*RC[0]*rc,rx=RC[1]*rc*s1*gate*e,rrl=RC[2]*D*rc*s1*gate*e;
+  torso(K,{x:sx+rx,y:-(drop+dp+bob),z:0,pt:0,rl:-.05*sx+rrl,tw:rtw},[{x:sx*.8,z:Math.tan(ln*.4)*Lc[0]},{x:sx*.7,z:Math.tan(ln*.4)*Lc[0]+Math.tan(ln)*Lc[1]},{x:sx*.65,z:Math.tan(ln*.4)*Lc[0]+Math.tan(ln)*(Lc[1]+Lc[2])},{}],{p:-ln*.6,y:-y*.35,r:.05*sx},{y});legs(K);
   for(const s of ['l','r']){const g=s==='l'?1:-1;K.B['clavicle_'+s].quaternion.setFromAxisAngle(Y,g*y*.9)}
   if(c.open){for(const s of ['l','r']){const g=s==='l'?1:-1;A(K,s,[.95*g,-.25,.25],[.75*g,.35,.55],e);curl(K,s,25)}}
   else if(c.hand){for(const sd of ['l','r'])handTo(K,sd,c.hand,e)}
