@@ -468,3 +468,11 @@
 - 자막은 릴스 글자 안전 영역 안(th1_sub.py subs: 가운데 x 475, 폭 800, 아래 끝 1530). 끝 화면은 릴스와 같은 `endcard_reel.js`(END_LINE 문구, 1회 "Will Jack find them?"). 예전 endcard.py는 남겨 둠
 - 잭·픽시 목소리는 게임에서 이미 정한 것을 씀(사용자 지적): 잭 am_onyx 1.0(docs/decisions.md 캐릭터 고르기), 픽시 af_jessica 1.1(docs/PIXIE_LINES.md). tts.py 고침. 예전 임시 am_michael·af_sky와 후보 A~D는 쓰지 않음
 - 다음(사용자에게 번호로): 2·3회 영상(끝 화면·자막 방식)
+
+## 극장10 → "극장11" 인수인계 (2026-12-16)
+- 브랜치 `claude/ecstatic-ptolemy-3e7ky2`. 모델·목소리는 스크래치라 새로 만든다: "극장9 → 극장10" 순서 그대로(rebuild_models.sh → kei_tee.py → 케이 body.jpg·teeth2.jpg·teeth_in.py → 베스·세리나 nasolabial·smile_fold·lidfill·innerdark → expr_seal.js 한 번). 잭·픽시 모델은 2·3회 때 "극장8 → 극장9" 순서로
+- 1회 목소리 폴더: lines.json(대본 A 10줄, 모두 en-us) + ko.json(4번째 = "우리가 웃어서? 걔가 무릎 꿇었잖아! 웃겼다고!") → tts.py
+- 1회 완성(37.5초, 보냄): 마지막 단체 컷 B(KCAM·KYAW), 케이 무릎 모으고 깍지(KSIT), 자막 릴스 안전 영역 안(th1_sub.py subs), 끝 화면 `END_LINE="Will Jack find them?" node endcard_reel.js <out> 3.5`(릴스와 같은 디자인, 글꼴 tools/characters/fonts). 영상 찍기: th1.py all → 4등분 → mk_ep1.py → group.js 4개 동시 → th1_sub.py → endcard_reel.js → ffmpeg
+- 잭·픽시 목소리는 게임에서 정한 것(잭 am_onyx 1.0, 픽시 af_jessica 1.1). tts.py 고침. 고르기 필요 없음
+- 사용자에게 물어 둔 것(답 없음): 자막 방식 A 영어 한 단어씩 크게(말한 사람 색)+한국어 아래 한 줄(권장) / B 영어만 한 단어씩 / C 지금처럼 / D 영어 두세 단어씩+한국어 한 줄. 고르면 13초 장면 시안부터(사용자가 보여 준 예: 인스타 릴스 흰 글자 검은 테두리 한 단어 "LOAD?", 화면 아래 1/4쯤)
+- 그다음: 2·3회 영상(끝 화면 문구도 물을 것)
