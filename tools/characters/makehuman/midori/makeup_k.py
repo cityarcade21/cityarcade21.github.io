@@ -11,7 +11,7 @@ from garment import Body
 D = sys.argv[1]; K = float(sys.argv[2]) if len(sys.argv) > 2 else 1.0
 B = json.load(open(D + '/base.json')); bd = Body(B); body = next(m for m in B['meshes'] if m['name'] == 'body')
 if body['tex'] == 'k_body.jpg': body['tex'] = 'body.jpg'
-EV = lambda k, d: float(os.environ.get(k, d)); EC = lambda k, d: [float(v) for v in os.environ[k].split(',')] if os.environ.get(k) else d
+EV = lambda k, d: float(os.environ.get(k) or d); EC = lambda k, d: [float(v) for v in os.environ[k].split(',')] if os.environ.get(k) else d
 mm = {m['name']: np.array(m['pos'], float).reshape(-1, 3) for m in B['meshes'] if m['name'] in ('eyes',)}
 E = mm['eyes']; er = E[E[:, 0] > 0]; ex = np.abs(er[:, 0]).mean(); ey = er[:, 1].mean(); ez = er[:, 2].max(); erad = (er[:, 1].max() - er[:, 1].min()) / 2
 _c = bd.P[(np.abs(bd.P[:, 0]) < 0.04) & (bd.bonew(('head',)) > 0.5) & (bd.P[:, 2] > ez - 0.6)]
