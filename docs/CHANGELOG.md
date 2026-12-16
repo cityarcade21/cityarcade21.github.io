@@ -1411,3 +1411,4 @@
 - (0.472) 2026-12-16 배포: 세리나·케이·베스 댄스와 Room1009의 HERO TEE(mh246, Superman Tshirt) 옷 전부 삭제(사용자 요청)
 - 2026-12-16 목소리: frag.py가 늘여 쓴 감탄사(Brrr·Grrr·Shhhh·Hmmmm·Zzzzz 등)도 소리로 읽게 고침('Brrr'를 비알알알로 읽던 오류). 스킬 voice-fragment·voice-check에 반영
 - 2026-12-16 목소리 스크립트 15개를 speak()로 연결(PO9 브랜치 것 가져옴), 검사 도구 asr_check.py·vo_check.py(세리나케이6 것) 가져옴, CLAUDE.md 한 줄. 도구만 바뀌어 사이트 버전은 그대로
+- 2026-12-17 미도리4: 미도리 게임 모델 chars/midori/(삼각형 약 8,400, 맨몸+머리), 케이 댄스 의상 23종을 tools/fit_other.py midori로 옮김(그림은 케이 폴더 것), 댄스게임 고르기 4명(BESS·KAY·SERENA·MIDORI)
