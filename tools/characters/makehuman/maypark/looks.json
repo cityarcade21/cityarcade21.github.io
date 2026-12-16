@@ -1175,5 +1175,358 @@
    "MIDK": 0.35
   },
   "jaw": 0.5
+ },
+ "MAY_WA": {
+  "sex": "female",
+  "eth": {
+   "caucasian": 1
+  },
+  "age": 0.53,
+  "mus": 0.05,
+  "wt": -0.05,
+  "cm": 165,
+  "skingrp": "young",
+  "nohairpaint": 1,
+  "hair": "long01",
+  "hairc": [
+   100,
+   66,
+   44
+  ],
+  "pat": "ombre",
+  "top": [
+   150,
+   72,
+   170
+  ],
+  "trim": [
+   214,
+   52,
+   70
+  ],
+  "pants": [
+   178,
+   190,
+   206
+  ],
+  "knot": [
+   96,
+   150,
+   222
+  ],
+  "hat": null,
+  "beard": {
+   "s": "none"
+  },
+  "cloth": 1,
+  "cloth_flat": 8,
+  "cloth_off": 0.1,
+  "shoes": [
+   "shoes04",
+   [
+    236,
+    232,
+    226
+   ]
+  ],
+  "hoops": 1,
+  "name": "가슴 넓게 모음 후보 A 넓게 모음",
+  "targets": {
+   "torso/measure-shoulder-dist-decr": 0.5,
+   "torso/torso-vshape-decr": 0.4,
+   "arms/l-upperarm-fat-decr": 0.5,
+   "arms/r-upperarm-fat-decr": 0.5,
+   "arms/l-lowerarm-fat-decr": 0.4,
+   "arms/r-lowerarm-fat-decr": 0.4,
+   "chin/chin-width-decr": 0.4,
+   "mouth/mouth-cupidsbow-incr": 0.7,
+   "mouth/mouth-upperlip-volume-incr": 0.6,
+   "mouth/mouth-upperlip-middle-up": 0.3,
+   "mouth/mouth-lowerlip-volume-incr": 0.4,
+   "mouth/mouth-angles-up": 0.3,
+   "mouth/mouth-philtrum-volume-incr": 0.3,
+   "mouth/mouth-scale-horiz-decr": 0.55,
+   "mouth/mouth-scale-vert-decr": 0.55,
+   "eyes/l-eye-scale-decr": 0.38,
+   "eyes/r-eye-scale-decr": 0.38,
+   "head/head-scale-horiz-decr": 0.28,
+   "chin/chin-height-decr": 0.3
+  },
+  "bust": {
+   "TX": 0.3,
+   "TY": 0.08,
+   "RX": 1.0,
+   "RYU": 1.0,
+   "RYD": 0.8,
+   "H": 0.6,
+   "RO": 0.9,
+   "MIDK": 0.3
+  },
+  "jaw": 0.5
+ },
+ "MAY_WB": {
+  "sex": "female",
+  "eth": {
+   "caucasian": 1
+  },
+  "age": 0.53,
+  "mus": 0.05,
+  "wt": -0.05,
+  "cm": 165,
+  "skingrp": "young",
+  "nohairpaint": 1,
+  "hair": "long01",
+  "hairc": [
+   100,
+   66,
+   44
+  ],
+  "pat": "ombre",
+  "top": [
+   150,
+   72,
+   170
+  ],
+  "trim": [
+   214,
+   52,
+   70
+  ],
+  "pants": [
+   178,
+   190,
+   206
+  ],
+  "knot": [
+   96,
+   150,
+   222
+  ],
+  "hat": null,
+  "beard": {
+   "s": "none"
+  },
+  "cloth": 1,
+  "cloth_flat": 8,
+  "cloth_off": 0.1,
+  "shoes": [
+   "shoes04",
+   [
+    236,
+    232,
+    226
+   ]
+  ],
+  "hoops": 1,
+  "name": "가슴 넓게 모음 후보 B 더 넓고 위로",
+  "targets": {
+   "torso/measure-shoulder-dist-decr": 0.5,
+   "torso/torso-vshape-decr": 0.4,
+   "arms/l-upperarm-fat-decr": 0.5,
+   "arms/r-upperarm-fat-decr": 0.5,
+   "arms/l-lowerarm-fat-decr": 0.4,
+   "arms/r-lowerarm-fat-decr": 0.4,
+   "chin/chin-width-decr": 0.4,
+   "mouth/mouth-cupidsbow-incr": 0.7,
+   "mouth/mouth-upperlip-volume-incr": 0.6,
+   "mouth/mouth-upperlip-middle-up": 0.3,
+   "mouth/mouth-lowerlip-volume-incr": 0.4,
+   "mouth/mouth-angles-up": 0.3,
+   "mouth/mouth-philtrum-volume-incr": 0.3,
+   "mouth/mouth-scale-horiz-decr": 0.55,
+   "mouth/mouth-scale-vert-decr": 0.55,
+   "eyes/l-eye-scale-decr": 0.38,
+   "eyes/r-eye-scale-decr": 0.38,
+   "head/head-scale-horiz-decr": 0.28,
+   "chin/chin-height-decr": 0.3
+  },
+  "bust": {
+   "TX": 0.32,
+   "TY": 0.1,
+   "RX": 1.05,
+   "RYU": 1.05,
+   "RYD": 0.82,
+   "H": 0.58,
+   "RO": 0.9,
+   "MIDK": 0.3,
+   "UPK": 0.4
+  },
+  "jaw": 0.5
+ },
+ "MAY_WC": {
+  "sex": "female",
+  "eth": {
+   "caucasian": 1
+  },
+  "age": 0.53,
+  "mus": 0.05,
+  "wt": -0.05,
+  "cm": 165,
+  "skingrp": "young",
+  "nohairpaint": 1,
+  "hair": "long01",
+  "hairc": [
+   100,
+   66,
+   44
+  ],
+  "pat": "ombre",
+  "top": [
+   150,
+   72,
+   170
+  ],
+  "trim": [
+   214,
+   52,
+   70
+  ],
+  "pants": [
+   178,
+   190,
+   206
+  ],
+  "knot": [
+   96,
+   150,
+   222
+  ],
+  "hat": null,
+  "beard": {
+   "s": "none"
+  },
+  "cloth": 1,
+  "cloth_flat": 8,
+  "cloth_off": 0.1,
+  "shoes": [
+   "shoes04",
+   [
+    236,
+    232,
+    226
+   ]
+  ],
+  "hoops": 1,
+  "name": "가슴 넓게 모음 후보 C 가로로 가장 넓게",
+  "targets": {
+   "torso/measure-shoulder-dist-decr": 0.5,
+   "torso/torso-vshape-decr": 0.4,
+   "arms/l-upperarm-fat-decr": 0.5,
+   "arms/r-upperarm-fat-decr": 0.5,
+   "arms/l-lowerarm-fat-decr": 0.4,
+   "arms/r-lowerarm-fat-decr": 0.4,
+   "chin/chin-width-decr": 0.4,
+   "mouth/mouth-cupidsbow-incr": 0.7,
+   "mouth/mouth-upperlip-volume-incr": 0.6,
+   "mouth/mouth-upperlip-middle-up": 0.3,
+   "mouth/mouth-lowerlip-volume-incr": 0.4,
+   "mouth/mouth-angles-up": 0.3,
+   "mouth/mouth-philtrum-volume-incr": 0.3,
+   "mouth/mouth-scale-horiz-decr": 0.55,
+   "mouth/mouth-scale-vert-decr": 0.55,
+   "eyes/l-eye-scale-decr": 0.38,
+   "eyes/r-eye-scale-decr": 0.38,
+   "head/head-scale-horiz-decr": 0.28,
+   "chin/chin-height-decr": 0.3
+  },
+  "bust": {
+   "TX": 0.3,
+   "TY": 0.08,
+   "RX": 1.1,
+   "RYU": 0.95,
+   "RYD": 0.78,
+   "H": 0.55,
+   "RO": 0.85,
+   "MIDK": 0.35
+  },
+  "jaw": 0.5
+ },
+ "MAY_WD": {
+  "sex": "female",
+  "eth": {
+   "caucasian": 1
+  },
+  "age": 0.53,
+  "mus": 0.05,
+  "wt": -0.05,
+  "cm": 165,
+  "skingrp": "young",
+  "nohairpaint": 1,
+  "hair": "long01",
+  "hairc": [
+   100,
+   66,
+   44
+  ],
+  "pat": "ombre",
+  "top": [
+   150,
+   72,
+   170
+  ],
+  "trim": [
+   214,
+   52,
+   70
+  ],
+  "pants": [
+   178,
+   190,
+   206
+  ],
+  "knot": [
+   96,
+   150,
+   222
+  ],
+  "hat": null,
+  "beard": {
+   "s": "none"
+  },
+  "cloth": 1,
+  "cloth_flat": 8,
+  "cloth_off": 0.1,
+  "shoes": [
+   "shoes04",
+   [
+    236,
+    232,
+    226
+   ]
+  ],
+  "hoops": 1,
+  "name": "가슴 넓게 모음 후보 D 맞닿게·봉긋",
+  "targets": {
+   "torso/measure-shoulder-dist-decr": 0.5,
+   "torso/torso-vshape-decr": 0.4,
+   "arms/l-upperarm-fat-decr": 0.5,
+   "arms/r-upperarm-fat-decr": 0.5,
+   "arms/l-lowerarm-fat-decr": 0.4,
+   "arms/r-lowerarm-fat-decr": 0.4,
+   "chin/chin-width-decr": 0.4,
+   "mouth/mouth-cupidsbow-incr": 0.7,
+   "mouth/mouth-upperlip-volume-incr": 0.6,
+   "mouth/mouth-upperlip-middle-up": 0.3,
+   "mouth/mouth-lowerlip-volume-incr": 0.4,
+   "mouth/mouth-angles-up": 0.3,
+   "mouth/mouth-philtrum-volume-incr": 0.3,
+   "mouth/mouth-scale-horiz-decr": 0.55,
+   "mouth/mouth-scale-vert-decr": 0.55,
+   "eyes/l-eye-scale-decr": 0.38,
+   "eyes/r-eye-scale-decr": 0.38,
+   "head/head-scale-horiz-decr": 0.28,
+   "chin/chin-height-decr": 0.3
+  },
+  "bust": {
+   "TX": 0.34,
+   "TY": 0.12,
+   "RX": 1.0,
+   "RYU": 1.1,
+   "RYD": 0.85,
+   "H": 0.62,
+   "RO": 0.95,
+   "MIDK": 0.25
+  },
+  "jaw": 0.5
  }
 }
