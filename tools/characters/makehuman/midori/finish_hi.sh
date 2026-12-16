@@ -9,4 +9,8 @@ python3 $R/tools/midori_face_soft.py 0 0 0.08 $B $B
 python3 $R/tools/midori_lip_thin.py 0.6 $B $B
 python3 $R/tools/midori_chin.py 0.13 $B $B
 cp $R/chars/midori/lashes.png $O/lashes.png
+python3 -c "
+from PIL import Image
+for a,b in [('body.jpg','k_body.jpg'),('eyes.png','eyes.png'),('brows.png','brows.png')]:
+  s=Image.open('$O/'+b).size;Image.open('$R/chars/midori/'+a).resize(s,Image.LANCZOS).save('$O/'+b)"   # 피부·눈·눈썹 그림도 게임 것(textures_game 결과, 화장이 덜 진함)
 echo "고화질 미도리: $B"
