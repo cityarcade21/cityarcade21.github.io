@@ -1,0 +1,10 @@
+{
+ "_": "베스 가슴 D(2026-12-17 사용자 선택): K 옛 몸(room1009/outfits/base.json 021ffd4c판)+베스 얼굴(face_morph·hair_swap·face_oval, bust_adj 뺌)에 kmorph_nn.py로 얹음",
+ "targets": {
+  "breast/female-young-averagemuscle-averageweight-maxcup-maxfirmness": 0.5,
+  "breast/female-young-averagemuscle-averageweight-averagecup-maxfirmness": 0.5,
+  "breast/breast-dist-decr": 0.7,
+  "breast/breast-trans-up": 0.6,
+  "breast/breast-volume-vert-up": 0.4
+ }
+}
