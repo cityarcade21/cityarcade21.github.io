@@ -1,0 +1,15 @@
+#!/bin/bash
+# 새 인물 메이파커 후보 한 명 만들기(2026-12-16): bash maypark/make_may.sh <재료폴더> <출력폴더> <id>
+# king/make_king.sh와 같고, 값은 maypark/looks.json, "glasses":1이면 크기 줄이기 전에 jack/glasses.py로 안경을 씌운다
+set -e; R=${1:?재료폴더}; O=${2:?출력폴더}; ID=${3:?id}; mkdir -p "$O"; cd "$(dirname "$0")/.."
+export LOOKS=maypark/looks.json; M=$R/mpfb/mpfb/data
+python3 king/prep_king.py $R/sys $O $ID
+python3 -I build.py $M $R/sys $O $O/cfg.json | tail -1
+python3 -I rig.py $M $O $O/model.json $O/r.json >/dev/null
+GL=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))[sys.argv[2]].get('glasses',0))" $LOOKS $ID)
+[ "$GL" = 1 ] && GL_W=${GL_W:-0.44} GL_H=${GL_H:-0.34} python3 jack/glasses.py $O/r.json
+CM=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))[sys.argv[2]]['cm'])" $LOOKS $ID)
+SC=$(python3 -c "import numpy as np,sys;b=np.load(sys.argv[1])[:13380];print(float(sys.argv[2])/10/(b[:,1].max()-b[:,1].min()))" $O/base.npy $CM)
+python3 scale.py $O/r.json $O/r.json $SC >/dev/null
+python3 -I king/dress_king.py $O/r.json $O/king.json $O $ID
+rm -f $O/r.json

@@ -1,0 +1,7 @@
+# 새 인물 메이파커 (2026-12-16 시작, 게임에는 아직 넣지 않음)
+
+- 사용자 요청: "새인물 메이파커" → "스파이더맨 이모 메이 파커와 비슷하게" → "40세 여성 동안". 그대로 옮긴 인물이 아닌 비슷한 느낌의 새 인물(네이비스·오크와 같은 방식)
+- 후보 값 `looks.json`(A 긴머리·청바지 / B 단발·꽃치마 / C 묶은머리·진주 / D 짧은머리·바지). 공통: age 0.53(40세쯤), 피부는 young(`skingrp`, 동안), 안경, 카디건
+- 만들기: `bash maypark/make_may.sh <재료폴더> <출력폴더> <id>`(재료는 `../README.md` 1번, king/make_king.sh와 같고 안경만 더함). 사진: king 폴더에서 `MHDIR=<출력> MODEL=king.json python3 ../gallery/run.py shots.json <접두어>`(_0001 전신, _0002 얼굴)
+- king/dress_king.py에 더한 것: 무늬 `pat:'cardigan'`(앞이 열린 카디건 + 블라우스 `shirt`), 치마 `pat:'floral'`(잔꽃), `neckl:'pearl'`, `tights`(치마 아래 다리 색, 옷 껍질 없이 칠만), `cloth_flat`(옷 껍질 기준 살갗을 펴서 가슴 돌기가 비치지 않게). prep_king.py에 `skingrp`
+- 시안 그림은 스크래치에서만 보냄. 사용자 선택 기다림

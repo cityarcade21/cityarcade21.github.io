@@ -120,6 +120,15 @@ def color(p, f, px):
             c[arm_m & (np.linalg.norm(p - np.where(X[:, None] > 0, BH['hand_l'], BH['hand_r']), axis=1) < 1.1)] = TRIM   # 소매 끝
             ep = top_m & (np.abs(Y - SH_Y + 0.05) < 0.22) & (np.abs(np.abs(X) - 1.9) < 0.4)
             c[ep] = col(GOLD)   # 견장
+        elif pat == 'cardigan':   # 카디건(2026-12-16 메이파커): 앞이 열려 블라우스가 보이고, 여밈선에 단추
+            bl = col(K.get('shirt', [244, 240, 232]))
+            k = top_m & (Z > 0.2) & (np.abs(X) < 0.22 + 0.2 * np.clip((Y - CHEST_Y) / (NECK_Y - CHEST_Y), 0, 1)) & (Y > BELT_Y - 0.3)
+            c[k] = bl * det[k]
+            for yy_ in np.linspace(BELT_Y + 0.1, CHEST_Y + 0.3, 5):
+                kb = top_m & (Z > 0.3) & (((X - 0.3) ** 2 + (Y - yy_) ** 2) < 0.055 ** 2 * 4); c[kb] = TRIM
+            c[top_m & (Y < BELT_Y - 0.1) & (Y > BELT_Y - 0.45)] = TRIM * 0.9   # 밑단 골
+            hw = BH['hand_l'][1]
+            c[arm_m & (np.linalg.norm(p - np.where(X[:, None] > 0, BH['hand_l'], BH['hand_r']), axis=1) < 0.75)] = TRIM   # 소매 끝 골
         elif pat == 'lamellar' or pat == 'mail':
             u_ = (np.arctan2(X, Z) * 6) % 1; v_ = (Y * (5 if pat == 'lamellar' else 9)) % 1
             sh = 0.75 + 0.35 * np.where(pat == 'lamellar', (u_ < 0.85) * (v_ < 0.8), ((u_ * 2 % 1 - .5) ** 2 + (v_ - .5) ** 2) < 0.2)
@@ -174,11 +183,11 @@ def color(p, f, px):
         s_ = (X * 0.75 + (Y - CHEST_Y) * 0.65); kk = torso & (np.abs(s_) < 0.22) & (Y < SH_Y - 0.2) & (Y > BELT_Y)
         c[kk] = col(K['sash']) * det[kk]
     # 아랫도리(바지·장화)
-    pants = col(K.get('pants') or (TOP if TOP is not None else [240, 236, 226]))
+    pants = col(K.get('pants') or K.get('tights') or (TOP if TOP is not None else [240, 236, 226]))
     lm = lap & ('legs' not in bare)
     if 'shin' in bare: lm &= Y > KNEE_Y + 0.2
     c[lm] = (pants * det[lm])
-    c[torso & (Y < BELT_Y)] = (pants * det[torso & (Y < BELT_Y)]) if TOP is None or K.get('pants') else c[torso & (Y < BELT_Y)]
+    c[torso & (Y < BELT_Y)] = (pants * det[torso & (Y < BELT_Y)]) if TOP is None or K.get('pants') or K.get('tights') else c[torso & (Y < BELT_Y)]
     if K.get('legpat') == 'plate':
         kk = lap & lm; c[kk] = (pants[None] * (0.75 + 0.3 * (np.clip(Z, -1, 1.5) / 1.5) + 0.12 * np.sin(Y * 9))[:, None])[kk]
     if K.get('boots'): kk = lap & (Y < KNEE_Y + 0.35); c[kk] = col(K['boots']) * det[kk]
@@ -200,7 +209,7 @@ def color(p, f, px):
         c[kk] = np.where((band_ < 0.5)[kk][:, None], col(GOLD), col([40, 90, 170]))
         c[kk & (np.abs(band_ - 0.5) < 0.12)] = col([190, 40, 40])
     if K.get('neckl'):   # 목걸이(진주·금)
-        for rr, cc in ([(1.0, [246, 240, 230]), (1.25, GOLD)] if K['neckl'] == 1 else [(0.9, GOLD), (1.15, GOLD), (1.4, [220, 60, 60])]):
+        for rr, cc in ([(1.0, [246, 240, 230]), (1.25, GOLD)] if K['neckl'] == 1 else [(0.95, [250, 248, 242])] if K['neckl'] == 'pearl' else [(0.9, GOLD), (1.15, GOLD), (1.4, [220, 60, 60])]):
             r = np.sqrt(X ** 2 + ((Y - NECK_Y + 0.25) * 1.0) ** 2)
             kk = (torso | (neck > .3)) & (np.abs(r - rr) < 0.06) & (Z > -0.2) & (Y < NECK_Y)
             c[kk] = col(cc)
@@ -293,7 +302,10 @@ if K.get('cloth'):
     for _ in range(K.get('cloth_smooth', 25)):
         Q = np.where(edge[:, None], Q, Q + 0.5 * (nbmean(Q) / deg[:, None] - Q))
     off = K.get('cloth_off', 0.07)
-    push = np.maximum(0, ((Q0 - Q) * Nk).sum(1)) + off
+    Qr = Q0.copy()
+    for _ in range(K.get('cloth_flat', 0)):   # 기준 살갗을 조금 펴서 가슴 꼭지 같은 작은 돌기가 옷 위로 비치지 않게(2026-12-16 메이파커)
+        Qr = np.where(edge[:, None], Qr, Qr + 0.5 * (nbmean(Qr) / deg[:, None] - Qr))
+    push = np.maximum(0, ((Qr - Q) * Nk).sum(1)) + off
     Q = Q + Nk * push[:, None]
     m['pos_cloth'] = None
     NEWC = dict(name='cloth', pos=Q[kinv].round(4).tolist(), uv=UV[use].tolist(), idx=remap[tri_].ravel().tolist(), tex='skin.jpg', alpha=False, order=0,
@@ -386,6 +398,7 @@ if sk:
     c_ = sk['col']; pat = sk.get('pat')
     if pat == 'strips': key = stripes(c_, [max(0, v - 50) for v in c_], 1)
     elif pat == 'pleat': key = cell(('pleat',), lambda u, v: np.array(c_) * (0.9 + 0.1 * np.sin(u * 60))[..., None])
+    elif pat == 'floral': key = cell(('flo',) + tuple(c_), lambda u, v: np.where(((((u * 22) % 1 - .5) ** 2 + (((v * 16) + 0.5 * (np.floor(u * 22) % 2)) % 1 - .5) ** 2) < 0.06)[..., None], np.array(sk.get('dot', [250, 246, 236])), np.array(c_)) * np.ones(u.shape + (3,)))   # 잔꽃 무늬(2026-12-16 메이파커)
     elif pat == 'lamellar': key = cell(('lam',), lambda u, v: np.array(c_) * (0.75 + 0.35 * ((u * 24 % 1) < 0.85) * ((v * 6 % 1) < 0.8))[..., None])
     elif pat in ('brocade', 'fleur'): key = cell(('broc',) + tuple(c_), lambda u, v: np.where(((((u * 16) % 1 - .5) ** 2 + (((v * 5) + 0.5 * (np.floor(u * 16) % 2)) % 1 - .5) ** 2) < 0.05)[..., None], np.array(GOLD), np.array(c_)) * np.ones(u.shape + (3,)))
     elif pat == 'tartan': key = cell(('tar',) + tuple(c_), lambda u, v: (np.array(c_) * (0.55 + 0.45 * (((u * 8) % 1 < 0.5) ^ ((v * 4) % 1 < 0.5)))[..., None] + np.where((((u * 8) % 1 < 0.08) | ((v * 4) % 1 < 0.06))[..., None], np.array([200, 30, 30]), 0) * 0.6))

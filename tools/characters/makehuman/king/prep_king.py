@@ -33,6 +33,7 @@ if K.get('hair'): parts.append(dict(name='hair', dir='hair/' + K['hair'], tex='h
 json.dump(dict(targets=T, parts=parts), open(O + '/cfg.json', 'w'), indent=1)
 # ---- 피부: 나이대·인종 피부 그림을 섞는다
 grp = 'young' if age < 0.35 else ('middleage' if age < 0.7 else 'old')
+grp = K.get('skingrp', grp)   # 피부만 다른 나이대로(동안, 2026-12-16 메이파커)
 sk = 0
 for e, we in K['eth'].items():
     f = [x for x in glob.glob(f'{S}/skins/{grp}_{e}_{SX}/*.png') if 'normal' not in x][0]
