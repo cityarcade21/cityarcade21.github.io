@@ -1,6 +1,6 @@
 # 광대뼈를 갸름하게: 광대 높이(눈 아래)의 얼굴 옆쪽 점을 가운데로 당긴다. 머리카락 등 다른 조각도 같이 옮겨 틈이 안 생김
 # python3 cheek_slim.py <폴더(base.json)> <출력폴더> <단계 1~10>   (1단계마다 광대 폭 약 3% 줄어듦. 환경값 STEP=0.03, FILL=볼살 채우는 양(0.03~0.12, 확정 0.06), TEMPLE=관자놀이 들이는 비율(0.04~0.16), MOUTH=입 줄이는 비율(0.08~0.32), HEADV=머리 높이 줄이는 비율(0.04~0.13))
-# 미도리 확정값(2026-12-16): 단계 5, FILL=0.06 TEMPLE=0.15 MOUTH=0.24
+# 미도리 확정값(2026-12-17): 단계 5, FILL=0.06 TEMPLE=0.15 MOUTH=0.24 HEADV=0.10
 import json, os, sys
 import numpy as np
 D, OUT, LV = sys.argv[1], sys.argv[2], float(sys.argv[3]); K = LV * float(os.environ.get('STEP', 0.03))

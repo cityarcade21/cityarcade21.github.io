@@ -29,6 +29,7 @@
 - 생김새 **B 부드럽게**(`settings/face2_b.json`: 눈 조금 크게, 코 작게, 입꼬리 살짝 올림. 바꾼 값은 파일의 `_`에 있음). 후보 C 고양이상(`face2_c`)·D 인형(`face2_d`, 한쪽 눈에 검은 얼룩이 생김)은 안 고름
 - 화장 **A 그대로**(버건디 눈·빨간 입술). 다른 색 후보는 makeup_k.py 환경값(LIDC·LIPC·BLUSHC·…K)으로 만들었었음
 - 기본 표정 **B 살짝 미소**: `expr_bake.py`가 make_base_p.sh의 `FHOOK` 자리(f.json, 표정 morph가 아직 있을 때)에서 얼굴 점에 구워 넣음. 게임 모델(final)에는 표정 morph가 없음. 입 벌린 표정은 이가 안 보임(final에 이 조각이 없음)
+- **얼굴 다듬기(사용자 선택, 2026-12-16~17)**: make_face.sh 결과(`<작업>/final`)에 `FILL=0.06 TEMPLE=0.15 MOUTH=0.24 HEADV=0.10 python3 cheek_slim.py <작업>/final <작업>/face 5` → `<작업>/face`가 확정 얼굴. 광대 갸름하게 5단계(10단계 중 E, 1단계=광대 폭 3%), 볼살 채우기 B, 관자놀이·양 눈 옆 들이기 C, 입 작게 C, 머리통 위아래 짧게 C(10%). MakeHuman 값 `cheek-bones-decr`는 2.0까지 올려도 광대 폭이 거의 안 바뀌어(갸름하게 단계가 옆선을 다시 맞춤) 점을 직접 옮기는 cheek_slim.py를 만듦
 - make_face.sh 순서가 바뀜: 갸름하게(n) → 머리 넘기기(SWEEP) → 화장. 화장을 머리 넘긴 뒤에 해야 이마에 두피 색이 안 남음. `HAIRLINE=0.58`(SWEEP이 있으면 저절로)은 이마 머리선을 머리색으로 둥글게 칠해 가닥 판 계단을 가림
 - sweep_hair.py: SMOOTH(넘긴 가닥 매끄럽게 3번), NJIT(가닥마다 법선을 조금 달리해 윤기가 결 따라 나뉨, 0.12)
 - 체중 값은 실제로 먹힘(averageweight 0.6→0.3 + averagemuscle-maxweight 0.4면 허리 폭 +3.6%). 효과가 작을 뿐이라 살을 붙이려면 maxweight를 크게, waist-circ-decr·fat-decr를 작게. 몸 후보는 만들다 사용자 "일단 얼굴부터"로 멈춤
