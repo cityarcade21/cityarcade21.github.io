@@ -737,15 +737,6 @@
   "noHeel": true
  },
  {
-  "id": "mh246",
-  "shape": "mh/246",
-  "name": "슈퍼히어로 티셔츠",
-  "tex": {
-   "mh246": "mh/mh246.png"
-  },
-  "noHeel": true
- },
- {
   "id": "mh294",
   "shape": "mh/294",
   "name": "검정 그물 스타킹 (소)",

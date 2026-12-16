@@ -157,22 +157,6 @@
 "secret": true
 },
 {
-"id": "mh246",
-"shape": "mh246",
-"name": "B06 상의 Superman Tshirt",
-"en": "HERO TEE",
-"tex": {
-"mh246": "mh246.png"
-},
-"heels": [
-"kal_heels.jpg",
-"kal_heels_black.jpg",
-"kal_heels_red.jpg",
-"kal_heels_nude.jpg"
-],
-"secret": true
-},
-{
 "id": "mh294",
 "shape": "mh294",
 "name": "B10 속옷 [LINGERIE] Stockings Black Fishnet Small",
