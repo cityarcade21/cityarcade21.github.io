@@ -25,3 +25,4 @@
 - 11차(2026-12-17): 사용자 "입이 남자 입" → 입 후보 looks MAY_MA 도톰하고 작게 / MAY_MB 하트 입술 / MAY_MC 작고 귀엽게 / MAY_MD 도톰하고 성숙하게(mouth targets, 값은 looks.json). 찍기: 무표정·미소(face_mh 4번 미소6) × 정면·30°, 얼굴 d .95. 선택 기다림
 - **입 확정(2026-12-17 "2, 90% 크기로")**: B 하트 입술(cupidsbow-incr .7, upperlip-volume-incr .6, upperlip-middle-up .3, lowerlip-volume-incr .4, angles-up .3, philtrum-volume-incr .3) + mouth-scale-horiz-decr .55·vert-decr .55(입 폭을 재서 90.1%). looks `MAY`에 넣음(MAY_MB는 100% 기록용으로 남김). 남은 일: 가슴(후보 MAY_SA~SD, 사용자가 나중에 다시), 게임용 모델, 카드, 대사·목소리, 게임 연결, 세계관
 - 눈 95%(2026-12-17 사용자 "눈크기95%"): eyes/l·r-eye-scale-decr .38(눈 폭을 재서 95.1%), looks MAY에 넣음
+- 12차(2026-12-17): 사용자 "얼굴 좀 더 갸름하게" + "턱 조금 짧게" → 후보 looks MAY_FA 턱 더 깎기(jaw .7, chin-width-decr .55) / MAY_FB 볼살 빼기(cheek-volume-decr .4, head-fat-decr .3) / MAY_FC 얼굴 폭(head-scale-horiz-decr .12) / MAY_FD 조금씩(jaw .6, chin-width .5, cheek .25, head-fat .2), 넷 다 chin-height-decr .3. 선택 기다림
