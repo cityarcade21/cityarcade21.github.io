@@ -526,7 +526,7 @@
    ]
   ],
   "hoops": 1,
-  "name": "확정(가슴D·몸매D·얼굴선A)",
+  "name": "확정(가슴D·몸매D·얼굴선A·입B 하트 90%)",
   "targets": {
    "torso/measure-shoulder-dist-decr": 0.5,
    "torso/torso-vshape-decr": 0.4,
@@ -534,7 +534,15 @@
    "arms/r-upperarm-fat-decr": 0.5,
    "arms/l-lowerarm-fat-decr": 0.4,
    "arms/r-lowerarm-fat-decr": 0.4,
-   "chin/chin-width-decr": 0.4
+   "chin/chin-width-decr": 0.4,
+   "mouth/mouth-cupidsbow-incr": 0.7,
+   "mouth/mouth-upperlip-volume-incr": 0.6,
+   "mouth/mouth-upperlip-middle-up": 0.3,
+   "mouth/mouth-lowerlip-volume-incr": 0.4,
+   "mouth/mouth-angles-up": 0.3,
+   "mouth/mouth-philtrum-volume-incr": 0.3,
+   "mouth/mouth-scale-horiz-decr": 0.55,
+   "mouth/mouth-scale-vert-decr": 0.55
   },
   "bust": {
    "TX": 0.25,
@@ -994,87 +1002,6 @@
   },
   "jaw": 0.5
  },
- "MAY_MA": {
-  "sex": "female",
-  "eth": {
-   "caucasian": 1
-  },
-  "age": 0.53,
-  "mus": 0.05,
-  "wt": -0.05,
-  "cm": 165,
-  "skingrp": "young",
-  "nohairpaint": 1,
-  "hair": "long01",
-  "hairc": [
-   100,
-   66,
-   44
-  ],
-  "pat": "ombre",
-  "top": [
-   150,
-   72,
-   170
-  ],
-  "trim": [
-   214,
-   52,
-   70
-  ],
-  "pants": [
-   178,
-   190,
-   206
-  ],
-  "knot": [
-   96,
-   150,
-   222
-  ],
-  "hat": null,
-  "beard": {
-   "s": "none"
-  },
-  "cloth": 1,
-  "cloth_flat": 8,
-  "cloth_off": 0.1,
-  "shoes": [
-   "shoes04",
-   [
-    236,
-    232,
-    226
-   ]
-  ],
-  "hoops": 1,
-  "name": "입 후보 A 도톰하고 작게",
-  "targets": {
-   "torso/measure-shoulder-dist-decr": 0.5,
-   "torso/torso-vshape-decr": 0.4,
-   "arms/l-upperarm-fat-decr": 0.5,
-   "arms/r-upperarm-fat-decr": 0.5,
-   "arms/l-lowerarm-fat-decr": 0.4,
-   "arms/r-lowerarm-fat-decr": 0.4,
-   "chin/chin-width-decr": 0.4,
-   "mouth/mouth-upperlip-volume-incr": 0.5,
-   "mouth/mouth-lowerlip-volume-incr": 0.5,
-   "mouth/mouth-scale-horiz-decr": 0.2,
-   "mouth/mouth-cupidsbow-incr": 0.4,
-   "mouth/mouth-angles-up": 0.3
-  },
-  "bust": {
-   "TX": 0.25,
-   "TY": 0.06,
-   "RX": 0.95,
-   "RYU": 0.95,
-   "RYD": 0.75,
-   "H": 0.5,
-   "RO": 0.9,
-   "MIDK": 0.35
-  },
-  "jaw": 0.5
- },
  "MAY_MB": {
   "sex": "female",
   "eth": {
@@ -1144,169 +1071,6 @@
    "mouth/mouth-lowerlip-volume-incr": 0.4,
    "mouth/mouth-angles-up": 0.3,
    "mouth/mouth-philtrum-volume-incr": 0.3
-  },
-  "bust": {
-   "TX": 0.25,
-   "TY": 0.06,
-   "RX": 0.95,
-   "RYU": 0.95,
-   "RYD": 0.75,
-   "H": 0.5,
-   "RO": 0.9,
-   "MIDK": 0.35
-  },
-  "jaw": 0.5
- },
- "MAY_MC": {
-  "sex": "female",
-  "eth": {
-   "caucasian": 1
-  },
-  "age": 0.53,
-  "mus": 0.05,
-  "wt": -0.05,
-  "cm": 165,
-  "skingrp": "young",
-  "nohairpaint": 1,
-  "hair": "long01",
-  "hairc": [
-   100,
-   66,
-   44
-  ],
-  "pat": "ombre",
-  "top": [
-   150,
-   72,
-   170
-  ],
-  "trim": [
-   214,
-   52,
-   70
-  ],
-  "pants": [
-   178,
-   190,
-   206
-  ],
-  "knot": [
-   96,
-   150,
-   222
-  ],
-  "hat": null,
-  "beard": {
-   "s": "none"
-  },
-  "cloth": 1,
-  "cloth_flat": 8,
-  "cloth_off": 0.1,
-  "shoes": [
-   "shoes04",
-   [
-    236,
-    232,
-    226
-   ]
-  ],
-  "hoops": 1,
-  "name": "입 후보 C 작고 귀엽게",
-  "targets": {
-   "torso/measure-shoulder-dist-decr": 0.5,
-   "torso/torso-vshape-decr": 0.4,
-   "arms/l-upperarm-fat-decr": 0.5,
-   "arms/r-upperarm-fat-decr": 0.5,
-   "arms/l-lowerarm-fat-decr": 0.4,
-   "arms/r-lowerarm-fat-decr": 0.4,
-   "chin/chin-width-decr": 0.4,
-   "mouth/mouth-scale-horiz-decr": 0.35,
-   "mouth/mouth-lowerlip-volume-incr": 0.6,
-   "mouth/mouth-upperlip-volume-incr": 0.35,
-   "mouth/mouth-cupidsbow-incr": 0.4,
-   "mouth/mouth-angles-up": 0.4,
-   "mouth/mouth-lowerlip-middle-down": 0.2
-  },
-  "bust": {
-   "TX": 0.25,
-   "TY": 0.06,
-   "RX": 0.95,
-   "RYU": 0.95,
-   "RYD": 0.75,
-   "H": 0.5,
-   "RO": 0.9,
-   "MIDK": 0.35
-  },
-  "jaw": 0.5
- },
- "MAY_MD": {
-  "sex": "female",
-  "eth": {
-   "caucasian": 1
-  },
-  "age": 0.53,
-  "mus": 0.05,
-  "wt": -0.05,
-  "cm": 165,
-  "skingrp": "young",
-  "nohairpaint": 1,
-  "hair": "long01",
-  "hairc": [
-   100,
-   66,
-   44
-  ],
-  "pat": "ombre",
-  "top": [
-   150,
-   72,
-   170
-  ],
-  "trim": [
-   214,
-   52,
-   70
-  ],
-  "pants": [
-   178,
-   190,
-   206
-  ],
-  "knot": [
-   96,
-   150,
-   222
-  ],
-  "hat": null,
-  "beard": {
-   "s": "none"
-  },
-  "cloth": 1,
-  "cloth_flat": 8,
-  "cloth_off": 0.1,
-  "shoes": [
-   "shoes04",
-   [
-    236,
-    232,
-    226
-   ]
-  ],
-  "hoops": 1,
-  "name": "입 후보 D 도톰하고 성숙하게",
-  "targets": {
-   "torso/measure-shoulder-dist-decr": 0.5,
-   "torso/torso-vshape-decr": 0.4,
-   "arms/l-upperarm-fat-decr": 0.5,
-   "arms/r-upperarm-fat-decr": 0.5,
-   "arms/l-lowerarm-fat-decr": 0.4,
-   "arms/r-lowerarm-fat-decr": 0.4,
-   "chin/chin-width-decr": 0.4,
-   "mouth/mouth-upperlip-volume-incr": 0.7,
-   "mouth/mouth-lowerlip-volume-incr": 0.7,
-   "mouth/mouth-cupidsbow-incr": 0.5,
-   "mouth/mouth-angles-up": 0.35,
-   "mouth/mouth-scale-depth-incr": 0.2
   },
   "bust": {
    "TX": 0.25,
