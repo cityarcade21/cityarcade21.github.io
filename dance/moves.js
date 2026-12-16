@@ -66,9 +66,15 @@ function circle(K,t,P,v,e){const c=CIRC[v]||CIRC.A,beat=1/(1.1*(P.speed||1.55)),
 /* ── 어깨 털기: 어깨(가슴)를 앞뒤로 번갈아 빠르게. n 박마다 털기 수, a 세기, ln 숙임, dip 내려갔다 올라옴(박 수), open 팔 벌림 */
 /* 2026-12-16 사용자 "어깨털기부터 6개항목다르게": A 서서 · B 팔 벌리고 · C 상체 숙여 · D 손 허리 옆 · E 내려갔다 올라오며 팔 벌림 · F 두 손 머리 위 */
 const SHIM={A:{n:2,a:9,ln:0},B:{n:2,a:9,ln:0,open:1},C:{n:2,a:11,ln:28},D:{n:2,a:10,ln:8,hand:{t:[1.75,.9,.15],p:[1,0,-.6],f:[-.2,-.45,.85]}},E:{n:2,a:9,ln:6,dip:8,open:1},F:{n:2,a:9,ln:-4,up2:1}};
-function shimmy(K,t,P,v,e){const c=SHIM[v]||SHIM.A,beat=1/(1.1*(P.speed||1.55)),ph=t/beat*PI2*c.n/2,s=Math.tanh(2.2*S(ph))/Math.tanh(2.2),y=c.a*D*s*e;
+/* 6개 값(2026-12-16 사용자 "bcd로 6개항목값이 다르게", 게임 화면 SPEED·BOUNCE·SWAY·DROP·TWIST·FLOW, 모두 0~1 무작위·speed 1.4~1.7):
+   speed 털기 빠르기 · bounce 털기가 탁탁 끊기는 정도 + 박마다 몸 통통 · sway 좌우로 몸 옮기기 · drop 무릎 굽힘 · twist 털기 세기(어깨 돌림) · flow .5 아래 계속 털기, 위는 털다 멈추기(박 단위) */
+function shimmy(K,t,P,v,e){const c=SHIM[v]||SHIM.A,q=k=>P[k]==null?.5:P[k],lp=(a,b,x)=>a+(b-a)*x,sp=P.speed||1.55,beat=1/(1.1*sp),u=t/beat;
+  const ph=u*PI2*c.n/2,kk=lp(1.2,4,q('bounce')),s0=Math.tanh(kk*S(ph))/Math.tanh(kk);
+  const fl=q('flow'),gate=fl<.5?1:(()=>{const f=u%2,on=f<1?1:0,w=lp(1,.15,(fl-.5)*2);return on?sm(Math.min(1,f/.12))*sm(Math.min(1,(1-f)/.12))+(1-sm(Math.min(1,f/.12))*sm(Math.min(1,(1-f)/.12)))*w:w})();
+  const y=lp(5,16,q('twist'))*D*s0*gate*e*(c.a/9);
+  const bob=lp(0,.4,q('bounce'))*Math.abs(S(u*Math.PI))*e,sx=lp(0,.7,q('sway'))*S(u*Math.PI/2)*e,drop=lp(.15,1.7,q('drop'))*e;
   const dp=c.dip?(.5-.5*C(t/(c.dip*beat)*PI2))*1.6*e:0,ln=c.ln*D*e,Lc=rest(K).L;
-  torso(K,{x:0,y:-(.3+dp)*e,z:0,pt:0},[{x:0,z:Math.tan(ln*.4)*Lc[0]},{x:0,z:Math.tan(ln*.4)*Lc[0]+Math.tan(ln)*Lc[1]},{x:0,z:Math.tan(ln*.4)*Lc[0]+Math.tan(ln)*(Lc[1]+Lc[2])},{}],{p:-ln*.6,y:-y*.35,r:0},{y});legs(K);
+  torso(K,{x:sx,y:-(drop+dp+bob),z:0,pt:0,rl:-.05*sx},[{x:sx*.8,z:Math.tan(ln*.4)*Lc[0]},{x:sx*.7,z:Math.tan(ln*.4)*Lc[0]+Math.tan(ln)*Lc[1]},{x:sx*.65,z:Math.tan(ln*.4)*Lc[0]+Math.tan(ln)*(Lc[1]+Lc[2])},{}],{p:-ln*.6,y:-y*.35,r:.05*sx},{y});legs(K);
   for(const s of ['l','r']){const g=s==='l'?1:-1;K.B['clavicle_'+s].quaternion.setFromAxisAngle(Y,g*y*.9)}
   if(c.open){for(const s of ['l','r']){const g=s==='l'?1:-1;A(K,s,[.95*g,-.25,.25],[.75*g,.35,.55],e);curl(K,s,25)}}
   else if(c.hand){for(const sd of ['l','r'])handTo(K,sd,c.hand,e)}
