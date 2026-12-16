@@ -5,6 +5,12 @@
 
 
 
+## 가슴 스킬 수정 → "가슴 스킬 2" 인수인계 (2026-12-17)
+- 한 것: 가슴 스킬에 성형외과 이상형 기준(`.claude/skills/bust-shape/ideal.md`, 점검표 8가지)과 'MakeHuman 가슴 조절값' 방법을 넣음. 브랜치 claude/practical-brahmagupta-bjxhtl
+- 사용자 선택: **K = F**(`tools/characters/makehuman/outfits/k_bust_F.json`, `kmorph.py`로 옛 몸 021ffd4c판 room1009/outfits/base.json에 얹음), **미도리 = G**(`midori/settings/bust_G.json`, fix_b162 + 가슴 조절값, bust_mix 65% 대신). 둘 다 몸·옷·게임 모델 반영과 배포는 '어려운 일 25'에 넘김(여러 도시 영향). 메이 후보(B 권장)는 사용자 답 없음
+- 다음(가슴 스킬 2): 어려운 일 25 결과를 git fetch로 확인(완료 메시지는 오지 않음). 사용자 말대로 다른 인물(베스·세리나·네이비스·딥다크·블랙레이·케이트·제이미 등, 어린 인물 제외)도 점검표로 차례로 확인
+- 시안 만드는 법: 스킬 SKILL.md '가장 잘 되는 방법' 항목. 맨몸 사진은 스크래치에서만
+
 ## 댄스게임12 결과 (2026-12-16)
 - 어깨 털기 골반 반동(dance/moves.js shimmy rc) A~D 무작위 적용, 배포 요청 보냄(CA배포)
 
