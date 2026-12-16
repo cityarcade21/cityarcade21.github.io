@@ -14,3 +14,9 @@
 - **확정(2026-12-16 "1")**: 얼굴선 A(LA: jaw .5 + chin-width-decr .4). 지금 확정 모습 = looks `MAY`(A_photo 옷 + 가슴 D dome + 몸매 D 어깨 좁고 팔 가늘게 + 얼굴선 A). 다시 만들기: `bash maypark/make_may.sh <재료> <출력> MAY`(재료는 ../README.md 1번: mpfb2-latest.zip, makehuman_system_assets_cc0.zip을 받아 <재료>/mpfb, <재료>/sys로)
 - 남은 일(메이2): ① 입 후보(도톰한 입술 lips = mouth upper/lower-volume-incr .6, cupidsbow-incr .3, angles-up .3 / 넓게 scale-horiz-incr .3~.4, 웃는 face 값은 위 5차 줄)를 MAY 위에 다시 A~D로 ② 그 뒤 게임용 모델(king README의 decimate·textures_game 순서, chars/maypark/), 카드 이름·소개 문구, 대사·목소리, 게임 연결은 사용자에게 번호로 묻기 ③ 세계관 설정(docs/WORLD.md에 아직 없음, 사용자에게 묻기)
 - 알려진 흠: 허리 매듭 천 조각은 pelvis 뼈에만 붙어 다리를 움직이면 뚫릴 수 있음, 셔츠 V깃 가장자리가 들쭉날쭉, 맨몸 사진은 스크래치에서만
+- 8차(2026-12-17): 사용자 "가슴 B컵으로" → "양옆으로 나가지 말고 동그랗고 모아지고" → "모양과 꼭지 위치가 이상". dome.py는 봉우리만 옮기고 꼭지 자리는 남겨 꼭지가 아래·바깥으로 치우침 → pixie/mound.py(옛 가슴을 지우고 새로 올림, 꼭지 점을 새 꼭대기로 옮김)로 바꿈. 몸은 looks `MAY_NB`(가슴 손대기 전)를 nude.sh로 만든 뒤 mound. 1회차(BL·BU .5)는 옆에서 원뿔처럼 뾰족해서 2회차로 끝을 둥글게(BL .42~.45, KU .2~.3). 후보(가슴 둘레 약 33인치):
+  - A:SC=.53 RXI=.8 RXO=.74 RYU=.85 RYD=.7 H=.8 BL=.42 BU=.45 KU=.2 KL=.06
+  - B:SC=.53 RXI=.8 RXO=.74 RYU=.85 RYD=.68 H=.8 BL=.42 BU=.45 KU=.2 KL=.06 YC=.3 TILT=0
+  - C:SC=.54 RXI=.78 RXO=.72 RYU=1.15 RYD=.66 H=.85 AU=1.5 BU=.9 BL=.45 KU=.3 AY=-.05 TILT=.5
+  - D:SC=.53 RXI=.84 RXO=.78 RYU=.95 RYD=.75 H=.78 BL=.45 BU=.55 KU=.25 BACK=.2
+  - 이름: A 둥근 공 모양 / B 위가 차오른 둥근 / C 물방울 / D 넓고 부드러운. 찍기는 옆 빛 넣은 조명(witch/shots_bust.json과 같은 post). 선택 기다림. 고르면 make_may.sh에 mound 단계를 넣어야 함(지금은 dome만)
