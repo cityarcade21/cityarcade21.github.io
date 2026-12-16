@@ -14,6 +14,8 @@ SC=$(python3 -c "import numpy as np,sys;b=np.load(sys.argv[1])[:13380];print(flo
 python3 scale.py $O/r.json $O/r.json $SC >/dev/null
 BE=$(python3 -c "import json,sys;b=json.load(open(sys.argv[1]))[sys.argv[2]].get('bust');print(' '.join(f'{k}={v}' for k,v in b.items()) if b else '')" $LOOKS $ID)
 [ -n "$BE" ] && env $BE python3 -I pixie/dome.py $O/r.json $O/r.json >/dev/null   # 가슴 모양(사용자 선택 D, 2026-12-16)
+JW=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))[sys.argv[2]].get('jaw',''))" $LOOKS $ID)
+[ -n "$JW" ] && JAW=$JW python3 -I maypark/jaw.py $O/r.json $O/r.json   # 사각턱만 깎기
 python3 -I king/dress_king.py $O/r.json $O/king.json $O $ID
 HP=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))[sys.argv[2]].get('hoops',0))" $LOOKS $ID)
 [ "$HP" = 1 ] && HOOP_LOBE=$(python3 maypark/lobe.py $O/king.json) HOOP_R=${HOOP_R:-0.22} HOOP_DX=${HOOP_DX:-0.1} python3 earrings.py $O/king.json
