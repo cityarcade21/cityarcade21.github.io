@@ -35,5 +35,5 @@ Dance.load(who,file).then(M=>{for(let i=0;i<N;i++){const sc=new THREE.Scene();sc
   const h=K.top-K.bot,cam=new THREE.PerspectiveCamera(30,390/844,.1,200);cam.position.set(0,K.bot+h*.5,h*2.4);cam.lookAt(0,K.bot+h*.47,0);
   scenes.push(sc);cams.push(cam);Ks.push(K)}labels();window.__ok=1;step(0)});
 function step(t){for(let i=0;i<N;i++){Moves.pose(Ks[i],t,{speed:1.55},kind,VS[i]);R.setViewport(i*390,0,390,844);R.setScissor(i*390,0,390,844);R.render(scenes[i],cams[i])}}
-window.__step=t=>step(t);window.__kind=(k,v)=>{kind=k;if(v)VS[0]=v;labels()};
+window.__step=t=>step(t);window.__kind=(k,v)=>{kind=k;if(v)VS[0]=v;labels()};window.__view=d=>{for(const K of Ks)K.root.rotation.y=d*Math.PI/180};
 </script></body></html>

@@ -49,11 +49,12 @@ function handTo(K,sd,h,e){const B=K.B,g=sd==='l'?1:-1;K.root.updateMatrixWorld(t
   Dance.aim(K,'upperarm_'+sd,'lowerarm_'+sd,u1,e);Dance.aim(K,'lowerarm_'+sd,'hand_'+sd,u2,e);
   if(h.f&&B['middle_01_'+sd])Dance.aim(K,'hand_'+sd,'middle_01_'+sd,[g*h.f[0],h.f[1],h.f[2]],e);curl(K,sd,h.cu==null?12:h.cu)}
 /* ── 몸 웨이브: 머리→가슴→허리→골반→무릎 차례로 앞으로 밀었다 들어가는 물결. dl 마디 사이 늦음(박 비율), per 한 번에 드는 박 수, amp 크기, kn 무릎 굽힘, up 거꾸로(아래→위) */
-const WAVE={A:{per:2,amp:.75,dl:.11,kn:.9,hip:.75},B:{per:4,amp:1.05,dl:.1,kn:1.6,hip:1},C:{per:1,amp:.55,dl:.13,kn:.6,hip:.6},D:{per:2,amp:.75,dl:.11,kn:.9,hip:.75,up:1}};
+/* A = 2026-12-16 사용자 선택: 아랫몸 크게(D값) + 윗몸 50% + 손 엉덩이 뒤(C) + 무릎 굽힘 60% */
+const WAVE={A:{per:2,amp:.9,dl:.11,kn:2,hip:1.5,tl:.7,upk:.5,dk:.6,hand:{t:[1.35,.5,-1],p:[1,0,.3],f:[-.3,-.8,-.4]}},B:{per:4,amp:1.05,dl:.1,kn:1.6,hip:1},C:{per:1,amp:.55,dl:.13,kn:.6,hip:.6},D:{per:2,amp:.75,dl:.11,kn:.9,hip:.75,up:1}};
 function wave(K,t,P,v,e){const c=WAVE[v]||WAVE.A,beat=1/(1.1*(P.speed||1.55)),ph=t/(c.per*beat)*PI2,dir=c.up?-1:1;
   const z=i=>c.amp*S(ph-dir*i*c.dl*PI2*(c.up?1:1)+(c.up?Math.PI:0)),aw=[.35,.9,1,.8,.55];   // 마디: 0 머리 1 가슴 2 허리 3 골반 4 무릎
   const u=c.upk==null?1:c.upk,zH=z(0)*aw[0]*u*e,zC=z(1)*aw[1]*u*e,zW=z(2)*aw[2]*(1+u)/2*e,zP=z(3)*aw[3]*c.hip*e,kq=.5+.5*S(ph-dir*4*c.dl*PI2+(c.up?Math.PI:0));
-  const sway=.12*S(ph/2)*e,drop=-(.25+c.kn*.55*kq)*e;
+  const sway=.12*S(ph/2)*e,drop=-(.25+c.kn*.55*kq)*(c.dk||1)*e;
   torso(K,{x:sway,y:drop,z:zP,pt:-(c.tl||.35)*zP},[{x:sway*.6,z:zW},{x:sway*.3,z:zC},{x:0,z:zC*.6+zH*.4},{}],{p:-.25*(zC-zW),y:0,r:.04*S(ph/2)*e});
   legs(K);if(c.hand){for(const sd of ['l','r'])handTo(K,sd,c.hand,e)}else relax(K,.04*S(ph-dir*1.5*c.dl*PI2))}
 /* ── 골반 돌리기: 골반으로 원(8자)을 그리고 가슴은 거의 제자리. r 옆 폭, f 앞뒤 폭, per 한 바퀴 박 수, sq 무릎, eight 8자, arms 'hip'|'up2'|'relax' */
