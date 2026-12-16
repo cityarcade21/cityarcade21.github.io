@@ -526,7 +526,7 @@
    ]
   ],
   "hoops": 1,
-  "name": "확정(가슴D·몸매D·얼굴선A·입B 하트 90%·눈 95%·얼굴 폭 .2·턱 짧게 .3)",
+  "name": "확정(가슴D·몸매D·얼굴선A·입B 하트 90%·눈 95%·얼굴 폭 .28·턱 짧게 .3)",
   "targets": {
    "torso/measure-shoulder-dist-decr": 0.5,
    "torso/torso-vshape-decr": 0.4,
@@ -545,7 +545,7 @@
    "mouth/mouth-scale-vert-decr": 0.55,
    "eyes/l-eye-scale-decr": 0.38,
    "eyes/r-eye-scale-decr": 0.38,
-   "head/head-scale-horiz-decr": 0.2,
+   "head/head-scale-horiz-decr": 0.28,
    "chin/chin-height-decr": 0.3
   },
   "bust": {

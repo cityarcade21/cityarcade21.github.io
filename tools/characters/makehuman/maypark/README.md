@@ -27,3 +27,4 @@
 - 눈 95%(2026-12-17 사용자 "눈크기95%"): eyes/l·r-eye-scale-decr .38(눈 폭을 재서 95.1%), looks MAY에 넣음
 - 12차(2026-12-17): 사용자 "얼굴 좀 더 갸름하게" + "턱 조금 짧게" → 후보 looks MAY_FA 턱 더 깎기(jaw .7, chin-width-decr .55) / MAY_FB 볼살 빼기(cheek-volume-decr .4, head-fat-decr .3) / MAY_FC 얼굴 폭(head-scale-horiz-decr .12) / MAY_FD 조금씩(jaw .6, chin-width .5, cheek .25, head-fat .2), 넷 다 chin-height-decr .3. 선택 기다림
 - 얼굴 확정(2026-12-17 "3, 얼굴 폭 좀 더 줄이기"): C에서 head-scale-horiz-decr .12→.2 + chin-height-decr .3을 looks MAY에 넣음. A·B·D 후보는 지움(MAY_FC는 기록용)
+- 얼굴 폭 한 번 더(2026-12-17 사용자 "1"): head-scale-horiz-decr .2→.28. 귀걸이가 머리카락 안쪽으로 들어가 반쯤 가려짐(알려진 흠)
