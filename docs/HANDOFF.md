@@ -5,6 +5,13 @@
 
 
 
+## 댄스게임9 → "댄스게임10" 인수인계 (2026-12-16)
+- 브랜치 `claude/sweet-cerf-ya05l9` @ e2b7e08(main 합침). 댄스게임8의 배포 요청은 0.464로 반영됨
+- 한 일: 사용자 "음악이 안 나오는 것 같다" → 실제 주소 크롬에서는 정상(곡 재생·소리 남). 아이폰 무음 스위치·앱 복귀 때 멈춤을 막음(dance/index.html audio(): audioSession playback + 소리 없는 audio 태그 + 복귀·터치 때 다시 켬). 시험: 스크래치 mus.js처럼 AudioNode.connect에 분석기를 붙여 소리 크기 확인
+- CA배포 세션에 고장 수정으로 바로 배포 요청함(e2b7e08). 반영은 `git fetch origin main` 후 CHANGELOG·실제 주소 VERSION으로 확인, 확인 뒤에만 완료라고 말하기. 아이폰에서 직접 들어 보지는 못함 — 사용자에게 휴대폰에서 들리는지 물어볼 것
+- 사용자가 고르지 않은 것(댄스게임8에서 넘어옴): 세리나 표정을 실제 춤 화면에서 확인, 케이·베스 눈썹·웃음 올림, 케이 WIND SKIRT 뒷모습, 소리 넣은 점검 영상
+- 사용자에게 짧게 인사하고, 배포 반영 확인과 다음 할 일을 번호 보기(마지막 "전부 다 하기")로 물어 시작
+
 ## 댄스게임8 → "댄스게임9" 인수인계 (2026-12-15)
 - 브랜치 `claude/sweet-cerf-ya05l9` @ a54a434a(main 합침). CA배포 세션에 배포 요청함(케이 표정·베스 11개·세리나 안어색·세리나 6개). 반영은 `git fetch origin main` 후 CHANGELOG·실제 주소로 확인, 확인 뒤에만 완료라고 말하기
 - 한 일(CHANGELOG "댄스게임8" 줄들): 베스 XP에 자료실 11개(기존 E·D·G·I·J 둠), 세리나 XP에 자료실 6개(16 23 26 27 38 39, C·I 둠). 세리나: 비키니 몸 눈꺼풀 점 빠짐 → 제복 몸 얼굴 면 옮김(`tools/characters/makehuman/head_swap.py <받을> <줄> 7.0`, 열린 모서리 전후 같음), 입속 sRGB(FXN), 표정 법선 `dance/facenorm.js`(이음매 점 묶고 쉬는 얼굴과 차이만), 눈썹 A(BROW lift .02·안쪽 올림 1배·나머지 2배 — B는 울상이었음), 웃음 올림 C(`FaceNorm.addSmile` .55·.2, 입꼬리 당김 1.5배+기본 .12). 모두 dance/index.html BROW·FXN, 세리나만
