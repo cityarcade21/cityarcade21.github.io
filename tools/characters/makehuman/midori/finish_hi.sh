@@ -13,4 +13,12 @@ python3 -c "
 from PIL import Image
 for a,b in [('body.jpg','k_body.jpg'),('eyes.png','eyes.png'),('brows.png','brows.png')]:
   s=Image.open('$O/'+b).size;Image.open('$R/chars/midori/'+a).resize(s,Image.LANCZOS).save('$O/'+b)"   # 피부·눈·눈썹 그림도 게임 것(textures_game 결과, 화장이 덜 진함)
+python3 -c "
+import json
+M=json.load(open('$B'))
+for m in M['meshes']:
+  if m['name']=='brows':
+    for q in m['pos']:
+      t=min(1,max(0,(.36-abs(q[0]))/.24));q[1]+=.02*t*t*(3-2*t)
+json.dump(M,open('$B','w'),separators=(',',':'))"   # 게임 BROW 규칙(dance/index.html BROW.lift .02, 사용자 선택)과 같은 눈썹 안쪽 올림
 echo "고화질 미도리: $B"
