@@ -1466,3 +1466,4 @@
 - (0.479) 2026-12-17 배포: 어려운 일 25 미도리 옷 깨짐 고침(옷 33벌 옮긴 양 고르기·겹친 옷 순서, 한 벌 모델 5개 다시 만듦·몸에 맞춘 뼈)
 - 2026-12-17 미도리8: 미도리 머리숱 20% 줄임(가닥 덩어리 68개 중 14개, tools/midori_hair_thin.py) — 게임 모델 6벌(midori·kal·brasuit·turtleneck·suit·officer)
 - (0.480) 2026-12-17 배포: 미도리8 머리숱 20% 줄임(게임 모델 6벌)
+- 가슴 스킬 2(2026-12-17): 베스·세리나 가슴 후보 A~D 시안(MakeHuman 가슴 조절값, 값 outfits/bust_cands_bess_ember.json). 점이 더 붙은 몸(K·베스)용 outfits/kmorph_nn.py 추가
