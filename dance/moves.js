@@ -58,11 +58,18 @@ function wave(K,t,P,v,e){const c=WAVE[v]||WAVE.A,beat=1/(1.1*(P.speed||1.55)),ph
   torso(K,{x:sway,y:drop,z:zP,pt:-(c.tl||.35)*zP},[{x:sway*.6,z:zW},{x:sway*.3,z:zC},{x:0,z:zC*.6+zH*.4},{}],{p:-.25*(zC-zW),y:0,r:.04*S(ph/2)*e});
   legs(K);if(c.hand){for(const sd of ['l','r'])handTo(K,sd,c.hand,e)}else relax(K,.04*S(ph-dir*1.5*c.dl*PI2))}
 /* ── 골반 돌리기: 골반으로 원(8자)을 그리고 가슴은 거의 제자리. r 옆 폭, f 앞뒤 폭, per 한 바퀴 박 수, sq 무릎, eight 8자, arms 'hip'|'up2'|'relax' */
-const CIRC={A:{per:2,r:.45,f:.35,sq:.5,arms:'relax'},B:{per:4,r:.75,f:.55,sq:.8,arms:'up2'},C:{per:4,r:.6,f:.45,sq:.6,eight:1,arms:'relax'},D:{per:2,r:.6,f:.45,sq:1.8,arms:'relax'}};
-function circle(K,t,P,v,e){const c=CIRC[v]||CIRC.A,beat=1/(1.1*(P.speed||1.55)),ph=t/(c.per*beat)*PI2;
-  const x=c.r*S(ph)*e,z=(c.eight?c.f*S(2*ph)*.8:c.f*C(ph))*e;
-  torso(K,{x,y:-c.sq*e,z,pt:-.5*z,rl:-.12*x,tw:.06*x},[{x:x*.45,z:z*.4},{x:x*.12,z:z*.08},{x:0,z:0},{}],{p:0,y:0,r:.05*x});legs(K);
-  if(c.arms==='up2'){for(const s of ['l','r']){const g=s==='l'?1:-1;A(K,s,[.3*g,.9,.15],[-.55*g,.95,.2],e);curl(K,s,20)}}else relax(K,.05)}
+/* 6개 값(2026-12-16 사용자 "골반 돌리기도 같은 방식"): speed 빠르기 · bounce 원 한 바퀴에 네 번 탁 치는 정도 + 박마다 몸 통통 · sway 원 옆 폭 · drop 무릎 굽힘 ·
+   twist 골반 비틀기(원 따라 허리를 돌림) · flow .5 아래 둥근 원, 위로 갈수록 8자. 모양(팔): A 손 허리 옆 · B 두 손 위로 · C 손 엉덩이 뒤 · D 팔 벌리고 */
+const CIRC={A:{per:2,hand:{t:[1.75,.9,.15],p:[1,0,-.6],f:[-.2,-.45,.85]}},B:{per:2,arms:'up2'},C:{per:2,hand:{t:[1.35,.5,-1],p:[1,0,.3],f:[-.3,-.8,-.4]}},D:{per:2,arms:'open'}};
+function circle(K,t,P,v,e){const c=CIRC[v]||CIRC.A,q=k=>P[k]==null?.5:P[k],lp=(a,b,x)=>a+(b-a)*x,beat=1/(1.1*(P.speed||1.55)),u=t/(c.per*beat);
+  const kk=q('bounce'),w=u*PI2,ph=w+kk*.55*S(4*w)/4*4*.25;   // 박마다 탁: 각도를 네 번 앞당겼다 머묾
+  const R=lp(.3,.85,q('sway'))*e,F=R*.75,fl=q('flow'),ei=fl<.5?0:(fl-.5)*2;
+  const x=R*S(ph),z=F*((1-ei)*C(ph)+ei*S(2*ph)*.8);
+  const bob=lp(0,.35,kk)*Math.abs(S(u*c.per*Math.PI))*e,sq=lp(.2,1.8,q('drop'))*e,tw=lp(0,.18,q('twist'))*S(ph+.6)*e;
+  torso(K,{x,y:-(sq+bob),z,pt:-.5*z,rl:-.12*x,tw},[{x:x*.45,z:z*.4},{x:x*.12,z:z*.08},{x:0,z:0},{}],{p:0,y:-tw*.5,r:.05*x},{y:-tw*.8});legs(K);
+  if(c.arms==='up2'){for(const s of ['l','r']){const g=s==='l'?1:-1;A(K,s,[.3*g,.9,.15],[-.55*g,.95,.2],e);curl(K,s,20)}}
+  else if(c.arms==='open'){for(const s of ['l','r']){const g=s==='l'?1:-1;A(K,s,[.95*g,-.25,.25],[.75*g,.35,.55],e);curl(K,s,25)}}
+  else if(c.hand){for(const sd of ['l','r'])handTo(K,sd,c.hand,e)}else relax(K,.05)}
 /* ── 어깨 털기: 어깨(가슴)를 앞뒤로 번갈아 빠르게. n 박마다 털기 수, a 세기, ln 숙임, dip 내려갔다 올라옴(박 수), open 팔 벌림 */
 /* 2026-12-16 사용자 "어깨털기부터 6개항목다르게": A 서서 · B 팔 벌리고 · C 상체 숙여 · D 손 허리 옆 · E 내려갔다 올라오며 팔 벌림 · F 두 손 머리 위 */
 const SHIM={A:{n:2,a:9,ln:0},B:{n:2,a:9,ln:0,open:1},C:{n:2,a:11,ln:28},D:{n:2,a:10,ln:8,hand:{t:[1.75,.9,.15],p:[1,0,-.6],f:[-.2,-.45,.85]}},E:{n:2,a:9,ln:6,dip:8,open:1},F:{n:2,a:9,ln:-4,up2:1}};
