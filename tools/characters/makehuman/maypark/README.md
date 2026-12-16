@@ -28,3 +28,4 @@
 - 12차(2026-12-17): 사용자 "얼굴 좀 더 갸름하게" + "턱 조금 짧게" → 후보 looks MAY_FA 턱 더 깎기(jaw .7, chin-width-decr .55) / MAY_FB 볼살 빼기(cheek-volume-decr .4, head-fat-decr .3) / MAY_FC 얼굴 폭(head-scale-horiz-decr .12) / MAY_FD 조금씩(jaw .6, chin-width .5, cheek .25, head-fat .2), 넷 다 chin-height-decr .3. 선택 기다림
 - 얼굴 확정(2026-12-17 "3, 얼굴 폭 좀 더 줄이기"): C에서 head-scale-horiz-decr .12→.2 + chin-height-decr .3을 looks MAY에 넣음. A·B·D 후보는 지움(MAY_FC는 기록용)
 - 얼굴 폭 한 번 더(2026-12-17 사용자 "1"): head-scale-horiz-decr .2→.28. 귀걸이가 머리카락 안쪽으로 들어가 반쯤 가려짐(알려진 흠)
+- 13차(2026-12-17): 귀걸이가 머리카락에 가려짐(머리카락이 고리보다 바깥 x .78~.94) → 후보 A HOOP_DX .24(고리를 머리카락 바깥으로) / B 새 도구 `tuck.py`(귓불 둘레 머리카락을 귀 뒤로 밀어 귀가 드러나게, earrings 다음에 돌림). 가슴 후보 MAY_SA~SD 다시 보여 줌. 둘 다 선택 기다림
