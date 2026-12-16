@@ -1,7 +1,7 @@
 # 앞머리를 가운데 가르마에서 머리 둘레를 따라 양옆·뒤로 돌려 넘긴다(얼굴을 가리지 않게). part_hair.py 대신 씀
 # python3 sweep_hair.py <폴더(base.json)> <출력폴더> [세기(도)=70]
 #   세기 = 눈높이에서 앞머리가 정면에서 옆으로 돌아가는 각도. 이마선 위로 갈수록 0이 되어 가르마가 됨
-#   환경값: CROWN(이마선 위 몇까지 가르마를 올릴지, 기본 0.3), KMAX(넘긴 머리가 머리통에서 뜨는 정도, 기본 1.2), FULL(이마선 아래 몇에서 세기가 다 차는지, 기본 0.5)
+#   환경값: SMOOTH(넘긴 가닥 매끄럽게 하는 횟수, 기본 3), CROWN(이마선 위 몇까지 가르마를 올릴지, 기본 0.3), KMAX(넘긴 머리가 머리통에서 뜨는 정도, 기본 1.2), FULL(이마선 아래 몇에서 세기가 다 차는지, 기본 0.5)
 import json, os, sys
 import numpy as np
 D, OUT = sys.argv[1:3]; T = np.radians(float(sys.argv[3]) if len(sys.argv) > 3 else 70)
@@ -60,6 +60,13 @@ k2 = k + (np.minimum(k, 1.03 + (KMAX - 1.03) * sm((k - 1) / 0.6)) - k) * wk   # 
 nth = sg * na; nr = rbody(nth, y) * np.maximum(k2, 1.02 * wk + k2 * (1 - wk))
 mv = (na - a) > 1e-4
 H[mv, 0] = (nr * np.sin(nth))[mv]; H[mv, 2] = (zc + nr * np.cos(nth))[mv]
+# 넘긴 가닥을 이웃 점 평균 쪽으로 조금씩 당겨 얼굴 둘레 선의 울퉁불퉁함을 줄인다
+nb = [[] for _ in range(len(H))]
+for t in I:
+    for u, v in ((0, 1), (1, 2), (2, 0)): nb[t[u]].append(t[v]); nb[t[v]].append(t[u])
+ws = sm((na - a) / np.radians(8))
+for _ in range(int(os.environ.get('SMOOTH', 3))):
+    A2 = np.array([H[n].mean(0) if n else H[i] for i, n in enumerate(nb)]); H[:, [0, 2]] += (A2 - H)[:, [0, 2]] * (0.5 * ws)[:, None]
 # 그래도 가운데를 가로지르는 넓은 조각의 삼각형(양쪽으로 찢어진 것)은 지운다
 V = H[I]; span = np.ptp(V[..., 0], 1); cross = (V[..., 0].min(1) < -0.05) & (V[..., 0].max(1) > 0.05) & (tmin[I].min(1) > np.radians(12)) & (span > 0.35)
 h['idx'] = I[~cross].ravel().tolist(); h['pos'] = np.round(H.reshape(shp), 4).tolist()

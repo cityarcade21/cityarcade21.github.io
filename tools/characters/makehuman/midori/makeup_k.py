@@ -1,5 +1,6 @@
 # 카리나 색조 화장: 몸 그림에 볼 홍조·눈두덩(버건디)·고양이 아이라인·빨간 입술을 칠한다(모양은 그대로)
-# python3 makeup_k.py <폴더(base.json)> [세기=1]   → 폴더의 body 그림을 k_body.jpg로 바꿔 저장
+# python3 makeup_k.py <폴더(base.json)> [세기=1]   → 폴더의 body 그림을 k_body.jpg로 바꿔 저장(다시 돌리면 화장 전 그림 body.jpg에서 새로 칠함)
+# 환경값(화장 후보용): LIDC·LIPC·BLUSHC='r,g,b' 색, LIDK·LINEK·LIPK·BLUSHK 세기 배수
 import json, os, sys
 import numpy as np
 from PIL import Image
@@ -8,6 +9,8 @@ sys.dont_write_bytecode=True; sys.path.insert(0, os.path.join(os.path.dirname(os
 from garment import Body
 D = sys.argv[1]; K = float(sys.argv[2]) if len(sys.argv) > 2 else 1.0
 B = json.load(open(D + '/base.json')); bd = Body(B); body = next(m for m in B['meshes'] if m['name'] == 'body')
+if body['tex'] == 'k_body.jpg': body['tex'] = 'body.jpg'
+EV = lambda k, d: float(os.environ.get(k, d)); EC = lambda k, d: [float(v) for v in os.environ[k].split(',')] if os.environ.get(k) else d
 mm = {m['name']: np.array(m['pos'], float).reshape(-1, 3) for m in B['meshes'] if m['name'] in ('eyes',)}
 E = mm['eyes']; er = E[E[:, 0] > 0]; ex = np.abs(er[:, 0]).mean(); ey = er[:, 1].mean(); ez = er[:, 2].max(); erad = (er[:, 1].max() - er[:, 1].min()) / 2
 _c = bd.P[(np.abs(bd.P[:, 0]) < 0.04) & (bd.bonew(('head',)) > 0.5) & (bd.P[:, 2] > ez - 0.6)]
@@ -34,7 +37,7 @@ g = lambda v, c, s: np.exp(-((v - c) / s) ** 2)
 # 피부 조금 맑게
 gr = ba.mean(2, keepdims=True); ba = np.clip((gr + (ba - gr) * 1.08) * [1.02, 1.0, 0.99] + 4, 0, 255)
 # 볼 홍조(광대 위, 바깥으로 비스듬히)
-paint(g(ax, ex + 0.14, 0.16) * g(y, ey - 0.42, 0.15) * front, [232, 112, 118], 0.32, 6)
+paint(g(ax, ex + 0.14, 0.16) * g(y, ey - 0.42, 0.15) * front, EC('BLUSHC', [232, 112, 118]), 0.32 * EV('BLUSHK', 1), 6)
 # 속눈썹 메시로 윗눈꺼풀 선 찾기(눈마다 x에 따른 선 높이)
 LS = np.array(next(m for m in B['meshes'] if m['name'] == 'lashes')['pos'], float).reshape(-1, 3); LS = LS[LS[:, 0] > 0]
 up = LS[LS[:, 1] > ey]; xs = np.linspace(up[:, 0].min(), up[:, 0].max(), 24)
@@ -43,18 +46,19 @@ x_in, x_out = xs.min(), xs.max(); lidy = lambda u: np.interp(u, xs, ly)
 ln = lidy(ax); t = (ax - x_in) / (x_out - x_in)
 # 눈두덩: 버건디, 속눈썹 선 바로 위에서 위로 옅어지고 눈꼬리 쪽 진하게
 lid = (t > -0.1) * (t < 1.25) * np.clip((y - ln + 0.005) / 0.01, 0, 1) * g(y, ln + 0.02, 0.06) * front * (0.55 + 0.6 * np.clip(t, 0, 1))
-paint(lid, [140, 42, 58], 0.6, 2)
+paint(lid, EC('LIDC', [140, 42, 58]), 0.6 * EV('LIDK', 1), 2)
 # 고양이 아이라인: 속눈썹 선을 따라 + 눈꼬리 밖으로 위로 빠지는 꼬리
 wy = np.where(t > 1, lidy(x_out) + (ax - x_out) * 0.55, ln)
 liner = g(y, wy + 0.004, 0.011) * (t > 0.05) * (t < 1.0 + 0.06 / (x_out - x_in)) * front * np.clip((1.0 + 0.06 / (x_out - x_in) - t) * 8, 0, 1)
-paint(liner, [14, 8, 10], 0.95, 0.8)
+paint(liner, [14, 8, 10], min(0.95 * EV('LINEK', 1), 1 / max(K, .01)), 0.8)
 # 입술: 원래 입술 색이 있는 곳만 빨강으로(모양 그대로)
 zone = g(ax, 0, 0.16) * g(y, my, 0.07) * (z > mz - 0.08) * front
 ZM = gaussian_filter(raster(zone), 2); sk = gaussian_filter(ba, (25, 25, 0)); red = np.clip(((ba[..., 0] - ba[..., 2]) - (sk[..., 0] - sk[..., 2])) / 25, 0, 1)
-ba = ba + (np.array([176, 20, 42.]) - ba) * np.clip(ZM * gaussian_filter(red, 1.2) * 1.1 * K, 0, 0.9)[..., None]
+ba = ba + (np.array(EC('LIPC', [176, 20, 42.])) - ba) * np.clip(ZM * gaussian_filter(red, 1.2) * 1.1 * K * EV('LIPK', 1), 0, 0.9)[..., None]
 # 두피: 머리카락 바로 밑 살을 머리색으로(이마선 위 밝은 틈 없애기)
 from scipy.spatial import cKDTree
 HP = np.array(next(m for m in B['meshes'] if m['name'] == 'hair')['pos'], float).reshape(-1, 3); dh, _ = cKDTree(HP).query(P)
-paint(np.clip((0.1 - dh) / 0.04, 0, 1) * (y > ey + 0.3) * ((z < ez - 0.25) | (y > ey + 0.95)), [22, 18, 20], 1.0, 3)
+paint(np.clip((0.1 - dh) / 0.04, 0, 1) * (y > ey + 0.3) * ((z < ez - 0.25) | (y > ey + 0.95)), [22, 18, 20], 1.0 / max(K, .01), 3)
+if os.path.islink(D + '/k_body.jpg'): os.remove(D + '/k_body.jpg')
 Image.fromarray(np.clip(ba, 0, 255).astype(np.uint8)).save(D + '/k_body.jpg', quality=92); body['tex'] = 'k_body.jpg'
 json.dump(B, open(D + '/base.json', 'w'), separators=(',', ':')); print('eye', round(ex, 3), round(ey, 3), round(erad, 3), 'mouth', round(my, 3))

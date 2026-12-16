@@ -13,6 +13,7 @@ python3 build.py "$M" "$SYS" "$T/out" "$T/full.json" | tail -1
 python3 rig.py "$M" "$T/out" "$T/out/model.json" "$T/out/r.json" >/dev/null
 python3 expr.py "$M" "$T/out" "$T/out/model.json" "$T/out/r.json" "$T/out/e.json" >/dev/null
 python3 scale.py "$T/out/e.json" "$T/out/f.json" 0.913
+[ -n "$FHOOK" ] && python3 "$FHOOK" "$T/out/f.json"   # 얼굴·몸 점을 여기서 한 번 더 손볼 때(미도리 기본 표정: midori/expr_bake.py, 2026-12-16)
 [ -n "$ONLYF" ] && exit 0   # 얼굴 모양·머리만 필요할 때(face_morph.py, hair_swap.py용)
 python3 -c "
 import json,sys
