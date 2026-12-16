@@ -310,7 +310,7 @@ function stopMusic(){if(mus){clearInterval(mus.iv);try{mus.gain.cancelScheduledV
 let phase='intro',tDance=0,round=0,rate=0;
 const show=id=>{for(const s of ['s1','s2','s3','s4','s5'])$(s).classList.toggle('on',s===id);$('back').classList.toggle('on',id==='s2'||id==='s3'||id==='s4');$('bg').classList.toggle('dn',id==='s2'||id==='s3')};
 function intro(){phase='intro';view='intro';clearStage();cur=null;stopMusic();show('s1');const c=$('club');c.style.display='';c.classList.remove('in');placeCrowd()}
-function select(){phase='select';view='intro';replayMode=false;clearStage();cur=null;stopMusic();show('s5');
+function select(){phase='select';view='intro';replayMode=false;clearStage();cur=null;if(!(mus&&mus.lobby)){music(1.2,1800);if(mus)mus.lobby=1}show('s5');   // 고르기 화면부터 음악(2026-12-16 댄스게임10 사용자 "이 화면에서부터 음악 나오도록"). 춤을 고르면 dance()가 새 곡으로 바꿈
   const X={bess:-4.3,kay:0,ember:4.3};for(const c of ORDER){const g=girls[c];if(!g)continue;g.root.position.set(X[c],0,c==='kay'?.6:0);g.root.rotation.y=(c==='bess'?12:c==='ember'?-12:0)*D2;S.add(g.root)}placeCrowd()}
 async function dance(c,P,f){phase='load';$('load').style.display='block';
   f=f||pickFit(c);let M;try{M=await loadGirl(c,f)}catch(e){f=c==='kay'?{id:'tee',shape:'tee'}:GIRLS[c].fits[0];M=await loadGirl(c,f)}
