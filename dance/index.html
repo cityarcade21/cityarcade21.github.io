@@ -176,7 +176,14 @@ function withAcc(f,acc){return f?{...f,acc:acc||[]}:f}
 function pickFit(c){if(c==='kay'){const L=KAYFITS||[{id:'tee',shape:'tee'}],sh=[...new Set(L.map(o=>o.shape))],s1=sh[Math.random()*sh.length|0],C=L.filter(o=>o.shape===s1);return withAcc(C[Math.random()*C.length|0],pickAcc())}/* 옷 종류를 먼저 같은 확률로 고르고 그 안에서 색(2026-12-13 사용자: 색 많은 옷이 자주 나오면 안 됨) */const F=GIRLS[c].fits;return F[Math.random()*F.length|0]}
 function fitLabel(c,f){return c==='kay'?(FITNAME[f.shape]||f.en||f.shape.toUpperCase()):f.name}
 function loadGirl(c,f){return c==='kay'?Dance.load('kay','hero_game.json',f.shape==='tee'?(f.acc&&f.acc.length?{id:'tee',shape:'tee',acc:f.acc}:null):f):Dance.load(c,f.file,f.fit)}
-function makeGirl(M){const K=Dance.build(M);K.U=10;   // 손 목표 단위: 메인 게임 0.1배 모델 기준 미터 → 이 화면 1배 모델 (hips.js)
+/* 후드 구멍 메꾸기(2026-12-16 댄스게임10 사용자 "후드구멍메꾸기"): 후드(mh674)를 쓰면 머리카락이 후드 뒤·위를 뚫고 나옴 → 뒷머리 면은 숨기고(앞 40%만 남김), 남은 머리는 같은 방향 후드 안쪽 면의 99% 안으로 넣음. 앞머리는 그대로. 머리 모양을 복제해서 고치므로 다른 옷에는 영향 없음 */
+function hoodHair(K){let hair=null,hood=null;K.root.traverse(m=>{if(m.isMesh&&m.name==='hair')hair=m;if(m.isMesh&&m.name==='mh674')hood=m});if(!hair||!hood)return;
+ const g=hair.geometry=hair.geometry.clone(),ha=g.attributes.position,A=hood.geometry.attributes.position.array;g.computeBoundingBox();const bb=g.boundingBox,C=bb.getCenter(new THREE.Vector3()),hs=bb.getSize(new THREE.Vector3()),lim=Math.max(hs.x,hs.y,hs.z)*1.2;
+ const NB=24,bin=(x,y,z)=>{const r=Math.hypot(x,y,z),th=Math.acos(Math.max(-1,Math.min(1,y/r))),ph=Math.atan2(z,x)+Math.PI;return [r,Math.min(NB-1,th/Math.PI*NB|0)*NB*2+Math.min(NB*2-1,ph/(2*Math.PI)*NB*2|0)]},R=new Float32Array(NB*NB*2).fill(1e9);
+ for(let i=0;i<A.length;i+=3){const x=A[i]-C.x,y=A[i+1]-C.y,z=A[i+2]-C.z;if(Math.hypot(x,y,z)>lim)continue;const [r,k]=bin(x,y,z);if(r<R[k])R[k]=r}
+ for(let i=0;i<ha.count;i++){const x=ha.array[3*i]-C.x,y=ha.array[3*i+1]-C.y,z=ha.array[3*i+2]-C.z,[r,k]=bin(x,y,z),lr=R[k]*.99;if(R[k]<1e8&&r>lr){const q=lr/r;ha.array[3*i]=C.x+x*q;ha.array[3*i+1]=C.y+y*q;ha.array[3*i+2]=C.z+z*q}}
+ const P=ha.array,zc=bb.min.z+(bb.max.z-bb.min.z)*.6,I=g.index.array,keep=[];for(let i=0;i<I.length;i+=3){if(P[3*I[i]+2]<zc&&P[3*I[i+1]+2]<zc&&P[3*I[i+2]+2]<zc)continue;keep.push(I[i],I[i+1],I[i+2])}g.setIndex(keep)}
+function makeGirl(M){const K=Dance.build(M);hoodHair(K);K.U=10;   // 손 목표 단위: 메인 게임 0.1배 모델 기준 미터 → 이 화면 1배 모델 (hips.js)
   K.root.traverse(o=>{if(o.isSkinnedMesh)o.frustumCulled=false});return K}
 /* 춤출 때 표정(2026-12-15 댄스게임5 사용자 선택: 베스 E·D·G·I·J). 모델 json의 morph(MakeHuman 표정 unit, expr_game.py)를 몸·눈썹·속눈썹 점에 더하고, 입 벌림은 mouth.js.
    춤을 시작할 때와 NEXT FIT을 누를 때마다 고른 표정 가운데 하나를 무작위로(바로 앞과 다르게) 골라 0.4초에 걸쳐 바뀌고, 그 옷 동안 유지(사용자 요청). 값은 시안 그대로(1.5배, unit마다 최대 1). 시안 페이지 dance/_face.html */
