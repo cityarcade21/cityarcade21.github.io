@@ -187,7 +187,7 @@ function makeGirl(M){const K=Dance.build(M);hoodHair(K);K.U=10;   // 손 목표 
   K.root.traverse(o=>{if(o.isSkinnedMesh)o.frustumCulled=false});return K}
 /* 춤출 때 표정(2026-12-15 댄스게임5 사용자 선택: 베스 E·D·G·I·J). 모델 json의 morph(MakeHuman 표정 unit, expr_game.py)를 몸·눈썹·속눈썹 점에 더하고, 입 벌림은 mouth.js.
    춤을 시작할 때와 NEXT FIT을 누를 때마다 고른 표정 가운데 하나를 무작위로(바로 앞과 다르게) 골라 0.4초에 걸쳐 바뀌고, 그 옷 동안 유지(사용자 요청). 값은 시안 그대로(1.5배, unit마다 최대 1). 시안 페이지 dance/_face.html */
-const XP={bess:[   // 베스: 기존 E·D·G·I·J + 자료실 표정 11개(2026-12-15 댄스게임8 사용자 선택 5 9 10 11 15 16 21 23 27 28 39)
+const XP={bess:[   // 2026-12-16 댄스게임11 사용자 "1 17 18 20 27 제외": 케이 B05 아래 보고 감탄, 베스 G 신나서 웃음·I 유혹 눈빛, 세리나 A16 흐뭇한 웃음·I 애교 뺌. 베스: 기존 E·D·G·I·J + 자료실 표정 11개(2026-12-15 댄스게임8 사용자 선택 5 9 10 11 15 16 21 23 27 28 39)
  {"eye-left-closure": 0.407, "eye-left-slit": 0.4, "eye-right-closure": 0.419, "eye-right-slit": 0.4},   // A05 눈 감음 (자료실 face_mh, 사용자가 본 1배 그대로: 화면에서 1.5배 하므로 ÷1.5)
  {"eye-left-slit": 0.256, "eye-right-slit": 0.265, "eyebrows-left-extern-up": 0.244, "eyebrows-left-inner-up": 0.081, "eyebrows-right-extern-up": 0.372, "eyebrows-right-inner-up": 0.047, "mouth-compression": 0.191, "mouth-corner-puller": 0.054, "mouth-retraction": 0.263, "nose-left-elevation": 0.043, "nose-right-elevation": 0.044},   // A09 다정함 (자료실 face_mh, 사용자가 본 1배 그대로: 화면에서 1.5배 하므로 ÷1.5)
  {"eye-left-slit": 0.296, "eye-right-slit": 0.295, "eyebrows-left-down": 0.411, "eyebrows-right-down": 0.415, "mouth-compression": 0.223, "mouth-corner-puller": 0.018, "nose-compression": 0.169, "nose-left-elevation": 0.204, "nose-right-elevation": 0.203},   // A10 집중 (자료실 face_mh, 사용자가 본 1배 그대로: 화면에서 1.5배 하므로 ÷1.5)
@@ -201,22 +201,17 @@ const XP={bess:[   // 베스: 기존 E·D·G·I·J + 자료실 표정 11개(2026
  {"mouth-compression": 0.493},   // B17 무표정 (자료실 face_mh, 사용자가 본 1배 그대로: 화면에서 1.5배 하므로 ÷1.5)
  {'eyebrows-left-up':.6,'eyebrows-right-down':.3,'mouth-corner-puller':.35,'eye-left-slit':.25,'eye-right-slit':.25},   // E 도도한 미소
  {'eye-left-opened-up':.8,'eye-right-opened-up':.8,'eyebrows-left-up':1,'eyebrows-right-up':1,open:.55,round:.6},   // D 깜짝 놀람
- {'mouth-corner-puller':.85,'eye-left-slit':.6,'eye-right-slit':.6,'eyebrows-left-up':.4,'eyebrows-right-up':.4,open:.7,round:-.4},   // G 신나서 웃음
- {'eye-left-slit':.45,'eye-right-slit':.45,'eye-left-closure':.25,'eye-right-closure':.25,'eyebrows-left-down':.2,'eyebrows-right-down':.2,'mouth-corner-puller':.25,open:.08},   // I 유혹 눈빛
  {'eyebrows-left-down':.7,'eyebrows-right-down':.7,'eye-left-slit':.3,'eye-right-slit':.3,'mouth-compression':.5}],   // J 벼르기
  kay:[   // 2026-12-16 댄스게임10 사용자 "케이 표정 3개 삭제": A15 우와·B01 포즈 짓기·I 애교 뺌. 케이: 자료실 표정 우와·포즈 짓기·아래 보고 감탄·걱정·무표정(2026-12-15 댄스게임7 사용자 선택 15 23 27 33 39) + I(사용자 선택, 새 후보. B 웃는 표정은 2026-12-15 사용자 요청으로 뺌, A 새침도 2026-12-15 댄스게임7 사용자 요청으로 뺌)
- {"mouth-corner-puller":0.224,"mouth-elevation":0.045,open:0.238,"mouth-retraction":0.148},   // B05 아래 보고 감탄 (자료실 face_mh, 사용자가 본 1배 그대로: 화면에서 1.5배 하므로 ÷1.5)
  {"eye-left-opened-up":0.217,"eye-right-opened-up":0.217,"eyebrows-left-extern-up":0.3,"eyebrows-left-inner-up":0.267,"eyebrows-right-extern-up":0.3,"eyebrows-right-inner-up":0.267,open:0.45,"mouth-protusion":0.102,"mouth-pursing":0.224},   // B11 걱정 (자료실 face_mh, 사용자가 본 1배 그대로: 화면에서 1.5배 하므로 ÷1.5)
  {"mouth-compression":0.493}],   // B17 무표정 (자료실 face_mh, 사용자가 본 1배 그대로: 화면에서 1.5배 하므로 ÷1.5)
  ember:[   // 세리나 C·I(사용자 선택, 새 후보) + 자료실 6개(2026-12-15 댄스게임8 사용자 선택 16 23 26 27 38 39, 눈썹·웃음은 BROW)
- {"eye-left-closure": 0.023, "eye-right-closure": 0.019, "mouth-corner-puller": 0.514, "mouth-elevation": 0.103, "mouth-retraction": 0.228, "mouth-upward-retraction": 0.089},   // A16 흐뭇한 웃음 (자료실 face_mh, 사용자가 본 1배 그대로 ÷1.5)
  {"eye-left-opened-up": 0.101, "eye-left-slit": 0.133, "eye-right-opened-up": 0.087, "eye-right-slit": 0.129, "eyebrows-left-extern-up": 0.082, "eyebrows-right-extern-up": 0.077, "mouth-corner-puller": 0.168, "mouth-elevation": 0.03, "mouth-parling": 0.018, "mouth-retraction": 0.154, "nose-left-elevation": 0.055, "nose-right-elevation": 0.056},   // B01 포즈 짓기 (자료실 face_mh, 사용자가 본 1배 그대로 ÷1.5)
  {"eyebrows-left-extern-up": 0.144, "mouth-compression": 0.234},   // B04 벼르기 (자료실 face_mh, 사용자가 본 1배 그대로 ÷1.5)
  {"mouth-corner-puller": 0.224, "mouth-elevation": 0.045, open: 0.238, "mouth-retraction": 0.148},   // B05 아래 보고 감탄 (자료실 face_mh, 사용자가 본 1배 그대로 ÷1.5)
  {"eye-left-closure": 0.667, "eye-right-closure": 0.667, "mouth-compression": 0.493},   // B16 잠 2 (자료실 face_mh, 사용자가 본 1배 그대로 ÷1.5)
  {"mouth-compression": 0.493},   // B17 무표정 (자료실 face_mh, 사용자가 본 1배 그대로 ÷1.5)
- {open:.85,round:.8,'eye-left-closure':.5,'eye-right-closure':.5,'eyebrows-left-inner-up':.4,'eyebrows-right-inner-up':.4},   // C 노래하듯
- {'eyebrows-left-inner-up':.7,'eyebrows-right-inner-up':.7,'mouth-corner-puller':.5,'mouth-pursing':.3,'eye-left-opened-up':.3,'eye-right-opened-up':.3}]};   // I 애교
+ {open:.85,round:.8,'eye-left-closure':.5,'eye-right-closure':.5,'eyebrows-left-inner-up':.4,'eyebrows-right-inner-up':.4}]};   // C 노래하듯
 /* 세리나 표정 안어색(2026-12-15 댄스게임8 사용자 "세리나 표정 이미지는 안어색개선"): ① 입속 색을 sRGB로 맞춤(이 화면은 sRGB 출력이라 어두운 입속이 붉게 떠 보였음) ② 표정을 바꿀 때 얼굴 법선을 고침(dance/facenorm.js. 감긴 눈꺼풀이 뜬 눈 때 법선을 써서 얼룩처럼 보이던 것). 메인 게임 kayFace 눈 둘레 법선과 같은 방법 */
 /* 세리나 눈썹(2026-12-15 댄스게임8 사용자 선택 B "그냥 다 화난표정으로 보임", "눈썹은 표정마다 그에 맞게"): 눈썹 판 안쪽 끝을 올려 기본 기울기를 누그러뜨리고(lift, tools/characters/makehuman/brow_lift.py와 같은 식 .12~.36),
    표정의 눈썹 unit 값을 mul배로 키워 표정마다 눈썹이 분명히 움직이게. 댄스 화면에서만(본게임 세리나는 그대로) */
