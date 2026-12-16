@@ -1466,6 +1466,7 @@
 - (0.479) 2026-12-17 배포: 어려운 일 25 미도리 옷 깨짐 고침(옷 33벌 옮긴 양 고르기·겹친 옷 순서, 한 벌 모델 5개 다시 만듦·몸에 맞춘 뼈)
 - 2026-12-17 미도리8: 미도리 머리숱 20% 줄임(가닥 덩어리 68개 중 14개, tools/midori_hair_thin.py) — 게임 모델 6벌(midori·kal·brasuit·turtleneck·suit·officer)
 - (0.480) 2026-12-17 배포: 미도리8 머리숱 20% 줄임(게임 모델 6벌)
+- (0.481) 2026-12-17 배포: 어려운 일 26 CLAUDE.md 어려운 일 세션 주소를 26으로 바꿈(문서만)
 - 가슴 스킬 2(2026-12-17): 베스·세리나 가슴 후보 A~D 시안(MakeHuman 가슴 조절값, 값 outfits/bust_cands_bess_ember.json). 점이 더 붙은 몸(K·베스)용 outfits/kmorph_nn.py 추가
 - 가슴 스킬 2: 베스·세리나 K F 방식 후보(베스=K 옛 몸 021ffd4c+베스 얼굴(face_morph·hair_swap·face_oval, bust_adj 뺌)+kmorph, 세리나=ember.json 가슴 값을 K F 값으로 바꿔 다시 조립). 값 outfits/bust_cands_kf.json(B=K F, C 작게, D 크게)
 - 가슴 스킬 2: 사용자 선택 베스 D(outfits/bess_bust_D.json)·세리나 D(ember/looks/bust_D.json = ember.json 가슴 값만 K F 크게판으로 바꾼 것). 딥다크(witch/bust_cands_kf.json, 몸 설정 가슴 값 바꿔 다시 조립, 사진은 skin_base.jpg)·픽시(pixie/bust_cands_kf.json, cfg_v33 다시 조립+mannequin, 뒷손질 단계는 빠진 근사판) 후보 시안 보냄
