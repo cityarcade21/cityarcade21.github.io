@@ -20,3 +20,4 @@
   - C:SC=.54 RXI=.78 RXO=.72 RYU=1.15 RYD=.66 H=.85 AU=1.5 BU=.9 BL=.45 KU=.3 AY=-.05 TILT=.5
   - D:SC=.53 RXI=.84 RXO=.78 RYU=.95 RYD=.75 H=.78 BL=.45 BU=.55 KU=.25 BACK=.2
   - 이름: A 둥근 공 모양 / B 위가 차오른 둥근 / C 물방울 / D 넓고 부드러운. 찍기는 옆 빛 넣은 조명(witch/shots_bust.json과 같은 post). 선택 기다림. 고르면 make_may.sh에 mound 단계를 넣어야 함(지금은 dome만)
+- 9차(2026-12-17): 사용자 "지금 가슴은 작지만 자연스러운데 나머지는 다 이상함" → 8차(mound) 후보 버림. 지금 모양(dome D) 그대로 RX·RYU·RYD·H만 같은 배수로 키운 후보 looks MAY_SA 1.1 / MAY_SB 1.15 / MAY_SC 1.2 / MAY_SD 1.25배(가슴 32.2·32.5·32.8·33.1인치, 지금 31.7). 선택 기다림

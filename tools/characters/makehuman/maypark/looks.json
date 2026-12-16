@@ -689,5 +689,309 @@
    "chin/chin-width-decr": 0.4
   },
   "jaw": 0.5
+ },
+ "MAY_SA": {
+  "sex": "female",
+  "eth": {
+   "caucasian": 1
+  },
+  "age": 0.53,
+  "mus": 0.05,
+  "wt": -0.05,
+  "cm": 165,
+  "skingrp": "young",
+  "nohairpaint": 1,
+  "hair": "long01",
+  "hairc": [
+   100,
+   66,
+   44
+  ],
+  "pat": "ombre",
+  "top": [
+   150,
+   72,
+   170
+  ],
+  "trim": [
+   214,
+   52,
+   70
+  ],
+  "pants": [
+   178,
+   190,
+   206
+  ],
+  "knot": [
+   96,
+   150,
+   222
+  ],
+  "hat": null,
+  "beard": {
+   "s": "none"
+  },
+  "cloth": 1,
+  "cloth_flat": 8,
+  "cloth_off": 0.1,
+  "shoes": [
+   "shoes04",
+   [
+    236,
+    232,
+    226
+   ]
+  ],
+  "hoops": 1,
+  "name": "지금 가슴 모양 1.1배 후보 A",
+  "targets": {
+   "torso/measure-shoulder-dist-decr": 0.5,
+   "torso/torso-vshape-decr": 0.4,
+   "arms/l-upperarm-fat-decr": 0.5,
+   "arms/r-upperarm-fat-decr": 0.5,
+   "arms/l-lowerarm-fat-decr": 0.4,
+   "arms/r-lowerarm-fat-decr": 0.4,
+   "chin/chin-width-decr": 0.4
+  },
+  "bust": {
+   "TX": 0.25,
+   "TY": 0.06,
+   "RX": 1.045,
+   "RYU": 1.045,
+   "RYD": 0.825,
+   "H": 0.55,
+   "RO": 0.9,
+   "MIDK": 0.35
+  },
+  "jaw": 0.5
+ },
+ "MAY_SB": {
+  "sex": "female",
+  "eth": {
+   "caucasian": 1
+  },
+  "age": 0.53,
+  "mus": 0.05,
+  "wt": -0.05,
+  "cm": 165,
+  "skingrp": "young",
+  "nohairpaint": 1,
+  "hair": "long01",
+  "hairc": [
+   100,
+   66,
+   44
+  ],
+  "pat": "ombre",
+  "top": [
+   150,
+   72,
+   170
+  ],
+  "trim": [
+   214,
+   52,
+   70
+  ],
+  "pants": [
+   178,
+   190,
+   206
+  ],
+  "knot": [
+   96,
+   150,
+   222
+  ],
+  "hat": null,
+  "beard": {
+   "s": "none"
+  },
+  "cloth": 1,
+  "cloth_flat": 8,
+  "cloth_off": 0.1,
+  "shoes": [
+   "shoes04",
+   [
+    236,
+    232,
+    226
+   ]
+  ],
+  "hoops": 1,
+  "name": "지금 가슴 모양 1.15배 후보 B",
+  "targets": {
+   "torso/measure-shoulder-dist-decr": 0.5,
+   "torso/torso-vshape-decr": 0.4,
+   "arms/l-upperarm-fat-decr": 0.5,
+   "arms/r-upperarm-fat-decr": 0.5,
+   "arms/l-lowerarm-fat-decr": 0.4,
+   "arms/r-lowerarm-fat-decr": 0.4,
+   "chin/chin-width-decr": 0.4
+  },
+  "bust": {
+   "TX": 0.25,
+   "TY": 0.06,
+   "RX": 1.0925,
+   "RYU": 1.0925,
+   "RYD": 0.8625,
+   "H": 0.575,
+   "RO": 0.9,
+   "MIDK": 0.35
+  },
+  "jaw": 0.5
+ },
+ "MAY_SC": {
+  "sex": "female",
+  "eth": {
+   "caucasian": 1
+  },
+  "age": 0.53,
+  "mus": 0.05,
+  "wt": -0.05,
+  "cm": 165,
+  "skingrp": "young",
+  "nohairpaint": 1,
+  "hair": "long01",
+  "hairc": [
+   100,
+   66,
+   44
+  ],
+  "pat": "ombre",
+  "top": [
+   150,
+   72,
+   170
+  ],
+  "trim": [
+   214,
+   52,
+   70
+  ],
+  "pants": [
+   178,
+   190,
+   206
+  ],
+  "knot": [
+   96,
+   150,
+   222
+  ],
+  "hat": null,
+  "beard": {
+   "s": "none"
+  },
+  "cloth": 1,
+  "cloth_flat": 8,
+  "cloth_off": 0.1,
+  "shoes": [
+   "shoes04",
+   [
+    236,
+    232,
+    226
+   ]
+  ],
+  "hoops": 1,
+  "name": "지금 가슴 모양 1.2배 후보 C",
+  "targets": {
+   "torso/measure-shoulder-dist-decr": 0.5,
+   "torso/torso-vshape-decr": 0.4,
+   "arms/l-upperarm-fat-decr": 0.5,
+   "arms/r-upperarm-fat-decr": 0.5,
+   "arms/l-lowerarm-fat-decr": 0.4,
+   "arms/r-lowerarm-fat-decr": 0.4,
+   "chin/chin-width-decr": 0.4
+  },
+  "bust": {
+   "TX": 0.25,
+   "TY": 0.06,
+   "RX": 1.14,
+   "RYU": 1.14,
+   "RYD": 0.9,
+   "H": 0.6,
+   "RO": 0.9,
+   "MIDK": 0.35
+  },
+  "jaw": 0.5
+ },
+ "MAY_SD": {
+  "sex": "female",
+  "eth": {
+   "caucasian": 1
+  },
+  "age": 0.53,
+  "mus": 0.05,
+  "wt": -0.05,
+  "cm": 165,
+  "skingrp": "young",
+  "nohairpaint": 1,
+  "hair": "long01",
+  "hairc": [
+   100,
+   66,
+   44
+  ],
+  "pat": "ombre",
+  "top": [
+   150,
+   72,
+   170
+  ],
+  "trim": [
+   214,
+   52,
+   70
+  ],
+  "pants": [
+   178,
+   190,
+   206
+  ],
+  "knot": [
+   96,
+   150,
+   222
+  ],
+  "hat": null,
+  "beard": {
+   "s": "none"
+  },
+  "cloth": 1,
+  "cloth_flat": 8,
+  "cloth_off": 0.1,
+  "shoes": [
+   "shoes04",
+   [
+    236,
+    232,
+    226
+   ]
+  ],
+  "hoops": 1,
+  "name": "지금 가슴 모양 1.25배 후보 D",
+  "targets": {
+   "torso/measure-shoulder-dist-decr": 0.5,
+   "torso/torso-vshape-decr": 0.4,
+   "arms/l-upperarm-fat-decr": 0.5,
+   "arms/r-upperarm-fat-decr": 0.5,
+   "arms/l-lowerarm-fat-decr": 0.4,
+   "arms/r-lowerarm-fat-decr": 0.4,
+   "chin/chin-width-decr": 0.4
+  },
+  "bust": {
+   "TX": 0.25,
+   "TY": 0.06,
+   "RX": 1.1875,
+   "RYU": 1.1875,
+   "RYD": 0.9375,
+   "H": 0.625,
+   "RO": 0.9,
+   "MIDK": 0.35
+  },
+  "jaw": 0.5
  }
 }
