@@ -64,12 +64,16 @@ function circle(K,t,P,v,e){const c=CIRC[v]||CIRC.A,beat=1/(1.1*(P.speed||1.55)),
   torso(K,{x,y:-c.sq*e,z,pt:-.5*z,rl:-.12*x,tw:.06*x},[{x:x*.45,z:z*.4},{x:x*.12,z:z*.08},{x:0,z:0},{}],{p:0,y:0,r:.05*x});legs(K);
   if(c.arms==='up2'){for(const s of ['l','r']){const g=s==='l'?1:-1;A(K,s,[.3*g,.9,.15],[-.55*g,.95,.2],e);curl(K,s,20)}}else relax(K,.05)}
 /* ── 어깨 털기: 어깨(가슴)를 앞뒤로 번갈아 빠르게. n 박마다 털기 수, a 세기, ln 숙임, dip 내려갔다 올라옴(박 수), open 팔 벌림 */
-const SHIM={A:{n:2,a:9,ln:0},B:{n:2,a:11,ln:28},C:{n:2,a:9,ln:6,dip:8},D:{n:2,a:9,ln:0,open:1}};
+/* 2026-12-16 사용자 "어깨털기부터 6개항목다르게": A 서서 · B 팔 벌리고 · C 상체 숙여 · D 손 허리 옆 · E 내려갔다 올라오며 팔 벌림 · F 두 손 머리 위 */
+const SHIM={A:{n:2,a:9,ln:0},B:{n:2,a:9,ln:0,open:1},C:{n:2,a:11,ln:28},D:{n:2,a:10,ln:8,hand:{t:[1.75,.9,.15],p:[1,0,-.6],f:[-.2,-.45,.85]}},E:{n:2,a:9,ln:6,dip:8,open:1},F:{n:2,a:9,ln:-4,up2:1}};
 function shimmy(K,t,P,v,e){const c=SHIM[v]||SHIM.A,beat=1/(1.1*(P.speed||1.55)),ph=t/beat*PI2*c.n/2,s=Math.tanh(2.2*S(ph))/Math.tanh(2.2),y=c.a*D*s*e;
   const dp=c.dip?(.5-.5*C(t/(c.dip*beat)*PI2))*1.6*e:0,ln=c.ln*D*e,Lc=rest(K).L;
   torso(K,{x:0,y:-(.3+dp)*e,z:0,pt:0},[{x:0,z:Math.tan(ln*.4)*Lc[0]},{x:0,z:Math.tan(ln*.4)*Lc[0]+Math.tan(ln)*Lc[1]},{x:0,z:Math.tan(ln*.4)*Lc[0]+Math.tan(ln)*(Lc[1]+Lc[2])},{}],{p:-ln*.6,y:-y*.35,r:0},{y});legs(K);
   for(const s of ['l','r']){const g=s==='l'?1:-1;K.B['clavicle_'+s].quaternion.setFromAxisAngle(Y,g*y*.9)}
-  if(c.open){for(const s of ['l','r']){const g=s==='l'?1:-1;A(K,s,[.95*g,-.25,.25],[.75*g,.35,.55],e);curl(K,s,25)}}else relax(K,.15)}
+  if(c.open){for(const s of ['l','r']){const g=s==='l'?1:-1;A(K,s,[.95*g,-.25,.25],[.75*g,.35,.55],e);curl(K,s,25)}}
+  else if(c.hand){for(const sd of ['l','r'])handTo(K,sd,c.hand,e)}
+  else if(c.up2){for(const s of ['l','r']){const g=s==='l'?1:-1;A(K,s,[.3*g,.9,.15],[-.55*g,.95,.2],e);curl(K,s,20)}}
+  else relax(K,.15)}
 /* ── 스텝 터치: 옆으로 한 발 디디고 다른 발을 붙임(두 박에 한 쪽). w 걸음 폭, arms 'clap'|'swing'|'point'|'relax', bo 무릎 튕김 */
 const STEP={A:{w:1.1,arms:'clap',bo:.35},B:{w:1.2,arms:'swing',bo:.35},C:{w:1.1,arms:'point',bo:.35},D:{w:.9,arms:'relax',bo:.8}};
 function step(K,t,P,v,e){const c=STEP[v]||STEP.A,beat=1/(1.1*(P.speed||1.55)),u=t/beat,k=Math.floor(u/2),f=(u/2)%1,side=k%2?-1:1;

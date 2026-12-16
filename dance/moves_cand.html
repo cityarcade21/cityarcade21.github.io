@@ -18,7 +18,7 @@ canvas{position:absolute;left:0;top:0}
 const Q=new URLSearchParams(location.search),who=Q.get('who')||'kay',file=Q.get('file')||'hero_game.json';
 const INFO={wave:['몸 웨이브',35,['기본 (2박에 한 번)','크고 느리게 (4박)','작고 빠르게 (매 박)','거꾸로 (아래→위)']],
  circle:['골반 돌리기',15,['작은 원 (2박)','큰 원 + 두 손 위로','8자 (4박)','깊게 앉아 원 (2박)']],
- shimmy:['어깨 털기',20,['서서 털기','상체 숙여 털기','내려갔다 올라오며','팔 벌리고 털기']],
+ shimmy:['어깨 털기',20,['서서 털기','팔 벌리고 털기','상체 숙여 털기','손 허리 옆','내려갔다 올라오며 팔 벌림','두 손 머리 위']],
  step:['스텝 터치',10,['손뼉','팔 흔들기','손가락 위로 찌르기','무릎 튕기기']],
  flip:['헤어 플립',15,['오른손 (2박)','좌우 번갈아','두 손 같이','크고 느리게 (4박)']]};
 let kind=Q.get('k')||'wave',one=Q.get('one'),N=one?1:4,VS=one?[one]:['A','B','C','D'];
@@ -26,7 +26,7 @@ if(one){document.body.style.width='390px';document.getElementById('bg').innerHTM
 const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(devicePixelRatio);R.setSize(390*N,844);R.outputEncoding=THREE.sRGBEncoding;R.setScissorTest(true);document.body.appendChild(R.domElement);
 const cams=[],scenes=[],Ks=[];
 function labels(){document.querySelectorAll('.lb').forEach(x=>x.remove());const I=INFO[kind];document.getElementById('ttl').textContent=one?I[0]:I[0]+' — 후보 A·B·C·D';
-  VS.forEach((n,i)=>{const d=document.createElement('div');d.className='lb';d.style.left=(i*390)+'px';d.innerHTML=`<b>${n}</b><span>${I[2]['ABCD'.indexOf(n)]}</span>`;document.body.appendChild(d)});
+  VS.forEach((n,i)=>{const d=document.createElement('div');d.className='lb';d.style.left=(i*390)+'px';d.innerHTML=`<b>${n}</b><span>${I[2]['ABCDEF'.indexOf(n)]}</span>`;document.body.appendChild(d)});
   for(const K of Ks)K.root.rotation.y=(+(Q.get('view')||I[1]))*Math.PI/180}
 Dance.load(who,file).then(M=>{for(let i=0;i<N;i++){const sc=new THREE.Scene();sc.add(new THREE.AmbientLight(0xffffff,.55));const dl=new THREE.DirectionalLight(0xffffff,.7);dl.position.set(4,10,8);sc.add(dl);
   const rim=new THREE.DirectionalLight(0xff5fd0,.5);rim.position.set(-6,6,-8);sc.add(rim);
