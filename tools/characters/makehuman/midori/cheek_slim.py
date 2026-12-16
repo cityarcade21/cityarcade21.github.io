@@ -1,0 +1,17 @@
+# 광대뼈를 갸름하게: 광대 높이(눈 아래)의 얼굴 옆쪽 점을 가운데로 당긴다. 머리카락 등 다른 조각도 같이 옮겨 틈이 안 생김
+# python3 cheek_slim.py <폴더(base.json)> <출력폴더> <단계 1~10>   (1단계마다 광대 폭 약 3% 줄어듦. 환경값 STEP=0.03)
+import json, os, sys
+import numpy as np
+D, OUT, LV = sys.argv[1], sys.argv[2], float(sys.argv[3]); K = LV * float(os.environ.get('STEP', 0.03))
+os.makedirs(OUT, exist_ok=True); M = json.load(open(D + '/base.json'))
+E = np.array(next(m for m in M['meshes'] if m['name'] == 'eyes')['pos'], float).reshape(-1, 3); ey = E[:, 1].mean(); ez = E[:, 2].max()
+sm = lambda t: (lambda u: u * u * (3 - 2 * u))(np.clip(t, 0, 1))
+for m in M['meshes']:
+    P = np.array(m['pos'], float); shp = P.shape; P = P.reshape(-1, 3); ax = np.abs(P[:, 0]); y = P[:, 1]; z = P[:, 2]
+    w = np.exp(-((y - (ey - 0.42)) / 0.4) ** 2) * sm((ax - 0.25) / 0.3) * sm((z - (ez - 1.3)) / 0.4) * (1 - sm((ax - 0.9) / 0.5))
+    if m['name'] == 'hair': w = w * (1 - sm((ax - 0.75) / 0.3))          # 얼굴에서 먼 바깥 머리는 그대로
+    P[:, 0] *= 1 - K * w; P[:, 2] -= 0.35 * K * w * sm((ax - 0.35) / 0.25)   # 옆으로 줄이면서 살짝 뒤로(앞에서 봐도 옆에서 봐도 들어감)
+    m['pos'] = np.round(P.reshape(shp), 4).tolist()
+json.dump(M, open(OUT + '/base.json', 'w'), separators=(',', ':'))
+for f in os.listdir(D):
+    if f.endswith(('.jpg', '.png')) and not os.path.lexists(OUT + '/' + f): os.symlink(os.path.realpath(D + '/' + f), OUT + '/' + f)
