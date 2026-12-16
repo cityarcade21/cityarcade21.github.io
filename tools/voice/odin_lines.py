@@ -5,6 +5,7 @@
 # 변환(할아버지 효과: 낮춤·떨림, 바로 mp3로 바꾸면 LAME이 멈추는 파일이 있어 s16 wav를 거침): for f in 출력폴더/*.wav; do n=$(basename ${f%.wav}); ffmpeg -i $f -af 'asetrate=24000*0.84,aresample=24000,atempo=1.08,vibrato=f=6.5:d=0.22,highpass=f=120,lowpass=f=4200,aformat=sample_fmts=s16' -ac 1 -ar 24000 fx/$n.wav; ffmpeg -i fx/$n.wav -b:a 40k sfx/odin/$n.mp3; done
 import sys,re,json,numpy as np,soundfile as sf
 from kokoro_onnx import Kokoro
+import os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from frag import speak   # 자음 조각(Sh·W...wait) 바로 읽기, frag.py
 md,M,O=sys.argv[1:4];ONLY=set(sys.argv[4:]);L={};key=None
 for ln in open(md,encoding='utf-8'):
   m=re.match(r'^## .* (\w+) \(\d+\)',ln)
@@ -17,6 +18,6 @@ for key,arr in L.items():
   for idx,t in enumerate(arr):
     name=f'{key}_{idx}'
     if ONLY and name not in ONLY: continue
-    a,sr=k.create(t,voice='bm_daniel',speed=0.78,lang='en-us')
+    a,sr=speak(k,t,voice='bm_daniel',speed=0.78,lang='en-us')
     sf.write(f'{O}/{name}.wav',np.concatenate([a,np.zeros(int(sr*.1),dtype=a.dtype)]),sr);n+=1
 print('made',n,{k_:len(v) for k_,v in L.items()})

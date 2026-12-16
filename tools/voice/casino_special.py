@@ -9,6 +9,7 @@
 #  → casino/voice/<sv>/<slug>.mp3 (slug 규칙은 index.html hVoice와 같음. 있는 파일은 건너뜀, ffmpeg·node 필요). ch를 주면 그 사람만
 import sys,re,json,os,subprocess,soundfile as sf
 from kokoro_onnx import Kokoro
+import os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from frag import speak   # 자음 조각(Sh·W...wait) 바로 읽기, frag.py
 html,M,O=sys.argv[1:4];ONLY=set(sys.argv[4:]);src=open(html,encoding='utf-8').read()
 def cut(a,b):i=src.index(a);return src[i:src.index(b,i)]
 js='const CAST={};'+(cut('const SPECIAL=[','// the guest-role friends')+cut('const DLN_BJ=','let lastV=0')+cut('const HWORD=','const hVC=')+cut('const DRINKS=','const MIA_V='))
@@ -33,7 +34,7 @@ for ch,v,L in d['S']:
     f=f'{O}/{v}/{slug(t)}.mp3'
     if os.path.exists(f):continue
     vv,sp,lg=VX[v] if v in VX else (v,1.0,'en-gb' if v[0]=='b' else 'en-us')
-    a,sr=k.create(t,voice=vv,speed=sp,lang=lg);w=f[:-4]+'.wav';sf.write(w,a,sr)
+    a,sr=speak(k,t,voice=vv,speed=sp,lang=lg);w=f[:-4]+'.wav';sf.write(w,a,sr)
     if v in FX:subprocess.run(['ffmpeg','-loglevel','error','-y','-i',w,'-af',FX[v],'-ac','1','-ar','24000',w[:-4]+'_fx.wav'],check=True);os.replace(w[:-4]+'_fx.wav',w)
     subprocess.run(['ffmpeg','-loglevel','error','-y','-i',w,'-ac','1','-ar','24000','-b:a','40k',f],check=True);os.remove(w);n+=1
 print('ok',n)

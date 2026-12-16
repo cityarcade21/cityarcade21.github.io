@@ -2,6 +2,7 @@
 # 실행: ./venv/bin/python casino_crime.py casino 모델폴더 casino/voice   (준비는 kay_lines.py 머리말과 같음, ffmpeg 필요)
 import sys,re,json,os,subprocess,soundfile as sf
 from kokoro_onnx import Kokoro
+import os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from frag import speak   # 자음 조각(Sh·W...wait) 바로 읽기, frag.py
 D,M,O=sys.argv[1:4];js=open(D+'/crime.js',encoding='utf-8').read();html=open(D+'/index.html',encoding='utf-8').read()
 i=js.index('const CRL={');L={m.group(1):json.loads(m.group(2)) for m in re.finditer(r'(\w+):(\[[^\]]*\])',js[i:js.index('};',i)])}
 i=js.index('const CRV={');V=dict(re.findall(r"(\w+):'(\w+)'",js[i:js.index('};',i)]))
@@ -14,6 +15,6 @@ for v,T in jobs:
   for t in dict.fromkeys(T):
     f=f'{O}/{v}/{slug(t)}.mp3'
     if os.path.exists(f):continue
-    a,sr=k.create(t,voice=v,speed=1.0,lang='en-gb' if v[0]=='b' else 'en-us');w=f[:-4]+'.wav';sf.write(w,a,sr)
+    a,sr=speak(k,t,voice=v,speed=1.0,lang='en-gb' if v[0]=='b' else 'en-us');w=f[:-4]+'.wav';sf.write(w,a,sr)
     subprocess.run(['ffmpeg','-loglevel','error','-y','-i',w,'-ac','1','-ar','24000','-b:a','40k',f],check=True);os.remove(w)
 print('ok')
