@@ -14,7 +14,7 @@ for n in range(len(L)):
     if a.ndim > 1: a = a.mean(1)
     if sr != SR: a = np.interp(np.arange(int(len(a) * SR / sr)) * sr / SR, np.arange(len(a)), a)
     i = int(LS[n] * SR); mix[i:i + len(a)] += a * 0.9
-    L[n].append(len(a) / SR)
+    L[n].append(len(a) / SR); L[n].append(a)
 rng = np.random.default_rng(3)
 def noise(sec): return rng.standard_normal(int(sec * SR))
 def lowpass(x, k): return np.convolve(x, np.ones(k) / k, 'same')
@@ -46,11 +46,33 @@ def subs(d, en, ko):
     for l, f, h in [(l, FE, 62) for l in le] + [(None, None, 22)] + [(l, FK, 58) for l in lk]:
         if l: d.text((475 - d.textlength(l, font=f) / 2, y), l, font=f, fill='white', stroke_width=5, stroke_fill='black')
         y += h
+# 긴 자막은 두 장으로 나눔(극장12 사용자 "이렇게 긴 자막은 2개로 나눠서", 시안 확정): 나누는 시각 = 목소리에서 앞 문장이 끝난 쉼(가운데에 가장 가까운 조용한 틈)
+SPLIT = {int(k): v for k, v in json.loads(os.environ.get('SPLIT', json.dumps({3: [["Because we laughed?", "우리가 웃어서?"], ["She knelt! It was funny!", "걔가 무릎 꿇었잖아! 웃겼다고!"]]}))).items()}
+def gap(a, frac):
+    w = int(0.02 * SR); e = np.array([np.abs(a[i:i + w]).mean() for i in range(0, len(a) - w, w)]); q = e < e.max() * 0.05
+    best, bi = None, None
+    i = 0
+    while i < len(q):
+        if q[i]:
+            j = i
+            while j < len(q) and q[j]: j += 1
+            if j - i >= 5 and i > 0 and j < len(q):
+                c = (i + j) / 2 * w / SR; d = abs(c / (len(a) / SR) - frac)
+                if best is None or d < best: best, bi = d, c
+            i = j
+        else: i += 1
+    return bi if bi is not None else frac * len(a) / SR
+CARDS = []   # (시작, 끝, 영어, 한국어)
+for n, (_, _, en, du, a) in enumerate(L):
+    if n in SPLIT:
+        p1, p2 = SPLIT[n]; g = gap(a, len(p1[0]) / (len(p1[0]) + len(p2[0]))); print('split', n, round(LS[n] + g, 2))
+        CARDS += [(LS[n] - 0.1, LS[n] + g, p1[0], p1[1]), (LS[n] + g, LS[n] + du + 0.4, p2[0], p2[1])]
+    else: CARDS.append((LS[n] - 0.1, LS[n] + du + 0.4, en, KO[n]))
 fr = []
 for j in range(4): fr += sorted(glob.glob(f'{D}/q{j}_*.png'), key=lambda p: int(p.rsplit('_', 1)[1][:-4]))
 for k, p in enumerate(fr):
     tt = k / FPS; im = Image.open(p).convert('RGB'); d = ImageDraw.Draw(im)
-    for n, (_, _, en, du) in enumerate(L):
-        if LS[n] - 0.1 <= tt < LS[n] + du + 0.4: subs(d, en, KO[n])
+    for s0, s1, en, ko in CARDS:
+        if s0 <= tt < s1: subs(d, en, ko)
     im.save(f'{O}/f_{k:05d}.png')
 print(len(fr), 'frames')
