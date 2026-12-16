@@ -29,17 +29,28 @@ mix = mix[:int(SR * DUR)]; mix *= 0.95 / max(1e-6, np.abs(mix).max())
 fi = np.minimum(1, np.arange(len(mix)) / (0.3 * SR)); fo = np.minimum(1, (len(mix) - np.arange(len(mix))) / (0.6 * SR)); mix *= fi * fo
 sf.write(O + '/audio.wav', mix, SR)
 # 자막
-fb = '/usr/share/fonts/truetype/nanum/NanumGothicBold.ttf'; FE = ImageFont.truetype(fb, 58); FK = ImageFont.truetype(fb, 54)
-def cap(d, y, txt, f, down=False):   # 길면 두 줄: 영어는 위로, 한국어(down)는 아래로 늘림(극장10: 둘 다 두 줄이면 겹쳤음)
-    w = d.textlength(txt, font=f)
-    if w > 980:
-        ws = txt.split(' '); h = len(ws) // 2; y0 = y if down else y - 64; cap(d, y0, ' '.join(ws[:h]), f); cap(d, y0 + 64, ' '.join(ws[h:]), f); return
-    d.text(((1080 - w) / 2, y), txt, font=f, fill='white', stroke_width=5, stroke_fill='black')
+fb = '/usr/share/fonts/truetype/nanum/NanumGothicBold.ttf'; FE = ImageFont.truetype(fb, 54); FK = ImageFont.truetype(fb, 50)
+# 자막은 릴스 글자 안전 영역 안(극장10 사용자 "릴스영역확인"): y 250~1550, 아래쪽 x 60~890 → 가운데 x 475, 폭 800, 아래 끝 1530. 두 줄이면 길이를 고르게
+def wrap(d, txt, f, mw=800):
+    ls, cur = [], ''
+    for w in txt.split(' '):
+        t = (cur + ' ' + w).strip()
+        if d.textlength(t, font=f) <= mw or not cur: cur = t
+        else: ls.append(cur); cur = w
+    ls.append(cur)
+    if len(ls) == 2:
+        ws = txt.split(' '); k = min(range(1, len(ws)), key=lambda k: max(d.textlength(' '.join(ws[:k]), font=f), d.textlength(' '.join(ws[k:]), font=f))); ls = [' '.join(ws[:k]), ' '.join(ws[k:])]
+    return ls
+def subs(d, en, ko):
+    le, lk = wrap(d, en, FE), wrap(d, ko, FK); y = 1530 - (len(le) * 62 + 22 + len(lk) * 58)
+    for l, f, h in [(l, FE, 62) for l in le] + [(None, None, 22)] + [(l, FK, 58) for l in lk]:
+        if l: d.text((475 - d.textlength(l, font=f) / 2, y), l, font=f, fill='white', stroke_width=5, stroke_fill='black')
+        y += h
 fr = []
 for j in range(4): fr += sorted(glob.glob(f'{D}/q{j}_*.png'), key=lambda p: int(p.rsplit('_', 1)[1][:-4]))
 for k, p in enumerate(fr):
     tt = k / FPS; im = Image.open(p).convert('RGB'); d = ImageDraw.Draw(im)
     for n, (_, _, en, du) in enumerate(L):
-        if LS[n] - 0.1 <= tt < LS[n] + du + 0.4: cap(d, 1540, en, FE); cap(d, 1630, KO[n], FK, True)
+        if LS[n] - 0.1 <= tt < LS[n] + du + 0.4: subs(d, en, KO[n])
     im.save(f'{O}/f_{k:05d}.png')
 print(len(fr), 'frames')
