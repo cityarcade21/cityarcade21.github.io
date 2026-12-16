@@ -4,5 +4,17 @@
       "Read(./lib/three.min.js)",
       "Read(./tools/characters/source/**)"
     ]
+  },
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/scope_guard.sh\""
+          }
+        ]
+      }
+    ]
   }
 }
