@@ -1407,3 +1407,4 @@
 - (0.472) 2026-12-16 배포: 세리나·케이·베스 댄스와 Room1009의 HERO TEE(mh246, Superman Tshirt) 옷 전부 삭제(사용자 요청)
 - 2026-12-16 목소리: frag.py가 늘여 쓴 감탄사(Brrr·Grrr·Shhhh·Hmmmm·Zzzzz 등)도 소리로 읽게 고침('Brrr'를 비알알알로 읽던 오류). 스킬 voice-fragment·voice-check에 반영
 - 2026-12-16 목소리 스크립트 15개를 speak()로 연결(PO9 브랜치 것 가져옴), 검사 도구 asr_check.py·vo_check.py(세리나케이6 것) 가져옴, CLAUDE.md 한 줄. 도구만 바뀌어 사이트 버전은 그대로
+- 2026-12-16 어려운 일 25: CLAUDE.md 어려운 일 세션 주소를 25(session_01CejgdBoodsoMsEmcwyiT7H)로 바꿈. 미도리 게임 넣기 작업물은 브랜치 claude/midori-game-hard25에 둠(사용자가 미도리 세션이 직접 하기로 해서 배포하지 않음)
