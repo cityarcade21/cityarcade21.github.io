@@ -1472,3 +1472,4 @@
 - 가슴 스킬 2: 사용자 선택 베스 D(outfits/bess_bust_D.json)·세리나 D(ember/looks/bust_D.json = ember.json 가슴 값만 K F 크게판으로 바꾼 것). 딥다크(witch/bust_cands_kf.json, 몸 설정 가슴 값 바꿔 다시 조립, 사진은 skin_base.jpg)·픽시(pixie/bust_cands_kf.json, cfg_v33 다시 조립+mannequin, 뒷손질 단계는 빠진 근사판) 후보 시안 보냄
 - (0.482) 2026-12-17 배포: 가슴 스킬 2 도구·문서(가슴 스킬 SKILL.md·ideal.md, kmorph.py·kmorph_nn.py, 베스·세리나·딥다크·픽시 가슴 값). 게임 화면 변화 없음
 - 2026-12-16 댄스게임12: 어깨 털기에서 D(손 허리 옆) 뺌, B 팔 벌리고만
+- (0.483) 2026-12-17 배포: 댄스게임12 어깨 털기 손 허리 옆(D) 뺌(앞 요청 02f5894f 내용 포함)
