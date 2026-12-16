@@ -38,14 +38,24 @@ const relax=(K,k)=>{for(const s of ['l','r']){const g=s==='l'?1:-1;A(K,s,[.22*g,
 const curl=(K,sd,deg)=>{const B=K.B;if(!B['pinky_01_'+sd])return;const ax=va.copy(B['pinky_01_'+sd].position).sub(B['index_01_'+sd].position).normalize(),g=sd==='l'?1:-1;
   for(const f of ['index','middle','ring','pinky'])for(const j of ['01','02','03']){const fb=B[f+'_'+j+'_'+sd];if(fb)fb.quaternion.setFromAxisAngle(ax,g*deg*D)}};
 
+/* 손을 골반에 대기(골반 기준 자리라 골반을 따라 움직임): h = {t:[옆,위,앞] 골반 뼈 기준 모델 단위(왼손 기준, 오른손은 옆을 뒤집음), p:[팔꿈치 방향], f:[손끝 방향(몸 기준)], cu 손가락 굽힘(도)} */
+const _S=new T.Vector3(),_E=new T.Vector3(),_H=new T.Vector3(),_T=new T.Vector3(),_N=new T.Vector3(),_P=new T.Vector3(),_ri=new T.Quaternion();
+function handTo(K,sd,h,e){const B=K.B,g=sd==='l'?1:-1;K.root.updateMatrixWorld(true);B['upperarm_'+sd].getWorldPosition(_S);B['lowerarm_'+sd].getWorldPosition(_E);B['hand_'+sd].getWorldPosition(_H);
+  const L1=_S.distanceTo(_E),L2=_E.distanceTo(_H);B.pelvis.localToWorld(_T.set(g*h.t[0],h.t[1],h.t[2]));
+  _N.subVectors(_T,_S);const Dd=Math.min(_N.length(),(L1+L2)*.999);_N.normalize();const a=(L1*L1-L2*L2+Dd*Dd)/(2*Dd),hh=Math.sqrt(Math.max(0,L1*L1-a*a));
+  const rq=K.root.getWorldQuaternion(new T.Quaternion());_P.set(g*h.p[0],h.p[1],h.p[2]).applyQuaternion(rq);_P.addScaledVector(_N,-_P.dot(_N)).normalize();
+  _E.copy(_S).addScaledVector(_N,a).addScaledVector(_P,hh);_T.copy(_S).addScaledVector(_N,Dd);_ri.copy(rq).invert();
+  const d1=_H.subVectors(_E,_S).applyQuaternion(_ri),u1=[d1.x,d1.y,d1.z];const d2=_H.subVectors(_T,_E).applyQuaternion(_ri),u2=[d2.x,d2.y,d2.z];
+  Dance.aim(K,'upperarm_'+sd,'lowerarm_'+sd,u1,e);Dance.aim(K,'lowerarm_'+sd,'hand_'+sd,u2,e);
+  if(h.f&&B['middle_01_'+sd])Dance.aim(K,'hand_'+sd,'middle_01_'+sd,[g*h.f[0],h.f[1],h.f[2]],e);curl(K,sd,h.cu==null?12:h.cu)}
 /* ── 몸 웨이브: 머리→가슴→허리→골반→무릎 차례로 앞으로 밀었다 들어가는 물결. dl 마디 사이 늦음(박 비율), per 한 번에 드는 박 수, amp 크기, kn 무릎 굽힘, up 거꾸로(아래→위) */
 const WAVE={A:{per:2,amp:.75,dl:.11,kn:.9,hip:.75},B:{per:4,amp:1.05,dl:.1,kn:1.6,hip:1},C:{per:1,amp:.55,dl:.13,kn:.6,hip:.6},D:{per:2,amp:.75,dl:.11,kn:.9,hip:.75,up:1}};
 function wave(K,t,P,v,e){const c=WAVE[v]||WAVE.A,beat=1/(1.1*(P.speed||1.55)),ph=t/(c.per*beat)*PI2,dir=c.up?-1:1;
   const z=i=>c.amp*S(ph-dir*i*c.dl*PI2*(c.up?1:1)+(c.up?Math.PI:0)),aw=[.35,.9,1,.8,.55];   // 마디: 0 머리 1 가슴 2 허리 3 골반 4 무릎
-  const zH=z(0)*aw[0]*e,zC=z(1)*aw[1]*e,zW=z(2)*aw[2]*e,zP=z(3)*aw[3]*c.hip*e,kq=.5+.5*S(ph-dir*4*c.dl*PI2+(c.up?Math.PI:0));
+  const u=c.upk==null?1:c.upk,zH=z(0)*aw[0]*u*e,zC=z(1)*aw[1]*u*e,zW=z(2)*aw[2]*(1+u)/2*e,zP=z(3)*aw[3]*c.hip*e,kq=.5+.5*S(ph-dir*4*c.dl*PI2+(c.up?Math.PI:0));
   const sway=.12*S(ph/2)*e,drop=-(.25+c.kn*.55*kq)*e;
   torso(K,{x:sway,y:drop,z:zP,pt:-(c.tl||.35)*zP},[{x:sway*.6,z:zW},{x:sway*.3,z:zC},{x:0,z:zC*.6+zH*.4},{}],{p:-.25*(zC-zW),y:0,r:.04*S(ph/2)*e});
-  legs(K);relax(K,.04*S(ph-dir*1.5*c.dl*PI2))}
+  legs(K);if(c.hand){for(const sd of ['l','r'])handTo(K,sd,c.hand,e)}else relax(K,.04*S(ph-dir*1.5*c.dl*PI2))}
 /* ── 골반 돌리기: 골반으로 원(8자)을 그리고 가슴은 거의 제자리. r 옆 폭, f 앞뒤 폭, per 한 바퀴 박 수, sq 무릎, eight 8자, arms 'hip'|'up2'|'relax' */
 const CIRC={A:{per:2,r:.45,f:.35,sq:.5,arms:'relax'},B:{per:4,r:.75,f:.55,sq:.8,arms:'up2'},C:{per:4,r:.6,f:.45,sq:.6,eight:1,arms:'relax'},D:{per:2,r:.6,f:.45,sq:1.8,arms:'relax'}};
 function circle(K,t,P,v,e){const c=CIRC[v]||CIRC.A,beat=1/(1.1*(P.speed||1.55)),ph=t/(c.per*beat)*PI2;
