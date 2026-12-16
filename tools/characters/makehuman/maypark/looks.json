@@ -888,7 +888,7 @@
    "MIDK": 0.35
   }
  },
- "JB": {
+ "LA": {
   "sex": "female",
   "eth": {
    "caucasian": 1
@@ -949,157 +949,8 @@
    "arms/l-upperarm-fat-decr": 0.5,
    "arms/r-upperarm-fat-decr": 0.5,
    "arms/l-lowerarm-fat-decr": 0.4,
-   "arms/r-lowerarm-fat-decr": 0.4
-  },
-  "bust": {
-   "TX": 0.25,
-   "TY": 0.06,
-   "RX": 0.95,
-   "RYU": 0.95,
-   "RYD": 0.75,
-   "H": 0.5,
-   "RO": 0.9,
-   "MIDK": 0.35
-  },
-  "jaw": 0.2
- },
- "JC": {
-  "sex": "female",
-  "eth": {
-   "caucasian": 1
-  },
-  "age": 0.53,
-  "mus": 0.05,
-  "wt": -0.05,
-  "cm": 165,
-  "skingrp": "young",
-  "nohairpaint": 1,
-  "hair": "long01",
-  "hairc": [
-   100,
-   66,
-   44
-  ],
-  "pat": "ombre",
-  "top": [
-   150,
-   72,
-   170
-  ],
-  "trim": [
-   214,
-   52,
-   70
-  ],
-  "pants": [
-   178,
-   190,
-   206
-  ],
-  "knot": [
-   96,
-   150,
-   222
-  ],
-  "hat": null,
-  "beard": {
-   "s": "none"
-  },
-  "cloth": 1,
-  "cloth_flat": 8,
-  "cloth_off": 0.1,
-  "shoes": [
-   "shoes04",
-   [
-    236,
-    232,
-    226
-   ]
-  ],
-  "hoops": 1,
-  "name": "확정 조합(가슴D·몸매D·얼굴D)",
-  "targets": {
-   "torso/measure-shoulder-dist-decr": 0.5,
-   "torso/torso-vshape-decr": 0.4,
-   "arms/l-upperarm-fat-decr": 0.5,
-   "arms/r-upperarm-fat-decr": 0.5,
-   "arms/l-lowerarm-fat-decr": 0.4,
-   "arms/r-lowerarm-fat-decr": 0.4
-  },
-  "bust": {
-   "TX": 0.25,
-   "TY": 0.06,
-   "RX": 0.95,
-   "RYU": 0.95,
-   "RYD": 0.75,
-   "H": 0.5,
-   "RO": 0.9,
-   "MIDK": 0.35
-  },
-  "jaw": 0.35
- },
- "JD": {
-  "sex": "female",
-  "eth": {
-   "caucasian": 1
-  },
-  "age": 0.53,
-  "mus": 0.05,
-  "wt": -0.05,
-  "cm": 165,
-  "skingrp": "young",
-  "nohairpaint": 1,
-  "hair": "long01",
-  "hairc": [
-   100,
-   66,
-   44
-  ],
-  "pat": "ombre",
-  "top": [
-   150,
-   72,
-   170
-  ],
-  "trim": [
-   214,
-   52,
-   70
-  ],
-  "pants": [
-   178,
-   190,
-   206
-  ],
-  "knot": [
-   96,
-   150,
-   222
-  ],
-  "hat": null,
-  "beard": {
-   "s": "none"
-  },
-  "cloth": 1,
-  "cloth_flat": 8,
-  "cloth_off": 0.1,
-  "shoes": [
-   "shoes04",
-   [
-    236,
-    232,
-    226
-   ]
-  ],
-  "hoops": 1,
-  "name": "확정 조합(가슴D·몸매D·얼굴D)",
-  "targets": {
-   "torso/measure-shoulder-dist-decr": 0.5,
-   "torso/torso-vshape-decr": 0.4,
-   "arms/l-upperarm-fat-decr": 0.5,
-   "arms/r-upperarm-fat-decr": 0.5,
-   "arms/l-lowerarm-fat-decr": 0.4,
-   "arms/r-lowerarm-fat-decr": 0.4
+   "arms/r-lowerarm-fat-decr": 0.4,
+   "chin/chin-width-decr": 0.4
   },
   "bust": {
    "TX": 0.25,
@@ -1112,5 +963,245 @@
    "MIDK": 0.35
   },
   "jaw": 0.5
+ },
+ "LB": {
+  "sex": "female",
+  "eth": {
+   "caucasian": 1
+  },
+  "age": 0.53,
+  "mus": 0.05,
+  "wt": -0.05,
+  "cm": 165,
+  "skingrp": "young",
+  "nohairpaint": 1,
+  "hair": "long01",
+  "hairc": [
+   100,
+   66,
+   44
+  ],
+  "pat": "ombre",
+  "top": [
+   150,
+   72,
+   170
+  ],
+  "trim": [
+   214,
+   52,
+   70
+  ],
+  "pants": [
+   178,
+   190,
+   206
+  ],
+  "knot": [
+   96,
+   150,
+   222
+  ],
+  "hat": null,
+  "beard": {
+   "s": "none"
+  },
+  "cloth": 1,
+  "cloth_flat": 8,
+  "cloth_off": 0.1,
+  "shoes": [
+   "shoes04",
+   [
+    236,
+    232,
+    226
+   ]
+  ],
+  "hoops": 1,
+  "name": "확정 조합(가슴D·몸매D·얼굴D)",
+  "targets": {
+   "torso/measure-shoulder-dist-decr": 0.5,
+   "torso/torso-vshape-decr": 0.4,
+   "arms/l-upperarm-fat-decr": 0.5,
+   "arms/r-upperarm-fat-decr": 0.5,
+   "arms/l-lowerarm-fat-decr": 0.4,
+   "arms/r-lowerarm-fat-decr": 0.4,
+   "chin/chin-width-decr": 0.5,
+   "head/head-scale-vert-incr": 0.2,
+   "chin/chin-height-incr": 0.25
+  },
+  "bust": {
+   "TX": 0.25,
+   "TY": 0.06,
+   "RX": 0.95,
+   "RYU": 0.95,
+   "RYD": 0.75,
+   "H": 0.5,
+   "RO": 0.9,
+   "MIDK": 0.35
+  },
+  "jaw": 0.5
+ },
+ "LC": {
+  "sex": "female",
+  "eth": {
+   "caucasian": 1
+  },
+  "age": 0.53,
+  "mus": 0.05,
+  "wt": -0.05,
+  "cm": 165,
+  "skingrp": "young",
+  "nohairpaint": 1,
+  "hair": "long01",
+  "hairc": [
+   100,
+   66,
+   44
+  ],
+  "pat": "ombre",
+  "top": [
+   150,
+   72,
+   170
+  ],
+  "trim": [
+   214,
+   52,
+   70
+  ],
+  "pants": [
+   178,
+   190,
+   206
+  ],
+  "knot": [
+   96,
+   150,
+   222
+  ],
+  "hat": null,
+  "beard": {
+   "s": "none"
+  },
+  "cloth": 1,
+  "cloth_flat": 8,
+  "cloth_off": 0.1,
+  "shoes": [
+   "shoes04",
+   [
+    236,
+    232,
+    226
+   ]
+  ],
+  "hoops": 1,
+  "name": "확정 조합(가슴D·몸매D·얼굴D)",
+  "targets": {
+   "torso/measure-shoulder-dist-decr": 0.5,
+   "torso/torso-vshape-decr": 0.4,
+   "arms/l-upperarm-fat-decr": 0.5,
+   "arms/r-upperarm-fat-decr": 0.5,
+   "arms/l-lowerarm-fat-decr": 0.4,
+   "arms/r-lowerarm-fat-decr": 0.4,
+   "chin/chin-width-decr": 0.6,
+   "head/head-scale-vert-incr": 0.25,
+   "chin/chin-height-incr": 0.3,
+   "cheek/l-cheek-bones-incr": 0.35,
+   "cheek/r-cheek-bones-incr": 0.35
+  },
+  "bust": {
+   "TX": 0.25,
+   "TY": 0.06,
+   "RX": 0.95,
+   "RYU": 0.95,
+   "RYD": 0.75,
+   "H": 0.5,
+   "RO": 0.9,
+   "MIDK": 0.35
+  },
+  "jaw": 0.6
+ },
+ "LD": {
+  "sex": "female",
+  "eth": {
+   "caucasian": 1
+  },
+  "age": 0.53,
+  "mus": 0.05,
+  "wt": -0.05,
+  "cm": 165,
+  "skingrp": "young",
+  "nohairpaint": 1,
+  "hair": "long01",
+  "hairc": [
+   100,
+   66,
+   44
+  ],
+  "pat": "ombre",
+  "top": [
+   150,
+   72,
+   170
+  ],
+  "trim": [
+   214,
+   52,
+   70
+  ],
+  "pants": [
+   178,
+   190,
+   206
+  ],
+  "knot": [
+   96,
+   150,
+   222
+  ],
+  "hat": null,
+  "beard": {
+   "s": "none"
+  },
+  "cloth": 1,
+  "cloth_flat": 8,
+  "cloth_off": 0.1,
+  "shoes": [
+   "shoes04",
+   [
+    236,
+    232,
+    226
+   ]
+  ],
+  "hoops": 1,
+  "name": "확정 조합(가슴D·몸매D·얼굴D)",
+  "targets": {
+   "torso/measure-shoulder-dist-decr": 0.5,
+   "torso/torso-vshape-decr": 0.4,
+   "arms/l-upperarm-fat-decr": 0.5,
+   "arms/r-upperarm-fat-decr": 0.5,
+   "arms/l-lowerarm-fat-decr": 0.4,
+   "arms/r-lowerarm-fat-decr": 0.4,
+   "chin/chin-width-decr": 0.6,
+   "head/head-scale-vert-incr": 0.3,
+   "chin/chin-height-incr": 0.3,
+   "cheek/l-cheek-bones-incr": 0.35,
+   "cheek/r-cheek-bones-incr": 0.35,
+   "head/head-oval": 0.4,
+   "chin/chin-triangle": 0.2
+  },
+  "bust": {
+   "TX": 0.25,
+   "TY": 0.06,
+   "RX": 0.95,
+   "RYU": 0.95,
+   "RYD": 0.75,
+   "H": 0.5,
+   "RO": 0.9,
+   "MIDK": 0.35
+  },
+  "jaw": 0.6
  }
 }
