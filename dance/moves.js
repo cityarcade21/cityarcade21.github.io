@@ -86,7 +86,8 @@ function shimmy(K,t,P,v,e){const c=SHIM[v]||SHIM.A,q=k=>P[k]==null?.5:P[k],lp=(a
   const rtw=-yb*RC[0]*rc,rx=RC[1]*rc*s1*gate*e,rrl=RC[2]*D*rc*s1*gate*e;
   torso(K,{x:sx+rx,y:-(drop+dp+bob),z:0,pt:0,rl:-.05*sx+rrl,tw:rtw},[{x:sx*.8,z:Math.tan(ln*.4)*Lc[0]},{x:sx*.7,z:Math.tan(ln*.4)*Lc[0]+Math.tan(ln)*Lc[1]},{x:sx*.65,z:Math.tan(ln*.4)*Lc[0]+Math.tan(ln)*(Lc[1]+Lc[2])},{}],{p:-ln*.6,y:-y*.35,r:.05*sx},{y});legs(K);
   for(const s of ['l','r']){const g=s==='l'?1:-1;K.B['clavicle_'+s].quaternion.setFromAxisAngle(Y,g*y*.9)}
-  if(c.open){for(const s of ['l','r']){const g=s==='l'?1:-1;A(K,s,[.95*g,-.25,.25],[.75*g,.35,.55],e);curl(K,s,25)}}
+  if(c.open){const k=P.op??.5,mx=(a0,a1,a2)=>a0.map((x,i)=>k<.5?x+(a1[i]-x)*k*2:a1[i]+(a2[i]-a1[i])*(k-.5)*2);   // op 0 팔 내려 살짝 벌림 · .5 예전(어깨 아래로 벌림) · 1 어깨 높이로 활짝(2026-12-16 댄스게임12 사용자 "팔오픈정도도 랜덤")
+    for(const s of ['l','r']){const g=s==='l'?1:-1;A(K,s,mx([.45*g,-.85,.3],[.95*g,-.25,.25],[.97*g,.12,.2]),mx([.2*g,-.45,.85],[.75*g,.35,.55],[.85*g,.5,.15]),e);curl(K,s,25)}}
   else if(c.hand){for(const sd of ['l','r'])handTo(K,sd,c.hand,e)}
   else if(c.up2){for(const s of ['l','r']){const g=s==='l'?1:-1;A(K,s,[.3*g,.9,.15],[-.55*g,.95,.2],e);curl(K,s,20)}}
   else relax(K,.15)}
