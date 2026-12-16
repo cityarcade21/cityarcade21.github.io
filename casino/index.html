@@ -347,8 +347,8 @@ body.fp #bHands{top:38%}
 <script src="../lib/three.min.js"></script>
 <script src="../lib/GLTFLoader.js"></script>
 <script src="../chars/face_expr.js?v=1"></script>
-<script src="kay.js?v=13"></script>
-<script src="vip.js?v=4"></script>
+<script src="kay.js?v=15"></script>
+<script src="vip.js?v=5"></script>
 <script src="dealer_shape.js"></script>
 <script src="meshopt_decoder.js"></script>
 <script src="sound.js?v=2"></script>
@@ -473,12 +473,16 @@ const tBack=(t,dx,dz)=>dx*Math.sin(t.r)+dz*Math.cos(t.r)<0;// behind the dealer,
 // VIP (any old VIPS). Friends left over are guests (they take regular guests' places), so all 8 come every visit. Kay is the player, so not here.
 // CAST.<role> = friend id, or null = the old person (CAST.vipOld: a fixed old VIP id). Test: ?cast=bj:jack,bac:pixie,hold:oak,bar:bess,vip:navis
 // (old people: bj:dealer, bar:mia, vip:vance = a VIPS id; roles not named are random). ?special=jack,pixie = those as guests
-const CAST_IDS=['jack','blackred','pixie','navis','deepdark','ember','oak','bess'];
+const CAST_IDS=['jack','blackred','pixie','navis','deepdark','ember','oak','bess','odin'];// odin 올드킹: 카지노에만(2026-12-15 사용자 선택, 손님·VIP)
+const VIP_OK=['deepdark','oak','navis','odin'];// VIP 자리에는 이 셋만(2026-12-15 사용자 요청)
+const DEAL_OK=['ember','bess','navis'],DEAL_SL=['bj','bac','hold'];// 딜러 자리(블랙잭·바카라·홀덤)에는 세리나·베스·네이비스만(2026-12-15 사용자 요청), 남은 사람이 없을 때만 예전 딜러
 const CAST={guest:[],bj:null,bac:null,hold:null,bar:null,vip:null,vipOld:null};{const Q=new URLSearchParams(location.search),fix={},taken=new Set(),SL=['bj','bac','hold','bar','vip'];
  (Q.get('cast')||'').split(',').forEach(s=>{const[r,c]=s.split(':');if(!c)return;if(r==='guest'||r==='g'){if(CAST_IDS.includes(c)&&!taken.has(c)){taken.add(c);CAST.guest.push(c)}return}
-  if(!SL.includes(r)||r in fix)return;if(CAST_IDS.includes(c)){if(taken.has(c))return;taken.add(c);fix[r]=c}else{fix[r]=null;if(r==='vip'&&VIPS.some(v=>v.id===c))CAST.vipOld=c}});
+  if(!SL.includes(r)||r in fix)return;if(r==='vip'&&!VIP_OK.includes(c))return;if(DEAL_SL.includes(r)&&!DEAL_OK.includes(c))return;if(CAST_IDS.includes(c)){if(taken.has(c))return;taken.add(c);fix[r]=c}else{fix[r]=null;if(r==='vip'&&VIPS.some(v=>v.id===c))CAST.vipOld=c}});
  (Q.get('special')||'').split(',').forEach(c=>{if(CAST_IDS.includes(c)&&!taken.has(c)){taken.add(c);CAST.guest.push(c)}});
  for(const r of SL)if(r in fix)CAST[r]=fix[r];
+ if(!('vip' in fix)){const free=VIP_OK.filter(c=>!taken.has(c));if(free.length){CAST.vip=free[Math.random()*free.length|0];taken.add(CAST.vip)}fix.vip=CAST.vip}
+ for(const r of DEAL_SL.filter(r=>!(r in fix)).sort(()=>Math.random()-.5)){const free=DEAL_OK.filter(c=>!taken.has(c));if(free.length){CAST[r]=free[Math.random()*free.length|0];taken.add(CAST[r])}fix[r]=CAST[r]}
  for(const r of SL.filter(r=>!(r in fix)).sort(()=>Math.random()-.5)){const free=CAST_IDS.filter(c=>!taken.has(c)),k=Math.random()*(free.length+1)|0;
   if(k<free.length){CAST[r]=free[k];taken.add(free[k])}}
  for(const c of CAST_IDS)if(!taken.has(c))CAST.guest.push(c);window.__CAST=CAST}
@@ -550,10 +554,16 @@ const SPECIAL=[
   bar:["Water. Lots of it. For the roots.","Just water, please. Sparkling tickles.","Cheers, Kay. Slowly."],
   bj:{hit:["Hit. Slowly.","One more leaf. I mean card.","Another, please."],stand:["I will stay. Like a tree.","Rooted."],bust:["Timber.","Too much. Like rain in April."],win:["Ho ho. The forest provides.","Good."],lose:["Leaves fall. They grow back.","It is fine."],bj:["Twenty-one. Three hundred years of patience."],join:["Is there room for a tree?","May I sit? Carefully."],leave:["Goodbye, Kay. I need sunlight.","Back to the park."]},
   bac:{bet:["Banker. It feels old and steady.","Player. Like Pixie would.","A tie. Balance."],win:["Ho ho. The forest provides.","Good."],lose:["Leaves fall. They grow back.","It is fine."],join:["Is there room for a tree?"],leave:["Goodbye, Kay. I need sunlight."]},
-  hold:{think:["Hmm... let me grow on this.","Is this why I woke up? To fold?","Kay, you have a squirrel face. Bluffing."],raise:["Raise. Slowly.","Higher, like a branch."],call:["Call.","I will follow."],check:["Check."],fold:["Fold. The wind says so.","I let this one go."],allin:["All in. Three hundred years, all in."],win:["Ho ho! The forest wins.","Good hand. Good roots."],bust:["Chopped down."],join:["Deal me in. Gently."],leave:["Goodbye, Kay. I need sunlight."]}}}];
+  hold:{think:["Hmm... let me grow on this.","Is this why I woke up? To fold?","Kay, you have a squirrel face. Bluffing."],raise:["Raise. Slowly.","Higher, like a branch."],call:["Call.","I will follow."],check:["Check."],fold:["Fold. The wind says so.","I let this one go."],allin:["All in. Three hundred years, all in."],win:["Ho ho! The forest wins.","Good hand. Good roots."],bust:["Chopped down."],join:["Deal me in. Gently."],leave:["Goodbye, Kay. I need sunlight."]}}},
+ {name:'OLD KING',ch:'odin',sex:'m',sv:'odin',body:0x3a5a9a,style:'careful',L:{
+  lobby:["Kay. In my kingdom, we gambled with sheep.","So many little glowing boxes. Nobody looks up anymore.","My ravens wait outside. They do not trust this place.","Have you seen Oak? We have a bench to sit on.","Do you remember my name, Kay? Good. Say it sometimes."],
+  bar:["Mead, if you have it. Old, like me.","Something warm. My bones are older than this city.","To the old days, Kay. Cheers."],
+  bj:{hit:["Hit. Fortune favors the old.","One more. I have seen worse odds.","Another, young dealer."],stand:["I stand. Like a king.","Enough. I have lived long by knowing when."],bust:["Bah. The gods laugh.","Too greedy. Even kings forget."],win:["Ha! The old king still has it.","Victory. Write it in the songs."],lose:["Kingdoms fall. So do chips.","Hm. A small defeat."],bj:["Twenty-one. A thousand years of practice."],join:["May an old man sit?","Make room for the king."],leave:["Goodbye, Kay. My ravens are waiting.","Enough for one night."]},
+  bac:{bet:["Banker. It sounds like a royal treasurer.","Player. I was once a player.","The tie. Old kings like balance."],win:["Ha! The old king still has it.","Victory. Write it in the songs."],lose:["Kingdoms fall. So do chips.","Hm. A small defeat."],join:["Make room for the king."],leave:["Goodbye, Kay. My ravens are waiting."]},
+  hold:{think:["Hmm. Like chess. Slow.","Let me remember an old trick.","Kay, your eyes tell a story."],raise:["Raise. A king does not whisper.","Higher."],call:["Call.","I will see it."],check:["Check."],fold:["Fold. Retreat is also strategy.","I let this one go."],allin:["All in. Like the last battle."],win:["The crown returns!","Ha! Old, not finished."],bust:["Gone. Like my kingdom."],join:["Deal me in. Gently. My hands are old."],leave:["Goodbye, Kay. My ravens are waiting."]}}}];
 // the guest-role friends take a regular guest's place (same sex if there is one, else anyone), with their own name, voice and lines
 const SP={};SPECIAL.forEach(sp=>{SP[sp.ch]=sp;if(CAST.bar)sp.L.bar=sp.L.bar.filter(t=>!/\bMia\b/.test(t))});// when a friend is the bartender, not Mia: drop lines that name her
-{const used=new Set();for(const ch of CAST.guest){const sp=SP[ch];let c=GUESTS.filter(g=>g.sex===sp.sex&&!used.has(g));if(!c.length)c=GUESTS.filter(g=>!used.has(g));
+{const used=new Set();for(const ch of CAST.guest){const sp=SP[ch];let c=GUESTS.filter(g=>g.sex===sp.sex&&!used.has(g));if(!c.length)c=GUESTS.filter(g=>!used.has(g));if(!c.length)break;
   const g=c[Math.random()*c.length|0];used.add(g);Object.assign(g,{name:sp.name,v:sp.sv,sex:sp.sex,body:sp.body,style:sp.style,L:sp.L,ch:sp.ch,file:null})}}
 // own lines for a special guest: same moment (the key the generic line came from), their own words
 // 세리나표정2(2026-12-15): 특별 손님이 자기 대사를 하면 그 순간(열쇠)에 맞는 표정을 짓는다(kay.js g.face, ../chars/face_expr.js)
@@ -753,7 +763,7 @@ function vipQ(){const m=vipMeet(),Q=VIP.q.concat(VIP.qF.slice(0,m>=4?2:m>=2?1:0)
  vipBtns(a.map(([k,t],i)=>[(i+1)+'. “'+t+'”','',()=>vipAns(k,a)]))}
 function vipAns(k,a){if(vipBusy||vipMode!=='talk')return;vipBusy=true;
  [...$('vipOpts').children].forEach((b,i)=>{b.disabled=true;if(a[i][0]===k)b.className=k==='o'?'':k});
- $('vipLine').textContent='“'+pick(VIP.r[k])+'”';vipMood+=VIP.mood[k==='g'?0:k==='o'?1:2];vipBar();
+ $('vipLine').textContent='“'+pick(VIP.r[k])+'”';vipMood+=VIP.mood[k==='g'?0:k==='o'?1:2];vipBar();if(vipF.gest){const L={g:['nod','nod1','tilt'],o:['tilt','nod1','shake'],b:['shake','back']}[k];vipF.gest(L[Math.random()*L.length|0])}
  if(k==='g'){const tip=vipRand(VIP.tip,5);S.chips+=tip;save();showChips();erPop(tip)}
  setTimeout(()=>{if(vipMode!=='talk')return;
   if(vipMood>=100){const tip=VIP.fin;S.chips+=tip;save();showChips();erPop(tip);$('vipLine').textContent='“'+VIP.up+'”';
