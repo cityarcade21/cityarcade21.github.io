@@ -1408,3 +1408,4 @@
 - 2026-12-16 목소리: frag.py가 늘여 쓴 감탄사(Brrr·Grrr·Shhhh·Hmmmm·Zzzzz 등)도 소리로 읽게 고침('Brrr'를 비알알알로 읽던 오류). 스킬 voice-fragment·voice-check에 반영
 - 2026-12-16 목소리 스크립트 15개를 speak()로 연결(PO9 브랜치 것 가져옴), 검사 도구 asr_check.py·vo_check.py(세리나케이6 것) 가져옴, CLAUDE.md 한 줄. 도구만 바뀌어 사이트 버전은 그대로
 - 2026-12-16 새 인물 메이파커 후보 A~D(40세 동안, 안경·카디건) 3D 시안 도구 `tools/characters/makehuman/maypark/`, 선택 기다림
+- 2026-12-17 CLAUDE.md: 신체 사이즈는 인치로 말하기 규칙 추가. 메이파커 치수: 키 165cm, 약 45kg, 가슴 31.5·밑가슴 27.6·허리 23.6(가장 가는 곳 22.0)·엉덩이 36.2인치
