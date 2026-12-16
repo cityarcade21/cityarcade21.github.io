@@ -553,7 +553,8 @@
    "breast/breast-volume-vert-up": 0.4
   },
   "jaw": 0.5,
-  "cloth_cover": 12
+  "cloth_cover": 12,
+  "nipflat": 0.6
  },
  "LA": {
   "sex": "female",
