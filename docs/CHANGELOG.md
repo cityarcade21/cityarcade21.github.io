@@ -1414,3 +1414,4 @@
 - 2026-12-17 미도리4: 미도리 게임 모델 chars/midori/(삼각형 약 8,400, 맨몸+머리), 케이 댄스 의상 23종을 tools/fit_other.py midori로 옮김(그림은 케이 폴더 것), 댄스게임 고르기 4명(BESS·KAY·SERENA·MIDORI)
 - 2026-12-17 미도리4: Room1009에 미도리(한 벌 모델 3벌, 대사 36줄 sfx/midori/ jf_alpha), 카지노는 미도리5가 이어 함
 - 2026-12-17 미도리5: 미도리 기본 옷 = brasuit_02(검정 열린 재킷+더스티 로즈 브라+검정 슬랙스, 사용자 "기본옷 이걸로" 사진). Room1009 기본은 이 한 벌(chars/midori/brasuit_game.json), 목폴라·정장·장교복은 ?fit=로만. Room1009 문 열고 대사·목소리 확인
+- 2026-12-17 미도리5: 카지노 손님으로 미도리(CAST_IDS midori, GUEST_ONLY라 딜러·바텐더·VIP 안 됨, 손님 8자리 넘으면 섞어서 빠짐), 옷 brasuit 한 벌, 대사 SPECIAL MIDORI, 목소리 casino/voice/midori 48개(jf_alpha .9, 안 들리는 22줄은 jf_alpha 6:af_bella 4 섞음, 'Bet.'은 'I bet.'으로 읽음). 확인 ?special=midori
