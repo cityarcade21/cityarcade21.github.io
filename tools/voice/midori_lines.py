@@ -1,22 +1,28 @@
-# MIDORI 대사 목소리 만들기 (Kokoro-82M, 목소리는 환경값 VOICE·SPEED, 효과 없음. 2026-12-16 어려운 일 25 — 목소리는 사용자 선택 전 임시)
-# 대사 원본은 docs/MIDORI_LINES.md 이다(게임에 연결되기 전). 이 스크립트가 거기서 읽어 상황_번호.wav 를 만든다(번호는 0부터)
-# 준비·모델은 jack_lines.py 와 같다
-# 실행: ./venv/bin/python midori_lines.py docs/MIDORI_LINES.md 모델폴더 출력폴더 [late_2 ...]
-# 변환: for f in 출력폴더/*.wav; do ffmpeg -i $f -ac 1 -ar 24000 -b:a 40k sfx/midori/$(basename ${f%.wav}).mp3; done
-import os,sys,re,json,numpy as np,soundfile as sf
-from kokoro_onnx import Kokoro
-md,M,O=sys.argv[1:4];ONLY=set(sys.argv[4:]);L={};key=None
-for ln in open(md,encoding='utf-8'):
-  m=re.match(r'^## .* (\w+) \(\d+\)',ln)
-  if m: key=m.group(1);L[key]=[];continue
-  m=re.match(r'^\d+\. (.*?)(?: \(.*\))?\s*$',ln)
-  if m and key: L[key].append(m.group(1))
-json.dump(L,open(O+'/midori_lines.json','w'),ensure_ascii=False,indent=0)
-k=Kokoro(M+'/kokoro-v1.0.onnx',M+'/voices-v1.0.bin');n=0
-for key,arr in L.items():
-  for idx,t in enumerate(arr):
-    name=f'{key}_{idx}'
-    if ONLY and name not in ONLY: continue
-    a,sr=k.create(t,voice=os.environ.get('VOICE','af_aoede'),speed=float(os.environ.get('SPEED','1.0')),lang='en-us')
-    sf.write(f'{O}/{name}.wav',np.concatenate([a,np.zeros(int(sr*.1),dtype=a.dtype)]),sr);n+=1
-print('made',n,{k_:len(v) for k_,v in L.items()})
+# 미도리 대사·목소리(2026-12-17 미도리4). 목소리 = Kokoro jf_alpha 속도 0.9, 말씨 en-us(사용자 선택 C "일본 억양")
+# 설정: 25세 패션 디자이너, 후쿠오카 출신(어머니 일본·아버지 이탈리아), 킥복싱 10년·필라테스. 자신만만, 옷 이야기를 좋아함
+# Room1009 문 앞 대사(LINES 키별) → sfx/midori/<키>_<번호>.mp3
+# 실행: <kokoro venv>/bin/python tools/voice/midori_lines.py <모델폴더>   (있는 파일은 건너뜀, ffmpeg 필요)
+import sys,os,subprocess
+R={
+ 'word':["Midori. Remember the name, darling.","I came straight from the studio. Excuse the pins.","Is it late? I lose track of time when I sew.",
+         "Fukuoka girl in the big city. Still not tired.","Tonight I'm wearing my own design. Notice?","I was sketching. You interrupted a masterpiece.",
+         "Ten years of kickboxing. Next time, knock gently.","Black goes with everything. Especially me.","My mother says rest. My father says espresso.",
+         "New York never sleeps. Neither do I.","I measured the door. You'd fit.","Fashion week is coming. Pray for me."],
+ 'snap':["Careful. I kick harder than I look.","Don't touch the fabric.","You're wrinkling my mood.","Back off, darling.","That's not your size."],
+ 'come':["Come in. Don't step on the patterns.","Come here. Let me fix your collar.","Follow me. Quietly."],
+ 'spin':["Turn. Like this. See the line?","Every seam in place.","Runway walk. Don't blink.","Pretty, right? I made it."],
+ 'fortune':["My next collection? A secret.","Someday my name on a Paris label.","I dream in fabric.","Luck is just good tailoring."],
+ 'dance':["Watch the hips. Pilates, darling.","Rhythm is just another pattern.","Faster. I can keep up.","This is how we move in Fukuoka.",
+          "Strong legs. Ten years of kicks.","Stop staring. Just dance with me.","Feel the beat in the seams.","One more song. Then I go back to work."],
+}
+if __name__=='__main__':
+  import soundfile as sf
+  from kokoro_onnx import Kokoro
+  M=sys.argv[1];k=Kokoro(M+'/kokoro-v1.0.onnx',M+'/voices-v1.0.bin');O='sfx/midori/';os.makedirs(O,exist_ok=True)
+  for key,L in R.items():
+    for i,t in enumerate(L):
+      f=f'{O}{key}_{i}.mp3'
+      if os.path.exists(f):continue
+      a,sr=k.create(t,voice='jf_alpha',speed=.9,lang='en-us');sf.write('/tmp/_m.wav',a,sr)
+      subprocess.run(['ffmpeg','-loglevel','error','-y','-i','/tmp/_m.wav','-b:a','64k',f],check=True)
+  print('done')
