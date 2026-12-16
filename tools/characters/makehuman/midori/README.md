@@ -90,3 +90,4 @@
 ## 기타
 - Blender 4.2 LTS를 작업 환경에 설치함(`/opt/blender-4.2.23-linux-x64`, 사용자 요청). 새 세션에서는 다시 받아야 함: download.blender.org/release/Blender4.2/blender-4.2.23-linux-x64.tar.xz
 - 시안 바둑판 만드는 법·사진 각도: ../gallery/run.py, 얼굴 `../princess/face_shot.json`, 전신 `../jack/stand_shots.json`
+- **옷 울퉁불퉁 고침(2026-12-17 어려운 일 25)**: 옷을 새로 옮기거나(fit_other.py) 바꾼 뒤에는 `python3 tools/midori_cloth_smooth.py chars/midori/midori_game.json chars/midori/outfits/<옷>.json …` 한 번 → `python3 tools/midori_onepiece.py`. 같은 파일에 두 번 돌리면 조금 더 매끈해질 뿐(망가지지 않음)
