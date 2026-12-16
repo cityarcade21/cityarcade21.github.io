@@ -328,11 +328,11 @@ async function dance(c,P,f){phase='load';$('load').style.display='block';
   music(P.speed,DUR+60)}
 // 앞·뒤 돌기(토글, 다음 춤에도 이어짐)와 다음 옷(춤은 멈추지 않고 옷만 바꿈, 사용자 선택 1). 옷 순서는 목록 차례대로 돌아감
 let front=false,fitBusy=false;function paintTurn(){$('turn').textContent=front?'⟲ BACK':'⟲ FRONT'}
-/* 앞뒤 돌기 모션(2026-12-16 댄스게임10 사용자 "뒤로 돌거나 앞으로 돌 때 모션 있게"): A 부드럽게 반 바퀴 · B 한 바퀴 반 스핀 · C 콩 뛰며 · D 무릎 굽혀 기울이며. ?turn=A~D로 바꿔 봄 */
+/* 앞뒤 돌기 모션(2026-12-16 댄스게임10 사용자 "뒤로 돌거나 앞으로 돌 때 모션 있게"): A 부드럽게 반 바퀴 · B 한 바퀴 반 스핀 · C 콩 뛰며 · D 무릎 굽혀 기울이며. ?turn=A~D로 바꿔 봄, 뒤에 숫자를 붙이면 그 배수만큼 느리게(B2 = B 두 배 느리게) */
 let TST=Q.get('turn')||'B',TURN=null;const TDUR={A:.7,B:1,C:.7,D:.8};
-$('turn').addEventListener('click',()=>{front=!front;paintTurn();if(!cur)return;const a=cur.K.root.rotation.y,to=front?0:Math.PI;let d=((to-a)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI;if(Math.abs(d)<1e-3)d=Math.PI;if(TST==='B')d+=Math.sign(d)*2*Math.PI;TURN={K:cur.K,a,d,to,t:0,st:TST}});
-function turnTick(dt){const T=TURN;if(!T)return;if(!cur||cur.K!==T.K){TURN=null;return}T.t+=dt;const q=Math.min(1,T.t/TDUR[T.st]),e=q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2,s=Math.sin(Math.PI*q),K=T.K,h=(K.top-K.bot)||17;
- K.root.rotation.y=T.a+T.d*e;K.root.rotation.z=T.st==='D'?.12*s*Math.sign(T.d):0;if(T.st==='C')K.root.position.y+=.08*h*s;if(T.st==='D')K.root.position.y-=.04*h*s;if(q>=1){K.root.rotation.y=T.to;K.root.rotation.z=0;TURN=null}}
+$('turn').addEventListener('click',()=>{front=!front;paintTurn();if(!cur)return;const a=cur.K.root.rotation.y,to=front?0:Math.PI;let d=((to-a)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI;if(Math.abs(d)<1e-3)d=Math.PI;if(TST[0]==='B')d+=Math.sign(d)*2*Math.PI;TURN={K:cur.K,a,d,to,t:0,st:TST}});
+function turnTick(dt){const T=TURN;if(!T)return;if(!cur||cur.K!==T.K){TURN=null;return}T.t+=dt;const q=Math.min(1,T.t/(TDUR[T.st[0]]*(+T.st.slice(1)||1))),e=q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2,s=Math.sin(Math.PI*q),K=T.K,h=(K.top-K.bot)||17;
+ K.root.rotation.y=T.a+T.d*e;K.root.rotation.z=T.st[0]==='D'?.12*s*Math.sign(T.d):0;if(T.st[0]==='C')K.root.position.y+=.08*h*s;if(T.st[0]==='D')K.root.position.y-=.04*h*s;if(q>=1){K.root.rotation.y=T.to;K.root.rotation.z=0;TURN=null}}
 $('nextfit').addEventListener('click',async()=>{if(!cur||fitBusy||phase!=='dance')return;const c=cur.c,L=c==='kay'?KAYFITS:GIRLS[c].fits;if(!L||!L.length)return;
   const i=L.findIndex(o=>o.id===cur.f.id);let j=Math.floor(Math.random()*L.length);if(L.length>1)while(j===i)j=Math.floor(Math.random()*L.length);const f=c==='kay'?withAcc(L[j],[]):L[j];   // 다음 옷 무작위(2026-12-15 사용자 요청)
   fitBusy=true;$('nextfit').classList.add('off');
