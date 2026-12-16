@@ -1,7 +1,7 @@
 #!/bin/bash
 # 확정 얼굴은 그대로 두고 머리 모양만 바꿔 씌운다(머리 후보를 많이 볼 때. 한 가지에 약 40초)
 # bash make_hair.sh <make_face.sh를 한 번 돌린 작업폴더> <출력폴더> <머리=hair/long01 또는 comm/h482> [설정=settings/face2_b.json]
-# 결과: <출력>/face/base.json (얼굴 다듬기 확정값까지 적용). 머리 넘기기(SWEEP)는 하지 않음
+# 결과: <출력>/face/base.json (얼굴 다듬기 확정값까지 적용). 환경값 SWEEP=얼굴 앞 머리 넘기는 세기(도), HAIRLINE=이마 머리선 칠하기(makeup_k.py)
 set -e; B=$(cd "$1" && pwd); W=$(mkdir -p "$2" && cd "$2" && pwd); HAIR=$3; S=$(cd "$(dirname "$0")" && pwd); SET=$S/${4:-settings/face2_b.json}; P=$S/../princess; R=$B/mh; export PYTHONDONTWRITEBYTECODE=1
 if [[ $HAIR == comm/* ]] && [ ! -d $R/sysx/$HAIR ]; then n=${HAIR#comm/h}; mkdir -p $R/sysx/$HAIR
   python3 -c "
@@ -20,6 +20,7 @@ python3 $P/hair_swap.py $B/y $W/x/out/f.json $W/hair_black.png $W/z >/dev/null
 for f in eyes.png brows.png body.jpg; do rm -f $W/z/$f; done; cp $B/y/body.jpg $W/z/; cp $B/eyes_brown.png $W/z/eyes.png; cp $B/brows_dark.png $W/z/brows.png
 python3 $S/../pixie/gather.py $W/z/base.json $W/z/base.json 0.2 >/dev/null
 DY=0.631 SOFT=0.35 python3 $S/face_narrow_dy.py $W/z $W/n 0.55 0.7 >/dev/null
-python3 $S/makeup_k.py $W/n >/dev/null
-FILL=0.06 TEMPLE=0.15 MOUTH=0.24 HEADV=0.10 python3 $S/cheek_slim.py $W/n $W/face 5
+if [ -n "$SWEEP" ]; then python3 $S/sweep_hair.py $W/n $W/n2 $SWEEP >/dev/null; else cp -rL $W/n $W/n2; fi   # SWEEP=얼굴 앞 머리를 양옆으로 넘기는 세기(도)
+HAIRLINE=$HAIRLINE python3 $S/makeup_k.py $W/n2 >/dev/null
+FILL=0.06 TEMPLE=0.15 MOUTH=0.24 HEADV=0.10 python3 $S/cheek_slim.py $W/n2 $W/face 5
 echo "머리 $HAIR: $W/face/base.json"
