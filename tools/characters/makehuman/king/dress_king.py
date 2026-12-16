@@ -80,6 +80,7 @@ def col(c): return np.array(c, float)
 def color(p, f, px):
     X, Y, Z = p[:, 0], p[:, 1], p[:, 2]; hand, head, leg, arm, neck = f.T
     c = base[px[:, 1], px[:, 0]].copy()
+    c0 = c.copy()
     det = cloth_det[px[:, 1], px[:, 0]][:, None]
     torso = (hand < .5) & (head < .5) & (leg < .5) & (arm < .5) & (Y < NECK_Y + 0.1)
     arms = (arm >= .5) & (hand < .5)
@@ -120,6 +121,20 @@ def color(p, f, px):
             c[arm_m & (np.linalg.norm(p - np.where(X[:, None] > 0, BH['hand_l'], BH['hand_r']), axis=1) < 1.1)] = TRIM   # 소매 끝
             ep = top_m & (np.abs(Y - SH_Y + 0.05) < 0.22) & (np.abs(np.abs(X) - 1.9) < 0.4)
             c[ep] = col(GOLD)   # 견장
+        elif pat == 'ombre':   # 물든 셔츠(2026-12-16 메이파커 사진): 위 빨강→가운데 보라→아래 파랑, 앞 단추, 소매는 팔꿈치까지 걷음, 허리 앞 매듭
+            O3 = [col(v) for v in K.get('ombre', [[214, 52, 70], [150, 72, 170], [80, 130, 214]])]
+            def ob(yv):
+                t_ = np.clip((SH_Y - yv) / max(SH_Y - (BELT_Y - 0.6), 1e-3), 0, 1)[:, None]
+                return np.where(t_ < 0.5, O3[0] * (1 - 2 * t_) + O3[1] * 2 * t_, O3[1] * (2 - 2 * t_) + O3[2] * (2 * t_ - 1))
+            km = top_m | arm_m; c[km] = (ob(Y) * det[:, 0:1])[km]
+            for yy_ in np.linspace(BELT_Y + 0.2, CHEST_Y + 0.5, 5):
+                kb = top_m & (Z > 0.3) & ((X ** 2 + (Y - yy_) ** 2) < 0.028 ** 2 * 4); c[kb] = col([236, 110, 140])
+            vy = Y - (CHEST_Y + 0.5); kv = top_m & (Z > 0.2) & (vy > 0) & (np.abs(X) < 0.08 + vy * 0.45)   # 앞이 V로 열린 깃
+            c[kv] = c0[kv]
+            hp_ = np.where(X[:, None] > 0, BH['hand_l'], BH['hand_r']); ep_ = np.where(X[:, None] > 0, BH['lowerarm_l'], BH['lowerarm_r'])
+            dh = np.linalg.norm(p - hp_, axis=1); L_ = np.linalg.norm(hp_ - ep_, axis=1)
+            c[arm_m & (dh < L_ * 0.92)] = c0[arm_m & (dh < L_ * 0.92)]   # 걷은 아래팔은 맨살
+            kc = arm_m & (dh >= L_ * 0.92) & (dh < L_ * 1.12); c[kc] = col(K.get('cuff', [150, 180, 226])) * det[kc]   # 걷어 올린 소맷단
         elif pat == 'cardigan':   # 카디건(2026-12-16 메이파커): 앞이 열려 블라우스가 보이고, 여밈선에 단추
             bl = col(K.get('shirt', [244, 240, 232]))
             k = top_m & (Z > 0.2) & (np.abs(X) < 0.22 + 0.2 * np.clip((Y - CHEST_Y) / (NECK_Y - CHEST_Y), 0, 1)) & (Y > BELT_Y - 0.3)
@@ -194,6 +209,11 @@ def color(p, f, px):
     if K.get('sandal'):   # 샌들 끈
         kk = lap & (Y < ANK_Y + 0.9) & (((Y - ANK_Y) * 5 % 1) < 0.25); c[kk] = col(K['sandal'])
         c[lap & (Y < FLOOR_Y + 0.25)] = col(K['sandal'])
+    if K.get('knot'):   # 셔츠 앞자락 매듭(허리 앞, 바지 위로 늘어진 두 끝)
+        kc_ = col(K['knot'])
+        kk = (hand < .5) & (arm < .5) & (head < .5) & (Z > 0.2) & (np.abs(X - 0.1) < 0.65 - 0.35 * np.clip(BELT_Y - Y, 0, 1.4)) & (Y < BELT_Y + 0.3) & (Y > BELT_Y - 1.4)
+        kk &= ~((np.abs(X) < 0.08) & (Y < BELT_Y - 0.45))
+        c[kk] = kc_ * det[kk]
     # 띠
     if K.get('belt'):
         kk = (hand < .5) & (arm < .5) & (np.abs(Y - BELT_Y) < 0.22) & (head < .5)

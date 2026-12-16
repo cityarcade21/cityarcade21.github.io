@@ -1,5 +1,5 @@
 {
- "A_long": {
+ "A_photo": {
   "sex": "female",
   "eth": {
    "caucasian": 1
@@ -10,52 +10,52 @@
   "cm": 165,
   "skingrp": "young",
   "nohairpaint": 1,
-  "pat": "cardigan",
-  "shirt": [
-   246,
-   244,
-   238
-  ],
-  "hat": null,
-  "beard": {
-   "s": "none"
-  },
-  "cloth": 1,
-  "cloth_flat": 8,
-  "cloth_off": 0.1,
-  "glasses": 1,
-  "name": "A 긴 갈색 머리 + 청바지",
   "hair": "long01",
   "hairc": [
-   96,
-   64,
+   100,
+   66,
    44
   ],
+  "pat": "ombre",
   "top": [
-   186,
-   40,
-   50
+   150,
+   72,
+   170
   ],
   "trim": [
-   150,
-   30,
-   40
+   214,
+   52,
+   70
   ],
   "pants": [
-   62,
-   84,
-   124
+   178,
+   190,
+   206
   ],
+  "knot": [
+   96,
+   150,
+   222
+  ],
+  "hat": null,
+  "beard": {
+   "s": "none"
+  },
+  "cloth": 1,
+  "cloth_flat": 8,
+  "cloth_off": 0.1,
   "shoes": [
    "shoes04",
    [
+    236,
     232,
-    230,
     226
    ]
-  ]
+  ],
+  "hoops": 1,
+  "name": "A 사진대로"
  },
- "B_bob": {
+ "B_deep": {
   "sex": "female",
   "eth": {
    "caucasian": 1
@@ -66,129 +66,69 @@
   "cm": 165,
   "skingrp": "young",
   "nohairpaint": 1,
-  "pat": "cardigan",
-  "shirt": [
-   246,
-   244,
-   238
-  ],
-  "hat": null,
-  "beard": {
-   "s": "none"
-  },
-  "cloth": 1,
-  "cloth_flat": 8,
-  "cloth_off": 0.1,
-  "glasses": 1,
-  "name": "B 단발 + 꽃무늬 치마",
-  "hair": "bob02",
-  "hairc": [
-   110,
-   74,
-   50
-  ],
-  "top": [
-   222,
-   156,
-   166
-  ],
-  "trim": [
-   196,
-   128,
-   140
-  ],
-  "tights": [
-   214,
-   186,
-   168
-  ],
-  "skirt": {
-   "hem": "knee",
-   "flare": 0.35,
-   "col": [
-    96,
-    112,
-    150
-   ],
-   "pat": "floral"
-  },
-  "shoes": [
-   "shoes04",
-   [
-    110,
-    70,
-    50
-   ]
-  ],
-  "neckl": "pearl"
- },
- "C_pony": {
-  "sex": "female",
-  "eth": {
-   "caucasian": 1
-  },
-  "age": 0.53,
-  "mus": 0.05,
-  "wt": -0.05,
-  "cm": 165,
-  "skingrp": "young",
-  "nohairpaint": 1,
-  "pat": "cardigan",
-  "shirt": [
-   246,
-   244,
-   238
-  ],
-  "hat": null,
-  "beard": {
-   "s": "none"
-  },
-  "cloth": 1,
-  "cloth_flat": 8,
-  "cloth_off": 0.1,
-  "glasses": 1,
-  "name": "C 묶은 머리 + 진주",
-  "hair": "ponytail01",
+  "hair": "long01",
   "hairc": [
    70,
-   48,
-   36
+   46,
+   32
   ],
+  "pat": "ombre",
   "top": [
-   110,
-   140,
-   186
+   150,
+   72,
+   170
   ],
   "trim": [
-   84,
-   110,
-   156
-  ],
-  "tights": [
    214,
-   186,
-   168
+   52,
+   70
   ],
-  "skirt": {
-   "hem": "calf",
-   "flare": 0.4,
-   "col": [
-    60,
-    56,
-    66
-   ]
+  "pants": [
+   150,
+   164,
+   184
+  ],
+  "knot": [
+   60,
+   100,
+   190
+  ],
+  "hat": null,
+  "beard": {
+   "s": "none"
   },
+  "cloth": 1,
+  "cloth_flat": 8,
+  "cloth_off": 0.1,
   "shoes": [
    "shoes04",
    [
-    40,
-    34,
-    34
+    236,
+    232,
+    226
    ]
   ],
-  "neckl": "pearl"
+  "hoops": 1,
+  "name": "B 진한 색",
+  "ombre": [
+   [
+    176,
+    30,
+    52
+   ],
+   [
+    100,
+    46,
+    140
+   ],
+   [
+    44,
+    80,
+    170
+   ]
+  ]
  },
- "D_short": {
+ "C_pastel": {
   "sex": "female",
   "eth": {
    "caucasian": 1
@@ -199,11 +139,32 @@
   "cm": 165,
   "skingrp": "young",
   "nohairpaint": 1,
-  "pat": "cardigan",
-  "shirt": [
-   246,
-   244,
-   238
+  "hair": "long01",
+  "hairc": [
+   140,
+   96,
+   62
+  ],
+  "pat": "ombre",
+  "top": [
+   150,
+   72,
+   170
+  ],
+  "trim": [
+   214,
+   52,
+   70
+  ],
+  "pants": [
+   178,
+   190,
+   206
+  ],
+  "knot": [
+   140,
+   180,
+   236
   ],
   "hat": null,
   "beard": {
@@ -212,36 +173,88 @@
   "cloth": 1,
   "cloth_flat": 8,
   "cloth_off": 0.1,
-  "glasses": 1,
-  "name": "D 짧은 머리 + 바지",
-  "hair": "short02",
-  "hairc": [
-   84,
-   58,
-   42
-  ],
-  "top": [
-   160,
-   138,
-   190
-  ],
-  "trim": [
-   128,
-   106,
-   160
-  ],
-  "pants": [
-   40,
-   40,
-   48
-  ],
   "shoes": [
    "shoes04",
    [
-    36,
-    30,
-    30
+    236,
+    232,
+    226
+   ]
+  ],
+  "hoops": 1,
+  "name": "C 밝은 머리·연한 색",
+  "ombre": [
+   [
+    236,
+    110,
+    120
+   ],
+   [
+    186,
+    130,
+    206
+   ],
+   [
+    130,
+    170,
+    232
    ]
   ]
+ },
+ "D_young": {
+  "sex": "female",
+  "eth": {
+   "caucasian": 1
+  },
+  "age": 0.47,
+  "mus": 0.05,
+  "wt": -0.05,
+  "cm": 165,
+  "skingrp": "young",
+  "nohairpaint": 1,
+  "hair": "long01",
+  "hairc": [
+   100,
+   66,
+   44
+  ],
+  "pat": "ombre",
+  "top": [
+   150,
+   72,
+   170
+  ],
+  "trim": [
+   214,
+   52,
+   70
+  ],
+  "pants": [
+   178,
+   190,
+   206
+  ],
+  "knot": [
+   96,
+   150,
+   222
+  ],
+  "hat": null,
+  "beard": {
+   "s": "none"
+  },
+  "cloth": 1,
+  "cloth_flat": 8,
+  "cloth_off": 0.1,
+  "shoes": [
+   "shoes04",
+   [
+    236,
+    232,
+    226
+   ]
+  ],
+  "hoops": 1,
+  "name": "D 더 동안"
  }
 }
