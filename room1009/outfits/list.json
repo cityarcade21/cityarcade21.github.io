@@ -288,14 +288,6 @@
   }
  },
  {
-  "id": "cocktail_09",
-  "shape": "cocktail",
-  "name": "칵테일 드레스(실버 스팽글)",
-  "tex": {
-   "cocktail": "cocktail_09.jpg"
-  }
- },
- {
   "id": "cocktail_10",
   "shape": "cocktail",
   "name": "칵테일 드레스(네이비 줄무늬)",

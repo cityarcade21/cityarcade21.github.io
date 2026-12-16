@@ -113,18 +113,6 @@
   ]
  },
  {
-  "id": "cocktail_09",
-  "shape": "cocktail",
-  "name": "칵테일 드레스(실버 스팽글)",
-  "tex": "cocktail_09.jpg",
-  "heels": [
-   "kal_heels.jpg",
-   "kal_heels_black.jpg",
-   "kal_heels_red.jpg",
-   "kal_heels_nude.jpg"
-  ]
- },
- {
   "id": "cocktail_10",
   "shape": "cocktail",
   "name": "칵테일 드레스(네이비 줄무늬)",
