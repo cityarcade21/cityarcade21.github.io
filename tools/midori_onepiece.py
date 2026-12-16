@@ -4,7 +4,8 @@
 import json
 D='chars/midori/';FITS={'turtleneck':('turtleneck',{'turtleneck':'turtleneck_01.jpg','necklace':'necklace.jpg'}),
  'suit':('suit',{'jacket':'jacket_01.jpg','sshirt':'sshirt_01.jpg','skirt':'skirt_01.jpg'}),
- 'officer':('officer',{'offjk':'offjk_02.jpg','offsh':'offsh_02.jpg','offpt':'offpt_02.jpg'})}
+ 'officer':('officer',{'offjk':'offjk_02.jpg','offsh':'offsh_02.jpg','offpt':'offpt_02.jpg'}),
+ 'brasuit':('brasuit',{'bsjacket':'jacket_01.jpg','bsbra':'brasuit_bra_02.jpg','bspants':'knitwide_06.jpg'})}   # brasuit_02(더스티 로즈 브라): 2026-12-17 사용자 "기본옷 이걸로"(사진)
 for name,(sh,tex) in FITS.items():
   M=json.load(open(D+'midori_game.json'));O=json.load(open(D+f'outfits/r_{sh}.json'))
   body=next(m for m in M['meshes'] if m['name']=='body');F=body['idx'];hid=set()
