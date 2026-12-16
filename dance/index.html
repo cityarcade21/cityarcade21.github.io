@@ -295,15 +295,17 @@ function music(speed,sec,si){stopMusic();const A=audio();if(!A)return;const S2=S
   const beat=1/(2*.55*speed),st=beat/4,t0=A.currentTime+.05,ns=Math.ceil(sec/st)+1,hz=(r,n)=>r*Math.pow(2,n/12);
   const noise=A.createBuffer(1,A.sampleRate*.4,A.sampleRate),nd=noise.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
   const nz=(t,f,type,g,d)=>{const s=A.createBufferSource(),gg=A.createGain(),ff=A.createBiquadFilter();s.buffer=noise;ff.type=type;ff.frequency.value=f;gg.gain.setValueAtTime(g,t);gg.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(ff).connect(gg).connect(out);s.start(t);s.stop(t+d+.02)};
-  for(let k=0;k<ns;k++){const t=t0+k*st,i=k%16,bar=(k/16|0)%4;
+  const step=k=>{const t=t0+k*st,i=k%16,bar=(k/16|0)%4;
     if(S2.k[i]==='1'){const o=A.createOscillator(),g=A.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.09);g.gain.setValueAtTime(.95,t);g.gain.exponentialRampToValueAtTime(.001,t+.32);o.connect(g).connect(out);o.start(t);o.stop(t+.34)}
     if(S2.s[i]==='1')nz(t,1600,'bandpass',.5,.15);
     if(S2.h[i]==='1')nz(t,8000,'highpass',.12,.04);
     if(S2.o[i]==='1')nz(t,7000,'highpass',.16,.22);
     const bn=S2.b[i];if(bn!=null){const o=A.createOscillator(),f=A.createBiquadFilter(),g=A.createGain();o.type=S2.w==='triangle'?'triangle':'square';o.frequency.value=hz(S2.r,bn+(bar===3?-2:0));f.type='lowpass';f.frequency.value=480;g.gain.setValueAtTime(.17,t);g.gain.exponentialRampToValueAtTime(.001,t+st*1.8);o.connect(f).connect(g).connect(out);o.start(t);o.stop(t+st*1.9)}
-    if(i%2===0&&bar%2===1){const o=A.createOscillator(),f=A.createBiquadFilter(),g=A.createGain();o.type=S2.w;o.frequency.value=hz(S2.r*4,S2.l[(i/2)%S2.l.length]);f.type='lowpass';f.frequency.value=2200;g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.001,t+st*1.5);o.connect(f).connect(g).connect(out);o.start(t);o.stop(t+st*1.6)}}   // 리드: 두 마디에 한 번
+    if(i%2===0&&bar%2===1){const o=A.createOscillator(),f=A.createBiquadFilter(),g=A.createGain();o.type=S2.w;o.frequency.value=hz(S2.r*4,S2.l[(i/2)%S2.l.length]);f.type='lowpass';f.frequency.value=2200;g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.001,t+st*1.5);o.connect(f).connect(g).connect(out);o.start(t);o.stop(t+st*1.6)}};   // 리드: 두 마디에 한 번
+  /* 미리 1.5초치만 만들고 0.25초마다 이어 만듦(2026-12-16 댄스게임10: 150초치 소리 부품 6천여 개를 한꺼번에 만들어 휴대폰 소리 처리가 밀려 음악이 안 나오던 것) */
+  let k=0;const tick=()=>{if(mus!==out)return;const lim=A.currentTime+1.5;while(k<ns&&t0+k*st<lim)step(k++);if(k>=ns){clearInterval(mus.iv);}};mus.iv=setInterval(tick,250);tick();
   out.gain.setValueAtTime(.5,t0+sec-.6);out.gain.linearRampToValueAtTime(0,t0+sec);if($('song'))$('song').textContent='♪ '+S2.n}
-function stopMusic(){if(mus){try{mus.gain.cancelScheduledValues(0);mus.gain.value=0;mus.disconnect()}catch(e){}mus=null}}
+function stopMusic(){if(mus){clearInterval(mus.iv);try{mus.gain.cancelScheduledValues(0);mus.gain.value=0;mus.disconnect()}catch(e){}mus=null}}
 // ---------- 화면 흐름 ----------
 let phase='intro',tDance=0,round=0,rate=0;
 const show=id=>{for(const s of ['s1','s2','s3','s4','s5'])$(s).classList.toggle('on',s===id);$('back').classList.toggle('on',id==='s2'||id==='s3'||id==='s4');$('bg').classList.toggle('dn',id==='s2'||id==='s3')};

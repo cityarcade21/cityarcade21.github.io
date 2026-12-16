@@ -5,7 +5,7 @@ h1{font-size:20px;text-align:center;padding:10px 0 6px;color:#ff5fb8;letter-spac
 <script src="../tools/characters/mouth.js"></script><script>
 const Q=new URLSearchParams(location.search),FY=+(Q.get("fy")||.03),FD=+(Q.get("fd")||.3),KM=+(Q.get("km")||1.5),c=Q.get('c'),file=Q.get('file'),L=JSON.parse(decodeURIComponent(Q.get('L')));
 document.getElementById('h').textContent=Q.get('title');
-(async()=>{const M=await Dance.load(c,file,null),g=document.getElementById('g'),W=390,H=150*Math.ceil(L.length/2);
+(async()=>{let FIT=null;if(Q.get('fit')){const DL=await (await fetch('../chars/'+c+'/outfits/dance_list.json')).json(),o=DL.find(x=>x.id===Q.get('fit'));FIT={...o,heels:o.heels&&o.heels[0]}}const M=await Dance.load(c,file,FIT),g=document.getElementById('g'),W=390,H=150*Math.ceil(L.length/2);
  const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(devicePixelRatio);R.setSize(W,H);R.outputEncoding=THREE.sRGBEncoding;R.setClearColor(0x2a0d4a,1);R.clear();R.setScissorTest(true);R.domElement.style.top=g.offsetTop+'px';document.body.appendChild(R.domElement);
  const bodyO=M.G.find(o=>o.name==='body'),mo=Mouth.setup(M,bodyO.g,null,{id:c,srgb:+(Q.get('srgb')||0)}),NM=+(Q.get('nm')||0),o0=Float32Array.from(mo.o0);
  const LIFT=+(Q.get('lift')||0),BM=+(Q.get('bm')||1),BMI=+(Q.get('bmi')||BM),BR=+(Q.get('braise')||0);if(LIFT||BR)for(const o of M.G)if(o.name==='brows'){const a=o.g.attributes.position.array;for(let j=0;j<a.length;j+=3){let t=Math.min(1,Math.max(0,(.36-Math.abs(a[j]))/.24));t=t*t*(3-2*t);a[j+1]+=LIFT*t+BR}}   // 댄스 화면 BROW와 같음(lift=눈썹 안쪽 올림, bm=눈썹 unit 배율)
