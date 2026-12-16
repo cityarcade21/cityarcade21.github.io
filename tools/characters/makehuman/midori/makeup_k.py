@@ -1,5 +1,6 @@
 # 카리나 색조 화장: 몸 그림에 볼 홍조·눈두덩(버건디)·고양이 아이라인·빨간 입술을 칠한다(모양은 그대로)
 # python3 makeup_k.py <폴더(base.json)> [세기=1]   → 폴더의 body 그림을 k_body.jpg로 바꿔 저장(다시 돌리면 화장 전 그림 body.jpg에서 새로 칠함)
+# HAIRLINE=이마 가운데 머리선 높이(눈 위 몇, 예 0.58): 그 위 이마를 머리색으로 둥글게 칠해 머리선을 매끈하게(가닥 판 사이 틈·계단 가림)
 # 환경값(화장 후보용): LIDC·LIPC·BLUSHC='r,g,b' 색, LIDK·LINEK·LIPK·BLUSHK 세기 배수
 import json, os, sys
 import numpy as np
@@ -60,5 +61,7 @@ from scipy.spatial import cKDTree
 HP = np.array(next(m for m in B['meshes'] if m['name'] == 'hair')['pos'], float).reshape(-1, 3); dh, _ = cKDTree(HP).query(P)
 paint(np.clip((0.1 - dh) / 0.04, 0, 1) * (y > ey + 0.3) * ((z < ez - 0.25) | (y > ey + 0.95)), [22, 18, 20], 1.0 / max(K, .01), 3)
 if os.path.islink(D + '/k_body.jpg'): os.remove(D + '/k_body.jpg')
+HL = EV('HAIRLINE', 0)
+if HL: paint(np.clip((y - (ey + HL - EV('HLCURVE', 0.3) * (ax / 0.55) ** 2)) / 0.03, 0, 1) * (y > ey + 0.2) * (ax < 0.8) * front * np.clip((0.3 - dh) / 0.1, 0, 1), [22, 18, 20], 1.0 / max(K, .01), 1.5)
 Image.fromarray(np.clip(ba, 0, 255).astype(np.uint8)).save(D + '/k_body.jpg', quality=92); body['tex'] = 'k_body.jpg'
 json.dump(B, open(D + '/base.json', 'w'), separators=(',', ':')); print('eye', round(ex, 3), round(ey, 3), round(erad, 3), 'mouth', round(my, 3))

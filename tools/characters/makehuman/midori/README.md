@@ -24,6 +24,16 @@
 - **미도리2(2026-12-16)**: `sweep_hair.py <폴더> <출력> [세기(도)]`를 새로 만듦(part_hair.py 대신). 앞머리 점을 머리 세로축 둘레로 돌려 옆으로 넘기고(이마선 위는 그대로 두어 가르마), 얼굴 폭 바깥 가닥은 안 건드림, 턱 아래는 목 바로 앞만. 법선을 머리 바깥 방향으로 고르게 넣어 번쩍이는 흰 줄을 없앰(그림은 이미 검정이라 흰 끝의 원인은 그림이 아니라 가닥 판마다 다른 법선이었음). 후보 A 45도 / B 60도 / C 75도 / D 90도 중 **사용자 선택 A(45도)** → `python3 sweep_hair.py <작업>/final <작업>/hair 45`가 확정 머리. make_face.sh는 scipy가 필요(`pip install scipy`)
 - 492는 CC-BY라 쓰면 출처(punkduck) 표기가 필요
 
+## 미도리2에서 정한 얼굴 (2026-12-16, 사용자 선택 "2 1 2")
+- 다시 만들기: `SWEEP=45 EXPR='{"mouth-corner-puller":0.5,"eye-left-slit":0.15,"eye-right-slit":0.15}' bash make_face.sh <작업> comm/h492 settings/face2_b.json` → `<작업>/final`
+- 생김새 **B 부드럽게**(`settings/face2_b.json`: 눈 조금 크게, 코 작게, 입꼬리 살짝 올림. 바꾼 값은 파일의 `_`에 있음). 후보 C 고양이상(`face2_c`)·D 인형(`face2_d`, 한쪽 눈에 검은 얼룩이 생김)은 안 고름
+- 화장 **A 그대로**(버건디 눈·빨간 입술). 다른 색 후보는 makeup_k.py 환경값(LIDC·LIPC·BLUSHC·…K)으로 만들었었음
+- 기본 표정 **B 살짝 미소**: `expr_bake.py`가 make_base_p.sh의 `FHOOK` 자리(f.json, 표정 morph가 아직 있을 때)에서 얼굴 점에 구워 넣음. 게임 모델(final)에는 표정 morph가 없음. 입 벌린 표정은 이가 안 보임(final에 이 조각이 없음)
+- make_face.sh 순서가 바뀜: 갸름하게(n) → 머리 넘기기(SWEEP) → 화장. 화장을 머리 넘긴 뒤에 해야 이마에 두피 색이 안 남음. `HAIRLINE=0.58`(SWEEP이 있으면 저절로)은 이마 머리선을 머리색으로 둥글게 칠해 가닥 판 계단을 가림
+- sweep_hair.py: SMOOTH(넘긴 가닥 매끄럽게 3번), NJIT(가닥마다 법선을 조금 달리해 윤기가 결 따라 나뉨, 0.12)
+- 체중 값은 실제로 먹힘(averageweight 0.6→0.3 + averagemuscle-maxweight 0.4면 허리 폭 +3.6%). 효과가 작을 뿐이라 살을 붙이려면 maxweight를 크게, waist-circ-decr·fat-decr를 작게. 몸 후보는 만들다 사용자 "일단 얼굴부터"로 멈춤
+- 휴대폰에서 돌려 보는 3D 페이지를 스크래치에서 파일로 보냄(맨몸이라 저장소에 안 넣음. 한 파일에 three r128·모델·그림을 넣고 팔만 36도 내려 구운 것). 케이도 같은 방식으로 보냄(room1009/outfits/base.json에서 슬리퍼 뺌)
+
 ## 몸 (보류, 사용자: "일단 얼굴부터")
 - `settings/body_a~d.json`은 이전 몸 후보(하체 근육 A<B<C<D). 키 163은 `macrodetails/height/...-maxheight` 0.172로 맞음
 - **체중 문제**: `universal-female-young-*-averageweight/maxweight` 값을 바꿔도 허리 둘레가 그대로였음(0.6→0.85, maxweight 0.5 모두 단면 폭 같음). 원인 못 찾음. make_base_p.sh 뒤 단계(size.py 등)나 macro 처리 확인 필요

@@ -28,5 +28,5 @@ for f in eyes.png brows.png body.jpg; do rm -f $W/z/$f; done; cp $W/y/body.jpg $
 python3 $S/../pixie/gather.py $W/z/base.json $W/z/base.json 0.2 >/dev/null     # 가슴 모으기(임시. 가슴 모양은 아직 안 정함)
 rm -rf $W/final $W/n; DY=0.631 SOFT=0.35 python3 $S/face_narrow_dy.py $W/z $W/n 0.55 0.7 >/dev/null   # 얼굴 D(아주 많이 갸름하게)
 if [ -n "$SWEEP" ]; then python3 $S/sweep_hair.py $W/n $W/final $SWEEP >/dev/null; else cp -rL $W/n $W/final; fi   # 앞머리 가운데 가르마로 넘기기
-python3 $S/makeup_k.py $W/final ${MK:-1} >/dev/null                              # 색조 화장 + 두피 칠(머리를 넘긴 뒤에 칠해야 이마에 두피 색이 안 남음)
+HAIRLINE=${HAIRLINE:-${SWEEP:+0.58}} python3 $S/makeup_k.py $W/final ${MK:-1} >/dev/null                              # 색조 화장 + 두피 칠(머리를 넘긴 뒤에 칠해야 이마에 두피 색이 안 남음)
 echo "미도리 얼굴: $W/final/base.json"

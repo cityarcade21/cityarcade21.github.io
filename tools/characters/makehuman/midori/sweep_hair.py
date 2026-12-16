@@ -72,6 +72,8 @@ V = H[I]; span = np.ptp(V[..., 0], 1); cross = (V[..., 0].min(1) < -0.05) & (V[.
 h['idx'] = I[~cross].ravel().tolist(); h['pos'] = np.round(H.reshape(shp), 4).tolist()
 # 법선을 머리 가운데에서 바깥을 보는 방향으로 고르게 준다(얇은 가닥 판마다 제멋대로 번쩍이는 흰 줄을 없앰)
 N = H - np.array([0, min(top - 0.9, ey), zc]); N[:, 1] = np.where(H[:, 1] < ey, 0.15, N[:, 1]); N /= np.linalg.norm(N, axis=1, keepdims=True).clip(1e-6)
+rs = np.random.RandomState(7); J = rs.normal(0, float(os.environ.get('NJIT', 0.12)), (len(H), 3))[root]   # 가닥마다 조금씩 다른 방향 → 윤기가 한 덩어리가 아니라 결 따라 나뉨
+N = N + J; N /= np.linalg.norm(N, axis=1, keepdims=True).clip(1e-6)
 h['n'] = np.round(N, 3).ravel().tolist()
 json.dump(M, open(OUT + '/base.json', 'w'), separators=(',', ':'))
 for f in os.listdir(D):
