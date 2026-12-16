@@ -1415,3 +1415,4 @@
 - 2026-12-16 댄스게임12: 어깨 털기 반동 A~D(rc 1·1.8·2.6·3.4) 춤마다 무작위 적용(사용자 "전부 다 하기"), ?rc=값으로 하나만
 - 2026-12-16 어려운 일 25: 미도리 게임 넣기(미도리3 요청 "댄스게임 / 룸1009 / 카지노에는 손님으로만"). 바탕 chars/midori/under_game.json(케이 비키니 윗도리+속옷 mh23, 그 밑 몸 면은 뺌, 표정 34 unit·입꼬리 봉합) + 케이 옷 26가지 모양·53벌(tools/fit_other.py midori, 같은 UV로 케이 맨몸을 미도리 몸에 정확히 옮김), 한 벌 모델 turtleneck_game.json(bake_fit.py), 카드 img/chars/midori.webp. 댄스: 고르기 4칸(BESS·KAY·SERENA·MIDORI), 옷 종류 먼저 고르기, 표정·눈썹은 세리나 묶음. Room1009: ?char=midori(등장 비율 0, 사용자 답 대기), 대사 42줄 docs/MIDORI_LINES.md·sfx/midori/. 카지노: 손님으로만(GUEST_ONLY), 대사 SPECIAL·목소리 casino/voice/midori/. 목소리는 임시(af_aoede, 후보 A), 기본 옷 임시 turtleneck_01. 머리 477 CC-BY 표기 README
 - 2026-12-16 댄스게임12: 미도리 브랜치(midori-game-hard25) 합침, 인물 고르기 화면 = 앞줄 베스·케이·세리나 예전 자리, 미도리는 케이·세리나 사이 뒷줄(사용자 A), 누르는 자리 맞춤
+- 2026-12-16 댄스게임12: 댄스 고르기 화면 미도리 옷 = 에메랄드 칵테일 드레스 cocktail_01(사용자 C)
