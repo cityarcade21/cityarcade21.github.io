@@ -1466,4 +1466,11 @@
 - (0.479) 2026-12-17 배포: 어려운 일 25 미도리 옷 깨짐 고침(옷 33벌 옮긴 양 고르기·겹친 옷 순서, 한 벌 모델 5개 다시 만듦·몸에 맞춘 뼈)
 - 2026-12-17 미도리8: 미도리 머리숱 20% 줄임(가닥 덩어리 68개 중 14개, tools/midori_hair_thin.py) — 게임 모델 6벌(midori·kal·brasuit·turtleneck·suit·officer)
 - (0.480) 2026-12-17 배포: 미도리8 머리숱 20% 줄임(게임 모델 6벌)
+- (0.481) 2026-12-17 배포: 어려운 일 26 CLAUDE.md 어려운 일 세션 주소를 26으로 바꿈(문서만)
+- 가슴 스킬 2(2026-12-17): 베스·세리나 가슴 후보 A~D 시안(MakeHuman 가슴 조절값, 값 outfits/bust_cands_bess_ember.json). 점이 더 붙은 몸(K·베스)용 outfits/kmorph_nn.py 추가
+- 가슴 스킬 2: 베스·세리나 K F 방식 후보(베스=K 옛 몸 021ffd4c+베스 얼굴(face_morph·hair_swap·face_oval, bust_adj 뺌)+kmorph, 세리나=ember.json 가슴 값을 K F 값으로 바꿔 다시 조립). 값 outfits/bust_cands_kf.json(B=K F, C 작게, D 크게)
+- 가슴 스킬 2: 사용자 선택 베스 D(outfits/bess_bust_D.json)·세리나 D(ember/looks/bust_D.json = ember.json 가슴 값만 K F 크게판으로 바꾼 것). 딥다크(witch/bust_cands_kf.json, 몸 설정 가슴 값 바꿔 다시 조립, 사진은 skin_base.jpg)·픽시(pixie/bust_cands_kf.json, cfg_v33 다시 조립+mannequin, 뒷손질 단계는 빠진 근사판) 후보 시안 보냄
+- (0.482) 2026-12-17 배포: 가슴 스킬 2 도구·문서(가슴 스킬 SKILL.md·ideal.md, kmorph.py·kmorph_nn.py, 베스·세리나·딥다크·픽시 가슴 값). 게임 화면 변화 없음
+- 2026-12-16 댄스게임12: 어깨 털기에서 D(손 허리 옆) 뺌, B 팔 벌리고만
+- (0.483) 2026-12-17 배포: 댄스게임12 어깨 털기 손 허리 옆(D) 뺌(앞 요청 02f5894f 내용 포함)
 - 2026-12-17 어려운 일 26: K 가슴 F 반영(사용자 선택). 옛 몸(021ffd4c, 점 14,517)에 kmorph.py k_bust_F.json → bust_subdiv.py(새 4번째 인자 = 점 자리 몸, 나눌 곳은 옛 몸 기준이라 짜임·hide 그대로) → bust_jiggle_rig.py → 법선은 움직인 점만 다시, 입 morph 등 나중 고침은 지금 base.json 것 그대로. Room1009 옷 39벌 = bust_outfit_move.py(SMN=30 K=16, 티·crop·yoga는 PUSHVIS=1 DRAPE=1 SMN=120 K=24: 가린 살에 밀려 티가 움푹 파이던 것), pos가 납작한 줄인 옷 받게 고침, 겹친 옷은 새 layer_keep.py(재킷 안 셔츠가 뚫고 나오던 것, kal·suit GAP 0.03). 게임 K(chars/kay/hero_game.json 티 + 출렁임 뼈 자리, outfits 33개 = 새 bust_game_outfit_move.py + layer_keep). Room1009 ?v=hi17. 비키니 컵은 꼭지 모양이 살짝 드러남(몸 모양을 따른 것, 그대로 둠). poke_fix.py는 시험만 함(넣지 않음)
