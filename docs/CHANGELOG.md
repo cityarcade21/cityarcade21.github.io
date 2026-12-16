@@ -1412,3 +1412,4 @@
 - 2026-12-16 목소리: frag.py가 늘여 쓴 감탄사(Brrr·Grrr·Shhhh·Hmmmm·Zzzzz 등)도 소리로 읽게 고침('Brrr'를 비알알알로 읽던 오류). 스킬 voice-fragment·voice-check에 반영
 - 2026-12-16 목소리 스크립트 15개를 speak()로 연결(PO9 브랜치 것 가져옴), 검사 도구 asr_check.py·vo_check.py(세리나케이6 것) 가져옴, CLAUDE.md 한 줄. 도구만 바뀌어 사이트 버전은 그대로
 - 2026-12-17 미도리4: 미도리 게임 모델 chars/midori/(삼각형 약 8,400, 맨몸+머리), 케이 댄스 의상 23종을 tools/fit_other.py midori로 옮김(그림은 케이 폴더 것), 댄스게임 고르기 4명(BESS·KAY·SERENA·MIDORI)
+- 2026-12-17 미도리4: Room1009에 미도리(한 벌 모델 3벌, 대사 36줄 sfx/midori/ jf_alpha), 카지노는 미도리5가 이어 함

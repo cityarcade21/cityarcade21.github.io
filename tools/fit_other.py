@@ -66,9 +66,11 @@ if FULL:   # 베스 허리는 바탕 몸이 없어 가까운 몸 점이 팔 → 
   FI=np.array(FI);FW=np.array(FW)
 # 살 표면(밀어내기용): 바탕 몸 + 메운 살
 SP=np.concatenate([BP,FP]);SN=np.concatenate([BN,FN]);st=cKDTree(SP)
-K=json.load(open('chars/kay/hero_game.json'));kb=[b['name'] for b in K['bones']]
+ROOMSRC=os.environ.get('ROOM')=='1'   # ROOM=1: Room1009 케이 옷(room1009/outfits/<모양>.json, 뼈는 room 맨몸 순서) → chars/<인물>/outfits/r_<모양>.json
+K=R if ROOMSRC else json.load(open('chars/kay/hero_game.json'));kb=[b['name'] for b in K['bones']]
 def bmap(n):
   if n in bi:return bi[n]
+  if n.startswith('lowertwist') and 'lowerarm'+n[-2:] in bi:return bi['lowerarm'+n[-2:]]   # Room1009 아래팔 비틀림 뼈 → 아래팔
   return bi['spine_03'] if n.startswith('breast') else bi[next(x for x in ('spine_03','Root') if x in bi)]
 KM=[bmap(n) for n in kb]
 skip={bi[n] for n in bi if n.startswith(tuple(x for x in skipn if not (FULL and x in('foot','ball'))))}
@@ -88,11 +90,12 @@ for n in NS:
   sh=n if not n.isdigit() else f'mh{n}'
   if sh=='tee':   # 케이 기본 옷(티+반바지)은 hero_game.json 안에 있음 → 옷 파일처럼 꺼냄
     HG=json.load(open('chars/kay/hero_game.json'));O={'meshes':[dict(m) for m in HG['meshes'] if m['name'] in('tee','shorts','shoes')],'heel':None};sh='teeset'
+  elif ROOMSRC:O=json.load(open(f'room1009/outfits/{sh}.json'));O.setdefault('heel',None)
   else:O=json.load(open(f'chars/kay/outfits/{sh}.json'))
   ms=[]
   for m in O['meshes']:
     if m['name']=='skin':continue
-    P=move(np.array(m['pos']))
+    P=move(np.array(m['pos'],float).reshape(-1,3))
     if m['name']!='heels' and ch!='midori':   # 살을 뚫는 옷 점은 살 바깥 MIN으로
       dd,jj=st.query(P);s=SP[jj];nn=SN[jj];h=((P-s)*nn).sum(1);bad=(h<MIN)&(dd<.6);P[bad]+=(MIN-h[bad])[:,None]*nn[bad]
     m=dict(m);m['pos']=P.round(4).tolist()
@@ -107,13 +110,13 @@ for n in NS:
   if ch=='midori':
     idx=[k for k,m in enumerate(ms) if m['name']!='heels']
     if idx:
-      AP=np.concatenate([np.array(ms[k]['pos']) for k in idx]);dd,jj=st.query(AP);nn=SN[jj];h=((AP-SP[jj])*nn).sum(1);need=np.where(dd<.6,np.clip(MIN-h,0,None),0)
+      AP=np.concatenate([np.array(ms[k]['pos'],float).reshape(-1,3) for k in idx]);dd,jj=st.query(AP);nn=SN[jj];h=((AP-SP[jj])*nn).sum(1);need=np.where(dd<.6,np.clip(MIN-h,0,None),0)
       at=cKDTree(AP);nb=at.query_ball_point(AP,float(os.environ.get('LAYR',.14)));need=np.array([need[q].max() for q in nb]);AP=AP+need[:,None]*nn;o=0
       for k in idx:n_=len(ms[k]['pos']);ms[k]['pos']=AP[o:o+n_].round(4).tolist();o+=n_
   # 숨김
   TA=[];TB=[];TC=[]
   for m in ms:
-    P=np.array(m['pos']);F=np.array(m['idx']).reshape(-1,3);TA.append(P[F[:,0]]);TB.append(P[F[:,1]]);TC.append(P[F[:,2]])
+    P=np.array(m['pos'],float).reshape(-1,3);F=np.array(m['idx']).reshape(-1,3);TA.append(P[F[:,0]]);TB.append(P[F[:,1]]);TC.append(P[F[:,2]])
   TA=np.concatenate(TA);TB=np.concatenate(TB);TC=np.concatenate(TC);tct=cKDTree((TA+TB+TC)/3)
   cov=covered(BP,BN,TA,TB,TC,tct,back=.3)&~VS
   if ch=='midori':   # 옷 밑단·허리 둘레(옷 열린 가장자리) 가까운 살은 남김: 숨기면 춤출 때 옷 사이 틈으로 뒤가 비침. 엉덩이 골 같은 옷 한가운데는 그대로 숨김
@@ -140,7 +143,7 @@ for n in NS:
     else:t+=1
   J={'shape':sh,'meshes':ms,'hide':H,'noBase':CFG['noBase']+(['tiara'] if ch=='bess' and n=='674' else []),   # 베스 후드 카디건만 티아라 벗김(2026-12-15 사용자 요청)
        'heel':O.get('heel'),'base':CFG['base']}
-  json.dump(J,open(f'{OUT}{sh}.json','w'),separators=(',',':'))
+  json.dump(J,open(f'{OUT}{"r_" if ROOMSRC else ""}{sh}.json','w'),separators=(',',':'))
   if ch=='midori':print(ch,sh,'hide',int(hid.sum()),'/',len(hid),'fill tris',len(ff));continue
   it=dict(KL[f'mh{n}']);lst.append(it)
   for h in it.get('heels',[]):shutil.copy('chars/kay/outfits/'+h,OUT+h)
