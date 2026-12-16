@@ -261,7 +261,7 @@ let silentEl=null;function unlockIOS(){try{if(navigator.audioSession)navigator.a
 function audio(){unlockIOS();if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state!=='running'&&AC.state!=='closed')AC.resume();return AC}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AC&&AC.state!=='running'&&AC.state!=='closed')AC.resume().catch(()=>{})});
 for(const ev of ['touchend','click'])document.addEventListener(ev,()=>{if(AC&&AC.state!=='running'&&AC.state!=='closed')AC.resume().catch(()=>{})},{passive:true});
-/* 음악: 춤마다 다른 곡(2026-12-13 사용자 "넥스트 누르면 배경음악도 바뀌게"). 6곡을 섞어 돌림(같은 곡이 연달아 나오지 않음).
+/* 음악: 춤마다 다른 곡(2026-12-13 사용자 "넥스트 누르면 배경음악도 바뀌게"). 곡을 섞어 돌림(같은 곡이 연달아 나오지 않음).
    박자 = 엉덩이 한쪽 치기(메인 게임 박자 .55Hz × 속도 × 2), 16분음표 16칸 = 한 마디. k 킥·s 스네어(손뼉)·h 닫힌 하이햇·o 열린 하이햇: 칸마다 0/1, b 베이스(반음, null 쉼), l 리드 아르페지오(반음), r 기준음 Hz */
 const SONGS=[
  {n:'NEON HOUSE',k:'1000100010001000',s:'0000100000001000',h:'0010001000100010',o:'0000000000000000',b:[0,null,0,null,12,null,0,null,3,null,3,null,15,null,3,null],l:[12,15,19,24],r:55,w:'sawtooth'},
@@ -287,7 +287,31 @@ const SONGS=[
  {n:'GOGO BEAT',k:'1000100010001000',s:'0000100100001000',h:'1001001010010010',o:'0000000000000000',b:[0,null,3,null,5,null,3,null,0,null,3,null,7,null,5,null],l:[15, 17, 19, 22],r:73.42,w:'square'},
  {n:'BASS DROP',k:'1000000000000000',s:'0000000000001000',h:'1010101010101010',o:'0000000000000000',b:[0,0,null,0,0,null,0,null,-5,-5,null,-5,-5,null,-2,null],l:[12, 13, 12, 8],r:41.2,w:'sawtooth'},
  {n:'ROLLER DISCO',k:'1000100010001000',s:'0000100000001000',h:'0000000000000000',o:'0010001000100010',b:[0,12,0,12,3,15,3,15,5,17,5,17,3,15,3,15],l:[24, 22, 19, 22],r:51.91,w:'square'},
- {n:'MIDNIGHT FUNK',k:'1000000010100000',s:'0000100000001000',h:'1011101110111011',o:'0000000000000000',b:[0,null,0,null,null,3,null,5,null,null,7,null,10,null,7,null],l:[22, 19, 17, 15],r:49,w:'triangle'}];   // 24곡(2026-12-15 사용자 요청, 18곡 추가)
+ {n:'MIDNIGHT FUNK',k:'1000000010100000',s:'0000100000001000',h:'1011101110111011',o:'0000000000000000',b:[0,null,0,null,null,3,null,5,null,null,7,null,10,null,7,null],l:[22, 19, 17, 15],r:49,w:'triangle'},
+ {n:'K-POP STAGE',k:'1000100010001000',s:'0000100000001000',h:'1010101010101010',o:'0000000000000010',b:[0,null,0,null,7,null,0,null,5,null,5,null,3,null,5,null],l:[24,27,31,27],r:55,w:'square'},
+ {n:'CITY POP',k:'1000001000100000',s:'0000100000001000',h:'1111111111111111',o:'0000000000000000',b:[0,null,7,null,12,null,7,null,5,null,12,null,10,null,7,null],l:[19,23,26,23],r:65.41,w:'triangle'},
+ {n:'HYPERPOP',k:'1000100010001000',s:'0000100100001000',h:'1111111111111111',o:'0000000100000001',b:[0,0,12,0,0,12,0,12,3,3,15,3,5,5,17,5],l:[24,28,31,36],r:61.74,w:'square'},
+ {n:'AMAPIANO',k:'1000000010000000',s:'0000100000001000',h:'1010101110101011',o:'0000000000000000',b:[0,null,null,null,null,null,0,null,null,null,-2,null,null,null,-5,null],l:[15,19,22,19],r:49,w:'sine'},
+ {n:'BALTIMORE',k:'1000100110001001',s:'0000100000001000',h:'1010101010101010',o:'0000000000000000',b:[0,null,0,null,0,null,null,0,3,null,3,null,3,null,null,3],l:[12,15,17,15],r:51.91,w:'sawtooth'},
+ {n:'NU DISCO',k:'1000100010001000',s:'0000100000001000',h:'0000000000000000',o:'0010001000100010',b:[0,12,null,12,0,12,null,12,-2,10,null,10,3,15,null,15],l:[19,22,26,22],r:58.27,w:'sawtooth'},
+ {n:'GARAGE 2STEP',k:'1000001000100100',s:'0000100000001000',h:'1010101110101010',o:'0000000000000000',b:[0,null,null,0,null,null,null,7,null,10,null,null,7,null,null,null],l:[22,19,15,19],r:46.25,w:'square'},
+ {n:'PHONK DRIFT',k:'1000000010100000',s:'0000100000001000',h:'1111111111111111',o:'0000000000000000',b:[0,null,null,null,0,null,null,null,1,null,null,null,-2,null,null,null],l:[12,13,12,8],r:43.65,w:'sawtooth'},
+ {n:'TROPICAL',k:'1000100010001000',s:'0001000100010001',h:'0010001000100010',o:'0000000000000000',b:[0,null,7,null,null,null,5,null,4,null,null,null,2,null,null,null],l:[16,19,23,21],r:69.3,w:'triangle'},
+ {n:'EURODANCE',k:'1000100010001000',s:'0000100000001000',h:'0010001000100010',o:'0000000000000000',b:[0,0,12,0,0,0,12,0,-4,-4,8,-4,-2,-2,10,-2],l:[24,20,22,19],r:55,w:'sawtooth'},
+ {n:'HARD STYLE',k:'1000100010001000',s:'0000000000001000',h:'0010001000100010',o:'0000000000000000',b:[0,null,null,null,0,null,null,null,0,null,null,null,0,null,null,null],l:[12,15,19,15],r:41.2,w:'sawtooth'},
+ {n:'SALSA HEAT',k:'1000001010000010',s:'0010010000100100',h:'1011101110111011',o:'0000000000000000',b:[0,null,null,7,null,null,12,null,null,5,null,null,7,null,null,null],l:[19,23,24,26],r:73.42,w:'square'},
+ {n:'SAMBA GROOVE',k:'1001100110011001',s:'0000100100001001',h:'1111111111111111',o:'0000000000000000',b:[0,null,7,0,null,7,0,null,5,null,12,5,null,12,7,null],l:[16,19,21,24],r:65.41,w:'triangle'},
+ {n:'GHETTO HOUSE',k:'1000100010001000',s:'0000100000001000',h:'1010101010101010',o:'0000000000000000',b:[0,null,0,0,null,0,0,null,0,null,3,3,null,3,5,null],l:[12,12,15,10],r:51.91,w:'square'},
+ {n:'FUTURE BASS',k:'1000000010100000',s:'0000100000001000',h:'1010101010101010',o:'0000000000000000',b:[0,0,0,0,0,0,0,0,-4,-4,-4,-4,-2,-2,-2,-2],l:[24,26,31,29],r:58.27,w:'sawtooth'},
+ {n:'SOUL TRAIN',k:'1000001000100000',s:'0000100000001000',h:'1011101110111011',o:'0000000000000000',b:[0,null,12,null,10,7,null,5,null,7,null,3,null,5,null,null],l:[22,19,17,19],r:49,w:'triangle'},
+ {n:'TECHNO PULSE',k:'1000100010001000',s:'0000000000001000',h:'0010001000100010',o:'0000001000000010',b:[null,0,null,0,null,0,null,0,null,0,null,0,null,1,null,1],l:[12,13,15,13],r:46.25,w:'square'},
+ {n:'KPOP DREAM',k:'1000100010101000',s:'0000100000001000',h:'1010101010101010',o:'0000000000000000',b:[0,null,0,null,5,null,5,null,7,null,7,null,3,null,3,null],l:[19,24,26,22],r:61.74,w:'sawtooth'},
+ {n:'MIAMI BASS',k:'1000000110000000',s:'0000100000001000',h:'1111111111111111',o:'0000000000000000',b:[0,null,null,null,null,null,null,0,0,null,null,null,-2,null,null,null],l:[12,15,12,10],r:41.2,w:'sine'},
+ {n:'CUMBIA',k:'1000100010001000',s:'0010001000100010',h:'1010101010101010',o:'0000000000000000',b:[0,null,7,null,0,null,7,null,5,null,12,null,7,null,14,null],l:[16,19,21,19],r:69.3,w:'triangle'},
+ {n:'RNB SLOW JAM',k:'1000000000100000',s:'0000100000001000',h:'1010101010101010',o:'0000000000000001',b:[0,null,null,null,null,null,null,null,-3,null,null,null,-5,null,null,null],l:[19,22,26,24],r:55,w:'sine'},
+ {n:'ITALO DISCO',k:'1000100010001000',s:'0000100000001000',h:'0000000000000000',o:'0010001000100010',b:[0,12,0,12,0,12,0,12,-2,10,-2,10,-4,8,-4,8],l:[24,22,19,15],r:65.41,w:'square'},
+ {n:'BOUNCE CLUB',k:'1000100010001000',s:'0000100100001000',h:'1011101110111011',o:'0000000000000000',b:[0,null,null,0,null,null,0,null,3,null,null,3,null,null,5,null],l:[15,17,19,22],r:43.65,w:'square'},
+ {n:'STARLIGHT RAVE',k:'1000100010001000',s:'0000100000001000',h:'0010001000100010',o:'0000000100000001',b:[0,0,0,12,0,0,0,12,-4,-4,-4,8,-2,-2,-2,10],l:[24,27,31,34],r:73.42,w:'sawtooth'}];   // 48곡(2026-12-15 24곡, 2026-12-16 댄스게임11 사용자 "48개로 추가" 24곡 더)
 let songOrder=[],songNow=null;
 function nextSong(){if(!songOrder.length){songOrder=SONGS.map((_,i)=>i).sort(()=>Math.random()-.5);if(songOrder[0]===songNow)songOrder.push(songOrder.shift())}return songNow=songOrder.shift()}
 function music(speed,sec,si){stopMusic();const A=audio();if(!A)return;const S2=SONGS[si==null?nextSong():si],out=A.createGain();out.gain.value=.5;out.connect(A.destination);mus=out;
