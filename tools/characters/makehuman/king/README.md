@@ -11,5 +11,5 @@
 ## 새 인물 존윅풍 (2026-12-16, 세션 "새인물 존윅")
 
 - 존윅 그대로가 아닌 그 분위기의 새 인물. 콘셉트 C(연필 한 자루) + 사용자 지시 "연필 대신 권총", "장례식용 검은 정장"
-- 값 `wick.json`(W_A 깔끔 / W_B 수염 자국 / W_C 동양인 / W_D 큰 체격). `LOOKS=king/wick.json bash king/make_king.sh <재료> <출력> W_A`, 사진 shots4.json
+- 값 `wick.json`(W_A 깔끔 / W_B 수염 자국 / W_C 동양인 / W_D 큰 체격, 사용자 선택 D + "단발머리" → W_E bob01 안으로 말림 / W_F bob02 일자, 옷 껍질 띄움 0.22). `LOOKS=king/wick.json bash king/make_king.sh <재료> <출력> W_A`, 사진 shots4.json
 - 더한 것(dress_king.py): 손 소품 `pistol`(총구 아래, 손잡이 손바닥 안), 수염 `stubble`(조각 없이 칠, a=진하기), 양복 깃 색 `lapel`·폭 `lapw`
