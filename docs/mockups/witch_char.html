@@ -1,0 +1,126 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+:root{--hot:#ff4fa3;--dim:#bcaed8;--amber:#ffc34d}
+body{margin:0;background:#15102a;font-family:'Noto Sans KR','Noto Sans CJK KR',sans-serif;color:#f6effc;width:430px;padding:18px 14px 20px;box-sizing:border-box}
+h1{font-size:21px;margin:0 0 2px;text-align:center;text-shadow:2px 2px 0 var(--hot)}
+.sub{text-align:center;color:var(--dim);font-size:12px;margin:0 0 12px}
+.card{display:flex;gap:8px;align-items:center;border:2px solid rgba(255,214,240,.16);border-radius:12px;margin-bottom:10px;padding:8px 10px 8px 4px;background:linear-gradient(180deg,#221640,#120a22)}
+.card svg{flex:0 0 172px}
+.tx{flex:1;font-size:12.5px;line-height:1.5}
+.tx b.n{display:block;font-size:19px;color:#fff;margin-bottom:1px}
+.tx i{display:block;font-style:normal;font-size:11px;letter-spacing:.12em;margin-bottom:6px}
+.tx p{margin:0 0 5px}.tx em{font-style:normal;color:var(--amber);font-weight:700}
+.tx .w{color:#ff9a8a}
+.foot{font-size:11.5px;color:var(--dim);line-height:1.5;margin-top:4px}
+</style></head><body>
+<h1>새 인물 "마녀" 모습 후보 4개</h1>
+<div class="sub">생김새 방향만 고르는 그림입니다 (3D 모델은 고른 뒤에 만듭니다)</div>
+<div id="list"></div>
+<div class="foot">공통: 케이와 같은 여자 몸을 바탕으로 새 얼굴·머리·옷을 만듭니다. 손에 든 물건은 운전할 때 방해가 되어 게임에서는 등에 멥니다(블랙레드의 칼과 같은 방식).</div>
+<script>
+const S='#f1cdb0', SD='#dcae8e';
+const mir=p=>p.replace(/([MLQ]|\s)(-?\d+\.?\d*) (-?\d+\.?\d*)/g,(m,c,x,y)=>c+(220-x)+' '+y);
+const both=(d,a)=>`<path d="${d}" ${a}/><path d="${mir(d)}" ${a}/>`;
+const head=`<rect x="104" y="102" width="12" height="16" fill="${SD}"/><ellipse cx="110" cy="84" rx="20" ry="23" fill="${S}"/>`;
+const face=(iris,lip)=>`<ellipse cx="102" cy="86" rx="4" ry="2.6" fill="#fff"/><ellipse cx="118" cy="86" rx="4" ry="2.6" fill="#fff"/><circle cx="102" cy="86" r="2.2" fill="${iris}"/><circle cx="118" cy="86" r="2.2" fill="${iris}"/><path d="M96 82q6-4 11 0M113 82q5-4 11 0" stroke="#1a1020" stroke-width="1.6" fill="none"/><path d="M96 79q5-3 10-1M114 78q5-2 10 1" stroke="#2a1a2a" stroke-width="1.3" fill="none"/><path d="M104 98q6 4 12 0q-6 -3 -12 0z" fill="${lip}"/>`;
+const torso='M84 118 Q110 112 136 118 L130 150 Q126 168 128 176 L134 214 L86 214 L92 176 Q94 168 90 150Z';
+const arm='M84 118 Q74 122 72 140 L66 190 L62 222 L72 224 L78 192 L89 146Z';
+const leg='M96 212 L92 300 L94 384 L106 384 L107 300 L109 212Z';
+const hands=c=>`<circle cx="67" cy="228" r="6.5" fill="${c}"/><circle cx="153" cy="228" r="6.5" fill="${c}"/>`;
+const glow=(id,c)=>`<filter id="${id}" x="-80%" y="-80%" width="260%" height="260%"><feDropShadow dx="0" dy="0" stdDeviation="4" flood-color="${c}"/></filter>`;
+const wrap=(inner)=>`<svg width="172" height="364" viewBox="0 0 220 466"><ellipse cx="110" cy="446" rx="62" ry="9" fill="#000" opacity=".45"/><g transform="translate(0,48)">${inner}</g></svg>`;
+
+// 1 클래식
+const A=wrap(`<defs>${glow('ga','#b06bff')}</defs>
+<path d="M88 74 Q76 150 84 206 L136 206 Q144 150 132 74Z" fill="#3a2352"/>
+<path d="M92 366 L74 396 L98 396 L102 370Z M128 366 L146 396 L122 396 L118 370Z" fill="#0c0812"/>
+<path d="M88 172 L58 372 L70 364 L80 378 L92 366 L102 380 L110 368 L118 380 L128 366 L140 378 L150 364 L162 372 L132 172Z" fill="#17121f"/>
+<path d="M110 176 L100 372 M110 176 L124 370" stroke="#2a2138" stroke-width="2"/>
+<path d="${torso}" fill="#17121f"/>
+<path d="M98 116 L110 136 L122 116 Q110 113 98 116Z" fill="${S}"/>
+${both('M84 118 Q72 122 70 142 L52 216 L80 226 L89 146Z','fill="#1d1728"')}
+${hands(S)}
+<rect x="89" y="168" width="42" height="9" fill="#8b3fd9"/><rect x="104" y="166" width="12" height="13" rx="2" fill="none" stroke="#ffc34d" stroke-width="2.5"/>
+${head}${face('#8b3fd9','#7a2a6a')}
+<path d="M90 82 Q88 62 110 60 Q132 62 130 82 Q124 68 110 68 Q96 68 90 82Z" fill="#3a2352"/>
+<ellipse cx="110" cy="64" rx="54" ry="10" fill="#120d1a"/>
+<path d="M84 62 L103 4 Q112 -18 136 -10 Q122 -4 120 10 L136 62Z" fill="#17121f"/>
+<path d="M87 52 L133 52 L136 62 L84 62Z" fill="#8b3fd9"/><rect x="103" y="50" width="13" height="12" rx="2" fill="none" stroke="#ffc34d" stroke-width="2.5"/>
+<path d="M164 70 L160 392" stroke="#8a5a2c" stroke-width="5" stroke-linecap="round"/>
+<path d="M150 318 L172 318 L182 404 L140 404Z" fill="#c79a4a"/><path d="M150 404l4-70M160 404v-74M170 404l-3-72" stroke="#8a6a2c" stroke-width="1.5"/><rect x="148" y="314" width="26" height="8" fill="#8b3fd9"/>
+<circle cx="153" cy="228" r="7" fill="${S}"/>`);
+
+// 2 도시 마녀
+const B=wrap(`<defs>${glow('gb','#5dff9b')}<pattern id="st" width="10" height="16" patternUnits="userSpaceOnUse"><rect width="10" height="8" fill="#101016"/><rect y="8" width="10" height="8" fill="#2fbf6e"/></pattern></defs>
+<path d="M178 44 L52 318" stroke="#8a5a2c" stroke-width="5" stroke-linecap="round"/>
+<path d="M166 52 L190 62 L202 6 L172 -4Z" fill="#c79a4a"/><path d="M164 48 L192 60" stroke="#5dff9b" stroke-width="6"/>
+<path d="M88 70 Q82 112 92 118 L128 118 Q138 112 132 70Z" fill="#d9dbe6"/>
+${both(leg,'fill="url(#st)"')}
+${both('M90 352 L88 392 L80 392 L80 400 L110 400 L108 352Z','fill="#0b0b10"')}
+<path d="M80 400h30M110 400h30" stroke="#5dff9b" stroke-width="3" filter="url(#gb)"/>
+<path d="${torso}" fill="${S}"/>
+<path d="M90 120 L130 120 L128 158 L92 158Z" fill="#5dff9b"/>
+<path d="M88 176 L78 236 L142 236 L132 176Z" fill="#14141c"/><path d="M79 233 L141 233" stroke="#5dff9b" stroke-width="2.5"/><path d="M96 178l-4 56M110 178v56M124 178l4 56" stroke="#24242e" stroke-width="2"/>
+<rect x="89" y="172" width="42" height="7" fill="#0b0b10"/><circle cx="110" cy="175.5" r="4" fill="#ffc34d"/>
+${both('M84 118 L100 117 L98 150 L94 170 L86 170 L90 150Z','fill="#1b1b24"')}
+${both(arm,'fill="#1b1b24"')}
+${both('M84 118 L100 117 L96 132Z','fill="#2c2c3a"')}
+${hands('#0b0b10')}
+${head}${face('#2fbf6e','#b0305a')}
+<path d="M90 82 Q86 62 110 60 Q134 62 130 82 Q128 72 118 68 Q102 70 90 82Z" fill="#e6e8f2"/>
+<ellipse cx="110" cy="62" rx="46" ry="8.5" fill="#101016"/>
+<path d="M88 60 L100 26 Q110 8 134 18 Q122 22 124 34 L132 60Z" fill="#14141c"/>
+<path d="M90 52 L130 52 L132 60 L88 60Z" fill="#5dff9b" filter="url(#gb)"/>
+<path d="M110 108 q-6 6 0 10 q6 -4 0 -10z" fill="#5dff9b" filter="url(#gb)"/>`);
+
+// 3 후드 망토
+const C=wrap(`<defs>${glow('gc','#59e6ff')}</defs>
+<path d="M72 100 Q110 66 148 100 L172 340 L48 340Z" fill="#3a2064"/>
+${both(leg,'fill="#15121c"')}
+${both('M95 262 L93 300 L92 392 L108 392 L108 300 L108 262Z','fill="#0b0910"')}
+<path d="${torso}" fill="#15121c"/>
+<path d="M100 118 L110 132 L120 118Z" fill="${S}"/>
+<rect x="89" y="170" width="42" height="7" fill="#ffc34d"/>
+${both(arm,'fill="#15121c"')}
+${both('M84 116 L72 120 L52 330 L78 336 L86 190 L92 146Z','fill="#4a2a7a"')}
+${both('M84 116 L72 120 L66 180','fill="none" stroke="#6b44a8" stroke-width="2"')}
+${hands(S)}
+${head}
+<path d="M90 84 Q88 66 110 64 Q132 66 130 84 L130 96 Q110 76 90 96Z" fill="#000" opacity=".28"/>
+${face('#59e6ff','#8a2a3a')}
+<path d="M94 100 Q88 150 96 190 L103 188 Q98 150 102 104Z M126 100 Q132 150 124 190 L117 188 Q122 150 118 104Z" fill="#c8452e"/>
+<path d="M96 120l6 4M95 140l7 4M95 160l7 4M124 120l-6 4M125 140l-7 4M125 160l-7 4" stroke="#8a2a1a" stroke-width="2"/>
+<path d="M80 104 Q72 44 110 40 Q148 44 140 104 Q138 68 110 64 Q82 68 80 104Z" fill="#4a2a7a"/>
+<path d="M110 40 Q118 30 126 34 Q120 38 118 44Z" fill="#4a2a7a"/>
+<path d="M104 112 a8 8 0 1 0 12 0 a6 6 0 1 1 -12 0z" fill="#ffc34d"/>
+<path d="M164 40 L160 396" stroke="#6a4424" stroke-width="5" stroke-linecap="round"/>
+<path d="M164 4 L176 26 L164 48 L152 26Z" fill="#59e6ff" filter="url(#gc)"/><path d="M164 4 L164 48 M152 26 L176 26" stroke="#d6faff" stroke-width="1"/>
+<circle cx="153" cy="228" r="7" fill="${S}"/>`);
+
+// 4 고스
+const D=wrap(`<defs>${glow('gd','#ff3b5c')}</defs>
+<path d="M88 72 Q70 160 80 250 L140 250 Q150 160 132 72Z" fill="#cfd2de"/>
+<path d="M84 150 L62 356 L158 356 L136 150Z" fill="#0e0c14"/>
+${both(leg,'fill="#17151e"')}
+${both('M92 340 L90 392 L78 392 L78 398 L109 398 L107 340Z','fill="#0b0910"')}
+<path d="${torso}" fill="#17151e"/>
+<path d="M94 120 L126 120 L124 140 L96 140Z" fill="${S}"/>
+<path d="M93 138 L127 138 L128 176 L92 176Z" fill="#a3142e"/><path d="M104 142l12 6M116 142l-12 6M104 154l12 6M116 154l-12 6M104 166l12 6M116 166l-12 6" stroke="#ffd9df" stroke-width="1.3"/>
+${both('M84 118 L98 117 L96 200 L92 356 L62 356 L78 190 L88 146Z','fill="#1a1722"')}
+${both('M98 117 L96 200 L92 356','fill="none" stroke="#a3142e" stroke-width="2.5"')}
+${both(arm,'fill="#1a1722"')}
+${hands(S)}
+${head}${face('#ff3b5c','#7a0f24')}
+<rect x="100" y="106" width="20" height="5" fill="#0b0910"/><circle cx="110" cy="112" r="3" fill="#ff3b5c" filter="url(#gd)"/>
+<path d="M90 90 Q84 60 110 58 Q136 60 130 90 Q130 72 112 66 Q98 70 90 90Z" fill="#e2e4ee"/>
+<path d="M100 60 a11 11 0 1 0 20 0 a9 9 0 1 1 -20 0z" fill="#ffc34d" transform="translate(0,-8)"/>
+<g transform="translate(40,96)"><ellipse cx="108" cy="22" rx="15" ry="11" fill="#07060a"/><circle cx="98" cy="10" r="8" fill="#07060a"/><path d="M92 6l-1-10 7 5zM104 6l2-10-8 5z" fill="#07060a"/><path d="M122 22q12-2 9-18" stroke="#07060a" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="95" cy="10" r="1.6" fill="#ffc34d"/><circle cx="101" cy="10" r="1.6" fill="#ffc34d"/></g>
+<g transform="rotate(-8 64 236)"><rect x="46" y="214" width="34" height="44" rx="3" fill="#a3142e"/><rect x="46" y="214" width="6" height="44" fill="#6e0c1e"/><path d="M66 226l3 7h7l-6 4 2 7-6-4-6 4 2-7-6-4h7z" fill="#ffc34d"/></g>`);
+
+const L=[
+ [A,'1 클래식 마녀','#b06bff','뾰족 모자 · 긴 검은 드레스 · 빗자루','보는 순간 "마녀"라고 알 수 있음','긴 치마는 걸을 때 다리와 어긋나기 쉽고, 높은 모자가 차 지붕을 뚫음'],
+ [B,'2 도시 마녀','#5dff9b','짧게 꺾인 모자 · 가죽 재킷 · 줄무늬 스타킹 · 네온 초록','거리·운전과 가장 잘 어울리고 다리가 자유로워 만들기 쉬움','마녀 느낌이 1번보다 약함(모자와 등의 빗자루로 살림)'],
+ [C,'3 후드 망토 마녀','#59e6ff','보라 후드 망토 · 빨간 땋은 머리 · 수정 지팡이','신비로운 분위기, 후드는 블랙레드에서 만든 방식을 다시 씀','후드가 블랙레드와 겹쳐 보일 수 있고, 망토 자락은 흔들리지 않고 굳어 있음'],
+ [D,'4 고스 마녀','#ff3b5c','모자 없음 · 긴 은발 · 검은 롱코트 · 어깨 위 검은 고양이','멋있고 어른스러움, 차 안에서 모자 문제가 없음','모자가 없어 마녀인지 바로 알기 어렵고, 긴 코트·긴 머리가 걸을 때 굳어 보임']];
+list.innerHTML=L.map(l=>`<div class="card">${l[0]}<div class="tx"><b class="n">${l[1]}</b><i style="color:${l[2]}">${l[3]}</i><p><em>좋은 점</em> ${l[4]}</p><p class="w"><em style="color:#ff9a8a">걸리는 점</em> ${l[5]}</p></div></div>`).join('');
+</script></body></html>

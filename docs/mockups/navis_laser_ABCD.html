@@ -1,0 +1,110 @@
+<!doctype html><html><head><meta charset="utf-8"><title>NAVIS 손바닥 레이저 시안</title>
+<style>
+body{margin:0;background:#15131a;font-family:-apple-system,"Noto Sans KR",sans-serif;color:#eee}
+.row{display:flex;gap:22px;padding:20px 22px 24px}
+.col{width:390px}
+.tag{font-size:30px;font-weight:800;color:#3ff0ff;margin:0 0 8px 4px}
+.tag small{font-size:17px;color:#ddd;font-weight:600;margin-left:8px}
+.ph{width:390px;height:844px;border-radius:34px;overflow:hidden;position:relative;border:3px solid #333;background:#000}
+.cap{font-size:15px;line-height:1.55;margin:10px 4px 0;color:#ccc}
+.cap b{color:#fff}
+svg{display:block}
+</style></head><body>
+<div class="row" id="row"></div>
+<script>
+const C='63,240,255';
+const V={
+A:{t:'가는 빔 · 한 손',arm:'r',w:5,glow:14,palm:'ring',hit:'spark',bolt:false,len:'12m',cap:'<b>자세</b> 오른팔만 곧게 뻗고 손바닥을 앞으로<br><b>빔</b> 가늘고 날카롭게 0.3초 번쩍<br><b>손바닥</b> 청록 고리 하나<br><b>맞으면</b> 작은 불꽃 튀고 쓰러짐<br><b>사거리</b> 12m · 한 명'},
+B:{t:'굵은 빔 · 한 손',arm:'r',w:14,glow:40,palm:'flare',hit:'wave',bolt:false,len:'15m',cap:'<b>자세</b> 오른팔 뻗고 왼손으로 손목 받침, 몸 반동<br><b>빔</b> 흰 심 + 청록 빛 굵게 0.5초<br><b>손바닥</b> 빛 공 + 십자 반짝임<br><b>맞으면</b> 둥근 충격파, 뒤로 날아감<br><b>사거리</b> 15m · 한 명'},
+C:{t:'두 손 모아 큰 빔',arm:'both',w:24,glow:60,palm:'double',hit:'pierce',bolt:false,len:'20m',cap:'<b>자세</b> 두 팔 앞으로, 손바닥 겹쳐 모음<br><b>빔</b> 가장 굵게 1초 유지, 줄 선 사람 관통<br><b>손바닥</b> 두 손 사이 큰 빛 덩어리<br><b>맞으면</b> 여러 명 쓰러짐 + 바닥 그을음<br><b>사거리</b> 20m · 관통(재사용 2초)'},
+D:{t:'짧은 빛 탄 3연발',arm:'r',w:7,glow:18,palm:'hex',hit:'spark3',bolt:true,len:'10m',cap:'<b>자세</b> 오른팔 뻗고 손바닥 3번 튕김<br><b>빔</b> 끊어진 빛 탄 3발(퓨퓨퓨)<br><b>손바닥</b> 육각형 무늬 빛<br><b>맞으면</b> 맞을 때마다 작은 불꽃, 3발째 쓰러짐<br><b>사거리</b> 10m · 한 명'}
+};
+function scene(k){const v=V[k];const hx=262,hy=448, tx=286,ty=330; // 손, 맞는 사람 가슴
+let s=`<svg width="390" height="844" viewBox="0 0 390 844">
+<defs><linearGradient id="sky${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#20183a"/><stop offset="1" stop-color="#6a4a6e"/></linearGradient>
+<radialGradient id="pg${k}"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="rgb(${C})"/><stop offset="1" stop-color="rgba(${C},0)"/></radialGradient>
+<filter id="bl${k}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+<filter id="bl2${k}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter></defs>
+<rect width="390" height="844" fill="url(#sky${k})"/>`;
+// 건물
+const bl=[[0,120,70],[72,60,60],[134,180,40],[176,140,24]],br=[[250,150,50],[280,90,60],[320,40,80]];
+for(const [x,y,w] of bl)s+=`<rect x="${x}" y="${y}" width="${w}" height="${470-y}" fill="#2a2234"/>`;
+for(const [x,y,w] of br)s+=`<rect x="${x}" y="${y}" width="${w}" height="${470-y}" fill="#2a2234"/>`;
+for(const [bx,by,bw] of bl.concat(br))for(let y=by+12;y<450;y+=22)for(let x=bx+6;x<bx+bw-8;x+=14){const r=(x*7+y*13)%10;if(r<5)s+=`<rect x="${x}" y="${y}" width="7" height="10" fill="#ffd98a" opacity="${.3+r*.08}"/>`}
+// 길
+s+=`<polygon points="0,470 390,470 390,844 0,844" fill="#3a3540"/><polygon points="150,470 240,470 390,700 390,844 0,844 0,700" fill="#2c2830"/>
+<polygon points="192,470 198,470 215,844 175,844" fill="#d8c060" opacity=".5"/><rect x="0" y="466" width="390" height="6" fill="#57505e"/>`;
+// 다른 행인(멀리)
+s+=`<g fill="#5a4a50"><rect x="120" y="420" width="10" height="30" rx="4"/><circle cx="125" cy="414" r="6"/><rect x="345" y="410" width="12" height="38" rx="4"/><circle cx="351" cy="402" r="7"/></g>`;
+// 맞는 사람
+const hit=v.hit;
+if(hit==='pierce'){ // 줄 선 3명
+  [[300,300,.8],[318,318,.62],[333,330,.5]].forEach(([x,y,sc],i)=>{s+=fallen(x,y+20,sc,i==0?'#b04848':'#4870b0')});
+  s+=`<ellipse cx="300" cy="455" rx="60" ry="10" fill="#120e10" opacity=".7"/>`;
+}else{
+  const fall=hit!=='spark3';
+  s+= fall&&hit==='wave'? fallen(tx+30,ty+10,1,'#c86030',-50): hit==='spark3'? person(tx,ty,1,'#3a8a60',12): fallen(tx,ty+18,1,'#c86030',-25);
+}
+// 빔
+const beamEnd=hit==='pierce'?[350,300]:hit==='wave'?[tx+22,ty-4]:[tx,ty];
+if(v.bolt){ // 3발
+  [[.25,.42],[.5,.67],[.76,.93]].forEach(([a,b])=>{const x1=hx+(beamEnd[0]-hx)*a,y1=hy+(beamEnd[1]-hy)*a,x2=hx+(beamEnd[0]-hx)*b,y2=hy+(beamEnd[1]-hy)*b;
+   s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="rgb(${C})" stroke-width="${v.glow}" stroke-linecap="round" opacity=".5" filter="url(#bl${k})"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#eaffff" stroke-width="${v.w}" stroke-linecap="round"/>`});
+}else{
+  s+=`<line x1="${hx}" y1="${hy}" x2="${beamEnd[0]}" y2="${beamEnd[1]}" stroke="rgb(${C})" stroke-width="${v.glow}" stroke-linecap="round" opacity=".55" filter="url(#bl${k})"/>
+  <line x1="${hx}" y1="${hy}" x2="${beamEnd[0]}" y2="${beamEnd[1]}" stroke="rgb(${C})" stroke-width="${v.w*1.6}" stroke-linecap="round" opacity=".8" filter="url(#bl2${k})"/>
+  <line x1="${hx}" y1="${hy}" x2="${beamEnd[0]}" y2="${beamEnd[1]}" stroke="#f2ffff" stroke-width="${Math.max(2,v.w*.55)}" stroke-linecap="round"/>`;
+  if(hit==='pierce')s+=`<line x1="${hx}" y1="${hy}" x2="${beamEnd[0]}" y2="${beamEnd[1]}" stroke="rgb(${C})" stroke-width="90" opacity=".18" filter="url(#bl${k})"/>`;
+}
+// 맞은 효과
+const [ex,ey]=beamEnd;
+if(hit==='spark'||hit==='spark3')s+=sparks(hit==='spark3'?tx:ex,hit==='spark3'?ty:ey,hit==='spark3'?14:20);
+if(hit==='wave')s+=`<circle cx="${ex}" cy="${ey}" r="34" fill="none" stroke="rgb(${C})" stroke-width="4" opacity=".9"/><circle cx="${ex}" cy="${ey}" r="54" fill="none" stroke="rgb(${C})" stroke-width="2" opacity=".5"/><circle cx="${ex}" cy="${ey}" r="16" fill="url(#pg${k})"/>`+sparks(ex,ey,26);
+if(hit==='pierce')s+=sparks(300,312,18)+sparks(320,324,12);
+// 네이비스(뒷모습, 화면 왼쪽 아래)
+s+=navis(k,v,hx,hy);
+// 손바닥 빛
+s+=palm(k,v.palm,hx,hy);
+// HUD
+s+=`<rect x="14" y="48" width="130" height="34" rx="17" fill="#000" opacity=".5"/><text x="30" y="71" font-size="15" fill="#fff" font-weight="700">★ ★ ☆ ☆ ☆</text>
+<rect x="250" y="48" width="126" height="34" rx="17" fill="#000" opacity=".5"/><text x="266" y="71" font-size="15" fill="#fff" font-weight="700">$ 1,240</text>
+<circle cx="88" cy="742" r="62" fill="#000" opacity=".35" stroke="#fff" stroke-opacity=".3"/><circle cx="88" cy="742" r="24" fill="#fff" opacity=".35"/>
+<rect x="290" y="650" width="78" height="78" rx="14" fill="#0a080e" stroke="rgba(157,255,200,.5)"/><text x="329" y="695" font-size="14" fill="#fff" text-anchor="middle" font-weight="700">Run</text>
+<rect x="290" y="740" width="78" height="56" rx="28" fill="rgba(${C},.18)" stroke="rgb(${C})" stroke-width="2"/>
+<circle cx="312" cy="768" r="9" fill="url(#pg${k})"/><text x="342" y="773" font-size="13" fill="#eaffff" text-anchor="middle" font-weight="800">LASER</text>
+<rect x="250" y="96" width="126" height="28" rx="14" fill="#000" opacity=".5"/><text x="313" y="115" font-size="12" fill="rgb(${C})" text-anchor="middle" font-weight="700">사거리 ${v.len}</text>`;
+s+='</svg>';return s}
+function person(x,y,sc,col,tilt){return `<g transform="translate(${x},${y}) rotate(${tilt||0}) scale(${sc})"><rect x="-11" y="-6" width="22" height="40" rx="7" fill="${col}"/><circle cx="0" cy="-16" r="10" fill="#d9a57a"/><rect x="-10" y="32" width="8" height="40" fill="#2b2b3a"/><rect x="2" y="32" width="8" height="40" fill="#2b2b3a"/></g>`}
+function fallen(x,y,sc,col,tilt){return person(x,y,sc,col,tilt===undefined?-60:tilt)}
+function sparks(x,y,n){let s='';for(let i=0;i<n;i++){const a=i/n*6.283+i*.7,r1=6+(i%3)*3,r2=r1+10+(i*7)%18;s+=`<line x1="${x+Math.cos(a)*r1}" y1="${y+Math.sin(a)*r1}" x2="${x+Math.cos(a)*r2}" y2="${y+Math.sin(a)*r2}" stroke="${i%2?'#fff':'rgb('+C+')'}" stroke-width="2" stroke-linecap="round"/>`}return s+`<circle cx="${x}" cy="${y}" r="7" fill="#fff"/>`}
+function palm(k,t,x,y){let s=`<circle cx="${x}" cy="${y}" r="${t==='double'?46:t==='flare'?34:22}" fill="url(#pg${k})"/>`;
+ if(t==='ring')s+=`<circle cx="${x}" cy="${y}" r="10" fill="none" stroke="#fff" stroke-width="3"/>`;
+ if(t==='flare')s+=`<line x1="${x-60}" y1="${y}" x2="${x+60}" y2="${y}" stroke="#fff" stroke-width="2" opacity=".85"/><line x1="${x}" y1="${y-46}" x2="${x}" y2="${y+46}" stroke="#fff" stroke-width="2" opacity=".85"/><circle cx="${x}" cy="${y}" r="12" fill="#fff"/>`;
+ if(t==='double')s+=`<circle cx="${x}" cy="${y}" r="20" fill="#fff"/><circle cx="${x}" cy="${y}" r="30" fill="none" stroke="rgb(${C})" stroke-width="3"/>`;
+ if(t==='hex'){let p=[];for(let i=0;i<6;i++){const a=i*Math.PI/3+Math.PI/6;p.push((x+Math.cos(a)*12)+','+(y+Math.sin(a)*12))}s+=`<polygon points="${p.join(' ')}" fill="none" stroke="#fff" stroke-width="3"/><circle cx="${x}" cy="${y}" r="4" fill="#fff"/>`}
+ return s}
+function navis(k,v,hx,hy){ // 어깨 너머 뒷모습
+ const both=v.arm==='both';
+ let s=`<g>`;
+ // 몸통
+ s+=`<path d="M40 844 L52 640 Q60 585 120 572 L200 572 Q258 585 262 640 L272 844 Z" fill="#2b2a38"/>`;
+ s+=`<path d="M70 640 H245 M66 690 H250 M62 740 H254" stroke="#3a3948" stroke-width="10"/>`;
+ // 목·머리(뒤)
+ s+=`<rect x="140" y="520" width="36" height="60" fill="#3a3948"/><ellipse cx="158" cy="505" rx="33" ry="40" fill="#8a5ad0"/><rect x="153" y="466" width="10" height="56" rx="4" fill="#eee"/>`;
+ // 어깨 빛
+ s+=`<circle cx="70" cy="598" r="22" fill="#2b2a38"/><circle cx="70" cy="598" r="7" fill="rgb(${C})"/>`;
+ // 오른팔 뻗음
+ const ex=250,ey=525;s+=`<path d="M232 595 L${ex} ${ey}" stroke="#2b2a38" stroke-width="38" stroke-linecap="round"/><path d="M${ex} ${ey} L${hx+2} ${hy+16}" stroke="#2b2a38" stroke-width="30" stroke-linecap="round"/><path d="M${ex-6} ${ey+4} L${hx-2} ${hy+22}" stroke="#454458" stroke-width="5"/><circle cx="${ex}" cy="${ey}" r="8" fill="rgb(${C})" opacity=".8"/>`;
+ s+=`<circle cx="236" cy="592" r="24" fill="#2b2a38"/><circle cx="240" cy="590" r="7" fill="rgb(${C})"/>`;
+ // 손(손바닥 앞으로 = 손등이 보임, 손가락 위로)
+ s+=`<rect x="${hx-14}" y="${hy-10}" width="28" height="30" rx="8" fill="#22212c"/><rect x="${hx-12}" y="${hy-30}" width="24" height="24" rx="6" fill="#22212c"/>`;
+ if(both||v.t.includes('받침')||k==='B'){ // 왼팔
+   const lx=both?hx-10:hx-20,ly=both?hy+22:hy+26;
+   s+=`<path d="M90 600 Q150 560 ${lx} ${ly}" stroke="#2b2a38" stroke-width="32" fill="none" stroke-linecap="round"/><rect x="${lx-14}" y="${ly-12}" width="26" height="26" rx="8" fill="#22212c"/>`;
+ }else{
+   s+=`<path d="M62 610 L40 760" stroke="#2b2a38" stroke-width="30" stroke-linecap="round"/>`;
+ }
+ return s+'</g>'}
+const row=document.getElementById('row');
+for(const k of 'ABCD'){const v=V[k];row.insertAdjacentHTML('beforeend',`<div class="col"><div class="tag">${k}<small>${v.t}</small></div><div class="ph">${scene(k)}</div><div class="cap">${v.cap}</div></div>`)}
+</script></body></html>

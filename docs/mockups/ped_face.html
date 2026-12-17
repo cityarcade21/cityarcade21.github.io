@@ -1,0 +1,55 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#15151c;font-family:'Noto Sans CJK KR',sans-serif;color:#eee;width:390px}
+h1{font-size:17px;margin:12px 14px 2px}h2{font-size:14px;margin:14px 14px 2px;color:#ffd27a}p.s{font-size:11px;color:#aab;margin:0 14px 8px;line-height:1.4}
+.c{background:#22222c;border-radius:10px;overflow:hidden;margin:0 10px 8px;display:flex}
+.c svg{display:block;width:250px;height:auto;flex:none}
+.t{padding:8px 8px 6px;font-size:10.5px;color:#aab;line-height:1.45}.t b{display:block;font-size:13px;color:#fff;margin-bottom:3px}
+</style></head><body>
+<h1>행인 얼굴·안경 후보</h1><p class="s">게임 행인 머리는 동그란 공 모양. 왼쪽 큰 그림은 가까이(정면·옆), 아래 작은 줄은 게임 거리(약 8m)에서 본 크기. 모두 머리에 얼굴 그림 한 장을 입히는 방식이라 휴대폰 부담은 거의 같음</p>
+<h2>1. 눈코입</h2><div id="f"></div>
+<h2>2. 안경·선글라스</h2><p class="s">안경은 행인 10명 중 2~3명에게만 무작위로 씌우는 것을 가정</p><div id="g"></div>
+<script>
+const SK=['#f1c9a8','#d9a07a','#a8704a','#6a4430'],HR=['#1c1410','#5a3a22','#c9a066','#2a2a2a'],CL=['#b02a3a','#24418f','#1f6b4a','#d08a1f','#d8d2c8'];
+// 얼굴 그리기: cx,cy 머리 중심, r 반지름, side=옆모습
+function face(t,cx,cy,r,side){let g='';const k=r/40;
+ const ex=side?14*k:13*k,ey=-2*k;const E=(fn)=>side?fn(cx+22*k):fn(cx-ex)+fn(cx+ex);
+ if(t==1){g+=E(x=>`<circle cx="${x}" cy="${cy+ey}" r="${3.6*k}" fill="#1a1412"/>`);
+   g+=side?`<path d="M${cx+30*k} ${cy+16*k} l${-6*k} 0" stroke="#7a3a30" stroke-width="${2*k}" stroke-linecap="round"/>`:`<path d="M${cx-6*k} ${cy+16*k} q${6*k} ${3*k} ${12*k} 0" stroke="#7a3a30" stroke-width="${2*k}" fill="none" stroke-linecap="round"/>`}
+ if(t==2){g+=E(x=>`<ellipse cx="${x}" cy="${cy+ey}" rx="${3.2*k}" ry="${4.6*k}" fill="#1a1412"/><rect x="${x-6*k}" y="${cy-13*k}" width="${12*k}" height="${2.6*k}" rx="${1.2*k}" fill="#3a2a22"/>`);
+   g+=side?`<path d="M${cx+38*k} ${cy+2*k} l${3*k} ${7*k} l${-4*k} 0" stroke="#b07a5a" stroke-width="${2*k}" fill="none"/>`:`<path d="M${cx} ${cy+2*k} l${-2.5*k} ${7*k} l${4*k} 0" stroke="#b07a5a" stroke-width="${1.8*k}" fill="none" stroke-linejoin="round"/>`;
+   g+=side?`<path d="M${cx+33*k} ${cy+17*k} l${-7*k} 0" stroke="#8a3a34" stroke-width="${2.4*k}" stroke-linecap="round"/>`:`<path d="M${cx-8*k} ${cy+16*k} q${8*k} ${5*k} ${16*k} 0" stroke="#8a3a34" stroke-width="${2.4*k}" fill="none" stroke-linecap="round"/>`}
+ if(t==3){g+=E(x=>`<ellipse cx="${x}" cy="${cy+ey}" rx="${6*k}" ry="${5*k}" fill="#fff"/><circle cx="${x+(side?2*k:0)}" cy="${cy+ey}" r="${3.4*k}" fill="#3a2418"/><circle cx="${x+(side?3*k:1*k)}" cy="${cy+ey-1.2*k}" r="${1.1*k}" fill="#fff"/><path d="M${x-6*k} ${cy-12*k} q${6*k} ${-3*k} ${12*k} 0" stroke="#3a2a22" stroke-width="${2.2*k}" fill="none" stroke-linecap="round"/>`);
+   if(!side)g+=`<ellipse cx="${cx-21*k}" cy="${cy+10*k}" rx="${6*k}" ry="${3.4*k}" fill="#e88a80" opacity=".45"/><ellipse cx="${cx+21*k}" cy="${cy+10*k}" rx="${6*k}" ry="${3.4*k}" fill="#e88a80" opacity=".45"/>`;
+   g+=side?`<path d="M${cx+38*k} ${cy} q${5*k} ${7*k} ${-2*k} ${9*k}" stroke="#a06a4a" stroke-width="${2*k}" fill="none"/>`:`<path d="M${cx-3*k} ${cy+7*k} q${3*k} ${2.5*k} ${6*k} 0" stroke="#a06a4a" stroke-width="${2*k}" fill="none" stroke-linecap="round"/>`;
+   g+=side?`<path d="M${cx+34*k} ${cy+17*k} q${-4*k} ${3*k} ${-8*k} 0" stroke="#8a3a34" stroke-width="${2.6*k}" fill="none" stroke-linecap="round"/>`:`<path d="M${cx-9*k} ${cy+15*k} q${9*k} ${8*k} ${18*k} 0 z" fill="#8a3a34"/>`}
+ return g}
+function glasses(t,cx,cy,r,side){let g='';const k=r/40,ey=cy-2*k;
+ if(t==0)return '';
+ if(t==1){ // 얇은 둥근 안경
+  if(side)return `<circle cx="${cx+28*k}" cy="${ey}" r="${7*k}" fill="none" stroke="#2a2a2a" stroke-width="${1.8*k}"/><path d="M${cx+21*k} ${ey} L${cx-14*k} ${ey-2*k}" stroke="#2a2a2a" stroke-width="${1.8*k}"/>`;
+  return `<circle cx="${cx-14*k}" cy="${ey}" r="${9*k}" fill="#cfe6ff" fill-opacity=".18" stroke="#2a2a2a" stroke-width="${2*k}"/><circle cx="${cx+14*k}" cy="${ey}" r="${9*k}" fill="#cfe6ff" fill-opacity=".18" stroke="#2a2a2a" stroke-width="${2*k}"/><path d="M${cx-5*k} ${ey} q${5*k} ${-3*k} ${10*k} 0" stroke="#2a2a2a" stroke-width="${2*k}" fill="none"/><path d="M${cx-23*k} ${ey} L${cx-38*k} ${ey-2*k}M${cx+23*k} ${ey} L${cx+38*k} ${ey-2*k}" stroke="#2a2a2a" stroke-width="${2*k}"/>`}
+ if(t==2){ // 검정 사각 선글라스(웨이페어러 느낌)
+  if(side)return `<path d="M${cx+20*k} ${ey-7*k} h${17*k} l${-2*k} ${13*k} h${-13*k} z" fill="#111"/><path d="M${cx+20*k} ${ey-6*k} L${cx-14*k} ${ey-3*k}" stroke="#111" stroke-width="${3*k}"/>`;
+  return `<path d="M${cx-27*k} ${ey-8*k} h${23*k} l${-2*k} ${14*k} q${-9*k} ${3*k} ${-18*k} 0 z" fill="#111"/><path d="M${cx+27*k} ${ey-8*k} h${-23*k} l${2*k} ${14*k} q${9*k} ${3*k} ${18*k} 0 z" fill="#111"/><rect x="${cx-5*k}" y="${ey-8*k}" width="${10*k}" height="${3*k}" fill="#111"/><path d="M${cx-24*k} ${ey-5*k} l${6*k} 0" stroke="#fff" stroke-opacity=".35" stroke-width="${2*k}"/><path d="M${cx-27*k} ${ey-7*k} L${cx-39*k} ${ey-8*k}M${cx+27*k} ${ey-7*k} L${cx+39*k} ${ey-8*k}" stroke="#111" stroke-width="${3*k}"/>`}
+ if(t==3){ // 금테 보잉(에비에이터) 색 렌즈
+  const L=(s)=>`<path d="M${cx+s*4*k} ${ey-8*k} h${s*20*k} q${s*4*k} ${0} ${s*3*k} ${7*k} q${-s*3*k} ${11*k} ${-s*12*k} ${10*k} q${-s*10*k} ${-1*k} ${-s*11*k} ${-12*k} z" fill="url(#lg)" stroke="#c9a04a" stroke-width="${1.6*k}"/>`;
+  if(side)return `<path d="M${cx+20*k} ${ey-8*k} h${16*k} q${2*k} ${8*k} ${-5*k} ${14*k} q${-9*k} 0 ${-11*k} ${-10*k} z" fill="url(#lg)" stroke="#c9a04a" stroke-width="${1.6*k}"/><path d="M${cx+20*k} ${ey-7*k} L${cx-14*k} ${ey-4*k}" stroke="#c9a04a" stroke-width="${1.6*k}"/>`;
+  return L(-1)+L(1)+`<path d="M${cx-4*k} ${ey-8*k} h${8*k}M${cx-4*k} ${ey-5*k} q${4*k} ${-2*k} ${8*k} 0" stroke="#c9a04a" stroke-width="${1.6*k}" fill="none"/><path d="M${cx-27*k} ${ey-7*k} L${cx-39*k} ${ey-8*k}M${cx+27*k} ${ey-7*k} L${cx+39*k} ${ey-8*k}" stroke="#c9a04a" stroke-width="${1.6*k}"/>`}
+}
+function head(cx,cy,r,i,ft,gt,side){const sk=SK[i%4],hr=HR[i%4];let g=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${sk}"/>`;
+ g+=side?`<path d="M${cx-r} ${cy} A${r} ${r} 0 0 1 ${cx+r*.55} ${cy-r*.85} L${cx+r*.2} ${cy-r*.35} L${cx-r*.55} ${cy+r*.45} z" fill="${hr}"/>`:`<path d="M${cx-r} ${cy-r*.05} A${r} ${r} 0 0 1 ${cx+r} ${cy-r*.05} q${-r*.5} ${-r*.45} ${-r} ${-r*.42} q${-r*.5} ${0} ${-r} ${r*.42} z" fill="${hr}"/>`;
+ if(side)g+=`<ellipse cx="${cx-r*.12}" cy="${cy+r*.05}" rx="${r*.11}" ry="${r*.17}" fill="${sk}" stroke="#0002"/>`;
+ return g+face(ft,cx,cy,r,side)+glasses(gt,cx,cy,r,side)}
+function tiny(x,i,ft,gt){const s=.62,cl=CL[i%5];return `<g transform="translate(${x},0)"><rect x="${-5*s}" y="${172-24*s}" width="${4*s}" height="${24*s}" fill="#23283a"/><rect x="${1*s}" y="${172-24*s}" width="${4*s}" height="${24*s}" fill="#23283a"/><rect x="${-8*s}" y="${172-44*s}" width="${16*s}" height="${21*s}" rx="2" fill="${cl}"/>${head(0,172-50*s,6.4*s,i,ft,gt,false)}</g>`}
+function card(ft,gt,title,desc){let s=`<svg viewBox="0 0 250 190"><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a3a22" stop-opacity=".95"/><stop offset="1" stop-color="#c98a4a" stop-opacity=".8"/></linearGradient></defs><rect width="250" height="190" fill="#8fb4dc"/><rect y="140" width="250" height="50" fill="#8a84a0"/>`;
+ s+=head(70,72,46,ft==3&&gt==0?0:1,ft,gt,false)+head(185,72,38,ft==3&&gt==0?0:1,ft,gt,true);
+ for(let j=0;j<5;j++)s+=tiny(30+j*48,j,ft,gt&&j%2==0?gt:(gt?0:0));
+ s+=`<text x="6" y="186" font-size="8" fill="#fff" opacity=".8">게임 거리(8m)</text></svg>`;
+ return `<div class="c">${s}<div class="t"><b>${title}</b>${desc}</div></div>`}
+f.innerHTML=card(1,0,'F1 점 눈 + 입선','가장 단순. 블록 그림체와 가장 잘 맞음. 멀리선 점 두 개만 보임')
+ +card(2,0,'F2 눈·눈썹·코·입','표정이 또렷. 멀리서도 눈썹 덕에 얼굴 방향이 읽힘')
+ +card(3,0,'F3 큰 눈 + 볼터치','만화풍·귀여움. 가까이선 가장 생생, 다른 그림체(K·잭)와는 차이가 큼');
+g.innerHTML=card(2,1,'G1 얇은 둥근 안경','검정 가는 테, 투명 렌즈. 멀리선 거의 안 보임')
+ +card(2,2,'G2 검정 사각 선글라스','두꺼운 검정 렌즈. 멀리서도 가장 잘 보임, 뉴욕 거리 느낌')
+ +card(2,3,'G3 금테 보잉 선글라스','갈색 그러데이션 렌즈 + 금테. 멋스럽지만 작은 화면에선 G2보다 덜 보임');
+</script></body></html>

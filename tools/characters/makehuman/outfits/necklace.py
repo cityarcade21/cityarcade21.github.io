@@ -10,7 +10,7 @@ from scipy.spatial import cKDTree
 SRC, DST = sys.argv[1], sys.argv[2]
 E = lambda k, d: float(os.environ.get(k, d))
 D = json.load(open(SRC)); G = D['meshes'][0]
-GP = np.array(G['pos'], float); GN = np.array(G['n'], float).reshape(-1, 3)
+GP = np.array(G['pos'], float).reshape(-1, 3); GN = np.array(G['n'], float).reshape(-1, 3)
 GI = np.array(G['skinIndex']).reshape(-1, 4); GW = np.array(G['skinWeight'], float).reshape(-1, 4)
 tr = cKDTree(GP)
 LIFT = E('LIFT', 0.03)
@@ -31,14 +31,43 @@ for t in ts:
     y = DROP + (SIDEY - DROP) * np.sin(np.clip(a / 0.5, 0, 1) * np.pi / 2) ** 0.8 + (BACKY - SIDEY) * np.clip((a - 0.5) / 0.5, 0, 1)
     r = E('SIDEX', 0.95) * np.sin(min(a, 0.5) * np.pi) + 0.0
     x = np.sign(t) * r * (1 if a <= 0.5 else np.sin(np.pi * (1 - a)) / 1.0 + 0)
-    ctrl.append([x, y, 2.0 * np.cos(t)])                  # z는 대충(앞 +, 뒤 −), snap이 겉면에 붙임
+    ctrl.append([x, y, E('ZR', 2.0) * np.cos(t)])                  # z는 대충(앞 +, 뒤 −), snap이 겉면에 붙임
 ctrl = np.array(ctrl)
 path = []; nrm = []; near = []
 for c in ctrl:
     q, n, i = snap(c); path.append(q); nrm.append(n); near.append(i)
 path = np.array(path); nrm = np.array(nrm)
+if E('ELL', 0) > 0:   # 2026-12-07 짧은 목걸이: 목 밑동 단면을 타원으로 잡아 둘레를 따라 감음(어깨 쪽 꺾임 없음)
+    yb = E('SIDEY', 5.95); band = GP[np.abs(GP[:, 1] - yb) < 0.08]; band = band[np.abs(band[:, 0]) < 0.9]
+    cx = 0.0; cz = (band[:, 2].max() + band[:, 2].min()) / 2
+    rz = (band[:, 2].max() - band[:, 2].min()) / 2; rx = np.abs(band[:, 0]).max()
+    c = np.cos(ts); w = (1 + c) / 2   # 앞 1, 뒤 0
+    yy = BACKY + (DROP - BACKY) * w ** E('YP', 2.0)
+    path = np.c_[rx * np.sin(ts), yy, cz + rz * c] * [E('ELS', 1.0), 1, 1]
+    print('ell', round(rx, 3), round(rz, 3), round(cz, 3))
+    if E('RAD', 0) > 0:   # 목 축에서 바깥 방향으로 옷 겉면 바로 밖에 놓기(법선으로 밀면 목·어깨 모서리에서 꺾임)
+        gph = np.arctan2(GP[:, 0], GP[:, 2] - cz); grr = np.hypot(GP[:, 0], GP[:, 2] - cz)
+        for j in range(len(path)):
+            ph = np.arctan2(path[j, 0], path[j, 2] - cz)
+            dph = np.abs((gph - ph + np.pi) % (2 * np.pi) - np.pi)
+            m = (np.abs(GP[:, 1] - path[j, 1]) < 0.35) & (dph < 0.12)
+            if not m.any(): continue
+            yy_, rr_ = GP[m, 1], grr[m]; py = path[j, 1]
+            lo = yy_ <= py; hi = ~lo
+            if lo.any() and hi.any():
+                yl = yy_[lo].max(); yh = yy_[hi].min(); rl = rr_[lo][yy_[lo] > yl - 0.03].max(); rh = rr_[hi][yy_[hi] < yh + 0.03].max()
+                r0 = rl + (rh - rl) * (py - yl) / max(yh - yl, 1e-6)
+            else: r0 = rr_.max()
+            rr = r0 + E('RAD', 0.02); path[j, 0] = rr * np.sin(ph); path[j, 2] = cz + rr * np.cos(ph)
+        for _ in range(6): path = 0.5 * path + 0.25 * (np.roll(path, 1, 0) + np.roll(path, -1, 0))
 for _ in range(int(E('PSM', 6))):                          # 길을 부드럽게(닫힌 고리)
     path = 0.5 * path + 0.25 * (np.roll(path, 1, 0) + np.roll(path, -1, 0))
+if E('OUT', 0) > 0:   # 2026-12-07 롱드레스: 어깨·목 오목한 곳에서 체인이 천 속으로 묻힘 → 가까운 옷 점들 겉면 밖 OUT 이상으로 밀어냄
+    for _ in range(4):
+        d, ii = tr.query(path, k=8)
+        h = np.einsum('ikj,ikj->ik', path[:, None, :] - GP[ii], GN[ii]).min(1)
+        path = path + np.clip(E('OUT', 0) - h, 0, None)[:, None] * GN[ii[:, 0]]
+        for _ in range(3): path = 0.5 * path + 0.25 * (np.roll(path, 1, 0) + np.roll(path, -1, 0))
 
 pos = []; uv = []; idx = []; nn = []; src = []
 CR = E('CR', 0.014); K = 5

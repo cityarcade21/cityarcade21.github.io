@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=390">
+<title>월도프 앞 빌딩 시안</title>
+<style>
+body{margin:0;width:390px;height:844px;background:#1b1d26;font-family:-apple-system,"Noto Sans KR",sans-serif;color:#fff;overflow:hidden}
+h1{font-size:16px;margin:0;padding:12px 14px 2px}
+p.s{font-size:11px;color:#b9bdd0;margin:0 14px 8px;line-height:1.4}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 10px}
+.c{background:#2a2d3a;border-radius:10px;overflow:hidden}
+.c b{display:block;font-size:13px;padding:6px 8px 0}
+.c i{display:block;font-style:normal;font-size:10.5px;color:#c9cde0;padding:2px 8px 6px;line-height:1.35;min-height:28px}
+svg{display:block;width:100%;height:auto}
+</style></head><body>
+<h1>월도프 앞 파란 유리 빌딩 시안</h1>
+<p class="s">파크 애비뉴 가운데에서 한 블록 남쪽에 서서 북쪽을 본 모습(게임 지도 좌표 그대로 원근 계산). 파란 빌딩은 지금 175m(실제 299 파크 애비뉴도 약 175m), 월도프는 게임 70m(실제 탑은 약 190m)입니다.</p>
+<div class="g" id="g"></div>
+<script>
+const C=[['1. 지금 그대로','파란 175m · 월도프 70m',175,70],['2. 파란 빌딩 80m로','파란 빌딩만 낮춤',80,70],['3. 파란 빌딩 40m로','더 낮춤 (실제보다 많이 낮음)',40,70],['4. 월도프를 실제 높이로','파란 175m 그대로, 월도프 190m',175,190]];
+const W=180,H=280,HZ=210,F=120,CX=738,CZ=290,EYE=1.6;
+const P=(x,y,z)=>{const d=CZ-z;return [W/2+F*(x-CX)/d,HZ-F*(y-EYE)/d]};
+const poly=(pts,fill,extra='')=>`<polygon points="${pts.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')}" fill="${fill}" ${extra}/>`;
+// 상자 하나: [x0,x1,z0,z1,h,옆면색,앞면색,지붕색]
+function box([x0,x1,z0,z1,h,cs,cf,ct]){let s='';
+ const side=x0>CX?x0:x1;   // 길 쪽 면
+ s+=poly([P(side,0,z1),P(side,h,z1),P(side,h,z0),P(side,0,z0)],cs);
+ s+=poly([P(x0,0,z1),P(x0,h,z1),P(x1,h,z1),P(x1,0,z1)],cf);
+ return s}
+function svg(hb,hw){
+ let s=`<svg viewBox="0 0 ${W} ${H}"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5f98e0"/><stop offset="1" stop-color="#dbe5f2"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#sky)"/><rect y="${HZ}" width="${W}" height="${H-HZ}" fill="#6a6480"/>`;
+ // 멀리 있는 건물부터 그림
+ const far=[[766,830,-22,38,42,'#b86a4a','#c97a56'],[761,884,-160,-30,95,'#9aa2b8','#a9b0c4'],[640,718,-160,-30,130,'#8f97b0','#a2a9be']];
+ far.forEach(b=>s+=box(b));
+ s+=box([660,718,57,118,94,'#7d6aa0','#8a78ad']);   // 서쪽 건물
+ // 월도프 몸통
+ s+=box([761,884,57,118,hw,'#d6c8a2','#e2d5b0']);
+ {const w0=P(761,0,118),w1=P(761,hw,57);for(let t=.08;t<.95;t+=.1)for(let u=.06;u<.95;u+=.12){const z=118-61*u,y=hw*t,a=P(761,y,z);s+=`<rect x="${(a[0]-.6).toFixed(1)}" y="${(a[1]-1.6).toFixed(1)}" width="1.3" height="1.4" fill="#f2cf63"/>`}}
+ // 월도프 쌍둥이 탑 + 은색 뾰족 지붕
+ for(const tz of [80,96]){s+=box([766,775,tz-4.5,tz+4.5,hw+16,'#cdbf98','#d9cba4']);const a=P(770,hw+16,tz),tip=P(770,hw+36,tz),l=P(766,hw+16,tz+4.5),r=P(775,hw+16,tz+4.5);s+=poly([l,r,tip],'#e8edf4')+`<circle cx="${tip[0].toFixed(1)}" cy="${tip[1].toFixed(1)}" r="1.6" fill="#fff"/>`}
+ s+=box([681,714,140,194,120,'#6c5a8e','#7a68a0']);   // 서쪽 앞 건물
+ // 파란 유리 빌딩
+ s+=box([764,809,144,191,hb,'#2c4677','#3a5a92']);
+ {const a=P(764,hb,191),b=P(764,hb,144);const m=[(a[0]+b[0])/2,(a[1]+b[1])/2];s+=`<text x="${(a[0]+4).toFixed(1)}" y="${Math.max(10,a[1]+12).toFixed(1)}" font-size="8.5" fill="#cfe0ff">${hb}m</text>`}
+ {const q=P(761,hw+44,88);s+=`<text x="${(q[0]-4).toFixed(1)}" y="${(q[1]-4).toFixed(1)}" font-size="8.5" font-weight="700" fill="#fff7d6" stroke="#3a3020" stroke-width="2" paint-order="stroke" text-anchor="end">월도프 ▸</text>`}
+ // 가까운 건물들(남쪽)
+ s+=box([766,812,215,270,60,'#a07a6a','#b08a78']); 
+ s+=box([684,712,215,270,70,'#5d4c78','#6a5885']); 
+ // 길
+ s+=poly([P(712,0,289),P(712,0,-160),P(766,0,-160),P(766,0,289)],'#55506a');
+ s+=poly([P(734,0,289),P(734,0,-160),P(742,0,-160),P(742,0,289)],'#7c8f6a');
+ return s+'</svg>'}
+document.getElementById('g').innerHTML=C.map(([t,d,h,w])=>`<div class="c"><b>${t}</b><i>${d}</i>${svg(h,w)}</div>`).join('');
+</script></body></html>

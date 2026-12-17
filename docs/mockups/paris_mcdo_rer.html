@@ -1,0 +1,68 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>뤽상부르역 맥도날드·RER 시안</title>
+<style>
+body{margin:0;background:#15131c;font-family:Arial,sans-serif;color:#eee}
+h1{font-size:22px;margin:18px 20px 4px}p.s{margin:0 20px 14px;color:#aab;font-size:14px}
+.row{display:flex;gap:16px;padding:0 16px 20px}.ph{width:390px;flex:none}.ph h2{font-size:16px;margin:0 0 4px}.ph .d{font-size:13px;color:#bbc;height:74px;line-height:1.35}
+svg{display:block;border-radius:22px}
+</style></head><body>
+<h1>뤽상부르역 앞 사거리 모퉁이: 맥도날드 + RER 입구 시안</h1>
+<p class="s">공원 쪽 보도에서 에드몽 로스탕 광장 건너 모퉁이 건물을 본 모습. ④는 아래 칸이 밤.</p>
+<div class="row" id="row"></div>
+<script>
+const W=390,H=844;
+function scene(k,n){
+ const sky=n?'#131a35':'#a9cbe6',wall=n?'#4a4252':'#d9c6a0',win=n?'#f3c76a':'#56627a';
+ let s=`<rect width="${W}" height="${H}" fill="${sky}"/>`;
+ // 모퉁이 건물(왼쪽 면 + 오른쪽 면, 가운데 모서리)
+ s+=`<polygon points="20,150 200,120 200,560 20,540" fill="${wall}"/><polygon points="200,120 380,160 380,545 200,560" fill="${n?'#40394a':'#ccb891'}"/>`;
+ s+=`<polygon points="14,150 200,112 386,160 386,170 200,124 14,160" fill="${n?'#262b3a':'#4a5266'}"/>`;
+ for(let r=0;r<5;r++)for(let i=0;i<5;i++){const y=170+r*62;s+=`<rect x="${34+i*33}" y="${y+(4-i)*3}" width="16" height="34" fill="${n&&(i+r)%3?'#f3c76a':win}"/><rect x="${214+i*33}" y="${y+i*3}" width="16" height="34" fill="${n&&(i+r)%2?'#f3c76a':win}"/>`}
+ for(let r=0;r<5;r++){s+=`<line x1="20" y1="${205+r*62}" x2="200" y2="${180+r*62}" stroke="#222" stroke-width="2"/><line x1="200" y1="${180+r*62}" x2="380" y2="${210+r*62}" stroke="#222" stroke-width="2"/>`}
+ // 1층 가게
+ const gy=480;
+ if(k==1){s+=`<rect x="200" y="${gy}" width="120" height="70" fill="#1f2a44"/><rect x="214" y="${gy+6}" width="80" height="16" fill="#2b5bd0"/><text x="254" y="${gy+19}" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">TABAC</text><rect x="40" y="${gy+4}" width="140" height="60" fill="#3d4458"/>`}
+ else{
+  const red=k==2,aw=red?'#d81f26':'#1f4a36',tx=red?'#ffc72c':'#e8c56a';
+  // 차양(두 면)
+  s+=`<polygon points="26,${gy-4} 200,${gy-18} 200,${gy+8} 26,${gy+22}" fill="${aw}"/><polygon points="200,${gy-18} 376,${gy-2} 376,${gy+24} 200,${gy+8}" fill="${aw}"/>`;
+  // 유리 진열창
+  for(const [x0,x1,y0,y1] of [[30,195,gy+24,gy+10],[205,372,gy+10,gy+26]])s+=`<polygon points="${x0},${y0} ${x1},${y1} ${x1},${y1+52} ${x0},${y0+52}" fill="${n?'#ffd28a':'#9fb6c4'}" opacity="${n?.85:.9}"/>`;
+  // M 로고 + 글씨
+  const M=(x,y,sz,c)=>`<path d="M${x-sz},${y+sz*.9} Q${x-sz*.85},${y-sz} ${x-sz*.45},${y-sz} Q${x-sz*.1},${y-sz} ${x},${y+sz*.2} Q${x+sz*.1},${y-sz} ${x+sz*.45},${y-sz} Q${x+sz*.85},${y-sz} ${x+sz},${y+sz*.9}" stroke="${c}" stroke-width="${sz*.32}" fill="none" stroke-linecap="round"/>`;
+  s+=M(70,gy+6,11,tx)+`<text x="140" y="${gy+12}" font-size="12" fill="${tx}" text-anchor="middle" font-weight="bold" transform="rotate(-4 140 ${gy+12})">McDonald's</text>`;
+  s+=M(240,gy+2,11,tx)+`<text x="310" y="${gy+12}" font-size="12" fill="${tx}" text-anchor="middle" font-weight="bold" transform="rotate(5 310 ${gy+12})">McDonald's</text>`;
+  // 모서리 세로 간판
+  s+=`<rect x="190" y="${gy-150}" width="20" height="110" fill="${aw}" stroke="${tx}" stroke-width="2"/>`+M(200,gy-124,7,tx)+M(200,gy-94,7,tx)+M(200,gy-64,7,tx);
+  if(n)s+=`<circle cx="200" cy="${gy-94}" r="40" fill="#ffc72c" opacity=".18"/><rect x="26" y="${gy-24}" width="350" height="90" fill="#ffc070" opacity=".12"/>`;
+ }
+ // 광장 길·보도
+ s+=`<rect x="0" y="560" width="${W}" height="70" fill="${n?'#2a2930':'#5f5b68'}"/>`;
+ for(let i=0;i<7;i++)s+=`<rect x="${40+i*48}" y="575" width="26" height="40" fill="${n?'#888':'#eee'}" opacity=".85"/>`;
+ s+=`<rect x="0" y="630" width="${W}" height="${H-630}" fill="${n?'#45404f':'#bdb0c6'}"/>`;
+ if(k>=4){ // 테라스
+  for(const x of [60,130]){s+=`<rect x="${x-2}" y="500" width="4" height="58" fill="#333"/><polygon points="${x-34},505 ${x+34},505 ${x},488" fill="${n?'#3a5a48':'#2f6b4f'}"/>`;
+   for(const d of [-18,14])s+=`<rect x="${x+d}" y="540" width="10" height="16" fill="#2a2a2a"/>`;s+=`<rect x="${x-8}" y="536" width="20" height="5" fill="#666"/>`}}
+ // RER 입구(앞 보도, 오른쪽)
+ if(k>=2){const ex=255,ey=690;
+  s+=`<polygon points="${ex-70},${ey} ${ex+90},${ey} ${ex+110},${ey+90} ${ex-90},${ey+90}" fill="${n?'#1a1820':'#3a3640'}"/>`;
+  for(let i=0;i<6;i++)s+=`<line x1="${ex-80+i*2}" y1="${ey+12+i*14}" x2="${ex+100-i*2}" y2="${ey+12+i*14}" stroke="${n?'#555':'#8a8494'}" stroke-width="3"/>`;
+  s+=`<polyline points="${ex-72},${ey+92} ${ex-72},${ey-6} ${ex+92},${ey-6} ${ex+92},${ey+92}" fill="none" stroke="#1c1d20" stroke-width="5"/>`;
+  for(let i=0;i<9;i++)s+=`<line x1="${ex-70+i*20}" y1="${ey-6}" x2="${ex-70+i*20}" y2="${ey+8}" stroke="#1c1d20" stroke-width="2"/>`;
+  // 기둥 + 둥근 RER 표지(파랑 원, 흰 RER, B 노선 초록)
+  const px=ex-95;s+=`<rect x="${px-4}" y="${ey-150}" width="8" height="150" fill="#2a2d33"/><circle cx="${px}" cy="${ey-160}" r="26" fill="${n?'#3b6be8':'#1f4fa0'}" stroke="#fff" stroke-width="3"/><text x="${px}" y="${ey-154}" font-size="17" fill="#fff" text-anchor="middle" font-weight="bold">RER</text>`;
+  s+=`<circle cx="${px+30}" cy="${ey-130}" r="13" fill="#5291ce"/><text x="${px+30}" y="${ey-125}" font-size="14" fill="#fff" text-anchor="middle" font-weight="bold">B</text>`;
+  if(n)s+=`<circle cx="${px}" cy="${ey-160}" r="52" fill="#6aa0ff" opacity=".22"/>`;
+  if(k>=3){s+=`<rect x="${ex-60}" y="${ey-40}" width="150" height="26" fill="#1f4fa0" stroke="#fff" stroke-width="2"/><text x="${ex+15}" y="${ey-22}" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">LUXEMBOURG</text>`;
+   s+=`<rect x="${ex-55}" y="${ey-14}" width="4" height="10" fill="#222"/><rect x="${ex+80}" y="${ey-14}" width="4" height="10" fill="#222"/>`;
+   if(n)s+=`<rect x="${ex-66}" y="${ey-46}" width="162" height="38" fill="#9cc0ff" opacity=".2"/>`}
+ }
+ return s}
+const C=[
+ [1,'① 현재','모퉁이 1층은 담배 가게(TABAC). 역 입구 없음.'],
+ [2,'② 빨간 맥도날드 + RER 입구','빨간 차양·노란 M(익숙한 모습), 모서리 세로 간판. 보도에 RER 계단 입구와 둥근 RER·B 표지 기둥.'],
+ [3,'③ 파리식 초록 맥도날드 + 역 이름판','실제 파리 매장처럼 짙은 초록·금색 M으로 차분하게. RER 입구 위에 LUXEMBOURG 파란 이름판.'],
+ [4,'④ ③ + 테라스·밤 불빛','가게 앞 파라솔·의자 테라스. 밤에 M 간판·진열창·RER 표지가 빛남.']];
+let h='';for(const [k,t,d] of C){h+=`<div class="ph"><h2>${t}</h2><div class="d">${d}</div><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${scene(k,0)}</svg>`;
+ if(k==4)h+=`<div style="height:12px"></div><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${scene(k,1)}</svg>`;h+='</div>'}
+document.getElementById('row').innerHTML=h;
+</script></body></html>

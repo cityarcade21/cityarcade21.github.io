@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>dance layout A-D</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#111;font-family:'Arial Black',Arial,sans-serif;color:#fff;display:flex;gap:24px;padding:24px;width:max-content}
+.wrap{display:flex;flex-direction:column;align-items:center;gap:10px}
+.tag{font-size:30px;color:#ffd84a}
+.ph{width:390px;height:844px;position:relative;overflow:hidden;border-radius:28px;background:#0a0618}
+.stage{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,#5a1f8a 0%,#1a0838 55%,#07020f 100%)}
+.beam{position:absolute;top:-40px;width:120px;height:620px;background:linear-gradient(#fff6 ,#fff0);filter:blur(6px);transform-origin:top center}
+.floor{position:absolute;left:0;right:0;height:230px;background:repeating-linear-gradient(90deg,#ff2fa055 0 48px,#2fd3ff44 48px 96px),linear-gradient(#0000,#000a);transform:perspective(300px) rotateX(55deg);transform-origin:bottom}
+.ch{position:absolute;object-fit:contain;filter:drop-shadow(0 0 12px #ff4fd8aa)}
+.hud{position:absolute;left:0;right:0;top:0;padding:14px 16px;display:flex;justify-content:space-between;align-items:flex-start;font-size:14px}
+.bar{height:12px;border-radius:6px;background:#fff2;overflow:hidden;width:130px;margin-top:4px}
+.bar i{display:block;height:100%}
+.pink{background:#ff3fa8}.cyan{background:#36d6ff}
+.lanes{position:absolute;left:0;right:0;display:flex;justify-content:center;gap:10px}
+.lane{width:78px;position:relative;background:linear-gradient(#fff0,#ffffff14);border-radius:12px}
+.hit{position:absolute;left:4px;right:4px;height:70px;border-radius:14px;border:3px solid #fff8;display:flex;align-items:center;justify-content:center;font-size:34px;color:#fff8}
+.note{position:absolute;left:6px;right:6px;height:58px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:32px;box-shadow:0 0 16px currentColor}
+.c0{background:#ff3fa8;color:#ff3fa8}.c1{background:#36d6ff;color:#36d6ff}.c2{background:#7dff5a;color:#7dff5a}.c3{background:#ffd84a;color:#ffd84a}
+.note span{color:#fff}
+.judge{position:absolute;font-size:40px;color:#ffd84a;text-shadow:0 0 14px #ff8a00,0 3px 0 #a24b00;letter-spacing:2px}
+.combo{position:absolute;font-size:18px;color:#fff;text-align:center}
+.combo b{display:block;font-size:44px;color:#36d6ff;text-shadow:0 0 12px #36d6ff}
+.small{font-size:12px;color:#ccc;font-family:Arial}
+.turn{position:absolute;left:50%;transform:translateX(-50%);font-size:15px;padding:6px 14px;border-radius:20px;background:#ff3fa8}
+</style></head><body>
+
+<!-- A: 위 무대에 두 인물 마주 보기, 아래 4줄 화살표(세로로 내려옴) -->
+<div class="wrap"><div class="tag">A</div><div class="ph">
+ <div class="stage"></div>
+ <div class="beam" style="left:40px;transform:rotate(14deg)"></div><div class="beam" style="right:40px;transform:rotate(-14deg)"></div>
+ <div class="floor" style="top:170px"></div>
+ <img class="ch" src="../../img/chars/kay.webp" style="left:28px;top:96px;height:300px">
+ <img class="ch" src="../../img/chars/jack.webp" style="right:28px;top:116px;height:270px;filter:drop-shadow(0 0 12px #36d6ffaa) brightness(.8)">
+ <div class="hud"><div>KAY<div class="bar"><i class="pink" style="width:72%"></i></div><div class="small">48,200</div></div>
+  <div style="text-align:center">ROUND 2<div class="small">0:41</div></div>
+  <div style="text-align:right">JACK<div class="bar" style="margin-left:auto"><i class="cyan" style="width:55%"></i></div><div class="small">39,900</div></div></div>
+ <div class="turn" style="top:404px">YOUR TURN</div>
+ <div class="lanes" style="top:450px;height:380px">
+  <div class="lane"><div class="note c0" style="top:40px"><span>←</span></div><div class="note c0" style="top:-30px"><span>←</span></div><div class="hit" style="bottom:12px">←</div></div>
+  <div class="lane"><div class="note c1" style="top:150px"><span>↓</span></div><div class="hit" style="bottom:12px">↓</div></div>
+  <div class="lane"><div class="note c2" style="top:262px"><span>↑</span></div><div class="hit" style="bottom:12px">↑</div></div>
+  <div class="lane"><div class="note c3" style="top:90px"><span>→</span></div><div class="hit" style="bottom:12px">→</div></div>
+ </div>
+ <div class="judge" style="left:110px;top:560px">PERFECT</div>
+</div></div>
+
+<!-- B: 내 인물 크게 가운데, 상대는 오른쪽 위 작은 창, 화면 아래 한 줄 가로 박자(왼쪽 원으로 흘러옴) -->
+<div class="wrap"><div class="tag">B</div><div class="ph">
+ <div class="stage" style="background:radial-gradient(ellipse at 50% 45%,#0f5a7a 0%,#08233d 55%,#02070f 100%)"></div>
+ <div class="beam" style="left:135px;transform:rotate(0deg);width:120px"></div>
+ <div class="floor" style="top:470px"></div>
+ <img class="ch" src="../../img/chars/kay.webp" style="left:75px;top:130px;height:470px">
+ <div style="position:absolute;right:14px;top:70px;width:96px;height:150px;border-radius:14px;border:2px solid #36d6ff;background:#000a;overflow:hidden"><img src="../../img/chars/jack.webp" style="height:150px;margin-left:8px"><div class="small" style="position:absolute;bottom:4px;left:6px;color:#36d6ff">JACK 39,900</div></div>
+ <div class="hud"><div>KAY 48,200<div class="bar" style="width:200px"><i class="pink" style="width:72%"></i></div></div><div style="text-align:right">R2<div class="small">0:41</div></div></div>
+ <div class="combo" style="left:20px;top:250px">COMBO<b>27</b></div>
+ <div style="position:absolute;left:0;right:0;top:640px;height:110px;background:#0008;border-top:2px solid #36d6ff;border-bottom:2px solid #36d6ff">
+  <div style="position:absolute;left:24px;top:12px;width:86px;height:86px;border-radius:50%;border:4px solid #fff"></div>
+  <div class="note c0" style="position:absolute;left:150px;top:22px;width:66px;height:66px;border-radius:50%"><span>TAP</span></div>
+  <div class="note c1" style="position:absolute;left:240px;top:22px;width:66px;height:66px;border-radius:50%"><span>◀</span></div>
+  <div class="note c3" style="position:absolute;left:320px;top:22px;width:66px;height:66px;border-radius:50%"><span>▶</span></div>
+ </div>
+ <div class="judge" style="left:120px;top:580px;font-size:34px">GREAT</div>
+ <div class="small" style="position:absolute;bottom:40px;width:100%;text-align:center">TAP · SWIPE ◀ ▶</div>
+</div></div>
+
+<!-- C: 인물 둘레 네 자리 원(위·아래·왼·오른)에 고리가 줄어들 때 그 자리를 누름 -->
+<div class="wrap"><div class="tag">C</div><div class="ph">
+ <div class="stage" style="background:radial-gradient(circle at 50% 50%,#7a1f4a 0%,#2a0820 55%,#0b0207 100%)"></div>
+ <div class="floor" style="top:520px"></div>
+ <img class="ch" src="../../img/chars/kay.webp" style="left:110px;top:250px;height:330px">
+ <div class="hud"><div>KAY<div class="bar"><i class="pink" style="width:72%"></i></div></div><div style="text-align:center">ROUND 2</div><div style="text-align:right">JACK<div class="bar" style="margin-left:auto"><i class="cyan" style="width:55%"></i></div></div></div>
+ <img src="../../img/chars/jack.webp" style="position:absolute;right:10px;top:70px;height:120px;opacity:.6">
+ <!-- 네 자리 -->
+ <div style="position:absolute;left:150px;top:180px;width:90px;height:90px;border-radius:50%;border:4px solid #7dff5a;box-shadow:0 0 18px #7dff5a"></div>
+ <div style="position:absolute;left:130px;top:160px;width:130px;height:130px;border-radius:50%;border:3px dashed #7dff5a88"></div>
+ <div style="position:absolute;left:20px;top:380px;width:90px;height:90px;border-radius:50%;border:4px solid #ff3fa8;box-shadow:0 0 18px #ff3fa8"></div>
+ <div style="position:absolute;right:20px;top:380px;width:90px;height:90px;border-radius:50%;border:4px solid #ffd84a;box-shadow:0 0 18px #ffd84a"></div>
+ <div style="position:absolute;right:-10px;top:350px;width:150px;height:150px;border-radius:50%;border:3px dashed #ffd84a88"></div>
+ <div style="position:absolute;left:150px;top:640px;width:90px;height:90px;border-radius:50%;border:4px solid #36d6ff;box-shadow:0 0 18px #36d6ff"></div>
+ <div class="judge" style="left:105px;top:745px">PERFECT</div>
+ <div class="combo" style="left:20px;top:200px">COMBO<b>27</b></div>
+</div></div>
+
+<!-- D: 무대 전체 위에 반투명 4줄이 겹침(인물이 줄 뒤에 크게), 아래 심사위원 3명 점수판 -->
+<div class="wrap"><div class="tag">D</div><div class="ph">
+ <div class="stage" style="background:linear-gradient(#1d0640,#060112)"></div>
+ <div class="beam" style="left:20px;transform:rotate(20deg)"></div><div class="beam" style="left:135px"></div><div class="beam" style="right:20px;transform:rotate(-20deg)"></div>
+ <div class="floor" style="top:400px"></div>
+ <img class="ch" src="../../img/chars/jack.webp" style="right:-20px;top:150px;height:330px;opacity:.55">
+ <img class="ch" src="../../img/chars/kay.webp" style="left:20px;top:110px;height:420px">
+ <div class="hud"><div>KAY 48,200<div class="bar"><i class="pink" style="width:72%"></i></div></div><div style="text-align:right">JACK 39,900<div class="bar" style="margin-left:auto"><i class="cyan" style="width:55%"></i></div></div></div>
+ <div class="lanes" style="top:70px;height:620px">
+  <div class="lane" style="background:#ffffff0d"><div class="note c0" style="top:300px;opacity:.9"><span>←</span></div><div class="hit" style="bottom:10px">←</div></div>
+  <div class="lane" style="background:#ffffff0d"><div class="note c1" style="top:470px;opacity:.9"><span>↓</span></div><div class="hit" style="bottom:10px">↓</div></div>
+  <div class="lane" style="background:#ffffff0d"><div class="note c2" style="top:120px;opacity:.9"><span>↑</span></div><div class="hit" style="bottom:10px">↑</div></div>
+  <div class="lane" style="background:#ffffff0d"><div class="note c3" style="top:380px;opacity:.9"><span>→</span></div><div class="hit" style="bottom:10px">→</div></div>
+ </div>
+ <div style="position:absolute;left:0;right:0;bottom:0;height:150px;background:#000c;border-top:2px solid #ffd84a;display:flex;justify-content:space-around;align-items:center">
+  <div style="text-align:center"><div style="width:50px;height:50px;border-radius:50%;background:#555;margin:auto"></div><div style="font-size:26px;color:#ffd84a">9.5</div><div class="small">JUDGE 1</div></div>
+  <div style="text-align:center"><div style="width:50px;height:50px;border-radius:50%;background:#555;margin:auto"></div><div style="font-size:26px;color:#ffd84a">9.0</div><div class="small">JUDGE 2</div></div>
+  <div style="text-align:center"><div style="width:50px;height:50px;border-radius:50%;background:#555;margin:auto"></div><div style="font-size:26px;color:#ffd84a">9.8</div><div class="small">JUDGE 3</div></div>
+ </div>
+ <div class="judge" style="left:110px;top:560px">PERFECT</div>
+</div></div>
+</body></html>

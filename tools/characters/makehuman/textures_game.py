@@ -42,9 +42,15 @@ def polish_brows(im):
 
 
 SIZE = {'body': 1024, 'eyes': 256, 'brows': 256, 'lashes': 256, 'hair': 512}  # 나머지 512
-M = json.load(open(SRC)); tot = 0
+KEEPTEX = set(filter(None, os.environ.get('KEEPTEX', '').split(',')))  # 여러 메시가 함께 쓰는 작은 색 칸 그림(마녀 w_gear.png)은 줄이지 않고 그대로 한 번만 복사
+M = json.load(open(SRC)); tot = 0; kept = set()
 for m in M['meshes']:
     m.pop('nrm', None)
+    if m['tex'] in KEEPTEX:
+        if m['tex'] not in kept:
+            Image.open(os.path.join(D, m['tex'])).save(os.path.join(OUT, m['tex']), optimize=True); kept.add(m['tex'])
+            tot += os.path.getsize(os.path.join(OUT, m['tex']))
+        print(f"{m['name']:7s} {m['tex']:11s} 그대로"); continue
     im = Image.open(os.path.join(D, m['tex'])); n = SIZE.get(m['name'], 512)
     im = im.resize((n, n), Image.LANCZOS)
     if m['name'] == 'body': im = polish_skin(im)

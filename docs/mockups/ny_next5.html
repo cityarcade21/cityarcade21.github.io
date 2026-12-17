@@ -1,0 +1,110 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=390">
+<title>맨해튼 명소 시안 5곳</title>
+<style>
+body{margin:0;width:390px;min-height:844px;background:#1b1d26;font-family:-apple-system,"Noto Sans KR",sans-serif;color:#fff}
+h1{font-size:17px;margin:0;padding:12px 12px 8px;line-height:1.3}
+.c{background:#2a2d3a;border-radius:10px;overflow:hidden;margin:0 10px 8px}
+.c b{display:block;font-size:14px;padding:7px 10px 0}
+.c i{display:block;font-style:normal;font-size:11px;color:#c9cde0;padding:2px 10px 6px;line-height:1.35}
+svg{display:block;width:100%;height:auto}
+</style></head><body><div id="root"></div>
+<script>
+const W=370,H=196,G=180; // 바닥 y
+const R=(x,y,w,h,f,ex='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${ex}/>`;
+const Pg=(pts,f,ex='')=>`<polygon points="${pts.map(p=>p.join(',')).join(' ')}" fill="${f}" ${ex}/>`;
+const T=(x,y,s,txt,f,ex='')=>`<text x="${x}" y="${y}" font-size="${s}" fill="${f}" font-family="Arial,sans-serif" font-weight="700" text-anchor="middle" ${ex}>${txt}</text>`;
+const arch=(x,y,w,h,f)=>`<path d="M${x},${y+h} V${y+w/2} A${w/2},${w/2} 0 0 1 ${x+w},${y+w/2} V${y+h} Z" fill="${f}"/>`;
+function sky(n){return `<defs><linearGradient id="s${n?1:0}" x1="0" y1="0" x2="0" y2="1">${n?'<stop offset="0" stop-color="#0f1230"/><stop offset="1" stop-color="#2a2d5c"/>':'<stop offset="0" stop-color="#4f86d9"/><stop offset="1" stop-color="#aecbf0"/>'}</linearGradient>
+<radialGradient id="gl"><stop offset="0" stop-color="#fff2c0" stop-opacity=".55"/><stop offset="1" stop-color="#fff2c0" stop-opacity="0"/></radialGradient>
+<radialGradient id="glr"><stop offset="0" stop-color="#ff3a4a" stop-opacity=".6"/><stop offset="1" stop-color="#ff3a4a" stop-opacity="0"/></radialGradient></defs>
+${R(0,0,W,H,`url(#s${n?1:0})`)}`}
+const ground=n=>R(0,G,W,H-G,n?'#2c2a40':'#6e6a86');
+const dim=n=>n?R(0,0,W,G,'#0a0c25','opacity=".5"'):'';
+const nb=(n,list)=>list.map(([x,w,h,c])=>R(x,G-h,w,h,n?'#30335a':(c||'#8088a8'))).join('');
+function svg(n,base,lit){return `<svg viewBox="0 0 ${W} ${H}">${sky(n)}${base}${dim(n)}${lit}${ground(n)}</svg>`}
+
+// ① 카네기 홀
+function carnegie(mode){const n=mode==2,real=mode>0,win=n?'#ffd77a':'#3b2a26';let b=nb(n,[[0,60,120],[310,60,140]]),l='';
+ if(!real){b+=R(80,85,210,95,'#9a5a3c');for(let r=0;r<3;r++)for(let i=0;i<6;i++)l+=arch(95+i*33,95+r*27,14,20,win);l+=R(150,168,70,6,'#7a1c22');
+  return svg(n,b,l)}
+ b+=R(115,30,140,50,'#7f4a31');for(let r=0;r<4;r++)for(let i=0;i<8;i++)b+=R(124+i*16,36+r*11,7,6,'#4a2c20'); // 뒤 스튜디오 탑
+ b+=R(70,80,230,100,'#a6623f')+R(66,76,238,6,'#d4ad86')+R(70,150,230,30,'#c08a62')+R(70,147,230,3,'#d4ad86');
+ for(let i=0;i<5;i++){b+=R(96+i*42,108,4,40,'#b87652');}
+ let ll='';for(let i=0;i<5;i++){ll+=arch(80+i*44,86,16,14,win);ll+=arch(76+i*44,110,24,34,win);ll+=arch(80+i*44,155,18,25,n?'#ffcf6a':'#2a1c18')}
+ ll+=R(52,100,12,50,'#b0182a')+T(58,112,6,'C','#fff')+T(58,121,6,'H','#fff')+R(306,100,12,50,'#b0182a')+T(312,112,6,'C','#fff')+T(312,121,6,'H','#fff');
+ ll+=R(120,149,130,6,n?'#e8c070':'#5a3a2a')+T(185,154.5,5.5,'CARNEGIE HALL',n?'#5a2a10':'#f3dfb8');
+ if(n)ll+=`<ellipse cx="185" cy="160" rx="140" ry="40" fill="url(#gl)"/>`;
+ return svg(n,b,ll)}
+
+// ② 라디오 시티
+function radio(mode){const n=mode==2,real=mode>0;let b=nb(n,[[0,40,110],[320,50,130]]),l='';
+ const neon=n?'#ff3346':'#d81f2a';
+ b+=R(140,10,120,170,'#c9c3b4');for(let i=0;i<12;i++)b+=R(146+i*10,14,3,140,'#a9a294');
+ b+=R(40,130,290,50,'#c2bcad');
+ l+=R(66,40,26,96,n?'#1a1416':'#2a2226')+'RADIOCITY'.split('').map((c,i)=>T(79,53+i*9.6,9,c,neon)).join('');
+ if(!real)return svg(n,b,l+(n?`<ellipse cx="79" cy="95" rx="40" ry="70" fill="url(#glr)"/>`:''));
+ l+=R(40,140,290,22,'#1b1a22')+R(40,140,290,2,n?'#4aa8ff':'#3a5fa0')+R(40,160,290,2,n?'#4aa8ff':'#3a5fa0');
+ l+=T(185,155.5,11,'RADIO CITY MUSIC HALL',neon);
+ l+=`<path d="M40,140 Q30,151 40,162" stroke="${n?'#4aa8ff':'#3a5fa0'}" stroke-width="2" fill="#1b1a22"/>`;
+ for(let i=0;i<9;i++)l+=R(56+i*30,164,14,16,n?'#ffd98a':'#3b3a46');
+ if(n)l+=`<ellipse cx="185" cy="152" rx="160" ry="30" fill="url(#glr)"/><ellipse cx="79" cy="95" rx="40" ry="70" fill="url(#glr)"/>`;
+ return svg(n,b,l)}
+
+// ③ 더 플라자
+function plaza(mode){const n=mode==2,real=mode>0,win=n?'#ffe1a0':'#4a5570';let b=nb(n,[[0,40,150,'#8a90ac'],[330,40,120]]),l='';
+ if(!real){b+=R(70,50,230,130,'#ece6da')+R(70,38,230,14,'#5f9e8a');for(let r=0;r<10;r++)for(let i=0;i<14;i++)l+=R(78+i*16,58+r*11,6,6,win);return svg(n,b,l)}
+ b+=R(70,55,230,125,'#efe9dc')+R(70,148,230,32,'#ddd3c0')+R(66,146,238,3,'#c8bca5');
+ b+=Pg([[66,56],[304,56],[294,30],[76,30]],'#5f9e8a')+Pg([[60,60],[96,60],[90,20],[78,6],[66,20]],'#5f9e8a')+Pg([[274,60],[310,60],[304,20],[292,6],[280,20]],'#5f9e8a');
+ b+=R(60,60,36,120,'#f4eee2')+R(274,60,36,120,'#f4eee2');
+ for(let i=0;i<9;i++)b+=Pg([[104+i*20,42],[116+i*20,42],[110+i*20,33]],'#4c8574');
+ for(let r=0;r<8;r++)for(let i=0;i<11;i++)l+=R(104+i*17,64+r*10,6,6,win);
+ for(let r=0;r<10;r++){l+=R(68,64+r*10,5,6,win)+R(84,64+r*10,5,6,win)+R(282,64+r*10,5,6,win)+R(298,64+r*10,5,6,win)}
+ for(let i=0;i<5;i++){const x=140+i*22;l+=R(x,118,1,26,'#ddd')+R(x+1,118,10,7,['#c8102e','#1f4fa0','#c8a24a','#1f4fa0','#c8102e'][i])}
+ l+=R(150,150,70,6,'#7a1c22')+T(185,145,7,'THE PLAZA','#a07c2c')+arch(165,156,40,24,n?'#ffd98a':'#3a3240');
+ if(n)l+=`<ellipse cx="185" cy="60" rx="150" ry="40" fill="url(#gl)"/><ellipse cx="185" cy="170" rx="120" ry="25" fill="url(#gl)"/>`;
+ return svg(n,b,l)}
+
+// ④ 억만장자 거리 (높이 비례: 0.36px/m)
+function row(mode){const n=mode==2,real=mode>0,k=.36;let b=nb(n,[[0,50,60],[120,30,50],[205,40,70],[300,70,55]]),l='';
+ const cpt=472*k,stw=435*k,o57=306*k;
+ if(!real){b+=R(40,G-cpt,34,cpt,'#7f93ad')+R(160,G-o57,36,o57,'#5d84b8')+R(270,G-stw,13,stw,'#b39a86');
+  l+=T(57,G+11,7,'CENTRAL PARK T.','#fff')+T(178,G+11,7,'ONE57','#fff')+T(276,G+11,7,'STEINWAY','#fff');return svg(n,b,l)}
+ // 센트럴 파크 타워: 유리, 중간에 동쪽으로 튀어나온 부분
+ b+=R(40,G-cpt,34,cpt,'#7a90ad')+R(74,G-cpt*.5,10,cpt*.3,'#6c84a3');for(let i=0;i<34;i++)b+=R(40,G-cpt+i*5,34,1,'#9fb3cc');
+ b+=R(36,G-cpt-4,42,4,'#c9d4e2');
+ // 원57: 파란 유리, 물결처럼 내려오는 꼭대기
+ b+=`<path d="M160,${G} V${G-o57+30} Q166,${G-o57+8} 178,${G-o57} Q190,${G-o57+12} 196,${G-o57+34} V${G} Z" fill="#4f7cb8"/>`;
+ for(let i=0;i<20;i++)b+=R(160,G-o57+40+i*6,36,2,'#86a8d8');
+ // 스타인웨이: 가는 테라코타 줄무늬, 위로 갈수록 한쪽이 계단처럼 깎임
+ const sx=270,sw=13;b+=R(sx,G-stw,sw,stw,'#b8977c');for(let i=0;i<8;i++)b+=R(sx+sw,G-stw*.55+i*7,4-i*.4,stw*.55-i*7,'#a88870');
+ for(let i=0;i<4;i++)b+=R(sx+2+i*3,G-stw,1,stw,'#cdb8a2');b+=R(sx,G-stw-6,sw,6,'#d8c6ac');
+ if(n){l+=R(sx,G-stw-6,sw,6,'#ffe7a8')+`<ellipse cx="${sx+6}" cy="${G-stw}" rx="24" ry="20" fill="url(#gl)"/>`+R(36,G-cpt-4,42,4,'#ffffff')+`<ellipse cx="57" cy="${G-cpt}" rx="30" ry="14" fill="url(#gl)"/>`;
+  for(let i=0;i<10;i++)l+=R(160,G-o57+40+i*12,36,2,'#9fd0ff');
+  for(let i=0;i<30;i++)l+=R(43+(i*7)%28,G-cpt+20+i*5.4,3,2,'#ffe1a0');}
+ l+=T(57,G+11,7,'472m','#fff')+T(178,G+11,7,'306m','#fff')+T(276,G+11,7,'435m','#fff');
+ return svg(n,b,l)}
+
+// ⑤ 허스트 타워
+function hearst(mode){const n=mode==2,real=mode>0;let b=nb(n,[[0,60,110],[320,50,130]]),l='';
+ const glass=n?'#3a4a6a':'#8fb0cf',steel=n?'#cfe4ff':'#e4e8ee';
+ const tw=[110,20,150,real?118:160];// x,y,w,h
+ if(real){b+=R(80,138,210,42,'#c9b892')+R(76,134,218,5,'#ddd0b0');for(let i=0;i<6;i++)b+=R(92+i*34,145,8,35,'#b5a47e');}
+ b+=R(tw[0],tw[1],tw[2],tw[3],glass);
+ // 대각선 철골(삼각형 4층 단위)
+ let d='';const cell=20;for(let y=tw[1];y<tw[1]+tw[3];y+=cell)for(let x=tw[0];x<tw[0]+tw[2];x+=cell){d+=`M${x},${y+cell}L${x+cell/2},${y}L${x+cell},${y+cell}`}
+ l+=`<clipPath id="ht${mode}"><rect x="${tw[0]}" y="${tw[1]}" width="${tw[2]}" height="${tw[3]}"/></clipPath><path clip-path="url(#ht${mode})" d="${d}" stroke="${steel}" stroke-width="${real?2:1}" fill="none" opacity="${real?1:.6}"/>`;
+ if(real){for(let y=tw[1];y<tw[1]+tw[3];y+=cell)l+=Pg([[tw[0],y],[tw[0]+6,y+cell/2],[tw[0],y+cell]],n?'#1a2238':'#6b86a5')+Pg([[tw[0]+tw[2],y],[tw[0]+tw[2]-6,y+cell/2],[tw[0]+tw[2],y+cell]],n?'#1a2238':'#6b86a5');
+  l+=R(tw[0],tw[1]+tw[3]-2,tw[2],4,'#2a3040');}
+ if(n){l+=`<ellipse cx="185" cy="80" rx="100" ry="70" fill="url(#gl)" opacity=".6"/>`;for(let i=0;i<40;i++)l+=R(114+(i*37)%140,26+(i*13)%100,4,3,'#ffe1a0');if(real)l+=R(80,150,210,4,'#ffd98a');}
+ return svg(n,b,l)}
+
+const PAGES=[
+ ['① 카네기 홀 (지금: 벽돌 상자 + 간판)',carnegie,['간단형','갈색 벽돌 상자에 아치 창 3줄, 입구 빨간 차양'],['실제 모양','6층 본관(아래 1층 밝은 돌·아치 입구 5개, 2층 큰 아치 창), 뒤로 올라간 스튜디오 탑, 양옆 빨간 세로 깃발'],['실제 + 밤 불빛','2안 모양에 아치 창과 입구가 노랗게 켜짐, 앞 보도에 불빛']],
+ ['② 라디오 시티 뮤직홀 (지금: 간판 + 세로 간판)',radio,['간단형','뒤쪽 석회암 탑 + 낮은 받침, 모퉁이 세로 RADIO CITY 간판만'],['실제 모양','1안에 모퉁이를 감싸 도는 긴 띠 간판(RADIO CITY MUSIC HALL 빨간 글씨, 위아래 파란 줄)'],['실제 + 밤 네온','2안 모양에 빨간 글씨·파란 줄이 네온처럼 빛나고 입구 문이 켜짐']],
+ ['③ 더 플라자 호텔 (지금: 평범한 건물 + 간판)',plaza,['간단형','하얀 상자에 초록 지붕 띠'],['실제 모양','하얀 벽, 아래 3층 돌 받침, 초록 구리 지붕과 지붕창, 양쪽 모서리 뾰족 탑, 입구 위 깃발 5개'],['실제 + 밤 불빛','2안 모양에 지붕과 입구를 조명이 비춤, 창 불빛']],
+ ['④ 억만장자 거리 초고층 3개 (지금: 평범한 상자)',row,['간단형','실제 높이 상자 3개(색만 다르게): 센트럴 파크 타워 472m·원57 306m·스타인웨이 435m'],['실제 모양','센트럴 파크 타워 유리 줄무늬+중간 튀어나온 부분, 원57 파란 유리 물결 꼭대기, 스타인웨이 가는 테라코타 탑 한쪽 계단'],['실제 + 밤 불빛','2안 모양에 세 탑 꼭대기가 빛남(스타인웨이 왕관 조명, 원57 가로 줄)']],
+ ['⑤ 허스트 타워 (지금: 평범한 상자)',hearst,['간단형','유리 상자에 삼각형 철골 무늬만'],['실제 모양','6층 옛 돌 받침 위에 유리 탑, 굵은 대각선 철골, 모서리가 안으로 파인 모양'],['실제 + 밤 불빛','2안 모양에 창 불빛, 받침 위 띠 조명']],
+];
+const p=+(location.hash.slice(1)||0),[t,fn,...cs]=PAGES[p];
+document.getElementById('root').innerHTML=`<h1>${t}</h1>`+cs.map(([a,b],i)=>`<div class="c"><b>${i+1}안 · ${a}</b><i>${b}</i>${fn(i)}</div>`).join('');
+</script></body></html>

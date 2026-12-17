@@ -1,0 +1,106 @@
+<!doctype html><meta charset=utf-8><style>
+body{margin:0;background:#222;font-family:sans-serif;display:flex;gap:18px;padding:18px}
+.ph{width:390px;height:844px;background:#000;border-radius:28px;overflow:hidden;position:relative}
+.t{position:absolute;left:0;right:0;top:0;background:#000;color:#fff;font-size:14px;padding:8px 12px;line-height:1.35;height:72px}
+.t b{color:#ffd24a;font-size:17px}.lab{position:absolute;left:10px;color:#fff;font-size:13px;background:rgba(0,0,0,.55);padding:2px 7px;border-radius:6px}
+svg{position:absolute;left:0}
+</style><body><script>
+const Q=new URLSearchParams(location.search).get('p');
+const R=(x,y,w,h,f,o='')=>`<rect x=${x} y=${y} width=${w} height=${h} fill="${f}" ${o} />`;
+const T=(x,y,t,f='#fff',sz=11)=>`<text x=${x} y=${y} fill="${f}" font-size=${sz} text-anchor=middle>${t}</text>`;
+const pers=(x,y,c,s=1)=>R(x-3*s,y-14*s,2.5*s,14*s,'#2a2c33')+R(x+.5*s,y-14*s,2.5*s,14*s,'#2a2c33')+`<rect x=${x-4*s} y=${y-26*s} width=${8*s} height=${13*s} rx=${3*s} fill="${c}" /><circle cx=${x} cy=${y-30*s} r=${3.6*s} fill="#d9a882" />`;
+const sky=(n)=>R(0,0,390,400,n?'#0b0c1c':'#9fc4e6');
+// ---------- 유엔
+function un(lv,n){let s=sky(n);
+ s+=R(0,250,390,150,n?'#3a3a50':'#6d8fb0');// 이스트강 뒤
+ // 사무국 슬래브(정면 넓은 면, 녹색 유리)
+ const sx=150,sw=110,top=40;s+=R(sx,top,sw,240,n?'#16303a':'#5f9e9a');
+ for(let r=0;r<38;r++)for(let c=0;c<14;c++){const lit=n&&lv==3&&((r*7+c*13)%5<3);s+=R(sx+3+c*7.6,top+4+r*6.1,6,4.2,lit?'#ffe9b0':(n?'#1d3c46':'#7fbcb6'))}
+ for(const k of [13,26])s+=R(sx,top+k*6.1,sw,4,n?'#222':'#3c6f6a');
+ s+=R(sx-14,top,14,240,n?'#2a2a30':'#e9e6dc');// 대리석 옆면(어두운 창 없음)
+ if(lv>=2){// 총회 건물: 오목한 지붕선 + 작은 돔
+  s+=`<path d="M10,280 L18,225 Q80,245 140,222 L146,280Z" fill="${n?'#25252e':'#e6e2d6'}"/><path d="M60,232 Q78,212 96,232Z" fill="${n?'#3a3a46':'#c9c4b6'}"/>`;
+  s+=`<g transform="translate(300,262)"><rect x=-3 y=0 width=6 height=18 fill="#555"/><circle cx=0 cy=-6 r=11 fill="${n?'#555':'#b8862e'}"/><rect x=4 y=-12 width=20 height=7 rx=3 fill="${n?'#555':'#b8862e'}"/><path d="M20,-14 Q30,-8 20,-3" stroke="${n?'#555':'#b8862e'}" stroke-width=4 fill=none /></g>`+T(312,300,'매듭 총 조각',n?'#aaa':'#333',10)}
+ s+=R(0,280,390,120,n?'#18181f':'#8a8f86');s+=R(0,340,390,60,n?'#141418':'#4d4d52');
+ // 깃발 줄
+ const fl=['#c8102e','#0033a0','#ffd100','#009739','#fff','#000','#ef7d00','#6cace4'];
+ for(let i=0;i<26;i++){const x=8+i*15;s+=R(x,268,1.5,62,'#ccc');if(!(n&&lv==3))s+=R(x+1.5,268,11,7,fl[i%8])+R(x+1.5,272,11,3,fl[(i*3+1)%8])}
+ s+=T(195,392,'1번가 · 42~48번가',n?'#aaa':'#fff');
+ if(n&&lv==3)s+=T(195,318,'(밤엔 깃발 내림 — 실제처럼)','#ddd',11);
+ return s}
+// ---------- 브라이언트 파크
+function bp(lv,n,winter){let s=R(0,0,390,400,n?'#0b0c1c':'#9fc4e6');
+ s+=R(0,60,390,140,n?'#1b1a26':'#b7a99a');for(let i=0;i<8;i++)s+=R(10+i*48,30+(i*37)%40,40,170,n?'#16151f':['#8a7f9e','#c49c86','#a8b4c4'][i%3]);
+ // 도서관 뒷면(테라스)
+ s+=R(40,150,310,60,n?'#2e2c36':'#d9d2c2');for(let i=0;i<14;i++)s+=R(50+i*21.5,160,8,40,n?'#ffd89055':'#9a9384');
+ const ground=winter?'#e8eef4':'#5f9a3e';s+=R(0,210,390,190,n?(winter?'#3a4050':'#1e3018'):ground);
+ if(winter){s+=`<ellipse cx=195 cy=290 rx=130 ry=38 fill="${n?'#5a6a88':'#bfe0f4'}" stroke="#fff" stroke-width=3 />`;
+  for(let i=0;i<9;i++)s+=pers(110+i*21,300-(i%3)*8,['#d9534f','#4a6fa5','#e0a030'][i%3],.8);
+  for(let i=0;i<6;i++)s+=`<path d="M${10+i*64},360 l26,-20 l26,20Z" fill="${n?'#ffd890':'#e9f2f6'}" opacity=.9 />`+R(14+i*64,360,44,26,n?'#ffd890aa':'#d8e8ee');
+  s+=T(195,395,'겨울: 윈터 빌리지 스케이트장 · 유리 가게',n?'#ddd':'#234',11)}
+ else{s+=R(60,240,270,70,n?'#243a1c':'#7cc04e');s+=T(195,280,'잔디밭',n?'#9a9':'#2d5a1a',12);
+  for(let i=0;i<14;i++){const x=15+i*27,y=325+(i%2)*10;s+=R(x,y,6,8,'#1e5b3a')+R(x+8,y+2,6,6,'#2a6e46')}
+  if(lv>=2){s+=`<circle cx=40 cy=268 r=14 fill="${n?'#335':'#bcd'}" stroke="#ccc" stroke-width=3 />`+T(40,293,'분수',n?'#aaa':'#234',10);
+   s+=`<g transform="translate(350,265)"><rect x=-22 y=-6 width=44 height=20 fill="${n?'#ffd890':'#f3d26b'}"/><path d="M-26,-6 L0,-24 L26,-6Z" fill="#c8102e"/></g>`+T(350,296,'회전목마',n?'#aaa':'#234',10)}
+  for(let i=0;i<6;i++)s+=pers(80+i*45,322+(i%2)*8,['#d9534f','#4a6fa5','#6b8e23'][i%3],.9)}
+ // 플라타너스 줄
+ for(let i=0;i<9;i++){const x=20+i*44;s+=R(x-2,190,4,30,'#776');s+=`<circle cx=${x} cy=185 r=20 fill="${winter?(n?'#3a3530':'#a09080'):(n?'#1c2e1a':'#4c8a3a')}" opacity=${winter?.5:1} />`}
+ if(n)for(let i=0;i<10;i++)s+=`<circle cx=${20+i*40} cy=215 r=3 fill="#fff3c8"/><circle cx=${20+i*40} cy=215 r=12 fill="#fff3c8" opacity=.15 />`;
+ return s}
+// ---------- 도서관 안 (로즈 열람실 / 애스터 홀)
+function lib(kind,n){let s='';
+ if(kind=='door'){s+=R(0,0,390,400,'#9fc4e6')+R(10,90,370,230,'#e6dfcf')+R(10,80,370,16,'#cfc6b2');for(let i=0;i<6;i++)s+=R(70+i*48,120,14,180,'#d6ceba');
+  for(const x of [118,214])s+=`<path d="M${x},300 L${x},220 Q${x+29},190 ${x+58},220 L${x+58},300Z" fill="#5a4a3a"/>`;
+  s+=R(0,300,390,20,'#d8d0bc')+R(0,320,390,20,'#cfc6b2')+R(0,340,390,60,'#bdb4a0');
+  for(const x of [40,330])s+=R(x-20,290,40,22,'#bfb7a4')+`<ellipse cx=${x} cy=284 rx=22 ry=10 fill="#d8cfbc"/><circle cx=${x+(x<195?14:-14)} cy=276 r=9 fill="#d8cfbc"/>`;
+  s+=T(40,330,'사자',  '#554',10)+T(330,330,'사자','#554',10)+pers(170,372,'#4a6fa5',1.3)+pers(220,376,'#d9534f',1.3);return s}
+ if(kind=='astor'){s+=R(0,0,390,400,'#e8e2d4');for(const x of [30,150,270])s+=`<path d="M${x},360 L${x},140 Q${x+45},60 ${x+90},140 L${x+90},360Z" fill="#cfc6b2"/>`+`<path d="M${x+10},360 L${x+10},150 Q${x+45},85 ${x+80},150 L${x+80},360Z" fill="#a89f8a"/>`;
+  s+=R(0,360,390,40,'#d8cfbc');s+=`<path d="M150,360 L170,250 L220,250 L240,360Z" fill="#bdb39c"/>`+T(195,240,'계단 → 3층 열람실','#554',11);s+=pers(120,380,'#4a6fa5',1.2)+pers(280,378,'#d9534f',1.2);return s}
+ // 열람실: 구름 천장 + 샹들리에 + 긴 탁자 + 황동 스탠드
+ s+=R(0,0,390,400,'#6b4a2e');s+=R(0,0,390,120,'#8a6a3a');
+ s+=`<rect x=40 y=12 width=310 height=90 fill="#8fb8e0" stroke="#c9a24a" stroke-width=6 />`;for(const [x,y,r] of [[90,50,18],[115,45,22],[140,55,16],[250,60,20],[275,52,24],[300,62,15]])s+=`<circle cx=${x} cy=${y} r=${r} fill="#f4ead8" opacity=.85 />`;
+ s+=T(195,98,'하늘·구름 천장 그림','#fff',11);
+ for(let i=0;i<7;i++)s+=R(i*60,120,40,200,'#5a3a22')+R(i*60+5,130,30,180,'#3e2a1a');// 책장·창
+ for(let i=0;i<7;i++)s+=R(i*60+40,140,20,120,'#e8dcb8',`opacity=${n?.4:.8}`);
+ for(const x of [100,290]){s+=R(x-1,120,2,40,'#333');for(let k=0;k<5;k++)s+=`<circle cx=${x-16+k*8} cy=165 r=4 fill="#ffe3a0"/>`;s+=`<circle cx=${x} cy=165 r=26 fill="#ffe3a0" opacity=.2 />`}
+ for(const y of [270,320,370]){s+=`<polygon points="40,${y} 350,${y} 380,${y+22} 10,${y+22}" fill="#9a6a3a"/>`;for(let k=0;k<6;k++){const x=60+k*55;s+=R(x,y-14,2,14,'#b8862e')+`<ellipse cx=${x+1} cy=${y-15} rx=8 ry=4 fill="#c9a24a"/><circle cx=${x+1} cy=${y-10} r=10 fill="#ffe3a0" opacity=.35 />`}
+  for(let k=0;k<4;k++)s+=pers(85+k*70,y+4,['#4a6fa5','#d9534f','#6b8e23','#8a5a9e'][k],.75)}
+ return s}
+// ---------- 크라이슬러 안
+function chr(kind,mural=1){let s='';
+ if(kind=='crown'){s+=R(0,0,390,400,'#3a3a44');
+  for(let r=0;r<3;r++)for(let c=0;c<4-r;c++){const w=80,h=110,x=30+c*90+r*45,y=270-r*115;s+=`<polygon points="${x},${y+h} ${x+w/2},${y} ${x+w},${y+h}" fill="#0b1030" stroke="#c8ccd6" stroke-width=4 />`;
+   for(let i=0;i<14;i++){const px=x+12+(i*37)%(w-24),py=y+h-6-(i*23)%(h*.45);s+=R(px,py,2.5,2.5,'#ffd890')}}
+  s+=R(0,352,390,30,'#2a2a32')+T(195,372,'왕관 삼각 창 너머 밤 도시 (일반인 못 가는 곳 — 게임 상상)','#ddd',11);return s}
+ s+=R(0,0,390,400,'#5a1a14');
+ if(!mural)s+=`<polygon points="0,0 390,0 390,90 195,120 0,90" fill="#c9a77a"/>`;else{
+ s+=`<polygon points="0,0 390,0 390,90 195,120 0,90" fill="#c99a5a"/>`;s+=`<path d="M60,40 l30,-8 l10,4 l-30,8Z" fill="#6a4a2a"/><rect x=180 y=20 width=10 height=60 fill="#6a4a2a"/><path d="M178,20 l7,-14 l7,14Z" fill="#6a4a2a"/><circle cx=300 cy=50 r=10 fill="#6a4a2a"/><rect x=296 y=60 width=8 height=18 fill="#6a4a2a"/>`;
+ s+=T(195,108,'천장 그림: 비행기·건물·일꾼 (트럼불, 1930)','#3a1a10',10);}
+ // 붉은 대리석 벽 + 무늬
+ for(let i=0;i<20;i++)s+=`<path d="M${(i*41)%390},${130+(i*23)%200} q20,10 40,0" stroke="#8a3a2a" stroke-width=2 fill=none opacity=.6 />`;
+ // 엘리베이터 문(연꽃 무늬)
+ for(const x of [40,160,280]){s+=R(x,170,70,160,'#3a2a1c')+R(x+4,174,30,152,'#6a4a2a')+R(x+36,174,30,152,'#6a4a2a');
+  for(const dx of [19,51])s+=`<path d="M${x+dx},300 L${x+dx},220 M${x+dx},230 q-10,-20 0,-40 q10,20 0,40 M${x+dx},240 q-14,-10 -12,-30 M${x+dx},240 q14,-10 12,-30" stroke="#d8b878" stroke-width=2 fill=none />`}
+ // 노란 바닥 + 조명
+ s+=`<polygon points="0,330 390,330 390,400 0,400" fill="#c9a24a"/>`;for(const x of [20,370])s+=`<path d="M${x},140 l-8,30 l16,0Z" fill="#ffd27a"/><circle cx=${x} cy=160 r=30 fill="#ffb84a" opacity=.25 />`;
+ s+=pers(120,385,'#4a6fa5',1.3)+pers(250,388,'#d9534f',1.3);return s}
+const P={
+ un:{name:'유엔 본부',C:[
+  {n:'1안',d:'사무국 녹색 유리판 건물(154m)·흰 대리석 옆면, 1번가 깃발 줄',top:()=>un(1,0),bot:()=>un(1,1),bl:'밤'},
+  {n:'2안',d:'1안 + 총회 건물(오목한 지붕·작은 돔), 북쪽 정원 매듭 총 조각',top:()=>un(2,0),bot:()=>un(2,1),bl:'밤'},
+  {n:'3안 (추천)',d:'2안 + 밤 사무국 창 불빛 격자, 깃발은 아침에 올리고 저녁에 내림(실제처럼)',top:()=>un(3,0),bot:()=>un(3,1),bl:'밤'}]},
+ bp:{name:'브라이언트 파크',C:[
+  {n:'1안',d:'잔디밭 + 플라타너스 줄 + 초록 접이 의자, 뒤에 도서관 뒷면 테라스',top:()=>bp(1,0),bot:()=>bp(1,1),bl:'밤'},
+  {n:'2안',d:'1안 + 6번가 쪽 분수, 42번가 쪽 회전목마',top:()=>bp(2,0),bot:()=>bp(2,1),bl:'밤'},
+  {n:'3안 (추천)',d:'2안 + 겨울(10월 말~3월 초)엔 잔디 대신 윈터 빌리지 스케이트장·유리 가게',top:()=>bp(2,0),bot:()=>bp(3,1,1),bl:'겨울 밤'}]},
+ lib:{name:'공공도서관 안',C:[
+  {n:'1안',d:'5번가 정문 계단으로 걸어 들어감. 애스터 홀만: 하얀 대리석 아치·계단',top:()=>lib('door'),bot:()=>lib('astor'),tl:'5번가 정문',bl:'애스터 홀'},
+  {n:'2안',d:'3층 로즈 열람실만: 구름 천장 그림, 긴 참나무 탁자, 황동 스탠드, 샹들리에',top:()=>lib('rose',0),bot:()=>lib('rose',1),tl:'로즈 열람실 낮',bl:'로즈 열람실 밤'},
+  {n:'3안 (추천)',d:'애스터 홀 → 계단 → 로즈 열람실까지 걸어서, 책 읽는 사람들',top:()=>lib('astor'),bot:()=>lib('rose',0),tl:'① 애스터 홀',bl:'② 로즈 열람실'}]},
+ chr:{name:'크라이슬러 안',C:[
+  {n:'1안',d:'걸어서 렉싱턴 쪽 문으로. 로비: 붉은 모로코 대리석 벽, 노란 대리석 바닥, 주황빛 조명',top:()=>chr('lobby',0),bot:()=>chr('lobby',0),tl:'로비(천장 무늬 없음)',bl:'로비'},
+  {n:'2안 (추천)',d:'1안 + 천장 그림(비행기·건물·일꾼), 이집트 연꽃 무늬 나무 엘리베이터 문',top:()=>chr('lobby'),bot:()=>chr('lobby'),tl:'로비 + 천장 그림',bl:'엘리베이터 문'},
+  {n:'3안',d:'2안 + 엘리베이터를 타면 꼭대기 왕관 안에서 밤 도시 보기(실제론 못 감, 상상)',top:()=>chr('lobby'),bot:()=>chr('crown'),tl:'로비',bl:'왕관 안(상상)'}]}};
+const p=P[Q];for(const c of p.C){const d=document.createElement('div');d.className='ph';
+ d.innerHTML=`<div class=t><b>${p.name} · ${c.n}</b><br>${c.d}</div><svg style="top:78px" width=390 height=380>${c.top()}</svg><div class=lab style="top:86px">${c.tl||'낮'}</div><svg style="top:462px" width=390 height=382>${c.bot()}</svg><div class=lab style="top:470px">${c.bl}</div>`;document.body.appendChild(d)}
+</script>

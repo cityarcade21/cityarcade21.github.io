@@ -1,0 +1,81 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>생미셸 분수·셰익스피어 서점 시안</title>
+<style>
+body{margin:0;background:#15131c;font-family:Arial,sans-serif;color:#eee}
+h1{font-size:22px;margin:18px 20px 4px}h3{font-size:18px;margin:16px 20px 8px;color:#f2c230}p.s{margin:0 20px 10px;color:#aab;font-size:14px}
+.row{display:flex;gap:16px;padding:0 16px 10px}
+.ph{width:390px;flex:none}.ph h2{font-size:16px;margin:0 0 4px}.ph .d{font-size:13px;color:#bbc;height:52px;line-height:1.35}
+svg{display:block;border-radius:22px}
+</style></head><body>
+<h1>생미셸 분수 · 셰익스피어 서점 시안</h1>
+<p class="s">지금은 두 곳 모두 보통 오스만 건물 벽입니다. 길에서 차 높이(약 3m)로 본 모습. ③은 아래 칸에 밤.</p>
+<h3>A. 생미셸 분수 (생미셸 광장 남쪽 건물 끝 벽, 높이 약 26m·폭 15m)</h3>
+<div class="row" id="ra"></div>
+<h3>B. 셰익스피어 앤드 컴퍼니 서점 (뷔슈리 거리, 노트르담 건너편)</h3>
+<div class="row" id="rb"></div>
+<script>
+const W=390;
+function sky(n){return n?'#141a33':'#a9cbe6'}
+function haus(x,y,w,h,n){let s=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${n?'#3a3446':'#d9c28f'}"/>`;
+ for(let r=0;r<Math.floor(h/46);r++)for(let c=0;c<Math.floor(w/40);c++)s+=`<rect x="${x+10+c*40}" y="${y+12+r*46}" width="20" height="28" fill="${n?((r+c)%3?'#f3c76a':'#4a4256'):'#56627a'}"/>`;
+ s+=`<rect x="${x}" y="${y-10}" width="${w}" height="12" fill="${n?'#2a2a38':'#4a5363'}"/>`;return s}
+function fountain(k,n,H){ // k: 1 단순, 2 자세히, 3 자세히+밤조명
+ const cx=195,top=70,base=H-190,fw=250;let s=`<rect width="${W}" height="${H}" fill="${sky(n)}"/>`;
+ s+=haus(0,top+40,70,base-top-40,n)+haus(320,top+40,70,base-top-40,n);
+ const st=n?'#5d564c':'#e2d6bd',st2=n?'#4b453d':'#cbbd9f',red=n?'#5a2a26':'#9b3b33',br=n?'#2a3530':'#3f5a4c';
+ if(n&&k==3)s+=`<radialGradient id="gl"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".55"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient><ellipse cx="${cx}" cy="${base-80}" rx="170" ry="230" fill="url(#gl)"/>`;
+ const lit=n&&k==3?'#d9b77a':st,lit2=n&&k==3?'#bf9a60':st2;
+ s+=`<rect x="${cx-fw/2}" y="${top}" width="${fw}" height="${base-top}" fill="${lit}"/>`;
+ // 박공
+ s+=`<polygon points="${cx-fw/2},${top} ${cx+fw/2},${top} ${cx},${top-36}" fill="${lit2}"/>`;
+ if(k>1)s+=`<rect x="${cx-26}" y="${top-26}" width="52" height="24" fill="${n?'#3c2f1c':'#b49548'}"/><text x="${cx}" y="${top-10}" font-size="9" text-anchor="middle" fill="${n?'#d0b070':'#3a2c10'}">S·MICHEL</text>`;
+ // 아치 니치
+ s+=`<path d="M${cx-48},${base-40} V${top+120} A48,48 0 0 1 ${cx+48},${top+120} V${base-40} Z" fill="${lit2}"/>`;
+ // 붉은 기둥 4개
+ for(const dx of [-108,-70,70,108]){s+=`<rect x="${cx+dx-9}" y="${top+40}" width="18" height="${base-top-80}" fill="${red}"/><rect x="${cx+dx-13}" y="${top+34}" width="26" height="8" fill="${lit2}"/>`;
+  if(k>1)s+=`<ellipse cx="${cx+dx}" cy="${top+22}" rx="9" ry="13" fill="${br}"/>`}
+ // 청동 미카엘
+ s+=`<g fill="${br}"><ellipse cx="${cx}" cy="${top+150}" rx="13" ry="30"/><circle cx="${cx}" cy="${top+112}" r="9"/><polygon points="${cx-6},${top+128} ${cx-44},${top+96} ${cx-12},${top+142}"/><polygon points="${cx+6},${top+128} ${cx+44},${top+96} ${cx+12},${top+142}"/><rect x="${cx+10}" y="${top+86}" width="3" height="60" transform="rotate(20 ${cx+11} ${top+116})"/><ellipse cx="${cx}" cy="${top+190}" rx="26" ry="10"/></g>`;
+ // 바위 폭포
+ if(k>1){s+=`<polygon points="${cx-44},${base-40} ${cx-30},${top+200} ${cx},${top+210} ${cx+30},${top+198} ${cx+44},${base-40}" fill="${n?'#4b4740':'#8f8778'}"/>`;
+  for(let i=0;i<5;i++)s+=`<rect x="${cx-24+i*12}" y="${top+212}" width="4" height="${base-top-252}" fill="${n&&k==3?'#bfe4ff':'#cfe8f8'}" opacity=".8"/>`;}
+ // 수반
+ s+=`<rect x="${cx-110}" y="${base-40}" width="220" height="16" fill="${lit2}"/><rect x="${cx-140}" y="${base-24}" width="280" height="24" fill="${lit2}"/><rect x="${cx-132}" y="${base-28}" width="264" height="8" fill="${n?'#2c5f80':'#5fa7d6'}"/>`;
+ // 날개 용 2마리 + 물줄기
+ if(k>1)for(const sgn of [-1,1]){const dx=cx+sgn*118;s+=`<g fill="${br}"><ellipse cx="${dx}" cy="${base-52}" rx="18" ry="11"/><polygon points="${dx},${base-60} ${dx+sgn*-4},${base-92} ${dx+sgn*16},${base-62}"/><circle cx="${dx-sgn*16}" cy="${base-60}" r="7"/></g>`;
+  s+=`<path d="M${dx-sgn*22},${base-58} Q${dx-sgn*40},${base-70} ${dx-sgn*56},${base-28}" stroke="${n&&k==3?'#d8f0ff':'#cfe8f8'}" stroke-width="3" fill="none"/>`}
+ // 광장 바닥·사람
+ s+=`<rect x="0" y="${base}" width="${W}" height="${H-base}" fill="${n?'#3d3848':'#bdb0c6'}"/><polygon points="0,${H-60} ${W},${H-80} ${W},${H} 0,${H}" fill="${n?'#2b2a33':'#6b6774'}"/>`;
+ for(const [px,c] of [[40,'#e8a'],[70,'#4bd'],[300,'#fc4'],[340,'#6c8']])s+=`<rect x="${px}" y="${base+26}" width="9" height="26" fill="${c}"/><circle cx="${px+4.5}" cy="${base+20}" r="5" fill="#e9c9a8"/>`;
+ return s}
+function shop(k,n,H){
+ const g=n?'#173a26':'#1f5a3a',y0=H-300;let s=`<rect width="${W}" height="${H}" fill="${sky(n)}"/>`;
+ s+=haus(0,90,W,y0-90,n);
+ // 덧문 있는 2층 창(②③)
+ if(k>1)for(let c=0;c<5;c++){const x=40+c*68;s+=`<rect x="${x}" y="${y0-110}" width="30" height="44" fill="${n?'#f3c76a':'#56627a'}"/><rect x="${x-12}" y="${y0-110}" width="11" height="44" fill="${g}"/><rect x="${x+31}" y="${y0-110}" width="11" height="44" fill="${g}"/>`}
+ // 가게 앞면
+ s+=`<rect x="20" y="${y0}" width="${k==3?230:350}" height="190" fill="${g}"/>`;
+ const sw=k==3?230:350;
+ s+=`<rect x="26" y="${y0+6}" width="${sw-12}" height="34" fill="${n?'#3a3010':'#1f5a3a'}" stroke="#e9c23a" stroke-width="2"/>`;
+ s+=`<text x="${20+sw/2}" y="${y0+29}" font-family="Georgia,serif" font-weight="bold" font-size="${k==3?13:18}" fill="${n?'#ffd85a':'#f2c230'}" text-anchor="middle">SHAKESPEARE AND COMPANY</text>`;
+ const winC=n?'#ffcf7a':'#3c4a46';
+ for(let i=0;i<(k==3?2:3);i++){const x=34+i*((sw-28)/(k==3?2:3));const w=(sw-28)/(k==3?2:3)-14;s+=`<rect x="${x}" y="${y0+52}" width="${w}" height="118" fill="${winC}"/>`;
+  for(let r=0;r<4;r++)s+=`<rect x="${x+4}" y="${y0+60+r*28}" width="${w-8}" height="5" fill="${n?'#a86a30':'#7a5a3a'}"/>`;
+  for(let r=0;r<4;r++)for(let b=0;b<Math.floor((w-8)/7);b++)s+=`<rect x="${x+5+b*7}" y="${y0+66+r*28-18}" width="5" height="17" fill="${['#b5523b','#3b6fb5','#e0c060','#6a9a5a','#8a4a8a'][(b+r+i)%5]}" opacity="${n?.8:.9}"/>`}
+ if(n)s+=`<rect x="10" y="${y0+180}" width="${sw+20}" height="30" fill="#ffcf7a" opacity=".18"/>`;
+ // 인도
+ s+=`<rect x="0" y="${y0+190}" width="${W}" height="${H-y0-190}" fill="${n?'#3d3848':'#bdb0c6'}"/><polygon points="0,${H-50} ${W},${H-62} ${W},${H} 0,${H}" fill="${n?'#2b2a33':'#6b6774'}"/>`;
+ if(k>1){ // 책 수레·벤치·나무
+  s+=`<rect x="40" y="${y0+196}" width="70" height="14" fill="#7a5a3a"/>`;for(let b=0;b<9;b++)s+=`<rect x="${43+b*7.5}" y="${y0+184}" width="6" height="13" fill="${['#b5523b','#3b6fb5','#e0c060','#6a9a5a'][b%4]}"/>`;
+  s+=`<rect x="44" y="${y0+210}" width="4" height="16" fill="#555"/><rect x="102" y="${y0+210}" width="4" height="16" fill="#555"/>`;
+  s+=`<rect x="200" y="${y0+204}" width="70" height="8" fill="${g}"/><rect x="200" y="${y0+190}" width="70" height="6" fill="${g}"/><rect x="204" y="${y0+212}" width="4" height="14" fill="#333"/><rect x="262" y="${y0+212}" width="4" height="14" fill="#333"/>`;
+  s+=`<rect x="330" y="${y0+120}" width="7" height="100" fill="#5a4630"/><circle cx="333" cy="${y0+110}" r="36" fill="${n?'#24402e':'#3fae74'}"/>`}
+ if(k==3){ // 옆 카페
+  s+=`<rect x="258" y="${y0+40}" width="112" height="150" fill="${n?'#2e2a36':'#efe6cf'}"/><polygon points="252,${y0+40} 376,${y0+40} 370,${y0+66} 258,${y0+66}" fill="${g}"/><text x="314" y="${y0+58}" font-family="Georgia,serif" font-size="11" fill="#f2c230" text-anchor="middle">CAFÉ</text><rect x="268" y="${y0+80}" width="92" height="90" fill="${n?'#ffcf7a':'#56627a'}"/>`}
+ return s}
+const A=[['① 단순','돌 정면 + 아치 안 청동 미카엘 + 붉은 기둥 4개 + 물 수반. 건물 끝 벽에 붙임.'],['② 자세히','①에 바위 폭포, 물 뿜는 날개 용 2마리, 기둥 위 조각 4개, 꼭대기 문장판을 더함.'],['③ 자세히 + 밤 조명','②와 같고 밤에는 아래에서 금빛 조명이 비춰 분수 벽이 밝게 떠 보임.']];
+const B=[['① 가게 앞면만','초록 가게 앞면 + 노란 글씨 간판 + 책이 꽂힌 창 3칸. 1층만 바꿈.'],['② 앞면 + 거리 소품','①에 2층 초록 덧문, 앞 인도에 책 수레·초록 벤치, 작은 나무를 더함.'],['③ 서점 + 옆 카페 + 밤 불빛','②에 옆 카페(초록 차양)까지. 밤에는 창 안이 따뜻한 노란빛.']];
+function put(id,list,fn){const el=document.getElementById(id);list.forEach(([t,d],i)=>{const k=i+1;let body;
+ if(k<3)body=fn(k,false,844);else body=`<g>${fn(k,false,844)}</g><g transform="translate(0,470)"><clipPath id="c${id}"><rect width="${W}" height="374"/></clipPath><g clip-path="url(#c${id})"><g transform="translate(0,-400)">${fn(k,true,844)}</g></g><text x="12" y="20" fill="#ccd" font-size="13">밤</text></g>`;
+ el.insertAdjacentHTML('beforeend',`<div class="ph"><h2>${t}</h2><div class="d">${d}</div><svg width="${W}" height="844" viewBox="0 0 ${W} 844">${body}</svg></div>`)})}
+put('ra',A,fountain);put('rb',B,shop);
+</script></body></html>

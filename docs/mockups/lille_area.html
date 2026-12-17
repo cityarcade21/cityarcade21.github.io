@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lille 대학가 범위 시안</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+html,body{margin:0;height:100%;font-family:system-ui,sans-serif}
+#map{position:absolute;inset:0}
+.hd{position:absolute;z-index:999;left:10px;right:10px;top:10px;background:rgba(255,255,255,.95);border-radius:12px;padding:10px 12px;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+.hd b{font-size:16px}.hd div{font-size:12px;color:#444;margin-top:3px}
+.lg{position:absolute;z-index:999;left:10px;right:10px;bottom:14px;background:rgba(255,255,255,.95);border-radius:12px;padding:9px 12px;font-size:12px;line-height:1.7;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:-1px;margin-right:5px;border:2px solid #fff;box-shadow:0 0 0 1px #0003}
+.tag{background:#fff;border:2px solid #333;border-radius:8px;padding:2px 6px;font:700 12px system-ui;white-space:nowrap;box-shadow:0 1px 4px #0004}
+.leaflet-div-icon{background:none;border:none}
+</style></head><body>
+<div id="map"></div>
+<div class="hd"><b>새 도시 Lille · 대학가 범위 시안</b>
+<div>빨간 선 = 새 범위 (회색 점선 = 앞 시안). 골프장 빼고 에롱 호수 더함</div></div>
+<div class="lg">
+<span class="dot" style="background:#e5397a"></span>대학 캠퍼스 &nbsp;
+<span class="dot" style="background:#2b7de9"></span>기숙사 &nbsp;
+<span class="dot" style="background:#f2a900"></span>지하철 1호선 역<br>
+<span style="color:#e5397a;font-weight:700">■</span> 릴3 = 퐁 드 부아 캠퍼스 · 릴1 = 시테 시앙티피크
+</div>
+<script>
+const map=L.map('map',{zoomControl:false,zoomSnap:0.1,attributionControl:true});
+L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}&hl=ko',{maxZoom:19,attribution:'지도 © Google'}).addTo(map);
+const B=[[50.602,3.117],[50.634,3.155]],B2=[[50.602,3.117],[50.640,3.182]];
+
+map.fitBounds(B2,{paddingTopLeft:[10,95],paddingBottomRight:[10,75]});
+const tag=(lat,lon,txt,col)=>L.marker([lat,lon],{icon:L.divIcon({html:`<span class="tag" style="border-color:${col};color:${col}">${txt}</span>`,iconSize:null,iconAnchor:[0,10]})}).addTo(map);
+const dot=(lat,lon,col,r)=>L.circleMarker([lat,lon],{radius:r||6,color:'#fff',weight:2,fillColor:col,fillOpacity:1}).addTo(map);
+const P=[[50.6115,3.117],[50.634,3.117],[50.634,3.140],[50.640,3.140],[50.640,3.182],[50.628,3.182],[50.628,3.155],[50.602,3.155],[50.602,3.127],[50.6115,3.127]];
+L.rectangle(B,{color:'#999',weight:2,fill:false,dashArray:'3 6'}).addTo(map);
+L.polygon(P,{color:'#e8202a',weight:4,fill:true,fillOpacity:.06,dashArray:'10 6'}).addTo(map);
+L.polygon([[50.6005,3.1059],[50.6115,3.1059],[50.6115,3.1257],[50.6005,3.1257]],{color:'#2a9d4b',weight:0,fillOpacity:.0}).addTo(map);
+tag(50.6385,3.1610,'에롱 호수','#1a7fb5');tag(50.6040,3.0995,'골프장 (뺌)','#2a9d4b');
+// 캠퍼스
+dot(50.6285,3.1265,'#e5397a',10);tag(50.6300,3.1180,'릴3 퐁 드 부아','#e5397a');
+dot(50.6095,3.1415,'#e5397a',10);tag(50.6072,3.1200,'릴1 시테 시앙티피크','#e5397a');
+// 기숙사 (OSM 실제 위치)
+[[50.6047,3.1360,'Camus'],[50.6112,3.1363,'Bachelard'],[50.6128,3.1441,'H. Boucher'],[50.6100,3.1480,'L. de Vinci'],
+ [50.6085,3.1490,'Galois'],[50.6110,3.1495,'G. Eiffel'],[50.6196,3.1389,'Triolo·Trémière'],[50.6304,3.1287,'Crous Pont de Bois'],
+ [50.6244,3.1309,'Barjavel'],[50.6204,3.1258,'Le Corbusier'],[50.6320,3.1391,'Twenty Campus'],[50.6128,3.1380,'ReeFlex']]
+ .forEach(([a,o,n])=>dot(a,o,'#2b7de9',6));
+// 지하철 1호선 역
+[[50.62427,3.12801],[50.61911,3.13085],[50.61687,3.14067],[50.6116,3.14241],[50.60536,3.13904]].forEach(([a,o])=>dot(a,o,'#f2a900',5));
+L.polyline([[50.62427,3.12801],[50.61911,3.13085],[50.61687,3.14067],[50.6116,3.14241],[50.60536,3.13904]],{color:'#f2a900',weight:3,dashArray:'4 4'}).addTo(map);
+</script></body></html>

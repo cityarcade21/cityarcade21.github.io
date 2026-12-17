@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>dance flow</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#111;font-family:'Arial Black',Arial,sans-serif;color:#fff;display:flex;gap:24px;padding:24px;width:max-content}
+.wrap{display:flex;flex-direction:column;align-items:center;gap:10px}
+.tag{font-size:26px;color:#ffd84a}
+.ph{width:390px;height:844px;position:relative;overflow:hidden;border-radius:28px}
+.stage{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,#6a1f8a 0%,#1d0838 55%,#07020f 100%)}
+.beam{position:absolute;top:-40px;width:120px;height:640px;background:linear-gradient(#fff5,#fff0);filter:blur(6px);transform-origin:top center}
+.floor{position:absolute;left:0;right:0;height:230px;background:repeating-linear-gradient(90deg,#ff2fa055 0 48px,#2fd3ff44 48px 96px),linear-gradient(#0000,#000a);transform:perspective(300px) rotateX(55deg);transform-origin:bottom}
+.ch{position:absolute;object-fit:contain;filter:drop-shadow(0 0 12px #ff4fd8aa)}
+.title{position:absolute;left:0;right:0;text-align:center}
+.big{font-size:40px;letter-spacing:2px;text-shadow:0 0 16px #ff3fa8,0 3px 0 #8a0050}
+.small{font-size:13px;color:#ddd;font-family:Arial}
+.chip{display:inline-block;padding:6px 12px;border-radius:16px;background:#0008;border:2px solid #ff3fa8;font-size:14px}
+.meter{position:absolute;left:18px;right:18px;background:#000b;border-radius:16px;padding:12px 14px;border:2px solid #36d6ff55}
+.row{display:flex;justify-content:space-between;align-items:center;font-size:14px;margin:4px 0}
+.bar{height:10px;border-radius:5px;background:#fff2;overflow:hidden;width:200px}
+.bar i{display:block;height:100%}
+.stars{display:flex;justify-content:center;gap:8px;font-size:52px;color:#ffd84a;text-shadow:0 0 12px #ff8a00}
+.stars .off{color:#fff3;text-shadow:none}
+.btn{position:absolute;left:50px;right:50px;height:60px;border-radius:30px;background:linear-gradient(#ff5fb8,#d81b7a);display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 0 18px #ff3fa8}
+.card{display:flex;gap:12px;align-items:center;background:#0009;border-radius:16px;padding:10px;margin:10px 16px;border:2px solid #ffd84a55}
+.card img{height:110px;border-radius:10px;background:#1d0838}
+.card .n{font-size:20px}
+.gold{color:#ffd84a}
+</style></head><body>
+
+<!-- 1 등장: 셋이 함께 -->
+<div class="wrap"><div class="tag">① 셋이 함께 등장</div><div class="ph">
+ <div class="stage"></div>
+ <div class="beam" style="left:20px;transform:rotate(16deg)"></div><div class="beam" style="left:135px"></div><div class="beam" style="right:20px;transform:rotate(-16deg)"></div>
+ <div class="floor" style="top:420px"></div>
+ <div class="title big" style="top:60px">HIP DANCE<br>CONTEST</div>
+ <img class="ch" src="../../img/chars/bess.webp" style="left:-14px;top:250px;height:400px">
+ <img class="ch" src="../../img/chars/ember.webp" style="right:-14px;top:250px;height:400px">
+ <img class="ch" src="../../img/chars/kay.webp" style="left:95px;top:220px;height:440px">
+ <div class="title" style="top:680px;display:flex;justify-content:space-around;padding:0 20px"><span class="chip">BESS</span><span class="chip">KAY</span><span class="chip">SERENA</span></div>
+ <div class="btn" style="top:745px">START</div>
+</div></div>
+
+<!-- 2 한 명씩 춤 -->
+<div class="wrap"><div class="tag">② 한 명씩 옷 바꿔 춤</div><div class="ph">
+ <div class="stage" style="background:radial-gradient(ellipse at 50% 40%,#8a1f5a 0%,#2a0828 55%,#0b0207 100%)"></div>
+ <div class="beam" style="left:135px"></div>
+ <div class="floor" style="top:470px"></div>
+ <div class="title" style="top:22px"><span class="chip">KAY · 3 / 12</span><div class="small" style="margin-top:6px">OFF-SHOULDER KNIT</div></div>
+ <img class="ch" src="../../img/chars/kay.webp" style="left:70px;top:100px;height:520px">
+ <div class="meter" style="top:640px">
+  <div class="row"><span>SPEED</span><span class="gold">1.53</span></div>
+  <div class="bar" style="width:100%"><i style="width:43%;background:#36d6ff"></i></div>
+  <div class="row" style="margin-top:10px"><span>BOUNCE</span><span class="gold">0.62</span></div>
+  <div class="bar" style="width:100%"><i style="width:62%;background:#ff3fa8"></i></div>
+  <div class="small" style="text-align:center;margin-top:8px">0:06 / 0:08</div>
+ </div>
+</div></div>
+
+<!-- 3 평가 -->
+<div class="wrap"><div class="tag">③ 평가</div><div class="ph">
+ <div class="stage" style="background:radial-gradient(ellipse at 50% 40%,#8a1f5a 0%,#2a0828 55%,#0b0207 100%);filter:brightness(.6)"></div>
+ <img class="ch" src="../../img/chars/kay.webp" style="left:110px;top:70px;height:330px;opacity:.85">
+ <div class="title big" style="top:430px;font-size:30px">RATE THIS DANCE</div>
+ <div class="title small" style="top:476px">SPEED 1.53 · BOUNCE 0.62</div>
+ <div class="stars" style="position:absolute;left:0;right:0;top:520px">★★★★<span class="off">★</span></div>
+ <div class="title small" style="top:600px">TAP A STAR</div>
+ <div class="btn" style="top:650px">NEXT DANCE</div>
+ <div class="title small" style="top:735px">BEST SO FAR · KAY 1.61 / 0.70 · ★4.6</div>
+</div></div>
+
+<!-- 4 결과 -->
+<div class="wrap"><div class="tag">④ 최고의 춤</div><div class="ph">
+ <div class="stage" style="background:linear-gradient(#1d0640,#060112)"></div>
+ <div class="title big" style="top:40px;font-size:32px">BEST DANCE</div>
+ <div style="position:absolute;top:110px;left:0;right:0">
+  <div class="card" style="border-color:#ffd84a"><img src="../../img/chars/kay.webp"><div><div class="n gold">1 · KAY</div><div class="small">OFF-SHOULDER KNIT</div><div style="margin-top:6px">SPEED 1.61</div><div>BOUNCE 0.70</div><div class="gold">★ 4.6</div></div></div>
+  <div class="card"><img src="../../img/chars/ember.webp"><div><div class="n">2 · SERENA</div><div class="small">OFFICER</div><div style="margin-top:6px">SPEED 1.48</div><div>BOUNCE 0.55</div><div class="gold">★ 4.3</div></div></div>
+  <div class="card"><img src="../../img/chars/bess.webp"><div><div class="n">3 · BESS</div><div class="small">LONG DRESS</div><div style="margin-top:6px">SPEED 1.66</div><div>BOUNCE 0.80</div><div class="gold">★ 4.1</div></div></div>
+ </div>
+ <div class="btn" style="top:560px">REPLAY BEST</div>
+ <div class="btn" style="top:640px;background:linear-gradient(#36d6ff,#1b7ad8);box-shadow:0 0 18px #36d6ff">DANCE AGAIN</div>
+</div></div>
+</body></html>

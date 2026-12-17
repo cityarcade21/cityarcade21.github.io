@@ -158,7 +158,7 @@ def main():
     hv = onlyHid[nh].all(1)
     killH = hv[FH].all(1)
     # 옷 바로 안쪽에 있는 게임 몸 점도 가림(앉으면 엉덩이 살이 바지를 뚫고 나와서). 가까운 옷 점이 몸 법선 쪽(바깥)에 있어야 함
-    OP = np.concatenate([np.array(m['pos'], float) for m in O['meshes']])
+    OP = np.concatenate([np.array(m['pos'], float) for m in O['meshes'] if not m.get('alpha')])   # 비치는 조각은 빼고
     dd, oi = cKDTree(OP).query(VH)
     out_dir = ((OP[oi] - VH) * SH.vn).sum(1)
     cov = (dd < float(os.environ.get('COV', '0.35'))) & (out_dir > 0.6 * dd)
@@ -175,7 +175,7 @@ def main():
     far = (dB > GAPB) & (VB[:, 1] > -3)   # 무릎 아래(게임은 신발)는 넣지 않음
     bm = next(m for m in B['meshes'] if m['name'] == 'body')
     # 옷 속에 묻힌 살은 빼기: 옷 점에 아주 가까운 살(안쪽)은 안 보이니 버림
-    allP = np.concatenate([np.array(m['pos'], float) for m in O['meshes']])
+    allP = np.concatenate([np.array(m['pos'], float) for m in O['meshes'] if not m.get('alpha')])   # 비치는 조각(망사 스타킹)은 살을 덮지 않음(2026-12-07 바니걸)
     dO, _ = cKDTree(allP).query(VB)
     # 삼각형 가운데·변 가운데도 게임 몸에서 먼지 봄(꼭짓점만 보면 게임 몸 구멍 가장자리 삼각형이 빠져 틈이 남)
     cen = VB[FB].mean(1); mids = [(VB[FB[:, a]] + VB[FB[:, b]]) / 2 for a, b in ((0, 1), (1, 2), (2, 0))]

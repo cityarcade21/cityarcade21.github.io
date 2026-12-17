@@ -1,0 +1,84 @@
+<!doctype html><html><head><meta charset="utf-8"><title>생라자르역 밤 조명 시안</title>
+<style>
+body{margin:0;background:#16161c;font-family:-apple-system,"Noto Sans KR",sans-serif;color:#eee}
+.wrap{display:flex;gap:22px;padding:24px;justify-content:center}
+.ph{width:390px}.ph h2{font-size:18px;margin:0 0 4px}.ph p{font-size:13px;margin:0 0 10px;color:#bbb;line-height:1.45;min-height:38px}
+canvas{width:390px;height:844px;border-radius:34px;border:6px solid #000;display:block;background:#000}
+h1{text-align:center;font-size:20px;margin:18px 0 0}
+</style></head><body>
+<h1>생라자르역 안 밤 조명 — 걸어서 들어간 화면(휴대폰 세로, 밤 22시)</h1>
+<div class="wrap">
+<div class="ph"><h2>① 둥근 매달린 등</h2><p>플랫폼마다 따뜻한 노란 등이 줄줄이. 바닥에 둥근 빛 웅덩이</p><canvas id="a" width="780" height="1688"></canvas></div>
+<div class="ph"><h2>② 긴 흰 조명 줄</h2><p>플랫폼 위 길쭉한 흰 등. 지금 역 같은 밝고 차가운 느낌</p><canvas id="b" width="780" height="1688"></canvas></div>
+<div class="ph"><h2>③ 금빛 아치 조명</h2><p>철골 갈빗대를 따라 금빛. 지붕이 빛나고 바닥은 은은함</p><canvas id="c" width="780" height="1688"></canvas></div>
+<div class="ph"><h2>④ 매달린 등 + 금빛 아치</h2><p>①과 ③을 함께. 가장 화려함, 조금 더 무거움</p><canvas id="d" width="780" height="1688"></canvas></div>
+</div>
+<script>
+function rnd(s){return()=>{s=(s*16807)%2147483647;return s/2147483647}}
+const SH=['#d94a4a','#3a6fd8','#f2c14e','#f4f1ea','#2a2a2e','#4caf7a','#e8833a','#9b59b6','#1abc9c','#8fd3ff','#e85fb5','#24418f'];
+function draw(id,light){const roof='arch',GOLD=light==='gold'||light==='both',PEND=light==='pend'||light==='both',STRIP=light==='strip';
+ const cv=document.getElementById(id),x=cv.getContext('2d');x.scale(2,2);const W=390,H=844,HZ=400,f=300,camY=2.6;
+ const P=(X,Y,Z)=>[W/2+X*f/Z,HZ-(Y-camY)*f/Z];
+ const poly=(pts,fill,stroke,lw)=>{x.beginPath();pts.forEach((p,i)=>{const q=P(...p);i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])});x.closePath();if(fill){x.fillStyle=fill;x.fill()}if(stroke){x.strokeStyle=stroke;x.lineWidth=lw||1;x.stroke()}};
+ const line=(a,b,c,w)=>{const p=P(...a),q=P(...b);x.strokeStyle=c;x.lineWidth=w;x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(q[0],q[1]);x.stroke()};
+ x.fillStyle='#0e0c14';x.fillRect(0,0,W,H);
+ const Z0=.8,Z1=160,WD=34;
+ // 끝 열린 곳(하늘)
+ let g=x.createLinearGradient(0,P(0,22,Z1)[1],0,HZ);g.addColorStop(0,'#1a1830');g.addColorStop(1,'#3a2c48');x.fillStyle=g;
+ poly([[-WD,0,Z1],[WD,0,Z1],[WD,24,Z1],[-WD,24,Z1]],g);
+ x.fillStyle='#2a2430';for(let i=-5;i<6;i++){const a=P(i*6,0,Z1),b=P(i*6+5,8+(i%3+3)%3*3,Z1);x.fillRect(a[0],b[1],b[0]-a[0],a[1]-b[1])}
+ // 바닥: 선로와 플랫폼
+ const lanes=[-34,-26,-20,-12,-4,4,12,20,26,34];// 플랫폼 경계
+ for(let i=0;i<lanes.length-1;i++){const plat=i%2===0;poly([[lanes[i],plat?.9:0,Z0],[lanes[i+1],plat?.9:0,Z0],[lanes[i+1],plat?.9:0,Z1],[lanes[i],plat?.9:0,Z1]],plat?(STRIP?'#4a4a50':PEND?'#3a3228':'#2a2620'):'#141210');
+  if(!plat){for(const r of [.3,.7]){const xx=lanes[i]+(lanes[i+1]-lanes[i])*r;line([xx-.7,.02,Z0],[xx-.7,.02,Z1],'#8a8a90',1.2);line([xx+.7,.02,Z0],[xx+.7,.02,Z1],'#8a8a90',1.2)}}
+  else{poly([[lanes[i],.9,Z0],[lanes[i]+.4,.9,Z0],[lanes[i]+.4,.9,Z1],[lanes[i],.9,Z1]],'#e8d24a')}}
+ // 기차
+ const train=(cx,z0,z1,body,stripe)=>{const w=3,h=4.4,b=.2;
+  poly([[cx-w/2,b,z0],[cx+w/2,b,z0],[cx+w/2,h,z0],[cx-w/2,h,z0]],body,'#0006');
+  poly([[cx+w/2,b,z0],[cx+w/2,b,z1],[cx+w/2,h,z1],[cx+w/2,h,z0]],body);poly([[cx-w/2,b,z0],[cx-w/2,b,z1],[cx-w/2,h,z1],[cx-w/2,h,z0]],body);
+  poly([[cx-w/2,h,z0],[cx+w/2,h,z0],[cx+w/2,h,z1],[cx-w/2,h,z1]],'#cfd3d8');
+  for(const s of [-1,1]){poly([[cx+s*w/2,1.2,z0],[cx+s*w/2,1.2,z1],[cx+s*w/2,1.7,z1],[cx+s*w/2,1.7,z0]],stripe);
+   for(let z=z0+2;z<z1;z+=6){poly([[cx+s*w/2,2.2,z],[cx+s*w/2,2.2,z+3.5],[cx+s*w/2,3.6,z+3.5],[cx+s*w/2,3.6,z]],'#1c2533')}}
+  poly([[cx-1.1,2.4,z0],[cx+1.1,2.4,z0],[cx+1.1,3.6,z0],[cx-1.1,3.6,z0]],'#1c2533');const l=P(cx-.9,1.1,z0),r=P(cx+.9,1.1,z0);x.fillStyle='#fff6c0';x.fillRect(l[0]-3,l[1]-3,6,6);x.fillRect(r[0]-3,r[1]-3,6,6)};
+ const TB=STRIP?'#b8bcc4':PEND?'#9a8c78':'#6a6460';train(-8,9,150,TB,'#1f4fa8');train(8,16,150,TB,'#2a8a5a');train(-23,14,150,TB,'#1f4fa8');train(23,24,150,TB,'#c43a3a');
+ // 지붕
+ const iron=GOLD?'#e8b860':'#2a3038',glass='rgba(190,215,235,.55)';
+ if(GOLD){x.shadowColor='#ffcc66';x.shadowBlur=10}
+ if(roof==='arch'){const R=WD,Hc=8;for(let z=Z1;z>=4;z-=10){let prev=null;for(let a=0;a<=32;a++){const t=Math.PI*a/32,X=-Math.cos(t)*R,Y=Hc+Math.sin(t)*18;if(prev)line(prev,[X,Y,z],iron,z<20?3:1.5);prev=[X,Y,z]}}
+  for(let a=0;a<=16;a++){const t=Math.PI*a/16,X=-Math.cos(t)*R,Y=Hc+Math.sin(t)*18;line([X,Y,4],[X,Y,Z1],iron,1)}
+  x.globalAlpha=.25;for(let a=0;a<16;a++){const t1=Math.PI*a/16,t2=Math.PI*(a+1)/16;poly([[-Math.cos(t1)*R,Hc+Math.sin(t1)*18,4],[-Math.cos(t2)*R,Hc+Math.sin(t2)*18,4],[-Math.cos(t2)*R,Hc+Math.sin(t2)*18,Z1],[-Math.cos(t1)*R,Hc+Math.sin(t1)*18,Z1]],a%4===1||a%4===2?'#2a2840':'#141420')}x.globalAlpha=1;
+  for(const s of[-1,1])for(let z=6;z<Z1;z+=10)line([s*R,0,z],[s*R,Hc,z],iron,z<20?4:2)}
+ else if(roof==='gable'){const bays=[[-34,-12],[-12,12],[12,34]];
+  for(const [a,b] of bays){const m=(a+b)/2,top=19;x.globalAlpha=.3;poly([[a,10,4],[m,top,4],[m,top,Z1],[a,10,Z1]],'#cfe3f2');poly([[m,top,4],[b,10,4],[b,10,Z1],[m,top,Z1]],'#9fb4c4');x.globalAlpha=1;
+   for(let z=Z1;z>=4;z-=8){line([a,10,z],[m,top,z],iron,z<16?3:1.4);line([m,top,z],[b,10,z],iron,z<16?3:1.4);line([a,10,z],[b,10,z],iron,z<16?2:1)}
+   line([m,top,4],[m,top,Z1],iron,1.5)}
+  for(const c of[-34,-12,12,34])for(let z=6;z<Z1;z+=8)line([c,0,z],[c,10,z],iron,z<16?5:2)}
+ else{const top=12;for(let z=Z1;z>=4;z-=7){poly([[-WD,top-3,z],[WD,top-3,z],[WD,top,z-7],[-WD,top,z-7]],z%14<7?'rgba(205,225,240,.45)':'rgba(70,78,90,.85)');line([-WD,top-3,z],[WD,top-3,z],iron,z<14?3:1.2)}
+  for(const c of[-24,-7,10,27])for(let z=6;z<Z1;z+=14)line([c,0,z],[c,9,z],iron,z<16?5:2)
+  }
+ x.shadowBlur=0;
+ // 조명
+ const lamp=(X,Y,Z,c,r)=>{const q=P(X,Y,Z),s=f/Z;const gg=x.createRadialGradient(q[0],q[1],0,q[0],q[1],r*s);gg.addColorStop(0,c);gg.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gg;x.beginPath();x.arc(q[0],q[1],r*s,0,6.28);x.fill()};
+ const platC=[[-34,-26],[-20,-12],[-4,4],[12,20],[26,34]];
+ if(PEND){for(const [a,b] of platC){const c=(a+b)/2;for(let z=8;z<130;z+=11){lamp(c,.9,z,'rgba(255,200,110,.55)',4.5);line([c,7.4,z],[c,14,z],'#222',1);lamp(c,7,z,'rgba(255,220,150,1)',.9)}}}
+ if(STRIP){for(const [a,b] of platC){const c=(a+b)/2;for(let z=8;z<130;z+=9){poly([[c-.15,6.5,z],[c+.15,6.5,z],[c+.15,6.5,z+5],[c-.15,6.5,z+5]],'#f4faff');lamp(c,.9,z+2.5,'rgba(220,235,255,.35)',4)}}}
+ if(GOLD){for(const s2 of[-1,1])for(let z=6;z<130;z+=10)lamp(s2*34,8,z,'rgba(255,190,90,.35)',5);lamp(0,24,60,'rgba(255,200,110,.12)',60)}
+ // 출발 안내판
+ const bl=P(-4,7.2,16),br=P(4,9.6,16);x.fillStyle='#0b1220';x.fillRect(bl[0],br[1],br[0]-bl[0],bl[1]-br[1]);x.strokeStyle='#556';x.strokeRect(bl[0],br[1],br[0]-bl[0],bl[1]-br[1]);
+ x.fillStyle='#ffd23f';x.font='bold 11px monospace';x.fillText('DEPARTURES',bl[0]+8,br[1]+15);x.font='9px monospace';x.fillStyle='#fff';
+ ['14:05  ROUEN      2','14:12  VERSAILLES 5','14:20  LE HAVRE    8','14:31  CERGY      11'].forEach((t,i)=>x.fillText(t,bl[0]+8,br[1]+29+i*11));
+ line([-3,9.6,16],[-3,15,16],'#333',1.5);line([3,9.6,16],[3,15,16],'#333',1.5);
+ // 사람
+ const r=rnd(777),ppl=[];for(let i=0;i<110;i++){const pi=[0,2,4,4,6,8][(r()*6)|0];const a=lanes[pi]+.8,b=lanes[pi+1]-.6;ppl.push({X:a+r()*(b-a),Z:6+Math.pow(r(),1.3)*70,c:SH[(r()*SH.length)|0],p:['#23283a','#2c3a5a','#1a1a20','#5a4a3a'][(r()*4)|0],bag:r()<.35,Y:.9})}
+ 
+ ppl.sort((a,b)=>b.Z-a.Z);
+ for(const q of ppl){const b=P(q.X,q.Y,q.Z),s=f/q.Z,w=.44*s,h=1.7*s;x.fillStyle=q.p;x.fillRect(b[0]-w*.4,b[1]-h*.48,w*.8,h*.48);x.fillStyle=q.c;x.fillRect(b[0]-w/2,b[1]-h*.86,w,h*.4);
+  x.fillStyle='#e2b48c';x.beginPath();x.arc(b[0],b[1]-h*.95,w*.3,0,6.28);x.fill();if(q.bag){x.fillStyle='#333';x.fillRect(b[0]+w*.55,b[1]-h*.3,w*.45,h*.3)}}
+ // HUD(걷기)
+ x.fillStyle='rgba(10,12,18,.78)';x.beginPath();x.roundRect(12,48,154,154,12);x.fill();x.fillStyle='#ffd23f';x.font='bold 10px sans-serif';x.fillText('Gare Saint-Lazare',40,120);
+ x.fillStyle='rgba(10,12,18,.7)';x.fillRect(W-138,48,122,34);x.fillStyle='#7CFC9a';x.font='bold 18px monospace';x.fillText('$ 4,120',W-126,72);
+ x.fillStyle='rgba(255,255,255,.18)';x.beginPath();x.arc(80,770,52,0,6.28);x.fill();x.fillStyle='rgba(255,255,255,.35)';x.beginPath();x.arc(80,770,22,0,6.28);x.fill();
+ x.fillStyle='rgba(255,255,255,.18)';x.beginPath();x.arc(W-70,780,36,0,6.28);x.fill();x.fillStyle='#fff';x.font='bold 11px sans-serif';x.fillText('RUN',W-82,784);
+}
+draw('a','pend');draw('b','strip');draw('c','gold');draw('d','both');
+</script></body></html>

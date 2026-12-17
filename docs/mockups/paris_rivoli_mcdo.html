@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;width:390px;background:#1d1f2a;font-family:Arial,sans-serif;color:#fff}
+h1{font-size:15px;margin:8px 10px 2px}p.s{font-size:10px;margin:0 10px 6px;color:#bbb;line-height:1.35}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 6px 8px}
+.c{background:#2a2d3a;border-radius:8px;overflow:hidden}.c b{display:block;font-size:12px;padding:4px 6px}.c i{display:block;font-style:normal;font-size:9.5px;color:#ccc;padding:0 6px 5px;line-height:1.3;height:38px}
+svg{display:block;width:100%}</style></head><body>
+<h1>리볼리 거리 맥도날드(184 Rue de Rivoli) 시안</h1><p class="s">실제 사진: 리볼리 아케이드 돌기둥 안쪽에 짙은 회색 쇠틀 유리 가게, 어두운 띠에 작은 흰 글씨 "McDonald's", 유리문에 흰 M, 안쪽 메뉴판 불빛. 빨간 간판 없이 차분한 모습(파리 중심가 규정)</p>
+<div class="g" id="g"></div>
+<script>
+const W=186,H=300;
+function fac(o){const n=o.night;let s=`<svg viewBox="0 0 ${W} ${H}"><defs><filter id="gl"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+ const sky=n?'#141a33':'#bcd3e8',wall=n?'#5a5244':'#d9cdb4',ln=n?'#3e382e':'#b9ab90';
+ s+=`<rect width="${W}" height="${H}" fill="${sky}"/><polygon points="6,34 180,34 170,14 16,14" fill="${n?'#2c3040':'#6a7584'}"/><rect x="6" y="34" width="174" height="${H-56}" fill="${wall}"/>`;
+ for(let f=0;f<3;f++){const y=42+f*40;s+=`<rect x="6" y="${y+36}" width="174" height="2" fill="${ln}"/>`;for(let i=0;i<5;i++){const x=16+i*33;const lit=n&&(i+f)%2;s+=`<rect x="${x}" y="${y+4}" width="16" height="28" fill="${lit?'#e8b860':(n?'#2a3040':'#4a5a6a')}"/><line x1="${x-2}" y1="${y+26}" x2="${x+18}" y2="${y+26}" stroke="#222" stroke-width="1.3"/>`}}
+ s+=`<rect x="6" y="158" width="174" height="4" fill="${ln}"/>`;
+ // 아케이드 아치 3개 (y 162~272)
+ const ay=166;for(let i=0;i<3;i++){const x=12+i*58;
+  // 아치 구멍 안쪽(가게)
+  const inner=n?'#3a3428':'#6b6a66';s+=`<path d="M${x+6} 272 L${x+6} ${ay+30} A22 22 0 0 1 ${x+50} ${ay+30} L${x+50} 272 Z" fill="${inner}"/>`;
+  if(o.shop){const gx=x+12,gw=32;s+=`<rect x="${gx-2}" y="${ay+38}" width="${gw+4}" height="9" fill="#2c2e33"/><text x="${gx+gw/2}" y="${ay+44.8}" font-size="5.6" text-anchor="middle" fill="${n?'#ffffff':'#e8e8e8'}" ${n?'filter="url(#gl)"':''}>McDonald's</text>`;
+   s+=`<rect x="${gx-2}" y="${ay+47}" width="${gw+4}" height="${272-ay-47}" fill="#2c2e33"/><rect x="${gx}" y="${ay+49}" width="${gw}" height="${272-ay-49}" fill="${n?'#f3d9a0':'#7d93a0'}" opacity="${n?.95:1}"/>`;
+   if(i==1){s+=`<line x1="${gx+gw/2}" y1="${ay+49}" x2="${gx+gw/2}" y2="272" stroke="#2c2e33" stroke-width="1.5"/>`}
+   s+=`<text x="${gx+gw/2}" y="${ay+82}" font-size="15" font-weight="900" text-anchor="middle" fill="${n?'#fff':'#f2f2f2'}" opacity=".9">M</text>`;
+   for(let k=0;k<3;k++)s+=`<rect x="${gx+3+k*9.5}" y="${ay+53}" width="8" height="6" fill="${n?'#ff8a3a':'#c8a24a'}" opacity="${n?1:.7}" ${n?'filter="url(#gl)"':''}/>`}
+  s+=`<path d="M${x} 272 L${x} ${ay+30} A28 28 0 0 1 ${x+56} ${ay+30} L${x+56} 272 L${x+50} 272 L${x+50} ${ay+30} A22 22 0 0 0 ${x+6} ${ay+30} L${x+6} 272 Z" fill="${n?'#6a604e':'#cbbd9f'}"/>`}
+ // 아치 위 금빛 글씨 + 기둥 세로 M
+ if(o.sign){s+=`<text x="93" y="${ay-0}" font-size="8" font-weight="700" letter-spacing="1.5" text-anchor="middle" fill="${n?'#ffe08a':'#b8963a'}" ${n?'filter="url(#gl)"':''}>McDonald's</text>`;
+  s+=`<rect x="64" y="${ay+18}" width="3" height="3" fill="#222"/><rect x="66" y="${ay+8}" width="14" height="22" rx="2" fill="#2c2e33"/><text x="73" y="${ay+24}" font-size="13" font-weight="900" text-anchor="middle" fill="${n?'#ffd400':'#e0b800'}" ${n?'filter="url(#gl)"':''}>M</text>`}
+ // 보도
+ s+=`<rect y="272" width="${W}" height="28" fill="${n?'#3a3a48':'#a8a4b4'}"/>`;
+ if(n)s+=`<ellipse cx="93" cy="276" rx="80" ry="5" fill="#ffd98a" opacity=".35"/>`;
+ if(o.crowd){const C=['#c0392b','#2e6bb0','#3f8a4a','#7a4aa0','#d0a030'];for(let k=0;k<6;k++){const px=24+k*27+(k%2)*5,py=286+(k%3)*3;s+=`<circle cx="${px}" cy="${py-14}" r="3" fill="#e0b89a"/><rect x="${px-3}" y="${py-11}" width="6" height="11" fill="${C[k%5]}"/>`}
+  s+=`<rect x="140" y="278" width="9" height="6" fill="#c8102e"/><text x="144.5" y="283" font-size="4" text-anchor="middle" fill="#ffd400">M</text>`}
+ return s+'</svg>'}
+const C=[['① 아치 안 가게만','아치는 그대로, 안쪽에 짙은 회색 틀 유리 가게·어두운 띠 흰 글씨 McDonald\'s·유리문 흰 M·메뉴판',{shop:1}],
+ ['② ① + 간판 더','①에 아치 위 돌벽 금빛 McDonald\'s 글씨, 기둥에 작은 노란 M 세로 간판',{shop:1,sign:1}],
+ ['③ ② + 밤 불빛','②에 밤엔 가게 안 불빛·메뉴판·글씨가 빛나고 아케이드 바닥에 빛',{shop:1,sign:1,night:1}],
+ ['④ ③ + 손님 무리','③에 아케이드 앞 보도에 손님 6명(봉투 든 사람 포함), 낮엔 오가고 밤엔 줄',{shop:1,sign:1,night:1,crowd:1}]];
+document.getElementById('g').innerHTML=C.map(([t,d,o])=>`<div class="c"><b>${t}</b><i>${d}</i>${fac(o)}</div>`).join('');
+</script></body></html>

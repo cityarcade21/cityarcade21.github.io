@@ -1,0 +1,98 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=390">
+<title>우성5차 담장·래미안 시안</title>
+<style>
+body{margin:0;background:#1d2128;color:#eee;font:14px/1.4 sans-serif;width:390px}
+h1{font-size:17px;margin:12px 12px 4px}.s{font-size:12px;color:#aab;margin:0 12px 8px}
+.row{display:flex;gap:6px;margin:0 12px 10px}.row img{width:180px;border-radius:6px;display:block}
+.ref{position:relative}.ref b{position:absolute;left:4px;top:4px;background:#000a;padding:1px 5px;border-radius:4px;font-size:11px}
+.c{margin:0 12px 12px;background:#2a303a;border-radius:8px;overflow:hidden}
+.c h2{font-size:15px;margin:0;padding:8px 10px 2px}.c p{margin:0;padding:0 10px 8px;font-size:12px;color:#c8ccd4}
+canvas{display:block;width:366px}
+.k{font-size:11px;color:#aab;margin:0 12px 10px}
+</style></head><body>
+<h1>A. 우성5차 둘레 담장·주차장·놀이터</h1>
+<div class="s">지금 게임: 건물만 넓은 빈 바닥 한가운데 있어 길가가 휑하게 넓어 보임. 담을 단지 경계(OSM 서초우성5차 땅)에 두르면 담 밖은 보도 약 3m만 남음</div>
+<div class="row"><div class="ref"><img src="seoul_woosung_sat.jpg"><b>위성(노랑=단지 땅, 빨강=지금 동)</b></div><div class="ref"><img src="seoul_woosung_ref.jpg" style="height:240px;object-fit:cover"><b>실제: 담·502동</b></div></div>
+<div class="k">사진상 남쪽 끝(53길 쪽)에 502동이 따로 있고, 지도에는 501동만 있음. 위성 사진은 비스듬히 찍혀 지붕이 서쪽으로 밀려 보임</div>
+<div class="c"><h2>1. 실제 배치 (502동 추가)</h2><p>남쪽에 502동(19층) 새로, 지금 동은 501. 동쪽 길가 지상주차장(차 세워 둠), 북쪽 놀이터, 담: 붉은 벽돌 아랫단 + 흰 쇠 울타리(높이 1.8m)</p><canvas id="p1" width="732" height="880"></canvas></div>
+<div class="c"><h2>2. 502동 없이</h2><p>지금 건물 그대로(남쪽 끝 502 글자 유지). 남쪽 빈 땅도 주차장, 북쪽 놀이터, 담은 1번과 같음</p><canvas id="p2" width="732" height="880"></canvas></div>
+<div class="c"><h2>3. 1번 + 높은 담</h2><p>1번 배치, 담만 회색 콘크리트 벽(2.4m) + 담 안쪽 나무 줄. 길에서 주차장이 안 보임</p><canvas id="p3" width="732" height="880"></canvas></div>
+<div class="c"><h2>담 모양 (길에서 본 모습)</h2><p>왼쪽: 1·2번 벽돌+흰 울타리 / 오른쪽: 3번 콘크리트 벽+나무</p><canvas id="w" width="732" height="300"></canvas></div>
+
+<h1>B. 래미안 (옛 우성 1·2차 자리)</h1>
+<div class="s">에스티지S(옛 우성2차, 201~205동 27~32층)는 우성5차 남쪽 53길 건너, 리더스원(옛 우성1차, 109~112동 29~34층)은 사임당로 건너. 리더스원 사진(투시도·문주·놀이터)은 찾았고 에스티지S 사진은 못 찾음</div>
+<div class="row"><div class="ref"><img src="seoul_raemian_ref.jpg" style="height:420px;object-fit:cover;object-position:top"><b>리더스원 투시도·문주</b></div><div class="ref"><img src="seoul_raemian_ref.jpg" style="height:420px;object-fit:cover;object-position:bottom"><b>필로티 정원·놀이터</b></div></div>
+<div class="c"><h2>1. 투시도처럼 + 문주</h2><p>흰 벽에 짙은 회색 세로 띠, 꼭대기 층층이 들어간 유리 왕관, 1층 필로티. 리더스원 길가에 회색 긴 지붕 문주 "RAEMIAN"</p><canvas id="r1" width="732" height="520"></canvas></div>
+<div class="c"><h2>2. 탑만 (문주 없음)</h2><p>1번과 같은 탑, 문주는 빼서 가볍게</p><canvas id="r2" width="732" height="520"></canvas></div>
+<div class="c"><h2>3. 1번 + 단지 안 나무·놀이터</h2><p>1번에 동 사이 소나무·잔디, 리더스원 안 로켓 미끄럼틀 놀이터</p><canvas id="r3" width="732" height="520"></canvas></div>
+<script>
+// ---------- A: 위에서 본 배치도 (지도 m 좌표, x 동쪽, z 남쪽) ----------
+const LOT=[[-140,275],[-83,254],[-18,419],[-78,439]],B501=[[-112,300],[-81,384],[-65,378],[-97,295]];
+const ROADS=[[[-151,264],[-148,273],[-116,361],[-112,371],[-87,437],[-84,447]],[[-80,237],[-70,262],[-48,323],[-43,336],[-21,388],[-8,420]],[[-161,475],[-84,447],[-8,420],[37,404]],[[-33,219],[-80,237],[-151,264]]],RW=[6.6,6.6,13.2,13.2];
+function plan(id,o){const cv=document.getElementById(id),x=cv.getContext('2d');const S=3.6,OX=-195,OZ=225;const P=(p)=>[(p[0]-OX)*S,(p[1]-OZ)*S];
+  x.fillStyle='#9a978f';x.fillRect(0,0,cv.width,cv.height);   // 보도 바닥(지금 게임 모습)
+  for(let i=0;i<ROADS.length;i++){x.strokeStyle='#3a3d44';x.lineWidth=RW[i]*S;x.lineCap='round';x.lineJoin='round';x.beginPath();ROADS[i].forEach((p,k)=>{const q=P(p);k?x.lineTo(...q):x.moveTo(...q)});x.stroke()}
+  const poly=(pts,f,s,lw)=>{x.beginPath();pts.forEach((p,k)=>{const q=P(p);k?x.lineTo(...q):x.moveTo(...q)});x.closePath();if(f){x.fillStyle=f;x.fill()}if(s){x.strokeStyle=s;x.lineWidth=lw||2;x.stroke()}};
+  // 단지 안 바닥(담 안): 2m 안으로
+  const C=[-79,347],IN=LOT.map(p=>[p[0]+(C[0]-p[0])*.04,p[1]+(C[1]-p[1])*.04]);
+  poly(IN,'#b9b8b0');
+  // 축 방향 도우미
+  const ax=Math.atan2(84,31),ux=Math.cos(ax),uz=Math.sin(ax),vx=uz,vz=-ux;/* v+ = 동쪽 */const L=(u,v)=>[-89+ux*u+vx*v,339.5+uz*u+vz*v];
+  const rect=(u0,u1,v0,v1,f,s)=>poly([L(u0,v0),L(u1,v0),L(u1,v1),L(u0,v1)],f,s);
+  // 북쪽 놀이터(u -78~-50)
+  rect(-80,-52,-14,16,'#3e9a5a');rect(-74,-58,-8,10,'#d88a4a');x.fillStyle='#e8c040';for(const [u,v] of [[-70,-3],[-62,5],[-66,8]]){const q=P(L(u,v));x.beginPath();x.arc(q[0],q[1],7,0,6.3);x.fill()}
+  const lp=P(L(-66,0));x.fillStyle='#fff';x.font='bold 22px sans-serif';x.fillText('놀이터',lp[0]-30,lp[1]-34);
+  // 동쪽 주차장(v 10~26, u -45~60) : 차 칸
+  const pu1=o.no502?62:38;rect(-46,pu1,11,27,'#6d6e70');
+  for(let u=-44;u<pu1-2;u+=2.6){const c=['#e8e8e8','#222','#9aa','#b33','#333','#ddd'][Math.abs(Math.round(u*7))%6];rect(u+.3,u+2.2,20.5,25.5,c);if(Math.round(u*3)%4!==0)rect(u+.3,u+2.2,12.5,17.5,c)}
+  const pp=P(L(5,19));x.fillStyle='#fff';x.fillText('주차장',pp[0]+10,pp[1]+8);
+  if(o.no502){rect(50,62,-14,9,'#6d6e70');for(let v=-12;v<8;v+=2.6)rect(51,56,v+.3,v+2.2,'#ccc')}
+  // 나무
+  const trees=o.hiwall?[]:[];for(let u=-46;u<64;u+=8){trees.push(L(u,-17.5))}if(o.hiwall)for(let u=-80;u<64;u+=6)trees.push(L(u,29));
+  x.fillStyle='#2f7d45';for(const t of trees){const q=P(t);x.beginPath();x.arc(q[0],q[1],9,0,6.3);x.fill()}
+  // 동: 501(지금), 502(새)
+  poly(B501,'#f1f0ec','#777',2);const c1=P(L(-30,0));x.fillStyle='#222';x.font='bold 26px sans-serif';x.fillText('501',c1[0]-20,c1[1]+8);
+  if(!o.no502){rect(50,88,-8,8,'#f6e6df','#777');const c2=P(L(68,0));x.fillText('502',c2[0]-20,c2[1]+8);x.font='12px sans-serif';x.fillText('(새로, 19층)',c2[0]-30,c2[1]+26)}
+  else{const c2=P(L(40,0));x.font='bold 18px sans-serif';x.fillText('502 글자',c2[0]-30,c2[1]+8)}
+  // 담
+  x.setLineDash(o.hiwall?[]:[10,5]);poly(IN,null,o.hiwall?'#8d8f92':'#a6503d',o.hiwall?9:7);x.setLineDash([]);
+  // 출입구(동쪽 길 가운데)
+  const g=P(L(0,30));x.fillStyle='#b9b8b0';x.fillRect(g[0]-14,g[1]-14,28,28);x.fillStyle='#fff';x.font='13px sans-serif';x.fillText('입구',g[0]+18,g[1]+5);
+  // 길 이름
+  x.fillStyle='#fff';x.font='14px sans-serif';const t1=P([-27,370]);x.fillText('서초대로74길',t1[0]+8,t1[1]);const t2=P([-70,452]);x.fillText('강남대로53길',t2[0],t2[1]+26);const t3=P([-140,330]);x.fillText('72길',t3[0]-34,t3[1]);
+  x.fillStyle='#ffd';x.fillText('↑ 북',cv.width-60,24);
+}
+plan('p1',{});plan('p2',{no502:1});plan('p3',{hiwall:1});
+// 담 모양
+{const cv=document.getElementById('w'),x=cv.getContext('2d');x.fillStyle='#cfe0ee';x.fillRect(0,0,732,300);x.fillStyle='#9a978f';x.fillRect(0,230,732,70);
+  // 왼쪽: 벽돌 아랫단 + 흰 울타리
+  x.fillStyle='#f1f0ec';x.fillRect(40,20,260,210);for(let f=0;f<6;f++){x.fillStyle='#6f8aa3';for(let c=0;c<5;c++)x.fillRect(55+c*50,35+f*32,28,16)}
+  x.fillStyle='#9c4f3c';x.fillRect(0,190,360,40);x.strokeStyle='#7a3a2c';for(let y=196;y<230;y+=8){x.beginPath();x.moveTo(0,y);x.lineTo(360,y);x.stroke()}
+  x.strokeStyle='#f4f4f4';x.lineWidth=3;for(let i=4;i<360;i+=12){x.beginPath();x.moveTo(i,190);x.lineTo(i,150);x.stroke()}x.beginPath();x.moveTo(0,152);x.lineTo(360,152);x.moveTo(0,170);x.lineTo(360,170);x.stroke();
+  x.fillStyle='#2f7d45';x.beginPath();x.arc(320,140,30,0,6.3);x.fill();x.fillStyle='#5a4030';x.fillRect(316,160,8,30);
+  // 오른쪽: 콘크리트 벽 + 나무
+  x.fillStyle='#f1f0ec';x.fillRect(420,20,260,210);for(let f=0;f<6;f++){x.fillStyle='#6f8aa3';for(let c=0;c<5;c++)x.fillRect(435+c*50,35+f*32,28,16)}
+  x.fillStyle='#2f7d45';for(const t of [420,470,520,570,620,670,720]){x.beginPath();x.arc(t,128,26,0,6.3);x.fill()}
+  x.fillStyle='#a3a5a8';x.fillRect(372,150,360,80);x.fillStyle='#8d8f92';x.fillRect(372,150,360,6);for(let i=372;i<732;i+=60)x.fillRect(i,150,2,80);
+  x.fillStyle='#222';x.font='bold 15px sans-serif';x.fillText('1.8m',8,146);x.fillText('2.4m',380,144)}
+// ---------- B: 래미안 탑 ----------
+function raemian(id,o){const cv=document.getElementById(id),x=cv.getContext('2d'),W=732,H=520,gy=440;
+  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#7fb0e0');g.addColorStop(1,'#dfeaf4');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.fillStyle='#8a8a88';x.fillRect(0,gy,W,H-gy);x.fillStyle='#3a3d44';x.fillRect(0,gy+28,W,40);
+  const T=[[40,90,270],[150,95,330],[275,100,400],[400,95,360],[540,90,300],[640,80,250]];
+  for(const [tx,tw,th] of T){const top=gy-th;
+    x.fillStyle='#eceff1';x.fillRect(tx,top,tw,th);
+    x.fillStyle='#5d6670';x.fillRect(tx+tw*.42,top+30,tw*.16,th-30);x.fillRect(tx,top+30,6,th-30);   // 짙은 회색 세로 띠
+    for(let y=top+40;y<gy-14;y+=11){x.fillStyle='#8fa9c0';x.fillRect(tx+8,y,tw*.42-12,6);x.fillRect(tx+tw*.58+4,y,tw*.42-12,6)}
+    // 꼭대기 층층 유리 왕관
+    x.fillStyle='#4a6a86';x.fillRect(tx+6,top-10,tw-12,40);x.fillStyle='#6f93b2';x.fillRect(tx+tw*.3,top-28,tw*.4,22);x.fillStyle='#e6ecf0';x.fillRect(tx+tw*.3,top-30,tw*.4,3);
+    // 필로티
+    x.fillStyle='#3a3f46';x.fillRect(tx+6,gy-14,tw-12,14);x.fillStyle='#eceff1';for(let c=tx+8;c<tx+tw-8;c+=22)x.fillRect(c,gy-14,5,14)}
+  if(o.trees){x.fillStyle='#2f6e40';for(let t=10;t<W;t+=36){x.beginPath();x.ellipse(t,gy-14,22,12,0,0,6.3);x.fill();x.fillStyle='#4a3a2a';x.fillRect(t-2,gy-4,4,8);x.fillStyle='#2f6e40'}
+    x.fillStyle='#d9733a';x.fillRect(600,gy-60,18,50);x.beginPath();x.moveTo(596,gy-60);x.lineTo(609,gy-82);x.lineTo(622,gy-60);x.fill();x.fillStyle='#8bbf3a';x.beginPath();x.moveTo(618,gy-40);x.quadraticCurveTo(650,gy-30,660,gy);x.lineTo(650,gy);x.quadraticCurveTo(640,gy-22,618,gy-30);x.fill();
+    x.fillStyle='#2d7fc0';x.beginPath();x.arc(560,gy-20,18,0,6.3);x.fill()}
+  if(o.gate){x.fillStyle='#4b4f55';x.fillRect(180,gy-70,380,18);x.fillStyle='#d8dbde';x.fillRect(180,gy-52,60,52);x.fillRect(500,gy-52,60,52);x.fillStyle='#2b2f35';x.fillRect(240,gy-52,260,6);
+    x.fillStyle='#f4f4f4';x.font='bold 16px sans-serif';x.textAlign='center';x.fillText('R A E M I A N',370,gy-56);x.textAlign='left';x.fillStyle='#fff';x.font='12px sans-serif';x.fillText('문주(약 70m)',380,gy-30)}
+}
+raemian('r1',{gate:1});raemian('r2',{});raemian('r3',{gate:1,trees:1});
+</script></body></html>

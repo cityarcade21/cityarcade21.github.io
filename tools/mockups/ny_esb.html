@@ -1,0 +1,46 @@
+<!doctype html><meta charset=utf-8><style>
+body{margin:0;background:#222;font-family:sans-serif;display:flex;gap:18px;padding:18px}
+.ph{width:390px;height:844px;background:#000;border-radius:28px;overflow:hidden;position:relative}
+.t{position:absolute;left:0;right:0;top:0;background:rgba(0,0,0,.75);color:#fff;font-size:15px;padding:8px 12px;line-height:1.35;z-index:2;height:68px}
+.t b{color:#ffd24a;font-size:17px}.lab{position:absolute;left:10px;color:#fff;font-size:13px;background:rgba(0,0,0,.5);padding:2px 7px;border-radius:6px}
+</style><body><script>
+const C=[{n:'1안',d:'가벼운 덩어리: 계단 5단 + 바늘. 밤엔 꼭대기만 흰 빛',lv:1},
+{n:'2안',d:'실제 모양 자세히: 세로 줄 창, 6·30·72층 물림, 전망대·돔·바늘. 밤 꼭대기 흰 빛(평소 모습)',lv:2},
+{n:'3안 (추천)',d:'2안 + 밤 꼭대기 색 조명(날마다 색 바뀜, 매시 정각 5분 반짝임). 지도 밖이라 차로는 못 감',lv:3}];
+function esb(cx,gy,k,lv,night,col){ // gy=땅, k=px per m
+ const st=night?'#3a3a48':'#d8cfbf',sh=night?'#2a2a36':'#b9ae9c',win=night?'#ffd890':'#8a8274';let s='';
+ const box=(w,y0,y1,c)=>{s+=`<rect x=${cx-w*k/2} y=${gy-y1*k} width=${w*k} height=${(y1-y0)*k} fill="${c}"/>`;
+  s+=`<rect x=${cx} y=${gy-y1*k} width=${w*k/2} height=${(y1-y0)*k} fill="${sh}" opacity=.55 />`};
+ if(lv==1){box(130,0,25,st);box(95,25,120,st);box(70,120,280,st);box(50,280,320,st);box(28,320,370,st);box(14,370,381,st);
+  s+=`<rect x=${cx-1.5} y=${gy-443*k} width=3 height=${62*k} fill="${st}"/>`;
+  if(night){s+=`<rect x=${cx-25*k} y=${gy-381*k} width=${50*k} height=${61*k} fill="#fff6e0" opacity=.85 />`;s+=`<circle cx=${cx} cy=${gy-350*k} r=${70*k} fill="#fff6e0" opacity=.15 />`}
+  return s}
+ box(130,0,25,st);box(100,25,85,st);box(84,85,250,st);box(62,250,300,st);box(50,300,320,st);
+ // 세로 창 줄
+ for(const [w,y0,y1] of [[100,25,85],[84,85,250],[62,250,300]])for(let i=-w/2+4;i<w/2-2;i+=6)s+=`<rect x=${cx+i*k} y=${gy-y1*k} width=${2.2*k} height=${(y1-y0)*k} fill="${win}" opacity=${night?((i*7+y0)%5)/9+.1:.5} />`;
+ // 꼭대기 단(물림) + 전망대 + 돔 + 바늘
+ const top=night&&lv==3?col:(night?['#fff6e0','#fff6e0','#fff6e0']:null);
+ const tier=(w,y0,y1,i)=>{box(w,y0,y1,top?top[i]:st);if(top)s+=`<rect x=${cx-w*k/2} y=${gy-y1*k} width=${w*k} height=${(y1-y0)*k} fill="${top[i]}" opacity=.9 />`};
+ tier(40,320,345,0);tier(30,345,365,1);tier(18,365,375,2);
+ s+=`<rect x=${cx-20*k} y=${gy-322*k} width=${40*k} height=${2*k} fill="${night?'#ffd890':'#666'}"/>`; // 86층 전망대 띠
+ s+=`<path d="M${cx-9*k},${gy-375*k} Q${cx},${gy-392*k} ${cx+9*k},${gy-375*k}Z" fill="${top?top[2]:st}"/>`;
+ s+=`<rect x=${cx-1.6} y=${gy-443*k} width=3.2 height=${55*k} fill="${night?(lv==3?col[0]:'#fff6e0'):'#ccc'}"/>`;
+ if(night){s+=`<circle cx=${cx} cy=${gy-445*k} r=3 fill="#ff3030"/>`;s+=`<ellipse cx=${cx} cy=${gy-355*k} rx=${60*k} ry=${70*k} fill="${top[0]}" opacity=.18 />`;
+  if(lv==3)for(let i=0;i<14;i++)s+=`<circle cx=${cx+((i*53)%40-20)*k} cy=${gy-(325+(i*37)%55)*k} r=1.6 fill="#fff"/>`}
+ return s}
+function scene(c,night,col){
+ const H=380,sky=night?'#0b0c1c':'#9fc4e6',haze=night?'#141628':'#c7d8e6';
+ let s=`<svg width=390 height=${H}><rect width=390 height=${H} fill="${sky}"/><rect y=180 width=390 height=120 fill="${haze}" opacity=.6 />`;
+ s+=esb(222,300,.62,c.lv,night,col);
+ // 거리 양쪽 건물 (원근)
+ s+=`<polygon points="0,0 120,40 120,300 0,380" fill="${night?'#16151f':'#7a6f8e'}"/><polygon points="390,0 300,60 300,300 390,380" fill="${night?'#1a1824':'#c49c86'}"/>`;
+ s+=`<polygon points="120,120 165,150 165,300 120,300" fill="${night?'#1c1b28':'#a89bc0'}"/><polygon points="300,150 268,175 268,300 300,300" fill="${night?'#1c1b28':'#b9a08e'}"/>`;
+ if(night)for(let i=0;i<30;i++){s+=`<rect x=${10+(i%4)*24} y=${60+(i/4|0)*36} width=8 height=12 fill="#ffd890" opacity=${(i*29%10)/14} />`;s+=`<rect x=${312+(i%3)*24} y=${90+(i/3|0)*28} width=8 height=11 fill="#ffd890" opacity=${(i*31%10)/14} />`}
+ s+=`<polygon points="0,380 165,300 268,300 390,380" fill="${night?'#151520':'#5a5a5e'}"/><polygon points="214,300 222,300 226,380 206,380" fill="${night?'#555':'#ddd'}" opacity=.6 />`;
+ if(night)for(const [x,y] of [[140,330],[300,332],[180,312],[255,314]])s+=`<circle cx=${x} cy=${y} r=3 fill="${x<220?'#fff3c8':'#ff4030'}"/>`;
+ s+=`<text x=222 y=372 fill="${night?'#fff':'#234'}" font-size=12 text-anchor=middle opacity=.8>↓ 5번가 남쪽, 34번가 (약 700m)</text>`;
+ return s+'</svg>'}
+const cols=[['#d0263a','#ffffff','#2a5ad8'],['#ffffff','#ffffff','#ffffff']];
+for(const c of C){const d=document.createElement('div');d.className='ph';
+ d.innerHTML=`<div class=t><b>${c.n}</b><br>${c.d}</div><div style="position:absolute;top:84px">${scene(c,0)}</div><div class=lab style="top:92px">낮 15시 · 42번가에서 남쪽</div><div style="position:absolute;top:464px">${scene(c,1,cols[0])}</div><div class=lab style="top:472px">밤 21시${c.lv==3?' · 예: 빨강·하양·파랑':''}</div>`;document.body.appendChild(d)}
+</script>

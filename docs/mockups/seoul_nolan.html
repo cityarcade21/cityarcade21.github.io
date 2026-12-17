@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf-8"><title>놀란치킨 시안</title>
+<style>
+body{margin:0;width:390px;background:#15171b;font-family:Arial,Helvetica,sans-serif;color:#eee}
+h1{font-size:15px;margin:10px 12px 2px}h2{font-size:13px;margin:12px 12px 2px;color:#ffd36b}
+p.s{font-size:11px;color:#aaa;margin:0 12px 6px;line-height:1.45}
+.c{position:relative;margin:6px 10px 6px;border-radius:8px;overflow:hidden;background:#2b2f36}
+.t{position:absolute;left:8px;top:6px;font-size:13px;font-weight:bold;background:rgba(0,0,0,.65);padding:2px 7px;border-radius:4px;z-index:2}
+.n{font-size:11px;color:#ccc;margin:0 14px 8px;line-height:1.45}svg{display:block}
+</style></head><body>
+<h1>놀란치킨 강남역점 (서초파라곤 1층 뒤편)</h1>
+<p class="s">주소 서초대로74길 29 1층(식신·다이닝코드·알바몬, 지번 서초동 1327-29) = 서초파라곤. 사용자 말씀대로 파라곤 뒤편(강남대로55길 쪽 면) 북쪽 끝, 바나프레소 후문 쪽에 둠. <b style="color:#ffb3a0">가게 실제 사진은 못 찾음</b>(사진 사이트들이 자동 접속을 막고, 망고플레이트는 닫힘). 대표 메뉴: 마늘치킨·어니언치킨, 넓은 홀(회식 자리).</p>
+
+<h2>위에서 본 자리 (위가 북쪽)</h2>
+<div class="c"><svg id="map" viewBox="0 0 370 230" width="370" height="230"></svg></div>
+<p class="n">노랑 = 놀란치킨(55길 쪽 면 북쪽 끝 약 14m). 분홍 = 바나프레소 후문.</p>
+
+<h2>간판 후보 (55길에서 본 1층)</h2>
+<div id="opts"></div>
+<p class="s">위층 벽돌·유리는 지금 파라곤 모양 그대로, 1층 처마(4~4.5m) 아래만 바꿈.</p>
+<script>
+const S=3.2,X=x=>14+(x+45)*S,Z=z=>8+(z-272)*S;
+const P=a=>{let s='';for(let i=0;i<a.length;i+=2)s+=X(a[i]).toFixed(1)+','+Z(a[i+1]).toFixed(1)+' ';return s};
+const road=(a,w)=>`<polyline points="${P(a)}" fill="none" stroke="#555b63" stroke-width="${w*S}" stroke-linejoin="round"/>`;
+let m='<rect width="370" height="230" fill="#3a3f46"/>'+road([-33,219,37,404],6)+road([-80,237,-70.4,262,-47.8,323.1,-42.9,336.2],6.6);
+const B=(a,c,t,tx,tz)=>`<polygon points="${P(a)}" fill="${c}" stroke="#222" stroke-width=".6"/>`+(t?`<text x="${X(tx)}" y="${Z(tz)}" font-size="8" fill="#fff" text-anchor="middle">${t}</text>`:'');
+m+=B([-46.5,286.3,-36.7,312.8,-16.3,305.4,-26.1,278.9],'#7d8590','오벨리스크',-31,297);
+m+=B([-33.8,315.3,-10.5,307.9,6.1,351.5,-16.7,360.1],'#a0705a','서초파라곤',-14,336);
+m+=B([4.4,284.2,12.9,280.9,12.2,279,27.2,273.2,32.4,286.3,8.8,295.4],'#a98f86','강남선인',18,286);
+m+=B([-4.5,285.9,10.2,280.3,6.8,271.4,-7.9,277],'#6b7078','',0,0);
+m+=B([6.4,300.5,19.7,295.5,18.6,292.6,33,287.1,36.6,296.5,34.8,300.5,10,309.9],'#6b7078','',0,0);
+m+=B([10.9,312.9,13.8,321.4,24.6,317.8,21.7,309.3],'#6b7078','',0,0)+B([14.2,323.5,18.7,335.1,29.8,330.9,25.3,319.2],'#6b7078','',0,0);
+m+=`<line x1="${X(-10.3)}" y1="${Z(308.5)}" x2="${X(-5.3)}" y2="${Z(321.6)}" stroke="#ffd21f" stroke-width="6"/>`;
+m+=`<line x1="${X(6.3)}" y1="${Z(288)}" x2="${X(7.9)}" y2="${Z(292)}" stroke="#f4a294" stroke-width="5"/>`;
+m+=`<text x="${X(-12)}" y="${Z(318)}" font-size="10" fill="#ffd21f" font-weight="bold" text-anchor="end">놀란치킨</text>`;
+m+=`<text x="${X(9)}" y="${Z(297)}" font-size="8" fill="#f4a294">바나프레소 후문</text>`;
+m+=`<text x="${X(4)}" y="${Z(343)}" font-size="8" fill="#ddd" transform="rotate(69 ${X(4)} ${Z(343)})">강남대로55길</text>`;
+m+=`<text x="${X(-46)}" y="${Z(330)}" font-size="8" fill="#ddd" transform="rotate(69 ${X(-46)} ${Z(330)})">74길</text><text x="362" y="16" font-size="10" fill="#fff" text-anchor="end">N↑</text>`;
+document.getElementById('map').innerHTML=m;
+
+const W=370;
+const upper=`<rect width="${W}" height="96" fill="#7a4a3a"/>`+[10,40,70].map(y=>[20,110,200,290].map(x=>`<rect x="${x}" y="${y}" width="60" height="18" fill="#8fb4c4"/>`).join('')).join('')+`<rect x="0" y="96" width="${W}" height="8" fill="#d8cfc0"/>`;
+const ground=`<rect x="0" y="178" width="${W}" height="22" fill="#6a6f76"/><rect x="0" y="178" width="${W}" height="3" fill="#8b9097"/>`;
+const otherGlass=`<rect x="290" y="104" width="80" height="74" fill="#f3c9a0"/><rect x="328" y="104" width="3" height="74" fill="#3a2a22"/>`;
+const hall=(x,w,col,ln)=>{let s=`<rect x="${x}" y="128" width="${w}" height="50" fill="${col}"/>`;for(let i=x+w/5;i<x+w;i+=w/5)s+=`<rect x="${i}" y="128" width="2" height="50" fill="#2b2420"/>`;for(let i=x+10;i<x+w-10;i+=28)s+=`<rect x="${i}" y="160" width="18" height="4" fill="${ln}"/><rect x="${i+7}" y="164" width="4" height="12" fill="${ln}"/>`;return s};
+const door=x=>`<rect x="${x}" y="140" width="20" height="38" fill="#222"/><rect x="${x+2}" y="142" width="16" height="36" fill="#ffe7b0" opacity=".85"/>`;
+const chick=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="8" fill="${c}"/><circle cx="${x+7}" cy="${y-6}" r="5" fill="${c}"/><path d="M${x+11} ${y-6} l5 2 l-5 2z" fill="#f08a1c"/><path d="M${x+5} ${y-12} l2 -4 l2 3 l2 -4 l1 5z" fill="#e02020"/>`;
+const F={
+ 1:[`<rect x="0" y="104" width="290" height="24" fill="#ffd21f"/><text x="132" y="123" font-size="19" fill="#d6201c" text-anchor="middle" font-weight="900">놀란치킨</text>`+chick(222,116,'#fff')+`<text x="262" y="121" font-size="8" fill="#d6201c" text-anchor="middle" font-weight="bold">마늘·어니언</text>`+hall(0,290,'#ffe2a8','#b5652a')+door(130),
+    '노란 띠 + 빨간 굵은 한글 "놀란치킨", 흰 닭 그림. 밝은 동네 치킨집 느낌, 밤엔 띠가 환하게'],
+ 2:[`<rect x="0" y="104" width="290" height="24" fill="#16120f"/><text x="120" y="123" font-size="19" fill="#ffc21a" text-anchor="middle" font-weight="900">놀란치킨</text>`+chick(200,116,'#ffc21a')+`<text x="252" y="120" font-size="8" fill="#ddd" text-anchor="middle">CHICKEN &amp; BEER</text>`+hall(0,290,'#f4b66a','#5a3418')+door(130),
+    '검은 띠 + 노란 글자 + 노란 닭, "CHICKEN & BEER". 넓은 홀 호프집(회식) 느낌, 밤엔 노란 네온'],
+ 3:[`<rect x="0" y="104" width="290" height="24" fill="#c81e1e"/><text x="132" y="123" font-size="19" fill="#fff" text-anchor="middle" font-weight="900">놀란치킨</text>`+chick(222,116,'#ffd21f')+`<polygon points="0,128 290,128 282,140 8,140" fill="#ffd21f"/>`+[30,70,110].map(x=>`<rect x="${x}" y="128" width="0" height="0"/>`).join('')+hall(0,290,'#ffe2a8','#b5652a').replace('y="128"','y="140"')+door(130)+[24,60,200,236].map(x=>`<rect x="${x}" y="166" width="22" height="4" fill="#2a6fd6"/><rect x="${x+2}" y="170" width="3" height="8" fill="#2a6fd6"/><rect x="${x+17}" y="170" width="3" height="8" fill="#2a6fd6"/>`).join(''),
+    '빨간 띠 + 흰 글자, 노란 천 차양, 길가에 파란 플라스틱 테이블 4개(치맥 야외석)'],
+};
+let h='';for(const k of [1,2,3])h+=`<div class="c"><span class="t">${k}</span><svg viewBox="0 0 ${W} 200" width="370" height="200">${upper}${otherGlass}${F[k][0]}${ground}</svg></div><p class="n">${k}. ${F[k][1]}</p>`;
+document.getElementById('opts').innerHTML=h;
+</script></body></html>

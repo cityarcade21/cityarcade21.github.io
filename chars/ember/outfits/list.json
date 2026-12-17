@@ -1,0 +1,30 @@
+[
+ {
+  "id": "mh2762",
+  "shape": "mh2762",
+  "name": "빈티지 드레스",
+  "tex": {
+   "mh2762": "mh2762.jpg"
+  },
+  "heels": [
+   "kal_heels.jpg",
+   "kal_heels_black.jpg",
+   "kal_heels_red.jpg",
+   "kal_heels_nude.jpg"
+  ]
+ },
+ {
+  "id": "mh1239",
+  "shape": "mh1239",
+  "name": "우주선 제복",
+  "tex": {
+   "mh1239": "mh1239.jpg"
+  },
+  "heels": [
+   "kal_heels.jpg",
+   "kal_heels_black.jpg",
+   "kal_heels_red.jpg",
+   "kal_heels_nude.jpg"
+  ]
+ }
+]

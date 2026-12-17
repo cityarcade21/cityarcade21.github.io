@@ -1,0 +1,1 @@
+[{"P": {"arms": {"l": {"raise": -30, "fwd": 4}, "r": {"raise": -30, "fwd": 4}}, "face": {"mouth-corner-puller": 0.4, "mouth-elevation": 0.1}, "head": [0, 0, 0]}, "mood": "night", "o": {"d": 0.62, "ty": 1.7, "yaw": -8, "post": "addPixie({glow:0.04,dim:0.8,skirt:{off:1}})"}}]

@@ -1,0 +1,48 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=390">
+<title>석촌호수 숲 띠 시안</title>
+<style>
+body{margin:0;background:#1b1f27;color:#eee;font:14px/1.4 sans-serif;width:390px}
+h1{font-size:17px;margin:14px 16px 4px}
+p.s{margin:0 16px 10px;color:#aab;font-size:12px}
+.c{margin:10px 12px;background:#262b35;border-radius:12px;padding:10px}
+.c h2{font-size:15px;margin:0 0 6px}.c h2 b{display:inline-block;background:#f5b;color:#222;border-radius:50%;width:22px;height:22px;text-align:center;margin-right:6px}
+.c .t{font-size:12px;color:#ccd;margin-top:6px}
+svg{display:block;width:100%;border-radius:8px}
+</style></head><body>
+<h1>석촌호수 둘레: 넓은 돌바닥 → 작은 숲</h1>
+<p class="s">지금: 옹벽 위~차도 사이 20~40m가 빈 보라 돌바닥. 아래 그림은 옆에서 자른 모습(왼쪽 차도 → 오른쪽 호수)과 위에서 본 띠.</p>
+<svg id="defs" width="0" height="0" style="position:absolute"><defs>
+<g id="tr"><rect x="-1.5" y="-14" width="3" height="14" fill="#6b4a32"/><circle cx="0" cy="-20" r="9" fill="#3f7d3a"/><circle cx="-5" cy="-16" r="6" fill="#4b8f43"/><circle cx="5" cy="-17" r="6" fill="#367033"/></g>
+<g id="ch"><rect x="-1.5" y="-12" width="3" height="12" fill="#6b4a32"/><circle cx="0" cy="-17" r="8" fill="#f2b8cf"/><circle cx="-4" cy="-14" r="5" fill="#f7cadb"/></g>
+<g id="pi"><rect x="-1.2" y="-10" width="2.4" height="10" fill="#6b4a32"/><path d="M0-30L-8-8H8Z" fill="#2c5a34"/></g>
+<g id="tt"><circle r="5" fill="#3f7d3a"/><circle r="3" cx="-1" cy="-1" fill="#58a04c"/></g>
+<g id="tc"><circle r="5" fill="#f2b8cf"/></g>
+</defs></svg>
+<script>
+const W=366;
+function sec(o){// 옆 모습: 차도 0~60, 보도, 띠, 옹벽, 산책로, 물
+ let s=`<svg viewBox="0 0 ${W} 150"><rect width="${W}" height="150" fill="#bfe0f5"/>`;
+ s+=`<rect x="0" y="100" width="56" height="50" fill="#555b66"/><rect x="0" y="99" width="56" height="2" fill="#fff"/><text x="6" y="140" font-size="10" fill="#ddd">차도</text>`;
+ s+=o.body;
+ s+=`<rect x="300" y="${o.wy||128}" width="66" height="40" fill="#5fc7ef"/><text x="320" y="145" font-size="10" fill="#035">호수</text></svg>`;return s}
+function topv(o){let s=`<svg viewBox="0 0 ${W} 110" style="margin-top:6px"><rect width="${W}" height="110" fill="#5fc7ef"/>`;
+ s+=`<path d="M0 0H${W}V22H0Z" fill="#555b66"/><path d="M0 22H${W}V24H0Z" fill="#fff"/>`+o.top+`</svg>`;return s}
+const rnd=(a=>()=>(a=(a*9301+49297)%233280)/233280)(7);
+function trees(x0,x1,y0,y1,n,ids){let s='';for(let i=0;i<n;i++){const x=x0+rnd()*(x1-x0),y=y0+rnd()*(y1-y0);s+=`<use href="#${ids[i%ids.length]}" x="${x.toFixed(1)}" y="${y.toFixed(1)}"/>`}return s}
+const C=[
+{n:1,h:'평평한 숲 띠',t:'높이는 그대로. 차도 옆 보도 3.5m만 남기고 나머지는 흙·풀 바닥에 나무를 빽빽이(활엽수+소나무+벚나무 섞음). 숲 사이 오솔길 1줄. 엔진 손대지 않아 가장 쉬움.',
+ body:`<rect x="56" y="100" width="20" height="50" fill="#9a90b4"/><rect x="76" y="100" width="200" height="50" fill="#6b5a3e"/><rect x="76" y="98" width="200" height="3" fill="#5c8a3a"/>`+trees(80,272,100,101,14,['tr','pi','tr','ch'])+`<rect x="276" y="100" width="6" height="50" fill="#d9cfbf"/><rect x="282" y="128" width="18" height="22" fill="#a4524a"/>`,
+ top:`<rect x="0" y="24" width="${W}" height="10" fill="#9a90b4"/><rect x="0" y="34" width="${W}" height="56" fill="#5b7a3a"/><path d="M0 60 Q90 52 180 62 T${W} 58" stroke="#c9b48a" stroke-width="3" fill="none"/>`+trees(0,W,36,88,60,['tt','tt','tc'])+`<rect x="0" y="90" width="${W}" height="8" fill="#a4524a"/>`},
+{n:2,h:'숲 비탈 (실제와 가장 비슷)',t:'보도 3.5m 다음부터 호수 쪽으로 땅이 비스듬히 내려가는 둔덕. 비탈에 나무가 층층이 서고 옹벽은 낮아짐(3m→1m). 엔진 걷기 높이(groundY)에 비탈을 더해야 해서 손이 더 감. 비탈은 걸어 다닐 수 있음.',
+ body:`<rect x="56" y="100" width="20" height="50" fill="#9a90b4"/><path d="M76 100 L276 118 L276 150 L76 150Z" fill="#6b5a3e"/><path d="M76 99 L276 117 L276 120 L76 102Z" fill="#5c8a3a"/>`+[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>{const x=84+i*16;return `<use href="#${['tr','pi','ch','tr'][i%4]}" x="${x}" y="${100+(x-76)*0.09}"/>`}).join('')+`<rect x="276" y="118" width="6" height="32" fill="#d9cfbf"/><rect x="282" y="128" width="18" height="22" fill="#a4524a"/>`,
+ top:`<rect x="0" y="24" width="${W}" height="10" fill="#9a90b4"/><defs><linearGradient id="sl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6d8f45"/><stop offset="1" stop-color="#3f6630"/></linearGradient></defs><rect x="0" y="34" width="${W}" height="56" fill="url(#sl)"/>`+trees(0,W,36,88,60,['tt','tt','tc'])+`<rect x="0" y="90" width="${W}" height="8" fill="#a4524a"/>`},
+{n:3,h:'숲 + 위쪽 벚꽃 산책로',t:'①과 같은 숲인데 옹벽 바로 위에 폭 2.5m 위쪽 산책로(벚나무 줄·난간)를 하나 더 냄. 실제 석촌호수도 위·아래 두 길이 있음. 숲은 차도와 위쪽 길 사이에 낌.',
+ body:`<rect x="56" y="100" width="20" height="50" fill="#9a90b4"/><rect x="76" y="100" width="168" height="50" fill="#6b5a3e"/><rect x="76" y="98" width="168" height="3" fill="#5c8a3a"/>`+trees(80,240,100,101,11,['tr','pi','tr'])+`<rect x="244" y="100" width="32" height="50" fill="#b9a98f"/><use href="#ch" x="262" y="100"/><rect x="276" y="100" width="6" height="50" fill="#d9cfbf"/><rect x="282" y="128" width="18" height="22" fill="#a4524a"/>`,
+ top:`<rect x="0" y="24" width="${W}" height="10" fill="#9a90b4"/><rect x="0" y="34" width="${W}" height="44" fill="#5b7a3a"/>`+trees(0,W,36,76,48,['tt'])+`<rect x="0" y="78" width="${W}" height="12" fill="#b9a98f"/>`+Array.from({length:12},(_,i)=>`<use href="#tc" x="${15+i*31}" y="84"/>`).join('')+`<rect x="0" y="90" width="${W}" height="8" fill="#a4524a"/>`},
+{n:4,h:'산책로 넓히고 남은 곳 숲',t:'낮은 산책로를 최대 7m→14m로 넓혀(호수 구덩이가 커짐) 위쪽 빈 땅 자체를 줄이고, 남은 띠(약 10~25m)에 숲. 땅 모양이 바뀌어 계단·데크 자리를 다시 맞춰야 함.',
+ body:`<rect x="56" y="100" width="20" height="50" fill="#9a90b4"/><rect x="76" y="100" width="120" height="50" fill="#6b5a3e"/><rect x="76" y="98" width="120" height="3" fill="#5c8a3a"/>`+trees(80,192,100,101,8,['tr','pi','ch'])+`<rect x="196" y="100" width="6" height="50" fill="#d9cfbf"/><rect x="202" y="128" width="98" height="22" fill="#a4524a"/><use href="#ch" x="240" y="128"/>`,
+ top:`<rect x="0" y="24" width="${W}" height="10" fill="#9a90b4"/><rect x="0" y="34" width="${W}" height="34" fill="#5b7a3a"/>`+trees(0,W,36,66,40,['tt','tc'])+`<rect x="0" y="68" width="${W}" height="30" fill="#a4524a"/>`},
+];
+for(const o of C)document.write(`<div class="c"><h2><b>${o.n}</b>${o.h}</h2>${sec(o)}${topv(o)}<div class="t">${o.t}</div></div>`);
+</script>
+</body></html>

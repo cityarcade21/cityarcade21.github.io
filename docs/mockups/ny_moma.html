@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#1d1b26;font-family:-apple-system,"Noto Sans KR",sans-serif;color:#fff}
+.wrap{display:flex;gap:28px;padding:28px}.card{width:390px}
+.ph{width:390px;height:844px;border-radius:34px;overflow:hidden;position:relative;box-shadow:0 0 0 6px #000}
+h2{font-size:22px;margin:14px 4px 4px}p{font-size:14px;margin:4px;line-height:1.5;color:#cfc9e6}
+.tag{position:absolute;left:14px;top:14px;background:#000a;padding:6px 12px;border-radius:14px;font-weight:700;font-size:18px}
+</style></head><body><div class="wrap" id="w"></div>
+<script>
+const W=390,H=844,G=700; // 보도 높이
+const r=(x,y,w,h,c,extra='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" ${extra}/>`;
+function sky(n){return `<defs><linearGradient id="sk${n?'n':'d'}" x1="0" y1="0" x2="0" y2="1">${n?'<stop offset="0" stop-color="#0d1030"/><stop offset="1" stop-color="#3a2a5a"/>':'<stop offset="0" stop-color="#5b8fd6"/><stop offset="1" stop-color="#cfe0f2"/>'}</linearGradient></defs>${r(0,0,W,H,`url(#sk${n?'n':'d'})`)}`}
+// 지금 게임: 보라 상자 + 간판 + 가게
+function oldBldg(){let s=r(60,120,250,580,'#5f4f7c')+r(0,300,60,400,'#7a6a96')+r(310,250,80,450,'#4a5a8a');return s}
+function shopsRow(){let s='';const c=['#2a3a6a','#6a3a1a','#7a2030'];for(let i=0;i<3;i++)s+=r(60+i*84,640,82,60,c[i])+r(64+i*84,652,74,44,'#e8c89a');return s}
+// 53W53(서쪽, 장 누벨): 사선 콘크리트 격자 + 유리, 위로 가늘어짐
+function tower53(){let s=`<polygon points="0,0 0,700 80,700 80,60 40,0" fill="#5a6c86"/>`;
+ for(let y=0;y<700;y+=44)for(let k=-1;k<3;k++){const x=k*40;s+=`<line x1="${x}" y1="${y}" x2="${x+40}" y2="${y+44}" stroke="#d8d2c6" stroke-width="5"/><line x1="${x+40}" y1="${y}" x2="${x}" y2="${y+44}" stroke="#c8c2b6" stroke-width="3"/>`}
+ s+=`<polygon points="80,0 80,700 96,700 96,80" fill="#3c4a62"/>`;return s}
+// 뮤지엄 타워(동쪽 위, 펠리): 색 유리 격자
+function museumTower(){let s=r(292,0,98,420,'#6c7f98');for(let y=0;y<420;y+=12)for(let x=292;x<390;x+=14)s+=r(x+1,y+1,12,10,['#8aa0b8','#5e7088','#9bb0c2','#748aa2'][(x*7+y*3)%4]);return s}
+// MoMA 본관(다니구치): 짙은 회색 화강암 + 알루미늄 패널 + 유리 띠
+function moma(night){let s=r(96,180,200,520,'#3a3d44');
+ for(let y=200;y<640;y+=22)s+=r(100,y,192,2,'#4c5058');for(let x=96;x<296;x+=40)s+=r(x,180,2,460,'#4c5058');
+ s+=r(110,300,170,70,night?'#e8c88a':'#9fb3c4','opacity=".85"')+r(110,420,170,40,night?'#e8c88a':'#8da2b4','opacity=".8"');   // 유리 띠(갤러리 창)
+ // 두 층 높이 유리 입구 + 검은 차양
+ s+=r(96,560,200,140,night?'#f4d9a0':'#b9cad6')+r(96,560,200,6,'#1c1d22');for(let x=96;x<296;x+=25)s+=r(x,560,3,140,'#2a2c33');
+ s+=r(110,600,172,12,'#141518')+`<text x="196" y="609" font-size="9" fill="#fff" text-anchor="middle" font-family="Arial" font-weight="700" letter-spacing="1">THE MUSEUM OF MODERN ART</text>`;
+ if(night)for(let i=0;i<5;i++)s+=`<circle cx="${130+i*34}" cy="640" r="18" fill="#fff4c8" opacity=".25"/>`;
+ return s}
+// 1939 굿윈·스톤 건물: 흰 대리석 + 반투명 유리 격자 + 지붕 "피아노" 곡선 차양
+function goodwin(night){let s=r(296,440,94,260,'#eae6dc');
+ for(let y=470;y<620;y+=12)for(let x=300;x<386;x+=12)s+=r(x,y,11,11,night?'#f0dcb0':'#d4dbe0');
+ s+=`<path d="M296 440 L390 440 L390 430 Q370 412 352 424 Q336 434 318 420 Q306 412 296 426 Z" fill="#f4f2ec"/>`;   // 피아노 차양
+ for(let x=304;x<390;x+=18)s+=`<circle cx="${x}" cy="436" r="3" fill="#8a8a8a"/>`;
+ s+=r(296,640,94,60,night?'#f4d9a0':'#a8b8c4');return s}
+// 세로 현수막(전시)
+function banners(big){let s='';const B=big?[['#e63a2e','MATISSE'],['#1d1d1f','MoMA'],['#f2c230','POP']]:[['#e63a2e','MoMA'],['#f2c230','ART']];
+ B.forEach(([c,t],i)=>{const x=big?112+i*58:140+i*72,y=big?380:420,h=big?150:110;s+=r(x,y,40,h,c)+r(x-2,y-4,44,4,'#222');
+  s+=`<text x="${x+20}" y="${y+h/2}" font-size="${big?15:13}" fill="${c==='#f2c230'?'#111':'#fff'}" font-family="Arial" font-weight="900" text-anchor="middle" transform="rotate(90 ${x+20} ${y+h/2})">${t}</text>`});return s}
+function street(night,people){let s=r(0,G,W,H-G,night?'#2a2738':'#8c879a')+r(0,G,W,6,'#b8b2c4')+r(0,780,W,64,night?'#1d1b26':'#4b4459');
+ for(let x=10;x<W;x+=60)s+=r(x,808,30,4,'#d8d4c8');
+ if(people){const P=[[150,0xd9534f],[170,0x4a6fa5],[188,0xe0a030],[206,0x5a9e8a],[224,0x2a2a2a],[242,0x8a5a9e],[60,0xf4f4f4],[330,0x4a6fa5]];
+  for(const [x,c] of P){const col='#'+c.toString(16).padStart(6,'0');s+=r(x-5,705,10,26,col,'rx="4"')+`<circle cx="${x}" cy="700" r="6" fill="#d9a882"/>`+r(x-4,731,3,16,'#24262c')+r(x+1,731,3,16,'#24262c')}}
+ return s}
+function scene(o){let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`+sky(o.night);
+ if(o.old){s+=oldBldg()+r(110,420,170,40,'#f6f6f2')+`<text x="195" y="447" font-size="26" font-weight="900" text-anchor="middle" font-family="Arial">MoMA</text>`+shopsRow()+street(0,0);return s+'</svg>'}
+ if(o.towers){s+=tower53()+museumTower()}else{s+=r(0,300,96,400,'#7a6a96')+r(296,250,94,190,'#4a5a8a')}
+ s+=moma(o.night)+goodwin(o.night)+banners(o.big)+street(o.night,o.people);
+ if(o.night){s+=`<circle cx="40" cy="30" r="2" fill="#ff3030"/>`;for(let i=0;i<40;i++)s+=r(300+(i*37)%86,10+(i*53)%400,6,5,'#ffd98a','opacity=".8"')}
+ return s+'</svg>'}
+const cards=[
+ {t:'1',h:'정면만 실제로',d:'다니구치 본관(짙은 화강암·유리 띠·두 층 높이 유리 입구·검은 차양)과 1939년 흰 건물(반투명 격자·지붕 피아노 차양). 현수막 2개. 1층 가게는 뺌. 옆 고층은 지금 그대로.'},
+ {t:'2',h:'+ 옆 고층 둘',towers:1,d:'1에 더해 서쪽 53W53(장 누벨, 320m 사선 콘크리트 격자, 위로 뾰족)과 위쪽 뮤지엄 타워(펠리, 색 유리 격자)를 실제 무늬로.'},
+ {t:'3',h:'+ 큰 전시 현수막·줄 선 사람',towers:1,big:1,people:1,d:'2에 더해 전시 현수막 3개를 크게(전시 이름), 입구 앞에 줄 선 사람들.'},
+ {t:'4',h:'3 + 밤',towers:1,big:1,people:1,night:1,d:'3과 같고 밤 모습: 로비·흰 건물 유리 격자에 따뜻한 불빛, 53W53 꼭대기 빨간 항공등, 뮤지엄 타워 창 불빛.'}];
+document.getElementById('w').innerHTML=`<div class="card"><div class="ph">${scene({old:1})}<div class="tag">지금</div></div><h2>지금 게임</h2><p>보라색 75m 건물 벽에 간판만, 1층은 일반 가게.</p></div>`+cards.map(c=>`<div class="card"><div class="ph">${scene(c)}<div class="tag">${c.t}안</div></div><h2>${c.t}. ${c.h}</h2><p>${c.d}</p></div>`).join('');
+</script></body></html>

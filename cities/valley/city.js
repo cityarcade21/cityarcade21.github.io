@@ -24,7 +24,7 @@ window.CITY={
   fuel:{stations:[[-110.2035,37.0098]],range:25000,easyRange:50000,price:.6,units:'mi',
     water:{n:3,price:2},tow:120,can:15,
     say:{low:{line:'vr_fuel',i:[0,1]},out:{line:'vr_fuel',i:[2]},full:{line:'vr_fuel',i:[3,4]}}},   // Kay 사막 대사(엔진 LINES vr_*, docs/KAY_LINES.md)
-  style:{offroad:80,
+  style:{pedHero:0,offroad:80,
     ground:'desert',groundMix:{a:'#9a5230',b:'#7e5a3a',scale:45},   // 붉은 모래 물결 + 흙·덤불 얼룩
     lights:'none',lamps:false,skyline:false,street:'green',subway:false,tanks:false,
     peds:2,cars:0,racers:false,stalls:false,crowd:{lon:-110.175,lat:37.000,r:400},crowdOnly:true,   // 2026-12-04 사용자 요청: 사람은 확 줄이고(공원 갈림길 마을에만 2명), 승용차는 없음. 큰길엔 가끔 화물 트럭만(extras.js)

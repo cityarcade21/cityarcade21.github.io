@@ -144,86 +144,6 @@
   }
  },
  {
-  "id": "offknit_01",
-  "shape": "offknit",
-  "name": "오프숄더 니트",
-  "tex": {
-   "offknit": "offknit_01.jpg"
-  }
- },
- {
-  "id": "offknit_02",
-  "shape": "offknit",
-  "name": "오프숄더 니트(블랙)",
-  "tex": {
-   "offknit": "offknit_02.jpg"
-  }
- },
- {
-  "id": "offknit_03",
-  "shape": "offknit",
-  "name": "오프숄더 니트(크림)",
-  "tex": {
-   "offknit": "offknit_03.jpg"
-  }
- },
- {
-  "id": "offknit_04",
-  "shape": "offknit",
-  "name": "오프숄더 니트(카멜)",
-  "tex": {
-   "offknit": "offknit_04.jpg"
-  }
- },
- {
-  "id": "offknit_05",
-  "shape": "offknit",
-  "name": "오프숄더 니트(와인)",
-  "tex": {
-   "offknit": "offknit_05.jpg"
-  }
- },
- {
-  "id": "offknit_06",
-  "shape": "offknit",
-  "name": "오프숄더 니트(차콜)",
-  "tex": {
-   "offknit": "offknit_06.jpg"
-  }
- },
- {
-  "id": "offknit_07",
-  "shape": "offknit",
-  "name": "오프숄더 니트(더스티 핑크)",
-  "tex": {
-   "offknit": "offknit_07.jpg"
-  }
- },
- {
-  "id": "offknit_08",
-  "shape": "offknit",
-  "name": "오프숄더 니트(하늘색)",
-  "tex": {
-   "offknit": "offknit_08.jpg"
-  }
- },
- {
-  "id": "offknit_09",
-  "shape": "offknit",
-  "name": "오프숄더 니트(올리브)",
-  "tex": {
-   "offknit": "offknit_09.jpg"
-  }
- },
- {
-  "id": "offknit_10",
-  "shape": "offknit",
-  "name": "오프숄더 니트(레드)",
-  "tex": {
-   "offknit": "offknit_10.jpg"
-  }
- },
- {
   "id": "pajama_01",
   "shape": "pajama",
   "name": "새틴 잠옷 세트(핑크)",
@@ -368,14 +288,6 @@
   }
  },
  {
-  "id": "cocktail_09",
-  "shape": "cocktail",
-  "name": "칵테일 드레스(실버 스팽글)",
-  "tex": {
-   "cocktail": "cocktail_09.jpg"
-  }
- },
- {
   "id": "cocktail_10",
   "shape": "cocktail",
   "name": "칵테일 드레스(네이비 줄무늬)",
@@ -455,54 +367,6 @@
   }
  },
  {
-  "id": "knitwide_01",
-  "shape": "knitwide",
-  "name": "지퍼 니트 + 와이드 팬츠(크림·남색)",
-  "tex": {
-   "knitwide": "knitwide_01.jpg"
-  }
- },
- {
-  "id": "knitwide_02",
-  "shape": "knitwide",
-  "name": "지퍼 니트 + 와이드 팬츠(차콜·회색)",
-  "tex": {
-   "knitwide": "knitwide_02.jpg"
-  }
- },
- {
-  "id": "knitwide_03",
-  "shape": "knitwide",
-  "name": "지퍼 니트 + 와이드 팬츠(와인·블랙)",
-  "tex": {
-   "knitwide": "knitwide_03.jpg"
-  }
- },
- {
-  "id": "knitwide_04",
-  "shape": "knitwide",
-  "name": "지퍼 니트 + 와이드 팬츠(슬레이트 블루·크림)",
-  "tex": {
-   "knitwide": "knitwide_04.jpg"
-  }
- },
- {
-  "id": "knitwide_05",
-  "shape": "knitwide",
-  "name": "지퍼 니트 + 와이드 팬츠(올리브·베이지)",
-  "tex": {
-   "knitwide": "knitwide_05.jpg"
-  }
- },
- {
-  "id": "knitwide_06",
-  "shape": "knitwide",
-  "name": "지퍼 니트 + 와이드 팬츠(화이트·블랙)",
-  "tex": {
-   "knitwide": "knitwide_06.jpg"
-  }
- },
- {
   "id": "towel_01",
   "shape": "towel",
   "name": "수건",
@@ -512,34 +376,34 @@
  },
  {
   "id": "bikini_01",
-  "shape": "bikini",
-  "name": "삼각 비키니(흰색)",
+  "shape": "halter",
+  "name": "홀터 비키니(흰색)",
   "tex": {
-   "bikini": "bikini_01.jpg"
+   "halter": "bikini_01.jpg"
   }
  },
  {
   "id": "bikini_02",
-  "shape": "bikini",
-  "name": "삼각 비키니(네이비)",
+  "shape": "halter",
+  "name": "홀터 비키니(네이비)",
   "tex": {
-   "bikini": "bikini_02.jpg"
+   "halter": "bikini_02.jpg"
   }
  },
  {
   "id": "bikini_03",
-  "shape": "bikini",
-  "name": "삼각 비키니(하늘)",
+  "shape": "halter",
+  "name": "홀터 비키니(하늘)",
   "tex": {
-   "bikini": "bikini_03.jpg"
+   "halter": "bikini_03.jpg"
   }
  },
  {
   "id": "bikini_04",
-  "shape": "bikini",
-  "name": "삼각 비키니(코랄)",
+  "shape": "halter",
+  "name": "홀터 비키니(코랄)",
   "tex": {
-   "bikini": "bikini_04.jpg"
+   "halter": "bikini_04.jpg"
   }
  },
  {
@@ -603,5 +467,300 @@
    "offsh": "offsh_02.jpg",
    "offpt": "offpt_02.jpg"
   }
+ },
+ {
+  "id": "longtee_01",
+  "shape": "longtee",
+  "name": "목폴라 반팔 롱드레스(중회색)",
+  "tex": {
+   "longtee": "longtee_01.jpg"
+  }
+ },
+ {
+  "id": "longtee_02",
+  "shape": "longtee",
+  "name": "목폴라 반팔 롱드레스(연회색)",
+  "tex": {
+   "longtee": "longtee_02.jpg"
+  }
+ },
+ {
+  "id": "longtee_03",
+  "shape": "longtee",
+  "name": "목폴라 반팔 롱드레스(아이보리)",
+  "tex": {
+   "longtee": "longtee_03.jpg"
+  }
+ },
+ {
+  "id": "longtee_04",
+  "shape": "longtee",
+  "name": "목폴라 반팔 롱드레스(오트밀)",
+  "tex": {
+   "longtee": "longtee_04.jpg"
+  }
+ },
+ {
+  "id": "longtee_05",
+  "shape": "longtee",
+  "name": "목폴라 반팔 롱드레스(카멜)",
+  "tex": {
+   "longtee": "longtee_05.jpg"
+  }
+ },
+ {
+  "id": "longtee_06",
+  "shape": "longtee",
+  "name": "목폴라 반팔 롱드레스(초콜릿)",
+  "tex": {
+   "longtee": "longtee_06.jpg"
+  }
+ },
+ {
+  "id": "longtee_07",
+  "shape": "longtee",
+  "name": "목폴라 반팔 롱드레스(올리브 카키)",
+  "tex": {
+   "longtee": "longtee_07.jpg"
+  }
+ },
+ {
+  "id": "longtee_08",
+  "shape": "longtee",
+  "name": "목폴라 반팔 롱드레스(세이지)",
+  "tex": {
+   "longtee": "longtee_08.jpg"
+  }
+ },
+ {
+  "id": "longtee_09",
+  "shape": "longtee",
+  "name": "목폴라 반팔 롱드레스(더스티 블루)",
+  "tex": {
+   "longtee": "longtee_09.jpg"
+  }
+ },
+ {
+  "id": "bunny_01",
+  "shape": "bunny",
+  "name": "바니걸(블랙)",
+  "tex": {
+   "bunny": "bunny_01.jpg",
+   "ears": "bunny_01.jpg"
+  }
+ },
+ {
+  "id": "bunny_02",
+  "shape": "bunny",
+  "name": "바니걸(화이트)",
+  "tex": {
+   "bunny": "bunny_02.jpg",
+   "ears": "bunny_02.jpg"
+  }
+ },
+ {
+  "id": "kal_01",
+  "shape": "kal",
+  "name": "승무원 유니폼(청자·아이보리)",
+  "tex": {
+   "jacket": "kal_jacket_01.jpg",
+   "skirt": "kal_skirt_01.jpg"
+  }
+ },
+ {
+  "id": "kal_02",
+  "shape": "kal",
+  "name": "승무원 유니폼(블랙·빨강 스카프)",
+  "tex": {
+   "jacket": "kal_jacket_02.jpg",
+   "skirt": "kal_skirt_02.jpg",
+   "scarf": "kal_scarf_02.jpg",
+   "heels": [
+    "kal_heels.jpg",
+    "kal_heels_black.jpg",
+    "kal_heels_red.jpg",
+    "kal_heels_nude.jpg"
+   ]
+  }
+ },
+ {
+  "id": "kal_03",
+  "shape": "kal",
+  "name": "승무원 유니폼(회색·하늘 스카프)",
+  "tex": {
+   "jacket": "kal_jacket_03.jpg",
+   "skirt": "kal_skirt_03.jpg",
+   "scarf": "kal_scarf_03.jpg",
+   "heels": [
+    "kal_heels.jpg",
+    "kal_heels_black.jpg",
+    "kal_heels_red.jpg",
+    "kal_heels_nude.jpg"
+   ]
+  }
+ },
+ {
+  "id": "brasuit_01",
+  "shape": "brasuit",
+  "name": "검정 열린 재킷+브라(블러시 핑크)+검정 슬랙스",
+  "tex": {
+   "bsjacket": "jacket_01.jpg",
+   "bsbra": "brasuit_bra_01.jpg",
+   "bspants": "knitwide_06.jpg"
+  }
+ },
+ {
+  "id": "brasuit_02",
+  "shape": "brasuit",
+  "name": "검정 열린 재킷+브라(더스티 로즈)+검정 슬랙스",
+  "tex": {
+   "bsjacket": "jacket_01.jpg",
+   "bsbra": "brasuit_bra_02.jpg",
+   "bspants": "knitwide_06.jpg"
+  }
+ },
+ {
+  "id": "brasuit_03",
+  "shape": "brasuit",
+  "name": "검정 열린 재킷+브라(미디엄 그레이)+검정 슬랙스",
+  "tex": {
+   "bsjacket": "jacket_01.jpg",
+   "bsbra": "brasuit_bra_03.jpg",
+   "bspants": "knitwide_06.jpg"
+  }
+ },
+ {
+  "id": "bikiniwide_01",
+  "shape": "bikiniwide",
+  "name": "흰 비키니 탑+검정 와이드 팬츠",
+  "tex": {
+   "bktop": "bikini_01.jpg",
+   "bkpants": "knitwide_06.jpg"
+  }
+ },
+ {
+  "id": "pixie_01",
+  "shape": "pixie",
+  "name": "요정 원피스(뺏어 입은 옷)",
+  "tex": {
+   "pixie": "pixie_01.jpg"
+  }
+ },
+ {
+  "id": "mh2762",
+  "shape": "mh/2762",
+  "name": "빈티지 드레스",
+  "tex": {
+   "mh2762": "mh/mh2762.jpg"
+  },
+  "noHeel": true
+ },
+ {
+  "id": "mh1239",
+  "shape": "mh/1239",
+  "name": "우주선 제복",
+  "tex": {
+   "mh1239": "mh/mh1239.jpg"
+  },
+  "noHeel": true
+ },
+ {
+  "id": "mh3239",
+  "shape": "mh/3239",
+  "name": "플러그수트",
+  "tex": {
+   "mh3239": "mh/mh3239.jpg"
+  },
+  "noHeel": true
+ },
+ {
+  "id": "mh26",
+  "shape": "mh/26",
+  "name": "기본 레깅스",
+  "tex": {
+   "mh26": "mh/mh26.jpg"
+  },
+  "noHeel": true
+ },
+ {
+  "id": "mh27",
+  "shape": "mh/27",
+  "name": "기본 헐렁 바지",
+  "tex": {
+   "mh27": "mh/mh27.jpg"
+  },
+  "noHeel": true
+ },
+ {
+  "id": "mh138",
+  "shape": "mh/138",
+  "name": "스타킹 1",
+  "tex": {
+   "mh138": "mh/mh138.png"
+  },
+  "noHeel": true
+ },
+ {
+  "id": "mh140",
+  "shape": "mh/140",
+  "name": "끈 팬티",
+  "tex": {
+   "mh140": "mh/mh140.jpg"
+  },
+  "noHeel": true
+ },
+ {
+  "id": "mh294",
+  "shape": "mh/294",
+  "name": "검정 그물 스타킹 (소)",
+  "tex": {
+   "mh294": "mh/mh294.png"
+  },
+  "noHeel": true
+ },
+ {
+  "id": "mh295",
+  "shape": "mh/295",
+  "name": "검정 그물 스타킹 (중)",
+  "tex": {
+   "mh295": "mh/mh295.png"
+  },
+  "noHeel": true
+ },
+ {
+  "id": "mh338",
+  "shape": "mh/338",
+  "name": "여성 팬티 1",
+  "tex": {
+   "mh338": "mh/mh338.jpg"
+  },
+  "noHeel": true
+ },
+ {
+  "id": "mh674",
+  "shape": "mh/674",
+  "name": "후드 카디건",
+  "tex": {
+   "mh674": "mh/mh674.jpg"
+  },
+  "noHeel": true
+ },
+ {
+  "id": "mh3440",
+  "shape": "mh/3440",
+  "name": "바람 치마 1",
+  "tex": {
+   "mh3440": "mh/mh3440.jpg"
+  },
+  "noHeel": true
+ },
+ {
+  "id": "mh3453",
+  "shape": "mh/3453",
+  "name": "리루풍 흰 의상",
+  "tex": {
+   "mh3453": "mh/mh3453.jpg"
+  },
+  "noHeel": true
  }
 ]

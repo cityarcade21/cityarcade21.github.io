@@ -1,0 +1,49 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--hot:#ff4fa3;--dim:#bcaed8;--amber:#ffc34d}
+body{margin:0;background:#2a2340;font-family:'IBM Plex Sans KR',sans-serif;color:#f6effc;padding:24px;display:flex;gap:28px}
+.col{display:flex;flex-direction:column;align-items:center;gap:10px}
+.lbl{font:700 22px 'IBM Plex Sans KR';text-align:center}.lbl small{display:block;font-size:13px;color:var(--dim);font-weight:400}
+.ph{width:390px;height:844px;border-radius:28px;overflow:hidden;background:linear-gradient(180deg,#1c1036,#0c0618);box-shadow:0 0 0 6px #000;box-sizing:border-box;padding:56px 18px 28px;display:flex;flex-direction:column}
+.step{font:700 11px 'IBM Plex Sans KR';letter-spacing:.25em;color:var(--amber);text-align:center;margin-bottom:6px}
+h2{font:26px 'Bungee';margin:0 0 4px;text-align:center;text-shadow:3px 3px 0 var(--hot)}
+.sub{text-align:center;color:var(--dim);font-size:13px;margin:0 0 6px}
+.big{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.nm{font:34px 'Bungee';text-shadow:3px 3px 0 var(--hot)}
+.tag{color:var(--dim);font-size:14px;margin-top:2px}
+.line{margin-top:12px;font-size:13px;background:rgba(63,240,255,.08);border:1px solid rgba(63,240,255,.35);border-radius:14px;padding:8px 12px;max-width:300px;text-align:center}
+.go{padding:15px;text-align:center;font:22px 'Bungee';background:var(--hot);border-radius:6px;box-shadow:0 0 14px rgba(255,79,163,.55)}
+</style></head><body>
+<script>
+function leaf(x,y,r,c,s){return `<path d="M0 0q${7*s} ${-10*s} 0 ${-20*s}q${-7*s} ${10*s} 0 ${20*s}z" fill="${c}" transform="translate(${x} ${y}) rotate(${r})"/>`}
+function tree(b,d,l,o){ // b 껍질, d 어두운 결, l 밝은 결
+ let g=`
+ <path d="M70 150q-34 30-40 96q-2 20-10 34l8 4q4-10 8-8l-2 16 8 2 4-18 6 16 8-4q-8-22-4-42q4-44 24-74z" fill="${b}"/>
+ <path d="M130 150q34 30 40 96q2 20 10 34l-8 4q-4-10-8-8l2 16-8 2-4-18-6 16-8-4q8-22 4-42q-4-44-24-74z" fill="${b}"/>
+ <path d="M66 140q34-16 68 0q14 60 4 130l6 140h-30l-14-110-14 110H56l6-140q-10-70 4-130z" fill="${b}"/>
+ <path d="M80 150q-6 60 0 120M100 146v110M120 150q6 60 0 120M72 300l-6 100M128 300l6 100M92 190q8 10 0 24M110 220q8 8 2 20" stroke="${d}" stroke-width="3" fill="none" stroke-linecap="round"/>
+ <path d="M88 160q-3 40 0 70M112 170q3 40 0 70" stroke="${l}" stroke-width="2" fill="none" stroke-linecap="round" opacity=".7"/>
+ <path d="M50 410h36l4 14H40zM114 410h36l10 14h-50z" fill="${d}"/>
+ <rect x="90" y="122" width="20" height="26" fill="${b}"/>
+ <path d="M66 96q-4-44 10-62l6 14 8-22 8 18 8-20 8 22 8-16q12 22 6 66q-6 34-34 38q-28-4-34-38z" fill="${b}"/>
+ <path d="M80 44q-4 20 0 34M100 36v30M120 44q4 20 0 34M76 112q24 16 48 0" stroke="${d}" stroke-width="3" fill="none" stroke-linecap="round"/>
+ <ellipse cx="86" cy="92" rx="8" ry="9" fill="#120a06"/><ellipse cx="114" cy="92" rx="8" ry="9" fill="#120a06"/>
+ <circle cx="88" cy="89" r="2.6" fill="#fff"/><circle cx="116" cy="89" r="2.6" fill="#fff"/>
+ <path d="M90 112q10 7 20 0" stroke="#120a06" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+ return `<svg width="300" height="430" viewBox="0 -6 200 436">${g}${o}</svg>`}
+const C=[
+ {k:'A',t:'갈색 참나무 · 머리 잔가지와 새잎',s:'가장 가오갤 나무 느낌, 기본형',name:'OAK',tag:'Grows on you.',ln:'"I took root. Then I took the wheel."',
+  svg:tree('#8a5a34','#4e2f18','#b98554',leaf(84,30,-20,'#6fbf3a',1)+leaf(100,22,5,'#86d14a',1)+leaf(118,30,25,'#6fbf3a',1)+leaf(34,236,-40,'#6fbf3a',.8)+leaf(168,236,40,'#6fbf3a',.8))},
+ {k:'B',t:'이끼 낀 고목 · 어깨·가슴 덩굴',s:'어둡고 초록이 많은 숲 느낌',name:'MOSS',tag:'Old wood. New roads.',ln:'"Three hundred rings. Zero tickets."',
+  svg:tree('#5d4a33','#2e2416','#7d6a4a',`<path d="M62 146q20-14 40-8q-10 16-34 22zM138 146q-20-14-40-8q10 16 34 22zM70 60q30-22 60 0q-30-10-60 0z" fill="#4f8f3a"/><path d="M64 200q36 30 72 0M62 250q38 26 76 0" stroke="#3f7a2e" stroke-width="5" fill="none"/>`+leaf(74,212,-60,'#7fc24a',.7)+leaf(124,214,60,'#7fc24a',.7)+leaf(100,268,0,'#7fc24a',.7)+`<circle cx="130" cy="60" r="7" fill="#d94b3a"/><circle cx="128" cy="58" r="2" fill="#fff"/><rect x="128" y="64" width="4" height="8" fill="#eee"/>`)},
+ {k:'C',t:'흰 자작나무 · 검은 무늬 · 가을 잎',s:'밝은 몸에 주황 잎, 화면에서 잘 보임',name:'BIRCH',tag:'Pale bark. Loud engine.',ln:'"Autumn is just me showing off."',
+  svg:tree('#e6e0d2','#3a3630','#fff',`<path d="M70 180h16M116 200h18M74 240h12M112 262h16M64 330h12M124 350h12M150 220h10M36 230h10" stroke="#2a2622" stroke-width="5" stroke-linecap="round"/>`+leaf(82,30,-25,'#f08a24',1)+leaf(100,22,0,'#e2522a',1)+leaf(118,30,25,'#f5b52e',1)+leaf(60,150,-70,'#f08a24',.8)+leaf(140,150,70,'#e2522a',.8))},
+ {k:'D',t:'벚나무 · 머리와 어깨에 분홍 꽃',s:'게임 분홍색과 어울림',name:'BLOOM',tag:'Pink in spring. Fast all year.',ln:'"Mind the petals on the dashboard."',
+  svg:tree('#6e4436','#3d2219','#9a6a58',[[78,34],[100,24],[122,34],[62,150],[140,150],[90,48],[112,46],[30,240],[170,240],[100,200]].map(([x,y])=>`<g transform="translate(${x} ${y})">${[0,72,144,216,288].map(a=>`<ellipse cx="0" cy="-6" rx="4.5" ry="6" fill="#ffb3d6" transform="rotate(${a})"/>`).join('')}<circle r="2.5" fill="#ffd34d"/></g>`).join(''))}
+];
+document.body.innerHTML=C.map(c=>`<div class="col"><div class="lbl">후보 ${c.k} · ${c.name}<small>${c.t} — ${c.s}</small></div>
+<div class="ph"><div class="step">STEP 1 / 2</div><h2>CHOOSE PLAYER</h2><p class="sub">Who's behind the wheel?</p>
+<div class="big">${c.svg}<div class="nm">${c.name}</div><div class="tag">${c.tag}</div><div class="line">${c.ln}</div></div>
+<div class="go">NEXT ▶</div></div></div>`).join('');
+</script></body></html>

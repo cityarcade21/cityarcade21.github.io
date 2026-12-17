@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>스피어 건너편 블록</title>
+<style>
+body{margin:0;background:#eef0f3;font-family:"Noto Sans KR","Apple SD Gothic Neo",sans-serif;color:#1d2330}
+.row{display:flex;gap:22px;padding:18px;width:max-content}
+.ph{width:390px;height:844px;background:#fff;border-radius:28px;overflow:hidden;position:relative;box-shadow:0 6px 20px #0003}
+.cap{position:absolute;left:0;right:0;bottom:0;padding:10px 14px 14px;font-size:13px;line-height:1.5;background:#fff}
+.cap b{font-size:17px}.n{display:inline-block;background:#1d2330;color:#fff;border-radius:50%;width:24px;height:24px;text-align:center;line-height:24px;margin-right:6px;font-size:14px}
+h1{margin:18px 18px 0;font-size:20px}p.s{margin:4px 18px 0;color:#5b6472;font-size:13px}
+</style></head><body>
+<h1>더 스피어 건너편(석촌호수로 남쪽 블록) 채우기 — 시안 4개</h1>
+<p class="s">실제 사진은 찾지 못함(웹·지도 검색). 실제로 있는 가게: 나리식당(석촌호수로 240, 2층), 정원 송파나루(234), 제주 은희네 해장국(송파대로49길 10) → 1층·2층 식당이 늘어선 상가 블록으로 그림. 가게 이름은 지어낸 것으로 바꿀 수 있음</p>
+<div class="row" id="row"></div>
+<script>
+// 건물: [왼쪽 x, 너비, 층수, 벽색, 간판색, 간판 글]
+const K=[
+ {n:1,t:'낮은 식당 줄',d:'2~4층 상가 7동이 석촌호수로를 따라 붙어 섬. 1층 식당 간판·차양, 2층 창에 글씨 간판. 주변(LG 쪽 4~6층)보다 낮아 스피어가 돋보임',
+  B:[[6,44,3,'#d9cbb6','#c0392b','고깃집'],[52,40,2,'#e9e2d4','#2e7d32','해장국'],[94,48,4,'#c9b9a3','#1565c0','카페'],[144,42,3,'#ddd3c4','#6a1b9a','덮밥'],[188,46,2,'#efe6d6','#e65100','치킨'],[236,52,4,'#cbbca8','#00838f','삼겹살'],[290,46,3,'#e3d8c8','#ad1457','분식']]},
+ {n:2,t:'식당 줄 + 모퉁이 6층',d:'1번과 같은 식당 줄에, 송파대로 쪽 모퉁이만 6층 건물(1층 통유리 카페, 위는 사무실). 교차로 네 모퉁이가 고르게 참',
+  B:[[6,44,3,'#d9cbb6','#c0392b','고깃집'],[52,40,2,'#e9e2d4','#2e7d32','해장국'],[94,48,4,'#c9b9a3','#1565c0','카페'],[144,42,3,'#ddd3c4','#6a1b9a','덮밥'],[188,46,2,'#efe6d6','#e65100','치킨'],[236,64,6,'#b8c4cc','#37474f','CAFE',1],[302,40,3,'#e3d8c8','#ad1457','분식']]},
+ {n:3,t:'중간 높이 상가 3동',d:'5~7층 근린상가 3동(넓은 1층 식당 여러 칸, 위층 학원·병원 간판). 건물 수가 적어 휴대폰 부담이 가장 적음',
+  B:[[6,110,5,'#cfc6b8','#c0392b','식당가'],[122,110,7,'#bfc8ce','#1565c0','송파 메디컬'],[238,110,6,'#d8cdbd','#2e7d32','석촌 프라자']]},
+ {n:4,t:'식당 줄 + 뒤 오피스텔',d:'앞(호수로 쪽)은 2~3층 식당 줄, 뒤(49길 쪽)에 12층 오피스텔 1동. 실제 석촌동 이면처럼 낮은 상가 뒤로 높은 건물이 보임',
+  B:[[6,44,3,'#d9cbb6','#c0392b','고깃집'],[52,40,2,'#e9e2d4','#2e7d32','해장국'],[94,48,3,'#c9b9a3','#1565c0','카페'],[144,42,2,'#ddd3c4','#6a1b9a','덮밥'],[188,46,3,'#efe6d6','#e65100','치킨'],[236,52,2,'#cbbca8','#00838f','삼겹살'],[290,46,3,'#e3d8c8','#ad1457','분식']],back:1},
+];
+function street(o){let v=`<svg width="390" height="420" viewBox="0 0 390 420"><defs><linearGradient id="sk${o.n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8cc1ee"/><stop offset="1" stop-color="#d9ecfa"/></linearGradient></defs>
+  <rect width="390" height="420" fill="url(#sk${o.n})"/><text x="12" y="22" font-size="12" fill="#234">더 스피어 앞에서 길 건너(남쪽)를 본 모습</text>`;
+  if(o.back)v+=`<rect x="120" y="70" width="120" height="250" fill="#c4ccd4"/>`+[...Array(11)].map((_,i)=>[...Array(5)].map((_,j)=>`<rect x="${128+j*22}" y="${80+i*21}" width="14" height="12" fill="#8fa6bb"/>`).join('')).join('');
+  const base=320,FH=22;
+  for(const [x,w,f,wc,sc,txt,glass] of o.B){const h=f*FH+8,y=base-h;v+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${wc}" stroke="#0002"/>`;
+    for(let k=1;k<f;k++)for(let u=x+5;u<x+w-8;u+=12)v+=`<rect x="${u}" y="${base-FH*(k+1)+4}" width="8" height="11" fill="${glass?'#7fa3c0':'#7d8fa0'}"/>`;
+    v+=`<rect x="${x+2}" y="${base-FH-4}" width="${w-4}" height="9" fill="${sc}"/><text x="${x+w/2}" y="${base-FH+3}" font-size="7.5" fill="#fff" text-anchor="middle" font-weight="700">${txt}</text>`;
+    v+=`<rect x="${x+4}" y="${base-FH+7}" width="${w-8}" height="${FH-9}" fill="${glass?'#a9c9e0':'#5d6b78'}"/><path d="M${x+2} ${base-FH+6} l${w-4} 0 l-3 5 l${-(w-10)} 0z" fill="${sc}" opacity=".8"/>`;
+    if(f>=4&&!glass)v+=`<rect x="${x+w/2-8}" y="${y+6}" width="16" height="${FH*1.5}" fill="${sc}"/>`;}
+  v+=`<rect y="${base}" width="390" height="12" fill="#b9b3d6"/><rect y="${base+12}" width="390" height="70" fill="#6b6f78"/>`;
+  for(let u=10;u<390;u+=40)v+=`<rect x="${u}" y="${base+45}" width="20" height="3" fill="#eee"/>`;
+  v+=`<rect y="${base+82}" width="390" height="20" fill="#b9b3d6"/><text x="12" y="${base+64}" font-size="11" fill="#fff">석촌호수로</text>`;
+  return v+`</svg>`}
+function plan(o){let v=`<svg width="390" height="300" viewBox="0 0 390 300"><rect width="390" height="300" fill="#a59fd0"/><text x="12" y="18" font-size="12" fill="#234">위에서 본 블록</text>`;
+  v+=`<path d="M0 40 L390 0 L390 40 L0 80Z" fill="#7d808a"/><text x="20" y="62" font-size="11" fill="#fff" transform="rotate(-6 20 62)">석촌호수로</text>`;
+  v+=`<path d="M300 0 L390 0 L390 300 L360 300Z" fill="#7d808a"/><text x="350" y="200" font-size="11" fill="#fff" transform="rotate(80 350 200)">송파대로</text>`;
+  v+=`<path d="M0 260 L370 230 L375 260 L0 290Z" fill="#7d808a"/><text x="30" y="275" font-size="11" fill="#fff">송파대로49길</text>`;
+  v+=`<circle cx="120" cy="16" r="10" fill="#ffcc22"/><text x="134" y="20" font-size="10" fill="#333">더 스피어(길 건너)</text>`;
+  const sc=.85;let fx=8;for(const [x,w,f,wc] of o.B){const X=10+x*sc,W=w*sc,Y=84-x*.1;v+=`<rect x="${X}" y="${Y}" width="${W-3}" height="${Math.min(70,30+f*6)}" fill="${wc}" stroke="#0003"/><text x="${X+W/2}" y="${Y+18}" font-size="9" text-anchor="middle" fill="#333">${f}층</text>`}
+  if(o.back)v+=`<rect x="120" y="170" width="110" height="50" fill="#c4ccd4" stroke="#0003"/><text x="175" y="200" font-size="10" text-anchor="middle">12층 오피스텔</text>`;
+  else v+=`<rect x="30" y="175" width="250" height="40" fill="#8a8f98" opacity=".35"/><text x="155" y="200" font-size="10" text-anchor="middle" fill="#333">뒤쪽: 낮은 집·주차장</text>`;
+  return v+`</svg>`}
+document.getElementById('row').innerHTML=K.map(o=>`<div class="ph">${street(o)}${plan(o)}<div class="cap"><span class="n">${o.n}</span><b>${o.t}</b><br>${o.d}</div></div>`).join('');
+</script></body></html>

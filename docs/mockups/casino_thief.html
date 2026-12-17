@@ -1,0 +1,78 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@500;700;800&display=swap"><style>
+*{box-sizing:border-box}body{margin:0;background:#1a1a1a;padding:24px;font-family:Inter;color:#fff}
+h2{font:800 22px Inter;color:#fff;margin:6px 0 16px}
+.row{display:flex;gap:24px;margin-bottom:34px}
+.col{display:flex;flex-direction:column;align-items:center;gap:10px}.cap{font:800 19px Inter;color:#ffd24a}.sub{font:500 13px Inter;color:#bbb;width:390px;text-align:center;line-height:1.5}
+.ph{width:390px;height:844px;position:relative;overflow:hidden;border-radius:28px;border:3px solid #444;background:linear-gradient(#1a0816,#3a0c26 30%,#5a1436 60%,#3a0c22)}
+.floor{position:absolute;left:0;right:0;bottom:0;height:560px;background:radial-gradient(circle,#e0a04055 3px,transparent 4px) 0 0/40px 40px,linear-gradient(#5a1436,#3a0a22)}
+.slots{position:absolute;top:250px;display:flex;gap:6px}.slot{width:34px;height:70px;border-radius:8px 8px 3px 3px;background:linear-gradient(#ff4a7a 0 18%,#222 18% 60%,#8a1a40 60%);box-shadow:0 0 10px #ff4a7a88}
+.tbl{position:absolute;width:150px;height:60px;border-radius:80px 80px 20px 20px;background:#0a6a3a;border:5px solid #6a3a10}
+.pillar{position:absolute;width:18px;height:200px;background:linear-gradient(90deg,#a07010,#ffd24a,#a07010)}
+.p{position:absolute;width:26px;height:84px;border-radius:13px 13px 4px 4px}
+.p .nm{position:absolute;top:-22px;left:50%;transform:translateX(-50%);font:700 11px Inter;background:#000a;padding:2px 6px;border-radius:6px;white-space:nowrap}
+.kay{position:absolute;width:40px;height:130px;border-radius:20px 20px 6px 6px;background:linear-gradient(#f0d0b0 0 22%,#fff 22% 60%,#e86a9a 60%)}
+.top{position:absolute;top:30px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center}
+.chips{background:#0008;border:2px solid #ffd24a;border-radius:20px;padding:6px 14px;font:16px Bungee;color:#ffd24a}
+.btn{background:#0008;border:2px solid #fff4;border-radius:12px;padding:8px 12px;font:700 13px Inter;color:#fff;height:38px}
+.joy{position:absolute;left:40px;bottom:70px;width:110px;height:110px;border-radius:50%;border:2px solid #fff3;background:#fff1}
+.joy:after{content:'';position:absolute;left:35px;top:35px;width:40px;height:40px;border-radius:50%;background:#fff4}
+.bub{position:absolute;background:#fff;color:#222;font:700 14px Inter;padding:10px 12px;border-radius:14px;line-height:1.35}
+.bub:after{content:'';position:absolute;bottom:-8px;left:22px;border:8px solid transparent;border-top-color:#fff;border-bottom:0}
+.modal{position:absolute;inset:0;background:#000b;display:flex;align-items:center;justify-content:center}
+.box{width:310px;background:#2a0a1c;border:2px solid #ffd24a;border-radius:18px;padding:22px 18px;text-align:center}
+.box h1{font:400 22px Bungee;color:#ffd24a;margin:0 0 10px}.box p{font:500 14px Inter;color:#ddd;line-height:1.5;margin:0 0 16px}
+.big{display:block;width:100%;padding:13px 0;border-radius:12px;font:400 16px Bungee;text-align:center;border:0;margin-top:10px}
+.pink{background:#ff3a7a;color:#fff}.gray{background:#333;color:#ccc}.gold{background:linear-gradient(#ffe680,#ffb800);color:#2a1400}
+.new{outline:3px solid #7cff8a;outline-offset:3px}
+.card{position:absolute;top:82px;left:14px;right:14px;background:#000c;border:2px solid #ffd24a;border-radius:14px;padding:10px 14px;display:flex;align-items:center;gap:12px}
+.card .ic{font-size:26px}.card b{font:800 14px Inter;color:#ffd24a;display:block}.card span{font:600 12px Inter;color:#ccc}
+.card .tip{margin-left:auto;font:16px Bungee;color:#7cff8a}
+.mark{position:absolute;width:30px;height:30px;border-radius:50%;background:#ffd24a;color:#2a1400;font:900 20px Inter;display:flex;align-items:center;justify-content:center;box-shadow:0 0 14px #ffd24a}
+.edge{position:absolute;width:0;height:0;border:18px solid transparent;border-left:30px solid #ffd24a;filter:drop-shadow(0 0 6px #ffd24a)}
+.dot{position:absolute;width:14px;height:8px;border-radius:50%;background:#ffd24a;box-shadow:0 0 8px #ffd24a}
+.ring{position:absolute;width:80px;height:26px;border-radius:50%;border:3px solid #ffd24a;box-shadow:0 0 14px #ffd24a}
+.mini{position:absolute;top:82px;right:14px;width:110px;height:110px;border-radius:12px;background:#000a;border:2px solid #fff4}
+.mini i{position:absolute;width:8px;height:8px;border-radius:50%}
+.gain{position:absolute;left:50%;transform:translateX(-50%);font:28px Bungee;color:#7cff8a;text-shadow:0 0 12px #7cff8a}
+.lab{position:absolute;bottom:12px;width:100%;text-align:center;font:700 12px Inter;color:#7cff8a}
+
+.thief{background:linear-gradient(#c89070 0 20%,#222 20% 62%,#333 62%)}
+.creep{background:linear-gradient(#e0b090 0 20%,#7a6a3a 20% 62%,#4a3a2a 62%)}
+.guest{background:linear-gradient(#f0c8a0 0 20%,#2aa070 20% 62%,#1a3a2a 62%)}
+.sec{background:linear-gradient(#a07050 0 20%,#111 20% 62%,#111 62%)}
+.mk{position:absolute;font:900 22px Inter;color:#ff4a4a;text-shadow:0 0 8px #f00}
+.act{position:absolute;white-space:nowrap;left:50%;transform:translateX(-50%);bottom:210px;padding:16px 34px;border-radius:18px;font:26px Bungee;color:#2a1400;background:#ffd24a;box-shadow:0 0 24px #ffd24aaa;border:3px solid #fff}
+.act.red{background:#ff4a6a;color:#fff;box-shadow:0 0 24px #ff4a6aaa}
+.ring{position:absolute;left:50%;transform:translateX(-50%);bottom:198px;width:250px;height:8px;border-radius:4px;background:#fff3}.ring i{display:block;height:100%;width:55%;background:#fff;border-radius:4px}
+.amt{position:absolute;left:0;width:390px;transform:none;text-align:center;font:34px Bungee;color:#4aff8a;text-shadow:0 0 14px #4aff8a}
+.amt.neg{color:#ff5a6a;text-shadow:0 0 14px #ff5a6a}
+.arrow{position:absolute;font:900 30px Inter;color:#ff4a6a}
+.note{position:absolute;left:14px;right:14px;top:84px;background:#000c;border:2px solid #ff4a6a;border-radius:14px;padding:10px 12px;font:700 14px Inter;line-height:1.4}
+</style></head><body><h2>카지노 로비: 소매치기 · 치한 (선택 3·1·1)</h2><div class="row"><div class="col"><div class="cap">1. 소매치기가 Kay에게 부딪침</div><div class="ph"><div class="floor"></div><div class="slots" style="left:20px"><div class="slot"></div><div class="slot"></div><div class="slot"></div></div>
+<div class="pillar" style="left:300px;top:230px"></div><div class="tbl" style="left:210px;top:330px"></div>
+<div class="top"><div class="chips">◉ $540</div><div class="btn">EXIT</div></div><div class="joy"></div><div class="kay" style="left:175px;top:470px"></div>
+<div class="p thief" style="left:222px;top:500px"><div class="nm">???</div></div>
+<div class="mk" style="left:226px;top:448px">💨</div>
+<div class="amt neg" style="top:330px">−$60</div>
+<div class="bub" style="left:120px;top:400px">Hey! My chips!</div>
+<div class="act">CATCH!</div><div class="ring"><i></i></div></div><div class="sub">부딪치면 칩의 10%(최대 $100)를 빼앗아 도망. 아래 막대가 줄어드는 1.5초 안에 CATCH!를 누르면 잡음. 놓치면 그대로 잃음.</div></div><div class="col"><div class="cap">2. 잡았을 때</div><div class="ph"><div class="floor"></div><div class="slots" style="left:20px"><div class="slot"></div><div class="slot"></div><div class="slot"></div></div>
+<div class="pillar" style="left:300px;top:230px"></div><div class="tbl" style="left:210px;top:330px"></div>
+<div class="top"><div class="chips">◉ $630</div><div class="btn">EXIT</div></div><div class="joy"></div><div class="kay" style="left:150px;top:470px"></div>
+<div class="p thief" style="left:200px;top:505px;transform:rotate(-8deg)"><div class="nm">PICKPOCKET</div></div>
+<div class="p sec" style="left:240px;top:490px;width:32px;height:96px"><div class="nm">SECURITY</div></div>
+<div class="amt" style="top:300px">+$60</div><div class="amt" style="top:345px;font-size:24px">+$30 BONUS</div>
+<div class="bub" style="left:200px;top:410px">Got him. Nice reflexes, Kay.</div></div><div class="sub">경비가 와서 데려가고, 뺏긴 칩을 돌려받고 보너스 $30. 경비 대사 말풍선(목소리 가끔).</div></div><div class="col"><div class="cap">3. 치한이 Kay 뒤를 따라붙음</div><div class="ph"><div class="floor"></div><div class="slots" style="left:20px"><div class="slot"></div><div class="slot"></div><div class="slot"></div></div>
+<div class="pillar" style="left:300px;top:230px"></div><div class="tbl" style="left:210px;top:330px"></div>
+<div class="top"><div class="chips">◉ $540</div><div class="btn">EXIT</div></div><div class="joy"></div><div class="kay" style="left:170px;top:470px"></div>
+<div class="p creep" style="left:128px;top:500px"><div class="nm">CREEP</div></div>
+<div class="bub" style="left:30px;top:420px">You come here often, sweetheart?</div>
+<div class="arrow" style="left:132px;top:600px">↗</div>
+<div class="act red">BACK OFF</div><div class="ring"><i style="width:80%"></i></div></div><div class="sub">몸에 닿지 않고 뒤에서 따라오며 기분 나쁜 말을 함. BACK OFF를 누르면 경비가 데려가고 주변 손님이 칭찬하며 팁 $20~40.</div></div><div class="col"><div class="cap">4. 다른 손님이 당함 (아주 가끔)</div><div class="ph"><div class="floor"></div><div class="slots" style="left:20px"><div class="slot"></div><div class="slot"></div><div class="slot"></div></div>
+<div class="pillar" style="left:300px;top:230px"></div><div class="tbl" style="left:210px;top:330px"></div>
+<div class="top"><div class="chips">◉ $540</div><div class="btn">EXIT</div></div><div class="joy"></div><div class="kay" style="left:150px;top:540px"></div>
+<div class="p guest" style="left:240px;top:430px"><div class="nm">YUKI</div></div>
+<div class="p thief" style="left:280px;top:450px"><div class="nm">???</div></div>
+<div class="mk" style="left:247px;top:378px">!</div>
+<div class="bub" style="left:170px;top:345px">My wallet! Stop him!</div>
+<div class="note">⚠ Someone's being robbed nearby! Run over and tap the button in time.</div>
+<div class="act" style="bottom:120px;left:auto;right:20px;transform:none;font-size:22px;padding:12px 20px">STOP HIM</div></div><div class="sub">소매치기·치한이 다른 손님을 노림. 머리 위 빨간 !와 알림. 가까이 가서 STOP HIM / HELP를 누르면 손님이 고마워하며 팁. 멀리 있으면 그냥 지나감.</div></div></div><div class="sub" style="width:auto;text-align:left">빈도(제안): Kay를 노리는 일 약 3~5분에 한 번, 다른 손님이 당하는 일 약 10분에 한 번. 테이블·바·VIP에 앉아 있을 땐 안 나옴.</div></body></html>

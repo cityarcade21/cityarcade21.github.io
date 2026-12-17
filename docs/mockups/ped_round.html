@@ -1,0 +1,81 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=390">
+<title>행인 둥근 몸 시안</title>
+<style>
+body{margin:0;width:390px;height:844px;background:#1d2230;color:#eef;font-family:'Noto Sans KR',sans-serif;overflow:hidden}
+h1{font-size:17px;margin:12px 14px 2px}
+.sub{font-size:11px;color:#aab;margin:0 14px 8px}
+#g{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 6px}
+.c{background:#2a3142;border-radius:10px;overflow:hidden;position:relative}
+.c canvas{display:block;width:186px;height:280px;margin-top:22px}
+.t{position:absolute;left:8px;top:6px;font-size:14px;font-weight:700}
+.n{padding:2px 8px 8px;font-size:10.5px;color:#cdd;line-height:1.35}
+.foot{font-size:10px;color:#aab;margin:5px 12px;line-height:1.5}
+</style></head><body>
+<h1>행인 몸을 둥글게 (모든 사람)</h1>
+<div class="sub">같은 사람을 4가지 둥근 정도로. 왼쪽 큰 그림 비스듬히, 오른쪽 위 작은 그림 옆모습</div>
+<div id="g"></div>
+<div class="foot">삼각형 수는 이 시안에서 머리를 뺀 몸만 센 값. 맨해튼은 한 화면에 약 130명이라 ×130.<br>3·4는 실물에 가깝지만 휴대폰이 눈에 띄게 느려질 수 있어, 고르시면 어려운 일 세션이 성능을 재며 넣음.</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const T=THREE;
+const SK=0xd9a27e,SH=0x2fa8a0,PA=0x2c3550,SO=0xf2f2f2,HA=0x4a2e1c;
+const names=['1 지금 (상자)','2 조금 둥글게','3 둥글게 (권장)','4 아주 둥글게'];
+const notes=['지금 모양. 각진 상자','팔다리 6각 원통, 어깨 공','어깨·가슴·허리 곡선, 팔꿈치·무릎 굴곡','더 매끈 + 손가락 묶음, 코·귀·눈썹 입체'];
+function mat(c){return new T.MeshStandardMaterial({color:c,roughness:.75,metalness:0})}
+// 위가 굵고 아래가 가는 팔다리 (profile: [[y,r],...] 위→아래)
+function limb(prof,seg,c,sx=1,sz=1){const pts=prof.map(([y,r])=>new T.Vector2(r,y));const g=new T.LatheGeometry(pts.reverse(),seg);g.computeVertexNormals();const m=new T.Mesh(g,mat(c));m.scale.set(sx,1,sz);return m}
+function box(w,h,d,c){return new T.Mesh(new T.BoxGeometry(w,h,d),mat(c))}
+function sph(r,c,ws=12,hs=8){return new T.Mesh(new T.SphereGeometry(r,ws,hs),mat(c))}
+function tri(o){let n=0;o.traverse(m=>{if(m.isMesh&&!m.userData.head){const g=m.geometry;n+=(g.index?g.index.count:g.attributes.position.count)/3}});return n}
+function head(L){const h=new T.Group();const egg=sph(.115,SK,16,12);egg.scale.set(.9,1.12,1);h.add(egg);
+ const hair=sph(.122,HA,16,8);hair.scale.set(.93,1.08,1.03);hair.position.set(0,.03,-.012);hair.geometry=new T.SphereGeometry(.122,16,8,0,Math.PI*2,0,Math.PI*.52);h.add(hair);
+ for(const s of[-1,1]){const e=sph(.012,0x222222,8,6);e.position.set(s*.038,.012,.104);h.add(e)}
+ if(L>=3){const nose=new T.Mesh(new T.ConeGeometry(.016,.045,6),mat(SK));nose.rotation.x=Math.PI/2.6;nose.position.set(0,-.018,.112);h.add(nose);
+  for(const s of[-1,1]){const ear=sph(.025,SK,8,6);ear.scale.set(.45,1,.7);ear.position.set(s*.103,0,0);h.add(ear)}
+  const brow=box(.09,.012,.02,SK);brow.position.set(0,.036,.103);h.add(brow);
+  const lip=box(.04,.008,.01,0xb86a5a);lip.position.set(0,-.06,.1);h.add(lip)}
+ h.traverse(m=>m.userData.head=1);return h}
+function person(L){const p=new T.Group();
+ const seg=[0,6,10,14][L];
+ if(L===0){
+  const tor=box(.40,.56,.22,SH);tor.position.y=1.17;p.add(tor);
+  for(const s of[-1,1]){const a=box(.1,.58,.1,SH);a.position.set(s*.26,1.15,0);p.add(a);const hd=box(.09,.1,.09,SK);hd.position.set(s*.26,.82,0);p.add(hd);
+   const l=box(.15,.82,.15,PA);l.position.set(s*.1,.45,0);p.add(l);const f=box(.15,.08,.26,SO);f.position.set(s*.1,.04,.04);p.add(f)}
+  const nk=box(.08,.08,.08,SK);nk.position.y=1.48;p.add(nk);
+ }else{
+  // 몸통: 위에서 아래로 반지름 (가로로 넓게, 앞뒤 얇게)
+  const prof=L===1?[[.30,.11],[.27,.2],[0,.18],[-.28,.17]]:L===2?[[.30,.08],[.28,.19],[.2,.215],[.05,.2],[-.08,.175],[-.2,.18],[-.28,.19]]
+   :[[.31,.07],[.29,.17],[.25,.215],[.16,.225],[.07,.21],[-.02,.19],[-.1,.175],[-.2,.185],[-.27,.195],[-.3,.18]];
+  const tor=limb(prof,seg,SH,1,.58);tor.position.y=1.17;p.add(tor);
+  if(false){for(const s of[-1,1]){const pec=sph(.075,SH,10,6);pec.scale.set(1,.7,.45);pec.position.set(s*.08,1.32,.1);p.add(pec);const bl=sph(.08,SH,10,6);bl.scale.set(1,.9,.4);bl.position.set(s*.09,1.33,-.1);p.add(bl)}}
+  const nk=limb([[.06,.045],[-.06,.052]],seg,SK);nk.position.y=1.5;p.add(nk);
+  for(const s of[-1,1]){
+   const sh=sph(L===1?.065:.075,SH,seg+2,Math.max(5,seg/2|0));sh.scale.set(1,.85,L>=2?.9:1);sh.position.set(s*.225,1.41,0);p.add(sh);
+   const arm=L===1?limb([[0,.055],[-.56,.042]],seg,SH)
+    :L===2?limb([[0,.058],[-.14,.052],[-.27,.044],[-.31,.046],[-.45,.04],[-.56,.032]],seg,SH)
+    :limb([[0,.06],[-.08,.062],[-.18,.05],[-.27,.042],[-.3,.045],[-.36,.048],[-.46,.038],[-.56,.03]],seg,SH);
+   arm.position.set(s*.245,1.42,0);arm.rotation.z=s*.06;p.add(arm);
+   let hand;if(L===1){hand=box(.07,.1,.08,SK)}else if(L===2){hand=sph(.045,SK,10,6);hand.scale.set(.75,1.35,1)}else{hand=new T.Group();const palm=sph(.042,SK,10,6);palm.scale.set(.7,1.1,1);hand.add(palm);const fg=sph(.035,SK,8,6);fg.scale.set(.65,1.2,.95);fg.position.set(0,-.06,.006);hand.add(fg);const th=sph(.016,SK,6,4);th.scale.set(1,1.8,1);th.position.set(-s*-.0,-.02,.04);hand.add(th)}
+   hand.position.set(s*.28,.82,0);p.add(hand);
+   const leg=L===1?limb([[0,.085],[-.82,.065]],seg,PA)
+    :L===2?limb([[0,.095],[-.2,.085],[-.38,.07],[-.44,.066],[-.6,.068],[-.82,.05]],seg,PA)
+    :limb([[0,.1],[-.12,.095],[-.3,.08],[-.4,.068],[-.45,.068],[-.55,.075],[-.68,.06],[-.82,.048]],seg,PA);
+   leg.position.set(s*.1,.88,0);p.add(leg);
+   const f=L===1?box(.13,.08,.25,SO):sph(.075,SO,seg,6);if(L>1){f.scale.set(.85,.55,1.7)}f.position.set(s*.1,.045,.05);p.add(f)}
+ }
+ const h=head(L);h.position.y=1.66;p.add(h);
+ return p}
+const g=document.getElementById('g');
+names.forEach((nm,L)=>{
+ const c=document.createElement('div');c.className='c';c.innerHTML=`<div class="t">${nm}</div>`;g.appendChild(c);
+ const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setPixelRatio(window.devicePixelRatio||1);r.setSize(186,280);r.outputEncoding=T.sRGBEncoding;c.appendChild(r.domElement);
+ const sc=new T.Scene();sc.background=new T.Color(0x2a3142);
+ sc.add(new T.HemisphereLight(0xdde8ff,0x554433,.75));const d=new T.DirectionalLight(0xfff2e0,1.0);d.position.set(2,4,3);sc.add(d);
+ const fl=new T.Mesh(new T.CircleGeometry(.6,24),new T.MeshStandardMaterial({color:0x39415a}));fl.rotation.x=-Math.PI/2;sc.add(fl);
+ const a=person(L);a.rotation.y=-.7;a.position.x=-.12;sc.add(a);
+ const b=person(L);b.rotation.y=-Math.PI/2;b.scale.setScalar(.42);b.position.set(.52,.95,-.3);sc.add(b);
+ const cam=new T.PerspectiveCamera(30,186/280,.1,50);cam.position.set(0,1.0,4.3);cam.lookAt(0,.95,0);
+ r.render(sc,cam);
+ const n=document.createElement('div');n.className='n';window.T0=window.T0||tri(a);n.innerHTML=notes[L]+`<br><b>몸 ${tri(a)|0}삼각형</b> (지금의 ${(tri(a)/T0).toFixed(1)}배)`;c.appendChild(n);
+});
+</script></body></html>

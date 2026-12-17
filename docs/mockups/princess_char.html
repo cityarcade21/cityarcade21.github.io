@@ -1,0 +1,89 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--hot:#ff4fa3;--cyan:#3ff0ff;--dim:#bcaed8;--amber:#ffc34d}
+body{margin:0;background:#2a2340;font-family:'IBM Plex Sans KR',sans-serif;color:#f6effc;padding:24px;display:flex;gap:28px}
+.col{display:flex;flex-direction:column;align-items:center;gap:10px}
+.lbl{font:700 22px 'IBM Plex Sans KR';color:#fff;text-align:center}.lbl small{display:block;font-size:13px;color:var(--dim);font-weight:400}
+.ph{width:390px;height:844px;border-radius:28px;overflow:hidden;position:relative;background:linear-gradient(180deg,#1c1036,#0c0618);box-shadow:0 0 0 6px #000;box-sizing:border-box;padding:56px 14px 28px;display:flex;flex-direction:column}
+.step{font:700 11px 'IBM Plex Sans KR';letter-spacing:.25em;color:var(--amber);text-align:center;margin-bottom:6px}
+h2{font:26px 'Bungee';margin:0 0 4px;text-align:center;color:#fff;text-shadow:3px 3px 0 var(--hot)}
+.sub{text-align:center;color:var(--dim);font-size:13px;margin:0 0 14px}
+.cards{display:flex;gap:6px}
+.card{flex:1 1 0;min-width:0;border:2px solid rgba(255,214,240,.16);border-radius:8px;padding:8px 2px 6px;text-align:center;background:rgba(255,255,255,.03);position:relative}
+.card.on{border-color:var(--hot);background:rgba(255,79,163,.12);box-shadow:0 0 14px rgba(255,79,163,.4)}
+.card.on:after{content:'✓';position:absolute;top:5px;right:5px;width:18px;height:18px;border-radius:50%;background:var(--hot);font-size:11px;line-height:18px;color:#fff}
+.card b{display:block;font:12px 'Bungee';margin-top:4px}.card i{font-style:normal;font-size:9px;color:var(--dim);display:block;line-height:1.2}
+.big{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.nm{font:34px 'Bungee';text-shadow:3px 3px 0 var(--hot)}
+.tag{color:var(--dim);font-size:14px;margin-top:2px}
+.line{margin-top:12px;font-size:13px;color:#fff;background:rgba(63,240,255,.08);border:1px solid rgba(63,240,255,.35);border-radius:14px;padding:8px 12px;max-width:300px;text-align:center}
+.go{padding:15px;text-align:center;font:22px 'Bungee';background:var(--hot);border-radius:6px;box-shadow:0 0 14px rgba(255,79,163,.55);color:#fff}
+.note{width:390px;font-size:13px;color:var(--dim);line-height:1.5}
+</style></head><body>
+<script>
+const kay=`<svg width="56" height="68" viewBox="0 0 100 120"><path d="M28 40c0-26 44-26 44 0v40H28z" fill="#e8c56a"/><circle cx="50" cy="40" r="17" fill="#f0c9a4"/><circle cx="44" cy="40" r="2" fill="#222"/><circle cx="56" cy="40" r="2" fill="#222"/><path d="M45 47q5 4 10 0" stroke="#c0466e" stroke-width="2" fill="none"/><rect x="46" y="55" width="8" height="8" fill="#f0c9a4"/><path d="M26 120l6-50q18-8 36 0l6 50z" fill="#ff4fa3"/></svg>`;
+const jack=`<svg width="56" height="68" viewBox="0 0 100 120"><circle cx="50" cy="40" r="17" fill="#c9926a"/><path d="M33 36q2-18 17-18t17 18q-4-8-17-9t-17 9z" fill="#3b2a1d"/><circle cx="44" cy="40" r="2" fill="#222"/><circle cx="56" cy="40" r="2" fill="#222"/><path d="M38 48q12 12 24 0" stroke="#5a3a26" stroke-width="4" fill="none"/><rect x="46" y="55" width="8" height="8" fill="#c9926a"/><path d="M24 120l6-50q20-8 40 0l6 50z" fill="#243555"/><path d="M42 64l8 14 8-14z" fill="#eee"/></svg>`;
+const br=`<svg width="56" height="68" viewBox="0 0 100 120"><path d="M28 62q-2-44 22-44t22 44q-6-8-22-8t-22 8z" fill="#c8202c"/><ellipse cx="50" cy="42" rx="15" ry="17" fill="#1b1b22"/><ellipse cx="44" cy="40" rx="4" ry="3" fill="#fff"/><ellipse cx="56" cy="40" rx="4" ry="3" fill="#fff"/><rect x="46" y="57" width="8" height="8" fill="#1b1b22"/><path d="M24 120l6-50q20-8 40 0l6 50z" fill="#1b1b22"/><path d="M40 68h20l4 52H36z" fill="#c8202c"/></svg>`;
+const S='#f3cfae';
+const face=(s=S)=>`<rect x="94" y="98" width="12" height="16" fill="${s}"/><ellipse cx="100" cy="78" rx="21" ry="24" fill="${s}"/>
+<ellipse cx="91" cy="79" rx="2.6" ry="3.2" fill="#2a1c1c"/><ellipse cx="109" cy="79" rx="2.6" ry="3.2" fill="#2a1c1c"/>
+<path d="M86 73q5-4 10-1 M104 72q5-3 10 1" stroke="#2a1c1c" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+<circle cx="85" cy="87" r="4" fill="#ff8fa8" opacity=".45"/><circle cx="115" cy="87" r="4" fill="#ff8fa8" opacity=".45"/>
+<path d="M94 90q6 5 12 0" stroke="#c0466e" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+const legs=(s,shoe)=>`<rect x="87" y="205" width="10" height="56" rx="4" fill="${s}"/><rect x="103" y="205" width="10" height="56" rx="4" fill="${s}"/>${shoe}`;
+const tiara=(c,g)=>`<path d="M85 58l3-11 6 7 6-13 6 13 6-7 3 11z" fill="${c}"/><circle cx="100" cy="46" r="2.6" fill="${g}"/>`;
+const C=[
+ {k:'A',t:'정통 드레스 공주',s:'풍성한 분홍 드레스 · 금 티아라 · 긴 장갑',name:'LILY',tag:'Raised on tea and horsepower.',ln:'"A lady is never late. She simply drives faster."',
+  svg:`<circle cx="100" cy="46" r="14" fill="#7a4a2a"/><path d="M77 84Q72 50 100 50Q128 50 123 84Q120 62 100 60Q80 62 77 84z" fill="#7a4a2a"/>
+  <path d="M84 162Q36 206 30 266H170Q164 206 116 162z" fill="#ff8fc0"/><path d="M95 162Q82 220 78 266H122Q118 220 105 162z" fill="#ffd9ea"/>
+  <path d="M30 266q10-8 20 0 10-8 20 0 10-8 20 0 10-8 20 0 10-8 20 0 10-8 20 0 10-8 20 0" stroke="#fff" stroke-width="3" fill="none" opacity=".8"/>
+  ${face()}<path d="M78 116Q100 128 122 116L116 164H84z" fill="#ee4f94"/><rect x="84" y="158" width="32" height="6" fill="#ffc34d"/>
+  <ellipse cx="73" cy="122" rx="11" ry="10" fill="#ff8fc0"/><ellipse cx="127" cy="122" rx="11" ry="10" fill="#ff8fc0"/>
+  <path d="M70 132Q60 160 68 190 M130 132Q140 160 132 190" stroke="#fff" stroke-width="9" stroke-linecap="round" fill="none"/>
+  ${tiara('#ffc34d','#ff4fa3')}`},
+ {k:'B',t:'현대 왕실 공주',s:'무릎 길이 아이보리 드레스 · 파란 어깨띠 · 작은 티아라',name:'VIVI',tag:'Royal by day. Reckless by night.',ln:'"Wave politely. Then floor it."',
+  svg:`<path d="M76 84Q70 44 100 44Q130 44 124 84L132 152Q116 142 119 112H81Q84 142 68 152z" fill="#3a2418"/>
+  ${legs(S,'<path d="M85 258h13v8H83z M102 258h13l2 8H102z" fill="#2a4fb0"/>')}
+  <path d="M86 160L64 224H136L114 160z" fill="#fff5e6"/>${face()}
+  <path d="M79 116Q100 126 121 116L114 162H86z" fill="#fff5e6"/>
+  <path d="M112 117l9 0L92 176l-8-4z" fill="#2a4fb0"/><path d="M88 170l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#ffc34d"/>
+  <path d="M76 122Q66 150 70 184 M124 122Q134 150 130 184" stroke="${S}" stroke-width="8" stroke-linecap="round" fill="none"/>
+  <path d="M68 156Q67 170 70 184 M132 156Q133 170 130 184" stroke="#fff" stroke-width="9" stroke-linecap="round" fill="none"/>
+  <path d="M79 82Q78 52 100 52Q122 52 121 82Q116 62 100 61Q84 62 79 82z" fill="#3a2418"/>${tiara('#e6e9f2','#3ff0ff')}`},
+ {k:'C',t:'궁을 뛰쳐나온 공주',s:'찢은 드레스 자락 · 가죽 재킷 · 운동화 · 삐딱한 왕관',name:'ROXY',tag:'Ran from the palace. Kept the crown.',ln:'"The carriage was too slow. I took this instead."',
+  svg:`<path d="M118 56Q150 58 144 118Q134 96 120 78z" fill="#f2d27a"/>
+  ${legs(S,'<path d="M84 254h14v12H82z M102 254h14l2 12H102z" fill="#fff"/><path d="M84 261h13 M103 261h13" stroke="#ff4fa3" stroke-width="2"/>')}
+  <path d="M80 164L56 216l9-6 6 11 8-9 7 10 8-10 6 11 8-10 7 9 8-10 6 9 8-6L120 164z" fill="#ff8fc0"/>
+  <path d="M82 164L66 200l8-5 6 8 7-8 7 8 6-8 7 8 6-8 7 8 7-6L118 164z" fill="#ffd0e4" opacity=".85"/>
+  ${face()}<path d="M88 116L100 156L112 116z" fill="#ff4fa3"/>
+  <path d="M74 116L90 114L98 170H76z M126 116L110 114L102 170H124z" fill="#1b1b22"/><path d="M90 114l-6 16 10 10z M110 114l6 16-10 10z" fill="#33333d"/>
+  <path d="M74 122Q60 152 64 186 M126 122Q140 152 136 186" stroke="#1b1b22" stroke-width="11" stroke-linecap="round" fill="none"/>
+  <circle cx="64" cy="190" r="5.5" fill="${S}"/><circle cx="136" cy="190" r="5.5" fill="${S}"/>
+  <path d="M78 84Q76 52 100 52Q124 52 122 84Q116 60 100 60Q84 62 78 84z" fill="#f2d27a"/>
+  <g transform="rotate(16 108 52) translate(8 -2)">${tiara('#ffc34d','#3ff0ff')}</g>`},
+ {k:'D',t:'한복 공주',s:'초록 당의 · 붉은 치마 · 금박 · 땋은 머리와 댕기',name:'ARI',tag:'Palace walls were too slow.',ln:'"Mind the hem. It\'s worth more than your car."',
+  svg:`<path d="M124 90Q134 130 128 176" stroke="#1a1418" stroke-width="8" stroke-linecap="round" fill="none"/><path d="M124 170l-3 26h12l-2-26z" fill="#c8202c"/>
+  <path d="M82 150Q40 204 34 266H166Q160 204 118 150z" fill="#d1243f"/>
+  <path d="M38 252H162" stroke="#ffc34d" stroke-width="5" stroke-dasharray="3 5"/><path d="M36 260H164" stroke="#ffc34d" stroke-width="2"/>
+  <path d="M88 266q2-8 10-4v4z M112 266q-2-8-10-4v4z" fill="#fff"/>
+  ${face()}
+  <path d="M78 114H122L130 160Q100 200 70 160z" fill="#4fae78"/>
+  <path d="M78 116Q50 132 48 176L66 180Q70 152 86 138z M122 116Q150 132 152 176L134 180Q130 152 114 138z" fill="#4fae78"/>
+  <path d="M48 176L66 180L65 188L46 184z M152 176L134 180L135 188L154 184z" fill="#fff"/>
+  <path d="M86 113L100 136L114 113" stroke="#fff" stroke-width="5" fill="none"/>
+  <path d="M100 136l-7 38 M101 136l10 34" stroke="#c8202c" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="84" cy="150" r="2" fill="#ffc34d"/><circle cx="116" cy="152" r="2" fill="#ffc34d"/><circle cx="92" cy="176" r="2" fill="#ffc34d"/><circle cx="110" cy="178" r="2" fill="#ffc34d"/>
+  <path d="M78 84Q74 52 100 52Q126 52 122 84Q118 64 100 58Q82 64 78 84z" fill="#1a1418"/><path d="M100 53v8" stroke="#f3cfae" stroke-width="1"/>
+  <ellipse cx="100" cy="53" rx="6" ry="4" fill="#ffc34d"/><circle cx="100" cy="53" r="2" fill="#c8202c"/>`},
+];
+for(const c of C){
+ const mini=`<svg width="56" height="68" viewBox="55 38 90 109">${c.svg}</svg>`;
+ document.body.insertAdjacentHTML('beforeend',`<div class="col"><div class="lbl">후보 ${c.k} · ${c.t}<small>${c.s}</small></div>
+ <div class="ph"><div class="step">STEP 1 / 2</div><h2>CHOOSE PLAYER</h2><p class="sub">Who's behind the wheel?</p>
+ <div class="cards"><div class="card">${jack}<b>JACK</b><i>Knows every shortcut</i></div><div class="card">${kay}<b>KAY</b><i>Loves the open road</i></div><div class="card">${br}<b>BLACKRED</b><i>Talks too much</i></div><div class="card on">${mini}<b>${c.name}</b><i>${c.tag.split('.')[0]}</i></div></div>
+ <div class="big"><svg width="270" height="350" viewBox="20 28 160 244">${c.svg}</svg><div class="nm">${c.name}</div><div class="tag">${c.tag}</div><div class="line">${c.ln}</div></div>
+ <div class="go">NEXT ▶</div></div></div>`);
+}
+</script>
+</body></html>

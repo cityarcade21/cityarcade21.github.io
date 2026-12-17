@@ -1,0 +1,98 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#1d1b26;font-family:-apple-system,"Noto Sans KR",sans-serif;color:#fff}
+.wrap{display:flex;gap:28px;padding:28px}
+.card{width:390px}
+.ph{width:390px;height:844px;border-radius:34px;overflow:hidden;position:relative;box-shadow:0 0 0 6px #000}
+h2{font-size:22px;margin:14px 4px 4px}
+p{font-size:14px;margin:4px;line-height:1.5;color:#cfc9e6}
+.tag{position:absolute;left:14px;top:14px;background:#000a;padding:6px 12px;border-radius:14px;font-weight:700;font-size:18px}
+.night{position:absolute;right:12px;top:58px;width:150px;height:110px;border-radius:12px;overflow:hidden;border:2px solid #fff8}
+.night span{position:absolute;left:6px;top:4px;font-size:11px;background:#0008;padding:1px 6px;border-radius:6px}
+.hud{position:absolute;left:0;right:0;bottom:0;height:70px;background:linear-gradient(#0000,#0006)}
+</style></head><body><div class="wrap" id="w"></div>
+<script>
+const W=390,H=844,HZ=372; // 수평선
+function sky(){return `<defs><linearGradient id="sk" x1=0 y1=0 x2=0 y2=1><stop offset=0 stop-color="#5b8fd6"/><stop offset=.8 stop-color="#a9c6ea"/><stop offset=1 stop-color="#efe3cf"/></linearGradient>
+<linearGradient id="rv" x1=0 y1=0 x2=0 y2=1><stop offset=0 stop-color="#6f9fc0"/><stop offset=1 stop-color="#2f6f99"/></linearGradient>
+<linearGradient id="rv0" x1=0 y1=0 x2=0 y2=1><stop offset=0 stop-color="#7fd6ff"/><stop offset=1 stop-color="#5fd0ff"/></linearGradient></defs>
+<rect width=${W} height=${HZ} fill="url(#sk)"/>
+<path d="M20 90 q60-20 140 0" stroke="#fff6" stroke-width=10 fill=none stroke-linecap=round/><path d="M220 150 q70-14 150 4" stroke="#fff5" stroke-width=8 fill=none stroke-linecap=round/>`}
+function oldSkyline(){let s='';const b=[[0,30,40],[45,20,60],[70,58,26],[100,40,48],[150,46,42],[200,24,40],[230,30,38],[270,44,46],[320,36,70]];
+ for(const[x,h,w]of b)s+=`<rect x=${x} y=${HZ-h} width=${w} height=${h} fill="#5f5d7c"/>`;return s}
+// 건너편: 루스벨트섬(낮은 섬, 나무, 남쪽 끝 포 프리덤스) + 롱아일랜드시티(원 코트 스퀘어 녹색 유리, 펩시콜라 간판, 새 고층)
+function farShore(){let s='';
+ // LIC 뒤 스카이라인
+ const lic=[[150,70,22,'#6d7a92'],[176,96,18,'#8695ad'],[196,60,26,'#7c7f99'],[226,150,30,'#4f8f86'],[262,118,20,'#8a90a8'],[286,80,24,'#767a96'],[314,104,18,'#9298ae'],[336,66,30,'#7a7e98'],[120,48,26,'#7c7f99']];
+ for(const[x,h,w,c]of lic)s+=`<rect x=${x} y=${HZ-14-h} width=${w} height=${h} fill="${c}"/>`;
+ s+=`<rect x=226 y=${HZ-164} width=30 height=8 fill="#3f7a72"/><polygon points="226,${HZ-164} 241,${HZ-176} 256,${HZ-164}" fill="#5aa69a"/>`; // 원 코트 스퀘어 꼭대기
+ // 루스벨트섬: 낮은 녹지 + 코넬텍 건물 + 남쪽 끝 공원
+ s+=`<path d="M0 ${HZ-6} L60 ${HZ-14} L330 ${HZ-16} L390 ${HZ-12} L390 ${HZ} L0 ${HZ}Z" fill="#5f7d58"/>`;
+ for(let i=0;i<22;i++){const x=10+i*17,r=6+(i*7%5);s+=`<circle cx=${x} cy=${HZ-14-r*.6} r=${r} fill="${i%3?'#4e7048':'#628a55'}"/>`}
+ s+=`<rect x=84 y=${HZ-44} width=34 height=30 fill="#c9ccd6"/><rect x=84 y=${HZ-44} width=34 height=4 fill="#9aa"/><rect x=122 y=${HZ-36} width=22 height=22 fill="#d8b98f"/>`;
+ // 펩시콜라 빨간 간판(강가)
+ s+=`<rect x=300 y=${HZ-34} width=58 height=13 rx=2 fill="#d8332b"/><text x=329 y=${HZ-24.5} font-size=8.5 fill="#fff" text-anchor=middle font-style=italic font-weight=700>Pepsi-Cola</text><line x1=306 y1=${HZ-21} x2=306 y2=${HZ-14} stroke="#8a2a22" stroke-width=2/><line x1=352 y1=${HZ-21} x2=352 y2=${HZ-14} stroke="#8a2a22" stroke-width=2/>`;
+ return s}
+// 퀸즈보로 다리: 왼쪽(북쪽)에서 멀어지며 강을 건넘, 캔틸레버 철골
+function bridge(night){let s='';const c=night?'#2b2f3a':'#8f8a78',d=night?'#1d2029':'#6f6b5c';
+ // 다리판: 왼쪽 위 가까이 → 오른쪽 수평선 쪽 멀리
+ const p=(t)=>[ -20+t*300, 250+t*(HZ-40-250)];// 위치
+ s+=`<polygon points="-20,250 280,${HZ-40} 280,${HZ-34} -20,268" fill="${d}"/>`;
+ // 탑(교각) 세 개, 트러스 마름모
+ const towers=[[.12,1],[.5,.62],[.82,.4]];
+ for(const[t,k]of towers){const[x,y]=p(t);const hh=120*k,ww=14*k;
+  s+=`<rect x=${x-ww/2} y=${y-hh} width=${ww} height=${hh+40*k} fill="${c}"/>`;
+  s+=`<polygon points="${x-ww/2},${y-hh+4} ${x-ww/2-3*k},${y-hh-10*k} ${x+ww/2+3*k},${y-hh-10*k} ${x+ww/2},${y-hh+4}" fill="${c}"/>`}
+ // 트러스(위로 솟은 활 모양 철골)
+ for(let i=0;i<2;i++){const[a,b]=[towers[i][0],towers[i+1][0]];const[x1,y1]=p(a),[x2,y2]=p(b);const k1=towers[i][1],k2=towers[i+1][1];
+  const mx=(x1+x2)/2,my=(y1+y2)/2;
+  s+=`<path d="M${x1} ${y1-120*k1} Q${mx} ${my-10} ${x2} ${y2-120*k2}" stroke="${c}" stroke-width=${4*k1} fill=none/>`;
+  for(let j=1;j<10;j++){const t=j/10,x=x1+(x2-x1)*t,yb=y1+(y2-y1)*t,yt=(1-t)*(1-t)*(y1-120*k1)+2*t*(1-t)*(my-10)+t*t*(y2-120*k2);
+   s+=`<line x1=${x} y1=${yb} x2=${x+(j%2?8:-8)*k1} y2=${yt} stroke="${c}" stroke-width=${1.6*k1}/>`}}
+ if(night){for(let i=0;i<26;i++){const[x,y]=p(i/26*.85+.03);s+=`<circle cx=${x} cy=${y-2} r=${2.2-i*.05} fill="#ffe6a0"/>`}
+  for(const[t,k]of towers){const[x,y]=p(t);s+=`<rect x=${x-7*k} y=${y-120*k} width=${14*k} height=${120*k} fill="#ffd27a" opacity=.35/>`}}
+ return s}
+function tram(){ // 루스벨트섬 트램: 다리 옆 빨간 차
+ return `<line x1=0 y1=214 x2=300 y2=${HZ-70} stroke="#333" stroke-width=1.2/><rect x=118 y=258 width=22 height=14 rx=3 fill="#d9302a"/><rect x=121 y=261 width=16 height=5 fill="#cfe6f5"/><line x1=129 y1=250 x2=129 y2=258 stroke="#333" stroke-width=1.5/>`}
+function water(on){let s=`<rect y=${HZ} width=${W} height=${560-HZ} fill="url(#${on?'rv':'rv0'})"/>`;
+ if(on){for(let i=0;i<40;i++){const y=HZ+6+((i*37)%180),x=(i*83)%W,l=10+((y-HZ)/180)*28;s+=`<path d="M${x} ${y} q${l/4} -3 ${l/2} 0 t${l/2} 0" stroke="#d6ecf8" stroke-width=${1+(y-HZ)/120} fill=none opacity=.7/>`}
+  s+=`<rect y=${HZ} width=${W} height=3 fill="#fff" opacity=.25/>`}
+ return s}
+function boats(){return `
+ <g transform="translate(212,430)"><polygon points="0,10 86,10 76,24 8,24" fill="#f2f2f2"/><rect x=14 y=0 width=52 height=11 fill="#1d4f8a"/><rect x=18 y=2 width=44 height=5 fill="#cfe6f5"/><text x=42 y=21 font-size=7 fill="#1d4f8a" text-anchor=middle font-weight=700>NYC FERRY</text><path d="M-30 24 q15 -4 30 0" stroke="#fff" stroke-width=2 fill=none/></g>
+ <g transform="translate(40,395)"><polygon points="0,6 40,6 36,14 4,14" fill="#a8362a"/><rect x=22 y=-6 width=12 height=12 fill="#f0e6d0"/><rect x=30 y=-12 width=3 height=7 fill="#222"/><rect x=-60 y=3 width=58 height=10 fill="#5a5048"/><rect x=-56 y=-3 width=50 height=6 fill="#7a6a50"/></g>`}
+function promenade(on){if(!on){return `<rect y=560 width=${W} height=${H-560} fill="#9e9ab4"/><rect y=556 width=${W} height=6 fill="#b8b4ce"/>`}
+ let s=`<rect y=560 width=${W} height=${H-560} fill="#b9b2a4"/>`;
+ // 육각 보도블록 무늬
+ for(let r=0;r<16;r++)for(let c=0;c<16;c++){const y=570+r*18,x=c*26+(r%2?13:0);s+=`<polygon points="${x},${y} ${x+12},${y-6} ${x+24},${y} ${x+24},${y+11} ${x+12},${y+17} ${x},${y+11}" fill="none" stroke="#a59e90" stroke-width=1.2/>`}
+ // 자전거길(진회색 띠) + 화단
+ s+=`<polygon points="0,700 ${W},660 ${W},700 0,748" fill="#6f7178"/><polygon points="0,722 ${W},680" stroke="#fff" stroke-width=1.5 stroke-dasharray="10 8"/>
+ <polygon points="0,760 ${W},712 ${W},740 0,800" fill="#6f8f4c"/>`;
+ for(let i=0;i<14;i++){const x=i*30+8,y=772-i*3.4;s+=`<circle cx=${x} cy=${y} r=9 fill="${i%2?'#86a860':'#5f8040'}"/>`}
+ // 철 난간(검은 기둥 + 위 손잡이 + 가는 줄)
+ s+=`<rect y=556 width=${W} height=6 fill="#d6d0c2"/>`;
+ for(let x=4;x<W;x+=26)s+=`<rect x=${x} y=520 width=3.5 height=40 fill="#2d3138"/>`;
+ s+=`<rect y=517 width=${W} height=5 fill="#2d3138"/>`;for(let k=1;k<5;k++)s+=`<line x1=0 x2=${W} y1=${520+k*8} y2=${520+k*8} stroke="#4a4f58" stroke-width=1/>`;
+ // 가로등
+ for(const[x,k]of[[60,1],[300,1]]){s+=`<rect x=${x} y=430 width=5 height=130 fill="#2d3138"/><rect x=${x-12} y=426 width=28 height=6 rx=3 fill="#2d3138"/><rect x=${x-9} y=431 width=22 height=3 fill="#fff4c8"/>`}
+ // 벤치
+ s+=`<g transform="translate(150,600)"><rect width=90 height=8 fill="#a06a3c"/><rect y=-14 width=90 height=7 fill="#a06a3c"/><rect x=6 y=8 width=5 height=14 fill="#2d3138"/><rect x=80 y=8 width=5 height=14 fill="#2d3138"/></g>`;
+ return s}
+function scene(o){let s=`<svg width=${W} height=${H} viewBox="0 0 ${W} ${H}">`+sky();
+ s+=o.far?farShore():oldSkyline();
+ if(o.bridge)s+=bridge(false)+tram();
+ s+=water(true);
+ if(o.boats)s+=boats();
+ s+=promenade(true);
+ return (s+'</svg>').replace(/=([^"\s>]+?)\/>/g,'="$1"/>')}
+function nightScene(){let s=`<svg width=150 height=110 viewBox="0 120 390 300"><rect y=0 width=390 height=${HZ} fill="#141a33"/>`;
+ s+=`<g opacity=.9>${farShore().replace(/fill="#[0-9a-f]{6}"/g,'fill="#232838"')}</g>`;
+ for(let i=0;i<60;i++){s+=`<rect x=${120+(i*37)%250} y=${HZ-20-(i*53)%130} width=3 height=3 fill="#ffd98a"/>`}
+ s+=bridge(true)+`<rect y=${HZ} width=390 height=200 fill="#1b2a44"/>`;for(let i=0;i<12;i++)s+=`<rect x=${20+i*28} y=${HZ+4+i%3*8} width=10 height=2 fill="#ffd27a" opacity=.6/>`;
+ return (s+'</svg>').replace(/=([^"\s>]+?)\/>/g,'="$1"/>')}
+const cards=[
+ {t:'1',h:'산책로만',far:0,bridge:0,boats:0,d:'지금 강변에 육각 보도블록·검은 철 난간·가로등·벤치·화단·자전거길, 물결 무늬. 건너편은 지금 회색 상자 그대로.'},
+ {t:'2',h:'+ 건너편 풍경',far:1,bridge:0,boats:0,d:'1에 더해 루스벨트섬(나무·코넬텍 건물)과 롱아일랜드시티(초록 유리 원 코트 스퀘어, 빨간 펩시콜라 간판)를 보이기만 하게 그림.'},
+ {t:'3',h:'+ 퀸즈보로 다리',far:1,bridge:1,boats:0,night:1,d:'2에 더해 북쪽 퀸즈보로 다리 철골(실제 59번가 자리)과 옆 빨간 트램. 밤에는 다리 불빛(오른쪽 위 작은 그림).'},
+ {t:'4',h:'+ 강 위 배',far:1,bridge:1,boats:1,night:1,d:'3에 더해 강 위를 천천히 지나가는 NYC 페리와 바지선 끄는 예인선.'}];
+document.getElementById('w').innerHTML=cards.map(c=>`<div class=card><div class=ph>${scene(c)}<div class=tag>${c.t}안</div>${c.night?`<div class=night>${nightScene()}<span>밤</span></div>`:''}<div class=hud></div></div><h2>${c.t}. ${c.h}</h2><p>${c.d}</p></div>`).join('');
+</script></body></html>

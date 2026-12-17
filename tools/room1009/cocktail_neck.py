@@ -71,7 +71,15 @@ ca = np.array([ang(P2[id_(0, j), 0], P2[id_(0, j), 2]) for j in range(C)]); o = 
 lim = np.interp(ang(cen[:, 0], cen[:, 2]), ca[o], top_y[o], period=2 * np.pi)
 orig = np.interp(ang(cen[:, 0], cen[:, 2]), ca[o], np.array([P[id_(0, j), 1] for j in range(C)])[o], period=2 * np.pi)
 MG = 0.04 + E('CMARG', .25) * np.exp(-(cen[:, 0] / .2) ** 2)   # 가운데(가슴골)는 옷 다리 밑 깊은 면도 드러남 → 더 아래까지 숨김 해제(옷 뒤라 안 보임)
-keep = ~((cen[:, 1] > lim - MG) & (cen[:, 1] < orig + 0.6) & (lim < orig - 1e-3))
+keep = ~((cen[:, 1] > lim - MG) & (cen[:, 1] < orig + 0.6) & ((lim < orig - 1e-3) | (E('SIDEFIX', 0) > 0)))   # SIDEFIX(2026-12-07): 윗단을 안 내린 옆쪽도 윗단 위로 숨긴 살을 되살림(살 구멍으로 옷 안쪽이 삐죽 비치던 것)
+if E('SIDEFIX', 0) > 0:   # 숨긴 살 삼각형 중 꼭짓점 하나라도 윗단 위로 나온 것은 되살림
+    keep &= ~(BP[BI[F]][:, :, 1].max(1) > lim + 0.003)
+    # 겨드랑이 쪽처럼 윗단이 가파른 곳은 각도 보간이 틀려 남음 → 꼭짓점마다 가까운 윗단 점(xz 거리)의 높이와 비교
+    from scipy.spatial import cKDTree as _KD
+    T0 = np.array([P2[id_(0, j)] for j in range(C)]); kt = _KD(T0[:, [0, 2]])
+    VV = BP[BI[F]].reshape(-1, 3); _, jj = kt.query(VV[:, [0, 2]], k=2)
+    ey = T0[jj, 1].mean(1).reshape(-1, 3); near = np.abs(VV[:, 1].reshape(-1, 3) - ey) < 0.4
+    keep &= ~(((VV[:, 1].reshape(-1, 3) > ey + E('SFE', 0.0)) & near).any(1))
 F = np.sort(F[keep]); runs = []
 for f in F:
     if runs and runs[-1][0] + runs[-1][1] == f: runs[-1][1] += 1

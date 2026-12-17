@@ -1,0 +1,35 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>캐릭터 선택 화면: 골랐을 때·쪽 넘김 모션 시안</title>
+<base href="../../">
+<style>
+body{margin:0;background:#15121f;color:#eee;font:13px/1.4 system-ui,sans-serif;padding:10px 10px 20px;width:390px;box-sizing:border-box;overflow-x:hidden}
+h1{font-size:15px;margin:0 0 6px;color:#ffd24a}h1+p{margin:0 0 6px;color:#b9b3cc;font-size:11px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+.cd{position:relative;border:2px solid #3a3358;border-radius:8px;padding:4px 2px 5px;text-align:center;background:rgba(255,255,255,.03);overflow:hidden}
+.cd img{height:96px;display:block;margin:0 auto;-webkit-mask:linear-gradient(180deg,#000 82%,transparent);mask:linear-gradient(180deg,#000 82%,transparent)}
+.cd u{display:block;text-decoration:none;font-weight:700;font-size:10px;letter-spacing:.04em}
+.lb{font-size:12px;margin:0 0 3px}.lb b{color:#ff4fa3;font-size:15px;margin-right:5px}
+.sel{animation:selB 3s infinite}@keyframes selB{0%,20%,100%{border-color:#3a3358;box-shadow:none;background:rgba(255,255,255,.03)}24%,92%{border-color:#ff4fa3;box-shadow:0 0 14px rgba(255,79,163,.5);background:rgba(255,79,163,.14)}}
+/* ② */
+.pop{animation:selB 3s infinite,pop 3s infinite}@keyframes pop{0%,20%{transform:none}26%{transform:translateY(-12px) scale(1.04)}32%{transform:translateY(0) scale(.98)}37%{transform:translateY(-5px)}42%,100%{transform:none}}
+.shine::after{content:'';position:absolute;top:0;bottom:0;width:45%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);animation:shine 3s infinite}@keyframes shine{0%,20%{left:-60%}45%,100%{left:130%}}
+.zoom{animation:selB 3s infinite,zoom 3s infinite;z-index:2}@keyframes zoom{0%,20%,95%,100%{transform:none}30%,88%{transform:scale(1.1)}}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:4px;position:relative}.g3.dimr .cd:not(.zoom){animation:dim 3s infinite}@keyframes dim{0%,20%,95%,100%{opacity:1}30%,88%{opacity:.45}}
+/* ④ */
+.pg{position:relative;height:128px;margin-bottom:8px;overflow:hidden;perspective:700px}.pg .g3{position:absolute;inset:0;margin:0}.pg .cd img{height:92px}
+.sl .p1{animation:sl1 5s infinite}.sl .p2{animation:sl2 5s infinite}@keyframes sl1{0%,40%{transform:none}48%,90%{transform:translateX(-105%)}98%,100%{transform:none}}@keyframes sl2{0%,40%{transform:translateX(105%)}48%,90%{transform:none}98%,100%{transform:translateX(105%)}}
+.fd .p1{animation:fd1 5s infinite}.fd .p2{animation:fd2 5s infinite}@keyframes fd1{0%,40%{opacity:1}47%,91%{opacity:0}98%,100%{opacity:1}}@keyframes fd2{0%,41%{opacity:0}48%,90%{opacity:1}97%,100%{opacity:0}}
+.st .p1 .cd{animation:st1 5s infinite both}.st .p2 .cd{animation:st2 5s infinite both}.st .cd:nth-child(2){animation-delay:.09s}.st .cd:nth-child(3){animation-delay:.18s}
+@keyframes st1{0%{opacity:0;transform:translateY(26px)}6%,40%{opacity:1;transform:none}43%,100%{opacity:0;transform:translateY(-8px)}}@keyframes st2{0%,43%{opacity:0;transform:translateY(26px)}50%,90%{opacity:1;transform:none}93%,100%{opacity:0;transform:translateY(-8px)}}
+.fl .cd{backface-visibility:hidden}.fl .p1 .cd{animation:fl1 5s infinite both}.fl .p2 .cd{animation:fl2 5s infinite both}.fl .cd:nth-child(2){animation-delay:.08s}.fl .cd:nth-child(3){animation-delay:.16s}
+@keyframes fl1{0%,40%{transform:rotateY(0)}47%,91%{transform:rotateY(180deg)}98%,100%{transform:rotateY(0)}}@keyframes fl2{0%,40%{transform:rotateY(-180deg)}47%,91%{transform:rotateY(0)}98%,100%{transform:rotateY(-180deg)}}
+</style>
+<h1>② 카드를 골랐을 때</h1>
+<div class="g4" id="S"></div>
+<h1>④ 쪽 넘김 (◀ ▶)</h1>
+<div id="T"></div>
+<script>
+const c=(id,n,cl='')=>`<div class="cd ${cl}"><img src="img/chars/${id}.webp" alt=""><u>${n}</u></div>`;
+document.getElementById('S').innerHTML=[['sel','A','고유 모션만 재생'],['pop','B','통통 튀어오름'],['sel shine','C','빛이 훑고 지나감'],['zoom','D','커지며 앞으로']].map(([k,a,d])=>`<div><p class="lb"><b>${a}</b></p>${c('kay','KAY',k)}<p class="lb" style="font-size:10.5px;margin-top:3px">${d}</p></div>`).join('');
+const p1=c('jack','JACK')+c('kay','KAY')+c('blackred','BLACKRED'),p2=c('pixie','PIXIE')+c('navis','NAVIS')+c('deepdark','DEEPDARK');
+document.getElementById('T').innerHTML=[['sl','A','옆으로 밀려 넘어감'],['fd','B','흐려지며 바뀜'],['st','C','한 장씩 차례로 올라옴'],['fl','D','카드 뒤집힘']].map(([k,a,d])=>`<p class="lb"><b>${a}</b>${d}</p><div class="pg ${k}"><div class="g3 p1">${p1}</div><div class="g3 p2">${p2}</div></div>`).join('');
+</script></html>

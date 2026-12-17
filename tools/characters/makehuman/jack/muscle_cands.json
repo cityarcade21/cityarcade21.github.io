@@ -1,0 +1,39 @@
+{
+ "1": {
+  "torso/measure-shoulder-dist-decr": 1.0,
+  "arms/l-upperarm-shoulder-muscle-decr": 1.0,
+  "arms/l-upperarm-scale-horiz-decr": 0.3,
+  "arms/r-upperarm-shoulder-muscle-decr": 1.0,
+  "arms/r-upperarm-scale-horiz-decr": 0.3,
+  "torso/torso-scale-horiz-decr": 0.1,
+  "torso/torso-muscle-pectoral-incr": 0.7,
+  "arms/l-upperarm-muscle-incr": 0.6,
+  "arms/r-upperarm-muscle-incr": 0.6
+ },
+ "2": {
+  "torso/measure-shoulder-dist-decr": 1.0,
+  "arms/l-upperarm-shoulder-muscle-decr": 1.0,
+  "arms/l-upperarm-scale-horiz-decr": 0.3,
+  "arms/r-upperarm-shoulder-muscle-decr": 1.0,
+  "arms/r-upperarm-scale-horiz-decr": 0.3,
+  "torso/torso-scale-horiz-decr": 0.1,
+  "torso/torso-muscle-pectoral-incr": 1.0,
+  "torso/torso-muscle-dorsi-incr": 0.4,
+  "torso/torso-vshape-incr": 0.3,
+  "arms/l-upperarm-muscle-incr": 1.0,
+  "arms/r-upperarm-muscle-incr": 1.0
+ },
+ "3": {
+  "torso/measure-shoulder-dist-decr": 1.0,
+  "arms/l-upperarm-shoulder-muscle-decr": 0.4,
+  "arms/l-upperarm-scale-horiz-decr": 0.3,
+  "arms/r-upperarm-shoulder-muscle-decr": 0.4,
+  "arms/r-upperarm-scale-horiz-decr": 0.3,
+  "torso/torso-scale-horiz-decr": 0.1,
+  "torso/torso-muscle-pectoral-incr": 1.0,
+  "torso/torso-muscle-dorsi-incr": 0.8,
+  "torso/torso-vshape-incr": 0.8,
+  "arms/l-upperarm-muscle-incr": 1.0,
+  "arms/r-upperarm-muscle-incr": 1.0
+ }
+}

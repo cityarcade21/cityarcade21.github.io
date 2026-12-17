@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Character pager mockups</title>
+<!-- 고르기 화면 3명씩 넘기기 시안 A~D(2026-12-11 PO10). 390×844 휴대폰 4대를 나란히. 찍기: tools/tests/mock_shot.js 또는 playwright로 이 파일을 열어 저장 -->
+<link href="https://fonts.googleapis.com/css2?family=Bungee&display=swap" rel="stylesheet">
+<style>
+:root{--hot:#ff4fa3;--line:rgba(255,255,255,.16);--dim:#a79cc4;--bg:#170f2a}
+*{box-sizing:border-box}body{margin:0;background:#000;display:flex;gap:24px;padding:24px;font-family:system-ui,sans-serif;color:#fff}
+.ph{width:390px;height:844px;background:radial-gradient(ellipse at 50% 0%,#2a1748,#120a22 70%);position:relative;overflow:hidden;border-radius:6px}
+.tag{position:absolute;top:10px;left:12px;font:22px 'Bungee',sans-serif;color:#ffd23f;z-index:5}
+.st{text-align:center;color:#ffc53d;letter-spacing:.3em;font-size:11px;font-weight:700;margin-top:40px}
+h2{text-align:center;font:34px 'Bungee',sans-serif;margin:14px 0 4px;color:#fff;text-shadow:3px 3px 0 var(--hot)}
+.sub{text-align:center;color:var(--dim);font-size:14px;margin-bottom:22px}
+.row{display:flex;gap:8px;padding:0 16px}
+.c{flex:1 1 0;min-width:0;border:2px solid var(--line);border-radius:10px;padding:8px 4px 10px;text-align:center;background:rgba(255,255,255,.03);position:relative}
+.c.on{border-color:var(--hot);background:rgba(255,79,163,.14);box-shadow:0 0 16px rgba(255,79,163,.45)}
+.c.on::after{content:'✓';position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:var(--hot);font-size:14px;line-height:22px}
+.f{height:300px;display:flex;align-items:flex-end;justify-content:center;-webkit-mask:linear-gradient(180deg,#000 82%,transparent)}
+.f img{height:100%;max-width:100%;object-fit:contain;object-position:50% 100%}
+.c b{display:block;font:17px 'Bungee',sans-serif;margin-top:4px}.c b.l{font-size:13px;line-height:24px}
+.c i{font-style:normal;font-size:12px;color:var(--dim)}
+.b3d{position:absolute;left:6px;top:6px;font-size:9px;font-weight:700;color:#3ff0ff;border:1px solid rgba(63,240,255,.5);border-radius:3px;padding:1px 4px}
+.dots{display:flex;justify-content:center;gap:8px;margin-top:16px}.dots i{width:8px;height:8px;border-radius:50%;background:#4b3d6e}.dots i.on{background:var(--hot);width:22px;border-radius:4px}
+.next{position:absolute;left:16px;right:16px;bottom:40px;height:62px;border-radius:6px;background:var(--hot);color:#1a0a1a;font:26px 'Bungee',sans-serif;display:flex;align-items:center;justify-content:center;box-shadow:0 0 24px rgba(255,79,163,.5)}
+.hint{text-align:center;color:#7c6fa0;font-size:12px;margin-top:10px}
+.arw{position:absolute;top:50%;transform:translateY(-50%);width:30px;height:64px;border-radius:8px;background:rgba(20,10,40,.85);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;z-index:3}
+.pg{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:16px}
+.pg .bt{width:52px;height:40px;border-radius:8px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:18px}
+.pg .bt.off{opacity:.3}.pg span{font:14px 'Bungee',sans-serif;color:var(--dim)}
+.peek{overflow:hidden;padding-left:16px}.peek .row{padding:0;width:calc(100% + 60px)}
+.thumbs{display:flex;gap:6px;justify-content:center;margin-top:14px;padding:0 12px}
+.th{width:38px;height:38px;border-radius:50%;overflow:hidden;border:2px solid #3a2d5c;background:#1e1435;display:flex;align-items:flex-start;justify-content:center}
+.th img{width:140%;margin-top:-2px}.th.vis{border-color:#8a7fb8}.th.on{border-color:var(--hot);box-shadow:0 0 8px rgba(255,79,163,.6)}
+.th.q{color:#5d5280;font:16px 'Bungee',sans-serif;align-items:center;border-style:dashed}
+.ghost{filter:brightness(0) invert(.25);opacity:.8}
+</style></head><body>
+<script>
+const CH=[['jack','JACK','Knows every shortcut'],['kay','KAY','Loves the open road'],['blackred','BLACKRED','Talks too much'],['pixie','PIXIE','Small but trouble'],['navis','NAVIS','Half machine'],['kay','ELIZABETH','',1],['kay','SCARLET','',1],['kay','DEEPDARK','',1]];
+const card=(c,on)=>`<div class="c${on?' on':''}"><span class="b3d">3D</span><div class="f"><img class="${c[3]?'ghost':''}" src="../../img/chars/${c[0]}.webp"></div><b class="${c[1].length>6?'l':''}">${c[1]}</b><i>${c[2]}</i></div>`;
+const head=`<div class="st">STEP 1 / 2</div><h2>CHOOSE PLAYER</h2><div class="sub">Who's behind the wheel?</div>`;
+const page=CH.slice(0,3);
+const P=[
+ // A: 3명 + 아래 점(밀어서 넘김)
+ `<div class="tag">A</div>${head}<div class="row">${page.map((c,i)=>card(c,i===0)).join('')}</div><div class="dots"><i class="on"></i><i></i><i></i></div><div class="hint">← Swipe for more players →</div><div class="next">NEXT ▶</div>`,
+ // B: 3명 + 양옆 화살표 + 1/3
+ `<div class="tag">B</div>${head}<div style="position:relative"><div class="row" style="padding:0 34px">${page.map((c,i)=>card(c,i===0)).join('')}</div><div class="arw" style="left:2px;opacity:.3">‹</div><div class="arw" style="right:2px">›</div></div><div class="pg"><div class="bt off">◀</div><span>1 / 3</span><div class="bt">▶</div></div><div class="next">NEXT ▶</div>`,
+ // C: 3명 + 4번째가 오른쪽에 살짝 보임 + 점
+ `<div class="tag">C</div>${head}<div class="peek"><div class="row">${CH.slice(0,4).map((c,i)=>card(c,i===0)).join('')}</div></div><div class="dots"><i class="on"></i><i></i><i></i></div><div class="next">NEXT ▶</div>`,
+ // D: 3명 + 아래 얼굴 줄(누르면 그 쪽으로)
+ `<div class="tag">D</div>${head}<div class="row">${page.map((c,i)=>card(c,i===0)).join('')}</div><div class="thumbs">${CH.map((c,i)=>`<div class="th${i===0?' on':i<3?' vis':''}"><img class="${c[3]?'ghost':''}" src="../../img/chars/${c[0]}.webp"></div>`).join('')}<div class="th q">?</div></div><div class="hint">Tap a face or swipe</div><div class="next">NEXT ▶</div>`];
+document.write(P.map(h=>`<div class="ph">${h}</div>`).join(''));
+</script></body></html>

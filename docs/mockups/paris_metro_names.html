@@ -1,0 +1,74 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>파리 메트로 역 이름판 시안</title>
+<style>
+body{margin:0;background:#15131c;font-family:Arial,sans-serif;color:#eee}
+h1{font-size:22px;margin:18px 20px 4px}p.s{margin:0 20px 14px;color:#aab;font-size:14px}
+.row{display:flex;gap:16px;padding:0 16px 20px}
+.ph{width:390px;flex:none}
+.ph h2{font-size:17px;margin:0 0 4px}.ph .d{font-size:13px;color:#bbc;height:54px;line-height:1.35}
+svg{display:block;border-radius:22px;background:#9fc3e0}
+</style></head><body>
+<h1>메트로 역 이름판: 현재 + 개선 3안</h1>
+<p class="s">차 뒤 카메라(높이 약 3m, 출구까지 약 15m)에서 본 모습. 위: 낮, 아래 작은 칸: 밤. 역 이름 예: Saint-Georges / Cluny - La Sorbonne</p>
+<div class="row" id="row"></div>
+<script>
+const V=[
+ {t:'① 현재',d:'판 2.6m, 남색 바탕 흰 글씨(가로 256픽셀이라 흐림). 판이 계단 방향을 보고 있어 차도에서는 비스듬히 보이고, 밤엔 어두움.',k:0},
+ {t:'② 판 크게 + 차도 쪽으로 돌림',d:'판 1.5배(3.9m), 차도를 정면으로 봄. 글씨 그림을 4배 선명하게(가로 1024). 흰 테두리 굵게. 밤에도 은은히 보임.',k:1},
+ {t:'③ M 기둥 꼭대기 아래 띠판',d:'실제 파리처럼 M 동그라미 바로 밑에 역 이름 띠(노란 테두리). 높이 5m라 차·나무 위로 보임. 차도 정면, 선명한 글씨, 밤에 불 켜짐.',k:2},
+ {t:'④ MÉTRO 가로판에 역 이름',d:'계단 앞 MÉTRO 판을 두 줄로: 위 MÉTRO, 아래 역 이름(크게). 따로 붙은 이름판은 없앰. 밤에 판 전체가 빛남. 낮은 위치라 차가 가리면 안 보임.',k:3}];
+const N1='Saint-Georges',N2a='Cluny',N2b='La Sorbonne';
+function scene(k,night,name1,name2,W,H){
+ const sky=night?'#141a33':'#9fc3e0',wall=night?'#3a3446':'#d9c28f',win=night?'#f3c76a':'#56627a',road=night?'#2b2a33':'#6b6774',walk=night?'#45404f':'#b9aac6';
+ let s=`<rect width="${W}" height="${H}" fill="${sky}"/>`;
+ // 건물
+ s+=`<rect x="0" y="${H*.08}" width="${W}" height="${H*.5}" fill="${wall}"/>`;
+ for(let r=0;r<5;r++)for(let c=0;c<7;c++)s+=`<rect x="${14+c*54}" y="${H*.11+r*H*.085}" width="26" height="${H*.05}" fill="${win}" opacity="${night?(c+r)%3?0.9:0.25:1}"/>`;
+ // 인도·차도
+ s+=`<polygon points="0,${H*.58} ${W},${H*.58} ${W},${H*.7} 0,${H*.74}" fill="${walk}"/>`;
+ s+=`<polygon points="0,${H*.74} ${W},${H*.7} ${W},${H} 0,${H}" fill="${road}"/>`;
+ for(let i=0;i<5;i++)s+=`<rect x="${20+i*80}" y="${H*.85}" width="44" height="5" fill="#ddd" opacity=".6"/>`;
+ // 나무
+ s+=`<rect x="${W*.82}" y="${H*.46}" width="7" height="${H*.15}" fill="#5a4630"/><circle cx="${W*.83}" cy="${H*.44}" r="${W*.09}" fill="${night?'#24402e':'#3fae74'}"/>`;
+ // 출구(돌 난간)
+ const ex=W*.38,ey=H*.6,sc=W/390;
+ s+=`<polygon points="${ex-60*sc},${ey+18*sc} ${ex+60*sc},${ey+12*sc} ${ex+66*sc},${ey+24*sc} ${ex-64*sc},${ey+32*sc}" fill="#0c0a10"/>`;
+ s+=`<rect x="${ex-66*sc}" y="${ey+2*sc}" width="${132*sc}" height="${18*sc}" fill="${night?'#6f6a62':'#cfc8bb'}"/>`;
+ // MÉTRO 가로판 기둥
+ if(k!==3){s+=`<rect x="${ex-24*sc}" y="${ey-24*sc}" width="3" height="${28*sc}" fill="#3b3a40"/><rect x="${ex+21*sc}" y="${ey-24*sc}" width="3" height="${28*sc}" fill="#3b3a40"/>`;
+  s+=`<rect x="${ex-32*sc}" y="${ey-36*sc}" width="${64*sc}" height="${14*sc}" fill="#1b2f6b"/><text x="${ex}" y="${ey-25.5*sc}" fill="#fff" font-size="${10*sc}" font-weight="800" text-anchor="middle">M É T R O</text>`}
+ else{const bw=112*sc,bh=34*sc;s+=`<rect x="${ex-30*sc}" y="${ey-38*sc}" width="3" height="${42*sc}" fill="#3b3a40"/><rect x="${ex+27*sc}" y="${ey-38*sc}" width="3" height="${42*sc}" fill="#3b3a40"/>`;
+  if(night)s+=`<rect x="${ex-bw/2-6}" y="${ey-74*sc-6}" width="${bw+12}" height="${bh+12}" fill="#5b7bff" opacity=".25" rx="6"/>`;
+  s+=`<rect x="${ex-bw/2}" y="${ey-74*sc}" width="${bw}" height="${bh}" fill="#1b2f6b" stroke="#f2c230" stroke-width="${2*sc}"/>`;
+  s+=`<text x="${ex}" y="${ey-62*sc}" fill="#f2c230" font-size="${8.5*sc}" font-weight="800" text-anchor="middle">M É T R O</text>`;
+  s+=`<text x="${ex}" y="${ey-47*sc}" fill="#fff" font-size="${name2?9.5*sc:12*sc}" font-weight="700" text-anchor="middle">${name2?name1+' – '+name2:name1}</text>`}
+ // M 기둥
+ const px=ex+70*sc,top=H*.2;
+ s+=`<rect x="${px-2}" y="${top}" width="4" height="${ey+12*sc-top}" fill="#3b3a40"/>`;
+ s+=`<circle cx="${px}" cy="${top}" r="${19*sc}" fill="#f2c230"/><circle cx="${px}" cy="${top}" r="${15*sc}" fill="#1b2f6b"/><text x="${px}" y="${top+7*sc}" fill="#fff" font-size="${20*sc}" font-weight="900" text-anchor="middle">M</text>`;
+ if(night&&k>=1)s+=`<circle cx="${px}" cy="${top}" r="${26*sc}" fill="#f2c230" opacity=".18"/>`;
+ // 이름판
+ if(k===0){ // 비스듬, 작고 흐림
+  const x=px+4,y=ey-40*sc,w=30*sc,h=14*sc;
+  s+=`<g filter="url(#blur)"><polygon points="${x},${y} ${x+w},${y-5*sc} ${x+w},${y+h-5*sc} ${x},${y+h}" fill="${night?'#121d44':'#1b2f6b'}" stroke="#fff" stroke-width="1"/>`;
+  s+=`<text x="${x+w/2}" y="${y+h/2}" fill="${night?'#8a90a8':'#fff'}" font-size="${4.6*sc}" font-weight="700" text-anchor="middle" transform="skewY(-9)" transform-origin="${x+w/2} ${y+h/2}">${name1}</text>${name2?`<text x="${x+w/2}" y="${y+h/2+5*sc}" fill="${night?'#8a90a8':'#fff'}" font-size="${4.2*sc}" font-weight="700" text-anchor="middle">${name2}</text>`:''}</g>`}
+ if(k===1){const w=84*sc,h=24*sc,x=px+6,y=ey-46*sc;
+  if(night)s+=`<rect x="${x-5}" y="${y-5}" width="${w+10}" height="${h+10}" fill="#5b7bff" opacity=".22" rx="5"/>`;
+  s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#1b2f6b" stroke="#fff" stroke-width="${2.2*sc}"/>`;
+  if(name2){s+=`<text x="${x+w/2}" y="${y+10*sc}" fill="#fff" font-size="${8.5*sc}" font-weight="700" text-anchor="middle">${name1}</text><text x="${x+w/2}" y="${y+20*sc}" fill="#fff" font-size="${8.5*sc}" font-weight="700" text-anchor="middle">${name2}</text>`}
+  else s+=`<text x="${x+w/2}" y="${y+16*sc}" fill="#fff" font-size="${10.5*sc}" font-weight="700" text-anchor="middle">${name1}</text>`}
+ if(k===2){const w=84*sc,h=name2?27*sc:18*sc,x=px-w/2,y=top+22*sc;
+  if(night)s+=`<rect x="${x-5}" y="${y-5}" width="${w+10}" height="${h+10}" fill="#f2c230" opacity=".2" rx="5"/>`;
+  s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#1b2f6b" stroke="#f2c230" stroke-width="${2.2*sc}"/>`;
+  if(name2){s+=`<text x="${px}" y="${y+11*sc}" fill="#fff" font-size="${9*sc}" font-weight="700" text-anchor="middle">${name1}</text><text x="${px}" y="${y+22*sc}" fill="#fff" font-size="${9*sc}" font-weight="700" text-anchor="middle">${name2}</text>`}
+  else s+=`<text x="${px}" y="${y+12.5*sc}" fill="#fff" font-size="${10.5*sc}" font-weight="700" text-anchor="middle">${name1}</text>`}
+ // 차(내 차 뒷모습)
+ s+=`<rect x="${W*.33}" y="${H*.86}" width="${W*.34}" height="${H*.1}" rx="10" fill="#c23a3a"/><rect x="${W*.37}" y="${H*.83}" width="${W*.26}" height="${H*.05}" rx="8" fill="#2a2030"/>`;
+ return s}
+const row=document.getElementById('row');
+for(const v of V){const W=390,H=560,h2=284;
+ row.insertAdjacentHTML('beforeend',`<div class="ph"><h2>${v.t}</h2><div class="d">${v.d}</div>
+ <svg width="${W}" height="844" viewBox="0 0 ${W} 844"><defs><filter id="blur"><feGaussianBlur stdDeviation="0.9"/></filter><clipPath id="c1"><rect width="${W}" height="${H}"/></clipPath><clipPath id="c2"><rect width="${W}" height="${h2}"/></clipPath></defs>
+ <g clip-path="url(#c1)">${scene(v.k,false,N1,'',W,H)}</g>
+ <g transform="translate(0,${H})"><g clip-path="url(#c2)"><g transform="translate(0,-85)">${scene(v.k,true,N2a,N2b,W,H)}</g></g>
+ <text x="12" y="22" fill="#ccd" font-size="13">밤 · 두 줄 이름</text></g></svg></div>`)}
+</script></body></html>

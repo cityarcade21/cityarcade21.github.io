@@ -1,0 +1,50 @@
+<!doctype html><meta charset="utf-8"><title>캐릭터 고르기 넘기기 시안</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<style>
+:root{--hot:#ff4fa3;--line:rgba(255,214,240,.16);--dim:#bcaed8;--text:#f6effc;--amber:#ffc24a}
+*{box-sizing:border-box}body{margin:0;background:#000;font-family:'IBM Plex Sans KR',system-ui,sans-serif;color:var(--text)}
+#sheet{display:grid;grid-template-columns:390px 390px;gap:14px 20px;padding:10px;width:820px}
+.cap{font-weight:600;font-size:17px;padding:8px 4px 6px;color:#fff}.cap u{text-decoration:none;display:inline-block;background:var(--hot);color:#fff;border-radius:6px;padding:0 9px;margin-right:8px;font-family:Bungee}
+.cap small{display:block;font-weight:400;font-size:12.5px;color:var(--dim);margin-top:3px}
+.ph{width:390px;height:844px;position:relative;overflow:hidden;background:linear-gradient(180deg,#1c1036,#0c0618);padding:12px 16px 16px;display:flex;flex-direction:column}
+.step{font:700 11px sans-serif;letter-spacing:.2em;color:var(--amber);text-align:center;margin-top:18px}
+h2{font:28px Bungee;margin:14px 0 4px;text-align:center;color:#fff;text-shadow:3px 3px 0 var(--hot)}
+.sub{margin:0 0 44px;text-align:center;color:var(--dim);font-size:14px}
+.go{margin-top:auto;padding:16px;border-radius:4px;background:var(--hot);color:#1a0b1e;font:24px Bungee;text-align:center;box-shadow:0 0 18px rgba(255,79,163,.4)}
+.row{display:flex;gap:8px;margin:0 -16px;padding:0 16px;position:relative}
+.c{flex:0 0 auto;position:relative;border:2px solid var(--line);border-radius:8px;padding:8px 6px 10px;text-align:center;background:rgba(255,255,255,.03)}
+.c.on{border-color:var(--hot);background:rgba(255,79,163,.14);box-shadow:0 0 16px rgba(255,79,163,.45)}
+.c.on::after{content:'✓';position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:var(--hot);font-size:14px;line-height:22px;color:#fff}
+.c .f{display:flex;justify-content:center;align-items:flex-end;margin:4px -6px 0;-webkit-mask:linear-gradient(180deg,#000 82%,transparent)}
+.c .f img{height:100%;max-width:94%;object-fit:contain;object-position:50% 100%}
+.c.gh img,.th.gh{filter:brightness(0) invert(.25);opacity:.8}
+.c b{display:block;font:17px Bungee;margin-top:4px;white-space:nowrap}.c b.long{font-size:13px;line-height:24px}.c i{font-style:normal;font-size:11px;color:var(--dim);display:block;line-height:1.35}
+.more{border:1px dashed var(--line);background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#8a7fa6;font-size:11px}.more u{text-decoration:none;font:34px Bungee;color:#5d5280;margin-bottom:6px}
+.nav{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:16px}
+.ar{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);font:700 26px system-ui,sans-serif;line-height:36px;text-align:center;color:#fff;background:rgba(255,255,255,.05)}
+.dots{display:flex;gap:8px;align-items:center}.dots s{width:8px;height:8px;border-radius:50%;background:#4a3d6e}.dots s.on{background:var(--hot);width:22px;border-radius:4px}
+.hint{text-align:center;color:#8a7fa6;font-size:11px;margin-top:10px}
+.th{width:38px;height:38px;border-radius:50%;background:#2a1c4a no-repeat 50% -5px/104px auto;border:2px solid transparent;flex:0 0 auto}
+.strip{display:flex;gap:4px;justify-content:center;align-items:center;margin-top:18px;position:relative;padding:5px 0}
+.win{position:absolute;top:0;height:48px;border:2px solid var(--hot);border-radius:26px;box-shadow:0 0 10px rgba(255,79,163,.5)}
+.bar{height:4px;border-radius:2px;background:#33265a;margin:16px 40px 0;position:relative}.bar s{position:absolute;left:33%;width:34%;top:0;bottom:0;border-radius:2px;background:var(--hot)}
+.fade{position:absolute;top:0;bottom:0;width:34px;pointer-events:none}
+</style>
+<div id="sheet"></div>
+<script>
+const P={jack:['JACK','Knows every shortcut'],kay:['KAY','Loves the open road'],blackred:['BLACKRED','Talks too much'],pixie:['PIXIE','Small but trouble'],navis:['NAVIS','Half machine'],elizabeth:['ELIZABETH','Royal pain'],scarlet:['SCARLET','Seren-ity'],deepdark:['DEEPDARK','Casts no shadow']};
+const ids=Object.keys(P),src=id=>`../../img/chars/${P[id]&&'jack kay blackred pixie navis'.includes(id)?id:'kay'}.webp`,gh=id=>'elizabeth scarlet deepdark'.includes(id);
+const card=(id,w,h,o={})=>`<div class="c${id==='navis'?' on':''}${gh(id)?' gh':''}" style="width:${w}px;${o.st||''}"><div class="f" style="height:${h}px"><img src="${src(id)}"></div><b class="${P[id][0].length>7?'long':''}" style="${o.b||''}">${P[id][0]}</b><i>${P[id][1]}</i></div>`;
+const head=`<div class="step">STEP 1 / 2</div><h2>CHOOSE PLAYER</h2><p class="sub">Who's behind the wheel?</p>`;
+const th=id=>`<div class="th${gh(id)?' gh':''}" style="background-image:url(${src(id)})"></div>`;
+const A=head+`<div class="row">${['pixie','navis','elizabeth'].map(i=>card(i,114,212)).join('')}</div>
+ <div class="nav"><div class="ar">‹</div><div class="dots"><s></s><s class="on"></s><s></s></div><div class="ar">›</div></div><div class="hint">Swipe or tap arrows · 2 / 3</div><div class="go">NEXT ▶</div>`;
+const B=head+`<div class="row" style="align-items:center;justify-content:center;gap:10px;height:440px;margin-top:-30px">${card('pixie',104,230,{st:'opacity:.55;margin-left:-34px'})}${card('navis',176,340,{b:'font-size:24px'})}${card('elizabeth',104,230,{st:'opacity:.55;margin-right:-34px'})}</div>
+ <div class="nav" style="margin-top:6px"><div class="dots">${ids.map(i=>`<s class="${i==='navis'?'on':''}"></s>`).join('')}</div></div><div class="hint">Swipe to change player</div><div class="go">NEXT ▶</div>`;
+const C=head+`<div class="row">${['pixie','navis','elizabeth'].map(i=>card(i,114,212)).join('')}</div>
+ <div class="strip">${ids.map(th).join('')}<div class="th" style="background:none;border:1px dashed #5d5280;font:16px Bungee;color:#5d5280;text-align:center;line-height:34px">?</div><div class="win" style="left:${(358-(9*38+8*4))/2+3*42-5}px;width:${3*38+2*4+10}px"></div></div><div class="hint">Tap a face to jump · swipe cards</div><div class="go">NEXT ▶</div>`;
+const D=head+`<div class="row" style="gap:8px;margin-left:-16px">${card('blackred',100,186,{st:'margin-left:-70px;opacity:.6'})}${['pixie','navis','elizabeth'].map(i=>card(i,100,186)).join('')}${card('scarlet',100,186,{st:'opacity:.6'})}</div>
+ <div class="bar"><s></s></div><div class="hint">‹ Swipe ›</div><div class="go">NEXT ▶</div>`;
+const caps=[['A','3명씩 한 장 넘기기','화살표·점 3개. 밀거나 화살표를 누르면 3명이 통째로 바뀜'],['B','가운데 크게, 양옆 작게','한 명씩 넘김. 가운데 온 인물이 바로 선택됨'],['C','3명 + 얼굴 줄','아래 얼굴 줄에서 전체 인원과 지금 위치가 보임. 얼굴을 누르면 바로 이동'],['D','옆 카드 살짝 보이기','양끝에 다음 카드가 걸쳐 보여 더 있음을 알림. 한 명씩 자유롭게 밀기']];
+sheet.innerHTML=[A,B,C,D].map((h,i)=>`<div><div class="cap"><u>${caps[i][0]}</u>${caps[i][1]}<small>${caps[i][2]}</small></div><div class="ph">${h}</div></div>`).join('');
+</script>

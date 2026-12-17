@@ -47,6 +47,10 @@ def mix(mask,color,amount,mode="mul"):
     out=out*(1-a)+tgt*a
 mL=np.clip((paint(lips,1.0,2)-0.18)/0.5,0,1); mix(mL,(214,110,125),0.5)          # rose lipstick
 mE=np.clip((paint(lids,1.0,3)-0.15)/0.6,0,1); mix(mE,(150,105,120) if LID>=0.45 else (176,138,142),LID)          # soft shadow on the lids
+EYEFIX=float(_o.environ.get("EYEFIX","0"))  # 눈가 붉은 기 빼기(0~1): 눈 둘레의 색을 그 바깥 피부색으로 맞춘다(밝기는 그대로)
+if EYEFIX>0:
+    mN=paint(lids,0.5,9); ring=(mN>0.04)&(mN<0.12); ref=out[ring].mean(0); lum=out.mean(2,keepdims=True)
+    a=(np.clip(mN*2.5,0,1)*EYEFIX)[...,None]; out=out*(1-a)+(lum*ref/ref.mean())*a
 mC=paint(cheek,1.5,8); mix(mC,(255,170,170),0.35)                                  # blush
 Image.fromarray(np.clip(out,0,255).astype(np.uint8)).save(os.path.join(OUT,dst_tex),quality=93)
 for m in ms:

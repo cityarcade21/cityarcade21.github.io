@@ -1,0 +1,68 @@
+<!doctype html><html><head><meta charset="utf-8"><title>바나프레소 삼성타운점 시안</title>
+<style>
+body{margin:0;width:390px;background:#15171b;font-family:Arial,Helvetica,sans-serif;color:#eee}
+h1{font-size:15px;margin:10px 12px 2px}h2{font-size:13px;margin:12px 12px 2px;color:#ffd36b}
+p.s{font-size:11px;color:#aaa;margin:0 12px 6px;line-height:1.45}
+.c{position:relative;margin:6px 10px 6px;border-radius:8px;overflow:hidden;background:#2b2f36}
+.t{position:absolute;left:8px;top:6px;font-size:13px;font-weight:bold;background:rgba(0,0,0,.65);padding:2px 7px;border-radius:4px;z-index:2}
+.n{font-size:11px;color:#ccc;margin:0 14px 8px;line-height:1.45}svg{display:block}
+.row{display:flex;gap:4px}.row>div{flex:1}.lb{font-size:10px;color:#bbb;text-align:center;margin:2px 0 0}
+</style></head><body>
+<h1>바나프레소 삼성타운점 (서초대로78길 26 강남선인빌딩)</h1>
+<p class="s">주소는 검색으로 확인(다이닝코드·식신: 서초대로78길 26). 지도 건물 2812(55m). 동쪽 면이 서초대로78길(앞문), 서쪽 면이 강남대로55길로 오벨리스크 CU 뒤쪽과 마주 봄(후문). <b style="color:#ffb3a0">가게 실제 사진은 못 찾음</b>(사진이 있는 사이트들이 자동 접속을 막음) → 간판 모양은 이미 승인된 강남대로 359 바나프레소(짙은 갈색 띠·흰 소문자·분홍 안쪽)를 따름.</p>
+
+<h2>위에서 본 자리 (위가 북쪽)</h2>
+<div class="c"><svg id="map" viewBox="0 0 370 200" width="370" height="200"></svg></div>
+<p class="n">분홍 = 바나프레소 문. 앞문은 78길 쪽 면 가운데, 후문은 55길 쪽 면 남쪽 부분(북쪽 부분은 옆 건물 2811에 가려짐).</p>
+
+<h2>문 모양 후보 (왼쪽 앞문 · 오른쪽 후문)</h2>
+<div id="opts"></div>
+
+<script>
+// ---- 위치도 ----
+const S=3.4,X=x=>8+(x+50)*S,Z=z=>10+(z-265)*S;
+const P=a=>{let s='';for(let i=0;i<a.length;i+=2)s+=X(a[i]).toFixed(1)+','+Z(a[i+1]).toFixed(1)+' ';return s};
+const road=(a,w)=>`<polyline points="${P(a)}" fill="none" stroke="#555b63" stroke-width="${w*S}" stroke-linejoin="round"/>`;
+let m='<rect width="370" height="200" fill="#3a3f46"/>';
+m+=road([-33,219,37,404],6)+road([9,204,41,289.6,78,387],6.5);
+const B=(a,c,t,tx,tz,fs)=>`<polygon points="${P(a)}" fill="${c}" stroke="#222" stroke-width=".6"/>`+(t?`<text x="${X(tx)}" y="${Z(tz)}" font-size="${fs||9}" fill="#fff" text-anchor="middle">${t}</text>`:'');
+m+=B([-46.5,286.3,-36.7,312.8,-16.3,305.4,-26.1,278.9],'#7d8590','오벨리스크',-31,296,8);
+m+=B([-4.5,285.9,10.2,280.3,6.8,271.4,-7.9,277],'#6b7078','2811',1,280,8);
+m+=B([6.4,300.5,19.7,295.5,18.6,292.6,33,287.1,36.6,296.5,34.8,300.5,10,309.9],'#6b7078','2813',22,302,8);
+m+=B([4.4,284.2,12.9,280.9,12.2,279,27.2,273.2,32.4,286.3,8.8,295.4],'#a98f86','강남선인빌딩',19,285,8);
+// CU (오벨리스크 서쪽 74길 쪽 면)
+m+=`<line x1="${X(-46.5)}" y1="${Z(286.3)}" x2="${X(-40)}" y2="${Z(304)}" stroke="#7b3fa0" stroke-width="5"/><text x="${X(-47)}" y="${Z(310)}" font-size="9" fill="#d9b3ff">CU</text>`;
+// 문: 앞문(동쪽 면 가운데), 후문(서쪽 면 남쪽)
+const door=(x1,z1,x2,z2)=>`<line x1="${X(x1)}" y1="${Z(z1)}" x2="${X(x2)}" y2="${Z(z2)}" stroke="#f4a294" stroke-width="5"/>`;
+m+=door(28.6,276.7,31.0,282.8)+door(6.3,288.0,7.9,292.0);
+m+=`<text x="${X(36)}" y="${Z(276)}" font-size="10" fill="#f4a294" font-weight="bold">앞문</text>`;
+m+=`<text x="${X(-4)}" y="${Z(300)}" font-size="10" fill="#f4a294" font-weight="bold" text-anchor="end">후문</text>`;
+m+=`<text x="${X(43)}" y="${Z(300)}" font-size="8" fill="#ddd" transform="rotate(70 ${X(43)} ${Z(300)})">서초대로78길</text>`;
+m+=`<text x="${X(-12)}" y="${Z(268)}" font-size="8" fill="#ddd" transform="rotate(69 ${X(-12)} ${Z(268)})">강남대로55길</text>`;
+m+=`<text x="${X(-49)}" y="${Z(270)}" font-size="8" fill="#ccc">← 74길</text><text x="362" y="18" font-size="10" fill="#fff" text-anchor="end">N↑</text>`;
+document.getElementById('map').innerHTML=m;
+
+// ---- 문 모양 ----
+const wall=(w)=>`<rect width="${w}" height="150" fill="#9aa3ad"/>`+[8,30,52,74].map(y=>`<rect x="0" y="${y}" width="${w}" height="16" fill="#5f7686"/>`).join('')+`<rect x="0" y="92" width="${w}" height="4" fill="#c9cdd2"/>`;
+const ground=w=>`<rect x="0" y="150" width="${w}" height="20" fill="#6a6f76"/><rect x="0" y="150" width="${w}" height="3" fill="#8b9097"/>`;
+const band=(x,w,fs)=>`<rect x="${x}" y="98" width="${w}" height="16" fill="#3a2620"/><text x="${x+w/2}" y="${110}" font-size="${fs}" fill="#fff" text-anchor="middle" font-weight="bold">banapresso</text>`;
+const shopGlass=(x,w)=>{let s=`<rect x="${x}" y="114" width="${w}" height="36" fill="#f4a294"/><rect x="${x}" y="140" width="${w}" height="2" fill="#c98a6a"/>`;for(let i=x+5;i<x+w-6;i+=9)s+=`<rect x="${i}" y="132" width="5" height="8" fill="#ff8fb0"/>`;for(let i=x+w/4;i<x+w;i+=w/4)s+=`<rect x="${i}" y="114" width="1.5" height="36" fill="#2b1d18"/>`;return s};
+const doorR=(x)=>`<rect x="${x}" y="118" width="14" height="32" fill="#2b1d18"/><rect x="${x+2}" y="120" width="10" height="30" fill="#e9b3a6" opacity=".8"/>`;
+const blade=(x)=>`<rect x="${x}" y="100" width="3" height="14" fill="#222"/><rect x="${x+3}" y="96" width="12" height="30" rx="2" fill="#3a2620"/><text x="${x+9}" y="99" font-size="5.5" fill="#fff" writing-mode="tb" font-weight="bold">bana</text>`;
+const W=178;
+const F={
+ 1:[ wall(W)+band(14,150,13)+shopGlass(20,138)+doorR(110)+ground(W),
+     wall(W)+band(44,90,10)+shopGlass(48,82)+doorR(96)+ground(W),
+     '앞문·후문 똑같이: 짙은 갈색 띠 + 흰 "banapresso"(밤엔 분홍 네온), 분홍 안쪽 유리. 앞문 폭 약 9m, 후문 약 5m'],
+ 2:[ wall(W)+band(14,150,13)+shopGlass(20,138)+doorR(110)+ground(W),
+     wall(W)+`<rect x="70" y="100" width="40" height="50" fill="#5d6670"/>`+`<rect x="74" y="112" width="32" height="38" fill="#2b1d18"/><rect x="77" y="115" width="26" height="35" fill="#f4a294"/><rect x="89.5" y="115" width="1.5" height="35" fill="#2b1d18"/>`+blade(112)+`<rect x="74" y="102" width="32" height="8" fill="#3a2620"/><text x="90" y="108.5" font-size="5.5" fill="#fff" text-anchor="middle">BACK DOOR</text>`+ground(W),
+     '앞문은 1번과 같음. 후문은 작은 유리문 하나 + 세로 돌출 간판(골목 쪽 뒷문 느낌), 문 위 작은 띠'],
+ 3:[ wall(W)+band(4,170,14)+shopGlass(8,162)+doorR(70)+`<rect x="140" y="152" width="22" height="7" fill="#7a5a3e"/><rect x="142" y="140" width="4" height="12" fill="#7a5a3e"/><rect x="156" y="140" width="4" height="12" fill="#7a5a3e"/><rect x="0" y="114" width="6" height="36" fill="#d9e2e8" opacity=".6"/>`+ground(W),
+     wall(W)+band(54,70,9)+`<rect x="58" y="114" width="62" height="36" fill="#d9e2e8"/><rect x="58" y="114" width="62" height="36" fill="#f4a294" opacity=".55"/>`+doorR(82)+ground(W),
+     '앞문을 건물 북동 모서리까지 길게(78길 쪽 면 거의 전부, 밖에 나무 벤치). 후문은 띠만 짧게 + 맑은 유리 위주'],
+};
+let h='';for(const k of [1,2,3]){const f=F[k];h+=`<div class="c"><span class="t">${k}</span><div class="row"><div><svg viewBox="0 0 ${W} 170" width="100%">${f[0]}</svg><p class="lb">앞문 (서초대로78길)</p></div><div><svg viewBox="0 0 ${W} 170" width="100%">${f[1]}</svg><p class="lb">후문 (강남대로55길)</p></div></div></div><p class="n">${k}. ${f[2]}</p>`}
+document.getElementById('opts').innerHTML=h;
+</script>
+<p class="s">위층 벽(유리 줄무늬)은 자리만 나타낸 것. 건물 실제 외관 사진도 못 찾아 위층은 지금 엔진 건물 그대로 둠.</p>
+</body></html>

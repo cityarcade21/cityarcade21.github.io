@@ -1,0 +1,130 @@
+<!doctype html><html><head><meta charset="utf-8"><title>파리 대형 건물 시안</title>
+<style>
+body{margin:0;background:#16161c;font-family:-apple-system,"Noto Sans KR",sans-serif;color:#eee}
+.wrap{display:flex;gap:22px;padding:20px 24px 28px;justify-content:center}
+.ph{width:390px}.ph h2{font-size:18px;margin:0 0 4px}.ph p{font-size:13px;margin:0 0 10px;color:#bbb;line-height:1.45;min-height:56px}
+.fr{position:relative;width:390px;height:844px;border-radius:34px;border:6px solid #000;overflow:hidden;background:#000}
+.fr canvas{width:390px;height:844px;display:block}
+.tag{position:absolute;left:14px;font:600 12px sans-serif;background:rgba(0,0,0,.55);padding:3px 8px;border-radius:8px}
+h1{text-align:center;font-size:20px;margin:18px 0 0}
+</style></head><body>
+<h1 id="ttl"></h1>
+<div class="wrap" id="wrap"></div>
+<script src="../../lib/three.min.js"></script>
+<script>
+const Q=new URLSearchParams(location.search),WHICH=Q.get('b')||'halles';
+const T=THREE;
+const SETS={
+ halles:{t:'레 알(Les Halles) 쇼핑센터 — 길에서 본 화면(휴대폰 세로, 위 낮 · 아래 밤 22시)',c:[
+  ['① 노란 잎 지붕','지금 실제 모양. 노란 유리 판 15장이 물결처럼 겹친 큰 지붕(높이 약 14m). 지붕 밑은 2층 유리 건물 두 채',{v:1}],
+  ['② 잎 지붕 + 가운데 구멍','①에 가운데 뚫린 하늘 구멍(지하 광장으로 빛이 내려감). 밤에 지붕 안쪽이 금빛',{v:1,hole:1,glow:1}],
+  ['③ 둥근 지붕 한 장','판을 나누지 않은 매끈한 지붕 하나. 가장 가볍지만 덜 닮음',{v:3}]]},
+ printemps:{t:'프렝탕 백화점(오스만 대로) — 길에서 본 화면(휴대폰 세로, 위 낮 · 아래 밤 22시)',c:[
+  ['① 모서리 돔 2개','크림색 돌 벽 7층 + 모서리에 회색 아연 돔 2개(금 선). 차분함',{d:2}],
+  ['② 큰 돔 2개 + 가운데 돔','모서리 돔을 크게, 가운데 작은 돔과 금 장식 추가. 실제에 가장 가까움',{d:3,gold:1}],
+  ['③ ② + 밤 금빛 전구','②에 밤마다 벽 테두리·돔을 따라 금빛 전구 줄. 화려함, 조금 무거움',{d:3,gold:1,bulbs:1}]]},
+ odeon:{t:'오데옹 극장 — 광장에서 본 화면(휴대폰 세로, 위 낮 · 아래 밤 22시)',c:[
+  ['① 기둥 8개 현관','밝은 돌 상자 + 앞에 굵은 기둥 8개, 회색 지붕. 단순함',{arc:0}],
+  ['② ① + 옆 아치 회랑','양옆 1층에 아치 기둥 줄(실제 모양). 기둥 위 "THÉÂTRE DE L\'ODÉON" 글씨',{arc:1,txt:1}],
+  ['③ ② + 밤 조명','②에 밤마다 기둥 사이·회랑 안이 따뜻한 빛, 앞 계단에 등',{arc:1,txt:1,lit:1}]]}};
+const S=SETS[WHICH];document.getElementById('ttl').textContent=S.t;
+const wrap=document.getElementById('wrap');
+const box=(g,w,h,d,m,x,y,z)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);g.add(o);return o};
+const L=(c,o)=>new T.MeshLambertMaterial(Object.assign({color:c},o||{}));
+function canvasTex(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);return t}
+// 오스만 창 벽 텍스처
+function hausTex(night,cols,rows){return canvasTex(256,256,(x,w,h)=>{x.fillStyle='#c9b48e';x.fillRect(0,0,w,h);const cw=w/cols,rh=h/rows;
+ for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){x.fillStyle=night?(((r*7+c*3)%5)<2?'#f3c46a':'#2a2c38'):'#3a4252';x.fillRect(c*cw+cw*.28,r*rh+rh*.18,cw*.44,rh*(r==rows-1?.7:.6))}
+ x.fillStyle='#2a2a2a';for(const r of [1,rows-2])x.fillRect(0,r*rh+rh*.78,w,rh*.06)})}
+// 주변 거리
+function street(sc,night){const g=new T.Group();sc.add(g);
+ box(g,400,.1,400,L(0x3a3a40),0,-.05,0);
+ const side=L(0x8a847a);
+ const ht=hausTex(night,6,7);const hm=L(0xffffff,{map:ht,emissive:night?0x705838:0,emissiveMap:night?ht:null});
+ const roof=L(0x323a48);
+ return {g,hm,roof,side}}
+function haus(g,hm,roof,x,z,w,d,h){const b=box(g,w,h,d,hm,x,h/2,z);
+ const r=new T.Mesh(new T.CylinderGeometry(0,1,1,4,1).rotateY(Math.PI/4),roof);r.scale.set(w*.72,4,d*.72);r.position.set(x,h+2,z);g.add(r)}
+// ---------- 레 알 ----------
+function halles(sc,o,night){const {g,hm,roof}=street(sc,night);
+ // 주변 블록
+ haus(g,hm,roof,-70,-40,30,50,22);haus(g,hm,roof,75,-30,40,60,24);haus(g,hm,roof,-80,-130,60,40,22);haus(g,hm,roof,90,-130,50,40,22);
+ // 정원 잔디(서쪽)
+ const gr=new T.Mesh(new T.PlaneGeometry(90,60),L(0x4a7a3c));gr.rotation.x=-Math.PI/2;gr.position.set(0,.06,-150);g.add(gr);
+ // 유리 건물 두 채(지붕 밑)
+ const glassB=L(0x6a7c86,{emissive:night?0xd8a860:0x000000,emissiveIntensity:night?.8:0});
+ box(g,30,10,70,glassB,-35,5,-60);box(g,30,10,70,glassB,35,5,-60);
+ const fl=L(0xb7ad98);for(const y of [3.4,6.8])for(const x of [-35,35])box(g,30.4,.4,70.4,fl,x,y,-60);
+ // 지붕
+ const C=0xd6c46a,M=L(C,{transparent:true,opacity:.86,side:T.DoubleSide,emissive:night?(o.glow?0xc89030:0x2a2410):0x8a7430,emissiveIntensity:night&&o.glow?.9:1});
+ const RW=110,RD=80,cz=-60;
+ if(o.v===3){const sh=new T.CylinderGeometry(1,1,1,40,1,false,0,Math.PI);const m=new T.Mesh(new T.SphereGeometry(1,40,12,0,Math.PI*2,0,Math.PI/2),M);m.scale.set(RW/2,6,RD/2);m.position.set(0,11,cz);g.add(m);
+   const rim=L(0x8a7c40);const t=new T.Mesh(new T.TorusGeometry(1,.012,6,60),rim);t.rotation.x=Math.PI/2;t.scale.set(RW/2,RD/2,1);t.position.set(0,11,cz);g.add(t)}
+ else{const N=15,rib=L(0x7a6a30);
+  for(let i=0;i<N;i++){const zz=cz-RD/2+RD*(i+.5)/N,dz=Math.abs(zz-cz)/(RD/2);
+   const geo=new T.PlaneGeometry(RW*(1-.25*dz*dz),RD/N*1.25,24,2);const P=geo.attributes.position;
+   for(let k=0;k<P.count;k++){const px=P.getX(k),py=P.getY(k),u=px/(RW/2);let y=14-3.5*(1-u*u)*(o.hole&&dz<.35?1.6:1)+Math.sin(u*Math.PI*1.5+i*.7)*1.2;
+     if(o.hole&&Math.abs(u)<.25&&dz<.3)y=99;P.setXYZ(k,px,y+py*.35,zz+py*.6)}
+   geo.computeVertexNormals();
+   if(o.hole){/* 구멍: 가운데 판 버림 */const idx=[];const a=geo.index.array;for(let t=0;t<a.length;t+=3){const ys=[a[t],a[t+1],a[t+2]].map(v=>P.getY(v));if(Math.max(...ys)<50)idx.push(a[t],a[t+1],a[t+2])}geo.setIndex(idx)}
+   g.add(new T.Mesh(geo,M))}
+  // 기둥
+  for(const x of [-50,-20,20,50])for(const z of [cz-30,cz+30]){const c=new T.Mesh(new T.CylinderGeometry(.5,.7,12,8),L(0x5a5a5a));c.position.set(x,6,z);g.add(c)}}
+ return {cam:[45,24,55],look:[0,6,-62]}}
+// ---------- 프렝탕 ----------
+function printemps(sc,o,night){const {g,hm,roof}=street(sc,night);
+ haus(g,hm,roof,-95,-60,40,40,22);haus(g,hm,roof,60,30,50,30,20);
+ const W=84,D=44,H=28,cx=10,cz=-60;
+ const ft=canvasTex(512,512,(x,w,h)=>{x.fillStyle='#d8c9a6';x.fillRect(0,0,w,h);const cols=14,rows=7,cw=w/cols,rh=h/rows;
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){x.fillStyle=night?(r<2?'#ffd27a':((r*5+c*3)%4<2?'#f6c56c':'#2b2a34')):(r<2?'#556070':'#3a4252');
+   if(r<2)x.fillRect(c*cw+cw*.1,r*rh+rh*.12,cw*.8,rh*.8);else{x.beginPath();x.moveTo(c*cw+cw*.25,r*rh+rh*.85);x.lineTo(c*cw+cw*.25,r*rh+rh*.35);x.arc(c*cw+cw*.5,r*rh+rh*.35,cw*.25,Math.PI,0);x.lineTo(c*cw+cw*.75,r*rh+rh*.85);x.fill()}}
+  x.fillStyle='#9a8a66';for(let c=0;c<=cols;c+=2)x.fillRect(c*cw-2,0,4,h);x.fillStyle='#2c3a2e';x.fillRect(0,rh*2-6,w,8)});
+ const fm=L(0xffffff,{map:ft,emissive:night?0x8a6a3a:0,emissiveMap:night?ft:null});
+ box(g,W,H,D,fm,cx,H/2,cz);
+ // 망사르 지붕
+ const rf=new T.Mesh(new T.CylinderGeometry(.55,1,1,4,1).rotateY(Math.PI/4),L(0x56606e));rf.scale.set(W*.72,6,D*.72);rf.position.set(cx,H+3.5,cz);g.add(rf);
+ const domeM=o.gold?L(0xffffff,{map:canvasTex(256,64,(x,w,h)=>{x.fillStyle='#5a6a78';x.fillRect(0,0,w,h);x.fillStyle='#d8b048';for(let i=0;i<12;i++)x.fillRect(i*w/12,0,4,h);x.fillRect(0,h-8,w,8)}),emissive:night?0x302410:0}):L(0x5a6a78),goldM=L(0xd8b048,{emissive:night?0x8a6010:0}),drum=L(0xd8c9a6);
+ const dome=(x,z,r,hh)=>{const c=new T.Mesh(new T.CylinderGeometry(r,r,hh*.45,20),drum);c.position.set(x,H+hh*.22,z);g.add(c);
+  const d=new T.Mesh(new T.SphereGeometry(r,20,10,0,Math.PI*2,0,Math.PI/2),domeM);d.scale.y=hh*.9/r;d.position.set(x,H+hh*.45,z);g.add(d);
+  const lan=new T.Mesh(new T.CylinderGeometry(r*.22,r*.25,hh*.35,10),o.gold?goldM:domeM);lan.position.set(x,H+hh*.45+hh*.9+hh*.15,z);g.add(lan);
+  const sp=new T.Mesh(new T.ConeGeometry(r*.12,hh*.3,8),goldM);sp.position.set(x,H+hh*1.7,z);g.add(sp)};
+ const big=o.d===3;dome(cx-W/2+6,cz+D/2-6,big?8:6,big?16:11);dome(cx+W/2-6,cz+D/2-6,big?8:6,big?16:11);if(o.d===3)dome(cx,cz+D/2-6,5,9);
+ // 차양
+ box(g,W,.5,3,L(0x2c3a2e),cx,6.5,cz+D/2+1.5);
+ if(o.bulbs&&night){const bm=new T.MeshBasicMaterial({color:0xffd070});const n=new T.InstancedMesh(new T.SphereGeometry(.28,6,4),bm,600);const ob=new T.Object3D();let k=0;
+  const put=(x,y,z)=>{ob.position.set(x,y,z);ob.updateMatrix();n.setMatrixAt(k++,ob.matrix)};
+  for(let x=-W/2;x<=W/2;x+=1.4){put(cx+x,H,cz+D/2+.3);put(cx+x,7.2,cz+D/2+.3)}
+  for(let y=7;y<=H;y+=1.4){put(cx-W/2,y,cz+D/2+.3);put(cx+W/2,y,cz+D/2+.3);put(cx,y,cz+D/2+.3)}
+  for(const [dx,r,hh] of [[-W/2+6,8,16],[W/2-6,8,16],[0,5,9]])for(let i=0;i<=14;i++){const a=i/14*Math.PI;put(cx+dx+Math.cos(a)*r,H+hh*.45+Math.sin(a)*hh*.9,cz+D/2-6+r+.2)}
+  n.count=k;g.add(n)}
+ return {cam:[-30,6,40],look:[10,22,-55]}}
+// ---------- 오데옹 ----------
+function odeon(sc,o,night){const {g,hm,roof}=street(sc,night);
+ // 반원 광장 둘레 건물
+ haus(g,hm,roof,-70,-50,30,80,20);haus(g,hm,roof,70,-50,30,80,20);
+ const W=37,D=59,H=15,cz=-40;const st=L(0xe2d8c4),dk=L(0x2a2a30);
+ const lit=night&&o.lit;
+ const wt=canvasTex(256,128,(x,w,h)=>{x.fillStyle='#e2d8c4';x.fillRect(0,0,w,h);for(let c=0;c<10;c++){x.fillStyle=night?(lit?'#f3c46a':'#3a3a44'):'#4a5260';x.fillRect(c*25.6+8,20,10,34);x.fillRect(c*25.6+8,74,10,30)}x.fillStyle='#c8bca4';x.fillRect(0,60,w,4)});
+ const wm=L(0xffffff,{map:wt,emissive:lit?0x806030:0,emissiveMap:lit?wt:null});
+ box(g,W,H,D,wm,0,H/2,cz);box(g,W+1,1,D+1,st,0,H+.5,cz);
+ const rf=new T.Mesh(new T.CylinderGeometry(0,1,1,4,1).rotateY(Math.PI/4),L(0x4a5262));rf.scale.set(W*.72,6,D*.72);rf.position.set(0,H+4,cz);g.add(rf);
+ // 현관: 앞으로 6m, 기둥 8개
+ const fz=cz+D/2;box(g,W,1.6,7,st,0,H-.8-2,fz+3.5);
+ if(lit){const lw=new T.Mesh(new T.PlaneGeometry(W-2,10),new T.MeshBasicMaterial({color:0xf0b860}));lw.position.set(0,5.5,fz+.05);g.add(lw)}
+ for(let i=0;i<8;i++){const c=new T.Mesh(new T.CylinderGeometry(.85,.95,11.4,12),st);c.position.set(-W/2+2.2+i*(W-4.4)/7,5.7,fz+6);g.add(c)}
+ box(g,W+2,.8,9,st,0,.4,fz+4.5);box(g,W+4,.4,11,st,0,.2,fz+5);
+ if(o.txt){const tt=canvasTex(512,48,(x,w,h)=>{x.fillStyle='#e2d8c4';x.fillRect(0,0,w,h);x.fillStyle='#3a3226';x.font='bold 30px serif';x.textAlign='center';x.fillText("THÉÂTRE DE L'ODÉON",w/2,35)});
+  const p=new T.Mesh(new T.PlaneGeometry(W-4,1.4),L(0xffffff,{map:tt}));p.position.set(0,H-2.2,fz+7.05);g.add(p)}
+ if(o.arc){for(const s of [-1,1])for(let i=0;i<9;i++){const z=cz-D/2+4+i*6.2;const c=box(g,1,6,1,st,s*(W/2+2.5),3,z);}
+  for(const s of [-1,1]){box(g,3,1,D-2,st,s*(W/2+1.5),6.5,cz);const sh=new T.Mesh(new T.PlaneGeometry(D-4,5.5),lit?new T.MeshBasicMaterial({color:0xd8a050}):dk);sh.rotation.y=s*Math.PI/2;sh.position.set(s*(W/2+.05),2.8,cz);g.add(sh)}}
+ if(lit){const lm=new T.MeshBasicMaterial({color:0xffe0a0});for(const x of [-W/2-3,W/2+3]){const p=new T.Mesh(new T.CylinderGeometry(.12,.12,4,6),dk);p.position.set(x,2,fz+11);g.add(p);const b=new T.Mesh(new T.SphereGeometry(.45,8,6),lm);b.position.set(x,4.2,fz+11);g.add(b)}}
+ return {cam:[40,6,22],look:[0,8,-38]}}
+const BUILD={halles,printemps,odeon}[WHICH];
+S.c.forEach(([h,p,o],i)=>{const d=document.createElement('div');d.className='ph';d.innerHTML=`<h2>${h}</h2><p>${p}</p><div class="fr"><canvas></canvas><span class="tag" style="top:14px">낮</span><span class="tag" style="top:436px">밤 22시</span></div>`;wrap.appendChild(d);
+ const cv=d.querySelector('canvas'),r=new T.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true});r.setPixelRatio(2);r.setSize(390,844,false);r.setScissorTest(true);
+ for(const night of [0,1]){const sc=new T.Scene();sc.background=new T.Color(night?0x141428:0xa8c4e0);sc.fog=new T.Fog(sc.background,140,380);
+  sc.add(new T.HemisphereLight(night?0x3a4070:0xdfe8f4,night?0x18141c:0x6a6050,night?.55:.75));const dl=new T.DirectionalLight(night?0x8090c0:0xfff2dc,night?.25:.75);dl.position.set(60,120,80);sc.add(dl);
+  const v=BUILD(sc,o,night);const cam=new T.PerspectiveCamera(62,390/422,.5,800);cam.position.set(...v.cam);cam.lookAt(...v.look);
+  const y=night?0:422;r.setViewport(0,y,390,422);r.setScissor(0,y,390,422);r.render(sc,cam)}
+ r.setScissor(0,421,390,2);r.setClearColor(0x000000);r.clear()});
+</script></body></html>

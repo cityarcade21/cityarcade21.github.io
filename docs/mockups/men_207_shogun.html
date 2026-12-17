@@ -1,0 +1,58 @@
+<!doctype html><meta charset="utf-8"><title>남자 후보 시안: 207 SHOGUN</title>
+<style>
+body{margin:0;background:#222;padding:20px;font-family:system-ui,'Noto Sans CJK KR',sans-serif}
+.ph{width:390px;height:844px;background:linear-gradient(#2a1030,#12060f);border-radius:18px;overflow:hidden;position:relative}
+h1{color:#ffc34d;font:900 22px system-ui;letter-spacing:1.5px;text-align:center;margin:0;padding:18px 0 10px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 12px}
+.c{background:#ffffff14;border:2px solid #fff3;border-radius:12px;position:relative;height:376px;overflow:hidden}
+.c svg{display:block;width:100%;height:296px}
+.lab{position:absolute;left:8px;top:8px;width:30px;height:30px;border-radius:50%;background:#ffc34d;color:#1a0716;font:900 18px/30px system-ui;text-align:center}
+.n{color:#fff;font:900 19px system-ui;text-align:center;letter-spacing:1px;margin-top:4px}
+.k{color:#ffc34d;font:700 12px system-ui;text-align:center;margin-top:1px}
+.t{color:#fffc;font:500 11px system-ui;text-align:center;margin-top:3px;padding:0 6px}
+</style>
+<div class="ph"><h1>207 SHOGUN</h1><div class="g" id="g"></div></div>
+<script>
+const V=[
+ {l:'A',k:'붉은 갑옷 · 초승달',t:'붉은 옻칠 갑옷, 금빛 초승달 투구 장식',a:'#b3261e',a2:'#7d1712',lace:'#f2c14e',cloth:'#2b2f4a',crest:'moon',mask:0},
+ {l:'B',k:'검은 갑옷 · 뿔 장식',t:'검은 갑옷에 금색 끈, 큰 뿔 장식과 면갑',a:'#25262c',a2:'#121317',lace:'#e0a52e',cloth:'#6b1420',crest:'horn',mask:1},
+ {l:'C',k:'남색 갑옷 · 해 장식',t:'남색 갑옷 위에 소매 없는 겉옷(진바오리)',a:'#27408b',a2:'#172a61',lace:'#e8e2d0',cloth:'#3a3a3a',crest:'sun',mask:0,coat:'#c9a13a'},
+ {l:'D',k:'흰 갑옷 · 사슴뿔',t:'흰 갑옷에 붉은 끈, 사슴뿔 장식과 면갑',a:'#e9e4d6',a2:'#b9b29f',lace:'#c0271f',cloth:'#1f3b33',crest:'antler',mask:1}];
+function plates(x,y,w,h,n,v,flare){let s='';for(let i=0;i<n;i++){const yy=y+i*h/n,e=flare*i;s+=`<path d="M${x-e} ${yy} l${w+2*e} 0 l${flare} ${h/n} l${-(w+2*e+2*flare)} 0z" fill="${i%2?v.a2:v.a}"/><path d="M${x-e+3} ${yy+h/n-2.5} l${w+2*e-6} 0" stroke="${v.lace}" stroke-width="1.6" stroke-dasharray="3 3"/>`}return s}
+function fig(v,i){const G='#e6b422';let s=`<svg viewBox="0 0 180 296"><ellipse cx="90" cy="284" rx="58" ry="8" fill="#0006"/>`;
+ // 다리(하카마 + 정강이 보호대 + 신)
+ s+=`<path d="M62 196 l26 0 l0 44 l-24 0z" fill="${v.cloth}"/><path d="M92 196 l26 0 l-2 44 l-24 0z" fill="${v.cloth}"/>`;
+ s+=`<path d="M64 238 l22 0 l-1 34 l-19 0z" fill="${v.a2}"/><path d="M94 238 l22 0 l-2 34 l-19 0z" fill="${v.a2}"/><path d="M68 244 l0 26 M75 244 l0 26 M82 244 l0 26 M98 244 l0 26 M105 244 l0 26 M112 244 l0 26" stroke="${v.lace}" stroke-width="1.2"/>`;
+ s+=`<path d="M58 272 l30 0 l0 10 l-34 0z" fill="#1a1a1a"/><path d="M92 272 l28 0 l6 10 l-34 0z" fill="#1a1a1a"/>`;
+ // 팔
+ s+=`<path d="M40 118 l14 0 l2 56 l-16 0z" fill="${v.cloth}"/><path d="M126 118 l14 0 l0 56 l-16 0z" fill="${v.cloth}"/><path d="M39 150 l18 0 l-1 30 l-16 0z" fill="${v.a2}"/><path d="M123 150 l18 0 l-1 30 l-16 0z" fill="${v.a2}"/><circle cx="48" cy="186" r="8" fill="#e2b48a"/><circle cx="132" cy="186" r="8" fill="#e2b48a"/>`;
+ // 겉옷(뒤)
+ if(v.coat)s+=`<path d="M52 84 l76 0 l12 132 l-100 0z" fill="${v.coat}"/>`;
+ // 허리 아래 판(쿠사즈리)
+ s+=plates(60,172,26,44,4,v,1.5)+plates(94,172,26,44,4,v,1.5);
+ // 몸통
+ s+=`<path d="M58 84 l64 0 l4 60 l-6 32 l-60 0 l-6 -32z" fill="${v.a}"/>`;
+ for(let y=98;y<172;y+=12)s+=`<path d="M58 ${y} l64 0" stroke="${v.lace}" stroke-width="1.8" stroke-dasharray="4 3"/>`;
+ s+=`<path d="M56 166 l68 0 l0 9 l-68 0z" fill="${v.cloth}"/><circle cx="90" cy="118" r="9" fill="none" stroke="${G}" stroke-width="2.5"/><path d="M84 118 l12 0 M90 112 l0 12" stroke="${G}" stroke-width="2"/>`;
+ if(v.coat)s+=`<path d="M52 84 l14 0 l-6 132 l-20 0z" fill="${v.coat}"/><path d="M128 84 l-14 0 l6 132 l20 0z" fill="${v.coat}"/><path d="M66 84 l-6 132 M114 84 l6 132" stroke="#7a5a12" stroke-width="2"/>`;
+ // 어깨 판(소데)
+ s+=plates(30,86,26,46,4,v,.8)+plates(124,86,26,46,4,v,.8);
+ // 칼
+ s+=`<path d="M52 170 l-34 34" stroke="#111" stroke-width="5" stroke-linecap="round"/><path d="M60 162 l-10 10" stroke="${v.lace}" stroke-width="5" stroke-linecap="round"/><circle cx="51" cy="171" r="4.5" fill="${G}"/>`;
+ // 목·얼굴
+ s+=`<path d="M80 70 l20 0 l2 16 l-24 0z" fill="#c99872"/><path d="M72 40 q18 -8 36 0 l0 22 q-18 18 -36 0z" fill="#e2b48a"/>`;
+ if(v.mask)s+=`<path d="M72 54 q18 6 36 0 l0 10 q-18 18 -36 0z" fill="${v.a2}"/><path d="M80 66 l20 0" stroke="${G}" stroke-width="1.6"/><path d="M84 58 l-6 -3 M96 58 l6 -3" stroke="${v.lace}" stroke-width="1.5"/>`;
+ else s+=`<path d="M82 66 q8 4 16 0" stroke="#5a3a25" stroke-width="1.6" fill="none"/><path d="M80 61 q10 5 20 0 l0 3 q-10 5 -20 0z" fill="#2a1a12"/>`;
+ s+=`<path d="M77 49 l9 2 M103 49 l-9 2" stroke="#2a1a12" stroke-width="2.4" stroke-linecap="round"/><circle cx="82" cy="54" r="1.8" fill="#111"/><circle cx="98" cy="54" r="1.8" fill="#111"/>`;
+ // 투구: 목 가리개 → 사발 → 옆 날개 → 챙
+ s+=`<path d="M60 40 l60 0 l14 34 l-22 -4 l-6 -26 l-32 0 l-6 26 l-22 4z" fill="${v.a}"/><path d="M52 62 l20 -3 M128 62 l-20 -3 M56 52 l16 -2 M124 52 l-16 -2" stroke="${v.lace}" stroke-width="1.6" stroke-dasharray="3 3"/>`;
+ s+=`<path d="M64 42 q0 -30 26 -30 q26 0 26 30z" fill="${v.a2}"/><path d="M90 12 l0 30 M77 15 l-5 27 M103 15 l5 27" stroke="${G}" stroke-width="1.4"/>`;
+ s+=`<path d="M60 40 l-12 -12 l4 16z M120 40 l12 -12 l-4 16z" fill="${v.a}" stroke="${G}" stroke-width="1.2"/><path d="M62 40 l56 0 l-4 6 l-48 0z" fill="${G}"/>`;
+ const c=v.crest;
+ if(c=='moon')s+=`<path d="M62 14 q28 30 56 0 q-28 16 -56 0z" fill="${G}"/>`;
+ if(c=='horn')s+=`<path d="M84 34 q-26 -8 -30 -34 q10 22 34 26z M96 34 q26 -8 30 -34 q-10 22 -34 26z" fill="${G}"/><circle cx="90" cy="33" r="5" fill="${G}"/>`;
+ if(c=='sun')s+=`<circle cx="90" cy="14" r="13" fill="${G}"/><circle cx="90" cy="14" r="8" fill="#c0271f"/>`;
+ if(c=='antler')s+=`<path d="M82 34 q-10 -12 -14 -32 M72 16 l-12 -6 M76 24 l-12 0 M98 34 q10 -12 14 -32 M108 16 l12 -6 M104 24 l12 0" stroke="${G}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+ return s+'</svg>'}
+g.innerHTML=V.map((v,i)=>`<div class="c"><div class="lab">${v.l}</div>${fig(v,i)}<div class="n">SHOGUN</div><div class="k">${v.k}</div><div class="t">${v.t}</div></div>`).join('');
+</script>

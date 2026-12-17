@@ -1,0 +1,76 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=390">
+<title>서초우성5차 시안</title>
+<style>
+body{margin:0;background:#1d2128;color:#eee;font:14px/1.4 sans-serif;width:390px}
+h1{font-size:17px;margin:10px 12px 4px}.s{font-size:12px;color:#aab;margin:0 12px 8px}
+.ref{margin:0 12px 10px;position:relative}.ref img{width:366px;border-radius:6px;display:block}
+.ref b{position:absolute;left:6px;top:6px;background:#000a;padding:2px 6px;border-radius:4px;font-size:12px}
+.c{margin:0 12px 12px;background:#2a303a;border-radius:8px;overflow:hidden}
+.c h2{font-size:15px;margin:0;padding:8px 10px 2px}.c p{margin:0;padding:0 10px 8px;font-size:12px;color:#c8ccd4}
+canvas{display:block;width:366px;height:330px}
+</style></head><body>
+<h1>서초우성5차 시안 (서초대로74길 30)</h1>
+<div class="s">1998년, 2개 동(501·502), 19~23층 복도식, 408세대. 게임 자리: 강남역 남서쪽, 서초대로74길 서쪽의 긴 건물(지금 회색 상자, 높이 64m)</div>
+<div class="ref"><img src="seoul_woosung_ref.jpg"><b>실제 사진(네이버 단지 사진, 2017)</b></div>
+<div class="c"><h2>1. 사진 그대로</h2><p>흰 벽·옅은 회색 띠, 끝벽에 분홍 판 2장과 흰 꽃, 검은 "우성5차"·"502", 긴 벽은 복도 난간 줄과 실외기, 1층 붉은 벽돌 담</p><canvas id="c1" width="732" height="660"></canvas></div>
+<div class="c"><h2>2. 단순하게(가벼움)</h2><p>1번에서 꽃·실외기·벽돌 담을 빼고 분홍 판과 글자만. 휴대폰에서 가장 가벼움</p><canvas id="c2" width="732" height="660"></canvas></div>
+<div class="c"><h2>3. 두 동으로 나눔</h2><p>1번 모양을 501동(뒤, 23층)·502동(앞, 19층) 둘로 쪼개고 옥상 기계실 상자를 얹음</p><canvas id="c3" width="732" height="660"></canvas></div>
+<div class="c"><h2>4. 1번 + 밤 불빛</h2><p>1번과 같고, 밤에는 복도 등이 층마다 줄로 켜지고 창 일부가 노랗게 켜짐(낮 모습은 1번)</p><canvas id="c4" width="732" height="660"></canvas></div>
+<script>
+// 축측 그림: 끝벽(왼쪽, 정면) + 긴 벽(오른쪽으로 멀어짐). 단위 m → 픽셀
+function draw(id,o){const cv=document.getElementById(id),x=cv.getContext('2d');const W=cv.width,H=cv.height;
+  const night=!!o.night;
+  const sky=x.createLinearGradient(0,0,0,H);if(night){sky.addColorStop(0,'#0b1430');sky.addColorStop(1,'#26304a')}else{sky.addColorStop(0,'#8fb3d9');sky.addColorStop(1,'#dfe9f2')}
+  x.fillStyle=sky;x.fillRect(0,0,W,H);
+  const gy=600,S=8.2;                 // 바닥선, m당 픽셀
+  x.fillStyle=night?'#2b2b30':'#8a8a88';x.fillRect(0,gy,W,H-gy);x.fillStyle=night?'#3a3a40':'#b9b6ae';x.fillRect(0,gy,W,14);
+  const blds=o.split?[{ex:120,len:34,fl:19,num:'502'},{ex:120+16*S*0+0,len:52,fl:23,num:'501',off:40}]:[{ex:120,len:90,fl:22,num:'502'}];
+  // 뒤 동부터 그림
+  const list=o.split?[{ex:120,depth0:40,len:50,fl:23,num:'501'},{ex:120,depth0:0,len:36,fl:19,num:'502'}]:[{ex:120,depth0:0,len:90,fl:22,num:'502'}];
+  for(const b of list)slab(x,b,o,gy,S,night);
+  // 전봇대(사진처럼)
+  x.fillStyle=night?'#222':'#5a5650';x.fillRect(84,150,9,gy-150);x.fillRect(60,190,60,5);x.fillRect(62,215,55,4);
+}
+function slab(x,b,o,gy,S,night){
+  const fh=2.85,Hm=b.fl*fh,ew=16;            // 층높이, 끝벽 폭 16m
+  const kx=.62,ky=-.30;                      // 긴 벽 방향(오른쪽 위로 멀어짐) m당 비율
+  const shrink=d=>1-d/260;                   // 멀어질수록 작게
+  const P=(u,d,h)=>{const s=shrink(d);return [b.ex+u*S*s+d*S*kx, gy+d*S*ky*.35-h*S*s]};  // u:끝벽 가로, d:깊이, h:높이
+  const d0=b.depth0,d1=b.depth0+b.len;
+  const wall=night?'#9aa0ad':'#f1f0ec',side=night?'#7d8391':'#dcdbd6',band=night?'#8a909c':'#c9cbcd';
+  // 긴 벽(복도 쪽)
+  const quad=(a,b2,c,d,f)=>{x.beginPath();x.moveTo(...a);x.lineTo(...b2);x.lineTo(...c);x.lineTo(...d);x.closePath();x.fillStyle=f;x.fill()};
+  quad(P(ew,d0,0),P(ew,d1,0),P(ew,d1,Hm),P(ew,d0,Hm),side);
+  // 층마다 복도 난간 줄 + 창 + 실외기
+  for(let f=0;f<b.fl;f++){const h=f*fh;
+    if(f>0){x.strokeStyle=night?'#cfd3db':'#b4b7bb';x.lineWidth=2;x.beginPath();x.moveTo(...P(ew,d0,h+1.0));x.lineTo(...P(ew,d1,h+1.0));x.stroke()}
+    for(let d=d0+2;d<d1-1;d+=4.2){const lit=night&&((d*7+f*13)%5<1.2);const a=P(ew,d,h+1.25),c=P(ew,d+2.4,h+2.4);
+      x.fillStyle=lit?'#ffd479':(night?'#3d4b66':'#6f8aa3');x.fillRect(a[0],c[1],Math.max(2,c[0]-a[0]),a[1]-c[1]);
+      if(o.detail&&!night&&(f+Math.round(d))%3===0){const q=P(ew,d+3.0,h+1.3);x.fillStyle='#e6e6e2';x.fillRect(q[0],q[1]-6,6,5)}}
+    if(night&&o.night){x.strokeStyle='rgba(255,236,170,.85)';x.lineWidth=2.2;x.beginPath();x.moveTo(...P(ew,d0,h+2.6));x.lineTo(...P(ew,d1,h+2.6));x.stroke()}
+  }
+  // 옥상
+  quad(P(0,d0,Hm),P(ew,d0,Hm),P(ew,d1,Hm),P(0,d1,Hm),night?'#6b707b':'#c4c3bd');
+  if(o.roof){for(const dd of [d0+4,d1-10]){const a=P(3,dd,Hm),c=P(12,dd+6,Hm+4);x.fillStyle=night?'#868b96':'#e2e1dc';x.fillRect(a[0],c[1],c[0]-a[0],a[1]-c[1])}}
+  // 끝벽(정면)
+  const A=P(0,d0,0),B=P(ew,d0,Hm);x.fillStyle=wall;x.fillRect(A[0],B[1],B[0]-A[0],A[1]-B[1]);
+  const ex0=A[0],ex1=B[0],top=B[1],bot=A[1],hpx=bot-top,Y=hm=>bot-hm/Hm*hpx;
+  // 끝벽 양옆 회색 기둥 띠(사진의 옅은 회색)
+  x.fillStyle=band;x.fillRect(ex0,top,6,hpx);x.fillRect(ex1-6,top,6,hpx);
+  // 분홍 판 2장(위쪽 2/3 지점, 아래쪽 1/3 지점)
+  const pink=night?'#a98a82':'#e6b6a5';
+  x.fillStyle=pink;x.fillRect(ex0+8,Y(Hm*.80),ex1-ex0-16,Y(Hm*.70)-Y(Hm*.80));x.fillRect(ex0+8,Y(Hm*.60),ex1-ex0-16,Y(Hm*.50)-Y(Hm*.60));
+  if(o.flower){x.fillStyle='#fff';const fx=ex0+(ex1-ex0)*.35,fy=Y(Hm*.56);for(let i=0;i<5;i++){const a=i/5*6.283;x.beginPath();x.ellipse(fx+Math.cos(a)*7,fy+Math.sin(a)*7,5,3,a,0,6.283);x.fill()}
+    x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.moveTo(fx,fy);x.quadraticCurveTo(fx+20,fy+10,fx+38,fy-14);x.stroke();x.beginPath();x.arc(fx+38,fy-16,4,0,6.283);x.fill()}
+  // 글자: "우성5차" 세로(위쪽), 동 번호
+  x.fillStyle=night?'#f4f4f4':'#222';x.font='bold 19px sans-serif';x.textAlign='center';
+  const cx=(ex0+ex1)/2;if(b.num==='502'||o.split){['우','성','5','차'].forEach((ch,i)=>x.fillText(ch,cx+6,Y(Hm*.97)+i*20))}
+  x.font='bold 24px sans-serif';x.fillText(b.num,cx,Y(Hm*.64));x.font='bold 20px sans-serif';x.fillText(b.num,cx,Y(Hm*.12));
+  // 1층 담
+  if(o.wall){x.fillStyle=night?'#5a3a32':'#9c4f3c';x.fillRect(ex0-30,bot-22,ex1-ex0+60,22);x.strokeStyle='#e8e8e8';x.lineWidth=1;for(let i=ex0-30;i<ex1+30;i+=8){x.beginPath();x.moveTo(i,bot-34);x.lineTo(i,bot-22);x.stroke()}}
+}
+draw('c1',{detail:1,flower:1,wall:1});
+draw('c2',{});
+draw('c3',{detail:1,flower:1,wall:1,split:1,roof:1});
+draw('c4',{detail:1,flower:1,wall:1,night:1});
+</script></body></html>

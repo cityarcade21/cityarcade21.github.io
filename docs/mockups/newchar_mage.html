@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;width:390px;background:#1a1030;color:#fff;font-family:system-ui,'Noto Sans KR',sans-serif}
+h1{font-size:15px;margin:0;padding:14px 12px 2px}p.s{font-size:11px;color:#b9a9d9;margin:0;padding:0 12px 8px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 10px 12px}
+.c{border:2px solid #4a3a6a;border-radius:10px;background:linear-gradient(#22143c,#140a26);text-align:center;padding-bottom:8px;position:relative}
+.n{position:absolute;left:8px;top:6px;width:24px;height:24px;border-radius:50%;background:#ff4fa3;color:#140a26;font-weight:900;line-height:24px}
+.nm{font-weight:900;font-size:17px;letter-spacing:1px}.t{font-size:11px;color:#b9a9d9}.d{font-size:10.5px;color:#e6dcff;padding:4px 8px 0;line-height:1.35}
+</style></head><body>
+<h1>새 인물 후보 4개 — 오리지널 마법사</h1><p class="s">이름·옷·머리 모두 새로 지은 인물입니다. 번호로 골라 주세요.</p>
+<div class="g" id="g"></div>
+<script>
+const C=[
+{nm:'EMBER',tag:'Drives on sparks',d:'검은 단발 · 진홍 봄버 재킷 · 주황 불씨',skin:'#f0c9a8',hair:'#17131c',top:'#b3122e',top2:'#7d0c20',pants:'#1c1a24',shoe:'#eee',glow:'#ff9a2e',style:'bob',wear:'jacket'},
+{nm:'ROUGE',tag:'Reads the wind',d:'은빛 땋은 머리 · 와인색 두건 망토 · 보라 빛',skin:'#e9bfa0',hair:'#d9dbe6',top:'#5e1030',top2:'#3d0a20',pants:'#2a1a2e',shoe:'#3a2030',glow:'#b56bff',style:'braid',wear:'cloak'},
+{nm:'CINDER',tag:'Street spell runner',d:'모자·빨간 후드티·운동화 · 청록 룬 카드',skin:'#c98f66',hair:'#3a2418',top:'#d42a2a',top2:'#a31c1c',pants:'#2b3040',shoe:'#fff',glow:'#35e0c8',style:'cap',wear:'hoodie'},
+{nm:'VERMIL',tag:'Bends the road',d:'흰 짧은 머리 · 빨간 레이싱 슈트 · 분홍 고리',skin:'#8a5a3c',hair:'#f4f1ea',top:'#c8102e',top2:'#16131a',pants:'#c8102e',shoe:'#16131a',glow:'#ff5fc0',style:'short',wear:'suit'}];
+function fig(o,i){const g=`g${i}`;let s=`<svg viewBox="0 0 180 330" width="100%"><defs><radialGradient id="${g}"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="${o.glow}"/><stop offset="1" stop-color="${o.glow}" stop-opacity="0"/></radialGradient></defs>`;
+if(o.wear==='cloak')s+=`<path d="M58 92 Q90 78 122 92 L138 262 Q90 280 42 262Z" fill="${o.top2}"/>`;
+if(o.style==='braid')s+=`<path d="M70 50 Q60 90 66 108 L74 106 Q70 80 78 56Z" fill="${o.hair}"/>`;
+/* 다리 */s+=`<rect x="71" y="188" width="17" height="118" rx="8" fill="${o.pants}"/><rect x="92" y="188" width="17" height="118" rx="8" fill="${o.pants}"/><rect x="67" y="300" width="23" height="12" rx="6" fill="${o.shoe}"/><rect x="90" y="300" width="23" height="12" rx="6" fill="${o.shoe}"/>`;
+/* 왼팔 */s+=`<rect x="52" y="98" width="15" height="84" rx="7.5" fill="${o.top}" transform="rotate(6 60 98)"/><circle cx="52" cy="186" r="7" fill="${o.skin}"/>`;
+/* 몸통 */s+=`<path d="M62 100 Q62 90 76 90 L104 90 Q118 90 118 100 L108 150 L112 196 L68 196 L72 150Z" fill="${o.top}"/>`;
+if(o.wear==='jacket')s+=`<path d="M84 90 L90 130 L96 90Z" fill="#f3f3f3"/><rect x="68" y="186" width="44" height="10" fill="${o.top2}"/><line x1="90" y1="130" x2="90" y2="186" stroke="${o.top2}" stroke-width="2"/>`;
+if(o.wear==='hoodie')s+=`<path d="M72 92 Q90 108 108 92 L104 84 L76 84Z" fill="${o.top2}"/><rect x="76" y="150" width="28" height="22" rx="6" fill="${o.top2}"/><rect x="68" y="188" width="44" height="8" fill="${o.top2}"/>`;
+if(o.wear==='suit')s+=`<path d="M62 100 L74 96 L80 196 L68 196 L72 150Z" fill="${o.top2}"/><path d="M118 100 L106 96 L100 196 L112 196 L108 150Z" fill="${o.top2}"/><rect x="71" y="240" width="17" height="8" fill="${o.top2}"/><rect x="92" y="240" width="17" height="8" fill="${o.top2}"/><line x1="90" y1="92" x2="90" y2="196" stroke="#fff" stroke-width="1.5"/>`;
+if(o.wear==='cloak')s+=`<path d="M62 100 Q90 120 118 100 L118 94 Q90 84 62 94Z" fill="${o.top2}"/><circle cx="90" cy="106" r="5" fill="#e3b54a"/><rect x="70" y="150" width="40" height="6" fill="#e3b54a"/>`;
+/* 오른팔(들어 올림) */s+=`<rect x="112" y="96" width="15" height="52" rx="7.5" fill="${o.top}" transform="rotate(-38 119 100)"/><rect x="140" y="92" width="13" height="44" rx="6.5" fill="${o.top}" transform="rotate(-150 146 132)"/><circle cx="158" cy="92" r="7" fill="${o.skin}"/>`;
+/* 마법 */s+=`<circle cx="158" cy="78" r="30" fill="url(#${g})" opacity=".95"/>`;
+if(o.nm==='CINDER')s+=[[-14,-8,-12],[4,-22,8],[18,-4,20]].map(a=>`<rect x="${152+a[0]}" y="${66+a[1]}" width="11" height="15" rx="2" fill="#0d2b2a" stroke="${o.glow}" stroke-width="1.5" transform="rotate(${a[2]} ${158+a[0]} ${74+a[1]})"/>`).join('');
+else if(o.nm==='VERMIL')s+=`<ellipse cx="158" cy="78" rx="20" ry="7" fill="none" stroke="${o.glow}" stroke-width="2"/><ellipse cx="158" cy="78" rx="12" ry="19" fill="none" stroke="#fff" stroke-width="1.2" opacity=".8"/>`;
+else s+=[[-16,-10],[12,-20],[20,6],[-6,-28],[2,14]].map(a=>`<circle cx="${158+a[0]}" cy="${78+a[1]}" r="2.2" fill="#fff"/>`).join('');
+/* 목·머리 */s+=`<rect x="84" y="76" width="12" height="16" fill="${o.skin}"/>`;
+if(o.style==='bob')s+=`<path d="M64 62 Q62 30 90 30 Q118 30 116 62 L116 80 L106 80 L106 56 L74 56 L74 80 L64 80Z" fill="${o.hair}"/>`;
+if(o.wear==='cloak')s+=`<path d="M62 70 Q58 26 90 24 Q122 26 118 70 L110 84 L110 56 Q90 40 70 56 L70 84Z" fill="${o.top2}"/>`;
+s+=`<circle cx="90" cy="60" r="21" fill="${o.skin}"/>`;
+if(o.style==='bob')s+=`<path d="M69 58 Q72 38 90 38 Q108 38 111 58 Q100 46 69 58Z" fill="${o.hair}"/>`;
+if(o.style==='braid')s+=`<path d="M70 56 Q76 40 96 42 Q108 44 110 56 Q96 46 70 56Z" fill="${o.hair}"/>`;
+if(o.style==='short')s+=`<path d="M69 56 Q68 36 90 36 Q112 36 111 56 Q104 46 90 46 Q76 46 69 56Z" fill="${o.hair}"/>`;
+if(o.style==='cap')s+=`<path d="M70 62 L70 74 Q66 74 66 60Z M110 62 L110 74 Q114 74 114 60Z" fill="${o.hair}"/><path d="M68 54 Q68 34 90 34 Q112 34 112 54Z" fill="#16131a"/><path d="M68 54 L122 54 Q122 48 108 48 L68 50Z" fill="#16131a"/><rect x="84" y="40" width="12" height="8" rx="2" fill="${o.glow}"/>`;
+s+=`<circle cx="82" cy="62" r="2.6" fill="#1a1020"/><circle cx="98" cy="62" r="2.6" fill="#1a1020"/><path d="M77 56 h9 M94 56 h9" stroke="#1a1020" stroke-width="1.2"/><circle cx="77" cy="69" r="3" fill="#ff7a8a" opacity=".35"/><circle cx="103" cy="69" r="3" fill="#ff7a8a" opacity=".35"/>`;
+return s+'</svg>'}
+document.getElementById('g').innerHTML=C.map((o,i)=>`<div class="c"><div class="n">${i+1}</div>${fig(o,i)}<div class="nm">${o.nm}</div><div class="t">${o.tag}</div><div class="d">${o.d}</div></div>`).join('');
+</script></body></html>

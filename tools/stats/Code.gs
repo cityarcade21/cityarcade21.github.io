@@ -2,20 +2,29 @@
 // 쓰는 법: docs/STATS.md 참고. 시트의 확장 프로그램 > Apps Script에 이 코드를 통째로 붙여 넣고,
 // ADMIN_KEY를 아무도 모르는 긴 글자로 바꾼 뒤 웹 앱으로 배포한다(실행: 나, 액세스: 모든 사용자).
 // 저장소에는 키를 넣지 않는다(공개 저장소이므로).
+// 키는 처음 한 번 넣으면 스크립트 속성(ADMIN_KEY)에 저장된다. 그 뒤로 이 코드를 새로 붙여 넣어
+// 아래 줄이 'PUT_ADMIN_KEY_HERE'로 돌아가도 저장된 키가 그대로 쓰인다(2026-12-11 사용자 요청).
 const ADMIN_KEY = 'PUT_ADMIN_KEY_HERE';
+function adminKey_() {
+  const pr = PropertiesService.getScriptProperties(), saved = pr.getProperty('ADMIN_KEY');
+  if (ADMIN_KEY && ADMIN_KEY !== 'PUT_ADMIN_KEY_HERE') { if (saved !== ADMIN_KEY) pr.setProperty('ADMIN_KEY', ADMIN_KEY); return ADMIN_KEY; }
+  return saved || '';
+}
+function keyOk_(e) { const k = adminKey_(); return !!(k && e.parameter.key && e.parameter.key === k); }
 
 // 시트 두 장. 파이어베이스로 옮길 때 players/{pid}, sessions/{sid} 문서로 그대로 옮기면 된다
 // 열은 뒤에만 더한다(앞 열 순서를 바꾸면 예전 줄이 어긋난다). 2026-12-04: 접속 환경·경로·플레이 내용·방문·클로드 테스트(test) 추가
 const COLS = {
   players:  ['pid','name','country','age','device','lang','firstSeen','lastSeen','sessions','playSec','bestCash',
-             'browser','screen','tz','ref','test'],
+             'browser','screen','tz','ref','test','char','admin'],
   sessions: ['sid','pid','city','device','version','startedAt','updatedAt','playSec','cashStart','cashEnd','earned',
              'browser','screen','orient','tz','localHour','ref','jobs','jobsDelivery','jobsWalk','jobsRace','jobsEscape','jobsOther',
-             'busted','maxStars','distKm','goal','test'],
-  visits:   ['visId','vid','pid','city','version','at','updatedAt','stage','staySec','device','browser','screen','orient','tz','lang','ref','test'],
+             'busted','maxStars','distKm','goal','test','char'],
+  visits:   ['visId','vid','pid','city','version','at','updatedAt','stage','staySec','device','browser','screen','orient','tz','lang','ref','test','ev'],
 };
 const STAGES = ['title','signup','started'];
 const AGES = ['u14','14-19','20s','30s','40s','50+'];
+const CHARS = ['kay','jack'];   // 고른 캐릭터(2026-12-07). 캐릭터를 늘리면 여기에도 더한다
 
 function sheet_(name) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -57,6 +66,7 @@ function env_(o, d) {
 function doPost(e) {
   let d;
   try { d = JSON.parse(e.postData.contents); } catch (err) { return out_({ ok: false }); }
+  if (d.test) return out_({ ok: true });   // 클로드 테스트 기록은 저장하지 않는다(2026-12-13 사용자 선택, 시트가 시험 기록으로 가득 찼음)
   if (d.type === 'visit') return visit_(d);
   const pid = id_(d.pid);
   if (!pid || tooMany_(pid)) return out_({ ok: false });
@@ -71,7 +81,7 @@ function doPost(e) {
     if (d.type === 'player') {
       const name = txt_(d.name, 16), country = /^[A-Z]{2}$/.test(d.country) ? d.country : '', age = AGES.indexOf(d.age) >= 0 ? d.age : '';
       if (!name) return out_({ ok: false });   // 닉네임만 필수
-      p.name = name; p.country = country; p.age = age;
+      p.name = name; p.country = country; p.age = age; p.char = CHARS.indexOf(d.char) >= 0 ? d.char : '';
       env_(p, d); p.lang = txt_(d.lang, 12);
       write_(P, 'players', pr, p);
       return out_({ ok: true });
@@ -87,7 +97,7 @@ function doPost(e) {
       s.city = txt_(d.city, 20); s.version = txt_(d.version, 10); env_(s, d);
       s.orient = d.orient === 'landscape' ? 'landscape' : 'portrait'; s.localHour = num_(d.localHour, 23);
       ['jobs','jobsDelivery','jobsWalk','jobsRace','jobsEscape','jobsOther','busted'].forEach(k => s[k] = num_(d[k], 9999));
-      s.maxStars = num_(d.maxStars, 5); s.distKm = Math.max(0, Math.min(99999, Number(d.distKm) || 0)); s.goal = d.goal ? 1 : 0;
+      s.maxStars = num_(d.maxStars, 5); s.distKm = Math.max(0, Math.min(99999, Number(d.distKm) || 0)); s.goal = d.goal ? 1 : 0; s.char = CHARS.indexOf(d.char) >= 0 ? d.char : '';
       s.updatedAt = now; s.playSec = Math.max(before, play);
       s.cashEnd = num_(d.cash, 1e9); s.earned = Math.max(0, s.cashEnd - (Number(s.cashStart) || 0));
       write_(S, 'sessions', sr, s);
@@ -115,6 +125,7 @@ function visit_(d) {
     v.updatedAt = now; v.pid = id_(d.pid) || v.pid || ''; v.city = txt_(d.city, 20); v.version = txt_(d.version, 10);
     const st = STAGES.indexOf(d.stage);   // 단계는 앞으로만(title → signup → started)
     if (st > STAGES.indexOf(String(v.stage))) v.stage = d.stage; else if (!v.stage) v.stage = 'title';
+    if (d.ev) v.ev = String(d.ev).replace(/[^a-z_0-9@.,]/g, '').slice(0, 200);
     v.staySec = Math.max(Number(v.staySec) || 0, num_(d.staySec, 86400));
     env_(v, d); v.orient = d.orient === 'landscape' ? 'landscape' : 'portrait'; v.lang = txt_(d.lang, 12);
     write_(V, 'visits', r, v);
@@ -124,7 +135,27 @@ function visit_(d) {
 
 // 관리자 페이지가 읽어 가는 곳. 키가 맞아야만 준다
 function doGet(e) {
-  if (!e.parameter.key || ADMIN_KEY === 'PUT_ADMIN_KEY_HERE' || e.parameter.key !== ADMIN_KEY) return out_({ ok: false, error: 'key' });
+  // 게임이 "이 플레이어가 관리자인가"만 묻는다(키 없이, 참/거짓만 돌려줌). 관리자는 옷 변경 메뉴가 보인다(2026-12-10)
+  if (e.parameter.act === 'me') {
+    const pid = id_(e.parameter.pid);
+    if (!pid) return out_({ ok: true, admin: false });
+    const P = sheet_('players'), r = findRow_(P, pid);
+    return out_({ ok: true, admin: !!(r && Number(read_(P, r).admin) === 1) });
+  }
+  // 관리자 페이지가 플레이어를 관리자로 지정·해제한다(키 필요)
+  if (e.parameter.act === 'setAdmin') {
+    if (!keyOk_(e)) return out_({ ok: false, error: 'key' });
+    const pid = id_(e.parameter.pid), lock = LockService.getScriptLock();
+    if (!pid) return out_({ ok: false });
+    lock.waitLock(10000);
+    try {
+      const P = sheet_('players'), r = findRow_(P, pid);
+      if (!r) return out_({ ok: false });
+      const p = read_(P, r); p.admin = e.parameter.v === '1' ? 1 : ''; write_(P, 'players', r, p);
+      return out_({ ok: true, admin: p.admin === 1 });
+    } finally { lock.releaseLock(); }
+  }
+  if (!keyOk_(e)) return out_({ ok: false, error: 'key' });
   const rows = name => {
     const sh = sheet_(name), last = sh.getLastRow();
     if (last < 2) return [];

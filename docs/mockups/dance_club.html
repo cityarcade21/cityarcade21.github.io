@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>dance club A-D</title>
+<link href="https://fonts.googleapis.com/css2?family=Monoton&family=Bungee&family=Limelight&family=Josefin+Sans:wght@600;700&family=Audiowide&family=Orbitron:wght@600;800&family=Pacifico&family=Righteous&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#111;color:#fff;padding:24px;width:max-content;font-family:Arial}
+.grid{display:grid;grid-template-columns:repeat(4,390px);gap:24px}
+.tag{font:700 30px Arial;color:#ffd84a;text-align:center;margin-bottom:8px}
+.ph{width:390px;height:844px;position:relative;overflow:hidden;border-radius:28px}
+.abs{position:absolute}.c{position:absolute;left:0;right:0;text-align:center}
+img.g{position:absolute;object-fit:contain}
+/* 공통: 건물 */
+.wall{position:absolute;inset:0}
+.door{position:absolute;left:115px;width:160px;top:330px;height:300px;border-radius:80px 80px 0 0}
+.step{position:absolute;left:60px;right:60px;height:18px}
+.btn{position:absolute;left:55px;right:55px;height:62px;display:flex;align-items:center;justify-content:center}
+.rope{position:absolute;height:10px;border-radius:6px}
+.post{position:absolute;width:12px;height:80px;border-radius:4px}
+.meter{position:absolute;left:18px;right:18px;padding:12px 16px}
+.row{display:flex;justify-content:space-between;align-items:center;margin:4px 0}
+.bar{height:10px;border-radius:5px;overflow:hidden}.bar i{display:block;height:100%}
+</style></head><body>
+<div class="grid">
+<!-- ===== A NEON PINK ===== -->
+<div><div class="tag">A</div><div class="ph" style="background:#0d0610">
+ <div class="wall" style="background:repeating-linear-gradient(0deg,#2a1218 0 22px,#1a0a0e 22px 24px),#2a1218;"></div>
+ <div class="wall" style="background:repeating-linear-gradient(90deg,transparent 0 46px,#1a0a0e 46px 48px);opacity:.5"></div>
+ <div class="wall" style="background:radial-gradient(ellipse at 50% 22%,#ff2fa055,transparent 55%),linear-gradient(transparent 60%,#000c)"></div>
+ <div class="c" style="top:70px;font:400 58px Monoton;color:#ffd6f0;text-shadow:0 0 6px #fff,0 0 18px #ff2fa0,0 0 40px #ff2fa0,0 0 70px #ff2fa0">HIP<br>CLUB</div>
+ <div class="c" style="top:240px;font:400 17px Bungee;color:#7ff3ff;letter-spacing:3px;text-shadow:0 0 10px #36d6ff,0 0 24px #36d6ff">DANCE CONTEST</div>
+ <div class="door" style="background:linear-gradient(#3a0a22,#12040a);border:4px solid #ff2fa0;box-shadow:0 0 18px #ff2fa0,inset 0 0 30px #ff2fa055"></div>
+ <img class="g" src="../../img/chars/bess.webp" style="left:-8px;top:430px;height:330px">
+ <img class="g" src="../../img/chars/kay.webp" style="left:115px;top:410px;height:350px">
+ <img class="g" src="../../img/chars/ember.webp" style="left:228px;top:430px;height:330px">
+ <div class="btn" style="top:760px;font:400 24px Bungee;color:#fff;border-radius:32px;background:linear-gradient(#ff5fb8,#d81b7a);box-shadow:0 0 22px #ff2fa0">ENTER ▸</div>
+</div></div>
+
+<!-- ===== B GOLD DECO ===== -->
+<div><div class="tag">B</div><div class="ph" style="background:#0b0805">
+ <div class="wall" style="background:linear-gradient(90deg,#0b0805,#1c140a 50%,#0b0805)"></div>
+ <div class="wall" style="background:repeating-linear-gradient(90deg,transparent 0 38px,#d4a84a22 38px 40px)"></div>
+ <div class="abs" style="left:40px;right:40px;top:50px;height:190px;border:3px solid #d4a84a;border-radius:6px;box-shadow:0 0 20px #d4a84a55;background:#0b0805"></div>
+ <div class="c" style="top:76px;font:400 54px Limelight;color:#f3d58a;letter-spacing:4px;text-shadow:0 2px 0 #7a5a1a,0 0 20px #d4a84a88">HIP<br>CLUB</div>
+ <div class="c" style="top:200px;font:700 16px 'Josefin Sans';color:#d4a84a;letter-spacing:6px">· DANCE CONTEST ·</div>
+ <div class="door" style="border-radius:6px;background:repeating-linear-gradient(90deg,#1a1208 0 18px,#2a1d0c 18px 20px);border:4px solid #d4a84a"></div>
+ <div class="post" style="left:30px;top:600px;background:#d4a84a"></div><div class="post" style="right:30px;top:600px;background:#d4a84a"></div>
+ <div class="rope" style="left:36px;right:36px;top:615px;background:#a3122a;transform:skewY(0);box-shadow:0 3px 0 #5a0816"></div>
+ <img class="g" src="../../img/chars/bess.webp" style="left:-8px;top:430px;height:330px">
+ <img class="g" src="../../img/chars/kay.webp" style="left:115px;top:410px;height:350px">
+ <img class="g" src="../../img/chars/ember.webp" style="left:228px;top:430px;height:330px">
+ <div class="btn" style="top:760px;font:700 22px 'Josefin Sans';letter-spacing:6px;color:#1a1208;background:linear-gradient(#f3d58a,#c4943a);border-radius:4px;box-shadow:0 0 18px #d4a84a88">ENTER</div>
+</div></div>
+
+<!-- ===== C CYBER ===== -->
+<div><div class="tag">C</div><div class="ph" style="background:#05040f">
+ <div class="wall" style="background:linear-gradient(#0a0830,#05040f 70%)"></div>
+ <div class="wall" style="background:linear-gradient(transparent 62%,#36d6ff22 62% 62.3%,transparent 62.3%),repeating-linear-gradient(90deg,transparent 0 64px,#7a4bff18 64px 66px)"></div>
+ <div class="abs" style="left:0;right:0;top:300px;height:4px;background:linear-gradient(90deg,transparent,#36d6ff,#b04bff,transparent);box-shadow:0 0 16px #36d6ff"></div>
+ <div class="c" style="top:80px;font:400 60px Audiowide;color:#e8f6ff;letter-spacing:2px;text-shadow:0 0 14px #36d6ff,0 0 34px #7a4bff">HIP<br>CLUB</div>
+ <div class="c" style="top:245px;font:800 15px Orbitron;color:#b04bff;letter-spacing:5px">DANCE CONTEST</div>
+ <div class="door" style="border-radius:8px;background:linear-gradient(#120d3a,#05040f);border:3px solid #36d6ff;box-shadow:0 0 18px #36d6ff88"></div>
+ <img class="g" src="../../img/chars/bess.webp" style="left:-8px;top:430px;height:330px">
+ <img class="g" src="../../img/chars/kay.webp" style="left:115px;top:410px;height:350px">
+ <img class="g" src="../../img/chars/ember.webp" style="left:228px;top:430px;height:330px">
+ <div class="btn" style="top:760px;font:800 20px Orbitron;letter-spacing:4px;color:#e8f6ff;border:2px solid #36d6ff;background:#0a0830cc;clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%);box-shadow:inset 0 0 18px #36d6ff66">ENTER</div>
+</div></div>
+
+<!-- ===== D RETRO DISCO ===== -->
+<div><div class="tag">D</div><div class="ph" style="background:#1a0710">
+ <div class="wall" style="background:repeating-linear-gradient(180deg,#ff7a2a 0 26px,#ff3d6e 26px 52px,#b8287a 52px 78px,#5a1a6a 78px 104px);opacity:.28"></div>
+ <div class="wall" style="background:radial-gradient(circle at 50% 18%,#fff8 0 3px,transparent 4px),radial-gradient(ellipse at 50% 30%,#ff9a3a44,transparent 60%),linear-gradient(transparent 55%,#000c)"></div>
+ <div class="abs" style="left:165px;top:16px;width:60px;height:60px;border-radius:50%;background:repeating-conic-gradient(#ddd 0 10deg,#888 10deg 20deg);box-shadow:0 0 30px #fff8"></div>
+ <div class="c" style="top:96px;font:400 64px Pacifico;color:#ffe0a8;text-shadow:0 4px 0 #ff3d6e,0 8px 0 #b8287a">Hip Club</div>
+ <div class="c" style="top:200px;font:400 20px Righteous;color:#fff;letter-spacing:4px">DANCE CONTEST</div>
+ <div class="door" style="background:linear-gradient(#2a0a1a,#120408);border:5px solid #ffb04a;box-shadow:0 0 0 5px #ff3d6e"></div>
+ <img class="g" src="../../img/chars/bess.webp" style="left:-8px;top:430px;height:330px">
+ <img class="g" src="../../img/chars/kay.webp" style="left:115px;top:410px;height:350px">
+ <img class="g" src="../../img/chars/ember.webp" style="left:228px;top:430px;height:330px">
+ <div class="btn" style="top:760px;font:400 26px Righteous;color:#2a0a1a;background:linear-gradient(#ffd07a,#ff7a2a);border-radius:32px;box-shadow:0 5px 0 #b8287a">ENTER</div>
+</div></div>
+
+<!-- ===== 2줄: 춤 화면 ===== -->
+<div><div class="ph" style="background:radial-gradient(ellipse at 50% 40%,#5a1638,#12040a 70%)">
+ <div class="c" style="top:22px;font:400 20px Bungee;color:#7ff3ff;text-shadow:0 0 10px #36d6ff">KAY <span style="color:#ffd6f0">3/12</span></div>
+ <div class="c" style="top:52px;font:400 12px Bungee;color:#ffd6f0aa;letter-spacing:2px">COCKTAIL DRESS</div>
+ <img class="g" src="../../img/chars/kay.webp" style="left:80px;top:110px;height:480px">
+ <div class="meter" style="top:650px;border-radius:18px;background:#0008;border:2px solid #ff2fa0;box-shadow:0 0 16px #ff2fa066;font:400 14px Bungee">
+  <div class="row"><span>SPEED</span><span style="color:#7ff3ff">1.53</span></div><div class="bar" style="background:#fff2"><i style="width:43%;background:#36d6ff;box-shadow:0 0 8px #36d6ff"></i></div>
+  <div class="row" style="margin-top:8px"><span>BOUNCE</span><span style="color:#ff8fd0">0.62</span></div><div class="bar" style="background:#fff2"><i style="width:62%;background:#ff2fa0"></i></div></div>
+ <div class="abs" style="left:12px;top:14px;font:400 12px Bungee;color:#fff9">⌂ CLUB</div>
+</div></div>
+<div><div class="ph" style="background:radial-gradient(ellipse at 50% 40%,#3a2a12,#0b0805 70%)">
+ <div class="c" style="top:22px;font:400 24px Limelight;color:#f3d58a;letter-spacing:3px">KAY · III / XII</div>
+ <div class="c" style="top:56px;font:700 12px 'Josefin Sans';color:#d4a84a;letter-spacing:5px">COCKTAIL DRESS</div>
+ <img class="g" src="../../img/chars/kay.webp" style="left:80px;top:110px;height:480px">
+ <div class="meter" style="top:650px;border-top:2px solid #d4a84a;border-bottom:2px solid #d4a84a;background:#0b0805e0;font:700 14px 'Josefin Sans';letter-spacing:3px">
+  <div class="row"><span>SPEED</span><span style="color:#f3d58a">1.53</span></div><div class="bar" style="background:#d4a84a33"><i style="width:43%;background:#f3d58a"></i></div>
+  <div class="row" style="margin-top:8px"><span>BOUNCE</span><span style="color:#f3d58a">0.62</span></div><div class="bar" style="background:#d4a84a33"><i style="width:62%;background:#c4943a"></i></div></div>
+ <div class="abs" style="left:12px;top:14px;font:700 12px 'Josefin Sans';letter-spacing:2px;color:#d4a84a">◂ CLUB</div>
+</div></div>
+<div><div class="ph" style="background:radial-gradient(ellipse at 50% 40%,#1a1460,#05040f 70%)">
+ <div class="c" style="top:22px;font:800 20px Orbitron;color:#e8f6ff;letter-spacing:3px;text-shadow:0 0 10px #36d6ff">KAY <span style="color:#b04bff">03/12</span></div>
+ <div class="c" style="top:52px;font:600 11px Orbitron;color:#36d6ff;letter-spacing:4px">COCKTAIL DRESS</div>
+ <img class="g" src="../../img/chars/kay.webp" style="left:80px;top:110px;height:480px">
+ <div class="meter" style="top:650px;background:#0a0830cc;border:1px solid #36d6ff;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);font:600 13px Orbitron;letter-spacing:2px">
+  <div class="row"><span>SPEED</span><span style="color:#36d6ff">1.53</span></div><div class="bar" style="background:#ffffff14;border-radius:0"><i style="width:43%;background:linear-gradient(90deg,#36d6ff,#7a4bff)"></i></div>
+  <div class="row" style="margin-top:8px"><span>BOUNCE</span><span style="color:#b04bff">0.62</span></div><div class="bar" style="background:#ffffff14;border-radius:0"><i style="width:62%;background:linear-gradient(90deg,#7a4bff,#ff3fd0)"></i></div></div>
+ <div class="abs" style="left:12px;top:14px;font:600 11px Orbitron;color:#36d6ff">◂ CLUB</div>
+</div></div>
+<div><div class="ph" style="background:radial-gradient(ellipse at 50% 40%,#6a1a2a,#1a0710 70%)">
+ <div class="c" style="top:16px;font:400 30px Pacifico;color:#ffe0a8;text-shadow:0 3px 0 #ff3d6e">Kay</div>
+ <div class="c" style="top:62px;font:400 13px Righteous;color:#fff;letter-spacing:3px">3 / 12 · COCKTAIL DRESS</div>
+ <img class="g" src="../../img/chars/kay.webp" style="left:80px;top:110px;height:480px">
+ <div class="meter" style="top:650px;border-radius:22px;background:#2a0a1ae0;border:3px solid #ffb04a;font:400 15px Righteous;letter-spacing:2px">
+  <div class="row"><span>SPEED</span><span style="color:#ffd07a">1.53</span></div><div class="bar" style="background:#fff2"><i style="width:43%;background:linear-gradient(90deg,#ffd07a,#ff7a2a)"></i></div>
+  <div class="row" style="margin-top:8px"><span>BOUNCE</span><span style="color:#ff8fb0">0.62</span></div><div class="bar" style="background:#fff2"><i style="width:62%;background:linear-gradient(90deg,#ff7a2a,#ff3d6e)"></i></div></div>
+ <div class="abs" style="left:12px;top:14px;font:400 13px Righteous;color:#ffd07a">◂ CLUB</div>
+</div></div>
+</div></body></html>

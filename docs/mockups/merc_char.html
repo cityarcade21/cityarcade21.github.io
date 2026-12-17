@@ -1,0 +1,55 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--hot:#ff4fa3;--cyan:#3ff0ff;--dim:#bcaed8;--amber:#ffc34d}
+body{margin:0;background:#2a2340;font-family:'IBM Plex Sans KR',sans-serif;color:#f6effc;padding:24px;display:flex;gap:28px}
+.col{display:flex;flex-direction:column;align-items:center;gap:10px}
+.lbl{font:700 22px 'IBM Plex Sans KR';color:#fff;text-align:center}.lbl small{display:block;font-size:13px;color:var(--dim);font-weight:400}
+.ph{width:390px;height:844px;border-radius:28px;overflow:hidden;position:relative;background:linear-gradient(180deg,#1c1036,#0c0618);box-shadow:0 0 0 6px #000;box-sizing:border-box;padding:56px 18px 28px;display:flex;flex-direction:column}
+.step{font:700 11px 'IBM Plex Sans KR';letter-spacing:.25em;color:var(--amber);text-align:center;margin-bottom:6px}
+h2{font:26px 'Bungee';margin:0 0 4px;text-align:center;color:#fff;text-shadow:3px 3px 0 var(--hot)}
+.sub{text-align:center;color:var(--dim);font-size:13px;margin:0 0 14px}
+.cards{display:flex;gap:8px}
+.card{flex:1;border:2px solid rgba(255,214,240,.16);border-radius:8px;padding:10px 4px 8px;text-align:center;background:rgba(255,255,255,.03);position:relative}
+.card.on{border-color:var(--hot);background:rgba(255,79,163,.12);box-shadow:0 0 14px rgba(255,79,163,.4)}
+.card.on:after{content:'✓';position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:50%;background:var(--hot);font-size:12px;line-height:20px;color:#fff}
+.card b{display:block;font:15px 'Bungee';margin-top:4px}.card i{font-style:normal;font-size:10px;color:var(--dim)}
+.big{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.nm{font:34px 'Bungee';text-shadow:3px 3px 0 var(--hot)}
+.tag{color:var(--dim);font-size:14px;margin-top:2px}
+.line{margin-top:12px;font-size:13px;color:#fff;background:rgba(63,240,255,.08);border:1px solid rgba(63,240,255,.35);border-radius:14px;padding:8px 12px;max-width:300px;text-align:center}
+.go{padding:15px;text-align:center;font:22px 'Bungee';background:var(--hot);border-radius:6px;box-shadow:0 0 14px rgba(255,79,163,.55);color:#fff}
+.note{width:390px;font-size:13px;color:var(--dim);line-height:1.5}
+</style></head><body>
+<script>
+// 공통: 몸통·팔·칼
+const kay=`<svg width="70" height="86" viewBox="0 0 100 120"><path d="M28 40c0-26 44-26 44 0v40H28z" fill="#2b1a12"/><circle cx="50" cy="40" r="17" fill="#f0c9a4"/><circle cx="44" cy="40" r="2" fill="#222"/><circle cx="56" cy="40" r="2" fill="#222"/><path d="M45 47q5 4 10 0" stroke="#c0466e" stroke-width="2" fill="none"/><rect x="46" y="55" width="8" height="8" fill="#f0c9a4"/><path d="M26 120l6-50q18-8 36 0l6 50z" fill="#ff4fa3"/></svg>`;
+const jack=`<svg width="70" height="86" viewBox="0 0 100 120"><circle cx="50" cy="40" r="17" fill="#c9926a"/><path d="M33 36q2-18 17-18t17 18q-4-8-17-9t-17 9z" fill="#3b2a1d"/><circle cx="44" cy="40" r="2" fill="#222"/><circle cx="56" cy="40" r="2" fill="#222"/><path d="M38 48q12 12 24 0" stroke="#5a3a26" stroke-width="4" fill="none"/><rect x="46" y="55" width="8" height="8" fill="#c9926a"/><path d="M24 120l6-50q20-8 40 0l6 50z" fill="#243555"/><path d="M42 64l8 14 8-14z" fill="#eee"/></svg>`;
+function body(suit,trim){return `
+<g><rect x="70" y="40" width="7" height="110" rx="2" fill="#c9ccd4" transform="rotate(-22 100 120)"/><rect x="123" y="40" width="7" height="110" rx="2" fill="#c9ccd4" transform="rotate(22 100 120)"/>
+<rect x="67" y="38" width="13" height="16" rx="3" fill="#111" transform="rotate(-22 100 120)"/><rect x="120" y="38" width="13" height="16" rx="3" fill="#111" transform="rotate(22 100 120)"/></g>
+<path d="M54 250l10-120q36-18 72 0l10 120z" fill="${suit}"/>
+<path d="M64 130q-22 30-18 90l14 2q0-50 14-80z" fill="${suit}"/><path d="M136 130q22 30 18 90l-14 2q0-50-14-80z" fill="${suit}"/>
+<path d="M64 130l10 0 -8 120h-12z M136 130l-10 0 8 120h12z" fill="${trim}"/>
+<rect x="60" y="196" width="80" height="12" rx="3" fill="#1a1a1a"/><rect x="92" y="194" width="16" height="16" rx="3" fill="${trim==='#111'?'#888':'#ffc34d'}"/>
+<circle cx="50" cy="222" r="9" fill="#111"/><circle cx="150" cy="222" r="9" fill="#111"/>`}
+const C=[
+ {k:'A',t:'빨강 전신 · 가로 띠 눈가리개',s:'가장 데드풀 느낌, 눈매만 다름',name:'REDLINE',tag:'Talks too much. Drives too fast.',ln:'"Speed limit? Cute suggestion."',
+  svg:`${body('#c8202c','#111')}<rect x="94" y="112" width="12" height="14" fill="#c8202c"/><ellipse cx="100" cy="86" rx="30" ry="34" fill="#c8202c"/><path d="M70 78h60v16H70z" fill="#111"/><path d="M78 88l14-6v8z M122 88l-14-6v8z" fill="#fff"/><path d="M100 52v68" stroke="#8e1520" stroke-width="2"/>`},
+ {k:'B',t:'검정 전신 · 빨강 후드·두건',s:'어두운 바탕에 빨강 포인트',name:'JINX',tag:'Bad luck on four wheels.',ln:'"Relax. I read the manual. Once."',
+  svg:`${body('#1b1b22','#c8202c')}<rect x="94" y="112" width="12" height="14" fill="#1b1b22"/><path d="M62 110q-4-64 38-66t38 66q-10-14-38-14t-38 14z" fill="#c8202c"/><ellipse cx="100" cy="88" rx="26" ry="30" fill="#1b1b22"/><path d="M74 92q26 10 52 0v20q-26 14-52 0z" fill="#c8202c"/><path d="M84 82q6-4 12 0 M104 82q6-4 12 0" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"/>`},
+ {k:'C',t:'오토바이 헬멧 · 웃는 얼굴 스티커',s:'칼 대신 헬멧이 상징',name:'BOOM',tag:'Never takes the helmet off.',ln:'"Was that a red light? Felt more orange."',
+  svg:`${body('#c8202c','#111')}<rect x="94" y="114" width="12" height="12" fill="#111"/><ellipse cx="100" cy="84" rx="34" ry="36" fill="#c8202c"/><path d="M70 74q30-8 60 0v26q-30 10-60 0z" fill="#16161c"/><path d="M76 78q10-4 16 2" stroke="#55e" stroke-width="3" opacity=".5" fill="none"/><circle cx="118" cy="60" r="9" fill="#ffc34d"/><circle cx="115" cy="58" r="1.4" fill="#111"/><circle cx="121" cy="58" r="1.4" fill="#111"/><path d="M114 62q4 3 8 0" stroke="#111" stroke-width="1.4" fill="none"/>`},
+ {k:'D',t:'꿰맨 자국 · 고글',s:'장난스럽고 조금 허술한 용병',name:'PATCH',tag:'Held together by tape and jokes.',ln:'"I\'m 60% stitches. The rest is charm."',
+  svg:`${body('#b5202a','#3a3a3a')}<rect x="94" y="112" width="12" height="14" fill="#b5202a"/><ellipse cx="100" cy="86" rx="30" ry="34" fill="#b5202a"/><rect x="70" y="72" width="60" height="6" fill="#3a3a3a"/><circle cx="86" cy="84" r="11" fill="#3a3a3a"/><circle cx="114" cy="84" r="11" fill="#3a3a3a"/><circle cx="86" cy="84" r="7" fill="#ffc34d" opacity=".9"/><path d="M109 79l10 10 M119 79l-10 10" stroke="#fff" stroke-width="3"/><path d="M80 104h40 M86 100v8 M94 100v8 M102 100v8 M110 100v8" stroke="#3a3a3a" stroke-width="2"/><path d="M64 160h24 M70 156v8 M78 156v8" stroke="#3a3a3a" stroke-width="2"/>`},
+];
+for(const c of C){
+ const mini=`<svg width="70" height="86" viewBox="30 40 140 175">${c.svg}</svg>`;
+ document.body.insertAdjacentHTML('beforeend',`<div class="col"><div class="lbl">후보 ${c.k} · ${c.name}<small>${c.t} — ${c.s}</small></div>
+ <div class="ph"><div class="step">STEP 1 / 2</div><h2>CHOOSE PLAYER</h2><p class="sub">Who's behind the wheel?</p>
+ <div class="cards"><div class="card">${kay}<b>KAY</b><i>Loves the open road</i></div><div class="card">${jack}<b>JACK</b><i>Knows every shortcut</i></div><div class="card on">${mini}<b>${c.name}</b><i>${c.tag.split('.')[0]}</i></div></div>
+ <div class="big"><svg width="250" height="320" viewBox="30 30 140 230">${c.svg}</svg><div class="nm">${c.name}</div><div class="tag">${c.tag}</div><div class="line">${c.ln}</div></div>
+ <div class="go">NEXT ▶</div></div></div>`);
+}
+</script>
+</body></html>

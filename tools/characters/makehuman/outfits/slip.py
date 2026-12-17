@@ -40,6 +40,11 @@ if HEM < 1.9:   # 엉덩이 아래로 내려오는 옷만(브래지어처럼 짧
     yhip = ys[hipi]
     for i in range(hipi - 1, -1, -1):
         RR[i] = np.maximum(RR[i], RR[i + 1]) + FLARE * 0.1
+    if E('TIGHT', 0) > 0:   # 2026-12-08 K 의상 15 승무원 치마(사용자 "완전 타이트, 몸에 딱 붙게"): 엉덩이 아래를 떨어지는 천 대신 다리 묶음 껍질 쪽으로(1이면 껍질 그대로) + 세로로 조금 매끈하게
+        tt = E('TIGHT', 0); D = RR.copy(); D[:hipi] = (1 - tt) * RR[:hipi] + tt * RAW[:hipi]
+        for _ in range(int(E('TSM', 4))):
+            S2 = D.copy(); S2[1:hipi] = 0.5 * D[1:hipi] + 0.25 * (D[2:hipi + 1] + D[0:hipi - 1]); D = np.maximum(S2, RAW)
+        RR = D
 else: hipi = 0; yhip = float(ys[0])
 print('hip y', round(float(yhip), 2), 'hem r front/side', np.round(RR[0, [C // 2, C // 4]], 2))
 

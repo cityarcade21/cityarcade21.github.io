@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8"><title>낮 창문 시안</title>
+<style>body{margin:0;background:#111;font-family:sans-serif;color:#fff}
+#row{display:flex;gap:16px;padding:16px}.p{width:390px}.p canvas{display:block;border-radius:18px}
+.t{font-size:22px;font-weight:700;margin:10px 4px 2px}.d{font-size:15px;color:#bbb;margin:0 4px;line-height:1.4}</style></head>
+<body><div id="row"></div>
+<script src="../../lib/three.min.js"></script>
+<script>
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function cnv(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return [c,c.getContext('2d')]}
+const WARM=['#ffd59a','#ffe7c2','#ffc078','#ffcf80'],WHITE=['#fff8ec','#f2f4ff','#ffeacc','#fff1d6'],MIX=['#ffd59a','#fff8ec','#ffe7c2','#f2f4ff','#ffc078','#ffeacc'];
+// mode: cur(지금) dark(짙은 유리) sky(하늘 반사) blind(반사+블라인드)
+function windowMat(wall,lit,dens,seed,mode){
+  const r=mulberry32(seed),W=256,H=384,[a,x]=cnv(W,H);
+  x.fillStyle=wall;x.fillRect(0,0,W,H);
+  for(let i=0;i<1500;i++){x.fillStyle=r()<.5?'rgba(0,0,0,.08)':'rgba(255,255,255,.05)';x.fillRect(r()*W,r()*H,2,2)}
+  for(let row=0;row<16;row++){x.fillStyle='rgba(0,0,0,.2)';x.fillRect(0,row*24+20,W,4)}
+  for(let row=0;row<16;row++){const rowLit=r()<.25?0.1:dens;for(let col=0;col<16;col++){
+    const wx=col*16+3,wy=row*24+4,ww=10,wh=14,on=r()<rowLit,c=lit[Math.floor(r()*lit.length)],v=r(),v2=r();
+    if(mode==='cur'){if(on){x.fillStyle=c;x.fillRect(wx,wy,ww,wh);if(v<.3){x.fillStyle='rgba(0,0,0,.35)';x.fillRect(wx,wy,ww*v2,wh)}}
+      else{x.fillStyle='#151927';x.fillRect(wx,wy,ww,wh);x.fillStyle='rgba(150,160,230,.14)';x.fillRect(wx,wy,ww,3)}continue}
+    if(mode==='dark'){const l=28+v*14;x.fillStyle=`rgb(${l},${l+8},${l+20})`;x.fillRect(wx,wy,ww,wh);x.fillStyle='rgba(200,215,240,.22)';x.fillRect(wx,wy,ww,2);continue}
+    // 하늘 반사: 위가 밝고 아래가 어두운 유리, 창마다 밝기 조금씩 다름
+    const g=x.createLinearGradient(0,wy,0,wy+wh),b=v*.25;
+    g.addColorStop(0,`rgba(${150+b*200|0},${172+b*160|0},${200+b*100|0},1)`);g.addColorStop(.55,'#58708e');g.addColorStop(1,'#2c3a50');
+    x.fillStyle=g;x.fillRect(wx,wy,ww,wh);
+    if(mode==='blind'&&v2<.38){const bc=['#d9cfb8','#ece8dc','#b9ae98','#3a3a40'][Math.floor(v*4)],bh=wh*(.3+v*.7);
+      x.fillStyle=bc;x.fillRect(wx,wy,ww,bh);x.fillStyle='rgba(0,0,0,.12)';for(let yy=wy+2;yy<wy+bh;yy+=2)x.fillRect(wx,yy,ww,1)}
+    x.fillStyle='rgba(255,255,255,.18)';x.fillRect(wx,wy,1,wh);
+  }}
+  const t=new THREE.CanvasTexture(a);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;
+  return new THREE.MeshLambertMaterial({map:t,emissive:0xffffff,emissiveMap:mode==='cur'?t:null,emissiveIntensity:mode==='cur'?.12:0});
+}
+function buildingGeo(w,h,d){const geo=new THREE.BoxGeometry(w,h,d),uv=geo.attributes.uv;const sx=[d,d,w,w,w,w],sy=[h,h,d,d,h,h];
+  for(let f=0;f<6;f++)for(let k=0;k<4;k++){const i=f*4+k;uv.setXY(i,uv.getX(i)*sx[f]/32,uv.getY(i)*sy[f]/48)}geo.translate(0,h/2,0);return geo}
+const PANELS=[['지금','낮에도 불 켜진 노란 칸이 그대로 보임','cur'],['A 짙은 유리','창문을 모두 어두운 유리로. 깔끔하지만 조금 무거움','dark'],
+  ['B 하늘 반사 유리','위는 하늘빛, 아래는 어두운 유리. 실제 낮 빌딩에 가장 가까움','sky'],['C B + 블라인드','반사 유리에 블라인드·커튼을 섞어 사는 느낌','blind']];
+for(const [title,desc,mode] of PANELS){
+  const div=document.createElement('div');div.className='p';document.getElementById('row').appendChild(div);
+  const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(1);R.setSize(390,700);div.appendChild(R.domElement);
+  div.insertAdjacentHTML('beforeend',`<div class="t">${title}</div><div class="d">${desc}</div>`);
+  const S=new THREE.Scene();S.background=new THREE.Color(0x9cc3e6);S.fog=new THREE.Fog(0xb8d2ea,120,700);
+  S.add(new THREE.HemisphereLight(0xdfeeff,0x6a6258,.85));const sun=new THREE.DirectionalLight(0xfff2dc,.9);sun.position.set(-1,2,.6);S.add(sun);
+  const mats=[windowMat('#5f506f',WARM,.42,1,mode),windowMat('#3e4b63',WHITE,.5,2,mode),windowMat('#6f5a52',WARM,.35,3,mode),windowMat('#7b6f86',MIX,.4,5,mode),windowMat('#6b463a',WARM,.42,11,mode),windowMat('#1c2a44',WHITE,.62,14,mode)];
+  const road=new THREE.Mesh(new THREE.PlaneGeometry(30,900),new THREE.MeshLambertMaterial({color:0x4a4a50}));road.rotation.x=-Math.PI/2;S.add(road);
+  for(const s of [-1,1]){const walk=new THREE.Mesh(new THREE.PlaneGeometry(6,900),new THREE.MeshLambertMaterial({color:0x8a8580}));walk.rotation.x=-Math.PI/2;walk.position.set(s*12,.05,0);S.add(walk)}
+  const rr=mulberry32(7);let z=10;
+  while(z>-600){const d=18+rr()*22;for(const s of [-1,1]){const h=20+rr()*90,w=16;const m=new THREE.Mesh(buildingGeo(w,h,d-1),mats[Math.floor(rr()*mats.length)]);m.position.set(s*(15+w/2),0,z-d/2);S.add(m)}z-=d}
+  const cam=new THREE.PerspectiveCamera(62,390/700,.5,1000);cam.position.set(-3,1.7,14);cam.lookAt(0,40,-90);R.render(S,cam);
+}
+</script></body></html>

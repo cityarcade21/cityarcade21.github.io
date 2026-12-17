@@ -9,4 +9,4 @@
 - 주소 `?city=lofoten`, index.html CITY-LOAD `ALL`에 `flag:'NO',test:1,extras:1`(엔진 FLAGS에 노르웨이 국기 추가). 카드 사진 img/cities/lofoten.jpg(위키미디어 퍼블릭 도메인). 저장 키 `ca-trip-lofoten`
 - 자세한 것(자료, 바다·지형 만드는 법, 하늘·오로라·터널·다리·덕장·보트, 다리·터널 방법 비교, 엘 찰텐·비크와 비교, 남은 문제): `docs/LOFOTEN.md`
 - main 0.80을 합치며 하늘 연결을 main 이름으로 맞춤(`CX.skyHour(h)`, `CX.env(k)`, 해 자리 `CX.skyTweak`). 브랜치에만 있던 `CX.isNight`는 뺌. 작은 마을 설정은 엘 찰텐·비크와 같은 style 키(`peds`,`cars`,`crowd`+`crowdOnly`,`lights:'none'`,`racers:false`,`stalls:false`,`skyline:false`). 집 높이 짐작은 공통 도구 `--max-levels 2`
-- 이 브랜치에만 있는 엔진 변경(공통 기능 9번 "섬 있는 바다" 후보): 칸 없는 도시에서 구멍(섬) 있는 물을 바닥·미니맵에 그리기. 공통 담당은 Dev아키텍트 세션(docs/NATURE_PLAN.md). 앞으로 엔진 연결은 직접 만들지 않고 그 세션에 요청
+- 이 브랜치에만 있는 엔진 변경(공통 기능 9번 "섬 있는 바다" 후보): 칸 없는 도시에서 구멍(섬) 있는 물을 바닥·미니맵에 그리기. 공통 담당은 PO 세션(2026-12-07부터 Dev아키텍트 역할 겸함, docs/NATURE_PLAN.md). 앞으로 엔진 연결은 직접 만들지 않고 그 세션에 요청

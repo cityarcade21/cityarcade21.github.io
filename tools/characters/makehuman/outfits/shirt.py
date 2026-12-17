@@ -13,15 +13,38 @@ HEM = E('HEM', -1.35); SIDE = E('SIDE', 0.55); OFF = E('OFF', 0.16); NECK = E('N
 M = json.load(open(SRC)); B = Body(M)
 trunk = ~B.isarm & ~B.ishead
 
-ytop = lambda p: min(NECK, YV + np.sin(min(p, np.pi / 2)) * 1.0 / VK) if p < np.pi / 2 else NECK
+VPW = E('VPW', 1); VR = E('VR', 0)
+VJ = E('VJ', 0)   # 2026-12-11 EMBER 깊은 V: 윗선이 옆구리(90도)까지 목 높이에 못 닿으면 거기서 계단이 져 깃이 찢어져 보인다 → 마지막 VJ(rad) 동안 목 높이로 부드럽게 올림
+def ytop(p):
+    if p >= np.pi / 2: return NECK
+    s_ = np.sin(p); g = (np.sqrt(s_ * s_ + VR * VR) - VR) if VR > 0 else s_ ** VPW   # VR>0: V 바닥만 반지름 VR로 둥글게(2026-12-13 세리나8)
+    y = min(NECK, YV + g * 1.0 / VK)
+    if VJ > 0 and p > np.pi / 2 - VJ:
+        t = (p - (np.pi / 2 - VJ)) / VJ; t = t * t * (3 - 2 * t); y = y + (NECK - y) * t
+    return y
 hem = lambda p: HEM + SIDE * np.sin(p) ** 4                       # 옆이 올라간 둥근 셔츠 밑단
 T = torso_tube(B, ytop, HEM, OFF, FLARE=0.02, C=64, R=46, top=NECK + 0.1, hem_ease=0.06, hang_from=E('HANGY', 4.0),
-               hang=E('HANG', 0.985), sec=shoulder_section(B, 1.6), hem_of_phi=hem, top_smooth=(4.9, int(E('TSM', 40))))
+               hang=E('HANG', 0.985), sec=shoulder_section(B, 1.6), hem_of_phi=hem, top_smooth=(4.9, int(E('TSM', 40))), drape=E('DRAPE', 0) > 0, backcap=E('BACKCAP', 0), offz=(E('OFFZ', 0) if 'OFFZ' in os.environ else None), waist=E('WAIST', 0), waist_soft=E('WSOFT', 0))
 X = T['X']; R_, C_ = X.shape[:2]; th, phi = T['th'], T['phi']
+SHFIT = E('SHFIT', 0)   # 2026-12-11 세리나 코트: 어깨 부분만 몸에 붙게. 어깨(바깥·위)일수록 몸판을 가장 가까운 몸 겉면 쪽으로 당김(SHGAP만 남김)
+if SHFIT > 0:
+    from scipy.spatial import cKDTree
+    Pb = B.P[~B.ishead]; Nb = B.N[~B.ishead] if hasattr(B, 'N') else None; kt = cKDTree(Pb)
+    ax_ = np.abs(X[..., 0]); w_ = np.clip((ax_ - 0.45) / 0.5, 0, 1) * np.clip((X[..., 1] - 4.9) / 0.6, 0, 1) * SHFIT
+    flat = X.reshape(-1, 3); _, k_ = kt.query(flat); bp = Pb[k_]; v_ = flat - bp; d_ = np.linalg.norm(v_, axis=1, keepdims=True) + 1e-9
+    tgt = bp + v_ / d_ * np.minimum(d_, E('SHGAP', 0.04)); wf = w_.reshape(-1, 1)
+    D_ = ((tgt - flat) * wf).reshape(X.shape)
+    for _ in range(int(E('SHSM', 0))):   # 2026-12-12 세리나7: 가장 가까운 몸 점 하나로 당겨 윗선(목·어깨)이 계단처럼 깨지던 것 → 당기는 양을 이웃과 평균해 매끄럽게
+        D_ = 0.5 * D_ + 0.25 * (np.roll(D_, 1, 1) + np.roll(D_, -1, 1)); D_[1:-1] = 0.5 * D_[1:-1] + 0.25 * (D_[:-2] + D_[2:])
+    X[...] = X + D_
 PAD = E('PAD', 0)   # 2026-12-06 정장 재킷: 어깨 패드. 어깨 바깥쪽일수록 윗선을 올려 어깨선을 각지게
 if PAD > 0:
     ax_ = np.abs(X[..., 0]); wx = np.clip((ax_ - 0.6) / 0.9, 0, 1); wy = np.clip((X[..., 1] - 4.7) / 0.8, 0, 1)
     X[..., 1] += PAD * wx * wy; X[..., 0] += np.sign(X[..., 0]) * PAD * 0.5 * wx * wy
+HFL = E('HFLARE', 0)   # 2026-12-11 EMBER 코트: 허리(HFY) 아래로 갈수록 둘레를 넓혀 밑단이 퍼지게(밑단에서 1+HFL배)
+if HFL > 0:
+    HFY = E('HFY', 2.3); t_ = np.clip((HFY - X[..., 1]) / (HFY - HEM), 0, 1) ** 1.3; czr = np.interp(X[..., 1], T['ys'], T['cz'])
+    X[..., 0] *= 1 + HFL * t_; X[..., 2] = czr + (X[..., 2] - czr) * (1 + HFL * t_)
 U = np.tile(np.arange(C_) / C_, (R_, 1)); V = 0.02 + 0.76 * T['s'][:, None] * np.ones((1, C_))
 p0, u0, f0 = grid_mesh(X, U, V)
 parts = [(p0, u0, f0, np.ones(len(p0)))]
@@ -43,7 +66,7 @@ if E('LAPEL', 0) > 0:   # 2026-12-06 정장 재킷: 서 있는 상자 깃 대신
     LW, LCD, PN, NW, LOFF, K_ = E('LW', 0.7), E('LCD', 0.32), E('PN', 0.75), E('NW', 0.07), E('LOFF', 0.035), 7
     def wl(p_):   # 라펠 너비(윗선에 수직, 몸 위 길이): V 바닥 0 → LW, 노치(PN)에서 홈, 그 뒤는 깃 LCD
         d = LW * np.clip(p_ / E('LTIP', 0.35), 0, 1) ** 1.2 if p_ < PN else LCD
-        return d * (1 - 0.8 * np.exp(-((p_ - PN) / NW) ** 2))
+        return d * (1 - E('LNOTCH', 0.8) * np.exp(-((p_ - PN) / NW) ** 2))   # LNOTCH 0: 홈 없는 숄 깃(2026-12-13)
     ysT, czT = T['ys'], T['cz']
     def surf(P):   # 점 P를 몸판 겉면(같은 높이·같은 둘레 각도)으로 옮김
         y = P[1]; tv = np.arctan2(P[0], P[2] - np.interp(y, ysT, czT)); cf = ((tv - th[0]) % (2 * np.pi)) / (2 * np.pi) * C_
@@ -73,12 +96,14 @@ if E('LAPEL', 0) > 0:   # 라펠이 검정 위 검정이라 묻히지 않게: �
 elif E('CEDGE', 0) > 0:   # 흰 셔츠 깃이 흰 몸판에 묻히지 않게 깃 끝선을 어둡게(2026-12-06 정장 속 드레스셔츠)
     sh_ = np.full((3, n), 0.94); sh_[2] = E('CEDGE', 0.7); sh_[0] = 0.85
     parts.append((pc, uc, fc, sh_.ravel()))
+elif E('NOCOL', 0) > 0:   # 2026-12-08 K 의상 18 야구 저지: 깃 없는 V넥(깃 띠를 넣지 않음)
+    pass
 else:
     parts.append((pc, uc, fc, np.full(len(pc), 0.94)))
 
 # 소매: 떨어진 어깨에서 팔꿈치 위까지, 끝은 두 번 걷어 올린 두툼한 단
 SL1 = E('SL1', 1.0)   # 2026-12-06 남자 셔츠: 소매 끝(1 팔꿈치, 2 손목). 끝 단은 SL1-0.07에 두툼하게
-off = lambda t: E('SLO', 0.14) + 0.04 * t + 0.07 * np.exp(-((t - (SL1 - 0.07)) / 0.06) ** 2) + PAD * 1.1 * np.exp(-((t + 0.04) / 0.22) ** 2)   # 소매 머리도 패드만큼 부풂
+off = lambda t: E('SLO', 0.14) + 0.04 * t + 0.07 * np.exp(-((t - (SL1 - 0.07)) / 0.06) ** 2) + PAD * E('SCAP', 1.1) * np.exp(-((t + 0.04) / 0.22) ** 2)   # 소매 머리도 패드만큼 부풂(SCAP: 부푸는 정도, 2026-12-11)
 arm_in = np.zeros(len(B.P), bool)
 for sd in ('l', 'r'):
     Xs, ts, ins = sleeve(B, sd, -0.04, SL1, off, CS=28, RS=int(22 * max(1, SL1))); arm_in |= ins
@@ -88,7 +113,7 @@ for sd in ('l', 'r'):
     cl = np.ones((RS, CS + 1)); cl[ts > SL1 - 0.14] = 0.9
     parts.append((p, u, f, cl.ravel()))
 pos, uv, F, col, spans = combine(parts)
-nt = spans[0][1]; nc = spans[1][1]; sl = np.zeros(len(pos), bool); sl[nc:] = True
+nt = spans[0][1]; nc = spans[1][1] if E('NOCOL', 0) == 0 else nt; sl = np.zeros(len(pos), bool); sl[nc:] = True
 
 W = near_weights(B, pos, trunk)
 W[sl] = near_weights(B, pos[sl], B.isarm | (B.bonew(('clavicle',)) > 0.3), k=6)
@@ -104,5 +129,12 @@ hid = sorted(hid)
 print('shirt verts', len(pos), 'tris', len(F), 'hidden body faces', len(hid))
 NAME = os.environ.get('NAME', 'shirt')
 mesh = mesh_json(NAME, pos, uv, F, W, B.NB, NAME + '_01.jpg', {'double': True, 'rough': 0.9, 'col': np.round(col, 2).tolist()}, nsmooth=3)
-json.dump({'shape': NAME, 'meshes': [mesh], 'hide': runs(hid)}, open(DST, 'w'), separators=(',', ':'))
+OUT = {'shape': NAME, 'meshes': [mesh], 'hide': runs(hid)}
+if T['morph'] is not None:   # 2026-12-09 BACKCAP: 옷 속 엉덩이를 안으로 넣는 몸 morph([점, dx,dy,dz, nx,ny,nz]…, 법선은 원래 것)
+    bn = next(m for m in M['meshes'] if m['name'] == 'body').get('n'); mo = []
+    for i, dv in zip(*T['morph']):
+        nn = bn[3 * i:3 * i + 3] if bn else [0, 0, 0]
+        mo += [int(i)] + [round(float(v), 4) for v in dv] + [round(float(v), 4) for v in nn]
+    OUT['morph'] = mo; print('morph pts', len(T['morph'][0]))
+json.dump(OUT, open(DST, 'w'), separators=(',', ':'))
 print('size', os.path.getsize(DST))

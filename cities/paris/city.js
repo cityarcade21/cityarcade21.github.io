@@ -11,7 +11,7 @@ window.CITY={
   // 켜고 끄는 기능(엔진 ENGINE_PLAN 3단계). 파리는 보행 광장·센트럴 파크가 없다. 명소는 파리 것 15곳(개선문·에펠탑·루브르 등)을 켠다
   features:{plaza:false,park:false,landmarks:true},
   // 모양 (엔진 index.html의 STY). 산책로 모래색, 흰 중앙선, 칸마다 네온 3개, 옥상 물탱크 없음, 미션 빛기둥 작게(건물이 약 20m), 명소 이름 첫 글자만 대문자
-  style:{pathColor:0xc8b898,centerLine:0xe9e4d8,neonCount:3,tanks:false,beam:[1.6,34],titleCase:true,open:'OUVERT',
+  style:{pedHero:2,pedPal:[1.4,1.3,1.1,.6],pathColor:0xc8b898,centerLine:0xe9e4d8,neonCount:3,tanks:false,beam:[1.6,34],titleCase:true,open:'OUVERT',
     shops:{names:['BOULANGERIE','CAFÉ','BRASSERIE','PHARMACIE','LIBRAIRIE','FLEURISTE','BISTROT','TABAC','FROMAGERIE','PÂTISSERIE','CRÊPERIE','BOUCHERIE','CAVE À VINS','CHOCOLATIER','PARFUMERIE','BIJOUTERIE',
         'HÔTEL','RESTAURANT','COIFFEUR','OPTICIEN','PRESSING','ÉPICERIE','BOUTIQUE','GALERIE','CAFÉ-BAR','TRAITEUR','CHAUSSURES','PAPETERIE','MAROQUINERIE','BANQUE','SALON DE THÉ','CINÉMA'],
       bands:['#6b1a24','#1d3d2c','#1c2a4f','#2a2a2e','#4a1d2e','#123a30','#5a1a1a','#0f1a33','#7a5a1f','#1a3a2a','#3a2016','#e8e0c8','#101014','#4b0f1f','#203a5a','#2f2418'],
@@ -35,6 +35,8 @@ window.CITY={
     {n:'ARC DE TRIOMPHE',lon:2.29502,lat:48.87378,big:1},{n:'EIFFEL TOWER',lon:2.29452,lat:48.85826,big:1},{n:'LOUVRE',lon:2.3376,lat:48.8606,big:1},{n:'NOTRE-DAME',lon:2.3499,lat:48.8530,big:1},
     {n:'PLACE DE LA CONCORDE',lon:2.3212,lat:48.8656,mm:'CONCORDE'},{n:'GRAND PALAIS',lon:2.3125,lat:48.8661},{n:'LES INVALIDES',lon:2.3125,lat:48.8556,mm:'INVALIDES'},{n:'MADELEINE',lon:2.3245,lat:48.8700},
     {n:'OPÉRA GARNIER',lon:2.3317,lat:48.8720,mm:'OPÉRA'},{n:'TUILERIES',lon:2.3270,lat:48.8635,park:1,big:1},{n:'CHAMPS-ÉLYSÉES',lon:2.3070,lat:48.8698},{n:"MUSÉE D'ORSAY",lon:2.3266,lat:48.8600,mm:'ORSAY'},
-    {n:'TROCADÉRO',lon:2.2890,lat:48.8620},{n:'PONT NEUF',lon:2.3413,lat:48.8571},{n:'PALAIS ROYAL',lon:2.3372,lat:48.8637}
+    {n:'TROCADÉRO',lon:2.2890,lat:48.8620},{n:'PONT NEUF',lon:2.3413,lat:48.8571},{n:'PALAIS ROYAL',lon:2.3372,lat:48.8637},
+    {n:'LUXEMBOURG',lon:2.3372,lat:48.8467,park:1,big:1},{n:'PANTHÉON',lon:2.3464,lat:48.8462},
+    {n:'LES HALLES',lon:2.3472,lat:48.8619},{n:'PRINTEMPS',lon:2.3277,lat:48.8740},{n:'ODÉON',lon:2.3387,lat:48.8495},{n:'FONTAINE SAINT-MICHEL',lon:2.34371,lat:48.85321,mm:'ST-MICHEL'},{n:'SHAKESPEARE AND COMPANY',lon:2.34710,lat:48.85258,mm:'SHAKESPEARE'}   // 2026-12-08 대형 건물 3곳(사용자 선택: 미니맵 이름 넣기)   // 2026-12-07 지도 남쪽 넓힘
   ]
 };

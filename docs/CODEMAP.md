@@ -40,3 +40,4 @@ index.html은 400KB(약 4,000줄)라 통째로 읽으면 사용량이 크다. �
 - 도시 목록: `<!--CITY-LOAD-->` 안 `ALL`
 - 대사: `LINES`, 화물 이름: `CARGO`, 버전: `VERSION`
 - 도시 전용 코드는 index.html이 아니라 `cities/<id>/extras.js`
+- 걸어 들어가는 가게·로비·홀(X.walkIn): `function walkIn(o,par)`, 막힘 `wiBlock`, 건물 열기 `wiOpen`(inBuilding의 walk 인자)
