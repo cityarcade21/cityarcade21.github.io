@@ -14,6 +14,9 @@
   - 겪은 것: ① 모으기(gather)를 옷에 그대로 넣으면 무늬·깃이 가운데로 쏠림(공주 드레스 흰 앞판이 가슴에서 점으로 좁아지고 정장 V 깃이 닫힘) → 옷(body·skin이 아닌 메시)은 옆으로 옮기지 않고 살 앞면 높이가 달라진 만큼만 앞으로 밂(최대 1.8cm, 높이판을 넓혀 부드럽게) ② upper의 r 1.2 자름은 살보다 한참 앞의 옷 겹을 한 자리로 누름 → 옷만 간격 지키게 ③ 정장은 면이 큰 재킷과 촘촘한 셔츠가 달리 꺾여 셔츠가 재킷 면 안쪽에서 가는 흰 줄로 비침(꼭짓점만 보면 못 찾음) → 셔츠 세모 안쪽 점까지 보고 재킷보다 3mm 뒤로(layer, suit_game만)
   - 확인: bone_check 3개 문제 없음, `dance/_bust.html?c=bess&base=longtee_game.json&ids=file:hero_game.json,mh3239,…&d=.62&cy=.72`(가슴 둘레 정면·비스듬히·옆·뒤, 16벌 전·뒤 비교), 댄스 화면 정장·롱드레스 팔 든 동작 앞모습. 뒤·옆 다른 곳은 전과 같음
   - 안 한 것: 실제 주소 확인(배포 뒤), Room1009·카지노 화면에서 따로 찍어 보기(같은 chars/bess 파일을 씀)
+- **케이 티셔츠 한 덩어리 끝냄(어려운 일 32, 2026-12-18 00:40, 케이 13 session_01CejgdAeUXSLzPXdZDbjUok가 넘김, 사용자 선택 B)**: `python3 tools/kay_tee_onepiece.py <git show b28b09cf^:chars/kay/hero_game.json> chars/kay/hero_game.json chars/kay/hero_game.json smooth 25` = 예전 티 + (지금−예전 이동을 이웃끼리 25번 고르게) → 예전처럼 한 덩어리, 크기는 F(앞 끝 z 1.86→1.67, 예전 1.62). 법선 다시 계산. 안 풀린 방법: 골 메우기(hull)는 20점만 움직여 효과 없음, 둘 다(both)는 옆이 깨짐. 확인: _bust.html 네 방향, 댄스 화면 세 순간 앞·옆에서 뚫림 없음. 안 본 것: 본게임 걷기, 실제 주소
+- **미도리 머리 길이 C(머리끝 허리 위)·레깅스·스타킹(미도리11 이어받은 세션이 넘김, 브랜치 claude/sleepy-hopper-m7hfto fc185a7)**: 목 고친 뒤 `python3 tools/midori_hair_len.py`(hairLen 표시) 적용, outfits/mh26·mh138은 그 브랜치 것을 가져와 목 고침(NECKFIX)을 다시 넣음. 머리끝은 목을 2cm 내린 만큼 낮음(약 y 2.38). 레깅스·스타킹은 작은 사진으로만 봄
+- **미도리 목 고침(어려운 일 32, 2026-12-18 00:25, 미도리11 이어받은 세션 session_01CejgdDLzQD1RVKVWDuxt4e가 넘김, 사용자 선택 C, 그 뒤 "목굵기 0.9로" → 2026-12-18 00:40 굵기만 0.90으로 다시 적용)**: 목 2cm 짧게(dy −.189)·굵기 0.90배(다시 할 때는 2ce006f의 chars/midori에서 시작). `tools/midori_neck_fix.py -.189 .90 <파일> <파일>`을 chars/midori/*_game.json 9개 + outfits/*.json 29개에 적용(NECKFIX 표시, 다시 돌리면 건너뜀. 미도리 몸·옷을 새로 만들면 그 파일에 돌릴 것 — headneck_apply·head_slim 다음 순서). 머리카락·눈·눈썹·속눈썹은 통째로 내리기만 함. 확인: 목깃 옷(목폴라·승무원·장교·정장·롱드레스·후드) 전·뒤 비교에서 새로 깨진 곳 없음, 댄스 화면 머리 손 자세 앞·옆을 케이와 나란히. bone_check는 엄지 끝 뼈(thumb_03) 차이만 나오는데 적용 전에도 같았음. 전부터 있던 것: 목폴라·셔츠 깃 윗단이 들쭉날쭉(적용 전과 같음, 안 고침). 배포 요청 보냄. 안 한 것: 실제 주소 확인, Room1009·카지노 화면
 - **사용자 답 기다리는 질문**(31이 마지막에 물음, 답 없음 = 하지 않음): 1 Room1009·카지노·후드·버니 옷의 미도리를 실제 주소에서 확인 2 미도리 머리카락 틈 살 줄 3 메이 남은 작은 흠(승무원 셔츠 구멍, 후드 흰 줄, 물든 셔츠 매듭 끈, 구두 앞코 발가락) 4 전부 다 하기
 - 준비물: 아래 29→30 인수인계의 준비물 줄 그대로(pip scipy, mpfb2·system assets). 머리 찍는 법은 아래 '어려운 일 31'
 
@@ -26,6 +29,11 @@
   - 찍는 법: 뿌리에서 `python3 -m http.server 8830 --bind 127.0.0.1` → `dance/_head.html?c=midori&file=midori_game.json&d=.42`(1200×1020 배율 2, `&hide=hair`)
 - **미도리 머리 너비 0.92배 직접 배포(0.509, 사용자 선택: 0.8·0.9·0.95 시안을 본 뒤 0.92 "전체적용")**: `python3 tools/midori_head_slim.py .92`(한 번만, HSLIM 표시). 미도리 몸·옷을 새로 만들면 이 도구를 다시 돌려야 머리 너비가 맞음(새 파일에는 HSLIM이 없어 그 파일만 적용됨)
 - **사용자 답 기다리는 질문**(사진 보낼 때 다시 물음): 1 메이·미도리 팔·키 실제 주소 확인 2 메이 남은 작은 흠(승무원 셔츠 구멍, 후드 흰 줄, 물든 셔츠 매듭 끈, 구두 앞코 발가락) 3 미도리 머리카락 틈 살 줄 4 전부 다 하기
+
+## 미도리12 → 미도리13 (2026-12-18 00:55)
+- 브랜치 `claude/sleepy-hopper-m7hfto`(main 0.519 합침). 0.519까지 배포·실제 주소 확인: 댄스 미도리 옷 18벌 뺌(27벌 남음, dance/index.html MIDORI_OFF), 레깅스·스타킹 허벅지 비침 고침, 머리 길이 C(tools/midori_hair_len.py), 목 0.90배(어려운 일 32)
+- 남은 작은 흠: 레깅스 정면 발끝에 구두 조금 비침
+- **미도리13 할 일(사용자 요청)**: "표정이 너무 화나 있어서 조금 덜 화나게, 정도별 5단계로" → 후보 A~E 바둑판 시안
 
 ## 미도리11 (2026-12-17 21:10)
 - 브랜치 `claude/sleepy-hopper-m7hfto`(bfaca42, main 합침). 한 일: 맨몸 전신 3장(스크래치), 볼 옆 판 일부 매끈하게(13f1d0c `tools/midori_head_smooth.py`), 미도리 옷 살 쪽으로 .05 줄임(사용자 선택 B: 댄스 옷 + Room1009·카지노 한 벌 모델, `tools/midori_snug_all.py` — 다시 돌리지 말 것)
@@ -124,6 +132,14 @@
 - 사용자 요청(2026-12-17 가슴 스킬 2): 베스·세리나 다음에 픽시·딥다크도 같은 방식(MakeHuman 가슴 조절값, K F와 같은 값·같은 순서)으로 후보 시안. 픽시는 어린 인물이라 마네킹으로
 - 사용자 선택: 베스 D·세리나 D(게임 반영은 어려운 일 25에 넘김). 딥다크·픽시 후보(A 지금/B K F/C·D 크기 단계)는 사용자가 둘 다 보류(2026-12-17)
 - 시안 만드는 법: 스킬 SKILL.md '가장 잘 되는 방법' 항목. 맨몸 사진은 스크래치에서만
+
+## 댄스게임13 → "댄스게임14" 인수인계 (2026-12-17)
+- 브랜치 `claude/sweet-cerf-ya05l9`. 한 일(CHANGELOG "댄스게임13" 줄들, 전부 배포됨 0.486~0.505): VINTAGE DRESS(mh2762) 댄스에서만 뺌(dance/index.html NODANCE) / PINK PANTY(mh132)·PINK PANTY II(mh133)·UNDERWEAR(mh23) 모든 게임에서 삭제(네 인물 dance_list, room1009/outfits/list.json·mh/list.json, 파일까지. 미도리 under_game의 mh23 층은 기본 몸이라 그대로) / 고르기 화면 미도리 구두 기본 kal_heels 고정(지금 기본 옷은 미도리10이 킥복싱 kbx로 바꿈) / 메이 뺐다가 다시 넣음 / 고르기 화면 RANDOM 버튼(ORDER에서 인물 무작위, 옷·춤은 원래 무작위)
+- 옷 지우는 법: "댄스에서만"은 NODANCE에 shape 추가, "모든 게임"은 위 목록 항목 + chars/<인물>/outfits/<id>.* + room1009/outfits/mh/<번호>.json·mh<번호>.* 삭제. room1009/outfits/list.json도 꼭 볼 것(13에서 한 번 빠뜨림)
+- 구두 파일 이름과 실제 색이 다름: kal_heels=베이지, black=빨강, red=흰색, nude=검정
+- 남은 보기(사용자 안 고름): 메이 카지노 손님 — 목소리 후보 A af_heart / B af_nova / C af_aoede / D af_heart+af_nicole 반반(속도 .92/.92/.92/.9, 스크래치에서 보냄, 아직 선택 없음). 고르면 casino/index.html SPECIAL에 MAY 대사 + CAST_IDS·GUEST_ONLY + kay.js ONE(모델 chars/maypark/may_game.json) + tools/voice/casino_special.py VX로 목소리. Kokoro 모델은 github thewh1teagle/kokoro-onnx 릴리스에서 받음
+- 사용자가 물어본 것: Suno 등으로 만든 mp3 → 게임 음악 목록에 넣기(지금 곡은 index.html SONGS 코드 곡)
+- 로컬 백업 브랜치 backup/local-be90374(옛 케이 표정 자료실 커밋, 원격엔 없음, 컨테이너와 함께 사라짐)
 
 ## 댄스게임12 → "댄스게임13" 인수인계 (2026-12-17)
 - 브랜치 `claude/sweet-cerf-ya05l9`. 한 일(CHANGELOG "댄스게임12" 줄들): 어깨 털기 골반 반동 rc A~D 무작위(dance/moves.js shimmy), 어깨 털기 팔 벌림 op 0~1 무작위, 어깨 털기 D(손 허리 옆) 뺌(B만), 무작위 춤에서 골반 돌리기 뺌(엉덩이 춤·어깨 털기 반반), 미도리 브랜치(midori-game-hard25) 합침 + 고르기 화면 미도리 = 케이·세리나 사이 뒷줄(Z -6), 옷 에메랄드 칵테일 cocktail_01(?m0=로 시험)
@@ -396,6 +412,8 @@
 - **메이4(2026-12-17) 한 일**: 케이 옷 전체를 메이 댄스 NEXT FIT으로(맨몸 바탕 chars/maypark/maybare_game.json, chars/maypark/outfits, 춤 처음 옷은 TIE-DYE). 후드티 뒤 머리 사이 비침은 그대로. 배포는 사용자 답 기다림
 - **메이4 추가(2026-12-17, 0.507 직접 배포·실제 주소 확인)**: 키 158cm, 가슴 KFE(가슴 스킬 3), 몸통 치수 31-20-19-36인치(looks MAY·MAY_BARE `post_targets` → make_may.sh가 scale 뒤 `outfits/kmorph_nn.py`, 일부 지운 몸은 uv로 MakeHuman 점을 찾음), 표정 5개(2 11 21 38 39), 기본 옷 다듬기(cloth_taper·knot_surf·cloth_normal, decimate KEEPW). 케이도 33-23-21-36인치로(room1009/outfits/base.json kmorph_nn, Room1009 옷 23벌 bust_outfit_move·layer_keep ?v=hi18, 게임 K hero_game CLOTH=tee,shorts·outfits 29개 bust_game_outfit_move). 치수 재기·맞추기 도구는 메이5가 필요하면 다시 만듦(몸 단면 둘레, 밑가슴 = 가슴 꼭대기 9cm 아래)
 - **메이5가 할 일**: 사용자 "메이 다양한 포즈·각도·줌인·앉아서·뛰면서 사진 100장" → 옷 입은 모습으로(기본 TIE-DYE 또는 케이 옷), 스킬 group-photo의 pose_lib.js 100가지 자세. 맨몸은 서 있는 정면·비스듬히·옆·뒤 한 장만(CLAUDE.md 알몸 보기). 사진은 스크래치에서 zip으로
+- **메이5 한 일(2026-12-17)**: ① 메이 사진 100장(사용자 요청으로 맨몸, 성적인 자세 제외, 스크래치 zip으로만 보냄·커밋 안 함). 만드는 법: 스크래치 `may100.js`(pose_lib 98가지 − 눕기 2 + mh_run1·2, 서는 자세만 상반신·얼굴 줌, 몸 돌림·카메라 높이 섞기) + 맨몸은 저장소를 심볼릭 링크로 복사한 폴더에서 chars/idle.js의 maypark file만 maybare_game.json으로 바꿔 scene_photo.js로 찍음. 의자 앉기는 의자도 몸과 같이 돌리고(bench yaw 라디안), 쪼그려 앉기는 옆(yaw 75~80) ② 댄스 메이 옷 정리(0.511): 사용자 "1~8, 32~34, 41~끝 삭제, 기본은 9번" → dance/index.html `MAYNO`(hoodie_01·02, cocktail_01~05, bikiniwide_01, mh1239, mh338·674·3440·3453, TIE-DYE는 GIRLS.maypark에서 뺌)·`MAY0='cocktail_06'`(샴페인 골드, 목록 맨 앞·고르기 화면 모델). 남은 30벌(케이 tee 포함 — 사용자가 tee는 답 안 해서 둠) ③ 롱드레스(longtee) 뒤 천 조각(엉덩이 밑 트임 안쪽이 드러남): dance/dance.js에서 케이 다리 무게 `longW`와 `_cut`을 메이(0.513)·미도리(배포 요청 f1a73c4)에도 쓰되 앞쪽 천(z > 골반)은 원래 무게로 되돌림(앞까지 바꾸면 골반 앞 살 비침). 옷 확인 사진: 스크래치 `mayfit.js`(옷마다 hip 앞·뒤·up2, 댄스 화면 `?t=0.1&c=maypark&fit=<id>`)
+- **메이6가 할 일**: 사용자에게 다음 할 일 번호로 묻기 — 1 옷 입은 메이 100장(자세·각도·줌) 2 메이 남은 30벌 앞·뒤·팔 위 다시 보기 3 미도리 옷 전체 보기 4 전부. 미도리 롱드레스 배포(0.514 예정)는 실제 주소에서 확인
 
 ## 새 인물 킹 → 오딘 (2026-12-12, 세션 "새로운인물 킹", 브랜치 `claude/dreamy-ritchie-c3903o`)
 
