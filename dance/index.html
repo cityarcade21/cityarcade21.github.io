@@ -85,7 +85,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 <div class="scr" id="s2">
  <div class="c" style="top:16px"><span class="chip" id="who">KAY</span><div class="small" id="fitname" style="margin-top:6px"></div><div id="accname" style="display:none;margin:6px auto 0;width:max-content;max-width:92vw;padding:3px 10px;border-radius:12px;background:#ffd84a;color:#2a0a20;font-size:11px"></div><div class="small" id="song" style="margin-top:4px;color:#7ff3ff"></div></div>
  <div class="meter" id="meter" style="bottom:9vh">
-  <div class="dbtns"><button class="dbtn hit" id="turn">⟲ FRONT</button><button class="dbtn hit" id="nextfit">NEXT FIT ▸</button></div>
+  <div class="dbtns"><button class="dbtn hit" id="nextfit">NEXT</button><button class="dbtn hit" id="turn">TURN</button></div>
   <div class="mgrid"><div><div class="row"><span>SPEED</span><span class="gold" id="vsp"></span></div><div class="bar"><i id="bsp" style="background:#36d6ff"></i></div></div><div><div class="row"><span>BOUNCE</span><span class="gold" id="vbo"></span></div><div class="bar"><i id="bbo" style="background:#ff3fa8"></i></div></div><div><div class="row"><span>SWAY</span><span class="gold" id="vsw"></span></div><div class="bar"><i id="bsw" style="background:#ffd84a"></i></div></div><div><div class="row"><span>DROP</span><span class="gold" id="vdr"></span></div><div class="bar"><i id="bdr" style="background:#7dff8a"></i></div></div><div><div class="row"><span>TWIST</span><span class="gold" id="vtw"></span></div><div class="bar"><i id="btw" style="background:#b07dff"></i></div></div><div><div class="row"><span>FLOW</span><span class="gold" id="vfl"></span></div><div class="bar"><i id="bfl" style="background:#ff9a4a"></i></div></div></div>
   <div class="row" style="justify-content:center;gap:10px"><span>HANDS</span><span class="gold" id="vha"></span></div>
   <div class="small" style="text-align:center;margin-top:6px" id="clock">0:00 / 0:08</div>
@@ -358,7 +358,7 @@ async function dance(c,P,f){phase='load';$('load').style.display='block';
   paintP(P);
   music(P.speed,DUR+60)}
 // 앞·뒤 돌기(토글, 다음 춤에도 이어짐)와 다음 옷(춤은 멈추지 않고 옷만 바꿈, 사용자 선택 1). 옷 순서는 목록 차례대로 돌아감
-let front=false,fitBusy=false,rndMode=false;function paintTurn(){$('turn').textContent=front?'⟲ BACK':'⟲ FRONT'}
+let front=false,fitBusy=false,rndMode=false;function paintTurn(){$('turn').textContent='TURN'}   /* 2026-12-17 사용자 "넥스트를 왼쪽에 턴을 우측에, 버튼명 next, turn" */
 /* 앞뒤 돌기 모션(2026-12-16 댄스게임10 사용자 "뒤로 돌거나 앞으로 돌 때 모션 있게"): A 부드럽게 반 바퀴 · B 한 바퀴 반 스핀 · C 콩 뛰며 · D 무릎 굽혀 기울이며. ?turn=A~D로 바꿔 봄, 뒤에 숫자를 붙이면 그 배수만큼 느리게(B2 = B 두 배 느리게) */
 let TST=Q.get('turn')||'',TURN=null;const TRND=['A','D','A2','D2'];   // 사용자 선택 1·4·5·8(A·D·E·H) 중 돌 때마다 무작위(2026-12-16 댄스게임10)
 const TDUR={A:.7,B:1,C:.7,D:.8};
