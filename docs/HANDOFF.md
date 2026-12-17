@@ -22,7 +22,8 @@
 - 세션: 어려운 일 30(session_01CejgdACCybgqgoXjv2s4br), 브랜치 `claude/hard-26-handoff`
 - **메이 남은 흠 4가지 고침**(사용자 선택 1): 승무원 재킷 흰 점(tools/layer_under.py), 후드 모자 뒷머리(tools/under_hair.py), mh338 끈 뜸(tools/snug.py) — 셋 다 `tools/fit_other.py maypark`에 연결. `chars/maypark/may_game.json` 촘촘하게 다시 만듦: makehuman 폴더에서 `bash maypark/make_may.sh <재료> <출력> MAY` → `HEADY=7.9 COVERS=cloth,shoes NORMAL_MESHES=body,cloth KEEP_MORPH=1 TARGET='{"body":9000,"cloth":9000,"eyes":200,"brows":120,"lashes":200,"shoes":674,"hair":2412,"glasses":500,"earrings":260}' python3 decimate.py <출력>/king.json <출력>/tmp_game.json` → `python3 textures_game.py <출력>/tmp_game.json <출력>/game/` → hero_game.json을 may_game.json으로(그림 파일은 그대로)
 - 남은 작은 흠: 재킷 배지 위 작은 점 몇 개, 후드 뒷머리 틈 흰 줄 하나, 물든 셔츠 허리 매듭 끈이 떠 보임(전부터), 승무원 옷 구두 앞코에 발가락 비침(전부터, 확인 필요)
-- **메이 배포 요청은 아직 안 함**(사용자 답 기다림: 배포 요청 / 메이4가 가져가게만). 미도리 팔·키 실제 주소 확인도 남음
+- 메이 흠 4가지는 배포 요청함(caa1b35, 사용자 선택 1). **메이 가슴 KFE 게임 반영**(가슴 스킬 3 session_01CejgdBZg5PEEiNazf57Y8J가 넘김, looks MAY·MAY_BARE): 맨몸·옷 19벌·물든 셔츠 다시 만들고 배포 요청함. 새 몸을 넣으면 위 준비물 줄의 순서(맨몸 → fit_other 19벌 → may_game) 그대로. 재킷·장교복 셔츠 뚫림은 fit_other가 layer_under로 처리
+- 남은 것: 실제 주소에서 메이(재킷·후드·물든 셔츠·새 가슴)와 미도리 팔·키 확인, 승무원 셔츠 위쪽 작은 구멍
 
 ## 어려운 일 29 → "어려운 일 30" 인수인계 (2026-12-17 11:35)
 - 브랜치 `claude/hard-26-handoff`(f3df522 뒤 인수인계 커밋까지 푸시). 사용자가 "어려운일30"이라고 해서 옮김. 말은 짧게, 크게 찍어 직접 본 것만 보고, 질문은 번호로
@@ -78,6 +79,11 @@
 - 브랜치 claude/great-davinci-okohbx. 룸1009호12가 한 일(docs/room1009.md "어깨털기·가슴 모션" 줄, CHANGELOG "룸1009호12" 줄들): Room1009 어깨털기(GEST.shim)·가슴 모션(GEST.boob, 케이·베스·세리나, 첫 인사·대사 20%·춤 무작위), 케이 춤 6가지 무작위, 세리나 코트 벌리기(coat_open.js), 케이 가운·잠옷 벌리기(cloth_open.js, MAX 67.5°, 손이 자락 끝을 따라감 BHO .13). 배포 요청은 CA배포 세션에 보냄(마지막 커밋 번호는 그 요청 참고). 미도리는 아직 안 넣음
 - 남은 일(사용자 요청, 이 순서로): ① 가슴 모션 대사를 인물(케이·베스·세리나) 성격에 맞게 여러 줄로(world 스킬로 docs/WORLD.md 먼저 읽기, 지금은 세 사람 모두 "Were you just looking at my boobs? My boobs aren't small." 한 줄, BOOB.t·BOOB.v, 목소리는 tools/voice/*_lines.py와 같은 목소리·빠르기, voice-check 스킬로 발음 확인) ② 크롭티 잡아 끌어올려 가슴 보여 주기 후보 A~D(케이 tee 모양, cloth_open.js 방식 응용) ③ 뒤돌아 DROP 내리고 엉덩이 내밀어 보여 주기 후보 A~D(엉덩이춤 hipdance3_shake.js 뒤돌기·DROP 참고). 후보는 한 장에 A~D, 영상은 소리 포함
 - 시험 도구(스크래치, 새 세션엔 없음): 녹화는 tools/room1009/record_video.js "outfit=robe_01&kind=word&g=boob". 손 자리 재기는 BHO·BCR·COPEN 시험값(room1009/index.html GEST.boob 주석)
+
+## 가슴 스킬 2 → "가슴 스킬 3" 인수인계 (2026-12-17)
+- 브랜치 claude/practical-brahmagupta-bjxhtl. 한 것: 베스·세리나·딥다크·픽시를 K F 방식(MakeHuman 가슴 조절값)으로 후보 시안. 사용자 선택 베스 D(`outfits/bess_bust_D.json`)·세리나 D(`ember/looks/bust_D.json`) → 게임 반영은 어려운 일 25에 넘김(지금 담당은 어려운 일 26, git fetch로 결과 확인). 딥다크(`witch/bust_cands_kf.json`)·픽시(`pixie/bust_cands_kf.json`)는 사용자가 보류. 배포 요청 보냄(도구·문서만, 커밋 56354b67)
+- 다음: 사용자 지시 대기(마지막 "대기"). 남은 인물 후보: 네이비스·블랙레이·케이트·제이미
+- 재현법: 재료는 make_all.sh/README 1번대로 받음(MPFB2·기본 재료·머리 h1677/h2477/h2667). 베스 = K 옛 몸(git show 021ffd4c:room1009/outfits/base.json)+face_morph→hair_swap→face_oval(bust_adj 뺌)+`outfits/kmorph_nn.py`. 세리나·딥다크·픽시 = 몸 설정의 breast/* 값을 바꿔 다시 조립(make_ember.sh·make_witch.sh 앞부분, 픽시는 cfg_v33 build→rig→expr→mannequin). 딥다크 맨몸 사진은 body tex를 skin_base.jpg로. 찍기: witch/shots_bust.json 뒤 3장(ty 1.3, d 2.1, 픽시는 ty 1.5 d 2.3), 줄=후보 바둑판
 
 ## 가슴 스킬 수정 → "가슴 스킬 2" 인수인계 (2026-12-17)
 - 한 것: 가슴 스킬에 성형외과 이상형 기준(`.claude/skills/bust-shape/ideal.md`, 점검표 8가지)과 'MakeHuman 가슴 조절값' 방법을 넣음. 브랜치 claude/practical-brahmagupta-bjxhtl
