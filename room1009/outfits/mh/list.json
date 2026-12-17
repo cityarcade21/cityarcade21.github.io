@@ -27,15 +27,6 @@
   "noHeel": true
  },
  {
-  "id": "mh132",
-  "shape": "mh/132",
-  "name": "A15 속옷 Panty pink",
-  "tex": {
-   "mh132": "mh/mh132.png"
-  },
-  "noHeel": true
- },
- {
   "id": "mh138",
   "shape": "mh/138",
   "name": "A18 속옷 Stockings 01",
