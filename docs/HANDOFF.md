@@ -6,6 +6,10 @@
 
 
 
+## 어려운 일 29 진행(2026-12-17 11:00)
+- 미도리 키 94%(사용자 선택 C, 실행 때 배율: 댄스 root.scale, Room1009 MSC, 카지노 kay.js inst). 댄스 짧은 치마 허벅지 톱니·다리 사이 살 조각 고침(dance.js, 미도리만). 배포 요청 보냄(CA배포) → 실제 주소 확인 남음
+- 안 한 것: 카지노에서 미도리 크기 눈으로 확인, Room1009 미도리 머리카락 반투명 판, 메이파커 팔, 가슴 G·D·D, K 비키니 컵
+
 ## 어려운 일 28 → "어려운 일 29" 인수인계 (2026-12-17 10:10)
 - 브랜치 `claude/hard-26-handoff`. **미도리 팔·옷 깨짐의 근본 원인을 찾아 고침**: 게임 몸이 온몸 5,600면(위팔 한쪽 146면)이었음 → MakeHuman 원래 촘촘한 몸(26,756면) + 원래 뼈 무게로 바꿈(`tools/midori_fit/hi_body.py`, 머리말에 방법). 사용자 확인: "촘촘한 몸이 해결방법인 듯"
 - 바뀐 것: `chars/midori/midori_game.json`(댄스), 한 벌 모델 5개(`midori_onepiece.py` 다시), 옷 hide를 새 면 번호로(`tools/midori_fit/remap_hide.py`). `under_game.json`은 아직 옛 몸(안 바꿈)
