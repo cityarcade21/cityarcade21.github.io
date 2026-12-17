@@ -1425,3 +1425,4 @@
 - 2026-12-17 메이파커: 가슴 B컵+가운데로 모음 확정(32.6인치)
 - 2026-12-17 메이파커: 가슴 모양을 Fable 세션에 넘김
 - 메이3(2026-12-17): 메이파커 댄스 준비 — 게임 모델 chars/maypark/may_game.json(삼각형 11,692, KEEP_MORPH=1), dance GIRLS.maypark(TIE-DYE SHIRT)·XP 21개·BROW·FXN·SOFT 가슴/엉덩이. 고르기 화면에는 아직 없음(시험 dance/?t=3&c=maypark)
+- 메이3: 메이 카드 사진 img/chars/maypark.webp(card_photo.js, chars/idle.js WHO.maypark 추가·본게임 미연결), 고르기 화면 4명 시안 A~D 선택 기다림
