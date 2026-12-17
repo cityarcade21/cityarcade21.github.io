@@ -1,14 +1,5 @@
 [
  {
-  "id": "mh23",
-  "shape": "mh/23",
-  "name": "A05 속옷 Crude Female Underwear",
-  "tex": {
-   "mh23": "mh/mh23.jpg"
-  },
-  "noHeel": true
- },
- {
   "id": "mh26",
   "shape": "mh/26",
   "name": "A06 속옷 Crude Leggings",
