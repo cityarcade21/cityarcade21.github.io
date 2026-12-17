@@ -5,6 +5,31 @@
 
 
 
+
+## 어려운 일 27 → "어려운 일 28" 인수인계 (2026-12-17 09:30)
+- 브랜치 `claude/hard-26-handoff`. 사용자가 크게 불만("어제부터 엄청난 업무 방해", "확인 안 하고 대충"). **작은 사진으로 넘기지 말고, 크게 찍어 직접 본 뒤 통과한 것만 보여 줄 것. 묻지 말고 진행. 말은 짧게**
+- **미도리 팔 원인 = 골격**(확인 끝): make_base_p.sh가 케이 뼈를 붙였고 midori_bones.py(살 무게로 어림)가 어깨·쇄골을 좌우 다르게·낮게 잡음. 살·무게는 MakeHuman 원본과 같음. **고침**: `tools/midori_rig.py`(미도리 몸 값 fix_b162로 다시 계산한 `tools/characters/makehuman/midori/rig_fix_b162.json`, 머리만 목 +0.3) → midori_game.json·under_game.json·한 벌 모델 5개. 계산법 = `tools/midori_fit/midori_targets.json`(hero_v2 + fix_b162 targets, parts 없음)으로 build.py → `tools/midori_fit/rig_from_base.py <mpfb/data> <out> <저장.json>` ×0.913
+- **팔 굵기·팔꿈치 손본 것은 전부 되돌림**(사용자: 팔 들면 뭉개짐, 안 들면 조금 굵음). midori_arm_thick.py·midori_elbow.py·midori_arm_cloth.py·hem_join.py는 쓰지 말 것. 지금 몸 = 원래 살 + 새 골격
+- 구두 속 발가락 뚫림 고침: `tools/midori_foot_hide.py`(구두 있는 옷 hide에 발 앞쪽 면 추가, outfits 전부 적용)
+- **사용자 지시(지금 할 일)**: "옷이 안 맞으면 억지로 입히지 말고 맞는 옷 찾기" → "**팔 든 상태로 20벌씩 입혀서 안 깨지는 옷 찾기**". 케이 옷 옮긴 것 말고 자료실 옷(cloth_lib/README.md, CC0 211벌)을 미도리에 직접 맞춤:
+  1. 재료: scipy, fonts-noto-cjk, mpfb(`curl files.makehumancommunity.org/plugins/mpfb2-latest.zip`), assets.json(`www.makehumancommunity.org/sites/default/files/assets.json`)에서 옷 nid의 files(obj·mhclo·mhmat·diffuse)를 `<작업>/cloth/<번호>/`에 받음(한 줄씩 쉬며, 429 주의. 줄 형식은 cloth_lib/dlc.sh)
+  2. 맞추기: `cd tools/characters/makehuman/cloth_lib && python3 -I mh2outfit.py <mpfb/data> <저장소>/tools/midori_fit/midori_targets.json <저장소>/chars/midori/midori_game.json <작업>/cloth <작업>/fit <번호…>` → `<번호>.json`, `mh<번호>.jpg`
+  3. 입혀 보기(커밋하지 않는 임시): `<번호>.json`을 `chars/midori/outfits/mh<번호>.json`, 그림을 `chars/kay/outfits/mh<번호>.jpg`로 복사, 구두는 cocktail.json의 heels 메시와 noBase·heel·base 키를 옮기고 midori_foot_hide.py
+  4. 찍기: 서버 8830, `COLS=4 node tools/midori_fit/shot.js <png> up2,head mh<번호> …`(크게, 앞뒤). 숫자 점검 `python3 tools/fit_check.py chars/midori/midori_game.json <옷.json>`(선 자세 뚫림)
+  5. 20벌 한 장 바둑판(칸 위에 번호·이름, 파일 이름에 한국 시간)으로 보내고, 클로드가 먼저 크게 봐서 깨진 것(살 뚫림·구멍·밑단 톱니)을 표시. 통과한 옷만 남김
+- 해 본 4벌: 시프트 드레스 1724(팔·어깨 깨끗, 무릎 굽히면 밑단 V로 갈라짐 — dance.js skirt()는 무릎 위 종아리 무게 때문에 건너뜀, 종아리 무게를 허벅지로 옮겨도 그대로 → 버림), 홀터 1853(옆구리 구멍), 미니 141(앞 살 뚫림), 키홀 1613(밑단 갈라짐). **몸에 붙는 무릎 길이 치마는 춤 자세(무릎 굽힘)에서 갈라지니 짧은 치마·바지·상의 종류부터**
+- 케이 옷 옮긴 것(새 골격): 승무원복 kal은 팔·소매 괜찮고 뒤 치마 엉덩이에 살 점이 조금 비침. 목폴라·후드는 두 팔 위에서 소매에 뾰족한 조각. 실제 사이트(0.486)는 아직 옛 골격 — **배포 요청 안 함**. 새 골격만이라도 먼저 올릴지는 사용자에게 번호로 물을 것(Room1009·카지노 확인 뒤)
+- 재발 방지: CLAUDE.md 새 규칙(새 인물 뼈는 그 몸 값으로), `tools/bone_check.py`
+- 남은 넘겨받은 일(미도리 옷이 끝난 뒤, 순서는 번호로): 미도리 가슴 G, 베스 가슴 D, 세리나 가슴 D, K 비키니 컵, K 가슴 F 실제 주소 확인(d9adda30)
+
+## 어려운 일 26 → "어려운 일 27" 인수인계 (2026-12-17)
+- 브랜치 `claude/hard-26-handoff`(a6d9b899까지 푸시). 한 일: CLAUDE.md 어려운 일 세션 주소 26, **K 가슴 F 반영**(Room1009 몸·옷 39벌 ?v=hi17, 게임 K hero_game·outfits 33개) → d9adda30 배포 요청함(CA배포). 실제 주소 확인은 아직. 방법·도구는 CHANGELOG "어려운 일 26: K 가슴 F" 줄(bust_subdiv 4번째 인자, bust_outfit_move PUSHVIS·DRAPE·납작 pos, layer_keep.py, bust_game_outfit_move.py)
+- 메이파커 셔츠는 25가 끝냄(cf92bd72)
+- **미도리 팔**(사용자 "미도리 팔 안 고쳐졌다", 댄스에서 팔 들면 위팔 꺼지고 팔꿈치 뾰족): 25 분석 = 뼈·무게 펴기·UV 무게 옮김은 원인 아님, 위팔·어깨 살이 가늚. 26이 tools/midori_arm_thick.py(위팔 무게 × 축에서 바깥으로 K배, 팔꿈치 쪽 EL배로 줄임)로 후보 A 0·B .25·C .45·D .7 시안 → **사용자 선택 D(K=0.7) + 팔꿈치 뾰족함도 같이 고치기(후보 사진 먼저)**. 할 일: 팔꿈치 둘레 고르게(무게 펴기 또는 모양) 후보 3~4개 사진 → 고르면 midori_game.json 몸 + 소매 있는 옷(chars/midori/outfits/*.json, 한 벌 모델 *_game.json)에 같은 K로 적용 → tools/midori_cloth_smooth.py → tools/midori_onepiece.py 다시 → 댄스·Room1009·카지노 확인
+- 찍는 법: 저장소 루트에서 http.server 8830, 스크래치 dshot.js 방식 = dance/index.html?t=0.1&c=midori&fit=cocktail_01 → __ready 뒤 evaluate에서 `await dance('midori',{speed:1.53,bounce:.55,sway:.82,drop:.92,twist:.78,flow:.26,hands:'head'|'up2'},GIRLS.midori.fits.find(o=>o.id==='cocktail_01'));stopMusic();#turn 클릭;for 60번 {last=0;frame(40)}` → clip {x:60,y:40,w:270,h:330}. 후보 파일은 page.route로 chars/midori/midori_game.json 바꿔치기
+- 남은 넘겨받은 일(순서는 사용자에게 번호로): ① 미도리 가슴 G(midori/settings/bust_G.json, README '확정 모델 새 순서', bust_mix 65% 빼고, 옷 다시 만든 뒤 midori_cloth_smooth·midori_onepiece 꼭) — 팔과 같이 하면 한 번에 ② 베스 가슴 D(outfits/bess_bust_D.json, kmorph_nn.py, 가슴 스킬 2 b841a96a) ③ 세리나 가슴 D(ember/looks/bust_D.json, EM_BODY=… make_ember.sh) ④ K 비키니 컵이 꼭지 모양을 살짝 따름(poke_fix.py 시험했으나 안 됨, 컵 모양 자체를 펴야 함) ⑤ 미도리 다른 옷 춤 자세 점검
+- 준비물: pip scipy, MPFB2 재료(files.makehumancommunity.org/plugins/mpfb2-latest.zip), 한글 글꼴(apt-get update 후 fonts-noto-cjk)
+
 ## 가슴 스킬 수정 → "가슴 스킬 2" 인수인계 (2026-12-17)
 - 한 것: 가슴 스킬에 성형외과 이상형 기준(`.claude/skills/bust-shape/ideal.md`, 점검표 8가지)과 'MakeHuman 가슴 조절값' 방법을 넣음. 브랜치 claude/practical-brahmagupta-bjxhtl
 - 사용자 선택: **K = F**(`tools/characters/makehuman/outfits/k_bust_F.json`, `kmorph.py`로 옛 몸 021ffd4c판 room1009/outfits/base.json에 얹음), **미도리 = G**(`midori/settings/bust_G.json`, fix_b162 + 가슴 조절값, bust_mix 65% 대신). 둘 다 몸·옷·게임 모델 반영과 배포는 '어려운 일 25'에 넘김(여러 도시 영향). 메이 후보(B 권장)는 사용자 답 없음
