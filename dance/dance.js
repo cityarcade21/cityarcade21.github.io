@@ -76,7 +76,7 @@ function softSkin(m,SB){if(!SB.length)return [m.skinIndex,m.skinWeight];const SI
   return [SI,SW]}
 function load(id,file,fit){const AC=(fit&&fit.acc)||[],key=id+'/'+file+'/'+(fit?fit.id:'')+'/'+AC.join(',');if(cache[key])return cache[key];const dir='../chars/'+id+'/';
   return cache[key]=Promise.all([fetch(dir+file).then(r=>r.json()),fit&&fit.shape!=='tee'?fetch(dir+'outfits/'+fit.shape+'.json').then(r=>r.json()):null,
-    fit&&UNDER.includes(fit.shape)&&id!=='midori'?fetch(dir+'outfits/'+fit.shape+'_under.json').then(r=>r.json()).catch(()=>null):null,
+    fit&&UNDER.includes(fit.shape)&&id!=='midori'&&id!=='maypark'?fetch(dir+'outfits/'+fit.shape+'_under.json').then(r=>r.json()).catch(()=>null):null,
     Promise.all(AC.map(a=>fetch(dir+'outfits/acc/'+a+'.json').then(r=>r.json()).catch(()=>null)))]).then(([M0,O,U,A])=>new Promise((res,rej)=>{if(O&&U){const sk=O.meshes.find(m=>m.name==='skin'),u=U.meshes[0],km={},re=[],ky=p=>Math.round(p[0]*1e3)+','+Math.round(p[1]*1e3)+','+Math.round((p[2]||0)*1e3)+';';   // 옷 속 살을 skin 조각에 이어 붙임(같은 자리 점은 하나로 → 빛이 이어짐)
       sk.pos.forEach((p,i)=>{km[ky(p)+ky(sk.uv[i])]=i});u.pos.forEach((p,i)=>{const k=ky(p)+ky(u.uv[i]);if(k in km)re[i]=km[k];else{re[i]=km[k]=sk.pos.length;sk.pos.push(p);sk.uv.push(u.uv[i]);for(let j=0;j<4;j++){sk.skinIndex.push(u.skinIndex[i*4+j]);sk.skinWeight.push(u.skinWeight[i*4+j])}}});
       for(const v of u.idx)sk.idx.push(re[v]);delete sk.n}
@@ -107,7 +107,7 @@ function load(id,file,fit){const AC=(fit&&fit.acc)||[],key=id+'/'+file+'/'+(fit?
       if(m.n)g.setAttribute('normal',new T.Float32BufferAttribute(m.n,3));else g.computeVertexNormals();
       {const [SI,SW]=softSkin(m,SB);g.setAttribute('skinIndex',new T.Uint16BufferAttribute(SI,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(SW,4))}
       const hair=m.name==='hair',k=tex+(ds?'|2':'');let mat=MC[k];
-      if(!mat){pend++;const t=L.load((id==='midori'&&/^outfits\//.test(tex)?'../chars/kay/':dir)+tex,done,undefined,rej);t.encoding=T.sRGBEncoding;t.anisotropy=4;if(m.wrapU)t.wrapS=T.RepeatWrapping;   /* 그림판 좌우 끝을 넘는 면(game_uv_wrap_split.py) */
+      if(!mat){pend++;const t=L.load(((id==='midori'||id==='maypark')&&/^outfits\//.test(tex)?'../chars/kay/':dir)+tex,done,undefined,rej);t.encoding=T.sRGBEncoding;t.anisotropy=4;if(m.wrapU)t.wrapS=T.RepeatWrapping;   /* 그림판 좌우 끝을 넘는 면(game_uv_wrap_split.py) */
         mat=MC[k]=new T.MeshLambertMaterial({map:t,skinning:true,side:ds?T.DoubleSide:T.FrontSide,transparent:!!m.alpha&&!hair,alphaTest:hair?.55:m.alpha?.35:0,depthWrite:!m.alpha||hair,emissive:0x262626,emissiveMap:t})}
       M.G.push({g,mat,order:m.order||0,name:m.name})}
     done()}))}

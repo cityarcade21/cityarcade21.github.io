@@ -199,10 +199,10 @@ def color(p, f, px):
         c[kk] = col(K['sash']) * det[kk]
     # 아랫도리(바지·장화)
     pants = col(K.get('pants') or K.get('tights') or (TOP if TOP is not None else [240, 236, 226]))
-    lm = lap & ('legs' not in bare)
+    lm = lap & ('legs' not in bare) & (not K.get('nude'))   # nude: 아랫도리 칠 안 함(메이 댄스 맨몸 바탕, 2026-12-17 메이4)
     if 'shin' in bare: lm &= Y > KNEE_Y + 0.2
     c[lm] = (pants * det[lm])
-    c[torso & (Y < BELT_Y)] = (pants * det[torso & (Y < BELT_Y)]) if TOP is None or K.get('pants') or K.get('tights') else c[torso & (Y < BELT_Y)]
+    if not K.get('nude'): c[torso & (Y < BELT_Y)] = (pants * det[torso & (Y < BELT_Y)]) if TOP is None or K.get('pants') or K.get('tights') else c[torso & (Y < BELT_Y)]
     if K.get('legpat') == 'plate':
         kk = lap & lm; c[kk] = (pants[None] * (0.75 + 0.3 * (np.clip(Z, -1, 1.5) / 1.5) + 0.12 * np.sin(Y * 9))[:, None])[kk]
     if K.get('boots'): kk = lap & (Y < KNEE_Y + 0.35); c[kk] = col(K['boots']) * det[kk]

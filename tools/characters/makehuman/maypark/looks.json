@@ -1308,5 +1308,70 @@
    "breast/breast-volume-vert-up": 0.4
   },
   "jaw": 0.5
+ },
+ "MAY_BARE": {
+  "sex": "female",
+  "eth": {
+   "caucasian": 1
+  },
+  "age": 0.53,
+  "mus": 0.05,
+  "wt": -0.05,
+  "cm": 165,
+  "skingrp": "young",
+  "nohairpaint": 0,
+  "hair": "long01",
+  "hairc": [
+   100,
+   66,
+   44
+  ],
+  "trim": [
+   214,
+   52,
+   70
+  ],
+  "hat": null,
+  "beard": {
+   "s": "none"
+  },
+  "cloth": 0,
+  "hoops": 1,
+  "name": "댄스 바탕 맨몸(케이 옷 입히기용, 두피 칠·안경 A·귀걸이, 2026-12-17 메이4)",
+  "targets": {
+   "torso/measure-shoulder-dist-decr": 0.5,
+   "torso/torso-vshape-decr": 0.4,
+   "arms/l-upperarm-fat-decr": 0.5,
+   "arms/r-upperarm-fat-decr": 0.5,
+   "arms/l-lowerarm-fat-decr": 0.4,
+   "arms/r-lowerarm-fat-decr": 0.4,
+   "chin/chin-width-decr": 0.4,
+   "mouth/mouth-cupidsbow-incr": 0.7,
+   "mouth/mouth-upperlip-volume-incr": 0.6,
+   "mouth/mouth-upperlip-middle-up": 0.3,
+   "mouth/mouth-lowerlip-volume-incr": 0.4,
+   "mouth/mouth-angles-up": 0.3,
+   "mouth/mouth-philtrum-volume-incr": 0.3,
+   "mouth/mouth-scale-horiz-decr": 0.55,
+   "mouth/mouth-scale-vert-decr": 0.55,
+   "eyes/l-eye-scale-decr": 0.38,
+   "eyes/r-eye-scale-decr": 0.38,
+   "head/head-scale-horiz-decr": 0.28,
+   "chin/chin-height-decr": 0.3,
+   "breast/female-young-averagemuscle-averageweight-maxcup-maxfirmness": 0.67,
+   "breast/breast-dist-decr": 0.8,
+   "breast/breast-trans-up": 1,
+   "breast/breast-volume-vert-up": 0.4
+  },
+  "jaw": 0.5,
+  "glasses_env": {
+   "GL_ROUND": 1,
+   "GL_W": 0.4,
+   "GL_H": 0.4,
+   "GL_RIM": 0.016,
+   "GL_COL": "190,150,70"
+  },
+  "shoes": null,
+  "nude": 1
  }
 }
