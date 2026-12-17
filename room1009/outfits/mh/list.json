@@ -36,15 +36,6 @@
   "noHeel": true
  },
  {
-  "id": "mh133",
-  "shape": "mh/133",
-  "name": "A16 속옷 Panty pink shifted",
-  "tex": {
-   "mh133": "mh/mh133.png"
-  },
-  "noHeel": true
- },
- {
   "id": "mh138",
   "shape": "mh/138",
   "name": "A18 속옷 Stockings 01",

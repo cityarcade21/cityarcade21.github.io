@@ -22,11 +22,13 @@ const INFO={wave:['몸 웨이브',35,['기본 (2박에 한 번)','크고 느리�
  step:['스텝 터치',10,['손뼉','팔 흔들기','손가락 위로 찌르기','무릎 튕기기']],
  flip:['헤어 플립',15,['오른손 (2박)','좌우 번갈아','두 손 같이','크고 느리게 (4박)']]};
 let kind=Q.get('k')||'wave',one=Q.get('one'),N=one?1:4,VS=one?[one]:['A','B','C','D'];
+// ?rc=.5,1,1.6,2.4&form=B: 어깨 털기 반동(골반) 세기 후보 4개를 같은 모양(form)으로 나란히(2026-12-16 댄스게임12)
+const OPS=Q.get('op')?Q.get('op').split(',').map(Number):null,RCS=OPS?OPS.map(()=>0):Q.get('rc')?Q.get('rc').split(',').map(Number):null,RCN=(Q.get('rcn')||'').split('|');if(RCS){VS=RCS.map(()=>Q.get('form')||'B');N=RCS.length}
 if(one){document.body.style.width='390px';document.getElementById('bg').innerHTML='<div></div>'}
 const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(devicePixelRatio);R.setSize(390*N,844);R.outputEncoding=THREE.sRGBEncoding;R.setScissorTest(true);document.body.appendChild(R.domElement);
 const cams=[],scenes=[],Ks=[];
-function labels(){document.querySelectorAll('.lb').forEach(x=>x.remove());const I=INFO[kind];document.getElementById('ttl').textContent=one?I[0]:I[0]+' — 후보 A·B·C·D';
-  VS.forEach((n,i)=>{const d=document.createElement('div');d.className='lb';d.style.left=(i*390)+'px';d.innerHTML=`<b>${n}</b><span>${I[2]['ABCDEF'.indexOf(n)]}</span>`;document.body.appendChild(d)});
+function labels(){document.querySelectorAll('.lb').forEach(x=>x.remove());const I=INFO[kind];document.getElementById('ttl').textContent=one?I[0]:I[0]+(OPS?' 팔 벌림':RCS?' 반동':'')+' — 후보 A·B·C·D';
+  VS.forEach((n,i)=>{const d=document.createElement('div');d.className='lb';d.style.left=(i*390)+'px';d.innerHTML=RCS?`<b>${'ABCD'[i]}</b><span>${RCN[i]||('반동 '+RCS[i])}</span>`:`<b>${n}</b><span>${I[2]['ABCDEF'.indexOf(n)]}</span>`;document.body.appendChild(d)});
   for(const K of Ks)K.root.rotation.y=(+(Q.get('view')||I[1]))*Math.PI/180}
 Dance.load(who,file).then(M=>{for(let i=0;i<N;i++){const sc=new THREE.Scene();sc.add(new THREE.AmbientLight(0xffffff,.55));const dl=new THREE.DirectionalLight(0xffffff,.7);dl.position.set(4,10,8);sc.add(dl);
   const rim=new THREE.DirectionalLight(0xff5fd0,.5);rim.position.set(-6,6,-8);sc.add(rim);
@@ -34,6 +36,6 @@ Dance.load(who,file).then(M=>{for(let i=0;i<N;i++){const sc=new THREE.Scene();sc
   const fl=new THREE.Mesh(new THREE.CircleGeometry(5,40),new THREE.MeshBasicMaterial({color:0x16051f}));fl.rotation.x=-Math.PI/2;fl.position.y=K.bot;sc.add(fl);
   const h=K.top-K.bot,cam=new THREE.PerspectiveCamera(30,390/844,.1,200);cam.position.set(0,K.bot+h*.5,h*2.4);cam.lookAt(0,K.bot+h*.47,0);
   scenes.push(sc);cams.push(cam);Ks.push(K)}labels();window.__ok=1;step(0)});
-function step(t){for(let i=0;i<N;i++){Moves.pose(Ks[i],t,window.__P||{speed:1.55},kind,VS[i]);R.setViewport(i*390,0,390,844);R.setScissor(i*390,0,390,844);R.render(scenes[i],cams[i])}}
+function step(t){for(let i=0;i<N;i++){Moves.pose(Ks[i],t,RCS?Object.assign({speed:1.55},window.__P,{rc:OPS?2:RCS[i]},OPS?{op:OPS[i]}:{}):(window.__P||{speed:1.55}),kind,VS[i]);R.setViewport(i*390,0,390,844);R.setScissor(i*390,0,390,844);R.render(scenes[i],cams[i])}}
 window.__step=t=>step(t);window.__kind=(k,v)=>{kind=k;if(v)VS[0]=v;labels()};window.__view=d=>{for(const K of Ks)K.root.rotation.y=d*Math.PI/180};
 </script></body></html>
