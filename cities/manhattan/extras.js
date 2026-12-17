@@ -324,7 +324,10 @@ const adFor=(A,w,h)=>{const a=w/h;return a<1.05?A.tall[Math.floor(Math.random()*
 const crop=(g,m,a)=>{const ta=m.userData.ar,uv=g.attributes.uv;if(m.userData.vr){const r=Math.max(1,Math.round(m.userData.vr/a));for(let i=0;i<uv.count;i++)uv.setY(i,uv.getY(i)*r);return}if(!ta)return;   // 그림이 늘어나지 않게 가운데를 잘라 씀
   if(a<ta){const k=Math.max(a/ta,.8);for(let i=0;i<uv.count;i++)uv.setX(i,.5+(uv.getX(i)-.5)*k)}else{const k=Math.max(ta/a,.8);for(let i=0;i<uv.count;i++)uv.setY(i,.5+(uv.getY(i)-.5)*k)}};
 const TSF=[];
-let TKB=null;{const B0=CX.building;CX.building=(b,X)=>{if(B0&&B0(b,X))return true;const T=X.TSQ;   // 더피 광장의 TKTS 자리 상자(지도 건물, 높이 4m)는 안 그리고 빨간 계단을 세움(부딪힘은 그대로)
+let TKB=null,TKS=null;
+{const G0=CX.groundY;CX.groundY=(x,z)=>{const t=TKS;if(t){const rx=x-t.x,rz=z-t.z,lx=t.dz*rx-t.dx*rz,lz=t.dx*rx+t.dz*rz,HL=t.N*t.SD/2;   // TKTS 빨간 계단 발밑 높이: 남쪽(광장 쪽) 첫 계단부터 한 칸 0.36m씩
+  if(lx>-t.SW/2&&lx<t.SW/2&&lz>-HL&&lz<HL)return (Math.min(t.N-1,Math.floor((HL-lz)/t.SD))+1)*t.SH}return G0?G0(x,z):0}}
+{const B0=CX.building;CX.building=(b,X)=>{if(B0&&B0(b,X))return true;const T=X.TSQ;   // 더피 광장의 TKTS 자리 상자(지도 건물, 높이 4m)는 안 그리고 빨간 계단을 세움(부딪힘은 그대로)
   if(!TKB&&b.h<=6&&b.bb){const cx=(b.bb[0]+b.bb[2])/2,cz=(b.bb[1]+b.bb[3])/2;if(cz>T.z0&&cz<T.z0+60&&Math.abs(cx-T.x)<80&&X.PLAZAS.some(p=>p.name==='BROADWAY'&&p.pts.some((a,i)=>{const c=p.pts[i+1];if(!c)return false;const dx=c[0]-a[0],dz=c[1]-a[1],t=Math.max(0,Math.min(1,((cx-a[0])*dx+(cz-a[1])*dz)/(dx*dx+dz*dz)));return Math.hypot(a[0]+dx*t-cx,a[1]+dz*t-cz)<6}))){TKB=b;return true}}
   return false}}   // 전광판 붙은 면(밤 바닥 빛 자리)
 CX.tsqFace=(b,mx,mz,nx,nz,fw,h,X)=>{if(b.lm&&b.lm.ball)return true;   // 원 타임스스퀘어는 명소 코드에서 따로
@@ -388,8 +391,8 @@ let _fade=null;const fadeTex=X=>_fade||(_fade=(()=>{const [c,x]=X.cnv(16,128),g=
     const sg=textPlane(X,'TKTS',5.2,1.6,null,'#ffffff','#ff2a3a');sg.position.set(q.x-dx*(N*SD/2-.4),N*SH+1.1,q.z-dz*(N*SD/2-.4));sg.rotation.y=ry;X.scene.add(sg);
     const cols=[0x2b3a67,0x7a2d3a,0x2d5a3a,0x3a3a3a,0xc8a020,0xe8e4dc].map(c=>new THREE.MeshLambertMaterial({color:c})),skin=new THREE.MeshLambertMaterial({color:0xc99a7e});
     for(let k=0;k<24;k++){const i=2+Math.floor(X.R()*(N-2)),lx=rr(-SW/2+.6,SW/2-.6),lz=N*SD/2-(i+.5)*SD+.15,y=(i+1)*SH,m=pick(cols);   // 계단에 앉은 사람(남쪽=광장을 봄)
-      tsAdd(m,new THREE.BoxGeometry(.42,.55,.28),L(lx,y+.3,lz));tsAdd(m,new THREE.BoxGeometry(.38,.16,.5),L(lx,y+.1,lz+.3));tsAdd(skin,new THREE.SphereGeometry(.12,8,6),L(lx,y+.72,lz))}
-    for(const lx of [-3.5,0,3.5])for(const lz of [-5,-1.5,2,5.5])CX.solids.push([q.x+dz*lx+dx*lz,q.z-dx*lx+dz*lz,1.9]);
+      CX.solids.push([q.x+dz*lx+dx*(lz+.1),q.z-dx*lx+dz*(lz+.1),.3]);tsAdd(m,new THREE.BoxGeometry(.42,.55,.28),L(lx,y+.3,lz));tsAdd(m,new THREE.BoxGeometry(.38,.16,.5),L(lx,y+.1,lz+.3));tsAdd(skin,new THREE.SphereGeometry(.12,8,6),L(lx,y+.72,lz))}
+    {const dl=Math.hypot(dx,dz)||1;TKS=window.__tks={x:q.x,z:q.z,dx:dx/dl,dz:dz/dl,SW,N,SH,SD};if(TKB)TKB.open=()=>true}   // 2026-12-17 사용자 요청: 계단을 걸어 올라감(CX.groundY, 아래). 지도 상자 막힘은 풀고 둥근 벽은 앉은 사람 자리만
     CX.solids.push([q.x+dx*(N*SD/2+1),q.z+dz*(N*SD/2+1),1.3]);
     glow(X,0xff2d40,34,.5,q.x,2.5,q.z,1);window.__tkts=[q.x,q.z,X.carRoad(q.x,q.z)]}
   // ⑤ 소품: 빨간 탁자·의자(TKTS 남쪽부터 42번가까지), 노점 카트 2, NYPD 초소

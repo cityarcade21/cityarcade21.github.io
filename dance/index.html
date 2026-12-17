@@ -78,7 +78,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 <div class="scr" id="s5">
  <div class="c big" style="top:7vh;font-size:30px">PICK A DANCER</div>
  <div class="pick hit" data-c="bess" style="left:0;width:33.3%"></div><div class="pick hit" data-c="kay" style="left:33.3%;width:33.3%"></div><div class="pick hit" data-c="ember" style="left:66.6%;width:33.4%"></div><div class="pick hit" data-c="midori" style="left:55%;width:13%;bottom:auto;height:14vh;z-index:2"></div><div class="pick hit" data-c="maypark" style="left:32%;width:13%;bottom:auto;height:14vh;z-index:2"></div>
- <div class="c" style="bottom:calc(15vh + 4px);display:flex;justify-content:space-around;padding:0 1vw"><span class="pbtn hit" data-c="bess">BESS</span><span class="pbtn hit" data-c="kay">KAY</span><span class="pbtn hit" data-c="ember">SERENA</span><span class="pbtn hit" data-c="midori">MIDORI</span><span class="pbtn hit" data-c="maypark">MAY</span></div>
+ <div class="c" style="bottom:calc(15vh + 4px);display:flex;justify-content:space-around;padding:0 1vw"><span class="pbtn hit" data-c="bess">BESS</span><span class="pbtn hit" data-c="kay">KAY</span><span class="pbtn hit" data-c="ember">SERENA</span><span class="pbtn hit" data-c="midori">MIDORI</span><span class="pbtn hit" data-c="maypark">MAY</span><span class="pbtn hit" data-c="random">RANDOM</span></div>
  <button class="btn blue hit" id="bestbtn" style="bottom:6vh;height:46px;font-size:17px">BEST DANCES</button>
 </div>
 <!-- ② 춤 -->
@@ -121,7 +121,7 @@ const GIRLS={kay:{name:'KAY',fits:null},bess:{name:'BESS',fits:[{id:'suit',file:
   midori:{name:'MIDORI',fits:[]},
   maypark:{name:'MAY',fits:[{id:'tiedye',file:'may_game.json',name:'TIE-DYE SHIRT'}]}};   // 메이파커(2026-12-17 메이3), 고르기 화면 뒷줄(미도리처럼, 사용자 요청)   // 미도리(2026-12-16 어려운 일 25, 사용자 "댄스게임 / 룸1009 / 카지노에는 손님으로만"): 케이 옷 전체(chars/midori/outfits/dance_list.json, tools/fit_other.py midori)
 const FITNAME={tee:'TEE & SHORTS',offknit:'OFF-SHOULDER KNIT',hoodie:'HOODIE',cocktail:'COCKTAIL DRESS',turtleneck:'TURTLENECK',officer:'OFFICER',longtee:'LONG DRESS',bunny:'BUNNY',kal:'FLIGHT ATTENDANT',brasuit:'JACKET & BRA',bikiniwide:'BIKINI'};
-const ORDER=['kay','bess','ember','midori','maypark'];
+const ORDER=['kay','bess','ember','midori','maypark'];   // (메이 다시 넣음 2026-12-17 배포 0.505, 사용자 선택: 메이4 요청대로) 예전: 메이파커 댄스게임에서 뺌(2026-12-17 댄스게임13 사용자 "댄스게임에서 메이삭제, 일단 카지노 손님으로만"). 다시 넣으려면 'maypark'와 아래 고르기 버튼·Dance.load('maypark') 되살림
 const MIDORI0=new URLSearchParams(location.search).get('m0')||'kbx';   /* 2026-12-17 미도리10 사용자 "킥복싱의상을 기본의상으로 댄스게임포함" */   // 2026-12-17 미도리8 사용자 "스튜어디스 복을 기본으로": 고르기 화면·춤 처음 옷 = 승무원 유니폼(색 무작위). 그 전 = 에메랄드 칵테일 드레스   // 미도리 고르기 화면 옷 = 에메랄드 칵테일 드레스(2026-12-16 댄스게임12 사용자 선택 C). 예전(기본 옷, 사용자 답 오기 전 임시 = 미도리3 추천 블랙 목폴라+진청 스키니진)
 // ---------- 기록과 다음 값 고르기 ----------
 const LOG=(()=>{try{return JSON.parse(localStorage.getItem('dance-log')||'[]')}catch(e){return[]}})();
@@ -357,17 +357,17 @@ async function dance(c,P,f){phase='load';$('load').style.display='block';
   paintP(P);
   music(P.speed,DUR+60)}
 // 앞·뒤 돌기(토글, 다음 춤에도 이어짐)와 다음 옷(춤은 멈추지 않고 옷만 바꿈, 사용자 선택 1). 옷 순서는 목록 차례대로 돌아감
-let front=false,fitBusy=false;function paintTurn(){$('turn').textContent=front?'⟲ BACK':'⟲ FRONT'}
+let front=false,fitBusy=false,rndMode=false;function paintTurn(){$('turn').textContent=front?'⟲ BACK':'⟲ FRONT'}
 /* 앞뒤 돌기 모션(2026-12-16 댄스게임10 사용자 "뒤로 돌거나 앞으로 돌 때 모션 있게"): A 부드럽게 반 바퀴 · B 한 바퀴 반 스핀 · C 콩 뛰며 · D 무릎 굽혀 기울이며. ?turn=A~D로 바꿔 봄, 뒤에 숫자를 붙이면 그 배수만큼 느리게(B2 = B 두 배 느리게) */
 let TST=Q.get('turn')||'',TURN=null;const TRND=['A','D','A2','D2'];   // 사용자 선택 1·4·5·8(A·D·E·H) 중 돌 때마다 무작위(2026-12-16 댄스게임10)
 const TDUR={A:.7,B:1,C:.7,D:.8};
 $('turn').addEventListener('click',()=>{front=!front;paintTurn();if(!cur)return;const st=TST||TRND[Math.random()*TRND.length|0],a=cur.K.root.rotation.y,to=front?0:Math.PI;let d=((to-a)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI;if(Math.abs(d)<1e-3)d=Math.PI;if(st[0]==='B')d+=Math.sign(d)*2*Math.PI;TURN={K:cur.K,a,d,to,t:0,st}});
 function turnTick(dt){const T=TURN;if(!T)return;if(!cur||cur.K!==T.K){TURN=null;return}T.t+=dt;const q=Math.min(1,T.t/(TDUR[T.st[0]]*(+T.st.slice(1)||1))),e=q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2,s=Math.sin(Math.PI*q),K=T.K,h=(K.top-K.bot)||17;
  K.root.rotation.y=T.a+T.d*e;K.root.rotation.z=T.st[0]==='D'?.12*s*Math.sign(T.d):0;if(T.st[0]==='C')K.root.position.y+=.08*h*s;if(T.st[0]==='D')K.root.position.y-=.04*h*s;if(q>=1){K.root.rotation.y=T.to;K.root.rotation.z=0;TURN=null}}
-$('nextfit').addEventListener('click',async()=>{if(!cur||fitBusy||phase!=='dance')return;const c=cur.c,L=c==='kay'?KAYFITS:GIRLS[c].fits;if(!L||!L.length)return;
-  const i=L.findIndex(o=>o.id===cur.f.id);let j=Math.floor(Math.random()*L.length);if(L.length>1)while(j===i)j=Math.floor(Math.random()*L.length);const f=c==='kay'?withAcc(L[j],[]):L[j];   // 다음 옷 무작위(2026-12-15 사용자 요청)
+$('nextfit').addEventListener('click',async()=>{if(!cur||fitBusy||phase!=='dance')return;const c0=cur.c;let c=c0;if(rndMode&&ORDER.length>1)while(c===c0)c=ORDER[Math.random()*ORDER.length|0];   /* RANDOM으로 들어왔으면 NEXT FIT 때 인물도 무작위(바로 앞과 다르게, 2026-12-17 사용자 요청) */const L=c==='kay'?KAYFITS:GIRLS[c].fits;if(!L||!L.length)return;
+  let f;if(c!==c0)f=pickFit(c);else{const i=L.findIndex(o=>o.id===cur.f.id);let j=Math.floor(Math.random()*L.length);if(L.length>1)while(j===i)j=Math.floor(Math.random()*L.length);f=c==='kay'?withAcc(L[j],[]):L[j]}   // 다음 옷 무작위(2026-12-15 사용자 요청)
   fitBusy=true;$('nextfit').classList.add('off');
-  try{const M=await loadGirl(c,f);if(cur&&cur.c===c&&phase==='dance'){const K=makeGirl(M);if(c==='midori')K.root.scale.setScalar(.969);/* 미도리 키 96.9%(2026-12-17 사용자 선택 C 94% → 정강이 줄인 뒤 162cm 맞춤, 미도리9) */K.root.rotation.y=front?0:Math.PI;Face.reset(cur.K);S.remove(cur.K.root);K.hipK=c==='bess'?1.15:1;K.hd=c==='bess'?{hx:.11,hy:-.01,hz:.13}:null;S.add(K.root);cur.K=K;Face.setup(K,M,c);cur.f=f;$('fitname').textContent=fitLabel(c,f);$('accname').style.display='none';
+  try{const M=await loadGirl(c,f);if(cur&&cur.c===c0&&phase==='dance'){const K=makeGirl(M);if(c==='midori')K.root.scale.setScalar(.969);/* 미도리 키 96.9%(2026-12-17 사용자 선택 C 94% → 정강이 줄인 뒤 162cm 맞춤, 미도리9) */K.root.rotation.y=front?0:Math.PI;Face.reset(cur.K);S.remove(cur.K.root);K.hipK=c==='bess'?1.15:1;K.hd=c==='bess'?{hx:.11,hy:-.01,hz:.13}:null;S.add(K.root);cur.K=K;cur.c=c;$('who').textContent=GIRLS[c].name;Face.setup(K,M,c);cur.f=f;$('fitname').textContent=fitLabel(c,f);$('accname').style.display='none';
     const P=nextParams(c);cur.P=P;paintP(P);music(P.speed,DUR-tDance+60)/* 다음 옷이면 스피드·바운스·음악도 새로(2026-12-15 사용자 요청) */}}catch(e){console.warn('nextfit',e)}
   fitBusy=false;$('nextfit').classList.remove('off')});
 function toRate(){phase='rate';show('s3');rate=0;paintStars();$('next').classList.add('off');{const Q=cur.P,f=x=>(x==null?.5:x).toFixed(2);$('rinfo').innerHTML='SPEED '+Q.speed.toFixed(2)+' · BOUNCE '+f(Q.bounce)+' · SWAY '+f(Q.sway)+'<br>DROP '+f(Q.drop)+' · TWIST '+f(Q.twist)+' · FLOW '+f(Q.flow)+' · HANDS '+handLabel(Q)}
@@ -380,7 +380,7 @@ $('next').addEventListener('click',()=>{if(!rate)return;LOG.push({c:cur.c,fit:cu
 document.addEventListener('pointerup',e=>{if(document.fullscreenElement||document.webkitFullscreenElement)return;if(!e.target.closest('button,.hit,[data-c],.btn'))return;
   const d=document.documentElement,fs=d.requestFullscreen||d.webkitRequestFullscreen;if(fs)try{const r=fs.call(d);if(r&&r.catch)r.catch(()=>{})}catch(err){}},true);
 $('start').addEventListener('click',()=>{audio();const d=document.documentElement,fs=d.requestFullscreen||d.webkitRequestFullscreen;if(fs&&!document.fullscreenElement)try{const r=fs.call(d);if(r&&r.catch)r.catch(()=>{})}catch(e){}$('start').classList.add('off');$('club').classList.add('in');select();setTimeout(()=>{$('club').style.display='none'},1150)});   // ENTER: 전체화면으로 들어감
-for(const el of document.querySelectorAll('[data-c]'))el.addEventListener('click',()=>{audio();const c=el.dataset.c;dance(c,nextParams(c))});
+for(const el of document.querySelectorAll('[data-c]'))el.addEventListener('click',()=>{audio();let c=el.dataset.c;rndMode=c==='random';if(rndMode)c=ORDER[Math.random()*ORDER.length|0];dance(c,nextParams(c))});   // RANDOM: 인물 무작위(옷·춤은 원래 무작위). 2026-12-17 댄스게임13 사용자 "랜덤 캐릭터가 랜덤 의상 입고 랜덤 댄스"
 $('back').addEventListener('click',()=>select());   // 왼쪽 위 BACK: 춤 중간·평가·최고 화면 어디서든 고르기 화면으로(평가 안 한 춤은 기록 안 함)
 $('bestbtn').addEventListener('click',()=>results());
 let replayMode=false;
