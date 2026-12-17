@@ -1461,6 +1461,8 @@
 - 2026-12-17 메이파커: 가슴 넓게 모음 후보 MAY_WA~WD
 - 2026-12-17 메이파커: 가슴 B컵+가운데로 모음 확정(32.6인치)
 - 2026-12-17 메이파커: 가슴 모양을 Fable 세션에 넘김
+- 메이3(2026-12-17): 메이파커 댄스 준비 — 게임 모델 chars/maypark/may_game.json(삼각형 11,692, KEEP_MORPH=1), dance GIRLS.maypark(TIE-DYE SHIRT)·XP 21개·BROW·FXN·SOFT 가슴/엉덩이. 고르기 화면에는 아직 없음(시험 dance/?t=3&c=maypark)
+- 메이3: 메이 카드 사진 img/chars/maypark.webp(card_photo.js, chars/idle.js WHO.maypark 추가·본게임 미연결), 고르기 화면 4명 시안 A~D 선택 기다림
 - (0.478) 2026-12-17 배포: 메이파커 작업물(가슴 후보 MAY_KA~KD까지, 시안 도구·기록·가슴 스킬 꼭지 비율, CLAUDE.md 신체 사이즈 인치 규칙. 게임 파일 변화 없음)
 - 2026-12-17 어려운 일 25: 미도리 옷 깨짐 고침(사용자 "전반적으로 너무 깨짐", 댄스 목폴라 사진). 원인 = 케이 옷을 미도리 몸에 옮길 때 점마다 따로 옮겨져 서 있을 때부터 옷이 울퉁불퉁 → 춤추면 커짐(뼈·흔들림 뼈·ClothFix는 원인 아님, 같은 무게의 케이는 멀쩡). tools/midori_cloth_smooth.py: 옷 조각마다 (미도리 옷 - 케이 옷) 옮긴 양을 옷 표면 따라 고르게 펴고 살 바깥으로, 겹친 옷(재킷 안 셔츠·브라·치마·바지)은 바깥 옷 안쪽으로. outfits/*.json 33개에 적용, tools/midori_onepiece.py로 한 벌 모델 5개 다시 만듦(이제 한 벌 모델도 미도리 몸에 맞춘 뼈) → 댄스·Room1009·카지노 모두. 확인: 댄스 목폴라·승무원복 손 머리/두 팔 위, Room1009 승무원복·재킷+브라, 카지노 불러오기
 - (0.479) 2026-12-17 배포: 어려운 일 25 미도리 옷 깨짐 고침(옷 33벌 옮긴 양 고르기·겹친 옷 순서, 한 벌 모델 5개 다시 만듦·몸에 맞춘 뼈)
@@ -1483,6 +1485,10 @@
 - (0.486) 2026-12-17 배포: 댄스게임13 댄스에서 VINTAGE DRESS(mh2762) 뺌, PINK PANTY II(mh133) 모든 게임에서 삭제(배포 때 room1009/outfits/list.json에 남은 mh133 항목도 뺌)
 - 댄스게임13: UNDERWEAR(mh23) 모든 게임에서 삭제(네 인물 dance_list·Room1009 두 목록·옷/무늬 파일. 미도리 기본 몸 under_game의 mh23 층은 그대로)
 - (0.487) 2026-12-17 배포: 댄스게임13 PINK PANTY(mh132) 모든 게임에서 삭제
+- 메이3: main 합침(미도리 4명) 뒤 메이를 고르기 화면 베스·케이 사이 뒷줄에(사용자 "미도리처럼 뒷줄", X -2.6 Z -6), 이름 버튼 5개 맞게 줄임(.pbtn 13px)
+- 메이3: 메이 앞머리 빈 곳 메움(두피 머리색 칠), 동그란 안경 후보 A~D(glasses.py GL_ROUND·GL_COL), fit_other.py maytry(케이 옷 7벌 맞춰 보기, 시험 모델은 커밋 안 함)
+- 메이3: 메이 안경 A 금색 얇은 테 확정(looks MAY), 게임 모델·카드 사진 다시 만듦. 케이 옷 전체 넣기는 메이4로 넘김
+- 메이4(2026-12-17): 메이 댄스 NEXT FIT에 케이 옷 전체(21가지 모양) — 맨몸 바탕 chars/maypark/maybare_game.json(looks MAY_BARE, nude 칠 없음·두피 칠·안경 A·귀걸이) + tools/fit_other.py maypark → chars/maypark/outfits, 춤 처음 옷은 TIE-DYE SHIRT
 - 2026-12-17 룸1009호12: Room1009 어깨털기(GEST.shim, 댄스 게임 moves.js shimmy B·6가지 값·반동 rc 무작위)·가슴 모션(GEST.boob, 릴스3 "My boobs aren't small." 목소리 voice/boob_<인물>.mp3, 세리나 코트는 coat_open.js로 실제로 벌림, 다른 옷은 옷깃 당김). 케이·베스·세리나(미도리 제외): 춤 = 엉덩이춤(6가지 무작위, 케이도)·어깨털기·가슴 모션(+베스 웨이브), 춤 아닌 대사 20%(BOOB.p) 가슴 모션. 시험 ?g=shim|boob|bhip
 - 2026-12-17 룸1009호12: 가슴 모션 때 케이 가운·잠옷 앞자락 벌리기(tools/room1009/cloth_open.js, COPN 값, 벌린 만큼 옷 속 몸 면 보이기 K.bodyFull). 너비 후보 A~D 고르는 중(지금 25°)
 - 2026-12-17 룸1009호12: 가운·잠옷 벌리기 너비 D 45°(사용자 선택), 가운 목선 귀퉁이 몸 뚫림 막음(cloth_open KZ). 영상 확인
