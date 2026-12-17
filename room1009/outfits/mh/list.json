@@ -1,14 +1,5 @@
 [
  {
-  "id": "mh23",
-  "shape": "mh/23",
-  "name": "A05 속옷 Crude Female Underwear",
-  "tex": {
-   "mh23": "mh/mh23.jpg"
-  },
-  "noHeel": true
- },
- {
   "id": "mh26",
   "shape": "mh/26",
   "name": "A06 속옷 Crude Leggings",
@@ -27,24 +18,6 @@
   "noHeel": true
  },
  {
-  "id": "mh132",
-  "shape": "mh/132",
-  "name": "A15 속옷 Panty pink",
-  "tex": {
-   "mh132": "mh/mh132.png"
-  },
-  "noHeel": true
- },
- {
-  "id": "mh133",
-  "shape": "mh/133",
-  "name": "A16 속옷 Panty pink shifted",
-  "tex": {
-   "mh133": "mh/mh133.png"
-  },
-  "noHeel": true
- },
- {
   "id": "mh138",
   "shape": "mh/138",
   "name": "A18 속옷 Stockings 01",
@@ -59,15 +32,6 @@
   "name": "A20 속옷 Panty String",
   "tex": {
    "mh140": "mh/mh140.jpg"
-  },
-  "noHeel": true
- },
- {
-  "id": "mh246",
-  "shape": "mh/246",
-  "name": "B06 상의 Superman Tshirt",
-  "tex": {
-   "mh246": "mh/mh246.png"
   },
   "noHeel": true
  },

@@ -3,6 +3,7 @@
 # 실행: ./venv/bin/python casino_tables.py casino/index.html 모델폴더 casino/voice   → <목소리>/<slug>.mp3 (있는 파일은 건너뜀, ffmpeg 필요)
 import sys,re,json,os,subprocess,soundfile as sf
 from kokoro_onnx import Kokoro
+import os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from frag import speak   # 자음 조각(Sh·W...wait) 바로 읽기, frag.py
 html,M,O=sys.argv[1:4];src=open(html,encoding='utf-8').read()
 def obj(name):
   i=src.index('const '+name+'={');j=src.index('};',i);return [t for m in re.finditer(r'(\w+):(\[[^\]]*\])',src[i:j]) for t in json.loads(m.group(2))]
@@ -16,6 +17,6 @@ for v,L in jobs:
   for t in dict.fromkeys(L):
     f=f'{O}/{v}/{slug(t)}.mp3'
     if os.path.exists(f):continue
-    a,sr=k.create(t,voice=v,speed=1.0,lang='en-gb' if v[0]=='b' else 'en-us');w=f[:-4]+'.wav';sf.write(w,a,sr)
+    a,sr=speak(k,t,voice=v,speed=1.0,lang='en-gb' if v[0]=='b' else 'en-us');w=f[:-4]+'.wav';sf.write(w,a,sr)
     subprocess.run(['ffmpeg','-loglevel','error','-y','-i',w,'-ac','1','-ar','24000','-b:a','40k',f],check=True);os.remove(w);n+=1
 print('ok',n)

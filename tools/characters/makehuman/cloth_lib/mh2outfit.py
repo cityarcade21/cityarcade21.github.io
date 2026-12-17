@@ -86,6 +86,13 @@ def ranges(fs):
         while j+1<len(fs) and fs[j+1]==fs[j]+1:j+=1
         r+=[int(fs[i]),int(j-i+1)];i=j+1
     return r
+MHW=None
+if os.environ.get('WREF','1')!='0':   # 2026-12-17 어려운 일 28: 뼈 무게를 MakeHuman 원래 무게(rigs/standard/weights.game_engine.json, 도우미 점 포함)에서
+    _w=json.load(open(os.path.join(MPFB,'rigs','standard','weights.game_engine.json')))['weights'];_bn=[x['name'] for x in B['bones']];MHW=np.zeros((len(base),len(_bn)))
+    for _k,_l in _w.items():
+        if _k in _bn:
+            for _v,_x in _l:
+                if _v<len(base):MHW[_v,_bn.index(_k)]=_x
 os.makedirs(OUT,exist_ok=True);LIST=[]
 MIN=float(os.environ.get('MIN',.03))
 for n in sorted(os.listdir(CR),key=int):
@@ -124,11 +131,18 @@ for n in sorted(os.listdir(CR),key=int):
             for j in range(4):
                 for q in range(GSI.shape[1]):W[i,GSI[gi[i][j],q]]+=ww[j]*GSW[gi[i][j],q]
         W/=W.sum(1,keepdims=True)+1e-9
+        if MHW is not None:   # WREF: 자료실 원래 방식 — 옷 점이 묶인 몸 점 3개(mhclo)의 MakeHuman 뼈 무게를 그대로 섞음(가까운 점 어림은 좌우 다리·팔과 몸통이 섞임)
+            W3=np.zeros_like(W)
+            for i,(r,w,o) in enumerate(refs):
+                for k in range(3):
+                    if w[k]>0 and r[k]<len(MHW):W3[i]+=w[k]*MHW[r[k]]
+            s3=W3.sum(1);g3=s3>.5;W[g3]=W3[g3]/s3[g3,None]
         nb=[set() for _ in range(len(out))]
         for f in PF:
             vs=[c[0] for c in f]
             for k in range(len(vs)):nb[vs[k]].add(vs[k-1]);nb[vs[k-1]].add(vs[k])
         far=np.clip((dist[:,0]-.08)/.25,0,1)
+        if MHW is not None:far[g3]=0
         if far.max()>0:
             for it in range(int(os.environ.get('WIT',30))):
                 W2=W.copy()

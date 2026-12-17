@@ -347,7 +347,7 @@ body.fp #bHands{top:38%}
 <script src="../lib/three.min.js"></script>
 <script src="../lib/GLTFLoader.js"></script>
 <script src="../chars/face_expr.js?v=1"></script>
-<script src="kay.js?v=16"></script>
+<script src="kay.js?v=19"></script>
 <script src="vip.js?v=5"></script>
 <script src="dealer_shape.js"></script>
 <script src="meshopt_decoder.js"></script>
@@ -473,7 +473,8 @@ const tBack=(t,dx,dz)=>dx*Math.sin(t.r)+dz*Math.cos(t.r)<0;// behind the dealer,
 // VIP (any old VIPS). Friends left over are guests (they take regular guests' places), so all 8 come every visit. Kay is the player, so not here.
 // CAST.<role> = friend id, or null = the old person (CAST.vipOld: a fixed old VIP id). Test: ?cast=bj:jack,bac:pixie,hold:oak,bar:bess,vip:navis
 // (old people: bj:dealer, bar:mia, vip:vance = a VIPS id; roles not named are random). ?special=jack,pixie = those as guests
-const CAST_IDS=['jack','blackred','pixie','navis','deepdark','ember','oak','bess','odin'];// odin 올드킹: 카지노에만(2026-12-15 사용자 선택, 손님·VIP)
+const CAST_IDS=['jack','blackred','pixie','navis','deepdark','ember','oak','bess','odin','midori'],GUEST_ONLY=['midori'];// midori 미도리: 손님으로만(2026-12-17 사용자), 딜러·바텐더·VIP 자리에는 안 앉음
+// odin 올드킹: 카지노에만(2026-12-15 사용자 선택, 손님·VIP)
 const VIP_OK=['deepdark','oak','navis','odin'];// VIP 자리에는 이 셋만(2026-12-15 사용자 요청)
 const DEAL_OK=['ember','bess','navis'],DEAL_SL=['bj','bac','hold'];// 딜러 자리(블랙잭·바카라·홀덤)에는 세리나·베스·네이비스만(2026-12-15 사용자 요청), 남은 사람이 없을 때만 예전 딜러
 const CAST={guest:[],bj:null,bac:null,hold:null,bar:null,vip:null,vipOld:null};{const Q=new URLSearchParams(location.search),fix={},taken=new Set(),SL=['bj','bac','hold','bar','vip'];
@@ -483,9 +484,9 @@ const CAST={guest:[],bj:null,bac:null,hold:null,bar:null,vip:null,vipOld:null};{
  for(const r of SL)if(r in fix)CAST[r]=fix[r];
  if(!('vip' in fix)){const free=VIP_OK.filter(c=>!taken.has(c));if(free.length){CAST.vip=free[Math.random()*free.length|0];taken.add(CAST.vip)}fix.vip=CAST.vip}
  for(const r of DEAL_SL.filter(r=>!(r in fix)).sort(()=>Math.random()-.5)){const free=DEAL_OK.filter(c=>!taken.has(c));if(free.length){CAST[r]=free[Math.random()*free.length|0];taken.add(CAST[r])}fix[r]=CAST[r]}
- for(const r of SL.filter(r=>!(r in fix)).sort(()=>Math.random()-.5)){const free=CAST_IDS.filter(c=>!taken.has(c)),k=Math.random()*(free.length+1)|0;
+ for(const r of SL.filter(r=>!(r in fix)).sort(()=>Math.random()-.5)){const free=CAST_IDS.filter(c=>!taken.has(c)&&!GUEST_ONLY.includes(c)),k=Math.random()*(free.length+1)|0;
   if(k<free.length){CAST[r]=free[k];taken.add(free[k])}}
- for(const c of CAST_IDS)if(!taken.has(c))CAST.guest.push(c);window.__CAST=CAST}
+ for(const c of CAST_IDS.filter(c=>!taken.has(c)).sort(()=>Math.random()-.5)){taken.add(c);CAST.guest.push(c)}window.__CAST=CAST}// 손님 자리(8)보다 많으면 뒤가 빠지므로 섞음(미도리 2026-12-17)
 table(0,-6,'BLACKJACK',true,CAST.bj?{ch:CAST.bj}:null);
 // ---------- AI guests ----------
 const GUESTS=[
@@ -560,7 +561,13 @@ const SPECIAL=[
   bar:["Mead, if you have it. Old, like me.","Something warm. My bones are older than this city.","To the old days, Kay. Cheers."],
   bj:{hit:["Hit. Fortune favors the old.","One more. I have seen worse odds.","Another, young dealer."],stand:["I stand. Like a king.","Enough. I have lived long by knowing when."],bust:["Bah. The gods laugh.","Too greedy. Even kings forget."],win:["Ha! The old king still has it.","Victory. Write it in the songs."],lose:["Kingdoms fall. So do chips.","Hm. A small defeat."],bj:["Twenty-one. A thousand years of practice."],join:["May an old man sit?","Make room for the king."],leave:["Goodbye, Kay. My ravens are waiting.","Enough for one night."]},
   bac:{bet:["Banker. It sounds like a royal treasurer.","Player. I was once a player.","The tie. Old kings like balance."],win:["Ha! The old king still has it.","Victory. Write it in the songs."],lose:["Kingdoms fall. So do chips.","Hm. A small defeat."],join:["Make room for the king."],leave:["Goodbye, Kay. My ravens are waiting."]},
-  hold:{think:["Hmm. Like chess. Slow.","Let me remember an old trick.","Kay, your eyes tell a story."],raise:["Raise. A king does not whisper.","Higher."],call:["Call.","I will see it."],check:["Check."],fold:["Fold. Retreat is also strategy.","I let this one go."],allin:["All in. Like the last battle."],win:["The crown returns!","Ha! Old, not finished."],bust:["Gone. Like my kingdom."],join:["Deal me in. Gently. My hands are old."],leave:["Goodbye, Kay. My ravens are waiting."]}}}];
+  hold:{think:["Hmm. Like chess. Slow.","Let me remember an old trick.","Kay, your eyes tell a story."],raise:["Raise. A king does not whisper.","Higher."],call:["Call.","I will see it."],check:["Check."],fold:["Fold. Retreat is also strategy.","I let this one go."],allin:["All in. Like the last battle."],win:["The crown returns!","Ha! Old, not finished."],bust:["Gone. Like my kingdom."],join:["Deal me in. Gently. My hands are old."],leave:["Goodbye, Kay. My ravens are waiting."]}}},
+ {name:'MIDORI',ch:'midori',sex:'f',sv:'midori',body:0x1a1a1a,style:'bold',L:{
+  lobby:["Kay. Nice outfit. Who made it? Not me, sadly.","I came for the lights. The carpet is a crime.","Fukuoka girl in the big city. Still not tired.","I'm sketching the dealers' vests in my head. Terrible cut.","Black goes with everything. Especially chips."],
+  bar:["Espresso, please. My father would approve.","Something red. To match my lipstick.","Cheers, Kay. To bad fabric and good luck."],
+  bj:{hit:["Hit me. Gently.","One more. I like risks.","Another card, darling."],stand:["I'll stay. Perfect fit.","Stop there. Never overdo it."],bust:["Too much. Like sequins on sequins.","Ugh. Over the line."],win:["Ha. Tailor-made.","I knew it."],lose:["Fine. Next hand.","Even designers miss a stitch."],bj:["Twenty-one. Flawless."],join:["Is this seat free, darling?","Mind if I play?"],leave:["Bye, Kay. Fashion week calls.","That's enough for tonight."]},
+  bac:{bet:["Banker. Classic, like black.","Player. I trust my gut.","The tie. Bold choice, I know."],win:["Ha. Tailor-made.","I knew it."],lose:["Fine. Next one.","Even designers miss a stitch."],join:["Is this seat free, darling?"],leave:["Bye, Kay. Fashion week calls."]},
+  hold:{think:["Hmm. Let me measure this.","Kay, your poker face needs a better fit.","Patience. Like hand sewing."],raise:["Raise. I don't do small.","Higher, darling."],call:["Call.","I'll see it."],check:["Check."],fold:["Fold. Not my color.","I'll let this one go."],allin:["All in. Ten years of kickboxing. I can take a hit."],win:["Mine. Wrap it up.","Ha! Perfect fit."],bust:["Gone. Back to the sewing machine."],join:["Deal me in, darling."],leave:["Bye, Kay. Fashion week calls."]}}}];
 // the guest-role friends take a regular guest's place (same sex if there is one, else anyone), with their own name, voice and lines
 const SP={};SPECIAL.forEach(sp=>{SP[sp.ch]=sp;if(CAST.bar)sp.L.bar=sp.L.bar.filter(t=>!/\bMia\b/.test(t))});// when a friend is the bartender, not Mia: drop lines that name her
 {const used=new Set();for(const ch of CAST.guest){const sp=SP[ch];let c=GUESTS.filter(g=>g.sex===sp.sex&&!used.has(g));if(!c.length)c=GUESTS.filter(g=>!used.has(g));if(!c.length)break;

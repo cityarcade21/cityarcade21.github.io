@@ -3,6 +3,7 @@
 # 준비는 tools/voice/kay_lines.py 머리말과 같음. 실행: ./venv/bin/python casino_bar.py casino/index.html 모델폴더 casino/voice  (있는 파일은 건너뜀)
 import sys,re,json,os,subprocess,soundfile as sf
 from kokoro_onnx import Kokoro
+import os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from frag import speak   # 자음 조각(Sh·W...wait) 바로 읽기, frag.py
 html,M,O=sys.argv[1:4];src=open(html,encoding='utf-8').read()
 i=src.index('const DRINKS=[');j=src.index('let barTop=')
 js=src[i:j]+'console.log(JSON.stringify({DRINKS,BAR_HI,TOPICS,BARG,BAR_EXTRA}))'
@@ -18,6 +19,6 @@ for v,L in jobs:
   for t in dict.fromkeys(L):
     f=f'{O}/{v}/{slug(t)}.mp3'
     if os.path.exists(f):continue
-    a,sr=k.create(t,voice=v,speed=1.0,lang='en-gb' if v[0]=='b' else 'en-us');w=f[:-4]+'.wav';sf.write(w,a,sr)
+    a,sr=speak(k,t,voice=v,speed=1.0,lang='en-gb' if v[0]=='b' else 'en-us');w=f[:-4]+'.wav';sf.write(w,a,sr)
     subprocess.run(['ffmpeg','-loglevel','error','-y','-i',w,'-ac','1','-ar','24000','-b:a','40k',f],check=True);os.remove(w)
 print('ok')

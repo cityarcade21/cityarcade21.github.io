@@ -5,6 +5,7 @@
 # 변환: for f in 출력폴더/*.wav; do ffmpeg -i $f -ac 1 -ar 24000 -b:a 40k sfx/oak/$(basename ${f%.wav}).mp3; done
 import sys,re,json,numpy as np,soundfile as sf
 from kokoro_onnx import Kokoro
+import os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from frag import speak   # 자음 조각(Sh·W...wait) 바로 읽기, frag.py
 md,M,O=sys.argv[1:4];ONLY=set(sys.argv[4:]);L={};key=None
 for ln in open(md,encoding='utf-8'):
   m=re.match(r'^## .* (\w+) \(\d+\)',ln)
@@ -17,6 +18,6 @@ for key,arr in L.items():
   for idx,t in enumerate(arr):
     name=f'{key}_{idx}'
     if ONLY and name not in ONLY: continue
-    a,sr=k.create(t,voice='bm_george',speed=0.86,lang='en-us')
+    a,sr=speak(k,t,voice='bm_george',speed=0.86,lang='en-us')
     sf.write(f'{O}/{name}.wav',np.concatenate([a,np.zeros(int(sr*.1),dtype=a.dtype)]),sr);n+=1
 print('made',n,{k_:len(v) for k_,v in L.items()})

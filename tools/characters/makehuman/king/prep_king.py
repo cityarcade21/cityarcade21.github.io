@@ -22,6 +22,7 @@ for a, wa in A.items():
         if wa * we > 1e-4: T[f'macrodetails/{e}-{SX}-{a}'] = round(wa * we, 4)
 T[f'macrodetails/proportions/{SX}-young-averagemuscle-averageweight-idealproportions'] = 1.0
 T['neck/neck-scale-horiz-incr'] = 0.15
+T.update(K.get('targets', {}))   # 몸매 세부 조절(2026-12-16 메이파커 날씬하게)
 if K.get('chin'): T['chin/chin-prominent-incr'] = K['chin']; T['chin/chin-height-incr'] = K['chin'] * 0.5
 parts = [dict(name='eyes', dir='eyes/high-poly', tex='eye.png', alpha=True, order=1),
          dict(name='brows', dir='eyebrows/eyebrow001', tex='brow.png', alpha=True, order=2),
@@ -33,6 +34,7 @@ if K.get('hair'): parts.append(dict(name='hair', dir='hair/' + K['hair'], tex='h
 json.dump(dict(targets=T, parts=parts), open(O + '/cfg.json', 'w'), indent=1)
 # ---- 피부: 나이대·인종 피부 그림을 섞는다
 grp = 'young' if age < 0.35 else ('middleage' if age < 0.7 else 'old')
+grp = K.get('skingrp', grp)   # 피부만 다른 나이대로(동안, 2026-12-16 메이파커)
 sk = 0
 for e, we in K['eth'].items():
     f = [x for x in glob.glob(f'{S}/skins/{grp}_{e}_{SX}/*.png') if 'normal' not in x][0]
