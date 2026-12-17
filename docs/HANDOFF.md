@@ -6,6 +6,14 @@
 
 
 
+## 어려운 일 27: 미도리 팔 = 골격이 원인 (2026-12-17)
+- 브랜치 `claude/hard-26-handoff`. **원인 찾음**: 미도리 뼈가 잘못됨(make_base_p.sh가 케이 뼈를 붙였고, midori_bones.py가 살 무게로 잰 어깨·쇄골이 좌우 다르고 낮음: 쇄골 y 4.70(맞는 값 5.23), 오른 어깨 (-1.71,4.74)(맞는 값 (-1.35,5.07))). 살·무게는 MakeHuman 원본과 같음(확인함)
+- **고침**: `tools/midori_rig.py`(미도리 몸 값 fix_b162로 MakeHuman 골격을 다시 계산한 `tools/characters/makehuman/midori/rig_fix_b162.json`, 머리는 목 +0.3) → midori_game.json·under_game.json·한 벌 모델 5개(midori_onepiece.py)에 넣음. 손 머리 자세에서 팔꿈치가 케이처럼 어깨 높이로 나옴. 배포 요청 아직 안 함
+- 지금 몸에는 팔 굵기 0.4(midori_arm_thick.py) + 팔꿈치 무게 섞기(midori_elbow.py W .2 BU .12)도 들어 있음(사용자가 0.7은 "너무 두껍다"고 함, 0.4는 클로드가 줄인 값 — 사용자 확인 필요). 옷 소매는 굵게 하지 않음(midori_arm_cloth.py는 만들었지만 안 씀)
+- **사용자 지시(순서대로)**: "뼈부터 새로 만들고 맞는 옷을 찾아 하나씩 입혀서 만든다" → "일단 옷 1개만 있어도 된다, 오류 없게" → "일단 미도리 전용 옷부터 1개"(케이 옷 옮긴 것 말고 미도리 몸에 직접 맞춘 옷). 방법: `tools/characters/makehuman/cloth_lib/mh2outfit.py`(자료실 옷을 몸에 직접 맞춤, README)를 미도리 값(hero_v2 targets + fix_b162)·미도리 게임 몸으로 돌림. 어떤 옷인지는 사용자에게 번호로 물은 상태
+- 케이 옷 옮긴 것 가운데 목폴라·후드는 두 팔 위에서 소매에 뾰족한 조각이 남음(예전부터). 승무원복(kal)·제복·칵테일은 깨끗함
+- 찍는 도구(스크래치, 새 세션엔 없음): 아래 26 인수인계의 dshot 방식. 케이와 나란히 = 같은 방식으로 c=kay, KAYFITS에서 cocktail_01
+
 ## 어려운 일 26 → "어려운 일 27" 인수인계 (2026-12-17)
 - 브랜치 `claude/hard-26-handoff`(a6d9b899까지 푸시). 한 일: CLAUDE.md 어려운 일 세션 주소 26, **K 가슴 F 반영**(Room1009 몸·옷 39벌 ?v=hi17, 게임 K hero_game·outfits 33개) → d9adda30 배포 요청함(CA배포). 실제 주소 확인은 아직. 방법·도구는 CHANGELOG "어려운 일 26: K 가슴 F" 줄(bust_subdiv 4번째 인자, bust_outfit_move PUSHVIS·DRAPE·납작 pos, layer_keep.py, bust_game_outfit_move.py)
 - 메이파커 셔츠는 25가 끝냄(cf92bd72)
