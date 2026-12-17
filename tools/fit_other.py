@@ -29,8 +29,31 @@ body=next(m for m in BM['meshes'] if m['name']=='body');BP=np.array(body['pos'])
 BI=np.array(body['skinIndex']).reshape(-1,4);BW=np.array(body['skinWeight']).reshape(-1,4)
 # ① 이동량
 R=json.load(open('room1009/outfits/base.json'));RB=R['meshes'][0];RP=np.array(RB['pos']);RF=np.array(RB['idx']).reshape(-1,3);RN=vnorm(RP,RF)
-d,j=tt.query(RP);ok=d<.35;disp=np.zeros_like(RP);disp[ok]=TP[j[ok]]-RP[ok]
-rv=cKDTree(RP[ok]);dd,jj=rv.query(RP[~ok],k=16);w=1/(dd+.05)**2;w/=w.sum(1,keepdims=True);disp[~ok]=(disp[ok][jj]*w[...,None]).sum(1)
+# 뼈 기준 자세 맞춤(2026-12-17 어려운 일 29, 메이 소매가 팔 옆으로 어긋남): 메이는 어깨 높이·팔 방향이 케이와 달라(손목 자리 0.5 차이) "가장 가까운 몸 점"이 엉뚱한 곳에 붙었음.
+#  케이 맨몸을 먼저 인물 뼈 자리로 옮겨(뼈마다 머리 자리 + 방향 돌림 + 길이 배율, 케이 뼈 무게로 섞음) 놓고, 거기서 가까운 몸 점을 찾는다.
+def prepose(X):
+  rb={b['name']:b for b in R['bones']};tb={b['name']:b for b in BM['bones']};T=[]
+  for b in R['bones']:
+    n=b['name']
+    while n not in tb:n=rb[n]['parent'] or 'Root'
+    k=rb[n];t=tb[n];hk=np.array(k['head']);hm=np.array(t['head']);dk=np.array(k['tail'])-hk;dm=np.array(t['tail'])-hm;lk=np.linalg.norm(dk);lm=np.linalg.norm(dm)
+    if lk<1e-6 or lm<1e-6:T.append((hk,hm,np.eye(3),np.zeros(3),1.));continue
+    u=dk/lk;v=dm/lm;c=np.cross(u,v);sn=np.linalg.norm(c);cs=float(u@v)
+    if sn<1e-8:Rm=np.eye(3)
+    else:
+      ax=c/sn;Kx=np.array([[0,-ax[2],ax[1]],[ax[2],0,-ax[0]],[-ax[1],ax[0],0]]);Rm=np.eye(3)+sn*Kx+(1-cs)*Kx@Kx
+    T.append((hk,hm,Rm,u,lm/lk))
+  ri=np.array(RB['skinIndex']).reshape(-1,4);rw=np.array(RB['skinWeight']).reshape(-1,4);Y=np.zeros_like(X)
+  for c in range(4):
+    for bidx in np.unique(ri[:,c]):
+      sel=(ri[:,c]==bidx)&(rw[:,c]>0)
+      if not sel.any():continue
+      hk,hm,Rm,u,sc=T[bidx];q=X[sel]-hk;q=q+np.outer(q@u,u)*(sc-1);Y[sel]+=rw[sel,c][:,None]*(q@Rm.T+hm)
+  return Y/rw.sum(1,keepdims=True)
+RQ=prepose(RP) if ch in('maypark','maytry') or os.environ.get('PREPOSE')=='1' else RP
+d,j=tt.query(RQ);ok=d<.35;res=np.zeros_like(RP);res[ok]=TP[j[ok]]-RQ[ok]
+rv=cKDTree(RP[ok]);dd,jj=rv.query(RP[~ok],k=16);w=1/(dd+.05)**2;w/=w.sum(1,keepdims=True);res[~ok]=(res[ok][jj]*w[...,None]).sum(1)
+disp=RQ-RP+res;print('prepose ok',round(float(ok.mean()),3))
 rt=cKDTree(RP)
 for _ in range(3):
   nb=rt.query_ball_point(RP,.45);disp=np.array([disp[n].mean(0) for n in nb])
