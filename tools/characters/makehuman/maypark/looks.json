@@ -480,7 +480,7 @@
   "age": 0.53,
   "mus": 0.05,
   "wt": -0.05,
-  "cm": 165,
+  "cm": 158,
   "skingrp": "young",
   "nohairpaint": 0,
   "hair": "long01",
@@ -551,7 +551,9 @@
    "breast/female-young-averagemuscle-averageweight-averagecup-maxfirmness": 0.15,
    "breast/breast-dist-decr": 0.7,
    "breast/breast-trans-up": 0.6,
-   "breast/breast-volume-vert-up": 0.4
+   "breast/breast-volume-vert-up": 0.4,
+   "torso/measure-waist-circ-decr": 0.8,
+   "torso/measure-hips-circ-incr": 0.4
   },
   "jaw": 0.5,
   "cloth_cover": 12,
@@ -562,6 +564,15 @@
    "GL_H": 0.4,
    "GL_RIM": 0.016,
    "GL_COL": "190,150,70"
+  },
+  "cloth_taper": 3,
+  "knot_surf": 1,
+  "cloth_normal": 1,
+  "post_targets": {
+   "torso/measure-bust-circ-decr": 0.61,
+   "torso/measure-underbust-circ-incr": 0.393,
+   "torso/measure-waist-circ-decr": 0.673,
+   "torso/measure-hips-circ-decr": 0.27
   }
  },
  "LA": {
@@ -1303,10 +1314,9 @@
    "eyes/r-eye-scale-decr": 0.38,
    "head/head-scale-horiz-decr": 0.28,
    "chin/chin-height-decr": 0.3,
-   "breast/female-young-averagemuscle-averageweight-maxcup-maxfirmness": 0.85,
-   "breast/female-young-averagemuscle-averageweight-averagecup-maxfirmness": 0.15,
-   "breast/breast-dist-decr": 0.7,
-   "breast/breast-trans-up": 0.6,
+   "breast/female-young-averagemuscle-averageweight-maxcup-maxfirmness": 0.67,
+   "breast/breast-dist-decr": 0.8,
+   "breast/breast-trans-up": 1,
    "breast/breast-volume-vert-up": 0.4
   },
   "jaw": 0.5
@@ -1319,7 +1329,7 @@
   "age": 0.53,
   "mus": 0.05,
   "wt": -0.05,
-  "cm": 165,
+  "cm": 158,
   "skingrp": "young",
   "nohairpaint": 0,
   "hair": "long01",
@@ -1364,7 +1374,9 @@
    "breast/female-young-averagemuscle-averageweight-averagecup-maxfirmness": 0.15,
    "breast/breast-dist-decr": 0.7,
    "breast/breast-trans-up": 0.6,
-   "breast/breast-volume-vert-up": 0.4
+   "breast/breast-volume-vert-up": 0.4,
+   "torso/measure-waist-circ-decr": 0.8,
+   "torso/measure-hips-circ-incr": 0.4
   },
   "jaw": 0.5,
   "glasses_env": {
@@ -1375,7 +1387,13 @@
    "GL_COL": "190,150,70"
   },
   "shoes": null,
-  "nude": 1
+  "nude": 1,
+  "post_targets": {
+   "torso/measure-bust-circ-decr": 0.61,
+   "torso/measure-underbust-circ-incr": 0.393,
+   "torso/measure-waist-circ-decr": 0.673,
+   "torso/measure-hips-circ-decr": 0.27
+  }
  },
  "MAY_KFD": {
   "sex": "female",
