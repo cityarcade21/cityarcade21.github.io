@@ -16,6 +16,8 @@ BE=$(python3 -c "import json,sys;b=json.load(open(sys.argv[1]))[sys.argv[2]].get
 [ -n "$BE" ] && env $BE python3 -I pixie/dome.py $O/r.json $O/r.json >/dev/null   # 가슴 모양(사용자 선택 D, 2026-12-16)
 JW=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))[sys.argv[2]].get('jaw',''))" $LOOKS $ID)
 [ -n "$JW" ] && JAW=$JW python3 -I maypark/jaw.py $O/r.json $O/r.json   # 사각턱만 깎기
+NF=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))[sys.argv[2]].get('nipflat',''))" $LOOKS $ID)
+[ -n "$NF" ] && NR=$NF python3 -I maypark/nipflat.py $O/r.json $O/r.json   # 옷 입은 모델만 꼭지 끝 펴기(셔츠 겉 비침, 2026-12-17)
 python3 -I king/dress_king.py $O/r.json $O/king.json $O $ID
 HP=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))[sys.argv[2]].get('hoops',0))" $LOOKS $ID)
 [ "$HP" = 1 ] && HOOP_LOBE=$(python3 maypark/lobe.py $O/king.json) HOOP_R=${HOOP_R:-0.22} HOOP_DX=${HOOP_DX:-0.1} python3 earrings.py $O/king.json
