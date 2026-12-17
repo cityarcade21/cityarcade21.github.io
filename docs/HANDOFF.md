@@ -74,6 +74,12 @@
 - 남은 일(사용자 요청, 이 순서로): ① 가슴 모션 대사를 인물(케이·베스·세리나) 성격에 맞게 여러 줄로(world 스킬로 docs/WORLD.md 먼저 읽기, 지금은 세 사람 모두 "Were you just looking at my boobs? My boobs aren't small." 한 줄, BOOB.t·BOOB.v, 목소리는 tools/voice/*_lines.py와 같은 목소리·빠르기, voice-check 스킬로 발음 확인) ② 크롭티 잡아 끌어올려 가슴 보여 주기 후보 A~D(케이 tee 모양, cloth_open.js 방식 응용) ③ 뒤돌아 DROP 내리고 엉덩이 내밀어 보여 주기 후보 A~D(엉덩이춤 hipdance3_shake.js 뒤돌기·DROP 참고). 후보는 한 장에 A~D, 영상은 소리 포함
 - 시험 도구(스크래치, 새 세션엔 없음): 녹화는 tools/room1009/record_video.js "outfit=robe_01&kind=word&g=boob". 손 자리 재기는 BHO·BCR·COPEN 시험값(room1009/index.html GEST.boob 주석)
 
+## 가슴 스킬 3 → "가슴 스킬 4" 인수인계 (2026-12-17)
+- 브랜치 claude/practical-brahmagupta-bjxhtl. 한 것: ① 메이 가슴 KFE 확정(K F 모양 컵 .85, looks MAY·MAY_BARE, maypark/README 18차) → 게임 반영은 어려운 일 30에 넘김(30이 db985c3로 배포 요청함) ② 베스 가슴 36.2인치 모은 물방울 확정(outfits/bess38/README 마지막 줄, tools/bess_bust_fit.py) → 게임 반영은 어려운 일 31(session_01CejgdETvt6ANDbj9VtDbwF)에 넘김, git fetch로 확인
+- 주의: 베스는 0.508에서 다른 세션이 36-26-22-34인치로 바꿨음. 베스 후보는 옛 몸이 아니라 지금 게임 몸(chars/bess/outfits/mh138.json skin + hero_game 머리)을 바탕으로. 둘레는 bess_size_fit.py의 meas(단면 볼록 껍질, |x|<1.6)로 잰다
+- 다음: 사용자 지시 대기(마지막 "대기"). 남은 후보: 세리나 모은 물방울, 네이비스·블랙레이·케이트·제이미
+- 재료 준비: makehuman 재료(mpfb2-latest.zip, system assets)를 스크래치에 받고 pip scipy, fonts-noto-cjk. 찍기는 witch/shots_bust.json 뒤 3장(ty 1.3, d 2.1)
+
 ## 가슴 스킬 2 → "가슴 스킬 3" 인수인계 (2026-12-17)
 - 브랜치 claude/practical-brahmagupta-bjxhtl. 한 것: 베스·세리나·딥다크·픽시를 K F 방식(MakeHuman 가슴 조절값)으로 후보 시안. 사용자 선택 베스 D(`outfits/bess_bust_D.json`)·세리나 D(`ember/looks/bust_D.json`) → 게임 반영은 어려운 일 25에 넘김(지금 담당은 어려운 일 26, git fetch로 결과 확인). 딥다크(`witch/bust_cands_kf.json`)·픽시(`pixie/bust_cands_kf.json`)는 사용자가 보류. 배포 요청 보냄(도구·문서만, 커밋 56354b67)
 - 다음: 사용자 지시 대기(마지막 "대기"). 남은 인물 후보: 네이비스·블랙레이·케이트·제이미
