@@ -701,24 +701,6 @@
   "noHeel": true
  },
  {
-  "id": "mh132",
-  "shape": "mh/132",
-  "name": "분홍 팬티",
-  "tex": {
-   "mh132": "mh/mh132.png"
-  },
-  "noHeel": true
- },
- {
-  "id": "mh133",
-  "shape": "mh/133",
-  "name": "분홍 팬티 (내려 입음)",
-  "tex": {
-   "mh133": "mh/mh133.png"
-  },
-  "noHeel": true
- },
- {
   "id": "mh138",
   "shape": "mh/138",
   "name": "스타킹 1",
