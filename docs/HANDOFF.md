@@ -6,6 +6,13 @@
 
 
 
+## 미도리10 → 미도리11 (2026-12-17 19:25)
+- 브랜치 `claude/sleepy-hopper-m7hfto`(main 0.501 합침, 마지막 커밋 6a892f6)
+- 한 일: 킥복싱 의상 kbx(반바지·끈 없는 브라·정강이, 글러브는 뺌, `tools/midori_kbx.py`·`tools/midori_kbx_shorts.py`) = 미도리 기본 옷(댄스·Room1009·카지노, 0.499~0.501 배포됨), 메이 머리 복제(`tools/midori_may_hair.py`), 얼굴 손질(사용자 선택 화장 C 65%·턱 C·귀 C: 눌린 귀 되살림, 사각턱 깎음, 옆머리 귀 뒤로, `tools/midori_face.py` — 한 번만 돌릴 것)
+- **얼굴 손질(6a892f6)은 배포 안 함**: 사용자에게 "1 지금 배포 요청 / 2 모아서 나중에" 물었는데 답 없이 다음 요청으로 넘어감
+- 못 한 요청: **"옷없는전신샷3장"**(CLAUDE.md "알몸 보기" 규칙대로 스크래치에서만, 정면·비스듬히·옆 3장). 확인 안 한 것: Room1009·카지노 화면의 얼굴, 실제 주소
+- 교훈: 시작할 때 최신 main부터 합칠 것(옛 몸으로 작업해 사용자 지적 받음)
+
 ## 어려운 일 30 진행 (2026-12-17 12:40)
 - 세션: 어려운 일 30(session_01CejgdACCybgqgoXjv2s4br), 브랜치 `claude/hard-26-handoff`
 - **메이 남은 흠 4가지 고침**(사용자 선택 1): 승무원 재킷 흰 점(tools/layer_under.py), 후드 모자 뒷머리(tools/under_hair.py), mh338 끈 뜸(tools/snug.py) — 셋 다 `tools/fit_other.py maypark`에 연결. `chars/maypark/may_game.json` 촘촘하게 다시 만듦: makehuman 폴더에서 `bash maypark/make_may.sh <재료> <출력> MAY` → `HEADY=7.9 COVERS=cloth,shoes NORMAL_MESHES=body,cloth KEEP_MORPH=1 TARGET='{"body":9000,"cloth":9000,"eyes":200,"brows":120,"lashes":200,"shoes":674,"hair":2412,"glasses":500,"earrings":260}' python3 decimate.py <출력>/king.json <출력>/tmp_game.json` → `python3 textures_game.py <출력>/tmp_game.json <출력>/game/` → hero_game.json을 may_game.json으로(그림 파일은 그대로)
