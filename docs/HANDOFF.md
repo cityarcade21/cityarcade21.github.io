@@ -6,9 +6,26 @@
 
 
 
+## 어려운 일 30 진행 (2026-12-17 12:40)
+- 세션: 어려운 일 30(session_01CejgdACCybgqgoXjv2s4br), 브랜치 `claude/hard-26-handoff`
+- **메이 남은 흠 4가지 고침**(사용자 선택 1): 승무원 재킷 흰 점(tools/layer_under.py), 후드 모자 뒷머리(tools/under_hair.py), mh338 끈 뜸(tools/snug.py) — 셋 다 `tools/fit_other.py maypark`에 연결. `chars/maypark/may_game.json` 촘촘하게 다시 만듦: makehuman 폴더에서 `bash maypark/make_may.sh <재료> <출력> MAY` → `HEADY=7.9 COVERS=cloth,shoes NORMAL_MESHES=body,cloth KEEP_MORPH=1 TARGET='{"body":9000,"cloth":9000,"eyes":200,"brows":120,"lashes":200,"shoes":674,"hair":2412,"glasses":500,"earrings":260}' python3 decimate.py <출력>/king.json <출력>/tmp_game.json` → `python3 textures_game.py <출력>/tmp_game.json <출력>/game/` → hero_game.json을 may_game.json으로(그림 파일은 그대로)
+- 남은 작은 흠: 재킷 배지 위 작은 점 몇 개, 후드 뒷머리 틈 흰 줄 하나, 물든 셔츠 허리 매듭 끈이 떠 보임(전부터), 승무원 옷 구두 앞코에 발가락 비침(전부터, 확인 필요)
+- **메이 배포 요청은 아직 안 함**(사용자 답 기다림: 배포 요청 / 메이4가 가져가게만). 미도리 팔·키 실제 주소 확인도 남음
+
+## 어려운 일 29 → "어려운 일 30" 인수인계 (2026-12-17 11:35)
+- 브랜치 `claude/hard-26-handoff`(f3df522 뒤 인수인계 커밋까지 푸시). 사용자가 "어려운일30"이라고 해서 옮김. 말은 짧게, 크게 찍어 직접 본 것만 보고, 질문은 번호로
+- **29가 끝낸 것**: ① 미도리 키 94%·댄스 짧은 치마 톱니(0.493에 반영됨) ② 미도리 팔 길이 92%(커밋 6cbd627 배포 요청함 → **실제 주소 확인 남음**: `git fetch origin main` 뒤 cityarcade21.com/dance 미도리 두 팔 위 자세, Room1009 `?char=midori`, 카지노 `?special=midori`) ③ 메이파커 팔(촘촘한 몸 + fit_other.py prepose + 옷 19벌, 댄스 DENSE 치마 처리) — 아래 '29 진행' 참고
+- **메이는 배포 요청 안 함**: 메이 브랜치(claude/cool-cray-tt6nl8 ac040da)를 이 브랜치에 합쳤고 메이는 아직 main에 없음. 이 브랜치를 배포 요청하면 메이 댄스 연결까지 올라가므로 사용자 답을 받은 뒤에만
+- **사용자 답 기다리는 질문**(30이 다시 번호로 물을 것, 마지막에 전부 다 하기): 1 메이 남은 흠 4가지(승무원 재킷 가슴 흰 점, 후드 모자가 뒷머리 뚫음, mh338 팬티 앞 옆 끈 톱니, may_game.json 물든 셔츠 한 벌 모델이 아직 옛 몸) 2 (취소됨) 3 메이 지금 상태로 배포 요청 4 메이 배포 안 하고 메이4가 가져가게만 5 미도리 팔·키 실제 주소 확인
+- **취소됨(2026-12-17 12:25, 룸1009호13이 취소: 사용자가 "가슴은 말고 셔츠가 보이게"로 바꿔 셔츠를 벌리지 않게 됨. 하지 않음)** 넘겨받은 새 일(룸1009호13 session_01CejgdCMyuNr7LkPLD6vECY, 브랜치 claude/great-davinci-okohbx)**: Room1009 가슴 모션에서 재킷·셔츠 앞자락을 벌리면(room1009/index.html GEST.boob, COPN.jk·sh, tools/room1009/cloth_open.js) 케이는 K.bodyFull로 옷 밑 몸이 보이는데 베스(chars/bess/suit_game.json)·세리나(chars/ember/officer_game.json)·미도리(chars/midori/suit_game.json·kal·officer·brasuit) 한 벌 모델은 옷 밑 몸 면이 잘려 있어 안쪽이 검게 빔. 바라는 것: 벌어진 만큼 몸이 보이게. 확인: 서버 8811 → /room1009/?dbg&room=music&char=bess&fit=suit&kind=word&g=boob (세리나 char=serena&fit=officer, 미도리 char=midori&fit=msuit), 벌림 시험값 window.JKM. 28 덧붙임: 미도리 한 벌 모델은 tools/midori_onepiece.py가 hide된 몸 면을 빼고 만듦 → 빼지 않은 면을 따로 실으면 됨(만든 뒤 `tools/arm_len.py` 0.92 꼭). 베스·세리나는 만드는 도구부터 확인. 끝나면 배포 요청, 결과는 CHANGELOG·HANDOFF
+- 그 밖에 남은 것: Room1009 미도리 머리카락이 가까이서 반투명 판처럼 보임, 승무원 치마 앞 무릎 V(케이도 같음, 안 고침), 미도리 가슴 G(촘촘한 몸 위에, 끝에 arm_len 0.92)·베스 D·세리나 D·K 비키니 컵
+- 준비물(스크래치는 새 세션에 없음): pip scipy, fonts-noto-cjk, 재료 `files.makehumancommunity.org/plugins/mpfb2-latest.zip`·`…/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip`(<재료>/mpfb, <재료>/sys로 풂). 메이 촘촘한 몸: makehuman 폴더에서 `bash maypark/make_may.sh <재료> <출력> MAY_BARE` → `COVERS=none KEEP_MORPH=1 TARGET='{"body":26000,"eyes":200,"brows":120,"lashes":200,"hair":2412,"glasses":500,"earrings":260}' python3 decimate.py <출력>/king.json <출력>/tmp_game.json` → `python3 textures_game.py <출력>/tmp_game.json <출력>/game/` → 몸 tex를 bodybare.jpg로 바꿔 chars/maypark/maybare_game.json → 저장소 뿌리에서 `python3 tools/fit_other.py maypark bikiniwide cocktail hoodie kal longtee 1239 138 140 26 27 294 295 338 3440 3453 674 officer turtleneck tee`
+- 찍는 법: 저장소 뿌리 `python3 -m http.server 8830 --bind 127.0.0.1`(끝나면 끄기), `dance/index.html?t=0.1&c=<kay|midori|maypark>&fit=<id>` → `__ready` 뒤 `await dance(c,{speed:1.53,bounce:.55,sway:.82,drop:.92,twist:.78,flow:.26,hands:'up2'|'head'|'hip'},fit객체);stopMusic();#turn 클릭;for 60번{last=0;frame(40)}`. fit객체는 케이 `KAYFITS.find`, 나머지 `GIRLS[c].fits.find`. 옛 파일과 비교는 page.route로 바꿔치기
+
 ## 어려운 일 29 진행(2026-12-17 11:00)
 - 미도리 키 94%(사용자 선택 C, 실행 때 배율: 댄스 root.scale, Room1009 MSC, 카지노 kay.js inst). 댄스 짧은 치마 허벅지 톱니·다리 사이 살 조각 고침(dance.js, 미도리만). 배포 요청 보냄(CA배포) → 실제 주소 확인 남음
 - 미도리 팔 길이 92%(사용자 선택 C): `tools/arm_len.py`로 몸·한 벌 모델·옷 36개에 구움(파일에 armK). **새 옷·새 몸을 미도리에 넣으면 arm_len.py 0.92를 한 번 돌릴 것**(뼈 기준은 줄이기 전 몸 = 커밋 b757243의 midori_game.json)
+- **메이파커 팔 고침**(메이 브랜치 ac040da를 이 브랜치에 합침): 촘촘한 몸(maybare_game.json 25,542면) + fit_other.py 뼈 기준 자세 맞춤(prepose) + 옷 19벌 다시. 메이는 아직 main에 없음 → **이 브랜치를 배포 요청하면 메이 댄스 연결까지 같이 올라감**(사용자에게 번호로 물을 것). 메이4는 "어려운 일 패치 받아줘"로 가져가면 됨. 남은 흠은 CHANGELOG 마지막 줄
 - 안 한 것: 카지노에서 미도리 크기 눈으로 확인, Room1009 미도리 머리카락 반투명 판, 메이파커 팔, 가슴 G·D·D, K 비키니 컵
 
 ## 어려운 일 28 → "어려운 일 29" 인수인계 (2026-12-17 10:10)
@@ -310,6 +327,7 @@
 - 도구 `tools/characters/blackray_visor.py <원본 json> <원본 body.jpg> <출력 json> <출력 body.jpg>`(원본은 커밋 7c8cc0cd의 chars/blackred/): lens·eyes 조각 빼기, 눈구멍을 렌즈 높이까지 메우기(점 344개, 법선 다시), 얼굴 3D 좌표로 바이저 그리기. 카드 사진 `img/chars/blackred.webp`는 card_photo.js로 다시 찍음
 - 시안(스크래치만 보냄): 눈 모양 10종 → 새 모양 10종 → 흰 바이저 20종 → H 다듬기 A~D
 
+## 새 인물 메이파커 진행 중 (2026-12-16~17, 세션 "새인물 메이파커" → "메이2" → "메이3", 브랜치 `claude/cool-cray-tt6nl8`)
 ## 새 인물 미도리 (2026-12-16, 세션 "새인물 걸그룹카리나" → "미도리2" → "미도리3" → "미도리4" → "미도리5")
 
 - 기록·만드는 법 전부 `tools/characters/makehuman/midori/README.md`. 실제 인물을 닮게 하지 않는 새 인물. 브랜치 `claude/great-ptolemy-g0xtbd`
@@ -320,7 +338,12 @@
 ## 새 인물 메이파커 진행 중 (2026-12-16, 세션 "새인물 메이파커" → "메이2", 브랜치 `claude/cool-cray-tt6nl8`)
 - 사용자: 스파이더맨 이모 메이 파커와 비슷하게, 40세 동안, 사용자 사진의 옷(빨강→보라→파랑 물든 셔츠·허리 매듭·연청 바지·링 귀걸이). 얼굴은 실제 배우를 닮게 하지 않음
 - 확정: 후보 A 옷, 가슴 D, 몸매 D(어깨 좁고 팔 가늘게), 얼굴선 A(사각턱만 매끈). 기록·다시 만들기·남은 일은 `tools/characters/makehuman/maypark/README.md`
-- 다음: 입 후보 → 게임용 모델·카드·대사·목소리·게임 연결(번호로 묻기), 세계관 설정(WORLD.md에 없음)
+- 메이2(2026-12-17)에서 확정: 입 B 하트 입술 90%, 눈 95%, 얼굴 폭 .28(head-scale-horiz-decr), 턱 짧게 .3, 표정 21개(`maypark/faces.json`, 입 벌림·윙크·이 보임 제외). 신체 사이즈는 인치로 말하기(CLAUDE.md). 치수: 키 165cm, 약 45kg
+- 가슴: Fable(어려운 일 25)이 MakeHuman 가슴 값으로 B 확정(32.8인치, README 17차), 셔츠 꼭지 비침은 nipflat.py로 고침. 가슴 스킬에 꼭지 이상적 비율 추가
+- 선택 기다림: 귀걸이(머리카락에 가려짐) A 고리를 바깥으로 / B `maypark/tuck.py`로 귀 뒤로 머리 넘기기
+- 다음: 입술 색 후보, 게임용 모델·카드·대사·목소리·게임 연결(번호로 묻기), 세계관 설정(WORLD.md에 없음)
+- **메이3(2026-12-17) 한 일**: 댄스게임에 넣음 — 게임 모델 `chars/maypark/may_game.json`(옷 TIE-DYE SHIRT, 표정 21개 XP.maypark, BROW·FXN·SOFT), 카드 사진 `img/chars/maypark.webp`(chars/idle.js WHO.maypark, 본게임 미연결), 고르기 화면 베스·케이 사이 뒷줄(사용자 "미도리처럼 뒷줄"), 앞머리 빈 곳 메움(nohairpaint 0), **안경 A 금색 얇은 테 확정**(looks MAY glasses_env). 배포는 아직 안 함
+- **메이4(2026-12-17) 한 일**: 케이 옷 전체를 메이 댄스 NEXT FIT으로(맨몸 바탕 chars/maypark/maybare_game.json, chars/maypark/outfits, 춤 처음 옷은 TIE-DYE). 후드티 뒤 머리 사이 비침은 그대로. 배포는 사용자 답 기다림
 
 ## 새 인물 킹 → 오딘 (2026-12-12, 세션 "새로운인물 킹", 브랜치 `claude/dreamy-ritchie-c3903o`)
 
