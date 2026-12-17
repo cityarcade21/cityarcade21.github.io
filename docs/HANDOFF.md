@@ -34,6 +34,7 @@
 - 브랜치 `claude/sleepy-hopper-m7hfto`(main 0.519 합침). 0.519까지 배포·실제 주소 확인: 댄스 미도리 옷 18벌 뺌(27벌 남음, dance/index.html MIDORI_OFF), 레깅스·스타킹 허벅지 비침 고침, 머리 길이 C(tools/midori_hair_len.py), 목 0.90배(어려운 일 32)
 - 남은 작은 흠: 레깅스 정면 발끝에 구두 조금 비침
 - **미도리13 할 일(사용자 요청)**: "표정이 너무 화나 있어서 조금 덜 화나게, 정도별 5단계로" → 후보 A~E 바둑판 시안
+- 미도리13 끝냄(사용자 선택 C): midori_game.json에 표정 값이 아예 없어 얼굴이 늘 고정이었음 → 표정 값 넣고(expr_game.py UNITS=all) dance/index.html FACE0.midori로 C 얼굴 고정(바꿔 가는 표정은 전처럼 끔). 배포 요청 아직 안 함
 
 ## 미도리11 (2026-12-17 21:10)
 - 브랜치 `claude/sleepy-hopper-m7hfto`(bfaca42, main 합침). 한 일: 맨몸 전신 3장(스크래치), 볼 옆 판 일부 매끈하게(13f1d0c `tools/midori_head_smooth.py`), 미도리 옷 살 쪽으로 .05 줄임(사용자 선택 B: 댄스 옷 + Room1009·카지노 한 벌 모델, `tools/midori_snug_all.py` — 다시 돌리지 말 것)
