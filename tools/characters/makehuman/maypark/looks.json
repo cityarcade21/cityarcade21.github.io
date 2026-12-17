@@ -563,7 +563,8 @@
    "GL_COL": "190,150,70"
   },
   "cloth_taper": 3,
-  "knot_surf": 1
+  "knot_surf": 1,
+  "cloth_normal": 1
  },
  "LA": {
   "sex": "female",

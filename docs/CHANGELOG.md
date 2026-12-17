@@ -1489,3 +1489,4 @@
 - 메이3: 메이 안경 A 금색 얇은 테 확정(looks MAY), 게임 모델·카드 사진 다시 만듦. 케이 옷 전체 넣기는 메이4로 넘김
 - 메이4(2026-12-17): 메이 댄스 NEXT FIT에 케이 옷 전체(21가지 모양) — 맨몸 바탕 chars/maypark/maybare_game.json(looks MAY_BARE, nude 칠 없음·두피 칠·안경 A·귀걸이) + tools/fit_other.py maypark → chars/maypark/outfits, 춤 처음 옷은 TIE-DYE SHIRT
 - 메이4: 옷매무새 후보 B(dress_king cloth_taper 3·knot_surf, looks MAY에 넣음) — 게임 모델 may_game.json에는 아직 안 넣음(사용자 선택 기다림)
+- 메이4: 메이 기본 옷 다듬기 적용(사용자 "2") — 소매 끝 톱니·엉덩이 접힘 자국 없앰(cloth_taper 3), 허리 매듭 자락 짧게 바지 위로(knot_surf), V깃 물결 없앰(cloth_normal: 옷 껍질 펼 때 옆 밀림 막음, decimate KEEPW). 다시 만들기: make_may.sh MAY → NORMAL_MESHES=body,cloth KEEPW=cloth:4.0:300 COVERS=cloth,shoes KEEP_MORPH=1 TARGET body 5000·cloth 3200·shoes 674·hair 2412·glasses 500·earrings 260·knot 144 → textures_game

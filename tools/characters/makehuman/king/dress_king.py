@@ -127,6 +127,9 @@ def color(p, f, px):
                 t_ = np.clip((SH_Y - yv) / max(SH_Y - (BELT_Y - 0.6), 1e-3), 0, 1)[:, None]
                 return np.where(t_ < 0.5, O3[0] * (1 - 2 * t_) + O3[1] * 2 * t_, O3[1] * (2 - 2 * t_) + O3[2] * (2 * t_ - 1))
             km = top_m | arm_m; c[km] = (ob(Y) * det[:, 0:1])[km]
+            if K.get('vclean'):   # 깃 둘레를 뼈 무게가 아닌 모양으로만 정해 V깃 선이 물결치지 않게(2026-12-17 메이4)
+                kt = (hand < .5) & (leg < .5) & (arm < .5) & (Y < NECK_Y - 0.15 + 0.25 * (Z < 0)) & (Y > CHEST_Y - 0.6) & ('chest' not in bare)
+                c[kt] = (ob(Y) * det[:, 0:1])[kt]; top_m = top_m | kt
             for yy_ in np.linspace(BELT_Y + 0.2, CHEST_Y + 0.5, 5):
                 kb = top_m & (Z > 0.3) & ((X ** 2 + (Y - yy_) ** 2) < 0.028 ** 2 * 4); c[kb] = col([236, 110, 140])
             vy = Y - (CHEST_Y + 0.5); kv = top_m & (Z > 0.2) & (vy > 0) & (np.abs(X) < 0.08 + vy * 0.45)   # 앞이 V로 열린 깃
@@ -322,6 +325,8 @@ if K.get('cloth'):
         if n_ == 1: edge[a_] = edge[b_] = True
     for _ in range(K.get('cloth_smooth', 25)):
         Q = np.where(edge[:, None], Q, Q + 0.5 * (nbmean(Q) / deg[:, None] - Q))
+    if K.get('cloth_normal'):   # 편 점이 옆으로 밀리면 그림(V깃 선 등)이 물결치므로 바깥 방향 이동만 남김(2026-12-17 메이4)
+        Q = Q0 + Nk * ((Q - Q0) * Nk).sum(1)[:, None]
     off = K.get('cloth_off', 0.07)
     Qr = Q0.copy()
     for _ in range(K.get('cloth_flat', 0)):   # 기준 살갗을 조금 펴서 가슴 꼭지 같은 작은 돌기가 옷 위로 비치지 않게(2026-12-16 메이파커)
