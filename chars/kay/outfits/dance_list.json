@@ -93,38 +93,6 @@
 "secret": true
 },
 {
-"id": "mh132",
-"shape": "mh132",
-"name": "A15 속옷 Panty pink",
-"en": "PINK PANTY",
-"tex": {
-"mh132": "mh132.png"
-},
-"heels": [
-"kal_heels.jpg",
-"kal_heels_black.jpg",
-"kal_heels_red.jpg",
-"kal_heels_nude.jpg"
-],
-"secret": true
-},
-{
-"id": "mh133",
-"shape": "mh133",
-"name": "A16 속옷 Panty pink shifted",
-"en": "PINK PANTY II",
-"tex": {
-"mh133": "mh133.png"
-},
-"heels": [
-"kal_heels.jpg",
-"kal_heels_black.jpg",
-"kal_heels_red.jpg",
-"kal_heels_nude.jpg"
-],
-"secret": true
-},
-{
 "id": "mh138",
 "shape": "mh138",
 "name": "A18 속옷 Stockings 01",

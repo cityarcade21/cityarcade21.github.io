@@ -1475,6 +1475,13 @@
 - (0.483) 2026-12-17 배포: 댄스게임12 어깨 털기 손 허리 옆(D) 뺌(앞 요청 02f5894f 내용 포함)
 - 2026-12-17 어려운 일 26: K 가슴 F 반영(사용자 선택). 옛 몸(021ffd4c, 점 14,517)에 kmorph.py k_bust_F.json → bust_subdiv.py(새 4번째 인자 = 점 자리 몸, 나눌 곳은 옛 몸 기준이라 짜임·hide 그대로) → bust_jiggle_rig.py → 법선은 움직인 점만 다시, 입 morph 등 나중 고침은 지금 base.json 것 그대로. Room1009 옷 39벌 = bust_outfit_move.py(SMN=30 K=16, 티·crop·yoga는 PUSHVIS=1 DRAPE=1 SMN=120 K=24: 가린 살에 밀려 티가 움푹 파이던 것), pos가 납작한 줄인 옷 받게 고침, 겹친 옷은 새 layer_keep.py(재킷 안 셔츠가 뚫고 나오던 것, kal·suit GAP 0.03). 게임 K(chars/kay/hero_game.json 티 + 출렁임 뼈 자리, outfits 33개 = 새 bust_game_outfit_move.py + layer_keep). Room1009 ?v=hi17. 비키니 컵은 꼭지 모양이 살짝 드러남(몸 모양을 따른 것, 그대로 둠). poke_fix.py는 시험만 함(넣지 않음)
 - (0.484) 2026-12-17 배포: 어려운 일 26 K 가슴 F 반영(Room1009 base·옷 39벌 ?v=hi17, 게임·댄스·카지노 K hero_game·옷 33개)
+- 2026-12-16 댄스게임12: 어깨 털기 팔 벌림 정도 op 0~1 무작위(사용자 A~D 전체), ?op=값으로 하나만
+- 댄스게임13: 댄스게임에서 VINTAGE DRESS(mh2762) 전체 뺌(NODANCE, 케이·베스·세리나·미도리. 카지노·Room1009는 그대로)
+- 댄스게임13: PINK PANTY II(mh133) 모든 게임에서 삭제(케이·베스·세리나·미도리 dance_list, Room1009 mh/list, 옷·무늬 파일 지움)
+- (0.485) 2026-12-17 배포: 댄스게임12 어깨 털기 팔 벌림 정도 무작위
+- 댄스게임13: PINK PANTY(mh132) 모든 게임에서 삭제 + room1009/outfits/list.json에 남아 있던 mh133도 뺌
+- (0.486) 2026-12-17 배포: 댄스게임13 댄스에서 VINTAGE DRESS(mh2762) 뺌, PINK PANTY II(mh133) 모든 게임에서 삭제(배포 때 room1009/outfits/list.json에 남은 mh133 항목도 뺌)
+- (0.487) 2026-12-17 배포: 댄스게임13 PINK PANTY(mh132) 모든 게임에서 삭제
 - 2026-12-17 룸1009호12: Room1009 어깨털기(GEST.shim, 댄스 게임 moves.js shimmy B·6가지 값·반동 rc 무작위)·가슴 모션(GEST.boob, 릴스3 "My boobs aren't small." 목소리 voice/boob_<인물>.mp3, 세리나 코트는 coat_open.js로 실제로 벌림, 다른 옷은 옷깃 당김). 케이·베스·세리나(미도리 제외): 춤 = 엉덩이춤(6가지 무작위, 케이도)·어깨털기·가슴 모션(+베스 웨이브), 춤 아닌 대사 20%(BOOB.p) 가슴 모션. 시험 ?g=shim|boob|bhip
 - 2026-12-17 룸1009호12: 가슴 모션 때 케이 가운·잠옷 앞자락 벌리기(tools/room1009/cloth_open.js, COPN 값, 벌린 만큼 옷 속 몸 면 보이기 K.bodyFull). 너비 후보 A~D 고르는 중(지금 25°)
 - 2026-12-17 룸1009호12: 가운·잠옷 벌리기 너비 D 45°(사용자 선택), 가운 목선 귀퉁이 몸 뚫림 막음(cloth_open KZ). 영상 확인
