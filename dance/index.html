@@ -402,7 +402,7 @@ function loop(t){frame(t);if(!window.__freeze)requestAnimationFrame(loop)}
 // ---------- 불러오기 ----------
 // 베스·세리나 케이 새 옷 17벌(2026-12-15 댄스게임4, 사용자 "17벌 전부, 댄스게임"): chars/<인물>/outfits/dance_list.json(tools/fit_other.py로 케이 옷을 옮김)
 const girlLists=Promise.all(['bess','ember'].map(c=>fetch('../chars/'+c+'/outfits/dance_list.json').then(r=>r.json()).then(L=>{for(const o of L)if(!NODANCE.includes(o.shape))GIRLS[c].fits.push({id:o.id,file:c==='bess'?'longtee_game.json':'bikini_game.json',name:o.en||o.name,fit:{...o,heels:o.heels&&o.heels[Math.random()*o.heels.length|0]}})}).catch(()=>{})));
-const NODANCE=['brasuit','mh3239','mh2762'];   // mh3239 PLUGSUIT: 2026-12-16 댄스게임10 사용자 "이 옷은 댄스게임에서만 전체 삭제"(케이·베스·세리나)   // mh2762 VINTAGE DRESS: 2026-12-17 댄스게임13 사용자 "이옷 댄스게임에서 전체삭제"(케이·베스·세리나·미도리)
+const NODANCE=['brasuit','mh3239','mh2762','bikiniwide'];   // bikiniwide BIKINI(비키니+와이드 팬츠): 2026-12-18 CA배포 사용자 "이옷전체삭제"(댄스 모든 인물)   // mh3239 PLUGSUIT: 2026-12-16 댄스게임10 사용자 "이 옷은 댄스게임에서만 전체 삭제"(케이·베스·세리나)   // mh2762 VINTAGE DRESS: 2026-12-17 댄스게임13 사용자 "이옷 댄스게임에서 전체삭제"(케이·베스·세리나·미도리)
    // 댄스에서 뺀 옷 종류(2026-12-15 사용자: JACKET & BRA 3벌 전체 삭제, 메인 게임 옷장은 그대로)
 const kayList=Promise.all([fetch('../chars/kay/outfits/list.json').then(r=>r.json()),fetch('../chars/kay/outfits/dance_list.json').then(r=>r.json()).catch(()=>[])]).then(([L,L2])=>{L=L.concat(L2);   // dance_list: 댄스 전용 새 옷(3벌 + 2026-12-14 자산5 15벌)(tools/dance_mh_fits.py, 2026-12-14)
   KAYFITS=L.filter(o=>!o.casinoOnly&&!NODANCE.includes(o.shape)).map(o=>({...o,heels:o.heels&&o.heels[Math.random()*o.heels.length|0]}))
