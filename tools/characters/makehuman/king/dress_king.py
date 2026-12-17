@@ -333,6 +333,11 @@ if K.get('cloth'):
             pr = np.where(edge, pr0, np.maximum(pr0, (nbmean(pr[:, None])[:, 0] / deg)))
         push = np.maximum(push, pr)
     push = push + off
+    if K.get('cloth_taper'):   # 가장자리 몇 줄은 살에 붙게 낮춤(2026-12-17 메이4 옷매무새): 목둘레·소매 끝 껍질 가장자리가 떠서 톱니처럼 보이던 것. 그림은 몸과 같아 이음이 안 보임
+        ring = np.where(edge, 0, 99).astype(float)
+        for _ in range(int(K['cloth_taper'])):
+            o_ = np.full(len(uk), 99.); np.minimum.at(o_, rr, ring[cc]); ring = np.minimum(ring, o_ + 1)
+        push = push * np.clip(ring / float(K['cloth_taper']), 0.08, 1)
     Q = Q + Nk * push[:, None]
     m['pos_cloth'] = None
     NEWC = dict(name='cloth', pos=Q[kinv].round(4).tolist(), uv=UV[use].tolist(), idx=remap[tri_].ravel().tolist(), tex='skin.jpg', alpha=False, order=0,
@@ -452,13 +457,19 @@ if K.get('knot'):   # 셔츠 앞자락 매듭 천 조각(2026-12-16 메이파커
     rows = np.array([[[kx0 + 0.34 * np.cos(a) * np.cos(b), ky0 + 0.24 * np.sin(b), kz0 + 0.12 * np.sin(a) * np.cos(b)] for a in th] for b in ph])
     V, T = grid(rows, closed=True); T = fix_out(V, T, np.array([kx0, ky0, kz0]))
     mesh('knot', V, T, [UVc(kkey, (j % 12) / 12, i / 6) for i in range(7) for j in range(12)], 'pelvis', double=True)
-    for sx_, ln, ang in ((-1, 1.3, 0.35), (1, 1.0, 0.3)):   # 두 자락: 길이·기울기 조금씩 다르게
+    def knot_front(x_, y_, z0_):
+        k_ = (np.abs(P[:, 0] - x_) < 0.35) & (np.abs(P[:, 1] - y_) < 0.15) & (P[:, 2] > 0)   # 넓게 봐서 허벅지 사이 골을 건너뜀(자락이 꼬이지 않게)
+        return max(P[k_, 2].max() if k_.any() else z0_ - 0.12, z0_ - 0.3)
+    for sx_, ln, ang in (((-1, 0.7, 0.1), (1, 0.55, 0.06)) if K.get('knot_surf') else ((-1, 1.3, 0.35), (1, 1.0, 0.3))):   # 두 자락: 길이·기울기 조금씩 다르게(knot_surf: 짧고 넓게 늘어뜨림)
         R_ = 8; rows = []
         for i in range(R_):
             t_ = i / (R_ - 1); yy = ky0 - 0.12 - ln * t_
             _, fz, _ = body_sec(yy, legs=True)
-            cx = kx0 + sx_ * 0.22 + ang * t_ * ln * sx_; w = 0.2 * (1 - 0.5 * t_)
-            rows.append([[cx + w * u_, yy, max(fz, kz0 - 0.12) + 0.05 - 0.02 * abs(u_)] for u_ in (-1, -0.33, 0.33, 1)])
+            cx = kx0 + sx_ * (0.14 if K.get('knot_surf') else 0.22) + ang * t_ * ln * sx_; w = (0.26 * (1 - 0.3 * t_)) if K.get('knot_surf') else 0.2 * (1 - 0.5 * t_)
+            if K.get('knot_surf'):   # 자락이 바지 속에 묻히지 않게 그 자리 몸 앞면 높이를 따라감(2026-12-17 메이4 옷매무새)
+                rows.append([[cx + w * u_, yy, knot_front(cx + w * u_, yy, kz0) + 0.16 - 0.015 * abs(u_)] for u_ in (-1, -0.33, 0.33, 1)])
+            else:
+                rows.append([[cx + w * u_, yy, max(fz, kz0 - 0.12) + 0.05 - 0.02 * abs(u_)] for u_ in (-1, -0.33, 0.33, 1)])
         V, T = grid(np.array(rows), closed=False)
         mesh('knot', V, T, [UVc(kkey, j / 3, i / (R_ - 1)) for i in range(R_) for j in range(4)], 'pelvis', double=True)
 cp = K.get('cape')

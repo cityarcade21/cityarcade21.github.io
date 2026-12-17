@@ -1488,3 +1488,4 @@
 - 메이3: 메이 앞머리 빈 곳 메움(두피 머리색 칠), 동그란 안경 후보 A~D(glasses.py GL_ROUND·GL_COL), fit_other.py maytry(케이 옷 7벌 맞춰 보기, 시험 모델은 커밋 안 함)
 - 메이3: 메이 안경 A 금색 얇은 테 확정(looks MAY), 게임 모델·카드 사진 다시 만듦. 케이 옷 전체 넣기는 메이4로 넘김
 - 메이4(2026-12-17): 메이 댄스 NEXT FIT에 케이 옷 전체(21가지 모양) — 맨몸 바탕 chars/maypark/maybare_game.json(looks MAY_BARE, nude 칠 없음·두피 칠·안경 A·귀걸이) + tools/fit_other.py maypark → chars/maypark/outfits, 춤 처음 옷은 TIE-DYE SHIRT
+- 메이4: 옷매무새 후보 B(dress_king cloth_taper 3·knot_surf, looks MAY에 넣음) — 게임 모델 may_game.json에는 아직 안 넣음(사용자 선택 기다림)
