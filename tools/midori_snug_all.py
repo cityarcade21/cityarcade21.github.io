@@ -1,5 +1,6 @@
 # 미도리 옷 줄이기(2026-12-17 미도리11, 사용자 "케이옷들이 미도리한테 너무 커서"): 케이 옷을 옮긴 미도리 옷(chars/midori/outfits/<모양>.json)이
 # 살에서 케이보다 약 .05 더 떠 있음 → 살 면에서 높이 h인 옷 점을 h−D로 살 쪽으로 당김(h<.3은 다 당기고 .3~.5에서 줄여 치마 자락은 그대로, 새 높이 ≥ max(.015, h×.45))
+# 2026-12-17 사용자 선택 B(.05)로 댄스 옷 전부에 적용(kbx·r_* 제외: kbx는 미도리 맞춤, r_*는 Room1009·카지노 한 벌 모델 재료). 다시 돌리면 또 줄어듦
 # python3 tools/midori_snug_all.py <D> [출력 폴더(기본: 그 자리)] [모양…]   구두(heels·shoes)는 그대로
 import json,sys,os,glob,numpy as np
 from scipy.spatial import cKDTree
