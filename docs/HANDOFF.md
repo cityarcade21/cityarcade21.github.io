@@ -18,6 +18,17 @@
 - 못 한 요청: **"옷없는전신샷3장"**(CLAUDE.md "알몸 보기" 규칙대로 스크래치에서만, 정면·비스듬히·옆 3장). 확인 안 한 것: Room1009·카지노 화면의 얼굴, 실제 주소
 - 교훈: 시작할 때 최신 main부터 합칠 것(옛 몸으로 작업해 사용자 지적 받음)
 
+## 어려운 일 30 → "어려운 일 31" 인수인계 (2026-12-17 21:35)
+- 브랜치 `claude/hard-26-handoff`. 30은 대화가 길어져 정리함. 말은 짧게, 크게 찍어 직접 본 것만 보고, 질문은 번호로
+- **30이 끝낸 것**: 메이 흠 4가지(배포됨, caa1b35 main에 있음), 메이 가슴 KFE 게임 반영(db985c3 배포 요청함 → 실제 주소 확인 남음: cityarcade21.com/dance MAY → TIE-DYE·FLIGHT ATTENDANT·OFFICER·HOODIE)
+- **하던 일(끝나지 않음) — 미도리 얼굴 옆**(미도리11 session_01CejgdD1FjmSTxoSjRfnk6S가 넘김, 그 브랜치 claude/sleepy-hopper-m7hfto c958985를 이 브랜치에 합쳐 둠. 이 세션은 이 브랜치에만 푸시): 사용자 "미도리 얼굴이 이상해진듯". ① 볼 옆·귀 앞이 판처럼 편평하고 경계가 보임 ② 관자놀이에 주황 두피 칠 비침 ③ 턱선 계단 ④ 왼쪽 눈꼬리 밑 짧은 금. 얼굴 생김(눈·코·입, 턱 C·귀 C·옆머리 귀 뒤로·화장 65%)은 유지. 끝나면 12각도 바둑판 2배 사진을 사용자에게 보내고, 이 브랜치(미도리11의 얼굴 손질+볼+옷 줄이기 포함)로 CA배포에 배포 요청(미도리11이 앞선 요청은 취소해 둠), 결과는 CHANGELOG·HANDOFF
+  - 찍는 법(30이 만듦): 뿌리에서 `python3 -m http.server 8830 --bind 127.0.0.1` → `dance/_head.html?c=midori&file=midori_game.json&d=.42`(12각도, `&hide=hair`로 머리카락 끔) 를 1200×1020 배율 2로 찍음. 재료는 준비물 줄(mpfb2)
+  - 30이 알아낸 것: 촘촘한 몸 점 자리는 mh2outfit.py가 "낮은 면 게임 몸(d7d4366) 세모 위의 점"으로 잡음(D=gp−base) → 얼굴 옆이 판. **낮은 면 몸에는 귀가 눌려 없어서**, 귀 자리(촘촘한 몸 base |x|>.5, (y−7.10,z−.44) 반지름 .5 안)의 점들이 통째로 옆얼굴 판이 됨. 그 위에 midori_face.py ear()가 |x|>.63 점만 귀 모양으로 바꿔 붙임 → 귀 뿌리(.5~.63)가 판으로 남음
+  - 30이 해 본 것(안 넣음, 미도리 파일은 되돌림): `tools/midori_head_curve.py` — 낮은 면 꼭짓점에서만 이동을 재고 세모 안은 이동을 섞어 더함(꼭짓점 자리 그대로, 사이는 촘촘한 몸의 둥근 면), 귀 자리는 둘레 이동으로 메움, 눈 둘레·튄 점 제외, 미도리11의 head_smooth 옮김을 먼저 빼고 넣음(맞춤 확인: 못 맞춘 점 0). 결과: 이마·턱은 조금 둥글어졌지만 **귀 앞 볼에 밝은 판이 더 또렷해짐**(귀 자리 점이 촘촘한 몸 귀 모양대로 솟음). 즉 귀 자리 점은 "귀를 뺀 머리 옆면"이 필요함
+  - 다음에 해 볼 것: (가) 귀 자리 점(we<1인 귀 뿌리)을 촘촘한 몸 모양이 아니라 둘레에서 매끈하게 이은 면(자리 자체를 둘레 점으로 메움: 위치 harmonic fill)으로 놓고, 그 위에 ear()를 다시 (나) 판이 밝게 보이는 것은 색일 수도 있음: midori_face.py makeup이 body.jpg의 네모 칸(x>740s, y 220~810s)만 65%로 섞어 칸 밖(귀·옆머리 uv)과 색 경계가 생김 → `&hide=hair`로 찍고 body.jpg에서 그 자리 uv를 확인 (다) 판 자리 법선(n)이 한 방향인지 확인. 같은 자세 전·후 사진을 꼭 나란히
+- **사용자 답 기다리는 질문**: 1 배포 뒤 실제 주소 확인(메이·미도리 팔·키) 2 남은 작은 흠(승무원 셔츠 구멍, 후드 흰 줄, 물든 셔츠 매듭 끈, 구두 앞코 발가락) 3 전부 다 하기
+- 준비물: 아래 29→30 인수인계의 준비물 줄 그대로(pip scipy, mpfb2·system assets)
+
 ## 어려운 일 30 진행 (2026-12-17 12:40)
 - 세션: 어려운 일 30(session_01CejgdACCybgqgoXjv2s4br), 브랜치 `claude/hard-26-handoff`
 - **메이 남은 흠 4가지 고침**(사용자 선택 1): 승무원 재킷 흰 점(tools/layer_under.py), 후드 모자 뒷머리(tools/under_hair.py), mh338 끈 뜸(tools/snug.py) — 셋 다 `tools/fit_other.py maypark`에 연결. `chars/maypark/may_game.json` 촘촘하게 다시 만듦: makehuman 폴더에서 `bash maypark/make_may.sh <재료> <출력> MAY` → `HEADY=7.9 COVERS=cloth,shoes NORMAL_MESHES=body,cloth KEEP_MORPH=1 TARGET='{"body":9000,"cloth":9000,"eyes":200,"brows":120,"lashes":200,"shoes":674,"hair":2412,"glasses":500,"earrings":260}' python3 decimate.py <출력>/king.json <출력>/tmp_game.json` → `python3 textures_game.py <출력>/tmp_game.json <출력>/game/` → hero_game.json을 may_game.json으로(그림 파일은 그대로)
