@@ -20,4 +20,19 @@ window.ClothOpen=(()=>{const TORSO=/^(pelvis|spine_0[123]|clavicle_[lr]|neck_01|
  function edge(C,s,gy){let bi=-1,bx=1e9;for(let i=0;i<C.wt.length;i++){if(C.side[i]!==s||C.wt[i]<.6)continue;const d=Math.abs(C.base[i*3+1]-gy)*3+Math.abs(C.base[i*3]);if(d<bx){bx=d;bi=i}}return bi}
  // 그 점의 지금 세계 자리(뼈 변형 포함)
  function world(C,i,v){v.fromBufferAttribute(C.pos,i);(C.mesh.applyBoneTransform||C.mesh.boneTransform).call(C.mesh,i,v);return C.mesh.localToWorld(v)}
- return {prep,set,edge,world}})();
+ // 끌어올리기(2026-12-17 룸1009호13, 사용자 "크롭티를 잡아 끌어올려서 가슴을 보여줄 수 있는지"): 앞자락(z 앞쪽)의 밑단~H2 사이를 위로 모아 밑단이 H에 오게 함.
+ //  올라가는 동안 천은 그 높이의 원래 옷 앞면(가장 앞 z)보다 BZ만큼 앞에 있게 해 몸을 뚫지 않음. O = {H, H2, BZ, Z0, Z1}
+ function liftPrep(mesh,O){const g=mesh.geometry,pos=g.attributes.position,n=pos.count,base=Float32Array.from(pos.array),wf=new Float32Array(n);let ymin=1e9;
+  const G=new Map(),key=(x,y)=>Math.round(x*10)+','+Math.round(y*10);
+  for(let i=0;i<n;i++){const x=base[i*3],y=base[i*3+1],z=base[i*3+2];ymin=Math.min(ymin,y);wf[i]=sm(O.Z0??-.4,O.Z1??.5,z);if(z>0){const k=key(x,y);if(!(G.get(k)>z))G.set(k,z)}}
+  const front=(x,y)=>{let m=-1e9;for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){const v=G.get((Math.round(x*10)+dx)+','+(Math.round(y*10)+dy));if(v>m)m=v}return m};
+  const m0=mesh.material;mesh.material=Array.isArray(m0)?m0.map(m=>{m=m.clone();m.side=2;return m}):Object.assign(m0.clone(),{side:2});
+  return {mesh,g,pos,base,wf,O,ymin,front,o:0,lift:1}}
+ function liftSet(C,o){const {pos,base,wf,O,ymin}=C,a=pos.array,H=O.H,H2=O.H2??O.H+.35;
+  for(let i=0;i<wf.length;i++){const i3=i*3,x=base[i3],y=base[i3+1],z=base[i3+2],w=wf[i]*o;if(w<=0||y>=H2){a[i3]=x;a[i3+1]=y;a[i3+2]=z;continue}
+   const y1=H+(y-ymin)/(H2-ymin)*(H2-H),yy=y+(y1-y)*w;let zz=z;if(z>0){const f=C.front(x,yy);if(f>-1e8)zz=Math.max(z,f+(O.BZ??.05)*w)}
+   a[i3]=x;a[i3+1]=yy;a[i3+2]=zz}
+  pos.needsUpdate=true;C.g.computeVertexNormals();C.o=o}
+ // 밑단 쥘 점: 앞쪽(z>.5)에서 가장 아래, 옆 x가 sx에 가까운 점
+ function hem(C,s,sx){let bi=-1,bx=1e9;for(let i=0;i<C.wf.length;i++){const x=C.base[i*3],y=C.base[i*3+1],z=C.base[i*3+2];if(z<.5||Math.sign(x)!==s)continue;const d=(y-C.ymin)*4+Math.abs(Math.abs(x)-sx);if(d<bx){bx=d;bi=i}}return bi}
+ return {prep,set,edge,world,liftPrep,liftSet,hem}})();
