@@ -965,7 +965,7 @@ GEST.shim=()=>new Promise(res=>{if(!K.BB||!window.Moves||!K.pel0){res();return}c
 const BOOB={L:{"kay": ["Eyes up here. ...Fine, look. Not small, right?", "Small? Please. Take a good look.", "You stared, so let's settle it. They're not small.", "Don't make that face. They're bigger than you think.", "Black coffee, bad mood. And no, they're not small."], "bess": ["A princess doesn't do small. Behold.", "Mother said a lady never shows. Mother isn't here.", "Royal permission granted. You may look.", "Small? How dare you. Look properly.", "If this goes online, I'm viral by morning.", "Even the crown jewels aren't this impressive."], "serena": ["I forgot a lot of things. Not how big these are.", "My spells fail. These never do.", "Lost my memory, not my curves.", "Don't tell K I showed you first.", "Bigger than a bagel. Want proof?"]},p:.2,ok:()=>!MDR,   // 대사: 인물 성격에 맞춘 여러 줄 무작위(2026-12-17 룸1009호13 사용자 "릴스 대사 빼고 전부 랜덤", 목소리 voice/boob_<인물>_<번호>.mp3). p: 대사 때 나올 확률
  pick(){const n=SER?'serena':BESS?'bess':'kay',A=this.L[n],last=+LS.get('boobi',-1);let i=Math.random()*A.length|0;if(A.length>1&&i==last)i=(i+1)%A.length;LS.set('boobi',i);return {v:'voice/boob_'+n+'_'+i+'.mp3',t:A[i]}}};   // 바로 앞 줄은 연달아 안 나옴
 const COPN={robe:{Y0:3.3,Y1:4,Y2:5.4,Y3:6,HX:2,HH:0,HZ:.2,Z0:-.6,Z1:.2,W0:.6,W1:1.6,MAX:67.5,SLIDE:0,KZ:1,CUT:1,GY:4.6},pajama:{Y0:3,Y1:3.8,Y2:5,Y3:5.6,HX:2,HH:0,HZ:.2,Z0:-.6,Z1:.2,W0:.9,W1:2,MAX:67.5,SLIDE:0,KZ:1,GY:4.55},
- tee:{lift:1,part:'tee',H:window.TLH??4.9,BZ:.05,SX:.9,HO:[.075,-.03,.03],Z0:-1.2,Z1:.3}};   // 티셔츠 끌어올리기(cloth_open.js liftPrep, 2026-12-17 룸1009호13): 밑단을 높이 H까지 모아 올림, 손은 밑단 쥠(SX 옆 자리). 시험값 TLH   // 케이 가운·잠옷 벌리기 값(cloth_open.js). 너비 MAX 67.5° = 후보 D 45°의 1.5배(2026-12-17 사용자 "양쪽으로 1.5배 더"). 시험값 window.COPEN={MAX,SLIDE,...}
+ tee:{lift:1,part:'tee',H:window.TLH??4.9,BZ:.05,SX:1.35,HO:[.075,-.03,.03],Z0:-1.2,Z1:.3}};   // 티셔츠 끌어올리기(cloth_open.js liftPrep, 2026-12-17 룸1009호13): 밑단을 높이 H까지 모아 올림, 손은 밑단 쥠(SX 옆 자리). 시험값 TLH   // 케이 가운·잠옷 벌리기 값(cloth_open.js). 너비 MAX 67.5° = 후보 D 45°의 1.5배(2026-12-17 사용자 "양쪽으로 1.5배 더"). 시험값 window.COPEN={MAX,SLIDE,...}
 GEST.boob=d=>{d=d||4200;const H=H100,FI=FI100,F=F100,a=Math.max(900,d*.42),op={o:0},T0=performance.now();
  const CF=COPN[K.wornShape],cw=!BESS&&window.ClothOpen&&CF&&K.wornM&&(K.wornM.find(x=>x.userData.part===(CF.part||K.wornShape))||K.wornM[0]);let CC=null;if(cw){const me=cw;CC=me.userData.copen||(me.userData.copen=CF.lift?ClothOpen.liftPrep(me,Object.assign({},CF)):ClothOpen.prep(me,me.skeleton.bones.map(b=>b.name),Object.assign({},CF)));Object.assign(CC.O,CF,window.COPEN||{});
   CC.ei=CF.lift?{'1':ClothOpen.hem(CC,1,CF.SX),'-1':ClothOpen.hem(CC,-1,CF.SX)}:{'1':ClothOpen.edge(CC,1,CC.O.GY),'-1':ClothOpen.edge(CC,-1,CC.O.GY)};window.__CC=CC}
@@ -980,9 +980,21 @@ GEST.boob=d=>{d=d||4200;const H=H100,FI=FI100,F=F100,a=Math.max(900,d*.42),op={o
   L=lay({w:1,post:()=>{const u=performance.now()-T0,s=x=>x<=0?0:x>=1?1:x*x*(3-2*x),o=s((u-a-450)/750)*(1-s((u-(a+2700))/650));if(K._coatP&&(Math.abs(o-op.o)>.002||o===0&&op.o)){op.o=o;C.set(K._coatP,o)}}})}
  const g=(x,y,z)=>[x,y,z],GV=window.BGR||(coat?[.13,.09,.14]:[.1,.1,.13]),OV=window.BOP||(coat?[.27,.07,.13]:[.16,.09,.13]),EG={'1':g(GV[0],GV[1],GV[2]),'-1':g(-GV[0],GV[1],GV[2])},GR=s=>CC?['spine_03',EG[s],[s,-1,-.4]]:['spine_03',g(s*GV[0],GV[1],GV[2]),[s,-1,-.4]],OP=s=>CC?['spine_03',EG[s],[s,-.8,-.6]]:['spine_03',g(s*OV[0],OV[1],OV[2]),[s,-.8,-.6]],GF={f:[55,65,75,80],t:35};   // 손목 자리(손가락이 안쪽으로 뻗어 깃 끝을 쥠). 코트는 깃 끝을 따라 크게 벌리고, 다른 옷은 옷깃만 살짝 당김. 시험값 BGR·BOP
  return play100({k:[{t:500,ik:{l:H.hipL},p:{handL:FI.soft,head:[2,0,8],spine:[0,0,3]},h:Math.max(0,a-500)},
-  {t:450,ik:{r:GR(-1),l:GR(1)},p:{handR:GF,handL:GF,head:[-4,0,0],spine:[-4,0,0]},h:0},
-  {t:750,ik:{r:OP(-1),l:OP(1)},p:{head:[-8,0,0],spine:[-9,0,0]},h:1500},
+  {t:450,ik:{r:GR(-1),l:GR(1)},p:{handR:GF,handL:GF,head:[4,0,0],spine:[-4,0,0]},h:0},
+  {t:750,ik:{r:OP(-1),l:OP(1)},p:{head:[7,0,0],spine:[-9,0,0]},h:1500},   /* 고개는 들지 않고 앞을 봄: 윗몸을 젖힌 만큼 고개를 숙여 되돌림(2026-12-17 사용자 "고개를 너무 들지 말고", "가슴 보여주기에서 고개를 다 너무 들고 있다") */
   {t:650,ik:{},p:{head:[0,0,0],spine:[0,0,0]},h:200}]},0).finally(()=>{if(L)LAY.delete(L);if(CC){if(CC.lift)ClothOpen.liftSet(CC,0);else ClothOpen.set(CC,0);if(K.bodyFull)K.bodyFull(0)}else if(coat&&K._coatP)window.CoatOpen.set(K._coatP,0)})};
+// 뒤돌아 엉덩이 내밀기(2026-12-17 룸1009호13, 사용자 "뒤돌아서 drop을 내려서 엉덩이를 내밀고 보여줄 수 있는지" → 후보 A~D, ?g=bshow&bv=A~D로 시험):
+//  뒤돌기 → 무릎 굽혀 내려앉으며(DROP) 골반을 뒤로 숙여 엉덩이를 내밂 → 어깨 너머로 돌아봄 → 일어나 다시 돌아섬
+const BSV={A:{p:{knee:12,hipPitch:18,spineLow:-15,spine:[2,0,0],dz:.06},ik:'hip'},B:{p:{knee:30,hipPitch:34,spineLow:-27,spine:[6,0,0],dz:.09},ik:'knee'},
+ C:{p:{knee:26,hipPitch:26,spineLow:-20,spine:[4,0,0],dz:.08},ik:'slap'},D:{p:{knee:30,hipPitch:34,spineLow:-27,spine:[6,0,0],dz:.09},ik:'knee',bob:1}};   // 골반만 숙여 엉덩이를 내밀고 허리 아랫마디(spineLow)로 윗몸을 세움(2026-12-17 사용자 "허리를 너무 숙이지 말고 엉덩이만 내밀고 상체는 조금 세운다")
+GEST.bshow=d=>{d=Math.max(d||4000,4200);const H=H100,FI=FI100,v=BSV[(location.search.match(/[?&]bv=([A-D])/)||[])[1]||window.BSHOW||'B'],
+ KN=s=>['thigh_'+(s>0?'l':'r'),[s*.03,-.2,.09],[s,-.2,-1]],   /* 허벅지 가운데 앞(윗몸을 세워서 무릎까지 안 닿음) */IK=v.ik=='hip'?{l:H.hipL,r:H.hipR}:v.ik=='knee'?{l:KN(1),r:KN(-1)}:{l:KN(1),r:['pelvis',[-.09,-.07,-.16],[-1,.4,.5]]},
+ hold=Math.max(2200,d-2600),w=2.2,HD=window.BSH||[-6,-50,0],SPT=window.BST??-14;   // HD 고개(어깨 너머로 돌아봄), SPT 윗몸 비틀기(도, 카메라 쪽). 시험값 BSH·BST
+ return play100({k:[{t:900,ry:window.BSR??155,p:{head:[0,0,0]},h:150},   /* 155도: 비스듬한 뒷모습이라 내민 엉덩이 옆선이 보임 */
+  {t:750,ry:window.BSR??155,ik:IK,gz:window.BSZ??-.35,p:Object.assign({},v.p,{spine:[v.p.spine[0],SPT,0],head:HD,handL:FI.soft,handR:FI.soft}),h:hold},
+  {t:650,ry:window.BSR??155,ik:{},gz:0,p:{knee:0,hipPitch:0,spineLow:0,spine:[0,0,0],dz:0,head:[0,0,0]},h:100},
+  {t:900,ry:0,h:0}],
+  o:v.bob?(t=>({hipPitch:7*Math.sin(Math.PI*2*w*t),knee:5*(1+Math.sin(Math.PI*2*w*t))})):undefined,ow:v.bob?[1,1]:undefined},0)};
 // 베스 웨이브 춤(2026-12-13 댄스1, 사용자 후보 A~D 중 D): 두 손 머리 쓸어 올린 채 가슴→허리→골반 물결 + 골반 원, 끝은 허리 손(약 10초). 방 음악 dance일 때 엉덩이춤과 반반(?g=bwave로 고정)
 GEST.bwave=()=>{if(K.bw)K.bw(false);K.acl=window.BACL||[-30,.35,28];const H=H100,FI=FI100,F=F100,at=(h,d)=>[h[0],h[1].map((v,i)=>v+(d?d[i]:0)),h[2]],sn=(f,t,p=0)=>Math.sin(Math.PI*2*(f*t+p)),w=.7;
  return play100({k:[{t:900,ik:{r:['head',[-.12,.08,-.03],[-1,-.3,.4]],l:['head',[.12,.08,-.03],[1,-.3,.4]]},p:{handR:FI.soft,handL:FI.soft,head:[-4,0,0]},f:F.dreamy,h:200},   /* 손은 얼굴 앞을 지나지 않고 머리 옆으로 올라감 */
