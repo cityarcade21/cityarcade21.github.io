@@ -1565,3 +1565,4 @@
 - (0.506) 2026-12-17 배포: 댄스 RANDOM으로 들어오면 NEXT FIT 때 인물도 무작위로 바뀜(바로 앞 인물과 다르게, 사용자 요청. dance/index.html rndMode)
 - 메이4: 치수 변경(사용자) — 메이 31-20-19-36인치(looks post_targets, kmorph_nn.py가 일부 지운 몸은 uv로 MakeHuman 점을 찾게 고침), 케이 33-23-21-36인치(room1009/outfits/base.json에 kmorph_nn + 법선, Room1009 옷 23벌 bust_outfit_move·layer_keep, 게임 hero_game(CLOTH=tee,shorts)·outfits 29개 bust_game_outfit_move·layer_keep, ?v=hi18), 메이 모델·옷 19벌 다시, SOFT.maypark 자리
 - (0.507) 2026-12-17 배포(메이4, 사용자 "배포까지 직접"): 메이 31-20-19-36인치·키 158cm·허리 골반·표정 5개·기본 옷 다듬기, 케이 33-23-21-36인치(Room1009 몸·옷 ?v=hi18, 게임 K·옷)
+- (0.508) 2026-12-17 배포(사용자 "수정하고 배포"): 베스 몸 36-26-22-34인치(가슴-밑가슴-허리-엉덩이, 예전 33.9-24.6-22.4-36.1). tools/bess_size_fit.py로 게임 모델 3개·댄스 옷 13벌의 몸·옷·뼈를 같은 변형으로 옮김(엉덩이 단면 0.93배·허리 0.98·밑가슴 1.05·가슴 따로 1.08). bone_check 문제 없음, 댄스 정장·롱드레스·옷 4벌 앞뒤 확인
