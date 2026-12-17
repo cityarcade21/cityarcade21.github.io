@@ -74,6 +74,11 @@
 - 남은 일(사용자 요청, 이 순서로): ① 가슴 모션 대사를 인물(케이·베스·세리나) 성격에 맞게 여러 줄로(world 스킬로 docs/WORLD.md 먼저 읽기, 지금은 세 사람 모두 "Were you just looking at my boobs? My boobs aren't small." 한 줄, BOOB.t·BOOB.v, 목소리는 tools/voice/*_lines.py와 같은 목소리·빠르기, voice-check 스킬로 발음 확인) ② 크롭티 잡아 끌어올려 가슴 보여 주기 후보 A~D(케이 tee 모양, cloth_open.js 방식 응용) ③ 뒤돌아 DROP 내리고 엉덩이 내밀어 보여 주기 후보 A~D(엉덩이춤 hipdance3_shake.js 뒤돌기·DROP 참고). 후보는 한 장에 A~D, 영상은 소리 포함
 - 시험 도구(스크래치, 새 세션엔 없음): 녹화는 tools/room1009/record_video.js "outfit=robe_01&kind=word&g=boob". 손 자리 재기는 BHO·BCR·COPEN 시험값(room1009/index.html GEST.boob 주석)
 
+## 가슴 스킬 2 → "가슴 스킬 3" 인수인계 (2026-12-17)
+- 브랜치 claude/practical-brahmagupta-bjxhtl. 한 것: 베스·세리나·딥다크·픽시를 K F 방식(MakeHuman 가슴 조절값)으로 후보 시안. 사용자 선택 베스 D(`outfits/bess_bust_D.json`)·세리나 D(`ember/looks/bust_D.json`) → 게임 반영은 어려운 일 25에 넘김(지금 담당은 어려운 일 26, git fetch로 결과 확인). 딥다크(`witch/bust_cands_kf.json`)·픽시(`pixie/bust_cands_kf.json`)는 사용자가 보류. 배포 요청 보냄(도구·문서만, 커밋 56354b67)
+- 다음: 사용자 지시 대기(마지막 "대기"). 남은 인물 후보: 네이비스·블랙레이·케이트·제이미
+- 재현법: 재료는 make_all.sh/README 1번대로 받음(MPFB2·기본 재료·머리 h1677/h2477/h2667). 베스 = K 옛 몸(git show 021ffd4c:room1009/outfits/base.json)+face_morph→hair_swap→face_oval(bust_adj 뺌)+`outfits/kmorph_nn.py`. 세리나·딥다크·픽시 = 몸 설정의 breast/* 값을 바꿔 다시 조립(make_ember.sh·make_witch.sh 앞부분, 픽시는 cfg_v33 build→rig→expr→mannequin). 딥다크 맨몸 사진은 body tex를 skin_base.jpg로. 찍기: witch/shots_bust.json 뒤 3장(ty 1.3, d 2.1, 픽시는 ty 1.5 d 2.3), 줄=후보 바둑판
+
 ## 가슴 스킬 수정 → "가슴 스킬 2" 인수인계 (2026-12-17)
 - 한 것: 가슴 스킬에 성형외과 이상형 기준(`.claude/skills/bust-shape/ideal.md`, 점검표 8가지)과 'MakeHuman 가슴 조절값' 방법을 넣음. 브랜치 claude/practical-brahmagupta-bjxhtl
 - 사용자 선택: **K = F**(`tools/characters/makehuman/outfits/k_bust_F.json`, `kmorph.py`로 옛 몸 021ffd4c판 room1009/outfits/base.json에 얹음), **미도리 = G**(`midori/settings/bust_G.json`, fix_b162 + 가슴 조절값, bust_mix 65% 대신). 둘 다 몸·옷·게임 모델 반영과 배포는 '어려운 일 25'에 넘김(여러 도시 영향). 메이 후보(B 권장)는 사용자 답 없음
