@@ -674,15 +674,6 @@
   "noHeel": true
  },
  {
-  "id": "mh23",
-  "shape": "mh/23",
-  "name": "기본 여성 속옷",
-  "tex": {
-   "mh23": "mh/mh23.jpg"
-  },
-  "noHeel": true
- },
- {
   "id": "mh26",
   "shape": "mh/26",
   "name": "기본 레깅스",

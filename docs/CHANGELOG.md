@@ -1481,3 +1481,4 @@
 - (0.485) 2026-12-17 배포: 댄스게임12 어깨 털기 팔 벌림 정도 무작위
 - 댄스게임13: PINK PANTY(mh132) 모든 게임에서 삭제 + room1009/outfits/list.json에 남아 있던 mh133도 뺌
 - (0.486) 2026-12-17 배포: 댄스게임13 댄스에서 VINTAGE DRESS(mh2762) 뺌, PINK PANTY II(mh133) 모든 게임에서 삭제(배포 때 room1009/outfits/list.json에 남은 mh133 항목도 뺌)
+- 댄스게임13: UNDERWEAR(mh23) 모든 게임에서 삭제(네 인물 dance_list·Room1009 두 목록·옷/무늬 파일. 미도리 기본 몸 under_game의 mh23 층은 그대로)
