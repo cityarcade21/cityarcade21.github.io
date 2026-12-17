@@ -33,7 +33,7 @@ def okb(f):   # 브라 자리: 밑가슴 띠(BOT)~겨드랑이, 앞은 U자 목�
   if ARM[f].max()>(.6 if strap else .25) or ax>2.2:return False
   if c[1]<BOT:return False
   if min(V[i,1]-topf(V[i,0],V[i,2]) for i in f)<=0:return True   # 한 점이라도 목선 아래면 넣고, 위 점은 아래에서 목선에 맞춤
-  return strap and c[1]<6.2
+  return os.environ.get('STRAP')=='1' and strap and c[1]<6.2   # 어깨끈은 사용자 선택으로 뺌(2026-12-17 끈 없는 스포츠 브라), STRAP=1이면 넣음
 sel=[f for f in F if (okb(f) if BRA else BOT<=V[f].mean(0)[1]<=TOP and np.abs(V[f][:,0]).max()<2.4)]
 vs=sorted({i for f in sel for i in f});P=V.copy()
 # 가장자리 점을 TOP·BOT 높이로 맞춰 밑단·허리선을 곧게
