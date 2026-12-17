@@ -46,7 +46,7 @@
 - 브랜치 `claude/sweet-cerf-ya05l9`. 한 일(CHANGELOG "댄스게임12" 줄들): 어깨 털기 골반 반동 rc A~D 무작위(dance/moves.js shimmy), 어깨 털기 팔 벌림 op 0~1 무작위, 어깨 털기 D(손 허리 옆) 뺌(B만), 무작위 춤에서 골반 돌리기 뺌(엉덩이 춤·어깨 털기 반반), 미도리 브랜치(midori-game-hard25) 합침 + 고르기 화면 미도리 = 케이·세리나 사이 뒷줄(Z -6), 옷 에메랄드 칵테일 cocktail_01(?m0=로 시험)
 - 마지막 배포 요청: c1b5c92d(CA배포, 모아서). 실제 주소 반영 확인 아직 → 댄스게임13이 https://cityarcade21.com/dance/ 열어 확인
 - 시험 쿼리: ?move=shimmy|circle &form=B|D &rc=1~3.4 &op=0~1 &m0=옷id. 후보 비교 dance/moves_cand.html?k=shimmy&rc=…|op=…&form=B&rcn=이름|…
-- 남은 보기(사용자가 아직 안 고름): 미도리 고르기 화면 구두 한 켤레로 고정
+- (끝남) 미도리 고르기 화면 구두 = 기본 kal_heels 고정(댄스게임13)
 - 사용자가 물어본 것: 댄스 음악을 다른 AI(Suno 등)로 작곡해 오려 함 → mp3 받으면 게임 음악 목록에 넣기(지금 곡들은 index.html SONGS에 코드로 만든 곡)
 
 ## 댄스게임11 → "댄스게임12" 인수인계 (2026-12-16)
