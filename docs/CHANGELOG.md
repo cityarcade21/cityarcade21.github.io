@@ -1536,3 +1536,4 @@
 - 미도리10: 킥복싱 의상 D 흠 ①~⑤ 고침 — 무에타이 반바지·스포츠 브라를 기본 몸에서 새로 만듦(tools/midori_kbx_shorts.py), 복싱 글러브 새로 만듦, 글자·허리띠 원통 펼침 그림, dance.js skirt()에 m.pants 건너뛰기(tools/midori_kbx.py 머리말). 게임 목록에는 아직 안 넣음
 - 미도리10: 킥복싱 글러브 일단 뺌(GLOVE=1이면 넣음), 메이 머리 모양을 미도리 게임 모델 7벌에 옮김(색은 검정 그대로, tools/midori_may_hair.py). 배포 전
 - 미도리10: 킥복싱 브라 어깨끈 뺌(끈 없는 스포츠 브라, STRAP=1이면 넣음)
+- 미도리10: 킥복싱 의상을 미도리 기본 옷으로(댄스 첫 옷·고르기 화면 KICKBOXING, Room1009 기본 fit=kbx, 카지노 kbx_game.json — tools/midori_onepiece.py kbx)
