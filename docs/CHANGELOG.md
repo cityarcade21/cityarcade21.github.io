@@ -1539,3 +1539,4 @@
 - (0.499) 2026-12-17 배포: 미도리10 머리를 메이 머리 모양(검정)으로(게임 모델 7벌), 킥복싱 의상 D 다듬기(목록 미등록), dance.js skirt() m.pants 건너뛰기
 - 미도리10: 킥복싱 의상을 미도리 기본 옷으로(댄스 첫 옷·고르기 화면 KICKBOXING, Room1009 기본 fit=kbx, 카지노 kbx_game.json — tools/midori_onepiece.py kbx)
 - (0.500) 2026-12-17 배포: 미도리10 미도리 기본 옷 = 킥복싱 의상(댄스 첫 옷·고르기 화면, Room1009 기본 kbx, 카지노 kbx_game.json). 배포 때 casino/index.html kay.js?v=18로 올림
+- (0.501) 2026-12-17 배포: 고장 수정 — Room1009 미도리 킥복싱 무늬 404(kbx_game.json tex 경로 ../kay/outfits → ../../chars/kay/outfits, 댄스·카지노도 같은 파일로 정상)
