@@ -132,7 +132,7 @@ const HANDS=['head','hip','up','up2'],HANDN={head:'HEAD',hip:'HIPS',knee:'KNEES'
 function nextParams(c){return{speed:r2(1.4+Math.random()*.3),bounce:r2(Math.random()),sway:r2(Math.random()),drop:r2(Math.random()),twist:r2(Math.random()),flow:r2(Math.random()),hands:HANDS[Math.random()*HANDS.length|0],...pickMove()}}
 /* 새 춤(2026-12-16 새로운춤웨이브1 사용자 "bd만 댄스게임에 넣기"): 엉덩이 춤·어깨 털기 반반, 어깨 털기 모양은 B 팔 벌리고·D 손 허리 옆(dance/moves.js). ?move=shimmy&form=B로 하나만 */
 const MOVES={shimmy:['B'],circle:['A']},MOVEN={shimmy:{B:'SHIMMY · ARMS OPEN',D:'SHIMMY · HIPS'},circle:{A:'HIP CIRCLE'}},MOVEL=['hips','shimmy'];   // 어깨 털기 D 손 허리 옆 뺌(2026-12-16 댄스게임12 사용자, ?form=D로만) · 골반 돌리기 뺌(2026-12-16 댄스게임12 사용자 "골반돌리기제외", ?move=circle로만 시험)   // 골반 돌리기 A 손 허리 옆(2026-12-16 사용자 선택). 세 춤 같은 확률
-function pickMove(){const m=Q.get('move')||MOVEL[Math.random()*MOVEL.length|0];if(!MOVES[m])return{move:'hips'};const L=MOVES[m];const RCV=[1,1.8,2.6,3.4];return{move:m,form:Q.get('form')||L[Math.random()*L.length|0],rc:Q.get('rc')!=null?+Q.get('rc'):RCV[Math.random()*4|0]}}   // rc: 어깨 털기 골반 반동 A 살짝·B 보통·C 크게·D 아주 크게 무작위(2026-12-16 댄스게임12 사용자 "전부 다 하기")
+function pickMove(){const m=Q.get('move')||MOVEL[Math.random()*MOVEL.length|0];if(!MOVES[m])return{move:'hips'};const L=MOVES[m];const RCV=[1,1.8,2.6,3.4];return{move:m,form:Q.get('form')||L[Math.random()*L.length|0],rc:Q.get('rc')!=null?+Q.get('rc'):RCV[Math.random()*4|0],op:Q.get('op')!=null?+Q.get('op'):Math.round(Math.random()*100)/100}}   // op: 팔 벌림 0 조금~1 활짝 무작위(2026-12-16 댄스게임12 사용자 A~D 전체)   // rc: 어깨 털기 골반 반동 A 살짝·B 보통·C 크게·D 아주 크게 무작위(2026-12-16 댄스게임12 사용자 "전부 다 하기")
 function handLabel(P){return P.move&&MOVEN[P.move]?MOVEN[P.move][P.form]||P.move.toUpperCase():HANDN[P.hands||'head']}
 function paintP(P){$('vsp').textContent=P.speed.toFixed(2);$('bsp').style.width=((P.speed-1.4)/.3*100)+'%';
   for(const [k,v,b] of [['bounce','vbo','bbo'],['sway','vsw','bsw'],['drop','vdr','bdr'],['twist','vtw','btw'],['flow','vfl','bfl']]){const x=P[k]==null?.5:P[k];$(v).textContent=x.toFixed(2);$(b).style.width=(x*100)+'%'}
@@ -393,7 +393,7 @@ function loop(t){frame(t);if(!window.__freeze)requestAnimationFrame(loop)}
 // ---------- 불러오기 ----------
 // 베스·세리나 케이 새 옷 17벌(2026-12-15 댄스게임4, 사용자 "17벌 전부, 댄스게임"): chars/<인물>/outfits/dance_list.json(tools/fit_other.py로 케이 옷을 옮김)
 const girlLists=Promise.all(['bess','ember'].map(c=>fetch('../chars/'+c+'/outfits/dance_list.json').then(r=>r.json()).then(L=>{for(const o of L)if(!NODANCE.includes(o.shape))GIRLS[c].fits.push({id:o.id,file:c==='bess'?'longtee_game.json':'bikini_game.json',name:o.en||o.name,fit:{...o,heels:o.heels&&o.heels[Math.random()*o.heels.length|0]}})}).catch(()=>{})));
-const NODANCE=['brasuit','mh3239'];   // mh3239 PLUGSUIT: 2026-12-16 댄스게임10 사용자 "이 옷은 댄스게임에서만 전체 삭제"(케이·베스·세리나)
+const NODANCE=['brasuit','mh3239','mh2762'];   // mh3239 PLUGSUIT: 2026-12-16 댄스게임10 사용자 "이 옷은 댄스게임에서만 전체 삭제"(케이·베스·세리나)   // mh2762 VINTAGE DRESS: 2026-12-17 댄스게임13 사용자 "이옷 댄스게임에서 전체삭제"(케이·베스·세리나·미도리)
    // 댄스에서 뺀 옷 종류(2026-12-15 사용자: JACKET & BRA 3벌 전체 삭제, 메인 게임 옷장은 그대로)
 const kayList=Promise.all([fetch('../chars/kay/outfits/list.json').then(r=>r.json()),fetch('../chars/kay/outfits/dance_list.json').then(r=>r.json()).catch(()=>[])]).then(([L,L2])=>{L=L.concat(L2);   // dance_list: 댄스 전용 새 옷(3벌 + 2026-12-14 자산5 15벌)(tools/dance_mh_fits.py, 2026-12-14)
   KAYFITS=L.filter(o=>!o.casinoOnly&&!NODANCE.includes(o.shape)).map(o=>({...o,heels:o.heels&&o.heels[Math.random()*o.heels.length|0]}))
