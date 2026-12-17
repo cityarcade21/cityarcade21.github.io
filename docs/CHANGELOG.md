@@ -1523,3 +1523,4 @@
 - (0.495) 2026-12-17 배포: 메이4 메이파커 댄스게임에 넣음(고르기 화면 베스·케이 사이 뒷줄, 케이 옷 NEXT FIT). 사용자 요청으로 배포 세션이 브랜치 ac040da6을 합침(고르기 화면 줄은 미도리 94%·구두 고정과 손으로 합침). 메이 팔 깨짐은 그대로
 - 메이4: 옷매무새 후보 B(dress_king cloth_taper 3·knot_surf, looks MAY에 넣음) — 게임 모델 may_game.json에는 아직 안 넣음(사용자 선택 기다림)
 - 메이4: 메이 기본 옷 다듬기 적용(사용자 "2") — 소매 끝 톱니·엉덩이 접힘 자국 없앰(cloth_taper 3), 허리 매듭 자락 짧게 바지 위로(knot_surf), V깃 물결 없앰(cloth_normal: 옷 껍질 펼 때 옆 밀림 막음, decimate KEEPW). 다시 만들기: make_may.sh MAY → HEADY=7.9 NORMAL_MESHES=body,cloth KEEPW=cloth:4.0:300 COVERS=cloth,shoes KEEP_MORPH=1 TARGET body 9000·cloth 9000(어려운 일 30 촘촘한 값)·shoes 674·hair 2412·glasses 500·earrings 260·knot 144 → textures_game
+- 메이4: 메이 댄스 표정 21개→5개(사용자 "2 11 21 38 39만": 메스꺼움·한쪽 눈썹 올림·잠·잠 2·무표정), maypark/faces.json도 5개로
