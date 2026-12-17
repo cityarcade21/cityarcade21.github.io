@@ -1,30 +1,12 @@
 {
- "_": "베스 가슴 38인치 후보(2026-12-17 가슴 스킬 3, 사용자 '베스도 동일하게 가슴38인치로'): K F 모양에 maxcup만 키움. 몸 = K 옛 몸 021ffd4c + face_morph·hair_swap·face_oval(bust_adj 뺌) + kmorph_nn.py. 둘레는 스크래치 meas3.py(팔 뼈 무게 .2 미만 점, 볼록 껍질 둘레 최대)",
+ "_": "베스 가슴 후보 v2(2026-12-17 가슴 스킬 3): 지금 게임 베스(0.508, 36-26-22-34인치)에 tools/bess_bust_fit.py로 가슴만 키움(밑가슴 26 유지). 첫 후보(K F 컵 키우기, 옛 몸 기준)는 잘못 잼 → 버림",
  "B": {
-  "inch": 37,
-  "targets": {
-   "breast/female-young-averagemuscle-averageweight-maxcup-maxfirmness": 1.7,
-   "breast/breast-dist-decr": 0.7,
-   "breast/breast-trans-up": 0.6,
-   "breast/breast-volume-vert-up": 0.4
-  }
+  "inch": 37
  },
  "C": {
-  "inch": 38,
-  "targets": {
-   "breast/female-young-averagemuscle-averageweight-maxcup-maxfirmness": 1.9,
-   "breast/breast-dist-decr": 0.7,
-   "breast/breast-trans-up": 0.6,
-   "breast/breast-volume-vert-up": 0.4
-  }
+  "inch": 38
  },
  "D": {
-  "inch": 39,
-  "targets": {
-   "breast/female-young-averagemuscle-averageweight-maxcup-maxfirmness": 2.1,
-   "breast/breast-dist-decr": 0.7,
-   "breast/breast-trans-up": 0.6,
-   "breast/breast-volume-vert-up": 0.4
-  }
+  "inch": 39
  }
 }
