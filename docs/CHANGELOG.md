@@ -1477,3 +1477,4 @@
 - 2026-12-17 어려운 일 27: 미도리 팔 원인 = 골격(케이 뼈 + 살 무게로 잰 어깨가 좌우 다르고 낮음). 미도리 몸 값으로 MakeHuman 골격을 다시 계산해 넣음(tools/midori_rig.py, rig_fix_b162.json) — 몸·한 벌 모델 5개. 팔 굵기 0.4·팔꿈치 무게 섞기(midori_elbow.py). 배포 전
 - 2026-12-17 어려운 일 27: 미도리 팔 굵기·팔꿈치 손본 것 되돌림(새 골격만 남김), 구두 속 발 면 숨김(midori_foot_hide.py), 옷 맞음 점검(fit_check.py), 입혀 찍기(tools/midori_fit/shot.js). 자료실 드레스 4벌 시험 → 모두 버림. 배포 전
 - 어려운 일 28: 자료실 옷을 미도리에 직접 맞출 때 깨지는 원인 2가지 고침 — 옷 밑 몸 면 숨김(tools/midori_fit/cover_hide.py), 옷 뼈 무게를 mhclo 묶음 + MakeHuman 원래 무게로(cloth_lib/mh2outfit.py WREF, 기본 켬). shot.js png 옷 그림. 옷은 아직 안 넣음(사용자 확인 전)
+- 어려운 일 28: 미도리 옷·팔 깨짐의 근본 원인 = 게임 몸이 온몸 5,600면(위팔 146면). MakeHuman 원래 촘촘한 몸(26,756면) + 원래 뼈 무게로 바꿈(tools/midori_fit/hi_body.py → chars/midori/midori_game.json, 댄스용만. 한 벌 모델·under_game은 아직 옛 몸), 옷 32개 hide를 새 면 번호로 옮김(remap_hide.py). 재발 방지: CLAUDE.md 규칙 + tools/body_density_check.py. 배포 요청 안 함
