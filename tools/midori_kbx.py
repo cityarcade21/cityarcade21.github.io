@@ -155,7 +155,7 @@ _e=_C(tuple(sorted(e)) for f in BI2 for e in ((f[0],f[1]),(f[1],f[2]),(f[2],f[0]
 for e,c in _e.items():
   if c==1:_bd[list(e)]=True
 _dd,_kk=cKDTree(BP2).query(GP);_in=(_dd<.3)&~_bd[_kk];hide.update(np.where(_in[GI].all(1))[0].tolist())
-for sd in ('l','r'):
+for sd in (('l','r') if os.environ.get('GLOVE')=='1' else ()):   # 글러브는 사용자 지시로 일단 뺌(2026-12-17 "글러브는 일단 벗는다"), GLOVE=1이면 넣음
   m,h=glove(sd);out['meshes'].append(m);hide.update(h.tolist())
 L=sorted(hide);i=0
 while i<len(L):
