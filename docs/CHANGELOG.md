@@ -1514,3 +1514,4 @@
 - 메이3: 메이 앞머리 빈 곳 메움(두피 머리색 칠), 동그란 안경 후보 A~D(glasses.py GL_ROUND·GL_COL), fit_other.py maytry(케이 옷 7벌 맞춰 보기, 시험 모델은 커밋 안 함)
 - 메이3: 메이 안경 A 금색 얇은 테 확정(looks MAY), 게임 모델·카드 사진 다시 만듦. 케이 옷 전체 넣기는 메이4로 넘김
 - 메이4(2026-12-17): 메이 댄스 NEXT FIT에 케이 옷 전체(21가지 모양) — 맨몸 바탕 chars/maypark/maybare_game.json(looks MAY_BARE, nude 칠 없음·두피 칠·안경 A·귀걸이) + tools/fit_other.py maypark → chars/maypark/outfits, 춤 처음 옷은 TIE-DYE SHIRT
+- (0.495) 2026-12-17 배포: 메이4 메이파커 댄스게임에 넣음(고르기 화면 베스·케이 사이 뒷줄, 케이 옷 NEXT FIT). 사용자 요청으로 배포 세션이 브랜치 ac040da6을 합침(고르기 화면 줄은 미도리 94%·구두 고정과 손으로 합침). 메이 팔 깨짐은 그대로
