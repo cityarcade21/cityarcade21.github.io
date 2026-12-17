@@ -139,7 +139,7 @@ for n in NS:
       at=cKDTree(AP);nb=at.query_ball_point(AP,float(os.environ.get('LAYR',.14)));need=np.array([need[q].max() for q in nb]);AP=AP+need[:,None]*nn;o=0
       for k in idx:n_=len(ms[k]['pos']);ms[k]['pos']=AP[o:o+n_].round(4).tolist();o+=n_
     if ch=='maypark':   # 셔츠가 재킷을 뚫는 흰 점(2026-12-17 어려운 일 30, tools/layer_under.py)
-      sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from layer_under import under;under(ms)
+      sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from layer_under import under;under(ms);under(ms,'offsh','offjk',top=.6)
       from under_hair import tuck,hair;tuck(ms,hair(D+CFG['base']))   # 후드 모자가 긴 뒷머리를 뚫음(tools/under_hair.py)
       if sh=='mh338':from snug import snug;snug(ms,BP,BF,'mh338')   # 골반 옆 끈이 살에서 뜸(tools/snug.py)
   # 숨김
