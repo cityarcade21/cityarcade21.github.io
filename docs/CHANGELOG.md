@@ -1523,6 +1523,9 @@
 - 메이3: 메이 안경 A 금색 얇은 테 확정(looks MAY), 게임 모델·카드 사진 다시 만듦. 케이 옷 전체 넣기는 메이4로 넘김
 - 메이4(2026-12-17): 메이 댄스 NEXT FIT에 케이 옷 전체(21가지 모양) — 맨몸 바탕 chars/maypark/maybare_game.json(looks MAY_BARE, nude 칠 없음·두피 칠·안경 A·귀걸이) + tools/fit_other.py maypark → chars/maypark/outfits, 춤 처음 옷은 TIE-DYE SHIRT
 - (0.495) 2026-12-17 배포: 메이4 메이파커 댄스게임에 넣음(고르기 화면 베스·케이 사이 뒷줄, 케이 옷 NEXT FIT). 사용자 요청으로 배포 세션이 브랜치 ac040da6을 합침(고르기 화면 줄은 미도리 94%·구두 고정과 손으로 합침). 메이 팔 깨짐은 그대로
+- 메이4: 옷매무새 후보 B(dress_king cloth_taper 3·knot_surf, looks MAY에 넣음) — 게임 모델 may_game.json에는 아직 안 넣음(사용자 선택 기다림)
+- 메이4: 메이 기본 옷 다듬기 적용(사용자 "2") — 소매 끝 톱니·엉덩이 접힘 자국 없앰(cloth_taper 3), 허리 매듭 자락 짧게 바지 위로(knot_surf), V깃 물결 없앰(cloth_normal: 옷 껍질 펼 때 옆 밀림 막음, decimate KEEPW). 다시 만들기: make_may.sh MAY → HEADY=7.9 NORMAL_MESHES=body,cloth KEEPW=cloth:4.0:300 COVERS=cloth,shoes KEEP_MORPH=1 TARGET body 9000·cloth 9000(어려운 일 30 촘촘한 값)·shoes 674·hair 2412·glasses 500·earrings 260·knot 144 → textures_game
+- 메이4: 메이 댄스 표정 21개→5개(사용자 "2 11 21 38 39만": 메스꺼움·한쪽 눈썹 올림·잠·잠 2·무표정), maypark/faces.json도 5개로
 - 2026-12-17 룸1009호13: 미도리도 어깨털기·가슴 모션(대사 6줄 voice/boob_midori_*.mp3)·엉덩이 내밀기, 베스 큰 드레스는 엉덩이 내밀기 대신 어깨털기(춤)·가슴 모션(대사)(사용자 선택 2·3)
 - 2026-12-17 룸1009호13: 재킷·셔츠 함께 벌리기(COPN.jk·sh, 케이 정장·승무원·군복·브라정장, 한 벌 모델 조각 K.baseMs) 너비 후보 고르는 중. 베스·세리나·미도리 한 벌 모델은 옷 밑 몸 면이 없어 안이 검게 보임 → 어려운 일 28에 넘김
 - 2026-12-17 룸1009호13: 재킷은 재킷만 벌리고 셔츠가 보이게(사용자 "가슴은 말고 셔츠가 보이게"), 어려운 일 28 요청 취소
@@ -1555,3 +1558,4 @@
 - (0.504) 2026-12-17 배포: 어려운 일 30 메이파커 가슴 KFE 게임 반영(맨몸·옷 19벌·물든 셔츠, 재킷·셔츠 뚫림 처리)
 - 댄스게임13: 고르기 화면에 RANDOM 버튼(인물 무작위 → 옷·춤은 원래대로 무작위)
 - 2026-12-17 맨해튼14: 타임스퀘어 TKTS 빨간 계단을 걸어 올라갈 수 있게(CX.groundY, 한 칸 0.36m, 옆·뒤는 막힘, 앉은 사람 자리만 둥근 벽). extras.js v=102, 사진 docs/mockups/ny_tkts_climb.jpg
+- 메이4: 메이 키 158cm·가슴 KFE(가슴 스킬 3)·허리·골반 C(waist-decr .8, hips-incr .4: 허리 18.8·골반 36.0인치) — maybare_game.json(촘촘한 몸 25,561면)·may_game.json·케이 옷 19벌 다시, dance.js SOFT.maypark 자리 새 몸에 맞춤
