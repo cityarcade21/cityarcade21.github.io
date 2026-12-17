@@ -6,6 +6,17 @@
 
 
 
+## 어려운 일 28 → "어려운 일 29" 인수인계 (2026-12-17 10:10)
+- 브랜치 `claude/hard-26-handoff`. **미도리 팔·옷 깨짐의 근본 원인을 찾아 고침**: 게임 몸이 온몸 5,600면(위팔 한쪽 146면)이었음 → MakeHuman 원래 촘촘한 몸(26,756면) + 원래 뼈 무게로 바꿈(`tools/midori_fit/hi_body.py`, 머리말에 방법). 사용자 확인: "촘촘한 몸이 해결방법인 듯"
+- 바뀐 것: `chars/midori/midori_game.json`(댄스), 한 벌 모델 5개(`midori_onepiece.py` 다시), 옷 hide를 새 면 번호로(`tools/midori_fit/remap_hide.py`). `under_game.json`은 아직 옛 몸(안 바꿈)
+- **배포 요청 보냄**(CA배포, 커밋 234cda4, main 0.487 합침). 사용자 "확인하거나 보여주지 않아도 됩니다 바로 배포 요청". **실제 주소 반영은 확인 안 함** → 29가 `git fetch origin main` 뒤 실제 주소에서 미도리 댄스·Room1009(`?char=midori`)·카지노(`?special=midori`)를 직접 볼 것. 케이 옷 27모양을 입힌 화면도 사진으로 확인 안 했음(k1.png 한 장만 찍힘)
+- 재발 방지: CLAUDE.md "인물 몸은 촘촘한 면으로…" 규칙, `tools/body_density_check.py`(옛 몸 '부족', 새 몸 '충분'), 맨몸 비교 `tools/midori_fit/bare_cmp.js`
+- 자료실 옷: 옷 쪽 원인 두 가지도 고침 — 옷 밑 몸 면 숨김(`tools/midori_fit/cover_hide.py`), 뼈 무게를 mhclo 묶음 + MakeHuman 원래 무게로(`cloth_lib/mh2outfit.py` WREF 기본 켬). 촘촘한 몸에 20벌(151 179 1327 1328 1355 1844 2701 2889 2977 3228 3606 1705 1940 2802 2879 2974 581 675 1640 2884)을 맞춰 두 팔 든 자세로 봄: 소매·어깨 매끈, 선 자세 뚫림 0%대. 흠: 2879·2974 검정 덩어리, 2884 그림 깨짐, 581 옆 조각, 675 옆구리 조각. **게임 목록에는 안 넣음, 바둑판도 안 보냄**(사용자가 "전처럼 케이 옷 전부 입히기"로 바꿈). 만드는 법은 27 인수인계 1~4 + cover_hide
+- 사용자가 고른 것 없음(다음에 번호로 물을 것): 촘촘한 몸에 남은 흠(머리 손 자세 팔꿈치 끝 뾰족, 허리 손 옆모습 아래팔 꼬임), 면 수 중간(약 1만 1천) 후보, 자료실 옷 넣기
+- **메이파커 팔 깨짐**(27이 전달, 메이4 session_01CejgdDShBwrd9wA4LrGUV2, 브랜치 claude/cool-cray-tt6nl8 ac040da): 같은 원인일 수 있음 → 먼저 `python3 tools/body_density_check.py chars/maypark/maybare_game.json`과 맨몸 비교 사진. 순서는 사용자에게 번호로
+- 남은 넘겨받은 일: 미도리 가슴 G(촘촘한 몸 위에 다시), 베스 가슴 D, 세리나 가슴 D, K 비키니 컵, K 가슴 F 실제 주소 확인
+- main에서 mh132·mh133(분홍 팬티)이 지워져 미도리 쪽도 지움
+
 ## 어려운 일 27 → "어려운 일 28" 인수인계 (2026-12-17 09:30)
 - 브랜치 `claude/hard-26-handoff`. 사용자가 크게 불만("어제부터 엄청난 업무 방해", "확인 안 하고 대충"). **작은 사진으로 넘기지 말고, 크게 찍어 직접 본 뒤 통과한 것만 보여 줄 것. 묻지 말고 진행. 말은 짧게**
 - **미도리 팔 원인 = 골격**(확인 끝): make_base_p.sh가 케이 뼈를 붙였고 midori_bones.py(살 무게로 어림)가 어깨·쇄골을 좌우 다르게·낮게 잡음. 살·무게는 MakeHuman 원본과 같음. **고침**: `tools/midori_rig.py`(미도리 몸 값 fix_b162로 다시 계산한 `tools/characters/makehuman/midori/rig_fix_b162.json`, 머리만 목 +0.3) → midori_game.json·under_game.json·한 벌 모델 5개. 계산법 = `tools/midori_fit/midori_targets.json`(hero_v2 + fix_b162 targets, parts 없음)으로 build.py → `tools/midori_fit/rig_from_base.py <mpfb/data> <out> <저장.json>` ×0.913
