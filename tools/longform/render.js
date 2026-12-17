@@ -98,7 +98,7 @@ await p.evaluate(async([POSE,tl,W,H])=>{const T=THREE,sc=window.__scene,{QS,kayM
       cp=cam.position.toArray();lp=[ax,1.32,az]}
     if(window.__faceCam){const w=window.__faceCam,hp=new T.Vector3();C[w].K.B.head.getWorldPosition(hp);const [x,z]=POS[w],dx=CAM[0]-x,dz2=CAM[2]-z,l=Math.hypot(dx,dz2);const an=Math.atan2(dx,dz2)+((window.__mt&&window.__mt.a)||0);cp=[hp.x+Math.sin(an)*.42,hp.y-.03,hp.z+Math.cos(an)*.42];lp=[hp.x,hp.y-.04,hp.z]}   // 시험: 얼굴만 크게(FACE=k|s|b)
     cam.position.set(...cp);cam.lookAt(...lp);r.render(sc,cam);
-    g.drawImage(r.domElement,0,0,W,H);
+    g.drawImage(r.domElement,0,0,W,H);if(window.__notxt)return cv.toDataURL("image/jpeg",.95);   // 섬네일용: 글자 없이(NOTXT=1)
     // 글자
     const stroke=(txt,x,y,sz,col,lw=8)=>{g.font=`900 ${sz}px KR`;{const mw=W-100,tw=g.measureText(txt).width;if(tw>mw){const k=mw/tw;sz=Math.floor(sz*k);lw=Math.max(4,lw*k);g.font=`900 ${sz}px KR`}}   /* 긴 줄은 화면 너비에 맞춰 줄임 */g.textAlign='center';g.lineJoin='round';g.lineWidth=lw;g.strokeStyle='rgba(0,0,0,.85)';g.strokeText(txt,x,y);g.fillStyle=col;g.fillText(txt,x,y)};
     if(t<3.6){const a=sm(0,.5,t)*(1-sm(3,3.6,t));g.globalAlpha=a;stroke('Meet the Girls',W/2,160,96,'#fff',14);stroke('세 여자 자기소개',W/2,222,42,'#fff200',9);stroke('KAY · SERENA · BESS',W/2,286,44,'#ffd34a',10);g.globalAlpha=1}
@@ -120,6 +120,7 @@ await p.evaluate(async([POSE,tl,W,H])=>{const T=THREE,sc=window.__scene,{QS,kayM
     return cv.toDataURL('image/jpeg',.9)};
 },[POSE,tl,W,H]);
 const ff=spawn('ffmpeg',['-y','-loglevel','error','-f','image2pipe','-framerate',String(fps),'-c:v','mjpeg','-i','-','-c:v','libx264','-preset','medium','-crf','18','-pix_fmt','yuv420p',OUT]);
+if(process.env.NOTXT)await p.evaluate(()=>window.__notxt=1);
 if(process.env.FACE)await p.evaluate(w=>window.__faceCam=w,process.env.FACE);
 const N=Math.round((t1-t0)*fps),st=Date.now();
 if(process.env.MT){const fr=[];for(const w of ['k','s','b'])for(const a of [0,.7])for(const v of [0,.5,1]){await p.evaluate(o=>{window.__faceCam=o.w;window.__mt=o},{w,a,v});const d=await p.evaluate(t=>window.__frame(t),40);fr.push(Buffer.from(d.split(',')[1],'base64'))}fr.forEach((b,i)=>fs.writeFileSync(OUT+'_'+String(i).padStart(2,'0')+'.jpg',b));await b.close();process.exit(0)}
