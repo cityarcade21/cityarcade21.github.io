@@ -63,7 +63,7 @@ const DS=['shorts','tee','suit','skirt','gown','longtee','offjk','offpt','halter
 /* 출렁이는 뼈 더하기(2026-12-15 댄스게임5 사용자: 세리나 가슴 뼈 새로 만들기 1번, "엉덩이도 살짝 흔들리기"). 모델 파일은 고치지 않고 불러올 때만:
    SOFT[인물] 가장 튀어나온 자리(apex, 모델 좌표 — 몸·옷 속 살에서 잼)에서 몸 안쪽(n) depth만큼 들어간 곳에 뼈를 두고, 그 둘레 R 안의 점(몸·옷 모두 같은 식이라 옷과 살이 함께 움직임)에
    wmax까지 무게를 줌(가운데에서 멀수록 부드럽게 줄고, 안쪽 반은 안 줌). 케이·베스 가슴은 원래 뼈가 있어 엉덩이만. 흔드는 건 index.html danceJig */
-const SOFT={kay:{butt:[.47,1.27,-1.104]},bess:{butt:[.471,1.121,-1.09]},ember:{butt:[.42,.98,-.94],breast:[.584,4.28,1.681]}},
+const SOFT={kay:{butt:[.47,1.27,-1.104]},bess:{butt:[.471,1.121,-1.09]},ember:{butt:[.42,.98,-.94],breast:[.584,4.28,1.681]},maypark:{butt:[.75,1.57,-.94],breast:[.6,4.5,1.9]}},
   SOFTP={butt:{par:'pelvis',n:[0,0,1],depth:.6,R:1.05,w:.75},breast:{par:'spine_03',n:[0,0,-1],depth:.45,R:.8,w:.85}};
 function softBones(id,M){const S=SOFT[id],out=[];if(!S)return out;let bones=M.bones.slice();
   for(const k in S)for(const sg of [1,-1]){const name=k+'_'+(sg>0?'l':'r');if(bones.some(b=>b.name===name))continue;const q=SOFTP[k],a=[sg*S[k][0],S[k][1],S[k][2]],c=a.map((v,i)=>v+q.n[i]*q.depth);
