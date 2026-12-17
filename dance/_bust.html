@@ -1,0 +1,17 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>*{margin:0;padding:0}body{background:#1d0838;width:1200px;font-family:Arial,sans-serif;color:#fff}
+#g{display:grid;grid-template-columns:repeat(1,1200px)}.cell{position:relative;width:1200px;height:420px}.cell b{position:absolute;z-index:2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px;top:6px;left:0;right:0;text-align:center;font-size:17px;color:#ffd84a}
+canvas{position:absolute;left:0;top:0}h1{font-size:26px;text-align:center;padding:10px;color:#ffd84a}</style></head><body><h1 id="h"></h1><div id="g"></div>
+<script src="../lib/three.min.js"></script><script src="clothfix.js"></script><script src="sleevefix.js"></script><script src="dance.js"></script><script>
+const Q=new URLSearchParams(location.search),c=Q.get('c'),base=Q.get('base'),ids=Q.get('ids').split(',');
+document.getElementById('h').textContent=Q.get('title');
+Promise.all(['list_try.json','list.json','dance_list.json'].map(n=>fetch('../chars/'+c+'/outfits/'+n).then(r=>r.json()).catch(()=>[]))).then(async([A,B2,C2])=>{const L=A.concat(B2,C2);const g=document.getElementById('g'),rows=ids.length,H=420*rows,W=1200;
+ const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(devicePixelRatio);R.setSize(W,H);R.outputEncoding=THREE.sRGBEncoding;R.setScissorTest(true);R.domElement.style.top=document.getElementById("g").offsetTop+"px";document.body.appendChild(R.domElement);
+ for(let i=0;i<ids.length;i++){const o=L.find(x=>x.id===ids[i])||{id:ids[i],shape:ids[i]};const d=document.createElement('div');d.className='cell';d.innerHTML='<b>'+(Q.get('lab')?decodeURIComponent(Q.get('lab').split('|')[i]):(o.name||o.id))+'</b>';g.appendChild(d);
+  const f=Object.assign({},o,{heels:o.heels?o.heels[0]:undefined});const M=ids[i].startsWith('file:')?await Dance.load(c,ids[i].slice(5),null):await Dance.load(c,base,o.shape==='tee'?null:f);
+  const AN=[0,.6,1.5708,3.1416];for(let k=0;k<4;k++){const sc=new THREE.Scene();sc.background=new THREE.Color(0x6a6a72);sc.add(new THREE.AmbientLight(0xffffff,.6));const dl=new THREE.DirectionalLight(0xffffff,.75);dl.position.set(4,10,8);sc.add(dl);
+   const K=Dance.build(M);sc.add(K.root);Dance.stand(K,0);K.root.updateMatrixWorld(true);
+   const h=K.top-K.bot,cam=new THREE.PerspectiveCamera(30,300/420,.1,200),cy=K.bot+h*(+Q.get('cy')||.72),d=h*(+Q.get('d')||.62);cam.position.set(Math.sin(AN[k])*d,cy,Math.cos(AN[k])*d);cam.lookAt(0,cy,0);
+   const x=k*300,y=H-(i+1)*420;R.setViewport(x,y,300,420);R.setScissor(x,y,300,420);R.render(sc,cam)}}
+ window.__ok=1});
+</script></body></html>
+<!-- 가슴 둘레 점검 페이지(어려운 일 32, _try.html을 고침): ?c=bess&base=longtee_game.json&ids=file:hero_game.json,mh3239&title=x [&d=.62 거리 &cy=.72 높이] → 옷마다 정면·비스듬히·옆·뒤 4칸(1200×420) -->
