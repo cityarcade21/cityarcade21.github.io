@@ -16,6 +16,8 @@ TARGET = json.loads(os.environ.get('TARGET', '{}')) or {
     'shoes': 480, 'hair': 1160, 'cap': 600}
 DROP = set(os.environ.get('DROP', 'teeth,tongue').split(','))
 HEADY = float(os.environ.get('HEADY', '6.75'))  # 이 높이(0.1m 단위)보다 위(목 위)의 몸 점은
+_kw = os.environ.get('KEEPW', '').split(':')   # 'cloth:4.3:200' = cloth 조각에서 y가 4.3보다 위인 앞쪽 점은 합치는 비용 200배(2026-12-17 메이4: V깃 그림선이 들쭉날쭉)
+KEEPW = (_kw[0], float(_kw[1]), float(_kw[2])) if len(_kw) == 3 else None
 FACEW = float(os.environ.get('FACEW', '400'))   # 합치는 비용을 이만큼 크게 봐서 얼굴 모양을 지킨다
 HIDE = float(os.environ.get('HIDE', '0.4'))  # 몸 점에서 바깥으로 이 거리(0.1m 단위) 안에 옷 면이 있으면 가려진 것으로 본다
 HAIR_HIDE = float(os.environ.get('HAIR_HIDE', '0.8'))  # 머리카락은 두피에서 조금 떠 있어서 더 멀리까지 본다
@@ -130,7 +132,9 @@ def decimate(m, target):
     def cost(u, v):
         if locked[u]: return None
         q = Q[u] + Q[v]; h = np.array([*P[v], 1.0]); c = float(h @ q @ h)
-        return c * (FACEW if (m['name'] == 'body' and P[u][1] > HEADY) else 1.0)
+        w_ = FACEW if (m['name'] == 'body' and P[u][1] > HEADY) else 1.0
+        if KEEPW and m['name'] == KEEPW[0] and P[u][1] > KEEPW[1] and P[u][2] > 0: w_ *= KEEPW[2]   # 옷 앞 윗부분(목 V깃 그림선)을 덜 줄임
+        return c * w_
 
     def push_edges(v):
         nb = set()

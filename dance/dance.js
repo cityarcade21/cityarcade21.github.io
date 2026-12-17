@@ -14,8 +14,8 @@ const cache={};
    치마는 무릎을 굽히면 깨지므로 index.html kaySkirt(골반·허벅지 무게 다시 나눔)를 그대로 옮겨 씀 */
 function skirt(M,O){const bi=n=>M.bones.findIndex(b=>b.name===n),pv=bi('pelvis'),tl=bi('thigh_l'),tr=bi('thigh_r'),ci=[bi('calf_l'),bi('calf_r')],sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x),lp=(a,b,t)=>a+(b-a)*t;
   const hL=M.bones[tl].head,hR=M.bones[tr].head,kL=M.bones[ci[0]].head,hy=(hL[1]+hR[1])/2,ln=hy-kL[1],hw=Math.abs(hL[0]-hR[0])/2,sl=Math.sign(hL[0])||1,hz=(hL[2]+hR[2])/2;
-  let any=0;for(const m of O.meshes){const SI=m.skinIndex,SW=m.skinWeight,P=m.pos,n=P.length;let skip=false,cr=0;
-    for(let v=0;v<SI.length;v++)if(ci.includes(SI[v])&&SW[v]>.3&&P[v>>2][1]>kL[1]){skip=true;break}   // 무릎 위 점만 봄: 부츠가 붙은 옷(빈티지 드레스 mh2762)은 부츠의 종아리 무게 때문에 통째로 건너뛰어 밑단이 톱니로 깨졌음(2026-12-15)
+  let any=0;for(const m of O.meshes){const SI=m.skinIndex,SW=m.skinWeight,P=m.pos,n=P.length;let skip=!!m.pants,cr=0;   /* m.pants: 치마 아님(미도리 킥복싱 kbx 반바지·정강이) — 치마 무게 바꾸기·허벅지 다시 그리기 안 함 */
+    if(!skip)for(let v=0;v<SI.length;v++)if(ci.includes(SI[v])&&SW[v]>.3&&P[v>>2][1]>kL[1]){skip=true;break}   // 무릎 위 점만 봄: 부츠가 붙은 옷(빈티지 드레스 mh2762)은 부츠의 종아리 무게 때문에 통째로 건너뛰어 밑단이 톱니로 깨졌음(2026-12-15)
     if(!skip){for(let v=0;v<n;v++)if(Math.abs(P[v][0])<.25&&P[v][2]>-.5&&P[v][2]<.8&&P[v][1]<hy)cr++;skip=cr>20}
     if(skip)continue;const AI=SI.slice(),AW=SW.slice();let cnt=0;
     for(let v=0;v<n;v++){const o4=4*v;let q=0;const s4=[];for(let j=0;j<4;j++){const b=AI[o4+j];if(b===pv||b===tl||b===tr){q+=AW[o4+j];s4.push(j)}}
@@ -63,7 +63,7 @@ const DS=['shorts','tee','suit','skirt','gown','longtee','offjk','offpt','halter
 /* 출렁이는 뼈 더하기(2026-12-15 댄스게임5 사용자: 세리나 가슴 뼈 새로 만들기 1번, "엉덩이도 살짝 흔들리기"). 모델 파일은 고치지 않고 불러올 때만:
    SOFT[인물] 가장 튀어나온 자리(apex, 모델 좌표 — 몸·옷 속 살에서 잼)에서 몸 안쪽(n) depth만큼 들어간 곳에 뼈를 두고, 그 둘레 R 안의 점(몸·옷 모두 같은 식이라 옷과 살이 함께 움직임)에
    wmax까지 무게를 줌(가운데에서 멀수록 부드럽게 줄고, 안쪽 반은 안 줌). 케이·베스 가슴은 원래 뼈가 있어 엉덩이만. 흔드는 건 index.html danceJig */
-const SOFT={kay:{butt:[.47,1.27,-1.104]},midori:{butt:[.45,1.08,-1.08]},bess:{butt:[.471,1.121,-1.09]},ember:{butt:[.42,.98,-.94],breast:[.584,4.28,1.681]},maypark:{butt:[.75,1.57,-.94],breast:[.6,4.5,1.9]}},
+const SOFT={kay:{butt:[.47,1.27,-1.104]},midori:{butt:[.45,1.08,-1.08]},bess:{butt:[.471,1.121,-1.09]},ember:{butt:[.42,.98,-.94],breast:[.584,4.28,1.681]},maypark:{butt:[.76,1.5,-.98],breast:[.61,4.21,1.88]}},
   SOFTP={butt:{par:'pelvis',n:[0,0,1],depth:.6,R:1.05,w:.75},breast:{par:'spine_03',n:[0,0,-1],depth:.45,R:.8,w:.85}};
 function softBones(id,M){const S=SOFT[id],out=[];if(!S)return out;let bones=M.bones.slice();
   for(const k in S)for(const sg of [1,-1]){const name=k+'_'+(sg>0?'l':'r');if(bones.some(b=>b.name===name))continue;const q=SOFTP[k],a=[sg*S[k][0],S[k][1],S[k][2]],c=a.map((v,i)=>v+q.n[i]*q.depth);
