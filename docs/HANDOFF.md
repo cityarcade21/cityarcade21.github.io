@@ -9,6 +9,12 @@
 ## 어려운 일 32 → "어려운 일 33" 인수인계 (2026-12-18 00:45)
 - 브랜치 `claude/hard-26-handoff`(main 0.518 합침). 32는 사용자 요청("어려운일33")으로 넘김. 말은 짧게, 크게 찍어 직접 본 것만 보고, 질문은 번호로
 - **32가 끝낸 것**(자세한 것은 바로 아래 구역의 굵은 줄들): 베스 가슴 36.2인치 게임 반영(실제 주소에 들어감, 파일 BUST36 표시로 확인) · 미도리 목 −2cm·굵기 0.90배(실제 주소에 들어감, NECKFIX 표시로 확인) · 케이 티셔츠 한 덩어리 B · 미도리 머리 길이 C · 미도리 레깅스·스타킹
+- **새로 넘겨받은 일(시작 안 함, 2026-12-18 00:52) — 메이 팔 들 때 어깨 깨짐(사진 도구)**: 메이5(session_01CejgdCFrZDahBdHUD1wvFu, 브랜치 claude/cool-cray-tt6nl8 c19712cb)가 넘김. 사용자 "메이 팔 올렸을 때 (어깨가) 깨진다"
+  - 문제: 메이 맨몸(chars/maypark/maybare_game.json)을 사진 도구(tools/characters/scene_photo.js → group_photo.html, 모델·자세 chars/idle.js WHO.maypark, 자세 pose_lib.js)로 찍으면 팔 든 자세(stretchup 양팔 up, wave, bigwave(tada))에서 든 팔 쪽 어깨 윗선이 꺼지고 겨드랑이가 꼬집힌 듯 각짐
+  - 메이5가 확인: body_density_check 충분(위팔 571), bone_check 문제 없음, 같은 몸을 댄스 화면(/dance/?t=0.1&c=maypark, hands up/up2, 옷 mh294)으로 찍으면 어깨가 둥긂 → 사진 도구 쪽 차이로 보임
+  - 메이5가 해 본 것(효과 없음, 되돌림): idle.js load에 ClothFix.bessSmooth(M), group_photo.html 90줄 쇄골 올림을 댄스 AUTOCL과 같게((r-60)*.35, 최대 28도) — 사진이 안 바뀜(pose_lib ik 경로에서는 그 줄을 안 타는 듯)
+  - 재현: 저장소를 심볼릭 링크로 복사한 폴더에서 chars/idle.js의 maypark file만 'maybare_game.json'으로 바꿔 서버 8802, 장면 [{name,stage:'park',people:[{id:'maypark',…pose_lib stretchup/wave/bigwave(tools/characters/pose_shot.js person())}],cam:{y:13.8,z:14,ly:13.8,lz:0,fov:34}}] → W=600 H=600 node tools/characters/scene_photo.js. 맨몸 사진은 스크래치에서만
+  - 할 일: 사진 도구에서도 댄스처럼 팔 든 어깨가 둥글게(다른 인물도 같이 좋아지면 좋음). 다시 찍어 보내는 것은 메이6이나 사용자가 정함. 결과는 CHANGELOG·HANDOFF, 완료 메시지 안 보냄
 - **배포 요청해 둔 것**: CA배포에 커밋 99a78f4c(케이 티, 미도리 머리 길이, mh26·mh138). 들어갔는지는 `git fetch origin main` 후 CHANGELOG, 실제 주소 chars/midori/midori_game.json의 hairLen 표시로 확인
 - **안 본 것**: 실제 주소 화면(베스·미도리·케이 전부 파일 표시만 봄), 미도리 목 0.9배의 댄스 두 팔 벌림·허리 손 자세, Room1009·카지노, 케이 티 본게임 걷기, 미도리 레깅스·스타킹 가까이 보기
 - **사용자 답 기다리는 질문**(32가 마지막에 물음, 답 없음 = 하지 않음. 사진 보낼 때 번호로 다시 물음): 1 배포 뒤 실제 주소에서 케이 티·미도리 목과 머리·베스 가슴 화면 확인 2 목폴라·셔츠 깃 윗단 들쭉날쭉(전부터 있던 것) 3 미도리 머리카락 틈 살 줄 4 메이 남은 작은 흠(승무원 셔츠 구멍, 후드 흰 줄, 물든 셔츠 매듭 끈, 구두 앞코 발가락) 5 전부 다 하기
