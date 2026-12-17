@@ -12,9 +12,9 @@ def f(Q):
   Q=Q.copy();ax=np.abs(Q[:,0]);y=Q[:,1];z=Q[:,2]
   Zc=np.interp(y,ys,Z);Zw=np.interp(y,ys,zw);ex=Zc-Zw
   r=np.clip((z-Zw)/np.maximum(ex,1e-3),0,1.2)
-  lat=np.exp(-((ax-t[0])/.75)**2)*(z>Zw)
+  lat=np.exp(-((ax-t[0])/.75)**2)*sm((z-Zw)/.15)
   Zs=np.interp(y,[t[1],top],[t[2],np.interp(top,ys,Z)])
-  up=(y>t[1])&(y<top);g=sm((y-t[1])/.25)*sm((top-y)/.15)
+  up=(y>t[1])&(y<top);g=sm((y-t[1])/.3)*sm((top-y)/.5)
   zn=Zw+r*(Zs-Zw)
   z2=np.where(up,z+(zn-z)*s*g*lat,z)
   # 아랫극 채움: 꼭지 아래 덩어리를 앞쪽으로 조금(둥글게)
