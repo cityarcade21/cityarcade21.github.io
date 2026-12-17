@@ -230,7 +230,10 @@ const XP={bess:[   // 2026-12-16 댄스게임11 사용자 "1 17 18 20 27 제외"
 /* 세리나 눈썹(2026-12-15 댄스게임8 사용자 선택 B "그냥 다 화난표정으로 보임", "눈썹은 표정마다 그에 맞게"): 눈썹 판 안쪽 끝을 올려 기본 기울기를 누그러뜨리고(lift, tools/characters/makehuman/brow_lift.py와 같은 식 .12~.36),
    표정의 눈썹 unit 값을 mul배로 키워 표정마다 눈썹이 분명히 움직이게. 댄스 화면에서만(본게임 세리나는 그대로) */
 const BROW={ember:{lift:.02,mul:2,inner:1,smile:[.55,.2,1.5,.12]}};BROW.kay=BROW.bess=BROW.ember;   // 2026-12-16 댄스게임10 사용자 선택 B: 케이·베스도 세리나와 같게   // 2026-12-15 댄스게임8: B(.035·2배)는 울상 → 사용자 선택 A(안쪽 .02, 안쪽 올림 unit은 1배, 나머지 눈썹 2배). smile: 웃음 올림 C(입꼬리 .55·볼 .2, 입꼬리 당김의 1.5배, 기본 .12 — dance/facenorm.js addSmile)
-const FXN={ember:1,midori:1,maypark:1};BROW.maypark=BROW.ember;   // 메이: 확정 표정 21개(XP.maypark)
+const FXN={ember:1,midori:1,maypark:1};
+/* 미도리 기본 얼굴 고정(2026-12-18 미도리13 사용자 "표정이 너무 화나 있어서 조금 덜 화나게, 정도별 5단계로" → 선택 C(5단계 중 3)). midori_game.json에 표정 값을 처음 넣음(expr_game.py UNITS=all).
+   바꿔 가는 표정(XP.midori)은 전처럼 쓰지 않고 이 얼굴로 고정 */
+const FACE0={midori:{"eyebrows-left-up":.48,"eyebrows-right-up":.48,"eyebrows-left-inner-up":.28,"eyebrows-right-inner-up":.28,"eye-left-opened-up":.16,"eye-right-opened-up":.16,"mouth-retraction":.32,"mouth-corner-puller":.12,"smile-up":.16,"mouth-depression":-.16}};BROW.maypark=BROW.ember;   // 메이: 확정 표정 21개(XP.maypark)
 XP.midori=XP.ember.filter(e=>!e.open&&!e.round).map(e=>{const o={...e};delete o['mouth-parling'];return o});   /* 미도리 입 벌린 표정 전부 뺌(2026-12-17 미도리8 사용자 "입 벌린 표정은 다 삭제") */BROW.midori=BROW.ember;   // 미도리 표정: 세리나와 같은 묶음(2026-12-16, 자기 표정은 아직 안 고름)
 const Face={last:{},
  setup(K,M,c){K.fx=null;const L=XP[c];if(!L||!window.Mouth)return;try{
@@ -239,13 +242,13 @@ const Face={last:{},
    if(BW&&BW.smile&&M._o0&&window.FaceNorm){const bm=M.meshes.find(x=>x.name==='body'&&x.morph);if(bm)FaceNorm.addSmile(bm.morph,M._o0,BW.smile[0],BW.smile[1])}
    const mo=M._mo,GS=[];for(const o of M.G){const m=M.meshes.find(x=>x.name===o.name&&x.morph);if(!m)continue;const body=o===bo;if(body&&!mo)continue;
      if(!o.g.userData.p0)o.g.userData.p0=o.g.attributes.position.array.slice();GS.push({o,m,body})}
-   if(mo)mo.attach(K.B.head);K.fx={c,L,M,mo,GS,a:{},b:{},u:1,n:.3,k:Face.last[c]??-1}}catch(e){console.warn('face',e);K.fx=null}},
+   if(mo)mo.attach(K.B.head);K.fx={c,L,M,mo,GS,a:{},b:{},u:1,n:.3,k:Face.last[c]??-1};if(FACE0[c]&&GS.length){K.fx.fix=1;K.fx.w=FACE0[c];Face.apply(K.fx,FACE0[c])}}catch(e){console.warn('face',e);K.fx=null}},
  apply(F,w){const mo=F.mo;for(const {o,m,body} of F.GS){const a=body?mo.o0:o.g.attributes.position.array;a.set(body?F.M._o0:o.g.userData.p0);
    for(const k in w){const U=m.morph[k],v=w[k];if(!U||!v||k==='open'||k==='round')continue;const I=U.i,D=U.d;for(let j=0;j<I.length;j++){const q=I[j]*3;a[q]+=D[3*j]*v;a[q+1]+=D[3*j+1]*v;a[q+2]+=D[3*j+2]*v}}
    if(!body)o.g.attributes.position.needsUpdate=true}
   if(mo)mo.set(w.open||0,w.round||0);if(FXN[F.c])this.norm(F)},
  norm(F){const E=F.GS.find(x=>x.body);if(!E||!window.FaceNorm||!E.o.g.attributes.normal)return;FaceNorm.apply(E.o.g,E.m.morph,F.M._o0)},   // dance/facenorm.js
- tick(K,dt){const F=K&&K.fx;if(!F)return;F.n-=dt;
+ tick(K,dt){const F=K&&K.fx;if(!F||F.fix)return;F.n-=dt;
   if(F.n<=0){let k;do k=Math.floor(Math.random()*F.L.length);while(F.L.length>1&&k===F.k);F.k=k;F.a=F.w||{};F.b={};for(const q in F.L[k])F.b[q]=q==='open'||q==='round'?F.L[k][q]:Math.min(1,F.L[k][q]*1.5*(BROW[F.c]&&q.startsWith('eyebrows')?(q.includes('inner-up')?BROW[F.c].inner??BROW[F.c].mul:BROW[F.c].mul):1));{const SM=BROW[F.c]&&BROW[F.c].smile;if(SM){const cp=F.b['mouth-corner-puller']||0;F.b['smile-up']=Math.min(1,cp*SM[2])+SM[3]}};F.u=0;F.n=1e9;this.last[F.c]=k}
   if(F.u<1){F.u=Math.min(1,F.u+dt/.4);const e=F.u*F.u*(3-2*F.u),w={};for(const q of new Set([...Object.keys(F.a),...Object.keys(F.b)]))w[q]=(F.a[q]||0)+((F.b[q]||0)-(F.a[q]||0))*e;F.w=w;this.apply(F,w)}},
  reset(K){const F=K&&K.fx;if(!F)return;F.w={};this.apply(F,{});K.fx=null}};
