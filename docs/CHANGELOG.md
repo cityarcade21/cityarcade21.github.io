@@ -1479,3 +1479,4 @@
 - 댄스게임13: 댄스게임에서 VINTAGE DRESS(mh2762) 전체 뺌(NODANCE, 케이·베스·세리나·미도리. 카지노·Room1009는 그대로)
 - 댄스게임13: PINK PANTY II(mh133) 모든 게임에서 삭제(케이·베스·세리나·미도리 dance_list, Room1009 mh/list, 옷·무늬 파일 지움)
 - (0.485) 2026-12-17 배포: 댄스게임12 어깨 털기 팔 벌림 정도 무작위
+- (0.486) 2026-12-17 배포: 댄스게임13 댄스에서 VINTAGE DRESS(mh2762) 뺌, PINK PANTY II(mh133) 모든 게임에서 삭제(배포 때 room1009/outfits/list.json에 남은 mh133 항목도 뺌)
