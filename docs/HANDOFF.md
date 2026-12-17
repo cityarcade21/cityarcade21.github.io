@@ -277,6 +277,8 @@
 - 가슴: Fable(어려운 일 25)이 MakeHuman 가슴 값으로 B 확정(32.8인치, README 17차), 셔츠 꼭지 비침은 nipflat.py로 고침. 가슴 스킬에 꼭지 이상적 비율 추가
 - 선택 기다림: 귀걸이(머리카락에 가려짐) A 고리를 바깥으로 / B `maypark/tuck.py`로 귀 뒤로 머리 넘기기
 - 다음: 입술 색 후보, 게임용 모델·카드·대사·목소리·게임 연결(번호로 묻기), 세계관 설정(WORLD.md에 없음)
+- **메이3(2026-12-17) 한 일**: 댄스게임에 넣음 — 게임 모델 `chars/maypark/may_game.json`(옷 TIE-DYE SHIRT, 표정 21개 XP.maypark, BROW·FXN·SOFT), 카드 사진 `img/chars/maypark.webp`(chars/idle.js WHO.maypark, 본게임 미연결), 고르기 화면 베스·케이 사이 뒷줄(사용자 "미도리처럼 뒷줄"), 앞머리 빈 곳 메움(nohairpaint 0), **안경 A 금색 얇은 테 확정**(looks MAY glasses_env). 배포는 아직 안 함
+- **메이4가 할 일(사용자 선택 "옷 3")**: 케이 옷 전체를 메이 댄스 옷(NEXT FIT)으로 — 미도리와 같은 방식. 맨몸 바탕 모델이 필요(미도리는 chars/midori/midori_game.json 맨몸 모델이 바탕). 시험은 메이3이 `tools/fit_other.py maytry …`(바탕 chars/maytry/maytry_game.json, 저장소에 안 올림)로 7벌 맞춰 봄 — 잘 맞고 후드티 뒤 머리 사이 비침만 흠. 맨몸 모델에는 두피 칠·안경·귀걸이가 없으니 넣을 것(maypark/README 메이3 줄). 미도리 댄스 연결 방식(dance/index.html GIRLS.midori fits·girlLists·MIDORI0, chars/midori/outfits/dance_list.json)을 따라 하고, 끝나면 배포 요청(배포 세션 CA배포)
 
 ## 새 인물 킹 → 오딘 (2026-12-12, 세션 "새로운인물 킹", 브랜치 `claude/dreamy-ritchie-c3903o`)
 
