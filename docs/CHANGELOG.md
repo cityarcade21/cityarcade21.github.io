@@ -1538,3 +1538,4 @@
 - 미도리10: 킥복싱 브라 어깨끈 뺌(끈 없는 스포츠 브라, STRAP=1이면 넣음)
 - (0.499) 2026-12-17 배포: 미도리10 머리를 메이 머리 모양(검정)으로(게임 모델 7벌), 킥복싱 의상 D 다듬기(목록 미등록), dance.js skirt() m.pants 건너뛰기
 - 미도리10: 킥복싱 의상을 미도리 기본 옷으로(댄스 첫 옷·고르기 화면 KICKBOXING, Room1009 기본 fit=kbx, 카지노 kbx_game.json — tools/midori_onepiece.py kbx)
+- (0.500) 2026-12-17 배포: 미도리10 미도리 기본 옷 = 킥복싱 의상(댄스 첫 옷·고르기 화면, Room1009 기본 kbx, 카지노 kbx_game.json). 배포 때 casino/index.html kay.js?v=18로 올림
