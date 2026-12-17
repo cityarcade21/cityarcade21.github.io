@@ -40,6 +40,10 @@
 - 찍는 법: 저장소 루트에서 http.server 8830, 스크래치 dshot.js 방식 = dance/index.html?t=0.1&c=midori&fit=cocktail_01 → __ready 뒤 evaluate에서 `await dance('midori',{speed:1.53,bounce:.55,sway:.82,drop:.92,twist:.78,flow:.26,hands:'head'|'up2'},GIRLS.midori.fits.find(o=>o.id==='cocktail_01'));stopMusic();#turn 클릭;for 60번 {last=0;frame(40)}` → clip {x:60,y:40,w:270,h:330}. 후보 파일은 page.route로 chars/midori/midori_game.json 바꿔치기
 - 남은 넘겨받은 일(순서는 사용자에게 번호로): ① 미도리 가슴 G(midori/settings/bust_G.json, README '확정 모델 새 순서', bust_mix 65% 빼고, 옷 다시 만든 뒤 midori_cloth_smooth·midori_onepiece 꼭) — 팔과 같이 하면 한 번에 ② 베스 가슴 D(outfits/bess_bust_D.json, kmorph_nn.py, 가슴 스킬 2 b841a96a) ③ 세리나 가슴 D(ember/looks/bust_D.json, EM_BODY=… make_ember.sh) ④ K 비키니 컵이 꼭지 모양을 살짝 따름(poke_fix.py 시험했으나 안 됨, 컵 모양 자체를 펴야 함) ⑤ 미도리 다른 옷 춤 자세 점검
 - 준비물: pip scipy, MPFB2 재료(files.makehumancommunity.org/plugins/mpfb2-latest.zip), 한글 글꼴(apt-get update 후 fonts-noto-cjk)
+## 룸1009호12 → 룸1009호13 (2026-12-17)
+- 브랜치 claude/great-davinci-okohbx. 룸1009호12가 한 일(docs/room1009.md "어깨털기·가슴 모션" 줄, CHANGELOG "룸1009호12" 줄들): Room1009 어깨털기(GEST.shim)·가슴 모션(GEST.boob, 케이·베스·세리나, 첫 인사·대사 20%·춤 무작위), 케이 춤 6가지 무작위, 세리나 코트 벌리기(coat_open.js), 케이 가운·잠옷 벌리기(cloth_open.js, MAX 67.5°, 손이 자락 끝을 따라감 BHO .13). 배포 요청은 CA배포 세션에 보냄(마지막 커밋 번호는 그 요청 참고). 미도리는 아직 안 넣음
+- 남은 일(사용자 요청, 이 순서로): ① 가슴 모션 대사를 인물(케이·베스·세리나) 성격에 맞게 여러 줄로(world 스킬로 docs/WORLD.md 먼저 읽기, 지금은 세 사람 모두 "Were you just looking at my boobs? My boobs aren't small." 한 줄, BOOB.t·BOOB.v, 목소리는 tools/voice/*_lines.py와 같은 목소리·빠르기, voice-check 스킬로 발음 확인) ② 크롭티 잡아 끌어올려 가슴 보여 주기 후보 A~D(케이 tee 모양, cloth_open.js 방식 응용) ③ 뒤돌아 DROP 내리고 엉덩이 내밀어 보여 주기 후보 A~D(엉덩이춤 hipdance3_shake.js 뒤돌기·DROP 참고). 후보는 한 장에 A~D, 영상은 소리 포함
+- 시험 도구(스크래치, 새 세션엔 없음): 녹화는 tools/room1009/record_video.js "outfit=robe_01&kind=word&g=boob". 손 자리 재기는 BHO·BCR·COPEN 시험값(room1009/index.html GEST.boob 주석)
 
 ## 가슴 스킬 수정 → "가슴 스킬 2" 인수인계 (2026-12-17)
 - 한 것: 가슴 스킬에 성형외과 이상형 기준(`.claude/skills/bust-shape/ideal.md`, 점검표 8가지)과 'MakeHuman 가슴 조절값' 방법을 넣음. 브랜치 claude/practical-brahmagupta-bjxhtl
@@ -53,7 +57,7 @@
 - 브랜치 `claude/sweet-cerf-ya05l9`. 한 일(CHANGELOG "댄스게임12" 줄들): 어깨 털기 골반 반동 rc A~D 무작위(dance/moves.js shimmy), 어깨 털기 팔 벌림 op 0~1 무작위, 어깨 털기 D(손 허리 옆) 뺌(B만), 무작위 춤에서 골반 돌리기 뺌(엉덩이 춤·어깨 털기 반반), 미도리 브랜치(midori-game-hard25) 합침 + 고르기 화면 미도리 = 케이·세리나 사이 뒷줄(Z -6), 옷 에메랄드 칵테일 cocktail_01(?m0=로 시험)
 - 마지막 배포 요청: c1b5c92d(CA배포, 모아서). 실제 주소 반영 확인 아직 → 댄스게임13이 https://cityarcade21.com/dance/ 열어 확인
 - 시험 쿼리: ?move=shimmy|circle &form=B|D &rc=1~3.4 &op=0~1 &m0=옷id. 후보 비교 dance/moves_cand.html?k=shimmy&rc=…|op=…&form=B&rcn=이름|…
-- 남은 보기(사용자가 아직 안 고름): 미도리 고르기 화면 구두 한 켤레로 고정
+- (끝남) 미도리 고르기 화면 구두 = 기본 kal_heels 고정(댄스게임13)
 - 사용자가 물어본 것: 댄스 음악을 다른 AI(Suno 등)로 작곡해 오려 함 → mp3 받으면 게임 음악 목록에 넣기(지금 곡들은 index.html SONGS에 코드로 만든 곡)
 
 ## 댄스게임11 → "댄스게임12" 인수인계 (2026-12-16)
@@ -93,6 +97,9 @@
 - 도구(스크래치, 새 세션엔 없음): 손 모드 고정 20장 = 실제 dance/index.html을 시계 멈춰 열고 #start 누른 뒤 `front=..;P=nextParams(c);P.hands=H;dance(c,P)`, `tDance` 바꿔 찍음. 표정 사진 = `dance/_face.html?c=kay&file=hero_game.json&km=1&fy=-.01&fd=.45&L=...`(뷰포트 높이 넉넉히, 한글 글꼴 apt fonts-noto-cjk)
 - 사용자가 고르지 않은 것: 케이 WIND SKIRT 뒷모습(치마가 옆 조각만 남음, 원래 그런지 확인 안 함), 소리 넣은 점검 영상, 베스·세리나도 자료실 표정으로 바꿀지
 - 사용자에게 짧게 인사하고, 먼저 케이 표정 배포 요청 여부와 다음 할 일을 번호 보기(마지막 "전부 다 하기")로 물어 시작
+
+## 룸1009호11 → "룸1009호12" (2026-12-16)
+- 브랜치 `claude/great-davinci-okohbx`. 한 일(0.463 배포·실제 주소 확인): Room1009 세리나 정식 인물(케이50·베스30·세리나20%, 코트·군복), 베스·세리나 엉덩이춤 6가지 무작위+주의 항목 DCAU(엔진 tools/room1009/hipdance3_shake.js). 자세한 것은 docs/room1009.md 맨 아래 "세리나 정식 인물" 절
 
 ## 세리나표정2 (2026-12-15)
 - 브랜치 `claude/epic-brown-iv1qqt`. 상황별 표정을 본게임·Room1009·카지노에 넣음(CHANGELOG "세리나표정2"). 표 `chars/face_expr.js`(MAP 인물별 8칸 = 출발·인사, 신남·속도, 도착·성공, 충돌, 쫓김·위험, 늦음, 비·눈·밤, 짐·문 / KEY 본게임 대사 열쇠 → 묶음 / CKEY 카지노 열쇠 → 묶음). 시안 face_plan 1~4(스크래치, 사용자 승인)
