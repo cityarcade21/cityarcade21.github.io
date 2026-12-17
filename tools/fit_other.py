@@ -138,6 +138,10 @@ for n in NS:
       AP=np.concatenate([np.array(ms[k]['pos'],float).reshape(-1,3) for k in idx]);dd,jj=st.query(AP);nn=SN[jj];h=((AP-SP[jj])*nn).sum(1);need=np.where(dd<.6,np.clip(MIN-h,0,None),0)
       at=cKDTree(AP);nb=at.query_ball_point(AP,float(os.environ.get('LAYR',.14)));need=np.array([need[q].max() for q in nb]);AP=AP+need[:,None]*nn;o=0
       for k in idx:n_=len(ms[k]['pos']);ms[k]['pos']=AP[o:o+n_].round(4).tolist();o+=n_
+    if ch=='maypark':   # 셔츠가 재킷을 뚫는 흰 점(2026-12-17 어려운 일 30, tools/layer_under.py)
+      sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from layer_under import under;under(ms)
+      from under_hair import tuck,hair;tuck(ms,hair(D+CFG['base']))   # 후드 모자가 긴 뒷머리를 뚫음(tools/under_hair.py)
+      if sh=='mh338':from snug import snug;snug(ms,BP,BF,'mh338')   # 골반 옆 끈이 살에서 뜸(tools/snug.py)
   # 숨김
   TA=[];TB=[];TC=[]
   for m in ms:
