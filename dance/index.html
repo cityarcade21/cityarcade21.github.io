@@ -78,7 +78,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 <div class="scr" id="s5">
  <div class="c big" style="top:7vh;font-size:30px">PICK A DANCER</div>
  <div class="pick hit" data-c="bess" style="left:0;width:33.3%"></div><div class="pick hit" data-c="kay" style="left:33.3%;width:33.3%"></div><div class="pick hit" data-c="ember" style="left:66.6%;width:33.4%"></div><div class="pick hit" data-c="midori" style="left:55%;width:13%;bottom:auto;height:14vh;z-index:2"></div>
- <div class="c" style="bottom:calc(15vh + 4px);display:flex;justify-content:space-around;padding:0 1vw"><span class="pbtn hit" data-c="bess">BESS</span><span class="pbtn hit" data-c="kay">KAY</span><span class="pbtn hit" data-c="ember">SERENA</span><span class="pbtn hit" data-c="midori">MIDORI</span></div>
+ <div class="c" style="bottom:calc(15vh + 4px);display:flex;justify-content:space-around;padding:0 1vw"><span class="pbtn hit" data-c="bess">BESS</span><span class="pbtn hit" data-c="kay">KAY</span><span class="pbtn hit" data-c="ember">SERENA</span><span class="pbtn hit" data-c="midori">MIDORI</span><span class="pbtn hit" data-c="random">RANDOM</span></div>
  <button class="btn blue hit" id="bestbtn" style="bottom:6vh;height:46px;font-size:17px">BEST DANCES</button>
 </div>
 <!-- ② 춤 -->
@@ -396,7 +396,7 @@ $('next').addEventListener('click',()=>{if(!rate)return;LOG.push({c:cur.c,fit:cu
 document.addEventListener('pointerup',e=>{if(document.fullscreenElement||document.webkitFullscreenElement)return;if(!e.target.closest('button,.hit,[data-c],.btn'))return;
   const d=document.documentElement,fs=d.requestFullscreen||d.webkitRequestFullscreen;if(fs)try{const r=fs.call(d);if(r&&r.catch)r.catch(()=>{})}catch(err){}},true);
 $('start').addEventListener('click',()=>{audio();const d=document.documentElement,fs=d.requestFullscreen||d.webkitRequestFullscreen;if(fs&&!document.fullscreenElement)try{const r=fs.call(d);if(r&&r.catch)r.catch(()=>{})}catch(e){}$('start').classList.add('off');$('club').classList.add('in');select();setTimeout(()=>{$('club').style.display='none'},1150)});   // ENTER: 전체화면으로 들어감
-for(const el of document.querySelectorAll('[data-c]'))el.addEventListener('click',()=>{audio();const c=el.dataset.c;dance(c,nextParams(c))});
+for(const el of document.querySelectorAll('[data-c]'))el.addEventListener('click',()=>{audio();let c=el.dataset.c;if(c==='random')c=ORDER[Math.random()*ORDER.length|0];dance(c,nextParams(c))});   // RANDOM: 인물 무작위(옷·춤은 원래 무작위). 2026-12-17 댄스게임13 사용자 "랜덤 캐릭터가 랜덤 의상 입고 랜덤 댄스"
 $('back').addEventListener('click',()=>select());   // 왼쪽 위 BACK: 춤 중간·평가·최고 화면 어디서든 고르기 화면으로(평가 안 한 춤은 기록 안 함)
 $('bestbtn').addEventListener('click',()=>results());
 let replayMode=false;
