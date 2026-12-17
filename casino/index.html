@@ -347,7 +347,7 @@ body.fp #bHands{top:38%}
 <script src="../lib/three.min.js"></script>
 <script src="../lib/GLTFLoader.js"></script>
 <script src="../chars/face_expr.js?v=1"></script>
-<script src="kay.js?v=15"></script>
+<script src="kay.js?v=16"></script>
 <script src="vip.js?v=5"></script>
 <script src="dealer_shape.js"></script>
 <script src="meshopt_decoder.js"></script>
@@ -867,7 +867,8 @@ function stepFP(dt){
  // joystick/keys: up-down walks, left-right turns
  // small sideways lean does not turn, so pushing roughly up walks straight
  let tx=Math.max(-1,Math.min(1,mx));tx=Math.abs(tx)<.3?0:(tx-Math.sign(tx)*.3)/.7;yaw-=tx*2.2*dt;const f=-Math.max(-1,Math.min(1,mz));
- if(Math.abs(f)>.08){const sp=2.3*f*dt;moveKay(kay.position.x+Math.sin(yaw)*sp,kay.position.z+Math.cos(yaw)*sp);kay.play('walk',.5+1.25*Math.abs(f))}else kay.play('idle',1);
+ const run=keys.ShiftLeft||keys.ShiftRight?2.1:1;
+ if(Math.abs(f)>.08){const sp=2.3*run*f*dt;moveKay(kay.position.x+Math.sin(yaw)*sp,kay.position.z+Math.cos(yaw)*sp);kay.play('walk',.5+1.25*Math.abs(f))}else kay.play('idle',1);
  kay.rotation.y=yaw;
  const dx=Math.sin(yaw),dz=Math.cos(yaw);
  cam.position.set(kay.position.x+dx*.15,1.62,kay.position.z+dz*.15);cam.lookAt(kay.position.x+dx*5,1.62+Math.tan(pitch)*5,kay.position.z+dz*5)}
@@ -877,7 +878,8 @@ function step(dt){
  const m=Math.min(1,Math.hypot(mx,mz));
  // stick frame follows the camera, but only switches once the stick is let go (holding left through the door keeps going)
  if(m<=.08)ctrlV=Math.atan2(camFx,camFz);// camera yaw: 0 lobby, PI/2 VIP room
- if(m>.08){const sp=2.3*m*dt,c=Math.cos(ctrlV),s=Math.sin(ctrlV),a=Math.atan2(mx*c+mz*s,mz*c-mx*s);let nx=kay.position.x+Math.sin(a)*sp,nz=kay.position.z+Math.cos(a)*sp;
+ const run=keys.ShiftLeft||keys.ShiftRight?2.1:1;
+ if(m>.08){const sp=2.3*run*m*dt,c=Math.cos(ctrlV),s=Math.sin(ctrlV),a=Math.atan2(mx*c+mz*s,mz*c-mx*s);let nx=kay.position.x+Math.sin(a)*sp,nz=kay.position.z+Math.cos(a)*sp;
   moveKay(nx,nz);
   let dr=a-kay.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));kay.rotation.y+=dr*Math.min(1,dt*10);
   walkT+=dt*9*m}else walkT*=.8;

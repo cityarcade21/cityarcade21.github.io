@@ -127,23 +127,24 @@ const KHAND=window.KHAND={tilt:18,curl:15,fwd:.6},_km=new T.Matrix4();
 let clock=0;
 function walk(K,dt,sp){
  const B=K.B,q=_kq;K.mv+=(clamp(sp/1.2,0,1)-K.mv)*Math.min(1,dt*9);
- const mv=K.mv;if(sp>.1)K.ph+=dt*sp/KW.len*6.2832;
- const p=K.ph,A=KW.A*mv,wk=mv,LA=[0,0],LK=[0,0];let reachL=0;
- for(let i=0;i<2;i++){const ps=i?p+Math.PI:p,cs=Math.cos(ps-.35);LA[i]=-A*Math.sin(ps);LK[i]=(.06+Math.pow(Math.max(0,cs),1.4)*.85)*mv;reachL=Math.max(reachL,K.Lt*Math.cos(LA[i])+K.Lc*Math.cos(LA[i]+LK[i]))}
+ const mv=K.mv;K.rn=(K.rn||0)+(clamp((sp-2.6)/1.8,0,1)-(K.rn||0))*Math.min(1,dt*6);const rn=K.rn;// run blend (Shift, 2026-12-17)
+ if(sp>.1)K.ph+=dt*sp/(KW.len*(1+.7*rn))*6.2832;
+ const p=K.ph,A=KW.A*mv*(1+.45*rn),wk=mv,LA=[0,0],LK=[0,0];let reachL=0;
+ for(let i=0;i<2;i++){const ps=i?p+Math.PI:p,cs=Math.cos(ps-.35);LA[i]=-A*Math.sin(ps);LK[i]=(.06+Math.pow(Math.max(0,cs),1.4)*.85*(1+.7*rn))*mv;reachL=Math.max(reachL,K.Lt*Math.cos(LA[i])+K.Lc*Math.cos(LA[i]+LK[i]))}
  const LL=K.Lt+K.Lc,drop=LL-reachL,sh=(1-KW.bob)*wk*Math.max(0,LL*(1-Math.cos(A))-drop),kx=Math.sqrt(2*sh*LL/(K.Lt*K.Lc));
  for(const s of ['l','r']){const sg=s==='l'?1:-1,i=s==='l'?0:1,ps=i?p+Math.PI:p,sn=Math.sin(ps);
   const a=LA[i]-kx*K.Lc/LL,k=LK[i]+kx,ft=clamp(-(a+k)*.55,-.5,.3);
   B['thigh_'+s].quaternion.setFromAxisAngle(_kX,a).multiply(q.setFromAxisAngle(_kZ,-sg*(6-4*mv+KW.add*wk)*DEG)).multiply(q.setFromAxisAngle(_kY,sg*4*DEG));
   B['calf_'+s].quaternion.setFromAxisAngle(_kX,k);
   B['foot_'+s].quaternion.setFromAxisAngle(_kX,ft).multiply(q.setFromAxisAngle(_kZ,sg*6*DEG*(1-mv))).multiply(q.setFromAxisAngle(_kY,sg*6*DEG));
-  const R=K.arm[s],S=s==='l'?{r:-29,f:6,e:14,t:25}:{r:-30,f:5,e:12,t:22},sw=sn*.34*mv,el=S.e+10*mv+Math.max(0,-sn)*14*mv,tw=S.t;
+  const R=K.arm[s],S=s==='l'?{r:-29,f:6,e:14,t:25}:{r:-30,f:5,e:12,t:22},sw=sn*.34*mv*(1+1.1*rn),el=S.e+10*mv+Math.max(0,-sn)*14*mv+55*rn,tw=S.t;
   B['upperarm_'+s].quaternion.setFromAxisAngle(_kX,sw).multiply(q.setFromAxisAngle(_kY,-sg*S.f*DEG)).multiply(q.setFromAxisAngle(_kZ,sg*S.r*DEG)).multiply(q.setFromAxisAngle(R.U,sg*tw*DEG));
   B['lowerarm_'+s].quaternion.setFromAxisAngle(R.E,(el-39)*DEG)}
  heelFeet(K);
  const tw=Math.sin(p)*mv;
  B.pelvis.position.y=K.py-drop-sh;B.pelvis.position.z=K.pz;
  B.pelvis.quaternion.setFromAxisAngle(_kY,tw*.07);
- B.spine_01.quaternion.setFromAxisAngle(_kX,.03*mv+Math.sin(K.t*1.6)*.008*(1-mv)).multiply(q.setFromAxisAngle(_kY,-tw*.1));
+ B.spine_01.quaternion.setFromAxisAngle(_kX,.03*mv+.12*rn+Math.sin(K.t*1.6)*.008*(1-mv)).multiply(q.setFromAxisAngle(_kY,-tw*.1));
  B.spine_02.quaternion.identity();
  B.spine_03.quaternion.setFromAxisAngle(_kY,-tw*.07);
  B.neck_01.quaternion.setFromAxisAngle(_kY,-1.2*DEG).multiply(q.setFromAxisAngle(_kX,.2*DEG));
@@ -226,7 +227,7 @@ window.makeKay=function(scene,o){o=o||{};
  g.ready=model(o.ch,o.fit).then(M=>{K=inst(M,g);g.K=K;g.mixer={update(dt){K.t=(K.t||0)+dt;faceTick(K,dt);if(K.wand)K.wand.visible=g.want!=='sit';
    if(g.want==='sit'){const k=JSON.stringify(KSIT)+JSON.stringify(KSOFA)+JSON.stringify(g.cross||0)+g.seat+g.position.y+g.rotation.y+KC.sc;if(sitK!==k||K.mv>0){K.mv=0;sit(K,g);sitK=k;K.h0=K.B.head.quaternion.clone();K.n0=K.B.neck_01.quaternion.clone();for(const me of K.crossM)me.visible=!!(g.cross&&g.seat!=null)}lx=null;jig(K,dt,.4);gestTick(K,g,dt);staffTick(K,g);return}
    if(sitK){sitK='';for(const me of K.crossM)me.visible=false;K.B.hand_l.quaternion.identity();K.B.hand_r.quaternion.identity();fingers(K,0)}   // 일어서면 앉을 때 돌린 손목을 되돌린다(2026-12-07: 테이블에서 일어선 뒤 손바닥이 뒤를 향했음)
-   const x=g.position.x,z=g.position.z;let sp=0;if(lx!==null&&dt>0)sp=Math.min(3,Math.hypot(x-lx,z-lz)/dt);lx=x;lz=z;
+   const x=g.position.x,z=g.position.z;let sp=0;if(lx!==null&&dt>0)sp=Math.min(6,Math.hypot(x-lx,z-lz)/dt);lx=x;lz=z;
    if(g.want!=='walk')sp=0;K.spF=(K.spF||0)+(sp-(K.spF||0))*Math.min(1,dt*10);
    walk(K,dt,K.spF<.05?0:K.spF);jig(K,dt,JIG.walk);
    if(g.hand){reach(K,g.hand.s,g.hand.t,g.hand.p,g.hand.f);K.hOn=1}else if(K.hOn){K.hOn=0;K.B.hand_l.quaternion.identity();K.B.hand_r.quaternion.identity();fingers(K,0)}staffTick(K,g)}};g.mixer.update(0)}).catch(e=>console.warn('kay',e));
