@@ -259,8 +259,9 @@ def color(p, f, px):
         kk = hd & (Z > FACE_Z - 0.6) & (np.abs(X) < 0.22) & (Y < MOUTH_Y - 0.12) & (Y > CHIN_Y - 0.1); c[kk] = bc
     # 머리털 칠(모자 아래 살이 보이는 곳·머리털 없는 왕): 이마 위·뒤통수
     hc_ = col(K.get('hairc', [30, 26, 24]))
-    kk = (head > .5) & ((Y > EYE_Y + 0.55 + 0.2 * np.clip(Z - HC[2], 0, 2)) | ((Z < HC[2] - 0.35) & (Y > CHIN_Y + 0.1))) & (np.abs(X) < 2)
+    kk = (head > .5) & ((Y > EYE_Y + K.get('hairpaint_y', 0.55) + 0.2 * np.clip(Z - HC[2], 0, 2)) | ((Z < HC[2] - 0.35) & (Y > CHIN_Y + 0.1))) & (np.abs(X) < 2)
     if K.get('bald'): kk = kk & ~((Y > EYE_Y + 0.75) & (Z > HC[2] - 0.6))
+    if K.get('hairpaint_x'): kk = kk & ((Z < HC[2] - 0.35) | (np.abs(X - K['hairpaint_x'][0]) < K['hairpaint_x'][1]) | (Y > EYE_Y + K.get('hairpaint_y2', 9)))   # 앞머리 빈 곳만 칠하기(메이, 2026-12-17)
     if not K.get('nohairpaint'): c[kk] = hc_ * (0.85 + 0.15 * det[kk])
     return c
 

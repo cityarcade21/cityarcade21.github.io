@@ -9,6 +9,8 @@ python3 -I rig.py $M $O $O/model.json $O/r.json >/dev/null
 python3 -I expr.py $M $O $O/model.json $O/r.json $O/r.json >/dev/null   # 표정(웃는 얼굴 사진용)
 GL=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))[sys.argv[2]].get('glasses',0))" $LOOKS $ID)
 [ "$GL" = 1 ] && GL_W=${GL_W:-0.44} GL_H=${GL_H:-0.34} python3 jack/glasses.py $O/r.json
+GE=$(python3 -c "import json,sys;g=json.load(open(sys.argv[1]))[sys.argv[2]].get('glasses_env');print(' '.join(f'{k}={v}' for k,v in g.items()) if g else '')" $LOOKS $ID)
+[ -n "$GE" ] && env $GE python3 jack/glasses.py $O/r.json >/dev/null   # 안경 모양 값(동그란 안경 후보 등, 2026-12-17)
 CM=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))[sys.argv[2]]['cm'])" $LOOKS $ID)
 SC=$(python3 -c "import numpy as np,sys;b=np.load(sys.argv[1])[:13380];print(float(sys.argv[2])/10/(b[:,1].max()-b[:,1].min()))" $O/base.npy $CM)
 python3 scale.py $O/r.json $O/r.json $SC >/dev/null
