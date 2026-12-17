@@ -6,13 +6,21 @@
 
 
 
-## 어려운 일 27: 미도리 팔 = 골격이 원인 (2026-12-17)
-- 브랜치 `claude/hard-26-handoff`. **원인 찾음**: 미도리 뼈가 잘못됨(make_base_p.sh가 케이 뼈를 붙였고, midori_bones.py가 살 무게로 잰 어깨·쇄골이 좌우 다르고 낮음: 쇄골 y 4.70(맞는 값 5.23), 오른 어깨 (-1.71,4.74)(맞는 값 (-1.35,5.07))). 살·무게는 MakeHuman 원본과 같음(확인함)
-- **고침**: `tools/midori_rig.py`(미도리 몸 값 fix_b162로 MakeHuman 골격을 다시 계산한 `tools/characters/makehuman/midori/rig_fix_b162.json`, 머리는 목 +0.3) → midori_game.json·under_game.json·한 벌 모델 5개(midori_onepiece.py)에 넣음. 손 머리 자세에서 팔꿈치가 케이처럼 어깨 높이로 나옴. 배포 요청 아직 안 함
-- 지금 몸에는 팔 굵기 0.4(midori_arm_thick.py) + 팔꿈치 무게 섞기(midori_elbow.py W .2 BU .12)도 들어 있음(사용자가 0.7은 "너무 두껍다"고 함, 0.4는 클로드가 줄인 값 — 사용자 확인 필요). 옷 소매는 굵게 하지 않음(midori_arm_cloth.py는 만들었지만 안 씀)
-- **사용자 지시(순서대로)**: "뼈부터 새로 만들고 맞는 옷을 찾아 하나씩 입혀서 만든다" → "일단 옷 1개만 있어도 된다, 오류 없게" → "일단 미도리 전용 옷부터 1개"(케이 옷 옮긴 것 말고 미도리 몸에 직접 맞춘 옷). 방법: `tools/characters/makehuman/cloth_lib/mh2outfit.py`(자료실 옷을 몸에 직접 맞춤, README)를 미도리 값(hero_v2 targets + fix_b162)·미도리 게임 몸으로 돌림. 어떤 옷인지는 사용자에게 번호로 물은 상태
-- 케이 옷 옮긴 것 가운데 목폴라·후드는 두 팔 위에서 소매에 뾰족한 조각이 남음(예전부터). 승무원복(kal)·제복·칵테일은 깨끗함
-- 찍는 도구(스크래치, 새 세션엔 없음): 아래 26 인수인계의 dshot 방식. 케이와 나란히 = 같은 방식으로 c=kay, KAYFITS에서 cocktail_01
+## 어려운 일 27 → "어려운 일 28" 인수인계 (2026-12-17 09:30)
+- 브랜치 `claude/hard-26-handoff`. 사용자가 크게 불만("어제부터 엄청난 업무 방해", "확인 안 하고 대충"). **작은 사진으로 넘기지 말고, 크게 찍어 직접 본 뒤 통과한 것만 보여 줄 것. 묻지 말고 진행. 말은 짧게**
+- **미도리 팔 원인 = 골격**(확인 끝): make_base_p.sh가 케이 뼈를 붙였고 midori_bones.py(살 무게로 어림)가 어깨·쇄골을 좌우 다르게·낮게 잡음. 살·무게는 MakeHuman 원본과 같음. **고침**: `tools/midori_rig.py`(미도리 몸 값 fix_b162로 다시 계산한 `tools/characters/makehuman/midori/rig_fix_b162.json`, 머리만 목 +0.3) → midori_game.json·under_game.json·한 벌 모델 5개. 계산법 = `tools/midori_fit/midori_targets.json`(hero_v2 + fix_b162 targets, parts 없음)으로 build.py → `tools/midori_fit/rig_from_base.py <mpfb/data> <out> <저장.json>` ×0.913
+- **팔 굵기·팔꿈치 손본 것은 전부 되돌림**(사용자: 팔 들면 뭉개짐, 안 들면 조금 굵음). midori_arm_thick.py·midori_elbow.py·midori_arm_cloth.py·hem_join.py는 쓰지 말 것. 지금 몸 = 원래 살 + 새 골격
+- 구두 속 발가락 뚫림 고침: `tools/midori_foot_hide.py`(구두 있는 옷 hide에 발 앞쪽 면 추가, outfits 전부 적용)
+- **사용자 지시(지금 할 일)**: "옷이 안 맞으면 억지로 입히지 말고 맞는 옷 찾기" → "**팔 든 상태로 20벌씩 입혀서 안 깨지는 옷 찾기**". 케이 옷 옮긴 것 말고 자료실 옷(cloth_lib/README.md, CC0 211벌)을 미도리에 직접 맞춤:
+  1. 재료: scipy, fonts-noto-cjk, mpfb(`curl files.makehumancommunity.org/plugins/mpfb2-latest.zip`), assets.json(`www.makehumancommunity.org/sites/default/files/assets.json`)에서 옷 nid의 files(obj·mhclo·mhmat·diffuse)를 `<작업>/cloth/<번호>/`에 받음(한 줄씩 쉬며, 429 주의. 줄 형식은 cloth_lib/dlc.sh)
+  2. 맞추기: `cd tools/characters/makehuman/cloth_lib && python3 -I mh2outfit.py <mpfb/data> <저장소>/tools/midori_fit/midori_targets.json <저장소>/chars/midori/midori_game.json <작업>/cloth <작업>/fit <번호…>` → `<번호>.json`, `mh<번호>.jpg`
+  3. 입혀 보기(커밋하지 않는 임시): `<번호>.json`을 `chars/midori/outfits/mh<번호>.json`, 그림을 `chars/kay/outfits/mh<번호>.jpg`로 복사, 구두는 cocktail.json의 heels 메시와 noBase·heel·base 키를 옮기고 midori_foot_hide.py
+  4. 찍기: 서버 8830, `COLS=4 node tools/midori_fit/shot.js <png> up2,head mh<번호> …`(크게, 앞뒤). 숫자 점검 `python3 tools/fit_check.py chars/midori/midori_game.json <옷.json>`(선 자세 뚫림)
+  5. 20벌 한 장 바둑판(칸 위에 번호·이름, 파일 이름에 한국 시간)으로 보내고, 클로드가 먼저 크게 봐서 깨진 것(살 뚫림·구멍·밑단 톱니)을 표시. 통과한 옷만 남김
+- 해 본 4벌: 시프트 드레스 1724(팔·어깨 깨끗, 무릎 굽히면 밑단 V로 갈라짐 — dance.js skirt()는 무릎 위 종아리 무게 때문에 건너뜀, 종아리 무게를 허벅지로 옮겨도 그대로 → 버림), 홀터 1853(옆구리 구멍), 미니 141(앞 살 뚫림), 키홀 1613(밑단 갈라짐). **몸에 붙는 무릎 길이 치마는 춤 자세(무릎 굽힘)에서 갈라지니 짧은 치마·바지·상의 종류부터**
+- 케이 옷 옮긴 것(새 골격): 승무원복 kal은 팔·소매 괜찮고 뒤 치마 엉덩이에 살 점이 조금 비침. 목폴라·후드는 두 팔 위에서 소매에 뾰족한 조각. 실제 사이트(0.486)는 아직 옛 골격 — **배포 요청 안 함**. 새 골격만이라도 먼저 올릴지는 사용자에게 번호로 물을 것(Room1009·카지노 확인 뒤)
+- 재발 방지: CLAUDE.md 새 규칙(새 인물 뼈는 그 몸 값으로), `tools/bone_check.py`
+- 남은 넘겨받은 일(미도리 옷이 끝난 뒤, 순서는 번호로): 미도리 가슴 G, 베스 가슴 D, 세리나 가슴 D, K 비키니 컵, K 가슴 F 실제 주소 확인(d9adda30)
 
 ## 어려운 일 26 → "어려운 일 27" 인수인계 (2026-12-17)
 - 브랜치 `claude/hard-26-handoff`(a6d9b899까지 푸시). 한 일: CLAUDE.md 어려운 일 세션 주소 26, **K 가슴 F 반영**(Room1009 몸·옷 39벌 ?v=hi17, 게임 K hero_game·outfits 33개) → d9adda30 배포 요청함(CA배포). 실제 주소 확인은 아직. 방법·도구는 CHANGELOG "어려운 일 26: K 가슴 F" 줄(bust_subdiv 4번째 인자, bust_outfit_move PUSHVIS·DRAPE·납작 pos, layer_keep.py, bust_game_outfit_move.py)
