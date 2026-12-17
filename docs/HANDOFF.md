@@ -310,6 +310,7 @@
 - 도구 `tools/characters/blackray_visor.py <원본 json> <원본 body.jpg> <출력 json> <출력 body.jpg>`(원본은 커밋 7c8cc0cd의 chars/blackred/): lens·eyes 조각 빼기, 눈구멍을 렌즈 높이까지 메우기(점 344개, 법선 다시), 얼굴 3D 좌표로 바이저 그리기. 카드 사진 `img/chars/blackred.webp`는 card_photo.js로 다시 찍음
 - 시안(스크래치만 보냄): 눈 모양 10종 → 새 모양 10종 → 흰 바이저 20종 → H 다듬기 A~D
 
+## 새 인물 메이파커 진행 중 (2026-12-16~17, 세션 "새인물 메이파커" → "메이2" → "메이3", 브랜치 `claude/cool-cray-tt6nl8`)
 ## 새 인물 미도리 (2026-12-16, 세션 "새인물 걸그룹카리나" → "미도리2" → "미도리3" → "미도리4" → "미도리5")
 
 - 기록·만드는 법 전부 `tools/characters/makehuman/midori/README.md`. 실제 인물을 닮게 하지 않는 새 인물. 브랜치 `claude/great-ptolemy-g0xtbd`
@@ -320,7 +321,12 @@
 ## 새 인물 메이파커 진행 중 (2026-12-16, 세션 "새인물 메이파커" → "메이2", 브랜치 `claude/cool-cray-tt6nl8`)
 - 사용자: 스파이더맨 이모 메이 파커와 비슷하게, 40세 동안, 사용자 사진의 옷(빨강→보라→파랑 물든 셔츠·허리 매듭·연청 바지·링 귀걸이). 얼굴은 실제 배우를 닮게 하지 않음
 - 확정: 후보 A 옷, 가슴 D, 몸매 D(어깨 좁고 팔 가늘게), 얼굴선 A(사각턱만 매끈). 기록·다시 만들기·남은 일은 `tools/characters/makehuman/maypark/README.md`
-- 다음: 입 후보 → 게임용 모델·카드·대사·목소리·게임 연결(번호로 묻기), 세계관 설정(WORLD.md에 없음)
+- 메이2(2026-12-17)에서 확정: 입 B 하트 입술 90%, 눈 95%, 얼굴 폭 .28(head-scale-horiz-decr), 턱 짧게 .3, 표정 21개(`maypark/faces.json`, 입 벌림·윙크·이 보임 제외). 신체 사이즈는 인치로 말하기(CLAUDE.md). 치수: 키 165cm, 약 45kg
+- 가슴: Fable(어려운 일 25)이 MakeHuman 가슴 값으로 B 확정(32.8인치, README 17차), 셔츠 꼭지 비침은 nipflat.py로 고침. 가슴 스킬에 꼭지 이상적 비율 추가
+- 선택 기다림: 귀걸이(머리카락에 가려짐) A 고리를 바깥으로 / B `maypark/tuck.py`로 귀 뒤로 머리 넘기기
+- 다음: 입술 색 후보, 게임용 모델·카드·대사·목소리·게임 연결(번호로 묻기), 세계관 설정(WORLD.md에 없음)
+- **메이3(2026-12-17) 한 일**: 댄스게임에 넣음 — 게임 모델 `chars/maypark/may_game.json`(옷 TIE-DYE SHIRT, 표정 21개 XP.maypark, BROW·FXN·SOFT), 카드 사진 `img/chars/maypark.webp`(chars/idle.js WHO.maypark, 본게임 미연결), 고르기 화면 베스·케이 사이 뒷줄(사용자 "미도리처럼 뒷줄"), 앞머리 빈 곳 메움(nohairpaint 0), **안경 A 금색 얇은 테 확정**(looks MAY glasses_env). 배포는 아직 안 함
+- **메이4(2026-12-17) 한 일**: 케이 옷 전체를 메이 댄스 NEXT FIT으로(맨몸 바탕 chars/maypark/maybare_game.json, chars/maypark/outfits, 춤 처음 옷은 TIE-DYE). 후드티 뒤 머리 사이 비침은 그대로. 배포는 사용자 답 기다림
 
 ## 새 인물 킹 → 오딘 (2026-12-12, 세션 "새로운인물 킹", 브랜치 `claude/dreamy-ritchie-c3903o`)
 

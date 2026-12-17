@@ -199,10 +199,10 @@ def color(p, f, px):
         c[kk] = col(K['sash']) * det[kk]
     # 아랫도리(바지·장화)
     pants = col(K.get('pants') or K.get('tights') or (TOP if TOP is not None else [240, 236, 226]))
-    lm = lap & ('legs' not in bare)
+    lm = lap & ('legs' not in bare) & (not K.get('nude'))   # nude: 아랫도리 칠 안 함(메이 댄스 맨몸 바탕, 2026-12-17 메이4)
     if 'shin' in bare: lm &= Y > KNEE_Y + 0.2
     c[lm] = (pants * det[lm])
-    c[torso & (Y < BELT_Y)] = (pants * det[torso & (Y < BELT_Y)]) if TOP is None or K.get('pants') or K.get('tights') else c[torso & (Y < BELT_Y)]
+    if not K.get('nude'): c[torso & (Y < BELT_Y)] = (pants * det[torso & (Y < BELT_Y)]) if TOP is None or K.get('pants') or K.get('tights') else c[torso & (Y < BELT_Y)]
     if K.get('legpat') == 'plate':
         kk = lap & lm; c[kk] = (pants[None] * (0.75 + 0.3 * (np.clip(Z, -1, 1.5) / 1.5) + 0.12 * np.sin(Y * 9))[:, None])[kk]
     if K.get('boots'): kk = lap & (Y < KNEE_Y + 0.35); c[kk] = col(K['boots']) * det[kk]
@@ -259,8 +259,9 @@ def color(p, f, px):
         kk = hd & (Z > FACE_Z - 0.6) & (np.abs(X) < 0.22) & (Y < MOUTH_Y - 0.12) & (Y > CHIN_Y - 0.1); c[kk] = bc
     # 머리털 칠(모자 아래 살이 보이는 곳·머리털 없는 왕): 이마 위·뒤통수
     hc_ = col(K.get('hairc', [30, 26, 24]))
-    kk = (head > .5) & ((Y > EYE_Y + 0.55 + 0.2 * np.clip(Z - HC[2], 0, 2)) | ((Z < HC[2] - 0.35) & (Y > CHIN_Y + 0.1))) & (np.abs(X) < 2)
+    kk = (head > .5) & ((Y > EYE_Y + K.get('hairpaint_y', 0.55) + 0.2 * np.clip(Z - HC[2], 0, 2)) | ((Z < HC[2] - 0.35) & (Y > CHIN_Y + 0.1))) & (np.abs(X) < 2)
     if K.get('bald'): kk = kk & ~((Y > EYE_Y + 0.75) & (Z > HC[2] - 0.6))
+    if K.get('hairpaint_x'): kk = kk & ((Z < HC[2] - 0.35) | (np.abs(X - K['hairpaint_x'][0]) < K['hairpaint_x'][1]) | (Y > EYE_Y + K.get('hairpaint_y2', 9)))   # 앞머리 빈 곳만 칠하기(메이, 2026-12-17)
     if not K.get('nohairpaint'): c[kk] = hc_ * (0.85 + 0.15 * det[kk])
     return c
 
@@ -325,7 +326,13 @@ if K.get('cloth'):
     Qr = Q0.copy()
     for _ in range(K.get('cloth_flat', 0)):   # 기준 살갗을 조금 펴서 가슴 꼭지 같은 작은 돌기가 옷 위로 비치지 않게(2026-12-16 메이파커)
         Qr = np.where(edge[:, None], Qr, Qr + 0.5 * (nbmean(Qr) / deg[:, None] - Qr))
-    push = np.maximum(0, ((Qr - Q) * Nk).sum(1)) + off
+    push = np.maximum(0, ((Qr - Q) * Nk).sum(1))
+    if K.get('cloth_cover'):   # 진짜 살갗도 덮기(2026-12-17 어려운 일 25 메이파커): 편 살갗만 보면 꼭지 끝이 옷을 뚫음 → 진짜 살 높이를 넘게 두고, 그 둘레를 완만하게(텐트) 이어 돌기가 덜 보이게
+        pr0 = np.maximum(0, ((Q0 - Q) * Nk).sum(1)); pr = pr0.copy()
+        for _ in range(int(K['cloth_cover'])):
+            pr = np.where(edge, pr0, np.maximum(pr0, (nbmean(pr[:, None])[:, 0] / deg)))
+        push = np.maximum(push, pr)
+    push = push + off
     Q = Q + Nk * push[:, None]
     m['pos_cloth'] = None
     NEWC = dict(name='cloth', pos=Q[kinv].round(4).tolist(), uv=UV[use].tolist(), idx=remap[tri_].ravel().tolist(), tex='skin.jpg', alpha=False, order=0,
