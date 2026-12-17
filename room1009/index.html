@@ -963,7 +963,7 @@ GEST.shim=()=>new Promise(res=>{if(!K.BB||!window.Moves||!K.pel0){res();return}c
 //  릴스3(세리나케이 세션 reel_serena_kay3.js) 첫 대사 "Were you just looking at my boobs? My boobs aren't small."(목소리 voice/boob_<인물>.mp3, 인물 목소리·빠르기 그대로)
 //  앞 문장엔 한 손 허리·고개 갸웃, 뒤 문장에서 두 손으로 옷깃을 잡고 가슴을 내밀며 벌림. 세리나 코트는 앞자락을 실제로 벌림(coat_open.js), 다른 옷은 옷깃만 잡고 벌리는 시늉
 const BOOB={v:()=>'voice/boob_'+(SER?'serena':BESS?'bess':'kay')+'.mp3',t:"Were you just looking at my boobs? My boobs aren't small.",p:.2,ok:()=>!MDR};   // p: 대사 때 나올 확률
-const COPN={robe:{Y0:4.2,Y1:4.65,Y2:5.1,Y3:5.7,HX:2,HH:0,HZ:.2,W0:.9,W1:2,MAX:25,SLIDE:0},pajama:{Y0:3,Y1:3.8,Y2:5,Y3:5.6,HX:2,HH:0,HZ:.2,W0:.9,W1:2,MAX:25,SLIDE:0}};   // 케이 가운·잠옷 벌리기 값(cloth_open.js). 시험값 window.COPEN={MAX,SLIDE,...}
+const COPN={robe:{Y0:4.2,Y1:4.65,Y2:5.1,Y3:5.7,HX:2,HH:0,HZ:.2,W0:.9,W1:2,MAX:45,SLIDE:0,KZ:1},pajama:{Y0:3,Y1:3.8,Y2:5,Y3:5.6,HX:2,HH:0,HZ:.2,W0:.9,W1:2,MAX:45,SLIDE:0}};   // 케이 가운·잠옷 벌리기 값(cloth_open.js). 너비 MAX 45° = 후보 D(2026-12-17 사용자 선택 4·4). 시험값 window.COPEN={MAX,SLIDE,...}
 GEST.boob=d=>{d=d||4200;const H=H100,FI=FI100,F=F100,a=Math.max(900,d*.42),op={o:0},T0=performance.now();
  const cw=!BESS&&window.ClothOpen&&COPN[K.wornShape]&&K.wornM&&K.wornM[0];let CC=null;if(cw){const me=K.wornM[0];CC=me.userData.copen||(me.userData.copen=ClothOpen.prep(me,me.skeleton.bones.map(b=>b.name),Object.assign({},COPN[K.wornShape])));Object.assign(CC.O,COPN[K.wornShape],window.COPEN||{});window.__CC=CC}
  const coat=(SER&&BFIT_=='coat'&&window.CoatOpen)||!!CC;

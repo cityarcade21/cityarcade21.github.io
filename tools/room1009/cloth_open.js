@@ -14,6 +14,6 @@ window.ClothOpen=(()=>{const TORSO=/^(pelvis|spine_0[123]|clavicle_[lr]|neck_01|
  function set(C,o){const {pos,base,wt,side,O}=C,a=pos.array;
   for(let i=0;i<wt.length;i++){const i3=i*3;if(!wt[i]){a[i3]=base[i3];a[i3+1]=base[i3+1];a[i3+2]=base[i3+2];continue}
    const s=side[i],f=s*o*wt[i]*O.MAX*Math.PI/180,hx=s*(O.HH??O.HX),dx=base[i3]-hx,dz=base[i3+2]-O.HZ,c=Math.cos(f),sn=Math.sin(f);
-   a[i3]=hx+dx*c+dz*sn+s*O.SLIDE*o*wt[i];a[i3+1]=base[i3+1];a[i3+2]=O.HZ-dx*sn+dz*c}
+   a[i3]=hx+dx*c+dz*sn+s*O.SLIDE*o*wt[i];a[i3+1]=base[i3+1];a[i3+2]=O.HZ-dx*sn+dz*c;if(O.KZ)a[i3+2]=Math.max(a[i3+2],base[i3+2]-O.KZ*0)}   // KZ: 자락이 원래보다 몸 쪽으로 들어가지 않게(가운 목선 귀퉁이에 몸이 뚫고 나오던 것)
   const want=o>0&&O.CUT?C.cut:C.idx0;if(C.ix.array.length===want.length)C.ix.array.set(want);C.ix.needsUpdate=true;pos.needsUpdate=true;C.g.computeVertexNormals();C.o=o}
  return {prep,set}})();
