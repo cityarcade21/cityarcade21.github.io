@@ -1566,3 +1566,4 @@
 - 메이4: 치수 변경(사용자) — 메이 31-20-19-36인치(looks post_targets, kmorph_nn.py가 일부 지운 몸은 uv로 MakeHuman 점을 찾게 고침), 케이 33-23-21-36인치(room1009/outfits/base.json에 kmorph_nn + 법선, Room1009 옷 23벌 bust_outfit_move·layer_keep, 게임 hero_game(CLOTH=tee,shorts)·outfits 29개 bust_game_outfit_move·layer_keep, ?v=hi18), 메이 모델·옷 19벌 다시, SOFT.maypark 자리
 - (0.507) 2026-12-17 배포(메이4, 사용자 "배포까지 직접"): 메이 31-20-19-36인치·키 158cm·허리 골반·표정 5개·기본 옷 다듬기, 케이 33-23-21-36인치(Room1009 몸·옷 ?v=hi18, 게임 K·옷)
 - 2026-12-17 메이5: 댄스 메이 옷 1~8(TIE-DYE·후드티 2·칵테일 01~05)·41~끝(mh338·mh674·mh3440·mh3453) 뺌(dance/index.html MAYNO), 기본 옷 칵테일 샴페인 골드(cocktail_06, MAY0)
+- 2026-12-17 메이5: 댄스 메이 옷 32~34(bikiniwide_01·mh1239 2벌)도 뺌
