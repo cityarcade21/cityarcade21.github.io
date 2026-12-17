@@ -1,0 +1,19 @@
+// 옷 앞자락 벌리기 일반판(2026-12-17 룸1009호12, 사용자 "파자마나 로브는 벌려서 보여줄 수 있는지?" → 후보 A~D). coat_open.js(릴스3 세리나 코트)와 같은 방법을
+//  옷마다 값(O)을 주어 씀: 몸통 뼈에 붙은 앞쪽 점(높이 Y0~Y1에서 켜지고 Y2~Y3에서 꺼짐, 옆 HX 안쪽)을 옆구리 세로축(x=±HX, z=HZ)을 돌쩌귀 삼아 바깥 앞으로 MAX도 돌리고 SLIDE만큼 옆으로 밂.
+//  HH: 돌쩌귀 x(0이면 몸통 가운데 세로축 → 앞자락이 몸을 따라 옆으로 감겨 감, 가운·잠옷), W0~W1: 무게가 줄어드는 옆 자리(소매·옆구리는 그대로)
+//  ClothOpen.prep(옷 조각 mesh, 뼈 이름 배열, O) → C,  ClothOpen.set(C, 0~1)
+window.ClothOpen=(()=>{const TORSO=/^(pelvis|spine_0[123]|clavicle_[lr]|neck_01|breast_[lr])$/,sm=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
+ function prep(mesh,names,O){const g=mesh.geometry,pos=g.attributes.position,si=g.attributes.skinIndex,sw=g.attributes.skinWeight,n=pos.count,base=Float32Array.from(pos.array),wt=new Float32Array(n),side=new Int8Array(n);
+  for(let i=0;i<n;i++){let best=-1,bw=-1;for(let k=0;k<4;k++){const w=sw.array[i*4+k];if(w>bw){bw=w;best=si.array[i*4+k]}}
+   const x=base[i*3],y=base[i*3+1],z=base[i*3+2];if(!TORSO.test(names[best]||''))continue;
+   const wy=sm(O.Y0,O.Y1,y)*(1-sm(O.Y2,O.Y3,y)),wz=sm(O.Z0??-.3,O.Z1??.5,z),wx=1-sm(O.W0??(O.HX-.2),O.W1??(O.HX+.4),Math.abs(x));wt[i]=wy*wz*wx;side[i]=x>=0?1:-1}
+  const ix=g.index,idx0=Uint32Array.from(ix.array),cut=Uint32Array.from(idx0);   // 가운데를 가로지르는 삼각형은 벌릴 때 지움(CUT)
+  for(let t=0;t<cut.length;t+=3){const a=cut[t],b=cut[t+1],c=cut[t+2];if(Math.max(wt[a],wt[b],wt[c])>.02&&!(side[a]===side[b]&&side[b]===side[c]))cut[t]=cut[t+1]=cut[t+2]=a}
+  const m0=mesh.material;mesh.material=Array.isArray(m0)?m0.map(m=>{m=m.clone();m.side=2;return m}):Object.assign(m0.clone(),{side:2});   // 양면: 벌린 자락 안쪽이 뚫려 보이지 않게
+  return {mesh,g,pos,base,wt,side,ix,idx0,cut,O,o:0}}
+ function set(C,o){const {pos,base,wt,side,O}=C,a=pos.array;
+  for(let i=0;i<wt.length;i++){const i3=i*3;if(!wt[i]){a[i3]=base[i3];a[i3+1]=base[i3+1];a[i3+2]=base[i3+2];continue}
+   const s=side[i],f=s*o*wt[i]*O.MAX*Math.PI/180,hx=s*(O.HH??O.HX),dx=base[i3]-hx,dz=base[i3+2]-O.HZ,c=Math.cos(f),sn=Math.sin(f);
+   a[i3]=hx+dx*c+dz*sn+s*O.SLIDE*o*wt[i];a[i3+1]=base[i3+1];a[i3+2]=O.HZ-dx*sn+dz*c}
+  const want=o>0&&O.CUT?C.cut:C.idx0;if(C.ix.array.length===want.length)C.ix.array.set(want);C.ix.needsUpdate=true;pos.needsUpdate=true;C.g.computeVertexNormals();C.o=o}
+ return {prep,set}})();
