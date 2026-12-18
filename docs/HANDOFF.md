@@ -9,7 +9,7 @@
 ## 몸표준화2 (2026-12-18 12:30)
 - 브랜치 `claude/body-std-1`. 게임 배포는 아직 안 함(사용자 "일단 표준 만들고 그 후 게임에 반영"). 자세한 것은 `docs/body_sizes.md`
 - 끝낸 것: ① 세리나 맨몸 얼룩(`tools/body_overlap_hide.py`) ② 몸 만드는 표준 도구 `tools/body_fit.py` ③ 다섯 명 목표 치수 적용(미도리만 0.1인치씩 차이) ⑤ 케이 맨발(`chars/kay/outfits/foot_bare.json`). 표준 사진 다시 찍어 보냄
-- **사용자 답 기다리는 것**(답 없으면 하지 않음): ④ 가슴 모양 후보 A~D(인물별 시안 5장 보냄, `tools/bust_ideal.py`) / 케이 가슴만 살짝 하얗게 밝기 시안 A~D(사용자 요청 "케이가슴부분만 살짝 더하얗게 빛나게 단계별시안", 피부 그림 body.jpg의 가슴 자리만 밝힘 — 만드는 법은 스크래치에만 있었음: 가슴 자리 3D 가우스 무게를 UV에 그려 흰색 쪽으로 섞기, 세기 B .18 / C .32 / D .46)
+- **사용자 답 기다리는 것**(답 없으면 하지 않음): ④ 가슴 모양 후보 A~D(인물별 시안 5장 보냄, `tools/bust_ideal.py`) / 케이 가슴만 살짝 하얗게 밝기 시안 A~D(사용자 요청 "케이가슴부분만 살짝 더하얗게 빛나게 단계별시안", 피부 그림 body.jpg의 가슴 자리만 밝힘 — 도구 `tools/kay_bust_glow.py <세기> <출력.jpg>`, 세기 B .18 / C .32 / D .46)
 - 가슴 모양을 고르면: `bust_ideal.py <id> --ratio … [--gap …] --write` → `body_fit.py <id> --write` → 표준 사진 → body_sizes.md
 - 준비물: `pip install scipy`(body_overlap_hide), 사진은 `tools/body_shot/prep.py` 머리말
 
