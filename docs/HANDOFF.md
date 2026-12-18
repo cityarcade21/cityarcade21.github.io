@@ -89,6 +89,22 @@
 - **미도리 머리 너비 0.92배 직접 배포(0.509, 사용자 선택: 0.8·0.9·0.95 시안을 본 뒤 0.92 "전체적용")**: `python3 tools/midori_head_slim.py .92`(한 번만, HSLIM 표시). 미도리 몸·옷을 새로 만들면 이 도구를 다시 돌려야 머리 너비가 맞음(새 파일에는 HSLIM이 없어 그 파일만 적용됨)
 - **사용자 답 기다리는 질문**(사진 보낼 때 다시 물음): 1 메이·미도리 팔·키 실제 주소 확인 2 메이 남은 작은 흠(승무원 셔츠 구멍, 후드 흰 줄, 물든 셔츠 매듭 끈, 구두 앞코 발가락) 3 미도리 머리카락 틈 살 줄 4 전부 다 하기
 
+## 미도리14 (2026-12-18 15:50)
+- 브랜치 `claude/sleepy-hopper-m7hfto`. 아이돌 의상 4벌 만들어 댄스 미도리 옷 목록에 넣음(dance/index.html, id idol_a~d). 다시 만들기: `python3 -I tools/midori_idol_gen.py <mpfb/data> <cloth>` → `cloth_lib/mh2outfit.py … <cloth> <fit>` → `python3 tools/midori_idol.py <fit>` → 옷마다 `tools/midori_fit/cover_hide.py`
+- 사용자 "234 랜덤": 기본 옷 = B·C·D 무작위(dance/index.html MIDORI0). "매끄럽지않은부분 다듬기" 끝냄(CHANGELOG). 배포 요청 안 함
+- 남은 작은 흠: 쪼그린 자세에서 A·B 치마 뒤 밑단이 안으로 말림(기존 칵테일 드레스와 같음). D 반바지 가랑이 구김은 고침
+- 메이 올림머리 2종(A 쪽머리 up1·B 헝클 up2)을 미도리에게 옮긴 모델만 만듦: `chars/midori/midori_up1_game.json`·`midori_up2_game.json`(`tools/midori_updo.py`). 사진 보내고 게임 적용 방법을 번호로 물음 → **답 기다림**
+
+## 미도리13 → 미도리14 (2026-12-18 15:40)
+- 브랜치 `claude/sleepy-hopper-m7hfto`. 0.520(미도리 기본 얼굴 C, 표정 값 midori_game.json·dance FACE0)·0.521(볼살 C, 페이블35) 배포·실제 주소 확인 끝
+- **미도리14 할 일(사용자 요청)**: "미도리 기본의상변경" → "아이돌의상제작" → 시안 A~D 중 "4개다"(4벌 전부 만들기). 시안 그림: `docs/mockups/midori_idol.html`
+  - A 걸그룹 무대 반짝이: 은빛 반짝이 크롭 탑 + 분홍 크롭 재킷, 분홍 플리츠 미니스커트(금색 허리띠), 흰 롱부츠
+  - B 스팽글 원피스: 보라 스팽글 끈 원피스(짧은 A라인), 검정 니삭스, 은빛 앵클부츠
+  - C 걸크러시 블랙: 검정 코르셋 탑(빨간 끈) + 검정 짧은 재킷, 가죽 반바지(체인), 망사 스타킹, 검정 롱부츠
+  - D 화이트 골드 퀸: 흰 제복풍 크롭 재킷(금 견장·금 줄), 흰 하이웨이스트 쇼츠(금 허리띠), 금빛 롱부츠
+  - 만드는 법: 킥복싱 옷과 같은 길(`tools/midori_kbx.py` 머리말: 자료실 CC0 옷 + mh2outfit.py + cover_hide.py, 새로 만들 땐 midori_kbx_shorts.py처럼 기본 몸에서). 4벌을 댄스 미도리 옷 목록에 넣고 팔 든 자세 앞·뒤로 찍어 확인 → 사용자에게 사진 → 그 뒤 기본 옷(MIDORI0, 지금 kbx)을 무엇으로 할지 번호로 묻기
+- 댄스 미도리 지금 옷 26벌 사진(A=kbx…Z=mh140)은 미도리13 스크래치에만 있음. 다시 찍기: `tools/midori_fit/shot.js`
+
 ## 페이블33에 넘긴 일: 미도리 볼살 (2026-12-18, 미도리13)
 - 사용자 "미도리 볼살이 너무 패인 느낌, 조금 채워서" → 미도리13 시안 2번 모두 "차이없음"(①은 귀밑만 커짐). 사용자 "페이블33세션에 요청"
 - 브랜치 `claude/sleepy-hopper-m7hfto`. 모델 chars/midori/midori_game.json(촘촘한 몸, 표정 morph 막 넣음 — 몸 pos만 바꾸면 morph 그대로). 해 본 도구 `tools/midori_cheek.py`(가우스로 바깥 밀기, 게임엔 안 넣음)

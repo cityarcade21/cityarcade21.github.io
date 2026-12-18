@@ -1,0 +1,63 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#16101f;font-family:'Noto Sans CJK KR',sans-serif;color:#fff;width:780px}
+.g{display:grid;grid-template-columns:repeat(2,384px);gap:4px;padding:4px}
+.c{background:radial-gradient(ellipse at 50% 30%,#4a2a6a,#1d1030 75%);border-radius:10px;position:relative;height:610px;overflow:hidden}
+.t{position:absolute;left:12px;top:6px;font-size:46px;font-weight:900;color:#ffd24a;text-shadow:0 0 6px #000}
+.n{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:15px;line-height:1.35;padding:0 10px}
+.n b{font-size:19px;color:#ffb3e0}
+svg{position:absolute;left:62px;top:14px}
+</style></head><body><div class="g" id="g"></div>
+<script>
+// 공통 몸(살색) + 머리
+const skin='#f1c9a8',hair='#151515';
+function body(extra){return `
+<g stroke="none">
+ <path d="M130 46 C92 46 86 92 92 150 L96 210 L164 210 L168 150 C174 92 168 46 130 46Z" fill="${hair}"/>
+ <rect x="122" y="92" width="16" height="22" fill="${skin}"/>
+ <ellipse cx="130" cy="74" rx="24" ry="30" fill="${skin}"/>
+ <path d="M106 62 C110 40 150 40 154 62 C148 52 112 52 106 62Z" fill="${hair}"/>
+ <path d="M98 112 Q130 104 162 112 L168 180 Q172 210 160 236 L166 300 L94 300 L100 236 Q88 210 92 180Z" fill="${skin}"/>
+ <path d="M98 114 L74 196 L66 262 L78 264 L92 200 L106 140Z" fill="${skin}"/>
+ <path d="M162 114 L186 196 L194 262 L182 264 L168 200 L154 140Z" fill="${skin}"/>
+ <path d="M100 290 L96 380 L104 470 L120 470 L124 380 L128 300Z" fill="${skin}"/>
+ <path d="M160 290 L164 380 L156 470 L140 470 L136 380 L132 300Z" fill="${skin}"/>
+</g>${extra}`}
+const C=[
+['A','걸그룹 무대 반짝이',`
+ <path d="M100 112 Q130 106 160 112 L164 178 L96 178Z" fill="#e9e9f2"/>
+ <path d="M100 112 Q130 106 160 112 L164 178 L96 178Z" fill="url(#sp)"/>
+ <path d="M96 112 L88 186 L104 190 L112 120Z M164 112 L172 186 L156 190 L148 120Z" fill="#ff4fa3"/>
+ <path d="M98 112 L72 200 L82 204 L104 130Z M162 112 L188 200 L178 204 L156 130Z" fill="#ff4fa3"/>
+ <path d="M94 236 L166 236 L184 300 L76 300Z" fill="#ff4fa3"/>
+ <path d="M94 236 L166 236 M100 236 L88 300 M115 236 L108 300 M130 236 L130 300 M145 236 L152 300 M160 236 L172 300" stroke="#c22a78" stroke-width="2"/>
+ <rect x="92" y="230" width="76" height="9" fill="#ffd24a"/>
+ <path d="M94 392 L126 392 L122 476 L98 476Z M134 392 L166 392 L162 476 L138 476Z" fill="#fafafa"/>
+ <path d="M94 392 L126 392 M134 392 L166 392" stroke="#ff4fa3" stroke-width="4"/>`,'<b>A 걸그룹 무대 반짝이</b><br>은빛 반짝이 크롭 탑 + 분홍 크롭 재킷<br>분홍 플리츠 미니스커트(금색 허리띠) · 흰 롱부츠'],
+['B','스팽글 원피스',`
+ <path d="M104 112 Q130 120 156 112 L162 178 Q170 210 160 236 L176 316 L84 316 L100 236 Q90 210 98 178Z" fill="#7a2cff"/>
+ <path d="M104 112 Q130 120 156 112 L162 178 Q170 210 160 236 L176 316 L84 316 L100 236 Q90 210 98 178Z" fill="url(#sp)"/>
+ <path d="M112 112 L118 100 M148 112 L142 100" stroke="#cfc4ff" stroke-width="3"/>
+ <path d="M97 316 L124 316 L124 402 L100 402Z M136 316 L163 316 L160 402 L136 402Z" fill="#20142e"/>
+ <path d="M100 440 L122 440 L120 476 L98 476Z M138 440 L160 440 L162 476 L140 476Z" fill="#c9b8ff"/>`,'<b>B 스팽글 원피스</b><br>보라 스팽글 끈 원피스(짧은 A라인)<br>검정 니삭스 · 은빛 앵클부츠'],
+['C','걸크러시 블랙',`
+ <path d="M102 116 Q130 110 158 116 L162 186 Q130 196 98 186Z" fill="#111"/>
+ <path d="M110 130 L150 130 M108 150 L152 150 M106 170 L154 170" stroke="#d11" stroke-width="3"/>
+ <path d="M98 114 L76 196 L84 200 L104 134Z M162 114 L184 196 L176 200 L156 134Z" fill="#222"/>
+ <path d="M96 232 L164 232 L168 280 L136 280 L130 262 L124 280 L92 280Z" fill="#111"/>
+ <path d="M96 234 L164 234" stroke="#bbb" stroke-width="4" stroke-dasharray="3 3"/>
+ <path d="M92 280 L124 280 L124 470 L100 470 L96 380Z M136 280 L168 280 L164 380 L160 470 L136 470Z" fill="rgba(20,20,20,.45)"/>
+ <path d="M94 380 L126 380 L122 476 L98 476Z M134 380 L166 380 L162 476 L138 476Z" fill="#111"/>
+ <path d="M94 380 L126 380 M134 380 L166 380" stroke="#d11" stroke-width="3"/>`,'<b>C 걸크러시 블랙</b><br>검정 코르셋 탑(빨간 끈) · 검정 짧은 재킷<br>가죽 반바지(체인) · 망사 스타킹 · 검정 롱부츠'],
+['D','화이트 골드 퀸',`
+ <path d="M100 112 Q130 106 160 112 L166 200 L94 200Z" fill="#fdfdfd"/>
+ <path d="M130 112 L130 200 M112 124 L118 196 M148 124 L142 196" stroke="#e0b84a" stroke-width="3"/>
+ <path d="M96 110 Q84 108 82 122 L98 128Z M164 110 Q176 108 178 122 L162 128Z" fill="#e0b84a"/>
+ <path d="M98 114 L74 196 L84 200 L104 134Z M162 114 L186 196 L176 200 L156 134Z" fill="#fdfdfd"/>
+ <path d="M94 200 L166 200 L168 268 L92 268Z" fill="#fdfdfd"/>
+ <rect x="92" y="226" width="76" height="8" fill="#e0b84a"/>
+ <path d="M94 388 L126 388 L122 476 L98 476Z M134 388 L166 388 L162 476 L138 476Z" fill="#e0b84a"/>`,'<b>D 화이트 골드 퀸</b><br>흰 제복풍 크롭 재킷(금 견장·금 줄)<br>흰 하이웨이스트 쇼츠(금 허리띠) · 금빛 롱부츠'],
+];
+document.getElementById('g').innerHTML=C.map(([k,t,svg,n])=>`<div class="c"><div class="t">${k}</div>
+<svg width="260" height="490" viewBox="0 0 260 490"><defs><pattern id="sp" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="rgba(255,255,255,.75)"/><circle cx="6" cy="6" r="1.2" fill="rgba(255,240,200,.6)"/></pattern></defs>${body(svg)}</svg>
+<div class="n">${n}</div></div>`).join('');
+</script></body></html>
