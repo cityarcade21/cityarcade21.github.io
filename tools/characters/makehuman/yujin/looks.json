@@ -40,8 +40,7 @@
   },
   "I": {
    "name": "반묶음 긴머리",
-   "dir": "comm/h2893",
-   "halfup": 1
+   "dir": "comm/h2667"
   },
   "J": {
    "name": "양갈래 땋기",
@@ -78,6 +77,11 @@
   "S6": {
    "name": "숏컷 4",
    "dir": "hair/short04"
+  },
+  "I2": {
+   "name": "긴 생머리 + 뒤 묶음(halfup.py)",
+   "dir": "comm/h2893",
+   "halfup": 1
   }
  },
  "outfit": {
@@ -389,16 +393,13 @@
    "legs/measure-calf-circ-incr": 0
   },
   "B": {
-   "name": "모델형(다리 길고 아주 날씬)",
+   "name": "모델형 → 보통 비율(2026-12-18 사용자 \"155가 왜이리 커보여\" \"보통 비율로 수정\": 다리 늘림 뺌, 머리 원래 크기)",
    "macrodetails/universal-female-young-averagemuscle-maxweight": 0,
    "macrodetails/universal-female-young-maxmuscle-averageweight": 0,
    "macrodetails/universal-female-young-averagemuscle-minweight": 0.55,
    "torso/measure-waist-circ-decr": 0.9,
    "legs/measure-thigh-circ-incr": 0,
    "legs/measure-calf-circ-incr": 0,
-   "legs/upperlegs-height-incr": 0.3,
-   "legs/lowerlegs-height-incr": 0.3,
-   "torso/torso-scale-vert-decr": 0.15,
    "breast/breast-dist-decr": 0.7,
    "breast/breast-trans-up": 0.6,
    "breast/breast-volume-vert-up": 0.4
@@ -433,6 +434,5 @@
    "legs/r-lowerleg-muscle-incr": 0
   }
  },
- "default_body": "B",
- "headk": 0.9
+ "default_body": "B"
 }
