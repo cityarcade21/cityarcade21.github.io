@@ -19,28 +19,27 @@ def lr(d):   # 'eyes/eye-scale-incr' → 왼·오른 둘 다
     return o
 KEEP={k:v for k,v in cfg.items() if not k.startswith(FACE)}
 NOW={k:v for k,v in cfg.items() if k.startswith(FACE)}
-C={
- # A 지금 얼굴 조절값 그대로 + 볼 살 채움(손질로 생긴 꺼짐만 없앰)
- 'A':dict({k:(0 if ('height' in k and 'eye' in k) else v*.2 if 'lip-volume' in k else v) for k,v in NOW.items()},**lr({'cheek/cheek-volume-incr':.15})),
- # B 동그란 귀여운 얼굴: 둥근 윤곽, 볼 통통, 큰 눈, 작은 코·입
- 'B':lr({'head/head-round':.6,'head/head-oval':.3,'head/head-age-decr':.5,'head/head-scale-horiz-decr':.15,'chin/chin-width-decr':.3,'chin/chin-height-decr':.2,
-   'cheek/cheek-volume-incr':.3,'cheek/cheek-inner-incr':.15,'eyes/eye-scale-incr':0.5,'eyes/eye-trans-in':.1,
-   'nose/nose-scale-horiz-decr':.3,'nose/nose-scale-vert-decr':.3,'nose/nose-point-up':.3,'nose/nose-volume-decr':.3,
-   'mouth/mouth-scale-horiz-decr':.25,'mouth/mouth-upperlip-volume-incr':0.06,'mouth/mouth-lowerlip-volume-incr':0.09,'mouth/mouth-angles-up':.3,
-   'forehead/forehead-temple-decr':.5,'eyebrows/eyebrows-angle-down':.1}),
- # C 갸름한 V라인 아이돌: 계란형·뾰족한 턱, 광대 살짝, 올라간 눈꼬리, 좁은 코
- 'C':lr({'head/head-oval':1.,'head/head-age-decr':.35,'head/head-scale-horiz-decr':.25,'head/head-fat-decr':.1,'chin/chin-triangle':.6,'chin/chin-width-decr':.6,'chin/chin-prominent-incr':.2,
-   'cheek/cheek-volume-incr':.15,'cheek/cheek-bones-incr':.2,'eyes/eye-scale-incr':0.5,'eyes/eye-corner2-up':.7,'eyes/eye-corner1-down':.3,
-   'nose/nose-width1-decr':.4,'nose/nose-width2-decr':.5,'nose/nose-volume-decr':.35,'nose/nose-point-up':.2,
-   'mouth/mouth-upperlip-volume-incr':0.07,'mouth/mouth-lowerlip-volume-incr':0.11,'mouth/mouth-angles-up':.25,'mouth/mouth-cupidsbow-incr':.4,
-   'forehead/forehead-temple-decr':.7,'forehead/forehead-scale-vert-decr':.5}),
- # D 성숙한 미인: 오똑한 코, 높은 광대와 채운 볼, 도톰한 입술, 갸름하되 부드러운 턱
- 'D':lr({'head/head-oval':.7,'head/head-scale-horiz-decr':.2,'chin/chin-width-decr':.4,'chin/chin-prominent-incr':.3,'chin/chin-height-incr':.1,
-   'cheek/cheek-bones-incr':.45,'cheek/cheek-volume-incr':.2,'cheek/cheek-trans-up':.2,'eyes/eye-scale-incr':0.45,'eyes/eye-corner2-up':.4,
-   'nose/nose-scale-depth-incr':.25,'nose/nose-hump-decr':.3,'nose/nose-width2-decr':.4,'nose/nose-point-width-decr':.4,'nose/nose-greek-incr':.2,
-   'mouth/mouth-upperlip-volume-incr':0.11,'mouth/mouth-lowerlip-volume-incr':0.14,'mouth/mouth-cupidsbow-incr':.5,'mouth/mouth-angles-up':.15,
-   'forehead/forehead-temple-decr':.6}),
+C={   # 2차(사용자 "완전히 다른 얼굴로, 아이라인 시커멓게 칠한 것만 가져오지 말고"): 생김새를 크게 다르게 + 얼굴 그림·속눈썹·눈썹·눈동자는 midori_newface_tex.py
+ # A 청순 내추럴(동양): 부드러운 계란형, 순한 눈, 작은 코·입
+ 'A':lr({'head/head-oval':.6,'head/head-age-decr':.4,'chin/chin-width-decr':.3,'chin/chin-height-decr':.1,'cheek/cheek-volume-incr':.2,
+   'eyes/eye-scale-incr':.3,'eyes/eye-epicanthus-in':.3,'eyes/eye-corner1-down':.2,'nose/nose-scale-horiz-decr':.2,'nose/nose-point-up':.1,'nose/nose-volume-decr':.2,
+   'mouth/mouth-scale-horiz-decr':.15,'mouth/mouth-upperlip-volume-incr':.15,'mouth/mouth-lowerlip-volume-incr':.25,'mouth/mouth-angles-up':.2,'eyebrows/eyebrows-angle-down':.2}),
+ # B 동안 귀요미: 둥근 얼굴, 큰 눈, 짧은 코끝 들린 코, 작은 입
+ 'B':lr({'head/head-round':.7,'head/head-age-decr':.8,'chin/chin-height-decr':.3,'chin/chin-width-decr':.2,'cheek/cheek-volume-incr':.35,
+   'eyes/eye-scale-incr':.7,'eyes/eye-trans-in':.1,'nose/nose-scale-vert-decr':.4,'nose/nose-scale-horiz-decr':.3,'nose/nose-point-up':.4,
+   'mouth/mouth-scale-horiz-decr':.3,'mouth/mouth-lowerlip-volume-incr':.3,'mouth/mouth-angles-up':.35}),
+ # C 시크 고양이상: 역삼각 V라인, 올라간 눈꼬리, 높은 광대, 오똑한 코
+ 'C':lr({'head/head-invertedtriangular':.5,'head/head-oval':.5,'chin/chin-triangle':.6,'chin/chin-prominent-incr':.3,'cheek/cheek-bones-incr':.35,'cheek/cheek-volume-incr':.1,
+   'eyes/eye-corner2-up':.9,'eyes/eye-corner1-down':.3,'eyes/eye-scale-incr':.35,'eyebrows/eyebrows-angle-up':.3,
+   'nose/nose-width2-decr':.5,'nose/nose-scale-depth-incr':.2,'nose/nose-hump-decr':.2,'mouth/mouth-cupidsbow-incr':.5,'mouth/mouth-upperlip-volume-incr':.2,'mouth/mouth-lowerlip-volume-incr':.3}),
+ # D 이국적 혼혈 미인: 다이아몬드형, 높은 광대, 도톰한 입술, 반듯한 코
+ 'D':lr({'head/head-oval':.5,'head/head-diamond':.3,'cheek/cheek-bones-incr':.5,'cheek/cheek-volume-incr':.2,'chin/chin-prominent-incr':.2,
+   'eyes/eye-scale-incr':.4,'eyes/eye-corner2-up':.3,'nose/nose-greek-incr':.2,'nose/nose-point-width-decr':.3,
+   'mouth/mouth-lowerlip-volume-decr':.2,'mouth/mouth-cupidsbow-incr':.3,'mouth/mouth-scale-horiz-incr':.05}),
 }
+RACE={'A':{'asian':.9,'caucasian':.1},'B':{'asian':.6,'caucasian':.4},'C':{'asian':.5,'caucasian':.5},'D':{'african':.12,'caucasian':.5,'asian':.38}}
+for r in('asian','caucasian','african'):KEEP.pop('macrodetails/%s-female-young'%r,None)
+for r,v in RACE[CAND].items():KEEP['macrodetails/%s-female-young'%r]=v
 def load_obj(p):
     V=[];VT=[];F=[];g=None
     for line in open(p,errors="ignore"):
@@ -70,10 +69,12 @@ d=json.load(open(INP));M={m['name']:m for m in d['meshes']};G=M['body']
 GP=np.array(G['pos']).reshape(-1,3);GU=np.array(G['uv']).reshape(-1,2)
 dd,k=vt.query(GU);vi=np.array([t2v[t] for t in tis[k]]);print('uv 맞춤 최대 차',dd.max())
 # 얼굴 자리 맞추기: 기존 몸 머리(y>6.3)와 B0의 같은 점으로 닮음 변환(크기·이동, 회전 없음)
-hm=GP[:,1]>6.3;a=B0[vi[hm]];b=GP[hm]
-ma,mb=a.mean(0),b.mean(0);s=np.sqrt(((b-mb)**2).sum(0)/((a-ma)**2).sum(0))   # 축마다 따로(게임 머리는 옆으로 좁힘)
-def T(x):return (x-ma)*s+mb
-NEW=T(B1[vi]);O=T(B0[vi])
+hm=GP[:,1]>6.3
+def fit(B):   # 축마다 따로(게임 머리는 옆으로 좁힘). 인종 값을 바꾸면 머리 크기·높이가 달라지므로 새 얼굴도 따로 맞춤
+    a=B[vi[hm]];b=GP[hm];ma,mb=a.mean(0),b.mean(0);s=np.sqrt(((b-mb)**2).sum(0)/((a-ma)**2).sum(0))
+    return lambda x:(x-ma)*s+mb,s
+T,s=fit(B0);T1,_=fit(B1)
+NEW=T1(B1[vi]);O=T(B0[vi])
 # 높이별 옆 폭 비율(게임 몸 ÷ 옛 MakeHuman 얼굴) → 새 얼굴에도 같은 비율(게임 얼굴의 갸름한 윤곽을 살림)
 yb=np.arange(5.6,7.8,.05);rx=np.ones(len(yb))
 for i,yy in enumerate(yb):
@@ -102,4 +103,6 @@ for nm in('eyes','brows','lashes','hair'):
             Q2[o]=c1+(Q[o]-c0)*k_;print('눈 크기',sg,round(k_,3))
     M[nm]['pos']=np.round(Q2,5).tolist() if isinstance(M[nm]['pos'][0],list) else np.round(Q2,5).ravel().tolist()
 d['newface']=CAND
+for m in d['meshes']:
+    if m['name'] in('body','eyes','brows','lashes') and os.environ.get('TEX'):m['tex']=m['tex'].replace('.','_nf'+CAND+'.')   # TEX=1: 후보 그림 파일(시안용)
 json.dump(d,open(OUT,'w'),separators=(',',':'));print('저장',OUT)
