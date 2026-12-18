@@ -24,3 +24,4 @@
   - 재료 다시 받기: mpfb·sys zip, assets.json, 자료실 머리·옷(<재료>/sys/comm/h<번호>·c<번호>, http→https·빈칸 %20, 0.5초씩 쉬며). PIL이 못 여는 png는 `convert x.png -strip x.png`. 트위드 G = c129·c2953, 미도리 머리는 저장소 chars/midori에서 바로 씀
   - 사진: 얼굴 정면 face_shot = shots.json 둘째 칸 + yaw 0 + P.face, 전신 정면 = 첫째 칸 + yaw 0. 그림 칸 자르기 얼굴 (150,270,450,600)
   - 아직 답 없는 것: 얼굴 A~R(사용자는 지금 얼굴 A로 진행 중), 헤어 후보들(미도리 머리로 정해 사실상 끝)
+- **유진3 정한 것(2026-12-18 21:45)**: 머리 = R16 웨이브 보브(자료실 1551, CC-BY Elvaerwyn — 쓰면 만든 사람 표기). 미도리 머리(hair_from.py)는 쓰지 않음 → 만들기: `make_yujin.py <재료> <출력> <옷> R16` → brow_shape.py .012 0 .5. 목·어깨 연결 수정은 페이블34(session_01CejgdAFmXkR8VEVZMPnvVS)에 넘김(make_yujin.py XT 덧값으로 후보 A~D 찍어 봄, 효과 약함)
