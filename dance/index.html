@@ -260,8 +260,8 @@ const Face={last:{},
   if(mo)mo.set(w.open||0,w.round||0);if(FXN[F.c])this.norm(F)},
  norm(F){const E=F.GS.find(x=>x.body);if(!E||!window.FaceNorm||!E.o.g.attributes.normal)return;FaceNorm.apply(E.o.g,E.m.morph,F.M._o0)},   // dance/facenorm.js
  tick(K,dt){const F=K&&K.fx;if(!F||F.fix)return;F.n-=dt;
-  if(F.n<=0){let k;do k=Math.floor(Math.random()*F.L.length);while(F.L.length>1&&k===F.k);F.k=k;F.a=F.w||{};F.b={};for(const q in F.L[k])F.b[q]=q==='open'||q==='round'?F.L[k][q]:Math.min(1,F.L[k][q]*1.5*(BROW[F.c]&&q.startsWith('eyebrows')?(q.includes('inner-up')?BROW[F.c].inner??BROW[F.c].mul:BROW[F.c].mul):1));{const SM=BROW[F.c]&&BROW[F.c].smile;if(SM){const cp=F.b['mouth-corner-puller']||0;F.b['smile-up']=Math.min(1,cp*SM[2])+SM[3]}};F.u=0;F.n=1e9;this.last[F.c]=k}
-  if(F.u<1){F.u=Math.min(1,F.u+dt/.4);const e=F.u*F.u*(3-2*F.u),w={};for(const q of new Set([...Object.keys(F.a),...Object.keys(F.b)]))w[q]=(F.a[q]||0)+((F.b[q]||0)-(F.a[q]||0))*e;F.w=w;this.apply(F,w)}},
+  if(F.n<=0){let k;do k=Math.floor(Math.random()*F.L.length);while(F.L.length>1&&k===F.k);F.k=k;F.a=F.w||{};F.b={};for(const q in F.L[k])F.b[q]=q==='open'||q==='round'?F.L[k][q]:Math.min(1,F.L[k][q]*1.5*(BROW[F.c]&&q.startsWith('eyebrows')?(q.includes('inner-up')?BROW[F.c].inner??BROW[F.c].mul:BROW[F.c].mul):1));{const SM=BROW[F.c]&&BROW[F.c].smile;if(SM){const cp=F.b['mouth-corner-puller']||0;F.b['smile-up']=Math.min(1,cp*SM[2])+SM[3]}};F.u=0;F.n=2+Math.random()*2;this.last[F.c]=k}   /* 춤추는 동안 2~4초마다 다음 표정으로(2026-12-19 유진7 사용자 선택 B, 모든 인물. 예전엔 옷 바꿀 때만) */
+  if(F.u<1){F.u=Math.min(1,F.u+dt/.6);const e=F.u*F.u*(3-2*F.u),w={};for(const q of new Set([...Object.keys(F.a),...Object.keys(F.b)]))w[q]=(F.a[q]||0)+((F.b[q]||0)-(F.a[q]||0))*e;F.w=w;this.apply(F,w)}},
  reset(K){const F=K&&K.fx;if(!F)return;F.w={};this.apply(F,{});K.fx=null}};
 /* 가슴 출렁임(2026-12-15 댄스게임5 사용자 "댄스게임에서 가슴흔들림모션 적용"). 메인 게임 kayJig처럼 가슴 뼈(breast_l/r)를 용수철로 늦게 따라가게 하되,
    엉덩이 춤은 윗몸을 고정하므로 가슴 자리 가속도에 골반 가속도(JG.pel배)를 더해 흔듦. 엉덩이(butt_l/r)와 세리나 가슴은 dance.js softBones가 불러올 때 더한 뼈. 값 window.__JG로 조절 */
