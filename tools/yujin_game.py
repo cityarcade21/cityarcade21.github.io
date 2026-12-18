@@ -17,3 +17,30 @@ b['idx'] = [b['idx'][3 * f + k] for f in range(nf) if not kill[f] for k in range
 M['meshes'] += G['meshes']; M['YUJIN'] = G.get('shape', '')
 json.dump(M, open(D, 'w'), separators=(',', ':'))
 print(D, '숨긴 몸 면', sum(kill), '/', nf)
+
+# 치마 통 무게(2026-12-18 유진4, 댄스 드레스 밑단 톱니): dance.js tubeSkirt와 같은 계산을 모델 파일에 미리 넣음(모든 게임에 같게).
+# 옷 조각에 TUBE=[높이 몫, 앞 z, 뒤 골반 몫]을 주면 허벅지 몫을 좌우 반반으로, 아래 앞쪽은 골반 몫을 허벅지로.
+def tube(M, m, PC, FR, BK=0.0):
+    bn = [b['name'] for b in M['bones']]; pv, tl, tr = bn.index('pelvis'), bn.index('thigh_l'), bn.index('thigh_r')
+    sm = lambda x: 0 if x <= 0 else 1 if x >= 1 else x * x * (3 - 2 * x)
+    P = m['pos']; P = P if isinstance(P[0], list) else [P[i:i + 3] for i in range(0, len(P), 3)]
+    y0 = min(p[1] for p in P); y1 = max(p[1] for p in P); SI, SW = m['skinIndex'], m['skinWeight']
+    for v, p in enumerate(P):
+        a = th = 0; ot = []
+        for j in range(4):
+            b, w = SI[4 * v + j], SW[4 * v + j]
+            if b == pv: a += w
+            elif b in (tl, tr): th += w
+            elif w > 0: ot.append([b, w])
+        if a + th <= 0: continue
+        lo = 1 - sm((p[1] - (y0 + (y1 - y0) * PC)) / ((y1 - y0) * .3)); mv = a * lo * sm((p[2] - FR) / .6); a -= mv; th += mv
+        bk = BK * (a + th) * lo * (1 - sm((p[2] - FR) / .6))
+        if a < bk: th -= bk - a; a = bk
+        o = sorted([[pv, a], [tl, th / 2], [tr, th / 2]] + ot, key=lambda e: -e[1])[:4]; t = sum(e[1] for e in o)
+        for j in range(4):
+            SI[4 * v + j] = o[j][0] if j < len(o) else 0; SW[4 * v + j] = o[j][1] / t if j < len(o) else 0
+import os
+if os.environ.get('TUBE'):
+    a = [float(x) for x in os.environ['TUBE'].split(',')]
+    for m in G['meshes']: tube(M, m, *a)
+    json.dump(M, open(D, 'w'), separators=(',', ':')); print('치마 통 무게', a)
