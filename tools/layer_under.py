@@ -9,16 +9,17 @@ def _samples(P,F,n=6):
   bw=np.array([((a+.33)/n,(b+.33)/n,1-(a+.33)/n-(b+.33)/n) for a in range(n) for b in range(n-a)])
   Q=np.einsum('kj,fjd->fkd',bw,P[F]).reshape(-1,3);fn=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]);fn/=np.linalg.norm(fn,axis=1,keepdims=True)+1e-12
   return Q,np.repeat(fn,len(bw),0)
-def under(ms,inner='sshirt',outer='jacket',it=3):
+def under(ms,inner='sshirt',outer='jacket',it=8,top=0):   # top: 속옷감 맨 위에서 이만큼(깃)은 건드리지 않음
   M={m['name']:m for m in ms}
   if inner not in M or outer not in M:return 0
   J=np.array(M[outer]['pos'],float).reshape(-1,3);JF=np.array(M[outer]['idx']).reshape(-1,3);S=np.array(M[inner]['pos'],float).reshape(-1,3);SF=np.array(M[inner]['idx']).reshape(-1,3)
   # 겉옷 바깥 방향: 면 법선이 뒤집힌 겹(깃 안쪽)도 있으니 겉옷 중심축에서 바깥을 향하게 맞춤
+  YT=S[:,1].max()-top if top else 1e9
   Q,N=_samples(J,JF);c=J.mean(0);out=Q-c;out[:,1]=0;N=np.where(((N*out).sum(1)<0)[:,None],-N,N);t=cKDTree(Q);tot=0
   for _ in range(it):
     # 점 + 면 가운데가 뚫는 면의 세 점
-    dd,jj=t.query(S);v=S-Q[jj];h=(v*N[jj]).sum(1);lat=np.linalg.norm(v-h[:,None]*N[jj],axis=1);bad=(lat<LAT)&(h>-GAP)&(h<.2)
-    C=S[SF].mean(1);dc,jc=t.query(C);vc=C-Q[jc];hc=(vc*N[jc]).sum(1);lc=np.linalg.norm(vc-hc[:,None]*N[jc],axis=1);bf=(lc<LAT)&(hc>-GAP*.5)&(hc<.2)
+    dd,jj=t.query(S);v=S-Q[jj];h=(v*N[jj]).sum(1);lat=np.linalg.norm(v-h[:,None]*N[jj],axis=1);bad=(lat<LAT)&(h>-GAP)&(h<.5)&(S[:,1]<YT)
+    C=S[SF].mean(1);dc,jc=t.query(C);vc=C-Q[jc];hc=(vc*N[jc]).sum(1);lc=np.linalg.norm(vc-hc[:,None]*N[jc],axis=1);bf=(lc<LAT)&(hc>-GAP*.5)&(hc<.5)&(C[:,1]<YT)
     push=np.zeros(len(S));push[bad]=h[bad]+GAP
     for k in range(3):np.maximum.at(push,SF[bf,k],hc[bf]+GAP)
     mv=push>0
@@ -32,7 +33,7 @@ def under(ms,inner='sshirt',outer='jacket',it=3):
   WP=np.zeros((len(key),3));WP[w]=J;B=np.array([e for e,c in E.items() if c==1])
   if len(B):
     bt=cKDTree(np.concatenate([WP[B[:,0]]*(1-u)+WP[B[:,1]]*u for u in np.linspace(0,1,9)]))
-    dd,jj=t.query(S);v=S-Q[jj];h=(v*N[jj]).sum(1);lat=np.linalg.norm(v-h[:,None]*N[jj],axis=1);cov=(lat<LAT)&(np.abs(h)<.25)&(bt.query(S)[0]>EDGE)
+    dd,jj=t.query(S);v=S-Q[jj];h=(v*N[jj]).sum(1);lat=np.linalg.norm(v-h[:,None]*N[jj],axis=1);cov=(lat<LAT)&(np.abs(h)<.5)&(S[:,1]<YT)&(bt.query(S)[0]>EDGE)
     keep=~cov[SF].all(1);M[inner]['idx']=SF[keep].tolist() if isinstance(M[inner]['idx'][0],list) else SF[keep].reshape(-1).tolist();print(' cut faces',int((~keep).sum()),'/',len(SF))
   M[inner]['pos']=S.round(4).tolist() if isinstance(M[inner]['pos'][0],list) else S.round(4).reshape(-1).tolist()
   return tot

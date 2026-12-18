@@ -1,0 +1,109 @@
+# 미도리 얼굴 통째로 바꾸기(2026-12-18 미도리15, 사용자 "도저히 안되겠어서 얼굴변경").
+# 볼 꺼짐은 예전 낮은 면 게임 몸 얼굴(손질 여러 번)에서 온 것 → 얼굴을 MakeHuman 원래 촘촘한 얼굴(새 얼굴 조절값)로 새로 만들어 붙임.
+# 2026-12-18 사용자 D 확정 → chars/midori/의 _game.json 9개(midori·brasuit·kal·kbx·officer·suit·turtleneck·midori_up1·up2)에 한 번씩 적용함. 다시 돌리지 말 것
+# python3 -I tools/midori_newface.py <mpfb/data> <후보 A|B|C|D> <입력 _game.json> <저장 .json>
+#   얼굴 점: 게임 몸 점 uv → MakeHuman 점 번호. 기존 몸 얼굴 자리에 맞춰(닮음 변환) 새 얼굴을 놓고 턱 밑~목에서 섞음
+#   눈·눈썹·속눈썹·머리카락: 가까운 몸 점의 이동을 거리 무게로 따라감. 몸 법선은 바뀐 점만 다시 계산. 표정 morph(차이값)는 그대로
+import sys,os,json,gzip,numpy as np
+from scipy.spatial import cKDTree
+R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..')
+MP,CAND,INP,OUT=sys.argv[1:5]
+def sm(t):t=np.clip(t,0,1);return t*t*(3-2*t)
+cfg=json.load(open(R+'/tools/midori_fit/midori_targets.json'))['targets']
+FACE=('head/','chin/','mouth/','eyes/','nose/','forehead/','eyebrows/','cheek/')
+def lr(d):   # 'eyes/eye-scale-incr' → 왼·오른 둘 다
+    o={}
+    for k,v in d.items():
+        a,b=k.split('/')
+        if a in('eyes','cheek') and not b.startswith(('l-','r-')):o[a+'/l-'+b]=v;o[a+'/r-'+b]=v
+        else:o[k]=v
+    return o
+KEEP={k:v for k,v in cfg.items() if not k.startswith(FACE)}
+NOW={k:v for k,v in cfg.items() if k.startswith(FACE)}
+C={   # 2차(사용자 "완전히 다른 얼굴로, 아이라인 시커멓게 칠한 것만 가져오지 말고"): 생김새를 크게 다르게 + 얼굴 그림·속눈썹·눈썹·눈동자는 midori_newface_tex.py
+ # A 청순 내추럴(동양): 부드러운 계란형, 순한 눈, 작은 코·입
+ 'A':lr({'head/head-oval':.6,'head/head-age-decr':.4,'chin/chin-width-decr':.3,'chin/chin-height-decr':.1,'cheek/cheek-volume-incr':.2,
+   'eyes/eye-scale-incr':.3,'eyes/eye-epicanthus-in':.3,'eyes/eye-corner1-down':.2,'nose/nose-scale-horiz-decr':.2,'nose/nose-point-up':.1,'nose/nose-volume-decr':.2,
+   'mouth/mouth-scale-horiz-decr':.15,'mouth/mouth-upperlip-volume-incr':.15,'mouth/mouth-lowerlip-volume-incr':.25,'mouth/mouth-angles-up':.2,'eyebrows/eyebrows-angle-down':.2}),
+ # B 동안 귀요미: 둥근 얼굴, 큰 눈, 짧은 코끝 들린 코, 작은 입
+ 'B':lr({'head/head-round':.7,'head/head-age-decr':.8,'chin/chin-height-decr':.3,'chin/chin-width-decr':.2,'cheek/cheek-volume-incr':.35,
+   'eyes/eye-scale-incr':.7,'eyes/eye-trans-in':.1,'nose/nose-scale-vert-decr':.4,'nose/nose-scale-horiz-decr':.3,'nose/nose-point-up':.4,
+   'mouth/mouth-scale-horiz-decr':.3,'mouth/mouth-lowerlip-volume-incr':.3,'mouth/mouth-angles-up':.35}),
+ # C 시크 고양이상: 역삼각 V라인, 올라간 눈꼬리, 높은 광대, 오똑한 코
+ 'C':lr({'head/head-invertedtriangular':.5,'head/head-oval':.5,'chin/chin-triangle':.6,'chin/chin-prominent-incr':.3,'cheek/cheek-bones-incr':.35,'cheek/cheek-volume-incr':.1,
+   'eyes/eye-corner2-up':.9,'eyes/eye-corner1-down':.3,'eyes/eye-scale-incr':.35,'eyebrows/eyebrows-angle-up':.3,
+   'nose/nose-width2-decr':.5,'nose/nose-scale-depth-incr':.2,'nose/nose-hump-decr':.2,'mouth/mouth-cupidsbow-incr':.5,'mouth/mouth-upperlip-volume-incr':.2,'mouth/mouth-lowerlip-volume-incr':.3}),
+ # D 이국적 혼혈 미인: 다이아몬드형, 높은 광대, 도톰한 입술, 반듯한 코
+ 'D':lr({'head/head-oval':.5,'head/head-diamond':.3,'cheek/cheek-bones-incr':.5,'cheek/cheek-volume-incr':.2,'chin/chin-prominent-incr':.2,
+   'eyes/eye-scale-incr':.4,'eyes/eye-corner2-up':.3,'nose/nose-greek-incr':.2,'nose/nose-point-width-decr':.3,
+   'mouth/mouth-lowerlip-volume-decr':.2,'mouth/mouth-cupidsbow-incr':.3,'mouth/mouth-scale-horiz-incr':.05}),
+}
+RACE={'A':{'asian':.9,'caucasian':.1},'B':{'asian':.6,'caucasian':.4},'C':{'asian':.5,'caucasian':.5},'D':{'african':.12,'caucasian':.5,'asian':.38}}
+for r in('asian','caucasian','african'):KEEP.pop('macrodetails/%s-female-young'%r,None)
+for r,v in RACE[CAND].items():KEEP['macrodetails/%s-female-young'%r]=v
+def load_obj(p):
+    V=[];VT=[];F=[];g=None
+    for line in open(p,errors="ignore"):
+        if line.startswith("v "):V.append([float(x) for x in line.split()[1:4]])
+        elif line.startswith("vt "):VT.append([float(x) for x in line.split()[1:3]])
+        elif line.startswith("g "):g=line.split()[1] if len(line.split())>1 else None
+        elif line.startswith("f ") and g=='body':F.append([[int(i)-1 for i in c.split("/")[:2]] for c in line.split()[1:]])
+    return np.array(V),np.array(VT),F
+V,VT,BF=load_obj(os.path.join(MP,'3dobjs','base.obj'))
+def make(t):
+    b=V.copy()
+    for n,w in t.items():
+        p=os.path.join(MP,'targets',n+'.target.gz')
+        if not os.path.exists(p):print('없음',n);continue
+        idx=[];d=[]
+        for line in gzip.open(p,'rt'):
+            s=line.split()
+            if len(s)==4 and not line.startswith('#'):idx.append(int(s[0]));d.append([float(x) for x in s[1:]])
+        if idx:b[np.array(idx)]+=w*np.array(d)
+    return b*.913
+B0=make(cfg);B1=make(dict(KEEP,**C[CAND]))
+t2v={}
+for f in BF:
+    for vi,ti in f:t2v[ti]=vi
+tis=np.array(sorted(t2v));vt=cKDTree(VT[tis])
+d=json.load(open(INP));M={m['name']:m for m in d['meshes']};G=M['body']
+GP=np.array(G['pos']).reshape(-1,3);GU=np.array(G['uv']).reshape(-1,2)
+dd,k=vt.query(GU);vi=np.array([t2v[t] for t in tis[k]]);print('uv 맞춤 최대 차',dd.max())
+# 얼굴 자리 맞추기: 기존 몸 머리(y>6.3)와 B0의 같은 점으로 닮음 변환(크기·이동, 회전 없음)
+hm=GP[:,1]>6.3
+def fit(B):   # 축마다 따로(게임 머리는 옆으로 좁힘). 인종 값을 바꾸면 머리 크기·높이가 달라지므로 새 얼굴도 따로 맞춤
+    a=B[vi[hm]];b=GP[hm];ma,mb=a.mean(0),b.mean(0);s=np.sqrt(((b-mb)**2).sum(0)/((a-ma)**2).sum(0))
+    return lambda x:(x-ma)*s+mb,s
+T,s=fit(B0);T1,_=fit(B1)
+NEW=T1(B1[vi]);O=T(B0[vi])
+# 높이별 옆 폭 비율(게임 몸 ÷ 옛 MakeHuman 얼굴) → 새 얼굴에도 같은 비율(게임 얼굴의 갸름한 윤곽을 살림)
+yb=np.arange(5.6,7.8,.05);rx=np.ones(len(yb))
+for i,yy in enumerate(yb):
+    m=(np.abs(GP[:,1]-yy)<.06)&(np.abs(O[:,0])>.15)&(GP[:,2]>-.2)
+    if m.sum()>8:rx[i]=np.clip(np.median(np.abs(GP[m,0])/np.abs(O[m,0])),.8,1.1)
+for _ in range(3):rx[1:-1]=(rx[:-2]+rx[1:-1]+rx[2:])/3
+NEW[:,0]*=np.interp(NEW[:,1],yb,rx);print('폭 비율',np.round(rx[::4],3))
+y=GP[:,1];w=(sm((y-5.8)/.4)*sm((GP[:,2]-.15)/.35))[:,None]   # 얼굴 앞쪽만(옆머리·귀·뒷머리 자리는 그대로 → 머리카락이 그대로 맞음)
+P=GP*(1-w)+NEW*w;Dl=P-GP;ch=np.abs(Dl).sum(1)>1e-6
+print('크기',np.round(s,4),'바뀐 점',ch.sum(),'최대 이동',round(np.abs(Dl).max(),3))
+I=np.array(G['idx']).reshape(-1,3);N=np.zeros_like(P);fn=np.cross(P[I[:,1]]-P[I[:,0]],P[I[:,2]]-P[I[:,0]])
+for j in range(3):np.add.at(N,I[:,j],fn)
+N/=np.linalg.norm(N,axis=1,keepdims=True)+1e-9
+if 'n' in G:n0=np.array(G['n']).reshape(-1,3);n0[ch]=N[ch];G['n']=np.round(n0,4).ravel().tolist()
+G['pos']=np.round(P,5).tolist()
+hv=np.where(y>5.6)[0];ht=cKDTree(GP[hv])
+for nm in('eyes','brows','lashes','hair'):
+    if nm not in M:continue
+    Q=np.array(M[nm]['pos']).reshape(-1,3);dist,kk=ht.query(Q,8);ww=1/(dist+.02)**2;ww/=ww.sum(1,keepdims=True)
+    Q2=Q+(ww[...,None]*Dl[hv[kk]]).sum(1)
+    if nm=='eyes':   # 눈알은 모양이 찌그러지지 않게 한쪽씩 통째로 옮김(이동 평균)
+        for sg in(1,-1):
+            o=Q[:,0]*sg>0;c0=Q[o].mean(0);c1=c0+(Q2[o]-Q[o]).mean(0)
+            r=np.where((np.linalg.norm(GP-c0,axis=1)<.28)&(GP[:,2]>c0[2]-.05))[0]   # 눈 둘레 살 점: 눈 구멍 크기 비율만큼 눈알 크기도
+            k_=np.linalg.norm(P[r]-c1,axis=1).mean()/np.linalg.norm(GP[r]-c0,axis=1).mean()
+            Q2[o]=c1+(Q[o]-c0)*k_;print('눈 크기',sg,round(k_,3))
+    M[nm]['pos']=np.round(Q2,5).tolist() if isinstance(M[nm]['pos'][0],list) else np.round(Q2,5).ravel().tolist()
+d['newface']=CAND
+for m in d['meshes']:
+    if m['name'] in('body','eyes','brows','lashes') and os.environ.get('TEX'):m['tex']=m['tex'].replace('.','_nf'+CAND+'.')   # TEX=1: 후보 그림 파일(시안용)
+json.dump(d,open(OUT,'w'),separators=(',',':'));print('저장',OUT)

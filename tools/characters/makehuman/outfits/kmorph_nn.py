@@ -21,8 +21,22 @@ for f in BF:
         if (vi,ti) not in key: key[(vi,ti)]=len(SRC); SRC.append(vi)
 SRC=np.array(SRC);N=len(SRC)
 M=json.load(open(sys.argv[1])); m=[m for m in M['meshes'] if m['name']=='body'][0]
-P=np.array(m['pos'],float).reshape(-1,3); assert len(P)>=N,(len(P),N)
-B=V[SRC]; s=(P[:N,1].max()-P[:N,1].min())/(B[:,1].max()-B[:,1].min())
+P=np.array(m['pos'],float).reshape(-1,3)
+UVMAP=None
+if len(P)<N:   # 몸 일부를 지운 몸(신발 밑 발 등, 2026-12-17 메이4): 그림 좌표(uv)로 MakeHuman 점을 찾음
+    VT=np.array([[float(x) for x in l.split()[1:3]] for l in open(MP+'/3dobjs/base.obj') if l.startswith('vt ')])
+    TI=np.array([0]*N);
+    for (vi,ti),k in key.items(): TI[k]=ti
+    U=np.array(m['uv'],float); best=None
+    for flip in (False,True):
+        Q=VT[TI].copy()
+        if flip: Q[:,1]=1-Q[:,1]
+        d,j=cKDTree(Q).query(U)
+        if best is None or d.mean()<best[0]: best=(d.mean(),j)
+    UVMAP=best[1]; print('uv map err',round(float(best[0]),6))
+B=V[SRC]
+if UVMAP is None: s=(P[:N,1].max()-P[:N,1].min())/(B[:,1].max()-B[:,1].min())
+else: Bm=B[UVMAP]; s=float(np.sqrt(((P-P.mean(0))**2).sum()/((Bm-Bm.mean(0))**2).sum()))
 D=np.zeros_like(V)
 T=sys.argv[3]; T=json.load(open(T))['targets'] if T.endswith('.json') else json.loads(T)
 for name,w in T.items():
@@ -31,8 +45,10 @@ for name,w in T.items():
         t=line.split()
         if len(t)==4 and not line.startswith('#'): idx.append(int(t[0])); d.append([float(x) for x in t[1:]])
     D[np.array(idx)]+=w*np.array(d)
-DD=D[SRC]*s; out=np.zeros_like(P); out[:N]=DD
-if len(P)>N:
+DD=D[SRC]*s; out=np.zeros_like(P)
+if UVMAP is not None: out=DD[UVMAP]
+else: out[:N]=DD
+if UVMAP is None and len(P)>N:
     dist,i=cKDTree(P[:N]).query(P[N:],k=4); w=1/(dist+1e-4)**2; w/=w.sum(1)[:,None]; out[N:]=np.einsum('nk,nkc->nc',w,DD[i])
 m['pos']=np.round(P+out,4).tolist(); m.pop('n',None)
 json.dump(M,open(sys.argv[2],'w'),separators=(',',':')); print('scale',round(s,3),'extra',len(P)-N,'moved max',round(float(np.abs(out).max()),3))
