@@ -1,5 +1,5 @@
 # 메이 딜러복 A~D·간호사복 A~D(2026-12-18 메이8): 장교복(officer)·승무원복(kal) 모양의 재킷을 조끼(vest)·소매(sleeve)로 나누고 색칠, 앞 V 파기·어깨 둥글게·간호사 청진기
-# python3 tools/may_uniform.py → chars/maypark/outfits/uni_<dA..nD>.json(메시 tex = uni/<그림>) + chars/maypark/uni/(그림·list.json). 시험 출력은 python3 tools/may_uniform.py <폴더/>
+# python3 tools/may_uniform.py → chars/maypark/outfits/uni_<dA..nC>.json(메시 tex = uni/<그림>) + chars/maypark/uni/(그림·list.json). 시험 출력은 python3 tools/may_uniform.py <폴더/>
 # 게임: 댄스 dance/index.html MAYUNI(간호사 기본·머리 무작위), Room1009·카지노는 chars/maypark/uni.js(MayUni.load). 올림머리 바탕 모델은 tools/may_updo.py
 import json,sys,copy,numpy as np
 from PIL import Image,ImageDraw,ImageFilter
@@ -314,7 +314,6 @@ officer_set('dC','long',(18,18,20),(36,36,40),(20,20,24),'redbow',trim=(212,175,
 officer_set('dD','long',(58,60,66),W,(28,29,33),'tie',garter=(201,162,74))
 officer_set('nA','short',(36,54,94),(36,54,94),(36,54,94),None,shoe='h_white.jpg',vbtn=None)
 officer_set('nB','short',(140,195,232),W,(140,195,232),None,sleevecol=(140,195,232),shoe='h_white.jpg',vbtn=None)
-officer_set('nD','short',(107,31,53),(107,31,53),(107,31,53),None,shoe='h_black.jpg',vbtn=None)
 # 승무원복 바탕: 딜러 B(버건디 조끼+검정 치마), 간호사 C(흰 원피스)
 def kal_set(key,mode,jk,shirt,skirt,neck,shoe,sleevecol=None,keep=(),cut=.5,vbtn=(201,162,74)):
   global VY;VY=None
@@ -339,7 +338,7 @@ def kal_set(key,mode,jk,shirt,skirt,neck,shoe,sleevecol=None,keep=(),cut=.5,vbtn
 kal_set('dB','long',(110,28,42),W,(24,24,28),'bow','h_black.jpg',keep=('badge',))
 kal_set('nC','short',W,W,W,None,'h_white.jpg',vbtn=(200,200,200))
 NAME={'dA':('딜러(클래식 블랙)','DEALER'),'dB':('딜러(버건디 스커트)','DEALER'),'dC':('딜러(올블랙 금장식)','DEALER'),'dD':('딜러(넥타이·팔 밴드)','DEALER'),
- 'nA':('간호사(네이비 스크럽)','NURSE'),'nB':('간호사(하늘색 스크럽)','NURSE'),'nC':('간호사(흰 원피스)','NURSE'),'nD':('간호사(와인 스크럽)','NURSE')}
+ 'nA':('간호사(네이비 스크럽)','NURSE'),'nB':('간호사(하늘색 스크럽)','NURSE'),'nC':('간호사(흰 원피스)','NURSE')}
 L=[]
 for k in sorted(C):
   O=json.load(open(OUT+k+'.json'));os.remove(OUT+k+'.json')
