@@ -4,6 +4,8 @@
 window.MayUni={
   FIT:{nurse:['uni_nA','uni_nB','uni_nC'],dealer:['uni_dA','uni_dB','uni_dC','uni_dD']},
   HAIR:{long:'maybare_game.json',up1:'maybare_up1_game.json',up2:'maybare_up2_game.json',pony:'maybare_pony_game.json'},
+  // 맨몸(2026-12-19 사용자 "메이와 미도리도 당분간 옷없이 미니게임에"): 머리만 무작위, 옷 없음. Room1009·카지노가 load 대신 씀
+  loadBare(dir){const q=location.search,h=(q.match(/[?&]mayhair=(\w+)/)||[])[1]||['long','up2','pony'][Math.random()*3|0];return fetch(dir+(this.HAIR[h]||this.HAIR.long)).then(r=>r.json()).then(J=>{J.heel=null;J.mayFit='';J.mayHair=h;return J})},
   load(dir,kind){const q=location.search,r=a=>a[Math.random()*a.length|0],
     f=(q.match(/[?&]mayfit=(uni_\w+)/)||[])[1]||r(this.FIT[kind]),
     h=(q.match(/[?&]mayhair=(\w+)/)||[])[1]||r(['long','up2','pony'])/* 쪽머리 up1 무작위에서 뺌(2026-12-18 메이10 사용자) */;

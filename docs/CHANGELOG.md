@@ -1728,3 +1728,4 @@
 - 2026-12-18 댄스 베스 뺌(고르기 화면·RANDOM), 베스 자리(앞줄 왼쪽)에 유진. 버튼 EUGENE·KAY·SERENA·MIDORI·MAY·RANDOM
 - 배포 0.560: 댄스 dance-auto 124777f9 (베스 빼고 베스 자리에 유진)
 - 2026-12-19 유진5: 유진 칵테일 드레스 윗선 일자로 낮춤(가슴골 보이게, TOPC~TOPB 4.15, 사용자 A)·치마 6cm 길게(HEM -0.58, 사용자 B)·밑단 톱니 수정(페이블35 THK=.3, tools/yujin_game.py) → chars/yujin/cocktail_game.json (Room1009·카지노)
+- 2026-12-19 유진5: 유진·메이·미도리 당분간 옷 없이(사용자 요청) — Room1009(유진·미도리 기본 fit bare, 메이 MayUni.loadBare)·카지노(손님 미도리·유진, 딜러 메이 맨몸)·댄스(미도리·메이 옷 목록을 맨몸 하나로, dance/index.html NUDE). 되돌리려면 이 줄들만
