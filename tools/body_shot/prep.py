@@ -4,7 +4,7 @@ python3 tools/body_shot/prep.py make   → 임시 파일 생성(chars/*/outfits/
 python3 tools/body_shot/prep.py clean  → 임시 파일 삭제(찍은 뒤 꼭)
 순서: prep.py make → 뿌리에서 python3 -m http.server 8830 --bind 127.0.0.1 → node tools/body_shot/shot.js <스크래치 폴더>
       → python3 tools/body_size.py --json > <폴더>/sizes.jsonl → python3 tools/body_shot/compose.py <폴더> → clean, 서버 끄기
-- _bare.json = mh140.json의 skin만(하이힐 자세 heel 뺌). 케이는 맨발 파일 foot_bare.json을 더함
+- _bare.json = mh140.json의 skin만(하이힐 자세 heel 뺌). 케이 맨발은 _herobare.json 몸에 채운 발(body.feetIdx, tools/body_feet_fill.py)을 그리게 함
 - 베스 body.jpg에는 드레스 흰 장갑이 그려져 있어 사진용으로만 피부색으로 칠함
 - shot.js: compose.py가 발바닥을 같은 바닥선에 맞춤
 """
@@ -19,11 +19,10 @@ from PIL import Image, ImageFilter
 for c in ('kay', 'ember', 'bess'):
     d = json.load(open(f'{R}/{c}/outfits/mh140.json'))
     d['meshes'] = [m for m in d['meshes'] if m['name'] == 'skin']; d['shape'] = '_bare'; d.pop('heel', None)
-    if c == 'kay':   # 맨발(foot_bare.json, tools/kay_foot_fix.py)을 더함
-        sk = d['meshes'][0]; b = json.load(open(f'{R}/kay/outfits/foot_bare.json'))['meshes'][0]; n = len(sk['pos'])
-        sk['pos'] += b['pos']; sk['uv'] += b['uv']; sk['skinIndex'] += b['skinIndex']; sk['skinWeight'] += b['skinWeight']; sk['idx'] += [i + n for i in b['idx']]
     json.dump(d, open(f'{R}/{c}/outfits/_bare.json', 'w'))
 d = json.load(open(f'{R}/kay/hero_game.json')); d['meshes'] = [m for m in d['meshes'] if m['name'] not in ('tee', 'shorts', 'shoes')]
+for m in d['meshes']:   # 신발 속에 채운 발을 그림
+    if m.get('feetIdx'): m['idx'] = m['idx'] + m['feetIdx']
 json.dump(d, open(f'{R}/kay/_herobare.json', 'w'))
 im = np.array(Image.open(f'{R}/bess/body.jpg').convert('RGB')).astype(float)
 mx, mn = im.max(2), im.min(2); mask = (mn > 170) & ((mx - mn) < 45)
