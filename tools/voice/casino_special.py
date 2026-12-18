@@ -31,7 +31,7 @@ FX={'odin':'asetrate=24000*0.84,aresample=24000,atempo=1.08,vibrato=f=6.5:d=0.22
 # 미도리 jf_alpha는 짧은 낱말(Fold·Raise·Call 등)이 다른 말로 들려(음성 인식으로 확인, 2026-12-17), 이 줄만 jf_alpha 6 : af_bella 4로 섞어 만듦
 MIXT={'midori':set(["All in!", "Another card, darling.", "Banker. Classic, like black.", "Bet.", "Bye, Kay. Fashion week calls.", "Call.", "Cheers, Kay. To bad fabric and good luck.", "Deal me in, darling.", "Fine. Next hand.", "Fine. Next one.", "Fold.", "Ha! Perfect fit.", "Ha. Tailor-made.", "Higher, darling.", "I'll see it.", "I'm sketching the dealers' vests in my head. Terrible cut.", "Raise.", "Raise. I don't do small.", "That's enough for tonight.", "The tie. Bold choice, I know.", "Too much. Like sequins on sequins.", "Twenty-one. Flawless."])}
 SAYAS={'midori':{'Bet.':'I bet.'}}   # 글자는 그대로, 소리만 이 말로(미도리 'Bet.'은 B-E-T로 읽힘)
-GUEST_ONLY={'midori','maypark'}   # 손님으로만 나오는 사람: 딜러·바텐더 대사는 만들지 않음
+GUEST_ONLY={'midori','maypark'}   # 메이는 바카라 딜러지만 딜러 대사는 자기 것(L.dealer)이라 공통 대사는 안 만듦   # 손님으로만 나오는 사람: 딜러·바텐더 대사는 만들지 않음
 COMMON=d['W']+['Mind if I sit?']+flat(d['D'])+flat(d['B'])
 for ch,v,L in d['S']:
   if ONLY and ch not in ONLY:continue

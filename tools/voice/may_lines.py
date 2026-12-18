@@ -4,19 +4,56 @@
 import sys,os,subprocess
 VOICE=os.environ.get('MAYVOICE','af_heart+af_bella');SPEED=float(os.environ.get('MAYSPEED','1.08'))
 R={
- 'word':["Hi. I'm May. Nice to finally meet you.","Oh! You caught me reading again.","Sorry, my glasses fogged up. Hello.",
-         "I was just about to make tea. Want some?","Is it late? I lost track of time.","You look like you need a good story.",
-         "Don't laugh. I fell asleep on my book.","New York is loud. This room is quiet.","I was hoping you'd knock.",
-         "May. Like the month. Easy to remember.","Shh. My neighbor sleeps early.","Come by more often. I mean it."],
- 'snap':["Hey! Hands to yourself.","Not so fast, mister.","Easy. I bite back.","Excuse me?","Rude."],
- 'come':["Come in. Mind the books.","This way. Follow me.","Come here. I want to show you something."],
- 'spin':["Like it? I picked it myself.","One little spin.","Do I look okay?","Ta-da!"],
- 'fortune':["I think today is lucky.","Make a wish. I won't tell.","Good things come in May.","Maybe tonight is special."],
- 'dance':["I'm not a great dancer. Watch anyway.","Just follow my lead.","Don't look at my feet!","This is kind of fun.",
-          "Faster? Okay, okay.","My glasses keep slipping.","One more song?","Dance with me, silly."],
+ "word": [
+  "Hi. I'm May. I was hoping it'd be you.",
+  "Oh. You caught me in my comfy clothes.",
+  "My glasses fogged up. You're warmer than you look.",
+  "I just made tea. Or we could skip the tea.",
+  "Late? Mm. The best things happen late.",
+  "You look like you need someone to talk to. Closely.",
+  "I fell asleep reading. Now I'm wide awake.",
+  "This room is quiet. Want to make it less quiet?",
+  "I was hoping you'd knock. Twice.",
+  "May. Like the month. Warm and a little wild.",
+  "Shh. My neighbor's a light sleeper.",
+  "Come by more often. I'll leave the door unlocked."
+ ],
+ "snap": [
+  "Hey. Not yet.",
+  "Patience, mister.",
+  "Easy. I'll bite. Softly.",
+  "Excuse me? Buy me dinner first.",
+  "Naughty."
+ ],
+ "come": [
+  "Come in. Close the door behind you.",
+  "This way. Don't be shy.",
+  "Come here. Closer. I won't bite."
+ ],
+ "spin": [
+  "Like the view?",
+  "One slow spin. Just for you.",
+  "Do I look good from behind?",
+  "Ta-da. Admit it, you looked."
+ ],
+ "fortune": [
+  "I think tonight's your lucky night.",
+  "Make a wish. Maybe I'll grant it.",
+  "Good things come in May. Ask anyone.",
+  "Tonight feels special. Don't you think?"
+ ],
+ "dance": [
+  "Watch me. Just me.",
+  "Follow my hips. Slowly.",
+  "Don't look at my feet. Look higher.",
+  "Mm. I like this song.",
+  "Faster? You're greedy. I like that.",
+  "My glasses keep slipping. Hold them?",
+  "One more song. Then we'll see.",
+  "Dance closer. I don't bite."
+ ]
 }
-BOOB=["Small? They're just right for me.","Hey! My eyes are up here, behind the glasses.","Not small. Perfectly fine, thank you.",
-      "You're staring. I noticed.","Petite is cute. Admit it.","Size isn't everything, you know."]
+BOOB=["Small? Come closer and say that again.", "My eyes are up here. But I don't mind.", "Not small. Just perfect for your hands.", "You're staring. Keep going.", "Petite and cute. And all mine.", "Size isn't everything. Ask anyone who knows."]   # 2026-12-18 메이7 사용자 "대사 은근히 섹시하게"
 if __name__=='__main__':
   import soundfile as sf,numpy as np
   from kokoro_onnx import Kokoro
