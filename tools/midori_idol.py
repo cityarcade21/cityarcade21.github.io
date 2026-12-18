@@ -116,7 +116,7 @@ ep=np.ones((256,256,3))*GOLD+rnd.normal(0,6,(256,256,1));ep[:,::16]=[170,130,50]
 OUTF['idol_d']=[piece(9402,'idolD_jacket.jpg'),piece(9405,glitter(GOLD,'idolD_trim.jpg',S=256,dens=.05,amp=45)),
                 piece(9406,'idolD_epaulet.jpg'),piece(9403,'idolD_shorts.jpg'),piece(9404,boots('idolD_boots.jpg',GOLD,top=[245,215,120],sheen=40))]
 
-DR={'idol_a':[(1,[])],'idol_b':[(0,[])],'idol_c':[(1,[])],'idol_d':[(0,[1,2])]}   # 드레이프할 조각 번호, 같이 옮길 테두리 조각
+DR={'idol_a':[(1,[]),(3,[])],'idol_b':[(0,[]),(2,[]),(3,[])],'idol_c':[(1,[]),(2,[]),(3,[]),(4,[])],'idol_d':[(0,[1,2]),(3,[]),(4,[])]}   # 2026-12-18 사용자 "매끄럽지않은부분 다듬기": 부츠·양말·반바지·망사도   # 드레이프할 조각 번호, 같이 옮길 테두리 조각
 for sid,L in OUTF.items():
   for k,fl in DR.get(sid,[]):drape(L[k][0],followers=[L[j][0] for j in fl])
 K=json.load(open('chars/midori/outfits/kbx.json'))

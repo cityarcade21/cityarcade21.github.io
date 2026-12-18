@@ -72,8 +72,8 @@
 
 ## 미도리14 (2026-12-18 15:50)
 - 브랜치 `claude/sleepy-hopper-m7hfto`. 아이돌 의상 4벌 만들어 댄스 미도리 옷 목록에 넣음(dance/index.html, id idol_a~d). 다시 만들기: `python3 -I tools/midori_idol_gen.py <mpfb/data> <cloth>` → `cloth_lib/mh2outfit.py … <cloth> <fit>` → `python3 tools/midori_idol.py <fit>` → 옷마다 `tools/midori_fit/cover_hide.py`
-- 사진(팔 든 자세 앞·뒤) 보내고 기본 옷(MIDORI0=kbx)을 무엇으로 할지 1~5 번호로 물음 → **답 기다림**. 배포 요청 안 함
-- 남은 작은 흠: 쪼그린 자세에서 A·B 치마 뒤 밑단이 안으로 말림(기존 칵테일 드레스와 같음), D 반바지 앞 밑단 작은 톱니
+- 사용자 "234 랜덤": 기본 옷 = B·C·D 무작위(dance/index.html MIDORI0). "매끄럽지않은부분 다듬기" 끝냄(CHANGELOG). 배포 요청 안 함
+- 남은 작은 흠: 쪼그린 자세에서 A·B 치마 뒤 밑단이 안으로 말림(기존 칵테일 드레스와 같음), D 반바지 가랑이 밑단이 쪼그리면 조금 구겨짐
 
 ## 미도리13 → 미도리14 (2026-12-18 15:40)
 - 브랜치 `claude/sleepy-hopper-m7hfto`. 0.520(미도리 기본 얼굴 C, 표정 값 midori_game.json·dance FACE0)·0.521(볼살 C, 페이블35) 배포·실제 주소 확인 끝

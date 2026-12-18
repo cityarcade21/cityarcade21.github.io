@@ -226,7 +226,7 @@ def _():jacket('idolA_jacket',9102,3.2,.55,.11,.62)
 @part(9103)
 def _():skirt('idolA_skirt',9103,1.95,-1.15,OFF=.06,FLR=.32,NP=28,AMP=.05)
 @part(9104)
-def _():shell('idolA_boots',9104,legsel(-8.5,-3.2),.05,legu(-8.2,-3.2),cut=legcut(-8.5,-3.2),smooth=6,delin=.1)
+def _():shell('idolA_boots',9104,legsel(-8.5,-3.2),.05,legu(-8.2,-3.2),cut=legcut(-8.5,-3.2),smooth=14,delin=.1)
 # B 스팽글 원피스
 @part(9201)
 def _():
@@ -240,11 +240,11 @@ def _():
   shell('idolB_bodice',9201,lambda c,f:torso(c,f,1.6,4.35) or (strap(c) and c[1]<6.0 and HEAD[f].max()<.3 and c[2]>-1.6),.04,cyl(1.6,6.1),
         cut=cut,smooth=25)
 @part(9202)
-def _():skirt('idolB_skirt',9202,1.95,-1.35,OFF=.06,FLR=.38,NP=0)
+def _():skirt('idolB_skirt',9202,1.95,-1.35,OFF=.08,FLR=.5,NP=0)
 @part(9203)
-def _():shell('idolB_socks',9203,legsel(-6.7,-3.0),.025,legu(-8.2,-3.0),cut=legcut(-6.7,-3.0),smooth=5,delin=.1)
+def _():shell('idolB_socks',9203,legsel(-6.3,-3.0),.025,legu(-8.2,-3.0),cut=legcut(-6.3,-3.0),smooth=5,delin=.1)
 @part(9204)
-def _():shell('idolB_boots',9204,legsel(-8.5,-6.2),.075,legu(-8.2,-6.2),cut=legcut(-8.5,-6.2),smooth=6,delin=.1)
+def _():shell('idolB_boots',9204,legsel(-8.5,-5.9),.09,legu(-8.2,-5.9),cut=legcut(-8.5,-5.9),smooth=14,delin=.1)
 # C 걸크러시 블랙
 @part(9301)
 def _():shell('idolC_corset',9301,lambda c,f:torso(c,f,1.85,4.35),.04,cyl(1.85,4.35),cut=ycut(1.85,4.35),smooth=12)
@@ -257,7 +257,7 @@ def _():
 @part(9304)
 def _():shell('idolC_net',9304,legsel(-8.5,-0.3),.018,legu(-8.2,-0.3),cut=legcut(-8.5,-0.3),smooth=3,delin=99)
 @part(9305)
-def _():shell('idolC_boots',9305,legsel(-8.5,-3.0),.055,legu(-8.2,-3.0),cut=legcut(-8.5,-3.0),smooth=6,delin=.1)
+def _():shell('idolC_boots',9305,legsel(-8.5,-3.0),.055,legu(-8.2,-3.0),cut=legcut(-8.5,-3.0),smooth=14,delin=.1)
 # D 화이트 골드 퀸
 @part(9401)
 def _():shell('idolD_inner',9401,lambda c,f:torso(c,f,2.6,4.35),.035,cyl(2.6,4.35),cut=ycut(2.6,4.35),smooth=12)
@@ -269,9 +269,9 @@ def _():
 @part(9403)
 def _():
   import subprocess
-  subprocess.run([sys.executable,'-I',os.path.join(os.path.dirname(os.path.abspath(__file__)),'midori_kbx_shorts.py'),MP,CL],env={**os.environ,'NM':'9403','TOP':'2.6','BOT':'-1.05','OFF':'.06','FL':'.1'},check=True)
+  subprocess.run([sys.executable,'-I',os.path.join(os.path.dirname(os.path.abspath(__file__)),'midori_kbx_shorts.py'),MP,CL],env={**os.environ,'NM':'9403','TOP':'2.6','BOT':'-1.25','OFF':'.07','FL':'.2'},check=True)
 @part(9404)
-def _():shell('idolD_boots',9404,legsel(-8.5,-3.0),.05,legu(-8.2,-3.0),cut=legcut(-8.5,-3.0),smooth=6,delin=.1)
+def _():shell('idolD_boots',9404,legsel(-8.5,-3.0),.05,legu(-8.2,-3.0),cut=legcut(-8.5,-3.0),smooth=14,delin=.1)
 
 for k in sorted(PARTS):
   if ONLY and str(k) not in ONLY:continue
