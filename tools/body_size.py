@@ -13,7 +13,7 @@ bess38/mz·chk8·gap·maypark/waist·body_std 초안을 지움, 예전 것은 gi
 - 재료: 게임 모델 JSON의 쉬는 자세 점(pos). 1단위 = 10cm. 게임에서 키우거나 줄이는 배율(SCALE)을 곱함.
 - 옷 밑 몸이 잘린 인물(케이·베스·세리나)은 맨몸 옷 파일(outfits/mh140.json, 하이힐 한 벌)의 skin(옷 밑을 메운 살)을
   몸(body)과 메모리에서 합쳐 잰다(임시 파일 없음). 둘레는 볼록 껍질이라 겹친 면은 상관없음.
-  케이는 발이 어디에도 없어 bikiniwide skin의 발만 더 합침(2026-12-18: 발 없이 재서 키가 157cm로 7cm 작게 나왔었음).
+  케이는 발이 어디에도 없어 맨발 파일 foot_bare.json(세리나 발, tools/kay_foot_fix.py)을 더 합침(2026-12-18: 발 없이 재서 키가 157cm로 7cm 작게 나왔었음).
 - 새 인물을 넣을 때는 이 표에 몸 파일과 skin 파일을 적고, 발·머리 끝이 다 있는지(가장 낮은 점이 발 공 뼈보다 아래인지) 확인.
 - 팔: 팔·손 뼈 무게 합이 .3 넘는 점이 하나라도 있는 면은 뺌. |x|≥2.8 점도 뺌.
 - 키 = 몸(body+skin) 가장 높은 점(정수리, 머리카락 제외) − 가장 낮은 점(발바닥, 신발 제외).
@@ -38,15 +38,15 @@ C = os.path.join(ROOT, 'chars')
 
 # 인물id: (모델 파일, 합칠 옷 파일(skin) 또는 None, 게임 배율, 이름, 메모)
 PEOPLE = {
-    # 케이: 게임 몸은 신발 밑(발목 아래)이 잘렸고 mh140 skin에도 발이 없어, 맨발 옷(bikiniwide)의 skin에서 발(y<-6.6)만 더 합침
-    'kay':     ('kay/hero_game.json',       ['kay/outfits/mh140.json', ('kay/outfits/bikiniwide.json', -6.6)], 1.0, '케이', ''),
+    # 케이: 게임 몸은 신발 밑(발목 아래)이 잘렸고 mh140 skin에도 발이 없어, 맨발 파일(foot_bare.json, tools/kay_foot_fix.py)을 더 합침
+    'kay':     ('kay/hero_game.json',       ['kay/outfits/mh140.json', 'kay/outfits/foot_bare.json'], 1.0, '케이', ''),
     'ember':   ('ember/bikini_game.json',   'ember/outfits/mh140.json', 1.0, '세리나', ''),
     'bess':    ('bess/longtee_game.json',   'bess/outfits/mh140.json', 1.0,  '베스', ''),
     'maypark': ('maypark/maybare_game.json', None,                     1.0,  '메이', ''),
     # 미도리: 표준 키 161cm(2026-12-18 사용자 "미도리 키 161로 변경") = 모델 151.4cm × 1.0635. 게임 댄스 화면은 아직 0.969배(147cm, 떠 있음) — 게임 반영 때 1.0635로 바꾸고 발바닥을 바닥에 맞출 것
     'midori':  ('midori/midori_game.json',  None,                      1.0635, '미도리', '표준 배율 1.0635(게임은 아직 0.969)'),
 }
-ARM = ('upperarm', 'lowerarm', 'hand', 'finger', 'thumb', 'index', 'middle', 'ring', 'pinky')
+ARM = ('upperarm', 'lowerarm', 'lowertwist', 'uppertwist', 'hand', 'finger', 'thumb', 'index', 'middle', 'ring', 'pinky')   # twist: 베스 팔 비틀림 뼈
 
 
 def skins(skin):
@@ -263,6 +263,10 @@ def measure(model, skin=None, scale=1.0, weight=True):
         'y': {'sole': round(y0, 3), 'top': round(y1, 3), 'nipple': round(ny, 3), 'imf': round(imf, 3),
               'waist': round(waist[1], 3), 'hip': round(hip[1], 3), 'crotch': round(cy, 3), 'notch': round(nc[1], 3)},
         'scale': scale,
+        # 몸 맞춤 도구(body_fit.py)가 쓰는 자리 값(모델 단위): 꼭지 x·z, 꼭지 높이의 가슴벽 z
+        'ideal_raw': {'top': round(top, 4)},
+        'raw_in': {'bust': bust * 10 * scale / 2.54, 'under': under * 10 * scale / 2.54, 'waist': waist[0] * 10 * scale / 2.54, 'hip': hip[0] * 10 * scale / 2.54},
+        'nip': [round(nx, 4), round(ny, 4), round(nz, 4)], 'wall_z': round(wall(ny), 4),
     }
     if weight:
         vol = 0.0
