@@ -15,7 +15,7 @@
   - 메이5가 해 본 것(효과 없음, 되돌림): idle.js load에 ClothFix.bessSmooth(M), group_photo.html 90줄 쇄골 올림을 댄스 AUTOCL과 같게((r-60)*.35, 최대 28도) — 사진이 안 바뀜(pose_lib ik 경로에서는 그 줄을 안 타는 듯)
   - 재현: 저장소를 심볼릭 링크로 복사한 폴더에서 chars/idle.js의 maypark file만 'maybare_game.json'으로 바꿔 서버 8802, 장면 [{name,stage:'park',people:[{id:'maypark',…pose_lib stretchup/wave/bigwave(tools/characters/pose_shot.js person())}],cam:{y:13.8,z:14,ly:13.8,lz:0,fov:34}}] → W=600 H=600 node tools/characters/scene_photo.js. 맨몸 사진은 스크래치에서만
   - 할 일: 사진 도구에서도 댄스처럼 팔 든 어깨가 둥글게(다른 인물도 같이 좋아지면 좋음). 다시 찍어 보내는 것은 메이6이나 사용자가 정함. 결과는 CHANGELOG·HANDOFF, 완료 메시지 안 보냄
-- **댄스 메이 승무원 치마 갈라짐 고침(어려운 일 32, 2026-12-18 17:00, 메이8 session_01CejgdBtr1EBKQqFSnr4tcC이 넘김)**: dance/dance.js `tubeSkirt(M,O)`(skirt() 바로 뒤에 부름, `?notube`로 끔). 옷 파일 메시에 `tube:[높이,앞 z,뒤 골반 몫]`이 있으면 ① 허벅지 몫을 좌우 반반(두 다리 평균을 따라 한 통) ② 치마 높이 절반 아래·앞쪽(z>.3)은 골반 몫을 허벅지로 ③ 뒤쪽 아래는 골반 몫을 적어도 '뒤 골반 몫'만큼
+- **댄스 메이 승무원 치마 갈라짐 고침(어려운 일 32, 2026-12-18 17:35, 메이8 session_01CejgdBtr1EBKQqFSnr4tcC이 넘김)**: dance/dance.js `tubeSkirt(M,O)`(skirt() 바로 뒤에 부름, `?notube`로 끔). 옷 파일 메시에 `tube:[높이,앞 z,뒤 골반 몫]`이 있으면 ① 허벅지 몫을 좌우 반반(두 다리 평균을 따라 한 통) ② 치마 높이 절반 아래·앞쪽(z>.3)은 골반 몫을 허벅지로 ③ 뒤쪽 아래는 골반 몫을 적어도 '뒤 골반 몫'만큼
   - 원인: 무게는 이미 좌우로 고르게 섞여 있었음(가운데 ±0.6). 좌우를 자리로 나누는 한 다리마다 치마 반쪽이 따라가 바지처럼 보임(케이 승무원복도 약하게 같음). 그리고 밑단 골반 몫 27%가 앞에서는 허벅지를 못 따라가 uni_dB 앞이 찢어져 보였고, 골반 몫을 다 없애면 뒤 허벅지가 뚫음 → 앞뒤를 달리함
   - 적용: chars/maypark/outfits/uni_dB·uni_nC skirt에 tube [.5,.3], kal.json skirt에 [.5,.3,.27](직접 적음). tools/may_uniform.py kal_set이 다시 만들 때도 표시를 넣게 함(도구는 다시 돌리지 않음 — 파일에 직접 표시했으므로 결과 같음)
   - 찾는 법: 브라우저에서 치마 skinWeight만 바꿔 가며 같은 순간을 찍음(스크래치 ex.js 방식: cur.K.root에서 점 수로 치마 메시를 찾아 geometry.attributes.skinIndex/skinWeight를 고치고 needsUpdate → rotation.y 바꿔 setCam();R.render(S,cam))
