@@ -1601,4 +1601,9 @@
 - 2026-12-18 미도리 볼살 C 적용(사용자 선택): chars/midori/*_game.json 7개(under 빼고) 볼 자리 폄 + 꺼진 곳 60% 메움, 정면 너비 그대로. 도구 midori_cheek_mh.py → midori_cheek2.py, 다시 돌리지 말 것
 - (0.521) 2026-12-18 배포(미도리 볼살 e7f8c87): 미도리 볼 혹·골 펴고 꺼진 곳 메움(사용자 선택 C), 게임 모델 7개
 - 2026-12-18 메이7: 댄스 메이가 케이보다 커 보이던 것 고침 — 메이 모델 Root가 케이보다 .91 높아 떠 있었음 → dance makeGirl에서 Root를 케이(-7.994)에 맞춤(차이 .3 넘는 모델만). 모델 키: 케이 약 165cm, 메이 158cm
+- 2026-12-18 베스7: 베스 어깨 너비 0.92배(사용자 선택, 시안 A~D 옷 없는 전신으로 본 뒤 "92로") — tools/bess_shoulder.py로 게임 모델 3개·댄스 옷 13벌(팔 뼈·팔 점 몸 쪽으로, 쇄골 0.55배, SHOULDER 표시). bone_check 문제 없음, 두 팔 위·머리 손 네 방향 전·뒤 비교. 배포 전
+- 2026-12-18 베스7: 베스 허리 0.94배(사용자 선택 C, 시안 A~D 옷 없는 전신) — tools/bess_waist.py로 게임 모델 3개·댄스 옷 13벌(y 2.85 가우스 폭 .7, 팔 무게 점 제외, 뼈도, WAIST 표시). 둘레 허리 22→20.7인치, 밑가슴 25.9→25.4. bone_check 문제 없음, 티·정장 허리 손·두 팔 위 네 방향 전·뒤 비교. 배포 전
+- (0.522) 2026-12-18 배포(메이7 1c74c58 + 베스7 0bfe63e): 댄스 메이 발바닥 높이를 케이에 맞춤(고장 수정)·메이 태닝, 베스 어깨 0.92배·허리 0.94배(게임 모델 3개·댄스 옷 13벌)
+- 2026-12-18 미도리 가슴 B(사용자 선택, A~D 시안): MakeHuman 조절값 female-young-averagemuscle-averageweight-maxcup-maxfirmness .25 + breast-point-incr .3을 kmorph.py로 얹음(앞으로 4.7→6.2cm, 161cm 기준 가슴 31.1→32.6인치). 게임 모델 7개(under 빼고)·옷 31벌은 bust_game_outfit_move.py 방식으로 옮기고(몸은 새 몸 그대로), 승무원·정장·장교·브라수트 셔츠 비침은 tools/layer_under.py로 넣음. 다시 돌리지 말 것
+- (0.523) 2026-12-18 배포(사용자 허락): 0.522(메이7·베스7) + 미도리 가슴 B(dfa7f22, 게임 모델 7개·옷 31벌)
 - 2026-12-18 메이7: Room1009에 메이파커 추가(?char=maypark·may, 다섯 명 20%씩, 한 벌 모델 chars/maypark/may_game.json, 화면 키 1.013배 = 케이와 머리 끝 6cm 차이). 대사 tools/voice/may_lines.py(문 앞 36줄·가슴 6줄), 목소리 af_heart+af_bella 반반 속도 1.08(사용자 선택 D) → sfx/maypark/·room1009/voice/boob_maypark_*
