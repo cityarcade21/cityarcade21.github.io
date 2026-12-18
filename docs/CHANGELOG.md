@@ -1781,3 +1781,4 @@
 - 2026-12-18 룸1009호14: 케이 하이힐 옷 20벌 진짜 발(bodyFeet) — 하이힐 자세 구두 윗선 기준 덮임(tools/heel_feet_cover.js TOP=0.15,0.06 → heel_feet_cover.json), 구두 앞당겨 그리기(index.html·dance.js·casino/kay.js). 남은 흠: 옆에서 뒤꿈치 쪽 톱니, offknit 사진 도구에서 안 불러짐(작업 전부터)
 - 배포 0.580: 룸1009호14 great-davinci ea30e8c0 (케이 하이힐 옷 19벌 진짜 발 bodyFeet, 구두 앞당겨 그리기 — Room1009·댄스·카지노)
 - 2026-12-19 미도리 승무원(kal_game.json) 하이힐 윗단 빈틈을 살로 채움: midori_game.json 몸에서 발목 아래(y<-6.9)·발가락 끝 안쪽(z<ball+.15) 삼각형 3,482개 중 해당분 되살림(FEETFILL 표시). 다른 옷 모델은 아직
+- 배포 0.581: 미도리 표정 sleepy-hopper e84a7155 (미도리 승무원 옷 하이힐 윗단·발목 빈틈 살로 채움, chars/midori/kal_game.json)
