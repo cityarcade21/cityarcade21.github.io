@@ -7,7 +7,7 @@
 const sm=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)},lerp=(a,b,t)=>a+(b-a)*t;
 /* gap: 가장 크게 벌렸을 때 입술 사이 틈(입 반폭의 배수), corner: 입꼬리가 턱을 따라 내려가는 비율, lift: 윗입술 들림 */
 const DEF={gap:.62,corner:.3,lift:.07,teeth:1,teethLen:.07,tooth:0xcfc6ba,tongue:1,tong:0x8c3c44,purse:.24,wide:.12,push:.16,narrow:.4,hinge:.24,oval:2,sealed:0,dark:0x4a1416,srgb:0,tz:.26,tW:.72,back:.25,lteeth:0,lteethLen:.05,ltz:.3,tongS:1,tongY:0};   // tz·tW: 윗니 깊이·폭, back: 입 속 안쪽 어둡기, lteeth: 아랫니(아랫입술 따라 움직임), tongS·tongY: 혀 높이 배율·올림(미도리 입안1, 2026-12-19)
-const WHO={blackred:{chin:1,gap:.82,teeth:1,tongue:0,dark:0x141418,rim:0x26262b},oak:{teeth:0,tongue:0,gap:.85,dark:0x0a0604,flat:1,rim:0x0a0604},navis:{dark:0x0c1020,tong:0x2c3f78,tooth:0xaebbd6},deepdark:{gap:.74}};
+const WHO={blackred:{chin:1,gap:.82,teeth:1,tongue:0,dark:0x141418,rim:0x26262b},oak:{teeth:0,tongue:0,gap:.85,dark:0x0a0604,flat:1,rim:0x0a0604},navis:{dark:0x0c1020,tong:0x2c3f78,tooth:0xaebbd6},deepdark:{gap:.74},midori:{dark:0x8a3a28,back:.6,tz:.16,teethLen:.12,tongS:1.5,tongY:.03}};   // 미도리 입 안 B(2026-12-19 사용자 선택: 밝은 입 안·윗니 키움·혀, 아랫니 없음)
 function setup(M,geo,head,opt){
   const o=Object.assign({},DEF,WHO[(opt&&opt.id)||'']||{},opt||{}),T=THREE,m=M.meshes.find(q=>q.name==='body'),P=m.pos,U=m.uv,n=P.length;
   // 입 안쪽 면: 그림 좌표가 입 속 칸(uv[1]<0.05, 0.76<uv[0]<0.92)에 있는 점과 삼각형으로 이어진 덩어리 전체(목구멍 쪽까지)
