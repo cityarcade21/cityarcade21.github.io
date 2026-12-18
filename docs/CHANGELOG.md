@@ -1598,3 +1598,4 @@
 - 2026-12-18 미도리 볼살 시안 2차(사용자 "얼굴을 크게 만드는 게 아니고 움푹 꺼진 곳에 살만"): midori_cheek2.py 5번째 인자 1 = 2mm 넘게 꺼진 자리만 올리고 정면 윤곽 너비는 못 넘게 막음. 후보 A .5 · B .75 · C 1 (펴기 6) · D 1 (펴기 1), 볼록 0. 선택 기다림
 - 2026-12-18 미도리 볼살 시안 3차(사용자 "음영이 줄지 않는데 촘촘한 몸 또는 메이크휴먼 도구로"): 음영 원인 = 볼 한쪽 점이 31개뿐인데 귀 앞 혹과 그 밑 골이 나란히 있음. tools/midori_cheek_mh.py(메이크휴먼 mpfb2 자료로 점 번호·귀 자리를 알아내 볼만 얇은 판 풀이로 폄 fair=, 볼 조절값도 더할 수 있음). 후보 A fair .6 · B fair 1 · C B+cheek2(.6 0 1 6) · D B+cheek2(1 0 1 2). 선택 기다림
 - 2026-12-18 미도리 볼살 C 적용(사용자 선택): chars/midori/*_game.json 7개(under 빼고) 볼 자리 폄 + 꺼진 곳 60% 메움, 정면 너비 그대로. 도구 midori_cheek_mh.py → midori_cheek2.py, 다시 돌리지 말 것
+- 2026-12-18 chars/midori/under_game.json 삭제(사용자 요청, 게임에서 안 쓰는 옛 낮은 면 몸 바탕). tools/characters/makehuman/midori/bake_fit.py·under_game.py는 이 파일이 없으면 못 돎(필요하면 git 이력 4b4d385에서 꺼냄)

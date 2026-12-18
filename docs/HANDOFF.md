@@ -34,7 +34,7 @@
 - 사용자 "미도리 볼살이 너무 패인 느낌, 조금 채워서" → 미도리13 시안 2번 모두 "차이없음"(①은 귀밑만 커짐). 사용자 "페이블33세션에 요청"
 - 브랜치 `claude/sleepy-hopper-m7hfto`. 모델 chars/midori/midori_game.json(촘촘한 몸, 표정 morph 막 넣음 — 몸 pos만 바꾸면 morph 그대로). 해 본 도구 `tools/midori_cheek.py`(가우스로 바깥 밀기, 게임엔 안 넣음)
 - 치수: 눈 y6.57~6.79, 코끝 y6.37 z1.57, 입 y6.15~6.2, 턱 y6.0. y6.25~6.35에서 x.35→.55로 앞면 z가 1.15→.64로 급히 떨어짐(광대 밑 꺼짐 추정). 화장 그림자(body.jpg)·법선 탓일 수도
-- **끝냄(페이블 세션, 10:40)**: 사용자 선택 C 적용. 원인 = 볼 한쪽 점 31개 + 귀 앞 혹과 그 밑 골(살만 더해서는 음영이 남음) + 예전 도구가 법선을 안 고침. 적용 순서: `tools/midori_cheek_mh.py <mpfb/data> f f fair=1`(메이크휴먼 mpfb2 자료 필요) → `tools/midori_cheek2.py f f .6 0 1 6`. 넣은 파일: chars/midori/의 midori·brasuit·kal·kbx·officer·suit·turtleneck `_game.json`(under_game.json은 점 수가 다른 옛 몸이라 안 넣음). **다시 돌리지 말 것**(두 번 펴짐). 배포 요청함
+- **끝냄(페이블 세션, 10:40)**: 사용자 선택 C 적용. 원인 = 볼 한쪽 점 31개 + 귀 앞 혹과 그 밑 골(살만 더해서는 음영이 남음) + 예전 도구가 법선을 안 고침. 적용 순서: `tools/midori_cheek_mh.py <mpfb/data> f f fair=1`(메이크휴먼 mpfb2 자료 필요) → `tools/midori_cheek2.py f f .6 0 1 6`. 넣은 파일: chars/midori/의 midori·brasuit·kal·kbx·officer·suit·turtleneck `_game.json`(under_game.json은 사용자 요청으로 삭제함, 이력 4b4d385에 있음). **다시 돌리지 말 것**(두 번 펴짐). 배포 요청함
 - 확인: `dance/_head.html?c=midori&file=midori_game.json&d=.3`. 시안은 줄=지금·A~D, 칸=정면·왼30·왼60·왼90·오른30·아래, 2배. 고른 뒤 적용·배포 요청
 
 ## 미도리12 → 미도리13 (2026-12-18 00:55)
