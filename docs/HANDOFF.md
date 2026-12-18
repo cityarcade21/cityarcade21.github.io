@@ -4,7 +4,10 @@
 2026-12-04에 사용량을 줄이려고 짧게 나눴습니다. **이 문서만 읽고 시작하고, 아래 "주제별 문서"는 그 주제를 고칠 때만 읽습니다.**
 
 
-
+## CA배포 → 시티배포2 인수인계 (2026-12-19 06:51, 사용자 "끝나면 시티배포2에 이어서")
+- 배포 세션은 이제 **시티배포2**(session_01CejgdCCfKRfLMg5twmEDjC). CA배포(session_01CejgdBMB12DMDaFzW4JBMx)는 대화가 길어져 멈춤 — 배포 요청을 더 보내지 않음
+- 마지막 배포 0.574(6de71ddc, 실제 주소 확인 끝). 넘길 때 대기 중인 요청 없음(카지노11 b2b23d2c·유진 밑단 23c19c8f는 요청 전)
+- 아래 줄들의 "CA배포에 요청함"은 예전 기록 그대로 둠
 
 ## 페이블35 → 페이블36 인수인계 (2026-12-19 06:04, 사용자 "페이블36")
 - 페이블 세션(어려운 일 받는 곳)은 이제 **페이블36**(session_01CejgdAkrGZCNfcFTzbVHuR). 페이블35(session_01CejgdA2Ci37ftjD9sYfMBJ)는 대화가 길어져 멈춤 — 더 보내지 않음
@@ -23,6 +26,14 @@
   - 재발 방지: `node tools/dance_check.js [주소]`(충돌 표시·인물 버튼마다 춤 시작 점검), CLAUDE.md 규칙
 - **남은 확인**: 배포 뒤 실제 주소로 `node tools/dance_check.js https://cityarcade21.com/dance/` 돌려 "문제 없음" 보기(아직 안 함), 큰 화면 점수판·RANDOM 자동 진행 눈으로 확인
 - 사용자 답 없는 질문(답 없음 = 하지 않음): 1 실제 주소 점검 2 Room1009·카지노 점검 도구도 만들기 3 전부 / 유진 발이 바닥에 맞는지 가까이 찍기
+
+## 룸1009호13 → 룸1009호14 (2026-12-18 22:55, 사용자 "룸14세션열고 이어서")
+- 브랜치 claude/great-davinci-okohbx. 이 세션에서 끝낸 것: Room1009 문 한 번 열고 닫으면 첫 화면·닫힌 때부터 6시간(0.539 배포·실제 주소 확인), 몸채우기1 세션(게임 몸 8개 발 채움 feetIdx, 0.544 배포), 케이 재기·표준 사진이 feetIdx 발을 씀(foot_bare.json·kay_foot_fix.py 삭제, 7cdc801)
+- **하던 일: 케이 하이힐 옷에 진짜 발(사용자 시안 C 선택)** — 커밋 0a3256c "작업 중"(배포 금지)
+  - `tools/heel_feet.py`: 옷 파일 "bodyFeet"(구두 밖 몸 발 면) + skin의 뭉툭한 발 지움(원래 skin idx는 skinFeet0). 화면 코드 3곳(index.html·dance/dance.js·casino/kay.js)은 bodyFeet를 몸 idx 뒤에 붙임
+  - 문제: 지금 heel_feet.py는 기본 자세(발 평평)로 덮임을 계산해서, 하이힐 자세(foot 40°·toe 40°)에서 앞코로 발톱 비침·구두 입구 톱니가 남음(칵테일·KAL·버니만 적용됨)
+  - 다음: `tools/heel_feet_cover.js`(하이힐 자세 그대로 브라우저에서 구두를 위·아래(0.1)로 쏘아 덮인 feet 삼각형 번호를 JSON으로 출력, `node tools/heel_feet_cover.js cocktail kal bunny > cov.json`, 서버 8830 먼저) 결과로 heel_feet.py가 bodyFeet를 만들게 바꾸기. 첫 결과: 세 벌 모두 1482면 중 932면이 덮임(아직 사진 확인 안 함). 확인 사진 `tools/heel_feet_shot.js`
+  - 대상: heels 있는 케이 옷 20벌(brasuit·bunny·cocktail·kal·longtee·officer·offknit·turtleneck + mh 12벌). 끝나면 20벌 사진 확인 후 사용자에게 보이고 배포 여부를 번호로 묻기
 
 ## 룸1009옷끌어올리기2가 이어받을 일 (페이블36 → 2026-12-18 21:05, 사용자 "룸1009옷끌어올리기2에서 이어서")
 - 브랜치 `claude/confident-cori-c81ydy`. 아래 '페이블36' 구역이 지금까지 한 일

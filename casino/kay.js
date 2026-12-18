@@ -56,6 +56,7 @@ function model(ch,want){ch=ch||'kay';const J=ch==='jack',PX=ch==='pixie',BR=!!ON
   const MS=[];for(const m of M.meshes){if(F&&(m.name==='tee'||m.name==='shorts'||(F.O.noBase||[]).includes(m.name)))continue;   /* noBase: 하이힐 옷은 운동화 뺌 */let idx=m.idx;
    if(F&&m.name==='body'){const hd=new Uint8Array(idx.length/3),H=F.O.hide;for(let k=0;k<H.length;k+=2)hd.fill(1,H[k],H[k]+H[k+1]);idx=[];const w=v=>{let a=0;for(let j=0;j<4;j++)if(cov.bi.has(m.skinIndex[4*v+j]))a+=m.skinWeight[4*v+j];return a},keep=t=>cov&&m.pos[m.idx[t*3]][1]<cov.yk&&cov.fr(m.pos[m.idx[t*3]])&&Math.min(w(m.idx[t*3]),w(m.idx[t*3+1]),w(m.idx[t*3+2]))>.6;
     for(let t=0;t<hd.length;t++)if(!hd[t]||keep(t))idx.push(m.idx[t*3],m.idx[t*3+1],m.idx[t*3+2])}
+   if(F&&m.name==='body'&&F.O.bodyFeet)idx=idx.concat(F.O.bodyFeet);/* bodyFeet: 하이힐 옷이면 몸에 채운 진짜 발 중 구두 밖 면(tools/heel_feet.py) */
    MS.push(Object.assign({},m,{idx,ds:!!m.alpha||['shorts','tee'].includes(m.name)}))}
   if(F)for(const m of F.O.meshes)MS.push(Object.assign({},m,SKW[m.name]||{},{tex:m.name==='skin'?'body.jpg':'outfits/'+(m.tex&&m.name==='heels'?(F.heels||m.tex):typeof F.tex==='object'?F.tex[m.name]:F.tex),ds:!!m.double}));
   if(F&&F.X&&!J)for(const m of F.X.meshes)MS.push(Object.assign({},m,{tex:'body.jpg',cross:1}));
@@ -63,7 +64,7 @@ function model(ch,want){ch=ch||'kay';const J=ch==='jack',PX=ch==='pixie',BR=!!ON
    if(m.n)g.setAttribute('normal',new T.Float32BufferAttribute(m.n,3));else g.computeVertexNormals();
    g.setAttribute('skinIndex',new T.Uint16BufferAttribute(m.skinIndex,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(m.skinWeight,4));
    pend++;const t=L.load(dir+m.tex,()=>{if(--pend===0)res(M)},undefined,rej);M.heel=F&&F.O.heel||M.heel||null;t.encoding=T.sRGBEncoding;t.anisotropy=4;
-   const hair=m.name==='hair',mat=new T.MeshLambertMaterial({map:t,skinning:true,side:m.ds?T.DoubleSide:T.FrontSide,transparent:!!m.alpha&&!hair,alphaTest:hair?.55:m.alpha?.35:0,depthWrite:!m.alpha||hair,emissive:KC.emi,emissiveMap:t});
+   const hair=m.name==='hair',mat=new T.MeshLambertMaterial({map:t,skinning:true,side:m.ds?T.DoubleSide:T.FrontSide,transparent:!!m.alpha&&!hair,alphaTest:hair?.55:m.alpha?.35:0,depthWrite:!m.alpha||hair,emissive:KC.emi,emissiveMap:t});if(m.name==='heels'){mat.polygonOffset=true;mat.polygonOffsetFactor=-4;mat.polygonOffsetUnits=-40}/* 하이힐: 몸 진짜 발(bodyFeet)이 구두 입구에서 살과 겹치므로 구두를 조금 앞으로 당겨 그림(tools/heel_feet.py) */
    mat.color.setScalar(KC.bright);
    if(m.col){const c=[];for(const v of m.col)c.push(v,v,v);g.setAttribute('color',new T.Float32BufferAttribute(c,3));mat.vertexColors=true}
    M.G.push({g,mat,order:m.order||0,cross:m.cross,mo:m.morph||null})}})))}
@@ -218,14 +219,26 @@ const GEST={nod:[.9,t=>[13*Math.abs(Math.sin(Math.PI*t/.45)),0,0]],nod1:[.8,t=>[
  back:[1.1,t=>{const e=Math.sin(Math.PI*t/1.1);return[-14*e,0,4*e]}]};window.__GEST=GEST;
 function gestTick(K,g,dt){const G=g.G;if(!G||!K.h0)return;G.t+=dt;const D=GEST[G.n],B=K.B;B.head.quaternion.copy(K.h0);B.neck_01.quaternion.copy(K.n0);if(G.t>=D[0]){g.G=null;return}
  const[x,y,z]=D[1](G.t);for(const[b,w]of[[B.head,.65],[B.neck_01,.35]])b.quaternion.multiply(_kq.setFromAxisAngle(_kX,x*w*DEG)).multiply(_kq.setFromAxisAngle(_kY,y*w*DEG)).multiply(_kq.setFromAxisAngle(_kZ,z*w*DEG))}
+// 춤 한 프레임(g.dance). 어깨 털기는 Room1009처럼 g2를 root로, 엉덩이 춤은 몸을 돌린 바깥 그룹 g를 root로(hips.js가 root 회전을 몸 방향으로 씀)
+function danceTick(K,g,dt){const D=g.D;D.t+=dt;if(D.t>=D.dur){danceEnd(K,g);return false}
+ if(!K.dk){const px=K.B.pelvis.position.x,hl=K.heel?{foot:K.heel.foot,toe:K.heel.toe,lift:0}:null;
+  K.dk={m:{B:K.B,px,py:K.py,root:K.g2,y0:K.g2.position.y,heel:hl},h:{B:K.B,px,py:K.py,root:g,y0:0,heel:hl,g2:K.g2,Lt:K.Lt,Lc:K.Lc,fk:K.fk}}}
+ if(D.kind==='hips')DanceHips.pose(K.dk.h,D.t,D.P,D.dur);else Moves.pose(K.dk.m,D.t,D.P,'shimmy','B',D.dur);faceTick(K,0);return true}
+function danceEnd(K,g){g.D=null;if(!K.dk)return;resetBones(K);K.B.pelvis.position.x=K.dk.m.px;K.g2.position.y=K.dk.m.y0;g.position.y=0;fingers(K,0)}
 window.makeKay=function(scene,o){o=o||{};
  const g=new T.Group();scene.add(g);g.legs=[{rotation:{x:0}},{rotation:{x:0}}];g.want='idle';g.speed=1;
  let K=null,lx=null,lz=null,sitK='';
  g.play=(n,sp)=>{g.want=n;if(sp!==undefined)g.speed=sp};
  g.mixer=null;
  g.gest=n=>{if(!GEST[n])return;g.G={n,t:0}};   // 고개 동작(VIP 대답 고를 때, 2026-12-15 사용자 요청): nod 끄덕끄덕, nod1 크게 한 번, shake 도리도리, tilt 갸웃, back 젖히기
+ /* 춤(2026-12-19 카지노10 사용자 "세리나 메이 미도리 유진이 가끔 랜덤으로 2가지 춤추기"): 댄스 게임 두 춤을 그대로 씀 — 'hips' 엉덩이 춤(dance/hips.js), 'shimmy' 어깨 털기 B 팔 벌리고(dance/moves.js).
+    값은 댄스 게임·Room1009처럼 무작위. 서 있을 때만(앉거나 걸으면 멈춤). g.dance(kind,초), g.dancing() */
+ g.dance=(kind,dur)=>{if(!window.Moves||!window.DanceHips)return false;const R=Math.random,r2=x=>Math.round(x*100)/100;g.D={kind:kind||(R()<.5?'hips':'shimmy'),t:0,dur:dur||10,P:{speed:r2(1.4+.3*R()),bounce:r2(R()),sway:r2(R()),drop:r2(R()),twist:r2(R()),flow:r2(R()),rc:[1,1.8,2.6,3.4][R()*4|0],hands:['head','hip','knee'][R()*3|0]}};return true};
+ g.dancing=()=>!!g.D;g.stopDance=()=>{if(g.D)g.D.t=Math.max(g.D.t,g.D.dur-.7)};   // 끝 동작(.6초)으로 부드럽게 멈춤
  g.face=(key,sec=2.8)=>{if(!K||!K.FX.length||!window.FACE_EXPR)return;const e=FACE_EXPR.get(K.ch||'kay',FACE_EXPR.cgroup(key));if(!e)return;const F=K.fx;if(F.E&&F.E.c!==e.c&&F.ex>.05)F.nx=e;else{F.E=e;F.nx=null}F.hold=sec};
  g.ready=model(o.ch,o.fit).then(M=>{K=inst(M,g);g.K=K;g.mixer={update(dt){K.t=(K.t||0)+dt;faceTick(K,dt);if(K.wand)K.wand.visible=g.want!=='sit';
+   if(g.D&&(g.want!=='idle'))danceEnd(K,g);
+   if(g.D){if(danceTick(K,g,dt))return}
    if(g.want==='sit'){const k=JSON.stringify(KSIT)+JSON.stringify(KSOFA)+JSON.stringify(g.cross||0)+g.seat+g.position.y+g.rotation.y+KC.sc;if(sitK!==k||K.mv>0){K.mv=0;sit(K,g);sitK=k;K.h0=K.B.head.quaternion.clone();K.n0=K.B.neck_01.quaternion.clone();for(const me of K.crossM)me.visible=!!(g.cross&&g.seat!=null)}lx=null;jig(K,dt,.4);gestTick(K,g,dt);staffTick(K,g);return}
    if(sitK){sitK='';for(const me of K.crossM)me.visible=false;K.B.hand_l.quaternion.identity();K.B.hand_r.quaternion.identity();fingers(K,0)}   // 일어서면 앉을 때 돌린 손목을 되돌린다(2026-12-07: 테이블에서 일어선 뒤 손바닥이 뒤를 향했음)
    const x=g.position.x,z=g.position.z;let sp=0;if(lx!==null&&dt>0)sp=Math.min(6,Math.hypot(x-lx,z-lz)/dt);lx=x;lz=z;

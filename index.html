@@ -955,7 +955,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const wrapA=a=>{if(!isFinite(a))return 0;if(a>Math.PI||a<-Math.PI)a-=Math.PI*2*Math.round(a/(Math.PI*2));return a};   // 값이 엉뚱해도 끝없이 돌지 않게
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 /* 도시 설정(cities/<도시>/city.js)으로 시작 화면 글자 채우기 */
-const VERSION='0.571';
+const VERSION='0.580';
 document.title='City Arcade: '+CITY.name;
 if(CITY.intro){const I=CITY.intro,b=$('#cityIntro'),e=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));   // 도시 소개 카드(city.js intro{name,line,items:[{svg,text}]})
   b.innerHTML=`<div class="ciName">${e(I.name||CITY.label)}</div><div class="ciCard">${I.line?`<p>${e(I.line)}</p>`:''}${(I.items||[]).map(it=>`<div class="ciIt">${it.svg||''}<span>${e(it.text)}</span></div>`).join('')}</div>`;b.hidden=false;$('#title').classList.add('hasIntro')}
@@ -4756,8 +4756,9 @@ function kayModel(){   // 모델·그림은 한 번만 받아 걷는 케이와 �
     // 옷을 입으면: 티·반바지는 빼고, 옷 속에 가려질 몸 삼각형(hide: [시작,개수] 줄)도 빼서 뚫고 나오지 않게 한다. 옷 파일의 'skin'은 게임 몸에 없는 살(어깨·허벅지 위)이라 몸 그림을 그대로 쓴다
     for(const m of M.meshes){if(m.name==='prop'&&ch==='odin')continue;/* 올드킹: 지팡이는 kayInst가 손뼈에 붙임 */if(F&&(m.name==='tee'||m.name==='shorts'||(F.O.noBase||[]).includes(m.name)))continue;/* noBase: 하이힐 옷은 운동화를 뺀다 */let idx=m.idx;
       if(F&&m.name==='body'){const hd=new Uint8Array(idx.length/3),H=F.O.hide;for(let i=0;i<H.length;i+=2)hd.fill(1,H[i],H[i]+H[i+1]);idx=[];for(let t=0;t<hd.length;t++)if(!hd[t])idx.push(m.idx[t*3],m.idx[t*3+1],m.idx[t*3+2])}
+      if(F&&m.name==='body'&&F.O.bodyFeet)idx=idx.concat(F.O.bodyFeet);/* bodyFeet: 하이힐 옷이면 몸에 채운 진짜 발 중 구두 밖 면(tools/heel_feet.py) */
       MS.push({m,idx,tex:m.tex,ds:!!m.alpha||['shorts','tee'].includes(m.name)})}
-    if(F)for(const m of F.O.meshes)MS.push({m,idx:m.idx,tex:m.name==='skin'?'body.jpg':'outfits/'+(m.tex&&m.name==='heels'?(F.heels||m.tex):typeof F.tex==='object'?F.tex[m.name]:F.tex),ds:!!m.double,po:!!m.alpha});
+    if(F)for(const m of F.O.meshes)MS.push({m,idx:m.idx,tex:m.name==='skin'?'body.jpg':'outfits/'+(m.tex&&m.name==='heels'?(F.heels||m.tex):typeof F.tex==='object'?F.tex[m.name]:F.tex),ds:!!m.double,po:!!m.alpha||m.name==='heels'});/* 하이힐: 몸 진짜 발(bodyFeet)이 구두 입구에서 살과 겹치므로 구두를 조금 앞으로 당겨 그림(tools/heel_feet.py) */
     for(const {m,idx,tex,ds,po} of MS){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(m.pos.flat(),3));g.setAttribute('uv',new T.Float32BufferAttribute(m.uv.flat(),2));g.setIndex(idx);
       if(m.n)g.setAttribute('normal',new T.Float32BufferAttribute(m.n,3));else g.computeVertexNormals();
       g.setAttribute('skinIndex',new T.Uint16BufferAttribute(m.skinIndex,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(m.skinWeight,4));

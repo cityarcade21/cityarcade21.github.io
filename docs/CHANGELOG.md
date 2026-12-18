@@ -1755,8 +1755,29 @@
 - 2026-12-19 CLAUDE.md 지난 세션 이력·사연을 docs/decisions.md로 옮김(사용량 줄이기, 규칙은 그대로)
 - 2026-12-19 배포: 페이블35 fable36-handoff 9d655348 (CLAUDE.md 페이블 세션 → 페이블36, HANDOFF 인수인계, 게임 파일 변화 없음)
 - 배포 0.571: 댄스게임작업2 dance-auto 130d42e8 (댄스 고르기 메뉴 2줄·BODY 토글·자리 교체·미도리 간호사복 3벌·기본 승무원 kal_03)
+- 2026-12-19 유진7: 유진 표정 43개 전부 기본 입(다묾)으로(chars/yujin/faces.json). 댄스 XP.yujin(옷 3벌 모두), Room1009는 유진일 때 입 값 뺌. 사용자 선택 1
+- 2026-12-19 유진7: 댄스 표정이 춤추는 동안 2~4초마다 0.6초에 걸쳐 바뀜(모든 인물, 미도리는 고정 그대로). 사용자 선택 B
+- 2026-12-19 유진7: 댄스 미도리 표정 고정 풀림(C 얼굴로 시작해 2~4초마다 바뀜, 사용자 선택 2)
 - 2026-12-19 CLAUDE.md 압축(19.8KB→11.2KB, 규칙 그대로·날짜·사연은 docs/decisions.md 끝에 원문 보관)
 - 2026-12-19 미도리 표정: 뽀뽀(A12)·황홀(B14) 입술 틈 살색 → face_expr.js OV.midori로 입 벌림 .04(사용자 선택 C). mouth.js에 입 안 조절값(tz·tW·back·lteeth·tongS·tongY, 기본값은 예전과 같음) 추가, 표정 바둑판 도구 tools/tests/face_grid_game.js. 미도리는 아직 FACE_EXPR.MAP에 없어 상황별 표정 미사용, 입 안 B(MOPT dark 0x8a3a28·back .6·tz .16·teethLen .12·tongS 1.5·tongY .03)는 아직 안 넣음
 - 2026-12-19 미도리 상황별 표정: FACE_EXPR.MAP.midori = 상황마다 시안 A~D(자신만만·도도·밝음·장난) 표정 무작위(사용자 "전체다랜덤"). MAP 칸이 배열이면 get()이 무작위로 고름
 - 2026-12-19 미도리 옷 모델 5벌(kal·brasuit·turtleneck·suit·officer)에 midori_game.json 표정 morph(body·brows·lashes) 번호 그대로 복사(점 수 같음, 벌당 +460KB), mouth.js WHO.midori = 입 안 B, Room1009 FACE.SET 상황 표정을 미도리면 FACE_EXPR 'midori'로. 실제 Room1009·카지노 화면 확인은 아직
+- 배포 0.572: 미도리 표정 sleepy-hopper 528e47c1 (미도리 표정 morph 5벌·입 안 B·상황별 A~D 무작위, Room1009·카지노)
+- 2026-12-19 카지노10: 카지노 손님 세리나·메이·미도리·유진이 멈춘 자리에서 30% 확률로 엉덩이 춤·어깨 털기 중 하나를 8~12초(casino/kay.js g.dance, 시험 ?dance=1)
+- 2026-12-19 카지노10: 딜러가 세리나·메이·미도리·유진이면 케이가 그 테이블에 없을 때 15~40초마다 춤(index.html dealerDance)
+- 2026-12-19 카지노10: 휴대폰 세로 블랙잭 딜러 카드를 오른쪽 위로 작게(시안 C, #dLbl·#dHand 미디어 쿼리)
+- 2026-12-19 카지노11: 홀덤 휴대폰 세로 카메라 정면 A, 공용 카드 딜러 머리 위·팟 내 카드 위 / 아무 버튼이나 누르면 전체화면
+- 2026-12-19 카지노11: 바카라 휴대폰 카드 딜러 양옆 작게(시안 C), BACCARAT 안내 글씨 아래로
+- 2026-12-19 카지노10: 휴대폰 블랙잭 카메라 정면·양옆 손님 보이게(BJC), 케이 카드 케이 아래로
+- 배포 0.573: 카지노10 funny-pascal 6b7f2f1e (손님·딜러 세리나·메이·미도리·유진 가끔 춤, 휴대폰 세로 블랙잭 딜러 카드 오른쪽 위로 작게)
+- 배포 0.574: 유진7 keen-ptolemy 2d0d258d (유진 표정 43개 기본 입, 댄스 표정 2~4초마다 바뀜, 댄스 미도리 표정 고정 풀림)
+- 2026-12-19 배포 세션을 CA배포에서 시티배포2(session_01CejgdCCfKRfLMg5twmEDjC)로 바꿈(CLAUDE.md·decisions.md·HANDOFF.md)
+- 2026-12-19 카지노11: 휴대폰 블랙잭 거는 화면 안내 글씨(#rules)를 딜러 머리 위로(top:calc(29% - 46px), 사용자 요청)
+- 배포 0.575: 카지노11 funny-pascal 6e3a4789 (아무 버튼 누르면 전체화면, 홀덤 휴대폰 세로 카메라 정면·공용 카드 딜러 머리 위, 바카라 휴대폰 카드 딜러 양옆 작게·안내 글씨 아래로, 블랙잭 카메라 확정)
+- 배포 0.576: 카지노11 funny-pascal df96e3a1 (휴대폰 블랙잭 거는 화면 안내 글씨 딜러 머리 위로)
+- 배포 0.577: 휴대폰 세로 바카라 걸기 안내 글씨(BACCARAT·배당·TAP A BOX TO BET)를 테이블 펠트 위로(casino/index.html #bRules 38%, #bHint 바로 아래, 사용자 요청)
+- 배포 0.578: 휴대폰 세로 바카라 걸기 안내 글씨를 딜러 머리 위로(시안 A, 사람 안 가리게, casino/index.html #bRules 103px·#bHint 139px)
+- 배포 0.579: 짧은 휴대폰(세로, 높이 720px 이하) 바카라 안내 글씨 더 작게·위로(casino/index.html max-height:720px 줄), 딜러 머리와 띄움
+- 2026-12-18 룸1009호14: 케이 하이힐 옷 20벌 진짜 발(bodyFeet) — 하이힐 자세 구두 윗선 기준 덮임(tools/heel_feet_cover.js TOP=0.15,0.06 → heel_feet_cover.json), 구두 앞당겨 그리기(index.html·dance.js·casino/kay.js). 남은 흠: 옆에서 뒤꿈치 쪽 톱니, offknit 사진 도구에서 안 불러짐(작업 전부터)
+- 배포 0.580: 룸1009호14 great-davinci ea30e8c0 (케이 하이힐 옷 19벌 진짜 발 bodyFeet, 구두 앞당겨 그리기 — Room1009·댄스·카지노)
 - 2026-12-19 미도리 승무원(kal_game.json) 하이힐 윗단 빈틈을 살로 채움: midori_game.json 몸에서 발목 아래(y<-6.9)·발가락 끝 안쪽(z<ball+.15) 삼각형 3,482개 중 해당분 되살림(FEETFILL 표시). 다른 옷 모델은 아직
