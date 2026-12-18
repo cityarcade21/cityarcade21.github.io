@@ -319,6 +319,8 @@ officer_set('nD','short',(107,31,53),(107,31,53),(107,31,53),None,shoe='h_black.
 def kal_set(key,mode,jk,shirt,skirt,neck,shoe,sleevecol=None,keep=(),cut=.5,vbtn=(201,162,74)):
   global VY;VY=None
   O=drop(split(copy.deepcopy(KAL),'jacket',mode,cut),[n for n in('scarf','pin','badge') if n not in keep]);shoulder(O,('vest','sleeve','sshirt'),offs={'vest':.075,'sleeve':.075 if mode=='short' else .045,'sshirt':.03});bridge(O,('vest','sshirt'));covered(O);skirtconvex(O);skirtw(O)
+  for m in O['meshes']:
+    if m['name']=='skirt':m['tube']=[.5,.3]   # 댄스 통치마(dance/dance.js tubeSkirt, 2026-12-18 어려운 일 32): 허벅지 몫 좌우 반반 + 앞 아래는 골반 몫을 허벅지로. 원래 승무원복 kal.json skirt에는 [.5,.3,.27]을 직접 적어 둠
   if mode=='long':capin(O)
   v=next(m for m in O['meshes'] if m['name']=='vest');sh=next(m for m in O['meshes'] if m['name']=='sshirt')
   im=toimg(atlas({(0,0):jk,(1,0):shirt,(0,1):skirt,(1,1):(212,180,90)}))
