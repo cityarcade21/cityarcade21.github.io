@@ -1732,3 +1732,4 @@
 - 2026-12-19 유진5: 유진·메이·미도리 당분간 옷 없이(사용자 요청) — Room1009(유진·미도리 기본 fit bare, 메이 MayUni.loadBare)·카지노(손님 미도리·유진, 딜러 메이 맨몸)·댄스(미도리·메이 옷 목록을 맨몸 하나로, dance/index.html NUDE). 되돌리려면 이 줄들만
 - 2026-12-19 유진6: 유진 가슴 조금 키움(사용자 시안 C, kmorph maxcup .24) — yujin_game·cocktail_game·cardi_game 다시 만듦
 - 배포 0.562: 유진5 keen-ptolemy 33d37a0 (유진·메이·미도리 당분간 옷 없이: Room1009·카지노·댄스)
+- 배포 0.563: 유진6 keen-ptolemy b0d121a (유진 가슴 조금 키움, 시안 C)
