@@ -1611,3 +1611,9 @@
 - 2026-12-18 몸표준화2(배포 전, 브랜치 claude/body-std-1): 몸 치수 맞춤 도구 body_fit.py, 다섯 명 목표 치수 적용, 세리나 맨몸 얼룩 고침, 케이 맨발 파일, 가슴 모양 도구 bust_ideal.py(시안만)
 - 2026-12-18 몸표준화2: 케이 가슴 자리 피부 그림 살짝 밝게(B .18), 가슴 모양은 지금 그대로(사용자 선택)
 - 2026-12-18 몸표준화2 게임 반영: 미도리 키 161cm(1.0635배, 댄스 발바닥 바닥에), Room1009 케이 표준 치수, 케이 가슴 살짝 밝게(전체 게임)
+- (0.523) 2026-12-18 배포(사용자 허락): 0.522(메이7·베스7) + 미도리 가슴 B(dfa7f22, 게임 모델 7개·옷 31벌)
+- 2026-12-18 메이7: Room1009에 메이파커 추가(?char=maypark·may, 다섯 명 20%씩, 한 벌 모델 chars/maypark/may_game.json, 화면 키 1.013배 = 케이와 머리 끝 6cm 차이). 대사 tools/voice/may_lines.py(문 앞 36줄·가슴 6줄), 목소리 af_heart+af_bella 반반 속도 1.08(사용자 선택 D) → sfx/maypark/·room1009/voice/boob_maypark_*
+- 2026-12-18 메이7: 카지노에 메이 손님 추가(SPECIAL MAY, CAST_IDS·GUEST_ONLY, kay.js ONE·may_game.json·1.013배), 목소리 casino/voice/maypark/ 48개(casino_special.py VX maypark). 대사 'Deal me in. Please!'·'Mine?! Really? Yay!'는 음성 인식에서 다른 말로 들려 문장부호만 바꿈
+- 2026-12-18 메이7: 메이 대사 은근히 섹시하게 다시 씀(Room1009 42줄·카지노, 사용자 요청), 카지노 메이는 늘 바카라 딜러(CAST fix.bac, DEAL_OK에 maypark, 딜러 대사 L.dealer → dsay가 그 딜러 대사 먼저 씀). 목소리 전부 다시 만들고 음성 인식 확인(Easy. I'll bite / So greedy of me / No more bets now 로 고침)
+- 2026-12-18 메이7: 메이 설정(38세·간호사 겸 카지노 딜러·퀸즈, docs/WORLD.md 메이 절), 대사를 '은근하게 아닌 척 섹시'로 다시 씀(간호사·딜러 말에 두 뜻), 목소리 다시 만들고 음성 인식 확인
+- (0.524) 2026-12-18 배포(메이7 4ccda75): Room1009 메이파커 추가(?char=maypark, 화면 키 케이와 6cm 차이), 카지노 메이 = 늘 바카라 딜러, 메이 대사·목소리 다시 만듦, WORLD.md 메이 설정
