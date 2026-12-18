@@ -1,14 +1,5 @@
 [
  {
-  "id": "mh23",
-  "shape": "mh/23",
-  "name": "A05 속옷 Crude Female Underwear",
-  "tex": {
-   "mh23": "mh/mh23.jpg"
-  },
-  "noHeel": true
- },
- {
   "id": "mh26",
   "shape": "mh/26",
   "name": "A06 속옷 Crude Leggings",
@@ -23,24 +14,6 @@
   "name": "A07 바지 Crude Loose Pants",
   "tex": {
    "mh27": "mh/mh27.jpg"
-  },
-  "noHeel": true
- },
- {
-  "id": "mh132",
-  "shape": "mh/132",
-  "name": "A15 속옷 Panty pink",
-  "tex": {
-   "mh132": "mh/mh132.png"
-  },
-  "noHeel": true
- },
- {
-  "id": "mh133",
-  "shape": "mh/133",
-  "name": "A16 속옷 Panty pink shifted",
-  "tex": {
-   "mh133": "mh/mh133.png"
   },
   "noHeel": true
  },

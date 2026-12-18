@@ -159,6 +159,7 @@ html,body{height:100%;background:#0e1420;overflow:hidden;font-family:-apple-syst
 <script src="../chars/face_expr.js?v=1"></script>
 <script src="../tools/room1009/hipdance2_shake.js?v=1"></script>
 <script src="../tools/room1009/hipdance3_shake.js?v=1"></script>
+<script src="../dance/dance.js"></script><script src="../dance/moves.js"></script><script src="../tools/room1009/coat_open.js?v=1"></script><script src="../tools/room1009/cloth_open.js?v=1"></script>   <!-- 어깨털기(댄스 게임 moves.js)·가슴 모션 코트 벌리기(릴스3 coat_open.js), 2026-12-17 룸1009호12 -->
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
@@ -171,8 +172,9 @@ const clock=()=>{const d=new Date();let h=d.getHours(),m=d.getMinutes();const ap
 // ---- 저장 (방문 횟수, 연속 허탕, 겹치지 않게 뽑기)
 // 베스 정식 인물(2026-12-13 룸1009호9, 사용자 시안 승인): 방문(페이지 열 때) 25%로 그 방문 내내 케이 대신 베스. ?char=bess·?char=kay로 고정, 시험 주소(?dbg·?outfit=)는 케이
 // 세리나 정식 인물(2026-12-15 룸1009호11, 사용자 "케이5 베스3 세리나2 비율로 등장"): 방문 때 케이 50%·베스 30%·세리나 20%. ?char=serena(또는 ember)로 고정. 세리나는 베스 자리(한 벌 모델·운전 게임 목소리)를 같이 씀 — BESS가 참이고 SER로 구분
-const CHQ=(location.search.match(/[?&]char=(kay|bess|serena|ember)\b/)||[])[1],CHW=CHQ?(CHQ=='ember'?'serena':CHQ):/[?&](char=|outfit=|dbg)/.test(location.search)?'kay':(r=>r<.5?'kay':r<.8?'bess':'serena')(Math.random());
-const SER=CHW=='serena',BESS=CHW!='kay';let BFIT_='';   // BFIT_: 베스·세리나가 입은 옷(춤 주의 항목 DCAU.long에 씀)
+// 미도리(2026-12-17 미도리4): 케이·베스·세리나·미도리 25%씩(2026-12-17 미도리5 사용자 "넷다 25%"). ?char=midori로 고정. 베스 자리(한 벌 모델)를 같이 씀 — MDR로 구분, 목소리 sfx/midori/(tools/voice/midori_lines.py)
+const CHQ=(location.search.match(/[?&]char=(kay|bess|serena|ember|midori|maypark|may)\b/)||[])[1],CHW=CHQ?(CHQ=='ember'?'serena':CHQ=='may'?'maypark':CHQ):/[?&](char=|outfit=|dbg)/.test(location.search)?'kay':(r=>r<.2?'kay':r<.4?'bess':r<.6?'serena':r<.8?'midori':'maypark')(Math.random());
+const SER=CHW=='serena',MDR=CHW=='midori',MAY=CHW=='maypark',BESS=CHW!='kay';let BFIT_='';   // BFIT_: 베스·세리나가 입은 옷(춤 주의 항목 DCAU.long에 씀)
 const LS={get:(k,d)=>{try{const v=localStorage.getItem('r9_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem('r9_'+k,JSON.stringify(v))}catch(e){}}};
 const pick=(name,arr)=>{if(BESS)name=(SER?'sr_':'bs_')+name;let bag=LS.get('bag_'+name,[]).filter(i=>i<arr.length);if(!bag.length){bag=arr.map((_,i)=>i);for(let i=bag.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[bag[i],bag[j]]=[bag[j],bag[i]]}}let i=bag.pop();if(/out of the shower/.test(arr[i])&&Math.random()<.5&&bag.length)i=bag.pop();LS.set('bag_'+name,bag);return arr[i]};   // 샤워 대사는 너무 자주 나와서 절반만(2026-12-06 사용자)
 // ---- 소리 (직접 만든 짧은 소리)
@@ -280,10 +282,11 @@ async function loadKay(){
   const wl=new T.Mesh(new T.PlaneGeometry(6,4),new T.MeshStandardMaterial({color:0x2a1a1c,roughness:1}));wl.position.set(.55,2,-2.2);sc.add(wl);
   const lamp=new T.PointLight(0xffc68a,1.4,7);lamp.position.set(1.8,1.9,-1.2);sc.add(lamp);
   const glow=new T.Mesh(new T.CircleGeometry(.18,24),new T.MeshBasicMaterial({color:0xffe2b0}));glow.position.set(1.9,1.6,-2.18);sc.add(glow);K.env=[fl,wl,glow];K.clear=a=>r.setClearColor(0x1a1014,a)}
- const OD='outfits/',getJ=async u=>(await fetch(OD+u+'?v=hi16')).json();   /* v: 몸·옷 파일을 한꺼번에 바꿀 때 올린다(옛 몸과 새 옷이 섞여 받아지면 숨김 번호가 어긋남) */
+ const OD='outfits/',getJ=async u=>(await fetch(OD+u+'?v=hi18')).json();   /* v: 몸·옷 파일을 한꺼번에 바꿀 때 올린다(옛 몸과 새 옷이 섞여 받아지면 숨김 번호가 어긋남) */
  // 베스 불러오기(2026-12-13 룸1009호8, 사용자 "베스 엉덩이춤 룸1009에서"): ?char=bess&fit=dress|suit|longtee. 운전 게임용 한 벌 모델(chars/bess/*_game.json)을 그대로 씀 — 옷 갈아입기·케이 얼굴 손질은 끔
- const CHB=BESS,BD=SER?'../chars/ember/':'../chars/bess/',BFIT=(location.search.match(SER?/[?&]fit=(coat|officer)\b/:/[?&]fit=(dress|suit|longtee)\b/)||[])[1]||(SER?['coat','officer']:['dress','suit','longtee'])[Math.random()*(SER?2:3)|0];   // 세리나 옷: 코트·군복 무작위(사용자 선택)
- const [M,OL]=await Promise.all([CHB?fetch(BD+{dress:'hero_game.json',suit:'suit_game.json',longtee:'longtee_game.json',coat:'ember_game.json',officer:'officer_game.json'}[BFIT]+'?v=1').then(r=>r.json()).then(J=>(J.meshes=J.meshes.filter(m=>!/_seat$/.test(m.name)),bessSmooth(J),BFIT=='dress'&&bessArmFill(J),J)):getJ('base.json').then(J=>(KSM&&bessSmooth(J),J)),getJ('list.json')]);const g2=new T.Group();g2.scale.setScalar(0.1);g2.position.x=0.55;{let mn=1e9;for(const m of M.meshes)for(const p of m.pos)mn=Math.min(mn,p[1]);g2.position.y=-mn*0.1+0.01}g2.userData.y0=g2.userData.yb=g2.position.y;sc.add(g2);
+ const MDRKAL=J=>{const v=['01','02','03'][Math.random()*3|0],H=['kal_heels.jpg','kal_heels_black.jpg','kal_heels_red.jpg','kal_heels_nude.jpg'];for(const m of J.meshes){if(!m.tex)continue;if(/kal_(jacket|skirt)_01/.test(m.tex))m.tex=m.tex.replace('_01.jpg','_'+v+'.jpg');else if(v!=='01'&&m.name==='scarf')m.tex=m.tex.replace('kal_scarf.jpg','kal_scarf_'+v+'.jpg');else if(v!=='01'&&m.name==='heels')m.tex=m.tex.replace('kal_heels.jpg',H[Math.random()*4|0])}return J};   // 미도리 승무원 유니폼 색 3가지 무작위(kal_01~03, Room1009 케이 옷 목록과 같은 그림. 2026-12-17 미도리8)
+ const CHB=BESS,BD=MAY?'../chars/maypark/':MDR?'../chars/midori/':SER?'../chars/ember/':'../chars/bess/',BFIT=MAY?'may':(location.search.match(MDR?/[?&]fit=(kbx|kal|brasuit|turtleneck|msuit|officer)\b/:SER?/[?&]fit=(coat|officer)\b/:/[?&]fit=(dress|suit|longtee)\b/)||[])[1]||(MDR?['kbx']:SER?['coat','officer']:['dress','suit','longtee'])[MDR?0:Math.random()*(SER?2:3)|0];   // 미도리 옷: 기본 옷 = 승무원 유니폼(kal, 색 3가지 무작위, 2026-12-17 미도리8 사용자 "스튜어디스 복을 기본으로"). 예전 기본 = 검정 열린 재킷+더스티 로즈 브라+검정 슬랙스(brasuit_02, 2026-12-17 사용자 "기본옷 이걸로"). 브라 재킷·목폴라·정장·장교복은 ?fit=로만(tools/midori_onepiece.py)   // 세리나 옷: 코트·군복 무작위(사용자 선택)
+ const [M,OL]=await Promise.all([CHB?fetch(BD+(MAY?{may:'may_game.json'}:MDR?{kbx:'kbx_game.json',kal:'kal_game.json',brasuit:'brasuit_game.json',turtleneck:'turtleneck_game.json',msuit:'suit_game.json',officer:'officer_game.json'}:{dress:'hero_game.json',suit:'suit_game.json',longtee:'longtee_game.json',coat:'ember_game.json',officer:'officer_game.json'})[BFIT]+'?v=1').then(r=>r.json()).then(J=>(J.meshes=J.meshes.filter(m=>!/_seat$/.test(m.name)),bessSmooth(J),BFIT=='kal'&&MDRKAL(J),BFIT=='dress'&&bessArmFill(J),J)):getJ('base.json').then(J=>(KSM&&bessSmooth(J),J)),getJ('list.json')]);const MSC=MDR?.969:MAY?1.013:1;/* 메이 화면 키(2026-12-18 메이7 사용자 "룸1009에서 케이와 6cm만 차이 나게"): 그대로면 머리 끝 케이 1.668·메이 1.588(케이 슬리퍼 바닥만큼 8cm) → 1.013배로 6cm *//* 미도리 키 94%(2026-12-17 사용자 선택 C: 162cm인데 케이만큼 커 보임) */const g2=new T.Group();g2.scale.setScalar(0.1*MSC);g2.position.x=0.55;{let mn=1e9;for(const m of M.meshes)for(const p of m.pos)mn=Math.min(mn,p[1]);g2.position.y=-mn*0.1*MSC+0.01}g2.userData.y0=g2.userData.yb=g2.position.y;sc.add(g2);
  const bones=[],BB={};for(const bd of M.bones){const bn=new T.Bone();bn.name=bd.name;const ph=bd.parent?M.bones.find(x=>x.name===bd.parent).head:[0,0,0];
   bn.position.set(bd.head[0]-ph[0],bd.head[1]-ph[1],bd.head[2]-ph[2]);if(bd.parent)BB[bd.parent].add(bn);else g2.add(bn);BB[bd.name]=bn;bones.push(bn)}
  g2.updateWorldMatrix(true,true);const skel=new T.Skeleton(bones);const L=new T.TextureLoader();const TX={};
@@ -303,9 +306,9 @@ async function loadKay(){
   if(m.name=='earrings'){mat.metalness=0.4;mat.roughness=0.28;mat.emissive=new T.Color(0x2a1d05)}
   if(m.col){const c=[];for(const v of m.col)c.push(v,v,v);g.setAttribute('color',new T.Float32BufferAttribute(c,3));mat.vertexColors=true}
   const add=(mt,ord)=>{const me=new T.SkinnedMesh(g,mt);me.frustumCulled=false;me.renderOrder=ord;g2.add(me);me.updateMatrixWorld(true);me.bind(skel,BM||me.matrixWorld);if(!BM)BM=me.bindMatrix.clone();out.push(me)};
-  if(m.name=='hair'){mat.roughness=0.42;mat.transparent=false;mat.alphaTest=0.55;mat.depthWrite=true;const soft=mat.clone();soft.transparent=true;soft.alphaTest=0.04;soft.depthWrite=false;add(soft,5)}
+  if(m.name=='hair'){mat.roughness=MDR?0.9:0.42;mat.transparent=false;mat.alphaTest=0.55;mat.depthWrite=true;const soft=mat.clone();soft.transparent=true;soft.alphaTest=0.04;soft.depthWrite=false;add(soft,5)}
   add(mat,m.order||0);return out};
- let lashG=null;const baseMs={};for(const m of M.meshes){const o=await build(m);baseMs[m.name]=o;if(m.name=='lashes')lashG=o[0].geometry}
+ let lashG=null;const baseMs={};K.baseMs=baseMs;for(const m of M.meshes){const o=await build(m);for(const x of o)x.userData.part=m.name;baseMs[m.name]=o;if(m.name=='lashes')lashG=o[0].geometry}
  // 겨드랑이 앞 주름 펴기(2026-12-13 어려운 일 17): 케이 몸에만. 위팔이 수평 -10도보다 올라가면 섞기 시작해 보정을 만든 각도(el)에서 다 섞는다. 팔을 내리면 원래 모양 그대로
  let ARMFX=()=>{};if(!CHB&&bodyG)getJ('armfix.json').then(fx=>{if(!fx||!FACE.gs.includes(bodyG))return;bodyG.userData.fx=fx;const ks=Object.keys(fx),q=new T.Quaternion(),gq=new T.Quaternion(),v=new T.Vector3();
   ARMFX=()=>{if(!bodyG.userData.p0)return;/* 첫 옷을 입은 뒤부터(기준 몸 저장 뒤) */g2.getWorldQuaternion(gq).invert();let ch=false;for(const k of ks){const f=fx[k];BB[f.bone].getWorldQuaternion(q);v.fromArray(f.dir).applyQuaternion(q).applyQuaternion(gq);
@@ -395,18 +398,20 @@ async function loadKay(){
  if(o.id==wornId)return;K.jig=null;const S=await shape(o.shape);
   const pk=v=>Array.isArray(v)?v[Math.random()*v.length|0]:v;   // 그림 이름이 목록이면 입을 때마다 하나 무작위(2026-12-08 승무원 하이힐 색)
   if(KSM&&M._MW&&M._MW.body&&!S._ksm){S._ksm=1;for(const m of S.meshes)kayClothW(M._MW.body,m)}
-  const nw=[];for(const m of S.meshes)nw.push(...await build(m,pk((o.tex||{})[m.name])));
+  const nw=[];for(const m of S.meshes){const ms=await build(m,pk((o.tex||{})[m.name]));for(const x of ms)x.userData.part=m.name;nw.push(...ms)}   // part: 옷 조각 이름(가슴 모션에서 벌리거나 끌어올릴 조각 찾기)
   // 차려입은 옷 하이힐 무작위(2026-12-08 사용자): 편한 옷·맨발 옷(noBase slippers)·이미 하이힐인 옷이 아니면 75%로 바니걸 하이힐 조각을 색 4가지 중 하나로 신김
   let hz=null,hs=S.heel?S:null;   /* hs: 하이힐 조각을 가진 모양(발을 구두 속으로 넣는 footMorph를 함께 씀) */if(!S.heel&&!(S.noBase||[]).includes('slippers')&&!isComfy(o.id)&&!o.noHeel&&Math.random()<0.75){const Bs=await shape('bunny'),hm=Bs.meshes.find(m=>m.name=='heels');if(hm){nw.push(...await build(hm,pk(['kal_heels.jpg','kal_heels_black.jpg','kal_heels_red.jpg','kal_heels_nude.jpg'])));hz=Bs.heel;hs=Bs}}
   const hd=new Uint8Array(bodyIdx.length/3);for(let i=0;i<S.hide.length;i+=2)hd.fill(1,S.hide[i],S.hide[i]+S.hide[i+1]);
   const ix=[];for(let f=0;f<hd.length;f++)if(!hd[f])ix.push(bodyIdx[3*f],bodyIdx[3*f+1],bodyIdx[3*f+2]);bodyG.setIndex(ix);K._hd=hd;K._lsh=false;
+  K.bodyFull=(xm,y0,y1)=>{if(!bodyG||!K._hd)return;const h=K._hd,P=bodyG.attributes.position.array,j=[];   // 옷 앞자락을 벌린 만큼만 옷 속 몸 면을 보이게: 가운데에서 xm 안쪽·높이 y0~y1·앞쪽 숨긴 면(가슴 모션, 2026-12-17 룸1009호12). xm 0이면 원래대로
+   for(let f=0;f<h.length;f++){let ok=!h[f];if(!ok&&xm>0){const a=3*bodyIdx[3*f],b=3*bodyIdx[3*f+1],c=3*bodyIdx[3*f+2],x=Math.abs(P[a]+P[b]+P[c])/3,y=(P[a+1]+P[b+1]+P[c+1])/3,z=(P[a+2]+P[b+2]+P[c+2])/3;ok=x<xm&&y>y0&&y<y1&&z>0}if(ok)j.push(bodyIdx[3*f],bodyIdx[3*f+1],bodyIdx[3*f+2])}bodyG.setIndex(j)};
   // 옷마다 몸 모양(morph: [점 번호, dx,dy,dz, nx,ny,nz]×n, bind 자세 기준). 늘 원래 몸에서 다시 시작
   {const P=bodyG.attributes.position,N=bodyG.attributes.normal;if(!bodyG.userData.p0){bodyG.userData.p0=P.array.slice();bodyG.userData.n0=N.array.slice()}
    P.array.set(bodyG.userData.p0);N.array.set(bodyG.userData.n0);const mo=(S.morph||[]).concat(hs&&hs.footMorph||[]);
    for(let k=0;k+6<mo.length;k+=7){const i=3*mo[k];P.array[i]+=mo[k+1];P.array[i+1]+=mo[k+2];P.array[i+2]+=mo[k+3];N.array[i]=mo[k+4];N.array[i+1]=mo[k+5];N.array[i+2]=mo[k+6]}
    P.needsUpdate=N.needsUpdate=true;bodyG.computeBoundingSphere();bodyG.userData.pb=P.array.slice();bodyG.userData.nb=N.array.slice();FACE.apply()}
-  K.heel=S.heel||hz||null;g2.userData.y0=g2.userData.yb+(K.heel?K.heel.lift:0);g2.position.y=g2.userData.y0;   // heel: 하이힐 옷이면 발끝 세우기(foot 도)·몸 올리기(lift, 2026-12-07 바니걸)
-  for(const me of worn){g2.remove(me);me.material.dispose();me.geometry.dispose()}worn=nw;wornId=o.id;
+  K.heel=S.heel||hz||null;g2.userData.y0=g2.userData.yb+(K.heel?K.heel.lift*MSC:0);g2.position.y=g2.userData.y0;   // heel: 하이힐 옷이면 발끝 세우기(foot 도)·몸 올리기(lift, 2026-12-07 바니걸)
+  for(const me of worn){g2.remove(me);me.material.dispose();me.geometry.dispose()}worn=nw;wornId=o.id;K.wornShape=o.shape;K.wornM=nw;
   const nb=(S.noBase||[]).concat(hz?['slippers']:[]).concat(K.nb0||[]);for(const n in baseMs)for(const me of baseMs[n])me.visible=!nb.includes(n);K.towel=o.shape=='towel'};   // noBase: 그 옷을 입으면 기본 몸의 그 메시(슬리퍼 등)를 숨김
  // 옷 규칙(2026-12-05 사용자): 들어올 때 차려입은 옷 한 벌(밤 11시~새벽 5시엔 처음부터 편한 옷), 문을 3~4번째 열 때 한 번만 편한 옷으로 갈아입고 그 뒤로는 그대로
  const COMFY=new Set(['pajama','hoodie','tee','robe','towel']),isComfy=id=>{const o=OL.find(x=>x.id==id);return o&&(o.comfy!=null?o.comfy:COMFY.has(o.shape))};   // 편한 옷은 모양으로(색 바꾼 가운·잠옷도 함께, 2026-12-06)
@@ -418,7 +423,7 @@ async function loadKay(){
   if(!changed&&opens>=changeAt&&!isComfy(wornId)){const c=OL.filter(x=>isComfy(x.id));if(c.length){changed=true;K.justChanged=true;return anyOf(c)}}
   return wornId};
  if(CHB){const own=new Set(['body','eyes','brows','lashes','hair','tiara']);worn=[].concat(...Object.entries(baseMs).filter(([n])=>!own.has(n)).map(([,v])=>v));wornId='bess_'+BFIT;BFIT_=BFIT;   // 베스 옷 조각을 입은 옷으로(K.cover·K.leg가 치마를 다룸)
-  K.heel=M.heel||null;g2.userData.y0=g2.userData.yb+(K.heel?K.heel.lift:0);g2.position.y=g2.userData.y0;K.wear=async()=>{};K.face=()=>{};K.towel=false
+  K.heel=M.heel||null;g2.userData.y0=g2.userData.yb+(K.heel?K.heel.lift*MSC:0);g2.position.y=g2.userData.y0;K.wear=async()=>{};K.face=()=>{};K.towel=false
   if(SER&&BFIT=='coat')serCoatFix(baseMs.body[0],(baseMs.coat||[])[0])}
  // MakeHuman 자료실 피부(2026-12-14 자산4, 사용자 "전부 넣되 주소로만". 조절값 ?morph는 2026-12-14 자산5에서 뺌, 사용자 "쓸만한것이 없어보이는데"): ?skin=S001~S152(피부 그림·눈썹·속눈썹·손톱). 번호표 tools/characters/makehuman/morph_lib/README.md
  if(!CHB){const qS=(location.search.match(/[?&]skin=(S\d+)/)||[])[1];
@@ -432,7 +437,7 @@ async function loadKay(){
  const dir=n=>{const b=bd(n);return V(b.tail[0]-b.head[0],b.tail[1]-b.head[1],b.tail[2]-b.head[2]).normalize()};
  const len=n=>{const b=bd(n);return V(b.tail[0]-b.head[0],b.tail[1]-b.head[1],b.tail[2]-b.head[2]).length()};
  const U={l:dir('upperarm_l'),r:dir('upperarm_r')},FA={l:dir('lowerarm_l'),r:dir('lowerarm_r')};
- const ELB={l:U.l.clone().cross(Z),r:U.r.clone().cross(Z)};const LEG=len('thigh_l')+len('calf_l');const pel0=BB.pelvis.position.clone();
+ const ELB={l:U.l.clone().cross(Z),r:U.r.clone().cross(Z)};const LEG=len('thigh_l')+len('calf_l');const pel0=BB.pelvis.position.clone();K.pel0=pel0;
  const bh=n=>V(...bd(n).head),bt=n=>V(...bd(n).tail);
  const hand=(s,H)=>{const kn=bh('pinky_01_'+s).sub(bh('index_01_'+s)).normalize();const sg=s=='l'?1:-1;
   ['index','middle','ring','pinky'].forEach((f,i)=>{const c=H.f[i];BB[f+'_01_'+s].quaternion.copy(qa(kn,sg*c*0.9));BB[f+'_02_'+s].quaternion.copy(qa(kn,sg*c*1.1));BB[f+'_03_'+s].quaternion.copy(qa(kn,sg*c*0.8))});
@@ -531,7 +536,7 @@ async function loadKay(){
  K.start=()=>{if(K.run)return;K.run=true;requestAnimationFrame(frame)};K.stop=()=>{K.run=false};
  K.BB=BB;K.T=T;K.pt=(n,o)=>{g2.updateWorldMatrix(true,true);return BB[n].getWorldPosition(V(0,0,0)).add(V(...o).applyQuaternion(g2.quaternion))};   // 뼈 위치 + 몸 기준 오프셋(m, x=K의 왼쪽 y=위 z=앞)
  K.V=V;
- if(window.Mouth)try{K.mo=Mouth.setup(M,baseMs.body[0].geometry,BB.head,{id:CHB?(SER?'ember':'bess'):'kay',srgb:1})}catch(e){K.mo=null;console.warn('mouth',e)}   // 베스 말할 때 입(talk-mouth 스킬, mouth.js)
+ if(window.Mouth)try{K.mo=Mouth.setup(M,baseMs.body[0].geometry,BB.head,{id:CHB?(MAY?'maypark':MDR?'midori':SER?'ember':'bess'):'kay',srgb:1})}catch(e){K.mo=null;console.warn('mouth',e)}   // 베스 말할 때 입(talk-mouth 스킬, mouth.js)
  K.ok=true;if(/[?&]dbg/.test(location.search)){window.K=K;window.CHW=CHW}
 }
 const kayReady=loadKay().catch(e=>{console.warn('K 3D 실패, 사진으로',e)});
@@ -566,6 +571,21 @@ if(SER){const SL={"word":[["welcome_2","They'll remember the girl in red."],["we
  for(const k in SL){LINES[k]=SL[k].map(x=>x[1]);BV[k]=SL[k].map(x=>'../sfx/ember/'+x[0]+'.mp3')}
  for(const k of Object.keys(SCN).concat(['shower']))if(k!='dance'){LINES[k]=LINES.word;BV[k]=BV.word}
  NOANS.away.forEach(a=>a[1]=a[1].replace(' B\u201d',' S\u201d'))}
+// 미도리 대사(2026-12-17 미도리4): tools/voice/midori_lines.py의 R(목소리 sfx/midori/<키>_<번호>.mp3). 쓰는 규칙은 베스·세리나와 같음
+if(MDR){const MR={"word":["Midori. Remember the name, darling.","I came straight from the studio. Excuse the pins.","Is it late? I lose track of time when I sew.","Fukuoka girl in the big city. Still not tired.","Tonight I'm wearing my own design. Notice?","I was sketching. You interrupted a masterpiece.","Ten years of kickboxing. Next time, knock gently.","Black goes with everything. Especially me.","My mother says rest. My father says espresso.","New York never sleeps. Neither do I.","I measured the door. You'd fit.","Fashion week is coming. Pray for me."],
+ "snap":["Careful. I kick harder than I look.","Don't touch the fabric.","You're wrinkling my mood.","Back off, darling.","That's not your size."],
+ "come":["Come in. Don't step on the patterns.","Come here. Let me fix your collar.","Follow me. Quietly."],
+ "spin":["Turn. Like this. See the line?","Every seam in place.","Runway walk. Don't blink.","Pretty, right? I made it."],
+ "fortune":["My next collection? A secret.","Someday my name on a Paris label.","I dream in fabric.","Luck is just good tailoring."],
+ "dance":["Watch the hips. Pilates, darling.","Rhythm is just another pattern.","Faster. I can keep up.","This is how we move in Fukuoka.","Strong legs. Ten years of kicks.","Stop staring. Just dance with me.","Feel the beat in the seams.","One more song. Then I go back to work."]};
+ for(const k in MR){LINES[k]=MR[k];BV[k]=MR[k].map((_,i)=>'../sfx/midori/'+k+'_'+i+'.mp3')}
+ for(const k of Object.keys(SCN).concat(['shower']))if(k!='dance'){LINES[k]=LINES.word;BV[k]=BV.word}
+ NOANS.away.forEach(a=>a[1]=a[1].replace(/ [BS]\u201d/,' M\u201d'))}
+// 메이파커 대사(2026-12-18 메이7): tools/voice/may_lines.py의 R(목소리 sfx/maypark/<키>_<번호>.mp3). 쓰는 규칙은 미도리와 같음
+if(MAY){const MR={"word": ["Hi. I'm May. Sorry, I just got off a night shift.", "Oh! I'm still in my scrubs. Don't look.", "My glasses fogged up. Is it hot in here, or is it you?", "I made tea. It helps me relax. Among other things.", "Late? Nurses don't sleep. We just rest our eyes.", "You look tired. Let me check your pulse. Oh, it's fast.", "I fell asleep reading. I'm a heavy sleeper. Usually.", "Tonight I'm dealing cards. I'm very good with my hands.", "I was hoping you'd knock. I mean, I wasn't busy.", "May. Like the month. Things bloom in May.", "Shh. My neighbor's a light sleeper.", "Come by anytime. For a checkup, I mean."], "snap": ["Hey. Doctor's orders: hands where I can see them.", "Patience. I haven't washed my hands yet.", "Easy. I give shots for a living.", "Excuse me? That's not on the chart.", "Oh! Was that an accident?"], "come": ["Come in. Take your shoes off. Just the shoes.", "This way. Don't worry, I'm a professional.", "Come here. Let me look at you. Medically."], "spin": ["New dress. Too short? It shrank. Probably.", "One spin. For your blood pressure.", "Is the back okay? I can't see it.", "Ta-da. You looked. I saw that."], "fortune": ["Lucky night. I can feel it in my pulse.", "Make a wish. I'm good at keeping secrets.", "Good things come in May. Just saying.", "The cards say you'll stay a while."], "dance": ["I'm not a good dancer. I just move my hips.", "Follow my lead. I'm used to giving instructions.", "Don't look at my feet. Wait, where are you looking?", "Mm. This song makes me warm.", "Faster? Your heart rate can handle it.", "My glasses keep slipping. Hold them? Gently.", "One more song. For your health.", "Dance closer. It's good for circulation."]};
+ for(const k in MR){LINES[k]=MR[k];BV[k]=MR[k].map((_,i)=>'../sfx/maypark/'+k+'_'+i+'.mp3')}
+ for(const k of Object.keys(SCN).concat(['shower']))if(k!='dance'){LINES[k]=LINES.word;BV[k]=BV.word}
+ NOANS.away.forEach(a=>a[1]=a[1].replace(/ [BSM]\u201d/,' May\u201d'))}
 const VP=(k,i)=>BESS?BV[k][i]:'voice/'+k+'_'+i+'.mp3';
 const W8=[['word',.40],['fortune',.20],['spin',.12],['snap',.13],['silent',.10],['come',.05]];   // 2026-12-05 미래 암시(fortune) 추가
 const roll=()=>{if(/[?&]spin/.test(location.search))return 'spin';{const m=location.search.match(/[?&]kind=(\w+)/);if(m&&LINES[m[1]]||m&&m[1]=='silent')return m[1]}if(ROOM.mode=='shower'&&ROOM.wasOn)return 'shower';if(ROOM.sc)return ROOM.sc;   // 샤워 소리 중에 노크하면 물 끄고 나와서 샤워 대사
@@ -937,6 +957,54 @@ GEST.bhip=()=>new Promise(res=>{if(!K.BB||!window.__shakeInit3){res();return}con
  const L=lay({w:1,post:(_,now,t)=>{if(st==null)st=t;const u=t-st;if(u<TOT){w.hst=u;w.hs=TOT-u}else w.hs=0;
   K.g.rotation.y=r0+Math.PI*(sm((u-TURN[0])/(TURN[1]-TURN[0]))+sm((u-TOT)/BK));ks(KO,w,1/30);
   if(u>=TOT+BK){LAY.delete(L);K.g.rotation.y=r0;if(K.cover)K.cover(false);res()}}})});
+// 어깨털기(2026-12-17 룸1009호12, 사용자 "어깨털기춤도 추가" → 케이·베스·세리나): 댄스 게임 dance/moves.js shimmy B(팔 벌리고)를 그대로 씀.
+//  6가지 값 speed 1.4~1.7·bounce·sway·drop·twist·flow 0~1 무작위, 골반 반동 rc A~D(1·1.8·2.6·3.4) 무작위(댄스 게임과 같음). 시험 ?sp={"rc":1,...}, ?dbg면 window.__SP
+GEST.shim=()=>new Promise(res=>{if(!K.BB||!window.Moves||!K.pel0){res();return}const BB=K.BB,g2=K.g,r2=x=>Math.round(x*100)/100,R=Math.random;
+ const P={speed:r2(1.4+.3*R()),bounce:r2(R()),sway:r2(R()),drop:r2(R()),twist:r2(R()),flow:r2(R()),rc:[1,1.8,2.6,3.4][R()*4|0]};try{Object.assign(P,JSON.parse(new URLSearchParams(location.search).get('sp')||'{}'))}catch(e){}
+ if(/[?&]dbg/.test(location.search))window.__SP=P;if(K.bw)K.bw(true);if(K.cover)K.cover(true);
+ const TOT=10,y0=g2.position.y,KO={B:BB,px:K.pel0.x,py:K.pel0.y,root:g2,y0,heel:K.heel?{foot:K.heel.foot,toe:K.heel.toe,lift:0}:null};let st=null;
+ const L=lay({w:1,post:(_,now,t)=>{if(st==null)st=t;const u=t-st;if(u<TOT)Moves.pose(KO,u,P,'shimmy','B',TOT);else{LAY.delete(L);g2.position.y=y0;if(K.cover)K.cover(false);res()}}})});
+// 가슴 모션(2026-12-17 룸1009호12, 사용자 "세리나가 릴스에서 했던 자기 가슴 안 작다고 보여주는 모션" → 케이·베스·세리나, 첫 인사·대사·춤에서 무작위):
+//  릴스3(세리나케이 세션 reel_serena_kay3.js) 첫 대사 "Were you just looking at my boobs? My boobs aren't small."(목소리 voice/boob_<인물>.mp3, 인물 목소리·빠르기 그대로)
+//  앞 문장엔 한 손 허리·고개 갸웃, 뒤 문장에서 두 손으로 옷깃을 잡고 가슴을 내밀며 벌림. 세리나 코트는 앞자락을 실제로 벌림(coat_open.js), 다른 옷은 옷깃만 잡고 벌리는 시늉
+const BOOB={L:{"maypark":["Small? As a nurse, I'd say they're perfectly healthy.", "My eyes are up here. Clinically speaking.", "Not small. Just the right size for a stethoscope.", "You're staring. Is that a medical question?", "Petite is cute. Ask any doctor.", "Size isn't everything. Trust me, I've seen a lot."],"midori":["Custom fit. Not small, darling.", "I design for curves like these.", "Tailored by me. Measured by you, apparently.", "Ten years of kickboxing. These survived every round.", "Even my mannequins are jealous.", "Small? Check my size chart."],"kay": ["Eyes up here. ...Fine, look. Not small, right?", "Small? Please. Take a good look.", "You stared, so let's settle it. They're not small.", "Don't make that face. They're bigger than you think.", "Black coffee, bad mood. And no, they're not small."], "bess": ["A princess doesn't do small. Behold.", "Mother said a lady never shows. Mother isn't here.", "Royal permission granted. You may look.", "Small? How dare you. Look properly.", "If this goes online, I'm viral by morning.", "Even the crown jewels aren't this impressive."], "serena": ["I forgot a lot of things. Not how big these are.", "My spells fail. These never do.", "Lost my memory, not my curves.", "Don't tell K I showed you first.", "Bigger than a bagel. Want proof?"]},p:.2,pb:.15,ok:()=>true,   // 미도리도 넣음(2026-12-17 사용자 선택 3)
+ big:()=>BESS&&!SER&&!MDR&&!MAY&&BFIT_=='dress',   // 베스 큰 드레스: 엉덩이 내밀기가 치마에 가려 대신 다른 동작(2026-12-17 사용자 선택 2)
+   // 대사: 인물 성격에 맞춘 여러 줄 무작위(2026-12-17 룸1009호13 사용자 "릴스 대사 빼고 전부 랜덤", 목소리 voice/boob_<인물>_<번호>.mp3). p: 대사 때 나올 확률
+ pick(){const n=SER?'serena':MAY?'maypark':MDR?'midori':BESS?'bess':'kay',A=this.L[n],last=+LS.get('boobi',-1);let i=Math.random()*A.length|0;if(A.length>1&&i==last)i=(i+1)%A.length;LS.set('boobi',i);return {v:'voice/boob_'+n+'_'+i+'.mp3',t:A[i]}}};   // 바로 앞 줄은 연달아 안 나옴
+const COPN={robe:{Y0:3.3,Y1:4,Y2:5.4,Y3:6,HX:2,HH:0,HZ:.2,Z0:-.6,Z1:.2,W0:.6,W1:1.6,MAX:67.5,SLIDE:0,KZ:1,CUT:1,GY:4.6},pajama:{Y0:3,Y1:3.8,Y2:5,Y3:5.6,HX:2,HH:0,HZ:.2,Z0:-.6,Z1:.2,W0:.9,W1:2,MAX:67.5,SLIDE:0,KZ:1,GY:4.55},
+ jk:{JK:1,Y0:3,Y1:3.8,Y2:5,Y3:5.6,HX:2,HH:0,HZ:.2,Z0:-.6,Z1:.2,W0:.9,W1:2,MAX:window.JKM??65,SLIDE:0,KZ:1,GY:4.55},sh:{CUT:1},   // 재킷(jacket·offjk·bsjacket)만 벌리고 안의 셔츠는 그대로 보임(2026-12-17 사용자 "재킷도 양옆으로 벌려서" → "가슴은 말고 셔츠가 보이게"). JK: 옷 속 몸 면 안 보임. 너비 후보 시험값 JKM
+ tee:{lift:1,part:'tee',H:window.TLH??4.9,BZ:.05,SX:1.35,HO:[.075,-.03,.03],Z0:-1.2,Z1:.3}};   // 티셔츠 끌어올리기(cloth_open.js liftPrep, 2026-12-17 룸1009호13): 밑단을 높이 H까지 모아 올림, 손은 밑단 쥠(SX 옆 자리). 시험값 TLH   // 케이 가운·잠옷 벌리기 값(cloth_open.js). 너비 MAX 67.5° = 후보 D 45°의 1.5배(2026-12-17 사용자 "양쪽으로 1.5배 더"). 시험값 window.COPEN={MAX,SLIDE,...}
+GEST.boob=d=>{d=d||4200;const H=H100,FI=FI100,F=F100,a=Math.max(900,d*.42),op={o:0},T0=performance.now();
+ const PM=n=>(K.wornM&&!BESS&&K.wornM.find(x=>x.userData.part===n))||(BESS&&K.baseMs&&K.baseMs[n]&&K.baseMs[n][0])||null,JP=['jacket','offjk','bsjacket'].find(PM);   // PM: 지금 입은 옷에서 그 이름 조각
+ let CF=!BESS?COPN[K.wornShape]:null,cw=window.ClothOpen&&CF&&K.wornM&&(K.wornM.find(x=>x.userData.part===(CF.part||K.wornShape))||K.wornM[0]);let XT=[];
+ if(!cw&&JP&&window.ClothOpen){CF=Object.assign({},COPN.jk);cw=PM(JP);XT=[].map(PM).filter(Boolean).map(me=>me.userData.copen||(me.userData.copen=ClothOpen.prep(me,me.skeleton.bones.map(b=>b.name),Object.assign({},COPN.jk,COPN.sh))));for(const X of XT)Object.assign(X.O,COPN.jk,COPN.sh,window.COPEN||{})}window.__XT=XT;let CC=null;if(cw){const me=cw;CC=me.userData.copen||(me.userData.copen=CF.lift?ClothOpen.liftPrep(me,Object.assign({},CF)):ClothOpen.prep(me,me.skeleton.bones.map(b=>b.name),Object.assign({},CF)));Object.assign(CC.O,CF,window.COPEN||{});
+  CC.ei=CF.lift?{'1':ClothOpen.hem(CC,1,CF.SX),'-1':ClothOpen.hem(CC,-1,CF.SX)}:{'1':ClothOpen.edge(CC,1,CC.O.GY),'-1':ClothOpen.edge(CC,-1,CC.O.GY)};window.__CC=CC}
+ const coat=(SER&&BFIT_=='coat'&&window.CoatOpen)||!!CC;
+ let L=null;if(CC){let xq=-1;L=lay({w:1,post:()=>{const u=performance.now()-T0,s=x=>x<=0?0:x>=1?1:x*x*(3-2*x),o=window.COPEN_HOLD??(s((u-a-450)/750)*(1-s((u-(a+2700))/650)));if(Math.abs(o-op.o)>.002||o===0&&op.o||window.COPEN_HOLD!=null){op.o=o;if(CC.lift){ClothOpen.liftSet(CC,o);const yt=o>.02?Math.round((CC.ymin+(CC.O.H-.05-CC.ymin)*o)*20)/20:0;if(yt!==xq&&K.bodyFull){xq=yt;K.bodyFull(yt?9:0,CC.ymin-.2,yt)}}else{ClothOpen.set(CC,o);for(const X of XT)ClothOpen.set(X,o);
+  const O=CC.O,xm=o>.02?Math.round(((O.UR??1.4)*Math.sin(o*O.MAX*Math.PI/180)+(O.UA??.05))*20)/20:0;if(xm!==xq&&K.bodyFull&&!O.JK){xq=xm;K.bodyFull(xm,O.Y0,O.Y2)}}}
+  {const T=THREE,v=new T.Vector3(),sp=K.BB.spine_03.getWorldPosition(new T.Vector3()),qi=K.g.getWorldQuaternion(new T.Quaternion()).invert(),HO=window.BHO||CC.O.HO||[.13,-.035,.02];   // 손목 목표 = 자락 끝 + 바깥 13cm(사용자 "양손 더 바깥쪽으로 해야 옷깃 잡힘" 3.5cm 더)·아래 3.5cm·앞 2cm(쥐는 자리가 손목보다 7.5cm 안쪽·3cm 위라서, 2026-12-17 재어 맞춤. 사용자 "벌린 후 손을 좀 더 양쪽으로" 2cm 더). 시험값 BHO, 바로잡기 켜기 BCR
+   /* near: 손이 자락 끝 9cm 안에 왔을 때만 바로잡음(허리에 있을 때 쌓이지 않게) */const loc=n=>K.BB[n].getWorldPosition(new T.Vector3()).sub(sp).applyQuaternion(qi),CR=CC.cr||(CC.cr={'1':[0,0,0],'-1':[0,0,0]});   // CR: 손 쥐는 자리(엄지 끝·가운뎃손가락)가 자락 끝에 오도록 손목 목표를 매 순간 조금씩 바로잡은 양
+   for(const sd of [1,-1]){const ei=CC.ei[sd];if(ei<0)continue;ClothOpen.world(CC,ei,v).sub(sp).applyQuaternion(qi);const sn=sd>0?'l':'r',pc=loc('thumb_03_'+sn).add(loc('middle_01_'+sn)).add(loc('middle_03_'+sn)).multiplyScalar(1/3),c=CR[sd],e=EG[sd],ed=[v.x+sd*HO[0],v.y+HO[1],v.z+HO[2]],er=[ed[0]-pc.x,ed[1]-pc.y,ed[2]-pc.z];
+    const near=!!window.BCR&&Math.hypot(...er)<.09;for(let j=0;j<3;j++){if(near)c[j]=Math.max(-.07,Math.min(.07,c[j]+er[j]*.2));e[j]=ed[j]+c[j]}}}}})}   // 벌린 각도만큼 가운데 몸 면 보이기(UR 앞자락 반지름, UA 여유)
+ else if(coat){const C=window.CoatOpen;if(!K._coatP){let sk=null;K.g.traverse(o=>{if(o.isSkinnedMesh&&o.geometry.attributes.position.count===2104)sk=o.skeleton});const Pc={K:{root:K.g,M:{bones:sk?sk.bones.map(b=>({name:b.name})):[]}}};if(C.prep(Pc))K._coatP=Pc}
+  L=lay({w:1,post:()=>{const u=performance.now()-T0,s=x=>x<=0?0:x>=1?1:x*x*(3-2*x),o=s((u-a-450)/750)*(1-s((u-(a+2700))/650));if(K._coatP&&(Math.abs(o-op.o)>.002||o===0&&op.o)){op.o=o;C.set(K._coatP,o)}}})}
+ const g=(x,y,z)=>[x,y,z],GV=window.BGR||(coat?[.13,.09,.14]:[.1,.1,.13]),OV=window.BOP||(coat?[.27,.07,.13]:[.16,.09,.13]),EG={'1':g(GV[0],GV[1],GV[2]),'-1':g(-GV[0],GV[1],GV[2])},GR=s=>CC?['spine_03',EG[s],[s,-1,-.4]]:['spine_03',g(s*GV[0],GV[1],GV[2]),[s,-1,-.4]],OP=s=>CC?['spine_03',EG[s],[s,-.8,-.6]]:['spine_03',g(s*OV[0],OV[1],OV[2]),[s,-.8,-.6]],GF={f:[55,65,75,80],t:35};   // 손목 자리(손가락이 안쪽으로 뻗어 깃 끝을 쥠). 코트는 깃 끝을 따라 크게 벌리고, 다른 옷은 옷깃만 살짝 당김. 시험값 BGR·BOP
+ return play100({k:[{t:500,ik:{l:H.hipL},p:{handL:FI.soft,head:[2,0,8],spine:[0,0,3]},h:Math.max(0,a-500)},
+  {t:450,ik:{r:GR(-1),l:GR(1)},p:{handR:GF,handL:GF,head:[4,0,0],spine:[-4,0,0]},h:0},
+  {t:750,ik:{r:OP(-1),l:OP(1)},p:{head:[7,0,0],spine:[-9,0,0]},h:1500},   /* 고개는 들지 않고 앞을 봄: 윗몸을 젖힌 만큼 고개를 숙여 되돌림(2026-12-17 사용자 "고개를 너무 들지 말고", "가슴 보여주기에서 고개를 다 너무 들고 있다") */
+  {t:650,ik:{},p:{head:[0,0,0],spine:[0,0,0]},h:200}]},0).finally(()=>{if(L)LAY.delete(L);if(CC){if(CC.lift)ClothOpen.liftSet(CC,0);else ClothOpen.set(CC,0);for(const X of XT)ClothOpen.set(X,0);if(K.bodyFull)K.bodyFull(0)}else if(coat&&K._coatP)window.CoatOpen.set(K._coatP,0)})};
+// 뒤돌아 엉덩이 내밀기(2026-12-17 룸1009호13, 사용자 "뒤돌아서 drop을 내려서 엉덩이를 내밀고 보여줄 수 있는지" → 후보 A~D, ?g=bshow&bv=A~D로 시험):
+//  뒤돌기 → 무릎 굽혀 내려앉으며(DROP) 골반을 뒤로 숙여 엉덩이를 내밂 → 어깨 너머로 돌아봄 → 일어나 다시 돌아섬
+const BSV={A:{p:{knee:12,hipPitch:18,spineLow:-15,spine:[2,0,0],dz:.06},ik:'hip'},B:{p:{knee:30,hipPitch:34,spineLow:-27,spine:[6,0,0],dz:.09},ik:'knee'},
+ C:{p:{knee:26,hipPitch:26,spineLow:-20,spine:[4,0,0],dz:.08},ik:'slap'},D:{p:{knee:30,hipPitch:34,spineLow:-27,spine:[6,0,0],dz:.09},ik:'knee',bob:1}};   // 골반만 숙여 엉덩이를 내밀고 허리 아랫마디(spineLow)로 윗몸을 세움(2026-12-17 사용자 "허리를 너무 숙이지 말고 엉덩이만 내밀고 상체는 조금 세운다")
+GEST.bshow=d=>{d=Math.max(d||4000,4200);const H=H100,FI=FI100,v=BSV[(location.search.match(/[?&]bv=([A-D])/)||[])[1]||window.BSHOW||'C']   /* C 한 손 엉덩이 짚기(2026-12-17 사용자 선택) */,
+ KN=s=>['thigh_'+(s>0?'l':'r'),[s*.03,-.2,.09],[s,-.2,-1]],   /* 허벅지 가운데 앞(윗몸을 세워서 무릎까지 안 닿음) */IK=v.ik=='hip'?{l:H.hipL,r:H.hipR}:v.ik=='knee'?{l:KN(1),r:KN(-1)}:{l:KN(1),r:['pelvis',[-.09,-.07,-.16],[-1,.4,.5]]},
+ hold=Math.max(2200,d-2600),w=2.2,HD=window.BSH||[-6,-50,0],SPT=window.BST??-14;   // HD 고개(어깨 너머로 돌아봄), SPT 윗몸 비틀기(도, 카메라 쪽). 시험값 BSH·BST
+ return play100({k:[{t:900,ry:window.BSR??155,p:{head:[0,0,0]},h:150},   /* 155도: 비스듬한 뒷모습이라 내민 엉덩이 옆선이 보임 */
+  {t:750,ry:window.BSR??155,ik:IK,gz:window.BSZ??-.35,p:Object.assign({},v.p,{spine:[v.p.spine[0],SPT,0],head:HD,handL:FI.soft,handR:FI.soft}),h:hold},
+  {t:650,ry:window.BSR??155,ik:{},gz:0,p:{knee:0,hipPitch:0,spineLow:0,spine:[0,0,0],dz:0,head:[0,0,0]},h:100},
+  {t:900,ry:0,h:0}],
+  o:v.bob?(t=>({hipPitch:7*Math.sin(Math.PI*2*w*t),knee:5*(1+Math.sin(Math.PI*2*w*t))})):undefined,ow:v.bob?[1,1]:undefined},0)};
 // 베스 웨이브 춤(2026-12-13 댄스1, 사용자 후보 A~D 중 D): 두 손 머리 쓸어 올린 채 가슴→허리→골반 물결 + 골반 원, 끝은 허리 손(약 10초). 방 음악 dance일 때 엉덩이춤과 반반(?g=bwave로 고정)
 GEST.bwave=()=>{if(K.bw)K.bw(false);K.acl=window.BACL||[-30,.35,28];const H=H100,FI=FI100,F=F100,at=(h,d)=>[h[0],h[1].map((v,i)=>v+(d?d[i]:0)),h[2]],sn=(f,t,p=0)=>Math.sin(Math.PI*2*(f*t+p)),w=.7;
  return play100({k:[{t:900,ik:{r:['head',[-.12,.08,-.03],[-1,-.3,.4]],l:['head',[.12,.08,-.03],[1,-.3,.4]]},p:{handR:FI.soft,handL:FI.soft,head:[-4,0,0]},f:F.dreamy,h:200},   /* 손은 얼굴 앞을 지나지 않고 머리 옆으로 올라감 */
@@ -958,9 +1026,13 @@ async function meet(kind,idx,bufP){
  const qs=new URLSearchParams(location.search),two=(kind=='fortune'||(kind=='word'&&fortuneOK()))&&!BESS&&(qs.has('two')||Math.random()<.3),k2=kind=='word'?'fortune':'word';   // 미래 암시를 이미 했으면 두 번째 마디(미래 암시)도 없음
  if(kind=='fortune'||(two&&k2=='fortune'))LS.set('fortuneDay',today());
  let i2=0,b2P=null,aI=0,aP=null;if(two){i2=LINES[k2].indexOf(pick(k2,LINES[k2]));b2P=buf(VP(k2,i2));aI=Math.floor(Math.random()*AND.length);aP=buf('voice/and_'+aI+'.mp3')}
- const b=await bufP,text=LINES[kind][idx],dur=b?b.duration*1000:1500+text.length*45;
- sub.textContent=text;sub.classList.toggle('fut',kind=='fortune');sub.classList.add('on');K.talk=performance.now()+dur;playBuf(b);FACE.to(kind);
- const g=kind=='word'?(qs.get('g')||(Math.random()<.5?'hip':pickG('word'))):kind=='shower'?'hip':BESS&&kind=='dance'?(qs.get('g')||(SER||Math.random()<.5?'bhip':'bwave')):SCN[kind]?SCN[kind].g:kind;
+ // 고르기(2026-12-17 룸1009호12): 춤 = 케이·세리나 엉덩이춤·어깨털기·가슴 모션, 베스 + 웨이브(미도리는 예전대로). 춤 아닌 대사(첫 인사 포함) = BOOB.p 확률로 가슴 모션
+ let g=qs.get('g');if(!g){const R=Math.random;if(kind=='dance'){const DL=BESS&&!SER?['bhip','bwave','shim','boob','bshow']:['bhip','shim','boob','bshow'];g=DL[R()*DL.length|0]}
+  else if(kind!='dance'&&kind!='shower'&&kind!='come'&&BOOB.ok()){const r=R();if(r<BOOB.p)g='boob';else if(r<BOOB.p+BOOB.pb)g='bshow'}
+  if(g=='bshow'&&BOOB.big())g=kind=='dance'?'shim':'boob'}   // 엉덩이 내밀기도 같은 방식(2026-12-17 사용자 선택 1: 첫 인사·대사·춤 무작위, 케이·베스·세리나)
+ if(!g)g=kind=='word'?(Math.random()<.5?'hip':pickG('word')):kind=='shower'?'hip':BESS&&kind=='dance'?(SER||Math.random()<.5?'bhip':'bwave'):SCN[kind]?SCN[kind].g:kind;
+ let b=await bufP,text=LINES[kind][idx];if(g=='boob'){const BP=BOOB.pick(),bb=await buf(BP.v);if(bb){b=bb;text=BP.t}}const dur=b?b.duration*1000:1500+text.length*45;
+ sub.textContent=text;sub.classList.toggle('fut',kind=='fortune'&&g!='boob');sub.classList.add('on');K.talk=performance.now()+dur;playBuf(b);FACE.to(kind);
  const gp=(GEST[g]||GEST.hip)(dur);if(kind=='word'&&g=='hip'&&!two&&Math.random()<.5)setTimeout(shift,dur*.6);
  await Promise.all([gp,wait(dur+(two?500:1400))]);
  if(two){const ab=await aP,ad=ab?ab.duration*1000:900;sub.textContent=AND[aI];sub.classList.remove('fut');K.talk=performance.now()+ad;playBuf(ab);await wait(ad+150);

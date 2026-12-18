@@ -38,6 +38,16 @@ def fill(P):
             H.append((xi,zi))
         H=np.array(H); zh=np.interp(P[tgt,0],H[:,0],H[:,1])
         Q[tgt,2]=np.maximum(P[tgt,2],zh)
+    # DRAPE>0: 가슴 밑으로 옷이 늘어지게(세로 단면도 메움). 위에서 아래로 내려가며 z가 DRAPE 기울기보다 빨리 줄지 않게(2026-12-17 K 가슴 F: 가슴 밑 티가 움푹 파이던 것)
+    ds=E('DRAPE',0)
+    if ds>0:
+        tk2=trunk&(P[:,2]>0)&(P[:,1]>E('DY0',2.4))&(P[:,1]<E('FY1',5.3))&(np.abs(P[:,0])<E('FX',1.9))
+        xb=np.round(P[:,0]/0.05).astype(int)
+        for b_ in np.unique(xb[tk2]):
+            sel=np.nonzero(tk2&(xb==b_))[0]; sel=sel[np.argsort(-P[sel,1])]; zr=-1e9; yp=None
+            for i in sel:
+                if yp is not None: zr-=ds*(yp-P[i,1])
+                zr=max(zr,Q[i,2]); Q[i,2]=zr; yp=P[i,1]
     return Q
 trunk=~Bs.isarm&~Bs.ishead
 D=(fill(P1)-fill(P0)) if E('FILL',1)>0 else P1-P0; K=int(E('K',8)); tr0=cKDTree(P0)
@@ -54,7 +64,7 @@ bi=[i for i,n in enumerate(Bn.bn) if n.startswith('breast_')]
 CL=E('CL',0.015)   # 밀어낼 때 최소 틈
 tot=0
 for m in O['meshes']:
-    G=np.array(m['pos'],float); n0=len(G)
+    flat=not isinstance(m['pos'][0],list); G=np.array(m['pos'],float).reshape(-1,3); n0=len(G)   # pos가 납작한 줄인 옷도 있음(2026-12-17)
     dist,j=tr0.query(G,K); w=1/(dist+1e-3)**2; w/=w.sum(1,keepdims=True)
     dG=(D[j]*w[...,None]).sum(1)
     # 가장 가까운 몸 점과의 원래 틈(법선 방향)
@@ -70,6 +80,13 @@ for m in O['meshes']:
     G2=G+dG
     mv=np.linalg.norm(dG,axis=1)>1e-4
     tr1=cKDTree(P1)
+    if E('PUSHVIS',0)>0 and 'hide' in O:   # 옷이 가린(지운) 몸 면의 점에는 밀어내지 않음 — 가린 살에 밀리면 옷이 움푹 파임(2026-12-17 K 가슴 F)
+        h=O['hide']; kill=np.zeros(len(F),bool)
+        for i in range(0,len(h),2): kill[h[i]:h[i]+h[i+1]]=True
+        vis=np.zeros(len(P1),bool); vis[F[~kill].ravel()]=True; vi_=np.nonzero(vis)[0]; tr1v=cKDTree(P1[vi_])
+        class _T:
+            def query(self,X): d_,j_=tr1v.query(X); return d_,vi_[j_]
+        tr1=_T()
     push=np.zeros(len(G),bool)
     for it in range(3 if E('PUSH',1)>0 else 0):   # PUSH=0: 밀어내기 끔(영상용 몸은 티 속에 살이 없어 필요 없고 주름만 생김)
         _,jn=tr1.query(G2); off=((G2-P1[jn])*N1[jn]).sum(1)
@@ -79,7 +96,7 @@ for m in O['meshes']:
         mv|=push
     print(m['name'],'verts',n0,'moved',int(mv.sum()),'max',round(float(np.linalg.norm(G2-G,axis=1).max()),3),'pushed',int(push.sum()))
     tot+=int(mv.sum())
-    m['pos']=np.round(G2,5).tolist()
+    m['pos']=np.round(G2,5).ravel().tolist() if flat else np.round(G2,5).tolist()
     # 법선: 움직인 점만 다시
     if 'n' in m and mv.any():
         Fm=np.array(m['idx']).reshape(-1,3); fn=np.cross(G2[Fm[:,1]]-G2[Fm[:,0]],G2[Fm[:,2]]-G2[Fm[:,0]])

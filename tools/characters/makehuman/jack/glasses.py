@@ -10,6 +10,8 @@ LH = float(os.environ.get('GL_H', '0.34'))     # 렌즈 높이
 RIM = float(os.environ.get('GL_RIM', '0.034'))  # 테 굵기(반지름, 뿔테라 두껍게)
 TOP = float(os.environ.get('GL_TOP', '1.0'))  # 윗테만 더 굵게(뿔테 느낌)
 FZ = float(os.environ.get('GL_Z', '0.07'))     # 눈알 앞에서 띄우는 거리
+ROUND = os.environ.get('GL_ROUND') == '1'
+COL = [int(v) for v in os.environ.get('GL_COL', '24,19,17').split(',')]   # 테 색(기본 검정 뿔테)
 M = json.load(open(DST)); M['meshes'] = [m for m in M['meshes'] if m['name'] != 'glasses']
 G = lambda n: np.array([p for m in M['meshes'] if m['name'] == n for p in m['pos']])
 E = G('eyes'); B = G('body')
@@ -48,6 +50,7 @@ def rim(side):
         a = 2 * np.pi * k / N; ca, sa = np.cos(a), np.sin(a)
         # 둥근 사각형(초 타원), 위가 조금 넓고 아래로 갈수록 좁게
         x = np.sign(ca) * abs(ca) ** 0.45 * LW / 2 * (1 - 0.08 * max(0, -sa)); y = np.sign(sa) * abs(sa) ** 0.55 * LH / 2
+        if ROUND: x = ca * LW / 2; y = sa * LH / 2   # 동그란 안경(GL_ROUND=1, 메이 2026-12-17)
         z = -0.05 * (abs(x) / (LW / 2)) ** 2 * (1 if side * np.sign(x) > 0 else 0.3)   # 얼굴 둘레를 따라 바깥쪽이 뒤로
         out.append(c + [x, y, z])
     return out
@@ -67,7 +70,7 @@ for s in (1, -1):
         if len(near): p[0] = s * max(abs(p[0]), abs(near[:, 0]).max() + RIM * 1.3)
         path.append(p)
     tube(path, RIM * 0.7, False)
-Image.fromarray(np.clip(np.random.default_rng(1).normal(0, 4, (64, 64, 1)) + [24, 19, 17], 0, 255).astype(np.uint8)).save(os.path.join(os.path.dirname(DST) or '.', 'glasses.jpg'), quality=90)
+Image.fromarray(np.clip(np.random.default_rng(1).normal(0, 4, (64, 64, 1)) + COL, 0, 255).astype(np.uint8)).save(os.path.join(os.path.dirname(DST) or '.', 'glasses.jpg'), quality=90)
 n = len(pos)
 M['meshes'].append(dict(name='glasses', pos=np.round(pos, 4).tolist(), uv=uv, idx=idx, tex='glasses.jpg', alpha=False, order=0,
                         skinIndex=[head, 0, 0, 0] * n, skinWeight=[1, 0, 0, 0] * n))

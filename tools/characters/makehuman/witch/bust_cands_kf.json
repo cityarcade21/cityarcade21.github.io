@@ -1,0 +1,14 @@
+{
+ "B": {
+  "breast/female-young-averagemuscle-averageweight-maxcup-maxfirmness": 0.3,
+  "breast/female-young-averagemuscle-averageweight-averagecup-maxfirmness": 0.7
+ },
+ "C": {
+  "breast/female-young-averagemuscle-averageweight-maxcup-maxfirmness": 0.5,
+  "breast/female-young-averagemuscle-averageweight-averagecup-maxfirmness": 0.5
+ },
+ "D": {
+  "breast/female-young-averagemuscle-averageweight-maxcup-maxfirmness": 0.7,
+  "breast/female-young-averagemuscle-averageweight-averagecup-maxfirmness": 0.3
+ }
+}

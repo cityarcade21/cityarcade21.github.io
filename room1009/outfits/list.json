@@ -674,15 +674,6 @@
   "noHeel": true
  },
  {
-  "id": "mh23",
-  "shape": "mh/23",
-  "name": "기본 여성 속옷",
-  "tex": {
-   "mh23": "mh/mh23.jpg"
-  },
-  "noHeel": true
- },
- {
   "id": "mh26",
   "shape": "mh/26",
   "name": "기본 레깅스",
@@ -697,24 +688,6 @@
   "name": "기본 헐렁 바지",
   "tex": {
    "mh27": "mh/mh27.jpg"
-  },
-  "noHeel": true
- },
- {
-  "id": "mh132",
-  "shape": "mh/132",
-  "name": "분홍 팬티",
-  "tex": {
-   "mh132": "mh/mh132.png"
-  },
-  "noHeel": true
- },
- {
-  "id": "mh133",
-  "shape": "mh/133",
-  "name": "분홍 팬티 (내려 입음)",
-  "tex": {
-   "mh133": "mh/mh133.png"
   },
   "noHeel": true
  },

@@ -1,0 +1,10 @@
+{
+ "_": "K \uac00\uc2b4 F(2026-12-17 \uc0ac\uc6a9\uc790 \uc120\ud0dd): \uc61b \ubab8(room1009/outfits/base.json 021ffd4c\ud310, \uac00\uc2b4 \uc190\ub300\uae30 \uc804)\uc5d0 kmorph.py\ub85c \uc5b9\uc74c",
+ "targets": {
+  "breast/female-young-averagemuscle-averageweight-maxcup-maxfirmness": 0.3,
+  "breast/female-young-averagemuscle-averageweight-averagecup-maxfirmness": 0.7,
+  "breast/breast-dist-decr": 0.7,
+  "breast/breast-trans-up": 0.6,
+  "breast/breast-volume-vert-up": 0.4
+ }
+}
