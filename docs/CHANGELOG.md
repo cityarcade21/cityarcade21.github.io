@@ -1654,3 +1654,4 @@
 - 2026-12-18 가슴 스킬 4: 미도리 '모은 물방울' 시안 A~D(tools/midori_bust_drop.py, 베스 확정 방법을 미도리 body에 옮김), 선택 기다림
 - 2026-12-18 가슴 스킬 4: 미도리 시안 3차 — ideal.md 7·8(안쪽 경계 1.5~2cm, 옆으로 밀지 않고 안쪽 비탈만 낮춰 골) midori_bust_drop.py 7번째 인자 MED, 원래 법선을 돈 만큼만 돌림
 - 2026-12-18 가슴 스킬 4: 미도리 시안 4차 — 면 깎기 도구(midori_bust_drop.py) 지우고 가슴 스킬 2·3 방식(kmorph.py, breast-dist-incr .6/.8/1.0 + trans-up .2/.3/.4)으로 후보 B~D, 선택 기다림
+- 2026-12-18 가슴 스킬 4: 미도리 케이 모양 시안(kmorph.py: trans-up .6·vert-up .4·averagecup-maxfirmness .2~.4·dist-incr 0~.2·maxweight 0~.15, 케이와 나란히), kmorph.py 빈 조절값 건너뜀
