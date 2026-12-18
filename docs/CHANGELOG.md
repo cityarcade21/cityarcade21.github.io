@@ -1652,3 +1652,4 @@
 - 2026-12-18 미도리16: 댄스 미도리 머리 긴 머리·A 쪽머리(up1)·B 헝클(up2) 무작위(사용자 선택 1, dance/index.html MIDHAIR)
 - 배포 0.534: 미도리15·16 sleepy-hopper 7c9e2d69 (미도리 새 얼굴 D, under_game.json 삭제, 댄스 미도리 머리 무작위)
 - 2026-12-18 가슴 스킬 4: 미도리 '모은 물방울' 시안 A~D(tools/midori_bust_drop.py, 베스 확정 방법을 미도리 body에 옮김), 선택 기다림
+- 2026-12-18 가슴 스킬 4: 미도리 시안 3차 — ideal.md 7·8(안쪽 경계 1.5~2cm, 옆으로 밀지 않고 안쪽 비탈만 낮춰 골) midori_bust_drop.py 7번째 인자 MED, 원래 법선을 돈 만큼만 돌림

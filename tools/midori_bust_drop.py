@@ -5,7 +5,7 @@
 # 바뀐 점만 법선을 다시 계산함. 출력만 만듦(게임 파일에 쓸지는 사용자 선택 뒤).
 import json, sys, numpy as np
 src, dst = sys.argv[1], sys.argv[2]
-S, FL, L, D = map(float, sys.argv[3:7])
+S, FL, L, D = map(float, sys.argv[3:7]); MED = float(sys.argv[7]) if len(sys.argv) > 7 else 0
 BESS = np.array([0.0, 4.334, 1.754])   # 베스 꼭지(높이·앞)
 sm = lambda u: np.clip(u, 0, 1)**2*(3-2*np.clip(u, 0, 1))
 NIP = (0.4341, 0.6979)
@@ -38,6 +38,15 @@ def ops(P):
     vy = np.exp(-((P[:, 1]-t[1])/.55)**2)*sm((P[:, 2]-.4)/.5)
     mv = D*sm((t[0]-ax)/t[0])*vy*sm(ax/.25)
     P[:, 0] = sg*(ax-mv)
+    # 4 골 만들기(ideal.md 7·8: 안쪽 경계를 가운데선에서 1.5~2cm, 꼭지·봉우리는 그대로): 옆으로 밀지 않고,
+    #   가운데선 가까운 안쪽 비탈만 가슴뼈 앞면 높이 쪽으로 낮춤 → 안쪽 경계가 바깥으로 물러나고 자연스러운 골이 생김
+    if MED:
+        mid = P[np.abs(P[:, 0]) < .05]; yb = np.arange(t[1]-1.2, t[1]+1.2, .04)
+        zm = np.array([mid[(np.abs(mid[:, 1]-y) < .03)][:, 2].max() if (np.abs(mid[:, 1]-y) < .03).any() else np.nan for y in yb])
+        ok = ~np.isnan(zm); Zm = np.polyval(np.polyfit(yb[ok], zm[ok], 3), np.clip(P[:, 1], yb[0], yb[-1]))   # 가슴뼈 앞면을 매끈한 곡선으로
+        ax = np.abs(P[:, 0]); h = P[:, 2]-Zm
+        f = sm(1-ax/(t[0]*.85))*np.exp(-((P[:, 1]-(t[1]-.1))/.45)**2)*sm(h/.1)
+        P[:, 2] = np.where(h > 0, Zm+h*(1-MED*f), P[:, 2])
     return P
 
 def normals(P, I):
@@ -58,8 +67,13 @@ for m in M['meshes']:
     print('옮긴 점', int(mv.sum()), '최대 cm', round(float(np.linalg.norm(Q-P, axis=1).max())*10, 2))
     I = np.array(m['idx']).reshape(-1, 3)
     if 'n' in m:
-        N0 = np.array(m['n'], float).reshape(-1, 3); N1 = normals(Q, I); n = list(m['n'])
-        for i in np.where(mv)[0]: n[i*3:i*3+3] = [round(float(v), 4) for v in N1[i]]
+        # 원래 법선을 '모양이 돈 만큼'만 돌림(원래 법선 방식·좌우 방향을 그대로 지킴)
+        N0 = np.array(m['n'], float).reshape(-1, 3); Na = normals(P, I); Nb = normals(Q, I); n = list(m['n'])
+        for i in np.where(mv)[0]:
+            a, b, v = Na[i], Nb[i], N0[i]; k = np.cross(a, b); sn = np.linalg.norm(k); c = float(np.dot(a, b))
+            if sn > 1e-9:
+                k = k/sn; v = v*c+np.cross(k, v)*sn+k*np.dot(k, v)*(1-c)
+            n[i*3:i*3+3] = [round(float(x), 4) for x in v/np.linalg.norm(v)]
         m['n'] = n
     nest = isinstance(m['pos'][0], list); pos = m['pos'] if nest else [m['pos'][i*3:i*3+3] for i in range(len(P))]
     for i in np.where(mv)[0]: pos[i] = [round(float(v), 5) for v in Q[i]]   # 안 옮긴 점은 원래 값 그대로
