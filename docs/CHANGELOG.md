@@ -1656,3 +1656,4 @@
 - 2026-12-18 페이블36: Room1009 가슴 모션 옷 끌어올리기를 베스 롱티·미도리 목폴라에도(사용자 선택, 세리나 뺌). 옷 밑 몸 파일 chars/bess/longtee_under.json·chars/midori/turtleneck_under.json(tools/room1009/make_under.py), cloth_open.js ?v=2(V1·BACK·ROLL·CELL·REF), 미도리 목걸이도 같이 올라감
 - 2026-12-18 페이블36: 베스 롱티 끌어올리기는 뺌(사용자 "미도리 올리는 것만 배포, 베스는 원피스 말고 상의만 있는 걸로 다시 시도"), chars/bess/longtee_under.json 삭제. 베스 롱티판 코드는 커밋 fe0f131
 - 2026-12-18 페이블36: 베스 흰 크롭티+베이지 스키니진 한 벌 모델(chars/bess/croptee_game.json·croptee.jpg·croptee_under.json, tools/bess_croptee_bake.py) — Room1009 시험 ?char=bess&fit=croptee로만(무작위 세 벌에는 안 넣음), 가슴 모션 때 윗옷 끌어올림(COPN1.bess_croptee). 사용자 선택 "D 크롭티는 흰색 하의는 베이지색", 승인 전
+- 2026-12-18 룸1009옷끌어올리기2: Room1009 엉덩이 내밀기(bshow)에 치마 걷어 올리기(케이 치마 9종, SKL·cloth_open.js ANG, 허리 숙임 B, 자락 쥐는 손). 긴 옷(롱티·목폴라 원피스)·비키니 제외. 배포 요청 전
