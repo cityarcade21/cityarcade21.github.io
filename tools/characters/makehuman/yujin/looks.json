@@ -393,16 +393,18 @@
    "legs/measure-calf-circ-incr": 0
   },
   "B": {
-   "name": "모델형 → 보통 비율(2026-12-18 사용자 \"155가 왜이리 커보여\" \"보통 비율로 수정\": 다리 늘림 뺌, 머리 원래 크기)",
-   "macrodetails/universal-female-young-averagemuscle-maxweight": 0,
+   "name": "모델형 → 보통 비율(2026-12-18 사용자 \"155가 왜이리 커보여\" \"보통 비율로 수정\": 다리 늘림 뺌, 머리 원래 크기) / 살 붙임(사용자 \"조금 살 붙이기\"): 41.1kg, 31.5-22.6-22.1-35.5인치",
+   "macrodetails/universal-female-young-averagemuscle-maxweight": 1.0,
    "macrodetails/universal-female-young-maxmuscle-averageweight": 0,
-   "macrodetails/universal-female-young-averagemuscle-minweight": 0.55,
-   "torso/measure-waist-circ-decr": 0.9,
+   "macrodetails/universal-female-young-averagemuscle-minweight": 0.0,
+   "torso/measure-waist-circ-decr": 0.8,
    "legs/measure-thigh-circ-incr": 0,
    "legs/measure-calf-circ-incr": 0,
    "breast/breast-dist-decr": 0.7,
    "breast/breast-trans-up": 0.6,
-   "breast/breast-volume-vert-up": 0.4
+   "breast/breast-volume-vert-up": 0.4,
+   "torso/measure-hips-circ-incr": 0,
+   "torso/measure-hips-circ-decr": 0.45
   },
   "C": {
    "name": "날씬 글래머(가슴·골반 볼륨)",
