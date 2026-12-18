@@ -20,7 +20,9 @@ E = lambda k, d: float(os.environ.get(k, d))
 bodyof = lambda M: next(m for m in M['meshes'] if m['name'] == 'body')
 arr = lambda m: np.array(m['pos'], float).reshape(-1, 3)
 
-M0 = json.load(open(os.path.join(CH, 'midori_game.json')))
+OLD = os.environ.get('OLD')        # 시험: OLD=<반영 전 chars/midori 폴더> ONLY=옷파일,… SUF=꼬리표 → outfits/_<꼬리표><이름>으로만 씀. PUSH=0 밀어내기 끔, TIGHT=메시,… 몸 이동량 그대로
+SRCD = OLD or CH
+M0 = json.load(open(os.path.join(SRCD, 'midori_game.json')))
 if M0.get('KAYB'): print('이미 반영됨'); sys.exit(0)
 b0 = bodyof(M0); P0 = arr(b0); P1 = arr(bodyof(json.load(open(sys.argv[1])))); F = np.array(b0['idx']).reshape(-1, 3)
 D = P1 - P0; assert len(P0) == 14517 and np.isfinite(D).all()
@@ -51,6 +53,7 @@ def fill(P):
         H = np.array(H); Q[tgt, 2] = np.maximum(P[tgt, 2], np.interp(P[tgt, 0], H[:, 0], H[:, 1]))
     return Q
 DF = fill(P1) - fill(P0); tr0 = cKDTree(P0); tr1 = cKDTree(P1); N0 = weld_normals(F, P0); N1 = weld_normals(F, P1)
+PT = P1[trunk]; NT = N1[trunk]; trT = cKDTree(PT); LIFT = os.environ.get('LIFT', 'bktop').split(','); LIFT_OFF = E('LIFT_OFF', .02)
 def field(G, DD, K=8):
     d, j = tr0.query(G, K); w = 1 / (d + 1e-3) ** 2; w /= w.sum(1, keepdims=True); return (DD[j] * w[..., None]).sum(1)
 def smooth(m, G, dG, n):
@@ -68,7 +71,7 @@ def renorm(m, G, G2):
 def put(m, G2):
     G2 = np.round(G2, 5); m['pos'] = G2.tolist() if isinstance(m['pos'][0], list) else G2.ravel().tolist()
 
-FLESH = ('skin', 'crossSkin', 'under', 'eyes', 'brows', 'lashes')
+FLESH = ('skin', 'crossSkin', 'under', 'eyes', 'brows', 'lashes', 'bktop')     # bktop: 몸에 붙는 옷이라 몸 이동량 그대로(골 메움·밀어내기는 옆 끈을 더 찢음)
 def move_mesh(m):
     G = arr(m)
     if m['name'] == 'body':
@@ -77,12 +80,16 @@ def move_mesh(m):
             Nf = np.array(m['n'], float).reshape(-1, 3) + (weld_normals(F, G2) - weld_normals(F, G))
             m['n'] = np.round(Nf / (np.linalg.norm(Nf, axis=1)[:, None] + 1e-12), 4).ravel().tolist()
         put(m, G2); return 0.
-    if m['name'] in FLESH or m['name'].startswith('hair'):
+    if m['name'] in FLESH or m['name'].startswith('hair') or m['name'] in os.environ.get('TIGHT', '').split(','):
         dG = smooth(m, G, field(G, D), 3); G2 = G + dG
+        if m['name'] in LIFT:          # 살에 묻힌 얇은 옷(비키니 톱 옆 끈): 몸통 겉에서 LIFT_OFF만큼 띄움(팔 점은 빼고 잼), 띄운 양은 고르게
+            for _ in range(4):
+                _, j = trT.query(G2); off = ((G2 - PT[j]) * NT[j]).sum(1); need = np.where((off < LIFT_OFF) & (np.linalg.norm(G2 - PT[j], axis=1) < .3), LIFT_OFF - off, 0)
+                G2 = G2 + smooth(m, G2, need[:, None] * NT[j], 1) * 1.6
     else:
         dG = smooth(m, G, field(G, DF), int(E('SMN', 12))); G2 = G + dG
         d0, j = tr0.query(G); off0 = ((G - P0[j]) * N0[j]).sum(1); near = d0 < .5
-        for _ in range(3):
+        for _ in range(3 if E('PUSH', 1) else 0):
             _, j = tr1.query(G2); off = ((G2 - P1[j]) * N1[j]).sum(1); want = np.minimum(off0, .1)
             push = near & (off < want) & (np.linalg.norm(G2 - P1[j], axis=1) < .5); G2[push] += ((want - off)[push])[:, None] * N1[j][push]
     renorm(m, G, G2); put(m, G2); return float(np.linalg.norm(G2 - G, axis=1).max())
@@ -122,6 +129,7 @@ for n in list(BD):          # 좌우 같게(이동량도 거울)
 print('뼈 이동(단위) 가장 큰 것:', sorted(((round(float(np.linalg.norm(v[0])), 3), n) for n, v in BD.items()), reverse=True)[:6])
 
 files = sorted(glob.glob(CH + '/*_game.json')) + sorted(glob.glob(CH + '/outfits/*.json')) + [CH + '/turtleneck_under.json']
+if OLD: files = [OLD + '/outfits/' + n for n in os.environ['ONLY'].split(',')]
 for f in files:
     M = M0 if f.endswith('/midori_game.json') else json.load(open(f))
     if not isinstance(M, dict) or 'meshes' not in M or M.get('KAYB'): continue
@@ -131,4 +139,5 @@ for f in files:
             b['head'] = np.round(np.array(b['head']) + BD[b['name']][0], 5).tolist(); b['tail'] = np.round(np.array(b['tail']) + BD[b['name']][1], 5).tolist()
     M['KAYB'] = dict(at='2026-12-18', set='bust_kay_B.json', S=SET['kay_bust_S'])
     print(os.path.relpath(f, R), '옷 최대 이동 %.3f' % mx)
+    if OLD: f = CH + '/outfits/_' + os.environ.get('SUF', 'x') + os.path.basename(f)
     if not DRY: json.dump(M, open(f, 'w'), separators=(',', ':'))

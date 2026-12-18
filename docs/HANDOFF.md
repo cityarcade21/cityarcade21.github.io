@@ -20,7 +20,9 @@
 
 ## 가슴 스킬 4: 미도리 가슴 '케이 모양 B' 확정 (2026-12-18 21:15)
 - 브랜치 claude/practical-brahmagupta-bjxhtl 91fc5895(main 0.535 합침). 사용자 선택 B = `tools/characters/makehuman/midori/settings/bust_kay_B.json`: kmorph.py(몸통 체중 .15·어깨 좁힘 .5·밑가슴 +.3·허리 -.45) → `tools/midori_kay_bust.py <tmp> <출력> 0.9`(케이 가슴 솟은 살 ×0.9). 33.1-23.1-22.0-37.3인치, 꼭지 사이 16.9cm, 169cm
-- **게임 반영은 페이블34(session_01CejgdAFmXkR8VEVZMPnvVS, 사용자 요청으로 새로 엶)에 넘김**, git fetch로 확인. 처음엔 페이블33(session_01Cejgd9wVh9n7jEbcP1XAXo)에 넘기려 했으나 세션이 꺼져 있어 실패. 할 일: 모델 9개 body(모두 14,517점)에 두 단계 + 법선 다시, 어깨 바뀜 → 뼈 다시(bone_check.py), 옷 43벌(bust_game_outfit_move.py 방식), body_sizes.md, 세 화면 확인 후 배포 요청
+- **게임 반영 끝(페이블34, 2026-12-18)**: `tools/midori_kayB_apply.py`(머리말에 순서) — 기본 모델 하나에서 새 몸을 만들고(옷 입은 모델은 숨긴 면 때문에 midori_kay_bust.py가 깨짐) 점 번호로 9개 몸에 더함, 법선 다시, 옷은 가까운 몸 점 이동량(+골 메움·밀어내기), 뼈는 MakeHuman 관절 상자에 같은 조절값을 넣어 다시 계산. 파일에 KAYB 표시. `body_size.py midori` 33.1-23.1-22.0-37.3, bone_check 문제 없음, body_density_check 충분. CA배포에 배포 요청 보냄(들어갔는지는 git fetch origin main 후 CHANGELOG·실제 주소 chars/midori/midori_game.json의 KAYB 표시로)
+  - 본 것: 맨몸·옷 22벌 서 있는 자세 4방향(dance/_bust.html), 두 팔 든 자세 케이와 나란히(어깨 꺼짐 없음), 댄스 2장, Room1009 목폴라 앞·뒤. 카지노는 멀리서만 봄(가까이 못 감), 실제 주소는 배포 뒤 확인 남음
+  - 비키니 톱(bktop)은 몸 이동량 그대로 옮김(골 메움·밀어내기를 쓰면 옆 끈이 더 찢어짐). 옆 끈 찢어짐 자체는 반영 전부터 있던 것(팔 내린 자세에서 생김, 몸에 묻혀서가 아님 — 몸 겉으로 띄워도 그대로) → 고치려면 끈의 뼈 무게를 봐야 함. 반영 전부터 같던 흠: mh3440 등 쪽, 브라수트 깃 검은 조각, 바니걸 어깨 조각, 후드 목 점. 확인 안 한 것: mh3453 깃 검은 조각이 전부터인지. _bust.html에서 mh246은 그림 주소(chars/kay/outfits/mh246.png 404) 때문에 안 찍힘(사진 페이지 문제)
 
 ## 미도리 169cm·가슴 모양 (몸표준화3, 2026-12-18 20:15)
 - 브랜치 `claude/body-std-1` 3ddf5c7: 미도리 키 169.0cm(둘레 32.7-22.3-21.7-36.8 유지, 약 51kg), 머리 원래 크기, 목 +2cm·케이 굵기(`tools/midori_tall.py`, 사용자 확정), 피부 그림 B·C 중간 밝기(사용자 선택), 미도리15 새 얼굴 D 합침. **배포 요청 안 함** — 옷 입힌 모습·게임 화면(댄스·Room1009·카지노) 확인 전
