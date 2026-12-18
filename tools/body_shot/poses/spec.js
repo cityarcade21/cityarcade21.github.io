@@ -1,0 +1,6 @@
+const {person,CAM}=require('/home/user/cityarcade21.github.io/tools/characters/pose_shot.js');
+const full={y:9.5,z:39,ly:8,lz:0,fov:34},bust={y:12.6,z:18,ly:12.2,lz:0,fov:34},face={y:14,z:10.5,ly:13.9,lz:0,fov:34},knee={y:11,z:27,ly:10.3,lz:0,fov:34},low={y:3.5,z:36,ly:8.6,lz:0,fov:34},wide={y:10,z:46,ly:8,lz:0,fov:34},high={y:19,z:34,ly:8.5,lz:0,fov:34};
+const L=[['relaxed',0,full],['hiphand',25,full],['bothhips',-15,bust],['think',0,face],['lookfar',70,full],['behind',180,full],['wave',0,knee],['peace',10,bust],['salute',-20,knee],['point',-30,full],['shrug',0,knee],['walk',40,full],['jog',60,full],['sidestretch',10,full],['cool',-35,full],['bow',60,full],['ballet',-25,full],['disco',15,full],['laugh',0,bust],['relaxed',25,face]];
+const P=require('/home/user/cityarcade21.github.io/tools/characters/pose_lib.js').P;
+const X=[['chair',0,{y:9,z:38,ly:7,lz:0,fov:34}],['chaircross',30,{y:9,z:38,ly:7,lz:0,fov:34}],['chairchin',-20,{y:10,z:24,ly:9.5,lz:0,fov:34}],['kneel2',30,{y:8,z:34,ly:5,lz:0,fov:34}],['hop',0,{y:10,z:42,ly:9,lz:0,fov:34}],['starjump',0,{y:10.5,z:48,ly:9.5,lz:0,fov:34}]];
+const m=process.argv[2];console.log(JSON.stringify((m==='x'?X:L).map(([n,yaw,cam],i)=>({name:String(i+1+(m==='x'?20:0)).padStart(2,'0')+'_'+n,stage:'studio',people:[person('yujin',n,0,0,yaw)],props:P[n].seat?[{k:'bench',x:0,z:-.6,w:7,h:4.8}]:[],cam}))));
