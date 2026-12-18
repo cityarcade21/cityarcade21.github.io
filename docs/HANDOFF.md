@@ -15,6 +15,11 @@
   - 메이5가 해 본 것(효과 없음, 되돌림): idle.js load에 ClothFix.bessSmooth(M), group_photo.html 90줄 쇄골 올림을 댄스 AUTOCL과 같게((r-60)*.35, 최대 28도) — 사진이 안 바뀜(pose_lib ik 경로에서는 그 줄을 안 타는 듯)
   - 재현: 저장소를 심볼릭 링크로 복사한 폴더에서 chars/idle.js의 maypark file만 'maybare_game.json'으로 바꿔 서버 8802, 장면 [{name,stage:'park',people:[{id:'maypark',…pose_lib stretchup/wave/bigwave(tools/characters/pose_shot.js person())}],cam:{y:13.8,z:14,ly:13.8,lz:0,fov:34}}] → W=600 H=600 node tools/characters/scene_photo.js. 맨몸 사진은 스크래치에서만
   - 할 일: 사진 도구에서도 댄스처럼 팔 든 어깨가 둥글게(다른 인물도 같이 좋아지면 좋음). 다시 찍어 보내는 것은 메이6이나 사용자가 정함. 결과는 CHANGELOG·HANDOFF, 완료 메시지 안 보냄
+- **새로 넘겨받은 일(시작 안 함, 2026-12-18 16:30) — 댄스 메이 승무원복 바탕 치마가 쪼그릴 때 두 다리로 갈라짐**: 메이8(session_01CejgdBtr1EBKQqFSnr4tcC, 브랜치 claude/cool-cray-tt6nl8 커밋 543801d)이 넘김(세 번 고쳐도 안 풀림)
+  - 대상: chars/maypark/outfits/uni_dB.json·uni_nC.json의 'skirt' 메시(tools/may_uniform.py의 kal_set이 chars/maypark/outfits/kal.json에서 만듦). 원래 메이 승무원복(fit=kal_02)도 똑같이 갈라짐
+  - 메이8이 해 본 것(셋 다 갈라짐 그대로): ① 치마 무게를 골반 → 밑단으로 두 허벅지 평균, 가운데 좌우 반반(skirtw) ② 단면 볼록하게(skirtconvex) ③ 댄스 ClothFix.kayClothW·skirt()를 건너뛰게 keepW·pants 표시. ①② 코드는 남김, ③은 되돌림. dance/dance.js에 TUCK.uni_dB=['vest','sshirt','skirt'] 들어 있음
+  - 확인: dance/?t=2.5&c=maypark&fit=uni_dB&move=shimmy (뒤에서 보임, 쪼그린 자세). 스킬 skirt-fix 참고
+  - 할 일: 고친 뒤 tools/may_uniform.py 다시 돌리고 배포 요청까지. 완료 메시지 안 보냄, 결과는 CHANGELOG·HANDOFF
 - **배포 요청해 둔 것**: CA배포에 커밋 99a78f4c(케이 티, 미도리 머리 길이, mh26·mh138). 들어갔는지는 `git fetch origin main` 후 CHANGELOG, 실제 주소 chars/midori/midori_game.json의 hairLen 표시로 확인
 - **안 본 것**: 실제 주소 화면(베스·미도리·케이 전부 파일 표시만 봄), 미도리 목 0.9배의 댄스 두 팔 벌림·허리 손 자세, Room1009·카지노, 케이 티 본게임 걷기, 미도리 레깅스·스타킹 가까이 보기
 - **사용자 답 기다리는 질문**(32가 마지막에 물음, 답 없음 = 하지 않음. 사진 보낼 때 번호로 다시 물음): 1 배포 뒤 실제 주소에서 케이 티·미도리 목과 머리·베스 가슴 화면 확인 2 목폴라·셔츠 깃 윗단 들쭉날쭉(전부터 있던 것) 3 미도리 머리카락 틈 살 줄 4 메이 남은 작은 흠(승무원 셔츠 구멍, 후드 흰 줄, 물든 셔츠 매듭 끈, 구두 앞코 발가락) 5 전부 다 하기
