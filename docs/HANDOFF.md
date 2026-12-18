@@ -34,6 +34,7 @@
 - 사용자 "미도리 볼살이 너무 패인 느낌, 조금 채워서" → 미도리13 시안 2번 모두 "차이없음"(①은 귀밑만 커짐). 사용자 "페이블33세션에 요청"
 - 브랜치 `claude/sleepy-hopper-m7hfto`. 모델 chars/midori/midori_game.json(촘촘한 몸, 표정 morph 막 넣음 — 몸 pos만 바꾸면 morph 그대로). 해 본 도구 `tools/midori_cheek.py`(가우스로 바깥 밀기, 게임엔 안 넣음)
 - 치수: 눈 y6.57~6.79, 코끝 y6.37 z1.57, 입 y6.15~6.2, 턱 y6.0. y6.25~6.35에서 x.35→.55로 앞면 z가 1.15→.64로 급히 떨어짐(광대 밑 꺼짐 추정). 화장 그림자(body.jpg)·법선 탓일 수도
+- **페이블 세션(session_01CejgdApBgAzCC3gx8n4nYd)이 맡음(10:25)**: 원인 = 광대 밑 앞옆볼 5~7mm 꺼짐 + midori_cheek.py가 법선(n)을 안 고침. `tools/midori_cheek2.py <in> <out> <메움> <볼록>`로 후보 A(.6 0)·B(1 0)·C(1 .04)·D(1 .08) 시안 보냄(`dance/_cheek.html?c=midori&files=…&labs=…`), 사용자 선택 기다림. 고르면 midori_game.json과 미도리 몸이 든 옷 모델에 적용 후 배포 요청
 - 확인: `dance/_head.html?c=midori&file=midori_game.json&d=.3`. 시안은 줄=지금·A~D, 칸=정면·왼30·왼60·왼90·오른30·아래, 2배. 고른 뒤 적용·배포 요청
 
 ## 미도리12 → 미도리13 (2026-12-18 00:55)
