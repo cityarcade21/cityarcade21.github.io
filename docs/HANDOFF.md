@@ -11,6 +11,28 @@
 - 한 일 전체는 바로 아래 '몸표준화2'와 `docs/body_sizes.md`. 도구: `tools/body_fit.py`(치수 맞춤), `body_size.py`(재기), `body_overlap_hide.py`(맨몸 얼룩), `kay_foot_fix.py`(케이 맨발), `bust_ideal.py`(가슴 모양, 사용자 선택 A라 적용 안 함), `kay_bust_glow.py`(케이 가슴 밝기 B 적용함 — 다시 돌리지 말 것)
 - **사용자 답 없는 질문**(몸표준화2가 마지막에 물음, 답 없음 = 하지 않음. 필요하면 번호로 다시 물을 것): 1 배포가 올라오면 실제 주소에서 댄스·Room1009·카지노 확인(카지노의 미도리 앉은 모습은 아직 눈으로 못 봄, 본게임 걷기도 안 봄) 2 미도리 0.1인치 차이(32.7-22.3-21.7-36.8, 목표 32.6-22.4-21.6-36.8) 더 맞추기 3 전부
 - 사진 찍는 법: `tools/body_shot/prep.py` 머리말(표준 맨몸), 준비물 `pip install scipy`. 맨몸 사진은 스크래치에서 파일로만, 커밋 금지
+## 어려운 일은 이제 페이블 세션으로 (2026-12-18 18:40, 사용자 요청)
+- 사용자 "앞으로 어려운일 요청은 어려운일 아니고 페이블세션으로 요청합니다" → CLAUDE.md "모델 배정" 줄을 고침(사용자 지정 "페이블33" session_01Cejgd9wVh9n7jEbcP1XAXo — 2026-12-18 18:45 기준 보관 상태·저장소 연결 없음으로 나옴, 메시지를 받는지는 확인 안 함). "어려운 일 32"에는 더 보내지 않음. "어려운 일 33"은 열리지 않았음
+- 어려운 일 32가 손대지 않고 둔 일: 미도리 뺨 움푹 꺼짐(미도리14 session_01CejgdC5tmbUhai1YQYEYpJ이 넘김, 사용자가 멈춤 "저번에 했는데 사용량만 잡아먹고 못하던데" — 세 번 시도해 안 풀린 일, 원인 모름. 기록은 아래 '페이블33에 넘긴 일: 미도리 볼살')
+
+## 어려운 일 32 → "어려운 일 33" 인수인계 (2026-12-18 00:45)
+- 브랜치 `claude/hard-26-handoff`(main 0.518 합침). 32는 사용자 요청("어려운일33")으로 넘김. 말은 짧게, 크게 찍어 직접 본 것만 보고, 질문은 번호로
+- **32가 끝낸 것**(자세한 것은 바로 아래 구역의 굵은 줄들): 베스 가슴 36.2인치 게임 반영(실제 주소에 들어감, 파일 BUST36 표시로 확인) · 미도리 목 −2cm·굵기 0.90배(실제 주소에 들어감, NECKFIX 표시로 확인) · 케이 티셔츠 한 덩어리 B · 미도리 머리 길이 C · 미도리 레깅스·스타킹
+- **메이 팔 들 때 어깨 꺼짐(사진 도구) 고침 — 사용자 선택 B·메이에게만(2026-12-18 17:55): chars/idle.js WHO.maypark에 `acl:[10,.3,36]`, group_photo.html poseX가 W.acl을 읽음(없는 인물은 예전 그대로, 케이로 확인). 메이 사진 다시 찍기는 메이 세션이나 사용자가 정함. 아래는 찾은 과정**(어려운 일 32, 2026-12-18 17:45, 메이5 session_01CejgdCFrZDahBdHUD1wvFu가 넘김)**: 사용자 "메이 팔 올렸을 때 (어깨가) 깨진다"
+  - 원인: 사진 도구(tools/characters/group_photo.html poseX 90줄쯤)는 팔을 올릴 때 쇄골을 r/110×16도(최대 16도)만 올림. 팔 값 r은 수평 위 각도라 머리 위로 든 팔(r 80쯤)에서도 12도뿐 → 어깨 관절이 안 올라가 목~팔 사이 윗선이 꺼짐. 메이5가 비교한 댄스 화면(t=0.1)은 팔을 옆으로만 벌린 자세라 비교가 안 됨
+  - 효과 없던 것(직접 찍어 확인): 어깨 무게 펴기(ClothFix.bessSmooth), 댄스식 쇄골 식((r−60)×.35 — r 80에서는 7도라 지금 값보다 작음), 위팔 비틀기를 팔꿈치로 넘기기
+  - 효과 있는 것: 쇄골 올림을 max(지금 값, min(M, A+B×r))로. 시험 스위치 `?cl2=A,B,M`(group_photo.html), scene_photo.js는 `QS="?cl2=10,.3,36"` 환경 변수로 넘김. 시안 A 0,.3,28 / B 10,.3,36 / C 20,.33,46(C는 기지개 팔꿈치가 굽음: 어깨가 올라가 손 목표가 가까워져서)
+  - 고르면: 스위치 대신 인물별 값으로(WHO.maypark에 예: acl:[10,.3,36] → poseX가 W.acl을 읽게. 다른 인물은 그대로, 사용자가 전체 적용을 고르면 기본값으로). 재현: chars/idle.js의 maypark file을 잠깐 'maybare_game.json'으로 바꿔 서버 8802, 스크래치 mk.js(pose_shot.js person('maypark','stretchup'|'bigwave'), cam {y:13.8,z:14,ly:13.8,lz:0,fov:34}) → W=1000 H=1000 node tools/characters/scene_photo.js. 끝나면 idle.js 되돌릴 것. 다시 찍어 보내는 것은 메이 세션이나 사용자가 정함
+- **댄스 메이 승무원 치마 갈라짐 고침(어려운 일 32, 2026-12-18 17:35, 메이8 session_01CejgdBtr1EBKQqFSnr4tcC이 넘김)**: dance/dance.js `tubeSkirt(M,O)`(skirt() 바로 뒤에 부름, `?notube`로 끔). 옷 파일 메시에 `tube:[높이,앞 z,뒤 골반 몫]`이 있으면 ① 허벅지 몫을 좌우 반반(두 다리 평균을 따라 한 통) ② 치마 높이 절반 아래·앞쪽(z>.3)은 골반 몫을 허벅지로 ③ 뒤쪽 아래는 골반 몫을 적어도 '뒤 골반 몫'만큼
+  - 원인: 무게는 이미 좌우로 고르게 섞여 있었음(가운데 ±0.6). 좌우를 자리로 나누는 한 다리마다 치마 반쪽이 따라가 바지처럼 보임(케이 승무원복도 약하게 같음). 그리고 밑단 골반 몫 27%가 앞에서는 허벅지를 못 따라가 uni_dB 앞이 찢어져 보였고, 골반 몫을 다 없애면 뒤 허벅지가 뚫음 → 앞뒤를 달리함
+  - 적용: chars/maypark/outfits/uni_dB·uni_nC skirt에 tube [.5,.3], kal.json skirt에 [.5,.3,.27](직접 적음). tools/may_uniform.py kal_set이 다시 만들 때도 표시를 넣게 함(도구는 다시 돌리지 않음 — 파일에 직접 표시했으므로 결과 같음)
+  - 찾는 법: 브라우저에서 치마 skinWeight만 바꿔 가며 같은 순간을 찍음(스크래치 ex.js 방식: cur.K.root에서 점 수로 치마 메시를 찾아 geometry.attributes.skinIndex/skinWeight를 고치고 needsUpdate → rotation.y 바꿔 setCam();R.render(S,cam))
+  - 확인: dance/?t=2.5·4.2&c=maypark&fit=uni_dB|uni_nC|kal_02&move=shimmy, t=3·6.3 move=hips를 뒤·비스듬히·앞으로. 남은 모습: 앞 밑단이 옆보다 조금 들림(앞이 허벅지를 따라가서). 케이·미도리 승무원 치마는 안 건드림(tube 표시 없음). 배포 요청 보냄
+- **배포 요청해 둔 것**: CA배포에 커밋 99a78f4c(케이 티, 미도리 머리 길이, mh26·mh138). 들어갔는지는 `git fetch origin main` 후 CHANGELOG, 실제 주소 chars/midori/midori_game.json의 hairLen 표시로 확인
+- **안 본 것**: 실제 주소 화면(베스·미도리·케이 전부 파일 표시만 봄), 미도리 목 0.9배의 댄스 두 팔 벌림·허리 손 자세, Room1009·카지노, 케이 티 본게임 걷기, 미도리 레깅스·스타킹 가까이 보기
+- **사용자 답 기다리는 질문**(32가 마지막에 물음, 답 없음 = 하지 않음. 사진 보낼 때 번호로 다시 물음): 1 배포 뒤 실제 주소에서 케이 티·미도리 목과 머리·베스 가슴 화면 확인 2 목폴라·셔츠 깃 윗단 들쭉날쭉(전부터 있던 것) 3 미도리 머리카락 틈 살 줄 4 메이 남은 작은 흠(승무원 셔츠 구멍, 후드 흰 줄, 물든 셔츠 매듭 끈, 구두 앞코 발가락) 5 전부 다 하기
+- 찍는 법: 뿌리에서 `python3 -m http.server 8830 --bind 127.0.0.1` → `dance/_bust.html?c=<인물>&base=<바탕 모델>&ids=file:<모델>,<옷 id>&d=.62&cy=.72`(옷마다 정면·비스듬히·옆·뒤). 댄스 화면은 `?t=3&c=kay&fit=tee`로 멈춘 뒤 `cur.K.root.rotation.y=0;setCam();R.render(S,cam)`을 불러야 앞모습이 그려짐(멈춤 상태에서는 FRONT 버튼이 안 먹음). 끝나면 서버 끌 것
+- 준비물: pip scipy(bess_bust36.py), 그 밖은 아래 29→30 인수인계의 준비물 줄
 
 ## 몸표준화2 (2026-12-18 12:30)
 - 브랜치 `claude/body-std-1`. 게임 배포는 아직 안 함(사용자 "일단 표준 만들고 그 후 게임에 반영"). 자세한 것은 `docs/body_sizes.md`
@@ -76,11 +98,35 @@
 - **미도리 머리 너비 0.92배 직접 배포(0.509, 사용자 선택: 0.8·0.9·0.95 시안을 본 뒤 0.92 "전체적용")**: `python3 tools/midori_head_slim.py .92`(한 번만, HSLIM 표시). 미도리 몸·옷을 새로 만들면 이 도구를 다시 돌려야 머리 너비가 맞음(새 파일에는 HSLIM이 없어 그 파일만 적용됨)
 - **사용자 답 기다리는 질문**(사진 보낼 때 다시 물음): 1 메이·미도리 팔·키 실제 주소 확인 2 메이 남은 작은 흠(승무원 셔츠 구멍, 후드 흰 줄, 물든 셔츠 매듭 끈, 구두 앞코 발가락) 3 미도리 머리카락 틈 살 줄 4 전부 다 하기
 
+## 미도리14 → 미도리15 (2026-12-18 19:10)
+- 브랜치 `claude/sleepy-hopper-m7hfto`(마지막 a93b800 + 이 인수인계 커밋). CA배포에 a93b800 배포 요청함(아래 배포 줄 참고) → **실제 주소 확인 남음**: cityarcade21.com/dance(ENTER → PICK A DANCER 미도리 얼굴 C, MIDORI 고르면 아이돌 B·C·D 무작위), 카지노 `?special=midori`, Room1009 `?char=midori` 얼굴 C
+- 미도리14가 한 일: 아이돌 의상 4벌(idol_a~d, `tools/midori_idol_gen.py`·`midori_idol.py`), 기본 옷 B·C·D 무작위, 다듬기(부츠·양말·반바지 Taubin, 반바지 뼈 무게 고르기), 얼굴 C를 고르기 화면(dance/index.html girls 만든 뒤 Face.setup)·Room1009·카지노 한 벌 모델 6개(`tools/midori_face_bake.py`, 파일에 face0 — 두 번 돌리지 말 것)에
+- **교훈(사용자 크게 지적)**: 미도리를 고칠 때는 미도리가 나오는 모든 화면(댄스 고르기·춤, Room1009, 카지노)과 그 모델 파일을 코드에서 먼저 다 찾을 것. 확인 사진은 꼭 필요한 한 장만
+- **볼 꺼짐(사용자 "계속 뺨이 움푹 들어가있는게 보기싫은데 고치라고 해도 못고치고") — 아직 아무도 맡지 않음**: 어려운 일 32에 보냈다가 새 규칙(어려운 일은 페이블33으로, CLAUDE.md)에 따라 취소함. 그런데 페이블33(session_01Cejgd9wVh9n7jEbcP1XAXo)은 보관(종료)돼 메시지가 안 들어감 → 사용자에게 어느 페이블 세션에 보낼지 번호로 물을 것(페이블35 session_01CejgdApBgAzCC3gx8n4nYd가 예전 볼살 C를 함). 보낼 내용: 해 본 것(midori_cheek.py 2번 차이없음, 볼살 C 0.521 midori_cheek_mh.py+cheek2.py 다시 돌리지 말 것), 의심(광대 밑 y6.25~6.35 앞면 z 급락·body.jpg 화장 그림자·법선), 후보 A~D 바둑판(줄=지금·A~D, 칸=정면·왼30·왼60·왼90·오른30·아래), 고르면 댄스 midori_game.json + 한 벌 모델 6개(face0 구운 것) + 올림머리 모델까지 적용·배포
+- 배포: 0.530에 5804ba7까지(아이돌 의상·기본 옷 무작위·고르기 화면 얼굴 C). **a93b800(Room1009·카지노 얼굴 C)은 CA배포에 요청했지만 아직 main에 없음** → 반영 뒤 실제 주소 확인(chars/midori/kbx_game.json에 "face0" 키가 있으면 반영됨)
+- **사용자 답 기다리는 질문**: 메이 올림머리 2종(A 쪽머리 up1·B 헝클 up2, 모델 `chars/midori/midori_up1/up2_game.json`, `tools/midori_updo.py`, 게임 미연결)을 댄스 미도리에 어떻게: 1 긴 머리·A·B 무작위(권장) 2 A 고정 3 B 고정 4 넣지 않음. 볼 고친 뒤 올림머리 모델은 midori_updo.py로 다시 만들 것(midori_game.json에서 만듦)
+
+## 미도리14 (2026-12-18 15:50)
+- 브랜치 `claude/sleepy-hopper-m7hfto`. 아이돌 의상 4벌 만들어 댄스 미도리 옷 목록에 넣음(dance/index.html, id idol_a~d). 다시 만들기: `python3 -I tools/midori_idol_gen.py <mpfb/data> <cloth>` → `cloth_lib/mh2outfit.py … <cloth> <fit>` → `python3 tools/midori_idol.py <fit>` → 옷마다 `tools/midori_fit/cover_hide.py`
+- 사용자 "234 랜덤": 기본 옷 = B·C·D 무작위(dance/index.html MIDORI0). "매끄럽지않은부분 다듬기" 끝냄(CHANGELOG). 배포 요청 안 함
+- 남은 작은 흠: 쪼그린 자세에서 A·B 치마 뒤 밑단이 안으로 말림(기존 칵테일 드레스와 같음). D 반바지 가랑이 구김은 고침
+- 메이 올림머리 2종(A 쪽머리 up1·B 헝클 up2)을 미도리에게 옮긴 모델만 만듦: `chars/midori/midori_up1_game.json`·`midori_up2_game.json`(`tools/midori_updo.py`). 사진 보내고 게임 적용 방법을 번호로 물음 → **답 기다림**
+
+## 미도리13 → 미도리14 (2026-12-18 15:40)
+- 브랜치 `claude/sleepy-hopper-m7hfto`. 0.520(미도리 기본 얼굴 C, 표정 값 midori_game.json·dance FACE0)·0.521(볼살 C, 페이블35) 배포·실제 주소 확인 끝
+- **미도리14 할 일(사용자 요청)**: "미도리 기본의상변경" → "아이돌의상제작" → 시안 A~D 중 "4개다"(4벌 전부 만들기). 시안 그림: `docs/mockups/midori_idol.html`
+  - A 걸그룹 무대 반짝이: 은빛 반짝이 크롭 탑 + 분홍 크롭 재킷, 분홍 플리츠 미니스커트(금색 허리띠), 흰 롱부츠
+  - B 스팽글 원피스: 보라 스팽글 끈 원피스(짧은 A라인), 검정 니삭스, 은빛 앵클부츠
+  - C 걸크러시 블랙: 검정 코르셋 탑(빨간 끈) + 검정 짧은 재킷, 가죽 반바지(체인), 망사 스타킹, 검정 롱부츠
+  - D 화이트 골드 퀸: 흰 제복풍 크롭 재킷(금 견장·금 줄), 흰 하이웨이스트 쇼츠(금 허리띠), 금빛 롱부츠
+  - 만드는 법: 킥복싱 옷과 같은 길(`tools/midori_kbx.py` 머리말: 자료실 CC0 옷 + mh2outfit.py + cover_hide.py, 새로 만들 땐 midori_kbx_shorts.py처럼 기본 몸에서). 4벌을 댄스 미도리 옷 목록에 넣고 팔 든 자세 앞·뒤로 찍어 확인 → 사용자에게 사진 → 그 뒤 기본 옷(MIDORI0, 지금 kbx)을 무엇으로 할지 번호로 묻기
+- 댄스 미도리 지금 옷 26벌 사진(A=kbx…Z=mh140)은 미도리13 스크래치에만 있음. 다시 찍기: `tools/midori_fit/shot.js`
+
 ## 페이블33에 넘긴 일: 미도리 볼살 (2026-12-18, 미도리13)
 - 사용자 "미도리 볼살이 너무 패인 느낌, 조금 채워서" → 미도리13 시안 2번 모두 "차이없음"(①은 귀밑만 커짐). 사용자 "페이블33세션에 요청"
 - 브랜치 `claude/sleepy-hopper-m7hfto`. 모델 chars/midori/midori_game.json(촘촘한 몸, 표정 morph 막 넣음 — 몸 pos만 바꾸면 morph 그대로). 해 본 도구 `tools/midori_cheek.py`(가우스로 바깥 밀기, 게임엔 안 넣음)
 - 치수: 눈 y6.57~6.79, 코끝 y6.37 z1.57, 입 y6.15~6.2, 턱 y6.0. y6.25~6.35에서 x.35→.55로 앞면 z가 1.15→.64로 급히 떨어짐(광대 밑 꺼짐 추정). 화장 그림자(body.jpg)·법선 탓일 수도
-- **끝냄(페이블 세션, 10:40)**: 사용자 선택 C 적용. 원인 = 볼 한쪽 점 31개 + 귀 앞 혹과 그 밑 골(살만 더해서는 음영이 남음) + 예전 도구가 법선을 안 고침. 적용 순서: `tools/midori_cheek_mh.py <mpfb/data> f f fair=1`(메이크휴먼 mpfb2 자료 필요) → `tools/midori_cheek2.py f f .6 0 1 6`. 넣은 파일: chars/midori/의 midori·brasuit·kal·kbx·officer·suit·turtleneck `_game.json`(under_game.json은 점 수가 다른 옛 몸이라 안 넣음). **다시 돌리지 말 것**(두 번 펴짐). 배포 요청함
+- **끝냄(페이블 세션, 10:40)**: 사용자 선택 C 적용. 원인 = 볼 한쪽 점 31개 + 귀 앞 혹과 그 밑 골(살만 더해서는 음영이 남음) + 예전 도구가 법선을 안 고침. 적용 순서: `tools/midori_cheek_mh.py <mpfb/data> f f fair=1`(메이크휴먼 mpfb2 자료 필요) → `tools/midori_cheek2.py f f .6 0 1 6`. 넣은 파일: chars/midori/의 midori·brasuit·kal·kbx·officer·suit·turtleneck `_game.json`(under_game.json은 사용자 요청으로 삭제함, 이력 4b4d385에 있음). **다시 돌리지 말 것**(두 번 펴짐). 배포 요청함
 - 확인: `dance/_head.html?c=midori&file=midori_game.json&d=.3`. 시안은 줄=지금·A~D, 칸=정면·왼30·왼60·왼90·오른30·아래, 2배. 고른 뒤 적용·배포 요청
 
 ## 미도리12 → 미도리13 (2026-12-18 00:55)
@@ -469,6 +515,8 @@
 - **메이5 한 일(2026-12-17)**: ① 메이 사진 100장(사용자 요청으로 맨몸, 성적인 자세 제외, 스크래치 zip으로만 보냄·커밋 안 함). 만드는 법: 스크래치 `may100.js`(pose_lib 98가지 − 눕기 2 + mh_run1·2, 서는 자세만 상반신·얼굴 줌, 몸 돌림·카메라 높이 섞기) + 맨몸은 저장소를 심볼릭 링크로 복사한 폴더에서 chars/idle.js의 maypark file만 maybare_game.json으로 바꿔 scene_photo.js로 찍음. 의자 앉기는 의자도 몸과 같이 돌리고(bench yaw 라디안), 쪼그려 앉기는 옆(yaw 75~80) ② 댄스 메이 옷 정리(0.511): 사용자 "1~8, 32~34, 41~끝 삭제, 기본은 9번" → dance/index.html `MAYNO`(hoodie_01·02, cocktail_01~05, bikiniwide_01, mh1239, mh338·674·3440·3453, TIE-DYE는 GIRLS.maypark에서 뺌)·`MAY0='cocktail_06'`(샴페인 골드, 목록 맨 앞·고르기 화면 모델). 남은 30벌(케이 tee 포함 — 사용자가 tee는 답 안 해서 둠) ③ 롱드레스(longtee) 뒤 천 조각(엉덩이 밑 트임 안쪽이 드러남): dance/dance.js에서 케이 다리 무게 `longW`와 `_cut`을 메이(0.513)·미도리(배포 요청 f1a73c4)에도 쓰되 앞쪽 천(z > 골반)은 원래 무게로 되돌림(앞까지 바꾸면 골반 앞 살 비침). 옷 확인 사진: 스크래치 `mayfit.js`(옷마다 hip 앞·뒤·up2, 댄스 화면 `?t=0.1&c=maypark&fit=<id>`)
 - **메이6가 할 일**: 사용자에게 다음 할 일 번호로 묻기 — 1 옷 입은 메이 100장(자세·각도·줌) 2 메이 남은 30벌 앞·뒤·팔 위 다시 보기 3 미도리 옷 전체 보기 4 전부. 미도리 롱드레스 배포(0.514 예정)는 실제 주소에서 확인
 - **메이5 추가(2026-12-18, 메이7로 넘김 — 사용자 "끝나면 메이7로")**: ① 어깨 모양 A(자료실 1597 Shoulder Shape 1.0, tools/may_shoulder.py, d1f4769c) ② 태닝 자국(tools/may_tan.py, 세기 C·짧은 반팔·반바지·얼굴 A) — 둘 다 배포 요청함, 실제 주소 확인은 메이7이 ③ 사진 도구(chars/idle.js·group_photo.html)에서 팔 든 어깨 깨짐은 어려운 일 32에 넘김(댄스 화면은 괜찮음). 고친 뒤 메이 100장 중 팔 든 장 다시 찍기는 사용자에게 번호로
+- **메이7 한 일(2026-12-18, 메이8로 넘김 — 사용자 "메이8에서 기본의상변경")**: 전부 배포·실제 주소 확인(0.522·0.524). ① 댄스: 메이 모델 Root가 케이보다 .91 높아 떠서 커 보이던 것 → dance/index.html makeGirl에서 Root를 케이(-7.994)에 맞춤 ② Room1009에 메이(?char=maypark, 다섯 명 20%씩, 한 벌 모델 chars/maypark/may_game.json, BFIT 'may'·MAY 분기, 화면 키 MSC 1.013 = 케이와 머리 끝 6cm 차이) ③ 카지노: 메이 = 늘 바카라 딜러(CAST fix.bac, 자기 딜러 대사 SP.maypark.L.dealer → dsay), casino/kay.js ONE·1.013배 ④ 설정 docs/WORLD.md 메이 절(38세·158cm·간호사 겸 카지노 딜러·퀸즈), 케이 키 165cm ⑤ 대사 '은근하게 아닌 척 섹시'(tools/voice/may_lines.py, Room1009 36줄+가슴 6, 카지노 SPECIAL MAY), 목소리 af_heart+af_bella 반반 속도 1.08(사용자 선택 D) → sfx/maypark/·room1009/voice/boob_maypark_*·casino/voice/maypark/(tools/voice/casino_special.py VX maypark). 대사 바꾸면 해당 mp3 지우고 두 스크립트 다시 돌림 + voice-check. **메이8 할 일**: 기본 의상 변경(Room1009·카지노는 may_game.json 한 벌 모델의 cloth=물든 셔츠+흰 바지, 댄스 기본은 MAY0='cocktail_06'). 어느 화면·어떤 옷(간호사복 후보 등)인지 사용자에게 번호로 묻기
+- **메이8 한 일(2026-12-18)**: 메이 기본 의상 변경(사용자 "랜덤"). 딜러복 4벌(A 클래식 블랙·B 버건디 스커트·C 올블랙 금장식·D 넥타이·팔 밴드)·간호사복 4벌(A 네이비·B 하늘색+흰 이너·C 흰 원피스·D 와인 스크럽, 청진기) — `tools/may_uniform.py`(장교복·승무원복 재킷을 조끼·소매로 나눔, 어깨 둥글게) → `chars/maypark/outfits/uni_*.json`·`chars/maypark/uni/`. 올림머리 2가지(자료실 2477 쪽머리·3542 헝클) 바탕 모델 `maybare_up1/up2_game.json`(`tools/may_updo.py`, 맨몸 모델에 없던 머리통 면 head2·두피 칠 지움). 카지노 딜러 = 딜러복 4벌 무작위(긴 머리), Room1009 = 간호사복 4벌 × 머리 3가지 무작위(`chars/maypark/uni.js` MayUni, 시험 `?mayfit=uni_nB&mayhair=up1`), 댄스 기본 = 간호사복 무작위 + 머리 무작위, 8벌 모두 옷 목록 맨 앞(MAYUNI). 옛 한 벌 모델 may_game.json은 카드 사진(chars/idle.js)만 씀. 알려진 흠: 딜러복 팔 들면 어깨 끝 흰 셔츠 조각, 승무원복 바탕 치마는 쪼그리면 갈라짐(원래 승무원복과 같음)
 
 ## 새 인물 킹 → 오딘 (2026-12-12, 세션 "새로운인물 킹", 브랜치 `claude/dreamy-ritchie-c3903o`)
 

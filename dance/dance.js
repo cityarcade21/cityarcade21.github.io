@@ -24,6 +24,15 @@ function skirt(M,O){const bi=n=>M.bones.findIndex(b=>b.name===n),pv=bi('pelvis')
       if(free.length<3){const lo=[0,1,2,3].filter(j=>!free.includes(j)).sort((a,b)=>AW[o4+a]-AW[o4+b]);while(free.length<3){const j=lo.shift();q+=AW[o4+j];AW[o4+j]=0;free.push(j)}}
       const Hq=Math.min(H,q),need=[pv,tl,tr],val=[q-Hq,Hq*shL,Hq*(1-shL)];free.slice(0,3).forEach((j,i)=>{AI[o4+j]=need[i];AW[o4+j]=val[i]})}
     if(cnt>50){m.skinIndex=AI;m.skinWeight=AW;any=1}}return any}
+/* 통치마(2026-12-18 어려운 일 32, 사용자 "치마가 쪼그릴 때 바지처럼 두 다리로 갈라짐", 메이 승무원 치마): 옷 파일의 메시에 tube:[높이,앞 z,뒤 골반 몫(없으면 0)]가 있으면
+   ① 허벅지 몫을 좌우 반반으로(두 다리 평균을 따라 한 통으로 움직임 — 좌우를 자리로 나누면 다리마다 반쪽이 따라가 바지처럼 갈라짐)
+   ② 치마 높이의 '높이' 비율 아래·앞쪽(z > 앞 z)은 골반 몫을 허벅지로 넘김(앞은 허벅지를 다 따라가야 무릎 굽힐 때 허벅지가 앞을 안 뚫고, 뒤는 골반 몫이 남아야 허벅지 뒤가 안 뚫음) */
+function tubeSkirt(M,O){const bi=n=>M.bones.findIndex(b=>b.name===n),pv=bi('pelvis'),tl=bi('thigh_l'),tr=bi('thigh_r'),sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+  for(const m of O.meshes){if(!m.tube)continue;const P=m.pos,n=P.length,SI=m.skinIndex.slice(),SW=m.skinWeight.slice(),[PC,FR,BK=0]=m.tube;let y0=1e9,y1=-1e9;for(const p of P){y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])}
+    for(let v=0;v<n;v++){const o4=4*v;let a=0,th=0;const ot=[];for(let j=0;j<4;j++){const b=SI[o4+j],w=SW[o4+j];if(b===pv)a+=w;else if(b===tl||b===tr)th+=w;else if(w>0)ot.push([b,w])}
+      if(a+th<=0)continue;const mv=a*(1-sm((P[v][1]-(y0+(y1-y0)*PC))/((y1-y0)*.3)))*sm((P[v][2]-FR)/.6);a-=mv;th+=mv;{const lo=1-sm((P[v][1]-(y0+(y1-y0)*PC))/((y1-y0)*.3)),bk=BK*(a+th)*lo*(1-sm((P[v][2]-FR)/.6));if(a<bk){th-=bk-a;a=bk}}   /* BK: 뒤쪽 아래는 골반 몫이 적어도 이만큼(원래 승무원 치마는 밑단이 허벅지만 따라가 뒤 허벅지가 뚫음) */
+      const o=[[pv,a],[tl,th/2],[tr,th/2]].concat(ot).sort((x,y)=>y[1]-x[1]).slice(0,4);let t=0;for(const e of o)t+=e[1];for(let j=0;j<4;j++){SI[o4+j]=o[j]?o[j][0]:0;SW[o4+j]=o[j]?o[j][1]/t:0}}
+    m.skinIndex=SI;m.skinWeight=SW}}
 /* 긴 드레스(베스 longtee) 종아리 깨짐(2026-12-13 사용자 "종아리깨짐개선"): 원래 무게는 무릎에서 허벅지→종아리가 1칸 만에 바뀌어 무릎을 굽히면 뒤쪽이 톱니로 찢어지고 종아리 살이 비침.
    골반·허벅지·종아리 몫의 합은 그대로 두고 위치로만 다시 나눔: 높이(엉덩이→골반·허벅지, 무릎 위 .3~아래 .3 허벅지 길이에서 허벅지→종아리, 뒤쪽은 .8까지 넓게 = 무릎 뒤 오금에 접혀 들지 않고 엉덩이→종아리로 한 판), 좌우(가운데 반반). 발 몫은 종아리로 넘김(밑단 톱니), 드레스 속 다리 살은 안 그림 */
 function longW(M,m,body){const bi=n=>M.bones.findIndex(b=>b.name===n),pv=bi('pelvis'),TH=[bi('thigh_l'),bi('thigh_r')],CF=[bi('calf_l'),bi('calf_r')],FT=[bi('foot_l'),bi('foot_r')],LEG=[pv,...TH,...CF,...FT],sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
@@ -57,6 +66,7 @@ function tuck(O,[jk,sh,bt]){const f=n=>O.meshes.find(m=>m.name===n),J=f(jk),S=f(
     for(const p of B.pos){const g=1-q[0]*sm((p[1]-hem+.05)/q[1]);p[0]*=g;p[2]=zc+(p[2]-zc)*g}delete B.n}}
 /* 바지 속 살(검정 슬랙스·와이드 팬츠·군복 바지, 2026-12-13 세리나비키니4): 엉덩이춤에서 엉덩이 옆 살이 바지를 뚫고 점으로 비침 → 바지 윗단 .5 아래~밑단 .5 위 사이의 살 면은 안 그림(바지가 늘 덮는 곳) */
 const PANTS={brasuit:'bspants',bikiniwide:'bkpants',officer:'offpt'};
+for(const k of ['dA','dC','dD','nA','nB','nD']){TUCK['uni_'+k]=['vest','offsh','offpt'];SMOOTH['uni_'+k]={};PANTS['uni_'+k]='offpt'}for(const k of ['dB','nC']){TUCK['uni_'+k]=['vest','sshirt','skirt'];SMOOTH['uni_'+k]={}}   // 메이 딜러·간호사복(2026-12-18 메이8): 장교복·승무원복을 나눠 만든 옷이라 같은 보정(재킷 → vest)
 function inPants(O,name,pos,idx){const B=O.meshes.find(m=>m.name===name);if(!B)return idx;let lo=1e9,hi=-1e9;for(const p of B.pos){if(p[1]<lo)lo=p[1];if(p[1]>hi)hi=p[1]}lo+=.5;hi-=.5;const out=[],ok=v=>pos[v][1]>lo&&pos[v][1]<hi&&Math.abs(pos[v][0])<3;
   for(let t=0;t<idx.length;t+=3)if(!(ok(idx[t])&&ok(idx[t+1])&&ok(idx[t+2])))out.push(idx[t],idx[t+1],idx[t+2]);return out}
 const DS=['shorts','tee','suit','skirt','gown','longtee','offjk','offpt','halter'];
@@ -80,7 +90,7 @@ function load(id,file,fit){const AC=(fit&&fit.acc)||[],key=id+'/'+file+'/'+(fit?
     Promise.all(AC.map(a=>fetch(dir+'outfits/acc/'+a+'.json').then(r=>r.json()).catch(()=>null)))]).then(([M0,O,U,A])=>new Promise((res,rej)=>{if(O&&U){const sk=O.meshes.find(m=>m.name==='skin'),u=U.meshes[0],km={},re=[],ky=p=>Math.round(p[0]*1e3)+','+Math.round(p[1]*1e3)+','+Math.round((p[2]||0)*1e3)+';';   // 옷 속 살을 skin 조각에 이어 붙임(같은 자리 점은 하나로 → 빛이 이어짐)
       sk.pos.forEach((p,i)=>{km[ky(p)+ky(sk.uv[i])]=i});u.pos.forEach((p,i)=>{const k=ky(p)+ky(u.uv[i]);if(k in km)re[i]=km[k];else{re[i]=km[k]=sk.pos.length;sk.pos.push(p);sk.uv.push(u.uv[i]);for(let j=0;j<4;j++){sk.skinIndex.push(u.skinIndex[i*4+j]);sk.skinWeight.push(u.skinWeight[i*4+j])}}});
       for(const v of u.idx)sk.idx.push(re[v]);delete sk.n}
-    const M={bones:M0.bones,meshes:M0.meshes,heel:M0.heel||null,G:[]};if(!O&&id==='kay'&&!/[?&]nosh/.test(location.search)){const sh=M0.meshes.find(m=>m.name==='shorts');if(sh){shortsW(M0,sh);const bd=M0.meshes.find(m=>m.name==='body'),bw=/[?&]bw=([-\d.]+)/.exec(location.search);if(bd&&!/[?&]nobw/.test(location.search))shortsW(M0,bd,bw?+bw[1]:-1.5)}}if(O&&TUCK[fit.shape]&&!/[?&]notuck/.test(location.search))tuck(O,TUCK[fit.shape]);if(O&&PANTS[fit.shape]&&!/[?&]nopants/.test(location.search)){const sk=O.meshes.find(m=>m.name==='skin');if(sk)sk.idx=inPants(O,PANTS[fit.shape],sk.pos,sk.idx)}const SK=O&&skirt(M0,O)&&!/[?&]nocov/.test(location.search);const MS=[];
+    const M={bones:M0.bones,meshes:M0.meshes,heel:M0.heel||null,G:[]};if(!O&&id==='kay'&&!/[?&]nosh/.test(location.search)){const sh=M0.meshes.find(m=>m.name==='shorts');if(sh){shortsW(M0,sh);const bd=M0.meshes.find(m=>m.name==='body'),bw=/[?&]bw=([-\d.]+)/.exec(location.search);if(bd&&!/[?&]nobw/.test(location.search))shortsW(M0,bd,bw?+bw[1]:-1.5)}}if(O&&TUCK[fit.shape]&&!/[?&]notuck/.test(location.search))tuck(O,TUCK[fit.shape]);if(O&&PANTS[fit.shape]&&!/[?&]nopants/.test(location.search)){const sk=O.meshes.find(m=>m.name==='skin');if(sk)sk.idx=inPants(O,PANTS[fit.shape],sk.pos,sk.idx)}const SK=O&&skirt(M0,O)&&!/[?&]nocov/.test(location.search);if(O&&!/[?&]notube/.test(location.search))tubeSkirt(M0,O);const MS=[];
     // 옷 깨짐 처리(2026-12-13 사용자 "옷깨짐 패치 및 개선", clothfix.js = Room1009과 같음): 어깨 둘레 몸 무게 펴기 + 옷은 가까운 몸 점의 편 무게를 받음.
     //  베스는 Room1009 엉덩이춤처럼 옷은 원래 무게(wA)로 되돌리고 몸만 폄, 분홍 드레스는 소매 밑 위팔 구멍 메움
     if(window.ClothFix&&!/[?&]nofix/.test(location.search)&&!(id==='ember'&&file==='bikini_game.json')&&!(fit&&fit.shape==='bikiniwide'))try{   // 세리나 회색 비키니는 빼 둠: 몸 무게 펴기가 맨팔을 각지게 하고 홀터 끈을 살 속에 묻음(2026-12-13 비키니수정)
