@@ -35,7 +35,7 @@ window.ClothOpen=(()=>{const TORSO=/^(pelvis|spine_0[123]|clavicle_[lr]|neck_01|
  function liftSet(C,o){const {pos,base,wf,O,ymin}=C,a=pos.array,H=O.H,H2=O.H2??O.H+.35,BZ=O.BZ??.05,RL=O.ROLL||0;
   for(let i=0;i<wf.length;i++){const i3=i*3,x=base[i3],y=base[i3+1],z=base[i3+2],w=wf[i]*o;if(w<=0||y>=H2){a[i3]=x;a[i3+1]=y;a[i3+2]=z;continue}
    const y1=H+(y-ymin)/(H2-ymin)*(H2-H),yy=y+(y1-y)*w,bz=(BZ+RL*Math.sin(Math.PI*Math.min(1,Math.max(0,(H2-y)/(H2-ymin)))))*w;let zz=z;
-   if(z>0){const f=C.front(x,yy);if(f>-1e8)zz=Math.max(z,f+bz)}else if(O.BACK){const f=C.back(x,yy);if(f>-1e8)zz=Math.min(z,-f-bz)}
+   if(z>0){if(!O.NOF){const f=C.front(x,yy);if(f>-1e8)zz=Math.max(z,f+bz)}}else if(O.BACK){const f=C.back(x,yy);if(f>-1e8)zz=Math.min(z,-f-bz)}
    let xx=x;if(O.BACK){const m=C.xw(yy)+bz;if(Math.abs(x)>m)xx=x+(Math.sign(x)*m-x)*w}
    a[i3]=xx;a[i3+1]=yy;a[i3+2]=zz}
   pos.needsUpdate=true;C.g.computeVertexNormals();C.o=o}
