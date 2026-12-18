@@ -6,6 +6,12 @@
 
 
 
+## 몸표준화2 → 몸표준화3 인수인계 (2026-12-18 13:05, 사용자 "몸표준화3")
+- 브랜치 `claude/body-std-1`(a816736 뒤 이 인수인계 커밋, main 0.524 합침). 게임 반영을 마치고 13:00 CA배포에 배포 요청 보냄(들어갔는지는 `git fetch origin main` 후 CHANGELOG·실제 주소 VERSION으로)
+- 한 일 전체는 바로 아래 '몸표준화2'와 `docs/body_sizes.md`. 도구: `tools/body_fit.py`(치수 맞춤), `body_size.py`(재기), `body_overlap_hide.py`(맨몸 얼룩), `kay_foot_fix.py`(케이 맨발), `bust_ideal.py`(가슴 모양, 사용자 선택 A라 적용 안 함), `kay_bust_glow.py`(케이 가슴 밝기 B 적용함 — 다시 돌리지 말 것)
+- **사용자 답 없는 질문**(몸표준화2가 마지막에 물음, 답 없음 = 하지 않음. 필요하면 번호로 다시 물을 것): 1 배포가 올라오면 실제 주소에서 댄스·Room1009·카지노 확인(카지노의 미도리 앉은 모습은 아직 눈으로 못 봄, 본게임 걷기도 안 봄) 2 미도리 0.1인치 차이(32.7-22.3-21.7-36.8, 목표 32.6-22.4-21.6-36.8) 더 맞추기 3 전부
+- 사진 찍는 법: `tools/body_shot/prep.py` 머리말(표준 맨몸), 준비물 `pip install scipy`. 맨몸 사진은 스크래치에서 파일로만, 커밋 금지
+
 ## 몸표준화2 (2026-12-18 12:30)
 - 브랜치 `claude/body-std-1`. 게임 배포는 아직 안 함(사용자 "일단 표준 만들고 그 후 게임에 반영"). 자세한 것은 `docs/body_sizes.md`
 - 끝낸 것: ① 세리나 맨몸 얼룩(`tools/body_overlap_hide.py`) ② 몸 만드는 표준 도구 `tools/body_fit.py` ③ 다섯 명 목표 치수 적용(미도리만 0.1인치씩 차이) ⑤ 케이 맨발(`chars/kay/outfits/foot_bare.json`). 표준 사진 다시 찍어 보냄
