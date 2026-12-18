@@ -7,6 +7,10 @@ const info=await p.evaluate(async([W,H,X0,X1])=>{window.__freeze=1;await new Pro
  const bare={id:'_bare',shape:'_bare',name:'x',en:'x',tex:{}};
  const L=[['kay','_herobare.json',bare],['ember','bikini_game.json',bare],['bess','longtee_game.json',bare],['maypark','maybare_game.json',null],['midori','midori_game.json',null]];
  const Ms=await Promise.all(L.map(([c,f,fit])=>Dance.load(c,f,fit)));
+ { /* 다리 모으기(2026-12-18 룸1009호13 사용자 "다리를 왜 다 벌리고 서는 거지, 좀 더 모아 봐"): 기본 서기 뒤 허벅지를 안쪽으로 돌려 발목 가운데가 몸 가운데에서 LEGG(모델 단위, 약 10cm)만큼 오게, 발바닥은 바닥과 나란히 되돌림. 사진 도구에만 씀 */
+  const st=Dance.stand,Z=new THREE.Vector3(0,0,1),q=new THREE.Quaternion();
+  Dance.stand=(K,t)=>{st(K,t);const g=window.LEGG??.5;for(const sd of ['l','r']){const sg=sd==='l'?1:-1,T=K.B['thigh_'+sd],C=K.B['calf_'+sd],F=K.B['foot_'+sd],v=C.position.clone().add(F.position),xh=T.position.x;
+   const d=Math.atan2(sg*g-xh,-v.y)-Math.atan2(v.x,-v.y);T.quaternion.premultiply(q.setFromAxisAngle(Z,d));F.quaternion.premultiply(q.setFromAxisAngle(Z,-d))}}}
  for(const o of S.children)if(!o.isLight)o.visible=false;for(const e of document.body.querySelectorAll('*'))if(e!==R.domElement&&!e.contains(R.domElement))e.style.visibility='hidden';R.domElement.style.visibility='visible';
  const G=[],names=[];Ms.forEach((M,i)=>{const K=makeGirl(M);K.root.position.set(X0+(X1-X0)*(i+.5)/5,0,0);K.root.rotation.y=0;if(L[i][0]==='midori'){K.root.position.y=.4032}/* 미도리 발바닥 높이 맞춤(위치 값) *//* 발바닥을 바닥에(게임은 아직 떠 있음) */;S.add(K.root);G.push(K)});
  if(true){const tx=new THREE.TextureLoader().load('/chars/bess/_bodynude.jpg');tx.flipY=false;tx.encoding=THREE.sRGBEncoding;await new Promise(r=>setTimeout(r,1500));G[2].root.traverse(o=>{if(o.isMesh&&o.name==='body'){const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>{tx.flipY=m.map?m.map.flipY:false;tx.encoding=m.map?m.map.encoding:tx.encoding;m.map=tx;m.needsUpdate=true})}})}
