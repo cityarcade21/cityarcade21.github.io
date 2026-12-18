@@ -93,6 +93,13 @@
 - **미도리 머리 너비 0.92배 직접 배포(0.509, 사용자 선택: 0.8·0.9·0.95 시안을 본 뒤 0.92 "전체적용")**: `python3 tools/midori_head_slim.py .92`(한 번만, HSLIM 표시). 미도리 몸·옷을 새로 만들면 이 도구를 다시 돌려야 머리 너비가 맞음(새 파일에는 HSLIM이 없어 그 파일만 적용됨)
 - **사용자 답 기다리는 질문**(사진 보낼 때 다시 물음): 1 메이·미도리 팔·키 실제 주소 확인 2 메이 남은 작은 흠(승무원 셔츠 구멍, 후드 흰 줄, 물든 셔츠 매듭 끈, 구두 앞코 발가락) 3 미도리 머리카락 틈 살 줄 4 전부 다 하기
 
+## 미도리16 → 미도리17 (2026-12-18 21:30)
+- 브랜치 `claude/sleepy-hopper-m7hfto`. 새 얼굴 D는 midori 모델 9개 모두 들어 있음 확인. 표정 34개를 expr_game.py로 다시 만들어 보니 값이 같아(차이 0.0001) 바꾸지 않음
+- 댄스 미도리 머리 긴 머리·A 쪽머리(up1)·B 헝클(up2) 무작위(dance/index.html `MIDHAIR`, 사용자 선택 1). 고르기 화면은 긴 머리 고정. Room1009·카지노는 긴 머리만
+- **배포**: CA배포에 7c9e2d6(53323a8 새 얼굴 D 포함) 요청함 → 실제 주소 확인 남음(chars/midori/midori_game.json에 "newface":"D")
+- 알려진 흠(사용자에게 보고만, 답 없음): 올림머리 A·B 귀 위 머리선 톱니, 긴 머리 사이 살색 줄
+- **미도리17 할 일(사용자 "3d모델링으로 10개")**: 미도리 새 머리 모양을 실제 3D 모델로 10가지 만들어 바둑판(줄=머리 A~J, 칸=정면·왼45·옆·뒤135·뒤, 기본 표정 C, 2배)으로 보여 주고 번호로 고르게. 그림 시안 4개는 `docs/mockups/midori_hair.html`(A 하이 포니테일·B 턱선 단발 보브·C 양갈래·D 시스루뱅 웨이브) — 이 4개를 포함해 10개. 참고 도구: `tools/midori_may_hair.py`·`midori_updo.py`(메이 머리 옮기기), `tools/may_hair_short.py`(단발), `midori_hair_len.py`. 머리 사진 찍는 법: 스크래치에서 dance/index.html에 Dance.load('midori',파일)+Face.setup(K,M,'midori'), 카메라는 눈 중심 기준(미도리16 스크래치 hr.js와 같은 방식). 고른 것은 댄스 MIDHAIR 목록에 더함
+
 ## 미도리15 → 미도리16 (2026-12-18 19:00)
 - 브랜치 `claude/sleepy-hopper-m7hfto`. 사용자 "도저히 안되겠어서 얼굴변경" → 볼 손질 대신 **얼굴 통째로 바꿈, 사용자 선택 D(이국적 혼혈 미인)** 적용 끝(53323a8): chars/midori/ _game.json 9개 + body.jpg·body_up.jpg(검은 아이라인·짙은 화장 뺀 맨얼굴 피부)·lashes·brows·eyes.png. 도구 `tools/midori_newface.py`·`midori_newface_tex.py`(**다시 돌리지 말 것**, 머리말에 적음). 볼 꺼짐 일(페이블 세션에 맡기기)은 이것으로 없어짐
 - **배포**: CA배포에 53323a8 배포 요청함 → 반영 뒤 실제 주소 확인 남음(chars/midori/midori_game.json에 "newface":"D" 키, dance 미도리·room1009 ?char=midori·casino ?special=midori 눈가 검은 아이라인 없음)
