@@ -173,6 +173,7 @@ body.fp #bHands{top:38%}
 #hBoard .card.dim{background:#fff1;border:2px dashed #fff3;box-shadow:none}
 #hBoard .card.hl,#hMine .card.hl{box-shadow:0 0 0 3px #7cff8a,0 0 14px #7cff8a}
 #hPot{position:absolute;left:0;right:0;top:calc(44% + 92px);text-align:center;font:16px Bungee;color:#ffd24a;text-shadow:0 2px 4px #000}
+@media (max-aspect-ratio:1/1){#hBoard{top:250px}#hStage{top:234px}#hPot{top:auto;bottom:calc(310px + env(safe-area-inset-bottom))}}/* phone: board above the dealer's head, pot above my cards (option A, 2026-12-19) */
 #hPot span{display:block;font:700 11px Inter;color:#fffb;min-height:14px}
 #hMine{position:absolute;left:0;right:0;bottom:calc(188px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:4px}
 #hName{position:absolute;left:0;right:0;bottom:calc(160px + env(safe-area-inset-bottom));text-align:center;font:800 13px Inter;color:#3ddc84;text-shadow:0 1px 3px #000}
@@ -947,6 +948,7 @@ function stepTable(dt){erOff();FIGS.forEach(f=>{if(f.mixer&&f.visible)f.mixer.up
  if(!FP&&innerWidth>innerHeight&&CUR.kind!=='bar'){cam.position.set(T.x,1.95,T.z+4.7);cam.lookAt(T.x,1.05,T.z-.4);cam.updateMatrixWorld();if(CUR.kind==='hold')return}// PC: back and low, the dealer's whole body above the table (option A, 2026-12-17)
  else if(CUR.kind==='hold'){const a=HOLD_A[KSEAT];// tags sit in a fixed row at the top, nothing to project
   if(FP){cam.position.set(T.x+Math.sin(a)*2.95,1.3,T.z+Math.cos(a)*2.95);cam.lookAt(T.x,.5,T.z-.3)}
+  else if(k===1){cam.position.set(T.x,2.7,T.z+6.6);cam.lookAt(T.x,.8,T.z)}// phone portrait: lower, facing the dealer (option A, 2026-12-19)
   else{cam.position.set(T.x+.5,.2+5.2*k,T.z+2.6+4.8*k);cam.lookAt(T.x+.2,.2,T.z+1.6-(1-k)*1.6)}cam.updateMatrixWorld();return}
  if(innerWidth>innerHeight&&!FP){}else if(FP){cam.position.set(T.x,1.3,T.z+2.95);cam.lookAt(T.x,.5,T.z+.3)}// Kay's eyes on the stool
  else if(CUR.kind==='bj'){const c=BJC;cam.position.set(T.x,c[0],T.z+c[1]);cam.lookAt(T.x,c[2],T.z+c[3]);if(cam.fov!==c[4]){cam.fov=c[4];cam.updateProjectionMatrix()}}// 휴대폰 블랙잭: 정면에서 딜러 가까이, 양옆 손님도 보이게(2026-12-19 카지노10 사용자 선택: 양옆 손님 보이기 우선)
