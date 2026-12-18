@@ -1743,3 +1743,4 @@
 - 배포 0.567: 카지노9 funny-pascal 0fcd1845 (메이를 바카라 대신 블랙잭 딜러로, 메이 블랙잭 대사·목소리 8개)
 - 2026-12-19 미도리18: 카지노 미도리 목소리도 af_jessica(casino/voice/midori 48개 다시 만듦, 안 쓰던 옛 파일 88개 지움, Check·Fold·perfect fit은 SAYAS로 소리만 고침)
 - 배포 0.568: 미도리18 sleepy-hopper 60742998 (카지노 손님 미도리 목소리 af_jessica, 48개 다시 만듦·옛 파일 88개 지움)
+- 2026-12-19 댄스 미도리 고르면 LOADING에서 멈추던 오류 고침: 옷 없이(fit:null)로 바뀐 뒤 pickFit이 o.fit.shape를 읽다 멈춤 → fit 없는 항목도 견디게
