@@ -5,12 +5,13 @@ import json, sys, numpy as np, datetime
 from PIL import Image, ImageDraw, ImageFont
 D = sys.argv[1]
 F = lambda n: ImageFont.truetype('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc', n)
-R = [json.loads(l) for l in open(D + '/sizes.jsonl')]
-NM = {'kay': '케이', 'ember': '세리나', 'bess': '베스', 'maypark': '메이', 'midori': '미도리'}
+R = {r['id']: r for r in map(json.loads, open(D + '/sizes.jsonl'))}
+R = [R[k] for k in ('kay', 'ember', 'bess', 'yujin', 'maypark', 'midori')]   # shot.js의 L과 같은 순서(2026-12-18 사용자 "유진 순서를 베스 우측으로")
+NM = {'kay': '케이', 'ember': '세리나', 'bess': '베스', 'maypark': '메이', 'midori': '미도리', 'yujin': '유진'}
 views = [('front', '정면'), ('oblique', '비스듬히'), ('side', '옆'), ('back', '뒤')]
 s = .5; cw = 520; y0, y1 = 60, 2000; BASE = 1960; PAD = 300
 cellw = int(cw * s); cellh = int((y1 - y0) * s); hd = 210; lab = 44
-W = cellw * 5; H = hd + 4 * (cellh + lab)
+W = cellw * len(R); H = hd + 4 * (cellh + lab)
 out = Image.new('RGB', (W, H), (48, 48, 52)); d = ImageDraw.Draw(out)
 for i, r in enumerate(R):
     cx = i * cellw + cellw // 2
@@ -24,7 +25,7 @@ for j, (v, vn) in enumerate(views):
     im0 = Image.open(f'{D}/v_{v}.png').convert('RGB'); im = Image.new('RGB', (im0.width, im0.height + 2 * PAD), (48, 48, 52)); im.paste(im0, (0, PAD))
     A = np.array(im0).astype(int); yy = hd + j * (cellh + lab)
     d.rectangle([0, yy, W, yy + lab - 4], fill=(30, 30, 34)); d.text((12, yy + 6), vn, font=F(28), fill='white')
-    for i in range(5):
+    for i in range(len(R)):
         diff = np.abs(A[:, i * cw:(i + 1) * cw] - np.array([48, 48, 52])).sum(2) > 30
         sh = BASE - np.where(diff.any(1))[0].max()   # 발바닥을 같은 바닥선에
         out.paste(im.crop((i * cw, y0 - sh + PAD, (i + 1) * cw, y1 - sh + PAD)).resize((cellw, cellh)), (i * cellw, yy + lab))

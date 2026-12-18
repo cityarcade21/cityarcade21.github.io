@@ -13,7 +13,7 @@
 3. 베스(bess): 165cm, 약 43kg, 35.2-21.1-20.7-34.2인치
 4. 메이(maypark): 158cm, 약 37kg, 32.2-20.7-19.0-36.0인치
 5. 미도리(midori): 169cm, 약 51kg, 33.1-23.1-22.0-37.3인치 — 2026-12-18 가슴 '케이 모양 B'(사용자 선택, `tools/characters/makehuman/midori/settings/bust_kay_B.json`)를 게임 파일 전체에 반영(`tools/midori_kayB_apply.py` 머리말: 몸 9개·옷·뼈). 그 전 값 32.7-22.3-21.7-36.8(몸표준화3: 키 169, `tools/midori_tall.py`로 머리 원래 크기·목 +2cm). 지금 값은 `python3 tools/body_size.py midori`로 확인
-6. 유진(yujin): 155cm, 약 37kg, 30.2-20.9-20.2-34.2인치 — 2026-12-18 몸표준화4가 잼(사용자 "유진을 표준 치수표와 재는 도구에 넣기"). 맨몸 모델 `chars/yujin/yujin_game.json`(유진 브랜치 `claude/yujin-1797587803` 3125ca7의 `make_yujin.py <재료> <출력> N R16` → `brow_shape.py .012 0 .5`, 얼굴 A·웨이브 보브 머리·눈썹 중간, 표정은 기본 — 사진 찍을 때 faces_pure.json E를 넣음)을 저장소에 넣고 `body_size.py`의 PEOPLE 표에 넣음(`python3 tools/body_size.py yujin`). 게임에는 아직 안 씀. 유진 몸이 바뀌면 이 파일을 다시 만들어 넣을 것. 점검값: 위:아래 54:46, 꼭지 사이 15.6cm, 목패임-꼭지 21.9cm, 앞으로 8.7cm. 목·어깨 연결 수정은 페이블34에 넘어가 있어 반영 전. 사진 줄 순서는 케이·세리나·베스·유진·메이·미도리(사용자 "유진 순서를 베스 우측으로")
+6. 유진(yujin): 155cm, 약 36kg, 30.0-21.2-20.1-33.9인치 — 2026-12-19 몸표준화5가 목 확정본으로 다시 만들어 잼(유진 브랜치 `claude/yujin-1797587803` 1bfa6ca의 `bash yujin/make_final.sh <재료> <출력> N` = make_yujin N R16 → brow_shape → face_tweak 코·인중 → neck 1.2 .9 .6). 그 전 값 30.2-20.9-20.2-34.2(몸표준화4, 3125ca7 목 고치기 전). 맨몸 모델 `chars/yujin/yujin_game.json`, `python3 tools/body_size.py yujin`. 게임에는 아직 안 씀. 표정은 기본 — 표준 사진은 `tools/body_shot/prep.py`의 YJ_FACE를 넣어 찍음. 유진 몸이 바뀌면 이 파일을 다시 만들어 넣고 이 줄을 고칠 것
 - 맞추기 전 값(몸표준화1): 케이 32.9-22.8-21.0-36.1 / 세리나 30.8-22.2-21.4-35.8 / 베스 36.1-22.1-20.7-34.0 / 메이 31.0-20.7-19.0-36.0 / 미도리 32.6-23.4-21.6-36.8
 
 ## 몸 만드는 표준 도구 (2026-12-18 몸표준화2)
