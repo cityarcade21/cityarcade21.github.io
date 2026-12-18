@@ -109,6 +109,7 @@ function load(id,file,fit){const AC=(fit&&fit.acc)||[],key=id+'/'+file+'/'+(fit?
           }   // 미도리는 .3: 촘촘한 몸은 허벅지 위쪽 무게가 골반과 넓게 섞여 .6으로는 숨긴 면이 안 돌아와 밑단 아래 허벅지에 톱니가 보였음(2026-12-17 어려운 일 29)
 
         idx=[];for(let t=0;t<hd.length;t++)if(!hd[t])idx.push(m.idx[t*3],m.idx[t*3+1],m.idx[t*3+2]);{const lt=(id==='kay'||id==='maypark'||id==='midori')&&O.meshes.find(x=>x.name==='longtee');if(lt&&lt._cut)idx=lt._cut(m,idx)}if(PANTS[fit.shape]&&!/[?&]nopants/.test(location.search))idx=inPants(O,PANTS[fit.shape],m.pos,idx);if(window.NeckHide&&SMOOTH[fit.shape]&&SMOOTH[fit.shape].nk!=null&&!/[?&]nonk/.test(location.search))idx=NeckHide(M0,O,m,idx,SMOOTH[fit.shape].nk)}
+      if(O&&m.name==='body'&&O.bodyFeet)idx=idx.concat(O.bodyFeet);/* bodyFeet: 하이힐 옷이면 몸에 채운 진짜 발 중 구두 밖 면(tools/heel_feet.py) */
       MS.push({m,idx,tex:m.tex,ds:!!m.alpha||DS.includes(m.name)})}
     if(O){M.heel=O.heel||null;M.meshes=M0.meshes.concat(O.meshes);for(const m of O.meshes)MS.push({m,idx:m.idx,tex:m.name==='skin'?'body.jpg':'outfits/'+(m.name==='heels'?(fit.heels||m.tex):typeof fit.tex==='object'?fit.tex[m.name]:fit.tex),ds:!!m.double})}
     // 소품(모자·목걸이·귀걸이·장갑, tools/dance_acc.py): 원래 무게 그대로 더함(2026-12-14 사용자 시안 A '춤마다 소품 무작위')
