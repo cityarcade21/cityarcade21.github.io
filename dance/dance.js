@@ -57,6 +57,7 @@ function tuck(O,[jk,sh,bt]){const f=n=>O.meshes.find(m=>m.name===n),J=f(jk),S=f(
     for(const p of B.pos){const g=1-q[0]*sm((p[1]-hem+.05)/q[1]);p[0]*=g;p[2]=zc+(p[2]-zc)*g}delete B.n}}
 /* 바지 속 살(검정 슬랙스·와이드 팬츠·군복 바지, 2026-12-13 세리나비키니4): 엉덩이춤에서 엉덩이 옆 살이 바지를 뚫고 점으로 비침 → 바지 윗단 .5 아래~밑단 .5 위 사이의 살 면은 안 그림(바지가 늘 덮는 곳) */
 const PANTS={brasuit:'bspants',bikiniwide:'bkpants',officer:'offpt'};
+for(const k of ['dA','dC','dD','nA','nB','nD']){TUCK['uni_'+k]=['vest','offsh','offpt'];SMOOTH['uni_'+k]={};PANTS['uni_'+k]='offpt'}for(const k of ['dB','nC']){TUCK['uni_'+k]=['vest','sshirt','skirt'];SMOOTH['uni_'+k]={}}   // 메이 딜러·간호사복(2026-12-18 메이8): 장교복·승무원복을 나눠 만든 옷이라 같은 보정(재킷 → vest)
 function inPants(O,name,pos,idx){const B=O.meshes.find(m=>m.name===name);if(!B)return idx;let lo=1e9,hi=-1e9;for(const p of B.pos){if(p[1]<lo)lo=p[1];if(p[1]>hi)hi=p[1]}lo+=.5;hi-=.5;const out=[],ok=v=>pos[v][1]>lo&&pos[v][1]<hi&&Math.abs(pos[v][0])<3;
   for(let t=0;t<idx.length;t+=3)if(!(ok(idx[t])&&ok(idx[t+1])&&ok(idx[t+2])))out.push(idx[t],idx[t+1],idx[t+2]);return out}
 const DS=['shorts','tee','suit','skirt','gown','longtee','offjk','offpt','halter'];

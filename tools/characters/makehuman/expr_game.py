@@ -38,6 +38,9 @@ def match(g, n):
     for t in TB[n]:
         a = [t.get(key(u), -1) for u in g['uv']]
         if min(a) >= 0: return np.array(a)
+    from scipy.spatial import cKDTree   # 반올림 경계에서 짝을 놓친 점(2026-12-18 미도리13: 미도리 촘촘한 몸은 uv가 1e-5 어긋나 짝을 못 찾았음): 가장 가까운 uv로
+    d, a = cKDTree(np.array(b['uv'])).query(np.array(g['uv']))
+    if d.max() < 1e-4: return a
     return None
 for f in sys.argv[1:]:
     pushed = {}; M = json.load(open(f)); G = {m['name']: m for m in M['meshes']}; size0 = os.path.getsize(f); s = 1; rep = []
