@@ -1755,3 +1755,4 @@
 - 2026-12-19 CLAUDE.md 지난 세션 이력·사연을 docs/decisions.md로 옮김(사용량 줄이기, 규칙은 그대로)
 - 2026-12-19 배포: 페이블35 fable36-handoff 9d655348 (CLAUDE.md 페이블 세션 → 페이블36, HANDOFF 인수인계, 게임 파일 변화 없음)
 - 배포 0.571: 댄스게임작업2 dance-auto 130d42e8 (댄스 고르기 메뉴 2줄·BODY 토글·자리 교체·미도리 간호사복 3벌·기본 승무원 kal_03)
+- 2026-12-19 미도리 표정: 뽀뽀(A12)·황홀(B14) 입술 틈 살색 → face_expr.js OV.midori로 입 벌림 .04(사용자 선택 C). mouth.js에 입 안 조절값(tz·tW·back·lteeth·tongS·tongY, 기본값은 예전과 같음) 추가, 표정 바둑판 도구 tools/tests/face_grid_game.js. 미도리는 아직 FACE_EXPR.MAP에 없어 상황별 표정 미사용, 입 안 B(MOPT dark 0x8a3a28·back .6·tz .16·teethLen .12·tongS 1.5·tongY .03)는 아직 안 넣음
