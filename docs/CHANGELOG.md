@@ -1607,3 +1607,4 @@
 - 2026-12-18 미도리 가슴 B(사용자 선택, A~D 시안): MakeHuman 조절값 female-young-averagemuscle-averageweight-maxcup-maxfirmness .25 + breast-point-incr .3을 kmorph.py로 얹음(앞으로 4.7→6.2cm, 161cm 기준 가슴 31.1→32.6인치). 게임 모델 7개(under 빼고)·옷 31벌은 bust_game_outfit_move.py 방식으로 옮기고(몸은 새 몸 그대로), 승무원·정장·장교·브라수트 셔츠 비침은 tools/layer_under.py로 넣음. 다시 돌리지 말 것
 - (0.523) 2026-12-18 배포(사용자 허락): 0.522(메이7·베스7) + 미도리 가슴 B(dfa7f22, 게임 모델 7개·옷 31벌)
 - 2026-12-18 메이7: Room1009에 메이파커 추가(?char=maypark·may, 다섯 명 20%씩, 한 벌 모델 chars/maypark/may_game.json, 화면 키 1.013배 = 케이와 머리 끝 6cm 차이). 대사 tools/voice/may_lines.py(문 앞 36줄·가슴 6줄), 목소리 af_heart+af_bella 반반 속도 1.08(사용자 선택 D) → sfx/maypark/·room1009/voice/boob_maypark_*
+- 2026-12-18 메이7: 카지노에 메이 손님 추가(SPECIAL MAY, CAST_IDS·GUEST_ONLY, kay.js ONE·may_game.json·1.013배), 목소리 casino/voice/maypark/ 48개(casino_special.py VX maypark). 대사 'Deal me in. Please!'·'Mine?! Really? Yay!'는 음성 인식에서 다른 말로 들려 문장부호만 바꿈
