@@ -53,6 +53,30 @@
   "L": {
    "name": "숏컷",
    "dir": "comm/h936"
+  },
+  "S1": {
+   "name": "숏컷 단정(귀 덮음)",
+   "dir": "hair/short02"
+  },
+  "S2": {
+   "name": "숏컷 볼륨",
+   "dir": "hair/short01"
+  },
+  "S3": {
+   "name": "숏컷 헝클",
+   "dir": "comm/h2809"
+  },
+  "S4": {
+   "name": "숏 보브",
+   "dir": "comm/h936"
+  },
+  "S5": {
+   "name": "숏컷 3",
+   "dir": "hair/short03"
+  },
+  "S6": {
+   "name": "숏컷 4",
+   "dir": "hair/short04"
   }
  },
  "outfit": {
@@ -348,7 +372,7 @@
   }
  },
  "body": {
-  "_": "몸매 후보(2026-12-18 사용자 '영화배우 여주인공이라 몸매가 날씬하고 좋아야함'). body.json targets 위에 덮어씀, 0은 뺌",
+  "_": "몸매 후보(2026-12-18 사용자 '영화배우 여주인공이라 몸매가 날씬하고 좋아야함'). body.json targets 위에 덮어씀, 0은 뺌 / 확정 B(2026-12-18 사용자 \"2\")",
   "A": {
    "name": "날씬 기본",
    "macrodetails/universal-female-young-averagemuscle-maxweight": 0,
@@ -399,5 +423,6 @@
    "legs/l-lowerleg-muscle-incr": 0,
    "legs/r-lowerleg-muscle-incr": 0
   }
- }
+ },
+ "default_body": "B"
 }
