@@ -1769,3 +1769,4 @@
 - 배포 0.573: 카지노10 funny-pascal 6b7f2f1e (손님·딜러 세리나·메이·미도리·유진 가끔 춤, 휴대폰 세로 블랙잭 딜러 카드 오른쪽 위로 작게)
 - 배포 0.574: 유진7 keen-ptolemy 2d0d258d (유진 표정 43개 기본 입, 댄스 표정 2~4초마다 바뀜, 댄스 미도리 표정 고정 풀림)
 - 2026-12-19 배포 세션을 CA배포에서 시티배포2(session_01CejgdCCfKRfLMg5twmEDjC)로 바꿈(CLAUDE.md·decisions.md·HANDOFF.md)
+- 2026-12-19 미도리 승무원복(kal) 목 손질: 깃·스카프를 목 밑으로 내림, 머리 위 머리핀(pin) 뺌 — tools/midori_kal_neck.py (댄스·Room1009·카지노 공통, 댄스게임작업2)
