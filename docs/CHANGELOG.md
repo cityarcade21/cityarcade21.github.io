@@ -1647,3 +1647,4 @@
 - 2026-12-18 미도리15: 미도리 새 얼굴 D(이국적 혼혈 미인, 사용자 선택) 적용 — chars/midori _game.json 9개(댄스·Room1009·카지노·올림머리) + body.jpg·body_up.jpg(아이라인·짙은 화장 뺌)·lashes·brows·eyes.png. 유진(A 얼굴)은 유진1 세션(session_01CejgdArkDbWoHakZ3sKyRL)
 - 2026-12-18 미도리16: 댄스 미도리 머리 긴 머리·A 쪽머리(up1)·B 헝클(up2) 무작위(사용자 선택 1, dance/index.html MIDHAIR)
 - 배포 0.534: 미도리15·16 sleepy-hopper 7c9e2d69 (미도리 새 얼굴 D, under_game.json 삭제, 댄스 미도리 머리 무작위)
+- 2026-12-18 룸1009호13: 엉덩이 내밀기 손 치움·170°(사용자), 재킷 벌리는 범위 가슴 위(Y0 3.8·Y1 4.35, CUT)로 군복 금색 띠 없앰
