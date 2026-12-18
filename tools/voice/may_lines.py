@@ -1,59 +1,59 @@
-# 메이파커 대사·목소리(2026-12-18 메이7, Room1009). 목소리 = Kokoro af_heart+af_bella 반반 속도 1.08(사용자 선택 D "밝고 경쾌하게"), 말씨 en-us
+# 메이파커 대사·목소리(2026-12-18 메이7, Room1009). 설정: 간호사 겸 카지노 딜러(docs/WORLD.md). 목소리 = Kokoro af_heart+af_bella 반반 속도 1.08(사용자 선택 D "밝고 경쾌하게"), 말씨 en-us
 # Room1009 문 앞 대사(LINES 키별) → sfx/maypark/<키>_<번호>.mp3, 가슴 대사 BOOB → room1009/voice/boob_maypark_<번호>.mp3
 # 실행: <kokoro venv>/bin/python tools/voice/may_lines.py <모델폴더>   (있는 파일은 건너뜀, ffmpeg 필요)
 import sys,os,subprocess
 VOICE=os.environ.get('MAYVOICE','af_heart+af_bella');SPEED=float(os.environ.get('MAYSPEED','1.08'))
 R={
  "word": [
-  "Hi. I'm May. I was hoping it'd be you.",
-  "Oh. You caught me in my comfy clothes.",
-  "My glasses fogged up. You're warmer than you look.",
-  "I just made tea. Or we could skip the tea.",
-  "Late? Mm. The best things happen late.",
-  "You look like you need someone to talk to. Closely.",
-  "I fell asleep reading. Now I'm wide awake.",
-  "This room is quiet. Want to make it less quiet?",
-  "I was hoping you'd knock. Twice.",
-  "May. Like the month. Warm and a little wild.",
+  "Hi. I'm May. Sorry, I just got off a night shift.",
+  "Oh! I'm still in my scrubs. Don't look.",
+  "My glasses fogged up. Is it hot in here, or is it you?",
+  "I made tea. It helps me relax. Among other things.",
+  "Late? Nurses don't sleep. We just rest our eyes.",
+  "You look tired. Let me check your pulse. Oh, it's fast.",
+  "I fell asleep reading. I'm a heavy sleeper. Usually.",
+  "Tonight I'm dealing cards. I'm very good with my hands.",
+  "I was hoping you'd knock. I mean, I wasn't busy.",
+  "May. Like the month. Things bloom in May.",
   "Shh. My neighbor's a light sleeper.",
-  "Come by more often. I'll leave the door unlocked."
+  "Come by anytime. For a checkup, I mean."
  ],
  "snap": [
-  "Hey. Not yet.",
-  "Patience, mister.",
-  "Easy. I'll bite. Softly.",
-  "Excuse me? Buy me dinner first.",
-  "Naughty."
+  "Hey. Doctor's orders: hands where I can see them.",
+  "Patience. I haven't washed my hands yet.",
+  "Easy. I give shots for a living.",
+  "Excuse me? That's not on the chart.",
+  "Oh! Was that an accident?"
  ],
  "come": [
-  "Come in. Close the door behind you.",
-  "This way. Don't be shy.",
-  "Come here. Closer. I won't bite."
+  "Come in. Take your shoes off. Just the shoes.",
+  "This way. Don't worry, I'm a professional.",
+  "Come here. Let me look at you. Medically."
  ],
  "spin": [
-  "Like the view?",
-  "One slow spin. Just for you.",
-  "Do I look good from behind?",
-  "Ta-da. Admit it, you looked."
+  "New dress. Too short? It shrank. Probably.",
+  "One spin. For your blood pressure.",
+  "Is the back okay? I can't see it.",
+  "Ta-da. You looked. I saw that."
  ],
  "fortune": [
-  "I think tonight's your lucky night.",
-  "Make a wish. Maybe I'll grant it.",
-  "Good things come in May. Ask anyone.",
-  "Tonight feels special. Don't you think?"
+  "Lucky night. I can feel it in my pulse.",
+  "Make a wish. I'm good at keeping secrets.",
+  "Good things come in May. Just saying.",
+  "The cards say you'll stay a while."
  ],
  "dance": [
-  "Watch me. Just me.",
-  "Follow my hips. Slowly.",
-  "Don't look at my feet. Look higher.",
-  "Mm. I like this song.",
-  "Faster? You're greedy. I like that.",
-  "My glasses keep slipping. Hold them?",
-  "One more song. Then we'll see.",
-  "Dance closer. I don't bite."
+  "I'm not a good dancer. I just move my hips.",
+  "Follow my lead. I'm used to giving instructions.",
+  "Don't look at my feet. Wait, where are you looking?",
+  "Mm. This song makes me warm.",
+  "Faster? Your heart rate can handle it.",
+  "My glasses keep slipping. Hold them? Gently.",
+  "One more song. For your health.",
+  "Dance closer. It's good for circulation."
  ]
 }
-BOOB=["Small? Come closer and say that again.", "My eyes are up here. But I don't mind.", "Not small. Just perfect for your hands.", "You're staring. Keep going.", "Petite and cute. And all mine.", "Size isn't everything. Ask anyone who knows."]   # 2026-12-18 메이7 사용자 "대사 은근히 섹시하게"
+BOOB=["Small? As a nurse, I'd say they're perfectly healthy.", "My eyes are up here. Clinically speaking.", "Not small. Just the right size for a stethoscope.", "You're staring. Is that a medical question?", "Petite is cute. Ask any doctor.", "Size isn't everything. Trust me, I've seen a lot."]   # 2026-12-18 메이7 사용자 "대놓고 말고 은근하게 아닌 척 섹시", 직업 간호사 겸 카지노 딜러
 if __name__=='__main__':
   import soundfile as sf,numpy as np
   from kokoro_onnx import Kokoro
