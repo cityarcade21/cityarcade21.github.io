@@ -18,4 +18,5 @@
 - 유진2 5차: 사용자가 미도리 터틀넥 사진을 보내며 "왼쪽거"(맨처음 미도리 머리) → 게임 미도리 머리를 그대로 옮겨 붙이는 `yujin/hair_from.py <chars/midori/turtleneck_game.json> chars/midori <유진.json> <저장> <출력폴더>`(make_yujin.py 뒤에 따로 돌림, 머리 그림은 hair.png로 덮어씀). 맨몸 전신 정면을 스크래치로 보냄
 - 유진2 6차: 사용자 "표정 덜 사납게" → 표정 후보 A~E(E 가장 부드럽게: mouth-corner-puller .5, mouth-elevation .1, eyebrows-inner-up 1, eyebrows-up .5, eye-slit .1) + 눈썹 모양 `yujin/brow_shape.py <in> <out> <아치> <꼬리>`(A 둥근 일자 .012 0 / B 완전 일자 0 0 / C 순한 처진 꼬리 .01 -.02 / D 낮은 둥근 아치 .025 -.01). 얼굴 면 높이를 점 평균으로 어림하면 눈썹이 살에 묻혀 깨짐 → 삼각형 위 정확한 높이로. 사용자 답 기다림
 - 사용자 "지금과 A 중간" → `brow_shape.py <in> <out> .012 0 .5`(5번째 값 = 섞는 정도). 확정 답 기다림
+- **유진2 정한 것(2026-12-18 21:28)**: 머리 = 게임 미도리 머리(`hair_from.py chars/midori/turtleneck_game.json`), 표정 = faces_pure.json E(가장 부드럽게), 눈썹 = 지금과 A 중간(`brow_shape.py .012 0 .5`). 만드는 순서: make_yujin.py <재료> <출력> <옷> MD → hair_from.py → brow_shape.py. 사진은 P.face에 E. 맨몸 전신 정면을 스크래치로 보냄
 - 옷 입히면 가슴이 커 보임: 맨몸 30.2인치인데 트위드 재킷(c2953)이 가슴 앞에서 몸보다 가운데값 2.3cm·최대 3.8cm 떠 있음(옷이 기본 체형 큰 가슴에 맞춰 만들어짐). `yujin/tight.py`(법선 방향으로 몸에 붙임)를 만들었으나 덜 됨(살 비침), 사용자가 "그냥 다른 얼굴 가져오세요"로 멈춤 → 기본 꺼짐(`TIGHT=1`일 때만)
