@@ -191,7 +191,7 @@ function hoodHair(K){let hair=null,hood=null;K.root.traverse(m=>{if(m.isMesh&&m.
  for(let i=0;i<A.length;i+=3){const x=A[i]-C.x,y=A[i+1]-C.y,z=A[i+2]-C.z;if(Math.hypot(x,y,z)>lim)continue;const [r,k]=bin(x,y,z);if(r<R[k])R[k]=r}
  for(let i=0;i<ha.count;i++){const x=ha.array[3*i]-C.x,y=ha.array[3*i+1]-C.y,z=ha.array[3*i+2]-C.z,[r,k]=bin(x,y,z),lr=R[k]*.99;if(R[k]<1e8&&r>lr){const q=lr/r;ha.array[3*i]=C.x+x*q;ha.array[3*i+1]=C.y+y*q;ha.array[3*i+2]=C.z+z*q}}
  const P=ha.array,zc=bb.min.z+(bb.max.z-bb.min.z)*.6,I=g.index.array,keep=[];for(let i=0;i<I.length;i+=3){if(P[3*I[i]+2]<zc&&P[3*I[i+1]+2]<zc&&P[3*I[i+2]+2]<zc)continue;keep.push(I[i],I[i+1],I[i+2])}g.setIndex(keep)}
-function makeGirl(M){const K=Dance.build(M);hoodHair(K);K.U=10;   // 손 목표 단위: 메인 게임 0.1배 모델 기준 미터 → 이 화면 1배 모델 (hips.js)
+function makeGirl(M){const K=Dance.build(M);{const r=M.bones.find(x=>x.name==='Root'),d=r?-7.994-r.head[1]:0;if(Math.abs(d)>.3)K.y0=d}   /* 발바닥 높이 맞춤(2026-12-18 메이7 사용자 "케이보다 키가 작은데 왜 더 크게"): 메이 모델 Root가 케이보다 .91 높아 떠 있고 커 보였음 → Root를 케이(-7.994)에 맞춤 */hoodHair(K);K.U=10;   // 손 목표 단위: 메인 게임 0.1배 모델 기준 미터 → 이 화면 1배 모델 (hips.js)
   K.root.traverse(o=>{if(o.isSkinnedMesh)o.frustumCulled=false});return K}
 /* 춤출 때 표정(2026-12-15 댄스게임5 사용자 선택: 베스 E·D·G·I·J). 모델 json의 morph(MakeHuman 표정 unit, expr_game.py)를 몸·눈썹·속눈썹 점에 더하고, 입 벌림은 mouth.js.
    춤을 시작할 때와 NEXT FIT을 누를 때마다 고른 표정 가운데 하나를 무작위로(바로 앞과 다르게) 골라 0.4초에 걸쳐 바뀌고, 그 옷 동안 유지(사용자 요청). 값은 시안 그대로(1.5배, unit마다 최대 1). 시안 페이지 dance/_face.html */
