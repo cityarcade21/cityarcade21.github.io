@@ -15,7 +15,7 @@ N=np.zeros_like(BP);fn=np.cross(BP[BF[:,1]]-BP[BF[:,0]],BP[BF[:,2]]-BP[BF[:,0]])
 for k in range(3):np.add.at(N,BF[:,k],fn)
 N/=np.linalg.norm(N,axis=1,keepdims=True)+1e-9;T=cKDTree(BP)
 import os
-SM=os.environ.get('SCARF','squash');SK=float(os.environ.get('SK',K));SD=float(os.environ.get('SD',0))   # 스카프: squash=K배로 누름, keep=모양 그대로 SD만큼 내림 뒤 SK배
+SM=os.environ.get('SCARF','squash');SK=float(os.environ.get('SK',1));SD=float(os.environ.get('SD',.4))   # 스카프: squash=K배로 누름, keep=모양 그대로 SD만큼 내림 뒤 SK배
 top=0
 for m in o['meshes']:
   if m['name'] not in('sshirt','scarf','jacket'):continue

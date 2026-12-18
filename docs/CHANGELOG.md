@@ -1771,3 +1771,4 @@
 - 2026-12-19 배포 세션을 CA배포에서 시티배포2(session_01CejgdCCfKRfLMg5twmEDjC)로 바꿈(CLAUDE.md·decisions.md·HANDOFF.md)
 - 2026-12-19 미도리 승무원복(kal) 목 손질: 깃·스카프를 목 밑으로 내림, 머리 위 머리핀(pin) 뺌 — tools/midori_kal_neck.py (댄스·Room1009·카지노 공통, 댄스게임작업2)
 - 2026-12-19 미도리 승무원복 머리핀(막대) 다시 넣음(사용자 요청), 스카프 후보 env SD·SK (tools/midori_kal_neck.py)
+- 2026-12-19 미도리 승무원복 스카프 후보 C(모양 그대로 0.4 내림) 적용 (tools/midori_kal_neck.py 기본값)
