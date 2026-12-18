@@ -993,7 +993,8 @@ const BOOB={L:{"maypark":["Small? As a nurse, I'd say they're perfectly healthy.
  pick(){const n=SER?'serena':MAY?'maypark':MDR?'midori':BESS?'bess':'kay',A=this.L[n],last=+LS.get('boobi',-1);let i=Math.random()*A.length|0;if(A.length>1&&i==last)i=(i+1)%A.length;LS.set('boobi',i);return {v:'voice/boob_'+n+'_'+i+'.mp3',t:A[i]}}};   // 바로 앞 줄은 연달아 안 나옴
 const COPN={robe:{Y0:3.3,Y1:4,Y2:5.4,Y3:6,HX:2,HH:0,HZ:.2,Z0:-.6,Z1:.2,W0:.6,W1:1.6,MAX:67.5,SLIDE:0,KZ:1,CUT:1,GY:4.6},pajama:{Y0:3,Y1:3.8,Y2:5,Y3:5.6,HX:2,HH:0,HZ:.2,Z0:-.6,Z1:.2,W0:.9,W1:2,MAX:67.5,SLIDE:0,KZ:1,GY:4.55},
  jk:{JK:1,Y0:window.JKY0??3.8,Y1:window.JKY1??4.35,CUT:1,Y2:5,Y3:5.6,HX:2,HH:0,HZ:.2,Z0:-.6,Z1:.2,W0:.9,W1:2,MAX:window.JKM??65,SLIDE:0,KZ:1,GY:4.55},sh:{CUT:1},   // 재킷(jacket·offjk·bsjacket)만 벌리고 안의 셔츠는 그대로 보임(2026-12-17 사용자 "재킷도 양옆으로 벌려서" → "가슴은 말고 셔츠가 보이게"). JK: 옷 속 몸 면 안 보임. 너비 후보 시험값 JKM
- tee:{lift:1,part:'tee',H:window.TLH??4.9,BZ:.05,SX:1.35,HO:[.075,-.03,.03],Z0:-1.2,Z1:.3}};
+ tee:{lift:1,part:'tee',H:window.TLH??4.9,BZ:.05,SX:1.35,HO:[.075,-.03,.03],Z0:-1.2,Z1:.3},
+ turtleneck:{lift:1,part:'turtleneck',H:window.TNH??4.94,V1:.31,BZ:.053,SX:1.383,HO:[.075,-.03,.03],Z0:-1.276,Z1:.319,XP:['necklace']}};   // 케이 목폴라 원피스 끌어올리기(2026-12-19 룸1009호14 사용자 "터틀넥은 올려서 가슴 보여주기"): 미도리 목폴라 값, H = 케이 가슴 앞 4.32 + .617
 // 한 벌 모델 끌어올리기 값(2026-12-18 페이블36, 사용자 "베스 롱티·미도리 목폴라에도", 세리나는 뺌). 인물_옷 → 조각 이름 part. V1: 몸판만(소매·바지 빼고), 옷 밑 몸은 <옷>_under.json(K.bodyFull)
 //  밑단 높이 H = 가슴 가장 앞 점 높이(under 파일 apex, 몸이 바뀌어도 따라감) + DH(케이 티는 4.9 = 가슴 4.32 + .58), H2 = H + DH2. 미도리 목폴라: 케이 티와 같은 방식. 베스 롱티: 발목까지 오는 원피스라 앞뒤 모두(Z0·Z1·BACK) 가슴 위로 말아 올림(H2 = 말린 띠 위끝, ROLL 말린 두께), 손은 허벅지 높이(GY)를 쥠
 //  XP: 그 옷 위에 얹힌 조각(목걸이)도 같이 올림
@@ -1060,8 +1061,8 @@ async function meet(kind,idx,bufP){
  if(kind=='fortune'||(two&&k2=='fortune'))LS.set('fortuneDay',today());
  let i2=0,b2P=null,aI=0,aP=null;if(two){i2=LINES[k2].indexOf(pick(k2,LINES[k2]));b2P=buf(VP(k2,i2));aI=Math.floor(Math.random()*AND.length);aP=buf('voice/and_'+aI+'.mp3')}
  // 고르기(2026-12-17 룸1009호12): 춤 = 케이·세리나 엉덩이춤·어깨털기·가슴 모션, 베스 + 웨이브(미도리는 예전대로). 춤 아닌 대사(첫 인사 포함) = BOOB.p 확률로 가슴 모션
- let g=qs.get('g');if(!g){const R=Math.random;if(kind=='dance'){const DL=BESS&&!SER?['bhip','bwave','shim','boob','bshow']:['bhip','shim','boob','bshow'];g=DL[R()*DL.length|0]}
-  else if(kind!='dance'&&kind!='shower'&&kind!='come'&&BOOB.ok()){const r=R();if(r<BOOB.p)g='boob';else if(r<BOOB.p+BOOB.pb)g='bshow'}
+ let g=qs.get('g');if(!g){const R=Math.random,NS=!BESS&&/^(towel|halter)$/.test(K.wornShape||'');   /* NS: 수건·비키니는 가슴·엉덩이 동작 빼기(2026-12-19 룸1009호14 사용자) */if(kind=='dance'){const DL=(BESS&&!SER?['bhip','bwave','shim','boob','bshow']:['bhip','shim','boob','bshow']).filter(x=>!NS||!/^(boob|bshow)$/.test(x));g=DL[R()*DL.length|0]}
+  else if(kind!='dance'&&kind!='shower'&&kind!='come'&&BOOB.ok()&&!NS){const r=R();if(r<BOOB.p)g='boob';else if(r<BOOB.p+BOOB.pb)g='bshow'}
   if(g=='bshow'&&BOOB.big())g=kind=='dance'?'shim':'boob'}   // 엉덩이 내밀기도 같은 방식(2026-12-17 사용자 선택 1: 첫 인사·대사·춤 무작위, 케이·베스·세리나)
  if(!g)g=kind=='word'?(Math.random()<.5?'hip':pickG('word')):kind=='shower'?'hip':BESS&&kind=='dance'?(SER||Math.random()<.5?'bhip':'bwave'):SCN[kind]?SCN[kind].g:kind;
  let b=await bufP,text=LINES[kind][idx];if(g=='boob'){const BP=BOOB.pick(),bb=await buf(BP.v);if(bb){b=bb;text=BP.t}}const dur=b?b.duration*1000:1500+text.length*45;
