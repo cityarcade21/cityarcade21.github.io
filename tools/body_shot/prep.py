@@ -6,7 +6,7 @@ python3 tools/body_shot/prep.py clean  → 임시 파일 삭제(찍은 뒤 꼭)
       → python3 tools/body_size.py --json > <폴더>/sizes.jsonl → python3 tools/body_shot/compose.py <폴더> → clean, 서버 끄기
 - _bare.json = mh140.json의 skin만(하이힐 자세 heel 뺌). 케이는 맨발 파일 foot_bare.json을 더함
 - 베스 body.jpg에는 드레스 흰 장갑이 그려져 있어 사진용으로만 피부색으로 칠함
-- shot.js: 미도리 0.969배. compose.py가 발바닥을 같은 바닥선에 맞춤(게임 댄스 화면의 미도리는 약 8cm 떠 있음 — 게임 반영 때 고칠 것)
+- shot.js: 미도리 1.0635배(게임과 같음, 169cm). compose.py가 발바닥을 같은 바닥선에 맞춤. 배율은 dance/index.html·shot.js 코드에서 확인
 """
 import json, sys, os, numpy as np
 R = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'chars')
