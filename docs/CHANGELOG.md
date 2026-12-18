@@ -1696,3 +1696,4 @@
 - 배포 0.544: 유진3 yujin 10eb6ce (도구·설정만), 몸채우기1 great-davinci 00d9a66 (게임 몸 8개 발목 아래 채움, 화면은 같음), 페이블34 practical-brahmagupta 36cb1e7 (CLAUDE.md 페이블35)
 - 배포 0.545: 미도리17 sleepy-hopper 36154c6 (댄스 미도리 머리 긴 머리 하나로 원복, 새 머리 10가지 모델 파일 게임 미연결)
 - 배포 0.546: 룸1009옷끌어올리기2 confident-cori 6c7706d (Room1009 엉덩이 내밀기에서 치마 걷어 올리기: 케이 치마 7종·베스 정장 치마)
+- 2026-12-18 댄스 자동진행: RANDOM으로 시작하면 90초 제한 없이 BACK까지 계속, 2초 뒤 TURN → 돌고 2초 뒤 NEXT 자동 반복, NEXT·TURN 사이 HOLD 버튼(켜면 멈추고 지금 춤 반복, 다시 누르면 이어서). dance/index.html AUTO·autoTick·LIM
