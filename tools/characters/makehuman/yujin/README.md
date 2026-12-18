@@ -26,3 +26,5 @@
   - 아직 답 없는 것: 얼굴 A~R(사용자는 지금 얼굴 A로 진행 중), 헤어 후보들(미도리 머리로 정해 사실상 끝)
 - **유진3 정한 것(2026-12-18 21:45)**: 머리 = R16 웨이브 보브(자료실 1551, CC-BY Elvaerwyn — 쓰면 만든 사람 표기). 미도리 머리(hair_from.py)는 쓰지 않음 → 만들기: `make_yujin.py <재료> <출력> <옷> R16` → brow_shape.py .012 0 .5. 목·어깨 연결 수정은 페이블34(session_01CejgdAFmXkR8VEVZMPnvVS)에 넘김(make_yujin.py XT 덧값으로 후보 A~D 찍어 봄, 효과 약함)
 - 2026-12-18 유진3: 아이라인 지우기 도구 yujin/no_liner.py(눈가 짙은 테 + 속눈썹 옅게), 입 다문 표정 = E + mouth-compression .4·corner-puller .3, 후보 A~D 사진 보냄(답 기다림)
+- **목·어깨선(2026-12-18 페이블, 유진3이 넘김, 사용자 "목이랑 어깨선 연결부분 이상한게 케이몸 참고해서 수정")**: 원인 = 키 155에 머리는 어른 크기라 앞목(턱밑~목밑)이 키의 2.0%뿐(케이 3.4~4.2%). 몸 조절값(neck-*)은 거의 안 먹음 → `yujin/neck.py <in> <out> <목 늘림 cm> <굵기 배수> <케이 섞기>`(brow_shape.py 뒤에 돌림. 목 띠를 늘리고, 케이 room1009/outfits/base.json의 목·승모근 모양을 같은 점 번호로 섞고, 키를 다시 155로). 후보 A 1.2 .93 0 / B 2.2 .88 0 / C 2.2 .88 .6 / D 2.8 .85 1 을 지금·케이와 나란히 찍어 스크래치로 보냄(bone_check 문제 없음). **사용자 답 기다림**. 고르면 만드는 순서 끝에 neck.py 한 줄을 더함
+  - 케이 맨몸 비교 모델: chars/kay/hero_game.json에서 tee·shorts·shoes 빼고 outfits/mh140.json의 skin 메시(tex body.jpg)를 더함. 사진: shots_body.json 첫 칸 + at 'neck_01', d 1.1, yaw 0·35·90
