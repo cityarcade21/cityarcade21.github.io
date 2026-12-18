@@ -1686,3 +1686,4 @@
 - 2026-12-18 페이블34: 흰 비키니 탑+검정 와이드 팬츠(bikiniwide) 옷 전체 삭제(사용자 요청) — 케이·메이·미도리·Room1009 파일과 목록, 카지노 옷 종류
 - 배포 0.542: 페이블34 practical-brahmagupta 739ca02 (미도리 가슴 케이 모양 B 게임 반영, 33.1-23.1-22.0-37.3인치)
 - 배포 0.543: 페이블34 practical-brahmagupta a8da003 (흰 비키니 탑+검정 와이드 팬츠 bikiniwide 옷 전체 삭제)
+- 2026-12-18 유진5: Room1009에 유진(?char=yujin, 여섯 명 같은 비율, 옷 dress·cardi 무작위, 대사·목소리 없어 늘 말 없이 몸짓만, 이 그림은 chars/yujin/teeth.jpg) · 카지노 손님으로만 유진(GUEST_ONLY, 목소리 없이 말풍선만, kay.js ONE). 드레스 밑단 톱니는 페이블34에 넘김

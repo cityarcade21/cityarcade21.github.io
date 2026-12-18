@@ -40,3 +40,4 @@
   - 게임: **댄스 끝**(dance/index.html GIRLS.yujin 2벌·ORDER·뒷줄 X 6.6 Z -11·Y0.yujin .03·버튼, 확인 사진 봄). chars/idle.js WHO.yujin(file yujin_game.json, 카드용)
   - **남은 일**: ① 드레스 밑단이 춤출 때 앞이 톱니(TUBE 무게 넣었으나 그대로 — 한 번 더 안 되면 페이블 세션) ② Room1009에 유진(room1009/index.html 미도리 MDR 방식: CHQ·BD·옷·입·대사, 대사·목소리 없음) ③ 카지노 손님만(casino/index.html CAST_IDS·GUEST_ONLY·손님 정보, casino/kay.js ONE·파일 이름) ④ 배포 요청(CA배포) 후 실제 주소 확인
   - 사용자 답 기다림: 위 ①을 어떻게 할지(유진4가 번호로 물음: 1 밑단 한 번 더+Room1009·카지노 / 2 밑단은 페이블, 게임 먼저 / 3 밑단만 / 4 전부)
+- **유진5 (2026-12-18 23:50)**: 사용자 "이 세션은 Room1009·카지노 먼저" → 밑단 톱니는 페이블34(session_01CejgdAFmXkR8VEVZMPnvVS)에 넘김(결과는 git fetch로 확인). Room1009: room1009/index.html YUJ(CHQ·BD·fit dress|cardi·roll은 늘 silent·BOOB 제외·teeth2 대신 자기 teeth.jpg·부재 쪽지 Yujin). 카지노: casino/index.html CAST_IDS·GUEST_ONLY·SPECIAL YUJIN(sv null = 목소리 없음, 말풍선만), casino/kay.js ONE.yujin(kay.js?v=21)

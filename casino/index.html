@@ -350,7 +350,7 @@ body.fp #bHands{top:38%}
 <script src="../lib/GLTFLoader.js"></script>
 <script src="../chars/maypark/uni.js?v=1"></script>
 <script src="../chars/face_expr.js?v=1"></script>
-<script src="kay.js?v=20"></script>
+<script src="kay.js?v=21"></script>
 <script src="vip.js?v=5"></script>
 <script src="dealer_shape.js"></script>
 <script src="meshopt_decoder.js"></script>
@@ -478,7 +478,8 @@ const tBack=(t,dx,dz)=>dx*Math.sin(t.r)+dz*Math.cos(t.r)<0;// behind the dealer,
 // VIP (any old VIPS). Friends left over are guests (they take regular guests' places), so all 8 come every visit. Kay is the player, so not here.
 // CAST.<role> = friend id, or null = the old person (CAST.vipOld: a fixed old VIP id). Test: ?cast=bj:jack,bac:pixie,hold:oak,bar:bess,vip:navis
 // (old people: bj:dealer, bar:mia, vip:vance = a VIPS id; roles not named are random). ?special=jack,pixie = those as guests
-const CAST_IDS=['jack','blackred','pixie','navis','deepdark','ember','oak','bess','odin','midori','maypark'],GUEST_ONLY=['midori','maypark'];// midori 미도리: 손님으로만(2026-12-17 사용자), 딜러·바텐더·VIP 자리에는 안 앉음
+const CAST_IDS=['jack','blackred','pixie','navis','deepdark','ember','oak','bess','odin','midori','maypark','yujin'],GUEST_ONLY=['midori','maypark','yujin'];// yujin 유진: 손님으로만(2026-12-18 유진5), 목소리 없음(sv null, 말풍선만)
+// midori 미도리: 손님으로만(2026-12-17 사용자), 딜러·바텐더·VIP 자리에는 안 앉음
 // odin 올드킹: 카지노에만(2026-12-15 사용자 선택, 손님·VIP)
 const VIP_OK=['deepdark','oak','navis','odin'];// VIP 자리에는 이 셋만(2026-12-15 사용자 요청)
 const DEAL_OK=['ember','bess','navis','maypark'],DEAL_SL=['bj','bac','hold'];// 딜러 자리(블랙잭·바카라·홀덤)에는 세리나·베스·네이비스만(2026-12-15 사용자 요청), 남은 사람이 없을 때만 예전 딜러
@@ -568,6 +569,12 @@ const SPECIAL=[
   bj:{hit:["Hit. Fortune favors the old.","One more. I have seen worse odds.","Another, young dealer."],stand:["I stand. Like a king.","Enough. I have lived long by knowing when."],bust:["Bah. The gods laugh.","Too greedy. Even kings forget."],win:["Ha! The old king still has it.","Victory. Write it in the songs."],lose:["Kingdoms fall. So do chips.","Hm. A small defeat."],bj:["Twenty-one. A thousand years of practice."],join:["May an old man sit?","Make room for the king."],leave:["Goodbye, Kay. My ravens are waiting.","Enough for one night."]},
   bac:{bet:["Banker. It sounds like a royal treasurer.","Player. I was once a player.","The tie. Old kings like balance."],win:["Ha! The old king still has it.","Victory. Write it in the songs."],lose:["Kingdoms fall. So do chips.","Hm. A small defeat."],join:["Make room for the king."],leave:["Goodbye, Kay. My ravens are waiting."]},
   hold:{think:["Hmm. Like chess. Slow.","Let me remember an old trick.","Kay, your eyes tell a story."],raise:["Raise. A king does not whisper.","Higher."],call:["Call.","I will see it."],check:["Check."],fold:["Fold. Retreat is also strategy.","I let this one go."],allin:["All in. Like the last battle."],win:["The crown returns!","Ha! Old, not finished."],bust:["Gone. Like my kingdom."],join:["Deal me in. Gently. My hands are old."],leave:["Goodbye, Kay. My ravens are waiting."]}}},
+ {name:'YUJIN',ch:'yujin',sex:'f',sv:null,body:0xf2e6d8,style:'careful',L:{
+  lobby:["Kay! Hi. I'm Yujin. I'm not famous here, right?","First time in a casino. I'm only watching. Mostly.","My manager thinks I'm asleep.","Everything sparkles. Like a film set.","Don't tell anyone you saw me, okay?"],
+  bar:["Something sweet, please. Not too strong.","Just juice. I have a shoot tomorrow.","Cheers, Kay. To quiet nights."],
+  bj:{hit:["Hit, please?","One more. Just one.","Another card, please."],stand:["I'll stop here.","That's enough for me."],bust:["Oh no. Too many.","Ah. I went over."],win:["I won? Really?","Yay. Beginner's luck."],lose:["Oh. That's okay.","Next time, maybe."],bj:["Twenty-one! Is that good?"],join:["Can I sit here?","Is this seat free?"],leave:["Bye, Kay. I have an early call.","That's all for tonight. Thank you."]},
+  bac:{bet:["Banker. It sounds safe.","Player. Like an actor.","The tie. Just for fun."],win:["I won? Really?","Yay. Beginner's luck."],lose:["Oh. That's okay.","Next time, maybe."],join:["Can I sit here?"],leave:["Bye, Kay. I have an early call."]},
+  hold:{think:["Hmm. Give me a second.","I'm still learning this one.","Kay, don't read my face. I'm an actress."],raise:["Raise. A little.","A bit higher, please."],call:["Call.","I'll follow."],check:["Check."],fold:["Fold. Not this time.","I'll let it go."],allin:["All in. Like a big scene."],win:["Mine? Thank you!","I did it."],bust:["All gone. That's a wrap."],join:["Can I play too?"],leave:["Bye, Kay. I have an early call."]}}},
  {name:'MIDORI',ch:'midori',sex:'f',sv:'midori',body:0x1a1a1a,style:'bold',L:{
   lobby:["Kay. Nice outfit. Who made it? Not me, sadly.","I came for the lights. The carpet is a crime.","Fukuoka girl in the big city. Still not tired.","I'm sketching the dealers' vests in my head. Terrible cut.","Black goes with everything. Especially chips."],
   bar:["Espresso, please. My father would approve.","Something red. To match my lipstick.","Cheers, Kay. To bad fabric and good luck."],
