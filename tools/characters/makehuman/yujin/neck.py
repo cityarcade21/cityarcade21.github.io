@@ -14,7 +14,10 @@ sm = lambda t: np.clip(t, 0, 1) ** 2 * (3 - 2 * np.clip(t, 0, 1))
 M = json.load(open(src))
 if M.get('NECK'): print('건너뜀(이미 함)', src); sys.exit(0)
 B = [m for m in M['meshes'] if m['name'] == 'body'][0]
-P0 = np.array(B['pos'], float).reshape(-1, 3); F, H = P0[:, 1].min(), P0[:, 1].max() - P0[:, 1].min()
+P0 = np.array(B['pos'], float).reshape(-1, 3)
+if len(P0) != N:   # 옷 입은 몸(옷 밑 살 점을 뺌, 2026-12-18 유진3): 발바닥은 모든 메시 가장 아래(신발)로
+    P0 = np.vstack([P0] + [np.array(m['pos'], float).reshape(-1, 3) for m in M['meshes'] if m['name'] == 'shoes'])
+F, H = P0[:, 1].min(), np.array(B['pos'], float).reshape(-1, 3)[:, 1].max() - P0[:, 1].min()
 YB, YC, ZC = F + .8440 * H, F + .8690 * H, .013 * H      # 목밑, 턱밑(점 853 높이), 목 앞뒤 가운데
 ZF = .066 * H                                             # 이보다 앞(턱)은 굵기 안 바꿈
 
@@ -36,7 +39,10 @@ for b in M.get('bones', []):
 
 if MIX > 0:   # ③ 케이 모양
     P = np.array(B['pos'], float).reshape(-1, 3)
-    K = np.array(json.load(open(KAY))['meshes'][0]['pos'], float).reshape(-1, 3)[:N]
+    KM = json.load(open(KAY))['meshes'][0]; K = np.array(KM['pos'], float).reshape(-1, 3)[:N]
+    if len(P) != N:   # 옷 입은 몸은 점 번호가 달라 uv로 케이 점을 짝지음(2026-12-18 유진3)
+        from scipy.spatial import cKDTree
+        K = K[cKDTree(np.array(KM['uv'], float).reshape(-1, 2)[:N]).query(np.array(B['uv'], float).reshape(-1, 2))[1]]
     fk, hk = K[:, 1].min(), K[:, 1].max() - K[:, 1].min(); r = (K[:, 1] - fk) / hk; ax = np.abs(K[:, 0]) / hk
     w = sm((r - .795) / .035) * (1 - sm((r - .878) / .02)) * (1 - sm((ax - .072) / .022))
     w *= 1 - sm((K[:, 2] / hk - .060) / .015)                 # 턱 앞은 뺌
@@ -50,7 +56,7 @@ if MIX > 0:   # ③ 케이 모양
     B['pos'] = np.round(P2, 5).tolist() if isinstance(B['pos'][0], list) else np.round(P2, 5).ravel().tolist()
 
 # ④ 키 155로 다시(발바닥 기준 통째 축소)
-P = np.array(B['pos'], float).reshape(-1, 3); k = H / (P[:, 1].max() - P[:, 1].min()); f2 = P[:, 1].min()
+P = np.array(B['pos'], float).reshape(-1, 3); f2 = min(P[:, 1].min(), F if len(P) == N else min(np.array(m['pos'], float).reshape(-1, 3)[:, 1].min() for m in M['meshes'] if m['name'] == 'shoes')); k = H / (P[:, 1].max() - f2)
 def sc(v): v = np.array(v, float).reshape(-1, 3) * k; v[:, 1] += F - f2 * k; return np.round(v, 5)
 for m in M['meshes']:
     fl = isinstance(m['pos'][0], list); Q = sc(m['pos']); m['pos'] = Q.tolist() if fl else Q.ravel().tolist()
