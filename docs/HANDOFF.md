@@ -93,6 +93,13 @@
 - **미도리 머리 너비 0.92배 직접 배포(0.509, 사용자 선택: 0.8·0.9·0.95 시안을 본 뒤 0.92 "전체적용")**: `python3 tools/midori_head_slim.py .92`(한 번만, HSLIM 표시). 미도리 몸·옷을 새로 만들면 이 도구를 다시 돌려야 머리 너비가 맞음(새 파일에는 HSLIM이 없어 그 파일만 적용됨)
 - **사용자 답 기다리는 질문**(사진 보낼 때 다시 물음): 1 메이·미도리 팔·키 실제 주소 확인 2 메이 남은 작은 흠(승무원 셔츠 구멍, 후드 흰 줄, 물든 셔츠 매듭 끈, 구두 앞코 발가락) 3 미도리 머리카락 틈 살 줄 4 전부 다 하기
 
+## 미도리15 → 미도리16 (2026-12-18 19:00)
+- 브랜치 `claude/sleepy-hopper-m7hfto`. 사용자 "도저히 안되겠어서 얼굴변경" → 볼 손질 대신 **얼굴 통째로 바꿈, 사용자 선택 D(이국적 혼혈 미인)** 적용 끝(53323a8): chars/midori/ _game.json 9개 + body.jpg·body_up.jpg(검은 아이라인·짙은 화장 뺀 맨얼굴 피부)·lashes·brows·eyes.png. 도구 `tools/midori_newface.py`·`midori_newface_tex.py`(**다시 돌리지 말 것**, 머리말에 적음). 볼 꺼짐 일(페이블 세션에 맡기기)은 이것으로 없어짐
+- **배포**: CA배포에 53323a8 배포 요청함 → 반영 뒤 실제 주소 확인 남음(chars/midori/midori_game.json에 "newface":"D" 키, dance 미도리·room1009 ?char=midori·casino ?special=midori 눈가 검은 아이라인 없음)
+- 남은 작은 흠: 미도리 표정 morph(34개)는 옛 얼굴로 만든 차이값 그대로 → 표정이 어색하면 expr_game.py로 다시 만들 것. 옆에서 볼 때 머리카락 사이로 귀가 조금 보일 수 있음
+- **유진(새 인물, A 얼굴, 155cm·22살·한국인 영화배우)**: 유진1 세션(session_01CejgdArkDbWoHakZ3sKyRL)에 넘김. 이 브랜치에서 하지 않음
+- **사용자 답 기다리는 질문**: 메이 올림머리 2종을 댄스 미도리에: 1 긴 머리·A·B 무작위(권장) 2 A 고정 3 B 고정 4 넣지 않음 (올림머리 모델은 이미 D 얼굴)
+
 ## 미도리14 → 미도리15 (2026-12-18 19:10)
 - 브랜치 `claude/sleepy-hopper-m7hfto`(마지막 a93b800 + 이 인수인계 커밋). CA배포에 a93b800 배포 요청함(아래 배포 줄 참고) → **실제 주소 확인 남음**: cityarcade21.com/dance(ENTER → PICK A DANCER 미도리 얼굴 C, MIDORI 고르면 아이돌 B·C·D 무작위), 카지노 `?special=midori`, Room1009 `?char=midori` 얼굴 C
 - 미도리14가 한 일: 아이돌 의상 4벌(idol_a~d, `tools/midori_idol_gen.py`·`midori_idol.py`), 기본 옷 B·C·D 무작위, 다듬기(부츠·양말·반바지 Taubin, 반바지 뼈 무게 고르기), 얼굴 C를 고르기 화면(dance/index.html girls 만든 뒤 Face.setup)·Room1009·카지노 한 벌 모델 6개(`tools/midori_face_bake.py`, 파일에 face0 — 두 번 돌리지 말 것)에
