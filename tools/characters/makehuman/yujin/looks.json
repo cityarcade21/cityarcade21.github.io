@@ -346,5 +346,58 @@
     220
    ]
   }
+ },
+ "body": {
+  "_": "몸매 후보(2026-12-18 사용자 '영화배우 여주인공이라 몸매가 날씬하고 좋아야함'). body.json targets 위에 덮어씀, 0은 뺌",
+  "A": {
+   "name": "날씬 기본",
+   "macrodetails/universal-female-young-averagemuscle-maxweight": 0,
+   "macrodetails/universal-female-young-maxmuscle-averageweight": 0,
+   "macrodetails/universal-female-young-averagemuscle-minweight": 0.35,
+   "torso/measure-waist-circ-decr": 0.8,
+   "legs/measure-thigh-circ-incr": 0,
+   "legs/measure-calf-circ-incr": 0
+  },
+  "B": {
+   "name": "모델형(다리 길고 아주 날씬)",
+   "macrodetails/universal-female-young-averagemuscle-maxweight": 0,
+   "macrodetails/universal-female-young-maxmuscle-averageweight": 0,
+   "macrodetails/universal-female-young-averagemuscle-minweight": 0.55,
+   "torso/measure-waist-circ-decr": 0.9,
+   "legs/measure-thigh-circ-incr": 0,
+   "legs/measure-calf-circ-incr": 0,
+   "legs/upperlegs-height-incr": 0.3,
+   "legs/lowerlegs-height-incr": 0.3,
+   "torso/torso-scale-vert-decr": 0.15
+  },
+  "C": {
+   "name": "날씬 글래머(가슴·골반 볼륨)",
+   "macrodetails/universal-female-young-averagemuscle-maxweight": 0,
+   "macrodetails/universal-female-young-maxmuscle-averageweight": 0,
+   "macrodetails/universal-female-young-averagemuscle-minweight": 0.35,
+   "torso/measure-waist-circ-decr": 1.0,
+   "legs/measure-thigh-circ-incr": 0.1,
+   "legs/measure-calf-circ-incr": 0,
+   "torso/measure-hips-circ-incr": 0.35,
+   "buttocks/buttocks-volume-incr": 0.35,
+   "breast/female-young-averagemuscle-averageweight-maxcup-maxfirmness": 0.35,
+   "breast/breast-dist-decr": 0.6,
+   "breast/breast-trans-up": 0.4
+  },
+  "D": {
+   "name": "여리여리(가는 팔다리)",
+   "macrodetails/universal-female-young-averagemuscle-maxweight": 0,
+   "macrodetails/universal-female-young-maxmuscle-averageweight": 0,
+   "macrodetails/universal-female-young-averagemuscle-minweight": 0.7,
+   "torso/measure-waist-circ-decr": 0.9,
+   "legs/measure-thigh-circ-incr": 0,
+   "legs/measure-calf-circ-incr": 0,
+   "legs/measure-thigh-circ-decr": 0.3,
+   "arms/measure-upperarm-circ-decr": 0.4,
+   "legs/l-upperleg-muscle-incr": 0,
+   "legs/r-upperleg-muscle-incr": 0,
+   "legs/l-lowerleg-muscle-incr": 0,
+   "legs/r-lowerleg-muscle-incr": 0
+  }
  }
 }

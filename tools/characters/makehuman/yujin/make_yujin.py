@@ -42,9 +42,9 @@ def mhmat_alpha(d):
         t=open(f,errors='ignore').read()
         if 'transparent True' in t or 'alphaToCoverage True' in t:return True
     return False
-parts=[dict(name='eyes',dir='eyes/high-poly',tex='eye.png',alpha=True,order=1),
- dict(name='brows',dir='eyebrows/eyebrow001',tex='brow.png',alpha=True,order=2),
- dict(name='lashes',dir='eyelashes/eyelashes01',tex='lash.png',alpha=True,order=2),
+parts=[dict(name='eyes',dir='eyes/high-poly',tex='eyes_nfA.png',alpha=True,order=1),
+ dict(name='brows',dir='eyebrows/eyebrow010',tex='brows_nfA.png',alpha=True,order=2),
+ dict(name='lashes',dir='eyelashes/eyelashes02',tex='lashes_nfA.png',alpha=True,order=2),
  dict(name='teeth',dir='teeth/teeth_base',tex='teeth.jpg',order=0),dict(name='tongue',dir='tongue/tongue01',tex='tongue.jpg',order=0)]
 for i,p in enumerate(of['parts']):
     src=difftex(p['dir']);al=bool(p.get('alpha')) or 'col' not in p;ALPHA=al
@@ -55,12 +55,17 @@ for i,p in enumerate(of['parts']):
     parts.append(dict(name='cloth%d'%i,dir=p['dir'],tex=fn,alpha=al,order=0,inflate=0.04+0.07*i))
 parts.append(dict(name='shoes',dir='clothes/shoes04',tex='shoes.jpg'))
 parts.append(dict(name='hair',dir=hr['dir'],tex='hair.png',alpha=True,order=3))
-T=dict(B['targets']);T['neck/neck-scale-horiz-incr']=T.get('neck/neck-scale-horiz-incr',0)
+T=dict(B['targets'])
+if os.environ.get('BODY'):T.update({k:v for k,v in L['body'][os.environ['BODY']].items() if k!='name'})
+T={k:v for k,v in T.items() if v};T['neck/neck-scale-horiz-incr']=T.get('neck/neck-scale-horiz-incr',0)
 json.dump(dict(targets=T,parts=parts),open(O+'/cfg.json','w'),indent=1)
 # 피부(젊은 동양 여성 9 + 백인 1)
 sk=.9*np.asarray(Image.open([x for x in glob.glob(S+'/skins/young_asian_female/*.png') if 'normal' not in x][0]).convert('RGB').resize((1024,1024))).astype(float)\
   +.1*np.asarray(Image.open([x for x in glob.glob(S+'/skins/young_caucasian_female/*.png') if 'normal' not in x][0]).convert('RGB').resize((1024,1024))).astype(float)
 Image.fromarray(np.clip(sk*np.array([1.03,1.0,0.98]),0,255).astype(np.uint8)).save(O+'/skin.jpg',quality=93)
+import shutil
+for f in('body_nfA.jpg','eyes_nfA.png','brows_nfA.png','lashes_nfA.png'):shutil.copy(D+'/tex/'+f,O+'/'+f)
+shutil.copy(D+'/tex/body_nfA.jpg',O+'/skin.jpg')
 hc=L['hairc'];tint(difftex(hr['dir']),hc,'hair.png')
 tint(S+'/eyebrows/eyebrow001/eyebrow001.png',[88,64,50],'brow.png')
 Image.open(S+'/eyes/materials/brown_eye.png').save(O+'/eye.png')
@@ -73,8 +78,9 @@ s=np.asarray(Image.open(S+'/clothes/shoes04/shoes04_diffuse.png').convert('RGB')
 Image.fromarray(np.clip(np.clip(l,.5,2)[...,None]*np.array(of['shoes']),0,255).astype(np.uint8)).resize((512,512)).save(O+'/shoes.jpg')
 run=lambda *a:subprocess.run(['python3','-I',*a],cwd=MH,check=True,stdout=subprocess.DEVNULL)
 run('build.py',M,S,O,O+'/cfg.json')
-subprocess.run(['python3','makeup.py',M,O,O+'/model.json','skin_mk.jpg','0.8'],cwd=MH,check=True,stdout=subprocess.DEVNULL,env=dict(os.environ,LID='0.15'))
 run('rig.py',M,O,O+'/model.json',O+'/yujin.json')
 b=np.load(O+'/base.npy')[:13380];sc=B['cm']/10/(b[:,1].max()-b[:,1].min())
 run('scale.py',O+'/yujin.json',O+'/yujin.json',str(sc))
+SRC=os.environ.get('FACESRC',D+'/tex/face_nfA.json')
+subprocess.run(['python3','-I',D+'/face_from.py',SRC,O+'/yujin.json',O+'/yujin.json'],check=True)
 print('유진',OK,HK,O)
