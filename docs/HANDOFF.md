@@ -4,7 +4,28 @@
 2026-12-04에 사용량을 줄이려고 짧게 나눴습니다. **이 문서만 읽고 시작하고, 아래 "주제별 문서"는 그 주제를 고칠 때만 읽습니다.**
 
 
+## CA배포 → 시티배포2 인수인계 (2026-12-19 06:51, 사용자 "끝나면 시티배포2에 이어서")
+- 배포 세션은 이제 **시티배포2**(session_01CejgdCCfKRfLMg5twmEDjC). CA배포(session_01CejgdBMB12DMDaFzW4JBMx)는 대화가 길어져 멈춤 — 배포 요청을 더 보내지 않음
+- 마지막 배포 0.574(6de71ddc, 실제 주소 확인 끝). 넘길 때 대기 중인 요청 없음(카지노11 b2b23d2c·유진 밑단 23c19c8f는 요청 전)
+- 아래 줄들의 "CA배포에 요청함"은 예전 기록 그대로 둠
 
+## 페이블35 → 페이블36 인수인계 (2026-12-19 06:04, 사용자 "페이블36")
+- 페이블 세션(어려운 일 받는 곳)은 이제 **페이블36**(session_01CejgdAkrGZCNfcFTzbVHuR). 페이블35(session_01CejgdA2Ci37ftjD9sYfMBJ)는 대화가 길어져 멈춤 — 더 보내지 않음
+- 페이블35가 끝낸 일(남은 일 없음):
+  - 유진 목·어깨선: `tools/characters/makehuman/yujin/neck.py` 1.2 .9 .6(사용자 확정), 기록은 yujin/README.md
+  - 유진 드레스 밑단 톱니: 원인 = 옷 밑 숨긴 몸 면 경계가 밑단이 들릴 때 드러남. `tools/yujin_game.py` THK=.3. 브랜치 claude/yujin-hem-179760499924601(23c19c8f) — 사용자 선택: 유진 세션이 main 구조(드레스 = chars/yujin/cocktail_game.json)에 맞춰 합쳐 배포. 합쳐졌는지는 확인 안 함
+  - 유진·미도리 눈 감는 표정에서 눈이 안 감김: 모델 탓 아님. 표정을 mo.o0에 더하고 Mouth.set을 부르는 쪽(댄스 Face, 표정 시트 도구)은 입 둘레 점만 반영되는데 그 범위가 입 너비에 비례 → `tools/characters/mouth.js` `mo.cover()`. 브랜치 claude/yujin-eye-17976269025144, 081cc203을 CA배포에 요청(배포됐는지는 main의 mouth.js에 cover가 있는지로 확인). 미도리18의 tools/tests/face_grid_game.js는 그 세션이 한 줄 넣기로 알림
+- 스크래치 재료(MakeHuman mpfb·sys zip)는 세션마다 다시 받아야 함: 받는 법은 tools/characters/makehuman/README.md 29~31줄, 유진 재료는 yujin/README.md
+
+## 댄스게임 작업 → 댄스게임작업2 (2026-12-19, 사용자 "댄스게임작업2")
+- 브랜치 `claude/dance-auto-1797600888`(마지막 0b849961, main 합침). 한 일(모두 배포 요청함, CHANGELOG 2026-12-18~19 '댄스' 줄):
+  - RANDOM 모드: 시간 제한 없음(BACK까지), 4초 → TURN → 돌고 4초 → NEXT 자동 반복, NEXT·TURN 사이 HOLD 버튼(dance/index.html AUTO·autoTick·LIM)
+  - 큰 가로 화면(700px 이상·가로가 김): 점수판·버튼을 왼쪽 세로 막대로(@media, #meter)
+  - 유진(EUGENE) 추가, 베스 뺌(고르기 화면·RANDOM): 유진은 베스 자리(앞줄 왼쪽), 옷 없이 바탕 몸(chars/yujin/yujin_game.json). chars/yujin/outfits/dance_list.json이 생기면 그 옷을 씀(yujinReady). 베스 되살리려면 ORDER·BESS 버튼·Dance.load('bess')
+  - 미도리 LOADING 멈춤 고침(pickFit이 fit:null 항목 처리, 다른 세션이 미도리·메이를 옷 없이로 바꾼 뒤 생김)
+  - 재발 방지: `node tools/dance_check.js [주소]`(충돌 표시·인물 버튼마다 춤 시작 점검), CLAUDE.md 규칙
+- **남은 확인**: 배포 뒤 실제 주소로 `node tools/dance_check.js https://cityarcade21.com/dance/` 돌려 "문제 없음" 보기(아직 안 함), 큰 화면 점수판·RANDOM 자동 진행 눈으로 확인
+- 사용자 답 없는 질문(답 없음 = 하지 않음): 1 실제 주소 점검 2 Room1009·카지노 점검 도구도 만들기 3 전부 / 유진 발이 바닥에 맞는지 가까이 찍기
 
 ## 룸1009호13 → 룸1009호14 (2026-12-18 22:55, 사용자 "룸14세션열고 이어서")
 - 브랜치 claude/great-davinci-okohbx. 이 세션에서 끝낸 것: Room1009 문 한 번 열고 닫으면 첫 화면·닫힌 때부터 6시간(0.539 배포·실제 주소 확인), 몸채우기1 세션(게임 몸 8개 발 채움 feetIdx, 0.544 배포), 케이 재기·표준 사진이 feetIdx 발을 씀(foot_bare.json·kay_foot_fix.py 삭제, 7cdc801)
@@ -16,7 +37,8 @@
 
 ## 룸1009옷끌어올리기2가 이어받을 일 (페이블36 → 2026-12-18 21:05, 사용자 "룸1009옷끌어올리기2에서 이어서")
 - 브랜치 `claude/confident-cori-c81ydy`. 아래 '페이블36' 구역이 지금까지 한 일
-- **치마 걷어 올리기 끝냄(2026-12-18 21:45)**: 엉덩이 내밀기에서 치마를 걷어 올려 엉덩이가 보임(케이 치마 7종 + 베스 정장 치마, 자세한 것은 docs/room1009.md '치마 걷어 올리기' 줄). CA배포에 배포 요청함 → 실제 주소 확인 남음(cityarcade21.com/room1009/?dbg&room=music&kind=word&g=bshow&outfit=slip_01). 남은 흠: 가운 소매 팔꿈치 깨짐
+- **치마 걷어 올리기 끝냄(2026-12-18 21:45)**: 엉덩이 내밀기에서 치마를 걷어 올려 엉덩이가 보임(케이 치마 7종 + 베스 정장 치마, 자세한 것은 docs/room1009.md '치마 걷어 올리기' 줄). CA배포에 배포 요청함 → 실제 주소 확인 남음(cityarcade21.com/room1009/?dbg&room=music&kind=word&g=bshow&outfit=slip_01). 남은 흠: 가운 소매 끝 깨짐(예전 허리 손 자세에서도 같음)
+- 22:40 추가: 미도리 승무원·정장 치마, 메이 간호사복 치마(uni_nC)에도 넣고 CA배포에 다시 요청함. 베스 크롭티 가슴 크기는 사용자가 넘김("패스", 시안 A~D만 보냄·적용 안 함)
 - **지금 할 일**: 사용자 "티 입었을 때 가슴이 너무 커 보이는데"(베스 크롭티 `?char=bess&fit=croptee`). 시안은 아직 안 냄 → 후보 3~4개(A·B·C·D)를 한 장에 나란히 스크린샷으로 보여 주고 번호로 고르게 한 뒤 적용
 - 잰 값: 베스 몸 35.2-21.1-20.7-34.2인치(`tools/body_size.py bess`). 티는 몸에 딱 붙게 만들어져(knitwide LOOSE=0) 앞쪽에서 몸과 간격이 평균 0.10~0.13(약 1.1~1.4cm, 1 단위 ≈ 11cm). 가슴 밑에서도 티가 몸 굴곡을 따라 들어감(티 앞쪽 z: 가슴 꼭대기 y4.33에서 1.826, y3.73에서 1.577, y3.33에서 1.238) → 가슴 윤곽이 그대로 드러남
 - 고칠 자리: 티를 입은 동안은 옷 밑 몸 면이 숨겨져 있어 화면의 가슴 모양은 티 점만으로 정해짐 → `tools/bess_croptee_bake.py`에서 옷 점(ct['pos'])만 바꿔 다시 구우면 됨(끌어올리면 `croptee_under.json`의 원래 몸이 보임)
@@ -24,6 +46,12 @@
 - 답 없는 질문(고르지 않음 = 하지 않음): 1 베스 무작위 옷에 크롭티 넣고 배포 요청 2 바지 가랑이 주름 자국 고치기 3 크롭티일 때 팔의 흰 장갑을 맨살로 4 전부
 - 남은 확인: 미도리 목폴라 끌어올리기 배포(CA배포에 0a8ff6e로 요청함)가 실제 주소에 들어갔는지 — cityarcade21.com/room1009/?dbg&room=music&char=midori&fit=turtleneck&kind=word&g=boob
 - 사용자 규칙: 10분 넘으면 멈추고 보고(CLAUDE.md), 결과는 영상 말고 스크린샷으로
+## 몸표준화3 → 몸표준화4 인수인계 (2026-12-18 20:30, 사용자 "몸표준화4")
+- 브랜치 `claude/body-std-1`. 065b288(main 합침)을 20:25 CA배포에 배포 요청 보냄(사용자 "수정안 전체 배포요청"): 미도리 169cm·머리 원래 크기·목·피부 밝게·새 얼굴 D. 실제 주소 반영은 확인 안 함
+- 확인 안 한 것: 미도리 옷 입힌 모습, 게임 화면(댄스·Room1009·카지노). **사용자 답 없는 질문**(답 없음 = 하지 않음, 필요하면 번호로 다시 물을 것): 배포 뒤 실제 주소에서 미도리 옷·게임 화면 확인하기
+- 가슴 모양은 가슴 스킬 세션에서 진행(이 브랜치에서 손대지 않음). 자세한 것은 바로 아래
+- 5명 정면 한 장(키·몸무게·치수 아래에 적음) 만드는 법: `tools/body_shot/prep.py` 머리말 순서로 찍은 뒤 v_front.png와 sizes.jsonl로 합침(`compose.py`의 정면 줄만 쓰고 글자를 아래에 크게). 합성 스크립트는 스크래치에만 있었음(저장소에 없음)
+- 도구: `tools/midori_tall.py`(키 늘린 뒤 머리 되돌림·목 길이·굵기, `--more`로 더 조정)
 ## 룸1009호12 → 룸1009호13 (2026-12-18, 새 세션은 사용자가 직접 엶 — 룸1009호12는 세션 이어 만들기 한도로 새 세션을 못 만듦)
 - 브랜치 claude/great-davinci-okohbx. 룸1009호12가 한 일은 모두 0.538로 배포·실제 주소 확인함(CHANGELOG "룸1009호13"·"룸1009호12" 줄들, docs/room1009.md "어깨털기·가슴 모션")
   - Room1009: 어깨털기·가슴 모션(인물별 대사 무작위, 코트·가운·잠옷 벌리기, 티셔츠 끌어올리기, 재킷만 벌려 셔츠 보이기)·뒤돌아 엉덩이 내밀기(두 손 허리·175°), 케이 춤 6가지 무작위, 미도리·베스 큰 드레스 처리
@@ -152,6 +180,12 @@
   - 찍는 법: 뿌리에서 `python3 -m http.server 8830 --bind 127.0.0.1` → `dance/_head.html?c=midori&file=midori_game.json&d=.42`(1200×1020 배율 2, `&hide=hair`)
 - **미도리 머리 너비 0.92배 직접 배포(0.509, 사용자 선택: 0.8·0.9·0.95 시안을 본 뒤 0.92 "전체적용")**: `python3 tools/midori_head_slim.py .92`(한 번만, HSLIM 표시). 미도리 몸·옷을 새로 만들면 이 도구를 다시 돌려야 머리 너비가 맞음(새 파일에는 HSLIM이 없어 그 파일만 적용됨)
 - **사용자 답 기다리는 질문**(사진 보낼 때 다시 물음): 1 메이·미도리 팔·키 실제 주소 확인 2 메이 남은 작은 흠(승무원 셔츠 구멍, 후드 흰 줄, 물든 셔츠 매듭 끈, 구두 앞코 발가락) 3 미도리 머리카락 틈 살 줄 4 전부 다 하기
+
+## 미도리17 → 미도리18 (2026-12-19 00:50)
+- 브랜치 `claude/sleepy-hopper-m7hfto`. 미도리17이 한 일: ① 새 머리 10가지 3D 모델(A 포니테일·B 턱선 보브·C 트윈테일·D 웨이브 시스루뱅·E 일자 앞머리·F 두 갈래 땋기·G 옆 땋기·H 레이어드 긴 머리·I 안말이 단발·J 비대칭 숏보브, `tools/midori_hair10.py`·`midori_hair10_scalp.py` → `chars/midori/midori_h<A~J>_game.json`) — 게임 미연결 ② 사용자 "이 머리로 원복" → 댄스 미도리 머리 긴 머리 하나(dance/index.html MIDHAIR) ③ 킥복싱 옷(kbx)은 카지노에서만: 댄스 옷 목록에서 뺌, Room1009 기본을 승무원복 kal로(a61c1d6)
+- **배포**: CA배포에 36154c6(머리 원복·새 머리 파일) 요청함 → 실제 주소 확인 남음. a61c1d6(킥복싱 카지노만)은 아직 배포 요청 안 함
+- **사용자 답 기다리는 질문: 미도리 목소리 다시 고르기**. 후보 8개(같은 대사 "Midori. Remember the name, darling.", 속도 0.9): A jf_alpha(지금)·B af_heart·C bf_emma·D af_nicole·E af_bella·F af_sky·G bf_isabella·H af_aoede. 고르면 `tools/voice/midori_lines.py`의 voice·lang을 바꾸고 sfx/midori/*.mp3 42개를 지운 뒤 다시 만듦(kokoro: venv에 pip install kokoro-onnx soundfile, 모델 github thewh1teagle/kokoro-onnx releases model-files-v1.0). 카지노 미도리 목소리(tools/voice/casino_special.py)도 같은 목소리로 맞출지 확인
+- 사진 도구: 머리 바둑판·얼굴 클로즈업은 미도리17 스크래치에만 있음(dance/index.html?select를 열고 Dance.load+Dance.build+Face.setup으로 직접 렌더)
 
 ## 미도리16 → 미도리17 (2026-12-18 21:30)
 - 브랜치 `claude/sleepy-hopper-m7hfto`. 새 얼굴 D는 midori 모델 9개 모두 들어 있음 확인. 표정 34개를 expr_game.py로 다시 만들어 보니 값이 같아(차이 0.0001) 바꾸지 않음
