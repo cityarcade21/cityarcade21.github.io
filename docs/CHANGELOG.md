@@ -1696,3 +1696,4 @@
 - 배포 0.544: 유진3 yujin 10eb6ce (도구·설정만), 몸채우기1 great-davinci 00d9a66 (게임 몸 8개 발목 아래 채움, 화면은 같음), 페이블34 practical-brahmagupta 36cb1e7 (CLAUDE.md 페이블35)
 - 배포 0.545: 미도리17 sleepy-hopper 36154c6 (댄스 미도리 머리 긴 머리 하나로 원복, 새 머리 10가지 모델 파일 게임 미연결)
 - 배포 0.546: 룸1009옷끌어올리기2 confident-cori 6c7706d (Room1009 엉덩이 내밀기에서 치마 걷어 올리기: 케이 치마 7종·베스 정장 치마)
+- 2026-12-18 룸1009호13: 케이 재기(body_size.py)·표준 맨몸 사진(body_shot/prep.py)이 게임 몸에 채운 발(feetIdx)을 쓰게 함, foot_bare.json·kay_foot_fix.py 삭제(케이 44kg로 다시 잼)

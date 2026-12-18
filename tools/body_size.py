@@ -13,7 +13,7 @@ bess38/mz·chk8·gap·maypark/waist·body_std 초안을 지움, 예전 것은 gi
 - 재료: 게임 모델 JSON의 쉬는 자세 점(pos). 1단위 = 10cm. 게임에서 키우거나 줄이는 배율(SCALE)을 곱함.
 - 옷 밑 몸이 잘린 인물(케이·베스·세리나)은 맨몸 옷 파일(outfits/mh140.json, 하이힐 한 벌)의 skin(옷 밑을 메운 살)을
   몸(body)과 메모리에서 합쳐 잰다(임시 파일 없음). 둘레는 볼록 껍질이라 겹친 면은 상관없음.
-  케이는 발이 어디에도 없어 맨발 파일 foot_bare.json(세리나 발, tools/kay_foot_fix.py)을 더 합침(2026-12-18: 발 없이 재서 키가 157cm로 7cm 작게 나왔었음).
+  케이는 게임 몸 신발 속에 채운 발(body.feetIdx, tools/body_feet_fill.py)까지 합쳐 잰다(2026-12-18: 발 없이 재서 키가 157cm로 7cm 작게 나왔었음).
 - 새 인물을 넣을 때는 이 표에 몸 파일과 skin 파일을 적고, 발·머리 끝이 다 있는지(가장 낮은 점이 발 공 뼈보다 아래인지) 확인.
 - 팔: 팔·손 뼈 무게 합이 .3 넘는 점이 하나라도 있는 면은 뺌. |x|≥2.8 점도 뺌.
 - 키 = 몸(body+skin) 가장 높은 점(정수리, 머리카락 제외) − 가장 낮은 점(발바닥, 신발 제외).
@@ -38,8 +38,8 @@ C = os.path.join(ROOT, 'chars')
 
 # 인물id: (모델 파일, 합칠 옷 파일(skin) 또는 None, 게임 배율, 이름, 메모)
 PEOPLE = {
-    # 케이: 게임 몸은 신발 밑(발목 아래)이 잘렸고 mh140 skin에도 발이 없어, 맨발 파일(foot_bare.json, tools/kay_foot_fix.py)을 더 합침
-    'kay':     ('kay/hero_game.json',       ['kay/outfits/mh140.json', 'kay/outfits/foot_bare.json'], 1.0, '케이', ''),
+    # 케이: 발은 게임 몸에 채운 발(body.feetIdx, tools/body_feet_fill.py)을 씀
+    'kay':     ('kay/hero_game.json',       ['kay/outfits/mh140.json'], 1.0, '케이', ''),
     'ember':   ('ember/bikini_game.json',   'ember/outfits/mh140.json', 1.0, '세리나', ''),
     'bess':    ('bess/longtee_game.json',   'bess/outfits/mh140.json', 1.0,  '베스', ''),
     'maypark': ('maypark/maybare_game.json', None,                     1.0,  '메이', ''),
@@ -66,7 +66,7 @@ def load(path, names, bn=None, ymax=None):
     for m in d['meshes']:
         if m['name'] not in names:
             continue
-        P, I, SI, SW = m['pos'], m['idx'], m['skinIndex'], m['skinWeight']
+        P, I, SI, SW = m['pos'], m['idx'] + m.get('feetIdx', []), m['skinIndex'], m['skinWeight']   # feetIdx: 신발 속에 채운 발(tools/body_feet_fill.py)
         V = [tuple(v) for v in P] if P and isinstance(P[0], list) else [tuple(P[3 * i:3 * i + 3]) for i in range(len(P) // 3)]
         arm = [sum(SW[4 * v + j] for j in range(4) if any(k in bn[SI[4 * v + j]] for k in ARM)) > .3 for v in range(len(V))]
         for i in range(0, len(I), 3):
