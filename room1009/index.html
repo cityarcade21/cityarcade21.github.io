@@ -997,13 +997,13 @@ GEST.boob=d=>{d=d||4200;const H=H100,FI=FI100,F=F100,a=Math.max(900,d*.42),op={o
 // 뒤돌아 엉덩이 내밀기(2026-12-17 룸1009호13, 사용자 "뒤돌아서 drop을 내려서 엉덩이를 내밀고 보여줄 수 있는지" → 후보 A~D, ?g=bshow&bv=A~D로 시험):
 //  뒤돌기 → 무릎 굽혀 내려앉으며(DROP) 골반을 뒤로 숙여 엉덩이를 내밂 → 어깨 너머로 돌아봄 → 일어나 다시 돌아섬
 const BSV={A:{p:{knee:12,hipPitch:18,spineLow:-15,spine:[2,0,0],dz:.06},ik:'hip'},B:{p:{knee:30,hipPitch:34,spineLow:-27,spine:[6,0,0],dz:.09},ik:'knee'},
- C:{p:{knee:26,hipPitch:26,spineLow:-20,spine:[4,0,0],dz:.08},ik:'none'},D:{p:{knee:30,hipPitch:34,spineLow:-27,spine:[6,0,0],dz:.09},ik:'knee',bob:1}};   // 골반만 숙여 엉덩이를 내밀고 허리 아랫마디(spineLow)로 윗몸을 세움(2026-12-17 사용자 "허리를 너무 숙이지 말고 엉덩이만 내밀고 상체는 조금 세운다")
+ C:{p:{knee:26,hipPitch:26,spineLow:-20,spine:[4,0,0],dz:.08},ik:'hip'},D:{p:{knee:30,hipPitch:34,spineLow:-27,spine:[6,0,0],dz:.09},ik:'knee',bob:1}};   // 골반만 숙여 엉덩이를 내밀고 허리 아랫마디(spineLow)로 윗몸을 세움(2026-12-17 사용자 "허리를 너무 숙이지 말고 엉덩이만 내밀고 상체는 조금 세운다")
 GEST.bshow=d=>{d=Math.max(d||4000,4200);const H=H100,FI=FI100,v=BSV[(location.search.match(/[?&]bv=([A-D])/)||[])[1]||window.BSHOW||'C']   /* C(2026-12-17 사용자 선택), 손은 치움(2026-12-18 사용자 "손 치우고 조금 더 돌아서") */,
  KN=s=>['thigh_'+(s>0?'l':'r'),[s*.03,-.2,.09],[s,-.2,-1]],   /* 허벅지 가운데 앞(윗몸을 세워서 무릎까지 안 닿음) */IK=v.ik=='none'?{}:v.ik=='hip'?{l:H.hipL,r:H.hipR}:v.ik=='knee'?{l:KN(1),r:KN(-1)}:{l:KN(1),r:['pelvis',[-.09,-.07,-.16],[-1,.4,.5]]},
  hold=Math.max(2200,d-2600),w=2.2,HD=window.BSH||[-6,-50,0],SPT=window.BST??-14;   // HD 고개(어깨 너머로 돌아봄), SPT 윗몸 비틀기(도, 카메라 쪽). 시험값 BSH·BST
- return play100({k:[{t:900,ry:window.BSR??170,p:{head:[0,0,0]},h:150},   /* 170도(2026-12-18 사용자 "조금 더 돌아서", 처음 155): 비스듬한 뒷모습이라 내민 엉덩이 옆선이 보임 */
-  {t:750,ry:window.BSR??170,ik:IK,gz:window.BSZ??-.35,p:Object.assign({},v.p,{spine:[v.p.spine[0],SPT,0],head:HD,handL:FI.soft,handR:FI.soft}),h:hold},
-  {t:650,ry:window.BSR??170,ik:{},gz:0,p:{knee:0,hipPitch:0,spineLow:0,spine:[0,0,0],dz:0,head:[0,0,0]},h:100},
+ return play100({k:[{t:900,ry:window.BSR??175,p:{head:[0,0,0]},h:150},   /* 175도(2026-12-18 사용자 "손을 허리에 175도", 그 전 170· "조금 더 돌아서", 처음 155): 비스듬한 뒷모습이라 내민 엉덩이 옆선이 보임 */
+  {t:750,ry:window.BSR??175,ik:IK,gz:window.BSZ??-.35,p:Object.assign({},v.p,{spine:[v.p.spine[0],SPT,0],head:HD,handL:FI.soft,handR:FI.soft}),h:hold},
+  {t:650,ry:window.BSR??175,ik:{},gz:0,p:{knee:0,hipPitch:0,spineLow:0,spine:[0,0,0],dz:0,head:[0,0,0]},h:100},
   {t:900,ry:0,h:0}],
   o:v.bob?(t=>({hipPitch:7*Math.sin(Math.PI*2*w*t),knee:5*(1+Math.sin(Math.PI*2*w*t))})):undefined,ow:v.bob?[1,1]:undefined},0)};
 // 베스 웨이브 춤(2026-12-13 댄스1, 사용자 후보 A~D 중 D): 두 손 머리 쓸어 올린 채 가슴→허리→골반 물결 + 골반 원, 끝은 허리 손(약 10초). 방 음악 dance일 때 엉덩이춤과 반반(?g=bwave로 고정)
