@@ -13,6 +13,31 @@ b = next(m for m in M['meshes'] if m['name'] == 'body'); nf = len(b['idx']) // 3
 h = G.get('hide', [])
 for i in range(0, len(h), 2):
     for j in range(h[i + 1]): kill[h[i] + j] = 1
+# 숨긴 허벅지 면 다시 그리기(2026-12-18 페이블, 댄스 드레스 밑단 톱니의 진짜 원인): 춤출 때 밑단이 들리면 숨긴 몸 면의 들쭉날쭉한 경계가
+# 밑단 아래로 드러나 배경이 톱니로 비쳤음(치마 무게 탓 아님). dance.js의 SK 처리(촘촘한 몸 .3)와 같은 식을 파일에 미리 넣음:
+#   밑단+0.3 허벅지 길이(짧은 옷은 엉덩이 관절-0.4 허벅지 중 높은 쪽) 아래에서 세 점 모두 허벅지·종아리 몫 > THK 인 면은 그림,
+#   그 띠에서 다리 사이(|x|<.6)에 혼자 남는 사타구니 면(몫 <= THK)은 숨김. 켜려면 THK=.3(드레스)
+import os
+THK = float(os.environ.get('THK', 9))   # 기본 꺼짐(카디건은 그대로). 드레스는 THK=.3
+bn = [x['name'] for x in M['bones']]; leg = [bn.index(n) for n in ('thigh_l', 'thigh_r', 'calf_l', 'calf_r')]
+P = b['pos'] if isinstance(b['pos'][0], list) else [b['pos'][i:i + 3] for i in range(0, len(b['pos']), 3)]
+SI, SW, I = b['skinIndex'], b['skinWeight'], b['idx']
+lw = lambda v: sum(SW[4 * v + j] for j in range(4) if SI[4 * v + j] in leg)
+hy = M['bones'][leg[0]]['head'][1]; lk = hy - M['bones'][leg[2]]['head'][1]; hem = 9e9
+for g in G['meshes']:
+    Q = g['pos'] if isinstance(g['pos'][0], list) else [g['pos'][i:i + 3] for i in range(0, len(g['pos']), 3)]
+    for q in Q:
+        if hy - lk * 1.05 < q[1] < hem: hem = q[1]
+yk = max(hy - .4 * lk, hem + .3 * lk); back = 0
+if h and hem < hy and THK < 1:
+    for f in range(nf):
+        a, c, d = I[3 * f:3 * f + 3]
+        if kill[f] and P[a][1] < yk and min(lw(a), lw(c), lw(d)) > THK: kill[f] = 0; back += 1
+    for f in range(nf):
+        a, c, d = I[3 * f:3 * f + 3]
+        if not kill[f] and max(P[a][1], P[c][1], P[d][1]) < yk and min(P[a][1], P[c][1], P[d][1]) > hem - .25 * lk \
+                and max(abs(P[a][0]), abs(P[c][0]), abs(P[d][0])) < .6 and min(lw(a), lw(c), lw(d)) <= THK: kill[f] = 1
+    print('다시 그린 허벅지 면', back, '밑단 y', round(hem, 3), '기준 y', round(yk, 3))
 b['idx'] = [b['idx'][3 * f + k] for f in range(nf) if not kill[f] for k in range(3)]
 M['meshes'] += G['meshes']; M['YUJIN'] = G.get('shape', '')
 json.dump(M, open(D, 'w'), separators=(',', ':'))
