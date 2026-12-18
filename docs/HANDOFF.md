@@ -6,6 +6,14 @@
 
 
 
+## 룸1009호13 → 룸1009호14 (2026-12-18 22:55, 사용자 "룸14세션열고 이어서")
+- 브랜치 claude/great-davinci-okohbx. 이 세션에서 끝낸 것: Room1009 문 한 번 열고 닫으면 첫 화면·닫힌 때부터 6시간(0.539 배포·실제 주소 확인), 몸채우기1 세션(게임 몸 8개 발 채움 feetIdx, 0.544 배포), 케이 재기·표준 사진이 feetIdx 발을 씀(foot_bare.json·kay_foot_fix.py 삭제, 7cdc801)
+- **하던 일: 케이 하이힐 옷에 진짜 발(사용자 시안 C 선택)** — 커밋 0a3256c "작업 중"(배포 금지)
+  - `tools/heel_feet.py`: 옷 파일 "bodyFeet"(구두 밖 몸 발 면) + skin의 뭉툭한 발 지움(원래 skin idx는 skinFeet0). 화면 코드 3곳(index.html·dance/dance.js·casino/kay.js)은 bodyFeet를 몸 idx 뒤에 붙임
+  - 문제: 지금 heel_feet.py는 기본 자세(발 평평)로 덮임을 계산해서, 하이힐 자세(foot 40°·toe 40°)에서 앞코로 발톱 비침·구두 입구 톱니가 남음(칵테일·KAL·버니만 적용됨)
+  - 다음: `tools/heel_feet_cover.js`(하이힐 자세 그대로 브라우저에서 구두를 위·아래(0.1)로 쏘아 덮인 feet 삼각형 번호를 JSON으로 출력, `node tools/heel_feet_cover.js cocktail kal bunny > cov.json`, 서버 8830 먼저) 결과로 heel_feet.py가 bodyFeet를 만들게 바꾸기. 첫 결과: 세 벌 모두 1482면 중 932면이 덮임(아직 사진 확인 안 함). 확인 사진 `tools/heel_feet_shot.js`
+  - 대상: heels 있는 케이 옷 20벌(brasuit·bunny·cocktail·kal·longtee·officer·offknit·turtleneck + mh 12벌). 끝나면 20벌 사진 확인 후 사용자에게 보이고 배포 여부를 번호로 묻기
+
 ## 룸1009옷끌어올리기2가 이어받을 일 (페이블36 → 2026-12-18 21:05, 사용자 "룸1009옷끌어올리기2에서 이어서")
 - 브랜치 `claude/confident-cori-c81ydy`. 아래 '페이블36' 구역이 지금까지 한 일
 - **치마 걷어 올리기 끝냄(2026-12-18 21:45)**: 엉덩이 내밀기에서 치마를 걷어 올려 엉덩이가 보임(케이 치마 7종 + 베스 정장 치마, 자세한 것은 docs/room1009.md '치마 걷어 올리기' 줄). CA배포에 배포 요청함 → 실제 주소 확인 남음(cityarcade21.com/room1009/?dbg&room=music&kind=word&g=bshow&outfit=slip_01). 남은 흠: 가운 소매 팔꿈치 깨짐
