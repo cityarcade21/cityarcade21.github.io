@@ -43,8 +43,8 @@ PEOPLE = {
     'ember':   ('ember/bikini_game.json',   'ember/outfits/mh140.json', 1.0, '세리나', ''),
     'bess':    ('bess/longtee_game.json',   'bess/outfits/mh140.json', 1.0,  '베스', ''),
     'maypark': ('maypark/maybare_game.json', None,                     1.0,  '메이', ''),
-    # 미도리: 표준 키 161cm(2026-12-18 사용자 "미도리 키 161로 변경") = 모델 151.4cm × 1.0635. 게임 댄스 화면은 아직 0.969배(147cm, 떠 있음) — 게임 반영 때 1.0635로 바꾸고 발바닥을 바닥에 맞출 것
-    'midori':  ('midori/midori_game.json',  None,                      1.0635, '미도리', '표준 배율 1.0635(게임은 아직 0.969)'),
+    # 미도리: 표준 배율 1.0635 → 169cm(2026-12-18 몸표준화3 사용자 "키 169, 둘레 유지"). 게임(댄스·Room1009)도 1.0635로 반영됨(dance/index.html K.root.scale)
+    'midori':  ('midori/midori_game.json',  None,                      1.0635, '미도리', '표준 배율 1.0635(게임 반영됨)'),
 }
 ARM = ('upperarm', 'lowerarm', 'lowertwist', 'uppertwist', 'hand', 'finger', 'thumb', 'index', 'middle', 'ring', 'pinky')   # twist: 베스 팔 비틀림 뼈
 
