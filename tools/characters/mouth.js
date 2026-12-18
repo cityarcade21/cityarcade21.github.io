@@ -88,8 +88,12 @@ function setup(M,geo,head,opt){
       const gg=new T.BufferGeometry();gg.setAttribute('position',new T.BufferAttribute(tp,3));gg.setAttribute('color',new T.BufferAttribute(tc,3));gg.setIndex(ti3);
       const tn=new T.Mesh(gg,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}));tn.frustumCulled=false;tn.visible=false;part('tongue',tn);mo.tongue=tn;mo.lc=c2.reduce((a,i)=>Math.abs(P[i][0])<Math.abs(P[a][0])?i:a,c2[0])}}
   const V=(k,v)=>{if(PT[k])for(const me of PT[k])me.visible=v};
+  /* cover()(2026-12-18 페이블, 유진 눈 안 감김): 표정 값을 mo.o0에 더하고 mo.set을 부르는 쪽(댄스 Face, 표정 시트 도구)이 한 번 부른다.
+     mo.set은 입 둘레(D·R) 점만 o0에서 가져오는데, 그 범위가 입 너비(hw)에 비례해 입이 좁은 얼굴(유진)은 눈꺼풀까지 닿지 않아 눈 감는 표정이 반만 걸렸다.
+     몸 표정(morph) 점 가운데 D·R 밖의 점을 mo.ext에 모아 set 때 같이 가져온다. 표정을 몸 점에 직접 더하는 쪽(Room1009·운전 게임)은 부르지 않는다 */
+  mo.cover=()=>{const s=new Set();for(const k in m.morph||{})for(const i of m.morph[k].i)s.add(i);for(let j=0;j<D.length;j+=4)s.delete(D[j]);for(let j=0;j<R.length;j+=3)s.delete(R[j]);mo.ext=Int32Array.from(s);return mo};
   mo.set=(open,round)=>{open=Math.min(1,Math.max(0,open||0));round=Math.min(1,Math.max(-1,round||0));mo.open=open;mo.round=round;
-    const a=A.array;for(let j=0;j<D.length;j+=4){const k=D[j]*3;a[k]=o0[k];a[k+1]=o0[k+1];a[k+2]=o0[k+2]}for(let j=0;j<R.length;j+=3){const k=R[j]*3;a[k]=o0[k];a[k+1]=o0[k+1];a[k+2]=o0[k+2]}
+    const a=A.array;for(let j=0;j<D.length;j+=4){const k=D[j]*3;a[k]=o0[k];a[k+1]=o0[k+1];a[k+2]=o0[k+2]}for(let j=0;j<R.length;j+=3){const k=R[j]*3;a[k]=o0[k];a[k+1]=o0[k+1];a[k+2]=o0[k+2]}if(mo.ext)for(let j=0;j<mo.ext.length;j++){const k=mo.ext[j]*3;a[k]=o0[k];a[k+1]=o0[k+1];a[k+2]=o0[k+2]}   /* cover(): 입 둘레 밖 표정 점(눈꺼풀·눈썹 자리)도 o0에서 가져옴 */
     for(let j=0;j<D.length;j+=4){const k=D[j]*3;a[k+1]+=D[j+2]*open;a[k+2]+=D[j+3]*open}
     {const hx=(round>0?o.purse*round:o.wide*round)+o.purse*o.narrow*open*open,fz=round>0?o.push*round:.03*round;for(let j=0;j<R.length;j+=3){const k=R[j]*3;a[k]+=R[j+1]*hx;a[k+2]+=R[j+2]*fz}}
     A.needsUpdate=true;
