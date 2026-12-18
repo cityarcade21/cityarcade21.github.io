@@ -1706,4 +1706,7 @@
 - 2026-12-18 댄스 큰 가로 화면(가로 700px 이상·가로가 더 긴 화면): 점수판·NEXT/HOLD/TURN을 왼쪽 세로 막대로(인물 안 가리게). 휴대폰 세로는 그대로
 - 배포 0.549: 댄스 dance-auto 56525d67 (큰 가로 화면에서 점수판·NEXT/HOLD/TURN을 왼쪽 세로 막대로)
 - 2026-12-18 댄스 유진(EUGENE) 추가: 고르기 화면 앞줄 케이·세리나 사이 맨 앞(x2.15 z2.2), 버튼 KAY 다음, RANDOM에도 들어감. 옷 없이 바탕 몸(chars/yujin/yujin_game.json, 사용자 "일단 옷 없이"). chars/yujin/outfits/dance_list.json이 생기면 그 옷을 씀. 버튼 7개라 휴대폰에서 글자 조금 작게(.pick7)
+- 배포 0.550: 댄스 dance-auto b5084d9c (댄스에 유진 EUGENE 추가, 바탕 몸)
+- 2026-12-18 댄스 유진 표정 개선: 유진 확정 얼굴(코·인중 A+, 목 1.2cm, 유진4 keen-ptolemy 9a1deac3 합침)에 옷 없는 맨몸 유지, 기본 표정 E + 입 다묾을 모델에 굳힘(tools/yujin_face_bake.py, FACEBAKE 표시), 발 높이 Y0 .03. 유진4 옷 2벌(cocktail_game.json·cardi_game.json)은 파일만 두고 댄스에 안 씀(사용자 "옷 없이"). 메이 딜러복 4벌 댄스에서 뺌(사용자 "카지노의상 제외")
+- 배포 0.551: 댄스 유진 표정 개선 + 메이 딜러복 제외
 - 2026-12-18 댄스 RANDOM 자동 진행: 돌기 전 기다림 2초→3초(사용자 요청)
