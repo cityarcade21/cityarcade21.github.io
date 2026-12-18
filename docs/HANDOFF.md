@@ -4,6 +4,14 @@
 2026-12-04에 사용량을 줄이려고 짧게 나눴습니다. **이 문서만 읽고 시작하고, 아래 "주제별 문서"는 그 주제를 고칠 때만 읽습니다.**
 
 
+## 블렉레이 혼자 찍은 릴스 → 블레릴스2 인수인계 (2026-12-19 07:55, 사용자 "블레릴스2세션열고 이어서")
+- 브랜치 `claude/sharp-hamilton-7vj41u`. 블랙레이 혼자 나오는 쇼츠 1편 "작가한테 한마디" 도구를 예전 브랜치(serene-gates-y4k6vl, 9c46398d)에서 `tools/shorts/`로 가져옴. 대사 6장면은 `tools/shorts/blackred_ep1/blackred.py` EPS['B']
+- 끝낸 일: 3장면 '가면 규칙' 대사를 사용자 선택 N(재채기) "Never sneeze in a mask. Trust me." / 가면 쓰고 재채기하지 마. 믿어. 경험담이야. 로 교체, 끝 주소 cityarcade21.com. 6대사 발음 확인(phonemize·asr_check) 통과. 장면 길이는 tl.json(목소리 만든 뒤 생김), 합계 20초
+- **사용자 마지막 요청(아직 안 함)**: "대사 다 끝나고 미도리가 옆으로 걸어가는데 절대 쳐다보지 않음. 스샷부터" → 6장면 뒤에 7장면 추가. 미도리는 블랙레이를 한 번도 안 보고 화면을 가로질러 걸어감. 시안 규칙대로 3~4개 후보(예: 블랙레이 반응 A 고개로 따라봄 B 허리 손 포즈 C 손 흔들기(어깨 아래) D 굳은 얼굴)를 한 장에 스샷으로 보여 주고 번호로 고르게 할 것. 영상(소리 포함)은 고른 뒤
+- 미도리 걷기 시험 도구 `tools/shorts/blackred_ep1/walk.js`(walkP(위상,x,z), 다리·팔 흔들기, yaw -90으로 옆걸음). gallery/run.py에 `EXTRA=yoga.js,<walk.js 절대경로>`, `MHDIR=<chars/midori 복사 폴더> MODEL=midori_game.json`. 시험 3장은 찍기만 했고 확인 전(다리 모양 미확인). 미도리와 블랙레이는 따로 초록 배경으로 찍어 합성(미도리는 블랙레이 뒤 z≈-1.2)
+- 스샷만 빨리: `pick.py <작업폴더/B>`(장면마다 1장 고름) → gallery/run.py로 pick.json 렌더(p_*.png) → `a_<n+1>.png`로 링크 → `comp6.py <작업폴더/B> <글꼴폴더> tools/shorts/blackred_ep1`
+- 새 컨테이너 준비: kokoro venv(`pip install kokoro-onnx soundfile faster-whisper`) + 모델(github.com/thewh1teagle/kokoro-onnx 릴리스 model-files-v1.0), 시스템 python에 scipy·soundfile. 전체 영상은 `bash tools/shorts/blackred_ep1/run.sh <작업폴더> <모델폴더> <venv python>`
+
 ## CA배포 → 시티배포2 인수인계 (2026-12-19 06:51, 사용자 "끝나면 시티배포2에 이어서")
 - 배포 세션은 이제 **시티배포2**(session_01CejgdCCfKRfLMg5twmEDjC). CA배포(session_01CejgdBMB12DMDaFzW4JBMx)는 대화가 길어져 멈춤 — 배포 요청을 더 보내지 않음
 - 마지막 배포 0.574(6de71ddc, 실제 주소 확인 끝). 넘길 때 대기 중인 요청 없음(카지노11 b2b23d2c·유진 밑단 23c19c8f는 요청 전)
