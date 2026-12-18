@@ -1759,3 +1759,4 @@
 - 2026-12-19 미도리 표정: 뽀뽀(A12)·황홀(B14) 입술 틈 살색 → face_expr.js OV.midori로 입 벌림 .04(사용자 선택 C). mouth.js에 입 안 조절값(tz·tW·back·lteeth·tongS·tongY, 기본값은 예전과 같음) 추가, 표정 바둑판 도구 tools/tests/face_grid_game.js. 미도리는 아직 FACE_EXPR.MAP에 없어 상황별 표정 미사용, 입 안 B(MOPT dark 0x8a3a28·back .6·tz .16·teethLen .12·tongS 1.5·tongY .03)는 아직 안 넣음
 - 2026-12-19 미도리 상황별 표정: FACE_EXPR.MAP.midori = 상황마다 시안 A~D(자신만만·도도·밝음·장난) 표정 무작위(사용자 "전체다랜덤"). MAP 칸이 배열이면 get()이 무작위로 고름
 - 2026-12-19 미도리 옷 모델 5벌(kal·brasuit·turtleneck·suit·officer)에 midori_game.json 표정 morph(body·brows·lashes) 번호 그대로 복사(점 수 같음, 벌당 +460KB), mouth.js WHO.midori = 입 안 B, Room1009 FACE.SET 상황 표정을 미도리면 FACE_EXPR 'midori'로. 실제 Room1009·카지노 화면 확인은 아직
+- 배포 0.572: 미도리 표정 sleepy-hopper 528e47c1 (미도리 표정 morph 5벌·입 안 B·상황별 A~D 무작위, Room1009·카지노)
