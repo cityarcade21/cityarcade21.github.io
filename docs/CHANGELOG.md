@@ -1639,3 +1639,5 @@
 - 2026-12-18 미도리15: 미도리 얼굴 바꾸기 도구 tools/midori_newface.py(MakeHuman 새 얼굴 A~D), 후보 시안 보냄·선택 기다림
 - 2026-12-18 미도리15: 새 얼굴 2차(아이라인·짙은 화장 뺀 맨얼굴 그림 + 입술·볼·속눈썹·눈썹·눈동자 후보별, tools/midori_newface_tex.py), 선택 기다림
 - 2026-12-18 미도리15: 미도리 새 얼굴 D(이국적 혼혈 미인, 사용자 선택) 적용 — chars/midori _game.json 9개(댄스·Room1009·카지노·올림머리) + body.jpg·body_up.jpg(아이라인·짙은 화장 뺌)·lashes·brows·eyes.png. 유진(A 얼굴)은 유진1 세션(session_01CejgdArkDbWoHakZ3sKyRL)
+
+- 2026-12-18 몸표준화3: 미도리 키 169cm(둘레 유지, 머리 원래 크기, 목 +2cm·케이 굵기 `tools/midori_tall.py`), 피부 밝게(B·C 중간), 미도리15 새 얼굴 D 합침. 배포 요청 안 함(옷·게임 화면 확인 전, 가슴 모양 시안 중)
