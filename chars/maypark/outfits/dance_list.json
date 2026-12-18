@@ -421,19 +421,6 @@
   "en": "JACKET & BRA"
  },
  {
-  "id": "bikiniwide_01",
-  "shape": "bikiniwide",
-  "name": "흰 비키니 탑+검정 와이드 팬츠",
-  "tex": "bikiniwide_01.jpg",
-  "heels": [
-   "kal_heels.jpg",
-   "kal_heels_black.jpg",
-   "kal_heels_red.jpg",
-   "kal_heels_nude.jpg"
-  ],
-  "en": "BIKINI"
- },
- {
   "id": "mh2762",
   "shape": "mh2762",
   "name": "E11 드레스 Vestit vintage",
@@ -645,22 +632,6 @@
   "en": "WIND SKIRT",
   "tex": {
    "mh3440": "mh3440.jpg"
-  },
-  "heels": [
-   "kal_heels.jpg",
-   "kal_heels_black.jpg",
-   "kal_heels_red.jpg",
-   "kal_heels_nude.jpg"
-  ],
-  "secret": true
- },
- {
-  "id": "mh3453",
-  "shape": "mh3453",
-  "name": "F20 속옷 Leeloo, white outfit (Fifth Element)",
-  "en": "WHITE OUTFIT",
-  "tex": {
-   "mh3453": "mh3453.jpg"
   },
   "heels": [
    "kal_heels.jpg",

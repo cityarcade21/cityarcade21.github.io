@@ -24,13 +24,14 @@ k=Kokoro(M+'/kokoro-v1.0.onnx',M+'/voices-v1.0.bin');n=0
 #  베스 = bf_isabella 5 : af_nicole 5, 속도 0.88(bess_lines.py와 같음). 네이비스·딥다크·오크는 본편 navis/deepdark/oak_lines.py와 같은 목소리
 VX={'bess':(.5*k.get_voice_style('bf_isabella')+.5*k.get_voice_style('af_nicole'),.88,'en-us'),
     'navis':('af_kore',.92,'en-us'),'deepdark':('af_nicole',.9,'en-us'),'oak':('bm_george',.86,'en-us'),'odin':('bm_daniel',.78,'en-gb'),
-    'midori':('jf_alpha',.9,'en-us')}   # 미도리(2026-12-17): Room1009 midori_lines.py와 같은 목소리
+    'midori':('af_jessica',.9,'en-us'),   # 2026-12-19 사용자 선택 M(Room1009 midori_lines.py와 같음, 예전 jf_alpha)
+    'maypark':(.5*k.get_voice_style('af_heart')+.5*k.get_voice_style('af_bella'),1.08,'en-us')}   # 메이(2026-12-18 메이7): Room1009 may_lines.py와 같은 목소리   # 미도리(2026-12-17): Room1009 midori_lines.py와 같은 목소리
 # 올드킹(2026-12-15 카지노8): 본편 odin_lines.py와 같은 할아버지 효과(낮춤·떨림)
 FX={'odin':'asetrate=24000*0.84,aresample=24000,atempo=1.08,vibrato=f=6.5:d=0.22,highpass=f=120,lowpass=f=4200,aformat=sample_fmts=s16'}
 # 미도리 jf_alpha는 짧은 낱말(Fold·Raise·Call 등)이 다른 말로 들려(음성 인식으로 확인, 2026-12-17), 이 줄만 jf_alpha 6 : af_bella 4로 섞어 만듦
-MIXT={'midori':set(["All in!", "Another card, darling.", "Banker. Classic, like black.", "Bet.", "Bye, Kay. Fashion week calls.", "Call.", "Cheers, Kay. To bad fabric and good luck.", "Deal me in, darling.", "Fine. Next hand.", "Fine. Next one.", "Fold.", "Ha! Perfect fit.", "Ha. Tailor-made.", "Higher, darling.", "I'll see it.", "I'm sketching the dealers' vests in my head. Terrible cut.", "Raise.", "Raise. I don't do small.", "That's enough for tonight.", "The tie. Bold choice, I know.", "Too much. Like sequins on sequins.", "Twenty-one. Flawless."])}
-SAYAS={'midori':{'Bet.':'I bet.'}}   # 글자는 그대로, 소리만 이 말로(미도리 'Bet.'은 B-E-T로 읽힘)
-GUEST_ONLY={'midori'}   # 손님으로만 나오는 사람: 딜러·바텐더 대사는 만들지 않음
+MIXT={}   # 예전: 미도리 jf_alpha 짧은 낱말을 jf_alpha+af_bella로 섞어 만들던 목록(2026-12-19 af_jessica로 바꾸며 뺌)
+SAYAS={'midori':{'Bet.':'I bet.','Check.':'I check.','Fold.':'I fold.',"I'll stay. Perfect fit.":"I'll stay. A perfect fit.",'Ha! Perfect fit.':'Ha! A perfect fit.'}}   # 글자는 그대로, 소리만 이 말로(미도리 'Bet.'은 B-E-T로 읽힘. 2026-12-19 af_jessica: Check→'Jack', Fold→'Vold', perfect fit→'Finn'으로 들려 더함)
+GUEST_ONLY={'midori','maypark'}   # 메이는 블랙잭 딜러지만(2026-12-18 바카라에서 옮김) 딜러 대사는 자기 것(L.dealer)이라 공통 대사는 안 만듦   # 손님으로만 나오는 사람: 딜러·바텐더 대사는 만들지 않음
 COMMON=d['W']+['Mind if I sit?']+flat(d['D'])+flat(d['B'])
 for ch,v,L in d['S']:
   if ONLY and ch not in ONLY:continue

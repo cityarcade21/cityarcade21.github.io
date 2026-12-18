@@ -22,17 +22,23 @@ window.ClothOpen=(()=>{const TORSO=/^(pelvis|spine_0[123]|clavicle_[lr]|neck_01|
  function world(C,i,v){v.fromBufferAttribute(C.pos,i);(C.mesh.applyBoneTransform||C.mesh.boneTransform).call(C.mesh,i,v);return C.mesh.localToWorld(v)}
  // 끌어올리기(2026-12-17 룸1009호13, 사용자 "크롭티를 잡아 끌어올려서 가슴을 보여줄 수 있는지"): 앞자락(z 앞쪽)의 밑단~H2 사이를 위로 모아 밑단이 H에 오게 함.
  //  올라가는 동안 천은 그 높이의 원래 옷 앞면(가장 앞 z)보다 BZ만큼 앞에 있게 해 몸을 뚫지 않음. O = {H, H2, BZ, Z0, Z1}
- function liftPrep(mesh,O){const g=mesh.geometry,pos=g.attributes.position,n=pos.count,base=Float32Array.from(pos.array),wf=new Float32Array(n);let ymin=1e9;
-  const G=new Map(),key=(x,y)=>Math.round(x*10)+','+Math.round(y*10);
-  for(let i=0;i<n;i++){const x=base[i*3],y=base[i*3+1],z=base[i*3+2];ymin=Math.min(ymin,y);wf[i]=sm(O.Z0??-.4,O.Z1??.5,z);if(z>0){const k=key(x,y);if(!(G.get(k)>z))G.set(k,z)}}
-  const front=(x,y)=>{let m=-1e9;for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){const v=G.get((Math.round(x*10)+dx)+','+(Math.round(y*10)+dy));if(v>m)m=v}return m};
+ //  한 벌 모델(2026-12-18 페이블36, 베스 롱티·미도리 목폴라): V0~V1 = 올릴 조각의 그림 자리(uv 세로) 범위(몸판만 올리고 소매·바지는 그대로), BACK = 뒤쪽 천도 원래 옷 뒷면보다 뒤에 있게,
+ //  ROLL = 멀리서 올라온 천일수록 더 앞(뒤)으로 내밀어 말린 두께를 만듦(긴 원피스), BACK이면 옆 너비도 그 높이의 원래 옷 너비 안으로 모음(엉덩이 너비 천이 가슴 옆으로 삐져나오지 않게)
+ //  CELL = 앞면·너비를 찾는 칸 크기(기본 .1, 점이 성긴 옷은 크게 — 칸이 비면 그 점은 밀려나지 않아 톱니처럼 깨짐)
+ //  REF = 다른 조각의 C: 그 옷 위에 얹힌 조각(목걸이)이 그 옷과 같은 높이·앞면을 따라 같이 올라감
+ function liftPrep(mesh,O){const g=mesh.geometry,pos=g.attributes.position,uv=g.attributes.uv,n=pos.count,base=Float32Array.from(pos.array),wf=new Float32Array(n);let ymin=1e9;
+  const Q=1/(O.CELL??.1),G=new Map(),GB=new Map(),XW=new Map(),key=(x,y)=>Math.round(x*Q)+','+Math.round(y*Q),sel=i=>O.V1==null||(uv.getY(i)>=(O.V0??0)&&uv.getY(i)<=O.V1);
+  for(let i=0;i<n;i++){if(!sel(i))continue;const x=base[i*3],y=base[i*3+1],z=base[i*3+2];ymin=Math.min(ymin,y);wf[i]=O.ANG?sm(O.ANG[0],O.ANG[1],Math.atan2(z-(O.ZC||0),Math.abs(x))*57.3):sm(O.Z0??-.4,O.Z1??.5,z);const k=key(x,y),ky=Math.round(y*Q);if(z>0){if(!(G.get(k)>z))G.set(k,z)}else if(!(GB.get(k)<z))GB.set(k,z);if(!(XW.get(ky)>Math.abs(x)))XW.set(ky,Math.abs(x))}
+  const near=(M,sg)=>(x,y)=>{let m=-1e9;for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){const v=M.get((Math.round(x*Q)+dx)+','+(Math.round(y*Q)+dy));if(v!=null&&sg*v>m)m=sg*v}return m},R=O.REF,front=R?R.front:near(G,1),back=R?R.back:near(GB,-1),xw=y=>{const k=Math.round(y*Q);return Math.max(XW.get(k)??0,XW.get(k-1)??0,XW.get(k+1)??0)};if(R)ymin=R.ymin;
   const m0=mesh.material;mesh.material=Array.isArray(m0)?m0.map(m=>{m=m.clone();m.side=2;return m}):Object.assign(m0.clone(),{side:2});
-  return {mesh,g,pos,base,wf,O,ymin,front,o:0,lift:1}}
- function liftSet(C,o){const {pos,base,wf,O,ymin}=C,a=pos.array,H=O.H,H2=O.H2??O.H+.35;
+  return {mesh,g,pos,base,wf,O,ymin,front,back,xw,o:0,lift:1}}
+ function liftSet(C,o){const {pos,base,wf,O,ymin}=C,a=pos.array,H=O.H,H2=O.H2??O.H+.35,BZ=O.BZ??.05,RL=O.ROLL||0;
   for(let i=0;i<wf.length;i++){const i3=i*3,x=base[i3],y=base[i3+1],z=base[i3+2],w=wf[i]*o;if(w<=0||y>=H2){a[i3]=x;a[i3+1]=y;a[i3+2]=z;continue}
-   const y1=H+(y-ymin)/(H2-ymin)*(H2-H),yy=y+(y1-y)*w;let zz=z;if(z>0){const f=C.front(x,yy);if(f>-1e8)zz=Math.max(z,f+(O.BZ??.05)*w)}
-   a[i3]=x;a[i3+1]=yy;a[i3+2]=zz}
+   const y1=H+(y-ymin)/(H2-ymin)*(H2-H),yy=y+(y1-y)*w,bz=(BZ+RL*Math.sin(Math.PI*Math.min(1,Math.max(0,(H2-y)/(H2-ymin)))))*w;let zz=z;
+   if(z>0){if(!O.NOF){const f=C.front(x,yy);if(f>-1e8)zz=Math.max(z,f+bz)}}else if(O.BACK){const f=C.back(x,yy);if(f>-1e8)zz=Math.min(z,-f-bz)}
+   let xx=x;if(O.BACK){const m=C.xw(yy)+bz;if(Math.abs(x)>m)xx=x+(Math.sign(x)*m-x)*w}
+   a[i3]=xx;a[i3+1]=yy;a[i3+2]=zz}
   pos.needsUpdate=true;C.g.computeVertexNormals();C.o=o}
- // 밑단 쥘 점: 앞쪽(z>.5)에서 가장 아래, 옆 x가 sx에 가까운 점
- function hem(C,s,sx){let bi=-1,bx=1e9;for(let i=0;i<C.wf.length;i++){const x=C.base[i*3],y=C.base[i*3+1],z=C.base[i*3+2];if(z<.5||Math.sign(x)!==s)continue;const d=(y-C.ymin)*4+Math.abs(Math.abs(x)-sx);if(d<bx){bx=d;bi=i}}return bi}
+ // 밑단 쥘 점: 앞쪽(z>.5)에서 가장 아래(gy를 주면 그 높이에 가까운, 긴 원피스는 손이 닿는 높이를 쥠), 옆 x가 sx에 가까운 점
+ function hem(C,s,sx,gy){let bi=-1,bx=1e9;for(let i=0;i<C.wf.length;i++){const x=C.base[i*3],y=C.base[i*3+1],z=C.base[i*3+2];if(z<.5||Math.sign(x)!==s||!C.wf[i])continue;const d=Math.abs(y-(gy??C.ymin))*4+Math.abs(Math.abs(x)-sx);if(d<bx){bx=d;bi=i}}return bi}
  return {prep,set,edge,world,liftPrep,liftSet,hem}})();

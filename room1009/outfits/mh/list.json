@@ -106,14 +106,5 @@
    "mh3440": "mh/mh3440.jpg"
   },
   "noHeel": true
- },
- {
-  "id": "mh3453",
-  "shape": "mh/3453",
-  "name": "F20 속옷 Leeloo, white outfit (Fifth Element)",
-  "tex": {
-   "mh3453": "mh/mh3453.jpg"
-  },
-  "noHeel": true
  }
 ]

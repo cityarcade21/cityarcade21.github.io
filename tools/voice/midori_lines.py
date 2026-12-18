@@ -1,4 +1,4 @@
-# 미도리 대사·목소리(2026-12-17 미도리4). 목소리 = Kokoro jf_alpha 속도 0.9, 말씨 en-us(사용자 선택 C "일본 억양")
+# 미도리 대사·목소리(2026-12-17 미도리4). 목소리 = Kokoro af_jessica 속도 0.9, 말씨 en-us(2026-12-19 사용자 선택 M, 예전 jf_alpha)
 # 설정: 25세 패션 디자이너, 후쿠오카 출신(어머니 일본·아버지 이탈리아), 킥복싱 10년·필라테스. 자신만만, 옷 이야기를 좋아함
 # Room1009 문 앞 대사(LINES 키별) → sfx/midori/<키>_<번호>.mp3
 # 실행: <kokoro venv>/bin/python tools/voice/midori_lines.py <모델폴더>   (있는 파일은 건너뜀, ffmpeg 필요)
@@ -15,6 +15,7 @@ R={
  'dance':["Watch the hips. Pilates, darling.","Rhythm is just another pattern.","Faster. I can keep up.","This is how we move in Fukuoka.",
           "Strong legs. Ten years of kicks.","Stop staring. Just dance with me.","Feel the beat in the seams.","One more song. Then I go back to work."],
 }
+SAYAS={"Runway walk. Don't blink.":"Runway walk. Don't blink!"}   # 글자는 그대로, 소리만 이 말로(af_jessica가 끝을 'blinky'로 늘임, 2026-12-19)
 if __name__=='__main__':
   import soundfile as sf
   from kokoro_onnx import Kokoro
@@ -23,6 +24,6 @@ if __name__=='__main__':
     for i,t in enumerate(L):
       f=f'{O}{key}_{i}.mp3'
       if os.path.exists(f):continue
-      a,sr=k.create(t,voice='jf_alpha',speed=.9,lang='en-us');sf.write('/tmp/_m.wav',a,sr)
+      a,sr=k.create(SAYAS.get(t,t),voice='af_jessica',speed=.9,lang='en-us');sf.write('/tmp/_m.wav',a,sr)
       subprocess.run(['ffmpeg','-loglevel','error','-y','-i','/tmp/_m.wav','-b:a','64k',f],check=True)
   print('done')

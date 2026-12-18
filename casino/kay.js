@@ -19,7 +19,7 @@ const JIG={K:170,C:9,max:.0315,acc:.2,amax:6,walk:.6};
 let MP=null;
 // 카지노 K 옷(2026-12-06 사용자 선택 1·1, 시안 docs/mockups/casino_kay_outfits.jpg): 티+반바지·목폴라·칵테일 드레스·장교 군복 4모양 중 무작위, 색도 무작위.
 // ?fit=<id>면 그 옷, 'tee'면 티+반바지. 오프숄더·후드 등 다른 본편 옷은 쓰지 않는다
-const FIT_SHAPES=['tee','turtleneck','cocktail','officer','longtee','bunny','kal','brasuit','bikiniwide'];   // brasuit·bikiniwide 2026-12-10   // kal 승무원 유니폼(하이힐, 앉기용 치마) 2026-12-08   // bunny 바니걸(카지노 전용 casinoOnly, 하이힐 heel) 2026-12-07   // longtee 목폴라 반팔 롱드레스(옆트임 게임용) 2026-12-07 사용자 추가
+const FIT_SHAPES=['tee','turtleneck','cocktail','officer','longtee','bunny','kal','brasuit'];   // brasuit 2026-12-10 (bikiniwide는 2026-12-18 사용자 요청으로 전체 삭제)   // kal 승무원 유니폼(하이힐, 앉기용 치마) 2026-12-08   // bunny 바니걸(카지노 전용 casinoOnly, 하이힐 heel) 2026-12-07   // longtee 목폴라 반팔 롱드레스(옆트임 게임용) 2026-12-07 사용자 추가
 function fit(dir,J,want0){const want=want0||(J?null:new URLSearchParams(location.search).get('fit'));
  return fetch(dir+'outfits/list.json').then(r=>r.json()).then(Ls=>{Ls=Ls.filter(o=>J?o.id!=='bare_01':FIT_SHAPES.includes(o.shape));   /* 잭은 웃통 벗은 옷만 빼고 전부 무작위(2026-12-11 사용자 선택) */let it=want&&Ls.find(o=>o.id===want);
   if(!it){const sh=[...new Set(Ls.map(o=>o.shape))],s1=sh[Math.random()*sh.length|0],c=Ls.filter(o=>o.shape===s1);it=c[Math.random()*c.length|0]}
@@ -43,10 +43,10 @@ const MPS={};
 function girlFit(dir){const want=new URLSearchParams(location.search).get('gfit');return fetch(dir+'outfits/dance_list.json').then(r=>r.json()).then(Ls=>{Ls=Ls.filter(o=>!o.secret);   /* 비밀 의상(secret)은 댄스게임·Room1009에만(2026-12-15 사용자 지정) */const it=(want&&Ls.find(o=>o.id===want))||Ls[Math.random()*Ls.length|0];
  return fetch(dir+'outfits/'+it.shape+'.json').then(r=>r.json()).then(O=>({O,X:null,tex:it.tex,id:it.id,base:null,heels:it.heels&&it.heels[Math.random()*it.heels.length|0]}))}).catch(()=>null)}
 // 한 벌 모델(옷이 모델에 붙어 있음): 블랙레이·요정, 2026-12-15 카지노 8명 출연으로 네이비스·딥다크·오크 추가(chars/<id>/<id>_game.json)
-const ONE={blackred:1,pixie:1,navis:1,deepdark:1,oak:1,odin:1,midori:1},DROP={blackred:['swords'],odin:['prop']};   // 올드킹(2026-12-15 카지노8): 모델의 prop 대신 본게임처럼 코드 지팡이(odinStaff)   // DROP: 손에 든 무기·소품은 카지노에서 뺀다
+const ONE={blackred:1,pixie:1,navis:1,deepdark:1,oak:1,odin:1,midori:1,maypark:1,yujin:1},DROP={blackred:['swords'],odin:['prop']};   // 올드킹(2026-12-15 카지노8): 모델의 prop 대신 본게임처럼 코드 지팡이(odinStaff)   // DROP: 손에 든 무기·소품은 카지노에서 뺀다
 const MDRKAL=J=>{const v=['01','02','03'][Math.random()*3|0],H=['kal_heels.jpg','kal_heels_black.jpg','kal_heels_red.jpg','kal_heels_nude.jpg'];for(const m of J.meshes){if(!m.tex)continue;if(/kal_(jacket|skirt)_01/.test(m.tex))m.tex=m.tex.replace('_01.jpg','_'+v+'.jpg');else if(v!=='01'&&m.name==='scarf')m.tex=m.tex.replace('kal_scarf.jpg','kal_scarf_'+v+'.jpg');else if(v!=='01'&&m.name==='heels')m.tex=m.tex.replace('kal_heels.jpg',H[Math.random()*4|0])}return J};   // 미도리 승무원 유니폼 색 3가지 무작위(kal_01~03, Room1009 케이 옷 목록과 같은 그림. 2026-12-17 미도리8)
 function model(ch,want){ch=ch||'kay';const J=ch==='jack',PX=ch==='pixie',BR=!!ONE[ch],GB=ch==='bess'||ch==='ember',dir='../chars/'+(J?'jack/':BR||GB?ch+'/':'kay/'),key=ch+'|'+(want||'');   /* pixie 요정(2026-12-11 요정12 부탁): 블랙레드처럼 한 벌 모델, 날개는 inst()에서 코드로 */
- return MPS[key]||(MPS[key]=Promise.all([fetch(dir+(J?'outfits/base.json':BR?(ch==='midori'?'kbx':ch)+'_game.json':ch==='bess'?'longtee_game.json':ch==='ember'?'bikini_game.json':'hero_game.json')).then(r=>r.json()),BR?null:GB?girlFit(dir):fit(dir,J,want)]).then(([M,F])=>new Promise((res,rej)=>{const L=new T.TextureLoader();let pend=0;M.G=[];if(!J&&!BR&&!GB)window.__kayFit=F?F.id:'tee';
+ return MPS[key]||(MPS[key]=Promise.all([(ch==='maypark'&&window.MayUni?MayUni.loadBare(dir):fetch(dir+(J?'outfits/base.json':BR?(ch==='maypark'?'may':ch)+'_game.json':ch==='bess'?'longtee_game.json':ch==='ember'?'bikini_game.json':'hero_game.json')).then(r=>r.json())),BR?null:GB?girlFit(dir):fit(dir,J,want)]).then(([M,F])=>new Promise((res,rej)=>{const L=new T.TextureLoader();let pend=0;M.G=[];if(!J&&!BR&&!GB)window.__kayFit=F?F.id:'tee';
   if(J)for(const m of M.meshes)m.tex='outfits/'+((F&&F.base&&F.base[m.name])||m.tex);if(ch==='midori')MDRKAL(M);if(BR)M.meshes=M.meshes.filter(m=>!(DROP[ch]||[]).includes(m.name));M.ch=ch;
   // 옷을 입으면(본 게임 kayModel과 같은 방식): 티·반바지를 빼고, 옷에 가려질 몸 삼각형(F.O.hide [시작,개수])도 빼고, 옷 메시와 'skin'(몸 그림) 메시를 더한다
   // 치마면 무게를 먼저 고르게 하고, 숨긴 몸 면 중 허벅지 면(세 점 모두 허벅지·종아리 몫 0.6 넘음)을 밑단 위 0.3 허벅지 길이 아래에서 다시 그림(앉으면 밑단이 들려 숨긴 경계가 들쭉날쭉 보였음, 스킬 skirt-fix)
@@ -62,13 +62,13 @@ function model(ch,want){ch=ch||'kay';const J=ch==='jack',PX=ch==='pixie',BR=!!ON
   for(const m of MS){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(m.pos.flat(),3));g.setAttribute('uv',new T.Float32BufferAttribute(m.uv.flat(),2));g.setIndex(m.idx);
    if(m.n)g.setAttribute('normal',new T.Float32BufferAttribute(m.n,3));else g.computeVertexNormals();
    g.setAttribute('skinIndex',new T.Uint16BufferAttribute(m.skinIndex,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(m.skinWeight,4));
-   pend++;const t=L.load(dir+m.tex,()=>{if(--pend===0)res(M)},undefined,rej);M.heel=F&&F.O.heel||null;t.encoding=T.sRGBEncoding;t.anisotropy=4;
+   pend++;const t=L.load(dir+m.tex,()=>{if(--pend===0)res(M)},undefined,rej);M.heel=F&&F.O.heel||M.heel||null;t.encoding=T.sRGBEncoding;t.anisotropy=4;
    const hair=m.name==='hair',mat=new T.MeshLambertMaterial({map:t,skinning:true,side:m.ds?T.DoubleSide:T.FrontSide,transparent:!!m.alpha&&!hair,alphaTest:hair?.55:m.alpha?.35:0,depthWrite:!m.alpha||hair,emissive:KC.emi,emissiveMap:t});
    mat.color.setScalar(KC.bright);
    if(m.col){const c=[];for(const v of m.col)c.push(v,v,v);g.setAttribute('color',new T.Float32BufferAttribute(c,3));mat.vertexColors=true}
    M.G.push({g,mat,order:m.order||0,cross:m.cross,mo:m.morph||null})}})))}
 function inst(M,g){
- const root=new T.Group(),g2=new T.Group();const sc=KC.sc*(M.ch==='midori'?.969:1);g2.scale.setScalar(sc);   // 미도리 키 96.9%(정강이 줄인 뒤 162cm, 미도리9)
+ const root=new T.Group(),g2=new T.Group();const sc=KC.sc;g2.scale.setScalar(sc);   // 인물 크기는 모델 파일 그대로(배율 없음, 2026-12-18 사용자 "배율 다 삭제")
  let mn=1e9;for(const m of M.meshes)for(const q of m.pos)if(q[1]<mn)mn=q[1];g2.position.y=-mn*sc+.01+(M.heel?M.heel.lift*10*sc:0);root.add(g2);   /* heel.lift: Room1009 단위(몸 0.1배) → 몸 단위 ×10 */
  const bones=[],B={},BD={};
  for(const bd of M.bones){const bn=new T.Bone();bn.name=bd.name;BD[bd.name]=bd;const ph=bd.parent?BD[bd.parent].head:[0,0,0];bn.position.set(bd.head[0]-ph[0],bd.head[1]-ph[1],bd.head[2]-ph[2]);(bd.parent?B[bd.parent]:g2).add(bn);B[bd.name]=bn;bones.push(bn)}
@@ -218,14 +218,26 @@ const GEST={nod:[.9,t=>[13*Math.abs(Math.sin(Math.PI*t/.45)),0,0]],nod1:[.8,t=>[
  back:[1.1,t=>{const e=Math.sin(Math.PI*t/1.1);return[-14*e,0,4*e]}]};window.__GEST=GEST;
 function gestTick(K,g,dt){const G=g.G;if(!G||!K.h0)return;G.t+=dt;const D=GEST[G.n],B=K.B;B.head.quaternion.copy(K.h0);B.neck_01.quaternion.copy(K.n0);if(G.t>=D[0]){g.G=null;return}
  const[x,y,z]=D[1](G.t);for(const[b,w]of[[B.head,.65],[B.neck_01,.35]])b.quaternion.multiply(_kq.setFromAxisAngle(_kX,x*w*DEG)).multiply(_kq.setFromAxisAngle(_kY,y*w*DEG)).multiply(_kq.setFromAxisAngle(_kZ,z*w*DEG))}
+// 춤 한 프레임(g.dance). 어깨 털기는 Room1009처럼 g2를 root로, 엉덩이 춤은 몸을 돌린 바깥 그룹 g를 root로(hips.js가 root 회전을 몸 방향으로 씀)
+function danceTick(K,g,dt){const D=g.D;D.t+=dt;if(D.t>=D.dur){danceEnd(K,g);return false}
+ if(!K.dk){const px=K.B.pelvis.position.x,hl=K.heel?{foot:K.heel.foot,toe:K.heel.toe,lift:0}:null;
+  K.dk={m:{B:K.B,px,py:K.py,root:K.g2,y0:K.g2.position.y,heel:hl},h:{B:K.B,px,py:K.py,root:g,y0:0,heel:hl,g2:K.g2,Lt:K.Lt,Lc:K.Lc,fk:K.fk}}}
+ if(D.kind==='hips')DanceHips.pose(K.dk.h,D.t,D.P,D.dur);else Moves.pose(K.dk.m,D.t,D.P,'shimmy','B',D.dur);faceTick(K,0);return true}
+function danceEnd(K,g){g.D=null;if(!K.dk)return;resetBones(K);K.B.pelvis.position.x=K.dk.m.px;K.g2.position.y=K.dk.m.y0;g.position.y=0;fingers(K,0)}
 window.makeKay=function(scene,o){o=o||{};
  const g=new T.Group();scene.add(g);g.legs=[{rotation:{x:0}},{rotation:{x:0}}];g.want='idle';g.speed=1;
  let K=null,lx=null,lz=null,sitK='';
  g.play=(n,sp)=>{g.want=n;if(sp!==undefined)g.speed=sp};
  g.mixer=null;
  g.gest=n=>{if(!GEST[n])return;g.G={n,t:0}};   // 고개 동작(VIP 대답 고를 때, 2026-12-15 사용자 요청): nod 끄덕끄덕, nod1 크게 한 번, shake 도리도리, tilt 갸웃, back 젖히기
+ /* 춤(2026-12-19 카지노10 사용자 "세리나 메이 미도리 유진이 가끔 랜덤으로 2가지 춤추기"): 댄스 게임 두 춤을 그대로 씀 — 'hips' 엉덩이 춤(dance/hips.js), 'shimmy' 어깨 털기 B 팔 벌리고(dance/moves.js).
+    값은 댄스 게임·Room1009처럼 무작위. 서 있을 때만(앉거나 걸으면 멈춤). g.dance(kind,초), g.dancing() */
+ g.dance=(kind,dur)=>{if(!window.Moves||!window.DanceHips)return false;const R=Math.random,r2=x=>Math.round(x*100)/100;g.D={kind:kind||(R()<.5?'hips':'shimmy'),t:0,dur:dur||10,P:{speed:r2(1.4+.3*R()),bounce:r2(R()),sway:r2(R()),drop:r2(R()),twist:r2(R()),flow:r2(R()),rc:[1,1.8,2.6,3.4][R()*4|0],hands:['head','hip','knee'][R()*3|0]}};return true};
+ g.dancing=()=>!!g.D;g.stopDance=()=>{if(g.D)g.D.t=Math.max(g.D.t,g.D.dur-.7)};   // 끝 동작(.6초)으로 부드럽게 멈춤
  g.face=(key,sec=2.8)=>{if(!K||!K.FX.length||!window.FACE_EXPR)return;const e=FACE_EXPR.get(K.ch||'kay',FACE_EXPR.cgroup(key));if(!e)return;const F=K.fx;if(F.E&&F.E.c!==e.c&&F.ex>.05)F.nx=e;else{F.E=e;F.nx=null}F.hold=sec};
  g.ready=model(o.ch,o.fit).then(M=>{K=inst(M,g);g.K=K;g.mixer={update(dt){K.t=(K.t||0)+dt;faceTick(K,dt);if(K.wand)K.wand.visible=g.want!=='sit';
+   if(g.D&&(g.want!=='idle'))danceEnd(K,g);
+   if(g.D){if(danceTick(K,g,dt))return}
    if(g.want==='sit'){const k=JSON.stringify(KSIT)+JSON.stringify(KSOFA)+JSON.stringify(g.cross||0)+g.seat+g.position.y+g.rotation.y+KC.sc;if(sitK!==k||K.mv>0){K.mv=0;sit(K,g);sitK=k;K.h0=K.B.head.quaternion.clone();K.n0=K.B.neck_01.quaternion.clone();for(const me of K.crossM)me.visible=!!(g.cross&&g.seat!=null)}lx=null;jig(K,dt,.4);gestTick(K,g,dt);staffTick(K,g);return}
    if(sitK){sitK='';for(const me of K.crossM)me.visible=false;K.B.hand_l.quaternion.identity();K.B.hand_r.quaternion.identity();fingers(K,0)}   // 일어서면 앉을 때 돌린 손목을 되돌린다(2026-12-07: 테이블에서 일어선 뒤 손바닥이 뒤를 향했음)
    const x=g.position.x,z=g.position.z;let sp=0;if(lx!==null&&dt>0)sp=Math.min(6,Math.hypot(x-lx,z-lz)/dt);lx=x;lz=z;

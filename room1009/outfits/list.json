@@ -630,15 +630,6 @@
   }
  },
  {
-  "id": "bikiniwide_01",
-  "shape": "bikiniwide",
-  "name": "흰 비키니 탑+검정 와이드 팬츠",
-  "tex": {
-   "bktop": "bikini_01.jpg",
-   "bkpants": "knitwide_06.jpg"
-  }
- },
- {
   "id": "pixie_01",
   "shape": "pixie",
   "name": "요정 원피스(뺏어 입은 옷)",
@@ -751,15 +742,6 @@
   "name": "바람 치마 1",
   "tex": {
    "mh3440": "mh/mh3440.jpg"
-  },
-  "noHeel": true
- },
- {
-  "id": "mh3453",
-  "shape": "mh/3453",
-  "name": "리루풍 흰 의상",
-  "tex": {
-   "mh3453": "mh/mh3453.jpg"
   },
   "noHeel": true
  }

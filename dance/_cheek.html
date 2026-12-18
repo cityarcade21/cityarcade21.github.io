@@ -1,0 +1,18 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>*{margin:0;padding:0}body{background:#1d0838;font-family:Arial,sans-serif;color:#fff}#g{position:relative}.lab{position:absolute;z-index:2;font-size:18px;font-weight:bold;color:#ffe650;text-shadow:0 0 4px #000}canvas{position:absolute;left:0;top:0}</style></head><body><div id="g"></div>
+<!-- 얼굴 후보 비교 바둑판(2026-12-18 볼살): _cheek.html?c=midori&files=a.json,b.json&labs=지금,A[&d=.3][&hide=hair][&flat=1 화장 그림 없이 회색] 줄=후보, 칸=정면·왼30·왼60·왼90·오른30·아래 -->
+<script src="../lib/three.min.js"></script><script src="clothfix.js"></script><script src="sleevefix.js"></script><script src="dance.js"></script>
+<script>
+const Q=new URLSearchParams(location.search),c=Q.get('c'),files=Q.get('files').split(','),labs=(Q.get('labs')||'').split(','),FD=+(Q.get('d')||.3);
+const V=[['정면',0,0],['왼 30',30,0],['왼 60',60,0],['왼 90',90,0],['오른 30',-30,0],['아래',0,-35]];const CW=300,CH=340;
+(async()=>{const g=document.getElementById('g'),W=CW*V.length,H=CH*files.length;g.style.width=W+'px';g.style.height=H+'px';
+ const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(devicePixelRatio);R.setSize(W,H);R.outputEncoding=THREE.sRGBEncoding;R.setScissorTest(true);g.appendChild(R.domElement);
+ for(let j=0;j<files.length;j++){const M=await Dance.load(c,files[j],null);
+  const sc=new THREE.Scene();sc.background=new THREE.Color(0x2a0d4a);sc.add(new THREE.AmbientLight(0xffffff,.65));const dl=new THREE.DirectionalLight(0xffffff,.7);sc.add(dl);
+  const K=Dance.build(M);sc.add(K.root);const hide=(Q.get('hide')||'').split(',');K.root.traverse(m=>{if(m.isMesh){if(hide.includes(m.name))m.visible=false;if(Q.get('flat')&&m.name==='body'){m.material=new THREE.MeshLambertMaterial({color:0x777777,skinning:true,morphTargets:!!m.material.morphTargets})}}});Dance.stand(K,0);K.root.updateMatrixWorld(true);
+  let e=null;K.root.traverse(m=>{if(m.isMesh&&m.name==='eyes')e=m});const bx=new THREE.Box3().setFromObject(e||K.root),ct=bx.getCenter(new THREE.Vector3());const h=K.top-K.bot;ct.z-=h*.012;ct.y-=h*.012;
+  for(let i=0;i<V.length;i++){const [lab,ya,pi]=V[i],d=document.createElement('div');d.className='lab';d.style.left=(i*CW+8)+'px';d.style.top=(j*CH+6)+'px';d.textContent=(labs[j]||files[j])+' · '+lab;g.appendChild(d);
+   const a=ya*Math.PI/180,p=pi*Math.PI/180,r=h*FD/Math.tan(11*Math.PI/180)*.2,cam=new THREE.PerspectiveCamera(22,CW/CH,.1,200);
+   cam.position.set(ct.x+r*Math.sin(a)*Math.cos(p),ct.y+r*Math.sin(p),ct.z+r*Math.cos(a)*Math.cos(p));cam.lookAt(ct);dl.position.copy(cam.position).add(new THREE.Vector3(3,6,2));
+   const x=i*CW,y=H-(j+1)*CH;R.setViewport(x,y,CW,CH);R.setScissor(x,y,CW,CH);R.render(sc,cam)}}
+ window.__ready=1})();
+</script></body></html>

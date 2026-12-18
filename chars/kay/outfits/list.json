@@ -391,18 +391,6 @@
   ]
  },
  {
-  "id": "bikiniwide_01",
-  "shape": "bikiniwide",
-  "name": "흰 비키니 탑+검정 와이드 팬츠",
-  "tex": "bikiniwide_01.jpg",
-  "heels": [
-   "kal_heels.jpg",
-   "kal_heels_black.jpg",
-   "kal_heels_red.jpg",
-   "kal_heels_nude.jpg"
-  ]
- },
- {
   "id": "mh2762",
   "shape": "mh2762",
   "name": "빈티지 드레스",
