@@ -1733,3 +1733,5 @@
 - 2026-12-19 유진6: 유진 가슴 조금 키움(사용자 시안 C, kmorph maxcup .24) — yujin_game·cocktail_game·cardi_game 다시 만듦
 - 배포 0.562: 유진5 keen-ptolemy 33d37a0 (유진·메이·미도리 당분간 옷 없이: Room1009·카지노·댄스)
 - 2026-12-19 유진6: 유진 카디건 어깨·깃 안쪽 까만 조각 지움(cardi.py PIT=0 HIDEY=4.8)
+- 배포 0.563: 유진6 keen-ptolemy b0d121a (유진 가슴 조금 키움, 시안 C)
+- 배포 0.564: WHITE OUTFIT(mh3453, F20 Leeloo) 옷 전체 삭제(사용자 요청) — 댄스 케이·베스·세리나·미도리·메이 목록, Room1009 목록, 옷 파일
