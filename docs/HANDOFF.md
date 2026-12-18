@@ -9,12 +9,11 @@
 ## 어려운 일 32 → "어려운 일 33" 인수인계 (2026-12-18 00:45)
 - 브랜치 `claude/hard-26-handoff`(main 0.518 합침). 32는 사용자 요청("어려운일33")으로 넘김. 말은 짧게, 크게 찍어 직접 본 것만 보고, 질문은 번호로
 - **32가 끝낸 것**(자세한 것은 바로 아래 구역의 굵은 줄들): 베스 가슴 36.2인치 게임 반영(실제 주소에 들어감, 파일 BUST36 표시로 확인) · 미도리 목 −2cm·굵기 0.90배(실제 주소에 들어감, NECKFIX 표시로 확인) · 케이 티셔츠 한 덩어리 B · 미도리 머리 길이 C · 미도리 레깅스·스타킹
-- **새로 넘겨받은 일(시작 안 함, 2026-12-18 00:52) — 메이 팔 들 때 어깨 깨짐(사진 도구)**: 메이5(session_01CejgdCFrZDahBdHUD1wvFu, 브랜치 claude/cool-cray-tt6nl8 c19712cb)가 넘김. 사용자 "메이 팔 올렸을 때 (어깨가) 깨진다"
-  - 문제: 메이 맨몸(chars/maypark/maybare_game.json)을 사진 도구(tools/characters/scene_photo.js → group_photo.html, 모델·자세 chars/idle.js WHO.maypark, 자세 pose_lib.js)로 찍으면 팔 든 자세(stretchup 양팔 up, wave, bigwave(tada))에서 든 팔 쪽 어깨 윗선이 꺼지고 겨드랑이가 꼬집힌 듯 각짐
-  - 메이5가 확인: body_density_check 충분(위팔 571), bone_check 문제 없음, 같은 몸을 댄스 화면(/dance/?t=0.1&c=maypark, hands up/up2, 옷 mh294)으로 찍으면 어깨가 둥긂 → 사진 도구 쪽 차이로 보임
-  - 메이5가 해 본 것(효과 없음, 되돌림): idle.js load에 ClothFix.bessSmooth(M), group_photo.html 90줄 쇄골 올림을 댄스 AUTOCL과 같게((r-60)*.35, 최대 28도) — 사진이 안 바뀜(pose_lib ik 경로에서는 그 줄을 안 타는 듯)
-  - 재현: 저장소를 심볼릭 링크로 복사한 폴더에서 chars/idle.js의 maypark file만 'maybare_game.json'으로 바꿔 서버 8802, 장면 [{name,stage:'park',people:[{id:'maypark',…pose_lib stretchup/wave/bigwave(tools/characters/pose_shot.js person())}],cam:{y:13.8,z:14,ly:13.8,lz:0,fov:34}}] → W=600 H=600 node tools/characters/scene_photo.js. 맨몸 사진은 스크래치에서만
-  - 할 일: 사진 도구에서도 댄스처럼 팔 든 어깨가 둥글게(다른 인물도 같이 좋아지면 좋음). 다시 찍어 보내는 것은 메이6이나 사용자가 정함. 결과는 CHANGELOG·HANDOFF, 완료 메시지 안 보냄
+- **메이 팔 들 때 어깨 꺼짐(사진 도구) — 원인 찾음, 시안 보내고 답 기다림(어려운 일 32, 2026-12-18 17:45, 메이5 session_01CejgdCFrZDahBdHUD1wvFu가 넘김)**: 사용자 "메이 팔 올렸을 때 (어깨가) 깨진다"
+  - 원인: 사진 도구(tools/characters/group_photo.html poseX 90줄쯤)는 팔을 올릴 때 쇄골을 r/110×16도(최대 16도)만 올림. 팔 값 r은 수평 위 각도라 머리 위로 든 팔(r 80쯤)에서도 12도뿐 → 어깨 관절이 안 올라가 목~팔 사이 윗선이 꺼짐. 메이5가 비교한 댄스 화면(t=0.1)은 팔을 옆으로만 벌린 자세라 비교가 안 됨
+  - 효과 없던 것(직접 찍어 확인): 어깨 무게 펴기(ClothFix.bessSmooth), 댄스식 쇄골 식((r−60)×.35 — r 80에서는 7도라 지금 값보다 작음), 위팔 비틀기를 팔꿈치로 넘기기
+  - 효과 있는 것: 쇄골 올림을 max(지금 값, min(M, A+B×r))로. 시험 스위치 `?cl2=A,B,M`(group_photo.html), scene_photo.js는 `QS="?cl2=10,.3,36"` 환경 변수로 넘김. 시안 A 0,.3,28 / B 10,.3,36 / C 20,.33,46(C는 기지개 팔꿈치가 굽음: 어깨가 올라가 손 목표가 가까워져서)
+  - 고르면: 스위치 대신 인물별 값으로(WHO.maypark에 예: acl:[10,.3,36] → poseX가 W.acl을 읽게. 다른 인물은 그대로, 사용자가 전체 적용을 고르면 기본값으로). 재현: chars/idle.js의 maypark file을 잠깐 'maybare_game.json'으로 바꿔 서버 8802, 스크래치 mk.js(pose_shot.js person('maypark','stretchup'|'bigwave'), cam {y:13.8,z:14,ly:13.8,lz:0,fov:34}) → W=1000 H=1000 node tools/characters/scene_photo.js. 끝나면 idle.js 되돌릴 것. 다시 찍어 보내는 것은 메이 세션이나 사용자가 정함
 - **댄스 메이 승무원 치마 갈라짐 고침(어려운 일 32, 2026-12-18 17:35, 메이8 session_01CejgdBtr1EBKQqFSnr4tcC이 넘김)**: dance/dance.js `tubeSkirt(M,O)`(skirt() 바로 뒤에 부름, `?notube`로 끔). 옷 파일 메시에 `tube:[높이,앞 z,뒤 골반 몫]`이 있으면 ① 허벅지 몫을 좌우 반반(두 다리 평균을 따라 한 통) ② 치마 높이 절반 아래·앞쪽(z>.3)은 골반 몫을 허벅지로 ③ 뒤쪽 아래는 골반 몫을 적어도 '뒤 골반 몫'만큼
   - 원인: 무게는 이미 좌우로 고르게 섞여 있었음(가운데 ±0.6). 좌우를 자리로 나누는 한 다리마다 치마 반쪽이 따라가 바지처럼 보임(케이 승무원복도 약하게 같음). 그리고 밑단 골반 몫 27%가 앞에서는 허벅지를 못 따라가 uni_dB 앞이 찢어져 보였고, 골반 몫을 다 없애면 뒤 허벅지가 뚫음 → 앞뒤를 달리함
   - 적용: chars/maypark/outfits/uni_dB·uni_nC skirt에 tube [.5,.3], kal.json skirt에 [.5,.3,.27](직접 적음). tools/may_uniform.py kal_set이 다시 만들 때도 표시를 넣게 함(도구는 다시 돌리지 않음 — 파일에 직접 표시했으므로 결과 같음)
