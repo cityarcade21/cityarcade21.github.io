@@ -135,6 +135,12 @@
 - **미도리 머리 너비 0.92배 직접 배포(0.509, 사용자 선택: 0.8·0.9·0.95 시안을 본 뒤 0.92 "전체적용")**: `python3 tools/midori_head_slim.py .92`(한 번만, HSLIM 표시). 미도리 몸·옷을 새로 만들면 이 도구를 다시 돌려야 머리 너비가 맞음(새 파일에는 HSLIM이 없어 그 파일만 적용됨)
 - **사용자 답 기다리는 질문**(사진 보낼 때 다시 물음): 1 메이·미도리 팔·키 실제 주소 확인 2 메이 남은 작은 흠(승무원 셔츠 구멍, 후드 흰 줄, 물든 셔츠 매듭 끈, 구두 앞코 발가락) 3 미도리 머리카락 틈 살 줄 4 전부 다 하기
 
+## 미도리17 → 미도리18 (2026-12-19 00:50)
+- 브랜치 `claude/sleepy-hopper-m7hfto`. 미도리17이 한 일: ① 새 머리 10가지 3D 모델(A 포니테일·B 턱선 보브·C 트윈테일·D 웨이브 시스루뱅·E 일자 앞머리·F 두 갈래 땋기·G 옆 땋기·H 레이어드 긴 머리·I 안말이 단발·J 비대칭 숏보브, `tools/midori_hair10.py`·`midori_hair10_scalp.py` → `chars/midori/midori_h<A~J>_game.json`) — 게임 미연결 ② 사용자 "이 머리로 원복" → 댄스 미도리 머리 긴 머리 하나(dance/index.html MIDHAIR) ③ 킥복싱 옷(kbx)은 카지노에서만: 댄스 옷 목록에서 뺌, Room1009 기본을 승무원복 kal로(a61c1d6)
+- **배포**: CA배포에 36154c6(머리 원복·새 머리 파일) 요청함 → 실제 주소 확인 남음. a61c1d6(킥복싱 카지노만)은 아직 배포 요청 안 함
+- **사용자 답 기다리는 질문: 미도리 목소리 다시 고르기**. 후보 8개(같은 대사 "Midori. Remember the name, darling.", 속도 0.9): A jf_alpha(지금)·B af_heart·C bf_emma·D af_nicole·E af_bella·F af_sky·G bf_isabella·H af_aoede. 고르면 `tools/voice/midori_lines.py`의 voice·lang을 바꾸고 sfx/midori/*.mp3 42개를 지운 뒤 다시 만듦(kokoro: venv에 pip install kokoro-onnx soundfile, 모델 github thewh1teagle/kokoro-onnx releases model-files-v1.0). 카지노 미도리 목소리(tools/voice/casino_special.py)도 같은 목소리로 맞출지 확인
+- 사진 도구: 머리 바둑판·얼굴 클로즈업은 미도리17 스크래치에만 있음(dance/index.html?select를 열고 Dance.load+Dance.build+Face.setup으로 직접 렌더)
+
 ## 미도리16 → 미도리17 (2026-12-18 21:30)
 - 브랜치 `claude/sleepy-hopper-m7hfto`. 새 얼굴 D는 midori 모델 9개 모두 들어 있음 확인. 표정 34개를 expr_game.py로 다시 만들어 보니 값이 같아(차이 0.0001) 바꾸지 않음
 - 댄스 미도리 머리 긴 머리·A 쪽머리(up1)·B 헝클(up2) 무작위(dance/index.html `MIDHAIR`, 사용자 선택 1). 고르기 화면은 긴 머리 고정. Room1009·카지노는 긴 머리만
