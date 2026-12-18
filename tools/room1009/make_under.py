@@ -48,3 +48,23 @@ AP = apex(P); YLO, YHI = np.array(tn['pos'], float).reshape(-1, 3)[tv, 1].min() 
 keep = miss & (gw(I, W, Fa, bn, ARM) < .5) & (cy > YLO) & (cy < YHI)
 order = np.where(keep)[0][np.argsort(cy[keep])]
 save('chars/midori/turtleneck_under.json', {'apex': AP, 'always': 0, 'hide': [], 'meshes': [pack(P, UV, N, Fa, I, W, order, True)]})
+
+# ── 베스 정장 치마(2026-12-18 룸1009옷끌어올리기2, 엉덩이 내밀기에서 치마 걷어 올리기): 롱티판과 같은 방법(촘촘한 살 mh140 skin, 다리는 낮은 면 몸을 숨기고 바꿔 그림)
+G = json.load(open('chars/bess/suit_game.json')); bn = [b['name'] for b in G['bones']]
+S = json.load(open('chars/bess/outfits/mh140.json')); sk = next(m for m in S['meshes'] if m['name'] == 'skin')
+P, UV, F, I, W = arrs(sk); N = normals(P, F); cy = P[F][:, :, 1].mean(1)
+bP, _, bF, bI, bW = arrs(next(m for m in G['meshes'] if m['name'] == 'body'))
+hid = np.zeros(len(bF), bool); h = S['hide']
+for i in range(0, len(h), 2): hid[h[i]:h[i] + h[i + 1]] = True
+hid = hid[:len(bF)] & (gw(bI, bW, bF, bn, LEG) > .5); ytop = bP[bF[hid]][:, :, 1].max() if hid.any() else -9
+keep = (gw(I, W, F, bn, ARM) < .5) & (cy < 3.5)            # 재킷 뒷자락을 올리는 높이까지
+alw = keep & (gw(I, W, F, bn, LEG) > .5) & (cy < ytop)
+order = np.concatenate([np.where(alw)[0][np.argsort(cy[alw])], np.where(keep & ~alw)[0][np.argsort(cy[keep & ~alw])]])
+hide = []; i = 0
+while i < len(hid):
+    if hid[i]:
+        j = i
+        while j < len(hid) and hid[j]: j += 1
+        hide += [i, j - i]; i = j
+    else: i += 1
+save('chars/bess/suit_under.json', {'apex': apex(P), 'always': int(alw.sum()), 'hide': hide, 'meshes': [pack(P, UV, N, F, I, W, order)]})
