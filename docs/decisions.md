@@ -122,3 +122,9 @@
   - 케이(댄스 번호 40~51, 12벌): mh23 UNDERWEAR, mh26 LEGGINGS, mh27 LOOSE PANTS, mh132 PINK PANTY, mh133 PINK PANTY II, mh138 STOCKINGS, mh140 STRING PANTY, mh246 HERO TEE, mh294 FISHNET STOCKINGS, mh295 FISHNET STOCKINGS II, mh338 PANTIES, mh674 HOODED CARDIGAN
   - 베스·세리나(댄스 번호 6~19, 14벌씩): 위 12벌 + mh3440 WIND SKIRT, mh3453 WHITE OUTFIT
 - 표시: `chars/<kay|bess|ember>/outfits/dance_list.json` 해당 항목에 `"secret": true`. dance_list를 읽는 다른 화면은 secret을 걸러야 한다(카지노 `casino/kay.js` girlFit에 적용함). 새 옷 목록을 만들 때도 이 표시를 지킨다.
+
+
+## CLAUDE.md에서 옮긴 이력(2026-12-19, 사용량 줄이기)
+
+- 어려운 일 세션 이력: "어려운 일 32"(session_01CejgdC2Pg61P3MAeyjDy9N)(예전 기록: 2026-12-17 31에서 옮김. 31(session_01CejgdETvt6ANDbj9VtDbwF)은 대화가 길어져 정리함. 31은 2026-12-17 30에서 옮겼음. 30(session_01CejgdACCybgqgoXjv2s4br)은 대화가 길어져 정리함. 30은 2026-12-17 29에서 옮겼음. 29(session_01CejgdDwPcESbAFtTmhpxS5)는 사용자 요청으로 옮김. 29는 2026-12-17 28에서 옮겼음. 28(session_01CejgdAy8SrKheqoUToGvdG)은 사용자 요청으로 옮김. 28은 2026-12-17 27에서 옮겼음. 27(session_01CejgdCPNjUBAtnBtshAfAC)은 대화가 길어져 정리함. 27은 2026-12-17 26에서 옮겼음. 26(session_01CejgdBkvkESnrC7kgC17ny)은 대화가 길어져 정리함. 26은 2026-12-16 25에서 옮겼음. 25(session_01CejgdBoodsoMsEmcwyiT7H)는 대화가 길어져 정리함. 25는 2026-12-16 24에서 옮겼음. 24(session_01CejgdBKtNEFfksg4KPEc84)는 대화가 길어져 정리함. 24는 2026-12-15 23에서 옮겼음. 먼저 만든 24(session_01Cejgd9rcFteacJrqMB4oW2)는 인수인계만 하고 멈춤, 사용자가 새로 연 이 세션이 이어 맡음. 23은 대화가 길어져 정리함. 17~22는 대화가 길어져 차례로 정리함. 16은 사용자 요청으로 정리함. 15는 대화가 약 27만 토큰이 되어 정리함. 14(session_01CejgdB63RbdETLsTsh3yJd)는 요정 마법 일을 맡은 채 그대로. 13은 대화가 길어져 사용자 요청으로 정리함. 12는 대화가 20만 토큰을 넘어 정리함. 11은 사용자 요청으로 멈춤. 6은 대화가 40만 토큰을 넘어 정리함, 남은 일은 6이 저장소 문서에 적음)
+- 인물 몸 촘촘한 면 규칙의 까닭: 미도리는 게임 몸을 온몸 5,600면(위팔 한쪽 146면)으로 줄여 넣어서 팔을 들면 위팔이 꺼지고 어깨가 각졌고, 그 위에 입힌 옷도 전부 깨졌다(케이·베스·세리나는 옷 밑 살을 촘촘한 몸으로 채워 그림). 이것을 모른 채 골격·팔 굵기·팔꿈치·옷을 차례로 손봤다.

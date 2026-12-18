@@ -1746,4 +1746,12 @@
 - 배포 0.568: 미도리18 sleepy-hopper 60742998 (카지노 손님 미도리 목소리 af_jessica, 48개 다시 만듦·옛 파일 88개 지움)
 - 2026-12-19 댄스 미도리 고르면 LOADING에서 멈추던 오류 고침: 옷 없이(fit:null)로 바뀐 뒤 pickFit이 o.fit.shape를 읽다 멈춤 → fit 없는 항목도 견디게
 - 배포 0.569: 댄스 dance-auto 4b19f714 (고장 수정: 댄스 MIDORI LOADING 멈춤, pickFit fit:null)
+- 2026-12-19 재발 방지: tools/dance_check.js(댄스 충돌 표시·인물 버튼마다 춤 시작 점검), CLAUDE.md에 합친 뒤 점검 규칙
+- 2026-12-19 댄스: 고르기 메뉴 2줄(이름 5개 / RANDOM·BODY), 기본 = 5명 옷 입음(미도리·메이 옷 되살림, 유진 칵테일·카디건), BODY 버튼 = 5명 옷 없이 토글(dance.js fit.bare, 케이·세리나는 mh140 skin) (댄스게임작업2)
+- 2026-12-19 댄스: 고르기 화면 자리 바꿈(유진↔메이, 세리나↔미도리), 누르는 자리도 맞춤 (댄스게임작업2)
+- 2026-12-19 댄스: 미도리에 메이 옷 복사(티·터틀넥 4·장교복 2·망사 2 되살림, 간호사복 3벌 chars/midori/outfits/uni_n*.json — tools/may_uniform.py를 미도리 몸으로) → 미도리 41벌 (댄스게임작업2)
+- 2026-12-19 댄스: 미도리 옷 IDOL STAGE·SEQUIN DRESS·터틀넥 4벌 뺌, 기본 옷 = 승무원 kal_03 (댄스게임작업2)
 - 배포 0.570: 페이블35 yujin-eye 081cc203 (유진 눈 감는 표정 고침, mouth.js mo.cover)
+- 2026-12-19 CLAUDE.md 지난 세션 이력·사연을 docs/decisions.md로 옮김(사용량 줄이기, 규칙은 그대로)
+- 2026-12-19 배포: 페이블35 fable36-handoff 9d655348 (CLAUDE.md 페이블 세션 → 페이블36, HANDOFF 인수인계, 게임 파일 변화 없음)
+- 배포 0.571: 댄스게임작업2 dance-auto 130d42e8 (댄스 고르기 메뉴 2줄·BODY 토글·자리 교체·미도리 간호사복 3벌·기본 승무원 kal_03)
