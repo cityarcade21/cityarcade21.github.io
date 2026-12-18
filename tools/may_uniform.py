@@ -20,7 +20,9 @@ def sub(m,keep):  # 삼각형 일부만 남긴 메시
   F=np.array(m['idx']).reshape(-1,3)[keep];u=np.unique(F);mp=-np.ones(len(m['pos']),int);mp[u]=np.arange(len(u))
   n=dict(m);n['pos']=[m['pos'][i] for i in u];n['uv']=[m['uv'][i] for i in u]
   n['skinIndex']=sum((m['skinIndex'][4*i:4*i+4] for i in u),[]);n['skinWeight']=sum((m['skinWeight'][4*i:4*i+4] for i in u),[])
-  n['idx']=mp[F].ravel().tolist();n.pop('n',None);return n
+  n['idx']=mp[F].ravel().tolist();n.pop('n',None)
+  if 'col' in m:n['col']=[m['col'][i] for i in u]
+  return n
 def hide_set(h):
   s=set()
   for i in range(0,len(h),2):s.update(range(h[i],h[i]+h[i+1]))
@@ -115,6 +117,8 @@ C={}
 def officer_set(key,mode,vest,shirt,pants,neck,sleevecol=None,garter=None,shoe='h_black.jpg',vbtn=(201,162,74),trim=None,cut=.5):
   global VY;VY=(4.5,6.4,.85) if key[0]=='d' else (4.95,6.4,.6)
   O=split(copy.deepcopy(OFF),'offjk',mode,cut);vtrim(O,'offsh')
+  BC=BP[BF].mean(1);bk=(BC[:,2]<0.05)&(BC[:,1]>2.6)&(BC[:,1]<6.0)&(np.abs(BC[:,0])<1.1)&(BA[BF].mean(1)<.3)   # 등 살이 조끼를 뚫고 비침(올림머리로 드러남)
+  O['hide']=hide_list(hide_set(O['hide'])|set(np.where(bk)[0].tolist()))
   v=next(m for m in O['meshes'] if m['name']=='vest');sh=next(m for m in O['meshes'] if m['name']=='offsh')
   im=toimg(atlas({(0,0):vest,(1,0):shirt,(0,1):pants,(1,1):pants}))
   if vbtn:dots(im,v,front(v,2.4,4.6,.035),vbtn,4)
