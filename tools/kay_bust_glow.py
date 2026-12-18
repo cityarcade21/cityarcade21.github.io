@@ -1,8 +1,8 @@
-# 케이 가슴 밝기 시안(2026-12-18 사용자 "케이가슴부분만 살짝 더하얗게 빛나게 단계별시안"): 피부 그림(body.jpg)에서 가슴 자리만 하얗게. python3 tools/kay_bust_glow.py <세기> <출력.jpg>  (시안 B .18 / C .32 / D .46, 아직 적용 안 함 — 고르면 chars/kay/body.jpg에 덮어씀)
+# 케이 가슴 밝기 시안(2026-12-18 사용자 "케이가슴부분만 살짝 더하얗게 빛나게 단계별시안"): 피부 그림(body.jpg)에서 가슴 자리만 하얗게. python3 tools/kay_bust_glow.py <세기> <출력.jpg> [원본.jpg, 없으면 chars/kay/body.jpg]  (시안 B .18 / C .32 / D .46, 아직 적용 안 함 — 고르면 chars/kay/body.jpg에 덮어씀)
 import json,sys,numpy as np
 from PIL import Image,ImageFilter
 import os;R=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'chars','kay')+'/'
-im=Image.open(R+'body.jpg').convert('RGB');W,H=im.size;A=np.array(im).astype(float)
+im=Image.open(sys.argv[3] if len(sys.argv)>3 else R+'body.jpg').convert('RGB');W,H=im.size;A=np.array(im).astype(float)
 M=np.zeros((H,W))
 NIP=np.array([[.87,4.23,1.4],[-.87,4.23,1.4]]);SG=.8
 for f,n in (('hero_game.json','body'),('outfits/mh140.json','skin'),('outfits/bikiniwide.json','skin')):

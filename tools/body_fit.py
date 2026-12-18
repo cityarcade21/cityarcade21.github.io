@@ -4,10 +4,12 @@
 
 쓰는 법:  python3 tools/body_fit.py <인물id> [--height cm] [--bust 인치] [--under 인치] [--waist 인치] [--hip 인치] [--write]
           python3 tools/body_fit.py --all [--write]        (아래 TARGET 표의 목표로 전부)
+          python3 tools/body_fit.py --model room1009/outfits/base.json --files 'room1009/outfits/*.json' --bust 34.1 … [--write]
+              (Room1009 케이처럼 표에 없는 모델: 몸이 온전한 모델 하나와 함께 옮길 파일들)
   - --write 가 없으면 재고 계산만 한다(파일 안 바꿈). 안 준 치수는 지금 값을 지킨다.
   - 다시 돌려도 된다: 지금 몸을 재서 목표와의 차이만 옮기므로, 이미 맞으면 아무것도 바꾸지 않는다.
   - 바꾸는 파일: chars/<인물>/*_game.json 과 outfits/*.json 전부(메시가 든 것). 파일마다 BODYFIT 기록을 남김.
-  - Room1009의 케이(room1009/outfits)는 다른 파일이라 안 바뀜 — 게임 반영 때 따로.
+  - Room1009의 케이(room1009/outfits)는 다른 파일이라 --model 로 따로 맞춤(2026-12-18 적용).
   - 끝나면 docs/body_sizes.md를 고치고 표준 사진(tools/body_shot/prep.py 머리말)을 다시 찍는다.
 
 변형(쉬는 자세 좌표, 1단위 = 10cm)
@@ -139,8 +141,8 @@ def apply_file(src, dst, W, bn_default, note=None):
     json.dump(d, open(dst, 'w'), separators=(',', ':'))
 
 
-def fit(cid, tgt, write=False, log=print):
-    model, skins, scale = people_paths(cid)
+def fit(cid, tgt, write=False, log=print, custom=None):
+    model, skins, scale = (custom[0], [], 1.0) if custom else people_paths(cid)
     r0 = BS.measure(model, skins, scale, weight=False)
     T = BS.load(model, ('body',))[0]
     bn = [b['name'] for b in json.load(open(model))['bones']]
@@ -200,7 +202,7 @@ def fit(cid, tgt, write=False, log=print):
     if write:
         note = dict(at=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).strftime('%Y-%m-%d %H:%M'),
                     goal=goal, k={a: round(v, 5) for a, v in W.k.items()})
-        fs = files_of(cid)
+        fs = custom[1] if custom else files_of(cid)
         for f in fs:
             apply_file(f, f, W, bn, note)
         log('   저장 %d개 파일' % len(fs))
@@ -209,6 +211,12 @@ def fit(cid, tgt, write=False, log=print):
 
 def main(a):
     write = '--write' in a; a = [x for x in a if x != '--write']
+    if '--model' in a:      # 표에 없는 모델(Room1009 케이 등): 몸이 온전한 모델 하나 + 함께 옮길 파일들
+        import glob as G
+        model = a[a.index('--model') + 1]
+        fs = [f for f in sorted(G.glob(a[a.index('--files') + 1])) if isinstance(json.load(open(f)), dict) and 'meshes' in json.load(open(f))]
+        t = {k: float(a[a.index('--' + k) + 1]) for k in ('height',) + KEYS if '--' + k in a}
+        return fit(os.path.basename(model), t, write, custom=(model, fs))
     if '--all' in a:
         jobs = [(c, TARGET[c]) for c in TARGET]
     else:

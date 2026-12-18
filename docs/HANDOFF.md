@@ -10,7 +10,8 @@
 - 브랜치 `claude/body-std-1`. 게임 배포는 아직 안 함(사용자 "일단 표준 만들고 그 후 게임에 반영"). 자세한 것은 `docs/body_sizes.md`
 - 끝낸 것: ① 세리나 맨몸 얼룩(`tools/body_overlap_hide.py`) ② 몸 만드는 표준 도구 `tools/body_fit.py` ③ 다섯 명 목표 치수 적용(미도리만 0.1인치씩 차이) ⑤ 케이 맨발(`chars/kay/outfits/foot_bare.json`). 표준 사진 다시 찍어 보냄
 - 사용자 선택(2026-12-18 12:38 "12"): ④ 가슴 모양은 **A 지금 그대로**(다섯 명 모두, `tools/bust_ideal.py`는 적용 안 함) / 케이 가슴 밝기는 **B 살짝** → `python3 tools/kay_bust_glow.py .18 chars/kay/body.jpg` 적용함(**다시 돌리지 말 것**: 한 번 더 밝아짐. 원본은 git 6ca500f의 body.jpg). Room1009 케이 피부 그림은 다른 파일이라 안 바뀜
-- 남은 것: 미도리 0.1인치 차이, 사용자가 말하면 게임 반영 → CA배포에 요청
+- **게임 반영함(2026-12-18 12:55, 사용자 "1, 3 전체게임에 적용")**: 미도리 1.0635배(댄스·Room1009·카지노), Room1009 케이 표준 치수, 케이 가슴 밝기 B를 피부 그림 세 장에. CA배포에 배포 요청 보냄(들어갔는지는 `git fetch origin main` 후 CHANGELOG로). 확인한 것: Room1009 케이 슬립·비키니·미도리, 댄스 미도리·케이. 안 본 것: 카지노 미도리(손님이 뜨는 화면까지 못 감), 본게임 걷기, 실제 주소
+- 남은 것: 미도리 0.1인치 차이
 - 가슴 모양을 나중에 바꾸게 되면: `bust_ideal.py <id> --ratio … [--gap …] --write` → `body_fit.py <id> --write` → 표준 사진 → body_sizes.md
 - 준비물: `pip install scipy`(body_overlap_hide), 사진은 `tools/body_shot/prep.py` 머리말
 

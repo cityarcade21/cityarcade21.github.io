@@ -68,7 +68,7 @@ function model(ch,want){ch=ch||'kay';const J=ch==='jack',PX=ch==='pixie',BR=!!ON
    if(m.col){const c=[];for(const v of m.col)c.push(v,v,v);g.setAttribute('color',new T.Float32BufferAttribute(c,3));mat.vertexColors=true}
    M.G.push({g,mat,order:m.order||0,cross:m.cross,mo:m.morph||null})}})))}
 function inst(M,g){
- const root=new T.Group(),g2=new T.Group();const sc=KC.sc*(M.ch==='midori'?.969:1);g2.scale.setScalar(sc);   // 미도리 키 96.9%(정강이 줄인 뒤 162cm, 미도리9)
+ const root=new T.Group(),g2=new T.Group();const sc=KC.sc*(M.ch==='midori'?1.0635:1)/* 2026-12-18 몸 표준: 미도리 161cm(예전 .969) */;g2.scale.setScalar(sc);   // 미도리 키 96.9%(정강이 줄인 뒤 162cm, 미도리9)
  let mn=1e9;for(const m of M.meshes)for(const q of m.pos)if(q[1]<mn)mn=q[1];g2.position.y=-mn*sc+.01+(M.heel?M.heel.lift*10*sc:0);root.add(g2);   /* heel.lift: Room1009 단위(몸 0.1배) → 몸 단위 ×10 */
  const bones=[],B={},BD={};
  for(const bd of M.bones){const bn=new T.Bone();bn.name=bd.name;BD[bd.name]=bd;const ph=bd.parent?BD[bd.parent].head:[0,0,0];bn.position.set(bd.head[0]-ph[0],bd.head[1]-ph[1],bd.head[2]-ph[2]);(bd.parent?B[bd.parent]:g2).add(bn);B[bd.name]=bn;bones.push(bn)}
