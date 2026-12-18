@@ -1726,3 +1726,4 @@
 - 2026-12-18 유진5: Room1009에 유진(?char=yujin, 여섯 명 같은 비율, 옷 dress·cardi 무작위, 대사·목소리 없어 늘 말 없이 몸짓만, 이 그림은 chars/yujin/teeth.jpg) · 카지노 손님으로만 유진(GUEST_ONLY, 목소리 없이 말풍선만, kay.js ONE). 드레스 밑단 톱니는 페이블34에 넘김
 - 배포 0.559: 유진5 keen-ptolemy a5b1fb5 (Room1009 유진, 카지노 손님 유진)
 - 2026-12-18 댄스 베스 뺌(고르기 화면·RANDOM), 베스 자리(앞줄 왼쪽)에 유진. 버튼 EUGENE·KAY·SERENA·MIDORI·MAY·RANDOM
+- 배포 0.560: 댄스 dance-auto 124777f9 (베스 빼고 베스 자리에 유진)
