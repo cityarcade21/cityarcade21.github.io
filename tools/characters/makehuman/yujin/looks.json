@@ -82,6 +82,62 @@
    "name": "긴 생머리 + 뒤 묶음(halfup.py)",
    "dir": "comm/h2893",
    "halfup": 1
+  },
+  "R1": {
+   "name": "일자 앞머리",
+   "dir": "comm/h2810"
+  },
+  "R2": {
+   "name": "앞머리 안말이 단발",
+   "dir": "comm/h1689"
+  },
+  "R3": {
+   "name": "앞머리 뒤짧은 보브",
+   "dir": "comm/h1685"
+  },
+  "R4": {
+   "name": "보브 2",
+   "dir": "comm/h3694"
+  },
+  "R5": {
+   "name": "헝클 똥머리",
+   "dir": "comm/h3542"
+  },
+  "R6": {
+   "name": "헤어 05",
+   "dir": "comm/h2445"
+  },
+  "R7": {
+   "name": "헤어 06",
+   "dir": "comm/h2479"
+  },
+  "R8": {
+   "name": "엠헤어 02",
+   "dir": "comm/h2892"
+  },
+  "R9": {
+   "name": "블런트 보브",
+   "dir": "comm/h1669"
+  },
+  "R10": {
+   "name": "올림 번 + 리본",
+   "dir": "comm/h2477"
+  },
+  "R11": {
+   "name": "프렌치 보브",
+   "dir": "comm/h182"
+  },
+  "R12": {
+   "name": "프렌치 땋기",
+   "dir": "comm/h1335"
+  },
+  "R13": {
+   "name": "보브 01",
+   "dir": "hair/bob01"
+  },
+  "R14": {
+   "name": "땋은 머리 01",
+   "dir": "hair/braid01"
   }
  },
  "outfit": {
