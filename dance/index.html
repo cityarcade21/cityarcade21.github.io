@@ -253,7 +253,7 @@ const Face={last:{},
    if(BW&&BW.smile&&M._o0&&window.FaceNorm){const bm=M.meshes.find(x=>x.name==='body'&&x.morph);if(bm)FaceNorm.addSmile(bm.morph,M._o0,BW.smile[0],BW.smile[1])}
    const mo=M._mo,GS=[];for(const o of M.G){const m=M.meshes.find(x=>x.name===o.name&&x.morph);if(!m)continue;const body=o===bo;if(body&&!mo)continue;
      if(!o.g.userData.p0)o.g.userData.p0=o.g.attributes.position.array.slice();GS.push({o,m,body})}
-   if(mo)mo.attach(K.B.head);K.fx={c,L,M,mo,GS,a:{},b:{},u:1,n:.3,k:Face.last[c]??-1};if(FACE0[c]&&GS.length){K.fx.fix=1;K.fx.w=FACE0[c];Face.apply(K.fx,FACE0[c])}}catch(e){console.warn('face',e);K.fx=null}},
+   if(mo)mo.attach(K.B.head);K.fx={c,L,M,mo,GS,a:{},b:{},u:1,n:.3,k:Face.last[c]??-1};if(FACE0[c]&&GS.length){K.fx.n=2+Math.random()*2;K.fx.w=FACE0[c];Face.apply(K.fx,FACE0[c])}/* 미도리: C 얼굴로 시작해 2~4초 뒤부터 다른 표정으로 바뀜(2026-12-19 유진7 사용자 선택 2 "고정 풀기". 예전엔 fix=1로 고정) */}catch(e){console.warn('face',e);K.fx=null}},
  apply(F,w){const mo=F.mo;for(const {o,m,body} of F.GS){const a=body?mo.o0:o.g.attributes.position.array;a.set(body?F.M._o0:o.g.userData.p0);
    for(const k in w){const U=m.morph[k],v=w[k];if(!U||!v||k==='open'||k==='round')continue;const I=U.i,D=U.d;for(let j=0;j<I.length;j++){const q=I[j]*3;a[q]+=D[3*j]*v;a[q+1]+=D[3*j+1]*v;a[q+2]+=D[3*j+2]*v}}
    if(!body)o.g.attributes.position.needsUpdate=true}
