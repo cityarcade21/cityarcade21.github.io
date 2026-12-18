@@ -85,7 +85,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 <div class="scr" id="s2">
  <div class="c" style="top:16px"><span class="chip" id="who">KAY</span><div class="small" id="fitname" style="margin-top:6px"></div><div id="accname" style="display:none;margin:6px auto 0;width:max-content;max-width:92vw;padding:3px 10px;border-radius:12px;background:#ffd84a;color:#2a0a20;font-size:11px"></div><div class="small" id="song" style="margin-top:4px;color:#7ff3ff"></div></div>
  <div class="meter" id="meter" style="bottom:9vh">
-  <div class="dbtns"><button class="dbtn hit" id="turn">⟲ FRONT</button><button class="dbtn hit" id="nextfit">NEXT FIT ▸</button></div>
+  <div class="dbtns"><button class="dbtn hit" id="nextfit">NEXT</button><button class="dbtn hit" id="turn">TURN</button></div>
   <div class="mgrid"><div><div class="row"><span>SPEED</span><span class="gold" id="vsp"></span></div><div class="bar"><i id="bsp" style="background:#36d6ff"></i></div></div><div><div class="row"><span>BOUNCE</span><span class="gold" id="vbo"></span></div><div class="bar"><i id="bbo" style="background:#ff3fa8"></i></div></div><div><div class="row"><span>SWAY</span><span class="gold" id="vsw"></span></div><div class="bar"><i id="bsw" style="background:#ffd84a"></i></div></div><div><div class="row"><span>DROP</span><span class="gold" id="vdr"></span></div><div class="bar"><i id="bdr" style="background:#7dff8a"></i></div></div><div><div class="row"><span>TWIST</span><span class="gold" id="vtw"></span></div><div class="bar"><i id="btw" style="background:#b07dff"></i></div></div><div><div class="row"><span>FLOW</span><span class="gold" id="vfl"></span></div><div class="bar"><i id="bfl" style="background:#ff9a4a"></i></div></div></div>
   <div class="row" style="justify-content:center;gap:10px"><span>HANDS</span><span class="gold" id="vha"></span></div>
   <div class="small" style="text-align:center;margin-top:6px" id="clock">0:00 / 0:08</div>
@@ -230,7 +230,10 @@ const XP={bess:[   // 2026-12-16 댄스게임11 사용자 "1 17 18 20 27 제외"
 /* 세리나 눈썹(2026-12-15 댄스게임8 사용자 선택 B "그냥 다 화난표정으로 보임", "눈썹은 표정마다 그에 맞게"): 눈썹 판 안쪽 끝을 올려 기본 기울기를 누그러뜨리고(lift, tools/characters/makehuman/brow_lift.py와 같은 식 .12~.36),
    표정의 눈썹 unit 값을 mul배로 키워 표정마다 눈썹이 분명히 움직이게. 댄스 화면에서만(본게임 세리나는 그대로) */
 const BROW={ember:{lift:.02,mul:2,inner:1,smile:[.55,.2,1.5,.12]}};BROW.kay=BROW.bess=BROW.ember;   // 2026-12-16 댄스게임10 사용자 선택 B: 케이·베스도 세리나와 같게   // 2026-12-15 댄스게임8: B(.035·2배)는 울상 → 사용자 선택 A(안쪽 .02, 안쪽 올림 unit은 1배, 나머지 눈썹 2배). smile: 웃음 올림 C(입꼬리 .55·볼 .2, 입꼬리 당김의 1.5배, 기본 .12 — dance/facenorm.js addSmile)
-const FXN={ember:1,midori:1,maypark:1};BROW.maypark=BROW.ember;   // 메이: 확정 표정 21개(XP.maypark)
+const FXN={ember:1,midori:1,maypark:1};
+/* 미도리 기본 얼굴 고정(2026-12-18 미도리13 사용자 "표정이 너무 화나 있어서 조금 덜 화나게, 정도별 5단계로" → 선택 C(5단계 중 3)). midori_game.json에 표정 값을 처음 넣음(expr_game.py UNITS=all).
+   바꿔 가는 표정(XP.midori)은 전처럼 쓰지 않고 이 얼굴로 고정 */
+const FACE0={midori:{"eyebrows-left-up":.48,"eyebrows-right-up":.48,"eyebrows-left-inner-up":.28,"eyebrows-right-inner-up":.28,"eye-left-opened-up":.16,"eye-right-opened-up":.16,"mouth-retraction":.32,"mouth-corner-puller":.12,"smile-up":.16,"mouth-depression":-.16}};BROW.maypark=BROW.ember;   // 메이: 확정 표정 21개(XP.maypark)
 XP.midori=XP.ember.filter(e=>!e.open&&!e.round).map(e=>{const o={...e};delete o['mouth-parling'];return o});   /* 미도리 입 벌린 표정 전부 뺌(2026-12-17 미도리8 사용자 "입 벌린 표정은 다 삭제") */BROW.midori=BROW.ember;   // 미도리 표정: 세리나와 같은 묶음(2026-12-16, 자기 표정은 아직 안 고름)
 const Face={last:{},
  setup(K,M,c){K.fx=null;const L=XP[c];if(!L||!window.Mouth)return;try{
@@ -239,13 +242,13 @@ const Face={last:{},
    if(BW&&BW.smile&&M._o0&&window.FaceNorm){const bm=M.meshes.find(x=>x.name==='body'&&x.morph);if(bm)FaceNorm.addSmile(bm.morph,M._o0,BW.smile[0],BW.smile[1])}
    const mo=M._mo,GS=[];for(const o of M.G){const m=M.meshes.find(x=>x.name===o.name&&x.morph);if(!m)continue;const body=o===bo;if(body&&!mo)continue;
      if(!o.g.userData.p0)o.g.userData.p0=o.g.attributes.position.array.slice();GS.push({o,m,body})}
-   if(mo)mo.attach(K.B.head);K.fx={c,L,M,mo,GS,a:{},b:{},u:1,n:.3,k:Face.last[c]??-1}}catch(e){console.warn('face',e);K.fx=null}},
+   if(mo)mo.attach(K.B.head);K.fx={c,L,M,mo,GS,a:{},b:{},u:1,n:.3,k:Face.last[c]??-1};if(FACE0[c]&&GS.length){K.fx.fix=1;K.fx.w=FACE0[c];Face.apply(K.fx,FACE0[c])}}catch(e){console.warn('face',e);K.fx=null}},
  apply(F,w){const mo=F.mo;for(const {o,m,body} of F.GS){const a=body?mo.o0:o.g.attributes.position.array;a.set(body?F.M._o0:o.g.userData.p0);
    for(const k in w){const U=m.morph[k],v=w[k];if(!U||!v||k==='open'||k==='round')continue;const I=U.i,D=U.d;for(let j=0;j<I.length;j++){const q=I[j]*3;a[q]+=D[3*j]*v;a[q+1]+=D[3*j+1]*v;a[q+2]+=D[3*j+2]*v}}
    if(!body)o.g.attributes.position.needsUpdate=true}
   if(mo)mo.set(w.open||0,w.round||0);if(FXN[F.c])this.norm(F)},
  norm(F){const E=F.GS.find(x=>x.body);if(!E||!window.FaceNorm||!E.o.g.attributes.normal)return;FaceNorm.apply(E.o.g,E.m.morph,F.M._o0)},   // dance/facenorm.js
- tick(K,dt){const F=K&&K.fx;if(!F)return;F.n-=dt;
+ tick(K,dt){const F=K&&K.fx;if(!F||F.fix)return;F.n-=dt;
   if(F.n<=0){let k;do k=Math.floor(Math.random()*F.L.length);while(F.L.length>1&&k===F.k);F.k=k;F.a=F.w||{};F.b={};for(const q in F.L[k])F.b[q]=q==='open'||q==='round'?F.L[k][q]:Math.min(1,F.L[k][q]*1.5*(BROW[F.c]&&q.startsWith('eyebrows')?(q.includes('inner-up')?BROW[F.c].inner??BROW[F.c].mul:BROW[F.c].mul):1));{const SM=BROW[F.c]&&BROW[F.c].smile;if(SM){const cp=F.b['mouth-corner-puller']||0;F.b['smile-up']=Math.min(1,cp*SM[2])+SM[3]}};F.u=0;F.n=1e9;this.last[F.c]=k}
   if(F.u<1){F.u=Math.min(1,F.u+dt/.4);const e=F.u*F.u*(3-2*F.u),w={};for(const q of new Set([...Object.keys(F.a),...Object.keys(F.b)]))w[q]=(F.a[q]||0)+((F.b[q]||0)-(F.a[q]||0))*e;F.w=w;this.apply(F,w)}},
  reset(K){const F=K&&K.fx;if(!F)return;F.w={};this.apply(F,{});K.fx=null}};
@@ -358,7 +361,7 @@ async function dance(c,P,f){phase='load';$('load').style.display='block';
   paintP(P);
   music(P.speed,DUR+60)}
 // 앞·뒤 돌기(토글, 다음 춤에도 이어짐)와 다음 옷(춤은 멈추지 않고 옷만 바꿈, 사용자 선택 1). 옷 순서는 목록 차례대로 돌아감
-let front=false,fitBusy=false,rndMode=false;function paintTurn(){$('turn').textContent=front?'⟲ BACK':'⟲ FRONT'}
+let front=false,fitBusy=false,rndMode=false;function paintTurn(){$('turn').textContent='TURN'}   /* 2026-12-17 사용자 "넥스트를 왼쪽에 턴을 우측에, 버튼명 next, turn" */
 /* 앞뒤 돌기 모션(2026-12-16 댄스게임10 사용자 "뒤로 돌거나 앞으로 돌 때 모션 있게"): A 부드럽게 반 바퀴 · B 한 바퀴 반 스핀 · C 콩 뛰며 · D 무릎 굽혀 기울이며. ?turn=A~D로 바꿔 봄, 뒤에 숫자를 붙이면 그 배수만큼 느리게(B2 = B 두 배 느리게) */
 let TST=Q.get('turn')||'',TURN=null;const TRND=['A','D','A2','D2'];   // 사용자 선택 1·4·5·8(A·D·E·H) 중 돌 때마다 무작위(2026-12-16 댄스게임10)
 const TDUR={A:.7,B:1,C:.7,D:.8};
