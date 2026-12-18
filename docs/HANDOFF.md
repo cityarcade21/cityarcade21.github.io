@@ -93,6 +93,21 @@
 - **미도리 머리 너비 0.92배 직접 배포(0.509, 사용자 선택: 0.8·0.9·0.95 시안을 본 뒤 0.92 "전체적용")**: `python3 tools/midori_head_slim.py .92`(한 번만, HSLIM 표시). 미도리 몸·옷을 새로 만들면 이 도구를 다시 돌려야 머리 너비가 맞음(새 파일에는 HSLIM이 없어 그 파일만 적용됨)
 - **사용자 답 기다리는 질문**(사진 보낼 때 다시 물음): 1 메이·미도리 팔·키 실제 주소 확인 2 메이 남은 작은 흠(승무원 셔츠 구멍, 후드 흰 줄, 물든 셔츠 매듭 끈, 구두 앞코 발가락) 3 미도리 머리카락 틈 살 줄 4 전부 다 하기
 
+## 미도리15 → 미도리16 (2026-12-18 19:00)
+- 브랜치 `claude/sleepy-hopper-m7hfto`. 사용자 "도저히 안되겠어서 얼굴변경" → 볼 손질 대신 **얼굴 통째로 바꿈, 사용자 선택 D(이국적 혼혈 미인)** 적용 끝(53323a8): chars/midori/ _game.json 9개 + body.jpg·body_up.jpg(검은 아이라인·짙은 화장 뺀 맨얼굴 피부)·lashes·brows·eyes.png. 도구 `tools/midori_newface.py`·`midori_newface_tex.py`(**다시 돌리지 말 것**, 머리말에 적음). 볼 꺼짐 일(페이블 세션에 맡기기)은 이것으로 없어짐
+- **배포**: CA배포에 53323a8 배포 요청함 → 반영 뒤 실제 주소 확인 남음(chars/midori/midori_game.json에 "newface":"D" 키, dance 미도리·room1009 ?char=midori·casino ?special=midori 눈가 검은 아이라인 없음)
+- 남은 작은 흠: 미도리 표정 morph(34개)는 옛 얼굴로 만든 차이값 그대로 → 표정이 어색하면 expr_game.py로 다시 만들 것. 옆에서 볼 때 머리카락 사이로 귀가 조금 보일 수 있음
+- **유진(새 인물, A 얼굴, 155cm·22살·한국인 영화배우)**: 유진1 세션(session_01CejgdArkDbWoHakZ3sKyRL)에 넘김. 이 브랜치에서 하지 않음
+- **사용자 답 기다리는 질문**: 메이 올림머리 2종을 댄스 미도리에: 1 긴 머리·A·B 무작위(권장) 2 A 고정 3 B 고정 4 넣지 않음 (올림머리 모델은 이미 D 얼굴)
+
+## 미도리14 → 미도리15 (2026-12-18 19:10)
+- 브랜치 `claude/sleepy-hopper-m7hfto`(마지막 a93b800 + 이 인수인계 커밋). CA배포에 a93b800 배포 요청함(아래 배포 줄 참고) → **실제 주소 확인 남음**: cityarcade21.com/dance(ENTER → PICK A DANCER 미도리 얼굴 C, MIDORI 고르면 아이돌 B·C·D 무작위), 카지노 `?special=midori`, Room1009 `?char=midori` 얼굴 C
+- 미도리14가 한 일: 아이돌 의상 4벌(idol_a~d, `tools/midori_idol_gen.py`·`midori_idol.py`), 기본 옷 B·C·D 무작위, 다듬기(부츠·양말·반바지 Taubin, 반바지 뼈 무게 고르기), 얼굴 C를 고르기 화면(dance/index.html girls 만든 뒤 Face.setup)·Room1009·카지노 한 벌 모델 6개(`tools/midori_face_bake.py`, 파일에 face0 — 두 번 돌리지 말 것)에
+- **교훈(사용자 크게 지적)**: 미도리를 고칠 때는 미도리가 나오는 모든 화면(댄스 고르기·춤, Room1009, 카지노)과 그 모델 파일을 코드에서 먼저 다 찾을 것. 확인 사진은 꼭 필요한 한 장만
+- **볼 꺼짐(사용자 "계속 뺨이 움푹 들어가있는게 보기싫은데 고치라고 해도 못고치고") — 아직 아무도 맡지 않음**: 어려운 일 32에 보냈다가 새 규칙(어려운 일은 페이블33으로, CLAUDE.md)에 따라 취소함. 그런데 페이블33(session_01Cejgd9wVh9n7jEbcP1XAXo)은 보관(종료)돼 메시지가 안 들어감 → 사용자에게 어느 페이블 세션에 보낼지 번호로 물을 것(페이블35 session_01CejgdApBgAzCC3gx8n4nYd가 예전 볼살 C를 함). 보낼 내용: 해 본 것(midori_cheek.py 2번 차이없음, 볼살 C 0.521 midori_cheek_mh.py+cheek2.py 다시 돌리지 말 것), 의심(광대 밑 y6.25~6.35 앞면 z 급락·body.jpg 화장 그림자·법선), 후보 A~D 바둑판(줄=지금·A~D, 칸=정면·왼30·왼60·왼90·오른30·아래), 고르면 댄스 midori_game.json + 한 벌 모델 6개(face0 구운 것) + 올림머리 모델까지 적용·배포
+- 배포: 0.530에 5804ba7까지(아이돌 의상·기본 옷 무작위·고르기 화면 얼굴 C). **a93b800(Room1009·카지노 얼굴 C)은 CA배포에 요청했지만 아직 main에 없음** → 반영 뒤 실제 주소 확인(chars/midori/kbx_game.json에 "face0" 키가 있으면 반영됨)
+- **사용자 답 기다리는 질문**: 메이 올림머리 2종(A 쪽머리 up1·B 헝클 up2, 모델 `chars/midori/midori_up1/up2_game.json`, `tools/midori_updo.py`, 게임 미연결)을 댄스 미도리에 어떻게: 1 긴 머리·A·B 무작위(권장) 2 A 고정 3 B 고정 4 넣지 않음. 볼 고친 뒤 올림머리 모델은 midori_updo.py로 다시 만들 것(midori_game.json에서 만듦)
+
 ## 미도리14 (2026-12-18 15:50)
 - 브랜치 `claude/sleepy-hopper-m7hfto`. 아이돌 의상 4벌 만들어 댄스 미도리 옷 목록에 넣음(dance/index.html, id idol_a~d). 다시 만들기: `python3 -I tools/midori_idol_gen.py <mpfb/data> <cloth>` → `cloth_lib/mh2outfit.py … <cloth> <fit>` → `python3 tools/midori_idol.py <fit>` → 옷마다 `tools/midori_fit/cover_hide.py`
 - 사용자 "234 랜덤": 기본 옷 = B·C·D 무작위(dance/index.html MIDORI0). "매끄럽지않은부분 다듬기" 끝냄(CHANGELOG). 배포 요청 안 함
@@ -113,7 +128,7 @@
 - 사용자 "미도리 볼살이 너무 패인 느낌, 조금 채워서" → 미도리13 시안 2번 모두 "차이없음"(①은 귀밑만 커짐). 사용자 "페이블33세션에 요청"
 - 브랜치 `claude/sleepy-hopper-m7hfto`. 모델 chars/midori/midori_game.json(촘촘한 몸, 표정 morph 막 넣음 — 몸 pos만 바꾸면 morph 그대로). 해 본 도구 `tools/midori_cheek.py`(가우스로 바깥 밀기, 게임엔 안 넣음)
 - 치수: 눈 y6.57~6.79, 코끝 y6.37 z1.57, 입 y6.15~6.2, 턱 y6.0. y6.25~6.35에서 x.35→.55로 앞면 z가 1.15→.64로 급히 떨어짐(광대 밑 꺼짐 추정). 화장 그림자(body.jpg)·법선 탓일 수도
-- **끝냄(페이블 세션, 10:40)**: 사용자 선택 C 적용. 원인 = 볼 한쪽 점 31개 + 귀 앞 혹과 그 밑 골(살만 더해서는 음영이 남음) + 예전 도구가 법선을 안 고침. 적용 순서: `tools/midori_cheek_mh.py <mpfb/data> f f fair=1`(메이크휴먼 mpfb2 자료 필요) → `tools/midori_cheek2.py f f .6 0 1 6`. 넣은 파일: chars/midori/의 midori·brasuit·kal·kbx·officer·suit·turtleneck `_game.json`(under_game.json은 점 수가 다른 옛 몸이라 안 넣음). **다시 돌리지 말 것**(두 번 펴짐). 배포 요청함
+- **끝냄(페이블 세션, 10:40)**: 사용자 선택 C 적용. 원인 = 볼 한쪽 점 31개 + 귀 앞 혹과 그 밑 골(살만 더해서는 음영이 남음) + 예전 도구가 법선을 안 고침. 적용 순서: `tools/midori_cheek_mh.py <mpfb/data> f f fair=1`(메이크휴먼 mpfb2 자료 필요) → `tools/midori_cheek2.py f f .6 0 1 6`. 넣은 파일: chars/midori/의 midori·brasuit·kal·kbx·officer·suit·turtleneck `_game.json`(under_game.json은 사용자 요청으로 삭제함, 이력 4b4d385에 있음). **다시 돌리지 말 것**(두 번 펴짐). 배포 요청함
 - 확인: `dance/_head.html?c=midori&file=midori_game.json&d=.3`. 시안은 줄=지금·A~D, 칸=정면·왼30·왼60·왼90·오른30·아래, 2배. 고른 뒤 적용·배포 요청
 
 ## 미도리12 → 미도리13 (2026-12-18 00:55)
