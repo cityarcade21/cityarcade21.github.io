@@ -10,6 +10,7 @@ if [ ! -f $W/bg_$CITY.png ];then (cd $R && exec python3 -m http.server 8802 >/de
 $PY $K voice $EP $W/$EP $VM
 python3 $K anim $EP $W/$EP
 (cd $MH && MHDIR=$W/model MODEL=blackred_talk.json VW=1080 VH=1920 python3 gallery/run.py $W/$EP/anim.json $W/$EP/sg/a)
+[ -s $W/$EP/mid_anim.json ] && [ "$(cat $W/$EP/mid_anim.json)" != "[]" ] && (mkdir -p $W/$EP/sm && cd $MH && MHDIR=$R/chars/midori MODEL=kal_game.json EXTRA=yoga.js,$H/blackred_ep1/walk.js VW=1080 VH=1920 python3 gallery/run.py $W/$EP/mid_anim.json $W/$EP/sm/m)   # 7장면 미도리(승무원복) 걷기
 python3 $K compose $EP $W/$EP $W/font
 python3 $K audio $EP $W/$EP
 ffmpeg -y -loglevel error -framerate 24 -i $W/$EP/frames/f_%04d.jpg -i $W/$EP/audio.wav -c:v libx264 -pix_fmt yuv420p -crf 20 -c:a aac -b:a 160k -shortest -movflags +faststart $W/$EP/blackred_$EP.mp4

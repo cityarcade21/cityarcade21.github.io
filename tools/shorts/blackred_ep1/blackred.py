@@ -32,8 +32,10 @@ EPS={
    dict(po='me',ex='calm',fx='crickets',ko='가면 규칙',en='MASK RULES',sub=['가면 쓰고 재채기하지 마.','믿어. 경험담이야.'],say="Never sneeze in a mask. Trust me.",zoom=1),   # 2026-12-19 사용자 14번(N 재채기) 선택
    dict(po='shrug',ex='oops',fx='count',ko='여덟 단어 제한',en='8 WORDS MAX',sub=['대사는 여덟 단어까지래.','자기야, 난 짧은 거 안 해.'],say="Eight words per line? Baby, I don't do short.",zoom=1),
    dict(po='hips',ex='big',fx='hearts',ko='작가에게 요구',en='MY DEMANDS',sub=['작가, 나 러브신 줘.','안 되면 거품 욕조라도.'],say="Writer, give me a love scene. Or a hot tub.",sway=1),
-   dict(po='lowthumb',ex='wink',fx='sparkle',ko='구독해',en='FOLLOW ME',sub=['구독해. 안 하면','네 DM으로 쳐들어간다.'],say="Follow me. Or I slide into your DMs.")]),
+   dict(po='lowthumb',ex='wink',fx='sparkle',ko='구독해',en='FOLLOW ME',sub=['구독해. 안 하면','네 DM으로 쳐들어간다.'],say="Follow me. Or I slide into your DMs."),
+   dict(po='cross',ex='calm',fx='walkby',ko='모른 척',en='NOT LOOKING',sub=[],say='',dur=3.4,head=[-4,0,0],walk=1)]),   # 2026-12-19 사용자: 대사 끝난 뒤 승무원복 미도리가 블랙레이 앞으로 지나감, 둘 다 서로 안 봄(블랙레이 반응 A 태연한 척 팔짱). 힐은 화면 밖
 }
+WX=(1.75,-0.65);WZ=0.9   # 미도리 걷는 x(시작→끝)·z(블랙레이 앞). 승무원 머리핀(pin)은 긴 머리를 뚫어 숨김
 CAM=(5.4,1.3)   # 블랙레이는 케이보다 커서(1.17배) 카메라를 뒤로·위로
 FPS=24;VOICE=0.15;MD=0.5;MOUTH=0.38;TOTAL=20.0
 def m0(i):return 0.5 if i==0 else 0.2
@@ -55,8 +57,9 @@ def voice(ep,W,M):
     from kokoro_onnx import Kokoro
     os.makedirs(W+'/voice',exist_ok=True);k=Kokoro(M+'/kokoro-v1.0.onnx',M+'/voices-v1.0.bin');D=[];V=[]
     for i,c in enumerate(EPS[ep]['sc']):
+        if not c['say']:D.append(None);V.append(0);continue   # 대사 없는 장면(미도리 지나가기)은 길이 dur 고정
         a,sr=k.create(c['say'],voice=k.get_voice_style('am_puck')*.5+k.get_voice_style('am_fenrir')*.5,speed=1.08,lang='en-us');sf.write(f'{W}/voice/v{i+1}.wav',a,sr);D.append(VOICE+len(a)/sr);V.append(round(len(a)/sr,3))
-    pad=min(1.6,max(0.5,(TOTAL-sum(D))/len(D)));D=[round(d+pad,2) for d in D]   # 남는 시간을 장면마다 고르게(말 끝난 뒤 잠깐 멈춤 = 웃음 박자)
+    dv=[d for d in D if d];pad=min(1.6,max(0.5,(TOTAL-sum(dv))/len(dv)));D=[round(d+pad,2) if d else c['dur'] for d,c in zip(D,EPS[ep]['sc'])]   # 남는 시간을 장면마다 고르게(말 끝난 뒤 잠깐 멈춤 = 웃음 박자)
     st=[round(sum(D[:i]),3) for i in range(len(D))];json.dump(dict(D=D,V=V,st=st,total=round(sum(D),3)),open(W+'/tl.json','w'));print(ep,D)
 def anim(ep,W):
     import soundfile as sf
@@ -70,6 +73,7 @@ def anim(ep,W):
          "g.position.copy(a.add(b).multiplyScalar(.5));g.position.y+=.04;g.position.z+=.02;__S.sc.add(g)}")
     env=[]
     for i in range(len(E['sc'])):
+        if not E['sc'][i]['say']:env.append(np.zeros(1));continue
         v,sr=sf.read(f'{W}/voice/v{i+1}.wav');w=int(sr/FPS);r=np.array([np.sqrt((v[k*w:(k+1)*w]**2).mean()) for k in range(len(v)//w)])
         env.append(np.clip(r/np.percentile(r,95),0,1.15))
     N=int(round(T['total']*FPS));st=T['st'];sc=lambda n:max(k for k in range(len(st)) if st[k]<=n/FPS+1e-9);mo=[]
@@ -94,8 +98,17 @@ def anim(ep,W):
         f=dict(FX[c['ex']]);f['mouth-open']=round(float(mo[n]),3)
         if n in blink: f['eye-left-closure']=1;f['eye-right-closure']=1
         hl,hr=HAND[c['po']] if e>0.5 else (HAND[E['sc'][i-1]['po']] if i>0 else ('relax','relax'))
-        shots.append({'P':{'spine':[sp0[k]*(1-e)+sp[k]*e for k in range(3)],'face':f},'mood':'day','o':dict(d=CAM[0],ty=CAM[1],yaw=0,post=post+GREEN,hl=hl,hr=hr)})
+        hd=c.get('head',[0,0,0]);hd0=E['sc'][i-1].get('head',[0,0,0]) if i>0 else [0,0,0]
+        shots.append({'P':{'spine':[sp0[k]*(1-e)+sp[k]*e for k in range(3)],'head':[hd0[k]*(1-e)+hd[k]*e for k in range(3)],'face':f},'mood':'day','o':dict(d=CAM[0],ty=CAM[1],yaw=0,post=post+GREEN,hl=hl,hr=hr)})
     json.dump(shots,open(W+'/anim.json','w'));print('frames',N)
+    # 미도리 지나가기(walk 장면): 승무원복(kal) 하이힐, 블랙레이 앞(z=WZ)을 화면 오른쪽→왼쪽으로, 옆모습(yaw -90)이라 블랙레이·카메라를 안 봄. 따로 초록 배경으로 찍어 compose가 블랙레이 위에 얹음
+    ms=[];mi=[]
+    for n in range(N):
+        i=sc(n);c=E['sc'][i]
+        if not c.get('walk'):continue
+        t=n/FPS-st[i];u=max(0,min(1,(t-0.15)/(T['D'][i]-0.3)));x=WX[0]+(WX[1]-WX[0])*u;p=abs(WX[0]-x)/1.1*2*math.pi
+        ms.append({'P':{'face':{'mouth-corner-puller':0.3}},'mood':'day','o':dict(d=CAM[0],ty=CAM[1],yaw=-90,post="HEEL={foot:40,toe:40,lift:0.0545};__S.g2.children.forEach(o=>{if(o.name==='pin')o.visible=false});"+f"walkP({p:.3f},{x:.3f},{WZ});"+GREEN)});mi.append(n)
+    json.dump(ms,open(W+'/mid_anim.json','w'));json.dump(mi,open(W+'/mid_idx.json','w'));print('midori frames',len(ms))
 # ---- 화면 합치기 ----
 def compose(ep,W,FT):
     from PIL import Image,ImageDraw,ImageFont,ImageFilter
@@ -103,6 +116,7 @@ def compose(ep,W,FT):
     E=EPS[ep];T=tl(W);col=E['col'];KB=FT+'/bh.ttf';K9=FT+'/nk9.ttf';FS='/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf'
     bg0=Image.open(f"{os.path.dirname(W)}/bg_{E['city']}.png").convert('RGB').resize((1080,1920)).filter(ImageFilter.GaussianBlur(4))
     os.makedirs(W+'/frames',exist_ok=True)
+    MI={n:k for k,n in enumerate(json.load(open(W+'/mid_idx.json')))} if os.path.exists(W+'/mid_idx.json') else {}
     WT={i:wordt(W,i,9) for i,c in enumerate(E['sc']) if c['fx']=='count'}
     CT={i:wordt(W,i,len(c['say'].split()))[c['censor']] for i,c in enumerate(E['sc']) if c.get('censor') is not None}   # 검열 막대가 붙는 시각(그 단어 시작)
     def key(fn):
@@ -218,6 +232,7 @@ def compose(ep,W,FT):
         if c['fx']=='night':
             a=np.asarray(sp).astype(np.float32);a[...,:3]*=np.array([0.72,0.76,0.95])*min(1,1-0.0*t)+0;sp=Image.fromarray(np.clip(a,0,255).astype(np.uint8),'RGBA')
         im.alpha_composite(sp,(0,200))
+        if n in MI:im.alpha_composite(key(f'{W}/sm/m_{MI[n]+1:04d}.png'),(0,200))   # 미도리는 블랙레이 앞
         if c['fx']=='siren' and f>0:im=siren(im,t)
         if c['fx']=='sparkle' and f>0:im=sparkle(im,t)
         if c['fx']=='words' and f>0:im=words(im,t-me+0.2)
@@ -240,7 +255,7 @@ def compose(ep,W,FT):
         if t>=0.15:
             fk=ImageFont.truetype(K9,64);y=1235;d=ImageDraw.Draw(im)
             for ln in c['sub']:d.text((540,y),ln,font=fk,fill=(255,255,255),anchor='mm',stroke_width=7,stroke_fill=(0,0,0));y+=84
-            d.text((540,y+4),c['say'],font=ImageFont.truetype(FS,34),fill=(200,228,255),anchor='mm',stroke_width=4,stroke_fill=(0,0,0))
+            if c['say']:d.text((540,y+4),c['say'],font=ImageFont.truetype(FS,34),fill=(200,228,255),anchor='mm',stroke_width=4,stroke_fill=(0,0,0))
         if i==len(st)-1 and t>T['D'][-1]-1.6:ImageDraw.Draw(im).text((540,1500),'cityarcade21.com',font=ImageFont.truetype(FS,44),fill=(235,242,255),anchor='mm',stroke_width=4,stroke_fill=(5,10,30))
         if i>0 and t<3/FPS:im.alpha_composite(Image.new('RGBA',im.size,col+(int(255*0.45*(1-t*FPS/3)),)))
         im.convert('RGB').save(f'{W}/frames/f_{n:04d}.jpg',quality=90);return n
@@ -289,10 +304,18 @@ def audio(ep,W):
     def hum(d):
         n=int(d*Rr);t=np.arange(n)/Rr;return lpf(rng.standard_normal(n),0.01)*6*env(n,d,.6,.6)
     st=T['st']
+    def tok():   # 구두 굽 '또각'
+        n=int(0.07*Rr);t=np.arange(n)/Rr;return (np.sin(2*np.pi*1700*t)*0.6+lpf(rng.standard_normal(n),0.5))*np.exp(-t*90)
     for i in range(len(E['sc'])):
-        v,sr=sf.read(f'{W}/voice/v{i+1}.wav');v=v.mean(1) if v.ndim>1 else v
-        v=np.interp(np.arange(int(len(v)*Rr/sr))/Rr*sr,np.arange(len(v)),v);add(vo,st[i]+VOICE,v/np.abs(v).max()*0.85)
-        c=E['sc'][i];me=st[i]+m0(i)+MD;add(fx,st[i]+m0(i),whoosh(0.4),0.25 if i==0 else 0.5)
+        c=E['sc'][i]
+        if c['say']:
+            v,sr=sf.read(f'{W}/voice/v{i+1}.wav');v=v.mean(1) if v.ndim>1 else v
+            v=np.interp(np.arange(int(len(v)*Rr/sr))/Rr*sr,np.arange(len(v)),v);add(vo,st[i]+VOICE,v/np.abs(v).max()*0.85)
+        if c.get('walk'):
+            sp_=(T['D'][i]-0.3)/(abs(WX[1]-WX[0])/0.55)   # 한 걸음(0.55)마다 또각
+            k=0
+            while 0.15+k*sp_<T['D'][i]-0.1:add(fx,st[i]+0.15+k*sp_,tok(),0.5);k+=1
+        me=st[i]+m0(i)+MD;add(fx,st[i]+m0(i),whoosh(0.4),0.25 if i==0 else 0.5)
         if c['fx']=='smoke':add(fx,me-0.2,squeal(),0.5)
         if c['fx']=='speed':add(fx,me-0.4,engine(),0.7)
         if c['fx']=='box':add(fx,me,thump(),0.6)
