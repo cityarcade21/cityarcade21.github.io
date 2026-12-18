@@ -200,7 +200,7 @@ const FACE={gs:[],w:{},af:{},
  apply(){for(const g of this.gs){const P=g.attributes.position,a=P.array,mo=g.userData.mo;a.set(g.userData.pb);
   /* 깜빡임(2026-12-14 케이표정개선1 사용자 선택 B): bl 0~1만큼 위 눈꺼풀을 다 감고 아래 눈꺼풀도 조금 올림 */
   let W=this.w;if(this.bl){W=Object.assign({},this.w);for(const s of ['left','right']){const c='eye-'+s+'-closure',l='eye-'+s+'-slit',c0=W[c]||0;W[c]=c0+(1-c0)*this.bl;W[l]=Math.min(1,(W[l]||0)+.3*this.bl)}}
-  for(const k in W){const v=W[k],M=mo[k];if(!M||!v)continue;const I=M.i,D=M.d;for(let j=0;j<I.length;j++){const o=I[j]*3;a[o]+=D[j*3]*v;a[o+1]+=D[j*3+1]*v;a[o+2]+=D[j*3+2]*v}}
+  for(const k in W){const v=W[k],M=mo[k];if(!M||!v||YUJ&&k.startsWith('mouth-'))continue;const I=M.i,D=M.d;for(let j=0;j<I.length;j++){const o=I[j]*3;a[o]+=D[j*3]*v;a[o+1]+=D[j*3+1]*v;a[o+2]+=D[j*3+2]*v}}   // 유진: 입 값은 빼고 기본 입(다묾) 그대로(2026-12-19 유진7 사용자 선택)
   /* 겨드랑이 앞 주름 펴기(2026-12-13 어려운 일 17, outfits/armfix.json): 팔을 들면 기본 자세의 겨드랑이 앞 주름이 어두운 삼각형으로 남던 것. 위팔 든 정도 af[k]만큼 점·빛 방향을 섞는다 */
   const fx=g.userData.fx;if(fx){const N=g.attributes.normal,na=N.array,nb=g.userData.nb||(g.userData.nb=na.slice());for(const k in fx){const f=fx[k],v=this.af[k]||0,I=f.i,D=f.d,E=f.n;
    for(let j=0;j<I.length;j++){const o=I[j]*3;a[o]+=D[j*3]*v;a[o+1]+=D[j*3+1]*v;a[o+2]+=D[j*3+2]*v;na[o]=nb[o]+E[j*3]*v;na[o+1]=nb[o+1]+E[j*3+1]*v;na[o+2]=nb[o+2]+E[j*3+2]*v}}N.needsUpdate=true}
