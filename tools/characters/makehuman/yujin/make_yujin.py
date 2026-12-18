@@ -53,7 +53,7 @@ for i,p in enumerate(of['parts']):
     elif 'col' in p:(tint if p.get('keep') else solidtint)(src,p['col'],fn)
     else:im=Image.open(src).convert('RGBA');im.thumbnail((1024,1024));im.save(O+'/'+fn.replace('.jpg','.png'));fn=fn.replace('.jpg','.png');al=True
     parts.append(dict(name='cloth%d'%i,dir=p['dir'],tex=fn,alpha=al,order=0,inflate=0.04+0.07*i))
-parts.append(dict(name='shoes',dir='clothes/shoes04',tex='shoes.jpg'))
+if of['shoes']:parts.append(dict(name='shoes',dir='clothes/shoes04',tex='shoes.jpg'))
 parts.append(dict(name='hair',dir=hr['dir'],tex='hair.png',alpha=True,order=3))
 T=dict(B['targets'])
 BK=os.environ.get('BODY',L.get('default_body',''))
@@ -75,8 +75,9 @@ Image.fromarray(la.astype(np.uint8)).save(O+'/lash.png')
 for src,dst in [('teeth/teeth_base','teeth.jpg'),('tongue/tongue01','tongue.jpg')]:
     f=[x for x in glob.glob(S+'/'+src+'/*') if x.endswith(('png','jpg')) and 'normal' not in x and 'spec' not in x][0]
     im=Image.open(f).convert('RGB');im.thumbnail((256,256));im.save(O+'/'+dst)
-s=np.asarray(Image.open(S+'/clothes/shoes04/shoes04_diffuse.png').convert('RGB')).astype(float);l=s.mean(2);l=l/max(np.median(l[l>12]),1)
-Image.fromarray(np.clip(np.clip(l,.5,2)[...,None]*np.array(of['shoes']),0,255).astype(np.uint8)).resize((512,512)).save(O+'/shoes.jpg')
+if of['shoes']:
+  s=np.asarray(Image.open(S+'/clothes/shoes04/shoes04_diffuse.png').convert('RGB')).astype(float);l=s.mean(2);l=l/max(np.median(l[l>12]),1)
+  Image.fromarray(np.clip(np.clip(l,.5,2)[...,None]*np.array(of['shoes']),0,255).astype(np.uint8)).resize((512,512)).save(O+'/shoes.jpg')
 run=lambda *a:subprocess.run(['python3','-I',*a],cwd=MH,check=True,stdout=subprocess.DEVNULL)
 run('build.py',M,S,O,O+'/cfg.json')
 run('rig.py',M,O,O+'/model.json',O+'/yujin.json')
@@ -87,4 +88,6 @@ SRC=os.environ.get('FACESRC',D+'/tex/face_nfA.json')
 subprocess.run(['python3','-I',D+'/face_from.py',SRC,O+'/yujin.json',O+'/yujin.json'],check=True)
 HKK=os.environ.get('HEADK',str(L.get('headk','')))
 if HKK:subprocess.run(['python3','-I',D+'/headscale.py',O+'/yujin.json',O+'/yujin.json',HKK],check=True,stdout=subprocess.DEVNULL)
+subprocess.run(['python3','-I',D+'/scalp.py',O+'/yujin.json',O,','.join(map(str,L['hairc']))],check=True,stdout=subprocess.DEVNULL)
+if hr.get('halfup'):subprocess.run(['python3','-I',D+'/halfup.py',O+'/yujin.json',O,','.join(map(str,L['hairc']))],check=True,stdout=subprocess.DEVNULL)
 print('유진',OK,HK,O)
