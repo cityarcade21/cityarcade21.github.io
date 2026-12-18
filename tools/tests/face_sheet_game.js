@@ -15,7 +15,7 @@ const ONLY=process.env.ONLY?process.env.ONLY.split(','):null;const LL=ONLY?L.fil
  await p.addScriptTag({url:'/tools/characters/mouth.js'});if(process.env.MOJS)await p.addScriptTag({path:process.env.MOJS});
  await p.evaluate(([MK,NM,MG,SL,MID])=>{const {P}=window.__GP,K=P[0].K,L=[];K.root.traverse(m=>{if(m.isSkinnedMesh)L.push(m)});const E=[];
    for(const m of K.M.meshes){if(!m.morph)continue;const me=L.find(x=>x.geometry.attributes.position.count===m.pos.length&&!x.__u);if(!me)continue;me.__u=1;E.push({body:m.name==='body',g:me.geometry,mo:m.morph,a:me.geometry.attributes.position,b:Float32Array.from(me.geometry.attributes.position.array)})}
-   const eb=E.find(e=>e.body);const hc=K.B.head.children.length;const MO=Mouth.setup(K.M,eb.g,K.B.head,{id:MID,srgb:1});window.__mch=K.B.head.children.slice(hc);const o0=Float32Array.from(MO.o0);
+   const eb=E.find(e=>e.body);const hc=K.B.head.children.length;const MO=Mouth.setup(K.M,eb.g,K.B.head,{id:MID,srgb:1});window.__mch=K.B.head.children.slice(hc);if(MO.cover)MO.cover();const o0=Float32Array.from(MO.o0);
    const BP=K.M.meshes.find(m=>m.name==='body').pos,hw=MO.hw,ln=ch=>{const q=ch.map(i=>[BP[i][0],i]).sort((a,b)=>a[0]-b[0]);return q};const QU=ln(MO.c1),QL=ln(MO.c2);
    const itp=(q,x,f)=>{if(x<=q[0][0])return f(q[0][1]);for(let k=1;k<q.length;k++)if(x<=q[k][0]){const a=q[k-1],b=q[k],t=b[0]-a[0]<1e-7?1:(x-a[0])/(b[0]-a[0]);const fa=f(a[1]),fb=f(b[1]);return fa.map((v,j)=>v+(fb[j]-v)*t)}return f(q[q.length-1][1])};
    const sm=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};

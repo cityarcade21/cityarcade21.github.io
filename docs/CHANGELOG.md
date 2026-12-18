@@ -1735,3 +1735,4 @@
 - 2026-12-19 유진6: 유진 카디건 어깨·깃 안쪽 까만 조각 지움(cardi.py PIT=0 HIDEY=4.8)
 - 배포 0.563: 유진6 keen-ptolemy b0d121a (유진 가슴 조금 키움, 시안 C)
 - 배포 0.564: WHITE OUTFIT(mh3453, F20 Leeloo) 옷 전체 삭제(사용자 요청) — 댄스 케이·베스·세리나·미도리·메이 목록, Room1009 목록, 옷 파일
+- 유진 눈 감는 표정(눈 감음·잠·잠 2)에서 눈이 안 감기던 것 고침(페이블, 유진6이 넘김): tools/characters/mouth.js mo.cover() — 표정 점 중 입 둘레 밖(눈꺼풀·눈썹)도 반영. 댄스 Face·dance/_face.html·tools/tests/face_sheet_game.js에서 부름, dance mouth.js?v=4. 모델 파일은 안 바뀜. 세리나 표정은 전과 같음을 확인
