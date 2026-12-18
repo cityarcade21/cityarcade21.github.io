@@ -1704,3 +1704,4 @@
 - 배포 0.547: 댄스 dance-auto 74394f38 (RANDOM 모드 시간 제한 없음, TURN·NEXT 자동 반복, HOLD 버튼)
 - 배포 0.548: deploy-bundle-1218 d4628529 + confident-cori 64fe0b5 (Room1009 치마 걷어 올리기 미도리 승무원·정장·메이 간호사복, 유진 맨몸 모델·도구, 케이 맨발 정리)
 - 2026-12-18 댄스 큰 가로 화면(가로 700px 이상·가로가 더 긴 화면): 점수판·NEXT/HOLD/TURN을 왼쪽 세로 막대로(인물 안 가리게). 휴대폰 세로는 그대로
+- 2026-12-18 댄스 유진(EUGENE) 추가: 고르기 화면 앞줄 케이·세리나 사이 맨 앞(x2.15 z2.2), 버튼 KAY 다음, RANDOM에도 들어감. 옷 없이 바탕 몸(chars/yujin/yujin_game.json, 사용자 "일단 옷 없이"). chars/yujin/outfits/dance_list.json이 생기면 그 옷을 씀. 버튼 7개라 휴대폰에서 글자 조금 작게(.pick7)
