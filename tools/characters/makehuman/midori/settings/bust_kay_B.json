@@ -1,0 +1,10 @@
+{
+ "_": "미도리 가슴 '케이 모양 B'(2026-12-18 가슴 스킬 4, 사용자 선택 2). 169cm 몸(0.535 midori_game.json)에 ① kmorph.py로 targets(몸통) → ② tools/midori_kay_bust.py <①> <출력> 0.9 (케이 room1009/outfits/base.json 가슴 솟은 살 ×0.9). 잰 값 33.1-23.1-22.0-37.3인치, 꼭지 사이 16.9cm",
+ "targets": {
+  "macrodetails/universal-female-young-averagemuscle-maxweight": 0.15,
+  "torso/measure-shoulder-dist-decr": 0.5,
+  "torso/measure-underbust-circ-incr": 0.3,
+  "torso/measure-waist-circ-decr": 0.45
+ },
+ "kay_bust_S": 0.9
+}
