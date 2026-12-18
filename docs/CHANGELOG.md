@@ -1699,3 +1699,5 @@
 - 2026-12-18 몸표준화4: 표준 치수표에 유진(155cm, 약 37kg, 30.2-20.9-20.2-34.2인치) 넣음. 6명 정면 한 장(유진은 베스 오른쪽)을 스크래치에서 보냄. main 0.543 합침
 - 2026-12-18 몸표준화4: 유진 맨몸 모델 chars/yujin/yujin_game.json(유진 브랜치 3125ca7로 만듦, 웨이브 보브)을 넣고 body_size.py PEOPLE 표에 유진 넣음(사용자 선택 2). 게임에는 안 씀
 - 2026-12-18 룸1009호13: 케이 재기(body_size.py)·표준 맨몸 사진(body_shot/prep.py)이 게임 몸에 채운 발(feetIdx)을 쓰게 함, foot_bare.json·kay_foot_fix.py 삭제(케이 44kg로 다시 잼)
+- 2026-12-18 댄스 자동진행: RANDOM으로 시작하면 90초 제한 없이 BACK까지 계속, 2초 뒤 TURN → 돌고 2초 뒤 NEXT 자동 반복, NEXT·TURN 사이 HOLD 버튼(켜면 멈추고 지금 춤 반복, 다시 누르면 이어서). dance/index.html AUTO·autoTick·LIM
+- 배포 0.547: 댄스 dance-auto 74394f38 (RANDOM 모드 시간 제한 없음, TURN·NEXT 자동 반복, HOLD 버튼)
