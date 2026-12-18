@@ -18,7 +18,7 @@ import os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKIP_DIRS = {'lib', 'cities', 'tiles', '.git', 'node_modules', 'sfx', 'img'}
 NAMES = r"(?:midori|maypark|MDR|MAY|ember|SER|bess|BESS|kay)"
-# 인물 표시 뒤 "?숫자" (삼항 배율): MDR?1.0635 / M.ch==='midori'?1.0635
+# 인물 표시 뒤 "?숫자" (삼항 배율): 예) MDR?1.05 / M.ch==='midori'?1.05
 PICK = re.compile(NAMES + r"['\"]?\s*\?\s*([0-9]*\.?[0-9]+)")
 SETS = re.compile(r"setScalar\(\s*([0-9]*\.?[0-9]+)\s*\)")
 
@@ -54,10 +54,14 @@ def check_code(found):
             for i, line in enumerate(open(p, encoding='utf-8', errors='ignore'), 1):
                 if not re.search(NAMES, line):
                     continue
-                hits = [m.group(0) for m in PICK.finditer(line) if num_is_scale(m.group(1))]
-                if hits and ('scale' in line.lower() or 'sc' in line):
-                    for h in hits:
-                        found.append(f"{rel}:{i}  {h}")
+                # 배율 고르기만: 바로 앞 40글자 안에 배율 이름(sc·SC·scale·Scalar)이 있을 때(예: hipK=c==='bess'?1.15 같은 춤 세기는 빼기)
+                for m in PICK.finditer(line):
+                    if num_is_scale(m.group(1)) and re.search(r'(?i)sc\b|scale|scalar|\bsc\w*\s*=', line[max(0, m.start() - 40):m.start()]):
+                        found.append(f"{rel}:{i}  {m.group(0)}")
+                # 인물 이름이 있는 줄의 setScalar(1이 아닌 수)
+                for m in SETS.finditer(line):
+                    if num_is_scale(m.group(1)) and re.search(NAMES, line[max(0, m.start() - 80):m.start()]):
+                        found.append(f"{rel}:{i}  {m.group(0)}")
 
 
 def main():

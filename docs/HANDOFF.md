@@ -59,10 +59,10 @@
      - 세리나 166cm: 30.8-22.2-21.4-35.8 → **31.1-22.2-21.4-35.4**
      - 베스 165cm: 36.1-22.1-20.7-34.0 → **35.2-21.1-20.7-34.2**
      - 메이 158cm: 31.0-20.7-19.0-36.0 → **32.2-20.7-19.0-36.0**
-     - 미도리 161cm(배율 1.0635 기준): 32.6-23.4-21.6-36.8 → **32.6-22.4-21.6-36.8**
+     - 미도리 161cm 기준(그때 값): 32.6-23.4-21.6-36.8 → **32.6-22.4-21.6-36.8**
   4. 가슴 모양을 성형외과 기준에 맞추기(가슴 스킬 bust-shape·ideal.md: 꼭지 위:아래 45:55, 꼭지 자리 정삼각형 등. 지금 값은 body_size.py '성형외과 점검' 줄 — 케이 54:46, 세리나 53:47, 베스 49:51, 메이 58:42, 미도리 62:38). 디자인 변경이니 후보 A~D 시안 → 고르면 적용
   5. 케이 맨발 모양 고치기: outfits/bikiniwide.json 등 skin의 발이 단순한 각진 모양(게임 몸은 발목에서 잘림)
-- 끝나면: 표준 사진(`tools/body_shot/prep.py` 머리말 순서, `ZOOM=1.3`이면 확대 컷도) 다시 찍어 보내고 `docs/body_sizes.md` 표 고침. 그 뒤 사용자가 말하면 게임 반영(미도리 댄스 배율 .969 → 1.0635·발바닥 바닥에 등, body_sizes.md '알게 된 것') → CA배포에 요청
+- 끝나면: 표준 사진(`tools/body_shot/prep.py` 머리말 순서, `ZOOM=1.3`이면 확대 컷도) 다시 찍어 보내고 `docs/body_sizes.md` 표 고침. 그 뒤 사용자가 말하면 게임 반영(발바닥 바닥에 등, body_sizes.md '알게 된 것') → CA배포에 요청
 - 몸을 바꾸면 CLAUDE.md 규칙(가슴 벌어지지 않게, 뼈는 그 몸 값으로, bone_check·body_density_check, 맨몸을 케이와 나란히 본 뒤 옷) 지킬 것
 
 ## 몸표준화1 (2026-12-18)
@@ -70,7 +70,7 @@
 - 한 일: 몸 치수 표준 도구 `tools/body_size.py`(키·몸무게·가슴-밑가슴-허리-엉덩이 인치·성형외과 점검값) 하나로 통일, 다른 재는 도구 8개 지움(사용자 "나머지 도구는 전체 폐기"). 표준 치수표 `docs/body_sizes.md`, 표준 맨몸 사진 `tools/body_shot/`(prep.py 머리말)
 - 지운 bess_bust36.py·bess_size_fit.py는 이미 chars/bess에 적용된 것(다시 돌릴 일 없음). 아래 옛 기록에 이름이 나와도 파일은 없음
 - **다음 할 일(사용자 요청, 순서대로)**: ① 사진 보고 미세 조정(사용자 답 기다림) ② "몸 만드는 것까지 표준화" — 몸 만드는 표준 도구(목표 키·치수를 주면 몸·살·옷·뼈를 함께 맞추고 body_size.py로 확인) ③ 그 뒤 게임 반영("일단 표준 만들고 그 후 게임에 반영"). 게임 반영 때 할 일 목록은 docs/body_sizes.md '알게 된 것'(미도리 떠 있음 등)
-- 미도리 키: 표준을 161cm로 바꿈(사용자 "미도리 키 161로 변경", body_size.py 배율 1.0635). 게임(dance 0.969배 = 147cm)은 아직 그대로 — 게임 반영 때 함께
+- 미도리 키: 지금은 모델 파일 자체가 169cm, 배율 없음(2026-12-18 사용자 "배율 다 삭제")
 
 ## 베스7: 베스6에서 넘겨받음 (2026-12-18, 베스6 대화가 약 22만 토큰이 되어 넘김)
 
@@ -189,7 +189,7 @@
 - 찍는 법: 저장소 뿌리 `python3 -m http.server 8830 --bind 127.0.0.1`(끝나면 끄기), `dance/index.html?t=0.1&c=<kay|midori|maypark>&fit=<id>` → `__ready` 뒤 `await dance(c,{speed:1.53,bounce:.55,sway:.82,drop:.92,twist:.78,flow:.26,hands:'up2'|'head'|'hip'},fit객체);stopMusic();#turn 클릭;for 60번{last=0;frame(40)}`. fit객체는 케이 `KAYFITS.find`, 나머지 `GIRLS[c].fits.find`. 옛 파일과 비교는 page.route로 바꿔치기
 
 ## 어려운 일 29 진행(2026-12-17 11:00)
-- 미도리 키 94%(사용자 선택 C, 실행 때 배율: 댄스 root.scale, Room1009 MSC, 카지노 kay.js inst). 댄스 짧은 치마 허벅지 톱니·다리 사이 살 조각 고침(dance.js, 미도리만). 배포 요청 보냄(CA배포) → 실제 주소 확인 남음
+- 미도리 키 94%(사용자 선택 C, 그때 값. 지금은 배율 없이 모델 169cm). 댄스 짧은 치마 허벅지 톱니·다리 사이 살 조각 고침(dance.js, 미도리만). 배포 요청 보냄(CA배포) → 실제 주소 확인 남음
 - 미도리 팔 길이 92%(사용자 선택 C): `tools/arm_len.py`로 몸·한 벌 모델·옷 36개에 구움(파일에 armK). **새 옷·새 몸을 미도리에 넣으면 arm_len.py 0.92를 한 번 돌릴 것**(뼈 기준은 줄이기 전 몸 = 커밋 b757243의 midori_game.json)
 - **메이파커 팔 고침**(메이 브랜치 ac040da를 이 브랜치에 합침): 촘촘한 몸(maybare_game.json 25,542면) + fit_other.py 뼈 기준 자세 맞춤(prepose) + 옷 19벌 다시. 메이는 아직 main에 없음 → **이 브랜치를 배포 요청하면 메이 댄스 연결까지 같이 올라감**(사용자에게 번호로 물을 것). 메이4는 "어려운 일 패치 받아줘"로 가져가면 됨. 남은 흠은 CHANGELOG 마지막 줄
 - 안 한 것: 카지노에서 미도리 크기 눈으로 확인, Room1009 미도리 머리카락 반투명 판, 메이파커 팔, 가슴 G·D·D, K 비키니 컵
@@ -528,7 +528,7 @@
 - **메이5 한 일(2026-12-17)**: ① 메이 사진 100장(사용자 요청으로 맨몸, 성적인 자세 제외, 스크래치 zip으로만 보냄·커밋 안 함). 만드는 법: 스크래치 `may100.js`(pose_lib 98가지 − 눕기 2 + mh_run1·2, 서는 자세만 상반신·얼굴 줌, 몸 돌림·카메라 높이 섞기) + 맨몸은 저장소를 심볼릭 링크로 복사한 폴더에서 chars/idle.js의 maypark file만 maybare_game.json으로 바꿔 scene_photo.js로 찍음. 의자 앉기는 의자도 몸과 같이 돌리고(bench yaw 라디안), 쪼그려 앉기는 옆(yaw 75~80) ② 댄스 메이 옷 정리(0.511): 사용자 "1~8, 32~34, 41~끝 삭제, 기본은 9번" → dance/index.html `MAYNO`(hoodie_01·02, cocktail_01~05, bikiniwide_01, mh1239, mh338·674·3440·3453, TIE-DYE는 GIRLS.maypark에서 뺌)·`MAY0='cocktail_06'`(샴페인 골드, 목록 맨 앞·고르기 화면 모델). 남은 30벌(케이 tee 포함 — 사용자가 tee는 답 안 해서 둠) ③ 롱드레스(longtee) 뒤 천 조각(엉덩이 밑 트임 안쪽이 드러남): dance/dance.js에서 케이 다리 무게 `longW`와 `_cut`을 메이(0.513)·미도리(배포 요청 f1a73c4)에도 쓰되 앞쪽 천(z > 골반)은 원래 무게로 되돌림(앞까지 바꾸면 골반 앞 살 비침). 옷 확인 사진: 스크래치 `mayfit.js`(옷마다 hip 앞·뒤·up2, 댄스 화면 `?t=0.1&c=maypark&fit=<id>`)
 - **메이6가 할 일**: 사용자에게 다음 할 일 번호로 묻기 — 1 옷 입은 메이 100장(자세·각도·줌) 2 메이 남은 30벌 앞·뒤·팔 위 다시 보기 3 미도리 옷 전체 보기 4 전부. 미도리 롱드레스 배포(0.514 예정)는 실제 주소에서 확인
 - **메이5 추가(2026-12-18, 메이7로 넘김 — 사용자 "끝나면 메이7로")**: ① 어깨 모양 A(자료실 1597 Shoulder Shape 1.0, tools/may_shoulder.py, d1f4769c) ② 태닝 자국(tools/may_tan.py, 세기 C·짧은 반팔·반바지·얼굴 A) — 둘 다 배포 요청함, 실제 주소 확인은 메이7이 ③ 사진 도구(chars/idle.js·group_photo.html)에서 팔 든 어깨 깨짐은 어려운 일 32에 넘김(댄스 화면은 괜찮음). 고친 뒤 메이 100장 중 팔 든 장 다시 찍기는 사용자에게 번호로
-- **메이7 한 일(2026-12-18, 메이8로 넘김 — 사용자 "메이8에서 기본의상변경")**: 전부 배포·실제 주소 확인(0.522·0.524). ① 댄스: 메이 모델 Root가 케이보다 .91 높아 떠서 커 보이던 것 → dance/index.html makeGirl에서 Root를 케이(-7.994)에 맞춤 ② Room1009에 메이(?char=maypark, 다섯 명 20%씩, 한 벌 모델 chars/maypark/may_game.json, BFIT 'may'·MAY 분기, 화면 키 MSC 1.013 = 케이와 머리 끝 6cm 차이) ③ 카지노: 메이 = 늘 바카라 딜러(CAST fix.bac, 자기 딜러 대사 SP.maypark.L.dealer → dsay), casino/kay.js ONE·1.013배 ④ 설정 docs/WORLD.md 메이 절(38세·158cm·간호사 겸 카지노 딜러·퀸즈), 케이 키 165cm ⑤ 대사 '은근하게 아닌 척 섹시'(tools/voice/may_lines.py, Room1009 36줄+가슴 6, 카지노 SPECIAL MAY), 목소리 af_heart+af_bella 반반 속도 1.08(사용자 선택 D) → sfx/maypark/·room1009/voice/boob_maypark_*·casino/voice/maypark/(tools/voice/casino_special.py VX maypark). 대사 바꾸면 해당 mp3 지우고 두 스크립트 다시 돌림 + voice-check. **메이8 할 일**: 기본 의상 변경(Room1009·카지노는 may_game.json 한 벌 모델의 cloth=물든 셔츠+흰 바지, 댄스 기본은 MAY0='cocktail_06'). 어느 화면·어떤 옷(간호사복 후보 등)인지 사용자에게 번호로 묻기
+- **메이7 한 일(2026-12-18, 메이8로 넘김 — 사용자 "메이8에서 기본의상변경")**: 전부 배포·실제 주소 확인(0.522·0.524). ① 댄스: 메이 모델 Root가 케이보다 .91 높아 떠서 커 보이던 것 → dance/index.html makeGirl에서 Root를 케이(-7.994)에 맞춤 ② Room1009에 메이(?char=maypark, 다섯 명 20%씩, 한 벌 모델 chars/maypark/may_game.json, BFIT 'may'·MAY 분기) ③ 카지노: 메이 = 늘 바카라 딜러(CAST fix.bac, 자기 딜러 대사 SP.maypark.L.dealer → dsay), casino/kay.js ONE ④ 설정 docs/WORLD.md 메이 절(38세·158cm·간호사 겸 카지노 딜러·퀸즈), 케이 키 165cm ⑤ 대사 '은근하게 아닌 척 섹시'(tools/voice/may_lines.py, Room1009 36줄+가슴 6, 카지노 SPECIAL MAY), 목소리 af_heart+af_bella 반반 속도 1.08(사용자 선택 D) → sfx/maypark/·room1009/voice/boob_maypark_*·casino/voice/maypark/(tools/voice/casino_special.py VX maypark). 대사 바꾸면 해당 mp3 지우고 두 스크립트 다시 돌림 + voice-check. **메이8 할 일**: 기본 의상 변경(Room1009·카지노는 may_game.json 한 벌 모델의 cloth=물든 셔츠+흰 바지, 댄스 기본은 MAY0='cocktail_06'). 어느 화면·어떤 옷(간호사복 후보 등)인지 사용자에게 번호로 묻기
 - **메이8 한 일(2026-12-18)**: 메이 기본 의상 변경(사용자 "랜덤"). 딜러복 4벌(A 클래식 블랙·B 버건디 스커트·C 올블랙 금장식·D 넥타이·팔 밴드)·간호사복 4벌(A 네이비·B 하늘색+흰 이너·C 흰 원피스·D 와인 스크럽, 청진기) — `tools/may_uniform.py`(장교복·승무원복 재킷을 조끼·소매로 나눔, 어깨 둥글게) → `chars/maypark/outfits/uni_*.json`·`chars/maypark/uni/`. 올림머리 2가지(자료실 2477 쪽머리·3542 헝클) 바탕 모델 `maybare_up1/up2_game.json`(`tools/may_updo.py`, 맨몸 모델에 없던 머리통 면 head2·두피 칠 지움). 카지노 딜러 = 딜러복 4벌 무작위(긴 머리), Room1009 = 간호사복 4벌 × 머리 3가지 무작위(`chars/maypark/uni.js` MayUni, 시험 `?mayfit=uni_nB&mayhair=up1`), 댄스 기본 = 간호사복 무작위 + 머리 무작위, 8벌 모두 옷 목록 맨 앞(MAYUNI). 옛 한 벌 모델 may_game.json은 카드 사진(chars/idle.js)만 씀. 알려진 흠: 딜러복 팔 들면 어깨 끝 흰 셔츠 조각, 승무원복 바탕 치마는 쪼그리면 갈라짐(원래 승무원복과 같음)
 - **메이8 → 메이9(2026-12-18 대화가 길어져 넘김)**: 메이8 추가로 한 일 — 어깨 둥글게, 간호사 청진기, 가슴 두 덩이를 한 덩어리로(tools/may_uniform.py bridge: 겹 간격 유지·미는 양 고르게, smoothn 솔기 법선, covered 안 셔츠 가린 면 지움), 딜러 소매 윗부분 조끼 밑(capin). 배포 0.526·0.527 완료(0.526 실제 주소 확인함), 마지막 c3d3f35 배포 요청함(실제 주소 확인은 메이9가). 승무원복 바탕 치마(uni_dB·uni_nC) 쪼그릴 때 갈라짐은 어려운 일 32에 넘김(메이9는 그 파일 고치지 않기). 사진 도구 tools/may_shots/README.md. 올림머리 등 새 머리를 만들려면 MakeHuman 재료(README 1번 mpfb2·system assets, 자료실 머리는 assets.json nid로 받아 sys/hair/h<번호>/, diffuse 그림 이름에 diffuse 넣기)를 받고 scipy 설치(pip install scipy) 뒤 tools/may_updo.py 머리말 순서. **메이9 할 일(사용자 요청)**: "안경 벗은 얼굴과 헤어스타일 의상 다양하게 시안" — 안경(glasses 메시) 뺀 메이를 머리 여러 가지(긴 머리·쪽머리 up1·헝클 올림머리 up2·새 머리 예: 시스템 ponytail01·bob01/02, 자료실 머리) × 옷 여러 가지(딜러복·간호사복·칵테일·목폴라 등)로 바둑판 시안(후보 A~D, 칸마다 이름)
 
