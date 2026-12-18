@@ -45,6 +45,8 @@ PEOPLE = {
     'maypark': ('maypark/maybare_game.json', None,                     1.0,  '메이', ''),
     # 미도리: 모델 파일 자체가 169cm(2026-12-18 사용자 "배율 다 삭제")
     'midori':  ('midori/midori_game.json',  None,                      1.0, '미도리', ''),
+    # 유진(2026-12-18 몸표준화4, 사용자 선택): 유진 브랜치(claude/yujin-1797587803 3125ca7) make_yujin.py N R16 + brow_shape.py로 만든 맨몸(얼굴 A·웨이브 보브). 게임에는 아직 안 씀. 유진 몸이 바뀌면 이 파일을 다시 만들어 넣을 것
+    'yujin':   ('yujin/yujin_game.json',    None,                      1.0, '유진', ''),
 }
 ARM = ('upperarm', 'lowerarm', 'lowertwist', 'uppertwist', 'hand', 'finger', 'thumb', 'index', 'middle', 'ring', 'pinky')   # twist: 베스 팔 비틀림 뼈
 
