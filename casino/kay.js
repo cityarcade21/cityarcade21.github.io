@@ -233,7 +233,7 @@ window.makeKay=function(scene,o){o=o||{};
  /* 춤(2026-12-19 카지노10 사용자 "세리나 메이 미도리 유진이 가끔 랜덤으로 2가지 춤추기"): 댄스 게임 두 춤을 그대로 씀 — 'hips' 엉덩이 춤(dance/hips.js), 'shimmy' 어깨 털기 B 팔 벌리고(dance/moves.js).
     값은 댄스 게임·Room1009처럼 무작위. 서 있을 때만(앉거나 걸으면 멈춤). g.dance(kind,초), g.dancing() */
  g.dance=(kind,dur)=>{if(!window.Moves||!window.DanceHips)return false;const R=Math.random,r2=x=>Math.round(x*100)/100;g.D={kind:kind||(R()<.5?'hips':'shimmy'),t:0,dur:dur||10,P:{speed:r2(1.4+.3*R()),bounce:r2(R()),sway:r2(R()),drop:r2(R()),twist:r2(R()),flow:r2(R()),rc:[1,1.8,2.6,3.4][R()*4|0],hands:['head','hip','knee'][R()*3|0]}};return true};
- g.dancing=()=>!!g.D;
+ g.dancing=()=>!!g.D;g.stopDance=()=>{if(g.D)g.D.t=Math.max(g.D.t,g.D.dur-.7)};   // 끝 동작(.6초)으로 부드럽게 멈춤
  g.face=(key,sec=2.8)=>{if(!K||!K.FX.length||!window.FACE_EXPR)return;const e=FACE_EXPR.get(K.ch||'kay',FACE_EXPR.cgroup(key));if(!e)return;const F=K.fx;if(F.E&&F.E.c!==e.c&&F.ex>.05)F.nx=e;else{F.E=e;F.nx=null}F.hold=sec};
  g.ready=model(o.ch,o.fit).then(M=>{K=inst(M,g);g.K=K;g.mixer={update(dt){K.t=(K.t||0)+dt;faceTick(K,dt);if(K.wand)K.wand.visible=g.want!=='sit';
    if(g.D&&(g.want!=='idle'))danceEnd(K,g);
