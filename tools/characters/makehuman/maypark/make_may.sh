@@ -14,6 +14,8 @@ GE=$(python3 -c "import json,sys;g=json.load(open(sys.argv[1]))[sys.argv[2]].get
 CM=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))[sys.argv[2]]['cm'])" $LOOKS $ID)
 SC=$(python3 -c "import numpy as np,sys;b=np.load(sys.argv[1])[:13380];print(float(sys.argv[2])/10/(b[:,1].max()-b[:,1].min()))" $O/base.npy $CM)
 python3 scale.py $O/r.json $O/r.json $SC >/dev/null
+PT=$(python3 -c "import json,sys;t=json.load(open(sys.argv[1]))[sys.argv[2]].get('post_targets');print(json.dumps(t) if t else '')" $LOOKS $ID)
+[ -n "$PT" ] && MPFB_DATA=$M python3 outfits/kmorph_nn.py $O/r.json $O/r.json "$PT" >/dev/null   # 몸통 치수 맞춤(가슴·밑가슴·허리·엉덩이, 2026-12-17 메이4 사용자 31-20-19-36인치)
 BE=$(python3 -c "import json,sys;b=json.load(open(sys.argv[1]))[sys.argv[2]].get('bust');print(' '.join(f'{k}={v}' for k,v in b.items()) if b else '')" $LOOKS $ID)
 [ -n "$BE" ] && env $BE python3 -I pixie/dome.py $O/r.json $O/r.json >/dev/null   # 가슴 모양(사용자 선택 D, 2026-12-16)
 JW=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))[sys.argv[2]].get('jaw',''))" $LOOKS $ID)

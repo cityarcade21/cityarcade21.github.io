@@ -1,0 +1,15 @@
+// 메이 옷 합치기(2026-12-18 메이8): 맨몸 모델(머리 3가지) + 딜러복·간호사복 모양(chars/maypark/outfits/uni_*.json, tools/may_uniform.py)을 불러와 한 벌 모델처럼 돌려줌
+// Room1009: 간호사복 4벌 무작위 + 머리(긴 머리·동그란 쪽머리·헝클 올림머리·포니테일) 무작위 / 카지노 딜러: 딜러복 4벌 무작위(긴 머리)
+// 시험: 주소에 ?mayfit=uni_nB&mayhair=up1 (up1 쪽머리, up2 헝클 올림머리, pony 포니테일, long 긴 머리)
+window.MayUni={
+  FIT:{nurse:['uni_nA','uni_nB','uni_nC','uni_nD'],dealer:['uni_dA','uni_dB','uni_dC','uni_dD']},
+  HAIR:{long:'maybare_game.json',up1:'maybare_up1_game.json',up2:'maybare_up2_game.json',pony:'maybare_pony_game.json'},
+  load(dir,kind){const q=location.search,r=a=>a[Math.random()*a.length|0],
+    f=(q.match(/[?&]mayfit=(uni_\w+)/)||[])[1]||r(this.FIT[kind]),
+    h=(q.match(/[?&]mayhair=(\w+)/)||[])[1]||(kind==='nurse'?r(['long','up1','up2','pony']):'long');
+    return Promise.all([fetch(dir+(this.HAIR[h]||this.HAIR.long)).then(r=>r.json()),fetch(dir+'outfits/'+f+'.json').then(r=>r.json())]).then(([J,O])=>{
+      const b=J.meshes.find(m=>m.name==='body'),kill=new Uint8Array(b.idx.length/3);
+      for(let i=0;i<O.hide.length;i+=2)for(let j=0;j<O.hide[i+1];j++)kill[O.hide[i]+j]=1;
+      const ni=[];for(let t=0;t<kill.length;t++)if(!kill[t])ni.push(b.idx[3*t],b.idx[3*t+1],b.idx[3*t+2]);b.idx=ni;
+      if(O.noBase)J.meshes=J.meshes.filter(m=>!O.noBase.includes(m.name));
+      J.meshes=J.meshes.concat(O.meshes);J.heel=O.heel||null;J.mayFit=f;J.mayHair=h;return J})}};

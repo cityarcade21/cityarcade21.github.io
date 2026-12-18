@@ -346,8 +346,9 @@ body.fp #bHands{top:38%}
 
 <script src="../lib/three.min.js"></script>
 <script src="../lib/GLTFLoader.js"></script>
+<script src="../chars/maypark/uni.js?v=1"></script>
 <script src="../chars/face_expr.js?v=1"></script>
-<script src="kay.js?v=16"></script>
+<script src="kay.js?v=20"></script>
 <script src="vip.js?v=5"></script>
 <script src="dealer_shape.js"></script>
 <script src="meshopt_decoder.js"></script>
@@ -473,14 +474,15 @@ const tBack=(t,dx,dz)=>dx*Math.sin(t.r)+dz*Math.cos(t.r)<0;// behind the dealer,
 // VIP (any old VIPS). Friends left over are guests (they take regular guests' places), so all 8 come every visit. Kay is the player, so not here.
 // CAST.<role> = friend id, or null = the old person (CAST.vipOld: a fixed old VIP id). Test: ?cast=bj:jack,bac:pixie,hold:oak,bar:bess,vip:navis
 // (old people: bj:dealer, bar:mia, vip:vance = a VIPS id; roles not named are random). ?special=jack,pixie = those as guests
-const CAST_IDS=['jack','blackred','pixie','navis','deepdark','ember','oak','bess','odin','midori'],GUEST_ONLY=['midori'];// midori 미도리: 손님으로만(2026-12-17 사용자), 딜러·바텐더·VIP 자리에는 안 앉음
+const CAST_IDS=['jack','blackred','pixie','navis','deepdark','ember','oak','bess','odin','midori','maypark'],GUEST_ONLY=['midori','maypark'];// midori 미도리: 손님으로만(2026-12-17 사용자), 딜러·바텐더·VIP 자리에는 안 앉음
 // odin 올드킹: 카지노에만(2026-12-15 사용자 선택, 손님·VIP)
 const VIP_OK=['deepdark','oak','navis','odin'];// VIP 자리에는 이 셋만(2026-12-15 사용자 요청)
-const DEAL_OK=['ember','bess','navis'],DEAL_SL=['bj','bac','hold'];// 딜러 자리(블랙잭·바카라·홀덤)에는 세리나·베스·네이비스만(2026-12-15 사용자 요청), 남은 사람이 없을 때만 예전 딜러
+const DEAL_OK=['ember','bess','navis','maypark'],DEAL_SL=['bj','bac','hold'];// 딜러 자리(블랙잭·바카라·홀덤)에는 세리나·베스·네이비스만(2026-12-15 사용자 요청), 남은 사람이 없을 때만 예전 딜러
 const CAST={guest:[],bj:null,bac:null,hold:null,bar:null,vip:null,vipOld:null};{const Q=new URLSearchParams(location.search),fix={},taken=new Set(),SL=['bj','bac','hold','bar','vip'];
  (Q.get('cast')||'').split(',').forEach(s=>{const[r,c]=s.split(':');if(!c)return;if(r==='guest'||r==='g'){if(CAST_IDS.includes(c)&&!taken.has(c)){taken.add(c);CAST.guest.push(c)}return}
   if(!SL.includes(r)||r in fix)return;if(r==='vip'&&!VIP_OK.includes(c))return;if(DEAL_SL.includes(r)&&!DEAL_OK.includes(c))return;if(CAST_IDS.includes(c)){if(taken.has(c))return;taken.add(c);fix[r]=c}else{fix[r]=null;if(r==='vip'&&VIPS.some(v=>v.id===c))CAST.vipOld=c}});
  (Q.get('special')||'').split(',').forEach(c=>{if(CAST_IDS.includes(c)&&!taken.has(c)){taken.add(c);CAST.guest.push(c)}});
+ if(!('bac' in fix)&&!taken.has('maypark')){fix.bac='maypark';taken.add('maypark')}   // 메이: 늘 바카라 딜러(2026-12-18 메이7 사용자 "카지노는 바카라딜러로")
  for(const r of SL)if(r in fix)CAST[r]=fix[r];
  if(!('vip' in fix)){const free=VIP_OK.filter(c=>!taken.has(c));if(free.length){CAST.vip=free[Math.random()*free.length|0];taken.add(CAST.vip)}fix.vip=CAST.vip}
  for(const r of DEAL_SL.filter(r=>!(r in fix)).sort(()=>Math.random()-.5)){const free=DEAL_OK.filter(c=>!taken.has(c));if(free.length){CAST[r]=free[Math.random()*free.length|0];taken.add(CAST[r])}fix[r]=CAST[r]}
@@ -567,7 +569,8 @@ const SPECIAL=[
   bar:["Espresso, please. My father would approve.","Something red. To match my lipstick.","Cheers, Kay. To bad fabric and good luck."],
   bj:{hit:["Hit me. Gently.","One more. I like risks.","Another card, darling."],stand:["I'll stay. Perfect fit.","Stop there. Never overdo it."],bust:["Too much. Like sequins on sequins.","Ugh. Over the line."],win:["Ha. Tailor-made.","I knew it."],lose:["Fine. Next hand.","Even designers miss a stitch."],bj:["Twenty-one. Flawless."],join:["Is this seat free, darling?","Mind if I play?"],leave:["Bye, Kay. Fashion week calls.","That's enough for tonight."]},
   bac:{bet:["Banker. Classic, like black.","Player. I trust my gut.","The tie. Bold choice, I know."],win:["Ha. Tailor-made.","I knew it."],lose:["Fine. Next one.","Even designers miss a stitch."],join:["Is this seat free, darling?"],leave:["Bye, Kay. Fashion week calls."]},
-  hold:{think:["Hmm. Let me measure this.","Kay, your poker face needs a better fit.","Patience. Like hand sewing."],raise:["Raise. I don't do small.","Higher, darling."],call:["Call.","I'll see it."],check:["Check."],fold:["Fold. Not my color.","I'll let this one go."],allin:["All in. Ten years of kickboxing. I can take a hit."],win:["Mine. Wrap it up.","Ha! Perfect fit."],bust:["Gone. Back to the sewing machine."],join:["Deal me in, darling."],leave:["Bye, Kay. Fashion week calls."]}}}];
+  hold:{think:["Hmm. Let me measure this.","Kay, your poker face needs a better fit.","Patience. Like hand sewing."],raise:["Raise. I don't do small.","Higher, darling."],call:["Call.","I'll see it."],check:["Check."],fold:["Fold. Not my color.","I'll let this one go."],allin:["All in. Ten years of kickboxing. I can take a hit."],win:["Mine. Wrap it up.","Ha! Perfect fit."],bust:["Gone. Back to the sewing machine."],join:["Deal me in, darling."],leave:["Bye, Kay. Fashion week calls."]}}},
+ {name:'MAY',ch:'maypark',sex:'f',sv:'maypark',body:0xd94a7a,style:'careful',L:{"lobby": ["Kay! I'm off duty tonight. Well, mostly.", "Hospital in the morning, casino at night. I'm very flexible.", "I'm a nurse. I know exactly where it hurts.", "May. Like the month. Things bloom in May.", "Don't tell my patients I'm here."], "bar": ["Something sweet, please. It's been a long shift.", "Just one. Nurse's orders.", "Cheers, Kay. To steady hands."], "bj": {"hit": ["Hit me. Gently.", "One more. I can handle it.", "Another, please. I'm not tired yet."], "stand": ["I'll stay. For now.", "That's enough. Don't push me."], "bust": ["Oops. Too much.", "So greedy of me."], "win": ["Mm. I like winning.", "Lucky me."], "lose": ["Aw. Be nice to me.", "That's okay. I'm a good loser."], "bj": ["Twenty-one. I'm good with my hands."], "join": ["Is this seat warm?", "Mind if I squeeze in?"], "leave": ["Bye, Kay. Early shift.", "I should go. Before I get in trouble."]}, "bac": {"bet": ["Banker. Safe and steady.", "Player. I like a little risk.", "The tie? Why not."], "win": ["Mm. I like winning.", "Lucky me."], "lose": ["Aw. Be nice to me.", "That's okay. I'm a good loser."], "join": ["Is this seat warm?"], "leave": ["Bye, Kay. Early shift."]}, "hold": {"think": ["Mm. Let me think.", "Kay, stop smiling. It's distracting.", "Wait. I'm reading you. Like a chart."], "raise": ["Raise. Just a little.", "A little more."], "call": ["Call.", "I'll see it."], "check": ["Check."], "fold": ["I fold. This time.", "Too much for me."], "allin": ["All in. I never hold back."], "win": ["Mine. All mine.", "I won. Were you watching?"], "bust": ["All gone. Oh well."], "join": ["Deal me in. Please!"], "leave": ["Bye, Kay. Early shift."]}, "dealer": {"deal": ["No more bets now, handsome.", "Cards are out. Eyes on the table. The table.", "Place your bets. Don't be shy. I'm gentle."], "p": ["Player wins. Lucky you.", "Player takes it. Nice hands."], "b": ["Banker wins. Sorry, sweetie.", "Banker. Don't worry, it won't hurt."], "t": ["A tie. Both of you win. How nice."]}}}];   // MAY 메이파커(2026-12-18 메이7 사용자 "카지노에도 메이" → "바카라 딜러로", 대사 "은근하게 아닌 척 섹시", 간호사 겸 카지노 딜러): 늘 바카라 딜러(아래 CAST), 딜러 대사 L.dealer(dsay), 목소리 af_heart+af_bella 반반 1.08(Room1009와 같음)
 // the guest-role friends take a regular guest's place (same sex if there is one, else anyone), with their own name, voice and lines
 const SP={};SPECIAL.forEach(sp=>{SP[sp.ch]=sp;if(CAST.bar)sp.L.bar=sp.L.bar.filter(t=>!/\bMia\b/.test(t))});// when a friend is the bartender, not Mia: drop lines that name her
 {const used=new Set();for(const ch of CAST.guest){const sp=SP[ch];let c=GUESTS.filter(g=>g.sex===sp.sex&&!used.has(g));if(!c.length)c=GUESTS.filter(g=>!used.has(g));if(!c.length)break;
@@ -857,7 +860,7 @@ document.querySelectorAll('.vbtn').forEach(b=>b.onclick=e=>{e.stopPropagation();
 addEventListener('keydown',e=>{if(e.code==='KeyV')setView(!FP)});
 // drag anywhere outside the joystick to look around (first person, walking)
 {let lid=null,lx=0,ly=0;const c=$('c');
- c.addEventListener('pointerdown',e=>{if(lid===null){lid=e.pointerId;lx=e.clientX;ly=e.clientY}});
+ c.addEventListener('pointerdown',e=>{if(lid===null&&e.pointerType==='touch'){lid=e.pointerId;lx=e.clientX;ly=e.clientY}});
  c.addEventListener('pointermove',e=>{if(e.pointerId!==lid)return;const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;if(tableOpen)return;
   if(FP){yaw-=dx*.006;pitch=Math.max(-.9,Math.min(.75,pitch-dy*.005))}else{orb-=dx*.006;orbP=Math.max(-.6,Math.min(.9,orbP+dy*.005))}});
  const up=e=>{if(e.pointerId===lid)lid=null};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up)}
@@ -874,7 +877,8 @@ function stepFP(dt){
  // joystick/keys: up-down walks, left-right turns
  // small sideways lean does not turn, so pushing roughly up walks straight
  let tx=Math.max(-1,Math.min(1,mx));tx=Math.abs(tx)<.3?0:(tx-Math.sign(tx)*.3)/.7;yaw-=tx*2.2*dt;const f=-Math.max(-1,Math.min(1,mz));
- if(Math.abs(f)>.08){const sp=2.3*f*dt;moveKay(kay.position.x+Math.sin(yaw)*sp,kay.position.z+Math.cos(yaw)*sp);kay.play('walk',.5+1.25*Math.abs(f))}else kay.play('idle',1);
+ const run=keys.ShiftLeft||keys.ShiftRight?2.1:1;
+ if(Math.abs(f)>.08){const sp=2.3*run*f*dt;moveKay(kay.position.x+Math.sin(yaw)*sp,kay.position.z+Math.cos(yaw)*sp);kay.play('walk',.5+1.25*Math.abs(f))}else kay.play('idle',1);
  kay.rotation.y=yaw;
  const dx=Math.sin(yaw),dz=Math.cos(yaw);
  cam.position.set(kay.position.x+dx*.15,1.62,kay.position.z+dz*.15);cam.lookAt(kay.position.x+dx*5,1.62+Math.tan(pitch)*5,kay.position.z+dz*5)}
@@ -884,7 +888,8 @@ function step(dt){
  const m=Math.min(1,Math.hypot(mx,mz));
  // stick frame follows the camera, but only switches once the stick is let go (holding left through the door keeps going)
  if(m<=.08)ctrlV=Math.atan2(camFx,camFz);// camera yaw: 0 lobby, PI/2 VIP room
- if(m>.08){const sp=2.3*m*dt,c=Math.cos(ctrlV),s=Math.sin(ctrlV),a=Math.atan2(mx*c+mz*s,mz*c-mx*s);let nx=kay.position.x+Math.sin(a)*sp,nz=kay.position.z+Math.cos(a)*sp;
+ const run=keys.ShiftLeft||keys.ShiftRight?2.1:1;
+ if(m>.08){const sp=2.3*run*m*dt,c=Math.cos(ctrlV),s=Math.sin(ctrlV),a=Math.atan2(mx*c+mz*s,mz*c-mx*s);let nx=kay.position.x+Math.sin(a)*sp,nz=kay.position.z+Math.cos(a)*sp;
   moveKay(nx,nz);
   let dr=a-kay.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));kay.rotation.y+=dr*Math.min(1,dt*10);
   walkT+=dt*9*m}else walkT*=.8;
@@ -1017,7 +1022,7 @@ const DLN_BJ={deal:["Cards coming out.","Good luck, everyone.","Here we go."],bj
 const DLN_BAC={deal:["No more bets.","Cards, please."],p:["Player wins.","Player, this time."],b:["Banker wins.","Banker takes it."],t:["It's a tie!"]};
 const DLN_HOLD={deal:["Blinds, please.","New hand. Good luck."],FLOP:["The flop."],TURN:["The turn."],RIVER:["And the river."],SHOWDOWN:["Let's see them."]};
 let lastV=0;function vSay(v,t){const n=performance.now();if(n-lastV<1500)return;hVoice(v,t)}
-let dT;function dsay(kind,k,p){if(Math.random()>p)return;const t=pick({bj:DLN_BJ,bac:DLN_BAC,hold:DLN_HOLD}[kind][k]);if(performance.now()-lastV<1500)return;hVoice(DV[kind],t);
+let dT;function dsay(kind,k,p){if(Math.random()>p)return;const own=CAST[kind]&&SP[CAST[kind]]&&SP[CAST[kind]].L.dealer,t=pick((own&&own[k])||{bj:DLN_BJ,bac:DLN_BAC,hold:DLN_HOLD}[kind][k]);   /* own: 그 딜러만의 대사(메이 L.dealer) */if(performance.now()-lastV<1500)return;hVoice(DV[kind],t);
  const b=$({bj:'bubble',bac:'bBubble',hold:'hBubble'}[kind]);if(+getComputedStyle(b).opacity>.1)return 1;b.textContent='Dealer: "'+t+'"';b.style.opacity=1;clearTimeout(dT);
  dT=setTimeout(()=>{if(b.textContent.startsWith('Dealer'))b.style.opacity=0},2400);return 1}
 function gsay(i,t,p){if(p!==undefined&&Math.random()>p)return;t=ownLine(seats[i],GL,t,'bj');if(Math.random()<.5)vSay(seats[i]&&seats[i].v,t);const b=$(i?'gbubR':'gbubL');b.textContent=t;b.style.opacity=1;clearTimeout(gbT[i]);gbT[i]=setTimeout(()=>b.style.opacity=0,2200)}

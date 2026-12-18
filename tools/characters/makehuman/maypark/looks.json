@@ -480,7 +480,7 @@
   "age": 0.53,
   "mus": 0.05,
   "wt": -0.05,
-  "cm": 165,
+  "cm": 158,
   "skingrp": "young",
   "nohairpaint": 0,
   "hair": "long01",
@@ -526,7 +526,7 @@
    ]
   ],
   "hoops": 1,
-  "name": "확정(가슴 B(MakeHuman 값, 위가 찬 모음 32.8in)·몸매D·얼굴선A·입B 하트 90%·눈 95%·얼굴 폭 .28·턱 짧게 .3)·안경 A 금색 얇은 테",
+  "name": "확정(가슴 KFE(K F 모양 컵 .85, 2026-12-17 가슴 스킬 3)·몸매D·얼굴선A·입B 하트 90%·눈 95%·얼굴 폭 .28·턱 짧게 .3)·안경 A 금색 얇은 테",
   "targets": {
    "torso/measure-shoulder-dist-decr": 0.5,
    "torso/torso-vshape-decr": 0.4,
@@ -547,10 +547,13 @@
    "eyes/r-eye-scale-decr": 0.38,
    "head/head-scale-horiz-decr": 0.28,
    "chin/chin-height-decr": 0.3,
-   "breast/female-young-averagemuscle-averageweight-maxcup-maxfirmness": 0.67,
-   "breast/breast-dist-decr": 0.8,
-   "breast/breast-trans-up": 1,
-   "breast/breast-volume-vert-up": 0.4
+   "breast/female-young-averagemuscle-averageweight-maxcup-maxfirmness": 0.85,
+   "breast/female-young-averagemuscle-averageweight-averagecup-maxfirmness": 0.15,
+   "breast/breast-dist-decr": 0.7,
+   "breast/breast-trans-up": 0.6,
+   "breast/breast-volume-vert-up": 0.4,
+   "torso/measure-waist-circ-decr": 0.8,
+   "torso/measure-hips-circ-incr": 0.4
   },
   "jaw": 0.5,
   "cloth_cover": 12,
@@ -561,6 +564,15 @@
    "GL_H": 0.4,
    "GL_RIM": 0.016,
    "GL_COL": "190,150,70"
+  },
+  "cloth_taper": 3,
+  "knot_surf": 1,
+  "cloth_normal": 1,
+  "post_targets": {
+   "torso/measure-bust-circ-decr": 0.61,
+   "torso/measure-underbust-circ-incr": 0.393,
+   "torso/measure-waist-circ-decr": 0.673,
+   "torso/measure-hips-circ-decr": 0.27
   }
  },
  "LA": {
@@ -1317,7 +1329,7 @@
   "age": 0.53,
   "mus": 0.05,
   "wt": -0.05,
-  "cm": 165,
+  "cm": 158,
   "skingrp": "young",
   "nohairpaint": 0,
   "hair": "long01",
@@ -1358,10 +1370,13 @@
    "eyes/r-eye-scale-decr": 0.38,
    "head/head-scale-horiz-decr": 0.28,
    "chin/chin-height-decr": 0.3,
-   "breast/female-young-averagemuscle-averageweight-maxcup-maxfirmness": 0.67,
-   "breast/breast-dist-decr": 0.8,
-   "breast/breast-trans-up": 1,
-   "breast/breast-volume-vert-up": 0.4
+   "breast/female-young-averagemuscle-averageweight-maxcup-maxfirmness": 0.85,
+   "breast/female-young-averagemuscle-averageweight-averagecup-maxfirmness": 0.15,
+   "breast/breast-dist-decr": 0.7,
+   "breast/breast-trans-up": 0.6,
+   "breast/breast-volume-vert-up": 0.4,
+   "torso/measure-waist-circ-decr": 0.8,
+   "torso/measure-hips-circ-incr": 0.4
   },
   "jaw": 0.5,
   "glasses_env": {
@@ -1372,6 +1387,196 @@
    "GL_COL": "190,150,70"
   },
   "shoes": null,
-  "nude": 1
+  "nude": 1,
+  "post_targets": {
+   "torso/measure-bust-circ-decr": 0.61,
+   "torso/measure-underbust-circ-incr": 0.393,
+   "torso/measure-waist-circ-decr": 0.673,
+   "torso/measure-hips-circ-decr": 0.27
+  }
+ },
+ "MAY_KFD": {
+  "sex": "female",
+  "eth": {
+   "caucasian": 1
+  },
+  "age": 0.53,
+  "mus": 0.05,
+  "wt": -0.05,
+  "cm": 165,
+  "skingrp": "young",
+  "nohairpaint": 0,
+  "hair": "long01",
+  "hairc": [
+   100,
+   66,
+   44
+  ],
+  "pat": "ombre",
+  "top": [
+   150,
+   72,
+   170
+  ],
+  "trim": [
+   214,
+   52,
+   70
+  ],
+  "pants": [
+   178,
+   190,
+   206
+  ],
+  "knot": [
+   96,
+   150,
+   222
+  ],
+  "hat": null,
+  "beard": {
+   "s": "none"
+  },
+  "cloth": 1,
+  "cloth_flat": 8,
+  "cloth_off": 0.1,
+  "shoes": [
+   "shoes04",
+   [
+    236,
+    232,
+    226
+   ]
+  ],
+  "hoops": 1,
+  "name": "가슴 후보(가슴 스킬 3, 2026-12-17) D K F 모양 두 단계 크게",
+  "targets": {
+   "torso/measure-shoulder-dist-decr": 0.5,
+   "torso/torso-vshape-decr": 0.4,
+   "arms/l-upperarm-fat-decr": 0.5,
+   "arms/r-upperarm-fat-decr": 0.5,
+   "arms/l-lowerarm-fat-decr": 0.4,
+   "arms/r-lowerarm-fat-decr": 0.4,
+   "chin/chin-width-decr": 0.4,
+   "mouth/mouth-cupidsbow-incr": 0.7,
+   "mouth/mouth-upperlip-volume-incr": 0.6,
+   "mouth/mouth-upperlip-middle-up": 0.3,
+   "mouth/mouth-lowerlip-volume-incr": 0.4,
+   "mouth/mouth-angles-up": 0.3,
+   "mouth/mouth-philtrum-volume-incr": 0.3,
+   "mouth/mouth-scale-horiz-decr": 0.55,
+   "mouth/mouth-scale-vert-decr": 0.55,
+   "eyes/l-eye-scale-decr": 0.38,
+   "eyes/r-eye-scale-decr": 0.38,
+   "head/head-scale-horiz-decr": 0.28,
+   "chin/chin-height-decr": 0.3,
+   "breast/female-young-averagemuscle-averageweight-maxcup-maxfirmness": 0.7,
+   "breast/female-young-averagemuscle-averageweight-averagecup-maxfirmness": 0.3,
+   "breast/breast-dist-decr": 0.7,
+   "breast/breast-trans-up": 0.6,
+   "breast/breast-volume-vert-up": 0.4
+  },
+  "jaw": 0.5,
+  "cloth_cover": 12,
+  "nipflat": 0.6,
+  "glasses_env": {
+   "GL_ROUND": 1,
+   "GL_W": 0.4,
+   "GL_H": 0.4,
+   "GL_RIM": 0.016,
+   "GL_COL": "190,150,70"
+  }
+ },
+ "MAY_KFE": {
+  "sex": "female",
+  "eth": {
+   "caucasian": 1
+  },
+  "age": 0.53,
+  "mus": 0.05,
+  "wt": -0.05,
+  "cm": 165,
+  "skingrp": "young",
+  "nohairpaint": 0,
+  "hair": "long01",
+  "hairc": [
+   100,
+   66,
+   44
+  ],
+  "pat": "ombre",
+  "top": [
+   150,
+   72,
+   170
+  ],
+  "trim": [
+   214,
+   52,
+   70
+  ],
+  "pants": [
+   178,
+   190,
+   206
+  ],
+  "knot": [
+   96,
+   150,
+   222
+  ],
+  "hat": null,
+  "beard": {
+   "s": "none"
+  },
+  "cloth": 1,
+  "cloth_flat": 8,
+  "cloth_off": 0.1,
+  "shoes": [
+   "shoes04",
+   [
+    236,
+    232,
+    226
+   ]
+  ],
+  "hoops": 1,
+  "name": "가슴 후보(가슴 스킬 3, 2026-12-17 \"좀더 크게\") K F 모양 컵 .85",
+  "targets": {
+   "torso/measure-shoulder-dist-decr": 0.5,
+   "torso/torso-vshape-decr": 0.4,
+   "arms/l-upperarm-fat-decr": 0.5,
+   "arms/r-upperarm-fat-decr": 0.5,
+   "arms/l-lowerarm-fat-decr": 0.4,
+   "arms/r-lowerarm-fat-decr": 0.4,
+   "chin/chin-width-decr": 0.4,
+   "mouth/mouth-cupidsbow-incr": 0.7,
+   "mouth/mouth-upperlip-volume-incr": 0.6,
+   "mouth/mouth-upperlip-middle-up": 0.3,
+   "mouth/mouth-lowerlip-volume-incr": 0.4,
+   "mouth/mouth-angles-up": 0.3,
+   "mouth/mouth-philtrum-volume-incr": 0.3,
+   "mouth/mouth-scale-horiz-decr": 0.55,
+   "mouth/mouth-scale-vert-decr": 0.55,
+   "eyes/l-eye-scale-decr": 0.38,
+   "eyes/r-eye-scale-decr": 0.38,
+   "head/head-scale-horiz-decr": 0.28,
+   "chin/chin-height-decr": 0.3,
+   "breast/female-young-averagemuscle-averageweight-maxcup-maxfirmness": 0.85,
+   "breast/female-young-averagemuscle-averageweight-averagecup-maxfirmness": 0.15,
+   "breast/breast-dist-decr": 0.7,
+   "breast/breast-trans-up": 0.6,
+   "breast/breast-volume-vert-up": 0.4
+  },
+  "jaw": 0.5,
+  "cloth_cover": 12,
+  "nipflat": 0.6,
+  "glasses_env": {
+   "GL_ROUND": 1,
+   "GL_W": 0.4,
+   "GL_H": 0.4,
+   "GL_RIM": 0.016,
+   "GL_COL": "190,150,70"
+  }
  }
 }

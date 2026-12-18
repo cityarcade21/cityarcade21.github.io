@@ -62,7 +62,7 @@ const BUILD=({sc:S,T,G})=>{const sc=G.sc,M=(c,o={})=>new T.MeshLambertMaterial({
  for(const S of scenes){const p=await b.newPage({viewport:{width:W/(+(process.env.DSF||2)),height:H/(+(process.env.DSF||2))},deviceScaleFactor:+(process.env.DSF||2)});p.on('pageerror',e=>console.log('ERR',e.message));
   const sc={...S,title:'',nofloor:true,people:S.people.map(o=>({w:{fin:7,fins:null},...o,ik:o.ik||{}}))};
   if(S.plate&&!S.plate.startsWith('http'))sc.plate='/'+S.plate;
-  await p.addInitScript(s=>{window.__scene=s},sc);await p.goto(`http://127.0.0.1:${PORT}/tools/characters/group_photo.html`);
+  await p.addInitScript(s=>{window.__scene=s},sc);await p.goto(`http://127.0.0.1:${PORT}/tools/characters/group_photo.html${process.env.QS||''}`);
   await p.waitForFunction(()=>document.title!=='',null,{timeout:240000});const t=await p.title();if(t!=='ok'){console.log(S.name,t);await p.close();continue}
   await p.evaluate(`(${BUILD.toString()})({sc:window.__scene,T:THREE,G:window.__GP})`);
   const info=await p.evaluate(()=>window.__info);const bad=info.filter(([id,e])=>e==='없음'||Object.values(e).some(v=>v>1));
