@@ -1702,6 +1702,7 @@
 - 2026-12-18 룸1009호13: 케이 재기(body_size.py)·표준 맨몸 사진(body_shot/prep.py)이 게임 몸에 채운 발(feetIdx)을 쓰게 함, foot_bare.json·kay_foot_fix.py 삭제(케이 44kg로 다시 잼)
 - 2026-12-18 댄스 자동진행: RANDOM으로 시작하면 90초 제한 없이 BACK까지 계속, 2초 뒤 TURN → 돌고 2초 뒤 NEXT 자동 반복, NEXT·TURN 사이 HOLD 버튼(켜면 멈추고 지금 춤 반복, 다시 누르면 이어서). dance/index.html AUTO·autoTick·LIM
 - 배포 0.547: 댄스 dance-auto 74394f38 (RANDOM 모드 시간 제한 없음, TURN·NEXT 자동 반복, HOLD 버튼)
+- 2026-12-18 Room1009 다시 열리는 시간 6시간 → 2시간(VGAP, 사용자 요청)
 - 배포 0.548: deploy-bundle-1218 d4628529 + confident-cori 64fe0b5 (Room1009 치마 걷어 올리기 미도리 승무원·정장·메이 간호사복, 유진 맨몸 모델·도구, 케이 맨발 정리)
 - 2026-12-18 댄스 큰 가로 화면(가로 700px 이상·가로가 더 긴 화면): 점수판·NEXT/HOLD/TURN을 왼쪽 세로 막대로(인물 안 가리게). 휴대폰 세로는 그대로
 - 배포 0.549: 댄스 dance-auto 56525d67 (큰 가로 화면에서 점수판·NEXT/HOLD/TURN을 왼쪽 세로 막대로)
@@ -1710,4 +1711,10 @@
 - 2026-12-18 댄스 유진 표정 개선: 유진 확정 얼굴(코·인중 A+, 목 1.2cm, 유진4 keen-ptolemy 9a1deac3 합침)에 옷 없는 맨몸 유지, 기본 표정 E + 입 다묾을 모델에 굳힘(tools/yujin_face_bake.py, FACEBAKE 표시), 발 높이 Y0 .03. 유진4 옷 2벌(cocktail_game.json·cardi_game.json)은 파일만 두고 댄스에 안 씀(사용자 "옷 없이"). 메이 딜러복 4벌 댄스에서 뺌(사용자 "카지노의상 제외")
 - 배포 0.551: 댄스 유진 표정 개선 + 메이 딜러복 제외
 - 2026-12-18 댄스 RANDOM 자동 진행: 돌기 전 기다림 2초→3초(사용자 요청)
+- 배포 0.552: 댄스 dance-auto 3302234a (RANDOM 돌기 전 기다림 3초)
+- 배포 0.553: deploy-bundle 0e5f0b3e (Room1009 다시 열리는 시간 6시간→2시간)
+- 2026-12-18 메이10: 메이 간호사복 버건디(와인 스크럽, uni_nD) 삭제 — Room1009 간호사복 3벌 무작위, 댄스 목록에서도 뺌, 파일·도구 줄 삭제
+- 배포 0.554: 메이10 cool-cray 592166b (메이 간호사복 와인 스크럽 uni_nD 삭제)
+- 2026-12-18 메이10: 메이 태닝 B — 흰 부분 덜 하얗게(+18%→+5%), 더 짧은 반팔·반바지 자국(bodybare.jpg·uni/bodybare_pony·up1·up2, tools/may_tan.py)
+- 배포 0.555: 메이10 cool-cray 3df7be3 (메이 태닝 B)
 - 2026-12-18 댄스 RANDOM 자동 진행: 돌기 전 4초·돌고 나서 4초(사용자 "4초 다음 4초로")

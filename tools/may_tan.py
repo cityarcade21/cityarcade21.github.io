@@ -1,4 +1,5 @@
 # 메이 태닝(2026-12-18 메이5, 사용자 선택): 세기 C(.75), 짧은 반팔·반바지 자국(소매 위팔 27%·바지 Y -0.4, 그라데이션), 얼굴은 팔과 같음, 옷 입는 곳은 하얗게(+18% 밝게).
+# 2026-12-18 메이10 사용자 B 선택: 흰 부분 덜 하얗게, 더 짧은 반팔·반바지 자국. uni/bodybare_<pony|up1|up2>.jpg는 머리 부분(옛 그림과 다른 곳)만 두고 나머지를 새 몸 그림으로 바꿔 맞춤
 # python3 tools/may_tan.py <저장소> <안 씀> <원래 몸 그림> <저장할 그림>  (원래 그림은 태닝 전 것을 써야 함: git show 0.5xx 이전 chars/maypark/bodybare.jpg)
 import json,sys,numpy as np
 from PIL import Image,ImageFilter
@@ -17,11 +18,11 @@ for s in 'lr':
 face=sm((Y-6.2)/0.45)
 def mk(sq,ly):
   return lambda: np.maximum.reduce([face,sm((q-sq)/.2)*np.clip(armw*1.5,0,1),sm((ly-Y)/0.35)])
-C0=mk(.27,-0.4)
+C0=mk(.12,0.4)   # 메이10 B: 더 짧은 반팔(.27→.12)·반바지(Y -0.4→0.4)
 FACE=sm((Y-6.25)/0.5)
 UV=np.array(m['uv']);I=np.array(m['idx']).reshape(-1,3);N=1024;P=UV*[N,N];P[:,1]=N-P[:,1]
 tex=np.array(Image.open(sys.argv[3]).convert('RGB')).astype(float)
-Wt=tex+(255-tex)*.18;g=Wt.mean(2,keepdims=True);Wt=Wt*.85+g*.15
+WH=.05;Wt=tex+(255-tex)*WH;g=Wt.mean(2,keepdims=True);Wt=Wt*(1-WH*.83)+g*WH*.83   # 메이10 B: 흰 부분 덜 하얗게(.18→.05)
 mul=1-(1-np.array([.93,.85,.76]))*.75
 def rast(t):
   M=np.zeros((N,N))

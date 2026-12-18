@@ -122,7 +122,7 @@ html,body{height:100%;background:#0e1420;overflow:hidden;font-family:-apple-syst
 #visit{position:absolute;left:50%;bottom:120px;width:230px;margin-left:-115px;padding:17px;border:1.5px solid #d8b56a;color:#f5dfa8;text-align:center;letter-spacing:8px;font-size:17px;font-weight:600;
  background:rgba(216,181,106,.08);font-family:inherit;cursor:pointer}
 #visit:active{background:rgba(216,181,106,.25)}
-#dnd,#title .hintr{display:none}#title.rest #visit,#title.rest .hintx{display:none}#title.rest #dnd,#title.rest .hintr{display:block}   /* 쉬는 동안(6시간 제한) */
+#dnd,#title .hintr{display:none}#title.rest #visit,#title.rest .hintx{display:none}#title.rest #dnd,#title.rest .hintr{display:block}   /* 쉬는 동안(2시간 제한) */
 #dnd{position:absolute;left:50%;bottom:112px;width:150px;margin-left:-75px;height:130px;border-radius:8px 8px 12px 12px;background:linear-gradient(#a3262d,#6e171c);text-align:center;color:#fff1d6;transform:rotate(4deg);box-shadow:0 10px 24px rgba(0,0,0,.6)}   /* 빨간 문고리 팻말(2026-12-09 사용자 시안 2) */
 #dnd:before{content:"";display:block;width:34px;height:34px;border-radius:50%;margin:10px auto 6px;background:#0d1524}
 #dnd b{display:block;font:800 14px/1.25 -apple-system,"Helvetica Neue",Arial,sans-serif;letter-spacing:2px}
@@ -1103,8 +1103,8 @@ function showMsg(m){msg.innerHTML=m[0]+'<small>'+m[1]+'</small>';msg.style.opaci
 let cooling=false;
 async function cooldown(sec){cooling=true;btn.classList.remove('hide');btn.classList.add('dim');for(let s=sec;s>0;s--){btn.textContent='Come back later ('+s+')';await wait(1000)}
  btn.classList.remove('dim');btn.textContent='KNOCK AGAIN';cooling=false}
-// 방문은 6시간에 한 번(2026-12-09 사용자). VISIT 누른 때부터 셈하고, 문을 열었다 닫으면 닫힌 때부터 다시 셈(2026-12-18), ?dbg는 건너뜀. 쉬는 동안은 버튼 대신 DO NOT DISTURB 팻말과 남은 시간
-const VGAP=6*3600e3,vDbg=/[?&]dbg/.test(location.search),vLeft=()=>vDbg?0:LS.get('visitAt',0)+VGAP-Date.now();
+// 방문은 2시간에 한 번(2026-12-09 사용자 6시간 → 2026-12-18 2시간). VISIT 누른 때부터 셈하고, 문을 열었다 닫으면 닫힌 때부터 다시 셈(2026-12-18), ?dbg는 건너뜀. 쉬는 동안은 버튼 대신 DO NOT DISTURB 팻말과 남은 시간
+const VGAP=2*3600e3,vDbg=/[?&]dbg/.test(location.search),vLeft=()=>vDbg?0:LS.get('visitAt',0)+VGAP-Date.now();
 function vTick(){const l=vLeft(),on=l>0;$('title').classList.toggle('rest',on);if(on){const s=Math.ceil(l/1000),z=n=>String(n).padStart(2,'0');$('dndT').textContent=z(Math.floor(s/3600))+':'+z(Math.floor(s/60)%60)+':'+z(s%60)}}
 vTick();const vIv=setInterval(vTick,1000);
 $('visit').onclick=()=>{if(vLeft()>0)return;if(!vDbg)LS.set('visitAt',Date.now());clearInterval(vIv);ac();roomStart(2.5);const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(f){try{const r=f.call(d,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{})}catch(e){}}
@@ -1145,7 +1145,7 @@ const go=async()=>{
  roomLevel('open',1.6);await openDoor();
  await meet(kind,idx,bufP);
  roomLevel('closed',kind=='snap'?.3:1.2);await closeDoor(kind=='snap');
- // 문을 한 번 열었다 닫으면 바로 첫 화면으로(2026-12-18 룸1009호13 사용자): 닫힌 때부터 6시간 쉼(VGAP), ?dbg는 쉼 없이 첫 화면만
+ // 문을 한 번 열었다 닫으면 바로 첫 화면으로(2026-12-18 룸1009호13 사용자): 닫힌 때부터 2시간 쉼(VGAP), ?dbg는 쉼 없이 첫 화면만
  if(!vDbg)LS.set('visitAt',Date.now());location.reload()};
 })();
 </script>
