@@ -104,21 +104,5 @@
 "stethd": "../../maypark/uni/steth.png",
 "sleeve": "../../maypark/uni/nC_sl.jpg"
 }
-},
-{
-"id": "uni_nD",
-"shape": "uni_nD",
-"name": "간호사(와인 스크럽)",
-"en": "NURSE",
-"kind": "nurse",
-"tex": {
-"vest": "../../maypark/uni/nD.jpg",
-"offsh": "../../maypark/uni/nD.jpg",
-"offpt": "../../maypark/uni/nD.jpg",
-"heels": "../../maypark/uni/h_black.jpg",
-"sleeve": "../../maypark/uni/nD_sl.jpg",
-"steth": "../../maypark/uni/steth.png",
-"stethd": "../../maypark/uni/steth.png"
-}
 }
 ]
