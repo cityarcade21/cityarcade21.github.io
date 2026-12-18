@@ -1654,3 +1654,4 @@
 - 2026-12-18 룸1009호13: 엉덩이 내밀기 두 손 허리·175°(사용자)
 - 배포 0.536: 룸1009호13 great-davinci 49141994 (엉덩이 내밀기 두 손 허리·175°, 재킷 벌림 범위 가슴 위로)
 - 2026-12-18 페이블36: Room1009 가슴 모션 옷 끌어올리기를 베스 롱티·미도리 목폴라에도(사용자 선택, 세리나 뺌). 옷 밑 몸 파일 chars/bess/longtee_under.json·chars/midori/turtleneck_under.json(tools/room1009/make_under.py), cloth_open.js ?v=2(V1·BACK·ROLL·CELL·REF), 미도리 목걸이도 같이 올라감
+- 2026-12-18 페이블36: 베스 롱티 끌어올리기는 뺌(사용자 "미도리 올리는 것만 배포, 베스는 원피스 말고 상의만 있는 걸로 다시 시도"), chars/bess/longtee_under.json 삭제. 베스 롱티판 코드는 커밋 fe0f131

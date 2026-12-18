@@ -1,7 +1,7 @@
 # Room1009 가슴 모션 '옷 끌어올리기'용 옷 밑 몸 만들기 (2026-12-18 페이블36, 사용자 "베스 롱티·미도리 목폴라에도 넣기")
 # 한 벌 모델(chars/<인물>/<옷>_game.json)은 옷에 덮인 몸 면이 잘려 있어 옷을 끌어올리면 속이 비어 보인다(케이는 K.bodyFull이 숨긴 면을 되살림).
 # 그래서 옷 밑 몸만 따로 파일로 만들어 Room1009만 불러 쓴다(다른 게임이 읽는 _game.json은 그대로). 끌어올린 동안에만 보임.
-#   python3 tools/room1009/make_under.py   → chars/bess/longtee_under.json, chars/midori/turtleneck_under.json
+#   python3 tools/room1009/make_under.py   → chars/midori/turtleneck_under.json (베스 롱티판은 2026-12-18 사용자 요청으로 뺌: 이 파일의 예전 판은 커밋 fe0f131)
 # - 베스: 게임 몸이 온몸 5,600면이라 촘촘한 살 채움(chars/bess/outfits/mh140.json의 skin, 댄스 옷과 같은 몸)을 씀. 다리·발은 낮은 면 몸을 숨기고(hide) 촘촘한 살로 바꿔 그림(always = 늘 그릴 면 수).
 #   팔은 게임 몸 그대로 둠(이음매는 소매 속).
 # - 미도리: 게임 몸 점은 다 있고 면만 빠져 있으므로 chars/midori/midori_game.json(같은 점, 모든 면)에서 빠진 면을 가져옴.
@@ -38,28 +38,6 @@ def save(path, d):
     d['apex'] = round(d['apex'], 3); print('가슴 높이', d['apex'], end=' ')
     json.dump(d, open(path, 'w'), separators=(',', ':')); m = d['meshes'][0]
     print(path, len(m['pos']), '점', len(m['idx']) // 3, '면', '늘 그림', d['always'], '숨김 범위', len(d['hide']) // 2)
-
-# ── 베스 롱티
-G = json.load(open('chars/bess/longtee_game.json')); bn = [b['name'] for b in G['bones']]
-S = json.load(open('chars/bess/outfits/mh140.json')); sk = next(m for m in S['meshes'] if m['name'] == 'skin')
-P, UV, F, I, W = arrs(sk); N = normals(P, F); cy = P[F][:, :, 1].mean(1)
-bP, _, bF, bI, bW = arrs(next(m for m in G['meshes'] if m['name'] == 'body'))
-hid = np.zeros(len(bF), bool); h = S['hide']
-for i in range(0, len(h), 2): hid[h[i]:h[i] + h[i + 1]] = True
-hid &= gw(bI, bW, bF, bn, LEG) > .5                       # 다리·발만 촘촘한 살로 바꿈(팔은 게임 몸 그대로)
-ytop = bP[bF[hid]][:, :, 1].max()                          # 낮은 면 다리의 맨 위
-AP = apex(P); YHI = AP + 1.1
-keep = (gw(I, W, F, bn, ARM) < .5) & (cy < YHI)
-alw = keep & (gw(I, W, F, bn, LEG) > .5) & (cy < ytop)     # 숨긴 다리를 대신하는 면(끌어올리는 동안 늘 그림)
-order = np.concatenate([np.where(alw)[0][np.argsort(cy[alw])], np.where(keep & ~alw)[0][np.argsort(cy[keep & ~alw])]])
-hide = []; i = 0
-while i < len(hid):
-    if hid[i]:
-        j = i
-        while j < len(hid) and hid[j]: j += 1
-        hide += [i, j - i]; i = j
-    else: i += 1
-save('chars/bess/longtee_under.json', {'apex': AP, 'always': int(alw.sum()), 'hide': hide, 'meshes': [pack(P, UV, N, F, I, W, order)]})
 
 # ── 미도리 목폴라
 A = json.load(open('chars/midori/midori_game.json')); B = json.load(open('chars/midori/turtleneck_game.json')); bn = [b['name'] for b in B['bones']]
