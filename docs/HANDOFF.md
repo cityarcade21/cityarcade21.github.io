@@ -4,6 +4,12 @@
 2026-12-04에 사용량을 줄이려고 짧게 나눴습니다. **이 문서만 읽고 시작하고, 아래 "주제별 문서"는 그 주제를 고칠 때만 읽습니다.**
 
 
+## 미도리 표정 → 미도리19 (2026-12-19 08:50, 사용자 "미도리19")
+- 브랜치 `claude/sleepy-hopper-m7hfto`. 끝난 것(main 반영됨): 미도리 표정 43개 바둑판 도구 `tools/tests/face_grid_game.js`(MOPT=mouth.js 옵션 시험), 입 안 B(`mouth.js` WHO.midori, 아랫니 없음), 상황별 표정 `face_expr.js` MAP.midori(상황마다 A~D 무작위)·OV.midori(뽀뽀·황홀 입 벌림 .04), 옷 모델 5벌 표정 morph, Room1009 미도리 상황 표정. 감은 눈은 페이블이 `mo.cover()`로 고침
+- 배포 요청만 보냄(시티배포2, e84a7155): 승무원 `kal_game.json` 하이힐 윗단 빈틈을 살로 채움(midori_game.json 몸에서 y<-6.9·z<ball+.15 삼각형 되살림, FEETFILL). 실제 주소 확인 남음
+- 남은 일(사용자 답 없음 = 하지 않음): 다른 옷 4벌(brasuit·turtleneck·suit·officer) 발 빈틈 채우기, 실제 Room1009·카지노에서 미도리 표정·입 확인, 목폴라 모델 턱 밑 목 비어 보임, 정수리 막대(머리핀?) 
+- 사진 도구: 전신 4각도는 group_photo.html에 사람 4명(yaw 0·-40·-90·180)을 세우고 발 foot +40°·ball -40°(하이힐 자세)를 넣어야 구두가 제 모양(안 넣으면 앞코가 납작). 스크립트는 스크래치에만 있었음
+
 ## CA배포 → 시티배포2 인수인계 (2026-12-19 06:51, 사용자 "끝나면 시티배포2에 이어서")
 - 배포 세션은 이제 **시티배포2**(session_01CejgdCCfKRfLMg5twmEDjC). CA배포(session_01CejgdBMB12DMDaFzW4JBMx)는 대화가 길어져 멈춤 — 배포 요청을 더 보내지 않음
 - 마지막 배포 0.574(6de71ddc, 실제 주소 확인 끝). 넘길 때 대기 중인 요청 없음(카지노11 b2b23d2c·유진 밑단 23c19c8f는 요청 전)
