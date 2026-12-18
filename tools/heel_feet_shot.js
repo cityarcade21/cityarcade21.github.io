@@ -2,7 +2,7 @@
 const {chromium}=require('playwright');const OUT=process.argv[2];const C=520;
 (async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
 const p=await b.newPage({viewport:{width:C,height:C},deviceScaleFactor:2});p.on('pageerror',e=>console.log('ERR',e.message));
-await p.goto('http://localhost:8830/dance/index.html?t=0.1');await p.waitForFunction(()=>window.__ready,null,{timeout:120000});
+await p.addInitScript(po=>{window.__PO=po},+process.env.PO||0);await p.goto('http://localhost:8830/dance/index.html?t=0.1');await p.waitForFunction(()=>window.__ready,null,{timeout:120000});
 await p.evaluate(async(C)=>{window.__freeze=1;window.requestAnimationFrame=()=>0;await new Promise(r=>setTimeout(r,300));
  const of=window.fetch;window.fetch=async(u,o)=>{const r=await of(u,o);if(!window.__FEET||!/(hero_game|outfits\/(cocktail|kal))\.json/.test(String(u)))return r;const j=await r.json();
   for(const m of j.meshes){if(m.name==='body'&&m.feetIdx){let F=m.feetIdx;if(window.__FEET===2){const P=m.pos,G=[];for(let t=0;t<F.length;t+=3){const a=F[t],bb=F[t+1],c=F[t+2];if(Math.min(P[a][2],P[bb][2],P[c][2])>0.95)continue;G.push(a,bb,c)}F=G}m.idx=m.idx.concat(F)}
@@ -14,6 +14,7 @@ await p.evaluate(async(C)=>{window.__freeze=1;window.requestAnimationFrame=()=>0
   const M=await Dance.load('kay','hero_game.json',fit);const K=makeGirl(M);K.root.position.set(x,0,0);x+=10;G.push(K)}
  window.__FEET=0;
  for(const o of S.children)if(!o.isLight)o.visible=false;for(const e of document.body.querySelectorAll('*'))if(e!==R.domElement&&!e.contains(R.domElement))e.style.visibility='hidden';R.domElement.style.visibility='visible';
+ if(window.__PO)G.forEach(K=>K.root.traverse(o=>{if(o.isMesh&&o.name==='heels'){const ms=[].concat(o.material);ms.forEach(m=>{m.polygonOffset=true;m.polygonOffsetFactor=window.__PO*-4;m.polygonOffsetUnits=window.__PO*-40})}}));
  G.forEach(K=>{S.add(K.root);K.root.visible=true});S.background=new THREE.Color(0x303034);R.setPixelRatio(2);R.setSize(C,C);R.domElement.style.position='fixed';R.domElement.style.left='0';R.domElement.style.top='0';
  await new Promise(r=>setTimeout(r,2500));window.__G=G;window.__cam=new THREE.OrthographicCamera(-1,1,1,-1,.1,200)},C);
 for(let i=0;i<3;i++)for(const [n,ry] of [['front',0],['oblique',-0.7],['side',-Math.PI/2]]){
