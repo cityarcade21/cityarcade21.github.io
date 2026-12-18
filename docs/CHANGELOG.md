@@ -1695,6 +1695,12 @@
 - 배포 0.543: 페이블34 practical-brahmagupta a8da003 (흰 비키니 탑+검정 와이드 팬츠 bikiniwide 옷 전체 삭제)
 - 배포 0.544: 유진3 yujin 10eb6ce (도구·설정만), 몸채우기1 great-davinci 00d9a66 (게임 몸 8개 발목 아래 채움, 화면은 같음), 페이블34 practical-brahmagupta 36cb1e7 (CLAUDE.md 페이블35)
 - 배포 0.545: 미도리17 sleepy-hopper 36154c6 (댄스 미도리 머리 긴 머리 하나로 원복, 새 머리 10가지 모델 파일 게임 미연결)
+- 2026-12-18 룸1009옷끌어올리기2: 치마 걷어 올리기를 미도리 승무원·정장 치마, 메이 간호사복 치마(uni_nC), 베스 정장 치마에도. 수건·잠옷 제외
 - 배포 0.546: 룸1009옷끌어올리기2 confident-cori 6c7706d (Room1009 엉덩이 내밀기에서 치마 걷어 올리기: 케이 치마 7종·베스 정장 치마)
+- 2026-12-18 몸표준화4: 표준 치수표에 유진(155cm, 약 37kg, 30.2-20.9-20.2-34.2인치) 넣음. 6명 정면 한 장(유진은 베스 오른쪽)을 스크래치에서 보냄. main 0.543 합침
+- 2026-12-18 몸표준화4: 유진 맨몸 모델 chars/yujin/yujin_game.json(유진 브랜치 3125ca7로 만듦, 웨이브 보브)을 넣고 body_size.py PEOPLE 표에 유진 넣음(사용자 선택 2). 게임에는 안 씀
+- 2026-12-18 룸1009호13: 케이 재기(body_size.py)·표준 맨몸 사진(body_shot/prep.py)이 게임 몸에 채운 발(feetIdx)을 쓰게 함, foot_bare.json·kay_foot_fix.py 삭제(케이 44kg로 다시 잼)
 - 2026-12-18 댄스 자동진행: RANDOM으로 시작하면 90초 제한 없이 BACK까지 계속, 2초 뒤 TURN → 돌고 2초 뒤 NEXT 자동 반복, NEXT·TURN 사이 HOLD 버튼(켜면 멈추고 지금 춤 반복, 다시 누르면 이어서). dance/index.html AUTO·autoTick·LIM
+- 배포 0.547: 댄스 dance-auto 74394f38 (RANDOM 모드 시간 제한 없음, TURN·NEXT 자동 반복, HOLD 버튼)
+- 배포 0.548: deploy-bundle-1218 d4628529 + confident-cori 64fe0b5 (Room1009 치마 걷어 올리기 미도리 승무원·정장·메이 간호사복, 유진 맨몸 모델·도구, 케이 맨발 정리)
 - 2026-12-18 댄스 큰 가로 화면(가로 700px 이상·가로가 더 긴 화면): 점수판·NEXT/HOLD/TURN을 왼쪽 세로 막대로(인물 안 가리게). 휴대폰 세로는 그대로
