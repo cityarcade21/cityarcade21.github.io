@@ -1,3 +1,4 @@
+# ※ chk8.py·mz.py·gap.py와 tools/bess_bust_fit.py·bess_size_fit.py·bess_bust36.py는 2026-12-18 지움(재기는 tools/body_size.py 하나만, 예전 것은 git d271d79). 아래는 기록.
 # 베스 38인치 가슴 점검표 맞춤(2026-12-17 가슴 스킬 3)
 - 바탕: 게임 베스 맨몸(chars/bess/outfits/mh138.json skin + hero_game 머리) → tools/bess_bust_fit.py TB=38(SKIPA=1 MM=skin NUDE=...)
 - chk8.py: 점검표(ideal.md 8번) 재기(위:아래, 윗극 부풂, 꼭지 높이-위팔 가운데, 꼭지 사이, 앞으로, 밑주름-꼭지). mz.py: 둘레(인치, bsf.py 필요)
