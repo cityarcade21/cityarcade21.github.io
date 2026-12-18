@@ -1693,3 +1693,4 @@
 - 배포 0.543: 페이블34 practical-brahmagupta a8da003 (흰 비키니 탑+검정 와이드 팬츠 bikiniwide 옷 전체 삭제)
 - 배포 0.544: 유진3 yujin 10eb6ce (도구·설정만), 몸채우기1 great-davinci 00d9a66 (게임 몸 8개 발목 아래 채움, 화면은 같음), 페이블34 practical-brahmagupta 36cb1e7 (CLAUDE.md 페이블35)
 - 2026-12-19 미도리17: 미도리 킥복싱 옷(kbx)은 카지노에서만 — 댄스 옷 목록에서 뺌, Room1009 기본·?fit=kbx 뺌(기본 승무원복 kal)
+- 2026-12-19 미도리18: Room1009 미도리 목소리 jf_alpha → af_jessica(사용자 선택 M), sfx/midori 36개 다시 만듦·안 쓰던 옛 파일 6개 지움, spin_2는 소리만 'Don't blink!'(SAYAS)
