@@ -1682,4 +1682,4 @@
 - 카지노9: 테이블 양 끝을 둥근 말발굽 모양으로(뒤쪽 곧은 띠 없앰)
 - 배포 0.541: 카지노9 funny-pascal 3bd1ecb0 (PC 테이블 화면 넓게, 딜러 쪽 말발굽 홈, PC 홀덤 배치, Shift 뛰기, 시야 끌기 터치 전용)
 - 배포 0.542: 페이블34 practical-brahmagupta 739ca02 (미도리 가슴 케이 모양 B 게임 반영, 33.1-23.1-22.0-37.3인치)
-- 2026-12-18 몸채우기1: tools/body_feet_fill.py(게임 몸 발목 아래 채우기) 만들고 케이 hero_game.json 발 채움(바닥 -8.028), 자기 발 옷 22벌 hide에 몸 발 범위 더함. 운동화 앞으로 발가락이 뚫고 나오는 문제는 사용자 선택 대기
+- 2026-12-18 몸채우기1: 게임 몸 8개(케이 hero_game·메이 may_game·세리나 ember_game·잭 outfits/base·블랙레이·딥다크·네이비스·올드킹)의 잘린 발목 아래를 채움(tools/body_feet_fill.py, 기증 몸 room1009/outfits/base.json). 새 면은 body.feetIdx에 따로 두어 게임 화면은 그대로(운동화 뚫림 없음, 사용자 선택 1), 발바닥은 body.pos 가장 낮은 y. 잭 jack_game.json(양복 속 다리 없음)은 그대로(사용자 선택 1). bess_body_warp.py·witch/kay_outfit.py의 -8.03 등 숫자를 모델에서 읽게 바꿈
