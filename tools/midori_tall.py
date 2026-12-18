@@ -5,7 +5,7 @@ body_fit.py --height 는 몸을 통째로 늘려 머리도 같이 커진다. 이
   ② 목(목 밑~턱 밑)을 dy만큼 늘리고 굵기를 nk배로(목 밑·턱 쪽은 부드럽게 섞음)
 한다. 뼈 머리·꼬리도 같은 변형. TALL 표시가 있으면 건너뜀(다시 돌려도 됨).
 쓰는 법: python3 tools/midori_tall.py <dy 단위> <목 굵기 배수> <입력.json> <출력.json> [h | --more]
-  - h를 안 주면 파일의 마지막 BODYFIT 기록의 k.h. 1단위 ≈ 10.54cm(표준 배율 1.0635 포함)
+  - h를 안 주면 파일의 마지막 BODYFIT 기록의 k.h. 1단위 길이는 tools/body_size.py로 확인
   - 순서: body_fit.py midori --height … --write → 이 도구를 chars/midori/*_game.json + outfits/*.json 전부에 → body_size.py로 키 확인
 """
 import json, sys, os, numpy as np

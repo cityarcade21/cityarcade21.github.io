@@ -29,7 +29,7 @@ for name,w in (json.load(open(sys.argv[3]))['targets'] if sys.argv[3].endswith('
     for line in gzip.open(MP+'/targets/'+name+'.target.gz','rt'):
         t=line.split()
         if len(t)==4 and not line.startswith('#'): idx.append(int(t[0])); d.append([float(x) for x in t[1:]])
-    D[np.array(idx)]+=w*np.array(d)
+    if idx: D[np.array(idx)]+=w*np.array(d)   # 빈 조절값(기본 몸과 같음)은 건너뜀
 P2=P+D[SRC]*s
 m['pos']=P2.tolist(); m.pop('n',None)
 json.dump(M,open(sys.argv[2],'w')); print('scale',round(s,3),'moved max',round(float(np.abs(D[SRC]*s).max()),3))
