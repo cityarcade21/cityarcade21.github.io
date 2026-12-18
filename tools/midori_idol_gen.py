@@ -269,7 +269,7 @@ def _():
 @part(9403)
 def _():
   import subprocess
-  subprocess.run([sys.executable,'-I',os.path.join(os.path.dirname(os.path.abspath(__file__)),'midori_kbx_shorts.py'),MP,CL],env={**os.environ,'NM':'9403','TOP':'2.6','BOT':'-1.25','OFF':'.07','FL':'.2'},check=True)
+  subprocess.run([sys.executable,'-I',os.path.join(os.path.dirname(os.path.abspath(__file__)),'midori_kbx_shorts.py'),MP,CL],env={**os.environ,'NM':'9403','TOP':'2.6','BOT':'-1.1','OFF':'.06','FL':'.12'},check=True)
 @part(9404)
 def _():shell('idolD_boots',9404,legsel(-8.5,-3.0),.05,legu(-8.2,-3.0),cut=legcut(-8.5,-3.0),smooth=14,delin=.1)
 

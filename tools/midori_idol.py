@@ -116,8 +116,23 @@ ep=np.ones((256,256,3))*GOLD+rnd.normal(0,6,(256,256,1));ep[:,::16]=[170,130,50]
 OUTF['idol_d']=[piece(9402,'idolD_jacket.jpg'),piece(9405,glitter(GOLD,'idolD_trim.jpg',S=256,dens=.05,amp=45)),
                 piece(9406,'idolD_epaulet.jpg'),piece(9403,'idolD_shorts.jpg'),piece(9404,boots('idolD_boots.jpg',GOLD,top=[245,215,120],sheen=40))]
 
+def wsmooth(me,IT=25,band=None):
+  """뼈 무게를 천 이웃끼리 고르게(반바지 가랑이: 허벅지↔골반 무게가 1칸 만에 바뀌어 쪼그리면 구김·톱니가 생김)"""
+  P=np.array(me['pos'],float);n=len(P);SI=np.array(me['skinIndex']).reshape(n,4);SW=np.array(me['skinWeight']).reshape(n,4);NB=len(_BN)
+  W=np.zeros((n,NB));np.add.at(W,(np.repeat(np.arange(n),4),SI.ravel()),SW.ravel())
+  _,gid=np.unique(np.round(P,4),axis=0,return_inverse=True);gid=gid.ravel();G=gid.max()+1;WG=np.zeros((G,NB));np.add.at(WG,gid,W);WG/=np.bincount(gid,minlength=G)[:,None]
+  I=gid[np.array(me['idx']).reshape(-1,3)];nb=[set() for _ in range(G)]
+  for f in I:
+    for k in range(3):
+      if f[k]!=f[k-1]:nb[f[k]].add(f[k-1]);nb[f[k-1]].add(f[k])
+  PG=np.zeros((G,3));PG[gid]=P;sel=[g for g in range(G) if nb[g] and (band is None or band(PG[g]))];NBL=[list(nb[g]) for g in sel];sel=np.array(sel)
+  for it in range(IT):WG[sel]=.5*WG[sel]+.5*np.array([WG[l].mean(0) for l in NBL])
+  W=WG[gid];o=np.argsort(-W,1)[:,:4];w=np.take_along_axis(W,o,1);w/=w.sum(1,keepdims=True)+1e-9
+  me['skinIndex']=o.ravel().tolist();me['skinWeight']=np.round(w,3).ravel().tolist()
+WS={'idol_c':[2],'idol_d':[3]}   # 반바지
 DR={'idol_a':[(1,[]),(3,[])],'idol_b':[(0,[]),(2,[]),(3,[])],'idol_c':[(1,[]),(2,[]),(3,[]),(4,[])],'idol_d':[(0,[1,2]),(3,[]),(4,[])]}   # 2026-12-18 사용자 "매끄럽지않은부분 다듬기": 부츠·양말·반바지·망사도   # 드레이프할 조각 번호, 같이 옮길 테두리 조각
 for sid,L in OUTF.items():
+  for k in WS.get(sid,[]):wsmooth(L[k][0])
   for k,fl in DR.get(sid,[]):drape(L[k][0],followers=[L[j][0] for j in fl])
 K=json.load(open('chars/midori/outfits/kbx.json'))
 for sid,L in OUTF.items():
