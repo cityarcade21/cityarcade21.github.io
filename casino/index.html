@@ -53,7 +53,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d0a14;color:#fff;fon
 /* table */
 #table{position:fixed;inset:0;z-index:10;display:none;background:linear-gradient(to bottom,#0006,#0003 40%,#000a 75%,#000d);overflow:hidden}
 #arc{display:none}
-@media (min-aspect-ratio:1/1){#table{left:calc(50% - 260px);right:calc(50% - 260px);box-shadow:0 0 0 100vmax #0006;overflow:visible}}
+@media (min-aspect-ratio:1/1){#table{left:calc(50% - 330px);right:calc(50% - 330px);overflow:visible;background:linear-gradient(to bottom,#0000 55%,#0009)}}/* PC: wide 3D view, controls centered (option A, 2026-12-17) */
 .lbl{position:absolute;left:0;right:0;text-align:center;font:800 13px Inter;letter-spacing:.05em}
 .tot{display:inline-block;background:#000a;border-radius:10px;padding:2px 9px;margin-left:5px;color:#ffd24a;min-width:30px;text-align:center}
 .hand{position:absolute;left:0;right:0;height:96px;display:flex;justify-content:center}
@@ -93,7 +93,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d0a14;color:#fff;fon
 #bubble,.bbl{position:absolute;left:20px;right:20px;bottom:calc(92px + env(safe-area-inset-bottom));background:#0008;border-radius:14px;padding:10px 14px;font:700 14px Inter;opacity:0;transition:opacity .3s}
 #result{position:absolute;left:0;right:0;top:calc(60% + 118px);text-align:center;font:30px Bungee;color:#ffd24a;text-shadow:0 0 16px #000,0 3px 0 #000;display:none;pointer-events:none}
 #bac{position:fixed;inset:0;z-index:10;display:none;background:linear-gradient(to bottom,#0006,#0002 40%,#0008 75%,#000d);overflow:hidden}
-@media (min-aspect-ratio:1/1){#bac{left:calc(50% - 260px);right:calc(50% - 260px);box-shadow:0 0 0 100vmax #0006;overflow:visible}}
+@media (min-aspect-ratio:1/1){#bac{left:calc(50% - 330px);right:calc(50% - 330px);overflow:visible;background:linear-gradient(to bottom,#0000 55%,#0009)}}
 #road{position:absolute;left:14px;right:14px;top:calc(62px + env(safe-area-inset-top));height:42px;background:#0006;border-radius:10px;padding:5px 8px;display:grid;grid-template-rows:repeat(2,14px);grid-auto-flow:column;grid-auto-columns:14px;gap:4px;overflow:hidden}
 #road i{border-radius:50%;border:3px solid;display:block}
 #road i.p{border-color:#29a9ff}#road i.b{border-color:#ff3d5a}#road i.t{border-color:#3ddc84}
@@ -145,7 +145,8 @@ body.fp #bHands{top:38%}
 @media (min-aspect-ratio:1/1) and (max-height:500px){#barSay{top:52px}#barK{bottom:130px}#barPanel{padding:8px 10px calc(8px + env(safe-area-inset-bottom))}#barTtl{display:none}#barTalk{flex-direction:row}#barTalk button{flex:1;padding:7px 8px;font-size:12px}#barMenu{grid-template-columns:repeat(6,1fr)}#barMenu button i{font-size:18px;line-height:22px}#barSwap{padding:8px 0;margin-top:6px}}
 /* hold'em (2026-12-06 user choice: layout B, docs/mockups/casino_holdem.png) */
 #hold{position:fixed;inset:0;z-index:10;display:none;background:linear-gradient(to bottom,#0007,#0002 30%,#0003 45%,#0009 70%,#000d);overflow:hidden}
-@media (min-aspect-ratio:1/1){#hold{left:calc(50% - 260px);right:calc(50% - 260px);box-shadow:0 0 0 100vmax #0006;overflow:visible}}
+@media (min-aspect-ratio:1/1){#hold{left:calc(50% - 330px);right:calc(50% - 330px);overflow:visible;background:linear-gradient(to bottom,#0000 55%,#0009)}}
+@media (min-aspect-ratio:1/1) and (min-height:501px){#hTags{left:calc(330px - 50vw + 16px)!important;right:calc(330px - 50vw + 16px)!important;top:auto!important;bottom:150px}#hBlinds{display:none}}
 #hBlinds{position:absolute;left:0;right:0;top:calc(62px + env(safe-area-inset-top));text-align:center;font:800 11px Inter;color:#fff8;letter-spacing:2px}
 #hTags{position:absolute;left:8px;right:8px;top:calc(82px + env(safe-area-inset-top));display:flex;justify-content:space-between;gap:6px}
 .htag{position:relative;flex:0 0 31%;background:#000b;border:2px solid #fff3;border-radius:10px;padding:4px 4px 5px;text-align:center;transition:box-shadow .2s,border-color .2s,opacity .2s}
@@ -456,11 +457,13 @@ let tableOpen=false;// Kay is seated at a table
 const tables=[];
 function table(x,z,name,open,dealer,stools){
  const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
- const rim=new THREE.Mesh(new THREE.CylinderGeometry(2.6,2.6,.14,32,1,false,-Math.PI/2,Math.PI),L(0x4a2a10));rim.position.y=.86;g.add(rim);
- const felt=new THREE.Mesh(new THREE.CylinderGeometry(2.4,2.4,.06,32,1,false,-Math.PI/2,Math.PI),L(open?0x0e7a4e:0x0b5a3a));felt.position.y=.95;g.add(felt);
- B(5.2,.14,.3,L(0x4a2a10),0,.86,-.05,g);
+ // half-round table with a round cut-out on the dealer side so the dealer stands closer (2026-12-17 user request)
+ const NR=.62,half=(R,r,h,y,c)=>{const sh=new THREE.Shape();sh.moveTo(-R,0);sh.absarc(0,0,R,Math.PI,2*Math.PI,false);sh.lineTo(r,0);sh.absarc(0,0,r,0,-Math.PI,true);sh.lineTo(-R,0);
+  const ge=new THREE.ExtrudeGeometry(sh,{depth:h,bevelEnabled:false,curveSegments:24});ge.rotateX(-Math.PI/2);const m=new THREE.Mesh(ge,L(c));m.position.y=y;g.add(m);return m};
+ half(2.6,NR,.14,.79,0x4a2a10);half(2.4,NR+.2,.06,.92,open?0x0e7a4e:0x0b5a3a);
+ for(const sx of[-1,1])B(2.6-NR,.14,.3,L(0x4a2a10),sx*(2.6+NR)/2,.86,-.05,g);
  const base=new THREE.Mesh(new THREE.CylinderGeometry(.5,.7,.8,12),L(0x2a1a0c));base.position.set(0,.4,.9);g.add(base);
- if(open){let d;if(dealer&&dealer.ch){d=makeKay(scene,{ch:dealer.ch});FIGS.push(d);g.dealer=d}else d=figure(...(dealer||['Female_Adult_13_dealer2','f']));scene.remove(d);d.position.set(0,0,-.6);g.add(d);
+ if(open){let d;if(dealer&&dealer.ch){d=makeKay(scene,{ch:dealer.ch});FIGS.push(d);g.dealer=d}else d=figure(...(dealer||['Female_Adult_13_dealer2','f']));scene.remove(d);d.position.set(0,0,.05);g.add(d);
   // stools
   for(const a of stools||[-.5,0,.5]){const s=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.08,12),L(0xd0102a));s.position.set(Math.sin(a)*3.1,.55,Math.cos(a)*3.1);g.add(s);const p=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.55,6),goldM);p.position.set(Math.sin(a)*3.1,.275,Math.cos(a)*3.1);g.add(p)}}
  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:texText(name,open?'#ffd24a':'#999999','56px Bungee',640,100,open?10:0),transparent:true}));
@@ -914,10 +917,11 @@ let CUR={kind:'bj',T:BJ_TABLE,ov:'table',seat:'seat',bub:['gbubL','gbubR']};
 function stepTable(dt){erOff();FIGS.forEach(f=>{if(f.mixer&&f.visible)f.mixer.update(dt)});stepGuests(dt);
  const k=innerWidth>innerHeight?.72:1,T=CUR.T;// wide screens: closer so the seats spread out
  if(CUR.kind==='bar'){if(FP){cam.position.set(0,1.32,-17.05);cam.lookAt(0,1.45,-19.6)}else{cam.position.set(0,1.3+1.8*k,-12.9-1.2*(1-k));cam.lookAt(0,.95,-19.6)}cam.updateMatrixWorld();return}
- if(CUR.kind==='hold'){const a=HOLD_A[KSEAT];// tags sit in a fixed row at the top, nothing to project
+ if(!FP&&innerWidth>innerHeight&&CUR.kind!=='bar'){cam.position.set(T.x,1.95,T.z+4.7);cam.lookAt(T.x,1.05,T.z-.4);cam.updateMatrixWorld();if(CUR.kind==='hold')return}// PC: back and low, the dealer's whole body above the table (option A, 2026-12-17)
+ else if(CUR.kind==='hold'){const a=HOLD_A[KSEAT];// tags sit in a fixed row at the top, nothing to project
   if(FP){cam.position.set(T.x+Math.sin(a)*2.95,1.3,T.z+Math.cos(a)*2.95);cam.lookAt(T.x,.5,T.z-.3)}
   else{cam.position.set(T.x+.5,.2+5.2*k,T.z+2.6+4.8*k);cam.lookAt(T.x+.2,.2,T.z+1.6-(1-k)*1.6)}cam.updateMatrixWorld();return}
- if(FP){cam.position.set(T.x,1.3,T.z+2.95);cam.lookAt(T.x,.5,T.z+.3)}// Kay's eyes on the stool
+ if(innerWidth>innerHeight&&!FP){}else if(FP){cam.position.set(T.x,1.3,T.z+2.95);cam.lookAt(T.x,.5,T.z+.3)}// Kay's eyes on the stool
  else{cam.position.set(T.x,.2+5.2*k,T.z+2.4+4.8*k);cam.lookAt(T.x,.2,T.z+2.4-(1-k)*1.6)}cam.updateMatrixWorld();
  // guest name tags and speech bubbles sit just above each 3D guest's head
  const tb=$(CUR.ov),W=tb.clientWidth,Hh=tb.clientHeight,ox=tb.getBoundingClientRect().left;// name tags may sit outside the centered column
