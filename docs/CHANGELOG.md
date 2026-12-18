@@ -1748,3 +1748,4 @@
 - 배포 0.569: 댄스 dance-auto 4b19f714 (고장 수정: 댄스 MIDORI LOADING 멈춤, pickFit fit:null)
 - 배포 0.570: 페이블35 yujin-eye 081cc203 (유진 눈 감는 표정 고침, mouth.js mo.cover)
 - 2026-12-19 CLAUDE.md 지난 세션 이력·사연을 docs/decisions.md로 옮김(사용량 줄이기, 규칙은 그대로)
+- 2026-12-19 배포: 페이블35 fable36-handoff 9d655348 (CLAUDE.md 페이블 세션 → 페이블36, HANDOFF 인수인계, 게임 파일 변화 없음)
