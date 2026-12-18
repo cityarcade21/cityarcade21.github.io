@@ -1692,3 +1692,4 @@
 - 2026-12-18 페이블34: CLAUDE.md 페이블 세션 안내를 페이블35로 고침(사용자 선택)
 - 배포 0.543: 페이블34 practical-brahmagupta a8da003 (흰 비키니 탑+검정 와이드 팬츠 bikiniwide 옷 전체 삭제)
 - 배포 0.544: 유진3 yujin 10eb6ce (도구·설정만), 몸채우기1 great-davinci 00d9a66 (게임 몸 8개 발목 아래 채움, 화면은 같음), 페이블34 practical-brahmagupta 36cb1e7 (CLAUDE.md 페이블35)
+- 배포 0.545: 미도리17 sleepy-hopper 36154c6 (댄스 미도리 머리 긴 머리 하나로 원복, 새 머리 10가지 모델 파일 게임 미연결)
