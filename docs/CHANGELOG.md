@@ -1702,3 +1702,4 @@
 - 2026-12-18 룸1009호13: 케이 재기(body_size.py)·표준 맨몸 사진(body_shot/prep.py)이 게임 몸에 채운 발(feetIdx)을 쓰게 함, foot_bare.json·kay_foot_fix.py 삭제(케이 44kg로 다시 잼)
 - 2026-12-18 댄스 자동진행: RANDOM으로 시작하면 90초 제한 없이 BACK까지 계속, 2초 뒤 TURN → 돌고 2초 뒤 NEXT 자동 반복, NEXT·TURN 사이 HOLD 버튼(켜면 멈추고 지금 춤 반복, 다시 누르면 이어서). dance/index.html AUTO·autoTick·LIM
 - 배포 0.547: 댄스 dance-auto 74394f38 (RANDOM 모드 시간 제한 없음, TURN·NEXT 자동 반복, HOLD 버튼)
+- 배포 0.548: deploy-bundle-1218 d4628529 + confident-cori 64fe0b5 (Room1009 치마 걷어 올리기 미도리 승무원·정장·메이 간호사복, 유진 맨몸 모델·도구, 케이 맨발 정리)
