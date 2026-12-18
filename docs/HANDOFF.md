@@ -12,7 +12,7 @@
 
 ## 가슴 스킬 4: 미도리 가슴 '케이 모양 B' 확정 (2026-12-18 21:15)
 - 브랜치 claude/practical-brahmagupta-bjxhtl 91fc5895(main 0.535 합침). 사용자 선택 B = `tools/characters/makehuman/midori/settings/bust_kay_B.json`: kmorph.py(몸통 체중 .15·어깨 좁힘 .5·밑가슴 +.3·허리 -.45) → `tools/midori_kay_bust.py <tmp> <출력> 0.9`(케이 가슴 솟은 살 ×0.9). 33.1-23.1-22.0-37.3인치, 꼭지 사이 16.9cm, 169cm
-- **게임 반영 아직 안 함**: 페이블33(session_01Cejgd9wVh9n7jEbcP1XAXo)에 넘기려 했으나 세션이 꺼져 있어 실패. 할 일: 모델 9개 body(모두 14,517점)에 두 단계 + 법선 다시, 어깨 바뀜 → 뼈 다시(bone_check.py), 옷 43벌(bust_game_outfit_move.py 방식), body_sizes.md, 세 화면 확인 후 배포 요청
+- **게임 반영은 페이블34(session_01CejgdAFmXkR8VEVZMPnvVS, 사용자 요청으로 새로 엶)에 넘김**, git fetch로 확인. 처음엔 페이블33(session_01Cejgd9wVh9n7jEbcP1XAXo)에 넘기려 했으나 세션이 꺼져 있어 실패. 할 일: 모델 9개 body(모두 14,517점)에 두 단계 + 법선 다시, 어깨 바뀜 → 뼈 다시(bone_check.py), 옷 43벌(bust_game_outfit_move.py 방식), body_sizes.md, 세 화면 확인 후 배포 요청
 
 ## 미도리 169cm·가슴 모양 (몸표준화3, 2026-12-18 20:15)
 - 브랜치 `claude/body-std-1` 3ddf5c7: 미도리 키 169.0cm(둘레 32.7-22.3-21.7-36.8 유지, 약 51kg), 머리 원래 크기, 목 +2cm·케이 굵기(`tools/midori_tall.py`, 사용자 확정), 피부 그림 B·C 중간 밝기(사용자 선택), 미도리15 새 얼굴 D 합침. **배포 요청 안 함** — 옷 입힌 모습·게임 화면(댄스·Room1009·카지노) 확인 전
