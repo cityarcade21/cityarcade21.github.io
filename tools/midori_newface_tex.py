@@ -1,5 +1,6 @@
 # 미도리 새 얼굴 그림(2026-12-18 미도리15, 사용자 "완전히 다른 얼굴로 아이라인 시커멓게 칠한거만 가져오지말고")
-# python3 -I tools/midori_newface_tex.py <후보 A|B|C|D> <저장 꼬리표, 예: _nfA (시안) 또는 '' (진짜 파일 덮어쓰기)> [바탕 body.jpg 이름, 기본 body.jpg]
+# python3 -I tools/midori_newface_tex.py <후보 A|B|C|D> <저장 꼬리표, 예: _nfA (시안) 또는 '' (진짜 파일 덮어쓰기)> [바탕 body.jpg 이름, 기본 body.jpg] [only]
+# 2026-12-18 사용자 D 확정 → 적용함: D '' body.jpg 한 번 + D '' body_up.jpg only 한 번. 다시 돌리지 말 것(화장이 또 덮이고 속눈썹이 더 옅어짐)
 # ① 얼굴 피부: 지금 그림은 눈가 검은 아이라인·짙은 눈화장·빨간 입술·진한 볼터치 → 케이 맨얼굴 피부(같은 MakeHuman uv)를 미도리 피부색에 맞춰 얼굴 자리에 덮음
 # ② 후보마다 입술색·볼터치 ③ 속눈썹(옅고 가늘게·갈색) ④ 눈썹 색 ⑤ 눈동자 색
 import sys,os,colorsys,numpy as np
@@ -48,6 +49,7 @@ for cy in(455,605):
     bm=np.exp(-(((xx-915)/38)**2+((yy-cy)/32)**2));bm*=face
     o=o*(1-bm[...,None]*P['ba'])+np.array(P['blush'])*bm[...,None]*P['ba']
 Image.fromarray(np.clip(o,0,255).astype(np.uint8)).save(M+BASE.replace('.jpg',TAG+'.jpg'),quality=92)
+if len(sys.argv)>4:print('몸 그림만',BASE);sys.exit()   # 넷째 값(아무거나): 속눈썹·눈썹·눈동자는 건너뜀(두 번 처리 막기)
 # 속눈썹: 색을 갈색으로, 알파를 옅게(가늘어 보이게 알파 문턱도 올림)
 L=np.asarray(Image.open(M+'lashes.png').convert('RGBA')).astype(np.float32)
 al=L[...,3]/255;al=np.clip((al-.25)/.75,0,1)*P['lash'];L[...,:3]=P['lc'];L[...,3]=al*255

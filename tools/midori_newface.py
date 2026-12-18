@@ -1,5 +1,6 @@
 # 미도리 얼굴 통째로 바꾸기(2026-12-18 미도리15, 사용자 "도저히 안되겠어서 얼굴변경").
 # 볼 꺼짐은 예전 낮은 면 게임 몸 얼굴(손질 여러 번)에서 온 것 → 얼굴을 MakeHuman 원래 촘촘한 얼굴(새 얼굴 조절값)로 새로 만들어 붙임.
+# 2026-12-18 사용자 D 확정 → chars/midori/의 _game.json 9개(midori·brasuit·kal·kbx·officer·suit·turtleneck·midori_up1·up2)에 한 번씩 적용함. 다시 돌리지 말 것
 # python3 -I tools/midori_newface.py <mpfb/data> <후보 A|B|C|D> <입력 _game.json> <저장 .json>
 #   얼굴 점: 게임 몸 점 uv → MakeHuman 점 번호. 기존 몸 얼굴 자리에 맞춰(닮음 변환) 새 얼굴을 놓고 턱 밑~목에서 섞음
 #   눈·눈썹·속눈썹·머리카락: 가까운 몸 점의 이동을 거리 무게로 따라감. 몸 법선은 바뀐 점만 다시 계산. 표정 morph(차이값)는 그대로

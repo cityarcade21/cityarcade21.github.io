@@ -19,7 +19,7 @@ const JIG={K:170,C:9,max:.0315,acc:.2,amax:6,walk:.6};
 let MP=null;
 // 카지노 K 옷(2026-12-06 사용자 선택 1·1, 시안 docs/mockups/casino_kay_outfits.jpg): 티+반바지·목폴라·칵테일 드레스·장교 군복 4모양 중 무작위, 색도 무작위.
 // ?fit=<id>면 그 옷, 'tee'면 티+반바지. 오프숄더·후드 등 다른 본편 옷은 쓰지 않는다
-const FIT_SHAPES=['tee','turtleneck','cocktail','officer','longtee','bunny','kal','brasuit','bikiniwide'];   // brasuit·bikiniwide 2026-12-10   // kal 승무원 유니폼(하이힐, 앉기용 치마) 2026-12-08   // bunny 바니걸(카지노 전용 casinoOnly, 하이힐 heel) 2026-12-07   // longtee 목폴라 반팔 롱드레스(옆트임 게임용) 2026-12-07 사용자 추가
+const FIT_SHAPES=['tee','turtleneck','cocktail','officer','longtee','bunny','kal','brasuit'];   // brasuit 2026-12-10 (bikiniwide는 2026-12-18 사용자 요청으로 전체 삭제)   // kal 승무원 유니폼(하이힐, 앉기용 치마) 2026-12-08   // bunny 바니걸(카지노 전용 casinoOnly, 하이힐 heel) 2026-12-07   // longtee 목폴라 반팔 롱드레스(옆트임 게임용) 2026-12-07 사용자 추가
 function fit(dir,J,want0){const want=want0||(J?null:new URLSearchParams(location.search).get('fit'));
  return fetch(dir+'outfits/list.json').then(r=>r.json()).then(Ls=>{Ls=Ls.filter(o=>J?o.id!=='bare_01':FIT_SHAPES.includes(o.shape));   /* 잭은 웃통 벗은 옷만 빼고 전부 무작위(2026-12-11 사용자 선택) */let it=want&&Ls.find(o=>o.id===want);
   if(!it){const sh=[...new Set(Ls.map(o=>o.shape))],s1=sh[Math.random()*sh.length|0],c=Ls.filter(o=>o.shape===s1);it=c[Math.random()*c.length|0]}
@@ -68,7 +68,7 @@ function model(ch,want){ch=ch||'kay';const J=ch==='jack',PX=ch==='pixie',BR=!!ON
    if(m.col){const c=[];for(const v of m.col)c.push(v,v,v);g.setAttribute('color',new T.Float32BufferAttribute(c,3));mat.vertexColors=true}
    M.G.push({g,mat,order:m.order||0,cross:m.cross,mo:m.morph||null})}})))}
 function inst(M,g){
- const root=new T.Group(),g2=new T.Group();const sc=KC.sc*(M.ch==='midori'?1.0635:M.ch==='maypark'?1.013:1);/* 2026-12-18 몸 표준: 미도리 161cm(예전 .969) *//* 메이 1.013배 = Room1009와 같음(케이와 6cm 차이, 2026-12-18 메이7) */g2.scale.setScalar(sc);   // 미도리 키 96.9%(정강이 줄인 뒤 162cm, 미도리9)
+ const root=new T.Group(),g2=new T.Group();const sc=KC.sc;g2.scale.setScalar(sc);   // 인물 크기는 모델 파일 그대로(배율 없음, 2026-12-18 사용자 "배율 다 삭제")
  let mn=1e9;for(const m of M.meshes)for(const q of m.pos)if(q[1]<mn)mn=q[1];g2.position.y=-mn*sc+.01+(M.heel?M.heel.lift*10*sc:0);root.add(g2);   /* heel.lift: Room1009 단위(몸 0.1배) → 몸 단위 ×10 */
  const bones=[],B={},BD={};
  for(const bd of M.bones){const bn=new T.Bone();bn.name=bd.name;BD[bd.name]=bd;const ph=bd.parent?BD[bd.parent].head:[0,0,0];bn.position.set(bd.head[0]-ph[0],bd.head[1]-ph[1],bd.head[2]-ph[2]);(bd.parent?B[bd.parent]:g2).add(bn);B[bd.name]=bn;bones.push(bn)}
