@@ -1607,3 +1607,5 @@
 - 2026-12-18 미도리 가슴 B(사용자 선택, A~D 시안): MakeHuman 조절값 female-young-averagemuscle-averageweight-maxcup-maxfirmness .25 + breast-point-incr .3을 kmorph.py로 얹음(앞으로 4.7→6.2cm, 161cm 기준 가슴 31.1→32.6인치). 게임 모델 7개(under 빼고)·옷 31벌은 bust_game_outfit_move.py 방식으로 옮기고(몸은 새 몸 그대로), 승무원·정장·장교·브라수트 셔츠 비침은 tools/layer_under.py로 넣음. 다시 돌리지 말 것
 - 2026-12-18 몸표준화1: 몸 치수 표준 도구 tools/body_size.py 하나로 통일(다른 재는 도구 8개 지움), 표준 치수표 docs/body_sizes.md, 표준 맨몸 사진 tools/body_shot/. 케이 키 157→164cm(발 빠진 채 쟀었음)
 - 2026-12-18 몸표준화1: 미도리 표준 키 161cm(배율 1.0635, 게임은 아직 0.969), 케이·세리나·베스 맨몸 살(mh140) 샅 구멍 메움 tools/body_crotch_fill.py
+
+- 2026-12-18 몸표준화2(배포 전, 브랜치 claude/body-std-1): 몸 치수 맞춤 도구 body_fit.py, 다섯 명 목표 치수 적용, 세리나 맨몸 얼룩 고침, 케이 맨발 파일, 가슴 모양 도구 bust_ideal.py(시안만)
