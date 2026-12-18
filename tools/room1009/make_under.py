@@ -48,3 +48,31 @@ AP = apex(P); YLO, YHI = np.array(tn['pos'], float).reshape(-1, 3)[tv, 1].min() 
 keep = miss & (gw(I, W, Fa, bn, ARM) < .5) & (cy > YLO) & (cy < YHI)
 order = np.where(keep)[0][np.argsort(cy[keep])]
 save('chars/midori/turtleneck_under.json', {'apex': AP, 'always': 0, 'hide': [], 'meshes': [pack(P, UV, N, Fa, I, W, order, True)]})
+
+# ── 베스 정장 치마(2026-12-18 룸1009옷끌어올리기2, 엉덩이 내밀기에서 치마 걷어 올리기): 롱티판과 같은 방법(촘촘한 살 mh140 skin, 다리는 낮은 면 몸을 숨기고 바꿔 그림)
+G = json.load(open('chars/bess/suit_game.json')); bn = [b['name'] for b in G['bones']]
+S = json.load(open('chars/bess/outfits/mh140.json')); sk = next(m for m in S['meshes'] if m['name'] == 'skin')
+P, UV, F, I, W = arrs(sk); N = normals(P, F); cy = P[F][:, :, 1].mean(1)
+bP, _, bF, bI, bW = arrs(next(m for m in G['meshes'] if m['name'] == 'body'))
+hid = np.zeros(len(bF), bool); h = S['hide']
+for i in range(0, len(h), 2): hid[h[i]:h[i] + h[i + 1]] = True
+hid = hid[:len(bF)] & (gw(bI, bW, bF, bn, LEG) > .5); ytop = bP[bF[hid]][:, :, 1].max() if hid.any() else -9
+keep = (gw(I, W, F, bn, ARM) < .5) & (cy < 3.5)            # 재킷 뒷자락을 올리는 높이까지
+alw = keep & (gw(I, W, F, bn, LEG) > .5) & (cy < ytop)
+order = np.concatenate([np.where(alw)[0][np.argsort(cy[alw])], np.where(keep & ~alw)[0][np.argsort(cy[keep & ~alw])]])
+hide = []; i = 0
+while i < len(hid):
+    if hid[i]:
+        j = i
+        while j < len(hid) and hid[j]: j += 1
+        hide += [i, j - i]; i = j
+    else: i += 1
+save('chars/bess/suit_under.json', {'apex': apex(P), 'always': int(alw.sum()), 'hide': hide, 'meshes': [pack(P, UV, N, F, I, W, order)]})
+
+# ── 미도리 승무원 치마·정장 치마(2026-12-18 룸1009옷끌어올리기2, 치마 걷어 올리기): 목폴라와 같은 방법(게임 몸에서 빠진 면, src = 몸 점 번호)
+for fn in ('kal', 'suit'):
+    B = json.load(open('chars/midori/%s_game.json' % fn)); bn = [b['name'] for b in B['bones']]
+    P, UV, Fb, I, W = arrs(next(m for m in B['meshes'] if m['name'] == 'body'))
+    N = normals(P, Fa); have = {tuple(f) for f in Fb.tolist()}; miss = np.array([tuple(f) not in have for f in Fa.tolist()])
+    cy = P[Fa][:, :, 1].mean(1); keep = miss & (gw(I, W, Fa, bn, ARM) < .5) & (cy < 3.6)
+    save('chars/midori/%s_under.json' % fn, {'apex': apex(P), 'always': 0, 'hide': [], 'meshes': [pack(P, UV, N, Fa, I, W, np.where(keep)[0][np.argsort(cy[keep])], src=True)]})

@@ -5,9 +5,13 @@ import sys,os,json,subprocess,tempfile,numpy as np
 SRC,TOOL,DST=sys.argv[1:4]; TEX=sys.argv[4] if len(sys.argv)>4 else None
 M=json.load(open(SRC)); bd=[m for m in M['meshes'] if m['name']=='body'][0]; P=np.array(bd['pos'],float).reshape(-1,3)
 Bn={b['name']:b['head'] for b in M['bones']}
-s=(P[:,0]>0.3)&(P[:,0]<1.3)&(P[:,1]>Bn['spine_03'][1])&(P[:,1]<Bn['upperarm_l'][1]); apex=P[s][P[s,2].argmax()][1]
-# 기준점(케이 base.json에서 잰 값): 발 -8.03, 골반 1.18, 가슴 꼭대기 4.21, 어깨(위팔) 5.30, 머리 끝 8.41
-src=[P[:,1].min(),Bn['pelvis'][1],apex,Bn['upperarm_l'][1],P[:,1].max()]; dst=[-8.03,1.18,4.21,5.30,8.41]
+def marks(M):
+    """기준 높이: 발바닥, 골반, 가슴 꼭대기, 어깨(위팔), 머리 끝(2026-12-18 몸채우기1: 숫자를 적어 두지 않고 모델에서 잼)"""
+    bd=[m for m in M['meshes'] if m['name']=='body'][0]; P=np.array(bd['pos'],float).reshape(-1,3); Bn={b['name']:b['head'] for b in M['bones']}
+    s=(P[:,0]>0.3)&(P[:,0]<1.3)&(P[:,1]>Bn['spine_03'][1])&(P[:,1]<Bn['upperarm_l'][1]); apex=P[s][P[s,2].argmax()][1]
+    return [P[:,1].min(),Bn['pelvis'][1],apex,Bn['upperarm_l'][1],P[:,1].max()]
+ROOT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../../..')
+src=marks(M); dst=marks(json.load(open(os.path.join(ROOT,'room1009/outfits/base.json'))))   # 케이 몸(발까지 있는 촘촘한 몸)
 fw=lambda y: np.interp(y,src,dst,left=None,right=None); bw=lambda y: np.interp(y,dst,src)
 K=json.loads(json.dumps(M))
 for m in K['meshes']:

@@ -1640,6 +1640,8 @@
 - (0.530) 2026-12-18 배포(미도리14 5804ba7 + 어려운 일 32 566e141): 댄스 미도리 아이돌 의상 4벌·기본 옷 아이돌 B·C·D 무작위·고르기 화면 기본 얼굴 C(화난 얼굴 고장 수정)·올림머리 모델 2개(연결 전), 사진 도구 메이 어깨 acl
 - 2026-12-18 규칙: 어려운 일은 '어려운 일' 세션이 아니라 페이블 세션(페이블33, 사용자 지정)에 넘김(사용자 요청, CLAUDE.md 모델 배정 줄)
 - (0.531) 2026-12-18 배포(미도리14 a93b800: Room1009·카지노 미도리 모델 6개 기본 얼굴 C)
+- 2026-12-18 유진(새 인물) 3D 후보: tools/characters/makehuman/yujin/(body.json 얼굴 A+미도리 몸매 155cm, looks.json 머리·옷 12, make_yujin.py·shoot.sh). 사진은 스크래치에서만
+- 2026-12-18 유진3: 유진 머리 R16 웨이브 보브로 확정, 목·어깨 시험용 XT 덧값(make_yujin.py)
 - 메이9(2026-12-18): 메이 새 머리 포니테일(maybare_pony_game.json, 시스템 ponytail01) 이마 머리선 C(둥글게·조금 내림, tools/may_hairline.py). 게임 연결은 아직
 - 2026-12-18 메이 딜러·간호사복 8벌 가슴 한 덩어리(페이블 세션, 메이9가 넘김): 원인 = 조끼 앞 법선이 엉망(앞섶 가장자리 nx .9, 가슴 밑 ±.5) + 가슴 밑 턱·구김 띠. tools/may_unibust.py(앞가슴 겉면을 고르게 한 곡면 + 허리~꼭지 세로 볼록 껍질 → 법선을 그 곡면 것으로, 모양도 그쪽으로, 안 셔츠는 겉옷 밑으로 .06). may_uniform.py·body_fit을 다시 돌리면 이것도 다시 돌릴 것. 남은 흠: 흰 간호사복 nC 가운데 앞섶 솔기가 가늘게 보임
 - 메이9(2026-12-18): 포니테일을 메이 간호사복 머리 무작위에 더함(Room1009 chars/maypark/uni.js, 댄스 mayHair), 쓰지 않는 단발·땋은 머리 후보 지움
@@ -1652,6 +1654,7 @@
 
 - 2026-12-18 몸표준화3: 미도리 키 169cm(둘레 유지, 머리 원래 크기, 목 +2cm·케이 굵기 `tools/midori_tall.py`), 피부 밝게(B·C 중간), 미도리15 새 얼굴 D 합침. 배포 요청 안 함(옷·게임 화면 확인 전, 가슴 모양 시안 중)
 - 2026-12-18 미도리16: 댄스 미도리 머리 긴 머리·A 쪽머리(up1)·B 헝클(up2) 무작위(사용자 선택 1, dance/index.html MIDHAIR)
+- 2026-12-18 미도리16: 미도리 새 머리 그림 시안 A~D(docs/mockups/midori_hair.html), 미도리17에 3D 10개 넘김
 - 배포 0.534: 미도리15·16 sleepy-hopper 7c9e2d69 (미도리 새 얼굴 D, under_game.json 삭제, 댄스 미도리 머리 무작위)
 - 2026-12-18 가슴 스킬 4: 미도리 '모은 물방울' 시안 A~D(tools/midori_bust_drop.py, 베스 확정 방법을 미도리 body에 옮김), 선택 기다림
 - 2026-12-18 가슴 스킬 4: 미도리 시안 3차 — ideal.md 7·8(안쪽 경계 1.5~2cm, 옆으로 밀지 않고 안쪽 비탈만 낮춰 골) midori_bust_drop.py 7번째 인자 MED, 원래 법선을 돈 만큼만 돌림
@@ -1663,6 +1666,8 @@
 - 배포 0.536: 룸1009호13 great-davinci 49141994 (엉덩이 내밀기 두 손 허리·175°, 재킷 벌림 범위 가슴 위로)
 - 2026-12-18 페이블36: Room1009 가슴 모션 옷 끌어올리기를 베스 롱티·미도리 목폴라에도(사용자 선택, 세리나 뺌). 옷 밑 몸 파일 chars/bess/longtee_under.json·chars/midori/turtleneck_under.json(tools/room1009/make_under.py), cloth_open.js ?v=2(V1·BACK·ROLL·CELL·REF), 미도리 목걸이도 같이 올라감
 - 2026-12-18 페이블36: 베스 롱티 끌어올리기는 뺌(사용자 "미도리 올리는 것만 배포, 베스는 원피스 말고 상의만 있는 걸로 다시 시도"), chars/bess/longtee_under.json 삭제. 베스 롱티판 코드는 커밋 fe0f131
+- 2026-12-18 페이블36: 베스 흰 크롭티+베이지 스키니진 한 벌 모델(chars/bess/croptee_game.json·croptee.jpg·croptee_under.json, tools/bess_croptee_bake.py) — Room1009 시험 ?char=bess&fit=croptee로만(무작위 세 벌에는 안 넣음), 가슴 모션 때 윗옷 끌어올림(COPN1.bess_croptee). 사용자 선택 "D 크롭티는 흰색 하의는 베이지색", 승인 전
+- 2026-12-18 룸1009옷끌어올리기2: Room1009 엉덩이 내밀기(bshow)에 치마 걷어 올리기(케이 치마 9종, SKL·cloth_open.js ANG, 허리 숙임 B, 자락 쥐는 손). 긴 옷(롱티·목폴라 원피스)·비키니 제외. 배포 요청 전
 - 배포 0.537: 페이블36 confident-cori 0a8ff6ee (Room1009 가슴 모션 옷 끌어올리기를 미도리 목폴라에도)
 - 2026-12-18 룸1009호13: docs/body_sizes.md에 케이·세리나·베스·메이 표준 치수 확정값 적음(사용자 확인)
 - 2026-12-18 룸1009호13: tools/body_size.py 미도리 낡은 메모(161cm·게임 0.969) 지금 값(169cm·게임 1.0635 반영됨)으로 고침
@@ -1673,6 +1678,7 @@
 - 2026-12-18 룸1009호13: main 합침 뒤 미도리 목폴라 옷 밑 몸(turtleneck_under.json, apex)·끌어올리기 값(DH·SX·BZ·Z0·Z1)을 배율 없이 키운 미도리 모델 크기로 맞춤(배 쪽 구멍 없앰)
 - 배포 0.538: 룸1009호13 great-davinci 6dedabfd (인물 배율 없앰·미도리 모델 169cm, 케이 기본 슬리퍼 삭제, scale_check)
 - 2026-12-18 가슴 스킬 4: 케이 가슴 모양을 미도리에 옮기는 도구 tools/midori_kay_bust.py(사용자 선택 1, 같은 점 번호, 가슴 자리 조화 채움 판 + 케이 솟은 살×S), 33인치 안팎 시안 A~D(S .88~.95, 몸통 어깨 .5·밑가슴 .3·허리 .45·체중 .15)
+- 2026-12-18 페이블34: 미도리 가슴 '케이 모양 B' 게임 파일 반영(몸 9개·옷 파일·뼈, tools/midori_kayB_apply.py). 33.1-23.1-22.0-37.3인치. 댄스·Room1009 화면 확인, 비키니 톱은 몸 이동량 그대로, 배포 요청함
 - 2026-12-18 룸1009호13: Room1009 문을 한 번 열었다 닫으면 바로 첫 화면으로 돌아가고, 닫힌 때부터 6시간 DO NOT DISTURB(?dbg는 쉼 없이 첫 화면만)
 - 배포 0.539: 룸1009호13 great-davinci 06de749 (문 한 번 열고 닫으면 첫 화면으로, 닫힌 때부터 6시간 쉼)
 - 배포 0.540: 가슴 스킬 4 practical-brahmagupta 5b465bc1 (도구·문서만: 미도리 가슴 케이 모양 B 값, midori_kay_bust.py), 메이10 cool-cray 5131b5d (HANDOFF만)
@@ -1680,4 +1686,31 @@
 - 카지노9: 테이블 딜러 쪽 홈 B(반지름 1.3)로 깊게, 딜러 홈 안으로, 테이블 밑 나무 몸통·다리 앞으로. PC 홀덤 이름표 위 한 줄(210px)·공용 카드 딜러 아래 펠트 위, PC 테이블 화면 어두운 띠 없앰
 - 카지노9: 테이블 양 끝을 둥근 말발굽 모양으로(뒤쪽 곧은 띠 없앰)
 - 배포 0.541: 카지노9 funny-pascal 3bd1ecb0 (PC 테이블 화면 넓게, 딜러 쪽 말발굽 홈, PC 홀덤 배치, Shift 뛰기, 시야 끌기 터치 전용)
+- 2026-12-18 미도리17: 미도리 새 머리 10가지 3D 모델(A~J, tools/midori_hair10.py·midori_hair10_scalp.py → chars/midori/midori_h<A~J>_game.json·hair_h*.png·body_hD/hJ.jpg). 게임 미연결, 사용자 선택 기다림
+- 2026-12-18 미도리17: 댄스 미도리 머리 긴 머리 하나로 원복(사용자 "이 머리로 원복", dance/index.html MIDHAIR — up1·up2 무작위 뺌)
+- 2026-12-18 페이블34: 흰 비키니 탑+검정 와이드 팬츠(bikiniwide) 옷 전체 삭제(사용자 요청) — 케이·메이·미도리·Room1009 파일과 목록, 카지노 옷 종류
+- 배포 0.542: 페이블34 practical-brahmagupta 739ca02 (미도리 가슴 케이 모양 B 게임 반영, 33.1-23.1-22.0-37.3인치)
+- 2026-12-18 몸채우기1: 게임 몸 8개(케이 hero_game·메이 may_game·세리나 ember_game·잭 outfits/base·블랙레이·딥다크·네이비스·올드킹)의 잘린 발목 아래를 채움(tools/body_feet_fill.py, 기증 몸 room1009/outfits/base.json). 새 면은 body.feetIdx에 따로 두어 게임 화면은 그대로(운동화 뚫림 없음, 사용자 선택 1), 발바닥은 body.pos 가장 낮은 y. 잭 jack_game.json(양복 속 다리 없음)은 그대로(사용자 선택 1). bess_body_warp.py·witch/kay_outfit.py의 -8.03 등 숫자를 모델에서 읽게 바꿈
+- 2026-12-18 페이블34: CLAUDE.md 페이블 세션 안내를 페이블35로 고침(사용자 선택)
+- 배포 0.543: 페이블34 practical-brahmagupta a8da003 (흰 비키니 탑+검정 와이드 팬츠 bikiniwide 옷 전체 삭제)
+- 배포 0.544: 유진3 yujin 10eb6ce (도구·설정만), 몸채우기1 great-davinci 00d9a66 (게임 몸 8개 발목 아래 채움, 화면은 같음), 페이블34 practical-brahmagupta 36cb1e7 (CLAUDE.md 페이블35)
+- 배포 0.545: 미도리17 sleepy-hopper 36154c6 (댄스 미도리 머리 긴 머리 하나로 원복, 새 머리 10가지 모델 파일 게임 미연결)
+- 2026-12-18 룸1009옷끌어올리기2: 치마 걷어 올리기를 미도리 승무원·정장 치마, 메이 간호사복 치마(uni_nC), 베스 정장 치마에도. 수건·잠옷 제외
+- 배포 0.546: 룸1009옷끌어올리기2 confident-cori 6c7706d (Room1009 엉덩이 내밀기에서 치마 걷어 올리기: 케이 치마 7종·베스 정장 치마)
+- 2026-12-18 몸표준화4: 표준 치수표에 유진(155cm, 약 37kg, 30.2-20.9-20.2-34.2인치) 넣음. 6명 정면 한 장(유진은 베스 오른쪽)을 스크래치에서 보냄. main 0.543 합침
+- 2026-12-18 몸표준화4: 유진 맨몸 모델 chars/yujin/yujin_game.json(유진 브랜치 3125ca7로 만듦, 웨이브 보브)을 넣고 body_size.py PEOPLE 표에 유진 넣음(사용자 선택 2). 게임에는 안 씀
+- 2026-12-18 룸1009호13: 케이 재기(body_size.py)·표준 맨몸 사진(body_shot/prep.py)이 게임 몸에 채운 발(feetIdx)을 쓰게 함, foot_bare.json·kay_foot_fix.py 삭제(케이 44kg로 다시 잼)
+- 2026-12-18 댄스 자동진행: RANDOM으로 시작하면 90초 제한 없이 BACK까지 계속, 2초 뒤 TURN → 돌고 2초 뒤 NEXT 자동 반복, NEXT·TURN 사이 HOLD 버튼(켜면 멈추고 지금 춤 반복, 다시 누르면 이어서). dance/index.html AUTO·autoTick·LIM
+- 배포 0.547: 댄스 dance-auto 74394f38 (RANDOM 모드 시간 제한 없음, TURN·NEXT 자동 반복, HOLD 버튼)
+- 2026-12-18 Room1009 다시 열리는 시간 6시간 → 2시간(VGAP, 사용자 요청)
+- 배포 0.548: deploy-bundle-1218 d4628529 + confident-cori 64fe0b5 (Room1009 치마 걷어 올리기 미도리 승무원·정장·메이 간호사복, 유진 맨몸 모델·도구, 케이 맨발 정리)
+- 2026-12-18 댄스 큰 가로 화면(가로 700px 이상·가로가 더 긴 화면): 점수판·NEXT/HOLD/TURN을 왼쪽 세로 막대로(인물 안 가리게). 휴대폰 세로는 그대로
+- 배포 0.549: 댄스 dance-auto 56525d67 (큰 가로 화면에서 점수판·NEXT/HOLD/TURN을 왼쪽 세로 막대로)
+- 2026-12-18 댄스 유진(EUGENE) 추가: 고르기 화면 앞줄 케이·세리나 사이 맨 앞(x2.15 z2.2), 버튼 KAY 다음, RANDOM에도 들어감. 옷 없이 바탕 몸(chars/yujin/yujin_game.json, 사용자 "일단 옷 없이"). chars/yujin/outfits/dance_list.json이 생기면 그 옷을 씀. 버튼 7개라 휴대폰에서 글자 조금 작게(.pick7)
+- 배포 0.550: 댄스 dance-auto b5084d9c (댄스에 유진 EUGENE 추가, 바탕 몸)
+- 2026-12-18 댄스 유진 표정 개선: 유진 확정 얼굴(코·인중 A+, 목 1.2cm, 유진4 keen-ptolemy 9a1deac3 합침)에 옷 없는 맨몸 유지, 기본 표정 E + 입 다묾을 모델에 굳힘(tools/yujin_face_bake.py, FACEBAKE 표시), 발 높이 Y0 .03. 유진4 옷 2벌(cocktail_game.json·cardi_game.json)은 파일만 두고 댄스에 안 씀(사용자 "옷 없이"). 메이 딜러복 4벌 댄스에서 뺌(사용자 "카지노의상 제외")
+- 배포 0.551: 댄스 유진 표정 개선 + 메이 딜러복 제외
+- 2026-12-18 댄스 RANDOM 자동 진행: 돌기 전 기다림 2초→3초(사용자 요청)
+- 배포 0.552: 댄스 dance-auto 3302234a (RANDOM 돌기 전 기다림 3초)
+- 배포 0.553: deploy-bundle 0e5f0b3e (Room1009 다시 열리는 시간 6시간→2시간)
 - 2026-12-18 메이10: 메이 간호사복 버건디(와인 스크럽, uni_nD) 삭제 — Room1009 간호사복 3벌 무작위, 댄스 목록에서도 뺌, 파일·도구 줄 삭제
