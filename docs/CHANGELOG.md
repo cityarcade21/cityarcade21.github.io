@@ -1738,3 +1738,4 @@
 - 배포 0.564: WHITE OUTFIT(mh3453, F20 Leeloo) 옷 전체 삭제(사용자 요청) — 댄스 케이·베스·세리나·미도리·메이 목록, Room1009 목록, 옷 파일
 - 배포 0.565: 유진6 keen-ptolemy f169c1c (유진 카디건 어깨·깃 안쪽 까만 조각 지움)
 - 2026-12-19 미도리18: Room1009 미도리 목소리 jf_alpha → af_jessica(사용자 선택 M), sfx/midori 36개 다시 만듦·안 쓰던 옛 파일 6개 지움, spin_2는 소리만 'Don't blink!'(SAYAS)
+- 2026-12-19 미도리18: 카지노 미도리 목소리도 af_jessica(casino/voice/midori 48개 다시 만듦, 안 쓰던 옛 파일 88개 지움, Check·Fold·perfect fit은 SAYAS로 소리만 고침)
