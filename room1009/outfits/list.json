@@ -630,15 +630,6 @@
   }
  },
  {
-  "id": "bikiniwide_01",
-  "shape": "bikiniwide",
-  "name": "흰 비키니 탑+검정 와이드 팬츠",
-  "tex": {
-   "bktop": "bikini_01.jpg",
-   "bkpants": "knitwide_06.jpg"
-  }
- },
- {
   "id": "pixie_01",
   "shape": "pixie",
   "name": "요정 원피스(뺏어 입은 옷)",
