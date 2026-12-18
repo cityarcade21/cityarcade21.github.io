@@ -8,18 +8,18 @@
 
 ## 표준 치수 (2026-12-18 몸표준화2, 사용자 지정 목표에 맞춤 — 게임 반영함, 12:55 CA배포에 배포 요청)
 - **확정값(2026-12-18 사용자 확인, 룸1009호13)**: 케이 164cm 34.1-22.8-21.0-36.2 / 세리나 166cm 31.1-22.2-21.4-35.4 / 베스 165cm 35.2-21.1-20.7-34.2 / 메이 158cm 32.2-20.7-19.0-36.0인치. 같은 날 `body_size.py`로 잰 게임 몸과 똑같음. 미도리는 미도리 세션에서 정함
-1. 케이(kay): 164cm, 약 45kg, 34.1-22.8-21.0-36.2인치
+1. 케이(kay): 164cm, 약 44kg, 34.1-22.8-21.0-36.2인치
 2. 세리나(ember): 166cm, 약 43kg, 31.1-22.2-21.4-35.4인치
 3. 베스(bess): 165cm, 약 43kg, 35.2-21.1-20.7-34.2인치
 4. 메이(maypark): 158cm, 약 37kg, 32.2-20.7-19.0-36.0인치
 5. 미도리(midori): 169cm, 약 51kg, 33.1-23.1-22.0-37.3인치 — 2026-12-18 가슴 '케이 모양 B'(사용자 선택, `tools/characters/makehuman/midori/settings/bust_kay_B.json`)를 게임 파일 전체에 반영(`tools/midori_kayB_apply.py` 머리말: 몸 9개·옷·뼈). 그 전 값 32.7-22.3-21.7-36.8(몸표준화3: 키 169, `tools/midori_tall.py`로 머리 원래 크기·목 +2cm). 지금 값은 `python3 tools/body_size.py midori`로 확인
-6. 유진(yujin): 155cm, 약 36kg, 30.0-21.2-20.1-33.9인치 — 2026-12-19 몸표준화5가 목 확정본으로 다시 만들어 잼(유진 브랜치 `claude/yujin-1797587803` 1bfa6ca의 `bash yujin/make_final.sh <재료> <출력> N` = make_yujin N R16 → brow_shape → face_tweak 코·인중 → neck 1.2 .9 .6). 그 전 값 30.2-20.9-20.2-34.2(몸표준화4, 3125ca7 목 고치기 전). 맨몸 모델 `chars/yujin/yujin_game.json`, `python3 tools/body_size.py yujin`. 게임에는 아직 안 씀. 표정은 기본 — 표준 사진은 `tools/body_shot/prep.py`의 YJ_FACE를 넣어 찍음. 유진 몸이 바뀌면 이 파일을 다시 만들어 넣고 이 줄을 고칠 것
+6. 유진(yujin): 155cm, 약 36kg, 30.7-21.1-20.1-33.9인치 — 2026-12-19 00:58 몸표준화5가 잼(main 0.564 합친 뒤, 유진6 가슴 키움 C·목 확정·표정 굳힘이 들어간 게임 모델 `chars/yujin/yujin_game.json`). 지금 값은 `python3 tools/body_size.py yujin`으로 확인. 예전 값: 30.2-20.9-20.2-34.2(몸표준화4, 목 고치기 전) → 30.0-21.2-20.1-33.9(목 확정본, 가슴 키우기 전). 유진 몸은 유진 세션이 고침 — 바뀌면 다시 재서 이 줄을 고칠 것
 - 맞추기 전 값(몸표준화1): 케이 32.9-22.8-21.0-36.1 / 세리나 30.8-22.2-21.4-35.8 / 베스 36.1-22.1-20.7-34.0 / 메이 31.0-20.7-19.0-36.0 / 미도리 32.6-23.4-21.6-36.8
 
 ## 몸 만드는 표준 도구 (2026-12-18 몸표준화2)
 - **치수 맞춤**: `python3 tools/body_fit.py <인물id> [--bust 인치 --under --waist --hip --height cm] [--write]`, 전부는 `--all`(도구 안 TARGET 표). 몸·살·옷·뼈를 한 변형으로 옮기고 `body_size.py`로 재며 맞춤. 다시 돌려도 됨(이미 맞으면 안 바꿈). 0.15인치 넘게 못 맞추면 저장하지 않음. 방법·겪은 것은 도구 머리말
 - **맨몸 얼룩**: `python3 tools/body_overlap_hide.py <몸 모델> <옷.json>` — 살(skin)이 덮은 몸 면을 숨기고 살의 작은 구멍(꼭지 등)을 메움. 세리나 mh140에 적용
-- **케이 맨발**: `chars/kay/outfits/foot_bare.json`(세리나 발, `tools/kay_foot_fix.py`). 구두 옷 9벌의 뭉툭한 발은 구두용이라 그대로(진짜 발로 바꾸면 하이힐을 뚫음)
+- **케이 맨발**: 게임 몸 `chars/kay/hero_game.json`에 채운 발(body.feetIdx, `tools/body_feet_fill.py`). 재기·표준 사진은 이 발을 씀(2026-12-18 foot_bare.json·kay_foot_fix.py 삭제). 구두 옷 9벌의 뭉툭한 발은 구두용이라 그대로(진짜 발로 바꾸면 하이힐을 뚫음)
 - **가슴 모양**: `python3 tools/bust_ideal.py <인물id> --ratio 45 [--gap cm] [--suffix _cB | --write]` — 꼭지·봉우리를 위·옆으로 미끄러뜨려 성형외과 기준(위 45 : 아래 55, 꼭지 사이) 쪽으로. 2026-12-18 후보 A~D 시안(A 지금 / B 절반 / C 45:55 / D C + 꼭지 사이 넓게) 중 **사용자 선택 A 지금 그대로**(적용 안 함). 나중에 바꾸면 `--write` 뒤 `body_fit.py`로 치수를 다시 맞출 것(가슴 둘레가 0.3~1.8인치 늘어남)
 - 뼈 점검: 다섯 명 `tools/bone_check.py` 문제 없음. 면 수는 안 바꿈
 - Room1009의 케이(`room1009/outfits/base.json` + 옷 23벌)도 같은 도구로 표준 치수에 맞춤(33.0-22.8-21.0-36.0 → 34.1-22.8-21.0-36.2): `python3 tools/body_fit.py --model room1009/outfits/base.json --files 'room1009/outfits/*.json' --bust 34.1 --under 22.8 --waist 21.0 --hip 36.2 --write`

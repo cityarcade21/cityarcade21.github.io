@@ -5,7 +5,7 @@ const p=await b.newPage({viewport:{width:W,height:H},deviceScaleFactor:2});p.on(
 await p.goto('http://localhost:8830/dance/index.html?t=0.1');await p.waitForFunction(()=>window.__ready,null,{timeout:120000});
 const info=await p.evaluate(async([W,H,X0,X1])=>{window.__freeze=1;await new Promise(r=>setTimeout(r,300));
  const bare={id:'_bare',shape:'_bare',name:'x',en:'x',tex:{}};
- const L=[['kay','_herobare.json',bare],['ember','bikini_game.json',bare],['bess','longtee_game.json',bare],['yujin','_E.json',null],['maypark','maybare_game.json',null],['midori','midori_game.json',null]];
+ const L=[['kay','_herobare.json',bare],['ember','bikini_game.json',bare],['bess','longtee_game.json',bare],['yujin','yujin_game.json',null],['maypark','maybare_game.json',null],['midori','midori_game.json',null]];
  const Ms=await Promise.all(L.map(([c,f,fit])=>Dance.load(c,f,fit)));
  { /* 다리 모으기(2026-12-18 룸1009호13 사용자 "다리를 왜 다 벌리고 서는 거지, 좀 더 모아 봐"): 기본 서기 뒤 허벅지를 안쪽으로 돌려 발목 가운데가 몸 가운데에서 LEGG(모델 단위, 약 10cm)만큼 오게, 발바닥은 바닥과 나란히 되돌림. 사진 도구에만 씀 */
   const st=Dance.stand,Z=new THREE.Vector3(0,0,1),q=new THREE.Quaternion();
