@@ -1645,7 +1645,12 @@
 - 2026-12-18 미도리15: 미도리 얼굴 바꾸기 도구 tools/midori_newface.py(MakeHuman 새 얼굴 A~D), 후보 시안 보냄·선택 기다림
 - 2026-12-18 미도리15: 새 얼굴 2차(아이라인·짙은 화장 뺀 맨얼굴 그림 + 입술·볼·속눈썹·눈썹·눈동자 후보별, tools/midori_newface_tex.py), 선택 기다림
 - 2026-12-18 미도리15: 미도리 새 얼굴 D(이국적 혼혈 미인, 사용자 선택) 적용 — chars/midori _game.json 9개(댄스·Room1009·카지노·올림머리) + body.jpg·body_up.jpg(아이라인·짙은 화장 뺌)·lashes·brows·eyes.png. 유진(A 얼굴)은 유진1 세션(session_01CejgdArkDbWoHakZ3sKyRL)
+
+- 2026-12-18 몸표준화3: 미도리 키 169cm(둘레 유지, 머리 원래 크기, 목 +2cm·케이 굵기 `tools/midori_tall.py`), 피부 밝게(B·C 중간), 미도리15 새 얼굴 D 합침. 배포 요청 안 함(옷·게임 화면 확인 전, 가슴 모양 시안 중)
 - 2026-12-18 미도리16: 댄스 미도리 머리 긴 머리·A 쪽머리(up1)·B 헝클(up2) 무작위(사용자 선택 1, dance/index.html MIDHAIR)
 - 배포 0.534: 미도리15·16 sleepy-hopper 7c9e2d69 (미도리 새 얼굴 D, under_game.json 삭제, 댄스 미도리 머리 무작위)
+- 배포 0.535: 몸표준화3 body-std-1 065b288e (미도리 키 169cm·머리 원래 크기·목 +2cm·피부 밝게)
 - 2026-12-18 룸1009호13: 엉덩이 내밀기 손 치움·170°(사용자), 재킷 벌리는 범위 가슴 위(Y0 3.8·Y1 4.35, CUT)로 군복 금색 띠 없앰
+- 2026-12-18 룸1009호13: 엉덩이 내밀기 두 손 허리·175°(사용자)
+- 배포 0.536: 룸1009호13 great-davinci 49141994 (엉덩이 내밀기 두 손 허리·175°, 재킷 벌림 범위 가슴 위로)
 - 2026-12-18 페이블36: Room1009 가슴 모션 옷 끌어올리기를 베스 롱티·미도리 목폴라에도(사용자 선택, 세리나 뺌). 옷 밑 몸 파일 chars/bess/longtee_under.json·chars/midori/turtleneck_under.json(tools/room1009/make_under.py), cloth_open.js ?v=2(V1·BACK·ROLL·CELL·REF), 미도리 목걸이도 같이 올라감
