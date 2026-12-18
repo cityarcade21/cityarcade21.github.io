@@ -1746,3 +1746,4 @@
 - 배포 0.568: 미도리18 sleepy-hopper 60742998 (카지노 손님 미도리 목소리 af_jessica, 48개 다시 만듦·옛 파일 88개 지움)
 - 2026-12-19 댄스 미도리 고르면 LOADING에서 멈추던 오류 고침: 옷 없이(fit:null)로 바뀐 뒤 pickFit이 o.fit.shape를 읽다 멈춤 → fit 없는 항목도 견디게
 - 배포 0.569: 댄스 dance-auto 4b19f714 (고장 수정: 댄스 MIDORI LOADING 멈춤, pickFit fit:null)
+- 미도리 감은 눈이 안 감기던 것(표정 세션이 넘김)도 같은 원인·같은 고침: 모델 값은 정상, 표정을 mo.o0에 더하는 쪽이 입 둘레 점만 반영하던 것 → mouth.js mo.cover()(위 유진 줄). 댄스는 이 배포로 고쳐짐. 표정 세션 도구 tools/tests/face_grid_game.js(브랜치 claude/sleepy-hopper-m7hfto)는 Mouth.setup 뒤에 if(MO.cover)MO.cover(); 한 줄 필요 — 그 방식으로 미도리 눈이 다 감기는 것을 사진으로 확인
