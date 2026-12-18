@@ -1605,3 +1605,4 @@
 - 2026-12-18 베스7: 베스 허리 0.94배(사용자 선택 C, 시안 A~D 옷 없는 전신) — tools/bess_waist.py로 게임 모델 3개·댄스 옷 13벌(y 2.85 가우스 폭 .7, 팔 무게 점 제외, 뼈도, WAIST 표시). 둘레 허리 22→20.7인치, 밑가슴 25.9→25.4. bone_check 문제 없음, 티·정장 허리 손·두 팔 위 네 방향 전·뒤 비교. 배포 전
 - (0.522) 2026-12-18 배포(메이7 1c74c58 + 베스7 0bfe63e): 댄스 메이 발바닥 높이를 케이에 맞춤(고장 수정)·메이 태닝, 베스 어깨 0.92배·허리 0.94배(게임 모델 3개·댄스 옷 13벌)
 - 2026-12-18 미도리 가슴 B(사용자 선택, A~D 시안): MakeHuman 조절값 female-young-averagemuscle-averageweight-maxcup-maxfirmness .25 + breast-point-incr .3을 kmorph.py로 얹음(앞으로 4.7→6.2cm, 161cm 기준 가슴 31.1→32.6인치). 게임 모델 7개(under 빼고)·옷 31벌은 bust_game_outfit_move.py 방식으로 옮기고(몸은 새 몸 그대로), 승무원·정장·장교·브라수트 셔츠 비침은 tools/layer_under.py로 넣음. 다시 돌리지 말 것
+- 2026-12-18 몸표준화1: 몸 치수 표준 도구 tools/body_size.py + 치수표 docs/body_sizes.md, 다른 치수 도구에 표준 안내 붙임

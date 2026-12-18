@@ -1,4 +1,5 @@
 #!/bin/bash
+# ※ 표준 치수는 tools/body_size.py(2026-12-18 몸표준화). 이 도구가 내는 둘레는 재는 높이·방법이 달라 표준과 다를 수 있음 → 사용자에게 말하는 수치는 body_size.py 값, 표는 docs/body_sizes.md
 # 새 인물 메이파커 후보 한 명 만들기(2026-12-16): bash maypark/make_may.sh <재료폴더> <출력폴더> <id>
 # king/make_king.sh와 같고, 값은 maypark/looks.json, "glasses":1이면 크기 줄이기 전에 jack/glasses.py로 안경을 씌운다
 set -e; R=${1:?재료폴더}; O=${2:?출력폴더}; ID=${3:?id}; mkdir -p "$O"; cd "$(dirname "$0")/.."
