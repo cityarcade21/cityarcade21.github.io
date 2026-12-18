@@ -1,0 +1,17 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>*{margin:0;padding:0}body{background:#1d0838;font-family:Arial,sans-serif;color:#fff}#g{position:relative;display:grid;grid-template-columns:repeat(4,300px)}.cell{position:relative;width:300px;height:340px}.cell b{position:absolute;z-index:2;left:8px;top:6px;font-size:20px;color:#ffe650;text-shadow:0 0 4px #000}canvas{position:absolute;left:0;top:0}</style></head><body><div id="g"></div>
+<!-- 머리를 12각도로 보는 시험 페이지(2026-12-17 어려운 일 30, 미도리 얼굴 옆): _head.html?c=midori&file=midori_game.json[&d=거리 .16][&hide=hair] -->
+<script src="../lib/three.min.js"></script><script src="clothfix.js"></script><script src="sleevefix.js"></script><script src="dance.js"></script>
+<script>
+const Q=new URLSearchParams(location.search),c=Q.get('c'),file=Q.get('file'),FD=+(Q.get('d')||.16);
+const V=[['A 정면',0,0],['B 왼 30',30,0],['C 왼 60',60,0],['D 왼 90',90,0],['E 오른 30',-30,0],['F 오른 60',-60,0],['G 오른 90',-90,0],['H 위',0,40],['I 위 왼 45',45,40],['J 아래',0,-35],['K 아래 왼 45',45,-35],['L 아래 오른 45',-45,-35]];
+(async()=>{const M=await Dance.load(c,file,null),g=document.getElementById('g'),W=1200,H=340*3;
+ const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(devicePixelRatio);R.setSize(W,H);R.outputEncoding=THREE.sRGBEncoding;R.setScissorTest(true);g.appendChild(R.domElement);
+ const sc=new THREE.Scene();sc.background=new THREE.Color(0x2a0d4a);sc.add(new THREE.AmbientLight(0xffffff,.65));const dl=new THREE.DirectionalLight(0xffffff,.7);dl.position.set(3,6,10);sc.add(dl);
+ const K=Dance.build(M);sc.add(K.root);if(Q.get('hide'))K.root.traverse(m=>{if(m.isMesh&&Q.get('hide').split(',').includes(m.name))m.visible=false});Dance.stand(K,0);K.root.updateMatrixWorld(true);
+ let e=null;K.root.traverse(m=>{if(m.isMesh&&m.name==='eyes')e=m});const bx=new THREE.Box3().setFromObject(e||K.root),ct=bx.getCenter(new THREE.Vector3());const h=K.top-K.bot;ct.z-=h*.012;ct.y-=h*.006;
+ for(let i=0;i<V.length;i++){const [lab,ya,pi]=V[i],d=document.createElement('div');d.className='cell';d.innerHTML='<b>'+lab+'</b>';g.appendChild(d);
+  const a=ya*Math.PI/180,p=pi*Math.PI/180,r=h*FD/Math.tan(11*Math.PI/180)*.2,cam=new THREE.PerspectiveCamera(22,300/340,.1,200);
+  cam.position.set(ct.x+r*Math.sin(a)*Math.cos(p),ct.y+r*Math.sin(p),ct.z+r*Math.cos(a)*Math.cos(p));cam.lookAt(ct);dl.position.copy(cam.position).add(new THREE.Vector3(3,6,2));
+  const x=(i%4)*300,y=H-((i/4|0)+1)*340;R.setViewport(x,y,300,340);R.setScissor(x,y,300,340);R.render(sc,cam)}
+ window.__ready=1})();
+</script></body></html>
