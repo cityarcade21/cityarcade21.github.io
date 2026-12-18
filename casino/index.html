@@ -350,7 +350,8 @@ body.fp #bHands{top:38%}
 <script src="../lib/GLTFLoader.js"></script>
 <script src="../chars/maypark/uni.js?v=3"></script>
 <script src="../chars/face_expr.js?v=1"></script>
-<script src="kay.js?v=23"></script>
+<script src="../dance/dance.js"></script><script src="../dance/hips.js"></script><script src="../dance/moves.js"></script>
+<script src="kay.js?v=24"></script>
 <script src="vip.js?v=5"></script>
 <script src="dealer_shape.js"></script>
 <script src="meshopt_decoder.js"></script>
@@ -629,13 +630,18 @@ function startRoam(g){g.seat=null;const f=g.fig;f.visible=true;f.position.y=0;f.
 freeGuests().slice(0,6).forEach(startRoam);
 // while Kay sits at the blackjack table, walkers keep to their own side wall (out of the table camera)
 function pickWP(g){if(!tableOpen)return WP[Math.random()*WP.length|0];if(CUR.kind==='bar'){const c=WP.filter(w=>w[1]>-12);return c[Math.random()*c.length|0]}if(CUR.kind==='bac'){const c=WP.filter(w=>w[0]>=6);return c[Math.random()*c.length|0]}if(CUR.kind==='hold'){const c=WP.filter(w=>w[0]<=-6);return c[Math.random()*c.length|0]}const sd=g.fig.position.x<0?-1:1,c=WP.filter(w=>w[0]*sd>=6);return c[Math.random()*c.length|0]}
+// 춤(2026-12-19 카지노10 사용자 "카지노에 나오는 세리나 메이 미도리 유진이 가끔 랜덤으로 2가지 춤추기"): 손님으로 돌아다니다 멈춘 자리에서
+// DANCE_P 확률로 엉덩이 춤·어깨 털기 중 하나를 8~12초(casino/kay.js g.dance). 시험 ?dance=1이면 늘 춤
+const DANCERS=['ember','maypark','midori','yujin'],DANCE_P=/[?&]dance=1/.test(location.search)?1:.3;
 function stepGuests(dt){
  for(const g of roam){const f=g.fig;
   if(g.errHold){f.play('idle',1);const kx=kay.position.x-f.position.x,kz=kay.position.z-f.position.z;if(Math.hypot(kx,kz)<5)f.rotation.y=Math.atan2(kx,kz);continue}
-  if(g.mode==='slot'){g.wait-=dt;f.play('idle',1);if(g.wait<0){g.mode='walk';g.to=pickWP(g)}continue}
+  if(g.mode==='slot'){g.wait-=dt;f.play('idle',1);if(g.wait<0){if(DANCERS.includes(g.ch)&&f.dance&&Math.random()<DANCE_P&&f.dance(null,8+Math.random()*4)){g.mode='dance';f.rotation.y+=Math.PI}else{g.mode='walk';g.to=pickWP(g)}}continue}
+  if(g.mode==='dance'){f.play('idle',1);if(!f.dancing||!f.dancing()){g.mode='walk';g.to=pickWP(g)}continue}
   if(g.wait>0){g.wait-=dt;f.play('idle',1);continue}
   const dx=g.to[0]-f.position.x,dz=g.to[1]-f.position.z,d=Math.hypot(dx,dz);
   if(d<.2){if(Math.random()<.35){const sp=SLOT_SPOTS[Math.random()*SLOT_SPOTS.length|0];g.mode='slot';f.position.set(sp[0],0,sp[1]);f.rotation.y=sp[2]>0?Math.PI/2:-Math.PI/2;g.wait=5+Math.random()*10}
+   else if(DANCERS.includes(g.ch)&&f.dance&&Math.random()<DANCE_P&&f.dance(null,8+Math.random()*4))g.mode='dance';
    else{g.to=pickWP(g);g.wait=1+Math.random()*3}continue}
   const sp=Math.min(d,1.5*dt);let nx=f.position.x+dx/d*sp,nz=f.position.z+dz/d*sp;
   for(const t of tables){const ex=nx-t.x,ez=nz-t.z,e=Math.hypot(ex,ez),r=tBack(t,ex,ez)?1.1:4.2;if(e<r){nx=t.x+ex/e*r;nz=t.z+ez/e*r}}
