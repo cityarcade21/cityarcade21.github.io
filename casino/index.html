@@ -56,7 +56,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d0a14;color:#fff;fon
 @media (max-aspect-ratio:1/1){/* 휴대폰 세로: 딜러를 가리지 않게 딜러 카드를 오른쪽 위로 비켜 작게 겹침(2026-12-19 카지노10 사용자 시안 C) */
  #dLbl{top:15%!important;left:auto;right:14px;text-align:right}#dHand{top:calc(15% + 24px)!important;left:auto;right:14px;height:66px;justify-content:flex-end}
  #dHand .card{width:44px;height:62px;font-size:17px;padding:3px 5px;margin:0 0 0 4px}#dHand .card:first-child{margin-left:0}#dHand .card small{font-size:19px;right:4px;bottom:3px}#dHand.many .card{margin-left:-22px}#dHand.many .card:first-child{margin-left:0}}
-@media (max-aspect-ratio:1/1){#table #pLbl{top:71%!important}#table #pHand{top:calc(71% + 28px)!important}}/* 휴대폰 블랙잭: 케이 카드는 케이 아래 빈 자리(카메라 BJC와 함께, 2026-12-19) */
+@media (max-aspect-ratio:1/1){#table #pLbl{top:71%!important}#table #pHand{top:calc(71% + 28px)!important}#table #wait{top:calc(71% + 122px)}}/* 휴대폰 블랙잭: 케이 카드는 케이 아래 빈 자리(카메라 BJC와 함께, 2026-12-19) */
 @media (min-aspect-ratio:1/1){#table{left:calc(50% - 330px);right:calc(50% - 330px);overflow:visible;background:none}}/* PC: wide 3D view, controls centered (option A, 2026-12-17) */
 .lbl{position:absolute;left:0;right:0;text-align:center;font:800 13px Inter;letter-spacing:.05em}
 .tot{display:inline-block;background:#000a;border-radius:10px;padding:2px 9px;margin-left:5px;color:#ffd24a;min-width:30px;text-align:center}
@@ -939,8 +939,8 @@ function stepLobby(dt){if(FP)FIGS.forEach(f=>{if(f.mixer&&f.visible)f.mixer.upda
 }
 // seated at the table: camera above and behind Kay, whole table in view (option B, 2026-12-04)
 let CUR={kind:'bj',T:BJ_TABLE,ov:'table',seat:'seat',bub:['gbubL','gbubR']};
-// 휴대폰 블랙잭 카메라 [높이, 테이블에서 뒤로, 보는 높이, 보는 z, 화각]. 시험 ?bjc=2.3,5.2,.7,.9,78
-const BJC=(new URLSearchParams(location.search).get('bjc')||'2.3,5.2,.7,.9,78').split(',').map(Number);
+// 휴대폰 블랙잭 카메라 [높이, 테이블에서 뒤로, 보는 높이, 보는 z, 화각]. 시험 ?bjc=3.4,6.8,.2,1.9,80
+const BJC=(new URLSearchParams(location.search).get('bjc')||'3.4,6.8,.2,1.9,80').split(',').map(Number);
 function stepTable(dt){erOff();FIGS.forEach(f=>{if(f.mixer&&f.visible)f.mixer.update(dt)});stepGuests(dt);
  const k=innerWidth>innerHeight?.72:1,T=CUR.T;// wide screens: closer so the seats spread out
  if(CUR.kind==='bar'){if(FP){cam.position.set(0,1.32,-17.05);cam.lookAt(0,1.45,-19.6)}else{cam.position.set(0,1.3+1.8*k,-12.9-1.2*(1-k));cam.lookAt(0,.95,-19.6)}cam.updateMatrixWorld();return}
@@ -949,7 +949,7 @@ function stepTable(dt){erOff();FIGS.forEach(f=>{if(f.mixer&&f.visible)f.mixer.up
   if(FP){cam.position.set(T.x+Math.sin(a)*2.95,1.3,T.z+Math.cos(a)*2.95);cam.lookAt(T.x,.5,T.z-.3)}
   else{cam.position.set(T.x+.5,.2+5.2*k,T.z+2.6+4.8*k);cam.lookAt(T.x+.2,.2,T.z+1.6-(1-k)*1.6)}cam.updateMatrixWorld();return}
  if(innerWidth>innerHeight&&!FP){}else if(FP){cam.position.set(T.x,1.3,T.z+2.95);cam.lookAt(T.x,.5,T.z+.3)}// Kay's eyes on the stool
- else if(CUR.kind==='bj'){const c=BJC;cam.position.set(T.x,c[0],T.z+c[1]);cam.lookAt(T.x,c[2],T.z+c[3]);if(cam.fov!==c[4]){cam.fov=c[4];cam.updateProjectionMatrix()}}// 휴대폰 블랙잭: 정면에서 딜러 가까이, 양옆 손님도 보이게(2026-12-19 카지노10 사용자 선택 B + "딜러 좀 더 크게")
+ else if(CUR.kind==='bj'){const c=BJC;cam.position.set(T.x,c[0],T.z+c[1]);cam.lookAt(T.x,c[2],T.z+c[3]);if(cam.fov!==c[4]){cam.fov=c[4];cam.updateProjectionMatrix()}}// 휴대폰 블랙잭: 정면에서 딜러 가까이, 양옆 손님도 보이게(2026-12-19 카지노10 사용자 선택: 양옆 손님 보이기 우선)
  else{cam.position.set(T.x,.2+5.2*k,T.z+2.4+4.8*k);cam.lookAt(T.x,.2,T.z+2.4-(1-k)*1.6)}if(FP&&CUR.kind==='bj'&&innerWidth<innerHeight&&cam.fov!==62){cam.fov=62;cam.updateProjectionMatrix()}cam.updateMatrixWorld();
  // guest name tags and speech bubbles sit just above each 3D guest's head
  const tb=$(CUR.ov),W=tb.clientWidth,Hh=tb.clientHeight,ox=tb.getBoundingClientRect().left;// name tags may sit outside the centered column
