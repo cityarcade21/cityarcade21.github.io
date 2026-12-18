@@ -29,7 +29,7 @@ EPS={
  'B':dict(city='manhattan',col=(225,30,45),tag='블랙레이  ·  EP.1',sc=[
    dict(po='cross',ex='smile',fx='',ko='블랙레이 등장',en='HELLO, YOU',sub=['어이, 거기 너.','나 보러 온 거 다 알아.'],say="Hey, you. Yeah, you. Like what you see?"),
    dict(po='hips',ex='big',fx='spot',ko='슈트의 비밀',en='THE SUIT',sub=['이 슈트? 몸에 칠한 거야.','속옷? 없어. 천만에.'],say="This suit? Painted on. No underwear. You're welcome.",sway=1,censor=5),
-   dict(po='me',ex='calm',fx='crickets',ko='가면 규칙',en='MASK RULES',sub=['가면은 절대 안 벗어.','나머지는? 협상 가능.'],say="The mask stays on. Everything else? Negotiable.",zoom=1),   # 2026-12-12 사용자 "다른걸로교체"(칼 보상 농담이 안 읽힘)
+   dict(po='me',ex='calm',fx='crickets',ko='가면 규칙',en='MASK RULES',sub=['가면 쓰고 재채기하지 마.','믿어. 경험담이야.'],say="Never sneeze in a mask. Trust me.",zoom=1),   # 2026-12-19 사용자 14번(N 재채기) 선택
    dict(po='shrug',ex='oops',fx='count',ko='여덟 단어 제한',en='8 WORDS MAX',sub=['대사는 여덟 단어까지래.','자기야, 난 짧은 거 안 해.'],say="Eight words per line? Baby, I don't do short.",zoom=1),
    dict(po='hips',ex='big',fx='hearts',ko='작가에게 요구',en='MY DEMANDS',sub=['작가, 나 러브신 줘.','안 되면 거품 욕조라도.'],say="Writer, give me a love scene. Or a hot tub.",sway=1),
    dict(po='lowthumb',ex='wink',fx='sparkle',ko='구독해',en='FOLLOW ME',sub=['구독해. 안 하면','네 DM으로 쳐들어간다.'],say="Follow me. Or I slide into your DMs.")]),
@@ -241,7 +241,7 @@ def compose(ep,W,FT):
             fk=ImageFont.truetype(K9,64);y=1235;d=ImageDraw.Draw(im)
             for ln in c['sub']:d.text((540,y),ln,font=fk,fill=(255,255,255),anchor='mm',stroke_width=7,stroke_fill=(0,0,0));y+=84
             d.text((540,y+4),c['say'],font=ImageFont.truetype(FS,34),fill=(200,228,255),anchor='mm',stroke_width=4,stroke_fill=(0,0,0))
-        if i==len(st)-1 and t>T['D'][-1]-1.6:ImageDraw.Draw(im).text((540,1500),'cityarcade21.github.io',font=ImageFont.truetype(FS,44),fill=(235,242,255),anchor='mm',stroke_width=4,stroke_fill=(5,10,30))
+        if i==len(st)-1 and t>T['D'][-1]-1.6:ImageDraw.Draw(im).text((540,1500),'cityarcade21.com',font=ImageFont.truetype(FS,44),fill=(235,242,255),anchor='mm',stroke_width=4,stroke_fill=(5,10,30))
         if i>0 and t<3/FPS:im.alpha_composite(Image.new('RGBA',im.size,col+(int(255*0.45*(1-t*FPS/3)),)))
         im.convert('RGB').save(f'{W}/frames/f_{n:04d}.jpg',quality=90);return n
     N=int(round(T['total']*FPS))
