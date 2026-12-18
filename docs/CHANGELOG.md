@@ -1718,3 +1718,4 @@
 - 2026-12-18 메이10: 메이 태닝 B — 흰 부분 덜 하얗게(+18%→+5%), 더 짧은 반팔·반바지 자국(bodybare.jpg·uni/bodybare_pony·up1·up2, tools/may_tan.py)
 - 배포 0.555: 메이10 cool-cray 3df7be3 (메이 태닝 B)
 - 2026-12-18 댄스 RANDOM 자동 진행: 돌기 전 4초·돌고 나서 4초(사용자 "4초 다음 4초로")
+- 배포 0.556: 댄스 dance-auto f8fc5f80 (RANDOM 돌기 전·후 기다림 4초)
