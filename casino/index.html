@@ -53,6 +53,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d0a14;color:#fff;fon
 /* table */
 #table{position:fixed;inset:0;z-index:10;display:none;background:linear-gradient(to bottom,#0006,#0003 40%,#000a 75%,#000d);overflow:hidden}
 #arc{display:none}
+@media (max-aspect-ratio:1/1){/* 휴대폰 세로: 딜러를 가리지 않게 딜러 카드를 오른쪽 위로 비켜 작게 겹침(2026-12-19 카지노10 사용자 시안 C) */
+ #dLbl{top:15%!important;left:auto;right:14px;text-align:right}#dHand{top:calc(15% + 24px)!important;left:auto;right:14px;height:66px;justify-content:flex-end}
+ #dHand .card{width:44px;height:62px;font-size:17px;padding:3px 5px;margin:0 0 0 4px}#dHand .card:first-child{margin-left:0}#dHand .card small{font-size:19px;right:4px;bottom:3px}#dHand.many .card{margin-left:-22px}#dHand.many .card:first-child{margin-left:0}}
 @media (min-aspect-ratio:1/1){#table{left:calc(50% - 330px);right:calc(50% - 330px);overflow:visible;background:none}}/* PC: wide 3D view, controls centered (option A, 2026-12-17) */
 .lbl{position:absolute;left:0;right:0;text-align:center;font:800 13px Inter;letter-spacing:.05em}
 .tot{display:inline-block;background:#000a;border-radius:10px;padding:2px 9px;margin-left:5px;color:#ffd24a;min-width:30px;text-align:center}
@@ -269,7 +272,7 @@ body.fp #bHands{top:38%}
 <div id="table">
  <svg id="arc" viewBox="0 0 390 844" preserveAspectRatio="none"><path d="M-20 250 Q195 370 410 250" stroke="#ffd24a77" stroke-width="3" fill="none" vector-effect="non-scaling-stroke"/></svg>
  <div class="top"><div class="chips" id="chips2">◉ $1,000</div><div class="tr"><button class="btn vbtn">👁 1P</button><button class="btn" id="leave">✕ LEAVE</button></div></div>
- <div class="lbl" style="top:24%">DEALER <span class="tot" id="dTot">–</span></div>
+ <div class="lbl" id="dLbl" style="top:24%">DEALER <span class="tot" id="dTot">–</span></div>
  <div class="hand" id="dHand" style="top:calc(24% + 26px)"></div>
  <div id="rules"><b>BLACKJACK PAYS 3 TO 2</b><span>DEALER STANDS ON 17</span></div>
  <div class="seat L" id="seat0"></div>
@@ -350,7 +353,8 @@ body.fp #bHands{top:38%}
 <script src="../lib/GLTFLoader.js"></script>
 <script src="../chars/maypark/uni.js?v=3"></script>
 <script src="../chars/face_expr.js?v=1"></script>
-<script src="kay.js?v=23"></script>
+<script src="../dance/dance.js"></script><script src="../dance/hips.js"></script><script src="../dance/moves.js"></script>
+<script src="kay.js?v=24"></script>
 <script src="vip.js?v=5"></script>
 <script src="dealer_shape.js"></script>
 <script src="meshopt_decoder.js"></script>
@@ -465,7 +469,7 @@ function table(x,z,name,open,dealer,stools){
  half(2.6,NR,.14,.79,0x4a2a10);half(2.5,NR+.1,.2,.59,0x2a1a0c);half(2.4,NR+.2,.06,.92,open?0x0e7a4e:0x0b5a3a);// dark wooden body under the top, so the cut-out reads as solid
  
  const base=new THREE.Mesh(new THREE.CylinderGeometry(.32,.5,.8,12),L(0x2a1a0c));base.position.set(0,.4,NR+.6);g.add(base);// stands in front of the dealer's cut-out
- if(open){let d;if(dealer&&dealer.ch){d=makeKay(scene,{ch:dealer.ch});FIGS.push(d);g.dealer=d}else d=figure(...(dealer||['Female_Adult_13_dealer2','f']));scene.remove(d);d.position.set(0,0,NR-.57);g.add(d);
+ if(open){let d;if(dealer&&dealer.ch){d=makeKay(scene,{ch:dealer.ch});d.ch=dealer.ch;d.kind={BLACKJACK:'bj',BACCARAT:'bac',"HOLD'EM":'hold'}[name];FIGS.push(d);g.dealer=d}else d=figure(...(dealer||['Female_Adult_13_dealer2','f']));scene.remove(d);d.position.set(0,0,NR-.57);g.add(d);
   // stools
   for(const a of stools||[-.5,0,.5]){const s=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.08,12),L(0xd0102a));s.position.set(Math.sin(a)*3.1,.55,Math.cos(a)*3.1);g.add(s);const p=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.55,6),goldM);p.position.set(Math.sin(a)*3.1,.275,Math.cos(a)*3.1);g.add(p)}}
  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:texText(name,open?'#ffd24a':'#999999','56px Bungee',640,100,open?10:0),transparent:true}));
@@ -629,13 +633,22 @@ function startRoam(g){g.seat=null;const f=g.fig;f.visible=true;f.position.y=0;f.
 freeGuests().slice(0,6).forEach(startRoam);
 // while Kay sits at the blackjack table, walkers keep to their own side wall (out of the table camera)
 function pickWP(g){if(!tableOpen)return WP[Math.random()*WP.length|0];if(CUR.kind==='bar'){const c=WP.filter(w=>w[1]>-12);return c[Math.random()*c.length|0]}if(CUR.kind==='bac'){const c=WP.filter(w=>w[0]>=6);return c[Math.random()*c.length|0]}if(CUR.kind==='hold'){const c=WP.filter(w=>w[0]<=-6);return c[Math.random()*c.length|0]}const sd=g.fig.position.x<0?-1:1,c=WP.filter(w=>w[0]*sd>=6);return c[Math.random()*c.length|0]}
-function stepGuests(dt){
+// 춤(2026-12-19 카지노10 사용자 "카지노에 나오는 세리나 메이 미도리 유진이 가끔 랜덤으로 2가지 춤추기"): 손님으로 돌아다니다 멈춘 자리에서
+// DANCE_P 확률로 엉덩이 춤·어깨 털기 중 하나를 8~12초(casino/kay.js g.dance). 시험 ?dance=1이면 늘 춤
+const DANCERS=['ember','maypark','midori','yujin'],DANCE_P=/[?&]dance=1/.test(location.search)?1:.3;
+// 딜러 춤(2026-12-19 카지노10 사용자 선택 1 "딜러 메이도 카드를 돌리지 않을 때 가끔 춤"): 춤추는 4명이 딜러면 케이가 그 테이블에 앉아 있지 않을 때 15~40초마다 한 번
+function dealerDance(dt){for(const t of tables){const d=t.g.dealer;if(!d||!DANCERS.includes(d.ch)||!d.dance)continue;
+ if(tableOpen&&CUR.kind===d.kind){if(d.dancing())d.stopDance();d.dT=8+Math.random()*10;continue}
+ if(d.dT==null)d.dT=DANCE_P>=1?1:5+Math.random()*20;if(d.dancing())continue;d.dT-=dt;if(d.dT<0){d.dance(null,8+Math.random()*4);d.dT=15+Math.random()*25}}}
+function stepGuests(dt){dealerDance(dt);
  for(const g of roam){const f=g.fig;
   if(g.errHold){f.play('idle',1);const kx=kay.position.x-f.position.x,kz=kay.position.z-f.position.z;if(Math.hypot(kx,kz)<5)f.rotation.y=Math.atan2(kx,kz);continue}
-  if(g.mode==='slot'){g.wait-=dt;f.play('idle',1);if(g.wait<0){g.mode='walk';g.to=pickWP(g)}continue}
+  if(g.mode==='slot'){g.wait-=dt;f.play('idle',1);if(g.wait<0){if(DANCERS.includes(g.ch)&&f.dance&&Math.random()<DANCE_P&&f.dance(null,8+Math.random()*4)){g.mode='dance';f.rotation.y+=Math.PI}else{g.mode='walk';g.to=pickWP(g)}}continue}
+  if(g.mode==='dance'){f.play('idle',1);if(!f.dancing||!f.dancing()){g.mode='walk';g.to=pickWP(g)}continue}
   if(g.wait>0){g.wait-=dt;f.play('idle',1);continue}
   const dx=g.to[0]-f.position.x,dz=g.to[1]-f.position.z,d=Math.hypot(dx,dz);
   if(d<.2){if(Math.random()<.35){const sp=SLOT_SPOTS[Math.random()*SLOT_SPOTS.length|0];g.mode='slot';f.position.set(sp[0],0,sp[1]);f.rotation.y=sp[2]>0?Math.PI/2:-Math.PI/2;g.wait=5+Math.random()*10}
+   else if(DANCERS.includes(g.ch)&&f.dance&&Math.random()<DANCE_P&&f.dance(null,8+Math.random()*4))g.mode='dance';
    else{g.to=pickWP(g);g.wait=1+Math.random()*3}continue}
   const sp=Math.min(d,1.5*dt);let nx=f.position.x+dx/d*sp,nz=f.position.z+dz/d*sp;
   for(const t of tables){const ex=nx-t.x,ez=nz-t.z,e=Math.hypot(ex,ez),r=tBack(t,ex,ez)?1.1:4.2;if(e<r){nx=t.x+ex/e*r;nz=t.z+ez/e*r}}

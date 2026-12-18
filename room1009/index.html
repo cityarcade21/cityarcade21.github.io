@@ -210,7 +210,7 @@ const FACE={gs:[],w:{},af:{},
 FACE.SET.shower=FACE.SET.word;FACE.SET.spin=FACE.SET.word;
 /* 상황별 표정(세리나표정2, 2026-12-15 사용자 선택, ../chars/face_expr.js): 표정이 없던 상황(파티·잠·울음·정전·손님·편지·짐·피아노·춤)에 본게임과 같은 인물 표정 묶음을 씀.
    이미 고른 한마디·딱 자름·이리 와·운세·웃음은 그대로. 입 벌림은 목소리(mouth.js)가 맡으니 뺌. 묶음: 0 인사 1 신남 5 늦음 6 밤 7 짐·문 */
-if(window.FACE_EXPR){const R={party:1,dance:1,sleep:6,dark:6,cry:5,pack:5,guest:7,letter:7,piano:0};for(const k in R)if(!FACE.SET[k]){const e=FACE_EXPR.get(BESS?'bess':'kay',R[k]);if(e){const w={...e.w};delete w['mouth-open'];FACE.SET[k]=w}}}
+if(window.FACE_EXPR){const R={party:1,dance:1,sleep:6,dark:6,cry:5,pack:5,guest:7,letter:7,piano:0};for(const k in R)if(!FACE.SET[k]){const e=FACE_EXPR.get(MDR?'midori':BESS?'bess':'kay',R[k]);if(e){const w={...e.w};delete w['mouth-open'];FACE.SET[k]=w}}}
 /* 한마디 끝난 뒤 웃음(2026-12-14 K표정개선2 사용자 선택 2-2, 표정은 '지금 웃음 A'로 바꿈): 대사가 끝나면 웃음 A(FACE.SET.smile)로 1초쯤 웃고 표정을 푼다 */
 const smileEnd=async()=>{FACE.to('smile',350);await new Promise(r=>setTimeout(r,1100));FACE.to(null,500)};
 const K={ok:false,run:false,talk:0,ox:0,reach:0};const KR={raise:48,fwd:22,elbow:18};   // 문 모서리를 잡은 왼팔
