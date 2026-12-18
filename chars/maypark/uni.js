@@ -10,6 +10,6 @@ window.MayUni={
     return Promise.all([fetch(dir+(this.HAIR[h]||this.HAIR.long)).then(r=>r.json()),fetch(dir+'outfits/'+f+'.json').then(r=>r.json())]).then(([J,O])=>{
       const b=J.meshes.find(m=>m.name==='body'),kill=new Uint8Array(b.idx.length/3);
       for(let i=0;i<O.hide.length;i+=2)for(let j=0;j<O.hide[i+1];j++)kill[O.hide[i]+j]=1;
-      const ni=[];for(let t=0;t<kill.length;t++)if(!kill[t])ni.push(b.idx[3*t],b.idx[3*t+1],b.idx[3*t+2]);b.idx=ni;
+      const ni=[],ui=[];for(let t=0;t<kill.length;t++)(kill[t]?ui:ni).push(b.idx[3*t],b.idx[3*t+1],b.idx[3*t+2]);b.idx=ni;J.underIdx=ui;   // underIdx: 옷에 덮여 뺀 몸 면(Room1009 치마 걷어 올리기에서 그 동안만 다시 그림)
       if(O.noBase)J.meshes=J.meshes.filter(m=>!O.noBase.includes(m.name));
       J.meshes=J.meshes.concat(O.meshes);J.heel=O.heel||null;J.mayFit=f;J.mayHair=h;return J})}};
