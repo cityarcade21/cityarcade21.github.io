@@ -1697,3 +1697,4 @@
 - 배포 0.545: 미도리17 sleepy-hopper 36154c6 (댄스 미도리 머리 긴 머리 하나로 원복, 새 머리 10가지 모델 파일 게임 미연결)
 - 배포 0.546: 룸1009옷끌어올리기2 confident-cori 6c7706d (Room1009 엉덩이 내밀기에서 치마 걷어 올리기: 케이 치마 7종·베스 정장 치마)
 - 2026-12-18 룸1009호13: 케이 재기(body_size.py)·표준 맨몸 사진(body_shot/prep.py)이 게임 몸에 채운 발(feetIdx)을 쓰게 함, foot_bare.json·kay_foot_fix.py 삭제(케이 44kg로 다시 잼)
+- 2026-12-18 룸1009호14: 케이 하이힐 옷 20벌 진짜 발(bodyFeet) — 하이힐 자세 구두 윗선 기준 덮임(tools/heel_feet_cover.js TOP=0.15,0.06 → heel_feet_cover.json), 구두 앞당겨 그리기(index.html·dance.js·casino/kay.js). 남은 흠: 옆에서 뒤꿈치 쪽 톱니, offknit 사진 도구에서 안 불러짐(작업 전부터)

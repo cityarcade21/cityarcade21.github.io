@@ -4758,7 +4758,7 @@ function kayModel(){   // 모델·그림은 한 번만 받아 걷는 케이와 �
       if(F&&m.name==='body'){const hd=new Uint8Array(idx.length/3),H=F.O.hide;for(let i=0;i<H.length;i+=2)hd.fill(1,H[i],H[i]+H[i+1]);idx=[];for(let t=0;t<hd.length;t++)if(!hd[t])idx.push(m.idx[t*3],m.idx[t*3+1],m.idx[t*3+2])}
       if(F&&m.name==='body'&&F.O.bodyFeet)idx=idx.concat(F.O.bodyFeet);/* bodyFeet: 하이힐 옷이면 몸에 채운 진짜 발 중 구두 밖 면(tools/heel_feet.py) */
       MS.push({m,idx,tex:m.tex,ds:!!m.alpha||['shorts','tee'].includes(m.name)})}
-    if(F)for(const m of F.O.meshes)MS.push({m,idx:m.idx,tex:m.name==='skin'?'body.jpg':'outfits/'+(m.tex&&m.name==='heels'?(F.heels||m.tex):typeof F.tex==='object'?F.tex[m.name]:F.tex),ds:!!m.double,po:!!m.alpha});
+    if(F)for(const m of F.O.meshes)MS.push({m,idx:m.idx,tex:m.name==='skin'?'body.jpg':'outfits/'+(m.tex&&m.name==='heels'?(F.heels||m.tex):typeof F.tex==='object'?F.tex[m.name]:F.tex),ds:!!m.double,po:!!m.alpha||m.name==='heels'});/* 하이힐: 몸 진짜 발(bodyFeet)이 구두 입구에서 살과 겹치므로 구두를 조금 앞으로 당겨 그림(tools/heel_feet.py) */
     for(const {m,idx,tex,ds,po} of MS){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(m.pos.flat(),3));g.setAttribute('uv',new T.Float32BufferAttribute(m.uv.flat(),2));g.setIndex(idx);
       if(m.n)g.setAttribute('normal',new T.Float32BufferAttribute(m.n,3));else g.computeVertexNormals();
       g.setAttribute('skinIndex',new T.Uint16BufferAttribute(m.skinIndex,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(m.skinWeight,4));
