@@ -138,6 +138,46 @@
   "R14": {
    "name": "땋은 머리 01",
    "dir": "hair/braid01"
+  },
+  "R15": {
+   "name": "긴 생머리 롱(CC-BY punkduck)",
+   "dir": "comm/h482"
+  },
+  "R16": {
+   "name": "웨이브 보브(CC-BY Elvaerwyn)",
+   "dir": "comm/h1551"
+  },
+  "R17": {
+   "name": "차이니즈 보브(CC-BY O4saken)",
+   "dir": "comm/h1474"
+  },
+  "R18": {
+   "name": "50년대 올림머리(CC-BY Elvaerwyn)",
+   "dir": "comm/h2001"
+  },
+  "R19": {
+   "name": "땋은 번(CC-BY Elvaerwyn)",
+   "dir": "comm/h2177"
+  },
+  "R20": {
+   "name": "캐서린 긴머리(CC-BY Elvaerwyn)",
+   "dir": "comm/h1863"
+  },
+  "R21": {
+   "name": "80년대 볼륨(CC-BY Elvaerwyn)",
+   "dir": "comm/h2174"
+  },
+  "R22": {
+   "name": "포니테일 02(CC-BY)",
+   "dir": "comm/h574"
+  },
+  "R23": {
+   "name": "트윈테일",
+   "dir": "comm/h2895"
+  },
+  "R24": {
+   "name": "헤어 10(CC-BY)",
+   "dir": "comm/h3619"
   }
  },
  "outfit": {
