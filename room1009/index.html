@@ -1087,7 +1087,7 @@ function showMsg(m){msg.innerHTML=m[0]+'<small>'+m[1]+'</small>';msg.style.opaci
 let cooling=false;
 async function cooldown(sec){cooling=true;btn.classList.remove('hide');btn.classList.add('dim');for(let s=sec;s>0;s--){btn.textContent='Come back later ('+s+')';await wait(1000)}
  btn.classList.remove('dim');btn.textContent='KNOCK AGAIN';cooling=false}
-// 방문은 6시간에 한 번(2026-12-09 사용자). VISIT 누른 때부터 셈, ?dbg는 건너뜀. 쉬는 동안은 버튼 대신 DO NOT DISTURB 팻말과 남은 시간
+// 방문은 6시간에 한 번(2026-12-09 사용자). VISIT 누른 때부터 셈하고, 문을 열었다 닫으면 닫힌 때부터 다시 셈(2026-12-18), ?dbg는 건너뜀. 쉬는 동안은 버튼 대신 DO NOT DISTURB 팻말과 남은 시간
 const VGAP=6*3600e3,vDbg=/[?&]dbg/.test(location.search),vLeft=()=>vDbg?0:LS.get('visitAt',0)+VGAP-Date.now();
 function vTick(){const l=vLeft(),on=l>0;$('title').classList.toggle('rest',on);if(on){const s=Math.ceil(l/1000),z=n=>String(n).padStart(2,'0');$('dndT').textContent=z(Math.floor(s/3600))+':'+z(Math.floor(s/60)%60)+':'+z(s%60)}}
 vTick();const vIv=setInterval(vTick,1000);
@@ -1128,8 +1128,9 @@ const go=async()=>{
  await kayReady;if(K.ok&&K.wear){try{await wearP}catch(e){}}const use3d=K.ok;if(use3d)$('kcv').style.opacity=1;else $('kimg').style.opacity=1;
  roomLevel('open',1.6);await openDoor();
  await meet(kind,idx,bufP);
- roomLevel('closed',kind=='snap'?.3:1.2);await closeDoor(kind=='snap');candle(false);ROOM.wasOn=false;ROOM.sc=null;roomResume(R(2500,5000));tbc.classList.remove('on');setTimeout(()=>tbc.textContent='To be continued…',1400);
- btn.textContent='KNOCK AGAIN';btn.classList.remove('hide');hint.classList.remove('hide');busy=false};
+ roomLevel('closed',kind=='snap'?.3:1.2);await closeDoor(kind=='snap');
+ // 문을 한 번 열었다 닫으면 바로 첫 화면으로(2026-12-18 룸1009호13 사용자): 닫힌 때부터 6시간 쉼(VGAP), ?dbg는 쉼 없이 첫 화면만
+ if(!vDbg)LS.set('visitAt',Date.now());location.reload()};
 })();
 </script>
 <script src="gest100.js"></script>
