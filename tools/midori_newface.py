@@ -37,8 +37,59 @@ C={   # 2차(사용자 "완전히 다른 얼굴로, 아이라인 시커멓게 �
  'D':lr({'head/head-oval':.5,'head/head-diamond':.3,'cheek/cheek-bones-incr':.5,'cheek/cheek-volume-incr':.2,'chin/chin-prominent-incr':.2,
    'eyes/eye-scale-incr':.4,'eyes/eye-corner2-up':.3,'nose/nose-greek-incr':.2,'nose/nose-point-width-decr':.3,
    'mouth/mouth-lowerlip-volume-decr':.2,'mouth/mouth-cupidsbow-incr':.3,'mouth/mouth-scale-horiz-incr':.05}),
+ # 유진2(2026-12-18 사용자 "완전히 다른 얼굴"): A~D는 값이 작아 비슷해 보였음 → 값을 크게(0.6~1.0) 준 E~H
+ # E 시원한 서구 미인: 각진 턱선, 큰 입·도톰한 입술, 긴 코, 올라간 눈썹
+ 'E':lr({'head/head-square':.8,'chin/chin-width-incr':.6,'chin/chin-prominent-incr':.5,'cheek/cheek-bones-incr':.6,'cheek/cheek-volume-decr':.4,
+   'eyes/eye-scale-incr':.2,'eyes/eye-epicanthus-out':.6,'eyes/eye-eyefold-up':.5,'eyebrows/eyebrows-angle-up':.6,
+   'nose/nose-scale-vert-incr':.5,'nose/nose-scale-depth-incr':.5,'nose/nose-hump-incr':.3,'mouth/mouth-scale-horiz-incr':.5,'mouth/mouth-upperlip-volume-incr':.7,'mouth/mouth-lowerlip-volume-incr':.8}),
+ # F 아기 얼굴: 아주 둥근 얼굴, 아주 큰 눈, 짧은 코, 짧은 턱, 통통한 볼
+ 'F':lr({'head/head-round':1.,'head/head-age-decr':1.,'head/head-fat-incr':.4,'chin/chin-height-decr':.7,'chin/chin-width-decr':.4,'cheek/cheek-volume-incr':.8,
+   'eyes/eye-scale-incr':1.,'eyes/eye-trans-down':.3,'eyes/eye-height2-incr':.6,'nose/nose-scale-vert-decr':.8,'nose/nose-scale-horiz-decr':.5,'nose/nose-point-up':.7,
+   'mouth/mouth-scale-horiz-decr':.5,'mouth/mouth-lowerlip-volume-incr':.5,'mouth/mouth-angles-up':.4}),
+ # G 길고 갸름한 성숙 우아상: 긴 얼굴, 긴 턱, 홀쭉한 볼·높은 광대, 가는 눈, 긴 매부리코
+ 'G':lr({'head/head-oval':1.,'head/head-rectangular':.4,'head/head-scale-horiz-decr':.4,'head/head-age-incr':.3,'chin/chin-height-incr':.7,'chin/chin-triangle':.5,
+   'cheek/cheek-bones-incr':.9,'cheek/cheek-volume-decr':.7,'eyes/eye-scale-decr':.3,'eyes/eye-height2-decr':.5,'eyes/eye-corner2-up':.6,'eyes/eye-epicanthus-in':.6,
+   'nose/nose-scale-vert-incr':.7,'nose/nose-hump-incr':.5,'nose/nose-width2-decr':.6,'mouth/mouth-scale-horiz-decr':.2,'mouth/mouth-upperlip-volume-decr':.3}),
+ # H 순한 강아지상: 처진 눈꼬리·처진 눈썹, 넓은 코끝, 아주 도톰한 입술, 둥근 턱
+ 'H':lr({'head/head-round':.5,'head/head-oval':.3,'chin/chin-height-decr':.3,'chin/chin-prominent-decr':.4,'cheek/cheek-volume-incr':.5,'cheek/cheek-bones-decr':.4,
+   'eyes/eye-corner2-down':1.,'eyes/eye-corner1-up':.3,'eyes/eye-scale-incr':.6,'eyes/eye-trans-out':.3,'eyebrows/eyebrows-angle-down':.9,
+   'nose/nose-point-width-incr':.6,'nose/nose-flaring-incr':.4,'nose/nose-scale-vert-decr':.3,'mouth/mouth-upperlip-volume-incr':.9,'mouth/mouth-lowerlip-volume-incr':1.,'mouth/mouth-scale-vert-incr':.4}),
+ # 유진2 4차(사용자 "얼굴도 다르게 10개 더"): I~R
+ # I 여우상: 역삼각 얼굴, 아주 올라간 눈꼬리, 작은 코, 뾰족한 턱
+ 'I':lr({'head/head-invertedtriangular':.9,'chin/chin-triangle':.8,'chin/chin-width-decr':.5,'eyes/eye-corner2-up':1.,'eyes/eye-corner1-down':.5,'eyes/eye-height2-decr':.3,
+   'eyebrows/eyebrows-angle-up':.7,'nose/nose-scale-horiz-decr':.5,'nose/nose-point-up':.3,'mouth/mouth-scale-horiz-decr':.3,'mouth/mouth-cupidsbow-incr':.6}),
+ # J 무쌍 동양 미인: 넓은 얼굴, 홑꺼풀 가는 눈, 높은 광대, 납작한 코
+ 'J':lr({'head/head-square':.4,'head/head-scale-horiz-incr':.3,'cheek/cheek-bones-incr':.8,'eyes/eye-height2-decr':.7,'eyes/eye-epicanthus-in':1.,'eyes/eye-eyefold-down':.9,
+   'eyes/eye-scale-decr':.2,'nose/nose-scale-depth-decr':.6,'nose/nose-flaring-incr':.3,'nose/nose-hump-decr':.5,'mouth/mouth-lowerlip-volume-incr':.4}),
+ # K 날카로운 모델상: 긴 각진 얼굴, 아주 높은 광대·홀쭉한 볼, 큰 턱, 긴 코, 얇은 입술
+ 'K':lr({'head/head-rectangular':.7,'chin/chin-prominent-incr':.8,'chin/chin-height-incr':.4,'cheek/cheek-volume-decr':1.,'cheek/cheek-bones-incr':1.,
+   'nose/nose-hump-incr':.5,'nose/nose-scale-vert-incr':.6,'eyes/eye-trans-in':.3,'eyes/eye-height2-decr':.3,'mouth/mouth-scale-horiz-incr':.3,'mouth/mouth-upperlip-volume-decr':.5,'mouth/mouth-lowerlip-volume-decr':.3}),
+ # L 사과볼 상큼상: 동글한 얼굴, 아주 통통한 볼, 보조개, 올라간 입꼬리, 둥근 코끝
+ 'L':lr({'head/head-round':.6,'cheek/cheek-volume-incr':1.,'cheek/cheek-trans-up':.6,'eyes/eye-scale-decr':.2,'eyes/eye-height2-decr':.2,'mouth/mouth-dimples-in':1.,
+   'mouth/mouth-angles-up':.9,'mouth/mouth-laugh-lines-in':.5,'nose/nose-point-width-incr':.6,'nose/nose-scale-vert-decr':.3}),
+ # M 지중해 미인: 계란형, 그리스 코, 큰 눈, 도톰한 입술, 짙은 눈썹
+ 'M':lr({'head/head-oval':.8,'nose/nose-greek-incr':.8,'nose/nose-scale-vert-incr':.4,'nose/nose-scale-depth-incr':.4,'eyes/eye-scale-incr':.5,'eyes/eye-epicanthus-out':.6,
+   'eyebrows/eyebrows-trans-down':.4,'mouth/mouth-upperlip-volume-incr':.6,'mouth/mouth-lowerlip-volume-incr':.8,'chin/chin-cleft-incr':.3}),
+ # N 아프리카계 미인: 넓은 코끝, 아주 도톰한 입술, 높은 광대
+ 'N':lr({'head/head-oval':.5,'nose/nose-flaring-incr':.7,'nose/nose-point-width-incr':.6,'nose/nose-scale-depth-decr':.3,'mouth/mouth-upperlip-volume-incr':1.,'mouth/mouth-lowerlip-volume-incr':1.,
+   'mouth/mouth-scale-horiz-incr':.3,'cheek/cheek-bones-incr':.6,'eyes/eye-scale-incr':.4,'chin/chin-prominent-incr':.3}),
+ # O 북유럽형: 긴 얼굴, 높고 곧은 코, 깊은 눈, 얇은 입술, 단단한 턱
+ 'O':lr({'head/head-rectangular':.5,'head/head-oval':.3,'nose/nose-scale-vert-incr':.5,'nose/nose-scale-depth-incr':.6,'nose/nose-point-up':.3,'eyes/eye-push1-in':.6,'eyes/eye-trans-in':.2,
+   'eyebrows/eyebrows-trans-forward':.6,'mouth/mouth-upperlip-volume-decr':.5,'mouth/mouth-lowerlip-volume-decr':.3,'chin/chin-prominent-incr':.5}),
+ # P 고양이 아이돌상: 아주 작은 V라인, 큰 눈에 올라간 눈꼬리, 작은 코·입, 또렷한 입술산
+ 'P':lr({'head/head-invertedtriangular':1.,'chin/chin-triangle':1.,'chin/chin-height-decr':.3,'head/head-age-decr':.5,'eyes/eye-scale-incr':.8,'eyes/eye-corner2-up':.6,
+   'nose/nose-scale-horiz-decr':.6,'nose/nose-scale-vert-decr':.3,'mouth/mouth-scale-horiz-decr':.4,'mouth/mouth-cupidsbow-incr':.8}),
+ # Q 보이시 중성상: 각진 얼굴, 낮고 곧은 눈썹, 작은 눈, 넓은 턱, 얇은 입술
+ 'Q':lr({'head/head-square':.7,'chin/chin-width-incr':.7,'eyebrows/eyebrows-trans-down':.6,'eyebrows/eyebrows-angle-down':.3,'eyes/eye-scale-decr':.3,'eyes/eye-height2-decr':.3,
+   'nose/nose-scale-depth-incr':.4,'nose/nose-width1-incr':.3,'mouth/mouth-upperlip-volume-decr':.5,'mouth/mouth-lowerlip-volume-decr':.4,'cheek/cheek-volume-decr':.4}),
+ # R 나른한 눈매: 긴 계란형, 처진 눈꼬리·내려온 쌍꺼풀, 아주 도톰한 입술, 처진 코끝
+ 'R':lr({'head/head-oval':.8,'chin/chin-height-incr':.4,'eyes/eye-corner2-down':.6,'eyes/eye-eyefold-down':.6,'eyes/eye-height2-decr':.3,'eyes/eye-scale-incr':.3,
+   'mouth/mouth-upperlip-volume-incr':.8,'mouth/mouth-lowerlip-volume-incr':1.,'nose/nose-point-down':.4,'cheek/cheek-bones-incr':.6,'cheek/cheek-volume-decr':.3}),
 }
-RACE={'A':{'asian':.9,'caucasian':.1},'B':{'asian':.6,'caucasian':.4},'C':{'asian':.5,'caucasian':.5},'D':{'african':.12,'caucasian':.5,'asian':.38}}
+RACE={'A':{'asian':.9,'caucasian':.1},'B':{'asian':.6,'caucasian':.4},'C':{'asian':.5,'caucasian':.5},'D':{'african':.12,'caucasian':.5,'asian':.38},
+ 'E':{'caucasian':.9,'asian':.1},'F':{'asian':1.},'G':{'asian':.7,'caucasian':.3},'H':{'asian':.8,'african':.2},
+ 'I':{'asian':.8,'caucasian':.2},'J':{'asian':1.},'K':{'asian':.5,'caucasian':.5},'L':{'asian':.9,'caucasian':.1},'M':{'caucasian':.85,'african':.15},
+ 'N':{'african':.9,'caucasian':.1},'O':{'caucasian':1.},'P':{'asian':.9,'caucasian':.1},'Q':{'asian':.7,'caucasian':.3},'R':{'asian':.4,'caucasian':.6}}
 for r in('asian','caucasian','african'):KEEP.pop('macrodetails/%s-female-young'%r,None)
 for r,v in RACE[CAND].items():KEEP['macrodetails/%s-female-young'%r]=v
 def load_obj(p):

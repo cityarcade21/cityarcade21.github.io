@@ -11,7 +11,15 @@ IN, OUT = sys.argv[1].rstrip('/'), sys.argv[2].rstrip('/'); FILES = sys.argv[3:]
 E = lambda k, d: float(os.environ.get(k, d))
 BTX, BTY, BTZ, BROT, BS = E('BTX', 0), E('BTY', 0), E('BTZ', 0), np.radians(E('BROT', 0)), E('BS', 1)
 WK, HL, HZ, LS = E('WK', 0), E('HL', 0), E('HZ', 0), E('LS', 1)
-YF, YH = -8.03, 0.9   # 발바닥, 다리 늘이기 경계(사타구니 위)
+YH = 0.9   # 다리 늘이기 경계(사타구니 위)
+def sole(d):
+    """발바닥 높이: 입력 폴더 게임 몸 중 가장 낮은 점(2026-12-18 몸채우기1: 숫자 -8.03을 적어 두지 않고 모델에서 읽음)"""
+    ys = []
+    for f in glob.glob(d + '/*_game.json'):
+        for m in json.load(open(f))['meshes']:
+            if m['name'] == 'body': ys.append(min(p[1] for p in m['pos']))
+    return min(ys)
+YF = sole(IN)   # 발바닥
 sm = lambda t: np.clip(t, 0, 1) ** 2 * (3 - 2 * np.clip(t, 0, 1))
 
 def warp(P):
