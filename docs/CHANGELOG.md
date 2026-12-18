@@ -1682,3 +1682,4 @@
 - 카지노9: 테이블 양 끝을 둥근 말발굽 모양으로(뒤쪽 곧은 띠 없앰)
 - 배포 0.541: 카지노9 funny-pascal 3bd1ecb0 (PC 테이블 화면 넓게, 딜러 쪽 말발굽 홈, PC 홀덤 배치, Shift 뛰기, 시야 끌기 터치 전용)
 - 2026-12-18 미도리17: 미도리 새 머리 10가지 3D 모델(A~J, tools/midori_hair10.py·midori_hair10_scalp.py → chars/midori/midori_h<A~J>_game.json·hair_h*.png·body_hD/hJ.jpg). 게임 미연결, 사용자 선택 기다림
+- 2026-12-18 미도리17: 댄스 미도리 머리 긴 머리 하나로 원복(사용자 "이 머리로 원복", dance/index.html MIDHAIR — up1·up2 무작위 뺌)
