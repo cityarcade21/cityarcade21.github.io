@@ -152,6 +152,71 @@ def steth(O,key):
   O['meshes']+=out
   im=Image.new('RGB',(64,64),(40,40,44));ImageDraw.Draw(im).rectangle([32,0,64,64],fill=(196,200,206));im.save(OUT+'steth.png')
   return {'steth':'steth.png','stethd':'steth.png'}
+def hull_up(x,z):
+  o=np.argsort(x);x=x[o];z=z[o];H=[]
+  for p in zip(x,z):
+    while len(H)>=2 and (H[-1][0]-H[-2][0])*(p[1]-H[-2][1])-(H[-1][1]-H[-2][1])*(p[0]-H[-2][0])>=0:H.pop()
+    H.append(p)
+  H=np.array(H);return H[:,0],H[:,1]
+def bridge(O,names,y0=3.7,y1=5.45,ed=.25,gap=.06):
+  """가슴 두 덩이를 한 덩어리로(2026-12-18 사용자): 높이마다 겉·안 천을 합친 위쪽 볼록 껍질로 가슴 사이 골을 메움. 겉옷(names[0])은 껍질에, 안 옷은 껍질 - gap 밑에"""
+  Ms=[m for n in names for m in O['meshes'] if m['name']==n];Ps=[np.array(m['pos']) for m in Ms]
+  K=[(P[:,2]>.2)&(np.abs(P[:,0])<1.3)&(P[:,1]>y0)&(P[:,1]<y1) for P in Ps]
+  W=[np.clip(np.minimum(P[:,1]-y0,y1-P[:,1])/ed,0,1) for P in Ps];W=[w*w*(3-2*w) for w in W]
+  for yb in np.arange(y0,y1,.04):
+    S=[k&(P[:,1]>=yb)&(P[:,1]<yb+.04) for k,P in zip(K,Ps)]
+    X=np.concatenate([P[s,0] for s,P in zip(S,Ps)]);Z=np.concatenate([P[s,2] for s,P in zip(S,Ps)])
+    if len(X)<4:continue
+    hx,hz=hull_up(X,Z)
+    if len(hx)<2:continue
+    for j,(s,P,w) in enumerate(zip(S,Ps,W)):
+      t=np.interp(P[s,0],hx,hz)-(0 if j==0 else gap);P[s,2]=P[s,2]+np.maximum(t-P[s,2],0)*w[s]
+  for m,P in zip(Ms,Ps):m['pos']=P.round(4).tolist();m.pop('n',None)
+def skirtconvex(O,name='skirt',ytop=2.3):
+  '''치마 단면을 볼록하게(다리 사이로 파고든 천을 펴서 쪼그릴 때 바지처럼 갈라지지 않게)'''
+  m=next((x for x in O['meshes'] if x['name']==name),None)
+  if not m:return
+  P=np.array(m['pos']);lo=P[:,1].min()
+  for yb in np.arange(lo-.01,ytop,.05):
+    s=np.where((P[:,1]>=yb)&(P[:,1]<yb+.05))[0]
+    if len(s)<6:continue
+    Q=P[s][:,[0,2]];c=Q.mean(0);o=np.argsort(Q[:,0]);
+    # 볼록 껍질(위·아래 두 줄)
+    def half(pts):
+      H=[]
+      for p in pts:
+        while len(H)>=2 and (H[-1][0]-H[-2][0])*(p[1]-H[-2][1])-(H[-1][1]-H[-2][1])*(p[0]-H[-2][0])>=0:H.pop()
+        H.append(tuple(p))
+      return H
+    pts=Q[o];up=half(pts);dn=half(pts[::-1]);hull=np.array(up[:-1]+dn[:-1])
+    if len(hull)<3:continue
+    for j in s:
+      v=P[j][[0,2]]-c;r=np.linalg.norm(v)
+      if r<1e-6:continue
+      u=v/r;best=None
+      for a in range(len(hull)):
+        p1=hull[a]-c;p2=hull[(a+1)%len(hull)]-c;e=p2-p1;den=u[0]*e[1]-u[1]*e[0]
+        if abs(den)<1e-9:continue
+        t=(p1[0]*e[1]-p1[1]*e[0])/den;k=(p1[0]*u[1]-p1[1]*u[0])/den
+        if t>0 and -1e-6<=k<=1+1e-6:best=t if best is None else max(best,t)
+      if best and best>r:
+        w=np.clip((ytop-P[j,1])/.3,0,1);nv=c+u*(r+(best-r)*w);P[j,0]=nv[0];P[j,2]=nv[1]
+  m['pos']=P.round(4).tolist();m.pop('n',None)
+def skirtw(O,name='skirt'):
+  '''치마 무게: 허리 → 밑단으로 골반에서 두 허벅지 평균으로, 가운데는 좌우 반반(쪼그릴 때 바지처럼 갈라지지 않게)'''
+  m=next((x for x in O['meshes'] if x['name']==name),None)
+  if not m:return
+  P=np.array(m['pos']);pv,tl,tr=BN.index('pelvis'),BN.index('thigh_l'),BN.index('thigh_r')
+  top=P[:,1].max();bot=P[:,1].min();h=np.clip((top-P[:,1])/(top-bot),0,1);s=np.clip((P[:,0]+.7)/1.4,0,1);s=s*s*(3-2*s)
+  lw=.75*h;SI=[];SW=[]
+  for i in range(len(P)):SI+= [pv,tl,tr,0];SW+=[round(1-lw[i],4),round(lw[i]*s[i],4),round(lw[i]*(1-s[i]),4),0]
+  m['skinIndex']=SI;m['skinWeight']=SW
+def capin(O,tc=.36,off=.035):
+  '''딜러: 소매 윗부분을 조끼 밑으로(팔 들 때 흰 셔츠 조각이 조끼 밖으로 나오지 않게)'''
+  m=next((x for x in O['meshes'] if x['name']=='sleeve'),None)
+  if not m:return
+  P=np.array(m['pos']);t=tup(P);d,i=BT_.query(P);T=BP[i]+BN_[i]*off;w=np.clip((tc-t)/.1,0,1)*(((P-BP[i])*BN_[i]).sum(1)>off)
+  m['pos']=(P+(T-P)*w[:,None]).round(4).tolist();m.pop('n',None)
 def drop(O,names):O['meshes']=[m for m in O['meshes'] if m['name'] not in names];return O
 # ── 그림
 rng=np.random.default_rng(3)
@@ -180,7 +245,8 @@ def solid(col,name,extra=None,m=None):
 C={}
 def officer_set(key,mode,vest,shirt,pants,neck,sleevecol=None,garter=None,shoe='h_black.jpg',vbtn=(201,162,74),trim=None,cut=.5):
   global VY;VY=(4.5,6.4,.85) if key[0]=='d' else (4.95,6.4,.6)
-  O=split(copy.deepcopy(OFF),'offjk',mode,cut);vtrim(O,'offsh');shoulder(O,('vest','sleeve','offsh'),offs={'vest':.075,'sleeve':.075 if mode=='short' else .045,'offsh':.03})
+  O=split(copy.deepcopy(OFF),'offjk',mode,cut);vtrim(O,'offsh');shoulder(O,('vest','sleeve','offsh'),offs={'vest':.075,'sleeve':.075 if mode=='short' else .045,'offsh':.03});bridge(O,('vest','offsh'))
+  if mode=='long':capin(O)
   BC=BP[BF].mean(1);bk=(BC[:,2]<0.05)&(BC[:,1]>2.6)&(BC[:,1]<6.0)&(np.abs(BC[:,0])<1.1)&(BA[BF].mean(1)<.3)   # 등 살이 조끼를 뚫고 비침(올림머리로 드러남)
   O['hide']=hide_list(hide_set(O['hide'])|set(np.where(bk)[0].tolist()))
   v=next(m for m in O['meshes'] if m['name']=='vest');sh=next(m for m in O['meshes'] if m['name']=='offsh')
@@ -205,7 +271,7 @@ def officer_set(key,mode,vest,shirt,pants,neck,sleevecol=None,garter=None,shoe='
       if garter:t=tup(np.array(s['pos']));dots(img,s,(t>.5)&(t<.62),garter,4)
     S=toimg(cloth(512,sleevecol or shirt,2.5))
     if garter:g(S)
-    if mode=='long':capfill(S,s,vest)
+    if mode=='long':capfill(S,s,vest,.3)
     tx['sleeve']=save(S,key+'_sl.jpg')
   if key=='nB':
     L=split(copy.deepcopy(OFF),'offjk','long');ls=next(m for m in L['meshes'] if m['name']=='sleeve');ls=dict(ls,name='inner')
@@ -226,7 +292,8 @@ officer_set('nD','short',(107,31,53),(107,31,53),(107,31,53),None,shoe='h_black.
 # 승무원복 바탕: 딜러 B(버건디 조끼+검정 치마), 간호사 C(흰 원피스)
 def kal_set(key,mode,jk,shirt,skirt,neck,shoe,sleevecol=None,keep=(),cut=.5,vbtn=(201,162,74)):
   global VY;VY=None
-  O=drop(split(copy.deepcopy(KAL),'jacket',mode,cut),[n for n in('scarf','pin','badge') if n not in keep]);shoulder(O,('vest','sleeve','sshirt'),offs={'vest':.075,'sleeve':.075 if mode=='short' else .045,'sshirt':.03})
+  O=drop(split(copy.deepcopy(KAL),'jacket',mode,cut),[n for n in('scarf','pin','badge') if n not in keep]);shoulder(O,('vest','sleeve','sshirt'),offs={'vest':.075,'sleeve':.075 if mode=='short' else .045,'sshirt':.03});bridge(O,('vest','sshirt'));skirtconvex(O);skirtw(O)
+  if mode=='long':capin(O)
   v=next(m for m in O['meshes'] if m['name']=='vest');sh=next(m for m in O['meshes'] if m['name']=='sshirt')
   im=toimg(atlas({(0,0):jk,(1,0):shirt,(0,1):skirt,(1,1):(212,180,90)}))
   if vbtn:dots(im,v,front(v,2.4,4.6,.035),vbtn,4)
@@ -237,7 +304,7 @@ def kal_set(key,mode,jk,shirt,skirt,neck,shoe,sleevecol=None,keep=(),cut=.5,vbtn
   if key[0]=='n':tx.update(steth(O,key))
   if mode!='none':
     S=toimg(cloth(512,sleevecol or shirt,2.5));sv=next(m for m in O['meshes'] if m['name']=='sleeve')
-    if mode=='long':capfill(S,sv,jk)
+    if mode=='long':capfill(S,sv,jk,.3)
     tx['sleeve']=save(S,key+'_sl.jpg')
   json.dump(O,open(OUT+key+'.json','w'));C[key]=tx
 kal_set('dB','long',(110,28,42),W,(24,24,28),'bow','h_black.jpg',keep=('badge',))
