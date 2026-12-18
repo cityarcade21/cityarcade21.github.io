@@ -218,6 +218,10 @@
   "R35": {
    "name": "아프로",
    "dir": "hair/afro01"
+  },
+  "MD": {
+   "name": "미도리 머리 477 Hairstyle Curly 2(CC-BY punkduck)",
+   "dir": "comm/h477"
   }
  },
  "outfit": {
