@@ -1694,6 +1694,7 @@
 - 2026-12-18 페이블34: CLAUDE.md 페이블 세션 안내를 페이블35로 고침(사용자 선택)
 - 배포 0.543: 페이블34 practical-brahmagupta a8da003 (흰 비키니 탑+검정 와이드 팬츠 bikiniwide 옷 전체 삭제)
 - 배포 0.544: 유진3 yujin 10eb6ce (도구·설정만), 몸채우기1 great-davinci 00d9a66 (게임 몸 8개 발목 아래 채움, 화면은 같음), 페이블34 practical-brahmagupta 36cb1e7 (CLAUDE.md 페이블35)
+- 2026-12-19 미도리17: 미도리 킥복싱 옷(kbx)은 카지노에서만 — 댄스 옷 목록에서 뺌, Room1009 기본·?fit=kbx 뺌(기본 승무원복 kal)
 - 배포 0.545: 미도리17 sleepy-hopper 36154c6 (댄스 미도리 머리 긴 머리 하나로 원복, 새 머리 10가지 모델 파일 게임 미연결)
 - 2026-12-18 룸1009옷끌어올리기2: 치마 걷어 올리기를 미도리 승무원·정장 치마, 메이 간호사복 치마(uni_nC), 베스 정장 치마에도. 수건·잠옷 제외
 - 배포 0.546: 룸1009옷끌어올리기2 confident-cori 6c7706d (Room1009 엉덩이 내밀기에서 치마 걷어 올리기: 케이 치마 7종·베스 정장 치마)
@@ -1736,3 +1737,12 @@
 - 배포 0.563: 유진6 keen-ptolemy b0d121a (유진 가슴 조금 키움, 시안 C)
 - 배포 0.564: WHITE OUTFIT(mh3453, F20 Leeloo) 옷 전체 삭제(사용자 요청) — 댄스 케이·베스·세리나·미도리·메이 목록, Room1009 목록, 옷 파일
 - 유진 눈 감는 표정(눈 감음·잠·잠 2)에서 눈이 안 감기던 것 고침(페이블, 유진6이 넘김): tools/characters/mouth.js mo.cover() — 표정 점 중 입 둘레 밖(눈꺼풀·눈썹)도 반영. 댄스 Face·dance/_face.html·tools/tests/face_sheet_game.js에서 부름, dance mouth.js?v=4. 모델 파일은 안 바뀜. 세리나 표정은 전과 같음을 확인
+- 배포 0.565: 유진6 keen-ptolemy f169c1c (유진 카디건 어깨·깃 안쪽 까만 조각 지움)
+- 2026-12-19 미도리18: Room1009 미도리 목소리 jf_alpha → af_jessica(사용자 선택 M), sfx/midori 36개 다시 만듦·안 쓰던 옛 파일 6개 지움, spin_2는 소리만 'Don't blink!'(SAYAS)
+- 배포 0.566: 미도리18 sleepy-hopper 11aff601 (Room1009 미도리 목소리 af_jessica, 킥복싱 옷 kbx는 카지노에서만)
+- 카지노9: 메이는 바카라가 아니라 늘 블랙잭 딜러로(사용자 요청). 메이 블랙잭 딜러 대사 8줄·목소리 추가
+- 배포 0.567: 카지노9 funny-pascal 0fcd1845 (메이를 바카라 대신 블랙잭 딜러로, 메이 블랙잭 대사·목소리 8개)
+- 2026-12-19 미도리18: 카지노 미도리 목소리도 af_jessica(casino/voice/midori 48개 다시 만듦, 안 쓰던 옛 파일 88개 지움, Check·Fold·perfect fit은 SAYAS로 소리만 고침)
+- 배포 0.568: 미도리18 sleepy-hopper 60742998 (카지노 손님 미도리 목소리 af_jessica, 48개 다시 만듦·옛 파일 88개 지움)
+- 2026-12-19 댄스 미도리 고르면 LOADING에서 멈추던 오류 고침: 옷 없이(fit:null)로 바뀐 뒤 pickFit이 o.fit.shape를 읽다 멈춤 → fit 없는 항목도 견디게
+- 배포 0.569: 댄스 dance-auto 4b19f714 (고장 수정: 댄스 MIDORI LOADING 멈춤, pickFit fit:null)
