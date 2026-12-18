@@ -1736,6 +1736,7 @@
 - 2026-12-19 유진6: 유진 카디건 어깨·깃 안쪽 까만 조각 지움(cardi.py PIT=0 HIDEY=4.8)
 - 배포 0.563: 유진6 keen-ptolemy b0d121a (유진 가슴 조금 키움, 시안 C)
 - 배포 0.564: WHITE OUTFIT(mh3453, F20 Leeloo) 옷 전체 삭제(사용자 요청) — 댄스 케이·베스·세리나·미도리·메이 목록, Room1009 목록, 옷 파일
+- 유진 눈 감는 표정(눈 감음·잠·잠 2)에서 눈이 안 감기던 것 고침(페이블, 유진6이 넘김): tools/characters/mouth.js mo.cover() — 표정 점 중 입 둘레 밖(눈꺼풀·눈썹)도 반영. 댄스 Face·dance/_face.html·tools/tests/face_sheet_game.js에서 부름, dance mouth.js?v=4. 모델 파일은 안 바뀜. 세리나 표정은 전과 같음을 확인
 - 배포 0.565: 유진6 keen-ptolemy f169c1c (유진 카디건 어깨·깃 안쪽 까만 조각 지움)
 - 2026-12-19 미도리18: Room1009 미도리 목소리 jf_alpha → af_jessica(사용자 선택 M), sfx/midori 36개 다시 만듦·안 쓰던 옛 파일 6개 지움, spin_2는 소리만 'Don't blink!'(SAYAS)
 - 배포 0.566: 미도리18 sleepy-hopper 11aff601 (Room1009 미도리 목소리 af_jessica, 킥복싱 옷 kbx는 카지노에서만)
@@ -1750,3 +1751,5 @@
 - 2026-12-19 댄스: 고르기 화면 자리 바꿈(유진↔메이, 세리나↔미도리), 누르는 자리도 맞춤 (댄스게임작업2)
 - 2026-12-19 댄스: 미도리에 메이 옷 복사(티·터틀넥 4·장교복 2·망사 2 되살림, 간호사복 3벌 chars/midori/outfits/uni_n*.json — tools/may_uniform.py를 미도리 몸으로) → 미도리 41벌 (댄스게임작업2)
 - 2026-12-19 댄스: 미도리 옷 IDOL STAGE·SEQUIN DRESS·터틀넥 4벌 뺌, 기본 옷 = 승무원 kal_03 (댄스게임작업2)
+- 배포 0.570: 페이블35 yujin-eye 081cc203 (유진 눈 감는 표정 고침, mouth.js mo.cover)
+- 2026-12-19 CLAUDE.md 지난 세션 이력·사연을 docs/decisions.md로 옮김(사용량 줄이기, 규칙은 그대로)

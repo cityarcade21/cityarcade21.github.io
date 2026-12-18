@@ -118,7 +118,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
  <button class="btn hit" id="replay" style="bottom:6vh">REPLAY BEST</button>
 </div>
 <div id="load">LOADING…</div>
-<script src="../lib/three.min.js"></script><script src="clothfix.js"></script><script src="sleevefix.js"></script><script src="dance.js"></script><script src="facenorm.js"></script><script src="hips.js"></script><script src="moves.js"></script><script src="../tools/characters/mouth.js?v=3"></script>
+<script src="../lib/three.min.js"></script><script src="clothfix.js"></script><script src="sleevefix.js"></script><script src="dance.js"></script><script src="facenorm.js"></script><script src="hips.js"></script><script src="moves.js"></script><script src="../tools/characters/mouth.js?v=4"></script>
 <script>
 /* 춤 동작: 메인 게임 엉덩이 춤(hips.js, index.html kayShake를 옮긴 것, 2026-12-13 사용자 요청 "메인게임에 엉덩이춤 업데이트된거 패치"). 속도 = 메인 게임 기본 박자(.55Hz)의 배율, 탄력도 = 좌우 탄력(k)
    댄스경연대회(2026-12-13 사용자 요청): 클럽 앞 ENTER(전체화면) → 걸3 중 고르기 → 무작위 옷으로 엉덩이 춤 → 별점 → 같은 인물 다음 춤. 왼쪽 위 BACK = 고르기 화면(홈은 댄스장, 운전 게임으로 가는 버튼 없음).
@@ -247,7 +247,7 @@ const FACE0={midori:{"eyebrows-left-up":.48,"eyebrows-right-up":.48,"eyebrows-le
 XP.midori=XP.ember.filter(e=>!e.open&&!e.round).map(e=>{const o={...e};delete o['mouth-parling'];return o});   /* 미도리 입 벌린 표정 전부 뺌(2026-12-17 미도리8 사용자 "입 벌린 표정은 다 삭제") */BROW.midori=BROW.ember;   // 미도리 표정: 세리나와 같은 묶음(2026-12-16, 자기 표정은 아직 안 고름)
 const Face={last:{},
  setup(K,M,c){K.fx=null;const L=XP[c];if(!L||!window.Mouth)return;try{
-   const bo=M.G.find(o=>o.name==='body');if(!bo)return;if(!M._mo){M._mo=Mouth.setup(M,bo.g,null,{id:c,srgb:FXN[c]?1:0});M._o0=M._mo?Float32Array.from(M._mo.o0):null}
+   const bo=M.G.find(o=>o.name==='body');if(!bo)return;if(!M._mo){M._mo=Mouth.setup(M,bo.g,null,{id:c,srgb:FXN[c]?1:0});M._o0=M._mo?Float32Array.from(M._mo.o0):null;if(M._mo&&M._mo.cover)M._mo.cover()/* 눈꺼풀 등 입 둘레 밖 표정 점도 반영(유진 눈 안 감김) */}
    const BW=BROW[c];if(BW)for(const o of M.G)if(o.name==='brows'&&!o.g.userData.lift){const a=o.g.attributes.position.array;for(let j=0;j<a.length;j+=3){let t=Math.min(1,Math.max(0,(.36-Math.abs(a[j]))/.24));t=t*t*(3-2*t);a[j+1]+=BW.lift*t}o.g.attributes.position.needsUpdate=true;o.g.userData.lift=1;if(o.g.userData.p0)o.g.userData.p0=a.slice()}
    if(BW&&BW.smile&&M._o0&&window.FaceNorm){const bm=M.meshes.find(x=>x.name==='body'&&x.morph);if(bm)FaceNorm.addSmile(bm.morph,M._o0,BW.smile[0],BW.smile[1])}
    const mo=M._mo,GS=[];for(const o of M.G){const m=M.meshes.find(x=>x.name===o.name&&x.morph);if(!m)continue;const body=o===bo;if(body&&!mo)continue;
