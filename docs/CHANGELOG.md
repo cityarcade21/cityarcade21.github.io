@@ -1777,3 +1777,4 @@
 - 배포 0.576: 카지노11 funny-pascal df96e3a1 (휴대폰 블랙잭 거는 화면 안내 글씨 딜러 머리 위로)
 - 배포 0.577: 휴대폰 세로 바카라 걸기 안내 글씨(BACCARAT·배당·TAP A BOX TO BET)를 테이블 펠트 위로(casino/index.html #bRules 38%, #bHint 바로 아래, 사용자 요청)
 - 배포 0.578: 휴대폰 세로 바카라 걸기 안내 글씨를 딜러 머리 위로(시안 A, 사람 안 가리게, casino/index.html #bRules 103px·#bHint 139px)
+- 배포 0.579: 짧은 휴대폰(세로, 높이 720px 이하) 바카라 안내 글씨 더 작게·위로(casino/index.html max-height:720px 줄), 딜러 머리와 띄움
