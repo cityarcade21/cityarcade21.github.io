@@ -1728,3 +1728,4 @@
 - 2026-12-18 댄스 베스 뺌(고르기 화면·RANDOM), 베스 자리(앞줄 왼쪽)에 유진. 버튼 EUGENE·KAY·SERENA·MIDORI·MAY·RANDOM
 - 배포 0.560: 댄스 dance-auto 124777f9 (베스 빼고 베스 자리에 유진)
 - 2026-12-19 유진5: 유진 칵테일 드레스 윗선 일자로 낮춤(가슴골 보이게, TOPC~TOPB 4.15, 사용자 A)·치마 6cm 길게(HEM -0.58, 사용자 B)·밑단 톱니 수정(페이블35 THK=.3, tools/yujin_game.py) → chars/yujin/cocktail_game.json (Room1009·카지노)
+- 배포 0.561: 유진5 keen-ptolemy fc32492 (유진 칵테일 드레스 다시 만듦)
