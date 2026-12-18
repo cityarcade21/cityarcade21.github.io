@@ -18,9 +18,24 @@
 - 브랜치 `claude/confident-cori-c81ydy`(great-davinci d960c321 + main 0.536 합침). 한 일: 가슴 모션(GEST.boob)의 옷 끌어올리기를 베스 롱티·미도리 목폴라에도 넣음(자세한 것은 docs/room1009.md "옷 끌어올리기 한 벌 모델판" 줄). 영상 2편(소리 포함)을 사용자에게 보냄, CA배포에 배포 요청함 → **실제 주소 확인 남음**(cityarcade21.com/room1009/?dbg&room=music&char=bess&fit=longtee&kind=word&g=boob, char=midori&fit=turtleneck)
 - **베스 롱티는 뺌**(2026-12-18 20:45 사용자 "미도리 올리는 것만 배포하고 베스는 원피스 말고 상의만 있는 걸로 다시 시도"): 배포는 미도리 목폴라만. 베스 롱티판(코드·옷 밑 몸 파일)은 커밋 fe0f131에 있음. 베스는 상의가 따로 있는 옷으로 다시 — 어느 옷으로 할지 사용자에게 번호로 물음(답 기다림). 사용자 말: 결과는 영상 말고 스크린샷으로("스샷으로 가져오면 될걸")
 
+## 페이블34 → 페이블35 (2026-12-18 21:37)
+- 페이블 세션은 이제 **페이블35(session_01CejgdA2Ci37ftjD9sYfMBJ)**. 페이블34(session_01CejgdAFmXkR8VEVZMPnvVS)는 대화가 길어져 넘김, 어려운 일은 35로 보낼 것
+- 35에 넘긴 일: 유진3(session_01CejgdD49d2ZRZMPUhaHdyo)이 요청한 유진 목·어깨 연결 수정(브랜치 claude/yujin-1797587803, 케이 몸 참고, 후보 A~D 바둑판). 34는 브랜치만 열어 보고 손대지 않음
+- 34가 남긴 것(사용자 답 기다림 = 하지 않음): 배포 뒤 실제 주소에서 미도리 댄스·Room1009·카지노 화면과 bikiniwide 삭제 확인(0.542에 미도리 새 몸은 파일 표시 KAYB로 확인함, 삭제는 a8da003 배포 요청만 보냄), mh3453 깃 검은 조각이 반영 전부터인지 비교
+
 ## 가슴 스킬 4: 미도리 가슴 '케이 모양 B' 확정 (2026-12-18 21:15)
 - 브랜치 claude/practical-brahmagupta-bjxhtl 91fc5895(main 0.535 합침). 사용자 선택 B = `tools/characters/makehuman/midori/settings/bust_kay_B.json`: kmorph.py(몸통 체중 .15·어깨 좁힘 .5·밑가슴 +.3·허리 -.45) → `tools/midori_kay_bust.py <tmp> <출력> 0.9`(케이 가슴 솟은 살 ×0.9). 33.1-23.1-22.0-37.3인치, 꼭지 사이 16.9cm, 169cm
-- **게임 반영은 페이블34(session_01CejgdAFmXkR8VEVZMPnvVS, 사용자 요청으로 새로 엶)에 넘김**, git fetch로 확인. 처음엔 페이블33(session_01Cejgd9wVh9n7jEbcP1XAXo)에 넘기려 했으나 세션이 꺼져 있어 실패. 할 일: 모델 9개 body(모두 14,517점)에 두 단계 + 법선 다시, 어깨 바뀜 → 뼈 다시(bone_check.py), 옷 43벌(bust_game_outfit_move.py 방식), body_sizes.md, 세 화면 확인 후 배포 요청
+- **게임 반영 끝(페이블34, 2026-12-18)**: `tools/midori_kayB_apply.py`(머리말에 순서) — 기본 모델 하나에서 새 몸을 만들고(옷 입은 모델은 숨긴 면 때문에 midori_kay_bust.py가 깨짐) 점 번호로 9개 몸에 더함, 법선 다시, 옷은 가까운 몸 점 이동량(+골 메움·밀어내기), 뼈는 MakeHuman 관절 상자에 같은 조절값을 넣어 다시 계산. 파일에 KAYB 표시. `body_size.py midori` 33.1-23.1-22.0-37.3, bone_check 문제 없음, body_density_check 충분. CA배포에 배포 요청 보냄(들어갔는지는 git fetch origin main 후 CHANGELOG·실제 주소 chars/midori/midori_game.json의 KAYB 표시로)
+  - 본 것: 맨몸·옷 22벌 서 있는 자세 4방향(dance/_bust.html), 두 팔 든 자세 케이와 나란히(어깨 꺼짐 없음), 댄스 2장, Room1009 목폴라 앞·뒤. 카지노는 멀리서만 봄(가까이 못 감), 실제 주소는 배포 뒤 확인 남음
+  - **흰 비키니 탑+검정 와이드 팬츠(bikiniwide) 옷은 전체 삭제**(2026-12-18 사용자 "의상 전체에서 삭제", 옆 끈 찢어짐을 고치던 중): 케이·메이·미도리 옷 파일과 그림, Room1009 옷 파일, 목록 4곳(chars/kay/outfits/list.json, maypark·midori dance_list.json, room1009/outfits/list.json), casino/kay.js FIT_SHAPES에서 뺌. dance.js·dance/index.html에 남은 이름(UNDER·PANTS·NODANCE·MAYNO)은 쓰이지 않는 글자라 그대로 둠. 옆 끈 원인은 못 찾고 끝남(무게를 몸과 같게 해도, 몸 겉으로 띄워도 그대로 — 미도리 것은 쉬는 자세 그물부터 옆 끈이 접혀 있었음)
+  - 비키니 톱(bktop)은 몸 이동량 그대로 옮김(골 메움·밀어내기를 쓰면 옆 끈이 더 찢어짐). 옆 끈 찢어짐 자체는 반영 전부터 있던 것(팔 내린 자세에서 생김, 몸에 묻혀서가 아님 — 몸 겉으로 띄워도 그대로) → 고치려면 끈의 뼈 무게를 봐야 함. 반영 전부터 같던 흠: mh3440 등 쪽, 브라수트 깃 검은 조각, 바니걸 어깨 조각, 후드 목 점. 확인 안 한 것: mh3453 깃 검은 조각이 전부터인지. _bust.html에서 mh246은 그림 주소(chars/kay/outfits/mh246.png 404) 때문에 안 찍힘(사진 페이지 문제)
+
+## 몸표준화3 → 몸표준화4 인수인계 (2026-12-18 20:30, 사용자 "몸표준화4")
+- 브랜치 `claude/body-std-1`. 065b288(main 합침)을 20:25 CA배포에 배포 요청 보냄(사용자 "수정안 전체 배포요청"): 미도리 169cm·머리 원래 크기·목·피부 밝게·새 얼굴 D. 실제 주소 반영은 확인 안 함
+- 확인 안 한 것: 미도리 옷 입힌 모습, 게임 화면(댄스·Room1009·카지노). **사용자 답 없는 질문**(답 없음 = 하지 않음, 필요하면 번호로 다시 물을 것): 배포 뒤 실제 주소에서 미도리 옷·게임 화면 확인하기
+- 가슴 모양은 가슴 스킬 세션에서 진행(이 브랜치에서 손대지 않음). 자세한 것은 바로 아래
+- 5명 정면 한 장(키·몸무게·치수 아래에 적음) 만드는 법: `tools/body_shot/prep.py` 머리말 순서로 찍은 뒤 v_front.png와 sizes.jsonl로 합침(`compose.py`의 정면 줄만 쓰고 글자를 아래에 크게). 합성 스크립트는 스크래치에만 있었음(저장소에 없음)
+- 도구: `tools/midori_tall.py`(키 늘린 뒤 머리 되돌림·목 길이·굵기, `--more`로 더 조정)
 
 ## 미도리 169cm·가슴 모양 (몸표준화3, 2026-12-18 20:15)
 - 브랜치 `claude/body-std-1` 3ddf5c7: 미도리 키 169.0cm(둘레 32.7-22.3-21.7-36.8 유지, 약 51kg), 머리 원래 크기, 목 +2cm·케이 굵기(`tools/midori_tall.py`, 사용자 확정), 피부 그림 B·C 중간 밝기(사용자 선택), 미도리15 새 얼굴 D 합침. **배포 요청 안 함** — 옷 입힌 모습·게임 화면(댄스·Room1009·카지노) 확인 전

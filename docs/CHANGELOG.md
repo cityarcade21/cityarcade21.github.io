@@ -1640,6 +1640,8 @@
 - (0.530) 2026-12-18 배포(미도리14 5804ba7 + 어려운 일 32 566e141): 댄스 미도리 아이돌 의상 4벌·기본 옷 아이돌 B·C·D 무작위·고르기 화면 기본 얼굴 C(화난 얼굴 고장 수정)·올림머리 모델 2개(연결 전), 사진 도구 메이 어깨 acl
 - 2026-12-18 규칙: 어려운 일은 '어려운 일' 세션이 아니라 페이블 세션(페이블33, 사용자 지정)에 넘김(사용자 요청, CLAUDE.md 모델 배정 줄)
 - (0.531) 2026-12-18 배포(미도리14 a93b800: Room1009·카지노 미도리 모델 6개 기본 얼굴 C)
+- 2026-12-18 유진(새 인물) 3D 후보: tools/characters/makehuman/yujin/(body.json 얼굴 A+미도리 몸매 155cm, looks.json 머리·옷 12, make_yujin.py·shoot.sh). 사진은 스크래치에서만
+- 2026-12-18 유진3: 유진 머리 R16 웨이브 보브로 확정, 목·어깨 시험용 XT 덧값(make_yujin.py)
 - 메이9(2026-12-18): 메이 새 머리 포니테일(maybare_pony_game.json, 시스템 ponytail01) 이마 머리선 C(둥글게·조금 내림, tools/may_hairline.py). 게임 연결은 아직
 - 2026-12-18 메이 딜러·간호사복 8벌 가슴 한 덩어리(페이블 세션, 메이9가 넘김): 원인 = 조끼 앞 법선이 엉망(앞섶 가장자리 nx .9, 가슴 밑 ±.5) + 가슴 밑 턱·구김 띠. tools/may_unibust.py(앞가슴 겉면을 고르게 한 곡면 + 허리~꼭지 세로 볼록 껍질 → 법선을 그 곡면 것으로, 모양도 그쪽으로, 안 셔츠는 겉옷 밑으로 .06). may_uniform.py·body_fit을 다시 돌리면 이것도 다시 돌릴 것. 남은 흠: 흰 간호사복 nC 가운데 앞섶 솔기가 가늘게 보임
 - 메이9(2026-12-18): 포니테일을 메이 간호사복 머리 무작위에 더함(Room1009 chars/maypark/uni.js, 댄스 mayHair), 쓰지 않는 단발·땋은 머리 후보 지움
@@ -1674,6 +1676,7 @@
 - 2026-12-18 룸1009호13: main 합침 뒤 미도리 목폴라 옷 밑 몸(turtleneck_under.json, apex)·끌어올리기 값(DH·SX·BZ·Z0·Z1)을 배율 없이 키운 미도리 모델 크기로 맞춤(배 쪽 구멍 없앰)
 - 배포 0.538: 룸1009호13 great-davinci 6dedabfd (인물 배율 없앰·미도리 모델 169cm, 케이 기본 슬리퍼 삭제, scale_check)
 - 2026-12-18 가슴 스킬 4: 케이 가슴 모양을 미도리에 옮기는 도구 tools/midori_kay_bust.py(사용자 선택 1, 같은 점 번호, 가슴 자리 조화 채움 판 + 케이 솟은 살×S), 33인치 안팎 시안 A~D(S .88~.95, 몸통 어깨 .5·밑가슴 .3·허리 .45·체중 .15)
+- 2026-12-18 페이블34: 미도리 가슴 '케이 모양 B' 게임 파일 반영(몸 9개·옷 파일·뼈, tools/midori_kayB_apply.py). 33.1-23.1-22.0-37.3인치. 댄스·Room1009 화면 확인, 비키니 톱은 몸 이동량 그대로, 배포 요청함
 - 2026-12-18 룸1009호13: Room1009 문을 한 번 열었다 닫으면 바로 첫 화면으로 돌아가고, 닫힌 때부터 6시간 DO NOT DISTURB(?dbg는 쉼 없이 첫 화면만)
 - 배포 0.539: 룸1009호13 great-davinci 06de749 (문 한 번 열고 닫으면 첫 화면으로, 닫힌 때부터 6시간 쉼)
 - 배포 0.540: 가슴 스킬 4 practical-brahmagupta 5b465bc1 (도구·문서만: 미도리 가슴 케이 모양 B 값, midori_kay_bust.py), 메이10 cool-cray 5131b5d (HANDOFF만)
@@ -1683,3 +1686,9 @@
 - 배포 0.541: 카지노9 funny-pascal 3bd1ecb0 (PC 테이블 화면 넓게, 딜러 쪽 말발굽 홈, PC 홀덤 배치, Shift 뛰기, 시야 끌기 터치 전용)
 - 2026-12-18 미도리17: 미도리 새 머리 10가지 3D 모델(A~J, tools/midori_hair10.py·midori_hair10_scalp.py → chars/midori/midori_h<A~J>_game.json·hair_h*.png·body_hD/hJ.jpg). 게임 미연결, 사용자 선택 기다림
 - 2026-12-18 미도리17: 댄스 미도리 머리 긴 머리 하나로 원복(사용자 "이 머리로 원복", dance/index.html MIDHAIR — up1·up2 무작위 뺌)
+- 2026-12-18 페이블34: 흰 비키니 탑+검정 와이드 팬츠(bikiniwide) 옷 전체 삭제(사용자 요청) — 케이·메이·미도리·Room1009 파일과 목록, 카지노 옷 종류
+- 배포 0.542: 페이블34 practical-brahmagupta 739ca02 (미도리 가슴 케이 모양 B 게임 반영, 33.1-23.1-22.0-37.3인치)
+- 2026-12-18 몸채우기1: 게임 몸 8개(케이 hero_game·메이 may_game·세리나 ember_game·잭 outfits/base·블랙레이·딥다크·네이비스·올드킹)의 잘린 발목 아래를 채움(tools/body_feet_fill.py, 기증 몸 room1009/outfits/base.json). 새 면은 body.feetIdx에 따로 두어 게임 화면은 그대로(운동화 뚫림 없음, 사용자 선택 1), 발바닥은 body.pos 가장 낮은 y. 잭 jack_game.json(양복 속 다리 없음)은 그대로(사용자 선택 1). bess_body_warp.py·witch/kay_outfit.py의 -8.03 등 숫자를 모델에서 읽게 바꿈
+- 2026-12-18 페이블34: CLAUDE.md 페이블 세션 안내를 페이블35로 고침(사용자 선택)
+- 배포 0.543: 페이블34 practical-brahmagupta a8da003 (흰 비키니 탑+검정 와이드 팬츠 bikiniwide 옷 전체 삭제)
+- 배포 0.544: 유진3 yujin 10eb6ce (도구·설정만), 몸채우기1 great-davinci 00d9a66 (게임 몸 8개 발목 아래 채움, 화면은 같음), 페이블34 practical-brahmagupta 36cb1e7 (CLAUDE.md 페이블35)
