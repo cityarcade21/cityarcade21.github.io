@@ -6,6 +6,24 @@
 
 
 
+## 페이블35 → 페이블36 인수인계 (2026-12-19 06:04, 사용자 "페이블36")
+- 페이블 세션(어려운 일 받는 곳)은 이제 **페이블36**(session_01CejgdAkrGZCNfcFTzbVHuR). 페이블35(session_01CejgdA2Ci37ftjD9sYfMBJ)는 대화가 길어져 멈춤 — 더 보내지 않음
+- 페이블35가 끝낸 일(남은 일 없음):
+  - 유진 목·어깨선: `tools/characters/makehuman/yujin/neck.py` 1.2 .9 .6(사용자 확정), 기록은 yujin/README.md
+  - 유진 드레스 밑단 톱니: 원인 = 옷 밑 숨긴 몸 면 경계가 밑단이 들릴 때 드러남. `tools/yujin_game.py` THK=.3. 브랜치 claude/yujin-hem-179760499924601(23c19c8f) — 사용자 선택: 유진 세션이 main 구조(드레스 = chars/yujin/cocktail_game.json)에 맞춰 합쳐 배포. 합쳐졌는지는 확인 안 함
+  - 유진·미도리 눈 감는 표정에서 눈이 안 감김: 모델 탓 아님. 표정을 mo.o0에 더하고 Mouth.set을 부르는 쪽(댄스 Face, 표정 시트 도구)은 입 둘레 점만 반영되는데 그 범위가 입 너비에 비례 → `tools/characters/mouth.js` `mo.cover()`. 브랜치 claude/yujin-eye-17976269025144, 081cc203을 CA배포에 요청(배포됐는지는 main의 mouth.js에 cover가 있는지로 확인). 미도리18의 tools/tests/face_grid_game.js는 그 세션이 한 줄 넣기로 알림
+- 스크래치 재료(MakeHuman mpfb·sys zip)는 세션마다 다시 받아야 함: 받는 법은 tools/characters/makehuman/README.md 29~31줄, 유진 재료는 yujin/README.md
+
+## 댄스게임 작업 → 댄스게임작업2 (2026-12-19, 사용자 "댄스게임작업2")
+- 브랜치 `claude/dance-auto-1797600888`(마지막 0b849961, main 합침). 한 일(모두 배포 요청함, CHANGELOG 2026-12-18~19 '댄스' 줄):
+  - RANDOM 모드: 시간 제한 없음(BACK까지), 4초 → TURN → 돌고 4초 → NEXT 자동 반복, NEXT·TURN 사이 HOLD 버튼(dance/index.html AUTO·autoTick·LIM)
+  - 큰 가로 화면(700px 이상·가로가 김): 점수판·버튼을 왼쪽 세로 막대로(@media, #meter)
+  - 유진(EUGENE) 추가, 베스 뺌(고르기 화면·RANDOM): 유진은 베스 자리(앞줄 왼쪽), 옷 없이 바탕 몸(chars/yujin/yujin_game.json). chars/yujin/outfits/dance_list.json이 생기면 그 옷을 씀(yujinReady). 베스 되살리려면 ORDER·BESS 버튼·Dance.load('bess')
+  - 미도리 LOADING 멈춤 고침(pickFit이 fit:null 항목 처리, 다른 세션이 미도리·메이를 옷 없이로 바꾼 뒤 생김)
+  - 재발 방지: `node tools/dance_check.js [주소]`(충돌 표시·인물 버튼마다 춤 시작 점검), CLAUDE.md 규칙
+- **남은 확인**: 배포 뒤 실제 주소로 `node tools/dance_check.js https://cityarcade21.com/dance/` 돌려 "문제 없음" 보기(아직 안 함), 큰 화면 점수판·RANDOM 자동 진행 눈으로 확인
+- 사용자 답 없는 질문(답 없음 = 하지 않음): 1 실제 주소 점검 2 Room1009·카지노 점검 도구도 만들기 3 전부 / 유진 발이 바닥에 맞는지 가까이 찍기
+
 ## 룸1009옷끌어올리기2가 이어받을 일 (페이블36 → 2026-12-18 21:05, 사용자 "룸1009옷끌어올리기2에서 이어서")
 - 브랜치 `claude/confident-cori-c81ydy`. 아래 '페이블36' 구역이 지금까지 한 일
 - **치마 걷어 올리기 끝냄(2026-12-18 21:45)**: 엉덩이 내밀기에서 치마를 걷어 올려 엉덩이가 보임(케이 치마 7종 + 베스 정장 치마, 자세한 것은 docs/room1009.md '치마 걷어 올리기' 줄). CA배포에 배포 요청함 → 실제 주소 확인 남음(cityarcade21.com/room1009/?dbg&room=music&kind=word&g=bshow&outfit=slip_01). 남은 흠: 가운 소매 끝 깨짐(예전 허리 손 자세에서도 같음)

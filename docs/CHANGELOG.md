@@ -1736,10 +1736,30 @@
 - 2026-12-19 유진6: 유진 카디건 어깨·깃 안쪽 까만 조각 지움(cardi.py PIT=0 HIDEY=4.8)
 - 배포 0.563: 유진6 keen-ptolemy b0d121a (유진 가슴 조금 키움, 시안 C)
 - 배포 0.564: WHITE OUTFIT(mh3453, F20 Leeloo) 옷 전체 삭제(사용자 요청) — 댄스 케이·베스·세리나·미도리·메이 목록, Room1009 목록, 옷 파일
+- 유진 눈 감는 표정(눈 감음·잠·잠 2)에서 눈이 안 감기던 것 고침(페이블, 유진6이 넘김): tools/characters/mouth.js mo.cover() — 표정 점 중 입 둘레 밖(눈꺼풀·눈썹)도 반영. 댄스 Face·dance/_face.html·tools/tests/face_sheet_game.js에서 부름, dance mouth.js?v=4. 모델 파일은 안 바뀜. 세리나 표정은 전과 같음을 확인
 - 배포 0.565: 유진6 keen-ptolemy f169c1c (유진 카디건 어깨·깃 안쪽 까만 조각 지움)
 - 2026-12-19 미도리18: Room1009 미도리 목소리 jf_alpha → af_jessica(사용자 선택 M), sfx/midori 36개 다시 만듦·안 쓰던 옛 파일 6개 지움, spin_2는 소리만 'Don't blink!'(SAYAS)
 - 배포 0.566: 미도리18 sleepy-hopper 11aff601 (Room1009 미도리 목소리 af_jessica, 킥복싱 옷 kbx는 카지노에서만)
 - 카지노9: 메이는 바카라가 아니라 늘 블랙잭 딜러로(사용자 요청). 메이 블랙잭 딜러 대사 8줄·목소리 추가
+- 배포 0.567: 카지노9 funny-pascal 0fcd1845 (메이를 바카라 대신 블랙잭 딜러로, 메이 블랙잭 대사·목소리 8개)
+- 2026-12-19 미도리18: 카지노 미도리 목소리도 af_jessica(casino/voice/midori 48개 다시 만듦, 안 쓰던 옛 파일 88개 지움, Check·Fold·perfect fit은 SAYAS로 소리만 고침)
+- 배포 0.568: 미도리18 sleepy-hopper 60742998 (카지노 손님 미도리 목소리 af_jessica, 48개 다시 만듦·옛 파일 88개 지움)
+- 2026-12-19 댄스 미도리 고르면 LOADING에서 멈추던 오류 고침: 옷 없이(fit:null)로 바뀐 뒤 pickFit이 o.fit.shape를 읽다 멈춤 → fit 없는 항목도 견디게
+- 배포 0.569: 댄스 dance-auto 4b19f714 (고장 수정: 댄스 MIDORI LOADING 멈춤, pickFit fit:null)
+- 2026-12-19 재발 방지: tools/dance_check.js(댄스 충돌 표시·인물 버튼마다 춤 시작 점검), CLAUDE.md에 합친 뒤 점검 규칙
+- 2026-12-19 댄스: 고르기 메뉴 2줄(이름 5개 / RANDOM·BODY), 기본 = 5명 옷 입음(미도리·메이 옷 되살림, 유진 칵테일·카디건), BODY 버튼 = 5명 옷 없이 토글(dance.js fit.bare, 케이·세리나는 mh140 skin) (댄스게임작업2)
+- 2026-12-19 댄스: 고르기 화면 자리 바꿈(유진↔메이, 세리나↔미도리), 누르는 자리도 맞춤 (댄스게임작업2)
+- 2026-12-19 댄스: 미도리에 메이 옷 복사(티·터틀넥 4·장교복 2·망사 2 되살림, 간호사복 3벌 chars/midori/outfits/uni_n*.json — tools/may_uniform.py를 미도리 몸으로) → 미도리 41벌 (댄스게임작업2)
+- 2026-12-19 댄스: 미도리 옷 IDOL STAGE·SEQUIN DRESS·터틀넥 4벌 뺌, 기본 옷 = 승무원 kal_03 (댄스게임작업2)
+- 배포 0.570: 페이블35 yujin-eye 081cc203 (유진 눈 감는 표정 고침, mouth.js mo.cover)
+- 2026-12-19 CLAUDE.md 지난 세션 이력·사연을 docs/decisions.md로 옮김(사용량 줄이기, 규칙은 그대로)
+- 2026-12-19 배포: 페이블35 fable36-handoff 9d655348 (CLAUDE.md 페이블 세션 → 페이블36, HANDOFF 인수인계, 게임 파일 변화 없음)
+- 배포 0.571: 댄스게임작업2 dance-auto 130d42e8 (댄스 고르기 메뉴 2줄·BODY 토글·자리 교체·미도리 간호사복 3벌·기본 승무원 kal_03)
+- 2026-12-19 CLAUDE.md 압축(19.8KB→11.2KB, 규칙 그대로·날짜·사연은 docs/decisions.md 끝에 원문 보관)
+- 2026-12-19 미도리 표정: 뽀뽀(A12)·황홀(B14) 입술 틈 살색 → face_expr.js OV.midori로 입 벌림 .04(사용자 선택 C). mouth.js에 입 안 조절값(tz·tW·back·lteeth·tongS·tongY, 기본값은 예전과 같음) 추가, 표정 바둑판 도구 tools/tests/face_grid_game.js. 미도리는 아직 FACE_EXPR.MAP에 없어 상황별 표정 미사용, 입 안 B(MOPT dark 0x8a3a28·back .6·tz .16·teethLen .12·tongS 1.5·tongY .03)는 아직 안 넣음
+- 2026-12-19 미도리 상황별 표정: FACE_EXPR.MAP.midori = 상황마다 시안 A~D(자신만만·도도·밝음·장난) 표정 무작위(사용자 "전체다랜덤"). MAP 칸이 배열이면 get()이 무작위로 고름
+- 2026-12-19 미도리 옷 모델 5벌(kal·brasuit·turtleneck·suit·officer)에 midori_game.json 표정 morph(body·brows·lashes) 번호 그대로 복사(점 수 같음, 벌당 +460KB), mouth.js WHO.midori = 입 안 B, Room1009 FACE.SET 상황 표정을 미도리면 FACE_EXPR 'midori'로. 실제 Room1009·카지노 화면 확인은 아직
+- 배포 0.572: 미도리 표정 sleepy-hopper 528e47c1 (미도리 표정 morph 5벌·입 안 B·상황별 A~D 무작위, Room1009·카지노)
 - 2026-12-19 카지노10: 카지노 손님 세리나·메이·미도리·유진이 멈춘 자리에서 30% 확률로 엉덩이 춤·어깨 털기 중 하나를 8~12초(casino/kay.js g.dance, 시험 ?dance=1)
 - 2026-12-19 카지노10: 딜러가 세리나·메이·미도리·유진이면 케이가 그 테이블에 없을 때 15~40초마다 춤(index.html dealerDance)
 - 2026-12-19 카지노10: 휴대폰 세로 블랙잭 딜러 카드를 오른쪽 위로 작게(시안 C, #dLbl·#dHand 미디어 쿼리)
