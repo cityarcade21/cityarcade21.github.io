@@ -6,6 +6,14 @@
 
 
 
+## 페이블35 → 페이블36 인수인계 (2026-12-19 06:04, 사용자 "페이블36")
+- 페이블 세션(어려운 일 받는 곳)은 이제 **페이블36**(session_01CejgdAkrGZCNfcFTzbVHuR). 페이블35(session_01CejgdA2Ci37ftjD9sYfMBJ)는 대화가 길어져 멈춤 — 더 보내지 않음
+- 페이블35가 끝낸 일(남은 일 없음):
+  - 유진 목·어깨선: `tools/characters/makehuman/yujin/neck.py` 1.2 .9 .6(사용자 확정), 기록은 yujin/README.md
+  - 유진 드레스 밑단 톱니: 원인 = 옷 밑 숨긴 몸 면 경계가 밑단이 들릴 때 드러남. `tools/yujin_game.py` THK=.3. 브랜치 claude/yujin-hem-179760499924601(23c19c8f) — 사용자 선택: 유진 세션이 main 구조(드레스 = chars/yujin/cocktail_game.json)에 맞춰 합쳐 배포. 합쳐졌는지는 확인 안 함
+  - 유진·미도리 눈 감는 표정에서 눈이 안 감김: 모델 탓 아님. 표정을 mo.o0에 더하고 Mouth.set을 부르는 쪽(댄스 Face, 표정 시트 도구)은 입 둘레 점만 반영되는데 그 범위가 입 너비에 비례 → `tools/characters/mouth.js` `mo.cover()`. 브랜치 claude/yujin-eye-17976269025144, 081cc203을 CA배포에 요청(배포됐는지는 main의 mouth.js에 cover가 있는지로 확인). 미도리18의 tools/tests/face_grid_game.js는 그 세션이 한 줄 넣기로 알림
+- 스크래치 재료(MakeHuman mpfb·sys zip)는 세션마다 다시 받아야 함: 받는 법은 tools/characters/makehuman/README.md 29~31줄, 유진 재료는 yujin/README.md
+
 ## 룸1009옷끌어올리기2가 이어받을 일 (페이블36 → 2026-12-18 21:05, 사용자 "룸1009옷끌어올리기2에서 이어서")
 - 브랜치 `claude/confident-cori-c81ydy`. 아래 '페이블36' 구역이 지금까지 한 일
 - **치마 걷어 올리기 끝냄(2026-12-18 21:45)**: 엉덩이 내밀기에서 치마를 걷어 올려 엉덩이가 보임(케이 치마 7종 + 베스 정장 치마, 자세한 것은 docs/room1009.md '치마 걷어 올리기' 줄). CA배포에 배포 요청함 → 실제 주소 확인 남음(cityarcade21.com/room1009/?dbg&room=music&kind=word&g=bshow&outfit=slip_01). 남은 흠: 가운 소매 끝 깨짐(예전 허리 손 자세에서도 같음)
