@@ -41,4 +41,25 @@ window.ClothOpen=(()=>{const TORSO=/^(pelvis|spine_0[123]|clavicle_[lr]|neck_01|
   pos.needsUpdate=true;C.g.computeVertexNormals();C.o=o}
  // 밑단 쥘 점: 앞쪽(z>.5)에서 가장 아래(gy를 주면 그 높이에 가까운, 긴 원피스는 손이 닿는 높이를 쥠), 옆 x가 sx에 가까운 점
  function hem(C,s,sx,gy){let bi=-1,bx=1e9;for(let i=0;i<C.wf.length;i++){const x=C.base[i*3],y=C.base[i*3+1],z=C.base[i*3+2];if(z<.5||Math.sign(x)!==s||!C.wf[i])continue;const d=Math.abs(y-(gy??C.ymin))*4+Math.abs(Math.abs(x)-sx);if(d<bx){bx=d;bi=i}}return bi}
- return {prep,set,edge,world,liftPrep,liftSet,hem}})();
+ // 재킷 속 셔츠 메우기(2026-12-19 룸1009호15, 사용자 "재킷 벌릴 때 안 셔츠가 찢겨 보임"): 셔츠는 재킷에 덮인 자리 면이 잘려 있어 재킷을 벌리면 구멍(재킷 안쪽)이 보임.
+ //  재킷 앞자락(벌리는 점, 닫힌 자리)을 본떠 셔츠 바로 뒤로 밀어 넣은 메우개를 셔츠 색으로 깔아 둠(벌린 동안만 보임). 셔츠가 있는 곳은 셔츠가 앞에 그대로 보임.
+ //  fill(C(재킷), 셔츠 mesh, {GAP 셔츠 뒤 거리}) → SkinnedMesh
+ function fill(C,sh,F){const T=THREE,me=C.mesh,B=C.base,n=C.wt.length,GAP=(F&&F.GAP)??.012,g0=new T.BufferGeometry();g0.setAttribute('position',new T.Float32BufferAttribute(B,3));g0.setIndex(Array.from(C.idx0));g0.computeVertexNormals();const N=g0.attributes.normal.array;
+  const sp=sh.geometry.attributes.position.array,su=sh.geometry.attributes.uv,sn=sp.length/3,Q=10,G=new Map(),k=(x,y)=>x+','+y;
+  for(let i=0;i<sn;i++){if(sp[i*3+2]<0)continue;const kk=k(Math.round(sp[i*3]*Q),Math.round(sp[i*3+1]*Q));(G.get(kk)||G.set(kk,[]).get(kk)).push(i)}
+  const P=new Float32Array(n*3),gaps=[],dep=new Float32Array(n).fill(NaN);
+  for(let i=0;i<n;i++){if(!C.wt[i])continue;const x=B[i*3],y=B[i*3+1],z=B[i*3+2],nx=N[i*3],ny=N[i*3+1],nz=N[i*3+2];let bd=.04,bj=-1;const cx=Math.round(x*Q),cy=Math.round(y*Q);
+   for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(const j of G.get(k(cx+a,cy+b))||[]){const dx=x-sp[j*3],dy=y-sp[j*3+1],dz=z-sp[j*3+2],dn=dx*nx+dy*ny+dz*nz,l2=dx*dx+dy*dy+dz*dz-dn*dn;if(dn>-.02&&l2<bd){bd=l2;bj=j}}
+   if(bj>=0){const d=(x-sp[bj*3])*nx+(y-sp[bj*3+1])*ny+(z-sp[bj*3+2])*nz;dep[i]=d;gaps.push(d)}}
+  gaps.sort((a,b)=>a-b);const md=gaps.length?gaps[gaps.length>>1]:.05;
+  for(let i=0;i<n;i++){const d=(isNaN(dep[i])?md:dep[i])+GAP;for(let q=0;q<3;q++)P[i*3+q]=B[i*3+q]-N[i*3+q]*d}
+  const ix=[];for(let t=0;t<C.idx0.length;t+=3){const a=C.idx0[t],b=C.idx0[t+1],c=C.idx0[t+2];if(Math.min(C.wt[a],C.wt[b],C.wt[c])>0)ix.push(a,b,c)}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(ix);g.setAttribute('skinIndex',me.geometry.attributes.skinIndex);g.setAttribute('skinWeight',me.geometry.attributes.skinWeight);g.computeVertexNormals();
+  const sm=Array.isArray(sh.material)?sh.material[0]:sh.material,col=new T.Color(1,1,1);
+  try{const im=sm.map&&sm.map.image;if(im&&su){const cv=document.createElement('canvas'),W=cv.width=Math.min(256,im.width),H=cv.height=Math.min(256,im.height),cx=cv.getContext('2d');cx.drawImage(im,0,0,W,H);const D=cx.getImageData(0,0,W,H).data;let r=0,gg=0,bb=0,c=0;
+   for(let i=0;i<sn;i++){if(sp[i*3+2]<.3)continue;const u=su.getX(i),v=su.getY(i),px=Math.min(W-1,Math.max(0,(u-Math.floor(u))*W|0)),py=Math.min(H-1,Math.max(0,((sm.map.flipY===false?v:1-v)-Math.floor(sm.map.flipY===false?v:1-v))*H|0)),o=(py*W+px)*4;r+=D[o];gg+=D[o+1];bb+=D[o+2];c++}
+   if(c)col.setRGB(r/c/255,gg/c/255,bb/c/255).convertSRGBToLinear?.();}}catch(e){}
+  if(sm.color)col.multiply(sm.color);
+  const mat=new T.MeshStandardMaterial({color:col,skinning:true,roughness:sm.roughness??.8,side:T.DoubleSide});if(sm.emissive&&sm.emissiveMap){mat.emissive=sm.emissive.clone().multiply(col)}
+  const fm=new T.SkinnedMesh(g,mat);fm.bind(me.skeleton,me.bindMatrix);fm.position.copy(me.position);fm.quaternion.copy(me.quaternion);fm.scale.copy(me.scale);fm.renderOrder=me.renderOrder;fm.frustumCulled=false;fm.visible=false;me.parent.add(fm);return fm}
+ return {prep,set,edge,world,liftPrep,liftSet,hem,fill}})();
