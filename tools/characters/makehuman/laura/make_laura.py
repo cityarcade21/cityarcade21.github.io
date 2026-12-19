@@ -56,7 +56,11 @@ parts.append(dict(name='hair',dir=hr['dir'],tex='hair.png',alpha=True,order=3))
 T=dict(B['targets'])
 BK=os.environ.get('BODY',L.get('default_body',''))
 if BK and BK!='0':T.update({k:v for k,v in L['body'][BK].items() if k!='name'})
-FC=os.environ.get('FACE','1');FF=json.load(open(D+'/faces.json'))[FC]
+FC=os.environ.get('FACE','1')
+if len(FC)==1 and FC.isalpha():   # 18가지 얼굴 후보(스킬 face-new): 얼굴 값 통째로
+    subprocess.run(['python3','-I',MH+'/face_presets.py',O+'/presets.json'],check=True,stdout=subprocess.DEVNULL);PR=json.load(open(O+'/presets.json'))
+    FF=dict(set=PR['C'][FC],eye=os.environ.get('EYE','blue'))
+else:FF=json.load(open(D+'/faces.json'))[FC]
 # 얼굴 바탕 = 케이 얼굴 값(사용자 "미도리 얼굴 추천할 때처럼 이쁜 얼굴로") + 후보 값을 더함
 FACEK=('head/','chin/','mouth/','eyes/','nose/','cheek/','eyebrows/','forehead/')
 KT=json.load(open(MH+'/hero_v2.json'))['targets']
