@@ -20,8 +20,8 @@
 
 ## 인물 id (코드 이름)
 
-- 잭 `jack` · 케이 `kay` · 블랙레이 `blackred` · 픽시 `pixie` · 네이비스 `navis` · 딥다크 `deepdark` · 세리나 `ember` (주소에선 serena도 됨) · 오크 `oak` · 베스 `bess` · 올드킹 `odin`
-- 세계관 밖 추가 인물: 미도리 `midori` · 메이 `maypark` (주소에선 may도 됨) · 유진 `eugene` (예전 yujin)
+- 잭 `jack` · 케이 `kay` · 블랙레이 `blackred` · 픽시 `pixie` · 네이비스 `navis` · 딥다크 `deepdark` · 세리나 `ember` (주소에선 serena도 됨) · 오크 `oak` · 베스 `bess` · 올드킹 `oldking`
+- 세계관 밖 추가 인물: 미도리 `midori` · 메이 `mayparker` (주소에선 may도 됨) · 유진 `eugene` (예전 yujin)
 - 인물 설정(성격·관계)은 `docs/WORLD.md`
 
 ## 1. 본게임 (운전, /)
@@ -44,7 +44,7 @@
 - 문을 열면 나오는 사람: 케이 · 베스 · 세리나 · 미도리 · 메이 · 유진, **여섯 명 같은 비율(각 1/6)**
 - 비율 변천: 케이50·베스30·세리나20(12-15) → 넷 25%(12-16) → 여섯 같은 비율(12-18)
 - 유진: 대사·목소리 넣음(2026-12-19)
-- 시험: `?char=kay|bess|serena|midori|maypark|eugene` (room1009/index.html `CHW`)
+- 시험: `?char=kay|bess|serena|midori|mayparker|eugene` (room1009/index.html `CHW`)
 
 ## 4. 카지노 (/casino/)
 
@@ -52,9 +52,11 @@
 - 방문마다 역할을 무작위로 나눔. 기존 카지노 인물(딜러·MIA·VIP들)과 섞임
 - 역할별 조건:
   - VIP: 딥다크 · 오크 · 네이비스 · 올드킹만 (`VIP_OK`)
-  - 딜러(블랙잭·바카라·홀덤): 세리나 · 베스 · 네이비스 · 메이만 (`DEAL_OK`), 남은 사람이 없을 때만 예전 딜러
+  - 블랙잭 딜러: 메이 · 미도리 중 무작위(`BJ_DEAL`), 남은 쪽은 손님 (2026-12-19 사용자)
+  - 블랙잭 손님: 블랙레이 · 세리나 · 딥다크 · 베스 · 오크 · 픽시 · 유진 · 네이비스만(`BJ_GUEST`), 그 외 손님·캐릭터는 불가 (2026-12-19 사용자)
+  - 바카라·홀덤 딜러: 세리나 · 베스 · 네이비스 (`DEAL_OK`), 남은 사람이 없을 때만 예전 딜러
   - 바텐더: 누구나 무작위로 걸릴 수 있음
-  - 손님으로만: 미도리 · 메이 · 유진 (`GUEST_ONLY`). 유진은 목소리 없음
+  - 바텐더·VIP 안 함: 미도리 · 메이 · 유진 (`GUEST_ONLY`). 유진은 목소리 없음
   - 나머지는 전부 손님
 - 케이는 카지노 출연 명단에 없음
 - 옷: 잭·베스·세리나 무작위, 나머지는 한 벌. 시험 `?cast=bj:jack,vip:navis` (자세한 건 `docs/casino.md`)

@@ -1,10 +1,10 @@
 # 메이 태닝(2026-12-18 메이5, 사용자 선택): 세기 C(.75), 짧은 반팔·반바지 자국(소매 위팔 27%·바지 Y -0.4, 그라데이션), 얼굴은 팔과 같음, 옷 입는 곳은 하얗게(+18% 밝게).
 # 2026-12-18 메이10 사용자 B 선택: 흰 부분 덜 하얗게, 더 짧은 반팔·반바지 자국. uni/bodybare_<pony|up1|up2>.jpg는 머리 부분(옛 그림과 다른 곳)만 두고 나머지를 새 몸 그림으로 바꿔 맞춤
-# python3 tools/may_tan.py <저장소> <안 씀> <원래 몸 그림> <저장할 그림>  (원래 그림은 태닝 전 것을 써야 함: git show 0.5xx 이전 chars/maypark/bodybare.jpg)
+# python3 tools/may_tan.py <저장소> <안 씀> <원래 몸 그림> <저장할 그림>  (원래 그림은 태닝 전 것을 써야 함: git show 0.5xx 이전 chars/mayparker/bodybare.jpg)
 import json,sys,numpy as np
 from PIL import Image,ImageFilter
 R,O=sys.argv[1],sys.argv[2]
-d=json.load(open(R+'/chars/maypark/maybare_game.json'));BN={b['name']:b for b in d['bones']};B=[b['name'] for b in d['bones']]
+d=json.load(open(R+'/chars/mayparker/maybare_game.json'));BN={b['name']:b for b in d['bones']};B=[b['name'] for b in d['bones']]
 m=[x for x in d['meshes'] if x['name']=='body'][0]
 P3=np.array(m['pos']);X,Y,Z=P3.T;SI=np.array(m['skinIndex']).reshape(-1,4);SW=np.array(m['skinWeight']).reshape(-1,4)
 sm=lambda x:np.clip(x,0,1)**2*(3-2*np.clip(x,0,1))

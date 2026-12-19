@@ -1,4 +1,4 @@
-# 귓불 자리 재기(2026-12-16 메이파커): python3 maypark/lobe.py <king.json> → "[x, y, z]" (earrings.py HOOP_LOBE에 넣음)
+# 귓불 자리 재기(2026-12-16 메이파커): python3 mayparker/lobe.py <king.json> → "[x, y, z]" (earrings.py HOOP_LOBE에 넣음)
 # 눈과 입 사이 아래쪽 높이에서 머리 옆면 가장 바깥 점을 귓불로 본다
 import json, sys, numpy as np
 M = json.load(open(sys.argv[1])); m = [x for x in M['meshes'] if x['name'] == 'body'][0]

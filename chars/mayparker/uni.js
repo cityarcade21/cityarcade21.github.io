@@ -1,4 +1,4 @@
-// 메이 옷 합치기(2026-12-18 메이8): 맨몸 모델(머리 3가지) + 딜러복·간호사복 모양(chars/maypark/outfits/uni_*.json, tools/may_uniform.py)을 불러와 한 벌 모델처럼 돌려줌
+// 메이 옷 합치기(2026-12-18 메이8): 맨몸 모델(머리 3가지) + 딜러복·간호사복 모양(chars/mayparker/outfits/uni_*.json, tools/may_uniform.py)을 불러와 한 벌 모델처럼 돌려줌
 // Room1009: 간호사복 3벌 무작위 + 머리(긴 머리·헝클 올림머리·포니테일) 무작위 / 카지노 딜러: 딜러복 4벌 무작위 + 같은 머리 3가지 무작위(2026-12-18 메이9 사용자 "메이 전체 반영할 때 카지노에도 같이")
 // 시험: 주소에 ?mayfit=uni_nB&mayhair=up1 (up1 쪽머리, up2 헝클 올림머리, pony 포니테일, long 긴 머리)
 window.MayUni={
