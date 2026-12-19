@@ -5,12 +5,12 @@ const out=process.argv[2],q=process.argv[3]||'',hold=process.argv[4],extra=proce
 const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:+(process.env.SCALE||1)});
 const errs=[];p.on('console',m=>{if(m.type()=='error')errs.push(m.text())});p.on('pageerror',e=>errs.push('PE '+e.message));
 await p.addInitScript(()=>{try{localStorage.setItem('r9_fails','2')}catch(e){}});
-await p.addInitScript(`window.__HOLD=${hold==null||hold===''?'null':hold};`);
+await p.addInitScript(`window.__GW='${process.env.GW||'boob'}';window.__HOLD=${hold==null||hold===''?'null':hold};`);
 await p.clock.install();
 await p.goto('http://127.0.0.1:8811/room1009/?dbg'+(q?'&'+q:''));
 for(let i=0;i<160;i++){await p.clock.runFor(500);await p.waitForTimeout(150);if(await p.evaluate(()=>window.K&&K.ok))break}
 if(extra)await p.evaluate(extra);
-await p.evaluate(()=>{const G=window.GEST,o=G.boob;G.boob=d=>{window.__BT=performance.now();if(window.__HOLD!=null)window.COPEN_HOLD=0;return o(d)}});
+await p.evaluate(()=>{const G=window.GEST,gw=window.__GW||'boob',o=G[gw];G[gw]=d=>{window.__BT=performance.now();if(window.__HOLD!=null)window.COPEN_HOLD=0;return o(d)}});
 await p.click('#visit');await p.clock.runFor(1500);{const now=await p.evaluate(()=>Date.now());await p.clock.pauseAt(now+300)}
 for(let t=0;t<3;t++){await p.click('#doorL',{position:{x:135,y:300+t*40}});await p.clock.runFor(240)}
 const T=(process.env.T||'3300').split(',').map(Number);let k=0;

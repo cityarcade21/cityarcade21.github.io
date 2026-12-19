@@ -22,9 +22,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d0a14;color:#fff;fon
 #sit{position:fixed;right:30px;bottom:calc(80px + env(safe-area-inset-bottom));width:110px;height:110px;border-radius:50%;background:#ff3d8b;font:18px Bungee;display:none;align-items:center;justify-content:center;text-align:center;box-shadow:0 0 24px #ff3d8b;line-height:1.1;z-index:5;cursor:pointer;border:0;color:#fff}
 #hint{position:fixed;left:0;right:0;bottom:calc(215px + env(safe-area-inset-bottom));text-align:center;font:800 14px Inter;text-shadow:0 2px 4px #000;z-index:4;pointer-events:none;opacity:0;transition:opacity .3s}
 #npcBub{position:fixed;z-index:4;transform:translate(-50%,-100%);background:#000b;border-radius:10px;padding:5px 9px;font:700 12px Inter;white-space:nowrap;display:none;pointer-events:none}
-#errBub,#vipAsk{position:fixed;z-index:6;transform:translate(-50%,-100%);background:#fff;color:#222;border-radius:14px;padding:10px 12px;font:700 14px Inter;width:236px;line-height:1.35;display:none;text-align:left}
-#errBub b,#vipAsk b{color:#d0306a}#errBub i{font-style:normal;color:#0a8a3a}#errBub div,#vipAsk div{display:flex;gap:8px;margin-top:8px}
-#errBub button,#vipAsk button{flex:1;border:0;border-radius:10px;padding:9px 0;font:14px Bungee;cursor:pointer}#errYes,#vipYes{background:linear-gradient(#ffe680,#ffb800);color:#2a1400}#errNo,#vipNo{background:#333;color:#ccc}
+#vipAsk{position:fixed;z-index:6;transform:translate(-50%,-100%);background:#fff;color:#222;border-radius:14px;padding:10px 12px;font:700 14px Inter;width:236px;line-height:1.35;display:none;text-align:left}
+#vipAsk b{color:#d0306a}#vipAsk div{display:flex;gap:8px;margin-top:8px}
+#vipAsk button{flex:1;border:0;border-radius:10px;padding:9px 0;font:14px Bungee;cursor:pointer}#vipYes{background:linear-gradient(#ffe680,#ffb800);color:#2a1400}#vipNo{background:#333;color:#ccc}
 #vip{position:fixed;inset:0;z-index:5;display:none;pointer-events:none}#vip>*{pointer-events:auto}
 #vipTop{position:absolute;top:calc(14px + env(safe-area-inset-top));left:14px;right:14px;display:flex;justify-content:space-between;align-items:center}
 #vipLeave{background:rgba(0,0,0,.55);border:2px solid #fff4;border-radius:12px;padding:8px 12px;font:700 13px Inter;color:#fff;cursor:pointer}
@@ -42,8 +42,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d0a14;color:#fff;fon
 #vipRes{font:700 14px Inter;color:#fff;text-align:center;min-height:38px;margin-top:8px;line-height:1.35}#vipRes b{color:#7cff8a}
 #vipHF{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) scale(0);font-size:72px;transition:transform .25s;pointer-events:none}
 #vipFade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:7;transition:opacity .3s}
-#errArrow{position:fixed;z-index:4;left:0;top:0;width:0;height:0;margin:-16px 0 0 -13px;border:16px solid transparent;border-left:26px solid #ffd24a;border-right:0;filter:drop-shadow(0 0 6px #ffd24a);display:none;pointer-events:none}
-#errPop{position:fixed;left:50%;top:22%;transform:translateX(-50%);font:30px Bungee;color:#7cff8a;text-shadow:0 0 12px #7cff8a;z-index:6;pointer-events:none;opacity:0;transition:opacity .4s,top 1s}
 #menu,#broke{position:fixed;inset:0;background:rgba(5,3,10,.8);z-index:20;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;text-align:center;padding:24px}
 #menu h1,#broke h1{font:26px Bungee;color:#ff3d8b;margin:0 0 8px;text-shadow:0 0 12px #ff3d8b}
 .big{min-width:240px;border-radius:14px;padding:16px 20px;font:16px Bungee;border:0;color:#fff;cursor:pointer;text-decoration:none;display:inline-block}
@@ -245,8 +243,6 @@ body.fp #bHands{top:38%}
 <div class="top" id="lobbyTop"><div class="chips" id="chips1">◉ $1,000</div><div class="tr"><button class="btn vbtn">👁 1P</button><button class="btn" id="menuBtn">☰</button><button class="btn" id="exitBtn" aria-label="Exit to the entrance" title="Exit"><svg viewBox="0 0 18 20" width="16" height="18"><path d="M3 19V2.5L11 1v18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M11 2.5h4V19M1 19h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="8.5" cy="10.5" r="1.2" fill="currentColor"/></svg></button></div></div>
 <div id="hint"></div>
 <div id="npcBub"></div>
-<div id="errBub"><span id="errTxt"></span><div><button id="errYes">SURE</button><button id="errNo">NOT NOW</button></div></div>
-<div id="errArrow"></div><div id="errPop"></div>
 <div id="vipAsk"><span id="vipAskTxt"></span><div><button id="vipYes">SIT</button><button id="vipNo">LATER</button></div></div>
 <div id="vip"><div id="vipTop"><div class="chips" id="chips5">◉ $1,000</div><button id="vipLeave">LEAVE ✕</button></div>
  <div id="vipMood"><span id="vipName">MR. VANCE</span> · MOOD <span id="vipHearts"></span><div class="bar"><i id="vipBar"></i></div></div>
@@ -271,7 +267,6 @@ body.fp #bHands{top:38%}
  <h1>OUT OF CHIPS</h1>
  <p id="brokeMsg"></p>
  <button class="big pink" id="refill">GET $1,000</button>
- <button class="big" id="errands" style="background:linear-gradient(#ffe680,#ffb800);color:#2a1400">RUN ERRANDS</button>
  <button class="big dark" id="brokeClose">OK</button>
 </div>
 
@@ -488,7 +483,7 @@ const tBack=(t,dx,dz)=>dx*Math.sin(t.r)+dz*Math.cos(t.r)<0;// behind the dealer,
 // VIP (any old VIPS). Friends left over are guests (they take regular guests' places), so all 8 come every visit. Kay is the player, so not here.
 // CAST.<role> = friend id, or null = the old person (CAST.vipOld: a fixed old VIP id). Test: ?cast=bj:jack,bac:pixie,hold:oak,bar:bess,vip:navis
 // (old people: bj:dealer, bar:mia, vip:vance = a VIPS id; roles not named are random). ?special=jack,pixie = those as guests
-const CAST_IDS=['jack','blackred','pixie','navis','deepdark','ember','oak','bess','odin','midori','maypark','yujin'],GUEST_ONLY=['midori','maypark','yujin'];// yujin 유진: 손님으로만(2026-12-18 유진5), 목소리 없음(sv null, 말풍선만)
+const CAST_IDS=['jack','blackred','pixie','navis','deepdark','ember','oak','bess','odin','midori','maypark','eugene'],GUEST_ONLY=['midori','maypark','eugene'];// eugene 유진: 손님으로만(2026-12-18 유진5), 목소리 없음(sv null, 말풍선만)
 // midori 미도리: 손님으로만(2026-12-17 사용자), 딜러·바텐더·VIP 자리에는 안 앉음
 // odin 올드킹: 카지노에만(2026-12-15 사용자 선택, 손님·VIP)
 const VIP_OK=['deepdark','oak','navis','odin'];// VIP 자리에는 이 셋만(2026-12-15 사용자 요청)
@@ -579,8 +574,8 @@ const SPECIAL=[
   bj:{hit:["Hit. Fortune favors the old.","One more. I have seen worse odds.","Another, young dealer."],stand:["I stand. Like a king.","Enough. I have lived long by knowing when."],bust:["Bah. The gods laugh.","Too greedy. Even kings forget."],win:["Ha! The old king still has it.","Victory. Write it in the songs."],lose:["Kingdoms fall. So do chips.","Hm. A small defeat."],bj:["Twenty-one. A thousand years of practice."],join:["May an old man sit?","Make room for the king."],leave:["Goodbye, Kay. My ravens are waiting.","Enough for one night."]},
   bac:{bet:["Banker. It sounds like a royal treasurer.","Player. I was once a player.","The tie. Old kings like balance."],win:["Ha! The old king still has it.","Victory. Write it in the songs."],lose:["Kingdoms fall. So do chips.","Hm. A small defeat."],join:["Make room for the king."],leave:["Goodbye, Kay. My ravens are waiting."]},
   hold:{think:["Hmm. Like chess. Slow.","Let me remember an old trick.","Kay, your eyes tell a story."],raise:["Raise. A king does not whisper.","Higher."],call:["Call.","I will see it."],check:["Check."],fold:["Fold. Retreat is also strategy.","I let this one go."],allin:["All in. Like the last battle."],win:["The crown returns!","Ha! Old, not finished."],bust:["Gone. Like my kingdom."],join:["Deal me in. Gently. My hands are old."],leave:["Goodbye, Kay. My ravens are waiting."]}}},
- {name:'YUJIN',ch:'yujin',sex:'f',sv:null,body:0xf2e6d8,style:'careful',L:{
-  lobby:["Kay! Hi. I'm Yujin. I'm not famous here, right?","First time in a casino. I'm only watching. Mostly.","My manager thinks I'm asleep.","Everything sparkles. Like a film set.","Don't tell anyone you saw me, okay?"],
+ {name:'EUGENE',ch:'eugene',sex:'f',sv:null,body:0xf2e6d8,style:'careful',L:{
+  lobby:["Kay! Hi. I'm Eugene. I'm not famous here, right?","First time in a casino. I'm only watching. Mostly.","My manager thinks I'm asleep.","Everything sparkles. Like a film set.","Don't tell anyone you saw me, okay?"],
   bar:["Something sweet, please. Not too strong.","Just juice. I have a shoot tomorrow.","Cheers, Kay. To quiet nights."],
   bj:{hit:["Hit, please?","One more. Just one.","Another card, please."],stand:["I'll stop here.","That's enough for me."],bust:["Oh no. Too many.","Ah. I went over."],win:["I won? Really?","Yay. Beginner's luck."],lose:["Oh. That's okay.","Next time, maybe."],bj:["Twenty-one! Is that good?"],join:["Can I sit here?","Is this seat free?"],leave:["Bye, Kay. I have an early call.","That's all for tonight. Thank you."]},
   bac:{bet:["Banker. It sounds safe.","Player. Like an actor.","The tie. Just for fun."],win:["I won? Really?","Yay. Beginner's luck."],lose:["Oh. That's okay.","Next time, maybe."],join:["Can I sit here?"],leave:["Bye, Kay. I have an early call."]},
@@ -618,7 +613,7 @@ function seatGuest(i,g){seats[i]=g;g.seat=i;const a=SEAT_A[i],f=g.fig;f.visible=
 // drink bar seats (left, right of Kay's middle stool)
 const BAR={x:0,z:-17.2},BAR_X=[-1.2,1.2];let barSeats=[null,null];
 function seatBar(i,g){barSeats[i]=g;g.seat='bar'+i;const f=g.fig;f.visible=true;f.position.set(BAR.x+BAR_X[i],-.05,BAR.z);f.rotation.y=Math.PI;f.play('sit',1)}
-function pickRoam(){const c=roam.filter(g=>!g.errHold);return c[Math.random()*c.length|0]}
+function pickRoam(){const c=roam;return c[Math.random()*c.length|0]}
 function freeGuests(){return GUESTS.filter(g=>g.seat===undefined||g.seat===null).filter(g=>!roam.includes(g))}
 // first seating: 0-2 guests
 {const n=Math.random()<.5?1:2;const pool=GUESTS.slice().sort(()=>Math.random()-.5);
@@ -641,14 +636,22 @@ freeGuests().slice(0,6).forEach(startRoam);
 function pickWP(g){if(!tableOpen)return WP[Math.random()*WP.length|0];if(CUR.kind==='bar'){const c=WP.filter(w=>w[1]>-12);return c[Math.random()*c.length|0]}if(CUR.kind==='bac'){const c=WP.filter(w=>w[0]>=6);return c[Math.random()*c.length|0]}if(CUR.kind==='hold'){const c=WP.filter(w=>w[0]<=-6);return c[Math.random()*c.length|0]}const sd=g.fig.position.x<0?-1:1,c=WP.filter(w=>w[0]*sd>=6);return c[Math.random()*c.length|0]}
 // 춤(2026-12-19 카지노10 사용자 "카지노에 나오는 세리나 메이 미도리 유진이 가끔 랜덤으로 2가지 춤추기"): 손님으로 돌아다니다 멈춘 자리에서
 // DANCE_P 확률로 엉덩이 춤·어깨 털기 중 하나를 8~12초(casino/kay.js g.dance). 시험 ?dance=1이면 늘 춤
-const DANCERS=['ember','maypark','midori','yujin'],DANCE_P=/[?&]dance=1/.test(location.search)?1:.3;
+const DANCERS=['ember','maypark','midori','eugene'],DANCE_P=/[?&]dance=1/.test(location.search)?1:.3;
 // 딜러 춤(2026-12-19 카지노10 사용자 선택 1 "딜러 메이도 카드를 돌리지 않을 때 가끔 춤"): 춤추는 4명이 딜러면 케이가 그 테이블에 앉아 있지 않을 때 15~40초마다 한 번
 function dealerDance(dt){for(const t of tables){const d=t.g.dealer;if(!d||!DANCERS.includes(d.ch)||!d.dance)continue;
  if(tableOpen&&CUR.kind===d.kind){if(d.dancing())d.stopDance();d.dT=8+Math.random()*10;continue}
  if(d.dT==null)d.dT=DANCE_P>=1?1:5+Math.random()*20;if(d.dancing())continue;d.dT-=dt;if(d.dT<0){d.dance(null,8+Math.random()*4);d.dT=15+Math.random()*25}}}
+// 길 막기(2026-12-19 카지노12 사용자 "손님이 케이 길을 막아서면 대사가 나오거나, 춤추는 사람이면 춤추기", "손님말고 캐릭터들만"): 로비에서 돌아다니는 캐릭터(g.ch 있음, 일반 손님 제외)가
+// 케이와 BLOCK_R 안으로 붙으면 케이 쪽을 보고 한마디(BLOCK_LINES, 말풍선 npcBub), DANCERS면 그 자리에서 춤. 손님마다 12~18초에 한 번
+const BLOCK_LINES=["Oops! After you, Kay.","Excuse me!","Sorry, Kay!","Oh! Didn't see you there.","Go ahead, Kay.","Whoa, careful!","My bad. Go on."],BLOCK_R=1;
+function blockReact(g){const f=g.fig;g.blkCool=12+Math.random()*6;f.rotation.y=Math.atan2(kay.position.x-f.position.x,kay.position.z-f.position.z);
+ if(DANCERS.includes(g.ch)&&f.dance&&f.dance(null,6+Math.random()*3)){g.mode='dance';return}
+ g.wait=Math.max(g.wait||0,1.6);if(g.mode==='slot')g.wait=Math.max(g.wait,2);
+ const el=$('npcBub');bubG=g;bubTime=2.6;bubCool=5;el.textContent=ownLine(g,BLOCK_LINES,pick(BLOCK_LINES),'block');hVoice(g.v,el.textContent)}
 function stepGuests(dt){dealerDance(dt);
  for(const g of roam){const f=g.fig;
-  if(g.errHold){f.play('idle',1);const kx=kay.position.x-f.position.x,kz=kay.position.z-f.position.z;if(Math.hypot(kx,kz)<5)f.rotation.y=Math.atan2(kx,kz);continue}
+  g.blkCool=(g.blkCool||0)-dt;
+  if(g.ch&&!tableOpen&&g.blkCool<=0&&g.mode!=='dance'&&f.visible&&Math.hypot(f.position.x-kay.position.x,f.position.z-kay.position.z)<BLOCK_R){blockReact(g);continue}
   if(g.mode==='slot'){g.wait-=dt;f.play('idle',1);if(g.wait<0){if(DANCERS.includes(g.ch)&&f.dance&&Math.random()<DANCE_P&&f.dance(null,8+Math.random()*4)){g.mode='dance';f.rotation.y+=Math.PI}else{g.mode='walk';g.to=pickWP(g)}}continue}
   if(g.mode==='dance'){f.play('idle',1);if(!f.dancing||!f.dancing()){g.mode='walk';g.to=pickWP(g)}continue}
   if(g.wait>0){g.wait-=dt;f.play('idle',1);continue}
@@ -669,49 +672,8 @@ function stepTalk(dt){bubCool-=dt;const el=$('npcBub');
   V3.set(0,2.15,0);bubG.fig.localToWorld(V3);V3.project(cam);
   if(V3.z>1){el.style.display='none'}else{el.style.display='block';const hw=el.offsetWidth/2+8;el.style.left=Math.max(hw,Math.min(innerWidth-hw,(V3.x+1)/2*innerWidth))+'px';el.style.top=((1-V3.y)/2*innerHeight)+'px'}}return}
  if(bubCool>0)return;
- const all=roam.concat(seats.filter(Boolean)).filter(g=>!g.errHold);
+ const all=roam.concat(seats.filter(Boolean));
  for(const g of all){const d=g.fig.position.distanceTo(kay.position);if(d<3.2){bubG=g;bubTime=2.8;bubCool=7+Math.random()*5;el.textContent=ownLine(g,LOBBY_LINES,pick(LOBBY_LINES),'lobby');if(Math.random()<.4)hVoice(g.v,el.textContent);/* sometimes out loud (2026-12-07 user request) */break}}}
-
-// ---------- errands (2026-12-06 user choice, mockup docs/mockups/casino_errand.html, guide A): a guest with a gold ! asks Kay
-// to take something to another guest for a $20-60 tip. Only while chips < $200 (2026-12-07 user choice), no count limit. Guide: ! over the guest + edge arrow
-const ER_ITEMS=['note','lighter','lucky chip','room key','sunglasses','phone'];
-const ER_THX=[(f,i)=>`From ${f}? How sweet.`,(f,i)=>`My ${i}! Thanks, Kay.`,(f,i)=>`${f} sent this? Ha. Thank you!`,(f,i)=>`Oh, perfect timing.`];
-let ER=null,erCool=3,erPopT=0;
-const errMark=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.shadowColor='#ffd24a';g.shadowBlur=18;g.fillStyle='#ffd24a';g.beginPath();g.arc(64,64,44,0,7);g.fill();g.shadowBlur=0;g.fillStyle='#2a1400';g.font='900 64px Inter, Arial';g.textAlign='center';g.textBaseline='middle';g.fillText('!',64,68);
- const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:false,fog:false}));sp.scale.set(.6,.6,1);sp.renderOrder=9;sp.visible=false;scene.add(sp);return sp})();
-const erSeated=()=>seats.concat(bseats,hseats).filter(Boolean);
-const erOK=x=>x.fig.visible&&(roam.includes(x)||erSeated().includes(x));
-const ER_MAX=200;// 2026-12-07 user choice: errands only while chips are under $200
-function erNew(){if(S.chips>=ER_MAX)return false;const r=roam.filter(g=>g.fig.visible).sort((a,b)=>a.fig.position.distanceTo(kay.position)-b.fig.position.distanceTo(kay.position));if(!r.length)return false;
- const g=r[Math.random()*Math.min(3,r.length)|0];let pool=r.filter(x=>x!==g);if(!pool.length)pool=erSeated();if(!pool.length)return false;
- const far=pool.filter(x=>x.fig.position.distanceTo(g.fig.position)>5),P=far.length?far:pool;
- ER={g,to:P[Math.random()*P.length|0],tip:(4+Math.random()*9|0)*5,item:pick(ER_ITEMS),st:'ask',no:false};g.errHold=1;return true}
-function erOff(){errMark.visible=false;$('errBub').style.display='none';$('errArrow').style.display='none'}
-function erEnd(){if(ER){ER.g.errHold=0;ER.to.errHold=0}ER=null;erCool=5+Math.random()*5;erOff()}
-function erYes(){if(!ER||ER.st!=='ask')return;ER.st='go';ER.g.errHold=0;ER.to.errHold=1;$('errBub').style.display='none';bubG=ER.g;bubTime=1.8;bubCool=4;$('npcBub').textContent='Thanks, Kay!'}
-function erNo(){if(ER){ER.no=true;$('errBub').style.display='none'}}
-$('errYes').onclick=erYes;$('errNo').onclick=erNo;
-addEventListener('keydown',e=>{if(tableOpen||$('errBub').style.display!=='block')return;if(e.code==='KeyY')erYes();else if(e.code==='KeyN')erNo()});
-function erPop(n){const p=$('errPop');p.textContent='+'+fmt(n);p.style.transition='none';p.style.top='22%';p.style.opacity=1;void p.offsetWidth;p.style.transition='';erPopT=1.6}
-function stepErrand(dt){
- if(erPopT>0&&(erPopT-=dt)<=1){const p=$('errPop');p.style.opacity=0;p.style.top='17%'}
- if(!ER){if((erCool-=dt)>0||!erNew()){if(erCool<=0)erCool=3;erOff();return}}
- if(!erOK(ER.g)||!erOK(ER.to)||(ER.st==='ask'&&S.chips>=ER_MAX)){erEnd();return}
- const T=ER.st==='ask'?ER.g:ER.to,f=T.fig,sat=T.seat!==null&&T.seat!==undefined,hy=sat?1.75:2.35;
- errMark.visible=true;errMark.position.set(f.position.x,hy+.12*Math.sin(performance.now()/250),f.position.z);
- const d=Math.hypot(kay.position.x-f.position.x,kay.position.z-f.position.z),bub=$('errBub');
- if(ER.st==='ask'){if(d>5)ER.no=false;
-  if(d<3.2&&!ER.no){if(bub.style.display!=='block'){$('errTxt').innerHTML=`Kay! Take this ${ER.item} to <b>${ER.to.name}</b>? I'll tip you <i>${fmt(ER.tip)}</i>.`;bub.style.display='block';if(bubG===T){bubG=null;$('npcBub').style.display='none'}}
-   V3.set(f.position.x,hy-.1,f.position.z);V3.project(cam);const hw=bub.offsetWidth/2+8;
-   bub.style.left=Math.max(hw,Math.min(innerWidth-hw,(V3.x+1)/2*innerWidth))+'px';bub.style.top=Math.max(bub.offsetHeight+70,Math.min(innerHeight*.6,(1-V3.y)/2*innerHeight))+'px'}
-  else bub.style.display='none'}
- else if(d<(sat?2.7:2.2)){const tip=ER.tip;S.chips+=tip;save();showChips();erPop(tip);
-  bubG=ER.to;bubTime=3;bubCool=6;$('npcBub').textContent=pick(ER_THX)(ER.g.name.charAt(0)+ER.g.name.slice(1).toLowerCase(),ER.item);erEnd();return}
- // edge arrow when the guest is off screen (behind the camera counts too)
- const a=$('errArrow');V3.copy(errMark.position);V3.project(cam);let x=V3.x,y=V3.y;const back=V3.z>1;if(back){x=-x;y=-y}
- const m=.86;if(!back&&Math.abs(x)<m&&Math.abs(y)<m){a.style.display='none';return}
- let k=Math.max(Math.abs(x),Math.abs(y))/m;if(k<1e-3){x=0;y=-m;k=1}x/=k;y/=k;
- a.style.display='block';a.style.transform=`translate(${(x+1)/2*innerWidth}px,${(1-y)/2*innerHeight}px) rotate(${Math.atan2(-y,x)}rad)`}
 
 table(-5,-15,'BACCARAT',true,CAST.bac?{ch:CAST.bac}:['Police_Male_06','m']);// young man dealer (2026-12-04 user choice, docs/mockups/casino_bac_dealer3.png #3)
 table(5,-15,"HOLD'EM",true,CAST.hold?{ch:CAST.hold}:['Female_Adult_07_dealer','f'],HOLD_A);// young woman, wine vest + white shirt (2026-12-06 user choice #9, docs/mockups/casino_holdem_dealer_all.jpg)
@@ -791,7 +753,7 @@ function vipMeetUp(){S.vipMeet=S.vipMeet||{};const m=S.vipMeet[vipKey(VIP)]=(S.v
  if(vipFresh>=0){n.textContent='♥ MEETING #'+m+' — NEW STORY UNLOCKED';n.style.display='block';setTimeout(()=>n.style.display='none',3500)}else n.style.display='none'}
 let vipMode=null,vipCool=0,vipNo=false,vipMood=0,vipDeck=[],vipHop=0,vipBusy=false;const vipUI=['lobbyTop','joy','joyZone','sit','hint','npcBub'];
 const vwait=ms=>new Promise(r=>setTimeout(r,ms));
-function vipShow(){erOff();$('vipAsk').style.display='none';bubG=null;near=null;vipUI.forEach(i=>$(i).style.visibility='hidden');$('vip').style.display='block';showChips()}
+function vipShow(){$('vipAsk').style.display='none';bubG=null;near=null;vipUI.forEach(i=>$(i).style.visibility='hidden');$('vip').style.display='block';showChips()}
 function vipFade(f){const v=$('vipFade');v.style.opacity=1;setTimeout(()=>{f();v.style.opacity=0},320)}
 function vipSit(){if(vipMode)return;vipMode='talk';vipMeetUp();vipLabels();vipShow();kay.visible=true;VP(kay,SL.x-.75+VGAP.sofa,-.03,SL.z+.33,0);kay.seat=.43;kay.cross=__KCROSS[Math.random()*__KCROSS.length|0];/* 2026-12-12 user: legs crossed on the VIP sofa, A or C at random *//* 2026-12-07 user choice ②: same height and row as the VIP (was -.13, +.21: looked smaller) *//* 2026-12-07: sofa height (not the .59 chair) so the feet reach the floor; level with the VIP */kay.play('sit',1);
  vipMood=20;vipBar();$('vipMood').style.display='block';$('vipBox').style.display='block';$('vipTable').style.display='none';vipQ()}
@@ -843,7 +805,7 @@ function stepVipLobby(dt){if(kay.position.x<X0)vipWasIn=true;else if(vipWasIn&&k
   V3.set(vipF.position.x,1.7,vipF.position.z);V3.project(cam);const hw=ask.offsetWidth/2+8;
   ask.style.left=Math.max(hw,Math.min(innerWidth-hw,(V3.x+1)/2*innerWidth))+'px';ask.style.top=Math.max(ask.offsetHeight+70,Math.min(innerHeight*.6,(1-V3.y)/2*innerHeight))+'px'}
  else ask.style.display='none'}
-function stepVip(dt){vipHand();FIGS.forEach(f=>{if(f.mixer&&f.visible)f.mixer.update(dt)});stepGuests(dt);erOff();
+function stepVip(dt){vipHand();FIGS.forEach(f=>{if(f.mixer&&f.visible)f.mixer.update(dt)});stepGuests(dt);
  if(vipHop>0){vipHop-=dt;kay.position.y=Math.max(0,Math.sin((.5-vipHop)/.5*Math.PI))*.18}else if(vipMode==='comp')kay.position.y=0;
  const port=innerWidth<innerHeight;
  vipF.tag.visible=!(vipMode==='talk'&&port);// the mood bar already names the VIP; the tag would sit on it with the close camera
@@ -935,7 +897,7 @@ function step(dt){
  stepLobby(dt)}
 function stepLobby(dt){if(FP)FIGS.forEach(f=>{if(f.mixer&&f.visible)f.mixer.update(dt)});
  // near table?
- stepGuests(dt);stepTalk(dt);stepErrand(dt);stepVipLobby(dt);if(window.stepCrime)stepCrime(dt);
+ stepGuests(dt);stepTalk(dt);stepVipLobby(dt);if(window.stepCrime)stepCrime(dt);
  near=null;for(const t of tables){if(t.vip)continue;const d=Math.hypot(kay.position.x-t.x,kay.position.z-t.z);if(d<4.3&&kay.position.z>t.z)near=t}
  if(Math.abs(kay.position.x-BAR.x)<3&&kay.position.z<BAR.z+3&&kay.position.z>BAR.z-1)near=BAR_SPOT;if(kay.position.z<-8)barMan();
  $('sit').style.display=near&&near.open?'flex':'none';
@@ -946,7 +908,7 @@ function stepLobby(dt){if(FP)FIGS.forEach(f=>{if(f.mixer&&f.visible)f.mixer.upda
 let CUR={kind:'bj',T:BJ_TABLE,ov:'table',seat:'seat',bub:['gbubL','gbubR']};
 // 휴대폰 블랙잭 카메라 [높이, 테이블에서 뒤로, 보는 높이, 보는 z, 화각]. 시험 ?bjc=3.4,6.8,.2,1.9,80
 const BJC=(new URLSearchParams(location.search).get('bjc')||'3.4,6.8,.2,1.9,80').split(',').map(Number);
-function stepTable(dt){erOff();FIGS.forEach(f=>{if(f.mixer&&f.visible)f.mixer.update(dt)});stepGuests(dt);
+function stepTable(dt){FIGS.forEach(f=>{if(f.mixer&&f.visible)f.mixer.update(dt)});stepGuests(dt);
  const k=innerWidth>innerHeight?.72:1,T=CUR.T;// wide screens: closer so the seats spread out
  if(CUR.kind==='bar'){if(FP){cam.position.set(0,1.32,-17.05);cam.lookAt(0,1.45,-19.6)}else{cam.position.set(0,1.3+1.8*k,-12.9-1.2*(1-k));cam.lookAt(0,.95,-19.6)}cam.updateMatrixWorld();return}
  if(!FP&&innerWidth>innerHeight&&CUR.kind!=='bar'){cam.position.set(T.x,1.95,T.z+4.7);cam.lookAt(T.x,1.05,T.z-.4);cam.updateMatrixWorld();if(CUR.kind==='hold')return}// PC: back and low, the dealer's whole body above the table (option A, 2026-12-17)
@@ -1008,7 +970,6 @@ function checkBroke(){if(S.chips>=MIN_BET)return false;
  const can=S.refill!==today();$('brokeMsg').textContent=can?'Kay checks her pockets. The casino gives out free chips once a day.':'No more free chips today. The guests might tip you for a hand, though.';
  $('refill').style.display=can?'inline-block':'none';$('broke').style.display='flex';return true}
 $('refill').onclick=()=>{S.chips+=START;S.refill=today();save();showChips();$('broke').style.display='none';renderBet();renderBac();hRender()};
-$('errands').onclick=()=>{$('brokeClose').onclick();if(!ER)erNew();if(ER)ER.no=false};
 $('brokeClose').onclick=()=>{$('broke').style.display='none';if(S.chips<MIN_BET&&tableOpen){if(CUR.kind==='bac')closeBac();else if(CUR.kind==='hold')closeHold();else closeTable()}}
 
 // ---------- blackjack ----------

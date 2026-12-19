@@ -656,15 +656,6 @@
   "noHeel": true
  },
  {
-  "id": "mh3239",
-  "shape": "mh/3239",
-  "name": "플러그수트",
-  "tex": {
-   "mh3239": "mh/mh3239.jpg"
-  },
-  "noHeel": true
- },
- {
   "id": "mh26",
   "shape": "mh/26",
   "name": "기본 레깅스",
