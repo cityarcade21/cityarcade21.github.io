@@ -33,9 +33,12 @@ EPS={
    dict(po='shrug',ex='oops',fx='count',ko='여덟 단어 제한',en='8 WORDS MAX',sub=['대사는 여덟 단어까지래.','자기야, 난 짧은 거 안 해.'],say="Eight words per line? Baby, I don't do short.",zoom=1),
    dict(po='hips',ex='big',fx='hearts',ko='작가에게 요구',en='MY DEMANDS',sub=['작가, 나 러브신 줘.','안 되면 거품 욕조라도.'],say="Writer, give me a love scene. Or a hot tub.",sway=1),
    dict(po='lowthumb',ex='wink',fx='sparkle',ko='구독해',en='FOLLOW ME',sub=['구독해. 안 하면','네 DM으로 쳐들어간다.'],say="Follow me. Or I slide into your DMs."),
-   dict(po='cross',ex='calm',fx='walkby',ko='모른 척',en='NOT LOOKING',sub=[],say='',dur=3.4,head=[-4,0,0],walk=1)]),   # 2026-12-19 사용자: 대사 끝난 뒤 승무원복 미도리가 블랙레이 앞으로 지나감, 둘 다 서로 안 봄(블랙레이 반응 A 태연한 척 팔짱). 힐은 화면 밖
+   dict(po='cross',ex='calm',fx='walkby',ko='모른 척',en='NOT LOOKING',sub=[],say='',dur=5.0,head=[-4,0,0],walk=1)]),   # 2026-12-19 사용자: 대사 끝난 뒤 승무원복 미도리가 블랙레이 앞으로 지나감, 둘 다 서로 안 봄(블랙레이 반응 A 태연한 척 팔짱). 힐은 화면 밖
 }
-WX=(1.75,-0.65);WZ=0.9   # 미도리 걷는 x(시작→끝)·z(블랙레이 앞). 승무원 머리핀(pin)은 긴 머리를 뚫어 숨김
+WX=(1.75,-0.65);WZ=0.9;STRIDE=0.32   # STRIDE: 다리 흔들기(walk.js 기본 0.5) — 작을수록 종종걸음·느림
+# 치마 속 몸 면 경계가 앞으로 내딛는 허벅지에서 치마를 뚫어 살이 보임(2026-12-19) → 치마 안(y -2.4~2.6, |x|<1.9)에 걸친 몸 면을 숨김(팔·손은 그 밖)
+CUT="{const me=__S.g2.children.find(o=>o.name==='body');if(me&&!me.userData.cut){const g=me.geometry,P=g.attributes.position,I=g.index.array,o=[];for(let k=0;k<I.length;k+=3){let h=0;for(let j=0;j<3;j++){const v=I[k+j],y=P.getY(v);if(y>-2.4&&y<2.6&&Math.abs(P.getX(v))<1.9)h=1}if(!h)o.push(I[k],I[k+1],I[k+2])}g.setIndex(o);me.userData.cut=1}}"
+   # 미도리 걷는 x(시작→끝)·z(블랙레이 앞). 승무원 머리핀(pin)은 긴 머리를 뚫어 숨김
 CAM=(5.4,1.3)   # 블랙레이는 케이보다 커서(1.17배) 카메라를 뒤로·위로
 FPS=24;VOICE=0.15;MD=0.5;MOUTH=0.38;TOTAL=20.0
 def m0(i):return 0.5 if i==0 else 0.2
@@ -106,8 +109,8 @@ def anim(ep,W):
     for n in range(N):
         i=sc(n);c=E['sc'][i]
         if not c.get('walk'):continue
-        t=n/FPS-st[i];u=max(0,min(1,(t-0.15)/(T['D'][i]-0.3)));x=WX[0]+(WX[1]-WX[0])*u;p=abs(WX[0]-x)/1.1*2*math.pi
-        ms.append({'P':{'face':{'mouth-corner-puller':0.3}},'mood':'day','o':dict(d=CAM[0],ty=CAM[1],yaw=-90,post="HEEL={foot:40,toe:40,lift:0.0545};__S.g2.children.forEach(o=>{if(o.name==='pin')o.visible=false});"+f"walkP({p:.3f},{x:.3f},{WZ});"+GREEN)});mi.append(n)
+        t=n/FPS-st[i];u=max(0,min(1,(t-0.15)/(T['D'][i]-0.3)));x=WX[0]+(WX[1]-WX[0])*u;p=abs(WX[0]-x)/(1.1*STRIDE/0.5)*2*math.pi   # 걸음 폭이 줄면 같은 거리에 걸음 수가 늘어남
+        ms.append({'P':{'face':{'mouth-corner-puller':0.3}},'mood':'day','o':dict(d=CAM[0],ty=CAM[1],yaw=-90,post="HEEL={foot:40,toe:40,lift:0.0545};__S.g2.children.forEach(o=>{if(o.name==='pin')o.visible=false});"+CUT+f"WSTR={STRIDE};walkP({p:.3f},{x:.3f},{WZ});"+GREEN)});mi.append(n)
     json.dump(ms,open(W+'/mid_anim.json','w'));json.dump(mi,open(W+'/mid_idx.json','w'));print('midori frames',len(ms))
 # ---- 화면 합치기 ----
 def compose(ep,W,FT):
@@ -312,7 +315,7 @@ def audio(ep,W):
             v,sr=sf.read(f'{W}/voice/v{i+1}.wav');v=v.mean(1) if v.ndim>1 else v
             v=np.interp(np.arange(int(len(v)*Rr/sr))/Rr*sr,np.arange(len(v)),v);add(vo,st[i]+VOICE,v/np.abs(v).max()*0.85)
         if c.get('walk'):
-            sp_=(T['D'][i]-0.3)/(abs(WX[1]-WX[0])/0.55)   # 한 걸음(0.55)마다 또각
+            sp_=(T['D'][i]-0.3)/(abs(WX[1]-WX[0])/(0.55*STRIDE/0.5))   # 한 걸음마다 또각
             k=0
             while 0.15+k*sp_<T['D'][i]-0.1:add(fx,st[i]+0.15+k*sp_,tok(),0.5);k+=1
         me=st[i]+m0(i)+MD;add(fx,st[i]+m0(i),whoosh(0.4),0.25 if i==0 else 0.5)
