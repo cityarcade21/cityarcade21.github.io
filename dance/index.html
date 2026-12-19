@@ -265,7 +265,7 @@ const Face={last:{},
  reset(K){const F=K&&K.fx;if(!F)return;F.w={};this.apply(F,{});K.fx=null}};
 /* 가슴 출렁임(2026-12-15 댄스게임5 사용자 "댄스게임에서 가슴흔들림모션 적용"). 메인 게임 kayJig처럼 가슴 뼈(breast_l/r)를 용수철로 늦게 따라가게 하되,
    엉덩이 춤은 윗몸을 고정하므로 가슴 자리 가속도에 골반 가속도(JG.pel배)를 더해 흔듦. 엉덩이(butt_l/r)와 세리나 가슴은 dance.js softBones가 불러올 때 더한 뼈. 값 window.__JG로 조절 */
-const JG=window.__JG={K:170,C:7,max:.3,pel:.4,g:.5,bK:220,bmax:.12,bg:.6};   /* g: 가슴 흔들림 크기(2026-12-15 사용자 "현재의 50%로" 1→.5), b…: 엉덩이(살짝: 더 단단하고 작게) */const _gv=new THREE.Vector3(),_gw=new THREE.Vector3(),_gq=new THREE.Quaternion(),_gq2=new THREE.Quaternion();
+const JG=window.__JG={K:170,C:9,max:.3,pel:.4,g:1,bK:220,bmax:.12,bg:.6};{const q=new URLSearchParams(location.search).get('jg');if(q){const [k,c,m,g]=q.split(',').map(Number);Object.assign(JG,{K:k,C:c,max:m,g})}const qb=new URLSearchParams(location.search).get('jb');if(qb){const [k,m,g]=qb.split(',').map(Number);Object.assign(JG,{bK:k,bmax:m,bg:g})}}   /* 시험: ?jg=K,C,max,g(가슴) ?jb=bK,bmax,bg(엉덩이: 단단함,최대,크기, 2026-12-20) */   /* 2026-12-19 사용자 후보 A: 감쇠 9·크기 1(본게임처럼). 예전 g: 가슴 흔들림 크기(2026-12-15 사용자 "현재의 50%로" 1→.5), b…: 엉덩이(살짝: 더 단단하고 작게) */const _gv=new THREE.Vector3(),_gw=new THREE.Vector3(),_gq=new THREE.Quaternion(),_gq2=new THREE.Quaternion();
 function danceJig(K,dt){const B=K.B,R=K.root;if(!(B.breast_l||B.butt_l)||!(dt>0))return;dt=Math.min(.05,dt);
   const J=K.J||(K.J={s:{},pp:null,pv:new THREE.Vector3(),cp:null,cv:new THREE.Vector3()});
   const NB=['breast_l','breast_r','butt_l','butt_r'].filter(n=>B[n]);for(const nm of NB){const bn=B[nm];const S=J.s[nm]||(J.s[nm]={rest:bn.position.clone(),d:new THREE.Vector3(),v:new THREE.Vector3()});bn.position.copy(S.rest)}
