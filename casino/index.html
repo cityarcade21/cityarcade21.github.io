@@ -1044,14 +1044,23 @@ function waiting(txt){$('waitTxt').textContent=txt;$('wait').style.display=txt?'
 let bubT;
 function say(t,p){if(p!==undefined&&Math.random()>p)return;if(Math.random()<.5)vSay('af_bella',t);const b=$('bubble');b.textContent='Kay: "'+t+'"';b.style.opacity=1;clearTimeout(bubT);bubT=setTimeout(()=>b.style.opacity=0,2600)}
 const pick=a=>a[Math.random()*a.length|0];
+// 케이 대사(2026-12-19 사용자 승인): CK 세 게임 공통, LN·LNB·LNH 게임 전용. 원문 목록 docs/KAY_LINES.md 카지노. 목소리 tools/voice/casino_tables.py·casino_holdem.py
+const CK={
+ deal:["Let's see what the cards say.", "One hand. Just one.", "Come on, be nice to me.", "Okay, cards. Be cool.", "Shuffle up. I'm feeling reckless.", "New hand, clean slate.", "Okay, deck. Surprise me.", "Bet's down. No take-backs.", "Same seat, new luck.", "Cards, don't make me cry.", "Deal me something pretty.", "I've got a good feeling. Sort of.", "Quick one before coffee.", "Here we go again.", "Luck, you there? It's me, Kay.", "Fresh cards. Fresh mistakes.", "Nobody panic. Especially me.", "Tonight feels lucky. Tonight always feels lucky.", "Okay. Focus. Kind of."],
+ win:["Ha! That one's mine.", "Easy money. Don't tell anyone.", "The road provides.", "Ha! Called it.", "Ship it!", "I'll take that, thank you.", "Winning looks good on me.", "See? Patience. Sometimes.", "Chips, come to mama.", "That's coffee for a week.", "Not bad for a drifter.", "Keep 'em coming.", "Smooth. Like an open highway.", "I knew it. I totally knew it.", "Somebody play some disco.", "Lucky? No. Talented.", "Write that one down.", "Oh, that felt good.", "Quiet. I'm enjoying this.", "Pay up, universe."],
+ lose:["The house always wins... this time.", "Okay. That was the fuel budget.", "Next one. Definitely next one.", "Should've trusted the house. Again.", "Easy come, easy go.", "Well, that hurt.", "I'll pretend I meant to do that.", "Fine. I didn't need those chips.", "Cards, that was personal.", "Nobody saw that. Right?", "Lesson learned. Probably not.", "That's the price of fun.", "That stung. I need coffee.", "Fine. The cards owe me now.", "Ouch! Okay. Breathing.", "I've had worse nights. Not many.", "Bad luck. Good hair, though.", "Wow. Okay. Rude.", "Remind me why I do this."],
+ push:["A tie. Nobody's happy.", "Fine. Keep your chips, I keep mine.", "A tie. My chips come home.", "Fine. Nobody wins.", "A draw. How polite.", "Nobody wins. Nobody cries.", "Let's call it a warm-up.", "Even. I'll allow it.", "Same result? Copycat.", "Well, that was pointless. Fun, though.", "Back where we started.", "Nothing lost. Nothing learned."]
+};
+const mix=(a,b,p)=>Math.random()<p?pick(a):pick(b);
 const LN={
- deal:["Let's see what the cards say.","One hand. Just one.","Come on, be nice to me."],
- think:["Eighteen... I'd stop here. Probably.","Hmm. Risky.","The dealer looks way too calm."],
- bj:["Blackjack! Gas money, here I come.","Twenty-one, first try. Told you."],
- win:["Ha! That one's mine.","Easy money. Don't tell anyone.","The road provides."],
- lose:["The house always wins... this time.","Okay. That was the fuel budget.","Next one. Definitely next one."],
- bust:["Too greedy. Noted.","Why did I hit on that?"],
- push:["A tie. Nobody's happy.","Fine. Keep your chips, I keep mine."],
+ think:["Hmm. Risky.", "The dealer looks way too calm.", "Stay or push my luck?", "My gut says stop. My gut lies.", "Don't overthink it, Kay.", "One more card could ruin everything.", "Dealer, blink if you're bluffing.", "Brakes or gas?", "I hate this part.", "What would a smart person do?", "Close enough to dream.", "Don't look at me, cards."],
+ think17:["Seventeen. The worst good hand.", "Seventeen. Stay? Probably stay.", "Seventeen... I've seen this movie."],
+ think18:["Eighteen... I'd stop here. Probably.", "Eighteen. That's a grown-up hand.", "Eighteen. I'll take it."],
+ think19:["Nineteen. Don't you dare, dealer.", "Nineteen. Almost perfect.", "Nineteen. I'm not touching that."],
+ bj:["Twenty-one, first try. Told you.", "Blackjack. Even the dealer's impressed.", "Ace and a face. My favorite couple.", "Natural twenty-one. Like I planned it.", "Oh, hello, blackjack.", "That's how you open a night.", "Blackjack! Turn the music up.", "Don't look so shocked, dealer.", "Three to two, baby.", "Blackjack. I'd like that framed.", "Perfect hand. Perfect night. Almost.", "Two cards. Done. Next."],
+ bust:["Too greedy. Noted.", "Why did I hit on that?", "Busted. So close, so broke.", "One card too many. Story of my life.", "Over. Way over.", "I should've stopped. I never stop.", "Speeding ticket. Card edition.", "Too fast, too far. Classic me.", "That card was a trap.", "Busted. Like my first car.", "Who gave me that card?"],
+ dbj:["Dealer blackjack? Of course.", "Wow. Didn't even get to play.", "Before I even blinked? Rude.", "That ace was hiding. Sneaky.", "Okay, dealer. That was showing off.", "Blackjack for the house. Naturally.", "I didn't even get a turn."],
+ dbust:["Dealer busts! Thank you, dealer.", "Too greedy, dealer. I know the feeling.", "The house cracked. Ha!", "I didn't even have to try.", "Bust! Somebody take a picture.", "Dealer went over. My hero.", "That's what pushing your luck looks like.", "Over twenty-one? Oh no. Anyway."]
 };
 function resetSeats(){seats.forEach(g=>{if(g){g.hand=[];g.shown=0;g.turn=false;setSt(g,'ready','READY')}});renderSeats()}
 function openTable(){CUR={kind:'bj',T:BJ_TABLE,ov:'table',seat:'seat',bub:['gbubL','gbubR']};tableOpen=true;roam.forEach(g=>{if(g.mode!=='slot')g.to=pickWP(g)});kay.position.set(BJ_TABLE.x,-.05,BJ_TABLE.z+3.1);kay.rotation.y=Math.PI;kay.play('sit',1);if(innerWidth<innerHeight){cam.fov=62;cam.updateProjectionMatrix()}bubG=null;$('npcBub').style.display='none';$('table').style.display='block';
@@ -1070,7 +1079,7 @@ $('deal').onclick=async()=>{
  if(st!=='bet'||busy||bet<MIN_BET||bet>S.chips)return;busy=true;
  if(shoe.length<60)newShoe();
  lastBet=bet;stake=bet;S.chips-=bet;save();showChips();
- P=[];D=[];hole=true;$('result').style.display='none';setStage('deal');renderHands();if(!dsay('bj','deal',.3))say(pick(LN.deal),.3);
+ P=[];D=[];hole=true;$('result').style.display='none';setStage('deal');renderHands();if(!dsay('bj','deal',.3))say(pick(CK.deal),.3);
  for(const g of live()){g.hand=[];g.shown=0;g.bet=g.style==='bold'?pick([50,100,100]):pick([25,25,50]);g.turn=false;setSt(g,'ready','BET $'+g.bet)}
  renderSeats();
  for(let r=0;r<2;r++){
@@ -1092,7 +1101,7 @@ $('deal').onclick=async()=>{
  waiting('');busy=false;
  if(isBJ(P)){dealerPlay();return}
  setStage('play');thinkLine()};
-function thinkLine(){const t=total(P);if(t>=17&&t<=19)say(t===18?LN.think[0]:pick(LN.think.slice(1)),.3)}
+function thinkLine(){const t=total(P);if(t>=17&&t<=19)say(mix(LN['think'+t],LN.think,.5),.3)}
 $('hit').onclick=async()=>{if(st!=='play'||busy)return;busy=true;P.push(draw());renderHands();$('dbl').disabled=true;await wait(280);busy=false;
  const t=total(P);if(t>21)dealerPlay();else if(t===21)dealerPlay();else thinkLine()};
 $('stand').onclick=()=>{if(st==='play'&&!busy)dealerPlay()};
@@ -1108,7 +1117,7 @@ function outcome(h,st){const p=total(h),d=total(D),pb=isBJ(h),db=isBJ(D);
 function settle(){
  const [k,pay]=outcome(P,stake);
  const HEAD={bj:'BLACKJACK!',push:'PUSH',dbj:'DEALER BLACKJACK',bust:'BUST',dbust:'DEALER BUSTS',win:'YOU WIN',lose:'DEALER WINS'};
- const LINE={bj:LN.bj,push:LN.push,dbj:LN.lose,bust:LN.bust,dbust:LN.win,win:LN.win,lose:LN.lose};
+ const LINE={bj:LN.bj,push:CK.push,dbj:Math.random()<.6?LN.dbj:CK.lose,bust:LN.bust,dbust:Math.random()<.6?LN.dbust:CK.win,win:CK.win,lose:CK.lose};
  const net=pay-stake,sub=net>0?'+'+fmt(net):net<0?'−'+fmt(-net):'Bet returned';
  S.chips+=pay;save();showChips();
  const r=$('result');r.innerHTML=HEAD[k]+'<small>'+sub+'</small>';r.style.display='block';
@@ -1153,11 +1162,15 @@ let bst='bet',bBets={p:0,t:0,b:0},bLast=null,bChip=25,bBusy=false,bH=null;
 const BNAME={p:'PLAYER',b:'BANKER',t:'TIE'};
 const bSum=o=>o.p+o.t+o.b;
 const LNB={
- deal:["Banker. Player. Whatever. Just win.","Okay, cards. Be cool.","No skill, just vibes."],
- win:["Ha! Called it.","That's gas money.","The road provides."],
- lose:["Should've trusted the house. Again.","Okay. That was the fuel budget.","Next one. Definitely next one."],
- tie:["A tie?! Eight to one, baby!","Nobody saw that coming. Except me."],
- push:["A tie. My chips come home.","Fine. Nobody wins."],
+ deal:["Banker. Player. Whatever. Just win.", "No skill, just vibes.", "Banker or player... a coin flip with style.", "Fancy cards, simple game. Love it.", "Nine is the magic number.", "Tuxedo game, sneaker budget.", "Pure luck. My kind of game.", "Let's play like a millionaire.", "Close to nine. That's all I ask.", "James Bond plays this. Just saying."],
+ winB:["Banker came through. Good banker.", "Bet with the house, win with the house.", "Banker, you beautiful thing.", "Safe bet. Still counts."],
+ winP:["Player wins. That's me, basically.", "Player side. The fun side.", "Underdog wins again.", "Told you player was due."],
+ tie:["A tie?! Eight to one, baby!", "Nobody saw that coming. Except me.", "Tie! I'm a genius. Officially.", "Eight to one! Drinks are on me.", "The crazy bet paid off!", "Tie! Somebody pinch me.", "I bet on chaos. Chaos delivered."],
+ tieMiss:["Tie bet. Long shot. Missed.", "Worth a try. Wasn't worth it.", "One day, tie. One day."],
+ nat9:["Natural nine! Beautiful.", "Natural. No drama needed."],
+ nat8:["Eight on two cards. Clean.", "Natural. No drama needed."],
+ natOpp:["A natural against me? Cold.", "Ouch. Nine, right away."],
+ third:["Third card. Come on, come on.", "Here comes the drama.", "One more card. Be kind.", "Don't you dare, third card."]
 };
 const GLB={bet:["Banker. Always banker.","Player's due.","Feeling a tie tonight.","Same as last time."],win:["Drinks on me!","Yes!","Easy."],lose:["Oh well.","Next one's mine.","Ugh."],
  join:["Mind if I sit?","Room for one more?"],leave:["Good luck, Kay.","I'm out. Have fun."]};
@@ -1198,7 +1211,7 @@ function guestSide(g){if(Math.random()<(g.style==='bold'?.12:.04))return't';if(g
 $('bDeal').onclick=async()=>{const tot=bSum(bBets);if(bst!=='bet'||bBusy||tot<MIN_BET||tot>S.chips)return;bBusy=true;
  bLast=Object.assign({},bBets);S.chips-=tot;save();showChips();
  const mine=['p','b','t'].filter(k=>bBets[k]).map(k=>BNAME[k]+' '+fmt(bBets[k])).join(' · ');$('bMineTxt').textContent='YOUR BET: '+mine;
- bStage('deal');if(!dsay('bac','deal',.35))bsay(pick(LNB.deal),.3);
+ bStage('deal');if(!dsay('bac','deal',.35))bsay(mix(LNB.deal,CK.deal,.5),.3);
  bseats.forEach((g,i)=>{if(!g)return;g.side=guestSide(g);g.bet=g.style==='bold'?pick([50,100,100]):pick([25,25,50]);setSt(g,'stand',BNAME[g.side]+' $'+g.bet)});
  renderBSeats();{const i=bseats.findIndex(Boolean);if(i>=0)bgsay(i,pick(GLB.bet),.4)}
  const H=bacHand();bH=H;
@@ -1206,6 +1219,8 @@ $('bDeal').onclick=async()=>{const tot=bSum(bBets);if(bst!=='bet'||bBusy||tot<MI
  for(let r=0;r<2;r++){
   $('bP').appendChild(cardEl(H.p[r],false,true));$('bPT').textContent=btot(H.p.slice(0,r+1));await wait(380);if(!tableOpen)return;
   $('bB').appendChild(cardEl(H.b[r],false,true));$('bBT').textContent=btot(H.b.slice(0,r+1));await wait(420);if(!tableOpen)return}
+ {const my=bBets.b>bBets.p?'b':bBets.p>bBets.b?'p':'',op=my==='b'?'p':'b',mv=my&&H[my].length===2&&btot(H[my]),ov=my&&H[op].length===2&&btot(H[op]);   // 내추럴(처음 두 장 8·9)·세 번째 카드 한마디
+  if(mv>=8)bsay(mv===9?pick(LNB.nat9):pick(LNB.nat8),.6);else if(ov>=8)bsay(pick(LNB.natOpp),.6);else if(H.p[2]||H.b[2])bsay(pick(LNB.third),.35)}
  if(H.p[2]){await wait(500);const e=cardEl(H.p[2],false,true);e.classList.add('side');$('bP').appendChild(e);$('bPT').textContent=btot(H.p);await wait(500);if(!tableOpen)return}
  if(H.b[2]){await wait(400);const e=cardEl(H.b[2],false,true);e.classList.add('side');$('bB').appendChild(e);$('bBT').textContent=btot(H.b);await wait(500);if(!tableOpen)return}
  await wait(300);bBusy=false;bSettle(H)};
@@ -1216,7 +1231,7 @@ function bSettle(H){const w=H.win;ROAD.push(w);renderRoad();
  const tot=bSum(bBets),pay=Math.round(bPay(bBets,w)*100)/100;S.chips=Math.round((S.chips+pay)*100)/100;save();showChips();
  const net=pay-tot,sub=net>0.004?'YOU WIN +'+fmt(net):net<-0.004?'YOU LOST '+fmt(-net):'BET RETURNED';
  const r=$('bResult');r.innerHTML=(w==='t'?'TIE':BNAME[w]+' WINS')+'<small>'+sub+'</small>';r.style.display='block';
- const ds=dsay('bac',w,.5);setTimeout(()=>bsay(pick(w==='t'&&bBets.t?LNB.tie:net>0.004?LNB.win:net<-0.004?LNB.lose:LNB.push),.7),ds?1700:0);
+ const ds=dsay('bac',w,.5);setTimeout(()=>bsay(w==='t'&&bBets.t?pick(LNB.tie):net>0.004?(w==='b'&&bBets.b?mix(LNB.winB,CK.win,.5):w==='p'&&bBets.p?mix(LNB.winP,CK.win,.5):pick(CK.win)):net<-0.004?(bBets.t&&w!=='t'?mix(LNB.tieMiss,CK.lose,.5):pick(CK.lose)):pick(CK.push),.7),ds?1700:0);
  let talked=false;
  bseats.forEach((g,i)=>{if(!g)return;const o={p:0,t:0,b:0};o[g.side]=g.bet;const gn=Math.round(bPay(o,w)-g.bet);
   if(gn>0){setSt(g,'win','WIN +$'+gn);if(!talked&&Math.random()<.5){bgsay(i,pick(GLB.win));talked=true}}
@@ -1270,8 +1285,23 @@ function hEquity(hole,board,n,iters){const used=new Set(hole.concat(board).map(c
   for(let o=0;o<n;o++){const s=hEval([rest[k],rest[k+1]].concat(bd)).s;k+=2;if(s>best){best=s;ties=0}else if(s===best)ties++}
   if(me>best)w++;else if(me===best)w+=1/(ties+2)}
  return w/iters}
-const LNH={good:["Oh, I like these.","Now we're talking.","Keep a straight face, Kay."],bad:["Well. That's a hand. Technically.","Hmm. Maybe not.","These cards are a joke."],
- fold:["Not my hand.","I'll sit this one out.","Fold. Next."],allin:["All of it. Let's go.","No brakes!"],win:["Ship it!","That's gas money.","Read 'em and weep."],lose:["Easy come, easy go.","Ouch. The fuel budget.","Next one's mine."],split:["Split it is.","Fair's fair."]};
+const LNH={
+ good:["Oh, I like these.", "Now we're talking.", "Keep a straight face, Kay.", "Don't smile. Don't smile.", "Pretty cards. Very pretty.", "Okay. Act bored.", "This could be fun.", "Hello, gorgeous."],
+ bad:["Well. That's a hand. Technically.", "Hmm. Maybe not.", "These cards are a joke.", "Who shuffled this?", "Bluff time? Maybe.", "I've driven better junk.", "Pretend these are aces."],
+ aces:["Pocket aces. Stay calm. Stay calm.", "Two aces. Somebody's going home sad.", "Rockets. Buckle up."],
+ fold:["Not my hand.", "I'll sit this one out.", "Fold. Next.", "Nope. Not today.", "Life's too short for bad cards.", "I know when to pull over.", "You can have this one."],
+ allin:["All of it. Let's go.", "No brakes!", "Everything on the table.", "Pedal to the metal.", "Go big or go home.", "Call me crazy. Everyone does."],
+ oppAllin:["Whoa. Somebody's brave.", "All in? Bold. Very bold.", "Is that a bluff? Tell me it's a bluff.", "Okay. Now I'm nervous."],
+ flop:["Flop time. Be nice."],
+ turn:["Turn card, don't ruin this."],
+ river:["Last card. Make it count.", "River, my old friend."],
+ board:["Ooh. That changes things."],
+ folded:["Everyone folded? I'm that scary.", "Nobody wants to play with me. Fine.", "Took it without a fight.", "You'll never know what I had."],
+ show:["Read 'em and weep.", "Pay the lady.", "Nice try. Really.", "Bluff called, bluff crushed.", "Thanks, everyone. Drive safe."],
+ big:["Big hand, big smile.", "That's a monster. Sorry, everyone.", "I'll remember this hand forever."],
+ lose:["Ouch. Well played. I hate it.", "You had that? Seriously?", "Outplayed. I'll allow it once.", "Remind me never to trust you.", "Bad beat. Really bad beat."],
+ split:["Split it is.", "Fair's fair.", "Half is better than none.", "Sharing is caring. Ugh."]
+};
 const GLH={think:["Hmm...","Let me think.","Decisions, decisions.","What do you have, Kay?"],raise:["Let's make it interesting.","Raise.","I like my cards."],call:["I'll see that.","Call.","Sure, why not."],
  check:["Check.","Your move."],fold:["Not this time.","Too rich for me.","I'm out."],allin:["All in!","Everything. Right now."],win:["Ship it!","Read you like a book, Kay.","Thank you, thank you."],
  bust:["I'm busted. Good game.","That's my night."],join:["Deal me in.","Mind if I sit?"],leave:["Good luck, Kay.","I'm cashing out."]};
@@ -1341,7 +1371,7 @@ async function hRound(start){const n=HP.length;let pos=start;
    await wait(k.fold?600:1500+Math.random()*900);if(!tableOpen)return;act=hGuest(p)}
   hApply(p,act[0],act[1]);
   {const s=p.kay?hKayLast:p.g.hs,t=/^ALL/.test(s)?'allin':s==='CHECK'?'check':/^CALL/.test(s)?'call':/^BET/.test(s)?'bet':/^RAISE/.test(s)?'raise':'fold';let said;
-  if(!p.kay)said=hgsay(p.i,pick(GLH[t==='bet'?'raise':t]),t==='allin'?.9:.35);
+  if(!p.kay){said=hgsay(p.i,pick(GLH[t==='bet'?'raise':t]),t==='allin'?.9:.35);if(t==='allin'&&!kayP().fold)setTimeout(()=>hsay(pick(LNH.oppAllin),.6),1400)}
   else if(t==='fold')said=hsay(pick(LNH.fold),.5);else if(t==='allin')said=hsay(pick(LNH.allin),.8);
   // no spoken line: say the plain word (check/call only now and then so it doesn't get noisy)
   if(!said&&(t!=='check'&&t!=='call'||Math.random()<.4))hVoice(p.kay?'af_bella':p.g.v,HWORD[t])}
@@ -1357,13 +1387,13 @@ async function hPlay(){if(hst!=='done')return;if(S.chips<BB){checkBroke();return
  const idx=i=>HP.findIndex(p=>p.i===i),bi=idx(hBtn),n=HP.length;
  const sbP=n===2?HP[bi]:HP[(bi+1)%n],bbP=HP[(HP.indexOf(sbP)+1)%n];
  hPut(sbP,SB);hSetSt(sbP,'SB '+fmt(sbP.bet));hPut(bbP,BB);hSetSt(bbP,'BB '+fmt(bbP.bet));hCurBet=BB;
- hStreet='PRE-FLOP';hRender();dsay('hold','deal',.3);
+ hStreet='PRE-FLOP';hRender();const hDl=!dsay('hold','deal',.3)&&hsay(pick(CK.deal),.25);
  for(let r=0;r<2;r++)for(let k=1;k<=n;k++){const p=HP[(bi+k)%n];p.hole.push(hDraw());hRender();await wait(110);if(!tableOpen)return}
- const k=kayP(),e=hEquity(k.hole,[],n-1,300);hsay(pick(e>1/(n)+.12?LNH.good:LNH.bad),.45);
+ const k=kayP(),e=hEquity(k.hole,[],n-1,300);if(!hDl)hsay(hv(k.hole[0])===14&&hv(k.hole[1])===14?pick(LNH.aces):pick(e>1/(n)+.12?LNH.good:LNH.bad),hv(k.hole[0])===14&&hv(k.hole[1])===14?.8:.45);
  await hRound((HP.indexOf(bbP)+1)%n);if(!tableOpen)return;
  for(const [nm,cnt] of [['FLOP',3],['TURN',1],['RIVER',1]]){if(HP.filter(p=>!p.fold).length<2)break;
   HP.forEach(p=>{p.bet=0;p.acted=false;if(!p.kay&&!p.fold&&p.g.hs!=='ALL IN')p.g.hs=''});hCurBet=0;hMinR=BB;hKayLast='';
-  await wait(500);hDeck.pop();for(let c=0;c<cnt;c++)hBoard.push(hDraw());hStreet=nm;hRender();dsay('hold',nm,.35);
+  await wait(500);hDeck.pop();for(let c=0;c<cnt;c++)hBoard.push(hDraw());hStreet=nm;hRender();if(!dsay('hold',nm,.35)&&!kayP().fold)hsay(mix(LNH[nm.toLowerCase()],LNH.board,.7),.25);
   const ce=$('hBoard').children;for(let c=hBoard.length-cnt;c<hBoard.length;c++)ce[c].classList.add('in');
   await wait(700);if(!tableOpen)return;
   if(HP.filter(p=>!p.fold&&!p.allin).length>=2)await hRound((bi+1)%n);if(!tableOpen)return}
@@ -1384,7 +1414,7 @@ function hSettle(){const live=HP.filter(p=>!p.fold);let title,sub='';
  HP.forEach(p=>{if(p.kay){S.chips=p.stack;save()}else{p.g.hstack=p.stack;if(p.won>0){p.g.hs='WIN +'+fmt(p.won);p.g.hc='win'}}});
  const k=kayP(),net=k.stack-k.start;hKayLast='';
  $('hResult').innerHTML=title+'<small>'+(sub?sub+' · ':'')+(net>0?'YOU +'+fmt(net):net<0?'YOU −'+fmt(-net):'YOU ±$0')+'</small>';$('hResult').style.display='block';
- hsay(pick(k.won>0&&live.filter(p=>p.won>0).length>1?LNH.split:net>0?LNH.win:LNH.lose),net===0&&k.fold?0:.7);
+ hsay(k.won>0&&live.filter(p=>p.won>0).length>1?pick(LNH.split):net>0?(live.length===1?mix(LNH.folded,CK.win,.7):k.ev&&k.ev.cat>=6?pick(LNH.big):mix(LNH.show,CK.win,.5)):mix(LNH.lose,CK.lose,.5),net===0&&k.fold?0:.7);
  const gw=HP.find(p=>!p.kay&&p.won>0);if(gw)hgsay(gw.i,pick(GLH.win),.5);
  hPot=0;hTurn=-1;hst='done';hRender();checkBroke()}
 // guests come and go between hands; a busted guest always leaves; keep at least one opponent
