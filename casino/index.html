@@ -645,7 +645,7 @@ const BLOCK_LINES=["Oops! After you, Kay.","Excuse me!","Sorry, Kay!","Oh! Didn'
 function blockReact(g){const f=g.fig;g.blkCool=12+Math.random()*6;f.rotation.y=Math.atan2(kay.position.x-f.position.x,kay.position.z-f.position.z);
  if(DANCERS.includes(g.ch)&&f.dance&&f.dance(null,6+Math.random()*3)){g.mode='dance';return}
  g.wait=Math.max(g.wait||0,1.6);if(g.mode==='slot')g.wait=Math.max(g.wait,2);
- const el=$('npcBub');bubG=g;bubTime=2.6;bubCool=5;el.textContent=ownLine(g,BLOCK_LINES,pick(BLOCK_LINES),'block')}
+ const el=$('npcBub');bubG=g;bubTime=2.6;bubCool=5;el.textContent=ownLine(g,BLOCK_LINES,pick(BLOCK_LINES),'block');hVoice(g.v,el.textContent)}
 function stepGuests(dt){dealerDance(dt);
  for(const g of roam){const f=g.fig;
   g.blkCool=(g.blkCool||0)-dt;
