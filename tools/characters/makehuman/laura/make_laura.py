@@ -61,7 +61,8 @@ FC=os.environ.get('FACE','1');FF=json.load(open(D+'/faces.json'))[FC]
 FACEK=('head/','chin/','mouth/','eyes/','nose/','cheek/','eyebrows/','forehead/')
 KT=json.load(open(MH+'/hero_v2.json'))['targets']
 for k in [k for k in T if k.startswith(FACEK)]:del T[k]
-T.update({k:v for k,v in KT.items() if k.startswith(FACEK) and v})
+if 'set' in FF:T.update({k:v for k,v in FF['set'].items() if v})   # 얼굴 값 통째로(미도리 후보)
+else:T.update({k:v for k,v in KT.items() if k.startswith(FACEK) and v})
 OPP=[('-incr','-decr'),('-up','-down'),('-in','-out'),('-forward','-backward')]
 def opp(k):
     for a,b in OPP:
@@ -73,7 +74,7 @@ def add(k,v):
     if o:T.pop(o,None)
     if net>0:T[k]=min(1,net)
     elif net<0 and o:T[o]=min(1,-net)
-for k,v in FF['d'].items():
+for k,v in FF.get('d',{}).items():
     if k=='s':
         for kk,vv in v.items():
             for sd in 'lr':add(kk.format(s=sd),vv)

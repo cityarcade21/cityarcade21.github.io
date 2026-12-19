@@ -9,6 +9,10 @@
   "W1": {
    "name": "웨이브 보브(CC-BY Elvaerwyn, 1551)",
    "dir": "comm/h1551"
+  },
+  "P1": {
+   "name": "포니테일(얼굴 비교용, sys ponytail01 CC0)",
+   "dir": "hair/ponytail01"
   }
  },
  "outfit": {
