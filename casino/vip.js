@@ -310,7 +310,7 @@ oak:{id:'oak',name:'OAK',sex:'m',tip:[20,60],fin:80,comp:.4,bet:[100,600],mood:[
  win:["Ho ho! Good harvest!","The forest provides!","Ha! Good."],lose:["Leaves fall.","Winter comes. It goes.","Hm. Again."],
  up:"Kay, luck grows near you. Come. The table.",down:"I need sunlight. Goodbye, Kay.",bye:"A good night. Slow and good. Thank you, Kay."},
 
-odin:{id:'odin',name:'OLD KING',sex:'m',tip:[50,150],fin:120,comp:.4,bet:[200,800],mood:[35,10,-20],
+oldking:{id:'oldking',name:'OLD KING',sex:'m',tip:[50,150],fin:120,comp:.4,bet:[200,800],mood:[35,10,-20],
  hi:["Kay. Sit with an old king.","Ah, Kay. Come. The sofa is softer than my throne.","Kay. Sit. I will tell you a story."],
  hiF:["Kay. You remembered me. Sit.","There you are, Kay. My favorite listener."],
  q:[["Do you know where my kingdom was, Kay? Nobody does anymore.","Tell me. Then I will know.","Somewhere north?","Does it matter now?"],
