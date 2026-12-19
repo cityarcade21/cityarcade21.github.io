@@ -1789,3 +1789,4 @@
 - 2026-12-19 룸1009호14: Room1009 케이 수건·비키니(halter)는 가슴·엉덩이 동작 빼기, 케이 목폴라 가슴 모션 끌어올리기(COPN.turtleneck, 미도리 목폴라 값)
 - 2026-12-19 룸1009호14: Room1009 유진 대사·목소리(말투 D 지친 촬영 끝 배우, Kokoro af_aoede 0.95, tools/voice/eugene_lines.py → sfx/eugene/·room1009/voice/boob_eugene_*), 유진도 가슴·엉덩이 동작
 - 2026-12-19 룸1009호14: 유진 영어 이름 yujin → eugene 전부(폴더·파일·코드·주소·화면)
+- 배포 0.583: 룸1009호14 great-davinci 3d03e3dc (Room1009 케이 수건·비키니 가슴·엉덩이 동작 빼기, 목폴라 가슴 모션 끌어올리기, 유진 Room1009 대사·목소리, 유진 영어 이름 yujin→eugene)
