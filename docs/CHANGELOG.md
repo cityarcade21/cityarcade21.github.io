@@ -1807,8 +1807,11 @@
 - 2026-12-20 댄스: 엉덩이 흔들림 끔(bg 0), 가슴 흔들림 20%(g 1→.2) — 사용자 "아주 미세하게" (댄스게임작업3)
 - 2026-12-19 미도리댄스게임1: 댄스 어깨털기 손 A 기본·B 팔 벌리기·E 벌리고 낮추기·F 두 손 위 무작위, 팔 벌림 0.5 고정(dance/index.html MOVES·pickMove)
 - 배포 0.589: 댄스게임작업3 dance-auto 69fcbe1c (엉덩이 흔들림 끔, 가슴 흔들림 20%) + 미도리댄스게임1 epic-maxwell 6013eaff (어깨털기 손 A·B·E·F 무작위, 팔 벌림 .5)
+- 2026-12-19 미도리댄스게임1: 어깨털기 두 손 위(F)·골반 돌리기 두 손 위에 쇄골 자동 올림(AUTOCL, 엉덩이 춤 손 UP과 같은 값) — 팔 들 때 어깨 처짐·겨드랑이 꺼짐 고침(dance/moves.js clUp)
 - 2026-12-20 게임 캐스팅 문서 docs/CASTING.md 추가(게임별 출연 인물·역할), HANDOFF 주제별 문서에 등록
 - 2026-12-20 docs/CASTING.md에 사용자가 정한 캐스팅(본게임 9명·댄스 5명·룸1009 케이·메이·미도리·카지노 전원)과 코드와 다른 곳 추가
 - 2026-12-20 docs/CASTING.md 카지노를 '케이를 제외한 전원'으로 고침(사용자)
 - 2026-12-20 시티세계관2: 파일·코드 이름 odin→oldking, maypark→mayparker(경로 513개, 예전 저장값 odin은 oldking으로 옮김). WORLD.md 예전 이야기·날짜 메모·메이 '나오는 곳' 줄 지움
+- 배포 0.590: 미도리댄스게임1 epic-maxwell 32936d9f (어깨털기·골반 돌리기 두 손 위 쇄골 자동 올림 clUp) + 시티세계관2 world-cleanup bef9bf13 (odin→oldking·maypark→mayparker 파일·코드 이름, WORLD.md 정리, CASTING.md)
+- 배포 0.591: Room1009 등장 케이·메이·미도리 각 1/3(사용자 캐스팅, docs/CASTING.md, 캐스팅 세션에서 바로 배포)
 - 2026-12-20 시티세계관2: 케이 돈 이야기 대사 13줄을 친구 돕기로 바꿈(index.html LINES·docs/KAY_LINES.md, 목소리 sfx/kay 13개 새로, 발음 확인함)
