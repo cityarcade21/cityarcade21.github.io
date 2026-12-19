@@ -1,4 +1,4 @@
-# 얼굴 후보 18가지(A~R) 값 꺼내기(2026-12-19 사용자 "18가지 방법을 얼굴새로만들기 스킬로 저장", 스킬 face-new)
+# 옛 미도리 얼굴 후보 18가지(A~R) 값 꺼내기 — 새 인물에는 face18.json(서로 완전히 다른 18가지)을 씀(스킬 face-new)(2026-12-19 사용자 "18가지 방법을 얼굴새로만들기 스킬로 저장", 스킬 face-new)
 # 값 원본은 tools/midori_newface.py 의 C 한 곳뿐(여기에 옮겨 적지 않음). 이름은 그 파일의 '# <문자> <이름>:' 주석에서 읽음
 # python3 face_presets.py [저장.json]   → {"names":{A:이름…}, "C":{A:{조절값:값…}…}} (eyes/cheek 좌우는 l-·r-로 풀어 둠)
 import re,json,os,sys

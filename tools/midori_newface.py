@@ -85,13 +85,18 @@ C={   # 2차(사용자 "완전히 다른 얼굴로, 아이라인 시커멓게 �
  # R 나른한 눈매: 긴 계란형, 처진 눈꼬리·내려온 쌍꺼풀, 아주 도톰한 입술, 처진 코끝
  'R':lr({'head/head-oval':.8,'chin/chin-height-incr':.4,'eyes/eye-corner2-down':.6,'eyes/eye-eyefold-down':.6,'eyes/eye-height2-decr':.3,'eyes/eye-scale-incr':.3,
    'mouth/mouth-upperlip-volume-incr':.8,'mouth/mouth-lowerlip-volume-incr':1.,'nose/nose-point-down':.4,'cheek/cheek-bones-incr':.6,'cheek/cheek-volume-decr':.3}),
-}
+}# 2026-12-20 스킬 face-new: FACE18=1 이면 후보 = tools/characters/makehuman/face18.json 번호(1~18, 완전히 다른 얼굴 18가지). 인종은 RACE='{"caucasian":1}'(기본 백인, asian·african 섞기 가능)
+if os.environ.get('FACE18'):
+    _F=json.load(open(R+'/tools/characters/makehuman/face18.json'))['list'][int(CAND)-1]
+    C[CAND]=lr(_F['t'])
+
 RACE={'A':{'asian':.9,'caucasian':.1},'B':{'asian':.6,'caucasian':.4},'C':{'asian':.5,'caucasian':.5},'D':{'african':.12,'caucasian':.5,'asian':.38},
  'E':{'caucasian':.9,'asian':.1},'F':{'asian':1.},'G':{'asian':.7,'caucasian':.3},'H':{'asian':.8,'african':.2},
  'I':{'asian':.8,'caucasian':.2},'J':{'asian':1.},'K':{'asian':.5,'caucasian':.5},'L':{'asian':.9,'caucasian':.1},'M':{'caucasian':.85,'african':.15},
  'N':{'african':.9,'caucasian':.1},'O':{'caucasian':1.},'P':{'asian':.9,'caucasian':.1},'Q':{'asian':.7,'caucasian':.3},'R':{'asian':.4,'caucasian':.6}}
 for r in('asian','caucasian','african'):KEEP.pop('macrodetails/%s-female-young'%r,None)
-for r,v in RACE[CAND].items():KEEP['macrodetails/%s-female-young'%r]=v
+for r,v in (RACE[CAND] if CAND in RACE else json.loads(os.environ.get('RACE','{"caucasian":1}'))).items():   # FACE18: 인종은 env RACE(인물 설정)
+ KEEP['macrodetails/%s-female-young'%r]=v
 def load_obj(p):
     V=[];VT=[];F=[];g=None
     for line in open(p,errors="ignore"):
