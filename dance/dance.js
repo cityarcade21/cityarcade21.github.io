@@ -127,7 +127,7 @@ function load(id,file,fit){const BARE=!!(fit&&fit.bare);if(BARE&&!fit.shape)fit=
       M.G.push({g,mat,order:m.order||0,name:m.name})}
     done()}))}
 function build(M){const root=new T.Group(),B={},BD={},bones=[];
-  for(const bd of M.bones){const bn=new T.Bone();BD[bd.name]=bd;const ph=bd.parent?BD[bd.parent].head:[0,0,0];bn.position.set(bd.head[0]-ph[0],bd.head[1]-ph[1],bd.head[2]-ph[2]);(bd.parent?B[bd.parent]:root).add(bn);B[bd.name]=bn;bones.push(bn)}
+  for(const bd of M.bones){const bn=new T.Bone();BD[bd.name]=bd;const ph=bd.parent?BD[bd.parent].head:[0,0,0];bn.position.set(bd.head[0]-ph[0],bd.head[1]-ph[1],bd.head[2]-ph[2]);(bd.parent?B[bd.parent]:root).add(bn);if(!B[bd.name])B[bd.name]=bn;bones.push(bn)}   /* 같은 이름 뼈가 두 벌이면 첫 번째를 씀(케이 breast_l·r: 옷은 앞 것에 묶여 있어 뒤 것을 흔들면 안 보였음, 2026-12-19) */
   root.updateMatrixWorld(true);const sk=new T.Skeleton(bones),len=n=>{const b=BD[n];return Math.hypot(b.tail[0]-b.head[0],b.tail[1]-b.head[1],b.tail[2]-b.head[2])};
   for(const o of M.G){const me=new T.SkinnedMesh(o.g,o.mat);me.frustumCulled=false;me.name=o.name;me.renderOrder=o.order;root.add(me);me.updateMatrixWorld(true);me.bind(sk,me.matrixWorld)}
   let top=-1e9,bot=1e9;for(const m of M.meshes)if(m.name!=='swords')for(const p of m.pos){if(p[1]>top)top=p[1];if(p[1]<bot)bot=p[1]}
