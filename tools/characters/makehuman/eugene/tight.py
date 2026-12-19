@@ -1,5 +1,5 @@
 # 옷을 몸에 붙이기(2026-12-18 유진2, 사용자 "가슴 30인치인데 왜 저렇게 크게 나오지" "옷만 입히면 오류")
-# python3 -I tight.py <mpfb data> <출력폴더>   (build.py 뒤, rig.py 앞. model.json을 고침. make_yujin.py가 부름, TIGHT=0이면 건너뜀)
+# python3 -I tight.py <mpfb data> <출력폴더>   (build.py 뒤, rig.py 앞. model.json을 고침. make_eugene.py가 부름, TIGHT=0이면 건너뜀)
 # 원인: 자료실 옷(트위드 재킷 c2953 등)은 기본 체형 큰 가슴에 맞춰 만든 옷이라 유진 몸에 입히면 가슴 앞이 2~4cm 떠서(가운데값 2.3cm) 가슴이 커 보였음
 # 하는 일: 사타구니 위 옷 점을 촘촘한 몸(base.npy) 표면 바깥 방향(법선)으로 잰 높이 s가 [LO,HI] 안에 들게 법선 방향으로만 옮김
 #   (가장 가까운 점 거리로만 당기면 안팎을 몰라 살이 비쳤음). 이동량은 옷 이웃끼리 고르게 펴서 주름이 생기지 않게

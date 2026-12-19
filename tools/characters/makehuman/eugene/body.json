@@ -1,5 +1,5 @@
 {
-"_": "유진 몸(2026-12-18): 미도리 몸매 값(얼굴 값 뺌) + 미도리 새 얼굴 후보 A(청순 내추럴, 동양형, tools/midori_newface.py) + 인종 asian .9 caucasian .1. 키는 make_yujin.py가 155cm로 맞춤",
+"_": "유진 몸(2026-12-18): 미도리 몸매 값(얼굴 값 뺌) + 미도리 새 얼굴 후보 A(청순 내추럴, 동양형, tools/midori_newface.py) + 인종 asian .9 caucasian .1. 키는 make_eugene.py가 155cm로 맞춤",
 "cm": 155,
 "targets": {
 "macrodetails/universal-female-young-averagemuscle-averageweight": 0.6,

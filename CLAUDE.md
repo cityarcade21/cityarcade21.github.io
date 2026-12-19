@@ -37,6 +37,7 @@
 - 인물 "알몸 보기": 서 있는 보통 자세로 옷·신발만 빼고 피부색 그대로 정면·비스듬히·옆·뒤 4장을 한 장에 찍어 스크래치에서 파일로만 보낸다. 커밋하지 않는다. 성적인 자세는 만들지 않고, 미성년으로 보이는 인물은 하지 않는다. 다시 묻거나 회색 마네킹으로 바꾸지 않는다. 만드는 법은 `tools/characters/makehuman/princess/README.md` "회색 마네킹" 줄(회색 칠만 빼면 됨).
 - 신체 둘레(가슴·밑가슴·허리·엉덩이)는 인치로 말한다(예: 31.5-23.6-36.2인치). 키·몸무게는 cm·kg. 재는 도구는 `python3 tools/body_size.py <인물id>` 하나만 쓰고 새로 만들지 않는다. 표준 치수표는 `docs/body_sizes.md`, 표준 맨몸 사진은 `tools/body_shot/prep.py` 머리말.
 - 메이(maypark) 머리·옷·얼굴 변경은 Room1009·댄스뿐 아니라 카지노(casino/kay.js → chars/maypark/uni.js MayUni)에도 반영한다.
+- 유진의 영어 이름·파일·코드·주소는 모두 `eugene`이다(`chars/eugene/`, `sfx/eugene/`, `?char=eugene`, 화면 이름 Eugene). `yujin`으로 새로 만들지 않는다.
 - '블랙레드'는 이제 '블랙레이'라고 부르고 쓴다. 파일·코드 이름(`blackred`, `chars/blackred/`, `sfx/blackred/`, `docs/BLACKRED_LINES.md`)은 그대로 둔다.
 
 ## 작업·배포

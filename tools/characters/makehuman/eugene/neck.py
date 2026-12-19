@@ -1,11 +1,11 @@
 # 유진 목·어깨선 손질 (2026-12-18 페이블, 사용자 "목이랑 어깨선 연결부분 이상한게 케이몸 참고해서 수정")
 # 원인: 키 155에 머리는 어른 크기라 앞목 길이(턱밑~목밑)가 키의 2.0%뿐(케이 3.4~4.2%). 몸 조절값(neck-*)으로는 거의 안 변함.
-# 하는 일(make_yujin.py → hair_from.py → brow_shape.py 뒤에 돌림):
+# 하는 일(make_eugene.py → hair_from.py → brow_shape.py 뒤에 돌림):
 #   ① 목 띠(목밑 YB ~ 턱밑 YC)를 dy만큼 늘림: 그 위(머리·눈·눈썹·이·혀·머리카락)는 통째로 올라감. 머리카락은 늘어남을 길게 나눔
 #   ② 목 굵기를 nk배(턱 앞쪽은 뺌)
 #   ③ 케이(room1009/outfits/base.json, 점 번호 같음)의 목·승모근·어깨 위 모양을 mix만큼 섞음(가장자리는 0으로 스르륵)
 #   ④ 뼈 머리·꼬리도 같은 변형, 마지막에 키를 다시 155cm로(통째 축소)
-# 쓰는 법: python3 -I yujin/neck.py <입력.json> <출력.json> <dy cm> <목 굵기 배수> <케이 섞기 0~1>
+# 쓰는 법: python3 -I eugene/neck.py <입력.json> <출력.json> <dy cm> <목 굵기 배수> <케이 섞기 0~1>
 # 다시 돌리면 건너뜀(NECK 표시). 확인: python3 tools/bone_check.py <출력>, 케이와 나란히 목 근접 사진(at neck_01, d 1.1, yaw 0·35·90)
 import sys, json, os, numpy as np
 src, out, dy, NK, MIX = sys.argv[1], sys.argv[2], float(sys.argv[3]) / 10., float(sys.argv[4]), float(sys.argv[5])

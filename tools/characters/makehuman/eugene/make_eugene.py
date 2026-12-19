@@ -1,4 +1,4 @@
-# 유진 한 벌 만들기(2026-12-18): python3 make_yujin.py <재료폴더(mpfb·sys)> <출력폴더> <옷 A~L> <머리 A~L>
+# 유진 한 벌 만들기(2026-12-18): python3 make_eugene.py <재료폴더(mpfb·sys)> <출력폴더> <옷 A~L> <머리 A~L>
 # 재료: ../README.md 1번(mpfb2-latest.zip → <재료>/mpfb, makehuman_system_assets_cc0.zip → <재료>/sys),
 #   자료실 머리·옷은 <재료>/sys/comm/h<번호>, c<번호> (hair_lib·cloth_lib README의 받는 법)
 # 순서: 그림(피부·눈·눈썹·속눈썹·머리·옷 다시 칠하기) → build.py → makeup.py → rig.py(유진 몸 값으로 뼈 계산) → scale.py(155cm)
@@ -83,14 +83,14 @@ if of['shoes']:
 run=lambda *a:subprocess.run(['python3','-I',*a],cwd=MH,check=True,stdout=subprocess.DEVNULL)
 run('build.py',M,S,O,O+'/cfg.json')
 if os.environ.get('TIGHT','0')=='1':run(D+'/tight.py',M,O)   # 옷을 몸에 붙임(뜬 재킷 때문에 가슴이 커 보이던 것)
-run('rig.py',M,O,O+'/model.json',O+'/yujin.json')
-run('expr.py',M,O,O+'/model.json',O+'/yujin.json',O+'/yujin.json')   # 표정(미소)
+run('rig.py',M,O,O+'/model.json',O+'/eugene.json')
+run('expr.py',M,O,O+'/model.json',O+'/eugene.json',O+'/eugene.json')   # 표정(미소)
 b=np.load(O+'/base.npy')[:13380];sc=B['cm']/10/(b[:,1].max()-b[:,1].min())
-run('scale.py',O+'/yujin.json',O+'/yujin.json',str(sc))
+run('scale.py',O+'/eugene.json',O+'/eugene.json',str(sc))
 SRC=os.environ.get('FACESRC',D+'/tex/face_nf%s.json'%FC)
-subprocess.run(['python3','-I',D+'/face_from.py',SRC,O+'/yujin.json',O+'/yujin.json'],check=True)
+subprocess.run(['python3','-I',D+'/face_from.py',SRC,O+'/eugene.json',O+'/eugene.json'],check=True)
 HKK=os.environ.get('HEADK',str(L.get('headk','')))
-if HKK:subprocess.run(['python3','-I',D+'/headscale.py',O+'/yujin.json',O+'/yujin.json',HKK],check=True,stdout=subprocess.DEVNULL)
-subprocess.run(['python3','-I',D+'/scalp.py',O+'/yujin.json',O,','.join(map(str,L['hairc']))],check=True,stdout=subprocess.DEVNULL)
-if hr.get('halfup'):subprocess.run(['python3','-I',D+'/halfup.py',O+'/yujin.json',O,','.join(map(str,L['hairc']))],check=True,stdout=subprocess.DEVNULL)
+if HKK:subprocess.run(['python3','-I',D+'/headscale.py',O+'/eugene.json',O+'/eugene.json',HKK],check=True,stdout=subprocess.DEVNULL)
+subprocess.run(['python3','-I',D+'/scalp.py',O+'/eugene.json',O,','.join(map(str,L['hairc']))],check=True,stdout=subprocess.DEVNULL)
+if hr.get('halfup'):subprocess.run(['python3','-I',D+'/halfup.py',O+'/eugene.json',O,','.join(map(str,L['hairc']))],check=True,stdout=subprocess.DEVNULL)
 print('유진',OK,HK,O)

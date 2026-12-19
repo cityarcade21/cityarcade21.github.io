@@ -1,7 +1,7 @@
 # 완성된 유진 얼굴에 MakeHuman 얼굴 조절값을 덧붙이기(2026-12-18 유진3, 사용자 "코랑 인중을 좀더 짧게")
 # python3 -I face_tweak.py <mpfb/data> <유진.json> <저장.json> '<조절값:세기,...>'
 #   예: 'nose/nose-scale-vert-decr:.5,mouth/mouth-trans-up:.5' (코 짧게 + 입을 올려 인중 짧게)
-#   얼굴은 face_from.py로 시안 점을 그대로 옮긴 것이라 make_yujin의 targets로는 안 바뀜 → 다 만든 뒤 이 도구로
+#   얼굴은 face_from.py로 시안 점을 그대로 옮긴 것이라 make_eugene의 targets로는 안 바뀜 → 다 만든 뒤 이 도구로
 #   조절값 차이(base.obj 점)를 몸 uv로 짝지어 축마다 크기를 맞춰 더함. 이·혀·눈썹·속눈썹·머리카락은 가까운 몸 점 이동을 따라감(눈알은 그대로)
 import sys,os,json,gzip,numpy as np
 from scipy.spatial import cKDTree

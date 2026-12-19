@@ -1,13 +1,13 @@
 # 유진 대사·목소리(2026-12-19 룸1009호14, Room1009). 설정: 22세 주연급 여배우, 말투 D "지친 촬영 끝 배우"(사용자 선택).
 # 목소리 = Kokoro af_aoede 속도 0.95(사용자 선택 A). 말씨 en-us
-# Room1009 문 앞 대사(LINES 키별) → sfx/yujin/<키>_<번호>.mp3, 가슴 대사 BOOB → room1009/voice/boob_yujin_<번호>.mp3
-# 실행: <kokoro venv>/bin/python tools/voice/yujin_lines.py <모델폴더>   (있는 파일은 건너뜀, ffmpeg 필요)
+# Room1009 문 앞 대사(LINES 키별) → sfx/eugene/<키>_<번호>.mp3, 가슴 대사 BOOB → room1009/voice/boob_eugene_<번호>.mp3
+# 실행: <kokoro venv>/bin/python tools/voice/eugene_lines.py <모델폴더>   (있는 파일은 건너뜀, ffmpeg 필요)
 import sys,os,subprocess
 VOICE=os.environ.get('YJVOICE','af_aoede');SPEED=float(os.environ.get('YJSPEED','0.95'))
 R={
  "word": [
   "Fourteen hours on set. Make it worth it.",
-  "Hi. I'm Yujin. And no, I'm not signing anything tonight.",
+  "Hi. I'm Eugene. And no, I'm not signing anything tonight.",
   "Still in my stage makeup. Don't tell my manager.",
   "Twelve takes of one kiss scene. I need a real one.",
   "My phone's off. For once, nobody can find me.",
@@ -71,8 +71,8 @@ if __name__=='__main__':
     if '+' in v:a,b=v.split('+');v=np.add(k.get_voice_style(a)*.5,k.get_voice_style(b)*.5)
     a,sr=speak(k,t,voice=v,speed=SPEED,lang='en-us');sf.write('/tmp/_y.wav',a,sr)
     subprocess.run(['ffmpeg','-loglevel','error','-y','-i','/tmp/_y.wav','-b:a','64k',f],check=True)
-  os.makedirs('sfx/yujin',exist_ok=True)
+  os.makedirs('sfx/eugene',exist_ok=True)
   for key,L in R.items():
-    for i,t in enumerate(L):say(t,f'sfx/yujin/{key}_{i}.mp3')
-  for i,t in enumerate(BOOB):say(t,f'room1009/voice/boob_yujin_{i}.mp3')
+    for i,t in enumerate(L):say(t,f'sfx/eugene/{key}_{i}.mp3')
+  for i,t in enumerate(BOOB):say(t,f'room1009/voice/boob_eugene_{i}.mp3')
   print('done')
