@@ -27,15 +27,17 @@ window.ClothOpen=(()=>{const TORSO=/^(pelvis|spine_0[123]|clavicle_[lr]|neck_01|
  //  CELL = 앞면·너비를 찾는 칸 크기(기본 .1, 점이 성긴 옷은 크게 — 칸이 비면 그 점은 밀려나지 않아 톱니처럼 깨짐)
  //  REF = 다른 조각의 C: 그 옷 위에 얹힌 조각(목걸이)이 그 옷과 같은 높이·앞면을 따라 같이 올라감
  function liftPrep(mesh,O){const g=mesh.geometry,pos=g.attributes.position,uv=g.attributes.uv,n=pos.count,base=Float32Array.from(pos.array),wf=new Float32Array(n);let ymin=1e9;
-  const Q=1/(O.CELL??.1),G=new Map(),GB=new Map(),XW=new Map(),key=(x,y)=>Math.round(x*Q)+','+Math.round(y*Q),sel=i=>O.V1==null||(uv.getY(i)>=(O.V0??0)&&uv.getY(i)<=O.V1);
-  for(let i=0;i<n;i++){if(!sel(i))continue;const x=base[i*3],y=base[i*3+1],z=base[i*3+2];ymin=Math.min(ymin,y);wf[i]=O.ANG?sm(O.ANG[0],O.ANG[1],Math.atan2(z-(O.ZC||0),Math.abs(x))*57.3):sm(O.Z0??-.4,O.Z1??.5,z);const k=key(x,y),ky=Math.round(y*Q);if(z>0){if(!(G.get(k)>z))G.set(k,z)}else if(!(GB.get(k)<z))GB.set(k,z);if(!(XW.get(ky)>Math.abs(x)))XW.set(ky,Math.abs(x))}
+  const Q=1/(O.CELL??.1),G=new Map(),GB=new Map(),XW=new Map(),key=(x,y)=>Math.round(x*Q)+','+Math.round(y*Q),sel=i=>(O.V1==null||(uv.getY(i)>=(O.V0??0)&&uv.getY(i)<=O.V1))&&(O.YB==null||base[i*3+1]>=O.YB);let ymax=-1e9;
+  for(let i=0;i<n;i++){if(!sel(i))continue;const x=base[i*3],y=base[i*3+1],z=base[i*3+2];ymin=Math.min(ymin,y);ymax=Math.max(ymax,y);wf[i]=O.ANG?sm(O.ANG[0],O.ANG[1],Math.atan2(z-(O.ZC||0),Math.abs(x))*57.3):sm(O.Z0??-.4,O.Z1??.5,z);const k=key(x,y),ky=Math.round(y*Q);if(z>0){if(!(G.get(k)>z))G.set(k,z)}else if(!(GB.get(k)<z))GB.set(k,z);if(!(XW.get(ky)>Math.abs(x)))XW.set(ky,Math.abs(x))}
   const near=(M,sg)=>(x,y)=>{let m=-1e9;for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){const v=M.get((Math.round(x*Q)+dx)+','+(Math.round(y*Q)+dy));if(v!=null&&sg*v>m)m=sg*v}return m},R=O.REF,front=R?R.front:near(G,1),back=R?R.back:near(GB,-1),xw=y=>{const k=Math.round(y*Q);return Math.max(XW.get(k)??0,XW.get(k-1)??0,XW.get(k+1)??0)};if(R)ymin=R.ymin;
   const m0=mesh.material;mesh.material=Array.isArray(m0)?m0.map(m=>{m=m.clone();m.side=2;return m}):Object.assign(m0.clone(),{side:2});
-  return {mesh,g,pos,base,wf,O,ymin,front,back,xw,o:0,lift:1}}
- function liftSet(C,o){const {pos,base,wf,O,ymin}=C,a=pos.array,H=O.H,H2=O.H2??O.H+.35,BZ=O.BZ??.05,RL=O.ROLL||0;
-  for(let i=0;i<wf.length;i++){const i3=i*3,x=base[i3],y=base[i3+1],z=base[i3+2],w=wf[i]*o;if(w<=0||y>=H2){a[i3]=x;a[i3+1]=y;a[i3+2]=z;continue}
+  return {mesh,g,pos,base,wf,O,ymin,ymax,front,back,xw,o:0,lift:1}}
+ // 끌어내리기(2026-12-19 룸1009호15, 사용자 "가슴이 안 보이는 옷은 벌리거나 끌어올려"): DOWN이면 위(가슴 덮은 윗단)를 아래로 모아 윗단이 H(가슴 밑)에 오게 함. H2 = 그대로 두는 아래 끝(H2 < H).
+ //  내려온 천은 그 높이 옷 앞면 + BZ로 붙음(가슴 앞 높이의 z를 끌고 내려오지 않게). 끈 없는 드레스·버니·브라
+ function liftSet(C,o){const {pos,base,wf,O}=C,DN=!!O.DOWN,ymin=DN?C.ymax:C.ymin,a=pos.array,H=O.H,H2=O.H2??(DN?O.H-.35:O.H+.35),BZ=O.BZ??.05,RL=O.ROLL||0;
+  for(let i=0;i<wf.length;i++){const i3=i*3,x=base[i3],y=base[i3+1],z=base[i3+2],w=wf[i]*o;if(w<=0||(DN?y<=H2:y>=H2)){a[i3]=x;a[i3+1]=y;a[i3+2]=z;continue}
    const y1=H+(y-ymin)/(H2-ymin)*(H2-H),yy=y+(y1-y)*w,bz=(BZ+RL*Math.sin(Math.PI*Math.min(1,Math.max(0,(H2-y)/(H2-ymin)))))*w;let zz=z;
-   if(z>0){if(!O.NOF){const f=C.front(x,yy);if(f>-1e8)zz=Math.max(z,f+bz)}}else if(O.BACK){const f=C.back(x,yy);if(f>-1e8)zz=Math.min(z,-f-bz)}
+   if(z>0){if(!O.NOF){const f=C.front(x,yy);if(f>-1e8)zz=DN?z+(Math.max(f+bz,z-.6)-z)*w:Math.max(z,f+bz)}}else if(O.BACK){const f=C.back(x,yy);if(f>-1e8)zz=Math.min(z,-f-bz)}
    let xx=x;if(O.BACK){const m=C.xw(yy)+bz;if(Math.abs(x)>m)xx=x+(Math.sign(x)*m-x)*w}
    a[i3]=xx;a[i3+1]=yy;a[i3+2]=zz}
   pos.needsUpdate=true;C.g.computeVertexNormals();C.o=o}
