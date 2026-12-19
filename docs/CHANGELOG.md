@@ -1780,3 +1780,4 @@
 - 배포 0.578: 휴대폰 세로 바카라 걸기 안내 글씨를 딜러 머리 위로(시안 A, 사람 안 가리게, casino/index.html #bRules 103px·#bHint 139px)
 - 배포 0.579: 짧은 휴대폰(세로, 높이 720px 이하) 바카라 안내 글씨 더 작게·위로(casino/index.html max-height:720px 줄), 딜러 머리와 띄움
 - 2026-12-19 유진7: 유진(EUGENE) 카지노 목소리 af_aoede(사용자 선택 A), casino/voice/yujin 47줄, casino_special.py VX·GUEST_ONLY·SAYAS(Bet·All gone·Just juice)
+- 2026-12-19 유진7: 댄스 유진 옷 = 자기 옷 2벌 + 케이 옷 47벌(chars/yujin/outfits/dance_list.json, tools/fit_other.py yujin, 사용자 선택 1)
