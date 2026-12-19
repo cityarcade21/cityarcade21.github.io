@@ -12,6 +12,7 @@ const C={sq:36,ln:34,pt:15,rl:9,tw:6,sw:.32,bb:.42,hand:'knee'};
 const cache={};
 /* 케이 옷: index.html kayFit·kayModel과 같은 방식. fit={shape,tex,heels} → 티·반바지(와 noBase)를 빼고, 몸 삼각형 중 옷 속(hide)을 빼고, 옷 메시를 더함.
    치마는 무릎을 굽히면 깨지므로 index.html kaySkirt(골반·허벅지 무게 다시 나눔)를 그대로 옮겨 씀 */
+/* 가운데 밑단은 골반 몫을 더 남김(CMID): 두 허벅지를 반반 따르면 다리를 벌릴 때 가운데가 가랑이로 끌려 올라가 접힘(2026-12-19 미도리댄스게임1, 미도리 칵테일) */const CMID=+(new URLSearchParams(location.search).get('cmid')||.4);
 function skirt(M,O){const bi=n=>M.bones.findIndex(b=>b.name===n),pv=bi('pelvis'),tl=bi('thigh_l'),tr=bi('thigh_r'),ci=[bi('calf_l'),bi('calf_r')],sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x),lp=(a,b,t)=>a+(b-a)*t;
   const hL=M.bones[tl].head,hR=M.bones[tr].head,kL=M.bones[ci[0]].head,hy=(hL[1]+hR[1])/2,ln=hy-kL[1],hw=Math.abs(hL[0]-hR[0])/2,sl=Math.sign(hL[0])||1,hz=(hL[2]+hR[2])/2;
   let any=0;for(const m of O.meshes){const SI=m.skinIndex,SW=m.skinWeight,P=m.pos,n=P.length;let skip=!!m.pants,cr=0;   /* m.pants: 치마 아님(미도리 킥복싱 kbx 반바지·정강이) — 치마 무게 바꾸기·허벅지 다시 그리기 안 함 */
@@ -19,7 +20,7 @@ function skirt(M,O){const bi=n=>M.bones.findIndex(b=>b.name===n),pv=bi('pelvis')
     if(!skip){for(let v=0;v<n;v++)if(Math.abs(P[v][0])<.25&&P[v][2]>-.5&&P[v][2]<.8&&P[v][1]<hy)cr++;skip=cr>20}
     if(skip)continue;const AI=SI.slice(),AW=SW.slice();let cnt=0;
     for(let v=0;v<n;v++){const o4=4*v;let q=0;const s4=[];for(let j=0;j<4;j++){const b=AI[o4+j];if(b===pv||b===tl||b===tr){q+=AW[o4+j];s4.push(j)}}
-      if(q<.05)continue;cnt++;const x=P[v][0],y=P[v][1],z=P[v][2],fz=sm((z-hz+.1*ln)/(.3*ln)),H=sm((hy+lp(.05,.3,fz)*ln-y)/(lp(.5,.3,fz)*ln))*q,shL=sm((sl*x+hw*.8)/(hw*1.6));
+      if(q<.05)continue;cnt++;const x=P[v][0],y=P[v][1],z=P[v][2],fz=sm((z-hz+.1*ln)/(.3*ln)),H=sm((hy+lp(.05,.3,fz)*ln-y)/(lp(.5,.3,fz)*ln))*q*lp(CMID,1,sm(Math.abs(x)/(hw*.9))),shL=sm((sl*x+hw*.8)/(hw*1.6));
       for(const j of s4)AW[o4+j]=0;const free=s4.slice();for(let j=0;j<4&&free.length<3;j++)if(!free.includes(j)&&AW[o4+j]<.02){free.push(j);q+=AW[o4+j];AW[o4+j]=0}
       if(free.length<3){const lo=[0,1,2,3].filter(j=>!free.includes(j)).sort((a,b)=>AW[o4+a]-AW[o4+b]);while(free.length<3){const j=lo.shift();q+=AW[o4+j];AW[o4+j]=0;free.push(j)}}
       const Hq=Math.min(H,q),need=[pv,tl,tr],val=[q-Hq,Hq*shL,Hq*(1-shL)];free.slice(0,3).forEach((j,i)=>{AI[o4+j]=need[i];AW[o4+j]=val[i]})}
