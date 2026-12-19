@@ -7,6 +7,7 @@
      옷·머리카락은 가장 가까운 몸 점이 움직인 만큼 따라감
   ④ 뼈 머리·꼬리도 ①② 변형, 마지막에 키를 원래대로(발바닥 기준 통째 축소 — 표정 morph도 같이)
 쓰는 법: python3 tools/midori_neck.py <입력.json> <출력.json> <목 늘림 cm> <목 굵기 배수> <케이 섞기 0~1>
+몸이 없는 파일(chars/midori/outfits/*.json, *_under.json)은 REF=<손질 전 midori_game.json> 을 줌. 전체 적용: 머리말 아래 '전체 적용' 줄
 다시 돌리면 건너뜀(NECK2 표시). 뒤에 python3 tools/bone_check.py <출력>, python3 tools/body_size.py midori 로 확인
 """
 import sys, json, os, numpy as np
@@ -20,7 +21,10 @@ M = json.load(open(src))
 if not isinstance(M, dict) or 'meshes' not in M or M.get('NECK2'): print('건너뜀', src); sys.exit(0)
 arr = lambda m: np.array(m['pos'], float).reshape(-1, 3)
 def put(m, Q): m['pos'] = np.round(Q, 5).tolist() if isinstance(m['pos'][0], list) else np.round(Q, 5).ravel().tolist()
-B = [m for m in M['meshes'] if m['name'] == 'body'][0]; P0 = arr(B)
+B = ([m for m in M['meshes'] if m['name'] == 'body'] or [None])[0]
+if B is None:      # 몸이 없는 파일(옷만·옷 밑 살 조각): REF=<손질 전 chars/midori/midori_game.json>의 몸으로 같은 변형을 계산
+    B = [m for m in json.load(open(os.environ['REF']))['meshes'] if m['name'] == 'body'][0]; put(B, warp0 := arr(B))
+P0 = arr(B)
 KM = json.load(open(KAY))['meshes'][0]; K = np.array(KM['pos'], float).reshape(-1, 3)[:N]
 if len(P0) != N:      # 옷 밑 살 점을 뺀 몸: uv로 케이 점을 짝지음
     K = K[cKDTree(np.array(KM['uv'], float).reshape(-1, 2)[:N]).query(np.array(B['uv'], float).reshape(-1, 2))[1]]
@@ -39,7 +43,7 @@ def warp(P, hair=False):
     return np.stack([x * k, y + dy * t, ZC + (z - ZC) * (1 + (NK - 1) * nw * .7)], 1)
 
 
-for m in M['meshes']: put(m, warp(m['pos'], m['name'].startswith('hair')))
+for m in M['meshes'] + ([] if B in M['meshes'] else [B]): put(m, warp(m['pos'], m['name'].startswith('hair')))
 for b in M.get('bones', []):
     for k in ('head', 'tail'): b[k] = np.round(warp([b[k]])[0], 5).tolist()
 
@@ -55,7 +59,7 @@ if MIX > 0:   # ③ 케이 모양
     print('케이 섞음: 점', int((w > .02).sum()), '최대 이동 cm', round(float(np.linalg.norm(D, axis=1).max() * 10), 2))
     tr = cKDTree(P)
     for m in M['meshes']:
-        if m is B or m['name'] in ('eyes', 'brows', 'lashes', 'teeth', 'tongue'): continue
+        if m is B or not m.get('pos') or m['name'] in ('eyes', 'brows', 'lashes', 'teeth', 'tongue'): continue
         Q = arr(m); d, i = tr.query(Q, k=4); ww = 1 / (d + 1e-4); ww /= ww.sum(1, keepdims=True)
         put(m, Q + (D[i] * ww[..., None]).sum(1))
 
@@ -64,6 +68,7 @@ k = H / (H + dy)
 def sc(v): v = np.array(v, float).reshape(-1, 3) * k; v[:, 1] += F - F * k; return np.round(v, 5)
 if dy:
     for m in M['meshes']:
+        if not m.get('pos'): continue
         put(m, sc(m['pos']))
         for v in (m.get('morph') or {}).values(): v['d'] = np.round(np.array(v['d'], float) * k, 5).tolist()
     for b in M.get('bones', []):

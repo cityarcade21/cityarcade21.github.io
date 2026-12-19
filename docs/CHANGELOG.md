@@ -1786,3 +1786,4 @@
 - 2026-12-19 미도리 승무원(kal_game.json) 하이힐 윗단 빈틈을 살로 채움: midori_game.json 몸에서 발목 아래(y<-6.9)·발가락 끝 안쪽(z<ball+.15) 삼각형 3,482개 중 해당분 되살림(FEETFILL 표시). 다른 옷 모델은 아직
 - 배포 0.581: 미도리 표정 sleepy-hopper e84a7155 (미도리 승무원 옷 하이힐 윗단·발목 빈틈 살로 채움, chars/midori/kal_game.json)
 - 2026-12-19 Room1009 미도리 승무원 모델(chars/midori/kal_game.json)도 목 손질(깃 내림·스카프 C, 드러난 목 면 20개 되살림) — tools/midori_kal_neck_game.py (댄스게임작업2)
+- 페이블36: 미도리 목·어깨선 C 적용(사용자 선택) — tools/midori_neck.py 1 .95 1 을 chars/midori 몸 19개·옷 파일 전체에. 댄스 옷 35벌·dance_check 확인, Room1009·카지노 안쪽 화면·치수표·배포 요청은 남음(브랜치 claude/midori-neck-fable36)
