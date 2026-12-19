@@ -1,6 +1,6 @@
 # 인물 표준 치수표 (몸 표준)
 
-- **재는 도구는 하나**: `python3 tools/body_size.py [인물id …]` (재는 법은 도구 머리말, `--json`). 다른 재는 도구는 2026-12-18 사용자 요청으로 모두 지움(bess_size_fit·bess_bust_fit·bess_bust36·bess38/mz·chk8·gap·maypark/waist·body_std 초안. 예전 것은 git d271d79).
+- **재는 도구는 하나**: `python3 tools/body_size.py [인물id …]` (재는 법은 도구 머리말, `--json`). 다른 재는 도구는 2026-12-18 사용자 요청으로 모두 지움(bess_size_fit·bess_bust_fit·bess_bust36·bess38/mz·chk8·gap·mayparker/waist·body_std 초안. 예전 것은 git d271d79).
 - 가슴 재는 법은 가슴 스킬(`.claude/skills/bust-shape/SKILL.md`)과 성형외과 기준(`ideal.md`)을 따름: 가슴 = 꼭지 높이 둘레, 밑가슴 = 밑주름 높이 둘레, 꼭지는 피부 그림 자리(UV)로 찾음. 점검값(목패임-꼭지, 꼭지 사이, 꼭지-위팔 가운데, 위:아래, 꼭지-밑주름, 앞으로, 안쪽 경계)도 같이 나옴.
 - 키는 cm(머리카락·신발 빼고 정수리~발바닥, 게임 배율 반영), 몸무게는 kg(부피×1.0, 어림값), 둘레는 인치(가슴-밑가슴-허리-엉덩이).
 - 표준 사진(맨몸 전신 4방향 + 키·몸무게·치수): `tools/body_shot/prep.py` 머리말 순서. 스크래치에서만 보내고 커밋하지 않음.
@@ -11,7 +11,7 @@
 1. 케이(kay): 164cm, 약 44kg, 34.1-22.8-21.0-36.2인치
 2. 세리나(ember): 166cm, 약 43kg, 31.1-22.2-21.4-35.4인치
 3. 베스(bess): 165cm, 약 43kg, 35.2-21.1-20.7-34.2인치
-4. 메이(maypark): 158cm, 약 37kg, 32.2-20.7-19.0-36.0인치
+4. 메이(mayparker): 158cm, 약 37kg, 32.2-20.7-19.0-36.0인치
 5. 미도리(midori): 169cm, 약 51kg, 33.1-23.1-22.0-37.3인치 — 2026-12-18 가슴 '케이 모양 B'(사용자 선택, `tools/characters/makehuman/midori/settings/bust_kay_B.json`)를 게임 파일 전체에 반영(`tools/midori_kayB_apply.py` 머리말: 몸 9개·옷·뼈). 그 전 값 32.7-22.3-21.7-36.8(몸표준화3: 키 169, `tools/midori_tall.py`로 머리 원래 크기·목 +2cm). 지금 값은 `python3 tools/body_size.py midori`로 확인
 6. 유진(eugene): 155cm(치수는 `python3 tools/body_size.py eugene`으로 확인. 2026-12-19 유진6 가슴 키움 C) — 2026-12-18 몸표준화4가 잼(사용자 "유진을 표준 치수표와 재는 도구에 넣기"). 맨몸 모델 `chars/eugene/eugene_game.json`(유진 브랜치 `claude/eugene-1797587803` 3125ca7의 `make_eugene.py <재료> <출력> N R16` → `brow_shape.py .012 0 .5`, 얼굴 A·웨이브 보브 머리·눈썹 중간, 표정은 기본 — 사진 찍을 때 faces_pure.json E를 넣음)을 저장소에 넣고 `body_size.py`의 PEOPLE 표에 넣음(`python3 tools/body_size.py eugene`). 게임에는 아직 안 씀. 유진 몸이 바뀌면 이 파일을 다시 만들어 넣을 것. 점검값: 위:아래 54:46, 꼭지 사이 15.6cm, 목패임-꼭지 21.9cm, 앞으로 8.7cm. 목·어깨 연결 수정은 페이블34에 넘어가 있어 반영 전. 사진 줄 순서는 케이·세리나·베스·유진·메이·미도리(사용자 "유진 순서를 베스 우측으로")
 - 맞추기 전 값(몸표준화1): 케이 32.9-22.8-21.0-36.1 / 세리나 30.8-22.2-21.4-35.8 / 베스 36.1-22.1-20.7-34.0 / 메이 31.0-20.7-19.0-36.0 / 미도리 32.6-23.4-21.6-36.8

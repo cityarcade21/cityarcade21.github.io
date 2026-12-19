@@ -1,4 +1,4 @@
-// 인물 능력 확인(2026-12-12): 딥다크 까마귀 떼·세리나 화염 벽·올드킹 벼락. 서버 8802. node tools/tests/ability_shot.js <접두어> [deepdark|ember|odin] [crow|fog|eye|fire|meteor|ring|bolt]
+// 인물 능력 확인(2026-12-12): 딥다크 까마귀 떼·세리나 화염 벽·올드킹 벼락. 서버 8802. node tools/tests/ability_shot.js <접두어> [deepdark|ember|oldking] [crow|fog|eye|fire|meteor|ring|bolt]
 const {chromium}=require('playwright');const [,,OUT,CH='deepdark',KIND='']=process.argv;
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const errs=[];
  const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,hasTouch:true,isMobile:true});const p=await ctx.newPage();

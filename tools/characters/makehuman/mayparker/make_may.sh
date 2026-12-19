@@ -1,8 +1,8 @@
 #!/bin/bash
-# 새 인물 메이파커 후보 한 명 만들기(2026-12-16): bash maypark/make_may.sh <재료폴더> <출력폴더> <id>
-# king/make_king.sh와 같고, 값은 maypark/looks.json, "glasses":1이면 크기 줄이기 전에 jack/glasses.py로 안경을 씌운다
+# 새 인물 메이파커 후보 한 명 만들기(2026-12-16): bash mayparker/make_may.sh <재료폴더> <출력폴더> <id>
+# king/make_king.sh와 같고, 값은 mayparker/looks.json, "glasses":1이면 크기 줄이기 전에 jack/glasses.py로 안경을 씌운다
 set -e; R=${1:?재료폴더}; O=${2:?출력폴더}; ID=${3:?id}; mkdir -p "$O"; cd "$(dirname "$0")/.."
-export LOOKS=maypark/looks.json; M=$R/mpfb/mpfb/data
+export LOOKS=mayparker/looks.json; M=$R/mpfb/mpfb/data
 python3 king/prep_king.py $R/sys $O $ID
 python3 -I build.py $M $R/sys $O $O/cfg.json | tail -1
 python3 -I rig.py $M $O $O/model.json $O/r.json >/dev/null
@@ -19,10 +19,10 @@ PT=$(python3 -c "import json,sys;t=json.load(open(sys.argv[1]))[sys.argv[2]].get
 BE=$(python3 -c "import json,sys;b=json.load(open(sys.argv[1]))[sys.argv[2]].get('bust');print(' '.join(f'{k}={v}' for k,v in b.items()) if b else '')" $LOOKS $ID)
 [ -n "$BE" ] && env $BE python3 -I pixie/dome.py $O/r.json $O/r.json >/dev/null   # 가슴 모양(사용자 선택 D, 2026-12-16)
 JW=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))[sys.argv[2]].get('jaw',''))" $LOOKS $ID)
-[ -n "$JW" ] && JAW=$JW python3 -I maypark/jaw.py $O/r.json $O/r.json   # 사각턱만 깎기
+[ -n "$JW" ] && JAW=$JW python3 -I mayparker/jaw.py $O/r.json $O/r.json   # 사각턱만 깎기
 NF=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))[sys.argv[2]].get('nipflat',''))" $LOOKS $ID)
-[ -n "$NF" ] && NR=$NF python3 -I maypark/nipflat.py $O/r.json $O/r.json   # 옷 입은 모델만 꼭지 끝 펴기(셔츠 겉 비침, 2026-12-17)
+[ -n "$NF" ] && NR=$NF python3 -I mayparker/nipflat.py $O/r.json $O/r.json   # 옷 입은 모델만 꼭지 끝 펴기(셔츠 겉 비침, 2026-12-17)
 python3 -I king/dress_king.py $O/r.json $O/king.json $O $ID
 HP=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))[sys.argv[2]].get('hoops',0))" $LOOKS $ID)
-[ "$HP" = 1 ] && HOOP_LOBE=$(python3 maypark/lobe.py $O/king.json) HOOP_R=${HOOP_R:-0.22} HOOP_DX=${HOOP_DX:-0.1} python3 earrings.py $O/king.json
+[ "$HP" = 1 ] && HOOP_LOBE=$(python3 mayparker/lobe.py $O/king.json) HOOP_R=${HOOP_R:-0.22} HOOP_DX=${HOOP_DX:-0.1} python3 earrings.py $O/king.json
 rm -f $O/r.json

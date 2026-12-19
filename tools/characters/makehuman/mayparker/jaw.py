@@ -1,4 +1,4 @@
-# 사각턱만 깎기(2026-12-16 메이파커, 사용자 "기존 얼굴에서 사각턱만 깎은 얼굴로"): JAW=<0~0.5> python3 maypark/jaw.py <모델.json> <출력.json>
+# 사각턱만 깎기(2026-12-16 메이파커, 사용자 "기존 얼굴에서 사각턱만 깎은 얼굴로"): JAW=<0~0.5> python3 mayparker/jaw.py <모델.json> <출력.json>
 # 머리뼈에 붙은 몸 점 중 입 높이 아래·얼굴 옆(턱 모서리) 둘레만 가운데 쪽으로 당긴다. 눈·코·입·턱끝 가운데는 그대로. 크기 줄이기(scale.py) 뒤 단위(약 10cm)
 import json, os, sys, numpy as np
 S = float(os.environ.get('JAW', '0.25'))

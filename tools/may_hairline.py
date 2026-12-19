@@ -1,7 +1,7 @@
-# 메이 포니테일 이마 머리선(2026-12-18 메이9, 사용자 C 선택: 모서리 둥글게 + .07 내림, 경계 .06 흐리게). 저장소 뿌리에서 python3 tools/may_hairline.py → chars/maypark/_hl/에 B·C·D 후보. 확정 C는 uni/bodybare_pony.jpg로 복사함(이 파일은 원본 bodybare_pony.jpg를 읽으므로 확정 뒤 다시 돌리지 말 것)
+# 메이 포니테일 이마 머리선(2026-12-18 메이9, 사용자 C 선택: 모서리 둥글게 + .07 내림, 경계 .06 흐리게). 저장소 뿌리에서 python3 tools/may_hairline.py → chars/mayparker/_hl/에 B·C·D 후보. 확정 C는 uni/bodybare_pony.jpg로 복사함(이 파일은 원본 bodybare_pony.jpg를 읽으므로 확정 뒤 다시 돌리지 말 것)
 import json,numpy as np,sys
 from PIL import Image
-D='chars/maypark/';M=json.load(open(D+'maybare_pony_game.json'))
+D='chars/mayparker/';M=json.load(open(D+'maybare_pony_game.json'))
 src=np.array(Image.open(D+'uni/bodybare_pony.jpg').convert('RGB')).astype(float);S=src.shape[0]
 rng=np.random.default_rng(3);STR=rng.random(4096)   # 머리카락 결(x 방향 줄무늬)
 def curve(x,drop,peak):

@@ -1,9 +1,9 @@
-// 올드킹 벼락 기술 확인(2026-12-13 킹2): 걷기로 내려 기술 버튼을 누르고 0.15·0.5·1.5초에 찍는다. 서버 8802. node tools/tests/odin_bolt_shot.js <접두어>
+// 올드킹 벼락 기술 확인(2026-12-13 킹2): 걷기로 내려 기술 버튼을 누르고 0.15·0.5·1.5초에 찍는다. 서버 8802. node tools/tests/oldking_bolt_shot.js <접두어>
 const {chromium}=require('playwright');const [,,OUT]=process.argv;
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const errs=[];
  const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,hasTouch:true,isMobile:true});const p=await ctx.newPage();
  p.on('pageerror',e=>errs.push(e.message));await p.route(/fonts\.|open-meteo|script\.google|googleusercontent/,r=>r.abort());
- await p.addInitScript(v=>{try{localStorage.setItem('ca-player',v)}catch(e){}},JSON.stringify({char:'odin',pid:'qa0',name:'ClaudeTest',sent:1}));
+ await p.addInitScript(v=>{try{localStorage.setItem('ca-player',v)}catch(e){}},JSON.stringify({char:'oldking',pid:'qa0',name:'ClaudeTest',sent:1}));
  await p.goto('http://127.0.0.1:8802/?city=manhattan&hour=14&wx=clear&kay=1');
  await p.waitForSelector('#tapStart',{state:'visible',timeout:60000}).catch(()=>{});await p.click('#tapStart').catch(()=>{});await p.waitForTimeout(800);await p.click('#start').catch(()=>{});
  await p.waitForFunction(()=>{const L=document.querySelector('#loading');return !L||L.hidden},null,{timeout:90000,polling:100}).catch(()=>{});await p.waitForTimeout(4000);

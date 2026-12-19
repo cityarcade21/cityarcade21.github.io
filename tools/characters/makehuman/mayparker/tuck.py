@@ -1,4 +1,4 @@
-# 귀 옆 머리카락을 귀 뒤로 넘기기(2026-12-17 메이파커, 귀걸이가 머리카락에 가려져서): python3 -I maypark/tuck.py <king.json> [세기]
+# 귀 옆 머리카락을 귀 뒤로 넘기기(2026-12-17 메이파커, 귀걸이가 머리카락에 가려져서): python3 -I mayparker/tuck.py <king.json> [세기]
 # 귓불(lobe.py) 둘레의 머리카락 점을 뒤(z-)로 밀어 귀 뒤에 걸친 모양으로. 위·아래로 갈수록 덜 민다
 import json,sys,numpy as np
 f=sys.argv[1]; K=float(sys.argv[2]) if len(sys.argv)>2 else 1.0
