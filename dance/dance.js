@@ -99,7 +99,7 @@ function softSkin(m,SB){if(!SB.length)return [m.skinIndex,m.skinWeight];const SI
 function load(id,file,fit){const BARE=!!(fit&&fit.bare);if(BARE&&!fit.shape)fit=null;   /* shape가 있으면(케이·세리나 mh140) 그 옷의 skin(옷 밑 몸)만 씀 */   /* BODY 모드(2026-12-19 사용자 요청): 옷·신발 메시를 빼고 맨몸으로 */
   const AC=(fit&&fit.acc)||[],key=id+'/'+file+'/'+(BARE?'bare':fit?fit.id:'')+'/'+AC.join(',');if(cache[key])return cache[key];const dir='../chars/'+id+'/';
   return cache[key]=Promise.all([fetch(dir+file).then(r=>r.json()),fit&&fit.shape!=='tee'?fetch(dir+'outfits/'+fit.shape+'.json').then(r=>r.json()):null,
-    fit&&UNDER.includes(fit.shape)&&id!=='midori'&&id!=='mayparker'?fetch(dir+'outfits/'+fit.shape+'_under.json').then(r=>r.json()).catch(()=>null):null,
+    fit&&UNDER.includes(fit.shape)&&id!=='midori'&&id!=='mayparker'&&id!=='eugene'?fetch(dir+'outfits/'+fit.shape+'_under.json').then(r=>r.json()).catch(()=>null):null,
     Promise.all(AC.map(a=>fetch(dir+'outfits/acc/'+a+'.json').then(r=>r.json()).catch(()=>null)))]).then(([M0,O,U,A])=>new Promise((res,rej)=>{if(BARE){if(O){O.meshes=O.meshes.filter(m=>m.name==='skin');delete O.heel}for(const m of M0.meshes)if(m.feetIdx)m.idx=m.idx.concat(m.feetIdx)}if(O&&U){const sk=O.meshes.find(m=>m.name==='skin'),u=U.meshes[0],km={},re=[],ky=p=>Math.round(p[0]*1e3)+','+Math.round(p[1]*1e3)+','+Math.round((p[2]||0)*1e3)+';';   // 옷 속 살을 skin 조각에 이어 붙임(같은 자리 점은 하나로 → 빛이 이어짐)
       sk.pos.forEach((p,i)=>{km[ky(p)+ky(sk.uv[i])]=i});u.pos.forEach((p,i)=>{const k=ky(p)+ky(u.uv[i]);if(k in km)re[i]=km[k];else{re[i]=km[k]=sk.pos.length;sk.pos.push(p);sk.uv.push(u.uv[i]);for(let j=0;j<4;j++){sk.skinIndex.push(u.skinIndex[i*4+j]);sk.skinWeight.push(u.skinWeight[i*4+j])}}});
       for(const v of u.idx)sk.idx.push(re[v]);delete sk.n}
