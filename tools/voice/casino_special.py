@@ -30,8 +30,9 @@ VX={'bess':(.5*k.get_voice_style('bf_isabella')+.5*k.get_voice_style('af_nicole'
 FX={'oldking':'asetrate=24000*0.84,aresample=24000,atempo=1.08,highpass=f=120,lowpass=f=4200,vibrato=f=6.5:d=0.22,aformat=sample_fmts=s16'}   # 2026-12-19 카지노12: vibrato 뒤에 highpass를 두면 어떤 줄은 소리가 0이 되어(ffmpeg 6.1) 필터를 vibrato 앞으로
 # 미도리 jf_alpha는 짧은 낱말(Fold·Raise·Call 등)이 다른 말로 들려(음성 인식으로 확인, 2026-12-17), 이 줄만 jf_alpha 6 : af_bella 4로 섞어 만듦
 MIXT={}   # 예전: 미도리 jf_alpha 짧은 낱말을 jf_alpha+af_bella로 섞어 만들던 목록(2026-12-19 af_jessica로 바꾸며 뺌)
-SAYAS={'midori':{'Bet.':'I bet.','Check.':'I check.','Fold.':'I fold.',"I'll stay. Perfect fit.":"I'll stay. A perfect fit.",'Ha! Perfect fit.':'Ha! A perfect fit.'}}   # 글자는 그대로, 소리만 이 말로(미도리 'Bet.'은 B-E-T로 읽힘. 2026-12-19 af_jessica: Check→'Jack', Fold→'Vold', perfect fit→'Finn'으로 들려 더함)
+SAYAS={'midori':{'Bet.':'I bet.','Check.':'I check.','Fold.':'I fold.',"I'll stay. Perfect fit.":"I'll stay. A perfect fit.",'Ha! Perfect fit.':'Ha! A perfect fit.','Higher, amore.':'Higher, ah-moray.','Mine, cara. Pout for me.':'Mine, cara. Pout. For me.','Hit me, amore. Harder.':'Hit me, amore. Harder!','Make it long and hard. The drink, cara.':'Make it long and hard. The drink, cah-ra.'}}   # 글자는 그대로, 소리만 이 말로(미도리 'Bet.'은 B-E-T로 읽힘. 2026-12-19 af_jessica: Check→'Jack', Fold→'Vold', perfect fit→'Finn'으로 들려 더함)
 SAYAS.update({'oldking':{'Oops! After you, Kay.':'Oops. After you, Kay.','Whoa, careful!':'Whoa. Be careful.'},'navis':{"Oh! Didn't see you there.":"Oh. I didn't see you there.",'Sorry, Kay!':'Sorry, Kay.'}})   # 길 막기 대사 발음(2026-12-19 카지노12, 음성 인식으로 확인)
+SAY_RE={'midori':lambda x:re.sub(r'\bne\?','neh?',x)}   # 2026-12-19 미도리 새 말씨: 말끝 'ne?'가 '니'로 읽혀 소리만 'neh?'로(발음 기호로 확인)
 GUEST_ONLY={'midori','mayparker'}   # 메이는 블랙잭 딜러지만(2026-12-18 바카라에서 옮김) 딜러 대사는 자기 것(L.dealer)이라 공통 대사는 안 만듦   # 손님으로만 나오는 사람: 딜러·바텐더 대사는 만들지 않음
 COMMON=d['W']+['Mind if I sit?']+flat(d['D'])+flat(d['B'])
 # 길 막기 대사(2026-12-19 카지노12): 로비 캐릭터가 케이 길을 막을 때 하는 말, 모든 캐릭터가 자기 목소리로
@@ -45,7 +46,7 @@ for ch,v,L in d['S']:
     if os.path.exists(f):continue
     vv,sp,lg=VX[v] if v in VX else (v,1.0,'en-gb' if v[0]=='b' else 'en-us')
     if t in MIXT.get(v,()):vv=.6*k.get_voice_style('jf_alpha')+.4*k.get_voice_style('af_bella')
-    a,sr=speak(k,SAYAS.get(v,{}).get(t,t),voice=vv,speed=sp,lang=lg);w=f[:-4]+'.wav';sf.write(w,a,sr)
+    a,sr=speak(k,SAY_RE.get(v,lambda x:x)(SAYAS.get(v,{}).get(t,t)),voice=vv,speed=sp,lang=lg);w=f[:-4]+'.wav';sf.write(w,a,sr)
     if v in FX:subprocess.run(['ffmpeg','-loglevel','error','-y','-i',w,'-af',FX[v],'-ac','1','-ar','24000',w[:-4]+'_fx.wav'],check=True);os.replace(w[:-4]+'_fx.wav',w)
     subprocess.run(['ffmpeg','-loglevel','error','-y','-i',w,'-ac','1','-ar','24000','-b:a','40k',f],check=True);os.remove(w);n+=1
 print('ok',n)
