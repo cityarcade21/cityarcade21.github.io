@@ -140,14 +140,6 @@ function aim(K,bn,cn,d,wt){const b=K.B[bn],c=K.B[cn];K.root.updateMatrixWorld(tr
 function spring(S,k,x,w,z,dt){const s=S[k]||(S[k]={p:x,v:0});const n=Math.max(1,Math.round(dt*240)),h=dt/n;
   for(let i=0;i<n;i++){const a=w*w*(x-s.p)-2*z*w*s.v;s.v+=a*h;s.p+=s.v*h}return s.p}
 const hit=(x,k)=>Math.tanh(k*x)/Math.tanh(k);   // 사인을 각지게(박자마다 탁 치고 머묾)
-/* 가슴 출렁임 본게임 방식 후보(2026-12-19 사용자 2번: index.html kayJig처럼 몸 기준 자리를 용수철로 따라가고 최대 거리 제한). ?jig=A|B|C. 1 단위 ≈ 11cm */
-const JIGS={A:{K:170,C:9,max:.29},B:{K:170,C:6,max:.45},C:{K:120,C:4.5,max:.64}},JIGD=JIGS[new URLSearchParams(location.search).get('jig')]||null;const _jv=new T.Vector3(),_jp=new T.Vector3();
-function jig(K,dt){const B=K.B,R=K.root,J=K.J||(K.J={});dt=Math.min(.1,dt);const n=Math.max(1,Math.round(dt*240)),h=dt/n;
-  for(const sd of ['l','r']){const bn=B['breast_'+sd];if(!bn.r0)bn.r0=bn.position.clone();bn.position.copy(bn.r0)}R.updateMatrixWorld(true);
-  for(const sd of ['l','r']){const bn=B['breast_'+sd],a=R.worldToLocal(bn.getWorldPosition(new T.Vector3())),S=J[sd]||(J[sd]={p:a.clone(),v:new T.Vector3()});
-    for(let i=0;i<n;i++){_jv.subVectors(a,S.p).multiplyScalar(JIGD.K).addScaledVector(S.v,-JIGD.C);S.v.addScaledVector(_jv,h);S.p.addScaledVector(S.v,h)}
-    _jv.subVectors(S.p,a);if(_jv.length()>JIGD.max){_jv.setLength(JIGD.max);S.p.copy(a).add(_jv);S.v.multiplyScalar(.5)}
-    bn.position.copy(bn.parent.worldToLocal(R.localToWorld(_jp.copy(S.p))))}}
 function pose(K,t,P,dt){const B=K.B,c=Object.assign({},C,P.c||{}),f=P.speed||1.55,e=Math.max(0,Math.min(1,P.bounce==null?.5:P.bounce)),in1=Math.min(1,t/0.8),ein=in1*in1*(3-2*in1);
   const S=K.s||(K.s={}),ph=t*f*2*Math.PI,w=2*Math.PI*f*2.4,z=1-.86*e;   // 용수철 박자는 춤 박자의 2.4배, 탄력도가 클수록 덜 멈춤
   const sh=1.6+3.4*(1-e);   // 탄력도가 낮으면 목표도 부드럽게, 높으면 각지게 쳐서 튕김이 보이게
@@ -167,8 +159,7 @@ function pose(K,t,P,dt){const B=K.B,c=Object.assign({},C,P.c||{}),f=P.speed||1.5
   B.head.quaternion.setFromAxisAngle(Z,RL*.3).multiply(qa(X,-ln*.5));
   if(c.hand==='knee'){aim(K,'upperarm_r','lowerarm_r',[-.12,-.75,.65],ein);aim(K,'lowerarm_r','hand_r',[.05,-.95,.3],ein);aim(K,'upperarm_l','lowerarm_l',[.12,-.75,.65],ein);aim(K,'lowerarm_l','hand_l',[-.05,-.95,.3],ein)}
   // 가슴 출렁임: 몸통 흔들림을 용수철로 늦게 따라감(게임 kayJig보다 단순)
-  if(B.breast_l&&JIGD){K.root.updateMatrixWorld(true);jig(K,dt)}else
-if(B.breast_l){const j=spring(S,'bj',bb,w*1.3,.18+.3*(1-e),dt)-bb;for(const sd of ['l','r']){const bn=B['breast_'+sd];if(!bn.r0)bn.r0=bn.position.clone();bn.position.copy(bn.r0);bn.position.y+=j*.25*ein}}
+  if(B.breast_l){const j=spring(S,'bj',bb,w*1.3,.18+.3*(1-e),dt)-bb;for(const sd of ['l','r']){const bn=B['breast_'+sd];if(!bn.r0)bn.r0=bn.position.clone();bn.position.copy(bn.r0);bn.position.y+=j*.25*ein}}
   K.root.updateMatrixWorld(true)}
 function stand(K,t){const B=K.B,w=Math.sin(t*1.3+(K.ph||0));B.pelvis.position.set(K.px+.12*w,K.py,B.pelvis.position.z);B.pelvis.quaternion.setFromAxisAngle(Z,.02*w);
   for(const sd of ['l','r']){B['thigh_'+sd].quaternion.setFromAxisAngle(Z,-.02*w);B['calf_'+sd].quaternion.identity();B['foot_'+sd].quaternion.identity();
