@@ -613,12 +613,15 @@ function seatGuest(i,g){seats[i]=g;g.seat=i;const a=SEAT_A[i],f=g.fig;f.visible=
 // drink bar seats (left, right of Kay's middle stool)
 const BAR={x:0,z:-17.2},BAR_X=[-1.2,1.2];let barSeats=[null,null];
 function seatBar(i,g){barSeats[i]=g;g.seat='bar'+i;const f=g.fig;f.visible=true;f.position.set(BAR.x+BAR_X[i],-.05,BAR.z);f.rotation.y=Math.PI;f.play('sit',1)}
-function pickRoam(){const c=roam;return c[Math.random()*c.length|0]}
+function pickRoam(ok){const c=ok?roam.filter(ok):roam;return c[Math.random()*c.length|0]}
+// 블랙잭 손님은 이 8명만(2026-12-19 카지노대사수정 사용자 "블랙잭손님으로 올수있는인물 블랙레이, 세리나, 딥다크, 베스, 오크, 픽시, 유진, 네이비스 그외 손님이나 다른 캐릭터는 불가")
+const BJ_GUEST=['blackred','ember','deepdark','bess','oak','pixie','eugene','navis'],bjOK=g=>BJ_GUEST.includes(g.ch);
 function freeGuests(){return GUESTS.filter(g=>g.seat===undefined||g.seat===null).filter(g=>!roam.includes(g))}
 // first seating: 0-2 guests
-{const n=Math.random()<.5?1:2;const pool=GUESTS.slice().sort(()=>Math.random()-.5);
- if(n>=1)seatGuest(Math.random()<.5?0:1,pool[0]);if(n===2)seatGuest(seats[0]?1:0,pool[1]);
- // baccarat table too: 1-2 guests
+{const n=Math.random()<.5?1:2;let pool=GUESTS.filter(bjOK).sort(()=>Math.random()-.5);
+ if(n>=1&&pool[0])seatGuest(Math.random()<.5?0:1,pool[0]);if(n===2&&pool[1])seatGuest(seats[0]?1:0,pool[1]);
+ // baccarat table too: 1-2 guests (나머지 손님 중에서)
+ pool=[null,null,...GUESTS.filter(g=>!seats.includes(g)).sort(()=>Math.random()-.5)];   // 아래가 pool[2]부터 씀
  const m=Math.random()<.5?1:2;if(m>=1)seatBac(Math.random()<.5?0:1,pool[2]);if(m===2)seatBac(bseats[0]?1:0,pool[3]);
  // hold'em: 1-2 guests
  const hs=[0,1,3].sort(()=>Math.random()-.5),hn=Math.random()<.5?1:2;for(let k=0;k<hn;k++)seatHold(hs[k],pool[4+k])}
@@ -1125,7 +1128,7 @@ function settle(){
 function shuffleSeats(){
  for(let i=0;i<2;i++){const g=seats[i];
   if(g&&Math.random()<.15){gsay(i,pick(GL.leave));seats[i]=null;startRoam(g)}
-  else if(!g&&Math.random()<.3){const c=pickRoam();if(c){roam.splice(roam.indexOf(c),1);seatGuest(i,c);gsay(i,pick(GL.join))}}}}
+  else if(!g&&Math.random()<.3){const c=pickRoam(bjOK);if(c){roam.splice(roam.indexOf(c),1);seatGuest(i,c);gsay(i,pick(GL.join))}}}}
 $('next').onclick=()=>{if(st!=='done')return;P=[];D=[];hole=true;renderHands();$('result').style.display='none';
  shuffleSeats();resetSeats();
  bet=lastBet<=S.chips?lastBet:0;setStage('bet');renderBet();checkBroke()};
