@@ -252,8 +252,8 @@ def compose(ep,W,FT):
         if c.get('censor') is not None and t>=CT[i]:im=censor(im,t-CT[i])
         top=Image.new('RGBA',(1080,600),(5,10,30,0));g=Image.linear_gradient('L').rotate(180).resize((1080,600));top.putalpha(Image.eval(g,lambda v:int(v*.5)));im.alpha_composite(top)
         d=ImageDraw.Draw(im);d.text((540,235),E['tag'],font=ImageFont.truetype(K9,34),fill=(225,235,255),anchor='mm')
-        gt(im,(540,330),c['ko'],ImageFont.truetype(KB,110 if len(c['ko'])<=7 else 96),(255,255,255),col+(255,))
-        ImageDraw.Draw(im).text((540,420),c['en'],font=ImageFont.truetype(FS,38),fill=(230,240,255),anchor='mm',stroke_width=3,stroke_fill=(5,10,30))
+        gt(im,(540,330),c['en'],ImageFont.truetype(FS,96 if len(c['en'])<=10 else 84),(255,255,255),col+(255,))   # 2026-12-19 사용자: 위 제목도 영어 위·한글 아래
+        ImageDraw.Draw(im).text((540,425),c['ko'],font=ImageFont.truetype(KB,64),fill=(255,255,255),anchor='mm',stroke_width=5,stroke_fill=(5,10,30))
         if t>=0.15:
             d=ImageDraw.Draw(im);fe=ImageFont.truetype(FS,54);fk=ImageFont.truetype(K9,58);y=1170   # 2026-12-19 사용자: 영어 자막 위, 한글 자막 아래, 둘 다 너무 작지 않게
             if c['say']:
