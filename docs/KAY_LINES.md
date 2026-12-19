@@ -8,10 +8,10 @@
 
 ### 출발 welcome (10)
 1. ★ New city, new missions. Let's drive. (새 도시, 새 일. 가 보자)
-2. ⟳ Enough cash and I'm off to the next city. (돈만 모이면 다음 도시로) ← "$20,000 gets me…"를 바꿈. 목표 금액이 도시마다 달라져도 맞게
+2. ⟳ Somebody needs me out there. Let's go. (누가 날 기다려. 가자) ← 세계관(친구를 도우러 도시를 옮김)에 맞춰 "Enough cash and I'm off to the next city."를 바꿈
 3. Okay, city. Show me what you've got. (좋아, 도시야. 실력 좀 보자)
-4. Full tank, empty wallet. Classic. (기름은 가득, 지갑은 텅. 늘 그렇지)
-5. Let's make some gas money. (기름값 좀 벌어 볼까)
+4. ⟳ Full tank. Somebody's in trouble. Classic. (기름은 가득, 누군가는 곤경. 늘 그렇지) ← 세계관(친구를 도우러 도시를 옮김)에 맞춰 "Full tank, empty wallet. Classic."를 바꿈
+5. ⟳ Okay. Who needs saving this time? (좋아. 이번엔 누굴 구하면 돼?) ← 세계관(친구를 도우러 도시를 옮김)에 맞춰 "Let's make some gas money."를 바꿈
 6. Same old car, brand new streets. (낡은 차, 새 길)
 7. Nobody knows me here. Perfect. (여긴 날 아는 사람이 없어. 딱 좋아)
 8. Rule one: don't get lost. (규칙 하나: 길 잃지 말 것)
@@ -60,15 +60,15 @@
 10. Deep breath. Now floor it. (숨 크게. 이제 밟아)
 
 ### 미션 성공 done (10)
-1. ★ That's gas money. (기름값 벌었다)
+1. ⟳ One down. Hang on, guys. (하나 끝. 조금만 버텨, 얘들아) ← 세계관(친구를 도우러 도시를 옮김)에 맞춰 "That's gas money."를 바꿈
 2. ★ Easy. (쉽네)
 3. ★ Okay. That was actually good. (좋아. 이번엔 진짜 잘했다)
 4. Delivered. Like a pro. (배달 끝. 프로처럼)
-5. Another one for the road fund. (여행 경비 하나 추가)
-6. Ka-ching. (짤랑)
+5. ⟳ One step closer to them. (친구들한테 한 걸음 더) ← 세계관(친구를 도우러 도시를 옮김)에 맞춰 "Another one for the road fund."를 바꿈
+6. ⟳ Nailed it. (해냈다) ← 세계관(친구를 도우러 도시를 옮김)에 맞춰 "Ka-ching."를 바꿈
 7. Too easy. Give me a harder one. (너무 쉬워. 더 어려운 거 줘)
 8. And the crowd goes wild. (관중 열광)
-9. Somebody tip this driver. (누가 이 기사한테 팁 좀 줘)
+9. ⟳ Somebody tell Jack I did that. (누가 잭한테 내가 했다고 좀 전해 줘) ← 세계관(친구를 도우러 도시를 옮김)에 맞춰 "Somebody tip this driver."를 바꿈
 10. Done. Where's the next one? (끝. 다음 건 어디야?)
 
 ### 시간 초과 late (10)
@@ -97,13 +97,13 @@
 
 ### 목표 금액 달성 goal (10)
 1. ★ Bags packed. Next city. (짐 쌌다. 다음 도시로)
-2. That's the trip fund. Done. (여행 경비 완성)
+2. ⟳ Hang on, guys. I'm coming. (조금만 버텨, 얘들아. 간다) ← 세계관(친구를 도우러 도시를 옮김)에 맞춰 "That's the trip fund. Done."를 바꿈
 3. Goodbye, city. You were fun. (안녕, 도시야. 재밌었어)
 4. Next stop: somewhere new. (다음 정거장: 새로운 곳)
-5. Wallet's happy. I'm happy. (지갑이 웃으면 나도 웃지)
-6. Every mile paid for. Let's roll. (기름값 다 벌었다. 가자)
+5. ⟳ Pack light. They need me. (짐은 가볍게. 다들 날 기다려) ← 세계관(친구를 도우러 도시를 옮김)에 맞춰 "Wallet's happy. I'm happy."를 바꿈
+6. ⟳ Whatever it is, we'll fix it. (무슨 일이든 같이 고치면 돼) ← 세계관(친구를 도우러 도시를 옮김)에 맞춰 "Every mile paid for. Let's roll."를 바꿈
 7. I'll miss these streets. A little. (이 길들 그리울 거야. 조금)
-8. Ticket money. Check. (배삯. 확인)
+8. ⟳ Next city. Someone's waiting. (다음 도시. 누가 기다려) ← 세계관(친구를 도우러 도시를 옮김)에 맞춰 "Ticket money. Check."를 바꿈
 9. Time to see what's next. (다음엔 뭐가 있나 볼 시간)
 10. Not bad for one old car. (고물차 한 대치고 나쁘지 않아)
 
@@ -116,7 +116,7 @@
 4. Smells like rain and city. (비랑 도시 냄새)
 5. Puddles are just tiny lakes. (웅덩이는 작은 호수일 뿐)
 6. Can't see a thing. Love it. (하나도 안 보여. 좋아)
-7. Rainy day missions pay the same. (비 오는 날도 일당은 같지)
+7. ⟳ Rain won't stop me. They're waiting. (비가 와도 못 막아. 다들 기다려) ← 세계관(친구를 도우러 도시를 옮김)에 맞춰 "Rainy day missions pay the same."를 바꿈
 8. Note to self: buy an umbrella. (메모: 우산 살 것)
 9. Slippery. Slow is smooth. (미끄러워. 천천히가 부드럽게)
 10. Every light looks prettier in the rain. (비 오면 불빛이 다 예뻐)
@@ -153,7 +153,7 @@
 5. Nobody saw that. (아무도 못 봤어)
 6. New dent. It adds character. (새 찌그러짐. 개성이 생겼네)
 7. Okay. Brakes exist. Noted. (좋아. 브레이크가 있었지. 기억할게)
-8. That's coming out of my gas money. (그건 내 기름값에서 나가겠네)
+8. ⟳ Jack's gonna kill me. (잭이 날 죽이려 들겠네) ← 세계관(친구를 도우러 도시를 옮김)에 맞춰 "That's coming out of my gas money."를 바꿈
 9. Ouch. My pride. (아야. 내 자존심)
 10. Still runs. We're fine. (아직 굴러가. 괜찮아)
 
