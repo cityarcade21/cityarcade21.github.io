@@ -614,8 +614,8 @@ function seatGuest(i,g){seats[i]=g;g.seat=i;const a=SEAT_A[i],f=g.fig;f.visible=
 const BAR={x:0,z:-17.2},BAR_X=[-1.2,1.2];let barSeats=[null,null];
 function seatBar(i,g){barSeats[i]=g;g.seat='bar'+i;const f=g.fig;f.visible=true;f.position.set(BAR.x+BAR_X[i],-.05,BAR.z);f.rotation.y=Math.PI;f.play('sit',1)}
 function pickRoam(ok){const c=ok?roam.filter(ok):roam;return c[Math.random()*c.length|0]}
-// 블랙잭 손님은 이 8명만(2026-12-19 카지노대사수정 사용자 "블랙잭손님으로 올수있는인물 블랙레이, 세리나, 딥다크, 베스, 오크, 픽시, 유진, 네이비스 그외 손님이나 다른 캐릭터는 불가")
-const BJ_GUEST=['blackred','ember','deepdark','bess','oak','pixie','eugene','navis'],bjOK=g=>BJ_GUEST.includes(g.ch);
+// 블랙잭 손님은 이 9명만(미도리는 같은 날 사용자 "미도리 추가", 딜러가 아닐 때. 2026-12-19 카지노대사수정 사용자 "블랙잭손님으로 올수있는인물 블랙레이, 세리나, 딥다크, 베스, 오크, 픽시, 유진, 네이비스 그외 손님이나 다른 캐릭터는 불가")
+const BJ_GUEST=['blackred','ember','deepdark','bess','oak','pixie','eugene','navis','midori'],bjOK=g=>BJ_GUEST.includes(g.ch);
 function freeGuests(){return GUESTS.filter(g=>g.seat===undefined||g.seat===null).filter(g=>!roam.includes(g))}
 // first seating: 0-2 guests
 {const n=Math.random()<.5?1:2;let pool=GUESTS.filter(bjOK).sort(()=>Math.random()-.5);
