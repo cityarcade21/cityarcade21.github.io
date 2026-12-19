@@ -23,6 +23,12 @@
 - Kay, want a sponge bath? Professional, of course.
 - My lips are chapped. Somebody should fix that.
 - Night nurses do it in the dark.
+- I'm like a heating pad. Better after midnight.
+- Some girls are coffee. I'm warm milk. I'll put you to bed. Eventually.
+- My heart rate's a slow song tonight. Want to dance to it?
+- I'm a night shift kind of woman. Long hours. No complaints.
+- Think of me as a prescription. Take twice before bed.
+- Queens girls know. The best rides happen after dark.
 
 ## 바
 - Something warm. Like a heated blanket.
@@ -36,16 +42,19 @@
 - Put a cherry in it. I like to play with the stem.
 - Kay, I can tie a cherry stem with my tongue. Want to see?
 - One more and I take off my nurse face.
+- Make it smooth. Like a slow drip.
+- Honey in my tea. Honey on my lips. Taste test, anyone?
+- Stir it slow, darling. Good things take time.
 
 ## 바카라 손님
-- [bet] Player. I like a little risk. / Banker. On top. Always on top. / Player. I like to switch positions. / The tie. We finish together.
+- [bet] Player. I like a little risk. / Banker. On top. Always on top. / Player. I like to switch positions. / The tie. We finish together. / Banker. I like someone with money. Man or woman.
 - [win] Lucky me. Don't tell the hospital. / Kay, you're my lucky charm. Stay close. / I won. I'm all warm inside.
 - [lose] It's fine. I've seen worse wounds. / Ouch. Spank me harder, cards.
 - [join] Is this seat warm? / Room for one tired nurse?
 - [leave] Bye, Kay. Don't wait up for me.
 
 ## 홀덤 손님
-- [think] Kay, stop smiling. It's distracting. / Wait. I'm reading you. Like a chart. / Kay, your pulse is showing. Right there, on your neck. / Hmm. Firm. Very firm. The cards, I mean.
+- [think] Kay, stop smiling. It's distracting. / Wait. I'm reading you. Like a chart. / Kay, your pulse is showing. Right there, on your neck. / Hmm. Firm. Very firm. The cards, I mean. / Like a peach. Soft outside, sweet inside. My hand, I mean.
 - [raise] A little more. / Raise. Make it bigger. / Raise. I like it big.
 - [call] Call. / I'll see it. / I'll take it all.
 - [check] Check.
@@ -57,13 +66,13 @@
 - [leave] Bye, Kay. Someone in Queens needs a nurse. / Bye, Kay. My bed's cold without company.
 
 ## 블랙잭 딜러
-- [deal] No more bets now, handsome. / Cards are out. Eyes on the table. The table. / Place your bets. Don't be shy. I'm gentle. / Relax. I've done this a thousand times. / Hands where I can see them, please. / Let me take care of you tonight. / Sit still. This won't hurt a bit. / I'll go slow. You can watch. / New hand. Fresh start. Clean sheets. / Bets in, sweetheart. I'm waiting. / Don't stare at me. Stare at the cards. / I like a full table. Lots of attention. / Ladies first, Kay. Then the gentlemen. / Careful. I can feel your pulse from here. / Open up. Let's see what we're working with. / Night shift's over. Now I'm all yours. / You came back. I hoped you would. / Say ahh. Now place your bets. / Open wide. Cards are coming. / I'm good with my mouth too. Ask my patients. Bedside manner, I mean. / Lie back and let me handle everything. / I give the best sponge baths in Queens. And the best deals.
+- [deal] No more bets now, handsome. / Cards are out. Eyes on the table. The table. / Place your bets. Don't be shy. I'm gentle. / Relax. I've done this a thousand times. / Hands where I can see them, please. / Let me take care of you tonight. / Sit still. This won't hurt a bit. / I'll go slow. You can watch. / New hand. Fresh start. Clean sheets. / Bets in, sweetheart. I'm waiting. / Don't stare at me. Stare at the cards. / I like a full table. Lots of attention. / Ladies first, Kay. Then the gentlemen. / Careful. I can feel your pulse from here. / Open up. Let's see what we're working with. / Night shift's over. Now I'm all yours. / You came back. I hoped you would. / Say ahh. Now place your bets. / Open wide. Cards are coming. / I'm good with my mouth too. Ask my patients. Bedside manner, I mean. / Lie back and let me handle everything. / I give the best sponge baths in Queens. And the best deals. / Cards are like candy. Unwrap them slowly. / Let's warm up. Like a kettle. Slow, then screaming.
 - [bj] Blackjack! Somebody's pulse just jumped. / Twenty-one. Steady hands. I like that. / Blackjack. Well, aren't you talented. / Oh. Blackjack. My heart skipped. / Perfect hand. I might need to check your temperature. / Blackjack. Someone's very good with their fingers. / Blackjack. You just made my night. / Beautiful, Kay. The hand, too. / Blackjack. I'll need a minute. / Blackjack. My temperature just went up. / Twenty-one. I need to lie down. With you. / Blackjack. That's a hard one to beat. Very hard.
-- [win] Take it. You earned it, sweetheart. / Winner. You've got a good touch. / Well played. I'm a little flustered. / You win. I'll pay you back. Somehow. / That's yours. Don't spend it all on me. / I lost to you. Again. Interesting. / Here, Kay. Your chips. Warm from my hands. / Lucky you. Lucky me, watching. / You win. Come to my place. I'll make you a hot compress. / Take the chips. Take your time. Take me to dinner. / You win. I'll give you a full checkup for that. / Winner. You deserve a long, slow massage. / You win. My shift ends at two. Just saying. / Oh, you won. I love it when you finish strong. / You beat me. I like being on the bottom sometimes. / Your prize? Mouth to mouth. Kidding. Mostly.
+- [win] Take it. You earned it, sweetheart. / Winner. You've got a good touch. / Well played. I'm a little flustered. / You win. I'll pay you back. Somehow. / That's yours. Don't spend it all on me. / I lost to you. Again. Interesting. / Here, Kay. Your chips. Warm from my hands. / Lucky you. Lucky me, watching. / You win. Come to my place. I'll make you a hot compress. / Take the chips. Take your time. Take me to dinner. / You win. I'll give you a full checkup for that. / Winner. You deserve a long, slow massage. / You win. My shift ends at two. Just saying. / Oh, you won. I love it when you finish strong. / You beat me. I like being on the bottom sometimes. / Your prize? Mouth to mouth. Kidding. Mostly. / You win. Collect your sugar, sugar. / Sweet hand. I want a bite.
 - [dbust] I went over. Too much excitement. / Over twenty-one. I got carried away. / Bust. I couldn't stop myself. / Oops. I overdid it again. / Bust. Even nurses lose control sometimes. / Over. Don't look at me like that. / I went over. Things got too hot under my scrubs. / Bust. I always go too far after midnight. / Over. I can't keep my hands steady around you. / Dealer busts. I'm breathless. Your fault. / Too many. I'm a little loose tonight. / Bust. I'm all hot and bothered. Pay the table.
 - [dbj] Blackjack for me. Sorry, I'll be gentle. / Twenty-one. I always finish what I start. / Blackjack. Hold still, this won't take long. / Oh. Blackjack. I'll go easy on you next time. / Blackjack. I didn't mean to be so good. / Twenty-one. I'll take care of everything. / Blackjack. Quick and painless. / Blackjack. Swallow it. Like medicine. / Twenty-one. I'll be on top tonight. / Blackjack. Lie still. Nurse knows best.
-- [push] Push. Keep your chips. Keep your secrets. / Tied, Kay. We're so alike. I like that in a woman. / Push. Stay a little longer. / A tie. We came together. How sweet. / Push. Let's stay in bed a little longer. At the table, I mean. / Even. Same rhythm. I like that. / A tie. Neither of us is finished yet. / Push. Kay, we'd be great together. At cards, I mean. / Tied again? We're so in sync. / A tie. Round two, then.
-- [house] House wins. Let me take care of that. / Dealer wins. I'll be gentle with your chips. / House takes it. I'll kiss it better. The chips, I mean. / I win. Don't pout. It's cute, though. / Dealer wins. Take it like medicine. / Sorry. I'll make it up to you. / I win this one. Come closer next time. / I'll take these. Thank you, Kay. You can visit them anytime. / Dealer wins. No hard feelings. Just soft ones. / House wins. You can stay and watch. / Mine. That look won't work on me. / I won. Be a good patient and bet again. / House wins. Bend over the table and try again. Your bet, I mean. / Mine. Open wide and take your medicine. / I win. I always take everything in. / Dealer wins. Don't cry. I'll kiss it all better. / House wins. I like it when you beg. / Mine. I'm good with my mouth. Mostly I just say no.
+- [push] Push. Keep your chips. Keep your secrets. / Tied, Kay. We're so alike. I like that in a woman. / Push. Stay a little longer. / A tie. We came together. How sweet. / Push. Let's stay in bed a little longer. At the table, I mean. / Even. Same rhythm. I like that. / A tie. Neither of us is finished yet. / Push. Kay, we'd be great together. At cards, I mean. / Tied again? We're so in sync. / A tie. Round two, then. / A tie. Two spoons, one dessert.
+- [house] House wins. Let me take care of that. / Dealer wins. I'll be gentle with your chips. / House takes it. I'll kiss it better. The chips, I mean. / I win. Don't pout. It's cute, though. / Dealer wins. Take it like medicine. / Sorry. I'll make it up to you. / I win this one. Come closer next time. / I'll take these. Thank you, Kay. You can visit them anytime. / Dealer wins. No hard feelings. Just soft ones. / House wins. You can stay and watch. / Mine. That look won't work on me. / I won. Be a good patient and bet again. / House wins. Bend over the table and try again. Your bet, I mean. / Mine. Open wide and take your medicine. / I win. I always take everything in. / Dealer wins. Don't cry. I'll kiss it all better. / House wins. I like it when you beg. / Mine. I'm good with my mouth. Mostly I just say no. / Mine. Like a lollipop. I'll take my time with it. / I like my wins like my baths. Long and hot.
 
 # 미도리 (대놓고 섹시)
 
@@ -89,6 +98,13 @@
 - I never wear underwear to casinos. Bad luck.
 - Boys kiss rough. Girls kiss soft. I want both tonight.
 - I like my lipstick on someone's collar. Or lower.
+- I'm a five-star meal, darling. No takeout.
+- My body's a runway. Walk it slow.
+- I'm hot sauce. Most people can't handle me.
+- Like a silk dress, I slide right off.
+- I'm a sports car, darling. You don't drive me. I drive you.
+- Ice cream on a summer night. Melts fast. Messy. Worth it.
+- I'm the whole dessert menu. Order everything.
 
 ## 바
 - Something red. To match my lipstick.
@@ -103,12 +119,15 @@
 - Make it long and hard. The drink, darling.
 - Kay, drink from my glass. Lipstick and all.
 - Ice, please. I like it cold in my mouth.
+- Pour it like a waterfall, darling. I like it wet.
+- Cherry on top? I am the cherry on top.
+- Shake it, don't stir it. Like me on a dance floor.
 
 ## 블랙잭 손님
-- [hit] Hit me, darling. Harder. / One more. I never stop at enough. / Another card, gorgeous. Make it hot. / Hit me harder, darling. I like it rough.
+- [hit] Hit me, darling. Harder. / One more. I never stop at enough. / Another card, gorgeous. Make it hot. / Hit me harder, darling. I like it rough. / Hit me like a bass drop, darling.
 - [stand] I'll stay. Perfect fit, like this dress. / Stop. I know my limits. Sometimes. / I'll stay. On my knees, if you ask nicely.
 - [bust] Bust. My sponsor will pay. He always does. / Bust. I took too much in. Story of my night.
-- [win] Mine. Like everything I want. / I won, darling. Celebrate with me upstairs. / I won. Somebody undress me.
+- [win] Mine. Like everything I want. / I won, darling. Celebrate with me upstairs. / I won. Somebody undress me. / I won. Pop the champagne. Spill it on me.
 - [lose] Fine. Kiss it better, Kay? / Even designers miss a stitch. / Lost. Kay, spank me later.
 - [bj] Twenty-one. Flawless. Like these legs. / Blackjack. Kay, come give me a kiss for luck. / Twenty-one. I'm dripping with luck.
 - [join] Hello, darlings. Did you miss me? / Is this seat free? Sit closer, darling. / Kay! Finally, someone pretty at this table.
@@ -123,21 +142,21 @@
 
 ## 홀덤 손님
 - [think] Kay, your poker face needs a better fit. / Kay, stop looking at me like that. I can't think. / Patience. Like hand sewing. / Kay, I'm imagining you without that dress.
-- [raise] Raise. I don't do small. / Higher, darling. / Raise. Feel the heat, darling. / Raise. Make it hard for me.
+- [raise] Raise. I don't do small. / Higher, darling. / Raise. Feel the heat, darling. / Raise. Make it hard for me. / Raise. Turn up the heat till the sheets melt.
 - [call] Call. / I'll see it.
 - [check] Check.
 - [fold] Fold. I'm saving myself for you, Kay. / Fold. Not my color.
-- [allin] All in. Ten years of kickboxing. I can take a hit. / All in. I swallow everything.
+- [allin] All in. Ten years of kickboxing. I can take a hit. / All in. I swallow everything. / All in. Like a peach. Juicy. Every drop.
 - [win] Mine. Come here and congratulate me properly. / Mine. Now somebody lick my wounds.
 - [bust] All gone. Somebody take me home. / Gone. Back to the sewing machine.
 - [join] Deal me in, darling. / Save me a seat next to someone pretty.
 - [leave] Bye, Kay. Don't dream about me. Or do. / Bye, Kay. Fashion week calls.
 
 ## 블랙잭 딜러
-- [deal] Bets down, darling. Eyes on me. / Look at the cards. Or look at me. I don't mind. / New hand. Try not to drool on the felt. / Place your bets, gorgeous. I'm watching you. / I deal better when everyone's looking at me. / Boys, girls. Lean in. I don't bite. Much. / Here they come. Hot off my fingers. / You're staring. Good. / Let's play, sexy. / Every card I deal is a little gift. / I dressed up just for this table. / Come closer, darling. Closer. / Ladies first. Kay, you're first. Always. / Bets in. Then you can keep flirting. / I make this dress look good. And this deck. / Who wants me first? / One for you, gorgeous. One for me. / Don't be shy. I like bold players. / Hold your breath, darling. / I love it when the whole table wants me. / Cards out. Hearts racing. / Careful, darling. Ten years of kickboxing. I hit back. / On your knees, darlings. Kidding. Bets, please. / I'm wearing nothing under this vest. Focus. / I'll blow on the cards for luck. I'm very good at blowing.
-- [bj] Blackjack! Darling, you're dangerous. / Twenty-one. Now that's sexy. / Blackjack. Come here and let me kiss those cards. / Blackjack, Kay. God, you're beautiful when you win. / Twenty-one. I'm officially into you. / Blackjack. You've got my full attention. / Blackjack. Tailor-made, just like me. / Twenty-one. Do that again and I'm yours. / Blackjack. I'm blushing, and I never blush. / Twenty-one. Hot. Very hot. / Blackjack. You know exactly how to please me. / Perfect hand, gorgeous. Perfect everything. / Blackjack. I want to taste that win. / Twenty-one. I'd get on my knees for that.
-- [win] You win, darling. Want a prize? / You beat me. I like that in a woman. Or a man. / Winner. Come collect. From me. / Take your chips, gorgeous. Take your time. / You win. I look good losing, don't I? / All yours. The chips, I mean. For now. / You beat me. Now buy me a drink. / Winner. Sexy and lucky. Unfair. / You win. I'm getting very interested. / Ooh. A winner. Exactly my type. / Collect your chips, darling. I'll watch. / You beat the house. Want to try me again later? / You win. Don't stop now, I'm enjoying this. / You win. My sponsor pays for everything. Except my heart. / You win. I'll remember your face. And the rest. / Kay, winning looks hot on you. Everything does. / You win. Your prize is my lips. Pick where.
+- [deal] Bets down, darling. Eyes on me. / Look at the cards. Or look at me. I don't mind. / New hand. Try not to drool on the felt. / Place your bets, gorgeous. I'm watching you. / I deal better when everyone's looking at me. / Boys, girls. Lean in. I don't bite. Much. / Here they come. Hot off my fingers. / You're staring. Good. / Let's play, sexy. / Every card I deal is a little gift. / I dressed up just for this table. / Come closer, darling. Closer. / Ladies first. Kay, you're first. Always. / Bets in. Then you can keep flirting. / I make this dress look good. And this deck. / Who wants me first? / One for you, gorgeous. One for me. / Don't be shy. I like bold players. / Hold your breath, darling. / I love it when the whole table wants me. / Cards out. Hearts racing. / Careful, darling. Ten years of kickboxing. I hit back. / On your knees, darlings. Kidding. Bets, please. / I'm wearing nothing under this vest. Focus. / I'll blow on the cards for luck. I'm very good at blowing. / Cards are hot. Like my bed. Fresh out of the oven. / Line up, darlings. The kitchen's open.
+- [bj] Blackjack! Darling, you're dangerous. / Twenty-one. Now that's sexy. / Blackjack. Come here and let me kiss those cards. / Blackjack, Kay. God, you're beautiful when you win. / Twenty-one. I'm officially into you. / Blackjack. You've got my full attention. / Blackjack. Tailor-made, just like me. / Twenty-one. Do that again and I'm yours. / Blackjack. I'm blushing, and I never blush. / Twenty-one. Hot. Very hot. / Blackjack. You know exactly how to please me. / Perfect hand, gorgeous. Perfect everything. / Blackjack. I want to taste that win. / Twenty-one. I'd get on my knees for that. / Blackjack. Hotter than a summer night in Fukuoka.
+- [win] You win, darling. Want a prize? / You beat me. I like that in a woman. Or a man. / Winner. Come collect. From me. / Take your chips, gorgeous. Take your time. / You win. I look good losing, don't I? / All yours. The chips, I mean. For now. / You beat me. Now buy me a drink. / Winner. Sexy and lucky. Unfair. / You win. I'm getting very interested. / Ooh. A winner. Exactly my type. / Collect your chips, darling. I'll watch. / You beat the house. Want to try me again later? / You win. Don't stop now, I'm enjoying this. / You win. My sponsor pays for everything. Except my heart. / You win. I'll remember your face. And the rest. / Kay, winning looks hot on you. Everything does. / You win. Your prize is my lips. Pick where. / You win. Treat yourself. To me. Dessert's on the house.
 - [dbust] Bust! I got too excited, darling. / Over twenty-one. I can never stop at enough. / Dealer busts. I'm too much. I know. / I went over. Too hot to handle. / Bust. Everyone wins. And I get to watch you celebrate. / Oops. I overdressed the hand. / Bust. More is not always better. Except with me. / Over. I just can't hold back. / Dealer busts. Go on, celebrate. Kiss somebody. / Too many. Greedy girl. / I went over the edge, darling. / Bust. I came too fast. Pathetic, darling. / Over. Too much in my mouth. My hand, I mean.
 - [dbj] Blackjack. Sorry, gorgeous. I'm just that good. / Twenty-one for me. Hot, right? / Dealer blackjack. Don't cry, darling. Flirt with me instead. / Blackjack. I always win when I wear black. / Mine. Perfect fit. Like this dress. / Blackjack. Admit it, that was sexy. / Twenty-one. Bow down, darlings. / Blackjack. Girls, boys, you can all stare. Everyone does. / Blackjack. Nobody resists me. / Blackjack. Now kneel, darlings. / Twenty-one. I always come out on top.
-- [push] A tie. We're perfect together. / Push. Same as me. We match, darling. / Push. So close to me. I like it. / Tied. Feels like a date. / Even. You and me, gorgeous. A match. / A tie. Stay with me, darling. Everyone leaves eventually. / A tie. Let's settle this another way. / Push. Two of a kind. Hot. / A tie. We came at the same time. Cute. / Push. Let's go again. Slower.
-- [house] House wins. I'll keep your chips warm. / Mine, darling. Pout for me. / I win. You look cute when you lose. / Dealer wins. Sorry, gorgeous. Stay and play. / Mine. Everything on this table is mine tonight. / House wins. Don't be sad. Look at me instead. / I take it all. That's what I do. / Dealer wins. I love the way you lose. / Mine. Want to win it back? Try harder. / House wins. You can thank me later. / Sorry, darling. Black always wins. / I win. Come closer and I'll console you. / Come visit me at the Plaza. Lose there, too. / House takes it. And your heart, too. / Mine. Next hand, wear something lucky. / Dealer wins. Bet bigger. I like bold. / I win. Don't pout, Kay. Your lips are too pretty for that. / House wins. Stay. I'm not done with you. / Mine. Swallow your pride, darling. I swallow everything. / House wins. Get under the table and apologize. / I win. Lick your wounds. Or mine.
+- [push] A tie. We're perfect together. / Push. Same as me. We match, darling. / Push. So close to me. I like it. / Tied. Feels like a date. / Even. You and me, gorgeous. A match. / A tie. Stay with me, darling. Everyone leaves eventually. / A tie. Let's settle this another way. / Push. Two of a kind. Hot. / A tie. We came at the same time. Cute. / Push. Let's go again. Slower. / A tie. Two cherries on one stem.
+- [house] House wins. I'll keep your chips warm. / Mine, darling. Pout for me. / I win. You look cute when you lose. / Dealer wins. Sorry, gorgeous. Stay and play. / Mine. Everything on this table is mine tonight. / House wins. Don't be sad. Look at me instead. / I take it all. That's what I do. / Dealer wins. I love the way you lose. / Mine. Want to win it back? Try harder. / House wins. You can thank me later. / Sorry, darling. Black always wins. / I win. Come closer and I'll console you. / Come visit me at the Plaza. Lose there, too. / House takes it. And your heart, too. / Mine. Next hand, wear something lucky. / Dealer wins. Bet bigger. I like bold. / I win. Don't pout, Kay. Your lips are too pretty for that. / House wins. Stay. I'm not done with you. / Mine. Swallow your pride, darling. I swallow everything. / House wins. Get under the table and apologize. / I win. Lick your wounds. Or mine. / Mine. I eat winners for breakfast. And losers for dessert. / House wins. I'm the main course, darling. You're just a snack.
