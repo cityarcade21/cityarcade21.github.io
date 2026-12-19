@@ -1813,3 +1813,4 @@
 - 2026-12-20 docs/CASTING.md 카지노를 '케이를 제외한 전원'으로 고침(사용자)
 - 2026-12-20 시티세계관2: 파일·코드 이름 odin→oldking, maypark→mayparker(경로 513개, 예전 저장값 odin은 oldking으로 옮김). WORLD.md 예전 이야기·날짜 메모·메이 '나오는 곳' 줄 지움
 - 배포 0.590: 미도리댄스게임1 epic-maxwell 32936d9f (어깨털기·골반 돌리기 두 손 위 쇄골 자동 올림 clUp) + 시티세계관2 world-cleanup bef9bf13 (odin→oldking·maypark→mayparker 파일·코드 이름, WORLD.md 정리, CASTING.md)
+- 배포 0.591: Room1009 등장 케이·메이·미도리 각 1/3(사용자 캐스팅, docs/CASTING.md, 캐스팅 세션에서 바로 배포)
