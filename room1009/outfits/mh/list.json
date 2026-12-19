@@ -89,16 +89,7 @@
   },
   "noHeel": true
  },
- {
-  "id": "mh3239",
-  "shape": "mh/3239",
-  "name": "F13 제복 Rei Ayanami",
-  "tex": {
-   "mh3239": "mh/mh3239.jpg"
-  },
-  "noHeel": true
- },
- {
+{
   "id": "mh3440",
   "shape": "mh/3440",
   "name": "F19 치마 Wind skirt 1",

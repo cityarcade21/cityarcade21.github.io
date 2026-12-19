@@ -35,7 +35,7 @@ TARGET = {
     'kay':     dict(height=164, bust=34.1, under=22.8, waist=21.0, hip=36.2),
     'ember':   dict(height=166, bust=31.1, under=22.2, waist=21.4, hip=35.4),
     'bess':    dict(height=165, bust=35.2, under=21.1, waist=20.7, hip=34.2),
-    'maypark': dict(height=158, bust=32.2, under=20.7, waist=19.0, hip=36.0),
+    'mayparker': dict(height=158, bust=32.2, under=20.7, waist=19.0, hip=36.0),
     'midori':  dict(height=161, bust=32.6, under=22.4, waist=21.6, hip=36.8),
 }
 KEYS = ('bust', 'under', 'waist', 'hip')

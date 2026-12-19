@@ -9,7 +9,7 @@
 
 찾는 것
  1) tools/body_size.py 인물 표(PEOPLE)의 게임 배율이 1.0이 아닌 인물
- 2) 화면 코드(.html·.js)에서 인물 이름·표시(midori, maypark, MDR, MAY, ember, SER, bess, BESS, kay) 뒤에
+ 2) 화면 코드(.html·.js)에서 인물 이름·표시(midori, mayparker, MDR, MAY, ember, SER, bess, BESS, kay) 뒤에
     "? 숫자" 또는 "=== '인물' ? 숫자" 꼴로 1이 아닌 수가 붙은 곳(배율 고르기), 그리고 같은 줄의 setScalar(1이 아닌 수)
  lib/·cities/·tiles/ 와 큰 데이터 파일은 건너뜀.
 """
@@ -17,7 +17,7 @@ import os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKIP_DIRS = {'lib', 'cities', 'tiles', '.git', 'node_modules', 'sfx', 'img'}
-NAMES = r"(?:midori|maypark|MDR|MAY|ember|SER|bess|BESS|kay)"
+NAMES = r"(?:midori|mayparker|MDR|MAY|ember|SER|bess|BESS|kay)"
 # 인물 표시 뒤 "?숫자" (삼항 배율): 예) MDR?1.05 / M.ch==='midori'?1.05
 PICK = re.compile(NAMES + r"['\"]?\s*\?\s*([0-9]*\.?[0-9]+)")
 SETS = re.compile(r"setScalar\(\s*([0-9]*\.?[0-9]+)\s*\)")

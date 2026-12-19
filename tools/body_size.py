@@ -6,7 +6,7 @@
           --json 을 붙이면 기계용 JSON 한 줄씩
 
 이 도구 하나만 쓴다(2026-12-18 사용자 "나머지 도구는 전체 폐기하고 표준만 남기세요": bess_size_fit·bess_bust_fit·bess_bust36·
-bess38/mz·chk8·gap·maypark/waist·body_std 초안을 지움, 예전 것은 git 기록 d271d79에 있음). 표준 치수표는 docs/body_sizes.md.
+bess38/mz·chk8·gap·mayparker/waist·body_std 초안을 지움, 예전 것은 git 기록 d271d79에 있음). 표준 치수표는 docs/body_sizes.md.
 가슴 재는 법은 가슴 스킬(.claude/skills/bust-shape/SKILL.md)과 성형외과 기준 문서(.claude/skills/bust-shape/ideal.md)를 따름.
 
 재는 법 (키 비교 사진 height_lineup 2026-12-18에서 쓴 방법을 다듬음, tools/body_std/README.md)
@@ -42,11 +42,11 @@ PEOPLE = {
     'kay':     ('kay/hero_game.json',       ['kay/outfits/mh140.json'], 1.0, '케이', ''),
     'ember':   ('ember/bikini_game.json',   'ember/outfits/mh140.json', 1.0, '세리나', ''),
     'bess':    ('bess/longtee_game.json',   'bess/outfits/mh140.json', 1.0,  '베스', ''),
-    'maypark': ('maypark/maybare_game.json', None,                     1.0,  '메이', ''),
+    'mayparker': ('mayparker/maybare_game.json', None,                     1.0,  '메이', ''),
     # 미도리: 모델 파일 자체가 169cm(2026-12-18 사용자 "배율 다 삭제")
     'midori':  ('midori/midori_game.json',  None,                      1.0, '미도리', ''),
-    # 유진(2026-12-18 몸표준화4, 사용자 선택): 유진 브랜치(claude/yujin-1797587803 3125ca7) make_yujin.py N R16 + brow_shape.py로 만든 맨몸(얼굴 A·웨이브 보브). 2026-12-18 배포 0.551부터 이 파일이 댄스 게임 유진(확정 얼굴·목, 맨몸, 표정 굳힘 tools/yujin_face_bake.py). 유진 몸이 바뀌면 이 파일을 다시 만들어 넣을 것
-    'yujin':   ('yujin/yujin_game.json',    None,                      1.0, '유진', ''),
+    # 유진(2026-12-18 몸표준화4, 사용자 선택): 유진 브랜치(claude/eugene-1797587803 3125ca7) make_eugene.py N R16 + brow_shape.py로 만든 맨몸(얼굴 A·웨이브 보브). 2026-12-18 배포 0.551부터 이 파일이 댄스 게임 유진(확정 얼굴·목, 맨몸, 표정 굳힘 tools/eugene_face_bake.py). 유진 몸이 바뀌면 이 파일을 다시 만들어 넣을 것
+    'eugene':   ('eugene/eugene_game.json',    None,                      1.0, '유진', ''),
 }
 ARM = ('upperarm', 'lowerarm', 'lowertwist', 'uppertwist', 'hand', 'finger', 'thumb', 'index', 'middle', 'ring', 'pinky')   # twist: 베스 팔 비틀림 뼈
 

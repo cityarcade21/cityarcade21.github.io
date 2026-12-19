@@ -1,0 +1,629 @@
+[
+ {
+  "id": "hoodie_01",
+  "shape": "hoodie",
+  "name": "후드티(짧은 원피스)",
+  "tex": "hoodie_01.jpg",
+  "en": "HOODIE"
+ },
+ {
+  "id": "hoodie_02",
+  "shape": "hoodie",
+  "name": "후드티(네이비)",
+  "tex": "hoodie_02.jpg",
+  "en": "HOODIE"
+ },
+ {
+  "id": "cocktail_01",
+  "shape": "cocktail",
+  "name": "칵테일 드레스(에메랄드)",
+  "tex": "cocktail_01.jpg",
+  "heels": [
+   "kal_heels.jpg",
+   "kal_heels_black.jpg",
+   "kal_heels_red.jpg",
+   "kal_heels_nude.jpg"
+  ],
+  "en": "COCKTAIL DRESS"
+ },
+ {
+  "id": "cocktail_02",
+  "shape": "cocktail",
+  "name": "칵테일 드레스(블랙)",
+  "tex": "cocktail_02.jpg",
+  "heels": [
+   "kal_heels.jpg",
+   "kal_heels_black.jpg",
+   "kal_heels_red.jpg",
+   "kal_heels_nude.jpg"
+  ],
+  "en": "COCKTAIL DRESS"
+ },
+ {
+  "id": "cocktail_03",
+  "shape": "cocktail",
+  "name": "칵테일 드레스(레드)",
+  "tex": "cocktail_03.jpg",
+  "heels": [
+   "kal_heels.jpg",
+   "kal_heels_black.jpg",
+   "kal_heels_red.jpg",
+   "kal_heels_nude.jpg"
+  ],
+  "en": "COCKTAIL DRESS"
+ },
+ {
+  "id": "cocktail_04",
+  "shape": "cocktail",
+  "name": "칵테일 드레스(버건디 벨벳)",
+  "tex": "cocktail_04.jpg",
+  "heels": [
+   "kal_heels.jpg",
+   "kal_heels_black.jpg",
+   "kal_heels_red.jpg",
+   "kal_heels_nude.jpg"
+  ],
+  "en": "COCKTAIL DRESS"
+ },
+ {
+  "id": "cocktail_05",
+  "shape": "cocktail",
+  "name": "칵테일 드레스(로열 블루)",
+  "tex": "cocktail_05.jpg",
+  "heels": [
+   "kal_heels.jpg",
+   "kal_heels_black.jpg",
+   "kal_heels_red.jpg",
+   "kal_heels_nude.jpg"
+  ],
+  "en": "COCKTAIL DRESS"
+ },
+ {
+  "id": "cocktail_06",
+  "shape": "cocktail",
+  "name": "칵테일 드레스(샴페인 골드)",
+  "tex": "cocktail_06.jpg",
+  "heels": [
+   "kal_heels.jpg",
+   "kal_heels_black.jpg",
+   "kal_heels_red.jpg",
+   "kal_heels_nude.jpg"
+  ],
+  "en": "COCKTAIL DRESS"
+ },
+ {
+  "id": "cocktail_07",
+  "shape": "cocktail",
+  "name": "칵테일 드레스(블러시 핑크)",
+  "tex": "cocktail_07.jpg",
+  "heels": [
+   "kal_heels.jpg",
+   "kal_heels_black.jpg",
+   "kal_heels_red.jpg",
+   "kal_heels_nude.jpg"
+  ],
+  "en": "COCKTAIL DRESS"
+ },
+ {
+  "id": "cocktail_08",
+  "shape": "cocktail",
+  "name": "칵테일 드레스(블랙 물방울)",
+  "tex": "cocktail_08.jpg",
+  "heels": [
+   "kal_heels.jpg",
+   "kal_heels_black.jpg",
+   "kal_heels_red.jpg",
+   "kal_heels_nude.jpg"
+  ],
+  "en": "COCKTAIL DRESS"
+ },
+ {
+  "id": "cocktail_10",
+  "shape": "cocktail",
+  "name": "칵테일 드레스(네이비 줄무늬)",
+  "tex": "cocktail_10.jpg",
+  "heels": [
+   "kal_heels.jpg",
+   "kal_heels_black.jpg",
+   "kal_heels_red.jpg",
+   "kal_heels_nude.jpg"
+  ],
+  "en": "COCKTAIL DRESS"
+ },
+ {
+  "id": "cocktail_11",
+  "shape": "cocktail",
+  "name": "칵테일 드레스(아이보리 줄무늬)",
+  "tex": "cocktail_11.jpg",
+  "heels": [
+   "kal_heels.jpg",
+   "kal_heels_black.jpg",
+   "kal_heels_red.jpg",
+   "kal_heels_nude.jpg"
+  ],
+  "en": "COCKTAIL DRESS"
+ },
+ {
+  "id": "turtleneck_01",
+  "shape": "turtleneck",
+  "name": "목폴라 크롭 니트+스키니진(블랙+진청), 금 십자가 목걸이",
+  "tex": "turtleneck_01.jpg",
+  "heels": [
+   "kal_heels.jpg",
+   "kal_heels_black.jpg",
+   "kal_heels_red.jpg",
+   "kal_heels_nude.jpg"
+  ],
+  "en": "TURTLENECK"
+ },
+ {
+  "id": "turtleneck_02",
+  "shape": "turtleneck",
+  "name": "목폴라 크롭 니트+스키니진(오프화이트+연청), 금 십자가 목걸이",
+  "tex": "turtleneck_02.jpg",
+  "heels": [
+   "kal_heels.jpg",
+   "kal_heels_black.jpg",
+   "kal_heels_red.jpg",
+   "kal_heels_nude.jpg"
+  ],
+  "en": "TURTLENECK"
+ },
+ {
+  "id": "turtleneck_03",
+  "shape": "turtleneck",
+  "name": "목폴라 크롭 니트+스키니진(와인+블랙진), 금 십자가 목걸이",
+  "tex": "turtleneck_03.jpg",
+  "heels": [
+   "kal_heels.jpg",
+   "kal_heels_black.jpg",
+   "kal_heels_red.jpg",
+   "kal_heels_nude.jpg"
+  ],
+  "en": "TURTLENECK"
+ },
+ {
+  "id": "turtleneck_04",
+  "shape": "turtleneck",
+  "name": "목폴라 크롭 니트+스키니진(더스티 핑크+아이보리진), 금 십자가 목걸이",
+  "tex": "turtleneck_04.jpg",
+  "heels": [
+   "kal_heels.jpg",
+   "kal_heels_black.jpg",
+   "kal_heels_red.jpg",
+   "kal_heels_nude.jpg"
+  ],
+  "en": "TURTLENECK"
+ },
+ {
+  "id": "officer_01",
+  "shape": "officer",
+  "name": "장교 군복(올리브)",
+  "tex": "officer_01.jpg",
+  "heels": [
+   "kal_heels.jpg",
+   "kal_heels_black.jpg",
+   "kal_heels_red.jpg",
+   "kal_heels_nude.jpg"
+  ],
+  "en": "OFFICER"
+ },
+ {
+  "id": "officer_02",
+  "shape": "officer",
+  "name": "장교 군복(차콜 블랙)",
+  "tex": "officer_02.jpg",
+  "heels": [
+   "kal_heels.jpg",
+   "kal_heels_black.jpg",
+   "kal_heels_red.jpg",
+   "kal_heels_nude.jpg"
+  ],
+  "en": "OFFICER"
+ },
+ {
+  "id": "longtee_01",
+  "shape": "longtee",
+  "name": "목폴라 반팔 롱드레스(중회색)",
+  "tex": "longtee_01.jpg",
+  "heels": [
+   "kal_heels.jpg",
+   "kal_heels_black.jpg",
+   "kal_heels_red.jpg",
+   "kal_heels_nude.jpg"
+  ],
+  "en": "LONG DRESS"
+ },
+ {
+  "id": "longtee_02",
+  "shape": "longtee",
+  "name": "목폴라 반팔 롱드레스(연회색)",
+  "tex": "longtee_02.jpg",
+  "heels": [
+   "kal_heels.jpg",
+   "kal_heels_black.jpg",
+   "kal_heels_red.jpg",
+   "kal_heels_nude.jpg"
+  ],
+  "en": "LONG DRESS"
+ },
+ {
+  "id": "longtee_03",
+  "shape": "longtee",
+  "name": "목폴라 반팔 롱드레스(아이보리)",
+  "tex": "longtee_03.jpg",
+  "heels": [
+   "kal_heels.jpg",
+   "kal_heels_black.jpg",
+   "kal_heels_red.jpg",
+   "kal_heels_nude.jpg"
+  ],
+  "en": "LONG DRESS"
+ },
+ {
+  "id": "longtee_04",
+  "shape": "longtee",
+  "name": "목폴라 반팔 롱드레스(오트밀)",
+  "tex": "longtee_04.jpg",
+  "heels": [
+   "kal_heels.jpg",
+   "kal_heels_black.jpg",
+   "kal_heels_red.jpg",
+   "kal_heels_nude.jpg"
+  ],
+  "en": "LONG DRESS"
+ },
+ {
+  "id": "longtee_05",
+  "shape": "longtee",
+  "name": "목폴라 반팔 롱드레스(카멜)",
+  "tex": "longtee_05.jpg",
+  "heels": [
+   "kal_heels.jpg",
+   "kal_heels_black.jpg",
+   "kal_heels_red.jpg",
+   "kal_heels_nude.jpg"
+  ],
+  "en": "LONG DRESS"
+ },
+ {
+  "id": "longtee_06",
+  "shape": "longtee",
+  "name": "목폴라 반팔 롱드레스(초콜릿)",
+  "tex": "longtee_06.jpg",
+  "heels": [
+   "kal_heels.jpg",
+   "kal_heels_black.jpg",
+   "kal_heels_red.jpg",
+   "kal_heels_nude.jpg"
+  ],
+  "en": "LONG DRESS"
+ },
+ {
+  "id": "longtee_07",
+  "shape": "longtee",
+  "name": "목폴라 반팔 롱드레스(올리브 카키)",
+  "tex": "longtee_07.jpg",
+  "heels": [
+   "kal_heels.jpg",
+   "kal_heels_black.jpg",
+   "kal_heels_red.jpg",
+   "kal_heels_nude.jpg"
+  ],
+  "en": "LONG DRESS"
+ },
+ {
+  "id": "longtee_08",
+  "shape": "longtee",
+  "name": "목폴라 반팔 롱드레스(세이지)",
+  "tex": "longtee_08.jpg",
+  "heels": [
+   "kal_heels.jpg",
+   "kal_heels_black.jpg",
+   "kal_heels_red.jpg",
+   "kal_heels_nude.jpg"
+  ],
+  "en": "LONG DRESS"
+ },
+ {
+  "id": "longtee_09",
+  "shape": "longtee",
+  "name": "목폴라 반팔 롱드레스(더스티 블루)",
+  "tex": "longtee_09.jpg",
+  "heels": [
+   "kal_heels.jpg",
+   "kal_heels_black.jpg",
+   "kal_heels_red.jpg",
+   "kal_heels_nude.jpg"
+  ],
+  "en": "LONG DRESS"
+ },
+ {
+  "id": "bunny_01",
+  "shape": "bunny",
+  "name": "바니걸(블랙)",
+  "tex": "bunny_01.png",
+  "casinoOnly": true,
+  "en": "BUNNY"
+ },
+ {
+  "id": "bunny_02",
+  "shape": "bunny",
+  "name": "바니걸(화이트)",
+  "tex": "bunny_02.png",
+  "casinoOnly": true,
+  "en": "BUNNY"
+ },
+ {
+  "id": "kal_01",
+  "shape": "kal",
+  "name": "승무원 유니폼(청자·아이보리)",
+  "tex": "kal_01.jpg",
+  "heels": [
+   "kal_heels.jpg"
+  ],
+  "en": "FLIGHT ATTENDANT"
+ },
+ {
+  "id": "kal_02",
+  "shape": "kal",
+  "name": "승무원 유니폼(블랙·빨강 스카프)",
+  "tex": "kal_02.jpg",
+  "heels": [
+   "kal_heels.jpg",
+   "kal_heels_black.jpg",
+   "kal_heels_red.jpg",
+   "kal_heels_nude.jpg"
+  ],
+  "en": "FLIGHT ATTENDANT"
+ },
+ {
+  "id": "kal_03",
+  "shape": "kal",
+  "name": "승무원 유니폼(회색·하늘 스카프)",
+  "tex": "kal_03.jpg",
+  "heels": [
+   "kal_heels.jpg",
+   "kal_heels_black.jpg",
+   "kal_heels_red.jpg",
+   "kal_heels_nude.jpg"
+  ],
+  "en": "FLIGHT ATTENDANT"
+ },
+ {
+  "id": "brasuit_01",
+  "shape": "brasuit",
+  "name": "검정 열린 재킷+브라(블러시 핑크)+검정 슬랙스",
+  "tex": "brasuit_01.jpg",
+  "heels": [
+   "kal_heels_black.jpg"
+  ],
+  "en": "JACKET & BRA"
+ },
+ {
+  "id": "brasuit_02",
+  "shape": "brasuit",
+  "name": "검정 열린 재킷+브라(더스티 로즈)+검정 슬랙스",
+  "tex": "brasuit_02.jpg",
+  "heels": [
+   "kal_heels_black.jpg"
+  ],
+  "en": "JACKET & BRA"
+ },
+ {
+  "id": "brasuit_03",
+  "shape": "brasuit",
+  "name": "검정 열린 재킷+브라(미디엄 그레이)+검정 슬랙스",
+  "tex": "brasuit_03.jpg",
+  "heels": [
+   "kal_heels_black.jpg"
+  ],
+  "en": "JACKET & BRA"
+ },
+ {
+  "id": "mh2762",
+  "shape": "mh2762",
+  "name": "E11 드레스 Vestit vintage",
+  "en": "VINTAGE DRESS",
+  "tex": {
+   "mh2762": "mh2762.jpg"
+  },
+  "heels": [
+   "kal_heels.jpg",
+   "kal_heels_black.jpg",
+   "kal_heels_red.jpg",
+   "kal_heels_nude.jpg"
+  ]
+ },
+ {
+  "id": "mh1239",
+  "shape": "mh1239",
+  "name": "C14 제복 starship uniform gold",
+  "en": "STARSHIP UNIFORM",
+  "tex": {
+   "mh1239": "mh1239.jpg"
+  },
+  "heels": [
+   "kal_heels.jpg",
+   "kal_heels_black.jpg",
+   "kal_heels_red.jpg",
+   "kal_heels_nude.jpg"
+  ]
+ },
+{
+  "id": "mh23",
+  "shape": "mh23",
+  "name": "A05 속옷 Crude Female Underwear",
+  "en": "UNDERWEAR",
+  "tex": {
+   "mh23": "mh23.jpg"
+  },
+  "heels": [
+   "kal_heels.jpg",
+   "kal_heels_black.jpg",
+   "kal_heels_red.jpg",
+   "kal_heels_nude.jpg"
+  ],
+  "secret": true
+ },
+ {
+  "id": "mh26",
+  "shape": "mh26",
+  "name": "A06 속옷 Crude Leggings",
+  "en": "LEGGINGS",
+  "tex": {
+   "mh26": "mh26.jpg"
+  },
+  "heels": [
+   "kal_heels.jpg",
+   "kal_heels_black.jpg",
+   "kal_heels_red.jpg",
+   "kal_heels_nude.jpg"
+  ],
+  "secret": true
+ },
+ {
+  "id": "mh27",
+  "shape": "mh27",
+  "name": "A07 바지 Crude Loose Pants",
+  "en": "LOOSE PANTS",
+  "tex": {
+   "mh27": "mh27.jpg"
+  },
+  "heels": [
+   "kal_heels.jpg",
+   "kal_heels_black.jpg",
+   "kal_heels_red.jpg",
+   "kal_heels_nude.jpg"
+  ],
+  "secret": true
+ },
+ {
+  "id": "mh138",
+  "shape": "mh138",
+  "name": "A18 속옷 Stockings 01",
+  "en": "STOCKINGS",
+  "tex": {
+   "mh138": "mh138.png"
+  },
+  "heels": [
+   "kal_heels.jpg",
+   "kal_heels_black.jpg",
+   "kal_heels_red.jpg",
+   "kal_heels_nude.jpg"
+  ],
+  "secret": true
+ },
+ {
+  "id": "mh140",
+  "shape": "mh140",
+  "name": "A20 속옷 Panty String",
+  "en": "STRING PANTY",
+  "tex": {
+   "mh140": "mh140.jpg"
+  },
+  "heels": [
+   "kal_heels.jpg",
+   "kal_heels_black.jpg",
+   "kal_heels_red.jpg",
+   "kal_heels_nude.jpg"
+  ],
+  "secret": true
+ },
+ {
+  "id": "mh246",
+  "shape": "mh246",
+  "name": "B06 상의 Superman Tshirt",
+  "en": "HERO TEE",
+  "tex": {
+   "mh246": "mh246.png"
+  },
+  "heels": [
+   "kal_heels.jpg",
+   "kal_heels_black.jpg",
+   "kal_heels_red.jpg",
+   "kal_heels_nude.jpg"
+  ],
+  "secret": true
+ },
+ {
+  "id": "mh294",
+  "shape": "mh294",
+  "name": "B10 속옷 [LINGERIE] Stockings Black Fishnet Small",
+  "en": "FISHNET STOCKINGS",
+  "tex": {
+   "mh294": "mh294.png"
+  },
+  "heels": [
+   "kal_heels.jpg",
+   "kal_heels_black.jpg",
+   "kal_heels_red.jpg",
+   "kal_heels_nude.jpg"
+  ],
+  "secret": true
+ },
+ {
+  "id": "mh295",
+  "shape": "mh295",
+  "name": "B11 속옷 [LINGERIE] Stockings Black Fishnet Medium",
+  "en": "FISHNET STOCKINGS II",
+  "tex": {
+   "mh295": "mh295.png"
+  },
+  "heels": [
+   "kal_heels.jpg",
+   "kal_heels_black.jpg",
+   "kal_heels_red.jpg",
+   "kal_heels_nude.jpg"
+  ],
+  "secret": true
+ },
+ {
+  "id": "mh338",
+  "shape": "mh338",
+  "name": "B22 속옷 Female panties 01",
+  "en": "PANTIES",
+  "tex": {
+   "mh338": "mh338.jpg"
+  },
+  "heels": [
+   "kal_heels.jpg",
+   "kal_heels_black.jpg",
+   "kal_heels_red.jpg",
+   "kal_heels_nude.jpg"
+  ],
+  "secret": true
+ },
+ {
+  "id": "mh674",
+  "shape": "mh674",
+  "name": "B33 상의 hooded_cardigan",
+  "en": "HOODED CARDIGAN",
+  "tex": {
+   "mh674": "mh674.jpg"
+  },
+  "heels": [
+   "kal_heels.jpg",
+   "kal_heels_black.jpg",
+   "kal_heels_red.jpg",
+   "kal_heels_nude.jpg"
+  ],
+  "secret": true
+ },
+ {
+  "id": "mh3440",
+  "shape": "mh3440",
+  "name": "F19 치마 Wind skirt 1",
+  "en": "WIND SKIRT",
+  "tex": {
+   "mh3440": "mh3440.jpg"
+  },
+  "heels": [
+   "kal_heels.jpg",
+   "kal_heels_black.jpg",
+   "kal_heels_red.jpg",
+   "kal_heels_nude.jpg"
+  ],
+  "secret": true
+ }
+]

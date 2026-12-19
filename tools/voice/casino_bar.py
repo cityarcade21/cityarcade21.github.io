@@ -6,7 +6,7 @@ from kokoro_onnx import Kokoro
 import os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from frag import speak   # 자음 조각(Sh·W...wait) 바로 읽기, frag.py
 html,M,O=sys.argv[1:4];src=open(html,encoding='utf-8').read()
 i=src.index('const DRINKS=[');j=src.index('let barTop=')
-js=src[i:j]+'console.log(JSON.stringify({DRINKS,BAR_HI,TOPICS,BARG,BAR_EXTRA}))'
+js='const CAST={};'+src[i:j]+'console.log(JSON.stringify({DRINKS,BAR_HI,TOPICS,BARG,BAR_EXTRA}))'
 d=json.loads(subprocess.run(['node','-e',js],capture_output=True,text=True,check=True).stdout)
 MIA=[x['s'] for x in d['DRINKS']]+d['BAR_HI']+[t[1] for t in d['TOPICS']]+d['BAR_EXTRA']['mia']
 KAY=[x['k'] for x in d['DRINKS']]+[t[0] for t in d['TOPICS']]+d['BAR_EXTRA']['kay']

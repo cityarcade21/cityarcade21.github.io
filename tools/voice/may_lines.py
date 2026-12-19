@@ -1,5 +1,5 @@
 # 메이파커 대사·목소리(2026-12-18 메이7, Room1009). 설정: 간호사 겸 카지노 딜러(docs/WORLD.md). 목소리 = Kokoro af_heart+af_bella 반반 속도 1.08(사용자 선택 D "밝고 경쾌하게"), 말씨 en-us
-# Room1009 문 앞 대사(LINES 키별) → sfx/maypark/<키>_<번호>.mp3, 가슴 대사 BOOB → room1009/voice/boob_maypark_<번호>.mp3
+# Room1009 문 앞 대사(LINES 키별) → sfx/mayparker/<키>_<번호>.mp3, 가슴 대사 BOOB → room1009/voice/boob_mayparker_<번호>.mp3
 # 실행: <kokoro venv>/bin/python tools/voice/may_lines.py <모델폴더>   (있는 파일은 건너뜀, ffmpeg 필요)
 import sys,os,subprocess
 VOICE=os.environ.get('MAYVOICE','af_heart+af_bella');SPEED=float(os.environ.get('MAYSPEED','1.08'))
@@ -65,8 +65,8 @@ if __name__=='__main__':
     if '+' in v:a,b=v.split('+');v=np.add(k.get_voice_style(a)*.5,k.get_voice_style(b)*.5)
     a,sr=speak(k,t,voice=v,speed=SPEED,lang='en-us');sf.write('/tmp/_m.wav',a,sr)
     subprocess.run(['ffmpeg','-loglevel','error','-y','-i','/tmp/_m.wav','-b:a','64k',f],check=True)
-  os.makedirs('sfx/maypark',exist_ok=True)
+  os.makedirs('sfx/mayparker',exist_ok=True)
   for key,L in R.items():
-    for i,t in enumerate(L):say(t,f'sfx/maypark/{key}_{i}.mp3')
-  for i,t in enumerate(BOOB):say(t,f'room1009/voice/boob_maypark_{i}.mp3')
+    for i,t in enumerate(L):say(t,f'sfx/mayparker/{key}_{i}.mp3')
+  for i,t in enumerate(BOOB):say(t,f'room1009/voice/boob_mayparker_{i}.mp3')
   print('done')
