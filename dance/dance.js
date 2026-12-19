@@ -73,15 +73,25 @@ const DS=['shorts','tee','suit','skirt','gown','longtee','offjk','offpt','halter
 /* 출렁이는 뼈 더하기(2026-12-15 댄스게임5 사용자: 세리나 가슴 뼈 새로 만들기 1번, "엉덩이도 살짝 흔들리기"). 모델 파일은 고치지 않고 불러올 때만:
    SOFT[인물] 가장 튀어나온 자리(apex, 모델 좌표 — 몸·옷 속 살에서 잼)에서 몸 안쪽(n) depth만큼 들어간 곳에 뼈를 두고, 그 둘레 R 안의 점(몸·옷 모두 같은 식이라 옷과 살이 함께 움직임)에
    wmax까지 무게를 줌(가운데에서 멀수록 부드럽게 줄고, 안쪽 반은 안 줌). 케이·베스 가슴은 원래 뼈가 있어 엉덩이만. 흔드는 건 index.html danceJig */
-const SOFT={kay:{butt:[.47,1.27,-1.104]},midori:{butt:[.45,1.08,-1.08]},bess:{butt:[.471,1.121,-1.09]},ember:{butt:[.42,.98,-.94],breast:[.584,4.28,1.681]},maypark:{butt:[.75,1.5,-.95],breast:[.57,4.21,1.84]}},
-  SOFTP={butt:{par:'pelvis',n:[0,0,1],depth:.6,R:1.05,w:.75},breast:{par:'spine_03',n:[0,0,-1],depth:.45,R:.8,w:.85}};
+const SOFT={kay:{butt:1},midori:{butt:1,breast:1},eugene:{butt:1,breast:1},bess:{butt:[.471,1.121,-1.09]},ember:{butt:1,breast:1},maypark:{butt:1,breast:1}},
+  SOFTP={butt:{par:'pelvis',n:[0,0,1],depth:.6,R:1.05,w:.75},breast:{par:'spine_03',n:[0,0,-1],depth:.45,R:.8,w:.85}},
+  SOFTA={butt:{r0:.3,R:.95,w:.7},breast:{r0:.5,R:1.1,w:.9}};   /* 자동 자리일 때 무게: 꼭짓점(apex)에서 r0까지 w 그대로, R까지 부드럽게 0 — 케이 MakeHuman 가슴 뼈 무게(꼭짓점 .5까지 .9, 1.1에서 0)를 본뜸 */
+/* 값 1 = 자리를 그 모델 몸에서 자동으로 찾음(2026-12-20 사용자 "전원 가슴·엉덩이 흔들리는지 체크해서 수정": 메이 몸이 바뀌어 손으로 적은 자리가 가슴에 거의 안 닿았고, 케이·세리나·미도리 엉덩이 자리도 몸 밖으로 어긋나 있었음).
+   보이는 몸(옷 속 살 skin, 없으면 body)에서 가슴은 spine_03 높이 안의 가장 앞 점, 엉덩이는 골반 둘레의 가장 뒤 점 */
+function softApex(k,sg,M){const NO=['eyes','brows','lashes','hair','heels','shoes','glasses','earrings'];for(const bd of [M.meshes.find(m=>m.name==='skin'),M.meshes.find(m=>m.name==='body'),{pos:[].concat(...M.meshes.filter(m=>!NO.includes(m.name)).map(m=>m.pos))}]){const a=bd&&softApex1(k,sg,M,bd);if(a)return a}return null}   /* 옷 속 살(skin)에 그 자리가 없으면(바지 옷은 다리·엉덩이 살을 뺌) 바탕 몸에서, 그래도 없으면(세리나 장교복: 몸이 옷 밑을 잘라 냄) 옷 겉면에서 */
+function softApex1(k,sg,M,bd){const bn=n=>M.bones.find(b=>b.name===n);let best=null,bv=-1e9;
+  if(k==='breast'){const s3=bn('spine_03');for(const p of bd.pos){const x=p[0]*sg;if(x<.25||x>1.3||p[1]<s3.head[1]+.3||p[1]>s3.tail[1])continue;if(p[2]>bv){bv=p[2];best=p}}}
+  else{const pv=bn('pelvis');for(const p of bd.pos){const x=p[0]*sg;if(x<.2||x>1.1||p[1]<pv.head[1]-.9||p[1]>pv.head[1]+.5)continue;if(-p[2]>bv){bv=-p[2];best=p}}}
+  return best&&best.slice()}
 function softBones(id,M){const S=SOFT[id],out=[];if(!S)return out;let bones=M.bones.slice();
-  for(const k in S)for(const sg of [1,-1]){const name=k+'_'+(sg>0?'l':'r');if(bones.some(b=>b.name===name))continue;const q=SOFTP[k],a=[sg*S[k][0],S[k][1],S[k][2]],c=a.map((v,i)=>v+q.n[i]*q.depth);
-    bones.push({name,parent:q.par,head:c,tail:a});out.push({i:bones.length-1,a,c,n:q.n,R:q.R,w:q.w})}
+  for(const k in S)for(const sg of [1,-1]){const name=k+'_'+(sg>0?'l':'r');if(bones.some(b=>b.name===name))continue;const q=SOFTP[k],a=S[k]===1?softApex(k,sg,M):[sg*S[k][0],S[k][1],S[k][2]];if(!a)continue;const c=a.map((v,i)=>v+q.n[i]*q.depth);
+    bones.push({name,parent:q.par,head:c,tail:a});out.push(Object.assign({i:bones.length-1,a,c,n:q.n,R:q.R,w:q.w,sg},S[k]===1?{A:SOFTA[k]}:{}))}
   M.bones=bones;return out}
 function softSkin(m,SB){if(!SB.length)return [m.skinIndex,m.skinWeight];const SI=Uint16Array.from(m.skinIndex),SW=Float32Array.from(m.skinWeight),P=m.pos;
-  for(let v=0;v<P.length;v++){const p=P[v];for(const b of SB){const dx=p[0]-b.c[0],dy=p[1]-b.c[1],dz=p[2]-b.c[2],d=Math.hypot(dx,dy,dz);if(d>=b.R)continue;
-      const out=-(dx*b.n[0]+dy*b.n[1]+dz*b.n[2]);if(out<-.1)continue;let x=1-d/b.R;x=x*x*(3-2*x)*Math.min(1,(out+.1)/.3);const w=b.w*x;if(w<.01)continue;
+  for(let v=0;v<P.length;v++){const p=P[v];for(const b of SB){const dx=p[0]-b.c[0],dy=p[1]-b.c[1],dz=p[2]-b.c[2];let w;
+      const out=-(dx*b.n[0]+dy*b.n[1]+dz*b.n[2]);if(out<-.1)continue;
+      if(b.A){if(p[0]*b.sg<0)continue;const da=Math.hypot(p[0]-b.a[0],p[1]-b.a[1],p[2]-b.a[2]);if(da>=b.A.R)continue;let x=da<=b.A.r0?1:1-(da-b.A.r0)/(b.A.R-b.A.r0);x=x*x*(3-2*x)*Math.min(1,(out+.1)/.3)*Math.min(1,p[0]*b.sg/.15);w=b.A.w*x}
+      else{const d=Math.hypot(dx,dy,dz);if(d>=b.R)continue;let x=1-d/b.R;x=x*x*(3-2*x)*Math.min(1,(out+.1)/.3);w=b.w*x}if(w<.01)continue;
       const o=4*v;let k=0;for(let j=1;j<4;j++)if(SW[o+j]<SW[o+k])k=j;const fr=SW[o+k],rest=1-fr;for(let j=0;j<4;j++)if(j!==k)SW[o+j]=rest>1e-6?SW[o+j]*(1-w)/rest:(1-w)/3;SI[o+k]=b.i;SW[o+k]=w}}
   return [SI,SW]}
 function load(id,file,fit){const BARE=!!(fit&&fit.bare);if(BARE&&!fit.shape)fit=null;   /* shape가 있으면(케이·세리나 mh140) 그 옷의 skin(옷 밑 몸)만 씀 */   /* BODY 모드(2026-12-19 사용자 요청): 옷·신발 메시를 빼고 맨몸으로 */
