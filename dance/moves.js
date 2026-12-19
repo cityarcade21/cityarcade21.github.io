@@ -5,6 +5,9 @@
 (function(){
 const T=THREE,D=Math.PI/180,X=new T.Vector3(1,0,0),Y=new T.Vector3(0,1,0),Z=new T.Vector3(0,0,1);
 const qa=new T.Quaternion(),qb=new T.Quaternion(),qc=new T.Quaternion(),qd=new T.Quaternion(),va=new T.Vector3(),vb=new T.Vector3(),vc=new T.Vector3();
+/* 두 손 위(up2) 쇄골 자동 올림: 엉덩이 춤 손 UP·BOTH UP과 같은 값(hips.js, 감독11·신체오류수정1 AUTOCL). 빠지면 팔을 들 때 어깨가 처지고 겨드랑이가 꺼짐(2026-12-19 미도리댄스게임1, 어깨털기 F) */
+function clUp(K,e){if(window.AUTOCL===0||!K.B.clavicle_l)return;const AC=window.AUTOCL||[-30,.35,28],el=Math.asin(.9/Math.hypot(.3,.9,.15))/D,cc=Math.max(0,Math.min(AC[2],(el-AC[0])*AC[1]))*e*(window.CLS??1)*D;
+  K.B.clavicle_l.quaternion.multiply(qd.setFromAxisAngle(Z,cc));K.B.clavicle_r.quaternion.multiply(qd.setFromAxisAngle(Z,-cc));K.root.updateMatrixWorld(true)}
 const sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x),cl=(v,a,b)=>v<a?a:v>b?b:v,S=Math.sin,C=Math.cos,PI2=Math.PI*2;
 function rest(K){if(K.mv)return K.mv;const B=K.B,m={pz:B.pelvis.position.z,A:{}},L=n=>B[n].position.length();
   for(const s of ['l','r'])m.A[s]=new T.Vector3(K.px,K.py,m.pz).add(B['thigh_'+s].position).add(B['calf_'+s].position).add(B['foot_'+s].position);
@@ -67,7 +70,7 @@ function circle(K,t,P,v,e){const c=CIRC[v]||CIRC.A,q=k=>P[k]==null?.5:P[k],lp=(a
   const x=R*S(ph),z=F*((1-ei)*C(ph)+ei*S(2*ph)*.8);
   const bob=lp(0,.35,kk)*Math.abs(S(u*c.per*Math.PI))*e,sq=lp(.2,1.8,q('drop'))*e,tw=lp(0,.18,q('twist'))*S(ph+.6)*e;
   torso(K,{x,y:-(sq+bob),z,pt:-.5*z,rl:-.12*x,tw},[{x:x*.45,z:z*.4},{x:x*.12,z:z*.08},{x:0,z:0},{}],{p:0,y:-tw*.5,r:.05*x},{y:-tw*.8});legs(K);
-  if(c.arms==='up2'){for(const s of ['l','r']){const g=s==='l'?1:-1;A(K,s,[.3*g,.9,.15],[-.55*g,.95,.2],e);curl(K,s,20)}}
+  if(c.arms==='up2'){clUp(K,e);for(const s of ['l','r']){const g=s==='l'?1:-1;A(K,s,[.3*g,.9,.15],[-.55*g,.95,.2],e);curl(K,s,20)}}
   else if(c.arms==='open'){for(const s of ['l','r']){const g=s==='l'?1:-1;A(K,s,[.95*g,-.25,.25],[.75*g,.35,.55],e);curl(K,s,25)}}
   else if(c.hand){for(const sd of ['l','r'])handTo(K,sd,c.hand,e)}else relax(K,.05)}
 /* ── 어깨 털기: 어깨(가슴)를 앞뒤로 번갈아 빠르게. n 박마다 털기 수, a 세기, ln 숙임, dip 내려갔다 올라옴(박 수), open 팔 벌림 */
@@ -89,7 +92,7 @@ function shimmy(K,t,P,v,e){const c=SHIM[v]||SHIM.A,q=k=>P[k]==null?.5:P[k],lp=(a
   if(c.open){const k=P.op??.5,mx=(a0,a1,a2)=>a0.map((x,i)=>k<.5?x+(a1[i]-x)*k*2:a1[i]+(a2[i]-a1[i])*(k-.5)*2);   // op 0 팔 내려 살짝 벌림 · .5 예전(어깨 아래로 벌림) · 1 어깨 높이로 활짝(2026-12-16 댄스게임12 사용자 "팔오픈정도도 랜덤")
     for(const s of ['l','r']){const g=s==='l'?1:-1;A(K,s,mx([.45*g,-.85,.3],[.95*g,-.25,.25],[.97*g,.12,.2]),mx([.2*g,-.45,.85],[.75*g,.35,.55],[.85*g,.5,.15]),e);curl(K,s,25)}}
   else if(c.hand){for(const sd of ['l','r'])handTo(K,sd,c.hand,e)}
-  else if(c.up2){for(const s of ['l','r']){const g=s==='l'?1:-1;A(K,s,[.3*g,.9,.15],[-.55*g,.95,.2],e);curl(K,s,20)}}
+  else if(c.up2){clUp(K,e);for(const s of ['l','r']){const g=s==='l'?1:-1;A(K,s,[.3*g,.9,.15],[-.55*g,.95,.2],e);curl(K,s,20)}}
   else relax(K,.15)}
 /* ── 스텝 터치: 옆으로 한 발 디디고 다른 발을 붙임(두 박에 한 쪽). w 걸음 폭, arms 'clap'|'swing'|'point'|'relax', bo 무릎 튕김 */
 const STEP={A:{w:1.1,arms:'clap',bo:.35},B:{w:1.2,arms:'swing',bo:.35},C:{w:1.1,arms:'point',bo:.35},D:{w:.9,arms:'relax',bo:.8}};
