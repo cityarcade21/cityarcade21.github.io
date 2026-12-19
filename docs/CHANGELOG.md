@@ -1815,3 +1815,4 @@
 - 배포 0.590: 미도리댄스게임1 epic-maxwell 32936d9f (어깨털기·골반 돌리기 두 손 위 쇄골 자동 올림 clUp) + 시티세계관2 world-cleanup bef9bf13 (odin→oldking·maypark→mayparker 파일·코드 이름, WORLD.md 정리, CASTING.md)
 - 배포 0.591: Room1009 등장 케이·메이·미도리 각 1/3(사용자 캐스팅, docs/CASTING.md, 캐스팅 세션에서 바로 배포)
 - 2026-12-20 시티세계관2: 케이 돈 이야기 대사 13줄을 친구 돕기로 바꿈(index.html LINES·docs/KAY_LINES.md, 목소리 sfx/kay 13개 새로, 발음 확인함)
+- 배포 0.592: 시티세계관2 world-cleanup 47427eed (케이 대사 13줄 돈 이야기→친구 돕기·목소리 13개, HANDOFF 이름 맞춤, 규칙 한 줄)
