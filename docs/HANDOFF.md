@@ -5,6 +5,10 @@
 
 
 
+## 게임 캐스팅 (2026-12-20 06:25)
+- 사용자가 게임별 출연 인물을 정함 → `docs/CASTING.md`(본게임 9명, 댄스 케이·세리나·메이·미도리·유진, 룸1009 케이·메이·미도리, 카지노 케이 뺀 전원)
+- **배포 기다림**: 브랜치 `claude/casting-room1009` 커밋 9dd82ac — Room1009 무작위 등장을 케이·메이·미도리 각 1/3로(베스·세리나·유진은 ?char=로만). 시티배포2가 합쳐 배포하고 실제 주소 확인
+
 ## 댄스게임작업2 → 댄스게임작업3 (2026-12-20 05시, 사용자 "댄게작3세션열고 이어서")
 - 브랜치 `claude/dance-auto-1797600888`(main 합침 뒤 이 인수인계 커밋). 배포됨: 메뉴 2줄·BODY 버튼·자리 교체·미도리 옷(0.582 등). **배포 요청 안 한 것**: Room1009 미도리 승무원 모델 목 손질(chars/midori/kal_game.json, tools/midori_kal_neck_game.py)·페이블36 미도리 목 C 합침(시티배포2에 0ce06a154로 요청은 보냄 — 반영 여부 `git fetch` 후 CHANGELOG로 확인), 아래 가슴 흔들림
 - **가슴 흔들림**: 실제 쓰는 함수는 dance/index.html `danceJig`·`JG`(dance.js pose의 bj는 안 쓰임). 사용자 후보 A 적용: K170·C9·max.3·g1(예전 C7·g.5). 시험 `?jg=K,C,max,g`. 케이 hero_game.json에 breast_l/r 뼈가 두 벌(옷은 앞 것에 묶임)이라 dance.js build에서 같은 이름은 첫 번째를 쓰게 고침 → 그동안 케이 가슴이 안 흔들렸음
@@ -1030,6 +1034,7 @@
 - `docs/cities/<도시>.md`: 도시별 작업 상태. paris, seoul, patagonia(파타고니아, 게임 안 이름 Patagonia, 실제 마을 엘 찰텐. 2026-12-04 이름 바꿈), vik(비크), valley(모뉴먼트 밸리, 게임 안 이름 Valley Road. "Monument Valley"는 같은 이름 모바일 게임의 미국 상표라 화면에 쓰지 않음), lofoten(+`docs/LOFOTEN.md`), bangkok(방콕 수쿰윗, BETA), kathmandu(카트만두 옛 시가지, 2026-12-04 시작, 2026-12-05부터 BETA), jamsil(잠실 석촌호수, 2026-12-05 시작·BETA 공개), lille(릴 대학가 빌뇌브다스크, 2026-12-09 시작·BETA 공개). 맨해튼은 `docs/game.md`
 - `docs/CODEMAP.md`: index.html 구역 목차와 찾는 법
 - `docs/KAY_LINES.md`: Kay 대사 목록과 규칙
+- `docs/CASTING.md`: 게임 캐스팅 — 본게임·댄스·Room1009·카지노에 누가 어떤 역할로 나오는지. 인물을 넣고 빼거나 고칠 때 먼저 읽기(2026-12-20)
 - `docs/WORLD.md`: 세계관 파일 하나(세계관 한 줄·악당 더 핸드·인물 9명의 나이·국적·결핍·사는 곳·취향·관계 상성·무기·러브라인). 대사·장면·이야기를 쓸 때 참고(2026-12-13 사용자 정리)
 - `docs/tools.md`: tools 폴더 스크립트 주의 사항
 - `docs/STATS.md`: 플레이어 데이터(처음 시작할 때 닉네임 필수·국가·연령대 선택, 플레이 기록)를 구글 시트에 쌓고 관리자 페이지(/admin/)에서 본다. `stats-config.js`, `admin/`, `tools/stats/Code.gs`. 많아지면 파이어베이스로 옮김(2026-12-03~04 사용자 승인)
