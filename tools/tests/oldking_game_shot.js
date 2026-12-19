@@ -1,4 +1,4 @@
-// 올드킹 게임 연결 확인(2026-12-13 킹2, bess_game_shot.js 변형): 고르기 카드 + 운전석 + 걷기(멈춤·걷기·달리기). 서버 8802. node tools/tests/odin_game_shot.js <접두어>
+// 올드킹 게임 연결 확인(2026-12-13 킹2, bess_game_shot.js 변형): 고르기 카드 + 운전석 + 걷기(멈춤·걷기·달리기). 서버 8802. node tools/tests/oldking_game_shot.js <접두어>
 const {chromium}=require('playwright');const [,,OUT]=process.argv;
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const errs=[];
  const mk=async ls=>{const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,hasTouch:true,isMobile:true});const p=await ctx.newPage();
@@ -6,10 +6,10 @@ const {chromium}=require('playwright');const [,,OUT]=process.argv;
   if(ls)await p.addInitScript(v=>{try{localStorage.setItem('ca-player',v)}catch(e){}},ls);return p};
  // 1 고르기 카드(처음 온 사람)
  let p=await mk(null);await p.goto('http://127.0.0.1:8802/?city=manhattan');await p.waitForSelector('#tapStart',{state:'visible',timeout:60000});await p.click('#tapStart');
- await p.waitForSelector('#chPanel',{state:'visible',timeout:20000});for(let k=0;k<4&&!(await p.isVisible('#chList button[data-id=odin]'));k++){await p.click('#chNext');await p.waitForTimeout(300)}await p.click('#chList button[data-id=odin]');
+ await p.waitForSelector('#chPanel',{state:'visible',timeout:20000});for(let k=0;k<4&&!(await p.isVisible('#chList button[data-id=oldking]'));k++){await p.click('#chNext');await p.waitForTimeout(300)}await p.click('#chList button[data-id=oldking]');
  await p.waitForFunction(()=>document.querySelectorAll('#chList canvas').length>=2,null,{timeout:90000}).catch(()=>errs.push('캔버스 4개 안 됨'));await p.waitForTimeout(800);await p.screenshot({path:OUT+'_card.png'});
  // 2 운전석·걷기
- p=await mk(JSON.stringify({char:'odin',pid:'qa0',name:'ClaudeTest',sent:1}));
+ p=await mk(JSON.stringify({char:'oldking',pid:'qa0',name:'ClaudeTest',sent:1}));
  await p.goto('http://127.0.0.1:8802/?city=manhattan&hour=14&wx=clear&kay=1');
  await p.waitForSelector('#tapStart',{state:'visible',timeout:60000}).catch(()=>{});await p.click('#tapStart').catch(()=>{});await p.waitForTimeout(800);await p.click('#start').catch(()=>{});
  await p.waitForFunction(()=>{const L=document.querySelector('#loading');return !L||L.hidden},null,{timeout:90000,polling:100}).catch(()=>{});await p.waitForTimeout(4000);

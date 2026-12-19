@@ -1,4 +1,4 @@
-# 옷 입은 모델에서만 꼭지 끝 평평하게(2026-12-17 어려운 일 25, 메이파커 셔츠 겉으로 꼭지가 비침): python3 -I maypark/nipflat.py <모델.json> <출력.json>
+# 옷 입은 모델에서만 꼭지 끝 평평하게(2026-12-17 어려운 일 25, 메이파커 셔츠 겉으로 꼭지가 비침): python3 -I mayparker/nipflat.py <모델.json> <출력.json>
 # 브라를 입은 것처럼 꼭지 둘레(NR, 0.1m 단위) 살을 둘레 매끈한 면으로 당김. 맨몸 모델(nude.sh)에는 쓰지 않음. 꼭지는 피부 그림 자리(UV)로 찾음(nipshift.py와 같음)
 import json,sys,os,numpy as np
 NR=float(os.environ.get('NR',.6));IT=int(os.environ.get('IT',40))
