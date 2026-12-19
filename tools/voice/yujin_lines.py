@@ -1,9 +1,9 @@
 # 유진 대사·목소리(2026-12-19 룸1009호14, Room1009). 설정: 22세 주연급 여배우, 말투 D "지친 촬영 끝 배우"(사용자 선택).
-# 목소리 = 환경변수 YJVOICE·YJSPEED(사용자가 후보 중 고른 값으로 아래 기본값을 바꿀 것). 말씨 en-us
+# 목소리 = Kokoro af_aoede 속도 0.95(사용자 선택 A). 말씨 en-us
 # Room1009 문 앞 대사(LINES 키별) → sfx/yujin/<키>_<번호>.mp3, 가슴 대사 BOOB → room1009/voice/boob_yujin_<번호>.mp3
 # 실행: <kokoro venv>/bin/python tools/voice/yujin_lines.py <모델폴더>   (있는 파일은 건너뜀, ffmpeg 필요)
 import sys,os,subprocess
-VOICE=os.environ.get('YJVOICE','af_nicole');SPEED=float(os.environ.get('YJSPEED','1.0'))
+VOICE=os.environ.get('YJVOICE','af_aoede');SPEED=float(os.environ.get('YJSPEED','0.95'))
 R={
  "word": [
   "Fourteen hours on set. Make it worth it.",

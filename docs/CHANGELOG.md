@@ -1780,3 +1780,4 @@
 - 배포 0.579: 짧은 휴대폰(세로, 높이 720px 이하) 바카라 안내 글씨 더 작게·위로(casino/index.html max-height:720px 줄), 딜러 머리와 띄움
 - 2026-12-18 룸1009호14: 케이 하이힐 옷 20벌 진짜 발(bodyFeet) — 하이힐 자세 구두 윗선 기준 덮임(tools/heel_feet_cover.js TOP=0.15,0.06 → heel_feet_cover.json), 구두 앞당겨 그리기(index.html·dance.js·casino/kay.js). 남은 흠: 옆에서 뒤꿈치 쪽 톱니, offknit 사진 도구에서 안 불러짐(작업 전부터)
 - 2026-12-19 룸1009호14: Room1009 케이 수건·비키니(halter)는 가슴·엉덩이 동작 빼기, 케이 목폴라 가슴 모션 끌어올리기(COPN.turtleneck, 미도리 목폴라 값)
+- 2026-12-19 룸1009호14: Room1009 유진 대사·목소리(말투 D 지친 촬영 끝 배우, Kokoro af_aoede 0.95, tools/voice/yujin_lines.py → sfx/yujin/·room1009/voice/boob_yujin_*), 유진도 가슴·엉덩이 동작
