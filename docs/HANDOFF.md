@@ -4,6 +4,16 @@
 2026-12-04에 사용량을 줄이려고 짧게 나눴습니다. **이 문서만 읽고 시작하고, 아래 "주제별 문서"는 그 주제를 고칠 때만 읽습니다.**
 
 
+## 룸1009호14 → 룸1009호15 (2026-12-19 11:30, 대화가 길어져 넘김)
+- 브랜치 claude/great-davinci-okohbx. 배포 요청 보냄(시티배포2): ea30e8c0(케이 하이힐 진짜 발), 3d03e3dc(수건·비키니 가슴·엉덩이 빼기, 케이 목폴라 끌어올리기, 유진 Room1009 대사·목소리 af_aoede, yujin→eugene 이름 전부). **실제 주소 확인 남음**(git fetch origin main 후 CHANGELOG, cityarcade21.com/room1009/?dbg&char=eugene&kind=word, /dance/ EUGENE)
+- 하이힐 발 남은 흠: 옆에서 뒤꿈치 쪽 톱니(tools/heel_feet_cover.js TOP=0.15,0.06, 사진 tools/heel_feet_shot.js)
+- **할 일(사용자 선택 "1 2 3", 3은 "바지는 내려서 엉덩이 보이도록")** — Room1009 가슴(GEST.boob)·엉덩이 내밀기(GEST.bshow) 전체 사진(38벌)에서 본 것:
+  1. 재킷 벌릴 때 안 셔츠가 찢긴 조각처럼 보임: 베스 정장, 세리나 제복, 미도리 승무원(kal)·정장(msuit)·제복(officer), 케이 정장(suit)·KAL
+  2. 가슴이 안 보이는 옷 → 벌리거나 끌어올려 보이게: 케이 슬립·칵테일·롱티·버니·mh1239·mh3239(재킷만 벌어지는 케이 정장·제복·브라수트, 미도리 브라수트도 안 셔츠·브라까지)
+  3. 엉덩이가 안 보이는 바지·긴 옷 → 바지(치마)를 내려 엉덩이 보이게: 케이 목폴라(청바지)·정장·제복·롱티·버니·브라수트·mh3239, 미도리 브라수트·목폴라·정장·제복, 세리나 제복, 베스 롱티(밑단 찢김도). 미도리 승무원 엉덩이 장면에 하늘색 윗옷이 보임
+- 사진 찍기: 서버 `python3 -m http.server 8811 --bind 127.0.0.1` 후 `GW=bshow T=3000 node tools/room1009/boob_shot.js <out.png> "kind=word&g=bshow&outfit=<케이옷id>"`(가슴은 GW 없이 T=3500 g=boob, 다른 인물 char=bess&fit=suit 등). 끌어올리기 설정 room1009/index.html COPN(케이)·COPN1(한 벌 모델 인물), 치마 걷기 SKL·SKL1, 엉덩이 내밀기 GEST.bshow
+- 확률(코드 확인): 노크당 가슴 14.6%, 엉덩이 11.0%(유진 포함 5명 같음, 베스 드레스는 엉덩이 대신 가슴)
+
 ## 유진 영어 이름 yujin → eugene (2026-12-19 룸1009호14, 사용자 "전부다 eugene")
 - 폴더·파일·코드·주소·화면 글자 모두 바꿈(chars/eugene, sfx/eugene, tools/characters/makehuman/eugene, tools/eugene_*.py, ?char=eugene). 유진 작업 브랜치(예전 yujin 경로)를 합칠 때는 경로를 eugene으로 옮겨 합칠 것
 - Room1009 유진 대사·목소리 넣음(말투 D, af_aoede, tools/voice/eugene_lines.py)
