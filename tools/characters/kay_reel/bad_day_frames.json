@@ -1,0 +1,157 @@
+[
+ {
+  "label": "도입 · B11 걱정",
+  "face": "B11",
+  "open": 0.4,
+  "style": "n",
+  "en": [
+   "She texts",
+   "*“I had a bad day.”*"
+  ],
+  "ko": [
+   "그녀가 \"오늘 힘들었어\"라고 보내요"
+  ],
+  "zoom": 0.55,
+  "fy": 0.28
+ },
+ {
+  "label": "도입 · A10 집중",
+  "face": "A10",
+  "open": 0.45,
+  "style": "n",
+  "en": [
+   "Your reply decides",
+   "if she feels *heard*"
+  ],
+  "ko": [
+   "당신 답장에 달렸어요, 위로받을지"
+  ],
+  "zoom": 0.55,
+  "fy": 0.28
+ },
+ {
+  "label": "도입 · A11 한쪽 눈썹",
+  "face": "A11",
+  "open": 0.3,
+  "style": "n",
+  "en": [
+   "or if she texts",
+   "*someone else*"
+  ],
+  "ko": [
+   "아니면 다른 사람에게 연락할지"
+  ],
+  "zoom": 0.55,
+  "fy": 0.28
+ },
+ {
+  "label": "흔한 답 · B19 시큰둥",
+  "face": "B19",
+  "open": 0.4,
+  "style": "n",
+  "en": [
+   "Most men reply",
+   "*“Oh no, what happened?”*"
+  ],
+  "ko": [
+   "대부분 남자는 \"헐, 무슨 일인데?\""
+  ],
+  "zoom": 0.55,
+  "fy": 0.28
+ },
+ {
+  "label": "#1 · A07 옅은 미소",
+  "face": "A07",
+  "open": 0.45,
+  "style": "q",
+  "num": "#1",
+  "en": [
+   "“Come here, tell",
+   "me everything"
+  ],
+  "ko": [
+   "“이리 와, 다 말해 봐"
+  ],
+  "zoom": 0.55,
+  "fy": 0.28
+ },
+ {
+  "label": "#1 이유 · A19 웃음",
+  "face": "A19",
+  "open": 0.4,
+  "style": "n",
+  "en": [
+   "it's warm",
+   "and *funny*"
+  ],
+  "ko": [
+   "따뜻하고 재밌어요"
+  ],
+  "zoom": 0.55,
+  "fy": 0.28
+ },
+ {
+  "label": "#2 · A09 다정함",
+  "face": "A09",
+  "open": 0.4,
+  "style": "q",
+  "num": "#2",
+  "en": [
+   "“Sounds rough.",
+   "Want to talk about it?”"
+  ],
+  "ko": [
+   "“힘들었겠다. 얘기할래?”"
+  ],
+  "zoom": 0.55,
+  "fy": 0.28
+ },
+ {
+  "label": "#3 · A04 미소",
+  "face": "A04",
+  "open": 0.4,
+  "style": "q",
+  "num": "#3",
+  "en": [
+   "“I'm calling you in",
+   "five minutes. Pick up.”"
+  ],
+  "ko": [
+   "“5분 뒤에 전화할게. 받아.”"
+  ],
+  "zoom": 0.55,
+  "fy": 0.28
+ },
+ {
+  "label": "#4 · B15 장난",
+  "face": "B15",
+  "open": 0.45,
+  "style": "q",
+  "num": "#4",
+  "en": [
+   "“Ugh. Who do I",
+   "need to fight?”"
+  ],
+  "ko": [
+   "“아 진짜, 누구랑 싸우면 돼?”"
+  ],
+  "zoom": 0.55,
+  "fy": 0.28
+ },
+ {
+  "label": "끝 · B20 으쓱 웃음",
+  "face": "B20",
+  "open": 0.3,
+  "style": "n",
+  "en": [
+   "Which one would",
+   "you send? Comment",
+   "*1, 2, 3* or *4*"
+  ],
+  "ko": [
+   "어떤 걸 보낼래요? 댓글로 1~4"
+  ],
+  "zoom": 0.55,
+  "fy": 0.28
+ }
+]
