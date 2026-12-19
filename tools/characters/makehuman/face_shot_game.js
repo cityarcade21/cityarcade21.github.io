@@ -7,6 +7,7 @@ const [,,OUT,...MODELS]=process.argv;const ID=process.env.ID||'midori',FILE=proc
  for(const M of MODELS){const p=await b.newPage({viewport:{width:300,height:360},deviceScaleFactor:1});p.on('pageerror',e=>console.log('ERR',e.message));
   await p.route('**/chars/'+ID+'/'+FILE,r=>r.fulfill({body:fs.readFileSync(M),contentType:'application/json'}));
   for(const [k,f] of [['HAIR','hair.png'],['BROWS','brows.png']])if(process.env[k])await p.route('**/chars/'+ID+'/'+f,r=>r.fulfill({body:fs.readFileSync(process.env[k]),contentType:'image/png'}));
+  if(process.env.TEXDIR){const td=path.join(process.env.TEXDIR,path.basename(M,'.json'));for(const f of ['body.jpg','eyes.png','brows.png','lashes.png'])if(fs.existsSync(path.join(td,f)))await p.route('**/chars/'+ID+'/'+f,r=>r.fulfill({body:fs.readFileSync(path.join(td,f)),contentType:f.endsWith('jpg')?'image/jpeg':'image/png'}))}   // TEXDIR=<폴더>: <폴더>/<모델 이름>/body.jpg·eyes.png·brows.png·lashes.png (face18_tex.py)
   const ey=process.env.EYESDIR&&path.join(process.env.EYESDIR,path.basename(M,'.json')+'.png');if(ey&&fs.existsSync(ey))await p.route('**/chars/'+ID+'/eyes.png',r=>r.fulfill({body:fs.readFileSync(ey),contentType:'image/png'}));
   await p.addInitScript(s=>{window.__scene=s},{title:'',nofloor:true,props:[],cam:{x:0,y:9,z:45,lx:0,ly:8,lz:0,fov:30},people:[{id:ID,x:0,z:0,yaw:0}]});
   await p.goto('http://127.0.0.1:8811/tools/characters/group_photo.html');await p.waitForFunction(()=>document.title!=='',null,{timeout:240000});

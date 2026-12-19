@@ -138,7 +138,7 @@ for i,yy in enumerate(yb):
     m=(np.abs(GP[:,1]-yy)<.06)&(np.abs(O[:,0])>.15)&(GP[:,2]>-.2)
     if m.sum()>8:rx[i]=np.clip(np.median(np.abs(GP[m,0])/np.abs(O[m,0])),.8,1.1)
 for _ in range(3):rx[1:-1]=(rx[:-2]+rx[1:-1]+rx[2:])/3
-NEW[:,0]*=np.interp(NEW[:,1],yb,rx);print('폭 비율',np.round(rx[::4],3))
+if not os.environ.get('FACE18'):NEW[:,0]*=np.interp(NEW[:,1],yb,rx);print('폭 비율',np.round(rx[::4],3))   # FACE18(새 인물 후보)에는 안 씌움: 미도리 윤곽이 남아 '미도리 얼굴'로 보임(2026-12-20 페이블36)
 y=GP[:,1];w=(sm((y-5.8)/.4)*sm((GP[:,2]-.15)/.35))[:,None]   # 얼굴 앞쪽만(옆머리·귀·뒷머리 자리는 그대로 → 머리카락이 그대로 맞음)
 P=GP*(1-w)+NEW*w;Dl=P-GP;ch=np.abs(Dl).sum(1)>1e-6
 print('크기',np.round(s,4),'바뀐 점',ch.sum(),'최대 이동',round(np.abs(Dl).max(),3))
@@ -158,6 +158,11 @@ for nm in('eyes','brows','lashes','hair'):
             r=np.where((np.linalg.norm(GP-c0,axis=1)<.28)&(GP[:,2]>c0[2]-.05))[0]   # 눈 둘레 살 점: 눈 구멍 크기 비율만큼 눈알 크기도
             k_=np.linalg.norm(P[r]-c1,axis=1).mean()/np.linalg.norm(GP[r]-c0,axis=1).mean()
             Q2[o]=c1+(Q[o]-c0)*k_;print('눈 크기',sg,round(k_,3))
+    if nm=='brows' and os.environ.get('FACE18') and _F.get('look',{}).get('geo'):   # 눈썹 모양(굵기 배수, 바깥 기울기, 올림, 길이 배수): 18명마다 다르게
+        gt,gs,gl,gn=_F['look']['geo']
+        for sg in(1,-1):
+            o=Q[:,0]*sg>0;c=Q2[o].mean(0);dx=(Q2[o,0]-c[0])*sg
+            Q2[o,1]=c[1]+(Q2[o,1]-c[1])*gt+gs*dx+gl;Q2[o,0]=c[0]+dx*gn*sg
     M[nm]['pos']=np.round(Q2,5).tolist() if isinstance(M[nm]['pos'][0],list) else np.round(Q2,5).ravel().tolist()
 d['newface']=CAND
 for m in d['meshes']:
