@@ -53,13 +53,16 @@ window.ClothOpen=(()=>{const TORSO=/^(pelvis|spine_0[123]|clavicle_[lr]|neck_01|
    if(bj>=0){const d=(x-sp[bj*3])*nx+(y-sp[bj*3+1])*ny+(z-sp[bj*3+2])*nz;dep[i]=d;gaps.push(d)}}
   gaps.sort((a,b)=>a-b);const md=gaps.length?gaps[gaps.length>>1]:.05;
   for(let i=0;i<n;i++){const d=(isNaN(dep[i])?md:dep[i])+GAP;for(let q=0;q<3;q++)P[i*3+q]=B[i*3+q]-N[i*3+q]*d}
-  const ix=[];for(let t=0;t<C.idx0.length;t+=3){const a=C.idx0[t],b=C.idx0[t+1],c=C.idx0[t+2];if(Math.min(C.wt[a],C.wt[b],C.wt[c])>0)ix.push(a,b,c)}
+  const ix=[];for(let t=0;t<C.idx0.length;t+=3){const a=C.idx0[t],b=C.idx0[t+1],c=C.idx0[t+2];if(Math.max(C.wt[a],C.wt[b],C.wt[c])>0)ix.push(a,b,c)}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(ix);g.setAttribute('skinIndex',me.geometry.attributes.skinIndex);g.setAttribute('skinWeight',me.geometry.attributes.skinWeight);g.computeVertexNormals();
-  const sm=Array.isArray(sh.material)?sh.material[0]:sh.material,col=new T.Color(1,1,1);
-  try{const im=sm.map&&sm.map.image;if(im&&su){const cv=document.createElement('canvas'),W=cv.width=Math.min(256,im.width),H=cv.height=Math.min(256,im.height),cx=cv.getContext('2d');cx.drawImage(im,0,0,W,H);const D=cx.getImageData(0,0,W,H).data;let r=0,gg=0,bb=0,c=0;
-   for(let i=0;i<sn;i++){if(sp[i*3+2]<.3)continue;const u=su.getX(i),v=su.getY(i),px=Math.min(W-1,Math.max(0,(u-Math.floor(u))*W|0)),py=Math.min(H-1,Math.max(0,((sm.map.flipY===false?v:1-v)-Math.floor(sm.map.flipY===false?v:1-v))*H|0)),o=(py*W+px)*4;r+=D[o];gg+=D[o+1];bb+=D[o+2];c++}
-   if(c)col.setRGB(r/c/255,gg/c/255,bb/c/255).convertSRGBToLinear?.();}}catch(e){}
+  const sm=Array.isArray(sh.material)?sh.material[0]:sh.material,col=new T.Color(1,1,1);let TIE=null;
+  try{const im=sm.map&&sm.map.image;if(im&&su){const cv=document.createElement('canvas'),W=cv.width=Math.min(256,im.width),H=cv.height=Math.min(256,im.height),cx=cv.getContext('2d');cx.drawImage(im,0,0,W,H);const D=cx.getImageData(0,0,W,H).data;const px3=[],tie=[];
+   for(let i=0;i<sn;i++){if(sp[i*3+2]<.3)continue;const u=su.getX(i),v=su.getY(i),px=Math.min(W-1,Math.max(0,(u-Math.floor(u))*W|0)),py=Math.min(H-1,Math.max(0,((sm.map.flipY===false?v:1-v)-Math.floor(sm.map.flipY===false?v:1-v))*H|0)),o=(py*W+px)*4;(Math.abs(sp[i*3])<.035?tie:px3).push([D[o],D[o+1],D[o+2]])}
+   px3.sort((a,b)=>(b[0]+b[1]+b[2])-(a[0]+a[1]+a[2]));const hb=px3.slice(0,Math.max(1,px3.length>>1)),c=hb.length,r=hb.reduce((t,q)=>t+q[0],0),gg=hb.reduce((t,q)=>t+q[1],0),bb=hb.reduce((t,q)=>t+q[2],0);   /* 밝은 절반 평균(그림에 구운 그늘·단추 빼기) */
+   if(c)col.setRGB(r/c/255,gg/c/255,bb/c/255).convertSRGBToLinear?.();
+   if(tie.length>3){const L=q=>q[0]+q[1]+q[2],tl=tie.map(L).sort((a,b)=>a-b)[tie.length>>1];if(r/c+gg/c+bb/c-tl>180){const dk=tie.filter(q=>L(q)<=tl),tc=new T.Color(dk.reduce((t,q)=>t+q[0],0)/dk.length/255,dk.reduce((t,q)=>t+q[1],0)/dk.length/255,dk.reduce((t,q)=>t+q[2],0)/dk.length/255);tc.convertSRGBToLinear?.();TIE=tc}}}}catch(e){}   /* 넥타이: 셔츠 가운데 줄이 셔츠보다 많이 어두우면 메우개 가운데(TW 안)도 그 색 */
   if(sm.color)col.multiply(sm.color);
-  const mat=new T.MeshStandardMaterial({color:col,skinning:true,roughness:sm.roughness??.8,side:T.DoubleSide});if(sm.emissive&&sm.emissiveMap){mat.emissive=sm.emissive.clone().multiply(col)}
+  if(TIE){const TW=(F&&F.TW)??.07,vc=new Float32Array(n*3);for(let i=0;i<n;i++){const t=Math.abs(P[i*3])<TW,cc=t?TIE:col;vc[i*3]=cc.r;vc[i*3+1]=cc.g;vc[i*3+2]=cc.b}g.setAttribute('color',new T.Float32BufferAttribute(vc,3))}
+  const mat=new T.MeshStandardMaterial({color:TIE?0xffffff:col,vertexColors:!!TIE,skinning:true,roughness:sm.roughness??.8,side:T.DoubleSide});if(sm.emissive&&sm.emissiveMap){mat.emissive=sm.emissive.clone().multiply(col)}
   const fm=new T.SkinnedMesh(g,mat);fm.bind(me.skeleton,me.bindMatrix);fm.position.copy(me.position);fm.quaternion.copy(me.quaternion);fm.scale.copy(me.scale);fm.renderOrder=me.renderOrder;fm.frustumCulled=false;fm.visible=false;me.parent.add(fm);return fm}
  return {prep,set,edge,world,liftPrep,liftSet,hem,fill}})();
