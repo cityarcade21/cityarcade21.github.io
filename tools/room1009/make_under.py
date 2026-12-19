@@ -76,3 +76,10 @@ for fn in ('kal', 'suit'):
     N = normals(P, Fa); have = {tuple(f) for f in Fb.tolist()}; miss = np.array([tuple(f) not in have for f in Fa.tolist()])
     cy = P[Fa][:, :, 1].mean(1); keep = miss & (gw(I, W, Fa, bn, ARM) < .5) & (cy < 3.6)
     save('chars/midori/%s_under.json' % fn, {'apex': apex(P), 'always': 0, 'hide': [], 'meshes': [pack(P, UV, N, Fa, I, W, np.where(keep)[0][np.argsort(cy[keep])], src=True)]})
+
+# ── 미도리 브라수트(2026-12-19 룸1009호15, 가슴 모션에서 재킷과 브라까지 벌림): 몸통 전체에서 빠진 면
+B = json.load(open('chars/midori/brasuit_game.json')); bn = [b['name'] for b in B['bones']]
+P, UV, Fb, I, W = arrs(next(m for m in B['meshes'] if m['name'] == 'body'))
+N = normals(P, Fa); have = {tuple(f) for f in Fb.tolist()}; miss = np.array([tuple(f) not in have for f in Fa.tolist()])
+cy = P[Fa][:, :, 1].mean(1); keep = miss & (gw(I, W, Fa, bn, ARM) < .5)
+save('chars/midori/brasuit_under.json', {'apex': apex(P), 'always': 0, 'hide': [], 'meshes': [pack(P, UV, N, Fa, I, W, np.where(keep)[0][np.argsort(cy[keep])], src=True)]})
