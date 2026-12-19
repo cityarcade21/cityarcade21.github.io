@@ -41,8 +41,8 @@ def mhmat_alpha(d):
         if 'transparent True' in t or 'alphaToCoverage True' in t:return True
     return False
 parts=[dict(name='eyes',dir='eyes/high-poly',tex='eye.png',alpha=True,order=1),
- dict(name='brows',dir='eyebrows/eyebrow001',tex='brow.png',alpha=True,order=2),
- dict(name='lashes',dir='eyelashes/eyelashes01',tex='lash.png',alpha=True,order=2),
+ dict(name='brows',dir='eyebrows/eyebrow010',tex='brow.png',alpha=True,order=2),
+ dict(name='lashes',dir='eyelashes/eyelashes02',tex='lash.png',alpha=True,order=2),
  dict(name='teeth',dir='teeth/teeth_base',tex='teeth.jpg',order=0),dict(name='tongue',dir='tongue/tongue01',tex='tongue.jpg',order=0)]
 for i,p in enumerate(of['parts']):
     src=difftex(p['dir']);al=bool(p.get('alpha')) or 'col' not in p;ALPHA=al
@@ -56,25 +56,38 @@ parts.append(dict(name='hair',dir=hr['dir'],tex='hair.png',alpha=True,order=3))
 T=dict(B['targets'])
 BK=os.environ.get('BODY',L.get('default_body',''))
 if BK and BK!='0':T.update({k:v for k,v in L['body'][BK].items() if k!='name'})
-FC=os.environ.get('FACE','A');FF=json.load(open(D+'/faces.json'))[FC]
-for k,v in FF.items():
-    if k=='name':continue
+FC=os.environ.get('FACE','1');FF=json.load(open(D+'/faces.json'))[FC]
+# 얼굴 바탕 = 케이 얼굴 값(사용자 "미도리 얼굴 추천할 때처럼 이쁜 얼굴로") + 후보 값을 더함
+FACEK=('head/','chin/','mouth/','eyes/','nose/','cheek/','eyebrows/','forehead/')
+KT=json.load(open(MH+'/hero_v2.json'))['targets']
+for k in [k for k in T if k.startswith(FACEK)]:del T[k]
+T.update({k:v for k,v in KT.items() if k.startswith(FACEK) and v})
+OPP=[('-incr','-decr'),('-up','-down'),('-in','-out'),('-forward','-backward')]
+def opp(k):
+    for a,b in OPP:
+        if k.endswith(a):return k[:-len(a)]+b
+        if k.endswith(b):return k[:-len(b)]+a
+def add(k,v):
+    o=opp(k);net=T.get(k,0)-(T.get(o,0) if o else 0)+v
+    T.pop(k,None)
+    if o:T.pop(o,None)
+    if net>0:T[k]=min(1,net)
+    elif net<0 and o:T[o]=min(1,-net)
+for k,v in FF['d'].items():
     if k=='s':
         for kk,vv in v.items():
-            for sd in 'lr':T[kk.format(s=sd)]=vv
-    else:T[k]=v
+            for sd in 'lr':add(kk.format(s=sd),vv)
+    else:add(k,v)
 T.update(json.loads(os.environ.get('XT','{}')))   # 시험용 덧값(예: XT='{"neck/measure-neck-height-incr":.5}')
 T={k:v for k,v in T.items() if v};T['neck/neck-scale-horiz-incr']=T.get('neck/neck-scale-horiz-incr',0)
 json.dump(dict(targets=T,parts=parts),open(O+'/cfg.json','w'),indent=1)
-# 피부: 백인(2026-12-19 사용자 '금발 백인, 웨이브 단발')
-def skn(n):return np.asarray(Image.open([x for x in glob.glob(S+'/skins/'+n+'/*.png') if 'normal' not in x][0]).convert('RGB').resize((1024,1024))).astype(float)
-sk=skn('young_caucasian_female')
-TAN=json.loads(os.environ.get('TAN','[1.02,0.98,0.95]'))
-Image.fromarray(np.clip(sk*np.array(TAN),0,255).astype(np.uint8)).save(O+'/skin.jpg',quality=93)
+# 피부: 케이 맨얼굴 피부(같은 MakeHuman uv, 사용자 "미도리 얼굴 추천할 때처럼")
+REPO=os.path.abspath(MH+'/../../..')
+Image.open(REPO+'/chars/kay/body.jpg').convert('RGB').save(O+'/skin.jpg',quality=93)
 hc=L['hairc'];tint(difftex(hr['dir']),hc,'hair.png')
-tint(S+'/eyebrows/eyebrow001/eyebrow001.png',[150,118,80],'brow.png')
-Image.open(S+'/eyes/materials/brown_eye.png').save(O+'/eye.png')
-la=np.asarray(Image.open(S+'/eyelashes/eyelashes01/eyelashes01.png').convert('RGBA')).astype(float);la[...,:3]=[60,45,35];la[...,3]*=1.0
+tint(S+'/eyebrows/eyebrow010/eyebrow010.png',[150,118,80],'brow.png')
+Image.open(S+'/eyes/materials/%s_eye.png'%FF.get('eye','blue')).save(O+'/eye.png')
+la=np.asarray(Image.open(S+'/eyelashes/eyelashes02/eyelashes02.png').convert('RGBA')).astype(float);la[...,:3]=[30,22,18];la[...,3]*=1.0
 Image.fromarray(la.astype(np.uint8)).save(O+'/lash.png')
 for src,dst in [('teeth/teeth_base','teeth.jpg'),('tongue/tongue01','tongue.jpg')]:
     f=[x for x in glob.glob(S+'/'+src+'/*') if x.endswith(('png','jpg')) and 'normal' not in x and 'spec' not in x][0]
@@ -85,7 +98,7 @@ if of['shoes']:
 run=lambda *a:subprocess.run(['python3','-I',*a],cwd=MH,check=True,stdout=subprocess.DEVNULL)
 run('build.py',M,S,O,O+'/cfg.json')
 if os.environ.get('TIGHT','0')=='1':run(D+'/tight.py',M,O)   # 옷을 몸에 붙임(뜬 재킷 때문에 가슴이 커 보이던 것)
-run('makeup.py',M,O,O+'/model.json','skin_mk.jpg',os.environ.get('MAKEUP','1.0'))   # 입술·눈두덩·볼 화장
+run('makeup.py',M,O,O+'/model.json','skin_mk.jpg',os.environ.get('MAKEUP','0.7'))   # 입술·눈두덩·볼 화장
 run('rig.py',M,O,O+'/model.json',O+'/laura.json')
 run('expr.py',M,O,O+'/model.json',O+'/laura.json',O+'/laura.json')
 b=np.load(O+'/base.npy')[:13380];sc=B['cm']/10/(b[:,1].max()-b[:,1].min())
