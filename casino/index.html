@@ -343,7 +343,7 @@ body.fp #bHands{top:38%}
 </div>
 
 <div id="bar">
- <div class="top"><div class="chips" id="chips5">◉ $1,000</div><div class="tr"><button class="btn vbtn">👁 1P</button><button class="btn" id="barLeave">✕ LEAVE</button></div></div>
+ <div class="top"><div class="chips" id="chips6">◉ $1,000</div><div class="tr"><button class="btn vbtn">👁 1P</button><button class="btn" id="barLeave">✕ LEAVE</button></div></div>
  <div id="barSay"><b>MIA · BARTENDER</b><span id="barSayT"></span></div>
  <div id="barG"></div>
  <div id="barK" class="bbl"></div>
@@ -369,7 +369,7 @@ let S;try{S=JSON.parse(localStorage.getItem(SAVE))}catch(e){}
 if(!S||typeof S.chips!=='number')S={chips:START,refill:''};
 const save=()=>{try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}};
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
-function showChips(){document.getElementById('chips1').textContent='◉ '+fmt(S.chips);document.getElementById('chips2').textContent='◉ '+fmt(S.chips);document.getElementById('chips3').textContent='◉ '+fmt(S.chips);document.getElementById('chips4').textContent='◉ '+fmt(S.chips);document.getElementById('chips5').textContent='◉ '+fmt(S.chips)}
+function showChips(){document.getElementById('chips1').textContent='◉ '+fmt(S.chips);document.getElementById('chips2').textContent='◉ '+fmt(S.chips);document.getElementById('chips3').textContent='◉ '+fmt(S.chips);document.getElementById('chips4').textContent='◉ '+fmt(S.chips);document.getElementById('chips5').textContent='◉ '+fmt(S.chips);document.getElementById('chips6').textContent='◉ '+fmt(S.chips)}
 save();showChips();
 const $=id=>document.getElementById(id);
 
