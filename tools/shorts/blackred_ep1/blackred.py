@@ -32,8 +32,7 @@ EPS={
    dict(po='me',ex='calm',fx='crickets',ko='가면 규칙',en='MASK RULES',sub=['가면 쓰고 재채기하지 마.','믿어. 경험담이야.'],say="Never sneeze in a mask. Trust me.",zoom=1),   # 2026-12-19 사용자 14번(N 재채기) 선택
    dict(po='shrug',ex='oops',fx='count',ko='여덟 단어 제한',en='8 WORDS MAX',sub=['대사는 여덟 단어까지래.','자기야, 난 짧은 거 안 해.'],say="Eight words per line? Baby, I don't do short.",zoom=1),
    dict(po='hips',ex='big',fx='hearts',ko='작가에게 요구',en='MY DEMANDS',sub=['작가, 나 러브신 줘.','안 되면 거품 욕조라도.'],say="Writer, give me a love scene. Or a hot tub.",sway=1),
-   dict(po='lowthumb',ex='wink',fx='sparkle',ko='구독해',en='FOLLOW ME',sub=['구독해. 안 하면','네 DM으로 쳐들어간다.'],say="Follow me. Or I slide into your DMs."),
-   dict(po='cross',ex='calm',fx='walkby',ko='모른 척',en='NOT LOOKING',sub=[],say='',dur=5.0,head=[-4,0,0],walk=1)]),   # 2026-12-19 사용자: 대사 끝난 뒤 승무원복 미도리가 블랙레이 앞으로 지나감, 둘 다 서로 안 봄(블랙레이 반응 A 태연한 척 팔짱). 힐은 화면 밖
+   dict(po='lowthumb',ex='wink',fx='sparkle',ko='구독해',en='FOLLOW ME',sub=['구독해. 안 하면','네 DM으로 쳐들어간다.'],say="Follow me. Or I slide into your DMs."),]),
 }
 WX=(1.75,-0.65);WZ=0.9;STRIDE=0.32   # STRIDE: 다리 흔들기(walk.js 기본 0.5) — 작을수록 종종걸음·느림
 # 치마 속 몸 면 경계가 앞으로 내딛는 허벅지에서 치마를 뚫어 살이 보임(2026-12-19) → 치마 안(y -2.4~2.6, |x|<1.9)에 걸친 몸 면을 숨김(팔·손은 그 밖)
@@ -256,9 +255,14 @@ def compose(ep,W,FT):
         gt(im,(540,330),c['ko'],ImageFont.truetype(KB,110 if len(c['ko'])<=7 else 96),(255,255,255),col+(255,))
         ImageDraw.Draw(im).text((540,420),c['en'],font=ImageFont.truetype(FS,38),fill=(230,240,255),anchor='mm',stroke_width=3,stroke_fill=(5,10,30))
         if t>=0.15:
-            fk=ImageFont.truetype(K9,64);y=1235;d=ImageDraw.Draw(im)
-            for ln in c['sub']:d.text((540,y),ln,font=fk,fill=(255,255,255),anchor='mm',stroke_width=7,stroke_fill=(0,0,0));y+=84
-            if c['say']:d.text((540,y+4),c['say'],font=ImageFont.truetype(FS,34),fill=(200,228,255),anchor='mm',stroke_width=4,stroke_fill=(0,0,0))
+            d=ImageDraw.Draw(im);fe=ImageFont.truetype(FS,54);fk=ImageFont.truetype(K9,58);y=1170   # 2026-12-19 사용자: 영어 자막 위, 한글 자막 아래, 둘 다 너무 작지 않게
+            if c['say']:
+                ws=c['say'].split();L=[c['say']]
+                if d.textlength(c['say'],font=fe)>960:   # 두 줄로: 두 줄 폭이 가장 고르게, 문장 끝(. ? ,)에서 끊으면 더 좋게
+                    L=min(([' '.join(ws[:k]),' '.join(ws[k:])] for k in range(1,len(ws))),key=lambda a:max(d.textlength(x,font=fe) for x in a)-(260 if a[0][-1] in '.?!' else 0)+(9999 if d.textlength(a[0],font=fe)>960 else 0))
+                for ln in L:d.text((540,y),ln,font=fe,fill=(255,236,120),anchor='mm',stroke_width=6,stroke_fill=(0,0,0));y+=68
+                y+=10
+            for ln in c['sub']:d.text((540,y),ln,font=fk,fill=(255,255,255),anchor='mm',stroke_width=7,stroke_fill=(0,0,0));y+=76
         if i==len(st)-1 and t>T['D'][-1]-1.6:ImageDraw.Draw(im).text((540,1500),'cityarcade21.com',font=ImageFont.truetype(FS,44),fill=(235,242,255),anchor='mm',stroke_width=4,stroke_fill=(5,10,30))
         if i>0 and t<3/FPS:im.alpha_composite(Image.new('RGBA',im.size,col+(int(255*0.45*(1-t*FPS/3)),)))
         im.convert('RGB').save(f'{W}/frames/f_{n:04d}.jpg',quality=90);return n
