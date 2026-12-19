@@ -1785,3 +1785,4 @@
 - 배포 0.580: 룸1009호14 great-davinci ea30e8c0 (케이 하이힐 옷 19벌 진짜 발 bodyFeet, 구두 앞당겨 그리기 — Room1009·댄스·카지노)
 - 2026-12-19 미도리 승무원(kal_game.json) 하이힐 윗단 빈틈을 살로 채움: midori_game.json 몸에서 발목 아래(y<-6.9)·발가락 끝 안쪽(z<ball+.15) 삼각형 3,482개 중 해당분 되살림(FEETFILL 표시). 다른 옷 모델은 아직
 - 배포 0.581: 미도리 표정 sleepy-hopper e84a7155 (미도리 승무원 옷 하이힐 윗단·발목 빈틈 살로 채움, chars/midori/kal_game.json)
+- 2026-12-19 Room1009 미도리 승무원 모델(chars/midori/kal_game.json)도 목 손질(깃 내림·스카프 C, 드러난 목 면 20개 되살림) — tools/midori_kal_neck_game.py (댄스게임작업2)
