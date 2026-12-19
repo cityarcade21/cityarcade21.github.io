@@ -4,6 +4,15 @@
 2026-12-04에 사용량을 줄이려고 짧게 나눴습니다. **이 문서만 읽고 시작하고, 아래 "주제별 문서"는 그 주제를 고칠 때만 읽습니다.**
 
 
+
+## 댄스게임작업2 → 댄스게임작업3 (2026-12-20 05시, 사용자 "댄게작3세션열고 이어서")
+- 브랜치 `claude/dance-auto-1797600888`(main 합침 뒤 이 인수인계 커밋). 배포됨: 메뉴 2줄·BODY 버튼·자리 교체·미도리 옷(0.582 등). **배포 요청 안 한 것**: Room1009 미도리 승무원 모델 목 손질(chars/midori/kal_game.json, tools/midori_kal_neck_game.py)·페이블36 미도리 목 C 합침(시티배포2에 0ce06a154로 요청은 보냄 — 반영 여부 `git fetch` 후 CHANGELOG로 확인), 아래 가슴 흔들림
+- **가슴 흔들림**: 실제 쓰는 함수는 dance/index.html `danceJig`·`JG`(dance.js pose의 bj는 안 쓰임). 사용자 후보 A 적용: K170·C9·max.3·g1(예전 C7·g.5). 시험 `?jg=K,C,max,g`. 케이 hero_game.json에 breast_l/r 뼈가 두 벌(옷은 앞 것에 묶임)이라 dance.js build에서 같은 이름은 첫 번째를 쓰게 고침 → 그동안 케이 가슴이 안 흔들렸음
+- 흔들림 뼈: 케이(모델)·세리나·메이(dance.js SOFT breast)만. 미도리는 엉덩이만, 유진(eugene)은 없음
+- **사용자 답 기다리는 질문**: 1 미도리·유진에도 가슴(유진은 엉덩이도) 넣고 영상으로 보여 주기(권장) 2 미도리만 3 지금 상태로 배포 요청 4 전부
+- 비교 영상 만드는 법: tools/dance_record.js에 Math.random 고정(addInitScript로 시드) 넣은 사본으로 `CH=kay SEC=8 node <사본> out.mp4 "jg=..."` 후보마다 녹화 → ffmpeg crop=300:420:45:130,scale=420:588 + hstack=4
+- 미도리 목: 페이블36이 몸 목·어깨 C 적용(claude/midori-neck-fable36). 합친 뒤 맨몸 비교에서 아직 짧아 보임 — 사용자 판단 기다림
+
 ## 유진 영어 이름 yujin → eugene (2026-12-19 룸1009호14, 사용자 "전부다 eugene")
 - 폴더·파일·코드·주소·화면 글자 모두 바꿈(chars/eugene, sfx/eugene, tools/characters/makehuman/eugene, tools/eugene_*.py, ?char=eugene). 유진 작업 브랜치(예전 yujin 경로)를 합칠 때는 경로를 eugene으로 옮겨 합칠 것
 - Room1009 유진 대사·목소리 넣음(말투 D, af_aoede, tools/voice/eugene_lines.py)
