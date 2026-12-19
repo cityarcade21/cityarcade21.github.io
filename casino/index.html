@@ -639,7 +639,7 @@ const DANCERS=['ember','maypark','midori','yujin'],DANCE_P=/[?&]dance=1/.test(lo
 function dealerDance(dt){for(const t of tables){const d=t.g.dealer;if(!d||!DANCERS.includes(d.ch)||!d.dance)continue;
  if(tableOpen&&CUR.kind===d.kind){if(d.dancing())d.stopDance();d.dT=8+Math.random()*10;continue}
  if(d.dT==null)d.dT=DANCE_P>=1?1:5+Math.random()*20;if(d.dancing())continue;d.dT-=dt;if(d.dT<0){d.dance(null,8+Math.random()*4);d.dT=15+Math.random()*25}}}
-// 길 막기(2026-12-19 카지노12 사용자 "손님이 케이 길을 막아서면 대사가 나오거나, 춤추는 사람이면 춤추기"): 로비에서 돌아다니는 손님이
+// 길 막기(2026-12-19 카지노12 사용자 "손님이 케이 길을 막아서면 대사가 나오거나, 춤추는 사람이면 춤추기", "손님말고 캐릭터들만"): 로비에서 돌아다니는 캐릭터(g.ch 있음, 일반 손님 제외)가
 // 케이와 BLOCK_R 안으로 붙으면 케이 쪽을 보고 한마디(BLOCK_LINES, 말풍선 npcBub), DANCERS면 그 자리에서 춤. 손님마다 12~18초에 한 번
 const BLOCK_LINES=["Oops! After you, Kay.","Excuse me!","Sorry, Kay!","Oh! Didn't see you there.","Go ahead, Kay.","Whoa, careful!","My bad. Go on."],BLOCK_R=1;
 function blockReact(g){const f=g.fig;g.blkCool=12+Math.random()*6;f.rotation.y=Math.atan2(kay.position.x-f.position.x,kay.position.z-f.position.z);
@@ -649,7 +649,7 @@ function blockReact(g){const f=g.fig;g.blkCool=12+Math.random()*6;f.rotation.y=M
 function stepGuests(dt){dealerDance(dt);
  for(const g of roam){const f=g.fig;
   g.blkCool=(g.blkCool||0)-dt;
-  if(!tableOpen&&g.blkCool<=0&&g.mode!=='dance'&&f.visible&&Math.hypot(f.position.x-kay.position.x,f.position.z-kay.position.z)<BLOCK_R){blockReact(g);continue}
+  if(g.ch&&!tableOpen&&g.blkCool<=0&&g.mode!=='dance'&&f.visible&&Math.hypot(f.position.x-kay.position.x,f.position.z-kay.position.z)<BLOCK_R){blockReact(g);continue}
   if(g.mode==='slot'){g.wait-=dt;f.play('idle',1);if(g.wait<0){if(DANCERS.includes(g.ch)&&f.dance&&Math.random()<DANCE_P&&f.dance(null,8+Math.random()*4)){g.mode='dance';f.rotation.y+=Math.PI}else{g.mode='walk';g.to=pickWP(g)}}continue}
   if(g.mode==='dance'){f.play('idle',1);if(!f.dancing||!f.dancing()){g.mode='walk';g.to=pickWP(g)}continue}
   if(g.wait>0){g.wait-=dt;f.play('idle',1);continue}
