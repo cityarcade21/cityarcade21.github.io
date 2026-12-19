@@ -1,26 +1,14 @@
 {
  "_": "로라 겉모습 목록(2026-12-19). 머리 = 자료실 번호(CC-BY는 만든 사람 표기)",
  "hairc": [
-  42,
-  28,
-  22
+  222,
+  188,
+  120
  ],
  "hair": {
-  "H1": {
-   "name": "긴 헝클 웨이브(CC-BY Elvaerwyn, 2174)",
-   "dir": "comm/h2174"
-  },
-  "H2": {
-   "name": "긴 웨이브 아일랜드(CC-BY Elvaerwyn, 1811)",
-   "dir": "comm/h1811"
-  },
-  "H3": {
-   "name": "긴 옆가르마(CC-BY Elvaerwyn, 1862)",
-   "dir": "comm/h1862"
-  },
-  "H4": {
-   "name": "긴 곱슬(CC-BY o4saken, 1466)",
-   "dir": "comm/h1466"
+  "W1": {
+   "name": "웨이브 보브(CC-BY Elvaerwyn, 1551)",
+   "dir": "comm/h1551"
   }
  },
  "outfit": {

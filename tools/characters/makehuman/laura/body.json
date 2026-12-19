@@ -1,5 +1,5 @@
 {
- "_": "로라 몸(2026-12-19): 유진 몸 값에서 얼굴·인종 값을 빼고, 라틴계(caucasian .55 african .25 asian .2) + 볼륨 있는 가슴·골반·엉덩이 + 긴 다리. 키는 make_laura.py가 170cm로 맞춤",
+ "_": "로라 몸(2026-12-19): 유진 몸 값에서 얼굴·인종 값을 빼고, 백인(caucasian 1) + 볼륨 있는 가슴·골반·엉덩이 + 긴 다리. 키는 make_laura.py가 170cm로 맞춤",
  "cm": 170,
  "targets": {
   "macrodetails/universal-female-young-averagemuscle-averageweight": 0.6,
@@ -42,8 +42,6 @@
   "arms/measure-lowerarm-length-incr": 0.2,
   "macrodetails/universal-female-young-maxmuscle-averageweight": 0.3,
   "macrodetails/universal-female-young-averagemuscle-maxweight": 0.25,
-  "macrodetails/caucasian-female-young": 0.55,
-  "macrodetails/african-female-young": 0.25,
-  "macrodetails/asian-female-young": 0.2
+  "macrodetails/caucasian-female-young": 1.0
  }
 }

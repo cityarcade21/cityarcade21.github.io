@@ -66,15 +66,15 @@ for k,v in FF.items():
 T.update(json.loads(os.environ.get('XT','{}')))   # 시험용 덧값(예: XT='{"neck/measure-neck-height-incr":.5}')
 T={k:v for k,v in T.items() if v};T['neck/neck-scale-horiz-incr']=T.get('neck/neck-scale-horiz-incr',0)
 json.dump(dict(targets=T,parts=parts),open(O+'/cfg.json','w'),indent=1)
-# 피부: 라틴계(백인 .55 + 흑인 .25 + 동양 .2) + 구릿빛
+# 피부: 백인(2026-12-19 사용자 '금발 백인, 웨이브 단발')
 def skn(n):return np.asarray(Image.open([x for x in glob.glob(S+'/skins/'+n+'/*.png') if 'normal' not in x][0]).convert('RGB').resize((1024,1024))).astype(float)
-sk=.55*skn('young_caucasian_female')+.25*skn('young_african_female')+.2*skn('young_asian_female')
-TAN=json.loads(os.environ.get('TAN','[1.0,0.9,0.8]'))
+sk=skn('young_caucasian_female')
+TAN=json.loads(os.environ.get('TAN','[1.02,0.98,0.95]'))
 Image.fromarray(np.clip(sk*np.array(TAN),0,255).astype(np.uint8)).save(O+'/skin.jpg',quality=93)
 hc=L['hairc'];tint(difftex(hr['dir']),hc,'hair.png')
-tint(S+'/eyebrows/eyebrow001/eyebrow001.png',[40,28,22],'brow.png')
+tint(S+'/eyebrows/eyebrow001/eyebrow001.png',[150,118,80],'brow.png')
 Image.open(S+'/eyes/materials/brown_eye.png').save(O+'/eye.png')
-la=np.asarray(Image.open(S+'/eyelashes/eyelashes01/eyelashes01.png').convert('RGBA')).astype(float);la[...,:3]=[25,18,15];la[...,3]*=1.0
+la=np.asarray(Image.open(S+'/eyelashes/eyelashes01/eyelashes01.png').convert('RGBA')).astype(float);la[...,:3]=[60,45,35];la[...,3]*=1.0
 Image.fromarray(la.astype(np.uint8)).save(O+'/lash.png')
 for src,dst in [('teeth/teeth_base','teeth.jpg'),('tongue/tongue01','tongue.jpg')]:
     f=[x for x in glob.glob(S+'/'+src+'/*') if x.endswith(('png','jpg')) and 'normal' not in x and 'spec' not in x][0]
