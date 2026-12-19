@@ -4,6 +4,10 @@
 2026-12-04에 사용량을 줄이려고 짧게 나눴습니다. **이 문서만 읽고 시작하고, 아래 "주제별 문서"는 그 주제를 고칠 때만 읽습니다.**
 
 
+## 유진 영어 이름 yujin → eugene (2026-12-19 룸1009호14, 사용자 "전부다 eugene")
+- 폴더·파일·코드·주소·화면 글자 모두 바꿈(chars/eugene, sfx/eugene, tools/characters/makehuman/eugene, tools/eugene_*.py, ?char=eugene). 유진 작업 브랜치(예전 yujin 경로)를 합칠 때는 경로를 eugene으로 옮겨 합칠 것
+- Room1009 유진 대사·목소리 넣음(말투 D, af_aoede, tools/voice/eugene_lines.py)
+
 ## CA배포 → 시티배포2 인수인계 (2026-12-19 06:51, 사용자 "끝나면 시티배포2에 이어서")
 - 배포 세션은 이제 **시티배포2**(session_01CejgdCCfKRfLMg5twmEDjC). CA배포(session_01CejgdBMB12DMDaFzW4JBMx)는 대화가 길어져 멈춤 — 배포 요청을 더 보내지 않음
 - 마지막 배포 0.574(6de71ddc, 실제 주소 확인 끝). 넘길 때 대기 중인 요청 없음(카지노11 b2b23d2c·유진 밑단 23c19c8f는 요청 전)
@@ -12,20 +16,28 @@
 ## 페이블35 → 페이블36 인수인계 (2026-12-19 06:04, 사용자 "페이블36")
 - 페이블 세션(어려운 일 받는 곳)은 이제 **페이블36**(session_01CejgdAkrGZCNfcFTzbVHuR). 페이블35(session_01CejgdA2Ci37ftjD9sYfMBJ)는 대화가 길어져 멈춤 — 더 보내지 않음
 - 페이블35가 끝낸 일(남은 일 없음):
-  - 유진 목·어깨선: `tools/characters/makehuman/yujin/neck.py` 1.2 .9 .6(사용자 확정), 기록은 yujin/README.md
-  - 유진 드레스 밑단 톱니: 원인 = 옷 밑 숨긴 몸 면 경계가 밑단이 들릴 때 드러남. `tools/yujin_game.py` THK=.3. 브랜치 claude/yujin-hem-179760499924601(23c19c8f) — 사용자 선택: 유진 세션이 main 구조(드레스 = chars/yujin/cocktail_game.json)에 맞춰 합쳐 배포. 합쳐졌는지는 확인 안 함
-  - 유진·미도리 눈 감는 표정에서 눈이 안 감김: 모델 탓 아님. 표정을 mo.o0에 더하고 Mouth.set을 부르는 쪽(댄스 Face, 표정 시트 도구)은 입 둘레 점만 반영되는데 그 범위가 입 너비에 비례 → `tools/characters/mouth.js` `mo.cover()`. 브랜치 claude/yujin-eye-17976269025144, 081cc203을 CA배포에 요청(배포됐는지는 main의 mouth.js에 cover가 있는지로 확인). 미도리18의 tools/tests/face_grid_game.js는 그 세션이 한 줄 넣기로 알림
-- 스크래치 재료(MakeHuman mpfb·sys zip)는 세션마다 다시 받아야 함: 받는 법은 tools/characters/makehuman/README.md 29~31줄, 유진 재료는 yujin/README.md
+  - 유진 목·어깨선: `tools/characters/makehuman/eugene/neck.py` 1.2 .9 .6(사용자 확정), 기록은 eugene/README.md
+  - 유진 드레스 밑단 톱니: 원인 = 옷 밑 숨긴 몸 면 경계가 밑단이 들릴 때 드러남. `tools/eugene_game.py` THK=.3. 브랜치 claude/eugene-hem-179760499924601(23c19c8f) — 사용자 선택: 유진 세션이 main 구조(드레스 = chars/eugene/cocktail_game.json)에 맞춰 합쳐 배포. 합쳐졌는지는 확인 안 함
+  - 유진·미도리 눈 감는 표정에서 눈이 안 감김: 모델 탓 아님. 표정을 mo.o0에 더하고 Mouth.set을 부르는 쪽(댄스 Face, 표정 시트 도구)은 입 둘레 점만 반영되는데 그 범위가 입 너비에 비례 → `tools/characters/mouth.js` `mo.cover()`. 브랜치 claude/eugene-eye-17976269025144, 081cc203을 CA배포에 요청(배포됐는지는 main의 mouth.js에 cover가 있는지로 확인). 미도리18의 tools/tests/face_grid_game.js는 그 세션이 한 줄 넣기로 알림
+- 스크래치 재료(MakeHuman mpfb·sys zip)는 세션마다 다시 받아야 함: 받는 법은 tools/characters/makehuman/README.md 29~31줄, 유진 재료는 eugene/README.md
 
 ## 댄스게임 작업 → 댄스게임작업2 (2026-12-19, 사용자 "댄스게임작업2")
 - 브랜치 `claude/dance-auto-1797600888`(마지막 0b849961, main 합침). 한 일(모두 배포 요청함, CHANGELOG 2026-12-18~19 '댄스' 줄):
   - RANDOM 모드: 시간 제한 없음(BACK까지), 4초 → TURN → 돌고 4초 → NEXT 자동 반복, NEXT·TURN 사이 HOLD 버튼(dance/index.html AUTO·autoTick·LIM)
   - 큰 가로 화면(700px 이상·가로가 김): 점수판·버튼을 왼쪽 세로 막대로(@media, #meter)
-  - 유진(EUGENE) 추가, 베스 뺌(고르기 화면·RANDOM): 유진은 베스 자리(앞줄 왼쪽), 옷 없이 바탕 몸(chars/yujin/yujin_game.json). chars/yujin/outfits/dance_list.json이 생기면 그 옷을 씀(yujinReady). 베스 되살리려면 ORDER·BESS 버튼·Dance.load('bess')
+  - 유진(EUGENE) 추가, 베스 뺌(고르기 화면·RANDOM): 유진은 베스 자리(앞줄 왼쪽), 옷 없이 바탕 몸(chars/eugene/eugene_game.json). chars/eugene/outfits/dance_list.json이 생기면 그 옷을 씀(eugeneReady). 베스 되살리려면 ORDER·BESS 버튼·Dance.load('bess')
   - 미도리 LOADING 멈춤 고침(pickFit이 fit:null 항목 처리, 다른 세션이 미도리·메이를 옷 없이로 바꾼 뒤 생김)
   - 재발 방지: `node tools/dance_check.js [주소]`(충돌 표시·인물 버튼마다 춤 시작 점검), CLAUDE.md 규칙
 - **남은 확인**: 배포 뒤 실제 주소로 `node tools/dance_check.js https://cityarcade21.com/dance/` 돌려 "문제 없음" 보기(아직 안 함), 큰 화면 점수판·RANDOM 자동 진행 눈으로 확인
 - 사용자 답 없는 질문(답 없음 = 하지 않음): 1 실제 주소 점검 2 Room1009·카지노 점검 도구도 만들기 3 전부 / 유진 발이 바닥에 맞는지 가까이 찍기
+
+## 룸1009호13 → 룸1009호14 (2026-12-18 22:55, 사용자 "룸14세션열고 이어서")
+- 브랜치 claude/great-davinci-okohbx. 이 세션에서 끝낸 것: Room1009 문 한 번 열고 닫으면 첫 화면·닫힌 때부터 6시간(0.539 배포·실제 주소 확인), 몸채우기1 세션(게임 몸 8개 발 채움 feetIdx, 0.544 배포), 케이 재기·표준 사진이 feetIdx 발을 씀(foot_bare.json·kay_foot_fix.py 삭제, 7cdc801)
+- **하던 일: 케이 하이힐 옷에 진짜 발(사용자 시안 C 선택)** — 커밋 0a3256c "작업 중"(배포 금지)
+  - `tools/heel_feet.py`: 옷 파일 "bodyFeet"(구두 밖 몸 발 면) + skin의 뭉툭한 발 지움(원래 skin idx는 skinFeet0). 화면 코드 3곳(index.html·dance/dance.js·casino/kay.js)은 bodyFeet를 몸 idx 뒤에 붙임
+  - 문제: 지금 heel_feet.py는 기본 자세(발 평평)로 덮임을 계산해서, 하이힐 자세(foot 40°·toe 40°)에서 앞코로 발톱 비침·구두 입구 톱니가 남음(칵테일·KAL·버니만 적용됨)
+  - 다음: `tools/heel_feet_cover.js`(하이힐 자세 그대로 브라우저에서 구두를 위·아래(0.1)로 쏘아 덮인 feet 삼각형 번호를 JSON으로 출력, `node tools/heel_feet_cover.js cocktail kal bunny > cov.json`, 서버 8830 먼저) 결과로 heel_feet.py가 bodyFeet를 만들게 바꾸기. 첫 결과: 세 벌 모두 1482면 중 932면이 덮임(아직 사진 확인 안 함). 확인 사진 `tools/heel_feet_shot.js`
+  - 대상: heels 있는 케이 옷 20벌(brasuit·bunny·cocktail·kal·longtee·officer·offknit·turtleneck + mh 12벌). 끝나면 20벌 사진 확인 후 사용자에게 보이고 배포 여부를 번호로 묻기
 
 ## 룸1009옷끌어올리기2가 이어받을 일 (페이블36 → 2026-12-18 21:05, 사용자 "룸1009옷끌어올리기2에서 이어서")
 - 브랜치 `claude/confident-cori-c81ydy`. 아래 '페이블36' 구역이 지금까지 한 일
@@ -58,7 +70,7 @@
 
 ## 페이블34 → 페이블35 (2026-12-18 21:37)
 - 페이블 세션은 이제 **페이블35(session_01CejgdA2Ci37ftjD9sYfMBJ)**. 페이블34(session_01CejgdAFmXkR8VEVZMPnvVS)는 대화가 길어져 넘김, 어려운 일은 35로 보낼 것
-- 35에 넘긴 일: 유진3(session_01CejgdD49d2ZRZMPUhaHdyo)이 요청한 유진 목·어깨 연결 수정(브랜치 claude/yujin-1797587803, 케이 몸 참고, 후보 A~D 바둑판). 34는 브랜치만 열어 보고 손대지 않음
+- 35에 넘긴 일: 유진3(session_01CejgdD49d2ZRZMPUhaHdyo)이 요청한 유진 목·어깨 연결 수정(브랜치 claude/eugene-1797587803, 케이 몸 참고, 후보 A~D 바둑판). 34는 브랜치만 열어 보고 손대지 않음
 - 34가 남긴 것(사용자 답 기다림 = 하지 않음): 배포 뒤 실제 주소에서 미도리 댄스·Room1009·카지노 화면과 bikiniwide 삭제 확인(0.542에 미도리 새 몸은 파일 표시 KAYB로 확인함, 삭제는 a8da003 배포 요청만 보냄), mh3453 깃 검은 조각이 반영 전부터인지 비교
 
 ## 가슴 스킬 4: 미도리 가슴 '케이 모양 B' 확정 (2026-12-18 21:15)

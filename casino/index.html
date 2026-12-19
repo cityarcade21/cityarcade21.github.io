@@ -123,6 +123,8 @@ body.fp #bHands{top:38%}
 @keyframes dealS{from{transform:translateY(-140px) rotate(-12deg);opacity:0}to{opacity:1;transform:rotate(90deg) translate(10px,0)}}
 .hd .tot{font:20px Bungee;padding:1px 12px;margin:0}
 @media (max-aspect-ratio:1/1){/* phone: small hands beside the dealer, no frame (option C, 2026-12-19) */#hdB{grid-column:3}#bHands{grid-template-columns:1fr 120px 1fr;gap:4px;left:6px;right:6px;top:25%}#bHands .hd{padding:4px 2px 6px;border-radius:12px;background:none;border-color:transparent;box-shadow:none}#bHands .hd.win{background:radial-gradient(#fff2,transparent 70%)}#bHands .hd h3{font-size:11px;margin:0 0 3px}#bHands .bcards{height:50px}#bHands .bcards .card{width:30px;height:44px;font-size:12px;padding:2px 3px;margin:0 1px}#bHands .bcards .card small{font-size:13px;right:3px;bottom:2px}#bHands .bcards .card.side{margin-left:6px;transform:rotate(90deg) translate(6px,0)}#bHands .tot{font-size:15px;padding:0 8px}#bRules{top:51%}}
+@media (max-aspect-ratio:1/1){#bRules{top:103px}#bRules b{font-size:12px}#bRules span{font-size:10px}#bHint{bottom:auto;top:139px;font-size:11px}}/* phone: baccarat bet text above the dealer head (option A, 2026-12-19 user pick) */
+@media (max-aspect-ratio:1/1) and (max-height:720px){#bRules{top:100px}#bRules b{font-size:11px}#bRules span{font-size:9px}#bHint{top:131px;font-size:10px}}/* short phones: smaller so tall dealers keep clear */
 #bMine{position:absolute;left:0;right:0;top:calc(66% + 6px);text-align:center;display:none}
 #bResult{position:absolute;left:0;right:0;top:calc(66% + 40px);text-align:center;font:30px Bungee;color:#ffd24a;text-shadow:0 0 16px #000,0 3px 0 #000;display:none;pointer-events:none}
 #bResult small{display:block;font:800 15px Inter;color:#fff;margin-top:4px}
@@ -481,7 +483,7 @@ const tBack=(t,dx,dz)=>dx*Math.sin(t.r)+dz*Math.cos(t.r)<0;// behind the dealer,
 // VIP (any old VIPS). Friends left over are guests (they take regular guests' places), so all 8 come every visit. Kay is the player, so not here.
 // CAST.<role> = friend id, or null = the old person (CAST.vipOld: a fixed old VIP id). Test: ?cast=bj:jack,bac:pixie,hold:oak,bar:bess,vip:navis
 // (old people: bj:dealer, bar:mia, vip:vance = a VIPS id; roles not named are random). ?special=jack,pixie = those as guests
-const CAST_IDS=['jack','blackred','pixie','navis','deepdark','ember','oak','bess','odin','midori','maypark','yujin'],GUEST_ONLY=['midori','maypark','yujin'];// yujin 유진: 손님으로만(2026-12-18 유진5), 목소리 없음(sv null, 말풍선만)
+const CAST_IDS=['jack','blackred','pixie','navis','deepdark','ember','oak','bess','odin','midori','maypark','eugene'],GUEST_ONLY=['midori','maypark','eugene'];// eugene 유진: 손님으로만(2026-12-18 유진5), 목소리 없음(sv null, 말풍선만)
 // midori 미도리: 손님으로만(2026-12-17 사용자), 딜러·바텐더·VIP 자리에는 안 앉음
 // odin 올드킹: 카지노에만(2026-12-15 사용자 선택, 손님·VIP)
 const VIP_OK=['deepdark','oak','navis','odin'];// VIP 자리에는 이 셋만(2026-12-15 사용자 요청)
@@ -572,8 +574,8 @@ const SPECIAL=[
   bj:{hit:["Hit. Fortune favors the old.","One more. I have seen worse odds.","Another, young dealer."],stand:["I stand. Like a king.","Enough. I have lived long by knowing when."],bust:["Bah. The gods laugh.","Too greedy. Even kings forget."],win:["Ha! The old king still has it.","Victory. Write it in the songs."],lose:["Kingdoms fall. So do chips.","Hm. A small defeat."],bj:["Twenty-one. A thousand years of practice."],join:["May an old man sit?","Make room for the king."],leave:["Goodbye, Kay. My ravens are waiting.","Enough for one night."]},
   bac:{bet:["Banker. It sounds like a royal treasurer.","Player. I was once a player.","The tie. Old kings like balance."],win:["Ha! The old king still has it.","Victory. Write it in the songs."],lose:["Kingdoms fall. So do chips.","Hm. A small defeat."],join:["Make room for the king."],leave:["Goodbye, Kay. My ravens are waiting."]},
   hold:{think:["Hmm. Like chess. Slow.","Let me remember an old trick.","Kay, your eyes tell a story."],raise:["Raise. A king does not whisper.","Higher."],call:["Call.","I will see it."],check:["Check."],fold:["Fold. Retreat is also strategy.","I let this one go."],allin:["All in. Like the last battle."],win:["The crown returns!","Ha! Old, not finished."],bust:["Gone. Like my kingdom."],join:["Deal me in. Gently. My hands are old."],leave:["Goodbye, Kay. My ravens are waiting."]}}},
- {name:'YUJIN',ch:'yujin',sex:'f',sv:null,body:0xf2e6d8,style:'careful',L:{
-  lobby:["Kay! Hi. I'm Yujin. I'm not famous here, right?","First time in a casino. I'm only watching. Mostly.","My manager thinks I'm asleep.","Everything sparkles. Like a film set.","Don't tell anyone you saw me, okay?"],
+ {name:'EUGENE',ch:'eugene',sex:'f',sv:null,body:0xf2e6d8,style:'careful',L:{
+  lobby:["Kay! Hi. I'm Eugene. I'm not famous here, right?","First time in a casino. I'm only watching. Mostly.","My manager thinks I'm asleep.","Everything sparkles. Like a film set.","Don't tell anyone you saw me, okay?"],
   bar:["Something sweet, please. Not too strong.","Just juice. I have a shoot tomorrow.","Cheers, Kay. To quiet nights."],
   bj:{hit:["Hit, please?","One more. Just one.","Another card, please."],stand:["I'll stop here.","That's enough for me."],bust:["Oh no. Too many.","Ah. I went over."],win:["I won? Really?","Yay. Beginner's luck."],lose:["Oh. That's okay.","Next time, maybe."],bj:["Twenty-one! Is that good?"],join:["Can I sit here?","Is this seat free?"],leave:["Bye, Kay. I have an early call.","That's all for tonight. Thank you."]},
   bac:{bet:["Banker. It sounds safe.","Player. Like an actor.","The tie. Just for fun."],win:["I won? Really?","Yay. Beginner's luck."],lose:["Oh. That's okay.","Next time, maybe."],join:["Can I sit here?"],leave:["Bye, Kay. I have an early call."]},
@@ -634,7 +636,7 @@ freeGuests().slice(0,6).forEach(startRoam);
 function pickWP(g){if(!tableOpen)return WP[Math.random()*WP.length|0];if(CUR.kind==='bar'){const c=WP.filter(w=>w[1]>-12);return c[Math.random()*c.length|0]}if(CUR.kind==='bac'){const c=WP.filter(w=>w[0]>=6);return c[Math.random()*c.length|0]}if(CUR.kind==='hold'){const c=WP.filter(w=>w[0]<=-6);return c[Math.random()*c.length|0]}const sd=g.fig.position.x<0?-1:1,c=WP.filter(w=>w[0]*sd>=6);return c[Math.random()*c.length|0]}
 // 춤(2026-12-19 카지노10 사용자 "카지노에 나오는 세리나 메이 미도리 유진이 가끔 랜덤으로 2가지 춤추기"): 손님으로 돌아다니다 멈춘 자리에서
 // DANCE_P 확률로 엉덩이 춤·어깨 털기 중 하나를 8~12초(casino/kay.js g.dance). 시험 ?dance=1이면 늘 춤
-const DANCERS=['ember','maypark','midori','yujin'],DANCE_P=/[?&]dance=1/.test(location.search)?1:.3;
+const DANCERS=['ember','maypark','midori','eugene'],DANCE_P=/[?&]dance=1/.test(location.search)?1:.3;
 // 딜러 춤(2026-12-19 카지노10 사용자 선택 1 "딜러 메이도 카드를 돌리지 않을 때 가끔 춤"): 춤추는 4명이 딜러면 케이가 그 테이블에 앉아 있지 않을 때 15~40초마다 한 번
 function dealerDance(dt){for(const t of tables){const d=t.g.dealer;if(!d||!DANCERS.includes(d.ch)||!d.dance)continue;
  if(tableOpen&&CUR.kind===d.kind){if(d.dancing())d.stopDance();d.dT=8+Math.random()*10;continue}

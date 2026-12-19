@@ -1640,8 +1640,8 @@
 - (0.530) 2026-12-18 배포(미도리14 5804ba7 + 어려운 일 32 566e141): 댄스 미도리 아이돌 의상 4벌·기본 옷 아이돌 B·C·D 무작위·고르기 화면 기본 얼굴 C(화난 얼굴 고장 수정)·올림머리 모델 2개(연결 전), 사진 도구 메이 어깨 acl
 - 2026-12-18 규칙: 어려운 일은 '어려운 일' 세션이 아니라 페이블 세션(페이블33, 사용자 지정)에 넘김(사용자 요청, CLAUDE.md 모델 배정 줄)
 - (0.531) 2026-12-18 배포(미도리14 a93b800: Room1009·카지노 미도리 모델 6개 기본 얼굴 C)
-- 2026-12-18 유진(새 인물) 3D 후보: tools/characters/makehuman/yujin/(body.json 얼굴 A+미도리 몸매 155cm, looks.json 머리·옷 12, make_yujin.py·shoot.sh). 사진은 스크래치에서만
-- 2026-12-18 유진3: 유진 머리 R16 웨이브 보브로 확정, 목·어깨 시험용 XT 덧값(make_yujin.py)
+- 2026-12-18 유진(새 인물) 3D 후보: tools/characters/makehuman/eugene/(body.json 얼굴 A+미도리 몸매 155cm, looks.json 머리·옷 12, make_eugene.py·shoot.sh). 사진은 스크래치에서만
+- 2026-12-18 유진3: 유진 머리 R16 웨이브 보브로 확정, 목·어깨 시험용 XT 덧값(make_eugene.py)
 - 메이9(2026-12-18): 메이 새 머리 포니테일(maybare_pony_game.json, 시스템 ponytail01) 이마 머리선 C(둥글게·조금 내림, tools/may_hairline.py). 게임 연결은 아직
 - 2026-12-18 메이 딜러·간호사복 8벌 가슴 한 덩어리(페이블 세션, 메이9가 넘김): 원인 = 조끼 앞 법선이 엉망(앞섶 가장자리 nx .9, 가슴 밑 ±.5) + 가슴 밑 턱·구김 띠. tools/may_unibust.py(앞가슴 겉면을 고르게 한 곡면 + 허리~꼭지 세로 볼록 껍질 → 법선을 그 곡면 것으로, 모양도 그쪽으로, 안 셔츠는 겉옷 밑으로 .06). may_uniform.py·body_fit을 다시 돌리면 이것도 다시 돌릴 것. 남은 흠: 흰 간호사복 nC 가운데 앞섶 솔기가 가늘게 보임
 - 메이9(2026-12-18): 포니테일을 메이 간호사복 머리 무작위에 더함(Room1009 chars/maypark/uni.js, 댄스 mayHair), 쓰지 않는 단발·땋은 머리 후보 지움
@@ -1693,13 +1693,13 @@
 - 2026-12-18 몸채우기1: 게임 몸 8개(케이 hero_game·메이 may_game·세리나 ember_game·잭 outfits/base·블랙레이·딥다크·네이비스·올드킹)의 잘린 발목 아래를 채움(tools/body_feet_fill.py, 기증 몸 room1009/outfits/base.json). 새 면은 body.feetIdx에 따로 두어 게임 화면은 그대로(운동화 뚫림 없음, 사용자 선택 1), 발바닥은 body.pos 가장 낮은 y. 잭 jack_game.json(양복 속 다리 없음)은 그대로(사용자 선택 1). bess_body_warp.py·witch/kay_outfit.py의 -8.03 등 숫자를 모델에서 읽게 바꿈
 - 2026-12-18 페이블34: CLAUDE.md 페이블 세션 안내를 페이블35로 고침(사용자 선택)
 - 배포 0.543: 페이블34 practical-brahmagupta a8da003 (흰 비키니 탑+검정 와이드 팬츠 bikiniwide 옷 전체 삭제)
-- 배포 0.544: 유진3 yujin 10eb6ce (도구·설정만), 몸채우기1 great-davinci 00d9a66 (게임 몸 8개 발목 아래 채움, 화면은 같음), 페이블34 practical-brahmagupta 36cb1e7 (CLAUDE.md 페이블35)
+- 배포 0.544: 유진3 eugene 10eb6ce (도구·설정만), 몸채우기1 great-davinci 00d9a66 (게임 몸 8개 발목 아래 채움, 화면은 같음), 페이블34 practical-brahmagupta 36cb1e7 (CLAUDE.md 페이블35)
 - 2026-12-19 미도리17: 미도리 킥복싱 옷(kbx)은 카지노에서만 — 댄스 옷 목록에서 뺌, Room1009 기본·?fit=kbx 뺌(기본 승무원복 kal)
 - 배포 0.545: 미도리17 sleepy-hopper 36154c6 (댄스 미도리 머리 긴 머리 하나로 원복, 새 머리 10가지 모델 파일 게임 미연결)
 - 2026-12-18 룸1009옷끌어올리기2: 치마 걷어 올리기를 미도리 승무원·정장 치마, 메이 간호사복 치마(uni_nC), 베스 정장 치마에도. 수건·잠옷 제외
 - 배포 0.546: 룸1009옷끌어올리기2 confident-cori 6c7706d (Room1009 엉덩이 내밀기에서 치마 걷어 올리기: 케이 치마 7종·베스 정장 치마)
 - 2026-12-18 몸표준화4: 표준 치수표에 유진(155cm, 약 37kg, 30.2-20.9-20.2-34.2인치) 넣음. 6명 정면 한 장(유진은 베스 오른쪽)을 스크래치에서 보냄. main 0.543 합침
-- 2026-12-18 몸표준화4: 유진 맨몸 모델 chars/yujin/yujin_game.json(유진 브랜치 3125ca7로 만듦, 웨이브 보브)을 넣고 body_size.py PEOPLE 표에 유진 넣음(사용자 선택 2). 게임에는 안 씀
+- 2026-12-18 몸표준화4: 유진 맨몸 모델 chars/eugene/eugene_game.json(유진 브랜치 3125ca7로 만듦, 웨이브 보브)을 넣고 body_size.py PEOPLE 표에 유진 넣음(사용자 선택 2). 게임에는 안 씀
 - 2026-12-18 룸1009호13: 케이 재기(body_size.py)·표준 맨몸 사진(body_shot/prep.py)이 게임 몸에 채운 발(feetIdx)을 쓰게 함, foot_bare.json·kay_foot_fix.py 삭제(케이 44kg로 다시 잼)
 - 2026-12-18 댄스 자동진행: RANDOM으로 시작하면 90초 제한 없이 BACK까지 계속, 2초 뒤 TURN → 돌고 2초 뒤 NEXT 자동 반복, NEXT·TURN 사이 HOLD 버튼(켜면 멈추고 지금 춤 반복, 다시 누르면 이어서). dance/index.html AUTO·autoTick·LIM
 - 배포 0.547: 댄스 dance-auto 74394f38 (RANDOM 모드 시간 제한 없음, TURN·NEXT 자동 반복, HOLD 버튼)
@@ -1707,9 +1707,9 @@
 - 배포 0.548: deploy-bundle-1218 d4628529 + confident-cori 64fe0b5 (Room1009 치마 걷어 올리기 미도리 승무원·정장·메이 간호사복, 유진 맨몸 모델·도구, 케이 맨발 정리)
 - 2026-12-18 댄스 큰 가로 화면(가로 700px 이상·가로가 더 긴 화면): 점수판·NEXT/HOLD/TURN을 왼쪽 세로 막대로(인물 안 가리게). 휴대폰 세로는 그대로
 - 배포 0.549: 댄스 dance-auto 56525d67 (큰 가로 화면에서 점수판·NEXT/HOLD/TURN을 왼쪽 세로 막대로)
-- 2026-12-18 댄스 유진(EUGENE) 추가: 고르기 화면 앞줄 케이·세리나 사이 맨 앞(x2.15 z2.2), 버튼 KAY 다음, RANDOM에도 들어감. 옷 없이 바탕 몸(chars/yujin/yujin_game.json, 사용자 "일단 옷 없이"). chars/yujin/outfits/dance_list.json이 생기면 그 옷을 씀. 버튼 7개라 휴대폰에서 글자 조금 작게(.pick7)
+- 2026-12-18 댄스 유진(EUGENE) 추가: 고르기 화면 앞줄 케이·세리나 사이 맨 앞(x2.15 z2.2), 버튼 KAY 다음, RANDOM에도 들어감. 옷 없이 바탕 몸(chars/eugene/eugene_game.json, 사용자 "일단 옷 없이"). chars/eugene/outfits/dance_list.json이 생기면 그 옷을 씀. 버튼 7개라 휴대폰에서 글자 조금 작게(.pick7)
 - 배포 0.550: 댄스 dance-auto b5084d9c (댄스에 유진 EUGENE 추가, 바탕 몸)
-- 2026-12-18 댄스 유진 표정 개선: 유진 확정 얼굴(코·인중 A+, 목 1.2cm, 유진4 keen-ptolemy 9a1deac3 합침)에 옷 없는 맨몸 유지, 기본 표정 E + 입 다묾을 모델에 굳힘(tools/yujin_face_bake.py, FACEBAKE 표시), 발 높이 Y0 .03. 유진4 옷 2벌(cocktail_game.json·cardi_game.json)은 파일만 두고 댄스에 안 씀(사용자 "옷 없이"). 메이 딜러복 4벌 댄스에서 뺌(사용자 "카지노의상 제외")
+- 2026-12-18 댄스 유진 표정 개선: 유진 확정 얼굴(코·인중 A+, 목 1.2cm, 유진4 keen-ptolemy 9a1deac3 합침)에 옷 없는 맨몸 유지, 기본 표정 E + 입 다묾을 모델에 굳힘(tools/eugene_face_bake.py, FACEBAKE 표시), 발 높이 Y0 .03. 유진4 옷 2벌(cocktail_game.json·cardi_game.json)은 파일만 두고 댄스에 안 씀(사용자 "옷 없이"). 메이 딜러복 4벌 댄스에서 뺌(사용자 "카지노의상 제외")
 - 배포 0.551: 댄스 유진 표정 개선 + 메이 딜러복 제외
 - 2026-12-18 댄스 RANDOM 자동 진행: 돌기 전 기다림 2초→3초(사용자 요청)
 - 배포 0.552: 댄스 dance-auto 3302234a (RANDOM 돌기 전 기다림 3초)
@@ -1724,14 +1724,14 @@
 - 배포 0.557: 메이10 cool-cray 11c2bf2 (댄스 눈 감는 표정 제거)
 - 2026-12-18 메이10: 메이 쪽머리(up1) 무작위에서 뺌 — Room1009·카지노(chars/maypark/uni.js)·댄스(mayHair). 파일은 남김(?mayhair=up1 시험용)
 - 배포 0.558: 메이10 cool-cray 8152154 (메이 쪽머리 up1 무작위 제외)
-- 2026-12-18 유진5: Room1009에 유진(?char=yujin, 여섯 명 같은 비율, 옷 dress·cardi 무작위, 대사·목소리 없어 늘 말 없이 몸짓만, 이 그림은 chars/yujin/teeth.jpg) · 카지노 손님으로만 유진(GUEST_ONLY, 목소리 없이 말풍선만, kay.js ONE). 드레스 밑단 톱니는 페이블34에 넘김
+- 2026-12-18 유진5: Room1009에 유진(?char=eugene, 여섯 명 같은 비율, 옷 dress·cardi 무작위, 대사·목소리 없어 늘 말 없이 몸짓만, 이 그림은 chars/eugene/teeth.jpg) · 카지노 손님으로만 유진(GUEST_ONLY, 목소리 없이 말풍선만, kay.js ONE). 드레스 밑단 톱니는 페이블34에 넘김
 - 배포 0.559: 유진5 keen-ptolemy a5b1fb5 (Room1009 유진, 카지노 손님 유진)
 - 2026-12-18 댄스 베스 뺌(고르기 화면·RANDOM), 베스 자리(앞줄 왼쪽)에 유진. 버튼 EUGENE·KAY·SERENA·MIDORI·MAY·RANDOM
 - 배포 0.560: 댄스 dance-auto 124777f9 (베스 빼고 베스 자리에 유진)
-- 2026-12-19 유진5: 유진 칵테일 드레스 윗선 일자로 낮춤(가슴골 보이게, TOPC~TOPB 4.15, 사용자 A)·치마 6cm 길게(HEM -0.58, 사용자 B)·밑단 톱니 수정(페이블35 THK=.3, tools/yujin_game.py) → chars/yujin/cocktail_game.json (Room1009·카지노)
+- 2026-12-19 유진5: 유진 칵테일 드레스 윗선 일자로 낮춤(가슴골 보이게, TOPC~TOPB 4.15, 사용자 A)·치마 6cm 길게(HEM -0.58, 사용자 B)·밑단 톱니 수정(페이블35 THK=.3, tools/eugene_game.py) → chars/eugene/cocktail_game.json (Room1009·카지노)
 - 배포 0.561: 유진5 keen-ptolemy fc32492 (유진 칵테일 드레스 다시 만듦)
 - 2026-12-19 유진5: 유진·메이·미도리 당분간 옷 없이(사용자 요청) — Room1009(유진·미도리 기본 fit bare, 메이 MayUni.loadBare)·카지노(손님 미도리·유진, 딜러 메이 맨몸)·댄스(미도리·메이 옷 목록을 맨몸 하나로, dance/index.html NUDE). 되돌리려면 이 줄들만
-- 2026-12-19 유진6: 유진 가슴 조금 키움(사용자 시안 C, kmorph maxcup .24) — yujin_game·cocktail_game·cardi_game 다시 만듦
+- 2026-12-19 유진6: 유진 가슴 조금 키움(사용자 시안 C, kmorph maxcup .24) — eugene_game·cocktail_game·cardi_game 다시 만듦
 - 배포 0.562: 유진5 keen-ptolemy 33d37a0 (유진·메이·미도리 당분간 옷 없이: Room1009·카지노·댄스)
 - 2026-12-19 유진6: 유진 카디건 어깨·깃 안쪽 까만 조각 지움(cardi.py PIT=0 HIDEY=4.8)
 - 배포 0.563: 유진6 keen-ptolemy b0d121a (유진 가슴 조금 키움, 시안 C)
@@ -1751,11 +1751,11 @@
 - 2026-12-19 댄스: 고르기 화면 자리 바꿈(유진↔메이, 세리나↔미도리), 누르는 자리도 맞춤 (댄스게임작업2)
 - 2026-12-19 댄스: 미도리에 메이 옷 복사(티·터틀넥 4·장교복 2·망사 2 되살림, 간호사복 3벌 chars/midori/outfits/uni_n*.json — tools/may_uniform.py를 미도리 몸으로) → 미도리 41벌 (댄스게임작업2)
 - 2026-12-19 댄스: 미도리 옷 IDOL STAGE·SEQUIN DRESS·터틀넥 4벌 뺌, 기본 옷 = 승무원 kal_03 (댄스게임작업2)
-- 배포 0.570: 페이블35 yujin-eye 081cc203 (유진 눈 감는 표정 고침, mouth.js mo.cover)
+- 배포 0.570: 페이블35 eugene-eye 081cc203 (유진 눈 감는 표정 고침, mouth.js mo.cover)
 - 2026-12-19 CLAUDE.md 지난 세션 이력·사연을 docs/decisions.md로 옮김(사용량 줄이기, 규칙은 그대로)
 - 2026-12-19 배포: 페이블35 fable36-handoff 9d655348 (CLAUDE.md 페이블 세션 → 페이블36, HANDOFF 인수인계, 게임 파일 변화 없음)
 - 배포 0.571: 댄스게임작업2 dance-auto 130d42e8 (댄스 고르기 메뉴 2줄·BODY 토글·자리 교체·미도리 간호사복 3벌·기본 승무원 kal_03)
-- 2026-12-19 유진7: 유진 표정 43개 전부 기본 입(다묾)으로(chars/yujin/faces.json). 댄스 XP.yujin(옷 3벌 모두), Room1009는 유진일 때 입 값 뺌. 사용자 선택 1
+- 2026-12-19 유진7: 유진 표정 43개 전부 기본 입(다묾)으로(chars/eugene/faces.json). 댄스 XP.eugene(옷 3벌 모두), Room1009는 유진일 때 입 값 뺌. 사용자 선택 1
 - 2026-12-19 유진7: 댄스 표정이 춤추는 동안 2~4초마다 0.6초에 걸쳐 바뀜(모든 인물, 미도리는 고정 그대로). 사용자 선택 B
 - 2026-12-19 유진7: 댄스 미도리 표정 고정 풀림(C 얼굴로 시작해 2~4초마다 바뀜, 사용자 선택 2)
 - 2026-12-19 CLAUDE.md 압축(19.8KB→11.2KB, 규칙 그대로·날짜·사연은 docs/decisions.md 끝에 원문 보관)
@@ -1772,8 +1772,25 @@
 - 배포 0.573: 카지노10 funny-pascal 6b7f2f1e (손님·딜러 세리나·메이·미도리·유진 가끔 춤, 휴대폰 세로 블랙잭 딜러 카드 오른쪽 위로 작게)
 - 배포 0.574: 유진7 keen-ptolemy 2d0d258d (유진 표정 43개 기본 입, 댄스 표정 2~4초마다 바뀜, 댄스 미도리 표정 고정 풀림)
 - 2026-12-19 배포 세션을 CA배포에서 시티배포2(session_01CejgdCCfKRfLMg5twmEDjC)로 바꿈(CLAUDE.md·decisions.md·HANDOFF.md)
+- 2026-12-19 미도리 승무원복(kal) 목 손질: 깃·스카프를 목 밑으로 내림, 머리 위 머리핀(pin) 뺌 — tools/midori_kal_neck.py (댄스·Room1009·카지노 공통, 댄스게임작업2)
+- 2026-12-19 미도리 승무원복 머리핀(막대) 다시 넣음(사용자 요청), 스카프 후보 env SD·SK (tools/midori_kal_neck.py)
+- 2026-12-19 미도리 승무원복 스카프 후보 C(모양 그대로 0.4 내림) 적용 (tools/midori_kal_neck.py 기본값)
 - 2026-12-19 카지노11: 휴대폰 블랙잭 거는 화면 안내 글씨(#rules)를 딜러 머리 위로(top:calc(29% - 46px), 사용자 요청)
 - 배포 0.575: 카지노11 funny-pascal 6e3a4789 (아무 버튼 누르면 전체화면, 홀덤 휴대폰 세로 카메라 정면·공용 카드 딜러 머리 위, 바카라 휴대폰 카드 딜러 양옆 작게·안내 글씨 아래로, 블랙잭 카메라 확정)
+- 배포 0.576: 카지노11 funny-pascal df96e3a1 (휴대폰 블랙잭 거는 화면 안내 글씨 딜러 머리 위로)
+- 배포 0.577: 휴대폰 세로 바카라 걸기 안내 글씨(BACCARAT·배당·TAP A BOX TO BET)를 테이블 펠트 위로(casino/index.html #bRules 38%, #bHint 바로 아래, 사용자 요청)
+- 배포 0.578: 휴대폰 세로 바카라 걸기 안내 글씨를 딜러 머리 위로(시안 A, 사람 안 가리게, casino/index.html #bRules 103px·#bHint 139px)
+- 배포 0.579: 짧은 휴대폰(세로, 높이 720px 이하) 바카라 안내 글씨 더 작게·위로(casino/index.html max-height:720px 줄), 딜러 머리와 띄움
+- 2026-12-18 룸1009호14: 케이 하이힐 옷 20벌 진짜 발(bodyFeet) — 하이힐 자세 구두 윗선 기준 덮임(tools/heel_feet_cover.js TOP=0.15,0.06 → heel_feet_cover.json), 구두 앞당겨 그리기(index.html·dance.js·casino/kay.js). 남은 흠: 옆에서 뒤꿈치 쪽 톱니, offknit 사진 도구에서 안 불러짐(작업 전부터)
+- 배포 0.580: 룸1009호14 great-davinci ea30e8c0 (케이 하이힐 옷 19벌 진짜 발 bodyFeet, 구두 앞당겨 그리기 — Room1009·댄스·카지노)
+- 2026-12-19 미도리 승무원(kal_game.json) 하이힐 윗단 빈틈을 살로 채움: midori_game.json 몸에서 발목 아래(y<-6.9)·발가락 끝 안쪽(z<ball+.15) 삼각형 3,482개 중 해당분 되살림(FEETFILL 표시). 다른 옷 모델은 아직
+- 배포 0.581: 미도리 표정 sleepy-hopper e84a7155 (미도리 승무원 옷 하이힐 윗단·발목 빈틈 살로 채움, chars/midori/kal_game.json)
+- 배포 0.582: 댄스게임작업2 dance-auto ef024ea7 (댄스 미도리 승무원복 깃·스카프를 목 밑으로 내림, 후보 C, chars/midori/outfits/kal.json)
+- 2026-12-19 룸1009호14: Room1009 케이 수건·비키니(halter)는 가슴·엉덩이 동작 빼기, 케이 목폴라 가슴 모션 끌어올리기(COPN.turtleneck, 미도리 목폴라 값)
+- 2026-12-19 룸1009호14: Room1009 유진 대사·목소리(말투 D 지친 촬영 끝 배우, Kokoro af_aoede 0.95, tools/voice/eugene_lines.py → sfx/eugene/·room1009/voice/boob_eugene_*), 유진도 가슴·엉덩이 동작
+- 2026-12-19 룸1009호14: 유진 영어 이름 yujin → eugene 전부(폴더·파일·코드·주소·화면)
+- 배포 0.583: 룸1009호14 great-davinci 3d03e3dc (Room1009 케이 수건·비키니 가슴·엉덩이 동작 빼기, 목폴라 가슴 모션 끌어올리기, 유진 Room1009 대사·목소리, 유진 영어 이름 yujin→eugene)
+- 배포 0.584: 시티배포2 플러그수트(mh3239) 의상을 모든 게임·모든 인물에서 삭제(케이·세리나·베스·미도리·메이 댄스 목록, 케이 목록, Room1009 목록 2곳, 의상 파일·그림 10개). 사용자 "이 의상 전체게임 전체캐릭터에서 삭제"
 - 2026-12-19 카지노12: 카지노 심부름 알바(RUN ERRANDS) 삭제, 손님이 케이 길을 막으면 한마디(BLOCK_LINES)·춤추는 4명은 춤
 - 2026-12-19 카지노12: 길 막기 반응은 캐릭터(g.ch)만, 일반 손님 제외(사용자 요청)
 - 2026-12-19 카지노12: 길 막기 대사 7줄 캐릭터 11명 목소리(77개, 유진은 목소리 없음), 올드킹 목소리 효과 필터 순서 고침 — 예전 소리 없던 올드킹 파일 11개 다시 만듦
