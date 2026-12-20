@@ -1867,3 +1867,4 @@
 - 2026-12-19 미도리19: 미도리 브라수트(brasuit_game.json) 하이힐 윗단 빈틈도 살로 채움(삼각형 778개, FEETFILL). 승무원과 같은 방법을 tools/midori_feetfill.py로 만듦(kal을 똑같이 다시 만들어 확인). 목폴라·정장·장교복은 구두가 없어 발 살이 이미 다 있음
 - 2026-12-20 미도리 목 1.5cm 짧게(사용자 시안 C 선택): `tools/midori_tall.py -0.15 1 <파일> <파일> --more`를 chars/midori의 TALL 표시 파일 54개 전부에(TALL.dy 0.1881→0.0381). 키 167.5cm, 둘레 그대로. bone_check·scale_check·dance_check 문제 없음 → main 합칠 때 main의 NECK2(목 +1cm, 12-19) 파일로 되돌림(두 손질이 충돌). 길이는 다시 정함
 - 2026-12-20 미도리 목 1.5cm 짧게(사용자 B, 12-19 NECK2 판 위에 `tools/midori_tall.py -0.15 1 <파일> <파일> --more`, 53개 파일, 키 167.5cm). 미도리 대사 말버릇(bella·cara·amore·ne?·sugoi) 전부 삭제(사용자 "스고이 벨라 등 삭제"): 카지노 56줄·Room1009 3줄, 목소리 다시 만듦(카지노 56·Room1009 3, 음성 인식 확인), WORLD.md 말씨 고침
+- 2026-12-20 미도리 아이돌 GIRL CRUSH(idol_c) 앞트임 들쭉날쭉 고침: 옷 밑 몸 숨김(hide) 중 앞트임 안쪽 22면을 되살림(몸 점에서 앞으로 쏜 선이 옷에 안 닿는 면). 티&반바지 목 검은 조각은 main 0.6대 댄스 옷 수정으로 이미 없어짐
