@@ -652,7 +652,13 @@ function blockReact(g){const f=g.fig;g.blkCool=12+Math.random()*6;f.rotation.y=M
  if(DANCERS.includes(g.ch)&&f.dance&&f.dance(null,6+Math.random()*3)){g.mode='dance';return}
  g.wait=Math.max(g.wait||0,1.6);if(g.mode==='slot')g.wait=Math.max(g.wait,2);
  const el=$('npcBub');bubG=g;bubTime=2.6;bubCool=5;el.textContent=ownLine(g,BLOCK_LINES,pick(BLOCK_LINES),'block');hVoice(g.v,el.textContent)}
-function stepGuests(dt){dealerDance(dt);
+// 바텐더 로라 엉덩이 춤(2026-12-20 사용자 "로라도 음료바에서 가끔 뒤돌아서 엉덩이춤"): 음료를 만들지 않을 때 20~45초마다 뒤돌아 8~12초 엉덩이 춤, 끝나면 다시 앞을 봄. 시험 ?dance=1이면 곧 춤
+function barDance(dt){const b=barMIA;if(!b||CAST.bar!=='laura'||!b.dance)return;
+ if(barBusy){if(b.dancing())b.stopDance();if(!b.dancing())b.rotation.y=0;b.bdT=Math.max(b.bdT||0,6);return}
+ if(b.dancing())return;if(b.rotation.y)b.rotation.y=0;
+ if(b.bdT==null)b.bdT=DANCE_P>=1?1:10+Math.random()*20;b.bdT-=dt;
+ if(b.bdT<0&&b.dance('hips',8+Math.random()*4)){b.rotation.y=Math.PI;b.bdT=20+Math.random()*25}}
+function stepGuests(dt){dealerDance(dt);barDance(dt);
  for(const g of roam){const f=g.fig;
   g.blkCool=(g.blkCool||0)-dt;
   if(g.ch&&!tableOpen&&g.blkCool<=0&&g.mode!=='dance'&&f.visible&&Math.hypot(f.position.x-kay.position.x,f.position.z-kay.position.z)<BLOCK_R){blockReact(g);continue}
@@ -1507,7 +1513,7 @@ function barGlassOn(c,tall){if(barGlass)scene.remove(barGlass);const g=new THREE
  g.position.set(.38,1.08,-17.9);scene.add(g);barGlass=g}
 // guests come and go after each drink (like the tables: 15% leave, 30% fill)
 function barChurn(){for(let i=0;i<2;i++){const g=barSeats[i];if(g&&Math.random()<.15){barSeats[i]=null;startRoam(g)}else if(!g&&Math.random()<.3){const c=pickRoam();if(c){roam.splice(roam.indexOf(c),1);seatBar(i,c);setTimeout(()=>barGSay(i,c,'Mind if I sit?'),600)}}}}
-function openBar(){barMan();CUR={kind:'bar',T:BAR};tableOpen=true;roam.forEach(g=>{if(g.mode!=='slot')g.to=pickWP(g)});
+function openBar(){barMan();if(barMIA.dancing&&barMIA.dancing())barMIA.stopDance();CUR={kind:'bar',T:BAR};tableOpen=true;roam.forEach(g=>{if(g.mode!=='slot')g.to=pickWP(g)});
  kay.position.set(BAR.x,-.05,BAR.z);kay.rotation.y=Math.PI;kay.play('sit',1);
  if(innerWidth<innerHeight){cam.fov=62;cam.updateProjectionMatrix()}bubG=null;$('npcBub').style.display='none';$('bar').style.display='block';
  ['lobbyTop','joy','joyZone','sit','hint','npcBub'].forEach(i=>$(i).style.visibility='hidden');
