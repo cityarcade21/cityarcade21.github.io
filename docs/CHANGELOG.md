@@ -1831,3 +1831,4 @@
 - 배포 0.596: relaxed-planck e5f1c1d7 (카지노 케이 대사 공통·게임 전용 분리 228줄·목소리 af_bella, 홀덤 이긴 패 빛내기와 다음 판 겹칠 때 오류 고침)
 - 배포 0.597: 시티배포2 dealer-voice-fill (카지노 빠진 목소리 286개 채움: 메이 195·딥다크 17·am_puck 17·af_sarah 17·베스 13·af_sky 12 등, casino_special.py로 만들고 음성 인식 확인)
 - 2026-12-20 카지노: 목소리는 한 번에 한 명만(딜러·손님·케이 누가 말하는 중이면 나머지는 말풍선만, casino/index.html hVoice)
+- 카지노: 픽시를 손님 자리에서 뺌(바텐더 무작위 자리는 그대로) — casino/index.html NO_GUEST
