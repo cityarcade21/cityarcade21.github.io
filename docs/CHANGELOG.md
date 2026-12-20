@@ -1861,3 +1861,4 @@
 - 배포 0.602: laura-face-fable36 cccd6145 (카지노 로라 바텐더 대사 목소리 32줄, casino/voice/laura)
 - 배포 0.603: laura-face-fable36 108214a3 (카지노 로라 20~45초마다 카운터 옆 엉덩이 춤, casino/index.html barDance)
 - 2026-12-20 룸1009호16: Room1009 미도리 대사 36→108줄(docs/MIDORI_LINES.md 추가분, 목소리 sfx/midori 72개 새로)
+- 2026-12-20 룸1009호17: Room1009 케이 후드티 가슴 모션을 몸판만 끌어올리기로(COPN.hoodie V1 .7), 후드티 밑 팬티 mh338

@@ -400,7 +400,8 @@ async function loadKay(){
   const pk=v=>Array.isArray(v)?v[Math.random()*v.length|0]:v;   // 그림 이름이 목록이면 입을 때마다 하나 무작위(2026-12-08 승무원 하이힐 색)
   if(KSM&&M._MW&&M._MW.body&&!S._ksm){S._ksm=1;for(const m of S.meshes)kayClothW(M._MW.body,m)}
   if(!S._shb){S._shb=1;const sh=S.meshes.find(m=>m.name=='sshirt');if(sh&&S.meshes.some(m=>m.name=='jacket')){const I=sh.idx,P=sh.pos,z=i=>Array.isArray(P[0])?P[i][2]:P[3*i+2],y=i=>Array.isArray(P[0])?P[i][1]:P[3*i+1],bk=i=>z(i)<-.1&&y(i)<5.75,keep=[];for(let f=0;f<I.length;f+=3)if(!(bk(I[f])&&bk(I[f+1])&&bk(I[f+2])))keep.push(I[f],I[f+1],I[f+2]);sh.idx=keep}}   // 셔츠 뒤판은 늘 재킷 속 → 지움(엉덩이 내밀기에서 등으로 흰 조각이 뚫고 나옴, 2026-12-18. 목 둘레 깃은 남김)
-  const nw=[];for(const m of S.meshes){const ms=await build(m,pk((o.tex||{})[m.name]));for(const x of ms)x.userData.part=m.name;nw.push(...ms)}   // part: 옷 조각 이름(가슴 모션에서 벌리거나 끌어올릴 조각 찾기)
+  const nw=[];for(const m of S.meshes){const ms=await build(m,pk((o.tex||{})[m.name]));for(const x of ms)x.userData.part=m.name;nw.push(...ms)}
+  if(o.shape=='hoodie'){const P2=await shape('mh/338');if(KSM&&M._MW&&M._MW.body&&!P2._ksm){P2._ksm=1;for(const m of P2.meshes)kayClothW(M._MW.body,m)}for(const m of P2.meshes){const ms=await build(m,'mh/mh338.jpg');for(const x of ms)x.userData.part=m.name;nw.push(...ms)}}   // 후드티 밑 팬티(mh338, 2026-12-20 룸1009호17 사용자 선택)   // part: 옷 조각 이름(가슴 모션에서 벌리거나 끌어올릴 조각 찾기)
   // 차려입은 옷 하이힐 무작위(2026-12-08 사용자): 편한 옷·맨발 옷(noBase slippers)·이미 하이힐인 옷이 아니면 75%로 바니걸 하이힐 조각을 색 4가지 중 하나로 신김
   let hz=null,hs=S.heel?S:null;   /* hs: 하이힐 조각을 가진 모양(발을 구두 속으로 넣는 footMorph를 함께 씀) */if(!S.heel&&!(S.noBase||[]).includes('slippers')&&!isComfy(o.id)&&!o.noHeel&&Math.random()<0.75){const Bs=await shape('bunny'),hm=Bs.meshes.find(m=>m.name=='heels');if(hm){nw.push(...await build(hm,pk(['kal_heels.jpg','kal_heels_black.jpg','kal_heels_red.jpg','kal_heels_nude.jpg'])));hz=Bs.heel;hs=Bs}}
   const hd=new Uint8Array(bodyIdx.length/3);for(let i=0;i<S.hide.length;i+=2)hd.fill(1,S.hide[i],S.hide[i]+S.hide[i+1]);
@@ -992,6 +993,7 @@ const BOOB={L:{"mayparker":["Small? As a nurse, I'd say they're perfectly health
  pick(){const n=SER?'serena':YUJ?'eugene':MAY?'mayparker':MDR?'midori':BESS?'bess':'kay',A=this.L[n],last=+LS.get('boobi',-1);let i=Math.random()*A.length|0;if(A.length>1&&i==last)i=(i+1)%A.length;LS.set('boobi',i);return {v:'voice/boob_'+n+'_'+i+'.mp3',t:A[i]}}};   // 바로 앞 줄은 연달아 안 나옴
 const COPN={robe:{Y0:3.3,Y1:4,Y2:5.4,Y3:6,HX:2,HH:0,HZ:.2,Z0:-.6,Z1:.2,W0:.6,W1:1.6,MAX:67.5,SLIDE:0,KZ:1,CUT:1,GY:4.6},pajama:{Y0:3,Y1:3.8,Y2:5,Y3:5.6,HX:2,HH:0,HZ:.2,Z0:-.6,Z1:.2,W0:.9,W1:2,MAX:67.5,SLIDE:0,KZ:1,GY:4.55},
  jk:{JK:1,Y0:window.JKY0??3.8,Y1:window.JKY1??4.35,CUT:1,Y2:5,Y3:5.6,HX:2,HH:0,HZ:.2,Z0:-.6,Z1:.2,W0:.9,W1:2,MAX:window.JKM??65,SLIDE:0,KZ:1,GY:4.55},sh:{CUT:1},   // 재킷(jacket·offjk·bsjacket)만 벌리고 안의 셔츠는 그대로 보임(2026-12-17 사용자 "재킷도 양옆으로 벌려서" → "가슴은 말고 셔츠가 보이게"). JK: 옷 속 몸 면 안 보임. 너비 후보 시험값 JKM
+ hoodie:{lift:1,part:'hoodie',H:4.9,V1:.7,BZ:.05,SX:1.35,HO:[.075,-.03,.03],Z0:-1.2,Z1:.3},   // 케이 후드티 몸판만 끌어올리기(2026-12-20 룸1009호17 사용자 "소매는 빼고 몸판만"): V1 .7 위는 소매 그림 자리
  tee:{lift:1,part:'tee',H:window.TLH??4.9,BZ:.05,SX:1.35,HO:[.075,-.03,.03],Z0:-1.2,Z1:.3},
  turtleneck:{lift:1,part:'turtleneck',H:window.TNH??4.94,V1:.31,BZ:.053,SX:1.383,HO:[.075,-.03,.03],Z0:-1.276,Z1:.319,XP:['necklace']}};   // 케이 목폴라 원피스 끌어올리기(2026-12-19 룸1009호14 사용자 "터틀넥은 올려서 가슴 보여주기"): 미도리 목폴라 값, H = 케이 가슴 앞 4.32 + .617
 // 한 벌 모델 끌어올리기 값(2026-12-18 페이블36, 사용자 "베스 롱티·미도리 목폴라에도", 세리나는 뺌). 인물_옷 → 조각 이름 part. V1: 몸판만(소매·바지 빼고), 옷 밑 몸은 <옷>_under.json(K.bodyFull)
