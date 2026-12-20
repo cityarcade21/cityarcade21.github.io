@@ -1829,4 +1829,35 @@
 - 배포 0.595: 유진7 keen-ptolemy bb130f20 (댄스 유진 옷 49벌, 카지노 유진 EUGENE·목소리 af_aoede 70개, fit_other·casino_special eugene 설정)
 - 2026-12-20 카지노: 케이 대사 공통·게임 전용으로 나눔(228줄·목소리), 홀덤 이긴 패 빛내기와 다음 판 시작이 겹칠 때 나던 오류 고침 (claude/relaxed-planck-vpc0gp)
 - 배포 0.596: relaxed-planck e5f1c1d7 (카지노 케이 대사 공통·게임 전용 분리 228줄·목소리 af_bella, 홀덤 이긴 패 빛내기와 다음 판 겹칠 때 오류 고침)
+- 배포 0.597: 시티배포2 dealer-voice-fill (카지노 빠진 목소리 286개 채움: 메이 195·딥다크 17·am_puck 17·af_sarah 17·베스 13·af_sky 12 등, casino_special.py로 만들고 음성 인식 확인)
+- 2026-12-20 카지노: 목소리는 한 번에 한 명만(딜러·손님·케이 누가 말하는 중이면 나머지는 말풍선만, casino/index.html hVoice)
+- 배포 0.598: relaxed-planck 0b21e98c (카지노 목소리 한 번에 한 명만, 나머지는 말풍선만)
+- 카지노: 픽시를 손님 자리에서 뺌(바텐더 무작위 자리는 그대로) — casino/index.html NO_GUEST
+- 배포 0.599: relaxed-planck 36246c6d (카지노 손님 자리에서 픽시 제외, 바텐더 무작위는 그대로)
+- 로라 얼굴 후보 19~30 다시 만듦(페이블36): 예쁘면서 서로 확실히 다르게(face18.json 19~30, 스킬 face-new에 방법). 사용자 선택 기다림
+- 로라 얼굴 후보 31~42 더함(페이블36, 미도리 방식: 폭 비율·인종 비율·옅은 화장, face18.json rx·race). 사용자 선택 기다림
+- 로라 얼굴 후보 43~50 더함(페이블36, 미도리 방식에 인종 비율·피부톤 폭을 넓힘). 사용자 선택 기다림
+- 로라 얼굴 후보 51~58 더함(페이블36, 아이라인 연한 얼굴 8가지). 사용자 선택 기다림
+- 로라 얼굴 후보 59~77 더함(페이블36, MakeHuman 자료실 CC0 인물 모델 19명의 얼굴 값을 그대로 옮김, MPFB 2.0.18 재료로 만듦, face18.json src·_mh). 사용자 선택 기다림
+- 로라 얼굴 후보 78~87 더함(페이블36, MakeHuman 자료실 CC-BY 인물 모델 10명, face18.json src.author에 만든 사람). 사용자 선택 기다림
+- 로라 얼굴 후보 88~95 더함(페이블36, 북유럽 얼굴 8가지, face18.json _nordic). 사용자 선택 기다림
+- 로라 얼굴 후보 96~103 더함(페이블36, 북유럽 얼굴 8가지 더, face18.json _nordic). 사용자 선택 기다림
+- 얼굴 후보에 자료실 머리 씌우는 도구 더함(페이블36, tools/characters/makehuman/hair_lib/hair_on_face.py, 로라 100번에 머리 12가지 비교 사진). 사용자 선택 기다림
+- 얼굴 사진 도구에 옆모습(YAW) 더함(페이블36, face_shot_game.js, 로라 100번 머리 24가지 정면·옆 비교 사진). 사용자 선택 기다림
+- 로라 얼굴 100번·머리 22번(자료실 1685) 확정 기록(docs/WORLD.md, laura/looks.json), 머리 96가지 번호표 hair_lib/hair96.txt(페이블36). 인물 모델 만들기는 아직
+- 로라 맨몸 모델 만드는 법 정함(페이블36): makehuman 폴더에서 `FACE=f100 FACESRC=<후보 100 모델> FACETEX=<face18_tex 100 그림> python3 laura/make_laura.py <재료> <출력> N B22`(재료 sys/comm/h1685에 자료실 머리 1685). 면 수 충분·뼈 문제 없음, 케이와 맨몸 비교 사진 보냄. 게임 파일(chars/laura)은 아직
+- 로라 가슴 살짝 모음(페이블36, laura/body.json breast-dist-decr 0.2, 꼭지 사이 20.7cm), 맨몸 점검 사진 다시 보냄. 사용자 확인 기다림
+- 로라 가슴 좀 더 모음(페이블36, breast-dist-decr 0.3), 정면 전신 사진 보냄. 사용자 확인 기다림
+- 로라 가슴 조금 더 모음(페이블36, breast-dist-decr 0.4), 정면 전신 사진 보냄. 사용자 확인 기다림
+- 로라 맨몸(가슴 0.4) 여러 각도 사진 보냄(전신 8장·상반신 4장, 스크래치에서만): 꼭지 사이 19.5cm, 치수는 python3 tools/body_size.py --file <laura.json>. 사용자 확인 기다림
+- 로라 게임 파일 chars/laura 만듦(맨몸 laura_game.json + 그림, make_laura.py 출력 laura.json에서 그림 이름만 바꿈). 게임 코드에는 아직 안 넣음. 혼자 춤 5가지 영상·눈 색 12가지 상반신 사진 보냄(스크래치)
+- 카지노 음료 바텐더 로라 전담(맨몸, 목소리 없음): casino/index.html fix.bar='laura'·SPECIAL LAURA, casino/kay.js ONE.laura
+- 로라 눈 색: 자연스러운 회청+동공 둘레 호박색(사용자 선택 C), chars/laura/eyes.png, 만드는 법 tools/characters/makehuman/laura/eye_natural.py
+- 배포 0.600: laura-face-fable36 db0f6b46 (카지노 음료 바텐더 로라 전담, 목소리 없음·말풍선만, chars/laura)
+- 카지노 로라 바텐더 대사 목소리 32줄(af_heart+af_nicole 0.9, casino/voice/laura, casino_special.py BAR_ONLY), index.html SPECIAL LAURA sv:'laura'
+- 배포 0.601: laura-face-fable36 726a4630 (로라 눈 색 회청+동공 둘레 호박색, chars/laura/eyes.png)
+- 카지노 바텐더 로라: 음료 안 만들 때 20~45초마다 뒤돌아 8~12초 엉덩이 춤(casino/index.html barDance, 주문·바 열면 멈춤)
+- 카지노 로라 춤: 카운터 끝 옆(±4.3,-17.6)으로 걸어 나와 뒤돌아 추고 제자리로(barDance BD_SPOT)
+- 배포 0.602: laura-face-fable36 cccd6145 (카지노 로라 바텐더 대사 목소리 32줄, casino/voice/laura)
+- 배포 0.603: laura-face-fable36 108214a3 (카지노 로라 20~45초마다 카운터 옆 엉덩이 춤, casino/index.html barDance)
 - 2026-12-20 룸1009호16: Room1009 미도리 대사 36→108줄(docs/MIDORI_LINES.md 추가분, 목소리 sfx/midori 72개 새로)

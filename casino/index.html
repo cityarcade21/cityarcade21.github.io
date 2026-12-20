@@ -489,6 +489,7 @@ const tBack=(t,dx,dz)=>dx*Math.sin(t.r)+dz*Math.cos(t.r)<0;// behind the dealer,
 const CAST_IDS=['jack','blackred','pixie','navis','deepdark','ember','oak','bess','oldking','midori','mayparker','eugene'],GUEST_ONLY=['midori','mayparker','eugene'];// eugene 유진: 손님으로만(2026-12-18 유진5), 목소리 af_aoede(2026-12-19 유진7 사용자 선택 A, casino/voice/eugene)
 // midori 미도리: 손님으로만(2026-12-17 사용자), 딜러·바텐더·VIP 자리에는 안 앉음
 // oldking 올드킹: 카지노에만(2026-12-15 사용자 선택, 손님·VIP)
+const NO_GUEST=['pixie'];// 픽시: 손님 자리에는 안 앉음(2026-12-20 사용자 "카지노손님에서 픽시제외"), 바텐더 자리는 그대로
 const VIP_OK=['deepdark','oak','navis','oldking'];// VIP 자리에는 이 셋만(2026-12-15 사용자 요청)
 const BJ_DEAL=['mayparker','midori'],DEAL_OK=['ember','bess','navis',...BJ_DEAL],DEAL_SL=['bj','bac','hold'];// 딜러 자리(블랙잭·바카라·홀덤)에는 세리나·베스·네이비스만(2026-12-15 사용자 요청), 남은 사람이 없을 때만 예전 딜러
 const CAST={guest:[],bj:null,bac:null,hold:null,bar:null,vip:null,vipOld:null};{const Q=new URLSearchParams(location.search),fix={},taken=new Set(),SL=['bj','bac','hold','bar','vip'];
@@ -496,12 +497,13 @@ const CAST={guest:[],bj:null,bac:null,hold:null,bar:null,vip:null,vipOld:null};{
   if(!SL.includes(r)||r in fix)return;if(r==='vip'&&!VIP_OK.includes(c))return;if(DEAL_SL.includes(r)&&!DEAL_OK.includes(c))return;if(CAST_IDS.includes(c)){if(taken.has(c))return;taken.add(c);fix[r]=c}else{fix[r]=null;if(r==='vip'&&VIPS.some(v=>v.id===c))CAST.vipOld=c}});
  (Q.get('special')||'').split(',').forEach(c=>{if(CAST_IDS.includes(c)&&!taken.has(c)){taken.add(c);CAST.guest.push(c)}});
  if(!('bj' in fix)){const f=BJ_DEAL.filter(c=>!taken.has(c));if(f.length){fix.bj=f[Math.random()*f.length|0];taken.add(fix.bj)}}   // 블랙잭 딜러: 메이·미도리 중 무작위, 남은 쪽은 손님(2026-12-19 카지노대사수정 사용자 "블랙잭딜러를 메이와 미도리가 랜덤으로 하고 손님일때도 있음")
+ if(!('bar' in fix)){fix.bar='laura';taken.add('laura')}   // 로라: 음료 바텐더 전담, 일단 맨몸(2026-12-20 사용자 "일단 맨몸으로 카지노 음료바텐더 전담으로 캐스팅", docs/CASTING.md). 목소리 casino/voice/laura(바텐더 대사만). ?cast=bar:mia면 예전 MIA
  for(const r of SL)if(r in fix)CAST[r]=fix[r];
  if(!('vip' in fix)){const free=VIP_OK.filter(c=>!taken.has(c));if(free.length){CAST.vip=free[Math.random()*free.length|0];taken.add(CAST.vip)}fix.vip=CAST.vip}
  for(const r of DEAL_SL.filter(r=>!(r in fix)).sort(()=>Math.random()-.5)){const free=DEAL_OK.filter(c=>!taken.has(c)&&!BJ_DEAL.includes(c));if(free.length){CAST[r]=free[Math.random()*free.length|0];taken.add(CAST[r])}fix[r]=CAST[r]}
  for(const r of SL.filter(r=>!(r in fix)).sort(()=>Math.random()-.5)){const free=CAST_IDS.filter(c=>!taken.has(c)&&!GUEST_ONLY.includes(c)),k=Math.random()*(free.length+1)|0;
   if(k<free.length){CAST[r]=free[k];taken.add(free[k])}}
- for(const c of CAST_IDS.filter(c=>!taken.has(c)).sort(()=>Math.random()-.5)){taken.add(c);CAST.guest.push(c)}window.__CAST=CAST}// 손님 자리(8)보다 많으면 뒤가 빠지므로 섞음(미도리 2026-12-17)
+ for(const c of CAST_IDS.filter(c=>!taken.has(c)&&!NO_GUEST.includes(c)).sort(()=>Math.random()-.5)){taken.add(c);CAST.guest.push(c)}window.__CAST=CAST}// 손님 자리(8)보다 많으면 뒤가 빠지므로 섞음(미도리 2026-12-17)
 table(0,-6,'BLACKJACK',true,CAST.bj?{ch:CAST.bj}:null);
 // ---------- AI guests ----------
 const GUESTS=[
@@ -577,6 +579,7 @@ const SPECIAL=[
   bj:{hit:["Hit. Fortune favors the old.","One more. I have seen worse odds.","Another, young dealer."],stand:["I stand. Like a king.","Enough. I have lived long by knowing when."],bust:["Bah. The gods laugh.","Too greedy. Even kings forget."],win:["Ha! The old king still has it.","Victory. Write it in the songs."],lose:["Kingdoms fall. So do chips.","Hm. A small defeat."],bj:["Twenty-one. A thousand years of practice."],join:["May an old man sit?","Make room for the king."],leave:["Goodbye, Kay. My ravens are waiting.","Enough for one night."]},
   bac:{bet:["Banker. It sounds like a royal treasurer.","Player. I was once a player.","The tie. Old kings like balance."],win:["Ha! The old king still has it.","Victory. Write it in the songs."],lose:["Kingdoms fall. So do chips.","Hm. A small defeat."],join:["Make room for the king."],leave:["Goodbye, Kay. My ravens are waiting."]},
   hold:{think:["Hmm. Like chess. Slow.","Let me remember an old trick.","Kay, your eyes tell a story."],raise:["Raise. A king does not whisper.","Higher."],call:["Call.","I will see it."],check:["Check."],fold:["Fold. Retreat is also strategy.","I let this one go."],allin:["All in. Like the last battle."],win:["The crown returns!","Ha! Old, not finished."],bust:["Gone. Like my kingdom."],join:["Deal me in. Gently. My hands are old."],leave:["Goodbye, Kay. My ravens are waiting."]}}},
+ {name:'LAURA',ch:'laura',sex:'f',sv:'laura',body:0xe8d2b0,style:'bold',L:{lobby:[],bar:[],bj:{},bac:{},hold:{}}},   // 로라: 바텐더 전담이라 손님 대사 없음. 목소리 af_heart+af_nicole 0.9(2026-12-20, docs/WORLD.md)
  {name:'EUGENE',ch:'eugene',sex:'f',sv:'eugene',body:0xf2e6d8,style:'careful',L:{
   lobby:["Kay! Hi. I'm Eugene. I'm not famous here, right?","First time in a casino. I'm only watching. Mostly.","My manager thinks I'm asleep.","Everything sparkles. Like a film set.","Don't tell anyone you saw me, okay?"],
   bar:["Something sweet, please. Not too strong.","Just juice. I have a shoot tomorrow.","Cheers, Kay. To quiet nights."],
@@ -649,7 +652,19 @@ function blockReact(g){const f=g.fig;g.blkCool=12+Math.random()*6;f.rotation.y=M
  if(DANCERS.includes(g.ch)&&f.dance&&f.dance(null,6+Math.random()*3)){g.mode='dance';return}
  g.wait=Math.max(g.wait||0,1.6);if(g.mode==='slot')g.wait=Math.max(g.wait,2);
  const el=$('npcBub');bubG=g;bubTime=2.6;bubCool=5;el.textContent=ownLine(g,BLOCK_LINES,pick(BLOCK_LINES),'block');hVoice(g.v,el.textContent)}
-function stepGuests(dt){dealerDance(dt);
+// 바텐더 로라 엉덩이 춤(2026-12-20 사용자 "로라도 음료바에서 가끔 뒤돌아서 엉덩이춤", "카운터 옆으로 나와서 춤추게"): 음료를 만들지 않을 때 20~45초마다
+// 카운터 끝 옆(BD_SPOT, 좌우 무작위)으로 걸어 나와 뒤돌아 8~12초 엉덩이 춤, 끝나면 제자리(0,-19.05)로 돌아가 앞을 봄. 주문·바 열면 바로 제자리. 시험 ?dance=1이면 곧 춤
+const BD_HOME=[0,-19.05],BD_SPOT=[[-4.3,-17.6],[4.3,-17.6]],BD_W=[[-3.9,-19.05],[3.9,-19.05]];   // BD_W: 카운터 뒤 끝 모서리(뒤로 돌아 나감)
+function barGo(b,pts){b.bpath=pts.slice()}
+function barDance(dt){const b=barMIA;if(!b||CAST.bar!=='laura'||!b.dance)return;
+ if(barBusy||tableOpen&&CUR.kind==='bar'){if(b.dancing())b.stopDance();if(b.bst&&b.bst!=='home'){b.position.set(BD_HOME[0],0,BD_HOME[1]);b.rotation.y=0;b.bpath=null;b.bst='home';b.play('idle',1)}b.bdT=Math.max(b.bdT||0,6);return}
+ if(b.bpath&&b.bpath.length){const [tx,tz]=b.bpath[0],dx=tx-b.position.x,dz=tz-b.position.z,d=Math.hypot(dx,dz),st=1.3*dt;b.play('walk',1);b.rotation.y=Math.atan2(dx,dz);
+  if(d<=st){b.position.x=tx;b.position.z=tz;b.bpath.shift()}else{b.position.x+=dx/d*st;b.position.z+=dz/d*st}
+  if(!b.bpath.length){b.play('idle',1);if(b.bst==='out'){if(b.dance('hips',8+Math.random()*4)){b.rotation.y=Math.PI;b.bst='dance'}else b.bst='back'}else{b.rotation.y=0;b.bst='home'}}return}
+ if(b.bst==='dance'){if(b.dancing())return;const sd=b.position.x<0?0:1;b.bst='back';barGo(b,[BD_W[sd],BD_HOME]);return}
+ if(b.bdT==null)b.bdT=DANCE_P>=1?1:10+Math.random()*20;b.bdT-=dt;
+ if(b.bdT<0){const sd=Math.random()<.5?0:1;b.bst='out';barGo(b,[BD_W[sd],BD_SPOT[sd]]);b.bdT=20+Math.random()*25}}
+function stepGuests(dt){dealerDance(dt);barDance(dt);
  for(const g of roam){const f=g.fig;
   g.blkCool=(g.blkCool||0)-dt;
   if(g.ch&&!tableOpen&&g.blkCool<=0&&g.mode!=='dance'&&f.visible&&Math.hypot(f.position.x-kay.position.x,f.position.z-kay.position.z)<BLOCK_R){blockReact(g);continue}
@@ -1310,8 +1325,9 @@ const GLH={think:["Hmm...","Let me think.","Decisions, decisions.","What do you 
  bust:["I'm busted. Good game.","That's my night."],join:["Deal me in.","Mind if I sit?"],leave:["Good luck, Kay.","I'm cashing out."]};
 // voices (Kokoro, tools/voice/casino_holdem.py): Kay af_bella, each guest its own g.v; files casino/voice/<v>/<slug>.mp3, fetched on first use
 const HWORD={check:"Check.",call:"Call.",bet:"Bet.",raise:"Raise.",fold:"Fold.",allin:"All in!"};
-const hVC={};function hVoice(v,t){if(!soundOn||!v||!t)return;const u='voice/'+v+'/'+t.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')+'.mp3';
- lastV=performance.now();try{const a=hVC[u]||(hVC[u]=new Audio(u));a.currentTime=0;a.volume=.9;const r=a.play();if(r)r.catch(()=>{})}catch(e){}}
+const hVC={};let curV=null,curT=0;function hVoice(v,t){if(!soundOn||!v||!t)return;if(curV&&!curV.paused&&!curV.ended&&performance.now()-curT<8000)return;   // 한 번에 한 명만 소리(2026-12-20 사용자 "딜러나 손님들중 아무나 1명만 말한다 오디오안겹치게 나머지는 텍스트만") — 말하는 중이면 말풍선만
+ const u='voice/'+v+'/'+t.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')+'.mp3';
+ lastV=performance.now();try{const a=hVC[u]||(hVC[u]=new Audio(u));curV=a;curT=performance.now();a.currentTime=0;a.volume=.9;const r=a.play();if(r)r.catch(()=>{})}catch(e){}}
 let hst='done',HP=[],hBoard=[],hPot=0,hCurBet=0,hMinR=BB,hBtn=-1,hTurn=-1,hSize='half',hKayRes=null,hDeck=[],hStreet='',hShow=false,hKayLast='';
 const hbT={};
 function hgsay(i,t,p){if(p!==undefined&&Math.random()>p)return;t=ownLine(hseats[i],GLH,t,'hold');const b=document.querySelector('#htag'+i+' .hbub');if(!b)return;hVoice(hseats[i]&&hseats[i].v,t);b.textContent=t;b.style.opacity=1;clearTimeout(hbT[i]);hbT[i]=setTimeout(()=>{const x=document.querySelector('#htag'+i+' .hbub');if(x)x.style.opacity=0},2000);return 1}
@@ -1503,7 +1519,7 @@ function barGlassOn(c,tall){if(barGlass)scene.remove(barGlass);const g=new THREE
  g.position.set(.38,1.08,-17.9);scene.add(g);barGlass=g}
 // guests come and go after each drink (like the tables: 15% leave, 30% fill)
 function barChurn(){for(let i=0;i<2;i++){const g=barSeats[i];if(g&&Math.random()<.15){barSeats[i]=null;startRoam(g)}else if(!g&&Math.random()<.3){const c=pickRoam();if(c){roam.splice(roam.indexOf(c),1);seatBar(i,c);setTimeout(()=>barGSay(i,c,'Mind if I sit?'),600)}}}}
-function openBar(){barMan();CUR={kind:'bar',T:BAR};tableOpen=true;roam.forEach(g=>{if(g.mode!=='slot')g.to=pickWP(g)});
+function openBar(){barMan();if(barMIA.dancing&&barMIA.dancing())barMIA.stopDance();CUR={kind:'bar',T:BAR};tableOpen=true;roam.forEach(g=>{if(g.mode!=='slot')g.to=pickWP(g)});
  kay.position.set(BAR.x,-.05,BAR.z);kay.rotation.y=Math.PI;kay.play('sit',1);
  if(innerWidth<innerHeight){cam.fov=62;cam.updateProjectionMatrix()}bubG=null;$('npcBub').style.display='none';$('bar').style.display='block';
  ['lobbyTop','joy','joyZone','sit','hint','npcBub'].forEach(i=>$(i).style.visibility='hidden');
