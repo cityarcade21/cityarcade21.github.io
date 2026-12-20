@@ -1829,3 +1829,4 @@
 - 배포 0.595: 유진7 keen-ptolemy bb130f20 (댄스 유진 옷 49벌, 카지노 유진 EUGENE·목소리 af_aoede 70개, fit_other·casino_special eugene 설정)
 - 2026-12-20 카지노: 케이 대사 공통·게임 전용으로 나눔(228줄·목소리), 홀덤 이긴 패 빛내기와 다음 판 시작이 겹칠 때 나던 오류 고침 (claude/relaxed-planck-vpc0gp)
 - 배포 0.596: relaxed-planck e5f1c1d7 (카지노 케이 대사 공통·게임 전용 분리 228줄·목소리 af_bella, 홀덤 이긴 패 빛내기와 다음 판 겹칠 때 오류 고침)
+- 2026-12-20 룸1009호16: Room1009 미도리 대사 36→108줄(docs/MIDORI_LINES.md 추가분, 목소리 sfx/midori 72개 새로)

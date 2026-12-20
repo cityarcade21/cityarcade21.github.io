@@ -147,6 +147,6 @@ Room1009에서 쓰는 묶음: word(한마디), snap(쏘아붙임), come(들어�
 11. Bella, you're stepping on my hem.
 12. Feel that? That's ten years of training.
 13. Turn up the music. Turn down the lights.
-14. Your move. Impress me.
-15. Faster, cara. Keep up.
+14. Your move now. Impress me.
+15. Faster, cara. Come on, keep up.
 16. Last song. Make it count.
