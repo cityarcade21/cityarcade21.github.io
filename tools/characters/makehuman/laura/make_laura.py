@@ -60,6 +60,13 @@ FC=os.environ.get('FACE','1')
 if len(FC)==1 and FC.isalpha():   # 18가지 얼굴 후보(스킬 face-new): 얼굴 값 통째로
     subprocess.run(['python3','-I',MH+'/face_presets.py',O+'/presets.json'],check=True,stdout=subprocess.DEVNULL);PR=json.load(open(O+'/presets.json'))
     FF=dict(set=PR['C'][FC],eye=os.environ.get('EYE','blue'))
+elif FC[0]=='f' and FC[1:].isdigit():   # 확정 방식(2026-12-20): 얼굴 후보 번호(face18.json, 스킬 face-new). FACE=f100 FACESRC=<후보 모델.json(midori_newface.py FACE18)> FACETEX=<face18_tex.py 그림 폴더>
+    _f=json.load(open(MH+'/face18.json'))['list'][int(FC[1:])-1];_s={}
+    for k,v in _f['t'].items():
+        g,n=k.split('/')
+        if g in('eyes','cheek') and not n.startswith(('l-','r-')):_s[g+'/l-'+n]=v;_s[g+'/r-'+n]=v
+        else:_s[k]=v
+    FF=dict(set=_s)
 else:FF=json.load(open(D+'/faces.json'))[FC]
 # 얼굴 바탕 = 케이 얼굴 값(사용자 "미도리 얼굴 추천할 때처럼 이쁜 얼굴로") + 후보 값을 더함
 FACEK=('head/','chin/','mouth/','eyes/','nose/','cheek/','eyebrows/','forehead/')
@@ -101,6 +108,11 @@ if of['shoes']:
   s=np.asarray(Image.open(S+'/clothes/shoes04/shoes04_diffuse.png').convert('RGB')).astype(float);l=s.mean(2);l=l/max(np.median(l[l>12]),1)
   Image.fromarray(np.clip(np.clip(l,.5,2)[...,None]*np.array(of['shoes']),0,255).astype(np.uint8)).resize((512,512)).save(O+'/shoes.jpg')
 run=lambda *a:subprocess.run(['python3','-I',*a],cwd=MH,check=True,stdout=subprocess.DEVNULL)
+FT=os.environ.get('FACETEX')
+if FT:   # 후보 그림(피부·화장·눈·눈썹·속눈썹)을 그대로
+    Image.open(FT+'/body.jpg').convert('RGB').save(O+'/skin.jpg',quality=93)
+    for a_,b_ in [('eyes.png','eye.png'),('brows.png','brow.png'),('lashes.png','lash.png')]:Image.open(FT+'/'+a_).save(O+'/'+b_)
+    os.environ['MAKEUP']='0'
 run('build.py',M,S,O,O+'/cfg.json')
 if os.environ.get('TIGHT','0')=='1':run(D+'/tight.py',M,O)   # 옷을 몸에 붙임(뜬 재킷 때문에 가슴이 커 보이던 것)
 run('makeup.py',M,O,O+'/model.json','skin_mk.jpg',os.environ.get('MAKEUP','0.7'))   # 입술·눈두덩·볼 화장
@@ -109,5 +121,6 @@ run('expr.py',M,O,O+'/model.json',O+'/laura.json',O+'/laura.json')
 b=np.load(O+'/base.npy')[:13380];sc=B['cm']/10/(b[:,1].max()-b[:,1].min())
 run('scale.py',O+'/laura.json',O+'/laura.json',str(sc))
 E=os.path.dirname(D)+'/eugene'
+if os.environ.get('FACESRC'):subprocess.run(['python3','-I',E+'/face_from.py',os.environ['FACESRC'],O+'/laura.json',O+'/laura.json'],check=True,stdout=subprocess.DEVNULL)   # 후보 얼굴 모양을 그대로 옮김
 subprocess.run(['python3','-I',E+'/scalp.py',O+'/laura.json',O,','.join(map(str,L['hairc']))],check=True,stdout=subprocess.DEVNULL)
 print('로라',FC,OK,HK,O)

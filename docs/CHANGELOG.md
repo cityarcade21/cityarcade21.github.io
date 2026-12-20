@@ -1829,3 +1829,4 @@
 - 얼굴 후보에 자료실 머리 씌우는 도구 더함(페이블36, tools/characters/makehuman/hair_lib/hair_on_face.py, 로라 100번에 머리 12가지 비교 사진). 사용자 선택 기다림
 - 얼굴 사진 도구에 옆모습(YAW) 더함(페이블36, face_shot_game.js, 로라 100번 머리 24가지 정면·옆 비교 사진). 사용자 선택 기다림
 - 로라 얼굴 100번·머리 22번(자료실 1685) 확정 기록(docs/WORLD.md, laura/looks.json), 머리 96가지 번호표 hair_lib/hair96.txt(페이블36). 인물 모델 만들기는 아직
+- 로라 맨몸 모델 만드는 법 정함(페이블36): makehuman 폴더에서 `FACE=f100 FACESRC=<후보 100 모델> FACETEX=<face18_tex 100 그림> python3 laura/make_laura.py <재료> <출력> N B22`(재료 sys/comm/h1685에 자료실 머리 1685). 면 수 충분·뼈 문제 없음, 케이와 맨몸 비교 사진 보냄. 게임 파일(chars/laura)은 아직
