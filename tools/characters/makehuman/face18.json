@@ -3861,7 +3861,1924 @@
     ],
     "freckle": 0
    }
+  },
+  {
+   "no": 59,
+   "name": "시얀다",
+   "src": {
+    "nid": 519,
+    "title": "Siyanda",
+    "license": "CC0"
+   },
+   "iris": [
+    85,
+    60,
+    40
+   ],
+   "race": {
+    "african": 1.0
+   },
+   "t": {
+    "nose/nose-flaring-decr": 0.156,
+    "mouth/mouth-dimples-in": 0.182,
+    "nose/nose-width1-incr": 0.376,
+    "eyes/r-eye-scale-decr": 0.143,
+    "eyes/l-eye-corner2-down": 0.234,
+    "cheek/r-cheek-volume-decr": 0.024,
+    "eyes/l-eye-bag-in": 0.315,
+    "eyes/l-eye-trans-up": 0.106,
+    "nose/nose-volume-incr": 0.168,
+    "eyes/l-eye-eyefold-angle-down": 0.303,
+    "eyes/l-eye-epicanthus-out": 0.153,
+    "eyes/r-eye-height1-incr": 0.064,
+    "eyes/r-eye-corner1-up": 0.184,
+    "mouth/mouth-scale-horiz-incr": 0.402,
+    "cheek/r-cheek-trans-up": 0.309,
+    "mouth/mouth-laugh-lines-out": 0.09,
+    "eyes/r-eye-trans-in": 0.334,
+    "nose/nose-trans-down": 0.546,
+    "head/head-scale-depth-decr": 0.182,
+    "eyes/r-eye-bag-decr": 0.15,
+    "mouth/mouth-lowerlip-ext-up": 0.148,
+    "head/head-angle-in": 0.09,
+    "forehead/forehead-trans-forward": 0.247,
+    "nose/nose-point-width-decr": 0.142,
+    "eyes/r-eye-eyefold-angle-down": 0.414,
+    "cheek/r-cheek-inner-incr": 0.409,
+    "eyes/l-eye-corner1-up": 0.022,
+    "mouth/mouth-scale-vert-decr": 0.532,
+    "mouth/mouth-lowerlip-middle-up": 0.511,
+    "head/head-invertedtriangular": 0.305,
+    "cheek/l-cheek-inner-incr": 0.239,
+    "chin/chin-cleft-incr": 0.026,
+    "nose/nose-hump-decr": 0.142,
+    "eyes/r-eye-epicanthus-out": 0.161,
+    "nose/nose-septumangle-decr": 0.35,
+    "nose/nose-base-up": 0.364,
+    "eyes/l-eye-bag-decr": 0.194,
+    "cheek/r-cheek-bones-incr": 0.262,
+    "forehead/forehead-scale-vert-incr": 0.032,
+    "nose/nose-nostrils-width-incr": 0.142,
+    "mouth/mouth-trans-down": 0.313,
+    "mouth/mouth-angles-up": 0.181,
+    "eyes/l-eye-bag-height-decr": 0.364,
+    "chin/chin-height-incr": 0.09,
+    "eyebrows/eyebrows-angle-up": 0.146,
+    "cheek/l-cheek-trans-up": 0.181,
+    "mouth/mouth-philtrum-volume-incr": 0.09,
+    "nose/nose-scale-depth-incr": 0.234,
+    "head/head-oval": 0.065,
+    "eyes/l-eye-push1-out": 0.036,
+    "forehead/forehead-temple-decr": 0.051,
+    "head/head-trans-backward": 0.162,
+    "eyes/l-eye-trans-in": 0.127,
+    "eyes/l-eye-eyefold-concave": 0.13,
+    "mouth/mouth-upperlip-middle-up": 0.277,
+    "eyes/r-eye-corner2-down": 0.353,
+    "mouth/mouth-trans-in": 0.155,
+    "eyes/r-eye-height2-incr": 0.234,
+    "head/head-fat-decr": 0.104,
+    "cheek/l-cheek-bones-incr": 0.082,
+    "head/head-age-decr": 0.194,
+    "chin/chin-jaw-drop-decr": 0.078,
+    "nose/nose-curve-convex": 0.428,
+    "head/head-trans-in": 0.059,
+    "eyes/r-eye-height3-incr": 0.22,
+    "head/head-square": 0.026,
+    "eyes/r-eye-bag-in": 0.32,
+    "mouth/mouth-upperlip-volume-decr": 0.272,
+    "head/head-scale-horiz-decr": 0.096,
+    "cheek/l-cheek-volume-decr": 0.096,
+    "eyes/r-eye-eyefold-concave": 0.166,
+    "eyes/r-eye-bag-height-decr": 0.546,
+    "eyes/l-eye-scale-decr": 0.084,
+    "chin/chin-prognathism-decr": 0.22,
+    "nose/nose-scale-vert-decr": 0.286,
+    "head/head-round": 0.114,
+    "mouth/mouth-lowerlip-width-decr": 0.312,
+    "nose/nose-nostrils-angle-down": 0.283,
+    "nose/nose-compression-uncompress": 1.0,
+    "head/head-rectangular": 0.273,
+    "mouth/mouth-cupidsbow-incr": 0.52,
+    "eyes/r-eye-push1-in": 0.057,
+    "eyes/l-eye-push2-in": 0.171,
+    "head/head-back-scale-depth-decr": 0.038,
+    "eyes/l-eye-height1-incr": 0.09,
+    "mouth/mouth-upperlip-height-decr": 0.364,
+    "eyes/l-eye-height3-incr": 0.428,
+    "eyebrows/eyebrows-trans-up": 0.262,
+    "nose/nose-point-up": 0.598,
+    "nose/nose-scale-horiz-decr": 0.39,
+    "mouth/mouth-upperlip-width-decr": 0.22,
+    "head/head-scale-vert-decr": 0.081,
+    "eyes/r-eye-eyefold-down": 0.271,
+    "chin/chin-bones-decr": 0.13,
+    "mouth/mouth-trans-forward": 0.058,
+    "eyes/r-eye-trans-up": 0.129,
+    "eyes/l-eye-height2-incr": 0.168,
+    "eyes/l-eye-eyefold-down": 0.091,
+    "mouth/mouth-upperlip-ext-down": 0.381,
+    "nose/nose-greek-decr": 0.194,
+    "mouth/mouth-scale-depth-incr": 0.116,
+    "nose/nose-width2-decr": 0.038,
+    "mouth/mouth-lowerlip-height-decr": 0.818,
+    "head/head-trans-up": 0.159,
+    "mouth/mouth-cupidsbow-width-decr": 0.104,
+    "nose/nose-width3-incr": 0.454,
+    "mouth/mouth-lowerlip-volume-decr": 0.038
+   },
+   "look": {
+    "skin": [
+     0.7,
+     0.6,
+     0.5
+    ],
+    "lip": [
+     185,
+     95,
+     90
+    ],
+    "la": 0.6,
+    "blush": [
+     200,
+     120,
+     100
+    ],
+    "ba": 0.12,
+    "shadow": [
+     160,
+     115,
+     90
+    ],
+    "sa": 0.1,
+    "liner": 0.15,
+    "lash": 0.7,
+    "lc": [
+     70,
+     50,
+     40
+    ],
+    "brow": [
+     60,
+     45,
+     35
+    ],
+    "bt": 0,
+    "geo": [
+     1,
+     0,
+     0,
+     1
+    ],
+    "freckle": 0
+   }
+  },
+  {
+   "no": 60,
+   "name": "사사노 히데코",
+   "src": {
+    "nid": 866,
+    "title": "Sasano Hideko",
+    "license": "CC0"
+   },
+   "iris": [
+    85,
+    60,
+    40
+   ],
+   "race": {
+    "asian": 0.884,
+    "caucasian": 0.116
+   },
+   "t": {
+    "eyes/r-eye-scale-incr": 0.548,
+    "eyes/l-eye-corner2-down": 0.212,
+    "eyes/r-eye-corner1-up": 0.29,
+    "mouth/mouth-scale-horiz-decr": 0.084,
+    "eyes/l-eye-corner1-up": 0.29,
+    "mouth/mouth-scale-vert-decr": 0.032,
+    "mouth/mouth-lowerlip-middle-up": 0.136,
+    "nose/nose-nostrils-width-incr": 0.032,
+    "mouth/mouth-angles-up": 0.316,
+    "eyebrows/eyebrows-angle-up": 0.2,
+    "eyes/r-eye-corner2-down": 0.212,
+    "head/head-age-decr": 0.6,
+    "nose/nose-curve-convex": 0.212,
+    "head/head-scale-horiz-decr": 0.212,
+    "eyes/l-eye-scale-incr": 0.548,
+    "chin/chin-prognathism-incr": 0.238,
+    "nose/nose-compression-uncompress": 0.406,
+    "eyebrows/eyebrows-trans-up": 0.51,
+    "nose/nose-scale-horiz-decr": 0.148,
+    "head/head-scale-vert-decr": 0.238,
+    "nose/nose-width3-decr": 0.29
+   },
+   "look": {
+    "skin": [
+     0.98,
+     0.95,
+     0.92
+    ],
+    "lip": [
+     235,
+     125,
+     120
+    ],
+    "la": 0.65,
+    "blush": [
+     245,
+     165,
+     160
+    ],
+    "ba": 0.18,
+    "shadow": [
+     215,
+     175,
+     160
+    ],
+    "sa": 0.1,
+    "liner": 0.0,
+    "lash": 0.7999999999999999,
+    "lc": [
+     70,
+     50,
+     40
+    ],
+    "brow": [
+     95,
+     70,
+     50
+    ],
+    "bt": 0,
+    "geo": [
+     0.9,
+     0.05,
+     0.02,
+     1
+    ],
+    "freckle": 0
+   }
+  },
+  {
+   "no": 61,
+   "name": "파멜라",
+   "src": {
+    "nid": 966,
+    "title": "Pamela Of The Eschaton",
+    "license": "CC0"
+   },
+   "iris": [
+    120,
+    85,
+    50
+   ],
+   "race": {
+    "caucasian": 1.0
+   },
+   "t": {
+    "nose/nose-width1-decr": 1.0,
+    "eyes/r-eye-scale-incr": 1.0,
+    "eyes/l-eye-corner2-down": 1.0,
+    "nose/nose-trans-forward": 0.37,
+    "eyes/r-eye-corner1-up": 1.0,
+    "mouth/mouth-scale-horiz-incr": 1.0,
+    "cheek/r-cheek-trans-down": 1.0,
+    "eyes/r-eye-trans-out": 1.0,
+    "nose/nose-trans-up": 1.0,
+    "mouth/mouth-lowerlip-ext-up": 0.554,
+    "cheek/r-cheek-inner-incr": 1.0,
+    "eyes/l-eye-corner1-up": 1.0,
+    "mouth/mouth-scale-vert-decr": 0.644,
+    "mouth/mouth-lowerlip-middle-up": 1.0,
+    "head/head-invertedtriangular": 0.442,
+    "cheek/l-cheek-inner-incr": 1.0,
+    "nose/nose-septumangle-decr": 1.0,
+    "nose/nose-base-up": 1.0,
+    "cheek/r-cheek-bones-incr": 1.0,
+    "nose/nose-nostrils-width-incr": 0.614,
+    "mouth/mouth-angles-up": 1.0,
+    "chin/chin-height-incr": 0.432,
+    "eyes/r-eye-push2-out": 1.0,
+    "eyebrows/eyebrows-angle-down": 1.0,
+    "cheek/l-cheek-trans-down": 1.0,
+    "mouth/mouth-philtrum-volume-incr": 0.512,
+    "chin/chin-prominent-incr": 0.766,
+    "nose/nose-scale-depth-incr": 1.0,
+    "eyes/l-eye-push1-out": 1.0,
+    "eyes/l-eye-trans-out": 1.0,
+    "eyes/r-eye-corner2-down": 1.0,
+    "eyes/r-eye-height2-incr": 1.0,
+    "cheek/l-cheek-bones-incr": 1.0,
+    "nose/nose-curve-concave": 1.0,
+    "eyes/l-eye-scale-incr": 1.0,
+    "mouth/mouth-lowerlip-width-incr": 1.0,
+    "nose/nose-nostrils-angle-down": 1.0,
+    "nose/nose-compression-uncompress": 0.574,
+    "mouth/mouth-cupidsbow-incr": 1.0,
+    "eyes/r-eye-push1-out": 1.0,
+    "eyes/l-eye-push2-out": 1.0,
+    "mouth/mouth-upperlip-height-incr": 1.0,
+    "mouth/mouth-upperlip-width-incr": 1.0,
+    "mouth/mouth-trans-forward": 0.452,
+    "eyes/l-eye-height2-incr": 1.0,
+    "mouth/mouth-upperlip-ext-up": 0.472,
+    "nose/nose-greek-decr": 1.0,
+    "mouth/mouth-scale-depth-incr": 1.0,
+    "nose/nose-width2-decr": 1.0,
+    "mouth/mouth-lowerlip-height-incr": 1.0,
+    "mouth/mouth-cupidsbow-width-incr": 1.0
+   },
+   "look": {
+    "skin": [
+     1.0,
+     0.98,
+     0.96
+    ],
+    "lip": [
+     210,
+     95,
+     100
+    ],
+    "la": 0.7,
+    "blush": [
+     245,
+     165,
+     160
+    ],
+    "ba": 0.18,
+    "shadow": [
+     215,
+     175,
+     160
+    ],
+    "sa": 0.1,
+    "liner": 0.0,
+    "lash": 0.8999999999999999,
+    "lc": [
+     70,
+     50,
+     40
+    ],
+    "brow": [
+     80,
+     58,
+     42
+    ],
+    "bt": 0,
+    "geo": [
+     1.1,
+     -0.02,
+     0.01,
+     1.05
+    ],
+    "freckle": 0
+   }
+  },
+  {
+   "no": 62,
+   "name": "섹시피메일01",
+   "src": {
+    "nid": 1186,
+    "title": "SexyFemale01",
+    "license": "CC0"
+   },
+   "iris": [
+    110,
+    150,
+    170
+   ],
+   "race": {
+    "caucasian": 1.0
+   },
+   "t": {
+    "eyes/r-eye-scale-incr": 0.478,
+    "eyes/r-eye-height1-decr": 0.498,
+    "mouth/mouth-scale-horiz-incr": 0.126,
+    "head/head-invertedtriangular": 0.377,
+    "eyes/r-eye-push2-out": 0.306,
+    "eyes/r-eye-height2-decr": 0.186,
+    "head/head-fat-decr": 0.418,
+    "head/head-age-decr": 1.0,
+    "nose/nose-curve-concave": 0.186,
+    "eyes/r-eye-height3-decr": 0.216,
+    "eyes/l-eye-scale-incr": 0.478,
+    "eyes/l-eye-push2-out": 0.306,
+    "head/head-back-scale-depth-decr": 0.296,
+    "eyes/l-eye-height1-decr": 0.498,
+    "eyes/l-eye-height3-decr": 0.216,
+    "head/head-scale-vert-incr": 0.066,
+    "eyes/l-eye-height2-decr": 0.186,
+    "head/head-trans-down": 0.216
+   },
+   "look": {
+    "skin": [
+     1.0,
+     0.98,
+     0.96
+    ],
+    "lip": [
+     240,
+     135,
+     125
+    ],
+    "la": 0.6,
+    "blush": [
+     245,
+     165,
+     160
+    ],
+    "ba": 0.18,
+    "shadow": [
+     215,
+     175,
+     160
+    ],
+    "sa": 0.1,
+    "liner": 0.15,
+    "lash": 0.7,
+    "lc": [
+     70,
+     50,
+     40
+    ],
+    "brow": [
+     120,
+     90,
+     60
+    ],
+    "bt": 0,
+    "geo": [
+     1,
+     0,
+     0,
+     1
+    ],
+    "freckle": 0
+   }
+  },
+  {
+   "no": 63,
+   "name": "우이리브0",
+   "src": {
+    "nid": 1449,
+    "title": "Uiriv0",
+    "license": "CC0"
+   },
+   "iris": [
+    85,
+    60,
+    40
+   ],
+   "race": {
+    "african": 0.333,
+    "asian": 0.333,
+    "caucasian": 0.333
+   },
+   "t": {
+    "nose/nose-width1-incr": 1.0,
+    "eyes/l-eye-corner2-down": 0.446,
+    "cheek/r-cheek-volume-incr": 0.394,
+    "eyes/r-eye-corner1-up": 0.548,
+    "mouth/mouth-scale-horiz-incr": 0.238,
+    "chin/chin-width-incr": 0.238,
+    "eyes/r-eye-trans-out": 0.446,
+    "mouth/mouth-lowerlip-ext-up": 0.162,
+    "forehead/forehead-trans-forward": 0.278,
+    "eyes/l-eye-corner1-up": 0.548,
+    "mouth/mouth-scale-vert-decr": 0.162,
+    "head/head-invertedtriangular": 0.361,
+    "nose/nose-base-down": 0.484,
+    "mouth/mouth-trans-down": 0.226,
+    "mouth/mouth-angles-up": 0.362,
+    "eyebrows/eyebrows-angle-up": 0.354,
+    "nose/nose-scale-depth-incr": 0.252,
+    "head/head-oval": 0.161,
+    "eyes/l-eye-push1-out": 0.084,
+    "eyes/l-eye-trans-out": 0.446,
+    "eyes/r-eye-corner2-down": 0.446,
+    "eyes/r-eye-height2-decr": 0.162,
+    "head/head-age-decr": 1.0,
+    "chin/chin-jaw-drop-incr": 0.33,
+    "nose/nose-curve-concave": 0.368,
+    "eyes/r-eye-height3-incr": 0.394,
+    "head/head-scale-horiz-incr": 0.122,
+    "cheek/l-cheek-volume-incr": 0.394,
+    "chin/chin-prognathism-incr": 0.07,
+    "nose/nose-scale-vert-incr": 0.368,
+    "nose/nose-nostrils-angle-up": 0.51,
+    "eyes/r-eye-push1-out": 0.084,
+    "eyes/l-eye-height3-incr": 0.394,
+    "eyebrows/eyebrows-trans-up": 1.0,
+    "head/head-scale-vert-incr": 0.354,
+    "chin/chin-bones-decr": 0.316,
+    "eyes/l-eye-height2-decr": 0.162,
+    "nose/nose-width2-incr": 0.704,
+    "nose/nose-width3-incr": 0.522
+   },
+   "look": {
+    "skin": [
+     0.89,
+     0.84,
+     0.79
+    ],
+    "lip": [
+     215,
+     105,
+     95
+    ],
+    "la": 0.65,
+    "blush": [
+     245,
+     165,
+     160
+    ],
+    "ba": 0.18,
+    "shadow": [
+     215,
+     175,
+     160
+    ],
+    "sa": 0.1,
+    "liner": 0.0,
+    "lash": 0.7999999999999999,
+    "lc": [
+     70,
+     50,
+     40
+    ],
+    "brow": [
+     95,
+     70,
+     50
+    ],
+    "bt": 0,
+    "geo": [
+     0.9,
+     0.05,
+     0.02,
+     1
+    ],
+    "freckle": 0
+   }
+  },
+  {
+   "no": 64,
+   "name": "세라",
+   "src": {
+    "nid": 1456,
+    "title": "Sarah",
+    "license": "CC0"
+   },
+   "iris": [
+    130,
+    150,
+    120
+   ],
+   "race": {
+    "african": 0.333,
+    "asian": 0.333,
+    "caucasian": 0.333
+   },
+   "t": {
+    "mouth/mouth-scale-horiz-incr": 0.19,
+    "head/head-angle-in": 0.074,
+    "mouth/mouth-scale-vert-decr": 0.302,
+    "mouth/mouth-angles-up": 0.318,
+    "eyebrows/eyebrows-angle-up": 0.334,
+    "mouth/mouth-philtrum-volume-incr": 0.682,
+    "nose/nose-scale-depth-incr": 0.158,
+    "mouth/mouth-upperlip-middle-up": 0.174,
+    "head/head-fat-decr": 0.102,
+    "head/head-age-decr": 0.414,
+    "mouth/mouth-upperlip-volume-decr": 0.126,
+    "head/head-scale-horiz-decr": 0.238,
+    "mouth/mouth-lowerlip-width-decr": 0.112,
+    "mouth/mouth-cupidsbow-incr": 0.334,
+    "mouth/mouth-upperlip-height-decr": 0.096,
+    "eyebrows/eyebrows-trans-up": 0.428,
+    "nose/nose-scale-horiz-decr": 0.444,
+    "mouth/mouth-upperlip-ext-down": 0.366,
+    "mouth/mouth-scale-depth-decr": 0.158,
+    "mouth/mouth-lowerlip-height-decr": 0.238,
+    "mouth/mouth-cupidsbow-width-decr": 0.286,
+    "mouth/mouth-lowerlip-volume-incr": 0.048
+   },
+   "look": {
+    "skin": [
+     0.89,
+     0.84,
+     0.79
+    ],
+    "lip": [
+     230,
+     115,
+     125
+    ],
+    "la": 0.7,
+    "blush": [
+     245,
+     165,
+     160
+    ],
+    "ba": 0.18,
+    "shadow": [
+     215,
+     175,
+     160
+    ],
+    "sa": 0.1,
+    "liner": 0.0,
+    "lash": 0.8999999999999999,
+    "lc": [
+     70,
+     50,
+     40
+    ],
+    "brow": [
+     80,
+     58,
+     42
+    ],
+    "bt": 0,
+    "geo": [
+     1.1,
+     -0.02,
+     0.01,
+     1.05
+    ],
+    "freckle": 0
+   }
+  },
+  {
+   "no": 65,
+   "name": "코린",
+   "src": {
+    "nid": 1759,
+    "title": "Corine regular girl",
+    "license": "CC0"
+   },
+   "iris": [
+    95,
+    140,
+    190
+   ],
+   "race": {
+    "african": 0.238,
+    "asian": 0.238,
+    "caucasian": 0.524
+   },
+   "t": {
+    "nose/nose-width1-decr": 0.334,
+    "eyes/l-eye-eyefold-angle-down": 0.81,
+    "eyes/l-eye-epicanthus-in": 0.482,
+    "nose/nose-trans-backward": 0.048,
+    "eyes/r-eye-corner1-up": 0.266,
+    "mouth/mouth-scale-horiz-decr": 0.02,
+    "chin/chin-width-decr": 0.034,
+    "nose/nose-trans-up": 0.414,
+    "eyes/r-eye-bag-decr": 0.482,
+    "head/head-angle-out": 0.048,
+    "eyes/r-eye-eyefold-angle-down": 0.85,
+    "eyes/l-eye-corner1-up": 0.17,
+    "mouth/mouth-scale-vert-decr": 0.32,
+    "head/head-invertedtriangular": 0.156,
+    "eyes/r-eye-epicanthus-in": 0.388,
+    "nose/nose-septumangle-incr": 0.564,
+    "eyes/l-eye-bag-decr": 0.552,
+    "forehead/forehead-scale-vert-decr": 0.21,
+    "mouth/mouth-trans-up": 0.184,
+    "eyebrows/eyebrows-angle-down": 0.088,
+    "nose/nose-scale-depth-incr": 0.17,
+    "eyes/l-eye-push1-out": 0.414,
+    "eyes/l-eye-eyefold-convex": 0.184,
+    "eyes/r-eye-height2-incr": 0.428,
+    "head/head-age-incr": 0.142,
+    "chin/chin-prognathism-incr": 0.062,
+    "mouth/mouth-lowerlip-width-incr": 0.606,
+    "nose/nose-nostrils-angle-down": 0.428,
+    "eyes/r-eye-push1-out": 0.184,
+    "mouth/mouth-upperlip-height-incr": 0.32,
+    "eyebrows/eyebrows-trans-up": 0.496,
+    "nose/nose-scale-horiz-decr": 0.756,
+    "head/head-scale-vert-decr": 0.156,
+    "forehead/forehead-nubian-decr": 0.048,
+    "chin/chin-bones-decr": 0.428,
+    "eyes/l-eye-height2-incr": 0.388,
+    "eyes/l-eye-eyefold-down": 0.116,
+    "mouth/mouth-scale-depth-incr": 0.252,
+    "nose/nose-width2-decr": 0.524,
+    "head/head-trans-up": 0.252,
+    "mouth/mouth-cupidsbow-width-incr": 0.538,
+    "nose/nose-width3-decr": 0.184
+   },
+   "look": {
+    "skin": [
+     0.92,
+     0.88,
+     0.84
+    ],
+    "lip": [
+     225,
+     110,
+     110
+    ],
+    "la": 0.6,
+    "blush": [
+     245,
+     165,
+     160
+    ],
+    "ba": 0.18,
+    "shadow": [
+     215,
+     175,
+     160
+    ],
+    "sa": 0.1,
+    "liner": 0.15,
+    "lash": 0.7,
+    "lc": [
+     70,
+     50,
+     40
+    ],
+    "brow": [
+     120,
+     90,
+     60
+    ],
+    "bt": 0,
+    "geo": [
+     1,
+     0,
+     0,
+     1
+    ],
+    "freckle": 0
+   }
+  },
+  {
+   "no": 66,
+   "name": "빨강 머리 여자",
+   "src": {
+    "nid": 1934,
+    "title": "Red Head Woman",
+    "license": "CC0"
+   },
+   "iris": [
+    90,
+    120,
+    80
+   ],
+   "race": {
+    "asian": 0.284,
+    "caucasian": 0.716
+   },
+   "t": {
+    "eyes/l-eye-corner2-down": 0.832,
+    "eyes/l-eye-epicanthus-in": 1.0,
+    "eyes/r-eye-height1-decr": 0.136,
+    "nose/nose-trans-forward": 0.252,
+    "eyes/r-eye-corner1-down": 1.0,
+    "mouth/mouth-scale-horiz-incr": 0.446,
+    "eyes/r-eye-trans-out": 0.02,
+    "eyes/r-eye-bag-decr": 0.2,
+    "cheek/r-cheek-inner-decr": 1.0,
+    "eyes/l-eye-corner1-down": 1.0,
+    "mouth/mouth-scale-vert-decr": 0.446,
+    "head/head-invertedtriangular": 0.381,
+    "cheek/l-cheek-inner-decr": 1.0,
+    "eyes/r-eye-epicanthus-in": 1.0,
+    "eyes/l-eye-bag-decr": 0.2,
+    "nose/nose-nostrils-width-decr": 0.47,
+    "eyebrows/eyebrows-angle-down": 0.42,
+    "nose/nose-scale-depth-incr": 0.32,
+    "eyes/l-eye-push1-out": 0.588,
+    "eyes/r-eye-corner2-down": 0.82,
+    "eyes/r-eye-height2-incr": 0.406,
+    "head/head-age-decr": 0.122,
+    "nose/nose-curve-concave": 0.188,
+    "eyes/r-eye-height3-decr": 1.0,
+    "mouth/mouth-lowerlip-width-decr": 0.368,
+    "nose/nose-nostrils-angle-up": 0.47,
+    "nose/nose-compression-uncompress": 0.446,
+    "eyes/r-eye-push1-out": 0.574,
+    "eyes/l-eye-height1-decr": 0.136,
+    "eyebrows/eyebrows-trans-backward": 0.02,
+    "eyes/l-eye-height3-decr": 1.0,
+    "eyebrows/eyebrows-trans-down": 0.174,
+    "nose/nose-scale-horiz-decr": 0.122,
+    "head/head-scale-vert-incr": 0.252,
+    "chin/chin-bones-decr": 0.304,
+    "eyes/l-eye-height2-incr": 0.768,
+    "mouth/mouth-lowerlip-height-incr": 0.084
+   },
+   "look": {
+    "skin": [
+     0.99,
+     0.97,
+     0.95
+    ],
+    "lip": [
+     235,
+     125,
+     120
+    ],
+    "la": 0.65,
+    "blush": [
+     245,
+     165,
+     160
+    ],
+    "ba": 0.18,
+    "shadow": [
+     215,
+     175,
+     160
+    ],
+    "sa": 0.1,
+    "liner": 0.0,
+    "lash": 0.7999999999999999,
+    "lc": [
+     70,
+     50,
+     40
+    ],
+    "brow": [
+     95,
+     70,
+     50
+    ],
+    "bt": 0,
+    "geo": [
+     0.9,
+     0.05,
+     0.02,
+     1
+    ],
+    "freckle": 0.5
+   }
+  },
+  {
+   "no": 67,
+   "name": "뷰티풀 블랙",
+   "src": {
+    "nid": 2453,
+    "title": "Beautiful Black female",
+    "license": "CC0"
+   },
+   "iris": [
+    85,
+    60,
+    40
+   ],
+   "race": {
+    "african": 0.412,
+    "asian": 0.412,
+    "caucasian": 0.175
+   },
+   "t": {
+    "mouth/mouth-dimples-in": 0.064,
+    "nose/nose-width1-decr": 0.682,
+    "eyes/l-eye-corner2-down": 0.238,
+    "cheek/r-cheek-volume-decr": 0.428,
+    "nose/nose-volume-decr": 0.158,
+    "nose/nose-trans-backward": 0.572,
+    "eyes/r-eye-corner1-up": 0.064,
+    "mouth/mouth-scale-horiz-incr": 0.634,
+    "cheek/r-cheek-trans-down": 0.38,
+    "nose/nose-trans-down": 0.318,
+    "head/head-scale-depth-decr": 0.27,
+    "eyes/r-eye-bag-decr": 0.112,
+    "mouth/mouth-lowerlip-ext-up": 0.174,
+    "forehead/forehead-trans-forward": 0.048,
+    "cheek/r-cheek-inner-incr": 0.302,
+    "eyes/l-eye-corner1-up": 0.588,
+    "mouth/mouth-scale-vert-incr": 0.048,
+    "mouth/mouth-lowerlip-middle-up": 0.65,
+    "head/head-invertedtriangular": 0.341,
+    "cheek/l-cheek-inner-incr": 0.286,
+    "nose/nose-hump-decr": 0.08,
+    "nose/nose-septumangle-decr": 0.19,
+    "nose/nose-base-up": 0.334,
+    "eyes/l-eye-bag-decr": 0.126,
+    "cheek/r-cheek-bones-decr": 0.588,
+    "forehead/forehead-scale-vert-decr": 0.19,
+    "nose/nose-nostrils-width-incr": 0.302,
+    "mouth/mouth-trans-down": 0.08,
+    "chin/chin-height-incr": 0.286,
+    "eyes/r-eye-push2-in": 0.206,
+    "eyebrows/eyebrows-angle-down": 0.238,
+    "cheek/l-cheek-trans-down": 0.396,
+    "mouth/mouth-philtrum-volume-decr": 0.858,
+    "nose/nose-scale-depth-incr": 0.54,
+    "eyes/l-eye-push1-out": 0.206,
+    "forehead/forehead-temple-decr": 0.048,
+    "eyes/l-eye-eyefold-concave": 0.46,
+    "mouth/mouth-upperlip-middle-up": 0.19,
+    "eyes/r-eye-corner2-down": 0.27,
+    "head/head-fat-incr": 0.158,
+    "cheek/l-cheek-bones-decr": 0.62,
+    "head/head-age-decr": 0.92,
+    "nose/nose-curve-concave": 0.27,
+    "eyes/r-eye-height3-incr": 0.35,
+    "mouth/mouth-upperlip-volume-incr": 0.38,
+    "head/head-scale-horiz-incr": 0.142,
+    "cheek/l-cheek-volume-decr": 0.428,
+    "eyes/r-eye-eyefold-concave": 0.08,
+    "chin/chin-prognathism-incr": 0.048,
+    "nose/nose-scale-vert-incr": 0.158,
+    "mouth/mouth-lowerlip-width-decr": 0.158,
+    "nose/nose-compression-uncompress": 0.048,
+    "head/head-rectangular": 0.04,
+    "mouth/mouth-cupidsbow-decr": 0.08,
+    "eyes/r-eye-push1-in": 0.096,
+    "mouth/mouth-upperlip-height-incr": 0.73,
+    "eyes/l-eye-height3-incr": 0.396,
+    "eyebrows/eyebrows-trans-up": 0.238,
+    "nose/nose-point-up": 0.35,
+    "nose/nose-scale-horiz-decr": 0.08,
+    "mouth/mouth-upperlip-width-decr": 0.366,
+    "head/head-scale-vert-incr": 0.254,
+    "chin/chin-bones-decr": 0.858,
+    "mouth/mouth-trans-backward": 0.302,
+    "eyes/l-eye-height2-incr": 0.206,
+    "mouth/mouth-upperlip-ext-down": 0.412,
+    "nose/nose-greek-decr": 0.096,
+    "mouth/mouth-scale-depth-incr": 0.682,
+    "nose/nose-width2-decr": 0.396,
+    "mouth/mouth-lowerlip-height-decr": 0.556,
+    "mouth/mouth-cupidsbow-width-decr": 0.08,
+    "nose/nose-width3-incr": 0.444,
+    "mouth/mouth-lowerlip-volume-decr": 0.46
+   },
+   "look": {
+    "skin": [
+     0.87,
+     0.81,
+     0.75
+    ],
+    "lip": [
+     185,
+     95,
+     90
+    ],
+    "la": 0.7,
+    "blush": [
+     200,
+     120,
+     100
+    ],
+    "ba": 0.12,
+    "shadow": [
+     160,
+     115,
+     90
+    ],
+    "sa": 0.1,
+    "liner": 0.0,
+    "lash": 0.8999999999999999,
+    "lc": [
+     70,
+     50,
+     40
+    ],
+    "brow": [
+     60,
+     45,
+     35
+    ],
+    "bt": 0,
+    "geo": [
+     1.1,
+     -0.02,
+     0.01,
+     1.05
+    ],
+    "freckle": 0
+   }
+  },
+  {
+   "no": 68,
+   "name": "기본 통통",
+   "src": {
+    "nid": 2484,
+    "title": "Default Obese Female",
+    "license": "CC0"
+   },
+   "iris": [
+    85,
+    60,
+    40
+   ],
+   "race": {
+    "african": 0.481,
+    "asian": 0.26,
+    "caucasian": 0.26
+   },
+   "t": {
+    "cheek/l-cheek-inner-decr": 0.176,
+    "cheek/r-cheek-trans-up": 0.058,
+    "head/head-fat-incr": 1.0,
+    "cheek/l-cheek-bones-decr": 0.038,
+    "cheek/r-cheek-inner-decr": 0.176,
+    "chin/chin-height-incr": 0.358,
+    "head/head-scale-horiz-incr": 0.326,
+    "chin/chin-prognathism-incr": 0.08,
+    "head/head-scale-vert-incr": 0.08,
+    "head/head-angle-out": 0.122,
+    "head/head-invertedtriangular": 0.439,
+    "cheek/l-cheek-trans-up": 0.058,
+    "head/head-oval": 0.508,
+    "cheek/r-cheek-bones-decr": 0.038,
+    "cheek/l-cheek-volume-incr": 0.55,
+    "head/head-trans-down": 0.122,
+    "cheek/r-cheek-volume-incr": 0.55,
+    "chin/chin-width-incr": 0.208,
+    "head/head-scale-depth-incr": 0.712,
+    "head/head-trans-backward": 0.604,
+    "chin/chin-prominent-incr": 0.23,
+    "chin/chin-jaw-drop-decr": 0.368,
+    "chin/chin-bones-decr": 0.262,
+    "head/head-round": 0.497
+   },
+   "look": {
+    "skin": [
+     0.85,
+     0.79,
+     0.73
+    ],
+    "lip": [
+     185,
+     95,
+     90
+    ],
+    "la": 0.6,
+    "blush": [
+     200,
+     120,
+     100
+    ],
+    "ba": 0.12,
+    "shadow": [
+     160,
+     115,
+     90
+    ],
+    "sa": 0.1,
+    "liner": 0.15,
+    "lash": 0.7,
+    "lc": [
+     70,
+     50,
+     40
+    ],
+    "brow": [
+     60,
+     45,
+     35
+    ],
+    "bt": 0,
+    "geo": [
+     1,
+     0,
+     0,
+     1
+    ],
+    "freckle": 0
+   }
+  },
+  {
+   "no": 69,
+   "name": "프로스트",
+   "src": {
+    "nid": 2509,
+    "title": "Frost",
+    "license": "CC0"
+   },
+   "iris": [
+    85,
+    60,
+    40
+   ],
+   "race": {
+    "caucasian": 1.0
+   },
+   "t": {
+    "head/head-age-decr": 0.434,
+    "head/head-angle-out": 0.12,
+    "head/head-invertedtriangular": 0.533,
+    "head/head-scale-vert-incr": 0.32,
+    "head/head-trans-down": 0.56,
+    "head/head-trans-backward": 0.594,
+    "head/head-back-scale-depth-decr": 0.164,
+    "forehead/forehead-scale-vert-decr": 0.624,
+    "eyebrows/eyebrows-trans-backward": 0.372,
+    "eyebrows/eyebrows-angle-down": 0.268,
+    "eyebrows/eyebrows-trans-down": 0.278,
+    "eyes/r-eye-bag-decr": 0.748,
+    "eyes/r-eye-eyefold-angle-down": 1.0,
+    "eyes/r-eye-eyefold-convex": 0.362,
+    "eyes/l-eye-bag-decr": 0.748,
+    "eyes/l-eye-eyefold-angle-down": 1.0,
+    "eyes/l-eye-eyefold-convex": 0.418,
+    "nose/nose-trans-down": 0.67,
+    "nose/nose-scale-horiz-decr": 0.478,
+    "nose/nose-scale-depth-decr": 0.272,
+    "nose/nose-width1-decr": 0.654,
+    "nose/nose-width2-decr": 0.644,
+    "nose/nose-curve-concave": 0.466,
+    "nose/nose-septumangle-incr": 0.534,
+    "mouth/mouth-scale-vert-decr": 0.488,
+    "mouth/mouth-scale-depth-decr": 0.398,
+    "mouth/mouth-trans-backward": 0.204,
+    "mouth/mouth-lowerlip-height-decr": 0.772,
+    "mouth/mouth-lowerlip-middle-up": 0.518,
+    "mouth/mouth-philtrum-volume-incr": 0.434,
+    "mouth/mouth-upperlip-middle-up": 0.852,
+    "chin/chin-jaw-drop-decr": 0.398,
+    "chin/chin-width-decr": 0.226,
+    "chin/chin-bones-decr": 1.0,
+    "cheek/l-cheek-volume-decr": 0.41,
+    "cheek/l-cheek-trans-up": 0.802,
+    "cheek/r-cheek-volume-decr": 0.454,
+    "cheek/r-cheek-trans-up": 0.78
+   },
+   "look": {
+    "skin": [
+     1.0,
+     0.98,
+     0.96
+    ],
+    "lip": [
+     215,
+     105,
+     95
+    ],
+    "la": 0.65,
+    "blush": [
+     245,
+     165,
+     160
+    ],
+    "ba": 0.18,
+    "shadow": [
+     215,
+     175,
+     160
+    ],
+    "sa": 0.1,
+    "liner": 0.0,
+    "lash": 0.7999999999999999,
+    "lc": [
+     70,
+     50,
+     40
+    ],
+    "brow": [
+     95,
+     70,
+     50
+    ],
+    "bt": 0,
+    "geo": [
+     0.9,
+     0.05,
+     0.02,
+     1
+    ],
+    "freckle": 0
+   }
+  },
+  {
+   "no": 70,
+   "name": "걸02",
+   "src": {
+    "nid": 2671,
+    "title": "Girl02",
+    "license": "CC0"
+   },
+   "iris": [
+    130,
+    150,
+    120
+   ],
+   "race": {
+    "caucasian": 1.0
+   },
+   "t": {
+    "mouth/mouth-scale-horiz-incr": 0.444,
+    "nose/nose-trans-down": 0.65,
+    "head/head-scale-depth-decr": 1.0,
+    "eyes/r-eye-bag-incr": 0.46,
+    "head/head-angle-out": 0.112,
+    "nose/nose-point-width-incr": 0.604,
+    "eyes/r-eye-eyefold-angle-up": 0.064,
+    "mouth/mouth-scale-vert-decr": 0.556,
+    "mouth/mouth-lowerlip-middle-up": 0.032,
+    "head/head-invertedtriangular": 0.452,
+    "nose/nose-septumangle-incr": 0.904,
+    "nose/nose-base-down": 0.096,
+    "eyes/l-eye-bag-incr": 0.476,
+    "forehead/forehead-scale-vert-decr": 0.048,
+    "mouth/mouth-trans-down": 0.048,
+    "mouth/mouth-angles-up": 0.17,
+    "eyebrows/eyebrows-angle-down": 0.048,
+    "nose/nose-scale-depth-decr": 0.126,
+    "forehead/forehead-temple-decr": 0.412,
+    "head/head-trans-backward": 0.318,
+    "eyes/r-eye-height2-decr": 0.698,
+    "head/head-age-decr": 0.682,
+    "chin/chin-jaw-drop-incr": 0.19,
+    "head/head-trans-in": 0.158,
+    "eyes/r-eye-bag-out": 0.032,
+    "head/head-scale-horiz-decr": 0.524,
+    "chin/chin-prognathism-incr": 0.428,
+    "nose/nose-scale-vert-incr": 0.048,
+    "mouth/mouth-cupidsbow-decr": 0.096,
+    "head/head-back-scale-depth-decr": 0.366,
+    "mouth/mouth-upperlip-height-incr": 0.318,
+    "eyebrows/eyebrows-trans-up": 0.032,
+    "nose/nose-scale-horiz-incr": 0.048,
+    "head/head-scale-vert-decr": 0.556,
+    "eyes/l-eye-height2-decr": 0.524,
+    "nose/nose-greek-incr": 0.318,
+    "mouth/mouth-scale-depth-decr": 0.222,
+    "mouth/mouth-lowerlip-height-decr": 0.318,
+    "head/head-trans-down": 1.0,
+    "mouth/mouth-cupidsbow-width-incr": 0.302
+   },
+   "look": {
+    "skin": [
+     1.0,
+     0.98,
+     0.96
+    ],
+    "lip": [
+     230,
+     115,
+     125
+    ],
+    "la": 0.7,
+    "blush": [
+     245,
+     165,
+     160
+    ],
+    "ba": 0.18,
+    "shadow": [
+     215,
+     175,
+     160
+    ],
+    "sa": 0.1,
+    "liner": 0.0,
+    "lash": 0.8999999999999999,
+    "lc": [
+     70,
+     50,
+     40
+    ],
+    "brow": [
+     80,
+     58,
+     42
+    ],
+    "bt": 0,
+    "geo": [
+     1.1,
+     -0.02,
+     0.01,
+     1.05
+    ],
+    "freckle": 0
+   }
+  },
+  {
+   "no": 71,
+   "name": "걸03",
+   "src": {
+    "nid": 2672,
+    "title": "Girl03",
+    "license": "CC0"
+   },
+   "iris": [
+    95,
+    140,
+    190
+   ],
+   "race": {
+    "african": 0.091,
+    "asian": 0.091,
+    "caucasian": 0.817
+   },
+   "t": {
+    "nose/nose-width1-decr": 0.174,
+    "mouth/mouth-scale-horiz-decr": 0.556,
+    "head/head-scale-depth-incr": 0.19,
+    "head/head-angle-out": 0.112,
+    "forehead/forehead-trans-forward": 0.714,
+    "nose/nose-point-width-decr": 0.334,
+    "mouth/mouth-scale-vert-incr": 0.048,
+    "head/head-invertedtriangular": 0.27,
+    "chin/chin-cleft-incr": 0.746,
+    "eyebrows/eyebrows-angle-up": 0.254,
+    "chin/chin-prominent-incr": 0.396,
+    "forehead/forehead-temple-incr": 0.032,
+    "head/head-fat-incr": 0.38,
+    "head/head-diamond": 0.056,
+    "head/head-age-incr": 0.826,
+    "nose/nose-trans-in": 0.064,
+    "head/head-square": 0.071,
+    "head/head-scale-horiz-incr": 0.65,
+    "mouth/mouth-lowerlip-width-decr": 0.476,
+    "head/head-back-scale-depth-decr": 0.35,
+    "eyebrows/eyebrows-trans-forward": 0.302,
+    "eyebrows/eyebrows-trans-up": 1.0,
+    "nose/nose-scale-horiz-decr": 0.27,
+    "mouth/mouth-upperlip-width-incr": 0.35,
+    "head/head-scale-vert-incr": 0.556,
+    "forehead/forehead-nubian-decr": 0.032,
+    "mouth/mouth-scale-depth-incr": 0.524,
+    "nose/nose-width2-decr": 0.444,
+    "mouth/mouth-cupidsbow-width-incr": 1.0,
+    "nose/nose-width3-incr": 0.318
+   },
+   "look": {
+    "skin": [
+     0.97,
+     0.94,
+     0.91
+    ],
+    "lip": [
+     225,
+     110,
+     110
+    ],
+    "la": 0.6,
+    "blush": [
+     245,
+     165,
+     160
+    ],
+    "ba": 0.18,
+    "shadow": [
+     215,
+     175,
+     160
+    ],
+    "sa": 0.1,
+    "liner": 0.15,
+    "lash": 0.7,
+    "lc": [
+     70,
+     50,
+     40
+    ],
+    "brow": [
+     120,
+     90,
+     60
+    ],
+    "bt": 0,
+    "geo": [
+     1,
+     0,
+     0,
+     1
+    ],
+    "freckle": 0
+   }
+  },
+  {
+   "no": 72,
+   "name": "우먼01",
+   "src": {
+    "nid": 2673,
+    "title": "Woman01",
+    "license": "CC0"
+   },
+   "iris": [
+    90,
+    120,
+    80
+   ],
+   "race": {
+    "caucasian": 1.0
+   },
+   "t": {
+    "nose/nose-flaring-decr": 0.524,
+    "mouth/mouth-dimples-out": 0.66,
+    "nose/nose-width1-decr": 0.456,
+    "mouth/mouth-scale-horiz-incr": 0.62,
+    "chin/chin-width-incr": 0.088,
+    "mouth/mouth-laugh-lines-out": 0.36,
+    "mouth/mouth-lowerlip-ext-up": 0.266,
+    "mouth/mouth-scale-vert-incr": 0.32,
+    "mouth/mouth-lowerlip-middle-down": 0.034,
+    "head/head-invertedtriangular": 0.626,
+    "chin/chin-cleft-incr": 0.524,
+    "mouth/mouth-angles-down": 0.02,
+    "eyebrows/eyebrows-angle-down": 0.428,
+    "mouth/mouth-philtrum-volume-decr": 0.36,
+    "forehead/forehead-temple-decr": 0.116,
+    "head/head-fat-decr": 0.32,
+    "head/head-age-decr": 0.238,
+    "chin/chin-jaw-drop-incr": 0.116,
+    "mouth/mouth-upperlip-volume-decr": 0.156,
+    "chin/chin-prognathism-incr": 0.21,
+    "mouth/mouth-upperlip-height-incr": 0.346,
+    "eyebrows/eyebrows-trans-down": 0.198,
+    "mouth/mouth-upperlip-width-incr": 0.21,
+    "head/head-scale-vert-incr": 0.184,
+    "chin/chin-bones-incr": 0.224,
+    "mouth/mouth-upperlip-ext-up": 0.346,
+    "mouth/mouth-scale-depth-incr": 0.728,
+    "nose/nose-width2-incr": 0.224,
+    "mouth/mouth-lowerlip-height-incr": 0.21,
+    "head/head-trans-down": 0.414,
+    "mouth/mouth-cupidsbow-width-incr": 0.62,
+    "nose/nose-width3-incr": 0.02,
+    "mouth/mouth-lowerlip-volume-incr": 0.048
+   },
+   "look": {
+    "skin": [
+     1.0,
+     0.98,
+     0.96
+    ],
+    "lip": [
+     235,
+     125,
+     120
+    ],
+    "la": 0.65,
+    "blush": [
+     245,
+     165,
+     160
+    ],
+    "ba": 0.18,
+    "shadow": [
+     215,
+     175,
+     160
+    ],
+    "sa": 0.1,
+    "liner": 0.0,
+    "lash": 0.7999999999999999,
+    "lc": [
+     70,
+     50,
+     40
+    ],
+    "brow": [
+     95,
+     70,
+     50
+    ],
+    "bt": 0,
+    "geo": [
+     0.9,
+     0.05,
+     0.02,
+     1
+    ],
+    "freckle": 0
+   }
+  },
+  {
+   "no": 73,
+   "name": "엘리자베스",
+   "src": {
+    "nid": 2765,
+    "title": "Elisabeth",
+    "license": "CC0"
+   },
+   "iris": [
+    120,
+    85,
+    50
+   ],
+   "race": {
+    "caucasian": 1.0
+   },
+   "t": {
+    "nose/nose-flaring-incr": 0.046,
+    "nose/nose-volume-decr": 0.148,
+    "nose/nose-trans-backward": 0.216,
+    "mouth/mouth-scale-horiz-decr": 0.102,
+    "nose/nose-point-width-decr": 0.34,
+    "nose/nose-septumangle-incr": 0.102,
+    "nose/nose-nostrils-width-incr": 0.126,
+    "mouth/mouth-angles-up": 0.238,
+    "eyebrows/eyebrows-angle-up": 0.284,
+    "chin/chin-prominent-decr": 0.136,
+    "nose/nose-scale-depth-decr": 0.148,
+    "nose/nose-curve-concave": 0.466,
+    "chin/chin-prognathism-incr": 0.09,
+    "nose/nose-nostrils-angle-up": 0.41,
+    "eyebrows/eyebrows-trans-up": 0.772,
+    "nose/nose-scale-horiz-decr": 0.056,
+    "chin/chin-bones-decr": 0.58,
+    "nose/nose-greek-decr": 0.182,
+    "nose/nose-width3-decr": 0.262
+   },
+   "look": {
+    "skin": [
+     1.0,
+     0.98,
+     0.96
+    ],
+    "lip": [
+     210,
+     95,
+     100
+    ],
+    "la": 0.7,
+    "blush": [
+     245,
+     165,
+     160
+    ],
+    "ba": 0.18,
+    "shadow": [
+     215,
+     175,
+     160
+    ],
+    "sa": 0.1,
+    "liner": 0.0,
+    "lash": 0.8999999999999999,
+    "lc": [
+     70,
+     50,
+     40
+    ],
+    "brow": [
+     80,
+     58,
+     42
+    ],
+    "bt": 0,
+    "geo": [
+     1.1,
+     -0.02,
+     0.01,
+     1.05
+    ],
+    "freckle": 0
+   }
+  },
+  {
+   "no": 74,
+   "name": "카르멘",
+   "src": {
+    "nid": 2766,
+    "title": "Carmen",
+    "license": "CC0"
+   },
+   "iris": [
+    110,
+    150,
+    170
+   ],
+   "race": {
+    "caucasian": 1.0
+   },
+   "t": {
+    "mouth/mouth-dimples-out": 0.67,
+    "eyes/r-eye-scale-incr": 0.228,
+    "mouth/mouth-scale-horiz-decr": 0.614,
+    "mouth/mouth-laugh-lines-out": 0.284,
+    "nose/nose-trans-down": 0.34,
+    "mouth/mouth-lowerlip-ext-down": 0.204,
+    "cheek/r-cheek-inner-incr": 0.022,
+    "mouth/mouth-scale-vert-incr": 0.068,
+    "mouth/mouth-lowerlip-middle-down": 0.09,
+    "cheek/l-cheek-inner-incr": 0.022,
+    "mouth/mouth-trans-down": 0.374,
+    "mouth/mouth-angles-up": 0.478,
+    "mouth/mouth-philtrum-volume-decr": 0.534,
+    "nose/nose-scale-depth-decr": 0.08,
+    "mouth/mouth-upperlip-middle-up": 1.0,
+    "nose/nose-curve-concave": 0.204,
+    "eyes/r-eye-height3-decr": 0.796,
+    "mouth/mouth-upperlip-volume-decr": 0.398,
+    "eyes/l-eye-scale-incr": 0.228,
+    "chin/chin-prognathism-incr": 0.352,
+    "nose/nose-scale-vert-decr": 0.136,
+    "mouth/mouth-lowerlip-width-incr": 0.194,
+    "nose/nose-nostrils-angle-up": 0.488,
+    "nose/nose-compression-compress": 0.16,
+    "mouth/mouth-cupidsbow-incr": 0.126,
+    "mouth/mouth-upperlip-height-decr": 1.0,
+    "eyebrows/eyebrows-trans-backward": 0.124,
+    "eyes/l-eye-height3-decr": 0.796,
+    "eyebrows/eyebrows-trans-up": 0.704,
+    "nose/nose-scale-horiz-incr": 0.204,
+    "mouth/mouth-upperlip-width-incr": 0.762,
+    "mouth/mouth-upperlip-ext-up": 0.568,
+    "mouth/mouth-scale-depth-incr": 0.626,
+    "mouth/mouth-lowerlip-height-decr": 0.238,
+    "mouth/mouth-cupidsbow-width-incr": 0.17,
+    "mouth/mouth-lowerlip-volume-decr": 0.022
+   },
+   "look": {
+    "skin": [
+     1.0,
+     0.98,
+     0.96
+    ],
+    "lip": [
+     240,
+     135,
+     125
+    ],
+    "la": 0.6,
+    "blush": [
+     245,
+     165,
+     160
+    ],
+    "ba": 0.18,
+    "shadow": [
+     215,
+     175,
+     160
+    ],
+    "sa": 0.1,
+    "liner": 0.15,
+    "lash": 0.7,
+    "lc": [
+     70,
+     50,
+     40
+    ],
+    "brow": [
+     120,
+     90,
+     60
+    ],
+    "bt": 0,
+    "geo": [
+     1,
+     0,
+     0,
+     1
+    ],
+    "freckle": 0
+   }
+  },
+  {
+   "no": 75,
+   "name": "칼도니아",
+   "src": {
+    "nid": 2827,
+    "title": "Caldonia Watson",
+    "license": "CC0"
+   },
+   "iris": [
+    85,
+    60,
+    40
+   ],
+   "race": {
+    "caucasian": 1.0
+   },
+   "t": {
+    "cheek/l-cheek-inner-incr": 0.54,
+    "cheek/r-cheek-inner-incr": 0.54,
+    "head/head-scale-horiz-incr": 0.19,
+    "chin/chin-prognathism-incr": 0.272,
+    "forehead/forehead-temple-incr": 0.048,
+    "head/head-angle-out": 0.22,
+    "chin/chin-cleft-incr": 0.304,
+    "cheek/l-cheek-volume-incr": 0.08,
+    "head/head-trans-up": 0.252,
+    "cheek/r-cheek-volume-incr": 0.08,
+    "chin/chin-width-decr": 0.038,
+    "head/head-scale-depth-incr": 0.186,
+    "head/head-fat-incr": 0.532,
+    "head/head-trans-backward": 0.888,
+    "chin/chin-prominent-incr": 0.112,
+    "chin/chin-jaw-drop-decr": 1.0,
+    "chin/chin-bones-decr": 1.0
+   },
+   "look": {
+    "skin": [
+     1.0,
+     0.98,
+     0.96
+    ],
+    "lip": [
+     215,
+     105,
+     95
+    ],
+    "la": 0.65,
+    "blush": [
+     245,
+     165,
+     160
+    ],
+    "ba": 0.18,
+    "shadow": [
+     215,
+     175,
+     160
+    ],
+    "sa": 0.1,
+    "liner": 0.0,
+    "lash": 0.7999999999999999,
+    "lc": [
+     70,
+     50,
+     40
+    ],
+    "brow": [
+     95,
+     70,
+     50
+    ],
+    "bt": 0,
+    "geo": [
+     0.9,
+     0.05,
+     0.02,
+     1
+    ],
+    "freckle": 0
+   }
+  },
+  {
+   "no": 76,
+   "name": "소니아",
+   "src": {
+    "nid": 2910,
+    "title": "Sonia V3",
+    "license": "CC0"
+   },
+   "iris": [
+    130,
+    150,
+    120
+   ],
+   "race": {
+    "caucasian": 1.0
+   },
+   "t": {
+    "head/head-fat-decr": 0.318,
+    "eyebrows/eyebrows-trans-down": 0.142,
+    "nose/nose-scale-horiz-decr": 0.27,
+    "nose/nose-scale-depth-decr": 0.032,
+    "nose/nose-point-width-incr": 0.476,
+    "nose/nose-base-down": 0.048,
+    "nose/nose-compression-compress": 0.428,
+    "nose/nose-curve-concave": 0.142,
+    "nose/nose-greek-decr": 0.048,
+    "nose/nose-hump-incr": 0.032,
+    "nose/nose-volume-incr": 0.048,
+    "nose/nose-nostrils-angle-down": 0.064,
+    "nose/nose-point-up": 0.08,
+    "nose/nose-flaring-incr": 0.476,
+    "mouth/mouth-dimples-in": 0.032,
+    "mouth/mouth-laugh-lines-in": 0.08,
+    "mouth/mouth-angles-down": 0.032,
+    "mouth/mouth-cupidsbow-incr": 0.412,
+    "chin/chin-cleft-decr": 0.048,
+    "chin/chin-width-decr": 0.064
+   },
+   "look": {
+    "skin": [
+     1.0,
+     0.98,
+     0.96
+    ],
+    "lip": [
+     230,
+     115,
+     125
+    ],
+    "la": 0.7,
+    "blush": [
+     245,
+     165,
+     160
+    ],
+    "ba": 0.18,
+    "shadow": [
+     215,
+     175,
+     160
+    ],
+    "sa": 0.1,
+    "liner": 0.0,
+    "lash": 0.8999999999999999,
+    "lc": [
+     70,
+     50,
+     40
+    ],
+    "brow": [
+     80,
+     58,
+     42
+    ],
+    "bt": 0,
+    "geo": [
+     1.1,
+     -0.02,
+     0.01,
+     1.05
+    ],
+    "freckle": 0
+   }
+  },
+  {
+   "no": 77,
+   "name": "엘프 소녀",
+   "src": {
+    "nid": 219,
+    "title": "Elven girl",
+    "license": "CC0"
+   },
+   "iris": [
+    95,
+    140,
+    190
+   ],
+   "race": {
+    "asian": 0.5,
+    "caucasian": 0.5
+   },
+   "t": {
+    "eyes/r-eye-scale-incr": 0.478,
+    "eyes/r-eye-height1-decr": 0.498,
+    "mouth/mouth-scale-horiz-incr": 0.126,
+    "head/head-invertedtriangular": 0.377,
+    "eyes/r-eye-push2-out": 0.306,
+    "eyes/r-eye-height2-decr": 0.186,
+    "head/head-fat-decr": 0.418,
+    "head/head-age-decr": 0.418,
+    "nose/nose-curve-concave": 0.186,
+    "eyes/r-eye-height3-decr": 0.216,
+    "eyes/l-eye-scale-incr": 0.478,
+    "eyes/l-eye-push2-out": 0.306,
+    "head/head-back-scale-depth-decr": 0.296,
+    "eyes/l-eye-height1-decr": 0.498,
+    "eyes/l-eye-height3-decr": 0.216,
+    "head/head-scale-vert-incr": 0.066,
+    "eyes/l-eye-height2-decr": 0.186,
+    "head/head-trans-down": 0.216
+   },
+   "look": {
+    "skin": [
+     0.99,
+     0.96,
+     0.93
+    ],
+    "lip": [
+     225,
+     110,
+     110
+    ],
+    "la": 0.6,
+    "blush": [
+     245,
+     165,
+     160
+    ],
+    "ba": 0.18,
+    "shadow": [
+     215,
+     175,
+     160
+    ],
+    "sa": 0.1,
+    "liner": 0.15,
+    "lash": 0.7,
+    "lc": [
+     70,
+     50,
+     40
+    ],
+    "brow": [
+     120,
+     90,
+     60
+    ],
+    "bt": 0,
+    "geo": [
+     1,
+     0,
+     0,
+     1
+    ],
+    "freckle": 0
+   }
   }
  ],
- "_look": "look = 그림 값(face18_tex.py): skin 피부 곱 / lip·la 입술 / blush·ba 볼 / shadow·sa 눈두덩 / liner 아이라인 / lash·lc 속눈썹 / brow·bt 눈썹 색·굵기 / geo 눈썹 모양[굵기 배수, 바깥 기울기, 올림, 길이 배수](midori_newface.py) / freckle 주근깨 / mole 점. 18명끼리 겹치지 않게"
+ "_look": "look = 그림 값(face18_tex.py): skin 피부 곱 / lip·la 입술 / blush·ba 볼 / shadow·sa 눈두덩 / liner 아이라인 / lash·lc 속눈썹 / brow·bt 눈썹 색·굵기 / geo 눈썹 모양[굵기 배수, 바깥 기울기, 올림, 길이 배수](midori_newface.py) / freckle 주근깨 / mole 점. 18명끼리 겹치지 않게",
+ "_mh": "59~77 = MakeHuman 자료실 인물 모델(type model, CC0)의 얼굴 조절값을 그대로 옮김(2026-12-20, mhm의 modifier 줄 → t, 인종 → race). src에 자료실 번호. 실제 인물·기존 캐릭터 이름이 붙은 모델(1144·2705)과 남자·외계인 모델은 뺌. 다시 만들기: assets.json에서 nid의 files.mhm을 받아 얼굴 묶음(head chin mouth eyes nose forehead eyebrows cheek)만 a|b 값은 음수=a·양수=b로"
 }
