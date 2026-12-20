@@ -1871,9 +1871,12 @@
 - 2026-12-20 케이 brasuit_01·02·03(Room1009·카지노): 재킷+브라 → 딱 붙는 끈 캐미솔(자료실 459, CC0, 목선 깊게·아랫배 1cm) + 슬림 정장 바지(자료실 790), 색은 01 블러시 핑크·02 더스티 로즈·03 미디엄 그레이 그대로, 바지 brasuit_pants.jpg. 원본은 git 기록(배포 0.605)
 - 배포 0.606: 케이 brasuit 캐미솔+슬림 바지
 - 배포 0.607: funny-pascal-6egd2z 9107d31f (카지노 칩 도둑 삭제·블랙잭 다른 손님 차례에 HIT·STAND·DOUBLE 예약)
+- 2026-12-20 미도리 brasuit(Room1009 기본·카지노): 케이와 같은 캐미솔(더스티 로즈)+슬림 정장 바지. ROOM=1 fit_other.py midori brasuit → brasuit_game.json은 옷 조각·숨김만 바꿈(몸·얼굴 손질 그대로)
+- 배포 0.608: 미도리 brasuit 캐미솔+슬림 바지
 - 2026-12-19 미도리19: 미도리 브라수트(brasuit_game.json) 하이힐 윗단 빈틈도 살로 채움(삼각형 778개, FEETFILL). 승무원과 같은 방법을 tools/midori_feetfill.py로 만듦(kal을 똑같이 다시 만들어 확인). 목폴라·정장·장교복은 구두가 없어 발 살이 이미 다 있음
 - 2026-12-20 미도리 목 1.5cm 짧게(사용자 시안 C 선택): `tools/midori_tall.py -0.15 1 <파일> <파일> --more`를 chars/midori의 TALL 표시 파일 54개 전부에(TALL.dy 0.1881→0.0381). 키 167.5cm, 둘레 그대로. bone_check·scale_check·dance_check 문제 없음 → main 합칠 때 main의 NECK2(목 +1cm, 12-19) 파일로 되돌림(두 손질이 충돌). 길이는 다시 정함
 - 2026-12-20 미도리 목 1.5cm 짧게(사용자 B, 12-19 NECK2 판 위에 `tools/midori_tall.py -0.15 1 <파일> <파일> --more`, 53개 파일, 키 167.5cm). 미도리 대사 말버릇(bella·cara·amore·ne?·sugoi) 전부 삭제(사용자 "스고이 벨라 등 삭제"): 카지노 56줄·Room1009 3줄, 목소리 다시 만듦(카지노 56·Room1009 3, 음성 인식 확인), WORLD.md 말씨 고침
 - 2026-12-20 미도리 아이돌 GIRL CRUSH(idol_c) 앞트임 들쭉날쭉 고침: 옷 밑 몸 숨김(hide) 중 앞트임 안쪽 22면을 되살림(몸 점에서 앞으로 쏜 선이 옷에 안 닿는 면). 티&반바지 목 검은 조각은 main 0.6대 댄스 옷 수정으로 이미 없어짐
 - 2026-12-20 미도리 티&반바지(outfits/teeset.json) 어깨 깃 끝 흰 조각 고침: 목둘레 어깨 쪽(y>6.1, |x| 0.3~0.9) 티 점 중 몸에서 0.09(약 0.9cm) 넘게 뜬 24점을 몸 쪽으로 당김
 - 2026-12-20 main 9c5c91bb(Room1009 미도리 대사 72줄 추가) 합치며 새 대사 18줄의 말버릇(bella·cara·amore·ne?·sugoi)도 지우고 목소리 18개 다시 만듦(come_8은 음성 인식이 bite를 buy it으로 적지만 발음 기호 bˈaɪt 확인)
+- 2026-12-20 main 0.608(미도리 brasuit 캐미솔+바지) 합치며 새 chars/midori/outfits/r_brasuit.json·brasuit_game.json에도 목 −1.5cm(midori_tall.py --more) 넣음
