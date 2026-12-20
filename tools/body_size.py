@@ -43,7 +43,7 @@ PEOPLE = {
     'ember':   ('ember/bikini_game.json',   'ember/outfits/mh140.json', 1.0, '세리나', ''),
     'bess':    ('bess/longtee_game.json',   'bess/outfits/mh140.json', 1.0,  '베스', ''),
     'mayparker': ('mayparker/maybare_game.json', None,                     1.0,  '메이', ''),
-    # 미도리: 모델 파일 자체가 169cm(2026-12-18 사용자 "배율 다 삭제")
+    # 미도리: 모델 파일 자체가 배율 1(키는 이 도구로 확인, 2026-12-18 사용자 "배율 다 삭제")
     'midori':  ('midori/midori_game.json',  None,                      1.0, '미도리', ''),
     # 유진(2026-12-18 몸표준화4, 사용자 선택): 유진 브랜치(claude/eugene-1797587803 3125ca7) make_eugene.py N R16 + brow_shape.py로 만든 맨몸(얼굴 A·웨이브 보브). 2026-12-18 배포 0.551부터 이 파일이 댄스 게임 유진(확정 얼굴·목, 맨몸, 표정 굳힘 tools/eugene_face_bake.py). 유진 몸이 바뀌면 이 파일을 다시 만들어 넣을 것
     'eugene':   ('eugene/eugene_game.json',    None,                      1.0, '유진', ''),
