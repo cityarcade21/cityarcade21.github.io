@@ -1819,3 +1819,4 @@
 - 2026-12-20 시티세계관2: 미도리 말씨를 일본·이탈리아계 말버릇 영어로(WORLD.md), 대사 4줄 darling→bella·cara·ne?·amore(room1009·카지노, 목소리 새로·발음 확인)
 - 2026-12-20 세계관: 카지노 음료 바텐더 로라(laura) 추가 (docs/WORLD.md)
 - 2026-12-20 세계관: 로라 모습(얼굴 100·단발 22·몸) 로라2 세션 확정값으로 적음 (docs/WORLD.md)
+- 2026-12-20 로라 목소리 확정: Kokoro af_river+af_nicole 반반 속도 0.98 (docs/WORLD.md)
