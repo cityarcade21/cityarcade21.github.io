@@ -74,5 +74,5 @@ for fn in ('kal', 'suit'):
     B = json.load(open('chars/midori/%s_game.json' % fn)); bn = [b['name'] for b in B['bones']]
     P, UV, Fb, I, W = arrs(next(m for m in B['meshes'] if m['name'] == 'body'))
     N = normals(P, Fa); have = {tuple(f) for f in Fb.tolist()}; miss = np.array([tuple(f) not in have for f in Fa.tolist()])
-    cy = P[Fa][:, :, 1].mean(1); keep = miss & (gw(I, W, Fa, bn, ARM) < .5) & (cy < 3.6)
+    cy = P[Fa][:, :, 1].mean(1); keep = miss & (gw(I, W, Fa, bn, ARM) < .5) & (cy < (apex(P) + 1.1 if fn == 'kal' else 3.6))   # kal은 가슴 끌어올리기(2026-12-20 룸1009호18)에도 써서 가슴 위까지
     save('chars/midori/%s_under.json' % fn, {'apex': apex(P), 'always': 0, 'hide': [], 'meshes': [pack(P, UV, N, Fa, I, W, np.where(keep)[0][np.argsort(cy[keep])], src=True)]})
