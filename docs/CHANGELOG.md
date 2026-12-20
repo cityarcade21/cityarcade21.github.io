@@ -1828,3 +1828,4 @@
 - 로라 얼굴 후보 96~103 더함(페이블36, 북유럽 얼굴 8가지 더, face18.json _nordic). 사용자 선택 기다림
 - 얼굴 후보에 자료실 머리 씌우는 도구 더함(페이블36, tools/characters/makehuman/hair_lib/hair_on_face.py, 로라 100번에 머리 12가지 비교 사진). 사용자 선택 기다림
 - 얼굴 사진 도구에 옆모습(YAW) 더함(페이블36, face_shot_game.js, 로라 100번 머리 24가지 정면·옆 비교 사진). 사용자 선택 기다림
+- 로라 얼굴 100번·머리 22번(자료실 1685) 확정 기록(docs/WORLD.md, laura/looks.json), 머리 96가지 번호표 hair_lib/hair96.txt(페이블36). 인물 모델 만들기는 아직

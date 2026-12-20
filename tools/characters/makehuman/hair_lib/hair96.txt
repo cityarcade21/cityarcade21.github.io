@@ -1,0 +1,98 @@
+# 머리 96가지 번호표(2026-12-20, 로라 100번 얼굴 비교 사진과 같은 번호). 번호 / 자료실 번호 / 이름 / 원래 이름 / 허락 조건 / 만든 사람(CC-BY는 출처 표기)
+# 만들기: hair_on_face.py 로 씌우고 face_shot_game.js(Z=6.5)로 찍음. 못 쓴 것: 72(맞춤 파일 깨짐) 1863 2001 2173 2174 2177(그림 없음) 808(입자 시험) 3738(자료실 404)
+1	1551	웨이브 보브	Elvs Wavy Bob1	CC-BY	Elvaerwyn
+2	182	프렌치 단발(금발)	French Bob (Blonde)	CC0	brkurt
+3	936	보브컷	LITTLERIGHT_hair_BobCut	CC0	littleright
+4	1471	긴 머리	O4saken long01	CC0	punkduck
+5	1677	안말이 단발	Curled Under Bob	CC0	MargaretToigo
+6	1689	앞머리 안말이	Curled Under Bob with Bangs	CC0	MargaretToigo
+7	2445	머리 05	Hair 05	CC0	culturalibre
+8	2479	머리 06	Hair 06 	CC0	culturalibre
+9	2893	여자 머리 01	fhair01	CC0	culturalibre
+10	2895	트윈테일	twintails	CC0	mobbarley
+11	3542	헝클 올림머리	Messy Bun	CC0	Umongus
+12	1335	프렌치 땋기	French Braid 01 Variation	CC0	Elvaerwyn
+13	176	귀부인 곱슬	Southern Belle Ringlets	CC0	brkurt
+14	200	네 가닥 땋기	Four Strand Braid	CC0	brkurt
+15	207	금발 머리띠	blondwithheadband	CC0	sonntag78
+16	1334	헝클 땋기	Unkempt French Braid 01 variation	CC0	Elvaerwyn
+17	1336	두 갈래 땋기	Double MH Braid 01	CC0	Elvaerwyn
+18	1337	땋은 올림머리	Reverse French Braid Bun 01 variation	CC0	Elvaerwyn
+19	1669	일자 단발	Blunt Bob	CC0	MargaretToigo
+20	1673	뒤 짧은 단발	Inverted Bob	CC0	MargaretToigo
+21	1681	앞머리 일자 단발	Blunt Bob with Bangs	CC0	MargaretToigo
+22	1685	앞머리 뒤 짧은	Inverted Bob with Bangs	CC0	MargaretToigo
+23	2810	일자 앞머리	Straight Bangs	CC0	Cortu
+24	3694	단발 02	bob02_alternative	CC0	culturalibre
+25	15	미노아 머리	Minoan Hairdo One	CC-BY	brkurt
+26	71	땋은 양갈래	Braided Pig Tails	CC-BY	brkurt
+27	74	브룬힐데	Brunhilde (Nibelungenlied)	CC-BY	brkurt
+28	75	인어 해초 머리	Mermaid (Seaweed Hair and Dolphin Tail)	CC0	brkurt
+29	77	금발 콘로우	Ronda Rousey Blonde Corn Rows	CC-BY	brkurt
+30	126	이룰란 금발 가발	Princess Irulan Blonde Wig	CC0	brkurt
+31	172	땋은 번 가발	Wig_bun_blonde_female_braids	CC-BY	grinsegold
+32	173	리본 가발	Wig_female_bow_tie	CC-BY	grinsegold
+33	174	정글북 머리	junglebookhair	CC0	sonntag78
+34	220	남자 짧은 머리	male short hair	CC0	abumeqbel
+35	238	궁정 올림머리	Sun King Courtesan One	CC-BY	brkurt
+36	239	아틀란티스	Atlantean One	CC-BY	brkurt
+37	253	애니 머리 시험	Anime hair test	CC0	learning
+38	477	곱슬 2	Hairstyle Curly 2 (alpha 7 adaptation)	CC-BY	punkduck
+39	480	곱슬	Hairstyle Curly (alpha 7 adaptation)	CC-BY	punkduck
+40	482	긴 머리 A	Hairstyle Long (alpha 7 adaptation)	CC-BY	punkduck
+41	492	긴 머리 B	Hairstyle Long2 (alpha 7 adaptation)	CC-BY	punkduck
+42	572	중간 길이	hair_female_medium	CC-BY	grinsegold
+43	573	양갈래	hair_female_pigtails	CC-BY	grinsegold
+44	574	포니테일 02	Ponytail02	CC-BY	grinsegold
+45	575	남자 뾰족	Hair_male_spiky	CC-BY	grinsegold
+46	576	남자 반대머리	Hair_male_half_bald	CC-BY	grinsegold
+47	1404	애니 머리(로우폴리)	low poly anime hair (proof of concept)	CC0	jujube
+48	1466	곱슬 01	O4saken curly01	CC-BY	punkduck
+49	1472	툰 포니테일	Elvs Toon Stylized Ponytail1	CC-BY	Elvaerwyn
+50	1474	차이니즈 보브	O4saken chinesebob01	CC-BY	punkduck
+51	1479	짧은 옆가르마	Elvs F Short Side-do1	CC-BY	Elvaerwyn
+52	1639	맥스웰	Elvs Maxwell Hair	CC-BY	Elvaerwyn
+53	1659	땋은 줄머리	Elvs Braided Rows1	CC-BY	Elvaerwyn
+54	1710	마녀 보브	Elvs Witchy lil Bob1	CC-BY	Elvaerwyn
+55	1811	섬 공주	Elvs Island Princess Hair1	CC-BY	Elvaerwyn
+56	1812	히피	Elvs lady Hippy Hair1	CC-BY	Elvaerwyn
+57	1859	데이지	Elvs Daisy Hair1	CC-BY	Elvaerwyn
+58	1860	짧은 데이지	Elvs Short Daisy Hair1	CC-BY	Elvaerwyn
+59	1861	애슐리	Elvs Ashley May hair1	CC-BY	Elvaerwyn
+60	1862	에이드리언	Elvs Adrienne hair1	CC-BY	Elvaerwyn
+61	2027	머리 01	Hair 01	CC-BY	culturalibre
+62	2043	머리 02	Hair 02	CC-BY	culturalibre
+63	2421	머리 03	Hair 03	CC-BY	culturalibre
+64	2428	머리 04	Hair 04	CC-BY	culturalibre
+65	2477	올림머리·빨간 베일	Brown hair with bun and red velvet tie	CC0	RehmanPolanski
+66	2481	머리 07	Hair 07	CC-BY	culturalibre
+67	2482	머리 08	Hair 08	CC-BY	culturalibre
+68	2616	바이킹 두피	Scalp Viking	CC0	RehmanPolanski
+69	2634	라라	Elvs Lara Hair 1	CC-BY	Elvaerwyn
+70	2667	머리 1	hair1	CC0	Faydaen
+71	2683	곱슬 뒤 짧은 보브	Elvs Inverted Curly Bob1	CC-BY	Elvaerwyn
+72	2796	그럼프	Elvs Grump Hair	CC-BY	Elvaerwyn
+73	2808	딸기 구름 머리	Strawberry Cloud Hair	CC0	Cortu
+74	2809	짧은 헝클 머리	Short Messy Hair	CC0	Cortu
+75	2811	초록 덥수룩 머리	Shaggy Green Hair	CC0	Cortu
+76	2816	헤이즐	Elvs Hazel Hair	CC-BY	Elvaerwyn
+77	2817	아프로	Elvs Micky Afro	CC-BY	Elvaerwyn
+78	2864	레몬	Lemon hair	CC-BY	culturalibre
+79	2892	남자 머리 02	mhair02	CC0	culturalibre
+80	2919	땋은 가닥	braid-strands	CC-BY	deepgames
+81	3010	여우 머리	Vulpix_hair(culpix_head)	CC-BY	JALdMIC
+82	3136	제이드	jade_hair	CC-BY	JALdMIC
+83	3369	머리 09	Hair 09	CC-BY	culturalibre
+84	3415	C 머리	C-hair	CC-BY	culturalibre
+85	3532	구슬 땋은 곱슬	Elvs Braided curly beads hairdo	CC-BY	Elvaerwyn
+86	3609	바나나 머리	Banana hair	CC-BY	culturalibre
+87	3619	머리 10	Hair 10	CC-BY	culturalibre
+88	3639	아프로 포니테일	Afro Hair - Ponytail	CC-BY	WojackOWL
+89	3642	매끈 아프로 포니	Afro Ponytail - Slick Down 	CC-BY	WojackOWL
+90	3660	콘로우 두 줄(남)	Two Briaded Cornrows (Male)	CC-BY	WojackOWL
+91	3661	콘로우 두 줄(여)	Two Braided Cornrows (Female)	CC-BY	WojackOWL
+92	3662	로우 페이드	Low Taper Fade	CC-BY	WojackOWL
+93	3663	드레드 페이드	Dreads with Taper Fade	CC-BY	WojackOWL
+94	3677	짧은 머리 B	Short Hair B	CC-BY	WojackOWL
+95	3681	티그라	Tigra hair	CC-BY	culturalibre
+96	3688	양갈래 2025	Elvs Chrissy Pigtails Hair	CC-BY	Elvaerwyn
